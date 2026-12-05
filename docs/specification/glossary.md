@@ -44,6 +44,8 @@
 | AST | 構文木、構文ツリー | abstract syntax tree (MySQL では parse tree と、コンテキスト化後の AST を区別する) | パーサーの出力。MineSQL では MySQL の `Query_block` / `Item` に相当する構造を未解決の状態で作ったもので、プリペアが同じノードに解決結果を書き込み、オプティマイザとエグゼキュータも同じ構造を使う |
 | ツリー | 木、木構造、Tree | tree | ノードの入れ子で表した構造。「式のツリー」のように使う |
 | クエリブロック | SELECT 単位、クエリ単位 | query block (`Query_block`) | 1 つの SELECT に対応する意味の単位 (テーブル一覧、select list、条件、グループ化、並び替え、件数制限) |
+| テーブル参照 | テーブル項目、FROM の項目 | table reference (`Table_ref`) | FROM の項目 1 つを表す AST のノード。スキーマ名、テーブル名、別名を持ち、プリペアが解決すると定義を指す |
+| カラム参照 | カラム項目、フィールド参照 | column reference (`Item_field`) | 式の中でカラムを指す AST のノード。プリペアが解決するとテーブル参照とカラムの位置、型を持つ |
 | 未解決 | 未束縛、unresolved | unresolved | AST のノードのうち、書かれた名前がどのテーブル・どのカラムを指すか、式の値の型が何かがまだ決まっていない状態。プリペアが決めると解決済みになる |
 | プリペア | 準備、準備フェーズ、resolve | prepare (`Sql_cmd_dml::prepare`) | AST に対して名前解決と型決定を行う段階。データディクショナリを参照するのはここ |
 | オプティマイザ | 最適化 (段階を指すとき)、最適化器、プランナー | optimizer (Query Optimizer) | 解決済みの AST から実行計画を選ぶモジュールと、その段階 |
