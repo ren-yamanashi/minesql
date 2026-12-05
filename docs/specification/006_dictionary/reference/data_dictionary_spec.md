@@ -1,0 +1,74 @@
+# データディクショナリの詳細仕様 (MySQL との対応)
+
+- [data_dictionary.md](../data_dictionary.md) の論理モデルに対する、MySQL のソースとの対応
+- MySQL 8.4 (commit `aa461240`) の `sql/dd`、`sql/sql_table.cc`、`storage/innobase` を参照
+- 実装時の参照資料で、論理モデルと食い違う場合は論理モデルを正とする
+
+## 論理モデルの主張とソースの対応
+
+### [data_dictionary.md](../data_dictionary.md) より
+
+- ディクショナリテーブルは定義の種類ごとにあり、行の id と親の id で関係を表す (主な属性)
+  - [schemata.h のフィールド](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/tables/schemata.h#L52-L63)
+  - [tables.h のフィールド](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/tables/tables.h#L55-L94)
+  - [columns.h のフィールド](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/tables/columns.h#L46-L80)
+  - [indexes.h のフィールド](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/tables/indexes.h#L46-L65)
+  - [index_column_usage.h のフィールド](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/tables/index_column_usage.h#L42-L50)
+  - [foreign_keys.h のフィールド](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/tables/foreign_keys.h#L47-L58) (参照先はスキーマ名とテーブル名)
+  - [foreign_key_column_usage.h のフィールド](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/tables/foreign_key_column_usage.h#L43-L46)
+  - [fetch_fk_children_uncached (参照先の名前で子を検索する)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/cache/dictionary_client.h#L1091)、[reload_foreign_key_parents (自分を参照する外部キーは必要なときに読む)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/types/table.h#L269)
+- ディクショナリテーブルはユーザーのステートメントから直接参照・変更できない
+  - [object_table_impl.cc (ディクショナリテーブルは既定で隠しテーブル)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/types/object_table_impl.cc#L39)
+  - [dictionary_impl.cc の is_dd_table_access_allowed](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/dictionary_impl.cc#L322)
+- ディクショナリクライアントは内部セッションごとに 1 つあり、使用中のオブジェクト → オブジェクトキャッシュ → ディクショナリテーブルの順に探す
+  - [dictionary_client.h の設計コメント](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/cache/dictionary_client.h#L89-L144)
+  - [dictionary_client.cc の acquire](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/cache/dictionary_client.cc#L866)
+- オブジェクトキャッシュは全ての接続で共有され、定義の種類ごとに区画を持つ
+  - [shared_dictionary_cache.h の Shared_dictionary_cache](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/cache/shared_dictionary_cache.h#L63)
+- 変更は複製して書き換えて保存し、変更前のオブジェクトをキャッシュから外す (変更後のオブジェクトはキャッシュに入れない)
+  - [remove_uncommitted_objects (コミット時に変更前のオブジェクトをキャッシュから外し、変更後は次の取得で読み直させる)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/cache/dictionary_client.cc#L2805)
+  - 保存・変更・削除は現在のトランザクションの中で行う
+  - [dictionary_client.cc の drop](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/cache/dictionary_client.cc#L2533)
+  - [store](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/cache/dictionary_client.cc#L2568)
+  - [update](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/cache/dictionary_client.cc#L2618)
+- 起動時の初期化
+  - 初回はディクショナリテーブルを作り、自分たちの定義を書き込む
+  - 2 回目以降は既存のテーブルを開き、保存された定義を読んでコードから作った仮の定義と置き換える
+  - [bootstrap_ctx.h の Stage (段階の一覧)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/bootstrap/bootstrap_ctx.h#L42-L54)
+  - [bootstrapper.cc の initialize (初回)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/bootstrap/bootstrapper.cc#L868)
+  - [initialize_dictionary](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/bootstrap/bootstrapper.cc#L837)
+  - [restart_dictionary (2 回目以降)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/bootstrap/bootstrapper.cc#L901)
+  - [create_dd_schema](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/bootstrap/bootstrapper.cc#L1079)
+  - [create_tables](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/bootstrap/bootstrapper.cc#L1377)
+  - [flush_meta_data (一時保存した定義の書き込み)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/bootstrap/bootstrapper.cc#L275)
+  - [sync_meta_data (既存のテーブルとの同期)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/bootstrap/bootstrapper.cc#L1432)
+  - [populate_tables](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/bootstrap/bootstrapper.cc#L589)
+  - [DDSE_dict_init (ストレージエンジンの初期化)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/bootstrap/bootstrapper.cc#L733)
+- 定義の参照: プリペアがスキーマ名とテーブル名で定義を要求する
+  - [sql_base.cc の acquire (スキーマとテーブルの取得)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_base.cc#L854-L855)
+  - [open_table_def](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_base.cc#L884)
+- 定義の変更 (DDL): 新しい定義を保存し、ストレージエンジンにテーブルを作り、まとめてコミットし、後始末する
+  - [sql_table.cc の rea_create_base_table](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L1090)
+  - [dd::create_table (定義の生成)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L1102)
+  - [dd_client()->store (ディクショナリテーブルへの保存)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L1130)
+  - [ha_create_table (ストレージエンジンでの作成)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L1197)
+  - [mysql_create_table](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L10245)
+  - [コミット](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L10537)
+  - [post_ddl (後始末)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L10557)
+- DDL の前後で暗黙のコミットが行われる
+  - [sql_parse.h の CF_AUTO_COMMIT_TRANS](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_parse.h#L348)
+  - [sql_parse.cc の CREATE TABLE のフラグ](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_parse.cc#L548-L550)
+  - [stmt_causes_implicit_commit](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_parse.cc#L404)
+  - [実行前の暗黙のコミット](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_parse.cc#L3221-L3238)
+  - [実行後の暗黙のコミット](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_parse.cc#L4993-L4999)
+- 原子的な DDL: ストレージエンジンの操作を DDL ログに記録し、コミット後に片付け、クラッシュ後は再生する
+  - [ha_innodb.cc の HTON_SUPPORTS_ATOMIC_DDL](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L5463)
+  - [innobase_post_ddl](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L5051)
+  - [log0ddl.h (DDL ログは mysql.innodb_ddl_log という隠しテーブル)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/log0ddl.h#L44)
+  - [log0ddl.h の DDL_Log_Table](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/log0ddl.h#L245-L261)
+  - [log0ddl.cc の replay_all](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L1480)
+- InnoDB のメモリ上の辞書はサーバーのディクショナリオブジェクトから組み立てる
+  - [dict0dd.cc の dd_table_open_on_name](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dd.cc#L942)
+  - [dd_open_table](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dd.cc#L5404)
+- `information_schema` はディクショナリテーブルの上のビュー
+  - [sql/dd/impl/system_views](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/system_views)
