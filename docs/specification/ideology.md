@@ -35,7 +35,7 @@
   - スキーマを持ち、minesql スキーマ (MySQL の mysql スキーマに相当) にシステムテーブルを置く ([SDR-0014](../design-records/sdr/0014.スキーマを持つ.md))
   - 認証は 3 メカニズム、`caching_sha2_password` のみ、`minesql.user` を SQL で検索して照合する ([SDR-0015](../design-records/sdr/0015.認証の方式.md))
   - アカウント管理ステートメント (`CREATE USER` / `ALTER USER` / `DROP USER`) を対象に含める ([SDR-0017](../design-records/sdr/0017.アカウント管理ステートメントを対象に含める.md))
-  - 権限はグローバル権限だけを持ち、9 つの権限と `GRANT` / `REVOKE ... ON *.*` を対象にし、kill と接続の一覧は同じアカウントの接続のみ ([SDR-0018](../design-records/sdr/0018.権限はグローバル権限だけを持つ.md))
+  - 権限はグローバル権限だけを持ち、10 個の権限と `GRANT` / `REVOKE ... ON *.*` を対象にし、kill と接続の一覧は同じアカウントの接続のみ ([SDR-0018](../design-records/sdr/0018.権限はグローバル権限だけを持つ.md))
   - データディクショナリ: ディクショナリテーブルはストレージエンジンのテーブルとして持ち、minesql スキーマのテーブルは固定 ID の共有テーブルスペースに置き ([SDR-0019](../design-records/sdr/0019.ディクショナリテーブルはストレージエンジンのテーブルとして持つ.md))、オブジェクトキャッシュを持ち ([SDR-0020](../design-records/sdr/0020.ディクショナリオブジェクトのキャッシュを持つ.md))、DDL は原子的に実行する ([SDR-0021](../design-records/sdr/0021.DDLは原子的に実行する.md))
     - SDI と `information_schema` は実装しない ([SDR-0022](../design-records/sdr/0022.SDIとinformation_schemaは実装しない.md))
   - データ型は `VARCHAR` と `INT` (符号付き 4 バイト) の 2 つ ([SDR-0023](../design-records/sdr/0023.データ型はVARCHARとINTを持つ.md))
@@ -46,6 +46,8 @@
   - `KILL [CONNECTION] id` を対象に含め、`kill_client` は内部で `KILL` を実行する ([SDR-0027](../design-records/sdr/0027.KILLステートメントを対象に含める.md))
   - `ALTER TABLE` を対象に含める ([SDR-0011](../design-records/sdr/0011.文法に含める構文の範囲.md))
     - 受け付ける変更の種類と実行の方式は、ストレージエンジンの仕様とあわせて決める
+  - メタデータロックを持ち (共有 / 排他、テーブルとスキーマ、トランザクションの終わりまで)、並行 DDL を対象に含める ([SDR-0030](../design-records/sdr/0030.メタデータロックを持つ.md))
+  - 外部キーを対象に含め、参照アクションは `RESTRICT` だけにし、子のインデックスはサーバーが作り、`REFERENCES` 権限を要求する ([SDR-0029](../design-records/sdr/0029.外部キーの範囲.md))
   - 上記以外の「やらないこと」は [issue #120](https://github.com/ren-yamanashi/minesql/issues/120) が正
 
 ## 文書の構成

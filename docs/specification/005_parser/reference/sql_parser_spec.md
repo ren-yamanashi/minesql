@@ -628,14 +628,16 @@ MySQL の式は `expr` (論理演算) → `bool_pri` (比較) → `predicate` (I
 | [references](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7604-L7617) | `REFERENCES table_ident opt_ref_list opt_on_update_delete` | `opt_match_clause` (D、下記) |
 | [opt_ref_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7619-L7622)、[reference_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7624-L7639) | 省略、`'(' ident, ... ')'` | |
 | [opt_on_update_delete](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7648-L7676) | 5 つすべて (省略、`ON UPDATE`、`ON DELETE`、両方の 2 通りの順序) | |
-| [delete_option](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7678-L7684) | `RESTRICT`、`NO ACTION` | `CASCADE` (B)、`SET NULL` (A)、`SET DEFAULT` (B) |
+| [delete_option](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7678-L7684) | `RESTRICT`、`NO ACTION` | `CASCADE` (B)、`SET NULL` (A)、`SET DEFAULT` (D、下記) |
 
 - 外部キーについて
   - `NO ACTION` を `RESTRICT` と並べて採用するのは、MySQL のマニュアルが「`NO ACTION`: A keyword from standard SQL. For `InnoDB`, this is equivalent to `RESTRICT`; the delete or update operation for the parent table is immediately rejected if there is a related foreign key value in the referenced table.」と説明しているため
-    - MineSQL の外部キーは `RESTRICT` だけを実装しており ([サポート状況](../../../feature/support-status.md))、`NO ACTION` は同じ動作の別表記として受理する
+    - MineSQL の外部キーの参照アクションは `RESTRICT` だけで ([SDR-0029](../../../design-records/sdr/0029.外部キーの範囲.md))、`NO ACTION` は同じ動作の別表記として受理する
+  - `SET DEFAULT` を外すのは、MySQL のパーサーは受理するが、InnoDB が定義を読むときに `NO ACTION` に置き換えるため ([dict0dd.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dd.cc#L4343-L4351))
   - `MATCH FULL | PARTIAL | SIMPLE` を外すのは、MySQL がこの句をデータディクショナリに保存するだけで、どのストレージエンジンも参照しないため
     - マニュアルは「no storage engine, including `InnoDB`, recognizes or enforces the `MATCH` clause used in referential integrity constraint definitions. Use of an explicit `MATCH` clause does not have the specified effect, and also causes `ON DELETE` and `ON UPDATE` clauses to be ignored.」と説明している
-  - 参照されるカラムの並びの省略 (`REFERENCES parent` だけの形) と、複合外部キー (カラムが 2 つ以上) を受理するかは、文法では MySQL と同じ形を受理したうえでプリペアで決める
+  - 参照されるカラムの並びの省略 (`REFERENCES parent` だけの形) は文法では受理し、実行時にエラーにする (MySQL と同じ)
+  - 複合外部キー (カラムが 2 つ以上)、自己参照、別のスキーマのテーブルの参照は受理する ([SDR-0029](../../../design-records/sdr/0029.外部キーの範囲.md))
   - 参照:
     - [FOREIGN KEY Constraints (MySQL 8.4 Reference Manual)](https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html)
     - [dd_table.cc での MATCH の保存](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/dd_table.cc#L1182-L1194)
