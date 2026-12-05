@@ -25,6 +25,10 @@
   - 対象だが範囲を決めていないものは、同じ issue の「どこまでやるか検討中のもの」に置く
   - 理由: やらないことを特殊ケースとして列挙する運用なので、未決のものを対象外にすると「列挙にないものは対象」という前提と食い違う
 - 正とするもの: ローカルの mysql-server 8.4 (commit `aa461240`)
+- ストレージエンジンは InnoDB の方針に合わせる (2026-12-05 確定)
+  - InnoDB の機能を減らす (持たない、種類を絞る) 判断はしてよい
+  - InnoDB と別の仕組みを採る判断はしない (e.g. 外部キーの検査を InnoDB と違ってサーバー層で行う、redo に InnoDB と違う記録方式を採る)
+  - 理由: 本は MySQL の仕組みを見せるためのもので、別の仕組みにすると MySQL の説明にならない
   - プロトコルは `.proto` ファイル、サーバーの挙動は `plugin/x/src` を正とする
   - マニュアル・WL・公式ブログは理解の助けにし、最終的な根拠にはしない
 - スコープの要点 (判断ごとの理由と経緯は [sdr/](../design-records/sdr/README.md))
@@ -35,7 +39,7 @@
   - スキーマを持ち、minesql スキーマ (MySQL の mysql スキーマに相当) にシステムテーブルを置く ([SDR-0014](../design-records/sdr/0014.スキーマを持つ.md))
   - 認証は 3 メカニズム、`caching_sha2_password` のみ、`minesql.user` を SQL で検索して照合する ([SDR-0015](../design-records/sdr/0015.認証の方式.md))
   - アカウント管理ステートメント (`CREATE USER` / `ALTER USER` / `DROP USER`) を対象に含める ([SDR-0017](../design-records/sdr/0017.アカウント管理ステートメントを対象に含める.md))
-  - 権限はグローバル権限だけを持ち、10 個の権限と `GRANT` / `REVOKE ... ON *.*` を対象にし、kill と接続の一覧は同じアカウントの接続のみ ([SDR-0018](../design-records/sdr/0018.権限はグローバル権限だけを持つ.md))
+  - 権限はグローバル権限だけを持ち、11 個の権限と `GRANT` / `REVOKE ... ON *.*` を対象にし、kill と接続の一覧は同じアカウントの接続のみ ([SDR-0018](../design-records/sdr/0018.権限はグローバル権限だけを持つ.md))
   - データディクショナリ: ディクショナリテーブルはストレージエンジンのテーブルとして持ち、minesql スキーマのテーブルは固定 ID の共有テーブルスペースに置き ([SDR-0019](../design-records/sdr/0019.ディクショナリテーブルはストレージエンジンのテーブルとして持つ.md))、オブジェクトキャッシュを持ち ([SDR-0020](../design-records/sdr/0020.ディクショナリオブジェクトのキャッシュを持つ.md))、DDL は原子的に実行する ([SDR-0021](../design-records/sdr/0021.DDLは原子的に実行する.md))
     - SDI と `information_schema` は実装しない ([SDR-0022](../design-records/sdr/0022.SDIとinformation_schemaは実装しない.md))
   - データ型は `VARCHAR` と `INT` (符号付き 4 バイト) の 2 つ ([SDR-0023](../design-records/sdr/0023.データ型はVARCHARとINTを持つ.md))
@@ -44,9 +48,13 @@
   - プリペアは全種別で入口で権限を検査し、DML だけが名前解決・型決定と結合の単純化まで行う ([SDR-0026](../design-records/sdr/0026.プリペアで行うことの範囲.md))
     - プリペアが定義を取得し、テーブルのロックは実行時に行う
   - `KILL [CONNECTION] id` を対象に含め、`kill_client` は内部で `KILL` を実行する ([SDR-0027](../design-records/sdr/0027.KILLステートメントを対象に含める.md))
-  - `ALTER TABLE` を対象に含める ([SDR-0011](../design-records/sdr/0011.文法に含める構文の範囲.md))
+  - `ALTER TABLE` を対象に含め、方式は COPY / INPLACE / INSTANT の 3 つを持つ ([SDR-0011](../design-records/sdr/0011.文法に含める構文の範囲.md)、[SDR-0033](../design-records/sdr/0033.ALTER_TABLEはCOPY・INPLACE・INSTANTの3方式を持つ.md))
     - 受け付ける変更の種類と実行の方式は、ストレージエンジンの仕様とあわせて決める
   - メタデータロックを持ち (共有 / 排他、テーブルとスキーマ、トランザクションの終わりまで)、並行 DDL を対象に含める ([SDR-0030](../design-records/sdr/0030.メタデータロックを持つ.md))
+  - 二重書き込みバッファ、適応ハッシュ索引、チェンジバッファを持ち、行形式は DYNAMIC だけ ([SDR-0035](../design-records/sdr/0035.二重書き込みバッファ・適応ハッシュ索引・チェンジバッファを持つ.md))
+  - ページサイズは 16 KB ([SDR-0034](../design-records/sdr/0034.ページサイズは16KBにする.md))
+  - 行ロックは InnoDB と同じ 4 種類 (レコード、ギャップ、ネクストキー、挿入意図) を持ち、分離レベルは REPEATABLE READ に固定する ([SDR-0032](../design-records/sdr/0032.行ロックはInnoDBと同じ種類を持つ.md))
+  - インデックスの統計は永続統計で持ち、`ANALYZE TABLE` を含める ([SDR-0031](../design-records/sdr/0031.インデックスの統計は永続統計で持つ.md))
   - 外部キーを対象に含め、参照アクションは `RESTRICT` だけにし、子のインデックスはサーバーが作り、`REFERENCES` 権限を要求する ([SDR-0029](../design-records/sdr/0029.外部キーの範囲.md))
   - 上記以外の「やらないこと」は [issue #120](https://github.com/ren-yamanashi/minesql/issues/120) が正
 

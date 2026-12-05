@@ -30,7 +30,7 @@
 
 - アカウント: `minesql.user` の 1 行で、ホストと名前で識別し、認証文字列とグローバル権限を持つ
   - 認証文字列: パスワードから作るハッシュで、認証のときにクライアントが送った値との照合に使う
-  - グローバル権限: アカウントが持つ権限の集まりで、権限の種類 (10 個) ごとの Y / N のカラムとして持つ
+  - グローバル権限: アカウントが持つ権限の集まりで、権限の種類 (11 個) ごとの Y / N のカラムとして持つ
 - 権限の検査の規則: ステートメントの種別と必要なグローバル権限の対応表
 
 構成要素を使う側は、認証、セッション、プリペア、アカウント管理ステートメントと `GRANT` / `REVOKE` の SQL コマンドの実行
@@ -56,7 +56,7 @@ flowchart LR
   - アカウントごとの設定 (パスワードの期限、ロック、TLS や証明書の必須の指定、資源制限) のカラムもある
   - 権限テーブル (`mysql.user` のほか、スキーマ単位・テーブル単位・カラム単位のテーブル) はユーザーが作成したテーブルと同じ扱いで、権限があれば直接読み書きできる
 - MineSQL 特有の仕様
-  - 1 行が持つのは、ホスト、名前、認証文字列、グローバル権限のフラグ (10 個) だけ
+  - 1 行が持つのは、ホスト、名前、認証文字列、グローバル権限のフラグ (11 個) だけ
     - 認証プラグイン名は持たない (認証の方式が `caching_sha2_password` の 1 つだけのため)
     - アカウントごとの設定のカラムは持たない (対象外のため)
   - ホストの値は `%` だけを認める (MySQL はホストにパターンを書いて接続元を限定できる)
@@ -83,8 +83,8 @@ flowchart LR
     - そのため、グローバル権限の変更は次の接続から反映される
   - `GRANT` は、与える権限を自分が持っていることと `GRANT OPTION` を持つことを要求する
 - MineSQL 特有の仕様
-  - 権限は `SELECT` / `INSERT` / `UPDATE` / `DELETE` / `CREATE` / `DROP` / `ALTER` / `REFERENCES` / `CREATE USER` / `GRANT OPTION` の 10 個
-  - `ALL [PRIVILEGES]` は `GRANT OPTION` を除く 9 つの略記
+  - 権限は `SELECT` / `INSERT` / `UPDATE` / `DELETE` / `CREATE` / `DROP` / `ALTER` / `INDEX` / `REFERENCES` / `CREATE USER` / `GRANT OPTION` の 11 個
+  - `ALL [PRIVILEGES]` は `GRANT OPTION` を除く 10 個の略記
   - 認証の成功時に、照合で読んだ `minesql.user` の行の権限をセッションが実行ユーザーに写す (MySQL は ACL キャッシュから写す)
   - `GRANT` / `REVOKE` の効果は次の接続からで、接続中のセッションの実行ユーザーは変わらない
 
@@ -104,10 +104,13 @@ flowchart LR
 | `CREATE TABLE` / `CREATE SCHEMA` | `CREATE` |
 | `ALTER TABLE` | `ALTER`、`CREATE`、`INSERT` |
 | 外部キーを定義する `CREATE TABLE` / `ALTER TABLE` | 上に加えて `REFERENCES` |
+| `CREATE INDEX` / `DROP INDEX` | `INDEX` |
+| `RENAME TABLE` | 元のテーブルに `ALTER` と `DROP`、新しい名前に `CREATE` と `INSERT` |
 | `DROP TABLE` / `DROP SCHEMA` | `DROP` |
 | `USE` | `SELECT` / `INSERT` / `UPDATE` / `DELETE` / `CREATE` / `DROP` / `ALTER` のいずれか |
 | `CREATE USER` / `ALTER USER` / `DROP USER` | `CREATE USER` (実行ユーザー自身のパスワード変更は不要) |
 | `GRANT` / `REVOKE` | 与える (取り消す) 権限をすべて持ち、かつ `GRANT OPTION` を持つこと |
+| `ANALYZE TABLE` | `SELECT` と `INSERT` |
 | トランザクション制御、`KILL` | 不要 (`KILL` の対象は同じアカウントの接続に限る) |
 
 ## 処理の流れ
