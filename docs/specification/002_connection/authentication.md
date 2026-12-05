@@ -50,7 +50,7 @@ flowchart TD
   - 照合の計算はアカウントの認証プラグインの種類ごとの検証器が行う (`mysql_native_password` 用、`caching_sha2_password` 用、キャッシュ用など)
 - MineSQL 特有の仕様
   - アカウントの認証プラグインは `caching_sha2_password` のみ
-  - 照合する相手は `minesql.user` の行の認証文字列
+  - 照合に使う値は `minesql.user` の行の認証文字列
   - ホストは `%` のみ (仮) で、user@host のパターン照合は行わない
   - ACL キャッシュ (MySQL が起動時に `mysql.user` をメモリに読み込んだもの) は持たず、認証のたびにテーブルを検索する
 
@@ -123,7 +123,7 @@ sequenceDiagram
 
 図の段階ごとの補足
 
-- 「検証器で照合」: 検査するのはパスワードの一致だけで、比べる相手と計算は認証メカニズムごとに違う
+- 「検証器で照合」: 検査するのはパスワードの一致だけで、照合に使う値と計算は認証メカニズムごとに違う
   - `MYSQL41`: `mysql_native_password` のアカウント向けのメカニズムで、MineSQL のアカウントは全て `caching_sha2_password` なので照合は成り立たない
     - メカニズムとしては受け付け、チャレンジを返したうえで access denied にする (一覧にないメカニズムだと FATAL で接続が閉じるため、クライアントが別のメカニズムを試せるようにしておく)
   - `SHA256_MEMORY`: 応答 `XOR(SHA256(password), SHA256(SHA256(SHA256(password)) + nonce))` を SHA256 パスワードキャッシュの値 (`SHA256(SHA256(password))`) と比べる
