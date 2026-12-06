@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PageFlow } from "../../site/flows.ts";
-import { pageChanged } from "../transition/zoom.ts";
-import { markFlowchart, renderFlowchart } from "./mermaid-svg.ts";
+import { markFlowchart } from "./mermaid-svg.ts";
+import { useMermaid } from "./use-mermaid.ts";
 import { litBy, nextOptions, type Option, type Step } from "./walk.ts";
 
 /** How long the playback stays on a step. */
@@ -10,31 +10,10 @@ const stepMilliseconds = 1100;
 /** A flowchart of the specification, drawn as it is, with the controls that light its steps one by one. */
 export function FlowPlayer({ flow }: { flow: PageFlow }) {
   const canvas = useRef<HTMLDivElement>(null);
-  const [drawn, setDrawn] = useState(false);
-  const [failed, setFailed] = useState<string>();
+  const { drawn, failed } = useMermaid(flow.source, canvas);
   const [path, setPath] = useState<Step[]>([]);
   const [playing, setPlaying] = useState(false);
   const [previewed, setPreviewed] = useState<Option>();
-
-  useEffect(() => {
-    let live = true;
-    // Loading and drawing mermaid during the zoom from the overview drops the zoom's frames.
-    pageChanged()
-      .then(() => (live ? renderFlowchart(flow.source) : undefined))
-      .then(
-        (svg) => {
-          if (!live || svg === undefined || !canvas.current) return;
-          canvas.current.innerHTML = svg;
-          setDrawn(true);
-        },
-        (error: unknown) => {
-          if (live) setFailed(error instanceof Error ? error.message : String(error));
-        },
-      );
-    return () => {
-      live = false;
-    };
-  }, [flow.source]);
 
   const options = nextOptions(flow, path);
   const branching = options.length > 1;
@@ -42,7 +21,7 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
 
   useEffect(() => {
     const svg = canvas.current?.querySelector("svg");
-    if (!drawn || !svg) return;
+    if (drawn === 0 || !svg) return;
     const shown = previewed ? [previewed] : branching ? options : [];
     markFlowchart(
       svg,
@@ -90,7 +69,7 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
               ⏸ 一時停止
             </button>
           ) : (
-            <button type="button" className="flow-button" onClick={play} disabled={!drawn}>
+            <button type="button" className="flow-button" onClick={play} disabled={drawn === 0}>
               ▶ 再生
             </button>
           )}
@@ -112,7 +91,7 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
               setPlaying(false);
               if (options[0]) choose(options[0]);
             }}
-            disabled={!drawn || options.length !== 1}
+            disabled={drawn === 0 || options.length !== 1}
           >
             1 手進む ▶
           </button>
@@ -139,8 +118,8 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
           </fieldset>
         )}
       </div>
-      {failed ? (
-        <p className="flow-failed">図を描けませんでした: {failed}</p>
+      {failed !== undefined ? (
+        <p className="flow-failed">図を描けませんでした: {failed instanceof Error ? failed.message : String(failed)}</p>
       ) : (
         <div className="flow-canvas" ref={canvas} />
       )}

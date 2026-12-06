@@ -1,32 +1,12 @@
-/*
- * The page tokens: paper with a cool wash behind translucent panes edged with a hairline. Depth comes from what shows
- * through the panes, not from shadows.
- */
+/* The page tokens besides the colors (styles/colors.css). */
 :root {
-  color-scheme: light;
   --font-sans:
     "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --header-height: 52px;
   --sidebar-width: 232px;
   --radius: 12px;
-
-  --backdrop:
-    radial-gradient(900px 620px at 6% -8%, rgb(15 138 126 / 8%), transparent 62%),
-    radial-gradient(820px 560px at 100% 4%, rgb(69 82 201 / 6%), transparent 60%),
-    radial-gradient(900px 700px at 96% 108%, rgb(180 95 6 / 5%), transparent 64%),
-    linear-gradient(180deg, #f8f8f9 0%, #f1f1f3 100%);
-  --glass: rgb(255 255 255 / 66%);
-  --glass-strong: rgb(255 255 255 / 86%);
-  --chrome: rgb(250 250 251 / 82%);
   --blur: blur(24px) saturate(150%);
-  --hairline: rgb(24 24 27 / 8%);
-  --hover: rgb(24 24 27 / 5%);
-  --text: #17171a;
-  --text-secondary: #3b3b42;
-  --text-muted: #686871;
-  --focus: rgb(37 99 235 / 55%);
-  --overview-accent: #3b3b42;
 }
 
 * {
@@ -34,7 +14,7 @@
 }
 
 html {
-  background: #f4f4f6;
+  background: var(--page-bg);
 }
 
 body {

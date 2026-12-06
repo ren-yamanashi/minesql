@@ -1,0 +1,68 @@
+/*
+ * The colors of the site: paper with a cool wash behind translucent panes edged with a hairline. Depth comes from what
+ * shows through the panes, not from shadows.
+ *
+ * This is the only place that switches them between the light and the dark scheme. Each color is the light scheme's,
+ * then the dark scheme's: light-dark() follows the root's color-scheme, which the scheme store
+ * (src/scheme/use-scheme.ts) sets with data-scheme, and which follows the OS until the script runs.
+ */
+:root {
+  color-scheme: light dark;
+  --page-bg: light-dark(#f4f4f6, #111114);
+  --backdrop:
+    radial-gradient(900px 620px at 6% -8%, light-dark(rgb(15 138 126 / 8%), rgb(15 138 126 / 12%)), transparent 62%),
+    radial-gradient(820px 560px at 100% 4%, light-dark(rgb(69 82 201 / 6%), rgb(69 82 201 / 12%)), transparent 60%),
+    radial-gradient(900px 700px at 96% 108%, light-dark(rgb(180 95 6 / 5%), rgb(180 95 6 / 8%)), transparent 64%),
+    linear-gradient(180deg, light-dark(#f8f8f9, #141417) 0%, light-dark(#f1f1f3, #0f0f12) 100%);
+  --glass: light-dark(rgb(255 255 255 / 66%), rgb(36 36 42 / 66%));
+  --glass-strong: light-dark(rgb(255 255 255 / 86%), rgb(44 44 51 / 86%));
+  --chrome: light-dark(rgb(250 250 251 / 82%), rgb(24 24 28 / 82%));
+  --hairline: light-dark(rgb(24 24 27 / 8%), rgb(255 255 255 / 11%));
+  --hover: light-dark(rgb(24 24 27 / 5%), rgb(255 255 255 / 7%));
+  --text: light-dark(#17171a, #ececf0);
+  --text-secondary: light-dark(#3b3b42, #c6c6ce);
+  --text-muted: light-dark(#686871, #9d9da8);
+  --focus: light-dark(rgb(37 99 235 / 55%), rgb(110 160 255 / 70%));
+  --overview-accent: light-dark(#3b3b42, #a8a8b2);
+  /* What a module's color is mixed with for a pale fill: toward the background, so that a pale fill stays faint. */
+  --paper: light-dark(white, #1e1e23);
+  --shadow: light-dark(rgb(24 24 27 / 12%), rgb(0 0 0 / 45%));
+  --shadow-soft: light-dark(rgb(24 24 27 / 8%), rgb(0 0 0 / 35%));
+  --code-bg: light-dark(rgb(24 24 27 / 6%), rgb(255 255 255 / 9%));
+  --note-bg: light-dark(#fff8d6, #3a3318);
+  --note-border: light-dark(rgb(180 140 20 / 35%), rgb(222 186 70 / 40%));
+  --stripe: light-dark(rgb(255 255 255 / 45%), rgb(0 0 0 / 22%));
+}
+
+:root[data-scheme="light"] {
+  color-scheme: light;
+}
+
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+}
+
+/*
+ * The shades of the module's color (--accent, given on the page). A tint is the color mixed toward the paper, which is
+ * pale in both schemes; an alpha is the color seen through. The text is lighter in the dark scheme, where the color
+ * itself is too dark to read.
+ */
+.page {
+  --accent-text: light-dark(var(--accent), color-mix(in oklab, var(--accent) 55%, white));
+  --accent-tint-8: color-mix(in srgb, var(--accent) 8%, var(--paper));
+  --accent-tint-12: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  --accent-tint-14: color-mix(in srgb, var(--accent) 14%, var(--paper));
+  --accent-tint-16: color-mix(in srgb, var(--accent) 16%, var(--paper));
+  --accent-tint-20: color-mix(in srgb, var(--accent) 20%, var(--paper));
+  --accent-tint-32: color-mix(in srgb, var(--accent) 32%, var(--paper));
+  --accent-tint-34: color-mix(in srgb, var(--accent) 34%, var(--paper));
+  --accent-tint-60: color-mix(in srgb, var(--accent) 60%, var(--paper));
+  --accent-tint-70: color-mix(in srgb, var(--accent) 70%, var(--paper));
+  --accent-alpha-4: color-mix(in srgb, var(--accent) 4%, transparent);
+  --accent-alpha-22: color-mix(in srgb, var(--accent) 22%, transparent);
+  --accent-alpha-45: color-mix(in srgb, var(--accent) 45%, transparent);
+  --accent-alpha-50: color-mix(in srgb, var(--accent) 50%, transparent);
+  --accent-alpha-55: color-mix(in srgb, var(--accent) 55%, transparent);
+  --accent-alpha-60: color-mix(in srgb, var(--accent) 60%, transparent);
+  --accent-alpha-70: color-mix(in srgb, var(--accent) 70%, transparent);
+}

@@ -90,11 +90,11 @@
 .flow-button:not(:disabled):hover,
 .flow-option-button:hover,
 .flow-option-button:focus-visible {
-  background: color-mix(in srgb, var(--accent) 16%, white);
+  background: var(--accent-tint-16);
 }
 
 .flow-option-button {
-  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  border-color: var(--accent-alpha-50);
 }
 
 .flow-status {
@@ -119,15 +119,15 @@
  * outweighs these classes, hence !important.
  */
 .flow-canvas .node.flow-visited .label-container {
-  fill: color-mix(in srgb, var(--accent) 14%, white) !important;
-  stroke: color-mix(in srgb, var(--accent) 70%, white) !important;
+  fill: var(--accent-tint-14) !important;
+  stroke: var(--accent-tint-70) !important;
 }
 
 .flow-canvas .node.flow-current .label-container {
-  fill: color-mix(in srgb, var(--accent) 34%, white) !important;
+  fill: var(--accent-tint-34) !important;
   stroke: var(--accent) !important;
   stroke-width: 2.5px !important;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent));
+  filter: drop-shadow(0 0 6px var(--accent-alpha-60));
 }
 
 .flow-canvas .node.flow-option .label-container {
@@ -137,7 +137,7 @@
 }
 
 .flow-canvas path.flow-visited {
-  stroke: color-mix(in srgb, var(--accent) 70%, white) !important;
+  stroke: var(--accent-tint-70) !important;
   stroke-width: 2px !important;
 }
 

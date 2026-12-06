@@ -1,3 +1,4 @@
+import type { Scheme } from "../scheme/scheme.ts";
 import type { Lit, Step } from "./walk.ts";
 
 type Mermaid = (typeof import("mermaid"))["default"];
@@ -5,27 +6,34 @@ type Mermaid = (typeof import("mermaid"))["default"];
 let loaded: Promise<Mermaid> | undefined;
 let queue: Promise<unknown> = Promise.resolve();
 let count = 0;
+let themed: Scheme | undefined;
+
+// mermaid draws flowcharts and classDiagrams in the theme redux-color unless it is told another; redux-dark-color is
+// its dark counterpart.
+const themes = { light: "redux-color", dark: "redux-dark-color" } as const satisfies Record<Scheme, string>;
 
 // mermaid is loaded when a page first draws a flowchart, so that the pages without one do not wait for it.
 function loadMermaid(): Promise<Mermaid> {
-  loaded ??= import("mermaid").then(({ default: mermaid }) => {
-    mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: "strict",
-      fontFamily: getComputedStyle(document.body).fontFamily,
-    });
-    return mermaid;
-  });
+  loaded ??= import("mermaid").then(({ default: mermaid }) => mermaid);
   return loaded;
 }
 
 /**
- * The SVG of a mermaid diagram (a flowchart or a classDiagram). mermaid draws one diagram at a time (it keeps the
- * diagram being drawn globally).
+ * The SVG of a mermaid diagram (a flowchart or a classDiagram) in the colors of `scheme`. mermaid draws one diagram at
+ * a time (it keeps the diagram being drawn, and its theme, globally).
  */
-export function renderFlowchart(source: string): Promise<string> {
+export function renderFlowchart(source: string, scheme: Scheme): Promise<string> {
   const rendered = queue.then(async () => {
     const mermaid = await loadMermaid();
+    if (themed !== scheme) {
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        fontFamily: getComputedStyle(document.body).fontFamily,
+        theme: themes[scheme],
+      });
+      themed = scheme;
+    }
     count += 1;
     const { svg } = await mermaid.render(`flow-${count}`, source);
     return svg;

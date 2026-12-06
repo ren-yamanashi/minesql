@@ -9,7 +9,7 @@
   border-radius: 10px;
   background: var(--glass-strong);
   backdrop-filter: var(--blur);
-  box-shadow: 0 10px 30px rgb(24 24 27 / 12%);
+  box-shadow: 0 10px 30px var(--shadow);
   color: var(--text-secondary);
   font-size: 13.5px;
   line-height: 1.75;
@@ -47,5 +47,5 @@
 .tooltip-body code {
   padding: 1px 4px;
   border-radius: 4px;
-  background: rgb(24 24 27 / 6%);
+  background: var(--code-bg);
 }

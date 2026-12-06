@@ -34,6 +34,26 @@
   font-weight: 500;
 }
 
+.scheme-button {
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--glass-strong);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease;
+}
+
+.scheme-button:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
 .sidebar {
   position: sticky;
   top: var(--header-height);

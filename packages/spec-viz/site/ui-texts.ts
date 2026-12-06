@@ -1,0 +1,37 @@
+import { parse } from "yaml";
+
+const keys = {
+  scheme: ["dark", "light"],
+} as const;
+
+type Group = keyof typeof keys;
+
+/** The words of the parts every page shares (`texts/ui/controls.yaml`), by group and key. */
+export type UiTexts = { [G in Group]: Record<(typeof keys)[G][number], string> };
+
+/** Reads the shared words; throws when a group or a key is missing, unknown or not a text. */
+export function parseUiTexts(yaml: string, where: string): UiTexts {
+  const document: unknown = parse(yaml);
+  if (typeof document !== "object" || document === null) throw new Error(`${where}: not a mapping`);
+  const groups = document as Record<string, unknown>;
+  const errors = Object.keys(groups)
+    .filter((group) => !(group in keys))
+    .map((group) => `${where}: unknown group ${group}`);
+  const read = Object.fromEntries(
+    (Object.keys(keys) as Group[]).map((group) => {
+      const entries = (groups[group] ?? {}) as Record<string, unknown>;
+      const allowed: readonly string[] = keys[group];
+      errors.push(
+        ...allowed
+          .filter((key) => typeof entries[key] !== "string")
+          .map((key) => `${where} ${group}: no text for ${key}`),
+        ...Object.keys(entries)
+          .filter((key) => !allowed.includes(key))
+          .map((key) => `${where} ${group}: unknown key ${key}`),
+      );
+      return [group, entries];
+    }),
+  );
+  if (errors.length > 0) throw new Error(errors.join("\n"));
+  return read as UiTexts;
+}

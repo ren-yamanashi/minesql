@@ -4,6 +4,7 @@ import { LikeC4VitePlugin } from "likec4/vite-plugin";
 import type { PluginOption } from "vite-plus";
 import { assertLayoutsMatch, manualLayoutsPlugin, placeManualLayouts } from "./manual-layouts.ts";
 import { generatedDir, specModelPlugin, writeModel } from "./spec-model.ts";
+import { uiTextsPlugin } from "./ui-texts.ts";
 
 /** The site's plugins. The model is written before the LikeC4 plugin starts, since it loads the workspace at start. */
 export async function sitePlugins(): Promise<PluginOption[]> {
@@ -12,6 +13,7 @@ export async function sitePlugins(): Promise<PluginOption[]> {
   await assertLayoutsMatch(generatedDir);
   return [
     specModelPlugin(pages),
+    uiTextsPlugin(),
     manualLayoutsPlugin(),
     react(),
     oxContentReact({ srcDir: "pages", embeds: false }),
