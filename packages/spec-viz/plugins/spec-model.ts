@@ -50,7 +50,11 @@ export async function writeModel(): Promise<SitePage[]> {
     for (const unread of groups.flatMap((group) => group.unread)) {
       console.warn(`${module.slug} flows: ${unread.id} is not drawn (${unread.reason})`);
     }
-    flows.set(module.slug, pageFlows(groups, texts[module.slug]?.flows, module.slug));
+    for (const unread of groups.flatMap((group) => group.unreadSequences)) {
+      console.warn(`${module.slug} sequences: ${unread.id} is not drawn (${unread.reason})`);
+    }
+    const { flows: titles, sequences } = texts[module.slug] ?? {};
+    flows.set(module.slug, pageFlows(groups, titles, module.slug, sequences, moduleTables(specRoot, module)));
   }
   mkdirSync(generatedDir, { recursive: true });
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { Heading } from "mdast";
 import { parseDrawnFlowchart } from "./flowchart.ts";
 import { inlineMarkdown, parseMarkdown, section } from "./markdown.ts";
+import { type ProcessSequence, documentSequences } from "./sequences.ts";
 import { moduleDocuments, storageDir } from "./spec-data.ts";
 import { storageParts } from "./storage.ts";
 import type { ModuleSpec } from "./types.ts";
@@ -27,6 +28,8 @@ export interface ProcessFlow {
   id: string;
   /** The subsection the flowchart is in; undefined above the subsections. */
   heading?: string;
+  /** The line the flowchart starts at: of its document, or in a group, of the group's documents read one by one. */
+  at: number;
   /** The mermaid source, drawn as it is. */
   source: string;
   vertices: FlowStep[];
@@ -39,11 +42,16 @@ export interface UnreadFlow {
   reason: string;
 }
 
-/** The flowcharts of a module, or of a part of the storage engine (`part`). */
+/**
+ * The flowcharts and the sequence diagrams of a module, or of a part of the storage engine (`part`). `at` orders the
+ * flowcharts and the sequence diagrams as the documents write them.
+ */
 export interface FlowGroup {
   part?: string;
   flows: ProcessFlow[];
   unread: UnreadFlow[];
+  sequences: ProcessSequence[];
+  unreadSequences: UnreadFlow[];
 }
 
 const sectionTitle = "処理の流れ";
@@ -70,6 +78,7 @@ export async function documentFlows(
       flows.push({
         id,
         ...(title === undefined ? {} : { heading: title }),
+        at: node.position?.start.line ?? 0,
         source: node.value,
         vertices: flowchart.vertices.map((vertex) => ({ id: vertex.id, label: vertex.label })),
         arrows: flowchart.edges.map((edge, index) => ({ id: edgeIds[index] ?? "", ...edge })),
@@ -82,8 +91,8 @@ export async function documentFlows(
 }
 
 /**
- * The flowcharts of the module's documents, grouped by the storage engine's parts for the storage engine. Groups
- * without a flowchart are left out.
+ * The flowcharts of the 処理の流れ sections and the sequence diagrams of the module's documents, grouped by the storage
+ * engine's parts for the storage engine. Groups without either are left out.
  */
 export async function moduleFlows(specRoot: string, module: ModuleSpec): Promise<FlowGroup[]> {
   const dir = module.entry.dir;
@@ -97,14 +106,26 @@ export async function moduleFlows(specRoot: string, module: ModuleSpec): Promise
       : [{ dir }];
   const groups: FlowGroup[] = [];
   for (const { part, dir: partDir } of dirs) {
-    const flows: ProcessFlow[] = [];
-    const unread: UnreadFlow[] = [];
+    const group: FlowGroup = {
+      ...(part === undefined ? {} : { part }),
+      flows: [],
+      unread: [],
+      sequences: [],
+      unreadSequences: [],
+    };
+    let lines = 0;
     for (const file of moduleDocuments(join(specRoot, partDir))) {
-      const found = await documentFlows(readFileSync(join(specRoot, partDir, file), "utf8"), `${partDir}/${file}`);
-      flows.push(...found.flows);
-      unread.push(...found.unread);
+      const markdown = readFileSync(join(specRoot, partDir, file), "utf8");
+      const found = await documentFlows(markdown, `${partDir}/${file}`);
+      const drawn = await documentSequences(markdown, `${partDir}/${file}`);
+      group.flows.push(...found.flows.map((flow) => ({ ...flow, at: lines + flow.at })));
+      group.unread.push(...found.unread);
+      group.sequences.push(...drawn.sequences.map((sequence) => ({ ...sequence, at: lines + sequence.at })));
+      group.unreadSequences.push(...drawn.unread);
+      lines += markdown.split("\n").length;
     }
-    if (flows.length > 0 || unread.length > 0) groups.push({ ...(part === undefined ? {} : { part }), flows, unread });
+    const { flows, unread, sequences, unreadSequences } = group;
+    if (flows.length + unread.length + sequences.length + unreadSequences.length > 0) groups.push(group);
   }
   return groups;
 }

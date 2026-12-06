@@ -251,3 +251,12 @@ flows:
   011_storage/006_undo/undo_log.md#パージ: パージ
   011_storage/007_lock/lock.md#行ロックの要求: 行ロックの要求
   011_storage/007_lock/lock.md#挿入: 挿入
+sequences:
+  011_storage/001_boundary/storage_boundary.md#ステートメントの実行: ステートメントの実行
+  011_storage/001_boundary/storage_boundary.md#起動とリカバリ: 起動とリカバリ
+  011_storage/005_redo/redo_log.md#mini-transaction のコミット: mini-transaction のコミット
+  011_storage/006_undo/undo_log.md#行の変更: 行の変更
+  011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出: ロック待ちとデッドロックの検出
+  011_storage/008_transaction/transaction.md#コミット: コミット
+  011_storage/009_ddl/ddl.md#INPLACE: INPLACE
+  011_storage/010_recovery/recovery.md#起動: 起動

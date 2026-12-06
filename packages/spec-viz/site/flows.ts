@@ -1,19 +1,24 @@
+import type { TableGroup } from "../extract/module-tables.ts";
 import type { FlowArrow, FlowGroup, FlowStep } from "../extract/process-flows.ts";
+import { groupSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
 
 /** A flowchart of the page's 処理の流れ as the page draws it. */
 export interface PageFlow {
   id: string;
   /** Empty when the page shows no title above the flowchart. */
   title: string;
+  /** Orders the page's flowcharts and sequence diagrams as the documents write them. */
+  at: number;
   source: string;
   vertices: FlowStep[];
   arrows: FlowArrow[];
 }
 
-/** The flowcharts of a page, or of a part of the storage engine (`part`). */
+/** The flowcharts and the sequence diagrams of a page, or of a part of the storage engine (`part`). */
 export interface PageFlowGroup {
   part?: string;
   flows: PageFlow[];
+  sequences?: PageSequence[];
 }
 
 /** The titles of the page's flowcharts as the specification gives them (the subsection's heading), keyed by id. */
@@ -22,13 +27,17 @@ export function generatedFlowTitles(groups: FlowGroup[]): Record<string, string>
 }
 
 /**
- * The page's flowcharts with the titles of the page's texts, without the groups that have no flowchart to draw.
- * Throws, listing every mismatch, when the texts lack a flowchart of the specification or have one it does not have.
+ * The page's flowcharts and sequence diagrams with the titles of the page's texts (`titles` and `sequenceTitles`),
+ * without the groups that have neither to draw. The envelopes of the sequence diagrams open the byte tables of
+ * `tableGroups`, matched by the titles the specification gives them. Throws, listing every mismatch, when the texts
+ * lack a diagram of the specification or have one it does not have.
  */
 export function pageFlows(
   groups: FlowGroup[],
   titles: Record<string, string> | undefined,
   where: string,
+  sequenceTitles?: Record<string, string>,
+  tableGroups: TableGroup[] = [],
 ): PageFlowGroup[] {
   const ids = groups.flatMap((group) => group.flows.map((flow) => flow.id));
   const specified = [...ids, ...groups.flatMap((group) => group.unread.map((flow) => flow.id))];
@@ -36,12 +45,18 @@ export function pageFlows(
   const errors = [
     ...ids.filter((id) => !written.includes(id)).map((id) => `${where} flows: no title for ${id}`),
     ...written.filter((id) => !specified.includes(id)).map((id) => `${where} flows: ${id} is not in the specification`),
+    ...sequenceTitleErrors(groups, sequenceTitles, where),
   ];
   if (errors.length > 0) throw new Error(`the texts do not match the specification:\n${errors.join("\n")}`);
+  const tables = tableGroups.flatMap((group) => group.tables);
   return groups
-    .filter((group) => group.flows.length > 0)
-    .map((group) => ({
-      ...(group.part === undefined ? {} : { part: group.part }),
-      flows: group.flows.map(({ heading: _heading, ...flow }) => ({ ...flow, title: titles?.[flow.id] ?? "" })),
-    }));
+    .filter((group) => group.flows.length > 0 || group.sequences.length > 0)
+    .map((group) => {
+      const sequences = groupSequences(group, sequenceTitles, tables);
+      return {
+        ...(group.part === undefined ? {} : { part: group.part }),
+        flows: group.flows.map(({ heading: _heading, ...flow }) => ({ ...flow, title: titles?.[flow.id] ?? "" })),
+        ...(sequences.length > 0 ? { sequences } : {}),
+      };
+    });
 }

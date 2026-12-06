@@ -1,0 +1,247 @@
+/* A sequence diagram played on a stage: the participants as cards, a message as an envelope flying between them. */
+.stage-frames {
+  display: flex;
+  min-height: 24px;
+  margin: 8px 0 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+
+.stage-frame {
+  padding: 1px 10px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.stage-frame-block,
+.stage-ask-block {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-weight: 650;
+}
+
+.stage-ask-block {
+  margin-right: 2px;
+  font-size: 12.5px;
+}
+
+.stage {
+  margin-top: 6px;
+}
+
+.stage-cast {
+  position: relative;
+}
+
+/* Room above the cards for the names of the boxes. */
+.stage-cast-boxed {
+  padding-top: 26px;
+}
+
+.stage-box {
+  position: absolute;
+  top: 0;
+  bottom: -6px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+  pointer-events: none;
+}
+
+.stage-box-name {
+  position: absolute;
+  top: 3px;
+  left: 10px;
+  right: 10px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage-cards {
+  display: grid;
+  grid-template-columns: repeat(var(--cards), minmax(0, 1fr));
+}
+
+.stage-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  margin: 0 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--hairline);
+  border-top: 3px solid color-mix(in srgb, var(--accent) 60%, white);
+  border-radius: 10px;
+  background: var(--glass-strong);
+  text-align: center;
+  transition:
+    box-shadow 0.3s,
+    border-color 0.3s;
+}
+
+.stage-card-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.stage-card-from,
+.stage-card-to,
+.stage-card-noted {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  border-top-color: var(--accent);
+}
+
+.stage-card-to {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.stage-badge {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, white);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+}
+
+/* The lane under the cards the envelopes fly along. */
+.stage-lane {
+  position: relative;
+  height: 170px;
+}
+
+.stage-trail {
+  position: absolute;
+  top: 16px;
+  height: 0;
+  border-top: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.stage-trail::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  right: -2px;
+  border: 6px solid transparent;
+  border-left: 9px solid color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.stage-trail-back::after {
+  right: auto;
+  left: -2px;
+  border-left: 6px solid transparent;
+  border-right: 9px solid color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.stage-trail-self {
+  position: absolute;
+  top: 0;
+  color: var(--accent);
+  font-size: 20px;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.stage-envelope-at {
+  position: absolute;
+  top: 30px;
+}
+
+.stage-envelope {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 22px 14px 10px;
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  background: white;
+  box-shadow: 0 6px 18px rgb(24 24 27 / 12%);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* The flap of the envelope. */
+.stage-envelope::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  border-right: 1.5px solid var(--accent);
+  border-bottom: 1.5px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, white);
+  transform: translate(-50%, -60%) rotate(45deg) scale(0.6);
+}
+
+.stage-envelope-reply {
+  border-style: dashed;
+}
+
+.stage-envelope-opens {
+  cursor: pointer;
+}
+
+.stage-envelope-opens:hover,
+.stage-envelope-opens:focus-visible {
+  background: color-mix(in srgb, var(--accent) 8%, white);
+}
+
+.stage-envelope-open {
+  display: block;
+  margin-top: 4px;
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.stage-note {
+  position: absolute;
+  top: 30px;
+  padding: 10px 14px;
+  border: 1px solid rgb(180 140 20 / 35%);
+  border-radius: 4px;
+  background: #fff8d6;
+  box-shadow: 0 4px 12px rgb(24 24 27 / 8%);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+  animation: stage-note-in 0.35s ease-out;
+}
+
+@keyframes stage-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.stage-letter {
+  margin-top: 4px;
+}
+
+.stage-letter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-note {
+    animation: none;
+  }
+}

@@ -37,6 +37,7 @@ describe("documentFlows", () => {
     const expected: ProcessFlow[] = [
       {
         id: "003_dispatcher/command_dispatcher.md#処理の流れ",
+        at: 5,
         source,
         vertices: [
           { id: "A", label: "受け取る" },
@@ -126,7 +127,43 @@ describe("moduleFlows", () => {
     ]);
   });
 
-  it("ストレージエンジンでは部品ごとに分け、flowchart のない部品を除く", async () => {
+  it("文書の順に読んだ行で、flowchart と、どの節にあるシーケンス図も並べられるようにする", async () => {
+    const root = mkdtempSync(join(tmpdir(), "spec-"));
+    write(root, "002_connection/README.md", "1. [x](./connection_handler.md)\n2. [y](./authentication.md)\n");
+    write(
+      root,
+      "002_connection/connection_handler.md",
+      [
+        "## スレッドモデル",
+        "",
+        mermaid("sequenceDiagram\n    A->>B: x"),
+        "## 処理の流れ",
+        "",
+        mermaid("flowchart TD\n    A --> B"),
+      ].join("\n"),
+    );
+    write(root, "002_connection/authentication.md", "## 処理の流れ\n\n" + mermaid("sequenceDiagram\n    C->>D: y"));
+
+    // GIVEN: input(ModuleSpec)
+    const connection: ModuleSpec = module("002_connection");
+
+    // WHEN
+    const result = await moduleFlows(root, connection);
+
+    // THEN
+    expect(
+      result.flatMap((group) => [
+        ...group.flows.map((flow) => [flow.at, flow.id]),
+        ...group.sequences.map((sequence) => [sequence.at, sequence.id]),
+      ]),
+    ).toEqual([
+      [10, "002_connection/connection_handler.md#処理の流れ"],
+      [3, "002_connection/connection_handler.md#スレッドモデル"],
+      [17, "002_connection/authentication.md#処理の流れ"],
+    ]);
+  });
+
+  it("ストレージエンジンでは部品ごとに分け、flowchart もシーケンス図もない部品を除く", async () => {
     const root = mkdtempSync(join(tmpdir(), "spec-"));
     write(
       root,
@@ -135,10 +172,12 @@ describe("moduleFlows", () => {
         "## 仕様",
         "",
         "1. 境界: [001_boundary/](./001_boundary/README.md)",
-        "2. バッファプール: [003_buffer/](./003_buffer/README.md)",
+        "2. ページ: [002_page/](./002_page/README.md)",
+        "3. バッファプール: [003_buffer/](./003_buffer/README.md)",
       ].join("\n"),
     );
     write(root, "011_storage/001_boundary/boundary.md", "## 処理の流れ\n\n" + mermaid("sequenceDiagram\n    A->>B: x"));
+    write(root, "011_storage/002_page/page.md", "## 処理の流れ\n\n手順は文章だけ\n");
     write(
       root,
       "011_storage/003_buffer/buffer_pool.md",
@@ -152,8 +191,15 @@ describe("moduleFlows", () => {
     const result: FlowGroup[] = await moduleFlows(root, storage);
 
     // THEN
-    expect(result.map((group) => [group.part, group.flows.map((flow) => flow.id)])).toEqual([
-      ["バッファプール", ["011_storage/003_buffer/buffer_pool.md#要求"]],
+    expect(
+      result.map((group) => [
+        group.part,
+        group.flows.map((flow) => flow.id),
+        group.sequences.map((sequence) => sequence.id),
+      ]),
+    ).toEqual([
+      ["境界", [], ["011_storage/001_boundary/boundary.md#処理の流れ"]],
+      ["バッファプール", ["011_storage/003_buffer/buffer_pool.md#要求"], []],
     ]);
   });
 });
