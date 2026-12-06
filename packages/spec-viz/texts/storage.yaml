@@ -1,3 +1,4 @@
+purpose: エグゼキュータやデータディクショナリが要求した行と定義を、テーブル本体とインデックスのページに読み書きする。変更はトランザクションの中で行ロックを取って行い、redo ログで永続化し、undo ログでロールバックと古い版の読み取りができるようにする
 elements:
   server.engine: データを永続化し、トランザクション、ロック、ログなどを管理する
   server.engine.bd: ""
@@ -268,6 +269,10 @@ layouts:
 undrawn:
   011_storage/004_btree/btree.md#3: 列が「欄 / 位置 / 大きさ / 意味」で、大きさがビット単位のため
   011_storage/005_redo/redo_log.md#6: フラグ (48 から 4 バイト) の終わりの 52 と、次のチェックサムの始まりの 508 の間の欄が表にないため
+mainFlow:
+  id: 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
+  heading: Main flow
+  restHeading: Details
 flows:
   011_storage/003_buffer/buffer_pool.md#ページの要求: ページの要求
   011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周: ページクリーナーの 1 周
