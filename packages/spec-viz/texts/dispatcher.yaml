@@ -1,3 +1,4 @@
+purpose: 認証済みのセッションが受け取ったリクエストを、種別に応じたリクエストハンドラに渡す。SQL のステートメントは内部セッションに実行させ、結果をできた順にプロトコルのメッセージにして送る。1 つのリクエストには必ず 1 つの終端メッセージを返す
 elements:
   server.dispatcher: 認証済みのセッションが受け取ったリクエストを、種別ごとのリクエストハンドラに振り分ける
   server.dispatcher.s: ""
@@ -18,5 +19,14 @@ relations:
   server.dispatcher.s.h -> server.session: ステートメントを渡して実行させる
   server.session -> server.dispatcher.s.g: コールバック (カラム定義、行、完了、エラー)
   server.dispatcher.s.g -> ext_c: プロトコルのメッセージにして送る
+titles:
+  server.dispatcher.s: セッション (X Plugin)
+  ext_c: 接続 (コネクションハンドラー)
+  server.session: 内部セッション → … → ストレージエンジン
+journey: []
+mainFlow:
+  id: 003_dispatcher/command_dispatcher.md#処理の流れ
+  heading: Main flow
+  restHeading: Details
 flows:
   003_dispatcher/command_dispatcher.md#処理の流れ: ""
