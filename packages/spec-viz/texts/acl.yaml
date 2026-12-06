@@ -1,3 +1,4 @@
+purpose: アカウント (名前と認証文字列) とグローバル権限を `minesql.user` テーブルに保存し、`CREATE USER` や `GRANT` などを実行して行を書き換える。認証はこの行を読んで照合し、プリペアはここで定めた規則で実行ユーザーの権限を検査する
 elements:
   server.acl: |-
     アカウントと権限に関する情報をストレージエンジンに永続化する。
@@ -7,14 +8,23 @@ elements:
   ext_a: ""
   ext_s: ""
   server.session.prepare: SQL コマンドを実行の前に検査し、名前や型などを解決する
-  ext_x: ""
-  ext_c2: ""
+  ext_x: アカウント管理ステートメントと GRANT / REVOKE の SQL コマンドの実行
+  ext_c2: "認証の構成要素で、`SHA256_MEMORY` の照合に使う値をアカウントごとに保持する (全ての接続で共有)"
 relations:
   ext_a -> server.acl.u: 行を読み、認証文字列と照合する
   ext_s -> server.acl.u: 認証の成功時に、行のグローバル権限を実行ユーザーへ写す
   server.session.prepare -> server.acl.r: 種別に必要な権限を調べ、実行ユーザーのグローバル権限に含まれるかを検査する
   ext_x -> server.acl.u: 行を追加 / 更新 / 削除する
   ext_x -> ext_c2: ALTER USER / DROP USER のとき、エントリを消す
+titles:
+  ext_s: セッション (コネクションハンドラー)
+  ext_x: CREATE USER や GRANT の実行
+  ext_c2: SHA256 パスワードキャッシュ
+journey: []
+mainFlow:
+  id: 007_acl/acl.md#アカウント管理ステートメントと GRANT / REVOKE の実行
+  heading: Main flow
+  restHeading: Details
 layouts:
   007_acl/acl.md#1:
     title: 認証文字列
