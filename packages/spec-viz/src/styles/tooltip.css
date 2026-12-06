@@ -21,6 +21,15 @@
   transform: translate(-50%, 0);
 }
 
+.tooltip-docked {
+  right: var(--page-padding-inline);
+  bottom: var(--page-padding-inline);
+  left: var(--page-padding-inline);
+  width: auto;
+  max-width: none;
+  transform: none;
+}
+
 .tooltip-title {
   margin-bottom: 4px;
   color: var(--text);

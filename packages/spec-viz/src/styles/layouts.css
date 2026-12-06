@@ -5,6 +5,7 @@
 
 .layouts-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 16px;
 }
@@ -34,6 +35,7 @@
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
   background: var(--glass);
+  overflow-x: auto;
 }
 
 .band-title {
@@ -48,6 +50,7 @@
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: 2px;
+  min-width: calc(var(--columns) * var(--byte-min-width));
 }
 
 .field {

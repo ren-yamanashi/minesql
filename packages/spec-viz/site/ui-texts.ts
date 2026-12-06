@@ -28,6 +28,7 @@ const keys = {
   flows: ["heading", "hint"],
   layouts: ["heading", "hint", "continued", "shrunk", "offset", "size", "separator"],
   chrome: ["overview", "overviewHint", "diagram", "pages", "modules"],
+  sidebar: ["open", "close"],
 } as const;
 
 type Group = keyof typeof keys;

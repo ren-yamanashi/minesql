@@ -1,15 +1,18 @@
 import type { CSSProperties } from "react";
+import texts from "virtual:ui-texts";
 import type { SitePage } from "../site/pages.ts";
 import { pageUrl } from "./use-path.ts";
-import texts from "virtual:ui-texts";
 
 interface SidebarProps {
   pages: SitePage[];
   current: SitePage;
   navigate: (path: string) => void;
+  /** Whether the sidebar is shown over the page; below the wide range only, where it is hidden otherwise. */
+  open: boolean;
+  onClose: () => void;
 }
 
-export function Sidebar({ pages, current, navigate }: SidebarProps) {
+export function Sidebar({ pages, current, navigate, open, onClose }: SidebarProps) {
   const [overview, ...modules] = pages;
   const link = (page: SitePage) => (
     <a
@@ -20,6 +23,7 @@ export function Sidebar({ pages, current, navigate }: SidebarProps) {
       style={page.color ? ({ "--dot": page.color } as CSSProperties) : undefined}
       onClick={(event) => {
         event.preventDefault();
+        onClose();
         navigate(page.path);
       }}
     >
@@ -28,12 +32,23 @@ export function Sidebar({ pages, current, navigate }: SidebarProps) {
     </a>
   );
   return (
-    <nav className="sidebar" aria-label={texts.chrome.pages}>
-      {overview && <div className="nav-group">{link(overview)}</div>}
-      <div className="nav-group">
-        <h2 className="nav-heading">{texts.chrome.modules}</h2>
-        {modules.map(link)}
-      </div>
-    </nav>
+    <>
+      <nav id="sidebar" className="sidebar" aria-label={texts.chrome.pages} data-open={open || undefined}>
+        {overview && <div className="nav-group">{link(overview)}</div>}
+        <div className="nav-group">
+          <h2 className="nav-heading">{texts.chrome.modules}</h2>
+          {modules.map(link)}
+        </div>
+      </nav>
+      {open && (
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          tabIndex={-1}
+          aria-label={texts.sidebar.close}
+          onClick={onClose}
+        />
+      )}
+    </>
   );
 }

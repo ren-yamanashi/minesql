@@ -1,5 +1,5 @@
 import pages from "virtual:spec-pages";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useState } from "react";
 import texts from "virtual:ui-texts";
 import { fill } from "../site/ui-texts.ts";
 import { Diagram } from "./diagram/diagram.tsx";
@@ -24,6 +24,7 @@ const changePath: ChangePath = (from, to, show) => {
 
 export function App() {
   const [path, navigate] = usePath(changePath);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const page = pageAt(path);
   if (!page) return null;
   const open = (viewId: string) => {
@@ -40,11 +41,22 @@ export function App() {
   return (
     <div className="site">
       <header className="site-header">
+        <button
+          type="button"
+          className="sidebar-toggle"
+          aria-controls="sidebar"
+          aria-expanded={sidebarOpen}
+          aria-label={sidebarOpen ? texts.sidebar.close : texts.sidebar.open}
+          onClick={() => setSidebarOpen((shown) => !shown)}
+        >
+          <span className="sidebar-toggle-icon" aria-hidden />
+        </button>
         <a
           className="brand"
           href={pageUrl("/")}
           onClick={(event) => {
             event.preventDefault();
+            setSidebarOpen(false);
             navigate("/");
           }}
         >
@@ -54,7 +66,13 @@ export function App() {
         </a>
         <SchemeButton />
       </header>
-      <Sidebar pages={pages} current={page} navigate={navigate} />
+      <Sidebar
+        pages={pages}
+        current={page}
+        navigate={navigate}
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+      />
       <main className="page" style={accent}>
         <div className="page-head">
           {page.path !== "/" && (

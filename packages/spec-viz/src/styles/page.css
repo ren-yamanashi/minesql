@@ -1,15 +1,15 @@
 /* A page: one line of title above the diagram, which takes the rest of the screen, then the text. */
 .page {
-  --page-head-height: 40px;
   min-width: 0;
-  padding: 16px 24px 48px;
+  padding: 16px var(--page-padding-inline) 48px;
 }
 
 .page-head {
   display: flex;
   align-items: center;
-  gap: 16px;
-  height: var(--page-head-height);
+  flex-wrap: wrap;
+  gap: 0.25rem 16px;
+  min-height: var(--page-head-height);
   margin-bottom: 12px;
 }
 
@@ -42,7 +42,7 @@
   align-items: center;
   gap: 12px;
   margin: 0;
-  font-size: 22px;
+  font-size: var(--page-title-size);
   white-space: nowrap;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -62,8 +62,8 @@
 .diagram-card,
 .more-diagram-card {
   position: relative;
-  height: calc(100vh - var(--header-height) - var(--page-head-height) - 12px - 32px);
-  min-height: 420px;
+  height: var(--diagram-card-height);
+  min-height: var(--diagram-card-min-height);
   overflow: hidden;
   border: 1px solid var(--hairline);
   border-top: 3px solid var(--accent);
@@ -103,7 +103,6 @@
   margin: 0;
   color: var(--text-muted);
   font-size: 12px;
-  white-space: nowrap;
 }
 
 /* What the page wants the reader to understand, read before the diagram. */

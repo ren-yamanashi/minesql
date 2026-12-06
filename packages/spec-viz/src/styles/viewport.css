@@ -1,0 +1,19 @@
+/*
+ * The values of the tokens of base.css for the narrower ranges of the screen's width. The widths are those of
+ * viewportStarts (src/viewport/viewport.ts): medium from 640px, wide from 1024px.
+ */
+@media (width < 1024px) {
+  :root {
+    /* Lower than the screen, so that the page can be scrolled by touching above and below the diagram. */
+    --diagram-card-height: 70svh;
+  }
+}
+
+@media (width < 640px) {
+  :root {
+    --header-padding-inline: 16px;
+    --page-padding-inline: 12px;
+    --page-title-size: 18px;
+    --diagram-card-min-height: 320px;
+  }
+}

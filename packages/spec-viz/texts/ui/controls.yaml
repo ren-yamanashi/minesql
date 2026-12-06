@@ -1,6 +1,6 @@
 # The words of the parts every page shares: the playback of the flowcharts and the sequence diagrams, the bands of the
 # byte tables, the frame of the site around the pages, and the button of the color scheme (it shows the scheme it
-# switches to). `{name}` is replaced with a value.
+# switches to), and the button of the sidebar (named by what it does). `{name}` is replaced with a value.
 playback:
   play: ▶ 再生
   replay: ▶ 最初から再生
@@ -43,3 +43,6 @@ chrome:
 scheme:
   dark: ☾ 暗い配色
   light: ☀ 明るい配色
+sidebar:
+  open: Open the list of pages
+  close: Close the list of pages
