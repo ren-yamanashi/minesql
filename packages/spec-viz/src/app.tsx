@@ -7,6 +7,7 @@ import { ProcessFlows } from "./flow/process-flows.tsx";
 import { ByteLayouts } from "./layout/byte-layouts.tsx";
 import { PageText } from "./page-text.tsx";
 import { RelationPage } from "./relation/relation-page.tsx";
+import { SchemeButton } from "./scheme/scheme-button.tsx";
 import { Sidebar } from "./sidebar.tsx";
 import { changePage } from "./transition/zoom.ts";
 import { type ChangePath, pageUrl, usePath } from "./use-path.ts";
@@ -49,6 +50,7 @@ export function App() {
           <span>MineSQL</span>
           <span className="brand-sub">Spec</span>
         </a>
+        <SchemeButton />
       </header>
       <Sidebar pages={pages} current={page} navigate={navigate} />
       <main className="page" style={accent}>
