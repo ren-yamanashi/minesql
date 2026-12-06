@@ -17,7 +17,7 @@
   - [sql_authorization.cc の mysql_grant](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/sql_authorization.cc#L3443)、[GRANT OPTION の判定](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/sql_authorization.cc#L3483)、[user 行の置き換え](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/sql_authorization.cc#L3554)
 - グローバル権限の検査は実行ユーザー (セキュリティコンテキスト) の権限に対して行う
   - [sql_authorization.cc の check_global_access](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/sql_authorization.cc#L5920)
-  - 2 段階の検査の対応は [SDR-0018](../../../design-records/sdr/0018.権限はグローバル権限だけを持つ.md) の Context
+  - MySQL の検査は、名前解決の前のステートメントの種類ごとの検査と、名前解決の後のテーブルとカラムの単位の検査の 2 段階で、MineSQL は前の段だけを持つ
 - `caching_sha2_password` の認証文字列は 5000 回の反復と 20 バイトの salt を使い、反復回数を文字列に持つ
   - [sha2_password.cc の反復回数の既定と範囲](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/sha2_password.cc#L188-L204)、[反復回数 5000 の表記 005](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/sha2_password.cc#L526)
 - MySQL はアカウント管理ステートメントの実行時に監査イベントを出し、X Plugin がそれを受けてキャッシュを消す
