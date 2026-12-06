@@ -20,13 +20,13 @@
 - キーは Memcomparable format でエンコードされる ([参照](../encode/memcomparable-format.md))
   - これにより複合キーの場合も正しくソートされる
 
-| フィールド名 | バイト数 | 説明 |
-| --- | --- | --- |
-| headerSize | 2 バイト | ヘッダー領域のサイズ |
-| keySize | 2 バイト | キー領域のサイズ |
-| header | 可変 | ヘッダー領域。B+Tree はヘッダーサイズ分をスキップしてキー比較を行う |
-| key fields | 可変 | キーを Memcomparable format でエンコードして連結したもの |
-| non-key fields | 可変 | 非キーを連結したもの |
+| フィールド名   | バイト数 | 説明                                                                |
+| -------------- | -------- | ------------------------------------------------------------------- |
+| headerSize     | 2 バイト | ヘッダー領域のサイズ                                                |
+| keySize        | 2 バイト | キー領域のサイズ                                                    |
+| header         | 可変     | ヘッダー領域。B+Tree はヘッダーサイズ分をスキップしてキー比較を行う |
+| key fields     | 可変     | キーを Memcomparable format でエンコードして連結したもの            |
+| non-key fields | 可変     | 非キーを連結したもの                                                |
 
 - 先頭 4 バイト (headerSize + keySize) により、可変長の 3 領域を分離できる
 - non-key fields のサイズは `全体の長さ - 4 - headerSize - keySize` で算出する

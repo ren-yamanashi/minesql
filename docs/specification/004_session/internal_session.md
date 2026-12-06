@@ -72,15 +72,15 @@ flowchart TD
   - 内部セッションは SQL コマンドをプリペアしてから実行するだけで、種別で分岐しない
   - 実行の中身は種別ごとに違い、次の表のとおり
 
-| 種別 | 実行の中身 | 関わるモジュール |
-| --- | --- | --- |
-| SELECT / INSERT / UPDATE / DELETE | オプティマイザが実行計画を選び、エグゼキュータがそれを実行してストレージエンジンを読み書きし、行と実行ステータスを返す | オプティマイザ、エグゼキュータ、ストレージエンジン |
-| CREATE TABLE / ALTER TABLE / DROP TABLE / RENAME TABLE / CREATE SCHEMA / DROP SCHEMA (CREATE INDEX / DROP INDEX は ALTER TABLE として実行する) | 定義を検証し、データディクショナリの定義の変更とストレージエンジンのテーブル本体の操作を原子的に行う | データディクショナリ、ストレージエンジン |
-| USE | スキーマの存在を確認し、デフォルトスキーマを切り替える | 内部セッション、データディクショナリ |
-| トランザクション制御 | トランザクションを開始・確定・取り消し、実行コンテキストの状態を更新する | 内部セッション、ストレージエンジン |
-| アカウント管理ステートメント、GRANT / REVOKE | `minesql.user` の行を変更し、SHA256 パスワードキャッシュのエントリを消す | ACL |
-| ANALYZE TABLE | 対象のテーブルの統計をストレージエンジンに計算し直させる。ヒストグラムの指定があれば、ヒストグラムを作るか消してデータディクショナリに保存する | ストレージエンジン、データディクショナリ |
-| KILL | 対象の接続に kill の要求を立て、接続を閉じる | コネクションハンドラー |
+| 種別                                                                                                                                           | 実行の中身                                                                                                                                     | 関わるモジュール                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| SELECT / INSERT / UPDATE / DELETE                                                                                                              | オプティマイザが実行計画を選び、エグゼキュータがそれを実行してストレージエンジンを読み書きし、行と実行ステータスを返す                         | オプティマイザ、エグゼキュータ、ストレージエンジン |
+| CREATE TABLE / ALTER TABLE / DROP TABLE / RENAME TABLE / CREATE SCHEMA / DROP SCHEMA (CREATE INDEX / DROP INDEX は ALTER TABLE として実行する) | 定義を検証し、データディクショナリの定義の変更とストレージエンジンのテーブル本体の操作を原子的に行う                                           | データディクショナリ、ストレージエンジン           |
+| USE                                                                                                                                            | スキーマの存在を確認し、デフォルトスキーマを切り替える                                                                                         | 内部セッション、データディクショナリ               |
+| トランザクション制御                                                                                                                           | トランザクションを開始・確定・取り消し、実行コンテキストの状態を更新する                                                                       | 内部セッション、ストレージエンジン                 |
+| アカウント管理ステートメント、GRANT / REVOKE                                                                                                   | `minesql.user` の行を変更し、SHA256 パスワードキャッシュのエントリを消す                                                                       | ACL                                                |
+| ANALYZE TABLE                                                                                                                                  | 対象のテーブルの統計をストレージエンジンに計算し直させる。ヒストグラムの指定があれば、ヒストグラムを作るか消してデータディクショナリに保存する | ストレージエンジン、データディクショナリ           |
+| KILL                                                                                                                                           | 対象の接続に kill の要求を立て、接続を閉じる                                                                                                   | コネクションハンドラー                             |
 
 #### ANALYZE TABLE の実行
 
@@ -107,15 +107,15 @@ flowchart TD
   - 手順の中のエラーは、ステートメントのエラーにせず、`Msg_type` が `Error` の結果の行として返す
   - カラムごとの結果の `Msg_text` は次のとおり
 
-    | 場面 | `Msg_type` | `Msg_text` |
-    | --- | --- | --- |
-    | ヒストグラムを作った | `status` | `Histogram statistics created for column 'カラム名'.` |
-    | ヒストグラムを消した | `status` | `Histogram statistics removed for column 'カラム名'.` |
-    | カラムがない | `Error` | `The column 'カラム名' does not exist.` |
-    | 1 つのカラムだけの一意のインデックスのカラムだった | `Error` | `The column 'カラム名' is covered by a single-part unique index.` |
-    | 消すヒストグラムがない | `Error` | `No histogram statistics found for column 'カラム名'.` |
-    | テーブルを 2 つ以上指定した | `Error` | `Only one table can be specified while modifying histogram statistics.` |
-    | mysql スキーマのテーブルだった | `Error` | `Histograms are not supported on the MySQL system schema.` |
+    | 場面                                               | `Msg_type` | `Msg_text`                                                              |
+    | -------------------------------------------------- | ---------- | ----------------------------------------------------------------------- |
+    | ヒストグラムを作った                               | `status`   | `Histogram statistics created for column 'カラム名'.`                   |
+    | ヒストグラムを消した                               | `status`   | `Histogram statistics removed for column 'カラム名'.`                   |
+    | カラムがない                                       | `Error`    | `The column 'カラム名' does not exist.`                                 |
+    | 1 つのカラムだけの一意のインデックスのカラムだった | `Error`    | `The column 'カラム名' is covered by a single-part unique index.`       |
+    | 消すヒストグラムがない                             | `Error`    | `No histogram statistics found for column 'カラム名'.`                  |
+    | テーブルを 2 つ以上指定した                        | `Error`    | `Only one table can be specified while modifying histogram statistics.` |
+    | mysql スキーマのテーブルだった                     | `Error`    | `Histograms are not supported on the MySQL system schema.`              |
 
   - テーブルを 2 つ以上指定したときの結果の行は、`Table` を空にする
   - 保存や削除に失敗したときのエラーは [エラーの一覧の「ヒストグラム」](../errors/errors.md#ヒストグラム) のとおり
@@ -194,14 +194,14 @@ flowchart TD
     - MineSQL の内部セッションは classic protocol のコマンドを受けないため
   - 戻すものと残すものは、MineSQL が持つ状態について MySQL と同じ
 
-| 実行コンテキストの状態 | リセットの後 |
-| --- | --- |
+| 実行コンテキストの状態       | リセットの後        |
+| ---------------------------- | ------------------- |
 | 実行ユーザーとグローバル権限 | 残す (再認証しない) |
-| デフォルトスキーマ | 残す |
-| 進行中のトランザクション | ロールバックする |
-| 取得したメタデータロック | 解放する |
-| 診断領域 | 空にする |
-| kill の要求 | 消す |
+| デフォルトスキーマ           | 残す                |
+| 進行中のトランザクション     | ロールバックする    |
+| 取得したメタデータロック     | 解放する            |
+| 診断領域                     | 空にする            |
+| kill の要求                  | 消す                |
 
 - 例: `USE db1` → `BEGIN` → `INSERT` の後に `Session.Reset` (`keep_open = true`) を送る
   - `INSERT` で入れた行はロールバックで消える

@@ -1,6 +1,10 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  fmt: {
+    printWidth: 120,
+    ignorePatterns: ["__legacy/**", "pnpm-lock.yaml", "**/dist/**", "**/.generated/**"],
+  },
   run: {
     tasks: {
       test: {
@@ -20,7 +24,15 @@ export default defineConfig({
         cache: false,
       },
       check: {
-        command: "vp run -r check",
+        command: ["vp fmt --check", "vp run -r check"],
+        cache: false,
+      },
+      fmt: {
+        command: "vp fmt",
+        cache: false,
+      },
+      "fmt:check": {
+        command: "vp fmt --check",
         cache: false,
       },
     },

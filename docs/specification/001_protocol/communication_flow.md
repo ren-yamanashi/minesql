@@ -93,14 +93,14 @@ sequenceDiagram
 - MineSQL の値の型は、`INT`、`VARCHAR`、`VARBINARY`、浮動小数点数の 4 つ
   - 浮動小数点数は式の結果にだけ現れ、カラムの型にはない
 
-| 値の型 | `type` | `length` | `collation` | `fractional_digits` |
-| --- | --- | --- | --- | --- |
-| `INT` のカラム | `SINT` (1) | 11 | 入れない | 入れない |
-| `VARCHAR(n)` のカラム | `BYTES` (7) | 4 × n | 255 | 入れない |
-| `VARBINARY(n)` のカラム | `BYTES` (7) | n | 63 | 入れない |
-| 整数の式 | `SINT` (1) | 式の表示の最大の長さ | 入れない | 入れない |
-| 文字列の式 | `BYTES` (7) | 式の表示の最大の長さ (バイト数) | 式の照合順序の番号 (255 か 63) | 入れない |
-| 浮動小数点数の式 | `DOUBLE` (5) | 式の表示の最大の長さ | 入れない | 式の小数部の桁数 (桁数が決まらない式は 31) |
+| 値の型                  | `type`       | `length`                        | `collation`                    | `fractional_digits`                        |
+| ----------------------- | ------------ | ------------------------------- | ------------------------------ | ------------------------------------------ |
+| `INT` のカラム          | `SINT` (1)   | 11                              | 入れない                       | 入れない                                   |
+| `VARCHAR(n)` のカラム   | `BYTES` (7)  | 4 × n                           | 255                            | 入れない                                   |
+| `VARBINARY(n)` のカラム | `BYTES` (7)  | n                               | 63                             | 入れない                                   |
+| 整数の式                | `SINT` (1)   | 式の表示の最大の長さ            | 入れない                       | 入れない                                   |
+| 文字列の式              | `BYTES` (7)  | 式の表示の最大の長さ (バイト数) | 式の照合順序の番号 (255 か 63) | 入れない                                   |
+| 浮動小数点数の式        | `DOUBLE` (5) | 式の表示の最大の長さ            | 入れない                       | 式の小数部の桁数 (桁数が決まらない式は 31) |
 
 - `length` はカラムの値を文字列で表すときの最大のバイト数
   - `INT` の 11 は、`-2147483648` の 11 文字に当たる
@@ -125,13 +125,13 @@ sequenceDiagram
 
 - `flags` は、カラムの定義から次のビットを立てる
 
-| ビット | 名前 | 立てる条件 |
-| --- | --- | --- |
-| 0x0010 | `NOT_NULL` | カラムが NULL を持てない (MineSQL のカラムは全て当たる) |
-| 0x0020 | `PRIMARY_KEY` | カラムが主キーに含まれる |
-| 0x0040 | `UNIQUE_KEY` | カラムが、主キー以外のユニークインデックスの唯一のカラム |
-| 0x0080 | `MULTIPLE_KEY` | カラムが、主キー以外のインデックスの先頭のカラムで、`UNIQUE_KEY` に当たらない |
-| 0x0100 | `AUTO_INCREMENT` | カラムが `AUTO_INCREMENT` を持つ |
+| ビット | 名前             | 立てる条件                                                                    |
+| ------ | ---------------- | ----------------------------------------------------------------------------- |
+| 0x0010 | `NOT_NULL`       | カラムが NULL を持てない (MineSQL のカラムは全て当たる)                       |
+| 0x0020 | `PRIMARY_KEY`    | カラムが主キーに含まれる                                                      |
+| 0x0040 | `UNIQUE_KEY`     | カラムが、主キー以外のユニークインデックスの唯一のカラム                      |
+| 0x0080 | `MULTIPLE_KEY`   | カラムが、主キー以外のインデックスの先頭のカラムで、`UNIQUE_KEY` に当たらない |
+| 0x0100 | `AUTO_INCREMENT` | カラムが `AUTO_INCREMENT` を持つ                                              |
 
 - 式には `NOT_NULL` だけを立てる
   - 式が NULL を返しえないときに立て、返しうるかはプリペアが決める
@@ -158,11 +158,11 @@ sequenceDiagram
 - 実行ステータスは `SessionStateChanged` の Notice で送る
   - どの Notice も、スコープは `LOCAL`
 
-| `param` | 送る条件 | 値 |
-| --- | --- | --- |
-| `ROWS_AFFECTED` (4) | 常に | Affected Rows (`V_UINT`) |
-| `GENERATED_INSERT_ID` (3) | 値が 0 より大きいとき | Last Insert ID (`V_UINT`) |
-| `PRODUCED_MESSAGE` (10) | サーバーからのメッセージがあるとき | メッセージ (`V_STRING`) |
+| `param`                   | 送る条件                           | 値                        |
+| ------------------------- | ---------------------------------- | ------------------------- |
+| `ROWS_AFFECTED` (4)       | 常に                               | Affected Rows (`V_UINT`)  |
+| `GENERATED_INSERT_ID` (3) | 値が 0 より大きいとき              | Last Insert ID (`V_UINT`) |
+| `PRODUCED_MESSAGE` (10)   | サーバーからのメッセージがあるとき | メッセージ (`V_STRING`)   |
 
 - Last Insert ID は、`AUTO_INCREMENT` のカラムがあるテーブルへの `INSERT` で決まる
   - ステートメントが値を採番したなら、最初に採番した値
@@ -183,7 +183,7 @@ sequenceDiagram
 - やり取りは「シーケンス」という単位で進む
   - シーケンスとは、クライアントの 1 つのリクエストと、それに対するサーバーの一連のレスポンス
     - 一連のレスポンスの最後に来る終端メッセージは、リクエストの種類ごとに決まっている\
-    (`StmtExecute` なら `StmtExecuteOk`、`AuthenticateStart` なら `AuthenticateOk`、失敗したときは `Error` など)
+      (`StmtExecute` なら `StmtExecuteOk`、`AuthenticateStart` なら `AuthenticateOk`、失敗したときは `Error` など)
   - フレームやパケットの分割とは関係なく、どのリクエストにどのメッセージが属するかの区切り
   - 例
     - `StmtExecute` (SELECT) を 1 つ送ると、`ColumnMetaData` × カラム数 → `Row` × 行数 → `FetchDone` → Notice → `StmtExecuteOk` が返る (このリクエスト 1 つとレスポンス全部で 1 つのシーケンス)

@@ -64,11 +64,11 @@ S2PL は Conflict Serializable なスケジュールを保証するが、以下�
 
 InnoDB は各行に以下のフィールドを内部的に付与する
 
-| フィールド | サイズ | 内容 |
-| --- | --- | --- |
-| DB_TRX_ID | 6 bytes | この行を最後に INSERT/UPDATE したトランザクションの ID |
-| DB_ROLL_PTR | 7 bytes | Undo log record へのポインタ (ロールポインタ) |
-| DB_ROW_ID | 6 bytes | 単調増加する行 ID (ユーザー定義の PK がない場合に使用) |
+| フィールド  | サイズ  | 内容                                                   |
+| ----------- | ------- | ------------------------------------------------------ |
+| DB_TRX_ID   | 6 bytes | この行を最後に INSERT/UPDATE したトランザクションの ID |
+| DB_ROLL_PTR | 7 bytes | Undo log record へのポインタ (ロールポインタ)          |
+| DB_ROW_ID   | 6 bytes | 単調増加する行 ID (ユーザー定義の PK がない場合に使用) |
 
 行の旧バージョンは Undo log に格納される。DB_ROLL_PTR がチェーンを形成し、更新履歴を遡ることができる:
 
@@ -123,18 +123,18 @@ Purge スレッドが、不要になった Update undo log と delete-mark さ�
 
 ANSI SQL-92 では以下の異常 (Anomaly) と分離レベルを定義している
 
-| 異常 | 説明 |
-| --- | --- |
-| Dirty Read (P1) | 他のトランザクションの未 Commit の変更が見える |
-| Non-Repeatable Read (P2) | 同じ行を 2 回読み取ると結果が異なる |
-| Phantom Read (P3) | 範囲読み取りで、他のトランザクションが挿入した行が現れる |
+| 異常                     | 説明                                                     |
+| ------------------------ | -------------------------------------------------------- |
+| Dirty Read (P1)          | 他のトランザクションの未 Commit の変更が見える           |
+| Non-Repeatable Read (P2) | 同じ行を 2 回読み取ると結果が異なる                      |
+| Phantom Read (P3)        | 範囲読み取りで、他のトランザクションが挿入した行が現れる |
 
-| 分離レベル | P1 | P2 | P3 |
-| --- | --- | --- | --- |
+| 分離レベル       | P1       | P2       | P3       |
+| ---------------- | -------- | -------- | -------- |
 | Read Uncommitted | 発生する | 発生する | 発生する |
-| Read Committed | 防止 | 発生する | 発生する |
-| Repeatable Read | 防止 | 防止 | 発生する |
-| Serializable | 防止 | 防止 | 防止 |
+| Read Committed   | 防止     | 発生する | 発生する |
+| Repeatable Read  | 防止     | 防止     | 発生する |
+| Serializable     | 防止     | 防止     | 防止     |
 
 Snapshot Isolation は P1, P2, P3 のいずれも防止するため、ANSI の定義上は Serializable に見える。しかし実際には ANSI で定義されていない Write Skew という異常が発生し得るため、真の Serializable ではない。
 

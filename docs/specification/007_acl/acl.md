@@ -68,22 +68,22 @@ flowchart LR
 - カラム名と値は `mysql.user` と同じにする
 - 主キーは (`Host`, `User`)
 
-| カラム | `mysql.user` の型 | `minesql.user` の型 | 値 |
-| --- | --- | --- | --- |
-| `Host` | `char(255)` (ASCII) | `VARCHAR(255)` | ホスト (MineSQL では `%` だけ) |
-| `User` | `char(32)` (大文字と小文字を区別する) | `VARCHAR(32)` | アカウントの名前 |
-| `Select_priv` | `enum('N','Y')` | `VARCHAR(1)` | `SELECT` の権限 |
-| `Insert_priv` | `enum('N','Y')` | `VARCHAR(1)` | `INSERT` の権限 |
-| `Update_priv` | `enum('N','Y')` | `VARCHAR(1)` | `UPDATE` の権限 |
-| `Delete_priv` | `enum('N','Y')` | `VARCHAR(1)` | `DELETE` の権限 |
-| `Create_priv` | `enum('N','Y')` | `VARCHAR(1)` | `CREATE` の権限 |
-| `Drop_priv` | `enum('N','Y')` | `VARCHAR(1)` | `DROP` の権限 |
-| `Grant_priv` | `enum('N','Y')` | `VARCHAR(1)` | `GRANT OPTION` の権限 |
-| `References_priv` | `enum('N','Y')` | `VARCHAR(1)` | `REFERENCES` の権限 |
-| `Index_priv` | `enum('N','Y')` | `VARCHAR(1)` | `INDEX` の権限 |
-| `Alter_priv` | `enum('N','Y')` | `VARCHAR(1)` | `ALTER` の権限 |
-| `Create_user_priv` | `enum('N','Y')` | `VARCHAR(1)` | `CREATE USER` の権限 |
-| `authentication_string` | `TEXT` | `VARCHAR(70)` | 認証文字列 (パスワードが空なら空文字列) |
+| カラム                  | `mysql.user` の型                     | `minesql.user` の型 | 値                                      |
+| ----------------------- | ------------------------------------- | ------------------- | --------------------------------------- |
+| `Host`                  | `char(255)` (ASCII)                   | `VARCHAR(255)`      | ホスト (MineSQL では `%` だけ)          |
+| `User`                  | `char(32)` (大文字と小文字を区別する) | `VARCHAR(32)`       | アカウントの名前                        |
+| `Select_priv`           | `enum('N','Y')`                       | `VARCHAR(1)`        | `SELECT` の権限                         |
+| `Insert_priv`           | `enum('N','Y')`                       | `VARCHAR(1)`        | `INSERT` の権限                         |
+| `Update_priv`           | `enum('N','Y')`                       | `VARCHAR(1)`        | `UPDATE` の権限                         |
+| `Delete_priv`           | `enum('N','Y')`                       | `VARCHAR(1)`        | `DELETE` の権限                         |
+| `Create_priv`           | `enum('N','Y')`                       | `VARCHAR(1)`        | `CREATE` の権限                         |
+| `Drop_priv`             | `enum('N','Y')`                       | `VARCHAR(1)`        | `DROP` の権限                           |
+| `Grant_priv`            | `enum('N','Y')`                       | `VARCHAR(1)`        | `GRANT OPTION` の権限                   |
+| `References_priv`       | `enum('N','Y')`                       | `VARCHAR(1)`        | `REFERENCES` の権限                     |
+| `Index_priv`            | `enum('N','Y')`                       | `VARCHAR(1)`        | `INDEX` の権限                          |
+| `Alter_priv`            | `enum('N','Y')`                       | `VARCHAR(1)`        | `ALTER` の権限                          |
+| `Create_user_priv`      | `enum('N','Y')`                       | `VARCHAR(1)`        | `CREATE USER` の権限                    |
+| `authentication_string` | `TEXT`                                | `VARCHAR(70)`       | 認証文字列 (パスワードが空なら空文字列) |
 
 - 権限のカラムは、権限を持てば `'Y'`、持たなければ `'N'` (`mysql.user` の既定は `'N'`)
 - MineSQL は `char`、`enum`、`TEXT` のカラムを `VARCHAR` で定義する (MineSQL はこれらの型を持たないため)
@@ -110,13 +110,13 @@ flowchart LR
 
 反復回数が 5000 回のとき、認証文字列は 70 バイトの次の並び (MySQL と同じ)
 
-| 欄 | オフセット | 大きさ | 内容 |
-| --- | --- | --- | --- |
-| プラグインの印 | 0 | 3 | `$A$` |
-| 反復回数 | 3 | 3 | 反復回数 ÷ 1000 を、大文字の 16 進数 3 桁で書いたもの (5000 回なら `005`) |
-| 区切り | 6 | 1 | `$` |
-| salt | 7 | 20 | 0x01〜0x7F のバイトのうち `$` (0x24) 以外 |
-| ダイジェスト | 27 | 43 | salt とパスワードから計算した値を、64 種類の文字で書いたもの |
+| 欄             | オフセット | 大きさ | 内容                                                                      |
+| -------------- | ---------- | ------ | ------------------------------------------------------------------------- |
+| プラグインの印 | 0          | 3      | `$A$`                                                                     |
+| 反復回数       | 3          | 3      | 反復回数 ÷ 1000 を、大文字の 16 進数 3 桁で書いたもの (5000 回なら `005`) |
+| 区切り         | 6          | 1      | `$`                                                                       |
+| salt           | 7          | 20     | 0x01〜0x7F のバイトのうち `$` (0x24) 以外                                 |
+| ダイジェスト   | 27         | 43     | salt とパスワードから計算した値を、64 種類の文字で書いたもの              |
 
 - パスワードが空なら、認証文字列も空にする
 - パスワードの長さの上限は 256 バイトで、超えたら認証文字列を作らない
@@ -195,30 +195,30 @@ flowchart LR
     - 実行ユーザーのグローバル権限に必要な権限が含まれていなければ、権限不足のエラーにする
   - 種別ごとに必要な権限は次の表のとおり
 
-| ステートメント | 必要なグローバル権限 |
-| --- | --- |
-| `SELECT` / `INSERT` / `UPDATE` / `DELETE` | 同名の権限 |
-| `CREATE TABLE` / `CREATE SCHEMA` | `CREATE` |
-| `ALTER TABLE` | `ALTER`、`CREATE`、`INSERT` |
-| 外部キーを定義する `CREATE TABLE` / `ALTER TABLE` | 上に加えて `REFERENCES` |
-| `CREATE INDEX` / `DROP INDEX` | `INDEX` |
-| `RENAME TABLE` | 元のテーブルに `ALTER` と `DROP`、新しい名前に `CREATE` と `INSERT` |
-| `DROP TABLE` / `DROP SCHEMA` | `DROP` |
-| `USE` | `SELECT` / `INSERT` / `UPDATE` / `DELETE` / `CREATE` / `DROP` / `ALTER` のいずれか |
-| `CREATE USER` / `ALTER USER` / `DROP USER` | `CREATE USER` (実行ユーザー自身のパスワード変更は不要) |
-| `GRANT` / `REVOKE` | 与える (取り消す) 権限をすべて持ち、かつ `GRANT OPTION` を持つこと |
-| `ANALYZE TABLE` | `SELECT` と `INSERT` |
-| トランザクション制御、`KILL` | 不要 (`KILL` の対象は同じアカウントの接続に限る) |
+| ステートメント                                    | 必要なグローバル権限                                                               |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `SELECT` / `INSERT` / `UPDATE` / `DELETE`         | 同名の権限                                                                         |
+| `CREATE TABLE` / `CREATE SCHEMA`                  | `CREATE`                                                                           |
+| `ALTER TABLE`                                     | `ALTER`、`CREATE`、`INSERT`                                                        |
+| 外部キーを定義する `CREATE TABLE` / `ALTER TABLE` | 上に加えて `REFERENCES`                                                            |
+| `CREATE INDEX` / `DROP INDEX`                     | `INDEX`                                                                            |
+| `RENAME TABLE`                                    | 元のテーブルに `ALTER` と `DROP`、新しい名前に `CREATE` と `INSERT`                |
+| `DROP TABLE` / `DROP SCHEMA`                      | `DROP`                                                                             |
+| `USE`                                             | `SELECT` / `INSERT` / `UPDATE` / `DELETE` / `CREATE` / `DROP` / `ALTER` のいずれか |
+| `CREATE USER` / `ALTER USER` / `DROP USER`        | `CREATE USER` (実行ユーザー自身のパスワード変更は不要)                             |
+| `GRANT` / `REVOKE`                                | 与える (取り消す) 権限をすべて持ち、かつ `GRANT OPTION` を持つこと                 |
+| `ANALYZE TABLE`                                   | `SELECT` と `INSERT`                                                               |
+| トランザクション制御、`KILL`                      | 不要 (`KILL` の対象は同じアカウントの接続に限る)                                   |
 
 - 権限不足のエラーは、ステートメントの対象によって次のように分かれる (MySQL と同じ)
   - 番号、SQLSTATE、メッセージの書式は [エラーの一覧の「アカウントと権限」](../errors/errors.md#アカウントと権限) のとおり
 
-| ステートメント | エラー |
-| --- | --- |
-| `SELECT` / `INSERT` / `UPDATE` / `DELETE`、テーブルの定義の操作、`ANALYZE TABLE` | 1142 (`ER_TABLEACCESS_DENIED_ERROR`) |
-| `CREATE SCHEMA` / `DROP SCHEMA` / `USE` | 1044 (`ER_DBACCESS_DENIED_ERROR`) |
-| `CREATE USER` / `ALTER USER` / `DROP USER` | 1227 (`ER_SPECIFIC_ACCESS_DENIED_ERROR`) |
-| `GRANT` / `REVOKE` | 1045 (`ER_ACCESS_DENIED_ERROR`) |
+| ステートメント                                                                   | エラー                                   |
+| -------------------------------------------------------------------------------- | ---------------------------------------- |
+| `SELECT` / `INSERT` / `UPDATE` / `DELETE`、テーブルの定義の操作、`ANALYZE TABLE` | 1142 (`ER_TABLEACCESS_DENIED_ERROR`)     |
+| `CREATE SCHEMA` / `DROP SCHEMA` / `USE`                                          | 1044 (`ER_DBACCESS_DENIED_ERROR`)        |
+| `CREATE USER` / `ALTER USER` / `DROP USER`                                       | 1227 (`ER_SPECIFIC_ACCESS_DENIED_ERROR`) |
+| `GRANT` / `REVOKE`                                                               | 1045 (`ER_ACCESS_DENIED_ERROR`)          |
 
 - 例: 権限のないアカウント `u` が `SELECT * FROM t` を実行すると、`SELECT command denied to user 'u'@'192.168.0.5' for table 't'` になる
   - `192.168.0.5` は接続元のホスト

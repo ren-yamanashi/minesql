@@ -55,16 +55,16 @@ _key = "grape" を検索_
 
 - B+Tree の構造:
 
-    ```txt
-                [Root: Branch Node]
-                Records: [(key="fish", pageId=10), (key="monkey", pageId=20)]
-                RightChild: pageId=30
-                       /            |              \
-                  (<fish)       (fish~monkey)    (>=monkey)
-                  PageID=10       PageID=20       PageID=30
-                    /                |                \
-     [Leaf: apple,cat,dog]  [Leaf: fish,grape,human]  [Leaf: monkey,tiger,zebra]
-    ```
+  ```txt
+              [Root: Branch Node]
+              Records: [(key="fish", pageId=10), (key="monkey", pageId=20)]
+              RightChild: pageId=30
+                     /            |              \
+                (<fish)       (fish~monkey)    (>=monkey)
+                PageID=10       PageID=20       PageID=30
+                  /                |                \
+   [Leaf: apple,cat,dog]  [Leaf: fish,grape,human]  [Leaf: monkey,tiger,zebra]
+  ```
 
 1. ルートノード (ブランチノード) で二分探索
    - "grape" と "fish" を比較 → fish < grape
