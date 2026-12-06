@@ -19,7 +19,10 @@ function loadMermaid(): Promise<Mermaid> {
   return loaded;
 }
 
-/** The SVG of a mermaid flowchart. mermaid draws one diagram at a time (it keeps the diagram being drawn globally). */
+/**
+ * The SVG of a mermaid diagram (a flowchart or a classDiagram). mermaid draws one diagram at a time (it keeps the
+ * diagram being drawn globally).
+ */
 export function renderFlowchart(source: string): Promise<string> {
   const rendered = queue.then(async () => {
     const mermaid = await loadMermaid();

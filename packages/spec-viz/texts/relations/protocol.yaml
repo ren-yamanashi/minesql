@@ -1,0 +1,19 @@
+relation: client <-> server.conn
+hint: 全体像のクライアントとコネクションハンドラーの間の線の仕様です
+sequences:
+  heading: メッセージの順
+  hint: 再生すると、封筒がカードの間を飛びます。分かれ道では、進む先のボタンを選びます
+  titles:
+    001_protocol/communication_flow.md#全体像: 全体像
+    001_protocol/communication_flow.md#SQL 実行の流れ: SQL 実行の流れ
+classes:
+  heading: メッセージの構造
+  hint: 仕様書のクラス図をそのまま描いています
+  titles:
+    001_protocol/reference/message_spec.md#汎用データ型 (Mysqlx.Datatypes): 汎用データ型 (Mysqlx.Datatypes)
+    001_protocol/reference/message_spec.md#capability ネゴシエーション: capability ネゴシエーション
+    001_protocol/reference/message_spec.md#認証 (セッション確立): 認証 (セッション確立)
+    001_protocol/reference/message_spec.md#セッションと接続の終了・リセット: セッションと接続の終了・リセット
+    001_protocol/reference/message_spec.md#Row: SQL 実行とリザルトセット
+    001_protocol/reference/message_spec.md#エラー (Mysqlx.Error): エラー (Mysqlx.Error)
+    001_protocol/reference/message_spec.md#Notice: Notice

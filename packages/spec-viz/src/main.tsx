@@ -7,6 +7,7 @@ import "./styles/page.css";
 import "./styles/layouts.css";
 import "./styles/flows.css";
 import "./styles/stage.css";
+import "./styles/relation.css";
 import "./styles/tooltip.css";
 import "./styles/transition.css";
 

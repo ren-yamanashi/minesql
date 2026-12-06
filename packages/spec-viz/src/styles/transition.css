@@ -1,5 +1,6 @@
-/* Between the overview and a module's page: see src/transition/zoom.ts. */
+/* Between the overview and a module's or a relation's page: see src/transition/zoom.ts. */
 html[data-zoom-card] .diagram-card,
+html[data-zoom-card] .relation-card,
 .zoom-marker {
   view-transition-name: zoom-diagram;
 }

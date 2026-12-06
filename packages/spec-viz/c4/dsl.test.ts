@@ -174,6 +174,37 @@ describe("printDsl", () => {
     ]);
   });
 
+  it("色を持つ関係を、その色の実線で書き、ほかの関係は既定の線のままにする", async () => {
+    // GIVEN: input(C4Model)
+    const input: C4Model = {
+      ...model,
+      relations: [
+        {
+          id: "server.session -> server.engine",
+          source: "server.session",
+          target: "server.engine",
+          title: "読む",
+          tag: "overview",
+          color: "red",
+        },
+        { id: "server.engine -> server.session", source: "server.engine", target: "server.session", tag: "overview" },
+      ],
+    };
+
+    // WHEN
+    const result = printDsl(input);
+    const likec4 = await LikeC4.fromSource(result, { printErrors: false });
+    const edges = (await likec4.layoutedModel()).view("index" as never).$view.edges;
+
+    // THEN
+    expect(result).toContain("  server.session -> server.engine '読む' { #overview style { color red; line solid; } }");
+    expect(likec4.getErrors()).toEqual([]);
+    expect(edges.map((edge) => [edge.source, edge.color, edge.line])).toEqual([
+      ["server.session", "red", "solid"],
+      ["server.engine", "gray", "dashed"],
+    ]);
+  });
+
   it("同じ 2 つの要素の間の関係を別々に描く", () => {
     // WHEN
     const result = printDsl(model);

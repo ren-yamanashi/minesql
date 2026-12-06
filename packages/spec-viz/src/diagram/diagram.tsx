@@ -10,10 +10,12 @@ interface DiagramProps {
   viewId: string;
   /** Called with the view an element opens (a module's diagram) when the element is clicked. */
   onOpen: (viewId: string) => void;
+  /** Called with the ends (the elements) of a relation when its line is clicked. */
+  onOpenRelation?: (source: string, target: string) => void;
 }
 
 /** The diagram of a view, fitted to the card, or from its top at the readable zoom when it does not fit at that zoom. */
-export function Diagram({ viewId, onOpen }: DiagramProps) {
+export function Diagram({ viewId, onOpen, onOpenRelation }: DiagramProps) {
   const xyflow = useRef<XYFlow | null>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const stopReadable = useRef<(() => void) | null>(null);
@@ -46,6 +48,7 @@ export function Diagram({ viewId, onOpen }: DiagramProps) {
         onNodeClick={(node) => {
           if (node.navigateTo) onOpen(node.navigateTo);
         }}
+        onEdgeClick={(edge) => onOpenRelation?.(edge.source, edge.target)}
         showNavigationButtons={false}
         controls={false}
         enableSearch={false}

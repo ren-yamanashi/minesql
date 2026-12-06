@@ -49,3 +49,33 @@ export function opener(xyflow: XYFlow, viewId: string): ScreenRect | undefined {
   const height = internal.measured.height ?? internal.height ?? internal.initialHeight ?? 0;
   return { left: x, top: y, width: width * zoom, height: height * zoom };
 }
+
+/** Where the line of the relation between the elements `ends` (either way) is drawn in the diagram, with its label. */
+export function relationLine(xyflow: XYFlow, [a, b]: readonly [string, string]): ScreenRect | undefined {
+  const edge = xyflow
+    .getEdges()
+    .find(
+      (candidate) =>
+        (candidate.source === a && candidate.target === b) || (candidate.source === b && candidate.target === a),
+    );
+  if (!edge?.data) return undefined;
+  const { points, labelBBox } = edge.data;
+  const corners = [
+    ...points.map(([x, y]) => ({ x, y })),
+    ...(labelBBox
+      ? [
+          { x: labelBBox.x, y: labelBBox.y },
+          { x: labelBBox.x + labelBBox.width, y: labelBBox.y + labelBBox.height },
+        ]
+      : []),
+  ];
+  const topLeft = xyflow.flowToScreenPosition({
+    x: Math.min(...corners.map((corner) => corner.x)),
+    y: Math.min(...corners.map((corner) => corner.y)),
+  });
+  const bottomRight = xyflow.flowToScreenPosition({
+    x: Math.max(...corners.map((corner) => corner.x)),
+    y: Math.max(...corners.map((corner) => corner.y)),
+  });
+  return { left: topLeft.x, top: topLeft.y, width: bottomRight.x - topLeft.x, height: bottomRight.y - topLeft.y };
+}
