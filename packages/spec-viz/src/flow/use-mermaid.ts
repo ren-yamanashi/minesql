@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { useScheme } from "../scheme/use-scheme.ts";
 import { pageChanged } from "../transition/zoom.ts";
-import { renderFlowchart } from "./mermaid-svg.ts";
+import { raiseSubgraphTitles, renderFlowchart } from "./mermaid-svg.ts";
 
 interface Mermaid {
   /** How many times the diagram has been drawn: it is drawn again in the colors of the other scheme. */
@@ -37,6 +37,7 @@ export function useMermaid(
           if (!live || svg === undefined || !canvas.current) return;
           canvas.current.innerHTML = svg;
           const element = canvas.current.querySelector("svg");
+          if (element) raiseSubgraphTitles(element);
           if (element) drawnCallback.current?.(element);
           setDrawn((times) => times + 1);
         },

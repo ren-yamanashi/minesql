@@ -101,11 +101,16 @@ export function relationPage(
   };
 }
 
-/** The relations, those of the overview with an id of `ids` (the relations that open a page) in the relations' color. */
+/**
+ * The relations, those of the overview with an id of `ids` (the relations that open a page) in the relations' color, and
+ * in every other view the relations between the same two elements, so that a module's page draws the line as the
+ * overview does.
+ */
 export function colorRelations(relations: C4Relation[], ids: string[]): C4Relation[] {
-  return relations.map((relation) =>
-    relation.tag === overviewTag && ids.includes(relation.id) ? { ...relation, color: relationColor.name } : relation,
-  );
+  const opening = relations.filter((relation) => relation.tag === overviewTag && ids.includes(relation.id));
+  const opens = (relation: C4Relation) =>
+    opening.some((overview) => overview.source === relation.source && overview.target === relation.target);
+  return relations.map((relation) => (opens(relation) ? { ...relation, color: relationColor.name } : relation));
 }
 
 /** The pages of the modules and of the relations in the order of the module table, after the overview. */

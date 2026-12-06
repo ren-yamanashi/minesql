@@ -42,6 +42,22 @@ export function renderFlowchart(source: string, scheme: Scheme): Promise<string>
   return rendered;
 }
 
+/**
+ * Moves the titles of the drawn diagram's subgraphs above its arrows: mermaid draws the titles first, and an arrow
+ * into a subgraph crosses its title. Each title stays in its own subgraph's coordinates (the end of the same group).
+ */
+export function raiseSubgraphTitles(svg: Element): void {
+  for (const title of svg.querySelectorAll("g.cluster-label")) {
+    const root = title.closest("g.root");
+    if (!root) continue;
+    // mermaid styles the title as a part of its cluster.
+    const cluster = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    cluster.setAttribute("class", "cluster");
+    cluster.append(title);
+    root.append(cluster);
+  }
+}
+
 const marks = ["flow-current", "flow-visited", "flow-option"] as const;
 type Mark = (typeof marks)[number];
 

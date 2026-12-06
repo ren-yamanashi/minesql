@@ -155,6 +155,11 @@
   animation: flow-along 1.2s linear infinite;
 }
 
+/* Over the arrows that enter the subgraph (raiseSubgraphTitles), so that the arrow passes behind the title. */
+.flow-canvas g.cluster-label p {
+  background: var(--paper) !important;
+}
+
 .flow-canvas g.edgeLabel.flow-current .labelBkg,
 .flow-canvas g.edgeLabel.flow-option .labelBkg {
   outline: 2px solid var(--accent);
