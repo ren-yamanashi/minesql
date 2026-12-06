@@ -39,7 +39,7 @@ export function App() {
         >
           <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="24" height="24" />
           <span>MineSQL</span>
-          <span className="brand-sub">仕様の図</span>
+          <span className="brand-sub">Spec</span>
         </a>
       </header>
       <Sidebar pages={pages} current={page} navigate={navigate} />
