@@ -75,7 +75,7 @@ flowchart TD
 | 種別 | 実行の中身 | 関わるモジュール |
 | --- | --- | --- |
 | SELECT / INSERT / UPDATE / DELETE | オプティマイザが実行計画を選び、エグゼキュータがそれを実行してストレージエンジンを読み書きし、行と実行ステータスを返す | オプティマイザ、エグゼキュータ、ストレージエンジン |
-| CREATE TABLE / ALTER TABLE / DROP TABLE / CREATE SCHEMA / DROP SCHEMA (CREATE INDEX / DROP INDEX / RENAME TABLE は ALTER TABLE として実行する) | 定義を検証し、データディクショナリの定義の変更とストレージエンジンのテーブル本体の操作を原子的に行う | データディクショナリ、ストレージエンジン |
+| CREATE TABLE / ALTER TABLE / DROP TABLE / RENAME TABLE / CREATE SCHEMA / DROP SCHEMA (CREATE INDEX / DROP INDEX は ALTER TABLE として実行する) | 定義を検証し、データディクショナリの定義の変更とストレージエンジンのテーブル本体の操作を原子的に行う | データディクショナリ、ストレージエンジン |
 | USE | スキーマの存在を確認し、デフォルトスキーマを切り替える | 内部セッション、データディクショナリ |
 | トランザクション制御 | トランザクションを開始・確定・取り消し、実行コンテキストの状態を更新する | 内部セッション、ストレージエンジン |
 | アカウント管理ステートメント、GRANT / REVOKE | `minesql.user` の行を変更し、SHA256 パスワードキャッシュのエントリを消す | ACL |

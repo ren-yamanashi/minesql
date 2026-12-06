@@ -170,11 +170,109 @@ flowchart TD
   - ディクショナリテーブルの主キーとインデックスは MySQL と同じ (上の表)
     - スキーマのカタログを持たないので、`schemata` の一意キーは (`name`)、外部キーの参照先のインデックスは (`referenced_table_schema`, `referenced_table_name`) にする
     - 同じ理由で、`column_statistics` の一意キーは (`name`) と (`schema_name`, `table_name`, `column_name`) にする
+  - カラムの統計は、2 つのディクショナリテーブルに分けて持つ ([ヒストグラムの保存](#ヒストグラムの保存))
+    - `column_statistics` は、1 つのヒストグラムに 1 行で、ヒストグラム全体の値を持つ
+    - `column_statistics_buckets` は、1 つのバケットに 1 行で、バケットの値を持つ
+    - MySQL は、ヒストグラム全体を `column_statistics` の `JSON` のカラム 1 つに持つ
     - `index_column_usage` は (`index_id`, `ordinal_position`) を主キーとして宣言する (MySQL は一意キーで宣言し、InnoDB がクラスタ化インデックスにする)
     - 持たない属性を参照するインデックス (`engine`、`collation_id`、`tablespace_id`、`srs_id` など) は持たない
   - 行の `id` は MySQL と同じく `AUTO_INCREMENT` のカウンタで振る
   - 全カラムの最大長の合計がレコードの上限 (ページサイズ 16 KB では 8126 バイト) を超える `CREATE TABLE` はエラーにする
     - MySQL は長いカラムをページ外に格納できるので、65535 バイトまで許す
+
+#### ヒストグラムの保存
+
+- MySQL での仕様
+  - `column_statistics` の `histogram` のカラムは `JSON` で、1 つのヒストグラム全体を 1 つの値に持つ
+    - JSON の項目は次のとおり
+      - 種類 (`histogram-type`)
+      - 値の型 (`data-type`)
+      - サンプリングの割合 (`sampling-rate`)
+      - 指定したバケットの数 (`number-of-buckets-specified`)
+      - NULL の行の割合 (`null-values`)
+      - 照合順序の ID (`collation-id`)
+      - 作った日時 (`last-updated`)
+      - 自動で作り直すかの印 (`auto-update`)
+      - バケットの並び (`buckets`)
+    - singleton のバケットは `[値, 累積の割合]` の配列
+    - equi-height のバケットは `[下限, 上限, 累積の割合, 値の種類数の見積もり]` の配列
+  - `JSON` の長い値はページの外に格納されるので、ヒストグラムの大きさは 1 レコードの上限に縛られない
+  - `options` のカラムは定義にあるが、サーバーは値を書かず、読まない
+- MineSQL 特有の仕様
+  - ヒストグラムを、ヒストグラム全体の値を持つ `column_statistics` と、バケットを 1 行ずつ持つ `column_statistics_buckets` に分ける
+    - 1 つのヒストグラム全体は、1 レコードの上限 (8126 バイト) に収まらないことがあるため
+    - 例: 上限の 1024 バケットはどのカラムでも、既定の 100 バケットでも長い文字列のカラムでは収まらない
+    - MineSQL はページの外への格納を持たない ([SDR-0033](../../design-records/sdr/0033.レコード形式はDYNAMICと同じにしページ外格納は持たない.md))
+  - JSON の項目は、`buckets` 以外を 1 つずつ `column_statistics` のカラムにする
+    - `null-values` は、NULL を持たないので常に 0 で、カラムにしない
+  - `options` のカラムは持たない (MySQL でも値を書かないため)
+  - 整数で表せる項目は `INT` にする
+  - MineSQL の型で表せない値は、`VARCHAR` に入れる
+    - 書き方は、MySQL が JSON を文字列にしたときと同じにする
+    - 表せない値は次の 4 種類
+      - 小数: サンプリングの割合、累積の割合
+      - 日時: 作った日時
+      - 真偽: 自動で作り直すかの印
+      - バケットの値: カラムによって整数か文字列
+  - ヒストグラムの作り方、選択性の計算、実行計画は MySQL と同じ (違うのはディクショナリテーブルの構造だけ)
+
+`column_statistics` のカラム
+
+| カラム | MySQL の型 | MineSQL の型 | 値 |
+| --- | --- | --- | --- |
+| `id` | `BIGINT UNSIGNED` (`AUTO_INCREMENT`) | `INT` (`AUTO_INCREMENT`) | 行の id |
+| `catalog_id` | `BIGINT UNSIGNED` | 持たない | カタログの id (MineSQL はカタログを持たない) |
+| `name` | `VARCHAR(255)` | `VARCHAR(255)` | スキーマ名、テーブル名、小文字にしたカラム名を 0x1F でつないだもの |
+| `schema_name` | `VARCHAR(64)` | `VARCHAR(64)` | スキーマ名 |
+| `table_name` | `VARCHAR(64)` | `VARCHAR(64)` | テーブル名 |
+| `column_name` | `VARCHAR(64)` | `VARCHAR(64)` | カラム名 |
+| `histogram` | `JSON` | 持たない | ヒストグラム全体 (MineSQL は下の 7 つのカラムと `column_statistics_buckets` に分ける) |
+| `options` | `MEDIUMTEXT` | 持たない | 使われない |
+| `histogram_type` | (JSON の `histogram-type`) | `VARCHAR(11)` | `singleton` か `equi-height` |
+| `data_type` | (JSON の `data-type`) | `VARCHAR(6)` | `int` か `string` |
+| `sampling_rate` | (JSON の `sampling-rate`) | `VARCHAR(34)` | サンプリングの割合 (0〜1) を、JSON の小数の書き方で書いたもの |
+| `number_of_buckets_specified` | (JSON の `number-of-buckets-specified`) | `INT` | `ANALYZE TABLE` で指定したバケットの数 (1〜1024) |
+| `collation_id` | (JSON の `collation-id`) | `INT` | 値を比べる照合順序の ID (utf8mb4_0900_ai_ci は 255、binary は 63) |
+| `last_updated` | (JSON の `last-updated`) | `VARCHAR(26)` | 作った日時 (UTC) を、JSON の日時の書き方で書いたもの |
+| `auto_update` | (JSON の `auto-update`) | `VARCHAR(5)` | `true` か `false` |
+
+`column_statistics_buckets` のカラム (MySQL にはない)
+
+| カラム | MineSQL の型 | 値 |
+| --- | --- | --- |
+| `column_statistics_id` | `INT` | 親の `column_statistics` の `id` |
+| `bucket_number` | `INT` | 値の順に 0 から振ったバケットの番号 |
+| `lower_value` | `VARCHAR(241)` | 下限 (singleton では値) を、JSON の書き方で書いたもの |
+| `upper_value` | `VARCHAR(241)` | 上限 (singleton では値と同じ) を、JSON の書き方で書いたもの |
+| `cumulative_frequency` | `VARCHAR(34)` | 累積の割合を、JSON の小数の書き方で書いたもの |
+| `num_distinct` | `INT` | 値の種類数の見積もり (singleton では 1) |
+
+- 主キーは (`column_statistics_id`, `bucket_number`) で、一意キーとセカンダリインデックスは持たない
+- 書き方 (MySQL が JSON を文字列にするときの書き方)
+  - 整数の値: 10 進の文字列 (e.g. `-42`)
+  - 文字列の値: `base64:type254:` に、値のバイト列 (先頭の 42 文字まで) を base64 で符号化したものを続ける
+    - 254 は、MySQL が文字列の値に付ける型の番号
+    - base64 の符号化は、76 文字ごとに改行 (0x0A) を入れる
+    - e.g. `'abc'` は `base64:type254:YWJj`
+  - 小数: MySQL の JSON の小数の書き方 (最大 34 文字)
+    - 小数点も指数もない書き方になったときは、`.0` を足す (e.g. 1 は `1.0`、0.25 は `0.25`)
+  - 日時: `YYYY-MM-DD hh:mm:ss.ffffff` (e.g. `2026-12-06 07:00:00.123456`)
+  - 真偽: `true` か `false`
+- 長さの決め方
+  - `lower_value` と `upper_value` の 241 は、utf8mb4 の 42 文字 (最大 168 バイト) を書いたときの長さ
+    - base64 で 224 文字、改行 2 文字、`base64:type254:` の 15 文字の和
+  - 2 つのテーブルの 1 行の最大長は、どちらも 1 レコードの上限 (8126 バイト) に収まる
+- 例: `INT` のカラムの equi-height のバケット 1 つ (下限 1、上限 100、累積の割合 0.25、値の種類数 100)
+  - `column_statistics_buckets` の行は (`1`、`0`、`1`、`100`、`0.25`、`100`)
+  - MySQL の JSON では、`buckets` の配列の要素 `[1, 100, 0.25, 100]` にあたる
+- 保存と読み込みと削除
+  - ヒストグラムを作ると、`column_statistics` の行を足すか書き換え、`column_statistics_buckets` の古い行を消してから新しい行を足す
+  - ヒストグラムを消すと、`column_statistics` の行と、その `id` を持つ `column_statistics_buckets` の行をすべて消す
+  - どちらも、1 つのトランザクションの中で 2 つのテーブルを書く
+  - `RENAME TABLE` は `column_statistics` の名前のカラムだけを書き換え、`column_statistics_buckets` の行は変えない
+  - ディクショナリクライアントは、2 つのテーブルの行を 1 つのディクショナリオブジェクトに組み立てる
+    - テーブルのオブジェクトが、カラムやインデックスの行を含むのと同じ形
+  - オブジェクトキャッシュは、バケットを含めたカラムの統計のオブジェクトを 1 つの単位として持つ
 
 ### ディクショナリオブジェクト
 
@@ -206,7 +304,9 @@ flowchart TD
 - MineSQL 特有の仕様
   - 区画はスキーマ、テーブル、カラムの統計の 3 つ (MySQL はテーブルスペース、ストアドプログラム、文字セットと照合順序などの区画も持つ)
   - カラムの統計の区画の容量は、MySQL と同じく 32 で固定する
-  - 区画ごとの容量はサーバーの設定ファイルの値で持ち、起動後は変えられない (システム変数を持たないため)
+  - スキーマの区画の容量は、設定ファイルの `schema_definition_cache` で与える (既定は MySQL と同じ 256)
+    - MySQL はシステム変数で持ち、`SET GLOBAL` で起動後も変えられる
+    - MineSQL はシステム変数を持たないので、起動後は変えられない
 
 ### ディクショナリクライアント
 
@@ -305,10 +405,27 @@ flowchart TD
   - テーブル ID は、並びの順に 1 から振る (`innodb_dynamic_metadata` は 2)
   - インデックス ID は、テーブルの順、テーブルの中ではインデックスの順に、1 から振る
   - ルートページ番号は、ページ 4 から順に振り、ファイルセグメントの inode のページに当たる番号は飛ばす
+    - ページ 0〜3 に置くもの
+      - ページ 0: FSP ヘッダー
+      - ページ 1: 変更バッファのビットマップ
+      - ページ 2: 最初の inode のページ
+      - ページ 3: SDI のインデックスのルート
+    - inode のページに当たるのは、`(ページ番号 − 最初の inode のページ番号) mod 87` が 0 か 44 のページ
+      - 87 は、1 枚の inode のページに入る inode の数 (85) に 2 を足した値
+      - インデックス 1 つは、ブランチノードとリーフノードのファイルセグメントで inode を 2 つ使う
+      - インデックス 1 つは、ルートのページを 1 つ確保する
+      - inode のページが一杯になると、次の inode のページを、次に確保するページの番号に置く
   - 2 回目以降の起動では、この規則でテーブル ID、インデックス ID、ルートページ番号を求める
     - 保存された定義を読む前に、求めた値でディクショナリテーブルを開く
 - 決まった位置の規則 (MineSQL 特有の仕様)
   - MySQL と同じく、ディクショナリテーブルの並びの順にテーブル ID、インデックス ID、ルートページ番号を振る
+  - ルートページ番号は、ページ 2 から順に振る (MySQL はページ 4 から)
+    - MineSQL のページ 0 と 1 は、FSP ヘッダーと最初の inode のページ
+    - 変更バッファのビットマップのページは置かない ([SDR-0035](../../design-records/sdr/0035.固定ページの番号は詰める.md))
+    - SDI を持たない ([SDR-0017](../../design-records/sdr/0017.SDIとinformation_schemaは実装しない.md))
+  - inode のページに当たる番号を飛ばす規則は MySQL と同じで、最初の inode のページ番号は 1
+    - 例: ページ 45 と 88 が inode のページになる
+    - 例: ルートページ番号は、ページ 2〜44、46〜87、89 以降に振る
 - 初期化が終わった後に、サーバー自身が SQL ステートメントを実行して、システムテーブル (e.g. `minesql.user`) と初期データを作る
 
 ### 定義の参照
@@ -579,7 +696,7 @@ sequenceDiagram
 | 共有キャッシュ | 未使用になったオブジェクトの保持 | 満たす |  |
 | 共有キャッシュ | 最も長く使われていないものからの追い出し | 満たす |  |
 | 共有キャッシュ | 追い出し戦略を API に出さない | 満たす |  |
-| 共有キャッシュ | 区画ごとの容量の設定変数 (名前と既定値) | 満たす (区画ごとの容量を設定値で持つ。変数名と値は MySQL に合わせない) |  |
+| 共有キャッシュ | 区画ごとの容量の設定変数 (名前と既定値) | 満たす (スキーマの区画の容量を、MySQL と同じ名前と既定値の設定値で持つ) |  |
 | 共有キャッシュ | 容量 0 の設定 | 満たす |  |
 | 共有キャッシュ | Table Definition Cache との並存 | 該当なし (TABLE_SHARE のキャッシュを持たない) |  |
 | 共有キャッシュ | Stored Program Cache との並存 | 該当なし (ストアドプログラムを持たない) |  |

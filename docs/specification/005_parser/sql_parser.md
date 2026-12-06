@@ -41,6 +41,96 @@
       テーブルの定義: users (id INT, name VARCHAR(20))
     ```
 
+## AST のノード
+
+- 構文解析器は、文法規則が当てはまるたびに、子のノードから親のノードを作る
+- ノードの種類と持つものは、MySQL の AST のノード (式のノード、クエリブロック、テーブル参照) に合わせる
+- 下の表の「持つもの」は、構文解析の時点で決まるものだけを挙げる
+
+### 式のノード
+
+| ノード | 作る構文 | 持つもの |
+| --- | --- | --- |
+| カラム参照 | `c`、`t.c`、`s.t.c` | スキーマ名、テーブル名、カラム名 (書かれていない部分は空) |
+| `*` の参照 | select list の `*`、`t.*`、`s.t.*` | スキーマ名、テーブル名 (書かれていない部分は空) |
+| 整数のリテラル | 9223372036854775807 以下の整数リテラル | 値 |
+| 浮動小数点のリテラル | 小数、指数表記、9223372036854775807 より大きい整数リテラル | 値 |
+| 文字列のリテラル | `'abc'`、隣り合う文字列リテラル、イントロデューサーつきのもの | バイト列、文字セット (utf8mb4 か binary)、イントロデューサーの有無 |
+| 16 進数・2 進数のリテラル | `X'41'`、`0x41`、`b'1'`、イントロデューサーつきのもの | バイト列、イントロデューサーの文字セット (省けば空) |
+| 真偽のリテラル | `TRUE`、`FALSE` | 値 (1 か 0) |
+| 比較 | `=`、`<>` (`!=`)、`<`、`<=`、`>`、`>=` | 演算子、左辺、右辺 |
+| 算術 | `+`、`-`、`*`、`/`、`DIV`、`%` (`MOD`) | 演算子、左辺、右辺 |
+| ビット演算 | `\|`、`&`、`^`、`<<`、`>>` | 演算子、左辺、右辺 |
+| 単項の演算 | 単項の `-`、`~` | 演算子、子 |
+| AND / OR | `AND`、`OR` | 演算子、子の並び |
+| XOR | `XOR` | 左辺、右辺 |
+| NOT | `NOT`、`NOT LIKE` | 子 |
+| 真偽の判定 | `IS [NOT] TRUE`、`IS [NOT] FALSE` | 子、判定の種類 (4 つのどれか) |
+| BETWEEN | `[NOT] BETWEEN ... AND ...` | 値、下限、上限、否定の印 |
+| IN | 値を 2 つ以上並べた `[NOT] IN (...)` | 値、候補の並び、否定の印 |
+| LIKE | `LIKE ... [ESCAPE ...]` | 値、パターン、エスケープ (省けば空) |
+| CASE | 単純 CASE、検索 CASE | 比べる値 (検索 CASE では空)、WHEN と THEN の組の並び、ELSE |
+
+- ノードを作らない構文
+  - 括弧 `( ... )` は、中の式のノードをそのまま返す
+  - 単項の `+` は、子のノードをそのまま返す
+- 値を 1 つだけ並べた IN は、比較のノードにする
+  - `a IN (x)` は `a = x`、`a NOT IN (x)` は `a <> x` になる
+- 同じ演算子が続く AND と OR は、1 つのノードにまとめる
+  - 例: `a AND b AND c` は、子を 3 つ持つ 1 つの AND のノードになる
+- 真偽を返す式は、比較、AND / OR、XOR、NOT、真偽の判定、BETWEEN、IN、LIKE、真偽のリテラル
+  - 真偽を返さない式 (カラム参照、算術、CASE など) は、条件の位置では `0 <> 式` の比較にする
+  - 条件の位置は、WHERE と ON の条件、NOT と真偽の判定の子
+  - 例: `WHERE c` は `WHERE 0 <> c` になる
+- NOT のノードを作るときは、子に応じて次のように組み替える
+  - 子が比較なら、逆の比較にする (`=` と `<>`、`<` と `>=`、`>` と `<=` を入れ替える)
+  - 子が NOT なら、その子をそのまま返す
+  - 子が AND (OR) なら、各子に同じ規則で NOT を当て、OR (AND) にする
+  - 子が BETWEEN か IN なら、否定の印を反転する
+  - 子が真偽の判定なら、判定の種類を反転する (`IS TRUE` と `IS NOT TRUE`、`IS FALSE` と `IS NOT FALSE`)
+  - 子が XOR なら、一方の辺に同じ規則で NOT を当てる
+  - それ以外 (LIKE、真偽のリテラル) は、NOT のノードを作る
+  - 例: `NOT (a = 1 AND b < 2)` は `a <> 1 OR b >= 2` になる
+  - 例: `NOT c` は、`0 <> c` を反転して `0 = c` になる
+- 真偽の判定のノードを作るときは、子が真偽の判定なら、2 つの判定を合わせた 1 つの判定にする
+  - 例: `(a IS TRUE) IS FALSE` は `a IS NOT TRUE` になる
+
+### ステートメントのノード
+
+| ノード | 作る構文 | 持つもの |
+| --- | --- | --- |
+| クエリブロック (SELECT) | `SELECT` | select list、FROM のテーブル参照、WHERE の条件、ORDER BY の項目の並び、LIMIT の行数と飛ばす行数、ロックの種類 (なし、共有、排他) |
+| select list の項目 | select list の 1 項目 | 式、別名 (省けば空) |
+| テーブル参照 | FROM の 1 つのテーブル | スキーマ名 (省けば空)、テーブル名、別名 (省けば空) |
+| 結合 | `JOIN`、`INNER JOIN`、`CROSS JOIN`、括弧の入れ子 | 左右のテーブル参照か結合、ON の条件 (省けば空) |
+| ORDER BY の項目 | ORDER BY の 1 項目 | 式、向き (省略、`ASC`、`DESC`) |
+| INSERT | `INSERT ... VALUES`、`INSERT ... SET` | テーブル参照、カラムの並び (省けば空)、値の行の並び |
+| UPDATE | `UPDATE ... SET` | テーブル参照、代入先のカラム参照と値の式の組の並び、WHERE の条件 |
+| DELETE | `DELETE FROM` | テーブル参照、WHERE の条件 |
+| CREATE TABLE | `CREATE TABLE` | `IF NOT EXISTS` の印、テーブル名、カラムの定義の並び、インデックスの定義の並び、外部キーの定義の並び |
+| カラムの定義 | `CREATE TABLE` と `ALTER TABLE` のカラム | カラム名、型 (`VARCHAR(n)`、`INT`、`VARBINARY(n)`)、属性 (`NOT NULL`、`PRIMARY KEY`、`UNIQUE`、`AUTO_INCREMENT`) |
+| インデックスの定義 | `INDEX` / `KEY`、`UNIQUE`、`PRIMARY KEY` | 種類 (通常、一意、主キー)、インデックス名 (省けば空)、カラム名の並び |
+| 外部キーの定義 | `FOREIGN KEY ... REFERENCES` | 制約の名前 (省けば空)、カラム名の並び、参照先のスキーマ名とテーブル名、参照先のカラム名の並び、更新時と削除時の規則 |
+| ALTER TABLE | `ALTER TABLE`、`CREATE INDEX`、`DROP INDEX` | テーブル名、変更の並び、`ALGORITHM` と `LOCK` の値 (省けば空) |
+| RENAME TABLE | `RENAME TABLE` | 変更前と変更後のテーブル名の組の並び |
+| ANALYZE TABLE | `ANALYZE TABLE` | テーブル名の並び、ヒストグラムの操作 (なし、作成、削除)、カラム名の並び、バケットの数 (省けば 100)、自動で作り直すかの印、`USING DATA` の文字列 |
+| CREATE SCHEMA / DROP SCHEMA | `CREATE SCHEMA`、`DROP SCHEMA` | `IF [NOT] EXISTS` の印、スキーマ名 |
+| USE | `USE` | スキーマ名 |
+| DROP TABLE | `DROP TABLE` | `IF EXISTS` の印、テーブル名の並び |
+| トランザクション制御 | `BEGIN`、`START TRANSACTION`、`COMMIT`、`ROLLBACK` | 種類、`WITH CONSISTENT SNAPSHOT` の印 |
+| アカウント管理 | `CREATE USER`、`ALTER USER`、`DROP USER` | 種類、アカウントの並び (名前、ホスト、パスワード) |
+| GRANT / REVOKE | `GRANT`、`REVOKE` | 種類、権限の並び (`ALL` なら全権限の印)、アカウントの並び、`WITH GRANT OPTION` の印 |
+| KILL | `KILL [CONNECTION]` | 接続の識別子の式 |
+
+- `ALTER TABLE` の変更は、次のどれか 1 つを表すノード
+  - カラムの追加 (カラムの定義)、インデックス・一意キー・主キー・外部キーの追加 (それぞれの定義)
+  - カラムの変更 (カラム名、新しいカラムの定義)
+  - カラムの削除、外部キーの削除、主キーの削除、インデックスの削除、制約の削除 (それぞれの名前)
+  - テーブル名の変更 (新しいテーブル名)、カラム名の変更 (変更前と変更後のカラム名)
+- `CREATE INDEX` はインデックスの追加の変更を、`DROP INDEX` はインデックスの削除の変更を 1 つ持つ `ALTER TABLE` のノードにする
+- アカウントのホストを省いたときは、ホストを `%` にする (MySQL と同じ)
+- LIMIT の `LIMIT a, b` と `LIMIT b OFFSET a` は、どちらも行数 b と飛ばす行数 a にする
+
 ## 処理の流れ
 
 ```mermaid
@@ -116,7 +206,8 @@ MySQL 5.6 までの構文解析器は、構文を読みながら、読み取っ�
   - `SELECT` (`INNER JOIN`、`ORDER BY`、`LIMIT`、`FOR UPDATE` / `FOR SHARE` を含む)
   - `INSERT` / `UPDATE` / `DELETE`
   - `CREATE TABLE` / `ALTER TABLE` / `DROP TABLE`
-    - `CREATE INDEX` / `DROP INDEX` / `RENAME TABLE` は `ALTER TABLE` の別表記として受理する
+    - `CREATE INDEX` / `DROP INDEX` は `ALTER TABLE` の別表記として受理する
+  - `RENAME TABLE`
   - `CREATE SCHEMA` / `DROP SCHEMA` / `USE`
   - トランザクション制御 (`BEGIN`、`START TRANSACTION [WITH CONSISTENT SNAPSHOT]`、`COMMIT`、`ROLLBACK`)
   - アカウント管理ステートメント (`CREATE USER` / `ALTER USER` / `DROP USER`) と `GRANT` / `REVOKE`

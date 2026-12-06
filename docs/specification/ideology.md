@@ -84,6 +84,7 @@
   - 行ロックは InnoDB と同じ 4 種類 (レコード、ギャップ、ネクストキー、挿入意図) を持ち、分離レベルは REPEATABLE READ と READ COMMITTED から設定ファイルの値で選ぶ (既定は REPEATABLE READ、セッションごとの `SET` は持たない) ([SDR-0026](../design-records/sdr/0026.行ロックはInnoDBと同じ種類を持つ.md))
   - インデックスの統計は永続統計で持ち、`ANALYZE TABLE` を含める
     - ヒストグラム (`ANALYZE TABLE ... UPDATE HISTOGRAM` / `DROP HISTOGRAM`) を含める (2026-12-06 確定)
+      - バケットは 1 行ずつ別のディクショナリテーブルに保存する ([SDR-0038](../design-records/sdr/0038.ヒストグラムはバケットを1行ずつ別のディクショナリテーブルに保存する.md))
       - 理由: 「やらないこと」に載っておらず、オプティマイザが条件のフィルタ率の計算に使う仕組みのため
   - 外部キーを対象に含め、参照アクションは `RESTRICT` だけにし、子のインデックスはサーバーが作り、`REFERENCES` 権限を要求する ([SDR-0024](../design-records/sdr/0024.外部キーの範囲.md))
   - 上記以外の「やらないこと」は [issue #120](https://github.com/ren-yamanashi/minesql/issues/120) が正

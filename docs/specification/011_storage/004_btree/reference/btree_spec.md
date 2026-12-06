@@ -1,0 +1,206 @@
+# B+Tree の詳細仕様 (MySQL との対応)
+
+- [btree.md](../btree.md) の論理モデルに対する、MySQL のソースとの対応
+- MySQL 8.4 (commit `aa461240`) の `storage/innobase/btr`、`page`、`rem`、`dict`、`row` を参照
+- 実装時の参照資料で、論理モデルと食い違う場合は論理モデルを正とする
+
+## 論理モデルの主張とソースの対応
+
+### 構成要素より
+
+- インデックスページ
+  - ファイルヘッダーの前後のページ番号: [FIL_PAGE_PREV](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/fil0types.h#L51)、[FIL_PAGE_NEXT](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/fil0types.h#L61)
+  - ページヘッダーのフィールド: [page0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0types.h#L57-L98)、挿入方向の値: [page0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0types.h#L142-L146)
+  - infimum と supremum のヒープ番号: [page0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0types.h#L131-L137)、レコード領域の先頭: [PAGE_DATA](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0types.h#L105)
+  - ページディレクトリとスロット: [page0page.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.h#L61-L68)、所有数の下限と上限: [page0page.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.h#L73-L74)
+  - 空のノードの空き容量: [page_get_free_space_of_empty](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L816-L826)
+  - ページヘッダーの先頭 (38) とレコード領域の先頭 (94): [PAGE_HEADER](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0types.h#L53)、[PAGE_DATA](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0types.h#L105)
+  - ファイルヘッダーとトレーラーの長さ: [FIL_PAGE_DATA](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/fil0types.h#L111)、[FIL_PAGE_DATA_END](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/fil0types.h#L119)
+  - ページヘッダーの欄の相対位置と、確保済みのレコード数の最上位ビット: [page0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0types.h#L55-L105)
+  - infimum と supremum の位置
+    - [PAGE_NEW_INFIMUM / PAGE_NEW_SUPREMUM / PAGE_NEW_SUPREMUM_END](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0types.h#L119-L125)
+    - 中身のバイト列: [page0page.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L296-L302)
+  - ページを作るときにページヘッダー (最大のトランザクション ID まで) を 0 にする: [page0page.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L327)
+  - 最大のトランザクション ID はセカンダリインデックスのリーフノードだけで更新する
+    - [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L3033-L3044)
+    - [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L4118-L4128)
+  - 最大のトランザクション ID は増えるときだけ書く: [page_update_max_trx_id](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L88-L89)
+  - スロットの位置 (`ページサイズ − 8 − 2 × (n + 1)`): [page_dir_get_nth_slot](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L515-L523)
+  - 先頭と末尾のスロットだけが下限を下回ってよい: [page0page.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.h#L69-L74)
+  - スロットの分割 (前の所有者から n_owned / 2 個目を新しい所有者にする): [page_dir_split_slot](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L1288-L1336)
+  - スロットの均しとまとめ (先頭のスロットと末尾のスロットは均さない): [page_dir_balance_slot](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L1346-L1400)
+  - ディレクトリの予約 `(2 × n + 3) / 4` とデータ量
+    - [page_dir_calc_reserved_space](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L589-L594)
+    - データ量: [page_get_data_size](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L770-L780)
+  - そのまま入る量と再編成すれば入る量
+    - [page_get_max_insert_size](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L835-L868)
+    - 再編成すれば入る量: [page_get_max_insert_size_after_reorganize](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L870-L885)
+  - 楽観モードの挿入を諦める条件: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L2768-L2776)、入らなければ再編成して入れ直す: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L2836-L2880)
+  - 削除で空いたレコードのリストの先頭を使う条件と、空き領域から取る条件
+    - [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1278-L1316)
+    - 空き領域から取る条件: [page_mem_alloc_heap](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L223-L248)
+  - 挿入の方向の更新: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1358-L1384)
+  - レコードを消すと最後の挿入位置を 0 に戻す: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L2380-L2388)
+- レコード
+  - 固定ヘッダー 5 バイト: [REC_N_NEW_EXTRA_BYTES](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L159)、ヒープ番号と種類: [rec.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L84)、次のレコード: [REC_NEXT](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L92)
+  - 情報ビット: [rec.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L140-L152)、レコードの種類: [rec.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L179-L182)
+  - 可変部分の並び (長さの配列、NULL ビットマップ、行バージョン): [rec_init_null_and_len_comp](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L1025-L1082)
+  - ヘッダーの欄の位置とビット (情報ビット、所有数、通し番号、種類、次のレコード): [rec.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L84-L152)
+  - 2 バイト以上の値はビッグエンディアン: [mach_write_to_2](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/mach0data.ic#L52-L58)
+  - 次のレコードは起点からの相対値で、ページサイズで丸める (0 は終わり): [rec_get_next_offs](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/rem0rec.ic#L161-L191)
+  - 長さの配列の読み方 (0x80 で 2 バイト、下位 14 ビット、0x40 は外部格納): [rec.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L1255-L1283)
+  - 2 バイトになりうるカラム (最大長が 255 バイトを超える)
+    - [DATA_BIG_LEN_MTYPE](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/data0type.h#L281-L286)
+    - utf8mb4 の 1 文字の最大長 4 バイト: [ctype-uca.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/ctype-uca.cc#L9634)
+  - カラムの格納形式 (INT はビッグエンディアンにして符号ビットを反転する)
+    - [row0mysql.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0mysql.cc#L415-L435)
+    - VARCHAR はバイト列だけを置く: [row0mysql.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0mysql.cc#L437-L455)
+  - 行バージョンのあるテーブルでは現在の行バージョンを 1 バイトで書く: [rem0rec.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rem0rec.cc#L795-L812)、[rem0rec.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rem0rec.cc#L1069-L1083)
+  - 行バージョンのないレコードはバージョン 0 として読み、カラムを物理的な位置の順に 3 つに分ける
+    - [rec_init_offsets_comp_ordinary](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L1113-L1205)
+  - 足されたバージョンより古いレコードは既定値を使う
+    - [rec_get_instant_offset](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L528-L539)
+    - 判定: [is_dropped_in_or_before / is_added_after](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/dict0mem.h#L740-L761)
+  - カラムのエンジン固有の情報のキー (既定値、足されたバージョン、消されたバージョン、物理的な位置): [dict0dd.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/dict0dd.h#L239-L242)
+  - `ADD COLUMN` で足すカラムの足されたバージョン (現在 + 1) と物理的な位置 (既存のカラムの後ろ): [dict0dd.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dd.cc#L2292-L2340)
+  - 行バージョンの上限: [MAX_ROW_VERSION](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/dict0mem.h#L323)
+  - 上限を超えると INPLACE に回り、`ALGORITHM=INSTANT` の指定ではエラー: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L1070-L1080)
+  - クラスタ化インデックスのレコードの並び: [行 ID](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dict.cc#L3049)、[トランザクション ID](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dict.cc#L3057)、[ロールバックポインタ](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dict.cc#L3095)。長さ: [data0type.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/data0type.h#L179-L191)
+  - セカンダリインデックスのレコードに主キーのカラムを足す: [dict0dict.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dict.cc#L3227)
+  - 位置を一意に決めるフィールド数: [dict_index_get_n_unique_in_tree](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/dict0dict.ic#L702-L711)
+  - ノードポインタのレコード: [dict_index_build_node_ptr](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dict.cc#L3654)、子ページ番号の長さ: [REC_NODE_PTR_SIZE](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L188)
+  - 1 レコードの上限の検査: [dict_index_too_big_for_tree](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dict.cc#L2234) (上限の計算は [dict0dict.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dict.cc#L2128-L2160))
+  - ページ外格納の対象と参照の長さ (MineSQL は持たない): [btr0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0types.h#L66-L70)
+  - キーに使えるカラムの最大長と、フィールド数の上限: [rem0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/rem0types.h#L72)、[rem0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/rem0types.h#L44)
+- キーの比較
+  - フィールドの比較 (INT はバイト列、文字列は照合順序): [cmp_data](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rem0cmp.cc#L398-L436)、バイト列の比較: [rem0cmp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rem0cmp.cc#L466-L500)
+  - VARBINARY をバイト列で比べ、短い方を小さいとする
+    - 文字セットが binary の VARCHAR の型 (DATA_BINARY): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L8174-L8176)
+    - binary の照合順序では詰め物を使わない: [cmp_data](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rem0cmp.cc#L417-L423)、長さの差を結果にする: [rem0cmp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rem0cmp.cc#L513-L521)
+  - VARCHAR を照合順序で比べる
+    - latin1 以外の VARCHAR の型: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L8175-L8181)
+    - 照合順序の比較を呼ぶ: [innobase_mysql_cmp](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rem0cmp.cc#L76-L117)
+  - 最小レコードの印を持つノードポインタはどのキーよりも小さい: [rem0cmp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rem0cmp.cc#L618-L627)
+  - utf8mb4_0900_ai_ci の定義 (比べる重みは第 1 重みだけ、NO PAD): [my_charset_utf8mb4_0900_ai_ci](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/ctype-uca.cc#L9610-L9643)
+  - NO PAD の比較は末尾の空白を詰めない: [my_strnncollsp_uca_900](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/ctype-uca.cc#L4979-L4983)
+  - 重みの並びを先頭から比べ、先に尽きた方を小さいとする: [my_strnncoll_uca](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/ctype-uca.cc#L1790-L1848)
+  - 重み 0 を読み飛ばす: [more_weight](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/ctype-uca.cc#L1367-L1385)、[ctype-uca.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/ctype-uca.cc#L1563)
+  - 第 1 重みの値
+    - 空白 0x0209: [uca900_data.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/uca900_data.h#L11816)
+    - A と B: [uca900_data.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/uca900_data.h#L11849-L11850)
+    - a と b: [uca900_data.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/uca900_data.h#L11881-L11882)
+    - á: [uca900_data.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/uca900_data.h#L12009)
+  - 結合文字のアクセント (U+0301) の第 1 重みは 0: [uca900_data.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/uca900_data.h#L19585)
+- カーソル
+  - 検索のモードの値: [page_cur_mode_t](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0types.h#L175-L181)
+  - G と GE は上側、L と LE は下側のレコードにカーソルを置く: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L587-L591)
+  - 挿入は LE で探し、カーソルの直後に入れる: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L612-L619)
+  - ブランチノードでは GE を L に、G を LE に替える: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L897-L907)
+- 永続カーソル
+  - 控える位置の種類 (上、前、後、空の B+Tree): [btr_pcur_pos_t](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0pcur.h#L51-L62)、復元の仕様: [btr0pcur.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0pcur.h#L196-L218)
+  - 保存 (キーの写し、ページ、ページの変更回数): [btr_pcur_t::store_position](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0pcur.cc#L42-L104)
+  - 復元 (変更回数が同じならそのまま、違えば LE / G / L で探し直す): [btr_pcur_t::restore_position](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0pcur.cc#L147-L294)
+  - ページの変更回数を増やす場面
+    - レコードを消す: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L2388)
+    - ページを作る: [page0page.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L318)
+    - レコードの列を消す: [page0page.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L943)
+    - ページを解放する: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L563)
+    - バッファプールから外す: [buf0lru.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0lru.cc#L2102)
+    - バッファプールの別の枠へ移す: [buf0buf.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0buf.cc#L1702)
+  - 1 行を返すたびの保存とコミット
+    - 位置を保存する: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5757-L5765)
+    - mini-transaction をコミットする: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5991-L5995)
+    - ロック待ちの前: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5923-L5929)
+- インデックス
+  - B+Tree の作成とルートノード: [btr_create](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L858)、ページの確保元の segment: [btr_page_alloc_low](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L409)
+  - ルートノードのページ番号を変えずに木の高さを上げる: [btr_root_raise_and_insert](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L1482)
+  - 主キーがないときの隠しインデックス (MineSQL は持たない): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L14045-L14052)、[dict0mem.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/dict0mem.h#L1028-L1030)
+
+### 処理の流れより
+
+- 検索と走査
+  - ルートから目的のレベルまで下る: [btr_cur_search_to_nth_level](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L620)
+  - ページ内の二分探索と線形の探索: [page_cur_search_with_match](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L328)、右方向の挿入が続くときの近道: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L373-L380)
+  - リーフノードに着いたら B+Tree レベルのラッチを解放する: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L1150)
+  - 前へ進む走査で左のリーフノードへ移る (保存、コミット、左と手元のラッチで復元): [btr_pcur_t::move_backward_from_page](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0pcur.cc#L360-L413)
+  - 左のリーフノード、手元のリーフノードの順にラッチを取る: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L296-L322)
+- 挿入と分割
+  - 楽観的挿入: [btr_cur_optimistic_insert](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L2661) (説明は [btr0cur.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0cur.h#L234-L240))
+  - 悲観的挿入: [btr_cur_pessimistic_insert](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L2929) (説明は [btr0cur.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0cur.h#L260-L264))
+  - 空きリストの再利用と未使用領域からの確保: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1278-L1316)、挿入方向の更新: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1358-L1380)
+  - スロットの分割と均し: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1405)、[page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L2438-L2439)
+  - 再編成と、再編成しない下限 (ページサイズの 1/32): [btr_page_reorganize](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L1396)、[BTR_CUR_PAGE_REORGANIZE_LIMIT](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L148)
+  - 早めの分割 (クラスタ化インデックスのリーフノード、レコード数 2 以上、1/16 + レコード > 再編成すれば入る量、右方向か左方向): [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L2779-L2789)、[dict_index_get_space_reserve](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/dict0dict.ic#L816-L818)
+  - 分割位置の規則: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2397-L2414)、右へ: [btr_page_get_split_rec_to_right](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L1703)、左へ: [btr_page_get_split_rec_to_left](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L1665)、半分の位置: [btr_page_get_split_rec](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L1756)
+  - 分割後の前後の繋ぎ替えと親への挿入: [btr_attach_half_pages](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2014)
+  - 挿入と同じキーのレコードがあれば挿入をそのレコードの変更に変える
+    - [row_ins_must_modify_rec](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0ins.cc#L2307-L2321)
+    - クラスタ化: [row0ins.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0ins.cc#L2544-L2560)
+    - セカンダリ: [row0ins.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0ins.cc#L3038-L3054)
+  - セカンダリインデックスはバイト列の違うカラムを変える
+    - [row_ins_sec_index_entry_by_modify](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0ins.cc#L223-L270)
+    - クラスタ化: [row_ins_clust_index_entry_by_modify](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0ins.cc#L315-L330)
+  - 更新で削除マークを外す (情報ビットを更新の値で置き換える): [row0upd.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0upd.cc#L495-L496)
+  - 分割の前に右の兄弟ノードへ入れる: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2373-L2378)、[btr_insert_into_right_sibling](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2192-L2290)
+  - 右方向と左方向の分割位置
+    - 右方向 (2 つ後ろ、または新しいレコード): [btr_page_get_split_rec_to_right](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L1703-L1740)
+    - 左方向: [btr_page_get_split_rec_to_left](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L1665-L1690)
+  - 向きと希望するページ番号、中央とレコード 1 つの場合
+    - 規則: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2386-L2420)
+    - 中央のレコード: [page_get_middle_rec](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L440-L445)
+  - 新しいレコードを入れる側と、移すレコード
+    - 入れる側: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2441-L2465)
+    - 左に置くときは前半を移す: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2513-L2516)
+    - 右は後半: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2555-L2558)
+  - 左に置くときは親のノードポインタを新しいノードへ向ける: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2047-L2066)
+- 更新
+  - その場の更新、楽観的な更新の選び方
+    - [row0upd.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0upd.cc#L2832-L2838)
+    - 悲観モードへ移る前に位置を保存して復元する: [row0upd.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0upd.cc#L2876)
+  - どのカラムも大きさが変わらなければその場で書き換える
+    - [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L3548-L3554)
+    - [btr_cur_update_in_place](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L3329)
+  - 楽観的な更新を諦める条件 (空のノードの半分以上、マージの閾値を下回る、512 バイト): [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L3627-L3672)
+  - 古いレコードを消して入れ直す
+    - [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L3693-L3703)
+    - 入らなければ再編成する: [btr_cur_insert_if_possible](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L2516-L2550)
+  - 悲観的な更新 (消して入れ直し、入ればマージを試み、入らなければ分割): [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L4012-L4035)、[btr_cur_pessimistic_update](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L3774)
+- 削除マークと物理削除
+  - 削除マーク: [btr_cur_del_mark_set_clust_rec](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L4287)、[btr_cur_del_mark_set_sec_rec](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L4432)
+  - パージによる物理削除: クラスタ化 [row0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0purge.cc#L133-L136)、セカンダリ [row_purge_remove_sec_if_poss](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0purge.cc#L579)
+  - 主キーが変わる更新は削除マークと挿入: [row_upd_clust_rec_by_insert](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0upd.cc#L2549)、セカンダリ: [row0upd.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0upd.cc#L2328-L2368)
+  - 楽観的削除と悲観的削除: [btr_cur_optimistic_delete](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0cur.h#L464)、[btr_cur_pessimistic_delete](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0cur.h#L496)
+  - マージの推奨条件と閾値: [btr_cur_compress_recommendation](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0cur.ic#L107-L128)、[BTR_CUR_PAGE_COMPRESS_LIMIT](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0cur.h#L608-L611)、既定 50: [dict0mem.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/dict0mem.h#L1041)
+  - マージ (左、次に右) と木の縮小: [btr_compress](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L3023)、[btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L3110-L3127)、[btr_lift_page_up](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2856)
+  - 空になったノードを解放する: [btr_discard_page](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L3558)
+  - アンダーフローか、そのレベルにノードが 1 つだけで、ルートノードでなければマージを試みる
+    - [btr_cur_compress_recommendation](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0cur.ic#L107-L128)
+  - マージの閾値 `ページサイズ × merge_threshold / 100`: [BTR_CUR_PAGE_COMPRESS_LIMIT](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0cur.h#L608-L611)
+  - マージできるかの判定と、兄弟ノードの再編成: [btr_can_merge_with_page](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L4667-L4740)
+  - 左の兄弟ノードへのマージで自分を指すノードポインタを消す: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L3240-L3245)
+  - 右の兄弟ノードへのマージでノードポインタを右へ向け、右の元のノードポインタを消す
+    - [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L3330-L3334)
+    - [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L3376-L3382)
+- 区間の行数の見積もり
+  - 区間の端の検索のモード
+    - [convert_search_mode_to_innobase](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L10327-L10338)
+    - 下限と上限の印: [index_range_scan_plan.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/index_range_scan_plan.cc#L494-L501)
+  - 下限と上限まで降りて道を控え、端を数えるかを決める: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L5061-L5145)
+  - 段ごとの比べ方 (同じページ、隣り合うページ、それより下): [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L5266-L5338)
+  - 下の段で 10 ページまで読み、着かなければ見積もる
+    - [btr_estimate_n_rows_in_range_on_level](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L4875-L5010)
+  - 端の足し方、2 倍、テーブルの行数の半分の上限: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L5178-L5264)
+  - B+Tree が変わったときの降り直しと 10
+    - [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L5013-L5022)
+    - [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L5272-L5283)
+    - 初回は 1 回目: [btr_estimate_n_rows_in_range](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L5348-L5357)
+  - 0 なら 1 にする: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L17029-L17038)
+- ラッチの取り方
+  - ラッチモードの種類: [btr0btr.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0btr.h#L64-L80)
+  - 構造を変える操作は SX (特例で X): [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L817-L836)、構造を変えない操作は S: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L855-L870)
+  - マージの間に持つラッチ: [btr0btr.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0btr.h#L430-L445)
+  - 悲観モードではブランチノードをラッチなしで通る: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L926-L941)
+  - 分割やマージが及ばないブランチノードより上を外し、残りを X、ルートノードを SX で取る
+    - [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L1439-L1476)
+    - 判定: [btr_cur_will_modify_tree](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L469-L581)
+- 統計の計算 (サンプリングの方式): [dict0stats.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0stats.cc#L58-L110)、サンプル数: [N_SAMPLE_PAGES](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0stats.cc#L134-L142)

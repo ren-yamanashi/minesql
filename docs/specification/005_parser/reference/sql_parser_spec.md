@@ -9,7 +9,8 @@
 - 対象のステートメントは次の 18 種
   - SELECT / INSERT / UPDATE / DELETE
   - CREATE TABLE / ALTER TABLE / DROP TABLE / CREATE SCHEMA / DROP SCHEMA / USE
-  - CREATE INDEX / DROP INDEX / RENAME TABLE (ALTER TABLE の別表記)
+  - CREATE INDEX / DROP INDEX (ALTER TABLE の別表記)
+  - RENAME TABLE
   - トランザクション制御 (BEGIN、START TRANSACTION、COMMIT、ROLLBACK)
   - アカウント管理ステートメント (CREATE USER、ALTER USER、DROP USER)
   - GRANT / REVOKE
@@ -396,7 +397,7 @@ MySQL の式は `expr` (論理演算) → `bool_pri` (比較) → `predicate` (I
 | 選択肢 | MineSQL | 備考 |
 | --- | --- | --- |
 | `bit_expr [not] IN table_subquery` | 外す | A |
-| `bit_expr [not] IN '(' expr ')'` | 採用 | MySQL は 1 要素の IN を専用のノード (`PTI_handle_sql2003_note184_exception`) で扱うが、MineSQL の AST では要素数 1 の IN として持つ |
+| `bit_expr [not] IN '(' expr ')'` | 採用 | `a IN (x)` は `a = x` の比較に、`a NOT IN (x)` は `a <> x` の比較にする (MySQL と同じ。[PTI_handle_sql2003_note184_exception](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_items.cc#L160-L164)) |
 | `bit_expr [not] IN '(' expr ',' expr_list ')'` | 採用 | |
 | `bit_expr MEMBER [OF] '(' simple_expr ')'` | 外す | B (JSON) |
 | `bit_expr [not] BETWEEN bit_expr AND predicate` | 採用 | |
@@ -800,7 +801,11 @@ MySQL の式は `expr` (論理演算) → `bool_pri` (比較) → `predicate` (I
 | [rename](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9533-L9545) | 1 番目 (`RENAME table_or_tables table_to_table_list`) | 2 番目 (`RENAME USER`、B) |
 | [table_to_table_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9559-L9562)、[table_to_table](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9564-L9575) | `,` 区切りの `table_ident TO table_ident` | |
 
-- `RENAME TABLE a TO b` は `ALTER TABLE a RENAME TO b` と同じ変更として扱う
+- `RENAME TABLE` は `ALTER TABLE` の処理を通さず、専用の処理で実行する ([sql_rename.cc の mysql_rename_tables](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_rename.cc#L156))
+  - 並べた組を前から順に名前を変え、全体を 1 つの原子的な DDL として行う ([最後に 1 度だけコミットし、失敗ならロールバック](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_rename.cc#L389-L408))
+  - 途中で失敗したら、変えた組を逆の順に元の名前へ戻す ([逆の順に戻す](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_rename.cc#L328-L336))
+  - 例: `RENAME TABLE a TO tmp, b TO a, tmp TO b` は、`a` と `b` の名前を入れ替える
+- `CREATE INDEX` / `DROP INDEX` は `ALTER TABLE` の処理で実行する ([sql_cmd_ddl_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_cmd_ddl_table.cc#L571))
 
 ### ANALYZE TABLE
 
@@ -926,14 +931,14 @@ MySQL の式は `expr` (論理演算) → `bool_pri` (比較) → `predicate` (I
 
 ### GRANT / REVOKE
 
-採る形は `GRANT 権限の並び | ALL [PRIVILEGES] ON *.* TO user_list [WITH GRANT OPTION]` と `REVOKE 権限の並び | ALL [PRIVILEGES] ON *.* FROM user_list` だけで、権限は 8 つ ([SDR-0016](../../../design-records/sdr/0016.権限はグローバル権限だけを持つ.md))
+採る形は `GRANT 権限の並び | ALL [PRIVILEGES] ON *.* TO user_list [WITH GRANT OPTION]` と `REVOKE 権限の並び | ALL [PRIVILEGES] ON *.* FROM user_list` だけで、権限は 11 個 ([SDR-0016](../../../design-records/sdr/0016.権限はグローバル権限だけを持つ.md))
 
 | 規則 | 採用する選択肢 | 外す選択肢 |
 | --- | --- | --- |
 | [grant](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L16458-L16510) | `GRANT role_or_privilege_list ON opt_acl_type grant_ident TO user_list grant_options opt_grant_as`、`GRANT ALL opt_privileges ON opt_acl_type grant_ident TO user_list grant_options opt_grant_as` (`opt_acl_type` と `opt_grant_as` は空だけ) | `GRANT role_or_privilege_list TO user_list opt_with_admin_option` (B: ロール)、`GRANT PROXY ON ...` (B: プロキシユーザー) |
 | [revoke](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L16389-L16456) | `REVOKE if_exists role_or_privilege_list ON opt_acl_type grant_ident FROM user_list opt_ignore_unknown_user`、`REVOKE if_exists ALL opt_privileges ON opt_acl_type grant_ident FROM user_list opt_ignore_unknown_user` (`if_exists`、`opt_acl_type`、`opt_ignore_unknown_user` は空だけ) | ロールの `REVOKE ... FROM` (B: ロール)、`REVOKE ALL [PRIVILEGES], GRANT OPTION FROM` (G: `REVOKE ALL ON *.*` と `REVOKE GRANT OPTION ON *.*` で同じことができる)、`REVOKE PROXY` (B)、`IF EXISTS` (B)、`IGNORE UNKNOWN USER` (B) |
 | [role_or_privilege_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L16524-L16537) | `,` 区切りの `role_or_privilege` | |
-| [role_or_privilege](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L16539-L16628) | `SELECT opt_column_list`、`INSERT opt_column_list`、`UPDATE opt_column_list`、`DELETE`、`CREATE`、`DROP`、`GRANT OPTION`、`CREATE USER` (`opt_column_list` は空だけ) | ロール名の 2 つの形 (B: ロール)、他の 24 の権限 (B: 持たない権限)。このうち `SUPER` は 8.4 で非推奨でもある (C) |
+| [role_or_privilege](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L16539-L16628) | `SELECT opt_column_list`、`INSERT opt_column_list`、`UPDATE opt_column_list`、`DELETE`、`CREATE`、`DROP`、`REFERENCES opt_column_list`、`INDEX`、`ALTER`、`GRANT OPTION`、`CREATE USER` (`opt_column_list` は空だけ) | ロール名の 2 つの形 (B: ロール)、他の 21 の権限 (B: 持たない権限)。このうち `SUPER` は 8.4 で非推奨でもある (C) |
 | [opt_column_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L17181) | 空 | `(カラムの並び)` (B: カラム単位の権限) |
 | [opt_privileges](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L16519-L16522) | 省略、`PRIVILEGES` | |
 | [opt_acl_type](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L16512-L16517) | 空 | `TABLE` / `FUNCTION` / `PROCEDURE` (B) |
@@ -1036,3 +1041,52 @@ MySQL の式は `expr` (論理演算) → `bool_pri` (比較) → `predicate` (I
 - `CASE` の `ELSE` は MySQL では省ける (`opt_else` の空の選択肢)、省いてどの `WHEN` にも当たらなければ NULL
   - [opt_else](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L11743-L11746)
   - [item_cmpfunc.cc の Item_func_case::find_item (ELSE がなければ nullptr)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L3875-L3879)
+- AST のノード: MySQL のクラスとの対応
+  - 式のノードは `Item` の派生クラスに対応する
+  - ステートメントのノードは、クエリブロックと各 `Sql_cmd` の部品に対応する
+  - 式のノードと MySQL のクラス
+    - カラム参照: [Item_ident (db_name / table_name / field_name)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L4086)、[Item_field](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L4348)
+    - `*` の参照: [Item_asterisk](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L4667)、[table_wild の規則](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L14870-L14877)
+    - 整数のリテラル: [Item_int](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L5107)、浮動小数点のリテラル: [Item_float](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L5348)
+      - MySQL は `ULONGLONG_NUM` を [Item_uint](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L5267) に、`DECIMAL_NUM` を [Item_decimal](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L5302) にする ([NUM_literal](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L14815-L14825))
+    - 文字列のリテラル: [Item_string](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L5446)、[text_literal](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L14681-L14703)
+    - 16 進数・2 進数のリテラル: [Item_hex_string](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L5730)、[Item_bin_string](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L5781)、[literal の HEX_NUM / BIN_NUM](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L14788-L14807)
+    - 真偽のリテラル: [Item_func_bool_const / Item_func_true / Item_func_false](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L358-L400)
+    - 比較: [Item_func_eq](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L1056)、[Item_func_ge / gt / le](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L1163-L1191)、[Item_func_lt / ne](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L1237-L1251)、[PTI_comp_op](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_items.h#L62)
+    - 算術: [Item_func_plus / minus / mul / div / div_int / mod](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_func.h#L1170-L1257)
+    - ビット演算: [Item_func_bit_or / bit_and / bit_xor](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_func.h#L1970-L1996)、[Item_func_shift_left / shift_right](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_func.h#L2040-L2051)
+    - 単項の演算: [Item_func_neg](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_func.h#L1273)、[Item_func_bit_neg](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_func.h#L2062)
+    - AND / OR: [Item_cond_and / Item_cond_or](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L2747-L2779)
+    - XOR: [Item_func_xor](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L719)、NOT: [Item_func_not](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L740)
+    - 真偽の判定: [Item_func_truth](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L411)
+    - BETWEEN: [Item_func_between](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L1321)、IN: [Item_func_in](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L2081)、否定の印: [Item_func_opt_neg](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L1280)
+    - LIKE: [Item_func_like](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L2383)
+    - CASE: [Item_func_case](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L2002)、[when_list (WHEN と THEN を交互に並べた 1 つの並び)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L11748)
+  - ノードを作らない構文
+    - [simple_expr の単項の + (子をそのまま返す)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L10372-L10376)
+  - 同じ演算子が続く AND と OR をまとめる処理
+    - [expr の OR / AND の規則](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L10077-L10096)、[flatten_associative_operator](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_helpers.h#L211-L234)
+  - 条件の位置で真偽を返さない式を `0 <> 式` にする処理
+    - [make_condition](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L5685)、[WHERE の PTI_context](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_items.cc#L735-L750)、[ON の PT_joined_table_on](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_nodes.cc#L3970-L3995)
+  - NOT と真偽の判定の組み替え
+    - [change_truth_value_of_condition](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_items.cc#L72-L93)、[PTI_truth_transform](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_items.h#L46)
+    - [Item_func_not / 比較 / XOR / AND / OR の truth_transformer](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L6803-L6868)、[negated_item (逆の比較)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L6890-L6924)
+    - [Item_func_opt_neg::truth_transformer (否定の印の反転)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L1298-L1302)
+    - [Item_func_truth::truth_transformer](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.h#L419-L422)、[bool_transform (判定を合わせる表)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L2208)
+  - 値を 1 つだけ並べた IN を比較にする処理
+    - [PTI_handle_sql2003_note184_exception](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_items.cc#L160-L164)
+  - ステートメントのノードと MySQL の構造
+    - クエリブロック: [Query_block の fields](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.h#L1918)、[m_table_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.h#L1938)、[order_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.h#L1947)、[select_limit / offset_limit](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.h#L2039-L2041)、[m_where_cond](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.h#L2457)
+    - select list の項目: [PTI_expr_with_alias](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_items.h#L523)
+    - テーブル参照と結合: [Table_ref の db / table_name / alias](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.h#L3565)、[m_join_cond](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.h#L3600)、[m_lock_descriptor](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.h#L3810)、[nested_join](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.h#L3864)
+    - ORDER BY の項目: [ORDER (item / direction)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.h#L287)
+    - LIMIT: [limit_option (Item_uint)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L12607-L12617)
+    - INSERT: [Sql_cmd_insert_base の insert_field_list / insert_many_values](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_insert.h#L257-L269)、[Sql_cmd_insert_values](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_insert.h#L320)
+    - UPDATE: [Sql_cmd_update](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_update.h#L126)、[update_value_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_update.h#L164)、DELETE: [Sql_cmd_delete](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_delete.h#L38)
+    - CREATE TABLE と ALTER TABLE: [Alter_info](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_alter.h#L205)、[drop_list / alter_list / key_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_alter.h#L405-L412)、[create_list / flags](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_alter.h#L425-L429)、[requested_algorithm / requested_lock](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_alter.h#L437-L439)、[new_db_name / new_table_name](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_alter.h#L448-L455)
+    - カラムの定義: [Create_field (field_name / sql_type / flags)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/create_field.h#L51-L114)
+    - インデックスの定義: [Key_spec (type / columns / name)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/key_spec.h#L208)、外部キーの定義: [Foreign_key_spec](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/key_spec.h#L241-L249)
+    - ANALYZE TABLE: [Sql_cmd_analyze_table](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_admin.h#L65-L108)
+    - アカウント: [LEX_USER (user / host)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.h#L2732)、[ホストを省いたときの %](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.cc#L7516-L7517)
+    - GRANT / REVOKE と トランザクション制御: [LEX の users_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.h#L3952)、[grant / grant_privilege / start_transaction_opt](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.h#L4158-L4166)
+    - KILL: [kill の規則 (kill_value_list)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L14348-L14363)
