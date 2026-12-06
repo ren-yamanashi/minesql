@@ -1,3 +1,4 @@
+purpose: コマンドディスパッチャから受け取ったステートメントを、SQL パーサーで解析し、SQL コマンドをプリペアしてから実行する。そのあいだ、実行ユーザー、デフォルトスキーマ、進行中のトランザクションなどの実行コンテキストを持ち続け、結果はできた順にデリゲートへ渡す
 elements:
   server.session: |-
     受け取ったステートメントを SQL パーサーで解析し、プリペアしてから実行する。
@@ -22,5 +23,10 @@ relations:
   server.session.s -> server.dict.dc: 定義を要求する
   server.session.c -> server.dispatcher.g: カラム定義、行、実行ステータス
   server.session.s -> server.dispatcher.g: 警告、エラー、完了
+journey: []
+mainFlow:
+  id: 004_session/internal_session.md#処理の流れ
+  heading: Main flow
+  restHeading: Details
 flows:
   004_session/internal_session.md#処理の流れ: ""

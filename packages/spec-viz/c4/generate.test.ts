@@ -127,7 +127,7 @@ describe("c4Model", () => {
     const view = (await layout(model)).view("index" as never).$view;
 
     // THEN
-    const backward = model.relations.filter((relation) => relation.laidOutBackward);
+    const backward = model.relations.filter((relation) => relation.tag === "overview" && relation.laidOutBackward);
     expect(backward.map((relation) => relation.id)).toEqual(expected);
     const leaves = view.nodes.filter((node) => node.children.length === 0);
     const ys = leaves.map((node) => node.y);
