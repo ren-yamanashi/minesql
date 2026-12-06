@@ -142,6 +142,7 @@
   - 型別のビットは `UINT` の zerofill、`DOUBLE` / `FLOAT` / `DECIMAL` の unsigned、`BYTES` の rightpad、`DATETIME` の is_timestamp
 - `content_type` は `BYTES` 型の中身のヒント (`GEOMETRY` = 1、`JSON` = 2、`XML` = 3) と `DATETIME` 型の中身のヒント (`DATE` = 1、`DATETIME` = 2) を表す (同ファイルの `ContentType_BYTES` / `ContentType_DATETIME`)
 - `compact_metadata` が指定された場合は `type` のみが設定される
+- MineSQL の値の型ごとに入れる値は [communication_flow.md の「カラム定義の値」](../communication_flow.md#カラム定義の値) に置く
 
 ### Row
 
@@ -178,6 +179,7 @@
 - フィールドは `severity` / `code` (エラー番号) / `sql_state` (SQLSTATE) / `msg` (可読メッセージ)
 - `severity = ERROR` は現在のメッセージシーケンスの中断を意味し、セッションは継続する
 - `severity = FATAL` のとき、サーバーは以降のメッセージを処理しないので、クライアントは接続を閉じる
+- 番号、SQLSTATE、メッセージの一覧は [errors.md](../../errors/errors.md) に置く
 
 ## Notice
 

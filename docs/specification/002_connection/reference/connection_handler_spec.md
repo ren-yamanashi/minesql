@@ -269,6 +269,23 @@
   - [interface/client.h の State](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/interface/client.h#L54-L62)
   - [interface/session.h の State](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/interface/session.h#L49-L56)
 
+- TLS への切り替え
+  - `tls` が一覧に出るのは、サーバーが TLS を使え、接続が TCP / TLS / Unix ソケットのとき
+    - [handler_tls.cc の is_supported_impl](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/capabilities/handler_tls.cc#L39)
+    - [一覧は is_supported のものだけ](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/capabilities/configurator.cc#L56)
+  - `tls` の値は接続が TLS かどうか: [handler_tls.cc の get_impl](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/capabilities/handler_tls.cc#L49)
+  - `tls` は `true` の設定だけを受け付ける
+    - `false`、TLS の接続、TLS を使えないサーバーではエラーにする
+    - [handler_tls.cc の set_impl](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/capabilities/handler_tls.cc#L55)
+  - `Ok` を送ってから設定を適用する: [client.cc の set_capabilities](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/client.cc#L233)
+  - 適用で TLS のハンドシェイクをし、失敗したら接続を閉じる: [client.cc の activate_tls](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/client.cc#L175)
+  - 待ち時間の上限は接続確立と読み取りの上限の小さい方: [client.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/client.cc#L181)
+  - 証明書と秘密鍵は、`mysqlx_ssl_*` が 1 つでも設定されていればそれを使う
+    - なければサーバー本体の設定を使う
+    - [ssl_context_builder.cc の choose_ssl_config](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/server/builder/ssl_context_builder.cc#L62)
+  - TLS のバージョンはサーバー本体の `tls_version`: [ssl_context_builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/server/builder/ssl_context_builder.cc#L45)
+  - `mysqlx_ssl_cert` と `mysqlx_ssl_key` の定義: [system_variables.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/variables/system_variables.cc#L161)
+
 ### [x_plugin.md](../x_plugin.md) より
 
 - ドキュメントテーブル (コレクション) というのは、JSON 型を部品として使った、特定の形のテーブル

@@ -62,6 +62,37 @@ flowchart LR
   - ホストの値は `%` だけを認める (MySQL はホストにパターンを書いて接続元を限定できる)
   - 権限テーブルは `minesql.user` の 1 つだけ (MySQL はスキーマ単位以下の権限のテーブルも持つ)
 
+#### minesql.user のカラム
+
+- `minesql.user` が持つカラムは、`mysql.user` のカラムのうち次の 14 個
+- カラム名と値は `mysql.user` と同じにする
+- 主キーは (`Host`, `User`)
+
+| カラム | `mysql.user` の型 | `minesql.user` の型 | 値 |
+| --- | --- | --- | --- |
+| `Host` | `char(255)` (ASCII) | `VARCHAR(255)` | ホスト (MineSQL では `%` だけ) |
+| `User` | `char(32)` (大文字と小文字を区別する) | `VARCHAR(32)` | アカウントの名前 |
+| `Select_priv` | `enum('N','Y')` | `VARCHAR(1)` | `SELECT` の権限 |
+| `Insert_priv` | `enum('N','Y')` | `VARCHAR(1)` | `INSERT` の権限 |
+| `Update_priv` | `enum('N','Y')` | `VARCHAR(1)` | `UPDATE` の権限 |
+| `Delete_priv` | `enum('N','Y')` | `VARCHAR(1)` | `DELETE` の権限 |
+| `Create_priv` | `enum('N','Y')` | `VARCHAR(1)` | `CREATE` の権限 |
+| `Drop_priv` | `enum('N','Y')` | `VARCHAR(1)` | `DROP` の権限 |
+| `Grant_priv` | `enum('N','Y')` | `VARCHAR(1)` | `GRANT OPTION` の権限 |
+| `References_priv` | `enum('N','Y')` | `VARCHAR(1)` | `REFERENCES` の権限 |
+| `Index_priv` | `enum('N','Y')` | `VARCHAR(1)` | `INDEX` の権限 |
+| `Alter_priv` | `enum('N','Y')` | `VARCHAR(1)` | `ALTER` の権限 |
+| `Create_user_priv` | `enum('N','Y')` | `VARCHAR(1)` | `CREATE USER` の権限 |
+| `authentication_string` | `TEXT` | `VARCHAR(70)` | 認証文字列 (パスワードが空なら空文字列) |
+
+- 権限のカラムは、権限を持てば `'Y'`、持たなければ `'N'` (`mysql.user` の既定は `'N'`)
+- MineSQL は `char`、`enum`、`TEXT` のカラムを `VARCHAR` で定義する (MineSQL はこれらの型を持たないため)
+  - 権限のカラムは `'N'` か `'Y'` の 1 文字を持つ
+  - `authentication_string` の長さは、認証文字列の長さ (70 バイト) に合わせる
+- `Host` と `User` の値の比較には、`VARCHAR` の照合順序 utf8mb4_0900_ai_ci を使う
+  - `mysql.user` は `User` をバイナリで比べ、大文字と小文字、アクセントを区別する
+  - MineSQL は `root` と `ROOT` を同じアカウントとして扱う
+
 ### 認証文字列
 
 - MySQL での仕様
@@ -74,6 +105,72 @@ flowchart LR
   - アカウントの作成とパスワードの変更のときに生成し、認証のときは保存された salt を使って同じ計算をし、結果を比べる
 - MineSQL 特有の仕様
   - 反復回数は 5000 回に固定し、変えられない (システム変数を持たないため)
+
+#### 認証文字列の形式
+
+反復回数が 5000 回のとき、認証文字列は 70 バイトの次の並び (MySQL と同じ)
+
+| 欄 | オフセット | 大きさ | 内容 |
+| --- | --- | --- | --- |
+| プラグインの印 | 0 | 3 | `$A$` |
+| 反復回数 | 3 | 3 | 反復回数 ÷ 1000 を、大文字の 16 進数 3 桁で書いたもの (5000 回なら `005`) |
+| 区切り | 6 | 1 | `$` |
+| salt | 7 | 20 | 0x01〜0x7F のバイトのうち `$` (0x24) 以外 |
+| ダイジェスト | 27 | 43 | salt とパスワードから計算した値を、64 種類の文字で書いたもの |
+
+- パスワードが空なら、認証文字列も空にする
+- パスワードの長さの上限は 256 バイトで、超えたら認証文字列を作らない
+
+#### salt の作り方
+
+- 乱数で 20 バイトを作り、1 バイトずつ次のように直す
+  - 最上位のビットを 0 にする (`& 0x7F`)
+  - 結果が 0x00 か `$` (0x24) なら、1 を足す
+- 0x00 と `$` を除くのは、ダイジェストの計算が salt を `$` か 0x00 の手前までと読むため
+
+#### ダイジェストの計算
+
+- SHA-256 を繰り返す計算で、Drepper の SHA-crypt (SHA-256 版) の手順に従う
+- 記号
+  - P: パスワードのバイト列、p はその長さ
+  - S: salt の 20 バイト
+  - R: 反復回数
+  - H(x): x の SHA-256 (32 バイト)
+  - rep(D, n): 32 バイトの D を繰り返して並べ、先頭の n バイトを取ったもの
+- 手順
+  1. B = H(P + S + P)
+  2. A = H(P + S + rep(B, p) + X)
+     - X は、p を下位のビットから見て、1 のビットごとに B を、0 のビットごとに P を並べたもの
+  3. DP = H(P を p 回並べたもの)、Pseq = rep(DP, p)
+  4. DS = H(S を 16 + A[0] 回並べたもの)、Sseq = rep(DS, 20)
+     - A[0] は A の先頭の 1 バイトを 0〜255 の整数として読んだ値
+  5. C = A とし、i = 0 から R − 1 まで、C = H(x) を R 回繰り返す
+     - x の 1 つ目: i が奇数なら Pseq、偶数なら C
+     - x の 2 つ目: i が 3 の倍数でなければ Sseq、3 の倍数なら何も足さない
+     - x の 3 つ目: i が 7 の倍数でなければ Pseq、7 の倍数なら何も足さない
+     - x の 4 つ目: i が奇数なら C、偶数なら Pseq
+  6. 最後の C (32 バイト) を 43 文字にする
+- 43 文字にする方法
+  - 文字の表は `./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz` (0 番目が `.`)
+  - C のバイトを 3 つずつ組にし、w = b2 × 65536 + b1 × 256 + b0 とする
+  - w の下位から 6 ビットずつ取り、表の文字に直して並べる
+  - 組 (b2, b1, b0) と文字数は、次の順
+    - (C[0], C[10], C[20])、(C[21], C[1], C[11])、(C[12], C[22], C[2])、(C[3], C[13], C[23])、(C[24], C[4], C[14]) は各 4 文字
+    - (C[15], C[25], C[5])、(C[6], C[16], C[26])、(C[27], C[7], C[17])、(C[18], C[28], C[8])、(C[9], C[19], C[29]) は各 4 文字
+    - (0, C[31], C[30]) は 3 文字
+  - 合計は 10 組 × 4 文字 + 3 文字 = 43 文字
+- salt は 20 バイト全部を使う
+
+#### 例
+
+- 仮定
+  - パスワードは `secret` (p = 6)
+  - salt は 16 進数で `2c 7c 16 1a 5a 2b 53 22 3c 6c 0d 28 07 5a 30 2b 64 0c 13 33`
+  - 反復回数は 5000 回
+- 計算の結果
+  - ダイジェストは `CMuWI5u8u95qgz0votqod/3xyxIpZ/Juh9qbKfZrz92` (43 文字)
+  - 認証文字列は `$A$005$` (7 バイト) + salt (20 バイト) + ダイジェスト (43 バイト) の 70 バイト
+- 照合では、認証文字列から `005` と salt を読み戻し、同じ計算をしてダイジェストを比べる
 
 ### グローバル権限
 
@@ -113,6 +210,20 @@ flowchart LR
 | `ANALYZE TABLE` | `SELECT` と `INSERT` |
 | トランザクション制御、`KILL` | 不要 (`KILL` の対象は同じアカウントの接続に限る) |
 
+- 権限不足のエラーは、ステートメントの対象によって次のように分かれる (MySQL と同じ)
+  - 番号、SQLSTATE、メッセージの書式は [エラーの一覧の「アカウントと権限」](../errors/errors.md#アカウントと権限) のとおり
+
+| ステートメント | エラー |
+| --- | --- |
+| `SELECT` / `INSERT` / `UPDATE` / `DELETE`、テーブルの定義の操作、`ANALYZE TABLE` | 1142 (`ER_TABLEACCESS_DENIED_ERROR`) |
+| `CREATE SCHEMA` / `DROP SCHEMA` / `USE` | 1044 (`ER_DBACCESS_DENIED_ERROR`) |
+| `CREATE USER` / `ALTER USER` / `DROP USER` | 1227 (`ER_SPECIFIC_ACCESS_DENIED_ERROR`) |
+| `GRANT` / `REVOKE` | 1045 (`ER_ACCESS_DENIED_ERROR`) |
+
+- 例: 権限のないアカウント `u` が `SELECT * FROM t` を実行すると、`SELECT command denied to user 'u'@'192.168.0.5' for table 't'` になる
+  - `192.168.0.5` は接続元のホスト
+- 例: 同じアカウントが `CREATE USER 'v'@'%'` を実行すると、`Access denied; you need (at least one of) the CREATE USER privilege(s) for this operation` になる
+
 ## 処理の流れ
 
 ### アカウント管理ステートメントと GRANT / REVOKE の実行
@@ -142,6 +253,15 @@ flowchart TD
 ```
 
 - `GRANT` / `REVOKE` の検査 (与える権限を持つこと、`GRANT OPTION` を持つこと) はプリペアの入口で済ませ、実行では行を更新するだけにする
+- 図の「エラー」の番号は、分岐ごとに次のとおり ([エラーの一覧の「アカウントと権限」](../errors/errors.md#アカウントと権限))
+  - `CREATE USER` で、同じアカウントの行が既にある: 1396 (`ER_CANNOT_USER`)
+  - `ALTER USER` / `DROP USER` で、対象のアカウントの行がない: 1396 (`ER_CANNOT_USER`)
+  - `GRANT` で、対象のアカウントの行がない: 1410 (`ER_CANT_CREATE_USER_WITH_GRANT`)
+  - `REVOKE` で、対象のアカウントの行がない: 1141 (`ER_NONEXISTING_GRANT`)
+  - ホストが `%` でない: 1235 (`ER_NOT_SUPPORTED_YET`)
+    - MySQL はホストに名前やパターンを書けるので、ホストでこのエラーにはならない
+- 例: `CREATE USER 'u'@'%'` の行が既にあれば、`Operation CREATE USER failed for 'u'@'%'` になる
+- 例: `REVOKE SELECT ON *.* FROM 'nouser'@'%'` は、`There is no such grant defined for user 'nouser' on host '%'` になる
 - どの種別も `minesql.user` の行を変えるだけなので、変更はステートメントのトランザクションの中で行う
   - 内部セッションの暗黙のコミットで確定する
 
@@ -166,6 +286,18 @@ flowchart TD
 - 初回の起動で、起動時の初期化 (ディクショナリテーブルと minesql スキーマの作成) の後に作る
   - 名前は `root`、ホストは `%` に固定する (設定では変えられない)
   - パスワードはサーバーが乱数で生成し、ログに出力する
+    - 長さは 12 文字で、1 文字ずつ次の 4 種類を合わせた集合から乱数で選ぶ (MySQL と同じ)
+      - 小文字 `qwertyuiopasdfghjklzxcvbnm`
+      - 記号 `,.-+*;:_!#%&/()=?><`
+      - 大文字 `QWERTYUIOPASDFGHJKLZXCVBNM`
+      - 数字 `1234567890`
+    - 4 種類の全てを 1 文字以上含むように、末尾の 4 文字を選び直す
+      - 残り 4 文字の位置で小文字がまだなければ、小文字から選ぶ
+      - 残り 3 文字の位置で数字がまだなければ、数字から選ぶ
+      - 残り 2 文字の位置で記号がまだなければ、記号から選ぶ
+      - 最後の位置で大文字がまだなければ、大文字から選ぶ
+    - MySQL がログに出す文は `A temporary password is generated for root@localhost: <パスワード>`
+      - MineSQL は同じ文で、アカウントの部分だけを `root@%` にする (MineSQL の初期アカウントは `root`@`%` のため)
   - `CREATE USER 'root'@'%' IDENTIFIED BY '生成したパスワード'` と `GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION` を通常の SQL ステートメントとして実行する
   - パスワードの期限を持たないので、最初のログインで変更を強制しない (変えるときは `ALTER USER` を使う)
   - 2 回目以降の起動では作らない

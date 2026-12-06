@@ -240,3 +240,34 @@ capabilities {
   - [admin_cmd_handler.cc のコマンド表](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/admin_cmd_handler.cc#L96-L115)
 - `catalog` は MySQL にカタログの概念がないため意味を持たず、MySQL は固定値 `"def"` を入れて送る (`compact_metadata` でない場合)
   - [streaming_command_delegate.cc の field_metadata](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/streaming_command_delegate.cc#L309-L313)
+
+### [communication_flow.md](../communication_flow.md) の「カラム定義の値」と「実行ステータスの Notice の値」より
+
+- カラムの型から `type`、`length`、`collation`、`fractional_digits`、`flags` を決める
+  - [streaming_command_delegate.cc の field_metadata](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/streaming_command_delegate.cc#L140)
+  - 整数は `SINT` と `length`: [整数の分岐](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/streaming_command_delegate.cc#L169)
+  - 文字列は `BYTES` と `length` と `collation`: [VARCHAR の分岐](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/streaming_command_delegate.cc#L228)
+  - 浮動小数点数は `DOUBLE` と `fractional_digits`: [DOUBLE の分岐](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/streaming_command_delegate.cc#L193)
+  - 共通のビット: [NOT_NULL から AUTO_INCREMENT](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/streaming_command_delegate.cc#L149)、[ビットの値](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/ngs/protocol/protocol_const.h#L35)
+  - `catalog` と名前: [set_non_compact_data の呼び出し](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/streaming_command_delegate.cc#L309)
+- `INT` の `length` は 11: [field.h の Field_long::max_display_length](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/field.h#L2382)、[MY_INT32_NUM_DECIMAL_DIGITS](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/include/my_inttypes.h#L100)
+- `VARCHAR(n)` の `length` は文字数 × 文字セットの 1 文字の最大バイト数: [create_field.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/create_field.cc#L718)
+  - utf8mb4_0900_ai_ci の 1 文字の最大バイト数は 4: [ctype-uca.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/ctype-uca.cc#L9634)
+- `VARBINARY` も `VARCHAR` の分岐で `BYTES` を返し、`length` は binary の 1 文字 1 バイトで n になる: [VARCHAR の分岐](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/streaming_command_delegate.cc#L228-L234)
+- binary の値の文字セットはいつも有効とみなし、値の番号をそのまま入れる: [is_value_charset_valid](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/streaming_command_delegate.cc#L57-L62)
+- `VARBINARY` の値も文字列と同じ既定の分岐で送り、末尾に `0x00` を足す: [get_string の既定の分岐](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/streaming_command_delegate.cc#L493-L497)、[field_string](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/encoders/encoding_xrow.h#L157-L164)
+- binary の番号は 63: [ctype-bin.cc の my_charset_bin](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/ctype-bin.cc#L509-L515)
+- `content_type` を入れるのは JSON、GEOMETRY、日付と日時だけ: [set_content_type の分岐](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/streaming_command_delegate.cc#L236-L280)
+- utf8mb4_0900_ai_ci の番号は 255: [ctype-uca.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/ctype-uca.cc#L9611)
+- `collation` は結果の文字セットの番号を入れる: [get_valid_charset_collation](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/streaming_command_delegate.cc#L64)
+- `UNIQUE_KEY` は主キー以外のユニークインデックスの唯一のカラム、`MULTIPLE_KEY` はそれ以外のインデックスの先頭のカラムに立つ
+  - [table.cc の setup_key_part_field](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.cc#L746)
+  - `PRIMARY_KEY` は主キーのカラムに立つ: [table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.cc#L2152)
+- 実行ステータスの Notice は `ROWS_AFFECTED`、0 より大きいときの `GENERATED_INSERT_ID`、メッセージがあるときの `PRODUCED_MESSAGE` の順
+  - [custom_command_delegates.cc の Stmt_command_delegate::try_send_notices](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/custom_command_delegates.cc#L113)
+  - 値の型 (`V_UINT`、`V_STRING`) とスコープ `LOCAL`: [encoding_xmessages.h の encode_notice_generated_insert_id](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/encoders/encoding_xmessages.h#L239)、[encode_notice_text_message](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/encoders/encoding_xmessages.h#L264)
+- Last Insert ID は、最初に採番した値、なければ最後に入れた行の `AUTO_INCREMENT` のカラムの値
+  - [sql_insert.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_insert.cc#L749)
+- 2 つ以上の値の並びの `INSERT` のメッセージ: [sql_insert.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_insert.cc#L789)、[ER_INSERT_INFO](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L2233)
+- `UPDATE` のメッセージ: [sql_update.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_update.cc#L1164)、[ER_UPDATE_INFO](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L3136)
+- 実測 (MySQL 8.0.42、classic protocol の `mysql --column-type-info`): `INT` のカラムの長さ 11、`VARCHAR(10)` のカラムの長さ 40 と照合順序 255、主キーと `AUTO_INCREMENT` のフラグを確かめた

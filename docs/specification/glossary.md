@@ -70,9 +70,13 @@
 | ディクショナリクライアント | キャッシュクライアント、DD クライアント | dictionary client (`Dictionary_client`) | 定義の取得・保存・変更・削除の操作をまとめたもので、内部セッションごとに 1 つある。使用中のオブジェクト (取得してまだ解放していないもの) の一覧を持ち、同じ定義の再取得に使う。MySQL では local object registry |
 | メタデータロック | MDL、定義のロック | metadata lock (`MDL_context`、`sql/mdl.cc`) | テーブルやスキーマの定義ごとに持つロック (共有、排他、`ALTER TABLE` のための昇格できる共有など) で、定義を読むセッションと変えるセッションを直列化する。トランザクションの終わりまで持つ。行ロックとは別 |
 | 永続統計 | 統計情報、インデックス統計 | persistent statistics (`innodb_table_stats` / `innodb_index_stats`) | テーブルの行数とインデックスのキー値の種類数を、minesql スキーマのシステムテーブルに保存したもの。オプティマイザがコスト計算に使い、行の 10% が変わると背景スレッドが計算し直す |
+| ヒストグラム | ヒストグラム統計 | histogram statistics (`histograms::Histogram`) | 1 つのカラムの値の分布を、値の順に並べたバケットで表す統計。`ANALYZE TABLE ... UPDATE HISTOGRAM` で作り、オプティマイザが条件のフィルタ率の計算に使う。種類は singleton と equi-height の 2 つ |
+| バケット | | bucket | ヒストグラムの 1 区切り。singleton では値 1 つ、equi-height では値の範囲 (下限と上限) を表し、累積の割合を持つ |
+| 選択性 | 選択率 | selectivity | 1 つの述語を満たす行の割合 (0〜1)。ヒストグラムやインデックスの統計から求め、条件のフィルタ率の計算に使う |
+| カラムの統計 | カラム統計 | column statistics (`dd::Column_statistics`、`mysql.column_statistics`) | 1 つのカラムのヒストグラムを持つディクショナリオブジェクト。スキーマ名、テーブル名、カラム名から作った名前で取得する最上位のオブジェクトで、名前ごとにメタデータロックを持つ |
 | 開いたテーブル | テーブルハンドル、テーブルオブジェクト | opened table (`TABLE`、`handler`) | 内部セッションがテーブルを開いたときにできる、そのセッション専用の操作の口。定義から組み立てた内部形式と走査の現在位置を持ち、ステートメントの終わりに閉じる |
 | 行形式 | サーバーの行形式、行バッファ | row format (`TABLE::record[0]`) | サーバーとストレージエンジンの間で行を受け渡すときの表現。ストレージエンジンの内部のレコード形式とは区別する |
-| Read View | 読み取りビュー、リードビュー、スナップショット | read view (`ReadView`) | Consistent Read で、どのトランザクションの変更まで見えるかを決める記録。REPEATABLE READ ではトランザクションの最初の読み取りで作る |
+| Read View | 読み取りビュー、リードビュー、スナップショット | read view (`ReadView`) | Consistent Read で、どのトランザクションの変更まで見えるかを決める記録。REPEATABLE READ ではトランザクションの最初の読み取りで作り、READ COMMITTED ではステートメントごとに作り直す |
 | Consistent Read | 一貫性読み取り、一貫読み取り、ノンロッキングリード | consistent read | ロックを取らず、Read View に従って行の版を選ぶ読み取り。`FOR UPDATE` / `FOR SHARE` のない SELECT が行う |
 | filesort | ファイルソート、ソート | filesort | インデックスの順で ORDER BY を満たせないときに行を並べ替える処理。ソートバッファに収まらない分は一時ファイルへ退避してマージする。MySQL の日本語マニュアルも英語のまま使う |
 | クラッシュリカバリ | リカバリ、復旧 | crash recovery | サーバーが途中で止まった後の起動で、redo ログを適用してページを最新にし、未完了のトランザクションを undo ログで戻すこと |
@@ -99,7 +103,7 @@
 | 行ログ | オンラインログ、online log | online log (`row_log_t`) | INPLACE の `ALTER TABLE` の間に、ほかのトランザクションが行った変更の記録。作るインデックスごとか、作り直すテーブルに 1 つ持ち、構築の後に適用する |
 | 一括ロード | バルクロード | bulk load (`Btree_load`) | 並べ替えたエントリーで、リーフノードから順にページを埋めて B+Tree を作る処理。redo ログを書かず、終わりにページをまとめて書き出す |
 | フラッシュ LSN | | flushed LSN (`FIL_PAGE_FILE_FLUSH_LSN`) | 正常終了の最後に、システムテーブルスペースの先頭のページに書く LSN。起動時にチェックポイントと比べて、クラッシュリカバリが要るかを決める |
-| 動的メタデータ | | dynamic metadata (`PersistentTableMetadata`) | redo ログに記録し、隠しテーブル `innodb_dynamic_metadata` に控えを書く、テーブルの状態。MineSQL ではインデックスの破損の印だけ |
+| 動的メタデータ | | dynamic metadata (`PersistentTableMetadata`) | redo ログに記録し、隠しテーブル `innodb_dynamic_metadata` に控えを書く、テーブルの状態。インデックスの破損の印と AUTO_INCREMENT のカウンタ |
 | ストレージエンジンの隠しテーブル | | hidden SE table (`innodb_ddl_log` など) | ストレージエンジンが定義し、ストレージエンジンだけが読み書きする minesql スキーマのテーブル。ユーザーは参照も変更もできない |
 | 起動時の初期化 | bootstrap (地の文で)、ブートストラップ | bootstrap (`dd::bootstrap`) | 初回の起動でディクショナリテーブルと minesql スキーマ (MySQL では mysql) を作り、2 回目以降は既存のディクショナリテーブルを開いて定義を読める状態にする手順 |
 | 原子的な DDL | Atomic DDL、アトミック DDL | atomic DDL | 1 つの DDL のディクショナリテーブルの変更とストレージエンジンの操作を、まとめて確定するか、まとめて残さないかのどちらかにすること。ユーザーのトランザクションに DDL を含められること (トランザクショナルな DDL) とは別 |
@@ -131,7 +135,7 @@
 | デッドロック | | deadlock | 複数のトランザクションが互いの持つロックを待ち、どれも進めなくなった状態。ストレージエンジンが検出し、片方のトランザクション全体を戻す |
 | レコードロック | 行ロック (レコードだけを指すとき) | record lock (`LOCK_REC_NOT_GAP`) | インデックスのレコード 1 つを守るロック。共有 (S) と排他 (X) がある |
 | ギャップロック | 範囲ロック | gap lock (`LOCK_GAP`) | インデックスのレコードの間の隙間を守り、その隙間への挿入を止めるロック |
-| ネクストキーロック | | next-key lock (`LOCK_ORDINARY`) | レコードとその直前のギャップをまとめて守るロック。REPEATABLE READ のロック読み取りで使う |
+| ネクストキーロック | | next-key lock (`LOCK_ORDINARY`) | レコードとその直前のギャップをまとめて守るロック。REPEATABLE READ のロック読み取りで使い、READ COMMITTED では重複の検査にだけ使う |
 | 挿入意図ロック | インサートインテンションロック | insert intention lock (`LOCK_INSERT_INTENTION`) | 挿入が入るギャップに挿入の意図を表すロック。他の挿入意図とは衝突せず、ギャップロックとは衝突する |
 
 ## 接続とディスパッチ
@@ -173,6 +177,8 @@
 | 非予約語 | | non-reserved keyword (`ident_keyword`) | キーワードのうち、識別子としても使える語 |
 | 識別子 | 名前 (構文の話をするとき) | identifier (`IDENT` / `IDENT_QUOTED`) | テーブル名、カラム名、別名などを表す語。引用なしと引用あり (バッククォート) がある |
 | リテラル | 定数、即値 | literal | 文字列、数値、真偽値をそのまま書いた値 |
+| 16 進数のリテラル | | hexadecimal literal (`X'..'`、`0x..`) | 16 進数の桁でバイト列を書いたリテラル。値は binary の文字列で、数値の文脈ではバイト列を整数として読む。2 進数のリテラル (`B'..'`、`0b..`) も同じ扱い |
+| イントロデューサー | | character set introducer (`_binary`、`_utf8mb4`) | 文字列、16 進数、2 進数のリテラルの直前に置き、そのリテラルの文字セットを決める `_` で始まる語 |
 | select list | 選択リスト、SELECT リスト、射影、出力カラム | select list | `SELECT` と `FROM` の間に並べた、結果のカラムになる式の並び (`SELECT name, id + 1 FROM users` の `name, id + 1`) |
 | 句 | 節 | clause | ステートメントを構成する単位 (SELECT の select list、FROM、WHERE など)。MineSQL の AST はこの単位で構成する |
 | 規則 | プロダクション、生成規則 | grammar rule (`sql_yacc.yy` の非終端記号の定義) | 文法ファイルの 1 つの定義。複数の選択肢を持つ |

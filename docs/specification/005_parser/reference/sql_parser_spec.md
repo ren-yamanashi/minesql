@@ -149,7 +149,8 @@
 | ステートメントの先頭と句 | `SELECT` `FROM` `WHERE` `INSERT` `INTO` `VALUES` `SET` `UPDATE` `DELETE` `CREATE` `DROP` `TABLE` `USE` `KILL` | `BEGIN` `START` `TRANSACTION` `COMMIT` `CONNECTION` `ROLLBACK` `WORK` `TABLES` `VALUE` |
 | テーブル参照 | `AS` `JOIN` `INNER` `CROSS` `ON` | |
 | 式 | `AND` `OR` `XOR` `NOT` `IS` `TRUE` `FALSE` `IN` `BETWEEN` `LIKE` `DIV` `MOD` `CASE` `WHEN` `THEN` `ELSE` | `END` `ESCAPE` |
-| テーブルとスキーマの定義 | `IF` `EXISTS` `PRIMARY` `KEY` `UNIQUE` `INDEX` `FOREIGN` `REFERENCES` `CONSTRAINT` `RESTRICT` `NULL` `VARCHAR` `VARCHARACTER` `CHAR` `VARYING` `INT` `DATABASE` `SCHEMA` | `NO` `ACTION` |
+| テーブルとスキーマの定義 | `IF` `EXISTS` `PRIMARY` `KEY` `UNIQUE` `INDEX` `FOREIGN` `REFERENCES` `CONSTRAINT` `RESTRICT` `NULL` `VARCHAR` `VARCHARACTER` `CHAR` `VARYING` `INT` `VARBINARY` `DATABASE` `SCHEMA` | `NO` `ACTION` `AUTO_INCREMENT` |
+| テーブルの変更と統計 (ALTER TABLE / CREATE INDEX / DROP INDEX / RENAME TABLE / ANALYZE TABLE) | `ADD` `COLUMN` `RENAME` `DEFAULT` `ANALYZE` `MANUAL` `USING` | `MODIFY` `ALGORITHM` `HISTOGRAM` `BUCKETS` `AUTO` `DATA` |
 | アカウント管理と権限 | `ALTER` `GRANT` `REVOKE` `TO` `OPTION` `ALL` | `USER` `IDENTIFIED` `PRIVILEGES` |
 | ORDER BY / LIMIT / ロック読み取り / トランザクションのオプション | `ORDER` `BY` `ASC` `DESC` `LIMIT` `FOR` `LOCK` `WITH` | `OFFSET` `SHARE` `MODE` `CONSISTENT` `SNAPSHOT` |
 
@@ -158,7 +159,21 @@
   - `VARCHARACTER` は MySQL のキーワード表で `VARCHAR` と同じトークンに写される同義語で、MineSQL でも同じ扱いにする
     - 参照:
       - [lex.h の VARCHAR / VARCHARACTER](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/lex.h#L778-L779)
-  - `TABLES` は `DROP TABLES` の同義語として使う (`table_or_tables` 規則)
+  - `VARBINARY` は MySQL の `ident_keyword` に現れないので予約語にする
+    - 参照:
+      - [lex.h の VARBINARY](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/lex.h#L777)
+      - [type の VARBINARY の形 (文字セットが binary の VARCHAR)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L6984-L6987)
+      - [type の LONG VARBINARY の形 (MEDIUMBLOB)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7044-L7047)
+  - `TABLES` は `DROP TABLES` の同義語として使う (`table_or_tables` 規則)、`RENAME TABLES` と `ANALYZE TABLES` でも同じ
+  - `USING` は `ANALYZE TABLE ... USING DATA` のためだけに持ち、結合の `USING` には使わない
+    - 参照:
+      - [lex.h の AUTO / BUCKETS / DATA / HISTOGRAM / MANUAL / USING](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/lex.h#L100-L770)
+      - [ident_keywords_unambiguous の AUTO / BUCKETS / DATA / HISTOGRAM](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L15328-L15442)
+  - `DEFAULT` は `ALGORITHM = DEFAULT` と `LOCK = DEFAULT` のためだけに持ち、カラムの既定値の構文には使わない
+  - `ALTER TABLE` の方式とロックの値 (`INPLACE` `INSTANT` `COPY` `NONE` `SHARED` `EXCLUSIVE`) はキーワードにせず、識別子として受け取って値を判定する (MySQL と同じ)
+  - 参照:
+    - [lex.h の ADD / ALGORITHM / ANALYZE / AUTO_INCREMENT / COLUMN / MODIFY / RENAME](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/lex.h#L80-L554)
+    - [ident_keywords_unambiguous の ALGORITHM / AUTO_INC / MODIFY](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L15320-L15495)
   - `SCHEMA` は MySQL のキーワード表で `DATABASE` と同じトークンに写される同義語で、MineSQL でも同じ扱いにする
     - 参照:
       - [lex.h の SCHEMA](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/lex.h#L607)
@@ -192,6 +207,44 @@
     - [MY_LEX_INT_OR_REAL と MY_LEX_REAL](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.cc#L1770-L1793)
     - [MY_LEX_REAL_OR_POINT (`.5` の形)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.cc#L2057-L2063)
     - [int_token (整数の分類)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.cc#L1242-L1299)
+- 16 進数のリテラル (バイト列)
+  - `X'1F'` の形: `X` と `x` のどちらでもよく、引用符の中には 16 進数の数字だけを書く
+    - 引用符の中の桁数が奇数なら構文エラー (`X'1'` はエラー、`X''` は 0 バイト)
+    - 16 進数でない文字が引用符の中にあるか、閉じる引用符がなければ構文エラー
+  - `0x1F` の形: `0x` は小文字だけで、`0X1F` は識別子になる
+    - 桁数が奇数なら先頭に 0 を補う (`0x1` は 1 バイトの 0x01)
+    - `0x` の後に 16 進数が 1 桁もないか、16 進数の後に識別子に使える文字が続けば、全体を識別子として読む
+    - 例: `0x1g` と `0x` は識別子
+  - 値は、2 桁ずつを 1 バイトにしたバイト列 (`X'4142'` は 0x41 0x42 の 2 バイト)
+  - トークンの種類は `HEX_NUM`
+- 2 進数のリテラル (バイト列)
+  - `B'101'` の形 (`B` と `b` のどちらでもよい) と、`0b101` の形 (`0b` は小文字だけ) がある
+  - 0 と 1 だけを書き、桁数に制限はない
+    - `B'...'` の中に 0 と 1 以外の文字があるか、閉じる引用符がなければ構文エラー
+    - `0b` の後に 0 か 1 が 1 桁もないか、後に識別子に使える文字が続けば、全体を識別子として読む
+  - 値は、末尾から 8 桁ずつを 1 バイトにしたバイト列で、先頭の足りない桁は 0 とみなす
+    - 例: `b'101'` は 1 バイトの 0x05、`b'100000001'` は 2 バイトの 0x01 0x01、`b''` は 0 バイト
+  - トークンの種類は `BIN_NUM`
+- 文字セットのイントロデューサー
+  - `_` に文字セットの名前を続けたトークン (`UNDERSCORE_CHARSET`) で、直後の文字列、16 進数、2 進数のリテラルの文字セットを決める
+    - 例: `_binary'abc'`、`_utf8mb4'abc'`、`_utf8mb4 X'616263'`、`_binary b'101'`
+    - イントロデューサーとリテラルの間に空白を置いてよい
+    - イントロデューサーつきの文字列リテラルにも、隣の文字列リテラルを連結する (`_binary'a' 'b'` は `_binary'ab'`)
+  - MineSQL が受け付ける名前は `binary` と `utf8mb4`
+    - 字句解析器は、`_` に続く語が知っている文字セットの名前でなければ、その語を識別子として読む (MySQL と同じ規則)
+    - MySQL は `latin1` などの文字セットも知っているので、`_latin1'abc'` を latin1 の文字列リテラルとして読む
+    - MineSQL は `_latin1'abc'` を、識別子 `_latin1` に別名 `'abc'` を付けた形として読む
+      - `SELECT _latin1'abc'` は、カラム `_latin1` がないので名前解決のエラー (1054) になる
+    - 根拠: [sql_lex.cc の文字セットの名前の検索](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.cc#L1588-L1597)
+  - リテラルの値の型と照合順序は、[プリペアの型の規則](../../008_prepare/prepare.md#16-進数2-進数のリテラルとイントロデューサー) に従う
+- 参照:
+  - [state_map の x / X と b / B](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/sql_chars.cc#L125-L126)
+  - [MY_LEX_IDENT_OR_HEX と MY_LEX_IDENT_OR_BIN (`X'` と `B'` の入口)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.cc#L1513-L1524)
+  - [MY_LEX_HEX_NUMBER と MY_LEX_BIN_NUMBER (奇数桁と不正な文字の ABORT_SYM)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.cc#L1795-L1818)
+  - [MY_LEX_NUMBER_IDENT の `0x` と `0b` (識別子に戻る条件)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.cc#L1641-L1666)
+  - [make_hex_str (奇数桁の先頭に 0 を補う)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.cc#L7254-L7268)、[make_bin_str (末尾から 8 桁ずつ)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.cc#L7432-L7460)
+  - [MY_LEX_IDENT での `_` と文字セットの名前 (UNDERSCORE_CHARSET)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.cc#L1594-L1614)
+  - [text_literal の UNDERSCORE_CHARSET TEXT_STRING と連結](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L14693-L14702)、[literal の HEX_NUM / BIN_NUM と UNDERSCORE_CHARSET つきの形](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L14792-L14807)
 - 真偽値: `TRUE` と `FALSE` (キーワード)
   - 参照:
     - [literal 規則の TRUE / FALSE](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L14780-L14808)
@@ -201,8 +254,6 @@
 | --- | --- | --- |
 | `NULL` | A | [null_as_literal](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L14765-L14778) |
 | `N'...'` (national 文字列) | C | [text_literal の NCHAR_STRING](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L14687-L14692) |
-| `_utf8mb4'...'` (文字集合の指定) | B | [MY_LEX_IDENT でのアンダースコア文字集合](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.cc#L1594) |
-| `X'1F'` `0x1F` `B'101'` `0b101` (16 進・2 進のバイナリ文字列) | B | [MY_LEX_HEX_NUMBER / MY_LEX_BIN_NUMBER](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.cc#L1795-L1818) |
 | `DATE '...'` `TIME '...'` `TIMESTAMP '...'` | B | [temporal_literal](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L14838-L14851) |
 | `$tag$...$tag$` (ドル引用) | B (ストアドプログラムの本体でだけ使う) | [routine_string](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L17909-L17911) |
 | `?` (プレースホルダ) | X Plugin は `args` を埋め込んでからステートメントを渡すため、パーサーに届かない | [MY_LEX_CHAR での `?` の条件 (プリペアドステートメントの準備時のみ)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.cc#L1494) |
@@ -379,7 +430,7 @@ MySQL の式は `expr` (論理演算) → `bool_pri` (比較) → `predicate` (I
 | `simple_ident` (`ident`、`ident '.' ident`、`ident '.' ident '.' ident`) | 採用 | |
 | `function_call_keyword` / `function_call_nonkeyword` / `function_call_conflict` / `function_call_generic` | 外す | B (関数) |
 | `simple_expr COLLATE ident_or_text` | 外す | B |
-| `literal_or_null` | 一部 | `literal` のうち文字列、数値、`TRUE` / `FALSE` を採用し、`NULL` (A)、16 進・2 進・文字集合つき・日時のリテラル (B) を外す |
+| `literal_or_null` | 一部 | `literal` のうち文字列、数値、`TRUE` / `FALSE`、16 進数・2 進数のリテラル、イントロデューサーつきのリテラルを採用し、`NULL` (A)、日時のリテラル (B) を外す |
 | `param_marker` | 外す | プレースホルダは届かない ([リテラル](#リテラル) を参照) |
 | `rvalue_system_or_user_variable` / `in_expression_user_variable_assignment` | 外す | B (変数) |
 | `set_function_specification` (集約関数) / `window_func_call` | 外す | A |
@@ -393,7 +444,7 @@ MySQL の式は `expr` (論理演算) → `bool_pri` (比較) → `predicate` (I
 | `MATCH ... AGAINST` | 外す | B (全文検索) |
 | `BINARY simple_expr` | 外す | C |
 | `CAST (...)` / `CONVERT (...)` | 外す | B (型変換と文字集合) |
-| `CASE opt_expr when_list opt_else END` | 採用 | 単純 CASE (`CASE x WHEN ...`) と検索 CASE (`CASE WHEN ...`) の両方 |
+| `CASE opt_expr when_list opt_else END` | 一部 | `opt_else` の省略の選択肢を外し、`CASE opt_expr when_list ELSE expr END` に縮める (A: どの `WHEN` にも当たらないときの NULL)。単純 CASE (`CASE x WHEN ...`) と検索 CASE (`CASE WHEN ...`) の両方を採る |
 | `DEFAULT '(' simple_ident ')'` / `VALUES '(' simple_ident_nospvar ')'` | 外す | B (カラムの既定値、`ON DUPLICATE KEY UPDATE`) |
 | `INTERVAL expr interval '+' expr` | 外す | B |
 | `simple_ident JSON_SEPARATOR_SYM ...` / `JSON_UNQUOTED_SEPARATOR_SYM ...` | 外す | B (JSON) |
@@ -583,14 +634,14 @@ MySQL の式は `expr` (論理演算) → `bool_pri` (比較) → `predicate` (I
 | --- | --- | --- |
 | [column_def](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L6786-L6791) | `ident field_def` | `opt_references` (D: カラム定義内の `REFERENCES` は MySQL 自身が読み飛ばす) |
 | [field_def](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L6868-L6892) | `type opt_column_attribute_list` | 生成カラム (`[GENERATED ALWAYS] AS (expr) [VIRTUAL \| STORED]`、B) |
-| [type](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L6905-L7113) | `varchar field_length`、`int_type opt_field_length field_options` (`opt_field_length` と `field_options` は空の形だけ) | `opt_charset_with_opt_binary` (B: 文字集合と照合順序)、その他のすべての型 (A) |
+| [type](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L6905-L7113) | `varchar field_length`、`int_type opt_field_length field_options` (`opt_field_length` と `field_options` は空の形だけ)、`VARBINARY field_length` | `opt_charset_with_opt_binary` (B: 文字集合と照合順序)、`LONG VARBINARY` (B: `MEDIUMBLOB` の別名で、`BLOB` 系は持たない)、その他のすべての型 (A) |
 | [varchar](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7120-L7123) | `CHAR VARYING`、`VARCHAR` (字句解析で `VARCHARACTER` も `VARCHAR` になる) | |
-| [int_type](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7133-L7139) | `INT` | `TINYINT` / `SMALLINT` / `MEDIUMINT` / `BIGINT` (B: 大きさの違う整数型は [SDR-0018](../../../design-records/sdr/0018.データ型はVARCHARとINTを持つ.md) で外した) |
+| [int_type](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7133-L7139) | `INT` | `TINYINT` / `SMALLINT` / `MEDIUMINT` / `BIGINT` (B: 大きさの違う整数型は [SDR-0018](../../../design-records/sdr/0018.データ型はVARCHAR・INT・VARBINARYを持つ.md) で外した) |
 | [opt_field_length](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7244-L7247) | 空 | `field_length` (C: 整数の表示幅は非推奨) |
 | [field_options](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7214-L7236) | 空 | `UNSIGNED` (B)、`ZEROFILL` (C: 非推奨)、`SIGNED` (D: MySQL 自身が読み飛ばす) |
 | [field_length](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7238-L7242) | 4 つすべて (`'(' NUM ')'` と、大きな数のトークン `LONG_NUM` / `ULONGLONG_NUM` / `DECIMAL_NUM` の形) | |
 | [opt_column_attribute_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7258-L7261)、[column_attribute_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7263-L7299) | 属性の並び (`[NOT] ENFORCED` の並びの検査は `CHECK` と一緒に外す) | |
-| [column_attribute](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7301-L7401) | `NOT NULL`、`[PRIMARY] KEY`、`UNIQUE`、`UNIQUE KEY` | 下記 |
+| [column_attribute](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7301-L7401) | `NOT NULL`、`[PRIMARY] KEY`、`UNIQUE`、`UNIQUE KEY`、`AUTO_INCREMENT` | 下記 |
 
 - カラム定義で外した属性の一覧
 
@@ -600,7 +651,7 @@ MySQL の式は `expr` (論理演算) → `bool_pri` (比較) → `predicate` (I
 | `NOT SECONDARY` | B (セカンダリエンジン) |
 | `DEFAULT 値` / `DEFAULT (式)` | B (カラムの既定値) |
 | `ON UPDATE NOW()` | B |
-| `AUTO_INCREMENT` / `SERIAL DEFAULT VALUE` | B (自動採番) |
+| `SERIAL DEFAULT VALUE` | G (`NOT NULL AUTO_INCREMENT UNIQUE` と同じ意味の別表記、[parse_tree_column_attrs.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_column_attrs.h#L466-L467)) |
 | `COMMENT '...'` | B |
 | `COLLATE 照合順序` | B |
 | `COLUMN_FORMAT` / `STORAGE` | B |
@@ -667,6 +718,113 @@ MySQL の式は `expr` (論理演算) → `bool_pri` (比較) → `predicate` (I
 | `PARTITION BY ...` | [opt_create_partitioning_etc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L6081-L6088) | A |
 | `[IGNORE \| REPLACE] [AS] SELECT ...` | [opt_duplicate_as_qe](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L6090) | B |
 | `LIKE 元テーブル` / `(LIKE 元テーブル)` | [create_table_stmt の 3 番目と 4 番目](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L3217-L3248) | B |
+
+### ALTER TABLE
+
+| 規則 | 採用する選択肢 | 外す選択肢 |
+| --- | --- | --- |
+| [alter_table_stmt](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7947-L7970) | 1 番目 (`ALTER TABLE table_ident opt_alter_table_actions`) | 2 番目 (`standalone_alter_table_action`、下記) |
+| [opt_alter_table_actions](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8594-L8608) | 1 番目 (`opt_alter_command_list`) | 2 番目 (`alter_table_partition_options`、A) |
+| [opt_alter_command_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8634-L8652) | 4 つすべて (空、`alter_commands_modifier_list`、`alter_list`、`alter_commands_modifier_list ',' alter_list`) | |
+| [alter_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8780-L8810) | `alter_list_item`、`alter_list ',' alter_list_item`、`alter_list ',' alter_commands_modifier` | `create_table_options_space_separated` の 2 つ (B: テーブルオプション) |
+| [alter_commands_modifier_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8812-L8819)、[alter_commands_modifier](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8937-L8953) | `alter_algorithm_option`、`alter_lock_option` | `with_validation` (A: パーティション) |
+| [alter_list_item](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8821-L8935) | 下記 | 下記 |
+| [alter_algorithm_option](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8981-L8983)、[alter_algorithm_option_value](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8985-L9004) | `ALGORITHM opt_equal (DEFAULT \| ident)` | |
+| [alter_lock_option](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9006-L9008)、[alter_lock_option_value](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9010-L9029) | `LOCK opt_equal (DEFAULT \| ident)` | |
+| [opt_equal](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L13310-L13313) | 省略、`=` | `:=` (`SET_VAR`、B) |
+| [opt_column](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9031-L9034) | 省略、`COLUMN` | |
+| [opt_restrict](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9041-L9045) | 空 | `RESTRICT` / `CASCADE` (D: `DROP COLUMN` のアクションは読み飛ばす) |
+| [opt_to](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9053-L9058) | 4 つすべて (省略、`TO`、`=`、`AS`) | |
+
+- `alter_list_item` の選択肢
+
+| 選択肢 | MineSQL | 理由 |
+| --- | --- | --- |
+| `ADD opt_column ident field_def opt_references opt_place` | 一部 | `opt_references` (D) と `opt_place` (B: カラムの並び順の指定 `FIRST` / `AFTER`) を外し、`ADD opt_column ident field_def` に縮める |
+| `ADD opt_column '(' table_element_list ')'` | 採用 | 複数のカラムの追加 (`ADD` を並べたものと同じ意味) |
+| `ADD table_constraint_def` | 採用 | インデックス、一意キー、主キー、外部キーの追加 (`table_constraint_def` は CREATE TABLE と同じ範囲) |
+| `CHANGE opt_column ident ident field_def opt_place` | 外す | G (`RENAME COLUMN` と `MODIFY COLUMN` で書ける) |
+| `MODIFY opt_column ident field_def opt_place` | 一部 | `opt_place` (B) を外す |
+| `DROP opt_column ident opt_restrict` | 採用 | |
+| `DROP FOREIGN KEY ident` | 採用 | |
+| `DROP PRIMARY KEY` | 採用 | |
+| `DROP key_or_index ident` | 採用 | |
+| `DROP CHECK ident` | 外す | B (検査制約) |
+| `DROP CONSTRAINT ident` | 採用 | 名前で指した制約 (主キー、一意キー、外部キー) を消す |
+| `DISABLE KEYS` / `ENABLE KEYS` | 外す | B (セカンダリインデックスの更新の停止) |
+| `ALTER opt_column ident SET DEFAULT ...` / `DROP DEFAULT` | 外す | B (カラムの既定値) |
+| `ALTER opt_column ident SET visibility` / `ALTER INDEX ident visibility` | 外す | B (不可視カラムと不可視インデックス) |
+| `ALTER CHECK ident ...` / `ALTER CONSTRAINT ident ...` | 外す | B (検査制約の有効と無効) |
+| `RENAME opt_to table_ident` | 採用 | |
+| `RENAME key_or_index ident TO ident` | 外す | B (インデックス名の変更) |
+| `RENAME COLUMN ident TO ident` | 採用 | |
+| `CONVERT TO character_set ...` | 外す | B (文字集合は 1 つに固定) |
+| `FORCE` | 外す | B (テーブルの作り直しだけを求める変更) |
+| `ORDER BY alter_order_list` | 外す | B (行の並び順の指定) |
+
+- `ALGORITHM` と `LOCK` の値は、`DEFAULT` か識別子で受け取る
+  - 識別子は大文字小文字を区別せずに判定し、`ALGORITHM` は `INPLACE` / `INSTANT` / `COPY`、`LOCK` は `NONE` / `SHARED` / `EXCLUSIVE` を受け付ける
+  - それ以外の識別子は、構文解析の段階で ER_UNKNOWN_ALTER_ALGORITHM / ER_UNKNOWN_ALTER_LOCK にする (MySQL と同じ)
+- 外した句と選択肢の一覧
+
+| 句 / 選択肢 | 規則 | 理由 |
+| --- | --- | --- |
+| `DISCARD TABLESPACE` / `IMPORT TABLESPACE` / `SECONDARY_LOAD` / `SECONDARY_UNLOAD` | [standalone_alter_commands](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8654-L8753) | B |
+| パーティションの操作 (`ADD PARTITION` など) | [standalone_alter_commands](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8654-L8753)、[alter_table_partition_options](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8623-L8632) | A |
+| `WITH VALIDATION` / `WITHOUT VALIDATION` | [with_validation](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8760-L8769) | A |
+| テーブルオプション (`ENGINE = ...` など) | [alter_list の create_table_options_space_separated](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8780-L8810) | B |
+
+### CREATE INDEX
+
+| 規則 | 採用する選択肢 | 外す選択肢 |
+| --- | --- | --- |
+| [create_index_stmt](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L3460-L3485) | 1 番目を `CREATE opt_unique INDEX ident ON table_ident '(' key_list ')' opt_index_lock_and_algorithm` に縮めたもの | `opt_index_type_clause` (B: `USING BTREE \| HASH`)、`key_list_with_expression` を `key_list` に置き換え (B: 関数インデックス)、`opt_index_options` (B)、2 番目 (`FULLTEXT`、B)、3 番目 (`SPATIAL`、B) |
+| [opt_unique](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7707-L7710) | 省略、`UNIQUE` | |
+| [key_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7861-L7875)、[key_part](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L7877-L7896) | CREATE TABLE と同じ (`ident` の並び) | CREATE TABLE と同じ |
+| [opt_index_lock_and_algorithm](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L8955-L8979) | 5 つすべて (空、`LOCK`、`ALGORITHM`、両方の 2 通りの順序) | |
+
+- `CREATE INDEX` は `ALTER TABLE ... ADD [UNIQUE] INDEX` と同じ変更として扱う
+
+### DROP INDEX
+
+| 規則 | 採用する選択肢 | 外す選択肢 |
+| --- | --- | --- |
+| [drop_index_stmt](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L12753-L12760) | `DROP INDEX ident ON table_ident opt_index_lock_and_algorithm` | |
+
+- `DROP INDEX` は `ALTER TABLE ... DROP INDEX` と同じ変更として扱う
+
+### RENAME TABLE
+
+| 規則 | 採用する選択肢 | 外す選択肢 |
+| --- | --- | --- |
+| [rename](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9533-L9545) | 1 番目 (`RENAME table_or_tables table_to_table_list`) | 2 番目 (`RENAME USER`、B) |
+| [table_to_table_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9559-L9562)、[table_to_table](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9564-L9575) | `,` 区切りの `table_ident TO table_ident` | |
+
+- `RENAME TABLE a TO b` は `ALTER TABLE a RENAME TO b` と同じ変更として扱う
+
+### ANALYZE TABLE
+
+| 規則 | 採用する選択肢 | 外す選択肢 |
+| --- | --- | --- |
+| [analyze_table_stmt](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9391-L9405) | `ANALYZE table_or_tables table_list opt_histogram` | `opt_no_write_to_binlog` (B: バイナリログ) |
+| [opt_histogram](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9450-L9473) | 省略、`UPDATE HISTOGRAM ON ident_string_list opt_histogram_update_param`、`DROP HISTOGRAM ON ident_string_list` | |
+| [opt_histogram_update_param](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9435-L9448) | `opt_histogram_num_buckets opt_histogram_auto_update`、`USING DATA TEXT_STRING_literal` | |
+| [opt_histogram_num_buckets](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9414-L9433) | 省略 (100)、`WITH NUM BUCKETS` | |
+| [opt_histogram_auto_update](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9408-L9412) | 省略、`MANUAL UPDATE`、`AUTO UPDATE` | |
+| [ident_string_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L12245-L12265) | `,` 区切りの `ident` | |
+| [table_list](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L12991-L13004) | `,` 区切りの `table_ident` | |
+
+- `WITH n BUCKETS` の n は 1〜1024 で、範囲の外なら `ER_DATA_OUT_OF_RANGE` (1690) にする (MySQL と同じ)
+- `UPDATE HISTOGRAM` と `DROP HISTOGRAM` の対象のテーブルは 1 つだけ
+- `USING DATA` の文字列は、ヒストグラムの中身を書いた JSON の文字列として受け取る
+- 参照:
+  - [opt_histogram_num_buckets の範囲の検査](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9423-L9428)
+  - [テーブルが 2 つ以上ならエラーの行を返す](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_admin.cc#L1680-L1687)
+- 外した句と選択肢の一覧
+
+| 句 / 選択肢 | 規則 | 理由 |
+| --- | --- | --- |
+| `NO_WRITE_TO_BINLOG` / `LOCAL` | [opt_no_write_to_binlog](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9527-L9531) | B (バイナリログを持たない) |
 
 ### CREATE SCHEMA
 
@@ -872,5 +1030,9 @@ MySQL の式は `expr` (論理演算) → `bool_pri` (比較) → `predicate` (I
 - 式の階層と演算子の優先順位: `expr` → `bool_pri` → `predicate` → `bit_expr` → `simple_expr` の規則と、`%left` / `%right` の優先順位宣言を写す
   - [式の規則](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L10077-L10351)
   - [優先順位の宣言](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L1479-L1515)
-- 字句規則: 識別子と引用、文字列・数値リテラル、コメントの規則と、キーワードのうち識別子としても使える語の一覧
+- 字句規則: 識別子と引用、文字列・数値・16 進数・2 進数のリテラル、文字セットのイントロデューサー、コメントの規則と、キーワードのうち識別子としても使える語の一覧
+  - 16 進数・2 進数のリテラルとイントロデューサーの参照は [リテラル](#リテラル) に置く
   - [ident_keyword](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L15217)、[ident_keywords_unambiguous](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L15311)
+- `CASE` の `ELSE` は MySQL では省ける (`opt_else` の空の選択肢)、省いてどの `WHEN` にも当たらなければ NULL
+  - [opt_else](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L11743-L11746)
+  - [item_cmpfunc.cc の Item_func_case::find_item (ELSE がなければ nullptr)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L3875-L3879)

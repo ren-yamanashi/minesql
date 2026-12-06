@@ -42,14 +42,18 @@
   - 権限はグローバル権限だけを持ち、11 個の権限と `GRANT` / `REVOKE ... ON *.*` を対象にし、kill と接続の一覧は同じアカウントの接続のみ ([SDR-0016](../design-records/sdr/0016.権限はグローバル権限だけを持つ.md))
   - データディクショナリ: ディクショナリテーブルはストレージエンジンのテーブルとして持ち、minesql スキーマのテーブルは固定 ID の共有テーブルスペースに置き、オブジェクトキャッシュを持ち、DDL は原子的に実行する
     - SDI と `information_schema` は実装しない ([SDR-0017](../design-records/sdr/0017.SDIとinformation_schemaは実装しない.md))
-  - データ型は `VARCHAR` と `INT` (符号付き 4 バイト) の 2 つ ([SDR-0018](../design-records/sdr/0018.データ型はVARCHARとINTを持つ.md))
+  - データ型は `VARCHAR`、`INT` (符号付き 4 バイト)、`VARBINARY` の 3 つ ([SDR-0018](../design-records/sdr/0018.データ型はVARCHAR・INT・VARBINARYを持つ.md))
+    - `AUTO_INCREMENT` は持ち、ロックのモードは 2 (AUTO-INC のテーブルロックを取らない) に固定する
+    - `VARBINARY` はバイトの大小で比べ、`BINARY` と `BLOB` 系は持たない (2026-12-06 確定)
+    - minesql スキーマのテーブルも、この 3 つの型だけで定義する (2026-12-06 確定)
+    - 文字の文字セットと照合順序は utf8mb4 / utf8mb4_0900_ai_ci の 1 つに固定する (`VARBINARY` は binary)
   - 型の規則は MySQL に合わせ、内部の値の型は整数・浮動小数点・文字列の 3 つで、小数は浮動小数点で持つ ([SDR-0019](../design-records/sdr/0019.型の規則はMySQLに合わせ小数は浮動小数点で持つ.md))
   - 名前解決の規則は MySQL に合わせ、識別子は大文字小文字を区別しない ([SDR-0020](../design-records/sdr/0020.名前解決の規則はMySQLに合わせ識別子は大文字小文字を区別しない.md))
   - プリペアは全種別で入口で権限を検査し、DML だけが名前解決・型決定と結合の単純化まで行う ([SDR-0021](../design-records/sdr/0021.プリペアで行うことの範囲.md))
     - プリペアが定義を取得してストレージエンジンのテーブルを開き、テーブルのロックは実行時に行う (2026-12-05 に MySQL と同じにした)
   - `KILL [CONNECTION] id` を対象に含め、`kill_client` は内部で `KILL` を実行する ([SDR-0022](../design-records/sdr/0022.KILLステートメントを対象に含める.md))
   - `ALTER TABLE` を対象に含め、方式は COPY / INPLACE / INSTANT の 3 つを持つ ([SDR-0010](../design-records/sdr/0010.文法に含める構文の範囲.md)、[SDR-0027](../design-records/sdr/0027.ALTER_TABLEはCOPY・INPLACE・INSTANTの3方式を持つ.md))
-    - 受け付ける変更の種類と実行の方式は、ストレージエンジンの仕様とあわせて決める
+    - 受け付ける変更の種類と実行の方式は InnoDB と同じ
   - メタデータロックを持ち (共有 / 排他、テーブルとスキーマ、トランザクションの終わりまで)、並行 DDL を対象に含める ([SDR-0025](../design-records/sdr/0025.メタデータロックを持つ.md))
   - InnoDB の既定で有効な部品 (二重書き込みバッファ、線形先読み) を持ち、既定で無効な部品 (適応型ハッシュインデックス、変更バッファ、ランダム先読み) は持たない。行形式は DYNAMIC だけ ([SDR-0028](../design-records/sdr/0028.InnoDBの既定で無効な部品は持たない.md))
   - バイナリログは持たず、コミットはストレージエンジンのコミットそのもの ([SDR-0029](../design-records/sdr/0029.バイナリログは持たない.md))
@@ -57,7 +61,7 @@
   - システムテーブルスペース (space 0) を持ち、トランザクションシステムのページと ID のカウンタを置く。テーブルとインデックスのデータは置かない ([SDR-0030](../design-records/sdr/0030.システムテーブルスペースを持つ.md))
   - undo テーブルスペースは 2 つ持ち、undo ログはシステムテーブルスペースに置かない
   - ページのチェックサムは crc32 で持つ
-  - 一時テーブルスペースは持たない。内部一時テーブルをディスクに退避すると 009 / 010 で決めたら洗い直す ([SDR-0031](../design-records/sdr/0031.一時テーブルスペースは持たない.md))
+  - 一時テーブルスペースは持たない ([SDR-0031](../design-records/sdr/0031.一時テーブルスペースは持たない.md))
   - バッファプールは 1 インスタンスで、大きさは設定ファイルの値 (既定 128 MiB) で持ち起動後は変えない
   - 空きブロックの取り方は InnoDB と同じ 3 段で、単一ページフラッシュを持つ
   - テーブルは主キーを必須にし、行 ID の隠しクラスタ化インデックスと UNIQUE キーの昇格は持たない ([SDR-0032](../design-records/sdr/0032.テーブルは主キーを必須にする.md))
@@ -77,8 +81,10 @@
   - サーバー側の行はテーブルごとの行バッファで持ち、コピーしない
   - UPDATE / DELETE は MySQL と同じ 2 経路 (走査しながら更新するか、行の位置を集めてから更新する)
   - filesort は MySQL と同じく一時ファイルへ退避してマージし、LIMIT は優先度キューを使う
-  - 行ロックは InnoDB と同じ 4 種類 (レコード、ギャップ、ネクストキー、挿入意図) を持ち、分離レベルは REPEATABLE READ に固定する ([SDR-0026](../design-records/sdr/0026.行ロックはInnoDBと同じ種類を持つ.md))
+  - 行ロックは InnoDB と同じ 4 種類 (レコード、ギャップ、ネクストキー、挿入意図) を持ち、分離レベルは REPEATABLE READ と READ COMMITTED から設定ファイルの値で選ぶ (既定は REPEATABLE READ、セッションごとの `SET` は持たない) ([SDR-0026](../design-records/sdr/0026.行ロックはInnoDBと同じ種類を持つ.md))
   - インデックスの統計は永続統計で持ち、`ANALYZE TABLE` を含める
+    - ヒストグラム (`ANALYZE TABLE ... UPDATE HISTOGRAM` / `DROP HISTOGRAM`) を含める (2026-12-06 確定)
+      - 理由: 「やらないこと」に載っておらず、オプティマイザが条件のフィルタ率の計算に使う仕組みのため
   - 外部キーを対象に含め、参照アクションは `RESTRICT` だけにし、子のインデックスはサーバーが作り、`REFERENCES` 権限を要求する ([SDR-0024](../design-records/sdr/0024.外部キーの範囲.md))
   - 上記以外の「やらないこと」は [issue #120](https://github.com/ren-yamanashi/minesql/issues/120) が正
 

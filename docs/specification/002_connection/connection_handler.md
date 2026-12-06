@@ -173,6 +173,41 @@ stateDiagram-v2
     end note
 ```
 
+## TLS への切り替え
+
+- MySQL での仕様
+  - capability `tls` は、次の 2 つを満たす接続でだけ `CapabilitiesGet` の一覧に出る
+    - サーバーが TLS を使える (起動時に証明書と秘密鍵を読み込めた)
+    - 接続が TCP、TLS、Unix ソケットのどれか
+  - `tls` の値は、接続が TLS なら `true`、そうでなければ `false`
+  - クライアントが `CapabilitiesSet` で `tls` を `true` にすると、次の順に進む
+    1. サーバーは `Ok` を送る
+    2. サーバーは、同じソケットの上で TLS のハンドシェイクを始める
+    3. ハンドシェイクが成功したら、接続の種類を TLS にする
+  - クライアントは、`Ok` を受け取ってからハンドシェイクを始める
+  - ハンドシェイクの待ち時間の上限は、接続確立の上限と読み取りの上限の小さい方
+  - ハンドシェイクが失敗したら、サーバーは接続を閉じる
+  - TLS になった接続は安全な接続で、`authentication.mechanisms` に `PLAIN` が加わる
+  - 次の設定は、エラー `ER_X_CAPABILITIES_PREPARE_FAILED` ([エラーの一覧](../errors/errors.md#接続と-capability)) を返し、接続はそのまま残る
+
+| 接続の状態 | `CapabilitiesSet` の `tls` の値 | 結果 |
+| --- | --- | --- |
+| TLS でない、サーバーが TLS を使える | `true` | `Ok` の後に TLS に切り替える |
+| TLS でない、サーバーが TLS を使える | `false` | エラー |
+| TLS | `true` または `false` | エラー |
+| サーバーが TLS を使えない | `true` または `false` | エラー (`tls` は一覧に出ない) |
+
+- MySQL での仕様 (証明書と秘密鍵)
+  - X Plugin のシステム変数 `mysqlx_ssl_cert` と `mysqlx_ssl_key` で、PEM 形式のファイルを与える
+  - X Plugin の TLS の変数が 1 つも設定されていなければ、サーバー本体の TLS の設定を使う
+  - TLS のバージョンは、サーバー本体のシステム変数 `tls_version` の値を使う
+- MineSQL 特有の仕様
+  - 証明書と秘密鍵は、設定ファイルの `mysqlx_ssl_cert` と `mysqlx_ssl_key` で与える
+    - MySQL はこれらがなければサーバー本体の設定を使うが、MineSQL はサーバー本体の TLS の設定を持たない
+    - 設定ファイルに証明書と秘密鍵がなければ、MineSQL は TLS を使えないサーバーとして動く
+  - TLS のバージョンは、設定ファイルの `tls_version` で与える (MySQL はサーバー本体のシステム変数 `tls_version` の値を使う)
+  - 証明書の自動生成と、クライアント証明書の検証は持たない
+
 ## タイムアウトと上限の種類
 
 コネクションハンドラーは以下を守る

@@ -48,3 +48,11 @@
 - 成功時に、照合で読んだ `minesql.user` の行のグローバル権限を実行ユーザーに設定する (MySQL は ACL キャッシュの値を設定する)
   - [sql_auth_cache.cc の acl_getroot (ログイン時にグローバル権限を実行ユーザーへ設定)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/sql_auth_cache.cc#L1549-L1596)
   - [security_context_imp.cc の security_context_lookup (X Plugin の switch_to_user が至る)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/server_component/security_context_imp.cc#L182)
+- `PLAIN` の照合の手順 (長さの上限 → キャッシュ → 空どうし → 分解 → 計算して比べる → キャッシュに登録)
+  - [長さの上限 256 バイト](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/sha2_plain_verification.cc#L42)、[キャッシュの先読み](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/sha2_plain_verification.cc#L48)、[空どうしは一致](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/sha2_plain_verification.cc#L51)
+  - [認証文字列の分解](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/sha2_plain_verification.cc#L54)、[反復回数を 16 進数で読み 1000 倍](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/sha2_plain_verification.cc#L64)
+  - [ダイジェストを計算して比べる](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/sha2_plain_verification.cc#L76)、[キャッシュに登録](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/sha2_plain_verification.cc#L82)
+- 照合の失敗で返すエラーは、ユーザー名と接続元のホストを埋め込んだ 1045 で、一部の番号だけはそのまま返す
+  - [1045 を作る処理](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/session.cc#L264)
+  - [失敗の処理](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/session.cc#L222)
+  - 番号とメッセージは [errors/reference/errors_spec.md](../../errors/reference/errors_spec.md#認証) にまとめている

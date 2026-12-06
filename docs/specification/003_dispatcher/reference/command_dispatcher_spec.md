@@ -51,6 +51,28 @@
   - 文字列: MySQL の規則でエスケープし、単引用符で囲む
   - NULL: `NULL` というリテラルをそのまま埋め込む
   - 数値・真偽値: そのまま埋め込む
+- `args` の要素の種類ごとの埋め込み方は次の表のとおり
+
+| `Scalar` の種類 | 埋め込む文字列 | 例 |
+| --- | --- | --- |
+| `V_SINT` / `V_UINT` | 10 進数の整数 | `-5` → `-5` |
+| `V_DOUBLE` / `V_FLOAT` | 10 進数の浮動小数点数 | `1.5` → `1.5` |
+| `V_BOOL` | `true` または `false` | `true` → `true` |
+| `V_STRING` / `V_OCTETS` | エスケープして単引用符で囲んだ文字列 | `it's` → `'it\'s'` |
+| `V_NULL` | `NULL` | `NULL` |
+
+- 文字列のエスケープは、次の 7 種類のバイトを、`\` で始まる 2 バイトに置き換える
+  - 0x00 は `\0`、改行 (0x0A) は `\n`、復帰 (0x0D) は `\r`、0x1A は `\Z` にする
+  - `\`、`'`、`"` は、前に `\` を足す
+- MineSQL のパーサーは NULL のリテラルを持たないので、`V_NULL` を埋め込んだステートメントは構文エラー (`ER_PARSE_ERROR`) になる
+- `args` の要素が `Scalar` でない (`Array`、`Object`) か、種類に対応する値がなければ、`Error` (`ER_X_INVALID_PROTOCOL_DATA`) を返す
+  - 番号とメッセージは [エラーの一覧の「ディスパッチャ」](../../errors/errors.md#ディスパッチャ) のとおり
+- 参照:
+  - [getter_any.h の put_scalar_value_to_functor (種類ごとの分岐とスカラー以外のエラー)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/ngs/mysqlx/getter_any.h#L138)
+  - [sql_statement_builder.cc の Arg_inserter (NULL の埋め込み)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/sql_statement_builder.cc#L42)
+  - [query_formatter.h の bool の埋め込み](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/query_formatter.h#L77)
+  - [to_string.h の浮動小数点数の文字列化](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/helper/to_string.h#L50)
+  - [query_formatter.cc の文字列のエスケープ](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/query_formatter.cc#L228)、[charset.cc のエスケープの対象](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/mysys/charset.cc#L449)
 - `args` がプレースホルダより多い場合は `Error` (`ER_X_CMD_NUM_ARGUMENTS` "Too many arguments") を返す
   - 少ない場合は検査せず、残った `?` を含むステートメントがそのまま内部セッションに渡る (パーサーの構文エラーになる)
 - 参照:
@@ -198,6 +220,8 @@
   - [streaming_command_delegate.cc の connection_alive](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/streaming_command_delegate.cc#L608-L620)
 
 ## エラーと深刻度
+
+- 番号、SQLSTATE、メッセージの一覧は [エラーの一覧](../../errors/errors.md) に置く
 
 | 事象 | 深刻度 | エラー |
 | --- | --- | --- |

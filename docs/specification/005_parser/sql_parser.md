@@ -121,13 +121,17 @@ MySQL 5.6 までの構文解析器は、構文を読みながら、読み取っ�
   - トランザクション制御 (`BEGIN`、`START TRANSACTION [WITH CONSISTENT SNAPSHOT]`、`COMMIT`、`ROLLBACK`)
   - アカウント管理ステートメント (`CREATE USER` / `ALTER USER` / `DROP USER`) と `GRANT` / `REVOKE`
   - `KILL [CONNECTION] id` (接続の切断)
-  - `ANALYZE TABLE` (インデックスの統計の再計算)
+  - `ANALYZE TABLE` (インデックスの統計の再計算、ヒストグラムの作成と削除)
 - これらのステートメントは、MySQL の構文規則にできるだけ従う
-  - 従う範囲は、ステートメントの構文、式の階層と演算子の優先順位、字句規則 (識別子と引用、文字列・数値リテラル、コメント、識別子としても使えるキーワード)
+  - 従う範囲は、ステートメントの構文、式の階層と演算子の優先順位、字句規則 (識別子と引用、文字列・数値・16 進数・2 進数のリテラル、文字セットのイントロデューサー、コメント、識別子としても使えるキーワード)
 - 対応しないもの
-  - 実装しない機能に付随する構文 (`GROUP BY` / `HAVING`、集約関数、`LEFT` / `RIGHT JOIN`、`UNION`、関数呼び出し、`VARCHAR` と `INT` 以外の型 など): 構文エラーにする
+  - 実装しない機能に付随する構文 (`GROUP BY` / `HAVING`、集約関数、`LEFT` / `RIGHT JOIN`、`UNION`、関数呼び出し、`VARCHAR`、`INT`、`VARBINARY` 以外の型 など): 構文エラーにする
   - 後方互換のためだけの別表記 (例: 既定の `sql_mode` で `||` を OR と読む挙動): 構文エラーにする
   - サブクエリ: 式の位置に書かれた `(SELECT ...)` は構文エラーにする
+- MySQL の構文と違えるもの
+  - `CASE` 式の `ELSE` を必須にし、`ELSE` のない `CASE` は構文エラーにする
+    - MySQL は `ELSE` を省け、どの `WHEN` にも当たらなければ NULL を返す
+    - MineSQL は NULL を持たないため
 
 ## MineSQL の設計の要点
 

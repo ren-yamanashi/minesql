@@ -86,6 +86,98 @@ sequenceDiagram
     S-->>C: 実行完了 (StmtExecuteOk)
 ```
 
+### カラム定義の値
+
+- サーバーは、リザルトセットのカラムごとに `ColumnMetaData` を 1 つ送る
+- `ColumnMetaData` の各フィールドに入れる値は、カラムの値の型で決まる
+- MineSQL の値の型は、`INT`、`VARCHAR`、`VARBINARY`、浮動小数点数の 4 つ
+  - 浮動小数点数は式の結果にだけ現れ、カラムの型にはない
+
+| 値の型 | `type` | `length` | `collation` | `fractional_digits` |
+| --- | --- | --- | --- | --- |
+| `INT` のカラム | `SINT` (1) | 11 | 入れない | 入れない |
+| `VARCHAR(n)` のカラム | `BYTES` (7) | 4 × n | 255 | 入れない |
+| `VARBINARY(n)` のカラム | `BYTES` (7) | n | 63 | 入れない |
+| 整数の式 | `SINT` (1) | 式の表示の最大の長さ | 入れない | 入れない |
+| 文字列の式 | `BYTES` (7) | 式の表示の最大の長さ (バイト数) | 式の照合順序の番号 (255 か 63) | 入れない |
+| 浮動小数点数の式 | `DOUBLE` (5) | 式の表示の最大の長さ | 入れない | 式の小数部の桁数 (桁数が決まらない式は 31) |
+
+- `length` はカラムの値を文字列で表すときの最大のバイト数
+  - `INT` の 11 は、`-2147483648` の 11 文字に当たる
+  - `VARCHAR(n)` は n 文字までを持ち、utf8mb4 の 1 文字は最大 4 バイトなので 4 × n になる
+  - `VARBINARY(n)` は n バイトまでを持つので n になる
+  - 式の表示の最大の長さは、プリペアが式の型と一緒に決める
+- `collation` は文字列の照合順序の番号を入れる
+  - MineSQL は utf8mb4_0900_ai_ci の 255 と binary の 63 だけを使う
+  - binary の 63 は、`VARBINARY` のカラムと、照合順序が binary になる式に入れる (e.g. `SELECT 0x41`、`SELECT _binary'a'`)
+  - MySQL は文字の文字列にはセッションの文字セットの設定から番号を決め、binary の値には常に 63 を入れる
+- `VARBINARY` の値も `VARCHAR` と同じく、行データでバイト列の末尾に `0x00` を 1 バイト足して送る
+- `content_type` は入れない (MySQL も `VARBINARY` には入れず、JSON、GEOMETRY、日付と日時の値にだけ入れる)
+- `catalog` には `"def"` を入れる
+- `schema`、`table`、`original_table`、`name`、`original_name` には、次の値を入れる
+  - `name`: 別名があれば別名、なければカラム名または式の文字列
+  - `original_name`: 別名を付ける前のカラム名 (式なら空)
+  - `table` / `original_table`: テーブルの別名と元の名前 (式なら空)
+  - `schema`: テーブルのスキーマ名 (式なら空)
+- `compact_metadata` が `true` なら、`type` だけを入れる
+
+#### flags
+
+- `flags` は、カラムの定義から次のビットを立てる
+
+| ビット | 名前 | 立てる条件 |
+| --- | --- | --- |
+| 0x0010 | `NOT_NULL` | カラムが NULL を持てない (MineSQL のカラムは全て当たる) |
+| 0x0020 | `PRIMARY_KEY` | カラムが主キーに含まれる |
+| 0x0040 | `UNIQUE_KEY` | カラムが、主キー以外のユニークインデックスの唯一のカラム |
+| 0x0080 | `MULTIPLE_KEY` | カラムが、主キー以外のインデックスの先頭のカラムで、`UNIQUE_KEY` に当たらない |
+| 0x0100 | `AUTO_INCREMENT` | カラムが `AUTO_INCREMENT` を持つ |
+
+- 式には `NOT_NULL` だけを立てる
+  - 式が NULL を返しえないときに立て、返しうるかはプリペアが決める
+- 立てるビットが 1 つもなければ、`flags` を入れない
+- 型ごとのビット (0x0001) は、MineSQL の値の型では立たない
+  - `UINT` の zerofill、`DOUBLE` の unsigned など、MineSQL にない属性のビットのため
+
+#### 例
+
+- 仮定
+  - スキーマ `db1` に `CREATE TABLE t (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(10), INDEX (name))` がある
+  - `StmtExecute` で `SELECT id, name FROM t` を送る
+- 1 つ目の `ColumnMetaData` (`id`)
+  - `type` = `SINT`、`length` = 11
+  - `name` = `original_name` = `"id"`、`table` = `original_table` = `"t"`、`schema` = `"db1"`、`catalog` = `"def"`
+  - `flags` = 0x0130 (`NOT_NULL` 0x0010 + `PRIMARY_KEY` 0x0020 + `AUTO_INCREMENT` 0x0100)
+- 2 つ目の `ColumnMetaData` (`name`)
+  - `type` = `BYTES`、`length` = 40 (4 × 10)、`collation` = 255
+  - `name` = `original_name` = `"name"`、`table` = `original_table` = `"t"`、`schema` = `"db1"`、`catalog` = `"def"`
+  - `flags` = 0x0090 (`NOT_NULL` 0x0010 + `MULTIPLE_KEY` 0x0080)
+
+### 実行ステータスの Notice の値
+
+- 実行ステータスは `SessionStateChanged` の Notice で送る
+  - どの Notice も、スコープは `LOCAL`
+
+| `param` | 送る条件 | 値 |
+| --- | --- | --- |
+| `ROWS_AFFECTED` (4) | 常に | Affected Rows (`V_UINT`) |
+| `GENERATED_INSERT_ID` (3) | 値が 0 より大きいとき | Last Insert ID (`V_UINT`) |
+| `PRODUCED_MESSAGE` (10) | サーバーからのメッセージがあるとき | メッセージ (`V_STRING`) |
+
+- Last Insert ID は、`AUTO_INCREMENT` のカラムがあるテーブルへの `INSERT` で決まる
+  - ステートメントが値を採番したなら、最初に採番した値
+  - 採番せずに行を入れたなら (全ての行が値を指定した)、最後に入れた行の `AUTO_INCREMENT` のカラムの値
+  - `AUTO_INCREMENT` のカラムがないテーブルや、行を入れなかった `INSERT` では 0
+  - `INSERT` 以外のステートメントでは 0
+- 次のステートメントは、`PRODUCED_MESSAGE` でメッセージを送る
+  - 値の並び (`VALUES` の括弧) が 2 つ以上の `INSERT`: `Records: %ld  Duplicates: %ld  Warnings: %ld`
+  - `UPDATE`: `Rows matched: %ld  Changed: %ld  Warnings: %ld`
+  - どちらも、項目の間の空白は 2 つ
+- 例
+  - 仮定: 上の例のテーブル `t` が空で、`AUTO_INCREMENT` の次の値が 1
+  - `INSERT INTO t (name) VALUES ('a'), ('b')` は、`id` に 1 と 2 を採番する
+  - Notice は `ROWS_AFFECTED` = 2、`GENERATED_INSERT_ID` = 1、`PRODUCED_MESSAGE` = `Records: 2  Duplicates: 0  Warnings: 0` の順に届く
+
 ## メッセージのやり取りの規則
 
 - やり取りは「シーケンス」という単位で進む
@@ -101,7 +193,7 @@ sequenceDiagram
 - シーケンスの終わり方は以下の 2 通り
   - 一連のレスポンスが末尾まで届いて正常終了する
   - サーバーがエラーを返して中断する
-- エラーにはの深刻度は以下の 2 段階
+- エラーの深刻度は以下の 2 段階
   - 継続可能なエラー: 実行中のシーケンスは中断されるが、セッションは継続する
   - 致命的なエラー: サーバーは以降のリクエストを処理しないので、クライアントは接続を閉じる
 - クライアントは前のレスポンスを待たずに次のリクエストを送ってよい
