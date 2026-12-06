@@ -67,7 +67,7 @@ export function App() {
         <section className="diagram-card" aria-label={`${page.title}の図`}>
           <Diagram viewId={page.viewId} onOpen={open} />
         </section>
-        {page.flows && <ProcessFlows key={page.path} groups={page.flows} />}
+        {page.flows && <ProcessFlows key={page.path} groups={page.flows} layouts={page.layouts ?? []} />}
         {page.layouts && <ByteLayouts groups={page.layouts} />}
         <PageText path={page.path} />
       </main>

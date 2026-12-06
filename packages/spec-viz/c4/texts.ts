@@ -13,6 +13,8 @@ export interface PageTexts {
   undrawn?: Record<string, string>;
   /** The title of each flowchart of the page's 処理の流れ (see site/flows.ts), keyed by its id; empty shows none. */
   flows?: Record<string, string>;
+  /** The title of each sequence diagram of the page's 処理の流れ (see site/sequences.ts), keyed by its id; empty shows none. */
+  sequences?: Record<string, string>;
 }
 
 /**

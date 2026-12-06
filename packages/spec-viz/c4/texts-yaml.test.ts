@@ -99,6 +99,36 @@ describe("parseTexts", () => {
     expect(() => parseTexts("flows: x", "test.yaml")).toThrow("test.yaml flows: not a mapping");
   });
 
+  it("シーケンス図の題名を、図の ID と題名の対応づけとして読む", () => {
+    // GIVEN: input(string)
+    const yaml: string = [
+      "elements: {}",
+      "relations: {}",
+      "sequences:",
+      "  a.md#コミット: コミット",
+      "  a.md#処理の流れ:",
+    ].join("\n");
+
+    // GIVEN: output(PageTexts)
+    const expected: PageTexts = {
+      elements: {},
+      relations: {},
+      sequences: { "a.md#コミット": "コミット", "a.md#処理の流れ": "" },
+    };
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual(expected);
+  });
+
+  it("sequences が対応づけでなければ例外を投げる", () => {
+    // WHEN
+    // THEN
+    expect(() => parseTexts("sequences: x", "test.yaml")).toThrow("test.yaml sequences: not a mapping");
+  });
+
   it("名前が文字列でない表があれば例外を投げる", () => {
     // GIVEN: input(string)
     const yaml: string = ["layouts:", "  a.md#1:", "    fields: {}"].join("\n");
@@ -145,7 +175,7 @@ describe("parseTexts", () => {
     expect(() => parseTexts(yaml, "test.yaml")).toThrow("test.yaml elements: the text of server is not a string");
   });
 
-  it("elements、relations、layouts、undrawn、flows のほかのキーがあれば例外を投げる", () => {
+  it("elements、relations、layouts、undrawn、flows、sequences のほかのキーがあれば例外を投げる", () => {
     // WHEN
     // THEN
     expect(() => parseTexts("edges: {}", "test.yaml")).toThrow("test.yaml: unknown keys edges");

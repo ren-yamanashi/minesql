@@ -46,7 +46,8 @@ interface BandProps {
   bandRef: (element: HTMLElement | null) => void;
 }
 
-function Band({ table, onOpen, bandRef }: BandProps) {
+/** A byte table as a band of its fields. */
+export function Band({ table, onOpen, bandRef }: BandProps) {
   return (
     <figure className="band" ref={bandRef}>
       <figcaption className="band-title">{table.title}</figcaption>

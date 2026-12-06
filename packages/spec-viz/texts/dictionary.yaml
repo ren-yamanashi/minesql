@@ -13,3 +13,6 @@ relations:
   ext_p -> server.dict.l: 定義を取る前に共有、変える前に排他を取る
 flows:
   006_dictionary/data_dictionary.md#起動時の初期化: 起動時の初期化
+sequences:
+  006_dictionary/data_dictionary.md#定義の参照: 定義の参照
+  006_dictionary/data_dictionary.md#定義の変更 (DDL): 定義の変更 (DDL)

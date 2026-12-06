@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
+import type { TableTexts } from "../c4/texts.ts";
+import type { TableGroup } from "../extract/module-tables.ts";
 import type { FlowGroup } from "../extract/process-flows.ts";
 import { generatedFlowTitles, type PageFlowGroup, pageFlows } from "./flows.ts";
+import { pageLayouts } from "./layouts.ts";
 
 const groups: FlowGroup[] = [
   {
@@ -9,6 +12,7 @@ const groups: FlowGroup[] = [
       {
         id: "b.md#ページの要求",
         heading: "ページの要求",
+        at: 3,
         source: "flowchart TD\n    A --> B",
         vertices: [
           { id: "A", label: "要求" },
@@ -18,12 +22,18 @@ const groups: FlowGroup[] = [
       },
     ],
     unread: [],
+    sequences: [],
+    unreadSequences: [],
   },
-  { part: "境界", flows: [], unread: [{ id: "s.md#起動", reason: "Parse error" }] },
+  { part: "境界", flows: [], unread: [{ id: "s.md#起動", reason: "Parse error" }], sequences: [], unreadSequences: [] },
   {
     part: "ロック",
-    flows: [{ id: "l.md#処理の流れ", source: "flowchart TD\n    C", vertices: [{ id: "C", label: "C" }], arrows: [] }],
+    flows: [
+      { id: "l.md#処理の流れ", at: 9, source: "flowchart TD\n    C", vertices: [{ id: "C", label: "C" }], arrows: [] },
+    ],
     unread: [],
+    sequences: [],
+    unreadSequences: [],
   },
 ];
 
@@ -50,6 +60,7 @@ describe("pageFlows", () => {
           {
             id: "b.md#ページの要求",
             title: "ページを要求する",
+            at: 3,
             source: "flowchart TD\n    A --> B",
             vertices: [
               { id: "A", label: "要求" },
@@ -65,6 +76,7 @@ describe("pageFlows", () => {
           {
             id: "l.md#処理の流れ",
             title: "",
+            at: 9,
             source: "flowchart TD\n    C",
             vertices: [{ id: "C", label: "C" }],
             arrows: [],
@@ -117,5 +129,104 @@ describe("pageFlows", () => {
     // WHEN
     // THEN
     expect(() => pageFlows(groups, undefined, "storage")).toThrow("storage flows: no title for b.md#ページの要求");
+  });
+
+  it("シーケンス図だけの群も返し、シーケンス図に文言の題名を当てる", () => {
+    // GIVEN: input(FlowGroup[])
+    const withSequence: FlowGroup[] = [
+      ...groups,
+      {
+        part: "トランザクション",
+        flows: [],
+        unread: [],
+        sequences: [
+          { id: "t.md#コミット", heading: "コミット", at: 4, diagram: { participants: [], boxes: [], nodes: [] } },
+        ],
+        unreadSequences: [],
+      },
+    ];
+
+    // GIVEN: input(Record<string, string>)
+    const titles: Record<string, string> = { "b.md#ページの要求": "ページの要求", "l.md#処理の流れ": "" };
+
+    // GIVEN: input(Record<string, string>)
+    const sequenceTitles: Record<string, string> = { "t.md#コミット": "コミットの手順" };
+
+    // WHEN
+    const result = pageFlows(withSequence, titles, "storage", sequenceTitles);
+
+    // THEN
+    expect(result.map((group) => [group.part, group.sequences?.map((sequence) => sequence.title)])).toEqual([
+      ["バッファプール", undefined],
+      ["ロック", undefined],
+      ["トランザクション", ["コミットの手順"]],
+    ]);
+  });
+
+  it("シーケンス図の題名が文言と食い違えば、flowchart の食い違いと合わせて拒む", () => {
+    // GIVEN: input(FlowGroup[])
+    const withSequence: FlowGroup[] = [
+      {
+        flows: [],
+        unread: [],
+        sequences: [{ id: "t.md#コミット", at: 4, diagram: { participants: [], boxes: [], nodes: [] } }],
+        unreadSequences: [],
+      },
+    ];
+
+    // GIVEN: input(Record<string, string>)
+    const titles: Record<string, string> = { "x.md#消えた図": "" };
+
+    // WHEN
+    // THEN
+    expect(() => pageFlows(withSequence, titles, "storage", {})).toThrow(
+      [
+        "the texts do not match the specification:",
+        "storage flows: x.md#消えた図 is not in the specification",
+        "storage sequences: no title for t.md#コミット",
+      ].join("\n"),
+    );
+  });
+
+  it("表の題名を文言で直しても、封筒は仕様書から読んだ題名と一致する表を開く", () => {
+    // GIVEN: input(FlowGroup[])
+    const withSequence: FlowGroup[] = [
+      {
+        flows: [],
+        unread: [],
+        sequences: [
+          {
+            id: "t.md#コミット",
+            at: 4,
+            diagram: {
+              participants: [],
+              boxes: [],
+              nodes: [
+                { kind: "message", from: "T", to: "R", text: "書き出す (ログブロック)", reply: false },
+                { kind: "message", from: "T", to: "R", text: "書き出す (ログの塊)", reply: false },
+              ],
+            },
+          },
+        ],
+        unreadSequences: [],
+      },
+    ];
+
+    // GIVEN: input(TableGroup[])
+    const tableGroups: TableGroup[] = [{ tables: [{ id: "r.md#1", title: "ログブロック", fields: [] }], unread: [] }];
+
+    // GIVEN: input(Record<string, TableTexts>)
+    const tableTexts: Record<string, TableTexts> = { "r.md#1": { title: "ログの塊", fields: {} } };
+
+    // WHEN
+    const layouts = pageLayouts(tableGroups, tableTexts, "storage");
+    const result = pageFlows(withSequence, {}, "storage", { "t.md#コミット": "" }, tableGroups);
+
+    // THEN
+    expect(layouts[0]?.tables[0]?.title).toBe("ログの塊");
+    expect(result[0]?.sequences?.[0]?.nodes.map((node) => (node.kind === "message" ? node.opens : undefined))).toEqual([
+      "r.md#1",
+      undefined,
+    ]);
   });
 });

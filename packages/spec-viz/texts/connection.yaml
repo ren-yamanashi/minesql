@@ -12,3 +12,6 @@ relations:
   server.conn.s.c.n -> server.dispatcher: 認証後のコマンドを渡す
 flows:
   002_connection/connection_handler.md#処理の流れ: ""
+sequences:
+  002_connection/connection_handler.md#スレッドモデル: スレッドモデル
+  002_connection/authentication.md#処理の流れ: 認証 (X Plugin)

@@ -21,3 +21,5 @@ relations:
 flows:
   010_executor/executor.md#結合: 結合
   010_executor/executor.md#UPDATE と DELETE: UPDATE と DELETE
+sequences:
+  010_executor/executor.md#SELECT の実行: SELECT の実行

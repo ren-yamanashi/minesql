@@ -16,7 +16,7 @@ let loaded: Promise<Mermaid> | undefined;
 // mermaid binds DOMPurify to the global window when it is imported, and throws without one (Node has none).
 // A window is lent for the import only: parsing does not touch the DOM, and other code in the same process
 // (Vite and its plugins) must not see a browser global.
-function loadMermaid(): Promise<Mermaid> {
+export function loadMermaid(): Promise<Mermaid> {
   loaded ??= (async () => {
     const { window } = new JSDOM("");
     const global = globalThis as { window?: unknown; document?: unknown };
