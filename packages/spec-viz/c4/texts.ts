@@ -83,7 +83,7 @@ function textErrors(model: C4Model, texts: Record<string, PageTexts>): string[] 
     ...unknownPages,
     ...pageIds.flatMap((id) => {
       const page = texts[id];
-      if (!page) return [`${id}: no texts for the view`];
+      if (!page) return [`${id}: no texts for the page`];
       const views = model.views.filter((view) => pageOf(view) === id);
       return [
         ...mismatches(`${id} elements`, Object.keys(page.elements), [

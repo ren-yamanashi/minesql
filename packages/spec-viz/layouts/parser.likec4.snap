@@ -13,7 +13,7 @@
     "nodeSep": 30,
     "rankSep": 40
   },
-  "hash": "XHdk5IsIdHl09V8f_Bu0NlQCRjLBdN1OLrsvwSidg2g",
+  "hash": "46Z03hqgeoaDc4mN8MySK0Ro-LTxgFrqei9eGMkoS-g",
   "bounds": {
     "x": 0,
     "y": 0,
@@ -212,7 +212,7 @@
       "id": "1352dau",
       "source": "server.session.parser.p",
       "target": "server.session.parser.l",
-      "label": "次のトークンを要求する",
+      "label": "トークンを要求する",
       "points": [
         [
           109,
@@ -256,9 +256,9 @@
         ]
       ],
       "labelBBox": {
-        "x": 19,
+        "x": 33,
         "y": 226,
-        "width": 166,
+        "width": 138,
         "height": 25
       },
       "parent": "server.session.parser",
@@ -286,7 +286,7 @@
       "id": "j2v8ba",
       "source": "server.session.parser.l",
       "target": "server.session.parser.p",
-      "label": "トークンを返す",
+      "label": "トークン",
       "points": [
         [
           167,
@@ -330,9 +330,9 @@
         ]
       ],
       "labelBBox": {
-        "x": 119,
+        "x": 140,
         "y": 226,
-        "width": 110,
+        "width": 68,
         "height": 25
       },
       "parent": "server.session.parser",
@@ -360,7 +360,7 @@
       "id": "1352daz",
       "source": "server.session.parser.p",
       "target": "server.session.parser.a",
-      "label": "AST を組み立てる",
+      "label": "組み立てる",
       "points": [
         [
           228,
@@ -404,9 +404,9 @@
         ]
       ],
       "labelBBox": {
-        "x": 266,
+        "x": 287,
         "y": 226,
-        "width": 125,
+        "width": 82,
         "height": 25
       },
       "parent": "server.session.parser",
@@ -434,7 +434,7 @@
       "id": "adr0ug",
       "source": "server.session.parser.c",
       "target": "server.session.parser.a",
-      "label": "AST を含む",
+      "label": "含む",
       "points": [
         [
           518,
@@ -478,9 +478,9 @@
         ]
       ],
       "labelBBox": {
-        "x": 477,
+        "x": 498,
         "y": 226,
-        "width": 83,
+        "width": 40,
         "height": 25
       },
       "parent": "server.session.parser",

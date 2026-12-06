@@ -5,9 +5,9 @@ elements:
   server.session.parser.a: 構文解析の結果であり、句ごとに組んだ未解決のクエリブロックと式を表す
   server.session.parser.c: ステートメント 1 つに対してプリペアと実行を行うもので、種別 (SELECT、INSERT、CREATE TABLE など) ごとに種類がある
 relations:
-  server.session.parser.p -> server.session.parser.l: 次のトークンを要求する
-  server.session.parser.l -> server.session.parser.p: トークンを返す
-  server.session.parser.p -> server.session.parser.a: AST を組み立てる
-  server.session.parser.c -> server.session.parser.a: AST を含む
+  server.session.parser.p -> server.session.parser.l: トークンを要求する
+  server.session.parser.l -> server.session.parser.p: トークン
+  server.session.parser.p -> server.session.parser.a: 組み立てる
+  server.session.parser.c -> server.session.parser.a: 含む
 flows:
   005_parser/sql_parser.md#処理の流れ: ""

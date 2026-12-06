@@ -116,8 +116,11 @@ describe("readDrawio", () => {
 
 describe("drawioTabs", () => {
   it("タブの名前を並びのとおりに返す", () => {
+    // GIVEN: input(string)
+    const xml: string = file("");
+
     // WHEN
     // THEN
-    expect(drawioTabs(file(""))).toEqual(["全体像", "別のタブ"]);
+    expect(drawioTabs(xml)).toEqual(["全体像", "別のタブ"]);
   });
 });

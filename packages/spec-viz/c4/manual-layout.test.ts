@@ -225,4 +225,19 @@ describe("tabLayouts", () => {
     // THEN
     expect(() => tabLayouts(views, xml, ["起動", "ほか", "終わり"])).toThrow(expected.join("\n"));
   });
+
+  it("題名が同じビューが 2 つ以上あるタブがあれば例外を投げる", () => {
+    // GIVEN: input(LayoutedView[])
+    const twins = [
+      ...views,
+      { ...view, id: "m_3", title: "起動", nodes: view.nodes.map((node) => ({ ...node, navigateTo: null })) },
+    ] as unknown as LayoutedView[];
+
+    // GIVEN: input(string)
+    const xml: string = `<mxfile>${good("起動")}</mxfile>`;
+
+    // WHEN
+    // THEN
+    expect(() => tabLayouts(twins, xml)).toThrow("the tab 起動 matches 2 views");
+  });
 });

@@ -108,7 +108,7 @@ describe("applyTexts", () => {
       "unknown: no view of the specification has this page",
       "index elements: server.dict is not in the specification",
       "index relations: no text for server.engine -> server.session",
-      "session: no texts for the view",
+      "session: no texts for the page",
     ].join("\n");
 
     // WHEN
