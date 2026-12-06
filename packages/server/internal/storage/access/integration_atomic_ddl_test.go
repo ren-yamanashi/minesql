@@ -329,8 +329,8 @@ func createTableUntilSecondaryN(
 	t.Helper()
 	fileId, tablePath, pi := createTableUntilPartialMeta(t, env, name, pkCount, colNames, len(colNames))
 	secondaries := make([]*secondaryIndex, 0, secondaryCount)
-	for i := range secondaryCount {
-		si, err := buildOneSecondaryIndex(env.trxMgr.BeginDDL(), fileId, pi.tree, indexes[i])
+	for _, index := range indexes[:secondaryCount] {
+		si, err := buildOneSecondaryIndex(env.trxMgr.BeginDDL(), fileId, pi.tree, index)
 		if err != nil {
 			t.Fatalf("buildOneSecondaryIndex に失敗: %v", err)
 		}

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { SitePage } from "../site/pages.ts";
+import { pageUrl } from "./use-path.ts";
 
 interface SidebarProps {
   pages: SitePage[];
@@ -12,7 +13,7 @@ export function Sidebar({ pages, current, navigate }: SidebarProps) {
   const link = (page: SitePage) => (
     <a
       key={page.path}
-      href={page.path}
+      href={pageUrl(page.path)}
       className="nav-link"
       aria-current={page.path === current.path ? "page" : undefined}
       style={page.color ? ({ "--dot": page.color } as CSSProperties) : undefined}
