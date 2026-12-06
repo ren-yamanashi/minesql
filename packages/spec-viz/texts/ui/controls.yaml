@@ -1,6 +1,8 @@
 # The words of the parts every page shares: the playback of the flowcharts and the sequence diagrams, the bands of the
 # byte tables, the frame of the site around the pages, and the button of the color scheme (it shows the scheme it
-# switches to), and the button of the sidebar (named by what it does). `{name}` is replaced with a value.
+# switches to), and the button of the sidebar (named by what it does). Then the words a screen reader reads in place
+# of what is drawn: what the playback shows at a step, the names of the drawings, and the elements and lines of the
+# diagrams and the flowcharts. `{name}` is replaced with a value.
 playback:
   play: ▶ Play
   replay: ▶ Replay
@@ -40,9 +42,35 @@ chrome:
   diagram: "Diagram of {title}"
   pages: Pages
   modules: Modules
+  skip: Skip to the page
+  title: "{page} | MineSQL Spec"
 scheme:
   dark: ☾ Dark
   light: ☀ Light
 sidebar:
   open: Open the list of pages
   close: Close the list of pages
+announce:
+  vertex: "{status}: {label}"
+  message: "{status}: {from} to {to}: {text}"
+  note: "{status} (note over {over})"
+figure:
+  flowchart: "Flowchart: {title}"
+  sequence: "Sequence diagram: {title}"
+  classDiagram: "Class diagram: {title}"
+  classDiagrams: Class diagram
+diagram:
+  element: element
+  line: line
+  elements: Elements of the diagram
+  lines: Lines of the diagram
+  described: "{title}: {description}"
+  opensView: "{label}. Enter opens the page of {title}"
+  forward: "{source} to {target}: {label}"
+  both: "Between {source} and {target}: {label}"
+  opensRelation: "{label}. Enter opens the page of this line"
+flowchart:
+  steps: Steps
+  arrows: Arrows
+  arrow: "{from} to {to}"
+  labelled: "{from} to {to} ({label})"

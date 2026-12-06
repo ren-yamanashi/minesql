@@ -4,17 +4,22 @@ import texts from "virtual:ui-texts";
 import { fill } from "../site/ui-texts.ts";
 import { Diagram } from "./diagram/diagram.tsx";
 import { MoreDiagrams } from "./diagram/more-diagrams.tsx";
-import { Tooltip } from "./diagram/tooltip.tsx";
 import { ProcessFlows } from "./flow/process-flows.tsx";
 import { ByteLayouts } from "./layout/byte-layouts.tsx";
 import { PageText } from "./page-text.tsx";
 import { RelationPage } from "./relation/relation-page.tsx";
 import { SchemeButton } from "./scheme/scheme-button.tsx";
-import { Sidebar } from "./sidebar.tsx";
+import { Sidebar, sidebarId } from "./sidebar.tsx";
 import { changePage } from "./transition/zoom.ts";
-import { type ChangePath, pageUrl, usePath } from "./use-path.ts";
+import { DrawerToggle } from "./ui/drawer.tsx";
+import { Figure } from "./ui/figure.tsx";
+import { PageLink, PageTitle, SkipLink } from "./ui/frame.tsx";
+import { Tooltip } from "./ui/tooltip.tsx";
+import { type ChangePath, usePath } from "./use-path.ts";
 
 const pageAt = (path: string) => pages.find((candidate) => candidate.path === path) ?? pages[0];
+
+const relations = pages.flatMap((page) => (page.relation ? [page.relation.ends] : []));
 
 const changePath: ChangePath = (from, to, show) => {
   const [before, after] = [pageAt(from), pageAt(to)];
@@ -38,32 +43,24 @@ export function App() {
     if (relation) navigate(relation.path);
   };
   const accent = { "--accent": page.color ?? "var(--overview-accent)" } as CSSProperties;
+  const name = fill(texts.chrome.diagram, { title: page.title });
   return (
     <div className="site">
+      <SkipLink />
       <header className="site-header">
-        <button
-          type="button"
-          className="sidebar-toggle"
-          aria-controls="sidebar"
-          aria-expanded={sidebarOpen}
-          aria-label={sidebarOpen ? texts.sidebar.close : texts.sidebar.open}
-          onClick={() => setSidebarOpen((shown) => !shown)}
-        >
-          <span className="sidebar-toggle-icon" aria-hidden />
-        </button>
-        <a
+        <DrawerToggle drawer={sidebarId} open={sidebarOpen} onToggle={() => setSidebarOpen((shown) => !shown)} />
+        <PageLink
           className="brand"
-          href={pageUrl("/")}
-          onClick={(event) => {
-            event.preventDefault();
+          path="/"
+          navigate={(to) => {
             setSidebarOpen(false);
-            navigate("/");
+            navigate(to);
           }}
         >
           <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="24" height="24" />
           <span>MineSQL</span>
           <span className="brand-sub">Spec</span>
-        </a>
+        </PageLink>
         <SchemeButton />
       </header>
       <Sidebar
@@ -76,18 +73,13 @@ export function App() {
       <main className="page" style={accent}>
         <div className="page-head">
           {page.path !== "/" && (
-            <a
-              className="breadcrumb"
-              href={pageUrl("/")}
-              onClick={(event) => {
-                event.preventDefault();
-                navigate("/");
-              }}
-            >
+            <PageLink className="breadcrumb" path="/" navigate={navigate}>
               {texts.chrome.overview}
-            </a>
+            </PageLink>
           )}
-          <h1 className="page-title">{page.title}</h1>
+          <PageTitle className="page-title" title={page.title}>
+            {page.title}
+          </PageTitle>
           <div className="page-head-text">
             <p className="diagram-hint">{page.relation?.hint ?? texts.chrome.overviewHint}</p>
           </div>
@@ -96,9 +88,15 @@ export function App() {
         {page.relation ? (
           <RelationPage key={page.path} relation={page.relation} onOpenOverview={() => navigate("/")} />
         ) : (
-          <section className="diagram-card" aria-label={fill(texts.chrome.diagram, { title: page.title })}>
-            <Diagram viewId={page.viewId} onOpen={open} onOpenRelation={openRelation} />
-          </section>
+          <Figure className="diagram-card" name={name}>
+            <Diagram
+              viewId={page.viewId}
+              name={name}
+              onOpen={open}
+              onOpenRelation={openRelation}
+              relations={relations}
+            />
+          </Figure>
         )}
         {page.moreDiagrams && <MoreDiagrams diagrams={page.moreDiagrams} onOpen={open} />}
         {(page.flows || page.mainFlow) && (

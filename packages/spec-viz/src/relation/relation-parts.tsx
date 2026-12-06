@@ -2,16 +2,14 @@ import type { ReactNode } from "react";
 import type { RelationParts, ShownSection } from "../../site/relation-content.ts";
 import { Band } from "../layout/byte-layouts.tsx";
 import { oneRow } from "../layout/pieces.ts";
+import { Section } from "../ui/section.tsx";
 import { SpecBlocks } from "./spec-blocks.tsx";
 import { InlineText } from "./spec-markdown.tsx";
 
 /** Why the relation is what it is: its features, then how it differs from what came before, a row for each point. */
 export function Why({ why }: { why: RelationParts["why"] }) {
   return (
-    <section className="relation-part" aria-labelledby="relation-why">
-      <h2 id="relation-why" className="relation-part-heading">
-        {why.heading}
-      </h2>
+    <Section className="relation-part" heading={why.heading} headingClassName="relation-part-heading">
       <SpecBlocks blocks={why.features} level={2} />
       <div className="spec-table relation-comparison">
         <table>
@@ -36,15 +34,19 @@ export function Why({ why }: { why: RelationParts["why"] }) {
           </tbody>
         </table>
       </div>
-    </section>
+    </Section>
   );
 }
 
 /** The frame: the band of its fields beside an example of a frame, and the rest of the section around them. */
 export function Frame({ frame }: { frame: RelationParts["inside"]["frame"] }) {
   return (
-    <div className="relation-part-section" id={frame.anchor}>
-      <h3 className="relation-section-heading">{frame.heading}</h3>
+    <Section
+      className="relation-part-section"
+      id={frame.anchor}
+      heading={frame.heading}
+      headingClassName="relation-section-heading"
+    >
       <SpecBlocks blocks={frame.before} level={3} />
       <div className="relation-frame beside">
         {frame.band && (
@@ -63,7 +65,7 @@ export function Frame({ frame }: { frame: RelationParts["inside"]["frame"] }) {
         </div>
       </div>
       <SpecBlocks blocks={frame.after} level={3} />
-    </div>
+    </Section>
   );
 }
 
@@ -80,8 +82,12 @@ export function Shown({ shown, lead, aside = false }: ShownProps) {
   const diagrams = shown.blocks.filter((block) => block.kind === "diagram");
   const text = shown.blocks.filter((block) => block.kind !== "diagram");
   return (
-    <div className="relation-part-section" id={shown.anchor}>
-      <h3 className="relation-section-heading">{shown.heading}</h3>
+    <Section
+      className="relation-part-section"
+      id={shown.anchor}
+      heading={shown.heading}
+      headingClassName="relation-section-heading"
+    >
       {lead}
       {aside ? (
         <div className="relation-aside">
@@ -91,6 +97,6 @@ export function Shown({ shown, lead, aside = false }: ShownProps) {
       ) : (
         <SpecBlocks blocks={shown.blocks} level={3} letters={shown.letters} />
       )}
-    </div>
+    </Section>
   );
 }

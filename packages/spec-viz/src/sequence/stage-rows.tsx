@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
 import texts from "virtual:ui-texts";
 import { allSteps, type PageMessage, type PageNode, type PageStep } from "../../site/sequences.ts";
+import { Button } from "../ui/button.tsx";
+import { Decor } from "../ui/decor.tsx";
+import { scrollBehavior } from "../ui/motion.ts";
 import { flight } from "./flight.ts";
 import type { Visit } from "./walk.ts";
 
@@ -78,7 +81,9 @@ function Row({ step, state, centers, width, column, flies, count, onOpen }: RowP
   useLayoutEffect(() => {
     if (state !== "current" || !row.current) return;
     const box = row.current.getBoundingClientRect();
-    if (box.top < 64 || box.bottom > innerHeight) row.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (box.top < 64 || box.bottom > innerHeight) {
+      row.current.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
+    }
     if (flies && label.current && step.kind === "message") flight(label.current, from - (left + size / 2), self);
   }, [state, count, flies, from, left, size, self, step.kind]);
 
@@ -97,22 +102,21 @@ function Row({ step, state, centers, width, column, flies, count, onOpen }: RowP
   return (
     <li className={className} ref={row}>
       {self ? (
-        <span className="stage-trail-self" style={{ left: from }} aria-hidden>
+        <Decor className="stage-trail-self" style={{ left: from }}>
           ↻
-        </span>
+        </Decor>
       ) : (
-        <span
+        <Decor
           className={`stage-trail ${to < from ? "stage-trail-back" : ""}`}
           style={{ left: low, width: high - low }}
-          aria-hidden
         />
       )}
       <div className="stage-message-at" style={{ marginLeft: left, width: size }} ref={label}>
         {opens ? (
-          <button type="button" className={`${text} stage-message-opens`} onClick={() => onOpen(step)}>
+          <Button kind="plain" className={`${text} stage-message-opens`} onClick={() => onOpen(step)}>
             {step.text}
             <span className="stage-message-open">{texts.playback.open}</span>
-          </button>
+          </Button>
         ) : (
           <div className={text}>{step.text}</div>
         )}

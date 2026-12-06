@@ -10,9 +10,9 @@ import {
   useCurrentView,
 } from "likec4/react";
 import { type MarkdownOrString, RichText } from "likec4/core/types";
-import { type RefObject, useEffect, useRef } from "react";
+import { type RefObject, useRef } from "react";
 import { fadedStyle } from "../../c4/colors.ts";
-import { hideHovered, showHovered } from "./hover.ts";
+import { useNodeHint } from "../ui/hint.ts";
 
 interface HoverData {
   id: string;
@@ -21,16 +21,11 @@ interface HoverData {
   description?: MarkdownOrString | null | undefined;
 }
 
-/** Shows the description while LikeC4 marks the node as hovered. */
+/** Shows the description while LikeC4 marks the node as hovered, and while the node has the focus. */
 function useDescriptionOnHover(data: HoverData, ref: RefObject<HTMLElement | null>) {
   const { id, title, hovered, description } = data;
-  useEffect(() => {
-    const element = ref.current;
-    const text = RichText.from(description);
-    if (!hovered || !element || text.isEmpty) return undefined;
-    showHovered({ id, title, html: text.html, rect: element.getBoundingClientRect() });
-    return () => hideHovered(id);
-  }, [id, title, hovered, description, ref]);
+  const text = RichText.from(description);
+  useNodeHint(ref, text.isEmpty ? undefined : { id, title, html: text.html }, hovered === true);
 }
 
 // The title and technology only: the description is shown on hover, so that the titles stay large on the overview.

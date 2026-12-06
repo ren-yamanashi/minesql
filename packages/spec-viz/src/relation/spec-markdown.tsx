@@ -1,5 +1,7 @@
 import type { PhrasingContent, RootContent, TableCell } from "mdast";
 import { createContext, type ReactNode, useContext } from "react";
+import { Button } from "../ui/button.tsx";
+import { scrollBehavior } from "../ui/motion.ts";
 
 /** Where a link to a section of the specification goes: a message's contents of the stage, or an element of the page. */
 export interface SectionLinks {
@@ -115,9 +117,9 @@ function Link({ url, children }: { url: string; children: ReactNode }) {
   const id = url.startsWith("section:") ? url.slice("section:".length) : undefined;
   if (id !== undefined && open && letters.includes(id)) {
     return (
-      <button type="button" className="spec-link" onClick={() => open(id)}>
+      <Button kind="plain" className="spec-link" onClick={() => open(id)}>
         {children}
-      </button>
+      </Button>
     );
   }
   const anchor = id === undefined ? undefined : anchors[id];
@@ -127,7 +129,7 @@ function Link({ url, children }: { url: string; children: ReactNode }) {
       href={`#${anchor}`}
       onClick={(event) => {
         event.preventDefault();
-        document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById(anchor)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
       }}
     >
       {children}

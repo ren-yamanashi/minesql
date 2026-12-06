@@ -1,6 +1,9 @@
 import type { RelationParts } from "../../site/relation-content.ts";
 import { SequencePlayer } from "../sequence/sequence-player.tsx";
 import type { Visit } from "../sequence/walk.ts";
+import { Button } from "../ui/button.tsx";
+import { StepItem } from "../ui/list.tsx";
+import { Section } from "../ui/section.tsx";
 import { SpecBlocks } from "./spec-blocks.tsx";
 import { InlineText } from "./spec-markdown.tsx";
 
@@ -14,8 +17,12 @@ type Flow = RelationParts["inside"]["flow"];
 export function MainFlow({ flow, onGo }: { flow: Flow; onGo: () => void }) {
   const { sequence } = flow;
   return (
-    <div className="relation-part-section" id={flow.anchor}>
-      <h3 className="relation-section-heading">{flow.heading}</h3>
+    <Section
+      className="relation-part-section"
+      id={flow.anchor}
+      heading={flow.heading}
+      headingClassName="relation-section-heading"
+    >
       <p className="relation-hint">{flow.hint}</p>
       <SpecBlocks blocks={flow.intro} level={3} />
       {sequence && (
@@ -32,7 +39,7 @@ export function MainFlow({ flow, onGo }: { flow: Flow; onGo: () => void }) {
           )}
         />
       )}
-    </div>
+    </Section>
   );
 }
 
@@ -60,10 +67,10 @@ function Steps({ flow, current, onGo, onSeek }: StepsProps) {
       {flow.steps.map((step) => {
         const now = step.heading === current;
         return (
-          <li key={step.heading} className={now ? "flow-step flow-step-current" : "flow-step"} aria-current={now}>
-            <button type="button" className="flow-step-heading" onClick={() => onSeek(step.heading)}>
+          <StepItem key={step.heading} className={now ? "flow-step flow-step-current" : "flow-step"} current={now}>
+            <Button kind="plain" className="flow-step-heading" onClick={() => onSeek(step.heading)}>
               {step.heading}
-            </button>
+            </Button>
             {now && (
               <div className="flow-step-body">
                 <p>
@@ -71,13 +78,13 @@ function Steps({ flow, current, onGo, onSeek }: StepsProps) {
                 </p>
                 {step.extra.length > 0 && <SpecBlocks blocks={step.extra} level={4} />}
                 {step.heading === flow.next.step && (
-                  <button type="button" className="flow-button relation-go" onClick={onGo}>
+                  <Button className="relation-go" onClick={onGo}>
                     {flow.next.go}
-                  </button>
+                  </Button>
                 )}
               </div>
             )}
-          </li>
+          </StepItem>
         );
       })}
     </ol>

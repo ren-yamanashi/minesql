@@ -1,0 +1,20 @@
+/* Put inside the shadow root LikeC4 draws a diagram in, where the page's styles do not reach. */
+.react-flow__attribution a:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--focus-radius);
+}
+
+/* Drawn at the diagram's zoom, which is often below 1: twice as thick to show as thick as the page's ring. */
+.react-flow__node:focus-visible,
+.react-flow__edge:focus-visible {
+  outline: calc(var(--focus-width) * 2) solid var(--focus);
+  outline-offset: calc(var(--focus-offset) * 2);
+  border-radius: var(--focus-radius);
+}
+
+/* The diagram fills its card, which would cut a ring drawn outside it. */
+.react-flow:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(var(--focus-width) * -1);
+}

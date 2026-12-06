@@ -3,25 +3,6 @@
   margin-top: 32px;
 }
 
-.layouts-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 16px;
-}
-
-.layouts-heading {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.layouts-hint {
-  margin: 0 0 0 auto;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
 .layout-part {
   margin: 20px 0 4px;
   color: var(--text-secondary);

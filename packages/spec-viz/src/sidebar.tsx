@@ -1,7 +1,12 @@
 import type { CSSProperties } from "react";
 import texts from "virtual:ui-texts";
 import type { SitePage } from "../site/pages.ts";
-import { pageUrl } from "./use-path.ts";
+import { Decor } from "./ui/decor.tsx";
+import { DrawerBackdrop } from "./ui/drawer.tsx";
+import { Nav, PageLink } from "./ui/frame.tsx";
+
+/** The id of the sidebar, which the button that opens it names. */
+export const sidebarId = "sidebar";
 
 interface SidebarProps {
   pages: SitePage[];
@@ -15,40 +20,32 @@ interface SidebarProps {
 export function Sidebar({ pages, current, navigate, open, onClose }: SidebarProps) {
   const [overview, ...modules] = pages;
   const link = (page: SitePage) => (
-    <a
-      key={page.path}
-      href={pageUrl(page.path)}
-      className="nav-link"
-      aria-current={page.path === current.path ? "page" : undefined}
-      style={page.color ? ({ "--dot": page.color } as CSSProperties) : undefined}
-      onClick={(event) => {
-        event.preventDefault();
-        onClose();
-        navigate(page.path);
-      }}
-    >
-      {page.color && <span className="nav-dot" aria-hidden />}
-      {page.title}
-    </a>
+    <li key={page.path}>
+      <PageLink
+        path={page.path}
+        navigate={(path) => {
+          onClose();
+          navigate(path);
+        }}
+        className="nav-link"
+        current={page.path === current.path}
+        style={page.color ? ({ "--dot": page.color } as CSSProperties) : undefined}
+      >
+        {page.color && <Decor className="nav-dot" />}
+        {page.title}
+      </PageLink>
+    </li>
   );
   return (
     <>
-      <nav id="sidebar" className="sidebar" aria-label={texts.chrome.pages} data-open={open || undefined}>
-        {overview && <div className="nav-group">{link(overview)}</div>}
+      <Nav id={sidebarId} className="sidebar" open={open}>
+        {overview && <ul className="nav-group">{link(overview)}</ul>}
         <div className="nav-group">
           <h2 className="nav-heading">{texts.chrome.modules}</h2>
-          {modules.map(link)}
+          <ul className="nav-list">{modules.map(link)}</ul>
         </div>
-      </nav>
-      {open && (
-        <button
-          type="button"
-          className="sidebar-backdrop"
-          tabIndex={-1}
-          aria-label={texts.sidebar.close}
-          onClick={onClose}
-        />
-      )}
+      </Nav>
+      {open && <DrawerBackdrop onClose={onClose} />}
     </>
   );
 }

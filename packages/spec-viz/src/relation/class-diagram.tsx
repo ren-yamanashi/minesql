@@ -1,6 +1,10 @@
 import { useEffect, useRef } from "react";
+import texts from "virtual:ui-texts";
 import type { RelationClassDiagram } from "../../site/relations.ts";
+import { fill } from "../../site/ui-texts.ts";
 import { useMermaid } from "../flow/use-mermaid.ts";
+import { Figure } from "../ui/figure.tsx";
+import { Heading } from "../ui/section.tsx";
 
 const smallest = 0.75;
 
@@ -9,6 +13,13 @@ const smallest = 0.75;
 function drawAtReadableSize(svg: SVGSVGElement) {
   const width = svg.viewBox.baseVal.width;
   svg.style.cssText += `width: 100%; max-width: ${width}px; min-width: ${width * smallest}px;`;
+}
+
+// The specification's text also draws flowcharts as they are, with this component.
+function figureName({ title, source }: RelationClassDiagram): string {
+  const classes = /^\s*classDiagram\b/.test(source);
+  if (!title) return classes ? texts.figure.classDiagrams : texts.playback.flowchart;
+  return fill(classes ? texts.figure.classDiagram : texts.figure.flowchart, { title });
 }
 
 /** A classDiagram of the specification, drawn by mermaid as it is; its source when mermaid cannot draw it. */
@@ -21,11 +32,13 @@ export function ClassDiagram({ diagram }: { diagram: RelationClassDiagram }) {
 
   return (
     <div className="flow class-diagram">
-      {diagram.title && <h4 className="flow-title">{diagram.title}</h4>}
+      {diagram.title && <Heading className="flow-title">{diagram.title}</Heading>}
       {failed !== undefined ? (
         <pre className="class-diagram-source">{diagram.source}</pre>
       ) : (
-        <div className="flow-canvas" ref={canvas} />
+        <Figure name={figureName(diagram)}>
+          <div className="flow-canvas" ref={canvas} />
+        </Figure>
       )}
     </div>
   );

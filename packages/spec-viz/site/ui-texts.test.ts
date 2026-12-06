@@ -31,6 +31,8 @@ describe("parseUiTexts", () => {
     // THEN
     expect(Object.keys(result.scheme)).toEqual(["dark", "light"]);
     expect(Object.keys(result.sidebar)).toEqual(["open", "close"]);
+    expect(result.chrome.skip).toBe("Skip to the page");
+    expect(Object.keys(result.announce)).toEqual(["vertex", "message", "note"]);
   });
 });
 

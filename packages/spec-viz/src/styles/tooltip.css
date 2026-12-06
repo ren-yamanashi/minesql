@@ -13,7 +13,6 @@
   color: var(--text-secondary);
   font-size: 13.5px;
   line-height: 1.75;
-  pointer-events: none;
   transform: translate(-50%, -100%);
 }
 
@@ -28,6 +27,8 @@
   width: auto;
   max-width: none;
   transform: none;
+  /* Far from the element, the mouse does not reach it; a touch on the page under it goes to the page. */
+  pointer-events: none;
 }
 
 .tooltip-title {

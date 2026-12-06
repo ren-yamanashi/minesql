@@ -1,3 +1,5 @@
+import { moveFocusTo } from "../ui/focus.ts";
+
 // The clicked field carries the name before the change and the opened table's band after it, so that the band grows
 // out of the field (as a module's diagram grows out of its element in the overview). The rest of the page is not
 // cross-faded (styles/layouts.css): it scrolls, and the two scroll positions would show on top of each other.
@@ -10,6 +12,7 @@ export function openTable(field: HTMLElement, band: HTMLElement): void {
     field.style.removeProperty("view-transition-name");
     band.style.setProperty("view-transition-name", name);
     band.scrollIntoView({ block: "center" });
+    moveFocusTo(band);
   };
   if (!("startViewTransition" in document)) {
     show();

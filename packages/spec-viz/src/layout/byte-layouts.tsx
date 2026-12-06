@@ -2,7 +2,9 @@ import { type CSSProperties, Fragment, useRef } from "react";
 import texts from "virtual:ui-texts";
 import { fill } from "../../site/ui-texts.ts";
 import type { LayoutGroup, LayoutTable } from "../../site/layouts.ts";
-import { hideHovered, showHovered } from "../diagram/hover.ts";
+import { Decor, HiddenText } from "../ui/decor.tsx";
+import { hintTrigger } from "../ui/hint.ts";
+import { Section } from "../ui/section.tsx";
 import { fieldHtml } from "./field-html.ts";
 import { openTable } from "./open-table.ts";
 import { bandPieces, bytesPerRow, type Piece } from "./pieces.ts";
@@ -15,30 +17,30 @@ export function ByteLayouts({ groups }: { groups: LayoutGroup[] }) {
     if (band) openTable(from, band);
   };
   return (
-    <section className="layouts" aria-labelledby="layouts-heading">
-      <div className="layouts-head">
-        <h2 id="layouts-heading" className="layouts-heading">
-          {texts.layouts.heading}
-        </h2>
-        <p className="layouts-hint">{texts.layouts.hint}</p>
-      </div>
-      {groups.map((group) => (
-        <div className="layout-group" key={group.part ?? ""}>
-          {group.part && <h3 className="layout-part">{group.part}</h3>}
-          {group.tables.map((table) => (
-            <Band
-              key={table.id}
-              table={table}
-              onOpen={open}
-              bandRef={(element) => {
-                if (element) bands.current.set(table.id, element);
-                else bands.current.delete(table.id);
-              }}
-            />
-          ))}
-        </div>
-      ))}
-    </section>
+    <Section className="layouts" heading={texts.layouts.heading} hint={texts.layouts.hint}>
+      {groups.map((group) => {
+        const tables = group.tables.map((table) => (
+          <Band
+            key={table.id}
+            table={table}
+            onOpen={open}
+            bandRef={(element) => {
+              if (element) bands.current.set(table.id, element);
+              else bands.current.delete(table.id);
+            }}
+          />
+        ));
+        return group.part ? (
+          <Section className="layout-group" key={group.part} heading={group.part} headingClassName="layout-part">
+            {tables}
+          </Section>
+        ) : (
+          <div className="layout-group" key="">
+            {tables}
+          </div>
+        );
+      })}
+    </Section>
   );
 }
 
@@ -85,14 +87,8 @@ interface FieldProps {
 function Field({ tableId, piece, shaded, wordBreaks, onOpen }: FieldProps) {
   const { field } = piece;
   const id = `${tableId} ${field.name} ${piece.row}`;
-  const show = (element: HTMLElement) =>
-    showHovered({
-      id,
-      title: field.name,
-      html: fieldHtml(field, texts.layouts),
-      rect: element.getBoundingClientRect(),
-    });
-  const hide = () => hideHovered(id);
+  const opens = field.opens;
+  const hint = hintTrigger({ id, title: field.name, html: fieldHtml(field, texts.layouts) }, !opens);
   const style = { gridRow: piece.row + 1, gridColumn: `${piece.column + 1} / span ${piece.columns}` };
   const className = [
     "field",
@@ -119,21 +115,15 @@ function Field({ tableId, piece, shaded, wordBreaks, onOpen }: FieldProps) {
               </Fragment>
             ))
           : field.name}
-        {field.opens && <span aria-hidden> ▸</span>}
+        {field.opens && <Decor> ▸</Decor>}
       </span>
       <span className="field-size">{piece.shrunk ? fill(texts.layouts.shrunk, { size: field.size }) : field.size}</span>
+      {!piece.continued && field.meaning && <HiddenText>{field.meaning.replaceAll("`", "")}</HiddenText>}
     </>
   );
-  const handlers = {
-    onMouseEnter: (event: { currentTarget: HTMLElement }) => show(event.currentTarget),
-    onMouseLeave: hide,
-    onFocus: (event: { currentTarget: HTMLElement }) => show(event.currentTarget),
-    onBlur: hide,
-  };
-  const opens = field.opens;
   if (!opens) {
     return (
-      <div className={className} style={style} {...handlers}>
+      <div className={className} style={style} {...hint.props}>
         {body}
       </div>
     );
@@ -143,9 +133,9 @@ function Field({ tableId, piece, shaded, wordBreaks, onOpen }: FieldProps) {
       type="button"
       className={className}
       style={style}
-      {...handlers}
+      {...hint.props}
       onClick={(event) => {
-        hide();
+        hint.hide();
         onOpen(event.currentTarget, opens);
       }}
     >

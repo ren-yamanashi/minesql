@@ -1,5 +1,8 @@
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import type { RelationContent } from "../../site/relations.ts";
+import { Button } from "../ui/button.tsx";
+import { scrollBehavior } from "../ui/motion.ts";
+import { Section } from "../ui/section.tsx";
 import { ClassDiagram } from "./class-diagram.tsx";
 import { JourneyMap } from "./journey-map.tsx";
 import { MainFlow } from "./main-flow.tsx";
@@ -7,7 +10,7 @@ import { Frame, Shown, Why } from "./relation-parts.tsx";
 import { LinksContext } from "./spec-markdown.tsx";
 
 const scrollTo = (anchor: string) =>
-  document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById(anchor)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
 
 /**
  * The page of a relation, in the order of what it answers: what it is for and why, where it is in the whole, what is
@@ -22,7 +25,7 @@ export function RelationPage({ relation, onOpenOverview }: { relation: RelationC
       <div className="relation-card">
         <p className="relation-purpose">{parts.purpose}</p>
         <Why why={parts.why} />
-        <Part id="relation-journey" heading={parts.journey.heading}>
+        <Section className="relation-part" heading={parts.journey.heading} headingClassName="relation-part-heading">
           <div className="relation-journey beside">
             <figure className="relation-map">
               <JourneyMap viewId={parts.journey.mapView} label={parts.journey.map} onOpen={onOpenOverview} />
@@ -30,8 +33,8 @@ export function RelationPage({ relation, onOpenOverview }: { relation: RelationC
             </figure>
             <Shown shown={parts.journey.layers} aside />
           </div>
-        </Part>
-        <Part id="relation-inside" heading={parts.inside.heading}>
+        </Section>
+        <Section className="relation-part" heading={parts.inside.heading} headingClassName="relation-part-heading">
           <MainFlow
             flow={flow}
             onGo={() => {
@@ -40,8 +43,8 @@ export function RelationPage({ relation, onOpenOverview }: { relation: RelationC
             }}
           />
           <Frame frame={frame} />
-        </Part>
-        <Part id="relation-details" heading={parts.details.heading}>
+        </Section>
+        <Section className="relation-part" heading={parts.details.heading} headingClassName="relation-part-heading">
           {parts.details.sections.map((shown) => (
             <Shown
               key={shown.id}
@@ -49,41 +52,32 @@ export function RelationPage({ relation, onOpenOverview }: { relation: RelationC
               lead={
                 cameFromFlow &&
                 shown.anchor === flow.next.anchor && (
-                  <button
-                    type="button"
-                    className="flow-button relation-back"
+                  <Button
+                    className="relation-back"
                     onClick={() => {
                       setCameFromFlow(false);
                       scrollTo(flow.anchor);
                     }}
                   >
                     {flow.next.back}
-                  </button>
+                  </Button>
                 )
               }
             />
           ))}
-          <div className="relation-part-section">
-            <h3 className="relation-section-heading">{classes.heading}</h3>
+          <Section
+            className="relation-part-section"
+            heading={classes.heading}
+            headingClassName="relation-section-heading"
+          >
             <p className="relation-hint">{classes.hint}</p>
             {classes.diagrams.map((diagram) => (
               <ClassDiagram key={diagram.id} diagram={diagram} />
             ))}
-          </div>
+          </Section>
           <Shown shown={parts.details.notes} />
-        </Part>
+        </Section>
       </div>
     </LinksContext>
-  );
-}
-
-function Part({ id, heading, children }: { id: string; heading: string; children: ReactNode }) {
-  return (
-    <section className="relation-part" aria-labelledby={id}>
-      <h2 id={id} className="relation-part-heading">
-        {heading}
-      </h2>
-      {children}
-    </section>
   );
 }

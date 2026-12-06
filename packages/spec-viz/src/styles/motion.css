@@ -1,0 +1,31 @@
+/*
+ * The motion tokens, and the one place that switches them: with prefers-reduced-motion, nothing moves on its own.
+ * `--motion-flight`, `--motion-autoplay` and `--motion-scroll` are read by the scripts (src/ui/motion.ts).
+ */
+:root {
+  --motion-quick: 120ms;
+  --motion-drawer: 200ms;
+  --motion-card: 300ms;
+  --motion-note: 350ms;
+  --motion-page: 400ms;
+  --motion-flight: 700ms;
+  --motion-along: 600ms;
+  --motion-along-slow: 1200ms;
+  --motion-autoplay: on;
+  --motion-scroll: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-quick: 0ms;
+    --motion-drawer: 0ms;
+    --motion-card: 0ms;
+    --motion-note: 0ms;
+    --motion-page: 0ms;
+    --motion-flight: 0ms;
+    --motion-along: 0ms;
+    --motion-along-slow: 0ms;
+    --motion-autoplay: off;
+    --motion-scroll: auto;
+  }
+}

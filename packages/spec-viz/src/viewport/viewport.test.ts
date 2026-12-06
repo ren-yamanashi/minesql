@@ -4,10 +4,14 @@ import { type Viewport, viewportAt, viewportStarts } from "./viewport.ts";
 
 const stylesDir = new URL("../styles/", import.meta.url);
 
-/** The files that may switch the layout with the screen's width: the tokens, the frame of the page, and the parts laid side by side. */
-const widthSwitches = ["viewport.css", "chrome.css", "beside.css"];
+/**
+ * The files of styles/ that may switch the layout with the screen's width: the tokens, and the parts laid side by side.
+ * The frame's drawer switches it in the stylesheet of its shared part (drawerSheet).
+ */
+const widthSwitches = ["viewport.css", "beside.css"];
+const drawerSheet = new URL("../ui/drawer.css", import.meta.url);
 /** The files of the tokens, where the sizes are written in px. */
-const tokenFiles = ["base.css", "colors.css", "viewport.css"];
+const tokenFiles = ["base.css", "colors.css", "viewport.css", "focus.css"];
 /** The most px values each other style sheet may write; the sizes added since are tokens. */
 const pxCeilings: Record<string, number> = {
   "chrome.css": 25,
@@ -79,7 +83,9 @@ describe("the @media of the screen's width", () => {
     const starts: number[] = Object.values(viewportStarts);
 
     // WHEN
-    const widths = styleSheets().flatMap(({ css }) => mediaWidths(css));
+    const widths = [...styleSheets(), { css: readFileSync(drawerSheet, "utf8") }].flatMap(({ css }) =>
+      mediaWidths(css),
+    );
 
     // THEN
     expect(widths.length).toBeGreaterThan(0);

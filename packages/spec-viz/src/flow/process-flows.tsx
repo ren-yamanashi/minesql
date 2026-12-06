@@ -2,6 +2,7 @@ import texts from "virtual:ui-texts";
 import type { MainFlow, PageFlowGroup } from "../../site/flows.ts";
 import type { LayoutGroup, LayoutTable } from "../../site/layouts.ts";
 import { SequencePlayer } from "../sequence/sequence-player.tsx";
+import { Section } from "../ui/section.tsx";
 import { FlowPlayer } from "./flow-player.tsx";
 
 interface ProcessFlowsProps {
@@ -18,49 +19,42 @@ interface ProcessFlowsProps {
 export function ProcessFlows({ groups, main, layouts }: ProcessFlowsProps) {
   const tables = layouts.flatMap((group) => group.tables);
   return (
-    <section className="flows" aria-labelledby="flows-heading">
-      <div className="flows-head">
-        <h2 id="flows-heading" className="flows-heading">
-          {texts.flows.heading}
-        </h2>
-        <p className="flows-hint">{texts.flows.hint}</p>
-      </div>
+    <Section className="flows" heading={texts.flows.heading} hint={texts.flows.hint}>
       {main ? (
         <>
-          <div className="flow-stage flow-stage-main">
-            <h3 className="flow-stage-heading">{main.heading}</h3>
-            <Group group={main.group} tables={tables} level="h4" />
-          </div>
+          <Section className="flow-stage flow-stage-main" heading={main.heading} headingClassName="flow-stage-heading">
+            <Group group={main.group} tables={tables} />
+          </Section>
           {groups.length > 0 && (
-            <div className="flow-stage">
-              <h3 className="flow-stage-heading">{main.restHeading}</h3>
+            <Section className="flow-stage" heading={main.restHeading} headingClassName="flow-stage-heading">
               {groups.map((group) => (
-                <Group key={group.part ?? ""} group={group} tables={tables} level="h4" />
+                <Group key={group.part ?? ""} group={group} tables={tables} />
               ))}
-            </div>
+            </Section>
           )}
         </>
       ) : (
-        groups.map((group) => <Group key={group.part ?? ""} group={group} tables={tables} level="h3" />)
+        groups.map((group) => <Group key={group.part ?? ""} group={group} tables={tables} />)
       )}
-    </section>
+    </Section>
   );
 }
 
-function Group({ group, tables, level }: { group: PageFlowGroup; tables: LayoutTable[]; level: "h3" | "h4" }) {
-  const Heading = level;
-  return (
-    <div className="flow-group">
-      {group.part && <Heading className="flow-part">{group.part}</Heading>}
-      {[
-        ...group.flows.map((flow) => ({ at: flow.at, node: <FlowPlayer key={flow.id} flow={flow} /> })),
-        ...(group.sequences ?? []).map((sequence) => ({
-          at: sequence.at,
-          node: <SequencePlayer key={sequence.id} sequence={sequence} tables={tables} />,
-        })),
-      ]
-        .sort((a, b) => a.at - b.at)
-        .map((diagram) => diagram.node)}
-    </div>
+function Group({ group, tables }: { group: PageFlowGroup; tables: LayoutTable[] }) {
+  const diagrams = [
+    ...group.flows.map((flow) => ({ at: flow.at, node: <FlowPlayer key={flow.id} flow={flow} /> })),
+    ...(group.sequences ?? []).map((sequence) => ({
+      at: sequence.at,
+      node: <SequencePlayer key={sequence.id} sequence={sequence} tables={tables} />,
+    })),
+  ]
+    .sort((a, b) => a.at - b.at)
+    .map((diagram) => diagram.node);
+  return group.part ? (
+    <Section className="flow-group" heading={group.part} headingClassName="flow-part">
+      {diagrams}
+    </Section>
+  ) : (
+    <div className="flow-group">{diagrams}</div>
   );
 }
