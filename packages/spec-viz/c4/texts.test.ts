@@ -57,7 +57,7 @@ const texts: Record<string, PageTexts> = {
 };
 
 describe("generatedTexts", () => {
-  it("ビューごとに、ビューでの要素の説明と関係の名前を返し、ないものは空にする", () => {
+  it("returns, for each view, the descriptions of the elements and the names of the relations in the view, empty when there are none", () => {
     // GIVEN: output(Record<string, PageTexts>)
     const expected: Record<string, PageTexts> = {
       index: {
@@ -79,7 +79,7 @@ describe("generatedTexts", () => {
 });
 
 describe("applyTexts", () => {
-  it("要素の説明と関係の名前を、ページごとの文言に置き換え、空の文言では何も描かない", () => {
+  it("replaces the descriptions of the elements and the names of the relations with the texts of each page, and draws nothing for an empty text", () => {
     // WHEN
     const result = applyTexts(model, texts);
 
@@ -92,7 +92,7 @@ describe("applyTexts", () => {
     ]);
   });
 
-  it("文言のない要素や関係、仕様書にない要素や関係やページがあれば、すべて挙げて例外を投げる", () => {
+  it("throws listing all elements and relations without texts, and all elements, relations and pages not in the specification", () => {
     // GIVEN: input(Record<string, PageTexts>)
     const input: Record<string, PageTexts> = {
       index: {
@@ -117,8 +117,8 @@ describe("applyTexts", () => {
   });
 });
 
-describe("ページでの名前", () => {
-  it("applyTexts は、文言の titles にある要素を、そのページのビューでその名前で描く", () => {
+describe("the names on a page", () => {
+  it("applyTexts draws the elements in the titles of the texts with those names in the page's view", () => {
     // GIVEN: input(Record<string, PageTexts>)
     const input: Record<string, PageTexts> = {
       ...texts,
@@ -141,7 +141,7 @@ describe("ページでの名前", () => {
     });
   });
 
-  it("applyTexts は、ページのビューにない要素の名前があれば例外を投げる", () => {
+  it("applyTexts throws when a name is given to an element not in the page's view", () => {
     // GIVEN: input(Record<string, PageTexts>)
     const input: Record<string, PageTexts> = {
       ...texts,
@@ -154,7 +154,7 @@ describe("ページでの名前", () => {
   });
 });
 
-describe("ページに 2 つ以上のビューがあるとき", () => {
+describe("when a page has two or more views", () => {
   const paged: C4Model = {
     ...model,
     relations: [
@@ -180,7 +180,7 @@ describe("ページに 2 つ以上のビューがあるとき", () => {
     ],
   };
 
-  it("generatedTexts は、ページのビューの要素と関係を 1 つのページの文言にまとめる", () => {
+  it("generatedTexts joins the elements and relations of the page's views into the texts of one page", () => {
     // GIVEN: output(PageTexts)
     const expected: PageTexts = {
       elements: { "server.session": "セッションの説明", "server.engine": "永続化する", server: "" },
@@ -195,7 +195,7 @@ describe("ページに 2 つ以上のビューがあるとき", () => {
     expect(result["session"]).toEqual(expected);
   });
 
-  it("applyTexts は、どのビューもページの文言で描き、両方のビューにある要素に同じ説明を付ける", () => {
+  it("applyTexts draws every view with the page's texts, giving an element in both views the same description", () => {
     // GIVEN: input(Record<string, PageTexts>)
     const input: Record<string, PageTexts> = {
       index: texts["index"] ?? { elements: {}, relations: {} },
@@ -218,7 +218,7 @@ describe("ページに 2 つ以上のビューがあるとき", () => {
     expect(result.views[1]?.include[1]).toEqual({ fqn: "server.engine", description: "構成図での説明" });
   });
 
-  it("applyTexts は、ページの文言に 2 つ目のビューの要素や関係がなければ例外を投げる", () => {
+  it("applyTexts throws when the page's texts lack an element or relation of the second view", () => {
     // GIVEN: input(Record<string, PageTexts>)
     const input: Record<string, PageTexts> = {
       index: texts["index"] ?? { elements: {}, relations: {} },

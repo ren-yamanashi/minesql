@@ -3,7 +3,7 @@ import { parseDrawnFlowchart, parseFlowchart } from "./flowchart.ts";
 import type { Flowchart } from "./types.ts";
 
 describe("parseFlowchart", () => {
-  it("頂点を形とともに、矢印をラベルとともに、subgraph を中の要素とともに読む", async () => {
+  it("reads vertices with their shapes, arrows with their labels, and subgraphs with the elements inside", async () => {
     // GIVEN: input(string)
     const source: string = [
       "flowchart LR",
@@ -40,7 +40,7 @@ describe("parseFlowchart", () => {
     expect(result).toEqual(expected);
   });
 
-  it("TD を上から下として読む", async () => {
+  it("reads TD as top to bottom", async () => {
     // WHEN
     const result = await parseFlowchart('flowchart TD\n    A["a"]');
 
@@ -48,7 +48,7 @@ describe("parseFlowchart", () => {
     expect(result.direction).toBe("TB");
   });
 
-  it("ブラウザのグローバル変数を残さない", async () => {
+  it("leaves no browser globals behind", async () => {
     // WHEN
     await parseFlowchart('flowchart TD\n    A["a"]');
 
@@ -57,7 +57,7 @@ describe("parseFlowchart", () => {
     expect("document" in globalThis).toBe(false);
   });
 
-  it("mermaid が読めない文を拒む", async () => {
+  it("rejects text mermaid cannot read", async () => {
     // WHEN
     // THEN
     await expect(parseFlowchart("flowchart TD\n    A[")).rejects.toThrow();
@@ -65,7 +65,7 @@ describe("parseFlowchart", () => {
 });
 
 describe("parseDrawnFlowchart", () => {
-  it("矢印ごとに、mermaid が描く矢印の ID を矢印の順に読む", async () => {
+  it("reads, for each arrow, the ID of the arrow mermaid draws, in the order of the arrows", async () => {
     // GIVEN: input(string)
     const source: string = ["flowchart TD", "    A --> B", '    A -- "もう 1 本" --> B', "    B --> B"].join("\n");
 

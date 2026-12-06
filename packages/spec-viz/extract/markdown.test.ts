@@ -19,7 +19,7 @@ describe("section", () => {
     "\n",
   );
 
-  it("次の 2 段目の見出しまでのノードを返し、コードの中の見出しは見出しとみなさない", () => {
+  it("returns the nodes up to the next second-level heading, not taking headings in code as headings", () => {
     // WHEN
     const result = section(parseMarkdown(doc), "A");
 
@@ -27,7 +27,7 @@ describe("section", () => {
     expect(result?.map((node) => node.type)).toEqual(["paragraph", "code", "heading", "paragraph"]);
   });
 
-  it("最後の節では終わりまでのノードを返す", () => {
+  it("returns the nodes up to the end for the last section", () => {
     // WHEN
     const result = section(parseMarkdown(doc), "B");
 
@@ -35,7 +35,7 @@ describe("section", () => {
     expect(result?.map((node) => node.type)).toEqual(["paragraph"]);
   });
 
-  it("その節がなければ undefined を返す", () => {
+  it("returns undefined when there is no such section", () => {
     // WHEN
     // THEN
     expect(section(parseMarkdown(doc), "C")).toBeUndefined();
@@ -43,7 +43,7 @@ describe("section", () => {
 });
 
 describe("beforeSubsections", () => {
-  it("最初の ### の見出しの前で切る", () => {
+  it("cuts before the first ### heading", () => {
     // GIVEN: input(RootContent[])
     const nodes: RootContent[] = nodesOf("x\n\n```\n### in fence\n```\n\n### Sub\n\ny");
 
@@ -56,7 +56,7 @@ describe("beforeSubsections", () => {
 });
 
 describe("subsections", () => {
-  it("### の見出しごとに、見出しの文字と次の ### までのノードを返し、最初の ### の前は含めない", () => {
+  it("returns, for each ### heading, its text and the nodes up to the next ###, leaving out what comes before the first ###", () => {
     // GIVEN: input(RootContent[])
     const nodes: RootContent[] = nodesOf("x\n\n### A `a`\n\na1\n\n#### A 1\n\na2\n\n### B\n\nb1");
 
@@ -72,7 +72,7 @@ describe("subsections", () => {
 });
 
 describe("mermaidBlocks", () => {
-  it("mermaid のコードだけを返す", () => {
+  it("returns only the mermaid code", () => {
     // GIVEN: input(RootContent[])
     const nodes: RootContent[] = nodesOf("```text\nA\n```\n\n```mermaid\nflowchart TD\n  A --> B\n```");
 
@@ -85,7 +85,7 @@ describe("mermaidBlocks", () => {
 });
 
 describe("topLevelItems", () => {
-  it("最上位の `名前: 説明` の項目を、最初のコロンで分けて返す", () => {
+  it("returns the top-level `name: description` items, split at the first colon", () => {
     // GIVEN: input(RootContent[])
     const nodes: RootContent[] = nodesOf(
       [
@@ -113,7 +113,7 @@ describe("topLevelItems", () => {
     expect(result).toEqual(expected);
   });
 
-  it("番号付きの一覧は読まない", () => {
+  it("does not read numbered lists", () => {
     // GIVEN: input(RootContent[])
     const nodes: RootContent[] = nodesOf("1. a: b");
 
@@ -124,7 +124,7 @@ describe("topLevelItems", () => {
 });
 
 describe("inlineMarkdown", () => {
-  it("コードはそのまま、リンクは文字に、改行は改行文字にする", () => {
+  it("keeps code as it is, and turns links into their text and line breaks into newline characters", () => {
     // GIVEN: input(RootContent[])
     const [paragraph]: RootContent[] = nodesOf("see [x](../a.md) and `y`<br/>next");
 
@@ -137,7 +137,7 @@ describe("inlineMarkdown", () => {
 });
 
 describe("tableRows", () => {
-  it("最初の表の本体の行のセルを返す", () => {
+  it("returns the cells of the body rows of the first table", () => {
     // GIVEN: input(RootContent[])
     const nodes: RootContent[] = nodesOf("text\n\n| a | b |\n| --- | --- |\n| 1 | `2/` |\n| 3 | [4](./4/) |");
 

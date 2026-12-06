@@ -3,7 +3,7 @@ import type { Flowchart, TitledFlowchart } from "./types.ts";
 import { partDescription, partDiagramErrors, partRelationSources, type StoragePart, storageParts } from "./storage.ts";
 
 describe("storageParts", () => {
-  it("仕様の節の番号付きの一覧を読む", () => {
+  it("reads the numbered list of the 仕様 section", () => {
     // GIVEN: input(string)
     const readme: string = [
       "# ストレージエンジン",
@@ -29,7 +29,7 @@ describe("storageParts", () => {
 });
 
 describe("partDescription", () => {
-  it("文書の一覧より前の段落と箇条書きを、入れ子を保った Markdown で返す", () => {
+  it("returns the paragraphs and bullet lists before the list of documents as Markdown, keeping the nesting", () => {
     // GIVEN: input(string)
     const readme: string = [
       "# 起動",
@@ -51,7 +51,7 @@ describe("partDescription", () => {
     expect(result).toBe("起動の手順を書く (redo を参照)\n- 起動: 判定する\n  - 直す");
   });
 
-  it("節が文書の一覧から始まれば空を返す", () => {
+  it("returns empty when the section begins with the list of documents", () => {
     // WHEN
     // THEN
     expect(partDescription("# 境界\n## 仕様\n\n1. 論理モデル: [a.md](./a.md)")).toBe("");
@@ -59,7 +59,7 @@ describe("partDescription", () => {
 });
 
 describe("partRelationSources", () => {
-  it("部品の関連の節の小見出しごとに、見出しと最初の mermaid を返し、mermaid のない小見出しは除く", () => {
+  it("returns, for each subheading of the 部品の関連 section, the heading and its first mermaid, leaving out subheadings without mermaid", () => {
     // GIVEN: input(string)
     const readme: string = [
       "# ストレージエンジン",
@@ -107,7 +107,7 @@ describe("partDiagramErrors", () => {
   });
   const parts = [{ name: "バッファプール" }, { name: "redo ログ" }, { name: "DDL" }];
 
-  it("どの頂点も一覧の部品で、どの部品もどれかの図にあれば、何も返さない", () => {
+  it("returns nothing when every vertex is a listed part and every part is in some diagram", () => {
     // GIVEN: input(TitledFlowchart[])
     const diagrams: TitledFlowchart[] = [
       { title: "1 つ目", flowchart: flowchart(["バッファプール", "redo ログ"]) },
@@ -119,7 +119,7 @@ describe("partDiagramErrors", () => {
     expect(partDiagramErrors(parts, diagrams)).toEqual([]);
   });
 
-  it("一覧にない頂点と、どの図にもない部品を、すべて挙げる", () => {
+  it("lists all vertices not in the list and all parts in no diagram", () => {
     // GIVEN: input(TitledFlowchart[])
     const diagrams: TitledFlowchart[] = [
       { title: "1 つ目", flowchart: flowchart(["バッファプール", "ページクリーナー"]) },

@@ -24,7 +24,7 @@ const model: C4Model = {
 };
 
 describe("orientViews", () => {
-  it("入口が 1 つに決まらない図を、横長の枠では左から右へ並べる", async () => {
+  it("lays out a diagram without a single entry from left to right in a wide frame", async () => {
     // GIVEN: input(C4Model)
     const input: C4Model = {
       ...model,
@@ -38,7 +38,7 @@ describe("orientViews", () => {
     expect(result.views.map((view) => view.direction)).toEqual(["TB", "LR"]);
   });
 
-  it("入口が 1 つに決まらない図で、図の向きの方が枠に合えば、図の向きのままにする", async () => {
+  it("keeps the diagram's direction for a diagram without a single entry when that direction fits the frame better", async () => {
     // GIVEN: input(C4Model)
     const input: C4Model = {
       ...model,
@@ -52,7 +52,7 @@ describe("orientViews", () => {
     expect(result.views.map((view) => view.direction)).toEqual(["TB", "TB"]);
   });
 
-  it("全体像と入口が 1 つの図は、枠によらず上から下へ並べる", async () => {
+  it("lays out the overview and a diagram with a single entry from top to bottom, whatever the frame", async () => {
     // GIVEN: input(C4Model)
     const input: C4Model = { ...model, views: model.views.map((view) => ({ ...view, direction: "LR" })) };
 
@@ -63,7 +63,7 @@ describe("orientViews", () => {
     expect(result.views.map((view) => view.direction)).toEqual(["TB", "TB"]);
   });
 
-  it("向きのほかは変えない", async () => {
+  it("changes nothing but the direction", async () => {
     // WHEN
     const result = await orientViews(model, 3);
 
@@ -73,7 +73,7 @@ describe("orientViews", () => {
 });
 
 describe("entryOf", () => {
-  it("ビューの関係が始まり、どの関係も終わらない要素が 1 つなら、その要素を返す", () => {
+  it("returns the element when exactly one element starts relations of the view and ends none", () => {
     // GIVEN: input(C4View)
     const view: C4View = chainView("m", "v_m");
 
@@ -82,7 +82,7 @@ describe("entryOf", () => {
     expect(entryOf(model, view)).toBe("a");
   });
 
-  it("そのような要素が 2 つ以上あれば undefined を返す", () => {
+  it("returns undefined when two or more such elements exist", () => {
     // GIVEN: input(C4Model)
     const input: C4Model = {
       ...model,
@@ -97,7 +97,7 @@ describe("entryOf", () => {
     expect(entryOf(input, view)).toBeUndefined();
   });
 
-  it("関係が輪になっていて、そのような要素がなければ undefined を返す", () => {
+  it("returns undefined when the relations form a cycle and no such element exists", () => {
     // GIVEN: input(C4Model)
     const input: C4Model = {
       ...model,

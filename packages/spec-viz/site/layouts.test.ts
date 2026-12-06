@@ -31,7 +31,7 @@ const groups: TableGroup[] = [
 const texts: Record<string, TableTexts> = generatedTableTexts(groups);
 
 describe("generatedTableTexts", () => {
-  it("表ごとに、仕様書の名前と欄の意味を書き出す", () => {
+  it("writes out, for each table, its name and the meanings of its fields in the specification", () => {
     // WHEN
     const result = generatedTableTexts(groups);
 
@@ -42,7 +42,7 @@ describe("generatedTableTexts", () => {
 });
 
 describe("generatedUndrawn", () => {
-  it("描けない表ごとに、読めなかった理由を書き出す", () => {
+  it("writes out, for each table that cannot be drawn, why it could not be read", () => {
     // GIVEN: input(TableGroup[])
     const withUnread: TableGroup[] = [
       ...groups,
@@ -58,7 +58,7 @@ describe("generatedUndrawn", () => {
 });
 
 describe("pageLayouts", () => {
-  it("下の表と、欄と同じ名前の表を開く欄にし、大きさが数の欄はバイト数を持つ", () => {
+  it("makes fields open the table below and the table of the same name, and gives a field sized by a number its byte count", () => {
     // GIVEN: output(LayoutGroup)
     const expected: LayoutGroup = {
       part: "ページ",
@@ -87,7 +87,7 @@ describe("pageLayouts", () => {
     expect(result[0]).toEqual(expected);
   });
 
-  it("文言の名前と意味を使い、文言が開くと書いた表を開く", () => {
+  it("uses the names and meanings of the texts, and opens the tables the texts say a field opens", () => {
     // GIVEN: input(Record<string, TableTexts>)
     const edited: Record<string, TableTexts> = {
       ...texts,
@@ -107,7 +107,7 @@ describe("pageLayouts", () => {
     expect(table?.fields[2]).toMatchObject({ meaning: "積む", opens: "p.md#2" });
   });
 
-  it("文言と仕様書の表や欄がずれていれば、ずれをすべて並べて例外を投げる", () => {
+  it("throws listing all drifts when the tables or fields of the texts and the specification disagree", () => {
     // GIVEN: input(Record<string, TableTexts>)
     const edited: Record<string, TableTexts> = {
       "p.md#1": {
@@ -134,7 +134,7 @@ describe("pageLayouts", () => {
     );
   });
 
-  it("描けない表は、描かない表に理由つきで書いてあれば出さず、描ける表のない群も出さない", () => {
+  it("leaves out a table that cannot be drawn when undrawn lists it with a reason, and a group without a table that can be drawn", () => {
     // GIVEN: input(TableGroup[])
     const withUnread: TableGroup[] = [
       ...groups,
@@ -148,7 +148,7 @@ describe("pageLayouts", () => {
     expect(result.map((group) => group.part)).toEqual(["ページ", "undo"]);
   });
 
-  it("描けない表が描かない表になく、描かない表に描ける表や仕様書にない表があれば、すべて並べて例外を投げる", () => {
+  it("throws listing all tables that cannot be drawn but are not in undrawn, and all tables in undrawn that can be drawn or are not in the specification", () => {
     // GIVEN: input(TableGroup[])
     const withUnread: TableGroup[] = [
       ...groups,
@@ -170,7 +170,7 @@ describe("pageLayouts", () => {
     );
   });
 
-  it("同じ名前の表が 2 つあれば、名前では開く表を決めない", () => {
+  it("does not choose the table to open by name when two tables have the same name", () => {
     // GIVEN: input(TableGroup[])
     const twice: TableGroup[] = [
       ...groups,

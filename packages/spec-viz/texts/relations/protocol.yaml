@@ -1,8 +1,8 @@
 relation: client <-> server.conn
-hint: 全体像のクライアントとコネクションハンドラーの間の線の仕様です
+hint: The specification of the line between クライアント and コネクションハンドラー in 全体像.
 purpose: クライアントとサーバーが交わす言葉。どのメッセージがどの順で行き来するかと、メッセージがどんな形をしているかを見せる。この約束があるから、MySQL Shell のような既存のクライアントがそのまま MineSQL と話せる
 why:
-  heading: なぜ X Protocol か
+  heading: Why X Protocol
   features: 001_protocol/x_protocol.md#主な特徴
   comparison:
     section: 001_protocol/x_protocol.md#classic protocol (Client/Server プロトコル) との違い
@@ -24,18 +24,18 @@ why:
         - ハンドシェイクのパケットの中で、capability の交換と認証を一続きに行う
         - 決まっているのは `ServerHello` の Notice だけ。capability、TLS、認証はそれぞれ独立したメッセージで、要るものだけを送る
 journey:
-  heading: 全体の中の位置
-  map: 全体像の中のプロトコルの線。クリックすると全体像に移ります
+  heading: Where it sits
+  map: The line of the protocol in 全体像. Click it to move to 全体像.
   rest:
     element: server.dispatcher
     title: コマンドディスパッチャ以降
   layers:
     section: 001_protocol/x_protocol.md#X Protocol / X Plugin / X DevAPI の関係
 inside:
-  heading: 中はどうなっているか
+  heading: What is inside
   flow:
-    heading: 主な流れ
-    hint: 再生すると、メッセージが送り手から受け手へ動きます。各段階に入ると、横にその段階の説明が出ます
+    heading: Main flow
+    hint: Play to move each message from its sender to its receiver. When the playback enters a step, the description of the step appears beside it.
     section: 001_protocol/communication_flow.md#全体像
     steps:
       1. 接続確立: クライアントが X Protocol 用のポート (デフォルトで 33060) につなぐ。サーバーは、クライアントのメッセージを待たずに `ServerHello` の Notice を送る
@@ -46,14 +46,14 @@ inside:
     next:
       step: 4. コマンドフェーズ
       section: 001_protocol/communication_flow.md#SQL 実行の流れ
-      go: SQL 実行の流れを見る ▾
-      back: ▴ 1 つの接続の流れのコマンドフェーズに戻る
+      go: Show SQL 実行の流れ ▾
+      back: ▴ Back to コマンドフェーズ in 1 つの接続の流れ
   frame:
     heading: フレームの形
     section: 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
     beside: 001_protocol/x_protocol.md#フレームの例
 details:
-  heading: 細部
+  heading: Details
   sections:
     - section: 001_protocol/communication_flow.md#SQL 実行の流れ
       messages:
@@ -64,7 +64,7 @@ details:
     - section: 001_protocol/x_protocol.md#汎用データ型
   classes:
     heading: メッセージの構造
-    hint: 仕様書のクラス図をそのまま描いています
+    hint: Drawn as the class diagrams of the specification are.
     titles:
       001_protocol/reference/message_spec.md#capability ネゴシエーション: capability ネゴシエーションのメッセージ
       001_protocol/reference/message_spec.md#認証 (セッション確立): 認証のメッセージ
@@ -72,7 +72,7 @@ details:
       001_protocol/reference/message_spec.md#エラー (Mysqlx.Error): エラー (Mysqlx.Error)
   notes:
     section: 001_protocol/x_protocol.md#概要
-    heading: 補足 — X Protocol の概要
+    heading: Notes — X Protocol の概要
 sequences:
   001_protocol/communication_flow.md#全体像: 1 つの接続の流れ
   001_protocol/communication_flow.md#SQL 実行の流れ: SQL 実行の流れ

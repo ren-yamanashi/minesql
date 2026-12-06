@@ -38,7 +38,7 @@ const modules: ModuleSpec[] = [
 ];
 
 describe("buildOverview", () => {
-  it("モジュールをコンテナ、ほかの subgraph をシステム、その外の頂点を人にする", () => {
+  it("makes modules containers, the other subgraphs systems, and the vertices outside them persons", () => {
     const registry = new ElementRegistry();
 
     // GIVEN: output(C4Element[])
@@ -76,7 +76,7 @@ describe("buildOverview", () => {
     expect(registry.elements).toEqual(expected);
   });
 
-  it("各モジュールをその要素に対応づける", () => {
+  it("matches each module to its element", () => {
     // GIVEN: output([string, string][])
     const expected: [string, string][] = [
       ["session", "server.session"],
@@ -91,7 +91,7 @@ describe("buildOverview", () => {
     expect([...result.moduleFqns]).toEqual(expected);
   });
 
-  it("判定の矢印をまとめ、クライアントとの往復を 1 本の関係にする", () => {
+  it("joins the arrows of decisions, and makes the round trip with the client one relation", () => {
     // GIVEN: output(C4Relation[])
     const expected: C4Relation[] = [
       {
@@ -118,7 +118,7 @@ describe("buildOverview", () => {
     expect(result.relations).toEqual(expected);
   });
 
-  it("すべての要素を、図の向きの index ビューに含める", () => {
+  it("includes every element in the index view, in the diagram's direction", () => {
     // GIVEN: output(C4View)
     const expected: C4View = {
       id: "index",

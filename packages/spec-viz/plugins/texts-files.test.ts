@@ -8,7 +8,7 @@ import { readTexts, writeNewTexts } from "./texts-files.ts";
 const page: PageTexts = { elements: { server: "サーバー" }, relations: { "a -> b": "読む" } };
 
 describe("writeNewTexts", () => {
-  it("ファイルのないページの文言だけを書き、書いたファイルを返す", () => {
+  it("writes the texts of only the pages without a file, and returns the files it wrote", () => {
     const dir = mkdtempSync(join(tmpdir(), "texts-"));
     writeFileSync(join(dir, "index.yaml"), "elements: {}\n");
 
@@ -25,7 +25,7 @@ describe("writeNewTexts", () => {
 });
 
 describe("readTexts", () => {
-  it("ディレクトリの YAML を、ファイル名をビューの ID にして読む", () => {
+  it("reads the YAML files of the directory, with their file names as view IDs", () => {
     const dir = mkdtempSync(join(tmpdir(), "texts-"));
     writeNewTexts(dir, { index: page });
     writeFileSync(join(dir, "notes.txt"), "");

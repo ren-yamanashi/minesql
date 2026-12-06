@@ -16,7 +16,7 @@ const unusable = () => {
 };
 
 describe("storedScheme", () => {
-  it("残っている配色を返す", () => {
+  it("returns the stored scheme", () => {
     // GIVEN
     const storages = [memoryStorage({ [schemeKey]: "dark" }), memoryStorage({ [schemeKey]: "light" })];
 
@@ -27,7 +27,7 @@ describe("storedScheme", () => {
     expect(result).toEqual(["dark", "light"]);
   });
 
-  it("配色が残っていないとき、または配色でない値のとき、undefined を返す", () => {
+  it("returns undefined when no scheme is stored or the value is not a scheme", () => {
     // GIVEN
     const storages = [memoryStorage(), memoryStorage({ [schemeKey]: "sepia" })];
 
@@ -38,7 +38,7 @@ describe("storedScheme", () => {
     expect(result).toEqual([undefined, undefined]);
   });
 
-  it("ストレージを使えないとき、undefined を返す", () => {
+  it("returns undefined when the storage cannot be used", () => {
     // WHEN
     const result = storedScheme(unusable);
 
@@ -48,7 +48,7 @@ describe("storedScheme", () => {
 });
 
 describe("storeScheme", () => {
-  it("選んだ配色をストレージに残し、storedScheme で読み直せる", () => {
+  it("stores the chosen scheme, which storedScheme reads back", () => {
     // GIVEN
     const storage = memoryStorage();
 
@@ -60,7 +60,7 @@ describe("storeScheme", () => {
     expect(storedScheme(() => storage)).toBe("dark");
   });
 
-  it("ストレージを使えないとき、例外を投げない", () => {
+  it("does not throw when the storage cannot be used", () => {
     // WHEN
     const store = () => storeScheme(unusable, "light");
 
@@ -70,7 +70,7 @@ describe("storeScheme", () => {
 });
 
 describe("shownScheme", () => {
-  it("配色を選んでいないとき、OS の設定に従う", () => {
+  it("follows the OS setting when no scheme is chosen", () => {
     // WHEN
     const result = [shownScheme(undefined, true), shownScheme(undefined, false)];
 
@@ -78,7 +78,7 @@ describe("shownScheme", () => {
     expect(result).toEqual(["dark", "light"]);
   });
 
-  it("配色を選んだとき、OS の設定によらず選んだ配色にする", () => {
+  it("uses the chosen scheme whatever the OS setting", () => {
     // WHEN
     const result = [shownScheme("light", true), shownScheme("dark", false)];
 
@@ -88,7 +88,7 @@ describe("shownScheme", () => {
 });
 
 describe("otherScheme", () => {
-  it("もう一方の配色を返す", () => {
+  it("returns the other scheme", () => {
     // WHEN
     const result = [otherScheme("light"), otherScheme("dark")];
 

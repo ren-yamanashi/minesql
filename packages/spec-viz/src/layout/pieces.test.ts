@@ -19,7 +19,7 @@ const piece = (from: LayoutField, place: Pick<Piece, "row" | "column" | "columns
 });
 
 describe("bandPieces", () => {
-  it("欄を 1 バイト 1 列で並べ、行の終わりで次の行へ折り返す", () => {
+  it("lays out fields one column per byte, wrapping to the next row at the end of a row", () => {
     // GIVEN: input(LayoutField[])
     const [a, b, c] = [field("a", "4"), field("b", "12"), field("c", "2")];
     const fields = [a, b, c];
@@ -38,7 +38,7 @@ describe("bandPieces", () => {
     expect(result).toEqual(expected);
   });
 
-  it("行をまたぐ欄は行の終わりで切り、続きを次の行の先頭に置く", () => {
+  it("cuts a field crossing rows at the end of the row, and puts the rest at the start of the next row", () => {
     // GIVEN: input(LayoutField[])
     const [a, b] = [field("a", "12"), field("b", "8")];
     const fields = [a, b];
@@ -57,7 +57,7 @@ describe("bandPieces", () => {
     expect(result).toEqual(expected);
   });
 
-  it("1 行より大きい欄は 1 行の長さに縮め、1 行ちょうどの欄は縮めない", () => {
+  it("shortens a field larger than a row to a row, and does not shorten a field of exactly one row", () => {
     // GIVEN: input(LayoutField[])
     const [large, row] = [field("データ部", "496"), field("リスト", String(bytesPerRow))];
     const fields = [large, row];
@@ -75,7 +75,7 @@ describe("bandPieces", () => {
     expect(result).toEqual(expected);
   });
 
-  it("大きさが数でない欄は決まった列数を取る", () => {
+  it("gives a field whose size is not a number a fixed number of columns", () => {
     // GIVEN: input(LayoutField[])
     const [type, varying] = [field("型", "1"), field("番号", "可変長")];
     const fields = [type, varying];
@@ -87,7 +87,7 @@ describe("bandPieces", () => {
     expect(result[1]).toEqual(piece(varying, { row: 0, column: 1, columns: textColumns }));
   });
 
-  it("同じバイト数の欄は、どの帯でも同じ列数を取る", () => {
+  it("gives fields of the same byte count the same number of columns in every band", () => {
     // GIVEN: input(LayoutField[][])
     const bands = [[field("a", "4")], [field("可変", "可変"), field("a", "4")], [field("大", "100"), field("a", "4")]];
 
@@ -99,8 +99,8 @@ describe("bandPieces", () => {
   });
 });
 
-describe("bandPieces (1 行のバイト数を指定する)", () => {
-  it("指定したバイト数の行で並べる", () => {
+describe("bandPieces (with the bytes per row given)", () => {
+  it("lays out rows of the given bytes", () => {
     // GIVEN: input(LayoutField[])
     const [a, b] = [field("a", "4"), field("b", "1")];
 
@@ -113,7 +113,7 @@ describe("bandPieces (1 行のバイト数を指定する)", () => {
 });
 
 describe("oneRow", () => {
-  it("欄を 1 行に並べる列数を返し、bytesPerRow を超えない", () => {
+  it("returns the number of columns that fits the fields in one row, not more than bytesPerRow", () => {
     // GIVEN: input(LayoutField[])
     const frame = [field("length", "4"), field("type", "1"), field("payload", "可変")];
     const wide = [field("a", "12"), field("b", "12")];

@@ -61,7 +61,7 @@ function files(dir: string, ending: RegExp): string[] {
 }
 
 describe("colorsIn", () => {
-  it("色の値と配色の切り替えを、行ごとに挙げる", () => {
+  it("lists the color values and the scheme switches by line", () => {
     // GIVEN: input(string)
     const css = [
       "/* white is a word in a comment */",
@@ -93,7 +93,7 @@ describe("colorsIn", () => {
 });
 
 describe("the colors of the site", () => {
-  it(`ページとコンポーネントの CSS は色の値と配色の切り替えを持たず、${colorsFile} のトークンを使う`, () => {
+  it(`the CSS of the pages and components has no color values or scheme switches, and uses the tokens of ${colorsFile}`, () => {
     // GIVEN
     const sheets = files(stylesDir, /\.css$/).filter((path) => relative(stylesDir, path) !== colorsFile);
 
@@ -106,7 +106,7 @@ describe("the colors of the site", () => {
     expect(result).toEqual(Object.fromEntries(sheets.map((path) => [relative(src, path), []])));
   });
 
-  it(`コンポーネントは色の値と配色の切り替えを持たない (配色を選ぶのは ${schemeStore} だけ)`, () => {
+  it(`the components have no color values or scheme switches (only ${schemeStore} chooses the scheme)`, () => {
     // GIVEN
     const scripts = files(src, /\.tsx?$/).filter(
       (path) => !path.endsWith(".test.ts") && relative(src, path) !== schemeStore,

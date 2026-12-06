@@ -12,7 +12,7 @@ const module = (name: string, slug: string): ModuleSpec => ({
 });
 
 describe("sitePages", () => {
-  it("2 つ目からの図を、小見出しの題名と番号付きのビューで、モジュールのページに付ける", () => {
+  it("adds the second and later diagrams to the module's page, with their subheadings as titles and numbered views", () => {
     // GIVEN: input(SpecData)
     const spec: SpecData = {
       entries: [],
@@ -37,7 +37,7 @@ describe("sitePages", () => {
     expect(result[1]?.moreDiagrams).toEqual(expected);
   });
 
-  it("全体像を先頭に、モジュールの表の順で各モジュールのページを slug の path に置く", () => {
+  it("puts the overview first, then the page of each module in the order of the module table, at the path of its slug", () => {
     // GIVEN: input(SpecData)
     const spec: SpecData = {
       entries: [],
@@ -76,7 +76,7 @@ describe("withPageTexts", () => {
     },
   ];
 
-  it("文言に伝えたいことと主な流れがあれば、伝えたいことを付け、主な流れを残りの図と分ける", () => {
+  it("gives the purpose and separates the main flow from the other diagrams when the texts have both", () => {
     // WHEN
     const result = withPageTexts(
       page,
@@ -95,7 +95,7 @@ describe("withPageTexts", () => {
     expect(result.flows?.flatMap((group) => group.flows.map((flow) => flow.id))).toEqual(["c.md#接続"]);
   });
 
-  it("文言に伝えたいことも主な流れもなければ、図を書かれた順のまま付け、伝えたいことを付けない", () => {
+  it("gives the diagrams in the order written and no purpose when the texts have neither", () => {
     // GIVEN: output(SitePage)
     const expected: SitePage = { ...page, flows };
 
@@ -106,7 +106,7 @@ describe("withPageTexts", () => {
     expect(result).toEqual(expected);
   });
 
-  it("図がなければ処理の流れを付けない", () => {
+  it("gives no flows when there is no diagram", () => {
     // WHEN
     const result = withPageTexts(page, undefined, []);
 

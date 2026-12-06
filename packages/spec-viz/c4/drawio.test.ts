@@ -25,7 +25,7 @@ const client = `<mxCell id="2" parent="1" vertex="1" style="shape=actor;" value=
 </mxCell>`;
 
 describe("readDrawio", () => {
-  it("名前で選んだタブの箱を、親をたどった絶対座標と題名 (太字の部分、または中の文字のセル) で読む", () => {
+  it("reads the boxes of the tab chosen by name, with absolute coordinates through their parents and titles (the bold part, or the text cell inside)", () => {
     // GIVEN: input(string)
     const xml: string = file(system + element + client);
 
@@ -52,7 +52,7 @@ describe("readDrawio", () => {
     expect(result).toEqual(expected);
   });
 
-  it("線の両端のセル、ラベル、直角かどうか、出口と入口、親の座標を足した折れ点を読む", () => {
+  it("reads a line's end cells, label, whether it is orthogonal, exit and entry, and bend points with the parents' coordinates added", () => {
     // GIVEN: input(string)
     const xml: string = file(
       system +
@@ -89,7 +89,7 @@ describe("readDrawio", () => {
     ]);
   });
 
-  it("箱の外にある文字のセルと、端のない線を、対応づけられないセルとして返す", () => {
+  it("returns text cells outside any box and lines without both ends as cells that cannot be matched", () => {
     // GIVEN: input(string)
     const xml: string = file(
       system +
@@ -104,7 +104,7 @@ describe("readDrawio", () => {
     expect(result.unknown).toEqual(["text 20 'メモ' outside any box", "edge 21 without both ends"]);
   });
 
-  it("名前のタブがなければ例外を投げる", () => {
+  it("throws when there is no tab of the name", () => {
     // GIVEN: input(string)
     const xml: string = file(system);
 
@@ -115,7 +115,7 @@ describe("readDrawio", () => {
 });
 
 describe("drawioTabs", () => {
-  it("タブの名前を並びのとおりに返す", () => {
+  it("returns the names of the tabs in order", () => {
     // GIVEN: input(string)
     const xml: string = file("");
 

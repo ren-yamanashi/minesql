@@ -16,7 +16,7 @@ const specRoot = (files: Record<string, string>) => {
 };
 
 describe("relationSpec", () => {
-  it("ディレクトリと reference/ の文書のシーケンス図と classDiagram を、文書の順に読む", async () => {
+  it("reads the sequence diagrams and classDiagrams of the documents in the directory and in reference/, in the order of the documents", async () => {
     // GIVEN: input(string)
     const root: string = specRoot({
       "001_protocol/README.md": "# X Protocol\n\n1. [流れ](./flow.md)\n",
@@ -37,7 +37,7 @@ describe("relationSpec", () => {
     expect(result.classCount).toBe(1);
   });
 
-  it("読む文書の外にある classDiagram も、仕様書の classDiagram の数に入れる", async () => {
+  it("counts the classDiagrams outside the documents it reads among the classDiagrams of the specification", async () => {
     // GIVEN: input(string)
     const root: string = specRoot({
       "001_protocol/reference/spec.md": mermaid("classDiagram\n    class Ok"),
@@ -52,7 +52,7 @@ describe("relationSpec", () => {
     expect(result.classCount).toBe(2);
   });
 
-  it("README と README が並べる文書を、節とバイトの表とシーケンス図の ID を付けて読む", async () => {
+  it("reads the README and the documents it lists, with the IDs of their sections, byte tables and sequence diagrams", async () => {
     // GIVEN: input(string)
     const root: string = specRoot({
       "001_protocol/README.md": "# X Protocol\n\n## 仕様\n\n1. [流れ](./flow.md)\n",

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { type ComponentSection, componentSection } from "./components.ts";
 
 describe("componentSection", () => {
-  it("最初の小見出しより前の項目と mermaid を返す", () => {
+  it("returns the items and the mermaid before the first subheading", () => {
     // GIVEN: input(string)
     const markdown: string = [
       "# コマンドディスパッチャ",
@@ -35,7 +35,7 @@ describe("componentSection", () => {
     expect(result).toEqual(expected);
   });
 
-  it("節に mermaid がなければ項目だけを返す", () => {
+  it("returns only the items when the section has no mermaid", () => {
     // GIVEN: output(ComponentSection)
     const expected: ComponentSection = { parts: [{ name: "AST", description: "表す" }] };
 
@@ -46,7 +46,7 @@ describe("componentSection", () => {
     expect(result).toEqual(expected);
   });
 
-  it("構成要素の節がなければ undefined を返す", () => {
+  it("returns undefined when there is no 構成要素 section", () => {
     // WHEN
     // THEN
     expect(componentSection("## 概要\n- a: b")).toBeUndefined();

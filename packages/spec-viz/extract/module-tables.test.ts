@@ -22,7 +22,7 @@ const write = (root: string, path: string, text: string) => {
 };
 
 describe("moduleTables", () => {
-  it("モジュールの文書、reference の文書の順に表を集める", () => {
+  it("collects the tables of the module's documents, then of its reference documents", () => {
     const root = mkdtempSync(join(tmpdir(), "spec-"));
     write(root, "007_acl/acl.md", table("認証"));
     write(root, "007_acl/README.md", table("読まない"));
@@ -40,7 +40,7 @@ describe("moduleTables", () => {
     ]);
   });
 
-  it("ストレージエンジンでは部品ごとに分け、表のない部品を除く", () => {
+  it("splits the storage engine's tables by part, leaving out the parts without tables", () => {
     const root = mkdtempSync(join(tmpdir(), "spec-"));
     write(
       root,

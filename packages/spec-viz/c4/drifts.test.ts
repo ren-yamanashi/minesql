@@ -6,7 +6,7 @@ const layouted = (fields: Record<string, unknown>) =>
   ({ id: "index", nodes: [], edges: [], ...fields }) as unknown as LayoutedView;
 
 describe("driftLines", () => {
-  it("ずれのないビューには何も返さない", () => {
+  it("returns nothing for a view without drifts", () => {
     // GIVEN: input(LayoutedView)
     const manual: LayoutedView = layouted({ nodes: [{ id: "a", title: "A" }] });
 
@@ -20,7 +20,7 @@ describe("driftLines", () => {
     expect(result).toEqual([]);
   });
 
-  it("足された要素と関係、ずれた要素をモデルの側から、消された要素と関係を手で直した配置の側から並べる", () => {
+  it("lists added elements and relations and drifted elements from the model, and removed elements and relations from the hand-made layout", () => {
     // GIVEN: input(LayoutedView)
     const manual: LayoutedView = layouted({
       drifts: ["nodes-added", "nodes-removed", "edges-added", "edges-removed"],
@@ -53,7 +53,7 @@ describe("driftLines", () => {
     ]);
   });
 
-  it("要素と関係に印がなくビューだけがずれていれば、ビューのずれを返す", () => {
+  it("returns the view's drift when only the view drifts and no element or relation is marked", () => {
     // GIVEN: input(LayoutedView)
     const manual: LayoutedView = layouted({ drifts: ["type-changed"] });
 

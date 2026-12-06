@@ -6,7 +6,7 @@ import type { C4Relation } from "./types.ts";
 const fqnOf = (id: string) => `s.${id}`;
 
 describe("relations", () => {
-  it("矢印ごとに、ラベルの改行を空白にした名前の関係を作る", () => {
+  it("makes a relation for each arrow, named by its label with line breaks turned into spaces", () => {
     // GIVEN: input(Flowchart)
     const flowchart: Flowchart = {
       direction: "TB",
@@ -31,7 +31,7 @@ describe("relations", () => {
     expect(result).toEqual(expected);
   });
 
-  it("判定に入る矢印と出る矢印を、出る矢印のラベルを名前にした 1 本の関係にまとめる", () => {
+  it("joins the arrows into and out of a decision into one relation named by the outgoing arrow's label", () => {
     // GIVEN: input(Flowchart)
     const flowchart: Flowchart = {
       direction: "TB",
@@ -57,7 +57,7 @@ describe("relations", () => {
     expect(result).toEqual(expected);
   });
 
-  it("同じ 2 つの要素の間の 2 本目からの関係の ID に、図の順の番号を付ける", () => {
+  it("numbers the IDs of the second and later relations between the same two elements in the diagram's order", () => {
     // GIVEN: input(Flowchart)
     const flowchart: Flowchart = {
       direction: "TB",
@@ -77,7 +77,7 @@ describe("relations", () => {
     expect(result.map((relation) => relation.id)).toEqual(["s.a -> s.b", "s.b -> s.a", "s.a -> s.b (2)"]);
   });
 
-  it("要素とその中の要素の間の関係があると、例外を投げる", () => {
+  it("throws when there is a relation between an element and an element inside it", () => {
     // GIVEN: input(Flowchart)
     const flowchart: Flowchart = { direction: "TB", vertices: [], edges: [{ from: "a", to: "a.b" }], subgraphs: [] };
 

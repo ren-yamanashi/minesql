@@ -15,7 +15,7 @@ const upper: Box = { x: 0, y: 0, width: 180, height: 100 };
 const lower: Box = { x: 0, y: 200, width: 180, height: 100 };
 
 describe("controlPoints", () => {
-  it("出口と入口を、それぞれの辺から 12px 外へ出した点にする", () => {
+  it("puts the exit and the entry 12px outside their sides", () => {
     // GIVEN: input(DrawioEdge)
     const line: DrawioEdge = edge({ exit: { x: 0.5, y: 1, dx: 0, dy: 0 }, entry: { x: 0.5, y: 0, dx: 0, dy: 0 } });
 
@@ -32,7 +32,7 @@ describe("controlPoints", () => {
     expect(result).toEqual(expected);
   });
 
-  it("曲線の線は、出口と入口の間で draw.io の折れ点をそのまま通る", () => {
+  it("a curved line passes the draw.io bend points as they are, between the exit and the entry", () => {
     // GIVEN: input(DrawioEdge)
     const line: DrawioEdge = edge({
       exit: { x: 0.5, y: 1, dx: 0, dy: 0 },
@@ -54,7 +54,7 @@ describe("controlPoints", () => {
     ]);
   });
 
-  it("直角の線は、折れ点を通る直角の経路の角を通る", () => {
+  it("an orthogonal line passes the corners of the orthogonal route through the bend points", () => {
     // GIVEN: input(DrawioEdge)
     const line: DrawioEdge = edge({
       orthogonal: true,
@@ -78,7 +78,7 @@ describe("controlPoints", () => {
     ]);
   });
 
-  it("折れ点のない直角の線は、出口の辺から出て入口の辺へ入る L 字の角を通る", () => {
+  it("an orthogonal line without bend points passes the corner of the L that leaves the exit's side and enters the entry's side", () => {
     // GIVEN: input(DrawioEdge)
     const line: DrawioEdge = edge({
       orthogonal: true,
@@ -100,7 +100,7 @@ describe("controlPoints", () => {
     ]);
   });
 
-  it("辺に沿って進む直角の線は出口の点を持たず、入口のない端は折れ点から箱へまっすぐ入る", () => {
+  it("an orthogonal line running along a side has no exit point, and its end without an entry goes straight from the bend point into the box", () => {
     // GIVEN: input(DrawioEdge)
     const line: DrawioEdge = edge({
       orthogonal: true,
@@ -121,7 +121,7 @@ describe("controlPoints", () => {
     ]);
   });
 
-  it("出口も入口も折れ点もない線は、両端の中心の中点を通る", () => {
+  it("a line without an exit, an entry or bend points passes the midpoint between the centers of its ends", () => {
     // GIVEN: input(DrawioEdge)
     const line: DrawioEdge = edge({});
 

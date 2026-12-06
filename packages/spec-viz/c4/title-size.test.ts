@@ -2,20 +2,20 @@ import { describe, expect, it } from "vite-plus/test";
 import { titleSize } from "./title-size.ts";
 
 describe("titleSize", () => {
-  it("一番小さい大きさの 2 行に収まる名前には、一番小さい大きさを返す", () => {
+  it("returns the smallest size for a name that fits in two lines of it", () => {
     // WHEN
     // THEN
     expect(titleSize("コネクションハンドラー")).toBe("xsmall");
     expect(titleSize("ACL")).toBe("xsmall");
   });
 
-  it("一番小さい大きさの 2 行に収まらない名前には、次の大きさを返す", () => {
+  it("returns the next size for a name that does not fit in two lines of the smallest size", () => {
     // WHEN
     // THEN
     expect(titleSize("クライアント (MySQL Shell など)")).toBe("small");
   });
 
-  it("ほかの大きさの 2 行に収まらない名前には、一番大きい大きさを返す", () => {
+  it("returns the largest size for a name that does not fit in two lines of the other sizes", () => {
     // WHEN
     // THEN
     expect(titleSize("SHA256 パスワードキャッシュ (認証の構成要素)")).toBe("medium");

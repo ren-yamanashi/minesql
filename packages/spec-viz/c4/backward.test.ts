@@ -10,7 +10,7 @@ const relation = (source: string, target: string): C4Relation => ({
 });
 
 describe("backwardRelations", () => {
-  it("輪を作り、クライアントに近い要素へ向かう関係を選び、輪のほかの関係は選ばない", () => {
+  it("picks the relation that closes a cycle toward the element nearer the client, and no other relation of the cycle", () => {
     // GIVEN: input(C4Relation[])
     const relations: C4Relation[] = [
       relation("client", "server.conn"),
@@ -26,7 +26,7 @@ describe("backwardRelations", () => {
     expect([...result]).toEqual(["server.session.prepare -> server.conn"]);
   });
 
-  it("クライアントに近い要素へ向かっても、輪を作らない関係は選ばない", () => {
+  it("does not pick a relation that closes no cycle, even when it goes toward the element nearer the client", () => {
     // GIVEN: input(C4Relation[])
     const relations: C4Relation[] = [
       relation("client", "server.prepare"),

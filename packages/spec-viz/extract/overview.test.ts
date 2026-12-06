@@ -18,7 +18,7 @@ const readme = [
 ].join("\n");
 
 describe("moduleEntries", () => {
-  it("名前、Markdown の役割、リンクかコードで書かれたディレクトリを読む", () => {
+  it("reads the name, the role as Markdown, and the directory written as a link or as code", () => {
     // GIVEN: output(ModuleEntry[])
     const expected: ModuleEntry[] = [
       { name: "プロトコル", description: "規約を定める", dir: "001_protocol" },
@@ -33,7 +33,7 @@ describe("moduleEntries", () => {
     expect(result).toEqual(expected);
   });
 
-  it("README にモジュールの表の節がなければ例外を投げる", () => {
+  it("throws when the README has no section of the module table", () => {
     // WHEN
     // THEN
     expect(() => moduleEntries("# 仕様")).toThrow("モジュール");
@@ -41,7 +41,7 @@ describe("moduleEntries", () => {
 });
 
 describe("overviewSource", () => {
-  it("全体像の節の mermaid を返す", () => {
+  it("returns the mermaid of the 全体像 section", () => {
     // WHEN
     const result = overviewSource(readme);
 
@@ -49,7 +49,7 @@ describe("overviewSource", () => {
     expect(result).toBe('flowchart TB\n    client["クライアント"] --> parser["SQL パーサー"]');
   });
 
-  it("全体像の節に mermaid がなければ例外を投げる", () => {
+  it("throws when the 全体像 section has no mermaid", () => {
     // WHEN
     // THEN
     expect(() => overviewSource("# 仕様\n## 全体像\n\ntext")).toThrow("全体像");

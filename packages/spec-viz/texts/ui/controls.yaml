@@ -2,47 +2,47 @@
 # byte tables, the frame of the site around the pages, and the button of the color scheme (it shows the scheme it
 # switches to), and the button of the sidebar (named by what it does). `{name}` is replaced with a value.
 playback:
-  play: ▶ 再生
-  replay: ▶ 最初から再生
-  pause: ⏸ 一時停止
-  back: ◀ 戻る
-  forward: 進む ▶
-  controls: "{title}の再生"
-  options: 分岐の先
-  choose: 分岐の先を選んでください
-  chooseStart: 始める所を選んでください
-  waiting: "{at}の後で、分岐の先を選んでください"
-  message: "{n} 番目のメッセージ"
-  process: "{n} 番目の処理"
-  ended: 最後まで進みました
-  skip: 行わない
-  blocks: 今いるブロック
-  sequence: シーケンス図
-  flowchart: 処理の流れ
-  open: 開く ▸
-  letter: メッセージの中身
-  close: 閉じる
-  failed: "図を描けませんでした: {reason}"
+  play: ▶ Play
+  replay: ▶ Replay
+  pause: ⏸ Pause
+  back: ◀ Back
+  forward: Next ▶
+  controls: "Playback of {title}"
+  options: Branches
+  choose: Choose a branch
+  chooseStart: Choose where to start
+  waiting: "After {at}, choose a branch"
+  message: "Message {n}"
+  process: "Step {n}"
+  ended: Reached the end
+  skip: Skip
+  blocks: Current blocks
+  sequence: Sequence diagram
+  flowchart: Flowchart
+  open: Open ▸
+  letter: Message contents
+  close: Close
+  failed: "Could not draw the diagram: {reason}"
 flows:
-  heading: 処理の流れ
-  hint: 再生すると手順が順に光り、シーケンス図ではメッセージが送り手から受け手へ動きます。分岐では、進む先を選びます
+  heading: Flows
+  hint: Play to light the steps in order. In a sequence diagram, each message moves from its sender to its receiver. At a branch, choose where to go.
 layouts:
-  heading: データの並び
-  hint: 欄にマウスを載せると意味が出ます。▸ の欄をクリックすると、その欄の並びに移ります
-  continued: 続き
-  shrunk: "{size} (縮めて表示)"
-  offset: "オフセット {offset}"
-  size: "大きさ {size}"
-  separator: 、
+  heading: Byte layouts
+  hint: Hover over a field to see its meaning. Click a field marked ▸ to move to its layout.
+  continued: continued
+  shrunk: "{size} (shortened)"
+  offset: "Offset {offset}"
+  size: "Size {size}"
+  separator: ", "
 chrome:
   overview: 全体像
-  overviewHint: 要素にマウスを載せると説明が出ます。モジュールをクリックすると構成図に移ります
-  diagram: "{title}の図"
-  pages: ページ
-  modules: モジュール
+  overviewHint: Hover over an element to see its description. Click a module to move to its diagram.
+  diagram: "Diagram of {title}"
+  pages: Pages
+  modules: Modules
 scheme:
-  dark: ☾ 暗い配色
-  light: ☀ 明るい配色
+  dark: ☾ Dark
+  light: ☀ Light
 sidebar:
   open: Open the list of pages
   close: Close the list of pages

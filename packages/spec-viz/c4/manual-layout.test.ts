@@ -52,7 +52,7 @@ const drawing: DrawioDiagram = {
 };
 
 describe("manualLayout", () => {
-  it("箱を開くビューか題名で要素に、線を両端とラベルで関係に対応づけ、draw.io の座標を左上の余白 8px に寄せて移す", () => {
+  it("matches boxes to elements by the view they open or their title and lines to relations by their ends and label, and moves the draw.io coordinates so the top left margin is 8px", () => {
     // WHEN
     const result = manualLayout(view, drawing);
 
@@ -83,7 +83,7 @@ describe("manualLayout", () => {
     expect(result.bounds).toEqual({ x: 0, y: 0, width: 196, height: 316 });
   });
 
-  it("LikeC4 が手で直した配置との違いとして付けた印を、作る配置に持ち込まない", () => {
+  it("does not carry into the made layout the marks LikeC4 put as differences from the hand-made layout", () => {
     // WHEN
     const result = manualLayout(view, drawing);
 
@@ -94,7 +94,7 @@ describe("manualLayout", () => {
     expect(result.edges.some((edge) => "drifts" in edge)).toBe(false);
   });
 
-  it("対応しない箱と線、箱のない要素、線のない関係、読めないセルを並べて例外を投げる", () => {
+  it("throws listing unmatched boxes and lines, elements without a box, relations without a line, and unreadable cells", () => {
     // GIVEN: input(DrawioDiagram)
     const changed: DrawioDiagram = {
       vertices: [
@@ -119,7 +119,7 @@ describe("manualLayout", () => {
     );
   });
 
-  it("同じ 2 要素の間にラベルの違う関係が 2 本あれば、線をラベルの同じ関係に対応づける", () => {
+  it("matches each line to the relation of the same label when two relations with different labels join the same two elements", () => {
     // GIVEN: input(LayoutedView)
     const edge = view.edges[0] as LayoutedView["edges"][number];
     const twoRelations = {
@@ -158,7 +158,7 @@ describe("manualLayout", () => {
     ]);
   });
 
-  it("2 つの箱が同じ要素に対応すれば例外を投げる", () => {
+  it("throws when two boxes match the same element", () => {
     // GIVEN: input(DrawioDiagram)
     const doubled: DrawioDiagram = {
       ...drawing,
@@ -170,7 +170,7 @@ describe("manualLayout", () => {
     expect(() => manualLayout(view, doubled)).toThrow("box 15 'B' matches the element b another box matches");
   });
 
-  it("2 本の線が同じ関係に対応すれば例外を投げる", () => {
+  it("throws when two lines match the same relation", () => {
     // GIVEN: input(DrawioDiagram)
     const doubled: DrawioDiagram = {
       ...drawing,
@@ -196,7 +196,7 @@ describe("tabLayouts", () => {
   ] as unknown as LayoutedView[];
   const good = (name: string) => tab(name, box("10", "A", 100) + box("11", "B", 300) + line("11"));
 
-  it("タブごとに、タブの名前を題名に持つビューの配置を作り、名前を挙げればそのタブだけを読む", () => {
+  it("makes, for each tab, the layout of the view titled with the tab's name, and reads only the named tabs when names are given", () => {
     // GIVEN: input(string)
     const xml: string = `<mxfile>${good("読み書き")}${good("起動")}</mxfile>`;
 
@@ -206,7 +206,7 @@ describe("tabLayouts", () => {
     expect(tabLayouts(views, xml, ["起動"]).map((layout) => layout.id)).toEqual(["m_2"]);
   });
 
-  it("どのビューの題名でもないタブ、ないタブの名前、対応しない箱と線を、すべて挙げて例外を投げる", () => {
+  it("throws listing all tabs that title no view, names of missing tabs, and unmatched boxes and lines", () => {
     // GIVEN: input(string)
     const xml: string = `<mxfile>${good("読み書き")}${tab("起動", box("10", "A", 100) + box("11", "C", 300) + line("11"))}${good("ほか")}</mxfile>`;
 
@@ -226,7 +226,7 @@ describe("tabLayouts", () => {
     expect(() => tabLayouts(views, xml, ["起動", "ほか", "終わり"])).toThrow(expected.join("\n"));
   });
 
-  it("題名が同じビューが 2 つ以上あるタブがあれば例外を投げる", () => {
+  it("throws when a tab matches two or more views of the same title", () => {
     // GIVEN: input(LayoutedView[])
     const twins = [
       ...views,

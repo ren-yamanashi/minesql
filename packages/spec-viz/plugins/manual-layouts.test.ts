@@ -38,7 +38,7 @@ async function workspace(laidOut: string, model: string, file = "index.likec4.sn
 }
 
 describe("assertLayoutsMatch", () => {
-  it("手で直した配置がモデルのビューと合えば例外を投げない", async () => {
+  it("does not throw when the hand-made layouts match the views of the model", async () => {
     // GIVEN: input(string)
     const dir: string = await workspace(dsl(elements, relations), dsl(elements, relations));
 
@@ -47,7 +47,7 @@ describe("assertLayoutsMatch", () => {
     await expect(assertLayoutsMatch(dir)).resolves.toBeUndefined();
   });
 
-  it("ビューに要素と関係が足されたら、足された要素と関係を並べて例外を投げる", async () => {
+  it("throws listing the added elements and relations when a view gains elements and relations", async () => {
     // GIVEN: input(string)
     const dir: string = await workspace(
       dsl(elements, relations),
@@ -61,7 +61,7 @@ describe("assertLayoutsMatch", () => {
     );
   });
 
-  it("ビューから関係が消されたら、消された関係を並べて例外を投げる", async () => {
+  it("throws listing the removed relations when a view loses relations", async () => {
     // GIVEN: input(string)
     const dir: string = await workspace(dsl(elements, relations), dsl(elements, ""));
 
@@ -70,7 +70,7 @@ describe("assertLayoutsMatch", () => {
     await expect(assertLayoutsMatch(dir)).rejects.toThrow("removed: relation a -> b '読む'");
   });
 
-  it("同じ 2 要素の間の関係が配置と同じ並びなら例外を投げない", async () => {
+  it("does not throw when the relations between the same two elements are in the order of the layout", async () => {
     // GIVEN: input(string)
     const dir: string = await workspace(
       dsl(elements, twoRelations, eachRelation),
@@ -82,7 +82,7 @@ describe("assertLayoutsMatch", () => {
     await expect(assertLayoutsMatch(dir)).resolves.toBeUndefined();
   });
 
-  it("同じ 2 要素の間の関係の並びが配置と入れ替わったら、その組と両方の並びを示して例外を投げる", async () => {
+  it("throws showing the pair and both orders when the relations between the same two elements are in a different order from the layout", async () => {
     // GIVEN: input(string)
     const dir: string = await workspace(
       dsl(elements, twoRelations, eachRelation),
@@ -96,7 +96,7 @@ describe("assertLayoutsMatch", () => {
     );
   });
 
-  it("どのビューの id とも合わない配置があれば例外を投げる", async () => {
+  it("throws when a layout matches the id of no view", async () => {
     // GIVEN: input(string)
     const dir: string = await workspace(dsl(elements, relations), dsl(elements, relations), "old.likec4.snap");
 
@@ -105,7 +105,7 @@ describe("assertLayoutsMatch", () => {
     await expect(assertLayoutsMatch(dir)).rejects.toThrow("layouts/old.likec4.snap: no view has this id");
   });
 
-  it("全体像のほかのビューの配置も、モデルとのずれを並べて例外を投げる", async () => {
+  it("throws listing the drifts from the model for the layouts of views other than the overview too", async () => {
     // GIVEN: input(string)
     const withModuleView = (model: string) => model.replace("views {", "views {\n  view m {\n    include *\n  }");
     const dir = mkdtempSync(join(tmpdir(), "layouts-"));

@@ -20,7 +20,6 @@ const message = (text: string, state?: string): PageMessage => ({
   ...(state === undefined ? {} : { state }),
 });
 
-// 開始 → opt 追加の交換 (追加) → loop 行数分 (行) → alt 成功 (成功) / 失敗 (失敗) → 終了
 const nodes: PageNode[] = [
   message("開始"),
   { kind: "block", block: "opt", branches: [{ label: "追加の交換", nodes: [message("追加")] }] },
@@ -36,7 +35,6 @@ const nodes: PageNode[] = [
   message("終了"),
 ];
 
-// par 送る (送信) と 受ける (受信) → rect (色付き) → critical 確保 (確保) / 確保できない (解放) → break 中断するとき (中断) → 終了
 const otherBlocks: PageNode[] = [
   {
     kind: "block",
@@ -63,7 +61,7 @@ const texts = (unfolded: Unfolded) =>
   unfolded.visits.map((visit) => (visit.step.kind === "message" ? visit.step.text : ""));
 
 describe("unfold", () => {
-  it("選ぶまとまりの手前で止まり、opt では入るか飛ばすかを選ばせる", () => {
+  it("stops before a block to choose in, and asks whether to enter or skip an opt", () => {
     // GIVEN: input(number[])
     const choices: number[] = [];
 
@@ -75,7 +73,7 @@ describe("unfold", () => {
     expect(result.ask).toEqual({ block: "opt", choices: [{ label: "追加の交換" }, { label: "", skip: true }] });
   });
 
-  it("選んだ分岐を進み、loop はまとまりの名前を付けて 1 度通り、alt の分岐を選ばせる", () => {
+  it("goes through the chosen branch, passes a loop once with the block's label, and asks for a branch of an alt", () => {
     // GIVEN: input(number[])
     const choices: number[] = [0];
 
@@ -95,7 +93,7 @@ describe("unfold", () => {
     expect(result.ask).toEqual({ block: "alt", choices: [{ label: "成功" }, { label: "失敗" }] });
   });
 
-  it("opt を飛ばし、alt の 2 つ目の分岐を選ぶと、最後まで進む", () => {
+  it("reaches the end after skipping the opt and choosing the second branch of the alt", () => {
     // GIVEN: input(number[])
     const choices: number[] = [1, 1];
 
@@ -108,7 +106,7 @@ describe("unfold", () => {
     expect(result.ask).toBeUndefined();
   });
 
-  it("par は分岐を書かれた順にすべて進めて分岐の名前を付け、rect の中の手には名前を付けず、critical の分岐を選ばせる", () => {
+  it("goes through every branch of a par in the order written with the branch labels, gives the steps in a rect no label, and asks for a branch of a critical", () => {
     // GIVEN: input(number[])
     const choices: number[] = [];
 
@@ -127,7 +125,7 @@ describe("unfold", () => {
     expect(result.ask).toEqual({ block: "critical", choices: [{ label: "確保" }, { label: "確保できない" }] });
   });
 
-  it("critical は選んだ分岐だけを進み、break では入るか飛ばすかを選ばせる", () => {
+  it("goes through only the chosen branch of a critical, and asks whether to enter or skip a break", () => {
     // GIVEN: input(number[])
     const choices: number[] = [1];
 
@@ -160,7 +158,7 @@ describe("unfold", () => {
 });
 
 describe("stepForward", () => {
-  it("まとまりで待つときは、選んでから次の手へ進む", () => {
+  it("moves to the next step after the choice when waiting at a block", () => {
     // GIVEN: input(Position)
     const position: Position = { choices: [], at: 1 };
 
@@ -176,7 +174,7 @@ describe("stepForward", () => {
 });
 
 describe("stepBack", () => {
-  it("選んだまとまりの手前まで戻ると、その選択を忘れる", () => {
+  it("forgets a choice when going back to before its block", () => {
     // GIVEN: input(Position)
     const position: Position = { choices: [1, 0], at: 3 };
 
@@ -187,7 +185,7 @@ describe("stepBack", () => {
     expect(result).toEqual({ choices: [1], at: 2 });
   });
 
-  it("選んだまとまりより後の手から戻っても、その選択を保つ", () => {
+  it("keeps a choice when going back from a step after its block", () => {
     // GIVEN: input(Position)
     const position: Position = { choices: [1, 0], at: 4 };
 
@@ -200,7 +198,7 @@ describe("stepBack", () => {
 });
 
 describe("statesAfter", () => {
-  it("各参加者に、送り手として最後に述べられた状態を返す", () => {
+  it("returns for each participant the state last stated with it as the sender", () => {
     // GIVEN: input(Visit[])
     const visits: Visit[] = unfold(nodes, [1, 0]).visits;
 
@@ -211,7 +209,7 @@ describe("statesAfter", () => {
     expect(result).toEqual(new Map([["S", "受付中"]]));
   });
 
-  it("同じ参加者に 2 つの状態を述べる道では、後に述べた状態を返す", () => {
+  it("returns the later state on a path that states two states of the same participant", () => {
     // GIVEN: input(Visit[])
     const visits: Visit[] = [
       { step: message("一覧から外し、状態をコミット済みにする", "コミット済み"), frames: [] },
@@ -227,7 +225,7 @@ describe("statesAfter", () => {
 });
 
 describe("seekTo", () => {
-  it("選んでいないまとまりでは最初の分岐を選びながら進め、条件に当たる手の位置を返す", () => {
+  it("goes on choosing the first branch of blocks not chosen yet, and returns the position of the step meeting the test", () => {
     // WHEN
     const result = seekTo(nodes, { choices: [], at: 0 }, (step) => step.text === "終了");
 
@@ -235,7 +233,7 @@ describe("seekTo", () => {
     expect(result).toEqual({ choices: [0, 0], at: 5 });
   });
 
-  it("選んだ道の上にある手へは、その道のまま戻り、後の選択を忘れる", () => {
+  it("goes back along the chosen path to a step on it, forgetting the later choices", () => {
     // GIVEN: input(Position)
     const position: Position = { choices: [1, 1], at: 4 };
 
@@ -246,7 +244,7 @@ describe("seekTo", () => {
     expect(result).toEqual({ choices: [], at: 1 });
   });
 
-  it("どの道でも条件に当たる手がないとき、位置を変えない", () => {
+  it("keeps the position when no step on any path meets the test", () => {
     // GIVEN: input(Position)
     const position: Position = { choices: [0], at: 2 };
 

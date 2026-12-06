@@ -8,7 +8,7 @@ import {
 } from "./sequence-diagram.ts";
 
 describe("parseSequenceDiagram", () => {
-  it("参加者を別名で、box を参加者のまとまりで、メッセージと注記をまとまりの中に読む", async () => {
+  it("reads participants with their aliases, boxes as groups of participants, and messages and notes inside their blocks", async () => {
     // GIVEN: input(string)
     const source: string = [
       "sequenceDiagram",
@@ -79,7 +79,7 @@ describe("parseSequenceDiagram", () => {
     expect(result).toEqual(expected);
   });
 
-  it("読み終えた後に window を残さない", async () => {
+  it("leaves no window behind after reading", async () => {
     // GIVEN: input(string)
     const source: string = ["sequenceDiagram", "    box まとまり", "        participant A", "    end"].join("\n");
 
@@ -90,7 +90,7 @@ describe("parseSequenceDiagram", () => {
     expect("window" in globalThis).toBe(false);
   });
 
-  it("box を持つ図を同時に読んでも、どれも box の名前まで読み、読み終えた後に window を残さない", async () => {
+  it("reads every box name of diagrams with boxes read at the same time, and leaves no window behind after reading", async () => {
     // GIVEN: input(string[])
     const sources: string[] = ["A", "B", "C", "D"].map((id) =>
       ["sequenceDiagram", `    box まとまり${id}`, `        participant ${id}`, "    end"].join("\n"),
@@ -109,7 +109,7 @@ describe("parseSequenceDiagram", () => {
     expect("window" in globalThis).toBe(false);
   });
 
-  it("mermaid が読めない図を拒む", async () => {
+  it("rejects a diagram mermaid cannot read", async () => {
     // GIVEN: input(string)
     const source: string = ["sequenceDiagram", "    loop 閉じない"].join("\n");
 
@@ -120,7 +120,7 @@ describe("parseSequenceDiagram", () => {
 });
 
 describe("nestEntries", () => {
-  it("活性化と番号づけの印をメッセージとして読まない", () => {
+  it("does not read the marks of activation and numbering as messages", () => {
     // GIVEN: input(SequenceEntry[])
     const entries: SequenceEntry[] = [
       { type: 17, from: "A", message: { start: 0 } },
@@ -135,7 +135,7 @@ describe("nestEntries", () => {
     expect(result).toEqual([{ kind: "message", from: "A", to: "B", text: "依頼", reply: false }]);
   });
 
-  it("閉じないまとまりを拒む", () => {
+  it("rejects a block that is not closed", () => {
     // GIVEN: input(SequenceEntry[])
     const entries: SequenceEntry[] = [{ type: 15, message: "あれば" }];
 

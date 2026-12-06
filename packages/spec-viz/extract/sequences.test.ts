@@ -4,7 +4,7 @@ import { documentSequences } from "./sequences.ts";
 const mermaid = (source: string) => ["```mermaid", source, "```", ""].join("\n");
 
 describe("documentSequences", () => {
-  it("どの節のシーケンス図も、すぐ上の見出しの名前で区別して読み、flowchart を読まない", async () => {
+  it("reads the sequence diagram of every section, told apart by the heading right above it, and no flowchart", async () => {
     // GIVEN: input(string)
     const markdown: string = [
       "# 文書",
@@ -35,7 +35,7 @@ describe("documentSequences", () => {
     expect(result.unread).toEqual([]);
   });
 
-  it("mermaid が読めないシーケンス図を描かずに理由とともに返す", async () => {
+  it("returns a sequence diagram mermaid cannot read with the reason, without drawing it", async () => {
     // GIVEN: input(string)
     const markdown: string = ["## 処理の流れ", "", "### 起動", "", mermaid("sequenceDiagram\n    alt 閉じない")].join(
       "\n",

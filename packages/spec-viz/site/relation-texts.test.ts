@@ -6,7 +6,7 @@ import { parseRelationTexts } from "./relation-texts.ts";
 const yaml = (document: unknown) => stringify(document);
 
 describe("parseRelationTexts", () => {
-  it("ページの部分ごとの文言と節の ID を読み、値のない題名を空にする", () => {
+  it("reads the texts and section IDs of each part of the page, and a title without a value as empty", () => {
     // GIVEN: input(string)
     const document = {
       ...relationTexts,
@@ -26,7 +26,7 @@ describe("parseRelationTexts", () => {
     });
   });
 
-  it("出さない節の一覧がないとき、空の一覧にする", () => {
+  it("reads a missing list of the sections not shown as an empty list", () => {
     // GIVEN: input(string)
     const { unshown: _, ...document } = relationTexts;
 
