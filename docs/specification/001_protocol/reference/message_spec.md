@@ -42,6 +42,34 @@
   - `authentication.mechanisms` は文字列のリストなので `ARRAY`
   - `compression` は `algorithm` というキーを持つので `OBJECT` (その値はさらに `ARRAY`)
 
+```mermaid
+classDiagram
+    class Any {
+        type
+        scalar : Scalar
+        obj : Object
+        array : Array
+    }
+    class Scalar {
+        type
+        v_signed_int
+        v_bool
+        v_string
+    }
+    class Object {
+        fld
+    }
+    class Array {
+        value
+    }
+    Any *-- Scalar : scalar
+    Any *-- Object : obj
+    Any *-- Array : array
+    Object *-- "*" Any : fld の value
+    Array *-- "*" Any : value
+    note for Any "scalar / obj / array のいずれか 1 つを保持する"
+```
+
 ## capability ネゴシエーション
 
 - 参照:
@@ -66,6 +94,22 @@
 | `node_type`                 | 文字列           | 不可                | 固定値 `"mysql"`                                                     |
 | `client.pwd_expire_ok`      | bool             | 可                  | 期限切れパスワードのアカウントでの接続をクライアントが扱えるかどうか |
 
+```mermaid
+classDiagram
+    class CapabilitiesGet
+    class CapabilitiesSet
+    class Capabilities {
+        capabilities
+    }
+    class Capability {
+        name : 文字列
+        value : Mysqlx.Datatypes.Any
+    }
+    class Any
+    Capabilities *-- "*" Capability : capabilities
+    Capability *-- Any : value
+```
+
 ## 認証 (セッション確立)
 
 - 参照:
@@ -80,6 +124,17 @@
     - `authentication.mechanisms` capability の一覧も安全な接続かどうかで切り替わる (安全でなければ `MYSQL41` と `SHA256_MEMORY` のみ)
   - 例: `MYSQL41` はチャレンジレスポンス方式で、サーバーが `AuthenticateContinue` で送る 20 バイトの salt とパスワードから計算したレスポンスを返す
 
+```mermaid
+classDiagram
+    class AuthenticateStart {
+        mech_name : 文字列 必須
+        auth_data
+        initial_response
+    }
+    class AuthenticateContinue
+    class AuthenticateOk
+```
+
 ## セッションと接続の終了・リセット
 
 - 参照:
@@ -92,6 +147,15 @@
   - 再認証待ちの接続が受け付けるのは認証のメッセージだけ
 - `Connection.Close` は接続そのものを閉じる要求
   - サーバーはセッションの状態を捨て、`Ok` ("bye!") を返してから接続を切る
+
+```mermaid
+classDiagram
+    class SessionReset["Session.Reset"] {
+        keep_open 既定 false
+    }
+    class SessionClose["Session.Close"]
+    class ConnectionClose["Connection.Close"]
+```
 
 ## SQL 実行 (Sql.StmtExecute)
 
@@ -172,6 +236,53 @@
   - `0a 01 02`: 1 つ目のフィールド (長さ 1) で、`SINT` なので zigzag デコードして `0x02` = 1
   - `0a 06 41 6c 69 63 65 00`: 2 つ目のフィールド (長さ 6) で、"Alice" の 5 バイト + 終端 `0x00`
 
+```mermaid
+classDiagram
+    class StmtExecute {
+        namespace : string 既定 "sql"
+        stmt : bytes 必須
+        args : Mysqlx.Datatypes.Any repeated
+        compact_metadata : bool 既定 false
+    }
+    class Any
+    class StmtExecuteOk
+    class ColumnMetaData {
+        type : FieldType 必須
+        name
+        original_name
+        table
+        original_table
+        schema
+        catalog
+        collation
+        fractional_digits
+        length
+        flags
+        content_type
+    }
+    class FieldType {
+        <<enumeration>>
+        SINT = 1
+        UINT = 2
+        DOUBLE = 5
+        FLOAT = 6
+        BYTES = 7
+        TIME = 10
+        DATETIME = 12
+        SET = 15
+        ENUM = 16
+        BIT = 17
+        DECIMAL = 18
+    }
+    class Row {
+        field : bytes repeated
+    }
+    class FetchDone
+    class FetchDoneMoreResultsets
+    class FetchDoneMoreOutParams
+    StmtExecute *-- "*" Any : args
+```
+
 ## エラー (Mysqlx.Error)
 
 - 参照:
@@ -180,6 +291,17 @@
 - `severity = ERROR` は現在のメッセージシーケンスの中断を意味し、セッションは継続する
 - `severity = FATAL` のとき、サーバーは以降のメッセージを処理しないので、クライアントは接続を閉じる
 - 番号、SQLSTATE、メッセージの一覧は [errors.md](../../errors/errors.md) に置く
+
+```mermaid
+classDiagram
+    class Ok
+    class Error {
+        severity
+        code
+        sql_state
+        msg
+    }
+```
 
 ## Notice
 
@@ -201,6 +323,31 @@
 
 - `SessionStateChanged.param` の主な値: `CURRENT_SCHEMA` (1)、`ACCOUNT_EXPIRED` (2)、`GENERATED_INSERT_ID` (3)、`ROWS_AFFECTED` (4)、`ROWS_FOUND` (5)、`ROWS_MATCHED` (6)、`TRX_COMMITTED` (7)、`TRX_ROLLEDBACK` (9)、`PRODUCED_MESSAGE` (10)、`CLIENT_ID_ASSIGNED` (11)、`GENERATED_DOCUMENT_IDS` (12)
 - `ServerHello` は接続を受け付けた直後にサーバーが送る (システム変数 `mysqlx_enable_hello_notice` で制御され、既定で有効)
+
+```mermaid
+classDiagram
+    class NoticeFrame["Notice.Frame"] {
+        type
+        scope 既定 GLOBAL
+        payload
+    }
+    class Warning {
+        level
+        code
+        msg
+    }
+    class SessionVariableChanged {
+        param
+    }
+    class SessionStateChanged {
+        param
+    }
+    class GroupReplicationStateChanged
+    class ServerHello
+    class Scalar
+    SessionVariableChanged *-- Scalar : 値
+    SessionStateChanged *-- "*" Scalar : 値のリスト
+```
 
 ## Expect ブロック (Mysqlx.Expect)
 

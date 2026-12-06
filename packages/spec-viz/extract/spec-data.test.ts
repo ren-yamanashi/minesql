@@ -67,13 +67,21 @@ describe("specData", () => {
     expect(connection?.parts.map((part) => part.name)).toEqual(["サーバー", "接続", "セッション"]);
   });
 
-  it("SQL パーサーの節には mermaid がないので、図なしで部品を並べる", async () => {
+  it("SQL パーサーの構成要素の図から、部品の間の関連を取る", async () => {
+    // GIVEN: output([string, string, string | undefined][])
+    const expected: [string, string, string | undefined][] = [
+      ["P", "L", "トークンを要求する"],
+      ["L", "P", "トークン"],
+      ["P", "A", "組み立てる"],
+      ["C", "A", "含む"],
+    ];
+
     // WHEN
     const result = await specData(specRoot);
 
     // THEN
     const parser = moduleOf(result.modules, "parser");
-    expect(parser?.flowchart).toBeUndefined();
+    expect(parser?.flowchart?.edges.map((edge) => [edge.from, edge.to, edge.label])).toEqual(expected);
     expect(parser?.parts.map((part) => part.name)).toEqual([
       "字句解析器 (lexer)",
       "構文解析器 (parser)",
