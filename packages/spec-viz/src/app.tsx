@@ -7,7 +7,7 @@ import { ByteLayouts } from "./layout/byte-layouts.tsx";
 import { PageText } from "./page-text.tsx";
 import { Sidebar } from "./sidebar.tsx";
 import { changePage } from "./transition/zoom.ts";
-import { type ChangePath, usePath } from "./use-path.ts";
+import { type ChangePath, pageUrl, usePath } from "./use-path.ts";
 
 const pageAt = (path: string) => pages.find((candidate) => candidate.path === path) ?? pages[0];
 
@@ -31,13 +31,13 @@ export function App() {
       <header className="site-header">
         <a
           className="brand"
-          href="/"
+          href={pageUrl("/")}
           onClick={(event) => {
             event.preventDefault();
             navigate("/");
           }}
         >
-          <img className="brand-mark" src="/favicon.svg" alt="" width="24" height="24" />
+          <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="24" height="24" />
           <span>MineSQL</span>
           <span className="brand-sub">仕様の図</span>
         </a>
@@ -48,7 +48,7 @@ export function App() {
           {page.path !== "/" && (
             <a
               className="breadcrumb"
-              href="/"
+              href={pageUrl("/")}
               onClick={(event) => {
                 event.preventDefault();
                 navigate("/");
