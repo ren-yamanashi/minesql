@@ -38,10 +38,22 @@ sequenceDiagram
 ### 2. capability ネゴシエーション (任意)
 
 - capability とは「この接続で何ができるか」を表す名前付きの設定値
-  - 例: TLS を使うか、どの認証メカニズムが使えるか、どの圧縮アルゴリズムが使えるか
+  - 例: TLS を使うか、どの認証メカニズムが使えるか、クライアントが対話型か
 - クライアントは capability の一覧を取得し、必要なら変更を要求する (例: TLS 接続への切り替え)
 - この手続きは認証より前にだけ行える
   - 認証後に送ると、ディスパッチャが扱えないメッセージとして `Error` (`ER_UNKNOWN_COM_ERROR`) が返る
+- MineSQL が capability の一覧で返す capability は次のとおり
+
+| 名前                        | 値の型           | 変更 | 意味                                                                 |
+| --------------------------- | ---------------- | ---- | -------------------------------------------------------------------- |
+| `tls`                       | bool             | 可   | `true` を設定すると接続を TLS に切り替える                           |
+| `authentication.mechanisms` | 文字列の `Array` | 不可 | この接続で使える認証メカニズムの一覧 (安全な接続かどうかで変わる)    |
+| `doc.formats`               | 文字列           | 不可 | 固定値 `"text"`                                                      |
+| `client.interactive`        | bool             | 可   | クライアントが対話型かどうかをサーバーに伝える                       |
+| `node_type`                 | 文字列           | 不可 | 固定値 `"mysql"`                                                     |
+| `client.pwd_expire_ok`      | bool             | 可   | 期限切れパスワードのアカウントでの接続をクライアントが扱えるかどうか |
+
+- MineSQL は圧縮を持たないので、MySQL が返す `compression` は返さない
 
 ### 3. 認証 (セッション確立)
 
@@ -111,7 +123,7 @@ sequenceDiagram
   - MineSQL は utf8mb4_0900_ai_ci の 255 と binary の 63 だけを使う
   - binary の 63 は、`VARBINARY` のカラムと、照合順序が binary になる式に入れる (e.g. `SELECT 0x41`、`SELECT _binary'a'`)
   - MySQL は文字の文字列にはセッションの文字セットの設定から番号を決め、binary の値には常に 63 を入れる
-- `VARBINARY` の値も `VARCHAR` と同じく、行データでバイト列の末尾に `0x00` を 1 バイト足して送る
+- `VARCHAR` と `VARBINARY` の値を行データで送るときの詰め方は、[行データの値](#行データの値) に置く
 - `content_type` は入れない (MySQL も `VARBINARY` には入れず、JSON、GEOMETRY、日付と日時の値にだけ入れる)
 - `catalog` には `"def"` を入れる
 - `schema`、`table`、`original_table`、`name`、`original_name` には、次の値を入れる
@@ -153,10 +165,27 @@ sequenceDiagram
   - `name` = `original_name` = `"name"`、`table` = `original_table` = `"t"`、`schema` = `"db1"`、`catalog` = `"def"`
   - `flags` = 0x0090 (`NOT_NULL` 0x0010 + `MULTIPLE_KEY` 0x0080)
 
+### 行データの値
+
+- `Row` は、カラムごとのバイト列の並び
+- 各値の詰め方は、そのカラムの `ColumnMetaData` の `type` で決まる
+- SQL の NULL は、長さ 0 のバイト列で送る
+
+| `type`       | MySQL の型                                            | MineSQL の値の型                             | 値の詰め方                                    |
+| ------------ | ----------------------------------------------------- | -------------------------------------------- | --------------------------------------------- |
+| `SINT` (1)   | TINYINT 〜 BIGINT                                     | `INT` のカラム、整数の式                     | 可変長エンコードした符号付き 64 ビット整数    |
+| `DOUBLE` (5) | DOUBLE                                                | 浮動小数点数の式                             | protobuf の `double`                          |
+| `BYTES` (7)  | CHAR / VARCHAR / TEXT / BLOB / BINARY / GEOMETRY など | `VARCHAR` / `VARBINARY` のカラム、文字列の式 | バイト列の末尾に `0x00` を 1 バイト足したもの |
+
+- `BYTES` の末尾の `0x00` は、NULL (長さ 0 のバイト列) と空文字列 (長さ 1 のバイト列) を区別するためのもの
+- 例: `SELECT 1 AS id, 'Alice' AS name` の `Row` のペイロードは `0a 01 02 0a 06 41 6c 69 63 65 00` の 11 バイト
+  - `0a 01 02`: 1 つ目のカラムの値 (長さ 1) で、`SINT` なので zigzag デコードして `0x02` = 1
+  - `0a 06 41 6c 69 63 65 00`: 2 つ目のカラムの値 (長さ 6) で、"Alice" の 5 バイト + 終端の `0x00`
+
 ### 実行ステータスの Notice の値
 
 - 実行ステータスは `SessionStateChanged` の Notice で送る
-  - どの Notice も、スコープは `LOCAL`
+  - どの Notice も、スコープは `LOCAL` (スコープの意味は [メッセージのやり取りの規則](#メッセージのやり取りの規則))
 
 | `param`                   | 送る条件                           | 値                        |
 | ------------------------- | ---------------------------------- | ------------------------- |
@@ -198,9 +227,36 @@ sequenceDiagram
   - 致命的なエラー: サーバーは以降のリクエストを処理しないので、クライアントは接続を閉じる
 - クライアントは前のレスポンスを待たずに次のリクエストを送ってよい
 - サーバーはリクエストへのレスポンスとは別に、Notice を送ることがある
-- Notice には 2 つの種類がある
-  - 実行中のシーケンスに関する Notice (SQL 実行で発生した警告や Affected Rows など) で、シーケンスの途中に挟まれて送られるもの
-  - シーケンスとは無関係な Notice (接続直後の `ServerHello` など) で、いつでも送られうるもの
+- Notice は外枠の `Frame` で送られ、`Frame` は `type` / `scope` / `payload` を持つ
+  - `payload` には、`type` に応じたメッセージが入る
+- Notice は、`scope` の値で次の 2 つに分かれる
+  - `LOCAL`: 実行中のシーケンスに関する Notice (SQL 実行で発生した警告や Affected Rows など) で、シーケンスの途中に挟まれて送られるもの
+    - 実行中のシーケンスがないときに届いた `LOCAL` の Notice は、クライアントが無視する
+  - `GLOBAL`: シーケンスとは無関係な Notice (接続直後の `ServerHello` など) で、いつでも送られうるもの
+- `payload` に入るメッセージの例
+  - `Warning`: 警告と注意で、`level` / `code` / `msg` を持つ
+  - `SessionStateChanged`: セッションの内部状態の変化で、`param` と `Scalar` の値のリストを持つ
+  - `ServerHello`: 接続を受け付けたことを伝える
+
+```mermaid
+classDiagram
+    class NoticeFrame["Notice.Frame"] {
+        type
+        scope 既定 GLOBAL
+        payload
+    }
+    class Warning {
+        level
+        code
+        msg
+    }
+    class SessionStateChanged {
+        param
+    }
+    class ServerHello
+    class Scalar
+    SessionStateChanged *-- "*" Scalar : 値のリスト
+```
 
 ## 参考資料
 
