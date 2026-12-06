@@ -119,7 +119,46 @@ message_payload = StmtExecute {
 ```
 
 - `message_type` でペイロード全体の型 (`StmtExecute`) が決まる
-- ペイロードの中で、capability の値、SQL のパラメータ、Notice の値のように、送るまで型が決まらない値は、汎用型 (`Any`) になる
+- ペイロードの中の、送るまで型が決まらない値 (capability の値、SQL のパラメータ、Notice の値) は、汎用データ型になる
+  - capability の値と SQL のパラメータは `Any`、Notice の値は `Scalar`
+
+### 汎用データ型
+
+- 汎用データ型は、送るまで型が決まらない値 (capability の値、SQL のパラメータ、Notice の値) を表す型
+  - protobuf のフィールドは型を静的に宣言するので、こうした値をそのままでは表せない
+- `Any` は `Scalar` / `Object` / `Array` のどれか 1 つを持つ
+  - `Scalar`: 単一の値 (整数、浮動小数点数、bool、文字列、バイト列、NULL) で、値の種類 (`V_SINT` など) と、その種類の値を持つ
+  - `Object`: キーと値 (`Any`) の組のリスト (JSON のオブジェクトに当たる)
+  - `Array`: 値 (`Any`) のリスト (JSON の配列に当たる)
+- 構造は JSON と同じ考え方で、`Object` と `Array` は `Any` を入れ子にできる
+
+```mermaid
+classDiagram
+    class Any {
+        type
+        scalar : Scalar
+        obj : Object
+        array : Array
+    }
+    class Scalar {
+        type
+        v_signed_int
+        v_bool
+        v_string
+    }
+    class Object {
+        fld
+    }
+    class Array {
+        value
+    }
+    Any *-- Scalar : scalar
+    Any *-- Object : obj
+    Any *-- Array : array
+    Object *-- "*" Any : fld の value
+    Array *-- "*" Any : value
+    note for Any "scalar / obj / array のいずれか 1 つを保持する"
+```
 
 ## 参考資料
 

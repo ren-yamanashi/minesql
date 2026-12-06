@@ -27,48 +27,14 @@
 
 - 参照:
   - [mysqlx_datatypes.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_datatypes.proto)
-- protobuf のフィールドは型を静的に宣言するので、送るまで型が決まらない値をそのままでは表せない
-- そこで、SQL のパラメータ (`StmtExecute.args`)、capability の値 (`Capability.value`)、Notice の値のように任意の値を渡す場面のために、汎用のコンテナ型がある
-- 構造は JSON と同じ考え方で、次の 3 種を入れ子にできる
-  - `Scalar`: 単一値 (整数、浮動小数点数、bool、文字列、バイト列、NULL)
-    - `.proto` ファイル上の種別は `V_SINT` / `V_UINT` / `V_NULL` / `V_OCTETS` / `V_DOUBLE` / `V_FLOAT` / `V_BOOL` / `V_STRING` の 8 種
-    - `V_STRING` は collation 付きの文字列、`V_OCTETS` は content_type 付きのバイト列
-  - `Object`: キーと値 (`Any`) の組のリスト (JSON のオブジェクトに相当)
-  - `Array`: 値 (`Any`) のリスト (JSON の配列に相当)
-- `Any` は `Scalar` / `Object` / `Array` のいずれか 1 つを保持する共用体
-  - 任意の値を受け取るフィールドは、この `Any` 型 (`StmtExecute.args` や `Capability.value` など) か、単一値で足りる場合は `Scalar` 型 (Notice が運ぶ値など) で宣言されている
+- 汎用データ型の構造 (`Any` / `Scalar` / `Object` / `Array`) は [x_protocol.md の「汎用データ型」](../x_protocol.md#汎用データ型) に置く
+- `Scalar` の種別は `V_SINT` / `V_UINT` / `V_NULL` / `V_OCTETS` / `V_DOUBLE` / `V_FLOAT` / `V_BOOL` / `V_STRING` の 8 種
+  - `V_STRING` は collation 付きの文字列、`V_OCTETS` は content_type 付きのバイト列
+- 任意の値を受け取るフィールドは、`Any` 型 (`StmtExecute.args` や `Capability.value` など) か、単一値で足りる場合は `Scalar` 型 (Notice が運ぶ値など) で宣言されている
 - 例: capability の値 (`Capability.value`) の使い分け
   - `tls` や `client.interactive` のような単一の bool 値は `SCALAR`
   - `authentication.mechanisms` は文字列のリストなので `ARRAY`
   - `compression` は `algorithm` というキーを持つので `OBJECT` (その値はさらに `ARRAY`)
-
-```mermaid
-classDiagram
-    class Any {
-        type
-        scalar : Scalar
-        obj : Object
-        array : Array
-    }
-    class Scalar {
-        type
-        v_signed_int
-        v_bool
-        v_string
-    }
-    class Object {
-        fld
-    }
-    class Array {
-        value
-    }
-    Any *-- Scalar : scalar
-    Any *-- Object : obj
-    Any *-- Array : array
-    Object *-- "*" Any : fld の value
-    Array *-- "*" Any : value
-    note for Any "scalar / obj / array のいずれか 1 つを保持する"
-```
 
 ## capability ネゴシエーション
 
@@ -212,29 +178,21 @@ classDiagram
 
 - 参照:
   - [mysqlx_resultset.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_resultset.proto) の `Row`
-- 行は `repeated bytes field`、つまりフィールドごとのバイト列のリストとして表現される
-- 各フィールドのエンコーディングは対応する `ColumnMetaData.type` (`FieldType`) で決まる
-- SQL の NULL 値は長さ 0 のフィールドとして送られる
+- `Row` の構造と、MineSQL の値の型が使う `SINT` / `DOUBLE` / `BYTES` の詰め方は [communication_flow.md の「行データの値」](../communication_flow.md#行データの値) に置く
+- MineSQL の値の型が使わない型の詰め方は次のとおり
 
-| SQL 型                                                | FieldType       | 値のエンコード                                         |
-| ----------------------------------------------------- | --------------- | ------------------------------------------------------ |
-| TINYINT 〜 BIGINT                                     | `SINT` (1)      | 可変長エンコードされた符号付き 64 ビット整数           |
-| TINYINT 〜 BIGINT の UNSIGNED、YEAR                   | `UINT` (2)      | 可変長エンコードされた符号なし 64 ビット整数           |
-| DOUBLE                                                | `DOUBLE` (5)    | protobuf の `double`                                   |
-| FLOAT                                                 | `FLOAT` (6)     | protobuf の `float`                                    |
-| CHAR / VARCHAR / TEXT / BLOB / BINARY / GEOMETRY など | `BYTES` (7)     | バイト列の末尾に `0x00` を 1 バイト付加したもの        |
-| TIME                                                  | `TIME` (10)     | 符号 1 バイト + 時・分・秒・マイクロ秒の可変長整数     |
-| DATE / DATETIME / TIMESTAMP                           | `DATETIME` (12) | 年・月・日 (+ 時・分・秒・マイクロ秒) の可変長整数の列 |
-| SET                                                   | `SET` (15)      | 長さを前置したバイト列の並び                           |
-| ENUM                                                  | `ENUM` (16)     | `BYTES` と同じ形式                                     |
-| BIT                                                   | `BIT` (17)      | 可変長エンコードされた符号なし 64 ビット整数           |
-| DECIMAL                                               | `DECIMAL` (18)  | scale 1 バイト + packed BCD + 符号ニブル               |
+| SQL 型                              | FieldType       | 値のエンコード                                         |
+| ----------------------------------- | --------------- | ------------------------------------------------------ |
+| TINYINT 〜 BIGINT の UNSIGNED、YEAR | `UINT` (2)      | 可変長エンコードされた符号なし 64 ビット整数           |
+| FLOAT                               | `FLOAT` (6)     | protobuf の `float`                                    |
+| TIME                                | `TIME` (10)     | 符号 1 バイト + 時・分・秒・マイクロ秒の可変長整数     |
+| DATE / DATETIME / TIMESTAMP         | `DATETIME` (12) | 年・月・日 (+ 時・分・秒・マイクロ秒) の可変長整数の列 |
+| SET                                 | `SET` (15)      | 長さを前置したバイト列の並び                           |
+| ENUM                                | `ENUM` (16)     | `BYTES` と同じ形式                                     |
+| BIT                                 | `BIT` (17)      | 可変長エンコードされた符号なし 64 ビット整数           |
+| DECIMAL                             | `DECIMAL` (18)  | scale 1 バイト + packed BCD + 符号ニブル               |
 
-- `BYTES` の末尾 `0x00` は、NULL (長さ 0 のフィールド) と空文字列 (長さ 1 のフィールド) を区別するためのもの
 - `TIME` / `DATETIME` の下位要素は、右側がすべて 0 の場合省略できる (例: `0x00` だけなら `+00:00:00.000000`)
-- 実測例: `SELECT 1 AS id, 'Alice' AS name` の `Row` ペイロードは `0a 01 02 0a 06 41 6c 69 63 65 00` の 11 バイト
-  - `0a 01 02`: 1 つ目のフィールド (長さ 1) で、`SINT` なので zigzag デコードして `0x02` = 1
-  - `0a 06 41 6c 69 63 65 00`: 2 つ目のフィールド (長さ 6) で、"Alice" の 5 バイト + 終端 `0x00`
 
 ```mermaid
 classDiagram
@@ -307,11 +265,8 @@ classDiagram
 
 - 参照:
   - [mysqlx_notice.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_notice.proto)
-- Notice は共通の外枠 `Frame` (`type` / `scope` / `payload`) で送られ、`payload` に `type` に応じたメッセージが入る
-- `scope` は `GLOBAL` (既定) と `LOCAL` の 2 種類
-  - `LOCAL` は現在実行中のメッセージシーケンスに属する Notice
-  - `GLOBAL` はシーケンスと無関係な Notice で、サーバーが自発的に送るのはこの Notice だけ
-- 実行中のシーケンスがないときに届いた `LOCAL` の Notice は、クライアントが無視する
+- Notice の外枠 `Frame` と `scope` (`LOCAL` / `GLOBAL`) は [communication_flow.md の「メッセージのやり取りの規則」](../communication_flow.md#メッセージのやり取りの規則) に置く
+- `scope` の既定は `GLOBAL` で、サーバーが自発的に送るのは `GLOBAL` の Notice だけ
 
 | `Frame.type` | ペイロードの型                 | 内容                                                                                   |
 | ------------ | ------------------------------ | -------------------------------------------------------------------------------------- |
@@ -323,31 +278,6 @@ classDiagram
 
 - `SessionStateChanged.param` の主な値: `CURRENT_SCHEMA` (1)、`ACCOUNT_EXPIRED` (2)、`GENERATED_INSERT_ID` (3)、`ROWS_AFFECTED` (4)、`ROWS_FOUND` (5)、`ROWS_MATCHED` (6)、`TRX_COMMITTED` (7)、`TRX_ROLLEDBACK` (9)、`PRODUCED_MESSAGE` (10)、`CLIENT_ID_ASSIGNED` (11)、`GENERATED_DOCUMENT_IDS` (12)
 - `ServerHello` は接続を受け付けた直後にサーバーが送る (システム変数 `mysqlx_enable_hello_notice` で制御され、既定で有効)
-
-```mermaid
-classDiagram
-    class NoticeFrame["Notice.Frame"] {
-        type
-        scope 既定 GLOBAL
-        payload
-    }
-    class Warning {
-        level
-        code
-        msg
-    }
-    class SessionVariableChanged {
-        param
-    }
-    class SessionStateChanged {
-        param
-    }
-    class GroupReplicationStateChanged
-    class ServerHello
-    class Scalar
-    SessionVariableChanged *-- Scalar : 値
-    SessionStateChanged *-- "*" Scalar : 値のリスト
-```
 
 ## Expect ブロック (Mysqlx.Expect)
 

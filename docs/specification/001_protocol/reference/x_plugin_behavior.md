@@ -2,6 +2,7 @@
 
 - [message_spec.md](./message_spec.md) から分けた、X Plugin の実装の振る舞いの記録 (実測値、doc コメントと実装の差、状態ごとの例外的な応答)
 - `.proto` ファイルが定める契約ではないが、クライアントはこの振る舞いも前提にしうるため、MineSQL も互換の要件として同じ応答をする
+  - ただし、MineSQL は圧縮を持たないので、`CapabilitiesGet` の応答から `compression` を除く
 - 実装時の参照資料で、読む順には含めない
 
 ## capability の実測値

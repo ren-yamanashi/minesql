@@ -10,10 +10,10 @@ classes:
   heading: メッセージの構造
   hint: 仕様書のクラス図をそのまま描いています
   titles:
-    001_protocol/reference/message_spec.md#汎用データ型 (Mysqlx.Datatypes): 汎用データ型 (Mysqlx.Datatypes)
+    001_protocol/x_protocol.md#汎用データ型: 汎用データ型 (Mysqlx.Datatypes)
     001_protocol/reference/message_spec.md#capability ネゴシエーション: capability ネゴシエーション
     001_protocol/reference/message_spec.md#認証 (セッション確立): 認証 (セッション確立)
     001_protocol/reference/message_spec.md#セッションと接続の終了・リセット: セッションと接続の終了・リセット
     001_protocol/reference/message_spec.md#Row: SQL 実行とリザルトセット
     001_protocol/reference/message_spec.md#エラー (Mysqlx.Error): エラー (Mysqlx.Error)
-    001_protocol/reference/message_spec.md#Notice: Notice
+    001_protocol/communication_flow.md#メッセージのやり取りの規則: Notice
