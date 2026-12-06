@@ -236,7 +236,7 @@
     - MineSQL は `_latin1'abc'` を、識別子 `_latin1` に別名 `'abc'` を付けた形として読む
       - `SELECT _latin1'abc'` は、カラム `_latin1` がないので名前解決のエラー (1054) になる
     - 根拠: [sql_lex.cc の文字セットの名前の検索](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.cc#L1588-L1597)
-  - リテラルの値の型と照合順序は、[プリペアの型の規則](../../008_prepare/prepare.md#16-進数2-進数のリテラルとイントロデューサー) に従う
+  - リテラルの値の型と照合順序は、[プリペアの型の規則](../../008_prepare/type_rules.md#16-進数2-進数のリテラルとイントロデューサー) に従う
 - 参照:
   - [state_map の x / X と b / B](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/sql_chars.cc#L125-L126)
   - [MY_LEX_IDENT_OR_HEX と MY_LEX_IDENT_OR_BIN (`X'` と `B'` の入口)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_lex.cc#L1513-L1524)

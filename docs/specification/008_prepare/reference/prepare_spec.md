@@ -12,6 +12,8 @@
   - [sql_cmd.h の Sql_cmd::prepare (既定は何もしない)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_cmd.h#L120)
   - [sql_select.cc の Sql_cmd_dml::prepare (権限の事前検査 → テーブルを開く → 名前解決 → 解決済みの印)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L490)
   - [Sql_cmd_dml::execute (未プリペアならプリペア → テーブルをロック → 本体を実行)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L676)
+- 開いたテーブルは、共有の定義からヒストグラムの組を受け取る
+  - [共有の定義を作るときにカラムの統計を読む](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_base.cc#L643-L699)、[開いたテーブルが組を受け取る](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.cc#L3199-L3204)
 - CREATE TABLE のプリペアは権限の事前検査と `CREATE TABLE ... SELECT` の SELECT 部分だけで、定義の検証は実行が行う
   - [sql_prepare.cc の Sql_cmd_create_table::prepare](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_prepare.cc#L1045)
   - [sql_cmd_ddl_table.cc の Sql_cmd_create_table::execute](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_cmd_ddl_table.cc#L131)
@@ -46,31 +48,38 @@
 - テーブル名とテーブルの別名の大文字小文字は `lower_case_table_names` に従う
   - [mysqld.cc の table_alias_charset (設定 0 以外)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/mysqld.cc#L6892)、[設定 0 のときはバイナリ比較](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/mysqld.cc#L11840)
   - [utf8mb3_general_ci はアクセントの違いも同一視する (É / é の重みが E)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/ctype-utf8.cc#L160)、[utf8mb3_general_ci の定義](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/ctype-utf8.cc#L5811)
-- 比較の型は、同じ型ならその型、整数と 10 進の組は 10 進、それ以外は浮動小数点
-  - [item.cc の item_cmp_type](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.cc#L9548-L9560)
-  - [item_cmpfunc.cc の Item_bool_func2::resolve_type](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L743)
-- 一部のカラム (BIGINT、日時) と定数の比較では、定数をカラムの型に変換する
-  - [item_cmpfunc.cc の convert_constant_item](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L603)
-  - [field.h の can_be_compared_as_longlong (既定は false)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/field.h#L1375)、[Field_longlong では true](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/field.h#L2434)
-- 文字列を数値として読めないときは 0 として扱い、警告を出す
-  - [item.cc の double_from_string_with_check](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.cc#L3640)
-- 文字列カラムと数値の比較ではインデックスが使えず、数値カラムと文字列定数の比較では定数を変換したキーを作る
-  - [range_optimizer.cc の文字列カラムと数値の判定](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L1268-L1271)
-  - [range_analysis.cc の save_value_and_handle_conversion](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_analysis.cc#L1173)、[定数をカラムに格納してキーを作る](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_analysis.cc#L1222)
-- 算術の型 (整数どうしは整数、浮動小数点か文字列が混ざれば浮動小数点、整数どうしの `/` は 10 進、ビット演算は符号なし 64 ビット)
-  - [item.h の numeric_context_result_type (文字列は数値文脈で浮動小数点)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L143-L149)
-  - [item_func.cc の Item_num_op::set_numeric_type](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_func.cc#L1517-L1535)
-  - [整数の加算のあふれの検査](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_func.cc#L2059-L2064)
-  - [Item_func_div::resolve_type (整数どうしは 10 進)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_func.cc#L2510-L2512)
-  - [Item_func_bit::resolve_type (符号なし 64 ビット)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_func.cc#L2958)
-- 代入では値をカラムの型に変換し、strict モードでは変換の失敗をエラーにする
-  - [error_handler.cc の Strict_error_handler (INSERT / UPDATE で警告をエラーに格上げする条件の一覧)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/error_handler.cc#L160-L225)
-  - [sys_vars.cc の sql_mode の既定値 (STRICT_TRANS_TABLES を含む)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L4781)
 - 結合の単純化 (外部結合の内部結合化、ON の WHERE への移動、入れ子の除去、依存関係の計算)
   - [sql_resolver.cc の Query_block::simplify_joins](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_resolver.cc#L1734)
   - [apply_local_transforms からの呼び出し](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_resolver.cc#L810)
 - プリペアを 1 回にするための「一時的な変更」の記録
   - [convert_constant_item のコメント (プリペアとオプティマイザの両方から呼ばれ、オプティマイザからのときは一時的な変更として記録する)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L582-L602)
+
+### select list の結果のカラム名
+
+- 別名がなければ、式の SQL の文字列をカラム名にする: [parse_tree_items.cc の PTI_expr_with_alias::do_itemize](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_items.cc#L350-L366)、[select_item](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L10054-L10060)
+- カラム参照の名前は書かれたカラム名: [item.h の Item_ident](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L4194)
+- 文字列リテラルの名前はリテラルの中身: [item.h の Item_string](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L5467)
+
+### エラーの番号
+
+- 番号は `share/messages_to_clients.txt` の `start-error-number 1000` から定義の順に数え、SQLSTATE のないものは HY000: [messages_to_clients.txt](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L73)、[comp_err.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/utilities/comp_err.cc#L554-L558)
+
+| エラー | 名前 | 番号 | SQLSTATE | 定義 |
+| --- | --- | --- | --- | --- |
+| 未知のカラム | ER_BAD_FIELD_ERROR | 1054 | 42S22 | [L1318](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L1318) |
+| あいまいなカラム名 | ER_NON_UNIQ_ERROR | 1052 | 23000 | [L1270](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L1270) |
+| 未知のテーブル | ER_NO_SUCH_TABLE | 1146 | 42S02 | [L3378](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L3378) |
+| FROM のテーブル名の重複 | ER_NONUNIQ_TABLE | 1066 | 42000 | [L1609](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L1609) |
+| デフォルトスキーマがない | ER_NO_DB_ERROR | 1046 | 3D000 | [L1126](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L1126) |
+| 値の数とカラムの数の不一致 | ER_WRONG_VALUE_COUNT_ON_ROW | 1136 | 21S01 | [L3177](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L3177) |
+| 範囲を超える値 | ER_WARN_DATA_OUT_OF_RANGE | 1264 | 22003 | [L4959](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L4959) |
+| 読めない文字が残った (式) | ER_TRUNCATED_WRONG_VALUE | 1292 | 22007 | [L5136](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5136) |
+| 読めない文字が残った (`INT` への代入) | WARN_DATA_TRUNCATED | 1265 | 01000 | [L4961](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L4961) |
+| 数値として読めない (`INT` への代入) | ER_TRUNCATED_WRONG_VALUE_FOR_FIELD | 1366 | HY000 | [L5407](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5407) |
+| 0 での除算 | ER_DIVISION_BY_ZERO | 1365 | 22012 | [L5404](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5404) |
+| utf8mb4 として正しくないイントロデューサーつきのリテラル | ER_INVALID_CHARACTER_STRING | 1300 | HY000 | [L5177](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5177) |
+| 長すぎる文字列 | ER_DATA_TOO_LONG | 1406 | 22001 | [L5541](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5541) |
+| `ESCAPE` の値が不正 | ER_WRONG_ARGUMENTS | 1210 | HY000 | [L4434](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L4434) |
 
 ## 参照
 
