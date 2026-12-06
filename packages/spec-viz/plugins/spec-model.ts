@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite-plus";
 import { printDsl } from "../c4/dsl.ts";
 import { c4Model } from "../c4/generate.ts";
+import { withJourneys } from "../c4/journey.ts";
 import { orientViews } from "../c4/orient.ts";
 import { applyTexts } from "../c4/texts.ts";
 import { moduleTables } from "../extract/module-tables.ts";
@@ -11,7 +12,7 @@ import { moduleFlows } from "../extract/process-flows.ts";
 import { specData } from "../extract/spec-data.ts";
 import { type PageFlowGroup, pageFlows } from "../site/flows.ts";
 import { pageLayouts } from "../site/layouts.ts";
-import { type SitePage, sitePages } from "../site/pages.ts";
+import { type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
 import { withRelations } from "./relation-pages.ts";
 import { readTexts, textsDir } from "./texts-files.ts";
@@ -34,7 +35,11 @@ const resolvedId = `\0${moduleId}`;
 export async function writeModel(): Promise<SitePage[]> {
   const spec = await specData(specRoot);
   const texts = readTexts(textsDir);
-  const { model, pages: relationPages } = await withRelations(applyTexts(c4Model(spec), texts), spec, specRoot);
+  const journeys = Object.fromEntries(
+    Object.entries(texts).flatMap(([page, { journey }]) => (journey ? [[page, journey]] : [])),
+  );
+  const generated = applyTexts(withJourneys(c4Model(spec), journeys), texts);
+  const { model, pages: relationPages } = await withRelations(generated, spec, specRoot);
   const layouts = new Map(
     spec.modules.map((module) => [
       module.slug,
@@ -62,11 +67,9 @@ export async function writeModel(): Promise<SitePage[]> {
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
   const modulePages = sitePages(spec).map((page) => {
     const groups = layouts.get(page.viewId) ?? [];
-    const flowGroups = flows.get(page.viewId) ?? [];
     return {
-      ...page,
+      ...withPageTexts(page, texts[page.viewId], flows.get(page.viewId) ?? []),
       ...(groups.length > 0 ? { layouts: groups } : {}),
-      ...(flowGroups.length > 0 ? { flows: flowGroups } : {}),
     };
   });
   return withRelationPages(modulePages, relationPages, spec.entries);

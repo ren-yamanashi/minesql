@@ -1,0 +1,132 @@
+import { describe, expect, it } from "vite-plus/test";
+import { withJourneys } from "./journey.ts";
+import type { C4Model, C4View } from "./types.ts";
+
+const model: C4Model = {
+  colors: { m_conn: "#2f6bd8", m_dispatcher: "#7a4cd9" },
+  elements: [
+    { fqn: "client", kind: "actor", title: "クライアント" },
+    { fqn: "server", kind: "system", title: "サーバー" },
+    { fqn: "server.conn", kind: "container", title: "コネクションハンドラー", color: "m_conn" },
+    { fqn: "server.conn.s", kind: "component", title: "セッション", color: "m_conn" },
+    { fqn: "server.dispatcher", kind: "container", title: "コマンドディスパッチャ", color: "m_dispatcher" },
+  ],
+  relations: [
+    {
+      id: "client <-> server.conn",
+      source: "client",
+      target: "server.conn",
+      title: "メッセージ",
+      bidirectional: true,
+      color: "red",
+      tag: "overview",
+    },
+    { id: "server.conn -> server.dispatcher", source: "server.conn", target: "server.dispatcher", tag: "overview" },
+    { id: "server.conn.s -> server.dispatcher", source: "server.conn.s", target: "server.dispatcher", tag: "v_conn" },
+  ],
+  views: [
+    {
+      id: "index",
+      title: "全体像",
+      direction: "TB",
+      tag: "overview",
+      include: [{ fqn: "client" }, { fqn: "server" }, { fqn: "server.conn" }, { fqn: "server.dispatcher" }],
+    },
+    {
+      id: "conn",
+      of: "server.conn",
+      title: "コネクションハンドラー",
+      direction: "TB",
+      tag: "v_conn",
+      include: [{ fqn: "server.conn" }, { fqn: "server.conn.s" }, { fqn: "server.dispatcher" }],
+    },
+  ],
+};
+
+describe("withJourneys", () => {
+  it("挙げた全体像の関係を、色を外してモジュールのビューに足し、ビューにない端の要素を含める", () => {
+    // GIVEN: input(Record<string, string[]>)
+    const journeys: Record<string, string[]> = { conn: ["client <-> server.conn"] };
+
+    // WHEN
+    const result = withJourneys(model, journeys);
+
+    // THEN
+    expect(result.relations.filter((relation) => relation.tag === "v_conn")).toEqual([
+      { id: "server.conn.s -> server.dispatcher", source: "server.conn.s", target: "server.dispatcher", tag: "v_conn" },
+      {
+        id: "client <-> server.conn",
+        source: "client",
+        target: "server.conn",
+        title: "メッセージ",
+        bidirectional: true,
+        tag: "v_conn",
+      },
+    ]);
+    expect(result.views[1]?.include.map((entry) => entry.fqn)).toContain("client");
+  });
+
+  it("モジュールの外の要素を、要素の色 (色がなければ既定の色) を白に寄せた色で薄く描き、モジュールとその構成要素はそのままにする", () => {
+    // GIVEN: input(Record<string, string[]>)
+    const journeys: Record<string, string[]> = { conn: ["client <-> server.conn"] };
+
+    // GIVEN: output(C4View["include"])
+    const expected: C4View["include"] = [
+      { fqn: "server.conn" },
+      { fqn: "server.conn.s" },
+      { fqn: "server.dispatcher", faded: "m_dispatcher_faded" },
+      { fqn: "client", faded: "faded" },
+    ];
+
+    // WHEN
+    const result = withJourneys(model, journeys);
+
+    // THEN
+    expect(result.views[1]?.include).toEqual(expected);
+    expect(result.colors).toEqual({
+      m_conn: "#2f6bd8",
+      m_dispatcher: "#7a4cd9",
+      m_dispatcher_faded: "#e4dbf7",
+      faded: "#e0e3e8",
+    });
+  });
+
+  it("挙げていないページのビューは変えない", () => {
+    // WHEN
+    const result = withJourneys(model, {});
+
+    // THEN
+    expect(result).toEqual(model);
+  });
+
+  it("全体像にない関係、モジュールのものでないページ、ページに既にある ID を、すべて挙げて例外を投げる", () => {
+    // GIVEN: input(Record<string, string[]>)
+    const journeys: Record<string, string[]> = {
+      conn: ["client -> server.conn", "server.conn.s -> server.dispatcher"],
+      index: ["server.conn -> server.dispatcher"],
+    };
+    const withSameId: C4Model = {
+      ...model,
+      relations: [
+        ...model.relations,
+        {
+          id: "server.conn.s -> server.dispatcher",
+          source: "server.conn.s",
+          target: "server.dispatcher",
+          tag: "overview",
+        },
+      ],
+    };
+
+    // WHEN
+    // THEN
+    expect(() => withJourneys(withSameId, journeys)).toThrow(
+      [
+        "the journeys do not match the overview:",
+        "index journey: the page is not a module's",
+        "conn journey: client -> server.conn is not a relation of the overview",
+        "conn journey: the page already has a relation server.conn.s -> server.dispatcher",
+      ].join("\n"),
+    );
+  });
+});

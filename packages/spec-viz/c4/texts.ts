@@ -15,6 +15,21 @@ export interface PageTexts {
   flows?: Record<string, string>;
   /** The title of each sequence diagram of the page's 処理の流れ (see site/sequences.ts), keyed by its id; empty shows none. */
   sequences?: Record<string, string>;
+  /** What the page wants the reader to understand, shown at the top of the page. */
+  purpose?: string;
+  /** The ids of the overview's relations the module's diagram also draws (see c4/journey.ts). */
+  journey?: string[];
+  /** The title of an element on the page instead of its title in the model, keyed by its fqn. */
+  titles?: Record<string, string>;
+  /** The diagram of the page's 処理の流れ drawn first (see site/flows.ts). */
+  mainFlow?: MainFlowTexts;
+}
+
+/** The id of the main diagram of the page's 処理の流れ, its heading, and the heading of the other diagrams after it. */
+export interface MainFlowTexts {
+  id: string;
+  heading: string;
+  restHeading: string;
 }
 
 /**
@@ -67,8 +82,11 @@ export function applyTexts(model: C4Model, texts: Record<string, PageTexts>): C4
     views: model.views.map((view) => ({
       ...view,
       include: view.include.map(({ description: _description, ...entry }) => {
-        const description = texts[pageOf(view)]?.elements[entry.fqn] ?? "";
-        return description === "" ? entry : { ...entry, description };
+        const page = texts[pageOf(view)];
+        const description = page?.elements[entry.fqn] ?? "";
+        const title = page?.titles?.[entry.fqn];
+        const titled = title === undefined ? entry : { ...entry, title };
+        return description === "" ? titled : { ...titled, description };
       }),
     })),
   };
@@ -85,10 +103,12 @@ function textErrors(model: C4Model, texts: Record<string, PageTexts>): string[] 
       const page = texts[id];
       if (!page) return [`${id}: no texts for the page`];
       const views = model.views.filter((view) => pageOf(view) === id);
+      const included = [...new Set(views.flatMap((view) => view.include.map((entry) => entry.fqn)))];
       return [
-        ...mismatches(`${id} elements`, Object.keys(page.elements), [
-          ...new Set(views.flatMap((view) => view.include.map((entry) => entry.fqn))),
-        ]),
+        ...mismatches(`${id} elements`, Object.keys(page.elements), included),
+        ...Object.keys(page.titles ?? {})
+          .filter((fqn) => !included.includes(fqn))
+          .map((fqn) => `${id} titles: ${fqn} is not in the specification`),
         ...mismatches(
           `${id} relations`,
           Object.keys(page.relations),

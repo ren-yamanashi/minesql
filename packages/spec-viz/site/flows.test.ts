@@ -2,7 +2,8 @@ import { describe, expect, it } from "vite-plus/test";
 import type { TableTexts } from "../c4/texts.ts";
 import type { TableGroup } from "../extract/module-tables.ts";
 import type { FlowGroup } from "../extract/process-flows.ts";
-import { generatedFlowTitles, type PageFlowGroup, pageFlows } from "./flows.ts";
+import { generatedFlowTitles, type MainFlow, type PageFlowGroup, pageFlows, takeMainFlow } from "./flows.ts";
+import type { PageSequence } from "./sequences.ts";
 import { pageLayouts } from "./layouts.ts";
 
 const groups: FlowGroup[] = [
@@ -228,5 +229,67 @@ describe("pageFlows", () => {
       "r.md#1",
       undefined,
     ]);
+  });
+});
+
+describe("takeMainFlow", () => {
+  const flow = (id: string, at: number): PageFlowGroup["flows"][number] => ({
+    id,
+    title: "",
+    at,
+    source: "flowchart TD\n    A",
+    vertices: [{ id: "A", label: "A" }],
+    arrows: [],
+  });
+  const sequence = (id: string, at: number): PageSequence => ({
+    id,
+    title: id,
+    at,
+    participants: [],
+    boxes: [],
+    nodes: [],
+  });
+  const page: PageFlowGroup[] = [
+    { flows: [flow("c.md#処理の流れ", 5)], sequences: [sequence("c.md#スレッドモデル", 2)] },
+    { part: "認証", flows: [], sequences: [sequence("a.md#処理の流れ", 8)] },
+  ];
+  const texts = { heading: "主な流れ", restHeading: "細部" };
+
+  it("主な流れの flowchart を見出しとともに取り出し、残りの図を元の群のまま返す", () => {
+    // GIVEN: output(MainFlow)
+    const expected: MainFlow = { ...texts, group: { flows: [flow("c.md#処理の流れ", 5)] } };
+
+    // WHEN
+    const result = takeMainFlow(page, { id: "c.md#処理の流れ", ...texts }, "connection");
+
+    // THEN
+    expect(result.main).toEqual(expected);
+    expect(result.rest).toEqual([
+      { flows: [], sequences: [sequence("c.md#スレッドモデル", 2)] },
+      { part: "認証", flows: [], sequences: [sequence("a.md#処理の流れ", 8)] },
+    ]);
+  });
+
+  it("主な流れのシーケンス図を取り出し、図の残らない群を除く", () => {
+    // WHEN
+    const result = takeMainFlow(page, { id: "a.md#処理の流れ", ...texts }, "connection");
+
+    // THEN
+    expect(result.main.group).toEqual({ flows: [], sequences: [sequence("a.md#処理の流れ", 8)] });
+    expect(result.rest).toEqual([page[0]]);
+  });
+
+  it("その ID の図がページにないか、2 つ以上あれば例外を投げる", () => {
+    // GIVEN: input(PageFlowGroup[])
+    const twice: PageFlowGroup[] = [...page, { flows: [flow("c.md#処理の流れ", 9)] }];
+
+    // WHEN
+    // THEN
+    expect(() => takeMainFlow(page, { id: "c.md#接続", ...texts }, "connection")).toThrow(
+      "connection mainFlow: no diagram of the page is c.md#接続",
+    );
+    expect(() => takeMainFlow(twice, { id: "c.md#処理の流れ", ...texts }, "connection")).toThrow(
+      "connection mainFlow: more than one diagram of the page is c.md#処理の流れ",
+    );
   });
 });

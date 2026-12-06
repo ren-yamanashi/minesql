@@ -1,3 +1,4 @@
+import type { MainFlowTexts } from "../c4/texts.ts";
 import type { TableGroup } from "../extract/module-tables.ts";
 import type { FlowArrow, FlowGroup, FlowStep } from "../extract/process-flows.ts";
 import { groupSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
@@ -59,4 +60,47 @@ export function pageFlows(
         ...(sequences.length > 0 ? { sequences } : {}),
       };
     });
+}
+
+/** The diagram of the page's 処理の流れ drawn first under its heading, before the others under theirs. */
+export interface MainFlow {
+  heading: string;
+  restHeading: string;
+  group: PageFlowGroup;
+}
+
+/**
+ * The page's flowcharts and sequence diagrams split into the main one (`main.id`) and the others, without the groups
+ * left with neither. Throws when the page has no diagram or more than one with that id.
+ */
+export function takeMainFlow(
+  groups: PageFlowGroup[],
+  main: MainFlowTexts,
+  where: string,
+): { main: MainFlow; rest: PageFlowGroup[] } {
+  const flows = groups.flatMap((group) => group.flows).filter((flow) => flow.id === main.id);
+  const sequences = groups.flatMap((group) => group.sequences ?? []).filter((sequence) => sequence.id === main.id);
+  if (flows.length + sequences.length !== 1) {
+    const found = flows.length + sequences.length === 0 ? "no diagram" : "more than one diagram";
+    throw new Error(`the texts do not match the specification:\n${where} mainFlow: ${found} of the page is ${main.id}`);
+  }
+  const rest = groups
+    .map((group) => {
+      const others = (group.sequences ?? []).filter((sequence) => sequence.id !== main.id);
+      const { sequences: _sequences, ...kept } = group;
+      return {
+        ...kept,
+        flows: group.flows.filter((flow) => flow.id !== main.id),
+        ...(others.length > 0 ? { sequences: others } : {}),
+      };
+    })
+    .filter((group) => group.flows.length > 0 || group.sequences !== undefined);
+  return {
+    main: {
+      heading: main.heading,
+      restHeading: main.restHeading,
+      group: { flows, ...(sequences.length > 0 ? { sequences } : {}) },
+    },
+    rest,
+  };
 }

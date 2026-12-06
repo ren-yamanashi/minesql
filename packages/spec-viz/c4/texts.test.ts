@@ -117,6 +117,43 @@ describe("applyTexts", () => {
   });
 });
 
+describe("ページでの名前", () => {
+  it("applyTexts は、文言の titles にある要素を、そのページのビューでその名前で描く", () => {
+    // GIVEN: input(Record<string, PageTexts>)
+    const input: Record<string, PageTexts> = {
+      ...texts,
+      session: {
+        elements: { "server.session": "", "server.engine": "構成図での説明" },
+        relations: { "server.session -> server.engine": "" },
+        titles: { "server.engine": "ストレージエンジン (永続化)" },
+      },
+    };
+
+    // WHEN
+    const result = applyTexts(model, input);
+
+    // THEN
+    expect(result.views[0]?.include[2]).toEqual({ fqn: "server.engine" });
+    expect(result.views[1]?.include[1]).toEqual({
+      fqn: "server.engine",
+      title: "ストレージエンジン (永続化)",
+      description: "構成図での説明",
+    });
+  });
+
+  it("applyTexts は、ページのビューにない要素の名前があれば例外を投げる", () => {
+    // GIVEN: input(Record<string, PageTexts>)
+    const input: Record<string, PageTexts> = {
+      ...texts,
+      session: { ...(texts["session"] ?? { elements: {}, relations: {} }), titles: { server: "サーバー全体" } },
+    };
+
+    // WHEN
+    // THEN
+    expect(() => applyTexts(model, input)).toThrow("session titles: server is not in the specification");
+  });
+});
+
 describe("ページに 2 つ以上のビューがあるとき", () => {
   const paged: C4Model = {
     ...model,

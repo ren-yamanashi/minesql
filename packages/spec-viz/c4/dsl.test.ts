@@ -223,6 +223,44 @@ describe("printDsl", () => {
     expect(result).toContain("    include ext_x with { title '実行' size xsmall description '''\n説明\n''' }");
   });
 
+  it("薄く描く要素を、その色、一番小さい大きさ、小さい文字で書き、そのビューの段の間を広げる", async () => {
+    // GIVEN: input(C4Model)
+    const input: C4Model = {
+      ...model,
+      colors: { ...model.colors, m_session_faded: "#cfe8e5" },
+      views: model.views.map((view) =>
+        view.id === "session"
+          ? {
+              ...view,
+              include: [
+                { fqn: "server.session" },
+                {
+                  fqn: "ext_x",
+                  title: "とても長い名前の要素で、普通の文字の大きさなら大きな箱が要るもの",
+                  faded: "m_session_faded",
+                },
+              ],
+            }
+          : view,
+      ),
+    };
+
+    // WHEN
+    const result = printDsl(input);
+    const likec4 = await LikeC4.fromSource(result, { printErrors: false });
+    const session = (await likec4.layoutedModel()).view("session" as never).$view;
+    const node = session.nodes.find((candidate) => candidate.id === "ext_x");
+
+    // THEN
+    expect(result).toContain(
+      "    include ext_x with { title 'とても長い名前の要素で、普通の文字の大きさなら大きな箱が要るもの' size xsmall color m_session_faded textSize xsmall }",
+    );
+    expect(result).toContain("    autoLayout LeftRight 80 30");
+    expect(result).toContain("    autoLayout TopBottom 40 30");
+    expect(likec4.getErrors()).toEqual([]);
+    expect([node?.color, node?.style.size, node?.style.textSize]).toEqual(["m_session_faded", "xs", "xs"]);
+  });
+
   it("LikeC4 が読めて、ビューにモデルのとおりの要素と関係が描かれる", async () => {
     // WHEN
     const likec4 = await LikeC4.fromSource(printDsl(model), { printErrors: false });

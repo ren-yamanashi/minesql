@@ -174,3 +174,20 @@
     animation: none;
   }
 }
+
+/* The main diagram of the 処理の流れ, and the other diagrams after it. */
+.flow-stage {
+  margin-top: 24px;
+}
+
+.flow-stage + .flow-stage {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hairline);
+}
+
+.flow-stage-heading {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
