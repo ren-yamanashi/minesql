@@ -6,6 +6,20 @@
   --header-height: 52px;
   --sidebar-width: 232px;
   --radius: 12px;
+
+  /* The sizes that change with the width of the screen are switched in viewport.css. */
+  --header-padding-inline: 24px;
+  --page-padding-inline: 24px;
+  --page-head-height: 40px;
+  --page-title-size: 22px;
+  --diagram-card-height: calc(100vh - var(--header-height) - var(--page-head-height) - 12px - 32px);
+  --diagram-card-min-height: 420px;
+  /* The narrowest a byte of a band is drawn: a band wider than the page scrolls. */
+  --byte-min-width: 40px;
+  /* The gap between the parts laid side by side (beside.css). */
+  --beside-gap: 20px;
+  /* mermaid writes its text at 16px: a diagram is not drawn smaller than this, so that its text stays 11px or more. */
+  --drawn-min-scale: 0.7;
   --blur: blur(24px) saturate(150%);
 }
 

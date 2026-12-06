@@ -261,14 +261,6 @@
   }
 }
 
-/* A stage with what a page draws beside it (the steps of a relation's main flow). */
-.stage-with-aside {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
 .stage-main {
   min-width: 0;
 }

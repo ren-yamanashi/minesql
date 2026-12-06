@@ -36,7 +36,7 @@ export function renderFlowchart(source: string, scheme: Scheme): Promise<string>
     }
     count += 1;
     const { svg } = await mermaid.render(`flow-${count}`, source);
-    return svg;
+    return withDrawnWidth(svg);
   });
   queue = rendered.catch(() => undefined);
   return rendered;
@@ -56,6 +56,21 @@ export function raiseSubgraphTitles(svg: Element): void {
     cluster.append(title);
     root.append(cluster);
   }
+}
+
+/**
+ * The SVG with the width mermaid drew it at (its viewBox's) in `--drawn-width`: mermaid shrinks a diagram to the width
+ * of the page, and the CSS keeps it from shrinking so far that its text cannot be read.
+ */
+export function withDrawnWidth(svg: string): string {
+  return svg.replace(/^<svg\b[^>]*>/, (tag) => {
+    const width = /\sviewBox="\S+ \S+ (\S+) \S+"/.exec(tag)?.[1];
+    if (width === undefined) return tag;
+    const property = `--drawn-width: ${width}px;`;
+    return /\sstyle="/.test(tag)
+      ? tag.replace(/\sstyle="/, ` style="${property} `)
+      : tag.replace(/^<svg\b/, `<svg style="${property}"`);
+  });
 }
 
 const marks = ["flow-current", "flow-visited", "flow-option"] as const;

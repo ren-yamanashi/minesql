@@ -5,9 +5,9 @@ import { textsDir } from "../plugins/texts-files.ts";
 import { fill, parseUiTexts } from "./ui-texts.ts";
 
 describe("parseUiTexts", () => {
-  it("群とキーが足りないとき、知らないとき、どれも並べて失敗する", () => {
+  it("fails listing every missing and unknown group and key", () => {
     // GIVEN: input(string)
-    const yaml = ["playback:", "  play: 再生", "  jump: 跳ぶ", "extra:", "  a: b"].join("\n");
+    const yaml = ["playback:", "  play: Play", "  jump: Jump", "extra:", "  a: b"].join("\n");
 
     // WHEN
     const result = () => parseUiTexts(yaml, "ui.yaml");
@@ -18,9 +18,10 @@ describe("parseUiTexts", () => {
     expect(result).toThrow("ui.yaml playback: unknown key jump");
     expect(result).toThrow("ui.yaml flows: no text for heading");
     expect(result).toThrow("ui.yaml scheme: no text for dark");
+    expect(result).toThrow("ui.yaml sidebar: no text for open");
   });
 
-  it("サイトの文言のファイルを読める", () => {
+  it("reads the file of the site's words", () => {
     // GIVEN
     const yaml = readFileSync(join(textsDir, "ui", "controls.yaml"), "utf8");
 
@@ -29,11 +30,12 @@ describe("parseUiTexts", () => {
 
     // THEN
     expect(Object.keys(result.scheme)).toEqual(["dark", "light"]);
+    expect(Object.keys(result.sidebar)).toEqual(["open", "close"]);
   });
 });
 
 describe("fill", () => {
-  it("{name} を値に置き換え、値のない名前はそのまま残す", () => {
+  it("replaces each {name} with its value and leaves a name without a value as it is", () => {
     // WHEN
     const result = fill("{n} 番目の{what}と{rest}", { n: 3, what: "メッセージ" });
 

@@ -166,9 +166,9 @@ export function SequencePlayer({ sequence, tables, letter, beside }: SequencePla
     <div className="flow sequence">
       {sequence.title && <h4 className="flow-title">{sequence.title}</h4>}
       {beside ? (
-        <div className="stage-with-aside">
+        <div className="beside beside-wide-only">
           <div className="stage-main">{stage}</div>
-          <div className="stage-aside">{beside(shown, seek)}</div>
+          <div className="stage-aside beside-lead">{beside(shown, seek)}</div>
         </div>
       ) : (
         stage

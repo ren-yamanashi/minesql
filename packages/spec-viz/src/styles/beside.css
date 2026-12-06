@@ -1,0 +1,34 @@
+/*
+ * Two parts side by side, laid one above the other where the screen is too narrow for both: below medium
+ * (viewportStarts in src/viewport/viewport.ts), or below wide with beside-wide-only. The parts' widths are
+ * --beside-columns. A part marked beside-lead goes first when laid above the other, and no longer stays in view as
+ * the page scrolls, since nothing is beside it to follow.
+ */
+.beside {
+  display: grid;
+  grid-template-columns: var(--beside-columns, minmax(0, 1fr) minmax(0, 1fr));
+  gap: var(--beside-gap);
+  align-items: start;
+}
+
+@media (width < 1024px) {
+  .beside-wide-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .beside-wide-only > .beside-lead {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (width < 640px) {
+  .beside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .beside > .beside-lead {
+    position: static;
+    order: -1;
+  }
+}

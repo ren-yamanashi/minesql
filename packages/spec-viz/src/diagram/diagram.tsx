@@ -1,6 +1,7 @@
 import { isLikeC4ViewId, ReactLikeC4 } from "likec4:react";
 import { useEffect, useRef } from "react";
 import { diagramHidden, diagramShown, type XYFlow } from "../transition/diagrams.ts";
+import { useViewport } from "../viewport/viewport.ts";
 import { nodeRenderers } from "./nodes.tsx";
 import { keepReadable } from "./keep-readable.ts";
 
@@ -19,6 +20,12 @@ export function Diagram({ viewId, onOpen, onOpenRelation }: DiagramProps) {
   const xyflow = useRef<XYFlow | null>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const stopReadable = useRef<(() => void) | null>(null);
+  // Below the wide range, a diagram centered across is cut on both sides, which hides its left, where its flow starts.
+  const viewport = useViewport();
+  const fromLeft = useRef(false);
+  useEffect(() => {
+    fromLeft.current = viewport !== "wide";
+  }, [viewport]);
   useEffect(
     () => () => {
       stopReadable.current?.();
@@ -40,7 +47,7 @@ export function Diagram({ viewId, onOpen, onOpenRelation }: DiagramProps) {
           const flow = instances.xyflow;
           stopReadable.current?.();
           stopReadable.current = canvas.current
-            ? keepReadable(instances.diagram, flow, canvas.current, fitPadding)
+            ? keepReadable(instances.diagram, flow, canvas.current, fitPadding, () => fromLeft.current)
             : null;
           xyflow.current = flow;
           diagramShown(viewId, flow);

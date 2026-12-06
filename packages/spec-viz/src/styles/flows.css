@@ -5,6 +5,7 @@
 
 .flows-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 16px;
 }
@@ -112,6 +113,10 @@
   overflow-x: auto;
   margin-top: 8px;
   text-align: center;
+}
+
+.flow-canvas > svg {
+  min-width: calc(var(--drawn-width) * var(--drawn-min-scale));
 }
 
 /*
