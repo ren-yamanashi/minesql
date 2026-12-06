@@ -11,6 +11,8 @@ export interface PageTexts {
   layouts?: Record<string, TableTexts>;
   /** Why each byte table of the page that cannot be drawn is not drawn, keyed by the table's id. */
   undrawn?: Record<string, string>;
+  /** The title of each flowchart of the page's 処理の流れ (see site/flows.ts), keyed by its id; empty shows none. */
+  flows?: Record<string, string>;
 }
 
 /**

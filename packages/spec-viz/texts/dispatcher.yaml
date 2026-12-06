@@ -18,3 +18,5 @@ relations:
   server.dispatcher.s.h -> server.session: ステートメントを渡して実行させる
   server.session -> server.dispatcher.s.g: コールバック (カラム定義、行、完了、エラー)
   server.dispatcher.s.g -> ext_c: プロトコルのメッセージにして送る
+flows:
+  003_dispatcher/command_dispatcher.md#処理の流れ: ""

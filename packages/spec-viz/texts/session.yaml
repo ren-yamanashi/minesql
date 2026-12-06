@@ -22,3 +22,5 @@ relations:
   server.session.s -> server.dict.dc: 定義を要求する
   server.session.c -> server.dispatcher.g: カラム定義、行、実行ステータス
   server.session.s -> server.dispatcher.g: 警告、エラー、完了
+flows:
+  004_session/internal_session.md#処理の流れ: ""

@@ -1,0 +1,176 @@
+/* The flowcharts of the 処理の流れ below the diagram, each with the controls that light its steps. */
+.flows {
+  margin-top: 32px;
+}
+
+.flows-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.flows-heading {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.flows-hint {
+  margin: 0 0 0 auto;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.flow-part {
+  margin: 20px 0 4px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.flow {
+  margin: 12px 0 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--glass);
+}
+
+.flow-title {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* The controls stay in sight while a tall flowchart scrolls under them. */
+.flow-bar {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 1;
+  margin: 0 -12px;
+  padding: 6px 12px;
+  background: var(--chrome);
+  backdrop-filter: var(--blur);
+}
+
+.flow-controls,
+.flow-options {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.flow-options {
+  margin-top: 8px;
+}
+
+.flow-button,
+.flow-option-button {
+  padding: 3px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--glass-strong);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.flow-button:disabled {
+  color: var(--text-muted);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.flow-button:not(:disabled):hover,
+.flow-option-button:hover,
+.flow-option-button:focus-visible {
+  background: color-mix(in srgb, var(--accent) 16%, white);
+}
+
+.flow-option-button {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.flow-status {
+  margin-left: 6px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.flow-failed {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.flow-canvas {
+  overflow-x: auto;
+  margin-top: 8px;
+  text-align: center;
+}
+
+/*
+ * The steps the walk lights (src/flow/mermaid-svg.ts). mermaid styles the drawn flowchart through its SVG's id, which
+ * outweighs these classes, hence !important.
+ */
+.flow-canvas .node.flow-visited .label-container {
+  fill: color-mix(in srgb, var(--accent) 14%, white) !important;
+  stroke: color-mix(in srgb, var(--accent) 70%, white) !important;
+}
+
+.flow-canvas .node.flow-current .label-container {
+  fill: color-mix(in srgb, var(--accent) 34%, white) !important;
+  stroke: var(--accent) !important;
+  stroke-width: 2.5px !important;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent));
+}
+
+.flow-canvas .node.flow-option .label-container {
+  stroke: var(--accent) !important;
+  stroke-width: 2px !important;
+  stroke-dasharray: 3 4 !important;
+}
+
+.flow-canvas path.flow-visited {
+  stroke: color-mix(in srgb, var(--accent) 70%, white) !important;
+  stroke-width: 2px !important;
+}
+
+.flow-canvas path.flow-current {
+  stroke: var(--accent) !important;
+  stroke-width: 3px !important;
+  stroke-dasharray: 9 5 !important;
+  animation: flow-along 0.6s linear infinite;
+}
+
+.flow-canvas path.flow-option {
+  stroke: var(--accent) !important;
+  stroke-width: 2px !important;
+  stroke-dasharray: 3 4 !important;
+  animation: flow-along 1.2s linear infinite;
+}
+
+.flow-canvas g.edgeLabel.flow-current .labelBkg,
+.flow-canvas g.edgeLabel.flow-option .labelBkg {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-radius: 3px;
+}
+
+@keyframes flow-along {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-canvas path.flow-current,
+  .flow-canvas path.flow-option {
+    animation: none;
+  }
+}

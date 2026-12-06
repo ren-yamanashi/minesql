@@ -23,3 +23,6 @@ relations:
   server.engine.ot -> server.session.optimizer.cm: 統計を読む
   server.dict.hg -> server.session.optimizer.pp: 条件のフィルタ率を与える
   server.session.executor -> server.session.optimizer.pl: 実行計画を読む
+flows:
+  009_optimizer/optimizer.md#SELECT の最適化: SELECT の最適化
+  009_optimizer/optimizer.md#結合順序の探索: 結合順序の探索

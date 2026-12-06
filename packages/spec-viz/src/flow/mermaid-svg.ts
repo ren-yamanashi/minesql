@@ -1,0 +1,74 @@
+import type { Lit, Step } from "./walk.ts";
+
+type Mermaid = (typeof import("mermaid"))["default"];
+
+let loaded: Promise<Mermaid> | undefined;
+let queue: Promise<unknown> = Promise.resolve();
+let count = 0;
+
+// mermaid is loaded when a page first draws a flowchart, so that the pages without one do not wait for it.
+function loadMermaid(): Promise<Mermaid> {
+  loaded ??= import("mermaid").then(({ default: mermaid }) => {
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict",
+      fontFamily: getComputedStyle(document.body).fontFamily,
+    });
+    return mermaid;
+  });
+  return loaded;
+}
+
+/** The SVG of a mermaid flowchart. mermaid draws one diagram at a time (it keeps the diagram being drawn globally). */
+export function renderFlowchart(source: string): Promise<string> {
+  const rendered = queue.then(async () => {
+    const mermaid = await loadMermaid();
+    count += 1;
+    const { svg } = await mermaid.render(`flow-${count}`, source);
+    return svg;
+  });
+  queue = rendered.catch(() => undefined);
+  return rendered;
+}
+
+const marks = ["flow-current", "flow-visited", "flow-option"] as const;
+type Mark = (typeof marks)[number];
+
+// mermaid gives a vertex's group the id `<svg id>-flowchart-<vertex id>-<counter>`, and no data-id.
+function vertexElements(svg: Element, id: string): Element[] {
+  const prefix = `${svg.id}-flowchart-${id}-`;
+  return [...svg.querySelectorAll("g.node")].filter(
+    (node) => node.id.startsWith(prefix) && /^\d+$/.test(node.id.slice(prefix.length)),
+  );
+}
+
+/** The path of the arrow, and the box of its label. */
+function arrowElements(svg: Element, id: string): Element[] {
+  const selector = `[data-id="${CSS.escape(id)}"]`;
+  return [
+    ...svg.querySelectorAll(`path${selector}`),
+    ...[...svg.querySelectorAll(`.edgeLabel ${selector}`)].flatMap((label) => label.closest(".edgeLabel") ?? []),
+  ];
+}
+
+/**
+ * Marks the vertices and arrows of the drawn flowchart (`flow-current`, `flow-visited`), and the arrows of the options
+ * the walk waits on, or their vertices for the first step (`flow-option`).
+ */
+export function markFlowchart(svg: Element, lit: Lit, options: Step[]): void {
+  for (const mark of marks) {
+    for (const element of svg.querySelectorAll(`.${mark}`)) element.classList.remove(mark);
+  }
+  const add = (elements: Element[], mark: Mark) => {
+    for (const element of elements) element.classList.add(mark);
+  };
+  for (const vertex of lit.vertices) add(vertexElements(svg, vertex), "flow-visited");
+  for (const arrow of lit.arrows) add(arrowElements(svg, arrow), "flow-visited");
+  if (lit.current) {
+    add(vertexElements(svg, lit.current.vertex), "flow-current");
+    if (lit.current.arrow) add(arrowElements(svg, lit.current.arrow), "flow-current");
+  }
+  for (const option of options) {
+    add(option.arrow ? arrowElements(svg, option.arrow) : vertexElements(svg, option.vertex), "flow-option");
+  }
+}

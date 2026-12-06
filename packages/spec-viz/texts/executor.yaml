@@ -18,3 +18,6 @@ relations:
   ext_x2 -> server.session.executor.pl: 初期化し、1 行ずつ読む
   server.engine -> server.session.executor.rb: 読んだ行を書き込む、書く行を読む
   ext_pr -> server.session.executor.rb: 評価された 1 行を受け取る
+flows:
+  010_executor/executor.md#結合: 結合
+  010_executor/executor.md#UPDATE と DELETE: UPDATE と DELETE

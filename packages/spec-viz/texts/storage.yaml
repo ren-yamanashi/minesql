@@ -239,3 +239,15 @@ layouts:
 undrawn:
   011_storage/004_btree/btree.md#3: 列が「欄 / 位置 / 大きさ / 意味」で、大きさがビット単位のため
   011_storage/005_redo/redo_log.md#6: フラグ (48 から 4 バイト) の終わりの 52 と、次のチェックサムの始まりの 508 の間の欄が表にないため
+flows:
+  011_storage/003_buffer/buffer_pool.md#ページの要求: ページの要求
+  011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周: ページクリーナーの 1 周
+  011_storage/004_btree/btree.md#検索: 検索
+  011_storage/004_btree/btree.md#挿入と分割: 挿入と分割
+  011_storage/004_btree/btree.md#更新: 更新
+  011_storage/004_btree/btree.md#削除マークと物理削除: 削除マークと物理削除
+  011_storage/005_redo/redo_log.md#空きの確認とチェックポイント: 空きの確認とチェックポイント
+  011_storage/006_undo/undo_log.md#Consistent Read: Consistent Read
+  011_storage/006_undo/undo_log.md#パージ: パージ
+  011_storage/007_lock/lock.md#行ロックの要求: 行ロックの要求
+  011_storage/007_lock/lock.md#挿入: 挿入

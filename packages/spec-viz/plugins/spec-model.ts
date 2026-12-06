@@ -7,7 +7,9 @@ import { c4Model } from "../c4/generate.ts";
 import { orientViews } from "../c4/orient.ts";
 import { applyTexts } from "../c4/texts.ts";
 import { moduleTables } from "../extract/module-tables.ts";
+import { moduleFlows } from "../extract/process-flows.ts";
 import { specData } from "../extract/spec-data.ts";
+import { type PageFlowGroup, pageFlows } from "../site/flows.ts";
 import { pageLayouts } from "../site/layouts.ts";
 import { type SitePage, sitePages } from "../site/pages.ts";
 import { readTexts, textsDir } from "./texts-files.ts";
@@ -25,7 +27,7 @@ const resolvedId = `\0${moduleId}`;
 
 /**
  * Reads the specification and the diagrams' texts, writes the C4 model as LikeC4 DSL to the workspace, and returns the
- * site's pages with their byte tables.
+ * site's pages with their byte tables and flowcharts. Warns of the flowcharts that mermaid cannot read (not drawn).
  */
 export async function writeModel(): Promise<SitePage[]> {
   const spec = await specData(specRoot);
@@ -42,11 +44,24 @@ export async function writeModel(): Promise<SitePage[]> {
       ),
     ]),
   );
+  const flows = new Map<string, PageFlowGroup[]>();
+  for (const module of spec.modules) {
+    const groups = await moduleFlows(specRoot, module);
+    for (const unread of groups.flatMap((group) => group.unread)) {
+      console.warn(`${module.slug} flows: ${unread.id} is not drawn (${unread.reason})`);
+    }
+    flows.set(module.slug, pageFlows(groups, texts[module.slug]?.flows, module.slug));
+  }
   mkdirSync(generatedDir, { recursive: true });
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
   return sitePages(spec).map((page) => {
     const groups = layouts.get(page.viewId) ?? [];
-    return groups.length > 0 ? { ...page, layouts: groups } : page;
+    const flowGroups = flows.get(page.viewId) ?? [];
+    return {
+      ...page,
+      ...(groups.length > 0 ? { layouts: groups } : {}),
+      ...(flowGroups.length > 0 ? { flows: flowGroups } : {}),
+    };
   });
 }
 

@@ -1,5 +1,6 @@
 import { moduleColors } from "../c4/colors.ts";
 import type { SpecData } from "../extract/types.ts";
+import type { PageFlowGroup } from "./flows.ts";
 import type { LayoutGroup } from "./layouts.ts";
 
 /** A page of the site: the overview, or a module with its diagram. */
@@ -11,13 +12,13 @@ export interface SitePage {
   title: string;
   /** The module's color; undefined for the overview. */
   color?: string;
-  /** The documents the diagram is drawn from, relative to docs/specification. */
-  sources: string[];
   /** The byte tables of the module's documents, drawn below the diagram. */
   layouts?: LayoutGroup[];
+  /** The flowcharts of the 処理の流れ of the module's documents, drawn between the diagram and the byte tables. */
+  flows?: PageFlowGroup[];
 }
 
-export const overviewPage: SitePage = { path: "/", viewId: "index", title: "全体像", sources: ["README.md"] };
+export const overviewPage: SitePage = { path: "/", viewId: "index", title: "全体像" };
 
 /** The overview, then the modules in the order of the module table. */
 export function sitePages(spec: SpecData): SitePage[] {
@@ -28,7 +29,6 @@ export function sitePages(spec: SpecData): SitePage[] {
       viewId: module.slug,
       title: module.entry.name,
       ...(moduleColors[module.slug] ? { color: moduleColors[module.slug] } : {}),
-      sources: module.sources,
     })),
   ];
 }

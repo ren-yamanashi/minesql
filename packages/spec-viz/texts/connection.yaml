@@ -10,3 +10,5 @@ elements:
 relations:
   server.conn.s.c.n -> server.session: セッションの開始時に開き、終了時に閉じる
   server.conn.s.c.n -> server.dispatcher: 認証後のコマンドを渡す
+flows:
+  002_connection/connection_handler.md#処理の流れ: ""

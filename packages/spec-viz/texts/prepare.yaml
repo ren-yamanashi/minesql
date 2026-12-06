@@ -14,3 +14,5 @@ relations:
   ext_p2 -> server.dict.dc: テーブル名で定義を要求する
   ext_p2 -> server.session.parser.t: 解決した定義を書き込む
   ext_p2 -> server.session.parser.e: カラムの位置と型を書き込む
+flows:
+  008_prepare/prepare.md#処理の流れ: ""

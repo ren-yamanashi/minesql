@@ -21,15 +21,14 @@ describe("sitePages", () => {
 
     // GIVEN: output(SitePage[])
     const expected: SitePage[] = [
-      { path: "/", viewId: "index", title: "全体像", sources: ["README.md"] },
+      { path: "/", viewId: "index", title: "全体像" },
       {
         path: "/connection",
         viewId: "connection",
         title: "コネクションハンドラー",
         color: "#2f6bd8",
-        sources: ["0_connection/connection.md"],
       },
-      { path: "/unknown", viewId: "unknown", title: "未知のモジュール", sources: ["0_unknown/unknown.md"] },
+      { path: "/unknown", viewId: "unknown", title: "未知のモジュール" },
     ];
 
     // WHEN

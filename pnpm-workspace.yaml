@@ -20,7 +20,8 @@ catalogs:
     "@ox-content/vite-plugin-react": 3.10.2
     likec4: 1.61.1
 
-  # packages/spec-viz reads the specification's Markdown and its mermaid flowcharts at build time
+  # packages/spec-viz reads the specification's Markdown and its mermaid flowcharts at build time, and draws the
+  # flowcharts of 処理の流れ with mermaid in the browser
   specification:
     "@types/jsdom": ^30.0.0
     "@types/mdast": ^4.0.4

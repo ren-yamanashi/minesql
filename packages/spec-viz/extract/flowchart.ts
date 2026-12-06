@@ -5,7 +5,7 @@ import type { Flowchart, FlowDirection, FlowShape } from "./types.ts";
 interface FlowDb {
   getDirection(): string | undefined;
   getVertices(): Map<string, { id: string; text?: string; type?: string }>;
-  getEdges(): { start: string; end: string; text: string }[];
+  getEdges(): { id: string; start: string; end: string; text: string }[];
   getSubGraphs(): { id: string; title: string; nodes: string[] }[];
 }
 
@@ -43,6 +43,19 @@ const shapes: Record<string, FlowShape> = { cylinder: "cylinder", diamond: "diam
 
 /** The vertices, edges and subgraphs of a mermaid flowchart, read by mermaid's own parser. */
 export async function parseFlowchart(source: string): Promise<Flowchart> {
+  return flowchartOf(await flowDb(source));
+}
+
+/**
+ * The flowchart, and the id of each of its edges in the order of `edges`: the `data-id` of the edge's path when mermaid
+ * draws the flowchart.
+ */
+export async function parseDrawnFlowchart(source: string): Promise<{ flowchart: Flowchart; edgeIds: string[] }> {
+  const db = await flowDb(source);
+  return { flowchart: flowchartOf(db), edgeIds: db.getEdges().map((edge) => edge.id) };
+}
+
+async function flowDb(source: string): Promise<FlowDb> {
   const mermaid = await loadMermaid();
   // parse() loads the flowchart diagram (mermaid loads diagram types lazily) and validates the source.
   await mermaid.parse(source);
@@ -50,7 +63,10 @@ export async function parseFlowchart(source: string): Promise<Flowchart> {
   if (diagram.type !== "flowchart-v2" && diagram.type !== "flowchart") {
     throw new Error(`not a flowchart: ${diagram.type}`);
   }
-  const db = diagram.db as unknown as FlowDb;
+  return diagram.db as unknown as FlowDb;
+}
+
+function flowchartOf(db: FlowDb): Flowchart {
   const subgraphs = db.getSubGraphs().map(({ id, title, nodes }) => ({ id, label: title, members: [...nodes] }));
   const subgraphIds = new Set(subgraphs.map((subgraph) => subgraph.id));
   const vertices = [...db.getVertices().values()]

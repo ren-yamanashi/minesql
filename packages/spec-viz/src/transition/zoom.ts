@@ -20,6 +20,11 @@ export function changePage(from: SitePage, to: SitePage, show: () => void): void
   else show();
 }
 
+/** Settles when the last change of the page by `changePage` has finished its transition (at once when none runs). */
+export function pageChanged(): Promise<void> {
+  return active ? active.finished.catch(() => undefined) : Promise.resolve();
+}
+
 function expand(moduleViewId: string, show: () => void) {
   const overview = shownDiagram("index");
   const rect = overview && opener(overview, moduleViewId);

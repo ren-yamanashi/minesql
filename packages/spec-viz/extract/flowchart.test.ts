@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { parseFlowchart } from "./flowchart.ts";
+import { parseDrawnFlowchart, parseFlowchart } from "./flowchart.ts";
 import type { Flowchart } from "./types.ts";
 
 describe("parseFlowchart", () => {
@@ -61,5 +61,23 @@ describe("parseFlowchart", () => {
     // WHEN
     // THEN
     await expect(parseFlowchart("flowchart TD\n    A[")).rejects.toThrow();
+  });
+});
+
+describe("parseDrawnFlowchart", () => {
+  it("矢印ごとに、mermaid が描く矢印の ID を矢印の順に読む", async () => {
+    // GIVEN: input(string)
+    const source: string = ["flowchart TD", "    A --> B", '    A -- "もう 1 本" --> B', "    B --> B"].join("\n");
+
+    // WHEN
+    const result = await parseDrawnFlowchart(source);
+
+    // THEN
+    expect(result.edgeIds).toEqual(["L_A_B_0", "L_A_B_2", "L_B_B_0"]);
+    expect(result.flowchart.edges).toEqual([
+      { from: "A", to: "B" },
+      { from: "A", to: "B", label: "もう 1 本" },
+      { from: "B", to: "B" },
+    ]);
   });
 });

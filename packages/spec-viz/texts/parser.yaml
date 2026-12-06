@@ -5,3 +5,5 @@ elements:
   server.session.parser.p3: 構文解析の結果であり、句ごとに組んだ未解決のクエリブロックと式を表す
   server.session.parser.p4: ステートメント 1 つに対してプリペアと実行を行うもので、種別 (SELECT、INSERT、CREATE TABLE など) ごとに種類がある
 relations: {}
+flows:
+  005_parser/sql_parser.md#処理の流れ: ""

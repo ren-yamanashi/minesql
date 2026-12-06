@@ -2,8 +2,8 @@ import { parse, stringify } from "yaml";
 import type { PageTexts, TableTexts } from "./texts.ts";
 
 /**
- * A page's texts as YAML: the mappings `elements` and `relations` from ids to texts, and `layouts` and `undrawn` if it
- * has any.
+ * A page's texts as YAML: the mappings `elements` and `relations` from ids to texts, and `layouts`, `undrawn` and
+ * `flows` if it has any.
  */
 export function printTexts(texts: PageTexts): string {
   return stringify(texts, { lineWidth: 0 });
@@ -14,16 +14,18 @@ export function parseTexts(yaml: string, where: string): PageTexts {
   const document: unknown = parse(yaml);
   if (!isRecord(document)) throw new Error(`${where}: not a mapping`);
   const unknownKeys = Object.keys(document).filter(
-    (key) => !["elements", "relations", "layouts", "undrawn"].includes(key),
+    (key) => !["elements", "relations", "layouts", "undrawn", "flows"].includes(key),
   );
   if (unknownKeys.length > 0) throw new Error(`${where}: unknown keys ${unknownKeys.join(", ")}`);
   const layouts = document["layouts"];
   const undrawn = document["undrawn"];
+  const flows = document["flows"];
   return {
     elements: textMapping(document["elements"], `${where} elements`),
     relations: textMapping(document["relations"], `${where} relations`),
     ...(layouts === undefined ? {} : { layouts: tableTexts(layouts, `${where} layouts`) }),
     ...(undrawn === undefined ? {} : { undrawn: textMapping(undrawn, `${where} undrawn`) }),
+    ...(flows === undefined ? {} : { flows: textMapping(flows, `${where} flows`) }),
   };
 }
 
