@@ -6,6 +6,10 @@
 
 ## 起動と接続の待ち受け
 
+- ワーカースケジューラは、listener の準備より前に `mysqlx_min_worker_threads` 本のスレッドを作る
+  - 参照:
+    - [server.cc の prepare (スケジューラの起動の後に各タスクの準備)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/server/server.cc#L150-L170)
+    - [scheduler.cc の launch](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/ngs/scheduler.cc#L62-L76)
 - listener の準備
   - TCP: `mysqlx_bind_address` (カンマ区切りで複数指定可) の各アドレスに対して `mysqlx_port` で listen する
     - サーバー全体の `skip_networking` が ON なら TCP の listener は作らない
@@ -17,7 +21,7 @@
   - Unix ソケット: `mysqlx_socket` で listen する
     - classic protocol 用の `socket` と同じパスなら警告を出して作らない
   - backlog は `50 + mysqlx_max_connections / 5` (上限 900)
-  - 準備できた listener が 1 つもなければ起動失敗
+  - 準備できた listener が 1 つもなければ起動失敗にし、accept を始めない
   - 参照:
     - [socket_acceptors_task.cc の prepare_listeners](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/ngs/socket_acceptors_task.cc#L145-L200)
     - [server_builder.cc の backlog](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/server/builder/server_builder.cc#L57-L66)
@@ -31,9 +35,6 @@
     - [module_mysqlx.cc の遅延起動への切り替え](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/module_mysqlx.cc#L193-L195)
     - [server.cc の start_tasks / delayed_start_tasks](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/server/server.cc#L109-L148)
     - [server.cc の on_accept での待ち](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/server/server.cc#L350-L360)
-- ワーカースケジューラは起動時に `mysqlx_min_worker_threads` 本のスレッドを作る
-  - 参照:
-    - [scheduler.cc の launch](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/ngs/scheduler.cc#L62-L76)
 
 ## 接続の受付
 
@@ -136,12 +137,14 @@
   - `Session.Reset` (`keep_open` なし / false) と `Session.Close`: 現在のセッションを閉じ、新しいセッションを事前生成して `Ok` を返す
     - 接続は `accepted_with_session` (セッション再生成後) になる
     - この状態で受け付けるのは `CapabilitiesSet` (`session_connect_attrs` のみ) と認証メッセージだけ
-      - 認証メッセージ以外を送ると Fatal エラーを返して切断する
+      - `CapabilitiesSet` と認証メッセージ以外を送ると Fatal エラーを返して切断する
       - 例外として、`session_connect_attrs` 以外を含む `CapabilitiesSet` には Fatal エラーを返すだけで接続は閉じない
         - クライアントが FATAL の規約どおり閉じるのを待つ
     - 再認証が成功しても接続の状態は `accepted_with_session` のままで、以後の判定はセッションの状態 (`authenticating` / `ready`) による
       - そのため、接続の状態が `running` であることを前提にした処理 (アイドル中の kill 検知、kill / シャットダウン時の警告 Notice) は働かない
+      - `CapabilitiesSet` は再認証の後も接続が処理し、セッションには渡さない
   - 参照:
+    - [client.cc の handle_message での CapabilitiesSet の処理](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/client.cc#L269-L274)
     - [session.cc の on_reset](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/session.cc#L376-L384)
     - [client.cc の on_session_reset](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/client.cc#L524-L533)
     - [handle_session_connect_attr_set](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/client.cc#L244-L262)
