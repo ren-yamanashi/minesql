@@ -64,22 +64,22 @@
 
 - 番号は `share/messages_to_clients.txt` の `start-error-number 1000` から定義の順に数え、SQLSTATE のないものは HY000: [messages_to_clients.txt](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L73)、[comp_err.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/utilities/comp_err.cc#L554-L558)
 
-| エラー | 名前 | 番号 | SQLSTATE | 定義 |
-| --- | --- | --- | --- | --- |
-| 未知のカラム | ER_BAD_FIELD_ERROR | 1054 | 42S22 | [L1318](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L1318) |
-| あいまいなカラム名 | ER_NON_UNIQ_ERROR | 1052 | 23000 | [L1270](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L1270) |
-| 未知のテーブル | ER_NO_SUCH_TABLE | 1146 | 42S02 | [L3378](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L3378) |
-| FROM のテーブル名の重複 | ER_NONUNIQ_TABLE | 1066 | 42000 | [L1609](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L1609) |
-| デフォルトスキーマがない | ER_NO_DB_ERROR | 1046 | 3D000 | [L1126](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L1126) |
-| 値の数とカラムの数の不一致 | ER_WRONG_VALUE_COUNT_ON_ROW | 1136 | 21S01 | [L3177](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L3177) |
-| 範囲を超える値 | ER_WARN_DATA_OUT_OF_RANGE | 1264 | 22003 | [L4959](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L4959) |
-| 読めない文字が残った (式) | ER_TRUNCATED_WRONG_VALUE | 1292 | 22007 | [L5136](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5136) |
-| 読めない文字が残った (`INT` への代入) | WARN_DATA_TRUNCATED | 1265 | 01000 | [L4961](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L4961) |
-| 数値として読めない (`INT` への代入) | ER_TRUNCATED_WRONG_VALUE_FOR_FIELD | 1366 | HY000 | [L5407](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5407) |
-| 0 での除算 | ER_DIVISION_BY_ZERO | 1365 | 22012 | [L5404](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5404) |
-| utf8mb4 として正しくないイントロデューサーつきのリテラル | ER_INVALID_CHARACTER_STRING | 1300 | HY000 | [L5177](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5177) |
-| 長すぎる文字列 | ER_DATA_TOO_LONG | 1406 | 22001 | [L5541](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5541) |
-| `ESCAPE` の値が不正 | ER_WRONG_ARGUMENTS | 1210 | HY000 | [L4434](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L4434) |
+| エラー                                                   | 名前                               | 番号 | SQLSTATE | 定義                                                                                                                             |
+| -------------------------------------------------------- | ---------------------------------- | ---- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 未知のカラム                                             | ER_BAD_FIELD_ERROR                 | 1054 | 42S22    | [L1318](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L1318) |
+| あいまいなカラム名                                       | ER_NON_UNIQ_ERROR                  | 1052 | 23000    | [L1270](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L1270) |
+| 未知のテーブル                                           | ER_NO_SUCH_TABLE                   | 1146 | 42S02    | [L3378](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L3378) |
+| FROM のテーブル名の重複                                  | ER_NONUNIQ_TABLE                   | 1066 | 42000    | [L1609](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L1609) |
+| デフォルトスキーマがない                                 | ER_NO_DB_ERROR                     | 1046 | 3D000    | [L1126](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L1126) |
+| 値の数とカラムの数の不一致                               | ER_WRONG_VALUE_COUNT_ON_ROW        | 1136 | 21S01    | [L3177](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L3177) |
+| 範囲を超える値                                           | ER_WARN_DATA_OUT_OF_RANGE          | 1264 | 22003    | [L4959](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L4959) |
+| 読めない文字が残った (式)                                | ER_TRUNCATED_WRONG_VALUE           | 1292 | 22007    | [L5136](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5136) |
+| 読めない文字が残った (`INT` への代入)                    | WARN_DATA_TRUNCATED                | 1265 | 01000    | [L4961](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L4961) |
+| 数値として読めない (`INT` への代入)                      | ER_TRUNCATED_WRONG_VALUE_FOR_FIELD | 1366 | HY000    | [L5407](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5407) |
+| 0 での除算                                               | ER_DIVISION_BY_ZERO                | 1365 | 22012    | [L5404](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5404) |
+| utf8mb4 として正しくないイントロデューサーつきのリテラル | ER_INVALID_CHARACTER_STRING        | 1300 | HY000    | [L5177](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5177) |
+| 長すぎる文字列                                           | ER_DATA_TOO_LONG                   | 1406 | 22001    | [L5541](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L5541) |
+| `ESCAPE` の値が不正                                      | ER_WRONG_ARGUMENTS                 | 1210 | HY000    | [L4434](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L4434) |
 
 ## 参照
 

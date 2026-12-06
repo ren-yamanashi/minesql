@@ -15,11 +15,11 @@ make build
 ./bin/server -h <host> -p <port> --init-user <username> --init-host <allowed-host>
 ```
 
-| Argument | Description |
-| -------- | ----------- |
-| `-h` | Hostname or IP address |
-| `-p` | Port number |
-| `--init-user` | Initial username (first startup only) |
+| Argument      | Description                                                       |
+| ------------- | ----------------------------------------------------------------- |
+| `-h`          | Hostname or IP address                                            |
+| `-p`          | Port number                                                       |
+| `--init-user` | Initial username (first startup only)                             |
 | `--init-host` | Allowed host pattern: `%` for all hosts, `192.168.1.%` for subnet |
 
 A random password is generated and printed to the server log. On subsequent startups, `--init-user` and `--init-host` are not needed.
@@ -40,22 +40,22 @@ ALTER USER '<username>'@'<host>' IDENTIFIED BY '<new-password>';
 
 ## Settings
 
-| Environment Variable | Description | Default Value |
-| -------------------- | ----------- | ------------- |
-| `MINESQL_DATA_DIR` | Data file storage directory | `./data` |
-| `MINESQL_BUFFER_SIZE` | Buffer pool size (number of pages) | `100` |
-| `MINESQL_REDO_LOG_MAX_SIZE` | Max redo log size (bytes) for page cleaner trigger | `1048576` (1MB) |
-| `MINESQL_MAX_DIRTY_PAGES_PCT` | Max dirty page percentage for page cleaner trigger | `90` |
+| Environment Variable          | Description                                        | Default Value   |
+| ----------------------------- | -------------------------------------------------- | --------------- |
+| `MINESQL_DATA_DIR`            | Data file storage directory                        | `./data`        |
+| `MINESQL_BUFFER_SIZE`         | Buffer pool size (number of pages)                 | `100`           |
+| `MINESQL_REDO_LOG_MAX_SIZE`   | Max redo log size (bytes) for page cleaner trigger | `1048576` (1MB) |
+| `MINESQL_MAX_DIRTY_PAGES_PCT` | Max dirty page percentage for page cleaner trigger | `90`            |
 
 ## Feature
 
-| Statement | Implementation |
-| --------- | -------------- |
-| CREATE TABLE | ✅ |
-| SELECT | ✅ |
-| INSERT | ✅ |
-| DELETE | ✅ |
-| UPDATE | ✅ |
-| Transaction | ✅ |
-| ALTER USER | ✅ |
-| Account | ✅ |
+| Statement    | Implementation |
+| ------------ | -------------- |
+| CREATE TABLE | ✅             |
+| SELECT       | ✅             |
+| INSERT       | ✅             |
+| DELETE       | ✅             |
+| UPDATE       | ✅             |
+| Transaction  | ✅             |
+| ALTER USER   | ✅             |
+| Account      | ✅             |

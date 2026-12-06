@@ -28,16 +28,16 @@
 
 - 初期のB+Tree の構造:
 
-    ```txt
-                [Root: Branch Node]
-                Records: [(key="fish", pageId=10), (key="monkey", pageId=20)]
-                RightChild: pageId=30
-                       /            |              \
-                  (<fish)         (fish~monkey)    (>=monkey)
-                  PageId=10       PageId=20       PageId=30
-                    /                |                \
-     [Leaf: apple,cat,dog]  [Leaf: fish,grape,lion]  [Leaf: monkey,tiger,zebra]
-    ```
+  ```txt
+              [Root: Branch Node]
+              Records: [(key="fish", pageId=10), (key="monkey", pageId=20)]
+              RightChild: pageId=30
+                     /            |              \
+                (<fish)         (fish~monkey)    (>=monkey)
+                PageId=10       PageId=20       PageId=30
+                  /                |                \
+   [Leaf: apple,cat,dog]  [Leaf: fish,grape,lion]  [Leaf: monkey,tiger,zebra]
+  ```
 
 - 仮定
   - `key = "cat"` を削除する
@@ -57,16 +57,16 @@
 
 - 初期のB+Tree の構造:
 
-    ```txt
-                [Root: Branch Node]
-                Records: [(key="fish", pageId=10), (key="monkey", pageId=20)]
-                RightChild: pageId=30
-                       /            |              \
-                  (<fish)         (fish~monkey)    (>=monkey)
-                  PageId=10       PageId=20       PageId=30
-                    /                |                \
-     [Leaf: apple,cat]  [Leaf: fish,grape]  [Leaf: monkey,tiger,zebra]
-    ```
+  ```txt
+              [Root: Branch Node]
+              Records: [(key="fish", pageId=10), (key="monkey", pageId=20)]
+              RightChild: pageId=30
+                     /            |              \
+                (<fish)         (fish~monkey)    (>=monkey)
+                PageId=10       PageId=20       PageId=30
+                  /                |                \
+   [Leaf: apple,cat]  [Leaf: fish,grape]  [Leaf: monkey,tiger,zebra]
+  ```
 
 - 仮定
   - `key = "cat"` を削除する
@@ -89,31 +89,31 @@
 
 - 削除後のB+Tree の構造:
 
-    ```txt
-                [Root: Branch Node]
-                Records: [(key="monkey", pageId=10)]
-                RightChild: pageId=30
-                       /            |
-                  (<monkey)       (>=monkey)
-                  PageId=10       PageId=30
-                    /                |
-     [Leaf: apple,fish,grape]  [Leaf: monkey,tiger,zebra]
-    ```
+  ```txt
+              [Root: Branch Node]
+              Records: [(key="monkey", pageId=10)]
+              RightChild: pageId=30
+                     /            |
+                (<monkey)       (>=monkey)
+                PageId=10       PageId=30
+                  /                |
+   [Leaf: apple,fish,grape]  [Leaf: monkey,tiger,zebra]
+  ```
 
 ### 例 3. ノードのマージが発生する場合 (真ん中と右端のマージ)
 
 - 初期のB+Tree の構造:
 
-    ```txt
-                [Root: Branch Node]
-                Records: [(key="fish", pageId=10), (key="monkey", pageId=20)]
-                RightChild: pageId=30
-                       /            |              \
-                  (<fish)         (fish~monkey)    (>=monkey)
-                  PageId=10       PageId=20       PageId=30
-                    /                |                \
-     [Leaf: apple,cat]  [Leaf: fish,grape]  [Leaf: monkey,tiger]
-    ```
+  ```txt
+              [Root: Branch Node]
+              Records: [(key="fish", pageId=10), (key="monkey", pageId=20)]
+              RightChild: pageId=30
+                     /            |              \
+                (<fish)         (fish~monkey)    (>=monkey)
+                PageId=10       PageId=20       PageId=30
+                  /                |                \
+   [Leaf: apple,cat]  [Leaf: fish,grape]  [Leaf: monkey,tiger]
+  ```
 
 - 仮定
   - `key = "monkey"` を削除する
@@ -136,16 +136,16 @@
 
 - 削除後のB+Tree の構造:
 
-    ```txt
-                [Root: Branch Node]
-                Records: [(key="fish", pageId=10)]
-                RightChild: pageId=20
-                       /            |
-                  (<fish)       (>=fish)
-                  PageId=10       PageId=20
-                    /                |
-     [Leaf: apple,cat]  [Leaf: fish,grape,tiger]
-    ```
+  ```txt
+              [Root: Branch Node]
+              Records: [(key="fish", pageId=10)]
+              RightChild: pageId=20
+                     /            |
+                (<fish)       (>=fish)
+                PageId=10       PageId=20
+                  /                |
+   [Leaf: apple,cat]  [Leaf: fish,grape,tiger]
+  ```
 
 ※ ポイントとして、マージの際は常に「左のノードに右のノードをマージする」というルールにしている (要するに、マージの際には常に左のノードが残る)\
 このようにしているのは、「右のノードに左のノードをマージする」と比較して高速であるため\
@@ -181,20 +181,20 @@
 
 - 初期の B+Tree の構造:
 
-    ```txt
-                        [Root: Branch Node (PageID=100)]
-                        Records: [(key=30, pageId=60)]
-                        RightChild: pageId=70
-                           /                    \
-                      (<30)                   (>=30)
-                    PageID=60                 PageID=70
-                      /                          \
-    [Branch (PageID=60)]                  [Branch (PageID=70)]
-    Records: [(10,P1),(20,P2)]              Records: [(40,P4),(50,P5),(60,P6)]
-    RightChild: P3                        RightChild: P7
-       /      |      \                    /     |      |      \
-      P1     P2      P3                 P4     P5     P6      P7
-    ```
+  ```txt
+                      [Root: Branch Node (PageID=100)]
+                      Records: [(key=30, pageId=60)]
+                      RightChild: pageId=70
+                         /                    \
+                    (<30)                   (>=30)
+                  PageID=60                 PageID=70
+                    /                          \
+  [Branch (PageID=60)]                  [Branch (PageID=70)]
+  Records: [(10,P1),(20,P2)]              Records: [(40,P4),(50,P5),(60,P6)]
+  RightChild: P3                        RightChild: P7
+     /      |      \                    /     |      |      \
+    P1     P2      P3                 P4     P5     P6      P7
+  ```
 
 - 仮定
   - PageID=60 のブランチノードでレコード削除が起き、アンダーフローが発生した
@@ -212,39 +212,39 @@
 
 - 転送後の B+Tree の構造:
 
-    ```txt
-                        [Root: Branch Node (PageID=100)]
-                        Records: [(key=40, pageId=60)]
-                        RightChild: pageId=70
-                           /                    \
-                      (<40)                   (>=40)
-                    PageID=60                 PageID=70
-                      /                          \
-    [Branch (PageID=60)]                  [Branch (PageID=70)]
-    Records: [(10,P1),(20,P2),(30,P3)]      Records: [(50,P5),(60,P6)]
-    RightChild: P4                        RightChild: P7
-       /      |      |      \                /     |      \
-      P1     P2     P3      P4             P5     P6      P7
-    ```
+  ```txt
+                      [Root: Branch Node (PageID=100)]
+                      Records: [(key=40, pageId=60)]
+                      RightChild: pageId=70
+                         /                    \
+                    (<40)                   (>=40)
+                  PageID=60                 PageID=70
+                    /                          \
+  [Branch (PageID=60)]                  [Branch (PageID=70)]
+  Records: [(10,P1),(20,P2),(30,P3)]      Records: [(50,P5),(60,P6)]
+  RightChild: P4                        RightChild: P7
+     /      |      |      \                /     |      \
+    P1     P2     P3      P4             P5     P6      P7
+  ```
 
 ### 例 2. ブランチノードのアンダーフロー (マージするケース)
 
 - 初期の B+Tree の構造:
 
-    ```txt
-                        [Root: Branch Node (PageID=100)]
-                        Records: [(key=30, pageId=60)]
-                        RightChild: pageId=70
-                           /                    \
-                      (<30)                   (>=30)
-                    PageID=60                 PageID=70
-                      /                          \
-    [Branch (PageID=60)]                  [Branch (PageID=70)]
-    Records: [(10,P1)]                      Records: [(40,P4)]
-    RightChild: P3                        RightChild: P7
-       /      \                              /      \
-      P1      P3                           P4       P7
-    ```
+  ```txt
+                      [Root: Branch Node (PageID=100)]
+                      Records: [(key=30, pageId=60)]
+                      RightChild: pageId=70
+                         /                    \
+                    (<30)                   (>=30)
+                  PageID=60                 PageID=70
+                    /                          \
+  [Branch (PageID=60)]                  [Branch (PageID=70)]
+  Records: [(10,P1)]                      Records: [(40,P4)]
+  RightChild: P3                        RightChild: P7
+     /      \                              /      \
+    P1      P3                           P4       P7
+  ```
 
 - 仮定
   - PageID=60 のブランチノードでレコード削除が起き、アンダーフローが発生
@@ -262,23 +262,23 @@
 
 - マージ後の B+Tree の構造:
 
-    ```txt
-                [Root: Branch Node (PageID=100)]
-                Records: []
-                RightChild: pageId=60
-                          |
-                      (すべて)
-                    PageID=60
+  ```txt
+              [Root: Branch Node (PageID=100)]
+              Records: []
+              RightChild: pageId=60
                         |
-                [Branch (PageID=60)]
-                Records: [(10,P1),(30,P3),(40,P4)]
-                RightChild: P7
-                /      |      |      \
-               P1     P3     P4      P7
-    ```
+                    (すべて)
+                  PageID=60
+                      |
+              [Branch (PageID=60)]
+              Records: [(10,P1),(30,P3),(40,P4)]
+              RightChild: P7
+              /      |      |      \
+             P1     P3     P4      P7
+  ```
 
-    ※ルートノードのレコードが空になった場合、ルートの子ノード (PageID=60) が新しいルートに昇格する。\
-     昇格後に不要になった旧ルート (PageID=100) のページは解放され、再利用可能になる
+  ※ルートノードのレコードが空になった場合、ルートの子ノード (PageID=60) が新しいルートに昇格する。\
+  昇格後に不要になった旧ルート (PageID=100) のページは解放され、再利用可能になる
 
 ## マージの不可分単位と書き込みフェーズの失敗しない構造
 

@@ -140,6 +140,7 @@ capabilities {
   }
 }
 ```
+
 ```
 
 </details>
@@ -271,3 +272,4 @@ capabilities {
 - 2 つ以上の値の並びの `INSERT` のメッセージ: [sql_insert.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_insert.cc#L789)、[ER_INSERT_INFO](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L2233)
 - `UPDATE` のメッセージ: [sql_update.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_update.cc#L1164)、[ER_UPDATE_INFO](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L3136)
 - 実測 (MySQL 8.0.42、classic protocol の `mysql --column-type-info`): `INT` のカラムの長さ 11、`VARCHAR(10)` のカラムの長さ 40 と照合順序 255、主キーと `AUTO_INCREMENT` のフラグを確かめた
+```

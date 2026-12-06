@@ -2,7 +2,7 @@ version: "2"
 linters:
   default: none
   enable:
-  # see: https://golangci-lint.run/docs/linters/configuration/
+    # see: https://golangci-lint.run/docs/linters/configuration/
     - errcheck
     - errname
     - errorlint
@@ -31,6 +31,6 @@ linters:
         path: "index_(primary|secondary)\\.go"
 formatters:
   enable:
-  # see: https://golangci-lint.run/docs/formatters/configuration/
+    # see: https://golangci-lint.run/docs/formatters/configuration/
     - gofmt
     - goimports

@@ -22,15 +22,15 @@
 
 inode エントリは 576 バイト。内訳は以下
 
-| オフセット | バイト数 | 内容 |
-| --- | --- | --- |
-| 0 | 8 | segment id (0 = 未使用スロット) |
-| 8 | 4 | NOT_FULL リストに属する extent の中で「segment 内で使用中と数えられているページ数」の総和 |
-| 12 | 16 | FREE リスト (= この segment が専有していて全ページが空きの extent) の base node |
-| 28 | 16 | NOT_FULL リスト (= この segment が専有していて一部ページが空きの extent) の base node |
-| 44 | 16 | FULL リスト (= この segment が専有していて全ページが使用中の extent) の base node |
-| 60 | 4 | 破損検出用のマジックナンバー |
-| 64 | 512 | frag array (= 4 バイト × 128 slot。slot 未使用時は無効な PageNumber) |
+| オフセット | バイト数 | 内容                                                                                      |
+| ---------- | -------- | ----------------------------------------------------------------------------------------- |
+| 0          | 8        | segment id (0 = 未使用スロット)                                                           |
+| 8          | 4        | NOT_FULL リストに属する extent の中で「segment 内で使用中と数えられているページ数」の総和 |
+| 12         | 16       | FREE リスト (= この segment が専有していて全ページが空きの extent) の base node           |
+| 28         | 16       | NOT_FULL リスト (= この segment が専有していて一部ページが空きの extent) の base node     |
+| 44         | 16       | FULL リスト (= この segment が専有していて全ページが使用中の extent) の base node         |
+| 60         | 4        | 破損検出用のマジックナンバー                                                              |
+| 64         | 512      | frag array (= 4 バイト × 128 slot。slot 未使用時は無効な PageNumber)                      |
 
 - frag array は、segment が extent を専有していない段階で確保した単ページ (frag ページ) の PageNumber を並べたもの。slot 数は extent のページ数 (256) の半分 (128) で、[割り当て](#ページ割り当て)における frag ページ運用の上限と一致する
 - 3 つの extent リスト (FREE / NOT_FULL / FULL) は、この segment に属する extent のみを連結する。ファイル全体の [FREE / FREE_FRAG / FULL_FRAG リスト](fsp.md#リスト構造) とは別のリストで、segment 内の状態遷移で独立に管理される
@@ -40,10 +40,10 @@ inode エントリは 576 バイト。内訳は以下
 
 segment header は、利用側ページに置く inode への参照。以下の 6 バイト形式で表現する
 
-| オフセット | バイト数 | 内容 |
-| --- | --- | --- |
-| 0 | 4 | inode エントリを含む inode ページの PageNumber |
-| 4 | 2 | inode ページ内での inode エントリのオフセット (ボディ先頭からの相対値) |
+| オフセット | バイト数 | 内容                                                                   |
+| ---------- | -------- | ---------------------------------------------------------------------- |
+| 0          | 4        | inode エントリを含む inode ページの PageNumber                         |
+| 4          | 2        | inode ページ内での inode エントリのオフセット (ボディ先頭からの相対値) |
 
 - 参照先ファイルの識別子を持たないのは、segment とその利用者が常に同一ファイル内に閉じるため。ファイル内アドレスの表現形式は、リスト構造で使われる[アドレス](fsp.md#リスト構造)と同じ 6 バイト構成 (PageNumber 4 バイト + オフセット 2 バイト) をそのまま使う
 - segment header の置き場所は利用者ごとに異なる (詳細: [利用者ごとの segment 構成](#利用者ごとの-segment-構成))
@@ -85,9 +85,9 @@ segment に対するページ割り当ては、以下の順で払い出しペー
 
 segment 導入により、extent は空間側の 4 状態 (NOT_INITED / FREE / FREE_FRAG / FULL_FRAG) に加えて以下の 2 状態を取りうる。詳細な状態機械は [fsp.md](fsp.md#状態機械) を参照
 
-| 状態 | 意味 |
-| --- | --- |
-| XDES_FSEG | ある segment が専有する extent。extent 記述子の segment id フィールドにその segment の id が入る |
+| 状態           | 意味                                                                                              |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| XDES_FSEG      | ある segment が専有する extent。extent 記述子の segment id フィールドにその segment の id が入る  |
 | XDES_FSEG_FRAG | 記述子ページを先頭に含む extent を、単ページ用途で segment に貸し出している (lease している) 状態 |
 
 - XDES_FSEG は空間の FREE リストから取り出された extent が segment に組み込まれた瞬間に遷移する。空間側のリストからは外れ、segment 側の 3 リスト (FREE / NOT_FULL / FULL) のいずれかに繋がる

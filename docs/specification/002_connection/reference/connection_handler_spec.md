@@ -211,22 +211,22 @@
 
 接続処理に関わる設定変数 (既定値は [system_variables_defaults.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/variables/system_variables_defaults.h#L41-L64)、定義は [system_variables.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/variables/system_variables.cc#L115-L272))
 
-| 変数 | 既定値 | 意味 |
-| --- | --- | --- |
-| `mysqlx_port` | 33060 | TCP の listen ポート |
-| `mysqlx_bind_address` | `*` | TCP の bind アドレス (カンマ区切りで複数可) |
-| `mysqlx_socket` | ビルド時定義 | Unix ソケットのパス |
-| `mysqlx_port_open_timeout` | 0 | bind 失敗時にリトライを続ける秒数 |
-| `mysqlx_max_connections` | 100 | 同時接続数の上限 |
-| `mysqlx_min_worker_threads` | 2 | ワーカースレッドの最小本数 |
-| `mysqlx_idle_worker_thread_timeout` | 60 | アイドルなワーカースレッドを終了するまでの秒数 |
-| `mysqlx_max_allowed_packet` | 64 MB | 受け付けるフレームの最大長 |
-| `mysqlx_connect_timeout` | 30 | accept から認証完了までの上限秒数 |
-| `mysqlx_wait_timeout` | 28800 | 非対話接続のアイドル上限秒数 (セッション変数) |
-| `mysqlx_interactive_timeout` | 28800 | 対話接続のアイドル上限秒数 |
-| `mysqlx_read_timeout` | 30 | メッセージ読み取りの上限秒数 (セッション変数) |
-| `mysqlx_write_timeout` | 60 | レスポンス書き込みの上限秒数 (セッション変数) |
-| `mysqlx_enable_hello_notice` | ON | 接続直後に `ServerHello` を送るか |
+| 変数                                | 既定値       | 意味                                           |
+| ----------------------------------- | ------------ | ---------------------------------------------- |
+| `mysqlx_port`                       | 33060        | TCP の listen ポート                           |
+| `mysqlx_bind_address`               | `*`          | TCP の bind アドレス (カンマ区切りで複数可)    |
+| `mysqlx_socket`                     | ビルド時定義 | Unix ソケットのパス                            |
+| `mysqlx_port_open_timeout`          | 0            | bind 失敗時にリトライを続ける秒数              |
+| `mysqlx_max_connections`            | 100          | 同時接続数の上限                               |
+| `mysqlx_min_worker_threads`         | 2            | ワーカースレッドの最小本数                     |
+| `mysqlx_idle_worker_thread_timeout` | 60           | アイドルなワーカースレッドを終了するまでの秒数 |
+| `mysqlx_max_allowed_packet`         | 64 MB        | 受け付けるフレームの最大長                     |
+| `mysqlx_connect_timeout`            | 30           | accept から認証完了までの上限秒数              |
+| `mysqlx_wait_timeout`               | 28800        | 非対話接続のアイドル上限秒数 (セッション変数)  |
+| `mysqlx_interactive_timeout`        | 28800        | 対話接続のアイドル上限秒数                     |
+| `mysqlx_read_timeout`               | 30           | メッセージ読み取りの上限秒数 (セッション変数)  |
+| `mysqlx_write_timeout`              | 60           | レスポンス書き込みの上限秒数 (セッション変数)  |
+| `mysqlx_enable_hello_notice`        | ON           | 接続直後に `ServerHello` を送るか              |
 
 接続処理に関わるステータス変数 (定義は [status_variables.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/variables/status_variables.cc#L375-L415))
 

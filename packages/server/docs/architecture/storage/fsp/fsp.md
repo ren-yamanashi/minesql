@@ -10,11 +10,11 @@
 
 ## 予約ページマップ
 
-| page | 用途 | 適用範囲 |
-| --- | --- | --- |
-| 0 | FSP ヘッダー + extent 記述子配列 | 全ファイル |
-| 1 | 最初の inode ページ (詳細: [file segment (inode) - inode ページ](fseg.md#inode-ページ)) | 全ファイル |
-| 2 | カタログヘッダー (詳細: [カタログ - ヘッダーページ](../dictionary/catalog.md#ヘッダーページ)) | カタログファイルのみ |
+| page | 用途                                                                                          | 適用範囲             |
+| ---- | --------------------------------------------------------------------------------------------- | -------------------- |
+| 0    | FSP ヘッダー + extent 記述子配列                                                              | 全ファイル           |
+| 1    | 最初の inode ページ (詳細: [file segment (inode) - inode ページ](fseg.md#inode-ページ))       | 全ファイル           |
+| 2    | カタログヘッダー (詳細: [カタログ - ヘッダーページ](../dictionary/catalog.md#ヘッダーページ)) | カタログファイルのみ |
 
 - extent 記述子を格納するページ (以下「記述子ページ」) は 4,096 ページごとに反復して配置され、page 0 が最初の記述子ページを兼ねる
 - 2 枚目以降の記述子ページも先頭に FSP ヘッダーと同じ大きさの領域を予約するが、ヘッダーとして使用するのは page 0 のみで、2 枚目以降の予約領域はゼロ埋めされる
@@ -24,19 +24,19 @@
 
 page 0 のボディ先頭に置かれる。構成は以下 (オフセットはボディ先頭からの相対値、計 108 バイト)
 
-| オフセット | バイト数 | 内容 |
-| --- | --- | --- |
-| 0 | 4 | ファイルシグネチャとして設定されるマジックナンバー (固定値 `MINE` が格納される) |
-| 4 | 4 | FileId |
-| 8 | 4 | ファイルの論理ページ数 (サイズ) |
-| 12 | 4 | フリーリミット (extent 記述子の初期化済み領域の境界となる PageNumber) |
-| 16 | 4 | FREE_FRAG リスト内の使用中ページ数 |
-| 20 | 16 | FREE リストの base node |
-| 36 | 16 | FREE_FRAG リストの base node |
-| 52 | 16 | FULL_FRAG リストの base node |
-| 68 | 8 | 次に割り当てる segment id (詳細: [file segment (inode) - segment の作成](fseg.md#segment-の作成)) |
-| 76 | 16 | SEG_INODES_FULL リストの base node (詳細: [file segment (inode) - inode ページ](fseg.md#inode-ページ)) |
-| 92 | 16 | SEG_INODES_FREE リストの base node (詳細: [file segment (inode) - inode ページ](fseg.md#inode-ページ)) |
+| オフセット | バイト数 | 内容                                                                                                   |
+| ---------- | -------- | ------------------------------------------------------------------------------------------------------ |
+| 0          | 4        | ファイルシグネチャとして設定されるマジックナンバー (固定値 `MINE` が格納される)                        |
+| 4          | 4        | FileId                                                                                                 |
+| 8          | 4        | ファイルの論理ページ数 (サイズ)                                                                        |
+| 12         | 4        | フリーリミット (extent 記述子の初期化済み領域の境界となる PageNumber)                                  |
+| 16         | 4        | FREE_FRAG リスト内の使用中ページ数                                                                     |
+| 20         | 16       | FREE リストの base node                                                                                |
+| 36         | 16       | FREE_FRAG リストの base node                                                                           |
+| 52         | 16       | FULL_FRAG リストの base node                                                                           |
+| 68         | 8        | 次に割り当てる segment id (詳細: [file segment (inode) - segment の作成](fseg.md#segment-の作成))      |
+| 76         | 16       | SEG_INODES_FULL リストの base node (詳細: [file segment (inode) - inode ページ](fseg.md#inode-ページ)) |
+| 92         | 16       | SEG_INODES_FREE リストの base node (詳細: [file segment (inode) - inode ページ](fseg.md#inode-ページ)) |
 
 - マジックナンバーを全ファイルの page 0 に置くことで、ファイル単独でファイル種別を判定できる
 - FileId をファイル内に格納するのは、「ファイル内に FileId を格納しない」という従来方針からの転換。ファイルメタをファイル先頭で自己完結させる本設計の趣旨に従う (詳細: [ディスク - ファイル](../file/disk.md#ファイル))
@@ -51,12 +51,12 @@ page 0 のボディ先頭に置かれる。構成は以下 (オフセットは�
 - extent ごとに 1 つの記述子を持ち、extent の状態と各ページの空き状況を保持する
 - 記述子 1 エントリの構成は以下 (計 56 バイト)
 
-| オフセット | バイト数 | 内容 |
-| --- | --- | --- |
-| 0 | 8 | 所属 segment の id (XDES_ID。segment 非帰属の状態では 0。詳細: [file segment (inode) - extent の状態拡張](fseg.md#extent-の状態拡張)) |
-| 8 | 12 | 所属リストの node |
-| 20 | 4 | 状態 (NOT_INITED = 0 / FREE = 1 / FREE_FRAG = 2 / FULL_FRAG = 3 / XDES_FSEG = 4 / XDES_FSEG_FRAG = 5) |
-| 24 | 32 | ページごとの free bit を並べた bitmap (1 bit/ページ × 256 ページ) |
+| オフセット | バイト数 | 内容                                                                                                                                  |
+| ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 0          | 8        | 所属 segment の id (XDES_ID。segment 非帰属の状態では 0。詳細: [file segment (inode) - extent の状態拡張](fseg.md#extent-の状態拡張)) |
+| 8          | 12       | 所属リストの node                                                                                                                     |
+| 20         | 4        | 状態 (NOT_INITED = 0 / FREE = 1 / FREE_FRAG = 2 / FULL_FRAG = 3 / XDES_FSEG = 4 / XDES_FSEG_FRAG = 5)                                 |
+| 24         | 32       | ページごとの free bit を並べた bitmap (1 bit/ページ × 256 ページ)                                                                     |
 
 - 記述子ページ内の記述子配列は、予約されたヘッダー領域 (108 バイト) の直後から始まる。1 枚の記述子ページには 16 エントリ (= 4,096 ページ / 256 ページ) が並ぶ
 - あるページを担当する記述子の位置は、ページ番号から計算で求められる
@@ -67,14 +67,14 @@ page 0 のボディ先頭に置かれる。構成は以下 (オフセットは�
 
 extent は以下の 6 状態のいずれかを取る
 
-| 状態 | 意味 |
-| --- | --- |
-| NOT_INITED | 記述子が未初期化 (フリーリミット以遠の領域) |
-| FREE | 全ページが free で、FREE リストに属する |
-| FREE_FRAG | 一部のページが使用中で、FREE_FRAG リストに属する。単ページ割り当ての対象 |
-| FULL_FRAG | 全ページが使用中で、FULL_FRAG リストに属する。割り当ての探索対象から外れる |
-| XDES_FSEG | ある segment が専有する extent。segment 側の 3 リスト (FREE / NOT_FULL / FULL) のいずれかに属する (詳細: [file segment (inode) - extent の状態拡張](fseg.md#extent-の状態拡張)) |
-| XDES_FSEG_FRAG | 記述子ページを先頭に含む extent を segment に貸し出している状態 (詳細: [file segment (inode) - extent の状態拡張](fseg.md#extent-の状態拡張)) |
+| 状態           | 意味                                                                                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NOT_INITED     | 記述子が未初期化 (フリーリミット以遠の領域)                                                                                                                                     |
+| FREE           | 全ページが free で、FREE リストに属する                                                                                                                                         |
+| FREE_FRAG      | 一部のページが使用中で、FREE_FRAG リストに属する。単ページ割り当ての対象                                                                                                        |
+| FULL_FRAG      | 全ページが使用中で、FULL_FRAG リストに属する。割り当ての探索対象から外れる                                                                                                      |
+| XDES_FSEG      | ある segment が専有する extent。segment 側の 3 リスト (FREE / NOT_FULL / FULL) のいずれかに属する (詳細: [file segment (inode) - extent の状態拡張](fseg.md#extent-の状態拡張)) |
+| XDES_FSEG_FRAG | 記述子ページを先頭に含む extent を segment に貸し出している状態 (詳細: [file segment (inode) - extent の状態拡張](fseg.md#extent-の状態拡張))                                   |
 
 状態遷移とその契機は以下
 

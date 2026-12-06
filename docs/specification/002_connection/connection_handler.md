@@ -190,12 +190,12 @@ stateDiagram-v2
   - TLS になった接続は安全な接続で、`authentication.mechanisms` に `PLAIN` が加わる
   - 次の設定は、エラー `ER_X_CAPABILITIES_PREPARE_FAILED` ([エラーの一覧](../errors/errors.md#接続と-capability)) を返し、接続はそのまま残る
 
-| 接続の状態 | `CapabilitiesSet` の `tls` の値 | 結果 |
-| --- | --- | --- |
-| TLS でない、サーバーが TLS を使える | `true` | `Ok` の後に TLS に切り替える |
-| TLS でない、サーバーが TLS を使える | `false` | エラー |
-| TLS | `true` または `false` | エラー |
-| サーバーが TLS を使えない | `true` または `false` | エラー (`tls` は一覧に出ない) |
+| 接続の状態                          | `CapabilitiesSet` の `tls` の値 | 結果                          |
+| ----------------------------------- | ------------------------------- | ----------------------------- |
+| TLS でない、サーバーが TLS を使える | `true`                          | `Ok` の後に TLS に切り替える  |
+| TLS でない、サーバーが TLS を使える | `false`                         | エラー                        |
+| TLS                                 | `true` または `false`           | エラー                        |
+| サーバーが TLS を使えない           | `true` または `false`           | エラー (`tls` は一覧に出ない) |
 
 - MySQL での仕様 (証明書と秘密鍵)
   - X Plugin のシステム変数 `mysqlx_ssl_cert` と `mysqlx_ssl_key` で、PEM 形式のファイルを与える

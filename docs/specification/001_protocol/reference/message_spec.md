@@ -5,20 +5,20 @@
 
 ## 型定義ファイルの構成
 
-| ファイル | package | 定義内容 |
-| --- | --- | --- |
-| [mysqlx.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx.proto) | `Mysqlx` | フレーム構造とメッセージシーケンスの規則 (doc コメント)、メッセージ種別の enum (`ClientMessages` / `ServerMessages`)、汎用の `Ok` / `Error` |
-| [mysqlx_connection.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_connection.proto) | `Mysqlx.Connection` | capability ネゴシエーション (`CapabilitiesGet` / `CapabilitiesSet` / `Capabilities`)、接続の終了 (`Close`)、圧縮 (`Compression`) |
-| [mysqlx_session.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_session.proto) | `Mysqlx.Session` | 認証 (`AuthenticateStart` / `AuthenticateContinue` / `AuthenticateOk`)、セッションのリセット (`Reset`) と終了 (`Close`) |
-| [mysqlx_sql.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_sql.proto) | `Mysqlx.Sql` | SQL ステートメントの実行 (`StmtExecute` / `StmtExecuteOk`) |
-| [mysqlx_resultset.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_resultset.proto) | `Mysqlx.Resultset` | リザルトセット (`ColumnMetaData` / `Row` / `FetchDone` 系) と行データのエンコーディング (doc コメント) |
-| [mysqlx_datatypes.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_datatypes.proto) | `Mysqlx.Datatypes` | 汎用データ型 (`Scalar` / `Object` / `Array` / `Any`) |
-| [mysqlx_notice.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_notice.proto) | `Mysqlx.Notice` | Notice (`Frame` と 5 種類のペイロード) |
-| [mysqlx_expect.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_expect.proto) | `Mysqlx.Expect` | Expect ブロック (`Open` / `Close`) |
-| [mysqlx_crud.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_crud.proto) | `Mysqlx.Crud` | CRUD 操作 (`Find` / `Insert` / `Update` / `Delete`、ビュー操作) |
-| [mysqlx_expr.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_expr.proto) | `Mysqlx.Expr` | 式のツリー (CRUD のフィルタ条件や射影で使う) |
-| [mysqlx_prepare.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_prepare.proto) | `Mysqlx.Prepare` | プリペアドステートメント (`Prepare` / `Execute` / `Deallocate`) |
-| [mysqlx_cursor.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_cursor.proto) | `Mysqlx.Cursor` | カーソル (`Open` / `Fetch` / `Close`) |
+| ファイル                                                                                                                                                          | package             | 定義内容                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| [mysqlx.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx.proto)                       | `Mysqlx`            | フレーム構造とメッセージシーケンスの規則 (doc コメント)、メッセージ種別の enum (`ClientMessages` / `ServerMessages`)、汎用の `Ok` / `Error` |
+| [mysqlx_connection.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_connection.proto) | `Mysqlx.Connection` | capability ネゴシエーション (`CapabilitiesGet` / `CapabilitiesSet` / `Capabilities`)、接続の終了 (`Close`)、圧縮 (`Compression`)            |
+| [mysqlx_session.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_session.proto)       | `Mysqlx.Session`    | 認証 (`AuthenticateStart` / `AuthenticateContinue` / `AuthenticateOk`)、セッションのリセット (`Reset`) と終了 (`Close`)                     |
+| [mysqlx_sql.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_sql.proto)               | `Mysqlx.Sql`        | SQL ステートメントの実行 (`StmtExecute` / `StmtExecuteOk`)                                                                                  |
+| [mysqlx_resultset.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_resultset.proto)   | `Mysqlx.Resultset`  | リザルトセット (`ColumnMetaData` / `Row` / `FetchDone` 系) と行データのエンコーディング (doc コメント)                                      |
+| [mysqlx_datatypes.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_datatypes.proto)   | `Mysqlx.Datatypes`  | 汎用データ型 (`Scalar` / `Object` / `Array` / `Any`)                                                                                        |
+| [mysqlx_notice.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_notice.proto)         | `Mysqlx.Notice`     | Notice (`Frame` と 5 種類のペイロード)                                                                                                      |
+| [mysqlx_expect.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_expect.proto)         | `Mysqlx.Expect`     | Expect ブロック (`Open` / `Close`)                                                                                                          |
+| [mysqlx_crud.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_crud.proto)             | `Mysqlx.Crud`       | CRUD 操作 (`Find` / `Insert` / `Update` / `Delete`、ビュー操作)                                                                             |
+| [mysqlx_expr.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_expr.proto)             | `Mysqlx.Expr`       | 式のツリー (CRUD のフィルタ条件や射影で使う)                                                                                                |
+| [mysqlx_prepare.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_prepare.proto)       | `Mysqlx.Prepare`    | プリペアドステートメント (`Prepare` / `Execute` / `Deallocate`)                                                                             |
+| [mysqlx_cursor.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_cursor.proto)         | `Mysqlx.Cursor`     | カーソル (`Open` / `Fetch` / `Close`)                                                                                                       |
 
 - 下 4 つ (crud / expr / prepare / cursor) のメッセージは MineSQL では実装しない
 - `.proto` ファイルは proto2 の記法で、protobuf 3 系のツールで扱うときも proto2 の規則で読む
@@ -55,16 +55,16 @@
 - `Capabilities` は `Capability` (`name` 文字列 + `Mysqlx.Datatypes.Any` の値) のリスト
 - MySQL 8.4 の X Plugin が持つ capability は 8 個
 
-| 名前 | 値の型 | 設定 | 意味 |
-| --- | --- | --- | --- |
-| `tls` | bool | 可 | `true` を設定すると接続を TLS に切り替える |
-| `authentication.mechanisms` | 文字列の `Array` | 不可 | この接続で使える認証メカニズムの一覧 (安全な接続かどうかで変わる) |
-| `doc.formats` | 文字列 | 不可 | 固定値 `"text"` |
-| `client.interactive` | bool | 可 | クライアントが対話型かどうかをサーバーに伝える |
-| `session_connect_attrs` | `Object` | 設定のみ (取得不可) | 接続属性 (名前と値の組) |
-| `compression` | `Object` | 可 | 取得時は使える圧縮アルゴリズムの一覧、設定時は使うアルゴリズムの指定 |
-| `node_type` | 文字列 | 不可 | 固定値 `"mysql"` |
-| `client.pwd_expire_ok` | bool | 可 | 期限切れパスワードのアカウントでの接続をクライアントが扱えるかどうか |
+| 名前                        | 値の型           | 設定                | 意味                                                                 |
+| --------------------------- | ---------------- | ------------------- | -------------------------------------------------------------------- |
+| `tls`                       | bool             | 可                  | `true` を設定すると接続を TLS に切り替える                           |
+| `authentication.mechanisms` | 文字列の `Array` | 不可                | この接続で使える認証メカニズムの一覧 (安全な接続かどうかで変わる)    |
+| `doc.formats`               | 文字列           | 不可                | 固定値 `"text"`                                                      |
+| `client.interactive`        | bool             | 可                  | クライアントが対話型かどうかをサーバーに伝える                       |
+| `session_connect_attrs`     | `Object`         | 設定のみ (取得不可) | 接続属性 (名前と値の組)                                              |
+| `compression`               | `Object`         | 可                  | 取得時は使える圧縮アルゴリズムの一覧、設定時は使うアルゴリズムの指定 |
+| `node_type`                 | 文字列           | 不可                | 固定値 `"mysql"`                                                     |
+| `client.pwd_expire_ok`      | bool             | 可                  | 期限切れパスワードのアカウントでの接続をクライアントが扱えるかどうか |
 
 ## 認証 (セッション確立)
 
@@ -98,12 +98,12 @@
 - 参照:
   - [mysqlx_sql.proto](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx_sql.proto)
 
-| フィールド | 型 | 説明 |
-| --- | --- | --- |
-| `namespace` | `string` (既定 `"sql"`) | ステートメントを実行する namespace |
-| `stmt` | `bytes` (必須) | 実行するステートメント |
-| `args` | `Mysqlx.Datatypes.Any` の repeated | ステートメント中のプレースホルダ (`?`) を置き換える値 |
-| `compact_metadata` | `bool` (既定 `false`) | `true` なら `ColumnMetaData` を型情報 (`type`) のみに省略する |
+| フィールド         | 型                                 | 説明                                                          |
+| ------------------ | ---------------------------------- | ------------------------------------------------------------- |
+| `namespace`        | `string` (既定 `"sql"`)            | ステートメントを実行する namespace                            |
+| `stmt`             | `bytes` (必須)                     | 実行するステートメント                                        |
+| `args`             | `Mysqlx.Datatypes.Any` の repeated | ステートメント中のプレースホルダ (`?`) を置き換える値         |
+| `compact_metadata` | `bool` (既定 `false`)              | `true` なら `ColumnMetaData` を型情報 (`type`) のみに省略する |
 
 - `namespace` には `"sql"` (SQL ステートメントの実行) のほかに `"mysqlx"` (管理コマンドの実行) がある
   - `"mysqlx"` では `stmt` にコマンド名を指定し、`args` には名前付き引数を持つ `Object` を 1 つ渡す
@@ -152,19 +152,19 @@
 - 各フィールドのエンコーディングは対応する `ColumnMetaData.type` (`FieldType`) で決まる
 - SQL の NULL 値は長さ 0 のフィールドとして送られる
 
-| SQL 型 | FieldType | 値のエンコード |
-| --- | --- | --- |
-| TINYINT 〜 BIGINT | `SINT` (1) | 可変長エンコードされた符号付き 64 ビット整数 |
-| TINYINT 〜 BIGINT の UNSIGNED、YEAR | `UINT` (2) | 可変長エンコードされた符号なし 64 ビット整数 |
-| DOUBLE | `DOUBLE` (5) | protobuf の `double` |
-| FLOAT | `FLOAT` (6) | protobuf の `float` |
-| CHAR / VARCHAR / TEXT / BLOB / BINARY / GEOMETRY など | `BYTES` (7) | バイト列の末尾に `0x00` を 1 バイト付加したもの |
-| TIME | `TIME` (10) | 符号 1 バイト + 時・分・秒・マイクロ秒の可変長整数 |
-| DATE / DATETIME / TIMESTAMP | `DATETIME` (12) | 年・月・日 (+ 時・分・秒・マイクロ秒) の可変長整数の列 |
-| SET | `SET` (15) | 長さを前置したバイト列の並び |
-| ENUM | `ENUM` (16) | `BYTES` と同じ形式 |
-| BIT | `BIT` (17) | 可変長エンコードされた符号なし 64 ビット整数 |
-| DECIMAL | `DECIMAL` (18) | scale 1 バイト + packed BCD + 符号ニブル |
+| SQL 型                                                | FieldType       | 値のエンコード                                         |
+| ----------------------------------------------------- | --------------- | ------------------------------------------------------ |
+| TINYINT 〜 BIGINT                                     | `SINT` (1)      | 可変長エンコードされた符号付き 64 ビット整数           |
+| TINYINT 〜 BIGINT の UNSIGNED、YEAR                   | `UINT` (2)      | 可変長エンコードされた符号なし 64 ビット整数           |
+| DOUBLE                                                | `DOUBLE` (5)    | protobuf の `double`                                   |
+| FLOAT                                                 | `FLOAT` (6)     | protobuf の `float`                                    |
+| CHAR / VARCHAR / TEXT / BLOB / BINARY / GEOMETRY など | `BYTES` (7)     | バイト列の末尾に `0x00` を 1 バイト付加したもの        |
+| TIME                                                  | `TIME` (10)     | 符号 1 バイト + 時・分・秒・マイクロ秒の可変長整数     |
+| DATE / DATETIME / TIMESTAMP                           | `DATETIME` (12) | 年・月・日 (+ 時・分・秒・マイクロ秒) の可変長整数の列 |
+| SET                                                   | `SET` (15)      | 長さを前置したバイト列の並び                           |
+| ENUM                                                  | `ENUM` (16)     | `BYTES` と同じ形式                                     |
+| BIT                                                   | `BIT` (17)      | 可変長エンコードされた符号なし 64 ビット整数           |
+| DECIMAL                                               | `DECIMAL` (18)  | scale 1 バイト + packed BCD + 符号ニブル               |
 
 - `BYTES` の末尾 `0x00` は、NULL (長さ 0 のフィールド) と空文字列 (長さ 1 のフィールド) を区別するためのもの
 - `TIME` / `DATETIME` の下位要素は、右側がすべて 0 の場合省略できる (例: `0x00` だけなら `+00:00:00.000000`)
@@ -191,13 +191,13 @@
   - `GLOBAL` はシーケンスと無関係な Notice で、サーバーが自発的に送るのはこの Notice だけ
 - 実行中のシーケンスがないときに届いた `LOCAL` の Notice は、クライアントが無視する
 
-| `Frame.type` | ペイロードの型 | 内容 |
-| --- | --- | --- |
-| 1 | `Warning` | 警告と注意 (`level` / `code` / `msg`、LOCAL スコープでは `SHOW WARNINGS` の内容に対応) |
-| 2 | `SessionVariableChanged` | セッション変数の変更 (`param` + `Scalar` 値) |
-| 3 | `SessionStateChanged` | セッション内部状態の変化 (`param` + `Scalar` 値のリスト) |
-| 4 | `GroupReplicationStateChanged` | グループレプリケーションの状態変化 |
-| 5 | `ServerHello` | 接続を受け付けたことを伝える Notice |
+| `Frame.type` | ペイロードの型                 | 内容                                                                                   |
+| ------------ | ------------------------------ | -------------------------------------------------------------------------------------- |
+| 1            | `Warning`                      | 警告と注意 (`level` / `code` / `msg`、LOCAL スコープでは `SHOW WARNINGS` の内容に対応) |
+| 2            | `SessionVariableChanged`       | セッション変数の変更 (`param` + `Scalar` 値)                                           |
+| 3            | `SessionStateChanged`          | セッション内部状態の変化 (`param` + `Scalar` 値のリスト)                               |
+| 4            | `GroupReplicationStateChanged` | グループレプリケーションの状態変化                                                     |
+| 5            | `ServerHello`                  | 接続を受け付けたことを伝える Notice                                                    |
 
 - `SessionStateChanged.param` の主な値: `CURRENT_SCHEMA` (1)、`ACCOUNT_EXPIRED` (2)、`GENERATED_INSERT_ID` (3)、`ROWS_AFFECTED` (4)、`ROWS_FOUND` (5)、`ROWS_MATCHED` (6)、`TRX_COMMITTED` (7)、`TRX_ROLLEDBACK` (9)、`PRODUCED_MESSAGE` (10)、`CLIENT_ID_ASSIGNED` (11)、`GENERATED_DOCUMENT_IDS` (12)
 - `ServerHello` は接続を受け付けた直後にサーバーが送る (システム変数 `mysqlx_enable_hello_notice` で制御され、既定で有効)
@@ -229,40 +229,40 @@
 
 ### クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)
 
-| 値 | 種別名 | ペイロードの型 | 定義ファイル |
-| --- | --- | --- | --- |
-| 1 | `CON_CAPABILITIES_GET` | `Mysqlx.Connection.CapabilitiesGet` | mysqlx_connection.proto |
-| 2 | `CON_CAPABILITIES_SET` | `Mysqlx.Connection.CapabilitiesSet` | mysqlx_connection.proto |
-| 3 | `CON_CLOSE` | `Mysqlx.Connection.Close` | mysqlx_connection.proto |
-| 4 | `SESS_AUTHENTICATE_START` | `Mysqlx.Session.AuthenticateStart` | mysqlx_session.proto |
-| 5 | `SESS_AUTHENTICATE_CONTINUE` | `Mysqlx.Session.AuthenticateContinue` | mysqlx_session.proto |
-| 6 | `SESS_RESET` | `Mysqlx.Session.Reset` | mysqlx_session.proto |
-| 7 | `SESS_CLOSE` | `Mysqlx.Session.Close` | mysqlx_session.proto |
-| 12 | `SQL_STMT_EXECUTE` | `Mysqlx.Sql.StmtExecute` | mysqlx_sql.proto |
-| 17〜20 | `CRUD_FIND` / `CRUD_INSERT` / `CRUD_UPDATE` / `CRUD_DELETE` | `Mysqlx.Crud.Find` / `Insert` / `Update` / `Delete` | mysqlx_crud.proto |
-| 24, 25 | `EXPECT_OPEN` / `EXPECT_CLOSE` | `Mysqlx.Expect.Open` / `Close` | mysqlx_expect.proto |
-| 30〜32 | `CRUD_CREATE_VIEW` / `CRUD_MODIFY_VIEW` / `CRUD_DROP_VIEW` | `Mysqlx.Crud.CreateView` / `ModifyView` / `DropView` | mysqlx_crud.proto |
-| 40〜42 | `PREPARE_PREPARE` / `PREPARE_EXECUTE` / `PREPARE_DEALLOCATE` | `Mysqlx.Prepare.Prepare` / `Execute` / `Deallocate` | mysqlx_prepare.proto |
-| 43〜45 | `CURSOR_OPEN` / `CURSOR_CLOSE` / `CURSOR_FETCH` | `Mysqlx.Cursor.Open` / `Close` / `Fetch` | mysqlx_cursor.proto |
-| 46 | `COMPRESSION` | `Mysqlx.Connection.Compression` | mysqlx_connection.proto |
+| 値     | 種別名                                                       | ペイロードの型                                       | 定義ファイル            |
+| ------ | ------------------------------------------------------------ | ---------------------------------------------------- | ----------------------- |
+| 1      | `CON_CAPABILITIES_GET`                                       | `Mysqlx.Connection.CapabilitiesGet`                  | mysqlx_connection.proto |
+| 2      | `CON_CAPABILITIES_SET`                                       | `Mysqlx.Connection.CapabilitiesSet`                  | mysqlx_connection.proto |
+| 3      | `CON_CLOSE`                                                  | `Mysqlx.Connection.Close`                            | mysqlx_connection.proto |
+| 4      | `SESS_AUTHENTICATE_START`                                    | `Mysqlx.Session.AuthenticateStart`                   | mysqlx_session.proto    |
+| 5      | `SESS_AUTHENTICATE_CONTINUE`                                 | `Mysqlx.Session.AuthenticateContinue`                | mysqlx_session.proto    |
+| 6      | `SESS_RESET`                                                 | `Mysqlx.Session.Reset`                               | mysqlx_session.proto    |
+| 7      | `SESS_CLOSE`                                                 | `Mysqlx.Session.Close`                               | mysqlx_session.proto    |
+| 12     | `SQL_STMT_EXECUTE`                                           | `Mysqlx.Sql.StmtExecute`                             | mysqlx_sql.proto        |
+| 17〜20 | `CRUD_FIND` / `CRUD_INSERT` / `CRUD_UPDATE` / `CRUD_DELETE`  | `Mysqlx.Crud.Find` / `Insert` / `Update` / `Delete`  | mysqlx_crud.proto       |
+| 24, 25 | `EXPECT_OPEN` / `EXPECT_CLOSE`                               | `Mysqlx.Expect.Open` / `Close`                       | mysqlx_expect.proto     |
+| 30〜32 | `CRUD_CREATE_VIEW` / `CRUD_MODIFY_VIEW` / `CRUD_DROP_VIEW`   | `Mysqlx.Crud.CreateView` / `ModifyView` / `DropView` | mysqlx_crud.proto       |
+| 40〜42 | `PREPARE_PREPARE` / `PREPARE_EXECUTE` / `PREPARE_DEALLOCATE` | `Mysqlx.Prepare.Prepare` / `Execute` / `Deallocate`  | mysqlx_prepare.proto    |
+| 43〜45 | `CURSOR_OPEN` / `CURSOR_CLOSE` / `CURSOR_FETCH`              | `Mysqlx.Cursor.Open` / `Close` / `Fetch`             | mysqlx_cursor.proto     |
+| 46     | `COMPRESSION`                                                | `Mysqlx.Connection.Compression`                      | mysqlx_connection.proto |
 
 ### サーバー → クライアント (mysqlx.proto の `ServerMessages.Type`)
 
-| 値 | 種別名 | ペイロードの型 | 定義ファイル |
-| --- | --- | --- | --- |
-| 0 | `OK` | `Mysqlx.Ok` | mysqlx.proto |
-| 1 | `ERROR` | `Mysqlx.Error` | mysqlx.proto |
-| 2 | `CONN_CAPABILITIES` | `Mysqlx.Connection.Capabilities` | mysqlx_connection.proto |
-| 3 | `SESS_AUTHENTICATE_CONTINUE` | `Mysqlx.Session.AuthenticateContinue` | mysqlx_session.proto |
-| 4 | `SESS_AUTHENTICATE_OK` | `Mysqlx.Session.AuthenticateOk` | mysqlx_session.proto |
-| 11 | `NOTICE` | `Mysqlx.Notice.Frame` | mysqlx_notice.proto |
-| 12 | `RESULTSET_COLUMN_META_DATA` | `Mysqlx.Resultset.ColumnMetaData` | mysqlx_resultset.proto |
-| 13 | `RESULTSET_ROW` | `Mysqlx.Resultset.Row` | mysqlx_resultset.proto |
-| 14 | `RESULTSET_FETCH_DONE` | `Mysqlx.Resultset.FetchDone` | mysqlx_resultset.proto |
-| 15 | `RESULTSET_FETCH_SUSPENDED` | `Mysqlx.Resultset.FetchSuspended` | mysqlx_resultset.proto |
-| 16 | `RESULTSET_FETCH_DONE_MORE_RESULTSETS` | `Mysqlx.Resultset.FetchDoneMoreResultsets` | mysqlx_resultset.proto |
-| 17 | `SQL_STMT_EXECUTE_OK` | `Mysqlx.Sql.StmtExecuteOk` | mysqlx_sql.proto |
-| 18 | `RESULTSET_FETCH_DONE_MORE_OUT_PARAMS` | `Mysqlx.Resultset.FetchDoneMoreOutParams` | mysqlx_resultset.proto |
-| 19 | `COMPRESSION` | `Mysqlx.Connection.Compression` | mysqlx_connection.proto |
+| 値  | 種別名                                 | ペイロードの型                             | 定義ファイル            |
+| --- | -------------------------------------- | ------------------------------------------ | ----------------------- |
+| 0   | `OK`                                   | `Mysqlx.Ok`                                | mysqlx.proto            |
+| 1   | `ERROR`                                | `Mysqlx.Error`                             | mysqlx.proto            |
+| 2   | `CONN_CAPABILITIES`                    | `Mysqlx.Connection.Capabilities`           | mysqlx_connection.proto |
+| 3   | `SESS_AUTHENTICATE_CONTINUE`           | `Mysqlx.Session.AuthenticateContinue`      | mysqlx_session.proto    |
+| 4   | `SESS_AUTHENTICATE_OK`                 | `Mysqlx.Session.AuthenticateOk`            | mysqlx_session.proto    |
+| 11  | `NOTICE`                               | `Mysqlx.Notice.Frame`                      | mysqlx_notice.proto     |
+| 12  | `RESULTSET_COLUMN_META_DATA`           | `Mysqlx.Resultset.ColumnMetaData`          | mysqlx_resultset.proto  |
+| 13  | `RESULTSET_ROW`                        | `Mysqlx.Resultset.Row`                     | mysqlx_resultset.proto  |
+| 14  | `RESULTSET_FETCH_DONE`                 | `Mysqlx.Resultset.FetchDone`               | mysqlx_resultset.proto  |
+| 15  | `RESULTSET_FETCH_SUSPENDED`            | `Mysqlx.Resultset.FetchSuspended`          | mysqlx_resultset.proto  |
+| 16  | `RESULTSET_FETCH_DONE_MORE_RESULTSETS` | `Mysqlx.Resultset.FetchDoneMoreResultsets` | mysqlx_resultset.proto  |
+| 17  | `SQL_STMT_EXECUTE_OK`                  | `Mysqlx.Sql.StmtExecuteOk`                 | mysqlx_sql.proto        |
+| 18  | `RESULTSET_FETCH_DONE_MORE_OUT_PARAMS` | `Mysqlx.Resultset.FetchDoneMoreOutParams`  | mysqlx_resultset.proto  |
+| 19  | `COMPRESSION`                          | `Mysqlx.Connection.Compression`            | mysqlx_connection.proto |
 
 - `NOTICE` の値 11 は恒久的に固定とされている (mysqlx.proto の enum 内コメント「NOTICE has to stay at 11 forever」)

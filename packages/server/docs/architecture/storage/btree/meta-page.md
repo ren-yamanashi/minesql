@@ -5,13 +5,13 @@
 - B+Tree のメタデータを管理するためのページ
 - 以下の情報を保持する
 
-| フィールド      | オフセット | サイズ   | 説明 |
-|---------------|----------|---------|------|
-| rootPageId    | 0 - 7    | 8 バイト | ルートノードの PageId |
-| leafPageCount | 8 - 15   | 8 バイト | リーフページの総数 |
-| height        | 16 - 23  | 8 バイト | ツリーの高さ |
-| leaf segment header | 24 - 29 | 6 バイト | leaf segment の inode への参照 (詳細: [file segment (inode) - segment header](../fsp/fseg.md#segment-header)) |
-| 非リーフ segment header | 30 - 35 | 6 バイト | 非リーフ segment の inode への参照 (詳細: [file segment (inode) - segment header](../fsp/fseg.md#segment-header)) |
+| フィールド              | オフセット | サイズ   | 説明                                                                                                              |
+| ----------------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| rootPageId              | 0 - 7      | 8 バイト | ルートノードの PageId                                                                                             |
+| leafPageCount           | 8 - 15     | 8 バイト | リーフページの総数                                                                                                |
+| height                  | 16 - 23    | 8 バイト | ツリーの高さ                                                                                                      |
+| leaf segment header     | 24 - 29    | 6 バイト | leaf segment の inode への参照 (詳細: [file segment (inode) - segment header](../fsp/fseg.md#segment-header))     |
+| 非リーフ segment header | 30 - 35    | 6 バイト | 非リーフ segment の inode への参照 (詳細: [file segment (inode) - segment header](../fsp/fseg.md#segment-header)) |
 
 - メタページは非リーフ segment の最初のページとして確保され、木の生存中はその PageNumber が変わらない (詳細: [file segment (inode) - 利用者ごとの segment 構成](../fsp/fseg.md#利用者ごとの-segment-構成))
 

@@ -13,13 +13,13 @@
     - [xpl_dispatcher.cc の execute](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/xpl_dispatcher.cc#L33-L44)
     - [dispatch](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/xpl_dispatcher.cc#L46-L119)
 
-| 種別 (値) | 処理 | 終端メッセージ | 更新される状態変数 |
-| --- | --- | --- | --- |
-| `SQL_STMT_EXECUTE` (12) | namespace に応じて SQL の実行、または管理コマンドの実行 | `StmtExecuteOk` / `Error` | `Mysqlx_stmt_execute_sql` / `Mysqlx_stmt_execute_mysqlx` |
-| `EXPECT_OPEN` (24) / `EXPECT_CLOSE` (25) | Expect ブロックの開閉 | `Ok` / `Error` | `Mysqlx_expect_open` / `Mysqlx_expect_close` |
-| `CRUD_*` (17〜20、30〜32) | ドキュメントモデルの操作 (実装対象外) | | `Mysqlx_crud_*` |
-| `PREPARE_*` (40〜42) / `CURSOR_*` (43〜45) | プリペアドステートメントとカーソル (実装対象外) | | `Mysqlx_prep_*` / `Mysqlx_cursor_*` |
-| それ以外 | 通常の `Error` (code 1047 `ER_UNKNOWN_COM_ERROR` "Unexpected message received") を返し、セッションは継続する | `Error` | `Mysqlx_errors_unknown_message_type` |
+| 種別 (値)                                  | 処理                                                                                                         | 終端メッセージ            | 更新される状態変数                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------- | -------------------------------------------------------- |
+| `SQL_STMT_EXECUTE` (12)                    | namespace に応じて SQL の実行、または管理コマンドの実行                                                      | `StmtExecuteOk` / `Error` | `Mysqlx_stmt_execute_sql` / `Mysqlx_stmt_execute_mysqlx` |
+| `EXPECT_OPEN` (24) / `EXPECT_CLOSE` (25)   | Expect ブロックの開閉                                                                                        | `Ok` / `Error`            | `Mysqlx_expect_open` / `Mysqlx_expect_close`             |
+| `CRUD_*` (17〜20、30〜32)                  | ドキュメントモデルの操作 (実装対象外)                                                                        |                           | `Mysqlx_crud_*`                                          |
+| `PREPARE_*` (40〜42) / `CURSOR_*` (43〜45) | プリペアドステートメントとカーソル (実装対象外)                                                              |                           | `Mysqlx_prep_*` / `Mysqlx_cursor_*`                      |
+| それ以外                                   | 通常の `Error` (code 1047 `ER_UNKNOWN_COM_ERROR` "Unexpected message received") を返し、セッションは継続する | `Error`                   | `Mysqlx_errors_unknown_message_type`                     |
 
 - 種別の値は [mysqlx.proto の `ClientMessages`](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/protobuf/mysqlx.proto#L165-L199) を参照
 - 処理の結果の深刻度に応じて、セッションは `ERROR` なら次のリクエストへ進み、`FATAL` ならセッションを閉じる
@@ -53,13 +53,13 @@
   - 数値・真偽値: そのまま埋め込む
 - `args` の要素の種類ごとの埋め込み方は次の表のとおり
 
-| `Scalar` の種類 | 埋め込む文字列 | 例 |
-| --- | --- | --- |
-| `V_SINT` / `V_UINT` | 10 進数の整数 | `-5` → `-5` |
-| `V_DOUBLE` / `V_FLOAT` | 10 進数の浮動小数点数 | `1.5` → `1.5` |
-| `V_BOOL` | `true` または `false` | `true` → `true` |
+| `Scalar` の種類         | 埋め込む文字列                       | 例                 |
+| ----------------------- | ------------------------------------ | ------------------ |
+| `V_SINT` / `V_UINT`     | 10 進数の整数                        | `-5` → `-5`        |
+| `V_DOUBLE` / `V_FLOAT`  | 10 進数の浮動小数点数                | `1.5` → `1.5`      |
+| `V_BOOL`                | `true` または `false`                | `true` → `true`    |
 | `V_STRING` / `V_OCTETS` | エスケープして単引用符で囲んだ文字列 | `it's` → `'it\'s'` |
-| `V_NULL` | `NULL` | `NULL` |
+| `V_NULL`                | `NULL`                               | `NULL`             |
 
 - 文字列のエスケープは、次の 7 種類のバイトを、`\` で始まる 2 バイトに置き換える
   - 0x00 は `\0`、改行 (0x0A) は `\n`、復帰 (0x0D) は `\r`、0x1A は `\Z` にする
@@ -138,14 +138,14 @@
   - [Command_handler::execute](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/admin_cmd_handler.cc#L117-L137)
   - [Admin_command_handler::execute](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/admin_cmd_handler.cc#L142-L155)
 
-| コマンド | 引数 | レスポンス |
-| --- | --- | --- |
-| `ping` | なし | `StmtExecuteOk` のみ |
-| `list_clients` | なし | リザルトセット (`client_id` UINT、`user` BYTES、`host` BYTES、`sql_session` UINT) + `FetchDone` + `StmtExecuteOk` |
-| `kill_client` | `id` (uint、必須) | `StmtExecuteOk` のみ (対象の接続を閉じる挙動は [002_connection/ の kill](../../002_connection/reference/connection_handler_spec.md#タイムアウトと強制切断) を参照) |
-| `enable_notices` | `notice` (文字列のリスト、必須) | `StmtExecuteOk` のみ |
-| `disable_notices` | `notice` (文字列のリスト、必須) | `StmtExecuteOk` のみ |
-| `list_notices` | なし | リザルトセット (`notice` BYTES、`enabled` SINT) + `FetchDone` + `StmtExecuteOk` |
+| コマンド          | 引数                            | レスポンス                                                                                                                                                         |
+| ----------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ping`            | なし                            | `StmtExecuteOk` のみ                                                                                                                                               |
+| `list_clients`    | なし                            | リザルトセット (`client_id` UINT、`user` BYTES、`host` BYTES、`sql_session` UINT) + `FetchDone` + `StmtExecuteOk`                                                  |
+| `kill_client`     | `id` (uint、必須)               | `StmtExecuteOk` のみ (対象の接続を閉じる挙動は [002_connection/ の kill](../../002_connection/reference/connection_handler_spec.md#タイムアウトと強制切断) を参照) |
+| `enable_notices`  | `notice` (文字列のリスト、必須) | `StmtExecuteOk` のみ                                                                                                                                               |
+| `disable_notices` | `notice` (文字列のリスト、必須) | `StmtExecuteOk` のみ                                                                                                                                               |
+| `list_notices`    | なし                            | リザルトセット (`notice` BYTES、`enabled` SINT) + `FetchDone` + `StmtExecuteOk`                                                                                    |
 
 - `list_clients` の可視範囲: リクエスト元に SUPER 権限があれば全接続、なければ自分と同じアカウントで認証済みの接続だけを列挙する
   - `user` と `sql_session` (内部セッションの ID) は認証済みの接続にだけ入り、未認証の接続では NULL
@@ -223,16 +223,16 @@
 
 - 番号、SQLSTATE、メッセージの一覧は [エラーの一覧](../../errors/errors.md) に置く
 
-| 事象 | 深刻度 | エラー |
-| --- | --- | --- |
-| 未知の種別 | `ERROR` | 1047 `ER_UNKNOWN_COM_ERROR` "Unexpected message received" |
-| 未知の namespace | `ERROR` | `ER_X_INVALID_NAMESPACE` "Unknown namespace %s" |
-| `args` がプレースホルダより多い | `ERROR` | `ER_X_CMD_NUM_ARGUMENTS` "Too many arguments" |
-| 内部セッションでの実行エラー (構文エラー、権限エラーなど) | `ERROR` | 内部セッションのエラーをそのまま返す |
-| 管理コマンドの名前・引数の誤り | `ERROR` | `ER_X_INVALID_ADMIN_COMMAND` / `ER_X_CMD_INVALID_ARGUMENT` / `ER_X_BAD_NOTICE` / `ER_X_CANNOT_DISABLE_NOTICE` |
-| Expect ブロックの失敗・誤用 | `ERROR` | `ER_X_EXPECT_NO_ERROR_FAILED` / `ER_X_EXPECT_NOT_OPEN` / `ER_X_EXPECT_BAD_CONDITION` / `ER_X_EXPECT_BAD_CONDITION_VALUE` |
-| 実行中に内部セッションが KILL された | `FATAL` | 内部セッションのエラーを `FATAL` に格上げ |
-| 内部セッションとの連携の失敗 (実行の依頼自体が失敗、実行ユーザーの切り替えの失敗) | `ERROR` または `FATAL` | `ER_X_SERVICE_ERROR` |
+| 事象                                                                              | 深刻度                 | エラー                                                                                                                   |
+| --------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 未知の種別                                                                        | `ERROR`                | 1047 `ER_UNKNOWN_COM_ERROR` "Unexpected message received"                                                                |
+| 未知の namespace                                                                  | `ERROR`                | `ER_X_INVALID_NAMESPACE` "Unknown namespace %s"                                                                          |
+| `args` がプレースホルダより多い                                                   | `ERROR`                | `ER_X_CMD_NUM_ARGUMENTS` "Too many arguments"                                                                            |
+| 内部セッションでの実行エラー (構文エラー、権限エラーなど)                         | `ERROR`                | 内部セッションのエラーをそのまま返す                                                                                     |
+| 管理コマンドの名前・引数の誤り                                                    | `ERROR`                | `ER_X_INVALID_ADMIN_COMMAND` / `ER_X_CMD_INVALID_ARGUMENT` / `ER_X_BAD_NOTICE` / `ER_X_CANNOT_DISABLE_NOTICE`            |
+| Expect ブロックの失敗・誤用                                                       | `ERROR`                | `ER_X_EXPECT_NO_ERROR_FAILED` / `ER_X_EXPECT_NOT_OPEN` / `ER_X_EXPECT_BAD_CONDITION` / `ER_X_EXPECT_BAD_CONDITION_VALUE` |
+| 実行中に内部セッションが KILL された                                              | `FATAL`                | 内部セッションのエラーを `FATAL` に格上げ                                                                                |
+| 内部セッションとの連携の失敗 (実行の依頼自体が失敗、実行ユーザーの切り替えの失敗) | `ERROR` または `FATAL` | `ER_X_SERVICE_ERROR`                                                                                                     |
 
 - `ERROR` ではシーケンスだけが中断され、セッションは次のリクエストを受け付ける
 - `FATAL` ではセッションが閉じられ、接続の終了処理に入る ([002_connection/ の接続のライフサイクル](../../002_connection/reference/connection_handler_spec.md#接続のライフサイクル))
