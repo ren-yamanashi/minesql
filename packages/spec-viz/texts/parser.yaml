@@ -1,3 +1,4 @@
+purpose: 内部セッションから受け取ったステートメントの文字列をトークンに分け、文法規則に従って AST に組み、ステートメントの種別に対応する SQL コマンドにする。文法に合わなければ、合わなくなった箇所を示す構文エラーを返す
 elements:
   server.session.parser: ステートメントを解析し、SQL コマンドを作る
   server.session.parser.l: 入力の文字列と読み取り位置を持ち、構文解析器から要求されるたびに次のトークンを 1 つ切り出して返す
@@ -9,5 +10,9 @@ relations:
   server.session.parser.l -> server.session.parser.p: トークン
   server.session.parser.p -> server.session.parser.a: 組み立てる
   server.session.parser.c -> server.session.parser.a: 含む
+mainFlow:
+  id: 005_parser/sql_parser.md#処理の流れ
+  heading: Main flow
+  restHeading: Details
 flows:
   005_parser/sql_parser.md#処理の流れ: ""
