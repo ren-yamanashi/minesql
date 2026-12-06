@@ -1,3 +1,5 @@
+## Spec
+
 https://ren-yamanashi.github.io/minesql/
 
 ## Overview
