@@ -52,10 +52,10 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 The overview and the module pages zoom in step by step, using the abstractions of the [C4 model](https://c4model.com/).
 
-| Level of the site | C4 abstraction | What it draws |
-| --- | --- | --- |
-| Overview | Person, software system, container | The client, the server and the modules a statement passes |
-| Module | Component | The parts inside one module (such as the parts of the storage engine) |
+| Level of the site | C4 abstraction                     | What it draws                                                         |
+| ----------------- | ---------------------------------- | --------------------------------------------------------------------- |
+| Overview          | Person, software system, container | The client, the server and the modules a statement passes             |
+| Module            | Component                          | The parts inside one module (such as the parts of the storage engine) |
 
 - A module is drawn at the container level because it is one leg of the journey, though it is not deployed on its own as a container of the C4 model is.
 - The diagrams are written in the LikeC4 DSL, which lets a project define its own element kinds and levels.
@@ -72,12 +72,12 @@ The overview and the module pages zoom in step by step, using the abstractions o
 
 ### Tools
 
-| Tool | Used for |
-| --- | --- |
-| TypeScript, React | The site |
-| Vite+ (`vp`) | Development server, build, tests, formatting and linting |
-| LikeC4 | The structure diagrams and their manual layouts |
-| draw.io | Arranging the structure diagrams by hand (imported with `vp run layout:import`) |
-| mermaid | Reading the diagrams of the specification and drawing the flowcharts and class diagrams |
-| mdast (micromark with GFM) | Reading the Markdown of the specification |
-| YAML | The words of the pages |
+| Tool                       | Used for                                                                                |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| TypeScript, React          | The site                                                                                |
+| Vite+ (`vp`)               | Development server, build, tests, formatting and linting                                |
+| LikeC4                     | The structure diagrams and their manual layouts                                         |
+| draw.io                    | Arranging the structure diagrams by hand (imported with `vp run layout:import`)         |
+| mermaid                    | Reading the diagrams of the specification and drawing the flowcharts and class diagrams |
+| mdast (micromark with GFM) | Reading the Markdown of the specification                                               |
+| YAML                       | The words of the pages                                                                  |
