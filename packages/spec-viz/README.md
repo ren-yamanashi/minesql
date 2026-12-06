@@ -39,3 +39,45 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - What the subject talks to is drawn pale and small, without its insides.
 - Words that name different things are told apart on the page (for example, the server on the overview and the server inside the connection handler).
 - Lines are few and do not tangle. When they do, raise the level of abstraction or split the diagram.
+
+## Notations and tools
+
+### Where the diagrams come from
+
+- Every diagram is read from the specification (`docs/specification/`): its module tables, mermaid diagrams and byte tables. The site does not add relations or descriptions of its own.
+- The build checks the pages against the specification and fails when they disagree, for example when a title in `texts/` names a diagram the specification does not have.
+- The words around the diagrams (headings, hints and diagram titles) are kept in YAML files under `texts/`, not in the components, so that the site can be translated later.
+
+### Structure: levels of zoom from the C4 model
+
+The overview and the module pages zoom in step by step, using the abstractions of the [C4 model](https://c4model.com/).
+
+| Level of the site | C4 abstraction                     | What it draws                                                         |
+| ----------------- | ---------------------------------- | --------------------------------------------------------------------- |
+| Overview          | Person, software system, container | The client, the server and the modules a statement passes             |
+| Module            | Component                          | The parts inside one module (such as the parts of the storage engine) |
+
+- A module is drawn at the container level because it is one leg of the journey, though it is not deployed on its own as a container of the C4 model is.
+- The diagrams are written in the LikeC4 DSL, which lets a project define its own element kinds and levels.
+
+### Flows and structure inside a module: UML
+
+- Sequence diagrams follow the UML sequence diagram: messages between participants, with `loop`, `alt` and `opt` blocks. The site plays them message by message.
+- Class diagrams follow the UML class diagram and are read as conceptual models: composition (a part that lives inside its whole), generalization (kinds of one thing), dependency (such as a request and its response) and association.
+- Flowcharts show the steps of a process with decisions. The site plays them step by step.
+
+### Byte layouts
+
+- A table of the specification with the columns 欄 / オフセット / 大きさ / 意味 (オフセット may be left out) is drawn as a strip of bytes, one cell per field.
+
+### Tools
+
+| Tool                       | Used for                                                                                |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| TypeScript, React          | The site                                                                                |
+| Vite+ (`vp`)               | Development server, build, tests, formatting and linting                                |
+| LikeC4                     | The structure diagrams and their manual layouts                                         |
+| draw.io                    | Arranging the structure diagrams by hand (imported with `vp run layout:import`)         |
+| mermaid                    | Reading the diagrams of the specification and drawing the flowcharts and class diagrams |
+| mdast (micromark with GFM) | Reading the Markdown of the specification                                               |
+| YAML                       | The words of the pages                                                                  |
