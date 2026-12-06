@@ -6,13 +6,13 @@
 export const moduleColors: Record<string, string> = {
   connection: "#2f6bd8",
   dispatcher: "#7a4cd9",
-  session: "#0f8a7e",
+  session: "#0e7d72",
   parser: "#c2417a",
-  dictionary: "#b45f06",
+  dictionary: "#ab5a06",
   acl: "#c73a3a",
   prepare: "#4552c9",
-  optimizer: "#2f8a3e",
-  executor: "#0b7fa3",
+  optimizer: "#2b7f39",
+  executor: "#0a789a",
   storage: "#5b6472",
 };
 
