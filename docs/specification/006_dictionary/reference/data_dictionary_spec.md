@@ -20,6 +20,9 @@
 - ディクショナリテーブルはユーザーのステートメントから直接参照・変更できない
   - [object_table_impl.cc (ディクショナリテーブルは既定で隠しテーブル)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/types/object_table_impl.cc#L39)
   - [dictionary_impl.cc の is_dd_table_access_allowed](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/dictionary_impl.cc#L322)
+- ストレージエンジンの隠しテーブルは、ストレージエンジンが定義して初期化で作り、ユーザーは参照・変更できない
+  - [ha_innodb.cc (innodb_dynamic_metadata を隠しテーブルとして定義する)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L13179-L13188)
+  - [bootstrapper.cc (隠しテーブルは DDL からも DML からも使えない種類にする)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/bootstrap/bootstrapper.cc#L757-L767)
 - ディクショナリクライアントは内部セッションごとに 1 つあり、使用中のオブジェクト → オブジェクトキャッシュ → ディクショナリテーブルの順に探す
   - [dictionary_client.h の設計コメント](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/cache/dictionary_client.h#L89-L144)
   - [dictionary_client.cc の acquire](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/cache/dictionary_client.cc#L866)
@@ -72,3 +75,5 @@
   - [dd_open_table](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dd.cc#L5404)
 - `information_schema` はディクショナリテーブルの上のビュー
   - [sql/dd/impl/system_views](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/system_views)
+- エンジン固有の情報 (テーブル、カラム、インデックスの `se_private_data`): [tables.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/tables/tables.cc#L89)、[columns.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/tables/columns.cc#L125)、[indexes.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/dd/impl/tables/indexes.cc#L90)
+  - InnoDB が書き込む値の名前: [dict0dd.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/dict0dd.h#L236-L267)
