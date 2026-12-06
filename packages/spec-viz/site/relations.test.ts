@@ -4,7 +4,7 @@ import type { RelationSpec } from "../extract/relation-spec.ts";
 import type { ModuleEntry } from "../extract/types.ts";
 import type { SitePage } from "./pages.ts";
 import type { RelationTexts } from "./relation-texts.ts";
-import { colorRelations, relationColor, relationPage, withRelationPages } from "./relations.ts";
+import { colorRelations, relationColor, relationEntry, relationPage, withRelationPages } from "./relations.ts";
 
 const entry: ModuleEntry = { name: "プロトコル", description: "規約を定める", dir: "001_protocol" };
 
@@ -124,7 +124,42 @@ describe("relationPage", () => {
       );
 
     // THEN
-    expect(result).toThrow("relations/protocol classes: spec.md#Error is not drawn (Parse error)");
+    expect(result).toThrow(
+      new Error(
+        [
+          "the texts do not match the specification:",
+          "relations/protocol classes: 1 of the 2 classDiagrams of the specification are drawn",
+          "relations/protocol classes: spec.md#Error is not drawn (Parse error)",
+        ].join("\n"),
+      ),
+    );
+  });
+});
+
+describe("relationEntry", () => {
+  it("ディレクトリから番号を除いた名前が slug の行を返す", () => {
+    // GIVEN: input(ModuleEntry[])
+    const entries: ModuleEntry[] = [{ name: "コネクションハンドラー", description: "", dir: "002_connection" }, entry];
+
+    // WHEN
+    const result = relationEntry("protocol", entries);
+
+    // THEN
+    expect(result).toEqual(entry);
+  });
+
+  it.each([
+    ["slug を含むだけの別のディレクトリの行", { name: "拡張", description: "", dir: "002_protocol_ext" }],
+    ["ディレクトリのない行", { name: "プロトコル", description: "", dir: undefined }],
+  ])("%sしかないとき、undefined を返す", (_, row) => {
+    // GIVEN: input(ModuleEntry[])
+    const entries: ModuleEntry[] = [row];
+
+    // WHEN
+    const result = relationEntry("protocol", entries);
+
+    // THEN
+    expect(result).toBeUndefined();
   });
 });
 

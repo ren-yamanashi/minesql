@@ -38,6 +38,11 @@ export interface RelationContent {
  */
 export const relationColor = { name: "red", hex: "#AC4D39" };
 
+/** The module table's row of the directory `<number>_<slug>`: the row that titles the page of the relation `slug`. */
+export function relationEntry(slug: string, entries: ModuleEntry[]): ModuleEntry | undefined {
+  return entries.find((entry) => entry.dir?.replace(/^\d+_/, "") === slug);
+}
+
 /**
  * The page of the relation whose texts are `texts`, at `/<slug>`, titled with `entry`: the module table's row of the
  * directory `<number>_<slug>`. Throws, listing every mismatch, when no row has such a directory, the overview has no relation
