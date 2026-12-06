@@ -3,7 +3,7 @@ import type { Flowchart, FlowVertex, ModuleSpec, Part } from "../extract/types.t
 import { ElementRegistry } from "./elements.ts";
 import { buildModuleView, type ModuleContext } from "./module-view.ts";
 import { buildOverview } from "./overview.ts";
-import type { C4Relation, ViewInclude } from "./types.ts";
+import type { C4Relation, C4View, ViewInclude } from "./types.ts";
 
 const module = (name: string, slug: string, overviewId: string): ModuleSpec => ({
   entry: { name, description: `${name}の役割`, dir: `0_${slug}` },
@@ -222,5 +222,68 @@ describe("buildModuleView", () => {
     expect(result.view.include).toEqual(include);
     expect(ctx.registry.get("server.session.parser.p2")?.description).toBeUndefined();
     expect(result.relations).toEqual([]);
+  });
+
+  it("2 つ目からの図を、モジュールのページの文言で描くスコープなしのビューにし、両方の図の同じ部品を同じ要素にする", () => {
+    const ctx = context();
+
+    // GIVEN: input(ModuleSpec)
+    const input: ModuleSpec = {
+      ...withParts(
+        connection,
+        [
+          { name: "セッション", description: "認証する" },
+          { name: "受け付け", description: "受け付ける" },
+        ],
+        {
+          direction: "TB",
+          vertices: [box("S", "セッション"), box("A", "受け付け")],
+          edges: [{ from: "A", to: "S", label: "渡す" }],
+          subgraphs: [{ id: "own", label: "コネクションハンドラー", members: ["S", "A"] }],
+        },
+      ),
+      moreFlowcharts: [
+        {
+          title: "起動",
+          flowchart: {
+            direction: "LR",
+            vertices: [box("X", "受け付け"), box("Y", "セッション")],
+            edges: [{ from: "X", to: "Y", label: "作る" }],
+            subgraphs: [{ id: "own", label: "コネクションハンドラー", members: ["X", "Y"] }],
+          },
+        },
+      ],
+    };
+
+    // GIVEN: output(C4View[])
+    const moreViews: C4View[] = [
+      {
+        id: "connection_2",
+        page: "connection",
+        title: "起動",
+        direction: "LR",
+        tag: "v_connection_2",
+        include: [
+          { fqn: "server.conn" },
+          { fqn: "server.conn.a", title: "受け付け", description: "受け付ける" },
+          { fqn: "server.conn.s", title: "セッション", description: "認証する" },
+        ],
+      },
+    ];
+
+    // GIVEN: output([string, string, string | undefined][])
+    const relations: [string, string, string | undefined][] = [
+      ["server.conn.a -> server.conn.s", "v_connection", "渡す"],
+      ["server.conn.a -> server.conn.s (2)", "v_connection_2", "作る"],
+    ];
+
+    // WHEN
+    const result = buildModuleView(input, ctx);
+
+    // THEN
+    expect(result.view).toMatchObject({ id: "connection", of: "server.conn", tag: "v_connection" });
+    expect(result.moreViews).toEqual(moreViews);
+    expect(result.relations.map((relation) => [relation.id, relation.tag, relation.title])).toEqual(relations);
+    expect(ctx.registry.elements.filter((element) => element.fqn.startsWith("server.conn."))).toHaveLength(2);
   });
 });

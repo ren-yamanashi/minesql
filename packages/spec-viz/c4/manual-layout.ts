@@ -1,6 +1,14 @@
 import type { DiagramEdge, DiagramNode, LayoutedView } from "likec4/core/types";
 import { controlPoints } from "./drawio-route.ts";
-import type { Box, DrawioDiagram, DrawioEdge, DrawioVertex, Point } from "./drawio.ts";
+import {
+  type Box,
+  type DrawioDiagram,
+  type DrawioEdge,
+  type DrawioVertex,
+  drawioTabs,
+  type Point,
+  readDrawio,
+} from "./drawio.ts";
 
 const margin = 8;
 
@@ -72,6 +80,32 @@ export function manualLayout(view: LayoutedView, drawing: DrawioDiagram): Layout
       height: Math.round(Math.max(...extent.map((point) => point.y)) - top + margin),
     },
   } as LayoutedView;
+}
+
+/**
+ * The manual layout of the view of each tab of a draw.io file (or of the tabs named `only`): the view whose title is
+ * the tab's name. Throws, listing every tab that names no view or one view more than once and every mismatch of the
+ * tabs' drawings (see manualLayout).
+ */
+export function tabLayouts(views: LayoutedView[], xml: string, only: string[] = []): LayoutedView[] {
+  const tabs = drawioTabs(xml);
+  const errors = only.filter((name) => !tabs.includes(name)).map((name) => `no tab named ${name}`);
+  const layouts: LayoutedView[] = [];
+  for (const tab of tabs.filter((name) => only.length === 0 || only.includes(name))) {
+    const matches = views.filter((view) => view.title === tab);
+    const [view] = matches;
+    if (matches.length !== 1 || !view) {
+      errors.push(`the tab ${tab} matches ${matches.length} views`);
+      continue;
+    }
+    try {
+      layouts.push(manualLayout(view, readDrawio(xml, tab)));
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : String(error));
+    }
+  }
+  if (errors.length > 0) throw new Error(errors.join("\n"));
+  return layouts;
 }
 
 function matchNodes(nodes: readonly DiagramNode[], vertices: DrawioVertex[], errors: string[]): Map<string, string> {

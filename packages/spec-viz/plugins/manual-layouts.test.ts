@@ -104,4 +104,21 @@ describe("assertLayoutsMatch", () => {
     // THEN
     await expect(assertLayoutsMatch(dir)).rejects.toThrow("layouts/old.likec4.snap: no view has this id");
   });
+
+  it("全体像のほかのビューの配置も、モデルとのずれを並べて例外を投げる", async () => {
+    // GIVEN: input(string)
+    const withModuleView = (model: string) => model.replace("views {", "views {\n  view m {\n    include *\n  }");
+    const dir = mkdtempSync(join(tmpdir(), "layouts-"));
+    writeFileSync(join(dir, "model.c4"), withModuleView(dsl(elements, relations)));
+    const likec4 = await LikeC4.fromWorkspace(dir, { logger: false });
+    const laidOut = (await likec4.layoutedModel()).view("m").$view;
+    likec4.dispose();
+    mkdirSync(join(dir, ".likec4"));
+    writeFileSync(join(dir, ".likec4", "m.likec4.snap"), JSON.stringify(laidOut));
+    writeFileSync(join(dir, "model.c4"), withModuleView(dsl(`${elements}\n  c = box 'C'`, relations)));
+
+    // WHEN
+    // THEN
+    await expect(assertLayoutsMatch(dir)).rejects.toThrow(/layouts\/m\.likec4\.snap:\n {2}added: element c 'C'/);
+  });
 });

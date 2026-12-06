@@ -1,5 +1,7 @@
 import type { List, RootContent } from "mdast";
-import { inlineMarkdown, itemText, parseMarkdown, section } from "./markdown.ts";
+import { findByLabel } from "./labels.ts";
+import { inlineMarkdown, itemText, mermaidBlocks, parseMarkdown, section, subsections } from "./markdown.ts";
+import type { TitledFlowchart } from "./types.ts";
 
 export interface StoragePart {
   name: string;
@@ -21,6 +23,29 @@ export function storageParts(readme: string): StoragePart[] {
       return name && dir ? [{ name: name.trim(), dir }] : [];
     });
   });
+}
+
+/** The first mermaid block of each subsection of the 部品の関連 section of the storage engine's README, by heading. */
+export function partRelationSources(readme: string): { title: string; mermaid: string }[] {
+  const nodes = section(parseMarkdown(readme), "部品の関連") ?? [];
+  return subsections(nodes).flatMap(({ title, nodes: body }) => {
+    const mermaid = mermaidBlocks(body)[0];
+    return mermaid ? [{ title, mermaid }] : [];
+  });
+}
+
+/** The vertices of the diagrams that name no listed part, and the listed parts that no diagram draws. */
+export function partDiagramErrors(parts: { name: string }[], diagrams: TitledFlowchart[]): string[] {
+  const vertices = diagrams.flatMap(({ title, flowchart }) => flowchart.vertices.map((vertex) => ({ title, vertex })));
+  const drawn = vertices.map(({ vertex }) => ({ name: vertex.label }));
+  return [
+    ...vertices
+      .filter(({ vertex }) => !findByLabel(parts, vertex.label))
+      .map(({ title, vertex }) => `${title}: the vertex ${vertex.id} '${vertex.label}' is not a listed part`),
+    ...parts
+      .filter((part) => !findByLabel(drawn, part.name))
+      .map((part) => `the part '${part.name}' is in no diagram of the parts`),
+  ];
 }
 
 /**

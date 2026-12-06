@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { type DrawioDiagram, readDrawio } from "./drawio.ts";
+import { type DrawioDiagram, drawioTabs, readDrawio } from "./drawio.ts";
 
 const file = (cells: string) => `<mxfile>
   <diagram name="全体像" id="likec4-index"><mxGraphModel><root>
@@ -111,5 +111,13 @@ describe("readDrawio", () => {
     // WHEN
     // THEN
     expect(() => readDrawio(xml, "ない")).toThrow("draw.io: no tab named ない");
+  });
+});
+
+describe("drawioTabs", () => {
+  it("タブの名前を並びのとおりに返す", () => {
+    // WHEN
+    // THEN
+    expect(drawioTabs(file(""))).toEqual(["全体像", "別のタブ"]);
   });
 });

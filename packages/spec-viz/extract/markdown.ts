@@ -25,6 +25,16 @@ export function beforeSubsections(nodes: RootContent[]): RootContent[] {
   return end === -1 ? nodes : nodes.slice(0, end);
 }
 
+/** The subsections (`###`) of a section: each heading's text and the nodes up to the next heading of level 3 or higher. */
+export function subsections(nodes: RootContent[]): { title: string; nodes: RootContent[] }[] {
+  return nodes.flatMap((node, index) => {
+    if (node.type !== "heading" || node.depth !== 3) return [];
+    const rest = nodes.slice(index + 1);
+    const end = rest.findIndex((next) => next.type === "heading" && next.depth <= 3);
+    return [{ title: inlineMarkdown(node.children), nodes: end === -1 ? rest : rest.slice(0, end) }];
+  });
+}
+
 /** The sources of the ```mermaid blocks. */
 export function mermaidBlocks(nodes: RootContent[]): string[] {
   return nodes.flatMap((node) => (node.type === "code" && node.lang === "mermaid" ? [node.value] : []));

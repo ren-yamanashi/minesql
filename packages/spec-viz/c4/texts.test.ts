@@ -116,3 +116,87 @@ describe("applyTexts", () => {
     expect(() => applyTexts(model, input)).toThrow(expected);
   });
 });
+
+describe("ページに 2 つ以上のビューがあるとき", () => {
+  const paged: C4Model = {
+    ...model,
+    relations: [
+      ...model.relations,
+      {
+        id: "server.engine -> server.session",
+        source: "server.engine",
+        target: "server.session",
+        title: "起こす",
+        tag: "v_session_2",
+      },
+    ],
+    views: [
+      ...model.views,
+      {
+        id: "session_2",
+        page: "session",
+        title: "起動",
+        direction: "TB",
+        tag: "v_session_2",
+        include: [{ fqn: "server.session" }, { fqn: "server.engine" }, { fqn: "server" }],
+      },
+    ],
+  };
+
+  it("generatedTexts は、ページのビューの要素と関係を 1 つのページの文言にまとめる", () => {
+    // GIVEN: output(PageTexts)
+    const expected: PageTexts = {
+      elements: { "server.session": "セッションの説明", "server.engine": "永続化する", server: "" },
+      relations: { "server.session -> server.engine": "書く", "server.engine -> server.session": "起こす" },
+    };
+
+    // WHEN
+    const result = generatedTexts(paged);
+
+    // THEN
+    expect(Object.keys(result)).toEqual(["index", "session"]);
+    expect(result["session"]).toEqual(expected);
+  });
+
+  it("applyTexts は、どのビューもページの文言で描き、両方のビューにある要素に同じ説明を付ける", () => {
+    // GIVEN: input(Record<string, PageTexts>)
+    const input: Record<string, PageTexts> = {
+      index: texts["index"] ?? { elements: {}, relations: {} },
+      session: {
+        elements: { "server.session": "", "server.engine": "構成図での説明", server: "" },
+        relations: { "server.session -> server.engine": "", "server.engine -> server.session": "起動を伝える" },
+      },
+    };
+
+    // WHEN
+    const result = applyTexts(paged, input);
+
+    // THEN
+    expect(result.relations.map((relation) => relation.title)).toEqual(["読み書き", "行", undefined, "起動を伝える"]);
+    expect(result.views[2]?.include).toEqual([
+      { fqn: "server.session" },
+      { fqn: "server.engine", description: "構成図での説明" },
+      { fqn: "server" },
+    ]);
+    expect(result.views[1]?.include[1]).toEqual({ fqn: "server.engine", description: "構成図での説明" });
+  });
+
+  it("applyTexts は、ページの文言に 2 つ目のビューの要素や関係がなければ例外を投げる", () => {
+    // GIVEN: input(Record<string, PageTexts>)
+    const input: Record<string, PageTexts> = {
+      index: texts["index"] ?? { elements: {}, relations: {} },
+      session: texts["session"] ?? { elements: {}, relations: {} },
+    };
+
+    // GIVEN: output(string)
+    const expected: string = [
+      "the texts do not match the specification:",
+      "session elements: no text for server",
+      "session relations: no text for server.engine -> server.session",
+    ].join("\n");
+
+    // WHEN
+    // THEN
+    expect(() => applyTexts(paged, input)).toThrow(expected);
+  });
+});

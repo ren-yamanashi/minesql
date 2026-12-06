@@ -6,6 +6,7 @@ import { specData } from "../extract/spec-data.ts";
 import type { SpecData } from "../extract/types.ts";
 import { printDsl } from "./dsl.ts";
 import { c4Model } from "./generate.ts";
+import { moreViewId } from "./module-view.ts";
 import type { C4Model } from "./types.ts";
 
 const specRoot = fileURLToPath(new URL("../../../docs/specification", import.meta.url));
@@ -30,7 +31,13 @@ describe("c4Model", () => {
     const model = c4Model(spec);
 
     // THEN
-    expect(model.views.map((view) => view.id)).toEqual(["index", ...spec.modules.map((module) => module.slug)]);
+    expect(model.views.map((view) => view.id)).toEqual([
+      "index",
+      ...spec.modules.flatMap((module) => [
+        module.slug,
+        ...(module.moreFlowcharts ?? []).map((_more, index) => moreViewId(module.slug, index)),
+      ]),
+    ]);
     expect(Object.keys(model.colors)).toEqual(spec.modules.map((module) => `m_${module.slug}`));
   });
 
@@ -57,7 +64,13 @@ describe("c4Model", () => {
     // THEN
     const flowcharts = [
       { tag: "overview", flowchart: spec.overview },
-      ...spec.modules.map((module) => ({ tag: `v_${module.slug}`, flowchart: module.flowchart })),
+      ...spec.modules.flatMap((module) => [
+        { tag: `v_${module.slug}`, flowchart: module.flowchart },
+        ...(module.moreFlowcharts ?? []).map((more, index) => ({
+          tag: `v_${moreViewId(module.slug, index)}`,
+          flowchart: more.flowchart,
+        })),
+      ]),
     ];
     for (const { tag, flowchart } of flowcharts) {
       const labels = (flowchart?.edges ?? []).map((edge) => edge.label && displayLabel(edge.label));
@@ -152,13 +165,24 @@ describe("c4Model", () => {
     expect(included(model, "dispatcher")).toContain("ext_c");
   });
 
-  it("図のないモジュールでは、部品の一覧を並べる", () => {
+  it("ストレージエンジンでは、部品の関連の図ごとにビューを作り、その図にある部品だけを置く", () => {
+    // GIVEN: output(string[])
+    const first = ["bd", "pg", "bp", "bt", "rd", "ud", "lk", "tx"].map((id) => `server.engine.${id}`);
+    const second = ["rc", "dd", "pg", "bp", "bt", "rd", "ud", "tx"].map((id) => `server.engine.${id}`);
+
     // WHEN
     const model = c4Model(spec);
 
     // THEN
     expect(included(model, "parser")).toHaveLength(5);
-    expect(included(model, "storage")).toHaveLength(11);
+    expect(included(model, "storage")).toEqual(["server.engine", ...first]);
+    expect(included(model, "storage_2")).toEqual(["server.engine", ...second]);
+    expect(model.views.find((view) => view.id === "storage")?.title).toBe("行の読み書きとコミット");
+    expect(model.views.find((view) => view.id === "storage_2")).toMatchObject({
+      title: "起動・リカバリと DDL",
+      page: "storage",
+    });
+    expect(model.views.find((view) => view.id === "storage_2")?.of).toBeUndefined();
   });
 
   it("全体像のモジュールの要素から、そのモジュールのビューに移れる", async () => {

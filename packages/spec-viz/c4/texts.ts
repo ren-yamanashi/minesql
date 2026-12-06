@@ -27,33 +27,33 @@ export interface TableTexts {
   opens?: Record<string, string>;
 }
 
-/** The texts each view shows as generated from the specification, keyed by the view's id. */
+/** The texts each page shows as generated from the specification, keyed by the page (see pageOf). */
 export function generatedTexts(model: C4Model): Record<string, PageTexts> {
   const elements = new Map(model.elements.map((element) => [element.fqn, element]));
-  return Object.fromEntries(
-    model.views.map((view) => [
-      view.id,
-      {
-        elements: Object.fromEntries(
-          view.include.map((entry) => [entry.fqn, entry.description ?? elements.get(entry.fqn)?.description ?? ""]),
-        ),
-        relations: Object.fromEntries(relationsOf(model, view).map((relation) => [relation.id, relation.title ?? ""])),
-      },
-    ]),
-  );
+  const pages: Record<string, PageTexts> = {};
+  for (const view of model.views) {
+    const page = (pages[pageOf(view)] ??= { elements: {}, relations: {} });
+    for (const entry of view.include) {
+      page.elements[entry.fqn] ??= entry.description ?? elements.get(entry.fqn)?.description ?? "";
+    }
+    for (const relation of relationsOf(model, view)) page.relations[relation.id] = relation.title ?? "";
+  }
+  return pages;
 }
 
 /**
  * The model drawn with the texts of each view's page instead of the specification's. Throws, listing every mismatch,
- * when a page lacks a text for an element or relation of its view, or has one for an element or relation its view
- * does not have.
+ * when a page lacks a text for an element or relation of its views, or has one for an element or relation its views
+ * do not have.
  */
 export function applyTexts(model: C4Model, texts: Record<string, PageTexts>): C4Model {
   const errors = textErrors(model, texts);
   if (errors.length > 0) throw new Error(`the texts do not match the specification:\n${errors.join("\n")}`);
   const titles = new Map(
     model.views.flatMap((view) =>
-      relationsOf(model, view).map((relation) => [relation, texts[view.id]?.relations[relation.id] ?? ""] as const),
+      relationsOf(model, view).map(
+        (relation) => [relation, texts[pageOf(view)]?.relations[relation.id] ?? ""] as const,
+      ),
     ),
   );
   return {
@@ -67,7 +67,7 @@ export function applyTexts(model: C4Model, texts: Record<string, PageTexts>): C4
     views: model.views.map((view) => ({
       ...view,
       include: view.include.map(({ description: _description, ...entry }) => {
-        const description = texts[view.id]?.elements[entry.fqn] ?? "";
+        const description = texts[pageOf(view)]?.elements[entry.fqn] ?? "";
         return description === "" ? entry : { ...entry, description };
       }),
     })),
@@ -75,25 +75,24 @@ export function applyTexts(model: C4Model, texts: Record<string, PageTexts>): C4
 }
 
 function textErrors(model: C4Model, texts: Record<string, PageTexts>): string[] {
-  const viewIds = new Set(model.views.map((view) => view.id));
+  const pageIds = [...new Set(model.views.map(pageOf))];
   const unknownPages = Object.keys(texts)
-    .filter((id) => !viewIds.has(id))
+    .filter((id) => !pageIds.includes(id))
     .map((id) => `${id}: no view of the specification has this page`);
   return [
     ...unknownPages,
-    ...model.views.flatMap((view) => {
-      const page = texts[view.id];
-      if (!page) return [`${view.id}: no texts for the view`];
+    ...pageIds.flatMap((id) => {
+      const page = texts[id];
+      if (!page) return [`${id}: no texts for the view`];
+      const views = model.views.filter((view) => pageOf(view) === id);
       return [
+        ...mismatches(`${id} elements`, Object.keys(page.elements), [
+          ...new Set(views.flatMap((view) => view.include.map((entry) => entry.fqn))),
+        ]),
         ...mismatches(
-          `${view.id} elements`,
-          Object.keys(page.elements),
-          view.include.map((entry) => entry.fqn),
-        ),
-        ...mismatches(
-          `${view.id} relations`,
+          `${id} relations`,
           Object.keys(page.relations),
-          relationsOf(model, view).map((relation) => relation.id),
+          views.flatMap((view) => relationsOf(model, view).map((relation) => relation.id)),
         ),
       ];
     }),
@@ -105,6 +104,11 @@ function mismatches(where: string, written: string[], drawn: string[]): string[]
     ...drawn.filter((id) => !written.includes(id)).map((id) => `${where}: no text for ${id}`),
     ...written.filter((id) => !drawn.includes(id)).map((id) => `${where}: ${id} is not in the specification`),
   ];
+}
+
+/** The page a view is drawn on, whose texts it is drawn with. */
+function pageOf(view: C4View): string {
+  return view.page ?? view.id;
 }
 
 function relationsOf(model: C4Model, view: C4View) {

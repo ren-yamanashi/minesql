@@ -61,6 +61,15 @@ export interface ModuleSpec {
   parts: Part[];
   /** The diagram of the parts; undefined when the specification lists the parts without one. */
   flowchart?: Flowchart;
+  /** The heading the specification gives `flowchart`, when it gives one (the title of the diagram's view). */
+  flowchartTitle?: string;
+  /** The diagrams of the parts after `flowchart`, each drawn below it under its title. */
+  moreFlowcharts?: TitledFlowchart[];
+}
+
+export interface TitledFlowchart {
+  title: string;
+  flowchart: Flowchart;
 }
 
 export interface SpecData {

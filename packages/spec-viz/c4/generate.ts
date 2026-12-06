@@ -21,6 +21,6 @@ export function c4Model(spec: SpecData): C4Model {
     colors,
     elements: registry.elements,
     relations: [...overview.relations, ...moduleViews.flatMap((built) => built.relations)],
-    views: [overview.view, ...moduleViews.map((built) => built.view)],
+    views: [overview.view, ...moduleViews.flatMap((built) => [built.view, ...built.moreViews])],
   };
 }

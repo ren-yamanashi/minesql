@@ -1,6 +1,7 @@
 import pages from "virtual:spec-pages";
 import type { CSSProperties } from "react";
 import { Diagram } from "./diagram/diagram.tsx";
+import { MoreDiagrams } from "./diagram/more-diagrams.tsx";
 import { Tooltip } from "./diagram/tooltip.tsx";
 import { ProcessFlows } from "./flow/process-flows.tsx";
 import { ByteLayouts } from "./layout/byte-layouts.tsx";
@@ -67,6 +68,7 @@ export function App() {
         <section className="diagram-card" aria-label={`${page.title}の図`}>
           <Diagram viewId={page.viewId} onOpen={open} />
         </section>
+        {page.moreDiagrams && <MoreDiagrams diagrams={page.moreDiagrams} onOpen={open} />}
         {page.flows && <ProcessFlows key={page.path} groups={page.flows} layouts={page.layouts ?? []} />}
         {page.layouts && <ByteLayouts groups={page.layouts} />}
         <PageText path={page.path} />

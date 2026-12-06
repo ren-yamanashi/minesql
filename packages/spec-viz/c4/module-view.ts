@@ -1,5 +1,5 @@
 import { displayLabel, findByLabel } from "../extract/labels.ts";
-import type { ModuleSpec, Part } from "../extract/types.ts";
+import type { Flowchart, ModuleSpec, Part } from "../extract/types.ts";
 import { colorName } from "./colors.ts";
 import { relations } from "./edges.ts";
 import { type ElementRegistry, parentOf } from "./elements.ts";
@@ -14,6 +14,9 @@ export interface ModuleContext {
 }
 
 export const viewTag = (slug: string) => `v_${slug}`;
+
+/** The view of the module's diagram drawn below its first one (`index` counts the diagrams after the first). */
+export const moreViewId = (slug: string, index: number) => `${slug}_${index + 2}`;
 
 /** Whether the part says it belongs to the module (`テーブル参照 (SQL パーサーの構成要素)`). */
 function belongsTo(part: Part, module: ModuleSpec): boolean {
@@ -30,8 +33,14 @@ function belongsTo(part: Part, module: ModuleSpec): boolean {
  * - a listed part (the 構成要素 list) that notes another module (`(SQL パーサーの構成要素)`): a part of that module
  * - another listed part: a part of this module, unless the flowchart draws the module's boundary as a subgraph
  * - another subgraph: a grouping of this module; another vertex: an external element (whose part it is is not said)
+ *
+ * The module's further diagrams (`moreFlowcharts`) become unscoped views of their own (`moreViews`), shown on the
+ * module's page with its texts.
  */
-export function buildModuleView(module: ModuleSpec, context: ModuleContext): { relations: C4Relation[]; view: C4View } {
+export function buildModuleView(
+  module: ModuleSpec,
+  context: ModuleContext,
+): { relations: C4Relation[]; view: C4View; moreViews: C4View[] } {
   const { modules, moduleFqns, registry } = context;
   const own = moduleFqns.get(module.slug);
   if (!own) throw new Error(`${module.slug}: the overview has no element for the module`);
@@ -48,7 +57,8 @@ export function buildModuleView(module: ModuleSpec, context: ModuleContext): { r
     }
     return undefined;
   };
-  const include = new Map<string, ViewInclude>([[own, { fqn: own }]]);
+  // Each diagram of the module starts its own view with the module's element.
+  let include = new Map<string, ViewInclude>([[own, { fqn: own }]]);
   const show = (element: C4Element, overrides: Omit<ViewInclude, "fqn"> = {}) => {
     for (let at = parentOf(element.fqn); at && !slugByFqn.has(element.fqn); at = parentOf(at)) {
       if (!include.has(at)) include.set(at, { fqn: at });
@@ -80,64 +90,86 @@ export function buildModuleView(module: ModuleSpec, context: ModuleContext): { r
   const flowchart = module.flowchart;
   if (!flowchart) {
     module.parts.forEach((listed, index) => part(own, `p${index + 1}`, listed.name, listed));
-    return { relations: [], view: scoped(module, own, include) };
+    return { relations: [], view: scoped(module, own, include), moreViews: [] };
   }
 
-  const subgraphs = new Map(flowchart.subgraphs.map((subgraph) => [subgraph.id, subgraph]));
-  const vertices = new Map(flowchart.vertices.map((vertex) => [vertex.id, vertex]));
-  const ownBoundary = flowchart.subgraphs.some((subgraph) => moduleOf(subgraph.label)?.slug === module.slug);
-  const fqns = new Map<string, string>();
+  // Draws the flowchart's elements into `include` and returns its relations, numbered after the page's `earlier` ones.
+  const draw = (drawn: Flowchart, tag: string, earlier: C4Relation[]): C4Relation[] => {
+    const subgraphs = new Map(drawn.subgraphs.map((subgraph) => [subgraph.id, subgraph]));
+    const vertices = new Map(drawn.vertices.map((vertex) => [vertex.id, vertex]));
+    const ownBoundary = drawn.subgraphs.some((subgraph) => moduleOf(subgraph.label)?.slug === module.slug);
+    const fqns = new Map<string, string>();
 
-  // `inside`: the element whose part a vertex or subgraph is, when it is drawn inside a subgraph.
-  const place = (id: string, inside: string | undefined) => {
-    const subgraph = subgraphs.get(id);
-    const vertex = vertices.get(id);
-    if (vertex?.shape === "diamond") return;
-    const label = subgraph?.label ?? vertex?.label;
-    if (label === undefined) throw new Error(`${module.slug}: unknown vertex ${id}`);
-    const target = moduleOf(label);
-    const listed = findByLabel(module.parts, label);
-    let fqn: string;
-    if (target && (target.slug !== module.slug || subgraph)) fqn = moduleElement(target);
-    else if (target) fqn = part(own, id, label, { name: label, description: module.entry.description });
-    else if (inside) fqn = part(inside, id, label, listed);
-    else if (subgraph) {
-      if (ownBoundary) throw new Error(`${module.slug}: subgraph ${id} is outside the module's boundary`);
-      const kind = listed ? "component" : "grouping";
-      const element = registry.ensure(own, id, {
-        kind,
-        title: displayLabel(label),
-        ...(listed ? { description: listed.description, color: colorName(module.slug) } : {}),
-      });
-      fqn = show(element, listed?.description ? { description: listed.description } : {});
-    } else {
-      const owner =
-        listed && modules.find((candidate) => candidate.slug !== module.slug && belongsTo(listed, candidate));
-      if (owner) fqn = part(moduleElement(owner), id, label, listed);
-      else if (listed && !ownBoundary) fqn = part(own, id, label, listed);
-      else fqn = show(registry.ensure(undefined, `ext_${id}`, { kind: "external", title: displayLabel(label) }));
+    // `inside`: the element whose part a vertex or subgraph is, when it is drawn inside a subgraph.
+    const place = (id: string, inside: string | undefined) => {
+      const subgraph = subgraphs.get(id);
+      const vertex = vertices.get(id);
+      if (vertex?.shape === "diamond") return;
+      const label = subgraph?.label ?? vertex?.label;
+      if (label === undefined) throw new Error(`${module.slug}: unknown vertex ${id}`);
+      const target = moduleOf(label);
+      const listed = findByLabel(module.parts, label);
+      let fqn: string;
+      if (target && (target.slug !== module.slug || subgraph)) fqn = moduleElement(target);
+      else if (target) fqn = part(own, id, label, { name: label, description: module.entry.description });
+      else if (inside) fqn = part(inside, id, label, listed);
+      else if (subgraph) {
+        if (ownBoundary) throw new Error(`${module.slug}: subgraph ${id} is outside the module's boundary`);
+        const kind = listed ? "component" : "grouping";
+        const element = registry.ensure(own, id, {
+          kind,
+          title: displayLabel(label),
+          ...(listed ? { description: listed.description, color: colorName(module.slug) } : {}),
+        });
+        fqn = show(element, listed?.description ? { description: listed.description } : {});
+      } else {
+        const owner =
+          listed && modules.find((candidate) => candidate.slug !== module.slug && belongsTo(listed, candidate));
+        if (owner) fqn = part(moduleElement(owner), id, label, listed);
+        else if (listed && !ownBoundary) fqn = part(own, id, label, listed);
+        else fqn = show(registry.ensure(undefined, `ext_${id}`, { kind: "external", title: displayLabel(label) }));
+      }
+      fqns.set(id, fqn);
+      for (const member of subgraph?.members ?? []) place(member, fqn);
+    };
+    const nestedIds = new Set(drawn.subgraphs.flatMap((subgraph) => subgraph.members));
+    for (const id of [...subgraphs.keys(), ...vertices.keys()]) {
+      if (!nestedIds.has(id) && !fqns.has(id)) place(id, undefined);
     }
-    fqns.set(id, fqn);
-    for (const member of subgraph?.members ?? []) place(member, fqn);
-  };
-  const nestedIds = new Set(flowchart.subgraphs.flatMap((subgraph) => subgraph.members));
-  for (const id of [...subgraphs.keys(), ...vertices.keys()]) {
-    if (!nestedIds.has(id) && !fqns.has(id)) place(id, undefined);
-  }
 
-  const fqnOf = (id: string) => {
-    const fqn = fqns.get(id);
-    if (!fqn) throw new Error(`${module.slug}: no element for ${id}`);
-    return fqn;
+    const fqnOf = (id: string) => {
+      const fqn = fqns.get(id);
+      if (!fqn) throw new Error(`${module.slug}: no element for ${id}`);
+      return fqn;
+    };
+    return relations(drawn, fqnOf, tag, earlier);
   };
-  return { relations: relations(flowchart, fqnOf, viewTag(module.slug)), view: scoped(module, own, include) };
+
+  const drawnRelations = draw(flowchart, viewTag(module.slug), []);
+  const view = scoped(module, own, include);
+  const moreViews = (module.moreFlowcharts ?? []).map((more, index) => {
+    include = new Map([[own, { fqn: own }]]);
+    const id = moreViewId(module.slug, index);
+    drawnRelations.push(...draw(more.flowchart, viewTag(id), drawnRelations));
+    // Unscoped: the overview's element of the module opens the view scoped to it, the module's first diagram.
+    const moreView: C4View = {
+      id,
+      page: module.slug,
+      title: more.title,
+      direction: more.flowchart.direction,
+      tag: viewTag(id),
+      include: [...include.values()],
+    };
+    return moreView;
+  });
+  return { relations: drawnRelations, view, moreViews };
 }
 
 function scoped(module: ModuleSpec, own: string, include: Map<string, ViewInclude>): C4View {
   return {
     id: module.slug,
     of: own,
-    title: module.entry.name,
+    title: module.flowchartTitle ?? module.entry.name,
     direction: module.flowchart?.direction ?? "TB",
     tag: viewTag(module.slug),
     include: [...include.values()],

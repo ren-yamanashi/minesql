@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { partDescription, type StoragePart, storageParts } from "./storage.ts";
+import type { Flowchart, TitledFlowchart } from "./types.ts";
+import { partDescription, partDiagramErrors, partRelationSources, type StoragePart, storageParts } from "./storage.ts";
 
 describe("storageParts", () => {
   it("仕様の節の番号付きの一覧を読む", () => {
@@ -54,5 +55,86 @@ describe("partDescription", () => {
     // WHEN
     // THEN
     expect(partDescription("# 境界\n## 仕様\n\n1. 論理モデル: [a.md](./a.md)")).toBe("");
+  });
+});
+
+describe("partRelationSources", () => {
+  it("部品の関連の節の小見出しごとに、見出しと最初の mermaid を返し、mermaid のない小見出しは除く", () => {
+    // GIVEN: input(string)
+    const readme: string = [
+      "# ストレージエンジン",
+      "## 部品の関連",
+      "### 行の読み書き",
+      "```mermaid",
+      "flowchart TD",
+      "    A --> B",
+      "```",
+      "### 説明だけ",
+      "図はない",
+      "### 起動",
+      "起動のときだけ動く",
+      "```mermaid",
+      "flowchart TD",
+      "    C --> A",
+      "```",
+      "## 次の節",
+      "```mermaid",
+      "flowchart TD",
+      "    X --> Y",
+      "```",
+    ].join("\n");
+
+    // GIVEN: output({ title: string; mermaid: string }[])
+    const expected: { title: string; mermaid: string }[] = [
+      { title: "行の読み書き", mermaid: "flowchart TD\n    A --> B" },
+      { title: "起動", mermaid: "flowchart TD\n    C --> A" },
+    ];
+
+    // WHEN
+    const result = partRelationSources(readme);
+
+    // THEN
+    expect(result).toEqual(expected);
+  });
+});
+
+describe("partDiagramErrors", () => {
+  const flowchart = (labels: string[]): Flowchart => ({
+    direction: "TB",
+    vertices: labels.map((label, index) => ({ id: `V${index}`, label, shape: "box" })),
+    edges: [],
+    subgraphs: [{ id: "se", label: "ストレージエンジン", members: labels.map((_label, index) => `V${index}`) }],
+  });
+  const parts = [{ name: "バッファプール" }, { name: "redo ログ" }, { name: "DDL" }];
+
+  it("どの頂点も一覧の部品で、どの部品もどれかの図にあれば、何も返さない", () => {
+    // GIVEN: input(TitledFlowchart[])
+    const diagrams: TitledFlowchart[] = [
+      { title: "1 つ目", flowchart: flowchart(["バッファプール", "redo ログ"]) },
+      { title: "2 つ目", flowchart: flowchart(["DDL", "バッファプール"]) },
+    ];
+
+    // WHEN
+    // THEN
+    expect(partDiagramErrors(parts, diagrams)).toEqual([]);
+  });
+
+  it("一覧にない頂点と、どの図にもない部品を、すべて挙げる", () => {
+    // GIVEN: input(TitledFlowchart[])
+    const diagrams: TitledFlowchart[] = [
+      { title: "1 つ目", flowchart: flowchart(["バッファプール", "ページクリーナー"]) },
+      { title: "2 つ目", flowchart: flowchart(["バッファプール"]) },
+    ];
+
+    // GIVEN: output(string[])
+    const expected: string[] = [
+      "1 つ目: the vertex V1 'ページクリーナー' is not a listed part",
+      "the part 'redo ログ' is in no diagram of the parts",
+      "the part 'DDL' is in no diagram of the parts",
+    ];
+
+    // WHEN
+    // THEN
+    expect(partDiagramErrors(parts, diagrams)).toEqual(expected);
   });
 });

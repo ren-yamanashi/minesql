@@ -48,6 +48,8 @@ export interface C4View {
   /** The element the view is scoped to (`view <id> of <fqn>`): clicking the element opens the view. */
   of?: string;
   title: string;
+  /** The page whose texts the view is drawn with (texts/<page>.yaml); the view's own id when undefined. */
+  page?: string;
   /** The direction of the specification's flowchart (top to bottom when it has none). */
   direction: FlowDirection;
   tag: string;

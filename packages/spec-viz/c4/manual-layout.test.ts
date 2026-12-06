@@ -1,7 +1,7 @@
 import type { LayoutedView } from "likec4/core/types";
 import { describe, expect, it } from "vite-plus/test";
 import type { DrawioDiagram } from "./drawio.ts";
-import { manualLayout } from "./manual-layout.ts";
+import { manualLayout, tabLayouts } from "./manual-layout.ts";
 
 const label = { x: 0, y: 0, width: 40, height: 20 };
 const view = {
@@ -180,5 +180,49 @@ describe("manualLayout", () => {
     // WHEN
     // THEN
     expect(() => manualLayout(view, doubled)).toThrow("line 14 a -> b '読む' matches a relation another line matches");
+  });
+});
+
+describe("tabLayouts", () => {
+  const box = (id: string, title: string, y: number) =>
+    `<mxCell id="${id}" parent="1" vertex="1" value="${title}"><mxGeometry x="100" y="${y}" width="180" height="100" as="geometry"/></mxCell>`;
+  const line = (target: string) =>
+    `<mxCell id="12" parent="1" edge="1" source="10" target="${target}" value="読む"><mxGeometry as="geometry"/></mxCell>`;
+  const tab = (name: string, cells: string) =>
+    `<diagram name="${name}" id="${name}"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells}</root></mxGraphModel></diagram>`;
+  const views = [
+    { ...view, id: "m", title: "読み書き", nodes: view.nodes.map((node) => ({ ...node, navigateTo: null })) },
+    { ...view, id: "m_2", title: "起動", nodes: view.nodes.map((node) => ({ ...node, navigateTo: null })) },
+  ] as unknown as LayoutedView[];
+  const good = (name: string) => tab(name, box("10", "A", 100) + box("11", "B", 300) + line("11"));
+
+  it("タブごとに、タブの名前を題名に持つビューの配置を作り、名前を挙げればそのタブだけを読む", () => {
+    // GIVEN: input(string)
+    const xml: string = `<mxfile>${good("読み書き")}${good("起動")}</mxfile>`;
+
+    // WHEN
+    // THEN
+    expect(tabLayouts(views, xml).map((layout) => layout.id)).toEqual(["m", "m_2"]);
+    expect(tabLayouts(views, xml, ["起動"]).map((layout) => layout.id)).toEqual(["m_2"]);
+  });
+
+  it("どのビューの題名でもないタブ、ないタブの名前、対応しない箱と線を、すべて挙げて例外を投げる", () => {
+    // GIVEN: input(string)
+    const xml: string = `<mxfile>${good("読み書き")}${tab("起動", box("10", "A", 100) + box("11", "C", 300) + line("11"))}${good("ほか")}</mxfile>`;
+
+    // GIVEN: output(string[])
+    const expected: string[] = [
+      "no tab named 終わり",
+      "the draw.io drawing does not match the view m_2:",
+      "  box 11 'C' matches 0 elements",
+      "  element b 'B' has no box",
+      "  line 12 a -> 11 '読む' matches 0 relations",
+      "  relation a -> b '読む' has no line",
+      "the tab ほか matches 0 views",
+    ];
+
+    // WHEN
+    // THEN
+    expect(() => tabLayouts(views, xml, ["起動", "ほか", "終わり"])).toThrow(expected.join("\n"));
   });
 });

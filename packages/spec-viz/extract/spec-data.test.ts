@@ -96,11 +96,21 @@ describe("specData", () => {
 
     // THEN
     const storage = moduleOf(result.modules, "storage");
-    expect(storage?.flowchart).toBeUndefined();
     expect(storage?.parts).toHaveLength(10);
     expect(storage?.parts.find((part) => part.name === "バッファプール")?.description).toBe(
       "ページのキャッシュ、LRU、線形先読み、フラッシュとチェックポイント、ラッチ、二重書き込みバッファを書く",
     );
+  });
+
+  it("ストレージエンジンの部品の関連の 2 つの図を、1 つ目をモジュールの図、2 つ目を小見出しの付いた図として取る", async () => {
+    // WHEN
+    const result = await specData(specRoot);
+
+    // THEN
+    const storage = moduleOf(result.modules, "storage");
+    expect(storage?.flowchart?.edges).toHaveLength(19);
+    expect(storage?.moreFlowcharts?.map((more) => more.title)).toEqual(["起動・リカバリと DDL"]);
+    expect(storage?.moreFlowcharts?.[0]?.flowchart.edges).toHaveLength(10);
   });
 
   it("説明をすべてモジュールの文書から取る", async () => {
