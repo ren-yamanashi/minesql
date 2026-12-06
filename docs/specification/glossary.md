@@ -74,6 +74,7 @@
 | 行形式 | サーバーの行形式、行バッファ | row format (`TABLE::record[0]`) | サーバーとストレージエンジンの間で行を受け渡すときの表現。ストレージエンジンの内部のレコード形式とは区別する |
 | Read View | 読み取りビュー、リードビュー、スナップショット | read view (`ReadView`) | Consistent Read で、どのトランザクションの変更まで見えるかを決める記録。REPEATABLE READ ではトランザクションの最初の読み取りで作る |
 | Consistent Read | 一貫性読み取り、一貫読み取り、ノンロッキングリード | consistent read | ロックを取らず、Read View に従って行の版を選ぶ読み取り。`FOR UPDATE` / `FOR SHARE` のない SELECT が行う |
+| filesort | ファイルソート、ソート | filesort | インデックスの順で ORDER BY を満たせないときに行を並べ替える処理。ソートバッファに収まらない分は一時ファイルへ退避してマージする。MySQL の日本語マニュアルも英語のまま使う |
 | クラッシュリカバリ | リカバリ、復旧 | crash recovery | サーバーが途中で止まった後の起動で、redo ログを適用してページを最新にし、未完了のトランザクションを undo ログで戻すこと |
 | redo ログ | REDO ログ、WAL | redo log | ページを変える前にその変更を書く先行書き込みのログ。クラッシュリカバリでは、チェックポイント以降の記録をページに適用する |
 | undo ログ | UNDO ログ | undo log | 行の変更前の版を残す記録。ロールバックと、Consistent Read での古い版の読み出しに使い、起動時には未完了のトランザクションの一覧をここから復元する |
@@ -106,7 +107,9 @@
 | 名前解決コンテキスト | 名前解決の文脈、スコープ、名前空間 (名前解決の話をするとき) | name resolution context (`Name_resolution_context`) | クエリブロックごとに持つ、見えているテーブルの一覧。カラム名を探す範囲で、外側のコンテキストを辿れる |
 | 型決定 | 型解決、型推論 | type resolution (`resolve_type`) | 式の各ノードの型を、型の規則に従って決める段階。プリペアが行う |
 | 結合の単純化 | 結合の平坦化、ON の WHERE への移動 | join simplification | プリペアの最後に、内部結合の ON 条件を WHERE に移し、FROM の入れ子を平坦なテーブルの並びにする変換。MySQL では外部結合の内部結合化も同じ段階で行う |
-| ロック読み取り | ロック付き読み取り、ロッキングリード | locking read (`SELECT ... FOR UPDATE`) | 読んだ行にロックを取る SELECT。`FOR UPDATE` は排他ロック、`FOR SHARE` (同義語 `LOCK IN SHARE MODE`) は共有ロックを取る |
+| ロック読み取り | ロック付き読み取り、ロッキングリード、Current Read | locking read (`SELECT ... FOR UPDATE`) | 読んだ行にロックを取る SELECT。`FOR UPDATE` は排他ロック、`FOR SHARE` (同義語 `LOCK IN SHARE MODE`) は共有ロックを取る |
+| 待機キュー | 待ち行列、ロック待ちのキュー | lock wait queue | 同じレコードのロックを待つトランザクションを、待っている順に並べたもの |
+| デッドロック | | deadlock | 複数のトランザクションが互いの持つロックを待ち、どれも進めなくなった状態。ストレージエンジンが検出し、片方のトランザクション全体を戻す |
 | レコードロック | 行ロック (レコードだけを指すとき) | record lock (`LOCK_REC_NOT_GAP`) | インデックスのレコード 1 つを守るロック。共有 (S) と排他 (X) がある |
 | ギャップロック | 範囲ロック | gap lock (`LOCK_GAP`) | インデックスのレコードの間の隙間を守り、その隙間への挿入を止めるロック |
 | ネクストキーロック | | next-key lock (`LOCK_ORDINARY`) | レコードとその直前のギャップをまとめて守るロック。REPEATABLE READ のロック読み取りで使う |
