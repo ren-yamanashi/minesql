@@ -32,7 +32,7 @@ const fakeXYFlow = (nodes: FakeNode[], zoom: number, origin: { x: number; y: num
   }) as unknown as XYFlow;
 
 describe("diagramOf", () => {
-  it("描かれる前に待ち始めた図を、描かれたときに返す", async () => {
+  it("returns a diagram waited for before it was drawn, once it is drawn", async () => {
     // GIVEN: input(XYFlow)
     const xyflow: XYFlow = fakeXYFlow([], 1, { x: 0, y: 0 });
 
@@ -45,7 +45,7 @@ describe("diagramOf", () => {
     expect(shownDiagram("waited")).toBe(xyflow);
   });
 
-  it("同じビューの別の図が隠れても、今の図を残す", () => {
+  it("keeps the current diagram when another diagram of the same view is hidden", () => {
     const previous = fakeXYFlow([], 1, { x: 0, y: 0 });
     diagramShown("kept", previous);
 
@@ -60,7 +60,7 @@ describe("diagramOf", () => {
     expect(shownDiagram("kept")).toBe(xyflow);
   });
 
-  it("隠れた図を返さない", () => {
+  it("does not return a hidden diagram", () => {
     const xyflow = fakeXYFlow([], 1, { x: 0, y: 0 });
     diagramShown("hidden", xyflow);
 
@@ -73,7 +73,7 @@ describe("diagramOf", () => {
 });
 
 describe("opener", () => {
-  it("ビューを開く要素の画面上の矩形を、図の倍率をかけて返す", () => {
+  it("returns the on-screen rectangle of the element that opens a view, scaled by the diagram's zoom", () => {
     // GIVEN: input(XYFlow)
     const xyflow: XYFlow = fakeXYFlow(
       [
@@ -99,7 +99,7 @@ describe("opener", () => {
     expect(result).toEqual(expected);
   });
 
-  it("まだ測られていない要素では、配置での大きさを使う", () => {
+  it("uses the size in the layout for an element not measured yet", () => {
     // GIVEN: input(XYFlow)
     const xyflow: XYFlow = fakeXYFlow(
       [
@@ -123,7 +123,7 @@ describe("opener", () => {
     expect(result).toEqual({ left: 0, top: 0, width: 150, height: 300 });
   });
 
-  it("ビューを開く要素がなければ undefined を返す", () => {
+  it("returns undefined when no element opens the view", () => {
     // GIVEN: input(XYFlow)
     const xyflow: XYFlow = fakeXYFlow([{ id: "client", position: { x: 0, y: 0 }, measured: {} }], 1, { x: 0, y: 0 });
 
@@ -157,7 +157,7 @@ describe("relationLine", () => {
       }),
     }) as unknown as XYFlow;
 
-  it("2 つの要素の間の線の、点とラベルを囲む画面上の矩形を、向きによらず返す", () => {
+  it("returns the on-screen rectangle around the points and label of the line between two elements, in either direction", () => {
     // GIVEN: input(XYFlow)
     const xyflow: XYFlow = fakeEdges(0.5, { x: 10, y: 20 });
 
@@ -171,7 +171,7 @@ describe("relationLine", () => {
     expect(result).toEqual(expected);
   });
 
-  it("2 つの要素の間に線がなければ undefined を返す", () => {
+  it("returns undefined when there is no line between the two elements", () => {
     // WHEN
     // THEN
     expect(relationLine(fakeEdges(1, { x: 0, y: 0 }), ["client", "server.dispatcher"])).toBeUndefined();

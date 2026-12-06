@@ -11,7 +11,7 @@ const relation = (source: string, target: string, title?: string): C4Relation =>
 });
 
 describe("mergeRoundTrips", () => {
-  it("往復の 2 本を、クライアントから遠ざかる向きの 1 本にまとめ、名前を行きと戻りの順に並べる", () => {
+  it("joins the two relations of a round trip into one pointing away from the client, naming it with the way there, then the way back", () => {
     // GIVEN: input(C4Relation[])
     const relations: C4Relation[] = [
       relation("server.conn", "client", "応答"),
@@ -39,7 +39,7 @@ describe("mergeRoundTrips", () => {
     expect(result).toEqual(expected);
   });
 
-  it("要素の中の要素との往復を、外側の要素どうしの 1 本にまとめる", () => {
+  it("joins a round trip with an element inside an element into one relation between the outer elements", () => {
     // GIVEN: input(C4Relation[])
     const relations: C4Relation[] = [
       relation("client", "server.d"),
@@ -64,7 +64,7 @@ describe("mergeRoundTrips", () => {
     expect(result).toEqual([relation("client", "server.d"), expected]);
   });
 
-  it("行きと戻りの名前が同じなら、名前を 1 つだけ付ける", () => {
+  it("gives one name when the way there and the way back have the same name", () => {
     // GIVEN: input(C4Relation[])
     const relations: C4Relation[] = [
       relation("client", "server.a", "メッセージ"),
@@ -78,7 +78,7 @@ describe("mergeRoundTrips", () => {
     expect(result.map((merged) => merged.title)).toEqual(["メッセージ"]);
   });
 
-  it("名前のない片方を除いて名前を付ける", () => {
+  it("names the relation leaving out the side without a name", () => {
     // GIVEN: input(C4Relation[])
     const relations: C4Relation[] = [relation("client", "server.a"), relation("server.a", "client", "応答")];
 
@@ -89,7 +89,7 @@ describe("mergeRoundTrips", () => {
     expect(result.map((merged) => merged.title)).toEqual(["応答"]);
   });
 
-  it("往復でない関係はそのまま返す", () => {
+  it("returns relations that are not round trips as they are", () => {
     // GIVEN: input(C4Relation[])
     const relations: C4Relation[] = [
       relation("client", "server.a"),
@@ -104,7 +104,7 @@ describe("mergeRoundTrips", () => {
     expect(result).toEqual(relations);
   });
 
-  it("戻りの関係が 2 本以上あれば例外を投げる", () => {
+  it("throws when there are two or more relations back", () => {
     // GIVEN: input(C4Relation[])
     const relations: C4Relation[] = [
       relation("client", "server.s"),
@@ -117,7 +117,7 @@ describe("mergeRoundTrips", () => {
     expect(() => mergeRoundTrips(relations, ["client"])).toThrow("client -> server.s has more than one relation back");
   });
 
-  it("クライアントから同じ数でたどれる往復は、向きを決められず例外を投げる", () => {
+  it("throws for a round trip whose ends are the same number of steps from the client, as its direction cannot be decided", () => {
     // GIVEN: input(C4Relation[])
     const relations: C4Relation[] = [relation("server.a", "server.b"), relation("server.b", "server.a")];
 

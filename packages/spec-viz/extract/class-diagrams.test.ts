@@ -4,7 +4,7 @@ import { classDiagramCount, documentClassDiagrams } from "./class-diagrams.ts";
 const mermaid = (source: string) => ["```mermaid", source, "```", ""].join("\n");
 
 describe("documentClassDiagrams", () => {
-  it("どの節の classDiagram も、すぐ上の見出しの名前で区別して読み、ほかの図を読まない", async () => {
+  it("reads the classDiagram of every section, told apart by the heading right above it, and no other diagram", async () => {
     // GIVEN: input(string)
     const markdown: string = [
       "# 文書",
@@ -32,7 +32,7 @@ describe("documentClassDiagrams", () => {
     expect(result.unread).toEqual([]);
   });
 
-  it("mermaid が読めない classDiagram を描かずに理由とともに返す", async () => {
+  it("returns a classDiagram mermaid cannot read with the reason, without drawing it", async () => {
     // GIVEN: input(string)
     const markdown: string = ["## エラー", "", mermaid("classDiagram\n    class Error {")].join("\n");
 
@@ -47,7 +47,7 @@ describe("documentClassDiagrams", () => {
 });
 
 describe("classDiagramCount", () => {
-  it("先頭の行が classDiagram の mermaid のブロックを、mermaid が読めるかによらず数える", () => {
+  it("counts the mermaid blocks whose first line is classDiagram, whether or not mermaid can read them", () => {
     // GIVEN: input(string)
     const markdown: string = [
       mermaid("classDiagram\n    class Ok"),

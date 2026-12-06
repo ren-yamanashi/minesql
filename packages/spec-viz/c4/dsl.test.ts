@@ -54,7 +54,7 @@ const model: C4Model = {
 };
 
 describe("printDsl", () => {
-  it("要素を親の中に入れ子にし、説明を Markdown で、見た目を style で書く", () => {
+  it("nests elements in their parents, and writes descriptions in Markdown and looks in style", () => {
     // GIVEN: output(string)
     const expected: string = [
       "  server = system 'サーバー' {",
@@ -81,7 +81,7 @@ describe("printDsl", () => {
     expect(result).toContain(expected);
   });
 
-  it("要素の大きさを名前の長さで決める", () => {
+  it("sizes an element by the length of its name", () => {
     // GIVEN: input(C4Model)
     const input: C4Model = {
       ...model,
@@ -104,7 +104,7 @@ describe("printDsl", () => {
     expect(result).toContain(expected);
   });
 
-  it("関係にビューのタグを付け、ビューには自分のタグの関係だけを含める", () => {
+  it("tags relations with their views, and includes in a view only the relations of its tag", () => {
     // WHEN
     const result = printDsl(model);
 
@@ -113,7 +113,7 @@ describe("printDsl", () => {
     expect(result).toContain("    exclude * -> * where tag is not #v_session");
   });
 
-  it("往復をまとめた関係を両向きの矢印で書き、LikeC4 が両端に矢印の頭を付ける", async () => {
+  it("writes a relation joining a round trip as a two-way arrow, and LikeC4 puts arrowheads on both ends", async () => {
     // GIVEN: input(C4Model)
     const input: C4Model = {
       ...model,
@@ -140,7 +140,7 @@ describe("printDsl", () => {
     expect([edge?.head, edge?.tail]).toEqual(["normal", "normal"]);
   });
 
-  it("逆向きに配置する関係を、元と先を入れ替えて書き、矢印の頭を元の先の側に付ける", async () => {
+  it("writes a relation laid out backward with its source and target swapped, with the arrowhead on the original target's side", async () => {
     // GIVEN: input(C4Model)
     const input: C4Model = {
       ...model,
@@ -174,7 +174,7 @@ describe("printDsl", () => {
     ]);
   });
 
-  it("色を持つ関係を、その色の実線で書き、ほかの関係は既定の線のままにする", async () => {
+  it("writes a relation with a color as a solid line of the color, and leaves the other relations with the default line", async () => {
     // GIVEN: input(C4Model)
     const input: C4Model = {
       ...model,
@@ -205,7 +205,7 @@ describe("printDsl", () => {
     ]);
   });
 
-  it("同じ 2 つの要素の間の関係を別々に描く", () => {
+  it("draws the relations between the same two elements separately", () => {
     // WHEN
     const result = printDsl(model);
 
@@ -213,7 +213,7 @@ describe("printDsl", () => {
     expect(result).toContain("    include server.session -> server.engine with { multiple true }");
   });
 
-  it("モジュールのビューを要素に結びつけ、図の向きとビューでの名前と説明を書く", () => {
+  it("ties a module's view to its element, and writes the diagram's direction and the names and descriptions in the view", () => {
     // WHEN
     const result = printDsl(model);
 
@@ -223,7 +223,7 @@ describe("printDsl", () => {
     expect(result).toContain("    include ext_x with { title '実行' size xsmall description '''\n説明\n''' }");
   });
 
-  it("薄く描く要素を、その色、一番小さい大きさ、小さい文字で書き、そのビューの段の間を広げる", async () => {
+  it("writes a faded element with its color, the smallest size and small text, and widens the ranks of its view", async () => {
     // GIVEN: input(C4Model)
     const input: C4Model = {
       ...model,
@@ -261,7 +261,7 @@ describe("printDsl", () => {
     expect([node?.color, node?.style.size, node?.style.textSize]).toEqual(["m_session_faded", "xs", "xs"]);
   });
 
-  it("LikeC4 が読めて、ビューにモデルのとおりの要素と関係が描かれる", async () => {
+  it("LikeC4 reads it, and the views draw the elements and relations of the model", async () => {
     // WHEN
     const likec4 = await LikeC4.fromSource(printDsl(model), { printErrors: false });
     const layouted = await likec4.layoutedModel();

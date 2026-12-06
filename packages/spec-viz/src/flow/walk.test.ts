@@ -23,7 +23,7 @@ const graph: Graph = {
 };
 
 describe("nextOptions", () => {
-  it("最初の一手では、ほかの頂点から矢印の来ない頂点を、書かれた順に挙げる", () => {
+  it("offers as the first step the vertices no arrow comes to from another vertex, in the order written", () => {
     // GIVEN: input(Step[])
     const path: Step[] = [];
 
@@ -40,7 +40,7 @@ describe("nextOptions", () => {
     expect(result).toEqual(expected);
   });
 
-  it("どの頂点にも矢印が来るときは、最初の頂点から始める", () => {
+  it("starts from the first vertex when arrows come to every vertex", () => {
     // GIVEN: input(Graph)
     const loop: Graph = {
       vertices: [
@@ -60,7 +60,7 @@ describe("nextOptions", () => {
     expect(result).toEqual([{ step: { vertex: "W" }, label: "待つ" }]);
   });
 
-  it("自分へ戻る矢印だけが来る頂点を、始まりの頂点に数える", () => {
+  it("counts a vertex reached only by its own loop arrow as a starting vertex", () => {
     // GIVEN: input(Graph)
     const self: Graph = {
       vertices: [
@@ -81,7 +81,7 @@ describe("nextOptions", () => {
     expect(result).toEqual([{ step: { vertex: "R" }, label: "読む" }]);
   });
 
-  it("分かれ道では、出る矢印を書かれた順に、矢印のラベルを付けて挙げる", () => {
+  it("offers the outgoing arrows of a branch in the order written, with their labels", () => {
     // GIVEN: input(Step[])
     const path: Step[] = [{ vertex: "A" }, { vertex: "B", arrow: "L_A_B_0" }];
 
@@ -98,7 +98,7 @@ describe("nextOptions", () => {
     expect(result).toEqual(expected);
   });
 
-  it("ラベルのない矢印には、行き先の頂点のラベルを付ける", () => {
+  it("labels an arrow without a label with the label of the vertex it goes to", () => {
     // GIVEN: input(Step[])
     const path: Step[] = [{ vertex: "X" }];
 
@@ -109,7 +109,7 @@ describe("nextOptions", () => {
     expect(result).toEqual([{ step: { vertex: "D", arrow: "L_X_D_0" }, label: "やり直す" }]);
   });
 
-  it("出る矢印のない頂点では、何も挙げない", () => {
+  it("offers nothing at a vertex without outgoing arrows", () => {
     // GIVEN: input(Step[])
     const path: Step[] = [{ vertex: "A" }, { vertex: "B", arrow: "L_A_B_0" }, { vertex: "C", arrow: "L_B_C_0" }];
 
@@ -122,7 +122,7 @@ describe("nextOptions", () => {
 });
 
 describe("litBy", () => {
-  it("最後の一手を今の手順にし、それより前の頂点と矢印を通った所にする", () => {
+  it("makes the last step the current one, and the vertices and arrows before it passed", () => {
     // GIVEN: input(Step[])
     const path: Step[] = [
       { vertex: "A" },
@@ -145,7 +145,7 @@ describe("litBy", () => {
     expect(result).toEqual(expected);
   });
 
-  it("一手も進んでいなければ、何も光らせない", () => {
+  it("lights nothing before the first step", () => {
     // WHEN
     const result = litBy([]);
 
@@ -155,7 +155,7 @@ describe("litBy", () => {
 });
 
 describe("plainText", () => {
-  it("mermaid の改行と続く空白を 1 つの空白にする", () => {
+  it("turns a mermaid line break and the spaces after it into one space", () => {
     // WHEN
     const result = plainText("セッションを閉じる <br /> / リセット<br>(keep_open なし)");
 

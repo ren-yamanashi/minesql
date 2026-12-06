@@ -44,7 +44,7 @@ const model: C4Model = {
 };
 
 describe("withJourneys", () => {
-  it("挙げた全体像の関係を、色を外してモジュールのビューに足し、ビューにない端の要素を含める", () => {
+  it("adds the listed relations of the overview to the module's view without their color, and includes their ends missing from the view", () => {
     // GIVEN: input(Record<string, string[]>)
     const journeys: Record<string, string[]> = { conn: ["client <-> server.conn"] };
 
@@ -66,7 +66,7 @@ describe("withJourneys", () => {
     expect(result.views[1]?.include.map((entry) => entry.fqn)).toContain("client");
   });
 
-  it("モジュールの外の要素を、要素の色 (色がなければ既定の色) を白に寄せた色で薄く描き、モジュールとその構成要素はそのままにする", () => {
+  it("draws the elements outside the module faded, in their color (or the neutral color) mixed with white, and leaves the module and its parts as they are", () => {
     // GIVEN: input(Record<string, string[]>)
     const journeys: Record<string, string[]> = { conn: ["client <-> server.conn"] };
 
@@ -91,7 +91,7 @@ describe("withJourneys", () => {
     });
   });
 
-  it("挙げていないページのビューは変えない", () => {
+  it("leaves the views of pages without a journey as they are", () => {
     // WHEN
     const result = withJourneys(model, {});
 
@@ -99,7 +99,7 @@ describe("withJourneys", () => {
     expect(result).toEqual(model);
   });
 
-  it("全体像にない関係、モジュールのものでないページ、ページに既にある ID を、すべて挙げて例外を投げる", () => {
+  it("throws, listing all of them, for relations not in the overview, pages that are not a module's, and IDs the page already has", () => {
     // GIVEN: input(Record<string, string[]>)
     const journeys: Record<string, string[]> = {
       conn: ["client -> server.conn", "server.conn.s -> server.dispatcher"],

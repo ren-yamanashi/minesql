@@ -26,7 +26,7 @@ const messages = (nodes: PageNode[]): PageMessage[] =>
   );
 
 describe("relationParts", () => {
-  it("YAML と仕様書の節から、ページの部分を並べ、ずれがなければ失敗を返さない", () => {
+  it("lays out the parts of the page from the YAML and the sections of the specification, returning no failures when nothing drifts", () => {
     // WHEN
     const result = relationParts(relationTexts, spec, "protocol");
 
@@ -52,7 +52,7 @@ describe("relationParts", () => {
     expect(details.notes.heading).toBe("補足");
   });
 
-  it("メッセージの名前に当たるメッセージが節を開き、開いた節の中の見出しへのリンクを節への ID にする", () => {
+  it("makes the message matching a message name open its section, and turns links to headings in the opened section into IDs of the sections", () => {
     // WHEN
     const result = relationParts(relationTexts, spec, "protocol");
 
@@ -66,7 +66,7 @@ describe("relationParts", () => {
     expect(result.parts.anchors[`${flow}#規則`]).toBe("spec-flow-規則");
   });
 
-  it("ほかの場所に出す小見出しを親の節の本文から外し、親の節と一緒に出す小見出しは本文の見出しにする", () => {
+  it("takes the subheadings shown elsewhere out of the parent section's body, and makes the subheadings shown with the parent section headings of the body", () => {
     // WHEN
     const result = relationParts(relationTexts, spec, "protocol");
 
@@ -157,7 +157,7 @@ describe("relationParts", () => {
     expect(result.errors).toContain(message);
   });
 
-  it("段の小見出しで始まる注記が舞台にないとき、ずれを返す", () => {
+  it("returns a drift when no note on the stage begins with a step's subheading", () => {
     // GIVEN: input(RelationSpec)
     const input: RelationSpec = {
       ...spec,

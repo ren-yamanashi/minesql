@@ -3,7 +3,7 @@ import { parseMarkdown } from "./markdown.ts";
 import { diagramIds, documentSections, headingSlug } from "./spec-sections.ts";
 
 describe("documentSections", () => {
-  it("見出しごとに、次の見出しまでのノードと小見出しを持たせ、繰り返す見出しに番号を付ける", () => {
+  it("gives each heading the nodes up to the next heading and its subheadings, and numbers repeated headings", () => {
     // GIVEN: input(string)
     const markdown = ["# 題", "", "## 流れ", "", "前置き", "", "### 例", "", "- a", "", "## 例", "", "- b"].join("\n");
 
@@ -33,7 +33,7 @@ describe("headingSlug", () => {
 });
 
 describe("diagramIds", () => {
-  it("シーケンス図と classDiagram に、すぐ上の見出しの ID を種類ごとに番号を付けて与え、flowchart には与えない", () => {
+  it("gives sequence diagrams and classDiagrams the ID of the heading right above them, numbered by kind, and gives flowcharts none", () => {
     // GIVEN: input(string)
     const fence = (source: string) => ["```mermaid", source, "```"].join("\n");
     const markdown = [

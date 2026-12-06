@@ -39,7 +39,7 @@ const groups: FlowGroup[] = [
 ];
 
 describe("generatedFlowTitles", () => {
-  it("図ごとに、小見出しの名前を題名として書き出し、小見出しの上の図は空にする", () => {
+  it("writes out, for each diagram, its subheading as its title, and an empty title for a diagram above the subheadings", () => {
     // WHEN
     const result = generatedFlowTitles(groups);
 
@@ -49,7 +49,7 @@ describe("generatedFlowTitles", () => {
 });
 
 describe("pageFlows", () => {
-  it("図に文言の題名を当て、描ける図のない群を除く", () => {
+  it("gives the diagrams the titles of the texts, leaving out groups without a diagram that can be drawn", () => {
     // GIVEN: input(Record<string, string>)
     const titles: Record<string, string> = { "b.md#ページの要求": "ページを要求する", "l.md#処理の流れ": "" };
 
@@ -93,7 +93,7 @@ describe("pageFlows", () => {
     expect(result).toEqual(expected);
   });
 
-  it("読めない図の題名が文言にあっても拒まず、その図を返さない", () => {
+  it("does not reject a title in the texts for an unread diagram, and does not return the diagram", () => {
     // GIVEN: input(Record<string, string>)
     const titles: Record<string, string> = {
       "b.md#ページの要求": "ページの要求",
@@ -111,7 +111,7 @@ describe("pageFlows", () => {
     ]);
   });
 
-  it("仕様書の図の題名がない文言と、仕様書にない図の題名がある文言を、すべて挙げて拒む", () => {
+  it("rejects listing all texts without a title for a diagram of the specification and all texts with a title for a diagram not in it", () => {
     // GIVEN: input(Record<string, string>)
     const titles: Record<string, string> = { "b.md#ページの要求": "ページの要求", "b.md#消えた節": "消えた節" };
 
@@ -126,13 +126,13 @@ describe("pageFlows", () => {
     );
   });
 
-  it("文言に flows がなければ、仕様書の図ごとに題名がないとして拒む", () => {
+  it("rejects texts without flows as missing a title for each diagram of the specification", () => {
     // WHEN
     // THEN
     expect(() => pageFlows(groups, undefined, "storage")).toThrow("storage flows: no title for b.md#ページの要求");
   });
 
-  it("シーケンス図だけの群も返し、シーケンス図に文言の題名を当てる", () => {
+  it("returns groups with only sequence diagrams too, giving the sequence diagrams the titles of the texts", () => {
     // GIVEN: input(FlowGroup[])
     const withSequence: FlowGroup[] = [
       ...groups,
@@ -164,7 +164,7 @@ describe("pageFlows", () => {
     ]);
   });
 
-  it("シーケンス図の題名が文言と食い違えば、flowchart の食い違いと合わせて拒む", () => {
+  it("rejects titles of sequence diagrams that disagree with the texts, together with the disagreements of the flowcharts", () => {
     // GIVEN: input(FlowGroup[])
     const withSequence: FlowGroup[] = [
       {
@@ -189,7 +189,7 @@ describe("pageFlows", () => {
     );
   });
 
-  it("表の題名を文言で直しても、封筒は仕様書から読んだ題名と一致する表を開く", () => {
+  it("an envelope opens the table whose title read from the specification matches, even when the texts rename the table", () => {
     // GIVEN: input(FlowGroup[])
     const withSequence: FlowGroup[] = [
       {
@@ -255,7 +255,7 @@ describe("takeMainFlow", () => {
   ];
   const texts = { heading: "主な流れ", restHeading: "細部" };
 
-  it("主な流れの flowchart を見出しとともに取り出し、残りの図を元の群のまま返す", () => {
+  it("takes out the flowchart of the main flow with its headings, and returns the other diagrams in their groups", () => {
     // GIVEN: output(MainFlow)
     const expected: MainFlow = { ...texts, group: { flows: [flow("c.md#処理の流れ", 5)] } };
 
@@ -270,7 +270,7 @@ describe("takeMainFlow", () => {
     ]);
   });
 
-  it("主な流れのシーケンス図を取り出し、図の残らない群を除く", () => {
+  it("takes out the sequence diagram of the main flow, and leaves out the groups left without a diagram", () => {
     // WHEN
     const result = takeMainFlow(page, { id: "a.md#処理の流れ", ...texts }, "connection");
 
@@ -279,7 +279,7 @@ describe("takeMainFlow", () => {
     expect(result.rest).toEqual([page[0]]);
   });
 
-  it("その ID の図がページにないか、2 つ以上あれば例外を投げる", () => {
+  it("throws when the page has no diagram of the ID, or two or more", () => {
     // GIVEN: input(PageFlowGroup[])
     const twice: PageFlowGroup[] = [...page, { flows: [flow("c.md#処理の流れ", 9)] }];
 

@@ -3,13 +3,13 @@ import { ElementRegistry, nested, parentOf } from "./elements.ts";
 import type { C4Element } from "./types.ts";
 
 describe("parentOf", () => {
-  it("最後の ID を除いた FQN を返す", () => {
+  it("returns the FQN without the last ID", () => {
     // WHEN
     // THEN
     expect(parentOf("server.conn.s")).toBe("server.conn");
   });
 
-  it("最上位の要素では undefined を返す", () => {
+  it("returns undefined for a top-level element", () => {
     // WHEN
     // THEN
     expect(parentOf("client")).toBeUndefined();
@@ -17,14 +17,14 @@ describe("parentOf", () => {
 });
 
 describe("nested", () => {
-  it("一方が他方の中にあれば、順によらず true を返す", () => {
+  it("returns true when one is inside the other, in either order", () => {
     // WHEN
     // THEN
     expect(nested("server.session", "server.session.parser")).toBe(true);
     expect(nested("server.session.parser", "server.session")).toBe(true);
   });
 
-  it("ID の先頭が同じ兄弟の要素では false を返す", () => {
+  it("returns false for siblings whose IDs begin the same", () => {
     // WHEN
     // THEN
     expect(nested("server.dict", "server.dictionary")).toBe(false);
@@ -33,7 +33,7 @@ describe("nested", () => {
 
 describe("ElementRegistry", () => {
   describe("ensure", () => {
-    it("同じ親の下に比べて同じ名前の要素があれば、その要素を返す", () => {
+    it("returns the element under the same parent whose name compares equal", () => {
       const registry = new ElementRegistry();
       const first = registry.ensure("server.dict", "DC", { kind: "component", title: "ディクショナリクライアント" });
 
@@ -52,7 +52,7 @@ describe("ElementRegistry", () => {
       expect(registry.elements).toHaveLength(1);
     });
 
-    it("親の違う同じ名前の要素を別の要素にする", () => {
+    it("keeps elements of the same name under different parents apart", () => {
       const registry = new ElementRegistry();
       const first = registry.ensure("server.optimizer", "PL", { kind: "component", title: "実行計画" });
 
@@ -66,7 +66,7 @@ describe("ElementRegistry", () => {
       expect([first.fqn, result.fqn]).toEqual(["server.optimizer.pl", "server.executor.pl"]);
     });
 
-    it("同じ親の下で別の名前の要素が使っている ID に番号を付ける", () => {
+    it("numbers an ID that an element of another name under the same parent already uses", () => {
       const registry = new ElementRegistry();
       registry.ensure(undefined, "ext_x", { kind: "external", title: "A" });
 
@@ -80,7 +80,7 @@ describe("ElementRegistry", () => {
       expect(result.fqn).toBe("ext_x2");
     });
 
-    it("mermaid の ID から LikeC4 の識別子を作る", () => {
+    it("makes a LikeC4 identifier from a mermaid ID", () => {
       const registry = new ElementRegistry();
 
       // GIVEN: input(Omit<C4Element, "fqn">)

@@ -56,7 +56,7 @@ const group: FlowGroup = {
 };
 
 describe("generatedSequenceTitles", () => {
-  it("図ごとに、見出しの名前を題名として書き出し、処理の流れの直下の図は空にする", () => {
+  it("writes out, for each diagram, its heading as its title, and an empty title for a diagram right under 処理の流れ", () => {
     // WHEN
     const result = generatedSequenceTitles([group]);
 
@@ -66,7 +66,7 @@ describe("generatedSequenceTitles", () => {
 });
 
 describe("sequenceTitleErrors", () => {
-  it("仕様書の図の題名がない文言と、仕様書にない図の題名がある文言を挙げ、読めない図の題名は拒まない", () => {
+  it("lists texts without a title for a diagram of the specification and texts with a title for a diagram not in it, and does not reject a title for an unread diagram", () => {
     // GIVEN: input(Record<string, string>)
     const titles: Record<string, string> = { "t.md#コミット": "コミット", "t.md#起動": "起動", "t.md#消えた節": "" };
 
@@ -82,7 +82,7 @@ describe("sequenceTitleErrors", () => {
 });
 
 describe("groupSequences", () => {
-  it("図に文言の題名を当て、名前の一致する表を開く封筒と、送り手の状態を、まとまりの中のメッセージにも付ける", () => {
+  it("gives the diagrams the titles of the texts, and gives messages, also inside blocks, the envelope opening the table of the same name and the sender's state", () => {
     // GIVEN: input(Record<string, string>)
     const titles: Record<string, string> = { "t.md#コミット": "コミットの手順", "t.md#処理の流れ": "" };
 
@@ -143,7 +143,7 @@ describe("openedTable", () => {
     expect(result).toBe(expected);
   });
 
-  it("同じ名前の表が 2 つ以上あれば開かない", () => {
+  it("opens no table when two or more tables have the same name", () => {
     // GIVEN: input(ByteTable[])
     const tables: ByteTable[] = [table("a.md#1", "ヘッダー"), table("b.md#1", "ヘッダー")];
 
@@ -172,7 +172,7 @@ describe("statedState", () => {
 });
 
 describe("openingSections", () => {
-  it("名前に当たるメッセージに節を開かせ、どのメッセージにも当たらない名前を返す", () => {
+  it("makes the messages matching a name open its section, and returns the names matching no message", () => {
     // GIVEN: input(PageSequence)
     const [sequence] = groupSequences(group, {}, []);
     if (!sequence) throw new Error("no sequence");
@@ -190,7 +190,7 @@ describe("openingSections", () => {
 describe("allSteps", () => {
   const message = (text: string): PageMessage => ({ kind: "message", from: "S", to: "C", text, reply: false });
 
-  it("どのブロックのどの分岐のメッセージと注記も、書かれた順に並べる", () => {
+  it("lists the messages and notes of every branch of every block in the order written", () => {
     // GIVEN
     const nodes: PageNode[] = [
       { kind: "note", over: ["S"], text: "始め" },

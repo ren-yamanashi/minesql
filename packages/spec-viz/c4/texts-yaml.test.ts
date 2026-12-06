@@ -3,7 +3,7 @@ import type { PageTexts } from "./texts.ts";
 import { parseTexts, printTexts } from "./texts-yaml.ts";
 
 describe("printTexts", () => {
-  it("読み直すと同じ文言になる YAML を書く", () => {
+  it("writes YAML that reads back to the same texts", () => {
     // GIVEN: input(PageTexts)
     const texts: PageTexts = {
       elements: { "server.session": "実行する。\nまた、`状態` を保持する", client: "" },
@@ -19,7 +19,7 @@ describe("printTexts", () => {
 });
 
 describe("parseTexts", () => {
-  it("表の文言を、名前、欄の意味、開く表として読む", () => {
+  it("reads the texts of a table as its name, the meanings of its fields and the tables they open", () => {
     // GIVEN: input(string)
     const yaml: string = [
       "elements: {}",
@@ -54,7 +54,7 @@ describe("parseTexts", () => {
     expect(result).toEqual(expected);
   });
 
-  it("描かない表を、表の ID と理由の対応づけとして読む", () => {
+  it("reads the tables not drawn as a mapping from table IDs to reasons", () => {
     // GIVEN: input(string)
     const yaml: string = ["elements: {}", "relations: {}", "undrawn:", "  a.md#2: 列が違うため"].join("\n");
 
@@ -68,7 +68,7 @@ describe("parseTexts", () => {
     expect(result).toEqual(expected);
   });
 
-  it("処理の流れの図の題名を、図の ID と題名の対応づけとして読み、値のない題名を空にする", () => {
+  it("reads the titles of the flowcharts as a mapping from diagram IDs to titles, and a title without a value as empty", () => {
     // GIVEN: input(string)
     const yaml: string = [
       "elements: {}",
@@ -93,13 +93,13 @@ describe("parseTexts", () => {
     expect(result).toEqual(expected);
   });
 
-  it("flows が対応づけでなければ例外を投げる", () => {
+  it("throws when flows is not a mapping", () => {
     // WHEN
     // THEN
     expect(() => parseTexts("flows: x", "test.yaml")).toThrow("test.yaml flows: not a mapping");
   });
 
-  it("シーケンス図の題名を、図の ID と題名の対応づけとして読む", () => {
+  it("reads the titles of the sequence diagrams as a mapping from diagram IDs to titles", () => {
     // GIVEN: input(string)
     const yaml: string = [
       "elements: {}",
@@ -123,13 +123,13 @@ describe("parseTexts", () => {
     expect(result).toEqual(expected);
   });
 
-  it("sequences が対応づけでなければ例外を投げる", () => {
+  it("throws when sequences is not a mapping", () => {
     // WHEN
     // THEN
     expect(() => parseTexts("sequences: x", "test.yaml")).toThrow("test.yaml sequences: not a mapping");
   });
 
-  it("名前が文字列でない表があれば例外を投げる", () => {
+  it("throws when a table's name is not a string", () => {
     // GIVEN: input(string)
     const yaml: string = ["layouts:", "  a.md#1:", "    fields: {}"].join("\n");
 
@@ -138,13 +138,13 @@ describe("parseTexts", () => {
     expect(() => parseTexts(yaml, "test.yaml")).toThrow("test.yaml layouts: the title of a.md#1 is not a string");
   });
 
-  it("layouts が対応づけでなければ例外を投げる", () => {
+  it("throws when layouts is not a mapping", () => {
     // WHEN
     // THEN
     expect(() => parseTexts("layouts: x", "test.yaml")).toThrow("test.yaml layouts: not a mapping");
   });
 
-  it("表の文言が対応づけでなければ例外を投げる", () => {
+  it("throws when the texts of a table are not a mapping", () => {
     // WHEN
     // THEN
     expect(() => parseTexts("layouts:\n  a.md#1: x", "test.yaml")).toThrow(
@@ -152,7 +152,7 @@ describe("parseTexts", () => {
     );
   });
 
-  it("値のないキーを空の文言として読む", () => {
+  it("reads a key without a value as an empty text", () => {
     // GIVEN: input(string)
     const yaml: string = ["elements:", "  server:", "relations:", "  a -> b: 読む"].join("\n");
 
@@ -166,7 +166,7 @@ describe("parseTexts", () => {
     expect(result).toEqual(expected);
   });
 
-  it("文字列でない文言があれば例外を投げる", () => {
+  it("throws when a text is not a string", () => {
     // GIVEN: input(string)
     const yaml: string = ["elements:", "  server:", "    - a"].join("\n");
 
@@ -175,13 +175,13 @@ describe("parseTexts", () => {
     expect(() => parseTexts(yaml, "test.yaml")).toThrow("test.yaml elements: the text of server is not a string");
   });
 
-  it("ページの文言のキーのほかのキーがあれば例外を投げる", () => {
+  it("throws when there is a key other than the keys of the page's texts", () => {
     // WHEN
     // THEN
     expect(() => parseTexts("edges: {}", "test.yaml")).toThrow("test.yaml: unknown keys edges");
   });
 
-  it("伝えたいこと、ページでの名前、全体像から足す関係、主な流れを読む", () => {
+  it("reads the purpose, the names on the page, the relations added from the overview and the main flow", () => {
     // GIVEN: input(string)
     const yaml: string = [
       "purpose: 旅の入口",
@@ -215,7 +215,7 @@ describe("parseTexts", () => {
     expect(parseTexts(printTexts(expected), "test.yaml")).toEqual(expected);
   });
 
-  it("伝えたいことが文字列でない、journey が列でない、mainFlow の見出しがない、mainFlow に知らないキーがあれば例外を投げる", () => {
+  it("throws when the purpose is not a string, journey is not a list, mainFlow lacks a heading or has an unknown key", () => {
     // WHEN
     // THEN
     expect(() => parseTexts("purpose: [a]", "test.yaml")).toThrow("test.yaml purpose: not a string");
@@ -228,7 +228,7 @@ describe("parseTexts", () => {
     );
   });
 
-  it("全体が対応づけでなければ例外を投げる", () => {
+  it("throws when the whole is not a mapping", () => {
     // WHEN
     // THEN
     expect(() => parseTexts("- a", "test.yaml")).toThrow("test.yaml: not a mapping");

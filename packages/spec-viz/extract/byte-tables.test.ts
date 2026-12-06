@@ -3,7 +3,7 @@ import { type ByteTable, byteTableIds, documentTables, tableTitle, type UnreadTa
 import { parseMarkdown } from "./markdown.ts";
 
 describe("documentTables", () => {
-  it("欄 / オフセット / 大きさ / 意味 の表を読み、直前の文から名前を取り、すぐ下の表を覚える", () => {
+  it("reads a table of 欄 / オフセット / 大きさ / 意味, takes its name from the text before it, and remembers the table right below", () => {
     // GIVEN: input(string)
     const markdown: string = [
       "- ページの配置は次のとおり (オフセットはページの先頭から)",
@@ -41,7 +41,7 @@ describe("documentTables", () => {
     expect(result).toEqual({ tables: expected, unread: [] });
   });
 
-  it("すぐ下の表がバイトの並びの表でなければ、下の表を覚えない", () => {
+  it("does not remember the table right below when it is not a byte table", () => {
     // GIVEN: input(string)
     const markdown: string = [
       "先頭は次のとおり",
@@ -62,7 +62,7 @@ describe("documentTables", () => {
     expect(result.tables[0]?.below).toBeUndefined();
   });
 
-  it("列の違う表と、オフセットと大きさが次の欄の位置に合わない表を、読めない表として返す", () => {
+  it("returns as unread a table of other columns and a table whose offset and size do not meet the next field", () => {
     // GIVEN: input(string)
     const markdown: string = [
       "レコードヘッダーは次のとおり",
@@ -96,7 +96,7 @@ describe("documentTables", () => {
     expect(result).toEqual({ tables: [], unread: expected });
   });
 
-  it("末尾からの負のオフセットも、大きさと続けて合うかを確かめる", () => {
+  it("checks that negative offsets from the end also meet the sizes", () => {
     // GIVEN: input(string)
     const markdown: string = [
       "トレーラーの欄は次のとおり",
@@ -115,7 +115,7 @@ describe("documentTables", () => {
     expect(result.tables[0]?.fields.map((field) => field.offset)).toEqual(["−8", "−4"]);
   });
 
-  it("同じ名前の欄が 2 つある表を、読めない表として返す", () => {
+  it("returns as unread a table with two fields of the same name", () => {
     // GIVEN: input(string)
     const markdown: string = ["| 欄 | 大きさ | 意味 |", "| --- | --- | --- |", "| a | 1 | x |", "| a | 2 | y |"].join(
       "\n",
@@ -130,7 +130,7 @@ describe("documentTables", () => {
 });
 
 describe("tableTitle", () => {
-  it("「の欄は次のとおり」の前を名前にし、末尾の括弧の注記を除く", () => {
+  it("names the table with what comes before 「の欄は次のとおり」, without the note in parentheses at the end", () => {
     // WHEN
     // THEN
     expect(tableTitle("ディクショナリヘッダーの欄は次のとおり (オフセットはページの先頭から)")).toBe(
@@ -138,25 +138,25 @@ describe("tableTitle", () => {
     );
   });
 
-  it("「は…、欄は次のとおり」の主語を名前にする", () => {
+  it("names the table with the subject of 「は…、欄は次のとおり」", () => {
     // WHEN
     // THEN
     expect(tableTitle("extent 記述子は 40 バイトで、欄は次のとおり")).toBe("extent 記述子");
   });
 
-  it("「は次のとおり」の主語を名前にする", () => {
+  it("names the table with the subject of 「は次のとおり」", () => {
     // WHEN
     // THEN
     expect(tableTitle("インデックスの情報は次のとおり (8.0.30 以降の形)")).toBe("インデックスの情報");
   });
 
-  it("「は、…次の欄を持つ」の主語を名前にする", () => {
+  it("names the table with the subject of 「は、…次の欄を持つ」", () => {
     // WHEN
     // THEN
     expect(tableTitle("undo ページのヘッダーは、どの undo ページでも次の欄を持つ")).toBe("undo ページのヘッダー");
   });
 
-  it("どの形にも当たらなければ、文をそのまま名前にする", () => {
+  it("names the table with the whole text when no form matches", () => {
     // WHEN
     // THEN
     expect(tableTitle("記録は次の順にバイトを並べる")).toBe("記録は次の順にバイトを並べる");
@@ -164,7 +164,7 @@ describe("tableTitle", () => {
 });
 
 describe("byteTableIds", () => {
-  it("バイトの表の列を持つ表にだけ、documentTables と同じ ID を与える", () => {
+  it("gives only the tables with the columns of a byte table the same IDs as documentTables", () => {
     // GIVEN: input(string)
     const markdown = [
       "| 名前 | 値 |",

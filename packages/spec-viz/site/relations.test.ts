@@ -22,7 +22,7 @@ const texts = relationTexts;
 const reference = "001_protocol/reference/spec.md#エラー";
 
 describe("relationPage", () => {
-  it("モジュールの表の行の名前を題名にし、ページの部分と、節を出さない文書の classDiagram を YAML の題名で並べる", () => {
+  it("titles the page with the name of its row in the module table, and lays out the parts of the page and the classDiagrams of the documents whose sections are not shown, with the titles of the YAML", () => {
     // WHEN
     const result = relationPage("protocol", entry, overviewRelations, texts, spec);
 
@@ -85,7 +85,7 @@ describe("relationPage", () => {
     expect(result).toThrow(message);
   });
 
-  it("mermaid が読めない classDiagram があるとき、理由を添えてビルドを失敗させる", () => {
+  it("fails the build with the reason when mermaid cannot read a classDiagram", () => {
     // GIVEN: input(RelationSpec)
     const input: RelationSpec = {
       ...spec,
@@ -121,7 +121,7 @@ function withClassTitles(titles: Record<string, string>): RelationTexts {
 }
 
 describe("relationEntry", () => {
-  it("ディレクトリから番号を除いた名前が slug の行を返す", () => {
+  it("returns the row whose directory without its number is the slug", () => {
     // GIVEN: input(ModuleEntry[])
     const entries: ModuleEntry[] = [{ name: "コネクションハンドラー", description: "", dir: "002_connection" }, entry];
 
@@ -148,7 +148,7 @@ describe("relationEntry", () => {
 });
 
 describe("colorRelations", () => {
-  it("ページを持つ全体像の関連と、ほかの図で同じ両端を結ぶ関連に色を付ける", () => {
+  it("colors the relations of the overview that open a page, and the relations between the same two elements in other views", () => {
     // GIVEN: input(C4Relation[])
     const relations: C4Relation[] = [
       ...overviewRelations,
@@ -165,7 +165,7 @@ describe("colorRelations", () => {
 });
 
 describe("withRelationPages", () => {
-  it("全体像の後に、モジュールと関連のページをモジュールの表の順に並べる", () => {
+  it("puts the pages of the modules and relations after the overview, in the order of the module table", () => {
     // GIVEN: input(SitePage[])
     const pages: SitePage[] = [
       { path: "/", viewId: "index", title: "全体像" },

@@ -21,7 +21,7 @@ const write = (root: string, path: string, text: string) => {
 };
 
 describe("documentFlows", () => {
-  it("処理の流れの節の flowchart を、頂点、矢印とその ID、mermaid の文とともに読む", async () => {
+  it("reads the flowchart of the 処理の流れ section with its vertices, its arrows and their IDs, and its mermaid text", async () => {
     // GIVEN: input(string)
     const source: string = [
       "flowchart TD",
@@ -58,7 +58,7 @@ describe("documentFlows", () => {
     expect(result).toEqual({ flows: expected, unread: [] });
   });
 
-  it("小見出しの下の flowchart を小見出しの名前で区別し、シーケンス図とほかの節の図を読まない", async () => {
+  it("tells apart the flowcharts under subheadings by the subheadings, and reads neither sequence diagrams nor the diagrams of other sections", async () => {
     // GIVEN: input(string)
     const markdown: string = [
       "## 構成要素",
@@ -93,7 +93,7 @@ describe("documentFlows", () => {
     expect(result.unread).toEqual([]);
   });
 
-  it("mermaid が読めない flowchart を描かずに理由とともに返す", async () => {
+  it("returns a flowchart mermaid cannot read with the reason, without drawing it", async () => {
     // GIVEN: input(string)
     const markdown: string = ["## 処理の流れ", "", "### 検索", "", mermaid("flowchart TD\n    A["), ""].join("\n");
 
@@ -108,7 +108,7 @@ describe("documentFlows", () => {
 });
 
 describe("moduleFlows", () => {
-  it("モジュールのディレクトリの文書から flowchart を集め、reference の文書を読まない", async () => {
+  it("collects the flowcharts from the documents of the module's directory, and does not read the reference documents", async () => {
     const root = mkdtempSync(join(tmpdir(), "spec-"));
     const flowchart = ["## 処理の流れ", "", mermaid("flowchart TD\n    A --> B")].join("\n");
     write(root, "002_connection/connection_handler.md", flowchart);
@@ -127,7 +127,7 @@ describe("moduleFlows", () => {
     ]);
   });
 
-  it("文書の順に読んだ行で、flowchart と、どの節にあるシーケンス図も並べられるようにする", async () => {
+  it("orders the flowcharts and the sequence diagrams of any section by the line read in the order of the documents", async () => {
     const root = mkdtempSync(join(tmpdir(), "spec-"));
     write(root, "002_connection/README.md", "1. [x](./connection_handler.md)\n2. [y](./authentication.md)\n");
     write(
@@ -163,7 +163,7 @@ describe("moduleFlows", () => {
     ]);
   });
 
-  it("ストレージエンジンでは部品ごとに分け、flowchart もシーケンス図もない部品を除く", async () => {
+  it("splits the storage engine's diagrams by part, leaving out the parts with neither flowcharts nor sequence diagrams", async () => {
     const root = mkdtempSync(join(tmpdir(), "spec-"));
     write(
       root,

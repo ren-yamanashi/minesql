@@ -25,7 +25,7 @@ const documentText = (path: string): string => {
 };
 
 describe("specData", () => {
-  it("docs/specification の全体像の図とモジュールの表を読み、全体像にないモジュールは除く", async () => {
+  it("reads the overview diagram and the module table of docs/specification, leaving out modules not on the overview", async () => {
     // WHEN
     const result = await specData(specRoot);
 
@@ -35,7 +35,7 @@ describe("specData", () => {
     expect(result.modules.map((candidate) => candidate.entry.name)).not.toContain("プロトコル");
   });
 
-  it("全体像が描くモジュールごとに、モジュールの表の順で文書を見つける", async () => {
+  it("finds the documents of each module on the overview, in the order of the module table", async () => {
     // GIVEN: output([string, string][])
     const expected: [string, string][] = [
       ["connection", "conn"],
@@ -57,7 +57,7 @@ describe("specData", () => {
     expect(result.modules.map((candidate) => [candidate.slug, candidate.overviewId])).toEqual(expected);
   });
 
-  it("コネクションハンドラーの部品を、構成要素の節を持つ最初の文書 connection_handler.md から取る", async () => {
+  it("takes the parts of the connection handler from connection_handler.md, the first document with a 構成要素 section", async () => {
     // WHEN
     const result = await specData(specRoot);
 
@@ -67,7 +67,7 @@ describe("specData", () => {
     expect(connection?.parts.map((part) => part.name)).toEqual(["サーバー", "接続", "セッション"]);
   });
 
-  it("SQL パーサーの構成要素の図から、部品の間の関連を取る", async () => {
+  it("takes the relations between the parts from the 構成要素 diagram of the SQL parser", async () => {
     // GIVEN: output([string, string, string | undefined][])
     const expected: [string, string, string | undefined][] = [
       ["P", "L", "トークンを要求する"],
@@ -90,7 +90,7 @@ describe("specData", () => {
     ]);
   });
 
-  it("ストレージエンジンの部品を README から取り、各部品の README で説明する", async () => {
+  it("takes the parts of the storage engine from its README, describing each with the part's README", async () => {
     // WHEN
     const result = await specData(specRoot);
 
@@ -102,7 +102,7 @@ describe("specData", () => {
     );
   });
 
-  it("ストレージエンジンの部品の関連の 2 つの図を、1 つ目をモジュールの図、2 つ目を小見出しの付いた図として取る", async () => {
+  it("takes the two diagrams of the relations of the storage engine's parts, the first as the module's diagram and the second as a diagram with its subheading", async () => {
     // WHEN
     const result = await specData(specRoot);
 
@@ -113,7 +113,7 @@ describe("specData", () => {
     expect(storage?.moreFlowcharts?.[0]?.flowchart.edges).toHaveLength(10);
   });
 
-  it("説明をすべてモジュールの文書から取る", async () => {
+  it("takes every description from the module's documents", async () => {
     // WHEN
     const result = await specData(specRoot);
 
@@ -130,7 +130,7 @@ describe("specData", () => {
 });
 
 describe("moduleDocuments", () => {
-  it("モジュールの README が並べる順に文書を返す", () => {
+  it("returns the documents in the order the module's README lists them", () => {
     // GIVEN: input(string)
     const dir: string = join(specRoot, "002_connection");
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { comparableName, displayLabel, findByLabel } from "./labels.ts";
 
 describe("comparableName", () => {
-  it("括弧の注記と改行を除く", () => {
+  it("drops notes in parentheses and line breaks", () => {
     // WHEN
     // THEN
     expect(comparableName("リクエストハンドラ (種別ごと)")).toBe("リクエストハンドラ");
@@ -11,7 +11,7 @@ describe("comparableName", () => {
     expect(comparableName("開いたテーブル（統計）")).toBe("開いたテーブル");
   });
 
-  it("括弧の外の語は残す", () => {
+  it("keeps the words outside the parentheses", () => {
     // WHEN
     // THEN
     expect(comparableName("Expect スタック")).toBe("Expect スタック");
@@ -19,7 +19,7 @@ describe("comparableName", () => {
 });
 
 describe("displayLabel", () => {
-  it("改行を空白にする", () => {
+  it("turns line breaks into spaces", () => {
     // WHEN
     // THEN
     expect(displayLabel("内部セッション<br/>(実行ユーザーを持つ)")).toBe("内部セッション (実行ユーザーを持つ)");
@@ -33,14 +33,14 @@ describe("findByLabel", () => {
     { name: "リクエストハンドラ", description: "h" },
   ];
 
-  it("比べるための名前がラベルと同じ項目を返す", () => {
+  it("returns the item whose name for comparing equals the label", () => {
     // WHEN
     // THEN
     expect(findByLabel(entries, "リクエストハンドラ (種別ごと)")?.description).toBe("h");
     expect(findByLabel(entries, "ディスパッチャ")?.description).toBe("d");
   });
 
-  it("前方一致では返さない", () => {
+  it("does not return an item matching only by prefix", () => {
     // WHEN
     // THEN
     expect(findByLabel(entries, "リクエスト")).toBeUndefined();

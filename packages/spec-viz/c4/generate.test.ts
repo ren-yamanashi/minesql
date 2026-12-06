@@ -18,7 +18,7 @@ const included = (model: C4Model, viewId: string) =>
   model.views.find((view) => view.id === viewId)?.include.map((entry) => entry.fqn) ?? [];
 
 describe("c4Model", () => {
-  it("docs/specification から LikeC4 が読めるモデルを作る", async () => {
+  it("makes a model LikeC4 can read from docs/specification", async () => {
     // WHEN
     const likec4 = await LikeC4.fromSource(printDsl(c4Model(spec)), { printErrors: false });
 
@@ -26,7 +26,7 @@ describe("c4Model", () => {
     expect(likec4.getErrors()).toEqual([]);
   });
 
-  it("全体像と各モジュールのビューを作り、モジュールごとに色を持つ", () => {
+  it("makes the views of the overview and of each module, with a color for each module", () => {
     // WHEN
     const model = c4Model(spec);
 
@@ -41,7 +41,7 @@ describe("c4Model", () => {
     expect(Object.keys(model.colors)).toEqual(spec.modules.map((module) => `m_${module.slug}`));
   });
 
-  it("各ビューに、自分の図の関係だけを、まとめず、ほかの関係から導かずに描く", async () => {
+  it("draws in each view only the relations of its own diagram, neither joined nor derived from other relations", async () => {
     // WHEN
     const model = c4Model(spec);
     const layouted = await layout(model);
@@ -57,7 +57,7 @@ describe("c4Model", () => {
     }
   });
 
-  it("関係の名前を図の矢印のラベルから取る", () => {
+  it("takes the names of the relations from the labels of the diagram's arrows", () => {
     // WHEN
     const model = c4Model(spec);
 
@@ -81,7 +81,7 @@ describe("c4Model", () => {
     }
   });
 
-  it("全体像の往復を、行きの向きの両向きの関係にまとめる", () => {
+  it("joins a round trip of the overview into a two-way relation in the direction of the way there", () => {
     // GIVEN: output([string, string | undefined][])
     const expected: [string, string | undefined][] = [
       ["client <-> server.conn", "メッセージ (X Protocol)"],
@@ -97,7 +97,7 @@ describe("c4Model", () => {
     expect(bidirectional.map((relation) => [relation.id, relation.title])).toEqual(expected);
   });
 
-  it("全体像の判定を、分岐ごとに 1 本の関係にまとめる", () => {
+  it("joins a decision of the overview into one relation for each branch", () => {
     // GIVEN: output([string, string | undefined][])
     const expected: [string, string | undefined][] = [
       ["server.session.prepare -> server.dict", "定義の参照"],
@@ -118,7 +118,7 @@ describe("c4Model", () => {
     expect(fromPrepare.map((relation) => [relation.id, relation.title])).toEqual(expected);
   });
 
-  it("全体像では KILL の関係だけを逆向きに配置し、クライアントを一番上、ストレージエンジンを一番下に置く", async () => {
+  it("lays out only the KILL relation backward on the overview, with the client at the top and the storage engine at the bottom", async () => {
     // GIVEN: output(string[])
     const expected = ["server.session.prepare -> server.conn"];
 
@@ -136,7 +136,7 @@ describe("c4Model", () => {
     expect(ys.filter((y) => y === Math.max(...ys))).toHaveLength(1);
   });
 
-  it("クライアントを人、ストレージエンジンを円柱で描く", () => {
+  it("draws the client as a person and the storage engine as a cylinder", () => {
     // WHEN
     const model = c4Model(spec);
 
@@ -145,7 +145,7 @@ describe("c4Model", () => {
     expect(model.elements.find((element) => element.fqn === "server.engine")?.shape).toBe("cylinder");
   });
 
-  it("内部セッションの部品の一覧がほかのモジュールのものとする部品を、そのモジュールに入れる", () => {
+  it("puts a part that the internal session's list of parts assigns to another module into that module", () => {
     // WHEN
     const model = c4Model(spec);
 
@@ -155,7 +155,7 @@ describe("c4Model", () => {
     );
   });
 
-  it("コマンドディスパッチャの「セッション」の subgraph を枠に、「接続」を外部の要素にする", () => {
+  it("makes the command dispatcher's subgraph 「セッション」 a grouping and 「接続」 an external element", () => {
     // WHEN
     const model = c4Model(spec);
 
@@ -165,7 +165,7 @@ describe("c4Model", () => {
     expect(included(model, "dispatcher")).toContain("ext_c");
   });
 
-  it("ストレージエンジンでは、部品の関連の図ごとにビューを作り、その図にある部品だけを置く", () => {
+  it("makes a view of the storage engine for each diagram of the relations of its parts, with only the parts in the diagram", () => {
     // GIVEN: output(string[])
     const first = ["bd", "pg", "bp", "bt", "rd", "ud", "lk", "tx"].map((id) => `server.engine.${id}`);
     const second = ["rc", "dd", "pg", "bp", "bt", "rd", "ud", "tx"].map((id) => `server.engine.${id}`);
@@ -185,7 +185,7 @@ describe("c4Model", () => {
     expect(model.views.find((view) => view.id === "storage_2")?.of).toBeUndefined();
   });
 
-  it("全体像のモジュールの要素から、そのモジュールのビューに移れる", async () => {
+  it("an element of a module on the overview opens the module's view", async () => {
     // WHEN
     const model = c4Model(spec);
     const layouted = await layout(model);

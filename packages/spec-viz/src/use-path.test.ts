@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { pagePath, pageUrl } from "./use-path.ts";
 
 describe("pageUrl", () => {
-  it("base が / のとき、ページのパスをそのまま返す", () => {
+  it("returns the page's path as it is when the base is /", () => {
     // GIVEN
     const paths = ["/", "/connection"];
 
@@ -13,7 +13,7 @@ describe("pageUrl", () => {
     expect(result).toEqual(["/", "/connection"]);
   });
 
-  it("base が /minesql/ のとき、ページのパスの前に /minesql を付ける", () => {
+  it("puts /minesql before the page's path when the base is /minesql/", () => {
     // GIVEN
     const paths = ["/", "/connection"];
 
@@ -26,7 +26,7 @@ describe("pageUrl", () => {
 });
 
 describe("pagePath", () => {
-  it("base が / のとき、URL のパスをページのパスとして返す", () => {
+  it("returns the URL's path as the page's path when the base is /", () => {
     // GIVEN
     const pathnames = ["/", "/connection"];
 
@@ -37,7 +37,7 @@ describe("pagePath", () => {
     expect(result).toEqual(["/", "/connection"]);
   });
 
-  it("base が /minesql/ のとき、URL のパスから /minesql を除く", () => {
+  it("removes /minesql from the URL's path when the base is /minesql/", () => {
     // GIVEN
     const pathnames = ["/minesql/", "/minesql", "/minesql/connection"];
 
@@ -48,7 +48,7 @@ describe("pagePath", () => {
     expect(result).toEqual(["/", "/", "/connection"]);
   });
 
-  it("URL のパスの末尾のスラッシュを除く", () => {
+  it("removes the slash at the end of the URL's path", () => {
     // GIVEN
     const pathnames = ["/connection/", "/minesql/connection/"];
     const bases = ["/", "/minesql/"];

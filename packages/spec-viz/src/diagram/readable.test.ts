@@ -4,7 +4,7 @@ import { type Box, readableViewport, readableZoom, type Viewport } from "./reada
 const bounds: Box = { x: 10, y: 20, width: 1400, height: 1000 };
 
 describe("readableViewport", () => {
-  it("fit した倍率が読める倍率を下回れば、読める倍率で図の上端を余白の下に置き、横は中央に置く", () => {
+  it("when the fitted zoom is below the readable zoom, puts the top of the diagram below the margin at the readable zoom, centered horizontally", () => {
     // GIVEN: input(Viewport)
     const fitted: Viewport = { x: 5, y: 3, zoom: 0.6 };
 
@@ -54,7 +54,7 @@ describe("readableViewport", () => {
     expect(result).toEqual(expected);
   });
 
-  it("fit した倍率が読める倍率以上なら、fit したままにする", () => {
+  it("keeps the fit when the fitted zoom is at or above the readable zoom", () => {
     // GIVEN: input(Viewport)
     const fitted: Viewport = { x: 5, y: 3, zoom: readableZoom };
 

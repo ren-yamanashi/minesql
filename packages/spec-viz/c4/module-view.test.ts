@@ -48,7 +48,7 @@ const withParts = (base: ModuleSpec, parts: Part[], flowchart?: Flowchart): Modu
 const fqns = (include: ViewInclude[]) => include.map((entry) => entry.fqn);
 
 describe("buildModuleView", () => {
-  it("部品を subgraph のとおりに入れ子にし、ほかのモジュールをその要素で表す", () => {
+  it("nests the parts as the subgraphs do, and shows other modules by their elements", () => {
     // GIVEN: input(ModuleSpec)
     const input: ModuleSpec = withParts(
       connection,
@@ -92,7 +92,7 @@ describe("buildModuleView", () => {
     expect(result.relations).toEqual(relations);
   });
 
-  it("一覧にない subgraph を枠に、一覧にない頂点を外部の要素にする", () => {
+  it("makes an unlisted subgraph a grouping and an unlisted vertex an external element", () => {
     const ctx = context();
 
     // GIVEN: input(ModuleSpec)
@@ -117,7 +117,7 @@ describe("buildModuleView", () => {
     expect(fqns(result.view.include)).toEqual(["server.conn", "server.conn.s", "server.conn.s.d", "ext_c"]);
   });
 
-  it("ほかのモジュールの subgraph の中の部品をそのモジュールに入れ、自分の境界の外の部品を外部の要素にする", () => {
+  it("puts the parts in another module's subgraph into that module, and makes the parts outside its own boundary external elements", () => {
     // GIVEN: input(ModuleSpec)
     const input: ModuleSpec = withParts(
       session,
@@ -150,7 +150,7 @@ describe("buildModuleView", () => {
     expect(result.view.direction).toBe("LR");
   });
 
-  it("ほかのモジュールの構成要素と書かれた部品を、そのモジュールに入れる", () => {
+  it("puts a part noted as a part of another module into that module", () => {
     const ctx = context();
 
     // GIVEN: input(ModuleSpec)
@@ -173,7 +173,7 @@ describe("buildModuleView", () => {
     expect(ctx.registry.get("server.dict.dc")?.color).toBe("m_dictionary");
   });
 
-  it("モジュール自身の名前の頂点を自分の部品にし、そこから部品への矢印を関係にする", () => {
+  it("makes the vertex named after the module its own part, and the arrows from it to the parts relations", () => {
     // GIVEN: input(ModuleSpec)
     const input: ModuleSpec = withParts(session, [{ name: "実行コンテキスト", description: "持つ" }], {
       direction: "TB",
@@ -199,7 +199,7 @@ describe("buildModuleView", () => {
     ]);
   });
 
-  it("仕様書に図がなければ、部品をモジュールの中に並べる", () => {
+  it("lines the parts up inside the module when the specification has no diagram", () => {
     const ctx = context();
 
     // GIVEN: input(ModuleSpec)
@@ -224,7 +224,7 @@ describe("buildModuleView", () => {
     expect(result.relations).toEqual([]);
   });
 
-  it("2 つ目からの図を、モジュールのページの文言で描くスコープなしのビューにし、両方の図の同じ部品を同じ要素にする", () => {
+  it("makes the second and later diagrams unscoped views drawn with the texts of the module's page, and the same part of both diagrams the same element", () => {
     const ctx = context();
 
     // GIVEN: input(ModuleSpec)

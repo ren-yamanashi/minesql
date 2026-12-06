@@ -24,8 +24,8 @@ journey:
   - server.dispatcher <-> server.session
 mainFlow:
   id: 002_connection/connection_handler.md#処理の流れ
-  heading: 主な流れ
-  restHeading: 細部
+  heading: Main flow
+  restHeading: Details
 flows:
   002_connection/connection_handler.md#処理の流れ: ""
 sequences:
