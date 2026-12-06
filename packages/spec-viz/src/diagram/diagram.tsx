@@ -2,7 +2,9 @@ import { isLikeC4ViewId, ReactLikeC4 } from "likec4:react";
 import { useEffect, useRef } from "react";
 import { diagramHidden, diagramShown, type XYFlow } from "../transition/diagrams.ts";
 import { nodeRenderers } from "./nodes.tsx";
-import { Tooltip } from "./tooltip.tsx";
+import { keepReadable } from "./keep-readable.ts";
+
+const fitPadding = 24;
 
 interface DiagramProps {
   viewId: string;
@@ -10,18 +12,22 @@ interface DiagramProps {
   onOpen: (viewId: string) => void;
 }
 
-/** The diagram of a view, fitted to the card. */
+/** The diagram of a view, fitted to the card, or from its top at the readable zoom when it does not fit at that zoom. */
 export function Diagram({ viewId, onOpen }: DiagramProps) {
   const xyflow = useRef<XYFlow | null>(null);
+  const canvas = useRef<HTMLDivElement>(null);
+  const stopReadable = useRef<(() => void) | null>(null);
   useEffect(
     () => () => {
+      stopReadable.current?.();
+      stopReadable.current = null;
       if (xyflow.current) diagramHidden(viewId, xyflow.current);
     },
     [viewId],
   );
   if (!isLikeC4ViewId(viewId)) return null;
   return (
-    <div className="diagram-canvas">
+    <div className="diagram-canvas" ref={canvas}>
       {/* A new diagram for each view: changing the view of a diagram would play LikeC4's own zoom between the views,
           which the page's view transition replaces. */}
       <ReactLikeC4
@@ -29,8 +35,13 @@ export function Diagram({ viewId, onOpen }: DiagramProps) {
         viewId={viewId}
         renderNodes={nodeRenderers}
         onInitialized={(instances) => {
-          xyflow.current = instances.xyflow;
-          diagramShown(viewId, instances.xyflow);
+          const flow = instances.xyflow;
+          stopReadable.current?.();
+          stopReadable.current = canvas.current
+            ? keepReadable(instances.diagram, flow, canvas.current, fitPadding)
+            : null;
+          xyflow.current = flow;
+          diagramShown(viewId, flow);
         }}
         onNodeClick={(node) => {
           if (node.navigateTo) onOpen(node.navigateTo);
@@ -42,9 +53,8 @@ export function Diagram({ viewId, onOpen }: DiagramProps) {
         zoomable
         reactFlowProps={{ panOnScroll: true, zoomOnScroll: false }}
         background="transparent"
-        fitViewPadding={24}
+        fitViewPadding={fitPadding}
       />
-      <Tooltip />
     </div>
   );
 }

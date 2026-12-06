@@ -19,6 +19,78 @@ describe("printTexts", () => {
 });
 
 describe("parseTexts", () => {
+  it("表の文言を、名前、欄の意味、開く表として読む", () => {
+    // GIVEN: input(string)
+    const yaml: string = [
+      "elements: {}",
+      "relations: {}",
+      "layouts:",
+      "  a.md#1:",
+      "    title: ページの配置",
+      "    fields:",
+      "      ヘッダー: 共通のヘッダー",
+      "      本体:",
+      "    opens:",
+      "      ヘッダー: b.md#1",
+    ].join("\n");
+
+    // GIVEN: output(PageTexts)
+    const expected: PageTexts = {
+      elements: {},
+      relations: {},
+      layouts: {
+        "a.md#1": {
+          title: "ページの配置",
+          fields: { ヘッダー: "共通のヘッダー", 本体: "" },
+          opens: { ヘッダー: "b.md#1" },
+        },
+      },
+    };
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual(expected);
+  });
+
+  it("描かない表を、表の ID と理由の対応づけとして読む", () => {
+    // GIVEN: input(string)
+    const yaml: string = ["elements: {}", "relations: {}", "undrawn:", "  a.md#2: 列が違うため"].join("\n");
+
+    // GIVEN: output(PageTexts)
+    const expected: PageTexts = { elements: {}, relations: {}, undrawn: { "a.md#2": "列が違うため" } };
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual(expected);
+  });
+
+  it("名前が文字列でない表があれば例外を投げる", () => {
+    // GIVEN: input(string)
+    const yaml: string = ["layouts:", "  a.md#1:", "    fields: {}"].join("\n");
+
+    // WHEN
+    // THEN
+    expect(() => parseTexts(yaml, "test.yaml")).toThrow("test.yaml layouts: the title of a.md#1 is not a string");
+  });
+
+  it("layouts が対応づけでなければ例外を投げる", () => {
+    // WHEN
+    // THEN
+    expect(() => parseTexts("layouts: x", "test.yaml")).toThrow("test.yaml layouts: not a mapping");
+  });
+
+  it("表の文言が対応づけでなければ例外を投げる", () => {
+    // WHEN
+    // THEN
+    expect(() => parseTexts("layouts:\n  a.md#1: x", "test.yaml")).toThrow(
+      "test.yaml layouts: a.md#1 is not a mapping",
+    );
+  });
+
   it("値のないキーを空の文言として読む", () => {
     // GIVEN: input(string)
     const yaml: string = ["elements:", "  server:", "relations:", "  a -> b: 読む"].join("\n");
@@ -42,7 +114,7 @@ describe("parseTexts", () => {
     expect(() => parseTexts(yaml, "test.yaml")).toThrow("test.yaml elements: the text of server is not a string");
   });
 
-  it("elements と relations のほかのキーがあれば例外を投げる", () => {
+  it("elements、relations、layouts、undrawn のほかのキーがあれば例外を投げる", () => {
     // WHEN
     // THEN
     expect(() => parseTexts("edges: {}", "test.yaml")).toThrow("test.yaml: unknown keys edges");

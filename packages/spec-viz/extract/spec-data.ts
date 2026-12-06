@@ -8,7 +8,7 @@ import { partDescription, storageParts } from "./storage.ts";
 import type { ModuleEntry, ModuleSpec, SpecData } from "./types.ts";
 
 /** The storage engine has no diagram of its own: its parts are the parts its README lists. */
-const storageDir = "011_storage";
+export const storageDir = "011_storage";
 
 const read = (path: string) => readFileSync(path, "utf8");
 

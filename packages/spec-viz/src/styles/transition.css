@@ -21,3 +21,17 @@ html[data-zoom-card] .diagram-card,
   height: 100%;
   object-fit: contain;
 }
+
+/* The page's heading changes at once: cross-faded with the rest of the page, the headings of both pages would show
+   on top of each other in the same place. */
+.page-head {
+  view-transition-name: page-head;
+}
+
+::view-transition-old(page-head) {
+  display: none;
+}
+
+::view-transition-new(page-head) {
+  animation: none;
+}

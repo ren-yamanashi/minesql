@@ -3,6 +3,8 @@ import type { Flowchart, ModuleSpec } from "../extract/types.ts";
 import { colorName } from "./colors.ts";
 import { relations } from "./edges.ts";
 import type { ElementRegistry } from "./elements.ts";
+import { backwardRelations } from "./backward.ts";
+import { mergeRoundTrips } from "./round-trips.ts";
 import type { C4Relation, C4View } from "./types.ts";
 
 export const overviewTag = "overview";
@@ -17,7 +19,9 @@ export interface OverviewResult {
 
 /**
  * The Container diagram from the README's overview: the vertices and subgraphs that stand for a module are containers,
- * another subgraph is the software system, another vertex outside every subgraph is a person (the client).
+ * another subgraph is the software system, another vertex outside every subgraph is a person (the client). A round
+ * trip between two elements is one relation (see mergeRoundTrips), and a relation back toward the client along a
+ * cycle is laid out backward (see backwardRelations).
  */
 export function buildOverview(overview: Flowchart, modules: ModuleSpec[], registry: ElementRegistry): OverviewResult {
   const moduleById = new Map(modules.map((module) => [module.overviewId, module]));
@@ -26,6 +30,7 @@ export function buildOverview(overview: Flowchart, modules: ModuleSpec[], regist
   const inside = new Set(overview.subgraphs.flatMap((subgraph) => subgraph.members));
   const fqns = new Map<string, string>();
   const moduleFqns = new Map<string, string>();
+  const actors: string[] = [];
 
   const place = (id: string, parent: string | undefined) => {
     const subgraph = subgraphs.get(id);
@@ -41,6 +46,7 @@ export function buildOverview(overview: Flowchart, modules: ModuleSpec[], regist
       ...(vertex?.shape === "cylinder" ? { shape: "cylinder" as const } : {}),
     });
     fqns.set(id, element.fqn);
+    if (element.kind === "actor") actors.push(element.fqn);
     if (module) moduleFqns.set(module.slug, element.fqn);
     for (const member of subgraph?.members ?? []) place(member, element.fqn);
   };
@@ -53,9 +59,13 @@ export function buildOverview(overview: Flowchart, modules: ModuleSpec[], regist
     if (!fqn) throw new Error(`overview: no element for ${id}`);
     return fqn;
   };
+  const drawn = relations(overview, fqnOf, overviewTag);
+  const backward = backwardRelations(drawn, actors);
   return {
     moduleFqns,
-    relations: relations(overview, fqnOf, overviewTag),
+    relations: mergeRoundTrips(drawn, actors).map((relation) =>
+      backward.has(relation.id) ? { ...relation, laidOutBackward: true as const } : relation,
+    ),
     view: {
       id: overviewViewId,
       title: "全体像",

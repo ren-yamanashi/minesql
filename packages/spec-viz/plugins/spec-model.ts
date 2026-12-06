@@ -6,7 +6,9 @@ import { printDsl } from "../c4/dsl.ts";
 import { c4Model } from "../c4/generate.ts";
 import { orientViews } from "../c4/orient.ts";
 import { applyTexts } from "../c4/texts.ts";
+import { moduleTables } from "../extract/module-tables.ts";
 import { specData } from "../extract/spec-data.ts";
+import { pageLayouts } from "../site/layouts.ts";
 import { type SitePage, sitePages } from "../site/pages.ts";
 import { readTexts, textsDir } from "./texts-files.ts";
 
@@ -23,23 +25,36 @@ const resolvedId = `\0${moduleId}`;
 
 /**
  * Reads the specification and the diagrams' texts, writes the C4 model as LikeC4 DSL to the workspace, and returns the
- * site's pages.
+ * site's pages with their byte tables.
  */
 export async function writeModel(): Promise<SitePage[]> {
   const spec = await specData(specRoot);
-  const model = applyTexts(c4Model(spec), readTexts(textsDir));
+  const texts = readTexts(textsDir);
+  const model = applyTexts(c4Model(spec), texts);
+  const layouts = new Map(
+    spec.modules.map((module) => [
+      module.slug,
+      pageLayouts(
+        moduleTables(specRoot, module),
+        texts[module.slug]?.layouts,
+        module.slug,
+        texts[module.slug]?.undrawn,
+      ),
+    ]),
+  );
   mkdirSync(generatedDir, { recursive: true });
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
-  return sitePages(spec);
+  return sitePages(spec).map((page) => {
+    const groups = layouts.get(page.viewId) ?? [];
+    return groups.length > 0 ? { ...page, layouts: groups } : page;
+  });
 }
 
 /**
- * `import pages from "virtual:spec-pages"`: the site's pages. The dev server regenerates the model when the
- * specification or the texts change (the LikeC4 plugin reloads the views from the workspace), and the build writes the entry
- * HTML to each page's path so that a static host serves every path.
+ * `import pages from "virtual:spec-pages"`: the site's pages. The dev server restarts when the specification or the
+ * texts change, and the build writes the entry HTML to each page's path so that a static host serves every path.
  */
-export function specModelPlugin(initial: SitePage[]): Plugin {
-  let pages = initial;
+export function specModelPlugin(pages: SitePage[]): Plugin {
   return {
     name: "minesql:spec-model",
     resolveId: (id) => (id === moduleId ? resolvedId : undefined),
@@ -48,16 +63,10 @@ export function specModelPlugin(initial: SitePage[]): Plugin {
       server.watcher.add([specRoot, textsDir]);
       server.watcher.on("change", (file) => {
         const source = (file.startsWith(specRoot) && file.endsWith(".md")) || file.startsWith(textsDir);
-        if (!source) return;
-        void writeModel().then(
-          (next) => {
-            pages = next;
-            const loaded = server.moduleGraph.getModuleById(resolvedId);
-            if (loaded) server.moduleGraph.invalidateModule(loaded);
-            server.ws.send({ type: "full-reload" });
-          },
-          (error: unknown) => server.config.logger.error(String(error)),
-        );
+        // Vite restarts the server when the code the config imports changes (this plugin and the code it reads), but
+        // keeps the server with the code as it was when that restart fails (the texts do not match the specification
+        // yet). Restarting here too, instead of writing the model with this server's code, reads the code as it is now.
+        if (source) void server.restart();
       });
     },
     writeBundle(options, bundle) {

@@ -28,6 +28,10 @@ export interface C4Relation {
   source: string;
   target: string;
   title?: string;
+  /** A round trip drawn as one relation with arrowheads at both ends (see round-trips.ts). */
+  bidirectional?: true;
+  /** Laid out from the target to the source, with the arrowhead still at the target (see backward.ts). */
+  laidOutBackward?: true;
   /** The view the relation is drawn in: each view shows only the relations of its own diagram. */
   tag: string;
 }

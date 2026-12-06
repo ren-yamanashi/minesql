@@ -14,7 +14,7 @@ export function Tooltip() {
   return createPortal(
     <div className={`tooltip ${below ? "tooltip-below" : ""}`} style={style} role="tooltip">
       <div className="tooltip-title">{hovered.title}</div>
-      {/* The HTML is LikeC4's rendering of the specification's Markdown, generated at build time. */}
+      {/* The HTML is built from the specification's Markdown at build time by LikeC4, or escaped by fieldHtml. */}
       <div className="tooltip-body" dangerouslySetInnerHTML={{ __html: hovered.html }} />
     </div>,
     document.body,

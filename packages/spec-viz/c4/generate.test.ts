@@ -62,9 +62,26 @@ describe("c4Model", () => {
     for (const { tag, flowchart } of flowcharts) {
       const labels = (flowchart?.edges ?? []).map((edge) => edge.label && displayLabel(edge.label));
       for (const relation of model.relations.filter((candidate) => candidate.tag === tag)) {
-        expect(labels).toContain(relation.title);
+        const titles = relation.bidirectional ? (relation.title?.split(" / ") ?? []) : [relation.title];
+        for (const title of titles) expect(labels).toContain(title);
       }
     }
+  });
+
+  it("全体像の往復を、行きの向きの両向きの関係にまとめる", () => {
+    // GIVEN: output([string, string | undefined][])
+    const expected: [string, string | undefined][] = [
+      ["client <-> server.conn", "メッセージ (X Protocol)"],
+      ["server.conn <-> server.dispatcher", "認証後のメッセージ / レスポンス"],
+      ["server.dispatcher <-> server.session", "ステートメント / 実行結果"],
+    ];
+
+    // WHEN
+    const model = c4Model(spec);
+
+    // THEN
+    const bidirectional = model.relations.filter((relation) => relation.bidirectional);
+    expect(bidirectional.map((relation) => [relation.id, relation.title])).toEqual(expected);
   });
 
   it("全体像の判定を、分岐ごとに 1 本の関係にまとめる", () => {
@@ -86,6 +103,24 @@ describe("c4Model", () => {
       (relation) => relation.tag === "overview" && relation.source === "server.session.prepare",
     );
     expect(fromPrepare.map((relation) => [relation.id, relation.title])).toEqual(expected);
+  });
+
+  it("全体像では KILL の関係だけを逆向きに配置し、クライアントを一番上、ストレージエンジンを一番下に置く", async () => {
+    // GIVEN: output(string[])
+    const expected = ["server.session.prepare -> server.conn"];
+
+    // WHEN
+    const model = c4Model(spec);
+    const view = (await layout(model)).view("index" as never).$view;
+
+    // THEN
+    const backward = model.relations.filter((relation) => relation.laidOutBackward);
+    expect(backward.map((relation) => relation.id)).toEqual(expected);
+    const leaves = view.nodes.filter((node) => node.children.length === 0);
+    const ys = leaves.map((node) => node.y);
+    expect(leaves.find((node) => node.id === "client")?.y).toBe(Math.min(...ys));
+    expect(leaves.find((node) => node.id === "server.engine")?.y).toBe(Math.max(...ys));
+    expect(ys.filter((y) => y === Math.max(...ys))).toHaveLength(1);
   });
 
   it("クライアントを人、ストレージエンジンを円柱で描く", () => {

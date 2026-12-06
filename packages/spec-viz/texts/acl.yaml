@@ -15,3 +15,12 @@ relations:
   server.session.prepare -> server.acl.r: 種別に必要な権限を調べ、実行ユーザーのグローバル権限に含まれるかを検査する
   ext_x -> server.acl.u: 行を追加 / 更新 / 削除する
   ext_x -> ext_c2: ALTER USER / DROP USER のとき、エントリを消す
+layouts:
+  007_acl/acl.md#1:
+    title: 認証文字列
+    fields:
+      プラグインの印: "`$A$`"
+      反復回数: 反復回数 ÷ 1000 を、大文字の 16 進数 3 桁で書いたもの (5000 回なら `005`)
+      区切り: "`$`"
+      salt: 0x01〜0x7F のバイトのうち `$` (0x24) 以外
+      ダイジェスト: salt とパスワードから計算した値を、64 種類の文字で書いたもの

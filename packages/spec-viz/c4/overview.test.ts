@@ -91,15 +91,16 @@ describe("buildOverview", () => {
     expect([...result.moduleFqns]).toEqual(expected);
   });
 
-  it("判定の矢印をまとめ、subgraph から出る矢印を subgraph の要素の関係にする", () => {
+  it("判定の矢印をまとめ、クライアントとの往復を 1 本の関係にする", () => {
     // GIVEN: output(C4Relation[])
     const expected: C4Relation[] = [
       {
-        id: "client -> server.session.parser",
+        id: "client <-> server.session",
         source: "client",
-        target: "server.session.parser",
-        title: "メッセージ",
+        target: "server.session",
+        title: "メッセージ / 結果",
         tag: "overview",
+        bidirectional: true,
       },
       {
         id: "server.session.parser -> server.engine",
@@ -108,7 +109,6 @@ describe("buildOverview", () => {
         title: "NO (DDL)",
         tag: "overview",
       },
-      { id: "server.session -> client", source: "server.session", target: "client", title: "結果", tag: "overview" },
     ];
 
     // WHEN

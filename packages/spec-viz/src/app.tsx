@@ -1,6 +1,8 @@
 import pages from "virtual:spec-pages";
 import type { CSSProperties } from "react";
 import { Diagram } from "./diagram/diagram.tsx";
+import { Tooltip } from "./diagram/tooltip.tsx";
+import { ByteLayouts } from "./layout/byte-layouts.tsx";
 import { PageText } from "./page-text.tsx";
 import { Sidebar } from "./sidebar.tsx";
 import { changePage } from "./transition/zoom.ts";
@@ -68,8 +70,10 @@ export function App() {
         <section className="diagram-card" aria-label={`${page.title}の図`}>
           <Diagram viewId={page.viewId} onOpen={open} />
         </section>
+        {page.layouts && <ByteLayouts groups={page.layouts} />}
         <PageText path={page.path} />
       </main>
+      <Tooltip />
     </div>
   );
 }

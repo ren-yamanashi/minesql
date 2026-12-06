@@ -7,6 +7,20 @@ import type { C4Model, C4View } from "./types.ts";
 export interface PageTexts {
   elements: Record<string, string>;
   relations: Record<string, string>;
+  /** The texts of the page's byte tables (see site/layouts.ts), keyed by the table's id. */
+  layouts?: Record<string, TableTexts>;
+  /** Why each byte table of the page that cannot be drawn is not drawn, keyed by the table's id. */
+  undrawn?: Record<string, string>;
+}
+
+/**
+ * The texts of a byte table: its title, the meaning of each field keyed by the field's name, and the fields that open
+ * another table of the page (the table's id) besides the ones the specification's text points at.
+ */
+export interface TableTexts {
+  title: string;
+  fields: Record<string, string>;
+  opens?: Record<string, string>;
 }
 
 /** The texts each view shows as generated from the specification, keyed by the view's id. */

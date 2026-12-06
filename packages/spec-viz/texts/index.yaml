@@ -16,9 +16,9 @@ elements:
   server.engine: データを永続化し、トランザクション、ロック、ログなどを管理する
   client: ""
 relations:
-  client -> server.conn: メッセージ (X Protocol)
-  server.conn -> server.dispatcher: 認証後のメッセージ
-  server.dispatcher -> server.session.parser: ステートメント
+  client <-> server.conn: メッセージ (X Protocol)
+  server.conn <-> server.dispatcher: 認証後のメッセージ / レスポンス
+  server.dispatcher <-> server.session: ステートメント / 実行結果
   server.session.parser -> server.session.prepare: SQL コマンド
   server.session.prepare -> server.dict: 定義の参照
   server.session.prepare -> server.session.optimizer: DML
@@ -29,7 +29,4 @@ relations:
   server.session.optimizer -> server.session.executor: 実行計画
   server.session.executor -> server.engine: 行の読み書き
   server.acl -> server.engine: アカウントと権限の永続化
-  server.session -> server.dispatcher: 実行結果
-  server.dispatcher -> server.conn: レスポンス
-  server.conn -> client: メッセージ (X Protocol)
   server.dict -> server.engine: 定義の永続化

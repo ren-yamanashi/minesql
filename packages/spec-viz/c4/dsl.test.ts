@@ -113,6 +113,67 @@ describe("printDsl", () => {
     expect(result).toContain("    exclude * -> * where tag is not #v_session");
   });
 
+  it("往復をまとめた関係を両向きの矢印で書き、LikeC4 が両端に矢印の頭を付ける", async () => {
+    // GIVEN: input(C4Model)
+    const input: C4Model = {
+      ...model,
+      relations: [
+        {
+          id: "server.session <-> server.engine",
+          source: "server.session",
+          target: "server.engine",
+          title: "読む / 返す",
+          tag: "overview",
+          bidirectional: true,
+        },
+      ],
+    };
+
+    // WHEN
+    const result = printDsl(input);
+    const likec4 = await LikeC4.fromSource(result, { printErrors: false });
+    const edge = (await likec4.layoutedModel()).view("index" as never).$view.edges[0];
+
+    // THEN
+    expect(result).toContain("  server.session <-> server.engine '読む / 返す' { #overview }");
+    expect(likec4.getErrors()).toEqual([]);
+    expect([edge?.head, edge?.tail]).toEqual(["normal", "normal"]);
+  });
+
+  it("逆向きに配置する関係を、元と先を入れ替えて書き、矢印の頭を元の先の側に付ける", async () => {
+    // GIVEN: input(C4Model)
+    const input: C4Model = {
+      ...model,
+      relations: [
+        {
+          id: "server.engine -> server.session",
+          source: "server.engine",
+          target: "server.session",
+          title: "止める",
+          tag: "overview",
+          laidOutBackward: true,
+        },
+      ],
+    };
+
+    // WHEN
+    const result = printDsl(input);
+    const likec4 = await LikeC4.fromSource(result, { printErrors: false });
+    const edge = (await likec4.layoutedModel()).view("index" as never).$view.edges[0];
+
+    // THEN
+    expect(result).toContain(
+      "  server.session -> server.engine '止める' { #overview style { head none; tail normal; } }",
+    );
+    expect(likec4.getErrors()).toEqual([]);
+    expect([edge?.source, edge?.target, edge?.head, edge?.tail]).toEqual([
+      "server.session",
+      "server.engine",
+      "none",
+      "normal",
+    ]);
+  });
+
   it("同じ 2 つの要素の間の関係を別々に描く", () => {
     // WHEN
     const result = printDsl(model);

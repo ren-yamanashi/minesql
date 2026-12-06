@@ -102,14 +102,22 @@ function printElements(elements: C4Element[], parent: string | undefined, depth:
 
 function printRelation(relation: C4Relation): string {
   const title = relation.title === undefined ? "" : ` ${quote(relation.title)}`;
-  return `${relation.source} -> ${relation.target}${title} { #${relation.tag} }`;
+  const arrow = relation.bidirectional ? "<->" : "->";
+  const [from, to] = laidOut(relation);
+  const style = relation.laidOutBackward ? " style { head none; tail normal; }" : "";
+  return `${from} ${arrow} ${to}${title} { #${relation.tag}${style} }`;
+}
+
+/** The ends of the relation in the order the layout takes them. */
+function laidOut(relation: C4Relation): [string, string] {
+  return relation.laidOutBackward ? [relation.target, relation.source] : [relation.source, relation.target];
 }
 
 function printView(view: C4View, relations: C4Relation[]): string[] {
   const head = view.of ? `view ${view.id} of ${view.of} {` : `view ${view.id} {`;
   const pairs = relations
     .filter((relation) => relation.tag === view.tag)
-    .map((relation) => `${relation.source} -> ${relation.target}`);
+    .map((relation) => laidOut(relation).join(" -> "));
   const repeated = [...new Set(pairs.filter((pair, index) => pairs.indexOf(pair) !== index))];
   return [
     `  ${head}`,

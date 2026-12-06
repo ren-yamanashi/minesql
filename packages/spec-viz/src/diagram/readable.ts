@@ -1,0 +1,35 @@
+// LikeC4 draws the relations' titles at 14px: below this zoom they would be smaller than 10px.
+export const readableZoom = 10 / 14;
+
+export interface Viewport {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * The viewport that shows a diagram (`bounds`) in a pane `paneWidth` wide at the readable zoom, from its top (below
+ * `padding`) and centered across, when the fitted viewport (`fitted`) is smaller than that; undefined when the fitted
+ * one is readable. The rest of the diagram is reached by panning.
+ */
+export function readableViewport(
+  fitted: Viewport,
+  bounds: Box,
+  paneWidth: number,
+  padding: number,
+): Viewport | undefined {
+  if (fitted.zoom >= readableZoom) return undefined;
+  const zoom = readableZoom;
+  return {
+    x: (paneWidth - bounds.width * zoom) / 2 - bounds.x * zoom,
+    y: padding - bounds.y * zoom,
+    zoom,
+  };
+}
