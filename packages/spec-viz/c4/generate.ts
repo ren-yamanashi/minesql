@@ -1,4 +1,5 @@
 import type { SpecData } from "../extract/types.ts";
+import { withReturnsToEntry } from "./backward.ts";
 import { colorName, moduleColors } from "./colors.ts";
 import { ElementRegistry } from "./elements.ts";
 import { buildModuleView } from "./module-view.ts";
@@ -17,10 +18,10 @@ export function c4Model(spec: SpecData): C4Model {
   const overview = buildOverview(spec.overview, spec.modules, registry);
   const context = { modules: spec.modules, moduleFqns: overview.moduleFqns, registry };
   const moduleViews = spec.modules.map((module) => buildModuleView(module, context));
-  return {
+  return withReturnsToEntry({
     colors,
     elements: registry.elements,
     relations: [...overview.relations, ...moduleViews.flatMap((built) => built.relations)],
     views: [overview.view, ...moduleViews.flatMap((built) => [built.view, ...built.moreViews])],
-  };
+  });
 }
