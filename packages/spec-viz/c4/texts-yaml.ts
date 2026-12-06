@@ -1,9 +1,22 @@
 import { parse, stringify } from "yaml";
-import type { PageTexts, TableTexts } from "./texts.ts";
+import type { MainFlowTexts, PageTexts, TableTexts } from "./texts.ts";
+
+const keys = [
+  "purpose",
+  "elements",
+  "relations",
+  "titles",
+  "journey",
+  "mainFlow",
+  "layouts",
+  "undrawn",
+  "flows",
+  "sequences",
+];
 
 /**
- * A page's texts as YAML: the mappings `elements` and `relations` from ids to texts, and `layouts`, `undrawn`, `flows`
- * and `sequences` if it has any.
+ * A page's texts as YAML: the mappings `elements` and `relations` from ids to texts, and the other keys of PageTexts if
+ * it has any.
  */
 export function printTexts(texts: PageTexts): string {
   return stringify(texts, { lineWidth: 0 });
@@ -13,17 +26,16 @@ export function printTexts(texts: PageTexts): string {
 export function parseTexts(yaml: string, where: string): PageTexts {
   const document: unknown = parse(yaml);
   if (!isRecord(document)) throw new Error(`${where}: not a mapping`);
-  const unknownKeys = Object.keys(document).filter(
-    (key) => !["elements", "relations", "layouts", "undrawn", "flows", "sequences"].includes(key),
-  );
+  const unknownKeys = Object.keys(document).filter((key) => !keys.includes(key));
   if (unknownKeys.length > 0) throw new Error(`${where}: unknown keys ${unknownKeys.join(", ")}`);
-  const layouts = document["layouts"];
-  const undrawn = document["undrawn"];
-  const flows = document["flows"];
-  const sequences = document["sequences"];
+  const { purpose, titles, journey, mainFlow, layouts, undrawn, flows, sequences } = document;
   return {
+    ...(purpose === undefined ? {} : { purpose: text(purpose, `${where} purpose`) }),
     elements: textMapping(document["elements"], `${where} elements`),
     relations: textMapping(document["relations"], `${where} relations`),
+    ...(titles === undefined ? {} : { titles: textMapping(titles, `${where} titles`) }),
+    ...(journey === undefined ? {} : { journey: textList(journey, `${where} journey`) }),
+    ...(mainFlow === undefined ? {} : { mainFlow: mainFlowTexts(mainFlow, `${where} mainFlow`) }),
     ...(layouts === undefined ? {} : { layouts: tableTexts(layouts, `${where} layouts`) }),
     ...(undrawn === undefined ? {} : { undrawn: textMapping(undrawn, `${where} undrawn`) }),
     ...(flows === undefined ? {} : { flows: textMapping(flows, `${where} flows`) }),
@@ -49,6 +61,27 @@ function tableTexts(value: unknown, where: string): Record<string, TableTexts> {
       ];
     }),
   );
+}
+
+function mainFlowTexts(value: unknown, where: string): MainFlowTexts {
+  if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
+  const unknownKeys = Object.keys(value).filter((key) => !["id", "heading", "restHeading"].includes(key));
+  if (unknownKeys.length > 0) throw new Error(`${where}: unknown keys ${unknownKeys.join(", ")}`);
+  return {
+    id: text(value["id"], `${where} id`),
+    heading: text(value["heading"], `${where} heading`),
+    restHeading: text(value["restHeading"], `${where} restHeading`),
+  };
+}
+
+function textList(value: unknown, where: string): string[] {
+  if (!Array.isArray(value)) throw new Error(`${where}: not a list`);
+  return value.map((item, index) => text(item, `${where} ${index}`));
+}
+
+function text(value: unknown, where: string): string {
+  if (typeof value !== "string") throw new Error(`${where}: not a string`);
+  return value;
 }
 
 function textMapping(value: unknown, where: string): Record<string, string> {

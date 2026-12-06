@@ -155,6 +155,11 @@
   animation: flow-along 1.2s linear infinite;
 }
 
+/* Over the arrows that enter the subgraph (raiseSubgraphTitles), so that the arrow passes behind the title. */
+.flow-canvas g.cluster-label p {
+  background: var(--paper) !important;
+}
+
 .flow-canvas g.edgeLabel.flow-current .labelBkg,
 .flow-canvas g.edgeLabel.flow-option .labelBkg {
   outline: 2px solid var(--accent);
@@ -173,4 +178,21 @@
   .flow-canvas path.flow-option {
     animation: none;
   }
+}
+
+/* The main diagram of the 処理の流れ, and the other diagrams after it. */
+.flow-stage {
+  margin-top: 24px;
+}
+
+.flow-stage + .flow-stage {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hairline);
+}
+
+.flow-stage-heading {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
 }

@@ -148,7 +148,7 @@ describe("relationEntry", () => {
 });
 
 describe("colorRelations", () => {
-  it("全体像の関連のうち、ページを持つ ID の関連だけに色を付ける", () => {
+  it("ページを持つ全体像の関連と、ほかの図で同じ両端を結ぶ関連に色を付ける", () => {
     // GIVEN: input(C4Relation[])
     const relations: C4Relation[] = [
       ...overviewRelations,
@@ -160,7 +160,7 @@ describe("colorRelations", () => {
     const result = colorRelations(relations, ["client <-> server.conn"]);
 
     // THEN
-    expect(result.map((relation) => relation.color)).toEqual([relationColor.name, undefined, undefined]);
+    expect(result.map((relation) => relation.color)).toEqual([relationColor.name, undefined, relationColor.name]);
   });
 });
 

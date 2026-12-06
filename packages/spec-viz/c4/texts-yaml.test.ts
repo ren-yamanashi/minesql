@@ -175,10 +175,57 @@ describe("parseTexts", () => {
     expect(() => parseTexts(yaml, "test.yaml")).toThrow("test.yaml elements: the text of server is not a string");
   });
 
-  it("elements、relations、layouts、undrawn、flows、sequences のほかのキーがあれば例外を投げる", () => {
+  it("ページの文言のキーのほかのキーがあれば例外を投げる", () => {
     // WHEN
     // THEN
     expect(() => parseTexts("edges: {}", "test.yaml")).toThrow("test.yaml: unknown keys edges");
+  });
+
+  it("伝えたいこと、ページでの名前、全体像から足す関係、主な流れを読む", () => {
+    // GIVEN: input(string)
+    const yaml: string = [
+      "purpose: 旅の入口",
+      "elements: {}",
+      "relations: {}",
+      "titles:",
+      "  server.conn.s: サーバー (X Plugin)",
+      "journey:",
+      "  - client <-> server.conn",
+      "mainFlow:",
+      "  id: a.md#処理の流れ",
+      "  heading: 主な流れ",
+      "  restHeading: 細部",
+    ].join("\n");
+
+    // GIVEN: output(PageTexts)
+    const expected: PageTexts = {
+      purpose: "旅の入口",
+      elements: {},
+      relations: {},
+      titles: { "server.conn.s": "サーバー (X Plugin)" },
+      journey: ["client <-> server.conn"],
+      mainFlow: { id: "a.md#処理の流れ", heading: "主な流れ", restHeading: "細部" },
+    };
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual(expected);
+    expect(parseTexts(printTexts(expected), "test.yaml")).toEqual(expected);
+  });
+
+  it("伝えたいことが文字列でない、journey が列でない、mainFlow の見出しがない、mainFlow に知らないキーがあれば例外を投げる", () => {
+    // WHEN
+    // THEN
+    expect(() => parseTexts("purpose: [a]", "test.yaml")).toThrow("test.yaml purpose: not a string");
+    expect(() => parseTexts("journey: a", "test.yaml")).toThrow("test.yaml journey: not a list");
+    expect(() => parseTexts("mainFlow:\n  id: a\n  heading: b", "test.yaml")).toThrow(
+      "test.yaml mainFlow restHeading: not a string",
+    );
+    expect(() => parseTexts("mainFlow:\n  id: a\n  title: b", "test.yaml")).toThrow(
+      "test.yaml mainFlow: unknown keys title",
+    );
   });
 
   it("全体が対応づけでなければ例外を投げる", () => {

@@ -74,6 +74,7 @@ export function App() {
             <p className="diagram-hint">{page.relation?.hint ?? texts.chrome.overviewHint}</p>
           </div>
         </div>
+        {page.purpose && <p className="page-purpose">{page.purpose}</p>}
         {page.relation ? (
           <RelationPage key={page.path} relation={page.relation} onOpenOverview={() => navigate("/")} />
         ) : (
@@ -82,7 +83,9 @@ export function App() {
           </section>
         )}
         {page.moreDiagrams && <MoreDiagrams diagrams={page.moreDiagrams} onOpen={open} />}
-        {page.flows && <ProcessFlows key={page.path} groups={page.flows} layouts={page.layouts ?? []} />}
+        {(page.flows || page.mainFlow) && (
+          <ProcessFlows key={page.path} groups={page.flows ?? []} main={page.mainFlow} layouts={page.layouts ?? []} />
+        )}
         {page.layouts && <ByteLayouts groups={page.layouts} />}
         <PageText path={page.path} />
       </main>

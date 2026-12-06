@@ -41,3 +41,25 @@ export function fadedHex(hex: string): string {
 export function fadedColorName(name: string | undefined): string {
   return name === undefined ? "faded" : `${name}_faded`;
 }
+
+/**
+ * The colors a faded element is drawn in on the page, as LikeC4's color variables: the element's color mixed with the
+ * page's paper, and the page's text, so that a faded element recedes toward the background in either scheme (the fill
+ * of the model, `fadedHex`, has one value for both). Undefined for a color name that is not a faded one.
+ */
+export function fadedStyle(name: string | undefined): Record<string, string> | undefined {
+  if (name === undefined || (name !== "faded" && !name.endsWith("_faded"))) return undefined;
+  const base = name === "faded" ? neutralColor : moduleHex(name.slice(0, -"_faded".length));
+  if (base === undefined) return undefined;
+  return {
+    "--likec4-palette-fill": `color-mix(in srgb, ${base} ${100 - fadedWhite * 100}%, var(--paper))`,
+    "--likec4-palette-stroke": `color-mix(in srgb, ${base} ${100 - fadedWhite * 100 + 10}%, var(--paper))`,
+    "--likec4-palette-hiContrast": "var(--text-secondary)",
+    "--likec4-palette-loContrast": "var(--text-muted)",
+  };
+}
+
+function moduleHex(name: string): string | undefined {
+  const slug = Object.keys(moduleColors).find((candidate) => colorName(candidate) === name);
+  return slug === undefined ? undefined : moduleColors[slug];
+}

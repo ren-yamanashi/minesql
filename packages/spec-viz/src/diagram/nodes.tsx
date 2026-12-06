@@ -11,6 +11,7 @@ import {
 } from "likec4/react";
 import { type MarkdownOrString, RichText } from "likec4/core/types";
 import { type RefObject, useEffect, useRef } from "react";
+import { fadedStyle } from "../../c4/colors.ts";
 import { hideHovered, showHovered } from "./hover.ts";
 
 interface HoverData {
@@ -37,7 +38,7 @@ const Element = elementNode(({ nodeProps }) => {
   const ref = useRef<HTMLDivElement>(null);
   useDescriptionOnHover(nodeProps.data, ref);
   return (
-    <ElementNodeContainer nodeProps={nodeProps} ref={ref}>
+    <ElementNodeContainer nodeProps={nodeProps} ref={ref} style={fadedStyle(nodeProps.data.color)}>
       <ElementShape {...nodeProps} />
       <ElementData.Root data={nodeProps.data}>
         <ElementData.Content>
@@ -51,8 +52,9 @@ const Element = elementNode(({ nodeProps }) => {
 });
 
 // LikeC4's compound title is 15px, below 12px on the overview at the zoom that fits it to the screen; its node data
-// has no description, which the view's node has.
-const compoundTitleSize = 18;
+// has no description, which the view's node has. LikeC4 also capitalizes the title, which would turn the specification's
+// names (X Plugin) into other words.
+const compoundTitleStyle = { fontSize: 18, textTransform: "none" } as const;
 
 const Compound = compoundElementNode(({ nodeProps }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -61,7 +63,7 @@ const Compound = compoundElementNode(({ nodeProps }) => {
   return (
     <CompoundNodeContainer nodeProps={nodeProps}>
       <div ref={ref} className="likec4-compound-title-container">
-        <div className="likec4-compound-title" style={{ fontSize: compoundTitleSize }}>
+        <div className="likec4-compound-title" style={compoundTitleStyle}>
           {nodeProps.data.title}
         </div>
       </div>
