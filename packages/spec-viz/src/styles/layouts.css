@@ -146,3 +146,14 @@ html[data-open-table]::view-transition-old(root) {
 html[data-open-table]::view-transition-new(root) {
   animation: none;
 }
+
+/* A band whose names break only between words (src/layout/byte-layouts.tsx): a field too narrow for the longest word of
+   its name widens to it, and the other fields share the rest by their bytes. */
+.band-word-breaks .band-rows {
+  grid-template-columns: repeat(var(--columns), minmax(min-content, 1fr));
+}
+
+.band-word-breaks .field-name {
+  overflow-wrap: normal;
+  word-break: keep-all;
+}

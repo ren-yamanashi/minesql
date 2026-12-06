@@ -1,5 +1,7 @@
 import pages from "virtual:spec-pages";
 import type { CSSProperties } from "react";
+import texts from "virtual:ui-texts";
+import { fill } from "../site/ui-texts.ts";
 import { Diagram } from "./diagram/diagram.tsx";
 import { MoreDiagrams } from "./diagram/more-diagrams.tsx";
 import { Tooltip } from "./diagram/tooltip.tsx";
@@ -64,20 +66,18 @@ export function App() {
                 navigate("/");
               }}
             >
-              全体像
+              {texts.chrome.overview}
             </a>
           )}
           <h1 className="page-title">{page.title}</h1>
           <div className="page-head-text">
-            <p className="diagram-hint">
-              {page.relation?.hint ?? "要素にマウスを載せると説明が出ます。モジュールをクリックすると構成図に移ります"}
-            </p>
+            <p className="diagram-hint">{page.relation?.hint ?? texts.chrome.overviewHint}</p>
           </div>
         </div>
         {page.relation ? (
-          <RelationPage key={page.path} relation={page.relation} />
+          <RelationPage key={page.path} relation={page.relation} onOpenOverview={() => navigate("/")} />
         ) : (
-          <section className="diagram-card" aria-label={`${page.title}の図`}>
+          <section className="diagram-card" aria-label={fill(texts.chrome.diagram, { title: page.title })}>
             <Diagram viewId={page.viewId} onOpen={open} onOpenRelation={openRelation} />
           </section>
         )}

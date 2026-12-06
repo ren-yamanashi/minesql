@@ -3,8 +3,10 @@ import type { C4Relation } from "../c4/types.ts";
 import type { RelationSpec } from "../extract/relation-spec.ts";
 import type { ModuleEntry } from "../extract/types.ts";
 import type { SitePage } from "./pages.ts";
+import type { SpecBlock } from "./relation-blocks.ts";
+import { type RelationParts, relationParts } from "./relation-content.ts";
 import type { RelationTexts } from "./relation-texts.ts";
-import { groupSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
+import { sequenceTitleErrors } from "./sequences.ts";
 
 /** A classDiagram of the specification as the page draws it. */
 export interface RelationClassDiagram {
@@ -22,12 +24,15 @@ export interface RelationSection<D> {
   diagrams: D[];
 }
 
-/** What a relation's page shows: the order the messages are sent in, and their structure. */
+/**
+ * What a relation's page shows: the parts made of its texts and the sections of the specification, then the
+ * classDiagrams of the documents it does not show sections of (`reference/`).
+ */
 export interface RelationContent {
   /** The elements the overview's relation joins: clicking its line opens the page. */
   ends: [string, string];
   hint: string;
-  sequences: RelationSection<PageSequence>;
+  parts: RelationParts;
   classes: RelationSection<RelationClassDiagram>;
 }
 
@@ -46,8 +51,8 @@ export function relationEntry(slug: string, entries: ModuleEntry[]): ModuleEntry
 /**
  * The page of the relation whose texts are `texts`, at `/<slug>`, titled with `entry`: the module table's row of the
  * directory `<number>_<slug>`. Throws, listing every mismatch, when no row has such a directory, the overview has no relation
- * of the texts' id, the texts' titles do not match the diagrams of the specification, or a classDiagram of the
- * specification is not drawn.
+ * of the texts' id, the texts' titles do not match the diagrams of the specification, a classDiagram of the
+ * specification is not drawn, or the parts do not match the specification (see relationParts).
  */
 export function relationPage(
   slug: string,
@@ -59,16 +64,21 @@ export function relationPage(
   const where = `relations/${slug}`;
   const relation = overviewRelations.find((candidate) => candidate.id === texts.relation);
   const group = { flows: [], unread: [], sequences: spec.sequences, unreadSequences: spec.unreadSequences };
+  const made = relationParts(texts, spec, slug);
+  const shownDocuments = new Set(spec.shown.map((document) => document.document));
+  const classes = spec.classes.filter((diagram) => !shownDocuments.has(diagram.id.slice(0, diagram.id.indexOf("#"))));
   const errors = [
     ...(entry ? [] : [`${where}: no module of the specification has the directory of ${slug}`]),
     ...(relation ? [] : [`${where} relation: ${texts.relation} is not a relation of the overview`]),
-    ...sequenceTitleErrors([group], texts.sequences.titles, where),
-    ...classTitleErrors(spec, texts.classes.titles, where),
-    ...classCountErrors(spec, where),
+    ...sequenceTitleErrors([group], texts.sequences, where),
+    ...made.errors,
+    ...classTitleErrors(classes, spec, texts.details.classes.titles, where),
+    ...classCountErrors(spec, classes.length + classBlocks(made.parts), where),
   ];
   if (errors.length > 0 || !entry || !relation) {
     throw new Error(`the texts do not match the specification:\n${errors.join("\n")}`);
   }
+  const { heading, hint, titles } = texts.details.classes;
   return {
     path: `/${slug}`,
     viewId: slug,
@@ -77,17 +87,13 @@ export function relationPage(
     relation: {
       ends: [relation.source, relation.target],
       hint: texts.hint,
-      sequences: {
-        heading: texts.sequences.heading,
-        hint: texts.sequences.hint,
-        diagrams: groupSequences(group, texts.sequences.titles, []).sort((a, b) => a.at - b.at),
-      },
+      parts: made.parts,
       classes: {
-        heading: texts.classes.heading,
-        hint: texts.classes.hint,
-        diagrams: spec.classes.map((diagram) => ({
+        heading,
+        hint,
+        diagrams: classes.map((diagram) => ({
           id: diagram.id,
-          title: texts.classes.titles[diagram.id] ?? "",
+          title: titles[diagram.id] ?? "",
           source: diagram.source,
         })),
       },
@@ -109,8 +115,13 @@ export function withRelationPages(pages: SitePage[], relationPages: SitePage[], 
   return [...(overview ? [overview] : []), ...[...modules, ...relationPages].sort((a, b) => row(a) - row(b))];
 }
 
-function classTitleErrors(spec: RelationSpec, titles: Record<string, string>, where: string): string[] {
-  const ids = spec.classes.map((diagram) => diagram.id);
+function classTitleErrors(
+  drawn: RelationSpec["classes"],
+  spec: RelationSpec,
+  titles: Record<string, string>,
+  where: string,
+): string[] {
+  const ids = drawn.map((diagram) => diagram.id);
   const specified = [...ids, ...spec.unreadClasses.map((diagram) => diagram.id)];
   const written = Object.keys(titles);
   return [
@@ -121,10 +132,26 @@ function classTitleErrors(spec: RelationSpec, titles: Record<string, string>, wh
   ];
 }
 
-function classCountErrors(spec: RelationSpec, where: string): string[] {
-  if (spec.classes.length === spec.classCount) return [];
+function classCountErrors(spec: RelationSpec, drawn: number, where: string): string[] {
+  if (drawn === spec.classCount) return [];
   return [
-    `${where} classes: ${spec.classes.length} of the ${spec.classCount} classDiagrams of the specification are drawn`,
+    `${where} classes: ${drawn} of the ${spec.classCount} classDiagrams of the specification are drawn`,
     ...spec.unreadClasses.map((diagram) => `${where} classes: ${diagram.id} is not drawn (${diagram.reason})`),
   ];
+}
+
+/** The classDiagrams the parts draw among the sections of the specification. */
+function classBlocks(parts: RelationParts): number {
+  const sections = [parts.journey.layers, ...parts.details.sections, parts.details.notes];
+  const { flow, frame } = parts.inside;
+  const blocks: SpecBlock[] = [
+    ...parts.why.features,
+    ...sections.flatMap((shown) => [...shown.blocks, ...shown.letters.flatMap((letter) => letter.blocks)]),
+    ...flow.intro,
+    ...flow.steps.flatMap((step) => step.extra),
+    ...frame.before,
+    ...frame.beside,
+    ...frame.after,
+  ];
+  return blocks.filter((block) => block.kind === "diagram" && block.classDiagram).length;
 }

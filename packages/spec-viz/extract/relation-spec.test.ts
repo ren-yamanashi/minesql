@@ -51,4 +51,38 @@ describe("relationSpec", () => {
     expect(result.classes).toHaveLength(1);
     expect(result.classCount).toBe(2);
   });
+
+  it("README と README が並べる文書を、節とバイトの表とシーケンス図の ID を付けて読む", async () => {
+    // GIVEN: input(string)
+    const root: string = specRoot({
+      "001_protocol/README.md": "# X Protocol\n\n## 仕様\n\n1. [流れ](./flow.md)\n",
+      "001_protocol/flow.md": [
+        "# 流れ",
+        "## 全体像",
+        mermaid("sequenceDiagram\n    C->>S: 接続"),
+        "フレームの欄は次のとおり",
+        "",
+        "| 欄 | 大きさ | 意味 |",
+        "| --- | --- | --- |",
+        "| `length` | 4 | 長さ |",
+      ].join("\n"),
+      "001_protocol/reference/spec.md": "# 仕様\n",
+    });
+
+    // WHEN
+    const result = await relationSpec(root, "001_protocol");
+
+    // THEN
+    expect(result.shown.map((document) => document.document)).toEqual([
+      "001_protocol/README.md",
+      "001_protocol/flow.md",
+    ]);
+    const [, flow] = result.shown;
+    expect(flow?.sections.map((section) => section.id)).toEqual([
+      "001_protocol/flow.md#流れ",
+      "001_protocol/flow.md#全体像",
+    ]);
+    expect([...(flow?.tables.values() ?? [])].map((table) => table.title)).toEqual(["フレーム"]);
+    expect([...(flow?.diagrams.values() ?? [])]).toEqual(["001_protocol/flow.md#全体像"]);
+  });
 });

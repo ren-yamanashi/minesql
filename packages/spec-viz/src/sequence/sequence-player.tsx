@@ -1,17 +1,33 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import texts from "virtual:ui-texts";
 import type { LayoutTable } from "../../site/layouts.ts";
-import type { PageSequence } from "../../site/sequences.ts";
+import type { PageSequence, PageStep } from "../../site/sequences.ts";
+import { fill } from "../../site/ui-texts.ts";
 import { Band } from "../layout/byte-layouts.tsx";
 import { pageChanged } from "../transition/zoom.ts";
 import { Stage } from "./stage.tsx";
-import { type Position, statesAfter, stepBack, stepForward, unfold } from "./walk.ts";
+import { type Position, seekTo, statesAfter, stepBack, stepForward, unfold, type Visit } from "./walk.ts";
 
-/** How long the playback stays on a step: the envelope's flight, then time to read its name. */
+/** How long the playback stays on a step: the message's move, then time to read its name. */
 const stepMilliseconds = 1900;
 const start: Position = { choices: [], at: 0 };
+const words = texts.playback;
+
+interface SequencePlayerProps {
+  sequence: PageSequence;
+  /** The byte tables a message can open. */
+  tables: LayoutTable[];
+  /** What a message that opens no byte table opens (`opens`), drawn with the function that opens another one. */
+  letter?: ((id: string, open: (id: string) => void) => ReactNode) | undefined;
+  /**
+   * Drawn beside the stage, from the visits shown so far, with the function that moves the walk to the first visit whose
+   * step passes a test (see seekTo).
+   */
+  beside?: ((shown: Visit[], seek: (test: (step: PageStep) => boolean) => void) => ReactNode) | undefined;
+}
 
 /** A sequence diagram of the specification played on a stage, with the controls of the flowcharts' playback. */
-export function SequencePlayer({ sequence, tables }: { sequence: PageSequence; tables: LayoutTable[] }) {
+export function SequencePlayer({ sequence, tables, letter, beside }: SequencePlayerProps) {
   const [ready, setReady] = useState(false);
   const [position, setPosition] = useState(start);
   const [flies, setFlies] = useState(true);
@@ -52,25 +68,43 @@ export function SequencePlayer({ sequence, tables }: { sequence: PageSequence; t
     return () => clearTimeout(timer);
   }, [running, waiting, nodes, position]);
 
+  const seek = (test: (step: PageStep) => boolean) => {
+    setPlaying(false);
+    setFlies(false);
+    setOpened(undefined);
+    setPosition((current) => seekTo(nodes, current, test));
+  };
   const play = () => {
     if (ended) setPosition(start);
     setPlaying(true);
   };
   const table = tables.find((candidate) => candidate.id === opened);
-  const label = sequence.title || "シーケンス図";
+  const letterShown = !table && opened !== undefined ? letter?.(opened, setOpened) : undefined;
+  const stage = ready && (
+    <Stage
+      sequence={sequence}
+      shown={shown}
+      flies={flies}
+      states={statesAfter(shown)}
+      onOpen={(message) => setOpened(message.opens)}
+    />
+  );
 
   return (
     <div className="flow sequence">
       {sequence.title && <h4 className="flow-title">{sequence.title}</h4>}
       <div className="flow-bar">
-        <fieldset className="flow-controls" aria-label={`${label}の再生`}>
+        <fieldset
+          className="flow-controls"
+          aria-label={fill(words.controls, { title: sequence.title || words.sequence })}
+        >
           {running ? (
             <button type="button" className="flow-button" onClick={() => setPlaying(false)}>
-              ⏸ 一時停止
+              {words.pause}
             </button>
           ) : (
             <button type="button" className="flow-button" onClick={play} disabled={!ready}>
-              ▶ 再生
+              {ended ? words.replay : words.play}
             </button>
           )}
           <button
@@ -84,7 +118,7 @@ export function SequencePlayer({ sequence, tables }: { sequence: PageSequence; t
             }}
             disabled={position.at === 0}
           >
-            ◀ 1 手戻る
+            {words.back}
           </button>
           <button
             type="button"
@@ -95,14 +129,14 @@ export function SequencePlayer({ sequence, tables }: { sequence: PageSequence; t
             }}
             disabled={!ready || position.at === visits.length}
           >
-            1 手進む ▶
+            {words.forward}
           </button>
           <span className="flow-status" aria-live="polite">
-            {status(position.at, waiting !== undefined, ended)}
+            {status(shown, waiting !== undefined, ended)}
           </span>
         </fieldset>
         {waiting && (
-          <fieldset className="flow-options" aria-label="進む先">
+          <fieldset className="flow-options" aria-label={words.options}>
             <span className="stage-ask-block">{waiting.block}</span>
             {waiting.choices.map((choice, index) => (
               <button
@@ -111,46 +145,55 @@ export function SequencePlayer({ sequence, tables }: { sequence: PageSequence; t
                 className="flow-option-button"
                 onClick={() => forward(index)}
               >
-                {choice.skip ? "飛ばす" : choice.label}
+                {choice.skip ? words.skip : choice.label}
               </button>
             ))}
           </fieldset>
         )}
       </div>
-      <ol className="stage-frames" aria-label="今いるまとまり">
+      <ol className="stage-frames" aria-label={words.blocks}>
         {(visit?.frames ?? []).map((frame, index) => (
           <li className="stage-frame" key={`${index} ${frame.block}`}>
             <span className="stage-frame-block">{frame.block}</span> {frame.label}
           </li>
         ))}
       </ol>
-      {ready && (
-        <Stage
-          sequence={sequence}
-          {...(visit ? { visit } : {})}
-          count={position.at}
-          flies={flies}
-          states={statesAfter(shown)}
-          onOpen={(message) => setOpened(message.opens)}
-        />
+      {beside ? (
+        <div className="stage-with-aside">
+          <div className="stage-main">{stage}</div>
+          <div className="stage-aside">{beside(shown, seek)}</div>
+        </div>
+      ) : (
+        stage
       )}
-      {table && (
+      {(table || letterShown) && (
         <div className="stage-letter">
           <div className="stage-letter-head">
-            <span>封筒の中身</span>
+            <span>{words.letter}</span>
             <button type="button" className="flow-button" onClick={() => setOpened(undefined)}>
-              閉じる
+              {words.close}
             </button>
           </div>
-          <Band key={table.id} table={table} onOpen={(_, id) => setOpened(id)} bandRef={() => undefined} />
+          {table ? (
+            <Band key={table.id} table={table} onOpen={(_, id) => setOpened(id)} bandRef={() => undefined} />
+          ) : (
+            letterShown
+          )}
         </div>
       )}
     </div>
   );
 }
 
-function status(steps: number, waiting: boolean, ended: boolean): string {
-  if (ended) return `${steps} 手で終わり`;
-  if (waiting) return steps === 0 ? "進む先を選んでください" : `${steps} 手目: 進む先を選んでください`;
-  return steps === 0 ? "" : `${steps} 手目`;
+/**
+ * Where the walk is, in the diagram's words: the n-th message (counting the messages only), or the text of the note;
+ * then a choice to make, or the end.
+ */
+function status(shown: Visit[], waiting: boolean, ended: boolean): string {
+  if (ended) return words.ended;
+  const last = shown.at(-1);
+  const messages = shown.filter((visit) => visit.step.kind === "message").length;
+  const at = last?.step.kind === "note" ? last.step.text : fill(words.message, { n: messages });
+  if (waiting) return last ? fill(words.waiting, { at }) : words.choose;
+  return last ? at : "";
 }

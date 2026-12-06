@@ -2,6 +2,32 @@ import { parse } from "yaml";
 
 const keys = {
   scheme: ["dark", "light"],
+  playback: [
+    "play",
+    "replay",
+    "pause",
+    "back",
+    "forward",
+    "controls",
+    "options",
+    "choose",
+    "chooseStart",
+    "waiting",
+    "message",
+    "process",
+    "ended",
+    "skip",
+    "blocks",
+    "sequence",
+    "flowchart",
+    "open",
+    "letter",
+    "close",
+    "failed",
+  ],
+  flows: ["heading", "hint"],
+  layouts: ["heading", "hint", "continued", "shrunk", "offset", "size", "separator"],
+  chrome: ["overview", "overviewHint", "diagram", "pages", "modules"],
 } as const;
 
 type Group = keyof typeof keys;
@@ -34,4 +60,9 @@ export function parseUiTexts(yaml: string, where: string): UiTexts {
   );
   if (errors.length > 0) throw new Error(errors.join("\n"));
   return read as UiTexts;
+}
+
+/** The text with each `{name}` replaced with the value of `name`. */
+export function fill(text: string, values: Record<string, string | number>): string {
+  return text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole));
 }

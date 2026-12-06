@@ -60,20 +60,22 @@
 | `node_type`                 | 文字列           | 不可                | 固定値 `"mysql"`                                                     |
 | `client.pwd_expire_ok`      | bool             | 可                  | 期限切れパスワードのアカウントでの接続をクライアントが扱えるかどうか |
 
+- 取得のレスポンスと変更のリクエストは、同じ `Capabilities` の形で capability を運ぶ
+
 ```mermaid
 classDiagram
+    direction LR
     class CapabilitiesGet
     class CapabilitiesSet
-    class Capabilities {
-        capabilities
-    }
+    class Capabilities
     class Capability {
-        name : 文字列
-        value : Mysqlx.Datatypes.Any
+        name : 名前、tls など
     }
-    class Any
-    Capabilities *-- "*" Capability : capabilities
-    Capability *-- Any : value
+    class Any["Mysqlx.Datatypes.Any"]
+    CapabilitiesGet ..> Capabilities : レスポンス
+    CapabilitiesSet *-- Capabilities
+    Capabilities *-- "*" Capability
+    Capability *-- Any : 値
 ```
 
 ## 認証 (セッション確立)
@@ -90,15 +92,26 @@ classDiagram
     - `authentication.mechanisms` capability の一覧も安全な接続かどうかで切り替わる (安全でなければ `MYSQL41` と `SHA256_MEMORY` のみ)
   - 例: `MYSQL41` はチャレンジレスポンス方式で、サーバーが `AuthenticateContinue` で送る 20 バイトの salt とパスワードから計算したレスポンスを返す
 
+- 認証データはどのメッセージでも `auth_data` (バイト列) で運び、中身はメカニズムが決める
+  - `AuthenticateContinue` は、サーバーとクライアントの両方が送る
+
 ```mermaid
 classDiagram
+    direction LR
     class AuthenticateStart {
-        mech_name : 文字列 必須
-        auth_data
-        initial_response
+        mech_name : 認証メカニズムの名前
+        auth_data : 認証データ
+        initial_response : 最初の応答
     }
-    class AuthenticateContinue
-    class AuthenticateOk
+    class AuthenticateContinue {
+        auth_data : 認証データ
+    }
+    class AuthenticateOk {
+        auth_data : 認証データ
+    }
+    AuthenticateStart ..> AuthenticateContinue : 追加のデータが要るとき
+    AuthenticateStart ..> AuthenticateOk : 成功したとき
+    AuthenticateContinue ..> AuthenticateOk : 成功したとき
 ```
 
 ## セッションと接続の終了・リセット
@@ -114,14 +127,14 @@ classDiagram
 - `Connection.Close` は接続そのものを閉じる要求
   - サーバーはセッションの状態を捨て、`Ok` ("bye!") を返してから接続を切る
 
-```mermaid
-classDiagram
-    class SessionReset["Session.Reset"] {
-        keep_open 既定 false
-    }
-    class SessionClose["Session.Close"]
-    class ConnectionClose["Connection.Close"]
-```
+- 3 つのメッセージは、何を残すかで分かれる (認証前の `Session.Reset` は何もしない)
+
+| メッセージ                            | 認証済みのセッション         | 接続 | レスポンス    |
+| ------------------------------------- | ---------------------------- | ---- | ------------- |
+| `Session.Reset` (`keep_open = true`)  | 残し、状態だけをリセットする | 残す | `Ok`          |
+| `Session.Reset` (`keep_open = false`) | 閉じて、再認証待ちに戻る     | 残す | `Ok`          |
+| `Session.Close`                       | 閉じて、再認証待ちに戻る     | 残す | `Ok`          |
+| `Connection.Close`                    | 捨てる                       | 切る | `Ok` ("bye!") |
 
 ## SQL 実行 (Sql.StmtExecute)
 
@@ -154,6 +167,45 @@ classDiagram
 - リザルトセットを返さないステートメント (`INSERT` など) では `ColumnMetaData` / `Row` / `FetchDone` は送られず、Notice と `StmtExecuteOk` だけが返る
   - doc コメントの記述とは異なる
 - `SELECT 1 LIMIT 0` のような空のリザルトセットは `ColumnMetaData` + `FetchDone` になる
+- リザルトセットとその後に続くメッセージの関係は次のとおり (リザルトセットはメッセージではなく、メッセージの並びのまとまり)
+
+```mermaid
+classDiagram
+    direction LR
+    class StmtExecute {
+        stmt : ステートメント
+    }
+    class Any["Mysqlx.Datatypes.Any"]
+    class ResultSet["リザルトセット"]
+    class ColumnMetaData {
+        name : カラム名
+        ...
+    }
+    class FieldType {
+        <<enumeration>>
+        SINT
+        DOUBLE
+        BYTES
+        ...
+    }
+    class Row {
+        field : カラムごとの値のバイト列
+    }
+    class End["リザルトセットの後に続くもの"] {
+        <<abstract>>
+    }
+    class StmtExecuteOk
+    StmtExecute *-- "*" Any : プレースホルダの値
+    StmtExecute ..> "*" ResultSet : レスポンス
+    StmtExecute ..> StmtExecuteOk : 最後のレスポンス
+    ResultSet *-- "1..*" ColumnMetaData
+    ResultSet *-- "*" Row
+    ColumnMetaData --> FieldType : type
+    ResultSet --> End : 後に続く
+    End <|-- FetchDoneMoreResultsets : 別のリザルトセットが続く
+    End <|-- FetchDoneMoreOutParams : OUT パラメータが続く
+    End <|-- FetchDone : 最後のリザルトセット
+```
 
 ### 実行ステータスの Notice
 
@@ -194,53 +246,6 @@ classDiagram
 
 - `TIME` / `DATETIME` の下位要素は、右側がすべて 0 の場合省略できる (例: `0x00` だけなら `+00:00:00.000000`)
 
-```mermaid
-classDiagram
-    class StmtExecute {
-        namespace : string 既定 "sql"
-        stmt : bytes 必須
-        args : Mysqlx.Datatypes.Any repeated
-        compact_metadata : bool 既定 false
-    }
-    class Any
-    class StmtExecuteOk
-    class ColumnMetaData {
-        type : FieldType 必須
-        name
-        original_name
-        table
-        original_table
-        schema
-        catalog
-        collation
-        fractional_digits
-        length
-        flags
-        content_type
-    }
-    class FieldType {
-        <<enumeration>>
-        SINT = 1
-        UINT = 2
-        DOUBLE = 5
-        FLOAT = 6
-        BYTES = 7
-        TIME = 10
-        DATETIME = 12
-        SET = 15
-        ENUM = 16
-        BIT = 17
-        DECIMAL = 18
-    }
-    class Row {
-        field : bytes repeated
-    }
-    class FetchDone
-    class FetchDoneMoreResultsets
-    class FetchDoneMoreOutParams
-    StmtExecute *-- "*" Any : args
-```
-
 ## エラー (Mysqlx.Error)
 
 - 参照:
@@ -252,13 +257,18 @@ classDiagram
 
 ```mermaid
 classDiagram
-    class Ok
+    direction LR
     class Error {
-        severity
-        code
-        sql_state
-        msg
+        code : エラー番号
+        sql_state : SQLSTATE
+        msg : 可読メッセージ
     }
+    class Severity {
+        <<enumeration>>
+        ERROR : シーケンスを中断し、セッションは続く
+        FATAL : 以降を処理せず、クライアントが接続を閉じる
+    }
+    Error --> Severity : severity
 ```
 
 ## Notice

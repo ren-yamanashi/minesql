@@ -110,3 +110,18 @@ export function statesAfter(visits: Visit[]): Map<string, string> {
   }
   return states;
 }
+
+/**
+ * The position at the first visit whose step passes `test`: on the walk of the choices made, else choosing the first
+ * branch at each block the walk waits at after them. The position as it is when no walk reaches such a visit.
+ */
+export function seekTo(nodes: PageNode[], position: Position, test: (step: PageStep) => boolean): Position {
+  let choices = position.choices;
+  for (;;) {
+    const { visits, asked, ask } = unfold(nodes, choices);
+    const index = visits.findIndex((visit) => test(visit.step));
+    if (index !== -1) return { choices: choices.filter((_, at) => (asked[at] ?? index) <= index), at: index + 1 };
+    if (!ask) return position;
+    choices = [...choices, 0];
+  }
+}

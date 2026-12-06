@@ -138,34 +138,30 @@ message_payload = StmtExecute {
   - `Scalar`: 単一の値 (整数、浮動小数点数、bool、文字列、バイト列、NULL) で、値の種類 (`V_SINT` など) と、その種類の値を持つ
   - `Object`: キーと値 (`Any`) の組のリスト (JSON のオブジェクトに当たる)
   - `Array`: 値 (`Any`) のリスト (JSON の配列に当たる)
-- 構造は JSON と同じ考え方で、`Object` と `Array` は `Any` を入れ子にできる
+- 構造は JSON と同じ考え方で、`Object` と `Array` の要素がまた `Any` なので、入れ子にできる
+  - 下の図では、`Any` の 3 つの種類を汎化で、入れ子を `Object` と `Array` から `Any` へ戻る線で表す (`Any` の実際の形は、`type` と、種類ごとの欄のうち 1 つを持つメッセージ)
 
 ```mermaid
 classDiagram
+    direction LR
     class Any {
-        type
-        scalar : Scalar
-        obj : Object
-        array : Array
+        <<abstract>>
     }
     class Scalar {
-        type
-        v_signed_int
-        v_bool
-        v_string
+        type : 値の種類、整数や文字列など
+        値 : その種類の値
     }
-    class Object {
-        fld
+    class Object
+    class ObjectField {
+        key : 文字列
     }
-    class Array {
-        value
-    }
-    Any *-- Scalar : scalar
-    Any *-- Object : obj
-    Any *-- Array : array
-    Object *-- "*" Any : fld の value
-    Array *-- "*" Any : value
-    note for Any "scalar / obj / array のいずれか 1 つを保持する"
+    class Array
+    Any <|-- Scalar
+    Any <|-- Object
+    Any <|-- Array
+    Object *-- "*" ObjectField
+    ObjectField *-- Any : 値
+    Array *-- "*" Any : 要素
 ```
 
 ## 参考資料

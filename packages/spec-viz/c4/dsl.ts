@@ -123,12 +123,15 @@ function printView(view: C4View, relations: C4Relation[]): string[] {
     .filter((relation) => relation.tag === view.tag)
     .map((relation) => laidOut(relation).join(" -> "));
   const repeated = [...new Set(pairs.filter((pair, index) => pairs.indexOf(pair) !== index))];
+  // A view with faded elements draws relations to the module's boundary, whose labels would lie on the boundary's
+  // title between ranks this close.
+  const rankSeparation = view.include.some((entry) => entry.faded !== undefined) ? 80 : 40;
   return [
     `  ${head}`,
     `    title ${quote(view.title)}`,
     // The separations (between ranks, between nodes) are narrower than LikeC4's defaults, so that a whole diagram fits
     // the screen at a zoom where its labels are readable.
-    `    autoLayout ${layoutDirections[view.direction]} 40 30`,
+    `    autoLayout ${layoutDirections[view.direction]} ${rankSeparation} 30`,
     ...view.include.map((entry) => `    include ${printInclude(entry)}`),
     // LikeC4 merges the relations between the same two elements into one edge titled `[...]`.
     ...repeated.map((pair) => `    include ${pair} with { multiple true }`),
@@ -139,9 +142,14 @@ function printView(view: C4View, relations: C4Relation[]): string[] {
   ];
 }
 
+// A faded element stays at the smallest size even when its title would need a larger one at the medium text size.
 function printInclude(entry: ViewInclude): string {
+  const sized = entry.title === undefined ? undefined : titleSize(entry.title);
+  const size = entry.faded === undefined ? sized : "xsmall";
   const overrides = [
-    ...(entry.title === undefined ? [] : [`title ${quote(entry.title)}`, `size ${titleSize(entry.title)}`]),
+    ...(entry.title === undefined ? [] : [`title ${quote(entry.title)}`]),
+    ...(size ? [`size ${size}`] : []),
+    ...(entry.faded === undefined ? [] : [`color ${entry.faded}`, "textSize xsmall"]),
     ...(entry.description === undefined ? [] : [`description ${markdown(entry.description)}`]),
   ];
   return overrides.length === 0 ? entry.fqn : `${entry.fqn} with { ${overrides.join(" ")} }`;

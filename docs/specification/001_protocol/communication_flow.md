@@ -259,22 +259,32 @@ sequenceDiagram
 
 ```mermaid
 classDiagram
-    class NoticeFrame["Notice.Frame"] {
-        type
-        scope 既定 GLOBAL
-        payload
+    direction LR
+    class NoticeFrame["Notice.Frame"]
+    class Scope["scope"] {
+        <<enumeration>>
+        LOCAL : 実行中のシーケンスに関する
+        GLOBAL : シーケンスと無関係
+    }
+    class Payload["payload"] {
+        <<abstract>>
     }
     class Warning {
-        level
-        code
-        msg
+        level : 警告か注意か
+        code : エラー番号
+        msg : 可読メッセージ
     }
     class SessionStateChanged {
-        param
+        param : 何が変わったか、ROWS_AFFECTED など
     }
     class ServerHello
-    class Scalar
-    SessionStateChanged *-- "*" Scalar : 値のリスト
+    class Scalar["Mysqlx.Datatypes.Scalar"]
+    NoticeFrame --> Scope
+    NoticeFrame *-- Payload
+    Payload <|-- Warning
+    Payload <|-- SessionStateChanged
+    Payload <|-- ServerHello
+    SessionStateChanged *-- "*" Scalar : 値
 ```
 
 ## 参考資料

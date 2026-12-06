@@ -1,4 +1,6 @@
-import { type CSSProperties, useRef } from "react";
+import { type CSSProperties, Fragment, useRef } from "react";
+import texts from "virtual:ui-texts";
+import { fill } from "../../site/ui-texts.ts";
 import type { LayoutGroup, LayoutTable } from "../../site/layouts.ts";
 import { hideHovered, showHovered } from "../diagram/hover.ts";
 import { fieldHtml } from "./field-html.ts";
@@ -16,9 +18,9 @@ export function ByteLayouts({ groups }: { groups: LayoutGroup[] }) {
     <section className="layouts" aria-labelledby="layouts-heading">
       <div className="layouts-head">
         <h2 id="layouts-heading" className="layouts-heading">
-          データの並び
+          {texts.layouts.heading}
         </h2>
-        <p className="layouts-hint">欄にマウスを載せると意味が出ます。▸ の欄をクリックすると、その欄の並びに移ります</p>
+        <p className="layouts-hint">{texts.layouts.hint}</p>
       </div>
       {groups.map((group) => (
         <div className="layout-group" key={group.part ?? ""}>
@@ -42,22 +44,27 @@ export function ByteLayouts({ groups }: { groups: LayoutGroup[] }) {
 
 interface BandProps {
   table: LayoutTable;
+  /** The bytes of a row: bytesPerRow, so that a byte is as wide in each band of the page, unless the page says. */
+  perRow?: number;
+  /** A name breaks only after its underscores (`message_` / `type`), never inside a word. */
+  wordBreaks?: boolean;
   onOpen: (from: HTMLElement, tableId: string) => void;
   bandRef: (element: HTMLElement | null) => void;
 }
 
 /** A byte table as a band of its fields. */
-export function Band({ table, onOpen, bandRef }: BandProps) {
+export function Band({ table, perRow = bytesPerRow, wordBreaks = false, onOpen, bandRef }: BandProps) {
   return (
-    <figure className="band" ref={bandRef}>
+    <figure className={wordBreaks ? "band band-word-breaks" : "band"} ref={bandRef}>
       <figcaption className="band-title">{table.title}</figcaption>
-      <div className="band-rows" style={{ "--columns": bytesPerRow } as CSSProperties}>
-        {bandPieces(table.fields).map((piece) => (
+      <div className="band-rows" style={{ "--columns": perRow } as CSSProperties}>
+        {bandPieces(table.fields, perRow).map((piece) => (
           <Field
             key={`${piece.field.name} ${piece.row}`}
             tableId={table.id}
             piece={piece}
             shaded={table.fields.indexOf(piece.field) % 2 === 1}
+            wordBreaks={wordBreaks}
             onOpen={onOpen}
           />
         ))}
@@ -71,14 +78,20 @@ interface FieldProps {
   piece: Piece;
   /** Every other field is shaded darker, so that the pieces of a field read as one. */
   shaded: boolean;
+  wordBreaks: boolean;
   onOpen: (from: HTMLElement, tableId: string) => void;
 }
 
-function Field({ tableId, piece, shaded, onOpen }: FieldProps) {
+function Field({ tableId, piece, shaded, wordBreaks, onOpen }: FieldProps) {
   const { field } = piece;
   const id = `${tableId} ${field.name} ${piece.row}`;
   const show = (element: HTMLElement) =>
-    showHovered({ id, title: field.name, html: fieldHtml(field), rect: element.getBoundingClientRect() });
+    showHovered({
+      id,
+      title: field.name,
+      html: fieldHtml(field, texts.layouts),
+      rect: element.getBoundingClientRect(),
+    });
   const hide = () => hideHovered(id);
   const style = { gridRow: piece.row + 1, gridColumn: `${piece.column + 1} / span ${piece.columns}` };
   const className = [
@@ -93,15 +106,22 @@ function Field({ tableId, piece, shaded, onOpen }: FieldProps) {
   const body = (
     <>
       {piece.continued ? (
-        <span className="field-offset">続き</span>
+        <span className="field-offset">{texts.layouts.continued}</span>
       ) : (
         field.offset !== undefined && <span className="field-offset">{field.offset}</span>
       )}
       <span className="field-name">
-        {field.name}
+        {wordBreaks
+          ? field.name.split(/(?<=_)/).map((word, index) => (
+              <Fragment key={index}>
+                {index > 0 && <wbr />}
+                {word}
+              </Fragment>
+            ))
+          : field.name}
         {field.opens && <span aria-hidden> ▸</span>}
       </span>
-      <span className="field-size">{piece.shrunk ? `${field.size} (縮めて表示)` : field.size}</span>
+      <span className="field-size">{piece.shrunk ? fill(texts.layouts.shrunk, { size: field.size }) : field.size}</span>
     </>
   );
   const handlers = {

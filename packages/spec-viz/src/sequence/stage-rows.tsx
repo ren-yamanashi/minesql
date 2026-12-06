@@ -1,0 +1,111 @@
+import { useLayoutEffect, useRef } from "react";
+import texts from "virtual:ui-texts";
+import { allSteps, type PageMessage, type PageNode, type PageStep } from "../../site/sequences.ts";
+import { flight } from "./flight.ts";
+import type { Visit } from "./walk.ts";
+
+interface StageRowsProps {
+  nodes: PageNode[];
+  shown: Visit[];
+  /** The horizontal center of a participant on the stage. */
+  centerOf: (id: string) => number;
+  width: number;
+  column: number;
+  flies: boolean;
+  onOpen: (message: PageMessage) => void;
+}
+
+/** Every message and note of the diagram, a row each: still to come (faded), sent (kept), or the current one. */
+export function StageRows({ nodes, shown, centerOf, width, column, flies, onOpen }: StageRowsProps) {
+  const reached = new Set(shown.map((visit) => visit.step));
+  const current = shown.at(-1)?.step;
+  return (
+    <ol className="stage-rows">
+      {allSteps(nodes).map((step, index) => {
+        const state = step === current ? "current" : reached.has(step) ? "sent" : "upcoming";
+        const centers = step.kind === "message" ? [step.from, step.to].map(centerOf) : step.over.map(centerOf);
+        return (
+          <Row
+            key={index}
+            step={step}
+            state={state}
+            centers={centers}
+            width={width}
+            column={column}
+            flies={flies && state === "current"}
+            count={shown.length}
+            onOpen={onOpen}
+          />
+        );
+      })}
+    </ol>
+  );
+}
+
+interface RowProps {
+  step: PageStep;
+  state: "upcoming" | "sent" | "current";
+  /** The centers of the sender and the receiver of a message, or of the participants a note is over. */
+  centers: number[];
+  width: number;
+  column: number;
+  flies: boolean;
+  /** How many visits the walk has shown: the current row moves in anew at each of them. */
+  count: number;
+  onOpen: (message: PageMessage) => void;
+}
+
+function Row({ step, state, centers, width, column, flies, count, onOpen }: RowProps) {
+  const label = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLLIElement>(null);
+  const [from = 0, to = from] = centers;
+  const low = Math.min(...centers);
+  const high = Math.max(...centers);
+  const size = Math.min(width, Math.max(220, high - low + column * 0.5));
+  const left = Math.min(Math.max((low + high) / 2 - size / 2, 0), width - size);
+  const self = step.kind === "message" && from === to;
+  useLayoutEffect(() => {
+    if (state !== "current" || !row.current) return;
+    const box = row.current.getBoundingClientRect();
+    if (box.top < 64 || box.bottom > innerHeight) row.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (flies && label.current && step.kind === "message") flight(label.current, from - (left + size / 2), self);
+  }, [state, count, flies, from, left, size, self, step.kind]);
+
+  const className = ["stage-row", `stage-row-${state}`, `stage-row-${step.kind}`].join(" ");
+  if (step.kind === "note") {
+    return (
+      <li className={className} ref={row}>
+        <div className="stage-note" style={{ marginLeft: left, width: size }} ref={label}>
+          {step.text}
+        </div>
+      </li>
+    );
+  }
+  const opens = step.opens !== undefined && state !== "upcoming";
+  const text = ["stage-message", ...(step.reply ? ["stage-message-reply"] : [])].join(" ");
+  return (
+    <li className={className} ref={row}>
+      {self ? (
+        <span className="stage-trail-self" style={{ left: from }} aria-hidden>
+          ↻
+        </span>
+      ) : (
+        <span
+          className={`stage-trail ${to < from ? "stage-trail-back" : ""}`}
+          style={{ left: low, width: high - low }}
+          aria-hidden
+        />
+      )}
+      <div className="stage-message-at" style={{ marginLeft: left, width: size }} ref={label}>
+        {opens ? (
+          <button type="button" className={`${text} stage-message-opens`} onClick={() => onOpen(step)}>
+            {step.text}
+            <span className="stage-message-open">{texts.playback.open}</span>
+          </button>
+        ) : (
+          <div className={text}>{step.text}</div>
+        )}
+      </div>
+    </li>
+  );
+}

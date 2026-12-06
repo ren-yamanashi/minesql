@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vite-plus/test";
+import { beforeAll, describe, expect, it } from "vite-plus/test";
 import type { C4Relation } from "../c4/types.ts";
 import type { RelationSpec } from "../extract/relation-spec.ts";
 import type { ModuleEntry } from "../extract/types.ts";
 import type { SitePage } from "./pages.ts";
+import { relationFixture, relationTexts } from "./relation-fixture.test-helper.ts";
 import type { RelationTexts } from "./relation-texts.ts";
 import { colorRelations, relationColor, relationEntry, relationPage, withRelationPages } from "./relations.ts";
 
@@ -12,39 +13,16 @@ const overviewRelations: C4Relation[] = [
   { id: "client <-> server.conn", source: "client", target: "server.conn", tag: "overview", bidirectional: true },
 ];
 
-const diagram = {
-  participants: [
-    { id: "C", name: "クライアント" },
-    { id: "S", name: "サーバー" },
-  ],
-  boxes: [],
-  nodes: [{ kind: "message" as const, from: "C", to: "S", text: "接続", reply: false }],
-};
+let spec: RelationSpec;
+beforeAll(async () => {
+  spec = await relationFixture();
+});
 
-const spec: RelationSpec = {
-  sequences: [
-    { id: "flow.md#SQL 実行の流れ", heading: "SQL 実行の流れ", at: 40, diagram },
-    { id: "flow.md#全体像", heading: "全体像", at: 10, diagram },
-  ],
-  unreadSequences: [],
-  classes: [{ id: "spec.md#Row", heading: "Row", source: "classDiagram\n    class Row" }],
-  unreadClasses: [],
-  classCount: 1,
-};
-
-const texts: RelationTexts = {
-  relation: "client <-> server.conn",
-  hint: "線の仕様",
-  sequences: {
-    heading: "メッセージの順",
-    hint: "再生する",
-    titles: { "flow.md#全体像": "接続から終了まで", "flow.md#SQL 実行の流れ": "SQL 実行の流れ" },
-  },
-  classes: { heading: "メッセージの構造", hint: "そのまま描く", titles: { "spec.md#Row": "SQL 実行" } },
-};
+const texts = relationTexts;
+const reference = "001_protocol/reference/spec.md#エラー";
 
 describe("relationPage", () => {
-  it("モジュールの表の行の名前を題名にし、YAML の見出しと題名で、シーケンス図を文書の順に、classDiagram を並べる", () => {
+  it("モジュールの表の行の名前を題名にし、ページの部分と、節を出さない文書の classDiagram を YAML の題名で並べる", () => {
     // WHEN
     const result = relationPage("protocol", entry, overviewRelations, texts, spec);
 
@@ -53,13 +31,9 @@ describe("relationPage", () => {
     expect(result.title).toBe("プロトコル");
     expect(result.color).toBe(relationColor.hex);
     expect(result.relation?.ends).toEqual(["client", "server.conn"]);
-    expect(result.relation?.sequences.heading).toBe("メッセージの順");
-    expect(result.relation?.sequences.diagrams.map((sequence) => sequence.title)).toEqual([
-      "接続から終了まで",
-      "SQL 実行の流れ",
-    ]);
+    expect(result.relation?.parts.purpose).toBe("言葉");
     expect(result.relation?.classes.diagrams).toEqual([
-      { id: "spec.md#Row", title: "SQL 実行", source: "classDiagram\n    class Row" },
+      { id: reference, title: "エラー", source: "classDiagram\n    class Error" },
     ]);
   });
 
@@ -76,27 +50,33 @@ describe("relationPage", () => {
     ],
     [
       "シーケンス図の題名がない",
-      { texts: { ...texts, sequences: { ...texts.sequences, titles: { "flow.md#全体像": "全体像" } } } },
-      "relations/protocol sequences: no title for flow.md#SQL 実行の流れ",
+      { texts: { ...texts, sequences: { "001_protocol/flow.md#全体像": "全体像" } } },
+      "relations/protocol sequences: no title for 001_protocol/flow.md#SQL",
     ],
     [
       "仕様書にない classDiagram の題名がある",
-      { texts: { ...texts, classes: { ...texts.classes, titles: { "spec.md#Row": "", "spec.md#Ok": "" } } } },
-      "relations/protocol classes: spec.md#Ok is not in the specification",
+      { texts: withClassTitles({ [reference]: "", "001_protocol/reference/spec.md#Ok": "" }) },
+      "relations/protocol classes: 001_protocol/reference/spec.md#Ok is not in the specification",
     ],
     [
       "classDiagram の題名がない",
-      { texts: { ...texts, classes: { ...texts.classes, titles: {} } } },
-      "relations/protocol classes: no title for spec.md#Row",
+      { texts: withClassTitles({}) },
+      `relations/protocol classes: no title for ${reference}`,
     ],
     [
-      "描く classDiagram の数が仕様書の classDiagram の数と違う",
-      { spec: { ...spec, classCount: 2 } },
-      "relations/protocol classes: 1 of the 2 classDiagrams of the specification are drawn",
+      "節の中に描く classDiagram と題名で描く classDiagram の数の和が、仕様書の classDiagram の数と違う",
+      { spec: () => ({ ...spec, classCount: 3 }) },
+      "relations/protocol classes: 2 of the 3 classDiagrams of the specification are drawn",
+    ],
+    [
+      "ページの部分が仕様書とずれる",
+      { texts: { ...texts, unshown: {} } },
+      "relations/protocol: the page does not show 001_protocol/README.md#仕様",
     ],
   ])("%s とき、ビルドを失敗させる", (_, change, message) => {
     // GIVEN: input
-    const input = { entry, texts, spec, ...change };
+    const { spec: changedSpec, ...rest } = { spec: () => spec, ...change };
+    const input = { entry, texts, spec: changedSpec(), ...rest };
 
     // WHEN
     const result = () => relationPage("protocol", input.entry, overviewRelations, input.texts, input.spec);
@@ -109,8 +89,8 @@ describe("relationPage", () => {
     // GIVEN: input(RelationSpec)
     const input: RelationSpec = {
       ...spec,
-      unreadClasses: [{ id: "spec.md#Error", reason: "Parse error" }],
-      classCount: 2,
+      unreadClasses: [{ id: "001_protocol/reference/spec.md#Error", reason: "Parse error" }],
+      classCount: 3,
     };
 
     // WHEN
@@ -119,7 +99,7 @@ describe("relationPage", () => {
         "protocol",
         entry,
         overviewRelations,
-        { ...texts, classes: { ...texts.classes, titles: { "spec.md#Row": "", "spec.md#Error": "" } } },
+        withClassTitles({ [reference]: "", "001_protocol/reference/spec.md#Error": "" }),
         input,
       );
 
@@ -128,13 +108,17 @@ describe("relationPage", () => {
       new Error(
         [
           "the texts do not match the specification:",
-          "relations/protocol classes: 1 of the 2 classDiagrams of the specification are drawn",
-          "relations/protocol classes: spec.md#Error is not drawn (Parse error)",
+          "relations/protocol classes: 2 of the 3 classDiagrams of the specification are drawn",
+          "relations/protocol classes: 001_protocol/reference/spec.md#Error is not drawn (Parse error)",
         ].join("\n"),
       ),
     );
   });
 });
+
+function withClassTitles(titles: Record<string, string>): RelationTexts {
+  return { ...texts, details: { ...texts.details, classes: { ...texts.details.classes, titles } } };
+}
 
 describe("relationEntry", () => {
   it("ディレクトリから番号を除いた名前が slug の行を返す", () => {

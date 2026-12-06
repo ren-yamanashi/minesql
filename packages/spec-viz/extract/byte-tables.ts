@@ -39,7 +39,7 @@ export function documentTables(markdown: string, document: string): { tables: By
   let count = 0;
   found.forEach(({ table, before }, index) => {
     const [header = [], ...rows] = table.children.map((row) => row.children.map(cellText));
-    if (header[0] !== "欄" || !header.some((cell) => cell.startsWith("大きさ"))) return;
+    if (!isByteHeader(header)) return;
     count += 1;
     const id = `${document}#${count}`;
     const title = tableTitle(before);
@@ -49,11 +49,22 @@ export function documentTables(markdown: string, document: string): { tables: By
       return;
     }
     const next = found[index + 1];
-    const belowHeader = next?.table.children[0]?.children.map(cellText) ?? [];
-    const below = belowHeader[0] === "欄" && belowHeader.some((cell) => cell.startsWith("大きさ"));
+    const below = isByteHeader(next?.table.children[0]?.children.map(cellText) ?? []);
     tables.push({ id, title, fields: read, ...(below ? { below: `${document}#${count + 1}` } : {}) });
   });
   return { tables, unread };
+}
+
+/** The id `documentTables` gives each table of the tree that has the columns of a byte table. */
+export function byteTableIds(root: Parent, document: string): Map<Table, string> {
+  const tables = tablesWithText(root)
+    .map(({ table }) => table)
+    .filter((table) => isByteHeader(table.children[0]?.children.map(cellText) ?? []));
+  return new Map(tables.map((table, index) => [table, `${document}#${index + 1}`]));
+}
+
+function isByteHeader(header: string[]): boolean {
+  return header[0] === "欄" && header.some((cell) => cell.startsWith("大きさ"));
 }
 
 /** The fields of the rows; a string saying why when the columns or the offsets do not read as a byte table. */

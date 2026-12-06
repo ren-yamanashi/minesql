@@ -1,4 +1,45 @@
-# The words of the parts every page shares. The button of the color scheme shows the scheme it switches to.
+# The words of the parts every page shares: the playback of the flowcharts and the sequence diagrams, the bands of the
+# byte tables, the frame of the site around the pages, and the button of the color scheme (it shows the scheme it
+# switches to). `{name}` is replaced with a value.
+playback:
+  play: ▶ 再生
+  replay: ▶ 最初から再生
+  pause: ⏸ 一時停止
+  back: ◀ 戻る
+  forward: 進む ▶
+  controls: "{title}の再生"
+  options: 分岐の先
+  choose: 分岐の先を選んでください
+  chooseStart: 始める所を選んでください
+  waiting: "{at}の後で、分岐の先を選んでください"
+  message: "{n} 番目のメッセージ"
+  process: "{n} 番目の処理"
+  ended: 最後まで進みました
+  skip: 行わない
+  blocks: 今いるブロック
+  sequence: シーケンス図
+  flowchart: 処理の流れ
+  open: 開く ▸
+  letter: メッセージの中身
+  close: 閉じる
+  failed: "図を描けませんでした: {reason}"
+flows:
+  heading: 処理の流れ
+  hint: 再生すると手順が順に光り、シーケンス図ではメッセージが送り手から受け手へ動きます。分岐では、進む先を選びます
+layouts:
+  heading: データの並び
+  hint: 欄にマウスを載せると意味が出ます。▸ の欄をクリックすると、その欄の並びに移ります
+  continued: 続き
+  shrunk: "{size} (縮めて表示)"
+  offset: "オフセット {offset}"
+  size: "大きさ {size}"
+  separator: 、
+chrome:
+  overview: 全体像
+  overviewHint: 要素にマウスを載せると説明が出ます。モジュールをクリックすると構成図に移ります
+  diagram: "{title}の図"
+  pages: ページ
+  modules: モジュール
 scheme:
   dark: ☾ 暗い配色
   light: ☀ 明るい配色

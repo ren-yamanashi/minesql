@@ -1,20 +1,81 @@
 relation: client <-> server.conn
 hint: 全体像のクライアントとコネクションハンドラーの間の線の仕様です
+purpose: クライアントとサーバーが交わす言葉。どのメッセージがどの順で行き来するかと、メッセージがどんな形をしているかを見せる。この約束があるから、MySQL Shell のような既存のクライアントがそのまま MineSQL と話せる
+why:
+  heading: なぜ X Protocol か
+  features: 001_protocol/x_protocol.md#主な特徴
+  comparison:
+    section: 001_protocol/x_protocol.md#classic protocol (Client/Server プロトコル) との違い
+    columns: [違い, classic protocol, X Protocol]
+    rows:
+      メッセージの解釈:
+        - 同じバイト列でも、直前に送ったコマンドで意味が変わる。クライアントが読み分けを手で書く
+        - メッセージの先頭の種別を見れば、`.proto` から生成したコードで読める
+      リクエストとレスポンスの対応付け:
+        - レスポンスを受け取ってから次のコマンドを送るので、コマンドごとに往復を待つ
+        - どのリクエストも最後に来るメッセージが決まっていて、レスポンスはリクエストの順に返る。待たずに次を送れる
+      capability の表現:
+        - 32 個のオン / オフのビットで伝える。ほぼ使い切っている
+        - 名前と値の組で伝える。名前を 1 つ足せば増やせる
+      サーバー起点の通知:
+        - サーバーから送れるのは接続直後のハンドシェイクだけで、あとはレスポンスしか返せない
+        - Notice をいつでも送れる
+      接続直後の手順:
+        - ハンドシェイクのパケットの中で、capability の交換と認証を一続きに行う
+        - 決まっているのは `ServerHello` の Notice だけ。capability、TLS、認証はそれぞれ独立したメッセージで、要るものだけを送る
+journey:
+  heading: 全体の中の位置
+  map: 全体像の中のプロトコルの線。クリックすると全体像に移ります
+  rest:
+    element: server.dispatcher
+    title: コマンドディスパッチャ以降
+  layers:
+    section: 001_protocol/x_protocol.md#X Protocol / X Plugin / X DevAPI の関係
+inside:
+  heading: 中はどうなっているか
+  flow:
+    heading: 主な流れ
+    hint: 再生すると、メッセージが送り手から受け手へ動きます。各段階に入ると、横にその段階の説明が出ます
+    section: 001_protocol/communication_flow.md#全体像
+    steps:
+      1. 接続確立: クライアントが X Protocol 用のポート (デフォルトで 33060) につなぐ。サーバーは、クライアントのメッセージを待たずに `ServerHello` の Notice を送る
+      2. capability ネゴシエーション (任意): capability は「この接続で何ができるか」を表す名前付きの設定値。クライアントは一覧を取り、必要なら変える (TLS への切り替えなど)。認証より前にだけ行える
+      3. 認証 (セッション確立): クライアントが認証メカニズムを選んで認証を始める。メカニズムによっては追加のデータを往復する。成功するとセッションができ、コマンドを送れるようになる
+      4. コマンドフェーズ: SQL 実行などのリクエストを送り、レスポンスを受け取ることを繰り返す
+      5. 終了: 接続の終了を送ると、サーバーはレスポンスを返してから TCP 接続を切る。セッションだけを閉じて、同じ接続で認証し直すこともできる
+    next:
+      step: 4. コマンドフェーズ
+      section: 001_protocol/communication_flow.md#SQL 実行の流れ
+      go: SQL 実行の流れを見る ▾
+      back: ▴ 1 つの接続の流れのコマンドフェーズに戻る
+  frame:
+    heading: フレームの形
+    section: 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
+    beside: 001_protocol/x_protocol.md#フレームの例
+details:
+  heading: 細部
+  sections:
+    - section: 001_protocol/communication_flow.md#SQL 実行の流れ
+      messages:
+        ColumnMetaData: 001_protocol/communication_flow.md#カラム定義の値
+        Row: 001_protocol/communication_flow.md#行データの値
+        ROWS_AFFECTED: 001_protocol/communication_flow.md#実行ステータスの Notice の値
+    - section: 001_protocol/communication_flow.md#メッセージのやり取りの規則
+    - section: 001_protocol/x_protocol.md#汎用データ型
+  classes:
+    heading: メッセージの構造
+    hint: 仕様書のクラス図をそのまま描いています
+    titles:
+      001_protocol/reference/message_spec.md#capability ネゴシエーション: capability ネゴシエーションのメッセージ
+      001_protocol/reference/message_spec.md#認証 (セッション確立): 認証のメッセージ
+      001_protocol/reference/message_spec.md#リザルトセットの構造: SQL 実行のレスポンスの構造
+      001_protocol/reference/message_spec.md#エラー (Mysqlx.Error): エラー (Mysqlx.Error)
+  notes:
+    section: 001_protocol/x_protocol.md#概要
+    heading: 補足 — X Protocol の概要
 sequences:
-  heading: メッセージの順
-  hint: 再生すると、封筒がカードの間を飛びます。分かれ道では、進む先のボタンを選びます
-  titles:
-    001_protocol/communication_flow.md#全体像: 全体像
-    001_protocol/communication_flow.md#SQL 実行の流れ: SQL 実行の流れ
-    001_protocol/communication_flow.md#メッセージのやり取りの規則: リクエストを続けて送るとき
-classes:
-  heading: メッセージの構造
-  hint: 仕様書のクラス図をそのまま描いています
-  titles:
-    001_protocol/x_protocol.md#汎用データ型: 汎用データ型 (Mysqlx.Datatypes)
-    001_protocol/reference/message_spec.md#capability ネゴシエーション: capability ネゴシエーション
-    001_protocol/reference/message_spec.md#認証 (セッション確立): 認証 (セッション確立)
-    001_protocol/reference/message_spec.md#セッションと接続の終了・リセット: セッションと接続の終了・リセット
-    001_protocol/reference/message_spec.md#Row: SQL 実行とリザルトセット
-    001_protocol/reference/message_spec.md#エラー (Mysqlx.Error): エラー (Mysqlx.Error)
-    001_protocol/communication_flow.md#メッセージのやり取りの規則: Notice
+  001_protocol/communication_flow.md#全体像: 1 つの接続の流れ
+  001_protocol/communication_flow.md#SQL 実行の流れ: SQL 実行の流れ
+  001_protocol/communication_flow.md#メッセージのやり取りの規則: リクエストを続けて送るとき
+unshown:
+  001_protocol/README.md#仕様: 仕様書の文書の一覧で、中身はほかの文書へのリンクだけのため
