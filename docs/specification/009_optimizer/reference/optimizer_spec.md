@@ -74,7 +74,10 @@
 - 等値検索の 1 回あたりの行数 (一意キーは 1。非一意キーは統計。統計がなければ行数をキー値の種類数で割り 2 未満は 2): [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L427-L498)
 - インデックス拡張 (既定で有効、キーのカラム数に主キーのカラムを含める)
   - [actual_key_parts](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L5466-L5471)、[sys_vars.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L211)
+- 範囲走査がより多くのカラムを使うときに、定数だけの等値検索を候補から外す: [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L584-L590)
 - 走査を考えない条件と、走査と等値検索のコストの比較: [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L1089-L1140)
+  - 条件は if / else if の 1 本の連なりで、最初に当てはまったもので決まる
+  - `FORCE INDEX` のある分岐 (1132〜1136 行) は、インデックスヒントを持たない MineSQL には当たらない
 - カバリングインデックスの判定とコスト: [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L149-L153)、[handler.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/handler.cc#L6120-L6139)
 
 ### コストモデル

@@ -203,7 +203,8 @@
   - MineSQL ではこの依頼先が内部セッション ([004_session/](../../004_session/README.md)) に直結する
 - MySQL では、この依頼はプラグイン向けの command service を通り、`COM_*` 層 (classic protocol と共通のコマンドの入口) に入る
   - X Plugin が使う `COM_*` は `COM_QUERY` (SQL ステートメント)、`COM_RESET_CONNECTION` (`Session.Reset` の `keep_open`)、`COM_INIT_DB` (デフォルトスキーマの切り替え)、`COM_STMT_PREPARE` / `EXECUTE` / `FETCH` / `CLOSE` (プロトコルのプリペアドステートメント、実装対象外) だけ
-  - command service は内部セッションをスレッドに結び付け、コールバック集を proxy の `Protocol` として設定する
+  - command service は内部セッションが有効かを確かめ、内部セッションに実行を渡す
+  - 内部セッションは自分をスレッドに結び付け、コールバック集を proxy の `Protocol` として設定する
     - その後、classic protocol と同じ `dispatch_command` を呼ぶ
 - コールバックは 3 群に分かれる
   - メタデータ: リザルトセットの開始、カラムごとの定義、メタデータの終了
@@ -213,6 +214,7 @@
 - 参照:
   - [sql_data_context.cc の execute / execute_sql](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/sql_data_context.cc#L541-L566)
   - [execute_server_command](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/sql_data_context.cc#L632-L658)
+  - [sql/command_service.cc の command_service_run_command](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/command_service.cc#L75-L85)
   - [include/mysql/service_command.h のコールバック集](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/include/mysql/service_command.h#L328-L387)
   - [sql/srv_session.cc の execute_command](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/srv_session.cc#L1120-L1189)
   - [sql/protocol_callback.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/protocol_callback.h#L27-L60)
