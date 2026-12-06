@@ -1,10 +1,10 @@
 module github.com/ren-yamanashi/minesql
 
-go 1.25.5
+go 1.27.4
 
 require (
-	github.com/stretchr/testify v1.11.1
 	github.com/ncw/directio v1.0.5
+	github.com/stretchr/testify v1.11.1
 )
 
 require (

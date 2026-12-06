@@ -1,0 +1,5 @@
+{
+  "name": "@minesql/server",
+  "private": true,
+  "type": "module"
+}

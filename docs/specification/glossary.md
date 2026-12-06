@@ -2,7 +2,7 @@
 
 `docs/specification/` 配下の仕様書で使う語を統一するための辞書。仕様書ではこの表の「採用する語」を使い、「使わない言い換え」は使わない。新しい語を導入するときはこの表に追加する
 
-- 語の表記は `docs/architecture/` (参照実装の文書) に合わせる。英語のまま使う語 (Read View、extent、segment、Pin など) はそのまま採用し、MySQL の日本語マニュアルの訳語は「使わない言い換え」に置く
+- 語の表記は `packages/server/docs/architecture/` (参照実装の文書) に合わせる。英語のまま使う語 (Read View、extent、segment、Pin など) はそのまま採用し、MySQL の日本語マニュアルの訳語は「使わない言い換え」に置く
 - 英語のまま使う語は、初出時に括弧で意味を添えてよい (例: Affected Rows (影響を受けた行数))
 - メッセージ名 (`StmtExecute`、`ColumnMetaData` など) と `.proto` 上の識別子は訳さず、バッククォートで書く
 

@@ -14,7 +14,7 @@
 - Redo ログは、トランザクションの変更内容を記録する追記専用のシーケンシャルログ
 - ダーティーページがディスクへフラッシュされる前に、対応する Redo ログを必ずディスクへ書き出す (Write-Ahead Logging)
   - WAL 原則はディスクへの永続化順序の制約であり、メモリ上の操作順序とは独立。バッファ上のページ変更を先に行ってから対応する Redo レコードをログバッファへ追記してもよい (詳細は[書き込みフロー](#書き込みフロー))
-  - 詳細: [Durability を実現するためのアルゴリズム](../../../about/durability.md)
+  - 詳細: [Durability を実現するためのアルゴリズム](../../../../../../docs/algorithms/durability.md)
 
 ## データ構造
 
@@ -67,7 +67,7 @@
   - 設計背景: [ADR: Redo ログのページ変更記録方式](../../../adr/0001.Redoログのページ変更記録方式.md)
 
 | offset | バイト数 | 項目 | 説明 |
-| 0 | 4 | [LSN](../../../about/durability.md#log-sequence-number-lsn) | このレコードの LSN |
+| 0 | 4 | [LSN](../../../../../../docs/algorithms/durability.md#log-sequence-number-lsn) | このレコードの LSN |
 | 4 | 4 | TrxId | 変更を行ったトランザクション ID |
 | 8 | 1 | レコード種別 | 操作種別 (ページ変更, COMMIT, ROLLBACK, mini-transaction 開始, mini-transaction 終了, ファイル削除) |
 | 9 | 8 | PageId | 変更対象ページの PageId |

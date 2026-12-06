@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+
+catalogs:
+  toolchain:
+    vite-plus: ^1.9.0

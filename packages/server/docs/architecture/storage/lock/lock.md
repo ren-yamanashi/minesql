@@ -13,7 +13,7 @@
   - Exclusive ロック: 書き込み用のロックで、1 つのトランザクションしか取得できない
 - 読み取りは MVCC によってロックを取得せずに行い、書き込み競合制御にのみロックを使用する
 - ロックの保持期間は Strict 2 Phase Lock (Strict 2PL) のルールに従い、トランザクションが COMMIT/ROLLBACK するまで保持する
-  - 詳細: [Strict Two-Phase Locking](../../../about/isolation.md#cascading-abort-を防止するための-strict-two-phase-locking)
+  - 詳細: [Strict Two-Phase Locking](../../../../../../docs/algorithms/isolation.md#cascading-abort-を防止するための-strict-two-phase-locking)
 
 ### ロックの競合
 

@@ -10,3 +10,4 @@ coverage.*
 .DS_Store
 memo.md
 __legacy/
+node_modules/

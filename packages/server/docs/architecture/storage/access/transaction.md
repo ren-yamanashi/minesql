@@ -2,8 +2,8 @@
 
 ## 参考文献
 
-- [Isolation (分離レベル)](../../../about/isolation.md)
-- [Durability (永続性)](../../../about/durability.md)
+- [Isolation (分離レベル)](../../../../../../docs/algorithms/isolation.md)
+- [Durability (永続性)](../../../../../../docs/algorithms/durability.md)
 
 ## 概要
 
@@ -42,7 +42,7 @@ stateDiagram-v2
 4. INSERT 用の Undo ログレコードを破棄する
 5. アクティブトランザクション一覧から当該トランザクションを Inactive 状態へ遷移させる
 
-ステップ 2 のフラッシュ完了時点で、当該トランザクションの変更内容がディスクに永続化される ([Durability](../../../about/durability.md) の保証境界)
+ステップ 2 のフラッシュ完了時点で、当該トランザクションの変更内容がディスクに永続化される ([Durability](../../../../../../docs/algorithms/durability.md) の保証境界)
 
 INSERT 用 Undo ログを即時破棄できる根拠は[MVCC: Undo ログの寿命](./mvcc.md#undo-ログの寿命)を参照
 
@@ -108,7 +108,7 @@ Undo 逆適用の前ではなく後に Rollback レコードを書く理由は�
 
 - ReadView はトランザクション自身が直接保持する状態の一部
   - 「アクティブトランザクション一覧」とは別物。アクティブ一覧は ID の集合を扱うのに対して、ReadView は当該トランザクション固有のスナップショット
-- 作成タイミングは [REPEATABLE READ](../../../about/isolation.md) の仕様に従い、トランザクション内で最初の Consistent Read が実行された時点
+- 作成タイミングは [REPEATABLE READ](../../../../../../docs/algorithms/isolation.md) の仕様に従い、トランザクション内で最初の Consistent Read が実行された時点
   - 一度作成された ReadView は、当該トランザクションが Inactive へ遷移するまで使い回される
 - 作成時点で「自分以外のアクティブなトランザクション ID の集合」と「次に払い出されるトランザクション ID」をスナップショットとして記録する
 - ReadView の構造や可視性判定アルゴリズムの詳細は [MVCC](./mvcc.md) を参照
@@ -121,7 +121,7 @@ Undo 逆適用の前ではなく後に Rollback レコードを書く理由は�
 
 | コンポーネント | トランザクションとの関わり |
 | --- | --- |
-| [ロック](../lock/lock.md) | 書き込み操作で行ロックを取得し、COMMIT または ROLLBACK のタイミングで一括解放する ([Strict 2PL](../../../about/isolation.md#cascading-abort-を防止するための-strict-two-phase-locking))。ロックマネージャへの参照はトランザクションが保持し、書き込み経路に提供する |
+| [ロック](../lock/lock.md) | 書き込み操作で行ロックを取得し、COMMIT または ROLLBACK のタイミングで一括解放する ([Strict 2PL](../../../../../../docs/algorithms/isolation.md#cascading-abort-を防止するための-strict-two-phase-locking))。ロックマネージャへの参照はトランザクションが保持し、書き込み経路に提供する |
 | [Redo ログ](../log/redo.md) | データ変更ごとに Redo レコードを追加。COMMIT 時にフラッシュして永続化を保証する。Redo ログへの参照はトランザクションが保持し、mini-transaction の払い出し時に組み込む |
 | [Undo ログ](../log/undo.md) | データ変更前の状態を Undo レコードとして記録。ROLLBACK 時の元の状態への復元、および MVCC のバージョンチェーンの構築に使用する。Undo ログへの参照はトランザクションが保持し、書き込み経路の旧バージョン記録で利用する |
 | [MVCC](./mvcc.md) | ReadView を介した可視性判定により、書き込み中のトランザクションを待たずに過去の一貫したスナップショットを読める |
