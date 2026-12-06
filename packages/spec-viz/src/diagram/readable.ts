@@ -17,18 +17,21 @@ export interface Box {
 /**
  * The viewport that shows a diagram (`bounds`) in a pane `paneWidth` wide at the readable zoom, from its top (below
  * `padding`) and centered across, when the fitted viewport (`fitted`) is smaller than that; undefined when the fitted
- * one is readable. The rest of the diagram is reached by panning.
+ * one is readable. With `fromLeft`, a diagram wider than the pane is shown from its left (after `padding`) instead.
+ * The rest of the diagram is reached by panning.
  */
 export function readableViewport(
   fitted: Viewport,
   bounds: Box,
   paneWidth: number,
   padding: number,
+  fromLeft = false,
 ): Viewport | undefined {
   if (fitted.zoom >= readableZoom) return undefined;
   const zoom = readableZoom;
+  const left = fromLeft && bounds.width * zoom > paneWidth;
   return {
-    x: (paneWidth - bounds.width * zoom) / 2 - bounds.x * zoom,
+    x: (left ? padding : (paneWidth - bounds.width * zoom) / 2) - bounds.x * zoom,
     y: padding - bounds.y * zoom,
     zoom,
   };

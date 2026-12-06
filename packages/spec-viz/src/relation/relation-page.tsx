@@ -23,7 +23,7 @@ export function RelationPage({ relation, onOpenOverview }: { relation: RelationC
         <p className="relation-purpose">{parts.purpose}</p>
         <Why why={parts.why} />
         <Part id="relation-journey" heading={parts.journey.heading}>
-          <div className="relation-journey">
+          <div className="relation-journey beside">
             <figure className="relation-map">
               <JourneyMap viewId={parts.journey.mapView} label={parts.journey.map} onOpen={onOpenOverview} />
               <figcaption>{parts.journey.map}</figcaption>

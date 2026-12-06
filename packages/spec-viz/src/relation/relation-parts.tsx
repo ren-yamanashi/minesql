@@ -46,7 +46,7 @@ export function Frame({ frame }: { frame: RelationParts["inside"]["frame"] }) {
     <div className="relation-part-section" id={frame.anchor}>
       <h3 className="relation-section-heading">{frame.heading}</h3>
       <SpecBlocks blocks={frame.before} level={3} />
-      <div className="relation-frame">
+      <div className="relation-frame beside">
         {frame.band && (
           <div className="relation-frame-band">
             <Band

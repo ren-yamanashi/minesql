@@ -5,6 +5,7 @@ import "./styles/colors.css";
 import "./styles/base.css";
 import "./styles/viewport.css";
 import "./styles/chrome.css";
+import "./styles/beside.css";
 import "./styles/page.css";
 import "./styles/layouts.css";
 import "./styles/flows.css";

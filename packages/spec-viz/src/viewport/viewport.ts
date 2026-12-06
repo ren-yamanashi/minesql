@@ -5,7 +5,8 @@ export type Viewport = "narrow" | "medium" | "wide";
 
 /**
  * The width (CSS px) at which each range starts; `narrow` starts at 0. The `@media` of the CSS use these widths
- * (src/styles/viewport.css for the tokens, src/styles/chrome.css for the frame).
+ * (src/styles/viewport.css for the tokens, src/styles/chrome.css for the frame, src/styles/beside.css for the parts
+ * laid side by side).
  */
 export const viewportStarts = { medium: 640, wide: 1024 } as const;
 

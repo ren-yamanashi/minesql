@@ -45,11 +45,12 @@
   font-size: 12.5px;
 }
 
-/* The specification's text, as it writes it. */
+/* The specification's text, as it writes it. A long word (a URL) breaks rather than widen the page. */
 .spec-blocks {
   color: var(--text-secondary);
   font-size: 14.5px;
   line-height: 1.8;
+  overflow-wrap: break-word;
 }
 
 .spec-blocks > :first-child {
@@ -148,10 +149,8 @@
 
 /* Where the relation is: the overview drawn small, beside the layers of the protocol. */
 .relation-journey {
-  display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
+  --beside-columns: 300px minmax(0, 1fr);
+  --beside-gap: 24px;
 }
 
 .relation-journey > .relation-part-section {
@@ -200,10 +199,7 @@
 
 /* The frame: the band of its fields beside an example. */
 .relation-frame {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 20px;
-  align-items: start;
+  --beside-columns: minmax(0, 3fr) minmax(0, 2fr);
   margin: 8px 0;
 }
 

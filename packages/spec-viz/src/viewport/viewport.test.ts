@@ -4,8 +4,8 @@ import { type Viewport, viewportAt, viewportStarts } from "./viewport.ts";
 
 const stylesDir = new URL("../styles/", import.meta.url);
 
-/** The files that may switch the layout with the screen's width: the tokens, and the frame of the page. */
-const widthSwitches = ["viewport.css", "chrome.css"];
+/** The files that may switch the layout with the screen's width: the tokens, the frame of the page, and the parts laid side by side. */
+const widthSwitches = ["viewport.css", "chrome.css", "beside.css"];
 /** The files of the tokens, where the sizes are written in px. */
 const tokenFiles = ["base.css", "colors.css", "viewport.css"];
 /** The most px values each other style sheet may write; the sizes added since are tokens. */
@@ -14,8 +14,8 @@ const pxCeilings: Record<string, number> = {
   "flows.css": 37,
   "layouts.css": 30,
   "page.css": 18,
-  "relation.css": 59,
-  "stage.css": 69,
+  "relation.css": 58,
+  "stage.css": 68,
   "tooltip.css": 13,
   "transition.css": 0,
 };
@@ -63,7 +63,7 @@ describe("viewportAt", () => {
 });
 
 describe("the @media of the screen's width", () => {
-  it("are written only in the switch of the tokens and the CSS of the frame", () => {
+  it("are written only in the switch of the tokens, the CSS of the frame and the parts laid side by side", () => {
     // GIVEN
     const sheets = styleSheets().filter(({ file }) => !widthSwitches.includes(file));
 

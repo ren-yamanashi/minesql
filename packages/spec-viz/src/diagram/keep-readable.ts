@@ -6,12 +6,19 @@ type DiagramApi = Parameters<NonNullable<ReactLikeC4Props["onInitialized"]>>[0][
 
 /**
  * Shows the diagram at the readable zoom (see readableViewport) now, and again each time LikeC4 fits it to the pane
- * anew: after the pane changes its size or is double-clicked. Returns the function that stops it.
+ * anew: after the pane changes its size or is double-clicked. `fromLeft` tells, each time, whether a diagram wider than
+ * the pane is shown from its left. Returns the function that stops it.
  */
-export function keepReadable(diagram: DiagramApi, xyflow: XYFlow, pane: HTMLElement, padding: number): () => void {
+export function keepReadable(
+  diagram: DiagramApi,
+  xyflow: XYFlow,
+  pane: HTMLElement,
+  padding: number,
+  fromLeft: () => boolean,
+): () => void {
   const show = () => {
     const bounds = xyflow.getNodesBounds(xyflow.getNodes());
-    const readable = readableViewport(xyflow.getViewport(), bounds, pane.clientWidth, padding);
+    const readable = readableViewport(xyflow.getViewport(), bounds, pane.clientWidth, padding, fromLeft());
     if (readable) void xyflow.setViewport(readable);
   };
   show();
