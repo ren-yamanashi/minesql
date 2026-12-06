@@ -19,7 +19,7 @@ describe("storageParts", () => {
 });
 
 describe("partDescription", () => {
-  it("returns the lines before the list of documents, links as text and nesting kept", () => {
+  it("returns the paragraphs and bullet lists before the list of documents as Markdown, nesting kept", () => {
     const readme = [
       "# 起動",
       "## 仕様",
@@ -32,10 +32,10 @@ describe("partDescription", () => {
       "1. 論理モデル: [recovery.md](./recovery.md)",
       "   - 対応: [x](./x.md)",
     ].join("\n");
-    expect(partDescription(readme)).toEqual(["起動の手順を書く (redo を参照)", "- 起動: 判定する", "  - 直す"]);
+    expect(partDescription(readme)).toBe("起動の手順を書く (redo を参照)\n- 起動: 判定する\n  - 直す");
   });
 
   it("returns nothing when the section starts with the list of documents", () => {
-    expect(partDescription("# 境界\n## 仕様\n\n1. 論理モデル: [a.md](./a.md)")).toEqual([]);
+    expect(partDescription("# 境界\n## 仕様\n\n1. 論理モデル: [a.md](./a.md)")).toBe("");
   });
 });

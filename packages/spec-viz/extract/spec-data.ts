@@ -1,43 +1,51 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { componentDiagram } from "./components.ts";
-import { sectionLines } from "./markdown.ts";
-import { type ModuleEntry, moduleEntries, overview } from "./overview.ts";
+import { componentSection } from "./components.ts";
+import { parseFlowchart } from "./flowchart.ts";
+import { findByLabel } from "./labels.ts";
+import { moduleEntries, overviewSource } from "./overview.ts";
 import { partDescription, storageParts } from "./storage.ts";
-import type { ModuleView, SpecData } from "./types.ts";
+import type { ModuleEntry, ModuleSpec, SpecData } from "./types.ts";
 
-/** The storage engine has no diagram of its own: its view lists the parts of its README. */
+/** The storage engine has no diagram of its own: its parts are the parts its README lists. */
 const storageDir = "011_storage";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
-/** The diagram data of the specification at `specRoot` (docs/specification). */
-export function specData(specRoot: string): SpecData {
+/** What the site draws from the specification at `specRoot` (docs/specification). */
+export async function specData(specRoot: string): Promise<SpecData> {
   const readme = read(join(specRoot, "README.md"));
   const entries = moduleEntries(readme);
-  const { diagram, modulesByNode } = overview(readme, entries);
-  const modules: Record<string, ModuleView> = {};
-  for (const [nodeId, entry] of modulesByNode) {
-    const view = moduleView(specRoot, entry, entries);
-    if (view) modules[nodeId] = view;
+  const overview = await parseFlowchart(overviewSource(readme));
+  const overviewNodes = [...overview.subgraphs, ...overview.vertices];
+  const modules: ModuleSpec[] = [];
+  for (const entry of entries) {
+    const node = overviewNodes.find((candidate) => findByLabel([entry], candidate.label));
+    if (!node || !entry.dir || !existsSync(join(specRoot, entry.dir))) continue;
+    const module = await moduleSpec(specRoot, entry, entry.dir);
+    if (module) modules.push({ ...module, overviewId: node.id });
   }
-  return { overview: diagram, modules };
+  return { entries, overview, modules };
 }
 
-function moduleView(specRoot: string, entry: ModuleEntry, entries: ModuleEntry[]): ModuleView | undefined {
-  const { dir } = entry;
-  if (!dir || !existsSync(join(specRoot, dir))) return undefined;
-  if (dir === storageDir) return storageView(specRoot, entry);
+async function moduleSpec(
+  specRoot: string,
+  entry: ModuleEntry,
+  dir: string,
+): Promise<Omit<ModuleSpec, "overviewId"> | undefined> {
+  const slug = dir.replace(/^\d+_/, "");
+  if (dir === storageDir) return { entry, slug, ...storage(specRoot) };
   for (const document of moduleDocuments(join(specRoot, dir))) {
-    const section = sectionLines(read(join(specRoot, dir, document)), "構成要素");
-    if (section) {
-      return {
-        name: entry.name,
-        dir,
-        sources: [`${dir}/${document}`],
-        diagram: componentDiagram(section, entries),
-      };
-    }
+    const components = componentSection(read(join(specRoot, dir, document)));
+    if (!components) continue;
+    const flowchart = components.mermaid ? await parseFlowchart(components.mermaid) : undefined;
+    return {
+      entry,
+      slug,
+      sources: [`${dir}/${document}`],
+      parts: components.parts,
+      ...(flowchart ? { flowchart } : {}),
+    };
   }
   return undefined;
 }
@@ -56,22 +64,13 @@ export function moduleDocuments(dir: string): string[] {
   return [...ordered, ...files.filter((file) => !ordered.includes(file)).sort()];
 }
 
-function storageView(specRoot: string, entry: ModuleEntry): ModuleView {
+function storage(specRoot: string): Pick<ModuleSpec, "sources" | "parts"> {
   const parts = storageParts(read(join(specRoot, storageDir, "README.md")));
   return {
-    name: entry.name,
-    dir: storageDir,
     sources: [`${storageDir}/README.md`, ...parts.map((part) => `${storageDir}/${part.dir}/README.md`)],
-    diagram: {
-      nodes: parts.map((part) => {
-        const partReadme = join(specRoot, storageDir, part.dir, "README.md");
-        return {
-          id: part.dir,
-          label: part.name,
-          kind: "node",
-          description: existsSync(partReadme) ? partDescription(read(partReadme)) : [],
-        };
-      }),
-    },
+    parts: parts.map((part) => {
+      const partReadme = join(specRoot, storageDir, part.dir, "README.md");
+      return { name: part.name, description: existsSync(partReadme) ? partDescription(read(partReadme)) : "" };
+    }),
   };
 }

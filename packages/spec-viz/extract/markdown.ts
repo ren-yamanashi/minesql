@@ -1,49 +1,33 @@
-const fence = /^\s*```/;
-const closingFence = /^\s*```\s*$/;
+import type { List, ListItem, PhrasingContent, Root, RootContent, TableCell } from "mdast";
+import { fromMarkdown } from "mdast-util-from-markdown";
+import { gfmFromMarkdown } from "mdast-util-gfm";
+import { gfm } from "micromark-extension-gfm";
 
-/**
- * The lines of the section that starts with the heading `## <title>`, up to the next heading of level 2 or higher.
- * Headings inside code fences are not headings.
- */
-export function sectionLines(markdown: string, title: string): string[] | undefined {
-  const lines = markdown.split("\n");
-  let inFence = false;
-  let start: number | undefined;
-  for (const [index, line] of lines.entries()) {
-    if (fence.test(line)) inFence = !inFence;
-    if (inFence || !/^#{1,2} /.test(line)) continue;
-    if (start !== undefined) return lines.slice(start, index);
-    if (line.replace(/^## /, "").trim() === title) start = index + 1;
-  }
-  return start === undefined ? undefined : lines.slice(start);
+/** The Markdown syntax tree, with the GitHub extensions the specification uses (tables). */
+export function parseMarkdown(markdown: string): Root {
+  return fromMarkdown(markdown, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
 }
 
-/** The lines before the first subsection (`### `) of a section. */
-export function beforeSubsections(lines: string[]): string[] {
-  let inFence = false;
-  for (const [index, line] of lines.entries()) {
-    if (fence.test(line)) inFence = !inFence;
-    if (!inFence && line.startsWith("### ")) return lines.slice(0, index);
-  }
-  return lines;
+/** The nodes after the heading `## <title>`, up to the next heading of level 2 or higher. */
+export function section(root: Root, title: string): RootContent[] | undefined {
+  const start = root.children.findIndex(
+    (node) => node.type === "heading" && node.depth === 2 && inlineMarkdown(node.children) === title,
+  );
+  if (start === -1) return undefined;
+  const rest = root.children.slice(start + 1);
+  const end = rest.findIndex((node) => node.type === "heading" && node.depth <= 2);
+  return end === -1 ? rest : rest.slice(0, end);
 }
 
-/** The contents of the ```mermaid blocks in the lines. */
-export function mermaidBlocks(lines: string[]): string[] {
-  const blocks: string[] = [];
-  let current: string[] | undefined;
-  let inOtherFence = false;
-  for (const line of lines) {
-    if (current) {
-      if (fence.test(line)) {
-        blocks.push(current.join("\n"));
-        current = undefined;
-      } else current.push(line);
-    } else if (inOtherFence) inOtherFence = !closingFence.test(line);
-    else if (/^\s*```mermaid\s*$/.test(line)) current = [];
-    else inOtherFence = fence.test(line);
-  }
-  return blocks;
+/** The nodes before the first subsection (`###`) of a section. */
+export function beforeSubsections(nodes: RootContent[]): RootContent[] {
+  const end = nodes.findIndex((node) => node.type === "heading" && node.depth === 3);
+  return end === -1 ? nodes : nodes.slice(0, end);
+}
+
+/** The sources of the ```mermaid blocks. */
+export function mermaidBlocks(nodes: RootContent[]): string[] {
+  return nodes.flatMap((node) => (node.type === "code" && node.lang === "mermaid" ? [node.value] : []));
 }
 
 export interface NamedItem {
@@ -51,31 +35,51 @@ export interface NamedItem {
   description: string;
 }
 
-/** The top-level list items of the form `- name: description` (outside code fences). */
-export function topLevelItems(lines: string[]): NamedItem[] {
-  const items: NamedItem[] = [];
-  let inFence = false;
-  for (const line of lines) {
-    if (fence.test(line)) inFence = !inFence;
-    const match = inFence ? null : /^- (.+?): (.+)$/.exec(line);
-    if (match?.[1] && match[2]) items.push({ name: match[1].trim(), description: inlineText(match[2].trim()) });
+/**
+ * The items of the top-level bullet lists whose text has the form `name: description` (split at the first colon).
+ * Nested items are not read.
+ */
+export function topLevelItems(nodes: RootContent[]): NamedItem[] {
+  return nodes
+    .filter((node): node is List => node.type === "list" && !node.ordered)
+    .flatMap((list) => list.children)
+    .flatMap((item) => {
+      const match = /^(.+?): (.+)$/s.exec(itemText(item));
+      return match?.[1] && match[2] ? [{ name: match[1].trim(), description: match[2].trim() }] : [];
+    });
+}
+
+/** The text of the first paragraph of a list item. */
+export function itemText(item: ListItem): string {
+  const paragraph = item.children[0];
+  return paragraph?.type === "paragraph" ? inlineMarkdown(paragraph.children) : "";
+}
+
+/**
+ * Inline content as Markdown that reads on its own in a tooltip: links become their text, code spans keep their
+ * backticks and line breaks (`<br/>`) become newlines.
+ */
+export function inlineMarkdown(nodes: PhrasingContent[]): string {
+  return nodes.map(inlineNode).join("");
+}
+
+function inlineNode(node: PhrasingContent): string {
+  switch (node.type) {
+    case "text":
+      return node.value;
+    case "inlineCode":
+      return `\`${node.value}\``;
+    case "html":
+      return /^<br\s*\/?>$/i.test(node.value) ? "\n" : node.value;
+    case "break":
+      return "\n";
+    default:
+      return "children" in node ? inlineMarkdown(node.children) : "";
   }
-  return items;
 }
 
-/** Markdown links replaced by their text, so that the text reads on its own in a tooltip. */
-export function inlineText(text: string): string {
-  return text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
-}
-
-/** The cells of the rows of the first table in the lines (header and separator excluded). */
-export function tableRows(lines: string[]): string[][] {
-  const rows = lines.filter((line) => line.trimStart().startsWith("|"));
-  return rows.slice(2).map((row) =>
-    row
-      .trim()
-      .replace(/^\||\|$/g, "")
-      .split("|")
-      .map((cell) => cell.trim()),
-  );
+/** The body rows of the first table among the nodes (the header row excluded). */
+export function tableRows(nodes: RootContent[]): TableCell[][] {
+  const table = nodes.find((node) => node.type === "table");
+  return table ? table.children.slice(1).map((row) => row.children) : [];
 }

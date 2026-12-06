@@ -8,20 +8,35 @@ catalogs:
     typescript: ^7.0.2
     vite-plus: ^1.9.0
 
-  # Vize: the Vue compiler, its Vite+ integration and lint rules (released together)
-  vize:
-    "@vizejs/vite-plugin": 0.843.0
-    oxlint-plugin-vize: 0.843.0
-    vize: 0.843.0
+  react:
+    "@types/react": ^19.3.3
+    "@types/react-dom": ^19.3.0
+    "@vitejs/plugin-react": ^6.3.1
+    react: ^19.3.1
+    react-dom: ^19.3.1
 
-  vue:
-    vue: ^3.5.47
+  # packages/spec-viz: the documentation site (Ox Content) and its C4 diagrams (LikeC4)
+  site:
+    "@ox-content/vite-plugin-react": 3.10.2
+    likec4: 1.61.1
 
-  # packages/spec-viz renders the specification's mermaid diagrams
-  diagram:
+  # packages/spec-viz reads the specification's Markdown and its mermaid flowcharts at build time
+  specification:
+    "@types/jsdom": ^30.0.0
+    "@types/mdast": ^4.0.4
+    jsdom: ^31.0.1
+    mdast-util-from-markdown: ^2.1.0
+    mdast-util-gfm: ^3.1.0
     mermaid: ^12.4.1
+    micromark-extension-gfm: ^3.0.0
 
 # Packages allowed to run install scripts (pnpm 11+ requires an explicit allowlist)
 allowBuilds:
-  "@vizejs/native": true
-  vize: true
+  # Transitive via @mermaid-js/mermaid-cli (an Ox Content dependency): the site renders no mermaid with it, so the
+  # browser download of puppeteer's install script is not needed
+  puppeteer: false
+
+# likec4 ships agent skills; the site uses only its Vite plugin and React components
+permissions:
+  likec4:
+    skills: false

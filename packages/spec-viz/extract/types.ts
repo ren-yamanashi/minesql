@@ -1,33 +1,71 @@
-/** A node or a subgraph of a diagram, with the text its ❔ shows. */
-export interface DiagramNode {
-  /** The mermaid id, or a generated one when the diagram has no mermaid. */
+/** How a vertex is drawn: `[( )]` is a cylinder, `{ }` a decision, everything else a box. */
+export type FlowShape = "box" | "cylinder" | "diamond";
+
+export interface FlowVertex {
   id: string;
-  /** The label as written in the specification (may contain `<br/>`). */
+  /** The label as written, line breaks as `<br>`. */
   label: string;
-  kind: "node" | "cluster";
-  /** Lines of the explanation taken from the specification; empty when the specification has none for this node. */
-  description: string[];
+  shape: FlowShape;
 }
 
-export interface Diagram {
-  /** The mermaid source; undefined when the specification has only a list of the parts (no relations). */
-  mermaid?: string;
-  nodes: DiagramNode[];
+export interface FlowEdge {
+  from: string;
+  to: string;
+  label?: string;
 }
 
-/** The second level: the parts of one module. */
-export interface ModuleView {
-  /** The module's name in the module table of the specification's README. */
+export interface FlowSubgraph {
+  id: string;
+  label: string;
+  /** The ids of the vertices and subgraphs directly inside it. */
+  members: string[];
+}
+
+/** The direction of a flowchart (`TD` is `TB`). */
+export type FlowDirection = "TB" | "BT" | "LR" | "RL";
+
+/** A mermaid flowchart of the specification. */
+export interface Flowchart {
+  direction: FlowDirection;
+  vertices: FlowVertex[];
+  edges: FlowEdge[];
+  subgraphs: FlowSubgraph[];
+}
+
+/** A row of the module table of the specification's README. */
+export interface ModuleEntry {
   name: string;
-  /** The module's directory, relative to docs/specification (e.g. `002_connection`). */
-  dir: string;
+  /** The 役割 cell, as Markdown (`<br/>` as newlines). */
+  description: string;
+  /** The directory the 仕様 cell names, by a link (`[002_connection/](…)`) or as code (`` `009_optimizer/` ``). */
+  dir: string | undefined;
+}
+
+/** A part of a module, with what the specification says about it. */
+export interface Part {
+  name: string;
+  /** Markdown. */
+  description: string;
+}
+
+/** A module the overview shows, with its parts. */
+export interface ModuleSpec {
+  entry: ModuleEntry;
+  /** The page's path segment, the directory without its number (`002_connection` → `connection`). */
+  slug: string;
+  /** The id of the overview's vertex or subgraph that stands for the module. */
+  overviewId: string;
   /** The documents the parts are taken from, relative to docs/specification. */
   sources: string[];
-  diagram: Diagram;
+  /** The parts listed in the documents (the 構成要素 list, or the storage engine's parts). */
+  parts: Part[];
+  /** The diagram of the parts; undefined when the specification lists the parts without one. */
+  flowchart?: Flowchart;
 }
 
 export interface SpecData {
-  overview: Diagram;
-  /** Module views keyed by the id of the overview node they open from. */
-  modules: Record<string, ModuleView>;
+  entries: ModuleEntry[];
+  overview: Flowchart;
+  /** In the order of the module table. */
+  modules: ModuleSpec[];
 }

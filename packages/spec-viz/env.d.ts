@@ -1,6 +1,7 @@
 /// <reference types="vite-plus/client" />
+/// <reference types="likec4/vite-plugin-modules" />
 
-declare module "virtual:spec-data" {
-  const data: import("./extract/types.ts").SpecData;
-  export default data;
+declare module "virtual:spec-pages" {
+  const pages: import("./site/pages.ts").SitePage[];
+  export default pages;
 }

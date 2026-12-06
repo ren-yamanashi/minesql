@@ -1,0 +1,146 @@
+import type { FlowDirection } from "../extract/types.ts";
+import { parentOf } from "./elements.ts";
+import { titleSize } from "./title-size.ts";
+import type { C4Element, C4Model, C4Relation, C4View, ViewInclude } from "./types.ts";
+
+// Elements are the smallest size (180x100) with the default title size, so that a whole diagram fits the screen at a
+// zoom where its text is readable; an element whose title needs more room is larger (title-size.ts).
+const specification = `specification {
+  element actor {
+    style {
+      shape person
+      color slate
+      size xsmall
+      textSize medium
+    }
+  }
+  element system {
+    style {
+      color slate
+      opacity 6%
+    }
+  }
+  element container {
+    style {
+      size xsmall
+      textSize medium
+    }
+  }
+  element component {
+    style {
+      size xsmall
+      textSize medium
+    }
+  }
+  element grouping {
+    style {
+      color gray
+      border dashed
+      opacity 4%
+    }
+  }
+  element external {
+    style {
+      color gray
+      size xsmall
+      textSize medium
+    }
+  }
+`;
+
+/** The kinds drawn as a box of the kind's size: the others are drawn around their children. */
+const boxed = new Set<C4Element["kind"]>(["actor", "container", "component", "external"]);
+
+const layoutDirections: Record<FlowDirection, string> = {
+  TB: "TopBottom",
+  BT: "BottomTop",
+  LR: "LeftRight",
+  RL: "RightLeft",
+};
+
+/** The model as LikeC4 DSL. */
+export function printDsl(model: C4Model): string {
+  const tags = model.views.map((view) => view.tag);
+  return [
+    specification,
+    ...Object.entries(model.colors).map(([name, hex]) => `  color ${name} ${hex}`),
+    ...tags.map((tag) => `  tag ${tag}`),
+    "}",
+    "",
+    "model {",
+    ...printElements(model.elements, undefined, 1),
+    ...model.relations.map((relation) => `  ${printRelation(relation)}`),
+    "}",
+    "",
+    "views {",
+    ...model.views.flatMap((view) => printView(view, model.relations)),
+    "}",
+    "",
+  ].join("\n");
+}
+
+function printElements(elements: C4Element[], parent: string | undefined, depth: number): string[] {
+  return elements
+    .filter((element) => parentOf(element.fqn) === parent)
+    .flatMap((element) => {
+      const pad = "  ".repeat(depth);
+      const id = element.fqn.slice(parent ? parent.length + 1 : 0);
+      const size = boxed.has(element.kind) ? titleSize(element.title) : "xsmall";
+      const style = [
+        ...(element.color ? [`color ${element.color}`] : []),
+        ...(size === "xsmall" ? [] : [`size ${size}`]),
+        ...(element.shape ? [`shape ${element.shape}`] : []),
+      ];
+      const body = [
+        ...(element.description ? [`description ${markdown(element.description)}`] : []),
+        ...(style.length > 0 ? ["style {", ...style.map((line) => `  ${line}`), "}"] : []),
+      ].map((line) => `${pad}  ${line}`);
+      const children = printElements(elements, element.fqn, depth + 1);
+      return [`${pad}${id} = ${element.kind} ${quote(element.title)} {`, ...body, ...children, `${pad}}`];
+    });
+}
+
+function printRelation(relation: C4Relation): string {
+  const title = relation.title === undefined ? "" : ` ${quote(relation.title)}`;
+  return `${relation.source} -> ${relation.target}${title} { #${relation.tag} }`;
+}
+
+function printView(view: C4View, relations: C4Relation[]): string[] {
+  const head = view.of ? `view ${view.id} of ${view.of} {` : `view ${view.id} {`;
+  const pairs = relations
+    .filter((relation) => relation.tag === view.tag)
+    .map((relation) => `${relation.source} -> ${relation.target}`);
+  const repeated = [...new Set(pairs.filter((pair, index) => pairs.indexOf(pair) !== index))];
+  return [
+    `  ${head}`,
+    `    title ${quote(view.title)}`,
+    // The separations (between ranks, between nodes) are narrower than LikeC4's defaults, so that a whole diagram fits
+    // the screen at a zoom where its labels are readable.
+    `    autoLayout ${layoutDirections[view.direction]} 40 30`,
+    ...view.include.map((entry) => `    include ${printInclude(entry)}`),
+    // LikeC4 merges the relations between the same two elements into one edge titled `[...]`.
+    ...repeated.map((pair) => `    include ${pair} with { multiple true }`),
+    // Each view shows the relations of its own diagram only: without this, a relation of another view whose ends are
+    // inside the visible elements would be drawn as a relation derived from it.
+    `    exclude * -> * where tag is not #${view.tag}`,
+    "  }",
+  ];
+}
+
+function printInclude(entry: ViewInclude): string {
+  const overrides = [
+    ...(entry.title === undefined ? [] : [`title ${quote(entry.title)}`, `size ${titleSize(entry.title)}`]),
+    ...(entry.description === undefined ? [] : [`description ${markdown(entry.description)}`]),
+  ];
+  return overrides.length === 0 ? entry.fqn : `${entry.fqn} with { ${overrides.join(" ")} }`;
+}
+
+function quote(text: string): string {
+  return `'${text.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, " ")}'`;
+}
+
+/** A Markdown string (triple quotes): code spans of the specification stay code spans in the details. */
+function markdown(text: string): string {
+  if (text.includes("'''")) throw new Error(`a description with ''' cannot be quoted: ${text}`);
+  return `'''\n${text}\n'''`;
+}

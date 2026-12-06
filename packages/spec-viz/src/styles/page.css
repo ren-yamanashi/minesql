@@ -1,0 +1,112 @@
+/* A page: one line of title and sources above the diagram, which takes the rest of the screen, then the text. */
+.page {
+  --page-head-height: 40px;
+  min-width: 0;
+  padding: 16px 24px 48px;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--page-head-height);
+  margin-bottom: 12px;
+}
+
+.page-head-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.breadcrumb {
+  color: var(--text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.breadcrumb:hover {
+  color: var(--text);
+}
+
+.breadcrumb::after {
+  content: " /";
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 22px;
+  white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+
+/* The module's color, the same as its element on the overview and its diagram. */
+.page-title::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.sources {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.sources code {
+  padding: 0 6px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: var(--glass);
+}
+
+.diagram-card {
+  position: relative;
+  height: calc(100vh - var(--header-height) - var(--page-head-height) - 12px - 32px);
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+}
+
+.diagram-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.prose {
+  max-width: 50rem;
+  margin-top: 32px;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.prose:has(.ox-content:empty) {
+  display: none;
+}
+
+.diagram-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}

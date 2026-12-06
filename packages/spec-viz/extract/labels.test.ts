@@ -17,18 +17,19 @@ describe("comparableName", () => {
 describe("displayLabel", () => {
   it("turns line breaks into spaces", () => {
     expect(displayLabel("内部セッション<br/>(実行ユーザーを持つ)")).toBe("内部セッション (実行ユーザーを持つ)");
+    expect(displayLabel("内部セッション<br>(実行ユーザーを持つ)")).toBe("内部セッション (実行ユーザーを持つ)");
   });
 });
 
 describe("findByLabel", () => {
   const entries = [
-    { name: "ディスパッチャ (Dispatcher)", description: ["d"] },
-    { name: "リクエストハンドラ", description: ["h"] },
+    { name: "ディスパッチャ (Dispatcher)", description: "d" },
+    { name: "リクエストハンドラ", description: "h" },
   ];
 
   it("finds the entry whose comparable name equals the label's", () => {
-    expect(findByLabel(entries, "リクエストハンドラ (種別ごと)")?.description).toEqual(["h"]);
-    expect(findByLabel(entries, "ディスパッチャ")?.description).toEqual(["d"]);
+    expect(findByLabel(entries, "リクエストハンドラ (種別ごと)")?.description).toBe("h");
+    expect(findByLabel(entries, "ディスパッチャ")?.description).toBe("d");
   });
 
   it("does not match by prefix", () => {

@@ -3,16 +3,25 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "mermaid": "catalog:diagram",
-    "vue": "catalog:vue"
+    "react": "catalog:react",
+    "react-dom": "catalog:react"
   },
   "devDependencies": {
+    "@ox-content/vite-plugin-react": "catalog:site",
+    "@types/jsdom": "catalog:specification",
+    "@types/mdast": "catalog:specification",
     "@types/node": "catalog:toolchain",
-    "@vizejs/vite-plugin": "catalog:vize",
-    "oxlint-plugin-vize": "catalog:vize",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
+    "@vitejs/plugin-react": "catalog:react",
+    "jsdom": "catalog:specification",
+    "likec4": "catalog:site",
+    "mdast-util-from-markdown": "catalog:specification",
+    "mdast-util-gfm": "catalog:specification",
+    "mermaid": "catalog:specification",
+    "micromark-extension-gfm": "catalog:specification",
     "tsrs": "catalog:toolchain",
     "typescript": "catalog:toolchain",
-    "vite-plus": "catalog:toolchain",
-    "vize": "catalog:vize"
+    "vite-plus": "catalog:toolchain"
   }
 }
