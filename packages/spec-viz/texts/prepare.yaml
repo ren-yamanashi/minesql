@@ -1,3 +1,4 @@
+purpose: SQL コマンドが持つ未解決の AST に権限の検査、名前解決、型決定を行い、解決済みの AST にする。テーブル名はデータディクショナリの定義に、カラム名はどのテーブルの何番目のカラムかに結びつけ、結果を AST の同じノードに書き込む
 elements:
   server.session.prepare: SQL コマンドを実行の前に検査し、名前や型などを解決する
   server.session.prepare.n: そのクエリブロックの FROM にあるテーブルの一覧で、名前解決はカラム名をこの中から探す
@@ -14,5 +15,9 @@ relations:
   ext_p2 -> server.dict.dc: テーブル名で定義を要求する
   ext_p2 -> server.session.parser.t: 解決した定義を書き込む
   ext_p2 -> server.session.parser.e: カラムの位置と型を書き込む
+mainFlow:
+  id: 008_prepare/prepare.md#処理の流れ
+  heading: Main flow
+  restHeading: Details
 flows:
   008_prepare/prepare.md#処理の流れ: ""
