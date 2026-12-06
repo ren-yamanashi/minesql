@@ -47,22 +47,15 @@ ALTER USER '<username>'@'<host>' IDENTIFIED BY '<new-password>';
 | `MINESQL_REDO_LOG_MAX_SIZE` | Max redo log size (bytes) for page cleaner trigger | `1048576` (1MB) |
 | `MINESQL_MAX_DIRTY_PAGES_PCT` | Max dirty page percentage for page cleaner trigger | `90` |
 
-## Examples
-
-| Example | Description |
-| ------- | ----------- |
-| [go-mysql-driver](./examples/go-mysql-driver) | Connect to MineSQL using go-sql-driver/mysql |
-| [docker](./examples/docker) | Run MineSQL in Docker |
-
 ## Feature
 
 | Statement | Implementation |
 | --------- | -------------- |
-| [CREATE TABLE](./docs/feature/create-table.md) | ✅ |
-| [SELECT](./docs/feature/select.md) | ✅ |
-| [INSERT](./docs/feature/insert.md) | ✅ |
-| [DELETE](./docs/feature/delete.md) | ✅ |
-| [UPDATE](./docs/feature/update.md) | ✅ |
-| [Transaction](./docs//feature/transaction.md) | ✅ |
-| [ALTER USER](./docs/feature/alter-user.md) | ✅ |
-| [Account](./docs/feature/account.md) | ✅ |
+| CREATE TABLE | ✅ |
+| SELECT | ✅ |
+| INSERT | ✅ |
+| DELETE | ✅ |
+| UPDATE | ✅ |
+| Transaction | ✅ |
+| ALTER USER | ✅ |
+| Account | ✅ |

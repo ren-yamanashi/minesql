@@ -116,8 +116,7 @@ Project (*)
 ### JOIN + WHERE 条件
 
 - users が駆動表に選ばれ、orders は UNIQUE INDEX で eq_ref アクセスする
-<!-- TODO: リンク修正 -->
-- WHERE 条件 (`orders.item = 'apple'`) は内部表のカラムなので駆動表側に分離できず、結合後に Filter で適用される (詳細: [プランナー - WHERE 条件の分離](../planner/planner.md#where-条件の分離))
+- WHERE 条件 (`orders.item = 'apple'`) は内部表のカラムなので駆動表側に分離できず、結合後に Filter で適用される
 
 ```sql
 -- orders.user_id に UNIQUE INDEX がある
