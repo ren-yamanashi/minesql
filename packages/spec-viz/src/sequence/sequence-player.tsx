@@ -80,19 +80,8 @@ export function SequencePlayer({ sequence, tables, letter, beside }: SequencePla
   };
   const table = tables.find((candidate) => candidate.id === opened);
   const letterShown = !table && opened !== undefined ? letter?.(opened, setOpened) : undefined;
-  const stage = ready && (
-    <Stage
-      sequence={sequence}
-      shown={shown}
-      flies={flies}
-      states={statesAfter(shown)}
-      onOpen={(message) => setOpened(message.opens)}
-    />
-  );
-
-  return (
-    <div className="flow sequence">
-      {sequence.title && <h4 className="flow-title">{sequence.title}</h4>}
+  const head = (
+    <>
       <div className="flow-bar">
         <fieldset
           className="flow-controls"
@@ -158,6 +147,24 @@ export function SequencePlayer({ sequence, tables, letter, beside }: SequencePla
           </li>
         ))}
       </ol>
+    </>
+  );
+  const stage = ready && (
+    <Stage
+      head={head}
+      sequence={sequence}
+      shown={shown}
+      path={visits}
+      complete={ask === undefined}
+      flies={flies}
+      states={statesAfter(shown)}
+      onOpen={(message) => setOpened(message.opens)}
+    />
+  );
+
+  return (
+    <div className="flow sequence">
+      {sequence.title && <h4 className="flow-title">{sequence.title}</h4>}
       {beside ? (
         <div className="stage-with-aside">
           <div className="stage-main">{stage}</div>

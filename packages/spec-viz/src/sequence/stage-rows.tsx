@@ -7,6 +7,10 @@ import type { Visit } from "./walk.ts";
 interface StageRowsProps {
   nodes: PageNode[];
   shown: Visit[];
+  /** The visits of the walk with the choices made so far, up to the next choice to make. */
+  path: Visit[];
+  /** No choice is left to make: the steps off the path are of the branches not taken. */
+  complete: boolean;
   /** The horizontal center of a participant on the stage. */
   centerOf: (id: string) => number;
   width: number;
@@ -15,13 +19,20 @@ interface StageRowsProps {
   onOpen: (message: PageMessage) => void;
 }
 
-/** Every message and note of the diagram, a row each: still to come (faded), sent (kept), or the current one. */
-export function StageRows({ nodes, shown, centerOf, width, column, flies, onOpen }: StageRowsProps) {
+/**
+ * Every message and note of the diagram, a row each: still to come (faded), sent (kept), or the current one. The rows
+ * of the branches not taken are left out: the steps off the path before its end, or all of them once no choice is left.
+ */
+export function StageRows({ nodes, shown, path, complete, centerOf, width, column, flies, onOpen }: StageRowsProps) {
   const reached = new Set(shown.map((visit) => visit.step));
   const current = shown.at(-1)?.step;
+  const steps = allSteps(nodes);
+  const onPath = new Set(path.map((visit) => visit.step));
+  const pathEnd = Math.max(-1, ...path.map((visit) => steps.indexOf(visit.step)));
   return (
     <ol className="stage-rows">
-      {allSteps(nodes).map((step, index) => {
+      {steps.map((step, index) => {
+        if (!onPath.has(step) && (complete || index < pathEnd)) return null;
         const state = step === current ? "current" : reached.has(step) ? "sent" : "upcoming";
         const centers = step.kind === "message" ? [step.from, step.to].map(centerOf) : step.over.map(centerOf);
         return (

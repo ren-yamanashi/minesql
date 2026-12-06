@@ -8,9 +8,9 @@ let queue: Promise<unknown> = Promise.resolve();
 let count = 0;
 let themed: Scheme | undefined;
 
-// mermaid draws flowcharts and classDiagrams in the theme redux-color unless it is told another; redux-dark-color is
-// its dark counterpart.
-const themes = { light: "redux-color", dark: "redux-dark-color" } as const satisfies Record<Scheme, string>;
+// mermaid's default theme (redux-color) gives each box of a diagram its own color, which means nothing in the
+// specification's diagrams: redux and redux-dark draw every box alike.
+const themes = { light: "redux", dark: "redux-dark" } as const satisfies Record<Scheme, string>;
 
 // mermaid is loaded when a page first draws a flowchart, so that the pages without one do not wait for it.
 function loadMermaid(): Promise<Mermaid> {

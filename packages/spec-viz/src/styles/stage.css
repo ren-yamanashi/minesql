@@ -278,3 +278,11 @@
   position: sticky;
   top: calc(var(--header-height) + 56px);
 }
+
+/* The controls and the participants stay in view while the reader follows a long stage down. */
+.stage-head {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 2;
+  background: var(--paper);
+}
