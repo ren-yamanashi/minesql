@@ -1,3 +1,4 @@
+purpose: プリペアが解決したクエリブロックと式から、実行計画を選ぶ。結合順序、アクセス方法、条件を評価する位置、並べ替えと件数制限の扱いを、統計から見積もったコストで比べて決め、実行計画にしてエグゼキュータに渡す
 elements:
   server.session.optimizer: ステートメントの実行計画を立てる
   server.session.optimizer.pl: 1 つのステートメントの実行の仕方で、オプティマイザが作りエグゼキュータが読む
@@ -23,6 +24,11 @@ relations:
   server.engine.ot -> server.session.optimizer.cm: 統計を読む
   server.dict.hg -> server.session.optimizer.pp: 条件のフィルタ率を与える
   server.session.executor -> server.session.optimizer.pl: 実行計画を読む
+journey: []
+mainFlow:
+  id: 009_optimizer/optimizer.md#SELECT の最適化
+  heading: Main flow
+  restHeading: Details
 flows:
   009_optimizer/optimizer.md#SELECT の最適化: SELECT の最適化
   009_optimizer/optimizer.md#結合順序の探索: 結合順序の探索
