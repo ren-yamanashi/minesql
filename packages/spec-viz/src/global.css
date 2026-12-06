@@ -1,0 +1,13 @@
+:root {
+  color-scheme: light;
+  font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  color: #1f2328;
+  background: #f6f8fa;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}

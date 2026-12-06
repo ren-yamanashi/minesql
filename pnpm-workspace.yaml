@@ -3,4 +3,25 @@ packages:
 
 catalogs:
   toolchain:
+    "@types/node": ^26.6.0
+    tsrs: 7.1.0-beta.tsrs9
+    typescript: ^7.0.2
     vite-plus: ^1.9.0
+
+  # Vize: the Vue compiler, its Vite+ integration and lint rules (released together)
+  vize:
+    "@vizejs/vite-plugin": 0.843.0
+    oxlint-plugin-vize: 0.843.0
+    vize: 0.843.0
+
+  vue:
+    vue: ^3.5.47
+
+  # packages/spec-viz renders the specification's mermaid diagrams
+  diagram:
+    mermaid: ^12.4.1
+
+# Packages allowed to run install scripts (pnpm 11+ requires an explicit allowlist)
+allowBuilds:
+  "@vizejs/native": true
+  vize: true
