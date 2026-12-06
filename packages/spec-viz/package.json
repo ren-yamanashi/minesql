@@ -22,6 +22,7 @@
     "micromark-extension-gfm": "catalog:specification",
     "tsrs": "catalog:toolchain",
     "typescript": "catalog:toolchain",
-    "vite-plus": "catalog:toolchain"
+    "vite-plus": "catalog:toolchain",
+    "yaml": "catalog:texts"
   }
 }

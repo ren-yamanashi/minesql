@@ -3,90 +3,139 @@ import { LikeC4 } from "likec4";
 import { describe, expect, it } from "vite-plus/test";
 import { displayLabel } from "../extract/labels.ts";
 import { specData } from "../extract/spec-data.ts";
+import type { SpecData } from "../extract/types.ts";
 import { printDsl } from "./dsl.ts";
 import { c4Model } from "./generate.ts";
+import type { C4Model } from "./types.ts";
 
-// The real specification is the input: these tests fail when the specification changes in a way the site cannot draw.
 const specRoot = fileURLToPath(new URL("../../../docs/specification", import.meta.url));
-const spec = await specData(specRoot);
-const model = c4Model(spec);
-const likec4 = await LikeC4.fromSource(printDsl(model), { printErrors: false });
-const layouted = await likec4.layoutedModel();
-const viewOf = (id: string) => model.views.find((view) => view.id === id);
-const included = (id: string) => viewOf(id)?.include.map((entry) => entry.fqn) ?? [];
+const spec: SpecData = await specData(specRoot);
 
-describe("c4Model of docs/specification", () => {
-  it("is a valid LikeC4 model", () => {
+const layout = async (model: C4Model) =>
+  (await LikeC4.fromSource(printDsl(model), { printErrors: false })).layoutedModel();
+const included = (model: C4Model, viewId: string) =>
+  model.views.find((view) => view.id === viewId)?.include.map((entry) => entry.fqn) ?? [];
+
+describe("c4Model", () => {
+  it("docs/specification から LikeC4 が読めるモデルを作る", async () => {
+    // WHEN
+    const likec4 = await LikeC4.fromSource(printDsl(c4Model(spec)), { printErrors: false });
+
+    // THEN
     expect(likec4.getErrors()).toEqual([]);
   });
 
-  it("has the overview and a view for each module, each module with its color", () => {
+  it("全体像と各モジュールのビューを作り、モジュールごとに色を持つ", () => {
+    // WHEN
+    const model = c4Model(spec);
+
+    // THEN
     expect(model.views.map((view) => view.id)).toEqual(["index", ...spec.modules.map((module) => module.slug)]);
     expect(Object.keys(model.colors)).toEqual(spec.modules.map((module) => `m_${module.slug}`));
   });
 
-  it("draws in every view exactly the relations of its own flowchart, none merged and none derived", () => {
+  it("各ビューに、自分の図の関係だけを、まとめず、ほかの関係から導かずに描く", async () => {
+    // WHEN
+    const model = c4Model(spec);
+    const layouted = await layout(model);
+
+    // THEN
+    const squeeze = (text: string | null | undefined) => text?.replace(/\s/g, "");
     for (const view of model.views) {
       const own = model.relations.filter((relation) => relation.tag === view.tag);
       const edges = layouted.view(view.id as never).$view.edges;
-      // LikeC4 wraps the labels: compared without whitespace.
-      const squeeze = (text: string | null | undefined) => text?.replace(/\s/g, "");
       expect(edges.map((edge) => squeeze(edge.label)).sort(), view.id).toEqual(
         own.map((relation) => squeeze(relation.title)).sort(),
       );
     }
   });
 
-  it("takes every relation title from the flowchart's arrows", () => {
-    for (const module of spec.modules) {
-      const labels = (module.flowchart?.edges ?? []).map((edge) => edge.label && displayLabel(edge.label));
-      for (const relation of model.relations.filter((candidate) => candidate.tag === `v_${module.slug}`)) {
+  it("関係の名前を図の矢印のラベルから取る", () => {
+    // WHEN
+    const model = c4Model(spec);
+
+    // THEN
+    const flowcharts = [
+      { tag: "overview", flowchart: spec.overview },
+      ...spec.modules.map((module) => ({ tag: `v_${module.slug}`, flowchart: module.flowchart })),
+    ];
+    for (const { tag, flowchart } of flowcharts) {
+      const labels = (flowchart?.edges ?? []).map((edge) => edge.label && displayLabel(edge.label));
+      for (const relation of model.relations.filter((candidate) => candidate.tag === tag)) {
         expect(labels).toContain(relation.title);
       }
     }
   });
 
-  it("joins the overview's decision into one relation for each branch", () => {
+  it("全体像の判定を、分岐ごとに 1 本の関係にまとめる", () => {
+    // GIVEN: output([string, string | undefined][])
+    const expected: [string, string | undefined][] = [
+      ["server.session.prepare -> server.dict", "定義の参照"],
+      ["server.session.prepare -> server.session.optimizer", "YES"],
+      ["server.session.prepare -> server.dict (2)", "NO (DDL)"],
+      ["server.session.prepare -> server.engine", "NO (トランザクション制御)"],
+      ["server.session.prepare -> server.conn", "NO (KILL)"],
+      ["server.session.prepare -> server.acl", "NO (アカウント操作)"],
+    ];
+
+    // WHEN
+    const model = c4Model(spec);
+
+    // THEN
     const fromPrepare = model.relations.filter(
       (relation) => relation.tag === "overview" && relation.source === "server.session.prepare",
     );
-    expect(fromPrepare.map((relation) => [relation.target, relation.title])).toEqual([
-      ["server.dict", "定義の参照"],
-      ["server.session.optimizer", "DML"],
-      ["server.dict", "DDL"],
-      ["server.engine", "トランザクション制御"],
-      ["server.conn", "KILL"],
-      ["server.acl", "アカウント操作"],
-    ]);
+    expect(fromPrepare.map((relation) => [relation.id, relation.title])).toEqual(expected);
   });
 
-  it("draws the client as a person and the storage engine as a cylinder", () => {
+  it("クライアントを人、ストレージエンジンを円柱で描く", () => {
+    // WHEN
+    const model = c4Model(spec);
+
+    // THEN
     expect(model.elements.find((element) => element.fqn === "client")?.kind).toBe("actor");
     expect(model.elements.find((element) => element.fqn === "server.engine")?.shape).toBe("cylinder");
   });
 
-  it("puts the parts the internal session's list notes as another module's into that module", () => {
-    expect(included("session")).toEqual(
+  it("内部セッションの部品の一覧がほかのモジュールのものとする部品を、そのモジュールに入れる", () => {
+    // WHEN
+    const model = c4Model(spec);
+
+    // THEN
+    expect(included(model, "session")).toEqual(
       expect.arrayContaining(["server.session", "server.dict", "server.dict.dc", "server.dispatcher.g"]),
     );
   });
 
-  it("draws the dispatcher's 「セッション」 subgraph as a grouping and its 「接続」 as an external element", () => {
+  it("コマンドディスパッチャの「セッション」の subgraph を枠に、「接続」を外部の要素にする", () => {
+    // WHEN
+    const model = c4Model(spec);
+
+    // THEN
     const grouping = model.elements.find((element) => element.fqn === "server.dispatcher.s");
     expect(grouping).toMatchObject({ kind: "grouping", title: "セッション" });
-    expect(included("dispatcher")).toContain("ext_c");
+    expect(included(model, "dispatcher")).toContain("ext_c");
   });
 
-  it("lists the parts of the modules without a flowchart", () => {
-    expect(included("parser")).toHaveLength(5);
-    expect(included("storage")).toHaveLength(11);
+  it("図のないモジュールでは、部品の一覧を並べる", () => {
+    // WHEN
+    const model = c4Model(spec);
+
+    // THEN
+    expect(included(model, "parser")).toHaveLength(5);
+    expect(included(model, "storage")).toHaveLength(11);
   });
 
-  it("opens each module's view from the module's element in the overview", () => {
+  it("全体像のモジュールの要素から、そのモジュールのビューに移れる", async () => {
+    // WHEN
+    const model = c4Model(spec);
+    const layouted = await layout(model);
+
+    // THEN
     const index = layouted.view("index" as never).$view;
     for (const module of spec.modules) {
-      const node = index.nodes.find((candidate) => candidate.id === viewOf(module.slug)?.of);
-      expect(node?.navigateTo, module.slug).toBe(module.slug);
+      const of = model.views.find((view) => view.id === module.slug)?.of;
+      expect(index.nodes.find((candidate) => candidate.id === of)?.navigateTo, module.slug).toBe(module.slug);
     }
   });
 });

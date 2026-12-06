@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
-import { componentSection } from "./components.ts";
+import { type ComponentSection, componentSection } from "./components.ts";
 
 describe("componentSection", () => {
-  it("returns the list items and the mermaid before the first subsection", () => {
-    const markdown = [
+  it("最初の小見出しより前の項目と mermaid を返す", () => {
+    // GIVEN: input(string)
+    const markdown: string = [
       "# コマンドディスパッチャ",
       "## 構成要素",
       "- ディスパッチャ (Dispatcher): 振り分ける",
@@ -17,20 +18,37 @@ describe("componentSection", () => {
       "- 後の節: 使わない",
       "## 次の節",
     ].join("\n");
-    expect(componentSection(markdown)).toEqual({
+
+    // GIVEN: output(ComponentSection)
+    const expected: ComponentSection = {
       parts: [
         { name: "ディスパッチャ (Dispatcher)", description: "振り分ける" },
         { name: "リクエストハンドラ", description: "処理する" },
       ],
       mermaid: 'flowchart TD\n    D["ディスパッチャ"] --> H["リクエストハンドラ"]',
-    });
+    };
+
+    // WHEN
+    const result = componentSection(markdown);
+
+    // THEN
+    expect(result).toEqual(expected);
   });
 
-  it("returns the list items alone when the section has no mermaid", () => {
-    expect(componentSection("## 構成要素\n- AST: 表す")).toEqual({ parts: [{ name: "AST", description: "表す" }] });
+  it("節に mermaid がなければ項目だけを返す", () => {
+    // GIVEN: output(ComponentSection)
+    const expected: ComponentSection = { parts: [{ name: "AST", description: "表す" }] };
+
+    // WHEN
+    const result = componentSection("## 構成要素\n- AST: 表す");
+
+    // THEN
+    expect(result).toEqual(expected);
   });
 
-  it("returns undefined without a 構成要素 section", () => {
+  it("構成要素の節がなければ undefined を返す", () => {
+    // WHEN
+    // THEN
     expect(componentSection("## 概要\n- a: b")).toBeUndefined();
   });
 });

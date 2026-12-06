@@ -1,0 +1,17 @@
+elements:
+  server.acl: |-
+    アカウントと権限に関する情報をストレージエンジンに永続化する。
+    また、どのステートメントにどの権限が要るかを定める
+  server.acl.u: "`minesql.user` の 1 行で、ホストと名前で識別し、認証文字列とグローバル権限を持つ"
+  server.acl.r: ステートメントの種別と必要なグローバル権限の対応表
+  ext_a: ""
+  ext_s: ""
+  server.session.prepare: SQL コマンドを実行の前に検査し、名前や型などを解決する
+  ext_x: ""
+  ext_c2: ""
+relations:
+  ext_a -> server.acl.u: 行を読み、認証文字列と照合する
+  ext_s -> server.acl.u: 認証の成功時に、行のグローバル権限を実行ユーザーへ写す
+  server.session.prepare -> server.acl.r: 種別に必要な権限を調べ、実行ユーザーのグローバル権限に含まれるかを検査する
+  ext_x -> server.acl.u: 行を追加 / 更新 / 削除する
+  ext_x -> ext_c2: ALTER USER / DROP USER のとき、エントリを消す

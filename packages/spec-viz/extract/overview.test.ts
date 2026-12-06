@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { moduleEntries, overviewSource } from "./overview.ts";
+import type { ModuleEntry } from "./types.ts";
 
 const readme = [
   "# 仕様",
@@ -17,25 +18,40 @@ const readme = [
 ].join("\n");
 
 describe("moduleEntries", () => {
-  it("reads the name, the role as Markdown, and the directory from a link or a code span", () => {
-    expect(moduleEntries(readme)).toEqual([
+  it("名前、Markdown の役割、リンクかコードで書かれたディレクトリを読む", () => {
+    // GIVEN: output(ModuleEntry[])
+    const expected: ModuleEntry[] = [
       { name: "プロトコル", description: "規約を定める", dir: "001_protocol" },
       { name: "内部セッション", description: "実行する。\nまた、`状態` を保持する", dir: "004_session" },
       { name: "SQL パーサー", description: "解析する", dir: "005_parser" },
-    ]);
+    ];
+
+    // WHEN
+    const result = moduleEntries(readme);
+
+    // THEN
+    expect(result).toEqual(expected);
   });
 
-  it("throws when the README has no module table section", () => {
+  it("README にモジュールの表の節がなければ例外を投げる", () => {
+    // WHEN
+    // THEN
     expect(() => moduleEntries("# 仕様")).toThrow("モジュール");
   });
 });
 
 describe("overviewSource", () => {
-  it("returns the mermaid source of the overview section", () => {
-    expect(overviewSource(readme)).toBe('flowchart TB\n    client["クライアント"] --> parser["SQL パーサー"]');
+  it("全体像の節の mermaid を返す", () => {
+    // WHEN
+    const result = overviewSource(readme);
+
+    // THEN
+    expect(result).toBe('flowchart TB\n    client["クライアント"] --> parser["SQL パーサー"]');
   });
 
-  it("throws when the overview section has no mermaid", () => {
+  it("全体像の節に mermaid がなければ例外を投げる", () => {
+    // WHEN
+    // THEN
     expect(() => overviewSource("# 仕様\n## 全体像\n\ntext")).toThrow("全体像");
   });
 });

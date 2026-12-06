@@ -3,11 +3,20 @@ import type { CSSProperties } from "react";
 import { Diagram } from "./diagram/diagram.tsx";
 import { PageText } from "./page-text.tsx";
 import { Sidebar } from "./sidebar.tsx";
-import { usePath } from "./use-path.ts";
+import { changePage } from "./transition/zoom.ts";
+import { type ChangePath, usePath } from "./use-path.ts";
+
+const pageAt = (path: string) => pages.find((candidate) => candidate.path === path) ?? pages[0];
+
+const changePath: ChangePath = (from, to, show) => {
+  const [before, after] = [pageAt(from), pageAt(to)];
+  if (before && after) changePage(before, after, show);
+  else show();
+};
 
 export function App() {
-  const [path, navigate] = usePath();
-  const page = pages.find((candidate) => candidate.path === path) ?? pages[0];
+  const [path, navigate] = usePath(changePath);
+  const page = pageAt(path);
   if (!page) return null;
   const open = (viewId: string) => {
     const target = pages.find((candidate) => candidate.viewId === viewId);

@@ -1,0 +1,7 @@
+elements:
+  server.session.parser: ステートメントを解析し、SQL コマンドを作る
+  server.session.parser.p1: 入力の文字列と読み取り位置を持ち、構文解析器から要求されるたびに次のトークンを 1 つ切り出して返す
+  server.session.parser.p2: 字句解析器からトークンを 1 つずつ受け取り、文法規則に従って AST を組み立てる
+  server.session.parser.p3: 構文解析の結果であり、句ごとに組んだ未解決のクエリブロックと式を表す
+  server.session.parser.p4: ステートメント 1 つに対してプリペアと実行を行うもので、種別 (SELECT、INSERT、CREATE TABLE など) ごとに種類がある
+relations: {}

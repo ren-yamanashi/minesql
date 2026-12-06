@@ -23,6 +23,8 @@ export interface C4Element {
 }
 
 export interface C4Relation {
+  /** Unique in the relation's view: the texts (texts/<view>.yaml) are keyed by it. */
+  id: string;
   source: string;
   target: string;
   title?: string;

@@ -31,6 +31,10 @@ export default defineConfig({
         command: "vp test run",
         cache: false,
       },
+      "texts:export": {
+        command: "node scripts/export-texts.ts",
+        cache: false,
+      },
     },
   },
 });

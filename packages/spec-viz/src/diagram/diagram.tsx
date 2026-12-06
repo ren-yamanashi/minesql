@@ -1,10 +1,8 @@
 import { isLikeC4ViewId, ReactLikeC4 } from "likec4:react";
-import type { ReactLikeC4Props } from "likec4/react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import { diagramHidden, diagramShown, type XYFlow } from "../transition/diagrams.ts";
 import { nodeRenderers } from "./nodes.tsx";
 import { Tooltip } from "./tooltip.tsx";
-
-type Initialized = Parameters<NonNullable<ReactLikeC4Props["onInitialized"]>>[0];
 
 interface DiagramProps {
   viewId: string;
@@ -12,25 +10,31 @@ interface DiagramProps {
   onOpen: (viewId: string) => void;
 }
 
-/** One diagram for every page: LikeC4 zooms into the next view when the page changes, and back out on going back. */
+/** The diagram of a view, fitted to the card. */
 export function Diagram({ viewId, onOpen }: DiagramProps) {
-  const initialized = useRef<Initialized | null>(null);
+  const xyflow = useRef<XYFlow | null>(null);
+  useEffect(
+    () => () => {
+      if (xyflow.current) diagramHidden(viewId, xyflow.current);
+    },
+    [viewId],
+  );
   if (!isLikeC4ViewId(viewId)) return null;
   return (
     <div className="diagram-canvas">
+      {/* A new diagram for each view: changing the view of a diagram would play LikeC4's own zoom between the views,
+          which the page's view transition replaces. */}
       <ReactLikeC4
+        key={viewId}
         viewId={viewId}
         renderNodes={nodeRenderers}
         onInitialized={(instances) => {
-          initialized.current = instances;
+          xyflow.current = instances.xyflow;
+          diagramShown(viewId, instances.xyflow);
         }}
         onNodeClick={(node) => {
-          // Through LikeC4's navigation, which records the current viewport in its history: going back returns to
-          // where the reader was. Without the clicked node, LikeC4 zooms into the next view from its center; from the
-          // node, it would first place the next view's element on the clicked node and leave most of the card empty.
-          if (node.navigateTo) initialized.current?.diagram.navigateTo(node.navigateTo);
+          if (node.navigateTo) onOpen(node.navigateTo);
         }}
-        onNavigateTo={onOpen}
         showNavigationButtons={false}
         controls={false}
         enableSearch={false}

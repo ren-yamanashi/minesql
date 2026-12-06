@@ -6,6 +6,7 @@ import type { ElementRegistry } from "./elements.ts";
 import type { C4Relation, C4View } from "./types.ts";
 
 export const overviewTag = "overview";
+export const overviewViewId = "index";
 
 export interface OverviewResult {
   /** The element of each module, keyed by its slug. */
@@ -56,7 +57,7 @@ export function buildOverview(overview: Flowchart, modules: ModuleSpec[], regist
     moduleFqns,
     relations: relations(overview, fqnOf, overviewTag),
     view: {
-      id: "index",
+      id: overviewViewId,
       title: "全体像",
       direction: overview.direction,
       tag: overviewTag,

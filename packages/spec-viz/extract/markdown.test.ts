@@ -1,8 +1,10 @@
+import type { RootContent } from "mdast";
 import { describe, expect, it } from "vite-plus/test";
 import {
   beforeSubsections,
   inlineMarkdown,
   mermaidBlocks,
+  type NamedItem,
   parseMarkdown,
   section,
   tableRows,
@@ -16,37 +18,59 @@ describe("section", () => {
     "\n",
   );
 
-  it("returns the nodes up to the next level-2 heading, a heading in a code fence not being one", () => {
-    const nodes = section(parseMarkdown(doc), "A");
-    expect(nodes?.map((node) => node.type)).toEqual(["paragraph", "code", "heading", "paragraph"]);
+  it("次の 2 段目の見出しまでのノードを返し、コードの中の見出しは見出しとみなさない", () => {
+    // WHEN
+    const result = section(parseMarkdown(doc), "A");
+
+    // THEN
+    expect(result?.map((node) => node.type)).toEqual(["paragraph", "code", "heading", "paragraph"]);
   });
 
-  it("returns the nodes up to the end for the last section", () => {
-    expect(section(parseMarkdown(doc), "B")?.map((node) => node.type)).toEqual(["paragraph"]);
+  it("最後の節では終わりまでのノードを返す", () => {
+    // WHEN
+    const result = section(parseMarkdown(doc), "B");
+
+    // THEN
+    expect(result?.map((node) => node.type)).toEqual(["paragraph"]);
   });
 
-  it("returns undefined when there is no such section", () => {
+  it("その節がなければ undefined を返す", () => {
+    // WHEN
+    // THEN
     expect(section(parseMarkdown(doc), "C")).toBeUndefined();
   });
 });
 
 describe("beforeSubsections", () => {
-  it("cuts at the first ### heading", () => {
-    const nodes = beforeSubsections(nodesOf("x\n\n```\n### in fence\n```\n\n### Sub\n\ny"));
-    expect(nodes.map((node) => node.type)).toEqual(["paragraph", "code"]);
+  it("最初の ### の見出しの前で切る", () => {
+    // GIVEN: input(RootContent[])
+    const nodes: RootContent[] = nodesOf("x\n\n```\n### in fence\n```\n\n### Sub\n\ny");
+
+    // WHEN
+    const result = beforeSubsections(nodes);
+
+    // THEN
+    expect(result.map((node) => node.type)).toEqual(["paragraph", "code"]);
   });
 });
 
 describe("mermaidBlocks", () => {
-  it("returns the sources of the mermaid fences only", () => {
-    const nodes = nodesOf("```text\nA\n```\n\n```mermaid\nflowchart TD\n  A --> B\n```");
-    expect(mermaidBlocks(nodes)).toEqual(["flowchart TD\n  A --> B"]);
+  it("mermaid のコードだけを返す", () => {
+    // GIVEN: input(RootContent[])
+    const nodes: RootContent[] = nodesOf("```text\nA\n```\n\n```mermaid\nflowchart TD\n  A --> B\n```");
+
+    // WHEN
+    const result = mermaidBlocks(nodes);
+
+    // THEN
+    expect(result).toEqual(["flowchart TD\n  A --> B"]);
   });
 });
 
 describe("topLevelItems", () => {
-  it("returns the top-level `name: description` items, split at the first colon", () => {
-    const nodes = nodesOf(
+  it("最上位の `名前: 説明` の項目を、最初のコロンで分けて返す", () => {
+    // GIVEN: input(RootContent[])
+    const nodes: RootContent[] = nodesOf(
       [
         "- ディスパッチャ (Dispatcher): リクエストを受け取る: そして渡す",
         "  - 事前判定: nested",
@@ -58,28 +82,53 @@ describe("topLevelItems", () => {
         "```",
       ].join("\n"),
     );
-    expect(topLevelItems(nodes)).toEqual([
+
+    // GIVEN: output(NamedItem[])
+    const expected: NamedItem[] = [
       { name: "ディスパッチャ (Dispatcher)", description: "リクエストを受け取る: そして渡す" },
       { name: "認証ハンドラ", description: "セッション が `Error` を送る" },
-    ]);
+    ];
+
+    // WHEN
+    const result = topLevelItems(nodes);
+
+    // THEN
+    expect(result).toEqual(expected);
   });
 
-  it("does not read numbered lists", () => {
-    expect(topLevelItems(nodesOf("1. a: b"))).toEqual([]);
+  it("番号付きの一覧は読まない", () => {
+    // GIVEN: input(RootContent[])
+    const nodes: RootContent[] = nodesOf("1. a: b");
+
+    // WHEN
+    // THEN
+    expect(topLevelItems(nodes)).toEqual([]);
   });
 });
 
 describe("inlineMarkdown", () => {
-  it("keeps code spans, replaces links by their text and line breaks by newlines", () => {
-    const [paragraph] = nodesOf("see [x](../a.md) and `y`<br/>next");
-    expect(paragraph?.type === "paragraph" && inlineMarkdown(paragraph.children)).toBe("see x and `y`\nnext");
+  it("コードはそのまま、リンクは文字に、改行は改行文字にする", () => {
+    // GIVEN: input(RootContent[])
+    const [paragraph]: RootContent[] = nodesOf("see [x](../a.md) and `y`<br/>next");
+
+    // WHEN
+    const result = paragraph?.type === "paragraph" && inlineMarkdown(paragraph.children);
+
+    // THEN
+    expect(result).toBe("see x and `y`\nnext");
   });
 });
 
 describe("tableRows", () => {
-  it("returns the cells of the body rows of the first table", () => {
-    const rows = tableRows(nodesOf("text\n\n| a | b |\n| --- | --- |\n| 1 | `2/` |\n| 3 | [4](./4/) |"));
-    expect(rows.map((row) => row.map((cell) => inlineMarkdown(cell.children)))).toEqual([
+  it("最初の表の本体の行のセルを返す", () => {
+    // GIVEN: input(RootContent[])
+    const nodes: RootContent[] = nodesOf("text\n\n| a | b |\n| --- | --- |\n| 1 | `2/` |\n| 3 | [4](./4/) |");
+
+    // WHEN
+    const result = tableRows(nodes);
+
+    // THEN
+    expect(result.map((row) => row.map((cell) => inlineMarkdown(cell.children)))).toEqual([
       ["1", "`2/`"],
       ["3", "4"],
     ]);

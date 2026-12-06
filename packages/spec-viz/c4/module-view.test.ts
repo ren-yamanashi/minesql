@@ -3,6 +3,7 @@ import type { Flowchart, FlowVertex, ModuleSpec, Part } from "../extract/types.t
 import { ElementRegistry } from "./elements.ts";
 import { buildModuleView, type ModuleContext } from "./module-view.ts";
 import { buildOverview } from "./overview.ts";
+import type { C4Relation, ViewInclude } from "./types.ts";
 
 const module = (name: string, slug: string, overviewId: string): ModuleSpec => ({
   entry: { name, description: `${name}の役割`, dir: `0_${slug}` },
@@ -12,15 +13,15 @@ const module = (name: string, slug: string, overviewId: string): ModuleSpec => (
   parts: [],
 });
 const box = (id: string, label: string): FlowVertex => ({ id, label, shape: "box" });
-const modules = [
+const [connection, session, parser, dictionary] = [
   module("コネクションハンドラー", "connection", "conn"),
   module("内部セッション", "session", "session"),
   module("SQL パーサー", "parser", "parser"),
   module("データディクショナリ", "dictionary", "dict"),
-];
+] as const;
+const modules: ModuleSpec[] = [connection, session, parser, dictionary];
 
-/** A context with the overview's elements: server > conn, session > parser, dict. */
-function context(): ModuleContext {
+const context = (): ModuleContext => {
   const registry = new ElementRegistry();
   const overview: Flowchart = {
     direction: "TB",
@@ -37,19 +38,20 @@ function context(): ModuleContext {
   };
   const { moduleFqns } = buildOverview(overview, modules, registry);
   return { modules, moduleFqns, registry };
-}
+};
 
 const withParts = (base: ModuleSpec, parts: Part[], flowchart?: Flowchart): ModuleSpec => ({
   ...base,
   parts,
   ...(flowchart ? { flowchart } : {}),
 });
-const fqns = (view: { include: { fqn: string }[] }) => view.include.map((entry) => entry.fqn);
+const fqns = (include: ViewInclude[]) => include.map((entry) => entry.fqn);
 
 describe("buildModuleView", () => {
-  it("nests the listed parts as the subgraphs draw them, and refers to other modules by their elements", () => {
-    const connection = withParts(
-      modules[0]!,
+  it("部品を subgraph のとおりに入れ子にし、ほかのモジュールをその要素で表す", () => {
+    // GIVEN: input(ModuleSpec)
+    const input: ModuleSpec = withParts(
+      connection,
       [
         { name: "サーバー", description: "受け入れる" },
         { name: "セッション", description: "認証する" },
@@ -61,42 +63,64 @@ describe("buildModuleView", () => {
         subgraphs: [{ id: "S", label: "サーバー", members: ["N"] }],
       },
     );
-    const { view, relations } = buildModuleView(connection, context());
-    expect(view.of).toBe("server.conn");
-    expect(view.include).toEqual([
+
+    // GIVEN: output(ViewInclude[])
+    const include: ViewInclude[] = [
       { fqn: "server.conn" },
       { fqn: "server.conn.s", description: "受け入れる" },
       { fqn: "server.conn.s.n", title: "セッション", description: "認証する" },
       { fqn: "server.session" },
-    ]);
-    expect(relations).toEqual([
-      { source: "server.conn.s.n", target: "server.session", title: "開く", tag: "v_connection" },
-    ]);
+    ];
+
+    // GIVEN: output(C4Relation[])
+    const relations: C4Relation[] = [
+      {
+        id: "server.conn.s.n -> server.session",
+        source: "server.conn.s.n",
+        target: "server.session",
+        title: "開く",
+        tag: "v_connection",
+      },
+    ];
+
+    // WHEN
+    const result = buildModuleView(input, context());
+
+    // THEN
+    expect(result.view.of).toBe("server.conn");
+    expect(result.view.include).toEqual(include);
+    expect(result.relations).toEqual(relations);
   });
 
-  it("makes an unlisted subgraph a grouping and an unlisted vertex an external element", () => {
+  it("一覧にない subgraph を枠に、一覧にない頂点を外部の要素にする", () => {
     const ctx = context();
-    const dispatcherLike = withParts(
-      modules[0]!,
+
+    // GIVEN: input(ModuleSpec)
+    const input: ModuleSpec = withParts(
+      connection,
       [{ name: "ディスパッチャ (Dispatcher)", description: "振り分ける" }],
       {
-        direction: "TD" as "TB",
+        direction: "TB",
         vertices: [box("D", "ディスパッチャ"), box("C", "接続")],
         edges: [{ from: "D", to: "C" }],
         subgraphs: [{ id: "S", label: "セッション", members: ["D"] }],
       },
     );
-    const { view } = buildModuleView(dispatcherLike, ctx);
+
+    // WHEN
+    const result = buildModuleView(input, ctx);
+
+    // THEN
     expect(ctx.registry.get("server.conn.s")?.kind).toBe("grouping");
     expect(ctx.registry.get("server.conn.s.d")?.kind).toBe("component");
     expect(ctx.registry.get("ext_c")).toEqual({ fqn: "ext_c", kind: "external", title: "接続" });
-    expect(fqns(view)).toEqual(["server.conn", "server.conn.s", "server.conn.s.d", "ext_c"]);
+    expect(fqns(result.view.include)).toEqual(["server.conn", "server.conn.s", "server.conn.s.d", "ext_c"]);
   });
 
-  it("puts the parts drawn inside another module's subgraph into that module, and a part outside the module's own boundary is external", () => {
-    const ctx = context();
-    const prepareLike = withParts(
-      modules[1]!,
+  it("ほかのモジュールの subgraph の中の部品をそのモジュールに入れ、自分の境界の外の部品を外部の要素にする", () => {
+    // GIVEN: input(ModuleSpec)
+    const input: ModuleSpec = withParts(
+      session,
       [
         { name: "名前解決コンテキスト", description: "探す" },
         { name: "型の規則", description: "決める" },
@@ -111,21 +135,27 @@ describe("buildModuleView", () => {
         ],
       },
     );
-    const { view } = buildModuleView(prepareLike, ctx);
-    expect(fqns(view)).toEqual([
+
+    // WHEN
+    const result = buildModuleView(input, context());
+
+    // THEN
+    expect(fqns(result.view.include)).toEqual([
       "server.session",
       "server.session.n",
       "server.session.parser",
       "server.session.parser.t",
       "ext_k",
     ]);
-    expect(view.direction).toBe("LR");
+    expect(result.view.direction).toBe("LR");
   });
 
-  it("puts a listed part that notes another module into that module", () => {
+  it("ほかのモジュールの構成要素と書かれた部品を、そのモジュールに入れる", () => {
     const ctx = context();
-    const sessionLike = withParts(
-      modules[1]!,
+
+    // GIVEN: input(ModuleSpec)
+    const input: ModuleSpec = withParts(
+      session,
       [
         {
           name: "ディクショナリクライアント",
@@ -134,14 +164,18 @@ describe("buildModuleView", () => {
       ],
       { direction: "TB", vertices: [box("DC", "ディクショナリクライアント")], edges: [], subgraphs: [] },
     );
-    const { view } = buildModuleView(sessionLike, ctx);
-    expect(fqns(view)).toEqual(["server.session", "server.dict", "server.dict.dc"]);
+
+    // WHEN
+    const result = buildModuleView(input, ctx);
+
+    // THEN
+    expect(fqns(result.view.include)).toEqual(["server.session", "server.dict", "server.dict.dc"]);
     expect(ctx.registry.get("server.dict.dc")?.color).toBe("m_dictionary");
   });
 
-  it("makes a vertex named after the module itself a part of it, so that its arrows to the parts are valid", () => {
-    const ctx = context();
-    const sessionLike = withParts(modules[1]!, [{ name: "実行コンテキスト", description: "持つ" }], {
+  it("モジュール自身の名前の頂点を自分の部品にし、そこから部品への矢印を関係にする", () => {
+    // GIVEN: input(ModuleSpec)
+    const input: ModuleSpec = withParts(session, [{ name: "実行コンテキスト", description: "持つ" }], {
       direction: "TB",
       vertices: [box("S", "内部セッション"), box("X", "実行コンテキスト"), box("P", "SQL パーサー")],
       edges: [
@@ -150,31 +184,43 @@ describe("buildModuleView", () => {
       ],
       subgraphs: [],
     });
-    const { view, relations } = buildModuleView(sessionLike, ctx);
-    expect(view.include[1]).toEqual({
-      fqn: "server.session.s",
-      title: "内部セッション",
-      description: "内部セッションの役割",
-    });
-    expect(relations.map((relation) => [relation.source, relation.target])).toEqual([
+
+    // GIVEN: output(ViewInclude)
+    const own: ViewInclude = { fqn: "server.session.s", title: "内部セッション", description: "内部セッションの役割" };
+
+    // WHEN
+    const result = buildModuleView(input, context());
+
+    // THEN
+    expect(result.view.include[1]).toEqual(own);
+    expect(result.relations.map((relation) => [relation.source, relation.target])).toEqual([
       ["server.session.s", "server.session.x"],
       ["server.session.s", "server.session.parser"],
     ]);
   });
 
-  it("lists the parts in the module when the specification has no flowchart", () => {
+  it("仕様書に図がなければ、部品をモジュールの中に並べる", () => {
     const ctx = context();
-    const parser = withParts(modules[2]!, [
+
+    // GIVEN: input(ModuleSpec)
+    const input: ModuleSpec = withParts(parser, [
       { name: "字句解析器 (lexer)", description: "切り出す" },
       { name: "AST", description: "" },
     ]);
-    const { view, relations } = buildModuleView(parser, ctx);
-    expect(view.include).toEqual([
+
+    // GIVEN: output(ViewInclude[])
+    const include: ViewInclude[] = [
       { fqn: "server.session.parser" },
       { fqn: "server.session.parser.p1", title: "字句解析器 (lexer)", description: "切り出す" },
       { fqn: "server.session.parser.p2", title: "AST" },
-    ]);
+    ];
+
+    // WHEN
+    const result = buildModuleView(input, ctx);
+
+    // THEN
+    expect(result.view.include).toEqual(include);
     expect(ctx.registry.get("server.session.parser.p2")?.description).toBeUndefined();
-    expect(relations).toEqual([]);
+    expect(result.relations).toEqual([]);
   });
 });

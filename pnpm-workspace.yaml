@@ -30,6 +30,10 @@ catalogs:
     mermaid: ^12.4.1
     micromark-extension-gfm: ^3.0.0
 
+  # packages/spec-viz reads the diagrams' texts (texts/*.yaml) at build time
+  texts:
+    yaml: ^2.9.1
+
 # Packages allowed to run install scripts (pnpm 11+ requires an explicit allowlist)
 allowBuilds:
   # Transitive via @mermaid-js/mermaid-cli (an Ox Content dependency): the site renders no mermaid with it, so the

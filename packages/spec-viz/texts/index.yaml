@@ -1,0 +1,35 @@
+elements:
+  server: ""
+  server.conn: 接続を受け付けて認証し、セッションの確立および切断をする
+  server.dispatcher: 認証済みのセッションが受け取ったリクエストを、種別ごとのリクエストハンドラに振り分ける
+  server.session: |-
+    受け取ったステートメントを SQL パーサーで解析し、プリペアしてから実行する。
+    また、その実行に必要なセッションの状態を保持する
+  server.session.parser: ステートメントを解析し、SQL コマンドを作る
+  server.session.prepare: SQL コマンドを実行の前に検査し、名前や型などを解決する
+  server.session.optimizer: ステートメントの実行計画を立てる
+  server.session.executor: 実行計画に沿ってクエリを実行する
+  server.dict: スキーマ、テーブル、カラム、インデックスなどの定義を、ストレージエンジンに永続化する
+  server.acl: |-
+    アカウントと権限に関する情報をストレージエンジンに永続化する。
+    また、どのステートメントにどの権限が要るかを定める
+  server.engine: データを永続化し、トランザクション、ロック、ログなどを管理する
+  client: ""
+relations:
+  client -> server.conn: メッセージ (X Protocol)
+  server.conn -> server.dispatcher: 認証後のメッセージ
+  server.dispatcher -> server.session.parser: ステートメント
+  server.session.parser -> server.session.prepare: SQL コマンド
+  server.session.prepare -> server.dict: 定義の参照
+  server.session.prepare -> server.session.optimizer: DML
+  server.session.prepare -> server.dict (2): DDL
+  server.session.prepare -> server.engine: トランザクション制御
+  server.session.prepare -> server.conn: KILL
+  server.session.prepare -> server.acl: アカウント操作
+  server.session.optimizer -> server.session.executor: 実行計画
+  server.session.executor -> server.engine: 行の読み書き
+  server.acl -> server.engine: アカウントと権限の永続化
+  server.session -> server.dispatcher: 実行結果
+  server.dispatcher -> server.conn: レスポンス
+  server.conn -> client: メッセージ (X Protocol)
+  server.dict -> server.engine: 定義の永続化

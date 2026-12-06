@@ -1,0 +1,23 @@
+/* Between the overview and a module's page: see src/transition/zoom.ts. */
+html[data-zoom-card] .diagram-card,
+.zoom-marker {
+  view-transition-name: zoom-diagram;
+}
+
+.zoom-marker {
+  position: fixed;
+  pointer-events: none;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 400ms;
+}
+
+/* The diagram keeps its proportions while its box changes from the element's to the card's. */
+::view-transition-old(zoom-diagram),
+::view-transition-new(zoom-diagram) {
+  height: 100%;
+  object-fit: contain;
+}

@@ -1,0 +1,24 @@
+elements:
+  server.session: |-
+    受け取ったステートメントを SQL パーサーで解析し、プリペアしてから実行する。
+    また、その実行に必要なセッションの状態を保持する
+  server.dispatcher: 認証済みのセッションが受け取ったリクエストを、種別ごとのリクエストハンドラに振り分ける
+  server.session.s: |-
+    受け取ったステートメントを SQL パーサーで解析し、プリペアしてから実行する。
+    また、その実行に必要なセッションの状態を保持する
+  server.session.parser: ステートメントを解析し、SQL コマンドを作る
+  server.session.c: SQL パーサーの出力で、ステートメント 1 つに対するプリペアと実行を行うもの (内部セッションはこれを呼ぶ側)
+  server.session.x: 実行ユーザー (グローバル権限を含む)、デフォルトスキーマ、トランザクションの状態、取得したメタデータロック、診断領域、kill を要求されているかどうかの状態
+  server.dict: スキーマ、テーブル、カラム、インデックスなどの定義を、ストレージエンジンに永続化する
+  server.dict.dc: データディクショナリから定義を取得する操作 (データディクショナリの構成要素で、内部セッションごとに 1 つ持つ)
+  server.dispatcher.g: 結果の受け口 (コマンドディスパッチャの構成要素で、内部セッションはこれに渡す側)
+relations:
+  server.dispatcher -> server.session.s: ステートメントの文字列
+  server.session.s -> server.session.parser: 文字列
+  server.session.parser -> server.session.s: SQL コマンド
+  server.session.s -> server.session.c: プリペア
+  server.session.s -> server.session.c (2): 実行
+  server.session.s -> server.session.x: 読む / 更新する
+  server.session.s -> server.dict.dc: 定義を要求する
+  server.session.c -> server.dispatcher.g: カラム定義、行、実行ステータス
+  server.session.s -> server.dispatcher.g: 警告、エラー、完了

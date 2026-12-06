@@ -1,0 +1,20 @@
+elements:
+  server.dispatcher: 認証済みのセッションが受け取ったリクエストを、種別ごとのリクエストハンドラに振り分ける
+  server.dispatcher.s: ""
+  server.dispatcher.s.d: リクエストを受け取り、Expect ブロックの判定を挟んでリクエストハンドラへ渡し、失敗したら `Error` を送る
+  server.dispatcher.s.h: リクエストの種別 (`StmtExecute`、`Expect.Open` / `Expect.Close` など) に対応していて、その種別のリクエストを処理する
+  server.dispatcher.s.x: 開いている Expect ブロックを、入れ子の順に積んだもの
+  server.dispatcher.s.g: ステートメントを 1 つ実行するたびに作られ、内部セッションからのコールバック (カラム定義、行、完了、エラー など) を受け、それをプロトコルのメッセージに変換して送る
+  ext_c: ""
+  server.session: |-
+    受け取ったステートメントを SQL パーサーで解析し、プリペアしてから実行する。
+    また、その実行に必要なセッションの状態を保持する
+relations:
+  server.dispatcher.s.d -> server.dispatcher.s.x: 事前判定と事後判定で一番内側のブロックを読む
+  server.dispatcher.s.d -> server.dispatcher.s.h: 種別に応じて渡す
+  server.dispatcher.s.h -> server.dispatcher.s.x: Expect.Open で積み、Expect.Close で取り出す
+  server.dispatcher.s.d -> ext_c: 失敗したら Error を送る
+  server.dispatcher.s.h -> server.dispatcher.s.g: ステートメントの実行ごとに作る
+  server.dispatcher.s.h -> server.session: ステートメントを渡して実行させる
+  server.session -> server.dispatcher.s.g: コールバック (カラム定義、行、完了、エラー)
+  server.dispatcher.s.g -> ext_c: プロトコルのメッセージにして送る

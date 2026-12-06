@@ -4,9 +4,9 @@ import { nested } from "./elements.ts";
 import type { C4Relation } from "./types.ts";
 
 /**
- * The relations a flowchart draws between the elements its vertices and subgraphs stand for (`fqnOf`).
- * C4 has no decisions: a decision's incoming arrow and each of its outgoing arrows become one relation from the
- * element before the decision to the element after it, titled by the branch's kind (`branchKind`).
+ * The relations a flowchart draws between the elements its vertices and subgraphs stand for (`fqnOf`), titled by the
+ * arrows' labels. C4 has no decisions: a decision's incoming arrow and each of its outgoing arrows become one relation
+ * from the element before the decision to the element after it, titled by the outgoing arrow's label.
  */
 export function relations(flowchart: Flowchart, fqnOf: (id: string) => string, tag: string): C4Relation[] {
   const decisions = new Map(
@@ -18,6 +18,7 @@ export function relations(flowchart: Flowchart, fqnOf: (id: string) => string, t
     const target = fqnOf(to);
     if (nested(source, target)) throw new Error(`a relation between ${source} and ${target}, one inside the other`);
     result.push({
+      id: relationId(source, target, result),
       source,
       target,
       ...(title ? { title } : {}),
@@ -33,20 +34,18 @@ export function relations(flowchart: Flowchart, fqnOf: (id: string) => string, t
     }
     for (const branch of flowchart.edges.filter((candidate) => candidate.from === decision.id)) {
       if (decisions.has(branch.to)) throw new Error(`decision ${decision.id} leads to another decision`);
-      add(edge.from, branch.to, branchKind(displayLabel(decision.label), displayLabel(branch.label ?? "")));
+      add(edge.from, branch.to, branch.label && displayLabel(branch.label));
     }
   }
   return result;
 }
 
 /**
- * The kind of statement a branch of a decision leads to, in the words of the flowchart: the note of a branch
- * (`NO (DDL)` → `DDL`), or for `YES` what the decision asks about (`SQL コマンドが DML か` → `DML`).
+ * `<source> -> <target>`, numbered in the flowchart's order when the view has more than one relation between the same
+ * two elements (`a -> b`, `a -> b (2)`): the ids do not change when the specification rewrites the labels.
  */
-export function branchKind(decision: string, branch: string): string {
-  const note = /\((.+)\)$/.exec(branch)?.[1];
-  if (note) return note;
-  const asked = /が\s*(.+?)\s*か$/.exec(decision)?.[1];
-  if (branch === "YES" && asked) return asked;
-  throw new Error(`the branch ${branch} of the decision ${decision} names no kind`);
+function relationId(source: string, target: string, earlier: C4Relation[]): string {
+  const base = `${source} -> ${target}`;
+  const count = earlier.filter((relation) => relation.source === source && relation.target === target).length;
+  return count === 0 ? base : `${base} (${count + 1})`;
 }

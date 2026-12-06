@@ -18,9 +18,21 @@ const model: C4Model = {
     { fqn: "ext_x", kind: "external", title: "SQL コマンドの実行" },
   ],
   relations: [
-    { source: "server.session", target: "server.engine", title: "読む", tag: "overview" },
-    { source: "server.session", target: "server.engine", title: "書く", tag: "overview" },
-    { source: "ext_x", target: "server.session", tag: "v_session" },
+    {
+      id: "server.session -> server.engine",
+      source: "server.session",
+      target: "server.engine",
+      title: "読む",
+      tag: "overview",
+    },
+    {
+      id: "server.session -> server.engine (2)",
+      source: "server.session",
+      target: "server.engine",
+      title: "書く",
+      tag: "overview",
+    },
+    { id: "ext_x -> server.session", source: "ext_x", target: "server.session", tag: "v_session" },
   ],
   views: [
     {
@@ -40,58 +52,92 @@ const model: C4Model = {
     },
   ],
 };
-const dsl = printDsl(model);
 
 describe("printDsl", () => {
-  it("prints the elements nested under their parents, with their description as Markdown and their style", () => {
-    expect(dsl).toContain(
-      [
-        "  server = system 'サーバー' {",
-        "    session = container '内部セッション' {",
-        "      description '''",
-        "`実行` する",
-        "'''",
-        "      style {",
-        "        color m_session",
-        "      }",
-        "    }",
-        "    engine = container 'ストレージ \\'エンジン\\'' {",
-        "      style {",
-        "        shape cylinder",
-        "      }",
-        "    }",
-        "  }",
-      ].join("\n"),
-    );
+  it("要素を親の中に入れ子にし、説明を Markdown で、見た目を style で書く", () => {
+    // GIVEN: output(string)
+    const expected: string = [
+      "  server = system 'サーバー' {",
+      "    session = container '内部セッション' {",
+      "      description '''",
+      "`実行` する",
+      "'''",
+      "      style {",
+      "        color m_session",
+      "      }",
+      "    }",
+      "    engine = container 'ストレージ \\'エンジン\\'' {",
+      "      style {",
+      "        shape cylinder",
+      "      }",
+      "    }",
+      "  }",
+    ].join("\n");
+
+    // WHEN
+    const result = printDsl(model);
+
+    // THEN
+    expect(result).toContain(expected);
   });
 
-  it("sizes an element by its title", () => {
-    expect(
-      printDsl({ ...model, elements: [{ fqn: "c", kind: "actor", title: "クライアント (MySQL Shell など)" }] }),
-    ).toContain(
-      ["  c = actor 'クライアント (MySQL Shell など)' {", "    style {", "      size small", "    }", "  }"].join("\n"),
-    );
+  it("要素の大きさを名前の長さで決める", () => {
+    // GIVEN: input(C4Model)
+    const input: C4Model = {
+      ...model,
+      elements: [{ fqn: "c", kind: "actor", title: "クライアント (MySQL Shell など)" }],
+    };
+
+    // GIVEN: output(string)
+    const expected: string = [
+      "  c = actor 'クライアント (MySQL Shell など)' {",
+      "    style {",
+      "      size small",
+      "    }",
+      "  }",
+    ].join("\n");
+
+    // WHEN
+    const result = printDsl(input);
+
+    // THEN
+    expect(result).toContain(expected);
   });
 
-  it("tags each relation with its view, and each view keeps its own relations only", () => {
-    expect(dsl).toContain("  ext_x -> server.session { #v_session }");
-    expect(dsl).toContain("    exclude * -> * where tag is not #v_session");
+  it("関係にビューのタグを付け、ビューには自分のタグの関係だけを含める", () => {
+    // WHEN
+    const result = printDsl(model);
+
+    // THEN
+    expect(result).toContain("  ext_x -> server.session { #v_session }");
+    expect(result).toContain("    exclude * -> * where tag is not #v_session");
   });
 
-  it("draws the relations between the same two elements apart", () => {
-    expect(dsl).toContain("    include server.session -> server.engine with { multiple true }");
+  it("同じ 2 つの要素の間の関係を別々に描く", () => {
+    // WHEN
+    const result = printDsl(model);
+
+    // THEN
+    expect(result).toContain("    include server.session -> server.engine with { multiple true }");
   });
 
-  it("scopes a module's view to its element, in the flowchart's direction, with the view's titles", () => {
-    expect(dsl).toContain("  view session of server.session {");
-    expect(dsl).toContain("    autoLayout LeftRight 40 30");
-    expect(dsl).toContain("    include ext_x with { title '実行' size xsmall description '''\n説明\n''' }");
+  it("モジュールのビューを要素に結びつけ、図の向きとビューでの名前と説明を書く", () => {
+    // WHEN
+    const result = printDsl(model);
+
+    // THEN
+    expect(result).toContain("  view session of server.session {");
+    expect(result).toContain("    autoLayout LeftRight 40 30");
+    expect(result).toContain("    include ext_x with { title '実行' size xsmall description '''\n説明\n''' }");
   });
 
-  it("is a valid LikeC4 model whose views draw what the model says", async () => {
-    const likec4 = await LikeC4.fromSource(dsl, { printErrors: false });
-    expect(likec4.getErrors()).toEqual([]);
+  it("LikeC4 が読めて、ビューにモデルのとおりの要素と関係が描かれる", async () => {
+    // WHEN
+    const likec4 = await LikeC4.fromSource(printDsl(model), { printErrors: false });
     const layouted = await likec4.layoutedModel();
+
+    // THEN
+    expect(likec4.getErrors()).toEqual([]);
     const index = layouted.view("index" as never).$view;
     expect(index.edges.map((edge) => edge.label)).toEqual(["読む", "書く"]);
     expect(index.nodes.find((node) => node.id === "server.engine")?.title).toBe("ストレージ 'エンジン'");

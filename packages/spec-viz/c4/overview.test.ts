@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { Flowchart, ModuleSpec } from "../extract/types.ts";
 import { ElementRegistry } from "./elements.ts";
 import { buildOverview } from "./overview.ts";
+import type { C4Element, C4Relation, C4View } from "./types.ts";
 
 const module = (name: string, slug: string, overviewId: string): ModuleSpec => ({
   entry: { name, description: `${name}の役割`, dir: `0_${slug}` },
@@ -30,18 +31,18 @@ const overview: Flowchart = {
     { id: "server", label: "サーバー", members: ["session", "engine"] },
   ],
 };
-const modules = [
+const modules: ModuleSpec[] = [
   module("内部セッション", "session", "session"),
   module("SQL パーサー", "parser", "parser"),
   module("ストレージエンジン", "storage", "engine"),
 ];
 
 describe("buildOverview", () => {
-  const registry = new ElementRegistry();
-  const result = buildOverview(overview, modules, registry);
+  it("モジュールをコンテナ、ほかの subgraph をシステム、その外の頂点を人にする", () => {
+    const registry = new ElementRegistry();
 
-  it("makes the modules containers, the other subgraph the system and the vertex outside it a person", () => {
-    expect(registry.elements).toEqual([
+    // GIVEN: output(C4Element[])
+    const expected: C4Element[] = [
       { fqn: "server", kind: "system", title: "サーバー" },
       {
         fqn: "server.session",
@@ -66,32 +67,71 @@ describe("buildOverview", () => {
         shape: "cylinder",
       },
       { fqn: "client", kind: "actor", title: "クライアント (MySQL Shell など)" },
-    ]);
+    ];
+
+    // WHEN
+    buildOverview(overview, modules, registry);
+
+    // THEN
+    expect(registry.elements).toEqual(expected);
   });
 
-  it("maps each module to its element", () => {
-    expect([...result.moduleFqns]).toEqual([
+  it("各モジュールをその要素に対応づける", () => {
+    // GIVEN: output([string, string][])
+    const expected: [string, string][] = [
       ["session", "server.session"],
       ["parser", "server.session.parser"],
       ["storage", "server.engine"],
-    ]);
+    ];
+
+    // WHEN
+    const result = buildOverview(overview, modules, new ElementRegistry());
+
+    // THEN
+    expect([...result.moduleFqns]).toEqual(expected);
   });
 
-  it("joins the decision's arrows and keeps the subgraph's own arrows", () => {
-    expect(result.relations).toEqual([
-      { source: "client", target: "server.session.parser", title: "メッセージ", tag: "overview" },
-      { source: "server.session.parser", target: "server.engine", title: "DDL", tag: "overview" },
-      { source: "server.session", target: "client", title: "結果", tag: "overview" },
-    ]);
+  it("判定の矢印をまとめ、subgraph から出る矢印を subgraph の要素の関係にする", () => {
+    // GIVEN: output(C4Relation[])
+    const expected: C4Relation[] = [
+      {
+        id: "client -> server.session.parser",
+        source: "client",
+        target: "server.session.parser",
+        title: "メッセージ",
+        tag: "overview",
+      },
+      {
+        id: "server.session.parser -> server.engine",
+        source: "server.session.parser",
+        target: "server.engine",
+        title: "NO (DDL)",
+        tag: "overview",
+      },
+      { id: "server.session -> client", source: "server.session", target: "client", title: "結果", tag: "overview" },
+    ];
+
+    // WHEN
+    const result = buildOverview(overview, modules, new ElementRegistry());
+
+    // THEN
+    expect(result.relations).toEqual(expected);
   });
 
-  it("includes every element in the index view, in the flowchart's direction", () => {
-    expect(result.view).toEqual({
+  it("すべての要素を、図の向きの index ビューに含める", () => {
+    // GIVEN: output(C4View)
+    const expected: C4View = {
       id: "index",
       title: "全体像",
       direction: "TB",
       tag: "overview",
       include: ["server", "server.session", "server.session.parser", "server.engine", "client"].map((fqn) => ({ fqn })),
-    });
+    };
+
+    // WHEN
+    const result = buildOverview(overview, modules, new ElementRegistry());
+
+    // THEN
+    expect(result.view).toEqual(expected);
   });
 });

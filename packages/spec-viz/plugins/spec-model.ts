@@ -5,11 +5,13 @@ import type { Plugin } from "vite-plus";
 import { printDsl } from "../c4/dsl.ts";
 import { c4Model } from "../c4/generate.ts";
 import { orientViews } from "../c4/orient.ts";
+import { applyTexts } from "../c4/texts.ts";
 import { specData } from "../extract/spec-data.ts";
 import { type SitePage, sitePages } from "../site/pages.ts";
+import { readTexts, textsDir } from "./texts-files.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
-const specRoot = resolve(here, "../../../docs/specification");
+export const specRoot = resolve(here, "../../../docs/specification");
 /** The LikeC4 workspace: the model generated from the specification. */
 export const generatedDir = resolve(here, "../.generated");
 
@@ -19,17 +21,21 @@ const cardAspect = 1158 / 760;
 const moduleId = "virtual:spec-pages";
 const resolvedId = `\0${moduleId}`;
 
-/** Reads the specification, writes its C4 model as LikeC4 DSL to the workspace, and returns the site's pages. */
+/**
+ * Reads the specification and the diagrams' texts, writes the C4 model as LikeC4 DSL to the workspace, and returns the
+ * site's pages.
+ */
 export async function writeModel(): Promise<SitePage[]> {
   const spec = await specData(specRoot);
+  const model = applyTexts(c4Model(spec), readTexts(textsDir));
   mkdirSync(generatedDir, { recursive: true });
-  writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(c4Model(spec), cardAspect)));
+  writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
   return sitePages(spec);
 }
 
 /**
  * `import pages from "virtual:spec-pages"`: the site's pages. The dev server regenerates the model when the
- * specification changes (the LikeC4 plugin reloads the views from the workspace), and the build writes the entry
+ * specification or the texts change (the LikeC4 plugin reloads the views from the workspace), and the build writes the entry
  * HTML to each page's path so that a static host serves every path.
  */
 export function specModelPlugin(initial: SitePage[]): Plugin {
@@ -39,15 +45,19 @@ export function specModelPlugin(initial: SitePage[]): Plugin {
     resolveId: (id) => (id === moduleId ? resolvedId : undefined),
     load: (id) => (id === resolvedId ? `export default ${JSON.stringify(pages)};` : undefined),
     configureServer(server) {
-      server.watcher.add(specRoot);
+      server.watcher.add([specRoot, textsDir]);
       server.watcher.on("change", (file) => {
-        if (!file.startsWith(specRoot) || !file.endsWith(".md")) return;
-        void writeModel().then((next) => {
-          pages = next;
-          const loaded = server.moduleGraph.getModuleById(resolvedId);
-          if (loaded) server.moduleGraph.invalidateModule(loaded);
-          server.ws.send({ type: "full-reload" });
-        });
+        const source = (file.startsWith(specRoot) && file.endsWith(".md")) || file.startsWith(textsDir);
+        if (!source) return;
+        void writeModel().then(
+          (next) => {
+            pages = next;
+            const loaded = server.moduleGraph.getModuleById(resolvedId);
+            if (loaded) server.moduleGraph.invalidateModule(loaded);
+            server.ws.send({ type: "full-reload" });
+          },
+          (error: unknown) => server.config.logger.error(String(error)),
+        );
       });
     },
     writeBundle(options, bundle) {

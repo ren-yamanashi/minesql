@@ -1,0 +1,25 @@
+elements:
+  server.session.optimizer: ステートメントの実行計画を立てる
+  server.session.optimizer.pl: 1 つのステートメントの実行の仕方で、オプティマイザが作りエグゼキュータが読む
+  server.session.optimizer.pp: 結合順序の探索の途中で持つ、確定したテーブルの並びと、その累積コストと行数の見積もり
+  server.session.optimizer.rt: WHERE の条件から作る、インデックスごとの読む区間の集まり
+  server.session.optimizer.ku: WHERE と ON の等値条件のうち、インデックスのカラムの検索に使えるものの一覧
+  server.session.optimizer.cm: コストの定数と、アクセス方法ごとのコストの式
+  server.session.parser: ステートメントを解析し、SQL コマンドを作る
+  server.session.parser.qb: プリペアが解決した AST で、オプティマイザは実行計画の入力として読む
+  server.engine: データを永続化し、トランザクション、ロック、ログなどを管理する
+  server.engine.ot: テーブルの統計を持ち、オプティマイザはこれを読む
+  server.dict: スキーマ、テーブル、カラム、インデックスなどの定義を、ストレージエンジンに永続化する
+  server.dict.hg: カラムの値の分布を持ち、オプティマイザは条件のフィルタ率の計算で読む
+  ext_x2: ""
+  server.session.executor: 実行計画に沿ってクエリを実行する
+relations:
+  ext_x2 -> server.session.optimizer.pl: AST を渡して実行計画を要求する
+  server.session.optimizer.pp -> server.session.optimizer.pl: 確定した並びとアクセス方法になる
+  server.session.optimizer.rt -> server.session.optimizer.pp: 範囲走査の候補と行数の見積もりを与える
+  server.session.optimizer.ku -> server.session.optimizer.pp: 等値検索の候補を与える
+  server.session.optimizer.cm -> server.session.optimizer.pp: コストを見積もる式を与える
+  server.session.parser.qb -> server.session.optimizer.rt: 条件と FROM の並びを読む
+  server.engine.ot -> server.session.optimizer.cm: 統計を読む
+  server.dict.hg -> server.session.optimizer.pp: 条件のフィルタ率を与える
+  server.session.executor -> server.session.optimizer.pl: 実行計画を読む

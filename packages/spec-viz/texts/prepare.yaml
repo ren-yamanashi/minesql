@@ -1,0 +1,16 @@
+elements:
+  server.session.prepare: SQL コマンドを実行の前に検査し、名前や型などを解決する
+  server.session.prepare.n: そのクエリブロックの FROM にあるテーブルの一覧で、名前解決はカラム名をこの中から探す
+  server.session.prepare.k: リテラルの型と、比較・算術・代入の型の決め方を定めたもの
+  server.session.parser: ステートメントを解析し、SQL コマンドを作る
+  server.session.parser.t: FROM の項目 1 つを表す AST のノード
+  server.session.parser.e: 式の中のカラムと演算を表す AST のノードで、プリペアが解決するとカラムの位置と型を持つ
+  server.dict: スキーマ、テーブル、カラム、インデックスなどの定義を、ストレージエンジンに永続化する
+  server.dict.dc: 定義を取得する操作の入口で、プリペアはこれを使う側
+  ext_p2: ""
+relations:
+  ext_p2 -> server.session.prepare.n: クエリブロックごとに作り、カラム名を探す
+  ext_p2 -> server.session.prepare.k: 型を決めるときに参照する
+  ext_p2 -> server.dict.dc: テーブル名で定義を要求する
+  ext_p2 -> server.session.parser.t: 解決した定義を書き込む
+  ext_p2 -> server.session.parser.e: カラムの位置と型を書き込む

@@ -1,0 +1,13 @@
+elements:
+  server.dict: スキーマ、テーブル、カラム、インデックスなどの定義を、ストレージエンジンに永続化する
+  ext_p: ""
+  server.dict.dc: 内部セッションが定義を取得・保存・変更・削除するときに使う
+  server.dict.k: 読み込み済みのディクショナリオブジェクトを保持する (全ての接続で共有)
+  server.dict.t: 定義を行として持つテーブル
+  server.dict.l: テーブルとスキーマの定義ごとのロックで、定義を読むセッションと変えるセッションを直列化する
+relations:
+  ext_p -> server.dict.dc: 定義の取得・保存・変更・削除を要求する
+  server.dict.dc -> server.dict.k: 使用中でない定義を要求する
+  server.dict.k -> server.dict.t: キャッシュにない定義の行を読む
+  server.dict.dc -> server.dict.t: 保存・変更・削除した定義を行として書く
+  ext_p -> server.dict.l: 定義を取る前に共有、変える前に排他を取る

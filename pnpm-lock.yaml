@@ -227,6 +227,10 @@ catalogs:
     micromark-extension-gfm:
       specifier: ^3.0.0
       version: 3.0.0
+  texts:
+    yaml:
+      specifier: ^2.9.1
+      version: 2.9.1
   toolchain:
     '@types/node':
       specifier: ^26.6.0
@@ -308,6 +312,9 @@ importers:
       vite-plus:
         specifier: catalog:toolchain
         version: 1.9.0(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jiti@2.7.0)(jsdom@31.0.1)(playwright@1.65.2)(terser@5.51.4)(typescript@7.0.2)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2)(yaml@2.9.1)
+      yaml:
+        specifier: catalog:texts
+        version: 2.9.1
 
 packages:
 

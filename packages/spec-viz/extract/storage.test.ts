@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
-import { partDescription, storageParts } from "./storage.ts";
+import { partDescription, type StoragePart, storageParts } from "./storage.ts";
 
 describe("storageParts", () => {
-  it("reads the numbered list of the 仕様 section", () => {
-    const readme = [
+  it("仕様の節の番号付きの一覧を読む", () => {
+    // GIVEN: input(string)
+    const readme: string = [
       "# ストレージエンジン",
       "## 仕様",
       "読む順は次のとおり",
@@ -11,16 +12,25 @@ describe("storageParts", () => {
       "1. サーバーから見た境界: [001_boundary/](./001_boundary/README.md)",
       "2. B+Tree: [004_btree/](./004_btree/README.md)",
     ].join("\n");
-    expect(storageParts(readme)).toEqual([
+
+    // GIVEN: output(StoragePart[])
+    const expected: StoragePart[] = [
       { name: "サーバーから見た境界", dir: "001_boundary" },
       { name: "B+Tree", dir: "004_btree" },
-    ]);
+    ];
+
+    // WHEN
+    const result = storageParts(readme);
+
+    // THEN
+    expect(result).toEqual(expected);
   });
 });
 
 describe("partDescription", () => {
-  it("returns the paragraphs and bullet lists before the list of documents as Markdown, nesting kept", () => {
-    const readme = [
+  it("文書の一覧より前の段落と箇条書きを、入れ子を保った Markdown で返す", () => {
+    // GIVEN: input(string)
+    const readme: string = [
       "# 起動",
       "## 仕様",
       "",
@@ -32,10 +42,17 @@ describe("partDescription", () => {
       "1. 論理モデル: [recovery.md](./recovery.md)",
       "   - 対応: [x](./x.md)",
     ].join("\n");
-    expect(partDescription(readme)).toBe("起動の手順を書く (redo を参照)\n- 起動: 判定する\n  - 直す");
+
+    // WHEN
+    const result = partDescription(readme);
+
+    // THEN
+    expect(result).toBe("起動の手順を書く (redo を参照)\n- 起動: 判定する\n  - 直す");
   });
 
-  it("returns nothing when the section starts with the list of documents", () => {
+  it("節が文書の一覧から始まれば空を返す", () => {
+    // WHEN
+    // THEN
     expect(partDescription("# 境界\n## 仕様\n\n1. 論理モデル: [a.md](./a.md)")).toBe("");
   });
 });
