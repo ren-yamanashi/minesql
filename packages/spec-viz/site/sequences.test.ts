@@ -2,9 +2,13 @@ import { describe, expect, it } from "vite-plus/test";
 import type { ByteTable } from "../extract/byte-tables.ts";
 import type { FlowGroup } from "../extract/process-flows.ts";
 import {
+  allSteps,
   generatedSequenceTitles,
   groupSequences,
   openedTable,
+  openingSections,
+  type PageMessage,
+  type PageNode,
   type PageSequence,
   sequenceTitleErrors,
   statedState,
@@ -164,5 +168,47 @@ describe("statedState", () => {
 
     // THEN
     expect(result).toBe(expected);
+  });
+});
+
+describe("openingSections", () => {
+  it("名前に当たるメッセージに節を開かせ、どのメッセージにも当たらない名前を返す", () => {
+    // GIVEN: input(PageSequence)
+    const [sequence] = groupSequences(group, {}, []);
+    if (!sequence) throw new Error("no sequence");
+
+    // WHEN
+    const result = openingSections(sequence, { ログブロック: "t.md#ログブロックの値", 行: "t.md#行の値" });
+
+    // THEN
+    const [opt] = result.sequence.nodes;
+    expect(opt?.kind === "block" && opt.branches[0]?.nodes[0]).toMatchObject({ opens: "t.md#ログブロックの値" });
+    expect(result.unmatched).toEqual(["行"]);
+  });
+});
+
+describe("allSteps", () => {
+  const message = (text: string): PageMessage => ({ kind: "message", from: "S", to: "C", text, reply: false });
+
+  it("どのブロックのどの分岐のメッセージと注記も、書かれた順に並べる", () => {
+    // GIVEN
+    const nodes: PageNode[] = [
+      { kind: "note", over: ["S"], text: "始め" },
+      {
+        kind: "block",
+        block: "alt",
+        branches: [
+          { label: "成功", nodes: [message("成功")] },
+          { label: "失敗", nodes: [message("失敗")] },
+        ],
+      },
+      message("終了"),
+    ];
+
+    // WHEN
+    const result = allSteps(nodes);
+
+    // THEN
+    expect(result.map((step) => step.text)).toEqual(["始め", "成功", "失敗", "終了"]);
   });
 });

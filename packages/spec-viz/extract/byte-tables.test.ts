@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { type ByteTable, documentTables, tableTitle, type UnreadTable } from "./byte-tables.ts";
+import { type ByteTable, byteTableIds, documentTables, tableTitle, type UnreadTable } from "./byte-tables.ts";
+import { parseMarkdown } from "./markdown.ts";
 
 describe("documentTables", () => {
   it("欄 / オフセット / 大きさ / 意味 の表を読み、直前の文から名前を取り、すぐ下の表を覚える", () => {
@@ -159,5 +160,29 @@ describe("tableTitle", () => {
     // WHEN
     // THEN
     expect(tableTitle("記録は次の順にバイトを並べる")).toBe("記録は次の順にバイトを並べる");
+  });
+});
+
+describe("byteTableIds", () => {
+  it("バイトの表の列を持つ表にだけ、documentTables と同じ ID を与える", () => {
+    // GIVEN: input(string)
+    const markdown = [
+      "| 名前 | 値 |",
+      "| --- | --- |",
+      "| a | b |",
+      "",
+      "フレームの欄は次のとおり",
+      "",
+      "| 欄 | 大きさ | 意味 |",
+      "| --- | --- | --- |",
+      "| `length` | 4 | 長さ |",
+    ].join("\n");
+
+    // WHEN
+    const result = byteTableIds(parseMarkdown(markdown), "a.md");
+
+    // THEN
+    expect([...result.values()]).toEqual(documentTables(markdown, "a.md").tables.map((table) => table.id));
+    expect([...result.values()]).toEqual(["a.md#1"]);
   });
 });

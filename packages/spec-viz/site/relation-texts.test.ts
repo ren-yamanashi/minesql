@@ -1,55 +1,66 @@
+import { stringify } from "yaml";
 import { describe, expect, it } from "vite-plus/test";
+import { relationTexts } from "./relation-fixture.test-helper.ts";
 import { parseRelationTexts } from "./relation-texts.ts";
 
+const yaml = (document: unknown) => stringify(document);
+
 describe("parseRelationTexts", () => {
-  it("関連の ID、ページの説明、2 つの節の見出しと説明と図の題名を読み、値のない題名を空にする", () => {
+  it("ページの部分ごとの文言と節の ID を読み、値のない題名を空にする", () => {
     // GIVEN: input(string)
-    const yaml: string = [
-      "relation: client <-> server.conn",
-      "hint: 線の仕様",
-      "sequences:",
-      "  heading: メッセージの順",
-      "  hint: 再生する",
-      "  titles:",
-      "    a.md#全体像: 全体像",
-      "classes:",
-      "  heading: メッセージの構造",
-      "  hint: そのまま描く",
-      "  titles:",
-      "    b.md#Row:",
-    ].join("\n");
+    const document = {
+      ...relationTexts,
+      details: {
+        ...relationTexts.details,
+        classes: { ...relationTexts.details.classes, titles: { "b.md#Row": null } },
+      },
+    };
 
     // WHEN
-    const result = parseRelationTexts(yaml, "protocol.yaml");
+    const result = parseRelationTexts(yaml(document), "protocol.yaml");
 
     // THEN
     expect(result).toEqual({
-      relation: "client <-> server.conn",
-      hint: "線の仕様",
-      sequences: { heading: "メッセージの順", hint: "再生する", titles: { "a.md#全体像": "全体像" } },
-      classes: { heading: "メッセージの構造", hint: "そのまま描く", titles: { "b.md#Row": "" } },
+      ...relationTexts,
+      details: { ...relationTexts.details, classes: { ...relationTexts.details.classes, titles: { "b.md#Row": "" } } },
     });
   });
 
-  it.each([
-    [
-      "知らないキー",
-      "relation: a\nhint: b\nsequences: {heading: c, hint: d}\nclasses: {heading: e, hint: f}\nflows: {}",
-      "unknown keys flows",
-    ],
-    [
-      "節の見出しがない",
-      "relation: a\nhint: b\nsequences: {hint: d}\nclasses: {heading: e, hint: f}",
-      "sequences heading: not a string",
-    ],
-    [
-      "関連の ID がない",
-      "hint: b\nsequences: {heading: c, hint: d}\nclasses: {heading: e, hint: f}",
-      "relation: not a string",
-    ],
-  ])("%s YAML を読まずに失敗する", (_, yaml, message) => {
+  it("出さない節の一覧がないとき、空の一覧にする", () => {
+    // GIVEN: input(string)
+    const { unshown: _, ...document } = relationTexts;
+
     // WHEN
-    const result = () => parseRelationTexts(yaml, "protocol.yaml");
+    const result = parseRelationTexts(yaml(document), "protocol.yaml");
+
+    // THEN
+    expect(result.unshown).toEqual({});
+  });
+
+  it.each([
+    ["知らないキー", { ...relationTexts, flows: {} }, "protocol.yaml: unknown keys flows"],
+    [
+      "部分の見出しがない",
+      { ...relationTexts, why: { ...relationTexts.why, heading: undefined } },
+      "protocol.yaml why heading: not a string",
+    ],
+    [
+      "対比表の行の値がリストでない",
+      {
+        ...relationTexts,
+        why: { ...relationTexts.why, comparison: { ...relationTexts.why.comparison, rows: { 解釈: "a" } } },
+      },
+      "protocol.yaml why comparison rows 解釈: not a list",
+    ],
+    [
+      "細部の節がリストでない",
+      { ...relationTexts, details: { ...relationTexts.details, sections: {} } },
+      "protocol.yaml details sections: not a list",
+    ],
+    ["関連の ID がない", { ...relationTexts, relation: undefined }, "protocol.yaml relation: not a string"],
+  ])("%s YAML を読まずに失敗する", (_, document, message) => {
+    // WHEN
+    const result = () => parseRelationTexts(yaml(document), "protocol.yaml");
 
     // THEN
     expect(result).toThrow(message);

@@ -20,24 +20,24 @@ export interface Piece {
 }
 
 /**
- * The pieces of the fields laid one after another in rows of bytesPerRow columns, a column a byte. A field larger than
+ * The pieces of the fields laid one after another in rows of `perRow` columns, a column a byte. A field larger than
  * a row takes a row, and a field without a size in bytes takes textColumns. A field that does not fit in the rest of
  * its row is cut at the row's end and goes on in the next row.
  */
-export function bandPieces(fields: LayoutField[]): Piece[] {
+export function bandPieces(fields: LayoutField[], perRow = bytesPerRow): Piece[] {
   const pieces: Piece[] = [];
   let at = 0;
   for (const field of fields) {
-    const shrunk = field.bytes !== undefined && field.bytes > bytesPerRow;
-    let left = field.bytes === undefined ? textColumns : Math.min(field.bytes, bytesPerRow);
+    const shrunk = field.bytes !== undefined && field.bytes > perRow;
+    let left = field.bytes === undefined ? textColumns : Math.min(field.bytes, perRow);
     let continued = false;
     while (left > 0) {
-      const column = at % bytesPerRow;
-      const columns = Math.min(left, bytesPerRow - column);
+      const column = at % perRow;
+      const columns = Math.min(left, perRow - column);
       left -= columns;
       pieces.push({
         field,
-        row: Math.floor(at / bytesPerRow),
+        row: Math.floor(at / perRow),
         column,
         columns,
         continues: left > 0,
@@ -49,4 +49,13 @@ export function bandPieces(fields: LayoutField[]): Piece[] {
     }
   }
   return pieces;
+}
+
+/** The columns of the fields laid in one row (no more than bytesPerRow): a band of a page with no other band. */
+export function oneRow(fields: LayoutField[]): number {
+  const columns = fields.reduce(
+    (sum, field) => sum + (field.bytes === undefined ? textColumns : Math.min(field.bytes, bytesPerRow)),
+    0,
+  );
+  return Math.min(Math.max(columns, 1), bytesPerRow);
 }

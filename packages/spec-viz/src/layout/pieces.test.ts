@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { LayoutField } from "../../site/layouts.ts";
-import { bandPieces, bytesPerRow, type Piece, textColumns } from "./pieces.ts";
+import { bandPieces, bytesPerRow, oneRow, type Piece, textColumns } from "./pieces.ts";
 
 const field = (name: string, size: string): LayoutField => ({
   name,
@@ -96,5 +96,32 @@ describe("bandPieces", () => {
 
     // THEN
     for (const pieces of result) expect(pieces.map((at) => at.columns)).toEqual([4]);
+  });
+});
+
+describe("bandPieces (1 行のバイト数を指定する)", () => {
+  it("指定したバイト数の行で並べる", () => {
+    // GIVEN: input(LayoutField[])
+    const [a, b] = [field("a", "4"), field("b", "1")];
+
+    // WHEN
+    const result = bandPieces([a, b], 5);
+
+    // THEN
+    expect(result).toEqual([piece(a, { row: 0, column: 0, columns: 4 }), piece(b, { row: 0, column: 4, columns: 1 })]);
+  });
+});
+
+describe("oneRow", () => {
+  it("欄を 1 行に並べる列数を返し、bytesPerRow を超えない", () => {
+    // GIVEN: input(LayoutField[])
+    const frame = [field("length", "4"), field("type", "1"), field("payload", "可変")];
+    const wide = [field("a", "12"), field("b", "12")];
+
+    // WHEN
+    const result = [oneRow(frame), oneRow(wide)];
+
+    // THEN
+    expect(result).toEqual([4 + 1 + textColumns, bytesPerRow]);
   });
 });

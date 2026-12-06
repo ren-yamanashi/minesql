@@ -30,6 +30,21 @@ X Protocol の周辺には名前の似た用語が 3 つあり、それぞれ層
   - コレクションもリレーショナルテーブルも、SQL を書かずにメソッドチェーンの CRUD で操作できる
   - X DevAPI を使わずに、`.proto` からコードを生成して X Protocol で直接通信することもできる
 
+```mermaid
+flowchart LR
+    subgraph client["クライアント"]
+        devapi["X DevAPI<br/>(MySQL Shell、各言語のコネクタ)"]
+        generated[".proto から生成したコード"]
+    end
+    subgraph server["MySQL サーバー"]
+        xplugin["X Plugin<br/>(接続受付、capability、認証、<br/>CRUD メッセージから SQL への変換)"]
+        tables["InnoDB テーブル<br/>(コレクションは JSON カラムを持つテーブル)"]
+    end
+    devapi -- "X Protocol<br/>(フレーム + protobuf メッセージ)" --> xplugin
+    generated -- "X Protocol" --> xplugin
+    xplugin -- "SQL を実行する" --> tables
+```
+
 ## 主な特徴
 
 - レスポンスを待たずに次のリクエストを送れるので、往復の待ち時間を減らせる
@@ -74,23 +89,16 @@ classic protocol での課題と、その課題を X Protocol がどう解消し
 
 ## メッセージ構造 (フレーム)
 
-すべてのメッセージは以下の「フレーム」という構造で送受信される
+すべてのメッセージは「フレーム」という単位で送受信される
 
-```txt
-struct Message {
-  uint32 length;                              // 4 バイト、リトルエンディアン
-  uint8  message_type;                        // 1 バイト
-  opaque message_payload[Message.length - 1]; // protobuf でエンコードされたペイロード
-};
-```
+フレームの欄は次のとおり (オフセットはフレームの先頭から)
 
-- フレームは送受信の単位で、`length` + `message_type` + `message_payload` の 1 まとまり
-  - length
-    - `message_type` (1 バイト) と `message_payload` の長さの合計 (`length` フィールド自身のバイトは含まない)
-  - message_type
-    - クライアント発なら `ClientMessages.Type`、サーバー発なら `ServerMessages.Type` の enum 値
-  - message_payload
-    - `message_type` に対応する protobuf メッセージをシリアライズしたバイト列
+| 欄                | オフセット | 大きさ | 意味                                                                                                      |
+| ----------------- | ---------- | ------ | --------------------------------------------------------------------------------------------------------- |
+| `length`          | 0          | 4      | `message_type` と `message_payload` の長さの合計 (`length` 自身の 4 バイトは含まない)、リトルエンディアン |
+| `message_type`    | 4          | 1      | クライアント発なら `ClientMessages.Type`、サーバー発なら `ServerMessages.Type` の enum 値                 |
+| `message_payload` | 5          | 可変   | `message_type` に対応する protobuf メッセージをシリアライズしたバイト列 (`length` − 1 バイト)             |
+
 - TCP はメッセージの境界を持たないバイトストリームなので、受信側は先頭の `length` で 1 メッセージの終わりを知る
 
 ### 補足
@@ -130,34 +138,30 @@ message_payload = StmtExecute {
   - `Scalar`: 単一の値 (整数、浮動小数点数、bool、文字列、バイト列、NULL) で、値の種類 (`V_SINT` など) と、その種類の値を持つ
   - `Object`: キーと値 (`Any`) の組のリスト (JSON のオブジェクトに当たる)
   - `Array`: 値 (`Any`) のリスト (JSON の配列に当たる)
-- 構造は JSON と同じ考え方で、`Object` と `Array` は `Any` を入れ子にできる
+- 構造は JSON と同じ考え方で、`Object` と `Array` の要素がまた `Any` なので、入れ子にできる
+  - 下の図では、`Any` の 3 つの種類を汎化で、入れ子を `Object` と `Array` から `Any` へ戻る線で表す (`Any` の実際の形は、`type` と、種類ごとの欄のうち 1 つを持つメッセージ)
 
 ```mermaid
 classDiagram
+    direction LR
     class Any {
-        type
-        scalar : Scalar
-        obj : Object
-        array : Array
+        <<abstract>>
     }
     class Scalar {
-        type
-        v_signed_int
-        v_bool
-        v_string
+        type : 値の種類、整数や文字列など
+        値 : その種類の値
     }
-    class Object {
-        fld
+    class Object
+    class ObjectField {
+        key : 文字列
     }
-    class Array {
-        value
-    }
-    Any *-- Scalar : scalar
-    Any *-- Object : obj
-    Any *-- Array : array
-    Object *-- "*" Any : fld の value
-    Array *-- "*" Any : value
-    note for Any "scalar / obj / array のいずれか 1 つを保持する"
+    class Array
+    Any <|-- Scalar
+    Any <|-- Object
+    Any <|-- Array
+    Object *-- "*" ObjectField
+    ObjectField *-- Any : 値
+    Array *-- "*" Any : 要素
 ```
 
 ## 参考資料

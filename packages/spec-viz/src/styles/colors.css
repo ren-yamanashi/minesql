@@ -28,6 +28,7 @@
   --paper: light-dark(white, #1e1e23);
   --shadow: light-dark(rgb(24 24 27 / 12%), rgb(0 0 0 / 45%));
   --shadow-soft: light-dark(rgb(24 24 27 / 8%), rgb(0 0 0 / 35%));
+  --text-alpha-7: color-mix(in srgb, var(--text) 7%, transparent);
   --code-bg: light-dark(rgb(24 24 27 / 6%), rgb(255 255 255 / 9%));
   --note-bg: light-dark(#fff8d6, #3a3318);
   --note-border: light-dark(rgb(180 140 20 / 35%), rgb(222 186 70 / 40%));
@@ -59,6 +60,8 @@
   --accent-tint-60: color-mix(in srgb, var(--accent) 60%, var(--paper));
   --accent-tint-70: color-mix(in srgb, var(--accent) 70%, var(--paper));
   --accent-alpha-4: color-mix(in srgb, var(--accent) 4%, transparent);
+  --accent-alpha-6: color-mix(in srgb, var(--accent) 6%, transparent);
+  --accent-alpha-8: color-mix(in srgb, var(--accent) 8%, transparent);
   --accent-alpha-22: color-mix(in srgb, var(--accent) 22%, transparent);
   --accent-alpha-45: color-mix(in srgb, var(--accent) 45%, transparent);
   --accent-alpha-50: color-mix(in srgb, var(--accent) 50%, transparent);

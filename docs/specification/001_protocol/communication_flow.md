@@ -233,6 +233,25 @@ sequenceDiagram
   - `LOCAL`: 実行中のシーケンスに関する Notice (SQL 実行で発生した警告や Affected Rows など) で、シーケンスの途中に挟まれて送られるもの
     - 実行中のシーケンスがないときに届いた `LOCAL` の Notice は、クライアントが無視する
   - `GLOBAL`: シーケンスとは無関係な Notice (接続直後の `ServerHello` など) で、いつでも送られうるもの
+- 2 つのリクエストを続けて送ったときのやり取りは次のとおり
+
+```mermaid
+sequenceDiagram
+    participant C as クライアント
+    participant S as サーバー
+    C->>S: 1 つ目のリクエスト (StmtExecute)
+    C->>S: 2 つ目のリクエスト (StmtExecute、1 つ目のレスポンスを待たない)
+    Note over C,S: 1 つ目のシーケンス
+    S-->>C: 結果 (ColumnMetaData、Row、FetchDone)
+    S-->>C: Notice: LOCAL (警告や Affected Rows など)
+    S-->>C: 終端メッセージ (StmtExecuteOk)
+    S-->>C: Notice: GLOBAL (シーケンスと無関係で、いつでも届きうる)
+    Note over C,S: 2 つ目のシーケンス
+    S-->>C: 結果 (ColumnMetaData、Row、FetchDone)
+    S-->>C: Notice: LOCAL (警告や Affected Rows など)
+    S-->>C: 終端メッセージ (StmtExecuteOk)
+```
+
 - `payload` に入るメッセージの例
   - `Warning`: 警告と注意で、`level` / `code` / `msg` を持つ
   - `SessionStateChanged`: セッションの内部状態の変化で、`param` と `Scalar` の値のリストを持つ
@@ -240,22 +259,32 @@ sequenceDiagram
 
 ```mermaid
 classDiagram
-    class NoticeFrame["Notice.Frame"] {
-        type
-        scope 既定 GLOBAL
-        payload
+    direction LR
+    class NoticeFrame["Notice.Frame"]
+    class Scope["scope"] {
+        <<enumeration>>
+        LOCAL : 実行中のシーケンスに関する
+        GLOBAL : シーケンスと無関係
+    }
+    class Payload["payload"] {
+        <<abstract>>
     }
     class Warning {
-        level
-        code
-        msg
+        level : 警告か注意か
+        code : エラー番号
+        msg : 可読メッセージ
     }
     class SessionStateChanged {
-        param
+        param : 何が変わったか、ROWS_AFFECTED など
     }
     class ServerHello
-    class Scalar
-    SessionStateChanged *-- "*" Scalar : 値のリスト
+    class Scalar["Mysqlx.Datatypes.Scalar"]
+    NoticeFrame --> Scope
+    NoticeFrame *-- Payload
+    Payload <|-- Warning
+    Payload <|-- SessionStateChanged
+    Payload <|-- ServerHello
+    SessionStateChanged *-- "*" Scalar : 値
 ```
 
 ## 参考資料

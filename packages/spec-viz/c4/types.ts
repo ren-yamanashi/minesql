@@ -43,6 +43,11 @@ export interface ViewInclude {
   /** Overrides of the element's title and description in this view. */
   title?: string;
   description?: string;
+  /**
+   * The LikeC4 color of an element the view draws faded with a smaller title: an element outside the page's module,
+   * which the module only exchanges with.
+   */
+  faded?: string;
 }
 
 export interface C4View {

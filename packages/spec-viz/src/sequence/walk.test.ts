@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { PageMessage, PageNode } from "../../site/sequences.ts";
-import { type Position, statesAfter, stepBack, stepForward, type Unfolded, unfold, type Visit } from "./walk.ts";
+import {
+  type Position,
+  seekTo,
+  statesAfter,
+  stepBack,
+  stepForward,
+  type Unfolded,
+  unfold,
+  type Visit,
+} from "./walk.ts";
 
 const message = (text: string, state?: string): PageMessage => ({
   kind: "message",
@@ -214,5 +223,37 @@ describe("statesAfter", () => {
 
     // THEN
     expect(result).toEqual(new Map([["S", "未開始"]]));
+  });
+});
+
+describe("seekTo", () => {
+  it("選んでいないまとまりでは最初の分岐を選びながら進め、条件に当たる手の位置を返す", () => {
+    // WHEN
+    const result = seekTo(nodes, { choices: [], at: 0 }, (step) => step.text === "終了");
+
+    // THEN
+    expect(result).toEqual({ choices: [0, 0], at: 5 });
+  });
+
+  it("選んだ道の上にある手へは、その道のまま戻り、後の選択を忘れる", () => {
+    // GIVEN: input(Position)
+    const position: Position = { choices: [1, 1], at: 4 };
+
+    // WHEN
+    const result = seekTo(nodes, position, (step) => step.text === "開始");
+
+    // THEN
+    expect(result).toEqual({ choices: [], at: 1 });
+  });
+
+  it("どの道でも条件に当たる手がないとき、位置を変えない", () => {
+    // GIVEN: input(Position)
+    const position: Position = { choices: [0], at: 2 };
+
+    // WHEN
+    const result = seekTo(nodes, position, () => false);
+
+    // THEN
+    expect(result).toBe(position);
   });
 });

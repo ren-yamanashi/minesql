@@ -10,7 +10,7 @@ import type {
 
 /** A message as the stage plays it. */
 export interface PageMessage extends SequenceMessage {
-  /** The byte table of the page the envelope opens to. */
+  /** What the message opens to: a byte table of the page, or a section of the specification. */
   opens?: string;
   /** The state the message puts its sender in, as the message says it (`状態を<state>にする`). */
   state?: string;
@@ -25,6 +25,13 @@ export interface PageBlock {
 }
 
 export type PageNode = PageStep | PageBlock;
+
+/** Every message and note of the diagram in the order written, those of every branch of every block. */
+export function allSteps(nodes: PageNode[]): PageStep[] {
+  return nodes.flatMap((node) =>
+    node.kind === "block" ? node.branches.flatMap((branch) => allSteps(branch.nodes)) : [node],
+  );
+}
 
 /** A sequence diagram of the page's 処理の流れ as the page plays it on a stage. */
 export interface PageSequence {
@@ -99,7 +106,7 @@ function pageNode(node: SequenceNode, tables: ByteTable[]): PageNode {
  * its last parenthesis (`認証開始 (AuthenticateStart)` → `認証開始`), or the text in it (`AuthenticateStart`). None when
  * no table or more than one has such a title.
  */
-export function openedTable(text: string, tables: ByteTable[]): string | undefined {
+export function openedTable(text: string, tables: Pick<ByteTable, "id" | "title">[]): string | undefined {
   const parenthesized = /^(.*?)\s*\(([^()]*)\)$/.exec(text.trim());
   const names = [text.trim(), ...(parenthesized ? [parenthesized[1] ?? "", parenthesized[2] ?? ""] : [])].filter(
     (name) => name !== "",
@@ -111,4 +118,30 @@ export function openedTable(text: string, tables: ByteTable[]): string | undefin
 /** The state a message says it puts its sender in: `<state>` of `状態を<state>にする` or `状態を<state>に戻す`. */
 export function statedState(text: string): string | undefined {
   return /状態を([^、。\s]+?)に(?:する|戻す)/.exec(text)?.[1];
+}
+
+/**
+ * The sequence with its messages opening the sections `opened` names (keyed by the message's name, matched as
+ * `openedTable` matches a table's title), and the names no message of the sequence has.
+ */
+export function openingSections(
+  sequence: PageSequence,
+  opened: Record<string, string>,
+): { sequence: PageSequence; unmatched: string[] } {
+  const named = Object.entries(opened).map(([title, id]) => ({ id, title }));
+  const matched = new Set<string>();
+  const open = (node: PageNode): PageNode => {
+    if (node.kind === "block") {
+      return { ...node, branches: node.branches.map((branch) => ({ ...branch, nodes: branch.nodes.map(open) })) };
+    }
+    if (node.kind === "note") return node;
+    const id = openedTable(node.text, named);
+    if (id === undefined) return node;
+    matched.add(id);
+    return { ...node, opens: id };
+  };
+  return {
+    sequence: { ...sequence, nodes: sequence.nodes.map(open) },
+    unmatched: named.filter(({ id }) => !matched.has(id)).map(({ title }) => title),
+  };
 }

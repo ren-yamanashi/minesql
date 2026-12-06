@@ -3,6 +3,10 @@ import type { PageFlow } from "../../site/flows.ts";
 import { markFlowchart } from "./mermaid-svg.ts";
 import { useMermaid } from "./use-mermaid.ts";
 import { litBy, nextOptions, type Option, type Step } from "./walk.ts";
+import texts from "virtual:ui-texts";
+import { fill } from "../../site/ui-texts.ts";
+
+const words = texts.playback;
 
 /** How long the playback stays on a step. */
 const stepMilliseconds = 1100;
@@ -63,14 +67,14 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
     <div className="flow">
       {flow.title && <h4 className="flow-title">{flow.title}</h4>}
       <div className="flow-bar">
-        <fieldset className="flow-controls" aria-label={`${flow.title || "処理の流れ"}の再生`}>
+        <fieldset className="flow-controls" aria-label={fill(words.controls, { title: flow.title || words.flowchart })}>
           {running ? (
             <button type="button" className="flow-button" onClick={() => setPlaying(false)}>
-              ⏸ 一時停止
+              {words.pause}
             </button>
           ) : (
             <button type="button" className="flow-button" onClick={play} disabled={drawn === 0}>
-              ▶ 再生
+              {ended ? words.replay : words.play}
             </button>
           )}
           <button
@@ -82,7 +86,7 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
             }}
             disabled={path.length === 0}
           >
-            ◀ 1 手戻る
+            {words.back}
           </button>
           <button
             type="button"
@@ -93,14 +97,14 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
             }}
             disabled={drawn === 0 || options.length !== 1}
           >
-            1 手進む ▶
+            {words.forward}
           </button>
           <span className="flow-status" aria-live="polite">
             {status(path.length, branching, ended)}
           </span>
         </fieldset>
         {branching && (
-          <fieldset className="flow-options" aria-label="進む先">
+          <fieldset className="flow-options" aria-label={words.options}>
             {options.map((option) => (
               <button
                 key={`${option.step.arrow ?? ""} ${option.step.vertex}`}
@@ -119,7 +123,9 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
         )}
       </div>
       {failed !== undefined ? (
-        <p className="flow-failed">図を描けませんでした: {failed instanceof Error ? failed.message : String(failed)}</p>
+        <p className="flow-failed">
+          {fill(words.failed, { reason: failed instanceof Error ? failed.message : String(failed) })}
+        </p>
       ) : (
         <div className="flow-canvas" ref={canvas} />
       )}
@@ -128,7 +134,8 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
 }
 
 function status(steps: number, branching: boolean, ended: boolean): string {
-  if (ended) return `${steps} 手で終わり`;
-  if (branching) return steps === 0 ? "始める所を選んでください" : `${steps} 手目: 進む先を選んでください`;
-  return steps === 0 ? "" : `${steps} 手目`;
+  if (ended) return words.ended;
+  const at = fill(words.process, { n: steps });
+  if (branching) return steps === 0 ? words.chooseStart : fill(words.waiting, { at });
+  return steps === 0 ? "" : at;
 }

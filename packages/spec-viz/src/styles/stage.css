@@ -113,17 +113,40 @@
   font-size: 11.5px;
 }
 
-/* The lane under the cards the envelopes fly along. */
-.stage-lane {
+/* Every message and note of the diagram under the participants, a row each (src/sequence/stage-rows.tsx). */
+.stage-rows {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage-row {
   position: relative;
-  height: 170px;
+  padding: 14px 0 4px;
+  transition: opacity 0.3s;
+}
+
+.stage-row-note {
+  padding-top: 6px;
+}
+
+.stage-row-upcoming {
+  opacity: 0.28;
+}
+
+.stage-row-sent {
+  opacity: 0.75;
 }
 
 .stage-trail {
   position: absolute;
-  top: 16px;
+  top: 7px;
   height: 0;
-  border-top: 2px dashed var(--accent-alpha-55);
+  border-top: 2px solid var(--accent-alpha-55);
+}
+
+.stage-row-message:has(.stage-message-reply) .stage-trail {
+  border-top-style: dashed;
 }
 
 .stage-trail::after {
@@ -144,27 +167,20 @@
 
 .stage-trail-self {
   position: absolute;
-  top: 0;
+  top: -2px;
   color: var(--accent-text);
-  font-size: 20px;
+  font-size: 16px;
   line-height: 1;
   transform: translateX(-50%);
 }
 
-.stage-envelope-at {
-  position: absolute;
-  top: 30px;
-}
-
-.stage-envelope {
-  position: relative;
+.stage-message {
   display: block;
   width: 100%;
-  padding: 22px 14px 10px;
-  border: 1.5px solid var(--accent);
+  padding: 6px 12px;
+  border: 1px solid var(--accent-alpha-45);
   border-radius: 6px;
   background: var(--paper);
-  box-shadow: 0 6px 18px var(--shadow);
   color: var(--text);
   font: inherit;
   font-size: 12.5px;
@@ -172,52 +188,51 @@
   text-align: center;
 }
 
-/* The flap of the envelope. */
-.stage-envelope::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 34px;
-  height: 34px;
-  border-right: 1.5px solid var(--accent);
-  border-bottom: 1.5px solid var(--accent);
-  background: var(--accent-tint-12);
-  transform: translate(-50%, -60%) rotate(45deg) scale(0.6);
-}
-
-.stage-envelope-reply {
+.stage-message-reply {
   border-style: dashed;
 }
 
-.stage-envelope-opens {
+.stage-row-current .stage-message {
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 6px 18px var(--shadow);
+}
+
+.stage-row-current .stage-message-reply {
+  border-style: dashed;
+}
+
+.stage-row-current .stage-trail {
+  border-top-color: var(--accent);
+}
+
+.stage-message-opens {
   cursor: pointer;
 }
 
-.stage-envelope-opens:hover,
-.stage-envelope-opens:focus-visible {
+.stage-message-opens:hover,
+.stage-message-opens:focus-visible {
   background: var(--accent-tint-8);
 }
 
-.stage-envelope-open {
-  display: block;
-  margin-top: 4px;
+.stage-message-open {
+  margin-left: 8px;
   color: var(--accent-text);
   font-size: 11.5px;
   font-weight: 650;
 }
 
 .stage-note {
-  position: absolute;
-  top: 30px;
-  padding: 10px 14px;
+  padding: 6px 12px;
   border: 1px solid var(--note-border);
   border-radius: 4px;
   background: var(--note-bg);
-  box-shadow: 0 4px 12px var(--shadow-soft);
   font-size: 12.5px;
   line-height: 1.5;
   text-align: center;
+}
+
+.stage-row-current .stage-note {
+  box-shadow: 0 4px 12px var(--shadow-soft);
   animation: stage-note-in 0.35s ease-out;
 }
 
@@ -241,7 +256,33 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage-note {
+  .stage-row-current .stage-note {
     animation: none;
   }
+}
+
+/* A stage with what a page draws beside it (the steps of a relation's main flow). */
+.stage-with-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.stage-main {
+  min-width: 0;
+}
+
+/* What is beside the stage stays in view while the reader follows a long stage down. */
+.stage-aside {
+  position: sticky;
+  top: calc(var(--header-height) + 56px);
+}
+
+/* The controls and the participants stay in view while the reader follows a long stage down. */
+.stage-head {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 2;
+  background: var(--paper);
 }

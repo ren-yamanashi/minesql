@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { SitePage } from "../site/pages.ts";
 import { pageUrl } from "./use-path.ts";
+import texts from "virtual:ui-texts";
 
 interface SidebarProps {
   pages: SitePage[];
@@ -27,10 +28,10 @@ export function Sidebar({ pages, current, navigate }: SidebarProps) {
     </a>
   );
   return (
-    <nav className="sidebar" aria-label="ページ">
+    <nav className="sidebar" aria-label={texts.chrome.pages}>
       {overview && <div className="nav-group">{link(overview)}</div>}
       <div className="nav-group">
-        <h2 className="nav-heading">モジュール</h2>
+        <h2 className="nav-heading">{texts.chrome.modules}</h2>
         {modules.map(link)}
       </div>
     </nav>
