@@ -6,9 +6,15 @@ import type { C4Relation } from "./types.ts";
 /**
  * The relations a flowchart draws between the elements its vertices and subgraphs stand for (`fqnOf`), titled by the
  * arrows' labels. C4 has no decisions: a decision's incoming arrow and each of its outgoing arrows become one relation
- * from the element before the decision to the element after it, titled by the outgoing arrow's label.
+ * from the element before the decision to the element after it, titled by the outgoing arrow's label. The ids are
+ * numbered after the `earlier` relations of the same page.
  */
-export function relations(flowchart: Flowchart, fqnOf: (id: string) => string, tag: string): C4Relation[] {
+export function relations(
+  flowchart: Flowchart,
+  fqnOf: (id: string) => string,
+  tag: string,
+  earlier: C4Relation[] = [],
+): C4Relation[] {
   const decisions = new Map(
     flowchart.vertices.filter((vertex) => vertex.shape === "diamond").map((vertex) => [vertex.id, vertex]),
   );
@@ -18,7 +24,7 @@ export function relations(flowchart: Flowchart, fqnOf: (id: string) => string, t
     const target = fqnOf(to);
     if (nested(source, target)) throw new Error(`a relation between ${source} and ${target}, one inside the other`);
     result.push({
-      id: relationId(source, target, result),
+      id: relationId(source, target, [...earlier, ...result]),
       source,
       target,
       ...(title ? { title } : {}),
@@ -41,7 +47,7 @@ export function relations(flowchart: Flowchart, fqnOf: (id: string) => string, t
 }
 
 /**
- * `<source> -> <target>`, numbered in the flowchart's order when the view has more than one relation between the same
+ * `<source> -> <target>`, numbered in the flowchart's order when the page has more than one relation between the same
  * two elements (`a -> b`, `a -> b (2)`): the ids do not change when the specification rewrites the labels.
  */
 function relationId(source: string, target: string, earlier: C4Relation[]): string {

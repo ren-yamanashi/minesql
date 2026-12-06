@@ -1,15 +1,14 @@
 elements:
   server.engine: データを永続化し、トランザクション、ロック、ログなどを管理する
-  server.engine.p1: ""
-  server.engine.p2: テーブルスペース (共有テーブルスペースとテーブルごとのテーブルスペース) とファイル、ページの形式、ページの割り当てと解放を書く
-  server.engine.p3: ページのキャッシュ、LRU、線形先読み、フラッシュとチェックポイント、ラッチ、二重書き込みバッファを書く
-  server.engine.p4: クラスタ化インデックスとセカンダリインデックス、レコード形式 (バージョンを含む)、ページ内の操作を書く
-  server.engine.p5: mini-transaction、ログバッファと書き込み、チェックポイントを書く (クラッシュリカバリでの適用は 起動とクラッシュリカバリ に書く)
-  server.engine.p6: ロールバックセグメント、Read View と Consistent Read、パージを書く
-  server.engine.p7: 行ロックの 4 種類 (レコード、ギャップ、ネクストキー、挿入意図)、ロック待ちとデッドロックの検出を書く
-  server.engine.p8: トランザクションの状態、開始と終わり、コミットとロールバック、REPEATABLE READ の保証を書く
-  server.engine.p9: テーブルの作成と削除、ALTER TABLE の 3 方式 (COPY / INPLACE / INSTANT)、インデックスの構築と構築中の変更の記録、DDL ログを書く
-  server.engine.p10: |-
+  server.engine.bd: ""
+  server.engine.pg: テーブルスペース (共有テーブルスペースとテーブルごとのテーブルスペース) とファイル、ページの形式、ページの割り当てと解放を書く
+  server.engine.bp: ページのキャッシュ、LRU、線形先読み、フラッシュとチェックポイント、ラッチ、二重書き込みバッファを書く
+  server.engine.bt: クラスタ化インデックスとセカンダリインデックス、レコード形式 (バージョンを含む)、ページ内の操作を書く
+  server.engine.rd: mini-transaction、ログバッファと書き込み、チェックポイントを書く (クラッシュリカバリでの適用は 起動とクラッシュリカバリ に書く)
+  server.engine.ud: ロールバックセグメント、Read View と Consistent Read、パージを書く
+  server.engine.lk: 行ロックの 4 種類 (レコード、ギャップ、ネクストキー、挿入意図)、ロック待ちとデッドロックの検出を書く
+  server.engine.tx: トランザクションの状態、開始と終わり、コミットとロールバック、REPEATABLE READ の保証を書く
+  server.engine.rc: |-
     起動、クラッシュリカバリ、正常終了の手順を書く
     - 起動: ファイルを開き、クラッシュリカバリが要るかを判定する
     - クラッシュリカバリ: 次の処理を書く
@@ -18,7 +17,37 @@ elements:
       - undo ログから未完了のトランザクションを復元し、背景で戻す
       - DDL ログを再生する
       - パージを再開する
-relations: {}
+  server.engine.dd: テーブルの作成と削除、ALTER TABLE の 3 方式 (COPY / INPLACE / INSTANT)、インデックスの構築と構築中の変更の記録、DDL ログを書く
+relations:
+  server.engine.bd -> server.engine.bt: 行を読み書きする
+  server.engine.bd -> server.engine.lk: ロックを要求する
+  server.engine.bt -> server.engine.pg: ページを要求し、解放する
+  server.engine.bt -> server.engine.bp: ページを要求する
+  server.engine.bt -> server.engine.rd: ページを変える
+  server.engine.bt -> server.engine.ud: 変更前の値を書く
+  server.engine.ud -> server.engine.bt: ロールバックポインタを返す
+  server.engine.bt -> server.engine.lk: 付け替えと継承を要求する
+  server.engine.ud -> server.engine.rd: undo ページの変更を記録する
+  server.engine.ud -> server.engine.pg: ページを足す
+  server.engine.ud -> server.engine.tx: 進行中の一覧を写す
+  server.engine.tx -> server.engine.ud: コミットを記録する
+  server.engine.tx -> server.engine.lk: 行ロックを解放する
+  server.engine.tx -> server.engine.rd: LSN までの同期を待つ
+  server.engine.tx -> server.engine.pg: ID のカウンタを書き出す
+  server.engine.lk -> server.engine.tx: ID でトランザクションを引く
+  server.engine.bp -> server.engine.pg: ページを読み書きする
+  server.engine.bp -> server.engine.rd: 書く前に redo ログを同期する
+  server.engine.rd -> server.engine.bp: 変えたページを入れる
+  server.engine.dd -> server.engine.pg: テーブルスペースを作る・消す
+  server.engine.dd -> server.engine.bt: B+Tree を作る・消す
+  server.engine.dd -> server.engine.rd: 一括ロードの印を書く
+  server.engine.dd -> server.engine.bp: 作ったページを書き出す
+  server.engine.rc -> server.engine.rd: チェックポイントから読む
+  server.engine.rc -> server.engine.pg: ページに適用する
+  server.engine.rc -> server.engine.bp: 写しを読む
+  server.engine.rc -> server.engine.ud: トランザクションを作り直す
+  server.engine.rc -> server.engine.tx: 一覧に入れる
+  server.engine.rc -> server.engine.dd: DDL ログを再生する
 layouts:
   011_storage/002_page/tablespace_page.md#1:
     title: ディクショナリヘッダー

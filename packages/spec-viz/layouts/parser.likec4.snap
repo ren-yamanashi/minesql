@@ -1,0 +1,508 @@
+{
+  "_type": "element",
+  "tags": null,
+  "links": null,
+  "viewOf": "server.session.parser",
+  "_stage": "layouted",
+  "sourcePath": "source.c4",
+  "description": null,
+  "title": "SQL パーサー",
+  "id": "parser",
+  "autoLayout": {
+    "direction": "TB",
+    "nodeSep": 30,
+    "rankSep": 40
+  },
+  "hash": "46Z03hqgeoaDc4mN8MySK0Ro-LTxgFrqei9eGMkoS-g",
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 656,
+    "height": 476
+  },
+  "nodes": [
+    {
+      "id": "server.session.parser",
+      "parent": null,
+      "level": 0,
+      "children": [
+        "server.session.parser.p",
+        "server.session.parser.c",
+        "server.session.parser.l",
+        "server.session.parser.a"
+      ],
+      "inEdges": [],
+      "outEdges": [],
+      "title": "SQL パーサー",
+      "modelRef": "server.session.parser",
+      "shape": "rectangle",
+      "color": "m_parser",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "container",
+      "depth": 1,
+      "description": {
+        "md": "ステートメントを解析し、SQL コマンドを作る"
+      },
+      "isCustomized": true,
+      "x": 8,
+      "y": 8,
+      "width": 640,
+      "height": 460,
+      "labelBBox": {
+        "x": 6,
+        "y": 0,
+        "width": 66,
+        "height": 15
+      }
+    },
+    {
+      "id": "server.session.parser.p",
+      "parent": "server.session.parser",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "j2v8ba"
+      ],
+      "outEdges": [
+        "1352dau",
+        "1352daz"
+      ],
+      "title": "構文解析器 (parser)",
+      "modelRef": "server.session.parser.p",
+      "shape": "rectangle",
+      "color": "m_parser",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "component",
+      "description": {
+        "md": "字句解析器からトークンを 1 つずつ受け取り、文法規則に従って AST を組み立てる"
+      },
+      "isCustomized": true,
+      "x": 48,
+      "y": 68,
+      "width": 180,
+      "height": 100,
+      "labelBBox": {
+        "x": 46,
+        "y": 24,
+        "width": 87,
+        "height": 48
+      }
+    },
+    {
+      "id": "server.session.parser.c",
+      "parent": "server.session.parser",
+      "level": 1,
+      "children": [],
+      "inEdges": [],
+      "outEdges": [
+        "adr0ug"
+      ],
+      "title": "SQL コマンド (Sql_cmd)",
+      "modelRef": "server.session.parser.c",
+      "shape": "rectangle",
+      "color": "m_parser",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "component",
+      "description": {
+        "md": "ステートメント 1 つに対してプリペアと実行を行うもので、種別 (SELECT、INSERT、CREATE TABLE など) ごとに種類がある"
+      },
+      "isCustomized": true,
+      "x": 428,
+      "y": 68,
+      "width": 180,
+      "height": 100,
+      "labelBBox": {
+        "x": 31,
+        "y": 24,
+        "width": 117,
+        "height": 48
+      }
+    },
+    {
+      "id": "server.session.parser.l",
+      "parent": "server.session.parser",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "1352dau"
+      ],
+      "outEdges": [
+        "j2v8ba"
+      ],
+      "title": "字句解析器 (lexer)",
+      "modelRef": "server.session.parser.l",
+      "shape": "rectangle",
+      "color": "m_parser",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "component",
+      "description": {
+        "md": "入力の文字列と読み取り位置を持ち、構文解析器から要求されるたびに次のトークンを 1 つ切り出して返す"
+      },
+      "isCustomized": true,
+      "x": 48,
+      "y": 308,
+      "width": 180,
+      "height": 100,
+      "labelBBox": {
+        "x": 46,
+        "y": 24,
+        "width": 87,
+        "height": 48
+      }
+    },
+    {
+      "id": "server.session.parser.a",
+      "parent": "server.session.parser",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "1352daz",
+        "adr0ug"
+      ],
+      "outEdges": [],
+      "title": "AST",
+      "modelRef": "server.session.parser.a",
+      "shape": "rectangle",
+      "color": "m_parser",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "component",
+      "description": {
+        "md": "構文解析の結果であり、句ごとに組んだ未解決のクエリブロックと式を表す"
+      },
+      "isCustomized": true,
+      "x": 428,
+      "y": 308,
+      "width": 180,
+      "height": 100,
+      "labelBBox": {
+        "x": 69,
+        "y": 36,
+        "width": 43,
+        "height": 24
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "1352dau",
+      "source": "server.session.parser.p",
+      "target": "server.session.parser.l",
+      "label": "トークンを要求する",
+      "points": [
+        [
+          109,
+          168
+        ],
+        [
+          107,
+          172
+        ],
+        [
+          104,
+          176
+        ],
+        [
+          102,
+          180
+        ],
+        [
+          102,
+          219
+        ],
+        [
+          102,
+          257
+        ],
+        [
+          102,
+          296
+        ],
+        [
+          104,
+          300
+        ],
+        [
+          107,
+          304
+        ],
+        [
+          109,
+          308
+        ]
+      ],
+      "labelBBox": {
+        "x": 33,
+        "y": 226,
+        "width": 138,
+        "height": 25
+      },
+      "parent": "server.session.parser",
+      "relations": [
+        "92h2bc"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_parser"
+      ],
+      "controlPoints": [
+        {
+          "x": 102,
+          "y": 180
+        },
+        {
+          "x": 102,
+          "y": 296
+        }
+      ]
+    },
+    {
+      "id": "j2v8ba",
+      "source": "server.session.parser.l",
+      "target": "server.session.parser.p",
+      "label": "トークン",
+      "points": [
+        [
+          167,
+          308
+        ],
+        [
+          169,
+          304
+        ],
+        [
+          172,
+          300
+        ],
+        [
+          174,
+          296
+        ],
+        [
+          174,
+          257
+        ],
+        [
+          174,
+          219
+        ],
+        [
+          174,
+          180
+        ],
+        [
+          172,
+          176
+        ],
+        [
+          169,
+          172
+        ],
+        [
+          167,
+          168
+        ]
+      ],
+      "labelBBox": {
+        "x": 140,
+        "y": 226,
+        "width": 68,
+        "height": 25
+      },
+      "parent": "server.session.parser",
+      "relations": [
+        "1n0y1a1"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_parser"
+      ],
+      "controlPoints": [
+        {
+          "x": 174,
+          "y": 296
+        },
+        {
+          "x": 174,
+          "y": 180
+        }
+      ]
+    },
+    {
+      "id": "1352daz",
+      "source": "server.session.parser.p",
+      "target": "server.session.parser.a",
+      "label": "組み立てる",
+      "points": [
+        [
+          228,
+          140
+        ],
+        [
+          232,
+          141
+        ],
+        [
+          236,
+          142
+        ],
+        [
+          240,
+          143
+        ],
+        [
+          299,
+          206
+        ],
+        [
+          357,
+          270
+        ],
+        [
+          416,
+          333
+        ],
+        [
+          420,
+          334
+        ],
+        [
+          424,
+          335
+        ],
+        [
+          428,
+          336
+        ]
+      ],
+      "labelBBox": {
+        "x": 287,
+        "y": 226,
+        "width": 82,
+        "height": 25
+      },
+      "parent": "server.session.parser",
+      "relations": [
+        "64hr7b"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_parser"
+      ],
+      "controlPoints": [
+        {
+          "x": 240,
+          "y": 143
+        },
+        {
+          "x": 416,
+          "y": 333
+        }
+      ]
+    },
+    {
+      "id": "adr0ug",
+      "source": "server.session.parser.c",
+      "target": "server.session.parser.a",
+      "label": "含む",
+      "points": [
+        [
+          518,
+          168
+        ],
+        [
+          518,
+          172
+        ],
+        [
+          518,
+          176
+        ],
+        [
+          518,
+          180
+        ],
+        [
+          518,
+          219
+        ],
+        [
+          518,
+          257
+        ],
+        [
+          518,
+          296
+        ],
+        [
+          518,
+          300
+        ],
+        [
+          518,
+          304
+        ],
+        [
+          518,
+          308
+        ]
+      ],
+      "labelBBox": {
+        "x": 498,
+        "y": 226,
+        "width": 40,
+        "height": 25
+      },
+      "parent": "server.session.parser",
+      "relations": [
+        "xuroh1"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_parser"
+      ],
+      "controlPoints": [
+        {
+          "x": 518,
+          "y": 180
+        },
+        {
+          "x": 518,
+          "y": 296
+        }
+      ]
+    }
+  ]
+}

@@ -49,6 +49,12 @@ export interface DrawioDiagram {
   unknown: string[];
 }
 
+/** The names of the tabs of a draw.io file, in their order. */
+export function drawioTabs(xml: string): string[] {
+  const document = new JSDOM(xml, { contentType: "text/xml" }).window.document;
+  return [...document.getElementsByTagName("diagram")].map((node) => node.getAttribute("name") ?? "");
+}
+
 /** Reads the tab `tab` of a draw.io file (uncompressed XML). */
 export function readDrawio(xml: string, tab: string): DrawioDiagram {
   const document = new JSDOM(xml, { contentType: "text/xml" }).window.document;

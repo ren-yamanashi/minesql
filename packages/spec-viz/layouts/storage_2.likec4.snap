@@ -1,0 +1,943 @@
+{
+  "_type": "element",
+  "tags": null,
+  "links": null,
+  "_stage": "layouted",
+  "sourcePath": "source.c4",
+  "description": null,
+  "title": "起動・リカバリと DDL",
+  "id": "storage_2",
+  "autoLayout": {
+    "direction": "TB",
+    "nodeSep": 30,
+    "rankSep": 40
+  },
+  "hash": "cRE0GvgrqjK0TDAd591zu4hLjLJJL3SmUjSJEr-AlcE",
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 1856,
+    "height": 1156
+  },
+  "nodes": [
+    {
+      "id": "server.engine",
+      "parent": null,
+      "level": 0,
+      "children": [
+        "server.engine.rc",
+        "server.engine.dd",
+        "server.engine.ud",
+        "server.engine.tx",
+        "server.engine.pg",
+        "server.engine.bp",
+        "server.engine.bt",
+        "server.engine.rd"
+      ],
+      "inEdges": [],
+      "outEdges": [],
+      "title": "ストレージエンジン",
+      "modelRef": "server.engine",
+      "shape": "cylinder",
+      "color": "m_storage",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "container",
+      "depth": 1,
+      "description": {
+        "md": "データを永続化し、トランザクション、ロック、ログなどを管理する"
+      },
+      "isCustomized": true,
+      "navigateTo": "storage",
+      "x": 8,
+      "y": 8,
+      "width": 1840,
+      "height": 1140,
+      "labelBBox": {
+        "x": 6,
+        "y": 0,
+        "width": 87,
+        "height": 15
+      }
+    },
+    {
+      "id": "server.engine.rc",
+      "parent": "server.engine",
+      "level": 1,
+      "children": [],
+      "inEdges": [],
+      "outEdges": [
+        "snhz2z",
+        "snhyks",
+        "snhytl",
+        "snhyfh",
+        "snhyp6",
+        "snhyon"
+      ],
+      "title": "起動とクラッシュリカバリ",
+      "modelRef": "server.engine.rc",
+      "shape": "rectangle",
+      "color": "m_storage",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "component",
+      "description": {
+        "md": "起動、クラッシュリカバリ、正常終了の手順を書く\n- 起動: ファイルを開き、クラッシュリカバリが要るかを判定する\n- クラッシュリカバリ: 次の処理を書く\n  - 二重書き込みバッファの写しでページを直す\n  - redo ログを適用する\n  - undo ログから未完了のトランザクションを復元し、背景で戻す\n  - DDL ログを再生する\n  - パージを再開する"
+      },
+      "isCustomized": true,
+      "x": 1108,
+      "y": 48,
+      "width": 180,
+      "height": 100,
+      "labelBBox": {
+        "x": 30,
+        "y": 24,
+        "width": 121,
+        "height": 48
+      }
+    },
+    {
+      "id": "server.engine.dd",
+      "parent": "server.engine",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "snhz2z"
+      ],
+      "outEdges": [
+        "13cl2m5",
+        "13cl22g",
+        "13cl22k",
+        "13cl2gs"
+      ],
+      "title": "DDL",
+      "modelRef": "server.engine.dd",
+      "shape": "rectangle",
+      "color": "m_storage",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "component",
+      "description": {
+        "md": "テーブルの作成と削除、ALTER TABLE の 3 方式 (COPY / INPLACE / INSTANT)、インデックスの構築と構築中の変更の記録、DDL ログを書く"
+      },
+      "isCustomized": true,
+      "x": 158,
+      "y": 308,
+      "width": 180,
+      "height": 100,
+      "labelBBox": {
+        "x": 68,
+        "y": 36,
+        "width": 44,
+        "height": 24
+      }
+    },
+    {
+      "id": "server.engine.ud",
+      "parent": "server.engine",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "snhyp6"
+      ],
+      "outEdges": [],
+      "title": "undo ログと MVCC",
+      "modelRef": "server.engine.ud",
+      "shape": "rectangle",
+      "color": "m_storage",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "component",
+      "description": {
+        "md": "ロールバックセグメント、Read View と Consistent Read、パージを書く"
+      },
+      "isCustomized": true,
+      "x": 1308,
+      "y": 308,
+      "width": 180,
+      "height": 100,
+      "labelBBox": {
+        "x": 46,
+        "y": 24,
+        "width": 87,
+        "height": 48
+      }
+    },
+    {
+      "id": "server.engine.tx",
+      "parent": "server.engine",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "snhyon"
+      ],
+      "outEdges": [],
+      "title": "トランザクション",
+      "modelRef": "server.engine.tx",
+      "shape": "rectangle",
+      "color": "m_storage",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "component",
+      "description": {
+        "md": "トランザクションの状態、開始と終わり、コミットとロールバック、REPEATABLE READ の保証を書く"
+      },
+      "isCustomized": true,
+      "x": 1608,
+      "y": 308,
+      "width": 180,
+      "height": 100,
+      "labelBBox": {
+        "x": 30,
+        "y": 24,
+        "width": 121,
+        "height": 48
+      }
+    },
+    {
+      "id": "server.engine.pg",
+      "parent": "server.engine",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "snhyks",
+        "13cl2m5"
+      ],
+      "outEdges": [],
+      "title": "テーブルスペースとページ",
+      "modelRef": "server.engine.pg",
+      "shape": "rectangle",
+      "color": "m_storage",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "component",
+      "description": {
+        "md": "テーブルスペース (共有テーブルスペースとテーブルごとのテーブルスペース) とファイル、ページの形式、ページの割り当てと解放を書く"
+      },
+      "isCustomized": true,
+      "x": 658,
+      "y": 988,
+      "width": 180,
+      "height": 100,
+      "labelBBox": {
+        "x": 30,
+        "y": 24,
+        "width": 121,
+        "height": 48
+      }
+    },
+    {
+      "id": "server.engine.bp",
+      "parent": "server.engine",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "snhytl",
+        "13cl22g"
+      ],
+      "outEdges": [],
+      "title": "バッファプール",
+      "modelRef": "server.engine.bp",
+      "shape": "rectangle",
+      "color": "m_storage",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "component",
+      "description": {
+        "md": "ページのキャッシュ、LRU、線形先読み、フラッシュとチェックポイント、ラッチ、二重書き込みバッファを書く"
+      },
+      "isCustomized": true,
+      "x": 658,
+      "y": 468,
+      "width": 180,
+      "height": 100,
+      "labelBBox": {
+        "x": 30,
+        "y": 36,
+        "width": 121,
+        "height": 24
+      }
+    },
+    {
+      "id": "server.engine.bt",
+      "parent": "server.engine",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "13cl22k"
+      ],
+      "outEdges": [],
+      "title": "B+Tree",
+      "modelRef": "server.engine.bt",
+      "shape": "rectangle",
+      "color": "m_storage",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "component",
+      "description": {
+        "md": "クラスタ化インデックスとセカンダリインデックス、レコード形式 (バージョンを含む)、ページ内の操作を書く"
+      },
+      "isCustomized": true,
+      "x": 158,
+      "y": 728,
+      "width": 180,
+      "height": 100,
+      "labelBBox": {
+        "x": 55,
+        "y": 36,
+        "width": 70,
+        "height": 24
+      }
+    },
+    {
+      "id": "server.engine.rd",
+      "parent": "server.engine",
+      "level": 1,
+      "children": [],
+      "inEdges": [
+        "snhyfh",
+        "13cl2gs"
+      ],
+      "outEdges": [],
+      "title": "redo ログ",
+      "modelRef": "server.engine.rd",
+      "shape": "rectangle",
+      "color": "m_storage",
+      "style": {
+        "opacity": 15,
+        "size": "xs",
+        "textSize": "md"
+      },
+      "tags": [],
+      "kind": "component",
+      "description": {
+        "md": "mini-transaction、ログバッファと書き込み、チェックポイントを書く (クラッシュリカバリでの適用は 起動とクラッシュリカバリ に書く)"
+      },
+      "isCustomized": true,
+      "x": 658,
+      "y": 728,
+      "width": 180,
+      "height": 100,
+      "labelBBox": {
+        "x": 49,
+        "y": 36,
+        "width": 83,
+        "height": 24
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "snhz2z",
+      "source": "server.engine.rc",
+      "target": "server.engine.dd",
+      "label": "DDL ログを再生する",
+      "points": [
+        [
+          1108,
+          123
+        ],
+        [
+          980,
+          158
+        ],
+        [
+          851,
+          193
+        ],
+        [
+          723,
+          228
+        ],
+        [
+          595,
+          263
+        ],
+        [
+          466,
+          298
+        ],
+        [
+          338,
+          333
+        ]
+      ],
+      "labelBBox": {
+        "x": 653,
+        "y": 216,
+        "width": 140,
+        "height": 25
+      },
+      "parent": "server.engine",
+      "relations": [
+        "at36to"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_storage_2"
+      ],
+      "controlPoints": [
+        {
+          "x": 723,
+          "y": 228
+        }
+      ]
+    },
+    {
+      "id": "snhyks",
+      "source": "server.engine.rc",
+      "target": "server.engine.pg",
+      "label": "ページに適用する",
+      "points": [
+        [
+          1174,
+          148
+        ],
+        [
+          1107,
+          288
+        ],
+        [
+          1040,
+          428
+        ],
+        [
+          973,
+          568
+        ],
+        [
+          906,
+          708
+        ],
+        [
+          839,
+          848
+        ],
+        [
+          772,
+          988
+        ]
+      ],
+      "labelBBox": {
+        "x": 911,
+        "y": 556,
+        "width": 124,
+        "height": 25
+      },
+      "parent": "server.engine",
+      "relations": [
+        "ddkk47"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_storage_2"
+      ],
+      "controlPoints": [
+        {
+          "x": 973,
+          "y": 568
+        }
+      ]
+    },
+    {
+      "id": "13cl2m5",
+      "source": "server.engine.dd",
+      "target": "server.engine.pg",
+      "label": "テーブルスペースを作る・消す",
+      "points": [
+        [
+          285,
+          408
+        ],
+        [
+          356,
+          505
+        ],
+        [
+          427,
+          601
+        ],
+        [
+          498,
+          698
+        ],
+        [
+          569,
+          795
+        ],
+        [
+          640,
+          891
+        ],
+        [
+          711,
+          988
+        ]
+      ],
+      "labelBBox": {
+        "x": 394,
+        "y": 686,
+        "width": 208,
+        "height": 25
+      },
+      "parent": "server.engine",
+      "relations": [
+        "eqal0z"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_storage_2"
+      ],
+      "controlPoints": [
+        {
+          "x": 498,
+          "y": 698
+        }
+      ]
+    },
+    {
+      "id": "snhytl",
+      "source": "server.engine.rc",
+      "target": "server.engine.bp",
+      "label": "写しを読む",
+      "points": [
+        [
+          1144,
+          148
+        ],
+        [
+          1087,
+          201
+        ],
+        [
+          1030,
+          255
+        ],
+        [
+          973,
+          308
+        ],
+        [
+          916,
+          361
+        ],
+        [
+          859,
+          415
+        ],
+        [
+          802,
+          468
+        ]
+      ],
+      "labelBBox": {
+        "x": 932,
+        "y": 296,
+        "width": 82,
+        "height": 25
+      },
+      "parent": "server.engine",
+      "relations": [
+        "15g69zn"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_storage_2"
+      ],
+      "controlPoints": [
+        {
+          "x": 973,
+          "y": 308
+        }
+      ]
+    },
+    {
+      "id": "13cl22g",
+      "source": "server.engine.dd",
+      "target": "server.engine.bp",
+      "label": "作ったページを書き出す",
+      "points": [
+        [
+          338,
+          387
+        ],
+        [
+          391,
+          404
+        ],
+        [
+          445,
+          421
+        ],
+        [
+          498,
+          438
+        ],
+        [
+          551,
+          455
+        ],
+        [
+          605,
+          472
+        ],
+        [
+          658,
+          489
+        ]
+      ],
+      "labelBBox": {
+        "x": 415,
+        "y": 426,
+        "width": 166,
+        "height": 25
+      },
+      "parent": "server.engine",
+      "relations": [
+        "x31d2d"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_storage_2"
+      ],
+      "controlPoints": [
+        {
+          "x": 498,
+          "y": 438
+        }
+      ]
+    },
+    {
+      "id": "13cl22k",
+      "source": "server.engine.dd",
+      "target": "server.engine.bt",
+      "label": "B+Tree を作る・消す",
+      "points": [
+        [
+          248,
+          408
+        ],
+        [
+          248,
+          461
+        ],
+        [
+          248,
+          515
+        ],
+        [
+          248,
+          568
+        ],
+        [
+          248,
+          621
+        ],
+        [
+          248,
+          675
+        ],
+        [
+          248,
+          728
+        ]
+      ],
+      "labelBBox": {
+        "x": 176,
+        "y": 556,
+        "width": 145,
+        "height": 25
+      },
+      "parent": "server.engine",
+      "relations": [
+        "1yqwbj7"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_storage_2"
+      ],
+      "controlPoints": [
+        {
+          "x": 248,
+          "y": 568
+        }
+      ]
+    },
+    {
+      "id": "snhyfh",
+      "source": "server.engine.rc",
+      "target": "server.engine.rd",
+      "label": "チェックポイントから読む",
+      "points": [
+        [
+          1165,
+          148
+        ],
+        [
+          1101,
+          245
+        ],
+        [
+          1037,
+          341
+        ],
+        [
+          973,
+          438
+        ],
+        [
+          909,
+          535
+        ],
+        [
+          845,
+          631
+        ],
+        [
+          781,
+          728
+        ]
+      ],
+      "labelBBox": {
+        "x": 883,
+        "y": 426,
+        "width": 180,
+        "height": 25
+      },
+      "parent": "server.engine",
+      "relations": [
+        "d1y3rl"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_storage_2"
+      ],
+      "controlPoints": [
+        {
+          "x": 973,
+          "y": 438
+        }
+      ]
+    },
+    {
+      "id": "13cl2gs",
+      "source": "server.engine.dd",
+      "target": "server.engine.rd",
+      "label": "一括ロードの印を書く",
+      "points": [
+        [
+          308,
+          408
+        ],
+        [
+          371,
+          461
+        ],
+        [
+          435,
+          515
+        ],
+        [
+          498,
+          568
+        ],
+        [
+          561,
+          621
+        ],
+        [
+          625,
+          675
+        ],
+        [
+          688,
+          728
+        ]
+      ],
+      "labelBBox": {
+        "x": 422,
+        "y": 556,
+        "width": 152,
+        "height": 25
+      },
+      "parent": "server.engine",
+      "relations": [
+        "1aw2cyq"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_storage_2"
+      ],
+      "controlPoints": [
+        {
+          "x": 498,
+          "y": 568
+        }
+      ]
+    },
+    {
+      "id": "snhyp6",
+      "source": "server.engine.rc",
+      "target": "server.engine.ud",
+      "label": "トランザクションを作り直す",
+      "points": [
+        [
+          1236,
+          148
+        ],
+        [
+          1257,
+          175
+        ],
+        [
+          1277,
+          201
+        ],
+        [
+          1298,
+          228
+        ],
+        [
+          1319,
+          255
+        ],
+        [
+          1339,
+          281
+        ],
+        [
+          1360,
+          308
+        ]
+      ],
+      "labelBBox": {
+        "x": 1201,
+        "y": 216,
+        "width": 194,
+        "height": 25
+      },
+      "parent": "server.engine",
+      "relations": [
+        "1rg80fn"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_storage_2"
+      ],
+      "controlPoints": [
+        {
+          "x": 1298,
+          "y": 228
+        }
+      ]
+    },
+    {
+      "id": "snhyon",
+      "source": "server.engine.rc",
+      "target": "server.engine.tx",
+      "label": "一覧に入れる",
+      "points": [
+        [
+          1288,
+          145
+        ],
+        [
+          1341,
+          173
+        ],
+        [
+          1395,
+          200
+        ],
+        [
+          1448,
+          228
+        ],
+        [
+          1501,
+          256
+        ],
+        [
+          1555,
+          283
+        ],
+        [
+          1608,
+          311
+        ]
+      ],
+      "labelBBox": {
+        "x": 1400,
+        "y": 216,
+        "width": 96,
+        "height": 25
+      },
+      "parent": "server.engine",
+      "relations": [
+        "khposv"
+      ],
+      "color": "gray",
+      "line": "dashed",
+      "head": "normal",
+      "tags": [
+        "v_storage_2"
+      ],
+      "controlPoints": [
+        {
+          "x": 1448,
+          "y": 228
+        }
+      ]
+    }
+  ]
+}

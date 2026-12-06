@@ -7,6 +7,7 @@ import {
   type NamedItem,
   parseMarkdown,
   section,
+  subsections,
   tableRows,
   topLevelItems,
 } from "./markdown.ts";
@@ -51,6 +52,22 @@ describe("beforeSubsections", () => {
 
     // THEN
     expect(result.map((node) => node.type)).toEqual(["paragraph", "code"]);
+  });
+});
+
+describe("subsections", () => {
+  it("### の見出しごとに、見出しの文字と次の ### までのノードを返し、最初の ### の前は含めない", () => {
+    // GIVEN: input(RootContent[])
+    const nodes: RootContent[] = nodesOf("x\n\n### A `a`\n\na1\n\n#### A 1\n\na2\n\n### B\n\nb1");
+
+    // WHEN
+    const result = subsections(nodes);
+
+    // THEN
+    expect(result.map(({ title, nodes: body }) => [title, body.map((node) => node.type)])).toEqual([
+      ["A `a`", ["paragraph", "heading", "paragraph"]],
+      ["B", ["paragraph"]],
+    ]);
   });
 });
 

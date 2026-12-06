@@ -11,6 +11,31 @@ const module = (name: string, slug: string): ModuleSpec => ({
 });
 
 describe("sitePages", () => {
+  it("2 つ目からの図を、小見出しの題名と番号付きのビューで、モジュールのページに付ける", () => {
+    // GIVEN: input(SpecData)
+    const spec: SpecData = {
+      entries: [],
+      overview: { direction: "TB", vertices: [], edges: [], subgraphs: [] },
+      modules: [
+        {
+          ...module("ストレージエンジン", "storage"),
+          moreFlowcharts: [
+            { title: "起動・リカバリと DDL", flowchart: { direction: "TB", vertices: [], edges: [], subgraphs: [] } },
+          ],
+        },
+      ],
+    };
+
+    // GIVEN: output(SitePage["moreDiagrams"])
+    const expected: SitePage["moreDiagrams"] = [{ viewId: "storage_2", title: "起動・リカバリと DDL" }];
+
+    // WHEN
+    const result = sitePages(spec);
+
+    // THEN
+    expect(result[1]?.moreDiagrams).toEqual(expected);
+  });
+
   it("全体像を先頭に、モジュールの表の順で各モジュールのページを slug の path に置く", () => {
     // GIVEN: input(SpecData)
     const spec: SpecData = {

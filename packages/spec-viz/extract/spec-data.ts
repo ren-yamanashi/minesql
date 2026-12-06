@@ -4,10 +4,10 @@ import { componentSection } from "./components.ts";
 import { parseFlowchart } from "./flowchart.ts";
 import { findByLabel } from "./labels.ts";
 import { moduleEntries, overviewSource } from "./overview.ts";
-import { partDescription, storageParts } from "./storage.ts";
-import type { ModuleEntry, ModuleSpec, SpecData } from "./types.ts";
+import { partDescription, partDiagramErrors, partRelationSources, storageParts } from "./storage.ts";
+import type { ModuleEntry, ModuleSpec, SpecData, TitledFlowchart } from "./types.ts";
 
-/** The storage engine has no diagram of its own: its parts are the parts its README lists. */
+/** The storage engine has no 構成要素 section: its parts are the parts its README lists. */
 export const storageDir = "011_storage";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -34,7 +34,7 @@ async function moduleSpec(
   dir: string,
 ): Promise<Omit<ModuleSpec, "overviewId"> | undefined> {
   const slug = dir.replace(/^\d+_/, "");
-  if (dir === storageDir) return { entry, slug, ...storage(specRoot) };
+  if (dir === storageDir) return { entry, slug, ...(await storage(specRoot)) };
   for (const document of moduleDocuments(join(specRoot, dir))) {
     const components = componentSection(read(join(specRoot, dir, document)));
     if (!components) continue;
@@ -64,13 +64,31 @@ export function moduleDocuments(dir: string): string[] {
   return [...ordered, ...files.filter((file) => !ordered.includes(file)).sort()];
 }
 
-function storage(specRoot: string): Pick<ModuleSpec, "sources" | "parts"> {
-  const parts = storageParts(read(join(specRoot, storageDir, "README.md")));
+/**
+ * The storage engine's parts and the diagrams of their relations (the first one as the module's diagram). Throws,
+ * listing every mismatch, when a diagram draws a vertex that is not a listed part or a listed part is in no diagram.
+ */
+async function storage(
+  specRoot: string,
+): Promise<Pick<ModuleSpec, "sources" | "parts" | "flowchart" | "flowchartTitle" | "moreFlowcharts">> {
+  const readme = read(join(specRoot, storageDir, "README.md"));
+  const parts = storageParts(readme);
+  const diagrams: TitledFlowchart[] = [];
+  for (const { title, mermaid } of partRelationSources(readme)) {
+    diagrams.push({ title, flowchart: await parseFlowchart(mermaid) });
+  }
+  const errors = partDiagramErrors(parts, diagrams);
+  if (errors.length > 0) {
+    throw new Error(`${storageDir}/README.md: the diagrams do not match the parts:\n${errors.join("\n")}`);
+  }
+  const [first, ...more] = diagrams;
   return {
     sources: [`${storageDir}/README.md`, ...parts.map((part) => `${storageDir}/${part.dir}/README.md`)],
     parts: parts.map((part) => {
       const partReadme = join(specRoot, storageDir, part.dir, "README.md");
       return { name: part.name, description: existsSync(partReadme) ? partDescription(read(partReadme)) : "" };
     }),
+    ...(first ? { flowchart: first.flowchart, flowchartTitle: first.title } : {}),
+    ...(more.length > 0 ? { moreFlowcharts: more } : {}),
   };
 }

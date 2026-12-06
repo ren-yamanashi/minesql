@@ -1,4 +1,5 @@
 import { moduleColors } from "../c4/colors.ts";
+import { moreViewId } from "../c4/module-view.ts";
 import type { SpecData } from "../extract/types.ts";
 import type { PageFlowGroup } from "./flows.ts";
 import type { LayoutGroup } from "./layouts.ts";
@@ -10,6 +11,8 @@ export interface SitePage {
   /** The LikeC4 view the page shows. */
   viewId: string;
   title: string;
+  /** The module's further diagrams, each drawn below the first one under its title. */
+  moreDiagrams?: { viewId: string; title: string }[];
   /** The module's color; undefined for the overview. */
   color?: string;
   /** The byte tables of the module's documents, drawn below the diagram. */
@@ -28,6 +31,14 @@ export function sitePages(spec: SpecData): SitePage[] {
       path: `/${module.slug}`,
       viewId: module.slug,
       title: module.entry.name,
+      ...(module.moreFlowcharts
+        ? {
+            moreDiagrams: module.moreFlowcharts.map((more, index) => ({
+              viewId: moreViewId(module.slug, index),
+              title: more.title,
+            })),
+          }
+        : {}),
       ...(moduleColors[module.slug] ? { color: moduleColors[module.slug] } : {}),
     })),
   ];
