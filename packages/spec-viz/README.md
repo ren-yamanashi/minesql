@@ -68,7 +68,7 @@ The overview and the module pages zoom in step by step, using the abstractions o
 
 ### Byte layouts
 
-- A table of the specification with the columns 欄 / オフセット / 大きさ / 意味 (オフセット may be left out) is drawn as a strip of bytes, one cell per field.
+- A table of the specification that lists the fields of a byte layout, with the size and meaning of each field (and its offset, when the table has one), is drawn as a strip of bytes, one cell per field.
 
 ### Tools
 
