@@ -29,9 +29,10 @@ export function moduleTables(specRoot: string, module: ModuleSpec): TableGroup[]
   return groups.filter((group) => group.tables.length > 0 || group.unread.length > 0);
 }
 
-function directoryTables(specRoot: string, dir: string): Omit<TableGroup, "part"> {
+/** The documents of a module's directory, then of its `reference/`, relative to docs/specification. */
+export function directoryDocuments(specRoot: string, dir: string): string[] {
   const reference = join(specRoot, dir, "reference");
-  const documents = [
+  return [
     ...moduleDocuments(join(specRoot, dir)).map((file) => `${dir}/${file}`),
     ...(existsSync(reference)
       ? readdirSync(reference)
@@ -40,6 +41,10 @@ function directoryTables(specRoot: string, dir: string): Omit<TableGroup, "part"
           .map((file) => `${dir}/reference/${file}`)
       : []),
   ];
+}
+
+function directoryTables(specRoot: string, dir: string): Omit<TableGroup, "part"> {
+  const documents = directoryDocuments(specRoot, dir);
   const read = documents.map((document) => documentTables(readFileSync(join(specRoot, document), "utf8"), document));
   return { tables: read.flatMap((found) => found.tables), unread: read.flatMap((found) => found.unread) };
 }

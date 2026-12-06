@@ -3,22 +3,25 @@ import { moreViewId } from "../c4/module-view.ts";
 import type { SpecData } from "../extract/types.ts";
 import type { PageFlowGroup } from "./flows.ts";
 import type { LayoutGroup } from "./layouts.ts";
+import type { RelationContent } from "./relations.ts";
 
-/** A page of the site: the overview, or a module with its diagram. */
+/** A page of the site: the overview, a module with its diagram, or a relation of the overview with its specification. */
 export interface SitePage {
-  /** `/` for the overview, `/<slug>` for a module. */
+  /** `/` for the overview, `/<slug>` for a module or a relation. */
   path: string;
-  /** The LikeC4 view the page shows. */
+  /** The LikeC4 view the page shows; a relation's page shows none and has its slug. */
   viewId: string;
   title: string;
   /** The module's further diagrams, each drawn below the first one under its title. */
   moreDiagrams?: { viewId: string; title: string }[];
-  /** The module's color; undefined for the overview. */
+  /** The module's color, or the color of the relation's line; undefined for the overview. */
   color?: string;
   /** The byte tables of the module's documents, drawn below the diagram. */
   layouts?: LayoutGroup[];
   /** The flowcharts of the 処理の流れ of the module's documents, drawn between the diagram and the byte tables. */
   flows?: PageFlowGroup[];
+  /** What the page of a relation shows in place of a diagram. */
+  relation?: RelationContent;
 }
 
 export const overviewPage: SitePage = { path: "/", viewId: "index", title: "全体像" };

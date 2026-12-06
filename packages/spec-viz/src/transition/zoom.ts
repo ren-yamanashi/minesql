@@ -1,6 +1,6 @@
 import { flushSync } from "react-dom";
 import type { SitePage } from "../../site/pages.ts";
-import { diagramOf, opener, type ScreenRect, shownDiagram } from "./diagrams.ts";
+import { diagramOf, opener, relationLine, type ScreenRect, shownDiagram, type XYFlow } from "./diagrams.ts";
 
 // The diagram's card carries the view transition name while the root has this attribute, and a marker placed over the
 // module's element in the overview carries it otherwise (styles/transition.css). The element itself cannot: LikeC4
@@ -11,12 +11,13 @@ let active: ViewTransition | undefined;
 
 /**
  * Shows the page `to` in place of `from` by `show`. From the overview to a module's page, the module's diagram grows
- * out of the module's element in the overview; back to the overview, it shrinks into the element.
+ * out of the module's element in the overview; back to the overview, it shrinks into the element. A relation's page
+ * grows out of, and shrinks into, the relation's line.
  */
 export function changePage(from: SitePage, to: SitePage, show: () => void): void {
   if (!("startViewTransition" in document)) show();
-  else if (from.path === "/" && to.path !== "/") expand(to.viewId, show);
-  else if (from.path !== "/" && to.path === "/") shrink(from.viewId, show);
+  else if (from.path === "/" && to.path !== "/") expand(to, show);
+  else if (from.path !== "/" && to.path === "/") shrink(from, show);
   else show();
 }
 
@@ -25,9 +26,9 @@ export function pageChanged(): Promise<void> {
   return active ? active.finished.catch(() => undefined) : Promise.resolve();
 }
 
-function expand(moduleViewId: string, show: () => void) {
+function expand(page: SitePage, show: () => void) {
   const overview = shownDiagram("index");
-  const rect = overview && opener(overview, moduleViewId);
+  const rect = overview && openerOf(overview, page);
   if (!rect) {
     show();
     return;
@@ -37,22 +38,26 @@ function expand(moduleViewId: string, show: () => void) {
     marker.remove();
     flushSync(show);
     document.documentElement.setAttribute(cardAttribute, "");
-    await diagramOf(moduleViewId);
+    if (!page.relation) await diagramOf(page.viewId);
   });
 }
 
-function shrink(moduleViewId: string, show: () => void) {
+function shrink(page: SitePage, show: () => void) {
   document.documentElement.setAttribute(cardAttribute, "");
   let marker: HTMLElement | undefined;
   run(
     async () => {
       document.documentElement.removeAttribute(cardAttribute);
       flushSync(show);
-      const rect = opener(await diagramOf("index"), moduleViewId);
+      const rect = openerOf(await diagramOf("index"), page);
       if (rect) marker = placeMarker(rect);
     },
     () => marker?.remove(),
   );
+}
+
+function openerOf(overview: XYFlow, page: SitePage): ScreenRect | undefined {
+  return page.relation ? relationLine(overview, page.relation.ends) : opener(overview, page.viewId);
 }
 
 function run(update: () => Promise<void>, cleanUp?: () => void) {

@@ -104,7 +104,11 @@ function printRelation(relation: C4Relation): string {
   const title = relation.title === undefined ? "" : ` ${quote(relation.title)}`;
   const arrow = relation.bidirectional ? "<->" : "->";
   const [from, to] = laidOut(relation);
-  const style = relation.laidOutBackward ? " style { head none; tail normal; }" : "";
+  const styles = [
+    ...(relation.laidOutBackward ? ["head none;", "tail normal;"] : []),
+    ...(relation.color ? [`color ${relation.color};`, "line solid;"] : []),
+  ];
+  const style = styles.length > 0 ? ` style { ${styles.join(" ")} }` : "";
   return `${from} ${arrow} ${to}${title} { #${relation.tag}${style} }`;
 }
 

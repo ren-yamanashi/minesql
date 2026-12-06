@@ -12,6 +12,8 @@ import { specData } from "../extract/spec-data.ts";
 import { type PageFlowGroup, pageFlows } from "../site/flows.ts";
 import { pageLayouts } from "../site/layouts.ts";
 import { type SitePage, sitePages } from "../site/pages.ts";
+import { withRelationPages } from "../site/relations.ts";
+import { withRelations } from "./relation-pages.ts";
 import { readTexts, textsDir } from "./texts-files.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -27,12 +29,12 @@ const resolvedId = `\0${moduleId}`;
 
 /**
  * Reads the specification and the diagrams' texts, writes the C4 model as LikeC4 DSL to the workspace, and returns the
- * site's pages with their byte tables and flowcharts. Warns of the flowcharts that mermaid cannot read (not drawn).
+ * site's pages with their byte tables and flowcharts, and the pages of the relations. Warns of the flowcharts that mermaid cannot read (not drawn).
  */
 export async function writeModel(): Promise<SitePage[]> {
   const spec = await specData(specRoot);
   const texts = readTexts(textsDir);
-  const model = applyTexts(c4Model(spec), texts);
+  const { model, pages: relationPages } = await withRelations(applyTexts(c4Model(spec), texts), spec, specRoot);
   const layouts = new Map(
     spec.modules.map((module) => [
       module.slug,
@@ -58,7 +60,7 @@ export async function writeModel(): Promise<SitePage[]> {
   }
   mkdirSync(generatedDir, { recursive: true });
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
-  return sitePages(spec).map((page) => {
+  const modulePages = sitePages(spec).map((page) => {
     const groups = layouts.get(page.viewId) ?? [];
     const flowGroups = flows.get(page.viewId) ?? [];
     return {
@@ -67,6 +69,7 @@ export async function writeModel(): Promise<SitePage[]> {
       ...(flowGroups.length > 0 ? { flows: flowGroups } : {}),
     };
   });
+  return withRelationPages(modulePages, relationPages, spec.entries);
 }
 
 /**

@@ -4,6 +4,7 @@ import {
   diagramOf,
   diagramShown,
   opener,
+  relationLine,
   type ScreenRect,
   shownDiagram,
   type XYFlow,
@@ -129,5 +130,50 @@ describe("opener", () => {
     // WHEN
     // THEN
     expect(opener(xyflow, "connection")).toBeUndefined();
+  });
+});
+
+describe("relationLine", () => {
+  const edges = [
+    {
+      source: "client",
+      target: "server.conn",
+      data: {
+        points: [
+          [100, 50],
+          [110, 250],
+        ],
+        labelBBox: { x: 40, y: 140, width: 120, height: 20 },
+      },
+    },
+    { source: "server.conn", target: "server.dispatcher", data: { points: [[0, 0]], labelBBox: null } },
+  ];
+  const fakeEdges = (zoom: number, origin: { x: number; y: number }): XYFlow =>
+    ({
+      getEdges: () => edges,
+      flowToScreenPosition: ({ x, y }: { x: number; y: number }) => ({
+        x: origin.x + x * zoom,
+        y: origin.y + y * zoom,
+      }),
+    }) as unknown as XYFlow;
+
+  it("2 つの要素の間の線の、点とラベルを囲む画面上の矩形を、向きによらず返す", () => {
+    // GIVEN: input(XYFlow)
+    const xyflow: XYFlow = fakeEdges(0.5, { x: 10, y: 20 });
+
+    // GIVEN: output(ScreenRect)
+    const expected: ScreenRect = { left: 30, top: 45, width: 60, height: 100 };
+
+    // WHEN
+    const result = relationLine(xyflow, ["server.conn", "client"]);
+
+    // THEN
+    expect(result).toEqual(expected);
+  });
+
+  it("2 つの要素の間に線がなければ undefined を返す", () => {
+    // WHEN
+    // THEN
+    expect(relationLine(fakeEdges(1, { x: 0, y: 0 }), ["client", "server.dispatcher"])).toBeUndefined();
   });
 });

@@ -32,6 +32,8 @@ export interface C4Relation {
   bidirectional?: true;
   /** Laid out from the target to the source, with the arrowhead still at the target (see backward.ts). */
   laidOutBackward?: true;
+  /** Drawn as a solid line in this LikeC4 color (its own, or a name of the specification block) instead of dashed gray. */
+  color?: string;
   /** The view the relation is drawn in: each view shows only the relations of its own diagram. */
   tag: string;
 }

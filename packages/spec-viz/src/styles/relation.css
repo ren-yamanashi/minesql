@@ -1,0 +1,10 @@
+/* A relation's page: the sections of the sequence diagrams and of the classDiagrams, in place of a diagram's card. */
+.relation-section:first-child {
+  margin-top: 0;
+}
+
+.class-diagram-source {
+  overflow-x: auto;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}

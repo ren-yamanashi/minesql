@@ -6,6 +6,7 @@ import { Tooltip } from "./diagram/tooltip.tsx";
 import { ProcessFlows } from "./flow/process-flows.tsx";
 import { ByteLayouts } from "./layout/byte-layouts.tsx";
 import { PageText } from "./page-text.tsx";
+import { RelationPage } from "./relation/relation-page.tsx";
 import { Sidebar } from "./sidebar.tsx";
 import { changePage } from "./transition/zoom.ts";
 import { type ChangePath, pageUrl, usePath } from "./use-path.ts";
@@ -25,6 +26,12 @@ export function App() {
   const open = (viewId: string) => {
     const target = pages.find((candidate) => candidate.viewId === viewId);
     if (target) navigate(target.path);
+  };
+  const openRelation = (source: string, target: string) => {
+    const relation = pages.find(
+      ({ relation: shown }) => shown && [source, target].every((end) => shown.ends.includes(end)),
+    );
+    if (relation) navigate(relation.path);
   };
   const accent = { "--accent": page.color ?? "var(--overview-accent)" } as CSSProperties;
   return (
@@ -61,13 +68,17 @@ export function App() {
           <h1 className="page-title">{page.title}</h1>
           <div className="page-head-text">
             <p className="diagram-hint">
-              要素にマウスを載せると説明が出ます。モジュールをクリックすると構成図に移ります
+              {page.relation?.hint ?? "要素にマウスを載せると説明が出ます。モジュールをクリックすると構成図に移ります"}
             </p>
           </div>
         </div>
-        <section className="diagram-card" aria-label={`${page.title}の図`}>
-          <Diagram viewId={page.viewId} onOpen={open} />
-        </section>
+        {page.relation ? (
+          <RelationPage key={page.path} relation={page.relation} />
+        ) : (
+          <section className="diagram-card" aria-label={`${page.title}の図`}>
+            <Diagram viewId={page.viewId} onOpen={open} onOpenRelation={openRelation} />
+          </section>
+        )}
         {page.moreDiagrams && <MoreDiagrams diagrams={page.moreDiagrams} onOpen={open} />}
         {page.flows && <ProcessFlows key={page.path} groups={page.flows} layouts={page.layouts ?? []} />}
         {page.layouts && <ByteLayouts groups={page.layouts} />}
