@@ -13,7 +13,7 @@ html[data-zoom-card] .relation-card,
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  animation-duration: 400ms;
+  animation-duration: var(--motion-page);
 }
 
 /* The diagram keeps its proportions while its box changes from the element's to the card's. */

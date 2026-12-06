@@ -1,0 +1,95 @@
+/* The button that opens the sidebar on a narrow screen: three bars. */
+.sidebar-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-right: 0.5rem;
+  margin-left: -0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+  background: var(--hover);
+}
+
+.sidebar-toggle-icon,
+.sidebar-toggle-icon::before,
+.sidebar-toggle-icon::after {
+  display: block;
+  width: 1.125rem;
+  height: 0.125rem;
+  border-radius: 0.0625rem;
+  background: currentcolor;
+}
+
+.sidebar-toggle-icon {
+  position: relative;
+}
+
+.sidebar-toggle-icon::before,
+.sidebar-toggle-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.sidebar-toggle-icon::before {
+  top: -0.375rem;
+}
+
+.sidebar-toggle-icon::after {
+  top: 0.375rem;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+/*
+ * Below the wide range (viewportStarts in src/viewport/viewport.ts), the page takes the whole width and the sidebar
+ * slides over it from the left while it is open.
+ */
+@media (width < 1024px) {
+  .site {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar-toggle {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    z-index: 4;
+    width: var(--sidebar-width);
+    height: calc(100dvh - var(--header-height));
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform var(--motion-drawer) ease,
+      visibility var(--motion-drawer);
+  }
+
+  .sidebar[data-open] {
+    visibility: visible;
+    transform: none;
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: var(--header-height) 0 0;
+    z-index: 3;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+}

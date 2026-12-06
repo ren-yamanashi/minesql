@@ -3,25 +3,6 @@
   margin-top: 32px;
 }
 
-.flows-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 16px;
-}
-
-.flows-heading {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.flows-hint {
-  margin: 0 0 0 auto;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
 .flow-part {
   margin: 20px 0 4px;
   color: var(--text-secondary);
@@ -70,34 +51,6 @@
   margin-top: 8px;
 }
 
-.flow-button,
-.flow-option-button {
-  padding: 3px 10px;
-  border: 1px solid var(--hairline);
-  border-radius: 8px;
-  background: var(--glass-strong);
-  color: var(--text);
-  font: inherit;
-  font-size: 12.5px;
-  cursor: pointer;
-}
-
-.flow-button:disabled {
-  color: var(--text-muted);
-  cursor: default;
-  opacity: 0.6;
-}
-
-.flow-button:not(:disabled):hover,
-.flow-option-button:hover,
-.flow-option-button:focus-visible {
-  background: var(--accent-tint-16);
-}
-
-.flow-option-button {
-  border-color: var(--accent-alpha-50);
-}
-
 .flow-status {
   margin-left: 6px;
   color: var(--text-secondary);
@@ -123,9 +76,11 @@
  * The steps the walk lights (src/flow/mermaid-svg.ts). mermaid styles the drawn flowchart through its SVG's id, which
  * outweighs these classes, hence !important.
  */
+/* The steps passed have a thicker edge as well as a tint, so that they do not differ by color only. */
 .flow-canvas .node.flow-visited .label-container {
   fill: var(--accent-tint-14) !important;
   stroke: var(--accent-tint-70) !important;
+  stroke-width: 2px !important;
 }
 
 .flow-canvas .node.flow-current .label-container {
@@ -150,14 +105,14 @@
   stroke: var(--accent) !important;
   stroke-width: 3px !important;
   stroke-dasharray: 9 5 !important;
-  animation: flow-along 0.6s linear infinite;
+  animation: flow-along var(--motion-along) linear infinite;
 }
 
 .flow-canvas path.flow-option {
   stroke: var(--accent) !important;
   stroke-width: 2px !important;
   stroke-dasharray: 3 4 !important;
-  animation: flow-along 1.2s linear infinite;
+  animation: flow-along var(--motion-along-slow) linear infinite;
 }
 
 /* Over the arrows that enter the subgraph (raiseSubgraphTitles), so that the arrow passes behind the title. */
@@ -175,13 +130,6 @@
 @keyframes flow-along {
   to {
     stroke-dashoffset: -14;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flow-canvas path.flow-current,
-  .flow-canvas path.flow-option {
-    animation: none;
   }
 }
 

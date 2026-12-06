@@ -1,4 +1,5 @@
 import texts from "virtual:ui-texts";
+import { Button } from "../ui/button.tsx";
 import { otherScheme } from "./scheme.ts";
 import { chooseScheme, useScheme } from "./use-scheme.ts";
 
@@ -6,8 +7,8 @@ import { chooseScheme, useScheme } from "./use-scheme.ts";
 export function SchemeButton() {
   const next = otherScheme(useScheme());
   return (
-    <button type="button" className="scheme-button" onClick={() => chooseScheme(next)}>
+    <Button kind="plain" className="scheme-button" onClick={() => chooseScheme(next)}>
       {texts.scheme[next]}
-    </button>
+    </Button>
   );
 }

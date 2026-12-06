@@ -1,0 +1,7 @@
+/* The sizes of the focus ring, and where the link to the main text shows while it has the focus. */
+:root {
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --focus-radius: 4px;
+  --skip-link-inset: 8px;
+}

@@ -1,4 +1,8 @@
+import texts from "virtual:ui-texts";
 import type { SitePage } from "../../site/pages.ts";
+import { fill } from "../../site/ui-texts.ts";
+import { Figure } from "../ui/figure.tsx";
+import { Section } from "../ui/section.tsx";
 import { Diagram } from "./diagram.tsx";
 
 interface MoreDiagramsProps {
@@ -8,15 +12,15 @@ interface MoreDiagramsProps {
 
 /** The module's further diagrams below its first one, each under its title. */
 export function MoreDiagrams({ diagrams, onOpen }: MoreDiagramsProps) {
-  return diagrams.map(({ viewId, title }) => (
-    <section className="more-diagram" key={viewId} aria-labelledby={`${viewId}-heading`}>
-      <h2 id={`${viewId}-heading`} className="more-diagram-heading">
-        {title}
-      </h2>
-      {/* Not a diagram-card: the view transition between the pages moves the module's first diagram only. */}
-      <div className="more-diagram-card">
-        <Diagram viewId={viewId} onOpen={onOpen} />
-      </div>
-    </section>
-  ));
+  return diagrams.map(({ viewId, title }) => {
+    const name = fill(texts.chrome.diagram, { title });
+    return (
+      <Section className="more-diagram" key={viewId} heading={title} headingClassName="more-diagram-heading">
+        {/* Not a diagram-card: the view transition between the pages moves the module's first diagram only. */}
+        <Figure className="more-diagram-card" name={name}>
+          <Diagram viewId={viewId} name={name} onOpen={onOpen} />
+        </Figure>
+      </Section>
+    );
+  });
 }

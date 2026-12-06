@@ -22,7 +22,8 @@
   --text: light-dark(#17171a, #ececf0);
   --text-secondary: light-dark(#3b3b42, #c6c6ce);
   --text-muted: light-dark(#686871, #9d9da8);
-  --focus: light-dark(rgb(37 99 235 / 55%), rgb(110 160 255 / 70%));
+  /* Opaque, so that the focus ring stands out from every background behind it by 3:1 or more. */
+  --focus: light-dark(rgb(37 99 235), rgb(110 160 255));
   --overview-accent: light-dark(#3b3b42, #a8a8b2);
   /* What a module's color is mixed with for a pale fill: toward the background, so that a pale fill stays faint. */
   --paper: light-dark(white, #1e1e23);

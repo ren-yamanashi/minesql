@@ -27,8 +27,12 @@ const keys = {
   ],
   flows: ["heading", "hint"],
   layouts: ["heading", "hint", "continued", "shrunk", "offset", "size", "separator"],
-  chrome: ["overview", "overviewHint", "diagram", "pages", "modules"],
+  chrome: ["overview", "overviewHint", "diagram", "pages", "modules", "skip", "title"],
   sidebar: ["open", "close"],
+  announce: ["vertex", "message", "note"],
+  figure: ["flowchart", "sequence", "classDiagram", "classDiagrams"],
+  diagram: ["element", "line", "elements", "lines", "described", "opensView", "forward", "both", "opensRelation"],
+  flowchart: ["steps", "arrows", "arrow", "labelled"],
 } as const;
 
 type Group = keyof typeof keys;
