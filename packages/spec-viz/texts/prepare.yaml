@@ -25,6 +25,9 @@ children:
     document: type_rules.md
     title: 型の規則
     after: prepare/expression.md
+  reference/prepare-spec:
+    document: reference/prepare_spec.md
+    title: プリペアの詳細仕様
 mainFlow:
   id: 008_prepare/prepare.md#処理の流れ
   heading: Main flow

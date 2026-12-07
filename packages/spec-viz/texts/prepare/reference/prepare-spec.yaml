@@ -1,0 +1,17 @@
+# The page of reference/prepare_spec.md under the prepare's page: the sources of MySQL each claim of prepare.md
+# follows, and the numbers of the errors. The document has no diagram of its parts, so the page draws none.
+# Shown as written, not by `tables` and `notes`, so that the links of the item above the table stay links.
+prose:
+  - 008_prepare/reference/prepare_spec.md#エラーの番号
+coverage:
+  finished: []
+  sections:
+    008_prepare/reference/prepare_spec.md#prepare.md より:
+      claims: true
+    008_prepare/reference/prepare_spec.md#select list の結果のカラム名:
+      claims: true
+    008_prepare/reference/prepare_spec.md#エラーの番号:
+      drawn: [008_prepare/reference/prepare_spec.md#エラーの番号]
+    # The list of references is drawn only for a section headed 参考資料, and this one is headed 参照.
+    008_prepare/reference/prepare_spec.md#参照:
+      later: true

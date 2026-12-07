@@ -1,0 +1,8 @@
+# The page of reference/acl_spec.md under the page of ACL: the sources of MySQL each item of acl.md follows. The
+# document has no diagram of its parts, so the page draws none.
+coverage:
+  finished:
+    - 007_acl/reference/acl_spec.md
+  sections:
+    007_acl/reference/acl_spec.md#acl.md より:
+      claims: true

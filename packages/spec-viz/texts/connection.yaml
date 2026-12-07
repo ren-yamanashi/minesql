@@ -58,9 +58,12 @@ children:
     document: x_plugin.md
     title: X Plugin
     after: 002_connection/connection_handler.md#処理の流れ
+  reference/connection-handler-spec:
+    document: reference/connection_handler_spec.md
+    title: コネクションハンドラーの詳細仕様 (X Plugin)
   reference/authentication-spec:
     document: reference/authentication_spec.md
-    title: 認証の詳細仕様
+    title: 認証の詳細仕様 (X Plugin)
 classes:
   connection/components.md:
     title: 構成要素の関連

@@ -72,6 +72,10 @@ choices:
     inputs:
       - 実行コンテキストの状態
     intro: リセットで戻すものと残すものは
+children:
+  reference/internal-session-spec:
+    document: reference/internal_session_spec.md
+    title: 内部セッションの詳細仕様 (MySQL との対応)
 notes:
   004_session/internal_session.md#SQL コマンドのプリペアと実行:
     - 内部セッションは SQL コマンドをプリペアしてから実行するだけで
