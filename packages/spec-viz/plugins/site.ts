@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { LikeC4VitePlugin } from "likec4/vite-plugin";
 import type { PluginOption } from "vite-plus";
 import { assertLayoutsMatch, manualLayoutsPlugin, placeManualLayouts } from "./manual-layouts.ts";
+import { releaseOnClose } from "./release-on-close.ts";
 import { generatedDir, specModelPlugin, writeModel } from "./spec-model.ts";
 import { uiTextsPlugin } from "./ui-texts.ts";
 
@@ -11,7 +12,7 @@ export async function sitePlugins(): Promise<PluginOption[]> {
   const pages = await writeModel();
   placeManualLayouts(generatedDir);
   await assertLayoutsMatch(generatedDir);
-  return [
+  const plugins: PluginOption[] = [
     specModelPlugin(pages),
     uiTextsPlugin(),
     manualLayoutsPlugin(),
@@ -19,4 +20,6 @@ export async function sitePlugins(): Promise<PluginOption[]> {
     oxContentReact({ srcDir: "pages", embeds: false }),
     LikeC4VitePlugin({ workspace: generatedDir, throwIfInvalid: true }),
   ];
+  plugins.push(releaseOnClose(plugins));
+  return plugins;
 }
