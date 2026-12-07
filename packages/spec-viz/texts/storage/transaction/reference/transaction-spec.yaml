@@ -1,0 +1,40 @@
+# The page of reference/transaction_spec.md under the page of the transaction: the sources of MySQL each item of
+# transaction.md follows. The document has no diagram of its parts, so the page draws none. The claims of the flows
+# are not under the section the claims are read from, so they are shown as written.
+prose:
+  - 011_storage/008_transaction/reference/transaction_spec.md#コミット
+  - 011_storage/008_transaction/reference/transaction_spec.md#ロールバック
+  - 011_storage/008_transaction/reference/transaction_spec.md#起動時の ID のカウンタ
+  - 011_storage/008_transaction/reference/transaction_spec.md#分離レベル
+  - 011_storage/008_transaction/reference/transaction_spec.md#ステートメントの終わり
+coverage:
+  finished:
+    - 011_storage/008_transaction/reference/transaction_spec.md
+  sections:
+    011_storage/008_transaction/reference/transaction_spec.md#トランザクションの状態:
+      claims: true
+    011_storage/008_transaction/reference/transaction_spec.md#開始と読み取り専用:
+      claims: true
+    011_storage/008_transaction/reference/transaction_spec.md#読み書きへの切り替えとトランザクション ID:
+      claims: true
+    011_storage/008_transaction/reference/transaction_spec.md#ID のカウンタ:
+      claims: true
+    011_storage/008_transaction/reference/transaction_spec.md#進行中の読み書きのトランザクションの一覧:
+      claims: true
+    011_storage/008_transaction/reference/transaction_spec.md#セーブポイント:
+      claims: true
+    011_storage/008_transaction/reference/transaction_spec.md#コミット:
+      drawn:
+        - 011_storage/008_transaction/reference/transaction_spec.md#コミット
+    011_storage/008_transaction/reference/transaction_spec.md#ロールバック:
+      drawn:
+        - 011_storage/008_transaction/reference/transaction_spec.md#ロールバック
+    011_storage/008_transaction/reference/transaction_spec.md#起動時の ID のカウンタ:
+      drawn:
+        - 011_storage/008_transaction/reference/transaction_spec.md#起動時の ID のカウンタ
+    011_storage/008_transaction/reference/transaction_spec.md#分離レベル:
+      drawn:
+        - 011_storage/008_transaction/reference/transaction_spec.md#分離レベル
+    011_storage/008_transaction/reference/transaction_spec.md#ステートメントの終わり:
+      drawn:
+        - 011_storage/008_transaction/reference/transaction_spec.md#ステートメントの終わり
