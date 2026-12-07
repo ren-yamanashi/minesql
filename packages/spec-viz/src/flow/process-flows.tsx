@@ -2,6 +2,7 @@ import texts from "virtual:ui-texts";
 import type { MainFlow, PageFlowGroup } from "../../site/flows.ts";
 import type { LayoutGroup, LayoutTable } from "../../site/layouts.ts";
 import { SequencePlayer } from "../sequence/sequence-player.tsx";
+import { StatePlayer } from "../state/state-player.tsx";
 import { Section } from "../ui/section.tsx";
 import { FlowPlayer } from "./flow-player.tsx";
 
@@ -13,8 +14,9 @@ interface ProcessFlowsProps {
 }
 
 /**
- * The flowcharts and the sequence diagrams of the page's 処理の流れ, in the order the documents write them, grouped by
- * the storage engine's parts. The envelopes of the sequence diagrams open the page's byte tables.
+ * The flowcharts and the sequence diagrams of the page's 処理の流れ, and the state diagrams of its documents, in the
+ * order the documents write them, grouped by the storage engine's parts. The envelopes of the sequence diagrams open
+ * the page's byte tables.
  */
 export function ProcessFlows({ groups, main, layouts }: ProcessFlowsProps) {
   const tables = layouts.flatMap((group) => group.tables);
@@ -46,6 +48,10 @@ function Group({ group, tables }: { group: PageFlowGroup; tables: LayoutTable[] 
     ...(group.sequences ?? []).map((sequence) => ({
       at: sequence.at,
       node: <SequencePlayer key={sequence.id} sequence={sequence} tables={tables} />,
+    })),
+    ...(group.states ?? []).map((diagram) => ({
+      at: diagram.at,
+      node: <StatePlayer key={diagram.id} diagram={diagram} />,
     })),
   ]
     .sort((a, b) => a.at - b.at)

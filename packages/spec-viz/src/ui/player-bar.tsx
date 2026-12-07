@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, type Ref, useEffect, useRef } from "react";
 import texts from "virtual:ui-texts";
 import { fill } from "../../site/ui-texts.ts";
 import { Button } from "./button.tsx";
@@ -28,10 +28,16 @@ interface PlayerBarProps {
   status: string;
   /** What a screen reader says when the playback moves: where it stands and what it shows there. */
   announcement: string;
-  onPlay: () => void;
-  onPause: () => void;
+  /** Undefined for a walk the reader moves only by choosing (a state diagram): no play button. */
+  onPlay?: () => void;
+  onPause?: () => void;
   onBack: () => void;
-  onForward: () => void;
+  /** Undefined for a walk the reader moves only by choosing: no step forward. */
+  onForward?: () => void;
+  /** Goes back to the start; undefined shows no button for it. */
+  onRestart?: () => void;
+  /** The button that goes back to the start, for the focus to move to at the end. */
+  restartRef?: Ref<HTMLButtonElement>;
   /** At a branch: the places to go, after the name of the branch (`lead`). */
   options?: PlayerOption[] | undefined;
   lead?: ReactNode;
@@ -39,30 +45,39 @@ interface PlayerBarProps {
 
 /**
  * The controls of a playback: play or pause (not shown when nothing should move on its own), a step back, a step
- * forward, where it stands, and at a branch the buttons of the places to go. The bar stays in sight while the diagram
- * scrolls under it.
+ * forward, back to the start, where it stands, and at a branch the buttons of the places to go. The bar stays in sight
+ * while the diagram scrolls under it.
  */
 export function PlayerBar(props: PlayerBarProps) {
   const { name, ready, playing, ended, canBack, canForward, status, announcement, options, lead } = props;
+  const { onPlay, onPause, onForward, onRestart } = props;
   const words = texts.playback;
   const bar = useKeptFocus();
   return (
     <div className="flow-bar" ref={bar}>
       <fieldset className="flow-controls" aria-label={fill(words.controls, { title: name })}>
-        {autoplays() &&
-          (playing ? (
-            <Button onClick={props.onPause}>{words.pause}</Button>
+        {onPlay &&
+          autoplays() &&
+          (playing && onPause ? (
+            <Button onClick={onPause}>{words.pause}</Button>
           ) : (
-            <Button onClick={props.onPlay} disabled={!ready}>
+            <Button onClick={onPlay} disabled={!ready}>
               {ended ? words.replay : words.play}
             </Button>
           ))}
         <Button onClick={props.onBack} disabled={!canBack}>
           {words.back}
         </Button>
-        <Button onClick={props.onForward} disabled={!ready || !canForward}>
-          {words.forward}
-        </Button>
+        {onForward && (
+          <Button onClick={onForward} disabled={!ready || !canForward}>
+            {words.forward}
+          </Button>
+        )}
+        {onRestart && (
+          <Button ref={props.restartRef} onClick={onRestart} disabled={!canBack}>
+            {words.restart}
+          </Button>
+        )}
         <span className="flow-status">{status}</span>
         <HiddenText live>{announcement}</HiddenText>
       </fieldset>

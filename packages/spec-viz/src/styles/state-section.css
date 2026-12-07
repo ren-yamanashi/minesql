@@ -1,0 +1,51 @@
+/* The states of something else the section lists, and the section's text the drawing does not say. */
+.state-side {
+  margin-top: 1.125rem;
+}
+
+.state-side-title {
+  margin: 0 0 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.state-side-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.state-side-boxes .state-box {
+  min-width: 7rem;
+  cursor: default;
+}
+
+.state-side-boxes .state-box[tabindex] {
+  cursor: help;
+}
+
+.state-events {
+  margin-top: 0.875rem;
+  color: var(--text-secondary);
+  font-size: 0.78125rem;
+}
+
+.state-events-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.state-events ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2em;
+}
+
+/*
+ * On a narrow screen the status of the bar has a line of its own, two lines high, so that the drawing under the bar
+ * does not move when the status takes two lines.
+ */
+.state-player-narrow .flow-status {
+  min-height: 3.4em;
+  margin-left: 0;
+  flex-basis: 100%;
+}

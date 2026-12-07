@@ -6,6 +6,7 @@ import {
   lineReadout,
   type Readout,
   type TextItem,
+  titleText,
   type ViewElement,
   type ViewLine,
 } from "./diagram-text.ts";
@@ -122,5 +123,18 @@ describe("elementTree", () => {
 
     // THEN
     expect(result).toEqual(expected);
+  });
+});
+
+describe("titleText", () => {
+  it("drops a line break inside a word, and keeps a space written before a line break", () => {
+    // GIVEN: input(titles broken where the drawing breaks them)
+    const titles = ["アカウント\n照合ハンドラ", "内部セッション \n(実行ユーザーを持つ)", "認証ハンドラ"];
+
+    // WHEN
+    const read = titles.map(titleText);
+
+    // THEN
+    expect(read).toEqual(["アカウント照合ハンドラ", "内部セッション (実行ユーザーを持つ)", "認証ハンドラ"]);
   });
 });

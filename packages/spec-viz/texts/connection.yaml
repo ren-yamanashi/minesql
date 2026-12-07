@@ -11,11 +11,19 @@ elements:
     また、その実行に必要なセッションの状態を保持する
   server.dispatcher: 認証済みのセッションが受け取ったリクエストを、種別ごとのリクエストハンドラに振り分ける
   client: ""
+  server.conn.a: 認証メカニズム 1 つ分のやり取り (チャレンジの生成、応答の受け取り) を進める
+  server.conn.v: 資格情報をアカウント情報と比べ、結果を返す
+  server.conn.c: "`SHA256_MEMORY` の照合に使う値をアカウントごとに保持する (全ての接続で共有)"
 relations:
   server.conn.s.c.n -> server.session: セッションの開始時に開き、終了時に閉じる
   server.conn.s.c.n -> server.dispatcher: 認証後のコマンドを渡す
   client <-> server.conn: メッセージ (X Protocol)
   server.dispatcher <-> server.session: ステートメント / 実行結果
+  server.conn.s.c.n -> server.conn.a: メカニズム名と接続の種類に応じて作る
+  server.conn.s.c.n -> server.session (2): 照合の前にシステムユーザーへ、成功したら認証したアカウントへ切り替える
+  server.conn.a -> server.conn.v: 資格情報
+  server.conn.v -> server.session: システムユーザーとして minesql.user を検索
+  server.conn.v -> server.conn.c: SHA256_MEMORY の照合 / PLAIN の成功時の登録
 titles:
   server.conn.s: サーバー (X Plugin)
   server.session: 内部セッション → … → ストレージエンジン
@@ -31,3 +39,28 @@ flows:
 sequences:
   002_connection/connection_handler.md#スレッドモデル: スレッドモデル
   002_connection/authentication.md#処理の流れ: 認証 (X Plugin)
+states:
+  002_connection/connection_handler.md#接続とセッションの状態遷移:
+    title: 接続の状態
+    path:
+      - invalid
+      - accepted
+      - authenticating_first
+      - running
+      - accepted_with_session
+    sink: closing
+    noteFrom: accepted
+    sideStates: セッションの状態
+    events: 状態を動かす出来事
+    eventsInBand:
+      - どの経路も
+views:
+  connection_2:
+    title: 認証の構成要素
+    # A line break in a title is where the diagram breaks it, so that a word is not cut in two.
+    titles:
+      server.session: "内部セッション \n(実行ユーザーを持つ)"
+      server.conn.v: "アカウント\n照合ハンドラ"
+      server.conn.c: "SHA256 \nパスワードキャッシュ"
+    elements:
+      server.session: 誰として SQL を実行するかを表し、照合の間はシステムユーザー、成功後は認証したアカウントになる

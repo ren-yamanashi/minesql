@@ -25,8 +25,18 @@ const groups: FlowGroup[] = [
     unread: [],
     sequences: [],
     unreadSequences: [],
+    states: [],
+    unreadStates: [],
   },
-  { part: "境界", flows: [], unread: [{ id: "s.md#起動", reason: "Parse error" }], sequences: [], unreadSequences: [] },
+  {
+    part: "境界",
+    flows: [],
+    unread: [{ id: "s.md#起動", reason: "Parse error" }],
+    sequences: [],
+    unreadSequences: [],
+    states: [],
+    unreadStates: [],
+  },
   {
     part: "ロック",
     flows: [
@@ -35,6 +45,8 @@ const groups: FlowGroup[] = [
     unread: [],
     sequences: [],
     unreadSequences: [],
+    states: [],
+    unreadStates: [],
   },
 ];
 
@@ -144,6 +156,8 @@ describe("pageFlows", () => {
           { id: "t.md#コミット", heading: "コミット", at: 4, diagram: { participants: [], boxes: [], nodes: [] } },
         ],
         unreadSequences: [],
+        states: [],
+        unreadStates: [],
       },
     ];
 
@@ -172,6 +186,8 @@ describe("pageFlows", () => {
         unread: [],
         sequences: [{ id: "t.md#コミット", at: 4, diagram: { participants: [], boxes: [], nodes: [] } }],
         unreadSequences: [],
+        states: [],
+        unreadStates: [],
       },
     ];
 
@@ -185,6 +201,51 @@ describe("pageFlows", () => {
         "the texts do not match the specification:",
         "storage flows: x.md#消えた図 is not in the specification",
         "storage sequences: no title for t.md#コミット",
+      ].join("\n"),
+    );
+  });
+
+  it("returns groups with only state diagrams too, and rejects a state diagram without texts together with the other disagreements", () => {
+    // GIVEN: input(FlowGroup[])
+    const withState: FlowGroup[] = [
+      {
+        flows: [],
+        unread: [],
+        sequences: [],
+        unreadSequences: [],
+        states: [
+          {
+            id: "c.md#状態",
+            at: 4,
+            diagram: {
+              states: ["a", "z"],
+              start: "root_start",
+              transitions: [
+                { id: "edge0", from: "root_start", to: "a", label: "受け付け" },
+                { id: "edge1", from: "a", to: "z", label: "閉じる" },
+              ],
+              notes: [],
+            },
+            meanings: [],
+            lists: [],
+          },
+        ],
+        unreadStates: [],
+      },
+    ];
+
+    // WHEN
+    const result = pageFlows(withState, {}, "connection", {}, [], {
+      "c.md#状態": { title: "接続の状態", path: ["a"], sink: "z" },
+    });
+
+    // THEN
+    expect(result.map((group) => group.states?.map((state) => state.title))).toEqual([["接続の状態"]]);
+    expect(() => pageFlows(withState, { "x.md#消えた図": "" }, "connection", {}, [], {})).toThrow(
+      [
+        "the texts do not match the specification:",
+        "connection flows: x.md#消えた図 is not in the specification",
+        "connection states: no texts for c.md#状態",
       ].join("\n"),
     );
   });
@@ -210,6 +271,8 @@ describe("pageFlows", () => {
           },
         ],
         unreadSequences: [],
+        states: [],
+        unreadStates: [],
       },
     ];
 
@@ -277,6 +340,28 @@ describe("takeMainFlow", () => {
     // THEN
     expect(result.main.group).toEqual({ flows: [], sequences: [sequence("a.md#処理の流れ", 8)] });
     expect(result.rest).toEqual([page[0]]);
+  });
+
+  it("keeps the state diagrams in the other diagrams, and a group with only state diagrams", () => {
+    // GIVEN: input(PageFlowGroup[])
+    const state: NonNullable<PageFlowGroup["states"]>[number] = {
+      id: "c.md#状態",
+      title: "接続の状態",
+      at: 7,
+      states: [{ id: "a" }],
+      start: "root_start",
+      transitions: [],
+      rows: [],
+      sink: "a",
+      tail: [],
+    };
+    const withState: PageFlowGroup[] = [{ flows: [flow("c.md#処理の流れ", 5)], states: [state] }];
+
+    // WHEN
+    const result = takeMainFlow(withState, { id: "c.md#処理の流れ", ...texts }, "connection");
+
+    // THEN
+    expect(result.rest).toEqual([{ flows: [], states: [state] }]);
   });
 
   it("throws when the page has no diagram of the ID, or two or more", () => {

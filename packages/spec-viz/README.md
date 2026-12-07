@@ -67,6 +67,7 @@ The overview and the module pages zoom in step by step, using the abstractions o
 - Sequence diagrams follow the UML sequence diagram: messages between participants, with `loop`, `alt` and `opt` blocks. The site plays them message by message.
 - Class diagrams follow the UML class diagram and are read as conceptual models: composition (a part that lives inside its whole), generalization (kinds of one thing), dependency (such as a request and its response) and association.
 - Flowcharts show the steps of a process with decisions. The site plays them step by step.
+- State diagrams follow the UML state machine diagram: states and the transitions between them, labeled by the events that cause them. The reader chooses a transition from the current state, and the current state moves along it.
 
 ### Byte layouts
 

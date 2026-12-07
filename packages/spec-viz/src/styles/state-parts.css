@@ -1,0 +1,97 @@
+/*
+ * The looks of the parts of a state diagram (src/state/state-parts.tsx): the boxes of the states and the labels of the
+ * transitions, each by how far the walk has come to it.
+ */
+.state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.25rem 0.5rem;
+  border: 0.09375rem solid var(--line-idle);
+  border-radius: 0.5rem;
+  color: var(--text);
+  text-align: center;
+  cursor: help;
+}
+
+.state-name {
+  font-size: 0.875rem;
+  font-weight: 650;
+  word-break: auto-phrase;
+}
+
+.state-map-narrow .state-box {
+  padding: 0.25rem 0.1875rem;
+}
+
+.state-map-narrow .state-name {
+  font-size: 0.71875rem;
+}
+
+.state-id {
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+}
+
+.state-box.state-visited {
+  border-color: var(--accent-tint-60);
+  background: var(--accent-tint-20);
+}
+
+.state-box.state-visited .state-id {
+  color: var(--text-secondary);
+}
+
+.state-box.state-current {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.state-box.state-current .state-id {
+  color: var(--on-accent);
+}
+
+/* Every label takes the room of a button, so that the drawing does not move when its labels become buttons. */
+.state-label {
+  padding: 0.0625rem 0.375rem;
+  border: 0.09375rem solid transparent;
+  border-radius: 0.375rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.state-label-part {
+  white-space: nowrap;
+}
+
+.state-label.state-visited {
+  color: var(--text-secondary);
+}
+
+/* No label is bolder than another: a bolder label would be wider, and the drawing would move as the walk goes on. */
+.state-label.state-current {
+  color: var(--accent-text);
+}
+
+.state-label.state-option {
+  border-color: var(--accent);
+  background: var(--paper);
+  color: var(--accent-text);
+  font: inherit;
+  line-height: 1.45;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.state-label.state-option:hover {
+  background: var(--accent-tint-16);
+}
+
+.state-map-narrow .state-label {
+  padding: 0.0625rem 0.1875rem;
+  font-size: 0.65625rem;
+}

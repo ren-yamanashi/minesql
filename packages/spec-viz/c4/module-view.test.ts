@@ -286,4 +286,63 @@ describe("buildModuleView", () => {
     expect(result.relations.map((relation) => [relation.id, relation.tag, relation.title])).toEqual(relations);
     expect(ctx.registry.elements.filter((element) => element.fqn.startsWith("server.conn."))).toHaveLength(2);
   });
+
+  it("draws a further diagram with the parts of its own document, and a vertex named after a part the first diagram nests as that part with what it is inside", () => {
+    const ctx = context();
+
+    // GIVEN: input(ModuleSpec)
+    const input: ModuleSpec = {
+      ...withParts(
+        connection,
+        [
+          { name: "接続", description: "読み書きする" },
+          { name: "セッション", description: "認証する" },
+        ],
+        {
+          direction: "TB",
+          vertices: [box("N", "セッション")],
+          edges: [],
+          subgraphs: [{ id: "C", label: "接続", members: ["N"] }],
+        },
+      ),
+      moreFlowcharts: [
+        {
+          title: "認証",
+          flowchart: {
+            direction: "TB",
+            vertices: [
+              box("S", "セッション"),
+              box("A", "認証ハンドラ"),
+              box("I", "内部セッション<br/>(実行ユーザーを持つ)"),
+            ],
+            edges: [
+              { from: "S", to: "A", label: "作る" },
+              { from: "S", to: "I", label: "切り替える" },
+            ],
+            subgraphs: [],
+          },
+          parts: [{ name: "認証ハンドラ", description: "やり取りを進める" }],
+        },
+      ],
+    };
+
+    // GIVEN: output(ViewInclude[])
+    const include: ViewInclude[] = [
+      { fqn: "server.conn" },
+      { fqn: "server.conn.c" },
+      { fqn: "server.conn.c.n", title: "セッション" },
+      { fqn: "server.conn.a", title: "認証ハンドラ", description: "やり取りを進める" },
+      { fqn: "server.session" },
+    ];
+
+    // WHEN
+    const result = buildModuleView(input, ctx);
+
+    // THEN
+    expect(result.moreViews[0]?.include).toEqual(include);
+    expect(result.relations.map((relation) => [relation.source, relation.target])).toEqual([
+      ["server.conn.c.n", "server.conn.a"],
+      ["server.conn.c.n", "server.session"],
+    ]);
+  });
 });

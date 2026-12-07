@@ -54,7 +54,7 @@ export function generatedSequenceTitles(groups: FlowGroup[]): Record<string, str
 
 /** The mismatches between the titles of the page's texts and the sequence diagrams of the specification. */
 export function sequenceTitleErrors(
-  groups: FlowGroup[],
+  groups: Omit<FlowGroup, "states" | "unreadStates">[],
   titles: Record<string, string> | undefined,
   where: string,
 ): string[] {
@@ -71,7 +71,7 @@ export function sequenceTitleErrors(
 
 /** The group's sequence diagrams with the titles of the page's texts, their envelopes opening the page's tables. */
 export function groupSequences(
-  group: FlowGroup,
+  group: Omit<FlowGroup, "states" | "unreadStates">,
   titles: Record<string, string> | undefined,
   tables: ByteTable[],
 ): PageSequence[] {

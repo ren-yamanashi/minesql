@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { componentSection } from "./components.ts";
 import { parseFlowchart } from "./flowchart.ts";
 import { findByLabel } from "./labels.ts";
+import { documentTitle } from "./markdown.ts";
 import { moduleEntries, overviewSource } from "./overview.ts";
 import { partDescription, partDiagramErrors, partRelationSources, storageParts } from "./storage.ts";
 import type { ModuleEntry, ModuleSpec, SpecData, TitledFlowchart } from "./types.ts";
@@ -35,24 +36,32 @@ async function moduleSpec(
 ): Promise<Omit<ModuleSpec, "overviewId"> | undefined> {
   const slug = dir.replace(/^\d+_/, "");
   if (dir === storageDir) return { entry, slug, ...(await storage(specRoot)) };
-  for (const document of moduleDocuments(join(specRoot, dir))) {
-    const components = componentSection(read(join(specRoot, dir, document)));
-    if (!components) continue;
-    const flowchart = components.mermaid ? await parseFlowchart(components.mermaid) : undefined;
-    return {
-      entry,
-      slug,
-      sources: [`${dir}/${document}`],
-      parts: components.parts,
-      ...(flowchart ? { flowchart } : {}),
-    };
+  const found = moduleDocuments(join(specRoot, dir)).flatMap((document) => {
+    const markdown = read(join(specRoot, dir, document));
+    const components = componentSection(markdown);
+    return components ? [{ document, title: documentTitle(markdown) ?? document, components }] : [];
+  });
+  const [first, ...rest] = found;
+  if (!first) return undefined;
+  const flowchart = first.components.mermaid ? await parseFlowchart(first.components.mermaid) : undefined;
+  const more: TitledFlowchart[] = [];
+  for (const { title, components } of rest) {
+    if (!components.mermaid) continue;
+    more.push({ title, flowchart: await parseFlowchart(components.mermaid), parts: components.parts });
   }
-  return undefined;
+  return {
+    entry,
+    slug,
+    sources: [first, ...rest].map(({ document }) => `${dir}/${document}`),
+    parts: first.components.parts,
+    ...(flowchart ? { flowchart } : {}),
+    ...(more.length > 0 ? { moreFlowcharts: more } : {}),
+  };
 }
 
 /**
  * The module's documents in the order its README lists them, then the other Markdown files of the directory by name.
- * The first one with a 構成要素 section is the module's diagram.
+ * The first one with a 構成要素 section is the module's diagram, and the diagrams of the others are drawn after it.
  */
 export function moduleDocuments(dir: string): string[] {
   const files = readdirSync(dir).filter((file) => file.endsWith(".md") && file !== "README.md");

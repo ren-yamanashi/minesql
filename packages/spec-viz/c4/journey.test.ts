@@ -91,6 +91,41 @@ describe("withJourneys", () => {
     });
   });
 
+  it("draws the elements outside the module faded in the module's further diagrams too, without adding the relations of the overview to them", () => {
+    // GIVEN: input(C4Model)
+    const withMore: C4Model = {
+      ...model,
+      views: [
+        ...model.views,
+        {
+          id: "conn_2",
+          page: "conn",
+          title: "認証",
+          direction: "TB",
+          tag: "v_conn_2",
+          include: [{ fqn: "server.conn" }, { fqn: "server.conn.s" }, { fqn: "server.dispatcher" }],
+        },
+      ],
+    };
+
+    // GIVEN: input(Record<string, string[]>)
+    const journeys: Record<string, string[]> = { conn: ["client <-> server.conn"] };
+
+    // GIVEN: output(C4View["include"])
+    const expected: C4View["include"] = [
+      { fqn: "server.conn" },
+      { fqn: "server.conn.s" },
+      { fqn: "server.dispatcher", faded: "m_dispatcher_faded" },
+    ];
+
+    // WHEN
+    const result = withJourneys(withMore, journeys);
+
+    // THEN
+    expect(result.views[2]?.include).toEqual(expected);
+    expect(result.relations.filter((relation) => relation.tag === "v_conn_2")).toEqual([]);
+  });
+
   it("leaves the views of pages without a journey as they are", () => {
     // WHEN
     const result = withJourneys(model, {});

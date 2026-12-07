@@ -8,6 +8,7 @@ import { textsDir, writeNewTexts } from "../plugins/texts-files.ts";
 import { generatedFlowTitles } from "../site/flows.ts";
 import { generatedTableTexts, generatedUndrawn } from "../site/layouts.ts";
 import { generatedSequenceTitles } from "../site/sequences.ts";
+import { generatedStateTexts } from "../site/states.ts";
 
 const spec = await specData(specRoot);
 const texts = generatedTexts(c4Model(spec));
@@ -25,6 +26,8 @@ for (const module of spec.modules) {
   if (Object.keys(flows).length > 0) page.flows = flows;
   const sequences = generatedSequenceTitles(flowGroups);
   if (Object.keys(sequences).length > 0) page.sequences = sequences;
+  const states = generatedStateTexts(flowGroups);
+  if (Object.keys(states).length > 0) page.states = states;
 }
 const written = writeNewTexts(textsDir, texts);
 console.log(written.length > 0 ? `wrote ${written.join(", ")}` : "every page has its texts already");

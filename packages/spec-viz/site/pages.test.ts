@@ -113,4 +113,28 @@ describe("withPageTexts", () => {
     // THEN
     expect(result).toEqual(page);
   });
+
+  it("titles a further diagram with its view's own title in the texts, and keeps the subheading of one without", () => {
+    // GIVEN: input(SitePage)
+    const withMore: SitePage = {
+      ...page,
+      moreDiagrams: [
+        { viewId: "connection_2", title: "認証" },
+        { viewId: "connection_3", title: "切断" },
+      ],
+    };
+
+    // WHEN
+    const result = withPageTexts(
+      withMore,
+      { elements: {}, relations: {}, views: { connection_2: { title: "認証の構成要素" } } },
+      [],
+    );
+
+    // THEN
+    expect(result.moreDiagrams).toEqual([
+      { viewId: "connection_2", title: "認証の構成要素" },
+      { viewId: "connection_3", title: "切断" },
+    ]);
+  });
 });
