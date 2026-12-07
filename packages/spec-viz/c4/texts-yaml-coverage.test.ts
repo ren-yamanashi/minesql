@@ -10,6 +10,7 @@ describe("coverageTexts", () => {
         "m/a.md#構成": { drawn: ["m"], models: ["m/x.md"], read: ["a"], later: ["b"] },
         "m/a.md#責務": { by: ["m/a.md#構成"] },
         "m/a.md#参考資料": { references: true },
+        "m/a.md#要件": { later: true },
       },
     };
 
@@ -20,7 +21,7 @@ describe("coverageTexts", () => {
     expect(result).toEqual(value);
   });
 
-  it("throws for a section shown in more than one way or in none, references not true, and an unknown key", () => {
+  it("throws for a section shown in more than one way or in none, references not true, an unknown key, and later: true with another key", () => {
     // WHEN
     // THEN
     expect(() => coverageTexts({ sections: { a: { drawn: ["x"], by: ["y"] } } }, "w")).toThrow(
@@ -33,6 +34,9 @@ describe("coverageTexts", () => {
       "w sections a references: not true",
     );
     expect(() => coverageTexts({ shown: {} }, "w")).toThrow("w: unknown keys shown");
+    expect(() => coverageTexts({ sections: { a: { later: true, read: ["x"] } } }, "w")).toThrow(
+      "w sections a: later: true stands alone",
+    );
   });
 
   it("throws for an empty list of drawings, models, sections, read parts or parts left for later", () => {

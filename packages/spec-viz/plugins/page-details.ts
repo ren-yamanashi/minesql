@@ -1,0 +1,116 @@
+import type { PageTexts } from "../c4/texts.ts";
+import type { C4View } from "../c4/types.ts";
+import { partNamed, sectionParts, type SpecSections } from "../extract/coverage-sections.ts";
+import { type DocumentLines, modelLine } from "../extract/model-flows.ts";
+import type { ModelDiagram } from "../extract/models.ts";
+import { type PageChooser, type PageCompare, pageCompare } from "../site/compare.ts";
+import { noteTexts, type PageFlowGroup, type PageNote } from "../site/flows.ts";
+import { type PageFormula, pageFormula } from "../site/formulas.ts";
+import type { LayoutTable } from "../site/layouts.ts";
+import { pageModelTables } from "../site/model-tables.ts";
+import { findSection } from "../site/section-coverage.ts";
+import type { DetailDrawings } from "./page-drawings.ts";
+
+/** The sections a byte table of another page the texts place on the page is placed in, keyed by the table's id. */
+export function borrowedSources(texts: PageTexts | undefined): Record<string, string[]> {
+  return Object.fromEntries(
+    Object.entries(texts?.bands ?? {}).flatMap(([id, band]) => (typeof band === "string" ? [] : [[id, [band.in]]])),
+  );
+}
+
+/** The ids of the drawings of the flow groups, those of the specification and of models/. */
+function flowDrawingIds(groups: PageFlowGroup[]): string[] {
+  return groups.flatMap((group) => [
+    ...group.flows.map((flow) => flow.id),
+    ...(group.sequences ?? []).map((sequence) => sequence.id),
+    ...(group.states ?? []).map((state) => state.id),
+    ...(group.choices ?? []).map((table) => table.id),
+    ...(group.intervals ?? []).map((interval) => interval.id),
+    ...[group.links, group.ranges, group.trees, group.scenarios, group.bands].flatMap((drawn) =>
+      (drawn ?? []).map((drawing) => drawing.id),
+    ),
+  ]);
+}
+
+interface DetailSources {
+  texts: PageTexts | undefined;
+  /** The page's models. */
+  models: ModelDiagram[];
+  spec: SpecSections;
+  documents: DocumentLines[];
+  flows: PageFlowGroup[];
+  notes: Record<string, PageNote[]>;
+  /** The views of the page; the reader may choose the elements of the first one. */
+  views: C4View[];
+  elementTitle: (fqn: string) => string | undefined;
+  borrow: (id: string) => LayoutTable | undefined;
+  where: string;
+}
+
+/**
+ * The page's matrices, byte tables drawn as bands and formulas, its sections laid in two columns among its drawings, and those laid out
+ * under its diagram when the reader chooses an element of it. A section laid in columns leaves out the parts its
+ * coverage reads as shown by the drawings and the items shown below a drawing. Throws, listing every mismatch.
+ */
+export function detailDrawings(sources: DetailSources): { details: DetailDrawings; chooser?: PageChooser } {
+  const { texts, spec, documents, where } = sources;
+  const offset = (document: string) => documents.find((candidate) => candidate.document === document)?.offset ?? 0;
+  const modelAt = (model: ModelDiagram) => {
+    const section = findSection(spec, model.from[0] ?? "");
+    return modelLine(model, section && { ...section, at: offset(section.document) + section.line }, documents);
+  };
+  const { matrices, bands } = pageModelTables(
+    sources.models,
+    texts ?? {},
+    spec,
+    { offset, at: modelAt },
+    sources.borrow,
+    where,
+  );
+  const errors: string[] = [];
+  const formulas = Object.entries(texts?.formulas ?? {}).flatMap(([id, own]): PageFormula[] => {
+    const section = findSection(spec, id);
+    const made = section ? pageFormula(section, own, offset(section.document)) : { errors: ["not a section"] };
+    if ("errors" in made) errors.push(...made.errors.map((error) => `${where} formulas ${id}: ${error}`));
+    return "errors" in made ? [] : [made];
+  });
+  const drawings = new Set([
+    ...flowDrawingIds(sources.flows),
+    // The page's first view is drawn at its top, never in a cell.
+    ...sources.views.slice(1).map((view) => view.id),
+    ...sources.models.filter((model) => model.kind === "classDiagram").map((model) => model.id),
+    ...[...matrices, ...bands, ...formulas].map((drawing) => drawing.id),
+  ]);
+  const noted = new Set(Object.values(sources.notes).flatMap(noteTexts));
+  const compares: PageCompare[] = [];
+  const options: PageChooser["options"] = [];
+  for (const [id, own] of Object.entries(texts?.compare ?? {})) {
+    const section = findSection(spec, id);
+    if (!section) {
+      errors.push(`${where} compare ${id}: not a section`);
+      continue;
+    }
+    const parts = sectionParts(section);
+    const read = texts?.coverage?.sections[id]?.read ?? [];
+    const omitted = new Set([...noted, ...read.flatMap((words) => partNamed(parts, words)?.text ?? [])]);
+    const made = pageCompare(section, own, omitted, offset(section.document), drawings);
+    if ("errors" in made) {
+      errors.push(...made.errors.map((error) => `${where} compare ${id}: ${error}`));
+      continue;
+    }
+    if (own.element === undefined) {
+      compares.push(made);
+      continue;
+    }
+    // The reader chooses among the elements of the page's first view only, the diagram drawn at its top.
+    const drawn = sources.views[0]?.include.some((entry) => entry.fqn === own.element) ?? false;
+    const title = sources.elementTitle(own.element);
+    if (drawn && title !== undefined) options.push({ element: own.element, title, compare: made });
+    else errors.push(`${where} compare ${id}: ${own.element} is not an element of the page's diagram`);
+  }
+  if (errors.length > 0) throw new Error(`the texts do not match the specification:\n${errors.join("\n")}`);
+  return {
+    details: { matrices, byteBands: bands, formulas, compares },
+    ...(options.length > 0 ? { chooser: { options } } : {}),
+  };
+}

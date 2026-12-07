@@ -4,9 +4,8 @@ import type { Heading } from "mdast";
 import { parseDrawnFlowchart } from "./flowchart.ts";
 import { inlineMarkdown, parseMarkdown, section } from "./markdown.ts";
 import { type ProcessSequence, documentSequences } from "./sequences.ts";
-import { moduleDocuments, storageDir } from "./spec-data.ts";
+import { documentGroups } from "./document-groups.ts";
 import { documentStates, type ProcessStateDiagram } from "./states.ts";
-import { storageParts } from "./storage.ts";
 import type { ModuleSpec } from "./types.ts";
 
 export interface FlowStep {
@@ -94,21 +93,13 @@ export async function documentFlows(
 }
 
 /**
- * The flowcharts of the 処理の流れ sections, and the sequence diagrams and the state diagrams of the module's documents,
- * grouped by the storage engine's parts for the storage engine. Groups without any are left out.
+ * The flowcharts of the 処理の流れ sections, and the sequence diagrams and the state diagrams of the module's documents
+ * and of the documents of `extra` under its directory (see documentGroups), grouped by the storage engine's parts for
+ * the storage engine. Groups without any are left out.
  */
-export async function moduleFlows(specRoot: string, module: ModuleSpec): Promise<FlowGroup[]> {
-  const dir = module.entry.dir;
-  if (!dir) return [];
-  const dirs: { part?: string; dir: string }[] =
-    dir === storageDir
-      ? storageParts(readFileSync(join(specRoot, dir, "README.md"), "utf8")).map((part) => ({
-          part: part.name,
-          dir: `${dir}/${part.dir}`,
-        }))
-      : [{ dir }];
+export async function moduleFlows(specRoot: string, module: ModuleSpec, extra: string[] = []): Promise<FlowGroup[]> {
   const groups: FlowGroup[] = [];
-  for (const { part, dir: partDir } of dirs) {
+  for (const { part, documents } of documentGroups(specRoot, module, extra)) {
     const group: FlowGroup = {
       ...(part === undefined ? {} : { part }),
       flows: [],
@@ -119,15 +110,15 @@ export async function moduleFlows(specRoot: string, module: ModuleSpec): Promise
       unreadStates: [],
     };
     let lines = 0;
-    for (const file of moduleDocuments(join(specRoot, partDir))) {
-      const markdown = readFileSync(join(specRoot, partDir, file), "utf8");
-      const found = await documentFlows(markdown, `${partDir}/${file}`);
-      const drawn = await documentSequences(markdown, `${partDir}/${file}`);
+    for (const document of documents) {
+      const markdown = readFileSync(join(specRoot, document), "utf8");
+      const found = await documentFlows(markdown, document);
+      const drawn = await documentSequences(markdown, document);
       group.flows.push(...found.flows.map((flow) => ({ ...flow, at: lines + flow.at })));
       group.unread.push(...found.unread);
       group.sequences.push(...drawn.sequences.map((sequence) => ({ ...sequence, at: lines + sequence.at })));
       group.unreadSequences.push(...drawn.unread);
-      const stated = await documentStates(markdown, `${partDir}/${file}`);
+      const stated = await documentStates(markdown, document);
       group.states.push(...stated.states.map((state) => ({ ...state, at: lines + state.at })));
       group.unreadStates.push(...stated.unread);
       lines += markdown.split("\n").length;

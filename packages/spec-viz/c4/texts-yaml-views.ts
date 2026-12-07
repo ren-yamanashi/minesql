@@ -7,11 +7,11 @@ const viewKeys = ["title", "titles", "elements"];
 /** Reads how the page's state diagrams are drawn, keyed by the diagram's id. */
 export function stateTexts(value: unknown, where: string): Record<string, StateTexts> {
   return entries(value, where, stateKeys, (state, at) => {
-    const { noteFrom, sideStates, events, eventsInBand } = state;
+    const { sink, noteFrom, sideStates, events, eventsInBand } = state;
     return {
       title: text(state["title"], `${at} title`),
       path: textList(state["path"], `${at} path`),
-      sink: text(state["sink"], `${at} sink`),
+      ...(sink === undefined ? {} : { sink: text(sink, `${at} sink`) }),
       ...(noteFrom === undefined ? {} : { noteFrom: text(noteFrom, `${at} noteFrom`) }),
       ...(sideStates === undefined ? {} : { sideStates: text(sideStates, `${at} sideStates`) }),
       ...(events === undefined ? {} : { events: text(events, `${at} events`) }),

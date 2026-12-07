@@ -4,7 +4,7 @@ import type { StateTransition } from "../../extract/state-diagram.ts";
 import type { PageState, PageStateDiagram } from "../../site/states.ts";
 import { fill } from "../../site/ui-texts.ts";
 import { Decor } from "../ui/decor.tsx";
-import { Arrow, type Place, type Reach, StateBox, Terminal, TransitionLabel } from "./state-parts.tsx";
+import { Arrow, BackArrow, type Place, type Reach, StateBox, Terminal, TransitionLabel } from "./state-parts.tsx";
 import { stateHint } from "./state-text.ts";
 import type { StateWalk } from "./walk.ts";
 
@@ -75,9 +75,9 @@ export function StateMap({ diagram, walk, named, narrow, onChoose, ref, currentR
   ];
   let row = 2;
   const rowsAt: number[] = [];
-  // The keyboard's order: from a state, the way on along the path (or the loop) before the way out to the sink.
+  // The keyboard's order: from a state, the way on along the path (or the loops) before the way out to the sink.
   let leaving: ReactNode[] = [];
-  for (const { state, into, loop, toSink } of diagram.rows) {
+  for (const { state, into, loops = [], toSink, back } of diagram.rows) {
     parts.push(
       <Arrow
         key={into.id}
@@ -101,21 +101,36 @@ export function StateMap({ diagram, walk, named, narrow, onChoose, ref, currentR
       />
     );
     row += 2;
-    if (loop) {
-      const place = narrow ? { gridRow: row, gridColumn: "path / band" } : at(row - 1, "loop");
+    const loopOf = (loop: StateTransition, place?: Place) => (
+      <div key={loop.id} className={`state-loop state-${reachOf(loop)}`} style={place}>
+        {label(loop)}
+        <Decor className="state-loop-mark">↻</Decor>
+      </div>
+    );
+    if (narrow) {
+      for (const loop of loops) {
+        leaving.push(loopOf(loop, { gridRow: row, gridColumn: "path / band" }));
+        row += 1;
+      }
+    } else if (loops.length > 1) {
       leaving.push(
-        <div key={loop.id} className={`state-loop state-${reachOf(loop)}`} style={place}>
-          {label(loop)}
-          <Decor className="state-loop-mark">↻</Decor>
+        <div key={`${state} loops`} className="state-loops" style={at(row - 1, "loop")}>
+          {loops.map((loop) => loopOf(loop))}
         </div>,
       );
-      if (narrow) row += 1;
-    }
+    } else if (loops[0]) leaving.push(loopOf(loops[0], at(row - 1, "loop")));
     if (sinkward) leaving.push(sinkward);
+    const from = rowsAt.at(-1);
+    const to = rowsAt[diagram.rows.findIndex((candidate) => candidate.state === back?.to)];
+    if (back && from !== undefined && to !== undefined) {
+      leaving.push(<BackArrow key={back.id} reach={reachOf(back)} from={from} to={to} label={label(back)} />);
+    }
   }
   parts.push(...leaving);
   const [first = 2] = rowsAt;
-  parts.push(box(stateOf(diagram.sink), at(first, "band", row - first), "state-band"));
+  if (diagram.sink !== undefined) {
+    parts.push(box(stateOf(diagram.sink), at(first, "band", row - first), "state-band"));
+  }
   if (diagram.note) {
     const from = rowsAt[diagram.note.from] ?? first;
     parts.push(
@@ -152,7 +167,17 @@ export function StateMap({ diagram, walk, named, narrow, onChoose, ref, currentR
     parts.push(<Terminal key="end" kind="end" reach={stateReach(finish.to)} place={below(row + 1)} />);
   }
   return (
-    <div className={narrow ? "state-map state-map-narrow" : "state-map"} ref={ref}>
+    <div
+      className={[
+        "state-map",
+        narrow && "state-map-narrow",
+        diagram.sink === undefined && "state-map-sinkless",
+        diagram.rows.some((entry) => (entry.loops?.length ?? 0) > 1) && "state-map-stacked",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      ref={ref}
+    >
       {parts}
     </div>
   );

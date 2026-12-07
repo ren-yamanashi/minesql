@@ -3,9 +3,12 @@ import type { TableGroup } from "../extract/module-tables.ts";
 import type { FlowArrow, FlowGroup, FlowStep } from "../extract/process-flows.ts";
 import type { PageBand } from "./bands.ts";
 import type { PageChoiceTable } from "./choices.ts";
+import type { PageCompare } from "./compare.ts";
+import type { PageFormula } from "./formulas.ts";
 import type { PageInterval } from "./intervals.ts";
 import type { PageJoin } from "./joins.ts";
 import type { PageLinks } from "./links.ts";
+import type { PageByteBand, PageMatrix } from "./model-tables.ts";
 import type { PageRanges } from "./ranges.ts";
 import type { PageScenarios } from "./scenarios.ts";
 import { groupSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
@@ -26,8 +29,9 @@ export interface PageFlow {
 
 /**
  * The flowcharts, the sequence diagrams, the state diagrams, the tables the reader picks a row of, the interval
- * diagrams, the drawings of links and of ranges, the trees and the scenarios of a page, or of a part of the storage
- * engine (`part`).
+ * diagrams, the drawings of links and of ranges, the trees, the scenarios, the bands, the matrices, the byte tables
+ * drawn as bands, the formulas and the sections laid side by side of a page, or of a part of the storage engine
+ * (`part`).
  */
 export interface PageFlowGroup {
   part?: string;
@@ -41,6 +45,11 @@ export interface PageFlowGroup {
   trees?: PageTree[];
   scenarios?: PageScenarios[];
   bands?: PageBand[];
+  matrices?: PageMatrix[];
+  /** The byte tables of models/ and of other pages drawn as bands (see site/model-tables.ts). */
+  byteBands?: PageByteBand[];
+  formulas?: PageFormula[];
+  compares?: PageCompare[];
   /** The items of the specification shown below a diagram, keyed by the diagram's id. */
   notes?: Record<string, PageNote[]>;
   /** Which items of the page's drawings light which items of others (see site/joins.ts). */
@@ -147,6 +156,10 @@ export function takeMainFlow(
           group.trees,
           group.scenarios,
           group.bands,
+          group.matrices,
+          group.byteBands,
+          group.formulas,
+          group.compares,
         ].some((drawn) => drawn !== undefined),
     );
   const notes = groups.flatMap((group) => group.notes?.[main.id] ?? []);

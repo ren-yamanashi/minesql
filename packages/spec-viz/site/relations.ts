@@ -123,10 +123,14 @@ export function colorRelations(relations: C4Relation[], ids: string[]): C4Relati
   return relations.map((relation) => (opens(relation) ? { ...relation, color: relationColor.name } : relation));
 }
 
-/** The pages of the modules and of the relations in the order of the module table, after the overview. */
+/**
+ * The pages of the modules and of the relations in the order of the module table, after the overview; a child page
+ * stays right after its module's page.
+ */
 export function withRelationPages(pages: SitePage[], relationPages: SitePage[], entries: ModuleEntry[]): SitePage[] {
   const [overview, ...modules] = pages;
-  const row = (page: SitePage) => entries.findIndex((entry) => entry.name === page.title);
+  const titleOf = (page: SitePage) => pages.find((candidate) => candidate.path === page.parent)?.title ?? page.title;
+  const row = (page: SitePage) => entries.findIndex((entry) => entry.name === titleOf(page));
   return [...(overview ? [overview] : []), ...[...modules, ...relationPages].sort((a, b) => row(a) - row(b))];
 }
 

@@ -14,6 +14,8 @@ export interface PageMessage extends SequenceMessage {
   opens?: string;
   /** The state the message puts its sender in, as the message says it (`状態を<state>にする`). */
   state?: string;
+  /** The badges the message puts on participants (by id), shown from the message on (see site/badges.ts). */
+  badges?: { participant: string; badge: string }[];
 }
 
 export type PageStep = PageMessage | SequenceNote;

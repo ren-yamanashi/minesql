@@ -243,3 +243,32 @@ describe("namedState", () => {
     expect(result).toEqual(expected);
   });
 });
+
+describe("groupStates of a model naming its states", () => {
+  it("gives a state the model names its name without a meaning, so that it has no hint", () => {
+    // GIVEN
+    const named: FlowGroup = {
+      ...group,
+      states: [
+        {
+          id: "m/c.md",
+          at: 5,
+          diagram: {
+            states: ["none"],
+            start: "root_start",
+            transitions: [{ id: "e0", from: "root_start", to: "none", label: "起動" }],
+            notes: [],
+          },
+          meanings: [{ state: "none", name: "エントリなし", description: "", details: [] }],
+          lists: [],
+        },
+      ],
+    };
+
+    // WHEN
+    const result = groupStates(named, { "m/c.md": { title: "キャッシュ", path: ["none"] } });
+
+    // THEN
+    expect(result[0]?.states).toEqual([{ id: "none", name: "エントリなし" }]);
+  });
+});

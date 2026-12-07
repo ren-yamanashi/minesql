@@ -1,0 +1,9 @@
+# The page of reference/authentication_spec.md under the connection handler's page: the sources of MySQL each item of
+# authentication.md follows. The document has no diagram of its parts, so the page draws none.
+coverage:
+  finished: []
+  sections:
+    002_connection/reference/authentication_spec.md#論理モデルの主張とソースの対応:
+      later: true
+    002_connection/reference/authentication_spec.md#authentication.md より:
+      later: true

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { applyTexts, generatedTexts, type PageTexts } from "./texts.ts";
+import { applyTexts, generatedTexts, type PageTexts, parentPage } from "./texts.ts";
 import type { C4Model } from "./types.ts";
 
 const model: C4Model = {
@@ -288,5 +288,79 @@ describe("when a page has two or more views", () => {
     // WHEN
     // THEN
     expect(() => applyTexts(paged, input)).toThrow(expected);
+  });
+});
+
+describe("a child page", () => {
+  const child: C4Model = {
+    ...model,
+    views: [
+      ...model.views,
+      {
+        id: "session_2",
+        page: "session/auth",
+        title: "認証",
+        direction: "TB",
+        tag: "v_auth",
+        include: [{ fqn: "server.session" }, { fqn: "server.engine" }],
+      },
+    ],
+  };
+
+  it("parentPage gives the page a child page is under, and none for a page that is no child", () => {
+    // WHEN
+    const result = [parentPage("session/auth"), parentPage("session")];
+
+    // THEN
+    expect(result).toEqual(["session", undefined]);
+  });
+
+  it("applyTexts draws an element the child page's texts do not describe with the texts of the page it is under", () => {
+    // GIVEN
+    const own = {
+      ...texts,
+      session: { ...texts.session, elements: { ...texts.session?.elements }, titles: { "server.engine": "エンジン" } },
+      "session/auth": { elements: { "server.session": "認証での説明" }, relations: {} },
+    } as Record<string, PageTexts>;
+
+    // WHEN
+    const result = applyTexts(child, own);
+
+    // THEN
+    expect(result.views.find((view) => view.id === "session_2")?.include).toEqual([
+      { fqn: "server.session", description: "認証での説明" },
+      { fqn: "server.engine", title: "エンジン", description: "構成図での説明" },
+    ]);
+  });
+
+  it("applyTexts takes the texts of a child page without a view, which draw no diagram of the parts", () => {
+    // GIVEN
+    const own = { ...texts, "session/x-plugin": { elements: {}, relations: {}, purpose: "目的" } };
+
+    // WHEN
+    const run = () => applyTexts(model, own, ["session/x-plugin"]);
+
+    // THEN
+    expect(run).not.toThrow();
+  });
+
+  it("applyTexts throws when the texts of a child page without a view name elements, relations, titles or views", () => {
+    // GIVEN
+    const own: Record<string, PageTexts> = {
+      ...texts,
+      "session/x-plugin": {
+        elements: { "server.session": "説明" },
+        relations: { r: "線" },
+        titles: { "server.engine": "エンジン" },
+      },
+    };
+
+    // WHEN
+    const run = () => applyTexts(model, own, ["session/x-plugin"]);
+
+    // THEN
+    expect(run).toThrow(
+      "session/x-plugin: the page draws no diagram of the parts, but its texts name server.session, r, server.engine",
+    );
   });
 });

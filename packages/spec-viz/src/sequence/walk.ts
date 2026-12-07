@@ -102,11 +102,16 @@ export function stepBack(nodes: PageNode[], position: Position): Position {
   return { choices: position.choices.filter((_, index) => (asked[index] ?? at) < at), at };
 }
 
-/** The state of each participant after the visits: the last state a message put its sender in. */
+/**
+ * The state of each participant after the visits: the last state a message put its sender in, or the last badge a
+ * message put on it.
+ */
 export function statesAfter(visits: Visit[]): Map<string, string> {
   const states = new Map<string, string>();
   for (const { step } of visits) {
-    if (step.kind === "message" && step.state !== undefined) states.set(step.from, step.state);
+    if (step.kind !== "message") continue;
+    if (step.state !== undefined) states.set(step.from, step.state);
+    for (const { participant, badge } of step.badges ?? []) states.set(participant, badge);
   }
   return states;
 }

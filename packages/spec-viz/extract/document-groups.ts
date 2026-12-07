@@ -1,0 +1,35 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { moduleDocuments, storageDir } from "./spec-data.ts";
+import { storageParts } from "./storage.ts";
+import type { ModuleSpec } from "./types.ts";
+
+/** The documents one flow group of a module reads, in order: the storage engine's part's, or the module's. */
+export interface DocumentGroup {
+  /** The storage engine's part; none for another module. */
+  part?: string;
+  /** The documents, relative to docs/specification. */
+  documents: string[];
+}
+
+/**
+ * The documents of the module's flow groups: the documents of the module's directory, or of each part's directory for
+ * the storage engine, then the documents of `extra` under that directory (those of the directories under it, which
+ * a child page shows), each in the given order.
+ */
+export function documentGroups(specRoot: string, module: ModuleSpec, extra: string[] = []): DocumentGroup[] {
+  const dir = module.entry.dir;
+  if (!dir) return [];
+  const dirs: { part?: string; dir: string }[] =
+    dir === storageDir
+      ? storageParts(readFileSync(join(specRoot, dir, "README.md"), "utf8")).map((part) => ({
+          part: part.name,
+          dir: `${dir}/${part.dir}`,
+        }))
+      : [{ dir }];
+  return dirs.map(({ part, dir: groupDir }) => {
+    const own = moduleDocuments(join(specRoot, groupDir)).map((file) => `${groupDir}/${file}`);
+    const below = extra.filter((document) => document.startsWith(`${groupDir}/`) && !own.includes(document));
+    return { ...(part === undefined ? {} : { part }), documents: [...own, ...below] };
+  });
+}

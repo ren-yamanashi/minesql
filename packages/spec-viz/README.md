@@ -67,6 +67,8 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   ```
   ````
 
+- The front matter may also have `states`, the names of the states of a state diagram whose sections give them none, and `at`, the first words of the part of the first section the diagram is placed at (the section's heading when not given).
+- In place of the mermaid block, the file may have one table: a byte table (`欄`, `大きさ`, `意味`) is drawn as a band titled by `bands` in `texts/`, and any other table as a matrix as `matrices` in `texts/` says.
 - The build fails when a section in `from` is not in the specification.
 - A mermaid diagram other than a class diagram may have `at` in its front matter: the first words of an item or a paragraph of the first section of `from`, where the page places it in place of the section's heading. The build fails when the words start no one item or paragraph.
 
@@ -255,6 +257,30 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - The build fails when the JSON is not of this form, names a way the site does not draw, has no scenario, a scenario without steps or two scenarios of one name, and when a model has no title or a title has no model. For `boxes` and `list`, it also fails when two boxes of a row or a list are one (by `id`), a divider is out of the list, a count is not a whole number above 0, the states of a scenario name other rows or values, or a step draws what the words do not name (an empty row or list, counted items, a divider, or a box added, removed or moved).
 
+### Pages of documents and sections side by side
+
+- A module's page shows its first document. `children` in a page's texts makes another document of the module a page of its own under that page, and a child page may have children of its own. `document` is relative to the directory of the document of the page above (the module's directory for a module's page), so that it may name a document of `reference/` or of a part of the storage engine.
+
+  ```yaml
+  # texts/storage.yaml: the page /storage/buffer, with its texts in texts/storage/buffer.yaml
+  children:
+    buffer:
+      document: 003_buffer/buffer_pool.md
+      title: バッファプール
+      after: 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
+  # texts/storage/buffer.yaml: the page /storage/buffer/reference/buffer-pool-spec, with its texts in
+  # texts/storage/buffer/reference/buffer-pool-spec.yaml
+  children:
+    reference/buffer-pool-spec:
+      document: reference/buffer_pool_spec.md
+      title: バッファプールの詳細仕様
+  ```
+
+- The page above links to a child page after the drawing `after` names, and to a child page of a document of `reference/` (which has no `after`) at its end, before the references. A child page draws the diagram of its document's parts at its top, and none when the document has none. `models/` and `coverage` work on a child page as on a module's page.
+- The breadcrumbs lead from the overview down to the page, and the sidebar lists the child pages of the page shown and of the pages above it.
+- The build fails when a document of `children` is not under the module's directory or is shown by another page, when two pages take the same path, when a reference document has `after` or another document has none, when texts that name `children` are of no page, and when a file under `texts/<module>/` is the texts of no child page.
+- `compare` in `texts/` lays a section out in two columns, under its items that start with the titles of the columns (`MySQL での仕様` and `MineSQL 特有の仕様` unless `columns` says), or as `rows` says. It leaves out the parts `coverage` reads as shown by the drawings and the items shown below a drawing. With `element`, the section is shown below the page's diagram when the reader chooses that element.
+
 ### Which diagram shows each section
 
 - `coverage` in `texts/<module>.yaml` names, for each section of the specification (`<document path>#<heading>`, for `##` and `###` headings with text), how the site shows it. `drawn` and `models` may go together; `by` and `references` stand alone:
@@ -263,7 +289,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   - `by`: the sections whose diagrams show it, for a section that sums up others
   - `references: true`: the list of links at the end of the page, drawn for each document in `finished`
 - A section is made of parts: list items (nested ones too), paragraphs, `####` headings, tables and diagrams. A table or a diagram is shown when `drawn` names it (a flowchart also when `drawn` names a view). Any other part is shown when the page shows its text (a note below a diagram, the line above a table, a limit of an interval diagram, a label of a line of a drawing of links, a link of the references, a description of a class or of a node of a tree), or when `read` names it as one the diagrams show.
-- `read` and `later` name parts by their first words, which must match one part of the section. `later` lists the parts that the site does not show yet.
+- `read` and `later` name parts by their first words, which must match one part of the section. `later` lists the parts that the site does not show yet; `later: true`, standing alone, leaves the whole section for later, counted as a section without a way.
 - `finished` lists the documents whose every section is shown. The build and the tests fail when such a document has a section without a way, or a part neither shown nor in `later`, and when `coverage` names a section the specification does not have or an empty list.
 - `vp run coverage [<module directory>]` counts the sections with and without a way and their parts shown, left for later and not assigned, and lists the sections without a way and the parts left for later or not assigned.
 

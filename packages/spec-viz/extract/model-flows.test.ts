@@ -26,19 +26,24 @@ const model = (id: string, from: string, kind: ModelDiagram["kind"], source: str
 const group: FlowGroup = { flows: [], unread: [], sequences: [], unreadSequences: [], states: [], unreadStates: [] };
 
 describe("documentLines", () => {
-  it("gives each of the module's documents its title, sections and the lines of those before it", () => {
+  it("gives each document its title, sections, the lines of those before it in its group, and the group's part", () => {
+    // GIVEN
+    const groups = [{ documents: ["002_m/a.md", "002_m/b.md"] }, { part: "P", documents: ["002_m/b.md"] }];
+
     // WHEN
-    const result = documentLines(specRoot(), "002_m").map(({ document, title, offset, sections }) => [
+    const result = documentLines(specRoot(), groups).map(({ document, title, offset, sections, part }) => [
       document,
       title,
       offset,
       sections.map((section) => section.id),
+      part,
     ]);
 
     // THEN
     expect(result).toEqual([
-      ["002_m/a.md", "A", 0, ["002_m/a.md#流れ"]],
-      ["002_m/b.md", "B", 6, ["002_m/b.md#状態"]],
+      ["002_m/a.md", "A", 0, ["002_m/a.md#流れ"], undefined],
+      ["002_m/b.md", "B", 6, ["002_m/b.md#状態"], undefined],
+      ["002_m/b.md", "B", 0, ["002_m/b.md#状態"], "P"],
     ]);
   });
 });
@@ -116,5 +121,50 @@ describe("withModelFlows with at", () => {
 
     // THEN
     expect(result.errors).toEqual(["models/m/f.md: no one item or paragraph of 002_m/a.md#流れ starts with y"]);
+  });
+});
+
+describe("withModelFlows with the model's own placement and names", () => {
+  it("places a model at the part its at names, names the states the sections do not, and leaves out a table", async () => {
+    // GIVEN
+    const models: ModelDiagram[] = [
+      { ...model("m/f.md", "002_m/a.md#流れ", "flowchart", "flowchart LR\n    a --> b"), at: "x" },
+      {
+        ...model("m/t.md", "002_m/b.md#状態", "stateDiagram", "stateDiagram-v2\n    [*] --> idle\n    idle --> busy"),
+        states: { idle: "別名", busy: "処理中" },
+      },
+      model("m/x.md", "002_m/a.md#流れ", "table", "| a |\n| --- |\n| 1 |"),
+    ];
+
+    // WHEN
+    const result = await withModelFlows([group], models, specRoot(), module);
+
+    // THEN
+    expect(result.errors).toEqual([]);
+    expect(result.groups[0]?.flows.map(({ id, at }) => [id, at])).toEqual([["m/f.md", 5]]);
+    expect(result.groups[0]?.states[0]?.meanings).toEqual([
+      { state: "idle", name: "待機", description: "待つ", details: [] },
+      { state: "busy", name: "処理中", description: "", details: [] },
+    ]);
+  });
+
+  it("lists words of at that name no one part and a named state the diagram does not have", async () => {
+    // GIVEN
+    const models: ModelDiagram[] = [
+      { ...model("m/f.md", "002_m/a.md#流れ", "flowchart", "flowchart LR\n    a --> b"), at: "y" },
+      {
+        ...model("m/t.md", "002_m/b.md#状態", "stateDiagram", "stateDiagram-v2\n    [*] --> idle"),
+        states: { z: "z" },
+      },
+    ];
+
+    // WHEN
+    const result = await withModelFlows([], models, specRoot(), module);
+
+    // THEN
+    expect(result.errors).toEqual([
+      "models/m/f.md: no one item or paragraph of 002_m/a.md#流れ starts with y",
+      "models/m/t.md: z is not a state of the diagram",
+    ]);
   });
 });

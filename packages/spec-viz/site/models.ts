@@ -132,8 +132,8 @@ function viewAfter(model: ModelDiagram, module: ModuleSpec): string | undefined 
 
 /**
  * The items and paragraphs shown below each diagram the texts' `notes` name, keyed by the diagram's id: those of the
- * sections it is drawn from (a model's `from`, or the section a diagram of the specification is in) that start with
- * the words, each nested item below the last of them it is nested deeper than. Throws when a diagram is drawn from no
+ * sections it is drawn from (`sources`, a model's `from`, or the section a diagram of the specification is in) that
+ * start with the words, each nested item below the last of them it is nested deeper than. Throws when a diagram is drawn from no
  * section, or words name no one item. Whether the page draws the diagram is checked with its coverage (see
  * page-coverage.ts).
  */
@@ -142,13 +142,15 @@ export function diagramNotes(
   models: ModelDiagram[],
   spec: SpecSections,
   where: string,
+  sources: Record<string, string[]> = {},
 ): Record<string, PageNote[]> {
   const errors: string[] = [];
   const shown = Object.entries(notes ?? {}).map(([id, words]) => {
     const model = models.find((candidate) => candidate.id === id && candidate.kind !== "classDiagram");
-    const from = model?.from ?? [id, id.replace(/ \d+$/, "")].filter((section) => findSection(spec, section));
+    const own = sources[id] ?? model?.from;
+    const from = own ?? [id, id.replace(/ \d+$/, "")].filter((section) => findSection(spec, section));
     if (from.length === 0) errors.push(`${where} notes: ${id} is drawn from no section`);
-    const items = from.slice(0, model ? undefined : 1).flatMap((id) => {
+    const items = from.slice(0, own ? undefined : 1).flatMap((id) => {
       const section = findSection(spec, id);
       if (!section) return [];
       return sectionParts(section).filter((part) => part.kind === "item" || part.kind === "paragraph");

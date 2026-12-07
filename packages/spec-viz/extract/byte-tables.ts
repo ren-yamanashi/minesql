@@ -63,12 +63,16 @@ export function byteTableIds(root: Parent, document: string): Map<Table, string>
   return new Map(tables.map((table, index) => [table, `${document}#${index + 1}`]));
 }
 
-function isByteHeader(header: string[]): boolean {
+/** Whether a table's header is that of a byte table: 欄 first, then a column of sizes. */
+export function isByteHeader(header: string[]): boolean {
   return header[0] === "欄" && header.some((cell) => cell.startsWith("大きさ"));
 }
 
-/** The fields of the rows; a string saying why when the columns or the offsets do not read as a byte table. */
-function readFields(header: string[], rows: string[][]): ByteField[] | string {
+/**
+ * The fields of the rows; a string saying why when the columns or the offsets do not read as a byte table. A field may
+ * be in the table twice only when `repeatable`: the texts of the page name the fields of the specification's tables.
+ */
+export function readFields(header: string[], rows: string[][], repeatable = false): ByteField[] | string {
   const withOffset = header[1] === "オフセット";
   const columns = withOffset ? 4 : 3;
   const last = header[columns - 1];
@@ -81,7 +85,7 @@ function readFields(header: string[], rows: string[][]): ByteField[] | string {
   });
   const names = fields.map((field) => field.name);
   const repeated = names.find((name, index) => names.indexOf(name) !== index);
-  if (repeated !== undefined) return `the field ${repeated} is in the table twice`;
+  if (repeated !== undefined && !repeatable) return `the field ${repeated} is in the table twice`;
   for (const [index, field] of fields.entries()) {
     const next = integer(fields[index + 1]?.offset);
     const [offset, size] = [integer(field.offset), integer(field.size)];
@@ -111,7 +115,8 @@ export function tableTitle(text: string): string {
   return plain;
 }
 
-function cellText(cell: TableCell): string {
+/** The text of a cell of a table, as Markdown. */
+export function cellText(cell: TableCell): string {
   return inlineMarkdown(cell.children).trim();
 }
 

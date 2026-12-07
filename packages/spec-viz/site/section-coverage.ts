@@ -91,7 +91,7 @@ export function finishedErrors(pages: Record<string, CoverageTexts | undefined>,
   const { sections, finished, twice } = mergedCoverage(pages);
   const drawnBy = (id: string) => {
     const shown = sections.get(id);
-    return shown !== undefined && shown.by === undefined;
+    return shown !== undefined && shown.by === undefined && shown.later !== true;
   };
   return [
     ...twice.map((id) => `coverage: ${id} is named by more than one page`),
@@ -118,8 +118,9 @@ export interface GroupCount {
 }
 
 /**
- * The counts by group, the sections no page shows, and the parts of the shown sections left for later or not assigned.
- * `partsOf` sorts the parts of a section (see partWays).
+ * The counts by group, the sections no page shows, the sections a page leaves for later as a whole (counted as not
+ * shown, their parts as left for later), and the parts of the shown sections left for later or not assigned. `partsOf`
+ * sorts the parts of a section (see partWays).
  */
 export function coverageReport(
   pages: Record<string, CoverageTexts | undefined>,
@@ -128,10 +129,12 @@ export function coverageReport(
 ): {
   groups: GroupCount[];
   uncovered: string[];
+  laterSections: string[];
   later: { section: string; parts: string[] }[];
   unassigned: { section: string; parts: string[] }[];
 } {
   const { sections } = mergedCoverage(pages);
+  const laterSections: string[] = [];
   const counts = new Map<string, GroupCount & { ways: PartWays[] }>();
   const uncovered: string[] = [];
   const later: { section: string; parts: string[] }[] = [];
@@ -147,6 +150,11 @@ export function coverageReport(
         uncovered.push(section.id);
         continue;
       }
+      if (sections.get(section.id)?.later === true) {
+        count.uncovered += 1;
+        laterSections.push(section.id);
+        continue;
+      }
       count.covered += 1;
       const texts = (parts: SectionPart[]) => parts.map(partLabel);
       if (ways.later.length > 0) later.push({ section: section.id, parts: texts(ways.later) });
@@ -157,5 +165,5 @@ export function coverageReport(
   const groups = [...counts.values()]
     .map(({ ways, ...count }) => ({ ...count, parts: countParts(ways) }))
     .sort((a, b) => a.group.localeCompare(b.group));
-  return { groups, uncovered, later, unassigned };
+  return { groups, uncovered, laterSections, later, unassigned };
 }

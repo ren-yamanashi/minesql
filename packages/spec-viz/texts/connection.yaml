@@ -11,19 +11,11 @@ elements:
     また、その実行に必要なセッションの状態を保持する
   server.dispatcher: 認証済みのセッションが受け取ったリクエストを、種別ごとのリクエストハンドラに振り分ける
   client: ""
-  server.conn.a: 認証メカニズム 1 つ分のやり取り (チャレンジの生成、応答の受け取り) を進める
-  server.conn.v: 資格情報をアカウント情報と比べ、結果を返す
-  server.conn.c: "`SHA256_MEMORY` の照合に使う値をアカウントごとに保持する (全ての接続で共有)"
 relations:
   server.conn.s.c.n -> server.session: セッションの開始時に開き、終了時に閉じる
   server.conn.s.c.n -> server.dispatcher: 認証後のコマンドを渡す
   client <-> server.conn: メッセージ (X Protocol)
   server.dispatcher <-> server.session: ステートメント / 実行結果
-  server.conn.s.c.n -> server.conn.a: メカニズム名と接続の種類に応じて作る
-  server.conn.s.c.n -> server.session (2): 照合の前にシステムユーザーへ、成功したら認証したアカウントへ切り替える
-  server.conn.a -> server.conn.v: 資格情報
-  server.conn.v -> server.session: システムユーザーとして minesql.user を検索
-  server.conn.v -> server.conn.c: SHA256_MEMORY の照合 / PLAIN の成功時の登録
 titles:
   server.conn.s: サーバー (X Plugin)
   server.session: 内部セッション → … → ストレージエンジン
@@ -38,7 +30,6 @@ flows:
   002_connection/connection_handler.md#処理の流れ: ""
 sequences:
   002_connection/connection_handler.md#スレッドモデル: スレッドモデル
-  002_connection/authentication.md#処理の流れ: 認証 (X Plugin)
   connection/tls.md: TLS への切り替え
 states:
   002_connection/connection_handler.md#接続とセッションの状態遷移:
@@ -55,16 +46,17 @@ states:
     events: 状態を動かす出来事
     eventsInBand:
       - どの経路も
-views:
-  connection_2:
-    title: 認証の構成要素
-    # A line break in a title is where the diagram breaks it, so that a word is not cut in two.
-    titles:
-      server.session: "内部セッション \n(実行ユーザーを持つ)"
-      server.conn.v: "アカウント\n照合ハンドラ"
-      server.conn.c: "SHA256 \nパスワードキャッシュ"
-    elements:
-      server.session: 誰として SQL を実行するかを表し、照合の間はシステムユーザー、成功後は認証したアカウントになる
+# The items of the certificate and the key, side by side at the end of the section.
+compare:
+  002_connection/connection_handler.md#TLS への切り替え: {}
+children:
+  authentication:
+    document: authentication.md
+    title: 認証
+    after: 002_connection/connection_handler.md#接続とセッションの状態遷移
+  reference/authentication-spec:
+    document: reference/authentication_spec.md
+    title: 認証の詳細仕様
 classes:
   connection/components.md:
     title: 構成要素の関連
@@ -229,18 +221,8 @@ coverage:
         - ハンドシェイクが成功したら
         - クライアントは、`Ok`
         - ハンドシェイクが失敗したら
-      later:
+        # The items under it are shown by the drawings and below them: the columns side by side leave it out.
         - MySQL での仕様
-        - MySQL での仕様 (証明書と秘密鍵)
-        - X Plugin のシステム変数
-        - X Plugin の TLS の変数が
-        - TLS のバージョンは、サーバー本体
-        - MineSQL 特有の仕様
-        - 証明書と秘密鍵は、設定ファイル
-        - MySQL はこれらがなければ
-        - 設定ファイルに証明書と秘密鍵がなければ
-        - TLS のバージョンは、設定ファイル
-        - 証明書の自動生成
     002_connection/connection_handler.md#タイムアウトと上限の種類:
       drawn:
         - 002_connection/connection_handler.md#タイムアウトと上限の種類

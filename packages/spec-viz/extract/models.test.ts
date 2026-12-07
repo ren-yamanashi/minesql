@@ -130,7 +130,7 @@ describe("parseModel", () => {
     // THEN
     expect(() => parseModel(fence("flowchart LR\n  a --> b"), "c/x.md")).toThrow("models/c/x.md: no front matter");
     expect(() => parseModel(model(`説明\n\n${fence("flowchart LR\n  a --> b")}`), "c/x.md")).toThrow(
-      "models/c/x.md: the text after the front matter is not one mermaid, yaml or json block",
+      "models/c/x.md: the text after the front matter is not one mermaid, yaml or json block or one table",
     );
     expect(() => parseModel(model(fence("pie\n  'a': 1")), "c/x.md")).toThrow("models/c/x.md: not a class diagram");
     expect(() => parseModel(["---", "from: []", "---", "", fence("graph LR\n a")].join("\n"), "c/x.md")).toThrow(
@@ -173,6 +173,46 @@ describe("parseModel", () => {
 
     // THEN
     expect(result).toThrow(expected);
+  });
+
+  it("reads the names of the states and the words of the part to place the diagram at", () => {
+    // GIVEN: input(string)
+    const front = ["---", "from:", "  - m/a.md#流れ", "states:", "  none: エントリなし", "at: 失敗", "---", ""];
+
+    // WHEN
+    const result = parseModel([...front, fence("stateDiagram-v2\n  [*] --> none")].join("\n"), "c/s.md");
+
+    // THEN
+    expect(result).toMatchObject({ kind: "stateDiagram", states: { none: "エントリなし" }, at: "失敗" });
+  });
+
+  it("reads one table in place of a mermaid block, keeping its Markdown as the source", () => {
+    // GIVEN: input(string)
+    const table = ["| 欄 | 大きさ | 意味 |", "| --- | --- | --- |", "| a | 1 | x |"].join("\n");
+
+    // WHEN
+    const result = parseModel(model(`${table}\n`), "c/t.md");
+
+    // THEN
+    expect(result).toEqual({ id: "c/t.md", module: "c", from: ["m/a.md#流れ"], kind: "table", source: table });
+  });
+
+  it("throws for names of states on a diagram of another kind or on a table, and names that are not words", () => {
+    // GIVEN: input(string)
+    const front = (line: string) => ["---", "from:", "  - m/a.md#流れ", line, "---", ""].join("\n");
+    const table = ["| a |", "| --- |", "| 1 |"].join("\n");
+
+    // WHEN
+    // THEN
+    expect(() => parseModel(`${front("states: { a: x }")}${fence("flowchart LR\n  a")}`, "c/x.md")).toThrow(
+      "models/c/x.md: states names the states of no state diagram",
+    );
+    expect(() => parseModel(`${front("states: { a: x }")}${table}\n`, "c/x.md")).toThrow(
+      "models/c/x.md: states names the states of no state diagram",
+    );
+    expect(() => parseModel(`${front("states: { a: 1 }")}${fence("stateDiagram-v2\n  [*] --> a")}`, "c/x.md")).toThrow(
+      "models/c/x.md: states is not a mapping of states to names",
+    );
   });
 });
 

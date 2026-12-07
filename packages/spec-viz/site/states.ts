@@ -121,9 +121,11 @@ export function groupStates(group: FlowGroup, texts: Record<string, StateTexts> 
         ...(diagram.diagram.end === undefined ? {} : { end: diagram.diagram.end }),
         states: diagram.diagram.states.map((state) => {
           const meaning = diagram.meanings.find((candidate) => candidate.state === state);
-          return meaning
-            ? { id: state, name: meaning.name, meaning: [meaning.description, ...meaning.details] }
-            : { id: state };
+          if (!meaning) return { id: state };
+          // A state a model names has no description: its name is all the page knows of it.
+          return meaning.description === ""
+            ? { id: state, name: meaning.name }
+            : { id: state, name: meaning.name, meaning: [meaning.description, ...meaning.details] };
         }),
         transitions: diagram.diagram.transitions,
         ...(sideList ? { sideStates: { title: sideList.title, states: sideList.items.flatMap(namedState) } } : {}),

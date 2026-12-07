@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import texts from "virtual:ui-texts";
-import type { SitePage } from "../site/pages.ts";
+import { ancestorPages, type SitePage } from "../site/pages.ts";
 import { Decor } from "./ui/decor.tsx";
 import { DrawerBackdrop } from "./ui/drawer.tsx";
 import { Nav, PageLink } from "./ui/frame.tsx";
@@ -17,25 +17,38 @@ interface SidebarProps {
   onClose: () => void;
 }
 
+/**
+ * The pages of the site: the overview, then the modules. The child pages of the page shown and of the pages above it
+ * are listed nested under each of those pages.
+ */
 export function Sidebar({ pages, current, navigate, open, onClose }: SidebarProps) {
-  const [overview, ...modules] = pages;
-  const link = (page: SitePage) => (
-    <li key={page.path}>
-      <PageLink
-        path={page.path}
-        navigate={(path) => {
-          onClose();
-          navigate(path);
-        }}
-        className="nav-link"
-        current={page.path === current.path}
-        style={page.color ? ({ "--dot": page.color } as CSSProperties) : undefined}
-      >
-        {page.color && <Decor className="nav-dot" />}
-        {page.title}
-      </PageLink>
-    </li>
-  );
+  const [overview, ...rest] = pages;
+  const modules = rest.filter((page) => page.parent === undefined);
+  const above = new Set(ancestorPages(pages, current).map((page) => page.path));
+  const link = (page: SitePage) => {
+    const opened = page.path === current.path || above.has(page.path);
+    const children = opened ? rest.filter((child) => child.parent === page.path) : [];
+    const top = page.parent === undefined;
+    return (
+      <li key={page.path}>
+        <PageLink
+          path={page.path}
+          navigate={(path) => {
+            onClose();
+            navigate(path);
+          }}
+          // The pages above the page shown are told apart as well.
+          className={above.has(page.path) ? "nav-link nav-link-holds" : "nav-link"}
+          current={page.path === current.path}
+          style={page.color && top ? ({ "--dot": page.color } as CSSProperties) : undefined}
+        >
+          {page.color && top && <Decor className="nav-dot" />}
+          {page.title}
+        </PageLink>
+        {children.length > 0 && <ul className="nav-list nav-children">{children.map(link)}</ul>}
+      </li>
+    );
+  };
   return (
     <>
       <Nav id={sidebarId} className="sidebar" open={open}>

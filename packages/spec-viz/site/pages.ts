@@ -2,6 +2,8 @@ import { moduleColors } from "../c4/colors.ts";
 import { moreViewId } from "../c4/module-view.ts";
 import type { PageTexts } from "../c4/texts.ts";
 import type { SpecData } from "../extract/types.ts";
+import type { ChildPage } from "./children.ts";
+import type { PageChooser } from "./compare.ts";
 import { type MainFlow, type PageFlowGroup, takeMainFlow } from "./flows.ts";
 import type { LayoutGroup } from "./layouts.ts";
 import type { PageClassDiagram } from "./models.ts";
@@ -33,28 +35,75 @@ export interface SitePage {
   classes?: PageClassDiagram[];
   /** The lists of references of the page's documents, drawn at the end of the page. */
   references?: PageReferences[];
+  /** A child page's texts (`<module>/<name>`), when they are not the texts of `viewId`. */
+  texts?: string;
+  /** The path of the page a child page is under: its module's page or another child page. */
+  parent?: string;
+  /** A child page whose document has no diagram of its parts: the page draws none at its top. */
+  withoutDiagram?: true;
+  /** The page's child pages, each linked to after the page's drawing `after`. */
+  childLinks?: { after: string; path: string; title: string }[];
+  /** The page's child pages of reference documents, linked to at the end of the page. */
+  referenceLinks?: { path: string; title: string }[];
+  /** The elements of the diagram the reader chooses one of, to see its section below the diagram. */
+  chooser?: PageChooser;
 }
 
 export const overviewPage: SitePage = { path: "/", viewId: "index", title: "全体像" };
 
-/** The overview, then the modules in the order of the module table. */
-export function sitePages(spec: SpecData): SitePage[] {
+/** The texts a page is drawn with (texts/<id>.yaml). */
+export const pageTexts = (page: SitePage): string => page.texts ?? page.viewId;
+
+/** The pages above a child page among `pages`, from its module's page down to the page right above it. */
+export function ancestorPages(pages: SitePage[], page: SitePage): SitePage[] {
+  const above = page.parent === undefined ? undefined : pages.find((candidate) => candidate.path === page.parent);
+  return above ? [...ancestorPages(pages, above), above] : [];
+}
+
+/**
+ * The overview, then the modules in the order of the module table, each followed by its child pages. A child page shows
+ * the diagram of its document's parts, which its module's page does not show.
+ */
+export function sitePages(spec: SpecData, children: ChildPage[] = []): SitePage[] {
+  const links = (texts: string): Pick<SitePage, "childLinks" | "referenceLinks"> => {
+    const below = children.filter((child) => child.parent === texts);
+    const linked = below.flatMap(({ after, path, title }) => (after === undefined ? [] : [{ after, path, title }]));
+    const references = below.filter((child) => child.reference).map(({ path, title }) => ({ path, title }));
+    return {
+      ...(linked.length > 0 ? { childLinks: linked } : {}),
+      ...(references.length > 0 ? { referenceLinks: references } : {}),
+    };
+  };
   return [
     overviewPage,
-    ...spec.modules.map((module) => ({
-      path: `/${module.slug}`,
-      viewId: module.slug,
-      title: module.entry.name,
-      ...(module.moreFlowcharts
-        ? {
-            moreDiagrams: module.moreFlowcharts.map((more, index) => ({
-              viewId: moreViewId(module.slug, index),
-              title: more.title,
-            })),
-          }
-        : {}),
-      ...(moduleColors[module.slug] ? { color: moduleColors[module.slug] } : {}),
-    })),
+    ...spec.modules.flatMap((module) => {
+      const color = moduleColors[module.slug];
+      const own = children.filter((child) => child.module === module.slug);
+      const more = (module.moreFlowcharts ?? [])
+        .map((flowchart, index) => ({ viewId: moreViewId(module.slug, index), title: flowchart.title }))
+        .filter((diagram) => !own.some((child) => child.view === diagram.viewId));
+      const page: SitePage = {
+        path: `/${module.slug}`,
+        viewId: module.slug,
+        title: module.entry.name,
+        ...(more.length > 0 ? { moreDiagrams: more } : {}),
+        ...(color ? { color } : {}),
+        ...links(module.slug),
+      };
+      return [
+        page,
+        ...own.map((child): SitePage => ({
+          path: child.path,
+          viewId: child.view ?? child.id,
+          title: child.title,
+          texts: child.id,
+          parent: `/${child.parent}`,
+          ...(child.view === undefined ? { withoutDiagram: true } : {}),
+          ...(color ? { color } : {}),
+          ...links(child.id),
+        })),
+      ];
+    }),
   ];
 }
 

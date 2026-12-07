@@ -1,0 +1,164 @@
+/*
+ * The drawings of a page's Details besides the flows (src/compare, src/matrix, src/formula): the sections laid in two
+ * columns, the elements of the diagram the reader chooses among, the matrices and the formulas.
+ */
+.compare {
+  --beside-gap: 0.75rem 1.5rem;
+  margin-top: 1rem;
+}
+
+/* The frames and the rules of the parts below take the color of the lines of the drawings, which stands out 3:1. */
+.compare-cell {
+  min-width: 0;
+  padding: 0.625rem 0.875rem 0.75rem;
+  border: 0.0625rem solid var(--line-idle);
+  border-radius: var(--radius);
+  background: var(--glass);
+}
+
+.compare-cell:empty {
+  border-style: dashed;
+  background: none;
+}
+
+.compare-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.compare-title ~ .compare-title {
+  margin-top: 0.75rem;
+}
+
+.compare-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.compare-items {
+  margin: 0.375rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.compare-items ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.compare-table th,
+.compare-table td,
+.matrix-table th,
+.matrix-table td {
+  border-color: var(--line-idle);
+}
+
+.compare-drawing,
+.compare-table-scroll {
+  margin-top: 0.375rem;
+  overflow-x: auto;
+}
+
+.chooser {
+  margin-top: 1rem;
+}
+
+.matrix,
+.formula {
+  margin: 1.5rem 0 0;
+}
+
+.matrix-title,
+.formula-title {
+  margin: 0 0 0.375rem;
+  font-size: 0.84375rem;
+  font-weight: 600;
+}
+
+.matrix-hint {
+  margin: 0 0 0.375rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.matrix-scroll {
+  overflow-x: auto;
+}
+
+.matrix-table {
+  white-space: nowrap;
+}
+
+.matrix-group,
+.matrix-column {
+  text-align: center;
+}
+
+.matrix-row {
+  text-align: left;
+}
+
+.matrix-mark {
+  margin-left: 0.375rem;
+  padding: 0 0.25rem;
+  border-radius: 0.25rem;
+  color: var(--text-secondary);
+  cursor: help;
+}
+
+/* A cell tells by its sign as well as by its tint whether its row and its column go together. */
+.matrix-cell.matrix-yes {
+  background: var(--accent-tint-14);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.matrix-cell.matrix-no {
+  color: var(--text-secondary);
+}
+
+.matrix-sign {
+  display: inline-block;
+  width: 1.25em;
+}
+
+.formula-list {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+}
+
+.formula-line {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.formula-name {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.formula-body {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+
+/* The part of the first formula that is the second: tinted and underlined the same in both. */
+.formula-shared {
+  padding: 0.0625rem 0.125rem;
+  border-bottom: 0.125rem solid var(--accent-text);
+  background: var(--accent-tint-16);
+  color: inherit;
+}

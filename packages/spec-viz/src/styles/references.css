@@ -29,3 +29,22 @@
   font-size: 0.9375rem;
   font-weight: 650;
 }
+
+/* The links to the child pages of reference documents, before the lists of references (src/references/reference-pages.tsx). */
+.reference-pages {
+  max-width: 56rem;
+  margin-top: 2rem;
+}
+
+.reference-pages ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reference-pages .child-link {
+  margin: 0;
+}

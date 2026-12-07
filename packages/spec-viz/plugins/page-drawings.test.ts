@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { PageTexts } from "../c4/texts.ts";
 import { coverageSections } from "../extract/coverage-sections.ts";
 import type { DocumentLines } from "../extract/model-flows.ts";
+import type { PageFormula } from "../site/formulas.ts";
 import { moduleDrawings, withDrawings } from "./page-drawings.ts";
 
 const markdown = [
@@ -173,5 +174,36 @@ describe("withDrawings", () => {
 
     // THEN
     expect(result).toEqual([{ flows: [], ranges: [ranges] }]);
+  });
+});
+
+describe("withDrawings with the detail drawings", () => {
+  it("adds the detail drawings there are to the group of the module, leaving out the empty lists", () => {
+    // GIVEN
+    const drawings = { choices: [], intervals: [], links: [], ranges: [], references: [] };
+    const formula: PageFormula = {
+      id: "m/a.md#流れ (formula)",
+      title: "式",
+      at: 3,
+      item: "x",
+      formulas: [
+        { name: "a", pieces: [{ text: "F(b)", shared: false }] },
+        { name: "b", pieces: [{ text: "b", shared: true }] },
+      ],
+    };
+
+    // WHEN
+    const result = withDrawings(
+      [{ part: "p", flows: [] }, { flows: [] }],
+      drawings,
+      {},
+      { formulas: [formula], byteBands: [] },
+    );
+
+    // THEN
+    expect(result).toEqual([
+      { part: "p", flows: [] },
+      { flows: [], formulas: [formula] },
+    ]);
   });
 });

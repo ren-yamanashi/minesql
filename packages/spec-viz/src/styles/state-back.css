@@ -1,0 +1,64 @@
+/*
+ * The transitions back along the path of a state diagram without a sink (src/state/state-parts.tsx BackArrow): out of
+ * the right of the state, up the column the sink would take, and into the right of the state it goes back to.
+ */
+/* Without a sink there is no note: the column of the note holds only the label of the transition back. */
+.state-map-sinkless {
+  --note-col: 7rem;
+}
+
+.state-map-narrow.state-map-sinkless {
+  --band-col: 1.75rem;
+  --note-col: 7rem;
+}
+
+.state-back {
+  position: relative;
+  display: block;
+}
+
+.state-back::before {
+  position: absolute;
+  left: 0;
+  right: calc(var(--band-col) / 2 - var(--line-width) / 2);
+  border: 0 solid currentcolor;
+  border-right-width: var(--line-width);
+  content: "";
+}
+
+.state-back-out::before {
+  top: 0;
+  bottom: calc(50% - var(--line-width) / 2);
+  border-bottom-width: var(--line-width);
+  border-bottom-right-radius: 0.5rem;
+}
+
+.state-back-in::before {
+  top: calc(50% - var(--line-width) / 2);
+  bottom: 0;
+  border-top-width: var(--line-width);
+  border-top-right-radius: 0.5rem;
+}
+
+.state-back-in::after {
+  position: absolute;
+  top: calc(50% - 0.3125rem);
+  left: 0;
+  border-top: 0.3125rem solid transparent;
+  border-right: 0.4375rem solid currentcolor;
+  border-bottom: 0.3125rem solid transparent;
+  content: "";
+}
+
+.state-back-up {
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: calc(var(--band-col) / 2 - var(--line-width) / 2);
+}
+
+.state-back-up .state-line {
+  align-self: stretch;
+  flex: none;
+  border-left: var(--line-width) solid currentcolor;
+  margin-right: calc(0.125rem - var(--line-width) / 2);
+}

@@ -1,7 +1,22 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { ModuleSpec, SpecData } from "../extract/types.ts";
 import type { PageFlowGroup } from "./flows.ts";
-import { type SitePage, sitePages, withPageTexts } from "./pages.ts";
+import { ancestorPages, type SitePage, sitePages, withPageTexts } from "./pages.ts";
+
+describe("ancestorPages", () => {
+  it("returns the pages above a page from its module's page down, and none for a page without one above it", () => {
+    // GIVEN
+    const top: SitePage = { path: "/storage", viewId: "storage", title: "ストレージエンジン" };
+    const part: SitePage = { path: "/storage/buffer", viewId: "b", title: "バッファ", parent: "/storage" };
+    const spec: SitePage = { path: "/storage/buffer/r", viewId: "r", title: "詳細", parent: "/storage/buffer" };
+
+    // WHEN
+    const result = [ancestorPages([top, part, spec], spec), ancestorPages([top, part, spec], top)];
+
+    // THEN
+    expect(result).toEqual([[top, part], []]);
+  });
+});
 
 const module = (name: string, slug: string): ModuleSpec => ({
   entry: { name, description: "", dir: `0_${slug}` },
@@ -135,6 +150,119 @@ describe("withPageTexts", () => {
     expect(result.moreDiagrams).toEqual([
       { viewId: "connection_2", title: "認証の構成要素" },
       { viewId: "connection_3", title: "切断" },
+    ]);
+  });
+});
+
+describe("sitePages with child pages", () => {
+  it("follows a module's page with its child pages, moving the diagram of a child page's document to it", () => {
+    // GIVEN: input(SpecData)
+    const flowchart = { direction: "TB", vertices: [], edges: [], subgraphs: [] } as const;
+    const spec: SpecData = {
+      entries: [],
+      overview: { ...flowchart, vertices: [], edges: [], subgraphs: [] },
+      modules: [
+        {
+          ...module("コネクションハンドラー", "connection"),
+          moreFlowcharts: [
+            { title: "認証の構成要素", flowchart: { ...flowchart, vertices: [], edges: [], subgraphs: [] } },
+          ],
+        },
+      ],
+    };
+    const child = {
+      module: "connection",
+      id: "connection/auth",
+      path: "/connection/auth",
+      parent: "connection",
+      document: "0_connection/auth.md",
+      title: "認証",
+      after: "a.md#流れ",
+      reference: false,
+      view: "connection_2",
+    };
+
+    // WHEN
+    const result = sitePages(spec, [child]);
+
+    // THEN
+    expect(result.slice(1)).toEqual([
+      {
+        path: "/connection",
+        viewId: "connection",
+        title: "コネクションハンドラー",
+        color: expect.any(String),
+        childLinks: [{ after: "a.md#流れ", path: "/connection/auth", title: "認証" }],
+      },
+      {
+        path: "/connection/auth",
+        viewId: "connection_2",
+        title: "認証",
+        texts: "connection/auth",
+        parent: "/connection",
+        color: expect.any(String),
+      },
+    ]);
+  });
+
+  it("puts a child page under the page above it, links a reference document's page at the end of that page, and gives a page without a view no diagram", () => {
+    // GIVEN: input(SpecData)
+    const spec: SpecData = {
+      entries: [],
+      overview: { direction: "TB", vertices: [], edges: [], subgraphs: [] },
+      modules: [module("ストレージエンジン", "storage")],
+    };
+    const base = { module: "storage", title: "", reference: false };
+    const children = [
+      { ...base, id: "storage/buffer", path: "/storage/buffer", parent: "storage", document: "b.md", after: "x" },
+      {
+        ...base,
+        id: "storage/buffer/reference/spec",
+        path: "/storage/buffer/reference/spec",
+        parent: "storage/buffer",
+        document: "reference/b_spec.md",
+        reference: true,
+      },
+    ];
+
+    // WHEN
+    const result = sitePages(spec, children);
+
+    // THEN
+    expect(
+      result.slice(1).map(({ path, viewId, parent, withoutDiagram, childLinks, referenceLinks }) => ({
+        path,
+        viewId,
+        parent,
+        withoutDiagram,
+        childLinks,
+        referenceLinks,
+      })),
+    ).toEqual([
+      {
+        path: "/storage",
+        viewId: "storage",
+        parent: undefined,
+        withoutDiagram: undefined,
+        childLinks: [{ after: "x", path: "/storage/buffer", title: "" }],
+        referenceLinks: undefined,
+      },
+      {
+        path: "/storage/buffer",
+        viewId: "storage/buffer",
+        parent: "/storage",
+        withoutDiagram: true,
+        childLinks: undefined,
+        referenceLinks: [{ path: "/storage/buffer/reference/spec", title: "" }],
+      },
+      {
+        path: "/storage/buffer/reference/spec",
+        viewId: "storage/buffer/reference/spec",
+        parent: "/storage/buffer",
+        withoutDiagram: true,
+        childLinks: undefined,
+        referenceLinks: undefined,
+      },
     ]);
   });
 });
