@@ -1,5 +1,7 @@
 import { parse, stringify } from "yaml";
 import type { MainFlowTexts, PageTexts, TableTexts } from "./texts.ts";
+import { stateTexts, viewTexts } from "./texts-yaml-views.ts";
+import { isRecord, text, textList, textMapping } from "./yaml-values.ts";
 
 const keys = [
   "purpose",
@@ -12,6 +14,8 @@ const keys = [
   "undrawn",
   "flows",
   "sequences",
+  "states",
+  "views",
 ];
 
 /**
@@ -28,7 +32,7 @@ export function parseTexts(yaml: string, where: string): PageTexts {
   if (!isRecord(document)) throw new Error(`${where}: not a mapping`);
   const unknownKeys = Object.keys(document).filter((key) => !keys.includes(key));
   if (unknownKeys.length > 0) throw new Error(`${where}: unknown keys ${unknownKeys.join(", ")}`);
-  const { purpose, titles, journey, mainFlow, layouts, undrawn, flows, sequences } = document;
+  const { purpose, titles, journey, mainFlow, layouts, undrawn, flows, sequences, states, views } = document;
   return {
     ...(purpose === undefined ? {} : { purpose: text(purpose, `${where} purpose`) }),
     elements: textMapping(document["elements"], `${where} elements`),
@@ -40,6 +44,8 @@ export function parseTexts(yaml: string, where: string): PageTexts {
     ...(undrawn === undefined ? {} : { undrawn: textMapping(undrawn, `${where} undrawn`) }),
     ...(flows === undefined ? {} : { flows: textMapping(flows, `${where} flows`) }),
     ...(sequences === undefined ? {} : { sequences: textMapping(sequences, `${where} sequences`) }),
+    ...(states === undefined ? {} : { states: stateTexts(states, `${where} states`) }),
+    ...(views === undefined ? {} : { views: viewTexts(views, `${where} views`) }),
   };
 }
 
@@ -72,30 +78,4 @@ function mainFlowTexts(value: unknown, where: string): MainFlowTexts {
     heading: text(value["heading"], `${where} heading`),
     restHeading: text(value["restHeading"], `${where} restHeading`),
   };
-}
-
-function textList(value: unknown, where: string): string[] {
-  if (!Array.isArray(value)) throw new Error(`${where}: not a list`);
-  return value.map((item, index) => text(item, `${where} ${index}`));
-}
-
-function text(value: unknown, where: string): string {
-  if (typeof value !== "string") throw new Error(`${where}: not a string`);
-  return value;
-}
-
-function textMapping(value: unknown, where: string): Record<string, string> {
-  if (value === undefined || value === null) return {};
-  if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
-  return Object.fromEntries(
-    Object.entries(value).map(([key, text]) => {
-      if (text === null) return [key, ""];
-      if (typeof text !== "string") throw new Error(`${where}: the text of ${key} is not a string`);
-      return [key, text];
-    }),
-  );
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

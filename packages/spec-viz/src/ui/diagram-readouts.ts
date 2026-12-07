@@ -8,6 +8,7 @@ import {
   elementTree,
   lineReadout,
   type TextGroup,
+  titleText,
   type ViewElement,
   type ViewLine,
 } from "./diagram-text.ts";
@@ -31,7 +32,7 @@ export function useDiagramAccess(
     const words = texts.diagram;
     const elements: ViewElement[] = (view?.nodes ?? []).map((node) => ({
       id: node.id,
-      title: node.title,
+      title: titleText(node.title),
       description: RichText.from(node.description).text ?? "",
       parent: node.parent,
       navigateTo: node.navigateTo,

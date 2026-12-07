@@ -53,15 +53,24 @@ export function sitePages(spec: SpecData): SitePage[] {
 }
 
 /**
- * The page with what its texts add to it: the purpose at its top, and the flowcharts and sequence diagrams of its
- * 処理の流れ (`flows`) with the main one (the texts' `mainFlow`) taken out to be drawn first.
+ * The page with what its texts add to it: the purpose at its top, the titles of its further diagrams, and the
+ * flowcharts and sequence diagrams of its 処理の流れ (`flows`) with the main one (the texts' `mainFlow`) taken out to be
+ * drawn first.
  */
 export function withPageTexts(page: SitePage, texts: PageTexts | undefined, flows: PageFlowGroup[]): SitePage {
-  const { purpose, mainFlow } = texts ?? {};
+  const { purpose, mainFlow, views } = texts ?? {};
   const split = mainFlow ? takeMainFlow(flows, mainFlow, page.viewId) : { rest: flows };
   return {
     ...page,
     ...(purpose ? { purpose } : {}),
+    ...(page.moreDiagrams
+      ? {
+          moreDiagrams: page.moreDiagrams.map((more) => ({
+            ...more,
+            title: views?.[more.viewId]?.title ?? more.title,
+          })),
+        }
+      : {}),
     ...(split.rest.length > 0 ? { flows: split.rest } : {}),
     ...("main" in split ? { mainFlow: split.main } : {}),
   };

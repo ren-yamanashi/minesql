@@ -218,6 +218,59 @@ describe("when a page has two or more views", () => {
     expect(result.views[1]?.include[1]).toEqual({ fqn: "server.engine", description: "構成図での説明" });
   });
 
+  it("applyTexts gives a view its own title and its own titles and descriptions of elements, leaving the page's other view as the page's texts say", () => {
+    // GIVEN: input(Record<string, PageTexts>)
+    const input: Record<string, PageTexts> = {
+      index: texts["index"] ?? { elements: {}, relations: {} },
+      session: {
+        elements: { "server.session": "", "server.engine": "構成図での説明", server: "" },
+        relations: { "server.session -> server.engine": "", "server.engine -> server.session": "" },
+        views: {
+          session_2: {
+            title: "起動の構成要素",
+            titles: { "server.engine": "ストレージ\nエンジン" },
+            elements: { "server.engine": "起動での説明" },
+          },
+        },
+      },
+    };
+
+    // WHEN
+    const result = applyTexts(paged, input);
+
+    // THEN
+    expect([result.views[1]?.title, result.views[2]?.title]).toEqual(["内部セッション", "起動の構成要素"]);
+    expect(result.views[2]?.include[1]).toEqual({
+      fqn: "server.engine",
+      title: "ストレージ\nエンジン",
+      description: "起動での説明",
+    });
+    expect(result.views[1]?.include[1]).toEqual({ fqn: "server.engine", description: "構成図での説明" });
+  });
+
+  it("applyTexts throws when a view's own texts name a view the page does not have or an element not in the view", () => {
+    // GIVEN: input(Record<string, PageTexts>)
+    const input: Record<string, PageTexts> = {
+      index: texts["index"] ?? { elements: {}, relations: {} },
+      session: {
+        elements: { "server.session": "", "server.engine": "", server: "" },
+        relations: { "server.session -> server.engine": "", "server.engine -> server.session": "" },
+        views: { session_9: { title: "無い図" }, session_2: { elements: { ext_x: "図にない" } } },
+      },
+    };
+
+    // GIVEN: output(string)
+    const expected: string = [
+      "the texts do not match the specification:",
+      "session views: session_9 is not a view of the page",
+      "session views: ext_x is not in session_2",
+    ].join("\n");
+
+    // WHEN
+    // THEN
+    expect(() => applyTexts(paged, input)).toThrow(expected);
+  });
+
   it("applyTexts throws when the page's texts lack an element or relation of the second view", () => {
     // GIVEN: input(Record<string, PageTexts>)
     const input: Record<string, PageTexts> = {

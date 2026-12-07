@@ -19,6 +19,12 @@ export function section(root: Root, title: string): RootContent[] | undefined {
   return end === -1 ? rest : rest.slice(0, end);
 }
 
+/** The text of the document's first heading of level 1; undefined when it has none. */
+export function documentTitle(markdown: string): string | undefined {
+  const heading = parseMarkdown(markdown).children.find((node) => node.type === "heading" && node.depth === 1);
+  return heading?.type === "heading" ? inlineMarkdown(heading.children) : undefined;
+}
+
 /** The nodes before the first subsection (`###`) of a section. */
 export function beforeSubsections(nodes: RootContent[]): RootContent[] {
   const end = nodes.findIndex((node) => node.type === "heading" && node.depth === 3);

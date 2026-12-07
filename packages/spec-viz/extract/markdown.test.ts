@@ -2,6 +2,7 @@ import type { RootContent } from "mdast";
 import { describe, expect, it } from "vite-plus/test";
 import {
   beforeSubsections,
+  documentTitle,
   inlineMarkdown,
   mermaidBlocks,
   type NamedItem,
@@ -13,6 +14,27 @@ import {
 } from "./markdown.ts";
 
 const nodesOf = (markdown: string) => parseMarkdown(markdown).children;
+
+describe("documentTitle", () => {
+  it("returns the text of the first heading of level 1", () => {
+    // GIVEN: input(string)
+    const markdown: string = ["## 前の節", "# 認証 (`X Plugin`)", "# 二つ目"].join("\n");
+
+    // WHEN
+    const result = documentTitle(markdown);
+
+    // THEN
+    expect(result).toBe("認証 (`X Plugin`)");
+  });
+
+  it("returns undefined when there is no heading of level 1", () => {
+    // WHEN
+    const result = documentTitle("## 節\n本文");
+
+    // THEN
+    expect(result).toBeUndefined();
+  });
+});
 
 describe("section", () => {
   const doc = ["# Title", "## A", "a1", "```text", "## not a heading", "```", "### A sub", "a2", "## B", "b1"].join(

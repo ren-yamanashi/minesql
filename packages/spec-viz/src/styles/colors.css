@@ -69,4 +69,13 @@
   --accent-alpha-55: color-mix(in srgb, var(--accent) 55%, transparent);
   --accent-alpha-60: color-mix(in srgb, var(--accent) 60%, transparent);
   --accent-alpha-70: color-mix(in srgb, var(--accent) 70%, transparent);
+  /* Text on a fill of the module's color: white is 4.5:1 or more against each module's color. */
+  --on-accent: white;
+  /* A line not passed yet, of a drawing that colors the lines it passes: 3:1 or more against the paper. */
+  --line-idle: color-mix(in srgb, var(--text-muted) 80%, var(--paper));
+  /*
+   * A line passed: the module's color. Against the paper it is 3:1 or more for every module in the light scheme, but in
+   * the dark scheme only for some modules (the connection handler's among them).
+   */
+  --line-visited: var(--accent);
 }

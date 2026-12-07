@@ -63,8 +63,24 @@ describe("specData", () => {
 
     // THEN
     const connection = moduleOf(result.modules, "connection");
-    expect(connection?.sources).toEqual(["002_connection/connection_handler.md"]);
+    expect(connection?.sources).toEqual(["002_connection/connection_handler.md", "002_connection/authentication.md"]);
     expect(connection?.parts.map((part) => part.name)).toEqual(["サーバー", "接続", "セッション"]);
+  });
+
+  it("takes the 構成要素 diagram of authentication.md, the next document with the section, as a further diagram with the document's title and parts", async () => {
+    // WHEN
+    const result = await specData(specRoot);
+
+    // THEN
+    const more = moduleOf(result.modules, "connection")?.moreFlowcharts;
+    expect(more?.map((diagram) => diagram.title)).toEqual(["認証 (X Plugin)"]);
+    expect(more?.[0]?.flowchart.vertices.map((vertex) => vertex.id)).toEqual(["S", "A", "I", "V", "C"]);
+    expect(more?.[0]?.parts?.map((part) => part.name)).toEqual([
+      "認証ハンドラ",
+      "アカウント照合ハンドラ",
+      "SHA256 パスワードキャッシュ",
+      "内部セッションの実行ユーザー",
+    ]);
   });
 
   it("takes the relations between the parts from the 構成要素 diagram of the SQL parser", async () => {

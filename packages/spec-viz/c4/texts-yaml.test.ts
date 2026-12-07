@@ -129,6 +129,66 @@ describe("parseTexts", () => {
     expect(() => parseTexts("sequences: x", "test.yaml")).toThrow("test.yaml sequences: not a mapping");
   });
 
+  it("reads how each state diagram is drawn, and each further view's own texts, by their ids", () => {
+    // GIVEN: input(string)
+    const yaml: string = [
+      "elements: {}",
+      "relations: {}",
+      "states:",
+      "  a.md#状態遷移:",
+      "    title: 接続の状態",
+      "    path: [invalid, accepted]",
+      "    sink: closing",
+      "    noteFrom: accepted",
+      "    sideStates: セッションの状態",
+      "    events: 状態を動かす出来事",
+      "    eventsInBand: [どの経路も]",
+      "views:",
+      "  connection_2:",
+      "    title: 認証の構成要素",
+      "    titles:",
+      '      server.conn.v: "アカウント\\n照合ハンドラ"',
+      "    elements:",
+      "      server.session: 実行ユーザーを持つ",
+    ].join("\n");
+
+    // GIVEN: output(PageTexts)
+    const expected: PageTexts = {
+      elements: {},
+      relations: {},
+      states: {
+        "a.md#状態遷移": {
+          title: "接続の状態",
+          path: ["invalid", "accepted"],
+          sink: "closing",
+          noteFrom: "accepted",
+          sideStates: "セッションの状態",
+          events: "状態を動かす出来事",
+          eventsInBand: ["どの経路も"],
+        },
+      },
+      views: {
+        connection_2: {
+          title: "認証の構成要素",
+          titles: { "server.conn.v": "アカウント\n照合ハンドラ" },
+          elements: { "server.session": "実行ユーザーを持つ" },
+        },
+      },
+    };
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual(expected);
+  });
+
+  it("throws when states is not a mapping", () => {
+    // WHEN
+    // THEN
+    expect(() => parseTexts("states: x", "test.yaml")).toThrow("test.yaml states: not a mapping");
+  });
+
   it("throws when a table's name is not a string", () => {
     // GIVEN: input(string)
     const yaml: string = ["layouts:", "  a.md#1:", "    fields: {}"].join("\n");

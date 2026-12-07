@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 interface ButtonProps {
   /**
@@ -15,6 +15,7 @@ interface ButtonProps {
   name?: string;
   /** For a button that shows and hides a part of the page: the part's id, and whether it is shown. */
   shows?: { id: string; shown: boolean };
+  ref?: Ref<HTMLButtonElement>;
   children?: ReactNode;
 }
 
@@ -22,7 +23,7 @@ const looks = { control: "button", option: "button button-option", plain: "" } a
 
 /** A button of the site. */
 export function Button(props: ButtonProps) {
-  const { kind = "control", className, onClick, disabled = false, onPreview, name, shows, children } = props;
+  const { kind = "control", className, onClick, disabled = false, onPreview, name, shows, ref, children } = props;
   const preview = onPreview && {
     onMouseEnter: () => onPreview(true),
     onMouseLeave: () => onPreview(false),
@@ -32,6 +33,7 @@ export function Button(props: ButtonProps) {
   return (
     <button
       type="button"
+      ref={ref}
       className={[looks[kind], className].filter(Boolean).join(" ") || undefined}
       onClick={onClick}
       disabled={disabled}

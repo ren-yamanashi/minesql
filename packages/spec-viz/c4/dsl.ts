@@ -147,7 +147,8 @@ function printInclude(entry: ViewInclude): string {
   const sized = entry.title === undefined ? undefined : titleSize(entry.title);
   const size = entry.faded === undefined ? sized : "xsmall";
   const overrides = [
-    ...(entry.title === undefined ? [] : [`title ${quote(entry.title)}`]),
+    // A view's own title of an element may break its line where the texts say (LikeC4 keeps the title's line breaks).
+    ...(entry.title === undefined ? [] : [`title ${quote(entry.title, true)}`]),
     ...(size ? [`size ${size}`] : []),
     ...(entry.faded === undefined ? [] : [`color ${entry.faded}`, "textSize xsmall"]),
     ...(entry.description === undefined ? [] : [`description ${markdown(entry.description)}`]),
@@ -155,8 +156,9 @@ function printInclude(entry: ViewInclude): string {
   return overrides.length === 0 ? entry.fqn : `${entry.fqn} with { ${overrides.join(" ")} }`;
 }
 
-function quote(text: string): string {
-  return `'${text.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, " ")}'`;
+function quote(text: string, keepBreaks = false): string {
+  const escaped = text.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  return `'${keepBreaks ? escaped : escaped.replace(/\n/g, " ")}'`;
 }
 
 /** A Markdown string (triple quotes): code spans of the specification stay code spans in the details. */

@@ -55,7 +55,7 @@ export interface ModuleSpec {
   slug: string;
   /** The id of the overview's vertex or subgraph that stands for the module. */
   overviewId: string;
-  /** The documents the parts are taken from, relative to docs/specification. */
+  /** The documents the parts and the diagrams are taken from, relative to docs/specification. */
   sources: string[];
   /** The parts listed in the documents (the 構成要素 list, or the storage engine's parts). */
   parts: Part[];
@@ -70,6 +70,8 @@ export interface ModuleSpec {
 export interface TitledFlowchart {
   title: string;
   flowchart: Flowchart;
+  /** The parts the diagram's own document lists, when it is not the module's first; else the module's `parts`. */
+  parts?: Part[];
 }
 
 export interface SpecData {

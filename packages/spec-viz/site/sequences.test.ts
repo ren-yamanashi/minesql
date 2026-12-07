@@ -53,6 +53,8 @@ const group: FlowGroup = {
     },
   ],
   unreadSequences: [{ id: "t.md#起動", reason: "Parse error" }],
+  states: [],
+  unreadStates: [],
 };
 
 describe("generatedSequenceTitles", () => {

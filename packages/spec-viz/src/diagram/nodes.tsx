@@ -12,6 +12,7 @@ import {
 import { type MarkdownOrString, RichText } from "likec4/core/types";
 import { type RefObject, useRef } from "react";
 import { fadedStyle } from "../../c4/colors.ts";
+import { titleText } from "../ui/diagram-text.ts";
 import { useNodeHint } from "../ui/hint.ts";
 
 interface HoverData {
@@ -25,7 +26,7 @@ interface HoverData {
 function useDescriptionOnHover(data: HoverData, ref: RefObject<HTMLElement | null>) {
   const { id, title, hovered, description } = data;
   const text = RichText.from(description);
-  useNodeHint(ref, text.isEmpty ? undefined : { id, title, html: text.html }, hovered === true);
+  useNodeHint(ref, text.isEmpty ? undefined : { id, title: titleText(title), html: text.html }, hovered === true);
 }
 
 // The title and technology only: the description is shown on hover, so that the titles stay large on the overview.

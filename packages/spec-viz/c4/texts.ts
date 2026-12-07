@@ -15,6 +15,10 @@ export interface PageTexts {
   flows?: Record<string, string>;
   /** The title of each sequence diagram of the page's 処理の流れ (see site/sequences.ts), keyed by its id; empty shows none. */
   sequences?: Record<string, string>;
+  /** How each state diagram of the page's documents is drawn (see site/state-layout.ts), keyed by its id. */
+  states?: Record<string, StateTexts>;
+  /** The texts of a view of the page that differ from the page's (a further diagram's), keyed by the view's id. */
+  views?: Record<string, ViewTexts>;
   /** What the page wants the reader to understand, shown at the top of the page. */
   purpose?: string;
   /** The ids of the overview's relations the module's diagram also draws (see c4/journey.ts). */
@@ -23,6 +27,30 @@ export interface PageTexts {
   titles?: Record<string, string>;
   /** The diagram of the page's 処理の流れ drawn first (see site/flows.ts). */
   mainFlow?: MainFlowTexts;
+}
+
+/**
+ * How a state diagram is drawn: its title, the states of the main path in order (`path`), the state every state of the
+ * path leads to (`sink`), and the state of the path from which on the note on `sink` holds (`noteFrom`). The top-level
+ * items of the diagram's section other than the list of its states: the list of the states of something else drawn as
+ * boxes (`sideStates`), and the list shown as text (`events`) without its items the drawing of `sink` already says
+ * (`eventsInBand`, each item named by the words it starts with).
+ */
+export interface StateTexts {
+  title: string;
+  path: string[];
+  sink: string;
+  noteFrom?: string;
+  sideStates?: string;
+  events?: string;
+  eventsInBand?: string[];
+}
+
+/** A further diagram's own title, and its own titles and descriptions of elements, keyed by their fqns. */
+export interface ViewTexts {
+  title?: string;
+  titles?: Record<string, string>;
+  elements?: Record<string, string>;
 }
 
 /** The id of the main diagram of the page's 処理の流れ, its heading, and the heading of the other diagrams after it. */
@@ -81,10 +109,12 @@ export function applyTexts(model: C4Model, texts: Record<string, PageTexts>): C4
     }),
     views: model.views.map((view) => ({
       ...view,
+      title: texts[pageOf(view)]?.views?.[view.id]?.title ?? view.title,
       include: view.include.map(({ description: _description, ...entry }) => {
         const page = texts[pageOf(view)];
-        const description = page?.elements[entry.fqn] ?? "";
-        const title = page?.titles?.[entry.fqn];
+        const own = page?.views?.[view.id];
+        const description = own?.elements?.[entry.fqn] ?? page?.elements[entry.fqn] ?? "";
+        const title = own?.titles?.[entry.fqn] ?? page?.titles?.[entry.fqn];
         const titled = title === undefined ? entry : { ...entry, title };
         return description === "" ? titled : { ...titled, description };
       }),
@@ -109,6 +139,14 @@ function textErrors(model: C4Model, texts: Record<string, PageTexts>): string[] 
         ...Object.keys(page.titles ?? {})
           .filter((fqn) => !included.includes(fqn))
           .map((fqn) => `${id} titles: ${fqn} is not in the specification`),
+        ...Object.entries(page.views ?? {}).flatMap(([viewId, own]) => {
+          const view = views.find((candidate) => candidate.id === viewId);
+          if (!view) return [`${id} views: ${viewId} is not a view of the page`];
+          const fqns = view.include.map((entry) => entry.fqn);
+          return [...Object.keys(own.titles ?? {}), ...Object.keys(own.elements ?? {})]
+            .filter((fqn) => !fqns.includes(fqn))
+            .map((fqn) => `${id} views: ${fqn} is not in ${viewId}`);
+        }),
         ...mismatches(
           `${id} relations`,
           Object.keys(page.relations),

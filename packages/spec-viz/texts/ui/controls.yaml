@@ -1,8 +1,8 @@
-# The words of the parts every page shares: the playback of the flowcharts and the sequence diagrams, the bands of the
-# byte tables, the frame of the site around the pages, and the button of the color scheme (it shows the scheme it
-# switches to), and the button of the sidebar (named by what it does). Then the words a screen reader reads in place
-# of what is drawn: what the playback shows at a step, the names of the drawings, and the elements and lines of the
-# diagrams and the flowcharts. `{name}` is replaced with a value.
+# The words of the parts every page shares: the playback of the flowcharts and the sequence diagrams, the walk of the
+# state diagrams, the bands of the byte tables, the frame of the site around the pages, and the button of the color
+# scheme (it shows the scheme it switches to), and the button of the sidebar (named by what it does). Then the words a
+# screen reader reads in place of what is drawn: what the playback shows at a step, the names of the drawings, and the
+# elements and lines of the diagrams and the flowcharts. `{name}` is replaced with a value.
 playback:
   play: ▶ Play
   replay: ▶ Replay
@@ -25,6 +25,23 @@ playback:
   letter: Message contents
   close: Close
   failed: "Could not draw the diagram: {reason}"
+  restart: ↺ Restart
+states:
+  diagram: State diagram
+  guide: Click an event on the diagram to move the current state along its arrow.
+  current: "Current state: {state}"
+  ended: "Reached the end: {state}"
+  choose: "{label}, to {to}"
+  named: "{name} ({id})"
+  meaning: "{state}: {meaning}"
+  states: States
+  transitions: Transitions
+  line: "{from} to {to}"
+  labelled: "{from} to {to}: {label}"
+  initial: the start
+  final: the end
+  notes: Notes
+  note: "Note on {state}: {text}"
 flows:
   heading: Flows
   hint: Play to light the steps in order. In a sequence diagram, each message moves from its sender to its receiver. At a branch, choose where to go.
@@ -59,6 +76,7 @@ figure:
   sequence: "Sequence diagram: {title}"
   classDiagram: "Class diagram: {title}"
   classDiagrams: Class diagram
+  stateDiagram: "State diagram: {title}"
 diagram:
   element: element
   line: line

@@ -5,6 +5,7 @@ import { parseDrawnFlowchart } from "./flowchart.ts";
 import { inlineMarkdown, parseMarkdown, section } from "./markdown.ts";
 import { type ProcessSequence, documentSequences } from "./sequences.ts";
 import { moduleDocuments, storageDir } from "./spec-data.ts";
+import { documentStates, type ProcessStateDiagram } from "./states.ts";
 import { storageParts } from "./storage.ts";
 import type { ModuleSpec } from "./types.ts";
 
@@ -43,8 +44,8 @@ export interface UnreadFlow {
 }
 
 /**
- * The flowcharts and the sequence diagrams of a module, or of a part of the storage engine (`part`). `at` orders the
- * flowcharts and the sequence diagrams as the documents write them.
+ * The flowcharts, the sequence diagrams and the state diagrams of a module, or of a part of the storage engine
+ * (`part`). `at` orders them as the documents write them.
  */
 export interface FlowGroup {
   part?: string;
@@ -52,6 +53,8 @@ export interface FlowGroup {
   unread: UnreadFlow[];
   sequences: ProcessSequence[];
   unreadSequences: UnreadFlow[];
+  states: ProcessStateDiagram[];
+  unreadStates: UnreadFlow[];
 }
 
 const sectionTitle = "処理の流れ";
@@ -91,8 +94,8 @@ export async function documentFlows(
 }
 
 /**
- * The flowcharts of the 処理の流れ sections and the sequence diagrams of the module's documents, grouped by the storage
- * engine's parts for the storage engine. Groups without either are left out.
+ * The flowcharts of the 処理の流れ sections, and the sequence diagrams and the state diagrams of the module's documents,
+ * grouped by the storage engine's parts for the storage engine. Groups without any are left out.
  */
 export async function moduleFlows(specRoot: string, module: ModuleSpec): Promise<FlowGroup[]> {
   const dir = module.entry.dir;
@@ -112,6 +115,8 @@ export async function moduleFlows(specRoot: string, module: ModuleSpec): Promise
       unread: [],
       sequences: [],
       unreadSequences: [],
+      states: [],
+      unreadStates: [],
     };
     let lines = 0;
     for (const file of moduleDocuments(join(specRoot, partDir))) {
@@ -122,10 +127,20 @@ export async function moduleFlows(specRoot: string, module: ModuleSpec): Promise
       group.unread.push(...found.unread);
       group.sequences.push(...drawn.sequences.map((sequence) => ({ ...sequence, at: lines + sequence.at })));
       group.unreadSequences.push(...drawn.unread);
+      const stated = await documentStates(markdown, `${partDir}/${file}`);
+      group.states.push(...stated.states.map((state) => ({ ...state, at: lines + state.at })));
+      group.unreadStates.push(...stated.unread);
       lines += markdown.split("\n").length;
     }
-    const { flows, unread, sequences, unreadSequences } = group;
-    if (flows.length + unread.length + sequences.length + unreadSequences.length > 0) groups.push(group);
+    const counts = [
+      group.flows,
+      group.unread,
+      group.sequences,
+      group.unreadSequences,
+      group.states,
+      group.unreadStates,
+    ];
+    if (counts.some((found) => found.length > 0)) groups.push(group);
   }
   return groups;
 }

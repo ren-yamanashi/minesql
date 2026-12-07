@@ -42,6 +42,12 @@ export interface TextGroup {
 const oneLine = (text: string) => text.replaceAll(/\s+/g, " ").trim();
 
 /**
+ * A title of the drawing as text: a line break in it only says where the drawing breaks the title's line
+ * (`アカウント\n照合ハンドラ`), and a space meant between the lines stays before it.
+ */
+export const titleText = (title: string) => title.replaceAll("\n", "");
+
+/**
  * An element read as its title and description, then where it leads. The keyboard stops at an element that opens a
  * page, or that has a description to show.
  */

@@ -1,0 +1,241 @@
+/*
+ * The state diagrams laid out by the site (src/state/state-map.tsx): the main path down the left, the transitions to
+ * the sink to its right, the sink as a band, the note beside the band. The narrow screen sets state-map-narrow.
+ */
+.state-map {
+  --state-col: 11rem;
+  --band-col: 7.5rem;
+  --note-col: 11rem;
+  display: grid;
+  grid-template-columns:
+    [loop] fit-content(19rem) [path] var(--state-col) [arrow] minmax(0, 1fr) [band] var(--band-col)
+    [note] var(--note-col);
+  margin-top: 0.75rem;
+  font-size: 0.78125rem;
+}
+
+.state-map-narrow {
+  --state-col: 7.1rem;
+  --band-col: 2.3rem;
+  --note-col: 1.7rem;
+  grid-template-columns: [path] var(--state-col) [arrow] minmax(0, 1fr) [band] var(--band-col) [note] var(--note-col);
+  font-size: 0.6875rem;
+}
+
+.state-band {
+  margin-left: 0;
+}
+
+.state-map-narrow .state-band {
+  padding: 0.5rem 0;
+  line-height: 1.2;
+  writing-mode: vertical-rl;
+}
+
+/*
+ * An arrow takes the color of how far the walk has come to it; a line passed is thicker as well, so that it does not
+ * tell itself by its color alone. Its label takes its own color.
+ */
+.state-arrow {
+  --line-width: 0.125rem;
+  display: flex;
+  color: var(--line-idle);
+}
+
+.state-arrow.state-visited,
+.state-arrow.state-current {
+  --line-width: 0.25rem;
+  color: var(--line-visited);
+}
+
+.state-arrow.state-option {
+  color: var(--accent);
+}
+
+.state-arrow-down {
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.4rem;
+  padding-left: calc(var(--state-col) / 2 - var(--line-width) / 2);
+}
+
+.state-arrow-band {
+  padding-left: calc(var(--band-col) / 2 - var(--line-width) / 2);
+}
+
+/*
+ * The narrow band is too thin for the states after it: they take the note's column as well, and the label of an arrow
+ * into them goes on its left, where the arrow column is free below the band.
+ */
+.state-map-narrow .state-arrow-band {
+  flex-direction: row-reverse;
+  padding-right: calc((var(--band-col) + var(--note-col)) / 2 - var(--line-width) / 2);
+  padding-left: 0;
+}
+
+.state-arrow-right {
+  flex-direction: column-reverse;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.25rem 0 0.25rem 0.5rem;
+  text-align: center;
+}
+
+.state-map-narrow .state-arrow-down {
+  gap: 0.3125rem;
+}
+
+.state-map-narrow .state-arrow-right {
+  flex-direction: column;
+  gap: 0.3125rem;
+  padding-left: 0.125rem;
+}
+
+.state-line {
+  position: relative;
+  display: block;
+}
+
+.state-arrow-down .state-line {
+  align-self: stretch;
+  flex: none;
+  min-height: 1.4rem;
+  border-left: var(--line-width) solid currentcolor;
+  /* Keeps the room of the thick line, so that the label does not move when the line is passed. */
+  margin-right: calc(0.125rem - var(--line-width) / 2);
+}
+
+.state-map-narrow .state-arrow-band .state-line {
+  margin-right: 0;
+  margin-left: calc(0.125rem - var(--line-width) / 2);
+}
+
+.state-arrow-down .state-line::after {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--line-width) / -2 - 0.3125rem);
+  border-top: 0.4375rem solid currentcolor;
+  border-right: 0.3125rem solid transparent;
+  border-left: 0.3125rem solid transparent;
+  content: "";
+}
+
+.state-arrow-right .state-line {
+  border-top: var(--line-width) solid currentcolor;
+  margin-bottom: calc(0.25rem - var(--line-width));
+}
+
+.state-arrow-right .state-line::after {
+  position: absolute;
+  top: calc(var(--line-width) / -2 - 0.3125rem);
+  right: 0;
+  border-top: 0.3125rem solid transparent;
+  border-bottom: 0.3125rem solid transparent;
+  border-left: 0.4375rem solid currentcolor;
+  content: "";
+}
+
+.state-loop {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding-right: 0.375rem;
+  color: var(--line-idle);
+  text-align: right;
+}
+
+.state-loop.state-visited {
+  color: var(--line-visited);
+}
+
+.state-loop.state-option,
+.state-loop.state-current {
+  color: var(--accent);
+}
+
+.state-map-narrow .state-loop {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 0.125rem;
+  padding: 0.25rem 0;
+  text-align: left;
+}
+
+.state-map-narrow .state-loop-mark {
+  padding-left: calc(var(--state-col) / 2 - 0.5em);
+}
+
+.state-loop-mark {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+/* The note, with a bracket over the rows it holds for: a line down their height with short ends. */
+.state-note {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 0 0 0.75rem;
+  padding: 0 0 0 0.75rem;
+  border-left: 0.125rem solid var(--text-muted);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  word-break: auto-phrase;
+}
+
+.state-note::before,
+.state-note::after {
+  position: absolute;
+  left: 0;
+  width: 0.5rem;
+  border-top: 0.125rem solid var(--text-muted);
+  content: "";
+}
+
+.state-note::before {
+  top: 0;
+}
+
+.state-note::after {
+  bottom: 0;
+}
+
+.state-map-narrow .state-note {
+  margin-left: 0.375rem;
+  padding: 0 0 0 0.1875rem;
+  font-size: 0.6875rem;
+  writing-mode: vertical-rl;
+}
+
+.state-terminal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.25rem;
+  color: var(--text-muted);
+}
+
+.state-terminal.state-visited {
+  color: var(--line-visited);
+}
+
+.state-terminal.state-current {
+  color: var(--accent);
+}
+
+.state-dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.state-terminal-end .state-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  box-shadow:
+    0 0 0 0.125rem var(--paper),
+    0 0 0 0.25rem currentcolor;
+}

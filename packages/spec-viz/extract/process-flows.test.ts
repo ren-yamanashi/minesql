@@ -163,6 +163,33 @@ describe("moduleFlows", () => {
     ]);
   });
 
+  it("collects the state diagrams of any section with the line read in the order of the documents", async () => {
+    const root = mkdtempSync(join(tmpdir(), "spec-"));
+    write(
+      root,
+      "002_connection/connection_handler.md",
+      [
+        "## 処理の流れ",
+        "",
+        mermaid("flowchart TD\n    A --> B"),
+        "## 状態",
+        "",
+        mermaid("stateDiagram-v2\n    [*] --> a"),
+      ].join("\n"),
+    );
+
+    // GIVEN: input(ModuleSpec)
+    const connection: ModuleSpec = module("002_connection");
+
+    // WHEN
+    const result = await moduleFlows(root, connection);
+
+    // THEN
+    expect(result.flatMap((group) => group.states.map((state) => [state.at, state.id]))).toEqual([
+      [10, "002_connection/connection_handler.md#状態"],
+    ]);
+  });
+
   it("splits the storage engine's diagrams by part, leaving out the parts with neither flowcharts nor sequence diagrams", async () => {
     const root = mkdtempSync(join(tmpdir(), "spec-"));
     write(
