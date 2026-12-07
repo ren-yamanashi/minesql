@@ -51,6 +51,8 @@ export interface PageTexts {
   trees?: Record<string, TreeTexts>;
   /** The title of each model of scenarios of models/ (see site/scenarios.ts), keyed by its file; empty shows none. */
   scenarios?: Record<string, string>;
+  /** The title of each model of grammar rules of models/ the page draws (see site/syntax.ts), keyed by its file. */
+  syntax?: Record<string, string>;
   /** Where the page shows each section of the specification (see site/section-coverage.ts). */
   coverage?: CoverageTexts;
   /** The module's documents shown on pages of their own, keyed by the page's name (`/<module>/<name>`). */

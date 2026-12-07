@@ -1,0 +1,102 @@
+# The page of reference/sql_parser_spec.md under the SQL parser's page: the grammar MineSQL copies from MySQL, rule by
+# rule. The document has no diagram of its parts, so the page draws none.
+syntax:
+  parser/statement-entry.md: ステートメントの入口
+notes:
+  parser/statement-entry.md:
+    - ただし `;` の後ろで次のステートメントの解析を続ける処理
+coverage:
+  finished: []
+  sections:
+    005_parser/reference/sql_parser_spec.md#ステートメントの入口:
+      models:
+        - parser/statement-entry.md
+      read:
+        - "`sql_statement` は 3 つの選択肢"
+        - MineSQL にはトランザクションの `BEGIN` しかないため
+      later:
+        - MySQL の開始規則 `start_entry` は
+        - MineSQL は `sql_statement` だけを開始規則にする
+        - "`simple_statement_or_begin` が `BEGIN` を"
+        - "参照:"
+        - start_entry
+        - sql_statement
+        - simple_statement_or_begin
+    005_parser/reference/sql_parser_spec.md#構文の範囲:
+      models:
+        - parser/statement-entry.md
+      read:
+        - MySQL の `simple_statement` (ステートメントの一覧) の選択肢のうち
+    005_parser/reference/sql_parser_spec.md#ステートメントの終端:
+      models:
+        - parser/statement-entry.md
+      read:
+        - 1 回の解析で受け取るのは 1 つのステートメントで
+    005_parser/reference/sql_parser_spec.md#字句規則:
+      later: true
+    005_parser/reference/sql_parser_spec.md#空白とコメント:
+      later: true
+    005_parser/reference/sql_parser_spec.md#識別子:
+      later: true
+    005_parser/reference/sql_parser_spec.md#キーワード:
+      later: true
+    005_parser/reference/sql_parser_spec.md#リテラル:
+      later: true
+    005_parser/reference/sql_parser_spec.md#記号と演算子:
+      later: true
+    005_parser/reference/sql_parser_spec.md#演算子の優先順位:
+      later: true
+    005_parser/reference/sql_parser_spec.md#式の規則:
+      later: true
+    005_parser/reference/sql_parser_spec.md#expr:
+      later: true
+    005_parser/reference/sql_parser_spec.md#bool_pri:
+      later: true
+    005_parser/reference/sql_parser_spec.md#predicate:
+      later: true
+    005_parser/reference/sql_parser_spec.md#bit_expr:
+      later: true
+    005_parser/reference/sql_parser_spec.md#simple_expr:
+      later: true
+    005_parser/reference/sql_parser_spec.md#ステートメントごとの規則:
+      later: true
+    005_parser/reference/sql_parser_spec.md#SELECT:
+      later: true
+    005_parser/reference/sql_parser_spec.md#INSERT:
+      later: true
+    005_parser/reference/sql_parser_spec.md#UPDATE:
+      later: true
+    005_parser/reference/sql_parser_spec.md#DELETE:
+      later: true
+    005_parser/reference/sql_parser_spec.md#CREATE TABLE:
+      later: true
+    005_parser/reference/sql_parser_spec.md#ALTER TABLE:
+      later: true
+    005_parser/reference/sql_parser_spec.md#CREATE INDEX:
+      later: true
+    005_parser/reference/sql_parser_spec.md#DROP INDEX:
+      later: true
+    005_parser/reference/sql_parser_spec.md#ANALYZE TABLE:
+      later: true
+    005_parser/reference/sql_parser_spec.md#CREATE SCHEMA:
+      later: true
+    005_parser/reference/sql_parser_spec.md#DROP SCHEMA:
+      later: true
+    005_parser/reference/sql_parser_spec.md#USE:
+      later: true
+    005_parser/reference/sql_parser_spec.md#DROP TABLE:
+      later: true
+    005_parser/reference/sql_parser_spec.md#トランザクション制御:
+      later: true
+    005_parser/reference/sql_parser_spec.md#アカウント管理ステートメント (CREATE USER / ALTER USER / DROP USER):
+      later: true
+    005_parser/reference/sql_parser_spec.md#GRANT / REVOKE:
+      later: true
+    005_parser/reference/sql_parser_spec.md#KILL:
+      later: true
+    005_parser/reference/sql_parser_spec.md#構文エラー:
+      later: true
+    005_parser/reference/sql_parser_spec.md#論理モデルの主張とソースの対応:
+      claims: true
+    005_parser/reference/sql_parser_spec.md#sql_parser.md より:
+      claims: true

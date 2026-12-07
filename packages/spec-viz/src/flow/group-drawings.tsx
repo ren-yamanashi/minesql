@@ -15,6 +15,7 @@ import { ScenarioPlayer } from "../scenario/scenario-player.tsx";
 import { SequencePlayer } from "../sequence/sequence-player.tsx";
 import { SpecTables } from "../spec-table/spec-tables.tsx";
 import { StatePlayer } from "../state/state-player.tsx";
+import { SyntaxDiagram } from "../syntax/syntax-diagram.tsx";
 import { TreeDiagram } from "../tree/tree-diagram.tsx";
 import { FlowPlayer } from "./flow-player.tsx";
 
@@ -59,6 +60,11 @@ function drawingNodes(group: PageFlowGroup, tables: LayoutTable[]): Drawing[] {
       id: scenarios.id,
       at: scenarios.at,
       node: <ScenarioPlayer scenarios={scenarios} />,
+    })),
+    ...(group.syntax ?? []).map((syntax) => ({
+      id: syntax.id,
+      at: syntax.at,
+      node: <SyntaxDiagram syntax={syntax} />,
     })),
     ...(group.bands ?? []).map((band) => ({ id: band.id, at: band.at, node: <BandFigure band={band} /> })),
     ...(group.matrices ?? []).map((matrix) => ({ id: matrix.id, at: matrix.at, node: <Matrix matrix={matrix} /> })),

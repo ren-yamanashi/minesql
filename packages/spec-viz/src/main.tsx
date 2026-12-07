@@ -26,6 +26,7 @@ import "./styles/intervals.css";
 import "./styles/links.css";
 import "./styles/ranges.css";
 import "./styles/trees.css";
+import "./styles/syntax.css";
 import "./styles/scenarios.css";
 import "./styles/bands.css";
 import "./styles/band-marks.css";

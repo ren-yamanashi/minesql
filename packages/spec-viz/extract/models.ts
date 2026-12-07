@@ -10,7 +10,7 @@ import { parseMarkdown } from "./markdown.ts";
  * (`drawing: tree`), a drawing of the site's own parts, as the one key of its YAML says (`links`: see
  * extract/link-model.ts; `band`: see extract/band-model.ts; `ranges`: see extract/range-model.ts), the items of one
  * drawing that light items of another (`joins`: see extract/join-model.ts), `scenario`: the steps of scenarios in a
- * json block (see scenarios.ts), or a table.
+ * json block (see scenarios.ts), `syntax`: grammar rules in an ebnf block (see syntax-model.ts), or a table.
  */
 export type ModelKind =
   | "classDiagram"
@@ -22,6 +22,7 @@ export type ModelKind =
   | "joins"
   | "tree"
   | "scenario"
+  | "syntax"
   | "band"
   | "table";
 
@@ -66,7 +67,8 @@ export function readModels(dir: string): ModelDiagram[] {
 
 /**
  * Reads a model: front matter in YAML with `from`, the list of the sections, then one ```mermaid block, one ```yaml
- * block with one key that names its kind, one ```json block of scenarios, or one table, and nothing else. A tree has
+ * block with one key that names its kind, one ```json block of scenarios, one ```ebnf block of grammar rules, or one
+ * table, and nothing else. A tree has
  * `drawing: tree` and may have `tags`, the lists of the tags on its nodes keyed by the node's id, in its front matter,
  * and is written as a flowchart. A state diagram may have `states` (see ModelDiagram). `at` may place a mermaid
  * diagram or a table at a part of its first section (an item or a paragraph, by its first words) instead of at the
@@ -99,15 +101,16 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
     const source = body.slice(block.position?.start.offset ?? 0, block.position?.end.offset ?? body.length);
     return { ...placed, kind: "table", source };
   }
-  if (nodes.length !== 1 || block?.type !== "code" || !["mermaid", "yaml", "json"].includes(block.lang ?? "")) {
+  if (nodes.length !== 1 || block?.type !== "code" || !["mermaid", "yaml", "json", "ebnf"].includes(block.lang ?? "")) {
     throw new Error(
-      `models/${id}: the text after the front matter is not one mermaid, yaml or json block or one table`,
+      `models/${id}: the text after the front matter is not one mermaid, yaml, json or ebnf block or one table`,
     );
   }
   if (at !== undefined && (tree || block.lang !== "mermaid")) throw new Error(misplaced);
-  if (block.lang === "json") {
+  if (block.lang === "json" || block.lang === "ebnf") {
     if (tree) throw new Error(`models/${id}: a tree is written as a flowchart`);
-    return { id, module, from: from as string[], kind: "scenario", source: block.value };
+    const kind = block.lang === "json" ? "scenario" : "syntax";
+    return { id, module, from: from as string[], kind, source: block.value };
   }
   const kind = block.lang === "yaml" ? yamlKind(block.value) : mermaidKind(block.value);
   if (!kind) {

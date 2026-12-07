@@ -6,6 +6,8 @@ interface ButtonProps {
    * color, and `plain` a button that takes its whole look from `className` (a link in the text, the frame's buttons).
    */
   kind?: "control" | "option" | "plain";
+  /** The id of the button, for a move back to it from another part of the page. */
+  id?: string;
   className?: string;
   onClick: () => void;
   disabled?: boolean;
@@ -27,6 +29,7 @@ const looks = { control: "button", option: "button button-option", plain: "" } a
 export function Button(props: ButtonProps) {
   const {
     kind = "control",
+    id,
     className,
     onClick,
     disabled = false,
@@ -46,6 +49,7 @@ export function Button(props: ButtonProps) {
   return (
     <button
       type="button"
+      id={id}
       ref={ref}
       className={[looks[kind], className].filter(Boolean).join(" ") || undefined}
       onClick={onClick}

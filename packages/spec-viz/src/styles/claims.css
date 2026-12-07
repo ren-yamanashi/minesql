@@ -75,7 +75,9 @@
   text-decoration: none;
 }
 
+/* A name of the source too long for a narrow screen (`PTI_handle_sql2003_note184_exception`) breaks where it must. */
 .source-label {
+  overflow-wrap: anywhere;
   margin-right: 0.375rem;
   text-decoration: underline;
   text-underline-offset: 0.2em;

@@ -148,7 +148,7 @@ export function App() {
         )}
         {page.layouts && <ByteLayouts groups={page.layouts} />}
         <PageText path={page.path} />
-        {page.claims && <Claims key={page.path} lists={page.claims} path={page.path} navigate={navigate} />}
+        {page.claims && <Claims key={`${page.path} claims`} lists={page.claims} path={page.path} navigate={navigate} />}
         {page.referenceLinks && <ReferencePages links={page.referenceLinks} navigate={navigate} />}
         {page.references && <References lists={page.references} />}
       </main>
