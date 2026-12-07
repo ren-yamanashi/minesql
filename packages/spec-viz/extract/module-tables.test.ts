@@ -40,6 +40,25 @@ describe("moduleTables", () => {
     ]);
   });
 
+  it("collects the tables of the documents of a page of a document at the root only", () => {
+    const root = mkdtempSync(join(tmpdir(), "spec-"));
+    write(root, "glossary.md", table("用語"));
+    write(root, "ideology.md", table("思想"));
+
+    // GIVEN: input(ModuleSpec)
+    const glossary: ModuleSpec = {
+      ...module("glossary"),
+      entry: { name: "用語集", description: "", dir: undefined },
+      documents: ["glossary.md"],
+    };
+
+    // WHEN
+    const result = moduleTables(root, glossary);
+
+    // THEN
+    expect(result.map((group) => group.tables.map((found) => found.id))).toEqual([["glossary.md#1"]]);
+  });
+
   it("splits the storage engine's tables by part, leaving out the parts without tables", () => {
     const root = mkdtempSync(join(tmpdir(), "spec-"));
     write(

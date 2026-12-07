@@ -14,18 +14,21 @@ export interface TableGroup {
 
 /**
  * The byte tables of the module's documents (the module's directory, then its `reference/`), grouped by the storage
- * engine's parts for the storage engine. Groups without a table are left out.
+ * engine's parts for the storage engine, or of the `documents` of a page of a document at the root. Groups without a
+ * table are left out.
  */
 export function moduleTables(specRoot: string, module: ModuleSpec): TableGroup[] {
   const dir = module.entry.dir;
-  if (!dir) return [];
-  const groups: TableGroup[] =
-    dir === storageDir
-      ? storageParts(readFileSync(join(specRoot, dir, "README.md"), "utf8")).map((part) => ({
-          part: part.name,
-          ...directoryTables(specRoot, `${dir}/${part.dir}`),
-        }))
-      : [directoryTables(specRoot, dir)];
+  const groups: TableGroup[] = module.documents
+    ? [documentsTables(specRoot, module.documents)]
+    : !dir
+      ? []
+      : dir === storageDir
+        ? storageParts(readFileSync(join(specRoot, dir, "README.md"), "utf8")).map((part) => ({
+            part: part.name,
+            ...directoryTables(specRoot, `${dir}/${part.dir}`),
+          }))
+        : [directoryTables(specRoot, dir)];
   return groups.filter((group) => group.tables.length > 0 || group.unread.length > 0);
 }
 
@@ -44,7 +47,10 @@ export function directoryDocuments(specRoot: string, dir: string): string[] {
 }
 
 function directoryTables(specRoot: string, dir: string): Omit<TableGroup, "part"> {
-  const documents = directoryDocuments(specRoot, dir);
+  return documentsTables(specRoot, directoryDocuments(specRoot, dir));
+}
+
+function documentsTables(specRoot: string, documents: string[]): Omit<TableGroup, "part"> {
   const read = documents.map((document) => documentTables(readFileSync(join(specRoot, document), "utf8"), document));
   return { tables: read.flatMap((found) => found.tables), unread: read.flatMap((found) => found.unread) };
 }

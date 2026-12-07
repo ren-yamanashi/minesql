@@ -1,3 +1,10 @@
+coverage:
+  sections:
+    README.md#全体像:
+      drawn: [index]
+    # The overview's elements are the rows of the module table.
+    README.md#モジュール:
+      drawn: [README.md#モジュール]
 elements:
   server: ""
   server.conn: 接続を受け付けて認証し、セッションの確立および切断をする

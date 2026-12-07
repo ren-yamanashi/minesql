@@ -2,9 +2,14 @@ import type { TableCell } from "mdast";
 import { inlineMarkdown, mermaidBlocks, parseMarkdown, section, tableRows } from "./markdown.ts";
 import type { ModuleEntry } from "./types.ts";
 
+const moduleSection = "モジュール";
+
+/** The id of the module table, as a section's first table is named (see site/choices.ts sectionTables). */
+export const moduleTableId = `README.md#${moduleSection}`;
+
 /** The rows of the module table (section 「モジュール」) of the specification's README. */
 export function moduleEntries(readme: string): ModuleEntry[] {
-  const nodes = section(parseMarkdown(readme), "モジュール");
+  const nodes = section(parseMarkdown(readme), moduleSection);
   if (!nodes) throw new Error("README.md: no section 「モジュール」");
   return tableRows(nodes).map(([name, role, spec]) => ({
     name: name ? inlineMarkdown(name.children).trim() : "",

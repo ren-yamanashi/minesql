@@ -2,7 +2,8 @@
 # state diagrams, the bands of the byte tables, the frame of the site around the pages, and the button of the color
 # scheme (it shows the scheme it switches to), and the button of the sidebar (named by what it does). Then the words a
 # screen reader reads in place of what is drawn: what the playback shows at a step, the names of the drawings, and the
-# elements and lines of the diagrams and the flowcharts. Last, the tables the reader picks a row of, the classes of the
+# elements and lines of the diagrams and the flowcharts. Last, the tables the reader picks a row of, the tables whose
+# rows the reader keeps by words, the classes of the
 # class diagrams, the interval diagrams, the drawings of links, the list of references and of the pages of the
 # reference documents, the scenarios played step by step, the band diagrams of models/, the elements the reader
 # chooses to see their sections side by side, and the matrices. `{name}` is replaced with a value.
@@ -48,6 +49,7 @@ states:
 flows:
   heading: Flows
   hint: Play to light the steps in order. In a sequence diagram, each message moves from its sender to its receiver. At a branch, choose where to go.
+  across: Contents
 layouts:
   heading: Byte layouts
   hint: Hover over a field to see its meaning. Click a field marked ▸ to move to its layout.
@@ -63,6 +65,7 @@ chrome:
   diagram: "Diagram of {title}"
   pages: Pages
   modules: Modules
+  across: Across the specification
   skip: Skip to the page
   title: "{page} | MineSQL Spec"
   child: "Open the page of {title} ▸"
@@ -102,6 +105,10 @@ choices:
   table: Table
   result: "Row {n} applies: {result}"
   clear: Clear
+tables:
+  filter: Show only the rows that hold these words
+  kept: "{kept} of {total} rows hold the words."
+  none: No row holds the words.
 classes:
   class: class
   described: "{name}: {description}"

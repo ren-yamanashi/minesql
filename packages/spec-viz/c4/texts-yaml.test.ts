@@ -168,6 +168,29 @@ describe("parseTexts", () => {
     expect(result).toEqual({ elements: {}, relations: {}, ranges: { "m/r.md": "条件が作る区間" } });
   });
 
+  it("reads the ids of the tables shown as written by their title, and the sections shown as written", () => {
+    // GIVEN: input(string)
+    const yaml: string = ["tables:", "  エラーの表: [e/e.md#接続, e/e.md#認証]", "prose: [i.md#目的]"].join("\n");
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual({
+      elements: {},
+      relations: {},
+      tables: { エラーの表: ["e/e.md#接続", "e/e.md#認証"] },
+      prose: ["i.md#目的"],
+    });
+  });
+
+  it("throws when the tables of a title or prose is not a list", () => {
+    // WHEN
+    // THEN
+    expect(() => parseTexts("tables:\n  表: e/e.md#接続", "test.yaml")).toThrow("test.yaml tables 表: not a list");
+    expect(() => parseTexts("prose: i.md#目的", "test.yaml")).toThrow("test.yaml prose: not a list");
+  });
+
   it("reads how each state diagram is drawn, and each further view's own texts, by their ids", () => {
     // GIVEN: input(string)
     const yaml: string = [

@@ -28,6 +28,18 @@ describe("documentGroups", () => {
     expect(result).toEqual([{ documents: ["002_m/a.md", "002_m/reference/a_spec.md"] }]);
   });
 
+  it("reads the documents of a page of a document at the root, not those of a directory", () => {
+    // GIVEN
+    const root = specRoot({ "glossary.md": "# G\n", "ideology.md": "# I\n" });
+    const module = { slug: "glossary", entry: {}, documents: ["glossary.md"] } as ModuleSpec;
+
+    // WHEN
+    const result = documentGroups(root, module);
+
+    // THEN
+    expect(result).toEqual([{ documents: ["glossary.md"] }]);
+  });
+
   it("reads each of the storage engine's parts in a group of its own, with the documents of extra under the part", () => {
     // GIVEN
     const root = specRoot({

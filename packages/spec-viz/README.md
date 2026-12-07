@@ -281,6 +281,46 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - The build fails when a document of `children` is not under the module's directory or is shown by another page, when two pages take the same path, when a reference document has `after` or another document has none, when texts that name `children` are of no page, and when a file under `texts/<module>/` is the texts of no child page.
 - `compare` in `texts/` lays a section out in two columns, under its items that start with the titles of the columns (`MySQL での仕様` and `MineSQL 特有の仕様` unless `columns` says), or as `rows` says. It leaves out the parts `coverage` reads as shown by the drawings and the items shown below a drawing. With `element`, the section is shown below the page's diagram when the reader chooses that element.
 
+### Pages of the documents across the specification
+
+- The documents no module's directory holds have pages of their own, listed in the sidebar after the modules under their own heading: a directory at the root of the specification the module table names no module in (`errors/`) is the page `/<directory>`, which shows its documents (README.md aside), and a Markdown file at the root other than README.md (`glossary.md`) is the page `/<file without .md>`. Each page is titled with the title of its first document and draws no diagram of the parts.
+- Such a page is written as a module's page is: its texts are `texts/<slug>.yaml`, its models are `models/<slug>/<name>.md`, and `coverage`, `children` (a directory's page only, for the documents of the directories under it) and the drawings of `texts/` and of `models/` work on it as on a module's page.
+
+  ```yaml
+  # texts/errors.yaml: the page /errors/reference/errors-spec, with its texts in
+  # texts/errors/reference/errors-spec.yaml
+  children:
+    reference/errors-spec:
+      document: reference/errors_spec.md
+      title: エラーの一覧の参照資料
+  ```
+
+- The build fails when a directory has no document, or such a page takes the path of a module or of another page.
+
+### Tables and sections shown as written
+
+- `tables` in `texts/` shows tables of the page's documents as written, each under the heading of its section, under one title with a box above them: the words typed in it keep the rows that hold them all (a letter of another width or case counts as the same letter). A table is named by its id (`<section id>`, `<section id> 2` for the second table of a section); the drawing is placed at its first table and takes that table's id.
+
+  ```yaml
+  tables:
+    エラーの一覧の表: # the title
+      - errors/errors.md#接続と capability
+      - errors/errors.md#認証
+  ```
+
+- `prose` in `texts/` shows sections as the specification writes them, each under its heading, its `####` subsections included. `coverage` names such a section by its own id in `drawn`, and every part of the section counts as shown.
+
+  ```yaml
+  prose:
+    - ideology.md#目的とスコープ
+  coverage:
+    sections:
+      ideology.md#目的とスコープ:
+        drawn: [ideology.md#目的とスコープ]
+  ```
+
+- The build fails when a title has no table, a table or a section is not of the page's documents, a table is named twice, or a section of `prose` has a mermaid diagram (drawn among the page's diagrams, not as text).
+
 ### Which diagram shows each section
 
 - `coverage` in `texts/<module>.yaml` names, for each section of the specification (`<document path>#<heading>`, for `##` and `###` headings with text), how the site shows it. `drawn` and `models` may go together; `by` and `references` stand alone:
@@ -288,7 +328,8 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   - `models`: the files under `models/` drawn from the section
   - `by`: the sections whose diagrams show it, for a section that sums up others
   - `references: true`: the list of links at the end of the page, drawn for each document in `finished`
-- A section is made of parts: list items (nested ones too), paragraphs, `####` headings, tables and diagrams. A table or a diagram is shown when `drawn` names it (a flowchart also when `drawn` names a view). Any other part is shown when the page shows its text (a note below a diagram, the line above a table, a limit of an interval diagram, a label of a line of a drawing of links, a link of the references, a description of a class or of a node of a tree), or when `read` names it as one the diagrams show.
+- A section is made of parts: list items (nested ones too), paragraphs, `####` headings, tables and diagrams. A table or a diagram is shown when `drawn` names it (a flowchart also when `drawn` names a view), and every part of a section shown as written (`prose`) when `drawn` names the section. Any other part is shown when the page shows its text (a note below a diagram, the line above a table, a limit of an interval diagram, a label of a line of a drawing of links, a link of the references, a description of a class or of a node of a tree), or when `read` names it as one the diagrams show.
+- The overview's `coverage` (`texts/index.yaml`) names the sections of the specification's README.md: its diagram draws the flowchart of 全体像 (`drawn: [index]`) and the module table, whose rows are its elements (`drawn: [README.md#モジュール]`).
 - `read` and `later` name parts by their first words, which must match one part of the section. `later` lists the parts that the site does not show yet; `later: true`, standing alone, leaves the whole section for later, counted as a section without a way.
 - `finished` lists the documents whose every section is shown. The build and the tests fail when such a document has a section without a way, or a part neither shown nor in `later`, and when `coverage` names a section the specification does not have or an empty list.
 - `vp run coverage [<module directory>]` counts the sections with and without a way and their parts shown, left for later and not assigned, and lists the sections without a way and the parts left for later or not assigned.

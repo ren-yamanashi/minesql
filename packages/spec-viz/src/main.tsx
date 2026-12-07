@@ -20,6 +20,7 @@ import "./styles/stage.css";
 import "./styles/relation.css";
 import "./styles/class-diagrams.css";
 import "./styles/choices.css";
+import "./styles/spec-texts.css";
 import "./styles/details.css";
 import "./styles/intervals.css";
 import "./styles/links.css";

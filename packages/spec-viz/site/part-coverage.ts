@@ -21,7 +21,8 @@ function draws({ id, kind }: { id: string; kind: DrawingKind }, part: SectionPar
 /**
  * Sorts the parts of the section by how the page shows them. A table or a diagram is shown when `drawn` names a drawing
  * of its id and kind (a flowchart also when `drawn` names a view), any other part when the page takes its text
- * (`page.texts`) or `read` names it as one the drawings show. `later` names the parts the page does not show yet.
+ * (`page.texts`) or `read` names it as one the drawings show, and every part when `drawn` names the section shown as
+ * written. `later` names the parts the page does not show yet.
  */
 export function partWays(section: CoverageSection, shown: SectionCoverage, page: PageDrawings, at: string): PartWays {
   const parts = sectionParts(section);
@@ -42,14 +43,18 @@ export function partWays(section: CoverageSection, shown: SectionCoverage, page:
     return kind === undefined ? [] : [{ id, kind }];
   });
   for (const { id, kind } of drawn) {
-    // An interval diagram is drawn from the items of the section with its id, not from a table or a diagram.
-    const own = kind === "interval" ? id === section.id : parts.some((part) => draws({ id, kind }, part));
+    // An interval diagram is drawn from the items of the section with its id, not from a table or a diagram, and a
+    // section shown as written has its id too.
+    const whole = kind === "interval" || kind === "prose";
+    const own = whole ? id === section.id : parts.some((part) => draws({ id, kind }, part));
     if (!own) errors.push(`${at}: ${id} is not drawn from this section`);
   }
+  const written = drawn.some((drawing) => drawing.kind === "prose" && drawing.id === section.id);
   const isShown = (part: SectionPart) =>
-    part.kind === "table" || part.kind === "diagram"
+    written ||
+    (part.kind === "table" || part.kind === "diagram"
       ? drawn.some((drawing) => draws(drawing, part))
-      : read.has(part) || page.texts.has(part.text);
+      : read.has(part) || page.texts.has(part.text));
   return {
     shown: parts.filter(isShown),
     later: parts.filter((part) => !isShown(part) && later.has(part)),

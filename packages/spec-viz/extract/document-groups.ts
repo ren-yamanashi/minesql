@@ -15,9 +15,10 @@ export interface DocumentGroup {
 /**
  * The documents of the module's flow groups: the documents of the module's directory, or of each part's directory for
  * the storage engine, then the documents of `extra` under that directory (those of the directories under it, which
- * a child page shows), each in the given order.
+ * a child page shows), each in the given order. A page of a document at the root reads its `documents`.
  */
 export function documentGroups(specRoot: string, module: ModuleSpec, extra: string[] = []): DocumentGroup[] {
+  if (module.documents) return [{ documents: module.documents }];
   const dir = module.entry.dir;
   if (!dir) return [];
   const dirs: { part?: string; dir: string }[] =

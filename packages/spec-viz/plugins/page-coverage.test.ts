@@ -113,6 +113,48 @@ describe("pageDrawings", () => {
   });
 });
 
+describe("pageDrawings of the tables and the sections shown as written", () => {
+  it("collects each table of a drawing of tables, a section shown as written, and the tables the diagram draws", () => {
+    // GIVEN
+    const table = { heading: "", header: [], rows: [] };
+    const written: SitePage = {
+      path: "/e",
+      viewId: "e",
+      title: "E",
+      drawnTables: ["README.md#モジュール"],
+      flows: [
+        {
+          flows: [],
+          specTables: [
+            {
+              id: "e/e.md#接続",
+              title: "表",
+              at: 0,
+              tables: [
+                { ...table, id: "e/e.md#接続" },
+                { ...table, id: "e/e.md#認証" },
+              ],
+            },
+          ],
+          prose: [{ id: "i.md#目的", title: "目的", at: 0, nodes: [] }],
+        },
+      ],
+    };
+
+    // WHEN
+    const result = pageDrawings(written, []);
+
+    // THEN
+    expect([...result.drawn]).toEqual([
+      ["e", "view"],
+      ["e/e.md#接続", "table"],
+      ["e/e.md#認証", "table"],
+      ["i.md#目的", "prose"],
+      ["README.md#モジュール", "table"],
+    ]);
+  });
+});
+
 describe("pageCoverageErrors", () => {
   it("finds an id that names two of the page's drawings, and notes of a diagram the page does not draw", () => {
     // GIVEN

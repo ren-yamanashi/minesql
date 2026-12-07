@@ -35,6 +35,8 @@ const keys = [
   "compare",
   "matrices",
   "formulas",
+  "tables",
+  "prose",
 ];
 
 /**
@@ -80,9 +82,11 @@ export function parseTexts(yaml: string, where: string): PageTexts {
 }
 
 function drawingParts(document: Record<string, unknown>, where: string): Partial<PageTexts> {
-  const { children, badges, compare, matrices, bands, formulas } = document;
+  const { children, badges, compare, matrices, bands, formulas, tables, prose } = document;
   return {
     ...(children === undefined ? {} : { children: childTexts(children, `${where} children`) }),
+    ...(tables === undefined ? {} : { tables: wordLists(tables, `${where} tables`) }),
+    ...(prose === undefined ? {} : { prose: textList(prose, `${where} prose`) }),
     ...(badges === undefined ? {} : { badges: badgeTexts(badges, `${where} badges`) }),
     ...(compare === undefined ? {} : { compare: compareTexts(compare, `${where} compare`) }),
     ...(matrices === undefined ? {} : { matrices: matrixTexts(matrices, `${where} matrices`) }),

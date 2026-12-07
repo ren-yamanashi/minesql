@@ -21,6 +21,8 @@ interface ProcessFlowsProps {
   navigate: (path: string) => void;
   /** The page's drawings, and those a cell of a section laid side by side holds. */
   held: HeldDrawings;
+  /** The heading of the drawings and its hint, in place of those of the flows; no hint when `hint` is left out. */
+  heading?: { heading: string; hint?: string } | undefined;
 }
 
 /**
@@ -30,10 +32,11 @@ interface ProcessFlowsProps {
  * pages it leads to, grouped by the storage engine's parts. The scenarios of models/ are played in the same order. The
  * envelopes of the sequence diagrams open the page's byte tables.
  */
-export function ProcessFlows({ groups, main, layouts, links, navigate, held }: ProcessFlowsProps) {
+export function ProcessFlows({ groups, main, layouts, links, navigate, held, heading }: ProcessFlowsProps) {
   const shared = { tables: layouts.flatMap((group) => group.tables), links, navigate, held };
+  const head = heading ?? texts.flows;
   return (
-    <Section className="flows" heading={texts.flows.heading} hint={texts.flows.hint}>
+    <Section className="flows" heading={head.heading} headingClassName="section-heading" hint={head.hint}>
       {main ? (
         <>
           <Section className="flow-stage flow-stage-main" heading={main.heading} headingClassName="flow-stage-heading">
