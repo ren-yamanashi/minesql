@@ -21,9 +21,11 @@ relations:
   server.session.executor -> server.engine.bd.x: ロック読み取りで行ロックを取る
   server.session.optimizer -> server.engine.bd.st: 行数、キー値の種類数、範囲の行数の見積もりを読む
   ext_s2 -> server.engine.bd.x: 開始、コミット、ロールバックを指示する
-  ext_d -> server.engine.bd.t: テーブル本体を作る・変える・消す、変更の方式を問う
+  ext_d -> server.engine.bd.t: "テーブル本体を作る・変える・\n消す、変更の方式を問う"
   ext_d -> server.engine.bd.dl: コミット後に再生を指示する
   ext_a2 -> server.engine.bd.st: 統計を計算し直す
+titles:
+  server.engine.bd.x: "トランザクション\n(行ロック、Read View、\nundo ログ)"
 classes:
   storage/boundary/components.md:
     title: 構成要素の関連
@@ -49,16 +51,17 @@ classes:
       - MySQL での仕様
 flows:
   storage/boundary/definitions-and-rows.md: 定義と行の受け渡し
-  storage/boundary/mrr.md: MRR
   storage/boundary/reads.md: 読み取りの 2 種類
   storage/boundary/statistics.md: 統計の出どころ
   storage/boundary/table-body.md: テーブル本体の作成と置き場所
   storage/boundary/two-kinds.md: サーバーが呼ぶ 2 種類の操作
 sequences:
+  storage/boundary/statement.md: ステートメントの実行 (テーブルを開いてから閉じるまで)
   storage/boundary/full-scan.md: 全件走査
   storage/boundary/range-scan.md: インデックスの検索と範囲走査
   storage/boundary/sampling.md: サンプリングの読み取り
   storage/boundary/auto-increment.md: AUTO_INCREMENT の予約と挿入
+  storage/boundary/mrr.md: MRR
   011_storage/001_boundary/storage_boundary.md#起動とリカバリ: 起動とリカバリ
 # The counter the storage engine keeps, on its card from the message that moves it.
 badges:
@@ -87,6 +90,11 @@ matrices:
     marks: {}
   storage/boundary/read-views.md:
     title: Consistent Read の Read View を作る時点
+    groups: {}
+    values: {}
+    marks: {}
+  storage/boundary/visible.md:
+    title: サーバーから見えるもの
     groups: {}
     values: {}
     marks: {}
@@ -127,6 +135,7 @@ notes:
     - 欲しい数は、複数行の
     - 行の数が分からないときは
     - 予約した値を使い切るまで
+    - 予約は、テーブルのミューテックスを
     - "`次のカウンタ = "
     - "現在のカウンタ: 予約の前の"
     - "開始値と増分: サーバーが渡す値で"
@@ -138,8 +147,6 @@ notes:
     - 次のカウンタ = ⌊(5 − 1) / 1⌋
     - カウンタの保ち方と、起動後の初めの値は
   storage/boundary/transaction-states.md:
-    - サーバーはステートメントの始めと終わりを
-    - ストレージエンジンはその間の操作を
     - サーバーは、ステートメントが最初にテーブルを使うときに
     - "`autocommit` が有効なら"
     - サーバーの指示は、トランザクション全体の
@@ -156,7 +163,6 @@ notes:
     - サーバーはコミットの後に DDL ログの再生を指示し
   storage/boundary/two-kinds.md:
     - MySQL はストレージエンジンを差し替えられる構造を持つ
-    - サーバーから見えるのは次の構成要素だけで
   011_storage/001_boundary/storage_boundary.md#起動とリカバリ:
     - クラッシュリカバリと背景でのロールバックの仕組みは
     - DDL ログの再生の中身は
@@ -219,8 +225,11 @@ coverage:
       models:
         - storage/boundary/components.md
         - storage/boundary/transaction-states.md
-      # The view shows the elements with these descriptions, and the class diagram the counter and what each has.
+        - storage/boundary/visible.md
+      # The view shows the elements with these descriptions, the class diagram the counter and what each has, and the
+      # table of what the server sees the paragraph above the list.
       read:
+        - サーバーから見えるのは次の構成要素だけで
         - "開いたテーブル:"
         - "トランザクション:"
         - 状態 (未開始 / 進行中)
@@ -241,6 +250,7 @@ coverage:
     011_storage/001_boundary/storage_boundary.md#開いたテーブル:
       models:
         - storage/boundary/components.md
+        - storage/boundary/statement.md
         - storage/boundary/full-scan.md
         - storage/boundary/range-scan.md
     011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作:
@@ -277,7 +287,6 @@ coverage:
         - サーバーは、値の予約をストレージエンジンに要求してから
         - 要求するのは、AUTO_INCREMENT のカラムが
         - ストレージエンジンは、テーブルのカウンタを
-        - 予約は、テーブルのミューテックスを
         - カウンタの値を、開始値と増分の並びに
         - 予約した最後の値の次の値に
         - "仮定: 現在のカウンタは 5"

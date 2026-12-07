@@ -1,7 +1,6 @@
 ---
 from:
   - 011_storage/001_boundary/storage_boundary.md#サーバーとストレージエンジンの境界
-  - 011_storage/001_boundary/storage_boundary.md#構成要素
 ---
 
 ```mermaid
