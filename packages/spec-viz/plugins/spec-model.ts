@@ -13,12 +13,12 @@ import { moduleTables } from "../extract/module-tables.ts";
 import { moduleTableId } from "../extract/overview.ts";
 import { specData } from "../extract/spec-data.ts";
 import { childPages, withChildViews } from "../site/children.ts";
-import { pageLayouts } from "../site/layouts.ts";
+import { pageLayouts, withTablePages } from "../site/layouts.ts";
 import { pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
 import { documentPages } from "./page-claims.ts";
-import { moduleDocumentPaths, pageScopes, scopedTables } from "./page-scopes.ts";
+import { moduleDocumentPaths, pageScopes, scopedTables, withoutParts } from "./page-scopes.ts";
 import { relationModules, relationSlugs, withRelations } from "./relation-pages.ts";
 import { readTexts, textsDir } from "./texts-files.ts";
 
@@ -61,19 +61,18 @@ export async function writeModel(): Promise<SitePage[]> {
   const sections = specSections(specRoot);
   const related = await withRelations(generated, spec, specRoot, models, children, sections);
   const { model, held } = related;
-  const scopes = pageScopes(modules, children).map((scope) =>
+  const mainFlows = Object.fromEntries(
+    Object.entries(texts).flatMap(([page, { mainFlow }]) => (mainFlow ? [[page, mainFlow.id]] : [])),
+  );
+  const scopes = pageScopes(modules, children, mainFlows).map((scope) =>
     relations.includes(scope.module) ? { ...scope, held } : scope,
   );
   const layouts = new Map(
-    scopes.map(({ id, module, shows, held: drawn }) => [
-      id,
-      pageLayouts(
-        scopedTables(moduleTables(specRoot, module), shows, drawn),
-        texts[id]?.layouts,
-        id,
-        texts[id]?.undrawn,
-      ),
-    ]),
+    scopes.map(({ id, module, shows, parts, held: drawn }) => {
+      const tables = scopedTables(moduleTables(specRoot, module), shows, drawn);
+      const groups = pageLayouts(parts ? tables : withoutParts(tables), texts[id]?.layouts, id, texts[id]?.undrawn);
+      return [id, groups];
+    }),
   );
   const borrow = (id: string) =>
     [...layouts.values()].flatMap((groups) => groups.flatMap((group) => group.tables)).find((table) => table.id === id);
@@ -107,7 +106,7 @@ export async function writeModel(): Promise<SitePage[]> {
   const first = modulePages.findIndex((page) => page.across);
   const acrossPages = first === -1 ? [] : modulePages.slice(first);
   const inModules = first === -1 ? modulePages : modulePages.slice(0, first);
-  return [...withRelationPages(inModules, relationPages, spec.entries), ...acrossPages];
+  return withTablePages([...withRelationPages(inModules, relationPages, spec.entries), ...acrossPages]);
 }
 
 /**

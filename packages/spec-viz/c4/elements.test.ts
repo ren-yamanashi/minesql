@@ -92,5 +92,20 @@ describe("ElementRegistry", () => {
       // THEN
       expect(result.fqn).toBe("n1_a");
     });
+
+    it("tells elements apart by the name given in place of the title compared without its note", () => {
+      const registry = new ElementRegistry();
+      const first = registry.ensure(undefined, "server", { kind: "system", title: "サーバー" });
+
+      // GIVEN: input(Omit<C4Element, "fqn">)
+      const init: Omit<C4Element, "fqn"> = { kind: "external", title: "サーバー (DDL の SQL コマンド)" };
+
+      // WHEN
+      const result = registry.ensure(undefined, "ext_v", init, init.title);
+
+      // THEN
+      expect(result).not.toBe(first);
+      expect(result.fqn).toBe("ext_v");
+    });
   });
 });

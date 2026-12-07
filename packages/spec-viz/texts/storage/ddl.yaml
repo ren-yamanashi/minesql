@@ -1,0 +1,36 @@
+# The page of the part DDL under the storage engine's page. The elements this file does not give are drawn with the
+# texts of texts/storage.yaml.
+elements:
+  server.engine.dd.dl: minesql スキーマの隠しテーブルで、戻せない操作の記録を 1 行に 1 件持つ
+  server.engine.dd.rl: INPLACE の間に他のトランザクションが行った変更の記録
+  server.engine.dd.sf: 走査で集めたエントリーを、並べ替えのために書くファイル
+  server.engine.dd.cp: COPY の中間テーブルへの挿入で、undo ログと行ロックを省くことを表す
+  ext_tx2: ""
+  ext_sv: ""
+relations:
+  ext_tx2 -> server.engine.dd.rl: INPLACE の間の変更を書く
+  server.engine.dd.sf -> server.engine.bt: 並べ替えたエントリーを一括ロードする
+  server.engine.dd.rl -> server.engine.bt: 構築の後に適用する
+  ext_sv -> server.engine.dd.dl: コミットの後に再生を指示する
+  ext_sv -> server.engine.dd.cp: COPY の前に印を付ける
+layouts:
+  011_storage/009_ddl/ddl.md#1:
+    title: 行ログの記録
+    fields:
+      種類: 0x41 挿入、0x42 更新、0x43 削除 (作り直し)、0x61 挿入、0x62 削除 (インデックスの作成)
+      トランザクション ID: インデックスの作成の挿入だけが持つ
+      主キーの長さの部分の大きさ: 作り直しの削除と、主キーの定義が変わるときの更新だけが持つ
+      主キー: 同じく、上の表の主キーを直列化したもの
+      長さの部分の大きさ: 0x80 未満は 1 バイト、以上は 0x80 を立てた 2 バイト
+      レコード: 長さの配列と NULL ビットマップの後に、カラムの値を並べたもの
+sequences:
+  011_storage/009_ddl/ddl.md#INPLACE: INPLACE
+coverage:
+  finished: []
+  sections:
+    011_storage/009_ddl/ddl.md#構成要素:
+      drawn:
+        - storage_11
+    011_storage/009_ddl/ddl.md#INPLACE:
+      drawn:
+        - 011_storage/009_ddl/ddl.md#INPLACE

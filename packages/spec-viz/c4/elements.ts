@@ -21,9 +21,17 @@ export class ElementRegistry {
   readonly #byKey = new Map<string, C4Element>();
   readonly #fqns = new Set<string>();
 
-  /** The element of that name under the parent, added with `init` if there is none. */
-  ensure(parent: string | undefined, preferredId: string, init: Omit<C4Element, "fqn">): C4Element {
-    const key = `${parent ?? ""}\u0000${comparableName(init.title)}`;
+  /**
+   * The element of that name under the parent, added with `init` if there is none. The name is the title compared by
+   * comparableName, unless `name` is given.
+   */
+  ensure(
+    parent: string | undefined,
+    preferredId: string,
+    init: Omit<C4Element, "fqn">,
+    name = comparableName(init.title),
+  ): C4Element {
+    const key = `${parent ?? ""}\u0000${name}`;
     const existing = this.#byKey.get(key);
     if (existing) return existing;
     const element = { ...init, fqn: this.#freeFqn(parent, preferredId) };

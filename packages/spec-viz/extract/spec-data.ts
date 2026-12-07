@@ -75,8 +75,9 @@ export function moduleDocuments(dir: string): string[] {
 }
 
 /**
- * The storage engine's parts and the diagrams of their relations (the first one as the module's diagram). Throws,
- * listing every mismatch, when a diagram draws a vertex that is not a listed part or a listed part is in no diagram.
+ * The storage engine's parts and the diagrams of their relations (the first one as the module's diagram), then the
+ * diagram of the 構成要素 section of each part's documents, each drawing the inside of its part. Throws, listing every
+ * mismatch, when a diagram of the relations draws a vertex that is not a listed part or a listed part is in none.
  */
 async function storage(
   specRoot: string,
@@ -91,7 +92,23 @@ async function storage(
   if (errors.length > 0) {
     throw new Error(`${storageDir}/README.md: the diagrams do not match the parts:\n${errors.join("\n")}`);
   }
-  const [first, ...more] = diagrams;
+  const [first, ...relations] = diagrams;
+  const more = [...relations];
+  for (const part of parts) {
+    const dir = `${storageDir}/${part.dir}`;
+    for (const document of moduleDocuments(join(specRoot, dir))) {
+      const markdown = read(join(specRoot, dir, document));
+      const components = componentSection(markdown);
+      if (!components?.mermaid) continue;
+      more.push({
+        title: documentTitle(markdown) ?? document,
+        flowchart: await parseFlowchart(components.mermaid),
+        parts: components.parts,
+        document: `${dir}/${document}`,
+        part: part.name,
+      });
+    }
+  }
   return {
     sources: [`${storageDir}/README.md`, ...parts.map((part) => `${storageDir}/${part.dir}/README.md`)],
     parts: parts.map((part) => {

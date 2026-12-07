@@ -1,0 +1,88 @@
+# The page of the part テーブルスペースとページ under the storage engine's page. The elements this file does not give
+# are drawn with the texts of texts/storage.yaml.
+elements:
+  server.engine.pg.ts: データファイル 1 つに対応し、ID、種類、ページ数、フラグ (共有かどうか) を持つ
+  server.engine.pg.x: 連続するページのまとまりで、テーブルスペースが空きを管理する単位
+  server.engine.pg.s: テーブルスペースの中でまとまって伸びる領域
+  server.engine.pg.p: 固定長の読み書きの単位
+  ext_d: ""
+relations:
+  server.engine.pg.ts -> server.engine.pg.x: 空きをリストで持つ
+  server.engine.pg.ts -> server.engine.pg.s: ID を振る
+  server.engine.pg.s -> server.engine.pg.x: 専有する
+  server.engine.pg.s -> server.engine.pg.p: frag ページとして持つ
+  server.engine.pg.x -> server.engine.pg.p: 連続するページを束ねる
+  server.engine.bt -> server.engine.pg.s: ページを要求し、解放する
+  server.engine.bp -> server.engine.pg.p: 読み書きする
+  ext_d -> server.engine.pg.ts: 作る、消す
+layouts:
+  011_storage/002_page/tablespace_page.md#1:
+    title: ディクショナリヘッダー
+    fields:
+      行 ID: 次に振る行 ID の基
+      テーブル ID: 最後に振ったテーブル ID
+      インデックス ID: 最後に振ったインデックス ID
+      最大のテーブルスペース ID: 最後に振ったテーブルスペース ID
+      未使用: 0 を書く
+      旧形式の欄: 旧形式のディクショナリが使った欄 (新しく作るときは書かない)
+      segment header: ディクショナリヘッダーのページを持つ segment
+  011_storage/002_page/tablespace_page.md#2:
+    title: FSP ヘッダー
+    fields:
+      テーブルスペース ID: このテーブルスペースの ID
+      未使用: 0 を書く
+      ページ数: ファイルのページ数
+      フリーリミット: extent 記述子を初期化した範囲の端のページ番号
+      フラグ: 下の表のビット
+      frag の使用中ページ数: FREE_FRAG の extent で使用中のページ数
+      FREE リスト: base node
+      FREE_FRAG リスト: base node
+      FULL_FRAG リスト: base node
+      次の segment ID: 次に振る segment ID
+      満杯の inode ページのリスト: base node
+      空きのある inode ページのリスト: base node
+  011_storage/002_page/tablespace_page.md#3:
+    title: extent 記述子
+    fields:
+      segment ID: 専有する segment の ID (専有していなければ 0)
+      リストの node: 同じリストの前後の extent 記述子のアドレス
+      状態: 下の状態の値
+      ビットマップ: ページごとに 2 ビット (64 ページで 128 ビット)
+  011_storage/002_page/tablespace_page.md#4:
+    title: segment header
+    fields:
+      テーブルスペース ID: inode があるテーブルスペースの ID
+      ページ番号: inode があるページの番号
+      オフセット: inode のページ内の位置
+  011_storage/002_page/tablespace_page.md#5:
+    title: inode
+    fields:
+      segment ID: segment の ID (0 なら未使用の inode)
+      NOT_FULL の使用中ページ数: NOT_FULL の extent で使用中のページ数
+      FREE リスト: 全ページが空きの専有 extent の base node
+      NOT_FULL リスト: 一部が使用中の専有 extent の base node
+      FULL リスト: 全ページが使用中の専有 extent の base node
+      マジックナンバー: "97937874"
+      frag ページの配列: 4 バイトのページ番号が 32 個 (空きは全ビット 1)
+  011_storage/002_page/tablespace_page.md#6:
+    title: ヘッダー
+    fields:
+      チェックサム: crc32 の値
+      ページ番号: テーブルスペースの中のページ番号
+      前のページ番号: 同じレベルの前のページ (先頭のページではサーバーのバージョン)
+      次のページ番号: 同じレベルの次のページ (先頭のページではテーブルスペース形式のバージョン)
+      Page LSN: ページを最後に変えた mini-transaction の終了 LSN
+      ページ型: 下のページ型の値
+      フラッシュ LSN: システムテーブルスペースの先頭のページだけが使う (ほかのページは 0)
+      テーブルスペース ID: このページがあるテーブルスペースの ID
+  011_storage/002_page/tablespace_page.md#7:
+    title: トレーラー
+    fields:
+      チェックサム: ヘッダーのチェックサムと同じ値
+      Page LSN の下位: ヘッダーの Page LSN の下位 4 バイト
+coverage:
+  finished: []
+  sections:
+    011_storage/002_page/tablespace_page.md#構成要素:
+      drawn:
+        - storage_4

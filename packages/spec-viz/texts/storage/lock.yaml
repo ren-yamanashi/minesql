@@ -1,0 +1,43 @@
+# The page of the part ロック under the storage engine's page. The elements this file does not give are drawn with the
+# texts of texts/storage.yaml.
+elements:
+  server.engine.lk.lt: 行ロックを、ページ ID をキーにしたハッシュで持つ表
+  server.engine.lk.rl: 1 つのトランザクションが 1 つのページに持つロックを表すオブジェクト
+  server.engine.lk.il: レコードのトランザクション ID が表すロックで、ロックテーブルには載らない
+  server.engine.lk.q: 同じレコードの行ロックを、付与済みと待っているものを合わせて並べたもの
+  server.engine.lk.sl: ロックを待つスレッドの登録先で、待ち始めた時刻と待ちの上限を持つ
+  server.engine.lk.w: 待っているトランザクションごとの付与の優先度を表す値
+  server.engine.lk.th: 待ちの上限の確認、デッドロックの検出、重みの計算をする 1 本
+  ext_ac: ""
+  ext_bt3: ""
+  ext_tx: ""
+relations:
+  server.engine.lk.lt -> server.engine.lk.rl: ページ ID で引く
+  server.engine.lk.rl -> server.engine.lk.q: 同じレコードの分が並ぶ
+  server.engine.lk.il -> server.engine.lk.rl: 他のトランザクションが触ると変わる
+  server.engine.lk.th -> server.engine.lk.sl: 上限を越えた待ちを打ち切る
+  server.engine.lk.th -> server.engine.lk.w: 計算して公開する
+  server.engine.lk.w -> server.engine.lk.q: 付与の順序を決める
+  ext_ac -> server.engine.lk.lt: ロックを要求する
+  ext_bt3 -> server.engine.lk.lt: ロックの付け替えと継承を要求する
+  ext_tx -> server.engine.lk.lt: ロックを解放する
+flows:
+  011_storage/007_lock/lock.md#行ロックの要求: 行ロックの要求
+  011_storage/007_lock/lock.md#挿入: 挿入
+sequences:
+  011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出: ロック待ちとデッドロックの検出
+coverage:
+  finished: []
+  sections:
+    011_storage/007_lock/lock.md#構成要素:
+      drawn:
+        - storage_9
+    011_storage/007_lock/lock.md#行ロックの要求:
+      drawn:
+        - 011_storage/007_lock/lock.md#行ロックの要求
+    011_storage/007_lock/lock.md#挿入:
+      drawn:
+        - 011_storage/007_lock/lock.md#挿入
+    011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出:
+      drawn:
+        - 011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出

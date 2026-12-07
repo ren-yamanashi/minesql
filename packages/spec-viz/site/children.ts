@@ -17,7 +17,10 @@ export interface ChildPage {
   /** The document, relative to docs/specification. */
   document: string;
   title: string;
-  /** The drawing of the page above after which that page links to this one; none for a reference document. */
+  /**
+   * The drawing of the page above after which that page links to this one; none for a reference document and for the
+   * page an element of the module's diagram opens.
+   */
   after?: string;
   /** A document of a `reference/` directory, linked to at the end of the page above. */
   reference: boolean;
@@ -31,7 +34,8 @@ export interface ChildPage {
  * is relative to the directory of the document of the page above, the module's directory for a module's page. Throws,
  * listing every mismatch: texts of no page naming children, a document that is not one of the module's documents, a
  * document two pages show, a path two pages take, and a reference document with a drawing to be linked to after, or
- * another document without one.
+ * another document without one. The page of a document that draws the inside of a part of the module, under the
+ * module's page, has none: the element of the part on the module's diagram opens it.
  */
 export function childPages(
   modules: ModuleSpec[],
@@ -48,23 +52,27 @@ export function childPages(
       const document = posix.normalize(posix.join(dir, child.document));
       const id = `${parent}/${name}`;
       const reference = child.document.split("/")[0] === "reference";
+      const index = (module.moreFlowcharts ?? []).findIndex((more) => more.document === document);
+      // The element of the part on the module's diagram opens the page of the inside of the part.
+      const opened = parent === module.slug && module.moreFlowcharts?.[index]?.part !== undefined;
       const error = !(documents[module.slug] ?? []).includes(document)
         ? `${child.document} is not a document of the module`
         : shown.has(document)
           ? `${child.document} is shown by another page`
           : pages.some((page) => page.id === id)
             ? `another page has the path /${id}`
-            : reference === (child.after !== undefined)
-              ? reference
-                ? "a reference document is linked to at the end of the page above, not after a drawing"
-                : "after is missing"
-              : undefined;
+            : reference && child.after !== undefined
+              ? "a reference document is linked to at the end of the page above, not after a drawing"
+              : opened && child.after !== undefined
+                ? "the element of the part on the module's diagram opens the page, not a link after a drawing"
+                : !reference && !opened && child.after === undefined
+                  ? "after is missing"
+                  : undefined;
       if (error) {
         errors.push(`${where}: ${error}`);
         continue;
       }
       shown.add(document);
-      const index = (module.moreFlowcharts ?? []).findIndex((more) => more.document === document);
       pages.push({
         module: module.slug,
         id,

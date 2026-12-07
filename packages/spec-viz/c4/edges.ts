@@ -7,7 +7,8 @@ import type { C4Relation } from "./types.ts";
  * The relations a flowchart draws between the elements its vertices and subgraphs stand for (`fqnOf`), titled by the
  * arrows' labels. C4 has no decisions: a decision's incoming arrow and each of its outgoing arrows become one relation
  * from the element before the decision to the element after it, titled by the outgoing arrow's label. The ids are
- * numbered after the `earlier` relations of the same page.
+ * numbered after the `earlier` relations of the same page. An arrow from an element to itself is left out with a
+ * warning.
  */
 export function relations(
   flowchart: Flowchart,
@@ -23,6 +24,10 @@ export function relations(
     const source = fqnOf(from);
     const target = fqnOf(to);
     if (nested(source, target)) throw new Error(`a relation between ${source} and ${target}, one inside the other`);
+    if (source === target) {
+      console.warn(`${tag}: the relation of ${source} to itself is not drawn (LikeC4 has none): ${title ?? ""}`);
+      return;
+    }
     result.push({
       id: relationId(source, target, [...earlier, ...result]),
       source,

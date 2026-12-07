@@ -1,0 +1,36 @@
+# The page of the part サーバーから見た境界 under the storage engine's page. The elements this file does not give are
+# drawn with the texts of texts/storage.yaml. The sequence diagram of ステートメントの実行 is the main flow of the storage
+# engine's page.
+elements:
+  server.engine.bd.t: 開いているテーブルの内部形式と、走査の現在位置を持つ (テーブルを開いた内部セッションごとに 1 つ)
+  server.engine.bd.x: 内部セッションごとに 1 つ
+  server.engine.bd.st: テーブルごとの行数と、インデックスごとのキー値の種類数 (ストレージエンジンが永続統計としてシステムテーブルに保存する)
+  server.engine.bd.dl: 進行中の DDL の、トランザクションで戻せない操作の記録
+  server.session.prepare: SQL コマンドを実行の前に検査し、名前や型などを解決する
+  server.session.executor: 実行計画に沿ってクエリを実行する
+  server.session.optimizer: ステートメントの実行計画を立てる
+  ext_s2: |-
+    受け取ったステートメントを SQL パーサーで解析し、プリペアしてから実行する。
+    また、その実行に必要なセッションの状態を保持する
+  ext_d: ""
+  ext_a2: ""
+relations:
+  server.session.prepare -> server.engine.bd.t: 定義を渡して開く
+  server.session.executor -> server.engine.bd.t: 走査・検索し、行を読み書きする
+  server.session.executor -> server.engine.bd.x: ロック読み取りで行ロックを取る
+  server.session.optimizer -> server.engine.bd.st: 行数、キー値の種類数、範囲の行数の見積もりを読む
+  ext_s2 -> server.engine.bd.x: 開始、コミット、ロールバックを指示する
+  ext_d -> server.engine.bd.t: テーブル本体を作る・変える・消す、変更の方式を問う
+  ext_d -> server.engine.bd.dl: コミット後に再生を指示する
+  ext_a2 -> server.engine.bd.st: 統計を計算し直す
+sequences:
+  011_storage/001_boundary/storage_boundary.md#起動とリカバリ: 起動とリカバリ
+coverage:
+  finished: []
+  sections:
+    011_storage/001_boundary/storage_boundary.md#構成要素:
+      drawn:
+        - storage_3
+    011_storage/001_boundary/storage_boundary.md#起動とリカバリ:
+      drawn:
+        - 011_storage/001_boundary/storage_boundary.md#起動とリカバリ

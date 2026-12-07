@@ -10,8 +10,10 @@ export interface LayoutField {
   /** The size in bytes when the table gives it as a number; the size of a field without one is a text (`可変`). */
   bytes?: number;
   meaning: string;
-  /** The table of the page the field opens. */
+  /** The table the field opens. */
   opens?: string;
+  /** The path of the page that has the table the field opens, when it is not the field's page (see withTablePages). */
+  opensPage?: string;
 }
 
 export interface LayoutTable {
@@ -45,10 +47,10 @@ export function generatedTableTexts(groups: TableGroup[]): Record<string, TableT
 
 /**
  * The page's byte tables with the page's texts, without the groups that have no table to draw. A field opens the
- * table right below it when its meaning says `下の表`, the table named the same as the field, or the table its texts
- * say. Throws, listing every mismatch, when the texts lack a table or a field of the specification or have one it does
- * not have, or open a table the page does not have; and when a table that cannot be drawn is not in `undrawn`, or a
- * table in `undrawn` can be drawn or is not in the specification.
+ * table right below it when its meaning says `下の表`, the table of the page named the same as the field, or the table
+ * its texts say, which may be of another page (see withTablePages). Throws, listing every mismatch, when the texts lack
+ * a table or a field of the specification or have one it does not have; and when a table that cannot be drawn is not
+ * in `undrawn`, or a table in `undrawn` can be drawn or is not in the specification.
  */
 export function pageLayouts(
   groups: TableGroup[],
@@ -99,6 +101,34 @@ function opened(table: ByteTable, name: string, meaning: string, tables: ByteTab
   return named.length === 1 ? named[0]?.id : undefined;
 }
 
+/**
+ * The pages with each field that opens a table of another page given that page's path (`opensPage`). Throws, listing
+ * every one, when a field opens a table that no page has.
+ */
+export function withTablePages<T extends { path: string; layouts?: LayoutGroup[] }>(pages: T[]): T[] {
+  const tablesOf = (page: T) => (page.layouts ?? []).flatMap((group) => group.tables);
+  const pageOf = new Map(pages.flatMap((page) => tablesOf(page).map((table) => [table.id, page.path] as const)));
+  const errors: string[] = [];
+  const linked = pages.map((page) => {
+    if (!page.layouts) return page;
+    const own = new Set(tablesOf(page).map((table) => table.id));
+    const link = (table: LayoutTable, field: LayoutField): LayoutField => {
+      if (field.opens === undefined || own.has(field.opens)) return field;
+      const path = pageOf.get(field.opens);
+      if (path === undefined)
+        errors.push(`${page.path} ${table.id}: ${field.name} opens ${field.opens}, which no page has`);
+      return path === undefined ? field : { ...field, opensPage: path };
+    };
+    const layouts = page.layouts.map((group) => ({
+      ...group,
+      tables: group.tables.map((table) => ({ ...table, fields: table.fields.map((field) => link(table, field)) })),
+    }));
+    return { ...page, layouts };
+  });
+  if (errors.length > 0) throw new Error(`the byte tables open tables that no page has:\n${errors.join("\n")}`);
+  return linked;
+}
+
 function layoutErrors(tables: ByteTable[], texts: Record<string, TableTexts>, where: string): string[] {
   const ids = tables.map((table) => table.id);
   return [
@@ -114,12 +144,9 @@ function layoutErrors(tables: ByteTable[], texts: Record<string, TableTexts>, wh
         ...Object.keys(text.fields)
           .filter((name) => !names.includes(name))
           .map((name) => `${where} ${table.id}: ${name} is not in the specification`),
-        ...Object.entries(text.opens ?? {}).flatMap(([name, target]) => [
-          ...(names.includes(name) ? [] : [`${where} ${table.id}: opens ${name}, which is not in the specification`]),
-          ...(ids.includes(target)
-            ? []
-            : [`${where} ${table.id}: ${name} opens ${target}, which the page does not have`]),
-        ]),
+        ...Object.keys(text.opens ?? {})
+          .filter((name) => !names.includes(name))
+          .map((name) => `${where} ${table.id}: opens ${name}, which is not in the specification`),
       ];
     }),
   ];

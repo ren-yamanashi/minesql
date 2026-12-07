@@ -79,6 +79,8 @@ export interface TitledFlowchart {
   parts?: Part[];
   /** The document the diagram is in, relative to docs/specification, when it is one of a module's documents. */
   document?: string;
+  /** The storage engine's part whose inside the diagram draws (the 構成要素 diagram of a document of the part). */
+  part?: string;
 }
 
 export interface SpecData {

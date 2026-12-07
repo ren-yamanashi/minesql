@@ -28,7 +28,7 @@ import { type DocumentPage, moduleClaims } from "./page-claims.ts";
 import { pageCoverageErrors } from "./page-coverage.ts";
 import { borrowedSources, detailDrawings } from "./page-details.ts";
 import { moduleDrawings, withDrawings } from "./page-drawings.ts";
-import { documentOf, type PageScope, scopedFlows, scopedTables } from "./page-scopes.ts";
+import { documentOf, type PageScope, scopedFlows, scopedTables, withoutParts } from "./page-scopes.ts";
 
 /** The diagrams the site writes: `models/<module>/<file>.md`. */
 export const modelsDir = resolve(fileURLToPath(new URL(".", import.meta.url)), "../models");
@@ -90,15 +90,15 @@ export async function modulePageParts(
   borrow: (id: string) => LayoutTable | undefined = () => undefined,
   pageOf: (document: string) => DocumentPage | undefined = () => undefined,
 ): Promise<ModulePageParts> {
-  const { id, module, shows, children, held } = scope;
+  const { id, module, shows, draws, children, held } = scope;
   const own = models.filter(
     (candidate) =>
       candidate.module === module.slug && shows(documentOf(candidate.from[0] ?? "")) && !held?.has(candidate.id),
   );
-  const read = scopedFlows(await moduleFlows(specRoot, module, children), shows, held);
+  const read = scopedFlows(await moduleFlows(specRoot, module, children), draws, held);
   const added = await withModelFlows(read, own, specRoot, module, children);
   if (added.errors.length > 0) throw new Error(`the models cannot be drawn:\n${added.errors.join("\n")}`);
-  const { groups } = added;
+  const groups = scope.parts ? added.groups : withoutParts(added.groups);
   for (const [kind, unread] of [
     ["flows", groups.flatMap((group) => group.unread)],
     ["sequences", groups.flatMap((group) => group.unreadSequences)],

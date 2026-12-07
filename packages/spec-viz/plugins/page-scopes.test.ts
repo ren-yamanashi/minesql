@@ -6,7 +6,7 @@ import type { TableGroup } from "../extract/module-tables.ts";
 import type { FlowGroup } from "../extract/process-flows.ts";
 import type { ModuleSpec } from "../extract/types.ts";
 import type { ChildPage } from "../site/children.ts";
-import { documentOf, moduleDocumentPaths, pageScopes, scopedFlows, scopedTables } from "./page-scopes.ts";
+import { documentOf, moduleDocumentPaths, pageScopes, scopedFlows, scopedTables, withoutParts } from "./page-scopes.ts";
 
 const module = { slug: "conn" } as ModuleSpec;
 const other = { slug: "acl" } as ModuleSpec;
@@ -75,6 +75,67 @@ describe("pageScopes", () => {
       ["acl", true, true],
     ]);
   });
+
+  it("lets each page draw the diagrams of the documents it shows, and groups by part on the module's page only", () => {
+    // WHEN
+    const result = pageScopes([module], [child]);
+
+    // THEN
+    expect(
+      result.map(({ id, draws, parts }) => [
+        id,
+        draws("002_conn/handler.md#流れ"),
+        draws("002_conn/auth.md#流れ"),
+        parts,
+      ]),
+    ).toEqual([
+      ["conn", true, false, true],
+      ["conn/auth", false, true, false],
+    ]);
+  });
+
+  it("lets a page draw its main flow from the document of a page below it, which that page then does not draw", () => {
+    // GIVEN
+    const mainFlows = { conn: "002_conn/auth.md#流れ" };
+
+    // WHEN
+    const result = pageScopes([module], [child], mainFlows);
+
+    // THEN
+    expect(
+      result.map(({ id, draws }) => [id, draws("002_conn/auth.md#流れ"), draws("002_conn/auth.md#ほかの流れ")]),
+    ).toEqual([
+      ["conn", true, false],
+      ["conn/auth", false, true],
+    ]);
+  });
+
+  it("does not let a page draw a main flow of the document of a page that is not below it", () => {
+    // GIVEN
+    const mainFlows = { "conn/auth": "002_conn/handler.md#流れ" };
+
+    // WHEN
+    const result = pageScopes([module], [child], mainFlows);
+
+    // THEN
+    expect(result.map(({ id, draws }) => [id, draws("002_conn/handler.md#流れ")])).toEqual([
+      ["conn", true],
+      ["conn/auth", false],
+    ]);
+  });
+});
+
+describe("withoutParts", () => {
+  it("removes the part of each group and keeps the rest", () => {
+    // GIVEN
+    const groups = [{ part: "p", tables: [] }, { tables: [] }];
+
+    // WHEN
+    const result = withoutParts(groups);
+
+    // THEN
+    expect(result).toEqual([{ tables: [] }, { tables: [] }]);
+  });
 });
 
 describe("documentOf", () => {
@@ -110,8 +171,9 @@ describe("scopedTables and scopedFlows", () => {
     expect(result).toEqual([{ tables: [{ id: "002_conn/auth.md#1", title: "a", fields: [] }], unread: [] }]);
   });
 
-  it("keeps the diagrams of the documents the page shows, without the groups left with none", () => {
+  it("keeps the diagrams the page draws, without the groups left with none", () => {
     // GIVEN
+    const draws = (drawing: string) => drawing === "002_conn/auth.md#流れ";
     const group: FlowGroup = {
       flows: [],
       unread: [{ id: "002_conn/handler.md#流れ", reason: "x" }],
@@ -122,7 +184,7 @@ describe("scopedTables and scopedFlows", () => {
     };
 
     // WHEN
-    const result = scopedFlows([group, { ...group, unreadSequences: [] }], shows);
+    const result = scopedFlows([group, { ...group, unreadSequences: [] }], draws);
 
     // THEN
     expect(result).toEqual([{ ...group, unread: [] }]);
@@ -151,9 +213,10 @@ describe("scopedTables and scopedFlows", () => {
       unreadStates: [],
     };
     const held = new Set(["002_conn/auth.md#1", "002_conn/auth.md#流れ"]);
+    const draws = (drawing: string) => shows(documentOf(drawing));
 
     // WHEN
-    const result = { tables: scopedTables(tables, shows, held), flows: scopedFlows([group], shows, held) };
+    const result = { tables: scopedTables(tables, shows, held), flows: scopedFlows([group], draws, held) };
 
     // THEN
     expect(result).toEqual({

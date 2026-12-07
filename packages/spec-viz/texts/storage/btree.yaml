@@ -1,0 +1,80 @@
+# The page of the part B+Tree under the storage engine's page. The elements this file does not give are drawn with the
+# texts of texts/storage.yaml.
+elements:
+  server.engine.bt.ix: 1 つの B+Tree で、クラスタ化インデックスとセカンダリインデックスの 2 種類がある
+  server.engine.bt.nd: B+Tree の 1 ノードで、1 ページを使う
+  server.engine.bt.rc: ノードに置いた行またはノードポインタの物理形式
+  server.engine.bt.cu: 1 つの操作の間だけ存在する、ノード上のレコードの位置
+  server.engine.bt.pc: mini-transaction をまたいで、走査の位置を保つカーソル
+  ext_ot: ""
+  ext_pu: ""
+  ext_dd: ""
+  ext_st: ""
+relations:
+  server.engine.bt.ix -> server.engine.bt.nd: ルートノードを持つ
+  server.engine.bt.nd -> server.engine.bt.rc: 持つ
+  server.engine.bt.rc -> server.engine.bt.nd: ノードポインタが子ノードを指す
+  server.engine.bt.cu -> server.engine.bt.rc: 指す
+  server.engine.bt.pc -> server.engine.bt.cu: 持つ
+  ext_ot -> server.engine.bt.cu: ""
+  ext_ot -> server.engine.bt.pc: ""
+  ext_pu -> server.engine.bt.cu: ""
+  ext_dd -> server.engine.bt.ix: ""
+  ext_st -> server.engine.bt.nd: ""
+layouts:
+  011_storage/004_btree/btree.md#1:
+    title: ページの配置
+    fields:
+      ファイルヘッダー: どのページにもある共通のヘッダー
+      ページヘッダー: 下の表の欄
+      infimum: レコードヘッダー 5 バイトと、`infimum` と 0x00 の 8 バイト
+      supremum: レコードヘッダー 5 バイトと、`supremum` の 8 バイト
+      レコードの領域: 確保した順にレコードを積む (空き領域の先頭の手前まで)
+      空き領域: レコードの領域とページディレクトリの間
+      ページディレクトリ: トレーラーの直前から先頭方向へ伸びる
+      トレーラー: どのページにもある共通のトレーラー
+    opens:
+      ファイルヘッダー: 011_storage/002_page/tablespace_page.md#6
+      トレーラー: 011_storage/002_page/tablespace_page.md#7
+  011_storage/004_btree/btree.md#2:
+    title: ページヘッダー
+    fields:
+      スロット数: ページディレクトリのスロット数
+      空き領域の先頭: 次にレコードを積む位置のオフセット
+      確保済みのレコード数: 下位 15 ビットに数 (infimum と supremum、削除済みを含む)、最上位ビットに 1 を置く
+      削除で空いたレコードのリストの先頭: リストの先頭のレコードのオフセット (なければ 0)
+      削除済みの合計バイト数: 削除で空いたレコードの大きさの合計
+      最後の挿入位置: 最後に挿入したレコードのオフセット (レコードを消すと 0 に戻す)
+      挿入の方向: 1 は左、2 は右、5 は方向なし
+      同じ方向の挿入数: 同じ方向に続いた挿入の数
+      レコード数: infimum と supremum を除いたレコードの数
+      最大のトランザクション ID: セカンダリインデックスのリーフノードだけが書く
+      レベル: リーフノードが 0
+      インデックス ID: このノードを持つインデックスの ID
+      リーフ用の segment ヘッダー: ルートノードだけが持つ
+      ブランチ用の segment ヘッダー: ルートノードだけが持つ
+undrawn:
+  011_storage/004_btree/btree.md#3: 列が「欄 / 位置 / 大きさ / 意味」で、大きさがビット単位のため
+flows:
+  011_storage/004_btree/btree.md#検索: 検索
+  011_storage/004_btree/btree.md#挿入と分割: 挿入と分割
+  011_storage/004_btree/btree.md#更新: 更新
+  011_storage/004_btree/btree.md#削除マークと物理削除: 削除マークと物理削除
+coverage:
+  finished: []
+  sections:
+    011_storage/004_btree/btree.md#構成要素:
+      drawn:
+        - storage_6
+    011_storage/004_btree/btree.md#検索:
+      drawn:
+        - 011_storage/004_btree/btree.md#検索
+    011_storage/004_btree/btree.md#挿入と分割:
+      drawn:
+        - 011_storage/004_btree/btree.md#挿入と分割
+    011_storage/004_btree/btree.md#更新:
+      drawn:
+        - 011_storage/004_btree/btree.md#更新
+    011_storage/004_btree/btree.md#削除マークと物理削除:
+      drawn:
+        - 011_storage/004_btree/btree.md#削除マークと物理削除

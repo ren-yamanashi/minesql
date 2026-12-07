@@ -1,0 +1,90 @@
+# The page of the part redo ログ under the storage engine's page. The elements this file does not give are drawn with
+# the texts of texts/storage.yaml.
+elements:
+  server.engine.rd.mtr: ページを変える 1 つの操作の単位で、ロールバックの概念を持たない
+  server.engine.rd.rec: ページ 1 つへの 1 つの操作の記録
+  server.engine.rd.lb: mini-transaction が redo ログレコードを書くメモリの領域
+  server.engine.rd.lf: redo ログを持つファイルの並び
+  server.engine.rd.cp: その LSN より前の変更が、すべてディスクのページに書き込み済みであることを示す位置
+  server.engine.rd.th: 書き込み、同期、書き込みの通知、同期の通知、チェックポイント、ファイルの管理の 6 本
+  ext_bt: ""
+  ext_is: ""
+  ext_rc: ""
+relations:
+  server.engine.rd.mtr -> server.engine.rd.rec: 溜めてコミットで書く
+  server.engine.rd.rec -> server.engine.rd.lb: LSN の順に並ぶ
+  server.engine.rd.th -> server.engine.rd.lb: 書き込みと同期をする
+  server.engine.rd.th -> server.engine.rd.lf: ファイルを作り、使い直す
+  server.engine.rd.lb -> server.engine.rd.lf: ログブロックとして書かれる
+  server.engine.rd.cp -> server.engine.rd.lf: ファイルヘッダーに記録される
+  ext_bt -> server.engine.rd.mtr: ページを変える
+  server.engine.bp -> server.engine.rd.cp: フラッシュリストの末尾の LSN を渡す
+  ext_is -> server.engine.rd.lb: LSN までの同期を待つ
+  ext_rc -> server.engine.rd.lf: チェックポイントの LSN から読む
+layouts:
+  011_storage/005_redo/redo_log.md#1:
+    title: 先頭
+    fields:
+      型: 型の値 (redo ログレコードが 1 つだけの mini-transaction では 0x80 を OR する)
+      テーブルスペース ID: 変えたページのテーブルスペース ID
+      ページ番号: 変えたページのページ番号
+  011_storage/005_redo/redo_log.md#2:
+    title: インデックスの情報
+    fields:
+      形式の版: "1"
+      フラグ: 0x01 は COMPACT 以降のレコード形式、0x02 は行バージョンあり、0x04 は 8.0.29 より前の INSTANT ADD のカラムあり
+      フィールドの数: インデックスのフィールドの数 (行バージョンがあれば、削除したカラムを含めた数)
+      INSTANT ADD の前のフィールドの数: 8.0.29 より前の INSTANT ADD で使う欄 (フラグの 0x04 が立つときだけ置く)
+      ユニークなフィールドの数: 下の規則で決まる数
+      フィールドごとの長さ: 下の規則で決まる値
+      行バージョンの情報: フラグの 0x02 が立つときだけ置く
+  011_storage/005_redo/redo_log.md#3:
+    title: システムカラムの値
+    fields:
+      トランザクション ID の位置: クラスタ化インデックスの中のトランザクション ID のフィールドの位置
+      ロールバックポインタ: 書くロールバックポインタ
+      トランザクション ID: 書くトランザクション ID
+  011_storage/005_redo/redo_log.md#4:
+    title: 挿入の中身
+    fields:
+      カーソルのレコードの位置: 挿入する位置の直前のレコード (短い挿入の形では置かない)
+      末尾の長さと印: 2 × 末尾の長さ に、下の 3 つの欄を置くなら 1 を足した値
+      情報ビット: 挿入したレコードの情報ビットと種類 (印が 1 のときだけ置く)
+      原点までの長さ: 挿入したレコードの可変部分とレコードヘッダーの長さ (印が 1 のときだけ置く)
+      一致した長さ: カーソルのレコードと一致した先頭のバイト数 (印が 1 のときだけ置く)
+      末尾: 挿入したレコードの、一致した長さより後ろのバイト
+  011_storage/005_redo/redo_log.md#5:
+    title: 更新の中身
+    fields:
+      情報ビット: 更新後のレコードの情報ビット
+      フィールドの数: 続くフィールドの数
+      フィールドの番号: インデックスの中のフィールドの位置 (フィールドごとに置く)
+      長さ: 新しい値の長さ (フィールドごとに置く)
+      値: 新しい値 (フィールドごとに置く)
+  011_storage/005_redo/redo_log.md#7:
+    title: ログブロック
+    fields:
+      ブロック番号: 1 + (ログブロックの先頭の LSN / 512 mod 2^30)
+      データの長さ: ヘッダーを含めて書いたバイト数 (満ちたログブロックは 512)
+      最初の mini-transaction の位置: このログブロックで最初に始まる mini-transaction の redo ログレコードの位置 (なければ 0)
+      エポック番号: 1 + (ログブロックの先頭の LSN / 512 / 2^30)
+      データ部: redo ログレコードのバイト
+      チェックサム: ログブロックの先頭から 508 バイトの CRC-32C
+undrawn:
+  011_storage/005_redo/redo_log.md#6: フラグ (48 から 4 バイト) の終わりの 52 と、次のチェックサムの始まりの 508 の間の欄が表にないため
+flows:
+  011_storage/005_redo/redo_log.md#空きの確認とチェックポイント: 空きの確認とチェックポイント
+sequences:
+  011_storage/005_redo/redo_log.md#mini-transaction のコミット: mini-transaction のコミット
+coverage:
+  finished: []
+  sections:
+    011_storage/005_redo/redo_log.md#構成要素:
+      drawn:
+        - storage_7
+    011_storage/005_redo/redo_log.md#mini-transaction のコミット:
+      drawn:
+        - 011_storage/005_redo/redo_log.md#mini-transaction のコミット
+    011_storage/005_redo/redo_log.md#空きの確認とチェックポイント:
+      drawn:
+        - 011_storage/005_redo/redo_log.md#空きの確認とチェックポイント

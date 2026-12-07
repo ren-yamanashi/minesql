@@ -126,8 +126,30 @@ describe("specData", () => {
     // THEN
     const storage = moduleOf(result.modules, "storage");
     expect(storage?.flowchart?.edges).toHaveLength(19);
-    expect(storage?.moreFlowcharts?.map((more) => more.title)).toEqual(["起動・リカバリと DDL"]);
+    expect(storage?.moreFlowcharts?.[0]?.title).toBe("起動・リカバリと DDL");
+    expect(storage?.moreFlowcharts?.[0]?.part).toBeUndefined();
     expect(storage?.moreFlowcharts?.[0]?.flowchart.edges).toHaveLength(10);
+  });
+
+  it("takes the diagram of the 構成要素 section of each part's document after them, each drawing the inside of its part", async () => {
+    // WHEN
+    const result = await specData(specRoot);
+
+    // THEN
+    const parts = (moduleOf(result.modules, "storage")?.moreFlowcharts ?? []).slice(1);
+    expect(parts.map(({ part, document }) => [part, document])).toEqual([
+      ["サーバーから見た境界", "011_storage/001_boundary/storage_boundary.md"],
+      ["テーブルスペースとページ", "011_storage/002_page/tablespace_page.md"],
+      ["バッファプール", "011_storage/003_buffer/buffer_pool.md"],
+      ["B+Tree", "011_storage/004_btree/btree.md"],
+      ["redo ログ", "011_storage/005_redo/redo_log.md"],
+      ["undo ログと MVCC", "011_storage/006_undo/undo_log.md"],
+      ["ロック", "011_storage/007_lock/lock.md"],
+      ["トランザクション", "011_storage/008_transaction/transaction.md"],
+      ["DDL", "011_storage/009_ddl/ddl.md"],
+      ["起動とクラッシュリカバリ", "011_storage/010_recovery/recovery.md"],
+    ]);
+    expect(parts[2]?.parts?.map((part) => part.name)).toContain("ページクリーナー");
   });
 
   it("takes every description from the module's documents", async () => {
