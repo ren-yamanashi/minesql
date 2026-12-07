@@ -12,8 +12,18 @@ band:
       cells:
         - { name: "0x80", size: 1, kind: extern }
         - { name: "0x40", size: 1, kind: more, text: 立つときだけ、型の後ろに付加の印を置く }
-        - { name: 更新の情報 × 16, size: 2, kind: info, text: "1: どのインデックスのキーのカラムも変えない、2: どのカラムの長さも変えない" }
-        - { name: 下位 4 ビット, size: 4, kind: kind, text: 11 は挿入、12 は既存の行の更新、13 は削除マークつきの行の更新、14 は削除マーク }
+        - {
+            name: 更新の情報 × 16,
+            size: 2,
+            kind: info,
+            text: "1: どのインデックスのキーのカラムも変えない、2: どのカラムの長さも変えない",
+          }
+        - {
+            name: 下位 4 ビット,
+            size: 4,
+            kind: kind,
+            text: 11 は挿入、12 は既存の行の更新、13 は削除マークつきの行の更新、14 は削除マーク,
+          }
   kinds:
     extern:
       name: ページ外のカラムを変えたかの印
