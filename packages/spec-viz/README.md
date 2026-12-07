@@ -354,8 +354,8 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 ### Pages of the documents across the specification
 
-- The documents no module's directory holds have pages of their own, listed in the sidebar after the modules under their own heading: a directory at the root of the specification the module table names no module in (`errors/`) is the page `/<directory>`, which shows its documents (README.md aside), and a Markdown file at the root other than README.md (`glossary.md`) is the page `/<file without .md>`. Each page is titled with the title of its first document and draws no diagram of the parts.
-- The site does not show the documents of `unshownDocuments` (`extract/coverage-sections.ts`): `ideology.md` records why the specification is what it is, which a reader of MineSQL's specification does not need. They have no page and are not counted by `vp run coverage`; a table of support may still name a line of one as its source.
+- The documents no module's directory holds have pages of their own, listed in the sidebar after the modules under their own heading: a directory at the root of the specification the module table names no module in (`errors/`) is the page `/<directory>`, which shows its documents (README.md aside), and a Markdown file at the root other than README.md is the page `/<file without .md>`. Each page is titled with the title of its first document and draws no diagram of the parts.
+- The site does not show the documents of `unshownDocuments` (`extract/coverage-sections.ts`): `glossary.md` lists the terms the specification is written in and `ideology.md` records why the specification is what it is, which a reader of MineSQL's specification does not need. They have no page and are not counted by `vp run coverage`; a table of support may still name a line of one as its source.
 - Such a page is written as a module's page is: its texts are `texts/<slug>.yaml`, its models are `models/<slug>/<name>.md`, and `coverage`, `children` (a directory's page only, for the documents of the directories under it) and the drawings of `texts/` and of `models/` work on it as on a module's page.
 
   ```yaml

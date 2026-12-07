@@ -48,6 +48,7 @@ describe("specDocuments", () => {
     const root = mkdtempSync(join(tmpdir(), "spec-"));
     mkdirSync(join(root, "002_connection", "reference"), { recursive: true });
     writeFileSync(join(root, "README.md"), "");
+    writeFileSync(join(root, "glossary.md"), "");
     writeFileSync(join(root, "ideology.md"), "");
     writeFileSync(join(root, "002_connection", "a.md"), "");
     writeFileSync(join(root, "002_connection", "reference", "b.md"), "");

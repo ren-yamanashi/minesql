@@ -24,6 +24,7 @@ describe("acrossModules", () => {
     // GIVEN
     const root = specRoot({
       "README.md": "# 仕様\n",
+      "conventions.md": "# 書き方\n",
       "glossary.md": "# 用語集\n",
       "ideology.md": "# 仕様書の思想\n",
       "001_protocol/x.md": "# X\n",
@@ -37,19 +38,19 @@ describe("acrossModules", () => {
     // GIVEN: output(ModuleSpec[])
     const expected: ModuleSpec[] = [
       {
+        entry: { name: "書き方", description: "", dir: undefined },
+        slug: "conventions",
+        overviewId: "",
+        sources: ["conventions.md"],
+        parts: [],
+        documents: ["conventions.md"],
+      },
+      {
         entry: { name: "エラーの一覧", description: "", dir: "errors" },
         slug: "errors",
         overviewId: "",
         sources: ["errors/errors.md"],
         parts: [],
-      },
-      {
-        entry: { name: "用語集", description: "", dir: undefined },
-        slug: "glossary",
-        overviewId: "",
-        sources: ["glossary.md"],
-        parts: [],
-        documents: ["glossary.md"],
       },
     ];
 
