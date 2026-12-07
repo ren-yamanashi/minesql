@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import texts from "virtual:ui-texts";
 import { allSteps, type PageMessage, type PageNode, type PageStep } from "../../site/sequences.ts";
 import { Button } from "../ui/button.tsx";
@@ -25,6 +25,7 @@ interface StageRowsProps {
 /**
  * Every message and note of the diagram, a row each: still to come (faded), sent (kept), or the current one. The rows
  * of the branches not taken are left out: the steps off the path before its end, or all of them once no choice is left.
+ * The rows of a `loop` are framed under its label whether the walk has reached them or not.
  */
 export function StageRows({ nodes, shown, path, complete, centerOf, width, column, flies, onOpen }: StageRowsProps) {
   const reached = new Set(shown.map((visit) => visit.step));
@@ -32,28 +33,41 @@ export function StageRows({ nodes, shown, path, complete, centerOf, width, colum
   const steps = allSteps(nodes);
   const onPath = new Set(path.map((visit) => visit.step));
   const pathEnd = Math.max(-1, ...path.map((visit) => steps.indexOf(visit.step)));
-  return (
-    <ol className="stage-rows">
-      {steps.map((step, index) => {
-        if (!onPath.has(step) && (complete || index < pathEnd)) return null;
-        const state = step === current ? "current" : reached.has(step) ? "sent" : "upcoming";
-        const centers = step.kind === "message" ? [step.from, step.to].map(centerOf) : step.over.map(centerOf);
-        return (
-          <Row
-            key={index}
-            step={step}
-            state={state}
-            centers={centers}
-            width={width}
-            column={column}
-            flies={flies && state === "current"}
-            count={shown.length}
-            onOpen={onOpen}
-          />
-        );
-      })}
-    </ol>
-  );
+  const row = (step: PageStep): ReactNode[] => {
+    const index = steps.indexOf(step);
+    if (!onPath.has(step) && (complete || index < pathEnd)) return [];
+    const state = step === current ? "current" : reached.has(step) ? "sent" : "upcoming";
+    const centers = step.kind === "message" ? [step.from, step.to].map(centerOf) : step.over.map(centerOf);
+    return [
+      <Row
+        key={index}
+        step={step}
+        state={state}
+        centers={centers}
+        width={width}
+        column={column}
+        flies={flies && state === "current"}
+        count={shown.length}
+        onOpen={onOpen}
+      />,
+    ];
+  };
+  const rows = (children: PageNode[]): ReactNode[] =>
+    children.flatMap((node): ReactNode[] => {
+      if (node.kind !== "block") return row(node);
+      const inner = node.branches.flatMap((branch) => rows(branch.nodes));
+      if (node.block !== "loop" || inner.length === 0) return inner;
+      const first = allSteps([node])[0];
+      return [
+        <li className="stage-loop" key={`loop ${first ? steps.indexOf(first) : ""}`}>
+          <span className="stage-loop-label">
+            <span className="stage-frame-block">{node.block}</span> {node.branches[0]?.label}
+          </span>
+          <ol className="stage-loop-rows">{inner}</ol>
+        </li>,
+      ];
+    });
+  return <ol className="stage-rows">{rows(nodes)}</ol>;
 }
 
 interface RowProps {

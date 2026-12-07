@@ -16,8 +16,8 @@ elements:
   server.session.executor: 実行計画に沿ってクエリを実行する
 relations:
   ext_x2 -> server.session.optimizer.pl: AST を渡して実行計画を要求する
-  server.session.optimizer.pp -> server.session.optimizer.pl: 確定した並びとアクセス方法になる
-  server.session.optimizer.rt -> server.session.optimizer.pp: 範囲走査の候補と行数の見積もりを与える
+  server.session.optimizer.pp -> server.session.optimizer.pl: "確定した並びと\nアクセス方法になる"
+  server.session.optimizer.rt -> server.session.optimizer.pp: "範囲走査の候補と\n行数の見積もりを与える"
   server.session.optimizer.ku -> server.session.optimizer.pp: 等値検索の候補を与える
   server.session.optimizer.cm -> server.session.optimizer.pp: コストを見積もる式を与える
   server.session.parser.qb -> server.session.optimizer.rt: 条件と FROM の並びを読む
@@ -97,6 +97,9 @@ notes:
     - 定数テーブルを読んで得た値で
     - 結合順序を決めた後、定数テーブルの値を入れた条件が
     - 定数との比較で区間が空になったテーブルがあるときも
+    - 文法に含めない構文の最適化
+    - ロック読み取りの種類の決定
+    - 実行計画の表示 (EXPLAIN)
   009_optimizer/optimizer.md#結合順序の探索:
     - 既定の深さでは最後まで伸ばすので
   optimizer/join-extension.md:
@@ -151,7 +154,12 @@ notes:
     - 等しい値の伝播に入らないので
   optimizer/single-table.md:
     - 単一テーブルの UPDATE / DELETE は、結合順序の探索を通らず
+notesFrom:
+  009_optimizer/optimizer.md#SELECT の最適化:
+    - 009_optimizer/optimizer.md#担わないこと
 coverage:
+  finished:
+    - 009_optimizer/optimizer.md
   sections:
     009_optimizer/optimizer.md#担うこと:
       by:
@@ -178,6 +186,10 @@ coverage:
         - 実行計画に入るのは
       later:
         - 対象は、行数が 0 か 1 のテーブルと
+    009_optimizer/optimizer.md#担わないこと:
+      # The notes below the main flow show these items.
+      by:
+        - 009_optimizer/optimizer.md#SELECT の最適化
     009_optimizer/optimizer.md#構成要素:
       drawn:
         - optimizer
@@ -366,8 +378,20 @@ coverage:
         - コストの定数は固定値で
         - 一時テーブルの定数は
         - 以下の式は MySQL と MineSQL で同じ
-        # The formulas wait for the formulas with cases. Each item `例` and the items `例 (主キー以外)` and
-        # `仮定: 1 区間、500 行、`P(1) = 1.0`` are written more than once, and no words name one of them.
+        # The formulas wait for the formulas with cases.
+        - 例 @1
+        - 例 @2
+        - 例 @3
+        - 例 (主キー以外) @1
+        - "仮定: 1 区間、500 行、`P(1) = 1.0` @1"
+        - 例 (主キー以外) @2
+        - "仮定: 1 区間、500 行、`P(1) = 1.0` @2"
+        - 例 @7
+        - 例 @8
+        - 例 @9
+        - 例 @10
+        - 例 @11
+        - 例 @12
         - ページ読み取りのコスト
         - "`P(n) = n × r × 0.25"
         - "n: 読むページ数"
@@ -696,8 +720,7 @@ coverage:
         - 009_optimizer/optimizer.md#SELECT の最適化
     009_optimizer/optimizer.md#定数との比較の畳み込み:
       # The main flow draws the folding as a part of optimizing the condition of WHERE; the rules wait for a table the
-      # reader picks a row of, with the rows and the columns written on the site's side. The two items
-      # `` `=` は常に偽、`!=` は常に真にする `` are written twice, and no words name one of them.
+      # reader picks a row of, with the rows and the columns written on the site's side.
       by:
         - 009_optimizer/optimizer.md#SELECT の最適化
       later:
@@ -705,6 +728,8 @@ coverage:
         - INT の範囲は −2147483648 〜 2147483647
         - 以下はカラムを左に書いた比較の規則で
         - 定数が範囲の外なら
+        - "`=` は常に偽、`!=` は常に真にする @1"
+        - "`=` は常に偽、`!=` は常に真にする @2"
         - "`<` と `<=` は、定数が最大値より大きければ"
         - "`>` と `>=` は、定数が最大値より大きければ"
         - 定数が範囲の端に等しいとき
@@ -820,3 +845,5 @@ coverage:
       # The notes of the flowchart of ORDER BY show the first item and the decision it pairs with.
       later:
         - 最適化の設定 (探索の深さ、見積もりを要求する区間の数の上限、コストの定数)
+    009_optimizer/optimizer.md#参考資料:
+      references: true

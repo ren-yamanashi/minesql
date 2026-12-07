@@ -49,6 +49,24 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - Every diagram is read from the specification (`docs/specification/`): its module tables, mermaid diagrams and byte tables. The site does not add relations or descriptions of its own.
 - The build checks the pages against the specification and fails when they disagree, for example when a title in `texts/` names a diagram the specification does not have.
 - The words around the diagrams (headings, hints and diagram titles) are kept in YAML files under `texts/`, not in the components, so that the site can be translated later.
+- A flowchart of the specification is read from any `##` section of its document but 構成要素, with the ID `<document path>#<the heading right above it>`.
+- `notes` in `texts/` shows below a diagram the items of the sections it is drawn from, by their first words. `notesFrom` names, for a flowchart of the specification, other sections of its document whose items its notes may show too:
+
+  ```yaml
+  notesFrom:
+    009_optimizer/optimizer.md#SELECT の最適化:
+      - 009_optimizer/optimizer.md#担わないこと
+  ```
+
+- `breaks` in `texts/` breaks the label of a box of a flowchart of the specification where its words have `\n`, keyed by the flowchart's ID and the box's ID. The words are the label of the source with `\n` added (the source's `<br/>` left out); a line wider than the box still wraps.
+
+  ```yaml
+  breaks:
+    004_session/internal_session.md#処理の流れ:
+      EX: "SQL コマンドを実行する \n(行と実行ステータスは途中でデリゲートへ)"
+  ```
+
+- A `\n` in the title of an element or a frame, or in the label of a line of a view in `texts/`, breaks its line in the drawing; the text read out to screen readers reads it as one line. A line break of a paragraph of the specification (`\` at the end of a line) is a line break in notes and descriptions, and a line may break after a `_` of a name of code.
 
 ### Diagrams drawn from the text of the specification
 
@@ -402,11 +420,12 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   - `drawn`: the IDs of the views, diagrams or tables read from the section
   - `models`: the files under `models/` drawn from the section
   - `by`: the sections whose diagrams show it, for a section that sums up others
-  - `references: true`: the list of links at the end of the page, drawn for each document in `finished`
+  - `references: true`: the list of links at the end of the page, drawn for each document in `finished` and for each section with `references: true`
   - `claims: true`: the claims of the logical model with their sources (below)
 - A section is made of parts: list items (nested ones too), paragraphs, `####` headings, tables and diagrams. A table or a diagram is shown when `drawn` names it (a flowchart also when `drawn` names a view), and every part of a section shown as written (`prose`) when `drawn` names the section. Any other part is shown when the page shows its text (a note below a diagram, the line above a table, a limit of an interval diagram, a label of a line of a drawing of links, a link of the references, a claim or a line under it, a description of a class or of a node of a tree), or when `read` names it as one the diagrams show.
 - The overview's `coverage` (`texts/index.yaml`) names the sections of the specification's README.md: its diagram draws the flowchart of 全体像 (`drawn: [index]`) and the module table, whose rows are its elements (`drawn: [README.md#モジュール]`).
-- `read` and `later` name parts by their first words, which must match one part of the section. `later` lists the parts that the site does not show yet; `later: true`, standing alone, leaves the whole section for later, counted as a section without a way.
+- A table is named `<section ID>`, `<section ID> 2` and so on in the order written; in a section with a diagram above its first `####` heading, whose ID is also `<section ID>`, the tables are `<section ID> table`, `<section ID> table 2` and so on.
+- `read` and `later` name parts by their first words, which must match one part of the section. When two or more parts start with the same words, `<words> @<n>` names the n-th of them in the order written (`手順 @2`), and the words alone fail the build. `later` lists the parts that the site does not show yet, and may name a table or a diagram by its ID; `later: true`, standing alone, leaves the whole section for later, counted as a section without a way.
 - `finished` lists the documents whose every section is shown. The build and the tests fail when such a document has a section without a way, or a part neither shown nor in `later`, and when `coverage` names a section the specification does not have or an empty list.
 - `vp run coverage [<module directory>]` counts the sections with and without a way and their parts shown, left for later and not assigned, and lists the sections without a way and the parts left for later or not assigned.
 
@@ -441,7 +460,7 @@ The overview and the module pages zoom in step by step, using the abstractions o
 
 ### Flows and structure inside a module: UML
 
-- Sequence diagrams follow the UML sequence diagram: messages between participants, with `loop`, `alt` and `opt` blocks. The site plays them message by message.
+- Sequence diagrams follow the UML sequence diagram: messages between participants, with `loop`, `alt` and `opt` blocks. The site plays them message by message. The rows of a `loop` stay framed under its label before the play reaches them.
 - Class diagrams follow the UML class diagram and are read as conceptual models: composition (a part that lives inside its whole), generalization (kinds of one thing), dependency (such as a request and its response) and association.
 - Flowcharts show the steps of a process with decisions. The site plays them step by step.
 - State diagrams follow the UML state machine diagram: states and the transitions between them, labeled by the events that cause them. The reader chooses a transition from the current state, and the current state moves along it.

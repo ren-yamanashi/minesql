@@ -38,6 +38,12 @@ body {
   font-size: 15px;
   line-height: 1.7;
   letter-spacing: 0.02em;
+  /*
+   * Japanese text (the html is lang="ja") breaks between phrases, not between any two characters; a phrase longer than
+   * its line still breaks where it must. mermaid measures its labels in a box of the body, which inherits this too.
+   */
+  word-break: auto-phrase;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -59,4 +65,10 @@ a {
 code {
   font-family: var(--font-mono);
   font-size: 0.86em;
+}
+
+/* A column of a table widens to a name of code (the table scrolls when too wide) rather than breaking it after a `_`. */
+td wbr,
+th wbr {
+  display: none;
 }

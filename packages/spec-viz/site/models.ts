@@ -1,14 +1,10 @@
 import { moreViewId } from "../c4/module-view.ts";
 import type { ClassTexts } from "../c4/texts-yaml-drawings.ts";
 import type { C4View } from "../c4/types.ts";
-import {
-  itemStartingWith,
-  type SectionPart,
-  sectionItems,
-  sectionParts,
-  type SpecSections,
-} from "../extract/coverage-sections.ts";
+import { itemStartingWith, sectionItems, type SpecSections } from "../extract/coverage-sections.ts";
+import { oneStarting } from "../extract/first-words.ts";
 import type { ModelDiagram } from "../extract/models.ts";
+import { type SectionPart, sectionParts } from "../extract/section-parts.ts";
 import type { ModuleSpec } from "../extract/types.ts";
 import type { PageNote } from "./flows.ts";
 import { findSection } from "./section-coverage.ts";
@@ -132,10 +128,11 @@ function viewAfter(model: ModelDiagram, module: ModuleSpec): string | undefined 
 
 /**
  * The items and paragraphs shown below each diagram the texts' `notes` name, keyed by the diagram's id: those of the
- * sections it is drawn from (`sources`, a model's `from`, or the section a diagram of the specification is in) that
- * start with the words, each nested item below the last of them it is nested deeper than. Throws when a diagram is drawn from no
- * section, or words name no one item. Whether the page draws the diagram is checked with its coverage (see
- * page-coverage.ts).
+ * sections it is drawn from (`sources`, a model's `from`, or the section a diagram of the specification is in, with
+ * the other sections of its document `notesFrom` names) that start with the words, each nested item below the last of
+ * them it is nested deeper than. Throws when a diagram is drawn from no section, words name no one item, or `notesFrom`
+ * names a diagram without notes, a diagram not of the specification, or a section not of the diagram's document.
+ * Whether the page draws the diagram is checked with its coverage (see page-coverage.ts).
  */
 export function diagramNotes(
   notes: Record<string, string[]> | undefined,
@@ -143,22 +140,24 @@ export function diagramNotes(
   spec: SpecSections,
   where: string,
   sources: Record<string, string[]> = {},
+  notesFrom: Record<string, string[]> = {},
 ): Record<string, PageNote[]> {
-  const errors: string[] = [];
+  const errors = Object.keys(notesFrom)
+    .filter((id) => !notes?.[id])
+    .map((id) => `${where} notesFrom: ${id} has no notes`);
   const shown = Object.entries(notes ?? {}).map(([id, words]) => {
     const model = models.find((candidate) => candidate.id === id && candidate.kind !== "classDiagram");
     const own = sources[id] ?? model?.from;
     const from = own ?? [id, id.replace(/ \d+$/, "")].filter((section) => findSection(spec, section));
     if (from.length === 0) errors.push(`${where} notes: ${id} is drawn from no section`);
-    const items = from.slice(0, own ? undefined : 1).flatMap((id) => {
+    const others = notesFrom[id] ?? [];
+    errors.push(...otherSectionErrors(others, own ? undefined : from[0], spec, `${where} notesFrom ${id}`));
+    const items = [...from.slice(0, own ? undefined : 1), ...others].flatMap((id) => {
       const section = findSection(spec, id);
       if (!section) return [];
       return sectionParts(section).filter((part) => part.kind === "item" || part.kind === "paragraph");
     });
-    const found = words.map((first) => {
-      const starting = items.filter((item) => item.text.startsWith(first));
-      return starting.length === 1 ? starting[0] : undefined;
-    });
+    const found = words.map((first) => oneStarting(items, first, (item) => item.text, false));
     errors.push(
       ...words
         .filter((_, index) => !found[index])
@@ -168,6 +167,19 @@ export function diagramNotes(
   });
   if (errors.length > 0) throw new Error(`the texts do not match the models:\n${errors.join("\n")}`);
   return Object.fromEntries(shown);
+}
+
+/**
+ * Why the other sections `notesFrom` names for a diagram cannot give its notes: the diagram is not one of the
+ * specification (`section`, the section it is in, is undefined), or a section is not one of the same document.
+ */
+function otherSectionErrors(others: string[], section: string | undefined, spec: SpecSections, at: string): string[] {
+  if (others.length === 0) return [];
+  if (section === undefined) return [`${at}: not a diagram of the specification (a model names its sections in from)`];
+  const document = section.slice(0, section.indexOf("#"));
+  return others
+    .filter((other) => !findSection(spec, other) || !other.startsWith(`${document}#`))
+    .map((other) => `${at}: ${other} is not a section of ${document}`);
 }
 
 /** The parts as notes, each nested item under the last of the parts before it that it is nested deeper than. */

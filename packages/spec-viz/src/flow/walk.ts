@@ -54,10 +54,13 @@ export function litBy(path: Step[]): Lit {
   };
 }
 
-/** A label of the flowchart as one line of text (mermaid's line breaks `<br>` become spaces). */
+/**
+ * A label of the flowchart as one line of text: mermaid's line breaks `<br>` become spaces, and a run of the spaces
+ * HTML collapses becomes one. The other spaces (a no-break space, `U+2004`) stay as they are, as the drawing keeps them.
+ */
 export function plainText(label: string): string {
   return label
-    .replaceAll(/\s*<br\s*\/?>\s*/gi, " ")
-    .replaceAll(/\s+/g, " ")
-    .trim();
+    .replaceAll(/[ \t\n\r\f]*<br\s*\/?>[ \t\n\r\f]*/gi, " ")
+    .replaceAll(/[ \t\n\r\f]+/g, " ")
+    .replace(/^[ \t\n\r\f]+|[ \t\n\r\f]+$/g, "");
 }

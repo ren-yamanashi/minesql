@@ -265,6 +265,8 @@ notes:
   executor/order-by.md:
     - LIMIT のイテレータは
 coverage:
+  finished:
+    - 010_executor/executor.md
   sections:
     010_executor/executor.md#担うこと:
       by:
@@ -447,6 +449,7 @@ coverage:
         - executor/mrr.md
       read:
         - "スキップスキャン:"
+        - 手順 @1
         - 等値の条件の値で位置づけ
         - 控えた値に範囲の条件の下端
         - 控えた値より大きい最初のレコード
@@ -477,6 +480,7 @@ coverage:
         - 偽なら、ストレージエンジンはその行ロック
         - Multi-Range Read
         - セカンダリインデックスの範囲走査で
+        - 手順 @2
         - 範囲走査をインデックスのキーだけで読み、行の位置を MRR
         - バッファが一杯になるか
         - 並べ替えた順にクラスタ化インデックスから
@@ -695,3 +699,5 @@ coverage:
         - UPDATE の 2 経路の判定は
       later:
         - MySQL は ORDER BY の有無と
+    010_executor/executor.md#参考資料:
+      references: true

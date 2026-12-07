@@ -1,6 +1,8 @@
 import type { BandLinkSource, BandModel, BandRowSource, BandUnit, BandValueSource } from "../extract/band-model.ts";
 import type { ByteTable } from "../extract/byte-tables.ts";
-import { type CoverageSection, sectionParts } from "../extract/coverage-sections.ts";
+import type { CoverageSection } from "../extract/coverage-sections.ts";
+import { sectionParts } from "../extract/section-parts.ts";
+import { oneStarting } from "../extract/first-words.ts";
 import {
   type BandFrame,
   bandFrame,
@@ -56,11 +58,9 @@ export interface PageBand {
 
 const codeSpans = (markdown: string) => [...markdown.matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? "");
 
-/** The one part whose text is `words`, or else the one that starts with them. */
+/** The one part whose text is `words`, or else the one that starts with them (see first-words.ts). */
 function partOf<T extends { text: string }>(parts: T[], words: string): T | undefined {
-  const exact = parts.filter((part) => part.text === words);
-  const found = exact.length > 0 ? exact : parts.filter((part) => part.text.startsWith(words));
-  return found.length === 1 ? found[0] : undefined;
+  return oneStarting(parts, words, (part) => part.text);
 }
 
 /**

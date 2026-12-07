@@ -194,6 +194,8 @@ notes:
     - バイナリログへの書き込みも
     - DDL の前後では暗黙のコミットが行われ
 coverage:
+  finished:
+    - 006_dictionary/data_dictionary.md
   sections:
     006_dictionary/data_dictionary.md#責務:
       by:
@@ -338,7 +340,29 @@ coverage:
         - ディクショナリクライアントは、2 つのテーブルの行を
         - テーブルのオブジェクトが、カラムやインデックスの行を含むのと同じ形
         - オブジェクトキャッシュは、バケットを含めた
+        - 名前 @1
+        - 名前 @2
+        - 名前 @3
+        - 名前 @4
+        - 名前 @5
+        - コメント @1
+        - コメント @2
+        - エンジン固有の情報 @1
+        - エンジン固有の情報 @2
+        - エンジン固有の情報 @3
+        - 所属するテーブル @2
+        - 所属するテーブル @3
+        - 位置 @1
+        - 位置 @2
+        - 位置 @3
+        - 位置 @4
+        - カラム @2
+        - カラム @3
       later:
+        - MySQL での仕様 @1
+        - MySQL での仕様 @2
+        - MineSQL 特有の仕様 @1
+        - MineSQL 特有の仕様 @2
         - カラムの統計は、`ANALYZE TABLE` の
         - "`DROP TABLE` は、そのテーブルのカラムの統計を"
         - "`ALTER TABLE` は、次のカラムの"
@@ -713,7 +737,9 @@ coverage:
         - "原子的な DDL に対応するストレージエンジンのテーブルだけに"
         - "非機能要件"
         - "複数テーブルの `DRO"
+        - "つまり、ストレージエンジン、データディクショナリ @1"
         - "`DROP DATABASE` の"
+        - "つまり、ストレージエンジン、データディクショナリ @2"
         - "将来の非機能要件 (In"
         - "原子的な DDL に対応するストレージエンジンのテーブルに"
         - "つまり、クラッシュしても"
@@ -723,3 +749,5 @@ coverage:
       # The title of the table says what it lists.
       read:
         - 要件 のうち、MineSQL が満たすもの
+    006_dictionary/data_dictionary.md#参考資料:
+      references: true

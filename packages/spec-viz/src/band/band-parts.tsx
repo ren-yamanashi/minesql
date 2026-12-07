@@ -72,9 +72,8 @@ function Cell({ piece, band, style }: { piece: CellPiece; band: PageBand; style:
   // A cell of things or of a fraction holds one value; any other cell holds one under each of its units.
   const units = band.unit !== "item" && band.unit !== "fraction";
   const field = {
-    name: cell.name,
     ...(cell.offset === undefined ? {} : { offset: cell.offset }),
-    size: cell.sizeText,
+    ...(band.unit === "item" ? {} : { size: cell.sizeText }),
     meaning: cell.text ?? "",
   };
   const hint = cell.text

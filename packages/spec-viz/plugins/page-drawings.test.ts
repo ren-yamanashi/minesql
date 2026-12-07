@@ -55,6 +55,20 @@ describe("moduleDrawings", () => {
     expect(result.references).toEqual([]);
   });
 
+  it("draws the references of a document not finished when its coverage names them with references: true", () => {
+    // GIVEN
+    const listed: PageTexts = {
+      ...texts,
+      coverage: { finished: [], sections: { "m/a.md#参考資料": { references: true } } },
+    };
+
+    // WHEN
+    const result = moduleDrawings(listed, documents, "m");
+
+    // THEN
+    expect(result.references.map(({ id }) => id)).toEqual(["m/a.md#参考資料"]);
+  });
+
   it("draws the module's models of links under their titles, and throws for one without a title", () => {
     // GIVEN
     const source = "links:\n  left: { items: [a] }\n  right: { items: [b] }\n  lines: [{ left: a, right: b }]";

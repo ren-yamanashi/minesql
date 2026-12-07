@@ -25,7 +25,7 @@ const [section] = coverageSections(markdown, "m/a.md").sections;
 const page: PageDrawings = {
   drawn: new Map([
     ["m", "view"],
-    ["m/a.md#流れ", "table"],
+    ["m/a.md#流れ table", "table"],
     ["m/a.md#上限", "interval"],
     ["m/a.md#ほか", "table"],
   ]),
@@ -37,7 +37,7 @@ const page: PageDrawings = {
 describe("partWays", () => {
   it("shows a table drawn, a flowchart by a view, the parts read and the parts the page takes as its text, and leaves the parts named later", () => {
     // GIVEN
-    const shown = { drawn: ["m", "m/a.md#流れ"], read: ["全体像"], later: ["c:"] };
+    const shown = { drawn: ["m", "m/a.md#流れ table"], read: ["全体像"], later: ["c:"] };
 
     // WHEN
     const result = section ? partWays(section, shown, page, "at") : undefined;
@@ -47,11 +47,37 @@ describe("partWays", () => {
       shown: [
         { kind: "paragraph", text: "全体像" },
         { kind: "item", text: "b: y" },
-        { kind: "table", text: "m/a.md#流れ" },
+        { kind: "table", text: "m/a.md#流れ table" },
         { kind: "diagram", text: "m/a.md#流れ", diagram: "flowchart" },
       ],
       later: [{ kind: "item", text: "c: z" }],
       unassigned: [{ kind: "item", text: "a: x" }],
+      errors: [],
+    });
+  });
+
+  it("leaves a table and a diagram named by their ids for later, and one of the parts that start alike by its place", () => {
+    // GIVEN
+    const [twice] = coverageSections(
+      "## 流れ\n\n- 手順\n- 手順\n\n| a |\n| --- |\n| b |\n\n```mermaid\nflowchart TD\n  p --> q\n```\n",
+      "m/a.md",
+    ).sections;
+    const shown = { drawn: ["m/a.md#流れ table"], read: ["手順 @1"], later: ["手順 @2", "m/a.md#流れ"] };
+
+    // WHEN
+    const result = twice ? partWays(twice, shown, page, "at") : undefined;
+
+    // THEN
+    expect(result).toEqual({
+      shown: [
+        { kind: "item", text: "手順" },
+        { kind: "table", text: "m/a.md#流れ table" },
+      ],
+      later: [
+        { kind: "item", text: "手順" },
+        { kind: "diagram", text: "m/a.md#流れ", diagram: "flowchart" },
+      ],
+      unassigned: [],
       errors: [],
     });
   });
@@ -125,7 +151,7 @@ describe("partWays of a section left for later as a whole", () => {
       "a: x",
       "b: y",
       "c: z",
-      "m/a.md#流れ",
+      "m/a.md#流れ table",
       "m/a.md#流れ",
     ]);
     expect(result).toMatchObject({ shown: [], unassigned: [], errors: [] });
@@ -161,7 +187,7 @@ describe("unassignedErrors", () => {
 describe("countParts", () => {
   it("adds up the parts shown, left for later and not assigned of the sections", () => {
     // GIVEN
-    const own = section ? partWays(section, { drawn: ["m/a.md#流れ"], later: ["c:"] }, page, "at") : undefined;
+    const own = section ? partWays(section, { drawn: ["m/a.md#流れ table"], later: ["c:"] }, page, "at") : undefined;
     const none = section ? unshownSection(section) : undefined;
 
     // WHEN

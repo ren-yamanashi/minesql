@@ -142,6 +142,8 @@ notes:
   prepare/join-3-mysql.md:
     - 外部結合が減るほど
 coverage:
+  finished:
+    - 008_prepare/prepare.md
   sections:
     008_prepare/prepare.md#担うこと:
       by:
@@ -236,6 +238,9 @@ coverage:
         - prepare/query-block-order.md
       read:
         - SQL コマンドのプリペアが始まってから
+      # The flowchart of the kinds shows what the table says, but not the table itself.
+      later:
+        - 008_prepare/prepare.md#処理の流れ table
     008_prepare/prepare.md#プリペアと実行の分離:
       models:
         - prepare/command-kinds.md
@@ -294,6 +299,8 @@ coverage:
         - 1 回のプリペアのために
         - プリペアのコードを統合すること
         - 機能要件と非機能要件はない
+        - 機能要件はない @1
+        - 機能要件はない @2
         - DML ステートメントを 1 回だけ
         - プリペアドステートメントは PREPARE のときに
         - 目的は、実行ごとのプリペアのコスト
@@ -329,3 +336,5 @@ coverage:
         - 008_prepare/prepare.md#MineSQL での対応範囲
       read:
         - 要件 のうち
+    008_prepare/prepare.md#参考資料:
+      references: true

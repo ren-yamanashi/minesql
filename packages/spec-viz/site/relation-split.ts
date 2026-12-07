@@ -1,4 +1,5 @@
-import { sectionParts, type SpecSections } from "../extract/coverage-sections.ts";
+import type { SpecSections } from "../extract/coverage-sections.ts";
+import { sectionParts } from "../extract/section-parts.ts";
 import type { SpecBlock } from "./relation-blocks.ts";
 import type { RelationParts, ShownSection } from "./relation-content.ts";
 import type { RelationTexts } from "./relation-texts.ts";

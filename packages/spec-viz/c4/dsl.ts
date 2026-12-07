@@ -101,7 +101,7 @@ function printElements(elements: C4Element[], parent: string | undefined, depth:
 }
 
 function printRelation(relation: C4Relation): string {
-  const title = relation.title === undefined ? "" : ` ${quote(relation.title)}`;
+  const title = relation.title === undefined ? "" : ` ${quote(relation.title, true)}`;
   const arrow = relation.bidirectional ? "<->" : "->";
   const [from, to] = laidOut(relation);
   const styles = [

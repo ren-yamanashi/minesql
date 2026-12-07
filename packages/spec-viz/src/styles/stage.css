@@ -89,6 +89,8 @@
 }
 
 .stage-card-name {
+  /* A card on a narrow screen is narrower than a phrase: the name breaks between any two letters instead. */
+  word-break: normal;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.4;

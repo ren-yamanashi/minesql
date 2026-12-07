@@ -162,4 +162,12 @@ describe("plainText", () => {
     // THEN
     expect(result).toBe("セッションを閉じる / リセット (keep_open なし)");
   });
+
+  it("keeps the spaces HTML does not collapse, such as no-break spaces, as they are", () => {
+    // WHEN
+    const result = ["SELECT a  +  1", "SELECT a  +  1 "].map(plainText);
+
+    // THEN
+    expect(result).toEqual(["SELECT a  +  1", "SELECT a  + 1"]);
+  });
 });

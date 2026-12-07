@@ -1,5 +1,6 @@
 import type { SectionCoverage } from "../c4/texts-yaml-coverage.ts";
-import { type CoverageSection, partNamed, type SectionPart, sectionParts } from "../extract/coverage-sections.ts";
+import type { CoverageSection } from "../extract/coverage-sections.ts";
+import { partNamed, type SectionPart, sectionParts } from "../extract/section-parts.ts";
 import type { DrawingKind, PageDrawings } from "./section-coverage.ts";
 
 /** Where the parts of a section go: shown by the page (a drawing, a table or its text), left for later, or nowhere. */
@@ -22,16 +23,20 @@ function draws({ id, kind }: { id: string; kind: DrawingKind }, part: SectionPar
  * Sorts the parts of the section by how the page shows them. A table or a diagram is shown when `drawn` names a drawing
  * of its id and kind (a flowchart also when `drawn` names a view), any other part when the page takes its text
  * (`page.texts`) or `read` names it as one the drawings show, and every part when `drawn` names the section shown as
- * written. `later` names the parts the page does not show yet.
+ * written. `later` names the parts the page does not show yet, a table or a diagram by its id.
  */
 export function partWays(section: CoverageSection, shown: SectionCoverage, page: PageDrawings, at: string): PartWays {
   const parts = sectionParts(section);
   const errors: string[] = [];
   if (shown.later === true) return { shown: [], later: parts, unassigned: [], errors };
+  const drawing = (id: string) => {
+    const found = parts.filter((part) => (part.kind === "table" || part.kind === "diagram") && part.text === id);
+    return found.length === 1 ? found[0] : undefined;
+  };
   const named = (key: "read" | "later") =>
     new Set(
       (shown[key] === true ? [] : (shown[key] ?? [])).flatMap((words) => {
-        const part = partNamed(parts, words);
+        const part = (key === "later" ? drawing(words) : undefined) ?? partNamed(parts, words);
         if (!part) errors.push(`${at} ${key}: no one part starts with ${words}`);
         return part ? [part] : [];
       }),

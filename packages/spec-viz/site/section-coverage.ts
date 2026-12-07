@@ -1,10 +1,6 @@
 import type { CoverageTexts, SectionCoverage } from "../c4/texts-yaml-coverage.ts";
-import {
-  type CoverageSection,
-  documentGroup,
-  type SectionPart,
-  type SpecSections,
-} from "../extract/coverage-sections.ts";
+import { type CoverageSection, documentGroup, type SpecSections } from "../extract/coverage-sections.ts";
+import type { SectionPart } from "../extract/section-parts.ts";
 import { countParts, type PartCount, partLabel, type PartWays, partWays, unassignedErrors } from "./part-coverage.ts";
 
 /**

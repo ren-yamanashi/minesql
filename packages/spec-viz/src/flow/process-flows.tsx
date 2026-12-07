@@ -98,13 +98,7 @@ function Notes({ notes, className }: { notes: PageNote[]; className?: string }) 
     <ul className={className}>
       {notes.map((note) => (
         <li key={note.text}>
-          {/* A line break the specification writes (`\` at the end of a line) is a "\n" of the text. */}
-          {note.text.split("\n").map((line, index) => (
-            <Fragment key={index}>
-              {index > 0 && <br />}
-              <InlineText text={line} />
-            </Fragment>
-          ))}
+          <InlineText text={note.text} />
           {note.children.length > 0 && <Notes notes={note.children} />}
         </li>
       ))}
