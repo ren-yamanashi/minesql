@@ -1,4 +1,4 @@
-purpose: 認証済みのセッションが受け取ったリクエストを、種別に応じたリクエストハンドラに渡す。SQL のステートメントは内部セッションに実行させ、結果をできた順にプロトコルのメッセージにして送る。1 つのリクエストには必ず 1 つの終端メッセージを返す
+purpose: 認証済みのセッションが受け取ったリクエストを種別で振り分け、SQL のステートメントは内部セッションに実行させて、その結果を溜めずにクライアントへ送り返す。どの道を通っても、1 つのリクエストには 1 つの終端メッセージで応える
 elements:
   server.dispatcher: 認証済みのセッションが受け取ったリクエストを、種別ごとのリクエストハンドラに振り分ける
   server.dispatcher.s: ""
@@ -16,12 +16,18 @@ relations:
   server.dispatcher.s.h -> server.dispatcher.s.x: Expect.Open で積み、Expect.Close で取り出す
   server.dispatcher.s.d -> ext_c: 失敗したら Error を送る
   server.dispatcher.s.h -> server.dispatcher.s.g: ステートメントの実行ごとに作る
-  server.dispatcher.s.h -> server.session: ステートメントを渡して実行させる
+  server.dispatcher.s.h -> server.session: |-
+    ステートメントを渡して
+    実行させる
   server.session -> server.dispatcher.s.g: コールバック (カラム定義、行、完了、エラー)
-  server.dispatcher.s.g -> ext_c: プロトコルのメッセージにして送る
+  server.dispatcher.s.g -> ext_c: |-
+    プロトコルのメッセージ
+    にして送る
 titles:
   server.dispatcher.s: セッション (X Plugin)
-  ext_c: 接続 (コネクションハンドラー)
+  server.dispatcher.s.h: |-
+    リクエストハンドラ
+    (種別ごと)
   server.session: 内部セッション → … → ストレージエンジン
 journey: []
 mainFlow:
@@ -30,20 +36,163 @@ mainFlow:
   restHeading: Details
 flows:
   003_dispatcher/command_dispatcher.md#処理の流れ: ""
+  dispatcher/expect-checks.md: 1 つのリクエストの前後に行う Expect ブロックの判定
+  dispatcher/kill-client.md: kill_client の閉じ方 (MySQL)
+sequences:
+  dispatcher/pipeline.md: 続けて送ったリクエストを処理する順
+  dispatcher/streaming.md: 1 つのステートメントの結果を送る
+classes:
+  dispatcher/components.md:
+    title: 構成要素の関連
+    elements:
+      セッション: server.dispatcher.s
+      ディスパッチャ: server.dispatcher.s.d
+      リクエストハンドラ: server.dispatcher.s.h
+      ExpectStack: server.dispatcher.s.x
+      ExpectBlock: server.dispatcher.s.x
+      デリゲート: server.dispatcher.s.g
+trees:
+  dispatcher/request-kinds.md:
+    title: ディスパッチャが扱うリクエストと、実装しないリクエスト
+    described:
+      crud:
+        - ドキュメントモデルのリクエストの処理
+        - CRUD メッセージ
+      col:
+        - ドキュメントモデルのリクエストの処理
+        - コレクション系の管理コマンド
+      pc:
+        - プロトコルのプリペアドステートメントとカーソル
+        - "`Prepare` / `Execute` / `Deallocate` と"
+  dispatcher/severity.md:
+    title: エラーの深刻度 (Error を送るディスパッチャが決める)
+  dispatcher/stmt-execute-fields.md:
+    title: namespace ごとの StmtExecute のフィールド
+    described:
+      sql:
+        - "`sql` なら、"
+      mx:
+        - "`mysqlx` なら、"
 scenarios:
   dispatcher/expect-stack.md: Expect ブロックの入れ子
 notes:
+  dispatcher/request-kinds.md:
+    - 上記はいずれも実装しないため
+  dispatcher/pipeline.md:
+    - パイプライン化で減るのは
+  dispatcher/streaming.md:
+    - 内部セッションは結果を値として返さず
+    - このようにすることで
+  dispatcher/severity.md:
+    - 各エラーの番号
+  dispatcher/expect-checks.md:
+    - Expect ブロックは、クライアントが
+  dispatcher/stmt-execute-fields.md:
+    - 管理コマンドは、クライアントが
+    - 接続の一覧 (`list_clients`)
   dispatcher/expect-stack.md:
+    - 内側のブロックは既定で
     - 目的
     - パイプラインで送った
     - これにより
 coverage:
+  finished:
+    - 003_dispatcher/command_dispatcher.md
   sections:
+    003_dispatcher/command_dispatcher.md#担うこと:
+      by:
+        - 003_dispatcher/command_dispatcher.md#構成要素
+        - 003_dispatcher/command_dispatcher.md#実行モデル
+        - 003_dispatcher/command_dispatcher.md#処理の流れ
+        - 003_dispatcher/command_dispatcher.md#ディスパッチャが保証する規則
+        - 003_dispatcher/command_dispatcher.md#Expect ブロック
+      # The items the sections `by` names show.
+      read:
+        - リクエストメッセージの種別の判定
+        - "`StmtExecute` の namespace"
+        - 組み立てたステートメントを内部セッションに渡して
+        - 受け取った結果をプロトコルのメッセージにして
+        - 実行ステータス (Affected Rows
+        - 1 つのリクエストに対するレスポンスの列の終端メッセージ
+        - エラーの深刻度を決定する
+        - Expect ブロックによる
+      later:
+        - 未知の種別、未知の namespace、未知の管理コマンド
+        - 実行に関する状態変数の更新
+    003_dispatcher/command_dispatcher.md#担わないこと:
+      models:
+        - dispatcher/request-kinds.md
+      # The tree shows the requests not implemented, and its nodes are described by the items.
+      read:
+        - ドキュメントモデルのリクエストの処理
+        - CRUD メッセージ
+        - コレクション系の管理コマンド
+        - プロトコルのプリペアドステートメントとカーソル
+        - "`Prepare` / `Execute` / `Deallocate` と"
+    003_dispatcher/command_dispatcher.md#構成要素:
+      drawn:
+        - dispatcher
+      models:
+        - dispatcher/components.md
+        - dispatcher/expect-checks.md
+        - dispatcher/request-kinds.md
+        - dispatcher/stmt-execute-fields.md
+        - dispatcher/streaming.md
+      # The view shows the elements with these descriptions, the class diagram what the session has, and the
+      # flowchart of the checks the two checks.
+      read:
+        - 以下はいずれもセッションが持つ
+        - "ディスパッチャ (Dispatcher):"
+        - "事前判定:"
+        - "事後判定:"
+        - "`no_error` を持っていなければ"
+        - "リクエストハンドラ:"
+        - "`StmtExecute` の処理:"
+        - "`Expect.Open` / `Expect.Close` の処理:"
+        - "デリゲート:"
+        - "Expect スタック:"
+        - 積まれている各ブロックが
+        - "`Expect.Open` / `Expect.Close` のリクエストハンドラが"
+    003_dispatcher/command_dispatcher.md#実行モデル:
+      models:
+        - dispatcher/pipeline.md
+        - dispatcher/streaming.md
+      read:
+        - 1 セッションでは
+        - 続けて届いたリクエストは
+        - よってレスポンスの順は
+        - 結果は溜め込まずに流す
+        - カラム定義は全カラムが
+        - 長いリザルトセットの送信中も
+        - 警告 (e.g.
+        - 警告がなければ
+        - 警告があれば
+    003_dispatcher/command_dispatcher.md#処理の流れ:
+      drawn:
+        - 003_dispatcher/command_dispatcher.md#処理の流れ
+      read:
+        - リクエストを 1 つ受け取ってから
+    003_dispatcher/command_dispatcher.md#ディスパッチャが保証する規則:
+      models:
+        - dispatcher/pipeline.md
+        - dispatcher/streaming.md
+        - dispatcher/severity.md
+      # 115 and 116 are shown by the main flow, where every path ends at Error or StmtExecuteOk.
+      read:
+        - 1 つのリクエストには必ず
+        - リクエストが失敗した場合も
+        - レスポンスの列はリクエストの順に
+        - リザルトセット (カラム定義
+        - エラーの深刻度 (
+        - SQL の実行エラー
+      later:
+        - メッセージのやり取りの規則を
+        - 実行中に内部セッションが KILL された場合と
     003_dispatcher/command_dispatcher.md#Expect ブロック:
       models:
+        - dispatcher/expect-checks.md
         - dispatcher/expect-stack.md
       read:
-        - Expect ブロックは、クライアントが
         - ブロックはセッションごとのスタックで
         - 条件 `no_error` を持つブロック内で
         - 以後は `Expect.Close` までの
@@ -51,6 +200,19 @@ coverage:
         - 条件を持たないブロックの中で
       later:
         - MySQL での仕様
-        - 内側のブロックは既定で
         - MineSQL 特有の仕様
         - 実装する条件は
+    003_dispatcher/command_dispatcher.md#管理コマンド:
+      models:
+        - dispatcher/stmt-execute-fields.md
+        - dispatcher/kill-client.md
+        - dispatcher/request-kinds.md
+      read:
+        - "`kill_client` は、対象が"
+        - 実装するのは接続と Notice に関する 6 つ
+      later:
+        - MySQL での仕様
+        - レスポンスは SQL ステートメントと同じ形
+        - "`list_clients` と `kill_client` の対象は"
+        - MineSQL 特有の仕様
+        - "`SUPER` に相当する権限を持たないため"
