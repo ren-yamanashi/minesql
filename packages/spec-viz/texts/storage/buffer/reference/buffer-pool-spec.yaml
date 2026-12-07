@@ -1,0 +1,24 @@
+# The page of reference/buffer_pool_spec.md under the page of the buffer pool: the sources of MySQL each item of
+# buffer_pool.md follows. The document has no diagram of its parts, so the page draws none.
+coverage:
+  finished:
+    - 011_storage/003_buffer/reference/buffer_pool_spec.md
+  sections:
+    011_storage/003_buffer/reference/buffer_pool_spec.md#ブロック:
+      claims: true
+    011_storage/003_buffer/reference/buffer_pool_spec.md#フリーリストと LRU リスト:
+      claims: true
+    011_storage/003_buffer/reference/buffer_pool_spec.md#先読み:
+      claims: true
+    011_storage/003_buffer/reference/buffer_pool_spec.md#ダンプと復元:
+      claims: true
+    011_storage/003_buffer/reference/buffer_pool_spec.md#フラッシュリスト:
+      claims: true
+    011_storage/003_buffer/reference/buffer_pool_spec.md#ページテーブル (InnoDB の page hash):
+      claims: true
+    011_storage/003_buffer/reference/buffer_pool_spec.md#ページクリーナー:
+      claims: true
+    011_storage/003_buffer/reference/buffer_pool_spec.md#二重書き込みバッファ:
+      claims: true
+    011_storage/003_buffer/reference/buffer_pool_spec.md#ファイルの読み書き:
+      claims: true

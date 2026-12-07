@@ -1,5 +1,6 @@
 # The page of the part バッファプール under the storage engine's page. The elements this file does not give are drawn
 # with the texts of texts/storage.yaml.
+purpose: B+Tree が要求したページをディスクから読み込み、メモリのブロックに置いて渡す。限られたブロックにどのページを残すかと、変更したページをいつディスクへ書くかを決め、redo ログのチェックポイントを進められるようにする
 elements:
   server.engine.bp.blk: ページ 1 枚分のメモリの枠 (起動時にバッファプールの大きさ分を確保し、終了まで持つ)
   server.engine.bp.cnt: バッファプールにあるページの数を、インデックス ID ごとに数えた値
@@ -15,27 +16,480 @@ relations:
   server.engine.bp.cnt -> server.engine.bp.blk: ページの出入りで数える
   server.engine.bp.free -> server.engine.bp.blk: 空のブロックを並べる
   server.engine.bp.lru -> server.engine.bp.blk: ページが入ったブロックを並べる
-  server.engine.bp.fl -> server.engine.bp.blk: ダーティーページのブロックを並べる
+  server.engine.bp.fl -> server.engine.bp.blk: "ダーティーページの\nブロックを並べる"
   server.engine.bp.ph -> server.engine.bp.blk: ページ ID から引く
   server.engine.bp.pc -> server.engine.bp.lru: 末尾から書き出す
   server.engine.bp.pc -> server.engine.bp.fl: 末尾から書き出す
   server.engine.bp.pc -> server.engine.bp.dw: 写しを通す
   server.engine.bt -> server.engine.bp.ph: ページ ID でページを要求する
   server.session.optimizer -> server.engine.bp.cnt: インデックスのページ数を読む
-  server.engine.rd -> server.engine.bp.fl: 末尾の LSN をチェックポイントに使う
+  server.engine.rd -> server.engine.bp.fl: "末尾の LSN を\nチェックポイントに使う"
   server.engine.bp.dw -> ext_ts: 写しを書いてからページを書く
+# A line break in a title is where the diagram breaks it, so that a word is not cut in two.
+titles:
+  server.engine.bp.fl: "フラッシュ\nリスト"
+  server.engine.bp.pc: "ページ\nクリーナー"
+  server.engine.bp.dw: "二重書き込み\nバッファ"
+  server.engine.bp.cnt: "インデックス\nごとのページ数"
+  server.engine.bp.lru: "LRU リスト\n(New Sublist / Old Sublist)"
 flows:
   011_storage/003_buffer/buffer_pool.md#ページの要求: ページの要求
   011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周: ページクリーナーの 1 周
+  storage/buffer/lock-order.md: ミューテックスとロックを取る順 (逆の順には取らない)
+  storage/buffer/lru-access.md: LRU リストのブロックにアクセスがあったとき
+  storage/buffer/free-block.md: 空きブロックを取る試み
+  storage/buffer/read-ahead.md: 線形先読みの判定
+  storage/buffer/cleaner-pages.md: 1 周で書き出すページ数の決め方
+breaks:
+  011_storage/003_buffer/buffer_pool.md#ページの要求:
+    Y: "Old Sublist にあり、\n最初のアクセスから \n1 秒以上か"
+sequences:
+  storage/buffer/page-change.md: ページの変更
+  storage/buffer/page-write.md: 1 ページの書き出し
+  storage/buffer/dump-load.md: ダンプと復元 (MySQL)
+  storage/buffer/flush-list.md: "フラッシュリストの並びの例 (MySQL)\n札: 先頭から順に、ページ (最初の変更の LSN)"
+# The blocks of the flush list from its head to its tail after each message, with the first LSN of each change.
+badges:
+  storage/buffer/page-write.md:
+    - after: SX ラッチを取り、I/O の状態を書き出し中に変える
+      participant: ブロック
+      badge: "I/O の状態: 書き出し中"
+  storage/buffer/flush-list.md:
+    - after: A (開始 LSN 100、終了 LSN 150) がページ 1 を変え、最初の変更の LSN 100 で先頭に入れる
+      participant: フラッシュリスト
+      badge: 1 (100)
+    - after: B (開始 LSN 150、終了 LSN 180) がページ 2 を変え、最初の変更の LSN 150 で先頭に入れる
+      participant: フラッシュリスト
+      badge: 2 (150)、1 (100)
+    - after: D (開始 LSN 220、ページ 3) と E (開始 LSN 260、ページ 4) が並行してコミットし、E が先に入れる
+      participant: フラッシュリスト
+      badge: 3 (220)、4 (260)、2 (150)、1 (100)
+    - after: 末尾のページ 1 を書き出し、クリーン化してフラッシュリストから除外する
+      participant: フラッシュリスト
+      badge: 3 (220)、4 (260)、2 (150)
+states:
+  storage/buffer/block-states.md:
+    title: ブロックの状態
+    path:
+      - free
+      - ready
+      - page
+classes:
+  storage/buffer/components.md:
+    title: 構成要素の関連
+    elements:
+      BP: server.engine.bp.blk
+      BLK: server.engine.bp.blk
+      FREE: server.engine.bp.free
+      LRU: server.engine.bp.lru
+      FL: server.engine.bp.fl
+      PH: server.engine.bp.ph
+    described: {}
+trees:
+  storage/buffer/out-of-scope.md:
+    title: 持たない部品
+  storage/buffer/target-pages.md:
+    title: 目標のページ数の計算 (MySQL)
+    described:
+      target:
+        - 目標のページ数が I/O 容量の上限を超えれば
+        - 直前までの周の平均の書き出し速度との平均を取り
+      dirty:
+        - ダーティーページ率は、下限 (10%) 未満なら 0
+        - ダーティーページ率が下限 (innodb_max_dirty_pages_pct_lwm
+        - 上限は innodb_max_dirty_pages_pct
+        - 下限を 0 にした設定では
+      redo:
+        - redo ログの量は、下限 (10%) 未満なら 0
+        - I/O 容量の上限 / I/O 容量 は整数の割り算
+        - 年齢が次の下限未満なら
+        - 下限 = (C − M) ×
+        - innodb_adaptive_flushing_lwm の既定は 10
+        - C − M は、チェックポイントの LSN から
+        - 適応型フラッシュを使わない設定では
+      f:
+        - "C: redo ログのうち"
+        - "M: 並行する mini-transaction"
+        - C と M は redo ログの容量から決まる
+      lsn:
+        - LSN による見積もりで数える範囲は
+        - 数えるブロックは I/O 容量の上限 × 12 で
+        - 割った値が I/O 容量の上限 × 2 を超えれば
+      avg:
+        - 2 つの平均 (書き出し速度と LSN) は
+        - 前の平均と、その間の 1 秒あたりの量を
+ranges:
+  storage/buffer/read-ahead-example.md: 先読みの単位の例 (128 MiB のバッファプール)
+bands:
+  storage/buffer/doublewrite-files.md: 二重書き込みファイル (1 インスタンスの既定)
+matrices:
+  storage/buffer/latch-modes.md:
+    title: ラッチの種類の両立
+    groups:
+      取ろうとするラッチ:
+        - S
+        - SX
+        - X
+    values:
+      両立する: "yes"
+      待つ: "no"
+    marks:
+      S: ページを読むスレッドはブロックの S ラッチを取得し
+      SX: SX ラッチは S ラッチと両立するので
+  storage/buffer/file-open.md:
+    title: データファイルと二重書き込みファイルの開き方
+    groups:
+      開き方:
+        - OS のキャッシュを通さない形 (O_DIRECT) で開く
+        - 書き込みのあとに同期する
+    values:
+      はい: "yes"
+      いいえ: "no"
+    marks:
+      O_DIRECT が使える: O_DIRECT で開いても
+      O_DIRECT が使えない: O_DIRECT が使えない環境では
+notesFrom:
+  011_storage/003_buffer/buffer_pool.md#ページの要求:
+    - 011_storage/003_buffer/buffer_pool.md#担うこと
+    - 011_storage/003_buffer/buffer_pool.md#フリーリストと LRU リスト
+notes:
+  011_storage/003_buffer/buffer_pool.md#ページの要求:
+    - 読み込んだページのチェックサムを照合し
+    - ファイルにまだないページを新しく作るときは
+  011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周:
+    - フラッシュリストからの書き出しでは、SX ラッチが取れるまで待つ
+    - すぐに取れなければ
+    - LRU の末尾からの書き出しと単一ページフラッシュでは
+  storage/buffer/block-states.md:
+    - ストレージエンジンは、Pin が 1 以上のブロック
+    - ストレージエンジンは、I/O の状態がなしでないブロックも
+  storage/buffer/free-block.md:
+    - Pin 中のブロックとダーティーなブロックは
+  storage/buffer/lru-access.md:
+    - 全件走査で 1 度だけ読むページが
+    - 追い出しの数は、今の追い出しの回数
+    - 右辺は LRU リストの長さではなく
+    - 読み込んだページを midpoint に置くのは
+    - Old Sublist のページを 1 秒以内の再アクセスで
+  storage/buffer/flush-list.md:
+    - 末尾のブロックの最初の変更の LSN は
+    - 決め方 (前後を許す幅を引くこと
+    - フラッシュリストを最初の変更の LSN のおおよその順に持つ
+    - 末尾のブロックの LSN から、チェックポイントの位置を決めるため
+    - 複数のスレッドは任意の順にブロックを入れ
+    - ページクリーナーが末尾から書き出すほど
+    - ページを書く前に redo ログを書くのは
+  storage/buffer/cleaner-pages.md:
+    - 深さの既定は 1024 ブロックで
+    - フリーリストの長さが深さに達するか
+  storage/buffer/target-pages.md:
+    - "仮定: I/O 容量 10000"
+    - "仮定: 年齢 35 MiB"
+    - "仮定: 平均の書き出し速度 3000"
+    - ページクリーナーはダーティーページ率と redo ログの量の両方を見る
+    - ダーティーページがバッファプールを埋める前にも
+    - 平均の速度とならすのは
+  storage/buffer/doublewrite-files.md:
+    - ファイルの大きさは次の式で決まる
+    - フラッシュリスト用 = 区画のページ数
+    - LRU 用 = (区画のページ数
+    - "数値の例: 既定の値"
+    - フラッシュリスト用は 128 × 2
+    - LRU 用は (128 × 2 + 512)
+  storage/buffer/page-write.md:
+    - ページがファイルシステムのブロックより大きいので
+    - 写しを先に書くことで
+  storage/buffer/out-of-scope.md:
+    - InnoDB の既定の構成 (128 MiB
+    - 持つ部品は、InnoDB 8.4 の既定で有効なものに限る
+# The items of the sections that the drawings do not show, MySQL's and MineSQL's side by side.
+compare:
+  011_storage/003_buffer/buffer_pool.md#ブロック: {}
+  011_storage/003_buffer/buffer_pool.md#フリーリストと LRU リスト: {}
+  011_storage/003_buffer/buffer_pool.md#ページテーブル: {}
+  011_storage/003_buffer/buffer_pool.md#ページクリーナー: {}
+  011_storage/003_buffer/buffer_pool.md#二重書き込みバッファ: {}
+  011_storage/003_buffer/buffer_pool.md#ファイルの読み書き: {}
+  011_storage/003_buffer/buffer_pool.md#ダンプと復元: {}
+children:
+  reference/buffer-pool-spec:
+    document: reference/buffer_pool_spec.md
+    title: バッファプールの詳細仕様
 coverage:
-  finished: []
+  finished:
+    - 011_storage/003_buffer/buffer_pool.md
   sections:
+    011_storage/003_buffer/buffer_pool.md#担うこと:
+      by:
+        - 011_storage/003_buffer/buffer_pool.md#構成要素
+        - 011_storage/003_buffer/buffer_pool.md#フリーリストと LRU リスト
+        - 011_storage/003_buffer/buffer_pool.md#ページの要求
+        - 011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周
+        - 011_storage/003_buffer/buffer_pool.md#ダンプと復元
+      # The items the sections `by` names show.
+      read:
+        - "ページの提供:"
+        - バッファプールにあればそのブロックを返し
+        - "追い出し:"
+        - "ダーティーページの書き出し (フラッシュ):"
+        - ページを書く前に、そのページの最新の変更までの redo ログ
+        - "二重書き込み:"
+        - "線形先読み:"
+        - "起動時の確保:"
+        - "ダンプと復元:"
+        - 起動時にそのファイルを読み
+        - "バッファプール上のページ数の提供:"
+    011_storage/003_buffer/buffer_pool.md#担わないこと:
+      models:
+        - storage/buffer/out-of-scope.md
+      # The nodes of the tree are the items, and its tags what they say in brackets.
+      read:
+        - 複数のバッファプールインスタンスへの分割
+        - 動かしながらの大きさの変更
+        - 適応型ハッシュインデックス、変更バッファ、ランダム先読み
+        - "圧縮ページ:"
+        - 隣接ページの同時フラッシュ
     011_storage/003_buffer/buffer_pool.md#構成要素:
       drawn:
         - storage_5
+      models:
+        - storage/buffer/components.md
+        - storage/buffer/block-states.md
+      # The view shows the elements with these descriptions, the class diagram what each holds, and the state diagram
+      # the states of a block.
+      read:
+        - "ブロック:"
+        - "状態:"
+        - 入っているページの ID
+        - "Pin (参照カウント):"
+        - "ラッチ:"
+        - 最初にアクセスした時刻
+        - 最新の変更の LSN と、最初の変更の LSN
+        - "インデックスごとのページ数:"
+        - "フリーリスト:"
+        - "LRU リスト:"
+        - New Sublist (先頭側) と Old Sublist
+        - 追い出した回数を持つ
+        - "フラッシュリスト:"
+        - "ページテーブル:"
+        - "ページクリーナー:"
+        - 直前の周の書き出し速度の平均を持つ
+        - "二重書き込みバッファ:"
+        - まとめ書き用の区画
+    011_storage/003_buffer/buffer_pool.md#ブロック:
+      models:
+        - storage/buffer/components.md
+        - storage/buffer/block-states.md
+        - storage/buffer/lock-order.md
+        - storage/buffer/latch-modes.md
+        - storage/buffer/page-change.md
+        - storage/buffer/flush-list.md
+      # The state diagram shows the blocks made at startup and taken off the page table, the flowchart the order of the
+      # locks, the matrix and the sequence diagram the latches, and the sequence diagram the LSNs recorded.
+      read:
+        - ストレージエンジンは、起動時にバッファプールの大きさ分のブロックを確保し
+        - ページを読むスレッドはブロックの S ラッチを取得し
+        - ラッチは mini-transaction の終わりに解放する
+        - mini-transaction がページを変えると
+        - 変更の前にダーティーでなければ
+        - 記録とフラッシュリストへの追加は
+        - ストレージエンジンは、バッファプールを守るミューテックスとロック
+        - LRU リスト、ページテーブル、ブロック、フリーリスト、フラッシュリスト
+        - ストレージエンジンは、ブロックをフリーリストへ戻すときに
+    011_storage/003_buffer/buffer_pool.md#フリーリストと LRU リスト:
+      models:
+        - storage/buffer/lru-access.md
+        - storage/buffer/block-states.md
+        - storage/buffer/read-ahead.md
+        - storage/buffer/free-block.md
+      # The flowchart of an access shows when a block is moved, the flowchart of a page requested where a page read is
+      # put, the state diagram the blocks at startup and evicted, and the flowchart of read-ahead that a page of a large
+      # scan is not read ahead.
+      read:
+        - 起動直後は全ブロックがフリーリストにあり
+        - ストレージエンジンは、ディスクから読み込んだページのブロックを Old Sublist の先頭
+        - Old Sublist のブロックにアクセスがあると
+        - 1 秒以上たっていればそのブロックを New Sublist の先頭に昇格させ
+        - 追い出しが 1 度も起きていないうちは
+        - New Sublist のブロックにアクセスがあると
+        - 次の式を満たせば
+        - 追い出しの数 ≥ バッファプールのブロック数
+        - 大きな走査の一部として読むページは
+        - ストレージエンジンは追い出すブロックを LRU リストの末尾から選ぶ
+    011_storage/003_buffer/buffer_pool.md#フラッシュリスト:
+      models:
+        - storage/buffer/flush-list.md
+      # The sequence diagram of the flush list shows these.
+      read:
+        - MySQL での仕様
+        - ページを最初にダーティーにした mini-transaction の開始 LSN
+        - そのブロックをフラッシュリストの先頭に入れる
+        - 複数の mini-transaction が並行してブロックを入れるので
+        - 書き出しが終わったブロックは
+        - チェックポインターは、フラッシュリストの末尾のブロック
+    011_storage/003_buffer/buffer_pool.md#ページテーブル:
+      models:
+        - storage/buffer/components.md
+        - storage/buffer/block-states.md
+      # The state diagram shows when a page is registered and taken off; the class diagram the size and the locks.
+      read:
+        - ストレージエンジンは、ページ ID からブロックを引く表を持ち
+        - 表の大きさはブロック数の 2 倍で
+        - rw ロックの数は 16
+    011_storage/003_buffer/buffer_pool.md#ページクリーナー:
+      models:
+        - storage/buffer/cleaner-pages.md
+        - storage/buffer/target-pages.md
+        - storage/buffer/block-states.md
+      # The flowcharts of a round show when it runs and what it writes, the tree the target and its example, and the
+      # sequence diagram of a page written the redo log and the doublewrite buffer.
+      read:
+        - ページクリーナーは背景スレッドで、1 秒ごとに 1 周する
+        - 空きブロックを取るスレッドの要求があれば
+        - 1 周では、まず LRU リストの末尾から
+        - ダーティーなブロックは書き出し、クリーンなブロックはフリーリストへ戻す
+        - 続けて、フラッシュリストの末尾 (最古) から
+        - ページクリーナーは目標のページ数を、ダーティーページ率と redo ログの量から決める
+        - redo ログの量は、今の LSN と
+        - それぞれから割合を出し
+        - 目標のページ数の計算は、下の
+        - redo ログの容量が尽きそうなときは
+        - サーバーに処理がないときは
+        - ページクリーナーは、ページを書く前に
+        - ページクリーナーは、全ての書き出しを
+        - 目標のページ数の計算
+        - MySQL での仕様 @2
+        - 目標のページ数 = (I/O 容量
+        - "割合: ダーティーページ率による割合"
+        - "平均の書き出し速度: 直前までの周"
+        - "LSN による見積もり: フラッシュリストの末尾から"
+        - ダーティーページ率による割合 =
+        - ダーティーページ率 = フラッシュリストの長さ
+        - redo ログの量による割合 =
+        - f = 年齢 × 100
+        - 年齢 = 今の LSN
+        - 同期フラッシュの間は
+        - 数える範囲はチェックポインターが求めた LSN まで
+        - サーバーに処理がない周では
+        - 数値の例
+        - ダーティーページ率による割合は 45 × 100 / 91
+        - 下限は 80 × 10 / 100 = 8 MiB
+        - f = 35 × 100 / (80 × 7 / 8)
+        - redo ログの量による割合は 2 × 50
+        - 割合は 49 と 94 の大きい方
+        - 目標のページ数は (9400 + 3000 + 1500) / 3
+    011_storage/003_buffer/buffer_pool.md#二重書き込みバッファ:
+      models:
+        - storage/buffer/doublewrite-files.md
+        - storage/buffer/page-write.md
+      # The band shows the files and their parts with the items above it, and the sequence diagram the two ways a page
+      # is written.
+      read:
+        - 1 インスタンスの既定では
+        - 名前の数字は
+        - 番号が偶数のファイルは
+        - まとめ書きの区画は 4 つで
+        - 区画の数は
+        - 1 つの区画は innodb_doublewrite_pages
+        - LRU 用のファイルは
+        - まとめ書きでは
+        - バッチが満杯になるか
+        - 続けて、バッチの各ページを
+        - 単一ページフラッシュでは
+        - 続けて、そのスレッドがページを
+    011_storage/003_buffer/buffer_pool.md#ファイルの読み書き:
+      models:
+        - storage/buffer/file-open.md
+      # The matrix shows how the files are opened, with the items marked on its rows.
+      read:
+        - データファイルと二重書き込みファイルは
+        - O_DIRECT が使えない環境では
+        - O_DIRECT で開いても
     011_storage/003_buffer/buffer_pool.md#ページの要求:
       drawn:
         - 011_storage/003_buffer/buffer_pool.md#ページの要求
+      models:
+        - storage/buffer/free-block.md
+        - storage/buffer/read-ahead.md
+        - storage/buffer/read-ahead-example.md
+      # The flowcharts show how a free block is taken and how read-ahead is judged, and the drawing of ranges the
+      # example.
+      read:
+        - ストレージエンジンは、空きブロックをフリーリスト
+        - 3 段で取れなければ
+        - 空きブロックを待つスレッドは
+        - 空きブロックを取る試みは
+        - "1 回目: フリーリストを見て"
+        - 1 回目の走査で見つからなければ
+        - "2 回目: LRU リスト全体を走査する"
+        - "3 回目以降: 2 回目と同じことを"
+        - どの回も、走査で見つからなければ
+        - 読み込みが初めてのアクセスで
+        - 先読みの単位は、ブロック数の 1/32
+        - 単位の中の各ページについて
+        - バッファプールにないページと
+        - 最初のアクセス時刻が
+        - 向きは、末尾のページなら昇順
+        - 外れの数が 64 − 閾値
+        - 外れが許す数以内なら
+        - 末尾のページで前のページ番号が
+        - 先頭のページで次のページ番号が
+        - 前後のページ番号が単位の先頭か末尾でなければ
+        - 読み込む単位がファイルの外にはみ出すときも
+        - 未完了の読み込みがブロック数の半分を
+        - "数値の例: 128 MiB のバッファプールで"
+        - 先読みの単位は 8192 / 32
+        - 64〜127 の外れが 8 以下で
+        - ページ 127 の次のページ番号が 128 なら
+    011_storage/003_buffer/buffer_pool.md#ページの変更:
+      models:
+        - storage/buffer/page-change.md
+      # The sequence diagram shows these.
+      read:
+        - mini-transaction はブロックの X ラッチを取得し
+        - ストレージエンジンは、ブロックの最新の変更の LSN を更新する
+        - 最初の変更なら最初の変更の LSN を記録し
     011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周:
       drawn:
         - 011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周
+      models:
+        - storage/buffer/page-write.md
+        - storage/buffer/latch-modes.md
+        - storage/buffer/flush-list.md
+      # The sequence diagram of a page written shows these, the matrix the latches and the scenario of the flush list
+      # the checkpoint.
+      read:
+        - 書き出す前に、ストレージエンジンはブロックの SX ラッチを取り
+        - SX ラッチは S ラッチと両立するので
+        - 1 ページの書き出しでは
+        - 続けて写しを二重書き込みファイルへ書き
+        - 書き出しが終わると
+        - LRU の末尾からの書き出しなら
+        - フラッシュリストの末尾が進むと
+    011_storage/003_buffer/buffer_pool.md#ダンプと復元:
+      models:
+        - storage/buffer/dump-load.md
+      # The sequence diagram shows these.
+      read:
+        - 終了時に、ストレージエンジンは LRU リストの先頭から
+        - 起動時に、背景スレッドが
+        - 書き出しは、名前に `.incomplete` を付けた
+        - 読み戻しでは、ページ ID を
+        - 開けないテーブルスペースのページは
+    011_storage/003_buffer/buffer_pool.md#midpoint 挿入と昇格までの猶予:
+      models:
+        - storage/buffer/lru-access.md
+    011_storage/003_buffer/buffer_pool.md#フラッシュリストとチェックポイント:
+      models:
+        - storage/buffer/flush-list.md
+    011_storage/003_buffer/buffer_pool.md#書き出し量の調整:
+      models:
+        - storage/buffer/target-pages.md
+    011_storage/003_buffer/buffer_pool.md#二重書き込み:
+      models:
+        - storage/buffer/page-write.md
+    011_storage/003_buffer/buffer_pool.md#MineSQL の設計の要点:
+      models:
+        - storage/buffer/out-of-scope.md
+    011_storage/003_buffer/buffer_pool.md#参考資料:
+      references: true
