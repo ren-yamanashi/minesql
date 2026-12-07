@@ -1,0 +1,10 @@
+# The page of reference/btree_spec.md under the page of B+Tree: the sources of MySQL each claim of btree.md follows. The
+# document has no diagram of its parts, so the page draws none.
+coverage:
+  finished:
+    - 011_storage/004_btree/reference/btree_spec.md
+  sections:
+    011_storage/004_btree/reference/btree_spec.md#構成要素より:
+      claims: true
+    011_storage/004_btree/reference/btree_spec.md#処理の流れより:
+      claims: true

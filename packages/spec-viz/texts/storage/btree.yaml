@@ -1,5 +1,6 @@
 # The page of the part B+Tree under the storage engine's page. The elements this file does not give are drawn with the
 # texts of texts/storage.yaml.
+purpose: テーブルの行とセカンダリインデックスのレコードを、B+Tree のノード (1 ページ) に並べて持つ。行の読み書きは、ルートノードから降りて探したリーフノードの上で行う。多くの操作はリーフノードだけをラッチする楽観モードで終わり、ノードの分割やマージで構造を変えるときだけ悲観モードに切り替える
 elements:
   server.engine.bt.ix: 1 つの B+Tree で、クラスタ化インデックスとセカンダリインデックスの 2 種類がある
   server.engine.bt.nd: B+Tree の 1 ノードで、1 ページを使う
@@ -21,6 +22,12 @@ relations:
   ext_pu -> server.engine.bt.cu: ""
   ext_dd -> server.engine.bt.ix: ""
   ext_st -> server.engine.bt.nd: ""
+# A line break in a title is where the diagram breaks it, so that a word is not cut in two.
+titles:
+  server.engine.bt.ix: "インデックス\n(クラスタ化 / セカンダリ)"
+  server.engine.bt.nd: "ノード"
+  ext_ot: "開いたテーブル\n(行の読み書き)"
+  ext_dd: "DDL (作成・解放・\nインデックスの構築)"
 layouts:
   011_storage/004_btree/btree.md#1:
     title: ページの配置
@@ -60,21 +67,616 @@ flows:
   011_storage/004_btree/btree.md#挿入と分割: 挿入と分割
   011_storage/004_btree/btree.md#更新: 更新
   011_storage/004_btree/btree.md#削除マークと物理削除: 削除マークと物理削除
+  storage/btree/optimistic-insert.md: 楽観モードの挿入で、悲観モードへ切り替えるかと、どこに書くか
+  storage/btree/record-list.md: "レコードのリストと次のレコードへのオフセット (2 行を挿入した例)"
+  storage/btree/length-bytes.md: 長さの配列の 1 つの長さのバイト数
+  storage/btree/old-version.md: 古いバージョンのレコードのカラムの読み方
+  storage/btree/insert-entry.md: 挿入の前に、等しいレコードと早めの分割を調べる
+  storage/btree/split-point.md: 分割位置と新しいノードの向き (MySQL と同じ)
+  storage/btree/optimistic-update.md: 楽観的な更新から悲観モードへ切り替える条件
+  storage/btree/range-rows.md: 区間の行数の見積もりの手順
+breaks:
+  011_storage/004_btree/btree.md#検索:
+    A: "B+Tree レベルの\nラッチを取る \n(構造を\n変えないなら S、\n変えるなら SX)"
+    C: "ページディレクトリで\n二分探索し、\nスロットの区間を\n線形に辿る"
+    E: "子ノードの\nページラッチを\n取ってから\n親のページラッチを\n解放し、子へ降りる"
+    G: "構造を\n変えないなら、\nB+Tree レベルの\nラッチを解放し\nリーフノードの\nページラッチだけを\n持つ"
+  011_storage/004_btree/btree.md#挿入と分割:
+    A: "リーフノードの\nページラッチを \nX で取る \n(楽観モード)"
+    C: "空いたレコードの\nリストか\n空き領域に書き、\nディレクトリと\n挿入方向を\n更新する"
+    E: "ノードを\n詰め直してから書く"
+    F: "ラッチを解放し、\nB+Tree レベルの\nラッチを SX で\n取り直して\n降り直す \n(悲観モード)"
+    G: "リーフノードと\n左右の兄弟ノードを \nX で取り、\n空き extent を\n予約する"
+    I: "ルートノードの\n中身を\n新しいノードへ\n移し、\nルートノードに\nノードポインタを\n置く"
+    J: "分割位置を決め、\n新しいノードに\nレコードを移す"
+    K: "前後のページ番号を\n繋ぎ替え、\n親ブランチノードに\n境界キーを\n挿入する"
+    L: "どちらかのノードに\nレコードを書く"
+  011_storage/004_btree/btree.md#更新:
+    A: "リーフノードの\nページラッチを \nX で取る \n(楽観モード)"
+    B: "どのカラムも\n大きさが\n変わらないか"
+    C: "レコードを\nその場で書き換える"
+    D: "悲観モードへ\n切り替える\n条件に当たるか"
+    E: "古いレコードを消し、\n同じ位置に\n新しいレコードを\n入れる \n(楽観的な更新)"
+    F: "位置を保存して \nmini-transaction \nをコミットし、\nB+Tree レベルの\nラッチを SX で\n取って\n位置を復元する \n(悲観モード)"
+    G: "古いレコードを消し、\n新しいレコードを\n入れる \n(悲観的な更新)"
+    I: "マージを試みる条件 \n(削除マークと\n物理削除の節) に\n当たれば\nマージを試みる"
+    J: "挿入と同じ手順で\n分割する"
+  011_storage/004_btree/btree.md#削除マークと物理削除:
+    A: "削除の操作が、\nクラスタ化\nインデックスの\nレコードに\n削除マークを立てる"
+    B: "セカンダリ\nインデックスの\nレコードにも\n削除マークを立てる"
+    C: "パージが、\nどの Read View \nからも\n見えなくなった\nレコードを選ぶ"
+    D: "リーフノードだけで\n消せるか"
+    E: "リーフノードを \nX で取って消す \n(楽観モード)"
+    F: "B+Tree レベルの\nラッチを SX で取り、\nリーフノードと\n左右の兄弟ノードを \nX で取る \n(悲観モード)"
+    H: "ノードが\n空になったか"
+    I: "ノードを解放して\nテーブルスペースへ\n返す"
+    J: "ルートノード以外で、\nアンダーフロー\nしたか、\nそのレベルの\nノードが \n1 つだけか"
+    L: "そのレベルに\n他のノードがあるか"
+    M: "レコードを\n親へ持ち上げ、\nルートを\n縮退させる"
+    N: "左の兄弟ノード、\n次に\n右の兄弟ノードへの\nマージを試みる"
+classes:
+  storage/btree/components.md:
+    title: 構成要素の関連
+    elements:
+      インデックス: server.engine.bt.ix
+      ノード: server.engine.bt.nd
+      レコード: server.engine.bt.rc
+      カーソル: server.engine.bt.cu
+      永続カーソル: server.engine.bt.pc
+    described: {}
+links:
+  storage/btree/not-responsible.md: 担わないことと、それを行うもの
+bands:
+  storage/btree/record-layout.md: レコードの並び (起点はレコードヘッダーの直後)
+  storage/btree/record-header.md: レコードヘッダーの 5 バイト (起点から先頭方向へ数える)
+  storage/btree/length-bits.md: 長さの配列の 2 バイトの長さ
+  storage/btree/int-values.md: 符号つきの INT の置き方
+  storage/btree/two-rows.md: 空のリーフノードに 2 行を主キーの順に挿入したとき
+  storage/btree/node-slots.md: ノードの中のレコードとスロット (例を順に選ぶ)
+  storage/btree/persistent-cursor.md: 永続カーソルの保存と復元
+matrices:
+  storage/btree/old-version-example.md:
+    title: "例: (id, a) に ADD COLUMN b INT DEFAULT 5 (行バージョン 1)、続けて DROP COLUMN a (行バージョン 2)"
+    groups: {}
+    values: {}
+    marks: {}
+  storage/btree/key-compare.md:
+    title: 同じ 2 つの値を、VARCHAR と VARBINARY で比べる
+    groups: {}
+    values: {}
+    marks: {}
+  storage/btree/search-modes.md:
+    title: "リーフノードのキーが 10、20、30 のとき、モードごとにカーソルを置くレコード"
+    groups: {}
+    values: {}
+    marks: {}
+  storage/btree/latch-modes.md:
+    title: ラッチの両立 (B+Tree レベルのラッチとページラッチ)
+    groups:
+      取りたいラッチ:
+        - S
+        - SX
+        - X
+    values:
+      両立する: "yes"
+      待つ: "no"
+    marks: {}
+sequences:
+  storage/btree/backward-scan.md: 前へ進む走査で、左のリーフノードへ移る
+trees:
+  storage/btree/tree-1-split-right.md:
+    title: "右方向の分割: 最後の挿入 90 の直後に 100 を入れる"
+    described:
+      A6:
+        - 直前に 90 を入れ
+  storage/btree/tree-2-split-middle.md:
+    title: "中央の分割: 最後の挿入と離れた 55 を入れる"
+    described:
+      A6:
+        - 最後の挿入と離れた 55 を入れるときは
+  storage/btree/tree-3-right-sibling.md:
+    title: 右の兄弟ノードへ入れる (分割しない)
+    described:
+      A6:
+        - 分割の前に、挿入位置がノードの末尾
+  storage/btree/tree-4-root-raise.md:
+    title: ルートノードの分割と木の高さ
+    described:
+      M3:
+        - 木の高さを上げるときは
+  storage/btree/tree-5-merge.md:
+    title: 左の兄弟ノードへのマージ
+    described:
+      B5:
+        - "`8000 < 8192` なので"
+      A4:
+        - 左の兄弟ノードへのマージでは
+  storage/btree/tree-6-lift.md:
+    title: ルートの縮退
+    described:
+      B4:
+        - そのレベルにノードが 1 つしかない
+choices:
+  011_storage/004_btree/btree.md#カーソル:
+    title: 検索のモード
+    inputs:
+      - モード
+    intro: 検索のモードは 4 つで
+  011_storage/004_btree/btree.md#区間の行数の見積もり:
+    title: 区間の端を探す検索のモード
+    inputs:
+      - 区間の端
+    intro: 区間の端は、次の検索のモードで探す
+  011_storage/004_btree/btree.md#ラッチの取り方:
+    title: 操作ごとのラッチの取り方
+    inputs:
+      - 操作
+compare:
+  011_storage/004_btree/btree.md#インデックス: {}
+  011_storage/004_btree/btree.md#ノード: {}
+  011_storage/004_btree/btree.md#レコード: {}
+  011_storage/004_btree/btree.md#キーの比較: {}
+  011_storage/004_btree/btree.md#カーソル: {}
+notesFrom:
+  011_storage/004_btree/btree.md#挿入と分割:
+    - 011_storage/004_btree/btree.md#MySQL の設計の要点
+  011_storage/004_btree/btree.md#削除マークと物理削除:
+    - 011_storage/004_btree/btree.md#MySQL の設計の要点
+notes:
+  storage/btree/not-responsible.md:
+    - "ページ外格納:"
+    - "適応型ハッシュインデックス:"
+    - "主キーのないテーブルのための隠しクラスタ化インデックス:"
+  # The parts nested deeper come first, or right after the part they are nested in: a note nested deeper than the note
+  # before it is shown inside that note.
+  storage/btree/record-layout.md:
+    - レコードの位置を一意に決めるキーのカラム数を持つ
+    - レコードの起点は
+    - ページディレクトリ、次のレコードへのオフセット、最後の挿入位置は
+    - クラスタ化インデックスがテーブル本体なので
+    - セカンダリインデックスは主キーを持つので
+    - 主キーを必須にしたので
+    - ページ外格納を持たないので
+  storage/btree/node-slots.md:
+    - 先頭のスロットは infimum 1 つだけを所有し
+    - 末尾のスロットは supremum を所有者とし
+    - レコードは単方向リストだが
+    - 所有数を 4 個以上 8 個以下に保ち
+  storage/btree/optimistic-insert.md:
+    - "`そのまま入る量"
+    - "`再編成すれば入る量"
+    - "データ量: `空き領域の先頭"
+    - "予約(n): n 個のレコードのために"
+    - 式の中の + 1 は
+    - 再編成しても入らないか
+    - "例: 16 KB のページで、空き領域の先頭が 15000"
+    - データ量は `15000
+    - 予約は `(2 × 101 + 3) / 4 = 51`
+    - 再編成すれば入る量は `16252
+    - 1321 バイト以下のレコードは
+    - クラスタ化インデックスのリーフノードでは、早めの分割
+  storage/btree/record-list.md:
+    - 書く値は
+    - 読むときは
+  storage/btree/length-bytes.md:
+    - utf8mb4 の `VARCHAR(n)` の最大長は
+  storage/btree/int-values.md:
+    - 反転したので
+    - "VARCHAR: 文字セットのバイト列をそのまま置き"
+    - "VARBINARY: VARCHAR と同じく"
+    - "`VARBINARY(n)` の最大長は"
+  storage/btree/old-version.md:
+    - 行バージョンのあるテーブルでは
+    - 行バージョンを持たないレコードは
+    - カラムは、レコードの中で物理的な位置の順に並ぶ
+    - "`ADD COLUMN` で足したカラムの物理的な位置は"
+    - 定義の上の位置
+    - 足されたバージョン、消されたバージョン、既定値、物理的な位置は
+    - "`ADD COLUMN` は、足すカラムの足されたバージョンを"
+  storage/btree/persistent-cursor.md:
+    - infimum にあれば、次のレコードの前
+    - supremum にあれば、前のレコードの後
+    - ページの変更回数は、バッファプールがページごとに持つ数
+    - ページの変更回数は、レコードを消す
+    - ページを解放するとき
+    - レコードの上なら LE
+    - B+Tree が空のときは
+    - 行を読む操作は
+    - ロック待ちに入るときも
+  011_storage/004_btree/btree.md#検索:
+    - どの操作も、ラッチをルートノードから
+    - 走査では、カーソルを次のレコードへ進め
+    - 隣のリーフノードへ移るときは
+  011_storage/004_btree/btree.md#挿入と分割:
+    - 多くの操作はリーフノードだけで終わるので
+    - すべての更新で最初から SX を取ると
+    - 2 段にして
+  storage/btree/insert-entry.md:
+    - セカンダリインデックスでは、照合順序で等しく
+    - 早めの分割で空けておく 1/16
+    - "例: 再編成すれば入る量が 1321"
+    - 300 バイトは
+  storage/btree/split-point.md:
+    - 分割しても入らず再試行するときは
+    - 新しいノードのページは
+    - 新しいレコードは、右のノードの先頭のレコードより
+    - 順方向の挿入では挿入位置で分割するので
+  storage/btree/tree-2-split-middle.md:
+    - 1 レコードがノード容量の半分以下なので
+    - 1 レコードをノード容量の半分以下に収めるので
+  storage/btree/tree-4-root-raise.md:
+    - B+Tree の作成と解放
+    - 解放では、全ノードのページを
+    - 親ブランチノードが満杯なら
+    - ルートノードのページ番号を固定するので
+  011_storage/004_btree/btree.md#更新:
+    - 主キーが変わらない更新で
+    - 主キーが変わる更新は
+    - 削除マークつきのレコードへの挿入
+    - その場で書き換えるときと楽観的な更新では
+  011_storage/004_btree/btree.md#削除マークと物理削除:
+    - 削除マークを立てるとき
+    - パージは、クラスタ化インデックスのレコードを
+    - 主キーのカラムを変える更新は
+    - セカンダリインデックスも、キーのカラムが変わる更新は
+    - 楽観モードの削除は
+    - 削除をその場の物理削除にせず
+    - 古い版を読むトランザクションがいる間は
+  storage/btree/tree-5-merge.md:
+    - マージでは、兄弟ノードを再編成しても入らないときは
+    - アンダーフローは、ノードのデータ量が
+    - "`データ量 = 空き領域の先頭"
+    - "`マージの閾値 ="
+    - 兄弟ノードへマージできるのは
+    - "`データ量 ≤ 空のノードの空き容量"
+    - 予約(n) は、ノードの節の予約と同じ式
+    - 兄弟ノードの空き領域にそのまま入らなければ
+    - 右の兄弟ノードへのマージでは
+    - 親ブランチノードで自分を指していた境界キーを
+    - 兄弟ノードからレコードを移して
+  storage/btree/range-rows.md:
+    - 下限の位置がそのページのレコード数以上で
+    - "上の段の行数:"
+    - "数えたレコード数:"
+    - ページ内の位置は、infimum を 0
+    - 下限のカーソルが supremum になければ
+    - 上限のカーソルが、LE で探して一致したか
+    - 下限と上限のカーソルが同じレコードにあり
+    - 下限のない区間は
+    - 上限のない区間は
+    - オプティマイザの要求で
+    - 統計の計算
+    - "例 1: 高さ 1 の B+Tree"
+    - 下限は GE で位置 5 に
+    - 間のレコード数は `13 − 5 − 1 = 7`
+    - "例 2: 高さ 2 の B+Tree"
+    - ルートノードの段の間のレコード数は
+    - リーフノードの段で、下限のページの右側が 40
+    - 下限のページの次から読んだ 9 ページには
+    - 下限のページを含めて 10 ページを読んだので
+    - 2 倍して 8776 にし
+  storage/btree/latch-modes.md:
+    - 構造を変える操作の間も
+    - 悲観モードで通るブランチノードは
+    - 降りる途中で、下の段の分割やマージが及ばないと
+    - ルートノードは外さず
+    - B+Tree レベルのラッチを X で取る場面は持たない
+children:
+  reference/btree-spec:
+    document: reference/btree_spec.md
+    title: B+Tree の詳細仕様
 coverage:
-  finished: []
+  finished:
+    - 011_storage/004_btree/btree.md
   sections:
+    011_storage/004_btree/README.md#仕様:
+      by:
+        - 011_storage/004_btree/btree.md#構成要素
+      read:
+        - クラスタ化インデックスとセカンダリインデックス、レコード形式
+        - "B+Tree の論理モデル:"
+        - "MySQL のソースとの対応:"
+    011_storage/004_btree/btree.md#担うこと:
+      models:
+        - storage/btree/tree-4-root-raise.md
+        - storage/btree/range-rows.md
+      read:
+        - "検索: キーに合うレコードの位置を"
+        - "走査: カーソルを次 (前) のレコードへ"
+        - "挿入: レコードをリーフノードに書き"
+        - "更新: 主キーが変わらない更新で"
+        - "削除マークと物理削除:"
+        - アンダーフローしたノードを兄弟ノードとマージし
+        - "定義の変更への対応:"
+        - "ラッチ: 同じ B+Tree への"
+        - "区間の行数の見積もり:"
+    011_storage/004_btree/btree.md#担わないこと:
+      models:
+        - storage/btree/not-responsible.md
+      read:
+        - 行ロックと、ロック待ちの調停
+        - Read View による版の選択と
+        - "全文インデックスと空間インデックス:"
     011_storage/004_btree/btree.md#構成要素:
       drawn:
         - storage_6
+      models:
+        - storage/btree/components.md
+        - storage/btree/record-layout.md
+        - storage/btree/record-list.md
+        - storage/btree/node-slots.md
+        - storage/btree/persistent-cursor.md
+      read:
+        - "インデックス: 1 つの B+Tree で"
+        - インデックス ID、ルートノードのページ番号
+        - リーフノード用と、ブランチノード用の 2 つの segment
+        - B+Tree レベルのラッチ (S / SX / X) を持つ
+        - "ノード: B+Tree の 1 ノードで"
+        - レベル 0 をリーフノード
+        - ファイルヘッダーに、同じレベルの前後のノード
+        - ページヘッダーに次を持つ
+        - ページディレクトリのスロット数、レコード数
+        - 空き領域の先頭、削除で空いたレコードのリストの先頭
+        - 最後の挿入位置と挿入の方向
+        - このノードを変えた最大のトランザクション ID
+        - 最大のトランザクション ID を書くのは
+        - ルートノードだけが、2 つの segment のヘッダー
+        - infimum と supremum (最大下限レコードと最小上限レコード)
+        - ページ内の通し番号は
+        - レコードは次のレコードへのオフセットで
+        - ページディレクトリをページ末尾から
+        - 空き領域と、削除で空いたレコードのリストを持つ
+        - "レコード: ノードに置いた行またはノードポインタ"
+        - "レコードヘッダー (固定 5 バイト):"
+        - "可変部分 (ヘッダーの前に逆順):"
+        - "種類: 通常、ノードポインタ"
+        - "クラスタ化インデックスのレコード:"
+        - "セカンダリインデックスのレコード:"
+        - "ノードポインタ (ブランチノードのレコード):"
+        - "カーソル: 1 つの操作の間だけ"
+        - B+Tree の構造を変える操作では
+        - "永続カーソル: mini-transaction をまたいで"
+        - カーソルを 1 つ持ち
+        - 保存した位置として
+    011_storage/004_btree/btree.md#インデックス:
+      models:
+        - storage/btree/record-layout.md
+        - storage/btree/tree-4-root-raise.md
+      read:
+        - 木の高さを上げるときは
+    011_storage/004_btree/btree.md#ノード:
+      models:
+        - storage/btree/node-slots.md
+        - storage/btree/optimistic-insert.md
+      read:
+        - ノード内の検索は
+        - 1 スロットは 4 個以上 8 個以下
+        - 挿入で 8 個を超えたスロットは
+        - 削除で 4 個を下回ったスロットは
+        - 各スロットは、所有するレコードのうち
+        - 所有数は所有者のレコードヘッダーに書き
+        - 分けるときは
+        - "例: 9 個になったスロットは"
+        - 均すときは
+        - 上隣のスロットが 4 個なら
+        - 挿入は、そのリストの先頭が足りる大きさなら
+        - 断片化で入らないときは
+        - レコードが入るかは
+        - 楽観モードの挿入は
+        - 削除済みのレコードがなく
+        - 削除済みのレコードがあり
+        - 再編成すれば入る量が、レコードの大きさより小さいか
+        - レコード数が 2 以上
+        - そのまま入る量がレコードの大きさより小さい
+        - 切り替えないときは
+        - リストの先頭のレコードの領域は
+        - 空き領域から取れるのは
+        - どちらにも書けなければ
+      # The byte layouts at the end of the page draw these tables (011_storage/004_btree/btree.md#1 and #2), but the
+      # build does not take a byte layout as the drawing of a table of the section.
+      later:
+        - 011_storage/004_btree/btree.md#ノード
+        - 011_storage/004_btree/btree.md#ノード 2
+    011_storage/004_btree/btree.md#レコード:
+      models:
+        - storage/btree/record-header.md
+        - storage/btree/record-layout.md
+        - storage/btree/record-list.md
+        - storage/btree/length-bytes.md
+        - storage/btree/length-bits.md
+        - storage/btree/int-values.md
+        - storage/btree/two-rows.md
+        - storage/btree/old-version.md
+        - storage/btree/old-version-example.md
+      read:
+        - レコードヘッダーの情報ビットは
+        - そのレベルの左端の先頭レコードの印
+        - 可変長カラムの長さは 1 バイトまたは 2 バイト
+        - 最大長が 255 バイトを超えるカラムで
+        - 起点の前には
+        - 長さの配列は、最初の可変長カラムの長さを
+        - レコードヘッダーの 5 バイトは
+        - "情報ビットの印:"
+        - 情報ビットの 0x80 は
+        - "種類の値:"
+        - 次のレコードへのオフセットは
+        - supremum の値は 0
+        - 長さの配列の 1 つの長さは
+        - 1 バイトのときは
+        - 2 バイトのときは、起点に近い方の
+        - 2 バイトのときの 0x40
+        - "例: 300 バイトは"
+        - カラムの値は次の形で置く
+        - "符号つきの INT:"
+        - "例: 1 は"
+        - "例: (id INT 主キー"
+        - 行 (1, 'ab') は 120 から積み
+        - データは id、トランザクション ID
+        - 行 (2, 'c') は 145 から積み
+        - 次のレコードへの値は、infimum が
+        - 2 行目は supremum へ戻るので
+        - 古いバージョンのレコードを読むときは
+        - 消されたバージョンが、レコードのバージョン以下
+        - 足されたバージョンが、レコードのバージョンより大きい
+        - "それ以外: レコードから読む"
+        - 消されたカラムでも
+        - "例: (id, a) のテーブルに"
+        - "`ADD COLUMN` で行バージョンは 1 に"
+        - バージョン 0 のレコードは
+        - バージョン 0 と 1 のレコードは
+        - バージョン 2 のレコードは
+      # The band of record-header.md draws this table bit by bit, and the build names the table only by a drawing of
+      # the table itself (the byte layouts cannot draw a table of bits).
+      later:
+        - 011_storage/004_btree/btree.md#レコード
+    011_storage/004_btree/btree.md#キーの比較:
+      models:
+        - storage/btree/key-compare.md
+      read:
+        - VARBINARY は、格納したバイト列を
+        - 短い方の長さまで等しければ
+        - 末尾の空白を詰めずに比べるので
+        - 大文字と小文字は別のバイトなので
+        - "例: `'a'`、`'A'`"
+        - "例: `'ab'` は"
+        - "例: 空白の第 1 重みは"
+    011_storage/004_btree/btree.md#カーソル:
+      drawn:
+        - 011_storage/004_btree/btree.md#カーソル
+      models:
+        - storage/btree/search-modes.md
+      read:
+        - 検索のモードは 4 つで
+        - 当てはまるレコードがなければ
+        - 挿入は LE で探し
+        - "例: リーフノードのキーが"
+        - 20 を探すと
+        - 25 を探すと
+        - 5 を L で探すと
+    011_storage/004_btree/btree.md#永続カーソル:
+      models:
+        - storage/btree/persistent-cursor.md
+      read:
+        - 位置を保存するときは
+        - カーソルが infimum と supremum 以外の
+        - あわせて、そのレコードの位置を
+        - 挿入では、ページの変更回数は増えない
+        - 復元では、控えたページのラッチを取り
+        - ページの変更回数が違えば
+        - 復元は、上として控えた位置を
     011_storage/004_btree/btree.md#検索:
       drawn:
         - 011_storage/004_btree/btree.md#検索
+      models:
+        - storage/btree/backward-scan.md
+      read:
+        - 前へ進む走査は
+        - infimum に達したら
+        - 次の mini-transaction で、左のリーフノード
+        - 復元した位置が infimum なら
+        - 復元した位置が infimum でなければ
     011_storage/004_btree/btree.md#挿入と分割:
       drawn:
         - 011_storage/004_btree/btree.md#挿入と分割
+      models:
+        - storage/btree/insert-entry.md
+        - storage/btree/split-point.md
+        - storage/btree/tree-1-split-right.md
+        - storage/btree/tree-2-split-middle.md
+        - storage/btree/tree-3-right-sibling.md
+        - storage/btree/tree-4-root-raise.md
+      read:
+        - 挿入では LE でキーを探し
+        - 等しいレコードは削除マークつきで
+        - 変える手順は更新の節の
+        - クラスタ化インデックスで、削除マークのない
+        - 分割の前に、挿入位置がノードの末尾
+        - 入れば、親ブランチノードで
+        - 分割位置と新しいノードの向きの規則
+        - 新しいレコードが最後の挿入の直後
+        - 挿入位置の後ろにレコードが 2 つ以上
+        - そうでなければ、新しいレコードを新しいノードの先頭に
+        - 新しいレコードが最後の挿入の直前
+        - 挿入位置が infimum でも先頭のレコードでもなければ
+        - そうでなければ、挿入位置の次のレコードから
+        - どちらでもなければ新しいノードを右に置き
+        - レコードが 1 つしかないノードで新しいレコードが小さければ
+        - レコードが 1 つしかないノードで新しいレコードが大きければ
+        - "例: キー 10〜90 の 9 レコード"
+        - 直前に 90 を入れ
+        - 最後の挿入と離れた 55 を入れるときは
+        - 左に 10〜40、右に 50〜90 が残り
+        - クラスタ化インデックスのリーフノードでは、次のすべてが
+        - レコード数が 2 以上
+        - "`ページサイズの 1/16"
+        - 分割位置の規則で、右方向か左方向に当たる
     011_storage/004_btree/btree.md#更新:
       drawn:
         - 011_storage/004_btree/btree.md#更新
+      models:
+        - storage/btree/optimistic-update.md
+      read:
+        - 楽観的な更新は、次のどれかに当たると
+        - 新しいレコードの大きさが、空のノードの空き容量の半分
+        - "`データ量 − 古いレコードの大きさ"
+        - レコード数が 2 以上で、`古いレコードの大きさ
+        - 楽観的な更新では、古いレコードを消して
+        - 続けて新しいレコードを入れ
     011_storage/004_btree/btree.md#削除マークと物理削除:
       drawn:
         - 011_storage/004_btree/btree.md#削除マークと物理削除
+      models:
+        - storage/btree/tree-5-merge.md
+        - storage/btree/tree-6-lift.md
+      read:
+        - マージで消えるノードを指していた境界キーを
+        - ルートノード以外のノードは
+        - アンダーフローした
+        - そのレベルにノードが 1 つしかない
+        - 左の兄弟ノードへのマージでは
+        - "例: 16 KB のページで、データ量 8000"
+        - 左の兄弟ノードのデータ量は 7000
+        - "`8000 < 8192` なので"
+        - 予約は `(2 × 75 + 3) / 4 = 38`
+        - "`8000 ≤ 9214` なので"
+    011_storage/004_btree/btree.md#区間の行数の見積もり:
+      drawn:
+        - 011_storage/004_btree/btree.md#区間の行数の見積もり
+      models:
+        - storage/btree/range-rows.md
+      read:
+        - 区間の端は、次の検索のモードで探す
+        - 手順
+        - ルートノードから下限と上限までそれぞれ降り
+        - 段をルートノードから順に比べ
+        - 同じページで位置だけが違う段
+        - 下限の位置が上限の位置以上なら
+        - 1 つ上の段で間に 0 レコード
+        - "それより下の段:"
+        - 下限のページを含めて 10 ページを読んだら
+        - "`行数 = 上の段の行数"
+        - リーフノードの段まで正確に数えたときは
+        - 見積もりに切り替えたときは
+        - 半分が 0 なら
+        - 結果が 0 なら 1 を返す
+        - 2 回の降下の間に B+Tree が変わり
+        - 4 回降りてもページが違うときは 10 を返す
+    011_storage/004_btree/btree.md#ラッチの取り方:
+      drawn:
+        - 011_storage/004_btree/btree.md#ラッチの取り方
+      models:
+        - storage/btree/latch-modes.md
+      read:
+        - SX は他の SX と X を排除し
+    011_storage/004_btree/btree.md#MySQL の設計の要点:
+      models:
+        - storage/btree/record-layout.md
+        - storage/btree/node-slots.md
+        - storage/btree/split-point.md
+        - storage/btree/tree-2-split-middle.md
+        - storage/btree/tree-4-root-raise.md
+    011_storage/004_btree/btree.md#MineSQL の設計の要点:
+      models:
+        - storage/btree/record-layout.md
+    011_storage/004_btree/btree.md#参考資料:
+      references: true
