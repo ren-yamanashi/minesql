@@ -9,12 +9,14 @@ import type { PageJoin } from "../site/joins.ts";
 import { moduleLinks, type PageLinks } from "../site/links.ts";
 import { type PageRanges, pageRanges } from "../site/ranges.ts";
 import { type PageReferences, sectionReferences } from "../site/references.ts";
+import { type PageProse, pageProse } from "../site/prose.ts";
+import { type PageSpecTables, pageSpecTables } from "../site/spec-tables.ts";
 import type { ModelDiagram } from "../extract/models.ts";
 import type { PageTree } from "../site/trees.ts";
 
 /**
- * The tables the reader picks a row of, the interval diagrams, the drawings of links, the drawings of ranges and the
- * lists of references of a module's page.
+ * The tables the reader picks a row of, the interval diagrams, the drawings of links, the drawings of ranges, the
+ * lists of references, and the tables and the sections shown as written (`specTables`, `prose`) of a module's page.
  */
 export interface ModuleDrawings {
   choices: PageChoiceTable[];
@@ -24,6 +26,8 @@ export interface ModuleDrawings {
   references: PageReferences[];
   /** The band diagrams of models/ (see plugins/page-bands.ts). */
   bands?: PageBand[];
+  specTables?: PageSpecTables[];
+  prose?: PageProse[];
 }
 
 /**
@@ -51,6 +55,9 @@ export function moduleDrawings(
   }));
   const ranges = pageRanges(models, texts?.ranges, placed, where);
   errors.push(...ranges.errors);
+  const specTables = pageSpecTables(texts?.tables, sections, where);
+  const prose = pageProse(texts?.prose, sections, where);
+  errors.push(...specTables.errors, ...prose.errors);
   const choices = Object.entries(texts?.choices ?? {}).flatMap(([id, own]) => {
     const found = sections.flatMap(({ section, offset }) =>
       sectionTables(section).flatMap((table) => (table.id === id ? [{ ...table, section, offset }] : [])),
@@ -80,7 +87,15 @@ export function moduleDrawings(
       : [read.references];
   });
   if (errors.length > 0) throw new Error(`the texts do not match the specification:\n${errors.join("\n")}`);
-  return { choices, intervals, links: links.links, ranges: ranges.ranges, references };
+  return {
+    choices,
+    intervals,
+    links: links.links,
+    ranges: ranges.ranges,
+    references,
+    ...(specTables.tables.length > 0 ? { specTables: specTables.tables } : {}),
+    ...(prose.prose.length > 0 ? { prose: prose.prose } : {}),
+  };
 }
 
 /** The title of the section of a document that lists what it refers to. */
@@ -95,9 +110,9 @@ function fail(errors: string[], ...found: string[]): never[] {
 export type DetailDrawings = Pick<PageFlowGroup, "matrices" | "byteBands" | "formulas" | "compares">;
 
 /**
- * The page's flow groups with the tables, the interval diagrams, the drawings of links and of ranges, the trees, the
- * bands, the other drawings of `details`, the notes below diagrams and the joins between drawings in the group of the
- * module.
+ * The page's flow groups with the tables, the tables and the sections shown as written, the interval diagrams, the
+ * drawings of links and of ranges, the trees, the bands, the other drawings of `details`, the notes below diagrams and
+ * the joins between drawings in the group of the module.
  */
 export function withDrawings(
   groups: PageFlowGroup[],
@@ -106,9 +121,12 @@ export function withDrawings(
   details: DetailDrawings = {},
 ): PageFlowGroup[] {
   const { choices, intervals, links, ranges, trees = [], bands = [], joins = [] } = drawings;
+  const { specTables = [], prose = [] } = drawings;
   const listed = Object.entries(details).filter(([, list]) => list !== undefined && list.length > 0);
   const added = {
     ...(choices.length > 0 ? { choices } : {}),
+    ...(specTables.length > 0 ? { specTables } : {}),
+    ...(prose.length > 0 ? { prose } : {}),
     ...(intervals.length > 0 ? { intervals } : {}),
     ...(links.length > 0 ? { links } : {}),
     ...(ranges.length > 0 ? { ranges } : {}),

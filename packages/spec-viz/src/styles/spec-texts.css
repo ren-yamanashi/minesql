@@ -1,0 +1,44 @@
+/*
+ * The tables of the specification shown as written, whose rows the reader keeps by words (src/spec-table), and the
+ * sections shown as written (src/prose).
+ */
+.spec-tables-part + .spec-tables-part {
+  margin-top: 1rem;
+}
+
+.spec-tables-heading {
+  margin: 1rem 0 0.25rem;
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+/* A narrow screen scrolls a table sideways rather than squeeze its columns to a letter wide. */
+.spec-tables .spec-table table {
+  width: 100%;
+  min-width: 40rem;
+}
+
+.prose-text {
+  max-width: 50rem;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.8;
+}
+
+.prose-text ul,
+.prose-text ol {
+  margin: 0.25rem 0;
+  padding-left: 1.5rem;
+}
+
+.prose-text p {
+  margin: 0.5rem 0;
+}
+
+.prose-subheading {
+  margin: 1rem 0 0.25rem;
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}

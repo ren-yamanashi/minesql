@@ -9,9 +9,11 @@ import { IntervalMap } from "../interval/interval-map.tsx";
 import { Band } from "../layout/byte-layouts.tsx";
 import { LinkMap } from "../links/link-map.tsx";
 import { Matrix } from "../matrix/matrix.tsx";
+import { Prose } from "../prose/prose.tsx";
 import { RangeMap } from "../range/range-map.tsx";
 import { ScenarioPlayer } from "../scenario/scenario-player.tsx";
 import { SequencePlayer } from "../sequence/sequence-player.tsx";
+import { SpecTables } from "../spec-table/spec-tables.tsx";
 import { StatePlayer } from "../state/state-player.tsx";
 import { TreeDiagram } from "../tree/tree-diagram.tsx";
 import { FlowPlayer } from "./flow-player.tsx";
@@ -39,6 +41,12 @@ function drawingNodes(group: PageFlowGroup, tables: LayoutTable[]): Drawing[] {
       node: <StatePlayer diagram={diagram} />,
     })),
     ...(group.choices ?? []).map((table) => ({ id: table.id, at: table.at, node: <ChoiceTable table={table} /> })),
+    ...(group.specTables ?? []).map((drawing) => ({
+      id: drawing.id,
+      at: drawing.at,
+      node: <SpecTables drawing={drawing} />,
+    })),
+    ...(group.prose ?? []).map((prose) => ({ id: prose.id, at: prose.at, node: <Prose prose={prose} /> })),
     ...(group.intervals ?? []).map((interval) => ({
       id: interval.id,
       at: interval.at,

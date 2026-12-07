@@ -139,3 +139,36 @@ figure {
   outline: var(--focus-width) solid var(--focus);
   outline-offset: var(--focus-offset);
 }
+
+/* The box the reader types words into (search-field.tsx). */
+.search-field {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 24rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.search-label {
+  color: var(--text-secondary);
+  font-size: 0.78125rem;
+  font-weight: 600;
+}
+
+.search-input {
+  min-width: 0;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--accent-edge);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+/* Holds the room of one line while no words are typed, so that the tables do not move when some are. */
+.search-status {
+  min-height: 1.25rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}

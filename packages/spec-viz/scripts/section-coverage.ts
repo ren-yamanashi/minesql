@@ -1,3 +1,4 @@
+import { acrossModules } from "../extract/across-documents.ts";
 import { type CoverageSection, documentGroup, specSections } from "../extract/coverage-sections.ts";
 import { specData } from "../extract/spec-data.ts";
 import { modelsDir, readModelDiagrams } from "../plugins/module-pages.ts";
@@ -17,7 +18,8 @@ const only = process.argv[2];
 const sitePages = await writeModel();
 const spec = specSections(specRoot);
 const texts = readTexts(textsDir);
-const models = await readModelDiagrams(modelsDir, (await specData(specRoot)).modules, relationSlugs());
+const { modules, entries } = await specData(specRoot);
+const models = await readModelDiagrams(modelsDir, [...modules, ...acrossModules(specRoot, entries)], relationSlugs());
 const owners = new Map(
   Object.entries(texts).flatMap(([page, own]) =>
     Object.entries(own.coverage?.sections ?? {}).map(([id, shown]) => [id, { page, shown }] as const),

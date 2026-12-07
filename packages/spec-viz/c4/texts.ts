@@ -37,6 +37,10 @@ export interface PageTexts {
   notes?: Record<string, string[]>;
   /** The tables the reader picks a row of, keyed by the table's id. */
   choices?: Record<string, ChoiceTexts>;
+  /** The ids of the tables shown as written with a box that keeps their rows (see site/spec-tables.ts), keyed by a title. */
+  tables?: Record<string, string[]>;
+  /** The sections shown as the specification writes them, under their headings (see site/prose.ts). */
+  prose?: string[];
   /** The interval diagrams of the page, keyed by the id of the section whose list they draw. */
   intervals?: Record<string, IntervalTexts>;
   /** The title of each drawing of links of models/ the page draws (see site/links.ts), keyed by its file. */

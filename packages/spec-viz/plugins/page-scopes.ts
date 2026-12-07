@@ -19,11 +19,15 @@ export interface PageScope {
 
 /**
  * The documents under each module's directory (relative to docs/specification), keyed by the module's slug: those of
- * the directory in its order, then those of each directory under it by the directory's name, down the directories.
+ * the directory in its order, then those of each directory under it by the directory's name, down the directories. A
+ * page of a document at the root has its `documents`.
  */
 export function moduleDocumentPaths(specRoot: string, modules: ModuleSpec[]): Record<string, string[]> {
   return Object.fromEntries(
-    modules.map((module) => [module.slug, module.entry.dir ? treeDocuments(specRoot, module.entry.dir) : []]),
+    modules.map((module) => [
+      module.slug,
+      module.documents ?? (module.entry.dir ? treeDocuments(specRoot, module.entry.dir) : []),
+    ]),
   );
 }
 

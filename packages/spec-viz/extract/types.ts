@@ -57,6 +57,11 @@ export interface ModuleSpec {
   overviewId: string;
   /** The documents the parts and the diagrams are taken from, relative to docs/specification. */
   sources: string[];
+  /**
+   * The documents of a page of a document at the specification's root (see extract/across-documents.ts), read in place
+   * of those of `entry.dir`: such a document has no directory of its own.
+   */
+  documents?: string[];
   /** The parts listed in the documents (the 構成要素 list, or the storage engine's parts). */
   parts: Part[];
   /** The diagram of the parts; undefined when the specification lists the parts without one. */

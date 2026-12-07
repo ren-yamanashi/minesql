@@ -1,0 +1,9 @@
+# The page of errors/reference/errors_spec.md under the page of the error list: where in the sources of MySQL each
+# number, SQLSTATE and format of the list is defined. The document has no diagram of its parts, so the page draws none.
+tables:
+  番号・SQLSTATE・書式の定義:
+    - errors/reference/errors_spec.md#番号・SQLSTATE・書式の定義
+coverage:
+  sections:
+    errors/reference/errors_spec.md#番号・SQLSTATE・書式の定義:
+      drawn: [errors/reference/errors_spec.md#番号・SQLSTATE・書式の定義]

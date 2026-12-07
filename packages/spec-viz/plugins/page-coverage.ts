@@ -24,6 +24,11 @@ function groupDrawingKinds(group: PageFlowGroup): [string, DrawingKind][] {
     ...of(group.sequences, "sequenceDiagram"),
     ...of(group.states, "stateDiagram"),
     ...of(group.choices, "table"),
+    ...of(
+      (group.specTables ?? []).flatMap((drawing) => drawing.tables),
+      "table",
+    ),
+    ...of(group.prose, "prose"),
     ...of(group.intervals, "interval"),
     ...of(group.links, "links"),
     ...of(group.ranges, "ranges"),
@@ -55,6 +60,10 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
     ),
     ...of(page.classes, "classDiagram"),
     ...of(comparedTables((page.chooser?.options ?? []).map((option) => option.compare)), "table"),
+    ...of(
+      page.drawnTables?.map((id) => ({ id })),
+      "table",
+    ),
   ];
 }
 

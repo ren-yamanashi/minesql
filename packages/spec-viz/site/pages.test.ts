@@ -265,4 +265,51 @@ describe("sitePages with child pages", () => {
       },
     ]);
   });
+
+  it("puts the pages of the documents across the specification after the modules, without a diagram, with their child pages", () => {
+    // GIVEN: input(SpecData)
+    const spec: SpecData = {
+      entries: [],
+      overview: { direction: "TB", vertices: [], edges: [], subgraphs: [] },
+      modules: [module("ACL", "acl")],
+    };
+    const errors = { ...module("エラーの一覧", "errors"), overviewId: "" };
+    const child = {
+      module: "errors",
+      id: "errors/reference/spec",
+      path: "/errors/reference/spec",
+      parent: "errors",
+      document: "errors/reference/spec.md",
+      title: "参照資料",
+      reference: true,
+    };
+
+    // GIVEN: output(SitePage[])
+    const expected: SitePage[] = [
+      {
+        path: "/errors",
+        viewId: "errors",
+        title: "エラーの一覧",
+        withoutDiagram: true,
+        across: true,
+        referenceLinks: [{ path: "/errors/reference/spec", title: "参照資料" }],
+      },
+      {
+        path: "/errors/reference/spec",
+        viewId: "errors/reference/spec",
+        title: "参照資料",
+        texts: "errors/reference/spec",
+        parent: "/errors",
+        withoutDiagram: true,
+        across: true,
+      },
+    ];
+
+    // WHEN
+    const result = sitePages(spec, [child], [errors]);
+
+    // THEN
+    expect(result.map((page) => page.path)).toEqual(["/", "/acl", "/errors", "/errors/reference/spec"]);
+    expect(result.slice(2)).toEqual(expected);
+  });
 });

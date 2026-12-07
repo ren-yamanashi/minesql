@@ -79,6 +79,23 @@ describe("partWays", () => {
     expect(result?.errors).toEqual(["at: m/a.md#流れ is not drawn from this section"]);
   });
 
+  it("shows every part of a section shown as written, and not a section of another id", () => {
+    // GIVEN
+    const written: PageDrawings = { ...page, drawn: new Map([["m/a.md#流れ", "prose"]]) };
+    const [other] = coverageSections("## 上限\n\n- a: x\n", "m/a.md").sections;
+
+    // WHEN
+    const result = section ? partWays(section, { drawn: ["m/a.md#流れ"] }, written, "at") : undefined;
+    const elsewhere = other ? partWays(other, { drawn: ["m/a.md#流れ"] }, written, "at") : undefined;
+
+    // THEN
+    expect(result?.shown.length).toBe(6);
+    expect(result?.unassigned).toEqual([]);
+    expect(result?.errors).toEqual([]);
+    expect(elsewhere?.shown).toEqual([]);
+    expect(elsewhere?.errors).toEqual(["at: m/a.md#流れ is not drawn from this section"]);
+  });
+
   it("lists words of read and later that name no one part, and drawings that are not of the section", () => {
     // GIVEN
     const [list] = coverageSections("## 上限\n\n- a: x\n- a: y\n", "m/a.md").sections;

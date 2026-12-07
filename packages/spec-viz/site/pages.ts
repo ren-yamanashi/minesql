@@ -1,7 +1,7 @@
 import { moduleColors } from "../c4/colors.ts";
 import { moreViewId } from "../c4/module-view.ts";
 import type { PageTexts } from "../c4/texts.ts";
-import type { SpecData } from "../extract/types.ts";
+import type { ModuleSpec, SpecData } from "../extract/types.ts";
 import type { ChildPage } from "./children.ts";
 import type { PageChooser } from "./compare.ts";
 import { type MainFlow, type PageFlowGroup, takeMainFlow } from "./flows.ts";
@@ -47,6 +47,13 @@ export interface SitePage {
   referenceLinks?: { path: string; title: string }[];
   /** The elements of the diagram the reader chooses one of, to see its section below the diagram. */
   chooser?: PageChooser;
+  /**
+   * A page of documents no module's directory holds (see extract/across-documents.ts), or a child page of one: listed
+   * apart from the modules, with its drawings under a heading of their own.
+   */
+  across?: true;
+  /** The tables of the specification the page's diagram draws a row of as each of its elements, by their ids. */
+  drawnTables?: string[];
 }
 
 export const overviewPage: SitePage = { path: "/", viewId: "index", title: "全体像" };
@@ -61,10 +68,11 @@ export function ancestorPages(pages: SitePage[], page: SitePage): SitePage[] {
 }
 
 /**
- * The overview, then the modules in the order of the module table, each followed by its child pages. A child page shows
- * the diagram of its document's parts, which its module's page does not show.
+ * The overview, then the modules in the order of the module table, then the pages of the documents no module's
+ * directory holds (`across`), each followed by its child pages. A child page shows the diagram of its document's parts,
+ * which its module's page does not show; a page of `across` draws no diagram.
  */
-export function sitePages(spec: SpecData, children: ChildPage[] = []): SitePage[] {
+export function sitePages(spec: SpecData, children: ChildPage[] = [], across: ModuleSpec[] = []): SitePage[] {
   const links = (texts: string): Pick<SitePage, "childLinks" | "referenceLinks"> => {
     const below = children.filter((child) => child.parent === texts);
     const linked = below.flatMap(({ after, path, title }) => (after === undefined ? [] : [{ after, path, title }]));
@@ -74,6 +82,22 @@ export function sitePages(spec: SpecData, children: ChildPage[] = []): SitePage[
       ...(references.length > 0 ? { referenceLinks: references } : {}),
     };
   };
+  const withChildren = (module: ModuleSpec, page: SitePage, color: string | undefined): SitePage[] => [
+    page,
+    ...children
+      .filter((child) => child.module === module.slug)
+      .map((child): SitePage => ({
+        path: child.path,
+        viewId: child.view ?? child.id,
+        title: child.title,
+        texts: child.id,
+        parent: `/${child.parent}`,
+        ...(child.view === undefined ? { withoutDiagram: true } : {}),
+        ...(color ? { color } : {}),
+        ...(page.across ? { across: true } : {}),
+        ...links(child.id),
+      })),
+  ];
   return [
     overviewPage,
     ...spec.modules.flatMap((module) => {
@@ -90,20 +114,22 @@ export function sitePages(spec: SpecData, children: ChildPage[] = []): SitePage[
         ...(color ? { color } : {}),
         ...links(module.slug),
       };
-      return [
-        page,
-        ...own.map((child): SitePage => ({
-          path: child.path,
-          viewId: child.view ?? child.id,
-          title: child.title,
-          texts: child.id,
-          parent: `/${child.parent}`,
-          ...(child.view === undefined ? { withoutDiagram: true } : {}),
-          ...(color ? { color } : {}),
-          ...links(child.id),
-        })),
-      ];
+      return withChildren(module, page, color);
     }),
+    ...across.flatMap((module) =>
+      withChildren(
+        module,
+        {
+          path: `/${module.slug}`,
+          viewId: module.slug,
+          title: module.entry.name,
+          withoutDiagram: true,
+          across: true,
+          ...links(module.slug),
+        },
+        undefined,
+      ),
+    ),
   ];
 }
 

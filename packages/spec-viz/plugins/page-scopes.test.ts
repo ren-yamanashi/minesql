@@ -50,6 +50,17 @@ describe("moduleDocumentPaths", () => {
       ],
     });
   });
+
+  it("lists the documents of a page of a document at the root as they are given", () => {
+    // GIVEN
+    const glossary = { slug: "glossary", entry: {}, documents: ["glossary.md"] } as ModuleSpec;
+
+    // WHEN
+    const result = moduleDocumentPaths(mkdtempSync(join(tmpdir(), "spec-")), [glossary]);
+
+    // THEN
+    expect(result).toEqual({ glossary: ["glossary.md"] });
+  });
 });
 
 describe("pageScopes", () => {

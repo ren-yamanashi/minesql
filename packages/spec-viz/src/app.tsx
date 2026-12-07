@@ -133,6 +133,7 @@ export function App() {
                 links={page.childLinks ?? []}
                 navigate={navigate}
                 held={held}
+                heading={page.across ? { heading: texts.flows.across } : undefined}
               />
             </PageDiagramsContext>
           </JoinProvider>

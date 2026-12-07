@@ -18,12 +18,13 @@ interface SidebarProps {
 }
 
 /**
- * The pages of the site: the overview, then the modules. The child pages of the page shown and of the pages above it
- * are listed nested under each of those pages.
+ * The pages of the site: the overview, then the modules, then the pages of the documents across the specification. The
+ * child pages of the page shown and of the pages above it are listed nested under each of those pages.
  */
 export function Sidebar({ pages, current, navigate, open, onClose }: SidebarProps) {
   const [overview, ...rest] = pages;
-  const modules = rest.filter((page) => page.parent === undefined);
+  const modules = rest.filter((page) => page.parent === undefined && !page.across);
+  const across = rest.filter((page) => page.parent === undefined && page.across);
   const above = new Set(ancestorPages(pages, current).map((page) => page.path));
   const link = (page: SitePage) => {
     const opened = page.path === current.path || above.has(page.path);
@@ -57,6 +58,12 @@ export function Sidebar({ pages, current, navigate, open, onClose }: SidebarProp
           <h2 className="nav-heading">{texts.chrome.modules}</h2>
           <ul className="nav-list">{modules.map(link)}</ul>
         </div>
+        {across.length > 0 && (
+          <div className="nav-group">
+            <h2 className="nav-heading">{texts.chrome.across}</h2>
+            <ul className="nav-list">{across.map(link)}</ul>
+          </div>
+        )}
       </Nav>
       {open && <DrawerBackdrop onClose={onClose} />}
     </>

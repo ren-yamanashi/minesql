@@ -9,6 +9,8 @@ import type { PageInterval } from "./intervals.ts";
 import type { PageJoin } from "./joins.ts";
 import type { PageLinks } from "./links.ts";
 import type { PageByteBand, PageMatrix } from "./model-tables.ts";
+import type { PageProse } from "./prose.ts";
+import type { PageSpecTables } from "./spec-tables.ts";
 import type { PageRanges } from "./ranges.ts";
 import type { PageScenarios } from "./scenarios.ts";
 import { groupSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
@@ -30,8 +32,8 @@ export interface PageFlow {
 /**
  * The flowcharts, the sequence diagrams, the state diagrams, the tables the reader picks a row of, the interval
  * diagrams, the drawings of links and of ranges, the trees, the scenarios, the bands, the matrices, the byte tables
- * drawn as bands, the formulas and the sections laid side by side of a page, or of a part of the storage engine
- * (`part`).
+ * drawn as bands, the formulas, the sections laid side by side, and the tables and the sections shown as written of a
+ * page, or of a part of the storage engine (`part`).
  */
 export interface PageFlowGroup {
   part?: string;
@@ -39,6 +41,8 @@ export interface PageFlowGroup {
   sequences?: PageSequence[];
   states?: PageStateDiagram[];
   choices?: PageChoiceTable[];
+  specTables?: PageSpecTables[];
+  prose?: PageProse[];
   intervals?: PageInterval[];
   links?: PageLinks[];
   ranges?: PageRanges[];

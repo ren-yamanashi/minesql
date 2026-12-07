@@ -7,8 +7,10 @@ import { c4Model } from "../c4/generate.ts";
 import { withJourneys } from "../c4/journey.ts";
 import { orientViews } from "../c4/orient.ts";
 import { applyTexts } from "../c4/texts.ts";
+import { acrossModules } from "../extract/across-documents.ts";
 import { specSections } from "../extract/coverage-sections.ts";
 import { moduleTables } from "../extract/module-tables.ts";
+import { moduleTableId } from "../extract/overview.ts";
 import { specData } from "../extract/spec-data.ts";
 import { childPages, withChildViews } from "../site/children.ts";
 import { pageLayouts } from "../site/layouts.ts";
@@ -32,7 +34,8 @@ const resolvedId = `\0${moduleId}`;
 
 /**
  * Reads the specification and the diagrams' texts, writes the C4 model as LikeC4 DSL to the workspace, and returns the
- * site's pages with their byte tables and flowcharts, and the pages of the relations. Warns of the flowcharts that mermaid cannot read (not drawn).
+ * site's pages with their byte tables and flowcharts, and the pages of the relations, then the pages of the documents
+ * no module's directory holds. Warns of the flowcharts that mermaid cannot read (not drawn).
  */
 export async function writeModel(): Promise<SitePage[]> {
   const spec = await specData(specRoot);
@@ -40,12 +43,17 @@ export async function writeModel(): Promise<SitePage[]> {
   const journeys = Object.fromEntries(
     Object.entries(texts).flatMap(([page, { journey }]) => (journey ? [[page, journey]] : [])),
   );
-  const children = childPages(spec.modules, texts, moduleDocumentPaths(specRoot, spec.modules));
-  const viewless = children.filter((child) => child.view === undefined).map((child) => child.id);
+  const across = acrossModules(specRoot, spec.entries);
+  const modules = [...spec.modules, ...across];
+  const children = childPages(modules, texts, moduleDocumentPaths(specRoot, modules));
+  const viewless = [
+    ...children.filter((child) => child.view === undefined).map((child) => child.id),
+    ...across.map((module) => module.slug),
+  ];
   const generated = applyTexts(withChildViews(withJourneys(c4Model(spec), journeys), children), texts, viewless);
-  const models = await readModelDiagrams(modelsDir, spec.modules, relationSlugs());
+  const models = await readModelDiagrams(modelsDir, modules, relationSlugs());
   const { model, pages: relationPages } = await withRelations(generated, spec, specRoot, models);
-  const scopes = pageScopes(spec.modules, children);
+  const scopes = pageScopes(modules, children);
   const layouts = new Map(
     scopes.map(({ id, module, shows }) => [
       id,
@@ -61,11 +69,13 @@ export async function writeModel(): Promise<SitePage[]> {
   }
   mkdirSync(generatedDir, { recursive: true });
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
-  const modulePages = sitePages(spec, children).map((page) => {
+  const modulePages = sitePages(spec, children, across).map((page) => {
     const groups = layouts.get(pageTexts(page)) ?? [];
     const { flows = [], classes = [], references = [], chooser } = parts.get(pageTexts(page)) ?? {};
     return {
       ...withPageTexts(page, texts[pageTexts(page)], flows),
+      // The overview's elements are the rows of the module table: a module's name, its role and its page.
+      ...(page.path === "/" ? { drawnTables: [moduleTableId] } : {}),
       ...(groups.length > 0 ? { layouts: groups } : {}),
       ...(classes.length > 0 ? { classes } : {}),
       ...(references.length > 0 ? { references } : {}),
@@ -73,7 +83,10 @@ export async function writeModel(): Promise<SitePage[]> {
     };
   });
   assertCoverage(modulePages, texts, models, sections);
-  return withRelationPages(modulePages, relationPages, spec.entries);
+  const first = modulePages.findIndex((page) => page.across);
+  const acrossPages = first === -1 ? [] : modulePages.slice(first);
+  const inModules = first === -1 ? modulePages : modulePages.slice(0, first);
+  return [...withRelationPages(inModules, relationPages, spec.entries), ...acrossPages];
 }
 
 /**

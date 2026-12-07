@@ -1,0 +1,43 @@
+# The page of the error list (errors/errors.md): its tables, whose rows the reader keeps by the words of a number, a
+# name or a message. The page has no diagram of the parts.
+tables:
+  エラーの一覧の表:
+    - errors/errors.md#接続と capability
+    - errors/errors.md#認証
+    - errors/errors.md#ディスパッチャ
+    - errors/errors.md#構文
+    - errors/errors.md#名前解決
+    - errors/errors.md#定義の操作
+    - errors/errors.md#書き込みの値と制約
+    - errors/errors.md#ロック
+    - errors/errors.md#ヒストグラム
+    - errors/errors.md#KILL
+    - errors/errors.md#アカウントと権限
+children:
+  reference/errors-spec:
+    document: reference/errors_spec.md
+    title: エラーの一覧の参照資料
+coverage:
+  sections:
+    errors/errors.md#接続と capability:
+      drawn: [errors/errors.md#接続と capability]
+    errors/errors.md#認証:
+      drawn: [errors/errors.md#認証]
+    errors/errors.md#ディスパッチャ:
+      drawn: [errors/errors.md#ディスパッチャ]
+    errors/errors.md#構文:
+      drawn: [errors/errors.md#構文]
+    errors/errors.md#名前解決:
+      drawn: [errors/errors.md#名前解決]
+    errors/errors.md#定義の操作:
+      drawn: [errors/errors.md#定義の操作]
+    errors/errors.md#書き込みの値と制約:
+      drawn: [errors/errors.md#書き込みの値と制約]
+    errors/errors.md#ロック:
+      drawn: [errors/errors.md#ロック]
+    errors/errors.md#ヒストグラム:
+      drawn: [errors/errors.md#ヒストグラム]
+    errors/errors.md#KILL:
+      drawn: [errors/errors.md#KILL]
+    errors/errors.md#アカウントと権限:
+      drawn: [errors/errors.md#アカウントと権限]
