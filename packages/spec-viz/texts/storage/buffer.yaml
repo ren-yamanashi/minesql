@@ -1,6 +1,6 @@
 # The page of the part バッファプール under the storage engine's page. The elements this file does not give are drawn
 # with the texts of texts/storage.yaml.
-purpose: B+Tree が要求したページをディスクから読み込み、メモリのブロックに置いて渡す。限られたブロックにどのページを残すかと、変更したページをいつディスクへ書くかを決め、redo ログのチェックポイントを進められるようにする
+purpose: B+Tree が要求したページをディスクから読み込み、メモリのブロックに置いて渡す。限られたブロックにどのページを残すかと、変更したページをいつディスクへ書くかを決め、redo ログのチェックポイントを進められるようにする。ページの形式は テーブルスペースとページ、redo ログの書き込みとチェックポイントの記録は redo ログ に書く
 elements:
   server.engine.bp.blk: ページ 1 枚分のメモリの枠 (起動時にバッファプールの大きさ分を確保し、終了まで持つ)
   server.engine.bp.cnt: バッファプールにあるページの数を、インデックス ID ごとに数えた値
@@ -42,6 +42,7 @@ flows:
   storage/buffer/cleaner-pages.md: 1 周で書き出すページ数の決め方
 breaks:
   011_storage/003_buffer/buffer_pool.md#ページの要求:
+    A: "B+Tree が\nページ ID で\nページを要求する"
     Y: "Old Sublist にあり、\n最初のアクセスから \n1 秒以上か"
 sequences:
   storage/buffer/page-change.md: ページの変更
@@ -54,6 +55,9 @@ badges:
     - after: SX ラッチを取り、I/O の状態を書き出し中に変える
       participant: ブロック
       badge: "I/O の状態: 書き出し中"
+    - after: クリーン化し、フラッシュリストから除外する
+      participant: ブロック
+      badge: "I/O の状態: なし"
   storage/buffer/flush-list.md:
     - after: A (開始 LSN 100、終了 LSN 150) がページ 1 を変え、最初の変更の LSN 100 で先頭に入れる
       participant: フラッシュリスト
@@ -84,6 +88,8 @@ classes:
       LRU: server.engine.bp.lru
       FL: server.engine.bp.fl
       PH: server.engine.bp.ph
+      PC: server.engine.bp.pc
+      DW: server.engine.bp.dw
     described: {}
 trees:
   storage/buffer/out-of-scope.md:
@@ -155,18 +161,27 @@ notesFrom:
 notes:
   011_storage/003_buffer/buffer_pool.md#ページの要求:
     - 読み込んだページのチェックサムを照合し
+    - ストレージエンジンは、ディスクから読み込んだページのブロックを Old Sublist の先頭
     - ファイルにまだないページを新しく作るときは
   011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周:
     - フラッシュリストからの書き出しでは、SX ラッチが取れるまで待つ
     - すぐに取れなければ
     - LRU の末尾からの書き出しと単一ページフラッシュでは
   storage/buffer/block-states.md:
+    - 起動直後は全ブロックがフリーリストにあり
     - ストレージエンジンは、Pin が 1 以上のブロック
     - ストレージエンジンは、I/O の状態がなしでないブロックも
   storage/buffer/free-block.md:
     - Pin 中のブロックとダーティーなブロックは
+  storage/buffer/read-ahead.md:
+    - 先読みの単位は、ブロック数の 1/32
+    - 単位の中の各ページについて
+    - バッファプールにないページと
+    - 最初のアクセス時刻が
+    - 向きは、末尾のページなら昇順
   storage/buffer/lru-access.md:
     - 全件走査で 1 度だけ読むページが
+    - 追い出しが 1 度も起きていないうちは
     - 追い出しの数は、今の追い出しの回数
     - 右辺は LRU リストの長さではなく
     - 読み込んだページを midpoint に置くのは
@@ -306,11 +321,9 @@ coverage:
       # put, the state diagram the blocks at startup and evicted, and the flowchart of read-ahead that a page of a large
       # scan is not read ahead.
       read:
-        - 起動直後は全ブロックがフリーリストにあり
         - ストレージエンジンは、ディスクから読み込んだページのブロックを Old Sublist の先頭
         - Old Sublist のブロックにアクセスがあると
         - 1 秒以上たっていればそのブロックを New Sublist の先頭に昇格させ
-        - 追い出しが 1 度も起きていないうちは
         - New Sublist のブロックにアクセスがあると
         - 次の式を満たせば
         - 追い出しの数 ≥ バッファプールのブロック数
@@ -331,7 +344,8 @@ coverage:
       models:
         - storage/buffer/components.md
         - storage/buffer/block-states.md
-      # The state diagram shows when a page is registered and taken off; the class diagram the size and the locks.
+      # The flowchart of a page requested shows when a page is registered, the state diagram when it is taken off, and
+      # the class diagram the size and the locks.
       read:
         - ストレージエンジンは、ページ ID からブロックを引く表を持ち
         - 表の大きさはブロック数の 2 倍で
@@ -425,11 +439,6 @@ coverage:
         - "3 回目以降: 2 回目と同じことを"
         - どの回も、走査で見つからなければ
         - 読み込みが初めてのアクセスで
-        - 先読みの単位は、ブロック数の 1/32
-        - 単位の中の各ページについて
-        - バッファプールにないページと
-        - 最初のアクセス時刻が
-        - 向きは、末尾のページなら昇順
         - 外れの数が 64 − 閾値
         - 外れが許す数以内なら
         - 末尾のページで前のページ番号が
