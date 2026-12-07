@@ -1,0 +1,293 @@
+# The page of reference/command_dispatcher_spec.md under the command dispatcher's page: how the dispatcher handles each
+# request in MySQL, in the order from receiving it to sending its terminal message, and the sources of MySQL each claim
+# of command_dispatcher.md follows. The document has no diagram of its parts, so the page draws none.
+purpose: コマンドディスパッチャの論理モデルに対する詳細仕様。MySQL 8.4 (commit aa461240) の plugin/x/src を参照する。図は、リクエストを受け取ってから終端メッセージを送るまでの順に並べる
+flows:
+  dispatcher/session-dispatch.md: セッションがリクエストを受け取ってから次のリクエストへ進むまで
+  dispatcher/namespace.md: namespace の判定
+  dispatcher/statement-build.md: args を埋め込んでステートメントを組み立てる
+  dispatcher/execution-errors.md: 内部セッションがエラーを返したとき
+  dispatcher/admin-checks.md: 管理コマンドの共通の前処理
+  dispatcher/expect-judgments.md: 事前判定と事後判定
+  dispatcher/expect-open.md: Expect.Open の処理
+  dispatcher/expect-close.md: Expect.Close の処理
+sequences:
+  dispatcher/result-streaming.md: 実行の結果を送る
+  dispatcher/warnings.md: 警告の Notice が有効なときの警告の送出
+  dispatcher/command-service.md: MySQL で内部セッションに実行を依頼する道筋
+links:
+  dispatcher/string-escape.md: 文字列のエスケープ
+trees:
+  dispatcher/notices.md:
+    title: 管理コマンドで切り替える Notice
+    described:
+      fixed:
+        - "`account_expired`、"
+  dispatcher/callbacks.md:
+    title: 内部セッションが呼ぶコールバック
+    described:
+      alive:
+        - 接続の生存確認のコールバックでは
+  dispatcher/status-variables.md:
+    title: ディスパッチャの処理に関わるステータス変数
+tables:
+  リクエストの種別ごとの処理:
+    - 003_dispatcher/reference/command_dispatcher_spec.md#種別ごとの振り分け
+  args の要素の種類ごとの埋め込み方:
+    - 003_dispatcher/reference/command_dispatcher_spec.md#ステートメントの組み立て (args の埋め込み)
+  管理コマンドの引数とレスポンス:
+    - "003_dispatcher/reference/command_dispatcher_spec.md#管理コマンド (namespace `mysqlx`)"
+  事象ごとの深刻度とエラー:
+    - 003_dispatcher/reference/command_dispatcher_spec.md#エラーと深刻度
+notes:
+  dispatcher/session-dispatch.md:
+    - "`Session.Reset` (`keep_open = true`)"
+  dispatcher/statement-build.md:
+    - 少ない場合は検査せず
+  003_dispatcher/reference/command_dispatcher_spec.md#ステートメントの組み立て (args の埋め込み):
+    - MineSQL のパーサーは NULL のリテラルを持たないので
+  dispatcher/result-streaming.md:
+    - "`compact_metadata` が真なら"
+    - 送信に失敗した場合は
+    - 行の途中でエラーが起きた場合は
+    - 複数のリザルトセットを返すステートメントでは
+  dispatcher/warnings.md:
+    - "理由: 警告の取り出しは"
+  dispatcher/admin-checks.md:
+    - "`stmt` にコマンド名"
+  "003_dispatcher/reference/command_dispatcher_spec.md#管理コマンド (namespace `mysqlx`)":
+    - "`list_clients` の可視範囲"
+    - "`user` と `sql_session`"
+  dispatcher/notices.md:
+    - 未知の名前は
+    - "`list_notices` は切り替え可能な"
+  dispatcher/expect-open.md:
+    - "`cond` の各要素は"
+    - "条件の種類:"
+    - 実装するのは `no_error` のみ
+    - 公式ドキュメントの Expectations のページには
+  dispatcher/expect-close.md:
+    - 入れ子の意味論
+    - "`no_error` の中の `no_error`"
+    - "`no_error` の中の条件なし"
+    - 条件なしの中の `no_error`
+  dispatcher/command-service.md:
+    - MineSQL ではこの依頼先が
+    - X Plugin が使う `COM_*`
+  003_dispatcher/reference/command_dispatcher_spec.md#エラーと深刻度:
+    - "`ERROR` では"
+    - "`FATAL` では"
+coverage:
+  finished: []
+  sections:
+    003_dispatcher/reference/command_dispatcher_spec.md#種別ごとの振り分け:
+      drawn:
+        - 003_dispatcher/reference/command_dispatcher_spec.md#種別ごとの振り分け
+      models:
+        - dispatcher/session-dispatch.md
+      read:
+        - セッションは `Session.Close`
+        - ディスパッチャは、Expect ブロックの事前判定を通した
+        - 処理がエラーを返したら
+        - 処理の結果の深刻度に応じて
+      # The links to the MySQL source are not shown outside the section of the claims.
+      later:
+        - 種別の値は
+        - xpl_dispatcher.cc の execute
+        - dispatch
+        - session.cc の handle_ready_message
+        - xpl_dispatcher.cc の reset
+        - session.cc の on_reset
+    003_dispatcher/reference/command_dispatcher_spec.md#StmtExecute の処理:
+      later: true
+    003_dispatcher/reference/command_dispatcher_spec.md#namespace の判定:
+      models:
+        - dispatcher/namespace.md
+      read:
+        - "`namespace` が省略されているか"
+        - '`"mysqlx"` なら'
+        - それ以外は `Error`
+      later:
+        - "参照:"
+        - stmt_command_handler.cc の execute
+    003_dispatcher/reference/command_dispatcher_spec.md#ステートメントの組み立て (args の埋め込み):
+      drawn:
+        - 003_dispatcher/reference/command_dispatcher_spec.md#ステートメントの組み立て (args の埋め込み)
+      models:
+        - dispatcher/statement-build.md
+        - dispatcher/string-escape.md
+      # The flowchart shows the order of the replacement, the table how each kind is embedded, and the drawing of links
+      # the escaped bytes.
+      read:
+        - "`stmt` の文字列中のプレースホルダ"
+        - 内部セッションにはその文字列だけを渡す
+        - 引用符 (
+        - 値の埋め込み方
+        - "文字列: MySQL の規則で"
+        - "NULL: `NULL` というリテラル"
+        - "数値・真偽値:"
+        - "`args` の要素の種類ごとの埋め込み方は"
+        - 文字列のエスケープは
+        - 0x00 は
+        - '`\`、'
+        - "`args` の要素が `Scalar` でない"
+        - "`args` がプレースホルダより多い"
+      later:
+        - 番号とメッセージは
+        - getter_any.h の
+        - sql_statement_builder.cc の Arg_inserter
+        - query_formatter.h の bool
+        - to_string.h の
+        - query_formatter.cc の文字列のエスケープ
+        - sql_statement_builder.cc の build
+        - query_formatter.cc のプレースホルダ探索
+        - validate_next_tag
+    003_dispatcher/reference/command_dispatcher_spec.md#実行とリザルトセットのストリーミング:
+      models:
+        - dispatcher/result-streaming.md
+      read:
+        - 組み立てたステートメントを内部セッションで実行し
+        - "カラム定義: 内部セッションから"
+        - "行: 1 行分の値"
+        - 行を送るたびに接続の生存と kill を確認する
+        - "完了: リザルトセットを送っていれば"
+        - リザルトセットを返さないステートメント
+        - 実行ステータスの Notice の内訳と順序
+        - "`ROWS_AFFECTED`"
+        - "`GENERATED_INSERT_ID`"
+        - "`PRODUCED_MESSAGE`"
+      later:
+        - 変換の内容
+        - "参照:"
+        - streaming_command_delegate.cc の start_result_metadata
+        - field_metadata
+        - end_result_metadata
+        - start_row / end_row / abort_row
+        - handle_ok
+        - 複数リザルトセットと OUT パラメータ
+        - custom_command_delegates.cc の try_send_notices
+    003_dispatcher/reference/command_dispatcher_spec.md#警告の送出:
+      models:
+        - dispatcher/warnings.md
+      read:
+        - 警告の Notice が有効 (既定) で
+        - 順序は `FetchDone`
+        - 実行がエラーで終わった場合も
+      later:
+        - "参照:"
+        - streaming_command_delegate.cc の defer_on_warning
+        - on_destruction
+        - notices.cc の send_warnings
+        - stmt_command_handler.cc の sql_stmt_execute
+    003_dispatcher/reference/command_dispatcher_spec.md#エラー時の挙動:
+      models:
+        - dispatcher/execution-errors.md
+      read:
+        - 内部セッションがエラーを返した場合
+        - 実行中に内部セッションが KILL
+      later:
+        - "参照:"
+        - streaming_command_delegate.cc の handle_error
+        - sql_data_context.cc の execute_server_command
+    "003_dispatcher/reference/command_dispatcher_spec.md#管理コマンド (namespace `mysqlx`)":
+      drawn:
+        - "003_dispatcher/reference/command_dispatcher_spec.md#管理コマンド (namespace `mysqlx`)"
+      models:
+        - dispatcher/admin-checks.md
+        - dispatcher/notices.md
+      read:
+        - 共通の前処理
+        - パスワードが期限切れのアカウントは
+        - コマンド名が空なら
+        - 引数の過不足や型違いは
+        - Notice の設定
+        - 切り替えられる Notice は
+        - "`group_replication/membership/quorum_loss`"
+      later:
+        - admin_cmd_handler.cc のコマンド表
+        - Command_handler::execute
+        - Admin_command_handler::execute
+        - ping
+        - list_clients
+        - kill_client
+        - 常に有効な Notice の名前
+        - enable_notices
+        - disable_notices
+        - list_notices
+        - mq/notice_configuration.h
+        - session.cc の can_see_user
+    003_dispatcher/reference/command_dispatcher_spec.md#Expect ブロック:
+      models:
+        - dispatcher/expect-judgments.md
+        - dispatcher/expect-open.md
+        - dispatcher/expect-close.md
+      read:
+        - "`Expect.Open`"
+        - "`op` が `EXPECT_CTX_COPY_PREV`"
+        - "`no_error` の値は"
+        - 未知の条件は
+        - 失敗中のブロックの中で
+        - 成功なら
+        - "事前判定:"
+        - "事後判定:"
+        - 失敗の理由は
+        - "`Expect.Close`"
+        - ブロックが開いていなければ
+        - 一番内側のブロックを取り出し
+      later:
+        - メッセージの定義は
+        - "参照:"
+        - expect_stack.cc の open
+        - close
+        - pre_client_stmt / post_client_stmt
+        - expect.cc の入れ子の意味論
+        - Expectation::set / unset
+        - xpl_dispatcher.cc の on_expect_open
+    003_dispatcher/reference/command_dispatcher_spec.md#内部セッションでの実行:
+      models:
+        - dispatcher/command-service.md
+        - dispatcher/callbacks.md
+      read:
+        - ディスパッチャは内部セッションに
+        - MySQL では、この依頼は
+        - command service は内部セッションが有効か
+        - 内部セッションは自分をスレッドに
+        - その後、classic protocol と同じ
+        - コールバックは 3 群に分かれる
+        - "メタデータ: リザルトセットの開始"
+        - "データ: 行の開始と終了"
+        - "ステータス: 完了"
+      later:
+        - "参照:"
+        - sql_data_context.cc の execute / execute_sql
+        - execute_server_command
+        - sql/command_service.cc
+        - include/mysql/service_command.h
+        - sql/srv_session.cc
+        - sql/protocol_callback.h
+        - sql/sql_parse.cc の dispatch_command
+        - streaming_command_delegate.cc の connection_alive
+    003_dispatcher/reference/command_dispatcher_spec.md#エラーと深刻度:
+      drawn:
+        - 003_dispatcher/reference/command_dispatcher_spec.md#エラーと深刻度
+      later:
+        - 番号、SQLSTATE、メッセージの一覧は
+        - "参照:"
+        - sql_data_context.cc の execute_server_command (KILL
+        - switch_to_user
+    003_dispatcher/reference/command_dispatcher_spec.md#状態変数:
+      models:
+        - dispatcher/status-variables.md
+      read:
+        - "ステートメントの実行:"
+        - "管理コマンド:"
+        - "Expect ブロック:"
+        - "送信:"
+        - "エラー:"
+        - "実装対象外の種別に対応するもの:"
+      later:
+        - ディスパッチャの処理に関わるステータス変数
+    003_dispatcher/reference/command_dispatcher_spec.md#論理モデルの主張とソースの対応:
+      claims: true
+    003_dispatcher/reference/command_dispatcher_spec.md#command_dispatcher.md より:
+      claims: true

@@ -30,6 +30,10 @@ titles:
     (種別ごと)
   server.session: 内部セッション → … → ストレージエンジン
 journey: []
+children:
+  reference/command-dispatcher-spec:
+    document: reference/command_dispatcher_spec.md
+    title: コマンドディスパッチャの詳細仕様 (X Plugin)
 mainFlow:
   id: 003_dispatcher/command_dispatcher.md#処理の流れ
   heading: Main flow
