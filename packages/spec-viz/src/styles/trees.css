@@ -1,0 +1,250 @@
+/*
+ * The trees (src/tree/tree-diagram.tsx): the nodes from the top down in nested lists, joined by lines drawn on the
+ * edges of the items. In tree-spread, the children of a node stand side by side under a bar that hangs from it; in
+ * tree-indented, each child stands below the one before it, joined to a line down the left of its siblings.
+ */
+.tree-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.tree-canvas {
+  overflow-x: auto;
+  margin-top: 0.75rem;
+  padding-bottom: 0.25rem;
+}
+
+.tree {
+  --tree-line: 0.125rem;
+  /* From a node down to the bar its children hang from, and from the bar down to a child. */
+  --tree-drop: 0.875rem;
+  --tree-stem: 0.875rem;
+  --tree-gap: 0.5rem;
+  --tree-indent: 1.25rem;
+  --tree-elbow: 1rem;
+  --tree-node-padding: 0.25rem;
+  /* Down from the top of an indented item to the middle of the first line of its node, where its elbow meets it. */
+  --tree-first-line: calc(0.375rem + 0.0625rem + var(--tree-node-padding) + 0.725em);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.tree,
+.tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.tree-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 14rem;
+  padding: var(--tree-node-padding) 0.625rem;
+  border: 0.0625rem solid var(--accent-edge);
+  border-radius: 0.5rem;
+  background: var(--accent-tint-8);
+  color: var(--text);
+  text-align: center;
+  word-break: auto-phrase;
+}
+
+.tree-tags {
+  display: flex;
+  flex-wrap: wrap;
+  /* As the node lays its lines: centered when spread, from the start when indented. */
+  justify-content: inherit;
+  gap: 0.25rem;
+  margin: 0.25rem 0 0.125rem;
+}
+
+/* Edged, so that two tags side by side read as two. */
+.tree-tag {
+  padding: 0 0.5rem;
+  border: 0.0625rem solid var(--accent-edge);
+  border-radius: 0.625rem;
+  background: var(--accent-tint-16);
+  color: var(--text-secondary);
+  font-size: 0.71875rem;
+}
+
+/* The label of the line from the parent, on the line. */
+.tree-edge {
+  position: relative;
+  z-index: 1;
+  max-width: 12rem;
+  margin-bottom: 0.25rem;
+  padding: 0 0.375rem;
+  border-radius: 0.375rem;
+  background: var(--paper);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  text-align: center;
+  word-break: auto-phrase;
+}
+
+.tree-faded > .tree-head > .tree-node {
+  border-style: dashed;
+  border-color: var(--line-idle);
+  background: var(--paper);
+  color: var(--text-muted);
+}
+
+.tree-faded > .tree-head > .tree-node .tree-tag {
+  border-color: var(--line-idle);
+  background: var(--text-alpha-7);
+  color: var(--text-muted);
+}
+
+/* Spread: a node above its children, which hang side by side from a bar under it. */
+.tree-spread {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.5rem;
+  width: max-content;
+  margin-inline: auto;
+}
+
+.tree-spread .tree-item,
+.tree-spread .tree-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tree-spread .tree-children {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-top: var(--tree-drop);
+}
+
+.tree-spread .tree-children::before {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--tree-line) / 2);
+  height: var(--tree-drop);
+  border-left: var(--tree-line) solid var(--line-idle);
+  content: "";
+}
+
+.tree-spread .tree-children > .tree-item {
+  position: relative;
+  padding: var(--tree-stem) var(--tree-gap) 0;
+}
+
+/* The bar: each child draws it across its width, the first from its middle on and the last up to its middle. */
+.tree-spread .tree-children > .tree-item::before {
+  position: absolute;
+  inset: 0 0 auto;
+  border-top: var(--tree-line) solid var(--line-idle);
+  content: "";
+}
+
+.tree-spread .tree-children > .tree-item:first-child::before {
+  left: 50%;
+}
+
+.tree-spread .tree-children > .tree-item:last-child::before {
+  right: 50%;
+}
+
+/* The line from the bar down to the child's node, behind the label of the line. */
+.tree-spread .tree-children > .tree-item > .tree-head::before {
+  position: absolute;
+  top: calc(-1 * var(--tree-stem));
+  bottom: 50%;
+  left: calc(50% - var(--tree-line) / 2);
+  border-left: var(--tree-line) solid var(--line-idle);
+  content: "";
+}
+
+.tree-spread .tree-faded > .tree-children::before,
+.tree-spread .tree-children > .tree-faded > .tree-head::before {
+  border-left-style: dashed;
+}
+
+.tree-spread .tree-children > .tree-faded::before {
+  border-top-style: dashed;
+}
+
+/*
+ * Indented: each child below the one before it, an elbow from the line down the left of its siblings to its node, or to
+ * the label of the line above its node, so that its children hang below the node.
+ */
+.tree-indented > .tree-item + .tree-item {
+  margin-top: 0.75rem;
+}
+
+.tree-indented .tree-node {
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-width: 0;
+  max-width: none;
+  text-align: left;
+}
+
+.tree-indented .tree-edge {
+  max-width: none;
+  padding-top: calc(var(--tree-node-padding) + 0.0625rem);
+  text-align: left;
+}
+
+.tree-indented .tree-children {
+  padding-left: var(--tree-indent);
+}
+
+.tree-indented .tree-children > .tree-item {
+  position: relative;
+  padding: 0.375rem 0 0 var(--tree-elbow);
+}
+
+/* The line down the left: to the item's own elbow, and on to the next sibling past its children. */
+.tree-indented .tree-children > .tree-item::before,
+.tree-indented .tree-children > .tree-item:not(:last-child)::after {
+  position: absolute;
+  left: 0;
+  border-left: var(--tree-line) solid var(--line-idle);
+  content: "";
+}
+
+.tree-indented .tree-children > .tree-item::before {
+  top: 0;
+  height: var(--tree-first-line);
+}
+
+.tree-indented .tree-children > .tree-item:not(:last-child)::after {
+  top: var(--tree-first-line);
+  bottom: 0;
+}
+
+.tree-indented .tree-children > .tree-item > .tree-head::before {
+  position: absolute;
+  top: calc(var(--tree-first-line) - 0.375rem - var(--tree-line) / 2);
+  left: calc(-1 * var(--tree-elbow));
+  width: var(--tree-elbow);
+  border-top: var(--tree-line) solid var(--line-idle);
+  content: "";
+}
+
+.tree-indented .tree-children > .tree-faded::before,
+.tree-indented .tree-children > .tree-item:has(+ .tree-faded)::after {
+  border-left-style: dashed;
+}
+
+.tree-indented .tree-children > .tree-faded > .tree-head::before {
+  border-top-style: dashed;
+}

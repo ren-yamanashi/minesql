@@ -56,6 +56,43 @@ describe("parseModel", () => {
       "the front matter is not a mapping of from to a list of sections",
     );
   });
+
+  it("reads a tree, written as a flowchart with drawing: tree, and the tags on its nodes", () => {
+    // GIVEN: input(string)
+    const front = ["---", "from:", "  - m/a.md#式", "drawing: tree", "tags:", "  a:", "    - 解決済み", "---", ""];
+    const markdown = [...front, fence('flowchart TD\n  p["+"] --> a["a"]')].join("\n");
+
+    // WHEN
+    const result = parseModel(markdown, "m/t.md");
+
+    // THEN
+    expect(result).toEqual({
+      id: "m/t.md",
+      module: "m",
+      from: ["m/a.md#式"],
+      kind: "tree",
+      source: 'flowchart TD\n  p["+"] --> a["a"]',
+      tags: { a: ["解決済み"] },
+    });
+  });
+
+  it.each([
+    ["another drawing", ["drawing: links"], "flowchart TD\n  a --> b", "drawing is not tree"],
+    ["tags without drawing: tree", ["tags:", "  a: [x]"], "flowchart TD\n  a --> b", "tags are for a tree"],
+    ["a tree written as another diagram", ["drawing: tree"], "classDiagram\n  class A", "written as a flowchart"],
+    ["tags that are not lists", ["drawing: tree", "tags:", "  a: x"], "flowchart TD\n  a --> b", "tags is not a"],
+    ["an empty list of tags", ["drawing: tree", "tags:", "  a: []"], "flowchart TD\n  a --> b", "tags is not a"],
+    ["an unknown key", ["title: x"], "flowchart TD\n  a --> b", "is not a mapping of from to a list of sections"],
+  ])("throws for %s", (_, lines, source, expected) => {
+    // GIVEN: input(string)
+    const markdown = ["---", "from:", "  - m/a.md#式", ...lines, "---", "", fence(source)].join("\n");
+
+    // WHEN
+    const result = () => parseModel(markdown, "m/t.md");
+
+    // THEN
+    expect(result).toThrow(expected);
+  });
 });
 
 describe("readModels", () => {

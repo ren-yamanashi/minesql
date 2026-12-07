@@ -390,6 +390,18 @@ describe("takeMainFlow", () => {
     expect(result.rest).toEqual([{ part: "TLS", flows: [], choices: [choice] }]);
   });
 
+  it("keeps the trees in the other diagrams", () => {
+    // GIVEN: input(PageFlowGroup[])
+    const tree: NonNullable<PageFlowGroup["trees"]>[number] = { id: "m/t.md", title: "式の解決", at: 3, roots: [] };
+    const withTree: PageFlowGroup[] = [{ flows: [flow("c.md#処理の流れ", 5)], trees: [tree] }];
+
+    // WHEN
+    const result = takeMainFlow(withTree, { id: "c.md#処理の流れ", ...texts }, "connection");
+
+    // THEN
+    expect(result.rest).toEqual([{ flows: [], trees: [tree] }]);
+  });
+
   it("throws when the page has no diagram of the ID, or two or more", () => {
     // GIVEN: input(PageFlowGroup[])
     const twice: PageFlowGroup[] = [...page, { flows: [flow("c.md#処理の流れ", 9)] }];

@@ -102,6 +102,34 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - The items of each side stand in the order written. A line whose two items have no other line runs along a row, with rows of the other side left empty to keep the two items level, as long as it crosses none of the other such lines; any other line runs across rows. Put the items of both sides in the order of their lines so that the lines do not cross.
 - The build fails when a name is twice on one side, a line joins a name that is no item of its side, two lines join the same items, the words of a label name no one item of the sections of `from`, or a line with a label does not run along a row.
 
+### Trees
+
+- A tree (the nodes of an expression, the kinds of a thing) is a model with `drawing: tree` in its front matter, written as a mermaid flowchart from the top down. Each line goes from a parent to a child, and the children are drawn left to right in the order of their lines.
+  - `-->` or `---` is a line, `-- "label" -->` a line with a label, and `-.->` or `-.-` a line to a node drawn pale with every node below it.
+  - A node without a parent is a root of its own, so that one file may draw several trees side by side.
+  - `tags` gives the tags on a node, keyed by its id. A label or a tag may have code spans, and a label may break its lines with `<br/>`.
+
+  ````md
+  ---
+  from:
+    - 008_prepare/prepare.md#カラム参照と式
+  drawing: tree
+  tags:
+    a:
+      - 解決済み
+  ---
+
+  ```mermaid
+  flowchart TD
+      plus["演算子: `+`"] --> a["カラム参照: `a`"]
+      plus --> one["リテラル: `1`"]
+  ```
+  ````
+
+- `trees` in `texts/<module>.yaml` gives the tree its title, and may name the items of its sections that describe a node (`described`, by their first words, keyed by the node's id), shown on hover and focus.
+- The page spreads the children of a node side by side under it when the tree fits the width, and else indents them below it.
+- The build fails when the flowchart is not such a tree (not from the top down, a subgraph, a node other than a box or styled, a thick line, a node with two parents or in a cycle), when `tags` or `described` names no node, and when `described` names no one item.
+
 ### Which diagram shows each section
 
 - `coverage` in `texts/<module>.yaml` names, for each section of the specification (`<document path>#<heading>`, for `##` and `###` headings with text), how the site shows it. `drawn` and `models` may go together; `by` and `references` stand alone:
@@ -109,7 +137,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   - `models`: the files under `models/` drawn from the section
   - `by`: the sections whose diagrams show it, for a section that sums up others
   - `references: true`: the list of links at the end of the page, drawn for each document in `finished`
-- A section is made of parts: list items (nested ones too), paragraphs, `####` headings, tables and diagrams. A table or a diagram is shown when `drawn` names it (a flowchart also when `drawn` names a view). Any other part is shown when the page shows its text (a note below a diagram, the line above a table, a limit of an interval diagram, a label of a line of a drawing of links, a link of the references, a description of a class), or when `read` names it as one the diagrams show.
+- A section is made of parts: list items (nested ones too), paragraphs, `####` headings, tables and diagrams. A table or a diagram is shown when `drawn` names it (a flowchart also when `drawn` names a view). Any other part is shown when the page shows its text (a note below a diagram, the line above a table, a limit of an interval diagram, a label of a line of a drawing of links, a link of the references, a description of a class or of a node of a tree), or when `read` names it as one the diagrams show.
 - `read` and `later` name parts by their first words, which must match one part of the section. `later` lists the parts that the site does not show yet.
 - `finished` lists the documents whose every section is shown. The build and the tests fail when such a document has a section without a way, or a part neither shown nor in `later`, and when `coverage` names a section the specification does not have or an empty list.
 - `vp run coverage [<module directory>]` counts the sections with and without a way and their parts shown, left for later and not assigned, and lists the sections without a way and the parts left for later or not assigned.

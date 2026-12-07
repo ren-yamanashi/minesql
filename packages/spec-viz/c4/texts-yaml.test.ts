@@ -129,6 +129,17 @@ describe("parseTexts", () => {
     expect(() => parseTexts("sequences: x", "test.yaml")).toThrow("test.yaml sequences: not a mapping");
   });
 
+  it("reads how each tree of models/ is drawn, by its file", () => {
+    // GIVEN: input(string)
+    const yaml: string = ["elements: {}", "relations: {}", "trees:", "  m/t.md:", "    title: 式の解決"].join("\n");
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual({ elements: {}, relations: {}, trees: { "m/t.md": { title: "式の解決" } } });
+  });
+
   it("reads how each state diagram is drawn, and each further view's own texts, by their ids", () => {
     // GIVEN: input(string)
     const yaml: string = [

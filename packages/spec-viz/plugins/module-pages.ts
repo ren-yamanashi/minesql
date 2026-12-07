@@ -13,6 +13,7 @@ import { type PageFlowGroup, pageFlows } from "../site/flows.ts";
 import { diagramNotes, type PageClassDiagram, pageClassDiagrams } from "../site/models.ts";
 import type { SitePage } from "../site/pages.ts";
 import type { PageReferences } from "../site/references.ts";
+import { pageTrees } from "../site/trees.ts";
 import { pageCoverageErrors } from "./page-coverage.ts";
 import { moduleDrawings, withDrawings } from "./page-drawings.ts";
 
@@ -78,9 +79,10 @@ export async function modulePageParts(
   const documents = module.entry.dir ? documentLines(specRoot, module.entry.dir) : [];
   const own = models.filter((candidate) => candidate.module === module.slug);
   const drawings = moduleDrawings(texts, documents, module.slug, own);
+  const trees = await pageTrees(own, texts?.trees, documents, module.slug);
   const views = model.views.filter((view) => (view.page ?? view.id) === module.slug);
   return {
-    flows: withDrawings(flows, drawings, diagramNotes(notes, own, spec, module.slug)),
+    flows: withDrawings(flows, { ...drawings, trees }, diagramNotes(notes, own, spec, module.slug)),
     classes: pageClassDiagrams(own, classes, module, views, spec),
     references: drawings.references,
   };

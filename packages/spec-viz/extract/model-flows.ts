@@ -12,8 +12,8 @@ import { stateMeanings } from "./states.ts";
 import type { ModuleSpec } from "./types.ts";
 
 /**
- * The module's flow groups with its mermaid models that are not class diagrams added, each placed at the heading of the first
- * section it is drawn from, as the diagrams of the documents are placed at their lines. The meanings of a state
+ * The module's flow groups with its mermaid models that are not class diagrams or trees added, each placed at the
+ * heading of the first section it is drawn from, as the diagrams of the documents are placed at their lines. The meanings of a state
  * diagram's states are read from its sections. Lists why a model cannot be added: a section the module's documents do
  * not have, or a diagram mermaid cannot read.
  */
@@ -25,7 +25,8 @@ export async function withModelFlows(
 ): Promise<{ groups: FlowGroup[]; errors: string[] }> {
   const dir = module.entry.dir;
   const own = models.filter(
-    (model) => model.module === module.slug && model.kind !== "classDiagram" && model.kind !== "links",
+    (model) =>
+      model.module === module.slug && model.kind !== "classDiagram" && model.kind !== "links" && model.kind !== "tree",
   );
   if (own.length === 0) return { groups, errors: [] };
   // The storage engine's flow groups are its parts', which a model is not placed in.

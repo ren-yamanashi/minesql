@@ -6,6 +6,7 @@ import type { PageInterval } from "./intervals.ts";
 import type { PageLinks } from "./links.ts";
 import { groupSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
 import { groupStates, type PageStateDiagram, stateTextErrors } from "./states.ts";
+import type { PageTree } from "./trees.ts";
 
 /** A flowchart of the page's 処理の流れ as the page draws it. */
 export interface PageFlow {
@@ -21,7 +22,7 @@ export interface PageFlow {
 
 /**
  * The flowcharts, the sequence diagrams, the state diagrams, the tables the reader picks a row of, the interval
- * diagrams and the drawings of links of a page, or of a part of the storage engine (`part`).
+ * diagrams, the drawings of links and the trees of a page, or of a part of the storage engine (`part`).
  */
 export interface PageFlowGroup {
   part?: string;
@@ -31,6 +32,7 @@ export interface PageFlowGroup {
   choices?: PageChoiceTable[];
   intervals?: PageInterval[];
   links?: PageLinks[];
+  trees?: PageTree[];
   /** The items of the specification shown below a diagram, keyed by the diagram's id. */
   notes?: Record<string, PageNote[]>;
 }
@@ -125,7 +127,7 @@ export function takeMainFlow(
     .filter(
       (group) =>
         group.flows.length > 0 ||
-        [group.sequences, group.states, group.choices, group.intervals, group.links].some(
+        [group.sequences, group.states, group.choices, group.intervals, group.links, group.trees].some(
           (drawn) => drawn !== undefined,
         ),
     );

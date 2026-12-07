@@ -35,6 +35,16 @@ const page: SitePage = {
           lines: [{ left: "a", right: "b", row: 0, label: "ラベル" }],
         },
       ],
+      trees: [
+        {
+          id: "m/e.md",
+          title: "",
+          at: 0,
+          roots: [
+            { id: "a", lines: ["a"], tags: [], faded: false, description: ["カラム参照は型を得る"], children: [] },
+          ],
+        },
+      ],
       notes: { "m/s.md": [{ text: "補足", children: [] }] },
     },
   ],
@@ -59,6 +69,7 @@ describe("pageDrawings", () => {
         { ...model, id: "m/s.md", from: ["m/a.md#流れ"] },
         { ...model, id: "m/t.md", from: ["m/a.md#上限"] },
         { ...model, id: "m/l.md", kind: "links", from: ["m/a.md#型"] },
+        { ...model, id: "m/e.md", kind: "tree", from: ["m/a.md#式"] },
       ],
       texts,
       spec,
@@ -72,12 +83,14 @@ describe("pageDrawings", () => {
       ["m/a.md#切り替え", "table"],
       ["m/a.md#上限", "interval"],
       ["m/l.md", "links"],
+      ["m/e.md", "tree"],
       ["m/a.md#1", "table"],
       ["m/c.md", "classDiagram"],
     ]);
     expect([...result.models]).toEqual([
       ["m/s.md", ["m/a.md#流れ"]],
       ["m/l.md", ["m/a.md#型"]],
+      ["m/e.md", ["m/a.md#式"]],
     ]);
     expect([...result.references]).toEqual(["m/a.md#参考資料"]);
     expect([...result.texts]).toEqual([
@@ -85,6 +98,7 @@ describe("pageDrawings", () => {
       "次の設定は",
       "接続数の上限: 受け付けない",
       "ラベル",
+      "カラム参照は型を得る",
       "A",
       "接続を受け入れる",
     ]);
