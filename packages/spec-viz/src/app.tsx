@@ -1,6 +1,7 @@
 import pages from "virtual:spec-pages";
 import { type CSSProperties, useState } from "react";
 import texts from "virtual:ui-texts";
+import logo from "../../../assets/logo.svg";
 import { pageHeldDrawings } from "../site/compare.ts";
 import { fill } from "../site/ui-texts.ts";
 import { Claims } from "./claims/claims.tsx";
@@ -68,6 +69,8 @@ export function App() {
   };
   return (
     <div className="site">
+      {/* React moves a link to the document's head: the icon of the page is the logo at the repository's root. */}
+      <link rel="icon" type="image/svg+xml" href={logo} />
       <SkipLink />
       <header className="site-header">
         <DrawerToggle drawer={sidebarId} open={sidebarOpen} onToggle={() => setSidebarOpen((shown) => !shown)} />
@@ -79,7 +82,7 @@ export function App() {
             navigate(to);
           }}
         >
-          <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="24" height="24" />
+          <img className="brand-mark" src={logo} alt="" width="24" height="24" />
           <span>MineSQL</span>
           <span className="brand-sub">Spec</span>
         </PageLink>

@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="160px" height="160px" src="./packages/spec-viz/public/favicon.svg" alt="MineSQL logo">
+  <img width="160px" height="160px" src="./assets/logo.svg" alt="MineSQL logo">
 </p>
 
 <h1 align="center">MineSQL</h1>
