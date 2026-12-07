@@ -20,11 +20,12 @@ const entries: ModuleEntry[] = [
 ];
 
 describe("acrossModules", () => {
-  it("makes a page of each directory the module table does not name and of each document at the root but README.md", () => {
+  it("makes a page of each directory the module table does not name and of each document at the root but README.md and the documents the site does not show", () => {
     // GIVEN
     const root = specRoot({
       "README.md": "# 仕様\n",
       "glossary.md": "# 用語集\n",
+      "ideology.md": "# 仕様書の思想\n",
       "001_protocol/x.md": "# X\n",
       "010_executor/executor.md": "# E\n",
       "errors/README.md": "# エラーの一覧\n",
