@@ -167,10 +167,7 @@ export function expectedMark(rows: SupportRow[]): SupportMark {
 }
 
 function markErrors(rows: SupportRow[], lines: Map<SupportRow, number>): string[] {
-  return rows.flatMap((row) => [
-    ...markError(row, lines.get(row) ?? 0),
-    ...markErrors(row.rows, lines),
-  ]);
+  return rows.flatMap((row) => [...markError(row, lines.get(row) ?? 0), ...markErrors(row.rows, lines)]);
 }
 
 function markError(row: SupportRow, at: number): string[] {

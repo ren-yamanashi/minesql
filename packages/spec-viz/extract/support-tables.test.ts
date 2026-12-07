@@ -223,7 +223,8 @@ describe("readSupportTables", () => {
     // GIVEN
     const spec = directory({ "003_dispatcher/command_dispatcher.md": "1\n2\n3\n" });
     const dir = directory({
-      "001_protocol.md": "## 対応表\n- 機能: 印がない (出どころ: docs/specification/003_dispatcher/command_dispatcher.md:1)\n",
+      "001_protocol.md":
+        "## 対応表\n- 機能: 印がない (出どころ: docs/specification/003_dispatcher/command_dispatcher.md:1)\n",
       "003_dispatcher.md": `## 対応表\n- ○ ping: 説明 (出どころ: ${source}:4)\n`,
     });
 
