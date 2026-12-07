@@ -40,12 +40,14 @@ classDiagram
         segment が専有
         segment に貸し出し
     }
-    class segment {
+    class segment
+    class inode["inode (segment の管理情報)"] {
         segment ID
         専有する extent のリスト
         frag ページの配列
     }
-    class ページ {
+    class ページ["ページ (固定長の読み書きの単位)"]
+    class ヘッダー {
         チェックサム
         ページ番号
         前のページ番号
@@ -54,6 +56,10 @@ classDiagram
         ページ型
         テーブルスペース ID
     }
+    class トレーラー {
+        チェックサム
+        Page LSN の下位 4 バイト
+    }
     class BTree["B+Tree"]
     テーブルスペース --> テーブルスペースの種類
     テーブルスペース "1" *-- "1" FSPヘッダー : 先頭のページに置く
@@ -61,8 +67,11 @@ classDiagram
     テーブルスペース "1" *-- "*" segment
     extent --> extentの状態
     extent "1" *-- "64" ページ
+    segment "1" *-- "1" inode
     segment "0..1" -- "*" extent : 専有する
     segment "1" o-- "0..32" ページ : frag ページ
+    ページ "1" *-- "1" トレーラー
+    ページ "1" *-- "1" ヘッダー
     BTree --> "1" segment : リーフ用
-    BTree --> "1" segment : ブランチ用
+    BTree --> "1" segment : ブランチ用 (ルートを含む)
 ```

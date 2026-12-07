@@ -91,7 +91,10 @@ classes:
       extent: server.engine.pg.x
       extentの状態: server.engine.pg.x
       segment: server.engine.pg.s
+      inode: server.engine.pg.s
       ページ: server.engine.pg.p
+      ヘッダー: server.engine.pg.p
+      トレーラー: server.engine.pg.p
       BTree: server.engine.bt
     described: {}
 flows:
@@ -151,7 +154,8 @@ links:
   storage/page/system-pages.md: システムテーブルスペースが固定のページ番号に持つページ
 bands:
   storage/page/list-fields.md: アドレス、base node、node
-  storage/page/page-whole.md: ページの全体とチェックサムの計算範囲
+  storage/page/page-frame.md: ページの全体と、本体のチェックサムの計算範囲
+  storage/page/page-header-sum.md: ヘッダーのうちチェックサムの計算に入る範囲
 ranges:
   storage/page/tablespace-ids.md: テーブルスペース ID の範囲
 tables:
@@ -161,11 +165,16 @@ prose:
   - 011_storage/002_page/tablespace_page.md#担わないこと
   - 011_storage/002_page/tablespace_page.md#MySQL の設計の要点
   - 011_storage/002_page/tablespace_page.md#MineSQL の設計の要点
+# The sections of the elements of the diagram, each shown below it when the reader chooses the element.
 compare:
-  011_storage/002_page/tablespace_page.md#テーブルスペース: {}
-  011_storage/002_page/tablespace_page.md#extent と空きの管理: {}
-  011_storage/002_page/tablespace_page.md#segment: {}
-  011_storage/002_page/tablespace_page.md#ページ: {}
+  011_storage/002_page/tablespace_page.md#テーブルスペース:
+    element: server.engine.pg.ts
+  011_storage/002_page/tablespace_page.md#extent と空きの管理:
+    element: server.engine.pg.x
+  011_storage/002_page/tablespace_page.md#segment:
+    element: server.engine.pg.s
+  011_storage/002_page/tablespace_page.md#ページ:
+    element: server.engine.pg.p
 children:
   reference/tablespace-page-spec:
     document: reference/tablespace_page_spec.md
@@ -189,13 +198,15 @@ notes:
     - 2 枚目以降の記述子ページは
   storage/page/system-pages.md:
     - 各 undo テーブルスペースは
+  storage/page/segment-create.md:
+    - B+Tree では、ルートページのページヘッダーに
   storage/page/fill.md:
     - ストレージエンジンは、extent 記述子を次の値で初期化する
     - segment ID は 0、状態は FREE
     - ビットマップは全ビットを 1 にする
   storage/page/list-fields.md:
     - アドレスの「なし」は
-  storage/page/page-whole.md:
+  storage/page/page-header-sum.md:
     - CRC-32C は、ビットを逆順にした
     - チェックサム、フラッシュ LSN、テーブルスペース ID、トレーラーの欄は計算に入れない
   storage/page/create-drop.md:
@@ -219,6 +230,7 @@ notes:
     - frag ページでは複数の segment が同じ extent を分け合う
     - 小さな segment でも 1 extent を占めずに済む
   storage/page/add-extent.md:
+    - 貸せるのは、記述子ページを含み
     - 貸した extent は、専有した extent と同じく
   storage/page/free-page.md:
     - 解放するページの中身には書かず
@@ -238,8 +250,13 @@ notes:
     - 空き extent の数は 5 + 0
     - 残しておく数は 2 + 100
     - 同じ状態で片付けの操作なら
+  storage/page/discovery.md:
+    - 照らし合わせるかはサーバーの設定ファイル
+  storage/page/latch.md:
+    - 対象の操作は
   storage/page/extend.md:
     - 伸ばす幅はサーバーの設定ファイルの値で持ち
+    - 確保した領域にゼロを書くかは
   storage/page/undo-width.md:
     - "数値の例: 50 ミリ秒ごとに"
     - undo 用の幅は 16 MiB から 32 MiB
@@ -424,7 +441,6 @@ coverage:
         - 続けて最初のページを割り当てる
         - 最初のページを割り当てられなければ
         - segment header (テーブルスペース ID
-        - B+Tree では、ルートページのページヘッダーに
         - segment header は 10 バイトで
         - inode は 192 バイトで
         - ページを要求する B+Tree は
@@ -439,7 +455,8 @@ coverage:
         - 011_storage/002_page/tablespace_page.md#ページ 2
       models:
         - storage/page/page-io.md
-        - storage/page/page-whole.md
+        - storage/page/page-frame.md
+        - storage/page/page-header-sum.md
         - storage/page/page-types.md
       # The items the flowchart, the bands, the byte tables and the matrix of the page types show, left out of the
       # columns side by side.
@@ -451,6 +468,8 @@ coverage:
         - 続けてチェックサムを計算し
         - ストレージエンジンは、ページを読むときに
         - チェックサムは既定で crc32
+        - チェックサムは次の式で計算する
+        - チェックサム = CRC-32C
         - ページ型は次のとおり
         - 割り当て済みで未使用、undo ログ、inode、segment header 用 @1
         - FSP ヘッダー、extent 記述子、トランザクションシステム、ロールバックセグメントの一覧 @1
@@ -459,8 +478,6 @@ coverage:
         - ヘッダーの欄は次のとおり
         - ページの本体は 38 バイト目から
         - トレーラーの欄は次のとおり
-        - チェックサムは次の式で計算する
-        - チェックサム = CRC-32C
         - ページ型の値は次のとおり
         - 割り当て済みで未使用 0
         - トランザクションシステム 7
@@ -486,7 +503,6 @@ coverage:
         - 発見したファイルの場所が違えば
         - 発見できなかったテーブルスペースは
         - 照らし合わせを止める設定では
-        - 照らし合わせるかはサーバーの設定ファイル
     011_storage/002_page/tablespace_page.md#テーブルごとのテーブルスペースの作成と削除:
       models:
         - storage/page/create-drop.md
@@ -526,7 +542,6 @@ coverage:
         - FREE_FRAG リストが空なら
         - 取った extent を FREE_FRAG へ
         - 新しい extent を専有する前に
-        - 貸せるのは、記述子ページを含み
         - FREE リストが空なら
         - fill できなければ
     011_storage/002_page/tablespace_page.md#ページの解放:
@@ -561,7 +576,6 @@ coverage:
         - storage/page/latch.md
       read:
         - ストレージエンジンは、空きを変える操作の入口で
-        - 対象の操作は
         - ラッチは mini-transaction の終わりまで持ち
         - FSP ヘッダー、inode ページ、記述子ページのラッチは
     011_storage/002_page/tablespace_page.md#ファイルの伸長:
@@ -579,7 +593,6 @@ coverage:
         - ストレージエンジンは、伸ばす分の領域を
         - 確保した領域にはゼロを書く
         - 伸ばした後の FSP ヘッダーのページ数は
-        - 確保した領域にゼロを書くかは
     011_storage/002_page/tablespace_page.md#MySQL の設計の要点:
       drawn:
         - 011_storage/002_page/tablespace_page.md#MySQL の設計の要点
