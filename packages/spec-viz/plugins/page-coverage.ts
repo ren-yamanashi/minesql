@@ -77,8 +77,8 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
  * The texts of the parts of the specification the page shows as they are written: the notes below its drawings, the
  * items above its tables and its bands, the limits of its interval diagrams, the labels of the lines of its drawings of
  * links, the descriptions of the nodes of its trees, the items of its matrices' marks and its formulas, the items of
- * the sections laid side by side, its references, and the items of the sections its class diagrams describe (each one
- * a description of a class, or one its diagrams show, see site/models.ts).
+ * the sections laid side by side, its references, its claims with their sources, and the items of the sections its
+ * class diagrams describe (each one a description of a class, or one its diagrams show, see site/models.ts).
  */
 function shownTexts(page: SitePage, texts: PageTexts | undefined, spec: SpecSections): Set<string> {
   const groups = [...(page.flows ?? []), ...(page.mainFlow ? [page.mainFlow.group] : [])];
@@ -101,6 +101,7 @@ function shownTexts(page: SitePage, texts: PageTexts | undefined, spec: SpecSect
     ...groups.flatMap((group) => (group.compares ?? []).flatMap((compare) => compare.texts)),
     ...(page.chooser?.options ?? []).flatMap((option) => option.compare.texts),
     ...(page.references ?? []).flatMap((list) => sectionItems(list.nodes)),
+    ...(page.claims ?? []).flatMap((list) => list.texts),
     ...described.flatMap((id) => sectionItems(findSection(spec, id)?.nodes ?? [])),
     ...(relationOf(page)?.texts ?? []),
   ]);
@@ -118,6 +119,12 @@ export function pageDrawings(
     drawn,
     models: new Map(models.filter((model) => drawn.has(model.id)).map((model) => [model.id, model.from])),
     references: new Set((page.references ?? []).map((list) => list.id)),
+    claims: new Set(
+      (page.claims ?? []).flatMap((list) => [
+        ...(list.intro.length > 0 ? [list.id] : []),
+        ...list.groups.map((group) => group.id),
+      ]),
+    ),
     texts: shownTexts(page, texts, spec),
   };
 }

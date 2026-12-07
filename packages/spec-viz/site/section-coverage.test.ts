@@ -75,6 +75,20 @@ describe("coverageErrors", () => {
     ]);
   });
 
+  it("finds a section named as claims that the page does not show as claims", () => {
+    // GIVEN: input(CoverageTexts)
+    const coverage: CoverageTexts = {
+      finished: [],
+      sections: { "m/a.md#規則": { claims: true }, "m/a.md#参考資料": { claims: true } },
+    };
+
+    // WHEN
+    const result = coverageErrors(coverage, { ...page, claims: new Set(["m/a.md#規則"]) }, spec, "m");
+
+    // THEN
+    expect(result).toEqual(["m coverage m/a.md#参考資料: the page does not show it as claims"]);
+  });
+
   it("leaves the parts not shown of a document not finished out of the errors", () => {
     // GIVEN: input(CoverageTexts)
     const coverage: CoverageTexts = { finished: [], sections: { "m/a.md#構成": { drawn: ["m/a.md#構成"] } } };

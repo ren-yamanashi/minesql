@@ -32,6 +32,7 @@ import "./styles/band-marks.css";
 import "./styles/scenario-boxes.css";
 import "./styles/joins.css";
 import "./styles/references.css";
+import "./styles/claims.css";
 import "./styles/tooltip.css";
 import "./styles/transition.css";
 import "./ui/ui.css";

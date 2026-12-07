@@ -1,0 +1,111 @@
+/* The claims of the logical model with their sources, each list with its filter (src/claims/claims.tsx). */
+.claims {
+  max-width: 56rem;
+  margin-top: 2rem;
+  word-break: auto-phrase;
+}
+
+.claims > p {
+  margin: 0.5rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.8;
+}
+
+.claims > .claims-hint {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.claims > .claims-none {
+  color: var(--text);
+}
+
+.claim-group {
+  margin-top: 1.5rem;
+}
+
+.claim-group-heading {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.claim-group .child-link {
+  margin: 0.375rem 0 0;
+}
+
+.claim-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One claim: its words, then the lines under it; the bar on the left marks where each claim starts. */
+.claim {
+  padding: 0.625rem 0.875rem;
+  border: 0.0625rem solid var(--line-idle);
+  border-left: 0.25rem solid var(--accent-edge);
+  border-radius: 0.5rem;
+  background: var(--glass-strong);
+  line-height: 1.75;
+}
+
+.claim-text {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.9375rem;
+}
+
+.claim-notes {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.claim-notes .claim-text {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* The words of a link are underlined; its place is set apart as code, and its mark tells that it opens a new tab. */
+.source-link {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.source-label {
+  margin-right: 0.375rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.source-link:hover .source-label,
+.source-link:hover .source-place {
+  text-decoration-thickness: 0.125em;
+}
+
+/* A link without words of its own (they were the file's name) is underlined at its place. */
+.source-place:first-child {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.source-lines {
+  white-space: nowrap;
+}
+
+/* A name of a file too long for a narrow screen breaks where it must, not out of the claim. */
+.source-place {
+  overflow-wrap: anywhere;
+  padding: 0.0625rem 0.375rem;
+  border-radius: 0.25rem;
+  background: var(--code-bg);
+  font-size: 0.8125rem;
+}
+
+.source-mark {
+  margin-left: 0.125rem;
+  color: var(--text-secondary);
+}

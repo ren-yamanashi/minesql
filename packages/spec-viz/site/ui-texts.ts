@@ -60,6 +60,7 @@ const keys = {
   trees: ["diagram", "hint"],
   joins: ["overview", "steps", "rows", "nodes", "on", "marked", "show", "showName"],
   references: ["heading", "pages"],
+  claims: ["hint", "filter", "all", "found", "none", "clear", "newTab"],
   scenarios: [
     "hint",
     "choose",

@@ -17,6 +17,7 @@ import { pageLayouts } from "../site/layouts.ts";
 import { pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
+import { documentPages } from "./page-claims.ts";
 import { moduleDocumentPaths, pageScopes, scopedTables } from "./page-scopes.ts";
 import { relationModules, relationSlugs, withRelations } from "./relation-pages.ts";
 import { readTexts, textsDir } from "./texts-files.ts";
@@ -46,7 +47,10 @@ export async function writeModel(): Promise<SitePage[]> {
   const across = acrossModules(specRoot, spec.entries);
   const relations = relationModules(specRoot, spec.entries);
   const modules = [...spec.modules, ...relations, ...across];
-  const children = childPages(modules, texts, moduleDocumentPaths(specRoot, modules));
+  const paths = moduleDocumentPaths(specRoot, modules);
+  const children = childPages(modules, texts, paths);
+  const shownBy = documentPages(modules, children, paths);
+  const pageOf = (document: string) => shownBy.get(document);
   const viewless = [
     ...relations.map((relation) => relation.slug),
     ...children.filter((child) => child.view === undefined).map((child) => child.id),
@@ -75,13 +79,14 @@ export async function writeModel(): Promise<SitePage[]> {
     [...layouts.values()].flatMap((groups) => groups.flatMap((group) => group.tables)).find((table) => table.id === id);
   const parts = new Map<string, ModulePageParts>();
   for (const scope of scopes) {
-    parts.set(scope.id, await modulePageParts(specRoot, scope, texts[scope.id], models, sections, model, borrow));
+    const own = await modulePageParts(specRoot, scope, texts[scope.id], models, sections, model, borrow, pageOf);
+    parts.set(scope.id, own);
   }
   mkdirSync(generatedDir, { recursive: true });
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
   const withParts = (page: SitePage): SitePage => {
     const groups = layouts.get(pageTexts(page)) ?? [];
-    const { flows = [], classes = [], references = [], chooser } = parts.get(pageTexts(page)) ?? {};
+    const { flows = [], classes = [], references = [], claims = [], chooser } = parts.get(pageTexts(page)) ?? {};
     if (page.relation && texts[pageTexts(page)]?.purpose !== undefined) {
       throw new Error(`${pageTexts(page)} purpose: the purpose of a relation's page is in texts/relations/`);
     }
@@ -92,6 +97,7 @@ export async function writeModel(): Promise<SitePage[]> {
       ...(groups.length > 0 ? { layouts: groups } : {}),
       ...(classes.length > 0 ? { classes } : {}),
       ...(references.length > 0 ? { references } : {}),
+      ...(claims.length > 0 ? { claims } : {}),
       ...(chooser ? { chooser } : {}),
     };
   };

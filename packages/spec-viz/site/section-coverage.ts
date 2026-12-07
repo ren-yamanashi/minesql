@@ -21,6 +21,8 @@ export interface PageDrawings {
   models: Map<string, string[]>;
   /** The sections the page shows as its list of references. */
   references: Set<string>;
+  /** The sections the page shows as claims of the logical model with their sources. */
+  claims?: Set<string>;
   /** The texts of the parts of the specification the page shows as they are written (notes, descriptions, limits). */
   texts: Set<string>;
 }
@@ -34,9 +36,9 @@ export function findSection(spec: SpecSections, id: string): CoverageSection | u
 /**
  * The mismatches between where a page's texts say it shows each section and what it draws: a section the specification
  * does not have, a drawing or a model the page does not draw (or a model not drawn from that section), a section shown
- * by one that is not in the specification, and a list of references the page does not show. Then, the parts of each
- * section (see partWays): `read` and `later` that name no part, a drawing `drawn` names that is not of the section,
- * and in a finished document, a part the page neither shows nor leaves for later.
+ * by one that is not in the specification, and a list of references or claims the page does not show. Then, the parts
+ * of each section (see partWays): `read` and `later` that name no part, a drawing `drawn` names that is not of the
+ * section, and in a finished document, a part the page neither shows nor leaves for later.
  */
 export function coverageErrors(
   coverage: CoverageTexts,
@@ -60,6 +62,7 @@ export function coverageErrors(
       }),
       ...(shown.by ?? []).filter((by) => !findSection(spec, by)).map((by) => `${at}: ${by} is not a section`),
       ...(shown.references && !page.references.has(id) ? [`${at}: the page does not show it as references`] : []),
+      ...(shown.claims && !page.claims?.has(id) ? [`${at}: the page does not show it as claims`] : []),
     ];
   });
 }

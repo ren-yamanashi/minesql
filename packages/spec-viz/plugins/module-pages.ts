@@ -21,7 +21,9 @@ import type { PageReferences } from "../site/references.ts";
 import { joinDrawings, pageJoins } from "../site/joins.ts";
 import { pageTrees } from "../site/trees.ts";
 import { pageScenarios, withScenarios } from "../site/scenarios.ts";
+import type { PageClaims } from "../site/claims.ts";
 import { moduleBands } from "./page-bands.ts";
+import { type DocumentPage, moduleClaims } from "./page-claims.ts";
 import { pageCoverageErrors } from "./page-coverage.ts";
 import { borrowedSources, detailDrawings } from "./page-details.ts";
 import { moduleDrawings, withDrawings } from "./page-drawings.ts";
@@ -66,14 +68,16 @@ export interface ModulePageParts {
   flows: PageFlowGroup[];
   classes: PageClassDiagram[];
   references: PageReferences[];
+  claims: PageClaims[];
   chooser?: PageChooser;
 }
 
 /**
  * The flows of the documents the page shows (the module's page, or a child page) with the models drawn from them and
- * the drawings its texts name, its class diagrams, its references, and the elements of its diagram the reader chooses
- * (see page-details.ts; `borrow` finds a byte table of another page). Warns of the diagrams of the specification
- * mermaid cannot read (not drawn); throws when the texts do not match.
+ * the drawings its texts name, its class diagrams, its references, its claims with their sources, and the elements of
+ * its diagram the reader chooses (see page-details.ts; `borrow` finds a byte table of another page, `pageOf` the page
+ * that shows a document). Warns of the diagrams of the specification mermaid cannot read (not drawn); throws when the
+ * texts do not match.
  */
 export async function modulePageParts(
   specRoot: string,
@@ -83,6 +87,7 @@ export async function modulePageParts(
   spec: SpecSections,
   model: C4Model,
   borrow: (id: string) => LayoutTable | undefined = () => undefined,
+  pageOf: (document: string) => DocumentPage | undefined = () => undefined,
 ): Promise<ModulePageParts> {
   const { id, module, shows, children, held } = scope;
   const own = models.filter(
@@ -139,6 +144,13 @@ export async function modulePageParts(
     ),
     classes: pageClassDiagrams(own, classes, module, views, spec),
     references: drawings.references,
+    claims: moduleClaims(
+      specRoot,
+      shown.map((document) => document.document),
+      texts?.coverage,
+      pageOf,
+      id,
+    ),
     ...(chooser ? { chooser } : {}),
   };
 }
