@@ -1,13 +1,90 @@
 elements: {}
 relations: {}
+flows:
+  protocol/last-insert-id.md: Last Insert ID の決まり方
+  protocol/sequence-end.md: シーケンスの終わり方
+sequences:
+  protocol/session-close.md: セッションだけを閉じて認証し直す
+  protocol/sql-response.md: SQL 実行のレスポンスの全体
+  protocol/insert-example.md: INSERT の例
+matrices:
+  protocol/terminal-messages.md:
+    title: リクエストと終端メッセージ
+    groups: {}
+    values: {}
+    marks: {}
+bands:
+  protocol/flags.md: "`flags` のビット"
+  protocol/row-example.md: "`Row` のペイロードの例"
 coverage:
   sections:
     001_protocol/communication_flow.md#全体像:
       drawn:
         - 001_protocol/communication_flow.md#全体像
+    # The items of the steps are shown beside the stage of 全体像, one on a line, at its note of the step.
+    001_protocol/communication_flow.md#1. 接続確立:
+      by:
+        - 001_protocol/communication_flow.md#全体像
+      read:
+        - クライアントがサーバーの X Protocol 用ポート
+        - サーバーは接続を受け付けると
+    001_protocol/communication_flow.md#2. capability ネゴシエーション (任意):
+      drawn:
+        - 001_protocol/communication_flow.md#2. capability ネゴシエーション (任意)
+      read:
+        - capability とは
+        - "例: TLS を使うか"
+        - クライアントは capability の一覧を取得し
+        - この手続きは認証より前にだけ
+        - 認証後に送ると
+        - MineSQL が capability の一覧で返す
+    001_protocol/communication_flow.md#3. 認証 (セッション確立):
+      by:
+        - 001_protocol/communication_flow.md#全体像
+      read:
+        - クライアントが使いたい認証メカニズム
+        - メカニズムによっては
+        - "例: チャレンジレスポンス方式では"
+        - 認証が成功すると
+    001_protocol/communication_flow.md#4. コマンドフェーズ:
+      by:
+        - 001_protocol/communication_flow.md#全体像
+      read:
+        - クライアントが SQL 実行などの
+    001_protocol/communication_flow.md#5. 終了:
+      models:
+        - protocol/session-close.md
+      read:
+        - クライアントが接続の終了を送ると
+        - 接続を維持したまま
+        - セッションを閉じた後の接続は
     001_protocol/communication_flow.md#SQL 実行の流れ:
       drawn:
         - 001_protocol/communication_flow.md#SQL 実行の流れ
+      models:
+        - protocol/sql-response.md
+    001_protocol/communication_flow.md#カラム定義の値:
+      drawn:
+        - 001_protocol/communication_flow.md#カラム定義の値
+        - 001_protocol/communication_flow.md#カラム定義の値 2
+      models:
+        - protocol/flags.md
+    001_protocol/communication_flow.md#行データの値:
+      drawn:
+        - 001_protocol/communication_flow.md#行データの値
+      models:
+        - protocol/row-example.md
+    001_protocol/communication_flow.md#実行ステータスの Notice の値:
+      drawn:
+        - 001_protocol/communication_flow.md#実行ステータスの Notice の値
+      models:
+        - protocol/last-insert-id.md
+        - protocol/insert-example.md
     001_protocol/communication_flow.md#メッセージのやり取りの規則:
       drawn:
         - 001_protocol/communication_flow.md#メッセージのやり取りの規則
+      models:
+        - protocol/sequence-end.md
+        - protocol/terminal-messages.md
+    001_protocol/communication_flow.md#参考資料:
+      references: true

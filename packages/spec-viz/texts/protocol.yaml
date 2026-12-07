@@ -5,20 +5,164 @@ children:
     document: communication_flow.md
     title: X Protocol の通信の流れ
     after: 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
+flows:
+  protocol/proto.md: ".proto ファイルとシリアライズ"
+  protocol/interpret-classic.md: ""
+  protocol/interpret-x.md: ""
+sequences:
+  protocol/request-classic.md: ""
+  protocol/request-x.md: ""
+  protocol/notice-classic.md: ""
+  protocol/notice-x.md: ""
+  protocol/start-classic.md: ""
+  protocol/start-x.md: ""
+trees:
+  protocol/capability-classic.md:
+    title: ""
+  protocol/capability-x.md:
+    title: ""
+# The five differences from classic protocol, each laid out as a drawing of classic protocol beside one of X Protocol.
+compare:
+  001_protocol/x_protocol.md#メッセージの解釈:
+    columns: [classic protocol, X Protocol]
+    rows:
+      - left:
+          - drawing: protocol/interpret-classic.md
+        right:
+          - drawing: protocol/interpret-x.md
+  001_protocol/x_protocol.md#リクエストとレスポンスの対応付け:
+    columns: [classic protocol, X Protocol]
+    rows:
+      - left:
+          - drawing: protocol/request-classic.md
+        right:
+          - drawing: protocol/request-x.md
+  001_protocol/x_protocol.md#capability の表現:
+    columns: [classic protocol, X Protocol]
+    rows:
+      - left:
+          - drawing: protocol/capability-classic.md
+        right:
+          - drawing: protocol/capability-x.md
+  001_protocol/x_protocol.md#サーバー起点の通知:
+    columns: [classic protocol, X Protocol]
+    rows:
+      - left:
+          - drawing: protocol/notice-classic.md
+        right:
+          - drawing: protocol/notice-x.md
+  001_protocol/x_protocol.md#接続直後の手順:
+    columns: [classic protocol, X Protocol]
+    rows:
+      - left:
+          - drawing: protocol/start-classic.md
+        right:
+          - drawing: protocol/start-x.md
+notes:
+  protocol/proto.md:
+    - MySQL の X Protocol は
+    - 型の定義
+    - Protocol Buffers (protobuf) は
+    - JSON や XML と同じく
+    - バイナリ形式なので
+  protocol/request-x.md:
+    - レスポンスを待たずに次のリクエストを送れるので
+  protocol/capability-classic.md:
+    - 32 個はほぼ使い切っていて
+  protocol/capability-x.md:
+    - 値には数値、文字列
+  protocol/start-classic.md:
+    - どのクライアントも同じ手順を踏み
+  protocol/start-x.md:
+    - 新しい手順を足すときも
 coverage:
+  finished:
+    - 001_protocol/x_protocol.md
   sections:
+    001_protocol/x_protocol.md#概要:
+      models:
+        - protocol/proto.md
+      # The flowchart shows the serialization and the connectors made from the .proto files.
+      read:
+        - X Protocol は Protocol Buffers で
+        - メッセージの構造は
+    001_protocol/x_protocol.md#Protocol Buffers (protobuf):
+      models:
+        - protocol/proto.md
+      read:
+        - "`.proto` ファイルに型安全に"
     001_protocol/x_protocol.md#X Protocol / X Plugin / X DevAPI の関係:
       drawn:
         - 001_protocol/x_protocol.md#X Protocol / X Plugin / X DevAPI の関係
+    # The features are shown as written beside the drawings of the differences from classic protocol that bring them.
+    001_protocol/x_protocol.md#主な特徴:
+      by:
+        - 001_protocol/x_protocol.md#リクエストとレスポンスの対応付け
+        - 001_protocol/x_protocol.md#capability の表現
+        - 001_protocol/x_protocol.md#接続直後の手順
+        - 001_protocol/communication_flow.md#5. 終了
+    001_protocol/x_protocol.md#classic protocol (Client/Server プロトコル) との違い:
+      by:
+        - 001_protocol/x_protocol.md#メッセージの解釈
+        - 001_protocol/x_protocol.md#リクエストとレスポンスの対応付け
+        - 001_protocol/x_protocol.md#capability の表現
+        - 001_protocol/x_protocol.md#サーバー起点の通知
+        - 001_protocol/x_protocol.md#接続直後の手順
+      # The drawings of the five subsections lay classic protocol beside X Protocol.
+      read:
+        - classic protocol での課題と
+    001_protocol/x_protocol.md#メッセージの解釈:
+      models:
+        - protocol/interpret-classic.md
+        - protocol/interpret-x.md
+      read:
+        - classic protocol の場合は
+        - X Protocol は、メッセージの先頭に
+    001_protocol/x_protocol.md#リクエストとレスポンスの対応付け:
+      models:
+        - protocol/request-classic.md
+        - protocol/request-x.md
+      read:
+        - classic protocol は、1 コマンド
+        - X Protocol では、どのリクエストも
+    001_protocol/x_protocol.md#capability の表現:
+      models:
+        - protocol/capability-classic.md
+        - protocol/capability-x.md
+      read:
+        - classic protocol は、使える機能を
+        - オン / オフしか表せないので
+        - X Protocol は、機能を
+    001_protocol/x_protocol.md#サーバー起点の通知:
+      models:
+        - protocol/notice-classic.md
+        - protocol/notice-x.md
+      read:
+        - classic protocol では、サーバーが
+        - X Protocol はサーバーから
+    001_protocol/x_protocol.md#接続直後の手順:
+      models:
+        - protocol/start-classic.md
+        - protocol/start-x.md
+      read:
+        - classic protocol は、サーバーが先に
+        - X Protocol で決められている手順は
+        - capability の取得、TLS や圧縮の設定
     001_protocol/x_protocol.md#メッセージ構造 (フレーム):
       drawn:
         - 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
     001_protocol/x_protocol.md#補足:
       models:
         - protocol/frames.md
+    # The example is shown as written beside the band of the frame.
+    001_protocol/x_protocol.md#フレームの例:
+      by:
+        - 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
     001_protocol/x_protocol.md#汎用データ型:
       drawn:
         - 001_protocol/x_protocol.md#汎用データ型
+    001_protocol/x_protocol.md#参考資料:
+      references: true
     001_protocol/reference/message_spec.md#capability ネゴシエーション:
       drawn:
         - 001_protocol/reference/message_spec.md#capability ネゴシエーション
