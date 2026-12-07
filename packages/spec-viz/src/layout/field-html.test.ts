@@ -19,6 +19,14 @@ describe("inlineHtml", () => {
     // THEN
     expect(inlineHtml("`$A$` と <b> & `a<b`")).toBe("<code>$A$</code> と &lt;b&gt; &amp; <code>a&lt;b</code>");
   });
+
+  it("breaks the line where the text writes a line break, and lets a name break after an underscore", () => {
+    // WHEN
+    // THEN
+    expect(inlineHtml("仕組み\n`column_statistics` を読む")).toBe(
+      "仕組み<br><code>column_<wbr>statistics</code> を読む",
+    );
+  });
 });
 
 describe("fieldHtml", () => {
@@ -42,5 +50,16 @@ describe("fieldHtml", () => {
 
     // THEN
     expect(result).toBe('<p class="tooltip-place">大きさ 0xFF で区切る</p>');
+  });
+
+  it("tells no size for a field without one, such as a cell of a band of items", () => {
+    // GIVEN: input(field)
+    const field = { meaning: "MineSQL は常に 0 バイト" };
+
+    // WHEN
+    const result = fieldHtml(field, words);
+
+    // THEN
+    expect(result).toBe("<p>MineSQL は常に 0 バイト</p>");
   });
 });

@@ -58,12 +58,18 @@ describe("documentFlows", () => {
     expect(result).toEqual({ flows: expected, unread: [] });
   });
 
-  it("tells apart the flowcharts under subheadings by the subheadings, and reads neither sequence diagrams nor the diagrams of other sections", async () => {
+  it("tells apart the flowcharts under subheadings by the subheadings, and reads neither sequence diagrams nor the diagram of the parts", async () => {
     // GIVEN: input(string)
     const markdown: string = [
+      "# 文書",
+      "",
+      mermaid("flowchart TD\n    T --> U"),
       "## 構成要素",
       "",
       mermaid("flowchart TD\n    X --> Y"),
+      "### 部品",
+      "",
+      mermaid("flowchart TD\n    V --> S"),
       "## 処理の流れ",
       "",
       "### 検索",
@@ -89,6 +95,7 @@ describe("documentFlows", () => {
       ["a.md#検索", "検索"],
       ["a.md#挿入", "挿入"],
       ["a.md#挿入 2", "挿入"],
+      ["a.md#参照", "参照"],
     ]);
     expect(result.unread).toEqual([]);
   });

@@ -33,7 +33,8 @@ export interface ModuleDrawings {
 
 /**
  * The drawings the page's texts name in the module's documents (`documents`), the drawings of links and of ranges of
- * the module's models (`models`), and the list of references of each document the page shows the whole of (`coverage.finished`).
+ * the module's models (`models`), and the list of references of each document the page shows the whole of
+ * (`coverage.finished`) or whose references section its coverage names with `references: true`.
  * Throws, listing every mismatch: a table or a section the documents do not have, and the reasons each one cannot be
  * drawn.
  */
@@ -80,8 +81,10 @@ export function moduleDrawings(
       : [read.interval];
   });
   const finished = texts?.coverage?.finished ?? [];
+  const listed = (id: string) => texts?.coverage?.sections[id]?.references === true;
   const references = sections.flatMap(({ section, document }) => {
-    if (section.title !== referencesTitle || !finished.includes(document.document)) return [];
+    if (section.title !== referencesTitle) return [];
+    if (!finished.includes(document.document) && !listed(section.id)) return [];
     const read = sectionReferences(section, document.title);
     return "errors" in read
       ? fail(errors, ...read.errors.map((error) => `${where} references ${section.id}: ${error}`))

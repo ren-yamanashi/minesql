@@ -101,6 +101,41 @@ describe("lineReadout", () => {
       "コネクション ハンドラー から ストレージエンジン へ",
     ]);
   });
+
+  it("reads a line in the direction its arrows point: to its source when only the source has one, both ways when both do", () => {
+    // GIVEN: input(ViewLine[])
+    const lines: ViewLine[] = [
+      { id: "a", source: "server.conn", target: "server.engine", label: "行", head: "none", tail: "normal" },
+      { id: "b", source: "server.conn", target: "server.engine", label: "行", head: "normal", tail: "normal" },
+      { id: "c", source: "server.conn", target: "server.engine", label: "行", head: "normal" },
+    ];
+
+    // WHEN
+    const result = lines.map((line) => lineReadout(line, [conn, engine], texts, false).label);
+
+    // THEN
+    expect(result).toEqual([
+      "ストレージエンジン から コネクション ハンドラー へ: 行",
+      "コネクション ハンドラー と ストレージエンジン の間: 行",
+      "コネクション ハンドラー から ストレージエンジン へ: 行",
+    ]);
+  });
+
+  it("reads a label broken where the drawing breaks its line as one line", () => {
+    // GIVEN: input(ViewLine)
+    const line: ViewLine = {
+      id: "a",
+      source: "server.conn",
+      target: "server.engine",
+      label: "確定した並びと\nアクセス",
+    };
+
+    // WHEN
+    const result = lineReadout(line, [conn, engine], texts, false).label;
+
+    // THEN
+    expect(result).toBe("コネクション ハンドラー から ストレージエンジン へ: 確定した並びとアクセス");
+  });
 });
 
 describe("elementTree", () => {

@@ -36,6 +36,11 @@ export const ChosenElement = createContext<string | undefined>(undefined);
 // color tells which element's section is below the diagram.
 const chosenStyle = { outline: "0.1875rem solid var(--accent)", outlineOffset: "0.25rem", borderRadius: "0.375rem" };
 
+// The page breaks Japanese between phrases, but a box's title is often one long phrase of katakana (コネクションハンド
+// ラー) wider than the box, which LikeC4 balances over its lines when it may break between any two characters. The texts
+// break a title where it should break (`titles`).
+const titleBreakStyle = { wordBreak: "normal", overflowWrap: "normal" } as const;
+
 // The title and technology only: the description is shown on hover, so that the titles stay large on the overview.
 const Element = elementNode(({ nodeProps }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -45,7 +50,7 @@ const Element = elementNode(({ nodeProps }) => {
     <ElementNodeContainer
       nodeProps={nodeProps}
       ref={ref}
-      style={{ ...fadedStyle(nodeProps.data.color), ...(chosen ? chosenStyle : {}) }}
+      style={{ ...fadedStyle(nodeProps.data.color), ...titleBreakStyle, ...(chosen ? chosenStyle : {}) }}
     >
       <ElementShape {...nodeProps} />
       <ElementData.Root data={nodeProps.data}>
@@ -61,8 +66,8 @@ const Element = elementNode(({ nodeProps }) => {
 
 // LikeC4's compound title is 15px, below 12px on the overview at the zoom that fits it to the screen; its node data
 // has no description, which the view's node has. LikeC4 also capitalizes the title, which would turn the specification's
-// names (X Plugin) into other words.
-const compoundTitleStyle = { fontSize: 18, textTransform: "none" } as const;
+// names (X Plugin) into other words. A line break of the title (`titles` of the texts) breaks its line.
+const compoundTitleStyle = { fontSize: 18, textTransform: "none", whiteSpace: "pre-line" } as const;
 
 const Compound = compoundElementNode(({ nodeProps }) => {
   const ref = useRef<HTMLDivElement>(null);

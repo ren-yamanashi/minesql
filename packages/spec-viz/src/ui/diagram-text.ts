@@ -18,6 +18,9 @@ export interface ViewLine {
   target: string;
   label: string | null;
   dir?: "forward" | "back" | "both" | undefined;
+  /** The arrow drawn at the target and at the source (`none` for no arrow); the target's is drawn when not given. */
+  head?: string | undefined;
+  tail?: string | undefined;
 }
 
 /** What a screen reader reads for an element or a line, and whether the keyboard stops at it. */
@@ -62,8 +65,8 @@ export function elementReadout(element: ViewElement, texts: UiTexts["diagram"]):
 }
 
 /**
- * A line read as the elements it joins, in its direction, and its label, then where it leads. The keyboard stops at a
- * line that opens a page (`opens`) only.
+ * A line read as the elements it joins, in the direction its arrows point, and its label, then where it leads. The
+ * keyboard stops at a line that opens a page (`opens`) only.
  */
 export function lineReadout(
   line: ViewLine,
@@ -72,9 +75,15 @@ export function lineReadout(
   opens: boolean,
 ): Readout {
   const titleOf = (id: string) => oneLine(elements.find((element) => element.id === id)?.title ?? id);
-  const [source, target] = line.dir === "back" ? [line.target, line.source] : [line.source, line.target];
-  const template = line.dir === "both" ? texts.both : texts.forward;
-  const label = fill(template, { source: titleOf(source), target: titleOf(target), label: oneLine(line.label ?? "") })
+  const atTarget = line.head !== "none";
+  const atSource = line.tail !== undefined && line.tail !== "none";
+  const both = line.dir === "both" || (atTarget && atSource);
+  // A line laid out backward (c4/backward.ts) goes from its target with the arrow at its source.
+  const back = !both && (line.dir === "back" || (atSource && !atTarget));
+  const [source, target] = back ? [line.target, line.source] : [line.source, line.target];
+  const template = both ? texts.both : texts.forward;
+  const words = oneLine(titleText(line.label ?? ""));
+  const label = fill(template, { source: titleOf(source), target: titleOf(target), label: words })
     .replace(/[:：]\s*$/, "")
     .trim();
   return { label: opens ? fill(texts.opensRelation, { label }) : label, focusable: opens };

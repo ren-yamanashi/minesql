@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { List, RootContent } from "mdast";
-import { inlineMarkdown, itemText, parseMarkdown } from "./markdown.ts";
+import { oneStarting } from "./first-words.ts";
+import { itemText, parseMarkdown } from "./markdown.ts";
 import { documentSections } from "./spec-sections.ts";
 
 /** A section the site has to show: a `##` or `###` heading of a document with the text under it. */
@@ -99,74 +100,10 @@ export function sectionItems(nodes: RootContent[]): string[] {
 }
 
 /**
- * The one item among `items` that starts with `words`; undefined when none does or more than one does, so that a
- * choice of an item by its first words breaks when the specification adds an item starting with the same words.
+ * The one item among `items` that starts with `words` (the n-th of them for `<words> @<n>`, see first-words.ts);
+ * undefined when none does or more than one does, so that a choice of an item by its first words breaks when the
+ * specification adds an item starting with the same words.
  */
 export function itemStartingWith(items: string[], words: string): string | undefined {
-  const found = items.filter((item) => item.startsWith(words));
-  return found.length === 1 ? found[0] : undefined;
-}
-
-/**
- * A part of a section the page has to show: a list item (nested ones too), a paragraph, a `####` heading, a table, a
- * mermaid diagram, or any other block. A table is named by its id as sectionTables gives it, a diagram by the id the
- * extraction of its kind gives it (`<document>#<the heading above>`, numbered for the second of a kind under one heading).
- */
-export interface SectionPart {
-  kind: "item" | "paragraph" | "heading" | "table" | "diagram" | "other";
-  /** The text (Markdown) of an item, a paragraph, a heading or another block; the id of a table or a diagram. */
-  text: string;
-  /** The kind of a diagram, as the first word of its mermaid source (`flowchart`, `sequenceDiagram`). */
-  diagram?: string;
-  /** How many items a nested item is in; left out for an item of a list at the top and for the other parts. */
-  depth?: number;
-}
-
-/** The parts of the section in the order written. */
-export function sectionParts(section: CoverageSection): SectionPart[] {
-  const parts: SectionPart[] = [];
-  const ids = new Set<string>();
-  // Each kind numbers its own ids: a table and a diagram under one heading are both `<id>`.
-  const numbered = (kind: string, base: string) => {
-    let id = base;
-    for (let count = 2; ids.has(`${kind} ${id}`); count++) id = `${base} ${count}`;
-    ids.add(`${kind} ${id}`);
-    return id;
-  };
-  let heading = section.title;
-  const visit = (node: RootContent, depth: number) => {
-    if (node.type === "list") {
-      for (const item of node.children) {
-        parts.push({ kind: "item", text: itemText(item), ...(depth > 0 ? { depth } : {}) });
-        item.children.slice(1).forEach((child) => visit(child, depth + 1));
-      }
-    } else if (node.type === "paragraph") {
-      parts.push({ kind: "paragraph", text: inlineMarkdown(node.children) });
-    } else if (node.type === "heading") {
-      heading = inlineMarkdown(node.children);
-      parts.push({ kind: "heading", text: heading });
-    } else if (node.type === "table") {
-      parts.push({ kind: "table", text: numbered("table", section.id) });
-    } else if (node.type === "code" && node.lang === "mermaid" && depth === 0) {
-      const first = /^\s*([\w-]+)/.exec(node.value)?.[1] ?? "";
-      const diagram = first === "graph" ? "flowchart" : first.replace(/-v2$/, "");
-      parts.push({ kind: "diagram", text: numbered(diagram, `${section.document}#${heading}`), diagram });
-    } else if (node.type !== "thematicBreak") {
-      parts.push({ kind: "other", text: "value" in node ? String(node.value) : node.type });
-    }
-  };
-  section.nodes.forEach((node) => visit(node, 0));
-  return parts;
-}
-
-/**
- * The one part among `parts` whose text is `words`, or else the one that starts with them; undefined when none does or
- * more than one does.
- */
-export function partNamed(parts: SectionPart[], words: string): SectionPart | undefined {
-  const texts = parts.filter((part) => part.kind !== "table" && part.kind !== "diagram");
-  const exact = texts.filter((part) => part.text === words);
-  if (exact.length === 1) return exact[0];
-  const found = texts.filter((part) => part.text.startsWith(words));
-  return found.length === 1 ? found[0] : undefined;
+  return oneStarting(items, words, (item) => item, false);
 }

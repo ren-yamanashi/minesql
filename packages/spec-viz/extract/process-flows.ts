@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Heading } from "mdast";
 import { parseDrawnFlowchart } from "./flowchart.ts";
-import { inlineMarkdown, parseMarkdown, section } from "./markdown.ts";
+import { inlineMarkdown, parseMarkdown } from "./markdown.ts";
 import { type ProcessSequence, documentSequences } from "./sequences.ts";
 import { documentGroups } from "./document-groups.ts";
 import { documentStates, type ProcessStateDiagram } from "./states.ts";
@@ -22,11 +21,11 @@ export interface FlowArrow {
   label?: string;
 }
 
-/** A flowchart of a document's 処理の流れ section. */
+/** A flowchart of a section of a document. */
 export interface ProcessFlow {
-  /** `<document>#<heading>`: the subsection the flowchart is in, or 処理の流れ when it is above the subsections. */
+  /** `<document>#<heading>`: the heading right above the flowchart (its section's or a subsection's). */
   id: string;
-  /** The subsection the flowchart is in; undefined above the subsections. */
+  /** The heading right above the flowchart; undefined right under the 処理の流れ section's own heading. */
   heading?: string;
   /** The line the flowchart starts at: of its document, or in a group, of the group's documents read one by one. */
   at: number;
@@ -57,8 +56,13 @@ export interface FlowGroup {
 }
 
 const sectionTitle = "処理の流れ";
+/** The section whose flowchart draws the document's parts (see components.ts), not a flow. */
+const componentsTitle = "構成要素";
 
-/** The flowcharts (not the other mermaid diagrams) of the 処理の流れ section of a document, in the order written. */
+/**
+ * The flowcharts (not the other mermaid diagrams) of the `##` sections of a document but 構成要素, in the order
+ * written.
+ */
 export async function documentFlows(
   markdown: string,
   document: string,
@@ -66,12 +70,17 @@ export async function documentFlows(
   const flows: ProcessFlow[] = [];
   const unread: UnreadFlow[] = [];
   const ids = new Set<string>();
-  let heading: Heading | undefined;
-  for (const node of section(parseMarkdown(markdown), sectionTitle) ?? []) {
-    if (node.type === "heading") heading = node;
+  // The `##` section a node is in, and the heading right above it.
+  let top: string | undefined;
+  let title = "";
+  for (const node of parseMarkdown(markdown).children) {
+    if (node.type === "heading") {
+      title = inlineMarkdown(node.children);
+      if (node.depth <= 2) top = node.depth === 2 ? title : undefined;
+    }
+    if (top === undefined || top === componentsTitle) continue;
     if (node.type !== "code" || node.lang !== "mermaid" || !/^\s*(?:flowchart|graph)\b/.test(node.value)) continue;
-    const title = heading ? inlineMarkdown(heading.children) : undefined;
-    const base = `${document}#${title ?? sectionTitle}`;
+    const base = `${document}#${title}`;
     let id = base;
     for (let count = 2; ids.has(id); count++) id = `${base} ${count}`;
     ids.add(id);
@@ -79,7 +88,7 @@ export async function documentFlows(
       const { flowchart, edgeIds } = await parseDrawnFlowchart(node.value);
       flows.push({
         id,
-        ...(title === undefined ? {} : { heading: title }),
+        ...(title === sectionTitle ? {} : { heading: title }),
         at: node.position?.start.line ?? 0,
         source: node.value,
         vertices: flowchart.vertices.map((vertex) => ({ id: vertex.id, label: vertex.label })),
@@ -93,7 +102,7 @@ export async function documentFlows(
 }
 
 /**
- * The flowcharts of the 処理の流れ sections, and the sequence diagrams and the state diagrams of the module's documents
+ * The flowcharts (see documentFlows), the sequence diagrams and the state diagrams of the module's documents
  * and of the documents of `extra` under its directory (see documentGroups), grouped by the storage engine's parts for
  * the storage engine. Groups without any are left out.
  */

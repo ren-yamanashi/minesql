@@ -11,6 +11,7 @@ import { moduleTables } from "../extract/module-tables.ts";
 import { moduleFlows } from "../extract/process-flows.ts";
 import type { ModuleSpec } from "../extract/types.ts";
 import { flowsWithBadges } from "../site/badges.ts";
+import { withBreaks } from "../site/flow-breaks.ts";
 import { finishedErrors } from "../site/section-coverage.ts";
 import { type PageFlowGroup, pageFlows } from "../site/flows.ts";
 import { diagramNotes, type PageClassDiagram, pageClassDiagrams } from "../site/models.ts";
@@ -95,7 +96,7 @@ export async function modulePageParts(
     (candidate) =>
       candidate.module === module.slug && shows(documentOf(candidate.from[0] ?? "")) && !held?.has(candidate.id),
   );
-  const read = scopedFlows(await moduleFlows(specRoot, module, children), draws, held);
+  const read = withBreaks(scopedFlows(await moduleFlows(specRoot, module, children), draws, held), texts?.breaks, id);
   const added = await withModelFlows(read, own, specRoot, module, children);
   if (added.errors.length > 0) throw new Error(`the models cannot be drawn:\n${added.errors.join("\n")}`);
   const groups = scope.parts ? added.groups : withoutParts(added.groups);
@@ -122,7 +123,7 @@ export async function modulePageParts(
   const sectionIds = shown.flatMap((document) => document.sections.map((section) => section.id));
   const joined = pageJoins(own, joinDrawings(drawn, trees, model, overviewViewId), sectionIds, id);
   if (joined.errors.length > 0) throw new Error(`the joins do not match the page:\n${joined.errors.join("\n")}`);
-  const shownNotes = diagramNotes(notes, own, spec, id, borrowedSources(texts));
+  const shownNotes = diagramNotes(notes, own, spec, id, borrowedSources(texts), texts?.notesFrom);
   const elementTitle = (fqn: string) => {
     const title = views.flatMap((view) => view.include).find((entry) => entry.fqn === fqn)?.title;
     return (title ?? model.elements.find((element) => element.fqn === fqn)?.title)?.replaceAll("\n", "");

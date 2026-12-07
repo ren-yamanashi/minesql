@@ -1,7 +1,8 @@
 import type { PhrasingContent, RootContent, TableCell } from "mdast";
-import { createContext, type ReactNode, useContext } from "react";
+import { createContext, Fragment, type ReactNode, useContext } from "react";
 import { Button } from "../ui/button.tsx";
 import { scrollBehavior } from "../ui/motion.ts";
+import { textPieces } from "../ui/text-pieces.ts";
 
 /** Where a link to a section of the specification goes: a message's contents of the stage, or an element of the page. */
 export interface SectionLinks {
@@ -84,9 +85,9 @@ export function phrasing(nodes: PhrasingContent[]): ReactNode[] {
 function Inline({ node }: { node: PhrasingContent }): ReactNode {
   switch (node.type) {
     case "text":
-      return node.value;
+      return pieces(node.value);
     case "inlineCode":
-      return <code>{node.value}</code>;
+      return <code>{pieces(node.value)}</code>;
     case "strong":
       return <strong>{phrasing(node.children)}</strong>;
     case "emphasis":
@@ -137,9 +138,19 @@ function Link({ url, children }: { url: string; children: ReactNode }) {
   );
 }
 
-/** Inline Markdown of the texts (code spans in backticks) as the page draws it. */
+/** Inline Markdown of the texts (code spans in backticks, line breaks as `\n`) as the page draws it. */
 export function InlineText({ text }: { text: string }) {
   return text
     .split(/(`[^`]+`)/)
-    .map((part, index) => (/^`[^`]+`$/.test(part) ? <code key={index}>{part.slice(1, -1)}</code> : part));
+    .map((part, index) =>
+      /^`[^`]+`$/.test(part) ? <code key={index}>{pieces(part.slice(1, -1))}</code> : pieces(part),
+    );
+}
+
+/** The text with its line breaks, and the places a word may break (see textPieces). */
+function pieces(text: string): ReactNode[] {
+  return textPieces(text).map((piece, index) => {
+    if (piece.kind === "words") return <Fragment key={index}>{piece.text}</Fragment>;
+    return piece.kind === "line" ? <br key={index} /> : <wbr key={index} />;
+  });
 }

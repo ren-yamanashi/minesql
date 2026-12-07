@@ -1,4 +1,5 @@
 import { JSDOM } from "jsdom";
+import { labelText } from "./labels.ts";
 import type { Flowchart, FlowDirection, FlowShape } from "./types.ts";
 
 /** The parts of mermaid's flowchart database that are read (mermaid does not export its type). */
@@ -67,19 +68,21 @@ async function flowDb(source: string): Promise<FlowDb> {
 }
 
 function flowchartOf(db: FlowDb): Flowchart {
-  const subgraphs = db.getSubGraphs().map(({ id, title, nodes }) => ({ id, label: title, members: [...nodes] }));
+  const subgraphs = db
+    .getSubGraphs()
+    .map(({ id, title, nodes }) => ({ id, label: labelText(title), members: [...nodes] }));
   const subgraphIds = new Set(subgraphs.map((subgraph) => subgraph.id));
   const vertices = [...db.getVertices().values()]
     .filter((vertex) => !subgraphIds.has(vertex.id))
     .map((vertex) => ({
       id: vertex.id,
-      label: vertex.text ?? vertex.id,
+      label: labelText(vertex.text ?? vertex.id),
       shape: shapes[vertex.type ?? ""] ?? "box",
     }));
   const edges = db.getEdges().map((edge) => ({
     from: edge.start,
     to: edge.end,
-    ...(edge.text ? { label: edge.text } : {}),
+    ...(edge.text ? { label: labelText(edge.text) } : {}),
   }));
   return { direction: direction(db.getDirection()), vertices, edges, subgraphs };
 }

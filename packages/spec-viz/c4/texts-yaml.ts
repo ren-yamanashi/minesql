@@ -17,11 +17,13 @@ const keys = [
   "layouts",
   "undrawn",
   "flows",
+  "breaks",
   "sequences",
   "states",
   "views",
   "classes",
   "notes",
+  "notesFrom",
   "choices",
   "intervals",
   "links",
@@ -84,8 +86,11 @@ export function parseTexts(yaml: string, where: string): PageTexts {
 
 function drawingParts(document: Record<string, unknown>, where: string): Partial<PageTexts> {
   const { children, badges, compare, matrices, bands, formulas, tables, prose, syntax } = document;
+  const { notesFrom, breaks } = document;
   return {
     ...(syntax === undefined ? {} : { syntax: textMapping(syntax, `${where} syntax`) }),
+    ...(notesFrom === undefined ? {} : { notesFrom: wordLists(notesFrom, `${where} notesFrom`) }),
+    ...(breaks === undefined ? {} : { breaks: textMappings(breaks, `${where} breaks`) }),
     ...(children === undefined ? {} : { children: childTexts(children, `${where} children`) }),
     ...(tables === undefined ? {} : { tables: wordLists(tables, `${where} tables`) }),
     ...(prose === undefined ? {} : { prose: textList(prose, `${where} prose`) }),
@@ -126,4 +131,10 @@ function mainFlowTexts(value: unknown, where: string): MainFlowTexts {
     heading: text(value["heading"], `${where} heading`),
     restHeading: text(value["restHeading"], `${where} restHeading`),
   };
+}
+
+/** Mappings of texts keyed by an id (`breaks`: the labels of the boxes of a flowchart, keyed by the box's id). */
+function textMappings(value: unknown, where: string): Record<string, Record<string, string>> {
+  if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
+  return Object.fromEntries(Object.entries(value).map(([id, mapping]) => [id, textMapping(mapping, `${where} ${id}`)]));
 }

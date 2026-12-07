@@ -1,6 +1,7 @@
 import type { Table } from "mdast";
 import type { ChoiceTexts } from "../c4/texts-yaml-drawings.ts";
 import type { CoverageSection } from "../extract/coverage-sections.ts";
+import { sectionParts, tableNames } from "../extract/section-parts.ts";
 import { inlineMarkdown } from "../extract/markdown.ts";
 
 /** A row of a table the reader picks: its cells (Markdown), and the values each column of the choice matches. */
@@ -27,7 +28,7 @@ export interface PageChoiceTable {
 /** The words between the values a cell stands for. */
 const or = " または ";
 
-/** The tables of a section, in the order written: `<section id>`, then `<section id> 2`... */
+/** The tables of a section, in the order written: `<section id>`, then `<section id> 2`... (see tableNames). */
 export function sectionTables(section: CoverageSection): { id: string; table: Table }[] {
   const tables: Table[] = [];
   const visit = (node: CoverageSection["nodes"][number]) => {
@@ -35,7 +36,8 @@ export function sectionTables(section: CoverageSection): { id: string; table: Ta
     else if ("children" in node) (node.children as CoverageSection["nodes"]).forEach(visit);
   };
   section.nodes.forEach(visit);
-  return tables.map((table, index) => ({ id: index === 0 ? section.id : `${section.id} ${index + 1}`, table }));
+  const name = tableNames(sectionParts(section), section.id);
+  return tables.map((table, index) => ({ id: name(index), table }));
 }
 
 /**

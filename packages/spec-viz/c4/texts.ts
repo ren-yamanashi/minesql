@@ -17,6 +17,8 @@ export interface PageTexts {
   undrawn?: Record<string, string>;
   /** The title of each flowchart of the page's 処理の流れ (see site/flows.ts), keyed by its id; empty shows none. */
   flows?: Record<string, string>;
+  /** The labels of boxes of a flowchart of the specification broken where `\n` is, keyed by its id and the box's id. */
+  breaks?: Record<string, Record<string, string>>;
   /** The title of each sequence diagram of the page's 処理の流れ (see site/sequences.ts), keyed by its id; empty shows none. */
   sequences?: Record<string, string>;
   /** How each state diagram of the page's documents is drawn (see site/state-layout.ts), keyed by its id. */
@@ -35,6 +37,8 @@ export interface PageTexts {
   classes?: Record<string, ClassTexts>;
   /** The first words of the items of its sections shown below a diagram of models/, keyed by its file. */
   notes?: Record<string, string[]>;
+  /** The other sections of its document whose items `notes` names below a diagram of the specification, keyed by its id. */
+  notesFrom?: Record<string, string[]>;
   /** The tables the reader picks a row of, keyed by the table's id. */
   choices?: Record<string, ChoiceTexts>;
   /** The ids of the tables shown as written with a box that keeps their rows (see site/spec-tables.ts), keyed by a title. */

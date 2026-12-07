@@ -20,6 +20,7 @@ mainFlow:
   restHeading: Details
 flows:
   005_parser/sql_parser.md#処理の流れ: ""
+  005_parser/sql_parser.md#MySQL のパーサーの処理の流れ: MySQL のパーサーの処理の流れ
   parser/not.md: NOT のノードを作るときの組み替え
   parser/command-kinds.md: SQL コマンドの種別を決める
   parser/errors.md: エラーを返す段階
@@ -163,6 +164,8 @@ children:
     document: reference/sql_parser_spec.md
     title: SQL パーサーの詳細仕様
 coverage:
+  finished:
+    - 005_parser/sql_parser.md
   sections:
     005_parser/sql_parser.md#担うこと:
       models:
@@ -244,6 +247,8 @@ coverage:
       drawn:
         - 005_parser/sql_parser.md#処理の流れ
     005_parser/sql_parser.md#MySQL のパーサーの処理の流れ:
+      drawn:
+        - 005_parser/sql_parser.md#MySQL のパーサーの処理の流れ
       models:
         - parser/stages.md
     005_parser/sql_parser.md#MySQL のパーサーの構成要素:
@@ -297,6 +302,8 @@ coverage:
       read:
         - 構文エラー時もセッションは継続する
         - 名前解決の失敗
+    005_parser/sql_parser.md#参考資料:
+      references: true
     005_parser/reference/sql_parser_spec.md#RENAME TABLE:
       models:
         - parser/rename-table.md

@@ -1,8 +1,9 @@
 import type { PageTexts } from "../c4/texts.ts";
 import type { C4View } from "../c4/types.ts";
-import { partNamed, sectionParts, type SpecSections } from "../extract/coverage-sections.ts";
+import type { SpecSections } from "../extract/coverage-sections.ts";
 import { type DocumentLines, modelLine } from "../extract/model-flows.ts";
 import type { ModelDiagram } from "../extract/models.ts";
+import { partNamed, sectionParts } from "../extract/section-parts.ts";
 import { type PageChooser, type PageCompare, pageCompare } from "../site/compare.ts";
 import { noteTexts, type PageFlowGroup, type PageNote } from "../site/flows.ts";
 import { type PageFormula, pageFormula } from "../site/formulas.ts";

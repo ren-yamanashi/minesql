@@ -94,6 +94,8 @@ notes:
     - MySQL はこのほかに
     - MineSQL はこれらを持たない
 coverage:
+  finished:
+    - 004_session/internal_session.md
   sections:
     004_session/internal_session.md#担うこと:
       by:
@@ -184,6 +186,8 @@ coverage:
         - カラムごとの結果の行を返す
         - 手順の中のエラーは
       later:
+        - MySQL での仕様 @1
+        - MySQL での仕様 @2
         - MineSQL 特有の仕様
         - 手順 1 で確かめるスキーマは
         - "`Msg_text` は MySQL と同じ文を使う"
@@ -282,3 +286,5 @@ coverage:
         - MineSQL が持つのは前者の 5 つだけ
         - 暗黙のコミットをするかどうかは
         - "`KILL` は対象の内部セッションを"
+    004_session/internal_session.md#参考資料:
+      references: true

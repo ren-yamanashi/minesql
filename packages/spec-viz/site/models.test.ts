@@ -179,4 +179,49 @@ describe("diagramNotes", () => {
       ].join("\n"),
     );
   });
+
+  it("takes the items of other sections of the document of a diagram of the specification that notesFrom names", () => {
+    // WHEN
+    const result = diagramNotes(
+      { "m/a.md#流れ": ["接続を受け入れる", "待ち時間"] },
+      [],
+      spec,
+      "m",
+      {},
+      {
+        "m/a.md#流れ": ["m/a.md#サーバー (Server)"],
+      },
+    );
+
+    // THEN
+    expect(result).toEqual({
+      "m/a.md#流れ": [
+        { text: "接続を受け入れるかどうかを決める", children: [] },
+        { text: "待ち時間の上限は小さい方", children: [] },
+      ],
+    });
+  });
+
+  it("throws when notesFrom names a diagram without notes, a model, or a section not of the diagram's document", () => {
+    // GIVEN
+    const sequence: ModelDiagram = { ...model, id: "m/s.md", kind: "sequenceDiagram", from: ["m/a.md#流れ"] };
+    const notes = { "m/s.md": ["待ち時間"], "m/a.md#流れ": ["待ち時間"] };
+    const notesFrom = {
+      "m/s.md": ["m/a.md#構成"],
+      "m/a.md#流れ": ["x/b.md#流れ"],
+      "m/a.md#構成": ["m/a.md#流れ"],
+    };
+
+    // WHEN
+    const result = () => diagramNotes(notes, [sequence], spec, "m", {}, notesFrom);
+
+    // THEN
+    expect(result).toThrow(
+      [
+        "m notesFrom: m/a.md#構成 has no notes",
+        "m notesFrom m/s.md: not a diagram of the specification (a model names its sections in from)",
+        "m notesFrom m/a.md#流れ: x/b.md#流れ is not a section of m/a.md",
+      ].join("\n"),
+    );
+  });
 });

@@ -43,6 +43,8 @@ export function useDiagramAccess(
       target: edge.target,
       label: edge.label,
       dir: edge.dir,
+      head: edge.head,
+      tail: edge.tail,
     }));
     const readouts = (line: ViewLine) => lineReadout(line, elements, words, joins(relations, line.source, line.target));
     const attach = (canvas: HTMLElement | null, pan: DiagramAccess["pan"]) => {
