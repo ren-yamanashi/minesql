@@ -7,6 +7,7 @@ import { type PageInterval, pageInterval } from "../site/intervals.ts";
 import { moduleLinks, type PageLinks } from "../site/links.ts";
 import { type PageReferences, sectionReferences } from "../site/references.ts";
 import type { ModelDiagram } from "../extract/models.ts";
+import type { PageTree } from "../site/trees.ts";
 
 /**
  * The tables the reader picks a row of, the interval diagrams, the drawings of links and the lists of references of a
@@ -78,19 +79,20 @@ function fail(errors: string[], ...found: string[]): never[] {
 }
 
 /**
- * The page's flow groups with the tables, the interval diagrams, the drawings of links and the notes below diagrams in
- * the group of the module.
+ * The page's flow groups with the tables, the interval diagrams, the drawings of links, the trees and the notes below
+ * diagrams in the group of the module.
  */
 export function withDrawings(
   groups: PageFlowGroup[],
-  drawings: ModuleDrawings,
+  drawings: ModuleDrawings & { trees?: PageTree[] },
   notes: Record<string, PageNote[]>,
 ): PageFlowGroup[] {
-  const { choices, intervals, links } = drawings;
+  const { choices, intervals, links, trees = [] } = drawings;
   const added = {
     ...(choices.length > 0 ? { choices } : {}),
     ...(intervals.length > 0 ? { intervals } : {}),
     ...(links.length > 0 ? { links } : {}),
+    ...(trees.length > 0 ? { trees } : {}),
     ...(Object.keys(notes).length > 0 ? { notes } : {}),
   };
   if (Object.keys(added).length === 0) return groups;

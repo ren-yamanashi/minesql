@@ -21,3 +21,25 @@ mainFlow:
   restHeading: Details
 flows:
   008_prepare/prepare.md#処理の流れ: ""
+trees:
+  prepare/expression.md:
+    title: 式の解決
+notes:
+  prepare/expression.md:
+    - 式の解決はリーフノードからルートノードへ進む
+coverage:
+  sections:
+    008_prepare/prepare.md#カラム参照と式:
+      models:
+        - prepare/expression.md
+      # The tree shows the nodes of an expression, what each node does as it is resolved, and the mark.
+      read:
+        - 式はツリーで
+        - カラム参照は、名前解決コンテキストから
+        - 演算子は子の型から
+    008_prepare/prepare.md#式が自分を解決する形:
+      models:
+        - prepare/expression.md
+      read:
+        - 各ノードが自分を解決する操作を持ち
+        - カラム参照は名前解決コンテキストを使って

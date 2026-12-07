@@ -120,5 +120,8 @@ links:
   alone: Items without a line
   chosen: "{name} is joined to {others}"
   separator: ", "
+trees:
+  diagram: Tree diagram
+  hint: Hover over or focus a node to see what the specification says about it.
 references:
   heading: References

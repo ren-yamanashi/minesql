@@ -5,10 +5,11 @@ import { loadMermaid } from "./flowchart.ts";
 import { parseMarkdown } from "./markdown.ts";
 
 /**
- * The kinds of diagrams a model can be: a mermaid diagram, as the first word of its source says, or a drawing of the
- * site's own parts, as the one key of its YAML says (`links`: see extract/link-model.ts).
+ * The kinds of diagrams a model can be: a mermaid diagram, as the first word of its source says, a tree
+ * (`drawing: tree`), or a drawing of the site's own parts, as the one key of its YAML says (`links`: see
+ * extract/link-model.ts).
  */
-export type ModelKind = "classDiagram" | "sequenceDiagram" | "flowchart" | "stateDiagram" | "links";
+export type ModelKind = "classDiagram" | "sequenceDiagram" | "flowchart" | "stateDiagram" | "links" | "tree";
 
 /** The kinds of drawings a model writes in YAML. */
 const yamlKinds = ["links"] as const;
@@ -25,6 +26,8 @@ export interface ModelDiagram {
   from: string[];
   kind: ModelKind;
   source: string;
+  /** The tags on the nodes of a tree, keyed by the node's id. */
+  tags?: Record<string, string[]>;
 }
 
 /** The models of every module: the Markdown files of each directory of `dir`, by their ids. */
@@ -42,17 +45,23 @@ export function readModels(dir: string): ModelDiagram[] {
 
 /**
  * Reads a model: front matter in YAML with `from`, the list of the sections, then one ```mermaid block, or one ```yaml
- * block with one key that names its kind, and nothing else. Throws when the file is not of this form.
+ * block with one key that names its kind, and nothing else. A tree has `drawing: tree` and may have `tags`, the lists
+ * of the tags on its nodes keyed by the node's id, in its front matter, and is written as a flowchart. Throws when the
+ * file is not of this form.
  */
 export function parseModel(markdown: string, id: string): ModelDiagram {
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(markdown);
   if (!match) throw new Error(`models/${id}: no front matter between lines of ---`);
   const front: unknown = parse(match[1] ?? "");
-  const keys = typeof front === "object" && front !== null ? Object.keys(front) : [];
-  const from: unknown = keys.join() === "from" ? (front as { from: unknown }).from : undefined;
-  if (!Array.isArray(from) || from.length === 0 || !from.every((section) => typeof section === "string")) {
+  const fields: Record<string, unknown> = typeof front === "object" && front !== null ? { ...front } : {};
+  const { from, drawing, tags } = fields;
+  const others = Object.keys(fields).filter((key) => !["from", "drawing", "tags"].includes(key));
+  if (others.length > 0 || !Array.isArray(from) || from.length === 0 || !from.every((s) => typeof s === "string")) {
     throw new Error(`models/${id}: the front matter is not a mapping of from to a list of sections`);
   }
+  const tree = drawing === "tree";
+  if (drawing !== undefined && !tree) throw new Error(`models/${id}: drawing is not tree`);
+  if (tags !== undefined && !tree) throw new Error(`models/${id}: tags are for a tree (drawing: tree)`);
   const nodes = parseMarkdown(match[2] ?? "").children;
   const [block] = nodes;
   if (nodes.length !== 1 || block?.type !== "code" || (block.lang !== "mermaid" && block.lang !== "yaml")) {
@@ -66,8 +75,28 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
         : "a class diagram, sequence diagram, flowchart or state diagram";
     throw new Error(`models/${id}: not ${kinds}`);
   }
+  if (tree && kind !== "flowchart") throw new Error(`models/${id}: a tree is written as a flowchart`);
   const [module = ""] = id.split("/");
-  return { id, module, from: from as string[], kind, source: block.value };
+  return {
+    id,
+    module,
+    from: from as string[],
+    kind: tree ? "tree" : kind,
+    source: block.value,
+    ...(tags === undefined ? {} : { tags: treeTags(tags, id) }),
+  };
+}
+
+function treeTags(value: unknown, id: string): Record<string, string[]> {
+  const lists = typeof value === "object" && value !== null && !Array.isArray(value) ? Object.entries(value) : [];
+  const read = lists.filter(
+    (entry): entry is [string, string[]] =>
+      Array.isArray(entry[1]) && entry[1].length > 0 && entry[1].every((tag) => typeof tag === "string"),
+  );
+  if (lists.length === 0 || read.length !== lists.length) {
+    throw new Error(`models/${id}: tags is not a mapping of nodes to lists of tags`);
+  }
+  return Object.fromEntries(read);
 }
 
 function mermaidKind(source: string): ModelKind | undefined {

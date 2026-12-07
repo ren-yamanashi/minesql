@@ -55,6 +55,7 @@ const keys = {
   classes: ["class", "described"],
   intervals: ["diagram", "hint", "stages", "repeat", "limits", "span", "point", "limit"],
   links: ["diagram", "hint", "lines", "line", "labelled", "alone", "chosen", "separator"],
+  trees: ["diagram", "hint"],
   references: ["heading"],
 } as const;
 

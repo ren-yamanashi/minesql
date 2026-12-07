@@ -5,6 +5,7 @@ import { noteTexts } from "../site/flows.ts";
 import { linkLabels } from "../site/links.ts";
 import type { SitePage } from "../site/pages.ts";
 import { coverageErrors, type DrawingKind, findSection, type PageDrawings } from "../site/section-coverage.ts";
+import { treeDescriptions } from "../site/trees.ts";
 
 /** Every drawing and table the page draws with its kind, in the order found: an id twice names two drawings. */
 function drawingIds(page: SitePage): [string, DrawingKind][] {
@@ -24,6 +25,7 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
       ...of(group.choices, "table"),
       ...of(group.intervals, "interval"),
       ...of(group.links, "links"),
+      ...of(group.trees, "tree"),
     ]),
     ...of(
       (page.layouts ?? []).flatMap((group) => group.tables),
@@ -35,8 +37,8 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
 
 /**
  * The texts of the parts of the specification the page shows as they are written: the notes below its drawings, the
- * items above its tables, the limits of its interval diagrams, the labels of the lines of its drawings of links, its
- * references, and the items of the sections its class diagrams describe (each one a description of a class, or one its
+ * items above its tables, the limits of its interval diagrams, the labels of the lines of its drawings of links, the
+ * descriptions of the nodes of its trees, its references, and the items of the sections its class diagrams describe (each one a description of a class, or one its
  * diagrams show, see site/models.ts).
  */
 function shownTexts(page: SitePage, texts: PageTexts | undefined, spec: SpecSections): Set<string> {
@@ -51,6 +53,7 @@ function shownTexts(page: SitePage, texts: PageTexts | undefined, spec: SpecSect
       ),
     ),
     ...groups.flatMap((group) => linkLabels(group.links ?? [])),
+    ...groups.flatMap((group) => (group.trees ?? []).flatMap((tree) => treeDescriptions(tree.roots))),
     ...(page.references ?? []).flatMap((list) => sectionItems(list.nodes)),
     ...described.flatMap((id) => sectionItems(findSection(spec, id)?.nodes ?? [])),
   ]);

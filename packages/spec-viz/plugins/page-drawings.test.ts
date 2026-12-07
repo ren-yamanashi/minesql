@@ -140,4 +140,23 @@ describe("withDrawings", () => {
       },
     ]);
   });
+
+  it("adds the trees to the group of the module, beside the drawings it has", () => {
+    // GIVEN
+    const tree = { id: "m/t.md", title: "式の解決", at: 3, roots: [] };
+    const group = { flows: [], intervals: [] };
+
+    // WHEN
+    const result = withDrawings(
+      [{ part: "部品", flows: [] }, group],
+      { choices: [], intervals: [], links: [], references: [], trees: [tree] },
+      {},
+    );
+
+    // THEN
+    expect(result).toEqual([
+      { part: "部品", flows: [] },
+      { flows: [], intervals: [], trees: [tree] },
+    ]);
+  });
 });

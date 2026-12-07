@@ -78,4 +78,15 @@ describe("withModelFlows", () => {
     expect(result.errors[0]).toBe("models/m/s.md: 002_m/a.md#ない is not a section of the module's documents");
     expect(result.errors[1]).toMatch(/^models\/m\/f\.md: /);
   });
+
+  it("leaves the trees out of the flows (the page draws them as trees)", async () => {
+    // GIVEN
+    const models = [model("m/t.md", "002_m/a.md#流れ", "tree", "flowchart TD\n    a --> b")];
+
+    // WHEN
+    const result = await withModelFlows([group], models, specRoot(), module);
+
+    // THEN
+    expect(result).toEqual({ groups: [group], errors: [] });
+  });
 });
