@@ -80,8 +80,7 @@ function classErrors(
     keys.filter((name) => !model.classes.includes(name)).map((name) => `${what}: ${name} is not a class`);
   const tones = new Map(model.classes.map((name) => [name, tone(texts.elements[name], views)]));
   const sections = Object.entries(texts.described).map(([name, id]) => ({ name, id, found: findSection(spec, id) }));
-  const items = sections.flatMap(({ found }) => (found ? sectionItems(found.nodes) : []));
-  const read = texts.read.map((words) => itemStartingWith(items, words));
+  const read = classReadItems(texts, spec);
   const errors = [
     ...named(Object.keys(texts.elements), "elements"),
     ...named(Object.keys(texts.described), "described"),
@@ -103,6 +102,15 @@ function classErrors(
     return { name, tone: tones.get(name) ?? { kind: "accent" as const }, description };
   });
   return { errors, classes };
+}
+
+/**
+ * The items of the described sections the class diagram shows, which no class has as its description: the one item
+ * each word of `read` starts, undefined for a word that starts no one item.
+ */
+export function classReadItems(texts: ClassTexts, spec: SpecSections): (string | undefined)[] {
+  const items = Object.values(texts.described).flatMap((id) => sectionItems(findSection(spec, id)?.nodes ?? []));
+  return texts.read.map((words) => itemStartingWith(items, words));
 }
 
 /** How the element is drawn in the first of the page's views that includes it; undefined when none does. */

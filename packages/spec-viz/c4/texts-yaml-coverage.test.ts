@@ -7,11 +7,12 @@ describe("coverageTexts", () => {
     const value = {
       finished: ["m/a.md"],
       sections: {
-        "m/a.md#構成": { drawn: ["m"], models: ["m/x.md"], read: ["a"], later: ["b"] },
+        "m/a.md#構成": { drawn: ["m"], models: ["m/x.md"], read: ["a"], later: ["b"], support: ["c"] },
         "m/a.md#責務": { by: ["m/a.md#構成"] },
         "m/a.md#参考資料": { references: true },
         "m/a.md#論理モデルの主張とソースの対応": { claims: true },
         "m/a.md#要件": { later: true },
+        "m/a.md#MySQL との違い": { support: true },
       },
     };
 
@@ -20,6 +21,17 @@ describe("coverageTexts", () => {
 
     // THEN
     expect(result).toEqual(value);
+  });
+
+  it("throws for support: true with another key, and for support alone as a list", () => {
+    // WHEN
+    // THEN
+    expect(() => coverageTexts({ sections: { a: { support: true, later: ["x"] } } }, "w")).toThrow(
+      "w sections a: support: true stands alone",
+    );
+    expect(() => coverageTexts({ sections: { a: { support: ["x"] } } }, "w")).toThrow(
+      "w sections a: give drawn or models, by, references, or claims",
+    );
   });
 
   it("throws for a section shown in more than one way or in none, references or claims not true, an unknown key, and later: true with another key", () => {
@@ -44,9 +56,9 @@ describe("coverageTexts", () => {
     );
   });
 
-  it("throws for an empty list of drawings, models, sections, read parts or parts left for later", () => {
+  it("throws for an empty list of drawings, models, sections, read parts, parts left for later or parts of support", () => {
     // GIVEN
-    const keys = ["drawn", "models", "by", "read", "later"];
+    const keys = ["drawn", "models", "by", "read", "later", "support"];
 
     // WHEN
     const thrown = keys.map((key) => () => coverageTexts({ sections: { a: { references: true, [key]: [] } } }, "w"));

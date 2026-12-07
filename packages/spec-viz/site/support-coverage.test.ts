@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vite-plus/test";
+import type { CoverageTexts } from "../c4/texts-yaml-coverage.ts";
+import { coverageSections, type SpecSections } from "../extract/coverage-sections.ts";
+import type { PageDrawings } from "./section-coverage.ts";
+import { hiddenTexts, supportedParts, supportShownErrors, unsupportedPageErrors } from "./support-coverage.ts";
+
+const document = ["## 構成", "", "- a: x", "- b: y", "", "| 欄 |", "| --- |", "| z |", "", "## 違い", "", "本文"].join(
+  "\n",
+);
+const spec: SpecSections = new Map([["m/a.md", coverageSections(document, "m/a.md")]]);
+const pages: Record<string, CoverageTexts> = {
+  m: {
+    finished: [],
+    sections: {
+      "m/a.md#構成": { drawn: ["m"], support: ["b:", "m/a.md#構成"] },
+      "m/a.md#違い": { support: true },
+    },
+  },
+};
+const drawings: PageDrawings = { drawn: new Map(), models: new Map(), references: new Set(), texts: new Map() };
+
+describe("supportedParts", () => {
+  it("takes the parts support names, a table by its id, and every part of a section with support: true", () => {
+    // WHEN
+    const result = supportedParts(pages, spec);
+
+    // THEN
+    expect(result.map(({ page, section, part }) => [page, section, part.text])).toEqual([
+      ["m", "m/a.md#構成", "b: y"],
+      ["m", "m/a.md#構成", "m/a.md#構成"],
+      ["m", "m/a.md#違い", "本文"],
+    ]);
+  });
+});
+
+describe("hiddenTexts", () => {
+  it("takes the texts of the parts of support but the tables and the diagrams", () => {
+    // WHEN
+    const result = hiddenTexts(supportedParts(pages, spec));
+
+    // THEN
+    expect([...result]).toEqual(["b: y", "本文"]);
+  });
+});
+
+describe("supportShownErrors", () => {
+  it("finds a part of support a page shows as a text, as a table its coverage does not name, or as a section written", () => {
+    // GIVEN
+    const own: PageDrawings = {
+      ...drawings,
+      drawn: new Map([
+        ["m/a.md#構成", "table"],
+        ["m/a.md#違い", "prose"],
+      ]),
+    };
+    const other: PageDrawings = { ...drawings, texts: new Map([["b: y", "compare"]]) };
+
+    // WHEN
+    const result = supportShownErrors(supportedParts(pages, spec), { m: own, n: other });
+
+    // THEN
+    expect(result).toEqual([
+      "m coverage m/a.md#構成 support: m/a.md#構成 is shown by table m/a.md#構成",
+      "m coverage m/a.md#違い support: 本文 is shown by prose m/a.md#違い",
+      "m coverage m/a.md#構成 support: b: y is shown by compare on n",
+    ]);
+  });
+
+  it("leaves out a drawing the section's coverage names in drawn, which partWays finds", () => {
+    // GIVEN
+    const named: Record<string, CoverageTexts> = {
+      m: { finished: [], sections: { "m/a.md#構成": { drawn: ["m/a.md#構成"], support: ["m/a.md#構成"] } } },
+    };
+    const own: PageDrawings = { ...drawings, drawn: new Map([["m/a.md#構成", "table"]]) };
+
+    // WHEN
+    const result = supportShownErrors(supportedParts(named, spec), { m: own });
+
+    // THEN
+    expect(result).toEqual([]);
+  });
+});
+
+describe("unsupportedPageErrors", () => {
+  it("finds each section using support on a page whose module has no table of support", () => {
+    // WHEN
+    const result = unsupportedPageErrors({ m: pages.m, n: pages.m }, (page) => page === "n");
+
+    // THEN
+    expect(result).toEqual([
+      "m coverage m/a.md#構成 support: the page's module has no table of support",
+      "m coverage m/a.md#違い support: the page's module has no table of support",
+    ]);
+  });
+});

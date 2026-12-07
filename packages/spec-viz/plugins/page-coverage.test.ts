@@ -52,7 +52,15 @@ const page: SitePage = {
     },
   ],
   layouts: [{ tables: [{ id: "m/a.md#1", title: "", fields: [] }] }],
-  classes: [{ id: "m/c.md", title: "", source: "", after: "m", classes: [] }],
+  classes: [
+    {
+      id: "m/c.md",
+      title: "",
+      source: "",
+      after: "m",
+      classes: [{ name: "サーバー", tone: { kind: "accent" }, description: ["接続を受け入れる"] }],
+    },
+  ],
   references: [{ id: "m/a.md#参考資料", document: "題", nodes: parseMarkdown("- [A](https://a)").children }],
 };
 const model = { module: "m", kind: "sequenceDiagram" as const, source: "" };
@@ -106,14 +114,32 @@ describe("pageDrawings", () => {
     ]);
     expect([...result.references]).toEqual(["m/a.md#参考資料"]);
     expect([...result.texts]).toEqual([
-      "補足",
-      "次の設定は",
-      "接続数の上限: 受け付けない",
-      "ラベル",
-      "カラム参照は型を得る",
-      "A",
-      "接続を受け入れる",
+      ["補足", "notes"],
+      ["次の設定は", "choices intro"],
+      ["接続数の上限: 受け付けない", "intervals"],
+      ["ラベル", "links"],
+      ["カラム参照は型を得る", "trees"],
+      ["A", "references"],
+      ["接続を受け入れる", "class descriptions"],
     ]);
+  });
+
+  it("takes the items of the described sections the class diagrams show (read) as shown by the class diagram", () => {
+    // GIVEN
+    const spec: SpecSections = new Map([
+      ["m/a.md", coverageSections("## サーバー\n\n- 接続を受け入れる\n- 図が示す\n", "m/a.md")],
+    ]);
+    const own: PageTexts = {
+      ...texts,
+      classes: { "m/c.md": { title: "", elements: {}, described: { サーバー: "m/a.md#サーバー" }, read: ["図が"] } },
+    };
+
+    // WHEN
+    const result = pageDrawings(page, [], own, spec);
+
+    // THEN
+    expect(result.texts.get("接続を受け入れる")).toBe("class descriptions");
+    expect(result.texts.get("図が示す")).toBe("classDiagram");
   });
 });
 
@@ -219,7 +245,7 @@ describe("pageDrawings and pageCoverageErrors of a page of a relation", () => {
       ["p", "view"],
       ["p/x.md#型", "classDiagram"],
     ]);
-    expect([...result.texts]).toEqual(["型の説明"]);
+    expect([...result.texts]).toEqual([["型の説明", "the relation's texts"]]);
   });
 
   it("lets a child page be linked to after a section the parts show under a heading of its own, and nowhere else", () => {
@@ -292,6 +318,14 @@ describe("pageDrawings of the detail drawings", () => {
       ["m/a.md#流れ (formula)", "formula"],
       ["m/a.md#表", "table"],
     ]);
-    expect([...result.texts]).toEqual(["`A`: 使わない", "受け付ける", "`M`: 応答", "前", "a", "後", "b"]);
+    expect([...result.texts]).toEqual([
+      ["`A`: 使わない", "matrices"],
+      ["受け付ける", "matrices"],
+      ["`M`: 応答", "formulas"],
+      ["前", "compare"],
+      ["a", "compare"],
+      ["後", "compare"],
+      ["b", "compare"],
+    ]);
   });
 });

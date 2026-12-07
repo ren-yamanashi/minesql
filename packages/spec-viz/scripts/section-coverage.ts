@@ -11,9 +11,10 @@ import { partWays, unshownSection } from "../site/part-coverage.ts";
 import { coverageReport } from "../site/section-coverage.ts";
 
 // Counts the sections of the specification a page shows (the `coverage` of texts/<page>.yaml) by module, and the parts
-// of the sections (items, paragraphs, tables, diagrams) shown, left for later and not assigned, and lists the sections
-// no page shows. A group given as the argument (`002_connection`) lists only its own sections. The site is built first,
-// so that the parts the pages show are counted as built.
+// of the sections (items, paragraphs, tables, diagrams) shown, left for later, told by the tables of support and not
+// assigned, and lists the sections no page shows. A section told by a table of support as a whole is counted in
+// neither the covered nor the uncovered sections, and listed apart. A group given as the argument (`002_connection`)
+// lists only its own sections. The site is built first, so that the parts the pages show are counted as built.
 const only = process.argv[2];
 const sitePages = await writeModel();
 const spec = specSections(specRoot);
@@ -32,11 +33,15 @@ const partsOf = (section: CoverageSection) => {
   return partWays(section, owner.shown, pageDrawings(page, models, texts[owner.page], spec), section.id);
 };
 const pages = Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage]));
-const { groups, uncovered, laterSections, later, unassigned } = coverageReport(pages, spec, partsOf);
+const { groups, uncovered, laterSections, supportSections, later, support, unassigned } = coverageReport(
+  pages,
+  spec,
+  partsOf,
+);
 const inGroup = (id: string) => only === undefined || documentGroup(id.slice(0, id.indexOf("#"))) === only;
 
 const width = Math.max(...groups.map(({ group }) => group.length), "total".length);
-const columns = ["covered", "uncovered", "parts shown", "later", "unassigned"];
+const columns = ["covered", "uncovered", "parts shown", "later", "support", "unassigned"];
 const row = (name: string, values: (number | string)[]) =>
   [name.padEnd(width), ...values.map((value, index) => String(value).padStart(columns[index]?.length ?? 0))].join("  ");
 const shown = groups.filter(({ group }) => only === undefined || group === only);
@@ -44,7 +49,7 @@ const sum = (pick: (group: (typeof groups)[number]) => number) =>
   shown.reduce((total, group) => total + pick(group), 0);
 console.log(row("group", columns));
 for (const { group, covered, uncovered: left, parts } of shown) {
-  console.log(row(group, [covered, left, parts.shown, parts.later, parts.unassigned]));
+  console.log(row(group, [covered, left, parts.shown, parts.later, parts.support, parts.unassigned]));
 }
 console.log(
   row("total", [
@@ -52,6 +57,7 @@ console.log(
     sum((group) => group.uncovered),
     sum((group) => group.parts.shown),
     sum((group) => group.parts.later),
+    sum((group) => group.parts.support),
     sum((group) => group.parts.unassigned),
   ]),
 );
@@ -62,9 +68,13 @@ for (const id of listed) console.log(`  ${id}`);
 const deferred = laterSections.filter(inGroup);
 if (deferred.length > 0) console.log(`\nSections a page leaves for later (${deferred.length}):`);
 for (const id of deferred) console.log(`  ${id}`);
+const told = supportSections.filter(inGroup);
+if (told.length > 0) console.log(`\nSections the tables of support tell as a whole (${told.length}):`);
+for (const id of told) console.log(`  ${id}`);
 
 for (const [title, found] of [
   ["Parts of the shown sections left for later", later],
+  ["Parts of the shown sections the tables of support tell", support],
   ["Parts of the shown sections not assigned", unassigned],
 ] as const) {
   const own = found.filter(({ section }) => inGroup(section));

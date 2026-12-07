@@ -68,8 +68,49 @@ describe("assertCoverage", () => {
 
     // WHEN
     // THEN
-    expect(() => assertCoverage([page], texts, [], spec)).toThrow(
+    expect(() => assertCoverage([page], texts, [], spec, () => true)).toThrow(
       "m notes: m/a.md#流れ is not drawn\ncoverage finished: m/a.md#規則 is not shown",
     );
+  });
+
+  it("throws for a part of support the page shows as written, and for support on a page whose module has no table of support", () => {
+    // GIVEN
+    const spec = new Map([["m/a.md", coverageSections("## 参考資料\n\n- [c](https://c.example)\n", "m/a.md")]]);
+    const nodes = spec.get("m/a.md")?.sections[0]?.nodes ?? [];
+    const page: SitePage = {
+      path: "/m",
+      viewId: "m",
+      title: "M",
+      references: [{ id: "m/a.md#参考資料", document: "A", nodes }],
+    };
+    const coverage = { finished: [], sections: { "m/a.md#参考資料": { references: true as const, support: ["c"] } } };
+    const texts = { m: { elements: {}, relations: {}, coverage } };
+
+    // WHEN
+    // THEN
+    expect(() => assertCoverage([page], texts, [], spec, () => false)).toThrow(
+      [
+        "m coverage m/a.md#参考資料 support: c is shown by references",
+        "m coverage m/a.md#参考資料 support: the page's module has no table of support",
+      ].join("\n"),
+    );
+  });
+
+  it("passes a page that leaves a part to the table of support and does not show it", () => {
+    // GIVEN
+    const markdown = `## 流れ\n\n- x\n- y\n\n${fence("flowchart TD\n  p --> q")}\n`;
+    const spec = new Map([["m/a.md", coverageSections(markdown, "m/a.md")]]);
+    const page: SitePage = { path: "/m", viewId: "m", title: "M" };
+    const coverage = {
+      finished: ["m/a.md"],
+      sections: { "m/a.md#流れ": { drawn: ["m"], read: ["x"], support: ["y"] } },
+    };
+    const texts = { m: { elements: {}, relations: {}, coverage } };
+
+    // WHEN
+    const result = () => assertCoverage([page], texts, [], spec, () => true);
+
+    // THEN
+    expect(result).not.toThrow();
   });
 });

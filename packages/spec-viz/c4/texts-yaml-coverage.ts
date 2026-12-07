@@ -2,7 +2,8 @@ import { entries, isRecord, textList } from "./yaml-values.ts";
 
 /**
  * Where the page shows a section of the specification (`<document>#<heading>`). `drawn` and `models` may go together;
- * `by`, `references` and `claims` stand alone, and so does `later: true`, which leaves the whole section for later.
+ * `by`, `references` and `claims` stand alone, and so do `later: true`, which leaves the whole section for later, and
+ * `support: true`, which leaves the whole section to the table of support.
  */
 export interface SectionCoverage {
   /** The ids of the drawings and tables the page takes from the section. */
@@ -22,6 +23,11 @@ export interface SectionCoverage {
   read?: string[];
   /** The first words of the section's parts the page does not show yet; true for every part of it. */
   later?: string[] | true;
+  /**
+   * The first words of the section's parts the table of support of the page's module tells, which no page shows; true
+   * for every part of it.
+   */
+  support?: string[] | true;
 }
 
 /** The sections a page shows, and the documents every section of which it shows (`finished`). */
@@ -30,7 +36,8 @@ export interface CoverageTexts {
   sections: Record<string, SectionCoverage>;
 }
 
-const listKeys = ["drawn", "models", "by", "read", "later"] as const;
+const listKeys = ["drawn", "models", "by", "read", "later", "support"] as const;
+const wholeKeys = ["later", "support"] as const;
 const trueKeys = ["references", "claims"] as const;
 
 export function coverageTexts(value: unknown, where: string): CoverageTexts {
@@ -45,9 +52,10 @@ export function coverageTexts(value: unknown, where: string): CoverageTexts {
 }
 
 function sectionCoverage(entry: Record<string, unknown>, at: string): SectionCoverage {
-  if (entry["later"] === true) {
-    if (Object.keys(entry).length > 1) throw new Error(`${at}: later: true stands alone`);
-    return { later: true };
+  for (const key of wholeKeys) {
+    if (entry[key] !== true) continue;
+    if (Object.keys(entry).length > 1) throw new Error(`${at}: ${key}: true stands alone`);
+    return key === "later" ? { later: true } : { support: true };
   }
   for (const key of trueKeys) {
     if (entry[key] !== undefined && entry[key] !== true) throw new Error(`${at} ${key}: not true`);

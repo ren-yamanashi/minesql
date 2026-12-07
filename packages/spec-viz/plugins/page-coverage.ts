@@ -7,7 +7,8 @@ import { linkLabels } from "../site/links.ts";
 import { pageTexts, type SitePage } from "../site/pages.ts";
 import { anchorOf } from "../site/relation-blocks.ts";
 import { relationPlaces } from "../site/relation-split.ts";
-import { coverageErrors, type DrawingKind, findSection, type PageDrawings } from "../site/section-coverage.ts";
+import { classReadItems } from "../site/models.ts";
+import { coverageErrors, type DrawingKind, type PageDrawings } from "../site/section-coverage.ts";
 import { treeDescriptions } from "../site/trees.ts";
 
 const of = (found: { id: string }[] | undefined, kind: DrawingKind) =>
@@ -75,37 +76,50 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
 }
 
 /**
- * The texts of the parts of the specification the page shows as they are written: the notes below its drawings, the
- * items above its tables and its bands, the limits of its interval diagrams, the labels of the lines of its drawings of
- * links, the descriptions of the nodes of its trees, the items of its matrices' marks and its formulas, the items of
- * the sections laid side by side, its references, its claims with their sources, and the items of the sections its
- * class diagrams describe (each one a description of a class, or one its diagrams show, see site/models.ts).
+ * The texts of the parts of the specification the page shows as they are written, each with the way it is shown: the
+ * notes below its drawings, the items above its tables and its bands, the limits of its interval diagrams, the labels
+ * of the lines of its drawings of links, the descriptions of the nodes of its trees, the items of its matrices' marks
+ * and its formulas, the items of the sections laid side by side, its references, its claims with their sources, the
+ * descriptions of the classes of its class diagrams and the items those diagrams show (see site/models.ts), and the
+ * texts of its relation.
  */
-function shownTexts(page: SitePage, texts: PageTexts | undefined, spec: SpecSections): Set<string> {
+function shownTexts(page: SitePage, texts: PageTexts | undefined, spec: SpecSections): Map<string, string> {
   const groups = [...(page.flows ?? []), ...(page.mainFlow ? [page.mainFlow.group] : [])];
-  const described = Object.values(texts?.classes ?? {}).flatMap((own) => Object.values(own.described));
-  return new Set([
-    ...groups.flatMap((group) => Object.values(group.notes ?? {}).flatMap(noteTexts)),
-    ...groups.flatMap((group) => (group.choices ?? []).flatMap((table) => (table.intro ? [table.intro] : []))),
-    ...groups.flatMap((group) => (group.bands ?? []).flatMap((band) => noteTexts(band.above))),
-    ...groups.flatMap((group) =>
-      (group.intervals ?? []).flatMap((interval) =>
-        interval.limits.map(({ name, description }) => `${name}: ${description}`),
+  const each = (pick: (group: PageFlowGroup) => string[]) => groups.flatMap(pick);
+  const ways: [string, string[]][] = [
+    ["notes", each((group) => Object.values(group.notes ?? {}).flatMap(noteTexts))],
+    ["choices intro", each((group) => (group.choices ?? []).flatMap((table) => (table.intro ? [table.intro] : [])))],
+    ["bands above", each((group) => (group.bands ?? []).flatMap((band) => noteTexts(band.above)))],
+    [
+      "intervals",
+      each((group) =>
+        (group.intervals ?? []).flatMap((interval) =>
+          interval.limits.map(({ name, description }) => `${name}: ${description}`),
+        ),
       ),
-    ),
-    ...groups.flatMap((group) => linkLabels(group.links ?? [])),
-    ...groups.flatMap((group) => (group.trees ?? []).flatMap((tree) => treeDescriptions(tree.roots))),
-    ...groups.flatMap((group) =>
-      (group.matrices ?? []).flatMap((matrix) => matrix.rows.flatMap((row) => row.mark ?? [])),
-    ),
-    ...groups.flatMap((group) => (group.formulas ?? []).map((formula) => formula.item)),
-    ...groups.flatMap((group) => (group.compares ?? []).flatMap((compare) => compare.texts)),
-    ...(page.chooser?.options ?? []).flatMap((option) => option.compare.texts),
-    ...(page.references ?? []).flatMap((list) => sectionItems(list.nodes)),
-    ...(page.claims ?? []).flatMap((list) => list.texts),
-    ...described.flatMap((id) => sectionItems(findSection(spec, id)?.nodes ?? [])),
-    ...(relationOf(page)?.texts ?? []),
-  ]);
+    ],
+    ["links", each((group) => linkLabels(group.links ?? []))],
+    ["trees", each((group) => (group.trees ?? []).flatMap((tree) => treeDescriptions(tree.roots)))],
+    [
+      "matrices",
+      each((group) => (group.matrices ?? []).flatMap((matrix) => matrix.rows.flatMap((row) => row.mark ?? []))),
+    ],
+    ["formulas", each((group) => (group.formulas ?? []).map((formula) => formula.item))],
+    ["compare", each((group) => (group.compares ?? []).flatMap((compare) => compare.texts))],
+    ["compare", (page.chooser?.options ?? []).flatMap((option) => option.compare.texts)],
+    ["references", (page.references ?? []).flatMap((list) => sectionItems(list.nodes))],
+    ["claims", (page.claims ?? []).flatMap((list) => list.texts)],
+    [
+      "class descriptions",
+      (page.classes ?? []).flatMap((diagram) => diagram.classes.flatMap((own) => own.description)),
+    ],
+    [
+      "classDiagram",
+      Object.values(texts?.classes ?? {}).flatMap((own) => classReadItems(own, spec).flatMap((item) => item ?? [])),
+    ],
+    ["the relation's texts", relationOf(page)?.texts ?? []],
+  ];
+  return new Map(ways.flatMap(([way, found]) => found.map((text): [string, string] => [text, way])));
 }
 
 /** What the page draws and shows, by the ids and the texts its coverage names it with (see coverageErrors). */
