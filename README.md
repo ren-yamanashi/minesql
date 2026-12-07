@@ -1,10 +1,15 @@
-# MineSQL
+<p align="center">
+  <img width="160px" height="160px" src="./packages/spec-viz/public/favicon.svg" alt="MineSQL logo">
+</p>
 
-MineSQL is a simple RDB inspired by MySQL.
+<h1 align="center">MineSQL</h1>
+<p align="center">MineSQL is a simple RDB inspired by MySQL.</p>
 
 ## Documentation
 
 See [MineSQL Spec](https://ren-yamanashi.github.io/minesql/) for more details. (Now only japanese)
+
+This site is the map of that specification. It lets readers go from the whole down to the details without getting lost.
 
 ## Usage
 
