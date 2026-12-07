@@ -143,30 +143,3 @@
   margin-top: 0.5rem;
   font-size: 0.875rem;
 }
-
-.support-others-section {
-  margin-top: 1.25rem;
-}
-
-.support-others-heading {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 650;
-}
-
-.support-others {
-  margin: 0.5rem 0 0;
-  padding-left: 1.25rem;
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-  line-height: 1.7;
-}
-
-.support-others li + li {
-  margin-top: 0.375rem;
-}
-
-.support-other-name {
-  color: var(--text);
-  font-weight: 600;
-}

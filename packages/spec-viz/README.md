@@ -372,7 +372,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - Which features of MySQL MineSQL has is kept in `support/<directory>.md`, one file for each directory of the specification (`003_dispatcher.md`, `errors.md`), under two sections. The place of the files is one constant (`supportDir` in `plugins/spec-model.ts`).
   - `## 対応表`: a nested bullet list of three levels at most, a feature with its mark on each line. A row with rows below it is ○ when they are all ○, × when they are all ×, and 一部 otherwise.
-  - `## ○/× で表せないもの` (optional): a flat bullet list of the features no mark tells.
+  - `## ○/× で表せないもの` (optional): a flat bullet list of the features no mark tells. It is checked as the table is, but not shown on the site.
 
   ```md
   ## 対応表
