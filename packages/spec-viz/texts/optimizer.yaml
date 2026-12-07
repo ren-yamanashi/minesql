@@ -54,6 +54,10 @@ flows:
   optimizer/condition-split.md: 条件を付ける段
   optimizer/order-by.md: ORDER BY と LIMIT
   optimizer/single-table.md: 単一テーブルの UPDATE / DELETE
+children:
+  reference/optimizer-spec:
+    document: reference/optimizer_spec.md
+    title: オプティマイザの詳細仕様 (MySQL との対応)
 classes:
   optimizer/components.md:
     title: 構成要素が持つもの
