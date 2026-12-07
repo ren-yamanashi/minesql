@@ -25,12 +25,19 @@ export const modelsDir = resolve(fileURLToPath(new URL(".", import.meta.url)), "
 /** A model of models/ with the names of its classes, when it is a class diagram. */
 export type ReadModel = ModelDiagram & { classes: string[] };
 
-/** The models of models/ (see extract/models.ts). Throws when a model is of no module or mermaid cannot read it. */
-export async function readModelDiagrams(dir: string, modules: ModuleSpec[]): Promise<ReadModel[]> {
+/**
+ * The models of models/ (see extract/models.ts). Throws when a model is of neither a module nor a relation whose page
+ * is `/<slug>` (`relations`), or mermaid cannot read it.
+ */
+export async function readModelDiagrams(
+  dir: string,
+  modules: ModuleSpec[],
+  relations: string[] = [],
+): Promise<ReadModel[]> {
   const models = readModels(dir);
   const errors = models
-    .filter((model) => !modules.some((module) => module.slug === model.module))
-    .map((model) => `models/${model.id}: ${model.module} is not a module's page`);
+    .filter((model) => !modules.some((module) => module.slug === model.module) && !relations.includes(model.module))
+    .map((model) => `models/${model.id}: ${model.module} is not the page of a module or a relation`);
   const read = await Promise.all(
     models.map(async (model) => {
       if (model.kind !== "classDiagram") return { ...model, classes: [] };

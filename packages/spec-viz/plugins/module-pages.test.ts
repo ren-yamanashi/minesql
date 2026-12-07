@@ -33,7 +33,22 @@ describe("readModelDiagrams", () => {
 
     // WHEN
     // THEN
-    await expect(readModelDiagrams(dir, modules)).rejects.toThrow("models/other/c.md: other is not a module's page");
+    await expect(readModelDiagrams(dir, modules, ["protocol"])).rejects.toThrow(
+      "models/other/c.md: other is not the page of a module or a relation",
+    );
+  });
+
+  it("reads a model of a relation's page", async () => {
+    // GIVEN
+    const dir = mkdtempSync(join(tmpdir(), "models-"));
+    mkdirSync(join(dir, "protocol"));
+    writeFileSync(join(dir, "protocol", "f.md"), model("graph LR\n  a --> b"));
+
+    // WHEN
+    const result = await readModelDiagrams(dir, modules, ["protocol"]);
+
+    // THEN
+    expect(result.map(({ id }) => id)).toEqual(["protocol/f.md"]);
   });
 });
 

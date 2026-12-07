@@ -25,6 +25,7 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
       ...of(group.choices, "table"),
       ...of(group.intervals, "interval"),
       ...of(group.links, "links"),
+      ...of(group.ranges, "ranges"),
       ...of(group.trees, "tree"),
       ...of(group.scenarios, "scenario"),
       ...of(group.bands, "band"),

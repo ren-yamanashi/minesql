@@ -34,6 +34,8 @@ flows:
   009_optimizer/optimizer.md#結合順序の探索: 結合順序の探索
 bands:
   optimizer/composite-index.md: 複合インデックスの区間
+ranges:
+  optimizer/conditions.md: 条件が作る区間
 notes:
   optimizer/composite-index.md:
     - 複合インデックスでは
@@ -43,5 +45,8 @@ coverage:
     009_optimizer/optimizer.md#区間の木:
       models:
         - optimizer/composite-index.md
+        - optimizer/conditions.md
+      # The items the drawings show.
       read:
         - e.g. `(a, b)`
+        - AND でつないだ条件は区間の交わり

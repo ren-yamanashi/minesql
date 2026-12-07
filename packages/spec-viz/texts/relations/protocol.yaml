@@ -77,5 +77,7 @@ sequences:
   001_protocol/communication_flow.md#全体像: 1 つの接続の流れ
   001_protocol/communication_flow.md#SQL 実行の流れ: SQL 実行の流れ
   001_protocol/communication_flow.md#メッセージのやり取りの規則: リクエストを続けて送るとき
+ranges:
+  protocol/frames.md: フレームの区切りと TCP のパケットの区切り
 unshown:
   001_protocol/README.md#仕様: 仕様書の文書の一覧で、中身はほかの文書へのリンクだけのため

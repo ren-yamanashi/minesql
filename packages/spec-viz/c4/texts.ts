@@ -40,6 +40,8 @@ export interface PageTexts {
   intervals?: Record<string, IntervalTexts>;
   /** The title of each drawing of links of models/ the page draws (see site/links.ts), keyed by its file. */
   links?: Record<string, string>;
+  /** The title of each model of ranges of models/ the page draws (see site/ranges.ts), keyed by its file. */
+  ranges?: Record<string, string>;
   /** How each tree of models/ the page draws is drawn, keyed by its file (`prepare/expression.md`). */
   trees?: Record<string, TreeTexts>;
   /** The title of each model of scenarios of models/ (see site/scenarios.ts), keyed by its file; empty shows none. */

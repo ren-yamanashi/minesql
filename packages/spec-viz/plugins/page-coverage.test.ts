@@ -35,6 +35,7 @@ const page: SitePage = {
           lines: [{ left: "a", right: "b", row: 0, label: "ラベル" }],
         },
       ],
+      ranges: [{ id: "m/r.md", title: "", at: 0, from: ["m/a.md#区間"], axis: "値", length: 4, rows: [] }],
       trees: [
         {
           id: "m/e.md",
@@ -70,6 +71,7 @@ describe("pageDrawings", () => {
         { ...model, id: "m/s.md", from: ["m/a.md#流れ"] },
         { ...model, id: "m/t.md", from: ["m/a.md#上限"] },
         { ...model, id: "m/l.md", kind: "links", from: ["m/a.md#型"] },
+        { ...model, id: "m/r.md", kind: "ranges", from: ["m/a.md#区間"] },
         { ...model, id: "m/e.md", kind: "tree", from: ["m/a.md#式"] },
         { ...model, kind: "scenario" as const, id: "m/p.md", from: ["m/a.md#入れ子"] },
       ],
@@ -85,6 +87,7 @@ describe("pageDrawings", () => {
       ["m/a.md#切り替え", "table"],
       ["m/a.md#上限", "interval"],
       ["m/l.md", "links"],
+      ["m/r.md", "ranges"],
       ["m/e.md", "tree"],
       ["m/p.md", "scenario"],
       ["m/a.md#1", "table"],
@@ -93,6 +96,7 @@ describe("pageDrawings", () => {
     expect([...result.models]).toEqual([
       ["m/s.md", ["m/a.md#流れ"]],
       ["m/l.md", ["m/a.md#型"]],
+      ["m/r.md", ["m/a.md#区間"]],
       ["m/e.md", ["m/a.md#式"]],
       ["m/p.md", ["m/a.md#入れ子"]],
     ]);

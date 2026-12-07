@@ -1,7 +1,10 @@
 import { overviewTag } from "../c4/overview.ts";
 import type { C4Relation } from "../c4/types.ts";
 import type { RelationSpec } from "../extract/relation-spec.ts";
+import type { ModelDiagram } from "../extract/models.ts";
 import type { ModuleEntry } from "../extract/types.ts";
+import { withRangeBlocks } from "./range-blocks.ts";
+import { pageRanges } from "./ranges.ts";
 import type { SitePage } from "./pages.ts";
 import type { SpecBlock } from "./relation-blocks.ts";
 import { type RelationParts, relationParts } from "./relation-content.ts";
@@ -52,7 +55,8 @@ export function relationEntry(slug: string, entries: ModuleEntry[]): ModuleEntry
  * The page of the relation whose texts are `texts`, at `/<slug>`, titled with `entry`: the module table's row of the
  * directory `<number>_<slug>`. Throws, listing every mismatch, when no row has such a directory, the overview has no relation
  * of the texts' id, the texts' titles do not match the diagrams of the specification, a classDiagram of the
- * specification is not drawn, or the parts do not match the specification (see relationParts).
+ * specification is not drawn, the parts do not match the specification (see relationParts), or a drawing of ranges of
+ * the relation's `models` cannot be drawn under the heading of its section (see pageRanges and withRangeBlocks).
  */
 export function relationPage(
   slug: string,
@@ -60,11 +64,15 @@ export function relationPage(
   overviewRelations: C4Relation[],
   texts: RelationTexts,
   spec: RelationSpec,
+  models: ModelDiagram[] = [],
 ): SitePage {
   const where = `relations/${slug}`;
   const relation = overviewRelations.find((candidate) => candidate.id === texts.relation);
   const group = { flows: [], unread: [], sequences: spec.sequences, unreadSequences: spec.unreadSequences };
   const made = relationParts(texts, spec, slug);
+  const sections = [...made.sections.values()].map((section) => ({ id: section.id, nodes: section.own, at: 0 }));
+  const ranges = pageRanges(models, texts.ranges, sections, where);
+  const placed = withRangeBlocks(made.parts, ranges.ranges, where);
   const shownDocuments = new Set(spec.shown.map((document) => document.document));
   const classes = spec.classes.filter((diagram) => !shownDocuments.has(diagram.id.slice(0, diagram.id.indexOf("#"))));
   const errors = [
@@ -72,6 +80,8 @@ export function relationPage(
     ...(relation ? [] : [`${where} relation: ${texts.relation} is not a relation of the overview`]),
     ...sequenceTitleErrors([group], texts.sequences, where),
     ...made.errors,
+    ...ranges.errors,
+    ...placed.errors,
     ...classTitleErrors(classes, spec, texts.details.classes.titles, where),
     ...classCountErrors(spec, classes.length + classBlocks(made.parts), where),
   ];
@@ -87,7 +97,7 @@ export function relationPage(
     relation: {
       ends: [relation.source, relation.target],
       hint: texts.hint,
-      parts: made.parts,
+      parts: placed.parts,
       classes: {
         heading,
         hint,

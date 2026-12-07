@@ -157,6 +157,17 @@ describe("parseTexts", () => {
     expect(() => parseTexts("scenarios: x", "test.yaml")).toThrow("test.yaml scenarios: not a mapping");
   });
 
+  it("reads the titles of the models of ranges as a mapping from their files to titles", () => {
+    // GIVEN: input(string)
+    const yaml: string = ["elements: {}", "relations: {}", "ranges:", "  m/r.md: 条件が作る区間"].join("\n");
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual({ elements: {}, relations: {}, ranges: { "m/r.md": "条件が作る区間" } });
+  });
+
   it("reads how each state diagram is drawn, and each further view's own texts, by their ids", () => {
     // GIVEN: input(string)
     const yaml: string = [

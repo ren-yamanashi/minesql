@@ -8,8 +8,8 @@ import { parseMarkdown } from "./markdown.ts";
 /**
  * The kinds of diagrams a model can be: a mermaid diagram, as the first word of its source says, a tree
  * (`drawing: tree`), a drawing of the site's own parts, as the one key of its YAML says (`links`: see
- * extract/link-model.ts; `band`: see extract/band-model.ts), or `scenario`: the steps of scenarios in a json block (see
- * scenarios.ts).
+ * extract/link-model.ts; `band`: see extract/band-model.ts; `ranges`: see extract/range-model.ts), or `scenario`: the
+ * steps of scenarios in a json block (see scenarios.ts).
  */
 export type ModelKind =
   | "classDiagram"
@@ -17,12 +17,13 @@ export type ModelKind =
   | "flowchart"
   | "stateDiagram"
   | "links"
+  | "ranges"
   | "tree"
   | "scenario"
   | "band";
 
 /** The kinds of drawings a model writes in YAML. */
-const yamlKinds = ["links", "band"] as const;
+const yamlKinds = ["links", "band", "ranges"] as const;
 
 /**
  * A diagram the site writes from the text of sections of the specification that have none (`models/<module>/<file>.md`):

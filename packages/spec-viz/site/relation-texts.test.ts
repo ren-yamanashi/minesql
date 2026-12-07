@@ -37,6 +37,17 @@ describe("parseRelationTexts", () => {
     expect(result.unshown).toEqual({});
   });
 
+  it("reads the titles of the drawings of ranges by their files", () => {
+    // GIVEN: input(string)
+    const document = { ...relationTexts, ranges: { "protocol/f.md": "フレームの区切り" } };
+
+    // WHEN
+    const result = parseRelationTexts(yaml(document), "protocol.yaml");
+
+    // THEN
+    expect(result.ranges).toEqual({ "protocol/f.md": "フレームの区切り" });
+  });
+
   it.each([
     ["知らないキー", { ...relationTexts, flows: {} }, "protocol.yaml: unknown keys flows"],
     [
