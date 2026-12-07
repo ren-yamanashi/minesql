@@ -264,6 +264,10 @@ notes:
     - オプティマイザが実行の前に
   executor/order-by.md:
     - LIMIT のイテレータは
+children:
+  reference/executor-spec:
+    document: reference/executor_spec.md
+    title: エグゼキュータの詳細仕様 (MySQL との対応)
 coverage:
   finished:
     - 010_executor/executor.md
