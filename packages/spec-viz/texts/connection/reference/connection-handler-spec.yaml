@@ -1,0 +1,276 @@
+# The page of reference/connection_handler_spec.md under the connection handler's page: what the connection handler
+# does from startup to shutdown, in the detail an implementation needs, and the sources of MySQL each item of
+# connection_handler.md and x_plugin.md follows. The document has no diagram of its parts, so the page draws none.
+# The purpose gives the list above the document's first section, which no section of coverage shows.
+purpose: connection_handler.md の論理モデルに対する詳細仕様。MySQL 8.4 (commit aa461240) の plugin/x/src を参照。起動から終了までの時系列に沿って書く
+flows:
+  connection/startup.md: 起動から accept の開始まで
+  connection/accept.md: 接続の受付
+  connection/worker-post.md: タスクの投入
+  connection/worker-thread.md: ワーカースレッドの処理
+  connection/connection-task.md: ワーカースレッド上の処理の流れ
+  connection/accepted-messages.md: 認証前 (accepted) の接続が受け取るメッセージ
+  connection/session-messages.md: 認証中 (authenticating) のセッションが受け取るメッセージ
+  connection/ready-messages.md: コマンド受付中 (ready) のセッションが受け取るメッセージ
+  connection/regenerated-messages.md: セッション再生成後 (accepted_with_session) の接続が受け取るメッセージ
+  connection/connect-timeout.md: 接続タイムアウトの監視
+  connection/message-io.md: メッセージの読み書きの上限
+  connection/kill.md: kill_client による切断
+  connection/shutdown.md: シャットダウン
+tables:
+  接続処理に関わる設定変数:
+    - 002_connection/reference/connection_handler_spec.md#設定変数とステータス変数
+notes:
+  connection/startup.md:
+    - backlog は
+    - accept の開始はプラグインのロード時ではなく
+    - プラグインのロード時点では
+  connection/accept.md:
+    - サーバー全体の `max_connections` との関係
+    - 超過時は `ER_CON_COUNT_ERROR`
+  connection/worker-post.md:
+    - タスク投入時、
+    - そのためタスクがキューで待たされることは
+  connection/worker-thread.md:
+    - 起動時に最小本数
+    - "状態変数: `Mysqlx_worker_threads`"
+  connection/connection-task.md:
+    - "後始末:"
+    - 稼働中に kill またはシャットダウンで閉じる場合は
+    - 読み取りタイムアウトの警告は
+    - 内部セッションは、この後
+  connection/regenerated-messages.md:
+    - 再認証が成功しても
+    - そのため、接続の状態が `running` であることを前提にした処理
+  connection/kill.md:
+    - 管理コマンド `kill_client` で
+    - 実体が `KILL` ステートメントなので
+    - "`KILL QUERY` は"
+  002_connection/reference/connection_handler_spec.md#設定変数とステータス変数:
+    - "接続: `Mysqlx_connections_accepted`"
+    - "セッション: `Mysqlx_sessions`"
+    - "スレッド: `Mysqlx_worker_threads`"
+    - 加算のタイミング
+    - "`Mysqlx_connection_accept_errors`:"
+    - "`Mysqlx_sessions`: 認証成功で"
+    - "`Mysqlx_sessions_closed`:"
+    - "`Mysqlx_sessions_rejected`:"
+    - "`Mysqlx_sessions_fatal_error`:"
+coverage:
+  finished: []
+  sections:
+    002_connection/reference/connection_handler_spec.md#起動と接続の待ち受け:
+      models:
+        - connection/startup.md
+        - connection/accept.md
+      # The flowchart of connection/startup.md shows the steps up to the start of accept, and that of
+      # connection/accept.md the wait before each accept.
+      read:
+        - ワーカースケジューラは、listener の準備より前に
+        - listener の準備
+        - "TCP: `mysqlx_bind_address`"
+        - サーバー全体の `skip_networking`
+        - 各 listener は `socket`
+        - "`socket` 〜 `listen` のいずれかが"
+        - "Unix ソケット: `mysqlx_socket`"
+        - classic protocol 用の `socket`
+        - 準備できた listener が 1 つもなければ
+        - accept の開始はプラグインのロード時ではなく
+        - この通知を受け取るのは
+        - そのモジュールが無効なときだけ
+        - 加えて accept のたびに
+      later:
+        - server.cc の prepare
+        - scheduler.cc の launch
+        - xpl_listener_tcp.cc の create_and_bind_socket
+        - create_socket の再試行ループ
+        - socket_acceptors_task.cc の prepare_listeners
+        - server_builder.cc の backlog
+        - module_cache.cc の起動イベント処理
+        - module_mysqlx.cc の遅延起動への切り替え
+        - server.cc の start_tasks
+        - server.cc の on_accept での待ち
+    002_connection/reference/connection_handler_spec.md#接続の受付:
+      models:
+        - connection/accept.md
+        - connection/connect-timeout.md
+      # The flowchart of connection/accept.md shows the steps from accept to the task posted.
+      read:
+        - acceptor スレッドが listen ソケットの
+        - 受け付けたソケットには
+        - 受け入れ判定
+        - サーバーが終了中なら
+        - 現在の接続数が
+        - 拒否した接続には
+        - 受理した接続は接続一覧に
+        - 受理した接続の処理をタスクとして
+        - 最初の接続を受理したときに
+        - 投入に失敗した場合は
+      later:
+        - socket_events.cc の accept
+        - callback_accept_socket
+        - server.cc の will_accept_client
+        - server.cc の on_accept
+        - restart_client_supervision_timer
+        - system_variables.cc の max_connections の説明
+        - sql_data_context.cc
+    002_connection/reference/connection_handler_spec.md#ワーカースレッドプール:
+      models:
+        - connection/worker-post.md
+        - connection/worker-thread.md
+      # The flowcharts show when a thread is made, when it ends and when it is joined.
+      read:
+        - 動的プール
+        - タスク投入時、
+        - タスクが無くアイドルになったスレッドは
+        - 終了したスレッドは
+        - 各ワーカーはスレッド開始時に
+      later:
+        - scheduler.cc の post
+        - wait_if_idle_then_delete_worker
+        - worker
+        - server.cc の join タイマー
+        - session_scheduler.cc の thread_init
+        - scheduler_monitor.h
+    002_connection/reference/connection_handler_spec.md#接続のライフサイクル:
+      models:
+        - connection/connection-task.md
+        - connection/accepted-messages.md
+        - connection/session-messages.md
+        - connection/ready-messages.md
+        - connection/regenerated-messages.md
+      # The flowcharts show the steps of the task of a connection and how the connection and its session handle a
+      # message in each state.
+      read:
+        - ワーカースレッド上の処理の流れ
+        - 接続元アドレスの取得と名前解決
+        - Unix ソケットならホスト名は
+        - サーバー全体の `skip_name_resolve`
+        - "受付処理:"
+        - ここで内部セッション (THD) を開く
+        - "`mysqlx_enable_hello_notice`"
+        - "ループ:"
+        - フレームのデコードエラーは
+        - "後始末:"
+        - 認証前 (`accepted`) に受け付けるメッセージ
+        - "`CapabilitiesGet` / `CapabilitiesSet`:"
+        - "`Connection.Close`: `Ok`"
+        - "`AuthenticateStart`: "
+        - サーバーが稼働中でなければ
+        - "`Session.Reset`: 無視する"
+        - "それ以外: Fatal エラー"
+        - セッションの状態は
+        - "`authenticating`: "
+        - 未知のメカニズムは
+        - 認証失敗は最大 3 回まで
+        - "認証成功時:"
+        - "`ready`: "
+        - メッセージを受け取るたびに
+        - 済みなら `ER_QUERY_INTERRUPTED`
+        - 致命的エラーはセッションを閉じる
+        - セッションの再生成
+        - "`Session.Reset` (`keep_open = true`)"
+        - "`Session.Reset` (`keep_open` なし"
+        - 接続は `accepted_with_session`
+        - この状態で受け付けるのは
+        - "`CapabilitiesSet` と認証メッセージ以外"
+        - 例外として、
+        - クライアントが FATAL の規約どおり
+        - 再認証が成功しても
+        - "`CapabilitiesSet` は再認証の後も"
+      later:
+        - 状態の定義と遷移図は
+        - client.cc の on_accept
+        - run
+        - create_session
+        - vio_wrapper.cc の read
+        - client.cc の on_client_addr
+        - resolve_hostname
+        - queue_up_disconnection_notice_if_necessary
+        - session.cc のデストラクタ
+        - sql_data_context.cc の deinit
+        - client.cc の handle_message
+        - session.cc の handle_auth_message
+        - on_auth_failure_impl
+        - session.h の k_max_auth_attempts
+        - on_auth_success
+        - handle_ready_message
+        - client.cc の handle_message での CapabilitiesSet の処理
+        - session.cc の on_reset
+        - client.cc の on_session_reset
+        - handle_session_connect_attr_set
+        - on_session_auth_success
+    002_connection/reference/connection_handler_spec.md#タイムアウトと強制切断:
+      models:
+        - connection/connect-timeout.md
+        - connection/message-io.md
+        - connection/kill.md
+        - connection/shutdown.md
+      # The flowcharts show each limit and what happens when it is exceeded, the two ways of kill_client and the steps
+      # of shutdown; the flowcharts of the session's messages and of reading a message show the two ways a kill is
+      # found.
+      read:
+        - 接続タイムアウト (`mysqlx_connect_timeout`
+        - acceptor スレッドのタイマーが未認証
+        - タイマーは最も古い未認証クライアントの
+        - 判定には 100 ms のヒステリシス
+        - "`Session.Close` 後のセッション再生成後"
+        - アイドルタイムアウト (`mysqlx_wait_timeout`
+        - capability `client.interactive`
+        - 待ちは 500 ms
+        - 超過時は読み取りタイムアウトと同じ経路で
+        - 読み取りタイムアウト (`mysqlx_read_timeout`
+        - 超過すると "IO Read error
+        - 書き込みタイムアウト (`mysqlx_write_timeout`
+        - 超過はネットワークエラーとして
+        - 最大メッセージ長 (`mysqlx_max_allowed_packet`
+        - kill
+        - 管理コマンド `kill_client` で
+        - 他の接続なら、
+        - 自分自身なら、
+        - そこから自分の内部セッションに
+        - 検知経路は 2 つ
+        - アイドル中 (メッセージ待ち) の接続は
+        - メッセージを受け取った接続は
+        - "シャットダウン: listener を止め"
+        - 残っていればログを出して
+      later:
+        - server.cc の timeout_for_clients_validation
+        - server_client_timeout.cc
+        - client.cc の on_auth_timeout
+        - protocol_config.h のヒステリシス
+        - protocol_decoder.cc の read_header
+        - protocol_decoder.cc の刻み幅
+        - client.cc の read_one_message_and_dispatch
+        - client.cc の set_is_interactive
+        - client.cc の on_read_timeout
+        - update_counters
+        - client.cc の on_network_error
+        - protocol_decoder.cc の read_and_decode_impl
+        - sql_data_context.cc の execute_kill_sql_session
+        - is_killed
+        - Sql_data_context::kill
+        - session.cc の handle_ready_message の冒頭
+        - server.cc の kill_client
+        - client.cc の kill
+        - Client_idle_reporting
+        - admin_cmd_handler.cc のコマンド表
+        - server.cc の stop
+        - wait_for_clients_closure
+        - client.cc の on_server_shutdown
+        - socket_acceptors_task.cc の post_loop
+    002_connection/reference/connection_handler_spec.md#設定変数とステータス変数:
+      drawn:
+        - 002_connection/reference/connection_handler_spec.md#設定変数とステータス変数
+      later:
+        - 接続処理に関わる設定変数
+        - 接続処理に関わるステータス変数
+        - server.cc の accept 失敗時
+        - session.cc のデストラクタ
+        - protocol_monitor.cc の on_fatal_error_send
+    002_connection/reference/connection_handler_spec.md#論理モデルの主張とソースの対応:
+      claims: true
+    002_connection/reference/connection_handler_spec.md#connection_handler.md より:
+      claims: true
+    002_connection/reference/connection_handler_spec.md#x_plugin.md より:
+      claims: true
