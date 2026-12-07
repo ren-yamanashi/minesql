@@ -4,7 +4,7 @@ MineSQL is a simple RDB inspired by MySQL.
 
 ## Documentation
 
-See [docs](./docs) for more details. (Now only japanese)
+See [MineSQL Spec](https://ren-yamanashi.github.io/minesql/) for more details. (Now only japanese)
 
 ## Usage
 
