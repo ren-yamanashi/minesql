@@ -142,6 +142,23 @@ ranges:
 trees:
   diagram: Tree diagram
   hint: Hover over or focus a node to see what the specification says about it.
+syntax:
+  diagram: "Syntax diagram of {rule}"
+  hint: Follow the line from the mark on the left to the mark on the right. A line over parts goes around them, and a line under parts with ‹ goes back to repeat them.
+  legendWord: A word or a symbol, written as it is
+  legendToken: A kind of token
+  legendRule: A rule
+  legendJump: A rule drawn on this page. Click it to move to its diagram.
+  oneOf: "One of:"
+  inOrder: "In order:"
+  optional: "May be left out:"
+  repeat: "One or more times:"
+  between: "Between two times:"
+  word: "{text}"
+  token: "{name} (a kind of token)"
+  rule: "{name} (a rule)"
+  jump: "{rule}: move to its diagram"
+  back: "↑ Back to {rule}"
 joins:
   overview: The modules of the chosen row are marked on the overview.
   steps: The steps of the chosen row are marked on {title}.

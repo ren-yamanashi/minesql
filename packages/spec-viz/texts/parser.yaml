@@ -158,6 +158,10 @@ notes:
     - "コンテキストに依存しない:"
   parser/errors.md:
     - 構文エラーはステートメント単位で報告する
+children:
+  reference/sql-parser-spec:
+    document: reference/sql_parser_spec.md
+    title: SQL パーサーの詳細仕様
 coverage:
   sections:
     005_parser/sql_parser.md#担うこと:

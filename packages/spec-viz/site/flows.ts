@@ -15,6 +15,7 @@ import type { PageRanges } from "./ranges.ts";
 import type { PageScenarios } from "./scenarios.ts";
 import { groupSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
 import { groupStates, type PageStateDiagram, stateTextErrors } from "./states.ts";
+import type { PageSyntax } from "./syntax.ts";
 import type { PageTree } from "./trees.ts";
 
 /** A flowchart of the page's 処理の流れ as the page draws it. */
@@ -48,6 +49,8 @@ export interface PageFlowGroup {
   ranges?: PageRanges[];
   trees?: PageTree[];
   scenarios?: PageScenarios[];
+  /** The syntax diagrams of the grammar rules of models/ (see site/syntax.ts). */
+  syntax?: PageSyntax[];
   bands?: PageBand[];
   matrices?: PageMatrix[];
   /** The byte tables of models/ and of other pages drawn as bands (see site/model-tables.ts). */
@@ -159,6 +162,7 @@ export function takeMainFlow(
           group.ranges,
           group.trees,
           group.scenarios,
+          group.syntax,
           group.bands,
           group.matrices,
           group.byteBands,

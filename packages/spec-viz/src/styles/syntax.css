@@ -1,0 +1,143 @@
+/*
+ * The syntax diagrams (src/syntax/): the lines drawn in an SVG under the boxes, which stand where the layout puts
+ * them (src/syntax/syntax-layout.ts measures their texts in these fonts). A word has round ends, a kind of token round
+ * ends and a dashed edge, and a rule square corners; a rule that leads to a diagram of the page is underlined.
+ */
+.syntax-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.syntax-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.syntax-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.syntax-legend .syntax-box {
+  position: static;
+  height: 1.25rem;
+  padding: 0 0.5rem;
+}
+
+.syntax-rule {
+  margin-top: 1rem;
+}
+
+.syntax-rule-name {
+  margin: 0 0 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/*
+ * The diagram the reader has just moved to: a bar on its left, in the padding of the drawing so that the diagram keeps
+ * its width, with the button that goes back.
+ */
+.syntax-rule-arrived {
+  margin-left: -0.75rem;
+  padding-left: 0.75rem;
+  box-shadow: inset 0.1875rem 0 0 var(--accent-edge);
+}
+
+.syntax-back {
+  margin-bottom: 0.25rem;
+}
+
+/* A box wider than the drawing (a long name on a narrow screen) scrolls inside it rather than widening the page. */
+.syntax-figure {
+  overflow-x: auto;
+  margin: 0;
+}
+
+.syntax-canvas {
+  position: relative;
+}
+
+.syntax-lines {
+  position: absolute;
+  inset: 0;
+}
+
+.syntax-lines path {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+}
+
+.syntax-box {
+  position: absolute;
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0.0625rem solid var(--text-muted);
+  background: var(--paper);
+  color: var(--text);
+  font: 0.8125rem / 1 var(--font-mono);
+  white-space: nowrap;
+}
+
+.syntax-box-word {
+  border-radius: 1rem;
+}
+
+.syntax-box-token {
+  border-style: dashed;
+  border-radius: 1rem;
+  font-style: italic;
+}
+
+.syntax-box-rule {
+  border-color: var(--accent-edge);
+  border-radius: 0.1875rem;
+  background: var(--accent-tint-8);
+}
+
+.syntax-jump {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.syntax-place {
+  position: absolute;
+}
+
+.syntax-place > .syntax-box {
+  position: static;
+  width: 100%;
+  height: 100%;
+}
+
+.syntax-place > .syntax-jump:hover {
+  background: var(--accent-tint-20);
+}
+
+.syntax-caption {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  color: var(--text-secondary);
+  font: 0.6875rem / 1 var(--font-sans);
+  white-space: nowrap;
+}
+
+.syntax-probes {
+  position: absolute;
+  visibility: hidden;
+}

@@ -53,7 +53,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 ### Diagrams drawn from the text of the specification
 
 - A section that has only text is drawn by a diagram kept in `models/<module>/<name>.md`. The page shows it under the title of that section, in the same order as the diagrams read from the specification, and does not tell the two apart.
-- The file has front matter with `from`, the IDs of the sections whose text the diagram is drawn from (`<document path>#<heading>`), and exactly one code block: a mermaid block of a class diagram, a sequence diagram, a flowchart or a state diagram, or a yaml block of a drawing of links or of ranges (below).
+- The file has front matter with `from`, the IDs of the sections whose text the diagram is drawn from (`<document path>#<heading>`), and exactly one code block: a mermaid block of a class diagram, a sequence diagram, a flowchart or a state diagram, a yaml block of a drawing of links or of ranges, or an ebnf block of grammar rules (below).
 
   ````md
   ---
@@ -165,6 +165,29 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - `trees` in `texts/<module>.yaml` gives the tree its title, and may name the items of its sections that describe a node (`described`, by their first words, keyed by the node's id), shown on hover and focus.
 - The page spreads the children of a node side by side under it when the tree fits the width, and else indents them below it.
 - The build fails when the flowchart is not such a tree (not from the top down, a subgraph, a node other than a box or styled, a thick line, a node with two parents or in a cycle), when `tags` or `described` names no node, and when `described` names no one item.
+
+### Syntax diagrams
+
+- The grammar rules of a section are drawn as syntax diagrams (railroad diagrams), one for each rule under its name. The line runs from the mark on the left to the mark on the right: alternatives branch from it, a line over a part goes around a part that may be left out, and a line under a part, with an arrow pointing back, repeats it. A word or a symbol has round ends, a kind of token round ends and a dashed edge, and a rule square corners. A box of a rule drawn on the same page (but the rule's own) is a button that moves the focus and the view to that rule's diagram, which then shows a button that goes back.
+- It is a file of `models/<module>/` whose one code block is ` ```ebnf `, placed at the heading of the first section of `from`. Its title is in `syntax` of the page's texts, keyed by the file (`parser/statement-entry.md: ステートメントの入口`).
+
+  ````md
+  ---
+  from:
+    - 005_parser/reference/sql_parser_spec.md#ステートメントの入口
+    - 005_parser/reference/sql_parser_spec.md#構文の範囲
+  ---
+
+  ```ebnf
+  sql_statement ::= END_OF_INPUT
+                  | simple_statement ';' END_OF_INPUT?
+  table_wild ::= ident "テーブル名" '.' ( ident '.' )? '*'
+  ```
+  ````
+
+- `rule ::= …` starts a rule; `|` is between alternatives, `( … )` groups parts, and `?`, `*` and `+` after a part make it one that may be left out, repeated zero or more times, or repeated one or more times. `'…'` is a word or a symbol written as it is, a name without a small letter a kind of token (`END_OF_INPUT`), and any other name a rule. `"…"` right after a name is a caption drawn above its box. `x (y x)*` is drawn as `x` repeated with `y` on the line back.
+- A row of parts wider than the drawing goes on in rows below one another, the line running back under a row to the start of the next.
+- The build fails when the block cannot be read, a model has no title or a title has no model, a section of `from` is not one of the page's, the page draws a rule twice, or a name, a word (each part of it between spaces) or a caption is not in the text of the sections of `from` (a name or a word of letters and digits as a whole word).
 
 ### Joins between drawings
 

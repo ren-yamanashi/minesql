@@ -47,6 +47,7 @@ const page: SitePage = {
         },
       ],
       scenarios: [{ id: "m/p.md", title: "", at: 0, set: { draw: "stack", words: {} as never, scenarios: [] } }],
+      syntax: [{ id: "m/g.md", title: "", at: 0, rules: [], drawn: [] }],
       notes: { "m/s.md": [{ text: "補足", children: [] }] },
     },
   ],
@@ -74,6 +75,7 @@ describe("pageDrawings", () => {
         { ...model, id: "m/r.md", kind: "ranges", from: ["m/a.md#区間"] },
         { ...model, id: "m/e.md", kind: "tree", from: ["m/a.md#式"] },
         { ...model, kind: "scenario" as const, id: "m/p.md", from: ["m/a.md#入れ子"] },
+        { ...model, kind: "syntax" as const, id: "m/g.md", from: ["m/a.md#入口"] },
       ],
       texts,
       spec,
@@ -90,6 +92,7 @@ describe("pageDrawings", () => {
       ["m/r.md", "ranges"],
       ["m/e.md", "tree"],
       ["m/p.md", "scenario"],
+      ["m/g.md", "syntax"],
       ["m/a.md#1", "table"],
       ["m/c.md", "classDiagram"],
     ]);
@@ -99,6 +102,7 @@ describe("pageDrawings", () => {
       ["m/r.md", ["m/a.md#区間"]],
       ["m/e.md", ["m/a.md#式"]],
       ["m/p.md", ["m/a.md#入れ子"]],
+      ["m/g.md", ["m/a.md#入口"]],
     ]);
     expect([...result.references]).toEqual(["m/a.md#参考資料"]);
     expect([...result.texts]).toEqual([

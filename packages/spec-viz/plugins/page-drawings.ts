@@ -12,6 +12,7 @@ import { type PageReferences, sectionReferences } from "../site/references.ts";
 import { type PageProse, pageProse } from "../site/prose.ts";
 import { type PageSpecTables, pageSpecTables } from "../site/spec-tables.ts";
 import type { ModelDiagram } from "../extract/models.ts";
+import type { PageSyntax } from "../site/syntax.ts";
 import type { PageTree } from "../site/trees.ts";
 
 /**
@@ -111,16 +112,16 @@ export type DetailDrawings = Pick<PageFlowGroup, "matrices" | "byteBands" | "for
 
 /**
  * The page's flow groups with the tables, the tables and the sections shown as written, the interval diagrams, the
- * drawings of links and of ranges, the trees, the bands, the other drawings of `details`, the notes below diagrams and
- * the joins between drawings in the group of the module.
+ * drawings of links and of ranges, the trees, the syntax diagrams, the bands, the other drawings of `details`, the notes
+ * below diagrams and the joins between drawings in the group of the module.
  */
 export function withDrawings(
   groups: PageFlowGroup[],
-  drawings: ModuleDrawings & { trees?: PageTree[]; joins?: PageJoin[] },
+  drawings: ModuleDrawings & { trees?: PageTree[]; joins?: PageJoin[]; syntax?: PageSyntax[] },
   notes: Record<string, PageNote[]>,
   details: DetailDrawings = {},
 ): PageFlowGroup[] {
-  const { choices, intervals, links, ranges, trees = [], bands = [], joins = [] } = drawings;
+  const { choices, intervals, links, ranges, trees = [], bands = [], joins = [], syntax = [] } = drawings;
   const { specTables = [], prose = [] } = drawings;
   const listed = Object.entries(details).filter(([, list]) => list !== undefined && list.length > 0);
   const added = {
@@ -131,6 +132,7 @@ export function withDrawings(
     ...(links.length > 0 ? { links } : {}),
     ...(ranges.length > 0 ? { ranges } : {}),
     ...(trees.length > 0 ? { trees } : {}),
+    ...(syntax.length > 0 ? { syntax } : {}),
     ...(bands.length > 0 ? { bands } : {}),
     ...Object.fromEntries(listed),
     ...(Object.keys(notes).length > 0 ? { notes } : {}),

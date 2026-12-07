@@ -39,6 +39,7 @@ function groupDrawingKinds(group: PageFlowGroup): [string, DrawingKind][] {
     ...of(group.ranges, "ranges"),
     ...of(group.trees, "tree"),
     ...of(group.scenarios, "scenario"),
+    ...of(group.syntax, "syntax"),
     ...of(group.bands, "band"),
     ...of(group.matrices, "table"),
     ...of(group.byteBands, "table"),

@@ -114,6 +114,20 @@ describe("parseModel", () => {
     });
   });
 
+  it("reads one ebnf block as grammar rules, leaving its source to be read as such", () => {
+    // WHEN
+    const result = parseModel(model(["```ebnf", "a ::= 'x'", "```"].join("\n")), "parser/a.md");
+
+    // THEN
+    expect(result).toEqual({
+      id: "parser/a.md",
+      module: "parser",
+      from: ["m/a.md#流れ"],
+      kind: "syntax",
+      source: "a ::= 'x'",
+    });
+  });
+
   it("reads one yaml block of band as a model of bands", () => {
     // GIVEN
     const yaml = ["```yaml", "band:", "  unit: item", "  rows:", "    - cells: [{ name: a }]", "```"].join("\n");
@@ -130,7 +144,7 @@ describe("parseModel", () => {
     // THEN
     expect(() => parseModel(fence("flowchart LR\n  a --> b"), "c/x.md")).toThrow("models/c/x.md: no front matter");
     expect(() => parseModel(model(`説明\n\n${fence("flowchart LR\n  a --> b")}`), "c/x.md")).toThrow(
-      "models/c/x.md: the text after the front matter is not one mermaid, yaml or json block or one table",
+      "models/c/x.md: the text after the front matter is not one mermaid, yaml, json or ebnf block or one table",
     );
     expect(() => parseModel(model(fence("pie\n  'a': 1")), "c/x.md")).toThrow("models/c/x.md: not a class diagram");
     expect(() => parseModel(["---", "from: []", "---", "", fence("graph LR\n a")].join("\n"), "c/x.md")).toThrow(

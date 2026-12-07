@@ -22,6 +22,7 @@ import { joinDrawings, pageJoins } from "../site/joins.ts";
 import { pageTrees } from "../site/trees.ts";
 import { pageScenarios, withScenarios } from "../site/scenarios.ts";
 import type { PageClaims } from "../site/claims.ts";
+import { pageSyntax } from "../site/syntax.ts";
 import { moduleBands } from "./page-bands.ts";
 import { type DocumentPage, moduleClaims } from "./page-claims.ts";
 import { pageCoverageErrors } from "./page-coverage.ts";
@@ -116,6 +117,7 @@ export async function modulePageParts(
   const bands = moduleBands(own, bandTitles(texts, own), shown, byteTables, texts?.layouts, id);
   const views = model.views.filter((view) => (view.page ?? view.id) === id);
   const scenarios = pageScenarios(own, texts?.scenarios, shown, spec, id);
+  const syntax = pageSyntax(own, texts?.syntax, shown, id);
   const drawn = withDrawings(flows, { ...drawings, trees }, {});
   const sectionIds = shown.flatMap((document) => document.sections.map((section) => section.id));
   const joined = pageJoins(own, joinDrawings(drawn, trees, model, overviewViewId), sectionIds, id);
@@ -139,7 +141,7 @@ export async function modulePageParts(
   });
   return {
     flows: withScenarios(
-      withDrawings(flows, { ...drawings, trees, bands, joins: joined.joins }, shownNotes, details),
+      withDrawings(flows, { ...drawings, trees, bands, joins: joined.joins, syntax }, shownNotes, details),
       scenarios,
     ),
     classes: pageClassDiagrams(own, classes, module, views, spec),
