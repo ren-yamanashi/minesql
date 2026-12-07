@@ -1,6 +1,7 @@
 ---
 from:
   - 011_storage/004_btree/btree.md#ラッチの取り方
+at: SX は他の SX と X を排除し
 ---
 
 | 持っているラッチ | S        | SX       | X    |

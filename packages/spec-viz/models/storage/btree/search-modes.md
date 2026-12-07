@@ -1,6 +1,7 @@
 ---
 from:
   - 011_storage/004_btree/btree.md#カーソル
+at: "例: リーフノードのキーが"
 ---
 
 | 探すキー | G        | GE       | L       | LE      |

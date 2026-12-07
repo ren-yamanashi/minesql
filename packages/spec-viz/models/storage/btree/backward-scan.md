@@ -15,9 +15,9 @@ sequenceDiagram
     S->>L: ページラッチを取る
     S->>H: ページラッチを取り、位置を復元する
     alt 復元した位置が infimum
-        S->>H: ページラッチを解放する
+        S->>H: 復元した位置が infimum なら、ページラッチを解放する
         S->>L: supremum にカーソルを置く
     else 復元した位置が infimum でない
-        S->>L: ページラッチを解放する
+        S->>L: 復元した位置が infimum でなければ、ページラッチを解放する
     end
 ```
