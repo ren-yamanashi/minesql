@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { unshownDocuments } from "./coverage-sections.ts";
 import { documentTitle } from "./markdown.ts";
 import { moduleDocuments } from "./spec-data.ts";
 import type { ModuleEntry, ModuleSpec } from "./types.ts";
@@ -11,7 +12,7 @@ const slugOf = (name: string) => name.replace(/^\d+_/, "").replace(/\.md$/, "");
  * The documents of the specification that no module's directory holds, each shown by a page of its own at `/<slug>`
  * (the error list, the glossary): a directory at the specification's root the module table names no module in, whose
  * page shows its documents and whose directories under it hold the documents of its child pages, and a Markdown file at
- * the root other than README.md (the overview's). Each page is titled with the title of its first document, in the
+ * the root other than README.md (the overview's) and those the site does not show. Each page is titled with the title of its first document, in the
  * order of the names. Throws, listing every mismatch, when a directory has no document, or two pages, or a page and a
  * module, take one path.
  */
@@ -23,7 +24,8 @@ export function acrossModules(specRoot: string, entries: ModuleEntry[]): ModuleS
   const found = readdirSync(specRoot, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
   for (const entry of found) {
     const directory = entry.isDirectory();
-    if (directory ? named.has(entry.name) : !entry.name.endsWith(".md") || entry.name === "README.md") continue;
+    const shown = entry.name.endsWith(".md") && entry.name !== "README.md" && !unshownDocuments.has(entry.name);
+    if (directory ? named.has(entry.name) : !shown) continue;
     const slug = slugOf(entry.name);
     const documents = directory
       ? moduleDocuments(join(specRoot, entry.name)).map((file) => `${entry.name}/${file}`)

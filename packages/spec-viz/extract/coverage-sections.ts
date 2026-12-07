@@ -68,13 +68,22 @@ export function specSections(specRoot: string): SpecSections {
   );
 }
 
-/** The Markdown documents under the specification's root, relative to it, in the order of their paths. */
+/**
+ * The documents under the specification's root that the site does not show: the record of why the specification is
+ * what it is, which a reader of MineSQL's specification does not need.
+ */
+export const unshownDocuments: ReadonlySet<string> = new Set(["ideology.md"]);
+
+/**
+ * The Markdown documents under the specification's root that the site shows, relative to the root, in the order of
+ * their paths.
+ */
 export function specDocuments(specRoot: string, dir = ""): string[] {
   return readdirSync(join(specRoot, dir), { withFileTypes: true })
     .flatMap((entry) => {
       const path = dir ? `${dir}/${entry.name}` : entry.name;
       if (entry.isDirectory()) return specDocuments(specRoot, path);
-      return entry.name.endsWith(".md") ? [path] : [];
+      return entry.name.endsWith(".md") && !unshownDocuments.has(path) ? [path] : [];
     })
     .sort();
 }
