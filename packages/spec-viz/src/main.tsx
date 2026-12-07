@@ -26,6 +26,7 @@ import "./styles/trees.css";
 import "./styles/scenarios.css";
 import "./styles/bands.css";
 import "./styles/band-marks.css";
+import "./styles/scenario-boxes.css";
 import "./styles/references.css";
 import "./styles/tooltip.css";
 import "./styles/transition.css";

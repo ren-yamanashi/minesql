@@ -1,0 +1,210 @@
+/*
+ * The states of a scenario drawn across the row (src/scenario/boxes-view.tsx and list-view.tsx): rows of boxes or a
+ * list from its head to its tail, under the values of the state. Every state of the scenario is drawn in one place and
+ * all but the current one are hidden, so that the place keeps the room of the largest.
+ */
+.scenario-state-row {
+  display: grid;
+}
+
+.scenario-state-row > * {
+  min-width: 0;
+  grid-area: 1 / 1;
+}
+
+.scenario-room {
+  visibility: hidden;
+}
+
+.scenario-boxes,
+.scenario-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.scenario-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.scenario-value {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.scenario-value dt {
+  color: var(--text-secondary);
+}
+
+.scenario-value dd {
+  margin: 0;
+}
+
+.scenario-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.scenario-row-name,
+.scenario-part-name {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* A row or a list: the boxes a step removed from its start, the boxes (in parts, for a list), and those removed from its end. */
+.scenario-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--scenario-gap);
+}
+
+.scenario-line-boxes {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--scenario-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scenario-box {
+  display: flex;
+  min-width: 5rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  border: 0.125rem solid var(--accent-edge);
+  border-radius: 0.5rem;
+  background: var(--accent-tint-8);
+  text-align: center;
+  word-break: auto-phrase;
+}
+
+/* A box the step changed is tinted deeper and carries a word or an arrow, so that it does not differ by color only. */
+.scenario-box-changed {
+  background: var(--accent-tint-20);
+}
+
+.scenario-box-removed,
+.scenario-box-empty {
+  border-style: dashed;
+  border-color: var(--line-idle);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.scenario-removed {
+  display: flex;
+  gap: var(--scenario-gap);
+}
+
+.scenario-box-mark {
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.scenario-box-name {
+  font-weight: 600;
+}
+
+.scenario-tag {
+  padding: 0 0.375rem;
+  border: 0.0625rem solid var(--accent-edge);
+  border-radius: 0.25rem;
+  background: var(--paper);
+  font-size: 0.75rem;
+}
+
+.scenario-box-removed .scenario-tag {
+  border-color: var(--line-idle);
+}
+
+.scenario-new {
+  font-weight: 700;
+}
+
+.scenario-new-mark {
+  margin-right: 0.25rem;
+}
+
+/* The words of the head and the tail of a list, at its two ends. */
+.scenario-end {
+  align-self: center;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  word-break: auto-phrase;
+}
+
+.scenario-part {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* A part of a list whose items are counted grows by its length (given by the view), and its counted items by theirs. */
+.scenario-part-counted {
+  flex-basis: 0;
+}
+
+.scenario-part-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.375rem;
+}
+
+.scenario-length {
+  font-weight: 400;
+}
+
+.scenario-list .scenario-box {
+  min-width: 2.5rem;
+}
+
+.scenario-run {
+  display: flex;
+  min-width: 3.5rem;
+  flex-basis: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0.375rem 0.5rem;
+  border: 0.125rem solid var(--accent-edge);
+  border-radius: 0.5rem;
+  background: var(--accent-tint-8);
+  text-align: center;
+  word-break: auto-phrase;
+}
+
+/* The divider of a list: its word over a line between the two parts. */
+.scenario-divider {
+  display: flex;
+  max-width: 5rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  word-break: auto-phrase;
+}
+
+.scenario-divider::after {
+  width: 0.1875rem;
+  flex: 1;
+  min-height: 1.5rem;
+  background: var(--text-secondary);
+  content: "";
+}

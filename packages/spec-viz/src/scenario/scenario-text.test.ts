@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { StackScenarios } from "../../extract/scenarios.ts";
 import type { UiTexts } from "../../site/ui-texts.ts";
-import { plain, stateText, stepAnnouncement } from "./scenario-text.ts";
+import {
+  flushList,
+  grantQueue,
+  lockQueue,
+  lruList,
+  renamedTables,
+  scenarioOf,
+} from "../../extract/scenario-fixture.test-helper.ts";
+import { countText, plain, stateText, stepAnnouncement } from "./scenario-text.ts";
 
 const words = {
   announce: "{status}: {action}",
@@ -10,6 +18,12 @@ const words = {
   stack: "Stack from {top} to {bottom}",
   blocks: "{stack}: {blocks}",
   block: "{label} {status}",
+  box: "{name} ({tags})",
+  row: "{row}: {boxes}",
+  list: "List from {head} to {tail}",
+  items: "{list}: {items}",
+  count: "{count} {unit}",
+  value: "{name}: {value}",
 } as UiTexts["scenarios"];
 const set: StackScenarios = {
   draw: "stack",
@@ -71,5 +85,75 @@ describe("stepAnnouncement", () => {
 
     // THEN
     expect(result).toEqual(["End: Expect.Open. Stack from 内側 to 外側: 失敗状態, no_error 失敗状態", ""]);
+  });
+
+  it("says the state of rows of boxes after the step", () => {
+    // GIVEN
+    const boxes = { draw: "boxes" as const, words: renamedTables.words, scenarios: [scenarioOf(renamedTables.states)] };
+
+    // WHEN
+    const result = stepAnnouncement(boxes, 0, 1, "Step 1 of 3", words);
+
+    // THEN
+    expect(result).toBe("Step 1 of 3: 手順 1. テーブル: tmp (元の名前 a), b (元の名前 b)");
+  });
+});
+
+describe("stateText of rows of boxes", () => {
+  const of = (form: typeof grantQueue) => ({ draw: "boxes" as const, words: form.words, scenarios: [] });
+
+  it("reads each row by its name, each box with its tags, and an empty row by its word", () => {
+    // WHEN
+    const result = stateText(of(grantQueue), grantQueue.states[2] ?? { rows: [] }, words);
+
+    // THEN
+    expect(result).toBe("r の待機キュー: T2 (重み 1), T3 (重み 5), T4 (重み 3); 並べた順: T3, T4, T2");
+    expect(stateText(of(grantQueue), grantQueue.states[0] ?? { rows: [] }, words)).toContain("並べた順: なし");
+  });
+
+  it("reads the values after the rows", () => {
+    // WHEN
+    const result = stateText(of(lockQueue), lockQueue.states[0] ?? { rows: [] }, words);
+
+    // THEN
+    expect(result).toBe("r の待機キュー: 空. トランザクション ID: T1, 暗黙のロック: T1");
+  });
+});
+
+describe("stateText of a list", () => {
+  const of = (form: typeof lruList) => ({ draw: "list" as const, words: form.words, scenarios: [] });
+
+  it("reads the parts from the head, each with its name and length, the divider between them, then the values", () => {
+    // WHEN
+    const result = stateText(of(lruList), lruList.states[3] ?? { items: [] }, words);
+
+    // THEN
+    expect(result).toBe(
+      "List from 先頭 to 末尾: New Sublist 304 ブロック: P, 303 ブロック, 境目, Old Sublist 208 ブロック: 208 ブロック. フリーリスト: 7680",
+    );
+  });
+
+  it("reads a list without a divider and a unit as its boxes, and an empty list by its word", () => {
+    // WHEN
+    const result = [
+      stateText(of(flushList), flushList.states[2] ?? { items: [] }, words),
+      stateText(of(flushList), flushList.states[0] ?? { items: [] }, words),
+    ];
+
+    // THEN
+    expect(result).toEqual([
+      "List from 先頭 to 末尾: ページ 2 (最初の変更の LSN 150), ページ 1 (最初の変更の LSN 100)",
+      "List from 先頭 to 末尾: ダーティーページなし",
+    ]);
+  });
+});
+
+describe("countText", () => {
+  it("writes the count before the unit", () => {
+    // WHEN
+    const result = countText(5148, "ブロック", words);
+
+    // THEN
+    expect(result).toBe("5148 ブロック");
   });
 });

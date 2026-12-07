@@ -21,6 +21,17 @@ describe("scenarioPlace", () => {
     // THEN
     expect(result).toEqual({ columns: "var(--scenario-axis) minmax(0, 1fr)", stateColumn: 2 });
   });
+
+  it("draws a state that spans the row across every column, without an axis, whether the steps run side by side or down", () => {
+    // WHEN
+    const result = [scenarioPlace(3, 2, false, true), scenarioPlace(3, 2, true, true)];
+
+    // THEN
+    expect(result).toEqual([
+      { columns: "repeat(4, minmax(0, 1fr))", stateColumn: "1 / -1" },
+      { columns: "minmax(0, 1fr)", stateColumn: "1 / -1" },
+    ]);
+  });
 });
 
 describe("stepsSideBySide", () => {
@@ -33,6 +44,17 @@ describe("stepsSideBySide", () => {
 
     // THEN
     expect(result).toEqual([true, false, false]);
+  });
+
+  it("fits the steps of a state that spans the row in a column for the start and each step, with gaps between them", () => {
+    // GIVEN: 5 columns of 7.5rem and 4 gaps of 0.375rem, 39rem in all
+    const needed = 39 * 16;
+
+    // WHEN
+    const result = [stepsSideBySide(needed, 4, 16, true), stepsSideBySide(needed - 1, 4, 16, true)];
+
+    // THEN
+    expect(result).toEqual([true, false]);
   });
 });
 

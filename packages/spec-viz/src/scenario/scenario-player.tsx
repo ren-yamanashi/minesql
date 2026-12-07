@@ -9,10 +9,10 @@ import { Figure } from "../ui/figure.tsx";
 import { NamedList, StepItem } from "../ui/list.tsx";
 import { PlayerBar } from "../ui/player-bar.tsx";
 import { Heading } from "../ui/section.tsx";
-import { scenarioPlace, scenarioWidths, stackRoom, stepsSideBySide } from "./scenario-layout.ts";
+import { scenarioPlace, scenarioWidths, stepsSideBySide } from "./scenario-layout.ts";
+import { ScenarioState, spansRow } from "./scenario-state.tsx";
 import { stepAnnouncement } from "./scenario-text.ts";
-import { StackAxis, StackView } from "./stack-view.tsx";
-import { scenarioStatus, stateAt } from "./walk.ts";
+import { scenarioStatus } from "./walk.ts";
 
 /** How long the playback stays on a step: time to read the step and the state after it. */
 const stepMilliseconds = 1800;
@@ -21,10 +21,12 @@ const words = texts.scenarios;
 /**
  * The scenarios of a model played step by step: the reader chooses a scenario, then plays its steps with the controls
  * of the other playbacks. The steps run side by side, each with what comes back once it is played, and the state after
- * the current step is drawn above it (where the steps do not fit side by side, they run down below the state).
+ * the current step is drawn above it, or above them all when it spans the row (where the steps do not fit side by side,
+ * they run down below the state).
  */
 export function ScenarioPlayer({ scenarios }: { scenarios: PageScenarios }) {
   const { id, title, set } = scenarios;
+  const wide = spansRow(set);
   const grid = useRef<HTMLDivElement>(null);
   const [fits, setFits] = useState<(steps: number) => boolean>(() => () => false);
   const [chosen, setChosen] = useState(0);
@@ -41,11 +43,11 @@ export function ScenarioPlayer({ scenarios }: { scenarios: PageScenarios }) {
     const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
     const observer = new ResizeObserver(([entry]) => {
       const width = entry?.contentRect.width ?? 0;
-      setFits(() => (steps: number) => stepsSideBySide(width, steps, rem));
+      setFits(() => (steps: number) => stepsSideBySide(width, steps, rem, wide));
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [wide]);
 
   useEffect(() => {
     if (!running) return;
@@ -60,7 +62,7 @@ export function ScenarioPlayer({ scenarios }: { scenarios: PageScenarios }) {
   };
   const status = scenarioStatus(at, count, { step: words.step, ended: texts.playback.ended });
   const down = !fits(count);
-  const place = scenarioPlace(count, at, down);
+  const place = scenarioPlace(count, at, down, wide);
   const { axis, gap } = scenarioWidths;
   const name = title || words.scenarios;
   return (
@@ -106,7 +108,9 @@ export function ScenarioPlayer({ scenarios }: { scenarios: PageScenarios }) {
       <Figure name={title ? fill(words.figure, { title }) : name}>
         <div
           ref={grid}
-          className={down ? "scenario-grid scenario-grid-down" : "scenario-grid"}
+          className={["scenario-grid", down && "scenario-grid-down", wide && "scenario-grid-wide"]
+            .filter(Boolean)
+            .join(" ")}
           style={
             {
               gridTemplateColumns: place.columns,
@@ -115,15 +119,7 @@ export function ScenarioPlayer({ scenarios }: { scenarios: PageScenarios }) {
             } as CSSProperties
           }
         >
-          <StackAxis stack={set.words} />
-          <div className="scenario-state" style={{ gridColumn: place.stateColumn }}>
-            <StackView
-              stack={set.words}
-              before={at === 0 ? undefined : stateAt(scenario, at - 1)}
-              after={stateAt(scenario, at)}
-              room={stackRoom(set)}
-            />
-          </div>
+          <ScenarioState set={set} chosen={chosen} at={at} column={place.stateColumn} />
           <NamedList className="scenario-steps" name={words.steps}>
             <StepItem className={stepClass(0, at)} current={at === 0}>
               <span className="scenario-action">{words.start}</span>
