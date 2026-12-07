@@ -1,0 +1,30 @@
+# The page of reference/redo_log_spec.md under the page of the redo log: the sources of MySQL each item of redo_log.md
+# follows. The document has no diagram of its parts, so the page draws none. The two sections after the claims are
+# lists of sources too, shown as the specification writes them.
+prose:
+  - 011_storage/005_redo/reference/redo_log_spec.md#処理の流れとソースの対応
+  - 011_storage/005_redo/reference/redo_log_spec.md#持たない部品
+coverage:
+  finished:
+    - 011_storage/005_redo/reference/redo_log_spec.md
+  sections:
+    011_storage/005_redo/reference/redo_log_spec.md#mini-transaction:
+      claims: true
+    011_storage/005_redo/reference/redo_log_spec.md#redo ログレコード:
+      claims: true
+    011_storage/005_redo/reference/redo_log_spec.md#LSN:
+      claims: true
+    011_storage/005_redo/reference/redo_log_spec.md#ログバッファ:
+      claims: true
+    011_storage/005_redo/reference/redo_log_spec.md#redo ログファイル:
+      claims: true
+    011_storage/005_redo/reference/redo_log_spec.md#チェックポイントの LSN:
+      claims: true
+    011_storage/005_redo/reference/redo_log_spec.md#背景スレッド:
+      claims: true
+    011_storage/005_redo/reference/redo_log_spec.md#処理の流れとソースの対応:
+      drawn:
+        - 011_storage/005_redo/reference/redo_log_spec.md#処理の流れとソースの対応
+    011_storage/005_redo/reference/redo_log_spec.md#持たない部品:
+      drawn:
+        - 011_storage/005_redo/reference/redo_log_spec.md#持たない部品
