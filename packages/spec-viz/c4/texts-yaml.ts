@@ -25,6 +25,7 @@ const keys = [
   "intervals",
   "links",
   "trees",
+  "scenarios",
   "coverage",
 ];
 
@@ -43,7 +44,7 @@ export function parseTexts(yaml: string, where: string): PageTexts {
   const unknownKeys = Object.keys(document).filter((key) => !keys.includes(key));
   if (unknownKeys.length > 0) throw new Error(`${where}: unknown keys ${unknownKeys.join(", ")}`);
   const { purpose, titles, journey, mainFlow, layouts, undrawn, flows, sequences, states, views } = document;
-  const { classes, notes, choices, intervals, links, trees, coverage } = document;
+  const { classes, notes, choices, intervals, links, trees, scenarios, coverage } = document;
   return {
     ...(purpose === undefined ? {} : { purpose: text(purpose, `${where} purpose`) }),
     elements: textMapping(document["elements"], `${where} elements`),
@@ -63,6 +64,7 @@ export function parseTexts(yaml: string, where: string): PageTexts {
     ...(intervals === undefined ? {} : { intervals: intervalTexts(intervals, `${where} intervals`) }),
     ...(links === undefined ? {} : { links: textMapping(links, `${where} links`) }),
     ...(trees === undefined ? {} : { trees: treeTexts(trees, `${where} trees`) }),
+    ...(scenarios === undefined ? {} : { scenarios: textMapping(scenarios, `${where} scenarios`) }),
     ...(coverage === undefined ? {} : { coverage: coverageTexts(coverage, `${where} coverage`) }),
   };
 }

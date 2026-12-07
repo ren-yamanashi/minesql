@@ -1,0 +1,226 @@
+/*
+ * The scenarios played step by step (src/scenario/scenario-player.tsx): the steps side by side under the state after
+ * the current one, with the axis of the state on the left. Where the steps do not fit side by side, the player sets
+ * scenario-grid-down, and they run down below the state. The player gives --scenario-axis and --scenario-gap.
+ */
+.scenario-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.scenario .choice-group {
+  margin-top: 0.625rem;
+}
+
+.scenario-point {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.875rem;
+}
+
+.scenario-grid {
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 0.75rem var(--scenario-gap);
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.scenario-state {
+  grid-row: 1;
+  min-width: 0;
+}
+
+/* Beside the axis, the stack keeps about the width of a step's column instead of the whole row. */
+.scenario-grid-down .scenario-state {
+  width: 100%;
+  max-width: 14rem;
+}
+
+.scenario-steps {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-row: 2;
+  grid-template-columns: subgrid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scenario-grid-down .scenario-steps {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  gap: var(--scenario-gap);
+}
+
+.scenario-step {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.375rem 0.5rem;
+  border: 0.0625rem solid var(--line-idle);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  word-break: auto-phrase;
+}
+
+/* A step's number stands before what happens and what comes back, which go one below the other. */
+.scenario-grid-down .scenario-step {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.125rem 0.25rem;
+}
+
+.scenario-grid-down .scenario-action,
+.scenario-grid-down .scenario-result {
+  grid-column: 2;
+}
+
+/* The current step is tinted, edged and bold, so that it does not differ by color only. */
+.scenario-current {
+  border-color: var(--accent-edge);
+  background: var(--accent-tint-14);
+  box-shadow: inset 0 0 0 0.0625rem var(--accent-edge);
+  font-weight: 600;
+}
+
+.scenario-ahead {
+  color: var(--text-muted);
+}
+
+/* What a step not played yet brings back is hidden from the eye and from screen readers alike. */
+.scenario-ahead .scenario-result {
+  visibility: hidden;
+}
+
+.scenario-number {
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.scenario-ahead .scenario-number {
+  color: var(--text-muted);
+}
+
+.scenario-result {
+  padding-top: 0.25rem;
+  border-top: 0.0625rem dashed var(--line-idle);
+}
+
+.scenario-grid-down .scenario-result {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* The steps that run down need not keep the room of what they bring back: nothing beside them moves. */
+.scenario-grid-down .scenario-ahead .scenario-result {
+  display: none;
+}
+
+.scenario-arrow {
+  margin-right: 0.25rem;
+  color: var(--text-secondary);
+}
+
+/* The axis of the stack: its top, an arrow up from its bottom, and its bottom. */
+.stack-axis {
+  display: flex;
+  grid-column: 1;
+  grid-row: 1;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  text-align: right;
+  word-break: auto-phrase;
+}
+
+.stack-axis-line {
+  position: relative;
+  flex: 1;
+  width: 0.125rem;
+  min-height: 1.5rem;
+  margin: 0.375rem 0.625rem 0 0;
+  background: var(--line-idle);
+}
+
+.stack-axis-line::before {
+  position: absolute;
+  top: -0.375rem;
+  left: -0.25rem;
+  border-right: 0.3125rem solid transparent;
+  border-bottom: 0.4375rem solid var(--line-idle);
+  border-left: 0.3125rem solid transparent;
+  content: "";
+}
+
+/* The stack keeps the room of its most blocks and one popped, and its blocks sit at the bottom of it. */
+.stack {
+  --stack-block: 3rem;
+  display: flex;
+  min-height: calc(var(--stack-room) * var(--stack-block) + (var(--stack-room) - 1) * var(--scenario-gap));
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--scenario-gap);
+}
+
+.stack-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scenario-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stack-block,
+.stack-empty {
+  display: flex;
+  min-height: var(--stack-block);
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  padding: 0.25rem 0.375rem;
+  border: 0.125rem solid var(--accent-edge);
+  border-radius: 0.5rem;
+  background: var(--accent-tint-8);
+  text-align: center;
+  word-break: auto-phrase;
+}
+
+/* The marked status is filled with the module's color and carries a mark, so that it does not differ by color only. */
+.stack-marked {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.stack-popped,
+.stack-empty {
+  border-style: dashed;
+  border-color: var(--line-idle);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.stack-tag {
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.stack-label {
+  font-weight: 600;
+}
+
+.stack-changed {
+  font-weight: 700;
+}
+
+.stack-mark {
+  margin-right: 0.25rem;
+}

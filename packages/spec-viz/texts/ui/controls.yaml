@@ -3,8 +3,8 @@
 # scheme (it shows the scheme it switches to), and the button of the sidebar (named by what it does). Then the words a
 # screen reader reads in place of what is drawn: what the playback shows at a step, the names of the drawings, and the
 # elements and lines of the diagrams and the flowcharts. Last, the tables the reader picks a row of, the classes of the
-# class diagrams, the interval diagrams, the drawings of links and the list of references. `{name}` is replaced with a
-# value.
+# class diagrams, the interval diagrams, the drawings of links, the list of references and the scenarios played step by
+# step. `{name}` is replaced with a value.
 playback:
   play: ▶ Play
   replay: ▶ Replay
@@ -125,3 +125,17 @@ trees:
   hint: Hover over or focus a node to see what the specification says about it.
 references:
   heading: References
+scenarios:
+  hint: Choose a scenario and play it step by step. Each step shows what happens, what comes back and the state after it.
+  choose: Scenario
+  figure: "Scenarios: {title}"
+  scenarios: Scenarios
+  steps: Steps
+  start: Start
+  step: "Step {n} of {count}"
+  announce: "{status}: {action}"
+  result: "{text}. Result: {result}"
+  state: "{text}. {state}"
+  stack: "Stack from {top} to {bottom}"
+  blocks: "{stack}: {blocks}"
+  block: "{label} {status}"

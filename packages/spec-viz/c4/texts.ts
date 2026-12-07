@@ -42,6 +42,8 @@ export interface PageTexts {
   links?: Record<string, string>;
   /** How each tree of models/ the page draws is drawn, keyed by its file (`prepare/expression.md`). */
   trees?: Record<string, TreeTexts>;
+  /** The title of each model of scenarios of models/ (see site/scenarios.ts), keyed by its file; empty shows none. */
+  scenarios?: Record<string, string>;
   /** Where the page shows each section of the specification (see site/section-coverage.ts). */
   coverage?: CoverageTexts;
 }

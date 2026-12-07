@@ -402,6 +402,20 @@ describe("takeMainFlow", () => {
     expect(result.rest).toEqual([{ flows: [], trees: [tree] }]);
   });
 
+  it("keeps a group with only scenarios in the other diagrams", () => {
+    // GIVEN: input(PageFlowGroup[])
+    const scenarios: NonNullable<PageFlowGroup["scenarios"]> = [
+      { id: "c/s.md", title: "入れ子", at: 7, set: { draw: "stack", words: {} as never, scenarios: [] } },
+    ];
+    const withScenarios: PageFlowGroup[] = [{ flows: [flow("c.md#処理の流れ", 5)], scenarios }];
+
+    // WHEN
+    const result = takeMainFlow(withScenarios, { id: "c.md#処理の流れ", ...texts }, "connection");
+
+    // THEN
+    expect(result.rest).toEqual([{ flows: [], scenarios }]);
+  });
+
   it("throws when the page has no diagram of the ID, or two or more", () => {
     // GIVEN: input(PageFlowGroup[])
     const twice: PageFlowGroup[] = [...page, { flows: [flow("c.md#処理の流れ", 9)] }];

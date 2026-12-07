@@ -45,6 +45,7 @@ const page: SitePage = {
           ],
         },
       ],
+      scenarios: [{ id: "m/p.md", title: "", at: 0, set: { draw: "stack", words: {} as never, scenarios: [] } }],
       notes: { "m/s.md": [{ text: "補足", children: [] }] },
     },
   ],
@@ -70,6 +71,7 @@ describe("pageDrawings", () => {
         { ...model, id: "m/t.md", from: ["m/a.md#上限"] },
         { ...model, id: "m/l.md", kind: "links", from: ["m/a.md#型"] },
         { ...model, id: "m/e.md", kind: "tree", from: ["m/a.md#式"] },
+        { ...model, kind: "scenario" as const, id: "m/p.md", from: ["m/a.md#入れ子"] },
       ],
       texts,
       spec,
@@ -84,6 +86,7 @@ describe("pageDrawings", () => {
       ["m/a.md#上限", "interval"],
       ["m/l.md", "links"],
       ["m/e.md", "tree"],
+      ["m/p.md", "scenario"],
       ["m/a.md#1", "table"],
       ["m/c.md", "classDiagram"],
     ]);
@@ -91,6 +94,7 @@ describe("pageDrawings", () => {
       ["m/s.md", ["m/a.md#流れ"]],
       ["m/l.md", ["m/a.md#型"]],
       ["m/e.md", ["m/a.md#式"]],
+      ["m/p.md", ["m/a.md#入れ子"]],
     ]);
     expect([...result.references]).toEqual(["m/a.md#参考資料"]);
     expect([...result.texts]).toEqual([

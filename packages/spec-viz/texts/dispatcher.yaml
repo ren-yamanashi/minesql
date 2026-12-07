@@ -30,3 +30,27 @@ mainFlow:
   restHeading: Details
 flows:
   003_dispatcher/command_dispatcher.md#処理の流れ: ""
+scenarios:
+  dispatcher/expect-stack.md: Expect ブロックの入れ子
+notes:
+  dispatcher/expect-stack.md:
+    - 目的
+    - パイプラインで送った
+    - これにより
+coverage:
+  sections:
+    003_dispatcher/command_dispatcher.md#Expect ブロック:
+      models:
+        - dispatcher/expect-stack.md
+      read:
+        - Expect ブロックは、クライアントが
+        - ブロックはセッションごとのスタックで
+        - 条件 `no_error` を持つブロック内で
+        - 以後は `Expect.Close` までの
+        - 失敗状態のブロックの `Close` も
+        - 条件を持たないブロックの中で
+      later:
+        - MySQL での仕様
+        - 内側のブロックは既定で
+        - MineSQL 特有の仕様
+        - 実装する条件は

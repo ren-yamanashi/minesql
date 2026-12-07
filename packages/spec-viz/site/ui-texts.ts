@@ -57,6 +57,21 @@ const keys = {
   links: ["diagram", "hint", "lines", "line", "labelled", "alone", "chosen", "separator"],
   trees: ["diagram", "hint"],
   references: ["heading"],
+  scenarios: [
+    "hint",
+    "choose",
+    "figure",
+    "scenarios",
+    "steps",
+    "start",
+    "step",
+    "announce",
+    "result",
+    "state",
+    "stack",
+    "blocks",
+    "block",
+  ],
 } as const;
 
 type Group = keyof typeof keys;
