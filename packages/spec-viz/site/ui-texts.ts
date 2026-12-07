@@ -72,6 +72,13 @@ const keys = {
     "stack",
     "blocks",
     "block",
+    "boxRow",
+    "box",
+    "row",
+    "list",
+    "items",
+    "count",
+    "value",
   ],
   bands: [
     "diagram",

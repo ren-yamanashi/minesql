@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { coverageSections, type SpecSections } from "../extract/coverage-sections.ts";
 import type { DocumentLines } from "../extract/model-flows.ts";
 import type { ModelDiagram } from "../extract/models.ts";
+import { grantQueue, scenarioOf } from "../extract/scenario-fixture.test-helper.ts";
 import type { PageFlowGroup } from "./flows.ts";
 import { pageScenarios, type PageScenarios, withScenarios } from "./scenarios.ts";
 
@@ -83,6 +84,18 @@ describe("pageScenarios", () => {
     expect(() =>
       pageScenarios([model(["m/a.md#入れ子"], '{"draw":"grid"}')], { "m/s.md": "t" }, documents, spec, "m"),
     ).toThrow("models/m/s.md draw: grid is not a way the site draws");
+  });
+
+  it("throws for scenarios whose step changes a box without a word for it", () => {
+    // GIVEN
+    const words = { empty: "なし" };
+    const source = JSON.stringify({ draw: "boxes", boxes: words, scenarios: [scenarioOf(grantQueue.states)] });
+
+    // WHEN
+    // THEN
+    expect(() => pageScenarios([model(["m/a.md#入れ子"], source)], { "m/s.md": "t" }, documents, spec, "m")).toThrow(
+      "models/m/s.md scenarios 0 steps 0: a box is removed, but the words have no removed",
+    );
   });
 });
 

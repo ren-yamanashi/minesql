@@ -1,4 +1,7 @@
 import { isRecord, text } from "../c4/yaml-values.ts";
+import { checkKeys } from "./scenario-box.ts";
+import { type BoxesState, type BoxesWords, boxesState, boxesWords, checkBoxesScenario } from "./scenario-boxes.ts";
+import { checkListScenario, type ListState, type ListWords, listState, listWords } from "./scenario-list.ts";
 import { type StackBlock, type StackWords, stackState, stackWords } from "./scenario-stack.ts";
 
 /** A step of a scenario: what happens (`action`), what comes back (`result`), and the state after it. */
@@ -23,19 +26,44 @@ export interface StackScenarios {
   scenarios: Scenario<StackBlock[]>[];
 }
 
+/** The scenarios of a model whose states are drawn as rows of boxes. */
+export interface BoxesScenarios {
+  draw: "boxes";
+  words: BoxesWords;
+  scenarios: Scenario<BoxesState>[];
+}
+
+/** The scenarios of a model whose states are drawn as a list from its head to its tail. */
+export interface ListScenarios {
+  draw: "list";
+  words: ListWords;
+  scenarios: Scenario<ListState>[];
+}
+
 /** The scenarios of a model, by how their states are drawn (`draw`). */
-export type ScenarioSet = StackScenarios;
+export type ScenarioSet = StackScenarios | BoxesScenarios | ListScenarios;
 
 type Draw = ScenarioSet["draw"];
 type Of<D extends Draw> = Extract<ScenarioSet, { draw: D }>;
 type StateOf<D extends Draw> = Of<D>["scenarios"][number]["start"];
 
-/** How each way of drawing reads its words and a state. A new way adds its reader here and its drawing in the site. */
-const ways: { [D in Draw]: { words: (value: unknown, where: string) => Of<D>["words"]; state: Reader<StateOf<D>> } } = {
+/**
+ * How each way of drawing reads its words and a state, and checks the states of a scenario against each other and the
+ * words. A new way adds its reader here and its drawing in the site.
+ */
+const ways: { [D in Draw]: Way<Of<D>["words"], StateOf<D>> } = {
   stack: { words: stackWords, state: stackState },
+  boxes: { words: boxesWords, state: boxesState, check: checkBoxesScenario },
+  list: { words: listWords, state: listState, check: checkListScenario },
 };
 
 type Reader<State> = (value: unknown, where: string) => State;
+
+interface Way<Words, State> {
+  words: (value: unknown, where: string) => Words;
+  state: Reader<State>;
+  check?: (words: Words, start: State, steps: State[], where: string) => void;
+}
 
 /**
  * Reads the scenarios of a model: JSON with `draw` (a way of drawing the states), the words of that way under its name,
@@ -54,15 +82,26 @@ export function parseScenarios(source: string, where: string): ScenarioSet {
   if (typeof draw !== "string" || !Object.hasOwn(ways, draw)) {
     throw new Error(`${where} draw: ${String(draw)} is not a way the site draws (${Object.keys(ways).join(", ")})`);
   }
-  const way = ways[draw as Draw];
+  const way = ways[draw as Draw] as Way<unknown, unknown>;
   checkKeys(value, ["draw", draw, "scenarios"], [], where);
   const list = value["scenarios"];
   if (!Array.isArray(list) || list.length === 0) throw new Error(`${where} scenarios: not a list of scenarios`);
-  const scenarios = list.map((scenario, index) => readScenario(scenario, way.state, `${where} scenarios ${index}`));
+  const words = way.words(value[draw], `${where} ${draw}`);
+  const scenarios = list.map((scenario, index) => {
+    const at = `${where} scenarios ${index}`;
+    const read = readScenario(scenario, way.state, at);
+    way.check?.(
+      words,
+      read.start,
+      read.steps.map((step) => step.state),
+      at,
+    );
+    return read;
+  });
   const names = scenarios.map((scenario) => scenario.name);
   const twice = names.filter((name, index) => names.indexOf(name) !== index);
   if (twice.length > 0) throw new Error(`${where} scenarios: more than one is named ${twice.join(", ")}`);
-  return { draw: draw as Draw, words: way.words(value[draw], `${where} ${draw}`), scenarios };
+  return { draw, words, scenarios } as ScenarioSet;
 }
 
 function readScenario<State>(value: unknown, state: Reader<State>, where: string): Scenario<State> {
@@ -85,17 +124,4 @@ function readScenario<State>(value: unknown, state: Reader<State>, where: string
       };
     }),
   };
-}
-
-function checkKeys(
-  value: unknown,
-  required: string[],
-  optional: string[],
-  where: string,
-): asserts value is Record<string, unknown> {
-  if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
-  const unknownKeys = Object.keys(value).filter((key) => !required.includes(key) && !optional.includes(key));
-  if (unknownKeys.length > 0) throw new Error(`${where}: unknown keys ${unknownKeys.join(", ")}`);
-  const missing = required.filter((key) => value[key] === undefined);
-  if (missing.length > 0) throw new Error(`${where}: no ${missing.join(", ")}`);
 }

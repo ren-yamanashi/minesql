@@ -2,6 +2,7 @@ import type { SpecSections } from "../extract/coverage-sections.ts";
 import type { DocumentLines } from "../extract/model-flows.ts";
 import type { ModelDiagram } from "../extract/models.ts";
 import { parseScenarios, type ScenarioSet } from "../extract/scenarios.ts";
+import { unsaidChanges } from "./box-changes.ts";
 import type { PageFlowGroup } from "./flows.ts";
 import { findSection } from "./section-coverage.ts";
 
@@ -18,8 +19,9 @@ export interface PageScenarios {
 /**
  * The module's models of scenarios, each placed at the heading of the first section it is drawn from, which is to be
  * a section of the page's documents (`documents`); the other sections may be of any document of the specification.
- * Throws, listing every mismatch: a section that is not there, a model the site cannot read (see parseScenarios), a
- * model without a title in the page's texts (`titles`), and a title of no model.
+ * Throws, listing every mismatch: a section that is not there, a model the site cannot read (see parseScenarios) or
+ * whose step changes a box without a word for it (see unsaidChanges), a model without a title in the page's texts
+ * (`titles`), and a title of no model.
  */
 export function pageScenarios(
   models: ModelDiagram[],
@@ -47,7 +49,9 @@ export function pageScenarios(
     );
     try {
       const set = parseScenarios(model.source, where);
-      if (title === undefined || !document || !section) return [];
+      const unsaid = unsaidChanges(set, where);
+      errors.push(...unsaid);
+      if (unsaid.length > 0 || title === undefined || !document || !section) return [];
       return [{ id: model.id, title, at: document.offset + section.line, set }];
     } catch (error) {
       errors.push(error instanceof Error ? error.message : String(error));

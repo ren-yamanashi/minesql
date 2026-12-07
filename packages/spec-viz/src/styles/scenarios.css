@@ -38,6 +38,15 @@
   max-width: 14rem;
 }
 
+/* A state that spans the row (src/scenario/scenario-state.tsx) has no axis: it and the steps take every column. */
+.scenario-grid-wide .scenario-state {
+  max-width: none;
+}
+
+.scenario-grid-wide .scenario-steps {
+  grid-column: 1 / -1;
+}
+
 .scenario-steps {
   display: grid;
   grid-column: 2 / -1;

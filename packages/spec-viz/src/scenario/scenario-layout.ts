@@ -3,27 +3,30 @@ import type { StackScenarios } from "../../extract/scenarios.ts";
 /** Where the parts of a scenario go in the grid of its drawing: its columns, and the column the state is drawn in. */
 export interface ScenarioPlace {
   columns: string;
-  stateColumn: number;
+  stateColumn: number | string;
 }
 
 /** The widths in rem of the axis of the state, of the narrowest column of a step, and of the gap between columns. */
 export const scenarioWidths = { axis: 6.5, column: 7.5, gap: 0.375 } as const;
 
 /**
- * Whether the start and `steps` steps fit side by side after the axis in `width` px, where a rem is `rem` px: a step
- * narrower than its column would cut its words.
+ * Whether the start and `steps` steps fit side by side in `width` px, where a rem is `rem` px, after the axis of a state
+ * drawn above one step (`wide` false): a step narrower than its column would cut its words.
  */
-export function stepsSideBySide(width: number, steps: number, rem: number): boolean {
+export function stepsSideBySide(width: number, steps: number, rem: number, wide = false): boolean {
   const { axis, column, gap } = scenarioWidths;
-  return width >= (axis + (steps + 1) * column + (steps + 1) * gap) * rem;
+  const before = wide ? -gap : axis;
+  return width >= (before + (steps + 1) * column + (steps + 1) * gap) * rem;
 }
 
 /**
  * The grid of a scenario of `steps` steps after `at` of them: the axis of the state, then a column for the start and
  * one for each step, with the state drawn above the step it follows. When they do not fit side by side (`down`), the
- * steps run down below the state instead, and the state keeps its place beside the axis.
+ * steps run down below the state instead, and the state keeps its place beside the axis. A state that spans the row
+ * (`wide`) has no axis and stays above all the steps.
  */
-export function scenarioPlace(steps: number, at: number, down: boolean): ScenarioPlace {
+export function scenarioPlace(steps: number, at: number, down: boolean, wide = false): ScenarioPlace {
+  if (wide) return { columns: down ? "minmax(0, 1fr)" : `repeat(${steps + 1}, minmax(0, 1fr))`, stateColumn: "1 / -1" };
   if (down) return { columns: "var(--scenario-axis) minmax(0, 1fr)", stateColumn: 2 };
   return { columns: `var(--scenario-axis) repeat(${steps + 1}, minmax(0, 1fr))`, stateColumn: at + 2 };
 }

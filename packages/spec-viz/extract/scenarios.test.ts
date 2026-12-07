@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import { grantQueue, lruList, scenarioOf } from "./scenario-fixture.test-helper.ts";
 import { parseScenarios } from "./scenarios.ts";
 
 const words = {
@@ -63,7 +64,7 @@ describe("parseScenarios", () => {
     // THEN
     expect(() => parseScenarios("{ draw: stack }", "m/x.md")).toThrow("m/x.md: not JSON");
     expect(() => parseScenarios(source({ draw: "tree", tree: {}, scenarios: [scenario] }), "m/x.md")).toThrow(
-      "m/x.md draw: tree is not a way the site draws (stack)",
+      "m/x.md draw: tree is not a way the site draws (stack, boxes, list)",
     );
     expect(() => parseScenarios(source({ draw: "toString", scenarios: [scenario] }), "m/x.md")).toThrow(
       "m/x.md draw: toString is not a way the site draws",
@@ -101,6 +102,38 @@ describe("parseScenarios", () => {
     );
     expect(() => parseScenarios(step({ action: "a", state: {} }), "x")).toThrow(
       "x scenarios 0 steps 0 state: not a list of blocks from the bottom",
+    );
+  });
+
+  it("reads states drawn as rows of boxes and as a list, with the words of each way", () => {
+    // GIVEN
+    const boxes = source({ draw: "boxes", boxes: grantQueue.words, scenarios: [scenarioOf(grantQueue.states)] });
+    const list = source({ draw: "list", list: lruList.words, scenarios: [scenarioOf(lruList.states)] });
+
+    // WHEN
+    const result = [parseScenarios(boxes, "m/b.md"), parseScenarios(list, "m/l.md")];
+
+    // THEN
+    expect(result).toEqual([
+      { draw: "boxes", words: grantQueue.words, scenarios: [scenarioOf(grantQueue.states)] },
+      { draw: "list", words: lruList.words, scenarios: [scenarioOf(lruList.states)] },
+    ]);
+  });
+
+  it("throws, naming the scenario, when the states of a scenario do not agree with each other or the words", () => {
+    // GIVEN
+    const [start, ...steps] = lruList.states;
+    const empty = { ...scenarioOf([{ items: [] }, { items: [{ name: "A" }] }]), name: "空から" };
+    const without = { ...scenarioOf([start, ...steps.map(({ items }) => ({ items }))]), name: "値なし" };
+    const of = (scenarios: unknown[]) => source({ draw: "list", list: lruList.words, scenarios });
+
+    // WHEN
+    // THEN
+    expect(() => parseScenarios(of([scenarioOf(lruList.states), empty]), "x")).toThrow(
+      "x scenarios 1: a state is empty, but the words have no empty",
+    );
+    expect(() => parseScenarios(of([without]), "x")).toThrow(
+      "x scenarios 0 steps 0 state: the values are not those of the start",
     );
   });
 });

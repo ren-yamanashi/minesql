@@ -199,7 +199,36 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - The ways to draw a state:
   - `stack`: a list of blocks from the bottom, each with `status` and `label` (left out where the specification does not say it). The words name the top and the bottom, what an empty stack says, the mark of a block pushed and of one popped at a step, and the status drawn in the module's color with a mark.
-- The build fails when the JSON is not of this form, names a way the site does not draw, has no scenario, a scenario without steps or two scenarios of one name, and when a model has no title or a title has no model.
+  - `boxes`: `rows` of boxes side by side, each row with its `boxes` and a `name` (needed when there is more than one row), and `values` (optional): a mapping of names to texts shown above the rows (the tags of a record, a number the step keeps). Rows of boxes and a list are drawn above all the steps, where a stack is drawn above the current one.
+  - `list`: `items` from the head to the tail, `divider` (optional), the place of the one divider (the index of the first item after it), and `values` as for `boxes`. An item is a box, or `{ "count": n }`, n items counted and not named, which take room by their count.
+  - A box has `name`, `tags` (optional), the texts on it, and `id` (optional), what the box is across the steps when its name changes (its name when left out). A step marks the boxes it added, moved (taken out of their order, or across the divider), renamed or gave a new tag, and draws the boxes it removed dashed beyond the end they were nearer to. The values a step changed are marked too.
+  - The words of `boxes` are `empty` (what an empty row says), and `added`, `removed` and `moved` (the marks of a box); those of `list` are `head` and `tail`, the same four, `unit` (what counted items are), `divider` and `parts` (the names of the parts before and after the divider). Each word but `head` and `tail` is needed only where a step draws it.
+  - Every state of a scenario names the same rows and the same values, in the same order, so that the drawing does not move.
+
+  ```json
+  {
+    "draw": "boxes",
+    "boxes": {},
+    "scenarios": [
+      {
+        "name": "`RENAME TABLE a TO tmp, b TO a, tmp TO b`",
+        "start": {
+          "rows": [{ "name": "テーブル", "boxes": [{ "name": "`a`", "id": "a", "tags": ["元の名前 `a`"] }] }]
+        },
+        "steps": [
+          {
+            "action": "`a TO tmp`",
+            "state": {
+              "rows": [{ "name": "テーブル", "boxes": [{ "name": "`tmp`", "id": "a", "tags": ["元の名前 `a`"] }] }]
+            }
+          }
+        ]
+      }
+    ]
+  }
+  ```
+
+- The build fails when the JSON is not of this form, names a way the site does not draw, has no scenario, a scenario without steps or two scenarios of one name, and when a model has no title or a title has no model. For `boxes` and `list`, it also fails when two boxes of a row or a list are one (by `id`), a divider is out of the list, a count is not a whole number above 0, the states of a scenario name other rows or values, or a step draws what the words do not name (an empty row or list, counted items, a divider, or a box added, removed or moved).
 
 ### Which diagram shows each section
 

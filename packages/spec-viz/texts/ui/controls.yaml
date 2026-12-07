@@ -147,6 +147,13 @@ scenarios:
   stack: "Stack from {top} to {bottom}"
   blocks: "{stack}: {blocks}"
   block: "{label} {status}"
+  boxRow: Boxes
+  box: "{name} ({tags})"
+  row: "{row}: {boxes}"
+  list: "List from {head} to {tail}"
+  items: "{list}: {items}"
+  count: "{count} {unit}"
+  value: "{name}: {value}"
 bands:
   diagram: Band diagram
   hint: Hover over or focus a cell to see what it holds.
