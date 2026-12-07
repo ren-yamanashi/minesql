@@ -4,6 +4,7 @@ import type { FlowArrow, FlowGroup, FlowStep } from "../extract/process-flows.ts
 import type { PageChoiceTable } from "./choices.ts";
 import type { PageInterval } from "./intervals.ts";
 import type { PageLinks } from "./links.ts";
+import type { PageScenarios } from "./scenarios.ts";
 import { groupSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
 import { groupStates, type PageStateDiagram, stateTextErrors } from "./states.ts";
 import type { PageTree } from "./trees.ts";
@@ -22,7 +23,7 @@ export interface PageFlow {
 
 /**
  * The flowcharts, the sequence diagrams, the state diagrams, the tables the reader picks a row of, the interval
- * diagrams, the drawings of links and the trees of a page, or of a part of the storage engine (`part`).
+ * diagrams, the drawings of links, the trees and the scenarios of a page, or of a part of the storage engine (`part`).
  */
 export interface PageFlowGroup {
   part?: string;
@@ -33,6 +34,7 @@ export interface PageFlowGroup {
   intervals?: PageInterval[];
   links?: PageLinks[];
   trees?: PageTree[];
+  scenarios?: PageScenarios[];
   /** The items of the specification shown below a diagram, keyed by the diagram's id. */
   notes?: Record<string, PageNote[]>;
 }
@@ -127,7 +129,7 @@ export function takeMainFlow(
     .filter(
       (group) =>
         group.flows.length > 0 ||
-        [group.sequences, group.states, group.choices, group.intervals, group.links, group.trees].some(
+        [group.sequences, group.states, group.choices, group.intervals, group.links, group.trees, group.scenarios].some(
           (drawn) => drawn !== undefined,
         ),
     );

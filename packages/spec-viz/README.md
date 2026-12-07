@@ -130,6 +130,44 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - The page spreads the children of a node side by side under it when the tree fits the width, and else indents them below it.
 - The build fails when the flowchart is not such a tree (not from the top down, a subgraph, a node other than a box or styled, a thick line, a node with two parents or in a cycle), when `tags` or `described` names no node, and when `described` names no one item.
 
+### Scenarios played step by step
+
+- A rule that changes a state (a stack, a list, a tree) is shown by fixed scenarios the reader plays step by step, not by a simulator. The states of each step are written by hand from the specification, in a form a test of the implementation can compare its own states with.
+- The file is a model (`models/<module>/<name>.md`) whose one code block is `json` instead of mermaid. It is placed at the heading of the first section of `from`, which is to be a section of the page's documents; the other sections may be of any document of the specification (a `reference/` one too). Its title is in `scenarios` of `texts/<module>.yaml`, keyed by the file (`dispatcher/expect-stack.md`).
+- The JSON has `draw`, the way the states are drawn, the words of that way under its name, and `scenarios`. A scenario has `name`, `point` (what it shows, optional), `start` (the state before the first step) and `steps`; a step has `action` (what happens), `result` (what comes back, optional) and `state` (the state after it). The texts are Markdown (code spans).
+
+  ```json
+  {
+    "draw": "stack",
+    "stack": {
+      "top": "一番内側 (スタックの先頭)",
+      "bottom": "外側",
+      "empty": "開いている Expect ブロックはない",
+      "pushed": "積んだ",
+      "popped": "取り出した",
+      "marked": "失敗状態"
+    },
+    "scenarios": [
+      {
+        "name": "`no_error` の中の `no_error`",
+        "point": "内側の失敗は外側にも伝わる",
+        "start": [],
+        "steps": [
+          {
+            "action": "`Expect.Open` (`no_error`)",
+            "result": "`Ok`",
+            "state": [{ "label": "`no_error`", "status": "失敗状態でない" }]
+          }
+        ]
+      }
+    ]
+  }
+  ```
+
+- The ways to draw a state:
+  - `stack`: a list of blocks from the bottom, each with `status` and `label` (left out where the specification does not say it). The words name the top and the bottom, what an empty stack says, the mark of a block pushed and of one popped at a step, and the status drawn in the module's color with a mark.
+- The build fails when the JSON is not of this form, names a way the site does not draw, has no scenario, a scenario without steps or two scenarios of one name, and when a model has no title or a title has no model.
+
 ### Which diagram shows each section
 
 - `coverage` in `texts/<module>.yaml` names, for each section of the specification (`<document path>#<heading>`, for `##` and `###` headings with text), how the site shows it. `drawn` and `models` may go together; `by` and `references` stand alone:

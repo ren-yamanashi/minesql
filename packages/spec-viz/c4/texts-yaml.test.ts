@@ -140,6 +140,23 @@ describe("parseTexts", () => {
     expect(result).toEqual({ elements: {}, relations: {}, trees: { "m/t.md": { title: "式の解決" } } });
   });
 
+  it("reads the titles of the models of scenarios as a mapping from their files to titles", () => {
+    // GIVEN: input(string)
+    const yaml: string = ["elements: {}", "relations: {}", "scenarios:", "  m/s.md: 入れ子"].join("\n");
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual({ elements: {}, relations: {}, scenarios: { "m/s.md": "入れ子" } });
+  });
+
+  it("throws when scenarios is not a mapping", () => {
+    // WHEN
+    // THEN
+    expect(() => parseTexts("scenarios: x", "test.yaml")).toThrow("test.yaml scenarios: not a mapping");
+  });
+
   it("reads how each state diagram is drawn, and each further view's own texts, by their ids", () => {
     // GIVEN: input(string)
     const yaml: string = [

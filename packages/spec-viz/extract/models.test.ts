@@ -44,12 +44,26 @@ describe("parseModel", () => {
     );
   });
 
+  it("reads one json block as scenarios, leaving its source to be read as such", () => {
+    // WHEN
+    const result = parseModel(model(["```json", '{ "draw": "stack" }', "```"].join("\n")), "conn/y.md");
+
+    // THEN
+    expect(result).toEqual({
+      id: "conn/y.md",
+      module: "conn",
+      from: ["m/a.md#流れ"],
+      kind: "scenario",
+      source: '{ "draw": "stack" }',
+    });
+  });
+
   it("throws for a file without front matter, without one mermaid block, and of another kind of diagram", () => {
     // WHEN
     // THEN
     expect(() => parseModel(fence("flowchart LR\n  a --> b"), "c/x.md")).toThrow("models/c/x.md: no front matter");
     expect(() => parseModel(model(`説明\n\n${fence("flowchart LR\n  a --> b")}`), "c/x.md")).toThrow(
-      "models/c/x.md: the text after the front matter is not one mermaid or yaml block",
+      "models/c/x.md: the text after the front matter is not one mermaid, yaml or json block",
     );
     expect(() => parseModel(model(fence("pie\n  'a': 1")), "c/x.md")).toThrow("models/c/x.md: not a class diagram");
     expect(() => parseModel(["---", "from: []", "---", "", fence("graph LR\n a")].join("\n"), "c/x.md")).toThrow(
