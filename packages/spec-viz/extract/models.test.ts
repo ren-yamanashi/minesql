@@ -248,6 +248,23 @@ describe("readModels", () => {
       ["conn/b.md", "flowchart"],
     ]);
   });
+
+  it("reads the files of the directories under a module's directory as models of the module", () => {
+    // GIVEN
+    const dir = mkdtempSync(join(tmpdir(), "models-"));
+    mkdirSync(join(dir, "storage", "buffer"), { recursive: true });
+    writeFileSync(join(dir, "storage", "buffer", "lru.md"), model(fence("graph LR\n  a --> b")));
+    writeFileSync(join(dir, "storage", "a.md"), model(fence("classDiagram\n  class A")));
+
+    // WHEN
+    const result = readModels(dir).map(({ id, module }) => [id, module]);
+
+    // THEN
+    expect(result).toEqual([
+      ["storage/a.md", "storage"],
+      ["storage/buffer/lru.md", "storage"],
+    ]);
+  });
 });
 
 describe("classNames", () => {

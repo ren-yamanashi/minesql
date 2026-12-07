@@ -6,6 +6,12 @@ import { moveFocusTo } from "../ui/focus.ts";
 const name = "open-table";
 const openingAttribute = "data-open-table";
 
+/** Brings the band of a table into view on the page just moved to, and moves the focus to it. */
+export function showTable(band: HTMLElement): void {
+  band.scrollIntoView({ block: "center" });
+  moveFocusTo(band);
+}
+
 /** Brings the band of the table into view, growing it out of the field that opens it. */
 export function openTable(field: HTMLElement, band: HTMLElement): void {
   const show = () => {

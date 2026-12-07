@@ -7,13 +7,17 @@ import type { ModuleSpec } from "../extract/types.ts";
 import type { ChildPage } from "../site/children.ts";
 
 /**
- * A page of a module: its texts' id, which of the module's documents it shows, and the documents of the module's child
- * pages, read besides the module's own documents (see documentGroups).
+ * A page of a module: its texts' id, which of the module's documents it shows, which diagrams of the specification it
+ * draws, and the documents of the module's child pages, read besides the module's own documents (see documentGroups).
  */
 export interface PageScope {
   id: string;
   module: ModuleSpec;
   shows: (document: string) => boolean;
+  /** Whether the page draws the diagram of the specification with the id. */
+  draws: (drawing: string) => boolean;
+  /** Whether the page groups its drawings by the storage engine's parts: a child page shows the document of one. */
+  parts: boolean;
   children: string[];
   /** The drawings, tables and models the parts of a relation's texts draw, which the page draws no other way. */
   held?: ReadonlySet<string>;
@@ -44,22 +48,44 @@ function treeDocuments(specRoot: string, dir: string): string[] {
   ];
 }
 
-/** The module's page, which shows the documents its child pages do not, then each of its child pages. */
-export function pageScopes(modules: ModuleSpec[], children: ChildPage[]): PageScope[] {
+/**
+ * The module's page, which shows the documents its child pages do not, then each of its child pages. A page draws the
+ * diagrams of the documents it shows, and its main flow (`mainFlows`, keyed by the page's texts) when that is a diagram
+ * of the document of a page below it, which that page does not draw.
+ */
+export function pageScopes(
+  modules: ModuleSpec[],
+  children: ChildPage[],
+  mainFlows: Record<string, string> = {},
+): PageScope[] {
   return modules.flatMap((module) => {
     const own = children.filter((child) => child.module === module.slug);
     const documents = own.map((child) => child.document);
-    return [
-      { id: module.slug, module, shows: (document: string) => !documents.includes(document), children: documents },
-      ...own.map((child) => ({
-        id: child.id,
-        module,
-        shows: (document: string) => document === child.document,
-        children: documents,
-      })),
+    const pages = [
+      { id: module.slug, shows: (document: string) => !documents.includes(document), parts: true },
+      ...own.map((child) => ({ id: child.id, shows: (document: string) => document === child.document, parts: false })),
     ];
+    const taken = pages.flatMap(({ id }) => {
+      const main = mainFlows[id];
+      const below = main && pages.find((page) => page.id.startsWith(`${id}/`) && page.shows(documentOf(main)));
+      return main && below ? [{ by: id, from: below.id, drawing: main }] : [];
+    });
+    return pages.map(({ id, shows, parts }) => ({
+      id,
+      module,
+      shows,
+      draws: (drawing: string) =>
+        taken.some((take) => take.by === id && take.drawing === drawing) ||
+        (shows(documentOf(drawing)) && !taken.some((take) => take.from === id && take.drawing === drawing)),
+      parts,
+      children: documents,
+    }));
   });
 }
+
+/** The groups without the storage engine's parts they are of, for a page that does not group by them. */
+export const withoutParts = <T extends { part?: string }>(groups: T[]): T[] =>
+  groups.map(({ part: _part, ...group }) => group as T);
 
 /** The document of an id `<document>#<rest>`. */
 export const documentOf = (id: string): string => id.slice(0, id.indexOf("#"));
@@ -81,16 +107,16 @@ export function scopedTables(
 }
 
 /**
- * The diagrams of the documents the page shows, without those of `held` (the diagrams the parts of a relation's texts
- * draw) and the groups left with none.
+ * The diagrams the page draws, without those of `held` (the diagrams the parts of a relation's texts draw) and the
+ * groups left with none.
  */
 export function scopedFlows(
   groups: FlowGroup[],
-  shows: PageScope["shows"],
+  draws: PageScope["draws"],
   held: ReadonlySet<string> = new Set(),
 ): FlowGroup[] {
   const of = <T extends { id: string }>(found: T[]) =>
-    found.filter((drawing) => shows(documentOf(drawing.id)) && !held.has(drawing.id));
+    found.filter((drawing) => draws(drawing.id) && !held.has(drawing.id));
   return groups
     .map((group) => ({
       ...group,

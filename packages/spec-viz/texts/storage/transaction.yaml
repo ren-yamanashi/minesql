@@ -1,0 +1,30 @@
+# The page of the part トランザクション under the storage engine's page. The elements this file does not give are
+# drawn with the texts of texts/storage.yaml.
+elements:
+  server.engine.tx.t: 内部セッションごとに 1 つあり、終わると次のトランザクションに使い直す
+  server.engine.tx.c: トランザクション ID とトランザクション番号を、1 つの通し番号から払い出すカウンタ
+  server.engine.tx.l: 次の 3 つからなる
+  server.engine.tx.sp: ""
+  ext_sys: ""
+  ext_rv: ""
+  server.session: |-
+    受け取ったステートメントを SQL パーサーで解析し、プリペアしてから実行する。
+    また、その実行に必要なセッションの状態を保持する
+relations:
+  server.engine.tx.t -> server.engine.tx.c: 切り替えとコミットで払い出しを受ける
+  server.engine.tx.t -> server.engine.tx.l: 切り替えで入り、コミットで外れる
+  server.engine.tx.t -> server.engine.tx.sp: 持つ
+  server.engine.tx.c -> ext_sys: 256 ごとに書き出す
+  ext_rv -> server.engine.tx.l: 作るときに ID の配列と番号の一覧を写す
+  server.session -> server.engine.tx.t: コミットとロールバックを指示する
+sequences:
+  011_storage/008_transaction/transaction.md#コミット: コミット
+coverage:
+  finished: []
+  sections:
+    011_storage/008_transaction/transaction.md#構成要素:
+      drawn:
+        - storage_10
+    011_storage/008_transaction/transaction.md#コミット:
+      drawn:
+        - 011_storage/008_transaction/transaction.md#コミット

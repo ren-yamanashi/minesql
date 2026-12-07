@@ -1,0 +1,29 @@
+# The page of the part 起動とクラッシュリカバリ under the storage engine's page. The elements this file does not give
+# are drawn with the texts of texts/storage.yaml.
+elements:
+  server.engine.rc.h: 読んだ redo ログレコードを、ページごとに集めたもの
+  server.engine.rc.t: undo ログから作り直したトランザクション
+  server.engine.rc.rb: 復元した進行中のトランザクションを戻すスレッド
+  server.engine.rc.dm: minesql スキーマの隠しテーブル
+  server.engine.rc.f: 起動時に、クラッシュリカバリの処理のどこまでを省くかを表す値 (0〜6)
+  ext_pg: ""
+  ext_undo: ""
+relations:
+  server.engine.rd -> server.engine.rc.h: チェックポイントから読んで集める
+  server.engine.rc.h -> ext_pg: ページに適用する
+  server.engine.rc.h -> server.engine.rc.dm: 動的メタデータを書く
+  ext_undo -> server.engine.rc.t: 状態から作り直す
+  server.engine.rc.rb -> server.engine.rc.t: 進行中のものを戻す
+  server.engine.rc.f -> server.engine.rc.h: 省く処理を決める
+  server.engine.rc.f -> server.engine.rc.rb: 省く処理を決める
+sequences:
+  011_storage/010_recovery/recovery.md#起動: 起動
+coverage:
+  finished: []
+  sections:
+    011_storage/010_recovery/recovery.md#構成要素:
+      drawn:
+        - storage_12
+    011_storage/010_recovery/recovery.md#起動:
+      drawn:
+        - 011_storage/010_recovery/recovery.md#起動

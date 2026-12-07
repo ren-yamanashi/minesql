@@ -1,4 +1,4 @@
-import { type CSSProperties, Fragment, useRef } from "react";
+import { type CSSProperties, Fragment, use, useEffect, useRef } from "react";
 import texts from "virtual:ui-texts";
 import { fill } from "../../site/ui-texts.ts";
 import type { LayoutGroup, LayoutTable } from "../../site/layouts.ts";
@@ -6,16 +6,25 @@ import { Decor, HiddenText } from "../ui/decor.tsx";
 import { hintTrigger } from "../ui/hint.ts";
 import { Section } from "../ui/section.tsx";
 import { fieldHtml } from "./field-html.ts";
-import { openTable } from "./open-table.ts";
+import { openTable, showTable } from "./open-table.ts";
 import { bandPieces, bytesPerRow, type Piece } from "./pieces.ts";
+import { OpenOnPageContext, takeRequestedTable } from "./table-pages.ts";
 
-/** The byte tables of the page, each as a band of its fields, grouped by the storage engine's parts. */
+/**
+ * The byte tables of the page, each as a band of its fields, grouped by the storage engine's parts. Opens the table a
+ * field of another page asked for (see requestTable) when the page is shown.
+ */
 export function ByteLayouts({ groups }: { groups: LayoutGroup[] }) {
   const bands = useRef(new Map<string, HTMLElement>());
   const open = (from: HTMLElement, tableId: string) => {
     const band = bands.current.get(tableId);
     if (band) openTable(from, band);
   };
+  useEffect(() => {
+    const requested = takeRequestedTable();
+    const band = requested === undefined ? undefined : bands.current.get(requested);
+    if (band) showTable(band);
+  }, [groups]);
   return (
     <Section className="layouts" heading={texts.layouts.heading} hint={texts.layouts.hint}>
       {groups.map((group) => {
@@ -92,6 +101,7 @@ function Field({ tableId, index, piece, shaded, wordBreaks, onOpen }: FieldProps
   const { field } = piece;
   const id = `${tableId} ${index} ${piece.row}`;
   const opens = field.opens;
+  const openOnPage = use(OpenOnPageContext);
   const hint = hintTrigger({ id, title: field.name, html: fieldHtml(field, texts.layouts) }, !opens);
   const style = { gridRow: piece.row + 1, gridColumn: `${piece.column + 1} / span ${piece.columns}` };
   const className = [
@@ -140,7 +150,8 @@ function Field({ tableId, index, piece, shaded, wordBreaks, onOpen }: FieldProps
       {...hint.props}
       onClick={(event) => {
         hint.hide();
-        onOpen(event.currentTarget, opens);
+        if (field.opensPage !== undefined && openOnPage) openOnPage(field.opensPage, opens);
+        else onOpen(event.currentTarget, opens);
       }}
     >
       {body}

@@ -38,7 +38,8 @@ function belongsTo(part: Part, module: ModuleSpec): boolean {
  * parts are those of the further diagram's own document.
  *
  * The module's further diagrams (`moreFlowcharts`) become unscoped views of their own (`moreViews`), shown on the
- * module's page with its texts.
+ * module's page with its texts. A further diagram of the inside of a part (`part`) is scoped to that part instead, and
+ * its subgraph named after the part or the module is the part.
  */
 export function buildModuleView(
   module: ModuleSpec,
@@ -89,6 +90,13 @@ export function buildModuleView(
     if (!element) throw new Error(`${module.slug}: the overview has no element for ${target.slug}`);
     return show(element);
   };
+  const external = (id: string, label: string) => {
+    const init = { kind: "external" as const, title: displayLabel(label) };
+    const found = registry.ensure(undefined, `ext_${id}`, init);
+    // LikeC4 has no relation between an element and one inside it: a vertex whose name without its note names an
+    // element that holds the module (`サーバー (DDL の SQL コマンド)`) is an element of its own.
+    return own.startsWith(`${found.fqn}.`) ? registry.ensure(undefined, `ext_${id}`, init, init.title) : found;
+  };
 
   const flowchart = module.flowchart;
   if (!flowchart) {
@@ -97,18 +105,25 @@ export function buildModuleView(
   }
 
   // Draws the flowchart's elements into `include` and returns its relations, numbered after the page's `earlier` ones.
-  // `listedParts` are the parts its document lists, and `drawnBefore` the parts the module's first diagram draws.
+  // `listedParts` are the parts its document lists, `drawnBefore` the parts the module's first diagram draws, and
+  // `inner` the part whose inside the flowchart draws.
   const draw = (
     drawn: Flowchart,
     tag: string,
     earlier: C4Relation[],
     listedParts: Part[] = module.parts,
     drawnBefore: { name: string; fqn: string }[] = [],
+    inner?: { name: string; fqn: string },
   ): C4Relation[] => {
     const subgraphs = new Map(drawn.subgraphs.map((subgraph) => [subgraph.id, subgraph]));
     const vertices = new Map(drawn.vertices.map((vertex) => [vertex.id, vertex]));
     const ownBoundary = drawn.subgraphs.some((subgraph) => moduleOf(subgraph.label)?.slug === module.slug);
     const fqns = new Map<string, string>();
+    const vertexModules = drawn.vertices.flatMap((vertex) => moduleFqns.get(moduleOf(vertex.label)?.slug ?? "") ?? []);
+    // LikeC4 draws a module around the modules inside it and leaves out the module's own relations to an element one
+    // of those also has relations to: a vertex of such a module is drawn as an element of its own.
+    const holdsDrawn = (target: ModuleSpec) =>
+      vertexModules.some((fqn) => fqn.startsWith(`${moduleFqns.get(target.slug) ?? ""}.`));
 
     // `inside`: the element whose part a vertex or subgraph is, when it is drawn inside a subgraph.
     const place = (id: string, inside: string | undefined) => {
@@ -121,7 +136,13 @@ export function buildModuleView(
       const listed = findByLabel(listedParts, label);
       const before = subgraph || inside ? undefined : findByLabel(drawnBefore, label);
       let fqn: string;
-      if (target && (target.slug !== module.slug || subgraph)) fqn = moduleElement(target);
+      const boundary = inner && registry.get(inner.fqn);
+      // The diagram of a part draws its boundary as a subgraph named after the part, or after the module.
+      if (subgraph && boundary && (findByLabel([inner], label) || target?.slug === module.slug)) {
+        fqn = show(boundary);
+      } else if (target && target.slug !== module.slug && !subgraph && holdsDrawn(target)) {
+        fqn = show(external(id, label));
+      } else if (target && (target.slug !== module.slug || subgraph)) fqn = moduleElement(target);
       else if (before) {
         const element = registry.get(before.fqn);
         if (!element) throw new Error(`${module.slug}: no element for ${before.fqn}`);
@@ -145,7 +166,7 @@ export function buildModuleView(
           listed && modules.find((candidate) => candidate.slug !== module.slug && belongsTo(listed, candidate));
         if (owner) fqn = part(moduleElement(owner), id, label, listed);
         else if (listed && !ownBoundary) fqn = part(own, id, label, listed);
-        else fqn = show(registry.ensure(undefined, `ext_${id}`, { kind: "external", title: displayLabel(label) }));
+        else fqn = show(external(id, label));
       }
       fqns.set(id, fqn);
       for (const member of subgraph?.members ?? []) place(member, fqn);
@@ -172,10 +193,19 @@ export function buildModuleView(
   const moreViews = (module.moreFlowcharts ?? []).map((more, index) => {
     include = new Map([[own, { fqn: own }]]);
     const id = moreViewId(module.slug, index);
-    drawnRelations.push(...draw(more.flowchart, viewTag(id), drawnRelations, more.parts, firstParts));
-    // Unscoped: the overview's element of the module opens the view scoped to it, the module's first diagram.
+    const drawnParts = registry.elements
+      .filter((element) => parentOf(element.fqn) === own)
+      .map((element) => ({ name: element.title, fqn: element.fqn }));
+    const inner = more.part === undefined ? undefined : findByLabel(drawnParts, more.part);
+    if (more.part !== undefined && !inner) {
+      throw new Error(`${module.slug}: the part ${more.part} is in no diagram of the module before it`);
+    }
+    drawnRelations.push(...draw(more.flowchart, viewTag(id), drawnRelations, more.parts, firstParts, inner));
+    // Unscoped, unless it draws the inside of a part: the overview's element of the module opens the view scoped to
+    // it, the module's first diagram, and the element of the part the view of its inside.
     const moreView: C4View = {
       id,
+      ...(inner ? { of: inner.fqn } : {}),
       page: module.slug,
       title: more.title,
       direction: more.flowchart.direction,

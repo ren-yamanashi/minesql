@@ -52,13 +52,16 @@ export interface ModelDiagram {
   at?: string;
 }
 
-/** The models of every module: the Markdown files of each directory of `dir`, by their ids. */
+/**
+ * The models of every module: the Markdown files of each directory of `dir` and of the directories under it (those of
+ * a part of the storage engine, `storage/<part>/<file>.md`), by their ids.
+ */
 export function readModels(dir: string): ModelDiagram[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .flatMap((module) =>
-      readdirSync(join(dir, module.name))
+      readdirSync(join(dir, module.name), { recursive: true, encoding: "utf8" })
         .filter((file) => file.endsWith(".md"))
         .sort()
         .map((file) => parseModel(readFileSync(join(dir, module.name, file), "utf8"), `${module.name}/${file}`)),

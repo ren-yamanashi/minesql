@@ -85,4 +85,23 @@ describe("relations", () => {
     // THEN
     expect(() => relations(flowchart, fqnOf, "v_x")).toThrow("one inside the other");
   });
+
+  it("leaves out an arrow from an element to itself, keeping the others", () => {
+    // GIVEN: input(Flowchart)
+    const flowchart: Flowchart = {
+      direction: "TB",
+      vertices: [],
+      edges: [
+        { from: "a", to: "a", label: "前後を指す" },
+        { from: "a", to: "b", label: "持つ" },
+      ],
+      subgraphs: [],
+    };
+
+    // WHEN
+    const result = relations(flowchart, fqnOf, "v_x");
+
+    // THEN
+    expect(result.map((relation) => relation.id)).toEqual(["s.a -> s.b"]);
+  });
 });

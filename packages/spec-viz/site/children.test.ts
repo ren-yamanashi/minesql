@@ -95,6 +95,56 @@ describe("childPages", () => {
     ]);
   });
 
+  it("makes a page without a drawing to link after of a document that draws the inside of a part, under the module's page", () => {
+    // GIVEN
+    const storage = {
+      ...module,
+      moreFlowcharts: [{ title: "バッファ", flowchart: {}, document: "002_conn/part/buffer.md", part: "バッファ" }],
+    } as unknown as ModuleSpec;
+
+    // WHEN
+    const result = childPages(
+      [storage],
+      texts({ buffer: { document: "part/buffer.md", title: "バッファ" } }),
+      documents,
+    );
+
+    // THEN
+    expect(result.map(({ path, after, view }) => ({ path, after, view }))).toEqual([
+      { path: "/conn/buffer", after: undefined, view: "conn_2" },
+    ]);
+  });
+
+  it("rejects a drawing to link after for a page the element of a part opens, and its lack under another page", () => {
+    // GIVEN
+    const storage = {
+      ...module,
+      moreFlowcharts: [
+        { title: "バッファ", flowchart: {}, document: "002_conn/part/buffer.md", part: "バッファ" },
+        { title: "TLS", flowchart: {}, document: "002_conn/tls.md", part: "TLS" },
+      ],
+    } as unknown as ModuleSpec;
+    const all = {
+      conn: page({
+        buffer: { document: "part/buffer.md", title: "バッファ", after: "a" },
+        auth: { document: "auth.md", title: "認証", after: "a" },
+      }),
+      "conn/auth": page({ tls: { document: "tls.md", title: "TLS" } }),
+    };
+
+    // WHEN
+    const run = () => childPages([storage], all, documents);
+
+    // THEN
+    expect(run).toThrow(
+      [
+        "the texts do not match the specification:",
+        "conn children buffer: the element of the part on the module's diagram opens the page, not a link after a drawing",
+        "conn/auth children tls: after is missing",
+      ].join("\n"),
+    );
+  });
+
   it("rejects listing every mismatch: a document not of the module, a document another page shows, a path another page takes, the drawing to link after, and texts of no page", () => {
     // GIVEN
     const all = {

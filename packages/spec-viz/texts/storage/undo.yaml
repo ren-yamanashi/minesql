@@ -1,0 +1,111 @@
+# The page of the part undo ログと MVCC under the storage engine's page. The elements this file does not give are drawn
+# with the texts of texts/storage.yaml.
+elements:
+  server.engine.ud.rs: undo テーブルスペースの中で undo ログを束ねる単位
+  server.engine.ud.sl: ロールバックセグメントの中で、1 つの undo ログの先頭ページを指す枠
+  server.engine.ud.ul: 1 つのトランザクションの変更前の値を並べたもの
+  server.engine.ud.ur: 行 1 つへの 1 つの変更の、変更前の値の記録
+  server.engine.ud.hl: コミット済みでまだパージしていない更新 undo ログを、コミットの順につないだリスト
+  server.engine.ud.rv: Consistent Read で見える変更の範囲を決める記録
+  server.engine.ud.pg: コーディネーターのスレッドとワーカーのスレッドで、古い版を消す背景処理
+  ext_bt2: ""
+relations:
+  server.engine.ud.rs -> server.engine.ud.sl: スロットを持つ
+  server.engine.ud.sl -> server.engine.ud.ul: 先頭ページを指す
+  server.engine.ud.ul -> server.engine.ud.ur: レコードを並べる
+  server.engine.ud.rs -> server.engine.ud.hl: base node を持つ
+  server.engine.ud.hl -> server.engine.ud.ul: 更新 undo ログをつなぐ
+  server.engine.ud.pg -> server.engine.ud.hl: 古い順に読む
+  server.engine.ud.pg -> server.engine.ud.rv: 最も古いものを写す
+  ext_bt2 -> server.engine.ud.ur: ロールバックポインタで指す
+  server.engine.tx -> server.engine.ud.rv: 最初の Consistent Read で作る
+layouts:
+  011_storage/006_undo/undo_log.md#1:
+    title: ロールバックセグメントのヘッダー
+    fields:
+      大きさの上限: ロールバックセグメントが使えるページ数の上限 (0xFFFFFFFE を書く)
+      History List のページ数: History List につないだ undo ログが使うページの数
+      History List: base node (長さの欄は History List の undo ログの数)
+      segment header: ヘッダーのページを持つ segment
+      undo スロット: 各 undo ログの先頭ページのページ番号 (空きは 0xFFFFFFFF)
+      最大のトランザクション番号: History List に入れた最大のトランザクション番号 (作ったときは 0)
+    opens:
+      segment header: 011_storage/002_page/tablespace_page.md#4
+  011_storage/006_undo/undo_log.md#2:
+    title: undo ページのヘッダー
+    fields:
+      種類: undo ログの種類 (挿入 1、更新 2)
+      最新のログの開始位置: このページで最新の undo ログのレコードが始まる位置
+      空きの位置: このページの最初の空きのバイトの位置
+      ページのリストの node: undo ログのページをつなぐリストの node
+  011_storage/006_undo/undo_log.md#3:
+    title: undo ログの segment のヘッダー
+    fields:
+      状態: 進行中 1、取っておく 2、解放する 3、パージを待つ 4
+      最後の undo ログヘッダー: このページの最後の undo ログヘッダーの位置 (なければ 0)
+      segment header: undo ログが使う segment
+      ページのリスト: base node (undo ログのページのリスト)
+    opens:
+      segment header: 011_storage/002_page/tablespace_page.md#4
+  011_storage/006_undo/undo_log.md#4:
+    title: undo ログヘッダー
+    fields:
+      トランザクション ID: undo ログを持つトランザクションの ID
+      トランザクション番号: History List に入れるときに書く
+      削除マークを含むかの印: パージで処理する undo ログレコードを含みうるなら 1
+      最初のレコードの位置: このログの最初の undo ログレコードの位置
+      フラグ: XA と GTID の欄があるかの印
+      DDL の印: DDL のトランザクションなら 1
+      テーブル ID: 古い形式の欄 (使わない)
+      次の undo ログヘッダー: 同じページの次のヘッダーの位置 (なければ 0)
+      前の undo ログヘッダー: 同じページの前のヘッダーの位置 (なければ 0)
+      History List の node: History List につなぐ node
+  011_storage/006_undo/undo_log.md#5:
+    title: 挿入の undo ログレコード
+    fields:
+      次のレコードの位置: 同じページの次の undo ログレコードの先頭の位置
+      型: "11"
+      undo ログレコードの番号: ""
+      テーブル ID: 行を挿入したテーブル
+      主キーのカラムの長さ: 主キーのカラムごとに置く
+      主キーのカラムの値: 主キーのカラムごとに置く
+      このレコードの先頭の位置: このレコードの「次のレコードの位置」の欄の位置
+  011_storage/006_undo/undo_log.md#6:
+    title: 更新と削除マークの undo ログレコード
+    fields:
+      次のレコードの位置: 同じページの次の undo ログレコードの先頭の位置
+      型: 種類 (12〜14) に、更新の情報 × 16 と 0x40 を OR した値
+      付加の印: 0 (型に 0x40 が立つときだけ置く)
+      undo ログレコードの番号: ""
+      テーブル ID: 行を変えたテーブル
+      情報ビット: 変える前のレコードの情報ビット
+      トランザクション ID: 変える前のレコードのトランザクション ID
+      ロールバックポインタ: 変える前のレコードのロールバックポインタ
+      主キーのカラムの長さと値: 挿入の undo ログレコードと同じ並び
+      更新したフィールドの数: 削除マークでは置かない
+      フィールドの位置、長さ、変える前の値: 更新したフィールドごとに置く (削除マークでは置かない)
+      キーのカラムの部分の長さ: 下の部分のバイト数 (この 2 バイトを含む、キーのカラムを残すときだけ置く)
+      カラムの位置、長さ、変える前の値: どれかのインデックスのキーに含まれるカラムごとに置く (キーのカラムを残すときだけ置く)
+      このレコードの先頭の位置: このレコードの「次のレコードの位置」の欄の位置
+    opens:
+      主キーのカラムの長さと値: 011_storage/006_undo/undo_log.md#5
+flows:
+  011_storage/006_undo/undo_log.md#Consistent Read: Consistent Read
+  011_storage/006_undo/undo_log.md#パージ: パージ
+sequences:
+  011_storage/006_undo/undo_log.md#行の変更: 行の変更
+coverage:
+  finished: []
+  sections:
+    011_storage/006_undo/undo_log.md#構成要素:
+      drawn:
+        - storage_8
+    011_storage/006_undo/undo_log.md#行の変更:
+      drawn:
+        - 011_storage/006_undo/undo_log.md#行の変更
+    011_storage/006_undo/undo_log.md#Consistent Read:
+      drawn:
+        - 011_storage/006_undo/undo_log.md#Consistent Read
+    011_storage/006_undo/undo_log.md#パージ 2:
+      drawn:
+        - 011_storage/006_undo/undo_log.md#パージ

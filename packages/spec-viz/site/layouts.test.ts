@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { TableTexts } from "../c4/texts.ts";
 import type { TableGroup } from "../extract/module-tables.ts";
-import { generatedTableTexts, generatedUndrawn, type LayoutGroup, pageLayouts } from "./layouts.ts";
+import {
+  generatedTableTexts,
+  generatedUndrawn,
+  type LayoutGroup,
+  type LayoutTable,
+  pageLayouts,
+  withTablePages,
+} from "./layouts.ts";
 
 const groups: TableGroup[] = [
   {
@@ -127,7 +134,6 @@ describe("pageLayouts", () => {
         "storage layouts: z.md#1 is not in the specification",
         "storage p.md#1: no text for 本体",
         "storage p.md#1: 余分 is not in the specification",
-        "storage p.md#1: 本体 opens x.md#1, which the page does not have",
         "storage p.md#1: opens 余分2, which is not in the specification",
         "storage layouts: no texts for u.md#1",
       ].join("\n"),
@@ -182,5 +188,55 @@ describe("pageLayouts", () => {
 
     // THEN
     expect(result[0]?.tables[0]?.fields[1]?.opens).toBeUndefined();
+  });
+});
+
+describe("withTablePages", () => {
+  const table = (id: string, opens?: string): LayoutTable => ({
+    id,
+    title: id,
+    fields: [{ name: "欄", size: "4", meaning: "", ...(opens === undefined ? {} : { opens }) }],
+  });
+
+  it("gives a field that opens a table of another page the path of that page, and leaves a field opening its own page's table", () => {
+    // GIVEN: input({ path, layouts }[])
+    const pages = [
+      { path: "/storage/btree", layouts: [{ tables: [table("b.md#1", "p.md#6"), table("b.md#2", "b.md#1")] }] },
+      { path: "/storage/page", layouts: [{ tables: [table("p.md#6")] }] },
+      { path: "/" },
+    ];
+
+    // WHEN
+    const result = withTablePages(pages);
+
+    // THEN
+    const [first, second] = result[0]?.layouts?.[0]?.tables ?? [];
+    expect(first?.fields[0]).toEqual({
+      name: "欄",
+      size: "4",
+      meaning: "",
+      opens: "p.md#6",
+      opensPage: "/storage/page",
+    });
+    expect(second?.fields[0]).toEqual({ name: "欄", size: "4", meaning: "", opens: "b.md#1" });
+    expect(result.slice(1)).toEqual(pages.slice(1));
+  });
+
+  it("throws listing every field that opens a table no page has", () => {
+    // GIVEN: input({ path, layouts }[])
+    const pages = [
+      { path: "/storage/btree", layouts: [{ tables: [table("b.md#1", "x.md#1")] }] },
+      { path: "/storage/undo", layouts: [{ tables: [table("u.md#1", "y.md#2")] }] },
+    ];
+
+    // WHEN
+    // THEN
+    expect(() => withTablePages(pages)).toThrow(
+      [
+        "the byte tables open tables that no page has:",
+        "/storage/btree b.md#1: 欄 opens x.md#1, which no page has",
+        "/storage/undo u.md#1: 欄 opens y.md#2, which no page has",
+      ].join("\n"),
+    );
   });
 });

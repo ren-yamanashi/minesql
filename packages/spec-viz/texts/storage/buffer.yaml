@@ -1,0 +1,41 @@
+# The page of the part バッファプール under the storage engine's page. The elements this file does not give are drawn
+# with the texts of texts/storage.yaml.
+elements:
+  server.engine.bp.blk: ページ 1 枚分のメモリの枠 (起動時にバッファプールの大きさ分を確保し、終了まで持つ)
+  server.engine.bp.cnt: バッファプールにあるページの数を、インデックス ID ごとに数えた値
+  server.engine.bp.free: ページが入っていないブロックの並び
+  server.engine.bp.lru: ページが入っているブロックを、使われた順に並べたリスト
+  server.engine.bp.fl: ダーティーページのブロックを、最初の変更の LSN のおおよその順に並べたリスト (先頭が新しく、末尾が古い)
+  server.engine.bp.ph: ページ ID からブロックを引く表 (どのページがバッファプールに入っているかの対応)
+  server.engine.bp.pc: ダーティーページを背景で書き出すスレッド
+  server.engine.bp.dw: ページの写しを書く専用のファイルと、メモリ上のまとめ書きのバッチ
+  server.session.optimizer: ステートメントの実行計画を立てる
+  ext_ts: ""
+relations:
+  server.engine.bp.cnt -> server.engine.bp.blk: ページの出入りで数える
+  server.engine.bp.free -> server.engine.bp.blk: 空のブロックを並べる
+  server.engine.bp.lru -> server.engine.bp.blk: ページが入ったブロックを並べる
+  server.engine.bp.fl -> server.engine.bp.blk: ダーティーページのブロックを並べる
+  server.engine.bp.ph -> server.engine.bp.blk: ページ ID から引く
+  server.engine.bp.pc -> server.engine.bp.lru: 末尾から書き出す
+  server.engine.bp.pc -> server.engine.bp.fl: 末尾から書き出す
+  server.engine.bp.pc -> server.engine.bp.dw: 写しを通す
+  server.engine.bt -> server.engine.bp.ph: ページ ID でページを要求する
+  server.session.optimizer -> server.engine.bp.cnt: インデックスのページ数を読む
+  server.engine.rd -> server.engine.bp.fl: 末尾の LSN をチェックポイントに使う
+  server.engine.bp.dw -> ext_ts: 写しを書いてからページを書く
+flows:
+  011_storage/003_buffer/buffer_pool.md#ページの要求: ページの要求
+  011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周: ページクリーナーの 1 周
+coverage:
+  finished: []
+  sections:
+    011_storage/003_buffer/buffer_pool.md#構成要素:
+      drawn:
+        - storage_5
+    011_storage/003_buffer/buffer_pool.md#ページの要求:
+      drawn:
+        - 011_storage/003_buffer/buffer_pool.md#ページの要求
+    011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周:
+      drawn:
+        - 011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周

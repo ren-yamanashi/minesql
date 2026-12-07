@@ -53,6 +53,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 ### Diagrams drawn from the text of the specification
 
 - A section that has only text is drawn by a diagram kept in `models/<module>/<name>.md`. The page shows it under the title of that section, in the same order as the diagrams read from the specification, and does not tell the two apart.
+- A model may be kept in a directory under the module's (`models/storage/buffer/<name>.md` for a part of the storage engine). It is still a model of the module, named by its path under `models/` (`storage/buffer/lru.md`) in the texts, and the page of the document of the first section of its `from` draws it.
 - The file has front matter with `from`, the IDs of the sections whose text the diagram is drawn from (`<document path>#<heading>`), and exactly one code block: a mermaid block of a class diagram, a sequence diagram, a flowchart or a state diagram, a yaml block of a drawing of links or of ranges, or an ebnf block of grammar rules (below).
 
   ````md
@@ -285,12 +286,12 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - A module's page shows its first document. `children` in a page's texts makes another document of the module a page of its own under that page, and a child page may have children of its own. `document` is relative to the directory of the document of the page above (the module's directory for a module's page), so that it may name a document of `reference/` or of a part of the storage engine.
 
   ```yaml
-  # texts/storage.yaml: the page /storage/buffer, with its texts in texts/storage/buffer.yaml
+  # texts/connection.yaml: the page /connection/authentication, with its texts in texts/connection/authentication.yaml
   children:
-    buffer:
-      document: 003_buffer/buffer_pool.md
-      title: バッファプール
-      after: 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
+    authentication:
+      document: authentication.md
+      title: 認証
+      after: 002_connection/connection_handler.md#接続とセッションの状態遷移
   # texts/storage/buffer.yaml: the page /storage/buffer/reference/buffer-pool-spec, with its texts in
   # texts/storage/buffer/reference/buffer-pool-spec.yaml
   children:
@@ -301,8 +302,37 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - The page above links to a child page after the drawing `after` names, and to a child page of a document of `reference/` (which has no `after`) at its end, before the references. A child page draws the diagram of its document's parts at its top, and none when the document has none. `models/` and `coverage` work on a child page as on a module's page.
 - The breadcrumbs lead from the overview down to the page, and the sidebar lists the child pages of the page shown and of the pages above it.
-- The build fails when a document of `children` is not under the module's directory or is shown by another page, when two pages take the same path, when a reference document has `after` or another document has none, when texts that name `children` are of no page, and when a file under `texts/<module>/` is the texts of no child page.
+- The build fails when a document of `children` is not under the module's directory or is shown by another page, when two pages take the same path, when a reference document has `after` or another document has none (but the page of a part, below), when texts that name `children` are of no page, and when a file under `texts/<module>/` is the texts of no child page.
 - `compare` in `texts/` lays a section out in two columns, under its items that start with the titles of the columns (`MySQL での仕様` and `MineSQL 特有の仕様` unless `columns` says), or as `rows` says. It leaves out the parts `coverage` reads as shown by the drawings and the items shown below a drawing. With `element`, the section is shown below the page's diagram when the reader chooses that element.
+
+### Pages of the parts of the storage engine
+
+- Each part of the storage engine (a directory of `011_storage/` its README lists) has a page under `/storage` for its document (the one outside `reference/`). The page draws the diagram of the 構成要素 section of its document at its top, as the inside of the part: the subgraph named after the part (or after the storage engine) is the part, and the vertices inside it are its parts.
+- The element of a part opens its page, on the diagrams of `/storage` and of the other parts, so that such a child has no `after`. The build fails when it has one.
+
+  ```yaml
+  # texts/storage.yaml: the page /storage/buffer, with its texts in texts/storage/buffer.yaml
+  children:
+    buffer:
+      document: 003_buffer/buffer_pool.md
+      title: バッファプール
+  ```
+
+- `texts/storage/<part>.yaml` has what a module's texts have: the descriptions of the elements of its diagram and the titles of its relations (those `texts/storage.yaml` gives may be left out), the titles of the diagrams of its document (`flows`, `sequences`, `layouts` …), `coverage`, and `children` for its `reference/` documents. Its models are kept in `models/storage/<part>/`.
+- A child page draws its drawings without the headings of the parts that `/storage` groups them under.
+- `/storage` draws its main flow (`mainFlow` in `texts/storage.yaml`) though that is a diagram of the document of a part (`001_boundary/storage_boundary.md`): a page whose `mainFlow` names a diagram of the document of a page below it draws the diagram in place of that page.
+- What LikeC4 cannot draw of a diagram of the specification is drawn apart or left out:
+  - A vertex named after an element that holds the module (`サーバー (DDL の SQL コマンド)`), or after a module that holds another module the diagram draws (`内部セッション` beside `エグゼキュータ`), is an element of its own: LikeC4 has no relation between an element and one inside it, and draws a module around the modules inside it, leaving out its own relations.
+  - An arrow from an element to itself is left out, with a warning of the build.
+- A field opens a table of another page only as `opens` in `layouts` says (a field named after a table opens it only on its own page). The field moves to that page and opens the table there. The build fails when no page has the table.
+
+  ```yaml
+  # texts/storage/btree.yaml: ファイルヘッダー of ページの配置 opens ヘッダー on /storage/page
+  layouts:
+    011_storage/004_btree/btree.md#1:
+      opens:
+        ファイルヘッダー: 011_storage/002_page/tablespace_page.md#6
+  ```
 
 ### Pages of the documents across the specification
 

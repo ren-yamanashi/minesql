@@ -10,7 +10,8 @@ export interface ChildTexts {
   title: string;
   /**
    * The id of the drawing of the page above after which that page links to this one; none for a document of a
-   * `reference/` directory, linked to at the end of that page.
+   * `reference/` directory, linked to at the end of that page, and for a document that draws the inside of a part of
+   * the module, which the element of the part opens.
    */
   after?: string;
 }

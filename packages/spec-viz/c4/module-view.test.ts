@@ -345,4 +345,91 @@ describe("buildModuleView", () => {
       ["server.conn.c.n", "server.session"],
     ]);
   });
+
+  it("scopes a diagram of the inside of a part to the part, drawing the subgraph named after the part or the module as the part", () => {
+    // GIVEN: input(ModuleSpec)
+    const inside = (title: string, boundary: string): NonNullable<ModuleSpec["moreFlowcharts"]>[number] => ({
+      title,
+      flowchart: {
+        direction: "LR",
+        vertices: [box("X", "行")],
+        edges: [],
+        subgraphs: [{ id: "b", label: boundary, members: ["X"] }],
+      },
+      parts: [{ name: "行", description: "値を持つ" }],
+      part: "ストア",
+    });
+    const input: ModuleSpec = {
+      ...withParts(dictionary, [{ name: "ストア", description: "保存する" }], {
+        direction: "TB",
+        vertices: [box("S", "ストア")],
+        edges: [],
+        subgraphs: [],
+      }),
+      moreFlowcharts: [inside("ストアの中", "ストア"), inside("サーバーから見たストア", "データディクショナリ")],
+    };
+
+    // WHEN
+    const result = buildModuleView(input, context());
+
+    // THEN
+    expect(result.moreViews.map((view) => [view.id, view.of, view.page, fqns(view.include)])).toEqual([
+      ["dictionary_2", "server.dict.s", "dictionary", ["server.dict", "server.dict.s", "server.dict.s.x"]],
+      ["dictionary_3", "server.dict.s", "dictionary", ["server.dict", "server.dict.s", "server.dict.s.x"]],
+    ]);
+  });
+
+  it("throws when a diagram of the inside of a part names a part no diagram of the module draws", () => {
+    // GIVEN: input(ModuleSpec)
+    const input: ModuleSpec = {
+      ...withParts(dictionary, [{ name: "ストア", description: "保存する" }], {
+        direction: "TB",
+        vertices: [box("S", "ストア")],
+        edges: [],
+        subgraphs: [],
+      }),
+      moreFlowcharts: [
+        {
+          title: "キャッシュ",
+          flowchart: { direction: "LR", vertices: [], edges: [], subgraphs: [] },
+          part: "キャッシュ",
+        },
+      ],
+    };
+
+    // WHEN
+    const run = () => buildModuleView(input, context());
+
+    // THEN
+    expect(run).toThrow("dictionary: the part キャッシュ is in no diagram of the module before it");
+  });
+
+  it("draws apart a vertex named after a module holding another module the diagram draws, or after an element holding the module", () => {
+    // GIVEN: input(ModuleSpec)
+    const input: ModuleSpec = withParts(dictionary, [{ name: "ストア", description: "保存する" }], {
+      direction: "LR",
+      vertices: [
+        box("S", "ストア"),
+        box("P", "SQL パーサー"),
+        box("I", "内部セッション"),
+        box("V", "サーバー (DDL の SQL コマンド)"),
+      ],
+      edges: [
+        { from: "P", to: "S", label: "読む" },
+        { from: "I", to: "S", label: "開く" },
+        { from: "V", to: "S", label: "作る" },
+      ],
+      subgraphs: [],
+    });
+
+    // WHEN
+    const result = buildModuleView(input, context());
+
+    // THEN
+    expect(result.relations.map((relation) => [relation.source, relation.target])).toEqual([
+      ["server.session.parser", "server.dict.s"],
+      ["ext_i", "server.dict.s"],
+      ["ext_v", "server.dict.s"],
+    ]);
+  });
 });
