@@ -1,0 +1,223 @@
+/*
+ * The band diagrams of models/ (src/band/band-figure.tsx): cells on a grid whose columns are units, with marks over
+ * and under them, lines between them, and values on them. A grid wider than the page scrolls in its figure.
+ */
+.band-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.band-above {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.band-above ul {
+  padding-left: 1.25rem;
+}
+
+.band-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.band-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.band-legend-title {
+  color: var(--text-secondary);
+}
+
+.band-figure {
+  margin: 0.75rem 0 0;
+  overflow-x: auto;
+}
+
+.band-grid {
+  display: grid;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+/* A unit of bytes, bits, characters or pages is as narrow as a byte of the bands of the byte tables at the least. */
+.band-grid-byte,
+.band-grid-bit,
+.band-grid-char,
+.band-grid-page {
+  min-width: calc(var(--band-units) * var(--byte-min-width));
+}
+
+/* A cell of things (columns of a key, records) is as wide as a few words, not the whole line. */
+.band-grid-item {
+  width: min(100%, calc(var(--band-units) * 11rem));
+  min-width: calc(var(--band-units) * 6.5rem);
+}
+
+.band-grid-fraction {
+  min-width: 20rem;
+}
+
+.band-name {
+  min-width: 0;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.band-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  margin: 0.0625rem;
+  padding: 0.375rem 0.5rem;
+  border: 0.0625rem solid var(--line-idle);
+  border-radius: 0.375rem;
+  background: var(--accent-tint-12);
+  color: var(--text);
+}
+
+.band-shaded {
+  background: var(--accent-tint-20);
+}
+
+.band-kind-1 {
+  background: var(--band-kind-1);
+}
+
+.band-kind-2 {
+  background: var(--band-kind-2);
+}
+
+.band-kind-3 {
+  background: var(--band-kind-3);
+}
+
+.band-kind-4 {
+  background: var(--band-kind-4);
+}
+
+.band-kind-5 {
+  background: var(--band-kind-5);
+}
+
+.band-kind-6 {
+  background: var(--band-kind-6);
+}
+
+/* A cell drawn pale: no fill, and its words in the muted color. */
+.band-pale {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.band-dashed {
+  border-style: dashed;
+}
+
+/* A cell an example lights: edged inside as well, besides its mark. */
+.band-lit {
+  box-shadow: inset 0 0 0 0.125rem var(--accent-edge);
+}
+
+.band-text-size {
+  background-image: repeating-linear-gradient(135deg, var(--stripe) 0 0.375rem, transparent 0.375rem 0.75rem);
+}
+
+/* A cell cut at the end of a line: the cut edges are dashed and square. */
+.band-continues {
+  border-right: 0.125rem dashed var(--accent-edge);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.band-continued {
+  border-left: 0.125rem dashed var(--accent-edge);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.band-shrunk::after {
+  position: absolute;
+  top: 50%;
+  right: 20%;
+  color: var(--accent-text);
+  content: "≈";
+  font-size: 1.75rem;
+  line-height: 0;
+}
+
+.band-cell-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+}
+
+.band-cell-name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.band-offset,
+.band-size {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+
+.band-offset {
+  flex-basis: 100%;
+}
+
+.band-kind-name {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.band-mark {
+  font-weight: 700;
+}
+
+.band-repeat {
+  position: absolute;
+  top: 0.125rem;
+  right: 0.375rem;
+  color: var(--accent-text);
+}
+
+/* The values of the units of a cell, one under each unit's column (the cell's padding is taken back). */
+.band-values {
+  display: grid;
+  grid-template-columns: repeat(var(--values), minmax(0, 1fr));
+  margin: 0.375rem -0.5rem -0.375rem;
+  border-top: 0.0625rem solid var(--line-idle);
+}
+
+.band-value {
+  padding: 0.125rem 0;
+  font-family: var(--font-mono);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.band-values .band-value + .band-value {
+  border-left: 0.0625rem solid var(--line-idle);
+}
+
+.band-value-whole {
+  margin-top: 0.25rem;
+  text-align: start;
+}

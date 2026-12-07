@@ -27,6 +27,7 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
       ...of(group.links, "links"),
       ...of(group.trees, "tree"),
       ...of(group.scenarios, "scenario"),
+      ...of(group.bands, "band"),
     ]),
     ...of(
       (page.layouts ?? []).flatMap((group) => group.tables),
@@ -38,9 +39,9 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
 
 /**
  * The texts of the parts of the specification the page shows as they are written: the notes below its drawings, the
- * items above its tables, the limits of its interval diagrams, the labels of the lines of its drawings of links, the
- * descriptions of the nodes of its trees, its references, and the items of the sections its class diagrams describe (each one a description of a class, or one its
- * diagrams show, see site/models.ts).
+ * items above its tables and its bands, the limits of its interval diagrams, the labels of the lines of its drawings of
+ * links, the descriptions of the nodes of its trees, its references, and the items of the sections its class diagrams
+ * describe (each one a description of a class, or one its diagrams show, see site/models.ts).
  */
 function shownTexts(page: SitePage, texts: PageTexts | undefined, spec: SpecSections): Set<string> {
   const groups = [...(page.flows ?? []), ...(page.mainFlow ? [page.mainFlow.group] : [])];
@@ -48,6 +49,7 @@ function shownTexts(page: SitePage, texts: PageTexts | undefined, spec: SpecSect
   return new Set([
     ...groups.flatMap((group) => Object.values(group.notes ?? {}).flatMap(noteTexts)),
     ...groups.flatMap((group) => (group.choices ?? []).flatMap((table) => (table.intro ? [table.intro] : []))),
+    ...groups.flatMap((group) => (group.bands ?? []).flatMap((band) => noteTexts(band.above))),
     ...groups.flatMap((group) =>
       (group.intervals ?? []).flatMap((interval) =>
         interval.limits.map(({ name, description }) => `${name}: ${description}`),

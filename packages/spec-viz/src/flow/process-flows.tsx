@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import texts from "virtual:ui-texts";
 import type { MainFlow, PageFlowGroup, PageNote } from "../../site/flows.ts";
 import type { LayoutGroup, LayoutTable } from "../../site/layouts.ts";
+import { BandFigure } from "../band/band-figure.tsx";
 import { ChoiceTable } from "../choice/choice-table.tsx";
 import { IntervalMap } from "../interval/interval-map.tsx";
 import { LinkMap } from "../links/link-map.tsx";
@@ -77,6 +78,7 @@ function Group({ group, tables }: { group: PageFlowGroup; tables: LayoutTable[] 
       at: scenarios.at,
       node: <ScenarioPlayer scenarios={scenarios} />,
     })),
+    ...(group.bands ?? []).map((band) => ({ id: band.id, at: band.at, node: <BandFigure band={band} /> })),
   ]
     .sort((a, b) => a.at - b.at)
     .map(({ id, node }) => {

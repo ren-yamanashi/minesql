@@ -1,13 +1,15 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { type BandModel, parseBandModel } from "./band-model.ts";
 import { loadMermaid } from "./flowchart.ts";
 import { parseMarkdown } from "./markdown.ts";
 
 /**
  * The kinds of diagrams a model can be: a mermaid diagram, as the first word of its source says, a tree
  * (`drawing: tree`), a drawing of the site's own parts, as the one key of its YAML says (`links`: see
- * extract/link-model.ts), or `scenario`: the steps of scenarios in a json block (see scenarios.ts).
+ * extract/link-model.ts; `band`: see extract/band-model.ts), or `scenario`: the steps of scenarios in a json block (see
+ * scenarios.ts).
  */
 export type ModelKind =
   | "classDiagram"
@@ -16,10 +18,11 @@ export type ModelKind =
   | "stateDiagram"
   | "links"
   | "tree"
-  | "scenario";
+  | "scenario"
+  | "band";
 
 /** The kinds of drawings a model writes in YAML. */
-const yamlKinds = ["links"] as const;
+const yamlKinds = ["links", "band"] as const;
 
 /**
  * A diagram the site writes from the text of sections of the specification that have none (`models/<module>/<file>.md`):
@@ -35,6 +38,8 @@ export interface ModelDiagram {
   source: string;
   /** The tags on the nodes of a tree, keyed by the node's id. */
   tags?: Record<string, string[]>;
+  /** The bands of a model of the kind `band`. */
+  band?: BandModel;
 }
 
 /** The models of every module: the Markdown files of each directory of `dir`, by their ids. */
@@ -88,6 +93,10 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
     throw new Error(`models/${id}: not ${kinds}`);
   }
   if (tree && kind !== "flowchart") throw new Error(`models/${id}: a tree is written as a flowchart`);
+  if (kind === "band") {
+    const band = parseBandModel((parse(block.value) as { band: unknown }).band, `models/${id} band`);
+    return { id, module, from: from as string[], kind, source: block.value, band };
+  }
   return {
     id,
     module,

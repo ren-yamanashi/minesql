@@ -1,0 +1,139 @@
+/*
+ * The marks around the cells of the band diagrams (src/band/band-parts.tsx): the positions at the edges of the cells,
+ * the brackets over and under them, the results beside them, and the lines and arcs between them.
+ */
+/* A position at an edge of a cell, written from the edge: it does not widen the units either. */
+.band-edge {
+  width: 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.band-edge-end {
+  justify-self: end;
+  direction: rtl;
+}
+
+/*
+ * A bracket over the cells it marks, its ends turned to them, with its label on the far side; under the cells, the
+ * other way up. A fill is a bar, and a label alone has no line.
+ */
+/*
+ * The label stands out of the grid's sizing (absolute), so that a long label does not widen the units under it: it is
+ * centered on its bracket, and a label longer than the bracket runs on to the right from the bracket's start.
+ */
+.band-bracket {
+  position: relative;
+  min-height: 1.875rem;
+}
+
+.band-bracket-label {
+  position: absolute;
+  top: 0;
+  right: 0.25rem;
+  left: 0.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.band-bracket-line {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.125rem;
+  left: 0.25rem;
+  height: 0.5rem;
+  border: 0.125rem solid var(--accent-edge);
+  border-bottom: 0;
+}
+
+.band-bracket-below .band-bracket-label {
+  top: auto;
+  bottom: 0;
+}
+
+.band-bracket-below .band-bracket-line {
+  top: 0.125rem;
+  bottom: auto;
+  border-top: 0;
+  border-bottom: 0.125rem solid var(--accent-edge);
+}
+
+.band-bracket-fill .band-bracket-line {
+  height: 0.625rem;
+  border: 0;
+  background: var(--accent-edge);
+}
+
+.band-bracket-label-only {
+  min-height: 1.25rem;
+}
+
+.band-row-result {
+  align-self: center;
+  padding-left: 0.75rem;
+  white-space: nowrap;
+}
+
+.band-result {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+.band-result-label {
+  color: var(--text-secondary);
+}
+
+.band-gap {
+  height: 0.75rem;
+}
+
+.band-links {
+  display: block;
+  height: 1.5rem;
+}
+
+.band-links svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.band-links line {
+  stroke: var(--line-idle);
+  stroke-width: 1.5;
+}
+
+/* An arc from a cell to another of its band, under them: a box open at the top, its head at the cell it points to. */
+.band-arcs {
+  position: relative;
+  height: 1rem;
+}
+
+.band-arc {
+  position: absolute;
+  top: 0;
+  height: 0.625rem;
+  border: 0.125rem solid var(--line-idle);
+  border-top: 0;
+  border-radius: 0 0 0.375rem 0.375rem;
+}
+
+.band-arc::after {
+  position: absolute;
+  top: -0.4375rem;
+  right: -0.4375rem;
+  border-right: 0.3125rem solid transparent;
+  border-bottom: 0.4375rem solid var(--line-idle);
+  border-left: 0.3125rem solid transparent;
+  content: "";
+}
+
+.band-arc-back::after {
+  right: auto;
+  left: -0.4375rem;
+}
