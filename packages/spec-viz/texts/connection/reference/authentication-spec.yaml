@@ -4,6 +4,6 @@ coverage:
   finished: []
   sections:
     002_connection/reference/authentication_spec.md#論理モデルの主張とソースの対応:
-      later: true
+      claims: true
     002_connection/reference/authentication_spec.md#authentication.md より:
-      later: true
+      claims: true

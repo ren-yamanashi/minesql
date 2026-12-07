@@ -3,6 +3,7 @@ import { type CSSProperties, useState } from "react";
 import texts from "virtual:ui-texts";
 import { pageHeldDrawings } from "../site/compare.ts";
 import { fill } from "../site/ui-texts.ts";
+import { Claims } from "./claims/claims.tsx";
 import { ChosenDiagram } from "./compare/chosen-diagram.tsx";
 import { PageDiagramsContext } from "./compare/page-diagrams.tsx";
 import { Diagram } from "./diagram/diagram.tsx";
@@ -147,6 +148,7 @@ export function App() {
         )}
         {page.layouts && <ByteLayouts groups={page.layouts} />}
         <PageText path={page.path} />
+        {page.claims && <Claims key={page.path} lists={page.claims} path={page.path} navigate={navigate} />}
         {page.referenceLinks && <ReferencePages links={page.referenceLinks} navigate={navigate} />}
         {page.references && <References lists={page.references} />}
       </main>
