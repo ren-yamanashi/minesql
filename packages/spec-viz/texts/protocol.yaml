@@ -5,6 +5,12 @@ children:
     document: communication_flow.md
     title: X Protocol の通信の流れ
     after: 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
+  reference/message-spec:
+    document: reference/message_spec.md
+    title: X Protocol のメッセージ仕様
+  reference/x-plugin-behavior:
+    document: reference/x_plugin_behavior.md
+    title: X Plugin のメッセージ処理の振る舞い
 flows:
   protocol/proto.md: ".proto ファイルとシリアライズ"
   protocol/interpret-classic.md: メッセージの解釈
@@ -159,15 +165,3 @@ coverage:
         - 001_protocol/x_protocol.md#汎用データ型
     001_protocol/x_protocol.md#参考資料:
       references: true
-    001_protocol/reference/message_spec.md#capability ネゴシエーション:
-      drawn:
-        - 001_protocol/reference/message_spec.md#capability ネゴシエーション
-    001_protocol/reference/message_spec.md#認証 (セッション確立):
-      drawn:
-        - 001_protocol/reference/message_spec.md#認証 (セッション確立)
-    001_protocol/reference/message_spec.md#リザルトセットの構造:
-      drawn:
-        - 001_protocol/reference/message_spec.md#リザルトセットの構造
-    001_protocol/reference/message_spec.md#エラー (Mysqlx.Error):
-      drawn:
-        - 001_protocol/reference/message_spec.md#エラー (Mysqlx.Error)

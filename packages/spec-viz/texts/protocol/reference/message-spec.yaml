@@ -1,0 +1,15 @@
+coverage:
+  finished: []
+  sections:
+    001_protocol/reference/message_spec.md#capability ネゴシエーション:
+      drawn:
+        - 001_protocol/reference/message_spec.md#capability ネゴシエーション
+    001_protocol/reference/message_spec.md#認証 (セッション確立):
+      drawn:
+        - 001_protocol/reference/message_spec.md#認証 (セッション確立)
+    001_protocol/reference/message_spec.md#リザルトセットの構造:
+      drawn:
+        - 001_protocol/reference/message_spec.md#リザルトセットの構造
+    001_protocol/reference/message_spec.md#エラー (Mysqlx.Error):
+      drawn:
+        - 001_protocol/reference/message_spec.md#エラー (Mysqlx.Error)
