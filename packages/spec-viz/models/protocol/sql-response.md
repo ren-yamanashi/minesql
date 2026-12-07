@@ -9,6 +9,7 @@ sequenceDiagram
     participant S as サーバー
     C->>S: SQL 実行リクエスト (StmtExecute)
     opt リザルトセットを返すステートメント
+        Note over C,S: FetchDone までは、リザルトセットを返すステートメントのときだけ送る
         loop カラム数分
             S-->>C: カラム定義 (ColumnMetaData)
         end
@@ -18,14 +19,14 @@ sequenceDiagram
         S-->>C: 取得完了メッセージ (FetchDone)
     end
     opt 警告がある
-        S-->>C: 警告の Notice (まとめて送る)
+        S-->>C: 警告の Notice (警告があるとき、まとめて送る)
     end
     S-->>C: Affected Rows の Notice (ROWS_AFFECTED、常に送る)
     opt 値が 0 より大きい
-        S-->>C: GENERATED_INSERT_ID の Notice
+        S-->>C: GENERATED_INSERT_ID の Notice (値が 0 より大きいとき)
     end
     opt サーバーからのメッセージがある
-        S-->>C: PRODUCED_MESSAGE の Notice
+        S-->>C: PRODUCED_MESSAGE の Notice (サーバーからのメッセージがあるとき)
     end
     S-->>C: 実行完了 (StmtExecuteOk)
 ```

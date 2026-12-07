@@ -5,35 +5,34 @@ from:
 
 ```yaml
 band:
-  unit: bit
+  unit: item
   rows:
     - name: "`flags`"
       cells:
-        - name: AUTO_INCREMENT 0x0100
-          text: カラムが `AUTO_INCREMENT` を持つ
-        - name: MULTIPLE_KEY 0x0080
-          text: カラムが、主キー以外のインデックスの先頭のカラムで、UNIQUE_KEY に当たらない
-        - name: UNIQUE_KEY 0x0040
-          text: カラムが、主キー以外のユニークインデックスの唯一のカラム
-        - name: PRIMARY_KEY 0x0020
-          text: カラムが主キーに含まれる
-        - name: NOT_NULL 0x0010
-          text: カラムが NULL を持てない (MineSQL のカラムは全て当たる)
-        - name: 型ごとのビット 0x0001
-          at: 8
+        - name: "型ごとのビット\n0x0001"
           pale: true
           dashed: true
           text: MineSQL の値の型では立たない
+        - name: "NOT_NULL\n0x0010"
+          text: カラムが NULL を持てない (MineSQL のカラムは全て当たる)
+        - name: "PRIMARY_KEY\n0x0020"
+          text: カラムが主キーに含まれる
+        - name: "UNIQUE_KEY\n0x0040"
+          text: カラムが、主キー以外のユニークインデックスの唯一のカラム
+        - name: "MULTIPLE_KEY\n0x0080"
+          text: カラムが、主キー以外のインデックスの先頭のカラムで、UNIQUE_KEY に当たらない
+        - name: "AUTO_INCREMENT\n0x0100"
+          text: カラムが `AUTO_INCREMENT` を持つ
   examples:
     - name: "`id`"
       lit:
-        - AUTO_INCREMENT 0x0100
-        - PRIMARY_KEY 0x0020
-        - NOT_NULL 0x0010
+        - "NOT_NULL\n0x0010"
+        - "PRIMARY_KEY\n0x0020"
+        - "AUTO_INCREMENT\n0x0100"
       result: "0x0130"
     - name: "`name`"
       lit:
-        - MULTIPLE_KEY 0x0080
-        - NOT_NULL 0x0010
+        - "NOT_NULL\n0x0010"
+        - "MULTIPLE_KEY\n0x0080"
       result: "0x0090"
 ```

@@ -1,19 +1,29 @@
 relation: client <-> server.conn
-purpose: クライアントとコネクションハンドラーが交わすメッセージの規約。受け手はフレームの先頭の種別を見てメッセージの読み方を決める。接続直後の手順がパケットの形式で決まっていないので、クライアントは要るメッセージだけを、レスポンスを待たずに送れる
+purpose: クライアントとコネクションハンドラーが、フレームに入れた protobuf のメッセージを送り合う規約。受け手はフレームの先頭の種別でメッセージの読み方を決める。接続直後の手順で決まっているのは、サーバーが ServerHello の Notice を送ることだけで、クライアントは要るメッセージだけを送る。レスポンスの最後に来るメッセージがリクエストごとに決まっているので、レスポンスを待たずに次のリクエストを送れる
 why:
   heading: Why X Protocol
   features: 001_protocol/x_protocol.md#主な特徴
-  # The names of the differences only: each is drawn below as classic protocol beside X Protocol (compare in
-  # texts/protocol.yaml).
+  # Each difference in the words of its subsection; each is drawn below as classic protocol beside X Protocol
+  # (compare in texts/protocol.yaml).
   comparison:
     section: 001_protocol/x_protocol.md#classic protocol (Client/Server プロトコル) との違い
-    columns: [classic protocol との違い]
+    columns: [classic protocol との違い, classic protocol, X Protocol]
     rows:
-      メッセージの解釈: []
-      リクエストとレスポンスの対応付け: []
-      capability の表現: []
-      サーバー起点の通知: []
-      接続直後の手順: []
+      メッセージの解釈:
+        - 同じレスポンスのバイト列でも、直前に送ったコマンドによって意味が変わる
+        - メッセージ先頭の種別を見れば読み方が分かる
+      リクエストとレスポンスの対応付け:
+        - レスポンスを受け取ってから次のコマンドを送る前提で設計されている
+        - レスポンスを待たずに次のリクエストを送っても、返ってきたレスポンスをリクエストごとに区切れる
+      capability の表現:
+        - 32 個のオン / オフのビット
+        - 「名前と値」のセット
+      サーバー起点の通知:
+        - サーバーが自分からメッセージを送るのは接続直後のハンドシェイクだけ
+        - サーバーから任意のタイミングで通知 (Notice) を送れる
+      接続直後の手順:
+        - ハンドシェイクパケットの中で capability の交換と認証を一続きに行う
+        - 決められている手順は、サーバーが接続直後に `ServerHello` の Notice を送ることだけ
 journey:
   heading: Where it sits
   map: The line of the protocol in Overview. Click it to move to Overview.
@@ -64,10 +74,9 @@ details:
   heading: Details
   sections:
     - section: 001_protocol/communication_flow.md#SQL 実行の流れ
-      messages:
-        ColumnMetaData: 001_protocol/communication_flow.md#カラム定義の値
-        Row: 001_protocol/communication_flow.md#行データの値
-        ROWS_AFFECTED: 001_protocol/communication_flow.md#実行ステータスの Notice の値
+    - section: 001_protocol/communication_flow.md#カラム定義の値
+    - section: 001_protocol/communication_flow.md#行データの値
+    - section: 001_protocol/communication_flow.md#実行ステータスの Notice の値
     - section: 001_protocol/communication_flow.md#メッセージのやり取りの規則
   classes:
     heading: メッセージの構造

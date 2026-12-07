@@ -7,20 +7,20 @@ children:
     after: 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
 flows:
   protocol/proto.md: ".proto ファイルとシリアライズ"
-  protocol/interpret-classic.md: ""
-  protocol/interpret-x.md: ""
+  protocol/interpret-classic.md: メッセージの解釈
+  protocol/interpret-x.md: メッセージの解釈
 sequences:
-  protocol/request-classic.md: ""
-  protocol/request-x.md: ""
-  protocol/notice-classic.md: ""
-  protocol/notice-x.md: ""
-  protocol/start-classic.md: ""
-  protocol/start-x.md: ""
+  protocol/request-classic.md: リクエストとレスポンスの対応付け
+  protocol/request-x.md: リクエストとレスポンスの対応付け
+  protocol/notice-classic.md: サーバー起点の通知
+  protocol/notice-x.md: サーバー起点の通知
+  protocol/start-classic.md: 接続直後の手順
+  protocol/start-x.md: 接続直後の手順
 trees:
   protocol/capability-classic.md:
-    title: ""
+    title: capability の表現
   protocol/capability-x.md:
-    title: ""
+    title: capability の表現
 # The five differences from classic protocol, each laid out as a drawing of classic protocol beside one of X Protocol.
 compare:
   001_protocol/x_protocol.md#メッセージの解釈:
@@ -37,13 +37,16 @@ compare:
           - drawing: protocol/request-classic.md
         right:
           - drawing: protocol/request-x.md
+          - item: レスポンスを待たずに次のリクエストを送れるので
   001_protocol/x_protocol.md#capability の表現:
     columns: [classic protocol, X Protocol]
     rows:
       - left:
           - drawing: protocol/capability-classic.md
+          - item: 32 個はほぼ使い切っていて
         right:
           - drawing: protocol/capability-x.md
+          - item: 値には数値、文字列
   001_protocol/x_protocol.md#サーバー起点の通知:
     columns: [classic protocol, X Protocol]
     rows:
@@ -56,8 +59,11 @@ compare:
     rows:
       - left:
           - drawing: protocol/start-classic.md
+          - item: どのクライアントも同じ手順を踏み
         right:
           - drawing: protocol/start-x.md
+          - item: 新しい手順を足すときも
+# A cell of compare does not draw the notes of its drawing, so the items below a drawing there are cells of their own.
 notes:
   protocol/proto.md:
     - MySQL の X Protocol は
@@ -65,16 +71,6 @@ notes:
     - Protocol Buffers (protobuf) は
     - JSON や XML と同じく
     - バイナリ形式なので
-  protocol/request-x.md:
-    - レスポンスを待たずに次のリクエストを送れるので
-  protocol/capability-classic.md:
-    - 32 個はほぼ使い切っていて
-  protocol/capability-x.md:
-    - 値には数値、文字列
-  protocol/start-classic.md:
-    - どのクライアントも同じ手順を踏み
-  protocol/start-x.md:
-    - 新しい手順を足すときも
 coverage:
   finished:
     - 001_protocol/x_protocol.md

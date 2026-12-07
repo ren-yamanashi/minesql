@@ -14,8 +14,8 @@ matrices:
     values: {}
     marks: {}
 bands:
-  protocol/flags.md: "`flags` のビット"
-  protocol/row-example.md: "`Row` のペイロードの例"
+  protocol/flags.md: flags のビット
+  protocol/row-example.md: Row のペイロードの例
 coverage:
   sections:
     001_protocol/communication_flow.md#全体像:
