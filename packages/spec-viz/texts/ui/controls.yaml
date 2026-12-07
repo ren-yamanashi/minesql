@@ -60,9 +60,7 @@ layouts:
   size: "Size {size}"
   separator: ", "
 chrome:
-  overview: 全体像
-  overviewHint: Hover over an element to see its description. Click a module to move to its diagram.
-  chooseHint: Hover over an element to see its description. Click an element to see its specification below the diagram.
+  overview: Overview
   diagram: "Diagram of {title}"
   pages: Pages
   modules: Modules

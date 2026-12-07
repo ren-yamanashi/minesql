@@ -13,15 +13,6 @@
   margin-bottom: 12px;
 }
 
-.page-head-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  min-width: 0;
-  margin-left: auto;
-}
-
 .breadcrumb {
   color: var(--text-muted);
   font-size: 13px;
@@ -62,6 +53,9 @@
 .diagram-card,
 .more-diagram-card {
   position: relative;
+  /* The shape the views are oriented for (cardAspect in plugins/spec-model.ts), narrower than the page so that the
+     page can be scrolled with the pointer beside the diagram. */
+  max-width: calc(var(--diagram-card-height) * 1158 / 760);
   height: var(--diagram-card-height);
   min-height: var(--diagram-card-min-height);
   overflow: hidden;
@@ -99,15 +93,8 @@
   display: none;
 }
 
-.diagram-hint {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
 /* What the page wants the reader to understand, read before the diagram. */
 .page-purpose {
-  max-width: 56rem;
   margin: 0 0 16px;
   padding: 2px 0 2px 14px;
   border-left: 3px solid var(--accent);

@@ -13,8 +13,6 @@ export interface ShownTexts {
 export interface RelationTexts {
   /** The id of the overview's relation whose line opens the page (`client <-> server.conn`). */
   relation: string;
-  /** The hint in the page's head. */
-  hint: string;
   /** What the page wants the reader to understand, at its top. */
   purpose: string;
   /** Why the relation is what it is: the features, then a comparison table, a row for each subsection of a section. */
@@ -59,7 +57,7 @@ export interface RelationTexts {
 
 /** Reads the texts of a relation's page; `where` names the file in the errors. */
 export function parseRelationTexts(yaml: string, where: string): RelationTexts {
-  const keys = ["relation", "hint", "purpose", "why", "journey", "inside", "details", "sequences", "ranges", "unshown"];
+  const keys = ["relation", "purpose", "why", "journey", "inside", "details", "sequences", "ranges", "unshown"];
   const document = mapping(parse(yaml), where, keys);
   const at = (path: string) => `${where} ${path}`;
   const why = mapping(document["why"], at("why"), ["heading", "features", "comparison"]);
@@ -76,7 +74,6 @@ export function parseRelationTexts(yaml: string, where: string): RelationTexts {
   if (!Array.isArray(sections)) throw new Error(`${at("details sections")}: not a list`);
   return {
     relation: text(document["relation"], at("relation")),
-    hint: text(document["hint"], at("hint")),
     purpose: text(document["purpose"], at("purpose")),
     why: {
       heading: text(why["heading"], at("why heading")),

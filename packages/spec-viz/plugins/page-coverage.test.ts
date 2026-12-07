@@ -200,7 +200,6 @@ describe("pageDrawings and pageCoverageErrors of a page of a relation", () => {
     title: "P",
     relation: {
       ends: ["a", "b"],
-      hint: "",
       parts: { anchors: {}, details: { heading: "", sections: [section] } },
       drawn: [["p/x.md#型", "classDiagram"]],
       texts: ["型の説明"],

@@ -1,5 +1,4 @@
 relation: client <-> server.conn
-hint: The specification of the line between クライアント and コネクションハンドラー in 全体像.
 purpose: クライアントとサーバーが交わす言葉。どのメッセージがどの順で行き来するかと、メッセージがどんな形をしているかを見せる。この約束があるから、MySQL Shell のような既存のクライアントがそのまま MineSQL と話せる
 why:
   heading: Why X Protocol
@@ -25,7 +24,7 @@ why:
         - 決まっているのは `ServerHello` の Notice だけ。capability、TLS、認証はそれぞれ独立したメッセージで、要るものだけを送る
 journey:
   heading: Where it sits
-  map: The line of the protocol in 全体像. Click it to move to 全体像.
+  map: The line of the protocol in Overview. Click it to move to Overview.
   rest:
     element: server.dispatcher
     title: コマンドディスパッチャ以降

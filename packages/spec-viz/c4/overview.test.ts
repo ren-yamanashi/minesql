@@ -122,7 +122,7 @@ describe("buildOverview", () => {
     // GIVEN: output(C4View)
     const expected: C4View = {
       id: "index",
-      title: "全体像",
+      title: "Overview",
       direction: "TB",
       tag: "overview",
       include: ["server", "server.session", "server.session.parser", "server.engine", "client"].map((fqn) => ({ fqn })),

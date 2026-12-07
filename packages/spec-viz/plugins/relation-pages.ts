@@ -107,12 +107,12 @@ function pageTree(
   children: ChildPage[],
 ): SitePage[] {
   if (!page.relation) return [page];
-  const { ends, hint } = page.relation;
+  const { ends } = page.relation;
   const split = splitRelation(page.relation, texts, scopes, sections, `relations/${page.viewId}`);
   if (split.errors.length > 0) throw new Error(`the texts do not match the specification:\n${split.errors.join("\n")}`);
   const top = split.pages.get(page.viewId) ?? { parts: { anchors: {} } };
   return [
-    { ...page, relation: { ...top, ends, hint }, ...childPageLinks(children, page.viewId) },
+    { ...page, relation: { ...top, ends }, ...childPageLinks(children, page.viewId) },
     ...childSitePages(below, children, relationColor.hex).map((child) => {
       const shown = split.pages.get(pageTexts(child));
       return shown ? { ...child, relationShown: shown } : child;
