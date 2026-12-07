@@ -1,5 +1,6 @@
 # The page of the part ロック under the storage engine's page. The elements this file does not give are drawn with the
 # texts of texts/storage.yaml.
+purpose: 行を読み書きするトランザクションは、インデックスのレコードとギャップに行ロックを取り、衝突すれば待機キューで待つ。待ちの輪は背景スレッドが見つけて 1 つのトランザクションを戻させ、行ロックが解放されると、多くのトランザクションを待たせているものから順に付与する
 elements:
   server.engine.lk.lt: 行ロックを、ページ ID をキーにしたハッシュで持つ表
   server.engine.lk.rl: 1 つのトランザクションが 1 つのページに持つロックを表すオブジェクト
@@ -21,23 +22,542 @@ relations:
   ext_ac -> server.engine.lk.lt: ロックを要求する
   ext_bt3 -> server.engine.lk.lt: ロックの付け替えと継承を要求する
   ext_tx -> server.engine.lk.lt: ロックを解放する
+mainFlow:
+  id: 011_storage/007_lock/lock.md#行ロックの要求
+  heading: Main flow
+  restHeading: Details
 flows:
   011_storage/007_lock/lock.md#行ロックの要求: 行ロックの要求
   011_storage/007_lock/lock.md#挿入: 挿入
+  storage/lock/wait-check.md: 待つかの判定 (保持しているロック 1 つごと)
+  storage/lock/implicit-check.md: 暗黙のロックがあるかの判定
+  storage/lock/background-round.md: 背景スレッドの 1 周
+  storage/lock/locking-read.md: ロック読み取りで取る行ロックの種類
+  storage/lock/cycle-search.md: 待ちの輪の探索と、候補の確認
+  storage/lock/resume.md: ロック待ちの後の再開
+  storage/lock/release-grant.md: ロックの解放と付与
 sequences:
   011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出: ロック待ちとデッドロックの検出
+  storage/lock/read-committed.md: READ COMMITTED のロック読み取り
+classes:
+  storage/lock/components.md:
+    title: 行ロックの構造
+    elements:
+      ロックテーブル: server.engine.lk.lt
+      行ロック: server.engine.lk.rl
+      暗黙のロック: server.engine.lk.il
+      待機キュー: server.engine.lk.q
+      待ちスロット: server.engine.lk.sl
+      重み: server.engine.lk.w
+      Mutex: server.engine.lk
+      トランザクション: ext_tx
+      レコード: ext_bt3
+matrices:
+  storage/lock/strong-enough.md:
+    title: 持っているロックが要求を満たすか (supremum 以外のレコード)
+    groups:
+      要求の種類:
+        - レコードロック
+        - ギャップロック
+        - ネクストキーロック
+    values:
+      満たす: "yes"
+      満たさない: "no"
+    marks:
+      ネクストキーロック: 持っているのがネクストキーロックなら
+      レコードロック: 持っているのがレコードロックなら、レコードロックの要求
+      ギャップロック: 持っているのがギャップロックなら
+  storage/lock/move-inherit.md:
+    title: レコードが動く・増える・消えるときの行ロック
+    groups: {}
+    values: {}
+    marks:
+      分割・マージ・再編成で動く: ページの分割、マージ、再編成で
+      更新で削除と挿入に置き換わる: レコードが更新で大きくなり
+      挿入する: レコードを挿入すると
+      削除やパージで外れる: レコードが削除やパージで
+  storage/lock/settings.md:
+    title: ロックの設定 (MySQL と MineSQL)
+    groups: {}
+    values: {}
+    marks:
+      待ちの上限: 待ちの上限は、セッションごとのシステム変数
+      上限を越えたときに、トランザクション全体を戻すか: 上限を越えると
+      デッドロックの検出を切るか: デッドロックの検出を切る設定があり
+      デッドロックの内容をエラーログに出すか: デッドロックの内容をエラーログに出す設定があり
+  storage/lock/weight-formula.md:
+    title: 重みの式
+    groups: {}
+    values: {}
+    marks:
+      "`重み(T) = 初めの重み(T) + Σ 重み(U)`": "`重み(T) = 初めの重み(T)"
+      初めの重み(T): 初めの重み(T) は
+      "`予約番号(T) + 2n < 予約の総数`": T が長く待っているとは
+      "`引き上げ値 = min(n, ⌊10^9 / n⌋)`": "`引き上げ値 = min"
+  storage/lock/autoinc-modes.md:
+    title: AUTO_INCREMENT の採番のロックのモード
+    groups: {}
+    values: {}
+    marks:
+      "0": "0: 挿入のステートメントの終わりまで"
+      "1": "1: `INSERT` と"
+      2 (既定): "2: どの挿入も"
+  storage/lock/duplicate-checks.md:
+    title: 一意なインデックスの重複の検査で取るロック (MineSQL は ON DUPLICATE KEY UPDATE と REPLACE を持たない)
+    groups: {}
+    values: {}
+    marks: {}
+  storage/lock/foreign-key-checks.md:
+    title: 外部キーの検査で親のインデックスに取るロック
+    groups: {}
+    values: {}
+    marks: {}
+  storage/lock/implicit-convert.md:
+    title: "例: 暗黙のロックを通常の行ロックに変える"
+    groups: {}
+    values: {}
+    marks:
+      0 (仮定): "仮定: T1 が r を"
+      "1": T2 が `SELECT ... FOR UPDATE`
+      "2": T2 は r のトランザクション ID から
+      "3": T2 は、T1 の付与済みの
+      "4": T2 は r に X の行ロックを要求し
+  storage/lock/purge-inherit.md:
+    title: "例: 消えたレコードの行ロックを、次のレコードが受け継ぐ (REPEATABLE READ、クラスタ化インデックスのキー 10、20、30)"
+    groups: {}
+    values: {}
+    marks: {}
+  storage/lock/range-insert.md:
+    title: "例: 読んだ範囲への挿入を止める (REPEATABLE READ、クラスタ化インデックス、T1 はキーが 10 より大きい行を読む)"
+    groups: {}
+    values: {}
+    marks: {}
+  storage/lock/cycle-weights.md:
+    title: "例: 輪のある待ちのグラフ"
+    groups: {}
+    values: {}
+    marks:
+      0 (仮定): "仮定: A は B を"
+      "1": A から辿ると
+      "2": 候補を確かめた後
+      "3": D から辿ると
+      "4": C の重みを 0 とし
+  storage/lock/grant-order.md:
+    title: "例: 重みの違う 3 つの待っているロックへの付与 (レコード r の待機キュー)"
+    groups: {}
+    values: {}
+    marks:
+      T1 の X のレコードロック: "仮定: T1 がレコード r に"
+      T2 の S: "仮定: r の待機キューに"
+      T3 の X: "仮定: 3 つとも T1 を待ち"
+trees:
+  storage/lock/weights.md:
+    title: "例: 輪のない待ちのグラフの重み (子は親を待つ)"
+    described:
+      A:
+        - "仮定: A は待ちのグラフの外の"
+        - 重み(A) = 1 + 重み(B)
+      B:
+        - "仮定: B と C は A を待ち"
+        - 重み(B) = 1 + 重み(D)
+      C:
+        - "仮定: B と C は A を待ち"
+        - 重み(D) = 4
+      D:
+        - "仮定: B と C は A を待ち"
+        - "仮定: 長く待っているのは D だけ"
+        - 重み(D) = 4
+tables:
+  行ロックのモードの両立:
+    - 011_storage/007_lock/lock.md#行ロック
+  モードが衝突するときに待つか (種類ごと):
+    - 011_storage/007_lock/lock.md#行ロック 2
+  T1 が解放した後の付与 (例の結果):
+    - 011_storage/007_lock/lock.md#ロックの解放と付与
+prose:
+  - 011_storage/007_lock/lock.md#担わないこと
+choices:
+  011_storage/007_lock/lock.md#ステートメントごとに取るロック:
+    title: ステートメントごとに取るロック
+    inputs:
+      - ステートメント
+compare:
+  011_storage/007_lock/lock.md#行ロック: {}
+notes:
+  011_storage/007_lock/lock.md#行ロックの要求:
+    - 行ロックを作る・足すとき
+    - 暗黙のロックで足りるのは
+    - ビットを立てる経路は
+    - 待っている行ロックを作ったら
+    - 行ロックをページごとのビットマップで持つので
+  storage/lock/wait-check.md:
+    - 追い越したときは
+    - 衝突の検査は
+    - 待っているロックも
+  storage/lock/strong-enough.md:
+    - 最初の待っているロックで
+    - 挿入意図ロックでなく
+    - supremum では、種類を問わない
+    - ギャップロックは何とも衝突しないので
+  storage/lock/implicit-check.md:
+    - 変更・挿入したレコードは
+  storage/lock/implicit-convert.md:
+    - 挿入・更新したレコードには暗黙のロックを使い
+  storage/lock/move-inherit.md:
+    - READ COMMITTED では、制約の検査のロックだけを
+    - 制約の検査のロックを取ったトランザクションに
+  storage/lock/purge-inherit.md:
+    - レコードが消えても
+  storage/lock/settings.md:
+    - 待ちスロットの数は
+    - 行ロックの仕組みは
+    - MySQL がシステム変数で変えられる値は
+    - 持たない機能
+  storage/lock/background-round.md:
+    - どの節点からも
+  storage/lock/weight-formula.md:
+    - 長く待っているトランザクションは
+  storage/lock/autoinc-modes.md:
+    - ミューテックスはテーブルごとに 1 つあり
+    - 明示した値でカウンタを進めるときも
+    - 2 では、行数の分からない挿入は
+    - 同時に挿入する他のステートメントと
+    - カウンタの値の決め方と保ち方は
+  storage/lock/locking-read.md:
+    - サーバーは、ストレージエンジンに
+    - Consistent Read は行ロックを取らず
+  011_storage/007_lock/lock.md#挿入:
+    - ネクストキーロックで
+    - 同じロック読み取りを繰り返しても
+    - 挿入意図ロックどうしは
+  storage/lock/cycle-search.md:
+    - 確かめられなければ
+    - 犠牲者のトランザクションは
+  011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出:
+    - デッドロックの検出を背景スレッドに分け
+  storage/lock/release-grant.md:
+    - 4 で比べる順は
+  storage/lock/grant-order.md:
+    - 多くのトランザクションを待たせている
+notesFrom:
+  011_storage/007_lock/lock.md#行ロックの要求:
+    - 011_storage/007_lock/lock.md#MySQL の設計の要点
+  011_storage/007_lock/lock.md#挿入:
+    - 011_storage/007_lock/lock.md#MySQL の設計の要点
+  011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出:
+    - 011_storage/007_lock/lock.md#MySQL の設計の要点
+children:
+  reference/lock-spec:
+    document: reference/lock_spec.md
+    title: ロックの詳細仕様
 coverage:
-  finished: []
+  finished:
+    - 011_storage/007_lock/lock.md
   sections:
+    011_storage/007_lock/lock.md#担うこと:
+      by:
+        - 011_storage/007_lock/lock.md#構成要素
+        - 011_storage/007_lock/lock.md#行ロック
+        - 011_storage/007_lock/lock.md#暗黙のロック
+        - 011_storage/007_lock/lock.md#ロックの付け替えとギャップロックの継承
+        - 011_storage/007_lock/lock.md#待機キューと待ちスロット
+        - 011_storage/007_lock/lock.md#背景スレッド
+        - 011_storage/007_lock/lock.md#重み
+        - 011_storage/007_lock/lock.md#AUTO_INCREMENT のカウンタのミューテックス
+        - 011_storage/007_lock/lock.md#ロック読み取りと更新・削除の探索
+        - 011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出
+        - 011_storage/007_lock/lock.md#ロックの解放と付与
+      # Each item is shown by the drawings of the sections `by` names.
+      read:
+        - "行ロック: インデックスのレコード"
+        - 種類はレコードロック
+        - "暗黙のロック:"
+        - "ロックの付け替え:"
+        - "ギャップロックの継承:"
+        - "ロック待ち:"
+        - "デッドロックの検出:"
+        - "付与の順序:"
+        - "解放:"
+        - READ COMMITTED では、WHERE
+        - "AUTO_INCREMENT の採番の排他:"
+    011_storage/007_lock/lock.md#担わないこと:
+      drawn:
+        - 011_storage/007_lock/lock.md#担わないこと
     011_storage/007_lock/lock.md#構成要素:
       drawn:
         - storage_9
+      models:
+        - storage/lock/components.md
+      # The view and the class diagram show the parts with these descriptions.
+      read:
+        - "ロックテーブル:"
+        - ラッチは、ページ ID ごとに
+        - "行ロック:"
+        - ページ ID とビットマップを持つ
+        - モード、種類、待っているかの印を持つ
+        - ビットマップの位置は
+        - "暗黙のロック:"
+        - "待機キュー:"
+        - "待ちスロット:"
+        - "重み:"
+        - "背景スレッド:"
+        - "AUTO_INCREMENT のカウンタのミューテックス:"
+    011_storage/007_lock/lock.md#行ロック:
+      drawn:
+        - 011_storage/007_lock/lock.md#行ロック
+        - 011_storage/007_lock/lock.md#行ロック 2
+      models:
+        - storage/lock/wait-check.md
+        - storage/lock/components.md
+      # The two tables, the flowchart of the check and the class diagram show these items; the columns side by side
+      # show the rest.
+      read:
+        - 行ロックのモードは S と X
+        - 種類ごとの衝突の規則は
+        - 挿入意図のないギャップロックは
+        - レコードロックとネクストキーロックは
+        - 挿入意図ロックは、他のトランザクションの
+        - どのロックも、挿入意図ロックとは
+        - supremum の行ロックは
+        - 1 つの行ロックが
+        - 同じトランザクションの行ロックどうしは
+        - 他のトランザクションの行ロックとモードが衝突するとき
+        - supremum への要求は
+        - 待っている X のロックを
+        - 追い越せるのは
+    011_storage/007_lock/lock.md#暗黙のロック:
+      models:
+        - storage/lock/implicit-check.md
+        - storage/lock/implicit-convert.md
+      # The flowchart shows the check, and the scenario the conversion and its example.
+      read:
+        - MySQL での仕様
+        - クラスタ化インデックスのレコードは
+        - その ID が進行中のトランザクションなら
+        - セカンダリインデックスでは
+        - その値が進行中のトランザクションの
+        - そうでなければ
+        - 他のトランザクションがそのレコードに
+        - 変えた行ロックは
+        - "例: 暗黙のロックを"
+        - "仮定: T1 が r を"
+        - T2 が `SELECT ... FOR UPDATE`
+        - T2 は r のトランザクション ID から
+        - T2 は、T1 の付与済みの
+        - T2 は r に X の行ロックを要求し
+    011_storage/007_lock/lock.md#ロックの付け替えとギャップロックの継承:
+      models:
+        - storage/lock/move-inherit.md
+        - storage/lock/purge-inherit.md
+      # The table shows each event, and the scenario a lock that stays after its record is purged.
+      read:
+        - MySQL での仕様
+        - ページの分割、マージ、再編成で
+        - レコードが更新で大きくなり
+        - レコードを挿入すると
+        - 受け継ぐのは、ギャップロックとネクストキーロックだけ
+        - レコードが削除やパージで
+        - 挿入意図ロックは受け継がない
+        - 待っているロックは、付与済みのギャップロックとして
+    011_storage/007_lock/lock.md#待機キューと待ちスロット:
+      models:
+        - storage/lock/settings.md
+      # The main flow, the sequence diagram of the waiting and the settings show these items.
+      read:
+        - MySQL での仕様
+        - 付与できないロックは
+        - 待つスレッドは
+        - MineSQL 特有の仕様
+        - 待ちの上限は、サーバーの設定ファイル
+        - 上限を越えたときにトランザクション全体を戻すかは
+        - 既定は、ステートメントだけを戻す
+    011_storage/007_lock/lock.md#背景スレッド:
+      models:
+        - storage/lock/background-round.md
+        - storage/lock/settings.md
+      # The flowchart of a round shows these items, and the settings the switches.
+      read:
+        - MySQL での仕様
+        - 背景スレッドは 1 秒ごとに
+        - 新しい待ちの関係ができると
+        - 1 周では、待ちスロットを見て
+        - 続けて、待っているトランザクションの
+        - 待っているトランザクションは
+        - スナップショットは
+        - 待ちのグラフは
+        - 待ちの相手がスナップショットにいなければ
+        - MineSQL 特有の仕様
+        - デッドロックの検出を切るかと
+        - 既定は、検出して
+    011_storage/007_lock/lock.md#重み:
+      models:
+        - storage/lock/weight-formula.md
+        - storage/lock/weights.md
+        - storage/lock/background-round.md
+        - storage/lock/cycle-weights.md
+      # The table of the formulas with the values of the example, the tree of the example (its nodes describe the rest
+      # of the example), the flowchart of a round and the example of a cycle show these items.
+      read:
+        - MySQL での仕様
+        - 重みは、自分の初めの重みと
+        - 背景スレッドが重みを計算して公開し
+        - 重みは次の式で
+        - 待ちの輪に入ったトランザクションの重みは
+        - 犠牲者を選んだら
+        - "例: 輪のない待ちのグラフの重み"
+        - "仮定: 待っているトランザクションは"
+        - 引き上げ値 = min(4
+        - 初めの重みは A = 1
+    011_storage/007_lock/lock.md#AUTO_INCREMENT のカウンタのミューテックス:
+      models:
+        - storage/lock/autoinc-modes.md
+        - storage/lock/settings.md
+      read:
+        - MySQL での仕様
+        - AUTO_INCREMENT の採番のロックのモードは
+        - 既定は 2
+        - MineSQL 特有の仕様
+        - ロックのモードは 2 に固定し
+        - MineSQL は AUTO-INC のテーブルロックを持たない
     011_storage/007_lock/lock.md#行ロックの要求:
       drawn:
         - 011_storage/007_lock/lock.md#行ロックの要求
+      models:
+        - storage/lock/strong-enough.md
+        - storage/lock/wait-check.md
+      # The main flow, the matrix of the locks strong enough and the flowchart of the check show these items.
+      read:
+        - 待っている X のロックを追い越したときは
+        - 自分が十分に強いロックを持つかは
+        - ネクストキーロックの要求では
+        - 持っているのがレコードロックなら、ギャップロックを足して
+    011_storage/007_lock/lock.md#ロック読み取りと更新・削除の探索:
+      models:
+        - storage/lock/locking-read.md
+        - storage/lock/read-committed.md
+      # The flowchart shows the kinds, and the sequence diagram what READ COMMITTED does.
+      read:
+        - ストレージエンジンは、読んだレコードごとに
+        - 基本はネクストキーロック
+        - 一意なキーの等値検索で
+        - 範囲の外のレコードで止まったときは
+        - 範囲の端を越えて supremum に
+        - セカンダリインデックスから引いた
+        - READ COMMITTED では、どのレコードにも
+        - サーバーが WHERE に合わないと判定すると
+        - UPDATE がクラスタ化インデックスを
+        - ストレージエンジンは、そのレコードの最後に
+        - その版が WHERE に合えば
+        - 合わなければ
+    011_storage/007_lock/lock.md#ステートメントごとに取るロック:
+      drawn:
+        - 011_storage/007_lock/lock.md#ステートメントごとに取るロック
+      # A row of the table lights the boxes of the flowcharts its rule is in, and the sequence diagram of READ COMMITTED
+      # shows the last item.
+      read:
+        - 種類の選び方の例外
+        - READ COMMITTED では、WHERE に合わない
     011_storage/007_lock/lock.md#挿入:
       drawn:
         - 011_storage/007_lock/lock.md#挿入
+      models:
+        - storage/lock/duplicate-checks.md
+        - storage/lock/foreign-key-checks.md
+        - storage/lock/range-insert.md
+      # The matrix shows the locks of the checks.
+      read:
+        - 一意なインデックスでは
+        - クラスタ化インデックスでは、キーが一致した
+        - セカンダリインデックスでは、キーが一致した
+        - その次のレコードには
+        - MineSQL は `INSERT ... ON DUPLICATE KEY UPDATE`
+        - MySQL はこの 2 つで
+        - MySQL のセカンダリインデックスでは
+        - 外部キーの検査では
+        - 一致したレコードにはレコードロックを取り
+        - 一致するレコードがなければ
+        - supremum に達したら
+        - READ COMMITTED では、一致したレコードにだけ
+        - ギャップと supremum にはロックを取らない
+        - 重複の検査は、READ COMMITTED でも
     011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出:
       drawn:
         - 011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出
+      models:
+        - storage/lock/cycle-search.md
+        - storage/lock/cycle-weights.md
+        - storage/lock/settings.md
+      # The flowchart of the search, the scenario of the example and the settings show these items.
+      read:
+        - 背景スレッドは、待ちのグラフの輪を
+        - 色を付けていない節点を 1 つ選び
+        - その節点から出る辺を辿り
+        - 今の色の節点に戻ったら
+        - 前の色の節点に達するか
+        - 色を付けていない節点がなくなるまで
+        - 背景スレッドは、輪の候補を
+        - 候補のトランザクションが、スナップショット
+        - 待ちスロットの予約番号が
+        - 候補のトランザクションが、まだ
+        - 犠牲者は、輪の中で
+        - 和が同じなら
+        - 待ちの上限を越えたトランザクションは
+        - "例: 輪のある待ちのグラフ"
+        - "仮定: A は B を"
+        - "仮定: 和は A = 10"
+        - A から辿ると
+        - D から辿ると
+        - 候補を確かめた後
+        - C の重みを 0 とし
+        - 重み(A) = 1 + 重み(D)
+        - 重み(B) = 1 + 重み(A)
+    011_storage/007_lock/lock.md#ロック待ちの後の再開:
+      models:
+        - storage/lock/resume.md
+      read:
+        - 読み取りの途中で待つときは
+        - 保存するのは
+        - 続けて mini-transaction を
+        - 待ちが終わって付与されたら
+        - ページの変更の回数が同じなら
+        - 変わっていれば
+        - 戻したレコードで
+        - 待ちがタイムアウトかデッドロックで
+        - READ COMMITTED で同じレコードに
+        - その後でサーバーが
+    011_storage/007_lock/lock.md#ロックの解放と付与:
+      drawn:
+        - 011_storage/007_lock/lock.md#ロックの解放と付与
+      models:
+        - storage/lock/release-grant.md
+        - storage/lock/grant-order.md
+      # The flowchart shows the steps, and the scenario the example.
+      read:
+        - トランザクションの終わりに
+        - 解放したレコードの待機キューで
+        - 付与を試すのは
+        - 付与は、解放したロックがあったレコードごとに
+        - 待機キューから
+        - デッドロックの犠牲者のロックは除く
+        - 重みが 1 より大きいものを
+        - その後ろに
+        - 並べた順に
+        - 待っているロックとは比べない
+        - 衝突しなければ
+        - 衝突すれば
+        - "例: 重みの違う 3 つ"
+        - T1 がコミットし
+    011_storage/007_lock/lock.md#MySQL の設計の要点:
+      by:
+        - 011_storage/007_lock/lock.md#構成要素
+        - 011_storage/007_lock/lock.md#行ロック
+        - 011_storage/007_lock/lock.md#暗黙のロック
+        - 011_storage/007_lock/lock.md#ロックの付け替えとギャップロックの継承
+        - 011_storage/007_lock/lock.md#挿入
+        - 011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出
+        - 011_storage/007_lock/lock.md#ロックの解放と付与
+    011_storage/007_lock/lock.md#MineSQL の設計の要点:
+      models:
+        - storage/lock/settings.md
+    011_storage/007_lock/lock.md#参考資料:
+      references: true
