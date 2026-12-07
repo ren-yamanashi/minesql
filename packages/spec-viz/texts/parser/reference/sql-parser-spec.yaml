@@ -1,6 +1,13 @@
 # The page of reference/sql_parser_spec.md under the SQL parser's page: the grammar MineSQL copies from MySQL, rule by
 # rule. The document has no diagram of its parts, so the page draws none.
-purpose: SQL パーサーの論理モデルに対する詳細仕様。MineSQL の文法は、MySQL 8.4 の文法ファイル (sql_yacc.yy) の規則を名前と並びを変えずに写し、規則ごとに選択肢を採るか外すかを理由の記号つきで決めたもの。構文図には採る選択肢だけを描き、外した選択肢は各節の表に示す。外した構文は構文エラーになる
+purpose: SQL パーサーの論理モデルに対する詳細仕様。MySQL 8.4 (commit aa461240) の sql/sql_yacc.yy (文法)、sql/sql_lex.cc と strings/sql_chars.cc (字句解析器)、sql/lex.h (キーワード表) を参照し、MineSQL の文法ファイルに写す規則と写さない規則を理由つきで記録する。構文図には採る選択肢だけを描き、外した選択肢は各節の表に示す。ページは 構文の範囲 → 字句規則 → 演算子の優先順位 → 式の規則 → ステートメントごとの規則 → 構文エラー の順に並ぶ
+prose:
+  - 005_parser/reference/sql_parser_spec.md#構文の範囲
+  - 005_parser/reference/sql_parser_spec.md#字句規則
+  - 005_parser/reference/sql_parser_spec.md#空白とコメント
+  - 005_parser/reference/sql_parser_spec.md#識別子
+  - 005_parser/reference/sql_parser_spec.md#演算子の優先順位
+  - 005_parser/reference/sql_parser_spec.md#ステートメントごとの規則
 flows:
   parser/statement-end.md: ステートメントの終端と空の入力
   parser/keywords.md: キーワードの判定
@@ -47,8 +54,6 @@ tables:
     - 005_parser/reference/sql_parser_spec.md#リテラル
   採用しない記号:
     - 005_parser/reference/sql_parser_spec.md#記号と演算子
-  MySQL の優先順位の宣言と MineSQL での扱い:
-    - 005_parser/reference/sql_parser_spec.md#演算子の優先順位
   expr の選択肢:
     - 005_parser/reference/sql_parser_spec.md#expr
   bool_pri の選択肢:
@@ -132,44 +137,6 @@ tables:
   KILL の規則:
     - 005_parser/reference/sql_parser_spec.md#KILL
 notes:
-  parser/token-examples.md:
-    - 字句解析器は入力の文字列を先頭から読み
-    - 空白文字 (文字集合の
-    - コメントは 3 種類で
-    - "`/* ... */`:"
-    - 閉じる `*/` がなければ構文エラー
-    - "`-- ` から行末まで"
-    - "`#` から行末まで"
-    - MySQL 固有のコメントは
-    - "`/*!50708 ... */`"
-    - MineSQL は MySQL のバージョン番号を持たないため
-    - "`/*+ ... */`"
-    - 外す理由 B
-    - 文字セットのイントロデューサー
-    - "`_` に文字セットの名前を続けたトークン"
-    - "例: `_binary'abc'`"
-    - イントロデューサーとリテラルの間に空白を置いてよい
-    - イントロデューサーつきの文字列リテラルにも
-    - MineSQL が受け付ける名前は
-    - 字句解析器は、`_` に続く語が
-    - MySQL は `latin1` などの文字セットも
-    - MineSQL は `_latin1'abc'` を
-    - "`SELECT _latin1'abc'` は"
-    - リテラルの値の型と照合順序は
-  parser/names.md:
-    - 引用なしの識別子
-    - 使える文字は英字
-    - "`$` で始まる語は"
-    - "`$` は 2 文字目以降にだけ使える"
-    - 引用ありの識別子
-    - バッククォートで囲む
-    - 中でバッククォートを使うときは
-    - 中の語はキーワードでも
-    - 閉じるバッククォートがなければ
-    - '`"` による引用'
-    - 名前の妥当性 (空でないこと
-    - MySQL でも構文解析の後
-    - MineSQL ではプリペア (名前解決) の責務とする
   parser/keywords.md:
     - MySQL は語の直後が `(` かどうかで
     - 表の範囲
@@ -189,6 +156,8 @@ notes:
     - 文字列
     - "`'...'` と"
     - バックスラッシュによるエスケープを解釈する
+    - "`\\%` と `\\_` は"
+    - それ以外の `\x` は
     - 閉じる引用符がなければ構文エラー
     - 隣接する 2 つの文字列リテラルは
   parser/number-tokens.md:
@@ -213,7 +182,20 @@ notes:
     - 0 と 1 だけを書き
     - "`B'...'` の中に"
     - "`0b` の後に"
+    - 値は、末尾から 8 桁ずつを
+    - "例: `b'101'`"
     - トークンの種類は `BIN_NUM`
+    - 文字セットのイントロデューサー
+    - "`_` に文字セットの名前を続けたトークン"
+    - "例: `_binary'abc'`"
+    - イントロデューサーとリテラルの間に空白を置いてよい
+    - イントロデューサーつきの文字列リテラルにも
+    - MineSQL が受け付ける名前は
+    - 字句解析器は、`_` に続く語が
+    - MySQL は `latin1` などの文字セットも
+    - MineSQL は `_latin1'abc'` を
+    - "`SELECT _latin1'abc'` は"
+    - リテラルの値の型と照合順序は
   005_parser/reference/sql_parser_spec.md#記号と演算子:
     - "1 文字の記号:"
     - "2 文字以上の演算子:"
@@ -221,38 +203,10 @@ notes:
   parser/statement-end.md:
     - MySQL では `;` の後ろに続きを許すかを
     - X Plugin はこの capability を持たないため
-  005_parser/reference/sql_parser_spec.md#演算子の優先順位:
-    - MySQL は式の演算子の優先順位と結合性を
-    - 宣言には実在のトークンのほかに
-    - MineSQL の文法ファイルにはこの宣言を
-    - MySQL は `%expect 59` で
-    - MineSQL は `%expect` を書かず
-    - 外した宣言を除いたことで
-    - goyacc は
-    - 空の選択肢は
-    - 衝突は生成時に
   parser/statement-entry.md:
-    - 写す単位は
-    - 採用した選択肢は
-    - 外した選択肢は書かないので
-    - 外す理由は次の 7 つのどれかで
-    - "A:"
-    - "B:"
-    - "C:"
-    - "D:"
-    - "E:"
-    - "F:"
-    - "G:"
-    - 次の 4 つは
-    - SELECT の `ORDER BY`
-    - インデックスの順序で満たすか
-    - SELECT の `LIMIT`
-    - "`START TRANSACTION WITH CONSISTENT SNAPSHOT`"
-    - "`SELECT ... FOR UPDATE` と"
-    - 「B」で外したものは
-    - 各ステートメントについて
     - MySQL の開始規則 `start_entry` は
     - MineSQL は `sql_statement` だけを開始規則にする
+    - "`sql_statement` は 3 つの選択肢"
     - ただし `;` の後ろで次のステートメントの解析を続ける処理
     - "`simple_statement_or_begin` が `BEGIN` を"
     - MineSQL にはトランザクションの `BEGIN` しかないため
@@ -323,94 +277,29 @@ notes:
 coverage:
   finished: []
   sections:
+    # Shown as written: the statements, the reasons A to G the tables below use and the links, under the heading.
     005_parser/reference/sql_parser_spec.md#構文の範囲:
+      drawn:
+        - 005_parser/reference/sql_parser_spec.md#構文の範囲
       models:
         - parser/statement-entry.md
-      # The choices of simple_statement show the statements.
-      read:
-        - MySQL の `simple_statement` (ステートメントの一覧) の選択肢のうち
-        - 対象のステートメントは次の 18 種
-        - SELECT / INSERT / UPDATE / DELETE
-        - CREATE TABLE / ALTER TABLE
-        - CREATE INDEX / DROP INDEX
-        - RENAME TABLE
-        - トランザクション制御 (BEGIN
-        - アカウント管理ステートメント (CREATE USER
-        - GRANT / REVOKE
-        - KILL
-        - ANALYZE TABLE
-      # The links to the MySQL source are not shown outside the section of the claims.
-      later:
-        - "参照:"
-        - simple_statement
-        - select_stmt の選択肢
-        - create_table_stmt、
-        - commit、rollback
-        - create の CREATE USER の選択肢
-        - analyze_table_stmt
-        - create_index_stmt、
     005_parser/reference/sql_parser_spec.md#字句規則:
+      drawn:
+        - 005_parser/reference/sql_parser_spec.md#字句規則
       models:
         - parser/token-examples.md
-      later:
-        - "参照:"
-        - sql_chars.cc の init_state_maps
-        - sql_lex.cc の lex_one_token
-        - my_sql_parser_lex
     005_parser/reference/sql_parser_spec.md#空白とコメント:
+      drawn:
+        - 005_parser/reference/sql_parser_spec.md#空白とコメント
       models:
         - parser/token-examples.md
-      later:
-        - "参照: @1"
-        - MY_LEX_START での空白の読み飛ばし
-        - "参照: @2"
-        - MY_LEX_LONG_COMMENT
-        - 閉じていないコメントの扱い
-        - consume_comment
-        - "参照: @3"
-        - MY_LEX_CHAR での `--` の判定
-        - "参照: @4"
-        - state_map の `#`
-        - MY_LEX_COMMENT
-        - "参照: @5"
-        - バージョンコメントの判定
-        - "参照: @6"
-        - find_keyword でのヒントの読み取り
     005_parser/reference/sql_parser_spec.md#識別子:
+      drawn:
+        - 005_parser/reference/sql_parser_spec.md#識別子
       models:
         - parser/names.md
         - parser/token-examples.md
         - parser/keywords.md
-      # The token band shows the words starting with a digit and the word after a dot, the flowchart the keywords, and
-      # the syntax diagrams the qualified names.
-      read:
-        - 数字で始まる語は
-        - 切り出した語がキーワード表にあれば
-        - 修飾
-        - 識別子の直後の `.` に
-        - 採用する形は
-      later:
-        - "参照: @1"
-        - state_map の文字の分類
-        - ident_map
-        - "参照: @2"
-        - MY_LEX_NUMBER_IDENT
-        - "参照: @3"
-        - MY_LEX_IDENT_OR_DOLLAR_QUOTED_TEXT の警告
-        - "参照: @4"
-        - MY_LEX_USER_VARIABLE_DELIMITER
-        - "参照: @5"
-        - MY_LEX_STRING_OR_DELIMITER
-        - "参照: @6"
-        - MY_LEX_IDENT_SEP と MY_LEX_IDENT_START
-        - "参照: @7"
-        - table_ident
-        - simple_ident_q
-        - table_wild
-        - "参照: @8"
-        - table.cc の check_table_name
-        - parse_tree_helpers.cc での ER_TOO_LONG_IDENT
-        - mysql_com.h の NAME_CHAR_LEN
     005_parser/reference/sql_parser_spec.md#キーワード:
       drawn:
         - 005_parser/reference/sql_parser_spec.md#キーワード
@@ -460,14 +349,10 @@ coverage:
       read:
         - 同じ引用符を 2 つ重ねると
         - "`\\0` `\\b` `\\n`"
-        - "`\\%` と `\\_` は"
-        - それ以外の `\x` は
         - "`NUM`:"
         - "`LONG_NUM`:"
         - "`ULONGLONG_NUM`:"
         - 値は、2 桁ずつを 1 バイトにしたバイト列
-        - 値は、末尾から 8 桁ずつを
-        - "例: `b'101'`"
         - "真偽値:"
         - 採用しないリテラル
       later:
@@ -520,21 +405,10 @@ coverage:
         - MY_LEX_EOL
         - "参照: @3"
         - sql_statement の END_OF_INPUT の選択肢
+    # Shown as written, so that the order of the rows is told before the table.
     005_parser/reference/sql_parser_spec.md#演算子の優先順位:
       drawn:
         - 005_parser/reference/sql_parser_spec.md#演算子の優先順位
-      later:
-        - "参照: @1"
-        - 優先順位の宣言
-        - KEYWORD_USED_AS_IDENT の説明
-        - CONDITIONLESS_JOIN の説明
-        - PREFER_PARENTHESES の説明
-        - EMPTY_FROM_CLAUSE と INTO の説明
-        - "参照: @2"
-        - "%expect"
-        - "参照: @3"
-        - goyacc の指示子の表
-        - goyacc の衝突の報告
     005_parser/reference/sql_parser_spec.md#式の規則:
       models:
         - parser/expression-levels.md
@@ -587,13 +461,13 @@ coverage:
         - literal_or_null、literal
         - opt_expr、when_list
     005_parser/reference/sql_parser_spec.md#ステートメントごとの規則:
+      drawn:
+        - 005_parser/reference/sql_parser_spec.md#ステートメントごとの規則
       models:
         - parser/statement-entry.md
     005_parser/reference/sql_parser_spec.md#ステートメントの入口:
       models:
         - parser/statement-entry.md
-      read:
-        - "`sql_statement` は 3 つの選択肢"
       later:
         - "参照:"
         - start_entry
