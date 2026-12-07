@@ -3,7 +3,7 @@ import { markCounts, type PageSupport, type SupportSection } from "../../site/su
 import { fill } from "../../site/ui-texts.ts";
 import { PageLink } from "../ui/frame.tsx";
 import { Section } from "../ui/section.tsx";
-import { SupportOthers, SupportRows } from "./support-rows.tsx";
+import { SupportRows } from "./support-rows.tsx";
 
 interface SupportTablesProps {
   support: PageSupport;
@@ -42,7 +42,7 @@ export function SupportTables({ support, path, navigate }: SupportTablesProps) {
             }
             headingClassName="support-heading"
           >
-            <SectionBody section={section} othersHeading={support.othersHeading} />
+            <SupportRows rows={section.rows} />
           </Section>
         ))}
       </div>
@@ -66,24 +66,11 @@ export function SupportTables({ support, path, navigate }: SupportTablesProps) {
           {fill(texts.chrome.child, { title: support.title })}
         </PageLink>
       </p>
-      <SectionBody section={section} othersHeading={support.othersHeading} />
+      <SupportRows rows={section.rows} />
     </Section>
   ));
 }
 
 function Counts({ section }: { section: SupportSection }) {
   return <span className="support-counts">{fill(texts.support.counts, markCounts(section.rows))}</span>;
-}
-
-function SectionBody({ section, othersHeading }: { section: SupportSection; othersHeading: string }) {
-  return (
-    <>
-      <SupportRows rows={section.rows} />
-      {section.others.length > 0 && (
-        <Section className="support-others-section" heading={othersHeading} headingClassName="support-others-heading">
-          <SupportOthers items={section.others} />
-        </Section>
-      )}
-    </>
-  );
 }

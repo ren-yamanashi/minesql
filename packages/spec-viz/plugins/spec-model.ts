@@ -12,7 +12,7 @@ import { specSections } from "../extract/coverage-sections.ts";
 import { moduleTables } from "../extract/module-tables.ts";
 import { moduleTableId } from "../extract/overview.ts";
 import { specData } from "../extract/spec-data.ts";
-import { othersHeading, readSupportTables } from "../extract/support-tables.ts";
+import { readSupportTables } from "../extract/support-tables.ts";
 import { childPages, withChildViews } from "../site/children.ts";
 import { pageLayouts, withTablePages } from "../site/layouts.ts";
 import { pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
@@ -31,7 +31,7 @@ export const generatedDir = resolve(here, "../.generated");
 /** The tables of support of MySQL's features, one file for each directory of the specification (`<directory>.md`). */
 export const supportDir = resolve(here, "../support");
 
-const supportWords = { path: "/support", title: "MySQL への対応", othersHeading };
+const supportWords = { path: "/support", title: "MySQL 機能の対応状況" };
 
 /** The width / height of the diagram's card on a 1440 x 900 screen (src/styles/page.css). */
 const cardAspect = 1158 / 760;

@@ -22,10 +22,10 @@ const module = (dir: string, slug: string): ModuleSpec => ({
   parts: [],
 });
 
-const words = { path: "/support", title: "MySQL への対応", othersHeading: "○/× で表せないもの" };
+const words = { path: "/support", title: "MySQL 機能の対応状況" };
 
 describe("withSupport", () => {
-  it("gives each module's page its own table, and adds the page of support with every table", () => {
+  it("gives each module's page its own rows, and adds the page of support with every table, without the features no mark tells", () => {
     // GIVEN
     const pages: SitePage[] = [
       { path: "/", viewId: "index", title: "Overview" },
@@ -40,13 +40,8 @@ describe("withSupport", () => {
     ];
 
     // GIVEN: output(SupportSection[])
-    const storage: SupportSection = { path: "/storage", title: "ストレージエンジン", rows: [row("○")], others: [] };
-    const errors: SupportSection = {
-      path: "/errors",
-      title: "エラーの一覧",
-      rows: [row("×")],
-      others: [{ name: "c", description: "d", source }],
-    };
+    const storage: SupportSection = { path: "/storage", title: "ストレージエンジン", rows: [row("○")] };
+    const errors: SupportSection = { path: "/errors", title: "エラーの一覧", rows: [row("×")] };
 
     // WHEN
     const result = withSupport(pages, modules, tables, words);
@@ -61,10 +56,10 @@ describe("withSupport", () => {
     ]);
     expect(result.at(-1)).toMatchObject({
       viewId: "support",
-      title: "MySQL への対応",
+      title: "MySQL 機能の対応状況",
       withoutDiagram: true,
       across: true,
-      support: { path: "/support", title: "MySQL への対応", othersHeading: "○/× で表せないもの" },
+      support: { path: "/support", title: "MySQL 機能の対応状況" },
     });
   });
 

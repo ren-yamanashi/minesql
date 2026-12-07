@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import texts from "virtual:ui-texts";
-import type { SupportItem, SupportMark, SupportRow, SupportSource } from "../../extract/support-tables.ts";
+import type { SupportMark, SupportRow, SupportSource } from "../../extract/support-tables.ts";
 import { markKind } from "../../site/support.ts";
 import { InlineText } from "../relation/spec-markdown.tsx";
 import { Button } from "../ui/button.tsx";
@@ -77,24 +77,6 @@ export function Mark({ mark }: { mark: SupportMark }) {
       <Decor>{mark}</Decor>
       <HiddenText>{texts.support[kind]}</HiddenText>
     </span>
-  );
-}
-
-/** The features no mark tells, each its name, what it is, and its source. */
-export function SupportOthers({ items }: { items: SupportItem[] }) {
-  return (
-    <ul className="support-others">
-      {items.map((item, index) => (
-        <li key={index}>
-          <span className="support-other-name">
-            <InlineText text={item.name} />
-          </span>
-          {": "}
-          <InlineText text={item.description} />
-          <Source source={item.source} />
-        </li>
-      ))}
-    </ul>
   );
 }
 

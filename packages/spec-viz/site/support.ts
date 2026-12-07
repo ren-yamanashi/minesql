@@ -1,13 +1,15 @@
-import type { SupportItem, SupportMark, SupportRow, SupportTable } from "../extract/support-tables.ts";
+import type { SupportMark, SupportRow, SupportTable } from "../extract/support-tables.ts";
 import type { ModuleSpec } from "../extract/types.ts";
 import type { SitePage } from "./pages.ts";
 
-/** The table of support of a page: the page's path and title, its rows and the features no mark tells. */
+/**
+ * The table of support of a page: the page's path and title, and its rows. The features no mark tells stay in the
+ * files of the tables, not on the site.
+ */
 export interface SupportSection {
   path: string;
   title: string;
   rows: SupportRow[];
-  others: SupportItem[];
 }
 
 /**
@@ -18,16 +20,13 @@ export interface PageSupport {
   /** The path and the title of the page of support. */
   path: string;
   title: string;
-  /** The heading of the features no mark tells. */
-  othersHeading: string;
   sections: SupportSection[];
 }
 
-/** The words of the page of support: its path, its title, and the heading of the features no mark tells. */
+/** The words of the page of support: its path and its title. */
 export interface SupportWords {
   path: string;
   title: string;
-  othersHeading: string;
 }
 
 /**
@@ -50,7 +49,7 @@ export function withSupport(
       errors.push(`support/${table.directory}.md: ${table.directory} is the directory of no page`);
       return [];
     }
-    return [{ path: page.path, title: page.title, rows: table.rows, others: table.others }];
+    return [{ path: page.path, title: page.title, rows: table.rows }];
   });
   if (pages.some((page) => page.path === words.path)) errors.push(`another page takes the path ${words.path}`);
   if (errors.length > 0) throw new Error(`the tables of support cannot be shown:\n${errors.join("\n")}`);
