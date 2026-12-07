@@ -1,6 +1,7 @@
 import type { MainFlowTexts, StateTexts } from "../c4/texts.ts";
 import type { TableGroup } from "../extract/module-tables.ts";
 import type { FlowArrow, FlowGroup, FlowStep } from "../extract/process-flows.ts";
+import type { PageBand } from "./bands.ts";
 import type { PageChoiceTable } from "./choices.ts";
 import type { PageInterval } from "./intervals.ts";
 import type { PageLinks } from "./links.ts";
@@ -35,6 +36,7 @@ export interface PageFlowGroup {
   links?: PageLinks[];
   trees?: PageTree[];
   scenarios?: PageScenarios[];
+  bands?: PageBand[];
   /** The items of the specification shown below a diagram, keyed by the diagram's id. */
   notes?: Record<string, PageNote[]>;
 }
@@ -129,9 +131,16 @@ export function takeMainFlow(
     .filter(
       (group) =>
         group.flows.length > 0 ||
-        [group.sequences, group.states, group.choices, group.intervals, group.links, group.trees, group.scenarios].some(
-          (drawn) => drawn !== undefined,
-        ),
+        [
+          group.sequences,
+          group.states,
+          group.choices,
+          group.intervals,
+          group.links,
+          group.trees,
+          group.scenarios,
+          group.bands,
+        ].some((drawn) => drawn !== undefined),
     );
   const notes = groups.flatMap((group) => group.notes?.[main.id] ?? []);
   return {

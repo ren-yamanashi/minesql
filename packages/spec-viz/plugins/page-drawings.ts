@@ -1,6 +1,7 @@
 import type { PageTexts } from "../c4/texts.ts";
 import { itemStartingWith, sectionItems } from "../extract/coverage-sections.ts";
 import type { DocumentLines } from "../extract/model-flows.ts";
+import type { PageBand } from "../site/bands.ts";
 import { choiceTable, type PageChoiceTable, sectionTables } from "../site/choices.ts";
 import type { PageFlowGroup, PageNote } from "../site/flows.ts";
 import { type PageInterval, pageInterval } from "../site/intervals.ts";
@@ -18,6 +19,8 @@ export interface ModuleDrawings {
   intervals: PageInterval[];
   links: PageLinks[];
   references: PageReferences[];
+  /** The band diagrams of models/ (see plugins/page-bands.ts). */
+  bands?: PageBand[];
 }
 
 /**
@@ -87,12 +90,13 @@ export function withDrawings(
   drawings: ModuleDrawings & { trees?: PageTree[] },
   notes: Record<string, PageNote[]>,
 ): PageFlowGroup[] {
-  const { choices, intervals, links, trees = [] } = drawings;
+  const { choices, intervals, links, trees = [], bands = [] } = drawings;
   const added = {
     ...(choices.length > 0 ? { choices } : {}),
     ...(intervals.length > 0 ? { intervals } : {}),
     ...(links.length > 0 ? { links } : {}),
     ...(trees.length > 0 ? { trees } : {}),
+    ...(bands.length > 0 ? { bands } : {}),
     ...(Object.keys(notes).length > 0 ? { notes } : {}),
   };
   if (Object.keys(added).length === 0) return groups;

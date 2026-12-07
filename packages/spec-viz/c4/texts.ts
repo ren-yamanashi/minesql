@@ -44,6 +44,8 @@ export interface PageTexts {
   trees?: Record<string, TreeTexts>;
   /** The title of each model of scenarios of models/ (see site/scenarios.ts), keyed by its file; empty shows none. */
   scenarios?: Record<string, string>;
+  /** The title of each band diagram of models/ the page draws, keyed by its file (`acl/auth-string-example.md`). */
+  bands?: Record<string, string>;
   /** Where the page shows each section of the specification (see site/section-coverage.ts). */
   coverage?: CoverageTexts;
 }

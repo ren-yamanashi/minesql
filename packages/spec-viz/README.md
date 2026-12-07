@@ -203,6 +203,33 @@ The overview and the module pages zoom in step by step, using the abstractions o
 
 - A table of the specification that lists the fields of a byte layout, with the size and meaning of each field (and its offset, when the table has one), is drawn as a strip of bytes, one cell per field.
 
+### Bands
+
+- A band is a row of cells laid along one unit (`byte`, `bit`, `char`, `page`, `fraction` or `item`), a cell as wide as its size in units. Bands under one another share the columns of the units, so that the same position is drawn at the same place. It is drawn from a model in `models/<module>/<name>.md` whose yaml block is under `band:`, and is placed among the page's diagrams at its first section of `from`. Its title is in `bands` of `texts/<module>.yaml`, keyed by the model's path under `models/`.
+
+  ```yaml
+  band:
+    unit: byte
+    perRow: 16
+    rows:
+      - table: 007_acl/acl.md#1
+    above: [パスワードは]
+    examples:
+      - values:
+          - cells: [salt]
+            item: salt は 16 進数で
+            split: " "
+  ```
+
+- `rows` lists the bands from the top. A band is the fields of a byte table of the module (`table`) or its own `cells`: `name`, `size` (a number, or a text such as `可変` for a size that is not one), `kind`, `pale`, `dashed`, `repeat`, `at` (the unit it starts at) and `text` (shown on hover and focus). A band may have a `name`, a `result` on its right and `chain` (an arrow from each cell to the next).
+- `perRow` is the units of a line; a band longer than that goes on in the next line. `edges: true` writes the position at the edges of the cells.
+- `kinds` names the kinds of cells, in the order of their colors (`<key>: { name, mark }`). A kind's name is written in its cells, and the legend lists the kinds with a `mark`.
+- `brackets` marks a run of cells, from the cell `from` to the cell `to`, or between two positions (`at`) on the band `row`. `side` is `above` (when left out) or `below`; `style` is `bracket` (when left out), `fill` or `label`.
+- `links` draws a line from a cell to a cell of the band next to it, or an arc between two cells of one band. A cell is named by its name, or `<band name> > <cell name>` when two bands have it.
+- `examples` lists what the bands show, chosen by the reader when there are more than one (each then needs a `name`): `values`, the cells it lights (`lit`), more `brackets` and `links`, its `result`, and bands of its own (`rows`) when its cells differ. The values are taken from the specification, not written in the model: the `code`-th code span (1 when left out) of the one item of the model's sections that starts with `item`, cut at each `split` (into characters when left out), one value for each unit (each cell for `fraction`) of the cells from the first to the last of `cells`.
+- `above` lists the first words of the items of the model's sections shown above the bands, such as the assumptions of an example.
+- The build fails when a band cannot be placed: a cell, a band or a byte table that is not there, values that do not fill their cells, an item that no one item starts with, a link between cells on no line together, or a code span in the words of the model that is in no code span of its sections.
+
 ### Tools
 
 | Tool                       | Used for                                                                                |

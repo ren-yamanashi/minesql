@@ -58,6 +58,17 @@ describe("parseModel", () => {
     });
   });
 
+  it("reads one yaml block of band as a model of bands", () => {
+    // GIVEN
+    const yaml = ["```yaml", "band:", "  unit: item", "  rows:", "    - cells: [{ name: a }]", "```"].join("\n");
+
+    // WHEN
+    const result = parseModel(model(yaml), "opt/x.md");
+
+    // THEN
+    expect(result).toMatchObject({ id: "opt/x.md", module: "opt", kind: "band", band: { unit: "item" } });
+  });
+
   it("throws for a file without front matter, without one mermaid block, and of another kind of diagram", () => {
     // WHEN
     // THEN

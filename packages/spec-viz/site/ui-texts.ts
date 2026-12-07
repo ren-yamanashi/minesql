@@ -72,6 +72,26 @@ const keys = {
     "blocks",
     "block",
   ],
+  bands: [
+    "diagram",
+    "hint",
+    "example",
+    "result",
+    "legend",
+    "rows",
+    "row",
+    "cell",
+    "size",
+    "values",
+    "pale",
+    "dashed",
+    "repeat",
+    "lit",
+    "marks",
+    "mark",
+    "links",
+    "link",
+  ],
 } as const;
 
 type Group = keyof typeof keys;

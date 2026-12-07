@@ -32,3 +32,16 @@ mainFlow:
 flows:
   009_optimizer/optimizer.md#SELECT の最適化: SELECT の最適化
   009_optimizer/optimizer.md#結合順序の探索: 結合順序の探索
+bands:
+  optimizer/composite-index.md: 複合インデックスの区間
+notes:
+  optimizer/composite-index.md:
+    - 複合インデックスでは
+    - あるカラムの区間が
+coverage:
+  sections:
+    009_optimizer/optimizer.md#区間の木:
+      models:
+        - optimizer/composite-index.md
+      read:
+        - e.g. `(a, b)`

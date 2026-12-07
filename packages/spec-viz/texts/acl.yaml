@@ -36,3 +36,15 @@ layouts:
       ダイジェスト: salt とパスワードから計算した値を、64 種類の文字で書いたもの
 flows:
   007_acl/acl.md#アカウント管理ステートメントと GRANT / REVOKE の実行: アカウント管理ステートメントと GRANT / REVOKE の実行
+bands:
+  acl/auth-string-example.md: 例の認証文字列
+coverage:
+  sections:
+    007_acl/acl.md#認証文字列:
+      models:
+        - acl/auth-string-example.md
+      read:
+        - 例
+        - 計算の結果
+        - ダイジェストは
+        - 認証文字列は

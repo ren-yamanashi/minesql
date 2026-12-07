@@ -3,8 +3,8 @@
 # scheme (it shows the scheme it switches to), and the button of the sidebar (named by what it does). Then the words a
 # screen reader reads in place of what is drawn: what the playback shows at a step, the names of the drawings, and the
 # elements and lines of the diagrams and the flowcharts. Last, the tables the reader picks a row of, the classes of the
-# class diagrams, the interval diagrams, the drawings of links, the list of references and the scenarios played step by
-# step. `{name}` is replaced with a value.
+# class diagrams, the interval diagrams, the drawings of links, the list of references, the scenarios played step by
+# step and the band diagrams of models/. `{name}` is replaced with a value.
 playback:
   play: ▶ Play
   replay: ▶ Replay
@@ -139,3 +139,22 @@ scenarios:
   stack: "Stack from {top} to {bottom}"
   blocks: "{stack}: {blocks}"
   block: "{label} {status}"
+bands:
+  diagram: Band diagram
+  hint: Hover over or focus a cell to see what it holds.
+  example: Example
+  result: "Result:"
+  legend: Kinds of cells
+  rows: Bands, from the top
+  row: "Band {name}"
+  cell: "{name}"
+  size: "size {size}"
+  values: "values {values}"
+  pale: drawn pale
+  dashed: drawn with a dashed edge
+  repeat: repeats
+  lit: lit
+  marks: Marks
+  mark: "{label}: {from} to {to}"
+  links: Lines between cells
+  link: "{from} to {to}"

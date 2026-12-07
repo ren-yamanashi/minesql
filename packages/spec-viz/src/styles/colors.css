@@ -70,6 +70,16 @@
   --accent-alpha-55: color-mix(in srgb, var(--accent) 55%, transparent);
   --accent-alpha-60: color-mix(in srgb, var(--accent) 60%, transparent);
   --accent-alpha-70: color-mix(in srgb, var(--accent) 70%, transparent);
+  /*
+   * The fills of the kinds of cells of a band diagram, in turn: hues apart from one another, pale in both schemes, so
+   * that the text on them reads as on the paper. A cell also writes its kind, so that kinds do not differ by color only.
+   */
+  --band-kind-1: color-mix(in srgb, rgb(37 99 235) 18%, var(--paper));
+  --band-kind-2: color-mix(in srgb, rgb(217 119 6) 20%, var(--paper));
+  --band-kind-3: color-mix(in srgb, rgb(22 163 74) 18%, var(--paper));
+  --band-kind-4: color-mix(in srgb, rgb(147 51 234) 16%, var(--paper));
+  --band-kind-5: color-mix(in srgb, rgb(219 39 119) 16%, var(--paper));
+  --band-kind-6: color-mix(in srgb, rgb(13 148 136) 18%, var(--paper));
   /* Text on a fill of the module's color: white is 4.5:1 or more against each module's color. */
   --on-accent: white;
   /* A line not passed yet, of a drawing that colors the lines it passes: 3:1 or more against the paper. */

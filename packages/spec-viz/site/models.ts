@@ -168,7 +168,8 @@ export function diagramNotes(
   return Object.fromEntries(shown);
 }
 
-function noteTree(parts: SectionPart[]): PageNote[] {
+/** The parts as notes, each nested item under the last of the parts before it that it is nested deeper than. */
+export function noteTree(parts: SectionPart[]): PageNote[] {
   const top: PageNote[] = [];
   const open: { depth: number; note: PageNote }[] = [];
   for (const part of parts) {
