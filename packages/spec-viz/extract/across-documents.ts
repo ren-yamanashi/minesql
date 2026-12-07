@@ -10,11 +10,11 @@ const slugOf = (name: string) => name.replace(/^\d+_/, "").replace(/\.md$/, "");
 
 /**
  * The documents of the specification that no module's directory holds, each shown by a page of its own at `/<slug>`
- * (the error list, the glossary): a directory at the specification's root the module table names no module in, whose
- * page shows its documents and whose directories under it hold the documents of its child pages, and a Markdown file at
- * the root other than README.md (the overview's) and those the site does not show. Each page is titled with the title of its first document, in the
- * order of the names. Throws, listing every mismatch, when a directory has no document, or two pages, or a page and a
- * module, take one path.
+ * (the error list): a directory at the specification's root the module table names no module in, whose page shows its
+ * documents and whose directories under it hold the documents of its child pages, and a Markdown file at the root
+ * other than README.md (the overview's) and those the site does not show. Each page is titled with the title of its
+ * first document, in the order of the names. Throws, listing every mismatch, when a directory has no document, or two
+ * pages, or a page and a module, take one path.
  */
 export function acrossModules(specRoot: string, entries: ModuleEntry[]): ModuleSpec[] {
   const named = new Set(entries.flatMap((entry) => (entry.dir ? [entry.dir] : [])));
