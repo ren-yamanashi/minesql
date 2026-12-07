@@ -1,5 +1,6 @@
 # The page of the part redo ログ under the storage engine's page. The elements this file does not give are drawn with
 # the texts of texts/storage.yaml.
+purpose: ページの変更を、そのページをディスクへ書く前に LSN の順で redo ログに残し、クラッシュリカバリで redo ログからページを最新に戻せるようにする。トランザクションのコミットは、コミットの終了 LSN まで redo ログが同期されるのを待ってから完了を返し、チェックポイントより前の部分だけになった redo ログファイルは使い直される
 elements:
   server.engine.rd.mtr: ページを変える 1 つの操作の単位で、ロールバックの概念を持たない
   server.engine.rd.rec: ページ 1 つへの 1 つの操作の記録
@@ -21,6 +22,10 @@ relations:
   server.engine.bp -> server.engine.rd.cp: フラッシュリストの末尾の LSN を渡す
   ext_is -> server.engine.rd.lb: LSN までの同期を待つ
   ext_rc -> server.engine.rd.lf: チェックポイントの LSN から読む
+# A line break in a title is where the diagram breaks it, so that a word is not cut in two.
+titles:
+  server.engine.rd.lf: "redo ログファイル\n(ファイルヘッダー、\nログブロック)"
+  server.engine.rd.cp: "チェック\nポイントの LSN"
 layouts:
   011_storage/005_redo/redo_log.md#1:
     title: 先頭
@@ -74,17 +79,649 @@ undrawn:
   011_storage/005_redo/redo_log.md#6: フラグ (48 から 4 バイト) の終わりの 52 と、次のチェックサムの始まりの 508 の間の欄が表にないため
 flows:
   011_storage/005_redo/redo_log.md#空きの確認とチェックポイント: 空きの確認とチェックポイント
+  storage/redo/field-length.md: インデックスの情報のフィールドごとの長さ
+  storage/redo/matched-length.md: 挿入の中身の一致した長さ
+  storage/redo/checkpoint-candidate.md: チェックポイントの LSN の候補の決め方
+  storage/redo/threads.md: 背景スレッドの受け持ち
+  storage/redo/checkpoint-write.md: チェックポイントを書く条件
+  storage/redo/recovery-apply.md: クラッシュリカバリが読み始める位置と、適用する redo ログレコード
 sequences:
   011_storage/005_redo/redo_log.md#mini-transaction のコミット: mini-transaction のコミット
+  storage/redo/commit-wait.md: コミットするスレッドの待ち方
+  storage/redo/log-buffer.md: ログバッファへの並行の書き込み (3 つの mini-transaction の例)
+  storage/redo/checkpoint-fields.md: チェックポイントの欄の入れ替え (チェックポイントの LSN が L1 < L2 < L3 < L4 と進む例)
+# What each participant holds from the message that changes it.
+badges:
+  storage/redo/log-buffer.md:
+    - after: 領域 C を予約する (領域 B の直後)
+      participant: ログバッファ
+      badge: "予約済み: A、B、C"
+    - after: 領域 B に redo ログレコードを写し終える
+      participant: ログバッファ
+      badge: "写し終えた: B"
+    - after: 領域 A に redo ログレコードを写し終える
+      participant: ログバッファ
+      badge: "写し終えた: A、B"
+    - after: 隙間なく写し終えた位置 (領域 B の終わり) までをファイルへ書く
+      participant: 書き込みのスレッド
+      badge: 領域 B の終わりまで書いた
+    - after: 領域 C に redo ログレコードを写し終える
+      participant: ログバッファ
+      badge: "写し終えた: A、B、C"
+  storage/redo/checkpoint-fields.md:
+    - after: チェックポイントの LSN L1 を書き、同期する
+      participant: ブロック 1
+      badge: L1
+    - after: 次の L2 を書き、同期する
+      participant: ブロック 3
+      badge: L2
+    - after: 次の L3 を書き、同期する
+      participant: ブロック 1
+      badge: L3
+    - after: 選んだ欄でない方に、同じ L3 を書く
+      participant: ブロック 3
+      badge: L3
+    - after: 1 回ごとの入れ替えを続け、次の L4 を書く
+      participant: ブロック 1
+      badge: L4
+  011_storage/005_redo/redo_log.md#mini-transaction のコミット:
+    - after: ラッチを取り、ページを変え、redo ログレコードを溜める
+      participant: mini-transaction
+      badge: ラッチを持つ
+    - after: 長さ分の領域を予約し、開始 LSN と終了 LSN を得る
+      participant: ログバッファ
+      badge: 開始 LSN から終了 LSN までを予約した
+    - after: redo ログレコードを写す
+      participant: ログバッファ
+      badge: 写し終えた
+    - after: 変えたページを開始 LSN と一緒に入れる
+      participant: フラッシュリスト
+      badge: 変えたページを持つ
+    - after: ラッチを解放する
+      participant: mini-transaction
+      badge: ラッチを持たない
+    - after: 写し終えた位置までをファイルへ書き、同期する
+      participant: ログバッファ
+      badge: 同期が済んだ
+classes:
+  storage/redo/components.md:
+    title: 構成要素が持つもの
+    elements:
+      MTR: server.engine.rd.mtr
+      REC: server.engine.rd.rec
+      LB: server.engine.rd.lb
+      LF: server.engine.rd.lf
+      FH: server.engine.rd.lf
+      CF: server.engine.rd.lf
+      BLK: server.engine.rd.lf
+    described: {}
+bands:
+  storage/redo/mtr-records.md: mini-transaction の redo ログレコードの並び
+  storage/redo/compressed-int.md: 可変長の整数 (32 ビット) の詰め方
+  storage/redo/int64-forms.md: 64 ビットの値の 2 つの形
+  storage/redo/record-index-row-versions.md: 行バージョンの情報
+  storage/redo/record-header.md: 先頭
+  storage/redo/record-index-info.md: インデックスの情報
+  storage/redo/record-system-columns.md: システムカラムの値
+  storage/redo/record-insert.md: 挿入の中身
+  storage/redo/record-update.md: 更新の中身
+  storage/redo/file-header.md: ファイルヘッダーの 4 ブロック
+  storage/redo/checkpoint-field.md: チェックポイントの欄
+  storage/redo/log-block.md: ログブロック
+matrices:
+  storage/redo/log-modes.md:
+    title: ログのモードと使う場面
+    groups:
+      MySQL と MineSQL:
+        - 既定
+        - クラッシュリカバリでの適用
+        - 末尾のレコードのコピー
+        - インデックスの一括ロード
+      MySQL だけ:
+        - 一時テーブルスペース
+    values:
+      使う: "yes"
+      使わない: "no"
+    marks:
+      redo を書かずにフラッシュリストだけに入れる形: redo を書かずにフラッシュリストだけに入れる形は
+trees:
+  storage/redo/record-kinds.md:
+    title: 型の種類と、DYNAMIC のテーブルで書く型
+ranges:
+  storage/redo/delete-ranges.md: 先頭からの削除と末尾の削除が消すレコード
+  storage/redo/lsn-blocks.md: LSN とログブロック (600 バイトの mini-transaction の例)
+  storage/redo/capacity-bounds.md: redo ログの容量の境 (容量 100 MiB の例)
+choices:
+  011_storage/005_redo/redo_log.md#redo ログレコード 3:
+    title: 型の値と、先頭の後ろに続く中身
+    inputs:
+      - 型
+    intro: DYNAMIC のテーブルで書く型の値と
+  011_storage/005_redo/redo_log.md#redo ログレコード 8:
+    title: 動的メタデータの記録
+    inputs:
+      - 種類
+    intro: 動的メタデータの記録は
+  011_storage/005_redo/redo_log.md#redo ログファイル:
+    title: ファイルヘッダーのブロック 0 の欄
+    inputs:
+      - 欄
+    intro: ファイルヘッダーのブロック 0 の欄は
+  011_storage/005_redo/redo_log.md#redo ログファイル 2:
+    title: フラグのビット
+    inputs:
+      - ビット
+    intro: フラグのビットは
+# The items are named one by one (`rows`): the notes of the waiting of the committing thread show the second MineSQL
+# item of the transaction's commit, whose words would leave out every item titled so from the columns.
+compare:
+  011_storage/005_redo/redo_log.md#ログバッファ:
+    rows:
+      - left:
+          - item: ログバッファの大きさの既定は
+        right:
+          - item: ログバッファの大きさは、サーバーの設定ファイルの値で持つ
+  011_storage/005_redo/redo_log.md#redo ログファイル:
+    rows:
+      - left:
+          - item: ファイルはデータディレクトリの
+          - item: 合計の容量の既定は
+          - item: ファイルは LSN の順に並び
+          - item: チェックポイントより前の部分だけになった最古のファイルは
+          - item: 容量は動かしながら変えられる
+          - item: 書き込みのスレッドは、ブロックの途中までを書くとき
+          - item: ファイルの名前は
+          - item: 1 本の大きさは、容量の 1/32 をページサイズの倍数に
+          - item: チェックサムを計算しない設定では
+        right:
+          - item: 容量はサーバーの設定ファイルの値で持ち
+          - item: ファイルヘッダーの暗号化の情報のブロックは
+          - item: 書き込みを埋める区切りの大きさは
+          - item: ログブロックのチェックサムを計算するかは
+          - item: ファイルヘッダーのフラグの 0x1 と 0x2 は
+  011_storage/005_redo/redo_log.md#背景スレッド:
+    rows:
+      - left:
+          - item: 設定で書き込みと同期の 4 本を止めると
+        right:
+          - item: 書き込みと同期は常に 4 本の背景スレッドで行い
+  # The items of the second MineSQL item are about the settings of the waiting the sequence diagram after this shows,
+  # and are shown below that diagram.
+  011_storage/005_redo/redo_log.md#トランザクションのコミット:
+    rows:
+      - left:
+          - item: コミットのたびに書いて同期するのが既定で
+        right:
+          - item: コミットのたびに書いて同期する形に固定し
+  011_storage/005_redo/redo_log.md#空きの確認とチェックポイント:
+    rows:
+      - left:
+          - item: 並行して書く分の余白のスレッドの数は、背景スレッドの 10 に
+        right:
+          - item: 並行して書く分の余白のスレッドの数は 10 に固定する
+notes:
+  011_storage/005_redo/redo_log.md#mini-transaction のコミット:
+    - ブロックの最新の変更の LSN は
+    - ページを書くときに、この LSN が
+    - undo ログとデータページを変える操作は
+    - undo ログの redo ログレコードが
+    - ページを書く前に、そのページの最新の変更までの
+    - ディスク上のページが redo ログより先に進まないので
+  # The item of the section of the checkpoint LSN comes first: it is one level deep in its section, and after an item
+  # of a level above it, it would be shown under that item.
+  011_storage/005_redo/redo_log.md#空きの確認とチェックポイント:
+    - チェックポイントのスレッドは 1 秒ごとに 1 周し
+    - ページを変える操作は、mini-transaction を始める前に
+    - 足りなければ、ページのラッチを持っていないこの時点で
+    - 新しい変更を始めるスレッドは、今の LSN が空きの限界を超えていたら
+    - チェックポイントのスレッドは、次の差が同期の書き出しの境を超えたら
+    - 差 = 今の LSN
+    - 要求する LSN = 今の LSN
+    - 要求する LSN には
+    - チェックポイントが次のファイルへ進むと
+  storage/redo/record-kinds.md:
+    - 8.0.27 以前の形、圧縮ページ、空間インデックス
+    - 変わった部分だけを操作の型ごとに書くので
+    - レコードの挿入は、挿入の型の redo ログレコード 1 つで表す
+    - redo ログの仕組みは InnoDB 8.4 の既定の構成と同じにし
+    - 持たない部品 (暗号化、アーカイブ
+    - redo ログの暗号化とアーカイブ
+    - redo ログを止めるステートメント
+    - 未完了のトランザクションの判定
+    - redo ログには、コミットとロールバックの記録を書かない
+  011_storage/005_redo/redo_log.md#redo ログレコード 3:
+    - ページ内の位置とレコードの位置は
+    - レコードの位置は、レコードヘッダーの直後を指す
+    - パスは末尾に 0 のバイトを付けて書き
+    - undo ログレコードの挿入を適用すると
+    - 書くのは、次のレコードの位置 (2)
+    - undo ページの末尾の消去を適用すると
+    - undo ページの初期化と undo ログヘッダーの作成・再利用の手順は
+    - クラスタ化インデックスの削除マークでは
+    - フラグのビット 0x04 が立っていなければ
+    - 末尾のレコードのコピーは
+    - 続く長さは
+    - 再編成は
+  011_storage/005_redo/redo_log.md#redo ログレコード 8:
+    - 破損したインデックスがなければ
+  storage/redo/compressed-int.md:
+    - バイトはビッグエンディアンで並べる
+  # The items nested in the items above the bands of the byte tables (see each model's `above`).
+  storage/redo/record-header.md:
+    - 区切りの型と詰め物の型は
+    - 動的メタデータの型の先頭は
+    - テーブル ID と版は 64 ビットの値で
+    - ファイルの操作の型は
+  storage/redo/record-index-info.md:
+    - ユニークなフィールドの数は
+    - セカンダリインデックスでは、そのインデックスのフィールドの数
+  storage/redo/record-system-columns.md:
+    - セカンダリインデックスのその場での更新では
+  storage/redo/log-block.md:
+    - 割り算は小数を切り捨てる
+    - ブロック番号の最上位ビット
+    - "数値の例: 先頭の LSN が 8192"
+    - ブロック番号 = 1 + 16 = 17
+  storage/redo/matched-length.md:
+    - 末尾の長さ = 挿入したレコードの長さ
+    - 情報ビット、可変部分の長さ、レコードの長さ、行バージョンのどれかが違えば
+    - 短い挿入の形では
+  storage/redo/lsn-blocks.md:
+    - mini-transaction は、データのバイト数で
+    - データのバイト数は、ログブロックのヘッダーとトレーラーを数えない
+    - redo ログの先頭からのデータのバイト数 d を
+    - LSN = floor(d / 496)
+    - "496: ログブロックのデータ部の大きさ"
+    - "512: ログブロックの大きさ"
+    - "12: ログブロックのヘッダーの大きさ"
+    - 直した LSN は
+    - データディレクトリを作ったときの最初の LSN は 8204
+    - "数値の例: 最初の LSN から"
+    - "仮定: 開始 LSN は 8204 で"
+    - "計算: 終わりのデータのバイト数"
+    - "計算: 終了 LSN"
+    - = 17 × 512
+    - LSN を受け持つファイルの中の位置は
+    - 位置 = 2048
+    - "2048: ファイルヘッダーの大きさ"
+    - "数値の例: 最初のファイル"
+  storage/redo/log-buffer.md:
+    - 複数の mini-transaction がログバッファへ並行して写す
+    - フラッシュリストへの追加の順序も
+    - mini-transaction は、ログバッファへの書き込みで順番を待たない
+  storage/redo/checkpoint-candidate.md:
+    - フラッシュリストへの追加の順序は、2 MiB の幅
+    - チェックポイントの LSN は、この幅の分だけ手前に取る
+  storage/redo/checkpoint-fields.md:
+    - チェックポイントの欄を 2 つ持って交互に書く
+    - 書き込みが途中で止まっても
+  storage/redo/threads.md:
+    - ファイルを使い直すので
+  storage/redo/commit-wait.md:
+    - 他のトランザクションの分とまとめて
+    - 書き込みと同期を背景スレッドに分け
+    - 複数のコミットを 1 回の同期で済ませられる
+    - 書き込みだけを待つ場面
+    - 書き込みの待ちは、スピンの回数と眠る時間に
+    - スピンの上限回数は、CPU の使用率で決める
+    - "`上限回数 = 0`"
+    - "`上限回数 = S`"
+    - "`上限回数 = S + S × 9"
+    - "S: スピンの回数の設定"
+    - "下限: `innodb_log_spin_cpu_abs_lwm`"
+    - "上限: `innodb_log_spin_cpu_pct_hwm`"
+    - "使用率(1 コア): サーバーのプロセスが"
+    - "使用率(全コア): 使用率(1 コア) を"
+    - CPU がほとんど使われていないときは
+    - CPU が混んでいるときは
+    - 同期の待ちでは、同期にかかる平均の時間が
+    - 同期にかかる平均の時間は、同期のスレッドが測る
+    - 30 回の同期か 30 秒
+    - CPU の使用率は、マスタースレッドが
+    - 前回から 100 ミリ秒たっていなければ
+    - "`使用率(1 コア) = 前回から"
+    - 待ちのイベントは、LSN で分けた配列で持つ
+    - "`イベントの番号 ="
+    - イベントの数は
+    - 同期の通知のスレッドは、同期が済んだ LSN までの
+    - それより後ろの LSN を待つスレッドは
+    - イベントで眠る時間は
+    - 4 回眠るたびに 2 倍にし
+    - "例: 使える CPU のコアが 16 で"
+    - 使用率(1 コア) が 400
+    - 使用率(1 コア) が 160
+    - 使用率(1 コア) が 50
+    - MineSQL 特有の仕様 @2
+    - 上の設定 (スピンの回数
+    - 既定は MySQL と同じ
+    - MySQL はシステム変数で持つ (イベントの数だけは
+  storage/redo/checkpoint-write.md:
+    - 前回のチェックポイントからの距離 =
+  storage/redo/capacity-bounds.md:
+    - ストレージエンジンは、redo ログの容量から次の順に境を決める
+    - ファイルの大きさ = 容量 / 32
+    - 論理容量 = 容量 × 30 / 32
+    - "30 / 32: 32 本のうち 2 本分を"
+    - "31 × 2048: 使う 31 本の"
+    - "131072: redo ログレコードを書かずに"
+    - 書き込みのスレッドの容量 = 論理容量
+    - 先に次のファイルを作る余白 = ファイルの大きさ
+    - ほかのスレッドの容量 = 書き込みのスレッドの容量 × 0.95
+    - 同期の書き出しの境 = ほかのスレッドの容量 × 15 / 16
+    - 積極的なチェックポイントの境 = ほかのスレッドの容量
+    - 書き出しを速め始める境 = ほかのスレッドの容量
+    - 空きの確認の余白 = スレッドが並行して書く分の余白
+    - 2 つの和をデータのバイト数とみなし
+    - スレッドが並行して書く分の余白 = 4 × ページサイズ
+    - "4 × ページサイズ: 1 つのスレッドが"
+    - "10: redo ログを書く背景スレッドの数の上限"
+    - ほかのスレッドの容量 × 5% は、512 の倍数に切り捨てる
+    - 和の上限は
+    - "動的メタデータの余白:"
+    - 空きの確認の容量 = ほかのスレッドの容量
+    - 空きの限界 = 前回のチェックポイントの LSN
+    - ページクリーナーが書き出しの目標に使う 2 つの値は
+    - "C: ほかのスレッドの容量"
+    - "M: 空きの確認の余白"
+    - 年齢の上限 =
+    - 下限の基準 =
+    - "数値の例: 容量 100 MiB の境"
+    - "仮定: 容量 104857600 バイト"
+    - "計算: ファイルの大きさ"
+    - "計算: 論理容量"
+    - = 98304000 − 194560
+    - "計算: 先に次のファイルを作る余白"
+    - "計算: 書き込みのスレッドの容量"
+    - "計算: ほかのスレッドの容量"
+    - "計算: 同期の書き出しの境"
+    - 512 の倍数に切り捨てて 87086592
+    - "計算: 積極的なチェックポイントの境"
+    - 512 の倍数に切り捨てて 89989632
+    - "計算: 書き出しを速め始める境"
+    - "計算: 並行して書く分の余白"
+    - 4644352 は
+    - "計算: 空きの確認の余白"
+    - "計算: 空きの確認の容量"
+  storage/redo/recovery-apply.md:
+    - 適用の手順は
+notesFrom:
+  011_storage/005_redo/redo_log.md#mini-transaction のコミット:
+    - 011_storage/005_redo/redo_log.md#MySQL の設計の要点
+  011_storage/005_redo/redo_log.md#空きの確認とチェックポイント:
+    - 011_storage/005_redo/redo_log.md#mini-transaction
+    - 011_storage/005_redo/redo_log.md#チェックポイントの LSN
+children:
+  reference/redo-log-spec:
+    document: reference/redo_log_spec.md
+    title: redo ログの詳細仕様
 coverage:
-  finished: []
+  finished:
+    - 011_storage/005_redo/redo_log.md
   sections:
+    011_storage/005_redo/redo_log.md#担うこと:
+      by:
+        - 011_storage/005_redo/redo_log.md#構成要素
+        - 011_storage/005_redo/redo_log.md#mini-transaction のコミット
+        - 011_storage/005_redo/redo_log.md#redo ログレコード
+        - 011_storage/005_redo/redo_log.md#LSN
+        - 011_storage/005_redo/redo_log.md#背景スレッド
+        - 011_storage/005_redo/redo_log.md#トランザクションのコミット
+        - 011_storage/005_redo/redo_log.md#チェックポイントの LSN
+        - 011_storage/005_redo/redo_log.md#空きの確認とチェックポイント
+      # The items the drawings of the sections `by` names show.
+      read:
+        - "mini-transaction: ページのラッチと"
+        - コミットで、溜めた redo ログレコードをログバッファへ書く
+        - "redo ログレコードの形式:"
+        - "LSN の採番:"
+        - "書き込みと同期:"
+        - "コミットの永続化:"
+        - "チェックポイント:"
+        - "空きの管理:"
+        - "redo ログファイルの管理:"
+    011_storage/005_redo/redo_log.md#担わないこと:
+      by:
+        - 011_storage/005_redo/redo_log.md#構成要素
+        - 011_storage/005_redo/redo_log.md#redo ログレコード
+      # The diagram of the parts draws the crash recovery outside the part, reading from the checkpoint LSN.
+      read:
+        - redo ログレコードをページに適用する手順
     011_storage/005_redo/redo_log.md#構成要素:
       drawn:
         - storage_7
+      models:
+        - storage/redo/components.md
+      # The view shows the parts with these descriptions, the class diagram what each holds, and the drawing of LSN
+      # and log blocks the headers and the trailers counted in LSN.
+      read:
+        - "mini-transaction: ページを変える"
+        - 取ったラッチの一覧と
+        - "redo ログレコード: ページ 1 つへの"
+        - 型、テーブルスペース ID、ページ番号と
+        - "LSN: redo ログの先頭からの"
+        - "ログバッファ: mini-transaction が"
+        - 書き込みが済んだ LSN と
+        - "redo ログファイル: redo ログを持つ"
+        - "ファイルヘッダー: 形式の識別子と"
+        - "ログブロック: ファイルを 512 バイトに"
+        - "チェックポイントの LSN: その LSN より前の"
+        - "背景スレッド: 書き込み、同期"
+    011_storage/005_redo/redo_log.md#mini-transaction:
+      models:
+        - storage/redo/mtr-records.md
+        - storage/redo/log-modes.md
+      # The main flow shows the order of the commit, the band the mark and the separator, and the matrix the modes.
+      read:
+        - MySQL での仕様
+        - mini-transaction は、ページのラッチを取って
+        - コミットでは、溜めた redo ログレコードの長さ分の
+        - 続けて redo ログレコードをログバッファへ写し
+        - ラッチの解放は
+        - redo ログレコードが 1 つなら
+        - 2 つ以上なら、並びの終わりに
+        - 印のビットは 0x80 で
+        - ログのモードは次の 4 つ
+        - すべて記録する形 (既定)
+        - 記録しない形
+        - 短い挿入の形
+        - redo を書かずにフラッシュリストだけに入れる形 (
+        - MineSQL 特有の仕様
+    011_storage/005_redo/redo_log.md#redo ログレコード:
+      drawn:
+        - 011_storage/005_redo/redo_log.md#redo ログレコード 3
+        - 011_storage/005_redo/redo_log.md#redo ログレコード 8
+      models:
+        - storage/redo/record-kinds.md
+        - storage/redo/compressed-int.md
+        - storage/redo/int64-forms.md
+        - storage/redo/delete-ranges.md
+        - storage/redo/field-length.md
+        - storage/redo/record-header.md
+        - storage/redo/record-index-info.md
+        - storage/redo/record-index-row-versions.md
+        - storage/redo/record-system-columns.md
+        - storage/redo/record-insert.md
+        - storage/redo/record-update.md
+        - storage/redo/matched-length.md
+      # The tree shows the kinds of the types, the bands the forms of the numbers and of the row versions, the drawing
+      # of ranges what the two deletions remove, and the flowcharts the length of a field and the matched length.
+      read:
+        - MySQL での仕様
+        - 型ごとに中身の形式が決まり
+        - 型は次の種類に分かれる
+        - "ページ内の書き込み:"
+        - "インデックスページの操作:"
+        - "分割とマージのための操作:"
+        - セカンダリインデックスの削除マーク、最小レコードの印
+        - "undo ページの操作:"
+        - ファイルの作成、名前の変更、削除、伸長
+        - 区切りと、今のファイルを早く埋めて
+        - "動的メタデータ:"
+        - インデックスの一括ロードの印 (
+        - 8.0.27 以前の形のインデックスページの操作
+        - "数値の例: 300 (0x12C)"
+        - "数値の例: 0xFFFFFFF0"
+        - 下位 10 ビットの 0x3F0
+        - 64 ビットの値は
+        - "上位を可変長:"
+        - "0xFF で区切る: 上位 32 ビットが 0 なら"
+        - "0xFF で区切る: 上位 32 ビットが 0 でなければ"
+        - 末尾の削除は
+        - 先頭からの削除は
+        - フィールドごとの長さは
+        - 可変長のフィールドは
+        - NOT NULL のフィールドは
+        - 行バージョンの情報は
+        - 先頭の 2 バイトに
+        - フィールドごとに、論理的な位置
+        - 物理的な位置は
+        - 追加したカラムなら追加した行バージョン
+        - ストレージエンジンは、挿入したレコードと
+        - 比べるのは
+        - レコードヘッダーの中で違うバイトに当たったら
+        - それ以外で違うバイトに当たったら
+        - MineSQL 特有の仕様
+      # The bit band of storage/redo/compressed-int.md draws every row of the first table, and the bands of models/
+      # and of the byte layouts draw the byte tables; coverage cannot name a table drawn as a band (see the report of
+      # the page).
+      later:
+        - 011_storage/005_redo/redo_log.md#redo ログレコード
+        - 011_storage/005_redo/redo_log.md#redo ログレコード 2
+        - 011_storage/005_redo/redo_log.md#redo ログレコード 4
+        - 011_storage/005_redo/redo_log.md#redo ログレコード 5
+        - 011_storage/005_redo/redo_log.md#redo ログレコード 6
+        - 011_storage/005_redo/redo_log.md#redo ログレコード 7
+    011_storage/005_redo/redo_log.md#LSN:
+      models:
+        - storage/redo/lsn-blocks.md
+      # The brackets of the ranges show the range of the first file and how the example is split into two blocks.
+      read:
+        - MySQL での仕様
+        - 最初のファイルが受け持つ範囲は
+        - 600 バイトのうち
+        - 残りの 104 バイトは
+    011_storage/005_redo/redo_log.md#ログバッファ:
+      models:
+        - storage/redo/log-buffer.md
+        - storage/redo/checkpoint-candidate.md
+      # The sequence shows the parallel copies and how far the log writer writes, and the two columns are headed by the
+      # titles of their items.
+      read:
+        - MySQL での仕様
+        - MineSQL 特有の仕様
+        - 複数の mini-transaction は、予約した領域へ並行して
+        - 書き込みのスレッドは、隙間なく写し終えた位置までを
+    011_storage/005_redo/redo_log.md#redo ログファイル:
+      drawn:
+        - 011_storage/005_redo/redo_log.md#redo ログファイル
+        - 011_storage/005_redo/redo_log.md#redo ログファイル 2
+      models:
+        - storage/redo/file-header.md
+        - storage/redo/checkpoint-field.md
+        - storage/redo/log-block.md
+        - storage/redo/lsn-blocks.md
+      # The bands show the blocks of the file header, the checkpoint field and the fields of the log block, and the
+      # drawing of LSN the parts of the log block. The two columns are headed by the titles of their items.
+      read:
+        - MySQL での仕様
+        - MineSQL 特有の仕様
+        - ファイルヘッダーは 4 ブロック
+        - "ブロック 0:"
+        - "ブロック 1 と 3:"
+        - "ブロック 2:"
+        - ログブロックは 512 バイトで
+        - ヘッダーは、ブロック番号、データの長さ、エポック番号を持つ
+        - ヘッダーは、そのブロックで最初に始まる
+        - チェックポイントの欄 (ブロック 1 と 3) は
+        - 末尾の 4 バイト (508 バイト目) は
+        - ほかのバイトは 0
+      later:
+        - 011_storage/005_redo/redo_log.md#redo ログファイル 3
+    011_storage/005_redo/redo_log.md#チェックポイントの LSN:
+      models:
+        - storage/redo/checkpoint-candidate.md
+        - storage/redo/checkpoint-fields.md
+      # The flowchart shows how the candidate is chosen, and the sequence how the two fields are written in turn.
+      read:
+        - MySQL での仕様
+        - チェックポイントのスレッドは、フラッシュリストの末尾の
+        - フラッシュリストが空なら
+        - 候補は、同期が済んだ LSN を超えない
+        - 候補は、動的メタデータを
+        - チェックポイントのスレッドは、チェックポイントの LSN を受け持つ
+        - 書く欄は
+        - クラッシュリカバリの後は
+        - 2 つの欄を揃えた後も
+    011_storage/005_redo/redo_log.md#背景スレッド:
+      models:
+        - storage/redo/threads.md
+      # The flowchart shows what each thread does, and the two columns are headed by the titles of their items.
+      read:
+        - MySQL での仕様
+        - MineSQL 特有の仕様
+        - "書き込みのスレッド:"
+        - "同期のスレッド:"
+        - "書き込みの通知のスレッド:"
+        - "同期の通知のスレッド:"
+        - "チェックポイントのスレッド:"
+        - "ファイルの管理のスレッド:"
     011_storage/005_redo/redo_log.md#mini-transaction のコミット:
       drawn:
         - 011_storage/005_redo/redo_log.md#mini-transaction のコミット
+    011_storage/005_redo/redo_log.md#トランザクションのコミット:
+      models:
+        - storage/redo/commit-wait.md
+      # The sequence diagram shows the order the committing thread waits in, and the two columns are headed by the
+      # titles of their items.
+      read:
+        - MySQL での仕様
+        - MineSQL 特有の仕様 @1
+        - トランザクションのコミットは、そのコミットの終了 LSN までの
+        - 待っているスレッドは、同期の通知のスレッドに起こされる
+        - コミットするスレッドの待ち方
+        - コミットするスレッドは、同期が済んだ LSN が
+        - 書き込みのスレッドと同期のスレッドを起こす
+        - スピンの上限回数を決める
+        - 上限回数まで
+        - 届かなければ
+        - 時間がたつか起こされると
     011_storage/005_redo/redo_log.md#空きの確認とチェックポイント:
       drawn:
         - 011_storage/005_redo/redo_log.md#空きの確認とチェックポイント
+      models:
+        - storage/redo/capacity-bounds.md
+        - storage/redo/checkpoint-write.md
+      # The drawing of ranges shows the bounds in order with the values of the example, and the flowchart when the
+      # checkpoint is written. The two columns are headed by the titles of their items.
+      read:
+        - MySQL での仕様
+        - MineSQL 特有の仕様
+        - 残りの 5% は
+        - チェックポイントのスレッドは、候補が前回の
+        - 前回のチェックポイントから 1 秒
+        - 候補が、前回のチェックポイントの LSN を受け持つ
+        - 前回のチェックポイントからの距離が
+        - 前回より大きい LSN での
+        - 新しい変更を始めるスレッドは、今の LSN がチェックポイントの LSN より
+    011_storage/005_redo/redo_log.md#クラッシュリカバリとの接点:
+      models:
+        - storage/redo/recovery-apply.md
+      read:
+        - クラッシュリカバリは
+        - その欄のチェックポイントの LSN から
+        - redo ログレコードの開始 LSN が
+    011_storage/005_redo/redo_log.md#MySQL の設計の要点:
+      # The notes below the drawings of the sections `by` names show these items.
+      by:
+        - 011_storage/005_redo/redo_log.md#redo ログレコード
+        - 011_storage/005_redo/redo_log.md#mini-transaction のコミット
+        - 011_storage/005_redo/redo_log.md#トランザクションのコミット
+        - 011_storage/005_redo/redo_log.md#ログバッファ
+        - 011_storage/005_redo/redo_log.md#チェックポイントの LSN
+        - 011_storage/005_redo/redo_log.md#背景スレッド
+    011_storage/005_redo/redo_log.md#MineSQL の設計の要点:
+      # The notes below the drawing of the kinds of the types show these items.
+      by:
+        - 011_storage/005_redo/redo_log.md#redo ログレコード
+    011_storage/005_redo/redo_log.md#参考資料:
+      references: true

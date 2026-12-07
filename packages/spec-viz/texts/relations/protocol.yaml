@@ -1,27 +1,29 @@
 relation: client <-> server.conn
-purpose: クライアントとサーバーが交わす言葉。どのメッセージがどの順で行き来するかと、メッセージがどんな形をしているかを見せる。この約束があるから、MySQL Shell のような既存のクライアントがそのまま MineSQL と話せる
+purpose: クライアントとコネクションハンドラーが、フレームに入れた protobuf のメッセージを送り合う規約。受け手はフレームの先頭の種別でメッセージの読み方を決める。接続直後の手順で決まっているのは、サーバーが ServerHello の Notice を送ることだけで、クライアントは要るメッセージだけを送る。レスポンスの最後に来るメッセージがリクエストごとに決まっているので、レスポンスを待たずに次のリクエストを送れる
 why:
   heading: Why X Protocol
   features: 001_protocol/x_protocol.md#主な特徴
+  # Each difference in the words of its subsection; each is drawn below as classic protocol beside X Protocol
+  # (compare in texts/protocol.yaml).
   comparison:
     section: 001_protocol/x_protocol.md#classic protocol (Client/Server プロトコル) との違い
-    columns: [違い, classic protocol, X Protocol]
+    columns: [classic protocol との違い, classic protocol, X Protocol]
     rows:
       メッセージの解釈:
-        - 同じバイト列でも、直前に送ったコマンドで意味が変わる。クライアントが読み分けを手で書く
-        - メッセージの先頭の種別を見れば、`.proto` から生成したコードで読める
+        - 同じレスポンスのバイト列でも、直前に送ったコマンドによって意味が変わる
+        - メッセージ先頭の種別を見れば読み方が分かる
       リクエストとレスポンスの対応付け:
-        - レスポンスを受け取ってから次のコマンドを送るので、コマンドごとに往復を待つ
-        - どのリクエストも最後に来るメッセージが決まっていて、レスポンスはリクエストの順に返る。待たずに次を送れる
+        - レスポンスを受け取ってから次のコマンドを送る前提で設計されている
+        - レスポンスを待たずに次のリクエストを送っても、返ってきたレスポンスをリクエストごとに区切れる
       capability の表現:
-        - 32 個のオン / オフのビットで伝える。ほぼ使い切っている
-        - 名前と値の組で伝える。名前を 1 つ足せば増やせる
+        - 32 個のオン / オフのビット
+        - 「名前と値」のセット
       サーバー起点の通知:
-        - サーバーから送れるのは接続直後のハンドシェイクだけで、あとはレスポンスしか返せない
-        - Notice をいつでも送れる
+        - サーバーが自分からメッセージを送るのは接続直後のハンドシェイクだけ
+        - サーバーから任意のタイミングで通知 (Notice) を送れる
       接続直後の手順:
-        - ハンドシェイクのパケットの中で、capability の交換と認証を一続きに行う
-        - 決まっているのは `ServerHello` の Notice だけ。capability、TLS、認証はそれぞれ独立したメッセージで、要るものだけを送る
+        - ハンドシェイクパケットの中で capability の交換と認証を一続きに行う
+        - 決められている手順は、サーバーが接続直後に `ServerHello` の Notice を送ることだけ
 journey:
   heading: Where it sits
   map: The line of the protocol in Overview. Click it to move to Overview.
@@ -36,12 +38,29 @@ inside:
     heading: Main flow
     hint: Play to move each message from its sender to its receiver. When the playback enters a step, the description of the step appears beside it.
     section: 001_protocol/communication_flow.md#全体像
+    # The items of each subsection as the specification writes them, one on a line, a nested item after └.
     steps:
-      1. 接続確立: クライアントが X Protocol 用のポート (デフォルトで 33060) につなぐ。サーバーは、クライアントのメッセージを待たずに `ServerHello` の Notice を送る
-      2. capability ネゴシエーション (任意): capability は「この接続で何ができるか」を表す名前付きの設定値。クライアントは一覧を取り、必要なら変える (TLS への切り替えなど)。認証より前にだけ行える
-      3. 認証 (セッション確立): クライアントが認証メカニズムを選んで認証を始める。メカニズムによっては追加のデータを往復する。成功するとセッションができ、コマンドを送れるようになる
-      4. コマンドフェーズ: SQL 実行などのリクエストを送り、レスポンスを受け取ることを繰り返す
-      5. 終了: 接続の終了を送ると、サーバーはレスポンスを返してから TCP 接続を切る。セッションだけを閉じて、同じ接続で認証し直すこともできる
+      1. 接続確立: |-
+        クライアントがサーバーの X Protocol 用ポート (デフォルトで 33060) に TCP または Unix ソケットで接続する
+        サーバーは接続を受け付けると、クライアントのメッセージを待たずに `ServerHello` の Notice を送る
+      2. capability ネゴシエーション (任意): |-
+        capability とは「この接続で何ができるか」を表す名前付きの設定値
+        └ 例: TLS を使うか、どの認証メカニズムが使えるか、クライアントが対話型か
+        クライアントは capability の一覧を取得し、必要なら変更を要求する (例: TLS 接続への切り替え)
+        この手続きは認証より前にだけ行える
+        └ 認証後に送ると、ディスパッチャが扱えないメッセージとして `Error` (`ER_UNKNOWN_COM_ERROR`) が返る
+        MineSQL が capability の一覧で返す capability は次のとおり
+      3. 認証 (セッション確立): |-
+        クライアントが使いたい認証メカニズムを指定して認証を開始する
+        メカニズムによっては追加の認証データの往復がある
+        └ 例: チャレンジレスポンス方式では、サーバーが送るチャレンジに対して、クライアントがパスワードから計算した値を返す (パスワードそのものは送らない)
+        認証が成功するとセッションが確立し、コマンドを送れるようになる
+      4. コマンドフェーズ: |-
+        クライアントが SQL 実行などのリクエストを送り、サーバーのレスポンスを受け取ることを繰り返す (詳細は後述)
+      5. 終了: |-
+        クライアントが接続の終了を送ると、サーバーはそれに対応するレスポンスを返した後 TCP 接続を切る
+        接続を維持したままセッションだけを閉じ、再認証して同じ接続を使い回すこともできる
+        └ セッションを閉じた後の接続は認証待ちの状態に戻り、認証以外のリクエストは基本的に受け付けない
     next:
       step: 4. コマンドフェーズ
       section: 001_protocol/communication_flow.md#SQL 実行の流れ
@@ -55,12 +74,10 @@ details:
   heading: Details
   sections:
     - section: 001_protocol/communication_flow.md#SQL 実行の流れ
-      messages:
-        ColumnMetaData: 001_protocol/communication_flow.md#カラム定義の値
-        Row: 001_protocol/communication_flow.md#行データの値
-        ROWS_AFFECTED: 001_protocol/communication_flow.md#実行ステータスの Notice の値
+    - section: 001_protocol/communication_flow.md#カラム定義の値
+    - section: 001_protocol/communication_flow.md#行データの値
+    - section: 001_protocol/communication_flow.md#実行ステータスの Notice の値
     - section: 001_protocol/communication_flow.md#メッセージのやり取りの規則
-    - section: 001_protocol/x_protocol.md#汎用データ型
   classes:
     heading: メッセージの構造
     hint: Drawn as the class diagrams of the specification are.
@@ -70,8 +87,7 @@ details:
       001_protocol/reference/message_spec.md#リザルトセットの構造: SQL 実行のレスポンスの構造
       001_protocol/reference/message_spec.md#エラー (Mysqlx.Error): エラー (Mysqlx.Error)
   notes:
-    section: 001_protocol/x_protocol.md#概要
-    heading: Notes — X Protocol の概要
+    section: 001_protocol/x_protocol.md#汎用データ型
 sequences:
   001_protocol/communication_flow.md#全体像: 1 つの接続の流れ
   001_protocol/communication_flow.md#SQL 実行の流れ: SQL 実行の流れ
@@ -80,3 +96,5 @@ ranges:
   protocol/frames.md: フレームの区切りと TCP のパケットの区切り
 unshown:
   001_protocol/README.md#仕様: 仕様書の文書の一覧で、中身はほかの文書へのリンクだけのため
+  001_protocol/x_protocol.md#概要: models/protocol/ の図と、その下の文で見せるため
+  001_protocol/x_protocol.md#Protocol Buffers (protobuf): models/protocol/ の図と、その下の文で見せるため

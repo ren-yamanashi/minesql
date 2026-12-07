@@ -3,6 +3,7 @@ from:
   - 005_parser/reference/sql_parser_spec.md#ステートメントの入口
   - 005_parser/reference/sql_parser_spec.md#構文の範囲
   - 005_parser/reference/sql_parser_spec.md#ステートメントの終端
+  - 005_parser/reference/sql_parser_spec.md#ステートメントごとの規則
 ---
 
 ```ebnf

@@ -1,0 +1,84 @@
+# The page of reference/x_plugin_behavior.md under the page of the protocol: how the X Plugin of MySQL answers beyond
+# the contract of the .proto files. The document's code fence at L145 runs to its end, so that its sections from
+# L149 on are read as one code block of the section of the measurement; the tables of models/ draw them.
+purpose: message_spec.md から分けた、X Plugin の実装の振る舞いの記録 (実測値、doc コメントと実装の差、状態ごとの例外的な応答)。.proto ファイルが定める契約ではないが、クライアントはこの振る舞いも前提にしうるため、MineSQL も互換の要件として同じ応答をする。実装時の参照資料で、読む順には含めない
+matrices:
+  protocol/reference/capabilities-measured.md:
+    title: CapabilitiesGet の応答 (MySQL 8.0.39、TCP の非 TLS 接続での実測)
+    groups:
+      MineSQL の応答:
+        - MineSQL
+    values:
+      同じ値: "yes"
+      返さない: "no"
+    marks: {}
+  protocol/reference/x-plugin/0-measured-sources.md:
+    title: capability の構成のソース
+    groups: {}
+    values: {}
+    marks: {}
+  protocol/reference/x-plugin/1-mechanism-auto-select.md:
+    title: 公式クライアントの認証メカニズムの自動選択
+    groups: {}
+    values: {}
+    marks: {}
+  protocol/reference/x-plugin/2-reauthentication.md:
+    title: 再認証待ちの接続が受け付けるメッセージ
+    groups: {}
+    values: {}
+    marks: {}
+  protocol/reference/x-plugin/3-doc-comment-and-implementation.md:
+    title: doc コメントと実装の差
+    groups: {}
+    values: {}
+    marks: {}
+  protocol/reference/x-plugin/4-invalid-messages.md:
+    title: 不正なメッセージへの応答
+    groups: {}
+    values: {}
+    marks: {}
+  protocol/reference/x-plugin/5-claims-communication-flow.md:
+    title: "論理モデルの主張とソースの対応 (論理モデルの文書から移した、各主張に対応する MySQL のソースへの参照): communication_flow.md より"
+    groups: {}
+    values: {}
+    marks: {}
+  protocol/reference/x-plugin/6-claims-message-spec.md:
+    title: "論理モデルの主張とソースの対応: message_spec.md より"
+    groups: {}
+    values: {}
+    marks: {}
+  protocol/reference/x-plugin/7-claims-column-and-notice.md:
+    title: "論理モデルの主張とソースの対応: communication_flow.md の「カラム定義の値」と「実行ステータスの Notice の値」より"
+    groups: {}
+    values: {}
+    marks: {}
+notes:
+  protocol/reference/capabilities-measured.md:
+    - 下の実測は MySQL 8.0.39 のものだが
+    - そのうち `session_connect_attrs` は
+    - "`authentication.mechanisms` の値は"
+coverage:
+  finished:
+    - 001_protocol/reference/x_plugin_behavior.md
+  sections:
+    001_protocol/reference/x_plugin_behavior.md#capability の実測値:
+      models:
+        - protocol/reference/capabilities-measured.md
+        - protocol/reference/x-plugin/0-measured-sources.md
+        - protocol/reference/x-plugin/1-mechanism-auto-select.md
+        - protocol/reference/x-plugin/2-reauthentication.md
+        - protocol/reference/x-plugin/3-doc-comment-and-implementation.md
+        - protocol/reference/x-plugin/4-invalid-messages.md
+        - protocol/reference/x-plugin/5-claims-communication-flow.md
+        - protocol/reference/x-plugin/6-claims-message-spec.md
+        - protocol/reference/x-plugin/7-claims-column-and-notice.md
+      # The summary of the details and the measurement it folds are drawn by the table of the measurement, and the
+      # links by the table of its sources. The code block from L145 holds the sections from L149 on, each drawn by a
+      # table of x-plugin/ with its sources.
+      read:
+        - "参照:"
+        - client.cc の capabilities_configurator
+        - handler_connection_attributes.h
+        - <details><summary>実測
+        - capabilities {
+        - "\n</details>"

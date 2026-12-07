@@ -1,0 +1,18 @@
+# The page of reference/tablespace_page_spec.md under the page of テーブルスペースとページ: the sources of MySQL each
+# claim of tablespace_page.md follows. The document has no diagram of its parts, so the page draws none.
+# The purpose gives the list above the document's first section, which no section of coverage shows.
+purpose: tablespace_page.md の論理モデルに対する、MySQL のソースとの対応。MySQL 8.4 (commit aa461240) の storage/innobase/fsp、storage/innobase/include/fsp0*.h、fil0*.h、page0*.h を参照する。実装時の参照資料で、論理モデルと食い違う場合は論理モデルを正とする
+coverage:
+  finished:
+    - 011_storage/002_page/reference/tablespace_page_spec.md
+  sections:
+    011_storage/002_page/reference/tablespace_page_spec.md#テーブルスペース:
+      claims: true
+    011_storage/002_page/reference/tablespace_page_spec.md#extent と空きの管理:
+      claims: true
+    011_storage/002_page/reference/tablespace_page_spec.md#segment:
+      claims: true
+    011_storage/002_page/reference/tablespace_page_spec.md#ページ:
+      claims: true
+    011_storage/002_page/reference/tablespace_page_spec.md#処理の流れ:
+      claims: true
