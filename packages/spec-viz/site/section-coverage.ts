@@ -1,0 +1,161 @@
+import type { CoverageTexts, SectionCoverage } from "../c4/texts-yaml-coverage.ts";
+import {
+  type CoverageSection,
+  documentGroup,
+  type SectionPart,
+  type SpecSections,
+} from "../extract/coverage-sections.ts";
+import { countParts, type PartCount, partLabel, type PartWays, partWays, unassignedErrors } from "./part-coverage.ts";
+
+/**
+ * What a drawing of a page is: a view of the diagrams of the parts, a table, an interval diagram, or a diagram of the
+ * kind its mermaid source starts with (`flowchart`, `sequenceDiagram`, `stateDiagram`, `classDiagram`).
+ */
+export type DrawingKind = string;
+
+/** What a page draws, by the ids `coverage` names it with. */
+export interface PageDrawings {
+  /** The drawings and tables the page takes from the specification, by their ids. */
+  drawn: Map<string, DrawingKind>;
+  /** The files of models/ the page draws, with the sections each is drawn from. */
+  models: Map<string, string[]>;
+  /** The sections the page shows as its list of references. */
+  references: Set<string>;
+  /** The texts of the parts of the specification the page shows as they are written (notes, descriptions, limits). */
+  texts: Set<string>;
+}
+
+/** The section of the specification with the id; undefined when it is no section or a heading only. */
+export function findSection(spec: SpecSections, id: string): CoverageSection | undefined {
+  const document = id.slice(0, id.indexOf("#"));
+  return spec.get(document)?.sections.find((section) => section.id === id);
+}
+
+/**
+ * The mismatches between where a page's texts say it shows each section and what it draws: a section the specification
+ * does not have, a drawing or a model the page does not draw (or a model not drawn from that section), a section shown
+ * by one that is not in the specification, and a list of references the page does not show. Then, the parts of each
+ * section (see partWays): `read` and `later` that name no part, a drawing `drawn` names that is not of the section,
+ * and in a finished document, a part the page neither shows nor leaves for later.
+ */
+export function coverageErrors(
+  coverage: CoverageTexts,
+  page: PageDrawings,
+  spec: SpecSections,
+  where: string,
+): string[] {
+  return Object.entries(coverage.sections).flatMap(([id, shown]) => {
+    const section = findSection(spec, id);
+    const at = `${where} coverage ${id}`;
+    if (!section) return [`${at}: not a section of the specification with a text of its own`];
+    const ways = partWays(section, shown, page, at);
+    return [
+      ...ways.errors,
+      ...(coverage.finished.includes(section.document) ? unassignedErrors(ways, at) : []),
+      ...(shown.drawn ?? []).filter((drawn) => !page.drawn.has(drawn)).map((drawn) => `${at}: ${drawn} is not drawn`),
+      ...(shown.models ?? []).flatMap((model) => {
+        const from = page.models.get(model);
+        if (!from) return [`${at}: the model ${model} is not drawn`];
+        return from.includes(id) ? [] : [`${at}: the model ${model} is not drawn from this section`];
+      }),
+      ...(shown.by ?? []).filter((by) => !findSection(spec, by)).map((by) => `${at}: ${by} is not a section`),
+      ...(shown.references && !page.references.has(id) ? [`${at}: the page does not show it as references`] : []),
+    ];
+  });
+}
+
+/** The coverage of every page, keyed by the section: a section two pages name is in `twice`. */
+export function mergedCoverage(pages: Record<string, CoverageTexts | undefined>): {
+  sections: Map<string, SectionCoverage>;
+  finished: string[];
+  twice: string[];
+} {
+  const sections = new Map<string, SectionCoverage>();
+  const twice: string[] = [];
+  for (const coverage of Object.values(pages)) {
+    for (const [id, shown] of Object.entries(coverage?.sections ?? {})) {
+      if (sections.has(id)) twice.push(id);
+      sections.set(id, shown);
+    }
+  }
+  const finished = Object.values(pages).flatMap((coverage) => coverage?.finished ?? []);
+  return { sections, finished, twice };
+}
+
+/**
+ * The mismatches of the coverage of all the pages: a section two pages name, a section shown by another that no
+ * drawing shows (`by` that names a section shown by another, or by none), a finished document the specification does
+ * not have, and a section of a finished document no page shows.
+ */
+export function finishedErrors(pages: Record<string, CoverageTexts | undefined>, spec: SpecSections): string[] {
+  const { sections, finished, twice } = mergedCoverage(pages);
+  const drawnBy = (id: string) => {
+    const shown = sections.get(id);
+    return shown !== undefined && shown.by === undefined;
+  };
+  return [
+    ...twice.map((id) => `coverage: ${id} is named by more than one page`),
+    ...[...sections].flatMap(([id, shown]) =>
+      (shown.by ?? []).filter((by) => !drawnBy(by)).map((by) => `coverage ${id}: ${by} is not shown by a drawing`),
+    ),
+    ...finished.flatMap((document) => {
+      const found = spec.get(document);
+      if (!found) return [`coverage finished: ${document} is not a document of the specification`];
+      return found.sections
+        .filter((section) => !sections.has(section.id))
+        .map((section) => `coverage finished: ${section.id} is not shown`);
+    }),
+  ];
+}
+
+/** How many sections of a group (a module, a part of the storage engine, a document at the root) have a page that shows them. */
+export interface GroupCount {
+  group: string;
+  covered: number;
+  uncovered: number;
+  /** The parts of all the group's sections: shown, left for later, and not assigned. */
+  parts: PartCount;
+}
+
+/**
+ * The counts by group, the sections no page shows, and the parts of the shown sections left for later or not assigned.
+ * `partsOf` sorts the parts of a section (see partWays).
+ */
+export function coverageReport(
+  pages: Record<string, CoverageTexts | undefined>,
+  spec: SpecSections,
+  partsOf: (section: CoverageSection) => PartWays,
+): {
+  groups: GroupCount[];
+  uncovered: string[];
+  later: { section: string; parts: string[] }[];
+  unassigned: { section: string; parts: string[] }[];
+} {
+  const { sections } = mergedCoverage(pages);
+  const counts = new Map<string, GroupCount & { ways: PartWays[] }>();
+  const uncovered: string[] = [];
+  const later: { section: string; parts: string[] }[] = [];
+  const unassigned: { section: string; parts: string[] }[] = [];
+  for (const [document, { sections: found }] of spec) {
+    const group = documentGroup(document);
+    const count = counts.get(group) ?? { group, covered: 0, uncovered: 0, parts: countParts([]), ways: [] };
+    for (const section of found) {
+      const ways = partsOf(section);
+      count.ways.push(ways);
+      if (!sections.has(section.id)) {
+        count.uncovered += 1;
+        uncovered.push(section.id);
+        continue;
+      }
+      count.covered += 1;
+      const texts = (parts: SectionPart[]) => parts.map(partLabel);
+      if (ways.later.length > 0) later.push({ section: section.id, parts: texts(ways.later) });
+      if (ways.unassigned.length > 0) unassigned.push({ section: section.id, parts: texts(ways.unassigned) });
+    }
+    counts.set(group, count);
+  }
+  const groups = [...counts.values()]
+    .map(({ ways, ...count }) => ({ ...count, parts: countParts(ways) }))
+    .sort((a, b) => a.group.localeCompare(b.group));
+  return { groups, uncovered, later, unassigned };
+}

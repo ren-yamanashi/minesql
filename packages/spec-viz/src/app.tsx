@@ -7,6 +7,7 @@ import { MoreDiagrams } from "./diagram/more-diagrams.tsx";
 import { ProcessFlows } from "./flow/process-flows.tsx";
 import { ByteLayouts } from "./layout/byte-layouts.tsx";
 import { PageText } from "./page-text.tsx";
+import { References } from "./references/references.tsx";
 import { RelationPage } from "./relation/relation-page.tsx";
 import { SchemeButton } from "./scheme/scheme-button.tsx";
 import { Sidebar, sidebarId } from "./sidebar.tsx";
@@ -98,12 +99,20 @@ export function App() {
             />
           </Figure>
         )}
-        {page.moreDiagrams && <MoreDiagrams diagrams={page.moreDiagrams} onOpen={open} />}
+        {(page.moreDiagrams || page.classes) && (
+          <MoreDiagrams
+            diagrams={page.moreDiagrams ?? []}
+            classes={page.classes ?? []}
+            first={page.viewId}
+            onOpen={open}
+          />
+        )}
         {(page.flows || page.mainFlow) && (
           <ProcessFlows key={page.path} groups={page.flows ?? []} main={page.mainFlow} layouts={page.layouts ?? []} />
         )}
         {page.layouts && <ByteLayouts groups={page.layouts} />}
         <PageText path={page.path} />
+        {page.references && <References lists={page.references} />}
       </main>
       <Tooltip />
     </div>

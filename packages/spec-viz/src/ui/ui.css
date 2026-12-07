@@ -90,5 +90,52 @@ figure {
 }
 
 .button-option {
-  border-color: var(--accent-alpha-50);
+  border-color: var(--accent-edge);
+}
+
+/* The radio buttons of a choice group, drawn as buttons: the chosen one filled, the focused one ringed. */
+.choice-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice-legend {
+  padding: 0;
+  margin-bottom: 4px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.choice-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.choice-option {
+  padding: 3px 10px;
+  border: 1px solid var(--accent-edge);
+  border-radius: 8px;
+  background: var(--glass-strong);
+  color: var(--text);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.choice-option:hover {
+  background: var(--accent-tint-16);
+}
+
+.choice-option:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.choice-option:has(:focus-visible) {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
 }

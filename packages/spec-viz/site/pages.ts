@@ -4,6 +4,8 @@ import type { PageTexts } from "../c4/texts.ts";
 import type { SpecData } from "../extract/types.ts";
 import { type MainFlow, type PageFlowGroup, takeMainFlow } from "./flows.ts";
 import type { LayoutGroup } from "./layouts.ts";
+import type { PageClassDiagram } from "./models.ts";
+import type { PageReferences } from "./references.ts";
 import type { RelationContent } from "./relations.ts";
 
 /** A page of the site: the overview, a module with its diagram, or a relation of the overview with its specification. */
@@ -27,6 +29,10 @@ export interface SitePage {
   mainFlow?: MainFlow;
   /** What the page of a relation shows in place of a diagram. */
   relation?: RelationContent;
+  /** The class diagrams of models/, each drawn below the diagram of the parts it follows. */
+  classes?: PageClassDiagram[];
+  /** The lists of references of the page's documents, drawn at the end of the page. */
+  references?: PageReferences[];
 }
 
 export const overviewPage: SitePage = { path: "/", viewId: "index", title: "全体像" };

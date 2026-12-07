@@ -51,6 +51,10 @@ const keys = {
   figure: ["flowchart", "sequence", "classDiagram", "classDiagrams", "stateDiagram"],
   diagram: ["element", "line", "elements", "lines", "described", "opensView", "forward", "both", "opensRelation"],
   flowchart: ["steps", "arrows", "arrow", "labelled"],
+  choices: ["guide", "table", "result", "clear"],
+  classes: ["class", "described"],
+  intervals: ["diagram", "hint", "stages", "repeat", "limits", "span", "point", "limit"],
+  references: ["heading"],
 } as const;
 
 type Group = keyof typeof keys;

@@ -1,0 +1,67 @@
+import { type CoverageSection, documentGroup, specSections } from "../extract/coverage-sections.ts";
+import { specData } from "../extract/spec-data.ts";
+import { modelsDir, readModelDiagrams } from "../plugins/module-pages.ts";
+import { pageDrawings } from "../plugins/page-coverage.ts";
+import { specRoot, writeModel } from "../plugins/spec-model.ts";
+import { readTexts, textsDir } from "../plugins/texts-files.ts";
+import { partWays, unshownSection } from "../site/part-coverage.ts";
+import { coverageReport } from "../site/section-coverage.ts";
+
+// Counts the sections of the specification a page shows (the `coverage` of texts/<page>.yaml) by module, and the parts
+// of the sections (items, paragraphs, tables, diagrams) shown, left for later and not assigned, and lists the sections
+// no page shows. A group given as the argument (`002_connection`) lists only its own sections. The site is built first,
+// so that the parts the pages show are counted as built.
+const only = process.argv[2];
+const sitePages = await writeModel();
+const spec = specSections(specRoot);
+const texts = readTexts(textsDir);
+const models = await readModelDiagrams(modelsDir, (await specData(specRoot)).modules);
+const owners = new Map(
+  Object.entries(texts).flatMap(([page, own]) =>
+    Object.entries(own.coverage?.sections ?? {}).map(([id, shown]) => [id, { page, shown }] as const),
+  ),
+);
+const partsOf = (section: CoverageSection) => {
+  const owner = owners.get(section.id);
+  const page = owner && sitePages.find((candidate) => candidate.viewId === owner.page);
+  if (!owner || !page) return unshownSection(section);
+  return partWays(section, owner.shown, pageDrawings(page, models, texts[owner.page], spec), section.id);
+};
+const pages = Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage]));
+const { groups, uncovered, later, unassigned } = coverageReport(pages, spec, partsOf);
+const inGroup = (id: string) => only === undefined || documentGroup(id.slice(0, id.indexOf("#"))) === only;
+
+const width = Math.max(...groups.map(({ group }) => group.length), "total".length);
+const columns = ["covered", "uncovered", "parts shown", "later", "unassigned"];
+const row = (name: string, values: (number | string)[]) =>
+  [name.padEnd(width), ...values.map((value, index) => String(value).padStart(columns[index]?.length ?? 0))].join("  ");
+const shown = groups.filter(({ group }) => only === undefined || group === only);
+const sum = (pick: (group: (typeof groups)[number]) => number) =>
+  shown.reduce((total, group) => total + pick(group), 0);
+console.log(row("group", columns));
+for (const { group, covered, uncovered: left, parts } of shown) {
+  console.log(row(group, [covered, left, parts.shown, parts.later, parts.unassigned]));
+}
+console.log(
+  row("total", [
+    sum((group) => group.covered),
+    sum((group) => group.uncovered),
+    sum((group) => group.parts.shown),
+    sum((group) => group.parts.later),
+    sum((group) => group.parts.unassigned),
+  ]),
+);
+
+const listed = uncovered.filter(inGroup);
+console.log(`\nSections no page shows (${listed.length}):`);
+for (const id of listed) console.log(`  ${id}`);
+
+for (const [title, found] of [
+  ["Parts of the shown sections left for later", later],
+  ["Parts of the shown sections not assigned", unassigned],
+] as const) {
+  const own = found.filter(({ section }) => inGroup(section));
+  if (own.length === 0) continue;
+  console.log(`\n${title}:`);
+  for (const { section, parts } of own) console.log(`  ${section}: ${parts.join(" / ")}`);
+}

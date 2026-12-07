@@ -1,5 +1,7 @@
 import { parse, stringify } from "yaml";
 import type { MainFlowTexts, PageTexts, TableTexts } from "./texts.ts";
+import { coverageTexts } from "./texts-yaml-coverage.ts";
+import { choiceTexts, classTexts, intervalTexts, wordLists } from "./texts-yaml-drawings.ts";
 import { stateTexts, viewTexts } from "./texts-yaml-views.ts";
 import { isRecord, text, textList, textMapping } from "./yaml-values.ts";
 
@@ -16,6 +18,11 @@ const keys = [
   "sequences",
   "states",
   "views",
+  "classes",
+  "notes",
+  "choices",
+  "intervals",
+  "coverage",
 ];
 
 /**
@@ -33,6 +40,7 @@ export function parseTexts(yaml: string, where: string): PageTexts {
   const unknownKeys = Object.keys(document).filter((key) => !keys.includes(key));
   if (unknownKeys.length > 0) throw new Error(`${where}: unknown keys ${unknownKeys.join(", ")}`);
   const { purpose, titles, journey, mainFlow, layouts, undrawn, flows, sequences, states, views } = document;
+  const { classes, notes, choices, intervals, coverage } = document;
   return {
     ...(purpose === undefined ? {} : { purpose: text(purpose, `${where} purpose`) }),
     elements: textMapping(document["elements"], `${where} elements`),
@@ -46,6 +54,11 @@ export function parseTexts(yaml: string, where: string): PageTexts {
     ...(sequences === undefined ? {} : { sequences: textMapping(sequences, `${where} sequences`) }),
     ...(states === undefined ? {} : { states: stateTexts(states, `${where} states`) }),
     ...(views === undefined ? {} : { views: viewTexts(views, `${where} views`) }),
+    ...(classes === undefined ? {} : { classes: classTexts(classes, `${where} classes`) }),
+    ...(notes === undefined ? {} : { notes: wordLists(notes, `${where} notes`) }),
+    ...(choices === undefined ? {} : { choices: choiceTexts(choices, `${where} choices`) }),
+    ...(intervals === undefined ? {} : { intervals: intervalTexts(intervals, `${where} intervals`) }),
+    ...(coverage === undefined ? {} : { coverage: coverageTexts(coverage, `${where} coverage`) }),
   };
 }
 

@@ -1,6 +1,10 @@
+import { Fragment } from "react";
 import texts from "virtual:ui-texts";
-import type { MainFlow, PageFlowGroup } from "../../site/flows.ts";
+import type { MainFlow, PageFlowGroup, PageNote } from "../../site/flows.ts";
 import type { LayoutGroup, LayoutTable } from "../../site/layouts.ts";
+import { ChoiceTable } from "../choice/choice-table.tsx";
+import { IntervalMap } from "../interval/interval-map.tsx";
+import { InlineText } from "../relation/spec-markdown.tsx";
 import { SequencePlayer } from "../sequence/sequence-player.tsx";
 import { StatePlayer } from "../state/state-player.tsx";
 import { Section } from "../ui/section.tsx";
@@ -14,9 +18,10 @@ interface ProcessFlowsProps {
 }
 
 /**
- * The flowcharts and the sequence diagrams of the page's 処理の流れ, and the state diagrams of its documents, in the
- * order the documents write them, grouped by the storage engine's parts. The envelopes of the sequence diagrams open
- * the page's byte tables.
+ * The flowcharts and the sequence diagrams of the page's 処理の流れ, and the state diagrams, the tables the reader picks
+ * a row of and the interval diagrams of its documents, in the order the documents write them, each followed by the
+ * items of the specification noted below it, grouped by the storage engine's parts. The envelopes of the sequence
+ * diagrams open the page's byte tables.
  */
 export function ProcessFlows({ groups, main, layouts }: ProcessFlowsProps) {
   const tables = layouts.flatMap((group) => group.tables);
@@ -44,23 +49,52 @@ export function ProcessFlows({ groups, main, layouts }: ProcessFlowsProps) {
 
 function Group({ group, tables }: { group: PageFlowGroup; tables: LayoutTable[] }) {
   const diagrams = [
-    ...group.flows.map((flow) => ({ at: flow.at, node: <FlowPlayer key={flow.id} flow={flow} /> })),
+    ...group.flows.map((flow) => ({ id: flow.id, at: flow.at, node: <FlowPlayer flow={flow} /> })),
     ...(group.sequences ?? []).map((sequence) => ({
+      id: sequence.id,
       at: sequence.at,
-      node: <SequencePlayer key={sequence.id} sequence={sequence} tables={tables} />,
+      node: <SequencePlayer sequence={sequence} tables={tables} />,
     })),
     ...(group.states ?? []).map((diagram) => ({
+      id: diagram.id,
       at: diagram.at,
-      node: <StatePlayer key={diagram.id} diagram={diagram} />,
+      node: <StatePlayer diagram={diagram} />,
+    })),
+    ...(group.choices ?? []).map((table) => ({ id: table.id, at: table.at, node: <ChoiceTable table={table} /> })),
+    ...(group.intervals ?? []).map((interval) => ({
+      id: interval.id,
+      at: interval.at,
+      node: <IntervalMap interval={interval} />,
     })),
   ]
     .sort((a, b) => a.at - b.at)
-    .map((diagram) => diagram.node);
+    .map(({ id, node }) => {
+      const notes = group.notes?.[id];
+      return (
+        <Fragment key={id}>
+          {node}
+          {notes && <Notes notes={notes} className="flow-notes" />}
+        </Fragment>
+      );
+    });
   return group.part ? (
     <Section className="flow-group" heading={group.part} headingClassName="flow-part">
       {diagrams}
     </Section>
   ) : (
     <div className="flow-group">{diagrams}</div>
+  );
+}
+
+function Notes({ notes, className }: { notes: PageNote[]; className?: string }) {
+  return (
+    <ul className={className}>
+      {notes.map((note) => (
+        <li key={note.text}>
+          <InlineText text={note.text} />
+          {note.children.length > 0 && <Notes notes={note.children} />}
+        </li>
+      ))}
+    </ul>
   );
 }

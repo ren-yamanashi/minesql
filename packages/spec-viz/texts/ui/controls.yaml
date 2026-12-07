@@ -2,7 +2,8 @@
 # state diagrams, the bands of the byte tables, the frame of the site around the pages, and the button of the color
 # scheme (it shows the scheme it switches to), and the button of the sidebar (named by what it does). Then the words a
 # screen reader reads in place of what is drawn: what the playback shows at a step, the names of the drawings, and the
-# elements and lines of the diagrams and the flowcharts. `{name}` is replaced with a value.
+# elements and lines of the diagrams and the flowcharts. Last, the tables the reader picks a row of, the classes of the
+# class diagrams, the interval diagrams and the list of references. `{name}` is replaced with a value.
 playback:
   play: ▶ Play
   replay: ▶ Replay
@@ -92,3 +93,22 @@ flowchart:
   arrows: Arrows
   arrow: "{from} to {to}"
   labelled: "{from} to {to} ({label})"
+choices:
+  guide: Choose a value of each column to see the row that applies.
+  table: Table
+  result: "Row {n} applies: {result}"
+  clear: Clear
+classes:
+  class: class
+  described: "{name}: {description}"
+intervals:
+  diagram: Interval diagram
+  hint: Hover over or focus a limit to see what it guards against.
+  stages: Stages, in order
+  repeat: "From {from} to {to} repeats."
+  limits: Limits
+  span: "{from} to {to}"
+  point: "at {stage}"
+  limit: "{name}: {spans}. {description}"
+references:
+  heading: References

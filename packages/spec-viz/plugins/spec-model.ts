@@ -7,13 +7,13 @@ import { c4Model } from "../c4/generate.ts";
 import { withJourneys } from "../c4/journey.ts";
 import { orientViews } from "../c4/orient.ts";
 import { applyTexts } from "../c4/texts.ts";
+import { specSections } from "../extract/coverage-sections.ts";
 import { moduleTables } from "../extract/module-tables.ts";
-import { moduleFlows } from "../extract/process-flows.ts";
 import { specData } from "../extract/spec-data.ts";
-import { type PageFlowGroup, pageFlows } from "../site/flows.ts";
 import { pageLayouts } from "../site/layouts.ts";
 import { type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
+import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
 import { withRelations } from "./relation-pages.ts";
 import { readTexts, textsDir } from "./texts-files.ts";
 
@@ -51,31 +51,25 @@ export async function writeModel(): Promise<SitePage[]> {
       ),
     ]),
   );
-  const flows = new Map<string, PageFlowGroup[]>();
+  const sections = specSections(specRoot);
+  const models = await readModelDiagrams(modelsDir, spec.modules);
+  const parts = new Map<string, ModulePageParts>();
   for (const module of spec.modules) {
-    const groups = await moduleFlows(specRoot, module);
-    for (const unread of groups.flatMap((group) => group.unread)) {
-      console.warn(`${module.slug} flows: ${unread.id} is not drawn (${unread.reason})`);
-    }
-    for (const unread of groups.flatMap((group) => group.unreadSequences)) {
-      console.warn(`${module.slug} sequences: ${unread.id} is not drawn (${unread.reason})`);
-    }
-    for (const unread of groups.flatMap((group) => group.unreadStates)) {
-      console.warn(`${module.slug} states: ${unread.id} is not drawn (${unread.reason})`);
-    }
-    const { flows: titles, sequences, states } = texts[module.slug] ?? {};
-    const tables = moduleTables(specRoot, module);
-    flows.set(module.slug, pageFlows(groups, titles, module.slug, sequences, tables, states));
+    parts.set(module.slug, await modulePageParts(specRoot, module, texts[module.slug], models, sections, model));
   }
   mkdirSync(generatedDir, { recursive: true });
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
   const modulePages = sitePages(spec).map((page) => {
     const groups = layouts.get(page.viewId) ?? [];
+    const { flows = [], classes = [], references = [] } = parts.get(page.viewId) ?? {};
     return {
-      ...withPageTexts(page, texts[page.viewId], flows.get(page.viewId) ?? []),
+      ...withPageTexts(page, texts[page.viewId], flows),
       ...(groups.length > 0 ? { layouts: groups } : {}),
+      ...(classes.length > 0 ? { classes } : {}),
+      ...(references.length > 0 ? { references } : {}),
     };
   });
+  assertCoverage(modulePages, texts, models, sections);
   return withRelationPages(modulePages, relationPages, spec.entries);
 }
 
@@ -89,9 +83,10 @@ export function specModelPlugin(pages: SitePage[]): Plugin {
     resolveId: (id) => (id === moduleId ? resolvedId : undefined),
     load: (id) => (id === resolvedId ? `export default ${JSON.stringify(pages)};` : undefined),
     configureServer(server) {
-      server.watcher.add([specRoot, textsDir]);
+      server.watcher.add([specRoot, textsDir, modelsDir]);
       server.watcher.on("change", (file) => {
-        const source = (file.startsWith(specRoot) && file.endsWith(".md")) || file.startsWith(textsDir);
+        const markdown = (file.startsWith(specRoot) || file.startsWith(modelsDir)) && file.endsWith(".md");
+        const source = markdown || file.startsWith(textsDir);
         // Vite restarts the server when the code the config imports changes (this plugin and the code it reads), but
         // keeps the server with the code as it was when that restart fails (the texts do not match the specification
         // yet). Restarting here too, instead of writing the model with this server's code, reads the code as it is now.

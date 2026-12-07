@@ -72,6 +72,8 @@ export interface TitledFlowchart {
   flowchart: Flowchart;
   /** The parts the diagram's own document lists, when it is not the module's first; else the module's `parts`. */
   parts?: Part[];
+  /** The document the diagram is in, relative to docs/specification, when it is one of a module's documents. */
+  document?: string;
 }
 
 export interface SpecData {

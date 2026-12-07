@@ -1,0 +1,182 @@
+import { moreViewId } from "../c4/module-view.ts";
+import type { ClassTexts } from "../c4/texts-yaml-drawings.ts";
+import type { C4View } from "../c4/types.ts";
+import {
+  itemStartingWith,
+  type SectionPart,
+  sectionItems,
+  sectionParts,
+  type SpecSections,
+} from "../extract/coverage-sections.ts";
+import type { ModelDiagram } from "../extract/models.ts";
+import type { ModuleSpec } from "../extract/types.ts";
+import type { PageNote } from "./flows.ts";
+import { findSection } from "./section-coverage.ts";
+
+/**
+ * How a class is filled, like the element of the page's diagrams it stands for: the module's color (`accent`), the
+ * module's color as thick as a box nested `depth` deep in the module's boundary (`layer`), or the faded color of
+ * another module (`faded`, a LikeC4 color name).
+ */
+export type ClassTone = { kind: "accent" } | { kind: "layer"; depth: number } | { kind: "faded"; color: string };
+
+export interface PageClass {
+  name: string;
+  tone: ClassTone;
+  /** The items of the class's section the drawings do not show (Markdown), shown on hover and focus. */
+  description: string[];
+}
+
+/** A class diagram of models/ as the page draws it, below the diagram of the parts of the document it is drawn from. */
+export interface PageClassDiagram {
+  id: string;
+  title: string;
+  source: string;
+  /** The view of the diagram it is drawn below. */
+  after: string;
+  classes: PageClass[];
+}
+
+/**
+ * The module's class diagrams of models/, drawn as the page's texts say. Throws, listing every mismatch: a diagram
+ * without texts or texts without a diagram, a class without an element or an element of no class, an element the
+ * page's diagrams do not draw, a described section the diagram is not drawn from, words of `read` that do not name one
+ * item, and a diagram whose first section is in a document without a diagram of its parts.
+ */
+export function pageClassDiagrams(
+  models: (ModelDiagram & { classes: string[] })[],
+  texts: Record<string, ClassTexts> | undefined,
+  module: ModuleSpec,
+  views: C4View[],
+  spec: SpecSections,
+): PageClassDiagram[] {
+  const where = `${module.slug} classes`;
+  const own = models.filter((model) => model.module === module.slug && model.kind === "classDiagram");
+  const errors = Object.keys(texts ?? {})
+    .filter((id) => !own.some((model) => model.id === id))
+    .map((id) => `${where}: ${id} is not a class diagram of models/${module.slug}`);
+  const drawn = own.flatMap((model) => {
+    const own = texts?.[model.id];
+    if (!own) {
+      errors.push(`${where}: no texts for ${model.id}`);
+      return [];
+    }
+    const at = `${where} ${model.id}`;
+    const found = classErrors(model, own, views, spec);
+    errors.push(...found.errors.map((error) => `${at}: ${error}`));
+    const after = viewAfter(model, module);
+    if (after === undefined) errors.push(`${at}: the document of ${model.from[0] ?? ""} has no diagram of its parts`);
+    return found.classes && after !== undefined
+      ? [{ id: model.id, title: own.title, source: model.source, after, classes: found.classes }]
+      : [];
+  });
+  if (errors.length > 0) throw new Error(`the texts do not match the models:\n${errors.join("\n")}`);
+  return drawn;
+}
+
+function classErrors(
+  model: ModelDiagram & { classes: string[] },
+  texts: ClassTexts,
+  views: C4View[],
+  spec: SpecSections,
+): { errors: string[]; classes?: PageClass[] } {
+  const named = (keys: string[], what: string) =>
+    keys.filter((name) => !model.classes.includes(name)).map((name) => `${what}: ${name} is not a class`);
+  const tones = new Map(model.classes.map((name) => [name, tone(texts.elements[name], views)]));
+  const sections = Object.entries(texts.described).map(([name, id]) => ({ name, id, found: findSection(spec, id) }));
+  const items = sections.flatMap(({ found }) => (found ? sectionItems(found.nodes) : []));
+  const read = texts.read.map((words) => itemStartingWith(items, words));
+  const errors = [
+    ...named(Object.keys(texts.elements), "elements"),
+    ...named(Object.keys(texts.described), "described"),
+    ...model.classes.filter((name) => !texts.elements[name]).map((name) => `elements: no element for ${name}`),
+    ...[...tones]
+      .filter(([name, found]) => texts.elements[name] && !found)
+      .map(([name]) => `elements: ${texts.elements[name] ?? ""} is not drawn on the page`),
+    ...sections
+      .filter(({ id, found }) => !found || !model.from.includes(id))
+      .map(({ id }) => `described: ${id} is not a section the diagram is drawn from`),
+    ...texts.read
+      .filter((_, index) => read[index] === undefined)
+      .map((words) => `read: no one item starts with ${words}`),
+  ];
+  if (errors.length > 0) return { errors };
+  const classes = model.classes.map((name) => {
+    const section = sections.find((candidate) => candidate.name === name)?.found;
+    const description = section ? sectionItems(section.nodes).filter((item) => !read.includes(item)) : [];
+    return { name, tone: tones.get(name) ?? { kind: "accent" as const }, description };
+  });
+  return { errors, classes };
+}
+
+/** How the element is drawn in the first of the page's views that includes it; undefined when none does. */
+export function tone(fqn: string | undefined, views: C4View[]): ClassTone | undefined {
+  for (const view of views) {
+    const entry = view.include.find((included) => included.fqn === fqn);
+    if (!entry || fqn === undefined) continue;
+    if (entry.faded) return { kind: "faded", color: entry.faded };
+    const fqns = view.include.map((included) => included.fqn);
+    if (!fqns.some((other) => other.startsWith(`${fqn}.`))) return { kind: "accent" };
+    return { kind: "layer", depth: fqns.filter((other) => fqn.startsWith(`${other}.`)).length + 1 };
+  }
+  return undefined;
+}
+
+/** The view drawn from the document of the model's first section: the module's first diagram or a further one. */
+function viewAfter(model: ModelDiagram, module: ModuleSpec): string | undefined {
+  const document = model.from[0]?.split("#")[0];
+  if (document === module.sources[0] && module.flowchart) return module.slug;
+  const index = (module.moreFlowcharts ?? []).findIndex((more) => more.document === document);
+  return index === -1 ? undefined : moreViewId(module.slug, index);
+}
+
+/**
+ * The items and paragraphs shown below each diagram the texts' `notes` name, keyed by the diagram's id: those of the
+ * sections it is drawn from (a model's `from`, or the section a diagram of the specification is in) that start with
+ * the words, each nested item below the last of them it is nested deeper than. Throws when a diagram is drawn from no
+ * section, or words name no one item. Whether the page draws the diagram is checked with its coverage (see
+ * page-coverage.ts).
+ */
+export function diagramNotes(
+  notes: Record<string, string[]> | undefined,
+  models: ModelDiagram[],
+  spec: SpecSections,
+  where: string,
+): Record<string, PageNote[]> {
+  const errors: string[] = [];
+  const shown = Object.entries(notes ?? {}).map(([id, words]) => {
+    const model = models.find((candidate) => candidate.id === id && candidate.kind !== "classDiagram");
+    const from = model?.from ?? [id, id.replace(/ \d+$/, "")].filter((section) => findSection(spec, section));
+    if (from.length === 0) errors.push(`${where} notes: ${id} is drawn from no section`);
+    const items = from.slice(0, model ? undefined : 1).flatMap((id) => {
+      const section = findSection(spec, id);
+      if (!section) return [];
+      return sectionParts(section).filter((part) => part.kind === "item" || part.kind === "paragraph");
+    });
+    const found = words.map((first) => {
+      const starting = items.filter((item) => item.text.startsWith(first));
+      return starting.length === 1 ? starting[0] : undefined;
+    });
+    errors.push(
+      ...words
+        .filter((_, index) => !found[index])
+        .map((first) => `${where} notes ${id}: no one item starts with ${first}`),
+    );
+    return [id, noteTree(found.flatMap((item) => item ?? []))] as const;
+  });
+  if (errors.length > 0) throw new Error(`the texts do not match the models:\n${errors.join("\n")}`);
+  return Object.fromEntries(shown);
+}
+
+function noteTree(parts: SectionPart[]): PageNote[] {
+  const top: PageNote[] = [];
+  const open: { depth: number; note: PageNote }[] = [];
+  for (const part of parts) {
+    const depth = part.depth ?? 0;
+    while ((open.at(-1)?.depth ?? -1) >= depth) open.pop();
+    const note: PageNote = { text: part.text, children: [] };
+    (open.at(-1)?.note.children ?? top).push(note);
+    open.push({ depth, note });
+  }
+  return top;
+}

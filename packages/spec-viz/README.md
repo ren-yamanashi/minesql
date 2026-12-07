@@ -50,6 +50,37 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - The build checks the pages against the specification and fails when they disagree, for example when a title in `texts/` names a diagram the specification does not have.
 - The words around the diagrams (headings, hints and diagram titles) are kept in YAML files under `texts/`, not in the components, so that the site can be translated later.
 
+### Diagrams drawn from the text of the specification
+
+- A section that has only text is drawn by a diagram kept in `models/<module>/<name>.md`. The page shows it under the title of that section, in the same order as the diagrams read from the specification, and does not tell the two apart.
+- The file has front matter with `from`, the IDs of the sections whose text the diagram is drawn from (`<document path>#<heading>`), and exactly one mermaid code block: a class diagram, a sequence diagram, a flowchart or a state diagram.
+
+  ````md
+  ---
+  from:
+    - 002_connection/connection_handler.md#TLS への切り替え
+  ---
+
+  ```mermaid
+  sequenceDiagram
+      C->>S: CapabilitiesSet (tls = true)
+  ```
+  ````
+
+- The build fails when a section in `from` is not in the specification.
+
+### Which diagram shows each section
+
+- `coverage` in `texts/<module>.yaml` names, for each section of the specification (`<document path>#<heading>`, for `##` and `###` headings with text), how the site shows it. `drawn` and `models` may go together; `by` and `references` stand alone:
+  - `drawn`: the IDs of the views, diagrams or tables read from the section
+  - `models`: the files under `models/` drawn from the section
+  - `by`: the sections whose diagrams show it, for a section that sums up others
+  - `references: true`: the list of links at the end of the page, drawn for each document in `finished`
+- A section is made of parts: list items (nested ones too), paragraphs, `####` headings, tables and diagrams. A table or a diagram is shown when `drawn` names it (a flowchart also when `drawn` names a view). Any other part is shown when the page shows its text (a note below a diagram, the line above a table, a limit of an interval diagram, a link of the references, a description of a class), or when `read` names it as one the diagrams show.
+- `read` and `later` name parts by their first words, which must match one part of the section. `later` lists the parts that the site does not show yet.
+- `finished` lists the documents whose every section is shown. The build and the tests fail when such a document has a section without a way, or a part neither shown nor in `later`, and when `coverage` names a section the specification does not have or an empty list.
+- `vp run coverage [<module directory>]` counts the sections with and without a way and their parts shown, left for later and not assigned, and lists the sections without a way and the parts left for later or not assigned.
+
 ### Structure: levels of zoom from the C4 model
 
 The overview and the module pages zoom in step by step, using the abstractions of the [C4 model](https://c4model.com/).

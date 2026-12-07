@@ -67,13 +67,14 @@ describe("specData", () => {
     expect(connection?.parts.map((part) => part.name)).toEqual(["サーバー", "接続", "セッション"]);
   });
 
-  it("takes the 構成要素 diagram of authentication.md, the next document with the section, as a further diagram with the document's title and parts", async () => {
+  it("takes the 構成要素 diagram of authentication.md, the next document with the section, as a further diagram with the document, its title and parts", async () => {
     // WHEN
     const result = await specData(specRoot);
 
     // THEN
     const more = moduleOf(result.modules, "connection")?.moreFlowcharts;
     expect(more?.map((diagram) => diagram.title)).toEqual(["認証 (X Plugin)"]);
+    expect(more?.[0]?.document).toEqual("002_connection/authentication.md");
     expect(more?.[0]?.flowchart.vertices.map((vertex) => vertex.id)).toEqual(["S", "A", "I", "V", "C"]);
     expect(more?.[0]?.parts?.map((part) => part.name)).toEqual([
       "認証ハンドラ",

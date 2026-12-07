@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vite-plus/test";
+import type { PageTexts } from "../c4/texts.ts";
+import { coverageSections } from "../extract/coverage-sections.ts";
+import type { DocumentLines } from "../extract/model-flows.ts";
+import { moduleDrawings, withDrawings } from "./page-drawings.ts";
+
+const markdown = [
+  "# 題",
+  "",
+  "## 切り替え",
+  "",
+  "| 状態 | 結果 |",
+  "| --- | --- |",
+  "| TLS | エラー |",
+  "",
+  "## 上限",
+  "",
+  "- 接続数の上限: 受け付けない",
+  "",
+  "## 参考資料",
+  "",
+  "- [A](https://example.com)",
+].join("\n");
+const documents: DocumentLines[] = [
+  { document: "m/a.md", title: "題", offset: 5, sections: coverageSections(markdown, "m/a.md").sections },
+];
+const texts: PageTexts = {
+  elements: {},
+  relations: {},
+  choices: { "m/a.md#切り替え": { title: "", inputs: ["状態"] } },
+  intervals: { "m/a.md#上限": { title: "上限", stages: ["受付"], spans: { 接続数の上限: [{ at: "受付" }] } } },
+  coverage: { finished: ["m/a.md"], sections: {} },
+};
+
+describe("moduleDrawings", () => {
+  it("draws the tables and the interval diagrams the texts name, and the references of the finished documents", () => {
+    // WHEN
+    const result = moduleDrawings(texts, documents, "m");
+
+    // THEN
+    expect(result.choices.map(({ id, at }) => [id, at])).toEqual([["m/a.md#切り替え", 10]]);
+    expect(result.intervals.map(({ id, at }) => [id, at])).toEqual([["m/a.md#上限", 14]]);
+    expect(result.references.map(({ id, document }) => [id, document])).toEqual([["m/a.md#参考資料", "題"]]);
+  });
+
+  it("draws no references of a document not finished", () => {
+    // GIVEN
+    const notFinished: PageTexts = { ...texts, coverage: { finished: [], sections: {} } };
+
+    // WHEN
+    const result = moduleDrawings(notFinished, documents, "m");
+
+    // THEN
+    expect(result.references).toEqual([]);
+  });
+
+  it("gives a table the item of its section that says what it lists, and throws when no one item starts with the words", () => {
+    // GIVEN
+    const withIntro = [
+      "# 題",
+      "",
+      "## 切り替え",
+      "",
+      "- 次の設定はエラー",
+      "",
+      "| 状態 | 結果 |",
+      "| --- | --- |",
+      "| TLS | エラー |",
+    ];
+    const sections = coverageSections(withIntro.join("\n"), "m/a.md").sections;
+    const own = (intro: string): PageTexts => ({
+      elements: {},
+      relations: {},
+      choices: { "m/a.md#切り替え": { title: "", inputs: ["状態"], intro } },
+    });
+    const docs = [{ document: "m/a.md", title: "題", offset: 0, sections }];
+
+    // WHEN
+    const result = moduleDrawings(own("次の設定は"), docs, "m").choices.map((table) => table.intro);
+
+    // THEN
+    expect(result).toEqual(["次の設定はエラー"]);
+    expect(() => moduleDrawings(own("ない"), docs, "m")).toThrow(
+      "m choices m/a.md#切り替え: no one item starts with ない",
+    );
+  });
+
+  it("throws listing a table and a section the documents do not have, and references of a finished document that are not links", () => {
+    // GIVEN
+    const wrong: PageTexts = {
+      elements: {},
+      relations: {},
+      choices: { "m/a.md#ない": { title: "", inputs: ["状態"] } },
+      intervals: { "m/a.md#ない": { title: "", stages: [], spans: {} } },
+      coverage: { finished: ["m/b.md"], sections: {} },
+    };
+    const notLinks = coverageSections("# 題\n\n## 参考資料\n\n- A\n", "m/b.md").sections;
+    const docs = [...documents, { document: "m/b.md", title: "題", offset: 0, sections: notLinks }];
+
+    // WHEN
+    // THEN
+    expect(() => moduleDrawings(wrong, docs, "m")).toThrow(
+      [
+        "m choices m/a.md#ない: not a table of the page's documents",
+        "m intervals m/a.md#ない: not a section of the page's documents",
+        "m references m/b.md#参考資料: item 1 is not a link",
+      ].join("\n"),
+    );
+  });
+});
+
+describe("withDrawings", () => {
+  it("adds the drawings and the notes to the group of the module, making one when the page has none", () => {
+    // GIVEN
+    const drawings = moduleDrawings(texts, documents, "m");
+
+    // WHEN
+    const result = withDrawings([], drawings, { x: [{ text: "補足", children: [] }] });
+
+    // THEN
+    expect(result).toEqual([
+      {
+        flows: [],
+        choices: drawings.choices,
+        intervals: drawings.intervals,
+        notes: { x: [{ text: "補足", children: [] }] },
+      },
+    ]);
+  });
+});

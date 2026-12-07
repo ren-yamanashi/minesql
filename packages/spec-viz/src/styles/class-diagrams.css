@@ -1,0 +1,82 @@
+/*
+ * The class diagrams drawn like the diagrams of the parts: each box a rectangle with their corners (class-box, from
+ * src/relation/class-boxes.ts) edged with a thin line, in place of mermaid's square box drawn by hand, and the lines and
+ * their labels in the site's colors. mermaid styles the drawn diagram through its SVG's id, which outweighs these
+ * classes, hence !important.
+ */
+.class-diagram-uml .outer-path path {
+  display: none;
+}
+
+.class-diagram-uml .outer-path {
+  filter: none !important;
+}
+
+.class-diagram-uml .class-box {
+  fill: var(--paper) !important;
+  stroke: var(--line-idle) !important;
+  stroke-width: 1 !important;
+  vector-effect: non-scaling-stroke;
+}
+
+.class-diagram-uml .node .divider path {
+  stroke: var(--line-idle) !important;
+  stroke-width: 1 !important;
+  vector-effect: non-scaling-stroke;
+}
+
+.class-diagram-uml .node .nodeLabel,
+.class-diagram-uml .node foreignObject div {
+  color: var(--text) !important;
+}
+
+.class-diagram-uml .relation {
+  stroke: var(--line-idle) !important;
+}
+
+.class-diagram-uml marker path,
+.class-diagram-uml marker circle {
+  stroke: var(--line-idle) !important;
+}
+
+.class-diagram-uml marker.composition path,
+.class-diagram-uml marker.dependency path,
+.class-diagram-uml marker.extension path {
+  fill: var(--line-idle) !important;
+}
+
+.class-diagram-uml marker.aggregation path,
+.class-diagram-uml marker.lollipop circle {
+  fill: var(--paper) !important;
+}
+
+.class-diagram-uml .edgeLabel,
+.class-diagram-uml .edgeLabel p,
+.class-diagram-uml .edgeTerminals text,
+.class-diagram-uml .edgeTerminals span {
+  color: var(--text-secondary) !important;
+  fill: var(--text-secondary) !important;
+}
+
+.class-diagram-uml .labelBkg {
+  background: var(--paper) !important;
+}
+
+/* A class filled like the element of the diagram of the parts it stands for (src/relation/class-tones.ts). */
+.flow-canvas .node.class-toned .class-box {
+  fill: var(--class-fill) !important;
+}
+
+.flow-canvas .node.class-toned .nodeLabel,
+.flow-canvas .node.class-toned foreignObject div {
+  color: var(--class-text) !important;
+}
+
+/* The lines between the parts of a filled box: in the color of its text, which stands out from the fill. */
+.flow-canvas .node.class-toned .divider path {
+  stroke: var(--class-text) !important;
+}
+
+.flow-canvas .node.class-toned[tabindex] {
+  cursor: help;
+}

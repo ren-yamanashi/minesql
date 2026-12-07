@@ -39,6 +39,7 @@ flows:
 sequences:
   002_connection/connection_handler.md#スレッドモデル: スレッドモデル
   002_connection/authentication.md#処理の流れ: 認証 (X Plugin)
+  connection/tls.md: TLS への切り替え
 states:
   002_connection/connection_handler.md#接続とセッションの状態遷移:
     title: 接続の状態
@@ -64,3 +65,186 @@ views:
       server.conn.c: "SHA256 \nパスワードキャッシュ"
     elements:
       server.session: 誰として SQL を実行するかを表し、照合の間はシステムユーザー、成功後は認証したアカウントになる
+classes:
+  connection/components.md:
+    title: 構成要素の関連
+    elements:
+      サーバー: server.conn.s
+      接続: server.conn.s.c
+      セッション: server.conn.s.c.n
+      内部セッション: server.session
+    described:
+      サーバー: 002_connection/connection_handler.md#サーバー (Server)
+      接続: 002_connection/connection_handler.md#接続 (Client)
+      セッション: 002_connection/connection_handler.md#セッション (Session)
+    # The items the class diagram and the state diagram show, left out of the descriptions of the classes.
+    read:
+      - 接続を受け入れるかどうかを決め
+      - バイト列をフレームとして読み書きし
+      - セッションを持ち
+      - セッションを閉じても
+      - 認証後は、受け取ったコマンドを
+      - 内部セッションを持ち
+notes:
+  002_connection/connection_handler.md#スレッドモデル:
+    - "`network` という名前のスケジューラ"
+    - 同じスケジューラは
+    - ワーカースレッド (スケジューラ名
+    - タスクは接続が閉じるまで終わらない
+    - スレッドは同時接続数に応じて
+    - したがって同時接続数の上限を決めるのは
+  connection/tls.md:
+    - ハンドシェイクの待ち時間の上限
+    - TLS になった接続は安全な接続
+  002_connection/connection_handler.md#TLS への切り替え:
+    - capability `tls` は、次の 2 つ
+    - サーバーが TLS を使える
+    - 接続が TCP、TLS、Unix ソケットのどれか
+    - "`tls` の値は、接続が TLS なら"
+  002_connection/connection_handler.md#タイムアウトと上限の種類:
+    - 強制的に接続を閉じる経路は
+choices:
+  002_connection/connection_handler.md#TLS への切り替え:
+    title: ""
+    inputs:
+      - 接続の状態
+      - "`CapabilitiesSet` の `tls` の値"
+    intro: 次の設定は、エラー
+intervals:
+  002_connection/connection_handler.md#タイムアウトと上限の種類:
+    title: タイムアウトと上限の種類
+    stages:
+      - 接続を受け付ける
+      - 認証
+      - リクエストを待つ
+      - リクエストを読む
+      - レスポンスを書く
+    repeat:
+      from: リクエストを待つ
+      to: レスポンスを書く
+    spans:
+      接続確立の上限:
+        - from: 接続を受け付ける
+          to: 認証
+      アイドルの上限:
+        - from: リクエストを待つ
+      読み書きの上限:
+        - from: リクエストを読む
+        - from: レスポンスを書く
+      メッセージ長の上限:
+        - from: リクエストを読む
+      接続数の上限:
+        - at: 接続を受け付ける
+coverage:
+  finished:
+    - 002_connection/connection_handler.md
+  sections:
+    002_connection/connection_handler.md#責務:
+      by:
+        - 002_connection/connection_handler.md#構成要素
+        - 002_connection/connection_handler.md#セッション (Session)
+        - 002_connection/connection_handler.md#スレッドモデル
+        - 002_connection/connection_handler.md#処理の流れ
+        - 002_connection/connection_handler.md#接続とセッションの状態遷移
+        - 002_connection/connection_handler.md#TLS への切り替え
+        - 002_connection/connection_handler.md#タイムアウトと上限の種類
+      # The items the sections `by` names show.
+      read:
+        - listen ソケットを準備し
+        - 同時接続数を数え
+        - 受け付けた接続にワーカースレッドを
+        - 接続の状態 (受付
+        - 認証前は、capability
+        - capability `tls` を
+        - 接続を受け付けたときにセッションを作り
+        - 認証を進める
+        - 接続確立、アイドル
+        - kill とシャットダウンのときに
+      later:
+        - 接続、セッション、スレッドに関する状態変数を更新する
+    002_connection/connection_handler.md#構成要素:
+      drawn:
+        - connection
+      # The view shows the elements with these descriptions.
+      read:
+        - コネクションハンドラーの振る舞いの主体となる構成要素は 3 つ
+        - "サーバー:"
+        - "接続:"
+        - "セッション:"
+    002_connection/connection_handler.md#サーバー (Server):
+      models:
+        - connection/components.md
+    002_connection/connection_handler.md#接続 (Client):
+      models:
+        - connection/components.md
+    002_connection/connection_handler.md#セッション (Session):
+      models:
+        - connection/components.md
+    002_connection/connection_handler.md#スレッドモデル:
+      drawn:
+        - 002_connection/connection_handler.md#スレッドモデル
+      # The sequence diagram shows the two threads and the task of a connection.
+      read:
+        - 構成要素の処理を実行するスレッドは 2 種類ある
+        - acceptor スレッド
+        - 接続 1 本の処理全体
+    002_connection/connection_handler.md#処理の流れ:
+      drawn:
+        - 002_connection/connection_handler.md#処理の流れ
+      read:
+        - 起動から終了までの全体像
+    002_connection/connection_handler.md#接続とセッションの状態遷移:
+      drawn:
+        - 002_connection/connection_handler.md#接続とセッションの状態遷移
+      # The state diagram shows the states with these meanings, the states of the session and the events.
+      read:
+        - 接続 (Client) の状態
+        - 生成直後
+        - 受付済み
+        - 初回認証中
+        - 稼働中 (`running`)
+        - セッション再生成後
+        - 接続属性の設定と認証を受け付け
+        - 再認証が成功しても
+        - 稼働中を前提にした処理
+        - 終了中 (`closing`) → 終了
+        - セッションの状態
+        - 認証中 (`authenticating`)
+        - コマンド受付中 (`ready`)
+        - 終了中 (`closing`)
+        - 状態を動かす出来事
+        - クライアントからのメッセージ
+        - サーバー側の判断
+        - どの経路も
+    002_connection/connection_handler.md#TLS への切り替え:
+      drawn:
+        - 002_connection/connection_handler.md#TLS への切り替え
+      models:
+        - connection/tls.md
+      # The sequence diagram of connection/tls.md shows the steps.
+      read:
+        - クライアントが `CapabilitiesSet`
+        - サーバーは `Ok` を送る
+        - サーバーは、同じソケットの上で
+        - ハンドシェイクが成功したら
+        - クライアントは、`Ok`
+        - ハンドシェイクが失敗したら
+      later:
+        - MySQL での仕様
+        - MySQL での仕様 (証明書と秘密鍵)
+        - X Plugin のシステム変数
+        - X Plugin の TLS の変数が
+        - TLS のバージョンは、サーバー本体
+        - MineSQL 特有の仕様
+        - 証明書と秘密鍵は、設定ファイル
+        - MySQL はこれらがなければ
+        - 設定ファイルに証明書と秘密鍵がなければ
+        - TLS のバージョンは、設定ファイル
+        - 証明書の自動生成
+    002_connection/connection_handler.md#タイムアウトと上限の種類:
+      drawn:
+        - 002_connection/connection_handler.md#タイムアウトと上限の種類
+      read:
+        - コネクションハンドラーは以下を守る
+    002_connection/connection_handler.md#参考資料:
+      references: true
