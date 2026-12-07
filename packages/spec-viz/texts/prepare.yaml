@@ -20,6 +20,11 @@ titles:
   ext_p2: "SQL コマンドの\nプリペア"
   server.session.prepare.n: "名前解決\nコンテキスト"
   server.dict.dc: "ディクショナリ\nクライアント"
+children:
+  type-rules:
+    document: type_rules.md
+    title: 型の規則
+    after: prepare/expression.md
 mainFlow:
   id: 008_prepare/prepare.md#処理の流れ
   heading: Main flow

@@ -54,6 +54,10 @@ children:
     document: authentication.md
     title: 認証
     after: 002_connection/connection_handler.md#接続とセッションの状態遷移
+  x-plugin:
+    document: x_plugin.md
+    title: X Plugin
+    after: 002_connection/connection_handler.md#処理の流れ
   reference/authentication-spec:
     document: reference/authentication_spec.md
     title: 認証の詳細仕様

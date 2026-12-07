@@ -2,7 +2,6 @@
 from:
   - 008_prepare/prepare.md#カラム参照と式
   - 008_prepare/prepare.md#式が自分を解決する形
-  - 008_prepare/type_rules.md#値の型と、比較・算術・代入の型
 drawing: tree
 tags:
   plus:

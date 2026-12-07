@@ -1,0 +1,328 @@
+# The page of type_rules.md under the prepare's page.
+purpose: プリペアが型決定で参照する規則。型が違う 2 つの値を比べる、計算する、カラムに代入するときにどの型にそろえるかは 2 つの値の型の組で決まり、文字列どうしの比較の結果は照合順序で決まる
+flows:
+  prepare/types-case.md: CASE の評価
+# A table of models/ whose cells are words, not whether the row and the column go together, has no groups: all its
+# columns are drawn as they are written.
+matrices:
+  prepare/types-values.md:
+    title: 値の型 (MineSQL)
+    groups: {}
+    values: {}
+    marks: {}
+  prepare/types-compare.md:
+    title: 比べる型 (MineSQL)
+    groups: {}
+    values: {}
+    marks: {}
+  prepare/types-arithmetic.md:
+    title: 計算する型 (MineSQL)
+    groups: {}
+    values: {}
+    marks: {}
+  prepare/types-compare-mysql.md:
+    title: 比べる型 (MySQL)
+    groups: {}
+    values: {}
+    marks: {}
+  prepare/types-collation-examples.md:
+    title: 照合順序ごとの比較の結果
+    groups:
+      比較:
+        - "`'a' = 'A'`"
+        - "`'a' = 'á'`"
+        - "`'a' = 'a '`"
+    values:
+      真: "yes"
+      偽: "no"
+    marks: {}
+  prepare/types-varchar-n.md:
+    title: VARCHAR(n) と VARBINARY(n) の n
+    groups: {}
+    values: {}
+    marks: {}
+  prepare/types-collation-pick.md:
+    title: 照合順序の違う 2 つの値を比べる照合順序
+    groups: {}
+    values: {}
+    marks: {}
+  prepare/types-assignment.md:
+    title: 代入の変換
+    groups: {}
+    values: {}
+    marks: {}
+  prepare/types-assignment-warnings.md:
+    title: 代入で出る警告
+    groups: {}
+    values: {}
+    marks: {}
+  prepare/types-warnings.md:
+    title: 変換の警告の扱い
+    groups: {}
+    values: {}
+    marks: {}
+  prepare/types-hex-contexts.md:
+    title: 16 進数・2 進数のリテラルの比較と代入
+    groups: {}
+    values: {}
+    marks: {}
+  prepare/types-like-escape.md:
+    title: LIKE の ESCAPE の値とエスケープ文字
+    groups: {}
+    values: {}
+    marks: {}
+  prepare/types-case-type.md:
+    title: CASE の結果の型 (MineSQL の 3 つの分類)
+    groups: {}
+    values: {}
+    marks: {}
+  prepare/types-division-by-zero.md:
+    title: /、DIV、%、MOD の右辺が 0 のとき
+    groups: {}
+    values: {}
+    marks: {}
+  prepare/types-truth.md:
+    title: 浮動小数点の値の真偽
+    groups:
+      判定の仕方:
+        - WHERE、`AND` `OR` `NOT`、`IS [NOT] TRUE` / `IS [NOT] FALSE`
+        - "`XOR` (相手が 0 のとき)"
+    values:
+      真 (0.0 でない): "yes"
+      偽 (丸めると 0): "no"
+      真 (丸めると 1): "yes"
+    marks: {}
+bands:
+  prepare/types-string-1-expression.md: 式の中で文字列を数値として読む
+  prepare/types-string-2-int.md: 文字列を INT のカラムに代入する
+  prepare/types-hex-number.md: 16 進数・2 進数のリテラルを数値の文脈で読む
+# The sections whose MySQL items are laid beside the MineSQL ones.
+compare:
+  008_prepare/type_rules.md#値の型と、比較・算術・代入の型:
+    rows:
+      - left:
+          - item: 型の規則は、リテラル
+          - item: 代入 (INSERT / UPDATE) は
+          - item: 型はプリペアで決め
+        right:
+          - item: 値の型は整数
+          - item: 小数は浮動小数点で持つ
+          - drawing: prepare/types-values.md
+      - left:
+          - item: 比較は両辺の型の分類
+        right:
+          - drawing: prepare/types-compare.md
+      - left:
+          - item: 算術は整数どうしなら整数、10 進
+        right:
+          - drawing: prepare/types-arithmetic.md
+  008_prepare/type_rules.md#文字列の照合順序: {}
+  008_prepare/type_rules.md#16 進数・2 進数のリテラルとイントロデューサー:
+    rows:
+      - left:
+          - item: イントロデューサーは、リテラルの文字セット
+        right:
+          - item: "`_utf8mb4` の照合順序は常に"
+          - item: 数値の文脈で 2^63 以上
+  008_prepare/type_rules.md#演算子の結果の型と評価: {}
+  008_prepare/type_rules.md#0 での除算と ELSE のない CASE:
+    rows:
+      - left:
+          - item: ELSE のない CASE
+        right:
+          - item: CASE の ELSE を文法で必須
+# The items of the rules behind the cells of a matrix are notes, not marks of its rows: a mark's hidden text is not
+# clipped by the matrix's scrolling box, so that a matrix wider than the screen widens the page.
+notes:
+  prepare/types-collation-examples.md:
+    - utf8mb4_0900_ai_ci は、Unicode
+    - 大文字と小文字、アクセント
+    - 末尾の空白を埋めて比べない
+    - 文字列は文字セットと照合順序を持ち
+    - binary の照合順序は、バイト列を
+    - 大文字と小文字を区別し
+    - "`LIKE` も 1 バイトずつ"
+    - 照合順序は、比較、`LIKE`
+  prepare/types-assignment.md:
+    - "例: `'á'`"
+  prepare/types-hex-contexts.md:
+    - "`INT` のカラムとは"
+    - "`VARCHAR` のカラムとは文字列として"
+    - "例: `varchar_col = 0x616263`"
+    - "`INT` のカラムには"
+    - 範囲を超えれば ER_WARN_DATA_OUT_OF_RANGE の警告を出す (
+    - 9 バイト以上のリテラルと
+  prepare/types-collation-pick.md:
+    - CASE の結果の照合順序も
+  prepare/types-hex-number.md:
+    - 数値の文脈は、算術と
+    - 9 バイト以上で、下位の 8 バイト
+    - このとき ER_TRUNCATED_WRONG_VALUE の警告
+    - "`_utf8mb4` つきのバイト列が"
+    - エラーは ER_INVALID_CHARACTER_STRING
+  prepare/types-like-escape.md:
+    - "`LIKE` は、照合順序で"
+    - パターンの `%` は
+  prepare/types-truth.md:
+    - 浮動小数点は 0.0 でなければ真
+    - 浮動小数点は最も近い整数に丸める
+  prepare/types-case-type.md:
+    - CASE の結果の型の分類は
+  prepare/types-compare-mysql.md:
+    - 一部のカラム (BIGINT、日時) と定数
+    - 文字列カラムと数値の比較は
+    - 数値カラムと文字列定数の比較では
+coverage:
+  finished:
+    - 008_prepare/type_rules.md
+  sections:
+    008_prepare/type_rules.md#値の型と、比較・算術・代入の型:
+      models:
+        - prepare/types-values.md
+        - prepare/types-compare.md
+        - prepare/types-arithmetic.md
+      # The matrices show these; the items of the right column are left out of it.
+      read:
+        - MySQL での仕様
+        - MineSQL 特有の仕様
+        - 整数リテラルは整数
+        - 16 進数・2 進数のリテラルは文字列
+        - "`INT` カラムは整数"
+        - 比較は両辺が同じ型なら
+        - 算術は整数どうしなら整数で (
+    008_prepare/type_rules.md#文字列の照合順序:
+      models:
+        - prepare/types-collation-examples.md
+        - prepare/types-varchar-n.md
+        - prepare/types-collation-pick.md
+      # The matrices show these: the results of the examples, the rules of the two collations (marked on their rows),
+      # the n of the columns, and the collation two values are compared by.
+      read:
+        - utf8mb4_0900_ai_ci は、Unicode
+        - 大文字と小文字、アクセント
+        - 末尾の空白を埋めて比べない
+        - "`VARCHAR(n)` の n は"
+        - n 文字を超える文字列の代入は
+        - 文字列は文字セットと照合順序を持ち
+        - binary の照合順序は、バイト列を
+        - 大文字と小文字を区別し
+        - "`LIKE` も 1 バイトずつ"
+        - 照合順序の違う 2 つの文字列を
+        - 一方の照合順序が binary なら
+        - 強さは、カラムがリテラルより
+        - "例: `varbinary_col = 'A'`"
+        - "`VARBINARY(n)` の n は"
+        - n バイトを超えるバイト列の代入は
+    008_prepare/type_rules.md#文字列と数値の変換:
+      models:
+        - prepare/types-string-1-expression.md
+        - prepare/types-string-2-int.md
+        - prepare/types-assignment.md
+        - prepare/types-assignment-warnings.md
+        - prepare/types-warnings.md
+      # The bands show how a string is read as a number, and the matrices the other conversions and the warnings.
+      read:
+        - 数値として読める部分がなければ
+        - このとき ER_TRUNCATED_WRONG_VALUE_FOR_FIELD
+        - 範囲を超えれば ER_WARN_DATA_OUT_OF_RANGE の警告を出し
+        - MySQL での仕様
+        - 式の中で文字列を数値として使うときは
+        - 読めない文字が残れば警告 (ER_TRUNCATED_WRONG_VALUE)
+        - 末尾の空白だけが残るときは
+        - "例: `'12abc' + 0`"
+        - 文字列を `INT` のカラムに代入するときは
+        - ちょうど中間の値は
+        - "例: `'12.6'`"
+        - 読めない文字が残れば WARN_DATA_TRUNCATED
+        - 浮動小数点を `INT` のカラムに代入する
+        - 整数を `VARCHAR` のカラムに
+        - 浮動小数点を `VARCHAR` のカラムに
+        - 幅に収まらなければ
+        - 文字列を `VARBINARY` のカラムに
+        - "例: `'á'`"
+        - 整数と浮動小数点を `VARBINARY`
+        - 浮動小数点の幅は、カラムのバイト数
+        - "`VARBINARY` の値を `VARCHAR`"
+        - utf8mb4 として正しくない並びがあれば
+        - INSERT / UPDATE / DELETE では、上の警告
+        - 格上げは WHERE の評価
+        - SELECT では警告のまま
+        - MineSQL 特有の仕様
+        - なし (MySQL の既定の厳格モードと同じ)
+    008_prepare/type_rules.md#16 進数・2 進数のリテラルとイントロデューサー:
+      models:
+        - prepare/types-hex-number.md
+        - prepare/types-hex-contexts.md
+        - prepare/types-collation-pick.md
+      # The band shows how a literal is read as a number, the matrix of the contexts how it is compared and assigned,
+      # and the matrix of the collations its collation and its strength.
+      read:
+        - MySQL での仕様
+        - MineSQL 特有の仕様
+        - 16 進数・2 進数のリテラル (
+        - 照合順序の強さは、ほかのリテラルと同じ
+        - 数値の文脈では、バイト列を
+        - 文字列を数値として読む規則は使わない
+        - "例: `0x41 + 0`"
+        - 16 進数・2 進数のリテラルの比較
+        - "`INT` のカラムとは"
+        - "`VARCHAR` のカラムとは文字列として"
+        - カラムがリテラルより強いため
+        - リテラルのバイト列は utf8mb4 として読む
+        - "例: `varchar_col = 0x616263`"
+        - "`VARBINARY` のカラムと文字列リテラルとは"
+        - 16 進数・2 進数のリテラルの代入
+        - "`VARBINARY` のカラムには"
+        - "`VARCHAR` のカラムには"
+        - "`INT` のカラムには"
+        - 範囲を超えれば ER_WARN_DATA_OUT_OF_RANGE の警告を出す (
+        - 9 バイト以上のリテラルと
+        - "`_binary` の文字列は"
+        - イントロデューサーは照合順序の強さを
+        - "例: `varchar_col = _binary'A'`"
+        - イントロデューサーつきの 16 進数
+        - "例: `_binary X'3132' + 0`"
+    008_prepare/type_rules.md#演算子の結果の型と評価:
+      models:
+        - prepare/types-like-escape.md
+        - prepare/types-case.md
+        - prepare/types-case-type.md
+        - prepare/types-truth.md
+      # The flowchart shows how CASE is evaluated, and the matrices the escape character, the type of CASE and how a
+      # value is judged true.
+      read:
+        - "`ESCAPE` を省いたときの"
+        - "`ESCAPE` の値が空文字列なら"
+        - 単純 CASE
+        - 比べる型は、x と
+        - 検索 CASE
+        - どの WHEN にも当たらなければ ELSE
+        - CASE の結果の型は
+        - すべて同じ型ならその型
+        - 真偽の判定
+        - "`XOR` は、両辺を整数に"
+    008_prepare/type_rules.md#0 での除算と ELSE のない CASE:
+      models:
+        - prepare/types-division-by-zero.md
+      # The matrix shows what division by zero results in; the items of ELSE are laid side by side.
+      read:
+        - MySQL での仕様
+        - MineSQL 特有の仕様
+        - "`/`、`DIV`、`%`、`MOD` の右辺が 0"
+        - INSERT / UPDATE / DELETE では、既定の厳格モード
+        - 0 での除算は、どの文脈でも
+        - MySQL は、SELECT では NULL
+    008_prepare/type_rules.md#型の決め方:
+      models:
+        - prepare/types-compare-mysql.md
+        - prepare/types-string-1-expression.md
+        - prepare/types-assignment.md
+        - prepare/types-warnings.md
+      # The matrix shows the types of a comparison, the band of a string read as a number the string that cannot be
+      # read, and the matrices of the assignment the conversions and their errors.
+      read:
+        - 比較の型は、同じ型なら
+        - 文字列を数値として読めないときは
+        - 代入では値をカラムの型に変換し
+    008_prepare/type_rules.md#参考資料:
+      references: true
