@@ -1,6 +1,7 @@
 # The page of the part サーバーから見た境界 under the storage engine's page. The elements this file does not give are
 # drawn with the texts of texts/storage.yaml. The sequence diagram of ステートメントの実行 is the main flow of the storage
 # engine's page.
+purpose: サーバーがストレージエンジンを使うときに通る境界。サーバーはストレージエンジンの中の部品を見ず、ここに並ぶ構成要素への操作だけで、定義と行を受け渡し、トランザクションを進め、統計を読む。行の形式の変換と外部キーの検査は、ストレージエンジンの側で行う
 elements:
   server.engine.bd.t: 開いているテーブルの内部形式と、走査の現在位置を持つ (テーブルを開いた内部セッションごとに 1 つ)
   server.engine.bd.x: 内部セッションごとに 1 つ
@@ -23,14 +24,329 @@ relations:
   ext_d -> server.engine.bd.t: テーブル本体を作る・変える・消す、変更の方式を問う
   ext_d -> server.engine.bd.dl: コミット後に再生を指示する
   ext_a2 -> server.engine.bd.st: 統計を計算し直す
+classes:
+  storage/boundary/components.md:
+    title: 構成要素の関連
+    elements:
+      内部セッション: ext_s2
+      テーブル: server.engine
+      内部形式: server.engine.bd.t
+      開いたテーブル: server.engine.bd.t
+      トランザクション: server.engine.bd.x
+      統計: server.engine.bd.st
+      DDLログ: server.engine.bd.dl
+      カウンタ: server.engine.bd
+    described:
+      開いたテーブル: 011_storage/001_boundary/storage_boundary.md#開いたテーブル
+    # The class diagram shows the items of the open table, and the scans and the transaction drawn below show the rest.
+    read:
+      - プリペアがテーブルを開くと
+      - ストレージエンジンは全件走査を
+      - エグゼキュータは、キーで探す操作と
+      - 範囲走査では、ストレージエンジンが範囲の端で止まる
+      - サーバーはステートメントの始めと終わりを
+      - ストレージエンジンはその間の操作を
+      - MySQL での仕様
+flows:
+  storage/boundary/definitions-and-rows.md: 定義と行の受け渡し
+  storage/boundary/mrr.md: MRR
+  storage/boundary/reads.md: 読み取りの 2 種類
+  storage/boundary/statistics.md: 統計の出どころ
+  storage/boundary/table-body.md: テーブル本体の作成と置き場所
+  storage/boundary/two-kinds.md: サーバーが呼ぶ 2 種類の操作
 sequences:
+  storage/boundary/full-scan.md: 全件走査
+  storage/boundary/range-scan.md: インデックスの検索と範囲走査
+  storage/boundary/sampling.md: サンプリングの読み取り
+  storage/boundary/auto-increment.md: AUTO_INCREMENT の予約と挿入
   011_storage/001_boundary/storage_boundary.md#起動とリカバリ: 起動とリカバリ
+# The counter the storage engine keeps, on its card from the message that moves it.
+badges:
+  storage/boundary/auto-increment.md:
+    - after: AUTO_INCREMENT の値を予約する (増分 1、開始値 1、欲しい数 3)
+      participant: ストレージエンジン
+      badge: カウンタ 5
+    - after: 予約した最後の値の次の値に、カウンタを進める
+      participant: ストレージエンジン
+      badge: カウンタ 8
+    - after: 明示した値がカウンタ以上なので、カウンタをその次の値に進める
+      participant: ストレージエンジン
+      badge: カウンタ 21
+states:
+  storage/boundary/transaction-states.md:
+    title: ストレージエンジンのトランザクションの状態
+    path:
+      - idle
+      - active
+# Tables of models/ whose cells are words: all their columns are drawn as they are written.
+matrices:
+  storage/boundary/foreign-keys.md:
+    title: 外部キーの検査
+    groups: {}
+    values: {}
+    marks: {}
+  storage/boundary/read-views.md:
+    title: Consistent Read の Read View を作る時点
+    groups: {}
+    values: {}
+    marks: {}
+ranges:
+  storage/boundary/search-cursor.md: 探し方ごとのカーソルの位置と、続けて読む行
+tables:
+  開いたテーブルへの操作:
+    - 011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作
+  キーで探す操作の探し方:
+    - 011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作 2
+prose:
+  - 011_storage/001_boundary/storage_boundary.md#担わないこと
+  - 011_storage/001_boundary/storage_boundary.md#MineSQL の設計の要点
+compare:
+  011_storage/001_boundary/storage_boundary.md#AUTO_INCREMENT の採番: {}
+  011_storage/001_boundary/storage_boundary.md#トランザクション: {}
+  011_storage/001_boundary/storage_boundary.md#統計: {}
+  011_storage/001_boundary/storage_boundary.md#テーブルの作成・変更・削除: {}
+notes:
+  storage/boundary/definitions-and-rows.md:
+    - 定義の受け渡しの向きは常に
+    - サーバーとストレージエンジンは、行をサーバーの行形式
+  storage/boundary/foreign-keys.md:
+    - ストレージエンジンは外部キーの定義も
+    - 外部キーの検査はストレージエンジンの中にあり
+  011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作:
+    - 行を読み書きする操作は、ほかに
+    - 更新と削除は、直前に読んだ行の
+    - 更新では、ストレージエンジンが変更前と変更後の行を比べて
+  storage/boundary/search-cursor.md:
+    - 先頭の行と末尾の行を読む操作は
+    - 位置で読み直す操作は
+  storage/boundary/mrr.md:
+    - 行の位置の一時ファイルも
+  storage/boundary/sampling.md:
+    - ページの選び方は
+  storage/boundary/auto-increment.md:
+    - 欲しい数は、複数行の
+    - 行の数が分からないときは
+    - 予約した値を使い切るまで
+    - "`次のカウンタ = "
+    - "現在のカウンタ: 予約の前の"
+    - "開始値と増分: サーバーが渡す値で"
+    - カラムの型の最大値を超えるなら
+    - 行に明示した値がカウンタ以上なら
+    - 更新で AUTO_INCREMENT のカラムを変えたときも
+    - ロールバックしても、カウンタは戻さない
+    - "例: 3 行の `INSERT` の予約"
+    - 次のカウンタ = ⌊(5 − 1) / 1⌋
+    - カウンタの保ち方と、起動後の初めの値は
+  storage/boundary/transaction-states.md:
+    - サーバーはステートメントの始めと終わりを
+    - ストレージエンジンはその間の操作を
+    - サーバーは、ステートメントが最初にテーブルを使うときに
+    - "`autocommit` が有効なら"
+    - サーバーの指示は、トランザクション全体の
+  storage/boundary/statistics.md:
+    - ストレージエンジンは、インデックスごとにバッファプール上のページの割合も
+    - ストレージエンジンは、行数とキー値の種類数を永続統計に持つ
+    - 範囲の行数は条件の値ごとに違うので
+  storage/boundary/table-body.md:
+    - ストレージエンジン固有の情報
+    - 変更では、ストレージエンジンが変更の種類ごとに
+    - INPLACE では、ストレージエンジンが
+    - 削除と名前の変更は
+    - ストレージエンジンは、トランザクションで戻せない操作
+    - サーバーはコミットの後に DDL ログの再生を指示し
+  storage/boundary/two-kinds.md:
+    - MySQL はストレージエンジンを差し替えられる構造を持つ
+    - サーバーから見えるのは次の構成要素だけで
+  011_storage/001_boundary/storage_boundary.md#起動とリカバリ:
+    - クラッシュリカバリと背景でのロールバックの仕組みは
+    - DDL ログの再生の中身は
+    - ストレージエンジンは、その前にディクショナリを変更していた
+    - ディクショナリテーブルにそのトランザクションのロックを残さないため
+    - ストレージエンジンは、残りの未完了のトランザクションのロールバックを
+    - 背景スレッドは戻す対象のテーブルに
+notesFrom:
+  011_storage/001_boundary/storage_boundary.md#起動とリカバリ:
+    - 011_storage/001_boundary/storage_boundary.md#リカバリの順序
+children:
+  reference/storage-boundary-spec:
+    document: reference/storage_boundary_spec.md
+    title: ストレージエンジンの境界の詳細仕様
 coverage:
-  finished: []
+  finished:
+    - 011_storage/001_boundary/storage_boundary.md
   sections:
+    011_storage/001_boundary/storage_boundary.md#担うこと:
+      by:
+        - 011_storage/001_boundary/storage_boundary.md#構成要素
+        - 011_storage/001_boundary/storage_boundary.md#定義と行の受け渡し
+        - 011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作
+        - 011_storage/001_boundary/storage_boundary.md#AUTO_INCREMENT の採番
+        - 011_storage/001_boundary/storage_boundary.md#トランザクション
+        - 011_storage/001_boundary/storage_boundary.md#統計
+        - 011_storage/001_boundary/storage_boundary.md#テーブルの作成・変更・削除
+        - 011_storage/001_boundary/storage_boundary.md#起動とリカバリ
+      # The items the sections `by` names show.
+      read:
+        - テーブルを開く・閉じる
+        - 閉じるときは開いたテーブルを解放し
+        - 全件走査
+        - インデックスの検索と範囲走査
+        - 範囲走査では範囲の端で止まる
+        - 行の挿入・更新・削除
+        - 子の行の挿入・更新では
+        - 親の行の更新・削除では
+        - ロック読み取り
+        - "トランザクション: ステートメントが"
+        - 内部セッションの指示で
+        - "`START TRANSACTION WITH CONSISTENT SNAPSHOT` では、開始と同時に"
+        - テーブルの作成・変更・削除
+        - "`ALTER TABLE` の変更ごとに"
+        - トランザクションで戻せない操作を DDL ログに記録する
+        - コミットの後にサーバーの指示で
+        - AUTO_INCREMENT の採番
+        - 統計の提供と再計算
+        - "`ANALYZE TABLE` の要求と"
+        - ヒストグラムを作るサーバーの要求で
+        - 起動とリカバリ
+        - 続くサーバーの指示で
+        - 残りの未完了のトランザクションは
+    011_storage/001_boundary/storage_boundary.md#担わないこと:
+      drawn:
+        - 011_storage/001_boundary/storage_boundary.md#担わないこと
     011_storage/001_boundary/storage_boundary.md#構成要素:
       drawn:
         - storage_3
+      models:
+        - storage/boundary/components.md
+        - storage/boundary/transaction-states.md
+      # The view shows the elements with these descriptions, and the class diagram the counter and what each has.
+      read:
+        - "開いたテーブル:"
+        - "トランザクション:"
+        - 状態 (未開始 / 進行中)
+        - "統計:"
+        - "DDL ログ:"
+        - "AUTO_INCREMENT のカウンタ:"
+        - AUTO_INCREMENT のカラムを持つテーブルごとに
+    011_storage/001_boundary/storage_boundary.md#定義と行の受け渡し:
+      models:
+        - storage/boundary/definitions-and-rows.md
+        - storage/boundary/foreign-keys.md
+      read:
+        - MySQL での仕様
+        - サーバーはテーブルを開くときに
+        - ストレージエンジンは定義から内部形式
+        - ストレージエンジンは、挿入・更新では
+        - ストレージエンジンは、走査と検索では
+    011_storage/001_boundary/storage_boundary.md#開いたテーブル:
+      models:
+        - storage/boundary/components.md
+        - storage/boundary/full-scan.md
+        - storage/boundary/range-scan.md
+    011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作:
+      drawn:
+        - 011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作
+        - 011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作 2
+      models:
+        - storage/boundary/search-cursor.md
+        - storage/boundary/full-scan.md
+        - storage/boundary/range-scan.md
+        - storage/boundary/mrr.md
+        - storage/boundary/sampling.md
+        - storage/boundary/foreign-keys.md
+      # The tables, the sequence diagrams of the scans and of sampling, the cursor and MRR show these items.
+      read:
+        - MySQL での仕様
+        - サーバーは、開いたテーブルに次の操作を要求する
+        - キーで探す操作の探し方は次のとおり
+        - キーに前方のカラムだけを渡すときは
+        - 範囲の走査では、範囲の終わりを
+        - サーバーは、行を受け取るたびに
+        - インデックスの条件を渡したときと
+        - ストレージエンジンは、範囲の終わりを越えた行で
+        - MRR は、サーバーがこの表の操作で
+        - セカンダリインデックスで行の位置を集め
+        - サンプリングの読み取りは、ヒストグラムを作る
+        - ストレージエンジンは、クラスタ化インデックスのリーフページを
+        - 乱数の種は、サーバーが
+    011_storage/001_boundary/storage_boundary.md#AUTO_INCREMENT の採番:
+      models:
+        - storage/boundary/auto-increment.md
+      # The sequence diagram plays the two examples with these steps.
+      read:
+        - サーバーは、値の予約をストレージエンジンに要求してから
+        - 要求するのは、AUTO_INCREMENT のカラムが
+        - ストレージエンジンは、テーブルのカウンタを
+        - 予約は、テーブルのミューテックスを
+        - カウンタの値を、開始値と増分の並びに
+        - 予約した最後の値の次の値に
+        - "仮定: 現在のカウンタは 5"
+        - 最初の値は 5、予約した数は 3
+        - "例: 明示した値での挿入"
+        - "仮定: 現在のカウンタは 8"
+        - "`INSERT` で 20 を明示すると"
+    011_storage/001_boundary/storage_boundary.md#トランザクション:
+      models:
+        - storage/boundary/transaction-states.md
+        - storage/boundary/reads.md
+        - storage/boundary/read-views.md
+      # The state diagram, the two kinds of reads and the table of the Read Views show these items.
+      read:
+        - トランザクションは内部セッションごとに 1 つあり
+        - Consistent Read (ロックを取らない読み取り)
+        - REPEATABLE READ では、ストレージエンジンは
+        - 以後の読み取りは同じ Read View を使う
+        - READ COMMITTED では、ストレージエンジンはステートメントごとに
+        - ロック読み取りでは、ストレージエンジンが
+        - "`BEGIN` / `START TRANSACTION` では"
+        - ストレージエンジンは、ステートメントが最初にテーブルを読み書きするときに
+        - "`START TRANSACTION WITH CONSISTENT SNAPSHOT` では、ストレージエンジンが"
+        - READ COMMITTED では Read View を作らず
+    011_storage/001_boundary/storage_boundary.md#統計:
+      models:
+        - storage/boundary/statistics.md
+      read:
+        - ストレージエンジンが返すのは
+        - ストレージエンジンは、行数とキー値の種類数を永続統計から返し
+        - ストレージエンジンは、`ANALYZE TABLE` と行の 10% の変更で
+    011_storage/001_boundary/storage_boundary.md#テーブルの作成・変更・削除:
+      models:
+        - storage/boundary/table-body.md
+      read:
+        - 作成では、ストレージエンジンが定義を受け取って
+        - ストレージエンジンは、mysql スキーマのテーブルを
+        - ストレージエンジンは、ユーザーが作成したテーブルを
     011_storage/001_boundary/storage_boundary.md#起動とリカバリ:
       drawn:
         - 011_storage/001_boundary/storage_boundary.md#起動とリカバリ
+      # The sequence diagram shows the order of the instructions and when the server takes statements.
+      read:
+        - サーバーは、起動、ディクショナリのリカバリ、リカバリ後の処理を
+        - リカバリ後の処理が終わるまで
+    011_storage/001_boundary/storage_boundary.md#サーバーとストレージエンジンの境界:
+      models:
+        - storage/boundary/two-kinds.md
+        - storage/boundary/definitions-and-rows.md
+        - storage/boundary/foreign-keys.md
+      read:
+        - サーバーはストレージエンジンの操作を 2 種類に分けて呼ぶ
+        - テーブル 1 つ分の操作
+        - ストレージエンジン全体の操作
+        - 行形式の変換はストレージエンジンの側で行い
+    011_storage/001_boundary/storage_boundary.md#統計と範囲の見積もりの分担:
+      models:
+        - storage/boundary/statistics.md
+      read:
+        - 要求のたびに B+Tree を上から下へ辿り
+    011_storage/001_boundary/storage_boundary.md#リカバリの順序:
+      by:
+        - 011_storage/001_boundary/storage_boundary.md#起動とリカバリ
+      # The sequence diagram of 起動とリカバリ shows the order, and its notes the reasons.
+      read:
+        - ストレージエンジンは、redo ログの適用を
+        - サーバーは、ディクショナリが読めるようになった後に
+    011_storage/001_boundary/storage_boundary.md#MineSQL の設計の要点:
+      drawn:
+        - 011_storage/001_boundary/storage_boundary.md#MineSQL の設計の要点
+    011_storage/001_boundary/storage_boundary.md#参考資料:
+      references: true

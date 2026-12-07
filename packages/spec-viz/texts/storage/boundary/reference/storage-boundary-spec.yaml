@@ -1,0 +1,8 @@
+# The page of reference/storage_boundary_spec.md under the page of サーバーから見た境界: the sources of MySQL each claim
+# of storage_boundary.md follows. The document has no diagram of its parts, so the page draws none.
+coverage:
+  finished:
+    - 011_storage/001_boundary/reference/storage_boundary_spec.md
+  sections:
+    011_storage/001_boundary/reference/storage_boundary_spec.md#storage_boundary.md より:
+      claims: true
