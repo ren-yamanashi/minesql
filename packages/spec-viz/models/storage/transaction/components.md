@@ -43,12 +43,12 @@ classDiagram
     class NoList["番号の一覧"]
     InternalSession "1" -- "1" Trx : 終わると次のトランザクションに使い直す
     Trx --> TrxState : 状態
-    Trx --> IsolationLevel : 分離レベル
+    Trx --> IsolationLevel : 分離レベル<br/>(ステートメントが最初にテーブルを<br/>使うときにサーバーから受け取る)
     Trx --> ReadView
     Trx *-- "1" Savepoint : ステートメントの開始時点
     RwTrxList *-- IdArray
     RwTrxList *-- IdTable
     RwTrxList *-- NoList
-    IdTable --> "*" Trx : ID で引く
-    NoList --> "*" Trx : 番号の順に並べる
+    IdTable --> "0..*" Trx : ID で引く
+    NoList --> "0..*" Trx : 番号の順に並べる
 ```

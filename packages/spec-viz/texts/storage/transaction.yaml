@@ -1,23 +1,25 @@
 # The page of the part トランザクション under the storage engine's page. The elements this file does not give are
 # drawn with the texts of texts/storage.yaml.
-purpose: 内部セッションの指示で、ステートメントが書いた変更をトランザクションの単位でコミットするかロールバックする。読むだけのトランザクションには ID を払い出さず、書き込む前に読み書きのトランザクションに切り替える。コミットは undo ログの状態の書き換えで記録し、ロールバックは undo ログで変更を戻す
+purpose: 内部セッションの指示で、ステートメントが書いた変更をトランザクションの単位でコミットするかロールバックする。トランザクションは読み取り専用で始まり、書き込む前に読み書きに切り替わって ID を受け取る。コミットは undo ログの状態の書き換えで成り立ち、行ロックを解放してから redo ログを同期する。ロールバックは、全体もステートメントの開始時点までも、戻す先の undo ログレコードの番号だけが違う同じ処理で行う。undo ログと Read View は undo ログと MVCC の文書に、行ロックはロックの文書に、DDL のトランザクションは DDL の文書に、どのエラーでどこまで戻すかはエグゼキュータの文書に書く
 elements:
   server.engine.tx.t: 内部セッションごとに 1 つあり、終わると次のトランザクションに使い直す
   server.engine.tx.c: トランザクション ID とトランザクション番号を、1 つの通し番号から払い出すカウンタ
-  server.engine.tx.l: 次の 3 つからなる
+  server.engine.tx.l: ID の配列、ID から引く表、番号の一覧の 3 つからなる
   server.engine.tx.sp: 戻す先を表す、undo ログレコードの番号 1 つ
   ext_sys: ""
   ext_rv: ""
   server.session: |-
     受け取ったステートメントを SQL パーサーで解析し、プリペアしてから実行する。
     また、その実行に必要なセッションの状態を保持する
+titles:
+  server.engine.tx.l: "進行中の読み書きの\nトランザクションの一覧"
 relations:
-  server.engine.tx.t -> server.engine.tx.c: 切り替えとコミットで払い出しを受ける
-  server.engine.tx.t -> server.engine.tx.l: 切り替えで入り、コミットで外れる
+  server.engine.tx.t -> server.engine.tx.c: "切り替えとコミットで\n払い出しを受ける"
+  server.engine.tx.t -> server.engine.tx.l: "切り替えで入り、\nコミットで外れる"
   server.engine.tx.t -> server.engine.tx.sp: 持つ
   server.engine.tx.c -> ext_sys: 256 ごとに書き出す
-  ext_rv -> server.engine.tx.l: 作るときに ID の配列と番号の一覧を写す
-  server.session -> server.engine.tx.t: コミットとロールバックを指示する
+  ext_rv -> server.engine.tx.l: "作るときに ID の配列と\n番号の一覧を写す"
+  server.session -> server.engine.tx.t: "コミットと\nロールバックを指示する"
 mainFlow:
   id: 011_storage/008_transaction/transaction.md#コミット
   heading: Main flow
@@ -71,8 +73,10 @@ classes:
       NoList: server.engine.tx.l
     described:
       Trx: 011_storage/008_transaction/transaction.md#構成要素
-    # The items about the other classes, which the class diagram and the structure diagram show.
+    # The items about the other classes, which the class diagram and the structure diagram show, and the one the
+    # label of the line to the isolation level shows.
     read:
+      - 分離レベルを持ち
       - "ID のカウンタ:"
       - 払い出した値が 256 の倍数のときに
       - "進行中の読み書きのトランザクションの一覧:"
@@ -161,6 +165,8 @@ notes:
   storage/transaction/statement-end.md:
     - 制約の検査のロックを受け継ぐ印を消す
     - そのステートメントで AUTO_INCREMENT のために予約した行の数を 0 に戻す
+    # After the two above: a note is nested under the last note before it that is nested less deeply.
+    - 内部セッションは、トランザクション全体のコミットと
   storage/transaction/rollback.md:
     - 戻したレコードを、ほかのトランザクションが
     - 内部セッションは、トランザクション全体のロールバックとステートメントのロールバックを
@@ -303,7 +309,6 @@ coverage:
       # The flowchart of the end of a statement shows the first items, the badges of the main flow where the commit
       # holds, and the order of its messages when the redo log is synced.
       read:
-        - 内部セッションは、トランザクション全体のコミットと
         - "`BEGIN` の外では、ステートメントの終わりがそのまま"
         - "`BEGIN` の中のステートメントの終わりでは"
         - READ COMMITTED では、Read View も閉じる
