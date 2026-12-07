@@ -172,6 +172,10 @@ notes:
     - "`CREATE USER` から `DROP USER` まで"
   acl/check-stages-minesql.md:
     - グローバル権限しか持たない MineSQL では
+children:
+  reference/acl-spec:
+    document: reference/acl_spec.md
+    title: ACL の詳細仕様 (MySQL との対応)
 coverage:
   finished:
     - 007_acl/acl.md
