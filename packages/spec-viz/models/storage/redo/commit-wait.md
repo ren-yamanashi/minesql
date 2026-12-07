@@ -19,7 +19,9 @@ sequenceDiagram
     end
     loop 同期が済んだ LSN が終了 LSN に届くまで
         T->>T: 待ちのイベントで眠る
-        N->>T: 同期が済んだ LSN までのイベントを起こす
+        opt 同期が済んだ LSN が、待っている LSN に届いた
+            N->>T: 同期が済んだ LSN までのイベントを起こす
+        end
         T->>T: 時間がたつか起こされると、同期が済んだ LSN を確かめ直す
     end
 ```

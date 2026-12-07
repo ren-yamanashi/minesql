@@ -46,6 +46,8 @@ band:
       cells:
         - { name: "11110000", size: 1, text: 先頭のバイトの上位ビットは 11110000 }
         - { name: xxxxxxxx (4 バイト), size: 4 }
+  above:
+    - 可変長の整数 (32 ビット) は
   examples:
     - name: 値の範囲ごとの形
       values: []
