@@ -5,6 +5,7 @@ import type { PageBand } from "../site/bands.ts";
 import { choiceTable, type PageChoiceTable, sectionTables } from "../site/choices.ts";
 import type { PageFlowGroup, PageNote } from "../site/flows.ts";
 import { type PageInterval, pageInterval } from "../site/intervals.ts";
+import type { PageJoin } from "../site/joins.ts";
 import { moduleLinks, type PageLinks } from "../site/links.ts";
 import { type PageRanges, pageRanges } from "../site/ranges.ts";
 import { type PageReferences, sectionReferences } from "../site/references.ts";
@@ -91,15 +92,15 @@ function fail(errors: string[], ...found: string[]): never[] {
 }
 
 /**
- * The page's flow groups with the tables, the interval diagrams, the drawings of links and of ranges, the trees and the
- * notes below diagrams in the group of the module.
+ * The page's flow groups with the tables, the interval diagrams, the drawings of links and of ranges, the trees, the
+ * notes below diagrams and the joins between drawings in the group of the module.
  */
 export function withDrawings(
   groups: PageFlowGroup[],
-  drawings: ModuleDrawings & { trees?: PageTree[] },
+  drawings: ModuleDrawings & { trees?: PageTree[]; joins?: PageJoin[] },
   notes: Record<string, PageNote[]>,
 ): PageFlowGroup[] {
-  const { choices, intervals, links, ranges, trees = [], bands = [] } = drawings;
+  const { choices, intervals, links, ranges, trees = [], bands = [], joins = [] } = drawings;
   const added = {
     ...(choices.length > 0 ? { choices } : {}),
     ...(intervals.length > 0 ? { intervals } : {}),
@@ -108,6 +109,7 @@ export function withDrawings(
     ...(trees.length > 0 ? { trees } : {}),
     ...(bands.length > 0 ? { bands } : {}),
     ...(Object.keys(notes).length > 0 ? { notes } : {}),
+    ...(joins.length > 0 ? { joins } : {}),
   };
   if (Object.keys(added).length === 0) return groups;
   const own = groups.find((group) => group.part === undefined);

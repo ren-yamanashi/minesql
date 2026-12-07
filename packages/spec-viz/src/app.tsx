@@ -5,6 +5,7 @@ import { fill } from "../site/ui-texts.ts";
 import { Diagram } from "./diagram/diagram.tsx";
 import { MoreDiagrams } from "./diagram/more-diagrams.tsx";
 import { ProcessFlows } from "./flow/process-flows.tsx";
+import { JoinProvider } from "./join/join-context.tsx";
 import { ByteLayouts } from "./layout/byte-layouts.tsx";
 import { PageText } from "./page-text.tsx";
 import { References } from "./references/references.tsx";
@@ -108,7 +109,9 @@ export function App() {
           />
         )}
         {(page.flows || page.mainFlow) && (
-          <ProcessFlows key={page.path} groups={page.flows ?? []} main={page.mainFlow} layouts={page.layouts ?? []} />
+          <JoinProvider key={page.path} joins={(page.flows ?? []).flatMap((group) => group.joins ?? [])}>
+            <ProcessFlows groups={page.flows ?? []} main={page.mainFlow} layouts={page.layouts ?? []} />
+          </JoinProvider>
         )}
         {page.layouts && <ByteLayouts groups={page.layouts} />}
         <PageText path={page.path} />

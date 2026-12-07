@@ -90,3 +90,31 @@ describe("withModelFlows", () => {
     expect(result).toEqual({ groups: [group], errors: [] });
   });
 });
+
+describe("withModelFlows with at", () => {
+  it("places a flowchart at the item of its first section that at names, and leaves the joins out", async () => {
+    // GIVEN
+    const models = [
+      { ...model("m/f.md", "002_m/a.md#流れ", "flowchart", "flowchart TD\n    a --> b"), at: "x" },
+      model("m/j.md", "002_m/a.md#流れ", "joins", "joins:\n  from: a\n  to: b\n  by: c"),
+    ];
+
+    // WHEN
+    const result = await withModelFlows([group], models, specRoot(), module);
+
+    // THEN
+    expect(result.errors).toEqual([]);
+    expect(result.groups[0]?.flows.map(({ id, at }) => [id, at])).toEqual([["m/f.md", 5]]);
+  });
+
+  it("lists words of at that start no item of the first section", async () => {
+    // GIVEN
+    const models = [{ ...model("m/f.md", "002_m/a.md#流れ", "flowchart", "flowchart TD\n    a --> b"), at: "y" }];
+
+    // WHEN
+    const result = await withModelFlows([group], models, specRoot(), module);
+
+    // THEN
+    expect(result.errors).toEqual(["models/m/f.md: no one item or paragraph of 002_m/a.md#流れ starts with y"]);
+  });
+});

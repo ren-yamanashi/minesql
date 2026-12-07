@@ -1,5 +1,6 @@
+import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vite-plus/test";
-import { withDrawnWidth } from "./mermaid-svg.ts";
+import { markJoined, withDrawnWidth } from "./mermaid-svg.ts";
 
 describe("withDrawnWidth", () => {
   it("puts the width of the viewBox as --drawn-width at the head of the first svg element's style", () => {
@@ -38,5 +39,24 @@ describe("withDrawnWidth", () => {
 
     // THEN
     expect(result).toBe(svg);
+  });
+});
+
+describe("markJoined", () => {
+  it("marks the boxes of the lit vertices with their ids, and unmarks the boxes lit before", () => {
+    // GIVEN
+    const { document } = new JSDOM(
+      '<svg id="flow-1"><g class="node" id="flow-1-flowchart-CR-3"></g><g class="node" id="flow-1-flowchart-DR-4"></g></svg>',
+    ).window;
+    const svg = document.querySelector("svg");
+    if (!svg) throw new Error("no svg");
+    markJoined(svg, new Set(["CR"]));
+
+    // WHEN
+    markJoined(svg, new Set(["DR"]));
+
+    // THEN
+    const marked = [...svg.querySelectorAll(".join-lit")].map((node) => [node.id, node.getAttribute("data-join-item")]);
+    expect(marked).toEqual([["flow-1-flowchart-DR-4", "DR"]]);
   });
 });

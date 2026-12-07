@@ -37,10 +37,10 @@ describe("parseModel", () => {
     // WHEN
     // THEN
     expect(() => parseModel(model(["```yaml", "tree: {}", "```"].join("\n")), "c/x.md")).toThrow(
-      "models/c/x.md: not YAML with one key of links, band, ranges",
+      "models/c/x.md: not YAML with one key of links, band, ranges, joins",
     );
     expect(() => parseModel(model(["```yaml", "links: {}\nmore: 1", "```"].join("\n")), "c/x.md")).toThrow(
-      "models/c/x.md: not YAML with one key of links, band, ranges",
+      "models/c/x.md: not YAML with one key of links, band, ranges, joins",
     );
   });
 
@@ -53,6 +53,51 @@ describe("parseModel", () => {
 
     // THEN
     expect(result).toEqual({ id: "opt/x.md", module: "opt", from: ["m/a.md#流れ"], kind: "ranges", source });
+  });
+
+  it("reads a yaml block with the one key joins as joins", () => {
+    // GIVEN
+    const source = "joins:\n  from: a\n  to: b";
+
+    // WHEN
+    const result = parseModel(model(["```yaml", source, "```"].join("\n")), "s/j.md");
+
+    // THEN
+    expect(result).toEqual({ id: "s/j.md", module: "s", from: ["m/a.md#流れ"], kind: "joins", source });
+  });
+
+  it("reads at, the first words of the part a mermaid diagram is placed at", () => {
+    // GIVEN
+    const markdown = ["---", "from:", "  - m/a.md#流れ", "at: 作るときは", "---", "", fence("flowchart TD\n  a")];
+
+    // WHEN
+    const result = parseModel(markdown.join("\n"), "s/f.md");
+
+    // THEN
+    expect(result).toEqual({
+      id: "s/f.md",
+      module: "s",
+      from: ["m/a.md#流れ"],
+      kind: "flowchart",
+      source: "flowchart TD\n  a",
+      at: "作るときは",
+    });
+  });
+
+  it.each([
+    ["at that is not words", ["at: 1"], fence("flowchart TD\n  a"), "at is not words"],
+    ["at of a class diagram", ["at: 作る"], fence("classDiagram\n  class A"), "at places a mermaid diagram"],
+    ["at of a yaml block", ["at: 作る"], ["```yaml", "links: {}", "```"].join("\n"), "at places a mermaid diagram"],
+    ["at of a tree", ["at: 作る", "drawing: tree"], fence("flowchart TD\n  a"), "at places a mermaid diagram"],
+  ])("throws for %s", (_, lines, block, expected) => {
+    // GIVEN: input(string)
+    const markdown = ["---", "from:", "  - m/a.md#流れ", ...lines, "---", "", block].join("\n");
+
+    // WHEN
+    const result = () => parseModel(markdown, "s/f.md");
+
+    // THEN
+    expect(result).toThrow(expected);
   });
 
   it("reads one json block as scenarios, leaving its source to be read as such", () => {

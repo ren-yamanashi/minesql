@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { overviewViewId } from "../c4/overview.ts";
 import type { PageTexts } from "../c4/texts.ts";
 import type { C4Model } from "../c4/types.ts";
 import type { SpecSections } from "../extract/coverage-sections.ts";
@@ -13,6 +14,7 @@ import { type PageFlowGroup, pageFlows } from "../site/flows.ts";
 import { diagramNotes, type PageClassDiagram, pageClassDiagrams } from "../site/models.ts";
 import type { SitePage } from "../site/pages.ts";
 import type { PageReferences } from "../site/references.ts";
+import { joinDrawings, pageJoins } from "../site/joins.ts";
 import { pageTrees } from "../site/trees.ts";
 import { pageScenarios, withScenarios } from "../site/scenarios.ts";
 import { moduleBands } from "./page-bands.ts";
@@ -93,9 +95,17 @@ export async function modulePageParts(
   const bands = moduleBands(own, texts?.bands, documents, byteTables, texts?.layouts, module.slug);
   const views = model.views.filter((view) => (view.page ?? view.id) === module.slug);
   const scenarios = pageScenarios(own, texts?.scenarios, documents, spec, module.slug);
+  const drawn = withDrawings(flows, { ...drawings, trees }, {});
+  const sectionIds = documents.flatMap((document) => document.sections.map((section) => section.id));
+  const joined = pageJoins(own, joinDrawings(drawn, trees, model, overviewViewId), sectionIds, module.slug);
+  if (joined.errors.length > 0) throw new Error(`the joins do not match the page:\n${joined.errors.join("\n")}`);
   return {
     flows: withScenarios(
-      withDrawings(flows, { ...drawings, trees, bands }, diagramNotes(notes, own, spec, module.slug)),
+      withDrawings(
+        flows,
+        { ...drawings, trees, bands, joins: joined.joins },
+        diagramNotes(notes, own, spec, module.slug),
+      ),
       scenarios,
     ),
     classes: pageClassDiagrams(own, classes, module, views, spec),
