@@ -1,6 +1,6 @@
 # The page of the part DDL under the storage engine's page. The elements this file does not give are drawn with the
 # texts of texts/storage.yaml.
-purpose: ALTER TABLE は変更ごとに INSTANT、INPLACE、COPY のどれで行うかが決まり、INPLACE は他のトランザクションの変更を行ログに書いて、構築の間も読み書きを止めない。トランザクションで戻せない操作は DDL ログに記録し、DDL がコミットしたかロールバックしたかに合わせて再生する
+purpose: ALTER TABLE は変更ごとに INSTANT、INPLACE、COPY のどれで行うかが決まり、INPLACE は他のトランザクションの変更を行ログに書いて、構築の間も読み書きを止めない。トランザクションで戻せない操作は DDL ログに記録し、DDL がコミットしたかロールバックしたかに合わせて再生する。定義の保存、メタデータロック、原子的な DDL の段はデータディクショナリに、テーブルスペースのファイルの作成と削除はテーブルスペースとページに、レコードのバージョンと古いバージョンのレコードの読み方は B+Tree に、起動時の DDL ログの再生の順序は起動とクラッシュリカバリに書く
 elements:
   server.engine.dd.dl: minesql スキーマの隠しテーブルで、戻せない操作の記録を 1 行に 1 件持つ
   server.engine.dd.rl: INPLACE の間に他のトランザクションが行った変更の記録
@@ -43,6 +43,8 @@ flows:
   storage/ddl/index-usable.md: インデックスを読み取りに使えるか
   storage/ddl/index-build.md: インデックスの構築
   storage/ddl/next-page.md: 一括ロードで次のページに移るか
+  storage/ddl/create-table.md: テーブルの作成
+  storage/ddl/drop-table.md: テーブルの削除
 classes:
   storage/ddl/components.md:
     title: 構成要素の関連
@@ -197,8 +199,9 @@ notes:
     - 作成と名前の変更の操作で書く記録は
     - B+Tree の解放、ファイルの削除、名前
     - 別のトランザクションで挿入した記録は
-    - DDL がロールバックすれば
-    - DDL がコミットすれば、再生でファイルを消す
+  storage/ddl/algorithms.md:
+    - "方式の判定:"
+    - INSTANT は行を書き換えないので
   011_storage/009_ddl/ddl.md#DDL ログ 4:
     - "例: CREATE TABLE が失敗した場合"
     - "仮定: テーブル t は"
@@ -412,16 +415,20 @@ coverage:
     011_storage/009_ddl/ddl.md#テーブルの作成:
       models:
         - storage/ddl/log-by-operation.md
+        - storage/ddl/create-table.md
       read:
         - ストレージエンジンは、テーブルスペースのファイルを作り
         - インデックスごとに B+Tree を作り
         - テーブルの内部形式を組み立て
+        - DDL がロールバックすれば
     011_storage/009_ddl/ddl.md#テーブルの削除:
       models:
         - storage/ddl/log-by-operation.md
+        - storage/ddl/drop-table.md
       read:
         - ストレージエンジンは、テーブルの動的メタデータ
         - ファイルの削除を、コミットしたら
+        - DDL がコミットすれば
     011_storage/009_ddl/ddl.md#テーブルの名前の変更:
       models:
         - storage/ddl/log-by-operation.md
