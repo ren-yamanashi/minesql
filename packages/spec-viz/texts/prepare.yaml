@@ -96,6 +96,10 @@ choices:
     title: MineSQL での対応範囲
     inputs:
       - 要件
+children:
+  reference/prepare-spec:
+    document: reference/prepare_spec.md
+    title: プリペアの詳細仕様
 notes:
   008_prepare/prepare.md#処理の流れ:
     - プリペアのエラーはステートメント単位で
