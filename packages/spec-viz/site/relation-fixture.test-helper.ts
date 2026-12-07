@@ -97,7 +97,6 @@ const flow = "001_protocol/flow.md";
 /** Texts that match the documents. */
 export const relationTexts: RelationTexts = {
   relation: "client <-> server.conn",
-  hint: "線の仕様",
   purpose: "言葉",
   why: {
     heading: "なぜ",

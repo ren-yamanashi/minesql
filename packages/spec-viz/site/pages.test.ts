@@ -62,7 +62,7 @@ describe("sitePages", () => {
 
     // GIVEN: output(SitePage[])
     const expected: SitePage[] = [
-      { path: "/", viewId: "index", title: "全体像" },
+      { path: "/", viewId: "index", title: "Overview" },
       {
         path: "/connection",
         viewId: "connection",

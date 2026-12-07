@@ -36,7 +36,6 @@ export interface RelationSection<D> {
 export interface RelationContent extends RelationShown {
   /** The elements the overview's relation joins: clicking its line opens the page. */
   ends: [string, string];
-  hint: string;
 }
 
 /**
@@ -96,7 +95,6 @@ export function relationPage(
     color: relationColor.hex,
     relation: {
       ends: [relation.source, relation.target],
-      hint: texts.hint,
       parts: placed.parts,
       classes: {
         heading,

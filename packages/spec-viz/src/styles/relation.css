@@ -7,7 +7,6 @@
 
 /* The parts of the page, in the order of what it answers. */
 .relation-purpose {
-  max-width: 56rem;
   margin: 0 0 8px;
   padding: 2px 0 2px 14px;
   border-left: 3px solid var(--accent);

@@ -68,7 +68,7 @@ export function buildOverview(overview: Flowchart, modules: ModuleSpec[], regist
     ),
     view: {
       id: overviewViewId,
-      title: "全体像",
+      title: "Overview",
       direction: overview.direction,
       tag: overviewTag,
       include: [...fqns.values()].map((fqn) => ({ fqn })),

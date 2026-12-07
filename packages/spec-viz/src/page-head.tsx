@@ -8,14 +8,8 @@ interface PageHeadProps {
   navigate: (path: string) => void;
 }
 
-/**
- * The page's head: the way back up to the overview through the pages above it, its title, and how to read the diagram
- * at its top (none for a page without one).
- */
+/** The page's head: the way back up to the overview through the pages above it, and its title. */
 export function PageHead({ page, navigate }: PageHeadProps) {
-  const hint =
-    page.relation?.hint ??
-    (page.withoutDiagram ? undefined : page.chooser ? texts.chrome.chooseHint : texts.chrome.overviewHint);
   return (
     <div className="page-head">
       {page.path !== "/" && (
@@ -31,11 +25,6 @@ export function PageHead({ page, navigate }: PageHeadProps) {
       <PageTitle className="page-title" title={page.title}>
         {page.title}
       </PageTitle>
-      {hint && (
-        <div className="page-head-text">
-          <p className="diagram-hint">{hint}</p>
-        </div>
-      )}
     </div>
   );
 }

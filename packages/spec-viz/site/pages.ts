@@ -62,7 +62,7 @@ export interface SitePage {
   drawnTables?: string[];
 }
 
-export const overviewPage: SitePage = { path: "/", viewId: "index", title: "全体像" };
+export const overviewPage: SitePage = { path: "/", viewId: "index", title: "Overview" };
 
 /** The texts a page is drawn with (texts/<id>.yaml). */
 export const pageTexts = (page: SitePage): string => page.texts ?? page.viewId;

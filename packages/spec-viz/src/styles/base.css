@@ -12,7 +12,8 @@
   --page-padding-inline: 24px;
   --page-head-height: 40px;
   --page-title-size: 22px;
-  --diagram-card-height: calc(100vh - var(--header-height) - var(--page-head-height) - 12px - 32px);
+  /* Lower than the screen, so that the page can be scrolled by pointing at or touching above and below the diagram. */
+  --diagram-card-height: 70svh;
   --diagram-card-min-height: 420px;
   /* The narrowest a byte of a band is drawn: a band wider than the page scrolls. */
   --byte-min-width: 40px;
