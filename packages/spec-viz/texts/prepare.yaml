@@ -1,4 +1,4 @@
-purpose: SQL コマンドが持つ未解決の AST に権限の検査、名前解決、型決定を行い、解決済みの AST にする。テーブル名はデータディクショナリの定義に、カラム名はどのテーブルの何番目のカラムかに結びつけ、結果を AST の同じノードに書き込む
+purpose: SQL コマンドが持つ未解決の AST に対して権限の検査・名前解決・型決定を行い、解決済みの AST にする。解決の結果は AST のノード自身に書き込み、オプティマイザとエグゼキュータも同じノードを読む
 elements:
   server.session.prepare: SQL コマンドを実行の前に検査し、名前や型などを解決する
   server.session.prepare.n: そのクエリブロックの FROM にあるテーブルの一覧で、名前解決はカラム名をこの中から探す
@@ -10,36 +10,317 @@ elements:
   server.dict.dc: 定義を取得する操作の入口で、プリペアはこれを使う側
   ext_p2: ""
 relations:
-  ext_p2 -> server.session.prepare.n: クエリブロックごとに作り、カラム名を探す
+  ext_p2 -> server.session.prepare.n: "クエリブロックごとに作り、\nカラム名を探す"
   ext_p2 -> server.session.prepare.k: 型を決めるときに参照する
   ext_p2 -> server.dict.dc: テーブル名で定義を要求する
   ext_p2 -> server.session.parser.t: 解決した定義を書き込む
   ext_p2 -> server.session.parser.e: カラムの位置と型を書き込む
+# A line break in a title is where the diagram breaks it, so that a word is not cut in two.
+titles:
+  ext_p2: "SQL コマンドの\nプリペア"
+  server.session.prepare.n: "名前解決\nコンテキスト"
+  server.dict.dc: "ディクショナリ\nクライアント"
 mainFlow:
   id: 008_prepare/prepare.md#処理の流れ
   heading: Main flow
   restHeading: Details
 flows:
   008_prepare/prepare.md#処理の流れ: ""
+  prepare/column-name.md: カラム名の探し方
+  prepare/table-reference.md: テーブル参照の解決
+  prepare/result-column-name.md: select list の項目の結果のカラム名
+  prepare/kinds.md: 種別ごとにプリペアで行うこと
+  prepare/order-by.md: ORDER BY の項目の探し方
+  prepare/command-states.md: SQL コマンドの状態 (MySQL の経緯)
+classes:
+  prepare/components.md:
+    title: 構成要素の関連
+    elements:
+      名前解決コンテキスト: server.session.prepare.n
+      テーブル参照: server.session.parser.t
+      テーブルの定義: server.dict
+      式のノード: server.session.parser.e
+      カラム参照: server.session.parser.e
+      リテラル: server.session.parser.e
+      演算子: server.session.parser.e
+    described:
+      名前解決コンテキスト: 008_prepare/prepare.md#名前解決コンテキスト
+      式のノード: 008_prepare/prepare.md#カラム参照と式
+    # The items the drawings and the notes show, left out of the descriptions of the classes.
+    read:
+      - 別名を付けたテーブルは別名で探す
+      - 名前解決は、修飾のないカラム名
+      - サブクエリでは内側のコンテキスト
+      - 名前の探し方の規則
+      - 修飾のないテーブル名は
+      - 別名を付けたテーブルは別名でだけ
+      - 同じ名前のテーブルが
+      - カラム名は大文字小文字
+      - スキーマ名とテーブル名も
+      - MineSQL 特有の仕様
+      - サブクエリがないので
+      - 式はツリーで
+      - 式の解決はリーフノードから
+      - カラム参照は、名前解決コンテキストから
+      - 演算子は子の型から
+      - 式のノードは解決済みかどうか
+      - select list の項目の結果
+      - 別名があれば別名
+      - 別名がなく、項目がカラム参照
+      - 別名がなく、項目が文字列リテラル
+      - それ以外は、SQL に書かれた
 trees:
   prepare/expression.md:
     title: 式の解決
+  prepare/command-kinds.md:
+    title: SQL コマンドの種類 (MySQL)
+  prepare/join-1-before.md:
+    title: 結合の単純化の前
+  prepare/join-2-after.md:
+    title: 結合の単純化の後
+  prepare/join-3-mysql.md:
+    title: 結合の単純化 (MySQL)
+ranges:
+  prepare/held.md: プリペアが取って持つもの
+bands:
+  prepare/permanent-transformations.md: プリペアドステートメントでの恒久的な変換の置き場所 (MySQL の経緯)
+links:
+  prepare/query-block-order.md: クエリブロックのプリペアの順序
+choices:
+  008_prepare/prepare.md#MineSQL での対応範囲:
+    title: MineSQL での対応範囲
+    inputs:
+      - 要件
 notes:
+  008_prepare/prepare.md#処理の流れ:
+    - プリペアのエラーはステートメント単位で
+    - プリペアのエラー時もセッションは
+  prepare/column-name.md:
+    - MySQL での仕様
+    - 別名を付けたテーブルは別名で探す
+    - 名前の探し方の規則
+    - 別名を付けたテーブルは別名でだけ
+    - 同じ名前のテーブルが
+    - カラム名は大文字小文字
+    - MineSQL 特有の仕様
+    - サブクエリがないので
+    - スキーマ名とテーブル名も
+  prepare/table-reference.md:
+    - MySQL での仕様
+    - テーブル参照が解決済みかどうかは
+    - 開いたテーブルは、そのテーブルの
+    - 共有の定義を作るセッションが
+    - 開いたテーブルは、共有の定義から
+    - MineSQL 特有の仕様
+    - プリペアは、テーブルを開くたびに
+    - プリペアは、取得したヒストグラムの写しを
+    - MySQL は共有の定義を作るときに
   prepare/expression.md:
     - 式の解決はリーフノードからルートノードへ進む
+    - 式のノードは解決済みかどうか
+  prepare/kinds.md:
+    - "権限の検査:"
+    - "ステートメントごとの検証:"
+    - 名前解決の後の 2 段目の権限の検査
+    - DDL とアカウント管理ステートメントの定義の検証
+  prepare/command-kinds.md:
+    - CREATE USER や GRANT は
+  prepare/command-states.md:
+    - 内部セッションはステートメントごとに毎回
+  prepare/permanent-transformations.md:
+    - そのやり直しと巻き戻しが
+    - プリペアドステートメントとストアドプログラムの中の
+  prepare/query-block-order.md:
+    - GROUP BY → HAVING → ORDER BY の順に
+  prepare/join-2-after.md:
+    - 結合の単純化以外のクエリの変換
+  prepare/join-3-mysql.md:
+    - 外部結合が減るほど
 coverage:
   sections:
+    008_prepare/prepare.md#担うこと:
+      by:
+        - 008_prepare/prepare.md#構成要素
+        - 008_prepare/prepare.md#処理の流れ
+        - 008_prepare/prepare.md#カラム参照と式
+        - 008_prepare/prepare.md#結合の単純化
+      # The class diagram, the main flow, the flowchart of the kinds, the tree of an expression and the trees of the simplification of joins show these.
+      read:
+        - "名前解決:"
+        - "`*` の展開と別名の解決を含む"
+        - "型決定:"
+        - "結合の単純化:"
+        - "解決済みの印:"
+    008_prepare/prepare.md#担わないこと:
+      by:
+        - 008_prepare/prepare.md#処理の流れ
+        - 008_prepare/prepare.md#結合の単純化
+    008_prepare/prepare.md#構成要素:
+      drawn:
+        - prepare
+      models:
+        - prepare/components.md
+      # The view shows the parts with these descriptions, and the class diagram shows what a table reference points to.
+      read:
+        - "名前解決コンテキスト:"
+        - "型の規則:"
+        - プリペアが読み書きする他のモジュールの構成要素
+        - テーブル参照 (SQL パーサーの構成要素)
+        - プリペアが解決すると、データディクショナリから
+        - カラム参照と式 (SQL パーサーの構成要素)
+        - ディクショナリクライアント (データディクショナリの構成要素)
+    008_prepare/prepare.md#名前解決コンテキスト:
+      models:
+        - prepare/components.md
+        - prepare/column-name.md
+      # The class diagram, the flowcharts of a column name and of a table reference, and the main flow show these.
+      read:
+        - 名前解決は、修飾のないカラム名
+        - サブクエリでは内側のコンテキスト
+        - 修飾のないテーブル名は
+    008_prepare/prepare.md#テーブル参照:
+      models:
+        - prepare/components.md
+        - prepare/table-reference.md
+        - prepare/held.md
+      # The class diagram, the flowchart of a table reference and the drawing of what the prepare holds show these.
+      read:
+        - テーブル参照は FROM の項目 1 つごとに
+        - テーブル参照を解決すると
+        - 解決の順は
+        - プリペアは、定義を要求する前に
+        - 排他ロックを持つセッションがいれば
+        - プリペアはディクショナリクライアントに定義を要求する
+        - 受け取ったディクショナリオブジェクトは
+        - プリペアはストレージエンジンのテーブルも開く
+        - 取得の間だけ
     008_prepare/prepare.md#カラム参照と式:
       models:
+        - prepare/components.md
         - prepare/expression.md
-      # The tree shows the nodes of an expression, what each node does as it is resolved, and the mark.
+        - prepare/result-column-name.md
+      # The tree shows the nodes of an expression, what each node does as it is resolved, and the mark; the flowchart shows the names of the result columns.
       read:
         - 式はツリーで
         - カラム参照は、名前解決コンテキストから
         - 演算子は子の型から
+        - select list の項目の結果のカラム名は
+        - 別名があれば別名
+        - 別名がなく、項目がカラム参照
+        - 別名がなく、項目が文字列リテラル
+        - それ以外は、SQL に書かれた
+    008_prepare/prepare.md#型の規則:
+      by:
+        - 008_prepare/prepare.md#構成要素
+      read:
+        - 型の規則は、リテラル
+      later:
+        - 規則の中身は
+    008_prepare/prepare.md#ディクショナリクライアント:
+      models:
+        - prepare/table-reference.md
+        - prepare/held.md
+      read:
+        - プリペアはディクショナリクライアントを通してだけ
+    008_prepare/prepare.md#処理の流れ:
+      drawn:
+        - 008_prepare/prepare.md#処理の流れ
+      models:
+        - prepare/kinds.md
+        - prepare/command-states.md
+        - prepare/query-block-order.md
+      read:
+        - SQL コマンドのプリペアが始まってから
+    008_prepare/prepare.md#プリペアと実行の分離:
+      models:
+        - prepare/command-kinds.md
+        - prepare/command-states.md
+        - prepare/permanent-transformations.md
+      # The tree shows the kinds of SQL commands and their steps, the flowchart the states, and the bands where the permanent transformations run.
+      read:
+        - SQL コマンドのプリペアは、基底のクラスでは
+        - DML のプリペアは
+        - DML の SQL コマンドの実行は
+        - CREATE TABLE のプリペアは
+        - テーブル定義の検証は実行時に行う
+        - この形に至った経緯
+        - DML ごとに SQL コマンドを導入し
+        - 恒久的なクエリの変換
+        - 理由はプリペアドステートメントにある
+        - オプティマイザは実行のたびに動くので
+        - プリペアは 1 回しか行わないので
+      later:
+        - 結合の実行構造 (JOIN オブジェクト)
+        - FROM 句のサブクエリをビューと同じ扱いに
+    008_prepare/prepare.md#クエリブロックのプリペアの順序:
+      models:
+        - prepare/query-block-order.md
+      read:
+        - テーブルの設定 → 派生表とビューの解決
     008_prepare/prepare.md#式が自分を解決する形:
       models:
+        - prepare/components.md
+        - prepare/column-name.md
         - prepare/expression.md
+        - prepare/order-by.md
       read:
         - 各ノードが自分を解決する操作を持ち
         - カラム参照は名前解決コンテキストを使って
+        - 修飾のない名前が複数のテーブルにあれば
+        - 名前解決コンテキストはクエリブロックごとにあり
+        - ORDER BY の名前は
+    008_prepare/prepare.md#結合の単純化:
+      models:
+        - prepare/join-1-before.md
+        - prepare/join-2-after.md
+        - prepare/join-3-mysql.md
+      # The tree of the simplification in MySQL shows its operations.
+      read:
+        - 外部結合を内部結合に変え
+    008_prepare/prepare.md#要件:
+      by:
+        - 008_prepare/prepare.md#MineSQL での対応範囲
+      later:
+        - プリペアの WL は
+        - DML ステートメントの SQL コマンド
+        - すべての DML ステートメントを 1 つの
+        - すべての DML ステートメントについて
+        - プリペアのコードと実行のコードを
+        - 1 回のプリペアのために
+        - プリペアのコードを統合すること
+        - 機能要件と非機能要件はない
+        - DML ステートメントを 1 回だけ
+        - プリペアドステートメントは PREPARE のときに
+        - 目的は、実行ごとのプリペアのコスト
+        - "FR1:"
+        - "FR2:"
+        - "FR3:"
+        - "FR4:"
+        - "FR5:"
+        - "NF1: 単純なプリペアドステートメント"
+        - クエリのプリペアの後に JOIN オブジェクト
+        - JOIN オブジェクトなしで
+        - プリペア・オプティマイザ・エグゼキュータ・EXPLAIN
+        - 解決の順序を GROUP BY
+        - 恒久的な変換をオプティマイザからプリペアへ
+        - 目標は CPU 時間
+        - 手段は、オプティマイザが行う
+        - 非機能要件は、すべてのクエリが
+        - FROM 句のサブクエリをビューと同じ扱いにする
+        - "F1:"
+        - "F2:"
+        - "F3:"
+        - "F4〜F10:"
+        - "F11:"
+        - "F12:"
+        - "F13:"
+        - "F14:"
+        - "F15:"
+        - "F16:"
+        - "NF1: ビューと派生表"
+        - "NF2:"
+    008_prepare/prepare.md#MineSQL での対応範囲:
+      drawn:
+        - 008_prepare/prepare.md#MineSQL での対応範囲
+      read:
+        - 要件 のうち
