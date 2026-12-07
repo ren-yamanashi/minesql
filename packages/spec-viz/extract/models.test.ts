@@ -37,11 +37,22 @@ describe("parseModel", () => {
     // WHEN
     // THEN
     expect(() => parseModel(model(["```yaml", "tree: {}", "```"].join("\n")), "c/x.md")).toThrow(
-      "models/c/x.md: not YAML with one key of links",
+      "models/c/x.md: not YAML with one key of links, band, ranges",
     );
     expect(() => parseModel(model(["```yaml", "links: {}\nmore: 1", "```"].join("\n")), "c/x.md")).toThrow(
-      "models/c/x.md: not YAML with one key of links",
+      "models/c/x.md: not YAML with one key of links, band, ranges",
     );
+  });
+
+  it("reads a yaml block with the one key ranges as ranges", () => {
+    // GIVEN
+    const source = "ranges:\n  rows: []";
+
+    // WHEN
+    const result = parseModel(model(["```yaml", source, "```"].join("\n")), "opt/x.md");
+
+    // THEN
+    expect(result).toEqual({ id: "opt/x.md", module: "opt", from: ["m/a.md#流れ"], kind: "ranges", source });
   });
 
   it("reads one json block as scenarios, leaving its source to be read as such", () => {

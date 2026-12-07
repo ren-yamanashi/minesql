@@ -2,6 +2,7 @@ import { type CoverageSection, documentGroup, specSections } from "../extract/co
 import { specData } from "../extract/spec-data.ts";
 import { modelsDir, readModelDiagrams } from "../plugins/module-pages.ts";
 import { pageDrawings } from "../plugins/page-coverage.ts";
+import { relationSlugs } from "../plugins/relation-pages.ts";
 import { specRoot, writeModel } from "../plugins/spec-model.ts";
 import { readTexts, textsDir } from "../plugins/texts-files.ts";
 import { partWays, unshownSection } from "../site/part-coverage.ts";
@@ -15,7 +16,7 @@ const only = process.argv[2];
 const sitePages = await writeModel();
 const spec = specSections(specRoot);
 const texts = readTexts(textsDir);
-const models = await readModelDiagrams(modelsDir, (await specData(specRoot)).modules);
+const models = await readModelDiagrams(modelsDir, (await specData(specRoot)).modules, relationSlugs());
 const owners = new Map(
   Object.entries(texts).flatMap(([page, own]) =>
     Object.entries(own.coverage?.sections ?? {}).map(([id, shown]) => [id, { page, shown }] as const),

@@ -3,19 +3,21 @@ import type { ByteTable } from "../extract/byte-tables.ts";
 import type { ShownDocument } from "../extract/relation-spec.ts";
 import { headingSlug, type SpecSection } from "../extract/spec-sections.ts";
 import type { LayoutTable } from "./layouts.ts";
+import type { PageRanges } from "./ranges.ts";
 import type { PageSequence } from "./sequences.ts";
 
 /**
  * A piece of a section of the specification as the page draws it: Markdown as it is (its links to the specification's
  * headings as `section:<id>`), a subsection's heading, a sequence diagram on a stage, a flowchart or classDiagram
- * drawn by mermaid, or a byte table as a band.
+ * drawn by mermaid, a byte table as a band, or a drawing of ranges of models/ under the heading of its section.
  */
 export type SpecBlock =
   | { kind: "markdown"; node: RootContent }
   | { kind: "heading"; id: string; depth: number; children: PhrasingContent[]; anchor: string }
   | { kind: "sequence"; sequence: PageSequence }
   | { kind: "diagram"; source: string; classDiagram: boolean }
-  | { kind: "band"; table: LayoutTable };
+  | { kind: "band"; table: LayoutTable }
+  | { kind: "ranges"; ranges: PageRanges };
 
 /** What the blocks of the sections are made from. */
 export interface BlockSource {

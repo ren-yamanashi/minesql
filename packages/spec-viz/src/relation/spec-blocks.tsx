@@ -2,6 +2,7 @@ import { useContext } from "react";
 import type { SpecBlock } from "../../site/relation-blocks.ts";
 import type { ShownSection } from "../../site/relation-content.ts";
 import { Band } from "../layout/byte-layouts.tsx";
+import { RangeMap } from "../range/range-map.tsx";
 import { SequencePlayer } from "../sequence/sequence-player.tsx";
 import { ClassDiagram } from "./class-diagram.tsx";
 import { LinksContext, MarkdownNode, phrasing } from "./spec-markdown.tsx";
@@ -51,6 +52,8 @@ function Block({ block, level, letters }: { block: SpecBlock; level: number; let
       return <ClassDiagram diagram={{ id: block.source, title: "", source: block.source }} />;
     case "band":
       return <Band table={block.table} onOpen={() => undefined} bandRef={() => undefined} />;
+    case "ranges":
+      return <RangeMap ranges={block.ranges} />;
   }
 }
 

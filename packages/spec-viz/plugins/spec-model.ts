@@ -14,7 +14,7 @@ import { pageLayouts } from "../site/layouts.ts";
 import { type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
-import { withRelations } from "./relation-pages.ts";
+import { relationSlugs, withRelations } from "./relation-pages.ts";
 import { readTexts, textsDir } from "./texts-files.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -39,7 +39,8 @@ export async function writeModel(): Promise<SitePage[]> {
     Object.entries(texts).flatMap(([page, { journey }]) => (journey ? [[page, journey]] : [])),
   );
   const generated = applyTexts(withJourneys(c4Model(spec), journeys), texts);
-  const { model, pages: relationPages } = await withRelations(generated, spec, specRoot);
+  const models = await readModelDiagrams(modelsDir, spec.modules, relationSlugs());
+  const { model, pages: relationPages } = await withRelations(generated, spec, specRoot, models);
   const layouts = new Map(
     spec.modules.map((module) => [
       module.slug,
@@ -52,7 +53,6 @@ export async function writeModel(): Promise<SitePage[]> {
     ]),
   );
   const sections = specSections(specRoot);
-  const models = await readModelDiagrams(modelsDir, spec.modules);
   const parts = new Map<string, ModulePageParts>();
   for (const module of spec.modules) {
     parts.set(module.slug, await modulePageParts(specRoot, module, texts[module.slug], models, sections, model));

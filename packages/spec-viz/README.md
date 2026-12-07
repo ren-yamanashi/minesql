@@ -53,7 +53,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 ### Diagrams drawn from the text of the specification
 
 - A section that has only text is drawn by a diagram kept in `models/<module>/<name>.md`. The page shows it under the title of that section, in the same order as the diagrams read from the specification, and does not tell the two apart.
-- The file has front matter with `from`, the IDs of the sections whose text the diagram is drawn from (`<document path>#<heading>`), and exactly one code block: a mermaid block of a class diagram, a sequence diagram, a flowchart or a state diagram, or a yaml block of a drawing of links (below).
+- The file has front matter with `from`, the IDs of the sections whose text the diagram is drawn from (`<document path>#<heading>`), and exactly one code block: a mermaid block of a class diagram, a sequence diagram, a flowchart or a state diagram, or a yaml block of a drawing of links or of ranges (below).
 
   ````md
   ---
@@ -101,6 +101,39 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - The items of each side stand in the order written. A line whose two items have no other line runs along a row, with rows of the other side left empty to keep the two items level, as long as it crosses none of the other such lines; any other line runs across rows. Put the items of both sides in the order of their lines so that the lines do not cross.
 - The build fails when a name is twice on one side, a line joins a name that is no item of its side, two lines join the same items, the words of a label name no one item of the sections of `from`, or a line with a label does not run along a row.
+
+### Ranges on a line
+
+- A drawing of ranges puts rows of ranges and points along one line, each row under its name, so that the reader compares where they start and end (frames and packets of one stream of bytes, the ranges two conditions make and the range AND and OR make of them). The line has no scale: only the places relative to each other count.
+- It is a file of `models/<module>/` whose block is ` ```yaml ` with the one key `ranges`. Its title is in `ranges` of `texts/<module>.yaml`, keyed by the file (`optimizer/conditions.md: 条件が作る区間`). A relation's page (`texts/relations/<slug>.yaml`) takes the same `ranges`, for a file of `models/<slug>/`, and draws it right after the heading of the first section of `from`, which is to be a subsection the page shows among the text of the specification.
+
+  ````md
+  ---
+  from:
+    - 001_protocol/x_protocol.md#補足
+  ---
+
+  ```yaml
+  ranges:
+    axis: 受信側に届くバイトの並び # what the line holds, written under its head
+    length: 20 # the line runs from 0 to 20; every place is a whole number on it
+    rows:
+      - name: フレーム
+        spans:
+          - { from: 0, to: 8, name: フレーム 1, text: protobuf メッセージ 1 個 } # a box
+          - { from: 8, to: 20 } # a bar, a range without a name or a text
+      - name: "`IN`: 等値の区間の列"
+        apart: true # drawn apart from the rows above it
+        spans:
+          - { at: 3 } # a point
+    brackets:
+      - over: フレーム 1 # the name of a range
+        label: 1 つのフレームが複数のパケットに分かれて届く # words of an item or a paragraph of the sections of `from`
+  ```
+  ````
+
+- A bracket stands above the row of its range, but below it when that row is the last of two or more. Its label runs from the bracket's start to the end of the line when the bracket's middle is in the first half of the line, and from the start of the line to the bracket's end otherwise. On a narrow screen each name stands above its row.
+- The build fails when a place is not a whole number from 0 to `length`, a range does not end after it starts, two spans of a row overlap (a point inside a range, two points at one place), a row or a range is named twice, the first row is set apart, a bracket names no range, a label is not words of an item or a paragraph of the sections of `from`, a section of `from` is not one of the page's, a model has no title or a title has no model, or, on a relation's page, the page shows no heading of the first section of `from` among the text.
 
 ### Trees
 

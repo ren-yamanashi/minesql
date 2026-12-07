@@ -120,6 +120,14 @@ links:
   alone: Items without a line
   chosen: "{name} is joined to {others}"
   separator: ", "
+ranges:
+  diagram: Ranges on a line
+  rows: "Rows from the top, along a line of {axis} from 0 to {length}"
+  box: "{name}: from {from} to {to}"
+  bar: "From {from} to {to}"
+  point: "A point at {at}"
+  brackets: Brackets
+  bracket: "Over {name}: {label}"
 trees:
   diagram: Tree diagram
   hint: Hover over or focus a node to see what the specification says about it.

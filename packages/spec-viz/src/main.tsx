@@ -21,6 +21,7 @@ import "./styles/class-diagrams.css";
 import "./styles/choices.css";
 import "./styles/intervals.css";
 import "./styles/links.css";
+import "./styles/ranges.css";
 import "./styles/trees.css";
 import "./styles/scenarios.css";
 import "./styles/bands.css";

@@ -149,7 +149,7 @@ describe("withDrawings", () => {
     // WHEN
     const result = withDrawings(
       [{ part: "部品", flows: [] }, group],
-      { choices: [], intervals: [], links: [], references: [], trees: [tree] },
+      { choices: [], intervals: [], links: [], ranges: [], references: [], trees: [tree] },
       {},
     );
 
@@ -158,5 +158,20 @@ describe("withDrawings", () => {
       { part: "部品", flows: [] },
       { flows: [], intervals: [], trees: [tree] },
     ]);
+  });
+
+  it("adds the drawings of ranges to the group of the module", () => {
+    // GIVEN
+    const ranges = { id: "m/r.md", title: "区間", at: 3, from: ["d.md#s"], axis: "値", length: 4, rows: [] };
+
+    // WHEN
+    const result = withDrawings(
+      [{ flows: [] }],
+      { choices: [], intervals: [], links: [], ranges: [ranges], references: [] },
+      {},
+    );
+
+    // THEN
+    expect(result).toEqual([{ flows: [], ranges: [ranges] }]);
   });
 });

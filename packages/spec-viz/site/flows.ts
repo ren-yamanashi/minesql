@@ -5,6 +5,7 @@ import type { PageBand } from "./bands.ts";
 import type { PageChoiceTable } from "./choices.ts";
 import type { PageInterval } from "./intervals.ts";
 import type { PageLinks } from "./links.ts";
+import type { PageRanges } from "./ranges.ts";
 import type { PageScenarios } from "./scenarios.ts";
 import { groupSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
 import { groupStates, type PageStateDiagram, stateTextErrors } from "./states.ts";
@@ -24,7 +25,8 @@ export interface PageFlow {
 
 /**
  * The flowcharts, the sequence diagrams, the state diagrams, the tables the reader picks a row of, the interval
- * diagrams, the drawings of links, the trees and the scenarios of a page, or of a part of the storage engine (`part`).
+ * diagrams, the drawings of links and of ranges, the trees and the scenarios of a page, or of a part of the storage
+ * engine (`part`).
  */
 export interface PageFlowGroup {
   part?: string;
@@ -34,6 +36,7 @@ export interface PageFlowGroup {
   choices?: PageChoiceTable[];
   intervals?: PageInterval[];
   links?: PageLinks[];
+  ranges?: PageRanges[];
   trees?: PageTree[];
   scenarios?: PageScenarios[];
   bands?: PageBand[];
@@ -137,6 +140,7 @@ export function takeMainFlow(
           group.choices,
           group.intervals,
           group.links,
+          group.ranges,
           group.trees,
           group.scenarios,
           group.bands,

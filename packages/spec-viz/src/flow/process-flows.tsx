@@ -6,6 +6,7 @@ import { BandFigure } from "../band/band-figure.tsx";
 import { ChoiceTable } from "../choice/choice-table.tsx";
 import { IntervalMap } from "../interval/interval-map.tsx";
 import { LinkMap } from "../links/link-map.tsx";
+import { RangeMap } from "../range/range-map.tsx";
 import { InlineText } from "../relation/spec-markdown.tsx";
 import { ScenarioPlayer } from "../scenario/scenario-player.tsx";
 import { SequencePlayer } from "../sequence/sequence-player.tsx";
@@ -23,10 +24,10 @@ interface ProcessFlowsProps {
 
 /**
  * The flowcharts and the sequence diagrams of the page's 処理の流れ, and the state diagrams, the tables the reader picks
- * a row of, the interval diagrams of its documents and the drawings of links and the trees of its models, in the order
- * the documents write them, each followed by the items of the specification noted below it, grouped by the storage
- * engine's parts. The scenarios of models/ are played in the same order. The envelopes of the sequence diagrams open
- * the page's byte tables.
+ * a row of, the interval diagrams of its documents and the drawings of links, the drawings of ranges and the trees of
+ * its models, in the order the documents write them, each followed by the items of the specification noted below it,
+ * grouped by the storage engine's parts. The scenarios of models/ are played in the same order. The envelopes of the
+ * sequence diagrams open the page's byte tables.
  */
 export function ProcessFlows({ groups, main, layouts }: ProcessFlowsProps) {
   const tables = layouts.flatMap((group) => group.tables);
@@ -72,6 +73,7 @@ function Group({ group, tables }: { group: PageFlowGroup; tables: LayoutTable[] 
       node: <IntervalMap interval={interval} />,
     })),
     ...(group.links ?? []).map((links) => ({ id: links.id, at: links.at, node: <LinkMap links={links} /> })),
+    ...(group.ranges ?? []).map((ranges) => ({ id: ranges.id, at: ranges.at, node: <RangeMap ranges={ranges} /> })),
     ...(group.trees ?? []).map((tree) => ({ id: tree.id, at: tree.at, node: <TreeDiagram tree={tree} /> })),
     ...(group.scenarios ?? []).map((scenarios) => ({
       id: scenarios.id,

@@ -51,13 +51,15 @@ export interface RelationTexts {
   };
   /** The title of each sequence diagram's stage, keyed by its id; empty shows none. */
   sequences: Record<string, string>;
+  /** The title of each model of ranges of models/ the page draws (see site/ranges.ts), keyed by its file. */
+  ranges?: Record<string, string>;
   /** The sections the page does not show, with why, keyed by their ids. */
   unshown: Record<string, string>;
 }
 
 /** Reads the texts of a relation's page; `where` names the file in the errors. */
 export function parseRelationTexts(yaml: string, where: string): RelationTexts {
-  const keys = ["relation", "hint", "purpose", "why", "journey", "inside", "details", "sequences", "unshown"];
+  const keys = ["relation", "hint", "purpose", "why", "journey", "inside", "details", "sequences", "ranges", "unshown"];
   const document = mapping(parse(yaml), where, keys);
   const at = (path: string) => `${where} ${path}`;
   const why = mapping(document["why"], at("why"), ["heading", "features", "comparison"]);
@@ -130,6 +132,7 @@ export function parseRelationTexts(yaml: string, where: string): RelationTexts {
       notes: shown(details["notes"], at("details notes")),
     },
     sequences: titles(document["sequences"], at("sequences")),
+    ...(document["ranges"] === undefined ? {} : { ranges: titles(document["ranges"], at("ranges")) }),
     unshown: record(document["unshown"] ?? {}, at("unshown")),
   };
 }

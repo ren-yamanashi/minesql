@@ -114,6 +114,37 @@ describe("relationPage", () => {
       ),
     );
   });
+
+  it("fails the build when a drawing of ranges has no title or stands under no heading the page shows", () => {
+    // GIVEN: input(ModelDiagram[])
+    const source = ["ranges:", "  axis: 値", "  length: 4", "  rows: [{ name: a, spans: [{ at: 1 }] }]"].join("\n");
+    const models = [
+      { id: "protocol/a.md", module: "protocol", from: ["001_protocol/x.md#型"], kind: "ranges" as const, source },
+      { id: "protocol/b.md", module: "protocol", from: ["001_protocol/x.md#型"], kind: "ranges" as const, source },
+    ];
+
+    // WHEN
+    const result = () =>
+      relationPage(
+        "protocol",
+        entry,
+        overviewRelations,
+        { ...texts, ranges: { "protocol/a.md": "区間" } },
+        spec,
+        models,
+      );
+
+    // THEN
+    expect(result).toThrow(
+      new Error(
+        [
+          "the texts do not match the specification:",
+          "relations/protocol ranges: no title for protocol/b.md",
+          "relations/protocol ranges protocol/a.md: the page shows no heading of 001_protocol/x.md#型",
+        ].join("\n"),
+      ),
+    );
+  });
 });
 
 function withClassTitles(titles: Record<string, string>): RelationTexts {

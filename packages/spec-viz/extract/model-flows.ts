@@ -26,7 +26,8 @@ export async function withModelFlows(
   const dir = module.entry.dir;
   const own = models.filter(
     (model) =>
-      model.module === module.slug && !["classDiagram", "links", "tree", "scenario", "band"].includes(model.kind),
+      model.module === module.slug &&
+      !["classDiagram", "links", "ranges", "tree", "scenario", "band"].includes(model.kind),
   );
   if (own.length === 0) return { groups, errors: [] };
   // The storage engine's flow groups are its parts', which a model is not placed in.
