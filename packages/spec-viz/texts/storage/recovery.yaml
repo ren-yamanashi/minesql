@@ -1,5 +1,6 @@
 # The page of the part 起動とクラッシュリカバリ under the storage engine's page. The elements this file does not give
 # are drawn with the texts of texts/storage.yaml.
+purpose: ストレージエンジンを、ステートメントを受け付けられる状態で起動し、終了させる。起動のたびに redo ログを読み、クラッシュの後なら、redo ログでページを直し、未完了のトランザクションを undo ログで戻す。起動の手順が戻しきってから進むのはディクショナリを変更していたトランザクションだけで、残りは背景で戻す
 elements:
   server.engine.rc.h: 読んだ redo ログレコードを、ページごとに集めたもの
   server.engine.rc.t: undo ログから作り直したトランザクション
@@ -9,21 +10,351 @@ elements:
   ext_pg: ""
   ext_undo: ""
 relations:
-  server.engine.rd -> server.engine.rc.h: チェックポイントから読んで集める
+  server.engine.rd -> server.engine.rc.h: "チェックポイントから\n読んで集める"
   server.engine.rc.h -> ext_pg: ページに適用する
   server.engine.rc.h -> server.engine.rc.dm: 動的メタデータを書く
   ext_undo -> server.engine.rc.t: 状態から作り直す
   server.engine.rc.rb -> server.engine.rc.t: 進行中のものを戻す
   server.engine.rc.f -> server.engine.rc.h: 省く処理を決める
   server.engine.rc.f -> server.engine.rc.rb: 省く処理を決める
+mainFlow:
+  id: 011_storage/010_recovery/recovery.md#起動
+  heading: Main flow
+  restHeading: Details
 sequences:
   011_storage/010_recovery/recovery.md#起動: 起動
+  storage/recovery/rollback-order.md: 戻す順序と、DDL ログの再生とパージの再開
+flows:
+  storage/recovery/need-recovery.md: クラッシュリカバリが要るかの判定
+  storage/recovery/doublewrite.md: 二重書き込みファイルの写しでのページの修復
+  storage/recovery/checkpoint-field.md: 読み始めるチェックポイントの欄
+  storage/recovery/log-end.md: redo ログの終わり
+  storage/recovery/parse.md: mini-transaction の解析
+  storage/recovery/file-ops.md: ファイルの操作の redo ログレコード
+  storage/recovery/missing-apply.md: テーブルスペースが見つからないときの redo ログレコード
+  storage/recovery/missing-end.md: 適用し終えたときに見つからないテーブルスペース
+  storage/recovery/counter-open.md: テーブルを開くときのカウンタの次の値
+  storage/recovery/resurrect.md: 未完了のトランザクションの復元
+  storage/recovery/shutdown.md: 正常終了の手順
+classes:
+  storage/recovery/components.md:
+    title: 構成要素の関連
+    elements:
+      Hash: server.engine.rc.h
+      Trx: server.engine.rc.t
+      Rollback: server.engine.rc.rb
+      Meta: server.engine.rc.dm
+      Row: server.engine.rc.dm
+      Force: server.engine.rc.f
+    described: {}
+links:
+  storage/recovery/counter-places.md: AUTO_INCREMENT のカウンタを保つ場所
+matrices:
+  storage/recovery/force.md:
+    title: リカバリを強制する段階ごとの動き (MySQL)
+    groups:
+      リカバリを強制する段階:
+        - "0"
+        - "1"
+        - "2"
+        - "3"
+        - "4"
+        - "5"
+        - "6"
+    values:
+      加わる: "yes"
+      含む: "yes"
+      "": "no"
+    # The row MineSQL does not have, marked with the item that says so.
+    marks:
+      変更バッファの操作もしない: 4 は、3 に加えてテーブルへの書き込みを禁じる段階になる
+# The log block of the page of the redo log, beside the flowchart that checks its number, checksum and epoch.
+bands:
+  011_storage/005_redo/redo_log.md#7:
+    in: 011_storage/010_recovery/recovery.md#redo ログの適用
+    at: redo ログのブロックを順に読み
+choices:
+  011_storage/010_recovery/recovery.md#正常終了:
+    title: 正常終了の設定ごとの次の起動
+    inputs:
+      - 設定
+    intro: 設定ごとの次の起動は次のとおり
+prose:
+  - 011_storage/010_recovery/recovery.md#担わないこと
+  - 011_storage/010_recovery/recovery.md#MineSQL の設計の要点
+# The items of a section the drawings do not show, MySQL's beside MineSQL's.
+compare:
+  011_storage/010_recovery/recovery.md#クラッシュリカバリが要るかの判定: {}
+  011_storage/010_recovery/recovery.md#二重書き込みファイルの写しでのページの修復: {}
+  # Some parts of these sections are left for later, so the columns name the items they show.
+  011_storage/010_recovery/recovery.md#redo ログの適用:
+    rows:
+      - right:
+          - item: なし
+  011_storage/010_recovery/recovery.md#動的メタデータの控え:
+    rows:
+      - left:
+          - item: 控えのテーブルは mysql スキーマの
+        right:
+          - item: 控えのテーブルは minesql スキーマに置く
+  011_storage/010_recovery/recovery.md#未完了のトランザクションの復元: {}
+  011_storage/010_recovery/recovery.md#リカバリの強制的な実行: {}
+  011_storage/010_recovery/recovery.md#読み取り専用の起動: {}
+  011_storage/010_recovery/recovery.md#正常終了: {}
+notes:
+  011_storage/010_recovery/recovery.md#起動:
+    - undo テーブルスペースを開くときに
+    - 復元の後、パージの仕組みを
+    - パージのスレッドは、まだ始めない
+    - 定期的なチェックポイントは
+  storage/recovery/parse.md:
+    - ハッシュの大きさの上限は
+    - 空けておく分は、ページ数の半分と
+    - 上限を超えたら読むのを止め
+  storage/recovery/missing-apply.md:
+    - 適用の途中で別の理由で読んだページにも
+    - 適用するかどうかの規則
+  storage/recovery/counter-places.md:
+    - クラッシュリカバリの最後に、ストレージエンジンは
+    - それまでチェックポイントを止めておき
+    - redo ログへの書き込みは、行の書き込みより先に
+    - 後で行の書き込みが失敗しても
+  storage/recovery/counter-open.md:
+    - テーブルのバージョンは DDL のたびに
+  storage/recovery/rollback-order.md:
+    - History List はファイル上にあるので
+children:
+  reference/recovery-spec:
+    document: reference/recovery_spec.md
+    title: 起動とクラッシュリカバリの詳細仕様
 coverage:
-  finished: []
+  finished:
+    - 011_storage/010_recovery/recovery.md
   sections:
+    011_storage/010_recovery/recovery.md#担うこと:
+      by:
+        - 011_storage/010_recovery/recovery.md#クラッシュリカバリが要るかの判定
+        - 011_storage/010_recovery/recovery.md#二重書き込みファイルの写しでのページの修復
+        - 011_storage/010_recovery/recovery.md#redo ログの適用
+        - 011_storage/010_recovery/recovery.md#動的メタデータの控え
+        - 011_storage/010_recovery/recovery.md#未完了のトランザクションの復元
+        - 011_storage/010_recovery/recovery.md#戻す順序
+        - 011_storage/010_recovery/recovery.md#正常終了 2
+      # The drawings of the sections `by` names show these items.
+      read:
+        - "判定:"
+        - "ページの修復:"
+        - "redo ログの適用:"
+        - "動的メタデータの書き戻し:"
+        - "トランザクションの復元:"
+        - "戻す順序:"
+        - "再開の順序:"
+        - "正常終了:"
+        - 終わりに、チェックポイントとフラッシュ LSN を書く
+    011_storage/010_recovery/recovery.md#担わないこと:
+      drawn:
+        - 011_storage/010_recovery/recovery.md#担わないこと
     011_storage/010_recovery/recovery.md#構成要素:
       drawn:
         - storage_12
+      models:
+        - storage/recovery/components.md
+      # The view shows the elements with these descriptions, and the class diagram what they have.
+      read:
+        - "redo ログレコードのハッシュ:"
+        - クラッシュリカバリの間だけあり
+        - "復元したトランザクション:"
+        - 進行中かコミット済みかと
+        - "背景でのロールバックのスレッド:"
+        - "動的メタデータの控え:"
+        - インデックスの破損の印と AUTO_INCREMENT
+        - "リカバリを強制する段階:"
+    011_storage/010_recovery/recovery.md#クラッシュリカバリが要るかの判定:
+      models:
+        - storage/recovery/need-recovery.md
+      read:
+        # The items under it are shown by the flowchart: the columns side by side leave it out.
+        - MySQL での仕様
+        - ストレージエンジンは、正常に終了した後でも
+        - 次のどちらかなら
+        - チェックポイントの LSN が、システムテーブルスペース
+        - チェックポイントの LSN より後に
+        - 要ると判定したら
+        - 続けて、クラッシュリカバリの間に
+    011_storage/010_recovery/recovery.md#二重書き込みファイルの写しでのページの修復:
+      models:
+        - storage/recovery/doublewrite.md
+      read:
+        - 起動時に、二重書き込みファイルのページを
+        - クラッシュリカバリが要るとき、ストレージエンジンは
+        - データファイルのページがチェックサムの合わない
+        - データファイルのページが全部 0 で
+        - データファイルのページと写しの両方が
+    011_storage/010_recovery/recovery.md#redo ログの適用:
+      models:
+        - storage/recovery/checkpoint-field.md
+        - storage/recovery/log-end.md
+        - storage/recovery/parse.md
+        - storage/recovery/file-ops.md
+        - storage/recovery/missing-apply.md
+        - storage/recovery/missing-end.md
+      # The flowcharts show these items.
+      read:
+        - MySQL での仕様
+        - ストレージエンジンは、チェックポイントの LSN から redo ログを読む
+        - チェックポイントの LSN は、ファイルヘッダーの
+        - 正しく読めて LSN の大きい方の欄を使う
+        - チェックサムが合わない欄と
+        - redo ログのブロックを順に読み
+        - ブロックの番号が、読んでいる LSN から
+        - ブロックのチェックサムが合わない
+        - ブロックのエポック番号が
+        - 解析は、最初に見つけた
+        - その位置は、ブロックのヘッダーの
+        - 複数の redo ログレコードからなる
+        - 終わりの印まで読めたときだけ
+        - 終わりの印まで読めずに
+        - 読んだ redo ログレコードは、ページごとのハッシュに集める
+        - ファイルの操作の redo ログレコードは
+        - "作成:"
+        - "削除:"
+        - "伸長:"
+        - "名前の変更:"
+        - チェックポイントより前の位置の記録は
+        - 適用はテーブルスペースごとに開いて
+        - 適用したページは、ダーティーページとして
+        - テーブルスペースが見つからないときの
+        - redo ログにそのテーブルスペースの削除の記録があれば
+        - 削除の記録がなければ
+        - redo ログを適用し終えて
+        - undo テーブルスペースは、切り捨ての途中
+        - リカバリを強制する段階が 1 以上なら
+        - 適用を終えたら、ダーティーページを
+        - redo ログを読み終えた位置から
+      # The formula of the upper limit of the hash and its example, which the formulas of the site cannot read.
+      later:
+        - "`上限 (バイト)"
+        - "`空けておく分 ="
+        - "例: バッファプールが 128 MiB"
+        - バッファプールのページ数 = 128 MiB
+        - 空けておく分 = min(4096, 256)
+        - 上限 = 16384
+    011_storage/010_recovery/recovery.md#動的メタデータの控え:
+      models:
+        - storage/recovery/counter-places.md
+        - storage/recovery/counter-open.md
+      # The class diagram of the parts shows what the dynamic metadata is; the links and the flowchart show the rest.
+      read:
+        - MySQL での仕様
+        - 動的メタデータは、redo ログに記録した
+        - AUTO_INCREMENT のカウンタは、次の 3 か所に保つ
+        - "redo ログ: 挿入・更新で"
+        - "控え: チェックポイントのたびに"
+        - "テーブルの定義のエンジン固有の情報: DDL"
+        - テーブルを開くときに
+        - テーブルの定義のエンジン固有の情報の値を
+        - 控えの行のバージョンが
+        - 次に振る値を
+      # The example, to be played as a scenario, which a page of a part cannot draw yet.
+      later:
+        - "例: クラッシュの後に"
+        - "仮定: 定義の値は 10"
+        - クラッシュリカバリが、redo ログの 15
+        - テーブルを開くと、保った最大値は 15
+    011_storage/010_recovery/recovery.md#未完了のトランザクションの復元:
+      models:
+        - storage/recovery/resurrect.md
+      read:
+        - ストレージエンジンは、挿入 undo ログと
+        - ロールバックセグメントを 1 つずつ
+        - undo ログの状態が ACTIVE なら
+        - ディクショナリを変更していたかの印も
+        - 作り直したトランザクションは、ID から引く表
+        - 進行中のものは、読み書きの
+    011_storage/010_recovery/recovery.md#リカバリの強制的な実行:
+      models:
+        - storage/recovery/force.md
+      read:
+        - 上の段階は、下の段階の処理を
+        - "1: 破損したページ"
+        - "2: マスタースレッド"
+        - "3: 復元した"
+        - "4: 変更バッファ"
+        - "5: undo ログを見ず"
+        - "6: redo ログを適用しない"
+        - 1 以上ではディクショナリを
+        - 4 以上ではテーブルへの書き込みを
+    # The last row of the matrix of the stages is the read-only start; the columns side by side show the items.
+    011_storage/010_recovery/recovery.md#読み取り専用の起動:
+      models:
+        - storage/recovery/force.md
+    011_storage/010_recovery/recovery.md#正常終了:
+      drawn:
+        - 011_storage/010_recovery/recovery.md#正常終了
+      # The table shows that the next start after 2 is a crash recovery.
+      read:
+        - 2 で終わった後の起動は
     011_storage/010_recovery/recovery.md#起動:
       drawn:
         - 011_storage/010_recovery/recovery.md#起動
+      # The order of the steps of the sequence diagram shows it.
+      read:
+        - ストレージエンジンは、テーブルスペースのファイルを発見してから
+    011_storage/010_recovery/recovery.md#戻す順序:
+      models:
+        - storage/recovery/rollback-order.md
+      # The sequence diagram shows the order, the flowchart of the normal shutdown that the background thread stops,
+      # and the table of the normal shutdown that the next start rolls back the rest.
+      read:
+        - ディクショナリを変更していたトランザクションは
+        - 残りのトランザクションは
+        - 背景のスレッドは、戻すテーブルごとに
+        - 取り終えてから、起動の手順を
+        - コミット済みのものは後始末だけをし
+        - 戻す処理は通常のロールバックと同じで
+        - 正常終了の設定が 0 でなければ
+        - 戻しきれなかった分は
+    011_storage/010_recovery/recovery.md#DDL ログの再生とパージの再開:
+      models:
+        - storage/recovery/rollback-order.md
+      read:
+        - DDL ログの再生は、リカバリ後の処理の最初に行う
+        - ディクショナリを変更していたトランザクションを戻した後で
+        - パージのスレッドは、DDL ログの再生と
+        - バッファプールの読み戻しも
+    011_storage/010_recovery/recovery.md#正常終了 2:
+      models:
+        - storage/recovery/shutdown.md
+      read:
+        - 背景でのロールバックを、正常終了の設定が 0 なら
+        - 統計の背景スレッドを止め
+        - パージを止める
+        - 正常終了の設定が 0 なら、History List が空になるまで
+        - ページクリーナーが、ダーティーページを
+        - 正常終了の設定が 2 なら書き出さない
+        - 正常終了の設定が 0 か 1 なら
+        - 続けて、その LSN を
+        - 正常終了の設定が 2 なら redo ログを
+    011_storage/010_recovery/recovery.md#MySQL の設計の要点:
+      by:
+        - 011_storage/010_recovery/recovery.md#クラッシュリカバリが要るかの判定
+        - 011_storage/010_recovery/recovery.md#二重書き込みファイルの写しでのページの修復
+        - 011_storage/010_recovery/recovery.md#redo ログの適用
+        - 011_storage/010_recovery/recovery.md#未完了のトランザクションの復元
+        - 011_storage/010_recovery/recovery.md#戻す順序
+        - 011_storage/010_recovery/recovery.md#リカバリの強制的な実行
+      # The drawings of the sections `by` names show these items; the columns of 未完了のトランザクションの復元
+      # show that the row locks are not made again.
+      read:
+        - 正常終了の後も起動のたびに
+        - 書き込みが途中で止まったページを
+        - redo ログレコードをページごとに集めてから
+        - 未完了のトランザクションの行ロックを
+        - ディクショナリを変更していたトランザクションだけを先に
+        - 起動の手順は、背景でのロールバックの終わりを
+        - データファイルが破損したときに
+    011_storage/010_recovery/recovery.md#MineSQL の設計の要点:
+      drawn:
+        - 011_storage/010_recovery/recovery.md#MineSQL の設計の要点
+    011_storage/010_recovery/recovery.md#参考資料:
+      references: true
