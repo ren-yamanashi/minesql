@@ -61,9 +61,11 @@ export function Band({ table, perRow = bytesPerRow, wordBreaks = false, onOpen, 
       <figcaption className="band-title">{table.title}</figcaption>
       <div className="band-rows" style={{ "--columns": perRow } as CSSProperties}>
         {bandPieces(table.fields, perRow).map((piece) => (
+          // A field's name may be in the table twice (`\0`): its place in the table tells the two apart.
           <Field
-            key={`${piece.field.name} ${piece.row}`}
+            key={`${table.fields.indexOf(piece.field)} ${piece.row}`}
             tableId={table.id}
+            index={table.fields.indexOf(piece.field)}
             piece={piece}
             shaded={table.fields.indexOf(piece.field) % 2 === 1}
             wordBreaks={wordBreaks}
@@ -77,6 +79,8 @@ export function Band({ table, perRow = bytesPerRow, wordBreaks = false, onOpen, 
 
 interface FieldProps {
   tableId: string;
+  /** The field's place in its table. */
+  index: number;
   piece: Piece;
   /** Every other field is shaded darker, so that the pieces of a field read as one. */
   shaded: boolean;
@@ -84,9 +88,9 @@ interface FieldProps {
   onOpen: (from: HTMLElement, tableId: string) => void;
 }
 
-function Field({ tableId, piece, shaded, wordBreaks, onOpen }: FieldProps) {
+function Field({ tableId, index, piece, shaded, wordBreaks, onOpen }: FieldProps) {
   const { field } = piece;
-  const id = `${tableId} ${field.name} ${piece.row}`;
+  const id = `${tableId} ${index} ${piece.row}`;
   const opens = field.opens;
   const hint = hintTrigger({ id, title: field.name, html: fieldHtml(field, texts.layouts) }, !opens);
   const style = { gridRow: piece.row + 1, gridColumn: `${piece.column + 1} / span ${piece.columns}` };

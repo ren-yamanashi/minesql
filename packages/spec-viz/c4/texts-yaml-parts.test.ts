@@ -1,0 +1,156 @@
+import { describe, expect, it } from "vite-plus/test";
+import {
+  badgeTexts,
+  bandTexts,
+  childTexts,
+  compareTexts,
+  defaultColumns,
+  formulaTexts,
+  matrixTexts,
+} from "./texts-yaml-parts.ts";
+
+describe("childTexts", () => {
+  it("reads each child page's document, title and the drawing it is linked to after", () => {
+    // GIVEN
+    const value = { auth: { document: "auth.md", title: "認証", after: "a.md#流れ" } };
+
+    // WHEN
+    const result = childTexts(value, "w");
+
+    // THEN
+    expect(result).toEqual(value);
+  });
+
+  it("reads a child page without the drawing it is linked to after", () => {
+    // GIVEN
+    const value = { "reference/auth-spec": { document: "reference/auth_spec.md", title: "認証の詳細仕様" } };
+
+    // WHEN
+    const result = childTexts(value, "w");
+
+    // THEN
+    expect(result).toEqual(value);
+  });
+
+  it("throws for an unknown key", () => {
+    // WHEN
+    // THEN
+    expect(() => childTexts({ auth: { document: "a", title: "b", after: "c", path: "d" } }, "w")).toThrow(
+      "w auth: unknown keys path",
+    );
+  });
+});
+
+describe("badgeTexts", () => {
+  it("reads the badges of each sequence diagram in order", () => {
+    // GIVEN
+    const value = { "a.md#流れ": [{ after: "切り替える", participant: "内部セッション", badge: "システム" }] };
+
+    // WHEN
+    const result = badgeTexts(value, "w");
+
+    // THEN
+    expect(result).toEqual(value);
+  });
+
+  it("throws for a badge that is not a list or has an unknown key", () => {
+    // WHEN
+    // THEN
+    expect(() => badgeTexts({ s: { after: "x" } }, "w")).toThrow("w s: not a list");
+    expect(() => badgeTexts({ s: [{ after: "x", participant: "p", badge: "b", to: "q" }] }, "w")).toThrow(
+      "w s 0: unknown keys to",
+    );
+  });
+});
+
+describe("compareTexts", () => {
+  it("reads the columns (the default ones when not given), the rows of cells and the element", () => {
+    // GIVEN
+    const value = {
+      a: {},
+      b: { columns: ["前", "後"], rows: [{ left: [{ item: "x" }], right: [{ drawing: "d" }, { table: "t" }] }] },
+      c: { element: "server.conn.a" },
+    };
+
+    // WHEN
+    const result = compareTexts(value, "w");
+
+    // THEN
+    expect(result).toEqual({
+      a: { columns: defaultColumns },
+      b: { columns: ["前", "後"], rows: [{ left: [{ item: "x" }], right: [{ drawing: "d" }, { table: "t" }] }] },
+      c: { columns: defaultColumns, element: "server.conn.a" },
+    });
+  });
+
+  it("throws for columns that are not two and a cell that does not give one of item, drawing or table", () => {
+    // WHEN
+    // THEN
+    expect(() => compareTexts({ a: { columns: ["x"] } }, "w")).toThrow("w a columns: not two");
+    expect(() => compareTexts({ a: { rows: [{ left: [{ item: "x", table: "t" }] }] } }, "w")).toThrow(
+      "w a rows 0 left 0: give one of item, drawing or table",
+    );
+  });
+});
+
+describe("matrixTexts", () => {
+  it("reads the title, the groups of the columns, the values and the marks", () => {
+    // GIVEN
+    const value = {
+      "m/x.md": { title: "表", groups: { 安全: ["TLS"] }, values: { 使える: "yes" }, marks: { a: "b" } },
+    };
+
+    // WHEN
+    const result = matrixTexts(value, "w");
+
+    // THEN
+    expect(result).toEqual(value);
+  });
+
+  it("throws for a value that is neither yes nor no", () => {
+    // WHEN
+    // THEN
+    expect(() => matrixTexts({ m: { title: "t", groups: {}, values: { 使える: "maybe" }, marks: {} } }, "w")).toThrow(
+      "w m values: 使える not yes or no",
+    );
+  });
+});
+
+describe("bandTexts", () => {
+  it("reads a title, or the section and the part a band of another page is placed at", () => {
+    // GIVEN
+    const value = { "m/x.md": "資格情報", "a.md#1": { in: "b.md#流れ", at: "分解する" } };
+
+    // WHEN
+    const result = bandTexts(value, "w");
+
+    // THEN
+    expect(result).toEqual(value);
+  });
+
+  it("throws for a placement with another key, and for a placement without its part", () => {
+    // WHEN
+    // THEN
+    expect(() => bandTexts({ a: { title: "t", in: "s" } }, "w")).toThrow("w a: give either a title, or in and at");
+    expect(() => bandTexts({ a: { in: "s" } }, "w")).toThrow("w a: give either a title, or in and at");
+  });
+});
+
+describe("formulaTexts", () => {
+  it("reads the title, the item and the names of its two formulas", () => {
+    // GIVEN
+    const value = { "a.md#流れ": { title: "式", item: "`M`:", names: ["応答", "値"] } };
+
+    // WHEN
+    const result = formulaTexts(value, "w");
+
+    // THEN
+    expect(result).toEqual(value);
+  });
+
+  it("throws for names that are not two", () => {
+    // WHEN
+    // THEN
+    expect(() => formulaTexts({ a: { title: "t", item: "i", names: ["x"] } }, "w")).toThrow("w a names: not two");
+  });
+});

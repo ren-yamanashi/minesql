@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vite-plus/test";
+import type { PageTexts } from "../c4/texts.ts";
+import type { C4View } from "../c4/types.ts";
+import { coverageSections, type SpecSections } from "../extract/coverage-sections.ts";
+import type { DocumentLines } from "../extract/model-flows.ts";
+import { borrowedSources, detailDrawings } from "./page-details.ts";
+
+const markdown = [
+  "# 題",
+  "",
+  "## 要素",
+  "",
+  "- MySQL での仕様",
+  "  - a",
+  "  - b",
+  "- MineSQL 特有の仕様",
+  "  - c",
+  "",
+  "## 流れ",
+  "",
+  "- `M`: 応答 `F(G(p), H(G(p)))` を値 (`G(p)`) と比べる",
+  "- 分解する",
+].join("\n");
+const read = coverageSections(markdown, "m/a.md");
+const spec: SpecSections = new Map([["m/a.md", read]]);
+const documents: DocumentLines[] = [{ document: "m/a.md", title: "題", offset: 10, sections: read.sections }];
+const views = [{ id: "m", title: "M", direction: "TB", tag: "", include: [{ fqn: "s.a" }] }] as C4View[];
+const texts = (own: Partial<PageTexts>): PageTexts => ({ elements: {}, relations: {}, ...own });
+const sources = (own: Partial<PageTexts>) => ({
+  texts: texts(own),
+  models: [],
+  spec,
+  documents,
+  flows: [],
+  notes: { x: [{ text: "b", children: [] }] },
+  views,
+  elementTitle: (fqn: string) => (fqn === "s.a" ? "要素 A" : undefined),
+  borrow: () => undefined,
+  where: "m",
+});
+
+describe("detailDrawings", () => {
+  it("lays a section out under the element it is chosen with, leaving out the parts read and the notes", () => {
+    // GIVEN
+    const own = {
+      compare: {
+        "m/a.md#要素": { columns: ["MySQL での仕様", "MineSQL 特有の仕様"] as [string, string], element: "s.a" },
+      },
+      coverage: { finished: [], sections: { "m/a.md#要素": { by: ["m/a.md#流れ"], read: ["c"] } } },
+    };
+
+    // WHEN
+    const result = detailDrawings(sources(own));
+
+    // THEN
+    expect(result.chooser?.options.map(({ element, title, compare }) => [element, title, compare.texts])).toEqual([
+      ["s.a", "要素 A", ["MySQL での仕様", "a"]],
+    ]);
+    expect(result.details.compares).toEqual([]);
+  });
+
+  it("draws the formulas of the texts, and lays out among the drawings a section chosen with no element", () => {
+    // GIVEN
+    const own = {
+      compare: { "m/a.md#要素": { columns: ["MySQL での仕様", "MineSQL 特有の仕様"] as [string, string] } },
+      formulas: { "m/a.md#流れ": { title: "式", item: "`M`:", names: ["応答", "値"] as [string, string] } },
+    };
+
+    // WHEN
+    const result = detailDrawings(sources(own));
+
+    // THEN
+    expect(result.chooser).toBeUndefined();
+    expect(result.details.compares?.map((compare) => [compare.id, compare.at])).toEqual([
+      ["m/a.md#要素 (compare)", 15],
+    ]);
+    expect(result.details.formulas?.map((formula) => [formula.id, formula.at])).toEqual([
+      ["m/a.md#流れ (formula)", 23],
+    ]);
+  });
+
+  it("rejects listing a section the specification does not have, an element not in the diagram, and a formula", () => {
+    // GIVEN
+    const columns = ["MySQL での仕様", "MineSQL 特有の仕様"] as [string, string];
+    const own = {
+      compare: { "m/a.md#ない": { columns }, "m/a.md#要素": { columns, element: "s.z" } },
+      formulas: { "m/a.md#流れ": { title: "式", item: "分解", names: ["応答", "値"] as [string, string] } },
+    };
+
+    // WHEN
+    const run = () => detailDrawings(sources(own));
+
+    // THEN
+    expect(run).toThrow(
+      [
+        "the texts do not match the specification:",
+        "m formulas m/a.md#流れ: the item does not have two formulas",
+        "m compare m/a.md#ない: not a section",
+        "m compare m/a.md#要素: s.z is not an element of the page's diagram",
+      ].join("\n"),
+    );
+  });
+
+  it("rejects choosing an element only a view after the first one draws", () => {
+    // GIVEN
+    const second = { id: "m_2", title: "M2", direction: "TB", tag: "", include: [{ fqn: "s.b" }] } as C4View;
+    const columns = ["MySQL での仕様", "MineSQL 特有の仕様"] as [string, string];
+    const own = { compare: { "m/a.md#要素": { columns, element: "s.b" } } };
+
+    // WHEN
+    const run = () =>
+      detailDrawings({ ...sources(own), views: [...views, second], elementTitle: (fqn: string) => fqn });
+
+    // THEN
+    expect(run).toThrow("m compare m/a.md#要素: s.b is not an element of the page's diagram");
+  });
+});
+
+describe("borrowedSources", () => {
+  it("gives each band of another page the section it is placed in", () => {
+    // WHEN
+    const result = borrowedSources(texts({ bands: { "m/b.md": "t", "x/c.md#1": { in: "m/a.md#流れ", at: "分解" } } }));
+
+    // THEN
+    expect(result).toEqual({ "x/c.md#1": ["m/a.md#流れ"] });
+  });
+});

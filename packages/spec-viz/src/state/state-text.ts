@@ -33,7 +33,11 @@ export function stateHint(scope: string, state: PageState, title: string): Hint 
  * transitions, and its note.
  */
 export function stateText(diagram: PageStateDiagram, named: (state: string) => string, words: Words): TextGroup[] {
-  const order = [...diagram.rows.map((row) => row.state), diagram.sink, ...diagram.tail.map((entry) => entry.state)];
+  const order = [
+    ...diagram.rows.map((row) => row.state),
+    ...(diagram.sink === undefined ? [] : [diagram.sink]),
+    ...diagram.tail.map((entry) => entry.state),
+  ];
   const states = order.flatMap((id) => diagram.states.find((state) => state.id === id) ?? []);
   const end = (state: string) => {
     if (state === diagram.start) return words.initial;
@@ -64,7 +68,7 @@ export function stateText(diagram: PageStateDiagram, named: (state: string) => s
         ? [
             {
               key: "note",
-              text: fill(words.note, { state: named(diagram.sink), text: diagram.note.text }),
+              text: fill(words.note, { state: named(diagram.sink ?? ""), text: diagram.note.text }),
               children: [],
             },
           ]

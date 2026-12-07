@@ -123,3 +123,20 @@
   border-radius: 3px;
   background: var(--dot);
 }
+
+/* The pages above the page shown: by weight only, so that the page shown stays the one with the fill. */
+.nav-link-holds {
+  color: var(--text);
+  font-weight: 650;
+}
+
+/* The child pages, under the page they are under, with a hairline that ties them to it; each level further in. */
+.nav-children {
+  margin: 0.0625rem 0 0.125rem 0.875rem;
+  padding-left: 0.25rem;
+  border-left: 0.0625rem solid var(--text-muted);
+}
+
+.nav-children .nav-link {
+  font-size: 0.84375rem;
+}

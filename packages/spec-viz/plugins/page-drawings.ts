@@ -91,16 +91,22 @@ function fail(errors: string[], ...found: string[]): never[] {
   return [];
 }
 
+/** The drawings of the page's texts and of models/ that are not flows of the specification (see page-details.ts). */
+export type DetailDrawings = Pick<PageFlowGroup, "matrices" | "byteBands" | "formulas" | "compares">;
+
 /**
  * The page's flow groups with the tables, the interval diagrams, the drawings of links and of ranges, the trees, the
- * notes below diagrams and the joins between drawings in the group of the module.
+ * bands, the other drawings of `details`, the notes below diagrams and the joins between drawings in the group of the
+ * module.
  */
 export function withDrawings(
   groups: PageFlowGroup[],
   drawings: ModuleDrawings & { trees?: PageTree[]; joins?: PageJoin[] },
   notes: Record<string, PageNote[]>,
+  details: DetailDrawings = {},
 ): PageFlowGroup[] {
   const { choices, intervals, links, ranges, trees = [], bands = [], joins = [] } = drawings;
+  const listed = Object.entries(details).filter(([, list]) => list !== undefined && list.length > 0);
   const added = {
     ...(choices.length > 0 ? { choices } : {}),
     ...(intervals.length > 0 ? { intervals } : {}),
@@ -108,6 +114,7 @@ export function withDrawings(
     ...(ranges.length > 0 ? { ranges } : {}),
     ...(trees.length > 0 ? { trees } : {}),
     ...(bands.length > 0 ? { bands } : {}),
+    ...Object.fromEntries(listed),
     ...(Object.keys(notes).length > 0 ? { notes } : {}),
     ...(joins.length > 0 ? { joins } : {}),
   };

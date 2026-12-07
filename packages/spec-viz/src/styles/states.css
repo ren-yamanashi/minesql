@@ -171,6 +171,13 @@
   line-height: 1;
 }
 
+.state-loops {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
 /* The note, with a bracket over the rows it holds for: a line down their height with short ends. */
 .state-note {
   position: relative;

@@ -4,22 +4,28 @@ import { overviewViewId } from "../c4/overview.ts";
 import type { PageTexts } from "../c4/texts.ts";
 import type { C4Model } from "../c4/types.ts";
 import type { SpecSections } from "../extract/coverage-sections.ts";
+import { documentGroups } from "../extract/document-groups.ts";
 import { documentLines, withModelFlows } from "../extract/model-flows.ts";
 import { classNames, type ModelDiagram, readModels } from "../extract/models.ts";
 import { moduleTables } from "../extract/module-tables.ts";
 import { moduleFlows } from "../extract/process-flows.ts";
 import type { ModuleSpec } from "../extract/types.ts";
+import { flowsWithBadges } from "../site/badges.ts";
 import { finishedErrors } from "../site/section-coverage.ts";
 import { type PageFlowGroup, pageFlows } from "../site/flows.ts";
 import { diagramNotes, type PageClassDiagram, pageClassDiagrams } from "../site/models.ts";
-import type { SitePage } from "../site/pages.ts";
+import type { PageChooser } from "../site/compare.ts";
+import type { LayoutTable } from "../site/layouts.ts";
+import { pageTexts, type SitePage } from "../site/pages.ts";
 import type { PageReferences } from "../site/references.ts";
 import { joinDrawings, pageJoins } from "../site/joins.ts";
 import { pageTrees } from "../site/trees.ts";
 import { pageScenarios, withScenarios } from "../site/scenarios.ts";
 import { moduleBands } from "./page-bands.ts";
 import { pageCoverageErrors } from "./page-coverage.ts";
+import { borrowedSources, detailDrawings } from "./page-details.ts";
 import { moduleDrawings, withDrawings } from "./page-drawings.ts";
+import { documentOf, type PageScope, scopedFlows, scopedTables } from "./page-scopes.ts";
 
 /** The diagrams the site writes: `models/<module>/<file>.md`. */
 export const modelsDir = resolve(fileURLToPath(new URL(".", import.meta.url)), "../models");
@@ -60,21 +66,30 @@ export interface ModulePageParts {
   flows: PageFlowGroup[];
   classes: PageClassDiagram[];
   references: PageReferences[];
+  chooser?: PageChooser;
 }
 
 /**
- * The module's flows with its models and the drawings its texts name, its class diagrams, and its references. Warns of
- * the diagrams of the specification mermaid cannot read (not drawn); throws when the texts do not match.
+ * The flows of the documents the page shows (the module's page, or a child page) with the models drawn from them and
+ * the drawings its texts name, its class diagrams, its references, and the elements of its diagram the reader chooses
+ * (see page-details.ts; `borrow` finds a byte table of another page). Warns of the diagrams of the specification
+ * mermaid cannot read (not drawn); throws when the texts do not match.
  */
 export async function modulePageParts(
   specRoot: string,
-  module: ModuleSpec,
+  scope: PageScope,
   texts: PageTexts | undefined,
   models: ReadModel[],
   spec: SpecSections,
   model: C4Model,
+  borrow: (id: string) => LayoutTable | undefined = () => undefined,
 ): Promise<ModulePageParts> {
-  const added = await withModelFlows(await moduleFlows(specRoot, module), models, specRoot, module);
+  const { id, module, shows, children } = scope;
+  const own = models.filter(
+    (candidate) => candidate.module === module.slug && shows(documentOf(candidate.from[0] ?? "")),
+  );
+  const read = scopedFlows(await moduleFlows(specRoot, module, children), shows);
+  const added = await withModelFlows(read, own, specRoot, module, children);
   if (added.errors.length > 0) throw new Error(`the models cannot be drawn:\n${added.errors.join("\n")}`);
   const { groups } = added;
   for (const [kind, unread] of [
@@ -82,35 +97,59 @@ export async function modulePageParts(
     ["sequences", groups.flatMap((group) => group.unreadSequences)],
     ["states", groups.flatMap((group) => group.unreadStates)],
   ] as const) {
-    for (const { id, reason } of unread) console.warn(`${module.slug} ${kind}: ${id} is not drawn (${reason})`);
+    for (const { id: drawing, reason } of unread) console.warn(`${id} ${kind}: ${drawing} is not drawn (${reason})`);
   }
   const { flows: titles, sequences, states, classes, notes } = texts ?? {};
-  const tables = moduleTables(specRoot, module);
-  const flows = pageFlows(groups, titles, module.slug, sequences, tables, states);
-  const documents = module.entry.dir ? documentLines(specRoot, module.entry.dir) : [];
-  const own = models.filter((candidate) => candidate.module === module.slug);
-  const drawings = moduleDrawings(texts, documents, module.slug, own);
-  const trees = await pageTrees(own, texts?.trees, documents, module.slug);
+  const tables = scopedTables(moduleTables(specRoot, module), shows);
+  const flows = flowsWithBadges(pageFlows(groups, titles, id, sequences, tables, states), texts?.badges, id);
+  const documents = documentLines(specRoot, documentGroups(specRoot, module, children));
+  const shown = documents.filter((document) => shows(document.document));
+  const drawings = moduleDrawings(texts, shown, id, own);
+  const trees = await pageTrees(own, texts?.trees, shown, id);
   const byteTables = tables.flatMap((group) => group.tables);
-  const bands = moduleBands(own, texts?.bands, documents, byteTables, texts?.layouts, module.slug);
-  const views = model.views.filter((view) => (view.page ?? view.id) === module.slug);
-  const scenarios = pageScenarios(own, texts?.scenarios, documents, spec, module.slug);
+  const bands = moduleBands(own, bandTitles(texts, own), shown, byteTables, texts?.layouts, id);
+  const views = model.views.filter((view) => (view.page ?? view.id) === id);
+  const scenarios = pageScenarios(own, texts?.scenarios, shown, spec, id);
   const drawn = withDrawings(flows, { ...drawings, trees }, {});
-  const sectionIds = documents.flatMap((document) => document.sections.map((section) => section.id));
-  const joined = pageJoins(own, joinDrawings(drawn, trees, model, overviewViewId), sectionIds, module.slug);
+  const sectionIds = shown.flatMap((document) => document.sections.map((section) => section.id));
+  const joined = pageJoins(own, joinDrawings(drawn, trees, model, overviewViewId), sectionIds, id);
   if (joined.errors.length > 0) throw new Error(`the joins do not match the page:\n${joined.errors.join("\n")}`);
+  const shownNotes = diagramNotes(notes, own, spec, id, borrowedSources(texts));
+  const elementTitle = (fqn: string) => {
+    const title = views.flatMap((view) => view.include).find((entry) => entry.fqn === fqn)?.title;
+    return (title ?? model.elements.find((element) => element.fqn === fqn)?.title)?.replaceAll("\n", "");
+  };
+  const { details, chooser } = detailDrawings({
+    texts,
+    models: own,
+    spec,
+    documents,
+    flows: withDrawings(flows, { ...drawings, trees, bands }, {}),
+    notes: shownNotes,
+    views,
+    elementTitle,
+    borrow,
+    where: id,
+  });
   return {
     flows: withScenarios(
-      withDrawings(
-        flows,
-        { ...drawings, trees, bands, joins: joined.joins },
-        diagramNotes(notes, own, spec, module.slug),
-      ),
+      withDrawings(flows, { ...drawings, trees, bands, joins: joined.joins }, shownNotes, details),
       scenarios,
     ),
     classes: pageClassDiagrams(own, classes, module, views, spec),
     references: drawings.references,
+    ...(chooser ? { chooser } : {}),
   };
+}
+
+/** The titles of `bands` of the band diagrams: those not for a table of models/ nor placing a byte table of a page. */
+function bandTitles(texts: PageTexts | undefined, models: ModelDiagram[]): Record<string, string> {
+  const tables = new Set(models.filter((model) => model.kind === "table").map((model) => model.id));
+  return Object.fromEntries(
+    Object.entries(texts?.bands ?? {}).flatMap(([id, band]) =>
+      typeof band === "string" && !tables.has(id) ? [[id, band]] : [],
+    ),
+  );
 }
 
 /** Throws, listing every mismatch, when the pages do not show the sections their texts' coverage says (see site/section-coverage.ts). */
@@ -121,7 +160,7 @@ export function assertCoverage(
   spec: SpecSections,
 ): void {
   const errors = [
-    ...pages.flatMap((page) => pageCoverageErrors(page, texts[page.viewId], models, spec)),
+    ...pages.flatMap((page) => pageCoverageErrors(page, texts[pageTexts(page)], models, spec)),
     ...finishedErrors(Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage])), spec),
   ];
   if (errors.length > 0) throw new Error(`the pages do not show the sections their texts say:\n${errors.join("\n")}`);

@@ -145,8 +145,32 @@ describe("coverageReport", () => {
     expect(result).toEqual({
       groups: [{ group: "m", covered: 2, uncovered: 1, parts: { shown: 1, later: 1, unassigned: 2 } }],
       uncovered: ["m/a.md#参考資料"],
+      laterSections: [],
       later: [{ section: "m/a.md#構成", parts: ["b: y"] }],
       unassigned: [{ section: "m/a.md#規則", parts: ["本文"] }],
+    });
+  });
+
+  it("counts a section left for later as a whole as not shown, lists it apart, and counts its parts as left for later", () => {
+    // GIVEN: input(Record<string, CoverageTexts>)
+    const pages: Record<string, CoverageTexts> = {
+      one: { finished: ["m/a.md"], sections: { "m/a.md#構成": { later: true } } },
+    };
+    const partsOf = (section: Parameters<typeof unshownSection>[0]) => {
+      const shown = pages.one?.sections[section.id];
+      return shown ? partWays(section, shown, page, section.id) : unshownSection(section);
+    };
+
+    // WHEN
+    const result = coverageReport(pages, spec, partsOf);
+
+    // THEN
+    expect(result).toEqual({
+      groups: [{ group: "m", covered: 0, uncovered: 3, parts: { shown: 0, later: 2, unassigned: 2 } }],
+      uncovered: ["m/a.md#規則", "m/a.md#参考資料"],
+      laterSections: ["m/a.md#構成"],
+      later: [],
+      unassigned: [],
     });
   });
 });

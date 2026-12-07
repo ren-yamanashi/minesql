@@ -3,8 +3,9 @@
 # scheme (it shows the scheme it switches to), and the button of the sidebar (named by what it does). Then the words a
 # screen reader reads in place of what is drawn: what the playback shows at a step, the names of the drawings, and the
 # elements and lines of the diagrams and the flowcharts. Last, the tables the reader picks a row of, the classes of the
-# class diagrams, the interval diagrams, the drawings of links, the list of references, the scenarios played step by
-# step and the band diagrams of models/. `{name}` is replaced with a value.
+# class diagrams, the interval diagrams, the drawings of links, the list of references and of the pages of the
+# reference documents, the scenarios played step by step, the band diagrams of models/, the elements the reader
+# chooses to see their sections side by side, and the matrices. `{name}` is replaced with a value.
 playback:
   play: ▶ Play
   replay: ▶ Replay
@@ -58,11 +59,13 @@ layouts:
 chrome:
   overview: 全体像
   overviewHint: Hover over an element to see its description. Click a module to move to its diagram.
+  chooseHint: Hover over an element to see its description. Click an element to see its specification below the diagram.
   diagram: "Diagram of {title}"
   pages: Pages
   modules: Modules
   skip: Skip to the page
   title: "{page} | MineSQL Spec"
+  child: "Open the page of {title} ▸"
 scheme:
   dark: ☾ Dark
   light: ☀ Light
@@ -142,6 +145,7 @@ joins:
   showName: Show {item}
 references:
   heading: References
+  pages: Reference material for the implementation
 scenarios:
   hint: Choose a scenario and play it step by step. Each step shows what happens, what comes back and the state after it.
   choose: Scenario
@@ -182,3 +186,8 @@ bands:
   mark: "{label}: {from} to {to}"
   links: Lines between cells
   link: "{from} to {to}"
+compare:
+  choose: Choose an element of the diagram
+matrix:
+  hint: Hover over or focus ※ to see the specification of the row.
+  mark: "The specification of {row}"

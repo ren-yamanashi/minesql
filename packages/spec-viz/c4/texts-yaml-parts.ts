@@ -1,0 +1,183 @@
+import { entries, isRecord, text, textList, textMapping } from "./yaml-values.ts";
+
+/** A document shown on a page of its own under the page whose texts name it (`<page's path>/<name>`). */
+export interface ChildTexts {
+  /**
+   * The document, relative to the directory of the document of the page above (`authentication.md`,
+   * `reference/authentication_spec.md`).
+   */
+  document: string;
+  title: string;
+  /**
+   * The id of the drawing of the page above after which that page links to this one; none for a document of a
+   * `reference/` directory, linked to at the end of that page.
+   */
+  after?: string;
+}
+
+/** A badge a message of a sequence diagram puts on a participant, shown from that message on (see site/badges.ts). */
+export interface BadgeTexts {
+  /** The text of the message, as the diagram writes it. */
+  after: string;
+  /** The name of the participant, as the diagram shows it. */
+  participant: string;
+  badge: string;
+}
+
+/** What a cell of a row laid side by side holds: an item of the section, a drawing of the page, or a table of the section. */
+export type CompareCellTexts = { item: string } | { drawing: string } | { table: string };
+
+/**
+ * The items of a section laid in two columns side by side (see site/compare.ts): under the items that start with the
+ * titles of `columns`, or as `rows` say for a section without such items. `element` shows them when the reader chooses
+ * that element of the page's diagram.
+ */
+export interface CompareTexts {
+  columns: [string, string];
+  rows?: { left: CompareCellTexts[]; right: CompareCellTexts[] }[];
+  element?: string;
+}
+
+/** The titles of the columns of a section that does not give its own. */
+export const defaultColumns: [string, string] = ["MySQL での仕様", "MineSQL 特有の仕様"];
+
+/**
+ * A table of models/ drawn as a matrix (see site/matrices.ts): the columns of its cells under the groups they are in,
+ * what each value of a cell is, and the rows marked with an item of the specification (by the item's first words).
+ */
+export interface MatrixTexts {
+  title: string;
+  groups: Record<string, string[]>;
+  values: Record<string, "yes" | "no">;
+  marks: Record<string, string>;
+}
+
+/**
+ * A band among the page's diagrams: the title of a band of models/ (a byte table, or a band diagram), or a byte table
+ * of another page placed in a section of this one (`in`) at the part that starts with `at`.
+ */
+export type BandTexts = string | { in: string; at: string };
+
+/** An item of a section whose two code spans are formulas, shown with the names the item gives them. */
+export interface FormulaTexts {
+  title: string;
+  /** The first words of the item. */
+  item: string;
+  /** The names of the two formulas, as the item writes them. */
+  names: [string, string];
+}
+
+export function childTexts(value: unknown, where: string): Record<string, ChildTexts> {
+  return entries(value, where, ["document", "title", "after"], (entry, at) => ({
+    document: text(entry["document"], `${at} document`),
+    title: text(entry["title"], `${at} title`),
+    ...(entry["after"] === undefined ? {} : { after: text(entry["after"], `${at} after`) }),
+  }));
+}
+
+export function badgeTexts(value: unknown, where: string): Record<string, BadgeTexts[]> {
+  if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
+  return Object.fromEntries(
+    Object.entries(value).map(([id, list]) => {
+      if (!Array.isArray(list)) throw new Error(`${where} ${id}: not a list`);
+      const badges = list.map((badge, index) => {
+        const at = `${where} ${id} ${index}`;
+        if (!isRecord(badge)) throw new Error(`${at}: not a mapping`);
+        unknownKeys(badge, ["after", "participant", "badge"], at);
+        return {
+          after: text(badge["after"], `${at} after`),
+          participant: text(badge["participant"], `${at} participant`),
+          badge: text(badge["badge"], `${at} badge`),
+        };
+      });
+      return [id, badges];
+    }),
+  );
+}
+
+export function compareTexts(value: unknown, where: string): Record<string, CompareTexts> {
+  return entries(value ?? {}, where, ["columns", "rows", "element"], (entry, at) => {
+    const columns = entry["columns"] === undefined ? defaultColumns : textList(entry["columns"], `${at} columns`);
+    const [left, right, ...more] = columns;
+    if (left === undefined || right === undefined || more.length > 0) throw new Error(`${at} columns: not two`);
+    const { rows, element } = entry;
+    return {
+      columns: [left, right],
+      ...(rows === undefined ? {} : { rows: compareRows(rows, `${at} rows`) }),
+      ...(element === undefined ? {} : { element: text(element, `${at} element`) }),
+    };
+  });
+}
+
+function compareRows(value: unknown, where: string): NonNullable<CompareTexts["rows"]> {
+  if (!Array.isArray(value)) throw new Error(`${where}: not a list`);
+  return value.map((row, index) => {
+    const at = `${where} ${index}`;
+    if (!isRecord(row)) throw new Error(`${at}: not a mapping`);
+    unknownKeys(row, ["left", "right"], at);
+    return {
+      left: compareCells(row["left"] ?? [], `${at} left`),
+      right: compareCells(row["right"] ?? [], `${at} right`),
+    };
+  });
+}
+
+function compareCells(value: unknown, where: string): CompareCellTexts[] {
+  if (!Array.isArray(value)) throw new Error(`${where}: not a list`);
+  return value.map((cell, index) => {
+    const at = `${where} ${index}`;
+    const keys = isRecord(cell) ? Object.keys(cell) : [];
+    const [key] = keys;
+    if (!isRecord(cell) || keys.length !== 1 || (key !== "item" && key !== "drawing" && key !== "table")) {
+      throw new Error(`${at}: give one of item, drawing or table`);
+    }
+    const words = text(cell[key], `${at} ${key}`);
+    return key === "item" ? { item: words } : key === "drawing" ? { drawing: words } : { table: words };
+  });
+}
+
+export function matrixTexts(value: unknown, where: string): Record<string, MatrixTexts> {
+  return entries(value, where, ["title", "groups", "values", "marks"], (entry, at) => {
+    const groups = entry["groups"];
+    if (!isRecord(groups)) throw new Error(`${at} groups: not a mapping`);
+    const values = textMapping(entry["values"], `${at} values`);
+    const wrong = Object.entries(values).filter(([, kind]) => kind !== "yes" && kind !== "no");
+    if (wrong.length > 0) throw new Error(`${at} values: ${wrong.map(([value]) => value).join(", ")} not yes or no`);
+    return {
+      title: text(entry["title"], `${at} title`),
+      groups: Object.fromEntries(Object.entries(groups).map(([name, list]) => [name, textList(list, `${at} ${name}`)])),
+      values: values as Record<string, "yes" | "no">,
+      marks: textMapping(entry["marks"], `${at} marks`),
+    };
+  });
+}
+
+export function bandTexts(value: unknown, where: string): Record<string, BandTexts> {
+  if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
+  return Object.fromEntries(
+    Object.entries(value).map(([id, entry]): [string, BandTexts] => {
+      const at = `${where} ${id}`;
+      if (typeof entry === "string") return [id, entry];
+      const keys = isRecord(entry) ? Object.keys(entry).sort().join(" ") : "";
+      if (!isRecord(entry) || keys !== "at in") throw new Error(`${at}: give either a title, or in and at`);
+      return [id, { in: text(entry["in"], `${at} in`), at: text(entry["at"], `${at} at`) }];
+    }),
+  );
+}
+
+export function formulaTexts(value: unknown, where: string): Record<string, FormulaTexts> {
+  return entries(value, where, ["title", "item", "names"], (entry, at) => {
+    const [first, second, ...more] = textList(entry["names"], `${at} names`);
+    if (first === undefined || second === undefined || more.length > 0) throw new Error(`${at} names: not two`);
+    return {
+      title: text(entry["title"], `${at} title`),
+      item: text(entry["item"], `${at} item`),
+      names: [first, second],
+    };
+  });
+}
+
+function unknownKeys(entry: Record<string, unknown>, keys: string[], where: string): void {
+  const unknown = Object.keys(entry).filter((key) => !keys.includes(key));
+  if (unknown.length > 0) throw new Error(`${where}: unknown keys ${unknown.join(", ")}`);
+}

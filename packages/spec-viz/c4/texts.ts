@@ -1,5 +1,6 @@
 import type { CoverageTexts } from "./texts-yaml-coverage.ts";
 import type { ChoiceTexts, ClassTexts, IntervalTexts } from "./texts-yaml-drawings.ts";
+import type { BadgeTexts, BandTexts, ChildTexts, CompareTexts, FormulaTexts, MatrixTexts } from "./texts-yaml-parts.ts";
 import type { TreeTexts } from "./texts-yaml-trees.ts";
 import type { C4Model, C4View } from "./types.ts";
 
@@ -46,23 +47,36 @@ export interface PageTexts {
   trees?: Record<string, TreeTexts>;
   /** The title of each model of scenarios of models/ (see site/scenarios.ts), keyed by its file; empty shows none. */
   scenarios?: Record<string, string>;
-  /** The title of each band diagram of models/ the page draws, keyed by its file (`acl/auth-string-example.md`). */
-  bands?: Record<string, string>;
   /** Where the page shows each section of the specification (see site/section-coverage.ts). */
   coverage?: CoverageTexts;
+  /** The module's documents shown on pages of their own, keyed by the page's name (`/<module>/<name>`). */
+  children?: Record<string, ChildTexts>;
+  /** The badges the messages of a sequence diagram put on its participants, keyed by the diagram's id. */
+  badges?: Record<string, BadgeTexts[]>;
+  /** The sections whose items are laid in two columns side by side, keyed by the section's id. */
+  compare?: Record<string, CompareTexts>;
+  /** The tables of models/ drawn as matrices, keyed by the file. */
+  matrices?: Record<string, MatrixTexts>;
+  /**
+   * The bands among the page's diagrams: the title of each band of models/ (a byte table, or a band diagram such as
+   * `acl/auth-string-example.md`), keyed by its file, and the byte tables of other pages placed on it, keyed by the id.
+   */
+  bands?: Record<string, BandTexts>;
+  /** The items of sections shown as formulas, keyed by the section's id. */
+  formulas?: Record<string, FormulaTexts>;
 }
 
 /**
  * How a state diagram is drawn: its title, the states of the main path in order (`path`), the state every state of the
- * path leads to (`sink`), and the state of the path from which on the note on `sink` holds (`noteFrom`). The top-level
- * items of the diagram's section other than the list of its states: the list of the states of something else drawn as
- * boxes (`sideStates`), and the list shown as text (`events`) without its items the drawing of `sink` already says
- * (`eventsInBand`, each item named by the words it starts with).
+ * path leads to (`sink`, when there is one), and the state of the path from which on the note on `sink` holds
+ * (`noteFrom`). The top-level items of the diagram's section other than the list of its states: the list of the states
+ * of something else drawn as boxes (`sideStates`), and the list shown as text (`events`) without its items the drawing
+ * of `sink` already says (`eventsInBand`, each item named by the words it starts with).
  */
 export interface StateTexts {
   title: string;
   path: string[];
-  sink: string;
+  sink?: string;
   noteFrom?: string;
   sideStates?: string;
   events?: string;
@@ -110,10 +124,11 @@ export function generatedTexts(model: C4Model): Record<string, PageTexts> {
 /**
  * The model drawn with the texts of each view's page instead of the specification's. Throws, listing every mismatch,
  * when a page lacks a text for an element or relation of its views, or has one for an element or relation its views
- * do not have.
+ * do not have. The texts of a page without a view (`viewless`: a child page whose document has no diagram of its parts)
+ * have none of these.
  */
-export function applyTexts(model: C4Model, texts: Record<string, PageTexts>): C4Model {
-  const errors = textErrors(model, texts);
+export function applyTexts(model: C4Model, texts: Record<string, PageTexts>, viewless: string[] = []): C4Model {
+  const errors = textErrors(model, texts, viewless);
   if (errors.length > 0) throw new Error(`the texts do not match the specification:\n${errors.join("\n")}`);
   const titles = new Map(
     model.views.flatMap((view) =>
@@ -135,9 +150,11 @@ export function applyTexts(model: C4Model, texts: Record<string, PageTexts>): C4
       title: texts[pageOf(view)]?.views?.[view.id]?.title ?? view.title,
       include: view.include.map(({ description: _description, ...entry }) => {
         const page = texts[pageOf(view)];
+        const parent = texts[parentPage(pageOf(view)) ?? ""];
         const own = page?.views?.[view.id];
-        const description = own?.elements?.[entry.fqn] ?? page?.elements[entry.fqn] ?? "";
-        const title = own?.titles?.[entry.fqn] ?? page?.titles?.[entry.fqn];
+        const description =
+          own?.elements?.[entry.fqn] ?? page?.elements[entry.fqn] ?? parent?.elements[entry.fqn] ?? "";
+        const title = own?.titles?.[entry.fqn] ?? page?.titles?.[entry.fqn] ?? parent?.titles?.[entry.fqn];
         const titled = title === undefined ? entry : { ...entry, title };
         return description === "" ? titled : { ...titled, description };
       }),
@@ -145,20 +162,31 @@ export function applyTexts(model: C4Model, texts: Record<string, PageTexts>): C4
   };
 }
 
-function textErrors(model: C4Model, texts: Record<string, PageTexts>): string[] {
+function textErrors(model: C4Model, texts: Record<string, PageTexts>, viewless: string[]): string[] {
   const pageIds = [...new Set(model.views.map(pageOf))];
   const unknownPages = Object.keys(texts)
-    .filter((id) => !pageIds.includes(id))
+    .filter((id) => !pageIds.includes(id) && !viewless.includes(id))
     .map((id) => `${id}: no view of the specification has this page`);
+  const drawnTexts = viewless.flatMap((id) => {
+    const page = texts[id];
+    const named = page
+      ? [page.elements, page.relations, page.titles ?? {}, page.views ?? {}].flatMap((written) => Object.keys(written))
+      : [];
+    return named.length > 0
+      ? [`${id}: the page draws no diagram of the parts, but its texts name ${named.join(", ")}`]
+      : [];
+  });
   return [
     ...unknownPages,
+    ...drawnTexts,
     ...pageIds.flatMap((id) => {
       const page = texts[id];
       if (!page) return [`${id}: no texts for the page`];
       const views = model.views.filter((view) => pageOf(view) === id);
       const included = [...new Set(views.flatMap((view) => view.include.map((entry) => entry.fqn)))];
+      const inherited = Object.keys(texts[parentPage(id) ?? ""]?.elements ?? {});
       return [
-        ...mismatches(`${id} elements`, Object.keys(page.elements), included),
+        ...mismatches(`${id} elements`, Object.keys(page.elements), included, inherited),
         ...Object.keys(page.titles ?? {})
           .filter((fqn) => !included.includes(fqn))
           .map((fqn) => `${id} titles: ${fqn} is not in the specification`),
@@ -180,9 +208,12 @@ function textErrors(model: C4Model, texts: Record<string, PageTexts>): string[] 
   ];
 }
 
-function mismatches(where: string, written: string[], drawn: string[]): string[] {
+/** The ids drawn without a text written or `inherited`, and the ids written that are not drawn. */
+function mismatches(where: string, written: string[], drawn: string[], inherited: string[] = []): string[] {
   return [
-    ...drawn.filter((id) => !written.includes(id)).map((id) => `${where}: no text for ${id}`),
+    ...drawn
+      .filter((id) => !written.includes(id) && !inherited.includes(id))
+      .map((id) => `${where}: no text for ${id}`),
     ...written.filter((id) => !drawn.includes(id)).map((id) => `${where}: ${id} is not in the specification`),
   ];
 }
@@ -190,6 +221,15 @@ function mismatches(where: string, written: string[], drawn: string[]): string[]
 /** The page a view is drawn on, whose texts it is drawn with. */
 function pageOf(view: C4View): string {
   return view.page ?? view.id;
+}
+
+/**
+ * The page a child page (`<page>/<name>`) is under, whose texts of the elements and their titles it draws an element
+ * with when it has none of its own; undefined for a page that is no child.
+ */
+export function parentPage(page: string): string | undefined {
+  const at = page.indexOf("/");
+  return at === -1 ? undefined : page.slice(0, at);
 }
 
 function relationsOf(model: C4Model, view: C4View) {

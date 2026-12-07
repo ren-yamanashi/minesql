@@ -45,7 +45,7 @@ const keys = {
   ],
   flows: ["heading", "hint"],
   layouts: ["heading", "hint", "continued", "shrunk", "offset", "size", "separator"],
-  chrome: ["overview", "overviewHint", "diagram", "pages", "modules", "skip", "title"],
+  chrome: ["overview", "overviewHint", "chooseHint", "diagram", "pages", "modules", "skip", "title", "child"],
   sidebar: ["open", "close"],
   announce: ["vertex", "message", "note"],
   figure: ["flowchart", "sequence", "classDiagram", "classDiagrams", "stateDiagram"],
@@ -58,7 +58,7 @@ const keys = {
   ranges: ["diagram", "rows", "box", "bar", "point", "brackets", "bracket"],
   trees: ["diagram", "hint"],
   joins: ["overview", "steps", "rows", "nodes", "on", "marked", "show", "showName"],
-  references: ["heading"],
+  references: ["heading", "pages"],
   scenarios: [
     "hint",
     "choose",
@@ -101,6 +101,8 @@ const keys = {
     "links",
     "link",
   ],
+  compare: ["choose"],
+  matrix: ["hint", "mark"],
 } as const;
 
 type Group = keyof typeof keys;

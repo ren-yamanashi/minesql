@@ -2,7 +2,7 @@ import { entries, isRecord, textList } from "./yaml-values.ts";
 
 /**
  * Where the page shows a section of the specification (`<document>#<heading>`). `drawn` and `models` may go together;
- * `by` and `references` stand alone.
+ * `by` and `references` stand alone, and so does `later: true`, which leaves the whole section for later.
  */
 export interface SectionCoverage {
   /** The ids of the drawings and tables the page takes from the section. */
@@ -18,8 +18,8 @@ export interface SectionCoverage {
    * take them as its text (a note, a description, a name of a limit).
    */
   read?: string[];
-  /** The first words of the section's parts the page does not show yet. */
-  later?: string[];
+  /** The first words of the section's parts the page does not show yet; true for every part of it. */
+  later?: string[] | true;
 }
 
 /** The sections a page shows, and the documents every section of which it shows (`finished`). */
@@ -42,6 +42,10 @@ export function coverageTexts(value: unknown, where: string): CoverageTexts {
 }
 
 function sectionCoverage(entry: Record<string, unknown>, at: string): SectionCoverage {
+  if (entry["later"] === true) {
+    if (Object.keys(entry).length > 1) throw new Error(`${at}: later: true stands alone`);
+    return { later: true };
+  }
   const references = entry["references"];
   if (references !== undefined && references !== true) throw new Error(`${at} references: not true`);
   const lists = Object.fromEntries(

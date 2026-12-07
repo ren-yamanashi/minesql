@@ -5,6 +5,7 @@ import { pageDrawings } from "../plugins/page-coverage.ts";
 import { relationSlugs } from "../plugins/relation-pages.ts";
 import { specRoot, writeModel } from "../plugins/spec-model.ts";
 import { readTexts, textsDir } from "../plugins/texts-files.ts";
+import { pageTexts } from "../site/pages.ts";
 import { partWays, unshownSection } from "../site/part-coverage.ts";
 import { coverageReport } from "../site/section-coverage.ts";
 
@@ -24,12 +25,12 @@ const owners = new Map(
 );
 const partsOf = (section: CoverageSection) => {
   const owner = owners.get(section.id);
-  const page = owner && sitePages.find((candidate) => candidate.viewId === owner.page);
+  const page = owner && sitePages.find((candidate) => pageTexts(candidate) === owner.page);
   if (!owner || !page) return unshownSection(section);
   return partWays(section, owner.shown, pageDrawings(page, models, texts[owner.page], spec), section.id);
 };
 const pages = Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage]));
-const { groups, uncovered, later, unassigned } = coverageReport(pages, spec, partsOf);
+const { groups, uncovered, laterSections, later, unassigned } = coverageReport(pages, spec, partsOf);
 const inGroup = (id: string) => only === undefined || documentGroup(id.slice(0, id.indexOf("#"))) === only;
 
 const width = Math.max(...groups.map(({ group }) => group.length), "total".length);
@@ -56,6 +57,9 @@ console.log(
 const listed = uncovered.filter(inGroup);
 console.log(`\nSections no page shows (${listed.length}):`);
 for (const id of listed) console.log(`  ${id}`);
+const deferred = laterSections.filter(inGroup);
+if (deferred.length > 0) console.log(`\nSections a page leaves for later (${deferred.length}):`);
+for (const id of deferred) console.log(`  ${id}`);
 
 for (const [title, found] of [
   ["Parts of the shown sections left for later", later],

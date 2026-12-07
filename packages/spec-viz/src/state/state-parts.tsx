@@ -61,13 +61,14 @@ interface LabelProps {
 
 /**
  * The label of a transition, a button while it can be chosen. It breaks only after a `/` between its events, so that
- * the words stay whole.
+ * the words stay whole, except where the drawing breaks an event between its phrases (src/styles/state-parts.css).
  */
 export function TransitionLabel({ transition, reach, name, onChoose }: LabelProps) {
   const parts = transition.label.split(" / ");
   const text = parts.flatMap((part, index) => [
     ...(index > 0 ? [" "] : []),
-    <span className="state-label-part" key={index}>
+    // The browser breaks a Japanese label between phrases only when it knows the language.
+    <span className="state-label-part" lang="ja" key={index}>
       {index < parts.length - 1 ? `${part} /` : part}
     </span>,
   ]);
@@ -106,5 +107,31 @@ export function Terminal({ kind, reach, place }: { kind: "start" | "end"; reach:
     <div className={`state-terminal state-terminal-${kind} state-${reach}`} style={place}>
       <Decor className="state-dot" />
     </div>
+  );
+}
+
+interface BackProps {
+  reach: Reach;
+  /** The rows of the state the transition leaves and of the state before it on the path that it goes back to. */
+  from: number;
+  to: number;
+  label?: React.ReactNode;
+}
+
+/**
+ * A transition back along the path: out of the right of the state it leaves, up beside the path with its label, and
+ * into the right of the state it goes back to.
+ */
+export function BackArrow({ reach, from, to, label }: BackProps) {
+  const tone = `state-arrow state-${reach}`;
+  return (
+    <>
+      <Decor className={`${tone} state-back state-back-out`} style={{ gridRow: from, gridColumn: "arrow / note" }} />
+      <div className={`${tone} state-back-up`} style={{ gridRow: `${to + 1} / ${from}`, gridColumn: "band / span 2" }}>
+        <Decor className="state-line" />
+        {label}
+      </div>
+      <Decor className={`${tone} state-back state-back-in`} style={{ gridRow: to, gridColumn: "arrow / note" }} />
+    </>
   );
 }

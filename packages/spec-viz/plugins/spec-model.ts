@@ -10,10 +10,12 @@ import { applyTexts } from "../c4/texts.ts";
 import { specSections } from "../extract/coverage-sections.ts";
 import { moduleTables } from "../extract/module-tables.ts";
 import { specData } from "../extract/spec-data.ts";
+import { childPages, withChildViews } from "../site/children.ts";
 import { pageLayouts } from "../site/layouts.ts";
-import { type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
+import { pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
+import { moduleDocumentPaths, pageScopes, scopedTables } from "./page-scopes.ts";
 import { relationSlugs, withRelations } from "./relation-pages.ts";
 import { readTexts, textsDir } from "./texts-files.ts";
 
@@ -38,35 +40,36 @@ export async function writeModel(): Promise<SitePage[]> {
   const journeys = Object.fromEntries(
     Object.entries(texts).flatMap(([page, { journey }]) => (journey ? [[page, journey]] : [])),
   );
-  const generated = applyTexts(withJourneys(c4Model(spec), journeys), texts);
+  const children = childPages(spec.modules, texts, moduleDocumentPaths(specRoot, spec.modules));
+  const viewless = children.filter((child) => child.view === undefined).map((child) => child.id);
+  const generated = applyTexts(withChildViews(withJourneys(c4Model(spec), journeys), children), texts, viewless);
   const models = await readModelDiagrams(modelsDir, spec.modules, relationSlugs());
   const { model, pages: relationPages } = await withRelations(generated, spec, specRoot, models);
+  const scopes = pageScopes(spec.modules, children);
   const layouts = new Map(
-    spec.modules.map((module) => [
-      module.slug,
-      pageLayouts(
-        moduleTables(specRoot, module),
-        texts[module.slug]?.layouts,
-        module.slug,
-        texts[module.slug]?.undrawn,
-      ),
+    scopes.map(({ id, module, shows }) => [
+      id,
+      pageLayouts(scopedTables(moduleTables(specRoot, module), shows), texts[id]?.layouts, id, texts[id]?.undrawn),
     ]),
   );
   const sections = specSections(specRoot);
+  const borrow = (id: string) =>
+    [...layouts.values()].flatMap((groups) => groups.flatMap((group) => group.tables)).find((table) => table.id === id);
   const parts = new Map<string, ModulePageParts>();
-  for (const module of spec.modules) {
-    parts.set(module.slug, await modulePageParts(specRoot, module, texts[module.slug], models, sections, model));
+  for (const scope of scopes) {
+    parts.set(scope.id, await modulePageParts(specRoot, scope, texts[scope.id], models, sections, model, borrow));
   }
   mkdirSync(generatedDir, { recursive: true });
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
-  const modulePages = sitePages(spec).map((page) => {
-    const groups = layouts.get(page.viewId) ?? [];
-    const { flows = [], classes = [], references = [] } = parts.get(page.viewId) ?? {};
+  const modulePages = sitePages(spec, children).map((page) => {
+    const groups = layouts.get(pageTexts(page)) ?? [];
+    const { flows = [], classes = [], references = [], chooser } = parts.get(pageTexts(page)) ?? {};
     return {
-      ...withPageTexts(page, texts[page.viewId], flows),
+      ...withPageTexts(page, texts[pageTexts(page)], flows),
       ...(groups.length > 0 ? { layouts: groups } : {}),
       ...(classes.length > 0 ? { classes } : {}),
       ...(references.length > 0 ? { references } : {}),
+      ...(chooser ? { chooser } : {}),
     };
   });
   assertCoverage(modulePages, texts, models, sections);

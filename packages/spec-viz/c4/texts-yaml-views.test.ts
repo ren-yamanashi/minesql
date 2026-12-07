@@ -45,3 +45,16 @@ describe("viewTexts", () => {
     expect(() => viewTexts({ connection_2: "x" }, "v")).toThrow("v connection_2: not a mapping");
   });
 });
+
+describe("stateTexts without a sink", () => {
+  it("reads a state diagram whose states lead back along the path, without a sink", () => {
+    // GIVEN: input(unknown)
+    const value: unknown = { "m/c.md": { title: "キャッシュ", path: ["none", "cached"] } };
+
+    // WHEN
+    const result = stateTexts(value, "s");
+
+    // THEN
+    expect(result).toEqual(value);
+  });
+});

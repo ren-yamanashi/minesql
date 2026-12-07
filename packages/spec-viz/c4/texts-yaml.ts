@@ -2,6 +2,7 @@ import { parse, stringify } from "yaml";
 import type { MainFlowTexts, PageTexts, TableTexts } from "./texts.ts";
 import { coverageTexts } from "./texts-yaml-coverage.ts";
 import { choiceTexts, classTexts, intervalTexts, wordLists } from "./texts-yaml-drawings.ts";
+import { badgeTexts, bandTexts, childTexts, compareTexts, formulaTexts, matrixTexts } from "./texts-yaml-parts.ts";
 import { treeTexts } from "./texts-yaml-trees.ts";
 import { stateTexts, viewTexts } from "./texts-yaml-views.ts";
 import { isRecord, text, textList, textMapping } from "./yaml-values.ts";
@@ -29,6 +30,11 @@ const keys = [
   "scenarios",
   "bands",
   "coverage",
+  "children",
+  "badges",
+  "compare",
+  "matrices",
+  "formulas",
 ];
 
 /**
@@ -46,8 +52,9 @@ export function parseTexts(yaml: string, where: string): PageTexts {
   const unknownKeys = Object.keys(document).filter((key) => !keys.includes(key));
   if (unknownKeys.length > 0) throw new Error(`${where}: unknown keys ${unknownKeys.join(", ")}`);
   const { purpose, titles, journey, mainFlow, layouts, undrawn, flows, sequences, states, views } = document;
-  const { classes, notes, choices, intervals, links, ranges, trees, scenarios, bands, coverage } = document;
+  const { classes, notes, choices, intervals, links, ranges, trees, scenarios, coverage } = document;
   return {
+    ...drawingParts(document, where),
     ...(purpose === undefined ? {} : { purpose: text(purpose, `${where} purpose`) }),
     elements: textMapping(document["elements"], `${where} elements`),
     relations: textMapping(document["relations"], `${where} relations`),
@@ -63,13 +70,24 @@ export function parseTexts(yaml: string, where: string): PageTexts {
     ...(classes === undefined ? {} : { classes: classTexts(classes, `${where} classes`) }),
     ...(notes === undefined ? {} : { notes: wordLists(notes, `${where} notes`) }),
     ...(choices === undefined ? {} : { choices: choiceTexts(choices, `${where} choices`) }),
-    ...(bands === undefined ? {} : { bands: textMapping(bands, `${where} bands`) }),
     ...(intervals === undefined ? {} : { intervals: intervalTexts(intervals, `${where} intervals`) }),
     ...(links === undefined ? {} : { links: textMapping(links, `${where} links`) }),
     ...(ranges === undefined ? {} : { ranges: textMapping(ranges, `${where} ranges`) }),
     ...(trees === undefined ? {} : { trees: treeTexts(trees, `${where} trees`) }),
     ...(scenarios === undefined ? {} : { scenarios: textMapping(scenarios, `${where} scenarios`) }),
     ...(coverage === undefined ? {} : { coverage: coverageTexts(coverage, `${where} coverage`) }),
+  };
+}
+
+function drawingParts(document: Record<string, unknown>, where: string): Partial<PageTexts> {
+  const { children, badges, compare, matrices, bands, formulas } = document;
+  return {
+    ...(children === undefined ? {} : { children: childTexts(children, `${where} children`) }),
+    ...(badges === undefined ? {} : { badges: badgeTexts(badges, `${where} badges`) }),
+    ...(compare === undefined ? {} : { compare: compareTexts(compare, `${where} compare`) }),
+    ...(matrices === undefined ? {} : { matrices: matrixTexts(matrices, `${where} matrices`) }),
+    ...(bands === undefined ? {} : { bands: bandTexts(bands, `${where} bands`) }),
+    ...(formulas === undefined ? {} : { formulas: formulaTexts(formulas, `${where} formulas`) }),
   };
 }
 

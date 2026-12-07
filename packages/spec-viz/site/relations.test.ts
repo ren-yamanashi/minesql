@@ -211,3 +211,25 @@ describe("withRelationPages", () => {
     expect(result.map((page) => page.path)).toEqual(["/", "/protocol", "/connection"]);
   });
 });
+
+describe("withRelationPages with a child page", () => {
+  it("keeps a child page right after its module's page, before the pages of the later rows", () => {
+    // GIVEN: input(SitePage[])
+    const pages: SitePage[] = [
+      { path: "/", viewId: "index", title: "全体像" },
+      { path: "/connection", viewId: "connection", title: "コネクションハンドラー" },
+      { path: "/connection/auth", viewId: "connection_2", title: "認証", parent: "/connection" },
+    ];
+    const entries: ModuleEntry[] = [
+      entry,
+      { name: "コネクションハンドラー", description: "", dir: "002_connection" },
+      { name: "ACL", description: "", dir: "007_acl" },
+    ];
+
+    // WHEN
+    const result = withRelationPages(pages, [{ path: "/acl", viewId: "acl", title: "ACL" }], entries);
+
+    // THEN
+    expect(result.map((page) => page.path)).toEqual(["/", "/connection", "/connection/auth", "/acl"]);
+  });
+});

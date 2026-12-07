@@ -4,7 +4,7 @@ import { diagramHidden, diagramShown, type XYFlow } from "../transition/diagrams
 import { useDiagramAccess } from "../ui/diagram-readouts.ts";
 import { TextAlternative } from "../ui/text-alternative.tsx";
 import { useViewport } from "../viewport/viewport.ts";
-import { nodeRenderers } from "./nodes.tsx";
+import { ChosenElement, nodeRenderers } from "./nodes.tsx";
 import { keepReadable } from "./keep-readable.ts";
 
 const fitPadding = 24;
@@ -19,10 +19,12 @@ interface DiagramProps {
   onOpenRelation?: (source: string, target: string) => void;
   /** The ends of the relations whose lines open a page. */
   relations?: readonly (readonly [string, string])[];
+  /** The elements the reader chooses by clicking them, in place of opening what they open, and the one chosen. */
+  choice?: { elements: string[]; chosen: string; onChoose: (element: string) => void };
 }
 
 /** The diagram of a view, fitted to the card, or from its top at the readable zoom when it does not fit at that zoom. */
-export function Diagram({ viewId, name, onOpen, onOpenRelation, relations = [] }: DiagramProps) {
+export function Diagram({ viewId, name, onOpen, onOpenRelation, relations = [], choice }: DiagramProps) {
   const xyflow = useRef<XYFlow | null>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const stopReadable = useRef<(() => void) | null>(null);
@@ -43,7 +45,7 @@ export function Diagram({ viewId, name, onOpen, onOpenRelation, relations = [] }
   );
   if (!isLikeC4ViewId(viewId)) return null;
   return (
-    <>
+    <ChosenElement value={choice?.chosen}>
       <TextAlternative groups={access.text} />
       <div className="diagram-canvas" ref={canvas}>
         {/* A new diagram for each view: changing the view of a diagram would play LikeC4's own zoom between the views,
@@ -66,7 +68,8 @@ export function Diagram({ viewId, name, onOpen, onOpenRelation, relations = [] }
             diagramShown(viewId, flow);
           }}
           onNodeClick={(node) => {
-            if (node.navigateTo) onOpen(node.navigateTo);
+            if (choice?.elements.includes(node.id)) choice.onChoose(node.id);
+            else if (node.navigateTo) onOpen(node.navigateTo);
           }}
           onEdgeClick={(edge) => onOpenRelation?.(edge.source, edge.target)}
           showNavigationButtons={false}
@@ -79,6 +82,6 @@ export function Diagram({ viewId, name, onOpen, onOpenRelation, relations = [] }
           fitViewPadding={fitPadding}
         />
       </div>
-    </>
+    </ChosenElement>
   );
 }

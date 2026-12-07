@@ -1,13 +1,19 @@
 import pages from "virtual:spec-pages";
 import { type CSSProperties, useState } from "react";
 import texts from "virtual:ui-texts";
+import { pageHeldDrawings } from "../site/compare.ts";
 import { fill } from "../site/ui-texts.ts";
+import { ChosenDiagram } from "./compare/chosen-diagram.tsx";
+import { PageDiagramsContext } from "./compare/page-diagrams.tsx";
 import { Diagram } from "./diagram/diagram.tsx";
 import { MoreDiagrams } from "./diagram/more-diagrams.tsx";
+import { pageDrawings } from "./flow/group-drawings.tsx";
 import { ProcessFlows } from "./flow/process-flows.tsx";
 import { JoinProvider } from "./join/join-context.tsx";
 import { ByteLayouts } from "./layout/byte-layouts.tsx";
+import { PageHead } from "./page-head.tsx";
 import { PageText } from "./page-text.tsx";
+import { ReferencePages } from "./references/reference-pages.tsx";
 import { References } from "./references/references.tsx";
 import { RelationPage } from "./relation/relation-page.tsx";
 import { SchemeButton } from "./scheme/scheme-button.tsx";
@@ -15,7 +21,7 @@ import { Sidebar, sidebarId } from "./sidebar.tsx";
 import { changePage } from "./transition/zoom.ts";
 import { DrawerToggle } from "./ui/drawer.tsx";
 import { Figure } from "./ui/figure.tsx";
-import { PageLink, PageTitle, SkipLink } from "./ui/frame.tsx";
+import { PageLink, SkipLink } from "./ui/frame.tsx";
 import { Tooltip } from "./ui/tooltip.tsx";
 import { type ChangePath, usePath } from "./use-path.ts";
 
@@ -46,6 +52,12 @@ export function App() {
   };
   const accent = { "--accent": page.color ?? "var(--overview-accent)" } as CSSProperties;
   const name = fill(texts.chrome.diagram, { title: page.title });
+  const tables = (page.layouts ?? []).flatMap((group) => group.tables);
+  const held = {
+    held: new Set(pageHeldDrawings(page)),
+    drawings: pageDrawings([...(page.mainFlow ? [page.mainFlow.group] : []), ...(page.flows ?? [])], tables),
+  };
+  const diagrams = { diagrams: page.moreDiagrams ?? [], classes: page.classes ?? [], onOpen: open };
   return (
     <div className="site">
       <SkipLink />
@@ -73,23 +85,26 @@ export function App() {
         onClose={() => setSidebarOpen(false)}
       />
       <main className="page" style={accent}>
-        <div className="page-head">
-          {page.path !== "/" && (
-            <PageLink className="breadcrumb" path="/" navigate={navigate}>
-              {texts.chrome.overview}
-            </PageLink>
-          )}
-          <PageTitle className="page-title" title={page.title}>
-            {page.title}
-          </PageTitle>
-          <div className="page-head-text">
-            <p className="diagram-hint">{page.relation?.hint ?? texts.chrome.overviewHint}</p>
-          </div>
-        </div>
+        <PageHead page={page} navigate={navigate} />
         {page.purpose && <p className="page-purpose">{page.purpose}</p>}
-        {page.relation ? (
+        {page.relation && (
           <RelationPage key={page.path} relation={page.relation} onOpenOverview={() => navigate("/")} />
-        ) : (
+        )}
+        {page.chooser && (
+          <PageDiagramsContext value={diagrams}>
+            <ChosenDiagram
+              key={`${page.path} chooser`}
+              viewId={page.viewId}
+              name={name}
+              chooser={page.chooser}
+              onOpen={open}
+              onOpenRelation={openRelation}
+              relations={relations}
+              drawings={held.drawings}
+            />
+          </PageDiagramsContext>
+        )}
+        {!page.relation && !page.chooser && !page.withoutDiagram && (
           <Figure className="diagram-card" name={name}>
             <Diagram
               viewId={page.viewId}
@@ -102,19 +117,29 @@ export function App() {
         )}
         {(page.moreDiagrams || page.classes) && (
           <MoreDiagrams
-            diagrams={page.moreDiagrams ?? []}
-            classes={page.classes ?? []}
+            diagrams={(page.moreDiagrams ?? []).filter((diagram) => !held.held.has(diagram.viewId))}
+            classes={(page.classes ?? []).filter((diagram) => !held.held.has(diagram.id))}
             first={page.viewId}
             onOpen={open}
           />
         )}
         {(page.flows || page.mainFlow) && (
           <JoinProvider key={page.path} joins={(page.flows ?? []).flatMap((group) => group.joins ?? [])}>
-            <ProcessFlows groups={page.flows ?? []} main={page.mainFlow} layouts={page.layouts ?? []} />
+            <PageDiagramsContext value={diagrams}>
+              <ProcessFlows
+                groups={page.flows ?? []}
+                main={page.mainFlow}
+                layouts={page.layouts ?? []}
+                links={page.childLinks ?? []}
+                navigate={navigate}
+                held={held}
+              />
+            </PageDiagramsContext>
           </JoinProvider>
         )}
         {page.layouts && <ByteLayouts groups={page.layouts} />}
         <PageText path={page.path} />
+        {page.referenceLinks && <ReferencePages links={page.referenceLinks} navigate={navigate} />}
         {page.references && <References lists={page.references} />}
       </main>
       <Tooltip />

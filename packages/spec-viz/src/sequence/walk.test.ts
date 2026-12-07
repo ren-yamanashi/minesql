@@ -222,6 +222,32 @@ describe("statesAfter", () => {
     // THEN
     expect(result).toEqual(new Map([["S", "未開始"]]));
   });
+
+  it("returns the last badge put on a participant, whether it sends the message or not", () => {
+    // GIVEN: input(Visit[])
+    const visits: Visit[] = [
+      { step: { ...message("切り替える"), badges: [{ participant: "I", badge: "システム" }] }, frames: [] },
+      { step: message("検索する"), frames: [] },
+      { step: { ...message("戻す"), badges: [{ participant: "I", badge: "アカウント" }] }, frames: [] },
+    ];
+
+    // WHEN
+    const result = statesAfter(visits);
+
+    // THEN
+    expect(result).toEqual(new Map([["I", "アカウント"]]));
+  });
+
+  it("returns no state for a participant before the first badge put on it", () => {
+    // GIVEN: input(Visit[])
+    const visits: Visit[] = [{ step: message("検索する"), frames: [] }];
+
+    // WHEN
+    const result = statesAfter(visits);
+
+    // THEN
+    expect(result).toEqual(new Map());
+  });
 });
 
 describe("seekTo", () => {

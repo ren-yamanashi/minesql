@@ -26,9 +26,10 @@ function draws({ id, kind }: { id: string; kind: DrawingKind }, part: SectionPar
 export function partWays(section: CoverageSection, shown: SectionCoverage, page: PageDrawings, at: string): PartWays {
   const parts = sectionParts(section);
   const errors: string[] = [];
+  if (shown.later === true) return { shown: [], later: parts, unassigned: [], errors };
   const named = (key: "read" | "later") =>
     new Set(
-      (shown[key] ?? []).flatMap((words) => {
+      (shown[key] === true ? [] : (shown[key] ?? [])).flatMap((words) => {
         const part = partNamed(parts, words);
         if (!part) errors.push(`${at} ${key}: no one part starts with ${words}`);
         return part ? [part] : [];

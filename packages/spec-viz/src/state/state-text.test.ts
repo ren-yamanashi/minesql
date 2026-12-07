@@ -79,3 +79,26 @@ describe("stateText", () => {
     expect(result[0]?.items.map((item) => item.key)).toEqual(["a", "b", "closed"]);
   });
 });
+
+describe("stateText of a diagram without a sink", () => {
+  it("reads the states of the path only, and no note", () => {
+    // GIVEN
+    const back: StateTransition = { id: "edge9", from: "b", to: "a", label: "削除" };
+    const { sink: _sink, note: _note, ...rest } = diagram;
+    const sinkless: PageStateDiagram = {
+      ...rest,
+      transitions: [...transitions, back],
+      rows: [
+        { state: "a", into: transitions[0] as StateTransition },
+        { state: "b", into: transitions[1] as StateTransition, back },
+      ],
+    };
+
+    // WHEN
+    const result = stateText(sinkless, (state) => state, words);
+
+    // THEN
+    expect(result[0]?.items.map((item) => item.key)).toEqual(["a", "b"]);
+    expect(result[2]?.items).toEqual([]);
+  });
+});

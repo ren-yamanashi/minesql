@@ -158,3 +158,23 @@
   font-size: 0.8125rem;
   line-height: 1.7;
 }
+
+/* The link to the child page the diagram above leads to, framed in the module's color like a choice of where to go. */
+.child-link {
+  margin: 0.75rem 0 0;
+}
+
+.child-link a {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border: 0.0625rem solid var(--accent-edge);
+  border-radius: 0.5rem;
+  background: var(--glass-strong);
+  color: var(--text);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.child-link a:hover {
+  background: var(--accent-tint-16);
+}

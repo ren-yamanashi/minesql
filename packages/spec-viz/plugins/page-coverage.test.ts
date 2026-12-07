@@ -126,3 +126,85 @@ describe("pageCoverageErrors", () => {
     expect(result).toEqual(["m drawings: m/s.md names more than one drawing", "m notes: m/x.md is not drawn"]);
   });
 });
+
+describe("pageCoverageErrors with child pages", () => {
+  it("finds a child page linked to after a drawing that is not one of the page's flows", () => {
+    // GIVEN
+    const linked: SitePage = {
+      ...page,
+      childLinks: [
+        { after: "m/s.md", path: "/m/a", title: "A" },
+        { after: "m/z.md", path: "/m/b", title: "B" },
+      ],
+    };
+
+    // WHEN
+    const result = pageCoverageErrors(linked, texts, [], spec);
+
+    // THEN
+    expect(result).toEqual(["m children: m/z.md is not a drawing of the page's flows"]);
+  });
+});
+
+describe("pageDrawings of the detail drawings", () => {
+  it("collects matrices and bands as tables and formulas, and the texts of their marks, formulas and columns", () => {
+    // GIVEN
+    const compare = {
+      id: "m/a.md#サーバー (compare)",
+      section: "m/a.md#サーバー",
+      at: 0,
+      columns: ["前", "後"] as [string, string],
+      rows: [{ left: [{ kind: "table" as const, id: "m/a.md#表", header: [], rows: [] }], right: [] }],
+      texts: ["前", "a"],
+    };
+    const detailed: SitePage = {
+      path: "/m/a",
+      viewId: "m_2",
+      title: "A",
+      texts: "m/a",
+      flows: [
+        {
+          flows: [],
+          matrices: [
+            {
+              id: "m/x.md",
+              title: "",
+              at: 0,
+              heads: [],
+              groups: [],
+              rows: [{ heads: [], values: [], mark: ["`A`: 使わない", "受け付ける"] }],
+            },
+          ],
+          byteBands: [{ id: "x/c.md#1", at: 0, table: { id: "x/c.md#1", title: "", fields: [] } }],
+          formulas: [
+            {
+              id: "m/a.md#流れ (formula)",
+              title: "",
+              at: 0,
+              item: "`M`: 応答",
+              formulas: [
+                { name: "a", pieces: [] },
+                { name: "b", pieces: [] },
+              ],
+            },
+          ],
+          compares: [compare],
+        },
+      ],
+      chooser: { options: [{ element: "s", title: "S", compare: { ...compare, texts: ["後", "b"] } }] },
+    };
+
+    // WHEN
+    const result = pageDrawings(detailed, [], { elements: {}, relations: {} }, spec);
+
+    // THEN
+    expect([...result.drawn]).toEqual([
+      ["m_2", "view"],
+      ["m/x.md", "table"],
+      ["x/c.md#1", "table"],
+      ["m/a.md#流れ (formula)", "formula"],
+      ["m/a.md#表", "table"],
+    ]);
+    expect([...result.texts]).toEqual(["`A`: 使わない", "受け付ける", "`M`: 応答", "前", "a", "後", "b"]);
+  });
+});

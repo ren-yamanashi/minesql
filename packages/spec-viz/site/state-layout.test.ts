@@ -26,7 +26,7 @@ describe("stateLayout", () => {
     const expected: StateLayout = {
       rows: [
         { state: "a", into: start, toSink: aToSink },
-        { state: "b", into: next, loop, toSink: bToSink },
+        { state: "b", into: next, loops: [loop], toSink: bToSink },
       ],
       sink: "z",
       tail: [{ state: "closed", into: after }],
@@ -86,5 +86,60 @@ describe("stateLayout", () => {
         "the note on a is not placed",
       ],
     });
+  });
+});
+
+describe("stateLayout without a sink", () => {
+  const empty = edge("f0", "S", "none", "起動");
+  const missed = edge("f1", "none", "none", "照合 (失敗する)");
+  const filled = edge("f2", "none", "cached", "登録");
+  const kept = edge("f3", "cached", "cached", "照合");
+  const cleared = edge("f4", "cached", "none", "削除");
+  const replaced = edge("f5", "cached", "cached", "置き換え");
+  const cache: StateDiagram = {
+    states: ["none", "cached"],
+    start: "S",
+    transitions: [empty, missed, filled, kept, cleared, replaced],
+    notes: [],
+  };
+
+  it("lays the path out as rows with their loops in the diagram's order and the transition back to a state before them", () => {
+    // WHEN
+    const result = stateLayout(cache, { path: ["none", "cached"] });
+
+    // THEN
+    expect(result).toEqual({
+      rows: [
+        { state: "none", into: empty, loops: [missed] },
+        { state: "cached", into: filled, loops: [kept, replaced], back: cleared },
+      ],
+      tail: [],
+    } satisfies StateLayout);
+  });
+
+  it("returns why it cannot when a transition goes forward past the next state or a note has no sink to be on", () => {
+    // GIVEN: input(StateDiagram)
+    const skipping: StateDiagram = {
+      states: ["a", "b", "c"],
+      start: "S",
+      transitions: [edge("g0", "S", "a"), edge("g1", "a", "b"), edge("g2", "b", "c"), edge("g3", "a", "c")],
+      notes: [{ state: "a", text: "注" }],
+    };
+
+    // WHEN
+    const result = stateLayout(skipping, { path: ["a", "b", "c"] });
+
+    // THEN
+    expect(result).toEqual({
+      errors: ["the transition from a to c is not placed", "the note on a is not placed"],
+    });
+  });
+
+  it("does not place a transition back along the path in a diagram with a sink, where the sink's band takes its place", () => {
+    // WHEN
+    const result = stateLayout({ ...cache, states: ["none", "cached", "z"] }, { path: ["none", "cached"], sink: "z" });
+
+    // THEN
+    expect(result).toEqual({ errors: ["the transition from cached to none is not placed"] });
   });
 });

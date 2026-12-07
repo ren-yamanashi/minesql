@@ -97,6 +97,24 @@ describe("partWays", () => {
   });
 });
 
+describe("partWays of a section left for later as a whole", () => {
+  it("leaves every part of the section for later, those the page shows included", () => {
+    // WHEN
+    const result = section ? partWays(section, { later: true }, page, "at") : undefined;
+
+    // THEN
+    expect(result?.later.map((part) => part.text)).toEqual([
+      "全体像",
+      "a: x",
+      "b: y",
+      "c: z",
+      "m/a.md#流れ",
+      "m/a.md#流れ",
+    ]);
+    expect(result).toMatchObject({ shown: [], unassigned: [], errors: [] });
+  });
+});
+
 describe("unassignedErrors", () => {
   it("gives an error for each part not assigned, with the id of a table and the first 40 characters of a text", () => {
     // GIVEN

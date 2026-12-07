@@ -4,42 +4,43 @@ import { type CoverageSection, coverageSections } from "./coverage-sections.ts";
 import { parseDrawnFlowchart } from "./flowchart.ts";
 import { documentTitle } from "./markdown.ts";
 import type { ModelDiagram } from "./models.ts";
-import { partLine } from "./part-line.ts";
 import type { FlowGroup } from "./process-flows.ts";
-import { moduleDocuments, storageDir } from "./spec-data.ts";
+import { partStarting } from "./part-lines.ts";
+import { type DocumentGroup, documentGroups } from "./document-groups.ts";
 import { parseSequenceDiagram } from "./sequence-diagram.ts";
 import { parseStateDiagram } from "./state-diagram.ts";
 import { stateMeanings } from "./states.ts";
 import type { ModuleSpec } from "./types.ts";
 
 /**
- * The module's flow groups with its mermaid models that are not class diagrams or trees added, each placed at the
- * heading of the first section it is drawn from (or at the part of that section its `at` names), as the diagrams of
- * the documents are placed at their lines. The meanings of a state diagram's states are read from its sections. Lists
- * why a model cannot be added: a section the module's documents do not have, words of `at` that name no one part, or
- * a diagram mermaid cannot read.
+ * The module's flow groups with its models that are sequence diagrams, flowcharts (not trees) and state diagrams
+ * added, each placed in the group
+ * of the document of the first section it is drawn from (see documentGroups; `extra` as there), at that section's
+ * heading (or at its part the model's `at` names), as the diagrams of the documents are placed at their lines. The
+ * meanings of a state diagram's states are read from its sections, and its states are named by the model where the
+ * sections name none. Lists why a model cannot be added: a section the module's documents do not have, words of `at`
+ * that name no one part, or a diagram mermaid cannot read.
  */
 export async function withModelFlows(
   groups: FlowGroup[],
   models: ModelDiagram[],
   specRoot: string,
   module: ModuleSpec,
+  extra: string[] = [],
 ): Promise<{ groups: FlowGroup[]; errors: string[] }> {
-  const dir = module.entry.dir;
   const own = models.filter(
-    (model) =>
-      model.module === module.slug &&
-      !["classDiagram", "links", "ranges", "joins", "tree", "scenario", "band"].includes(model.kind),
+    (model) => model.module === module.slug && ["sequenceDiagram", "flowchart", "stateDiagram"].includes(model.kind),
   );
   if (own.length === 0) return { groups, errors: [] };
-  // The storage engine's flow groups are its parts', which a model is not placed in.
-  if (!dir || dir === storageDir) return { groups, errors: own.map((model) => `models/${model.id}: not placed`) };
-  const documents = documentLines(specRoot, dir);
+  const listed = documentGroups(specRoot, module, extra);
+  const documents = documentLines(specRoot, listed);
   const errors: string[] = [];
-  const found = groups.find((candidate) => candidate.part === undefined);
-  const group: FlowGroup = found
-    ? { ...found, flows: [...found.flows], sequences: [...found.sequences], states: [...found.states] }
-    : emptyGroup();
+  const filled = listed.map(({ part }): FlowGroup => {
+    const found = groups.find((candidate) => candidate.part === part);
+    return found
+      ? { ...found, flows: [...found.flows], sequences: [...found.sequences], states: [...found.states] }
+      : { ...emptyGroup(), ...(part === undefined ? {} : { part }) };
+  });
   for (const model of own) {
     const sections = model.from.map((id) => {
       const document = documents.find((candidate) => id.startsWith(`${candidate.document}#`));
@@ -51,13 +52,14 @@ export async function withModelFlows(
       errors.push(...missing.map((id) => `models/${model.id}: ${id} is not a section of the module's documents`));
       continue;
     }
-    const [first] = sections;
-    const line = model.at === undefined || !first ? first?.line : partLine(first, model.at);
-    if (line === undefined) {
-      errors.push(`models/${model.id}: no one item or paragraph of ${model.from[0] ?? ""} starts with ${model.at}`);
+    const placed = modelLine(model, sections[0], documents);
+    if (typeof placed === "string") {
+      errors.push(placed);
       continue;
     }
-    const at = (first?.at ?? 0) - (first?.line ?? 0) + line;
+    const at = placed;
+    const part = documents.find((document) => document.document === sections[0]?.document)?.part;
+    const group = filled.find((candidate) => candidate.part === part) ?? emptyGroup();
     try {
       if (model.kind === "sequenceDiagram") {
         group.sequences.push({ id: model.id, at, diagram: await parseSequenceDiagram(model.source) });
@@ -69,34 +71,72 @@ export async function withModelFlows(
       } else {
         const diagram = await parseStateDiagram(model.source);
         const nodes = sections.flatMap((section) => section?.nodes ?? []);
-        group.states.push({ id: model.id, at, diagram, meanings: stateMeanings(nodes, diagram.states), lists: [] });
+        const read = stateMeanings(nodes, diagram.states);
+        const names = Object.entries(model.states ?? {});
+        errors.push(
+          ...names
+            .filter(([state]) => !diagram.states.includes(state))
+            .map(([state]) => `models/${model.id}: ${state} is not a state of the diagram`),
+        );
+        const named = names
+          .filter(([state]) => !read.some((meaning) => meaning.state === state))
+          .map(([state, name]) => ({ state, name, description: "", details: [] }));
+        const meanings = [...read, ...named];
+        group.states.push({ id: model.id, at, diagram, meanings, lists: [] });
       }
     } catch (error) {
       errors.push(`models/${model.id}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
-  return { groups: found ? groups.map((candidate) => (candidate === found ? group : candidate)) : [group], errors };
+  const drawn = (group: FlowGroup) =>
+    [group.flows, group.unread, group.sequences, group.unreadSequences, group.states, group.unreadStates].some(
+      (found) => found.length > 0,
+    );
+  return { groups: filled.filter(drawn), errors };
 }
 
-/** A document of a module with its sections, after `offset` lines of the module's documents before it. */
+/**
+ * The line a model is placed at among the module's documents (see withModelFlows), or why it cannot be placed: its
+ * first section's heading, or the part of that section the model's `at` names.
+ */
+export function modelLine(
+  model: Pick<ModelDiagram, "id" | "at">,
+  section: (CoverageSection & { at: number }) | undefined,
+  documents: DocumentLines[],
+): number | string {
+  if (!section) return `models/${model.id}: drawn from no section`;
+  if (model.at === undefined) return section.at;
+  const part = partStarting(section, model.at);
+  if (!part) return `models/${model.id}: no one item or paragraph of ${section.id} starts with ${model.at}`;
+  const offset = documents.find((document) => document.document === section.document)?.offset ?? 0;
+  return offset + part.line;
+}
+
+/**
+ * A document of a module with its sections, after `offset` lines of the documents before it in its flow group (`part`:
+ * the storage engine's part, none for another module).
+ */
 export interface DocumentLines {
   document: string;
   /** The title (`#`) of the document. */
   title: string;
   offset: number;
   sections: CoverageSection[];
+  part?: string;
 }
 
-/** The module's documents in the order its flow groups read them, each with the lines of those before it. */
-export function documentLines(specRoot: string, dir: string): DocumentLines[] {
-  let offset = 0;
-  return moduleDocuments(join(specRoot, dir)).map((file) => {
-    const document = `${dir}/${file}`;
-    const markdown = readFileSync(join(specRoot, document), "utf8");
-    const title = documentTitle(markdown) ?? document;
-    const read = { document, title, offset, sections: coverageSections(markdown, document).sections };
-    offset += markdown.split("\n").length;
-    return read;
+/** The documents of the module's flow groups (see documentGroups) in order, each with the lines of those before it. */
+export function documentLines(specRoot: string, groups: DocumentGroup[]): DocumentLines[] {
+  return groups.flatMap(({ part, documents }) => {
+    let offset = 0;
+    return documents.map((document) => {
+      const markdown = readFileSync(join(specRoot, document), "utf8");
+      const title = documentTitle(markdown) ?? document;
+      const sections = coverageSections(markdown, document).sections;
+      const read = { document, title, offset, sections, ...(part === undefined ? {} : { part }) };
+      offset += markdown.split("\n").length;
+      return read;
+    });
   });
 }
 

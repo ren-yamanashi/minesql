@@ -67,6 +67,18 @@
   white-space: nowrap;
 }
 
+/*
+ * In a diagram with a state that has several transitions into itself stacked in its column, the labels of those
+ * transitions, and the label of the transition back, have no more than the width of their column
+ * (src/styles/states.css): an event that fits stays on one line as above, and one longer breaks between its phrases.
+ */
+.state-map-stacked .state-loop .state-label-part,
+.state-back-up .state-label-part {
+  display: inline-block;
+  white-space: normal;
+  word-break: auto-phrase;
+}
+
 .state-label.state-visited {
   color: var(--text-secondary);
 }

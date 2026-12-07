@@ -145,6 +145,14 @@ describe("diagramNotes", () => {
     });
   });
 
+  it("takes the items of the sections given for a drawing drawn from none of its own (a byte table of another page)", () => {
+    // WHEN
+    const result = diagramNotes({ "x/b.md#1": ["待ち時間"] }, [], spec, "m", { "x/b.md#1": ["m/a.md#流れ"] });
+
+    // THEN
+    expect(result).toEqual({ "x/b.md#1": [{ text: "待ち時間の上限は小さい方", children: [] }] });
+  });
+
   it("puts a nested item below the item it is nested in when both are shown", () => {
     // WHEN
     const result = diagramNotes({ "m/a.md#サーバー (Server)": ["接続を受け入れる", "この接続"] }, [], spec, "m");
