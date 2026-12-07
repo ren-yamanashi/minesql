@@ -20,6 +20,7 @@ import { References } from "./references/references.tsx";
 import { RelationPage } from "./relation/relation-page.tsx";
 import { SchemeButton } from "./scheme/scheme-button.tsx";
 import { Sidebar, sidebarId } from "./sidebar.tsx";
+import { SupportTables } from "./support/support-tables.tsx";
 import { changePage } from "./transition/zoom.ts";
 import { DrawerToggle } from "./ui/drawer.tsx";
 import { Figure } from "./ui/figure.tsx";
@@ -159,6 +160,9 @@ export function App() {
           )}
           {page.referenceLinks && <ReferencePages links={page.referenceLinks} navigate={navigate} />}
           {page.references && <References lists={page.references} />}
+          {page.support && (
+            <SupportTables key={`${page.path} support`} support={page.support} path={page.path} navigate={navigate} />
+          )}
         </OpenOnPageContext>
       </main>
       <Tooltip />

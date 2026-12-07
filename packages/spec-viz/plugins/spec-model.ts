@@ -12,10 +12,12 @@ import { specSections } from "../extract/coverage-sections.ts";
 import { moduleTables } from "../extract/module-tables.ts";
 import { moduleTableId } from "../extract/overview.ts";
 import { specData } from "../extract/spec-data.ts";
+import { othersHeading, readSupportTables } from "../extract/support-tables.ts";
 import { childPages, withChildViews } from "../site/children.ts";
 import { pageLayouts, withTablePages } from "../site/layouts.ts";
 import { pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
+import { withSupport } from "../site/support.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
 import { documentPages } from "./page-claims.ts";
 import { moduleDocumentPaths, pageScopes, scopedTables, withoutParts } from "./page-scopes.ts";
@@ -26,6 +28,10 @@ const here = fileURLToPath(new URL(".", import.meta.url));
 export const specRoot = resolve(here, "../../../docs/specification");
 /** The LikeC4 workspace: the model generated from the specification. */
 export const generatedDir = resolve(here, "../.generated");
+/** The tables of support of MySQL's features, one file for each directory of the specification (`<directory>.md`). */
+export const supportDir = resolve(here, "../support");
+
+const supportWords = { path: "/support", title: "MySQL への対応", othersHeading };
 
 /** The width / height of the diagram's card on a 1440 x 900 screen (src/styles/page.css). */
 const cardAspect = 1158 / 760;
@@ -36,7 +42,8 @@ const resolvedId = `\0${moduleId}`;
 /**
  * Reads the specification and the diagrams' texts, writes the C4 model as LikeC4 DSL to the workspace, and returns the
  * site's pages with their byte tables and flowcharts, and the pages of the relations, then the pages of the documents
- * no module's directory holds. Warns of the flowcharts that mermaid cannot read (not drawn).
+ * no module's directory holds, then the page of support (each module's table of support also at the end of its page).
+ * Warns of the flowcharts that mermaid cannot read (not drawn).
  */
 export async function writeModel(): Promise<SitePage[]> {
   const spec = await specData(specRoot);
@@ -106,7 +113,8 @@ export async function writeModel(): Promise<SitePage[]> {
   const first = modulePages.findIndex((page) => page.across);
   const acrossPages = first === -1 ? [] : modulePages.slice(first);
   const inModules = first === -1 ? modulePages : modulePages.slice(0, first);
-  return withTablePages([...withRelationPages(inModules, relationPages, spec.entries), ...acrossPages]);
+  const pages = withTablePages([...withRelationPages(inModules, relationPages, spec.entries), ...acrossPages]);
+  return withSupport(pages, modules, readSupportTables(supportDir, specRoot), supportWords);
 }
 
 /**
@@ -119,9 +127,9 @@ export function specModelPlugin(pages: SitePage[]): Plugin {
     resolveId: (id) => (id === moduleId ? resolvedId : undefined),
     load: (id) => (id === resolvedId ? `export default ${JSON.stringify(pages)};` : undefined),
     configureServer(server) {
-      server.watcher.add([specRoot, textsDir, modelsDir]);
+      server.watcher.add([specRoot, textsDir, modelsDir, supportDir]);
       server.watcher.on("change", (file) => {
-        const markdown = (file.startsWith(specRoot) || file.startsWith(modelsDir)) && file.endsWith(".md");
+        const markdown = [specRoot, modelsDir, supportDir].some((dir) => file.startsWith(dir)) && file.endsWith(".md");
         const source = markdown || file.startsWith(textsDir);
         // Vite restarts the server when the code the config imports changes (this plugin and the code it reads), but
         // keeps the server with the code as it was when that restart fails (the texts do not match the specification

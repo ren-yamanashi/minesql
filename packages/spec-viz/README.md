@@ -368,6 +368,27 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - The build fails when a directory has no document, or such a page takes the path of a module or of another page.
 
+### Tables of support of MySQL's features
+
+- Which features of MySQL MineSQL has is kept in `support/<directory>.md`, one file for each directory of the specification (`003_dispatcher.md`, `errors.md`), under two sections. The place of the files is one constant (`supportDir` in `plugins/spec-model.ts`).
+  - `## 対応表`: a nested bullet list of three levels at most, a feature with its mark on each line. A row with rows below it is ○ when they are all ○, × when they are all ×, and 一部 otherwise.
+  - `## ○/× で表せないもの` (optional): a flat bullet list of the features no mark tells.
+
+  ```md
+  ## 対応表
+
+  - 一部 管理コマンド: SQL を使わずにサーバーの機能を呼ぶコマンド (出どころ: docs/specification/003_dispatcher/command_dispatcher.md:154)
+    - ○ `ping`: 接続の生存確認 (出どころ: docs/specification/003_dispatcher/command_dispatcher.md:154)
+
+  ## ○/× で表せないもの
+
+  - `list_clients` の対象: 常に同じアカウントの接続だけ (出どころ: docs/specification/003_dispatcher/command_dispatcher.md:155)
+  ```
+
+- The page `/support`, listed with the pages across the specification, shows every table under the name of its module, which links to the module's page. A module's page (`/storage` for the storage engine, not the pages of its parts) shows its own table at its end, with a link to `/support`. Each heading tells how many rows, at every level, have each mark.
+- A table shows the rows of the first level, each its mark and its name. Choosing a row opens its description, its source and the rows of the level below it, which open the same way; choosing it again closes it. A mark is told by its sign (○, × or 一部) as well as by its tint.
+- The build fails, listing every error, when a line is not of this form (a row without a mark, an item without a source, a row of a fourth level), a source is no file of the specification or is past the end of its file, a mark does not match the rows below it (or 一部 is on a row without them), or a file is named after a directory of no page.
+
 ### Tables and sections shown as written
 
 - `tables` in `texts/` shows tables of the page's documents as written, each under the heading of its section, under one title with a box above them: the words typed in it keep the rows that hold them all (a letter of another width or case counts as the same letter). A table is named by its id (`<section id>`, `<section id> 2` for the second table of a section); the drawing is placed at its first table and takes that table's id.

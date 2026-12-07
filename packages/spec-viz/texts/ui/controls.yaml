@@ -6,8 +6,9 @@
 # rows the reader keeps by words, the classes of the
 # class diagrams, the interval diagrams, the drawings of links, the list of references and of the pages of the
 # reference documents, the claims of the logical model with their sources and their filter, the scenarios played
-# step by step, the band diagrams of models/, the elements the reader chooses to see their sections side by side, and
-# the matrices. `{name}` is replaced with a value.
+# step by step, the band diagrams of models/, the elements the reader chooses to see their sections side by side, the
+# matrices, and the tables of support of MySQL's features, whose rows the reader opens. `{name}` is replaced with a
+# value.
 playback:
   play: ▶ Play
   replay: ▶ Replay
@@ -222,3 +223,13 @@ compare:
 matrix:
   hint: Hover over or focus ※ to see the specification of the row.
   mark: "The specification of {row}"
+support:
+  hint: Select a row to see its description, the line of the specification it comes from, and the rows below it. Select it again to close.
+  legend: "○ MineSQL has the feature, × it does not, 一部 it has some of the rows below."
+  counts: "○ {yes} / × {no} / 一部 {part}"
+  mark: MineSQL
+  feature: Feature of MySQL
+  yes: has it
+  no: does not have it
+  part: has some of it
+  source: "Source:"

@@ -11,6 +11,7 @@ import type { PageClassDiagram } from "./models.ts";
 import type { PageReferences } from "./references.ts";
 import type { RelationShown } from "./relation-split.ts";
 import type { RelationContent } from "./relations.ts";
+import type { PageSupport } from "./support.ts";
 
 /** A page of the site: the overview, a module with its diagram, or a relation of the overview with its specification. */
 export interface SitePage {
@@ -60,6 +61,8 @@ export interface SitePage {
   across?: true;
   /** The tables of the specification the page's diagram draws a row of as each of its elements, by their ids. */
   drawnTables?: string[];
+  /** The tables of support of MySQL's features the page shows: its module's, or every module's on the page of support. */
+  support?: PageSupport;
 }
 
 export const overviewPage: SitePage = { path: "/", viewId: "index", title: "Overview" };
