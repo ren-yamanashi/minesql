@@ -1,0 +1,60 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vite-plus/test";
+import { coverageSections } from "../extract/coverage-sections.ts";
+import type { ModuleSpec } from "../extract/types.ts";
+import type { SitePage } from "../site/pages.ts";
+import { assertCoverage, readModelDiagrams } from "./module-pages.ts";
+
+const fence = (source: string) => ["```mermaid", source, "```"].join("\n");
+const model = (source: string) => ["---", "from:", "  - m/a.md#流れ", "---", "", fence(source)].join("\n");
+const modules = [{ slug: "conn" }] as ModuleSpec[];
+
+describe("readModelDiagrams", () => {
+  it("reads the classes of the class diagrams", async () => {
+    // GIVEN
+    const dir = mkdtempSync(join(tmpdir(), "models-"));
+    mkdirSync(join(dir, "conn"));
+    writeFileSync(join(dir, "conn", "c.md"), model("classDiagram\n  class A\n  class B"));
+
+    // WHEN
+    const result = await readModelDiagrams(dir, modules);
+
+    // THEN
+    expect(result.map(({ id, classes }) => [id, classes])).toEqual([["conn/c.md", ["A", "B"]]]);
+  });
+
+  it("throws for a model of no module's page", async () => {
+    // GIVEN
+    const dir = mkdtempSync(join(tmpdir(), "models-"));
+    mkdirSync(join(dir, "other"));
+    writeFileSync(join(dir, "other", "c.md"), model("graph LR\n  a --> b"));
+
+    // WHEN
+    // THEN
+    await expect(readModelDiagrams(dir, modules)).rejects.toThrow("models/other/c.md: other is not a module's page");
+  });
+});
+
+describe("assertCoverage", () => {
+  it("throws for notes of a diagram the page does not draw, and for a section of a finished document no page shows", () => {
+    // GIVEN
+    const spec = new Map([["m/a.md", coverageSections("## 流れ\n\n- x\n\n## 規則\n\n- y\n", "m/a.md")]]);
+    const page: SitePage = { path: "/m", viewId: "m", title: "M" };
+    const texts = {
+      m: {
+        elements: {},
+        relations: {},
+        notes: { "m/a.md#流れ": ["x"] },
+        coverage: { finished: ["m/a.md"], sections: { "m/a.md#流れ": { read: ["x"] } } },
+      },
+    };
+
+    // WHEN
+    // THEN
+    expect(() => assertCoverage([page], texts, [], spec)).toThrow(
+      "m notes: m/a.md#流れ is not drawn\ncoverage finished: m/a.md#規則 is not shown",
+    );
+  });
+});

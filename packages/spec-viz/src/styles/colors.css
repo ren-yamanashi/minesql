@@ -51,6 +51,8 @@
  */
 .page {
   --accent-text: light-dark(var(--accent), color-mix(in oklab, var(--accent) 55%, white));
+  /* The edge of a control of the module's color that is not chosen: 3:1 or more against the panes in both schemes. */
+  --accent-edge: var(--accent-text);
   --accent-tint-8: color-mix(in srgb, var(--accent) 8%, var(--paper));
   --accent-tint-12: color-mix(in srgb, var(--accent) 12%, var(--paper));
   --accent-tint-14: color-mix(in srgb, var(--accent) 14%, var(--paper));
@@ -65,7 +67,6 @@
   --accent-alpha-8: color-mix(in srgb, var(--accent) 8%, transparent);
   --accent-alpha-22: color-mix(in srgb, var(--accent) 22%, transparent);
   --accent-alpha-45: color-mix(in srgb, var(--accent) 45%, transparent);
-  --accent-alpha-50: color-mix(in srgb, var(--accent) 50%, transparent);
   --accent-alpha-55: color-mix(in srgb, var(--accent) 55%, transparent);
   --accent-alpha-60: color-mix(in srgb, var(--accent) 60%, transparent);
   --accent-alpha-70: color-mix(in srgb, var(--accent) 70%, transparent);
@@ -78,4 +79,25 @@
    * the dark scheme only for some modules (the connection handler's among them).
    */
   --line-visited: var(--accent);
+  /*
+   * The fill of a box nested n deep in the module's boundary on the diagram of the parts, where each level lays a
+   * translucent tint over the one around it: a drawing without the nesting (a class diagram) fills a box standing for
+   * it with this.
+   */
+  --accent-layer-1: light-dark(
+    color-mix(in srgb, var(--accent) 18%, var(--paper)),
+    color-mix(in srgb, var(--accent) 10%, var(--paper))
+  );
+  --accent-layer-2: light-dark(
+    color-mix(in srgb, var(--accent) 32%, var(--paper)),
+    color-mix(in srgb, var(--accent) 20%, var(--paper))
+  );
+  --accent-layer-3: light-dark(
+    color-mix(in srgb, var(--accent) 44%, var(--paper)),
+    color-mix(in srgb, var(--accent) 32%, var(--paper))
+  );
+  --accent-layer-4: light-dark(
+    color-mix(in srgb, var(--accent) 54%, var(--paper)),
+    color-mix(in srgb, var(--accent) 40%, var(--paper))
+  );
 }

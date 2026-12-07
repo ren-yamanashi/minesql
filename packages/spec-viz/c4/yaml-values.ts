@@ -25,3 +25,22 @@ export function textMapping(value: unknown, where: string): Record<string, strin
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
+
+/** The entries of a mapping keyed by id, each a mapping with none but the `keys`, read by `read`. */
+export function entries<T>(
+  value: unknown,
+  where: string,
+  keys: string[],
+  read: (entry: Record<string, unknown>, at: string) => T,
+): Record<string, T> {
+  if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
+  return Object.fromEntries(
+    Object.entries(value).map(([id, entry]) => {
+      const at = `${where} ${id}`;
+      if (!isRecord(entry)) throw new Error(`${at}: not a mapping`);
+      const unknownKeys = Object.keys(entry).filter((key) => !keys.includes(key));
+      if (unknownKeys.length > 0) throw new Error(`${at}: unknown keys ${unknownKeys.join(", ")}`);
+      return [id, read(entry, at)];
+    }),
+  );
+}

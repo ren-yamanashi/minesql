@@ -1,3 +1,5 @@
+import type { CoverageTexts } from "./texts-yaml-coverage.ts";
+import type { ChoiceTexts, ClassTexts, IntervalTexts } from "./texts-yaml-drawings.ts";
 import type { C4Model, C4View } from "./types.ts";
 
 /**
@@ -27,6 +29,16 @@ export interface PageTexts {
   titles?: Record<string, string>;
   /** The diagram of the page's 処理の流れ drawn first (see site/flows.ts). */
   mainFlow?: MainFlowTexts;
+  /** How each class diagram of models/ the page draws is drawn, keyed by its file (`connection/components.md`). */
+  classes?: Record<string, ClassTexts>;
+  /** The first words of the items of its sections shown below a diagram of models/, keyed by its file. */
+  notes?: Record<string, string[]>;
+  /** The tables the reader picks a row of, keyed by the table's id. */
+  choices?: Record<string, ChoiceTexts>;
+  /** The interval diagrams of the page, keyed by the id of the section whose list they draw. */
+  intervals?: Record<string, IntervalTexts>;
+  /** Where the page shows each section of the specification (see site/section-coverage.ts). */
+  coverage?: CoverageTexts;
 }
 
 /**

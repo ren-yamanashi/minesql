@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vite-plus/test";
-import { isRecord, text, textList, textMapping } from "./yaml-values.ts";
+import { entries, isRecord, text, textList, textMapping } from "./yaml-values.ts";
+
+describe("entries", () => {
+  it("reads each entry with the reader, and throws for an entry that is not a mapping or has an unknown key", () => {
+    // GIVEN
+    const read = (entry: Record<string, unknown>, at: string) => `${at}=${String(entry["a"])}`;
+
+    // WHEN
+    // THEN
+    expect(entries({ x: { a: 1 } }, "w", ["a"], read)).toEqual({ x: "w x=1" });
+    expect(() => entries({ x: 1 }, "w", ["a"], read)).toThrow("w x: not a mapping");
+    expect(() => entries({ x: { b: 1 } }, "w", ["a"], read)).toThrow("w x: unknown keys b");
+  });
+});
 
 describe("text and textList", () => {
   it("read a string and a list of strings, and name the value that is not one", () => {

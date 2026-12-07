@@ -45,9 +45,10 @@ async function moduleSpec(
   if (!first) return undefined;
   const flowchart = first.components.mermaid ? await parseFlowchart(first.components.mermaid) : undefined;
   const more: TitledFlowchart[] = [];
-  for (const { title, components } of rest) {
+  for (const { document, title, components } of rest) {
     if (!components.mermaid) continue;
-    more.push({ title, flowchart: await parseFlowchart(components.mermaid), parts: components.parts });
+    const flowchart = await parseFlowchart(components.mermaid);
+    more.push({ title, flowchart, parts: components.parts, document: `${dir}/${document}` });
   }
   return {
     entry,

@@ -1,0 +1,174 @@
+import { describe, expect, it } from "vite-plus/test";
+import type { ClassTexts } from "../c4/texts-yaml-drawings.ts";
+import type { C4View } from "../c4/types.ts";
+import { coverageSections, type SpecSections } from "../extract/coverage-sections.ts";
+import type { ModelDiagram } from "../extract/models.ts";
+import type { ModuleSpec } from "../extract/types.ts";
+import { diagramNotes, pageClassDiagrams, tone } from "./models.ts";
+
+const document = [
+  "## 構成",
+  "",
+  "- サーバー: x",
+  "",
+  "### サーバー (Server)",
+  "",
+  "- 接続を受け入れるかどうかを決める",
+  "  - この接続一覧は kill に使う",
+  "",
+  "## 流れ",
+  "",
+  "- 待ち時間の上限は小さい方",
+].join("\n");
+const spec: SpecSections = new Map([["m/a.md", coverageSections(document, "m/a.md")]]);
+const view: C4View = {
+  id: "m",
+  title: "m",
+  direction: "TB",
+  tag: "v_m",
+  include: [{ fqn: "s.m" }, { fqn: "s.m.s" }, { fqn: "s.m.s.c" }, { fqn: "s.o", faded: "m_o_faded" }],
+};
+const module = { slug: "m", sources: ["m/a.md"], flowchart: {} } as ModuleSpec;
+const model: ModelDiagram & { classes: string[] } = {
+  id: "m/x.md",
+  module: "m",
+  from: ["m/a.md#サーバー (Server)"],
+  kind: "classDiagram",
+  source: "classDiagram",
+  classes: ["サーバー", "他"],
+};
+const texts: ClassTexts = {
+  title: "関連",
+  elements: { サーバー: "s.m.s", 他: "s.o" },
+  described: { サーバー: "m/a.md#サーバー (Server)" },
+  read: ["接続を受け入れる"],
+};
+
+describe("tone", () => {
+  it("fills a box with children by its depth, a box without as the module, and another module's element faded", () => {
+    // WHEN
+    const result = ["s.m.s", "s.m.s.c", "s.o", "s.z"].map((fqn) => tone(fqn, [view]));
+
+    // THEN
+    expect(result).toEqual([
+      { kind: "layer", depth: 2 },
+      { kind: "accent" },
+      { kind: "faded", color: "m_o_faded" },
+      undefined,
+    ]);
+  });
+});
+
+describe("pageClassDiagrams", () => {
+  it("describes each class with the items of its section the drawings do not show, below the module's first diagram", () => {
+    // WHEN
+    const result = pageClassDiagrams([model], { "m/x.md": texts }, module, [view], spec);
+
+    // THEN
+    expect(result).toEqual([
+      {
+        id: "m/x.md",
+        title: "関連",
+        source: "classDiagram",
+        after: "m",
+        classes: [
+          { name: "サーバー", tone: { kind: "layer", depth: 2 }, description: ["この接続一覧は kill に使う"] },
+          { name: "他", tone: { kind: "faded", color: "m_o_faded" }, description: [] },
+        ],
+      },
+    ]);
+  });
+
+  it("throws listing a class without an element, an element not drawn, a described section not drawn from, and words of no item", () => {
+    // GIVEN
+    const wrong: ClassTexts = {
+      title: "関連",
+      elements: { サーバー: "s.z" },
+      described: { サーバー: "m/a.md#流れ" },
+      read: ["ない"],
+    };
+
+    // WHEN
+    // THEN
+    expect(() => pageClassDiagrams([model], { "m/x.md": wrong }, module, [view], spec)).toThrow(
+      [
+        "m classes m/x.md: elements: no element for 他",
+        "m classes m/x.md: elements: s.z is not drawn on the page",
+        "m classes m/x.md: described: m/a.md#流れ is not a section the diagram is drawn from",
+        "m classes m/x.md: read: no one item starts with ない",
+      ].join("\n"),
+    );
+  });
+
+  it("draws a diagram whose first section is in a further document below the diagram of that document's parts", () => {
+    // GIVEN
+    const further = { ...module, moreFlowcharts: [{ document: "m/b.md" }] } as ModuleSpec;
+    const second = { ...model, from: ["m/b.md#構成"], classes: ["サーバー"] };
+    const own: ClassTexts = { title: "関連", elements: { サーバー: "s.m.s" }, described: {}, read: [] };
+
+    // WHEN
+    const result = pageClassDiagrams([second], { "m/x.md": own }, further, [view], spec);
+
+    // THEN
+    expect(result.map((diagram) => diagram.after)).toEqual(["m_2"]);
+    expect(() => pageClassDiagrams([second], { "m/x.md": own }, module, [view], spec)).toThrow(
+      "m classes m/x.md: the document of m/b.md#構成 has no diagram of its parts",
+    );
+  });
+
+  it("throws for a class diagram without texts and texts without a class diagram", () => {
+    // WHEN
+    // THEN
+    expect(() => pageClassDiagrams([model], { "m/y.md": texts }, module, [view], spec)).toThrow(
+      "m classes: m/y.md is not a class diagram of models/m\nm classes: no texts for m/x.md",
+    );
+  });
+});
+
+describe("diagramNotes", () => {
+  it("takes the items of the sections a model or a diagram of the specification is drawn from", () => {
+    // GIVEN
+    const sequence: ModelDiagram = { ...model, id: "m/s.md", kind: "sequenceDiagram", from: ["m/a.md#流れ"] };
+
+    // WHEN
+    const result = diagramNotes(
+      { "m/s.md": ["待ち時間"], "m/a.md#サーバー (Server)": ["この接続"] },
+      [sequence],
+      spec,
+      "m",
+    );
+
+    // THEN
+    expect(result).toEqual({
+      "m/s.md": [{ text: "待ち時間の上限は小さい方", children: [] }],
+      "m/a.md#サーバー (Server)": [{ text: "この接続一覧は kill に使う", children: [] }],
+    });
+  });
+
+  it("puts a nested item below the item it is nested in when both are shown", () => {
+    // WHEN
+    const result = diagramNotes({ "m/a.md#サーバー (Server)": ["接続を受け入れる", "この接続"] }, [], spec, "m");
+
+    // THEN
+    expect(result).toEqual({
+      "m/a.md#サーバー (Server)": [
+        {
+          text: "接続を受け入れるかどうかを決める",
+          children: [{ text: "この接続一覧は kill に使う", children: [] }],
+        },
+      ],
+    });
+  });
+
+  it("throws for a diagram drawn from no section and for words of no item", () => {
+    // WHEN
+    // THEN
+    expect(() => diagramNotes({ "m/z.md": ["x"], "m/a.md#流れ": ["ない"] }, [], spec, "m")).toThrow(
+      [
+        "m notes: m/z.md is drawn from no section",
+        "m notes m/z.md: no one item starts with x",
+        "m notes m/a.md#流れ: no one item starts with ない",
+      ].join("\n"),
+    );
+  });
+});

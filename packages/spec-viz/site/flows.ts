@@ -1,6 +1,8 @@
 import type { MainFlowTexts, StateTexts } from "../c4/texts.ts";
 import type { TableGroup } from "../extract/module-tables.ts";
 import type { FlowArrow, FlowGroup, FlowStep } from "../extract/process-flows.ts";
+import type { PageChoiceTable } from "./choices.ts";
+import type { PageInterval } from "./intervals.ts";
 import { groupSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
 import { groupStates, type PageStateDiagram, stateTextErrors } from "./states.ts";
 
@@ -17,13 +19,29 @@ export interface PageFlow {
 }
 
 /**
- * The flowcharts, the sequence diagrams and the state diagrams of a page, or of a part of the storage engine (`part`).
+ * The flowcharts, the sequence diagrams, the state diagrams, the tables the reader picks a row of and the interval
+ * diagrams of a page, or of a part of the storage engine (`part`).
  */
 export interface PageFlowGroup {
   part?: string;
   flows: PageFlow[];
   sequences?: PageSequence[];
   states?: PageStateDiagram[];
+  choices?: PageChoiceTable[];
+  intervals?: PageInterval[];
+  /** The items of the specification shown below a diagram, keyed by the diagram's id. */
+  notes?: Record<string, PageNote[]>;
+}
+
+/** An item of the specification shown below a diagram (Markdown), with the items nested in it. */
+export interface PageNote {
+  text: string;
+  children: PageNote[];
+}
+
+/** The texts of the notes and of the notes nested in them, in the order written. */
+export function noteTexts(notes: PageNote[]): string[] {
+  return notes.flatMap((note) => [note.text, ...noteTexts(note.children)]);
 }
 
 /** The titles of the page's flowcharts as the specification gives them (the subsection's heading), keyed by id. */
@@ -102,12 +120,21 @@ export function takeMainFlow(
         ...(others.length > 0 ? { sequences: others } : {}),
       };
     })
-    .filter((group) => group.flows.length > 0 || group.sequences !== undefined || group.states !== undefined);
+    .filter(
+      (group) =>
+        group.flows.length > 0 ||
+        [group.sequences, group.states, group.choices, group.intervals].some((drawn) => drawn !== undefined),
+    );
+  const notes = groups.flatMap((group) => group.notes?.[main.id] ?? []);
   return {
     main: {
       heading: main.heading,
       restHeading: main.restHeading,
-      group: { flows, ...(sequences.length > 0 ? { sequences } : {}) },
+      group: {
+        flows,
+        ...(sequences.length > 0 ? { sequences } : {}),
+        ...(notes.length > 0 ? { notes: { [main.id]: notes } } : {}),
+      },
     },
     rest,
   };

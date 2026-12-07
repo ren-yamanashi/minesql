@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { TableTexts } from "../c4/texts.ts";
 import type { TableGroup } from "../extract/module-tables.ts";
 import type { FlowGroup } from "../extract/process-flows.ts";
-import { generatedFlowTitles, type MainFlow, type PageFlowGroup, pageFlows, takeMainFlow } from "./flows.ts";
+import { generatedFlowTitles, type MainFlow, noteTexts, type PageFlowGroup, pageFlows, takeMainFlow } from "./flows.ts";
 import type { PageSequence } from "./sequences.ts";
 import { pageLayouts } from "./layouts.ts";
 
@@ -364,6 +364,32 @@ describe("takeMainFlow", () => {
     expect(result.rest).toEqual([{ flows: [], states: [state] }]);
   });
 
+  it("moves the notes of the main flow into its group, and keeps a group with only tables to pick a row of", () => {
+    // GIVEN: input(PageFlowGroup[])
+    const choice: NonNullable<PageFlowGroup["choices"]>[number] = {
+      id: "c.md#切り替え",
+      title: "",
+      at: 7,
+      header: [],
+      inputs: [],
+      rows: [],
+    };
+    const withNotes: PageFlowGroup[] = [
+      { flows: [flow("c.md#処理の流れ", 5)], notes: { "c.md#処理の流れ": [{ text: "補足", children: [] }] } },
+      { part: "TLS", flows: [], choices: [choice] },
+    ];
+
+    // WHEN
+    const result = takeMainFlow(withNotes, { id: "c.md#処理の流れ", ...texts }, "connection");
+
+    // THEN
+    expect(result.main.group).toEqual({
+      flows: [flow("c.md#処理の流れ", 5)],
+      notes: { "c.md#処理の流れ": [{ text: "補足", children: [] }] },
+    });
+    expect(result.rest).toEqual([{ part: "TLS", flows: [], choices: [choice] }]);
+  });
+
   it("throws when the page has no diagram of the ID, or two or more", () => {
     // GIVEN: input(PageFlowGroup[])
     const twice: PageFlowGroup[] = [...page, { flows: [flow("c.md#処理の流れ", 9)] }];
@@ -376,5 +402,21 @@ describe("takeMainFlow", () => {
     expect(() => takeMainFlow(twice, { id: "c.md#処理の流れ", ...texts }, "connection")).toThrow(
       "connection mainFlow: more than one diagram of the page is c.md#処理の流れ",
     );
+  });
+});
+
+describe("noteTexts", () => {
+  it("lists the texts of the notes and of the notes nested in them in the order written", () => {
+    // GIVEN
+    const notes = [
+      { text: "a", children: [{ text: "b", children: [{ text: "c", children: [] }] }] },
+      { text: "d", children: [] },
+    ];
+
+    // WHEN
+    const result = noteTexts(notes);
+
+    // THEN
+    expect(result).toEqual(["a", "b", "c", "d"]);
   });
 });

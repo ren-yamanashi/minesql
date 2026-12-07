@@ -1,0 +1,156 @@
+import { describe, expect, it } from "vite-plus/test";
+import { coverageSections } from "../extract/coverage-sections.ts";
+import { countParts, partWays, unassignedErrors, unshownSection } from "./part-coverage.ts";
+import type { PageDrawings } from "./section-coverage.ts";
+
+const markdown = [
+  "## 流れ",
+  "",
+  "全体像",
+  "",
+  "- a: x",
+  "- b: y",
+  "- c: z",
+  "",
+  "| 状態 | 結果 |",
+  "| --- | --- |",
+  "| TLS | エラー |",
+  "",
+  "```mermaid",
+  "flowchart TD",
+  "  p --> q",
+  "```",
+].join("\n");
+const [section] = coverageSections(markdown, "m/a.md").sections;
+const page: PageDrawings = {
+  drawn: new Map([
+    ["m", "view"],
+    ["m/a.md#流れ", "table"],
+    ["m/a.md#上限", "interval"],
+    ["m/a.md#ほか", "table"],
+  ]),
+  models: new Map(),
+  references: new Set(),
+  texts: new Set(["b: y"]),
+};
+
+describe("partWays", () => {
+  it("shows a table drawn, a flowchart by a view, the parts read and the parts the page takes as its text, and leaves the parts named later", () => {
+    // GIVEN
+    const shown = { drawn: ["m", "m/a.md#流れ"], read: ["全体像"], later: ["c:"] };
+
+    // WHEN
+    const result = section ? partWays(section, shown, page, "at") : undefined;
+
+    // THEN
+    expect(result).toEqual({
+      shown: [
+        { kind: "paragraph", text: "全体像" },
+        { kind: "item", text: "b: y" },
+        { kind: "table", text: "m/a.md#流れ" },
+        { kind: "diagram", text: "m/a.md#流れ", diagram: "flowchart" },
+      ],
+      later: [{ kind: "item", text: "c: z" }],
+      unassigned: [{ kind: "item", text: "a: x" }],
+      errors: [],
+    });
+  });
+
+  it("takes the section's own id as a drawing of its items when the section has no table", () => {
+    // GIVEN
+    const [list] = coverageSections("## 上限\n\n- a: x\n", "m/a.md").sections;
+
+    // WHEN
+    const result = list ? partWays(list, { drawn: ["m/a.md#上限"] }, page, "at").errors : undefined;
+
+    // THEN
+    expect(result).toEqual([]);
+  });
+
+  it("does not show a table by a drawing of another kind with the same id", () => {
+    // GIVEN
+    const states: PageDrawings = { ...page, drawn: new Map([["m/a.md#流れ", "stateDiagram"]]) };
+
+    // WHEN
+    const result = section ? partWays(section, { drawn: ["m/a.md#流れ"] }, states, "at") : undefined;
+
+    // THEN
+    expect(result?.shown.map((part) => part.kind)).toEqual(["item"]);
+    expect(result?.errors).toEqual(["at: m/a.md#流れ is not drawn from this section"]);
+  });
+
+  it("lists words of read and later that name no one part, and drawings that are not of the section", () => {
+    // GIVEN
+    const [list] = coverageSections("## 上限\n\n- a: x\n- a: y\n", "m/a.md").sections;
+    const shown = { drawn: ["m", "m/a.md#ほか"], read: ["a:"], later: ["ない"] };
+
+    // WHEN
+    const result = list ? partWays(list, shown, page, "at").errors : undefined;
+
+    // THEN
+    expect(result).toEqual([
+      "at read: no one part starts with a:",
+      "at later: no one part starts with ない",
+      "at: m is not drawn from this section",
+      "at: m/a.md#ほか is not drawn from this section",
+    ]);
+  });
+});
+
+describe("unassignedErrors", () => {
+  it("gives an error for each part not assigned, with the id of a table and the first 40 characters of a text", () => {
+    // GIVEN
+    const ways = {
+      shown: [],
+      later: [],
+      unassigned: [
+        { kind: "item" as const, text: "a: x" },
+        { kind: "paragraph" as const, text: "あ".repeat(45) },
+        { kind: "table" as const, text: `m/a.md#${"い".repeat(45)}` },
+      ],
+      errors: [],
+    };
+
+    // WHEN
+    const result = unassignedErrors(ways, "at");
+
+    // THEN
+    expect(result).toEqual([
+      "at: the item a: x is not shown",
+      `at: the paragraph ${"あ".repeat(40)} is not shown`,
+      `at: the table m/a.md#${"い".repeat(45)} is not shown`,
+    ]);
+  });
+});
+
+describe("countParts", () => {
+  it("adds up the parts shown, left for later and not assigned of the sections", () => {
+    // GIVEN
+    const own = section ? partWays(section, { drawn: ["m/a.md#流れ"], later: ["c:"] }, page, "at") : undefined;
+    const none = section ? unshownSection(section) : undefined;
+
+    // WHEN
+    const result = countParts([own, none].flatMap((ways) => (ways ? [ways] : [])));
+
+    // THEN
+    expect(result).toEqual({ shown: 2, later: 1, unassigned: 3 + 6 });
+  });
+});
+
+describe("unshownSection", () => {
+  it("leaves every part of the section not assigned", () => {
+    // WHEN
+    const result = section ? unshownSection(section) : undefined;
+
+    // THEN
+    expect(result?.unassigned.map((part) => part.kind)).toEqual([
+      "paragraph",
+      "item",
+      "item",
+      "item",
+      "table",
+      "diagram",
+    ]);
+    expect(result?.shown).toEqual([]);
+  });
+});

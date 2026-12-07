@@ -1,0 +1,58 @@
+/*
+ * The tables the reader picks a row of (src/choice/choice-table.tsx): a group of values for each column of the choice,
+ * the result of the row the values pick, and the whole table with that row marked.
+ */
+.choice-intro {
+  margin: 0 0 0.5rem;
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+.choice-guide {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.choice-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.625rem;
+}
+
+.choice-clear {
+  margin-left: auto;
+}
+
+/* Holds the room of one line before a row is picked, so that the table does not move when one is. */
+.choice-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  min-height: 1.75rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.choice-result-header {
+  margin-right: 0.5rem;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.choice-table table {
+  width: 100%;
+}
+
+/* The row the values pick: tinted, and edged on its start so that it does not differ by color only. */
+.choice-table .choice-picked td {
+  background: var(--accent-tint-14);
+  font-weight: 600;
+}
+
+.choice-table .choice-picked td:first-child {
+  box-shadow: inset 0.25rem 0 0 var(--accent-edge);
+}

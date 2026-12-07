@@ -2,6 +2,9 @@
   "name": "@minesql/spec-viz",
   "private": true,
   "type": "module",
+  "scripts": {
+    "coverage": "node scripts/section-coverage.ts"
+  },
   "dependencies": {
     "react": "catalog:react",
     "react-dom": "catalog:react"

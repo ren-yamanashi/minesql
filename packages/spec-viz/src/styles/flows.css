@@ -149,3 +149,12 @@
   font-size: 16px;
   font-weight: 700;
 }
+
+/* The items of the specification a diagram does not show, below it. */
+.flow-notes {
+  margin: 0.5rem 0 0;
+  padding-left: 1.75rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}

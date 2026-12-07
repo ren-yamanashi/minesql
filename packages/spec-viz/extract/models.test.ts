@@ -1,0 +1,67 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vite-plus/test";
+import { classNames, parseModel, readModels } from "./models.ts";
+
+const model = (body: string) => ["---", "from:", "  - m/a.md#流れ", "---", "", body].join("\n");
+const fence = (source: string) => ["```mermaid", source, "```"].join("\n");
+
+describe("parseModel", () => {
+  it("reads the sections of the front matter and the one mermaid block, and its kind", () => {
+    // WHEN
+    const result = parseModel(model(fence("sequenceDiagram\n    A->>B: x")), "conn/x.md");
+
+    // THEN
+    expect(result).toEqual({
+      id: "conn/x.md",
+      module: "conn",
+      from: ["m/a.md#流れ"],
+      kind: "sequenceDiagram",
+      source: "sequenceDiagram\n    A->>B: x",
+    });
+  });
+
+  it("throws for a file without front matter, without one mermaid block, and of another kind of diagram", () => {
+    // WHEN
+    // THEN
+    expect(() => parseModel(fence("flowchart LR\n  a --> b"), "c/x.md")).toThrow("models/c/x.md: no front matter");
+    expect(() => parseModel(model(`説明\n\n${fence("flowchart LR\n  a --> b")}`), "c/x.md")).toThrow(
+      "models/c/x.md: the text after the front matter is not one mermaid block",
+    );
+    expect(() => parseModel(model(fence("pie\n  'a': 1")), "c/x.md")).toThrow("models/c/x.md: not a class diagram");
+    expect(() => parseModel(["---", "from: []", "---", "", fence("graph LR\n a")].join("\n"), "c/x.md")).toThrow(
+      "the front matter is not a mapping of from to a list of sections",
+    );
+  });
+});
+
+describe("readModels", () => {
+  it("reads the Markdown files of each module's directory by their ids", () => {
+    // GIVEN
+    const dir = mkdtempSync(join(tmpdir(), "models-"));
+    mkdirSync(join(dir, "conn"));
+    writeFileSync(join(dir, "conn", "b.md"), model(fence("graph LR\n  a --> b")));
+    writeFileSync(join(dir, "conn", "a.md"), model(fence("classDiagram\n  class A")));
+    writeFileSync(join(dir, "conn", "notes.txt"), "");
+
+    // WHEN
+    const result = readModels(dir).map(({ id, kind }) => [id, kind]);
+
+    // THEN
+    expect(result).toEqual([
+      ["conn/a.md", "classDiagram"],
+      ["conn/b.md", "flowchart"],
+    ]);
+  });
+});
+
+describe("classNames", () => {
+  it("lists the classes of a class diagram, Japanese names included", async () => {
+    // WHEN
+    const result = await classNames('classDiagram\n  class サーバー\n  サーバー "1" o-- "0..*" 接続 : 持つ');
+
+    // THEN
+    expect(result).toEqual(["サーバー", "接続"]);
+  });
+});

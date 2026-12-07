@@ -1,5 +1,5 @@
 import type { StateTexts, ViewTexts } from "./texts.ts";
-import { isRecord, text, textList, textMapping } from "./yaml-values.ts";
+import { entries, text, textList, textMapping } from "./yaml-values.ts";
 
 const stateKeys = ["title", "path", "sink", "noteFrom", "sideStates", "events", "eventsInBand"];
 const viewKeys = ["title", "titles", "elements"];
@@ -30,22 +30,4 @@ export function viewTexts(value: unknown, where: string): Record<string, ViewTex
       ...(elements === undefined ? {} : { elements: textMapping(elements, `${at} elements`) }),
     };
   });
-}
-
-function entries<T>(
-  value: unknown,
-  where: string,
-  keys: string[],
-  read: (entry: Record<string, unknown>, at: string) => T,
-): Record<string, T> {
-  if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
-  return Object.fromEntries(
-    Object.entries(value).map(([id, entry]) => {
-      const at = `${where} ${id}`;
-      if (!isRecord(entry)) throw new Error(`${at}: not a mapping`);
-      const unknownKeys = Object.keys(entry).filter((key) => !keys.includes(key));
-      if (unknownKeys.length > 0) throw new Error(`${at}: unknown keys ${unknownKeys.join(", ")}`);
-      return [id, read(entry, at)];
-    }),
-  );
 }
