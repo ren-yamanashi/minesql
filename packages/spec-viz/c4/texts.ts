@@ -37,6 +37,8 @@ export interface PageTexts {
   choices?: Record<string, ChoiceTexts>;
   /** The interval diagrams of the page, keyed by the id of the section whose list they draw. */
   intervals?: Record<string, IntervalTexts>;
+  /** The title of each drawing of links of models/ the page draws (see site/links.ts), keyed by its file. */
+  links?: Record<string, string>;
   /** Where the page shows each section of the specification (see site/section-coverage.ts). */
   coverage?: CoverageTexts;
 }

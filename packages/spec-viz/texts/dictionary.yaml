@@ -22,3 +22,22 @@ flows:
 sequences:
   006_dictionary/data_dictionary.md#定義の参照: 定義の参照
   006_dictionary/data_dictionary.md#定義の変更 (DDL): 定義の変更 (DDL)
+links:
+  dictionary/column-types.md: カラムの型
+notes:
+  dictionary/column-types.md:
+    - minesql スキーマのテーブルも、ユーザーのテーブルと同じく
+    - MySQL も、mysql スキーマのテーブルを
+    - MySQL はそこで
+    - "`VARCHAR` と `VARBINARY` の長さは"
+coverage:
+  sections:
+    006_dictionary/data_dictionary.md#minesql スキーマ:
+      models:
+        - dictionary/column-types.md
+      # The drawing of links shows the item that is its title and the three items its lines join.
+      read:
+        - カラムの型
+        - 整数のカラムは
+        - 文字列のカラムは
+        - MySQL で中身がバイト列のカラム

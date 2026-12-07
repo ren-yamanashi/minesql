@@ -54,6 +54,19 @@ describe("moduleDrawings", () => {
     expect(result.references).toEqual([]);
   });
 
+  it("draws the module's models of links under their titles, and throws for one without a title", () => {
+    // GIVEN
+    const source = "links:\n  left: { items: [a] }\n  right: { items: [b] }\n  lines: [{ left: a, right: b }]";
+    const models = [{ id: "m/l.md", module: "m", from: ["m/a.md#上限"], kind: "links" as const, source }];
+
+    // WHEN
+    const result = moduleDrawings({ ...texts, links: { "m/l.md": "対応" } }, documents, "m", models);
+
+    // THEN
+    expect(result.links.map(({ id, title, at }) => [id, title, at])).toEqual([["m/l.md", "対応", 14]]);
+    expect(() => moduleDrawings(texts, documents, "m", models)).toThrow("m links: no title for m/l.md");
+  });
+
   it("gives a table the item of its section that says what it lists, and throws when no one item starts with the words", () => {
     // GIVEN
     const withIntro = [

@@ -15,6 +15,8 @@ interface ButtonProps {
   name?: string;
   /** For a button that shows and hides a part of the page: the part's id, and whether it is shown. */
   shows?: { id: string; shown: boolean };
+  /** For a button that stays pressed until pressed again (one that selects a part of a drawing): whether it is. */
+  pressed?: boolean;
   ref?: Ref<HTMLButtonElement>;
   children?: ReactNode;
 }
@@ -23,7 +25,18 @@ const looks = { control: "button", option: "button button-option", plain: "" } a
 
 /** A button of the site. */
 export function Button(props: ButtonProps) {
-  const { kind = "control", className, onClick, disabled = false, onPreview, name, shows, ref, children } = props;
+  const {
+    kind = "control",
+    className,
+    onClick,
+    disabled = false,
+    onPreview,
+    name,
+    shows,
+    pressed,
+    ref,
+    children,
+  } = props;
   const preview = onPreview && {
     onMouseEnter: () => onPreview(true),
     onMouseLeave: () => onPreview(false),
@@ -40,6 +53,7 @@ export function Button(props: ButtonProps) {
       aria-label={name}
       aria-controls={shows?.id}
       aria-expanded={shows?.shown}
+      aria-pressed={pressed}
       {...preview}
     >
       {children}

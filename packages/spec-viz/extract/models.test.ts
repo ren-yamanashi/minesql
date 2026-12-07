@@ -22,12 +22,34 @@ describe("parseModel", () => {
     });
   });
 
+  it("reads a yaml block as the kind its one key names", () => {
+    // GIVEN
+    const source = "links:\n  lines: []";
+
+    // WHEN
+    const result = parseModel(model(["```yaml", source, "```"].join("\n")), "dict/x.md");
+
+    // THEN
+    expect(result).toEqual({ id: "dict/x.md", module: "dict", from: ["m/a.md#流れ"], kind: "links", source });
+  });
+
+  it("throws for a yaml block whose keys name no kind of drawing", () => {
+    // WHEN
+    // THEN
+    expect(() => parseModel(model(["```yaml", "tree: {}", "```"].join("\n")), "c/x.md")).toThrow(
+      "models/c/x.md: not YAML with one key of links",
+    );
+    expect(() => parseModel(model(["```yaml", "links: {}\nmore: 1", "```"].join("\n")), "c/x.md")).toThrow(
+      "models/c/x.md: not YAML with one key of links",
+    );
+  });
+
   it("throws for a file without front matter, without one mermaid block, and of another kind of diagram", () => {
     // WHEN
     // THEN
     expect(() => parseModel(fence("flowchart LR\n  a --> b"), "c/x.md")).toThrow("models/c/x.md: no front matter");
     expect(() => parseModel(model(`説明\n\n${fence("flowchart LR\n  a --> b")}`), "c/x.md")).toThrow(
-      "models/c/x.md: the text after the front matter is not one mermaid block",
+      "models/c/x.md: the text after the front matter is not one mermaid or yaml block",
     );
     expect(() => parseModel(model(fence("pie\n  'a': 1")), "c/x.md")).toThrow("models/c/x.md: not a class diagram");
     expect(() => parseModel(["---", "from: []", "---", "", fence("graph LR\n a")].join("\n"), "c/x.md")).toThrow(

@@ -53,7 +53,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 ### Diagrams drawn from the text of the specification
 
 - A section that has only text is drawn by a diagram kept in `models/<module>/<name>.md`. The page shows it under the title of that section, in the same order as the diagrams read from the specification, and does not tell the two apart.
-- The file has front matter with `from`, the IDs of the sections whose text the diagram is drawn from (`<document path>#<heading>`), and exactly one mermaid code block: a class diagram, a sequence diagram, a flowchart or a state diagram.
+- The file has front matter with `from`, the IDs of the sections whose text the diagram is drawn from (`<document path>#<heading>`), and exactly one code block: a mermaid block of a class diagram, a sequence diagram, a flowchart or a state diagram, or a yaml block of a drawing of links (below).
 
   ````md
   ---
@@ -69,6 +69,39 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - The build fails when a section in `from` is not in the specification.
 
+### Links between the items of two sides
+
+- A drawing of links puts items on the left and on the right, and joins an item of one side to an item of the other with a line. An item no line joins is drawn pale with a dashed edge. Choosing an item highlights its lines and the items at their other ends until it is chosen again.
+- It is a file of `models/<module>/` whose block is ` ```yaml ` with the one key `links` in place of the mermaid block. Its title is in `links` of `texts/<module>.yaml`, keyed by the file (`dictionary/column-types.md: カラムの型`).
+
+  ````md
+  ---
+  from:
+    - 006_dictionary/data_dictionary.md#minesql スキーマ
+  ---
+
+  ```yaml
+  links:
+    left:
+      title: MySQL # optional, over the side
+      items:
+        - 整数のカラム # an item is its name,
+        - name: column_statistics # or a box of the items inside it,
+          detail: "`JSON`" # with words drawn beside its name
+          items: [id]
+    right:
+      items: ["`INT`", id]
+    lines:
+      - left: 整数のカラム # the names of the items it joins
+        right: "`INT`"
+        label: ID の上限は # the first words of the item of the sections of `from` written on the line
+      - { left: id, right: id }
+  ```
+  ````
+
+- The items of each side stand in the order written. A line whose two items have no other line runs along a row, with rows of the other side left empty to keep the two items level, as long as it crosses none of the other such lines; any other line runs across rows. Put the items of both sides in the order of their lines so that the lines do not cross.
+- The build fails when a name is twice on one side, a line joins a name that is no item of its side, two lines join the same items, the words of a label name no one item of the sections of `from`, or a line with a label does not run along a row.
+
 ### Which diagram shows each section
 
 - `coverage` in `texts/<module>.yaml` names, for each section of the specification (`<document path>#<heading>`, for `##` and `###` headings with text), how the site shows it. `drawn` and `models` may go together; `by` and `references` stand alone:
@@ -76,7 +109,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   - `models`: the files under `models/` drawn from the section
   - `by`: the sections whose diagrams show it, for a section that sums up others
   - `references: true`: the list of links at the end of the page, drawn for each document in `finished`
-- A section is made of parts: list items (nested ones too), paragraphs, `####` headings, tables and diagrams. A table or a diagram is shown when `drawn` names it (a flowchart also when `drawn` names a view). Any other part is shown when the page shows its text (a note below a diagram, the line above a table, a limit of an interval diagram, a link of the references, a description of a class), or when `read` names it as one the diagrams show.
+- A section is made of parts: list items (nested ones too), paragraphs, `####` headings, tables and diagrams. A table or a diagram is shown when `drawn` names it (a flowchart also when `drawn` names a view). Any other part is shown when the page shows its text (a note below a diagram, the line above a table, a limit of an interval diagram, a label of a line of a drawing of links, a link of the references, a description of a class), or when `read` names it as one the diagrams show.
 - `read` and `later` name parts by their first words, which must match one part of the section. `later` lists the parts that the site does not show yet.
 - `finished` lists the documents whose every section is shown. The build and the tests fail when such a document has a section without a way, or a part neither shown nor in `later`, and when `coverage` names a section the specification does not have or an empty list.
 - `vp run coverage [<module directory>]` counts the sections with and without a way and their parts shown, left for later and not assigned, and lists the sections without a way and the parts left for later or not assigned.

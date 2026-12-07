@@ -76,8 +76,8 @@ export async function modulePageParts(
   const tables = moduleTables(specRoot, module);
   const flows = pageFlows(groups, titles, module.slug, sequences, tables, states);
   const documents = module.entry.dir ? documentLines(specRoot, module.entry.dir) : [];
-  const drawings = moduleDrawings(texts, documents, module.slug);
   const own = models.filter((candidate) => candidate.module === module.slug);
+  const drawings = moduleDrawings(texts, documents, module.slug, own);
   const views = model.views.filter((view) => (view.page ?? view.id) === module.slug);
   return {
     flows: withDrawings(flows, drawings, diagramNotes(notes, own, spec, module.slug)),
