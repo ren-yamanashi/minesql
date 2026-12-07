@@ -1,5 +1,6 @@
 # The page of the part テーブルスペースとページ under the storage engine's page. The elements this file does not give
 # are drawn with the texts of texts/storage.yaml.
+purpose: ストレージエンジンがデータを置くファイル (テーブルスペース) を、extent、segment、ページの単位で管理する。B+Tree や undo ログの求めに応じてページを払い出して空きを管理し、空きが足りなければファイルを伸ばす。どのページにも共通のヘッダーとトレーラーを置き、読むときにチェックサムで破損を見つける
 elements:
   server.engine.pg.ts: データファイル 1 つに対応し、ID、種類、ページ数、フラグ (共有かどうか) を持つ
   server.engine.pg.x: 連続するページのまとまりで、テーブルスペースが空きを管理する単位
@@ -80,9 +81,510 @@ layouts:
     fields:
       チェックサム: ヘッダーのチェックサムと同じ値
       Page LSN の下位: ヘッダーの Page LSN の下位 4 バイト
+classes:
+  storage/page/components.md:
+    title: テーブルスペースの中の単位
+    elements:
+      テーブルスペース: server.engine.pg.ts
+      テーブルスペースの種類: server.engine.pg.ts
+      FSPヘッダー: server.engine.pg.ts
+      extent: server.engine.pg.x
+      extentの状態: server.engine.pg.x
+      segment: server.engine.pg.s
+      ページ: server.engine.pg.p
+      BTree: server.engine.bt
+    described: {}
+flows:
+  storage/page/extent-states.md: extent の状態の遷移
+  storage/page/list.md: extent のリスト
+  storage/page/fill.md: fill
+  storage/page/segment-create.md: segment の作成
+  storage/page/page-io.md: ページの書き込みと読み込み
+  storage/page/discovery.md: 起動時のファイルの発見
+  storage/page/create-drop.md: テーブルごとのテーブルスペースの作成と削除
+  storage/page/allocate.md: ページの割り当ての 7 つの場合
+  storage/page/frag-page.md: frag ページの払い出し
+  storage/page/add-extent.md: segment に extent を足す
+  storage/page/free-page.md: segment のページの解放
+  storage/page/free-segment.md: B+Tree を消すときの segment の解放
+  storage/page/reserve.md: extent の予約
+  storage/page/extend.md: ファイルを伸ばす幅と領域の確保
+  storage/page/undo-width.md: undo 用の幅の変え方
+sequences:
+  storage/page/latch.md: 同じテーブルスペースの空きを変える 2 つの mini-transaction
+matrices:
+  storage/page/tablespace-kinds.md:
+    title: テーブルスペースの種類
+    groups:
+      MineSQL:
+        - 持つか
+    values:
+      持つ: "yes"
+      持たない: "no"
+    marks:
+      ディクショナリ用の共有テーブルスペース: 共有テーブルスペースのファイル名は
+      テーブルごとのテーブルスペース: テーブルごとのテーブルスペースは既定で有効
+      undo テーブルスペース: undo テーブルスペースは 2 つで固定
+  storage/page/flags.md:
+    title: 種類ごとのフラグの値
+    groups:
+      立てるビット:
+        - POST_ANTELOPE (0)
+        - ATOMIC_BLOBS (5)
+        - SHARED (11)
+        - SDI (14)
+    values:
+      立てる: "yes"
+      立てない: "no"
+    marks: {}
+  storage/page/page-types.md:
+    title: ページ型
+    groups:
+      MineSQL:
+        - 持つか
+    values:
+      持つ: "yes"
+      持たない: "no"
+    marks: {}
+links:
+  storage/page/first-pages.md: どのテーブルスペースにも先頭に置くページ
+  storage/page/system-pages.md: システムテーブルスペースが固定のページ番号に持つページ
+bands:
+  storage/page/list-fields.md: アドレス、base node、node
+  storage/page/page-whole.md: ページの全体とチェックサムの計算範囲
+ranges:
+  storage/page/tablespace-ids.md: テーブルスペース ID の範囲
+tables:
+  フラグのビット:
+    - 011_storage/002_page/tablespace_page.md#テーブルスペース 3
+prose:
+  - 011_storage/002_page/tablespace_page.md#担わないこと
+  - 011_storage/002_page/tablespace_page.md#MySQL の設計の要点
+  - 011_storage/002_page/tablespace_page.md#MineSQL の設計の要点
+compare:
+  011_storage/002_page/tablespace_page.md#テーブルスペース: {}
+  011_storage/002_page/tablespace_page.md#extent と空きの管理: {}
+  011_storage/002_page/tablespace_page.md#segment: {}
+  011_storage/002_page/tablespace_page.md#ページ: {}
+children:
+  reference/tablespace-page-spec:
+    document: reference/tablespace_page_spec.md
+    title: テーブルスペースとページの詳細仕様
+notes:
+  storage/page/tablespace-ids.md:
+    - ストレージエンジンは、新しいテーブルスペースの ID を次の値にして振る
+    - ディクショナリヘッダーの最大値と、メモリ上の最大値の大きい方に 1 を足した値
+    - 振った ID が予約の範囲に入れば
+    - 最大値はディクショナリヘッダーに永続化する
+    - 切り捨てで作り直すたびに
+    - ID と番号の対応は次の式で決まる
+    - 番号 n の最初の ID
+    - 次の ID = 今の ID
+    - ID から番号
+    - "数値の例: 番号 2 の undo テーブルスペース"
+    - 最初の ID は 0xFFFFFFF0 − 2
+    - 1 回切り捨てると
+    - 0xFFFFFF6F の番号は
+  storage/page/first-pages.md:
+    - 2 枚目以降の記述子ページは
+  storage/page/system-pages.md:
+    - 各 undo テーブルスペースは
+  storage/page/fill.md:
+    - ストレージエンジンは、extent 記述子を次の値で初期化する
+    - segment ID は 0、状態は FREE
+    - ビットマップは全ビットを 1 にする
+  storage/page/list-fields.md:
+    - アドレスの「なし」は
+  storage/page/page-whole.md:
+    - CRC-32C は、ビットを逆順にした
+    - チェックサム、フラッシュ LSN、テーブルスペース ID、トレーラーの欄は計算に入れない
+  storage/page/create-drop.md:
+    - 起動時には、システムテーブルスペース
+  storage/page/allocate.md:
+    - segment の予約ページ数と使用ページ数は次の式で決まる
+    - 予約ページ数 = frag ページ数
+    - 使用ページ数 = frag ページ数
+    - 大きな segment (予約が 40 extent 以上)
+    - 予約の余裕の条件は
+    - 予約ページ数 − 使用ページ数 <
+    - 使用ページ数 ≥ 32
+    - 予約の割合は innodb_segment_reserve_factor
+    - MineSQL は予約の割合を
+    - "数値の例: 10 extent を専有し"
+    - "仮定: frag ページは 32"
+    - 予約ページ数は 32 + 64 × 10
+    - 672 − 600 = 72
+    - 600 ≥ 32 も満たすので
+    - 3 の場合に当たり
+    - frag ページでは複数の segment が同じ extent を分け合う
+    - 小さな segment でも 1 extent を占めずに済む
+  storage/page/add-extent.md:
+    - 貸した extent は、専有した extent と同じく
+  storage/page/free-page.md:
+    - 解放するページの中身には書かず
+  storage/page/free-segment.md:
+    - segment header のページが既に解放済みなら
+  storage/page/reserve.md:
+    - 通常は B+Tree への挿入
+    - 操作が終わると、ストレージエンジンは予約した数を戻す
+    - 空き extent の数 = FREE リストの extent の数
+    - フリーリミットより先の extent の数は
+    - 1 と値 / 256 を引くのは
+    - "通常: 2 +"
+    - "undo: 1 +"
+    - "片付け: 0"
+    - "数値の例: 100 MiB"
+    - "仮定: FREE リストに 5 extent"
+    - 空き extent の数は 5 + 0
+    - 残しておく数は 2 + 100
+    - 同じ状態で片付けの操作なら
+  storage/page/extend.md:
+    - 伸ばす幅はサーバーの設定ファイルの値で持ち
+  storage/page/undo-width.md:
+    - "数値の例: 50 ミリ秒ごとに"
+    - undo 用の幅は 16 MiB から 32 MiB
+    - 3 回目は 128 MiB 伸ばす
+    - 次に 1 秒たってから伸ばすと
 coverage:
-  finished: []
+  finished:
+    - 011_storage/002_page/tablespace_page.md
   sections:
+    011_storage/002_page/tablespace_page.md#担うこと:
+      models:
+        - storage/page/create-drop.md
+      # The drawings of the sections below show each of the parts: the creation and the removal, the discovery of the
+      # files, the range of the IDs, the allocation, the extents and the growth of the files, and the page's frame.
+      read:
+        - "テーブルスペースの作成と削除:"
+        - "ファイルの発見:"
+        - "テーブルスペース ID の採番:"
+        - 振った最大の ID は
+        - "ページの割り当てと解放:"
+        - "空きの管理:"
+        - "ページの共通の形式:"
+        - ページを書くときにチェックサムを計算して書き
+    011_storage/002_page/tablespace_page.md#担わないこと:
+      drawn:
+        - 011_storage/002_page/tablespace_page.md#担わないこと
     011_storage/002_page/tablespace_page.md#構成要素:
       drawn:
         - storage_4
+      models:
+        - storage/page/components.md
+      # The view and the class diagram show the units and what each holds.
+      read:
+        - テーブルスペースの中は、extent、segment、ページの単位で管理する
+        - "テーブルスペース: データファイル"
+        - 種類は、システムテーブルスペース
+        - FSP ヘッダー (先頭のページに置く)
+        - "extent: 連続するページ"
+        - "extent 記述子: 所属する segment"
+        - extent 記述子は、一定のページ数ごとに
+        - "segment: テーブルスペースの中で"
+        - 1 本の B+Tree は、リーフ用とブランチ用
+        - inode (segment の管理情報)
+        - "ページ: 固定長の読み書きの単位"
+        - "ヘッダー: チェックサム"
+        - "トレーラー: チェックサム"
+    011_storage/002_page/tablespace_page.md#テーブルスペース:
+      drawn:
+        - 011_storage/002_page/tablespace_page.md#テーブルスペース 3
+      # The page draws these byte tables under Byte layouts by their ids of the document (#1, #2), which coverage does
+      # not take as the ids of the section's tables.
+      later:
+        - 011_storage/002_page/tablespace_page.md#テーブルスペース
+        - 011_storage/002_page/tablespace_page.md#テーブルスペース 2
+      models:
+        - storage/page/tablespace-kinds.md
+        - storage/page/tablespace-ids.md
+        - storage/page/first-pages.md
+        - storage/page/system-pages.md
+        - storage/page/flags.md
+      # The items the matrices, the drawings of links, the drawing of ranges and the byte tables show, left out of the
+      # columns side by side.
+      read:
+        - 種類は次のとおり
+        - システムテーブルスペース @1
+        - ディクショナリ用の共有テーブルスペース @1
+        - テーブルごとのテーブルスペース @1
+        - undo テーブルスペース @1
+        - 一時テーブルスペース @1
+        - ユーザーが作る一般テーブルスペース
+        - テーブルごとのテーブルスペースは既定で有効
+        - ファイルの置き場所は次のとおり
+        - "システムテーブルスペース: データ"
+        - "ディクショナリ用の共有テーブルスペース: データ"
+        - "テーブルごとのテーブルスペース: データ"
+        - "undo テーブルスペース: undo"
+        - redo ログ、undo テーブルスペース、一時テーブルスペースの ID は
+        - FSP ヘッダーが持つもの
+        - ID、ページ数、フリーリミット
+        - FREE / FREE_FRAG / FULL_FRAG リストの base node
+        - inode ページの 2 つのリスト
+        - フラグは、ページサイズ
+        - 先頭のページだけは
+        - どのテーブルスペースも先頭に
+        - FSP ヘッダーと extent 記述子のページ、
+        - 記述子ページとビットマップページは
+        - システムテーブルスペースはさらに
+        - 変更バッファのヘッダーと B+Tree のルート
+        - トランザクションシステムのページ
+        - 最初のロールバックセグメント
+        - ディクショナリヘッダー
+        - 初期の大きさは
+        - テーブルごとのテーブルスペースは 7 ページ
+        - テーブルスペース ID は 4 バイトで
+        - "0xFFFFFFF0 以上:"
+        - 特別な ID は
+        - "0xFFFFFFF0 − 127 × 400000 から"
+        - その下の 400000 個
+        - undo テーブルスペースは、番号
+        - ディクショナリヘッダーの欄は次のとおり
+        - FSP ヘッダーの欄は次のとおり
+        - フラグのビットは次のとおり
+        - 種類ごとのフラグの値は次のとおり
+        - システムテーブルスペースとディクショナリ用
+        - テーブルごとのテーブルスペース (DYNAMIC)
+        - "undo テーブルスペース: どのビットも"
+        - 種類は、システムテーブルスペース
+        - システムテーブルスペースに置くのは
+        - 変更バッファのビットマップページは置かず
+        - システムテーブルスペースの固定ページは
+        - トランザクションシステムのページを page 2
+        - フラグのビットの配置は MySQL と同じ
+        - システムテーブルスペースと共有テーブルスペースは 0x0800
+        - テーブルごとのテーブルスペースは 0x0021
+        - undo テーブルスペースは 0x0000
+        - 一時テーブルスペースの ID の範囲は
+        - undo テーブルスペースは 2 つで固定
+        - 共有テーブルスペースのファイル名は
+    011_storage/002_page/tablespace_page.md#extent と空きの管理:
+      # The page draws the byte table under Byte layouts by its id of the document (#3), which coverage does not take
+      # as the id of the section's table.
+      later:
+        - 011_storage/002_page/tablespace_page.md#extent と空きの管理
+      models:
+        - storage/page/components.md
+        - storage/page/extent-states.md
+        - storage/page/fill.md
+        - storage/page/list.md
+        - storage/page/list-fields.md
+      # The items the flowcharts of the states, of fill and of the list, the bands and the byte table show, left out of
+      # the columns side by side.
+      read:
+        - extent 記述子は、所属する segment
+        - 状態は、未初期化
+        - FREE の extent は
+        - frag ページを払い出す extent は
+        - 全ページが使用中の extent は
+        - 状態の遷移は次のとおり
+        - fill で extent 記述子を初期化すると
+        - frag ページを払い出すために
+        - 全ページが使用中になると
+        - 解放で空きが生まれると
+        - 全ページが空きに戻ると
+        - segment が専有すると
+        - 記述子ページを含む extent を segment に貸すと
+        - 貸し出しの返却で
+        - fill では
+        - 一度に数 extent を
+        - 記述子ページを含む extent は、先頭のページ
+        - フリーリミットがファイルの大きさに
+        - リストは、ページ内の位置で
+        - 両端を指す base node は
+        - ページ内の位置 (アドレス) は
+        - base node は 16 バイトで
+        - node は 12 バイトで
+        - extent 記述子は 40 バイトで
+        - 状態の値は次のとおり
+        - 0 は未初期化
+        - 3 は FULL_FRAG
+    011_storage/002_page/tablespace_page.md#segment:
+      # The page draws the byte tables under Byte layouts by their ids of the document (#4, #5), which coverage does
+      # not take as the ids of the section's tables.
+      later:
+        - 011_storage/002_page/tablespace_page.md#segment
+        - 011_storage/002_page/tablespace_page.md#segment 2
+      models:
+        - storage/page/components.md
+        - storage/page/segment-create.md
+        - storage/page/allocate.md
+        - storage/page/reserve.md
+      # The items the class diagram, the flowcharts and the byte tables show, left out of the column.
+      read:
+        - 1 本の B+Tree は、ブランチ
+        - inode が持つもの
+        - segment ID、NOT_FULL リストの使用中ページ数
+        - 専有する extent の FREE / NOT_FULL / FULL リストの base node
+        - frag ページの配列 (最大 32)
+        - 空きのある inode ページがなければ
+        - 確保したページを inode ページにして
+        - ストレージエンジンは、segment を作るときに
+        - FSP ヘッダーの segment ID を振り
+        - 続けて最初のページを割り当てる
+        - 最初のページを割り当てられなければ
+        - segment header (テーブルスペース ID
+        - B+Tree では、ルートページのページヘッダーに
+        - segment header は 10 バイトで
+        - inode は 192 バイトで
+        - ページを要求する B+Tree は
+        - ストレージエンジンは、処理の流れの
+        - ストレージエンジンは、B+Tree の分割などの前に
+        - 1 extent 未満の小さなテーブルスペースでは
+    011_storage/002_page/tablespace_page.md#ページ:
+      # The page draws the byte tables under Byte layouts by their ids of the document (#6, #7), which coverage does
+      # not take as the ids of the section's tables.
+      later:
+        - 011_storage/002_page/tablespace_page.md#ページ
+        - 011_storage/002_page/tablespace_page.md#ページ 2
+      models:
+        - storage/page/page-io.md
+        - storage/page/page-whole.md
+        - storage/page/page-types.md
+      # The items the flowchart, the bands, the byte tables and the matrix of the page types show, left out of the
+      # columns side by side.
+      read:
+        - チェックサム、ページ番号、前のページ番号
+        - Page LSN (最後に変えた LSN)
+        - トレーラー (8 バイト) は
+        - ストレージエンジンは、ページを書くときに
+        - 続けてチェックサムを計算し
+        - ストレージエンジンは、ページを読むときに
+        - チェックサムは既定で crc32
+        - ページ型は次のとおり
+        - 割り当て済みで未使用、undo ログ、inode、segment header 用 @1
+        - FSP ヘッダー、extent 記述子、トランザクションシステム、ロールバックセグメントの一覧 @1
+        - インデックス、空間インデックス
+        - 変更バッファの空きリストとビットマップ
+        - ヘッダーの欄は次のとおり
+        - ページの本体は 38 バイト目から
+        - トレーラーの欄は次のとおり
+        - チェックサムは次の式で計算する
+        - チェックサム = CRC-32C
+        - ページ型の値は次のとおり
+        - 割り当て済みで未使用 0
+        - トランザクションシステム 7
+        - インデックス 17855
+        - 変更バッファの空きリスト 4
+        - BLOB 10〜12
+        - 旧形式の二重書き込み 20
+        - ページ型は MySQL の一覧のうち次だけを持つ
+        - 割り当て済みで未使用、undo ログ、inode、segment header 用 @2
+        - FSP ヘッダー、extent 記述子、トランザクションシステム、ロールバックセグメントの一覧 @2
+        - インデックス @3
+        - ページ型の値は MySQL と同じ値を使う
+    011_storage/002_page/tablespace_page.md#起動時のファイルの発見:
+      models:
+        - storage/page/discovery.md
+      read:
+        - ストレージエンジンは起動の最初に
+        - データディレクトリ、データのホームディレクトリ
+        - 見つけた `.ibd` のファイル
+        - テーブルスペース ID とファイルのパスの対応を作り
+        - 同じテーブルスペース ID のファイルが
+        - 続けてストレージエンジンは、ディクショナリが持つ
+        - 発見したファイルの場所が違えば
+        - 発見できなかったテーブルスペースは
+        - 照らし合わせを止める設定では
+        - 照らし合わせるかはサーバーの設定ファイル
+    011_storage/002_page/tablespace_page.md#テーブルごとのテーブルスペースの作成と削除:
+      models:
+        - storage/page/create-drop.md
+      read:
+        - ストレージエンジンは、テーブルの作成の要求で
+        - ディクショナリヘッダーの最大 ID を 1 進め
+        - 初期のページ数でファイルを作り
+        - 先頭のページに FSP ヘッダーと extent 記述子を書き
+        - 各インデックスのブランチとリーフの segment を作り
+        - ルートページ番号をテーブルの定義に書き戻す
+        - テーブルの削除では
+    011_storage/002_page/tablespace_page.md#ページの割り当て:
+      models:
+        - storage/page/allocate.md
+        - storage/page/frag-page.md
+        - storage/page/add-extent.md
+      read:
+        - segment がページを要求すると
+        - 最初に当てはまった場合の
+        - ヒントのページの extent 記述子がなければ
+        - ヒントのページが segment の専有する
+        - ヒントの extent が FREE で
+        - 専有した extent から
+        - 方向の指定があり
+        - segment の FREE リストに extent があれば
+        - 方向が下へなら
+        - 方向が上へなら
+        - 専有できる extent がなければ
+        - ヒントの extent を segment が専有していて
+        - 払い出すのは、ヒントの位置以降
+        - 使用ページ数が予約ページ数より少ないなら
+        - NOT_FULL リストが空なら
+        - 使用ページ数が 32 未満なら
+        - どれにも当てはまらなければ
+        - 貸し出しの extent なら、最初の空きページ
+        - 2 の場合で extent を専有したあとは
+        - FREE_FRAG リストが空なら
+        - 取った extent を FREE_FRAG へ
+        - 新しい extent を専有する前に
+        - 貸せるのは、記述子ページを含み
+        - FREE リストが空なら
+        - fill できなければ
+    011_storage/002_page/tablespace_page.md#ページの解放:
+      models:
+        - storage/page/free-page.md
+        - storage/page/free-segment.md
+      read:
+        - segment のページを解放するとき
+        - 解放の前に free bit を確かめ
+        - frag ページなら inode の配列から外し
+        - 専有する extent のページなら
+        - 貸し出した extent は、記述子ページ以外が
+        - B+Tree を消すときは
+        - 1 回の操作で 1 extent か
+        - inode ページの全ての inode が
+    011_storage/002_page/tablespace_page.md#extent の予約:
+      models:
+        - storage/page/reserve.md
+      read:
+        - 複数のページを使う操作
+        - 予約は、操作の種類
+        - ストレージエンジンは、まずテーブルスペースの空き extent
+        - 続けて、操作の種類ごとに
+        - 空き extent の数が、残しておく数
+        - そうでなければ、予約済みの数
+        - 超えるときは
+        - ファイルを伸ばせなければ
+        - テーブルスペースが 64 ページ未満で
+        - 先頭の extent の使用中のページ数
+    011_storage/002_page/tablespace_page.md#ラッチ:
+      models:
+        - storage/page/latch.md
+      read:
+        - ストレージエンジンは、空きを変える操作の入口で
+        - 対象の操作は
+        - ラッチは mini-transaction の終わりまで持ち
+        - FSP ヘッダー、inode ページ、記述子ページのラッチは
+    011_storage/002_page/tablespace_page.md#ファイルの伸長:
+      models:
+        - storage/page/extend.md
+        - storage/page/undo-width.md
+      read:
+        - テーブルごとと共有のテーブルスペースは
+        - その後は 32 MiB 未満なら
+        - システムテーブルスペースは一定量
+        - undo テーブルスペースは、上の規則で
+        - undo 用の幅の初期値は
+        - 前に伸ばしてから 100 ミリ秒未満なら
+        - 100 ミリ秒以上たっていて
+        - ストレージエンジンは、伸ばす分の領域を
+        - 確保した領域にはゼロを書く
+        - 伸ばした後の FSP ヘッダーのページ数は
+        - 確保した領域にゼロを書くかは
+    011_storage/002_page/tablespace_page.md#MySQL の設計の要点:
+      drawn:
+        - 011_storage/002_page/tablespace_page.md#MySQL の設計の要点
+    011_storage/002_page/tablespace_page.md#MineSQL の設計の要点:
+      drawn:
+        - 011_storage/002_page/tablespace_page.md#MineSQL の設計の要点
+    011_storage/002_page/tablespace_page.md#参考資料:
+      references: true

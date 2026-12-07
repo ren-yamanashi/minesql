@@ -1,0 +1,16 @@
+# The page of reference/tablespace_page_spec.md under the page of テーブルスペースとページ: the sources of MySQL each
+# claim of tablespace_page.md follows. The document has no diagram of its parts, so the page draws none.
+coverage:
+  finished:
+    - 011_storage/002_page/reference/tablespace_page_spec.md
+  sections:
+    011_storage/002_page/reference/tablespace_page_spec.md#テーブルスペース:
+      claims: true
+    011_storage/002_page/reference/tablespace_page_spec.md#extent と空きの管理:
+      claims: true
+    011_storage/002_page/reference/tablespace_page_spec.md#segment:
+      claims: true
+    011_storage/002_page/reference/tablespace_page_spec.md#ページ:
+      claims: true
+    011_storage/002_page/reference/tablespace_page_spec.md#処理の流れ:
+      claims: true
