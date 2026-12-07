@@ -30,3 +30,33 @@ mainFlow:
   restHeading: Details
 flows:
   004_session/internal_session.md#処理の流れ: ""
+  session/analyze.md: ANALYZE TABLE (ヒストグラムの指定がないとき)
+  session/analyze-histogram.md: ANALYZE TABLE (ヒストグラムを作る・消すとき)
+choices:
+  004_session/internal_session.md#SQL コマンドのプリペアと実行:
+    title: 種別と関わるモジュール
+    inputs:
+      - 種別
+    intro: 実行の中身は種別ごとに違い
+  004_session/internal_session.md#SQL コマンドのプリペアと実行 2:
+    title: ANALYZE TABLE の結果の行
+    inputs:
+      - 場面
+    intro: カラムごとの結果の `Msg_text` は
+notes:
+  004_session/internal_session.md#SQL コマンドのプリペアと実行 2:
+    - "`ANALYZE TABLE` は、成功でも失敗でも"
+    - "`Table`:"
+    - "`Op`:"
+    - "`Msg_type`:"
+    - "`Msg_text`:"
+    - テーブルを 2 つ以上指定したときの結果の行は
+coverage:
+  sections:
+    004_session/internal_session.md#SQL コマンドのプリペアと実行:
+      drawn:
+        - 004_session/internal_session.md#SQL コマンドのプリペアと実行
+        - 004_session/internal_session.md#SQL コマンドのプリペアと実行 2
+      models:
+        - session/analyze.md
+        - session/analyze-histogram.md

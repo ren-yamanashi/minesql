@@ -57,6 +57,7 @@ const keys = {
   links: ["diagram", "hint", "lines", "line", "labelled", "alone", "chosen", "separator"],
   ranges: ["diagram", "rows", "box", "bar", "point", "brackets", "bracket"],
   trees: ["diagram", "hint"],
+  joins: ["overview", "steps", "rows", "nodes", "on", "marked", "show", "showName"],
   references: ["heading"],
   scenarios: [
     "hint",

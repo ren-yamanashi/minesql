@@ -131,6 +131,15 @@ ranges:
 trees:
   diagram: Tree diagram
   hint: Hover over or focus a node to see what the specification says about it.
+joins:
+  overview: The modules of the chosen row are marked on the overview.
+  steps: The steps of the chosen row are marked on {title}.
+  rows: The rows joined to the chosen row are marked in {title}.
+  nodes: The nodes joined to the chosen row are marked on {title}.
+  on: "Marked on {title}:"
+  marked: "Marked on {title}: {items}."
+  show: Show
+  showName: Show {item}
 references:
   heading: References
 scenarios:

@@ -114,3 +114,17 @@ export function markFlowchart(svg: Element, lit: Lit, options: Step[]): void {
     add(option.arrow ? arrowElements(svg, option.arrow) : vertexElements(svg, option.vertex), "flow-option");
   }
 }
+
+/** Marks the vertices of the drawn flowchart that an item of another drawing lights (`join-lit`), by their ids. */
+export function markJoined(svg: Element, lit: Set<string>): void {
+  for (const element of svg.querySelectorAll("[data-join-item]")) {
+    element.classList.remove("join-lit");
+    element.removeAttribute("data-join-item");
+  }
+  for (const vertex of lit) {
+    for (const element of vertexElements(svg, vertex)) {
+      element.classList.add("join-lit");
+      element.setAttribute("data-join-item", vertex);
+    }
+  }
+}

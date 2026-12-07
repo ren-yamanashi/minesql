@@ -4,6 +4,7 @@ import type { FlowArrow, FlowGroup, FlowStep } from "../extract/process-flows.ts
 import type { PageBand } from "./bands.ts";
 import type { PageChoiceTable } from "./choices.ts";
 import type { PageInterval } from "./intervals.ts";
+import type { PageJoin } from "./joins.ts";
 import type { PageLinks } from "./links.ts";
 import type { PageRanges } from "./ranges.ts";
 import type { PageScenarios } from "./scenarios.ts";
@@ -42,6 +43,8 @@ export interface PageFlowGroup {
   bands?: PageBand[];
   /** The items of the specification shown below a diagram, keyed by the diagram's id. */
   notes?: Record<string, PageNote[]>;
+  /** Which items of the page's drawings light which items of others (see site/joins.ts). */
+  joins?: PageJoin[];
 }
 
 /** An item of the specification shown below a diagram (Markdown), with the items nested in it. */

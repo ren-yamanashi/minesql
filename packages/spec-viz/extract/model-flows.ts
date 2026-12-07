@@ -4,6 +4,7 @@ import { type CoverageSection, coverageSections } from "./coverage-sections.ts";
 import { parseDrawnFlowchart } from "./flowchart.ts";
 import { documentTitle } from "./markdown.ts";
 import type { ModelDiagram } from "./models.ts";
+import { partLine } from "./part-line.ts";
 import type { FlowGroup } from "./process-flows.ts";
 import { moduleDocuments, storageDir } from "./spec-data.ts";
 import { parseSequenceDiagram } from "./sequence-diagram.ts";
@@ -13,9 +14,10 @@ import type { ModuleSpec } from "./types.ts";
 
 /**
  * The module's flow groups with its mermaid models that are not class diagrams or trees added, each placed at the
- * heading of the first section it is drawn from, as the diagrams of the documents are placed at their lines. The
- * meanings of a state diagram's states are read from its sections. Lists why a model cannot be added: a section the
- * module's documents do not have, or a diagram mermaid cannot read.
+ * heading of the first section it is drawn from (or at the part of that section its `at` names), as the diagrams of
+ * the documents are placed at their lines. The meanings of a state diagram's states are read from its sections. Lists
+ * why a model cannot be added: a section the module's documents do not have, words of `at` that name no one part, or
+ * a diagram mermaid cannot read.
  */
 export async function withModelFlows(
   groups: FlowGroup[],
@@ -27,7 +29,7 @@ export async function withModelFlows(
   const own = models.filter(
     (model) =>
       model.module === module.slug &&
-      !["classDiagram", "links", "ranges", "tree", "scenario", "band"].includes(model.kind),
+      !["classDiagram", "links", "ranges", "joins", "tree", "scenario", "band"].includes(model.kind),
   );
   if (own.length === 0) return { groups, errors: [] };
   // The storage engine's flow groups are its parts', which a model is not placed in.
@@ -49,7 +51,13 @@ export async function withModelFlows(
       errors.push(...missing.map((id) => `models/${model.id}: ${id} is not a section of the module's documents`));
       continue;
     }
-    const at = sections[0]?.at ?? 0;
+    const [first] = sections;
+    const line = model.at === undefined || !first ? first?.line : partLine(first, model.at);
+    if (line === undefined) {
+      errors.push(`models/${model.id}: no one item or paragraph of ${model.from[0] ?? ""} starts with ${model.at}`);
+      continue;
+    }
+    const at = (first?.at ?? 0) - (first?.line ?? 0) + line;
     try {
       if (model.kind === "sequenceDiagram") {
         group.sequences.push({ id: model.id, at, diagram: await parseSequenceDiagram(model.source) });

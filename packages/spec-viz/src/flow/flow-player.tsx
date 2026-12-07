@@ -7,7 +7,8 @@ import { scrollBehavior } from "../ui/motion.ts";
 import { PlayerBar } from "../ui/player-bar.tsx";
 import { Heading } from "../ui/section.tsx";
 import { TextAlternative } from "../ui/text-alternative.tsx";
-import { markFlowchart } from "./mermaid-svg.ts";
+import { useLit } from "../join/join-context.tsx";
+import { markFlowchart, markJoined } from "./mermaid-svg.ts";
 import { useMermaid } from "./use-mermaid.ts";
 import { litBy, nextOptions, type Option, plainText, type Step } from "./walk.ts";
 import texts from "virtual:ui-texts";
@@ -30,6 +31,7 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
   const branching = options.length > 1;
   const ended = path.length > 0 && options.length === 0;
 
+  const joined = useLit(flow.id);
   useEffect(() => {
     const svg = canvas.current?.querySelector("svg");
     if (drawn === 0 || !svg) return;
@@ -39,6 +41,7 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
       litBy(path),
       shown.map((option) => option.step),
     );
+    markJoined(svg, joined);
   });
 
   useEffect(() => {
@@ -70,7 +73,7 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
   const label = at && flow.vertices.find((vertex) => vertex.id === at.vertex)?.label;
 
   return (
-    <div className="flow">
+    <div className="flow" data-join={flow.id}>
       {flow.title && <Heading className="flow-title">{flow.title}</Heading>}
       <PlayerBar
         name={flow.title || words.flowchart}

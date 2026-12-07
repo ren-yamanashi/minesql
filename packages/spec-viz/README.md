@@ -68,6 +68,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   ````
 
 - The build fails when a section in `from` is not in the specification.
+- A mermaid diagram other than a class diagram may have `at` in its front matter: the first words of an item or a paragraph of the first section of `from`, where the page places it in place of the section's heading. The build fails when the words start no one item or paragraph.
 
 ### Links between the items of two sides
 
@@ -162,6 +163,30 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - `trees` in `texts/<module>.yaml` gives the tree its title, and may name the items of its sections that describe a node (`described`, by their first words, keyed by the node's id), shown on hover and focus.
 - The page spreads the children of a node side by side under it when the tree fits the width, and else indents them below it.
 - The build fails when the flowchart is not such a tree (not from the top down, a subgraph, a node other than a box or styled, a thick line, a node with two parents or in a cycle), when `tags` or `described` names no node, and when `described` names no one item.
+
+### Joins between drawings
+
+- A join makes the items of one drawing of the page light items of another: choosing a row of a table the reader picks a row of, or pointing at a node of a tree (hover or focus), marks the boxes of a flowchart, the rows of such a table, the nodes of a tree, or the boxes of the overview. The overview is drawn small beside the table whose rows light it.
+- It is a file of `models/<module>/` whose block is ` ```yaml ` with the one key `joins`. `from` in its front matter names the sections it is drawn from, which are to be sections of the page's documents.
+
+  ````md
+  ---
+  from:
+    - 004_session/internal_session.md#SQL コマンドのプリペアと実行
+  ---
+
+  ```yaml
+  joins:
+    from: 004_session/internal_session.md#SQL コマンドのプリペアと実行 2 # the drawing chosen in: a table's id, or a tree's model
+    to: session/analyze-histogram.md # the drawing lit: a flowchart's id or model, a table's id, a tree's model, or overview
+    items: # each item of from, with the items of to it lights
+      ヒストグラムを作った: [CR] # a row by the first words of its first cell, a node or a box by its id
+  ```
+  ````
+
+- In place of `items`, a table may name the items it lights with one of its columns: `by: 関わるモジュール` lights, for each row, the items its cell names, separated by `、`. An element of the overview is named by its title there.
+- When a row is chosen, the table says under its result which items it lights in each drawing, each with a button that brings the item into view.
+- The build fails when `from` is not a table or a tree the page draws, `to` is not a drawing the page draws, the overview is lit by a tree, a name names no one item, the column of `by` is not the table's, and a section of `from` in the front matter is not the page's.
 
 ### Scenarios played step by step
 

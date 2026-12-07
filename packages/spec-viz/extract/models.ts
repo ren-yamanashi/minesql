@@ -8,8 +8,9 @@ import { parseMarkdown } from "./markdown.ts";
 /**
  * The kinds of diagrams a model can be: a mermaid diagram, as the first word of its source says, a tree
  * (`drawing: tree`), a drawing of the site's own parts, as the one key of its YAML says (`links`: see
- * extract/link-model.ts; `band`: see extract/band-model.ts; `ranges`: see extract/range-model.ts), or `scenario`: the
- * steps of scenarios in a json block (see scenarios.ts).
+ * extract/link-model.ts; `band`: see extract/band-model.ts; `ranges`: see extract/range-model.ts), the items of one
+ * drawing that light items of another (`joins`: see extract/join-model.ts), or `scenario`: the steps of scenarios in a
+ * json block (see scenarios.ts).
  */
 export type ModelKind =
   | "classDiagram"
@@ -18,12 +19,13 @@ export type ModelKind =
   | "stateDiagram"
   | "links"
   | "ranges"
+  | "joins"
   | "tree"
   | "scenario"
   | "band";
 
 /** The kinds of drawings a model writes in YAML. */
-const yamlKinds = ["links", "band", "ranges"] as const;
+const yamlKinds = ["links", "band", "ranges", "joins"] as const;
 
 /**
  * A diagram the site writes from the text of sections of the specification that have none (`models/<module>/<file>.md`):
@@ -41,6 +43,8 @@ export interface ModelDiagram {
   tags?: Record<string, string[]>;
   /** The bands of a model of the kind `band`. */
   band?: BandModel;
+  /** The first words of the part of the first section of `from` the diagram is placed at, in place of its heading. */
+  at?: string;
 }
 
 /** The models of every module: the Markdown files of each directory of `dir`, by their ids. */
@@ -60,27 +64,31 @@ export function readModels(dir: string): ModelDiagram[] {
  * Reads a model: front matter in YAML with `from`, the list of the sections, then one ```mermaid block, one ```yaml
  * block with one key that names its kind, or one ```json block of scenarios, and nothing else. A tree has
  * `drawing: tree` and may have `tags`, the lists of the tags on its nodes keyed by the node's id, in its front matter,
- * and is written as a flowchart. Throws when the file is not of this form.
+ * and is written as a flowchart. `at` may place a mermaid diagram at a part of its first section (an item or a
+ * paragraph, by its first words) instead of at the section's heading. Throws when the file is not of this form.
  */
 export function parseModel(markdown: string, id: string): ModelDiagram {
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(markdown);
   if (!match) throw new Error(`models/${id}: no front matter between lines of ---`);
   const front: unknown = parse(match[1] ?? "");
   const fields: Record<string, unknown> = typeof front === "object" && front !== null ? { ...front } : {};
-  const { from, drawing, tags } = fields;
-  const others = Object.keys(fields).filter((key) => !["from", "drawing", "tags"].includes(key));
+  const { from, drawing, tags, at } = fields;
+  const others = Object.keys(fields).filter((key) => !["from", "drawing", "tags", "at"].includes(key));
   if (others.length > 0 || !Array.isArray(from) || from.length === 0 || !from.every((s) => typeof s === "string")) {
     throw new Error(`models/${id}: the front matter is not a mapping of from to a list of sections`);
   }
   const tree = drawing === "tree";
   if (drawing !== undefined && !tree) throw new Error(`models/${id}: drawing is not tree`);
   if (tags !== undefined && !tree) throw new Error(`models/${id}: tags are for a tree (drawing: tree)`);
+  if (at !== undefined && (typeof at !== "string" || at === "")) throw new Error(`models/${id}: at is not words`);
   const nodes = parseMarkdown(match[2] ?? "").children;
   const [block] = nodes;
   if (nodes.length !== 1 || block?.type !== "code" || !["mermaid", "yaml", "json"].includes(block.lang ?? "")) {
     throw new Error(`models/${id}: the text after the front matter is not one mermaid, yaml or json block`);
   }
   const [module = ""] = id.split("/");
+  const misplaced = `models/${id}: at places a mermaid diagram that is not a class diagram`;
+  if (at !== undefined && (tree || block.lang !== "mermaid")) throw new Error(misplaced);
   if (block.lang === "json") {
     if (tree) throw new Error(`models/${id}: a tree is written as a flowchart`);
     return { id, module, from: from as string[], kind: "scenario", source: block.value };
@@ -98,6 +106,7 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
     const band = parseBandModel((parse(block.value) as { band: unknown }).band, `models/${id} band`);
     return { id, module, from: from as string[], kind, source: block.value, band };
   }
+  if (at !== undefined && kind === "classDiagram") throw new Error(misplaced);
   return {
     id,
     module,
@@ -105,6 +114,7 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
     kind: tree ? "tree" : kind,
     source: block.value,
     ...(tags === undefined ? {} : { tags: treeTags(tags, id) }),
+    ...(typeof at === "string" ? { at } : {}),
   };
 }
 
