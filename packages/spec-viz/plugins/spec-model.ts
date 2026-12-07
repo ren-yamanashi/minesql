@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite-plus";
@@ -18,6 +18,8 @@ import { pageLayouts, withTablePages } from "../site/layouts.ts";
 import { pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
 import { withSupport } from "../site/support.ts";
+import { hiddenTexts, supportedParts } from "../site/support-coverage.ts";
+import { withoutHidden } from "../site/support-hiding.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
 import { documentPages } from "./page-claims.ts";
 import { moduleDocumentPaths, pageScopes, scopedTables, withoutParts } from "./page-scopes.ts";
@@ -83,6 +85,8 @@ export async function writeModel(): Promise<SitePage[]> {
   );
   const borrow = (id: string) =>
     [...layouts.values()].flatMap((groups) => groups.flatMap((group) => group.tables)).find((table) => table.id === id);
+  const coverages = Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage]));
+  const hidden = hiddenTexts(supportedParts(coverages, sections));
   const parts = new Map<string, ModulePageParts>();
   for (const scope of scopes) {
     const own = await modulePageParts(specRoot, scope, texts[scope.id], models, sections, model, borrow, pageOf);
@@ -96,7 +100,7 @@ export async function writeModel(): Promise<SitePage[]> {
     if (page.relation && texts[pageTexts(page)]?.purpose !== undefined) {
       throw new Error(`${pageTexts(page)} purpose: the purpose of a relation's page is in texts/relations/`);
     }
-    return {
+    const shown: SitePage = {
       ...withPageTexts(page, texts[pageTexts(page)], flows),
       // The overview's elements are the rows of the module table: a module's name, its role and its page.
       ...(page.path === "/" ? { drawnTables: [moduleTableId] } : {}),
@@ -106,10 +110,15 @@ export async function writeModel(): Promise<SitePage[]> {
       ...(claims.length > 0 ? { claims } : {}),
       ...(chooser ? { chooser } : {}),
     };
+    return withoutHidden(shown, hidden);
   };
   const modulePages = sitePages(spec, children, across).map(withParts);
   const relationPages = related.pages.map(withParts);
-  assertCoverage([...modulePages, ...relationPages], texts, models, sections);
+  const hasTable = (page: string) => {
+    const dir = modules.find((module) => module.slug === page.split("/")[0])?.entry.dir;
+    return dir !== undefined && existsSync(join(supportDir, `${dir}.md`));
+  };
+  assertCoverage([...modulePages, ...relationPages], texts, models, sections, hasTable);
   const first = modulePages.findIndex((page) => page.across);
   const acrossPages = first === -1 ? [] : modulePages.slice(first);
   const inModules = first === -1 ? modulePages : modulePages.slice(0, first);

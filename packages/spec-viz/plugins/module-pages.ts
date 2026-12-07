@@ -22,11 +22,12 @@ import type { PageReferences } from "../site/references.ts";
 import { joinDrawings, pageJoins } from "../site/joins.ts";
 import { pageTrees } from "../site/trees.ts";
 import { pageScenarios, withScenarios } from "../site/scenarios.ts";
+import { supportedParts, supportShownErrors, unsupportedPageErrors } from "../site/support-coverage.ts";
 import type { PageClaims } from "../site/claims.ts";
 import { pageSyntax } from "../site/syntax.ts";
 import { moduleBands } from "./page-bands.ts";
 import { type DocumentPage, moduleClaims } from "./page-claims.ts";
-import { pageCoverageErrors } from "./page-coverage.ts";
+import { pageCoverageErrors, pageDrawings } from "./page-coverage.ts";
 import { borrowedSources, detailDrawings } from "./page-details.ts";
 import { moduleDrawings, withDrawings } from "./page-drawings.ts";
 import { documentOf, type PageScope, scopedFlows, scopedTables, withoutParts } from "./page-scopes.ts";
@@ -168,16 +169,27 @@ function bandTitles(texts: PageTexts | undefined, models: ModelDiagram[]): Recor
   );
 }
 
-/** Throws, listing every mismatch, when the pages do not show the sections their texts' coverage says (see site/section-coverage.ts). */
+/**
+ * Throws, listing every mismatch, when the pages do not show the sections their texts' coverage says (see
+ * site/section-coverage.ts), show a part their coverage leaves to the table of support, or use `support` where the
+ * page's module has no table of support (`hasTable` tells by the page's texts; see site/support-coverage.ts).
+ */
 export function assertCoverage(
   pages: SitePage[],
   texts: Record<string, PageTexts>,
   models: ModelDiagram[],
   spec: SpecSections,
+  hasTable: (page: string) => boolean,
 ): void {
+  const coverages = Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage]));
+  const drawings = Object.fromEntries(
+    pages.map((page) => [pageTexts(page), pageDrawings(page, models, texts[pageTexts(page)], spec)]),
+  );
   const errors = [
     ...pages.flatMap((page) => pageCoverageErrors(page, texts[pageTexts(page)], models, spec)),
-    ...finishedErrors(Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage])), spec),
+    ...finishedErrors(coverages, spec),
+    ...supportShownErrors(supportedParts(coverages, spec), drawings),
+    ...unsupportedPageErrors(coverages, hasTable),
   ];
   if (errors.length > 0) throw new Error(`the pages do not show the sections their texts say:\n${errors.join("\n")}`);
 }

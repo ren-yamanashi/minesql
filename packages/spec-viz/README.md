@@ -448,8 +448,22 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - The overview's `coverage` (`texts/index.yaml`) names the sections of the specification's README.md: its diagram draws the flowchart of 全体像 (`drawn: [index]`) and the module table, whose rows are its elements (`drawn: [README.md#モジュール]`).
 - A table is named `<section ID>`, `<section ID> 2` and so on in the order written; in a section with a diagram above its first `####` heading, whose ID is also `<section ID>`, the tables are `<section ID> table`, `<section ID> table 2` and so on.
 - `read` and `later` name parts by their first words, which must match one part of the section. When two or more parts start with the same words, `<words> @<n>` names the n-th of them in the order written (`手順 @2`), and the words alone fail the build. `later` lists the parts that the site does not show yet, and may name a table or a diagram by its ID; `later: true`, standing alone, leaves the whole section for later, counted as a section without a way.
-- `finished` lists the documents whose every section is shown. The build and the tests fail when such a document has a section without a way, or a part neither shown nor in `later`, and when `coverage` names a section the specification does not have or an empty list.
-- `vp run coverage [<module directory>]` counts the sections with and without a way and their parts shown, left for later and not assigned, and lists the sections without a way and the parts left for later or not assigned.
+- `support` lists the parts that the table of support of the page's module tells (a comparison with MySQL, such as what MineSQL does not have), named as `later` names them, and the site shows them on no page; `support: true`, standing alone, leaves the whole section to the table of support.
+  - The site leaves such a part out where a page takes it as text beside a drawing: the notes below a diagram (those `notesFrom` takes too), the item above a table the reader picks a row of, the items above a band, the descriptions of the nodes of a tree and of the classes of a class diagram, the item a matrix marks a row with, the label of a line of a drawing of links, and the events below a state diagram. A note, an item above a band or a mark is left out with the items nested in it, and the events with their title when no item is left or the title is such a part.
+  - The build fails when a page shows such a part in a way that cannot leave one part out: a section shown as written (`prose`), a table or a diagram it draws (a flowchart also by a view `drawn` names), a limit of an interval diagram, a formula, a section laid in two columns (`compare`), the references, the claims, the class diagram that reads it (`read` of `classes`), or the texts of a relation's page. The failure names the way: `<page> coverage <section> support: <part> is shown by <way>`.
+  - The build also fails when a part is in `support` and in `read` or `later`, and when a page whose module has no table of support (`support/<directory>.md`, the overview's page among them) uses `support`.
+
+  ```yaml
+  coverage:
+    sections:
+      005_parser/sql_parser.md#MineSQL の設計の要点:
+        models: [parser/stages.md]
+        support:
+          - MySQL の AST のノードは
+  ```
+
+- `finished` lists the documents whose every section is shown. The build and the tests fail when such a document has a section without a way, or a part neither shown nor in `later` or `support`, and when `coverage` names a section the specification does not have or an empty list.
+- `vp run coverage [<module directory>]` counts the sections with and without a way and their parts shown, left for later, told by the tables of support and not assigned, and lists the sections without a way and the parts left for later, told by the tables of support or not assigned. A section with `support: true` is counted in neither the sections with a way nor those without one, and is listed apart with how many there are; its parts are counted as told by the tables of support.
 
 ### Claims of the logical model and their sources
 

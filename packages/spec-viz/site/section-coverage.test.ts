@@ -27,7 +27,7 @@ const page: PageDrawings = {
   drawn: new Map([["m/a.md#構成", "interval"]]),
   models: new Map([["m/x.md", ["m/a.md#規則"]]]),
   references: new Set(["m/a.md#参考資料"]),
-  texts: new Set(["c"]),
+  texts: new Map([["c", "references"]]),
 };
 
 describe("coverageErrors", () => {
@@ -73,6 +73,24 @@ describe("coverageErrors", () => {
       "m coverage m/a.md#規則: the model m/y.md is not drawn",
       "m coverage m/a.md#規則: the page does not show it as references",
     ]);
+  });
+
+  it("finds nothing when the parts of a finished document not shown are left to the table of support", () => {
+    // GIVEN: input(CoverageTexts)
+    const coverage: CoverageTexts = {
+      finished: ["m/a.md"],
+      sections: {
+        "m/a.md#構成": { drawn: ["m/a.md#構成"], read: ["a:"], support: ["b:"] },
+        "m/a.md#規則": { support: true },
+        "m/a.md#参考資料": { references: true },
+      },
+    };
+
+    // WHEN
+    const result = coverageErrors(coverage, page, spec, "m");
+
+    // THEN
+    expect(result).toEqual([]);
   });
 
   it("finds a section named as claims that the page does not show as claims", () => {
@@ -122,6 +140,26 @@ describe("finishedErrors", () => {
     ]);
   });
 
+  it("finds by that names a section the table of support tells as a whole, and passes that section in a finished document", () => {
+    // GIVEN: input(Record<string, CoverageTexts>)
+    const pages: Record<string, CoverageTexts> = {
+      one: {
+        finished: ["m/a.md"],
+        sections: {
+          "m/a.md#構成": { by: ["m/a.md#規則"] },
+          "m/a.md#規則": { support: true },
+          "m/a.md#参考資料": { references: true },
+        },
+      },
+    };
+
+    // WHEN
+    const result = finishedErrors(pages, spec);
+
+    // THEN
+    expect(result).toEqual(["coverage m/a.md#構成: m/a.md#規則 is not shown by a drawing"]);
+  });
+
   it("finds every section of the documents the texts of the site say are finished shown", () => {
     // GIVEN
     const root = fileURLToPath(new URL("../../../docs/specification", import.meta.url));
@@ -157,11 +195,44 @@ describe("coverageReport", () => {
 
     // THEN
     expect(result).toEqual({
-      groups: [{ group: "m", covered: 2, uncovered: 1, parts: { shown: 1, later: 1, unassigned: 2 } }],
+      groups: [{ group: "m", covered: 2, uncovered: 1, parts: { shown: 1, later: 1, support: 0, unassigned: 2 } }],
       uncovered: ["m/a.md#参考資料"],
       laterSections: [],
+      supportSections: [],
       later: [{ section: "m/a.md#構成", parts: ["b: y"] }],
+      support: [],
       unassigned: [{ section: "m/a.md#規則", parts: ["本文"] }],
+    });
+  });
+
+  it("counts a section the table of support tells as a whole as neither shown nor not shown, lists it apart, and lists the parts of support of a shown section", () => {
+    // GIVEN: input(Record<string, CoverageTexts>)
+    const pages: Record<string, CoverageTexts> = {
+      one: {
+        finished: ["m/a.md"],
+        sections: {
+          "m/a.md#構成": { drawn: ["m/a.md#構成"], read: ["a:"], support: ["b:"] },
+          "m/a.md#規則": { support: true },
+        },
+      },
+    };
+    const partsOf = (section: Parameters<typeof unshownSection>[0]) => {
+      const shown = pages.one?.sections[section.id];
+      return shown ? partWays(section, shown, page, section.id) : unshownSection(section);
+    };
+
+    // WHEN
+    const result = coverageReport(pages, spec, partsOf);
+
+    // THEN
+    expect(result).toEqual({
+      groups: [{ group: "m", covered: 1, uncovered: 1, parts: { shown: 1, later: 0, support: 2, unassigned: 1 } }],
+      uncovered: ["m/a.md#参考資料"],
+      laterSections: [],
+      supportSections: ["m/a.md#規則"],
+      later: [],
+      support: [{ section: "m/a.md#構成", parts: ["b: y"] }],
+      unassigned: [],
     });
   });
 
@@ -180,10 +251,12 @@ describe("coverageReport", () => {
 
     // THEN
     expect(result).toEqual({
-      groups: [{ group: "m", covered: 0, uncovered: 3, parts: { shown: 0, later: 2, unassigned: 2 } }],
+      groups: [{ group: "m", covered: 0, uncovered: 3, parts: { shown: 0, later: 2, support: 0, unassigned: 2 } }],
       uncovered: ["m/a.md#規則", "m/a.md#参考資料"],
       laterSections: ["m/a.md#構成"],
+      supportSections: [],
       later: [],
+      support: [],
       unassigned: [],
     });
   });

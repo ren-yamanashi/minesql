@@ -31,7 +31,7 @@ const page: PageDrawings = {
   ]),
   models: new Map(),
   references: new Set(),
-  texts: new Set(["b: y"]),
+  texts: new Map([["b: y", "notes"]]),
 };
 
 describe("partWays", () => {
@@ -51,9 +51,60 @@ describe("partWays", () => {
         { kind: "diagram", text: "m/a.md#流れ", diagram: "flowchart" },
       ],
       later: [{ kind: "item", text: "c: z" }],
+      support: [],
       unassigned: [{ kind: "item", text: "a: x" }],
       errors: [],
     });
+  });
+
+  it("leaves the parts support names, a diagram by its id, to the table of support, and counts them in no other way", () => {
+    // GIVEN
+    const shown = { drawn: ["m/a.md#流れ table"], read: ["全体像"], later: ["c:"], support: ["a:", "m/a.md#流れ"] };
+
+    // WHEN
+    const result = section ? partWays(section, shown, page, "at") : undefined;
+
+    // THEN
+    expect(result).toEqual({
+      shown: [
+        { kind: "paragraph", text: "全体像" },
+        { kind: "item", text: "b: y" },
+        { kind: "table", text: "m/a.md#流れ table" },
+      ],
+      later: [{ kind: "item", text: "c: z" }],
+      support: [
+        { kind: "item", text: "a: x" },
+        { kind: "diagram", text: "m/a.md#流れ", diagram: "flowchart" },
+      ],
+      unassigned: [],
+      errors: [],
+    });
+  });
+
+  it("lists a part of support also in read or later, shown by a drawing drawn names or as written, or named by no words", () => {
+    // GIVEN
+    const shown = {
+      drawn: ["m", "m/a.md#流れ table"],
+      read: ["全体像"],
+      later: ["c:"],
+      support: ["全体像", "c:", "m/a.md#流れ table", "m/a.md#流れ", "ない"],
+    };
+    const written: PageDrawings = { ...page, drawn: new Map([["m/a.md#流れ", "prose"]]) };
+
+    // WHEN
+    const result = section ? partWays(section, shown, page, "at").errors : undefined;
+    const prose = section ? partWays(section, { drawn: ["m/a.md#流れ"], support: ["b:"] }, written, "at") : undefined;
+
+    // THEN
+    expect(result).toEqual([
+      "at support: no one part starts with ない",
+      "at support: 全体像 is also in read",
+      "at support: c: z is also in later",
+      "at support: m/a.md#流れ table is shown by table m/a.md#流れ table",
+      "at support: m/a.md#流れ is shown by view m",
+    ]);
+    expect(prose?.errors).toEqual(["at support: b: y is shown by prose m/a.md#流れ"]);
+    expect(prose?.support).toEqual([{ kind: "item", text: "b: y" }]);
   });
 
   it("leaves a table and a diagram named by their ids for later, and one of the parts that start alike by its place", () => {
@@ -77,6 +128,7 @@ describe("partWays", () => {
         { kind: "item", text: "手順" },
         { kind: "diagram", text: "m/a.md#流れ", diagram: "flowchart" },
       ],
+      support: [],
       unassigned: [],
       errors: [],
     });
@@ -154,7 +206,25 @@ describe("partWays of a section left for later as a whole", () => {
       "m/a.md#流れ table",
       "m/a.md#流れ",
     ]);
-    expect(result).toMatchObject({ shown: [], unassigned: [], errors: [] });
+    expect(result).toMatchObject({ shown: [], support: [], unassigned: [], errors: [] });
+  });
+});
+
+describe("partWays of a section the table of support tells as a whole", () => {
+  it("leaves every part of the section to the table of support, those the page shows included", () => {
+    // WHEN
+    const result = section ? partWays(section, { support: true }, page, "at") : undefined;
+
+    // THEN
+    expect(result?.support.map((part) => part.text)).toEqual([
+      "全体像",
+      "a: x",
+      "b: y",
+      "c: z",
+      "m/a.md#流れ table",
+      "m/a.md#流れ",
+    ]);
+    expect(result).toMatchObject({ shown: [], later: [], unassigned: [], errors: [] });
   });
 });
 
@@ -164,6 +234,7 @@ describe("unassignedErrors", () => {
     const ways = {
       shown: [],
       later: [],
+      support: [],
       unassigned: [
         { kind: "item" as const, text: "a: x" },
         { kind: "paragraph" as const, text: "あ".repeat(45) },
@@ -185,16 +256,17 @@ describe("unassignedErrors", () => {
 });
 
 describe("countParts", () => {
-  it("adds up the parts shown, left for later and not assigned of the sections", () => {
+  it("adds up the parts shown, left for later, told by the table of support and not assigned of the sections", () => {
     // GIVEN
-    const own = section ? partWays(section, { drawn: ["m/a.md#流れ table"], later: ["c:"] }, page, "at") : undefined;
+    const shown = { drawn: ["m/a.md#流れ table"], later: ["c:"], support: ["a:"] };
+    const own = section ? partWays(section, shown, page, "at") : undefined;
     const none = section ? unshownSection(section) : undefined;
 
     // WHEN
     const result = countParts([own, none].flatMap((ways) => (ways ? [ways] : [])));
 
     // THEN
-    expect(result).toEqual({ shown: 2, later: 1, unassigned: 3 + 6 });
+    expect(result).toEqual({ shown: 2, later: 1, support: 1, unassigned: 2 + 6 });
   });
 });
 
