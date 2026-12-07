@@ -1,0 +1,172 @@
+/* The tables of support of MySQL's features, whose rows open to the rows below them (src/support). */
+.support {
+  max-width: 56rem;
+  margin-top: 2rem;
+}
+
+.support-section {
+  margin-top: 2rem;
+}
+
+.support-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.support-heading a {
+  color: var(--text);
+}
+
+.support-counts {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.support-hint {
+  margin: 0.375rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.support-table {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.support-table th,
+.support-table td {
+  padding: 0.375rem 0.5rem;
+  border-bottom: 0.0625rem solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+  /* A long name of code (`innodb_flush_log_at_trx_commit`) breaks rather than widen the table past a narrow screen. */
+  overflow-wrap: anywhere;
+}
+
+.support-table thead th {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.support-mark-head,
+.support-mark-cell {
+  width: 4rem;
+}
+
+.support-name {
+  font-weight: 500;
+}
+
+/* The whole name opens the row, framed only when it has the focus. */
+.support-toggle {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.support-toggle:hover {
+  text-decoration: underline;
+}
+
+.support-caret {
+  display: inline-block;
+  width: 0.75rem;
+  margin-right: 0.375rem;
+  color: var(--text-muted);
+}
+
+.support-row-open > th,
+.support-row-open > td {
+  border-bottom-color: transparent;
+}
+
+.support-mark {
+  display: inline-block;
+  min-width: 2rem;
+  padding: 0 0.375rem;
+  border-radius: 0.25rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.support-mark-yes {
+  background: var(--support-yes-bg);
+  color: var(--support-yes-text);
+}
+
+.support-mark-no {
+  background: var(--support-no-bg);
+  color: var(--support-no-text);
+}
+
+.support-mark-part {
+  background: var(--support-part-bg);
+  color: var(--support-part-text);
+  font-size: 0.8125rem;
+}
+
+/* What an open row shows, set in under its name. */
+.support-detail > td {
+  padding: 0 0.5rem 0.75rem 4.5rem;
+}
+
+.support-description {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.support-source {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.support-table-nested {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.support-others-section {
+  margin-top: 1.25rem;
+}
+
+.support-others-heading {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.support-others {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.support-others li + li {
+  margin-top: 0.375rem;
+}
+
+.support-other-name {
+  color: var(--text);
+  font-weight: 600;
+}

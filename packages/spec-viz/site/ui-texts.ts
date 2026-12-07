@@ -123,6 +123,7 @@ const keys = {
   ],
   compare: ["choose"],
   matrix: ["hint", "mark"],
+  support: ["hint", "legend", "counts", "mark", "feature", "yes", "no", "part", "source"],
 } as const;
 
 type Group = keyof typeof keys;

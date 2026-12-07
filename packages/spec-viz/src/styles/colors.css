@@ -34,6 +34,13 @@
   --note-bg: light-dark(#fff8d6, #3a3318);
   --note-border: light-dark(rgb(180 140 20 / 35%), rgb(222 186 70 / 40%));
   --stripe: light-dark(rgb(255 255 255 / 45%), rgb(0 0 0 / 22%));
+  /* The marks of a table of support (○, × and 一部): the sign tells them apart, and the tint adds to it. */
+  --support-yes-text: light-dark(#166534, #86efac);
+  --support-yes-bg: light-dark(rgb(22 163 74 / 12%), rgb(74 222 128 / 14%));
+  --support-no-text: light-dark(#991b1b, #fca5a5);
+  --support-no-bg: light-dark(rgb(220 38 38 / 10%), rgb(248 113 113 / 14%));
+  --support-part-text: light-dark(#92400e, #fcd34d);
+  --support-part-bg: light-dark(rgb(217 119 6 / 12%), rgb(251 191 36 / 14%));
 }
 
 :root[data-scheme="light"] {
