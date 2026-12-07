@@ -20,6 +20,7 @@ import "./styles/relation.css";
 import "./styles/class-diagrams.css";
 import "./styles/choices.css";
 import "./styles/intervals.css";
+import "./styles/links.css";
 import "./styles/references.css";
 import "./styles/tooltip.css";
 import "./styles/transition.css";

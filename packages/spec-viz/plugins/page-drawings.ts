@@ -4,29 +4,39 @@ import type { DocumentLines } from "../extract/model-flows.ts";
 import { choiceTable, type PageChoiceTable, sectionTables } from "../site/choices.ts";
 import type { PageFlowGroup, PageNote } from "../site/flows.ts";
 import { type PageInterval, pageInterval } from "../site/intervals.ts";
+import { moduleLinks, type PageLinks } from "../site/links.ts";
 import { type PageReferences, sectionReferences } from "../site/references.ts";
+import type { ModelDiagram } from "../extract/models.ts";
 
-/** The tables the reader picks a row of, the interval diagrams and the lists of references of a module's page. */
+/**
+ * The tables the reader picks a row of, the interval diagrams, the drawings of links and the lists of references of a
+ * module's page.
+ */
 export interface ModuleDrawings {
   choices: PageChoiceTable[];
   intervals: PageInterval[];
+  links: PageLinks[];
   references: PageReferences[];
 }
 
 /**
- * The drawings the page's texts name in the module's documents (`documents`), and the list of references of each
- * document the page shows the whole of (`coverage.finished`). Throws, listing every mismatch: a table or a section the
- * documents do not have, and the reasons each one cannot be drawn.
+ * The drawings the page's texts name in the module's documents (`documents`), the drawings of links of the module's
+ * models (`models`), and the list of references of each document the page shows the whole of (`coverage.finished`).
+ * Throws, listing every mismatch: a table or a section the documents do not have, and the reasons each one cannot be
+ * drawn.
  */
 export function moduleDrawings(
   texts: PageTexts | undefined,
   documents: DocumentLines[],
   where: string,
+  models: ModelDiagram[] = [],
 ): ModuleDrawings {
   const errors: string[] = [];
   const sections = documents.flatMap((document) =>
     document.sections.map((section) => ({ section, document, offset: document.offset })),
   );
+  const links = moduleLinks(models, texts?.links, sections, where);
+  errors.push(...links.errors);
   const choices = Object.entries(texts?.choices ?? {}).flatMap(([id, own]) => {
     const found = sections.flatMap(({ section, offset }) =>
       sectionTables(section).flatMap((table) => (table.id === id ? [{ ...table, section, offset }] : [])),
@@ -56,7 +66,7 @@ export function moduleDrawings(
       : [read.references];
   });
   if (errors.length > 0) throw new Error(`the texts do not match the specification:\n${errors.join("\n")}`);
-  return { choices, intervals, references };
+  return { choices, intervals, links: links.links, references };
 }
 
 /** The title of the section of a document that lists what it refers to. */
@@ -67,16 +77,20 @@ function fail(errors: string[], ...found: string[]): never[] {
   return [];
 }
 
-/** The page's flow groups with the tables, the interval diagrams and the notes below diagrams in the group of the module. */
+/**
+ * The page's flow groups with the tables, the interval diagrams, the drawings of links and the notes below diagrams in
+ * the group of the module.
+ */
 export function withDrawings(
   groups: PageFlowGroup[],
   drawings: ModuleDrawings,
   notes: Record<string, PageNote[]>,
 ): PageFlowGroup[] {
-  const { choices, intervals } = drawings;
+  const { choices, intervals, links } = drawings;
   const added = {
     ...(choices.length > 0 ? { choices } : {}),
     ...(intervals.length > 0 ? { intervals } : {}),
+    ...(links.length > 0 ? { links } : {}),
     ...(Object.keys(notes).length > 0 ? { notes } : {}),
   };
   if (Object.keys(added).length === 0) return groups;

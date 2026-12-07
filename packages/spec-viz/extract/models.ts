@@ -4,12 +4,18 @@ import { parse } from "yaml";
 import { loadMermaid } from "./flowchart.ts";
 import { parseMarkdown } from "./markdown.ts";
 
-/** The kinds of mermaid diagrams a model can be, as the first word of its source says. */
-export type ModelKind = "classDiagram" | "sequenceDiagram" | "flowchart" | "stateDiagram";
+/**
+ * The kinds of diagrams a model can be: a mermaid diagram, as the first word of its source says, or a drawing of the
+ * site's own parts, as the one key of its YAML says (`links`: see extract/link-model.ts).
+ */
+export type ModelKind = "classDiagram" | "sequenceDiagram" | "flowchart" | "stateDiagram" | "links";
+
+/** The kinds of drawings a model writes in YAML. */
+const yamlKinds = ["links"] as const;
 
 /**
  * A diagram the site writes from the text of sections of the specification that have none (`models/<module>/<file>.md`):
- * the sections it is drawn from and its mermaid source.
+ * the sections it is drawn from and its source (mermaid, or the YAML of a drawing of the site's own parts).
  */
 export interface ModelDiagram {
   /** `<module>/<file>.md`: the file under models/. */
@@ -35,8 +41,8 @@ export function readModels(dir: string): ModelDiagram[] {
 }
 
 /**
- * Reads a model: front matter in YAML with `from`, the list of the sections, then one ```mermaid block and nothing
- * else. Throws when the file is not of this form.
+ * Reads a model: front matter in YAML with `from`, the list of the sections, then one ```mermaid block, or one ```yaml
+ * block with one key that names its kind, and nothing else. Throws when the file is not of this form.
  */
 export function parseModel(markdown: string, id: string): ModelDiagram {
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(markdown);
@@ -49,19 +55,30 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
   }
   const nodes = parseMarkdown(match[2] ?? "").children;
   const [block] = nodes;
-  if (nodes.length !== 1 || block?.type !== "code" || block.lang !== "mermaid") {
-    throw new Error(`models/${id}: the text after the front matter is not one mermaid block`);
+  if (nodes.length !== 1 || block?.type !== "code" || (block.lang !== "mermaid" && block.lang !== "yaml")) {
+    throw new Error(`models/${id}: the text after the front matter is not one mermaid or yaml block`);
   }
-  const kind = /^\s*(classDiagram|sequenceDiagram|flowchart|graph|stateDiagram)/.exec(block.value)?.[1];
-  if (!kind) throw new Error(`models/${id}: not a class diagram, sequence diagram, flowchart or state diagram`);
+  const kind = block.lang === "yaml" ? yamlKind(block.value) : mermaidKind(block.value);
+  if (!kind) {
+    const kinds =
+      block.lang === "yaml"
+        ? `YAML with one key of ${yamlKinds.join(", ")}`
+        : "a class diagram, sequence diagram, flowchart or state diagram";
+    throw new Error(`models/${id}: not ${kinds}`);
+  }
   const [module = ""] = id.split("/");
-  return {
-    id,
-    module,
-    from: from as string[],
-    kind: kind === "graph" ? "flowchart" : (kind as ModelKind),
-    source: block.value,
-  };
+  return { id, module, from: from as string[], kind, source: block.value };
+}
+
+function mermaidKind(source: string): ModelKind | undefined {
+  const kind = /^\s*(classDiagram|sequenceDiagram|flowchart|graph|stateDiagram)/.exec(source)?.[1];
+  return kind === "graph" ? "flowchart" : (kind as ModelKind | undefined);
+}
+
+function yamlKind(source: string): ModelKind | undefined {
+  const document: unknown = parse(source);
+  const keys = typeof document === "object" && document !== null ? Object.keys(document) : [];
+  return yamlKinds.find((kind) => keys.join() === kind);
 }
 
 /** The names of the classes of a class diagram, in the order mermaid reads them. Throws when mermaid cannot read it. */

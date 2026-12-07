@@ -4,6 +4,7 @@ import type { MainFlow, PageFlowGroup, PageNote } from "../../site/flows.ts";
 import type { LayoutGroup, LayoutTable } from "../../site/layouts.ts";
 import { ChoiceTable } from "../choice/choice-table.tsx";
 import { IntervalMap } from "../interval/interval-map.tsx";
+import { LinkMap } from "../links/link-map.tsx";
 import { InlineText } from "../relation/spec-markdown.tsx";
 import { SequencePlayer } from "../sequence/sequence-player.tsx";
 import { StatePlayer } from "../state/state-player.tsx";
@@ -19,7 +20,7 @@ interface ProcessFlowsProps {
 
 /**
  * The flowcharts and the sequence diagrams of the page's 処理の流れ, and the state diagrams, the tables the reader picks
- * a row of and the interval diagrams of its documents, in the order the documents write them, each followed by the
+ * a row of, the interval diagrams of its documents and the drawings of links of its models, in the order the documents write them, each followed by the
  * items of the specification noted below it, grouped by the storage engine's parts. The envelopes of the sequence
  * diagrams open the page's byte tables.
  */
@@ -66,6 +67,7 @@ function Group({ group, tables }: { group: PageFlowGroup; tables: LayoutTable[] 
       at: interval.at,
       node: <IntervalMap interval={interval} />,
     })),
+    ...(group.links ?? []).map((links) => ({ id: links.id, at: links.at, node: <LinkMap links={links} /> })),
   ]
     .sort((a, b) => a.at - b.at)
     .map(({ id, node }) => {

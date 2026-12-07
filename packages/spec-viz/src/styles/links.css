@@ -1,0 +1,208 @@
+/*
+ * The drawings of links (src/links/link-map.tsx): the items of the left side in the first column, those of the right
+ * side in the third, and the lines in the column between, drawn over the grid. A box spans the rows of the items inside
+ * it (--link-depth boxes deep). The narrow screen sets link-map-narrow, where a label has a row of its own below its
+ * line.
+ */
+.links-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.link-map {
+  --link-side: 22rem;
+  --link-gutter: 7rem;
+  --link-indent: 0.625rem;
+  --link-edge: 0.0625rem;
+  --link-line: 0.09375rem;
+  --link-line-lit: 0.1875rem;
+  --link-end: 0.1875rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: fit-content(var(--link-side)) var(--link-gutter) fit-content(var(--link-side));
+  row-gap: 0.5rem;
+  justify-content: start;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* A label over a line widens the room between the sides up to the label's length. */
+.link-map-labelled {
+  --link-gutter: minmax(10rem, max-content);
+}
+
+/* The sides share the width by the length of their items. */
+.link-map-narrow {
+  --link-gutter: 1.5rem;
+  --link-indent: 0.375rem;
+  grid-template-columns: minmax(0, max-content) var(--link-gutter) minmax(0, max-content);
+  justify-content: stretch;
+  font-size: 0.75rem;
+}
+
+.link-side-title {
+  margin: 0;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.link-item {
+  z-index: 1;
+  align-self: center;
+  margin-inline: calc(var(--link-depth) * var(--link-indent));
+  border: var(--link-edge) solid var(--accent-edge);
+  border-radius: 0.5rem;
+  background: var(--accent-tint-8);
+  color: var(--text);
+}
+
+/* An item no line joins: no fill and a dashed edge, so that it does not differ by color only. */
+.link-item-alone {
+  border-style: dashed;
+  border-color: var(--line-idle);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.link-item-box {
+  border-color: transparent;
+  background: transparent;
+  font-weight: 600;
+}
+
+/* The items at the other ends of the chosen item's lines: edged twice as thick, so that they do not differ by color only. */
+.link-item-lit {
+  background: var(--accent-tint-20);
+  box-shadow: inset 0 0 0 var(--link-edge) var(--accent-edge);
+}
+
+.link-item-chosen {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.link-button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  width: 100%;
+  padding: 0.375rem 0.625rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+button.link-button {
+  cursor: pointer;
+}
+
+.link-item:not(.link-item-chosen):has(button.link-button:hover) {
+  background: var(--accent-tint-16);
+}
+
+.link-name {
+  word-break: auto-phrase;
+}
+
+.link-detail {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  word-break: auto-phrase;
+}
+
+.link-item-chosen .link-detail {
+  color: inherit;
+}
+
+.link-box {
+  display: block;
+  margin-inline: calc(var(--link-depth) * var(--link-indent));
+  border: var(--link-edge) solid var(--line-idle);
+  border-radius: 0.625rem;
+}
+
+/* The label stands in the upper half of its row, so that the line runs under it through the middle of the row. */
+.link-label {
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  padding-inline: 0.75rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.link-label p {
+  align-self: end;
+  margin: 0 0 0.25rem;
+  word-break: auto-phrase;
+}
+
+.link-label-lit {
+  color: var(--text);
+}
+
+/* Below its line on a narrow screen, with a mark that points up at the line between the sides. */
+/* The label takes the width the items give the sides and does not widen them. */
+.link-map-narrow .link-label {
+  grid-template-rows: auto;
+  padding: 0;
+  contain: inline-size;
+}
+
+.link-map-narrow .link-label p {
+  position: relative;
+  margin: 0.25rem 0 0;
+  padding: 0.375rem 0.5rem;
+  border: var(--link-edge) solid var(--line-idle);
+  border-radius: 0.375rem;
+  text-align: start;
+}
+
+.link-map-narrow .link-label p::before {
+  position: absolute;
+  top: -0.4375rem;
+  left: calc(var(--link-middle, 50%) - 0.375rem);
+  border-right: 0.375rem solid transparent;
+  border-bottom: 0.4375rem solid var(--line-idle);
+  border-left: 0.375rem solid transparent;
+  content: "";
+}
+
+.link-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.link-lines svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.link-line {
+  fill: none;
+  stroke: var(--line-idle);
+  stroke-width: var(--link-line);
+}
+
+.link-end {
+  r: var(--link-end);
+  fill: var(--line-idle);
+}
+
+.link-line-lit .link-line {
+  stroke: var(--accent-text);
+  stroke-width: var(--link-line-lit);
+}
+
+.link-line-lit .link-end {
+  fill: var(--accent-text);
+}

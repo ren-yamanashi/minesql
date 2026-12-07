@@ -54,6 +54,7 @@ const keys = {
   choices: ["guide", "table", "result", "clear"],
   classes: ["class", "described"],
   intervals: ["diagram", "hint", "stages", "repeat", "limits", "span", "point", "limit"],
+  links: ["diagram", "hint", "lines", "line", "labelled", "alone", "chosen", "separator"],
   references: ["heading"],
 } as const;
 

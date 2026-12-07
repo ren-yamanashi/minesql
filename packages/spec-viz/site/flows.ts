@@ -3,6 +3,7 @@ import type { TableGroup } from "../extract/module-tables.ts";
 import type { FlowArrow, FlowGroup, FlowStep } from "../extract/process-flows.ts";
 import type { PageChoiceTable } from "./choices.ts";
 import type { PageInterval } from "./intervals.ts";
+import type { PageLinks } from "./links.ts";
 import { groupSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
 import { groupStates, type PageStateDiagram, stateTextErrors } from "./states.ts";
 
@@ -19,8 +20,8 @@ export interface PageFlow {
 }
 
 /**
- * The flowcharts, the sequence diagrams, the state diagrams, the tables the reader picks a row of and the interval
- * diagrams of a page, or of a part of the storage engine (`part`).
+ * The flowcharts, the sequence diagrams, the state diagrams, the tables the reader picks a row of, the interval
+ * diagrams and the drawings of links of a page, or of a part of the storage engine (`part`).
  */
 export interface PageFlowGroup {
   part?: string;
@@ -29,6 +30,7 @@ export interface PageFlowGroup {
   states?: PageStateDiagram[];
   choices?: PageChoiceTable[];
   intervals?: PageInterval[];
+  links?: PageLinks[];
   /** The items of the specification shown below a diagram, keyed by the diagram's id. */
   notes?: Record<string, PageNote[]>;
 }
@@ -123,7 +125,9 @@ export function takeMainFlow(
     .filter(
       (group) =>
         group.flows.length > 0 ||
-        [group.sequences, group.states, group.choices, group.intervals].some((drawn) => drawn !== undefined),
+        [group.sequences, group.states, group.choices, group.intervals, group.links].some(
+          (drawn) => drawn !== undefined,
+        ),
     );
   const notes = groups.flatMap((group) => group.notes?.[main.id] ?? []);
   return {
