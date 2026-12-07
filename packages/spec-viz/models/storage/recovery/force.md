@@ -3,6 +3,7 @@ from:
   - 011_storage/010_recovery/recovery.md#リカバリの強制的な実行
   - 011_storage/010_recovery/recovery.md#redo ログの適用
   - 011_storage/010_recovery/recovery.md#読み取り専用の起動
+  - 011_storage/010_recovery/recovery.md#MySQL の設計の要点
 ---
 
 | 段階ごとに省く処理と制限                                                    | 0   | 1      | 2      | 3      | 4      | 5      | 6      |

@@ -1,6 +1,6 @@
 # The page of the part 起動とクラッシュリカバリ under the storage engine's page. The elements this file does not give
 # are drawn with the texts of texts/storage.yaml.
-purpose: ストレージエンジンを、ステートメントを受け付けられる状態で起動し、終了させる。起動のたびに redo ログを読み、クラッシュの後なら、redo ログでページを直し、未完了のトランザクションを undo ログで戻す。起動の手順が戻しきってから進むのはディクショナリを変更していたトランザクションだけで、残りは背景で戻す
+purpose: ストレージエンジンを、ステートメントを受け付けられる状態で起動し、終了させる。起動のたびに redo ログを読み、クラッシュの後なら、redo ログでページを直し、未完了のトランザクションを undo ログで戻す。起動の手順が戻しきってから進むのはディクショナリを変更していたトランザクションだけで、残りは背景で戻す。テーブルスペースのファイルの発見はテーブルスペースとページに、二重書き込みファイルへの書き込みはバッファプールに、redo ログレコードの形式とチェックポイントは redo ログに、undo ログの状態は undo ログと MVCC に、起動時のトランザクション ID のカウンタはトランザクションに、DDL ログの中身は DDL に、サーバーとの起動の順序はストレージエンジンの境界に書く
 elements:
   server.engine.rc.h: 読んだ redo ログレコードを、ページごとに集めたもの
   server.engine.rc.t: undo ログから作り直したトランザクション
@@ -9,6 +9,10 @@ elements:
   server.engine.rc.f: 起動時に、クラッシュリカバリの処理のどこまでを省くかを表す値 (0〜6)
   ext_pg: ""
   ext_undo: ""
+titles:
+  server.engine.rc.f: "リカバリを\n強制する段階"
+  server.engine.rc.h: "redo ログレコードの\nハッシュ"
+  server.engine.rc.dm: "動的メタデータ\nの控え"
 relations:
   server.engine.rd -> server.engine.rc.h: "チェックポイントから\n読んで集める"
   server.engine.rc.h -> ext_pg: ページに適用する
@@ -86,8 +90,12 @@ prose:
 compare:
   011_storage/010_recovery/recovery.md#クラッシュリカバリが要るかの判定: {}
   011_storage/010_recovery/recovery.md#二重書き込みファイルの写しでのページの修復: {}
-  # Some parts of these sections are left for later, so the columns name the items they show.
+  # Some parts of these sections are left for later, so the columns name the items they show. The columns of a section
+  # drawn by several drawings, or placed after another section's drawing, are titled with the section's heading.
   011_storage/010_recovery/recovery.md#redo ログの適用:
+    columns:
+      - MySQL での仕様 (redo ログの適用)
+      - MineSQL 特有の仕様 (redo ログの適用)
     rows:
       - right:
           - item: なし
@@ -98,9 +106,40 @@ compare:
         right:
           - item: 控えのテーブルは minesql スキーマに置く
   011_storage/010_recovery/recovery.md#未完了のトランザクションの復元: {}
-  011_storage/010_recovery/recovery.md#リカバリの強制的な実行: {}
-  011_storage/010_recovery/recovery.md#読み取り専用の起動: {}
-  011_storage/010_recovery/recovery.md#正常終了: {}
+  011_storage/010_recovery/recovery.md#リカバリの強制的な実行:
+    columns:
+      - MySQL での仕様 (リカバリの強制的な実行)
+      - MineSQL 特有の仕様 (リカバリの強制的な実行)
+    rows:
+      - left:
+          - item: リカバリを強制する段階はシステム変数で
+        right:
+          - item: リカバリを強制する段階はサーバーの設定ファイル
+          - item: 4 は、3 に加えて
+  011_storage/010_recovery/recovery.md#読み取り専用の起動:
+    columns:
+      - MySQL での仕様 (読み取り専用の起動)
+      - MineSQL 特有の仕様 (読み取り専用の起動)
+    rows:
+      - left:
+          - item: 読み取り専用の起動はシステム変数で
+          - item: 読み取り専用で起動すると
+          - item: 読み取り専用のとき
+          - item: パージを動かさず
+        right:
+          - item: 読み取り専用の起動はサーバーの設定ファイル
+  # The line above the table of the next start is shown by the table.
+  011_storage/010_recovery/recovery.md#正常終了:
+    columns:
+      - MySQL での仕様 (正常終了)
+      - MineSQL 特有の仕様 (正常終了)
+    rows:
+      - left:
+          - item: 正常終了の設定はシステム変数で
+          - item: 0 のときは
+        right:
+          - item: 正常終了の設定はサーバーの設定ファイル
+          - item: 0 で変更バッファのマージはしない
 notes:
   011_storage/010_recovery/recovery.md#起動:
     - undo テーブルスペースを開くときに
@@ -111,6 +150,8 @@ notes:
     - ハッシュの大きさの上限は
     - 空けておく分は、ページ数の半分と
     - 上限を超えたら読むのを止め
+    # Last, so that the items above, nested deeper in their section, are not nested under it.
+    - redo ログレコードをページごとに集めてから
   storage/recovery/missing-apply.md:
     - 適用の途中で別の理由で読んだページにも
     - 適用するかどうかの規則
@@ -122,7 +163,10 @@ notes:
   storage/recovery/counter-open.md:
     - テーブルのバージョンは DDL のたびに
   storage/recovery/rollback-order.md:
+    - 戻す処理は通常のロールバックと同じで
     - History List はファイル上にあるので
+  storage/recovery/force.md:
+    - データファイルが破損したときに
 children:
   reference/recovery-spec:
     document: reference/recovery_spec.md
@@ -311,7 +355,6 @@ coverage:
         - 背景のスレッドは、戻すテーブルごとに
         - 取り終えてから、起動の手順を
         - コミット済みのものは後始末だけをし
-        - 戻す処理は通常のロールバックと同じで
         - 正常終了の設定が 0 でなければ
         - 戻しきれなかった分は
     011_storage/010_recovery/recovery.md#DDL ログの再生とパージの再開:
@@ -348,11 +391,9 @@ coverage:
       read:
         - 正常終了の後も起動のたびに
         - 書き込みが途中で止まったページを
-        - redo ログレコードをページごとに集めてから
         - 未完了のトランザクションの行ロックを
         - ディクショナリを変更していたトランザクションだけを先に
         - 起動の手順は、背景でのロールバックの終わりを
-        - データファイルが破損したときに
     011_storage/010_recovery/recovery.md#MineSQL の設計の要点:
       drawn:
         - 011_storage/010_recovery/recovery.md#MineSQL の設計の要点
