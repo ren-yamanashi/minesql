@@ -5,6 +5,8 @@ import type { PageCompare } from "../site/compare.ts";
 import { noteTexts, type PageFlowGroup } from "../site/flows.ts";
 import { linkLabels } from "../site/links.ts";
 import { pageTexts, type SitePage } from "../site/pages.ts";
+import { anchorOf } from "../site/relation-blocks.ts";
+import { relationPlaces } from "../site/relation-split.ts";
 import { coverageErrors, type DrawingKind, findSection, type PageDrawings } from "../site/section-coverage.ts";
 import { treeDescriptions } from "../site/trees.ts";
 
@@ -16,6 +18,9 @@ const comparedTables = (compares: PageCompare[]) =>
   compares.flatMap((compare) =>
     compare.rows.flatMap((row) => [...row.left, ...row.right].flatMap((cell) => (cell.kind === "table" ? [cell] : []))),
   );
+
+/** What the page shows of its relation's texts: those of a relation's page or of its child page. */
+const relationOf = (page: SitePage) => page.relation ?? page.relationShown;
 
 /** The drawings of a group of the page's flows with their kinds: a matrix and a byte table drawn as a band are tables. */
 function groupDrawingKinds(group: PageFlowGroup): [string, DrawingKind][] {
@@ -64,6 +69,7 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
       page.drawnTables?.map((id) => ({ id })),
       "table",
     ),
+    ...(relationOf(page)?.drawn ?? []),
   ];
 }
 
@@ -96,6 +102,7 @@ function shownTexts(page: SitePage, texts: PageTexts | undefined, spec: SpecSect
     ...(page.chooser?.options ?? []).flatMap((option) => option.compare.texts),
     ...(page.references ?? []).flatMap((list) => sectionItems(list.nodes)),
     ...described.flatMap((id) => sectionItems(findSection(spec, id)?.nodes ?? [])),
+    ...(relationOf(page)?.texts ?? []),
   ]);
 }
 
@@ -133,14 +140,20 @@ export function pageCoverageErrors(
   const flowIds = new Set(
     [...(page.flows ?? []), ...(page.mainFlow ? [page.mainFlow.group] : [])].flatMap(groupDrawingIds),
   );
+  const shown = relationOf(page);
+  const places = new Set(shown ? relationPlaces(shown.parts) : []);
   return [
     ...twice.map((id) => `${where} drawings: ${id} names more than one drawing`),
     ...Object.keys(texts?.notes ?? {})
       .filter((id) => !drawings.drawn.has(id))
       .map((id) => `${where} notes: ${id} is not drawn`),
     ...(page.childLinks ?? [])
-      .filter((link) => !flowIds.has(link.after))
-      .map((link) => `${where} children: ${link.after} is not a drawing of the page's flows`),
+      .filter((link) => !flowIds.has(link.after) && !places.has(anchorOf(link.after)))
+      .map(
+        (link) =>
+          `${where} children: ${link.after} is not a drawing of the page's flows` +
+          (shown ? " nor a section the relation's texts show under a heading" : ""),
+      ),
     ...(texts?.coverage ? coverageErrors(texts.coverage, drawings, spec, where) : []),
   ];
 }

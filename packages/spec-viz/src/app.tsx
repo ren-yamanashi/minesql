@@ -58,6 +58,7 @@ export function App() {
     drawings: pageDrawings([...(page.mainFlow ? [page.mainFlow.group] : []), ...(page.flows ?? [])], tables),
   };
   const diagrams = { diagrams: page.moreDiagrams ?? [], classes: page.classes ?? [], onOpen: open };
+  const relationShown = page.relation ?? page.relationShown;
   return (
     <div className="site">
       <SkipLink />
@@ -87,8 +88,14 @@ export function App() {
       <main className="page" style={accent}>
         <PageHead page={page} navigate={navigate} />
         {page.purpose && <p className="page-purpose">{page.purpose}</p>}
-        {page.relation && (
-          <RelationPage key={page.path} relation={page.relation} onOpenOverview={() => navigate("/")} />
+        {relationShown && (
+          <RelationPage
+            key={page.path}
+            relation={relationShown}
+            onOpenOverview={() => navigate("/")}
+            links={page.childLinks ?? []}
+            navigate={navigate}
+          />
         )}
         {page.chooser && (
           <PageDiagramsContext value={diagrams}>
@@ -104,7 +111,7 @@ export function App() {
             />
           </PageDiagramsContext>
         )}
-        {!page.relation && !page.chooser && !page.withoutDiagram && (
+        {!relationShown && !page.chooser && !page.withoutDiagram && (
           <Figure className="diagram-card" name={name}>
             <Diagram
               viewId={page.viewId}

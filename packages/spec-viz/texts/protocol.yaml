@@ -1,0 +1,33 @@
+elements: {}
+relations: {}
+children:
+  communication-flow:
+    document: communication_flow.md
+    title: X Protocol の通信の流れ
+    after: 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
+coverage:
+  sections:
+    001_protocol/x_protocol.md#X Protocol / X Plugin / X DevAPI の関係:
+      drawn:
+        - 001_protocol/x_protocol.md#X Protocol / X Plugin / X DevAPI の関係
+    001_protocol/x_protocol.md#メッセージ構造 (フレーム):
+      drawn:
+        - 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
+    001_protocol/x_protocol.md#補足:
+      models:
+        - protocol/frames.md
+    001_protocol/x_protocol.md#汎用データ型:
+      drawn:
+        - 001_protocol/x_protocol.md#汎用データ型
+    001_protocol/reference/message_spec.md#capability ネゴシエーション:
+      drawn:
+        - 001_protocol/reference/message_spec.md#capability ネゴシエーション
+    001_protocol/reference/message_spec.md#認証 (セッション確立):
+      drawn:
+        - 001_protocol/reference/message_spec.md#認証 (セッション確立)
+    001_protocol/reference/message_spec.md#リザルトセットの構造:
+      drawn:
+        - 001_protocol/reference/message_spec.md#リザルトセットの構造
+    001_protocol/reference/message_spec.md#エラー (Mysqlx.Error):
+      drawn:
+        - 001_protocol/reference/message_spec.md#エラー (Mysqlx.Error)

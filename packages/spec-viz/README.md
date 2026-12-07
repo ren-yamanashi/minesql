@@ -321,6 +321,28 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - The build fails when a title has no table, a table or a section is not of the page's documents, a table is named twice, or a section of `prose` has a mermaid diagram (drawn among the page's diagrams, not as text).
 
+### Pages of relations
+
+- A relation of the overview with a directory of its own in the module table (`001_protocol/`) has a page at `/<slug>`, opened by its line in the overview. `texts/relations/<slug>.yaml` gives the parts of the page that only a relation has: the purpose, why, the map of where it sits, the main flow played beside its steps, the frame, and the sections of the specification shown as they are written under `details`.
+- The relation's directory is read as a module without a diagram of its parts: `texts/<slug>.yaml` takes the keys of a module's texts (`children`, `coverage`, and the titles of the models of `models/<slug>/`) but `purpose`, `elements` and `relations` (left empty), and a child page has its texts in `texts/<slug>/<name>.yaml` as a module's does. The models are drawn after the parts of the relation's texts.
+
+  ```yaml
+  # texts/protocol.yaml: the page /protocol/communication-flow, with its texts in texts/protocol/communication-flow.yaml
+  elements: {}
+  relations: {}
+  children:
+    communication-flow:
+      document: communication_flow.md
+      title: X Protocol の通信の流れ
+      after: 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
+  ```
+
+- Each part of `texts/relations/<slug>.yaml` is shown by the page that shows the document of its section (the main flow by `inside.flow.section`, the frame by `inside.frame.section`, each of `details` by its own section, a classDiagram by its document), and the purpose by the relation's page. The main flow and the section its button goes to, the frame and its example, and the features and the comparison are on one page.
+- `after` of a child page may also name a section the relation's texts show under a heading of their own (`journey.layers`, `inside.flow`, `inside.frame`, a section of `details`): the link stands at the end of that section.
+- For `coverage`, a section the parts show as it is written (its `####` subsections too) shows all its parts: its items and paragraphs as text, and its tables and diagrams by the ids `drawn` names them with (`<document>#<heading>`, numbered for the second of a kind under one heading; a byte table is also `<document>#<n>`). A step of the main flow shows the parts from its first table on. A drawing of ranges the relation's texts title is a model the page draws (`models`).
+- A drawing of ranges titled in `ranges` of `texts/relations/<slug>.yaml` stands under the heading of its section among the relation's parts; any other model of `models/<slug>/` is titled in `texts/<slug>.yaml` and drawn as on a module's page. A class diagram of models/ follows a diagram of the parts, which a relation's pages do not have.
+- The build fails when a part's document is shown by no page, the parts that go together are split, a child page is linked to after neither a drawing of its page's flows nor such a section, or `texts/<slug>.yaml` gives a purpose.
+
 ### Which diagram shows each section
 
 - `coverage` in `texts/<module>.yaml` names, for each section of the specification (`<document path>#<heading>`, for `##` and `###` headings with text), how the site shows it. `drawn` and `models` may go together; `by` and `references` stand alone:
