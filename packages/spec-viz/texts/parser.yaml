@@ -1,4 +1,4 @@
-purpose: 内部セッションから受け取ったステートメントの文字列をトークンに分け、文法規則に従って AST に組み、ステートメントの種別に対応する SQL コマンドにする。文法に合わなければ、合わなくなった箇所を示す構文エラーを返す
+purpose: ステートメントの文字列だけを入力にして、句ごとに組んだ AST を持つ SQL コマンドを作る。名前がどのテーブルやカラムを指すかと式の型はここでは決めず、同じ意味の書き方は 1 つのノードの形にそろえる
 elements:
   server.session.parser: ステートメントを解析し、SQL コマンドを作る
   server.session.parser.l: 入力の文字列と読み取り位置を持ち、構文解析器から要求されるたびに次のトークンを 1 つ切り出して返す
@@ -10,16 +10,289 @@ relations:
   server.session.parser.l -> server.session.parser.p: トークン
   server.session.parser.p -> server.session.parser.a: 組み立てる
   server.session.parser.c -> server.session.parser.a: 含む
+titles:
+  server.session.parser.l: "字句解析器\n(lexer)"
+  server.session.parser.p: "構文解析器\n(parser)"
+  server.session.parser.c: "SQL コマンド\n(Sql_cmd)"
 mainFlow:
   id: 005_parser/sql_parser.md#処理の流れ
   heading: Main flow
   restHeading: Details
 flows:
   005_parser/sql_parser.md#処理の流れ: ""
+  parser/not.md: NOT のノードを作るときの組み替え
+  parser/command-kinds.md: SQL コマンドの種別を決める
+  parser/errors.md: エラーを返す段階
+sequences:
+  parser/mysql-parser.md: MySQL のパーサーの構成要素
+classes:
+  parser/components.md:
+    title: AST と SQL コマンド
+    elements:
+      Lexer: server.session.parser.l
+      Keywords: server.session.parser.l
+      Command: server.session.parser.c
+      AST: server.session.parser.a
+      Block: server.session.parser.a
+      Expression: server.session.parser.a
+    described: {}
+  parser/query-block.md:
+    title: ステートメントのノード (クエリブロック)
+    elements:
+      Block: server.session.parser.a
+      Item: server.session.parser.a
+      Order: server.session.parser.a
+      Join: server.session.parser.a
+      Table: server.session.parser.a
+    described: {}
+  parser/row-changes.md:
+    title: ステートメントのノード (INSERT、UPDATE、DELETE)
+    elements:
+      Insert: server.session.parser.a
+      Update: server.session.parser.a
+      Delete: server.session.parser.a
+      Table: server.session.parser.a
+    described: {}
+  parser/table-definitions.md:
+    title: ステートメントのノード (テーブルの定義と変更)
+    elements:
+      Create: server.session.parser.a
+      Column: server.session.parser.a
+      Index: server.session.parser.a
+      Foreign: server.session.parser.a
+      Alter: server.session.parser.a
+      Change: server.session.parser.a
+    described: {}
+trees:
+  parser/select-ast.md:
+    title: SELECT name FROM users WHERE id = 1 から作る SQL コマンド
+  parser/table-ast.md:
+    title: CREATE TABLE users (id INT, name VARCHAR(20)) から作る SQL コマンド
+  parser/syntax-scope.md:
+    title: MineSQL で対応する構文
+    described:
+      accepted:
+        - これらのステートメントは
+        - 従う範囲は
+      transaction:
+        - トランザクション制御
+      account:
+        - アカウント管理ステートメント
+      kill:
+        - "`KILL [CONNECTION] id`"
+      analyze:
+        - "`ANALYZE TABLE`"
+      unsupported:
+        - 実装しない機能に付随する構文
+      compatible:
+        - 後方互換のためだけの別表記
+      subquery:
+        - サブクエリ
+      case:
+        - "`CASE` 式の `ELSE` を必須にし"
+        - MySQL は `ELSE` を省け
+        - MineSQL は NULL を持たないため
+  parser/context-judgments.md:
+    title: コンテキストに依存する判断を決める段階
+    described:
+      mysql:
+        - MySQL ではコンテキストに依存する判断が
+      ownBlock:
+        - ノードがどのクエリブロックに属するかは
+choices:
+  005_parser/sql_parser.md#式のノード:
+    title: 式のノード
+    inputs:
+      - ノード
+  005_parser/sql_parser.md#ステートメントのノード:
+    title: ステートメントのノード
+    inputs:
+      - ノード
+links:
+  parser/expression-rewrites.md: 同じ意味の書き方がそろう式のノード
+  parser/statement-rewrites.md: 同じ意味の書き方がそろうステートメントのノード
+  parser/stages.md: パーサーの段階 (MySQL と MineSQL)
+  parser/tooling.md: 実装手段 (MySQL と MineSQL)
+bands:
+  parser/tokens.md: トークンへの分解
 scenarios:
   parser/rename-table.md: RENAME TABLE で名前を変える順
+  parser/build-order.md: 親と子のノードができる順 (SELECT name FROM users)
+notes:
+  parser/stages.md:
+    - MySQL の AST のノードは
+    - MineSQL の AST のノードは
+  parser/select-ast.md:
+    - クエリブロックは 1 つの SELECT に対応する単位で
+    - プリペアが同じノードに
+    - ノードの種類と持つものは
+    - 下の表の「持つもの」は
+  parser/expression-rewrites.md:
+    - ノードを作らない構文
+    - 括弧 `( ... )` は
+    - 単項の `+` は
+    - 真偽を返す式は
+    - 条件の位置は
+  parser/mysql-parser.md:
+    - "字句解析器: 手書きで"
+    - "構文解析器: Bison の"
+    - "parse tree:"
+    - コンテキストに依存しない
+    - parse tree を作る時点では
+    - "AST: クエリ式"
+    - "SQL コマンド: ステートメント 1 つ"
+  parser/build-order.md:
+    - MySQL 5.6 までの構文解析器は
+    - ただし、その設計では
+    - 構文解析器は部品 (識別子、式、句) を下から順に
+    - AST のノードを決める処理は
+    - 分けたことで次のようになった
+    - 構文解析器は文の形をそのまま写した
+    - parse tree はコンテキストを持たないので
+    - 文法が単純になって
+    - "補足: 構文そのものに由来する"
+    - この衝突は、文法を書く側が
+  parser/command-kinds.md:
+    - 名前解決、型決定、データディクショナリの参照
+    - パーサーが守る性質
+    - "コンテキストに依存しない:"
+  parser/errors.md:
+    - 構文エラーはステートメント単位で報告する
 coverage:
   sections:
+    005_parser/sql_parser.md#担うこと:
+      models:
+        - parser/tokens.md
+        - parser/errors.md
+      # The main flow shows making the SQL command, and the flowchart of the errors what a syntax error has.
+      read:
+        - "構文エラーの報告:"
+        - "SQL コマンドの生成:"
+    005_parser/sql_parser.md#構成要素:
+      drawn:
+        - parser
+      models:
+        - parser/components.md
+        - parser/select-ast.md
+        - parser/table-ast.md
+        - parser/tokens.md
+      # The diagram of the parts shows the first line of each part on hover; the class diagram, the main flow and the trees show the rest.
+      read:
+        - "字句解析器 (lexer):"
+        - キーワードと識別子の区別は
+        - "構文解析器 (parser):"
+        - 文法に合わない入力には
+        - "AST:"
+        - 未解決とは
+        - "SQL コマンド (Sql_cmd):"
+        - パーサーが種別に合う
+        - "例: `SELECT name"
+        - SQL コマンド (SELECT)
+        - "例: `CREATE TABLE"
+        - SQL コマンド (CREATE TABLE)
+    005_parser/sql_parser.md#AST のノード:
+      models:
+        - parser/select-ast.md
+        - parser/build-order.md
+      read:
+        - 構文解析器は、文法規則が当てはまるたびに
+    005_parser/sql_parser.md#式のノード:
+      drawn:
+        - 005_parser/sql_parser.md#式のノード
+      models:
+        - parser/expression-rewrites.md
+        - parser/not.md
+        - parser/select-ast.md
+      # The pairs show the examples, and the flowchart how NOT is rearranged.
+      read:
+        - "`a IN (x)` は"
+        - "例: `a AND b AND c`"
+        - "例: `WHERE c`"
+        - 子が比較なら
+        - 子が NOT なら
+        - 子が AND (OR) なら
+        - 子が BETWEEN か IN なら
+        - 子が真偽の判定なら
+        - 子が XOR なら
+        - それ以外 (LIKE、真偽のリテラル)
+        - "例: `NOT (a = 1"
+        - "例: `NOT c`"
+        - "例: `(a IS TRUE)"
+    005_parser/sql_parser.md#ステートメントのノード:
+      drawn:
+        - 005_parser/sql_parser.md#ステートメントのノード
+      models:
+        - parser/query-block.md
+        - parser/row-changes.md
+        - parser/table-definitions.md
+        - parser/statement-rewrites.md
+        - parser/select-ast.md
+        - parser/table-ast.md
+      # The class diagram of the table definitions shows the changes, and the pairs LIMIT.
+      read:
+        - "`ALTER TABLE` の変更は"
+        - カラムの追加 (カラムの定義)
+        - カラムの変更 (カラム名
+        - カラムの削除、外部キーの削除
+        - テーブル名の変更
+        - LIMIT の `LIMIT a, b`
+    005_parser/sql_parser.md#処理の流れ:
+      drawn:
+        - 005_parser/sql_parser.md#処理の流れ
+    005_parser/sql_parser.md#MySQL のパーサーの処理の流れ:
+      models:
+        - parser/stages.md
+    005_parser/sql_parser.md#MySQL のパーサーの構成要素:
+      models:
+        - parser/mysql-parser.md
+      # The sequence diagram shows how the nodes of the parse tree make the AST and the SQL command.
+      read:
+        - 各ノードは
+        - ルートノードは
+    005_parser/sql_parser.md#構文解析とコンテキスト化を分けた理由:
+      models:
+        - parser/build-order.md
+      # The scenario of MySQL 5.6 shows the example.
+      read:
+        - "例: `SELECT name FROM users`"
+        - 5.6 の文法は
+        - その後 `name` を読んだ
+        - 親 (クエリブロック) が子
+        - "`name` を読むと"
+    005_parser/sql_parser.md#MineSQL で対応する構文の方針:
+      models:
+        - parser/syntax-scope.md
+      # The tree shows these items as its nodes.
+      read:
+        - 対応するステートメント
+        - "`SELECT` (`INNER JOIN`"
+        - "`INSERT` / `UPDATE`"
+        - "`CREATE TABLE` / `ALTER TABLE`"
+        - "`CREATE INDEX` / `DROP INDEX` は"
+        - "`RENAME TABLE`"
+        - "`CREATE SCHEMA`"
+        - 対応しないもの
+        - MySQL の構文と違えるもの
+    005_parser/sql_parser.md#MineSQL の設計の要点:
+      models:
+        - parser/stages.md
+        - parser/context-judgments.md
+        - parser/command-kinds.md
+        - parser/build-order.md
+        - parser/tooling.md
+      # The flowchart shows how the kind of the SQL command is chosen, and the links the means of implementation.
+      read:
+        - ステートメントの種別の違いは
+        - どの種別の SQL コマンドを作るかは
+        - SQL コマンドを受け取る内部セッションは
+        - "子が揃ってから親を作る:"
+        - 実装手段
+    005_parser/sql_parser.md#エラー:
+      models:
+        - parser/errors.md
+      read:
+        - 構文エラー時もセッションは継続する
+        - 名前解決の失敗
     005_parser/reference/sql_parser_spec.md#RENAME TABLE:
       models:
         - parser/rename-table.md
