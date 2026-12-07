@@ -28,6 +28,10 @@ flows:
   dictionary/storage-engine.md: ストレージエンジンとの関係
   dictionary/ddl-failure.md: DDL が途中で止まったとき
   dictionary/atomic-ddl.md: 原子的な DDL の 4 段階
+children:
+  reference/data-dictionary-spec:
+    document: reference/data_dictionary_spec.md
+    title: データディクショナリの詳細仕様 (MySQL との対応)
 sequences:
   006_dictionary/data_dictionary.md#定義の参照: 定義の参照
   006_dictionary/data_dictionary.md#定義の変更 (DDL): 定義の変更 (DDL)
