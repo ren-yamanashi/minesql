@@ -1,6 +1,6 @@
 # The page of the part ロック under the storage engine's page. The elements this file does not give are drawn with the
 # texts of texts/storage.yaml.
-purpose: 行を読み書きするトランザクションは、インデックスのレコードとギャップに行ロックを取り、衝突すれば待機キューで待つ。待ちの輪は背景スレッドが見つけて 1 つのトランザクションを戻させ、行ロックが解放されると、多くのトランザクションを待たせているものから順に付与する
+purpose: 行を読み書きするトランザクションは、インデックスのレコードとギャップに行ロックを取り、衝突すれば待機キューで待つ。待ちの輪は背景スレッドが見つけて 1 つのトランザクションを戻させ、行ロックが解放されると、多くのトランザクションを待たせているものから順に付与する。テーブルの定義を守るロックはメタデータロックとしてデータディクショナリの文書に、B+Tree のページを守るラッチは B+Tree の文書に書く
 elements:
   server.engine.lk.lt: 行ロックを、ページ ID をキーにしたハッシュで持つ表
   server.engine.lk.rl: 1 つのトランザクションが 1 つのページに持つロックを表すオブジェクト
@@ -12,15 +12,17 @@ elements:
   ext_ac: ""
   ext_bt3: ""
   ext_tx: ""
+titles:
+  ext_bt3: "B+Tree の分割、\nマージ、削除、パージ"
 relations:
   server.engine.lk.lt -> server.engine.lk.rl: ページ ID で引く
   server.engine.lk.rl -> server.engine.lk.q: 同じレコードの分が並ぶ
-  server.engine.lk.il -> server.engine.lk.rl: 他のトランザクションが触ると変わる
+  server.engine.lk.il -> server.engine.lk.rl: "他のトランザクションが\n触ると変わる"
   server.engine.lk.th -> server.engine.lk.sl: 上限を越えた待ちを打ち切る
   server.engine.lk.th -> server.engine.lk.w: 計算して公開する
   server.engine.lk.w -> server.engine.lk.q: 付与の順序を決める
   ext_ac -> server.engine.lk.lt: ロックを要求する
-  ext_bt3 -> server.engine.lk.lt: ロックの付け替えと継承を要求する
+  ext_bt3 -> server.engine.lk.lt: "ロックの付け替えと\n継承を要求する"
   ext_tx -> server.engine.lk.lt: ロックを解放する
 mainFlow:
   id: 011_storage/007_lock/lock.md#行ロックの要求
@@ -139,8 +141,8 @@ matrices:
     marks:
       0 (仮定): "仮定: A は B を"
       "1": A から辿ると
-      "2": 候補を確かめた後
-      "3": D から辿ると
+      "2": D から辿ると
+      "3": 候補を確かめた後
       "4": C の重みを 0 とし
   storage/lock/grant-order.md:
     title: "例: 重みの違う 3 つの待っているロックへの付与 (レコード r の待機キュー)"
@@ -231,7 +233,6 @@ notes:
     - 同じロック読み取りを繰り返しても
     - 挿入意図ロックどうしは
   storage/lock/cycle-search.md:
-    - 確かめられなければ
     - 犠牲者のトランザクションは
   011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出:
     - デッドロックの検出を背景スレッドに分け
@@ -499,6 +500,7 @@ coverage:
         - 候補のトランザクションが、スナップショット
         - 待ちスロットの予約番号が
         - 候補のトランザクションが、まだ
+        - 確かめられなければ
         - 犠牲者は、輪の中で
         - 和が同じなら
         - 待ちの上限を越えたトランザクションは
