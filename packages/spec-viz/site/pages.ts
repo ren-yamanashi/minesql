@@ -8,6 +8,7 @@ import { type MainFlow, type PageFlowGroup, takeMainFlow } from "./flows.ts";
 import type { LayoutGroup } from "./layouts.ts";
 import type { PageClassDiagram } from "./models.ts";
 import type { PageReferences } from "./references.ts";
+import type { RelationShown } from "./relation-split.ts";
 import type { RelationContent } from "./relations.ts";
 
 /** A page of the site: the overview, a module with its diagram, or a relation of the overview with its specification. */
@@ -31,6 +32,8 @@ export interface SitePage {
   mainFlow?: MainFlow;
   /** What the page of a relation shows in place of a diagram. */
   relation?: RelationContent;
+  /** What a child page of a relation shows of the relation's texts, before what its own texts add. */
+  relationShown?: RelationShown;
   /** The class diagrams of models/, each drawn below the diagram of the parts it follows. */
   classes?: PageClassDiagram[];
   /** The lists of references of the page's documents, drawn at the end of the page. */
@@ -73,30 +76,14 @@ export function ancestorPages(pages: SitePage[], page: SitePage): SitePage[] {
  * which its module's page does not show; a page of `across` draws no diagram.
  */
 export function sitePages(spec: SpecData, children: ChildPage[] = [], across: ModuleSpec[] = []): SitePage[] {
-  const links = (texts: string): Pick<SitePage, "childLinks" | "referenceLinks"> => {
-    const below = children.filter((child) => child.parent === texts);
-    const linked = below.flatMap(({ after, path, title }) => (after === undefined ? [] : [{ after, path, title }]));
-    const references = below.filter((child) => child.reference).map(({ path, title }) => ({ path, title }));
-    return {
-      ...(linked.length > 0 ? { childLinks: linked } : {}),
-      ...(references.length > 0 ? { referenceLinks: references } : {}),
-    };
-  };
+  const links = (texts: string) => childPageLinks(children, texts);
   const withChildren = (module: ModuleSpec, page: SitePage, color: string | undefined): SitePage[] => [
     page,
-    ...children
-      .filter((child) => child.module === module.slug)
-      .map((child): SitePage => ({
-        path: child.path,
-        viewId: child.view ?? child.id,
-        title: child.title,
-        texts: child.id,
-        parent: `/${child.parent}`,
-        ...(child.view === undefined ? { withoutDiagram: true } : {}),
-        ...(color ? { color } : {}),
-        ...(page.across ? { across: true } : {}),
-        ...links(child.id),
-      })),
+    ...childSitePages(
+      children.filter((child) => child.module === module.slug),
+      children,
+      color,
+    ).map((child): SitePage => (page.across ? { ...child, across: true } : child)),
   ];
   return [
     overviewPage,
@@ -131,6 +118,31 @@ export function sitePages(spec: SpecData, children: ChildPage[] = [], across: Mo
       ),
     ),
   ];
+}
+
+/** The links of the page whose texts are `texts` to its child pages: after its drawings, and to those of `reference/`. */
+export function childPageLinks(children: ChildPage[], texts: string): Pick<SitePage, "childLinks" | "referenceLinks"> {
+  const below = children.filter((child) => child.parent === texts);
+  const linked = below.flatMap(({ after, path, title }) => (after === undefined ? [] : [{ after, path, title }]));
+  const references = below.filter((child) => child.reference).map(({ path, title }) => ({ path, title }));
+  return {
+    ...(linked.length > 0 ? { childLinks: linked } : {}),
+    ...(references.length > 0 ? { referenceLinks: references } : {}),
+  };
+}
+
+/** The pages of the child pages `own` (of one module or relation) in the color of their page, each with its links. */
+export function childSitePages(own: ChildPage[], children: ChildPage[], color: string | undefined): SitePage[] {
+  return own.map((child) => ({
+    path: child.path,
+    viewId: child.view ?? child.id,
+    title: child.title,
+    texts: child.id,
+    parent: `/${child.parent}`,
+    ...(child.view === undefined ? { withoutDiagram: true as const } : {}),
+    ...(color ? { color } : {}),
+    ...childPageLinks(children, child.id),
+  }));
 }
 
 /**

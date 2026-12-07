@@ -188,6 +188,48 @@ describe("pageCoverageErrors with child pages", () => {
   });
 });
 
+describe("pageDrawings and pageCoverageErrors of a page of a relation", () => {
+  const section = { id: "p/x.md#型", anchor: "spec-x-型", heading: "型", blocks: [], letters: [] };
+  const relation: SitePage = {
+    path: "/p",
+    viewId: "p",
+    title: "P",
+    relation: {
+      ends: ["a", "b"],
+      hint: "",
+      parts: { anchors: {}, details: { heading: "", sections: [section] } },
+      drawn: [["p/x.md#型", "classDiagram"]],
+      texts: ["型の説明"],
+    },
+    childLinks: [
+      { after: "p/x.md#型", path: "/p/a", title: "A" },
+      { after: "p/x.md#層", path: "/p/b", title: "B" },
+    ],
+  };
+
+  it("collects the drawings and the texts the parts of the relation's texts show", () => {
+    // WHEN
+    const result = pageDrawings(relation, [], { elements: {}, relations: {} }, spec);
+
+    // THEN
+    expect([...result.drawn]).toEqual([
+      ["p", "view"],
+      ["p/x.md#型", "classDiagram"],
+    ]);
+    expect([...result.texts]).toEqual(["型の説明"]);
+  });
+
+  it("lets a child page be linked to after a section the parts show under a heading of its own, and nowhere else", () => {
+    // WHEN
+    const result = pageCoverageErrors(relation, texts, [], spec);
+
+    // THEN
+    expect(result).toEqual([
+      "p children: p/x.md#層 is not a drawing of the page's flows nor a section the relation's texts show under a heading",
+    ]);
+  });
+});
+
 describe("pageDrawings of the detail drawings", () => {
   it("collects matrices and bands as tables and formulas, and the texts of their marks, formulas and columns", () => {
     // GIVEN

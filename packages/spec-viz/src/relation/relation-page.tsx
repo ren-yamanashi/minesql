@@ -1,6 +1,11 @@
-import { useState } from "react";
-import type { RelationContent } from "../../site/relations.ts";
+import { Fragment, useState } from "react";
+import texts from "virtual:ui-texts";
+import type { SitePage } from "../../site/pages.ts";
+import { anchorOf } from "../../site/relation-blocks.ts";
+import type { RelationShown } from "../../site/relation-split.ts";
+import { fill } from "../../site/ui-texts.ts";
 import { Button } from "../ui/button.tsx";
+import { PageLink } from "../ui/frame.tsx";
 import { scrollBehavior } from "../ui/motion.ts";
 import { Section } from "../ui/section.tsx";
 import { ClassDiagram } from "./class-diagram.tsx";
@@ -12,71 +17,118 @@ import { LinksContext } from "./spec-markdown.tsx";
 const scrollTo = (anchor: string) =>
   document.getElementById(anchor)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
 
+interface RelationPageProps {
+  relation: RelationShown;
+  onOpenOverview: () => void;
+  /** The page's child pages, each linked to after the section `after` names. */
+  links: NonNullable<SitePage["childLinks"]>;
+  navigate: (path: string) => void;
+}
+
 /**
- * The page of a relation, in the order of what it answers: what it is for and why, where it is in the whole, what is
- * inside it (the main flow and the frame), then the details. The map of where it is opens the overview.
+ * The parts of a relation's texts a page shows, in the order of what they answer: what the relation is for and why,
+ * where it is in the whole, what is inside it (the main flow and the frame), then the details. The map of where it is
+ * opens the overview. A child page is linked to after the section of the parts it names.
  */
-export function RelationPage({ relation, onOpenOverview }: { relation: RelationContent; onOpenOverview: () => void }) {
+export function RelationPage({ relation, onOpenOverview, links, navigate }: RelationPageProps) {
   const { parts, classes } = relation;
-  const { flow, frame } = parts.inside;
+  const { why, journey, inside, details } = parts;
+  const { flow, frame } = inside ?? {};
   const [cameFromFlow, setCameFromFlow] = useState(false);
+  const after = (anchor: string) =>
+    links
+      .filter((link) => anchorOf(link.after) === anchor)
+      .map((link) => (
+        <p className="child-link" key={link.path}>
+          <PageLink path={link.path} navigate={navigate}>
+            {fill(texts.chrome.child, { title: link.title })}
+          </PageLink>
+        </p>
+      ));
   return (
     <LinksContext value={{ letters: [], anchors: parts.anchors }}>
       <div className="relation-card">
-        <p className="relation-purpose">{parts.purpose}</p>
-        <Why why={parts.why} />
-        <Section className="relation-part" heading={parts.journey.heading} headingClassName="relation-part-heading">
-          <div className="relation-journey beside">
-            <figure className="relation-map">
-              <JourneyMap viewId={parts.journey.mapView} label={parts.journey.map} onOpen={onOpenOverview} />
-              <figcaption>{parts.journey.map}</figcaption>
-            </figure>
-            <Shown shown={parts.journey.layers} aside />
-          </div>
-        </Section>
-        <Section className="relation-part" heading={parts.inside.heading} headingClassName="relation-part-heading">
-          <MainFlow
-            flow={flow}
-            onGo={() => {
-              setCameFromFlow(true);
-              scrollTo(flow.next.anchor);
-            }}
-          />
-          <Frame frame={frame} />
-        </Section>
-        <Section className="relation-part" heading={parts.details.heading} headingClassName="relation-part-heading">
-          {parts.details.sections.map((shown) => (
-            <Shown
-              key={shown.id}
-              shown={shown}
-              lead={
-                cameFromFlow &&
-                shown.anchor === flow.next.anchor && (
-                  <Button
-                    className="relation-back"
-                    onClick={() => {
-                      setCameFromFlow(false);
-                      scrollTo(flow.anchor);
-                    }}
-                  >
-                    {flow.next.back}
-                  </Button>
-                )
-              }
-            />
-          ))}
-          <Section
-            className="relation-part-section"
-            heading={classes.heading}
-            headingClassName="relation-section-heading"
-          >
-            <p className="relation-hint">{classes.hint}</p>
-            {classes.diagrams.map((diagram) => (
-              <ClassDiagram key={diagram.id} diagram={diagram} />
-            ))}
+        {parts.purpose && <p className="relation-purpose">{parts.purpose}</p>}
+        {why && <Why why={why} />}
+        {journey && (
+          <Section className="relation-part" heading={journey.heading} headingClassName="relation-part-heading">
+            <div className="relation-journey beside">
+              <figure className="relation-map">
+                <JourneyMap viewId={journey.mapView} label={journey.map} onOpen={onOpenOverview} />
+                <figcaption>{journey.map}</figcaption>
+              </figure>
+              <Shown shown={journey.layers} aside />
+            </div>
+            {after(journey.layers.anchor)}
           </Section>
-          <Shown shown={parts.details.notes} />
-        </Section>
+        )}
+        {inside && (
+          <Section className="relation-part" heading={inside.heading} headingClassName="relation-part-heading">
+            {flow && (
+              <>
+                <MainFlow
+                  flow={flow}
+                  onGo={() => {
+                    setCameFromFlow(true);
+                    scrollTo(flow.next.anchor);
+                  }}
+                />
+                {after(flow.anchor)}
+              </>
+            )}
+            {frame && (
+              <>
+                <Frame frame={frame} />
+                {after(frame.anchor)}
+              </>
+            )}
+          </Section>
+        )}
+        {details && (
+          <Section className="relation-part" heading={details.heading} headingClassName="relation-part-heading">
+            {details.sections.map((shown) => (
+              <Fragment key={shown.id}>
+                <Shown
+                  shown={shown}
+                  lead={
+                    cameFromFlow &&
+                    flow &&
+                    shown.anchor === flow.next.anchor && (
+                      <Button
+                        className="relation-back"
+                        onClick={() => {
+                          setCameFromFlow(false);
+                          scrollTo(flow.anchor);
+                        }}
+                      >
+                        {flow.next.back}
+                      </Button>
+                    )
+                  }
+                />
+                {after(shown.anchor)}
+              </Fragment>
+            ))}
+            {classes && classes.diagrams.length > 0 && (
+              <Section
+                className="relation-part-section"
+                heading={classes.heading}
+                headingClassName="relation-section-heading"
+              >
+                <p className="relation-hint">{classes.hint}</p>
+                {classes.diagrams.map((diagram) => (
+                  <ClassDiagram key={diagram.id} diagram={diagram} />
+                ))}
+              </Section>
+            )}
+            {details.notes && (
+              <>
+                <Shown shown={details.notes} />
+                {after(details.notes.anchor)}
+              </>
+            )}
+          </Section>
+        )}
       </div>
     </LinksContext>
   );

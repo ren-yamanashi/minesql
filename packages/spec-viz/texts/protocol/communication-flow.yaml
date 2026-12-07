@@ -1,0 +1,13 @@
+elements: {}
+relations: {}
+coverage:
+  sections:
+    001_protocol/communication_flow.md#全体像:
+      drawn:
+        - 001_protocol/communication_flow.md#全体像
+    001_protocol/communication_flow.md#SQL 実行の流れ:
+      drawn:
+        - 001_protocol/communication_flow.md#SQL 実行の流れ
+    001_protocol/communication_flow.md#メッセージのやり取りの規則:
+      drawn:
+        - 001_protocol/communication_flow.md#メッセージのやり取りの規則

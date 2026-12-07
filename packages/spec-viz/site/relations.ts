@@ -8,6 +8,7 @@ import { pageRanges } from "./ranges.ts";
 import type { SitePage } from "./pages.ts";
 import type { SpecBlock } from "./relation-blocks.ts";
 import { type RelationParts, relationParts } from "./relation-content.ts";
+import type { RelationShown } from "./relation-split.ts";
 import type { RelationTexts } from "./relation-texts.ts";
 import { sequenceTitleErrors } from "./sequences.ts";
 
@@ -29,14 +30,13 @@ export interface RelationSection<D> {
 
 /**
  * What a relation's page shows: the parts made of its texts and the sections of the specification, then the
- * classDiagrams of the documents it does not show sections of (`reference/`).
+ * classDiagrams of the documents it does not show sections of (`reference/`). The parts of the documents of its child
+ * pages are on those pages (see splitRelation).
  */
-export interface RelationContent {
+export interface RelationContent extends RelationShown {
   /** The elements the overview's relation joins: clicking its line opens the page. */
   ends: [string, string];
   hint: string;
-  parts: RelationParts;
-  classes: RelationSection<RelationClassDiagram>;
 }
 
 /**
@@ -125,11 +125,15 @@ export function colorRelations(relations: C4Relation[], ids: string[]): C4Relati
 
 /**
  * The pages of the modules and of the relations in the order of the module table, after the overview; a child page
- * stays right after its module's page.
+ * stays right after the page of its module or relation.
  */
 export function withRelationPages(pages: SitePage[], relationPages: SitePage[], entries: ModuleEntry[]): SitePage[] {
   const [overview, ...modules] = pages;
-  const titleOf = (page: SitePage) => pages.find((candidate) => candidate.path === page.parent)?.title ?? page.title;
+  const all = [...pages, ...relationPages];
+  const titleOf = (page: SitePage): string => {
+    const above = all.find((candidate) => candidate.path === page.parent);
+    return above ? titleOf(above) : page.title;
+  };
   const row = (page: SitePage) => entries.findIndex((entry) => entry.name === titleOf(page));
   return [...(overview ? [overview] : []), ...[...modules, ...relationPages].sort((a, b) => row(a) - row(b))];
 }

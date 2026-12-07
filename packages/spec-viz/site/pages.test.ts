@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { ModuleSpec, SpecData } from "../extract/types.ts";
 import type { PageFlowGroup } from "./flows.ts";
-import { ancestorPages, type SitePage, sitePages, withPageTexts } from "./pages.ts";
+import { ancestorPages, childPageLinks, childSitePages, type SitePage, sitePages, withPageTexts } from "./pages.ts";
 
 describe("ancestorPages", () => {
   it("returns the pages above a page from its module's page down, and none for a page without one above it", () => {
@@ -311,5 +311,58 @@ describe("sitePages with child pages", () => {
     // THEN
     expect(result.map((page) => page.path)).toEqual(["/", "/acl", "/errors", "/errors/reference/spec"]);
     expect(result.slice(2)).toEqual(expected);
+  });
+});
+
+describe("childPageLinks and childSitePages", () => {
+  const base = { module: "protocol", reference: false };
+  const children = [
+    {
+      ...base,
+      id: "protocol/flow",
+      path: "/protocol/flow",
+      parent: "protocol",
+      document: "f.md",
+      title: "流れ",
+      after: "a",
+    },
+    {
+      ...base,
+      id: "protocol/reference/spec",
+      path: "/protocol/reference/spec",
+      parent: "protocol",
+      document: "reference/spec.md",
+      title: "詳細",
+      reference: true,
+    },
+  ];
+
+  it("links a page to its child pages after their drawings, and to those of reference documents at its end", () => {
+    // WHEN
+    const result = childPageLinks(children, "protocol");
+
+    // THEN
+    expect(result).toEqual({
+      childLinks: [{ after: "a", path: "/protocol/flow", title: "流れ" }],
+      referenceLinks: [{ path: "/protocol/reference/spec", title: "詳細" }],
+    });
+  });
+
+  it("makes the pages of child pages in the color given, under the page above each, without a diagram when they have no view", () => {
+    // WHEN
+    const result = childSitePages(children.slice(0, 1), children, "#AC4D39");
+
+    // THEN
+    expect(result).toEqual([
+      {
+        path: "/protocol/flow",
+        viewId: "protocol/flow",
+        title: "流れ",
+        texts: "protocol/flow",
+        parent: "/protocol",
+        withoutDiagram: true,
+        color: "#AC4D39",
+      },
+    ]);
   });
 });

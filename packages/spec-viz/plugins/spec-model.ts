@@ -18,7 +18,7 @@ import { pageTexts, type SitePage, sitePages, withPageTexts } from "../site/page
 import { withRelationPages } from "../site/relations.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
 import { moduleDocumentPaths, pageScopes, scopedTables } from "./page-scopes.ts";
-import { relationSlugs, withRelations } from "./relation-pages.ts";
+import { relationModules, relationSlugs, withRelations } from "./relation-pages.ts";
 import { readTexts, textsDir } from "./texts-files.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -44,23 +44,33 @@ export async function writeModel(): Promise<SitePage[]> {
     Object.entries(texts).flatMap(([page, { journey }]) => (journey ? [[page, journey]] : [])),
   );
   const across = acrossModules(specRoot, spec.entries);
-  const modules = [...spec.modules, ...across];
+  const relations = relationModules(specRoot, spec.entries);
+  const modules = [...spec.modules, ...relations, ...across];
   const children = childPages(modules, texts, moduleDocumentPaths(specRoot, modules));
   const viewless = [
+    ...relations.map((relation) => relation.slug),
     ...children.filter((child) => child.view === undefined).map((child) => child.id),
     ...across.map((module) => module.slug),
   ];
   const generated = applyTexts(withChildViews(withJourneys(c4Model(spec), journeys), children), texts, viewless);
-  const models = await readModelDiagrams(modelsDir, modules, relationSlugs());
-  const { model, pages: relationPages } = await withRelations(generated, spec, specRoot, models);
-  const scopes = pageScopes(modules, children);
+  const models = await readModelDiagrams(modelsDir, [...spec.modules, ...across], relationSlugs());
+  const sections = specSections(specRoot);
+  const related = await withRelations(generated, spec, specRoot, models, children, sections);
+  const { model, held } = related;
+  const scopes = pageScopes(modules, children).map((scope) =>
+    relations.includes(scope.module) ? { ...scope, held } : scope,
+  );
   const layouts = new Map(
-    scopes.map(({ id, module, shows }) => [
+    scopes.map(({ id, module, shows, held: drawn }) => [
       id,
-      pageLayouts(scopedTables(moduleTables(specRoot, module), shows), texts[id]?.layouts, id, texts[id]?.undrawn),
+      pageLayouts(
+        scopedTables(moduleTables(specRoot, module), shows, drawn),
+        texts[id]?.layouts,
+        id,
+        texts[id]?.undrawn,
+      ),
     ]),
   );
-  const sections = specSections(specRoot);
   const borrow = (id: string) =>
     [...layouts.values()].flatMap((groups) => groups.flatMap((group) => group.tables)).find((table) => table.id === id);
   const parts = new Map<string, ModulePageParts>();
@@ -69,9 +79,12 @@ export async function writeModel(): Promise<SitePage[]> {
   }
   mkdirSync(generatedDir, { recursive: true });
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
-  const modulePages = sitePages(spec, children, across).map((page) => {
+  const withParts = (page: SitePage): SitePage => {
     const groups = layouts.get(pageTexts(page)) ?? [];
     const { flows = [], classes = [], references = [], chooser } = parts.get(pageTexts(page)) ?? {};
+    if (page.relation && texts[pageTexts(page)]?.purpose !== undefined) {
+      throw new Error(`${pageTexts(page)} purpose: the purpose of a relation's page is in texts/relations/`);
+    }
     return {
       ...withPageTexts(page, texts[pageTexts(page)], flows),
       // The overview's elements are the rows of the module table: a module's name, its role and its page.
@@ -81,8 +94,10 @@ export async function writeModel(): Promise<SitePage[]> {
       ...(references.length > 0 ? { references } : {}),
       ...(chooser ? { chooser } : {}),
     };
-  });
-  assertCoverage(modulePages, texts, models, sections);
+  };
+  const modulePages = sitePages(spec, children, across).map(withParts);
+  const relationPages = related.pages.map(withParts);
+  assertCoverage([...modulePages, ...relationPages], texts, models, sections);
   const first = modulePages.findIndex((page) => page.across);
   const acrossPages = first === -1 ? [] : modulePages.slice(first);
   const inModules = first === -1 ? modulePages : modulePages.slice(0, first);

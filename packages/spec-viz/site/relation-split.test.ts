@@ -1,0 +1,156 @@
+import { beforeAll, describe, expect, it } from "vite-plus/test";
+import type { C4Relation } from "../c4/types.ts";
+import { coverageSections, type SpecSections } from "../extract/coverage-sections.ts";
+import type { RelationSpec } from "../extract/relation-spec.ts";
+import { relationDocuments, relationFixture, relationTexts } from "./relation-fixture.test-helper.ts";
+import { type RelationPageScope, relationPlaces, type RelationShown, splitRelation } from "./relation-split.ts";
+import type { RelationTexts } from "./relation-texts.ts";
+import { relationPage } from "./relations.ts";
+
+const x = "001_protocol/x.md";
+const flow = "001_protocol/flow.md";
+const reference = "001_protocol/reference/spec.md";
+const where = "relations/protocol";
+
+const overviewRelations: C4Relation[] = [
+  { id: "client <-> server.conn", source: "client", target: "server.conn", tag: "overview", bidirectional: true },
+];
+const entry = { name: "プロトコル", description: "規約を定める", dir: "001_protocol" };
+
+const sections: SpecSections = new Map(
+  Object.entries(relationDocuments).map(([document, markdown]) => [document, coverageSections(markdown, document)]),
+);
+
+/** The relation's page, and its child page of flow.md. */
+const pages: RelationPageScope[] = [
+  { id: "protocol", shows: (document) => document !== flow },
+  { id: "protocol/flow", shows: (document) => document === flow },
+];
+
+let spec: RelationSpec;
+beforeAll(async () => {
+  spec = await relationFixture();
+});
+
+const shownOf = (texts: RelationTexts = relationTexts): RelationShown => {
+  const shown = relationPage("protocol", entry, overviewRelations, texts, spec).relation;
+  if (!shown) throw new Error("the fixture makes no relation's page");
+  return shown;
+};
+
+describe("splitRelation", () => {
+  it("gives each page the parts of the sections of the documents it shows, and the purpose to the relation's page", () => {
+    // WHEN
+    const result = splitRelation(shownOf(), relationTexts, pages, sections, where);
+
+    // THEN
+    expect(result.errors).toEqual([]);
+    const top = result.pages.get("protocol")?.parts;
+    const child = result.pages.get("protocol/flow")?.parts;
+    expect(top?.purpose).toBe("言葉");
+    expect(top?.why?.heading).toBe("なぜ");
+    expect(top?.journey?.layers.id).toBe(`${x}#層`);
+    expect(top?.inside?.flow).toBeUndefined();
+    expect(top?.inside?.frame?.heading).toBe("フレームの形");
+    expect(top?.details?.sections.map((section) => section.id)).toEqual([`${x}#型`]);
+    expect(top?.details?.notes?.id).toBe(`${x}#概要`);
+    expect(result.pages.get("protocol")?.classes?.diagrams.map((diagram) => diagram.id)).toEqual([
+      `${reference}#エラー`,
+    ]);
+    expect(child?.purpose).toBeUndefined();
+    expect(child?.why).toBeUndefined();
+    expect(child?.journey).toBeUndefined();
+    expect(child?.inside?.heading).toBe("中");
+    expect(child?.inside?.flow?.heading).toBe("主な流れ");
+    expect(child?.inside?.frame).toBeUndefined();
+    expect(child?.details?.sections.map((section) => section.id)).toEqual([`${flow}#SQL`, `${flow}#規則`]);
+    expect(child?.details?.notes).toBeUndefined();
+    expect(result.pages.get("protocol/flow")?.classes).toBeUndefined();
+  });
+
+  it("gives each page the anchors of the sections of the documents it shows", () => {
+    // WHEN
+    const result = splitRelation(shownOf(), relationTexts, pages, sections, where);
+
+    // THEN
+    const documents = (id: string) =>
+      Object.keys(result.pages.get(id)?.parts.anchors ?? {}).map((key) => key.split("#")[0]);
+    expect(new Set(documents("protocol"))).toEqual(new Set([x]));
+    expect(new Set(documents("protocol/flow"))).toEqual(new Set([flow]));
+  });
+
+  it("names the drawings and the texts of the sections the parts show as written, and of a step only those from its table on", () => {
+    // WHEN
+    const result = splitRelation(shownOf(), relationTexts, pages, sections, where);
+
+    // THEN
+    const top = result.pages.get("protocol");
+    const child = result.pages.get("protocol/flow");
+    expect(top?.drawn).toEqual(
+      expect.arrayContaining([
+        [`${x}#層`, "flowchart"],
+        [`${x}#フレーム`, "table"],
+        [`${x}#1`, "table"],
+        [`${x}#型`, "classDiagram"],
+        [`${reference}#エラー`, "classDiagram"],
+      ]),
+    );
+    expect(top?.texts).toEqual(expect.arrayContaining(["速い", "層の説明", "TCP", "型の説明"]));
+    expect(top?.texts).not.toContain("a");
+    expect(child?.drawn).toEqual(
+      expect.arrayContaining([
+        [`${flow}#全体像`, "sequenceDiagram"],
+        [`${flow}#SQL`, "sequenceDiagram"],
+        [`${flow}#2. 実行`, "table"],
+      ]),
+    );
+    expect(child?.texts).toEqual(expect.arrayContaining(["流れ", "圧縮なし", "規則の説明"]));
+    expect(child?.texts).not.toContain("送る");
+    expect(child?.texts).not.toContain("つなぐ");
+  });
+
+  it("lists a part whose document no page shows", () => {
+    // GIVEN: input(RelationPageScope[])
+    const only: RelationPageScope[] = [{ id: "protocol", shows: (document) => document !== flow }];
+
+    // WHEN
+    const result = splitRelation(shownOf(), relationTexts, only, sections, where);
+
+    // THEN
+    expect(result.errors).toEqual([
+      `${where} inside flow: no page shows ${flow}`,
+      `${where} details sections: no page shows ${flow}`,
+      `${where} details sections: no page shows ${flow}`,
+    ]);
+  });
+
+  it("lists the main flow when the section its button goes to is on another page", () => {
+    // GIVEN: input(RelationTexts)
+    const { flow: own } = relationTexts.inside;
+    const texts: RelationTexts = {
+      ...relationTexts,
+      inside: { ...relationTexts.inside, flow: { ...own, next: { ...own.next, section: `${x}#型` } } },
+    };
+
+    // WHEN
+    const result = splitRelation(shownOf(texts), texts, pages, sections, where);
+
+    // THEN
+    expect(result.errors).toEqual([`${where} inside flow next: ${x}#型 is not shown by the page of ${flow}#全体像`]);
+  });
+});
+
+describe("relationPlaces", () => {
+  it("returns the anchors of the sections shown under headings of their own, in the order of the page", () => {
+    // GIVEN: input(ShownParts)
+    const { parts } = splitRelation(shownOf(), relationTexts, pages, sections, where).pages.get("protocol") ?? {
+      parts: { anchors: {} },
+    };
+
+    // WHEN
+    const result = relationPlaces(parts);
+
+    // THEN
+    expect(result).toEqual(["spec-x-層", "spec-x-フレーム", "spec-x-型", "spec-x-概要"]);
+  });
+});

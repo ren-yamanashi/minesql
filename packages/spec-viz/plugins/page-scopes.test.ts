@@ -127,4 +127,38 @@ describe("scopedTables and scopedFlows", () => {
     // THEN
     expect(result).toEqual([{ ...group, unread: [] }]);
   });
+
+  it("leaves out the tables and the diagrams the parts of a relation's texts draw", () => {
+    // GIVEN
+    const tables: TableGroup[] = [
+      {
+        tables: [
+          { id: "002_conn/auth.md#1", title: "a", fields: [] },
+          { id: "002_conn/auth.md#2", title: "b", fields: [] },
+        ],
+        unread: [],
+      },
+    ];
+    const group: FlowGroup = {
+      flows: [],
+      unread: [],
+      sequences: [],
+      unreadSequences: [
+        { id: "002_conn/auth.md#流れ", reason: "y" },
+        { id: "002_conn/auth.md#規則", reason: "z" },
+      ],
+      states: [],
+      unreadStates: [],
+    };
+    const held = new Set(["002_conn/auth.md#1", "002_conn/auth.md#流れ"]);
+
+    // WHEN
+    const result = { tables: scopedTables(tables, shows, held), flows: scopedFlows([group], shows, held) };
+
+    // THEN
+    expect(result).toEqual({
+      tables: [{ tables: [{ id: "002_conn/auth.md#2", title: "b", fields: [] }], unread: [] }],
+      flows: [{ ...group, unreadSequences: [{ id: "002_conn/auth.md#規則", reason: "z" }] }],
+    });
+  });
 });

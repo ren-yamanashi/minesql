@@ -84,11 +84,12 @@ export async function modulePageParts(
   model: C4Model,
   borrow: (id: string) => LayoutTable | undefined = () => undefined,
 ): Promise<ModulePageParts> {
-  const { id, module, shows, children } = scope;
+  const { id, module, shows, children, held } = scope;
   const own = models.filter(
-    (candidate) => candidate.module === module.slug && shows(documentOf(candidate.from[0] ?? "")),
+    (candidate) =>
+      candidate.module === module.slug && shows(documentOf(candidate.from[0] ?? "")) && !held?.has(candidate.id),
   );
-  const read = scopedFlows(await moduleFlows(specRoot, module, children), shows);
+  const read = scopedFlows(await moduleFlows(specRoot, module, children), shows, held);
   const added = await withModelFlows(read, own, specRoot, module, children);
   if (added.errors.length > 0) throw new Error(`the models cannot be drawn:\n${added.errors.join("\n")}`);
   const { groups } = added;
@@ -100,7 +101,7 @@ export async function modulePageParts(
     for (const { id: drawing, reason } of unread) console.warn(`${id} ${kind}: ${drawing} is not drawn (${reason})`);
   }
   const { flows: titles, sequences, states, classes, notes } = texts ?? {};
-  const tables = scopedTables(moduleTables(specRoot, module), shows);
+  const tables = scopedTables(moduleTables(specRoot, module), shows, held);
   const flows = flowsWithBadges(pageFlows(groups, titles, id, sequences, tables, states), texts?.badges, id);
   const documents = documentLines(specRoot, documentGroups(specRoot, module, children));
   const shown = documents.filter((document) => shows(document.document));

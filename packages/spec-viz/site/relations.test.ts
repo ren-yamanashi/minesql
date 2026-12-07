@@ -32,7 +32,7 @@ describe("relationPage", () => {
     expect(result.color).toBe(relationColor.hex);
     expect(result.relation?.ends).toEqual(["client", "server.conn"]);
     expect(result.relation?.parts.purpose).toBe("言葉");
-    expect(result.relation?.classes.diagrams).toEqual([
+    expect(result.relation?.classes?.diagrams).toEqual([
       { id: reference, title: "エラー", source: "classDiagram\n    class Error" },
     ]);
   });
@@ -231,5 +231,31 @@ describe("withRelationPages with a child page", () => {
 
     // THEN
     expect(result.map((page) => page.path)).toEqual(["/", "/connection", "/connection/auth", "/acl"]);
+  });
+
+  it("keeps the child pages of a relation's page, and the pages below them, right after that page", () => {
+    // GIVEN: input(SitePage[])
+    const pages: SitePage[] = [
+      { path: "/", viewId: "index", title: "全体像" },
+      { path: "/connection", viewId: "connection", title: "コネクションハンドラー" },
+    ];
+    const relationPages: SitePage[] = [
+      { path: "/protocol", viewId: "protocol", title: "プロトコル" },
+      { path: "/protocol/flow", viewId: "protocol/flow", title: "流れ", parent: "/protocol" },
+      { path: "/protocol/flow/detail", viewId: "protocol/flow/detail", title: "詳細", parent: "/protocol/flow" },
+    ];
+    const entries: ModuleEntry[] = [entry, { name: "コネクションハンドラー", description: "", dir: "002_connection" }];
+
+    // WHEN
+    const result = withRelationPages(pages, relationPages, entries);
+
+    // THEN
+    expect(result.map((page) => page.path)).toEqual([
+      "/",
+      "/protocol",
+      "/protocol/flow",
+      "/protocol/flow/detail",
+      "/connection",
+    ]);
   });
 });
