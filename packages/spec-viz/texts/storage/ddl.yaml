@@ -1,5 +1,6 @@
 # The page of the part DDL under the storage engine's page. The elements this file does not give are drawn with the
 # texts of texts/storage.yaml.
+purpose: ALTER TABLE は変更ごとに INSTANT、INPLACE、COPY のどれで行うかが決まり、INPLACE は他のトランザクションの変更を行ログに書いて、構築の間も読み書きを止めない。トランザクションで戻せない操作は DDL ログに記録し、DDL がコミットしたかロールバックしたかに合わせて再生する
 elements:
   server.engine.dd.dl: minesql スキーマの隠しテーブルで、戻せない操作の記録を 1 行に 1 件持つ
   server.engine.dd.rl: INPLACE の間に他のトランザクションが行った変更の記録
@@ -9,10 +10,16 @@ elements:
   ext_sv: ""
 relations:
   ext_tx2 -> server.engine.dd.rl: INPLACE の間の変更を書く
-  server.engine.dd.sf -> server.engine.bt: 並べ替えたエントリーを一括ロードする
+  server.engine.dd.sf -> server.engine.bt: "並べ替えたエントリーを\n一括ロードする"
   server.engine.dd.rl -> server.engine.bt: 構築の後に適用する
   ext_sv -> server.engine.dd.dl: コミットの後に再生を指示する
   ext_sv -> server.engine.dd.cp: COPY の前に印を付ける
+# A line break in a title is where the diagram breaks it, so that a word is not cut in two.
+titles:
+  ext_sv: "サーバー\n(DDL の SQL コマンド)"
+  server.engine.dd.rl: "行ログ\n(メモリのブロック、\n一時ファイル)"
+  server.engine.dd.sf: "インデックスの構築の\n一時ファイル"
+  server.engine.dd.cp: "中間テーブル\nの印"
 layouts:
   011_storage/009_ddl/ddl.md#1:
     title: 行ログの記録
@@ -23,14 +30,427 @@ layouts:
       主キー: 同じく、上の表の主キーを直列化したもの
       長さの部分の大きさ: 0x80 未満は 1 バイト、以上は 0x80 を立てた 2 バイト
       レコード: 長さの配列と NULL ビットマップの後に、カラムの値を並べたもの
+mainFlow:
+  id: 011_storage/009_ddl/ddl.md#INPLACE
+  heading: Main flow
+  restHeading: Details
 sequences:
   011_storage/009_ddl/ddl.md#INPLACE: INPLACE
+  storage/ddl/copy-table.md: COPY の中間テーブルへの挿入
+flows:
+  storage/ddl/add-drop-column.md: ADD COLUMN / DROP COLUMN の方式
+  storage/ddl/varchar-length.md: VARCHAR の長さの変更の方式
+  storage/ddl/index-usable.md: インデックスを読み取りに使えるか
+  storage/ddl/index-build.md: インデックスの構築
+  storage/ddl/next-page.md: 一括ロードで次のページに移るか
+classes:
+  storage/ddl/components.md:
+    title: 構成要素の関連
+    elements:
+      DdlLog: server.engine.dd.dl
+      DdlLogRecord: server.engine.dd.dl
+      RowLog: server.engine.dd.rl
+      MemoryBlock: server.engine.dd.rl
+      RowLogFile: server.engine.dd.rl
+      BuiltIndex: server.engine.bt
+      RebuiltTable: server.engine.bt
+      SortFile: server.engine.dd.sf
+      CopyTable: server.engine.dd.cp
+      CopyMark: server.engine.dd.cp
+    described: {}
+matrices:
+  # A cell says whether the record is left in the DDL log; the mark of a row is the item of its way of writing.
+  storage/ddl/log-writes.md:
+    title: DDL ログの記録の書き方と、DDL の結末で記録が残るか
+    groups:
+      DDL の結末:
+        - DDL がコミットしたとき
+        - DDL がロールバックしたとき
+    values:
+      記録が残り、再生で操作を行う: "yes"
+      記録ごと消え、操作は行わない: "no"
+      記録が消える: "no"
+      記録が残り、再生で取り消す: "yes"
+    marks:
+      コミットしたら行う操作 (削除の類): コミットしたら行う操作 (削除の類) は
+      ロールバックしたら取り消す操作 (作成の類): ロールバックしたら取り消す操作 (作成の類) は
+  storage/ddl/log-by-operation.md:
+    title: DDL が書く DDL ログの記録 (取り消す = ロールバックしたら取り消す操作、行う = コミットしたら行う操作)
+    groups:
+      DDL:
+        - テーブルの作成
+        - テーブルの削除
+        - テーブルの名前の変更
+        - INPLACE のコミットの段
+    values:
+      取り消す: "yes"
+      取り消す (インデックスごと): "yes"
+      行う: "yes"
+      行う (消すインデックスごと): "yes"
+      行う (作り直した古いテーブルの分): "yes"
+      "": "no"
+    marks: {}
+  # A table of models/ whose cells are words has no groups: all its columns are drawn as they are written.
+  storage/ddl/algorithms.md:
+    title: 変更の種類ごとの方式
+    groups: {}
+    values: {}
+    marks: {}
+  storage/ddl/dml-targets.md:
+    title: INPLACE の間に DML が書く先
+    groups:
+      書くか:
+        - B+Tree
+        - 行ログ
+    values:
+      書く: "yes"
+      書かない: "no"
+      書く (元の B+Tree): "yes"
+      書く (同じ変更): "yes"
+    marks:
+      セカンダリインデックス (完了): "完了: 読み書きに使える"
+      セカンダリインデックス (作成中): "作成中: INPLACE で作っている途中"
+      セカンダリインデックス (中止): "中止: 作成を中止し"
+      セカンダリインデックス (中止して削除済み): "中止して削除済み:"
+  storage/ddl/row-log-fields.md:
+    title: 行ログの記録ごとの持つ欄
+    groups:
+      持つ欄:
+        - 種類
+        - トランザクション ID
+        - 主キーの長さの部分の大きさ
+        - 主キー
+        - 長さの部分の大きさ
+        - レコード
+    values:
+      持つ: "yes"
+      持たない: "no"
+      主キーの定義が変わるときだけ: "yes"
+    marks: {}
+choices:
+  011_storage/009_ddl/ddl.md#DDL ログ:
+    title: DDL ログの隠しテーブルの欄
+    inputs:
+      - 欄
+    intro: DDL ログの隠しテーブルの欄は次のとおり
+  011_storage/009_ddl/ddl.md#DDL ログ 2:
+    title: 種類ごとの使う欄
+    inputs:
+      - 種類
+    intro: 種類ごとの記録の中身と再生は次のとおり
+  011_storage/009_ddl/ddl.md#DDL ログ 3:
+    title: 種類ごとの再生で行うこと
+    inputs:
+      - 種類
+  011_storage/009_ddl/ddl.md#DDL ログ 4:
+    title: "例: CREATE TABLE の途中で挿入する記録"
+    inputs:
+      - 記録の ID
+  011_storage/009_ddl/ddl.md#INPLACE と行ログ:
+    title: 行ログの記録の種類と中身
+    inputs:
+      - 記録
+    intro: 行ログの記録の種類と中身は次のとおり
+  # The byte table is also drawn as a band under Byte layouts; the coverage names it by the id of this table.
+  011_storage/009_ddl/ddl.md#INPLACE と行ログ 2:
+    title: 行ログの記録の欄
+    inputs:
+      - 欄
+    intro: 記録は次の順にバイトを並べる
+# The main flow draws the two ways of applying the row log as one: their difference is told below it.
+notesFrom:
+  011_storage/009_ddl/ddl.md#INPLACE:
+    - 011_storage/009_ddl/ddl.md#INPLACE と行ログ
+notes:
+  011_storage/009_ddl/ddl.md#INPLACE:
+    - 行ログの適用
+    - インデックスの作成では、構築の後に
+    - テーブルの作り直しでは、本体の段で
+    - 適用の前に、作ったインデックスの
+    - メタデータロックの昇格の順序は
+  storage/ddl/log-writes.md:
+    - 記録は、記録の ID の大きい順
+    - DDL のコミットの後に
+    - このときは、その DDL を行ったスレッド
+    - 再生の失敗は
+    - 起動時は、残っているすべて
+    - 再生では、記録を 1 件再生するたびに
+    - まとめて再生してから消すと
+    - "例: 作り直したテーブルを戻すときは"
+    - 両方を終えて記録が残ったまま
+    - 記録 1 件の再生は
+  011_storage/009_ddl/ddl.md#DDL ログ:
+    - 記録の ID は、テーブルの AUTO_INCREMENT
+    - カウンタの読み書きは
+    - カウンタは、ほかのテーブルの
+    - 新しい記録ほど ID が大きい
+  011_storage/009_ddl/ddl.md#DDL ログ 3:
+    - B+Tree の解放は、ルートのページの
+    - B+Tree の解放とファイルの名前の変更は
+    - 名前の変更の 2 つでは
+    - 再生で、名前を変更前に戻す
+    - 内部形式の破棄では、new_file_path
+    - 内部形式の名前の変更と破棄は
+  storage/ddl/log-by-operation.md:
+    - 削除の操作で書く記録は
+    - B+Tree の解放、ファイルの削除、動的
+    - 作成と名前の変更の操作で書く記録は
+    - B+Tree の解放、ファイルの削除、名前
+    - 別のトランザクションで挿入した記録は
+    - DDL がロールバックすれば
+    - DDL がコミットすれば、再生でファイルを消す
+  011_storage/009_ddl/ddl.md#DDL ログ 4:
+    - "例: CREATE TABLE が失敗した場合"
+    - "仮定: テーブル t は"
+    - 作成の途中で、別のトランザクションが
+    - DDL のトランザクションは、記録 1〜4 を消す
+    - DDL がロールバックすると
+    - サーバーの再生の指示で、4、3、2、1
+    - DDL がコミットしていれば
+    - "例: DROP TABLE がコミットした場合"
+    - DDL のトランザクションが、記録 5
+    - コミットで 2 件が残り
+    - DDL がロールバックしていれば
+  storage/ddl/dml-targets.md:
+    - ロールバックで戻した変更も、行ログに書く
+  011_storage/009_ddl/ddl.md#INPLACE と行ログ 2:
+    - 更新が更新前の主キーを持つのは
+    - 長さの部分は、レコードの長さの配列
+  storage/ddl/index-build.md:
+    - 走査と構築は、複数のスレッドで
+# The items no drawing shows, MySQL beside MineSQL.
+compare:
+  011_storage/009_ddl/ddl.md#DDL ログ:
+    rows:
+      - left:
+          - item: 記録の種類は次の 8 つ
+        right:
+          - item: 記録の種類は、暗号化の 2 つ
+      - left: []
+        right:
+          - item: DDL ログの隠しテーブルは minesql
+      - left:
+          - item: 再生の中身をエラーログに出す設定
+        right:
+          - item: 再生の中身をエラーログに出すかは
+  011_storage/009_ddl/ddl.md#方式の判定: {}
+  011_storage/009_ddl/ddl.md#INPLACE と行ログ:
+    rows:
+      - left:
+          - item: 行ログは、メモリのブロックがいっぱいに
+        right:
+          - item: 行ログの大きさの上限と
+  011_storage/009_ddl/ddl.md#インデックスの構築:
+    rows:
+      - left:
+          - item: ページを埋める割合は設定で決まり
+          - item: 構築に使うメモリの既定は
+          - item: 一時ファイルは、設定で指定した
+        right:
+          - item: 次の値は、サーバーの設定ファイル
+prose:
+  - 011_storage/009_ddl/ddl.md#担わないこと
+  - 011_storage/009_ddl/ddl.md#DDL のトランザクション
+  - 011_storage/009_ddl/ddl.md#INSTANT
+  - 011_storage/009_ddl/ddl.md#MineSQL の設計の要点
+children:
+  reference/ddl-spec:
+    document: reference/ddl_spec.md
+    title: DDL の詳細仕様
 coverage:
-  finished: []
+  finished:
+    - 011_storage/009_ddl/ddl.md
   sections:
+    011_storage/009_ddl/ddl.md#担うこと:
+      by:
+        - 011_storage/009_ddl/ddl.md#構成要素
+        - 011_storage/009_ddl/ddl.md#DDL ログ
+        - 011_storage/009_ddl/ddl.md#方式の判定
+        - 011_storage/009_ddl/ddl.md#INSTANT
+        - 011_storage/009_ddl/ddl.md#INPLACE と行ログ
+        - 011_storage/009_ddl/ddl.md#インデックスの構築
+        - 011_storage/009_ddl/ddl.md#COPY の中間テーブル
+        - 011_storage/009_ddl/ddl.md#テーブルの作成
+        - 011_storage/009_ddl/ddl.md#テーブルの削除
+        - 011_storage/009_ddl/ddl.md#INPLACE
+      # The items the sections `by` names show.
+      read:
+        - "テーブルの作成と削除:"
+        - "方式の判定:"
+        - "INSTANT:"
+        - "INPLACE:"
+        - その間に他のトランザクションが
+        - "COPY の中間テーブルへの挿入:"
+        - "インデックスの構築:"
+        - "DDL ログ:"
+    011_storage/009_ddl/ddl.md#担わないこと:
+      drawn:
+        - 011_storage/009_ddl/ddl.md#担わないこと
     011_storage/009_ddl/ddl.md#構成要素:
       drawn:
         - storage_11
+      models:
+        - storage/ddl/components.md
+      # The view and the class diagram show the parts and what they hold.
+      read:
+        - "DDL ログ: minesql スキーマの"
+        - 記録は、記録の ID、種類
+        - 種類に応じて、テーブルスペース ID
+        - ファイルの名前の変更では、変更前と変更後
+        - 主キーは記録の ID で
+        - 記録の ID は、DDL ログの隠しテーブルの
+        - "行ログ: INPLACE の間に"
+        - 作るインデックスごとに 1 つか
+        - メモリのブロックと、ブロックから溢れた分
+        - "インデックスの構築の一時ファイル:"
+        - "中間テーブルの印:"
+    011_storage/009_ddl/ddl.md#DDL ログ:
+      drawn:
+        - 011_storage/009_ddl/ddl.md#DDL ログ
+        - 011_storage/009_ddl/ddl.md#DDL ログ 2
+        - 011_storage/009_ddl/ddl.md#DDL ログ 3
+        - 011_storage/009_ddl/ddl.md#DDL ログ 4
+      models:
+        - storage/ddl/log-writes.md
+        - storage/ddl/log-by-operation.md
+      # The matrix of the ways of writing shows them, and the columns side by side the rest of the two titles.
+      read:
+        - MySQL での仕様
+        - MineSQL 特有の仕様
+        - 記録の書き方は
+    011_storage/009_ddl/ddl.md#DDL のトランザクション:
+      drawn:
+        - 011_storage/009_ddl/ddl.md#DDL のトランザクション
+    011_storage/009_ddl/ddl.md#方式の判定:
+      models:
+        - storage/ddl/algorithms.md
+        - storage/ddl/add-drop-column.md
+        - storage/ddl/varchar-length.md
+      # The table of the ways and the two flowcharts show the MySQL items.
+      read:
+        - MySQL での仕様
+        - 変更の種類ごとの方式は次のとおり
+        - "`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`: INSTANT"
+        - "`ADD INDEX` / `ADD UNIQUE`:"
+        - "`DROP INDEX`:"
+        - "`ADD PRIMARY KEY` / `DROP PRIMARY KEY`:"
+        - "`MODIFY COLUMN` による型の変更:"
+        - "`MODIFY COLUMN` で VARCHAR の"
+        - "`ADD FOREIGN KEY`: 外部キーの検査が有効なら"
+        - "`DROP FOREIGN KEY`:"
+        - VARCHAR の長さの変更が INPLACE にならない条件は
+        - 最大のバイト数を縮めるとき
+        - 最大のバイト数が 255 バイト以下から
+        - "`ADD COLUMN` / `DROP COLUMN` は、次のときに"
+        - "`ALGORITHM=INPLACE` を指定したとき"
+        - 方式の指定がなく、テーブルが空のとき
+        - カラムの数が上限を超えるとき
+        - 行バージョンが上限に達しているとき
+        - 行の最大の大きさが上限を超えうるとき
+        - "`ALGORITHM=INSTANT` を指定していて"
+        - "`RENAME COLUMN` は、そのカラムを"
+    011_storage/009_ddl/ddl.md#INSTANT:
+      drawn:
+        - 011_storage/009_ddl/ddl.md#INSTANT
+    011_storage/009_ddl/ddl.md#INPLACE と行ログ:
+      drawn:
+        - 011_storage/009_ddl/ddl.md#INPLACE と行ログ
+        - 011_storage/009_ddl/ddl.md#INPLACE と行ログ 2
+      models:
+        - storage/ddl/dml-targets.md
+        - storage/ddl/index-usable.md
+        - storage/ddl/row-log-fields.md
+      # The main flow shows the stages, the matrices where DML writes and which fields a record has, and the
+      # flowchart when an index can be read.
+      read:
+        - MySQL での仕様
+        - MineSQL 特有の仕様
+        - ストレージエンジンの段は、準備、本体、コミットの 3 つ
+        - 準備で、作るインデックスと作り直すテーブルに
+        - インデックスを作る間、DML は
+        - テーブルを作り直す間、DML はクラスタ化インデックスへの
+        - インデックスは、作成の状態を次の 4 つ
+        - 読み取りにインデックスを使えるのは
+        - セカンダリインデックスなら、状態が完了である
+        - 破損の印が付いていない
+        - インデックスを作ったトランザクションの ID が
+        - Read View がないか、ID が 0 なら
+        - 使えないインデックスで読もうとすると
+        - 破損の印があれば
+        - それ以外は、テーブルの定義が変わったエラー
+        - DML は、セカンダリインデックスに書く前に
+        - 完了なら、B+Tree に書く
+        - 作成中なら、B+Tree に書かず
+        - 中止か中止して削除済みなら
+        - テーブルを作り直す間は、DML は元の
+        - 作り直しの削除は、主キーの欄で記録を終える
+    011_storage/009_ddl/ddl.md#インデックスの構築:
+      models:
+        - storage/ddl/index-build.md
+        - storage/ddl/next-page.md
+      # The two flowcharts show the steps of the build and when the bulk load moves to the next page.
+      read:
+        - MySQL での仕様
+        - MineSQL 特有の仕様
+        - クラスタ化インデックスを読み、インデックスのエントリーを
+        - 一時ファイルのエントリーをマージソートし
+        - 一括ロードは、リーフノードから順に
+        - 一括ロードは redo ログを書かず
+        - 構築の終わりに、ストレージエンジンは
+        - 書き出しの後に、一括ロードの印を
+        - 一括ロードは、レコードを入れた後の空きが
+        - ただし、ページにレコードが 2 件そろうまでは
+        - 入れた後の空きは、レコードの大きさと
+    011_storage/009_ddl/ddl.md#COPY の中間テーブル:
+      models:
+        - storage/ddl/copy-table.md
+      read:
+        - MySQL での仕様
+        - サーバーは、行を写す前に
+        - 印の付いた中間テーブルへの挿入では
+        - 写し終えたら、サーバーは印を外す
+    011_storage/009_ddl/ddl.md#テーブルの作成:
+      models:
+        - storage/ddl/log-by-operation.md
+      read:
+        - ストレージエンジンは、テーブルスペースのファイルを作り
+        - インデックスごとに B+Tree を作り
+        - テーブルの内部形式を組み立て
+    011_storage/009_ddl/ddl.md#テーブルの削除:
+      models:
+        - storage/ddl/log-by-operation.md
+      read:
+        - ストレージエンジンは、テーブルの動的メタデータ
+        - ファイルの削除を、コミットしたら
+    011_storage/009_ddl/ddl.md#テーブルの名前の変更:
+      models:
+        - storage/ddl/log-by-operation.md
+      read:
+        - ストレージエンジンは、ファイルの名前を変え
+        - 内部形式の名前を変え
     011_storage/009_ddl/ddl.md#INPLACE:
       drawn:
         - 011_storage/009_ddl/ddl.md#INPLACE
+      models:
+        - storage/ddl/log-by-operation.md
+      read:
+        - コミットの段では、消すインデックスごとに
+        - テーブルを作り直したときは、古いテーブルの
+    011_storage/009_ddl/ddl.md#MySQL の設計の要点:
+      by:
+        - 011_storage/009_ddl/ddl.md#DDL ログ
+        - 011_storage/009_ddl/ddl.md#INSTANT
+        - 011_storage/009_ddl/ddl.md#INPLACE と行ログ
+        - 011_storage/009_ddl/ddl.md#インデックスの構築
+      read:
+        - 戻せない操作を DDL ログという普通のテーブルに
+        - 削除の類はコミットに合わせて行い
+        - INSTANT は行を書き換えないので
+        - INPLACE は他のトランザクションの変更を
+        - インデックスの構築はエントリーを並べ替えてから
+        - 一括ロードは redo ログを書かず、終わりに
+    011_storage/009_ddl/ddl.md#MineSQL の設計の要点:
+      drawn:
+        - 011_storage/009_ddl/ddl.md#MineSQL の設計の要点
+    011_storage/009_ddl/ddl.md#参考資料:
+      references: true
