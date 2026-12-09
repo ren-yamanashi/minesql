@@ -1,7 +1,6 @@
 ---
 from:
   - 009_optimizer/optimizer.md#部分計画
-  - 009_optimizer/optimizer.md#MySQL の設計の要点
 at: 伸ばす途中で、累積コストが
 ---
 

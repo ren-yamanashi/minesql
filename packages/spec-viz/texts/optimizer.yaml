@@ -34,104 +34,59 @@ mainFlow:
   restHeading: Details
 flows:
   009_optimizer/optimizer.md#SELECT の最適化: SELECT の最適化
-  009_optimizer/optimizer.md#結合順序の探索: 結合順序の探索
-  optimizer/join-extension.md: テーブルを 1 つ足した部分計画の扱い
-  optimizer/branch-extension.md: 続ける枝の部分計画の伸ばし方
-  optimizer/range-baseline.md: 範囲オプティマイザが候補を残すか
-  optimizer/range-rows.md: 区間ごとの行数の決め方
-  optimizer/mrr.md: MRR を使うか
-  optimizer/best-ref.md: 最良の等値検索を選ぶ
-  optimizer/cost-formulas.md: "コストの式のつながり: ページ読み取りのコストから"
-  optimizer/cost-compare.md: "コストの式のつながり: 走査と等値検索の比較まで"
-  optimizer/page-read.md: ページ読み取りのコスト
-  optimizer/full-scan-cost.md: 全件走査のコスト
-  optimizer/covering-cost.md: カバリングインデックスで読むコスト
-  optimizer/fetch-cost.md: 行を引く読み取りのコスト
-  optimizer/range-cost.md: 範囲走査のコスト
-  optimizer/lookup-cap.md: 等値検索のコストの上限
-  optimizer/lookup-cost.md: 等値検索の読み取りのコスト
-  optimizer/scan-cost.md: 走査のコスト (結合の段)
-  optimizer/accumulate.md: 部分計画のコストと行数の累積
-  optimizer/sampling-rate.md: サンプリングの割合の決め方
-  optimizer/filter-stages.md: フィルタ率を計算する段
-  optimizer/filter-order.md: 段のフィルタ率を数える順
-  optimizer/fanout-off.md: フィルタ率の計算が off のときの、走査で残る行数
-  optimizer/histogram-build.md: ヒストグラムの作り方
-  optimizer/equi-height.md: equi-height の詰め方
-  optimizer/equality-filter.md: 等値のフィルタ率の決め方
-  optimizer/access-method.md: アクセス方法の選択
-  optimizer/join-buffer.md: 結合バッファを使う印
-  optimizer/full-scan-review.md: 全件走査の段の見直し
-  optimizer/condition-split.md: 条件を付ける段
-  optimizer/order-by.md: ORDER BY と LIMIT
   optimizer/single-table.md: 単一テーブルの UPDATE / DELETE
 children:
-  reference/optimizer-spec:
-    document: reference/optimizer_spec.md
-    title: オプティマイザの詳細仕様 (MySQL との対応)
-classes:
-  optimizer/components.md:
-    title: 構成要素が持つもの
-    elements:
-      実行計画: server.session.optimizer.pl
-      段: server.session.optimizer.pl
-      部分計画: server.session.optimizer.pp
-      区間の木: server.session.optimizer.rt
-      キーの使い方の一覧: server.session.optimizer.ku
-      コストモデル: server.session.optimizer.cm
-      開いたテーブル: server.engine.ot
-    described: {}
-  optimizer/histogram.md:
-    title: ヒストグラムの構造
-    elements:
-      ヒストグラム: server.dict.hg
-      バケット: server.dict.hg
-      SB: server.dict.hg
-      EB: server.dict.hg
-    described: {}
+  plan:
+    sections:
+      - 009_optimizer/optimizer.md#実行計画
+      - 009_optimizer/optimizer.md#条件の分離
+      - 009_optimizer/optimizer.md#ORDER BY と LIMIT
+    # The marks a step holds, which the choice of the access method puts on it, and how the executor's reading pushes
+    # the condition the step holds down to the storage engine.
+    drawings:
+      - optimizer/join-buffer.md
+      - optimizer/full-scan-review.md
+      - executor/icp-push.md
+    element: server.session.optimizer.pl
+    title: 実行計画
+  partial-plan:
+    sections:
+      - 009_optimizer/optimizer.md#部分計画
+      - 009_optimizer/optimizer.md#結合順序の探索
+      - 009_optimizer/optimizer.md#アクセス方法の選択
+    element: server.session.optimizer.pp
+    title: 部分計画
+  range-tree:
+    sections:
+      - 009_optimizer/optimizer.md#区間の木
+    element: server.session.optimizer.rt
+    title: 区間の木
+  key-uses:
+    sections:
+      - 009_optimizer/optimizer.md#キーの使い方の一覧
+    element: server.session.optimizer.ku
+    title: キーの使い方の一覧
+  cost-model:
+    sections:
+      - 009_optimizer/optimizer.md#コストモデル
+      - 009_optimizer/optimizer.md#ヒストグラムを使う述語
+    # The filter of an equality, which the histogram is one input of, and the rows a scan leaves when the filter is not
+    # computed, which the cost of a scan takes.
+    drawings:
+      - optimizer/equality-filter.md
+      - optimizer/fanout-off.md
+    element: server.session.optimizer.cm
+    title: コストモデル
+  histogram:
+    sections:
+      - 009_optimizer/optimizer.md#ヒストグラム
+    element: server.dict.hg
+    title: ヒストグラム
+sequences:
+  optimizer/open-table-stats.md: オプティマイザが開いたテーブルから読む統計
 matrices:
-  optimizer/access-methods.md:
-    title: 段のアクセス方法 (結合型)
-    groups: {}
-    values: {}
-    marks: {}
-  optimizer/search-depth.md:
-    title: 探索の深さ
-    groups: {}
-    values: {}
-    marks: {}
-  optimizer/index-merge.md:
-    title: インデックスマージの種類
-    groups: {}
-    values: {}
-    marks: {}
-  optimizer/rows-per-lookup.md:
-    title: 等値検索の 1 回あたりの行数
-    groups: {}
-    values: {}
-    marks: {}
-  optimizer/cost-constants.md:
-    title: コストの定数
-    groups: {}
-    values: {}
-    marks: {}
-  optimizer/predicate-filter.md:
-    title: 述語ごとのフィルタ率
-    groups: {}
-    values: {}
-    marks: {}
   optimizer/switches.md:
     title: 最適化のスイッチ (既定はどれも on)
-    groups: {}
-    values: {}
-    marks: {}
-  optimizer/selectivity-rules.md:
-    title: ヒストグラムの基本の 3 つの式
-    groups: {}
-    values: {}
-    marks: {}
-  optimizer/predicate-selectivity.md:
-    title: 述語ごとの選択性
     groups: {}
     values: {}
     marks: {}
@@ -145,217 +100,16 @@ matrices:
     groups: {}
     values: {}
     marks: {}
-sequences:
-  optimizer/open-table-stats.md: オプティマイザが開いたテーブルから読む統計
-bands:
-  optimizer/composite-index.md: 複合インデックスの区間
-  optimizer/skip-scan.md: スキップスキャンの形
-  optimizer/index-extension.md: インデックス拡張
-  optimizer/selectivity.md: ヒストグラムの選択性の例
-  optimizer/string-distance.md: 文字列の距離に使うバイト
-ranges:
-  optimizer/conditions.md: 条件が作る区間
-scenarios:
-  optimizer/histogram-life.md: ヒストグラムを作る・作り直す・消す
 notes:
   009_optimizer/optimizer.md#SELECT の最適化:
     - 1 つのテーブルだけの SELECT も同じ流れを通り
     - 定数テーブルを読んで得た値で
     - 結合順序を決めた後、定数テーブルの値を入れた条件が
     - 定数との比較で区間が空になったテーブルがあるときも
-    - 文法に含めない構文の最適化
     - ロック読み取りの種類の決定
-    - 実行計画の表示 (EXPLAIN)
-    - 恒久的な変換はプリペアで 1 回だけ行い
-    - 同じステートメントを繰り返し実行するとき
-    - 定数テーブルは実行の前に読み
-    - 1 行に決まるテーブルを結合順序の探索から外し
-  009_optimizer/optimizer.md#結合順序の探索:
-    - 既定の深さでは最後まで伸ばすので
-  optimizer/join-extension.md:
-    - テーブル数が増えると順列の数は階乗で増える
-    - 候補を行数の昇順に並べてから探すので
-    - 打ち切りの経験則 (既定で有効) は
-  optimizer/branch-extension.md:
-    - どの順に足しても行数が変わらないので
-  optimizer/composite-index.md:
-    - 複合インデックスでは
-    - あるカラムの区間が
-  optimizer/skip-scan.md:
-    - 候補にするのは、次をすべて満たすとき
-    - SELECT が 1 つのテーブルだけを参照する
-    - ORDER BY が降順でなく
-    - SELECT が参照するカラムがすべて
-  optimizer/mrr.md:
-    - MRR は、セカンダリインデックスで集めた行の位置を
-  optimizer/index-extension.md:
-    - 等値検索、範囲走査、1 キー値あたりの行数の統計は
-  optimizer/cost-formulas.md:
-    - 上限は、インデックス検索が全件走査より
-    - ページ読み取りのコストをメモリ上とディスク上で分けるので
-    - 等値検索のコストに上限を置くので
-    - 以下の式は MySQL と MineSQL で同じ
-  optimizer/page-read.md:
-    - "n: 読むページ数"
-    - "r: テーブルのページがバッファプール上にある割合"
-    - テーブルの割合は、クラスタ化インデックスの割合
-    - インデックスのページを読むときは
-    - 例 @1
-    - "仮定: r = 0.4"
-    - "計算: `P(1) = 1 × 0.4"
-  optimizer/full-scan-cost.md:
-    - 例 @2
-    - "仮定: 100 ページ"
-    - "計算: `100 × 1.0 = 100`"
-  optimizer/covering-cost.md:
-    - 長さはバイト数
-    - ページが半分埋まっているとみなして
-    - 読むページ数は小数のまま使う
-    - 例 @3
-    - "仮定: キーの長さ 4"
-    - "計算: `1 ページのキーの数 = floor(16384 / 2 / 8)"
-    - "`読むページ数 = (5000"
-    - コストは `5.8771`
-  optimizer/fetch-cost.md:
-    - 1 行ごとにクラスタ化インデックスを 1 ページ引くとみなす
-    - 行数の上限は `2 × 葉のページ数
-    - 例 (主キー以外) @1
-    - "仮定: 1 区間、500 行、`P(1) = 1.0` @1"
-    - "計算: `(1 + 500) × 1.0 = 501`"
-  optimizer/range-cost.md:
-    - "行数: 区間ごとの行数の見積もりの和"
-    - 0.01 は区間を作るコストとして足す定数
-    - 例 (主キー以外) @2
-    - "仮定: 1 区間、500 行、`P(1) = 1.0` @2"
-    - "計算: `501 + 500 × 0.1"
-    - 例 (主キー)
-    - "仮定: 1 区間、500 行、クラスタ化インデックス 100 ページ"
-    - "仮定: レコードの最小の長さ 10 バイト"
-    - "計算: `行数の上限 ="
-    - "`T = 1 + 500 / 294912"
-    - 合計は `1.16954
-  optimizer/lookup-cap.md:
-    - 例 @7
-    - "仮定: 10000 行、全件走査のコスト 100"
-    - "計算: `max(min(1000, 300), 2) = 300`"
-  optimizer/lookup-cost.md:
-    - 例 @8
-    - "仮定: 非一意のセカンダリインデックス"
-    - "計算: `1 × min(50, 300) = 50`"
-    - "`一意キーの等値検索の読み取りのコスト ="
-    - "値の組み合わせの数: 等値検索が参照するテーブルの値"
-    - 参照するテーブルの段の行数とフィルタ率だけを掛ける
-    - 1 回あたりの行数は 1
-  optimizer/cost-compare.md:
-    - "`走査の合計 ="
-    - "`等値検索の合計 ="
-    - オプティマイザは、合計の小さい方を選ぶ
-    - 例 @9
-    - "仮定: 部分計画の行数 1、"
-    - "計算: `等値検索の合計 = 50"
-  optimizer/scan-cost.md:
-    - "1 行の長さ: 部分計画の各テーブルで"
-    - 結合バッファの大きさの既定は 262144 バイト
-    - 範囲走査は、結合バッファを使っても
-    - 例 @10
-    - "仮定: 部分計画の行数 1000"
-    - "計算: `バッファの数 = 1 + 20"
-    - "`1.0763 × (100 + 0) = 107.63`"
-  optimizer/accumulate.md:
-    - 行の評価のコストは、フィルタ率を掛ける前の行数で数える
-    - 例 @11
-    - "仮定: users (100 ページ"
-    - "users: `100 + 0.1"
-    - "orders: 値の組み合わせの数"
-  optimizer/predicate-filter.md:
-    - "`既定(p) = max"
-    - 述語ごとの値は次のとおり
-    - 下限は `1 / テーブルの行数`
-    - 例 @12
-    - "等値と不等号の AND:"
-    - 統計のある等値 (10000 行
-    - "等値 OR 不等号:"
-  optimizer/filter-stages.md:
-    - 1 つのテーブルだけの SELECT は、ORDER BY と LIMIT の両方がなければ
   optimizer/open-table-stats.md:
     - 統計の中身と計算は
     - 区間ごとの行数の見積もりの手順は
-  optimizer/join-buffer.md:
-    - エグゼキュータはこの印でハッシュ結合を選ぶ
-  optimizer/histogram-build.md:
-    - ヒストグラムの値の型は、文字列
-    - ヒストグラムは、ヒストグラム全体の値とバケットを
-    - 以下の手順と式は MySQL と MineSQL で同じ
-  optimizer/sampling-rate.md:
-    - "メモリの上限: `histogram_generation_max_mem_size`"
-    - "値の大きさ: 文字列は"
-    - カラムの最大のバイト数は
-    - 1 文字の最大のバイト数は
-    - "例: `VARCHAR(20)` は"
-    - "管理の大きさ: 値と出現回数の組 1 つを"
-    - 整数のカラムは 56 バイト
-    - 整数は `組 16 + キー 8 + 32 = 56`
-    - "テーブルの行数: 統計の行数"
-    - "例: 1000000 行のテーブルで"
-    - "仮定: メモリの上限は既定の 20000000 バイト"
-    - "計算: 1 行の大きさは `0 + 56"
-    - "計算: `100 × (20000000 / 56)"
-    - "例: 同じテーブルで、`VARCHAR(20)`"
-    - "計算: 1 行の大きさは `168"
-    - "計算: `100 × (20000000 / 272)"
-  optimizer/selectivity-rules.md:
-    - 整数の距離は、次の式で求める
-    - "`下からの距離 = (v − a)"
-    - "`上からの距離 = (b − v)"
-    - バケットの割合は、そのバケットの累積の割合から
-  optimizer/selectivity.md:
-    - 累積の割合は、先頭のバケットからそのバケットまでの
-    - サンプルの行数は NULL の行を含む
-    - "`累積の割合 = 先頭の値から"
-    - ヒストグラムを使えるのは、カラムと定数を比べる述語
-    - "`=` と `!=` は、定数でない値と比べる述語にも使う"
-    - "`BETWEEN` と `IN` は、すべての値が定数のときだけ使う"
-    - 文字列の定数は、照合順序がヒストグラムの照合順序と同じときだけ使う
-    - 定数が左にある述語は
-    - 求めた選択性が 0.001 より小さければ
-    - サンプルに現れなかった値の選択性を
-  optimizer/string-distance.md:
-    - "`下からの距離 = (v の整数"
-    - "`上からの距離 = 1 − 下からの距離`"
-    - v が a より小さければ
-  optimizer/equi-height.md:
-    - "`残りの空のバケットの数 = N"
-    - K は、次の数え方でバケットが N 個以内に収まる最小の値を
-    - "数え方: バケットが空でなく"
-    - 探索の範囲は 0 から
-    - N はバケットの数で
-    - "`値の種類数の見積もり = round"
-    - "s: サンプリングの割合"
-    - "d: バケットに入れた値の種類数"
-    - "u: バケットに入れた値のうち"
-    - "例: サンプリングの割合 25% で"
-    - "計算: `round(√(1 / 0.25)"
-  optimizer/access-method.md:
-    - 走査系は、全件走査 / インデックスの走査
-    - 比べ方は、コストモデルの
-  optimizer/condition-split.md:
-    - オプティマイザは、段の条件のうちインデックスのカラムだけで評価できる部分を
-    - ストレージエンジンは、インデックスのレコードでこの条件を評価し
-    - 付けるのは、非カバリングのセカンダリインデックスで読む
-    - 定数テーブルの段、クラスタ化インデックスで読む段
-    - 結合バッファを使う段では、前の段のカラムを含む条件を付けない
-    - インデックス条件はコストの見積もりに入れない
-    - 条件を、関係するテーブルがそろう最初の段で評価する
-    - 行を早く絞り
-  optimizer/order-by.md:
-    - filesort のコストは見積もらない
-    - LIMIT が小さいほど
-    - 結合の結果を並べ替えるときも
-    - オプティマイザは、LIMIT の値を実行計画に持たせる
-    - エグゼキュータは、この値で filesort の上位だけを保持し
-    - 内部一時テーブルを持たず
-    - 一時テーブルスペースを持たない決定
-    - 最適化の設定 (探索の深さ
   optimizer/fold-rules.md:
     - オプティマイザは、INT のカラムと定数の比較を
     - INT の範囲は −2147483648 〜 2147483647
@@ -366,59 +120,12 @@ notes:
     - "`a <= 2.5` は `a < 3` に"
   optimizer/fold-replace.md:
     - 位置は、比較の結果の NULL を偽とみなす位置
-  optimizer/equality-filter.md:
-    - 等しい値の伝播に入らないので
-    - "`!=`、不等号、`BETWEEN`、`IN`、`NOT IN` は"
-    - インデックスの統計は、これらの述語に使わない
-    - "`IN` と `NOT IN` は、ヒストグラムを使うときは上限 0.5 を当てない"
   optimizer/single-table.md:
     - 単一テーブルの UPDATE / DELETE は、結合順序の探索を通らず
 notesFrom:
   009_optimizer/optimizer.md#SELECT の最適化:
     - 009_optimizer/optimizer.md#担わないこと
-    - 009_optimizer/optimizer.md#MySQL の設計の要点
 compare:
-  009_optimizer/optimizer.md#実行計画:
-    rows:
-      - left:
-          - item: 結合の結果を並べ替える段
-        right:
-          - item: 結合の結果を内部一時テーブルに書く段は持たず
-  009_optimizer/optimizer.md#部分計画:
-    rows:
-      - left: []
-        right:
-          - item: 探索の深さはサーバーの設定ファイルの値で持つ
-          - item: 打ち切りの経験則を使うかは
-  009_optimizer/optimizer.md#区間の木:
-    rows:
-      - left:
-          - item: 区間の木を作るメモリが上限
-          - item: 区間の木から、1 つのインデックスの範囲走査と
-          - item: テーブルの行数の見積もりは
-        right:
-          - item: ストレージエンジンに見積もりを要求する区間の数の上限は
-          - item: 区間の木を作るメモリの上限は
-  009_optimizer/optimizer.md#キーの使い方の一覧:
-    rows:
-      - left:
-          - item: 対象の等値条件は
-        right:
-          - item: 一意キーはすべて NULL を許さないので
-  009_optimizer/optimizer.md#コストモデル:
-    rows:
-      - left:
-          - item: ページ読み取りのコストは、読むページ数を
-          - item: 全件走査のコストは、クラスタ化
-          - item: 範囲走査のコストは、区間の数と
-          - item: カバリングインデックスで読むときは
-          - item: 等値検索のコストは、行数分の
-          - item: 結合全体のコストは
-          - item: 条件のフィルタ率は、インデックスで絞れない
-          - item: 定数テーブルは、部分計画で
-        right:
-          - item: コストの定数は固定値で
-          - item: 一時テーブルの定数は
   009_optimizer/optimizer.md#最適化のスイッチ:
     rows:
       - left:
@@ -426,17 +133,6 @@ compare:
           - item: 次のスイッチは既定で on で
         right:
           - item: 上に挙げたスイッチは
-  009_optimizer/optimizer.md#ヒストグラム:
-    rows:
-      - left:
-          - item: 文字列の値は先頭の 42 文字だけを持ち
-          - item: 次のカラムには、ヒストグラムを作らない
-          - item: テーブルを開くと、開いたテーブルは
-        right:
-          - item: NULL を持たないので
-          - item: minesql スキーマのテーブルのカラムには
-          - item: サンプリングに使うメモリの上限は
-          - item: 管理の大きさは、整数 56 バイト
 coverage:
   finished:
     - 009_optimizer/optimizer.md
@@ -467,16 +163,25 @@ coverage:
         - 経路は、走査しながら更新・削除する経路と
         - 実行計画の出力
         - 実行計画に入るのは
+    # The note below the main flow shows the item of the lock reads; the rows of the syntax the grammar leaves out and
+    # of EXPLAIN in the table of support tell the other two.
     009_optimizer/optimizer.md#担わないこと:
-      # The notes below the main flow show these items.
       by:
         - 009_optimizer/optimizer.md#SELECT の最適化
+      support:
+        - 文法に含めない構文の最適化
+        - 実行計画の表示 (EXPLAIN)
     009_optimizer/optimizer.md#構成要素:
       drawn:
         - optimizer
       models:
-        - optimizer/components.md
-      # The view and the class diagram show the parts with these descriptions and what each holds.
+        - optimizer/plan.md
+        - optimizer/partial-plan.md
+        - optimizer/range-tree.md
+        - optimizer/key-uses.md
+        - optimizer/cost-model.md
+      # The view shows the parts with these descriptions, and the class diagram on the page of each part what it holds;
+      # the sequence diagram of the statistics shows what the open table holds.
       read:
         - "実行計画: 1 つのステートメントの実行の仕方"
         - テーブルの段を結合順序に並べて持ち
@@ -496,216 +201,6 @@ coverage:
         - 開いたテーブル (ストレージエンジンの構成要素)
         - 統計は、行数 / クラスタ化インデックスのページ数
         - ヒストグラム (データディクショナリに保存する統計)
-    009_optimizer/optimizer.md#実行計画:
-      models:
-        - optimizer/components.md
-        - optimizer/join-buffer.md
-        - optimizer/access-methods.md
-      # The class diagram shows what a step holds, the table of the access methods each access method, and the
-      # flowchart of the join buffer which steps get the mark. The columns laid side by side are titled after the items
-      # that head them.
-      read:
-        - MySQL での仕様
-        - 実行計画は、定数テーブルを先頭に置き
-        - 段のアクセス方法 (結合型) は、次のいずれか
-        - "定数テーブル: 行数が 0 か 1 か"
-        - "一意キーの等値検索: NULL を許さない"
-        - "等値検索: 非一意キーか"
-        - "範囲走査: インデックスの区間を読む"
-        - "インデックスマージ: 複数のインデックスで"
-        - "インデックスの走査: インデックスを先頭から読む"
-        - "全件走査: クラスタ化インデックスを先頭から読む"
-        - 段は、全件走査 / インデックスの走査 / 範囲走査 / インデックスマージで読むとき
-        - 定数テーブルを除いた最初の段には、この印を付けない
-        - 段は、カバリングインデックス
-        - 段は、セカンダリインデックスで行を引くとき
-        - MineSQL 特有の仕様
-      support:
-        - NULL を許すキーの等値検索のアクセス方法は持たない
-        - 全文検索インデックスのアクセス方法は持たない
-    009_optimizer/optimizer.md#部分計画:
-      models:
-        - optimizer/join-extension.md
-        - optimizer/branch-extension.md
-        - optimizer/search-depth.md
-      # The flowchart of the search of the join order, the flowcharts of a table added and of the branch it goes on
-      # with, and the table of the depths of the search show these items. The columns laid side by side are titled after the items that head them.
-      read:
-        - MySQL での仕様
-        - オプティマイザは、候補のテーブルを並べ替えてから探索を始める
-        - 他のテーブルに依存するテーブルを後に置き
-        - オプティマイザは空の部分計画から始め
-        - 有望さは、部分計画を探索の深さまで伸ばして
-        - 伸ばす途中で、累積コストがそれまでの最良の計画のコスト以上に
-        - オプティマイザは、テーブルを足した部分計画の行数とコストが両方とも最良以上なら
-        - ただし、ORDER BY のカラムがすべて 1 つのテーブルにあり
-        - 最良を更新するのは
-        - 足したテーブルが、残りのテーブルの値で引く等値検索を持たない
-        - 足したテーブルの 1 回あたりの行数が 2 未満
-        - 一意キーの等値検索でつながるテーブルの連なりは
-        - まとめるのは、打ち切りの経験則が有効で
-        - ORDER BY のカラムが 1 つのテーブルだけにあり
-        - 並べ替えのコストは、最後の段の部分計画の行数
-        - 探索の深さの既定は 62 で
-        - 深さを 0 にすると
-        - MineSQL 特有の仕様
-      trim:
-        - 探索の深さはサーバーの設定ファイルの値で持つ
-        - 打ち切りの経験則を使うかは
-    009_optimizer/optimizer.md#区間の木:
-      models:
-        - optimizer/conditions.md
-        - optimizer/composite-index.md
-        - optimizer/skip-scan.md
-        - optimizer/range-baseline.md
-        - optimizer/range-rows.md
-        - optimizer/mrr.md
-        - optimizer/index-merge.md
-      # The items the drawings show. The columns laid side by side are titled after the items that head them.
-      read:
-        - MySQL での仕様
-        - 範囲オプティマイザは、WHERE の条件をインデックスごとに読む区間の木に変える
-        - AND でつないだ条件は区間の交わり
-        - e.g. `(a, b)`
-        - 範囲オプティマイザは、全件走査のコストを基準にし
-        - 全件走査のコストがごく小さい (2.0 以下)
-        - カバリングインデックスがあれば、その走査のコストが低いときに
-        - オプティマイザは、等値の区間の数が上限 (既定 200) に達していなければ
-        - 上限に達したときは、1 キー値あたりの行数の統計から見積もる
-        - 上限を 0 にすると、常にストレージエンジンに要求する
-        - 複合インデックスの先頭のカラムに条件がないときは
-        - 飛ばすカラムの後ろのカラムに、1 つの区間になる範囲の条件がある
-        - 飛ばすカラムの前のカラムには、定数との等値の条件だけを置ける
-        - 範囲走査で主キー以外の非カバリングのインデックスを使うとき
-        - 候補にするのは、クラスタ化インデックスの大きさがバッファプール以上で
-        - 並べ替えを省くために順序が要る範囲走査では
-        - インデックスマージには次の 3 つがある
-        - "和: OR でつないだ条件を"
-        - "ソートして和: 範囲を含む OR で"
-        - "積: AND でつないだ等値条件を"
-        - MineSQL 特有の仕様
-      support:
-        - GROUP BY / DISTINCT のためのスキップスキャンは持たない
-      trim:
-        - ストレージエンジンに見積もりを要求する区間の数の上限は
-        - 区間の木を作るメモリの上限は
-    009_optimizer/optimizer.md#キーの使い方の一覧:
-      models:
-        - optimizer/index-extension.md
-        - optimizer/best-ref.md
-        - optimizer/rows-per-lookup.md
-      # The view, the band of the index extension, the flowchart of the best lookup, the table of the rows of a lookup
-      # and the main flow show these items. The columns laid side by side are titled after the items that head them.
-      read:
-        - MySQL での仕様
-        - オプティマイザは、WHERE と ON の等値条件を
-        - 定数テーブルを読んで得た値は定数になり
-        - セカンダリインデックスのキーは、後ろに主キーのカラムを足したものとして扱う
-        - e.g. 主キー `id` とインデックス `(a)` なら
-        - 等値検索の候補は、この一覧のうち
-        - オプティマイザは、キーの全カラムに等値条件のあるクラスタ化インデックス
-        - 次に、NULL を許さない一意インデックスで
-        - どちらもなければ、コストが最も低いものを選ぶ
-        - 等値検索の 1 回あたりの行数は、一意キーなら 1
-        - 統計がなければ行数をキー値の種類数で割って
-        - MineSQL 特有の仕様
-      trim:
-        - 一意キーはすべて NULL を許さないので
-    009_optimizer/optimizer.md#コストモデル:
-      models:
-        - optimizer/cost-formulas.md
-        - optimizer/cost-compare.md
-        - optimizer/range-rows.md
-        - optimizer/filter-stages.md
-        - optimizer/filter-order.md
-        - optimizer/cost-constants.md
-        - optimizer/page-read.md
-        - optimizer/full-scan-cost.md
-        - optimizer/covering-cost.md
-        - optimizer/fetch-cost.md
-        - optimizer/range-cost.md
-        - optimizer/lookup-cap.md
-        - optimizer/lookup-cost.md
-        - optimizer/scan-cost.md
-        - optimizer/accumulate.md
-        - optimizer/predicate-filter.md
-      # The table of the constants, the flowcharts of the rows of a range, of the steps that compute a filter and of the
-      # order the conditions are counted in, and the flowcharts of the formulas show these items: the boxes of the
-      # flowcharts of how the formulas use one another are named after the headings of the formulas. The columns laid
-      # side by side are titled after the items that head them.
-      read:
-        - MySQL での仕様
-        - サーバー側のコストの定数は次のとおり
-        - 行の評価 0.1、キーの比較 0.05
-        - メモリ上の一時テーブルは、作成 1.0
-        - ディスク上の一時テーブルは、作成 20.0
-        - ストレージエンジン側のコストの定数は
-        - MineSQL 特有の仕様
-        - ページ読み取りのコスト
-        - "`P(n) = n × r × 0.25"
-        - 全件走査のコスト
-        - "`全件走査のコスト = "
-        - カバリングインデックスで読むコスト
-        - "`1 ページのキーの数 = floor"
-        - "`読むページ数 = (行数"
-        - "`カバリングインデックスで読むコスト ="
-        - 行を引く読み取りのコスト
-        - "`行を引く読み取りのコスト ="
-        - インデックスが主キー以外なら
-        - インデックスが主キーなら次のとおり
-        - "行数が 2 以下:"
-        - "行数が行数の上限を超える:"
-        - "それ以外: `T = 区間の数"
-        - 範囲走査のコスト
-        - "`範囲走査のコスト ="
-        - "読み取りのコスト: カバリングインデックスなら"
-        - 等値検索のコストの上限
-        - "`上限 = max(min(P(テーブルの行数 / 10)"
-        - 等値検索の読み取りのコスト
-        - 1 回あたりの行数 m は
-        - 1 回あたりのコストは、インデックスの種類で決める
-        - "カバリングインデックス: 1 区間、m 行の"
-        - "クラスタ化インデックス: 1 区間、m 行の"
-        - "それ以外: `min(Pi(m), 上限)`"
-        - "`等値検索の読み取りのコスト ="
-        - 一意キーの等値検索の読み取りのコスト
-        - 走査と等値検索の比較
-        - 走査のコスト (結合の段)
-        - "走査で残る行数: `テーブルの行数"
-        - "範囲走査: `部分計画の行数"
-        - "全件走査で結合バッファなし:"
-        - "全件走査で結合バッファあり:"
-        - "`バッファの数 = 1 + 1 行の長さ"
-        - 部分計画のコストと行数の累積
-        - "`行数 = 前の段の行数"
-        - "`コスト = 前の段のコスト"
-        - 最後に `行数 = 行数 × フィルタ率`
-        - 条件のフィルタ率
-        - "等値: インデックスの先頭のカラムなら"
-        - "`!=`: `1 − 既定(0.1)`"
-        - "`<` / `<=` / `>` / `>=`:"
-        - "`BETWEEN`: `既定(0.1111)`"
-        - "n 個の `IN`:"
-        - "AND: 積、OR:"
-        - オプティマイザは、次のどれかに当たる段でだけフィルタ率を計算し
-        - 結合バッファを使う段
-        - 最後の段でない段
-        - ORDER BY と LIMIT がある SELECT の段
-        - 区間ごとの行数は次のとおり
-        - "一意キーの全カラムの等値の区間: 1"
-        - "等値の区間の数が上限 (既定 200) 以上:"
-        - "それ以外: ストレージエンジンが返す区間の行数の見積もり"
-        - 段のフィルタ率は、次の順に条件を数えて掛け合わせる
-        - アクセス方法に使ったカラムの条件は数えない
-        - 範囲オプティマイザが行数を見積もった、アクセス方法に使わなかったインデックスの
-        - そのインデックスの読む区間のカラムの条件を
-        - 1 と 2 ですでに数えたカラムを含むインデックスは飛ばす
-        - 残りの条件は、述語ごとの値で数える
-      support:
-        - 定数は mysql スキーマのシステムテーブルで変えられる
-      trim:
-        - コストの定数は固定値で
-        - 一時テーブルの定数は
     009_optimizer/optimizer.md#最適化のスイッチ:
       models:
         - optimizer/mrr.md
@@ -715,8 +210,9 @@ coverage:
         - optimizer/order-by.md
         - optimizer/switches.md
       # The table of the switches shows each switch, what it turns off and what changes when it is off; the flowcharts
-      # of MRR, of the steps that compute a filter, of the rows a scan leaves, of the join buffer and of ORDER BY show
-      # the changes too. The columns laid side by side are titled after the items that head them.
+      # of MRR, of the steps that compute a filter, of the rows a scan leaves, of the join buffer and of ORDER BY on the
+      # pages of the parts show the changes too. The columns laid side by side are titled after the items that head
+      # them.
       read:
         - MySQL での仕様
         - "`index_merge`: インデックスマージのすべて"
@@ -753,144 +249,13 @@ coverage:
         - MineSQL が持たない機能のスイッチは持たない
     009_optimizer/optimizer.md#開いたテーブルの統計:
       models:
-        - optimizer/components.md
         - optimizer/open-table-stats.md
-      # The sequence diagram of the statistics shows these items, and the class diagram the statistics as the attributes
-      # of the open table.
+      # The sequence diagram of the statistics shows these items.
       read:
         - オプティマイザは、プリペアが開いたテーブルから統計を読む
         - テーブルから読むのは
         - インデックスから読むのは
         - 区間ごとの行数の見積もりは、要求のたびに
-    009_optimizer/optimizer.md#ヒストグラム:
-      models:
-        - optimizer/histogram-life.md
-        - optimizer/histogram.md
-        - optimizer/selectivity.md
-        - optimizer/string-distance.md
-        - optimizer/histogram-build.md
-        - optimizer/equi-height.md
-        - optimizer/equality-filter.md
-        - optimizer/histogram-read.md
-        - optimizer/sampling-rate.md
-        - optimizer/selectivity-rules.md
-        - optimizer/predicate-selectivity.md
-      # The class diagram of the histogram, the sequence diagram of an open table getting the histograms, the
-      # flowcharts of building one, of the rate of sampling, of filling an equi-height histogram and of the filter of an
-      # equality, the tables of the formulas of the selectivity, and the bands of the examples and of the bytes of a
-      # string show these items; the headings of the subsections are the titles of their drawings and the boxes of the
-      # flowchart of building one. The columns laid side by side are titled after the items that head them.
-      read:
-        - MySQL での仕様
-        - MineSQL 特有の仕様
-        - プリペアは、テーブルを開くたびに
-        - プリペアは、取得したヒストグラムの写しを
-        - 取得の間は、カラムの統計の共有のメタデータロックを持つ
-        - "`サンプリングの割合 (%) = min"
-        - "1 行の大きさ: 対象のカラムごとの"
-        - singleton の作り方
-        - equi-height の作り方
-        - ヒストグラムの選択性
-        - 基本の 3 つの式 (v は定数)
-        - "P(= v): v を含むバケットの割合を"
-        - "P(< v): v より前のバケットの割合の和に"
-        - "P(> v): v より後ろのバケットの割合の和に"
-        - singleton では、v と同じ値のバケットを探す
-        - "P(= v): 同じ値のバケットの割合で"
-        - "P(< v): v より小さい最後のバケットの"
-        - "P(> v): `1 − v 以下の最後のバケットの"
-        - equi-height では、上限が v 以上の最初のバケット
-        - "P(= v): `a ≤ v` なら"
-        - "P(< v): `a < v` なら"
-        - "`a ≥ v` なら前のバケットの累積の割合だけで"
-        - "P(> v): 上限が v より大きい最初のバケットを"
-        - "`v < a` なら"
-        - "`a ≤ v` なら `バケットの割合 × 上からの距離"
-        - 述語ごとの選択性
-        - "`= v`: P(= v)"
-        - "`!= v`:"
-        - "`< v` / `> v`:"
-        - "`<= v`:"
-        - "`>= v`:"
-        - "`BETWEEN x AND y`:"
-        - "`NOT BETWEEN x AND y`:"
-        - "`IN (v1, ..., vn)`:"
-        - "`NOT IN (v1, ..., vn)`:"
-        - "定数でない値との `=`:"
-        - "定数でない値との `!=`:"
-        - ヒストグラムを使う述語
-        - ヒストグラムは、1 つのカラムの値の分布を
-        - "`ANALYZE TABLE ... UPDATE HISTOGRAM` で作り"
-        - 作らなければ、カラムはヒストグラムを持たない
-        - "`AUTO UPDATE` を付けて作ったヒストグラムは"
-        - "`ANALYZE TABLE` (ヒストグラムの指定なし) で"
-        - ストレージエンジンが背景でテーブルの統計を計算し直した後
-        - 付けないとき (`MANUAL UPDATE` と同じ)
-        - ヒストグラムの種類は 2 つで
-        - "singleton: 値の種類数がバケットの数以下のときに作り"
-        - "equi-height: それ以外のときに作り"
-        - バケットの数は 1〜1024 で指定し
-        - ヒストグラムが持つ値
-        - 種類 (singleton / equi-height)
-        - バケットの並び
-        - NULL の行の割合
-        - サンプリングの割合
-        - 指定したバケットの数
-        - 値を比べる照合順序
-        - 作った日時
-        - "`ANALYZE TABLE` で自動で作り直すかの印"
-        - singleton のバケットは、値と累積の割合を持つ
-        - equi-height のバケットは
-        - ヒストグラムの作り方
-        - 読む行の割合を、メモリの上限と 1 行の大きさから決める
-        - ストレージエンジンが、クラスタ化インデックスのリーフページを
-        - リーフページの 1 つ上の段のレコードごとに
-        - 乱数がサンプリングの割合を超えたら
-        - 読むリーフページでは
-        - レコードは最新の版を読み
-        - B+Tree がリーフページ 1 つだけなら
-        - 読んだ行の値を、カラムごとに
-        - 値の種類数がバケットの数以下なら singleton を
-        - 作ったヒストグラムをデータディクショナリに保存し
-        - 値の順に、値 1 つごとにバケットを 1 つ作る
-        - 1 つのバケットに入れる値の数の上限 K を決め
-        - "詰め方: 次の 3 つがすべて成り立つときだけ"
-        - 次の値がある
-        - 残りの値の種類数が、残りの空のバケットの数より多い
-        - "`今のバケットの値の数 + 次の値の出現回数 ≤ K`"
-        - バケットを閉じるとき、下限と上限を
-        - 文字列の距離は、a、b、v を照合順序の重みのバイト列にしてから求める
-        - 3 つに共通する先頭のバイトを除き
-        - 等値は、次の順に決める
-        - カラムを先頭に持つインデックスがあれば
-        - インデックスの統計がなければ `既定(0.1)` を使い
-        - インデックスがなく、定数と比べていて
-        - どちらでもなければ `既定(0.1)` を使う
-        - カラムと型が違う値との等値
-        - 範囲オプティマイザが行数を見積もったカラムの条件は
-        - 段のフィルタ率の手順の 2 に当たる
-        - ヒストグラムの選択性の例
-        - "`= 2`:"
-        - "`< 3`:"
-        - "`> 1`:"
-        - "`= 4`:"
-        - "`= 150`:"
-        - "`< 200`:"
-        - 選択性は `0.25 + 0.25 × 0.495
-        - "`BETWEEN 50 AND 200`:"
-        - P(> 200) は
-        - 選択性は `1 − (0.1225 + 0.625)
-      support:
-        - MySQL はこのほかに、浮動小数点
-        - MySQL は、共有の定義を作るときに 1 度だけ読み
-        - MineSQL は共有の定義のキャッシュを持たないため
-        - MySQL は、ヒストグラム全体を 1 つの `JSON` の値にして
-        - MySQL の値は、64 ビットの環境での
-      trim:
-        - NULL を持たないので
-        - minesql スキーマのテーブルのカラムには
-        - サンプリングに使うメモリの上限は
-        - 管理の大きさは、整数 56 バイト
     009_optimizer/optimizer.md#SELECT の最適化:
       drawn:
         - 009_optimizer/optimizer.md#SELECT の最適化
@@ -921,59 +286,6 @@ coverage:
         - 常に偽になった比較は、次のように置き換える
         - NULL を偽とみなす位置なら偽にし
         - それ以外の位置では、NULL を許すカラムなら
-    009_optimizer/optimizer.md#結合順序の探索:
-      drawn:
-        - 009_optimizer/optimizer.md#結合順序の探索
-      # The flowcharts of the access method and of a table added show the first two items.
-      read:
-        - オプティマイザは、部分計画にテーブルを足すごとにアクセス方法を選び
-        - 伸ばす途中で累積コストがそれまでの最良の計画のコスト以上になった枝は
-    009_optimizer/optimizer.md#アクセス方法の選択:
-      models:
-        - optimizer/access-method.md
-        - optimizer/join-buffer.md
-        - optimizer/full-scan-review.md
-      read:
-        - 部分計画にテーブルを 1 つ足すとき
-        - キーの使い方の一覧から、依存するテーブルがそろっている
-        - 定数だけでキーの一部のカラムを使う等値検索は
-        - 同じインデックスでより多くのカラムを使う範囲走査が
-        - 等値検索の行数がテーブルの行数より少なく
-        - 範囲走査が等値検索と同じインデックスを使い
-        - 範囲走査がスキップスキャンのときは当てはめない
-        - テーブルにカバリングインデックスがあれば、走査を考えずに
-        - 範囲走査があるときは、範囲走査がインデックスマージ (積) で
-        - それ以外は、走査系のアクセス方法のコストを等値検索と比べ
-        - 走査系を選んだ段には、結合バッファを使う印を付ける
-        - 定数テーブルを除いた最初の段には付けない
-        - 結合順序が決まった後、オプティマイザは全件走査の段を
-        - テーブルにカバリングインデックスがあれば、コストを比べずに
-        - 使うのは、カバリングインデックスのうちキーが最も短い
-        - そのキーのカラム数がテーブルのカラム数以上なら
-    009_optimizer/optimizer.md#条件の分離:
-      models:
-        - optimizer/condition-split.md
-      read:
-        - 結合順序が決まった後、オプティマイザは WHERE と ON の各条件を
-        - 1 つのテーブルだけの条件は
-        - 複数のテーブルにまたがる条件は
-        - 等値検索や範囲走査に使った条件は
-    009_optimizer/optimizer.md#ORDER BY と LIMIT:
-      models:
-        - optimizer/order-by.md
-      read:
-        - オプティマイザは、ORDER BY のカラムの並びを与えるインデックスを探す
-        - 最初のテーブルの実行計画がそのインデックスを使っていれば
-        - 使っていなくても、ORDER BY の全カラムを覆うインデックスがあれば
-        - そのインデックスの走査に変えて、並べ替えを省く
-        - 並べ替えを省くインデックスに切り替えるかは
-        - 切り替えを試すのは
-        - 候補は、ORDER BY の順を与えるインデックスのうち
-        - LIMIT があるときは
-        - 今のアクセス方法が全件走査かインデックスの走査なら
-        - カバリングインデックスかクラスタ化インデックスの候補
-        - それ以外は、候補の順で LIMIT 行を得るコストが
-        - インデックスの順で済ませられないときは
     009_optimizer/optimizer.md#単一テーブルの UPDATE / DELETE:
       models:
         - optimizer/single-table.md
@@ -985,6 +297,8 @@ coverage:
         - 全件走査が使うインデックスは、クラスタ化インデックス
         - 一意キーの等値で 1 行に決まる範囲走査は
         - それ以外の UPDATE と、DELETE は
+    # The rules MineSQL follows that other sections say too are shown by the drawings of the sections `by` names; why
+    # MySQL is made so is told by the table of support.
     009_optimizer/optimizer.md#MySQL の設計の要点:
       by:
         - 009_optimizer/optimizer.md#SELECT の最適化
@@ -993,15 +307,22 @@ coverage:
         - 009_optimizer/optimizer.md#アクセス方法の選択
         - 009_optimizer/optimizer.md#コストモデル
         - 009_optimizer/optimizer.md#条件の分離
-      # The drawings of the sections `by` names show these items; the reasons below them are the notes of the
-      # flowcharts of a table added, of the formulas and of the conditions of a step, and of the main flow.
       read:
         - 1 つのテーブルだけの SELECT も結合として扱い
         - 結合順序は、貪欲法に深さ制限つきの全探索と打ち切りを組み合わせて探す
         - アクセス方法と結合順序はコストの見積もりで比べる
+        - 等値検索のコストに上限を置くので
+        - 条件を、関係するテーブルがそろう最初の段で評価する
+        - 定数テーブルは実行の前に読み
+      support:
+        - 恒久的な変換はプリペアで 1 回だけ行い
+        - 同じステートメントを繰り返し実行するとき
+        - テーブル数が増えると順列の数は階乗で増える
+        - 候補を行数の昇順に並べてから探すので
+        - ページ読み取りのコストをメモリ上とディスク上で分けるので
+        - 行を早く絞り
+        - 1 行に決まるテーブルを結合順序の探索から外し
+    # The rows of the internal temporary tables and of the settings of the optimizer in the table of support tell the
+    # items.
     009_optimizer/optimizer.md#MineSQL の設計の要点:
-      by:
-        - 009_optimizer/optimizer.md#ORDER BY と LIMIT
-      # The notes of the flowchart of ORDER BY show the items and the decision the first one pairs with.
-      trim:
-        - 最適化の設定 (探索の深さ
+      support: true

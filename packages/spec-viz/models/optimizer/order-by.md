@@ -2,7 +2,6 @@
 from:
   - 009_optimizer/optimizer.md#ORDER BY と LIMIT
   - 009_optimizer/optimizer.md#最適化のスイッチ
-  - 009_optimizer/optimizer.md#MineSQL の設計の要点
 ---
 
 ```mermaid

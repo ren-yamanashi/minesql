@@ -1,0 +1,258 @@
+purpose: コストモデルは、コストの定数と、アクセス方法ごとのコストの式
+classes:
+  optimizer/cost-model.md:
+    title: コストモデルが持つもの
+    elements:
+      コストモデル: server.session.optimizer.cm
+    described: {}
+flows:
+  optimizer/cost-formulas.md: "コストの式のつながり: ページ読み取りのコストから"
+  optimizer/cost-compare.md: "コストの式のつながり: 走査と等値検索の比較まで"
+  optimizer/page-read.md: ページ読み取りのコスト
+  optimizer/full-scan-cost.md: 全件走査のコスト
+  optimizer/covering-cost.md: カバリングインデックスで読むコスト
+  optimizer/fetch-cost.md: 行を引く読み取りのコスト
+  optimizer/range-cost.md: 範囲走査のコスト
+  optimizer/lookup-cap.md: 等値検索のコストの上限
+  optimizer/lookup-cost.md: 等値検索の読み取りのコスト
+  optimizer/scan-cost.md: 走査のコスト (結合の段)
+  optimizer/accumulate.md: 部分計画のコストと行数の累積
+  optimizer/filter-stages.md: フィルタ率を計算する段
+  optimizer/filter-order.md: 段のフィルタ率を数える順
+  optimizer/equality-filter.md: 等値のフィルタ率の決め方
+  optimizer/fanout-off.md: フィルタ率の計算が off のときの、走査で残る行数
+matrices:
+  optimizer/cost-constants.md:
+    title: コストの定数
+    groups: {}
+    values: {}
+    marks: {}
+  optimizer/predicate-filter.md:
+    title: 述語ごとのフィルタ率
+    groups: {}
+    values: {}
+    marks: {}
+notes:
+  optimizer/cost-formulas.md:
+    - 上限は、インデックス検索が全件走査より
+    - 以下の式は MySQL と MineSQL で同じ
+  optimizer/page-read.md:
+    - "n: 読むページ数"
+    - "r: テーブルのページがバッファプール上にある割合"
+    - テーブルの割合は、クラスタ化インデックスの割合
+    - インデックスのページを読むときは
+    - 例 @1
+    - "仮定: r = 0.4"
+    - "計算: `P(1) = 1 × 0.4"
+  optimizer/full-scan-cost.md:
+    - 例 @2
+    - "仮定: 100 ページ"
+    - "計算: `100 × 1.0 = 100`"
+  optimizer/covering-cost.md:
+    - 長さはバイト数
+    - ページが半分埋まっているとみなして
+    - 読むページ数は小数のまま使う
+    - 例 @3
+    - "仮定: キーの長さ 4"
+    - "計算: `1 ページのキーの数 = floor(16384 / 2 / 8)"
+    - "`読むページ数 = (5000"
+    - コストは `5.8771`
+  optimizer/fetch-cost.md:
+    - 1 行ごとにクラスタ化インデックスを 1 ページ引くとみなす
+    - 行数の上限は `2 × 葉のページ数
+    - 例 (主キー以外) @1
+    - "仮定: 1 区間、500 行、`P(1) = 1.0` @1"
+    - "計算: `(1 + 500) × 1.0 = 501`"
+  optimizer/range-cost.md:
+    - "行数: 区間ごとの行数の見積もりの和"
+    - 0.01 は区間を作るコストとして足す定数
+    - 例 (主キー以外) @2
+    - "仮定: 1 区間、500 行、`P(1) = 1.0` @2"
+    - "計算: `501 + 500 × 0.1"
+    - 例 (主キー)
+    - "仮定: 1 区間、500 行、クラスタ化インデックス 100 ページ"
+    - "仮定: レコードの最小の長さ 10 バイト"
+    - "計算: `行数の上限 ="
+    - "`T = 1 + 500 / 294912"
+    - 合計は `1.16954
+  optimizer/lookup-cap.md:
+    - 例 @7
+    - "仮定: 10000 行、全件走査のコスト 100"
+    - "計算: `max(min(1000, 300), 2) = 300`"
+  optimizer/lookup-cost.md:
+    - 例 @8
+    - "仮定: 非一意のセカンダリインデックス"
+    - "計算: `1 × min(50, 300) = 50`"
+    - "`一意キーの等値検索の読み取りのコスト ="
+    - "値の組み合わせの数: 等値検索が参照するテーブルの値"
+    - 参照するテーブルの段の行数とフィルタ率だけを掛ける
+    - 1 回あたりの行数は 1
+  optimizer/cost-compare.md:
+    - "`走査の合計 ="
+    - "`等値検索の合計 ="
+    - オプティマイザは、合計の小さい方を選ぶ
+    - 例 @9
+    - "仮定: 部分計画の行数 1、"
+    - "計算: `等値検索の合計 = 50"
+  optimizer/scan-cost.md:
+    - "1 行の長さ: 部分計画の各テーブルで"
+    - 結合バッファの大きさの既定は 262144 バイト
+    - 範囲走査は、結合バッファを使っても
+    - 例 @10
+    - "仮定: 部分計画の行数 1000"
+    - "計算: `バッファの数 = 1 + 20"
+    - "`1.0763 × (100 + 0) = 107.63`"
+  optimizer/accumulate.md:
+    - 行の評価のコストは、フィルタ率を掛ける前の行数で数える
+    - 例 @11
+    - "仮定: users (100 ページ"
+    - "users: `100 + 0.1"
+    - "orders: 値の組み合わせの数"
+  optimizer/predicate-filter.md:
+    - "`既定(p) = max"
+    - 述語ごとの値は次のとおり
+    - 下限は `1 / テーブルの行数`
+    - 例 @12
+    - "等値と不等号の AND:"
+    - 統計のある等値 (10000 行
+    - "等値 OR 不等号:"
+  optimizer/filter-stages.md:
+    - 1 つのテーブルだけの SELECT は、ORDER BY と LIMIT の両方がなければ
+  optimizer/equality-filter.md:
+    - 等しい値の伝播に入らないので
+    - "`!=`、不等号、`BETWEEN`、`IN`、`NOT IN` は"
+    - インデックスの統計は、これらの述語に使わない
+    - "`IN` と `NOT IN` は、ヒストグラムを使うときは上限 0.5 を当てない"
+compare:
+  009_optimizer/optimizer.md#コストモデル:
+    rows:
+      - left:
+          - item: ページ読み取りのコストは、読むページ数を
+          - item: 全件走査のコストは、クラスタ化
+          - item: 範囲走査のコストは、区間の数と
+          - item: カバリングインデックスで読むときは
+          - item: 等値検索のコストは、行数分の
+          - item: 結合全体のコストは
+          - item: 条件のフィルタ率は、インデックスで絞れない
+          - item: 定数テーブルは、部分計画で
+        right:
+          - item: コストの定数は固定値で
+          - item: 一時テーブルの定数は
+# The constants, the formulas in the order of their headings with the steps of the filter under its heading, and the
+# rules no drawing shows after them.
+order:
+  009_optimizer/optimizer.md#コストモデル:
+    - optimizer/cost-constants.md
+    - optimizer/cost-formulas.md
+    - optimizer/page-read.md
+    - optimizer/full-scan-cost.md
+    - optimizer/covering-cost.md
+    - optimizer/fetch-cost.md
+    - optimizer/range-cost.md
+    - optimizer/lookup-cap.md
+    - optimizer/lookup-cost.md
+    - optimizer/cost-compare.md
+    - optimizer/scan-cost.md
+    - optimizer/accumulate.md
+    - optimizer/predicate-filter.md
+    - optimizer/filter-stages.md
+    - optimizer/filter-order.md
+    - 009_optimizer/optimizer.md#コストモデル compare
+coverage:
+  sections:
+    009_optimizer/optimizer.md#コストモデル:
+      models:
+        - optimizer/cost-model.md
+        - optimizer/cost-formulas.md
+        - optimizer/cost-compare.md
+        - optimizer/range-rows.md
+        - optimizer/filter-stages.md
+        - optimizer/filter-order.md
+        - optimizer/cost-constants.md
+        - optimizer/page-read.md
+        - optimizer/full-scan-cost.md
+        - optimizer/covering-cost.md
+        - optimizer/fetch-cost.md
+        - optimizer/range-cost.md
+        - optimizer/lookup-cap.md
+        - optimizer/lookup-cost.md
+        - optimizer/scan-cost.md
+        - optimizer/accumulate.md
+        - optimizer/predicate-filter.md
+      # The table of the constants, the flowcharts of the rows of a range, of the steps that compute a filter and of the
+      # order the conditions are counted in, and the flowcharts of the formulas show these items: the boxes of the
+      # flowcharts of how the formulas use one another are named after the headings of the formulas. The columns laid
+      # side by side are titled after the items that head them.
+      read:
+        - MySQL での仕様
+        - サーバー側のコストの定数は次のとおり
+        - 行の評価 0.1、キーの比較 0.05
+        - メモリ上の一時テーブルは、作成 1.0
+        - ディスク上の一時テーブルは、作成 20.0
+        - ストレージエンジン側のコストの定数は
+        - MineSQL 特有の仕様
+        - ページ読み取りのコスト
+        - "`P(n) = n × r × 0.25"
+        - 全件走査のコスト
+        - "`全件走査のコスト = "
+        - カバリングインデックスで読むコスト
+        - "`1 ページのキーの数 = floor"
+        - "`読むページ数 = (行数"
+        - "`カバリングインデックスで読むコスト ="
+        - 行を引く読み取りのコスト
+        - "`行を引く読み取りのコスト ="
+        - インデックスが主キー以外なら
+        - インデックスが主キーなら次のとおり
+        - "行数が 2 以下:"
+        - "行数が行数の上限を超える:"
+        - "それ以外: `T = 区間の数"
+        - 範囲走査のコスト
+        - "`範囲走査のコスト ="
+        - "読み取りのコスト: カバリングインデックスなら"
+        - 等値検索のコストの上限
+        - "`上限 = max(min(P(テーブルの行数 / 10)"
+        - 等値検索の読み取りのコスト
+        - 1 回あたりの行数 m は
+        - 1 回あたりのコストは、インデックスの種類で決める
+        - "カバリングインデックス: 1 区間、m 行の"
+        - "クラスタ化インデックス: 1 区間、m 行の"
+        - "それ以外: `min(Pi(m), 上限)`"
+        - "`等値検索の読み取りのコスト ="
+        - 一意キーの等値検索の読み取りのコスト
+        - 走査と等値検索の比較
+        - 走査のコスト (結合の段)
+        - "走査で残る行数: `テーブルの行数"
+        - "範囲走査: `部分計画の行数"
+        - "全件走査で結合バッファなし:"
+        - "全件走査で結合バッファあり:"
+        - "`バッファの数 = 1 + 1 行の長さ"
+        - 部分計画のコストと行数の累積
+        - "`行数 = 前の段の行数"
+        - "`コスト = 前の段のコスト"
+        - 最後に `行数 = 行数 × フィルタ率`
+        - 条件のフィルタ率
+        - "等値: インデックスの先頭のカラムなら"
+        - "`!=`: `1 − 既定(0.1)`"
+        - "`<` / `<=` / `>` / `>=`:"
+        - "`BETWEEN`: `既定(0.1111)`"
+        - "n 個の `IN`:"
+        - "AND: 積、OR:"
+        - オプティマイザは、次のどれかに当たる段でだけフィルタ率を計算し
+        - 結合バッファを使う段
+        - 最後の段でない段
+        - ORDER BY と LIMIT がある SELECT の段
+        - 区間ごとの行数は次のとおり
+        - "一意キーの全カラムの等値の区間: 1"
+        - "等値の区間の数が上限 (既定 200) 以上:"
+        - "それ以外: ストレージエンジンが返す区間の行数の見積もり"
+        - 段のフィルタ率は、次の順に条件を数えて掛け合わせる
+        - アクセス方法に使ったカラムの条件は数えない
+        - 範囲オプティマイザが行数を見積もった、アクセス方法に使わなかったインデックスの
+        - そのインデックスの読む区間のカラムの条件を
+        - 1 と 2 ですでに数えたカラムを含むインデックスは飛ばす
+        - 残りの条件は、述語ごとの値で数える
+      support:
+        - 定数は mysql スキーマのシステムテーブルで変えられる
+      trim:
+        - コストの定数は固定値で
+        - 一時テーブルの定数は

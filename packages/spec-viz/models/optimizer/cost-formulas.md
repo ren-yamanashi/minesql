@@ -1,7 +1,6 @@
 ---
 from:
   - 009_optimizer/optimizer.md#コストモデル
-  - 009_optimizer/optimizer.md#MySQL の設計の要点
 at: 以下の式は MySQL と MineSQL で同じ
 ---
 

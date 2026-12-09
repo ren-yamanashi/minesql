@@ -1,7 +1,6 @@
 ---
 from:
   - 009_optimizer/optimizer.md#条件の分離
-  - 009_optimizer/optimizer.md#MySQL の設計の要点
 ---
 
 ```mermaid

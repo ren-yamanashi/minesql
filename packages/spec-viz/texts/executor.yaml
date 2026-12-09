@@ -33,7 +33,6 @@ flows:
   executor/skip-scan.md: スキップスキャン
   executor/dynamic-range.md: 行ごとの範囲の再選択
   executor/sort-union.md: "インデックスマージ: ソートして和"
-  executor/icp-push.md: "インデックスコンディションプッシュダウン: 渡す条件の作り方"
   executor/icp-check.md: "インデックスコンディションプッシュダウン: ストレージエンジンでの判定"
   executor/mrr.md: Multi-Range Read
   executor/range-scan.md: 範囲走査 (昇順)
