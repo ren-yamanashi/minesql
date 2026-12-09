@@ -22,12 +22,9 @@ coverage:
       models:
         - dictionary/objects.md
         - dictionary/fk-children.md
-      # The class diagram shows the object, the kinds at the top, the parts a table holds and the objects referring to
-      # each other by id; the sequence diagram of dictionary/fk-children.md the foreign keys referring to a table, read
-      # when needed.
+      # The class diagram shows the object, the kinds at the top and the parts a table holds; the sequence diagram of
+      # dictionary/fk-children.md the foreign keys referring to a table, read when needed.
       read:
         - ディクショナリテーブルの行から組み立てた、定義 1 つ分
-        - オブジェクト同士は id で参照し合い
-        - カラムの統計は、テーブルのオブジェクトに含めず
       trim:
         - 最上位のオブジェクトはスキーマ、テーブル、カラムの統計

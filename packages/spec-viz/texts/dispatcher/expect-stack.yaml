@@ -16,15 +16,14 @@ scenarios:
   dispatcher/expect-stack.md: Expect ブロックの入れ子
 sequences:
   protocol/reference/expect-block.md: Expect ブロックの中でメッセージが失敗したとき
-# The item nested two levels deep comes first, so that it is not drawn under the items before it; what an Expect block
-# is and what it is for follow it.
 notes:
-  dispatcher/expect-stack.md:
-    - 内側のブロックは既定で
+  dispatcher/expect-blocks.md:
     - Expect ブロックは、クライアントが
     - 目的
     - パイプラインで送った
     - これにより
+  dispatcher/expect-stack.md:
+    - 内側のブロックは既定で
 coverage:
   sections:
     003_dispatcher/command_dispatcher.md#Expect ブロック:

@@ -8,20 +8,12 @@ classes:
     elements:
       ディクショナリクライアント: server.dict.dc
       ディクショナリオブジェクト: server.dict.o
-    described:
-      ディクショナリクライアント: 006_dictionary/data_dictionary.md#構成要素
-    # The items of 構成要素 the diagram of the parts and the class's attribute show, left out of the description of
-    # ディクショナリクライアント.
-    read:
-      - "ディクショナリテーブル: 定義を行として持つテーブル"
-      - "ディクショナリオブジェクト: ディクショナリテーブルの行から"
-      - "オブジェクトキャッシュ: 読み込み済みの"
-      - "ディクショナリクライアント: 内部セッションが"
-      - 使用中のディクショナリオブジェクト (取得してまだ解放していないもの)
-      - "メタデータロック: テーブルとスキーマの"
+    described: {}
 scenarios:
   dictionary/client-change.md: ディクショナリクライアントと定義の変更
 notes:
+  dictionary/client.md:
+    - 同じ定義を再び要求されたら
   dictionary/client-change.md:
     - 定義を変更するときは、取得した読み取り専用の
     - 書き換えた複製は

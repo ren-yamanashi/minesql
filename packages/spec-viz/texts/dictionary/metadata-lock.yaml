@@ -10,6 +10,12 @@ notes:
 # The items of this section that no drawing shows, under MySQL の仕様 and MineSQL の仕様 side by side.
 compare:
   006_dictionary/data_dictionary.md#メタデータロック: {}
+order:
+  006_dictionary/data_dictionary.md#メタデータロック:
+    - dictionary/metadata-lock-wait.md
+    - dictionary/histogram-lock.md
+    - dictionary/histogram-lock-deadlock.md
+    - 006_dictionary/data_dictionary.md#メタデータロック
 coverage:
   sections:
     006_dictionary/data_dictionary.md#メタデータロック:

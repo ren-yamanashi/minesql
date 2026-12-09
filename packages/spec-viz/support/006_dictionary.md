@@ -77,6 +77,7 @@
 - 5.7 までの定義の置き場: MySQL は 5.7 まで、定義を .frm ファイル、非トランザクショナルな mysql スキーマのテーブル、InnoDB 独自のシステムテーブルの 3 か所に分けて持っていた (出どころ: docs/specification/006_dictionary/data_dictionary.md:484)
 - .frm ファイルの書き込み: トランザクションに含められないので、DDL の途中でサーバーが止まると 3 か所の内容が食い違った (出どころ: docs/specification/006_dictionary/data_dictionary.md:488)
 - 8.0 の定義の置き場: MySQL は 8.0 で定義を InnoDB のテーブル (ディクショナリテーブル) にまとめ、定義の変更とテーブルの作成・削除を 1 つのトランザクションで確定し、1 つの DDL を原子的にできるようにした (出どころ: docs/specification/006_dictionary/data_dictionary.md:490)
+- SDI の使い道: MySQL は、テーブルスペースファイルに書く定義の写し (SDI) を、ディクショナリを失ったときの復元と、テーブルスペースファイルの持ち込みに使う (出どころ: docs/specification/006_dictionary/data_dictionary.md:495)
 - InnoDB の辞書: InnoDB もメモリ上に自分の辞書 (テーブルとインデックスの構造) を持つ (出どころ: docs/specification/006_dictionary/data_dictionary.md:499)
 - DDL ログへの書き込み: InnoDB は DDL ログへの書き込みをすぐに永続化する (出どころ: docs/specification/006_dictionary/data_dictionary.md:511)
 - DDL とバイナリログ: MySQL は、バイナリログへの書き込みも DDL と同じトランザクションに含める (出どころ: docs/specification/006_dictionary/data_dictionary.md:512)
