@@ -34,38 +34,10 @@ mainFlow:
   id: 007_acl/acl.md#アカウント管理ステートメントと GRANT / REVOKE の実行
   heading: Main flow
   restHeading: Details
-layouts:
-  007_acl/acl.md#1:
-    title: 認証文字列 (反復回数が 5000 回のとき)
-    fields:
-      プラグインの印: "`$A$`"
-      反復回数: 反復回数 ÷ 1000 を、大文字の 16 進数 3 桁で書いたもの (5000 回なら `005`)
-      区切り: "`$`"
-      salt: 0x01〜0x7F のバイトのうち `$` (0x24) 以外
-      ダイジェスト: salt とパスワードから計算した値を、64 種類の文字で書いたもの
 flows:
   007_acl/acl.md#アカウント管理ステートメントと GRANT / REVOKE の実行: アカウント管理ステートメントと GRANT / REVOKE の実行
-  acl/auth-string-generation.md: 認証文字列を作る
-  acl/salt.md: salt の 1 バイトの作り方 (20 バイトの 1 バイトずつに行う)
-  acl/sha-digest.md: ダイジェストの計算
-  acl/prepare-check.md: 権限の検査 (プリペアの入口)
-  acl/initial-account.md: 初期アカウント
-  acl/tables-mysql.md: 権限テーブルと ACL キャッシュ (MySQL)
-  acl/tables-minesql.md: 権限テーブル (MineSQL)
-  acl/statement-path.md: アカウント管理ステートメントの経路 (MySQL)
-  acl/check-stages-mysql.md: 検査の 2 段階 (MySQL)
-  acl/check-stages-minesql.md: 権限の検査 (MineSQL)
-sequences:
-  acl/privilege-copy-mysql.md: 実行ユーザーへの権限の写しと、グローバル権限の変更 (MySQL)
-  acl/privilege-copy-minesql.md: 実行ユーザーへの権限の写しと、グローバル権限の変更 (MineSQL)
-  acl/notify-mysql.md: 資格情報の変更の通知 (MySQL)
-  acl/notify-minesql.md: 資格情報の変更の通知 (MineSQL)
 links:
-  acl/account-row.md: アカウントの行 (MySQL と MineSQL)
   acl/flow-errors.md: 分岐ごとのエラーの番号
-trees:
-  acl/out-of-scope.md:
-    title: 担わないこと
 classes:
   acl/components.md:
     title: 構成要素の関連
@@ -75,107 +47,37 @@ classes:
       グローバル権限: server.acl.u
       権限の検査の規則: server.acl.r
     described: {}
-choices:
-  007_acl/acl.md#アカウント:
-    title: minesql.user のカラム
-    inputs:
-      - カラム
-    intro: "`minesql.user` が持つカラムは"
-  007_acl/acl.md#認証文字列:
-    title: 認証文字列の形式 (反復回数が 5000 回のとき。70 バイト)
-    inputs:
-      - 欄
-  007_acl/acl.md#権限の検査の規則:
-    title: ステートメントと必要なグローバル権限
-    inputs:
-      - ステートメント
-    intro: 種別ごとに必要な権限は
-  007_acl/acl.md#権限の検査の規則 2:
-    title: 権限不足のエラー
-    inputs:
-      - ステートメント
-    intro: 権限不足のエラーは
-bands:
-  acl/digest-loop.md: 繰り返しの x の中身 (i = 0〜9)
-  acl/digest-table.md: 43 文字にする文字の表
-  acl/digest-text.md: 最後の C を 43 文字にする組
-  acl/example.md: 例の認証文字列
-  acl/initial-password.md: 初期アカウントのパスワード
 notes:
+  # The items of MineSQL's notification of the change of credentials come last, below the step that deletes the entry
+  # of the cache, under their title so that they are not nested in the items before them.
   007_acl/acl.md#アカウント管理ステートメントと GRANT / REVOKE の実行:
     - プリペアの入口で権限の検査を通ったあと
     - "例: `CREATE USER 'u'@'%'`"
     - "例: `REVOKE SELECT"
     - どの種別も
     - 内部セッションの暗黙のコミットで
-  007_acl/acl.md#アカウント:
-    - カラム名と値は
-    - 権限のカラムは、権限を持てば
-    - MineSQL は `char`
-    - 権限のカラムは `'N'` か
-    - "`authentication_string` の長さは"
-    - "`Host` と `User` の値の比較には"
-    - MineSQL は `root` と
-  007_acl/acl.md#権限の検査の規則 2:
-    - 番号、SQLSTATE、メッセージの書式は
-    - "例: 権限のないアカウント"
-    - "`192.168.0.5` は"
-    - "例: 同じアカウントが"
-  acl/out-of-scope.md:
-    - TLS 接続そのものは持ち
-  acl/account-row.md:
-    - "`mysql.user` は、ホストと名前の組"
-    - 権限テーブル (`mysql.user` のほか
-  acl/privilege-copy-mysql.md:
-    - "`GRANT` は、与える権限を自分が"
-  acl/privilege-copy-minesql.md:
-    - "`ALL [PRIVILEGES]` は"
-  acl/auth-string-generation.md:
-    - MySQL での仕様
-    - ダイジェストの反復回数は既定で
-    - アカウントの作成とパスワードの変更のときに
     - MineSQL 特有の仕様
-    - 反復回数は 5000 回に固定し
-  acl/example.md:
-    - 照合では
-  acl/salt.md:
-    - 0x00 と `$` を除くのは
-  # The two items nested under the steps come first, so that they are not nested under the symbols.
-  acl/sha-digest.md:
-    - X は、p を下位のビットから
-    - A[0] は
-    - SHA-256 を繰り返す計算で
-    - 記号
-    - "P: パスワードのバイト列"
-    - "S: salt の 20 バイト"
-    - "R: 反復回数"
-    - "H(x):"
-    - "rep(D, n):"
-    - salt は 20 バイト全部
-  acl/digest-text.md:
-    - C のバイトを 3 つずつ組にし
-    - w の下位から 6 ビットずつ
-  acl/notify-minesql.md:
     - 監査の枠組みは持たず
     - ACL と認証が同じプログラム
     - "`minesql.user` を直接"
-  # The sentence of the log comes first, so that it is not nested under the name and the host.
-  acl/initial-account.md:
-    - MySQL がログに出す文は
-    - MineSQL は同じ文で
-    - 名前は `root`、ホストは
-    - パスワードの期限を持たないので
-  # The design point of MySQL's authentication string stands below MySQL's path that generates the string, so that it
-  # is not read as a rule beside the items of MineSQL's own specification.
-  acl/statement-path.md:
-    - "`CREATE USER` から `DROP USER` まで"
-    - 既定で 5000 回のダイジェストの反復
-  acl/check-stages-minesql.md:
-    - グローバル権限しか持たない MineSQL では
+notesFrom:
+  007_acl/acl.md#アカウント管理ステートメントと GRANT / REVOKE の実行:
+    - 007_acl/acl.md#資格情報の変更の通知
 children:
-  reference/acl-spec:
-    document: reference/acl_spec.md
-    title: ACL の詳細仕様 (MySQL との対応)
+  account:
+    sections:
+      - 007_acl/acl.md#アカウント
+      - 007_acl/acl.md#認証文字列
+      - 007_acl/acl.md#グローバル権限
+      - 007_acl/acl.md#初期アカウント
+    element: server.acl.u
+    title: アカウント
+  privilege-rules:
+    sections:
+      - 007_acl/acl.md#権限の検査の規則
+      - 007_acl/acl.md#権限の検査 (プリペアの入口)
+    element: server.acl.r
+    title: 権限の検査の規則
 coverage:
   finished:
     - 007_acl/acl.md
@@ -187,7 +89,6 @@ coverage:
         - 007_acl/acl.md#初期アカウント
         - 007_acl/acl.md#アカウント管理ステートメントと GRANT / REVOKE の実行
         - 007_acl/acl.md#権限の検査の規則
-        - 007_acl/acl.md#資格情報の変更の通知
       # The items the sections `by` names show.
       read:
         - アカウントのテーブル
@@ -196,17 +97,7 @@ coverage:
         - 権限の検査の規則
         - 資格情報の変更の通知
     007_acl/acl.md#担わないこと:
-      models:
-        - acl/out-of-scope.md
-        - acl/tables-minesql.md
-      # The nodes of the tree are the items; the flowchart of the tables of MineSQL shows that the table is searched instead of a cache.
-      read:
-        - スキーマ単位・テーブル単位・カラム単位の権限
-        - アカウントごとの設定
-        - パスワードの期限とポリシー
-        - 接続に TLS や証明書を必須にする指定
-        - 資源制限
-        - ACL キャッシュ
+      support: true
     007_acl/acl.md#構成要素:
       drawn:
         - acl
@@ -219,105 +110,6 @@ coverage:
         - グローバル権限
         - 権限の検査の規則
         - 構成要素を使う側は
-    007_acl/acl.md#アカウント:
-      drawn:
-        - 007_acl/acl.md#アカウント
-      models:
-        - acl/components.md
-        - acl/account-row.md
-      # The two sides of the drawing of links show the rows of MySQL and of MineSQL; a pale item is one MineSQL does not have.
-      read:
-        - MySQL での仕様
-        - 行には、認証プラグイン名
-        - アカウントごとの設定 (パスワードの期限
-        - MineSQL 特有の仕様
-        - 1 行が持つのは
-        - 権限テーブルは `minesql.user` の 1 つだけ
-        - minesql.user のカラム
-        - 主キーは
-      support:
-        - 認証プラグイン名は持たない
-        - アカウントごとの設定のカラムは持たない
-        - "`mysql.user` は `User` を"
-      trim:
-        - ホストの値は `%` だけを認める
-    007_acl/acl.md#認証文字列:
-      drawn:
-        - 007_acl/acl.md#認証文字列
-      models:
-        - acl/auth-string-generation.md
-        - acl/salt.md
-        - acl/sha-digest.md
-        - acl/digest-loop.md
-        - acl/digest-table.md
-        - acl/digest-text.md
-        - acl/example.md
-      read:
-        - "`caching_sha2_password` の認証文字列は"
-        - プラグインの印
-        - ダイジェストの反復回数
-        - 20 バイトの salt
-        - salt とパスワードから反復して
-        - 認証文字列の形式
-        - 反復回数が 5000 回のとき
-        - パスワードが空なら
-        - パスワードの長さの上限は
-        - salt の作り方
-        - 乱数で 20 バイトを作り
-        - 最上位のビットを 0 にする
-        - 結果が 0x00 か
-        - ダイジェストの計算
-        - 手順
-        - B = H(P + S + P)
-        - A = H(P + S
-        - DP = H(
-        - DS = H(
-        - C = A とし
-        - 最後の C (32 バイト)
-        - 43 文字にする方法
-        - 文字の表は
-        - 組 (b2, b1, b0) と文字数は
-        - (C[0], C[10], C[20])
-        - (C[15], C[25], C[5])
-        - (0, C[31], C[30])
-        - 合計は
-        - 例
-        - 計算の結果
-        - ダイジェストは
-        - 認証文字列は
-    007_acl/acl.md#グローバル権限:
-      models:
-        - acl/components.md
-        - acl/account-row.md
-        - acl/privilege-copy-mysql.md
-        - acl/privilege-copy-minesql.md
-      # The drawing of links shows where the privileges are kept; the sequence diagrams show when they are copied.
-      read:
-        - MySQL での仕様
-        - グローバル権限は `mysql.user` の行の
-        - 認証の成功時にアカウントの権限を実行ユーザーに写し
-        - そのため、グローバル権限の変更は
-        - MineSQL 特有の仕様
-        - 権限は `SELECT`
-        - 認証の成功時に、照合で読んだ
-        - "`GRANT` / `REVOKE` の効果は"
-    007_acl/acl.md#権限の検査の規則:
-      drawn:
-        - 007_acl/acl.md#権限の検査の規則
-        - 007_acl/acl.md#権限の検査の規則 2
-      models:
-        - acl/prepare-check.md
-        - acl/check-stages-mysql.md
-      # The flowcharts of the check show the rules of MySQL and of MineSQL.
-      read:
-        - MySQL での仕様
-        - 名前解決の前に、ステートメントの種別ごとに
-        - 名前解決の後に、テーブルとカラムの単位で
-        - MineSQL 特有の仕様
-        - 検査はプリペアの入口で 1 回だけ
-        - 実行ユーザーのグローバル権限に必要な権限が
-      trim:
-        - 権限不足のエラーは
     007_acl/acl.md#アカウント管理ステートメントと GRANT / REVOKE の実行:
       drawn:
         - 007_acl/acl.md#アカウント管理ステートメントと GRANT / REVOKE の実行
@@ -334,51 +126,30 @@ coverage:
         - ホストが `%` でない
       support:
         - MySQL はホストに名前やパターンを
+    # The main flow draws the deletion of the entry in its last step, with the items of MineSQL in its notes.
     007_acl/acl.md#資格情報の変更の通知:
-      models:
-        - acl/notify-mysql.md
-        - acl/notify-minesql.md
-      read:
+      by:
+        - 007_acl/acl.md#アカウント管理ステートメントと GRANT / REVOKE の実行
+      support:
         - MySQL での仕様
         - サーバー本体は
         - X Plugin はこの通知を受けて
-        - MineSQL 特有の仕様
-    007_acl/acl.md#権限の検査 (プリペアの入口):
-      models:
-        - acl/prepare-check.md
-      read:
-        - プリペアは SQL コマンドの種別から
-        - 1 つでも欠けていれば
-        - "`ALTER USER` は、対象が実行ユーザー自身なら"
-    007_acl/acl.md#初期アカウント:
-      models:
-        - acl/initial-account.md
-        - acl/initial-password.md
-      read:
-        - 初回の起動で
-        - パスワードはサーバーが乱数で生成し
-        - 4 種類の全てを 1 文字以上含むように
-        - 残り 4 文字の位置で
-        - 残り 3 文字の位置で
-        - 残り 2 文字の位置で
-        - 最後の位置で
-        - "`CREATE USER 'root'@'%' IDENTIFIED"
-        - 2 回目以降の起動では
-      trim:
-        - 長さは 12 文字で
+    # The design of MySQL is told by the tables of support, and the rule MineSQL follows by the section `by` names.
     007_acl/acl.md#権限テーブルと ACL キャッシュ:
-      models:
-        - acl/tables-mysql.md
-        - acl/tables-minesql.md
+      by:
+        - 007_acl/acl.md#アカウント管理ステートメントと GRANT / REVOKE の実行
       read:
+        - MineSQL は ACL キャッシュを持たないので
+      support:
         - アカウントと権限は権限テーブル
         - アカウント管理ステートメントと `GRANT` / `REVOKE` は
         - テーブルを直接変更したときは
-        - MineSQL は ACL キャッシュを持たないので
     007_acl/acl.md#アカウント管理ステートメントの経路:
-      models:
-        - acl/statement-path.md
+      by:
+        - 007_acl/acl.md#初期アカウント
       read:
+        - "`CREATE USER` から `DROP USER` まで"
+      support:
         - 次の順に進む
         - 権限テーブルを開く
         - ACL キャッシュを排他する
@@ -388,12 +159,12 @@ coverage:
         - ストレージエンジンと監査に通知する
         - コミットする
     007_acl/acl.md#検査の 2 段階:
-      models:
-        - acl/check-stages-mysql.md
-        - acl/check-stages-minesql.md
+      by:
+        - 007_acl/acl.md#権限の検査の規則
       read:
+        - グローバル権限しか持たない MineSQL では
+      support:
         - 名前解決の前に、種別ごとに
         - 名前解決の後に、テーブルとカラムの単位で足りているか
     007_acl/acl.md#caching_sha2_password の認証文字列:
-      models:
-        - acl/statement-path.md
+      support: true

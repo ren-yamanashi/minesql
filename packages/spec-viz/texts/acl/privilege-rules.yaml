@@ -1,0 +1,53 @@
+purpose: 権限の検査の規則は、ステートメントの種別と必要なグローバル権限の対応表
+classes:
+  acl/privilege-rules.md:
+    title: 権限の検査の規則が持つもの
+    elements:
+      権限の検査の規則: server.acl.r
+    described: {}
+choices:
+  007_acl/acl.md#権限の検査の規則:
+    title: ステートメントと必要なグローバル権限
+    inputs:
+      - ステートメント
+    intro: 種別ごとに必要な権限は
+  007_acl/acl.md#権限の検査の規則 2:
+    title: 権限不足のエラー
+    inputs:
+      - ステートメント
+    intro: 権限不足のエラーは
+flows:
+  acl/prepare-check.md: 権限の検査 (プリペアの入口)
+notes:
+  007_acl/acl.md#権限の検査の規則 2:
+    - 番号、SQLSTATE、メッセージの書式は
+    - "例: 権限のないアカウント"
+    - "`192.168.0.5` は"
+    - "例: 同じアカウントが"
+coverage:
+  sections:
+    007_acl/acl.md#権限の検査の規則:
+      drawn:
+        - 007_acl/acl.md#権限の検査の規則
+        - 007_acl/acl.md#権限の検査の規則 2
+      models:
+        - acl/privilege-rules.md
+        - acl/prepare-check.md
+      # The flowchart of the check shows the rule of MineSQL; the table of support tells the two stages of MySQL.
+      read:
+        - MineSQL 特有の仕様
+        - 検査はプリペアの入口で 1 回だけ
+        - 実行ユーザーのグローバル権限に必要な権限が
+      support:
+        - MySQL での仕様
+        - 名前解決の前に、ステートメントの種別ごとに
+        - 名前解決の後に、テーブルとカラムの単位で
+      trim:
+        - 権限不足のエラーは
+    007_acl/acl.md#権限の検査 (プリペアの入口):
+      models:
+        - acl/prepare-check.md
+      read:
+        - プリペアは SQL コマンドの種別から
+        - 1 つでも欠けていれば
+        - "`ALTER USER` は、対象が実行ユーザー自身なら"

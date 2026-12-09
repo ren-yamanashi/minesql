@@ -1,4 +1,7 @@
 purpose: アカウント照合ハンドラは、資格情報をアカウント情報と比べ、結果を返す
+# The box of the authentication on the diagram of ACL opens this page.
+openedBy:
+  acl: ext_a
 # The decomposition of an authentication string, drawn as the page of ACL draws its table, at the value it compares.
 bands:
   007_acl/acl.md#1:

@@ -1,0 +1,191 @@
+purpose: アカウントは、minesql.user の 1 行で、ホストと名前で識別し、認証文字列とグローバル権限を持つ
+classes:
+  acl/account.md:
+    title: アカウントが持つもの
+    elements:
+      アカウント: server.acl.u
+      認証文字列: server.acl.u
+      グローバル権限: server.acl.u
+    described: {}
+links:
+  acl/account-row.md: アカウントの行 (MySQL と MineSQL)
+choices:
+  007_acl/acl.md#アカウント:
+    title: minesql.user のカラム
+    inputs:
+      - カラム
+    intro: "`minesql.user` が持つカラムは"
+flows:
+  acl/auth-string-generation.md: 認証文字列を作る
+  acl/salt.md: salt の 1 バイトの作り方 (20 バイトの 1 バイトずつに行う)
+  acl/sha-digest.md: ダイジェストの計算
+  acl/initial-account.md: 初期アカウント
+sequences:
+  acl/privilege-copy-minesql.md: 実行ユーザーへの権限の写しと、グローバル権限の変更 (MineSQL)
+bands:
+  acl/digest-loop.md: 繰り返しの x の中身 (i = 0〜9)
+  acl/initial-password.md: 初期アカウントのパスワード
+notes:
+  007_acl/acl.md#アカウント:
+    - カラム名と値は
+    - 権限のカラムは、権限を持てば
+    - MineSQL は `char`
+    - 権限のカラムは `'N'` か
+    - "`authentication_string` の長さは"
+    - "`Host` と `User` の値の比較には"
+    - MineSQL は `root` と
+  acl/account-row.md:
+    - "`mysql.user` は、ホストと名前の組"
+    - 権限テーブル (`mysql.user` のほか
+  # What the authentication string and the global privileges are (the items of the parts) come first, below the first
+  # drawing of each.
+  acl/auth-string-generation.md:
+    - "認証文字列: パスワードから作るハッシュで"
+    - MySQL での仕様
+    - ダイジェストの反復回数は既定で
+    - アカウントの作成とパスワードの変更のときに
+    - MineSQL 特有の仕様
+    - 反復回数は 5000 回に固定し
+    - 照合では
+  acl/privilege-copy-minesql.md:
+    - "グローバル権限: アカウントが持つ権限の集まりで"
+    - "`ALL [PRIVILEGES]` は"
+  acl/salt.md:
+    - 0x00 と `$` を除くのは
+  # The two items nested under the steps come first, so that they are not nested under the symbols.
+  acl/sha-digest.md:
+    - X は、p を下位のビットから
+    - A[0] は
+    - SHA-256 を繰り返す計算で
+    - 記号
+    - "P: パスワードのバイト列"
+    - "S: salt の 20 バイト"
+    - "R: 反復回数"
+    - "H(x):"
+    - "rep(D, n):"
+    - salt は 20 バイト全部
+  # The sentence of the log comes first, so that it is not nested under the name and the host.
+  acl/initial-account.md:
+    - MySQL がログに出す文は
+    - MineSQL は同じ文で
+    - 名前は `root`、ホストは
+    - パスワードの期限を持たないので
+children:
+  auth-string-format:
+    tables:
+      - 007_acl/acl.md#認証文字列
+    drawings:
+      - acl/digest-table.md
+      - acl/digest-text.md
+      - 007_acl/acl.md#認証文字列
+    title: 認証文字列の形式
+    after: acl/auth-string-generation.md
+coverage:
+  sections:
+    007_acl/acl.md#アカウント:
+      drawn:
+        - 007_acl/acl.md#アカウント
+      models:
+        - acl/account.md
+        - acl/account-row.md
+      # The two sides of the drawing of links show the rows of MySQL and of MineSQL; a pale item is one MineSQL does not have.
+      read:
+        - MySQL での仕様
+        - 行には、認証プラグイン名
+        - アカウントごとの設定 (パスワードの期限
+        - MineSQL 特有の仕様
+        - 1 行が持つのは
+        - 権限テーブルは `minesql.user` の 1 つだけ
+        - minesql.user のカラム
+        - 主キーは
+      support:
+        - 認証プラグイン名は持たない
+        - アカウントごとの設定のカラムは持たない
+        - "`mysql.user` は `User` を"
+      trim:
+        - ホストの値は `%` だけを認める
+    007_acl/acl.md#認証文字列:
+      drawn:
+        - 007_acl/acl.md#認証文字列
+      models:
+        - acl/auth-string-generation.md
+        - acl/salt.md
+        - acl/sha-digest.md
+        - acl/digest-loop.md
+        - acl/digest-table.md
+        - acl/digest-text.md
+        - acl/example.md
+      # The page of the format shows the byte table, the example with its assumptions above its band, and how the digest
+      # is written into characters with the notes below the groups of bytes.
+      read:
+        - "`caching_sha2_password` の認証文字列は"
+        - プラグインの印
+        - ダイジェストの反復回数
+        - 20 バイトの salt
+        - salt とパスワードから反復して
+        - 認証文字列の形式
+        - 反復回数が 5000 回のとき
+        - パスワードが空なら
+        - パスワードの長さの上限は
+        - salt の作り方
+        - 乱数で 20 バイトを作り
+        - 最上位のビットを 0 にする
+        - 結果が 0x00 か
+        - ダイジェストの計算
+        - 手順
+        - B = H(P + S + P)
+        - A = H(P + S
+        - DP = H(
+        - DS = H(
+        - C = A とし
+        - 最後の C (32 バイト)
+        - 43 文字にする方法
+        - 文字の表は
+        - C のバイトを 3 つずつ組にし
+        - w の下位から 6 ビットずつ
+        - 組 (b2, b1, b0) と文字数は
+        - (C[0], C[10], C[20])
+        - (C[15], C[25], C[5])
+        - (0, C[31], C[30])
+        - 合計は
+        - 例
+        - 仮定
+        - パスワードは
+        - salt は 16 進数で
+        - 反復回数は 5000 回 @2
+        - 計算の結果
+        - ダイジェストは
+        - 認証文字列は
+    007_acl/acl.md#グローバル権限:
+      models:
+        - acl/account.md
+        - acl/account-row.md
+        - acl/privilege-copy-minesql.md
+      # The drawing of links shows where the privileges are kept, the sequence diagram when they are copied, and the
+      # table of the rules on the page of the rules of the check what GRANT asks for.
+      read:
+        - MySQL での仕様
+        - グローバル権限は `mysql.user` の行の
+        - 認証の成功時にアカウントの権限を実行ユーザーに写し
+        - そのため、グローバル権限の変更は
+        - "`GRANT` は、与える権限を自分が"
+        - MineSQL 特有の仕様
+        - 権限は `SELECT`
+        - 認証の成功時に、照合で読んだ
+        - "`GRANT` / `REVOKE` の効果は"
+    007_acl/acl.md#初期アカウント:
+      models:
+        - acl/initial-account.md
+        - acl/initial-password.md
+      read:
+        - 初回の起動で
+        - パスワードはサーバーが乱数で生成し
+        - 4 種類の全てを 1 文字以上含むように
+        - 残り 4 文字の位置で
+        - 残り 3 文字の位置で
+        - 残り 2 文字の位置で
+        - 最後の位置で
+        - "`CREATE USER 'root'@'%' IDENTIFIED"
+        - 2 回目以降の起動では
+      trim:
+        - 長さは 12 文字で

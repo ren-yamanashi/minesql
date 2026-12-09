@@ -1,4 +1,7 @@
 purpose: SHA256 パスワードキャッシュは、`SHA256_MEMORY` の照合に使う値をアカウントごとに保持する (全ての接続で共有)
+# The box of the cache on the diagram of ACL opens this page.
+openedBy:
+  acl: ext_c2
 states:
   connection/sha256-cache.md:
     title: SHA256 パスワードキャッシュのエントリ
