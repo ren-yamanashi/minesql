@@ -31,8 +31,8 @@ export interface PageDrawings {
    * state's item, the titles of the lists and the events). Of a state's item, the page writes the part after its colon.
    */
   writes: Set<string>;
-  /** The texts any page writes in notes from the other sections its texts' `notesFrom` names (see notedTexts). */
-  noted?: Set<string>;
+  /** The texts any page writes in notes from the sections `notesFrom` names, by the section (see notedTexts). */
+  noted?: Map<string, Set<string>>;
   /** How the page writes a text of the specification (see site/display-words.ts); as it is when left out. */
   shownAs?: (text: string) => string;
 }
@@ -48,11 +48,15 @@ export type SiteDrawings = Pick<PageDrawings, "drawn" | "models" | "writes" | "n
 
 /** The drawings, the models and the written texts of the pages, each page's added to those of the pages before it. */
 export function siteDrawings(pages: PageDrawings[]): SiteDrawings {
+  const noted = new Map<string, Set<string>>();
+  for (const [section, texts] of pages.flatMap((page) => [...(page.noted ?? [])])) {
+    noted.set(section, new Set([...(noted.get(section) ?? []), ...texts]));
+  }
   return {
     drawn: new Map(pages.flatMap((page) => [...page.drawn])),
     models: new Map(pages.flatMap((page) => [...page.models])),
     writes: new Set(pages.flatMap((page) => [...page.writes])),
-    noted: new Set(pages.flatMap((page) => [...(page.noted ?? [])])),
+    noted,
   };
 }
 
@@ -64,27 +68,26 @@ export function findSection(spec: SpecSections, id: string): CoverageSection | u
 
 /**
  * The texts of the parts of the other sections `notesFrom` names for a diagram that the page writes in the notes
- * below it, as the page writes them (`shownAs`): the coverage of any page counts such a part as shown, as the page
- * that names its section may be another.
+ * below it, as the page writes them (`shownAs`), by the section: the coverage of any page counts such a part of that
+ * section as shown, as the page that names the section may be another.
  */
 export function notedTexts(
   page: Pick<SitePage, "flows" | "mainFlow">,
   notesFrom: Record<string, string[]> = {},
   spec: SpecSections,
   shownAs: (text: string) => string = (text) => text,
-): Set<string> {
+): Map<string, Set<string>> {
   const groups = [...(page.flows ?? []), ...(page.mainFlow ? [page.mainFlow.group] : [])];
-  return new Set(
-    Object.entries(notesFrom).flatMap(([id, others]) => {
-      const shown = new Set(groups.flatMap((group) => noteTexts(group.notes?.[id] ?? [])));
-      return others
-        .flatMap((other) => {
-          const section = findSection(spec, other);
-          return section ? sectionParts(section).map((part) => shownAs(part.text)) : [];
-        })
-        .filter((text) => shown.has(text));
-    }),
-  );
+  const noted = new Map<string, Set<string>>();
+  for (const [id, others] of Object.entries(notesFrom)) {
+    const shown = new Set(groups.flatMap((group) => noteTexts(group.notes?.[id] ?? [])));
+    for (const other of others) {
+      const section = findSection(spec, other);
+      const texts = section ? sectionParts(section).map((part) => shownAs(part.text)) : [];
+      noted.set(other, new Set([...(noted.get(other) ?? []), ...texts.filter((text) => shown.has(text))]));
+    }
+  }
+  return noted;
 }
 
 /**

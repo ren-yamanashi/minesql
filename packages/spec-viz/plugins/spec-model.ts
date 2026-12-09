@@ -87,7 +87,10 @@ export async function writeModel(): Promise<SitePage[]> {
   const merged = withFadedPartners(lifted);
   const texted = applyTexts(withChildViews(withJourneys(merged, journeys), children), texts, viewless);
   const topView = (page: string) => children.find((child) => child.id === page)?.view ?? page;
-  const generated = withOpenedBy(withElementViews(texted, children), byPage(texts, "openedBy"), topView);
+  const openers = children.flatMap(({ id, parent, element }) =>
+    element === undefined ? [] : [{ view: topView(parent), element, page: id }],
+  );
+  const generated = withOpenedBy(withElementViews(texted, children), byPage(texts, "openedBy"), topView, openers);
   const models = await readModelDiagrams(modelsDir, [...spec.modules, ...across], relationSlugs());
   const sections = specSections(specRoot);
   const takers = drawingTakers(children, texts);

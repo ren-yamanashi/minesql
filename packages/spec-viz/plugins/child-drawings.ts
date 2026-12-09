@@ -1,4 +1,5 @@
 import type { PageTexts } from "../c4/texts.ts";
+import { mainFlowIds } from "../c4/texts-yaml-views.ts";
 import { unshownDocuments } from "../extract/coverage-sections.ts";
 import type { ModelDiagram } from "../extract/models.ts";
 import { withSubsections } from "../extract/section-lines.ts";
@@ -126,11 +127,13 @@ export function takenDrawings(
 }
 
 /**
- * The page that draws the drawing of its own, among the pages before any takes a drawing (`scopes`): the page that
- * draws a model, or the page that shows the section of another drawing.
+ * The page that draws the drawing of its own before any page takes a drawing (`scopes`): the page that draws a model or
+ * a diagram (as its main flow, a page above draws one of a page below), else the page that shows the drawing's section.
  */
-export function sourceOf(scopes: PageScope[], { section, place }: TakenDrawing): PageScope | undefined {
-  return scopes.find((scope) => (place ? scope.drawsModel(place) : scope.owns(section)));
+export function sourceOf(scopes: PageScope[], { id, section, place }: TakenDrawing): PageScope | undefined {
+  const { id: bare, kind = "flows" } = withoutKind(id);
+  const diagram = ["flows", "sequences", "states"].includes(kind);
+  return scopes.find((one) => (place ? one.drawsModel(place) : diagram ? one.draws(bare, section) : one.owns(section)));
 }
 
 /**
@@ -138,8 +141,9 @@ export function sourceOf(scopes: PageScope[], { section, place }: TakenDrawing):
  * a drawing (`scopes`, see sourceOf): a page that draws no drawings of other pages (one without a scope), a drawing no
  * page draws of its own or the page itself draws, one the page's texts do not name (a drawing of the specification is
  * drawn with its texts; a class diagram of a relation, keyed with its relation in `relationClasses`, with the
- * relation's texts and only on the pages of that relation), one two pages take, one the texts of the page that draws
- * it still name, and a section as written (`prose`), which would be shown by two pages.
+ * relation's texts and only on the pages of that relation), one two pages take (both with one kind, or one of them
+ * with none), one the texts of the page that draws it still name, one a part of a relation's texts draws (but such a
+ * class diagram on a page of its relation), and a section as written (`prose`), which would be shown by two pages.
  */
 export function takenErrors(
   taken: Map<string, TakenDrawing[]>,
@@ -147,19 +151,19 @@ export function takenErrors(
   texts: Record<string, PageTexts>,
   relationClasses: ReadonlyMap<string, string> = new Map(),
 ): string[] {
-  const seen = new Set<string>();
+  const seen = new Map<string, [string, string | undefined][]>();
   return [...taken].flatMap(([page, drawings]) => {
     const scope = scopes.find((one) => one.id === page);
     if (!scope) return [`${page} drawings: the page draws no drawings of other pages`];
     const own = textsDrawings(texts[page]);
     return drawings.flatMap((drawing) => {
       const { id, place } = drawing;
-      const twice = seen.has(id);
-      seen.add(id);
-      const source = sourceOf(scopes, drawing);
-      const relation = relationClasses.get(id);
-      const named = place || own.has(id) || (relation !== undefined && relation === scope.module.slug);
       const { id: bare, kind } = withoutKind(id);
+      const twice = (seen.get(bare) ?? []).some(([by, other]) => other === kind || (by !== page && !(other && kind)));
+      seen.set(bare, [...(seen.get(bare) ?? []), [page, kind]]);
+      const source = sourceOf(scopes, drawing);
+      const ownClass = relationClasses.get(id) === scope.module.slug;
+      const named = place || own.has(id) || ownClass;
       // A section as written is the section itself, which the page that shows it goes on showing.
       const prose = (kind ?? "prose") === "prose" && (texts[page]?.prose ?? []).includes(bare);
       return [
@@ -170,6 +174,7 @@ export function takenErrors(
         ...(source && source.id !== page && textsDrawings(texts[source.id]).has(id)
           ? [`${source.id}: the texts name ${id}, which ${page} draws`]
           : []),
+        ...(source?.held?.has(bare) && !ownClass ? [`${page} drawings: ${id} is drawn by a part of a relation`] : []),
         ...(source && source.id !== page && prose
           ? [`${page} drawings: ${id} shows the section as written, which ${source.id} shows`]
           : []),
@@ -178,14 +183,15 @@ export function takenErrors(
   });
 }
 
-/** The ids of the drawings the texts name, each also with its kind after it (see withoutKind). */
+/** The ids of the drawings the texts name, each also with its kind after it (see withoutKind), and of the main flow. */
 function textsDrawings(texts: PageTexts | undefined): Set<string> {
   const named: [string, string[]][] = [
     ...drawingKeys.map((key): [string, string[]] => [key, Object.keys(texts?.[key] ?? {})]),
     ["prose", texts?.prose ?? []],
     ["tables", Object.values(texts?.tables ?? {}).flat()],
   ];
-  return new Set(named.flatMap(([kind, ids]) => ids.flatMap((id) => [id, `${id} ${kind}`])));
+  const main = texts?.mainFlow ? mainFlowIds(texts.mainFlow) : [];
+  return new Set([...named.flatMap(([kind, ids]) => ids.flatMap((id) => [id, `${id} ${kind}`])), ...main]);
 }
 
 /**

@@ -64,4 +64,20 @@ describe("withOpenedBy", () => {
       ].join("\n"),
     );
   });
+
+  it("throws when a page names the box of an element whose page the box opens by itself", () => {
+    // GIVEN
+    const openers = [{ view: "session", element: "ext_cmd", page: "session/cmd" }];
+
+    // WHEN
+    const run = () => withOpenedBy(model, { "parser/sql-command": { session: "ext_cmd" } }, viewOf, openers);
+
+    // THEN
+    expect(run).toThrow(
+      [
+        "the texts do not match the specification:",
+        "parser/sql-command openedBy session: ext_cmd opens session/cmd",
+      ].join("\n"),
+    );
+  });
 });

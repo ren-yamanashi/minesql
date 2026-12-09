@@ -243,6 +243,106 @@ describe("takenErrors", () => {
     ]);
   });
 
+  it("lists a drawing one page takes with its kind and another page without, and takes two kinds of an id on two pages", () => {
+    // GIVEN
+    const children = [drawingsPage, { ...drawingsPage, id: "conn/more", path: "/conn/more" }];
+    const taken = new Map([
+      [
+        "conn/drawn",
+        [
+          { id: `${frame} sequences`, section: frame, from: [frame] },
+          { id: `${flags} flows`, section: flags, from: [flags] },
+        ],
+      ],
+      [
+        "conn/more",
+        [
+          { id: frame, section: frame, from: [frame] },
+          { id: `${flags} sequences`, section: flags, from: [flags] },
+        ],
+      ],
+    ]);
+    const texts = {
+      conn: page(),
+      "conn/drawn": page({ sequences: { [frame]: "流れ" }, flows: { [flags]: "分岐" } }),
+      "conn/more": page({ sequences: { [frame]: "流れ", [flags]: "順序" } }),
+    };
+
+    // WHEN
+    const result = takenErrors(taken, pageScopes([module], children), texts);
+
+    // THEN
+    expect(result).toEqual([`conn/more drawings: ${frame} is taken by another page`]);
+  });
+
+  it("finds the page above that draws a diagram of a page below as its main flow, and lists the main flow its texts name", () => {
+    // GIVEN
+    const children = [{ ...sectionsPage, sections: [flags] }, drawingsPage];
+    const taken = new Map([["conn/drawn", [{ id: flags, section: flags, from: [flags] }]]]);
+    const texts = {
+      conn: page({ mainFlow: { id: flags, heading: "流れ", restHeading: "詳細" } }),
+      "conn/flags": page(),
+      "conn/drawn": page({ sequences: { [flags]: "流れ" } }),
+    };
+    const scopes = pageScopes([module], children, { conn: [flags] });
+
+    // WHEN
+    const result = {
+      errors: takenErrors(taken, scopes, texts),
+      draws: withTakenDrawings(scopes, taken).map((scope) => [scope.id, scope.draws(flags, flags)]),
+    };
+
+    // THEN
+    expect(result).toEqual({
+      errors: [`conn: the texts name ${flags}, which conn/drawn draws`],
+      draws: [
+        ["conn", false],
+        ["conn/flags", false],
+        ["conn/drawn", true],
+      ],
+    });
+  });
+
+  it("finds the page that shows the section of a drawing of a kind other than a diagram, though a page above draws the diagram of its id as its main flow", () => {
+    // GIVEN
+    const children = [{ ...sectionsPage, sections: [flags] }, drawingsPage];
+    const taken = new Map([["conn/drawn", [{ id: `${flags} formulas`, section: flags, from: [flags] }]]]);
+    const texts = {
+      conn: page({ mainFlow: { id: flags, heading: "流れ", restHeading: "詳細" } }),
+      "conn/flags": page({ formulas: { [flags]: formula } }),
+      "conn/drawn": page({ formulas: { [flags]: formula } }),
+    };
+
+    // WHEN
+    const result = takenErrors(taken, pageScopes([module], children, { conn: [flags] }), texts);
+
+    // THEN
+    expect(result).toEqual([`conn/flags: the texts name ${flags} formulas, which conn/drawn draws`]);
+  });
+
+  it("lists a drawing a part of a relation's texts draws, but not a class diagram of the relation a page of the relation takes", () => {
+    // GIVEN
+    const proto = { slug: "proto", entry: { dir: "001_proto" } } as ModuleSpec;
+    const flow = "001_proto/a.md#流れ";
+    const diagram = "001_proto/a.md#構造";
+    const children = [{ ...drawingsPage, module: "proto", parent: "proto", id: "proto/fields" }];
+    const held = new Set([flow, diagram]);
+    const scopes = pageScopes([module, proto], children).map((scope) =>
+      scope.module === proto ? { ...scope, held } : scope,
+    );
+    const taken = new Map([
+      ["conn", [{ id: flow, section: flow, from: [flow] }]],
+      ["proto/fields", [{ id: diagram, section: diagram, from: [diagram] }]],
+    ]);
+    const texts = { conn: page({ sequences: { [flow]: "流れ" } }) };
+
+    // WHEN
+    const result = takenErrors(taken, scopes, texts, new Map([[diagram, "proto"]]));
+
+    // THEN
+    expect(result).toEqual([`conn drawings: ${flow} is drawn by a part of a relation`]);
+  });
+
   it("finds the page that draws a model before any page takes a drawing, not a page that takes another model of its section", () => {
     // GIVEN
     const children = [
