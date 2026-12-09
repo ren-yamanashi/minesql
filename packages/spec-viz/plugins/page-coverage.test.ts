@@ -392,6 +392,32 @@ describe("pageCoverageErrors with child pages", () => {
     // THEN
     expect(result).toEqual(["m children: m/z.md is not a drawing of the page's flows"]);
   });
+
+  it("finds a child page linked to after a drawing a cell of a section laid side by side holds, which draws no link", () => {
+    // GIVEN
+    const sequence = { id: "m/s.md", title: "", at: 0, participants: [], boxes: [], nodes: [] };
+    const compare: PageCompare = {
+      id: "m/a.md#サーバー (compare)",
+      section: "m/a.md#サーバー",
+      at: 0,
+      columns: ["MySQL の仕様", "MineSQL の仕様"],
+      rows: [{ left: [{ kind: "drawing", id: "m/s.md" }], right: [] }],
+      texts: [],
+    };
+    const linked: SitePage = {
+      ...page,
+      flows: [{ flows: [], sequences: [sequence], compares: [compare] }],
+      childLinks: [{ after: "m/s.md", path: "/m/a", title: "A" }],
+    };
+
+    // WHEN
+    const result = pageCoverageErrors(linked, texts, [], spec);
+
+    // THEN
+    expect(result).toEqual([
+      "m children: m/s.md is drawn in a cell of a section laid side by side, which does not draw the link after it",
+    ]);
+  });
 });
 
 describe("pageDrawings and pageCoverageErrors of a page of a relation", () => {
