@@ -1,0 +1,26 @@
+purpose: リクエストハンドラは、リクエストの種別 (StmtExecute、Expect.Open / Expect.Close など) に対応していて、その種別のリクエストを処理する
+flows:
+  dispatcher/kill-client.md: kill_client の閉じ方 (MySQL)
+trees:
+  dispatcher/request-kinds.md:
+    title: 種別ごとのリクエストハンドラ
+  dispatcher/stmt-execute-fields.md:
+    title: namespace ごとの StmtExecute のフィールド
+notes:
+  dispatcher/request-kinds.md:
+    - "`Expect.Open` / `Expect.Close` の処理:"
+  dispatcher/stmt-execute-fields.md:
+    - 管理コマンドは、クライアントが
+    - 接続の一覧 (`list_clients`)
+compare:
+  003_dispatcher/command_dispatcher.md#管理コマンド: {}
+coverage:
+  sections:
+    003_dispatcher/command_dispatcher.md#管理コマンド:
+      models:
+        - dispatcher/stmt-execute-fields.md
+        - dispatcher/kill-client.md
+        - dispatcher/request-kinds.md
+      read:
+        - "`kill_client` は、対象が"
+        - 実装するのは接続と Notice に関する 6 つ

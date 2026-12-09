@@ -1,0 +1,30 @@
+purpose: デリゲートは、ステートメントを 1 つ実行するたびに作られ、内部セッションからのコールバック (カラム定義、行、完了、エラー など) を受け、それをプロトコルのメッセージに変換して送る
+# The boxes of the delegate on the diagrams of the internal session and of the executor open this page.
+openedBy:
+  session: server.dispatcher.g
+  executor: ext_pr
+sequences:
+  dispatcher/streaming.md: 1 つのステートメントの結果を送る
+notes:
+  dispatcher/streaming.md:
+    - 内部セッションは結果を値として返さず
+    - このようにすることで
+coverage:
+  sections:
+    003_dispatcher/command_dispatcher.md#実行モデル:
+      models:
+        - dispatcher/pipeline.md
+        - dispatcher/streaming.md
+      # The sequence diagram of the requests on the page of the module shows the first item, with a note below it, and
+      # the sequence diagram of the result the others.
+      read:
+        - 1 セッションでは
+        - 続けて届いたリクエストは
+        - よってレスポンスの順は
+        - パイプライン化で減るのは
+        - 結果は溜め込まずに流す
+        - カラム定義は全カラムが
+        - 長いリザルトセットの送信中も
+        - 警告 (e.g.
+        - 警告がなければ
+        - 警告があれば

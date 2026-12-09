@@ -1,0 +1,37 @@
+purpose: Expect スタックは、開いている Expect ブロックを、入れ子の順に積んだもの
+classes:
+  dispatcher/expect-blocks.md:
+    title: Expect スタックが持つもの
+    elements:
+      ExpectStack: server.dispatcher.s.x
+      ExpectBlock: server.dispatcher.s.x
+    described: {}
+compare:
+  003_dispatcher/command_dispatcher.md#Expect ブロック: {}
+scenarios:
+  dispatcher/expect-stack.md: Expect ブロックの入れ子
+sequences:
+  protocol/reference/expect-block.md: Expect ブロックの中でメッセージが失敗したとき
+# The item nested two levels deep comes first, so that it is not drawn under the items before it; what an Expect block
+# is and what it is for follow it.
+notes:
+  dispatcher/expect-stack.md:
+    - 内側のブロックは既定で
+    - Expect ブロックは、クライアントが
+    - 目的
+    - パイプラインで送った
+    - これにより
+coverage:
+  sections:
+    003_dispatcher/command_dispatcher.md#Expect ブロック:
+      models:
+        - dispatcher/expect-checks.md
+        - dispatcher/expect-stack.md
+      read:
+        - ブロックはセッションごとのスタックで
+        - 条件 `no_error` を持つブロック内で
+        - 以後は `Expect.Close` までの
+        - 失敗状態のブロックの `Close` も
+        - 条件を持たないブロックの中で
+        # The items under it are shown by the drawings and below them: the columns side by side leave it out.
+        - MySQL での仕様

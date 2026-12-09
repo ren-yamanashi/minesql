@@ -1,8 +1,6 @@
 # The sections of reference/message_spec.md that no page of the stages of the protocol shows, with the drawings the
 # page of the frame and the page of the messages' fields do not take. The sections without a drawing of their own are
 # shown as written.
-sequences:
-  protocol/reference/expect-block.md: Expect ブロックの中でメッセージが失敗したとき
 bands:
   protocol/reference/column-flags.md: ColumnMetaData の flags のビット
 matrices:
