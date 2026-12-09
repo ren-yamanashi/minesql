@@ -51,3 +51,7 @@
 - 分離レベルの選び方: サーバーの設定ファイルの値で選ぶ (MySQL は 4 つから選べ、`SET` でセッションごとにも変えられる) (出どころ: docs/specification/004_session/internal_session.md:63)
 - `ANALYZE TABLE` のヒストグラムの対象から除くスキーマ: minesql スキーマ (MySQL は mysql スキーマ) (出どころ: docs/specification/004_session/internal_session.md:123)
 - ステートメントの処理の段: 全てのステートメントを SQL コマンドにするので、常にプリペア → 実行の流れになる (MySQL は SQL コマンドを持たない古い形のステートメントを種別の分岐から直接処理する) (出どころ: docs/specification/004_session/internal_session.md:227)
+- MySQL の内部セッションが受け取るもの: SQL の文字列ではなく classic protocol のコマンドを受け取り、処理は「コマンドの受付」と「ステートメントの実行」の 2 段になっている (出どころ: docs/specification/004_session/internal_session.md:216)
+- MySQL のコマンドの受付の段: コマンドの種別を `switch` で振り分ける段で、コマンドには SQL の実行 (`COM_QUERY`) のほかに、デフォルトスキーマの変更 (`COM_INIT_DB`)、セッションのリセット (`COM_RESET_CONNECTION`)、生存確認 (`COM_PING`) など 26 種類がある。`COM_QUERY` のときだけ診断領域をリセットして文字列を解析し、ステートメントの実行の段へ進む。X Plugin は受け付けた SQL の文字列を毎回 `COM_QUERY` に包んでこの段に渡す (出どころ: docs/specification/004_session/internal_session.md:217)
+- MySQL のステートメントの実行の段: 暗黙のコミットを判定してから実行する段で、SQL コマンドを持つステートメントは、その SQL コマンドを実行する。持たない古い形のステートメント (`KILL`、`BEGIN`、`COMMIT`、`CREATE USER` など) は、SQL コマンドを介さず、種別ごとの分岐に応じて処理を呼ぶ (出どころ: docs/specification/004_session/internal_session.md:221)
+- MySQL の実行コンテキスト (THD) が持つ主なもの: 実行ユーザー (セキュリティコンテキスト)、デフォルトスキーマ、トランザクションの状態、診断領域、kill の状態と、セッション変数、ユーザー変数、一時テーブル、ストアドプログラムの実行状態 (出どころ: docs/specification/004_session/internal_session.md:231)

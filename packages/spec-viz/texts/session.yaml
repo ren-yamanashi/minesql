@@ -13,6 +13,7 @@ elements:
   server.dict: ""
   server.dict.dc: データディクショナリから定義を取得する操作 (データディクショナリの構成要素で、内部セッションごとに 1 つ持つ)
   server.dispatcher.g: 結果の受け口 (コマンドディスパッチャの構成要素で、内部セッションはこれに渡す側)
+  server.conn: ""
 relations:
   server.dispatcher -> server.session.s: ステートメントの文字列
   server.session.s -> server.session.parser: 文字列
@@ -23,6 +24,29 @@ relations:
   server.session.s -> server.dict.dc: 定義を要求する
   server.session.c -> server.dispatcher.g: カラム定義、行、実行ステータス
   server.session.s -> server.dispatcher.g: 警告、エラー、完了
+  server.conn -> server.session.s: セッションの開始時に開き、終了時に閉じる
+  server.conn -> server.session.s (2): セッションのリセットを依頼する
+  server.conn -> server.session.s (3): 実行ユーザーを切り替える
+# The connection handler, which the diagram of 構成要素 does not draw, with the three things the text of the
+# specification says its session asks of the internal session.
+additions:
+  elements:
+    CH:
+      name: コネクションハンドラー
+      from: 002_connection/connection_handler.md#セッション (Session)
+  relations:
+    - source: CH
+      target: S
+      label: セッションの開始時に開き、終了時に閉じる
+      from: 002_connection/connection_handler.md#セッション (Session)
+    - source: CH
+      target: S
+      label: セッションのリセットを依頼する
+      from: 004_session/internal_session.md#セッションのリセット
+    - source: CH
+      target: S
+      label: 実行ユーザーを切り替える
+      from: 002_connection/authentication.md#内部セッションの実行ユーザー (security context)
 titles:
   server.session.x: "実行\nコンテキスト"
 journey: []
@@ -32,30 +56,8 @@ mainFlow:
   restHeading: Details
 flows:
   004_session/internal_session.md#処理の流れ: ステートメントの文字列を 1 つ受け取ってから、完了をデリゲートに返すまでの流れ
-  session/boundary-mysql.md: MySQL の内部セッションの 2 段
-  session/boundary-minesql.md: MineSQL の内部セッション
 sequences:
-  session/kill.md: kill の要求と中断
   session/results.md: 実行結果の渡し方 (SELECT の場合)
-classes:
-  session/context.md:
-    title: 実行コンテキストが持つもの
-    elements:
-      内部セッション: server.session.s
-      実行コンテキスト: server.session.x
-      実行ユーザー: server.session.x
-      デフォルトスキーマ: server.session.x
-      トランザクションの状態: server.session.x
-      取得したメタデータロック: server.session.x
-      診断領域: server.session.x
-      kill要求: server.session.x
-    described: {}
-states:
-  session/transaction-states.md:
-    title: トランザクションの状態の遷移
-    path:
-      - none
-      - active
 # Tables of models/ whose cells are words have no groups: all their columns are drawn as they are written.
 matrices:
   session/implicit-commit.md:
@@ -77,67 +79,21 @@ matrices:
       プリペアで開いたストレージエンジンのテーブル: "ステートメントの終わりの後始末:"
       取得したメタデータロック: "トランザクションの終わりの後始末:"
       進行中のトランザクション: "セッションの終わりの後始末:"
-links:
-  session/context-mysql.md: 実行コンテキストが持つもの (MySQL と MineSQL)
-scenarios:
-  session/reset.md: セッションのリセットの例
-choices:
-  004_session/internal_session.md#セッションのリセット:
-    title: リセットで戻すものと残すもの
-    inputs:
-      - 実行コンテキストの状態
-    intro: リセットで戻すものと残すものは
-# The titles of the columns name the section, which the page does not show above them.
-compare:
-  004_session/internal_session.md#実行コンテキスト:
-    columns:
-      - MySQL の仕様 (実行コンテキスト)
-      - MineSQL の仕様 (実行コンテキスト)
-    rows:
-      - left:
-          - item: 接続ごとに 1 つあり
-          - item: "実行ユーザー:"
-          - item: "デフォルトスキーマ:"
-          - item: "トランザクションの状態:"
-          - item: "取得したメタデータロック:"
-  004_session/internal_session.md#診断領域 (Diagnostics Area):
-    columns:
-      - MySQL の仕様 (診断領域)
-      - MineSQL の仕様 (診断領域)
-    rows:
-      - left:
-          - item: エラーが 1 つ起きた時点で
-          - item: 警告は打ち切らずに
-        right:
-          - item: 診断領域は 1 つだけで
-          - item: 警告を SQL から読む手段は持たず
-  004_session/internal_session.md#セッションのリセット:
-    columns:
-      - MySQL の仕様 (セッションのリセット)
-      - MineSQL の仕様 (セッションのリセット)
-    rows:
-      - left:
-          - item: X Plugin は `Session.Reset`
-          - item: 内部セッションは、進行中のトランザクションを
-          - item: 成功したら
-        right:
-          - item: コネクションハンドラーが、内部セッションに
-          - item: 戻すものと残すものは、MineSQL が持つ状態について
 children:
-  reference/internal-session-spec:
-    document: reference/internal_session_spec.md
-    title: 内部セッションの詳細仕様 (MySQL との対応)
+  context:
+    sections:
+      - 004_session/internal_session.md#実行コンテキスト
+      - 002_connection/authentication.md#内部セッションの実行ユーザー (security context)
+      - 004_session/internal_session.md#診断領域 (Diagnostics Area)
+      - 004_session/internal_session.md#セッションのリセット
+    drawings:
+      - session/kill.md
+    element: server.session.x
+    title: 実行コンテキスト
 notes:
-  session/transaction-states.md:
-    - 「進行中」になるのは
-    - 分離レベルは
-    - 既定は REPEATABLE READ
-    - "`autocommit` も変えられず"
   004_session/internal_session.md#処理の流れ:
     - エラーはどの段階のものも
     - エラーの番号、SQLSTATE、メッセージは
-  session/kill.md:
-    - kill の要求があれば
 coverage:
   finished:
     - 004_session/internal_session.md
@@ -160,6 +116,9 @@ coverage:
     004_session/internal_session.md#担わないこと:
       models:
         - session/transaction-states.md
+      # A note below the state diagram on the page of the execution context.
+      read:
+        - "`autocommit` も変えられず"
       support:
         - セッション変数、ユーザー変数
         - classic protocol のコマンド
@@ -172,38 +131,6 @@ coverage:
         - "SQL コマンド:"
         - "デリゲート:"
         - "ディクショナリクライアント:"
-    004_session/internal_session.md#実行コンテキスト:
-      models:
-        - session/context.md
-        - session/kill.md
-        - session/transaction-states.md
-      # The class diagram shows what the execution context holds, the sequence diagram of kill the request, and the
-      # class diagram with the state diagram and its notes the items of MineSQL. The titles of the columns (compare)
-      # show the titles of the two sides.
-      read:
-        - "診断領域 (Diagnostics Area):"
-        - "kill の要求:"
-        - MySQL での仕様
-        - MineSQL 特有の仕様
-        - 実行ユーザーが持つのは名前とグローバル権限
-        - トランザクションの状態は「なし」「進行中」の 2 つ
-        - kill の要求は接続を閉じる要求だけ
-      support:
-        - MySQL はこれに加えてホスト
-        - MySQL は `autocommit=0`
-        - MySQL は 4 つから選べ
-        - MySQL はこれに加えて `KILL QUERY`
-    004_session/internal_session.md#診断領域 (Diagnostics Area):
-      models:
-        - session/context.md
-      # The titles of the two columns (compare).
-      read:
-        - MySQL での仕様
-        - MineSQL 特有の仕様
-      support:
-        - 診断領域は入れ子にできる
-        - 溜めた警告は
-        - 件数の上限を持たない
     004_session/internal_session.md#処理の流れ:
       drawn:
         - 004_session/internal_session.md#処理の流れ
@@ -212,10 +139,12 @@ coverage:
         - session/results.md
         - session/implicit-commit.md
         - session/cleanup.md
-      # The main flow shows where it starts and ends, the sequence diagrams show kill and the results, and the table of
-      # the kinds that need the implicit commit the kinds (its row of BEGIN is marked with the item about it).
+      # The main flow shows where it starts and ends, the sequence diagrams show kill (with its note, on the page of the
+      # execution context) and the results, and the table of the kinds that need the implicit commit the kinds (its row
+      # of BEGIN is marked with the item about it).
       read:
         - ステートメントの文字列を 1 つ受け取ってから
+        - kill の要求があれば
         - 実行結果は溜めずに
         - デリゲートも溜めず
         - "例: SELECT の場合"
@@ -225,29 +154,21 @@ coverage:
         - アカウント管理ステートメント
         - "`GRANT` / `REVOKE` (前後の両方)"
         - "`ANALYZE TABLE` (前後の両方)"
-    004_session/internal_session.md#セッションのリセット:
-      drawn:
-        - 004_session/internal_session.md#セッションのリセット
-      models:
-        - session/reset.md
-      # The scenario shows the example, the table the item above it, and the titles of the columns (compare) the titles
-      # of the two sides.
-      read:
-        - "例: `USE db1`"
-        - "`INSERT` で入れた行は"
-        - デフォルトスキーマは `db1` のまま
-        - リセットで戻すものと残すものは
-        - MySQL での仕様
-        - MineSQL 特有の仕様
-      support:
-        - MySQL はこのほかに
-        - MineSQL はこれらを持たない
+    # The items MineSQL follows too are shown by the drawings of the sections `by` names: the line of the string from
+    # the command dispatcher on the diagram of the parts and the main flow (the internal session takes only strings and
+    # always prepares and then executes a command), and the line of the reset from the connection handler with the
+    # section of the reset. The design of MySQL is told by the tables of support.
     004_session/internal_session.md#X Plugin と内部セッションの境界:
-      models:
-        - session/boundary-mysql.md
-        - session/boundary-minesql.md
-      # The two flowcharts show the stages of MySQL and the one path of MineSQL.
+      by:
+        - 004_session/internal_session.md#構成要素
+        - 004_session/internal_session.md#処理の流れ
+        - 004_session/internal_session.md#セッションのリセット
       read:
+        - MineSQL との違いは 2 つ
+        - MineSQL の場合、内部セッションは SQL の文字列だけ
+        - セッションのリセットは、SQL の文字列とは別の操作として
+        - 全てのステートメントを SQL コマンドにするので
+      support:
         - MySQL の内部セッションは SQL の文字列ではなく
         - "コマンドの受付:"
         - コマンドには SQL の実行
@@ -256,20 +177,17 @@ coverage:
         - "ステートメントの実行:"
         - SQL コマンドを持つステートメントは
         - 持たない古い形のステートメント
-        - MineSQL との違いは 2 つ
-        - MineSQL の場合、内部セッションは SQL の文字列だけ
-        - セッションのリセットは、SQL の文字列とは別の操作として
-        - 全てのステートメントを SQL コマンドにするので
+    # The items MineSQL follows too are shown by other drawings: the description of the execution context on the
+    # diagram of the parts and its class diagram, the two branches of the main flow with the table of the kinds that
+    # need the implicit commit, and the sequence diagram of kill. The design of MySQL is told by the tables of support.
     004_session/internal_session.md#実行コンテキストが持つもの:
       models:
-        - session/context-mysql.md
         - session/kill.md
-      # The drawing of links shows what MySQL and MineSQL hold, the flowchart of MySQL's stages the judgement of the
-      # implicit commit before executing, and the sequence diagram of kill the request.
       read:
-        - MySQL の実行コンテキスト (THD) が持つ主なもの
-        - 実行ユーザー (セキュリティコンテキスト)、デフォルトスキーマ
-        - セッション変数、ユーザー変数、一時テーブル
         - MineSQL が持つのは前者の 5 つだけ
         - 暗黙のコミットをするかどうかは
         - "`KILL` は対象の内部セッションを"
+      support:
+        - MySQL の実行コンテキスト (THD) が持つ主なもの
+        - 実行ユーザー (セキュリティコンテキスト)、デフォルトスキーマ
+        - セッション変数、ユーザー変数、一時テーブル

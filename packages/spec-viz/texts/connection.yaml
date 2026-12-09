@@ -56,9 +56,6 @@ badges:
     - after: 実行ユーザーを認証したアカウントに切り替え、グローバル権限を設定する
       participant: 内部セッション
       badge: 認証したアカウント
-# The user the internal session executes as, beside the main flow of authentication that switches it.
-compare:
-  002_connection/authentication.md#内部セッションの実行ユーザー (security context): {}
 children:
   server:
     sections:
@@ -231,11 +228,6 @@ coverage:
         - "アカウント照合ハンドラ:"
         - "SHA256 パスワードキャッシュ:"
         - "内部セッションの実行ユーザー:"
-    002_connection/authentication.md#内部セッションの実行ユーザー (security context):
-      by:
-        - 002_connection/authentication.md#処理の流れ
-      trim:
-        - セッションは、照合の間は実行ユーザーを
     002_connection/authentication.md#処理の流れ:
       drawn:
         - 002_connection/authentication.md#処理の流れ
