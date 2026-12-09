@@ -1,0 +1,29 @@
+purpose: 行バッファは、カラムの値を並べたバイト列で、開いたテーブルごとにあり、開いたテーブルと同じ寿命を持つ
+classes:
+  executor/row-buffers.md:
+    title: 行バッファが持つもの
+    elements:
+      開いたテーブル: server.engine
+      行バッファ: server.session.executor.rb
+    described: {}
+bands:
+  executor/row-buffer.md: 行バッファ (MySQL の仕様)
+  executor/row-values.md: カラムの値のバイト列
+notes:
+  executor/row-buffer.md:
+    - 各カラムは行バッファの中の位置を持ち
+coverage:
+  sections:
+    010_executor/executor.md#行バッファ:
+      models:
+        - executor/row-buffers.md
+        - executor/row-buffer.md
+      # The class diagram shows the two row buffers, the band their bytes, and the diagram at the top what the storage
+      # engine does with them.
+      read:
+        - MySQL での仕様
+        - テーブルごとに 2 つの行バッファ
+        - 行バッファの先頭に NULL
+        - ストレージエンジンは、走査と検索で
+        - MineSQL 特有の仕様
+        - NULL ビットの領域は常に 0 バイト

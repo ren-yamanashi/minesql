@@ -41,3 +41,6 @@
 - 結合の結果の並べ替え: 複数のテーブルの行バッファの値を 1 つの組にまとめ、filesort が直接並べ替える (MySQL の従来のオプティマイザは内部一時テーブルに書いてから並べ替える) (出どころ: docs/specification/010_executor/executor.md:147)
 - バッファの大きさの設定 (`read_rnd_buffer_size`、`join_buffer_size`、`sort_buffer_size`、`max_sort_length` に当たるもの): サーバーの設定ファイルの値で持ち、既定は MySQL と同じ (MySQL はシステム変数) (出どころ: docs/specification/010_executor/executor.md:148)
 - ロック待ちのタイムアウトでトランザクション全体を戻すか: サーバーの設定ファイルの値で持ち、既定はステートメントだけを戻す (MySQL はシステム変数) (出どころ: docs/specification/010_executor/executor.md:496)
+- 実行計画の形の増やし方: イテレータの種類を足せば実行計画の形を増やせる (出どころ: docs/specification/010_executor/executor.md:567)
+- イテレータの間の行の受け渡し: 行を返り値で返さず行バッファを共有するので、イテレータの間で行をコピーしない (出どころ: docs/specification/010_executor/executor.md:568)
+- 走査中のインデックスのキーを変えるときに行の位置を先に集める理由: 更新した行を同じ走査で再び読むと、二重に更新してしまうため (出どころ: docs/specification/010_executor/executor.md:574)

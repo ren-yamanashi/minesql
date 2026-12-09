@@ -1,0 +1,114 @@
+purpose: ソートバッファと一時ファイルは、ソートが行を溜めるメモリと、収まらないときに塊を書くファイル
+classes:
+  executor/sort-buffer.md:
+    title: ソートバッファと一時ファイルが持つもの
+    elements:
+      ソートバッファと一時ファイル: server.session.executor.sb
+    described: {}
+flows:
+  executor/filesort.md: filesort の手順
+  executor/priority-queue.md: 優先度キューを使う条件
+ranges:
+  executor/merge.md: 塊のマージの例
+notes:
+  executor/priority-queue.md:
+    - "1 組の最大の大きさ:"
+    - "8: ソートバッファの中で"
+    - 3 は、優先度キューが
+    - "推定行数: オプティマイザが"
+    - 例 @1
+    - "仮定: ソートバッファ"
+    - 入る組の数 = 262,144
+    - 推定行数 100,000、
+    - 100,000 ≥ 2,048
+    - 推定行数 1,000、`LIMIT 10`
+    - 1,000 < 2,048 で、10 <
+    - 推定行数 1,000、`LIMIT 400`
+    - 1,000 < 2,048 で、400
+compare:
+  010_executor/executor.md#ソートバッファと一時ファイル: {}
+children:
+  sort-key:
+    drawings:
+      - executor/sort-key.md
+      - 010_executor/executor.md#ORDER BY と LIMIT choices
+    title: ソートキーの並び
+    after: executor/filesort.md
+coverage:
+  sections:
+    010_executor/executor.md#ソートバッファと一時ファイル:
+      models:
+        - executor/sort-buffer.md
+        - executor/filesort.md
+        - executor/priority-queue.md
+        - executor/merge.md
+        - executor/sort-key.md
+      # The flowcharts of filesort and of the priority queue show these items, and the note below the band of the sort
+      # key on the page of its layout the last one.
+      read:
+        - filesort は子のイテレータの行を全部読み
+        - ソートバッファに収まらないときは
+        - 子の行を全部読み終えたら
+        - LIMIT があり上位の行数分が
+        - 優先度キューを使う条件は
+        - ソートキーの長さの上限は、PAD SPACE
+      support:
+        - BLOB や全文検索のときだけ
+      trim:
+        - ソートバッファに溜める組は
+        - ソートバッファの大きさとソートキーの長さの上限は
+    010_executor/executor.md#ORDER BY と LIMIT:
+      drawn:
+        - 010_executor/executor.md#ORDER BY と LIMIT
+      models:
+        - executor/order-by.md
+        - executor/filesort.md
+        - executor/priority-queue.md
+        - executor/merge.md
+        - executor/sort-key.md
+      # How ORDER BY is met is drawn on the page of the plan, and the band and the table of the sort key on the page of
+      # its layout, with the notes below them.
+      read:
+        - オプティマイザがインデックスの順で ORDER BY を
+        - "`DESC` の項目は、インデックスの逆順"
+        - それ以外では、ソートのイテレータが
+        - LIMIT があれば、filesort は
+        - LIMIT のイテレータは
+        - filesort の手順
+        - 優先度キューを使うかを決める
+        - 子の行を 1 行ずつ読み、ソートキーと
+        - 優先度キューでは
+        - 優先度キューでないときは
+        - 子の行を読み終えたら、塊がなければ
+        - 塊があれば
+        - 塊が 15 個を超える間は
+        - 1 回のマージし直しの最後は
+        - 15 個以下になったら
+        - 優先度キューを使う条件
+        - LIMIT がない文では使わない
+        - 上位の行数 = LIMIT
+        - "`入る組の数 = "
+        - 推定行数 < 入る組の数 のとき
+        - 上位の行数 < 推定行数 / 3 なら
+        - 推定行数 ≥ 入る組の数 のとき
+        - 上位の行数 + 1 < 入る組の数 なら
+        - それ以外は優先度キューを使わない
+        - 塊のマージの例
+        - "仮定: 塊が 40 個"
+        - "1 回目のマージ:"
+        - 6 ≤ 15 なので
+        - ソートキーの作り方
+        - 整数の例
+        - 浮動小数点の -0.0
+        - 文字列の重みは utf8mb4
+        - 大文字と小文字
+        - "`VARBINARY` の値"
+        - binary も NO PAD
+        - 重みの長さの上限は最大のバイト数
+        - utf8mb4_0900_ai_ci の文字列のソートキーの長さの上限は
+        - 1 文字が最大 8 個の重みに
+        - "例: `VARCHAR(10)`"
+        - "`DESC` の項目は、キーのバイト"
+        - 組どうしは
+        - 文字列の項目は、短い方
+        - 整数と浮動小数点の項目は

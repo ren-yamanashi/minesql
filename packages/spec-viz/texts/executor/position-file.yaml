@@ -1,0 +1,45 @@
+purpose: 行の位置の一時ファイルは、UPDATE / DELETE が先に集めた行の位置を置くファイル
+classes:
+  executor/position-file.md:
+    title: 行の位置の一時ファイルが持つもの
+    elements:
+      行の位置の一時ファイル: server.session.executor.pf
+    described: {}
+flows:
+  010_executor/executor.md#UPDATE と DELETE: UPDATE の流れ
+breaks:
+  010_executor/executor.md#UPDATE と DELETE:
+    I: "走査しながら \n1 行ずつ更新する"
+notes:
+  010_executor/executor.md#UPDATE と DELETE:
+    - 走査中のインデックスのカラムを更新するときに
+    - DELETE は走査に使うインデックス
+    - ストレージエンジンの削除は
+# The items the UPDATE flowchart does not show are laid out, and the ones that say only what MineSQL does not have are
+# left to the table of support.
+compare:
+  010_executor/executor.md#行の位置の一時ファイル:
+    rows:
+      - left:
+          - item: UPDATE が行の位置を先に集めるのは、走査に使うインデックスのカラムを更新するときと
+        right:
+          - item: DELETE は行の位置を先に集めない
+coverage:
+  sections:
+    010_executor/executor.md#行の位置の一時ファイル:
+      by:
+        - 010_executor/executor.md#UPDATE と DELETE
+      # The UPDATE flowchart shows the one case MineSQL collects the positions in. The titles of the columns are shown
+      # over the items laid out side by side.
+      read:
+        - UPDATE が行の位置を先に集めるのは、走査に使うインデックスのカラムを更新するときだけ
+        - MySQL での仕様
+        - MineSQL 特有の仕様
+      support:
+        - DELETE は、ORDER BY で
+        - MySQL は ORDER BY があるときも
+        - MineSQL の UPDATE / DELETE の文法は
+        - テーブルごとに即時に変えられるか
+        - 複数テーブルの UPDATE / DELETE を持たないため
+      trim:
+        - DELETE は行の位置を先に集めない

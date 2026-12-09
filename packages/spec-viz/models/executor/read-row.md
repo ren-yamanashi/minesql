@@ -1,7 +1,6 @@
 ---
 from:
   - 010_executor/executor.md#実行計画とイテレータ
-  - 010_executor/executor.md#イテレータのツリーと 1 行ずつの読み取り
 ---
 
 ```mermaid

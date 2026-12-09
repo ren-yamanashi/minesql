@@ -1,0 +1,25 @@
+purpose: ソートバッファと一時ファイルは、ソートが行を溜めるメモリと、収まらないときに塊を書くファイル
+bands:
+  executor/sort-key.md: ソートキーの作り方 (ORDER BY の項目ごとに作り、項目の順に並べる)
+choices:
+  010_executor/executor.md#ORDER BY と LIMIT:
+    title: 値の型ごとのソートキー
+    inputs:
+      - 値の型
+notes:
+  executor/sort-key.md:
+    - ソートキーの長さの上限は、PAD SPACE
+  010_executor/executor.md#ORDER BY と LIMIT:
+    - 浮動小数点の -0.0
+    - 文字列の重みは utf8mb4
+    - 大文字と小文字
+    - "`VARBINARY` の値"
+    - binary も NO PAD
+    - 重みの長さの上限は最大のバイト数
+    - utf8mb4_0900_ai_ci の文字列のソートキーの長さの上限は
+    - 1 文字が最大 8 個の重みに
+    - "例: `VARCHAR(10)`"
+    - "`DESC` の項目は、キーのバイト"
+    - 組どうしは
+    - 文字列の項目は、短い方
+    - 整数と浮動小数点の項目は

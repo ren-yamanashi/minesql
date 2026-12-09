@@ -102,6 +102,7 @@ export const unshownDocuments: ReadonlySet<string> = new Set([
   "008_prepare/reference/prepare_spec.md",
   "008_prepare/reference/type_rules_spec.md",
   "009_optimizer/reference/optimizer_spec.md",
+  "010_executor/reference/executor_spec.md",
   "011_storage/001_boundary/reference/README.md",
   "011_storage/001_boundary/reference/storage_boundary_spec.md",
   "011_storage/002_page/reference/tablespace_page_spec.md",
