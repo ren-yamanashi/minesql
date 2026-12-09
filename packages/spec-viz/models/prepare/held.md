@@ -7,29 +7,29 @@ from:
 ```yaml
 ranges:
   axis: トランザクションの開始から終わりまで
-  length: 22
+  length: 66
   rows:
     - name: トランザクション
       spans:
-        - { from: 0, to: 22, name: トランザクション }
+        - { from: 0, to: 66, name: トランザクション }
     - name: ステートメント
       spans:
-        - { from: 0, to: 6, name: プリペア }
-        - { from: 6, to: 11, name: 実行 }
-        - { from: 13, to: 20, name: 次のステートメント }
+        - { from: 0, to: 18, name: プリペア }
+        - { from: 18, to: 33, name: 実行 }
+        - { from: 39, to: 60, name: 次のステートメント }
     - name: テーブルの共有のメタデータロック
       apart: true
       spans:
-        - { from: 2, to: 22, name: メタデータロック }
+        - { from: 3, to: 66, name: メタデータロック }
     - name: ディクショナリオブジェクト (定義)
       spans:
-        - { from: 3, to: 11, name: ディクショナリオブジェクト }
+        - { from: 5, to: 33, name: ディクショナリオブジェクト }
     - name: 開いたテーブル
       spans:
-        - { from: 4, to: 11, name: 開いたテーブル }
+        - { from: 7, to: 33, name: 開いたテーブル }
     - name: カラムの統計の共有のメタデータロック (MineSQL 特有)
       spans:
-        - { from: 4, to: 6, name: 取得の間 }
+        - { from: 7, to: 12, name: 取得の間 }
   brackets:
     - over: メタデータロック
       label: 取ったロックはトランザクションの終わりまで持つ

@@ -13,7 +13,7 @@ band:
     number:
       name: 数値として読める先頭の部分 (浮動小数点にする)
     rest:
-      name: 読めない文字 (警告 ER_TRUNCATED_WRONG_VALUE)
+      name: 読めない文字 (警告を出す)
     trail:
       name: 末尾の空白 (警告を出さない)
   examples:

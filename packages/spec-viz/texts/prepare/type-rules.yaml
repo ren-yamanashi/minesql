@@ -21,7 +21,7 @@ matrices:
     values: {}
     marks: {}
   prepare/types-compare-mysql.md:
-    title: 比べる型 (MySQL)
+    title: "MySQL の設計の要点: 型の決め方 (比較の型)"
     groups: {}
     values: {}
     marks: {}

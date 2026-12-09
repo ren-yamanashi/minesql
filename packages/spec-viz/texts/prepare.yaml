@@ -11,10 +11,10 @@ elements:
   ext_p2: ""
 relations:
   ext_p2 -> server.session.prepare.n: "クエリブロックごとに作り、\nカラム名を探す"
-  ext_p2 -> server.session.prepare.k: 型を決めるときに参照する
-  ext_p2 -> server.dict.dc: テーブル名で定義を要求する
-  ext_p2 -> server.session.parser.t: 解決した定義を書き込む
-  ext_p2 -> server.session.parser.e: カラムの位置と型を書き込む
+  ext_p2 -> server.session.prepare.k: "型を決めるときに\n参照する"
+  ext_p2 -> server.dict.dc: "テーブル名で\n定義を要求する"
+  ext_p2 -> server.session.parser.t: "解決した定義を\n書き込む"
+  ext_p2 -> server.session.parser.e: "カラムの位置と型を\n書き込む"
 # A line break in a title is where the diagram breaks it, so that a word is not cut in two.
 titles:
   ext_p2: "SQL コマンドの\nプリペア"
@@ -28,6 +28,9 @@ children:
   reference/prepare-spec:
     document: reference/prepare_spec.md
     title: プリペアの詳細仕様
+  reference/type-rules-spec:
+    document: reference/type_rules_spec.md
+    title: 型の規則の詳細仕様
 mainFlow:
   id: 008_prepare/prepare.md#処理の流れ
   heading: Main flow
@@ -95,10 +98,16 @@ bands:
 links:
   prepare/query-block-order.md: クエリブロックのプリペアの順序
 choices:
+  008_prepare/prepare.md#処理の流れ table:
+    title: 種別ごとにプリペアで行うことの表
+    inputs:
+      - 種別
   008_prepare/prepare.md#MineSQL での対応範囲:
     title: MineSQL での対応範囲
     inputs:
       - 要件
+prose:
+  - 008_prepare/prepare.md#要件
 notes:
   008_prepare/prepare.md#処理の流れ:
     - プリペアのエラーはステートメント単位で
@@ -122,7 +131,6 @@ notes:
     - MineSQL 特有の仕様
     - プリペアは、テーブルを開くたびに
     - プリペアは、取得したヒストグラムの写しを
-    - MySQL は共有の定義を作るときに
   prepare/expression.md:
     - 式の解決はリーフノードからルートノードへ進む
     - 式のノードは解決済みかどうか
@@ -138,6 +146,8 @@ notes:
   prepare/permanent-transformations.md:
     - そのやり直しと巻き戻しが
     - プリペアドステートメントとストアドプログラムの中の
+    - 結合の実行構造 (JOIN オブジェクト)
+    - FROM 句のサブクエリをビューと同じ扱いに
   prepare/query-block-order.md:
     - GROUP BY → HAVING → ORDER BY の順に
   prepare/join-2-after.md:
@@ -204,6 +214,8 @@ coverage:
         - 受け取ったディクショナリオブジェクトは
         - プリペアはストレージエンジンのテーブルも開く
         - 取得の間だけ
+      support:
+        - MySQL は共有の定義を作るときに
     008_prepare/prepare.md#カラム参照と式:
       models:
         - prepare/components.md
@@ -222,9 +234,9 @@ coverage:
     008_prepare/prepare.md#型の規則:
       by:
         - 008_prepare/prepare.md#構成要素
+      # The link to the page of 型の規則 below the tree of an expression shows where the rules are.
       read:
         - 型の規則は、リテラル
-      later:
         - 規則の中身は
     008_prepare/prepare.md#ディクショナリクライアント:
       models:
@@ -235,15 +247,13 @@ coverage:
     008_prepare/prepare.md#処理の流れ:
       drawn:
         - 008_prepare/prepare.md#処理の流れ
+        - 008_prepare/prepare.md#処理の流れ table
       models:
         - prepare/kinds.md
         - prepare/command-states.md
         - prepare/query-block-order.md
       read:
         - SQL コマンドのプリペアが始まってから
-      # The flowchart of the kinds shows what the table says, but not the table itself.
-      later:
-        - 008_prepare/prepare.md#処理の流れ table
     008_prepare/prepare.md#プリペアと実行の分離:
       models:
         - prepare/command-kinds.md
@@ -262,9 +272,6 @@ coverage:
         - 理由はプリペアドステートメントにある
         - オプティマイザは実行のたびに動くので
         - プリペアは 1 回しか行わないので
-      later:
-        - 結合の実行構造 (JOIN オブジェクト)
-        - FROM 句のサブクエリをビューと同じ扱いに
     008_prepare/prepare.md#クエリブロックのプリペアの順序:
       models:
         - prepare/query-block-order.md
@@ -291,49 +298,8 @@ coverage:
       read:
         - 外部結合を内部結合に変え
     008_prepare/prepare.md#要件:
-      by:
-        - 008_prepare/prepare.md#MineSQL での対応範囲
-      later:
-        - プリペアの WL は
-        - DML ステートメントの SQL コマンド
-        - すべての DML ステートメントを 1 つの
-        - すべての DML ステートメントについて
-        - プリペアのコードと実行のコードを
-        - 1 回のプリペアのために
-        - プリペアのコードを統合すること
-        - 機能要件と非機能要件はない
-        - 機能要件はない @1
-        - 機能要件はない @2
-        - DML ステートメントを 1 回だけ
-        - プリペアドステートメントは PREPARE のときに
-        - 目的は、実行ごとのプリペアのコスト
-        - "FR1:"
-        - "FR2:"
-        - "FR3:"
-        - "FR4:"
-        - "FR5:"
-        - "NF1: 単純なプリペアドステートメント"
-        - クエリのプリペアの後に JOIN オブジェクト
-        - JOIN オブジェクトなしで
-        - プリペア・オプティマイザ・エグゼキュータ・EXPLAIN
-        - 解決の順序を GROUP BY
-        - 恒久的な変換をオプティマイザからプリペアへ
-        - 目標は CPU 時間
-        - 手段は、オプティマイザが行う
-        - 非機能要件は、すべてのクエリが
-        - FROM 句のサブクエリをビューと同じ扱いにする
-        - "F1:"
-        - "F2:"
-        - "F3:"
-        - "F4〜F10:"
-        - "F11:"
-        - "F12:"
-        - "F13:"
-        - "F14:"
-        - "F15:"
-        - "F16:"
-        - "NF1: ビューと派生表"
-        - "NF2:"
+      drawn:
+        - 008_prepare/prepare.md#要件
     008_prepare/prepare.md#MineSQL での対応範囲:
       drawn:
         - 008_prepare/prepare.md#MineSQL での対応範囲

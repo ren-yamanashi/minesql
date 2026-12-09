@@ -32,6 +32,7 @@
   - × `BINARY` と `BLOB` 系の binary のカラム: binary の照合順序を持つカラムは `VARBINARY` だけ (出どころ: docs/specification/008_prepare/type_rules.md:50)
   - × `default_collation_for_utf8mb4`: `_utf8mb4` の照合順序を変える変数を持たない (出どころ: docs/specification/008_prepare/type_rules.md:116)
 - × NULL: NULL を持たない (出どころ: docs/specification/008_prepare/type_rules.md:162)
+- × 共有の定義のキャッシュ: 共有の定義を作るときにカラムの統計を 1 度だけ読み、開いたテーブルは共有の定義からヒストグラムの組を受け取る (出どころ: docs/specification/008_prepare/prepare.md:90)
 
 ## ○/× で表せないもの
 
