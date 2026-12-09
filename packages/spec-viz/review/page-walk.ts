@@ -32,6 +32,27 @@ export function nextLink(sidebar: string): string | undefined {
 }
 
 /**
+ * Whether a message written to the console fails the check: an error, but not the error written for a resource that
+ * could not be loaded, which is listed with the resources instead.
+ */
+export function isConsoleProblem(type: string, text: string): boolean {
+  return type === "error" && !text.startsWith("Failed to load resource");
+}
+
+/**
+ * Whether a request that failed with `errorText` is listed as a resource that could not be loaded: not when it was cut
+ * off, as the requests of the page left are when the page changes.
+ */
+export function isUnloadedFailure(errorText: string): boolean {
+  return errorText !== "net::ERR_ABORTED";
+}
+
+/** Whether a response with `status` is listed as a resource that could not be loaded. */
+export function isUnloadedStatus(status: number): boolean {
+  return status >= 400;
+}
+
+/**
  * How the headings shown after moving to a page differ from the headings of the page opened by itself: the headings
  * left from the pages before, and the headings missing.
  */

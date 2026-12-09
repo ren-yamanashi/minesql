@@ -50,6 +50,24 @@ describe("measureChanges", () => {
     ]);
   });
 
+  it("names a measure that is not a page by its file, with how many of its lines were added and removed", () => {
+    // GIVEN
+    const base = new Map([
+      ["coverage.txt", "a: covered 1\n"],
+      ["diagrams.txt", "model {\n  conn = container '接続' {\n    description '受け付ける'\n  }\n}\n"],
+    ]);
+    const head = new Map([
+      ["coverage.txt", "a: covered 1\n"],
+      ["diagrams.txt", "model {\n  conn = container '接続' {\n    description '受け付けて認証する'\n  }\n}\n"],
+    ]);
+
+    // WHEN
+    const result = measureChanges(base, head);
+
+    // THEN
+    expect(result).toEqual(["diagrams.txt: 1 line added, 1 line removed"]);
+  });
+
   it("finds no change between measures that are the same", () => {
     // GIVEN
     const measures = new Map([
