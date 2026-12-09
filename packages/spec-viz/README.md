@@ -579,7 +579,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - A field opens a table of another page only as `opens` in `layouts` says (a field named after a table opens it only on its own page). The field moves to that page and opens the table there. The build fails when no page has the table.
 
   ```yaml
-  # texts/storage/btree/layouts.yaml: ファイルヘッダー of ページの配置 opens ヘッダー on /storage/page
+  # texts/storage/btree/layouts.yaml: ファイルヘッダー of ページの配置 opens ヘッダー on /storage/page/layouts
   layouts:
     011_storage/004_btree/btree.md#1:
       opens:

@@ -1,6 +1,7 @@
 ---
 from:
   - 011_storage/002_page/tablespace_page.md#テーブルスペース
+  - 011_storage/002_page/tablespace_page.md#MineSQL の設計の要点
 ---
 
 ```yaml

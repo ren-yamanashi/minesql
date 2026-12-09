@@ -1,6 +1,6 @@
 # The page of the part テーブルスペースとページ under the storage engine's page. The elements this file does not give
 # are drawn with the texts of texts/storage.yaml.
-purpose: ストレージエンジンがデータを置くファイル (テーブルスペース) を、extent、segment、ページの単位で管理する。B+Tree や undo ログの求めに応じてページを払い出して空きを管理し、空きが足りなければファイルを伸ばす。どのページにも共通のヘッダーとトレーラーを置き、読むときにチェックサムで破損を見つける
+purpose: テーブルスペースはデータファイル 1 つに対応し、その中を extent、segment、ページの単位で管理する。extent はテーブルスペースが空きを管理する単位、segment はテーブルスペースの中でまとまって伸びる領域、ページは固定長の読み書きの単位
 elements:
   server.engine.pg.ts: データファイル 1 つに対応し、ID、種類、ページ数、フラグ (共有かどうか) を持つ
   server.engine.pg.x: 連続するページのまとまりで、テーブルスペースが空きを管理する単位
@@ -16,71 +16,6 @@ relations:
   server.engine.bt -> server.engine.pg.s: ページを要求し、解放する
   server.engine.bp -> server.engine.pg.p: 読み書きする
   ext_d -> server.engine.pg.ts: 作る、消す
-layouts:
-  011_storage/002_page/tablespace_page.md#1:
-    title: ディクショナリヘッダー
-    fields:
-      行 ID: 次に振る行 ID の基
-      テーブル ID: 最後に振ったテーブル ID
-      インデックス ID: 最後に振ったインデックス ID
-      最大のテーブルスペース ID: 最後に振ったテーブルスペース ID
-      未使用: 0 を書く
-      旧形式の欄: 旧形式のディクショナリが使った欄 (新しく作るときは書かない)
-      segment header: ディクショナリヘッダーのページを持つ segment
-  011_storage/002_page/tablespace_page.md#2:
-    title: FSP ヘッダー
-    fields:
-      テーブルスペース ID: このテーブルスペースの ID
-      未使用: 0 を書く
-      ページ数: ファイルのページ数
-      フリーリミット: extent 記述子を初期化した範囲の端のページ番号
-      フラグ: 下の表のビット
-      frag の使用中ページ数: FREE_FRAG の extent で使用中のページ数
-      FREE リスト: base node
-      FREE_FRAG リスト: base node
-      FULL_FRAG リスト: base node
-      次の segment ID: 次に振る segment ID
-      満杯の inode ページのリスト: base node
-      空きのある inode ページのリスト: base node
-  011_storage/002_page/tablespace_page.md#3:
-    title: extent 記述子
-    fields:
-      segment ID: 専有する segment の ID (専有していなければ 0)
-      リストの node: 同じリストの前後の extent 記述子のアドレス
-      状態: 下の状態の値
-      ビットマップ: ページごとに 2 ビット (64 ページで 128 ビット)
-  011_storage/002_page/tablespace_page.md#4:
-    title: segment header
-    fields:
-      テーブルスペース ID: inode があるテーブルスペースの ID
-      ページ番号: inode があるページの番号
-      オフセット: inode のページ内の位置
-  011_storage/002_page/tablespace_page.md#5:
-    title: inode
-    fields:
-      segment ID: segment の ID (0 なら未使用の inode)
-      NOT_FULL の使用中ページ数: NOT_FULL の extent で使用中のページ数
-      FREE リスト: 全ページが空きの専有 extent の base node
-      NOT_FULL リスト: 一部が使用中の専有 extent の base node
-      FULL リスト: 全ページが使用中の専有 extent の base node
-      マジックナンバー: "97937874"
-      frag ページの配列: 4 バイトのページ番号が 32 個 (空きは全ビット 1)
-  011_storage/002_page/tablespace_page.md#6:
-    title: ヘッダー
-    fields:
-      チェックサム: crc32 の値
-      ページ番号: テーブルスペースの中のページ番号
-      前のページ番号: 同じレベルの前のページ (先頭のページではサーバーのバージョン)
-      次のページ番号: 同じレベルの次のページ (先頭のページではテーブルスペース形式のバージョン)
-      Page LSN: ページを最後に変えた mini-transaction の終了 LSN
-      ページ型: 下のページ型の値
-      フラッシュ LSN: システムテーブルスペースの先頭のページだけが使う (ほかのページは 0)
-      テーブルスペース ID: このページがあるテーブルスペースの ID
-  011_storage/002_page/tablespace_page.md#7:
-    title: トレーラー
-    fields:
-      チェックサム: ヘッダーのチェックサムと同じ値
-      Page LSN の下位: ヘッダーの Page LSN の下位 4 バイト
 classes:
   storage/page/components.md:
     title: テーブルスペースの中の単位
@@ -118,92 +53,14 @@ sequences:
 matrices:
   storage/page/tablespace-kinds.md:
     title: テーブルスペースの種類
-    groups:
-      MineSQL:
-        - 持つか
-    values:
-      持つ: "yes"
-      持たない: "no"
+    groups: {}
+    values: {}
     marks:
       ディクショナリ用の共有テーブルスペース: 共有テーブルスペースのファイル名は
       テーブルごとのテーブルスペース: テーブルごとのテーブルスペースは既定で有効
       undo テーブルスペース: undo テーブルスペースは 2 つで固定
-  storage/page/flags.md:
-    title: 種類ごとのフラグの値
-    groups:
-      立てるビット:
-        - POST_ANTELOPE (0)
-        - ATOMIC_BLOBS (5)
-        - SHARED (11)
-        - SDI (14)
-    values:
-      立てる: "yes"
-      立てない: "no"
-    marks: {}
-  storage/page/page-types.md:
-    title: ページ型
-    groups:
-      MineSQL:
-        - 持つか
-    values:
-      持つ: "yes"
-      持たない: "no"
-    marks: {}
-links:
-  storage/page/first-pages.md: どのテーブルスペースにも先頭に置くページ
-  storage/page/system-pages.md: システムテーブルスペースが固定のページ番号に持つページ
-bands:
-  storage/page/list-fields.md: アドレス、base node、node
-  storage/page/page-frame.md: ページの全体と、本体のチェックサムの計算範囲
-  storage/page/page-header-sum.md: ヘッダーのうちチェックサムの計算に入る範囲
 ranges:
   storage/page/tablespace-ids.md: テーブルスペース ID の範囲
-tables:
-  フラグのビット:
-    - 011_storage/002_page/tablespace_page.md#テーブルスペース 3
-# The byte tables as the specification writes them, under the items that say where the offsets count from. Byte
-# layouts draws them too, but names them by their numbers in the document, which coverage does not take as the ids of
-# the sections' tables.
-choices:
-  011_storage/002_page/tablespace_page.md#テーブルスペース:
-    title: ディクショナリヘッダーの欄
-    inputs:
-      - 欄
-    intro: ディクショナリヘッダーの欄は次のとおり
-  011_storage/002_page/tablespace_page.md#テーブルスペース 2:
-    title: FSP ヘッダーの欄
-    inputs:
-      - 欄
-    intro: FSP ヘッダーの欄は次のとおり
-  011_storage/002_page/tablespace_page.md#extent と空きの管理:
-    title: extent 記述子の欄
-    inputs:
-      - 欄
-    intro: extent 記述子は 40 バイトで
-  011_storage/002_page/tablespace_page.md#segment:
-    title: segment header の欄
-    inputs:
-      - 欄
-    intro: segment header は 10 バイトで
-  011_storage/002_page/tablespace_page.md#segment 2:
-    title: inode の欄
-    inputs:
-      - 欄
-    intro: inode は 192 バイトで
-  011_storage/002_page/tablespace_page.md#ページ:
-    title: ページのヘッダーの欄
-    inputs:
-      - 欄
-    intro: ヘッダーの欄は次のとおり
-  011_storage/002_page/tablespace_page.md#ページ 2:
-    title: ページのトレーラーの欄
-    inputs:
-      - 欄
-    intro: トレーラーの欄は次のとおり
-prose:
-  - 011_storage/002_page/tablespace_page.md#担わないこと
-  - 011_storage/002_page/tablespace_page.md#MySQL の設計の要点
-  - 011_storage/002_page/tablespace_page.md#MineSQL の設計の要点
 # The sections of the elements of the diagram, each shown below it when the reader chooses the element.
 compare:
   011_storage/002_page/tablespace_page.md#テーブルスペース:
@@ -214,10 +71,38 @@ compare:
     element: server.engine.pg.s
   011_storage/002_page/tablespace_page.md#ページ:
     element: server.engine.pg.p
+order:
+  011_storage/002_page/tablespace_page.md#テーブルスペース:
+    - storage/page/tablespace-kinds.md
+    - storage/page/tablespace-ids.md
+  011_storage/002_page/tablespace_page.md#extent と空きの管理:
+    - storage/page/extent-states.md
+    - storage/page/list.md
+    - storage/page/fill.md
 children:
-  reference/tablespace-page-spec:
-    document: reference/tablespace_page_spec.md
-    title: テーブルスペースとページの詳細仕様
+  layouts:
+    tables:
+      - 011_storage/002_page/tablespace_page.md#テーブルスペース
+      - 011_storage/002_page/tablespace_page.md#extent と空きの管理
+      - 011_storage/002_page/tablespace_page.md#segment
+      - 011_storage/002_page/tablespace_page.md#ページ
+    drawings:
+      - 011_storage/002_page/tablespace_page.md#テーブルスペース choices
+      - 011_storage/002_page/tablespace_page.md#テーブルスペース 2
+      - 011_storage/002_page/tablespace_page.md#テーブルスペース 3
+      - storage/page/flags.md
+      - storage/page/first-pages.md
+      - storage/page/system-pages.md
+      - 011_storage/002_page/tablespace_page.md#extent と空きの管理 choices
+      - storage/page/list-fields.md
+      - 011_storage/002_page/tablespace_page.md#segment choices
+      - 011_storage/002_page/tablespace_page.md#segment 2
+      - 011_storage/002_page/tablespace_page.md#ページ choices
+      - 011_storage/002_page/tablespace_page.md#ページ 2
+      - storage/page/page-frame.md
+      - storage/page/page-types.md
+    title: テーブルスペースとページのバイトの並び
+    after: storage/page/page-io.md
 notes:
   storage/page/tablespace-ids.md:
     - ストレージエンジンは、新しいテーブルスペースの ID を次の値にして振る
@@ -233,21 +118,15 @@ notes:
     - 最初の ID は 0xFFFFFFF0 − 2
     - 1 回切り捨てると
     - 0xFFFFFF6F の番号は
-  storage/page/first-pages.md:
-    - 2 枚目以降の記述子ページは
-  storage/page/system-pages.md:
-    - 各 undo テーブルスペースは
   storage/page/segment-create.md:
     - B+Tree では、ルートページのページヘッダーに
   storage/page/fill.md:
     - ストレージエンジンは、extent 記述子を次の値で初期化する
     - segment ID は 0、状態は FREE
     - ビットマップは全ビットを 1 にする
-  storage/page/list-fields.md:
-    - アドレスの「なし」は
-  storage/page/page-header-sum.md:
-    - CRC-32C は、ビットを逆順にした
-    - チェックサム、フラッシュ LSN、テーブルスペース ID、トレーラーの欄は計算に入れない
+  storage/page/page-io.md:
+    - ヘッダーとトレーラーの Page LSN を比べ
+    - チェックサムと合わせて、二重書き込みバッファのリカバリで
   storage/page/create-drop.md:
     - 起動時には、システムテーブルスペース
   storage/page/allocate.md:
@@ -319,9 +198,18 @@ coverage:
         - "空きの管理:"
         - "ページの共通の形式:"
         - ページを書くときにチェックサムを計算して書き
+    # The diagram of the storage engine's parts shows which part does the last two, and the table of support tells
+    # that MineSQL does not have the others.
     011_storage/002_page/tablespace_page.md#担わないこと:
-      drawn:
-        - 011_storage/002_page/tablespace_page.md#担わないこと
+      by:
+        - 011_storage/README.md#行の読み書きとコミット
+      read:
+        - "ページの中のレコードの配置:"
+        - "ページのメモリ上の出し入れと書き出し:"
+      support:
+        - "一時テーブルスペース:"
+        - "`CREATE TABLESPACE` など"
+        - 圧縮、暗号化、SDI、ページ外格納、変更バッファのためのページ
     011_storage/002_page/tablespace_page.md#構成要素:
       drawn:
         - storage_4
@@ -354,15 +242,14 @@ coverage:
         - storage/page/system-pages.md
         - storage/page/flags.md
       # The items the matrices, the drawings of links, the drawing of ranges and the byte tables show, left out of the
-      # columns side by side.
+      # columns side by side. The page of byte layouts shows the drawings of links, the matrix of the flags and the byte
+      # tables, with the notes below the drawings of links.
       read:
         - 種類は次のとおり
         - システムテーブルスペース @1
         - ディクショナリ用の共有テーブルスペース @1
         - テーブルごとのテーブルスペース @1
         - undo テーブルスペース @1
-        - 一時テーブルスペース @1
-        - ユーザーが作る一般テーブルスペース
         - テーブルごとのテーブルスペースは既定で有効
         - ファイルの置き場所は次のとおり
         - "システムテーブルスペース: データ"
@@ -379,11 +266,13 @@ coverage:
         - どのテーブルスペースも先頭に
         - FSP ヘッダーと extent 記述子のページ、
         - 記述子ページとビットマップページは
+        - 2 枚目以降の記述子ページは
         - システムテーブルスペースはさらに
         - 変更バッファのヘッダーと B+Tree のルート
         - トランザクションシステムのページ
         - 最初のロールバックセグメント
         - ディクショナリヘッダー
+        - 各 undo テーブルスペースは
         - 初期の大きさは
         - テーブルごとのテーブルスペースは 7 ページ
         - テーブルスペース ID は 4 バイトで
@@ -411,6 +300,10 @@ coverage:
         - 一時テーブルスペースの ID の範囲は
         - undo テーブルスペースは 2 つで固定
         - 共有テーブルスペースのファイル名は
+      # The kinds MineSQL does not have, which the table of support tells.
+      support:
+        - 一時テーブルスペース @1
+        - ユーザーが作る一般テーブルスペース
       trim:
         - ディクショナリヘッダーの行 ID の欄は
         - 置き場所のディレクトリと、起動時の走査に足すディレクトリは、サーバー
@@ -426,7 +319,8 @@ coverage:
         - storage/page/list.md
         - storage/page/list-fields.md
       # The items the flowcharts of the states, of fill and of the list, the bands and the byte table show, left out of
-      # the columns side by side.
+      # the columns side by side. The page of byte layouts shows the band and the byte table, with the note below the
+      # band, and in a column the values of the states, the bitmap and where an extent descriptor is.
       read:
         - extent 記述子は、所属する segment
         - 状態は、未初期化
@@ -449,12 +343,27 @@ coverage:
         - リストは、ページ内の位置で
         - 両端を指す base node は
         - ページ内の位置 (アドレス) は
+        - アドレスの「なし」は
         - base node は 16 バイトで
         - node は 12 バイトで
         - extent 記述子は 40 バイトで
         - 状態の値は次のとおり
         - 0 は未初期化
         - 3 は FULL_FRAG
+        - ビットマップでは
+        - 2i ビット目は
+        - 2i + 1 ビット目は
+        - ビットの番号は
+        - 記述子ページは extent 記述子の配列を
+        - 記述子ページのページ番号 =
+        - 配列の中の番号 =
+        - 記述子の位置 =
+        - "数値の例: ページ番号 20000"
+        - 記述子ページは 20000
+        - 配列の中の番号は
+        - 位置は 150
+        - ページ番号 20000 は
+        - そのページの free bit は
       trim:
         - 記述子ページを含む extent で使用中にするのは
     011_storage/002_page/tablespace_page.md#segment:
@@ -466,7 +375,8 @@ coverage:
         - storage/page/segment-create.md
         - storage/page/allocate.md
         - storage/page/reserve.md
-      # The items the class diagram, the flowcharts and the byte tables show, left out of the column.
+      # The items the class diagram, the flowcharts and the byte tables show, left out of the column. The page of byte
+      # layouts shows the byte tables, and in a column where the inodes are in an inode page.
       read:
         - 1 本の B+Tree は、ブランチ
         - inode が持つもの
@@ -482,6 +392,8 @@ coverage:
         - segment header (テーブルスペース ID
         - segment header は 10 バイトで
         - inode は 192 バイトで
+        - inode ページは、ページの先頭から
+        - 50 バイト目から inode を並べ
         - ページを要求する B+Tree は
         - ストレージエンジンは、処理の流れの
         - ストレージエンジンは、B+Tree の分割などの前に
@@ -496,7 +408,8 @@ coverage:
         - storage/page/page-header-sum.md
         - storage/page/page-types.md
       # The items the flowchart, the bands, the byte tables and the matrix of the page types show, left out of the
-      # columns side by side.
+      # columns side by side. The page of byte layouts shows the bands, the byte tables and the matrix, with the notes
+      # below the bands, and in a column how a page number says none.
       read:
         - チェックサム、ページ番号、前のページ番号
         - Page LSN (最後に変えた LSN)
@@ -505,13 +418,15 @@ coverage:
         - 続けてチェックサムを計算し
         - ストレージエンジンは、ページを読むときに
         - チェックサムは既定で crc32
+        - ページ番号の「なし」は
         - チェックサムは次の式で計算する
         - チェックサム = CRC-32C
+        - CRC-32C は、ビットを逆順にした
+        - チェックサム、フラッシュ LSN、テーブルスペース ID、トレーラーの欄は計算に入れない
         - ページ型は次のとおり
         - 割り当て済みで未使用、undo ログ、inode、segment header 用 @1
         - FSP ヘッダー、extent 記述子、トランザクションシステム、ロールバックセグメントの一覧 @1
         - インデックス、空間インデックス
-        - 変更バッファの空きリストとビットマップ
         - ヘッダーの欄は次のとおり
         - ページの本体は 38 バイト目から
         - トレーラーの欄は次のとおり
@@ -519,14 +434,17 @@ coverage:
         - 割り当て済みで未使用 0
         - トランザクションシステム 7
         - インデックス 17855
-        - 変更バッファの空きリスト 4
-        - BLOB 10〜12
-        - 旧形式の二重書き込み 20
         - ページ型は MySQL の一覧のうち次だけを持つ
         - 割り当て済みで未使用、undo ログ、inode、segment header 用 @2
         - FSP ヘッダー、extent 記述子、トランザクションシステム、ロールバックセグメントの一覧 @2
         - インデックス @3
         - ページ型の値は MySQL と同じ値を使う
+      # The page types MineSQL does not have, which the table of support tells.
+      support:
+        - 変更バッファの空きリストとビットマップ
+        - 変更バッファの空きリスト 4
+        - BLOB 10〜12
+        - 旧形式の二重書き込み 20
       trim:
         - ページサイズは 16 KB で固定
         - チェックサムは crc32 で固定
@@ -640,9 +558,30 @@ coverage:
       trim:
         - 伸ばす幅はサーバーの設定ファイルの値で持ち
         - 確保した領域にゼロを書くかは
+    # The rules MineSQL follows that the sections above state, the reason the table of support tells, and the check of
+    # the Page LSN of the header and the trailer below the flowchart of the page's writing and reading.
     011_storage/002_page/tablespace_page.md#MySQL の設計の要点:
-      drawn:
-        - 011_storage/002_page/tablespace_page.md#MySQL の設計の要点
+      models:
+        - storage/page/page-io.md
+      read:
+        - 領域はテーブルスペース、extent、segment、ページの単位で管理する
+        - 小さな segment には frag ページを
+        - B+Tree のリーフとブランチを別の segment にする
+        - 記述子ページを一定間隔に置き
+      support:
+        - extent の単位で割り当てるので
+        - 順に読むときの I/O が少ない
+        - リーフを順に走査するときに
+        - ファイルの大きさに上限がなく
+        - ページの先頭にページ型を持つので
+    # The page of byte layouts shows the fixed pages below the drawing of links of the system tablespace, and the table
+    # of support tells the reason of the fewer kinds.
     011_storage/002_page/tablespace_page.md#MineSQL の設計の要点:
-      drawn:
-        - 011_storage/002_page/tablespace_page.md#MineSQL の設計の要点
+      models:
+        - storage/page/system-pages.md
+      read:
+        - 持たない部品のページは置かず
+        - 後から部品を足すときは
+      support:
+        - 持たない部品 (一時テーブル
+        - 残す欄の形式は
