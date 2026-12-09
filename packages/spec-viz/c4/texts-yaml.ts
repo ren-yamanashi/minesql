@@ -46,6 +46,7 @@ const keys = [
   "additions",
   "lifts",
   "openedBy",
+  "outside",
   "drawings",
   "order",
 ];
@@ -94,9 +95,10 @@ export function parseTexts(yaml: string, where: string): PageTexts {
 
 function drawingParts(document: Record<string, unknown>, where: string): Partial<PageTexts> {
   const { children, badges, compare, matrices, bands, formulas, tables, prose, syntax } = document;
-  const { notesFrom, breaks, timelines, opens, additions, lifts, openedBy, drawings, order } = document;
+  const { notesFrom, breaks, timelines, opens, additions, lifts, openedBy, outside, drawings, order } = document;
   return {
     ...(drawings === undefined ? {} : { drawings: textList(drawings, `${where} drawings`) }),
+    ...(outside === undefined ? {} : { outside: textList(outside, `${where} outside`) }),
     ...(order === undefined ? {} : { order: wordLists(order, `${where} order`) }),
     ...(opens === undefined ? {} : { opens: textMappings(opens, `${where} opens`) }),
     ...(additions === undefined ? {} : { additions: additionTexts(additions, `${where} additions`) }),

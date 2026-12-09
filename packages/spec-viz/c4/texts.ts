@@ -37,6 +37,8 @@ export interface PageTexts {
   lifts?: Record<string, LiftTexts>;
   /** The element of a view (by the view's id) whose box opens the page, or a list of them (see c4/opened-by.ts). */
   openedBy?: Record<string, string | string[]>;
+  /** The elements the module's diagrams draw faded, though the model puts them in it (see c4/module-partners.ts). */
+  outside?: string[];
   /** The title of an element on the page instead of its title in the model, keyed by its fqn. */
   titles?: Record<string, string>;
   /** The diagram of the page's 処理の流れ drawn first (see site/flows.ts). */

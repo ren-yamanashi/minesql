@@ -9,7 +9,7 @@ import { PlayerBar } from "../ui/player-bar.tsx";
 import { Heading } from "../ui/section.tsx";
 import { TextAlternative } from "../ui/text-alternative.tsx";
 import { useLit } from "../join/join-context.tsx";
-import { type BoxPage, markBoxPages, markFlowchart, markJoined } from "./mermaid-svg.ts";
+import { type BoxPage, markBoxPages, markFaded, markFlowchart, markJoined } from "./mermaid-svg.ts";
 import { useMermaid } from "./use-mermaid.ts";
 import { litBy, nextOptions, type Option, plainText, type Step } from "./walk.ts";
 import texts from "virtual:ui-texts";
@@ -44,6 +44,7 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
       shown.map((option) => option.step),
     );
     markJoined(svg, joined);
+    if (flow.faded) markFaded(svg, flow.faded);
     if (flow.pages && navigate) markBoxPages(svg, boxPages(flow), navigate);
   });
 

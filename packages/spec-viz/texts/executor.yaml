@@ -21,7 +21,6 @@ relations:
   ext_pr -> server.session.executor.rb: 評価された 1 行を受け取る
 titles:
   server.session.executor.pl: "実行計画\n(イテレータのツリー)"
-journey: []
 mainFlow:
   id: 010_executor/executor.md#SELECT の実行
   heading: Main flow

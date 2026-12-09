@@ -1,3 +1,5 @@
+import { fadedStyle } from "../../c4/colors.ts";
+import type { FadedBox } from "../../extract/faded-boxes.ts";
 import type { Scheme } from "../scheme/scheme.ts";
 import { linkDrawn } from "../ui/drawn-links.ts";
 import type { Lit, Step } from "./walk.ts";
@@ -45,17 +47,42 @@ export function renderFlowchart(source: string, scheme: Scheme): Promise<string>
 
 /**
  * Moves the titles of the drawn diagram's subgraphs above its arrows: mermaid draws the titles first, and an arrow
- * into a subgraph crosses its title. Each title stays in its own subgraph's coordinates (the end of the same group).
+ * into a subgraph crosses its title. Each title stays in its own subgraph's coordinates (the end of the same group), in
+ * a group that keeps the id of its subgraph's group in `data-cluster`.
  */
 export function raiseSubgraphTitles(svg: Element): void {
   for (const title of svg.querySelectorAll("g.cluster-label")) {
     const root = title.closest("g.root");
     if (!root) continue;
     // mermaid styles the title as a part of its cluster.
-    const cluster = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    const cluster = svg.ownerDocument.createElementNS(svgNamespace, "g");
     cluster.setAttribute("class", "cluster");
+    const own = title.closest("g.cluster")?.id;
+    if (own) cluster.setAttribute("data-cluster", own);
     cluster.append(title);
     root.append(cluster);
+  }
+}
+
+/**
+ * Fills the boxes and the frames of another module (`faded`, keyed by their ids, see extract/faded-boxes.ts) in their
+ * faded colors (`flow-faded`), as the diagrams of the parts draw an element outside the page's module.
+ */
+export function markFaded(svg: Element, faded: FadedBox[]): void {
+  for (const { id, color } of faded) {
+    const style = fadedStyle(color);
+    if (!style) continue;
+    // mermaid gives a subgraph's group the id `<svg id>-<subgraph id>`, and raiseSubgraphTitles moves its title.
+    const frame = `${svg.id}-${id}`;
+    const frames = [...svg.querySelectorAll("g.cluster")].filter(
+      (group) => group.id === frame || group.getAttribute("data-cluster") === frame,
+    );
+    for (const element of [...vertexElements(svg, id), ...frames] as (Element & ElementCSSInlineStyle)[]) {
+      element.classList.add("flow-faded");
+      element.style.setProperty("--faded-fill", style["--likec4-palette-fill"] ?? "");
+      element.style.setProperty("--faded-stroke", style["--likec4-palette-stroke"] ?? "");
+      element.style.setProperty("--faded-text", style["--likec4-palette-hiContrast"] ?? "");
+    }
   }
 }
 

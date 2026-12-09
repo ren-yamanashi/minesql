@@ -245,6 +245,36 @@ describe("parseModel", () => {
       "models/c/x.md: states is not a mapping of states to names",
     );
   });
+
+  it("reads outside, the boxes and the frames of a flowchart keyed by their ids with the slugs of their modules", () => {
+    // GIVEN: input(string)
+    const front = ["---", "from:", "  - m/a.md#流れ", "outside:", "  E: storage", "---", ""];
+
+    // WHEN
+    const result = parseModel([...front, fence("flowchart LR\n  D --> E")].join("\n"), "dict/e.md");
+
+    // THEN
+    expect(result).toMatchObject({ kind: "flowchart", outside: { E: "storage" } });
+  });
+
+  it("throws for outside on a diagram that is not a flowchart, on a tree or on a table, and for outside that is not a mapping of boxes to slugs", () => {
+    // GIVEN: input(string)
+    const front = (lines: string[]) => ["---", "from:", "  - m/a.md#流れ", ...lines, "---", ""].join("\n");
+    const outside = ["outside: { E: storage }"];
+    const table = ["| a |", "| --- |", "| 1 |"].join("\n");
+    const unboxed = "models/c/x.md: outside names the boxes of no flowchart (a tree is not one)";
+
+    // WHEN
+    // THEN
+    expect(() => parseModel(`${front(outside)}${fence("sequenceDiagram\n  A->>E: x")}`, "c/x.md")).toThrow(unboxed);
+    expect(() =>
+      parseModel(`${front(["drawing: tree", ...outside])}${fence("flowchart TD\n  D --> E")}`, "c/x.md"),
+    ).toThrow(unboxed);
+    expect(() => parseModel(`${front(outside)}${table}\n`, "c/x.md")).toThrow(unboxed);
+    expect(() => parseModel(`${front(["outside: [E]"])}${fence("flowchart LR\n  D --> E")}`, "c/x.md")).toThrow(
+      "models/c/x.md: outside is not a mapping of boxes to modules",
+    );
+  });
 });
 
 describe("readModels", () => {

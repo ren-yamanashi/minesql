@@ -22,7 +22,6 @@ relations:
 titles:
   ext_x: CREATE USER や GRANT の実行
   ext_c2: SHA256 パスワードキャッシュ
-journey: []
 views:
   acl:
     # A line break in a title is where the diagram breaks it, so that a word is not cut in two.

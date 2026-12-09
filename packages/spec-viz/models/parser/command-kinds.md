@@ -2,6 +2,8 @@
 from:
   - 005_parser/sql_parser.md#MineSQL の設計の要点
 at: ステートメントの種別の違いは
+outside:
+  session: session
 ---
 
 ```mermaid

@@ -1,6 +1,8 @@
 ---
 from:
   - 006_dictionary/data_dictionary.md#ストレージエンジンとの関係
+outside:
+  E: storage
 ---
 
 ```mermaid

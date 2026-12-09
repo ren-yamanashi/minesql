@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type CoverageSection, coverageSections } from "./coverage-sections.ts";
+import { fadedBoxes } from "./faded-boxes.ts";
 import { parseDrawnFlowchart } from "./flowchart.ts";
 import { itemText } from "./markdown.ts";
 import type { ModelDiagram } from "./models.ts";
@@ -18,9 +19,10 @@ import type { ModuleSpec } from "./types.ts";
  * of the document of the first section it is drawn from (see documentGroups; `extra` as there), at that section's
  * heading (or at its part the model's `at` names), as the diagrams of the documents are placed at their lines. The
  * meanings of a state diagram's states are read from its sections (from the list of its states alone when they have
- * one, see ownStateItem), and its states are named by the model where the sections name none. Lists why a model cannot
- * be added: a section the module's documents do not have, words of `at`
- * that name no one part, or a diagram mermaid cannot read.
+ * one, see ownStateItem), and its states are named by the model where the sections name none. A flowchart draws faded
+ * the boxes and the frames its `outside` names (see faded-boxes.ts). Lists why a model cannot be added: a section the
+ * module's documents do not have, words of `at` that name no one part, a diagram mermaid cannot read, or a box of
+ * `outside` that cannot be drawn faded.
  */
 export async function withModelFlows(
   groups: FlowGroup[],
@@ -66,7 +68,10 @@ export async function withModelFlows(
         const { flowchart, edgeIds } = await parseDrawnFlowchart(model.source);
         const vertices = flowchart.vertices.map((vertex) => ({ id: vertex.id, label: vertex.label }));
         const arrows = flowchart.edges.map((edge, index) => ({ id: edgeIds[index] ?? "", ...edge }));
-        group.flows.push({ id: model.id, at, source: model.source, vertices, arrows });
+        const faded = model.outside ? fadedBoxes(flowchart, model.outside, model.module) : undefined;
+        errors.push(...(faded?.errors ?? []).map((error) => `models/${model.id}: ${error}`));
+        const drawn = { id: model.id, at, source: model.source, vertices, arrows };
+        group.flows.push(faded?.boxes.length ? { ...drawn, faded: faded.boxes } : drawn);
       } else {
         const diagram = await parseStateDiagram(model.source);
         const nodes = sections.flatMap((section) => section?.nodes ?? []);

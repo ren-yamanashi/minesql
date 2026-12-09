@@ -1,6 +1,7 @@
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vite-plus/test";
-import { markBoxPages, markJoined, withDrawnWidth } from "./mermaid-svg.ts";
+import { fadedStyle } from "../../c4/colors.ts";
+import { markBoxPages, markFaded, markJoined, raiseSubgraphTitles, withDrawnWidth } from "./mermaid-svg.ts";
 
 describe("withDrawnWidth", () => {
   it("puts the width of the viewBox as --drawn-width at the head of the first svg element's style", () => {
@@ -39,6 +40,68 @@ describe("withDrawnWidth", () => {
 
     // THEN
     expect(result).toBe(svg);
+  });
+});
+
+describe("raiseSubgraphTitles", () => {
+  it("moves each subgraph's title to a group of its own at the end of the root, which keeps the id of the subgraph's group", () => {
+    // GIVEN
+    const { document } = new JSDOM(
+      '<svg id="flow-1"><g class="root"><g class="cluster" id="flow-1-s"><rect></rect><g class="cluster-label"></g></g><g class="node"></g></g></svg>',
+    ).window;
+    const svg = document.querySelector("svg");
+    if (!svg) throw new Error("no svg");
+
+    // WHEN
+    raiseSubgraphTitles(svg);
+
+    // THEN
+    const root = svg.querySelector("g.root");
+    expect([...(root?.children ?? [])].map((child) => [child.getAttribute("class"), child.id])).toEqual([
+      ["cluster", "flow-1-s"],
+      ["node", ""],
+      ["cluster", ""],
+    ]);
+    expect(root?.lastElementChild?.getAttribute("data-cluster")).toBe("flow-1-s");
+    expect(root?.lastElementChild?.firstElementChild?.getAttribute("class")).toBe("cluster-label");
+    expect(svg.querySelector("#flow-1-s")?.children.length).toBe(1);
+  });
+});
+
+describe("markFaded", () => {
+  it("fills the boxes and the frames it names, the frame's raised title too, in their faded colors, and leaves the others", () => {
+    // GIVEN
+    const { document } = new JSDOM(
+      [
+        '<svg id="flow-1"><g class="root">',
+        '<g class="cluster" id="flow-1-s"><rect></rect></g>',
+        '<g class="node" id="flow-1-flowchart-b-2"></g><g class="node" id="flow-1-flowchart-a-1"></g>',
+        '<g class="cluster" data-cluster="flow-1-s"><g class="cluster-label"></g></g>',
+        "</g></svg>",
+      ].join(""),
+    ).window;
+    const svg = document.querySelector("svg");
+    if (!svg) throw new Error("no svg");
+    const style = fadedStyle("m_session_faded");
+
+    // WHEN
+    markFaded(svg, [
+      { id: "s", color: "m_session_faded" },
+      { id: "b", color: "m_session_faded" },
+    ]);
+
+    // THEN
+    const faded = [...svg.querySelectorAll(".flow-faded")] as HTMLElement[];
+    expect(faded.map((element) => element.id || element.getAttribute("data-cluster"))).toEqual([
+      "flow-1-s",
+      "flow-1-flowchart-b-2",
+      "flow-1-s",
+    ]);
+    expect(faded.map((element) => element.style.getPropertyValue("--faded-fill"))).toEqual(
+      faded.map(() => style?.["--likec4-palette-fill"]),
+    );
+    expect(faded[1]?.style.getPropertyValue("--faded-text")).toBe(style?.["--likec4-palette-hiContrast"]);
+    expect(svg.querySelector("#flow-1-flowchart-a-1")?.getAttribute("class")).toBe("node");
   });
 });
 

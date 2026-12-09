@@ -36,7 +36,6 @@ titles:
   server.dict.l: "メタデータ\nロック"
   server.dict.t: "ディクショナリ\nテーブル"
   server.dict.o: "ディクショナリ\nオブジェクト"
-journey: []
 mainFlow:
   id: 006_dictionary/data_dictionary.md#定義の参照
   heading: Main flow
