@@ -62,3 +62,4 @@
 - ページ読み取りのコストの分け方: メモリ上とディスク上で分けるので、バッファプールにあるテーブルの走査が安く見積もられる (出どころ: docs/specification/009_optimizer/optimizer.md:759)
 - 条件を評価する段: 関係するテーブルがそろう最初の段で評価し、行を早く絞り、後の段に渡す行数を減らす (出どころ: docs/specification/009_optimizer/optimizer.md:762)
 - 定数テーブルを実行の前に読む理由: 1 行に決まるテーブルを結合順序の探索から外し、その値で他のテーブルの条件を絞る (出どころ: docs/specification/009_optimizer/optimizer.md:764)
+- 内部一時テーブルを持たないこと: 一時テーブルスペースを持たない決定と対になる (出どころ: docs/specification/009_optimizer/optimizer.md:769)
