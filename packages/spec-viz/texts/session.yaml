@@ -256,6 +256,8 @@ coverage:
       support:
         - 手順 6 を持たない
         - 一時テーブル、ビュー、暗号化した
+      trim:
+        - 手順 1 で確かめるスキーマは
     004_session/internal_session.md#診断領域 (Diagnostics Area):
       models:
         - session/context.md
