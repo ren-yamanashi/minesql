@@ -1,43 +1,243 @@
-# The page of the error list (errors/errors.md): its tables, whose rows the reader keeps by the words of a number, a
-# name or a message. The page has no diagram of the parts.
+# The page of the error list (errors/errors.md): the fields of Error, how its SQLSTATE and severity are chosen, the
+# placeholders of a format, and, for each section of the list, its table, whose rows the reader keeps by the words of a
+# number, a name or a message, and what fills the placeholders of its formats. The page has no diagram of the parts.
+# The purpose gives the list above the document's first section, which no section of coverage shows.
+purpose: サーバーがクライアントに返す Error の番号、SQLSTATE、メッセージの一覧。各層の仕様書は場面とエラー名だけを書き、番号とメッセージはこの一覧を参照する。同じ場面には、どの層で起きても同じエラーを返す
+flows:
+  errors/sqlstate.md: Error の SQLSTATE と深刻度の決まり方
+  errors/kill-client.md: kill_client が返すエラー
+links:
+  errors/format.md: 書式の指定と埋め込む値
+trees:
+  errors/error.md:
+    title: Error のフィールド
+  errors/connection.md:
+    title: 接続と capability のエラーの書式に埋め込む値
+  errors/authentication.md:
+    title: 認証のエラーの書式に埋め込む値
+  errors/dispatcher.md:
+    title: ディスパッチャのエラーの書式に埋め込む値
+  errors/syntax.md:
+    title: 構文のエラーの書式に埋め込む値
+  errors/name-resolution.md:
+    title: 名前解決のエラーの例
+  errors/write.md:
+    title: 書き込みの値と制約のエラーの書式に埋め込む値
+  errors/histogram.md:
+    title: ヒストグラムのエラーの書式に埋め込む値
+  errors/account.md:
+    title: アカウントと権限のエラーの書式に埋め込む値
+  errors/statement.md:
+    title: SQL ステートメントの処理
+# One table for each section, so that the tree and the notes of a section stand next to its table: the page places a
+# tree at the heading of its section and a group of tables at its first table.
 tables:
-  エラーの一覧の表:
+  接続と capability のエラーの表:
     - errors/errors.md#接続と capability
+  認証のエラーの表:
     - errors/errors.md#認証
+  ディスパッチャのエラーの表:
     - errors/errors.md#ディスパッチャ
+  構文のエラーの表:
     - errors/errors.md#構文
+  名前解決のエラーの表:
     - errors/errors.md#名前解決
+  定義の操作のエラーの表:
     - errors/errors.md#定義の操作
+  書き込みの値と制約のエラーの表:
     - errors/errors.md#書き込みの値と制約
+  ロックのエラーの表:
     - errors/errors.md#ロック
+  ヒストグラムのエラーの表:
     - errors/errors.md#ヒストグラム
+  KILL のエラーの表:
     - errors/errors.md#KILL
+  アカウントと権限のエラーの表:
     - errors/errors.md#アカウントと権限
+notes:
+  errors/error.md:
+    - 深刻度の意味は
+    - エラー名 (`ER_` で始まる名前) は
+  errors/sqlstate.md:
+    - 同じ番号でも、作る部品が違えば
+    - "例: 1045"
+    - 認証の失敗のエラーは
+    - 同じ 1045 でも
+    - "`GRANT` の権限不足のエラーは"
+    - 下の表の SQLSTATE の列は
+  errors/format.md:
+    - メッセージは書式の文字列に値を埋め込んで作る
+    - "`%-.64s` のような精度の指定は"
+    - 書式の文字列は MySQL と同じ英語の文をそのまま使う
+  # The notes of a section of the tables stand below its table, which they talk about.
+  errors/errors.md#接続と capability:
+    - X Plugin が作るエラーで
+    - 1047 の SQLSTATE は
+  errors/errors.md#認証:
+    - X Plugin が作るエラーで
+    - アカウントが存在しない場合も
+    - クライアントはどちらで失敗したかを区別できない
+    - 1049 と 1044 は
+    - 書式と値は
+    - 1251 は
+  errors/errors.md#ディスパッチャ:
+    - X Plugin が作るエラーで
+    - 1317 だけは
+  errors/statement.md:
+    - 内部セッションが作るエラーで
+    - ディスパッチャはこのエラーを `ERROR` で送る
+    - 実行中に kill を要求された場合だけ
+  errors/errors.md#書き込みの値と制約:
+    - 1062 の番号は
+  errors/errors.md#ヒストグラム:
+    - 1690 は構文の解析で起き
+    - 3624〜3627 は `Error` として返さず
+    - 結果の行の `Msg_type` は
+    - 結果の行の形は
+  errors/errors.md#KILL:
+    - 1094 と 1095 の書式は
+    - "`KILL` のエラーは内部セッションが作り"
+  errors/errors.md#アカウントと権限:
+    - 1235 は、MySQL が対応しない機能に使うエラーで
+    - MySQL はホストに名前やパターンを書けるので
+    - 権限の名前を並べる順は
 children:
   reference/errors-spec:
     document: reference/errors_spec.md
     title: エラーの一覧の参照資料
 coverage:
+  finished:
+    - errors/errors.md
   sections:
+    errors/errors.md#エラーの形:
+      models: [errors/error.md]
+      # The tree shows the four fields and the two severities.
+      read:
+        - "`Error` は次の 4 つのフィールドを持つ"
+        - "`severity`: 深刻度"
+        - "`code`: エラー番号"
+        - "`sql_state`: SQLSTATE"
+        - "`msg`: メッセージ"
+        - "`ERROR` は、実行中のシーケンスを中断し"
+        - "`FATAL` は、セッションを閉じ"
+    errors/errors.md#SQLSTATE の決まり方:
+      models: [errors/sqlstate.md]
+      # The flowchart shows the two parts that make an error and the SQLSTATE each puts in.
+      read:
+        - エラーを作る部品によって
+        - X Plugin が作るエラーは
+        - 内部セッションが作るエラーは
+    errors/errors.md#メッセージの書式:
+      models: [errors/format.md]
+      # The drawing of links shows the kind of value each placeholder takes.
+      read:
+        - "`%s` には文字列を"
     errors/errors.md#接続と capability:
       drawn: [errors/errors.md#接続と capability]
+      models: [errors/connection.md]
+      # The tree shows the value of `%s` and the example.
+      read:
+        - "`%s` には capability の名前が入る"
+        - "例: `tls` に `false` を設定すると"
     errors/errors.md#認証:
       drawn: [errors/errors.md#認証]
+      models: [errors/authentication.md]
+      # The tree shows the values of the placeholders of 1045 and the example.
+      read:
+        - 1045 の書式に埋め込む値
+        - "1 つ目の `%s`: 資格情報のユーザー名"
+        - "2 つ目の `%s`: 接続元のホスト"
+        - "3 つ目の `%s`: 資格情報のパスワード"
+        - "例: `Access denied for user 'alice'"
     errors/errors.md#ディスパッチャ:
       drawn: [errors/errors.md#ディスパッチャ]
+      models: [errors/sqlstate.md, errors/dispatcher.md, errors/kill-client.md]
+      # The tree shows the values of the placeholders, and the flowchart of kill_client how it runs KILL.
+      read:
+        - 5157 の 1 つ目の `%s` には
+        - "例: `Invalid mysqlx command foo`"
+        - 1094 と 1095 の `%s` には
+        - "`kill_client` は、対象のセッションの内部セッションに"
+        - 対象が別のアカウントの接続なら
+    errors/errors.md#SQL ステートメントの処理:
+      # The tree shows which sections of the tables the internal session's errors are, and its notes the SQLSTATE
+      # and the severity the flowchart of the SQLSTATE draws too.
+      models: [errors/sqlstate.md, errors/statement.md]
     errors/errors.md#構文:
       drawn: [errors/errors.md#構文]
+      models: [errors/syntax.md]
+      # The tree shows the values of the placeholders of 1064 and 1300 and the examples.
+      read:
+        - 書式に埋め込む値
+        - "1 つ目の `%s`: `You have an error"
+        - "2 つ目の `%s`: 文法に合わなかった位置"
+        - "`%d`: その位置の行番号"
+        - "例: `SELEC 1` は次のメッセージになる"
+        - "`You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near"
+        - 1300 の書式に埋め込む値
+        - "1 つ目の `%s`: 文字セットの名前"
+        - "2 つ目の `%s`: 正しくない最初のバイト"
+        - "例: `SELECT _utf8mb4 X'FF'`"
     errors/errors.md#名前解決:
       drawn: [errors/errors.md#名前解決]
+      models: [errors/name-resolution.md]
+      # The tree shows each example under the format it fills.
+      read:
+        - 例
+        - "`SELECT * FROM nosuch`"
+        - "`SELECT nocol FROM t`"
+        - "`SELECT id FROM t a, t b`"
+        - "`DROP TABLE nosuch`"
     errors/errors.md#定義の操作:
       drawn: [errors/errors.md#定義の操作]
     errors/errors.md#書き込みの値と制約:
       drawn: [errors/errors.md#書き込みの値と制約]
+      models: [errors/write.md]
+      # The tree shows the values of the placeholders and the examples.
+      read:
+        - 1 つ目の `%s` には重複した値が
+        - 主キーのインデックス名は `PRIMARY`
+        - "例: `Duplicate entry '1'"
+        - "`at row %ld` の `%ld` には"
+        - "例: `Data too long for column 'name'"
+        - 1366 の 1 つ目の `%s` には
+        - "例: `Incorrect integer value"
+        - 1451 と 1452 の `%s` には
+      # The message of the example holds backticks, which a label of a tree reads as the ends of code spans: no
+      # drawing shows a code block of the specification as written beside the tables.
+      later:
+        - "例: 子のテーブル `c` に親にない値を入れると"
+        - Cannot add or update a child row
     errors/errors.md#ロック:
       drawn: [errors/errors.md#ロック]
     errors/errors.md#ヒストグラム:
       drawn: [errors/errors.md#ヒストグラム]
+      models: [errors/histogram.md]
+      # The tree shows the values of the placeholders of 1690 and of 3624 to 3627 and the example.
+      read:
+        - 1 つ目の `%s` には `Number of buckets`
+        - "例: `Number of buckets value"
+        - 3 つの `%s` には
     errors/errors.md#KILL:
       drawn: [errors/errors.md#KILL]
+      models: [errors/kill-client.md]
     errors/errors.md#アカウントと権限:
       drawn: [errors/errors.md#アカウントと権限]
+      models: [errors/account.md]
+      # The tree shows the values of the placeholders and the examples.
+      read:
+        - 1396 の 1 つ目の `%s` には
+        - "例: `CREATE USER 'u'@'%'` の重複"
+        - "例: `DROP USER 'nouser'@'%'`"
+        - "`%s` には `account host other than '%'`"
+        - 1142 の書式に埋め込む値
+        - "1 つ目の `%s`: 足りない権限の名前"
+        - 2 つ目と 3 つ目の `%s`
+        - "4 つ目の `%s`: テーブル名"
+        - "例: `SELECT command denied"
+        - "例: `SELECT, INSERT command denied"
+        - 1044 と 1045 (`GRANT` / `REVOKE`) のホストの位置
+        - "例: `Access denied for user 'u'@'%' to database"
+        - "例: `Access denied for user 'u'@'%' (using"
+        - 1227 の `%s` には
+        - "例: `Access denied; you need"
