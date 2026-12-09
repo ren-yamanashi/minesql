@@ -113,4 +113,23 @@ describe("assertCoverage", () => {
     // THEN
     expect(result).not.toThrow();
   });
+
+  it("counts the parts the page shows as it writes them: trimmed and with the site's title words", () => {
+    // GIVEN
+    const markdown = `## 流れ\n\n- MySQL での仕様\n- 固定 (MySQL は可変)\n\n${fence("flowchart TD\n  p --> q")}\n`;
+    const spec = new Map([["m/a.md", coverageSections(markdown, "m/a.md")]]);
+    const notes = [
+      { text: "MySQL の仕様", children: [] },
+      { text: "固定", children: [] },
+    ];
+    const page: SitePage = { path: "/m", viewId: "m", title: "M", flows: [{ flows: [], notes: { m: notes } }] };
+    const coverage = { finished: ["m/a.md"], sections: { "m/a.md#流れ": { drawn: ["m"], trim: ["固定"] } } };
+    const texts = { m: { elements: {}, relations: {}, coverage } };
+
+    // WHEN
+    const result = () => assertCoverage([page], texts, [], spec, () => true);
+
+    // THEN
+    expect(result).not.toThrow();
+  });
 });

@@ -95,8 +95,8 @@ compare:
   # drawn by several drawings, or placed after another section's drawing, are titled with the section's heading.
   011_storage/010_recovery/recovery.md#redo ログの適用:
     columns:
-      - MySQL での仕様 (redo ログの適用)
-      - MineSQL 特有の仕様 (redo ログの適用)
+      - MySQL の仕様 (redo ログの適用)
+      - MineSQL の仕様 (redo ログの適用)
     rows:
       - right:
           - item: なし
@@ -109,8 +109,8 @@ compare:
   011_storage/010_recovery/recovery.md#未完了のトランザクションの復元: {}
   011_storage/010_recovery/recovery.md#リカバリの強制的な実行:
     columns:
-      - MySQL での仕様 (リカバリの強制的な実行)
-      - MineSQL 特有の仕様 (リカバリの強制的な実行)
+      - MySQL の仕様 (リカバリの強制的な実行)
+      - MineSQL の仕様 (リカバリの強制的な実行)
     rows:
       - left:
           - item: リカバリを強制する段階はシステム変数で
@@ -119,8 +119,8 @@ compare:
           - item: 4 は、3 に加えて
   011_storage/010_recovery/recovery.md#読み取り専用の起動:
     columns:
-      - MySQL での仕様 (読み取り専用の起動)
-      - MineSQL 特有の仕様 (読み取り専用の起動)
+      - MySQL の仕様 (読み取り専用の起動)
+      - MineSQL の仕様 (読み取り専用の起動)
     rows:
       - left:
           - item: 読み取り専用の起動はシステム変数で
@@ -132,8 +132,8 @@ compare:
   # The line above the table of the next start is shown by the table.
   011_storage/010_recovery/recovery.md#正常終了:
     columns:
-      - MySQL での仕様 (正常終了)
-      - MineSQL 特有の仕様 (正常終了)
+      - MySQL の仕様 (正常終了)
+      - MineSQL の仕様 (正常終了)
     rows:
       - left:
           - item: 正常終了の設定はシステム変数で

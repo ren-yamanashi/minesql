@@ -117,8 +117,8 @@ ranges:
 compare:
   011_storage/008_transaction/transaction.md#開始と読み取り専用:
     columns:
-      - MySQL での仕様
-      - MineSQL 特有の仕様 (開始と読み取り専用)
+      - MySQL の仕様
+      - MineSQL の仕様 (開始と読み取り専用)
     rows:
       - right:
           - item: なし

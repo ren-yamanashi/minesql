@@ -142,6 +142,24 @@ describe("pageCompare", () => {
     });
   });
 
+  it("takes the items that start with the specification's title words under the columns of the site's title words", () => {
+    // GIVEN
+    const section = sectionOf(["- MySQL での仕様 (鍵)", "  - a", "- MySQL での仕様", "  - b"]);
+    const written = { columns: ["MySQL での仕様", "MineSQL 特有の仕様"] as [string, string] };
+
+    // WHEN
+    const result = section && pageCompare(section, { columns: defaultColumns }, new Set(), 0, new Set());
+    const unmatched = section && pageCompare(section, written, new Set(), 0, new Set());
+
+    // THEN
+    expect(defaultColumns).toEqual(["MySQL の仕様", "MineSQL の仕様"]);
+    expect(result).toMatchObject({
+      rows: [{ left: [{ subtitle: "鍵", items: [{ text: "a" }] }] }, { left: [{ items: [{ text: "b" }] }] }],
+      texts: ["MySQL での仕様 (鍵)", "MySQL での仕様", "a", "b"],
+    });
+    expect(unmatched).toEqual({ errors: ["no items to lay out"] });
+  });
+
   it("returns why it cannot when no item is under a title of a column", () => {
     // GIVEN
     const section = sectionOf(["- MySQL と同じ", "  - a"]);

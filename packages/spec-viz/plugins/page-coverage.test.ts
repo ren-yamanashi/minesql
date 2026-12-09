@@ -141,6 +141,24 @@ describe("pageDrawings", () => {
     expect(result.texts.get("接続を受け入れる")).toBe("class descriptions");
     expect(result.texts.get("図が示す")).toBe("classDiagram");
   });
+
+  it("writes the items the class diagrams show as the page writes them, and keeps how it writes them", () => {
+    // GIVEN
+    const spec: SpecSections = new Map([["m/a.md", coverageSections("## サーバー\n\n- MySQL での仕様\n", "m/a.md")]]);
+    const own: PageTexts = {
+      ...texts,
+      classes: { "m/c.md": { title: "", elements: {}, described: { サーバー: "m/a.md#サーバー" }, read: ["MySQL"] } },
+    };
+    const shownAs = (text: string) => text.replace("での", "の");
+
+    // WHEN
+    const result = pageDrawings(page, [], own, spec, shownAs);
+
+    // THEN
+    expect(result.texts.get("MySQL の仕様")).toBe("classDiagram");
+    expect(result.texts.has("MySQL での仕様")).toBe(false);
+    expect(result.shownAs).toBe(shownAs);
+  });
 });
 
 describe("pageDrawings of the tables and the sections shown as written", () => {

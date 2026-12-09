@@ -192,6 +192,54 @@ describe("partWays", () => {
   });
 });
 
+describe("partWays of the parts trim names", () => {
+  const [compared] = coverageSections(
+    "## 節\n\n- 固定 (MySQL は可変)\n- 可変 (MySQL は固定)\n- 別 (InnoDB は違う)\n\n| a |\n| --- |\n| b |\n",
+    "m/a.md",
+  ).sections;
+
+  it("shows a part the page takes as its text as the page writes it, and moves no part to another way", () => {
+    // GIVEN
+    const texts = new Map([["固定", "notes"]]);
+    const written: PageDrawings = { ...page, texts, shownAs: (text) => text.replace(" (MySQL は可変)", "") };
+
+    // WHEN
+    const result = compared ? partWays(compared, { trim: ["固定"] }, written, "at") : undefined;
+    const unwritten = compared ? partWays(compared, { trim: ["固定"] }, { ...page, texts }, "at") : undefined;
+
+    // THEN
+    expect(result).toEqual({
+      shown: [{ kind: "item", text: "固定 (MySQL は可変)" }],
+      later: [],
+      support: [],
+      unassigned: [
+        { kind: "item", text: "可変 (MySQL は固定)" },
+        { kind: "item", text: "別 (InnoDB は違う)" },
+        { kind: "table", text: "m/a.md#節" },
+      ],
+      errors: [],
+    });
+    expect(unwritten?.shown).toEqual([]);
+  });
+
+  it("lists a part of trim also in support or later, without a parenthesis that starts with MySQL, or named by no words", () => {
+    // GIVEN
+    const shown = { later: ["可変"], support: ["固定"], trim: ["固定", "可変", "別", "ない", "m/a.md#節"] };
+
+    // WHEN
+    const result = compared ? partWays(compared, shown, page, "at").errors : undefined;
+
+    // THEN
+    expect(result).toEqual([
+      "at trim: no one part starts with ない",
+      "at trim: no one part starts with m/a.md#節",
+      "at trim: 固定 (MySQL は可変) is also in support",
+      "at trim: 可変 (MySQL は固定) is also in later",
+      "at trim: 別 (InnoDB は違う) has no parenthesis that starts with MySQL",
+    ]);
+  });
+});
+
 describe("partWays of a section left for later as a whole", () => {
   it("leaves every part of the section for later, those the page shows included", () => {
     // WHEN

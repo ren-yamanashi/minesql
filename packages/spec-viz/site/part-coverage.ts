@@ -1,6 +1,7 @@
 import type { SectionCoverage } from "../c4/texts-yaml-coverage.ts";
 import type { CoverageSection } from "../extract/coverage-sections.ts";
 import { partNamed, type SectionPart, sectionParts } from "../extract/section-parts.ts";
+import { comparisonRange } from "./display-words.ts";
 import type { DrawingKind, PageDrawings } from "./section-coverage.ts";
 
 /**
@@ -13,8 +14,9 @@ export interface PartWays {
   support: SectionPart[];
   unassigned: SectionPart[];
   /**
-   * Words of `read`, `later` and `support` that name no one part, drawings `drawn` names that are not of the section,
-   * and parts of `support` that are also in `read` or `later` or that a drawing `drawn` names shows.
+   * Words of `read`, `later`, `support` and `trim` that name no one part, drawings `drawn` names that are not of the
+   * section, parts of `support` that are also in `read` or `later` or that a drawing `drawn` names shows, and parts of
+   * `trim` that are also in `support` or `later` or have no comparison with MySQL to leave out.
    */
   errors: string[];
 }
@@ -26,6 +28,11 @@ export interface PartWays {
 export function supportParts(section: CoverageSection, shown: SectionCoverage): SectionPart[] {
   const parts = sectionParts(section);
   return shown.support === true ? parts : namedParts(parts, shown.support ?? [], true).parts;
+}
+
+/** The parts of the section `trim` names. partWays finds the words that name no one part. */
+export function trimParts(section: CoverageSection, shown: SectionCoverage): SectionPart[] {
+  return namedParts(sectionParts(section), shown.trim ?? [], false).parts;
 }
 
 /** The parts the words name, a table or a diagram also by its id when `byId`, and the words that name no one part. */
@@ -50,11 +57,12 @@ function draws({ id, kind }: { id: string; kind: DrawingKind }, part: SectionPar
 
 /**
  * Sorts the parts of the section by how the page shows them. A table or a diagram is shown when `drawn` names a drawing
- * of its id and kind (a flowchart also when `drawn` names a view), any other part when the page takes its text
- * (`page.texts`) or `read` names it as one the drawings show, and every part when `drawn` names the section shown as
- * written. `later` names the parts the page does not show yet, and `support` those the table of support tells, a table
- * or a diagram by its id. Whether a page shows a part of `support` by its text or by a drawing `drawn` does not name
- * is found apart (see site/support-coverage.ts).
+ * of its id and kind (a flowchart also when `drawn` names a view), any other part when the page takes its text as the
+ * page writes it (`page.texts`, see `page.shownAs`) or `read` names it as one the drawings show, and every part when
+ * `drawn` names the section shown as written. `later` names the parts the page does not show yet, and `support` those
+ * the table of support tells, a table or a diagram by its id; `trim` changes how the page writes its parts, not where
+ * they go. Whether a page shows a part of `support` by its text or by a drawing `drawn` does not name is found apart
+ * (see site/support-coverage.ts).
  */
 export function partWays(section: CoverageSection, shown: SectionCoverage, page: PageDrawings, at: string): PartWays {
   const parts = sectionParts(section);
@@ -62,14 +70,24 @@ export function partWays(section: CoverageSection, shown: SectionCoverage, page:
   const empty = { shown: [], later: [], support: [], unassigned: [], errors };
   if (shown.later === true) return { ...empty, later: parts };
   if (shown.support === true) return { ...empty, support: parts };
-  const named = (key: "read" | "later" | "support") => {
-    const found = namedParts(parts, shown[key] === true ? [] : (shown[key] ?? []), key !== "read");
+  const named = (key: "read" | "later" | "support" | "trim") => {
+    const found = namedParts(
+      parts,
+      shown[key] === true ? [] : (shown[key] ?? []),
+      key === "later" || key === "support",
+    );
     errors.push(...found.unnamed.map((words) => `${at} ${key}: no one part starts with ${words}`));
     return new Set(found.parts);
   };
   const read = named("read");
   const later = named("later");
   const support = named("support");
+  for (const part of named("trim")) {
+    const label = `${at} trim: ${partLabel(part)}`;
+    if (support.has(part)) errors.push(`${label} is also in support`);
+    if (later.has(part)) errors.push(`${label} is also in later`);
+    if (!comparisonRange(part.text)) errors.push(`${label} has no parenthesis that starts with MySQL`);
+  }
   const drawn = (shown.drawn ?? []).flatMap((id) => {
     const kind = page.drawn.get(id);
     return kind === undefined ? [] : [{ id, kind }];
@@ -91,10 +109,11 @@ export function partWays(section: CoverageSection, shown: SectionCoverage, page:
     const by = drawnBy(part);
     if (by) errors.push(`${label} is shown by ${by.kind} ${by.id}`);
   }
+  const takesText = (part: SectionPart) => page.texts.has(page.shownAs?.(part.text) ?? part.text);
   const isShown = (part: SectionPart) =>
     !support.has(part) &&
     (drawnBy(part) !== undefined ||
-      (part.kind !== "table" && part.kind !== "diagram" && (read.has(part) || page.texts.has(part.text))));
+      (part.kind !== "table" && part.kind !== "diagram" && (read.has(part) || takesText(part))));
   const unshown = parts.filter((part) => !isShown(part) && !support.has(part));
   return {
     shown: parts.filter(isShown),

@@ -4,6 +4,7 @@ import type { CoverageSection } from "../extract/coverage-sections.ts";
 import { inlineMarkdown, itemText } from "../extract/markdown.ts";
 import { partStarting } from "../extract/part-lines.ts";
 import { sectionTables } from "./choices.ts";
+import { shownTitle } from "./display-words.ts";
 import type { MainFlow, PageFlowGroup, PageNote } from "./flows.ts";
 
 /** What a cell of a row laid side by side holds: items of the section, a drawing of the page, or a table of the section. */
@@ -27,7 +28,7 @@ export interface PageCompare {
   at: number;
   columns: [string, string];
   rows: CompareRow[];
-  /** The items the columns show (the titles of the columns included), as the specification writes them. */
+  /** The texts of the items the columns show (the titles of the columns included). */
   texts: string[];
 }
 
@@ -46,8 +47,13 @@ function nested(item: ListItem, omitted: Set<string>): PageNote[] {
   );
 }
 
-/** The side of the column a title item heads (`MySQL での仕様`, `MySQL での仕様 (証明書と秘密鍵)`), and its subtitle. */
-function columnOf(text: string, columns: [string, string]): { side: "left" | "right"; subtitle?: string } | undefined {
+/**
+ * The side of the column a title item heads, and its subtitle: the item as the page writes it (see shownTitle) is the
+ * column's title (`MySQL の仕様` for `MySQL での仕様`), or the title with the subtitle in parentheses after it
+ * (`MySQL の仕様 (証明書と秘密鍵)`).
+ */
+function columnOf(item: string, columns: [string, string]): { side: "left" | "right"; subtitle?: string } | undefined {
+  const text = shownTitle(item);
   for (const [index, title] of columns.entries()) {
     const side = index === 0 ? "left" : "right";
     if (text === title) return { side };

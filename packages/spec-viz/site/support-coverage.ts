@@ -48,10 +48,10 @@ export function ownTexts(coverage: CoverageTexts | undefined, spec: SpecSections
 }
 
 /**
- * Where a page (keyed by its texts) still shows a part left to the table of support: as a text it shows as written
- * (`texts`, the way named), as a table or a diagram it draws, or as a part of a section it shows as written (`prose`).
- * The drawings the section's coverage names in `drawn` are left out: partWays finds those. So are the texts a page shows
- * as parts of its own sections (`owned`, keyed as `pages`; see ownTexts).
+ * Where a page (keyed by its texts) still shows a part left to the table of support: as a text it shows (`texts`, as
+ * the page writes the part, the way named), as a table or a diagram it draws, or as a part of a section it shows as
+ * written (`prose`). The drawings the section's coverage names in `drawn` are left out: partWays finds those. So are the
+ * texts a page shows as parts of its own sections (`owned`, keyed as `pages`; see ownTexts).
  */
 export function supportShownErrors(
   supported: SupportedPart[],
@@ -64,7 +64,8 @@ export function supportShownErrors(
       const on = where === page ? "" : ` on ${where}`;
       const named = (id: string) => (coverage.drawn ?? []).includes(id);
       const kind = part.kind === "table" ? "table" : part.diagram;
-      const way = isDrawing(part) || owned[where]?.has(part.text) ? undefined : drawings.texts.get(part.text);
+      const shownAs = drawings.shownAs?.(part.text) ?? part.text;
+      const way = isDrawing(part) || owned[where]?.has(part.text) ? undefined : drawings.texts.get(shownAs);
       return [
         ...(way === undefined ? [] : [`${at} ${way}${on}`]),
         ...(isDrawing(part) && !named(part.text) && drawings.drawn.get(part.text) === kind

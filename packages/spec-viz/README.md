@@ -49,6 +49,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - Every diagram is read from the specification (`docs/specification/`): its module tables, mermaid diagrams and byte tables. The site does not add relations or descriptions of its own.
 - The build checks the pages against the specification and fails when they disagree, for example when a title in `texts/` names a diagram the specification does not have.
 - The words around the diagrams (headings, hints and diagram titles) are kept in YAML files under `texts/`, not in the components, so that the site can be translated later.
+- Where a page shows a text of the specification (an item, a paragraph or a heading, in any way the page shows it, and the title of a column of a section laid side by side), the words `MySQL での仕様` and `MineSQL 特有の仕様` are shown as `MySQL の仕様` and `MineSQL の仕様` wherever the text has them (`MySQL での仕様 (証明書と秘密鍵)` is shown as `MySQL の仕様 (証明書と秘密鍵)`, and `決まった位置の規則 (MineSQL 特有の仕様)` as `決まった位置の規則 (MineSQL の仕様)`). The specification is not changed. The words the site writes in `texts/`, `models/` and `support/` use `MySQL の仕様` and `MineSQL の仕様` too, but the first words that name a part of the specification (in `coverage`, `notes` or a cell of `compare`) are its words.
 - A flowchart of the specification is read from any `##` section of its document but 構成要素, with the ID `<document path>#<the heading right above it>`.
 - `notes` in `texts/` shows below a diagram the items of the sections it is drawn from, by their first words. `notesFrom` names, for a flowchart of the specification, other sections of its document whose items its notes may show too:
 
@@ -321,7 +322,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - The page above links to a child page after the drawing `after` names, and to a child page of a document of `reference/` (which has no `after`) at its end, before the references. A child page draws the diagram of its document's parts at its top, and none when the document has none. `models/` and `coverage` work on a child page as on a module's page.
 - The breadcrumbs lead from the overview down to the page, and the sidebar lists the child pages of the page shown and of the pages above it.
 - The build fails when a document of `children` is not under the module's directory or is shown by another page, when two pages take the same path, when a reference document has `after` or another document has none (but the page of a part, below), when texts that name `children` are of no page, and when a file under `texts/<module>/` is the texts of no child page.
-- `compare` in `texts/` lays a section out in two columns, under its items that start with the titles of the columns (`MySQL での仕様` and `MineSQL 特有の仕様` unless `columns` says), or as `rows` says. It leaves out the parts `coverage` reads as shown by the drawings and the items shown below a drawing. With `element`, the section is shown below the page's diagram when the reader chooses that element.
+- `compare` in `texts/` lays a section out in two columns, under its items that start with the titles of the columns as the page writes them (`MySQL の仕様` and `MineSQL の仕様`, which take the items `MySQL での仕様` and `MineSQL 特有の仕様`, unless `columns` says), or as `rows` says. It leaves out the parts `coverage` reads as shown by the drawings and the items shown below a drawing. With `element`, the section is shown below the page's diagram when the reader chooses that element.
 
 ### Pages of the parts of the storage engine
 
@@ -461,6 +462,11 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
         support:
           - MySQL の AST のノードは
   ```
+
+- `trim` lists the parts the page shows without their comparison with MySQL, named as `read` names them (a table or a diagram cannot be named). Wherever a page shows such a part as text, it leaves out the last parenthesis of the part whose words start with `MySQL` (the one that closes last), with the spaces before it: `ページサイズは 16 KB で固定 (MySQL は初期化時に 4 KB〜64 KB から選べる)` is shown as `ページサイズは 16 KB で固定`, and `… (MySQL はシステム変数) (SDR-0036)` as `… (SDR-0036)`. A parenthesis in a code span is not one. The specification is not changed.
+  - `trim` changes how the page writes a part it shows otherwise (as its text, such as a note, by a drawing `drawn` names, or as `read` says), not where the part goes: the parts shown, left for later, told by the tables of support and not assigned are counted as without it. A part the page takes as its text counts as shown when the page shows its text as the page writes it.
+  - The description of a state of a state diagram is the part after the colon of its item (``名前 (`id`): 説明``), and is shown with its parenthesis.
+  - The build fails when a part of `trim` has no parenthesis that starts with `MySQL`, or is also in `support` or in `later`.
 
 - `finished` lists the documents whose every section is shown. The build and the tests fail when such a document has a section without a way, or a part neither shown nor in `later` or `support`, and when `coverage` names a section the specification does not have or an empty list.
 - `vp run coverage [<module directory>]` counts the sections with and without a way and their parts shown, left for later, told by the tables of support and not assigned, and lists the sections without a way and the parts left for later, told by the tables of support or not assigned. A section with `support: true` is counted in neither the sections with a way nor those without one, and is listed apart with how many there are; its parts are counted as told by the tables of support.
