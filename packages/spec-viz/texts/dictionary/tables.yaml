@@ -184,6 +184,8 @@ coverage:
         # The titles of the columns of the section laid side by side.
         - MySQL での仕様 @1
         - MySQL での仕様 @2
+        - MineSQL 特有の仕様 @1
+        - MineSQL 特有の仕様 @2
         - 定義の種類 (スキーマ、テーブル、カラムなど) ごとに
         - スキーマは 0 個以上のテーブルを持つ
         - テーブルは 1 個以上のカラムと

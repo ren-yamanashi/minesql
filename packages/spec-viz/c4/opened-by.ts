@@ -4,12 +4,14 @@ import type { C4Model } from "./types.ts";
  * The model with the box of each element a page's texts name in `openedBy` (keyed by the page, then by the view)
  * opening the view at the top of that page (`viewOf` gives it, undefined for a page that draws none): the element of
  * that view navigates to it in place of the view it opens by itself. Throws, listing every mismatch: a view the model
- * does not have, an element the view does not draw, a page with no view at its top, and a box two pages name.
+ * does not have, an element the view does not draw, a page with no view at its top, a box that opens a page by itself
+ * (`openers`: the element of the view that opens the page of that element), and a box two pages name.
  */
 export function withOpenedBy(
   model: C4Model,
   openedBy: Record<string, Record<string, string>>,
   viewOf: (page: string) => string | undefined,
+  openers: { view: string; element: string; page: string }[] = [],
 ): C4Model {
   const errors: string[] = [];
   const targets = new Map<string, Map<string, string>>();
@@ -24,6 +26,8 @@ export function withOpenedBy(
       const view = model.views.find((candidate) => candidate.id === viewId);
       if (!view) errors.push(`${where}: ${viewId} is not a diagram of the site`);
       else if (!view.include.some((entry) => entry.fqn === element)) errors.push(`${where}: ${element} is not in it`);
+      const opened = openers.find((opener) => opener.view === viewId && opener.element === element)?.page;
+      if (opened !== undefined) errors.push(`${where}: ${element} opens ${opened}`);
       const own = targets.get(viewId) ?? new Map<string, string>();
       if (own.has(element)) errors.push(`${where}: ${element} opens another page`);
       targets.set(viewId, own.set(element, target));

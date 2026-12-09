@@ -39,11 +39,15 @@ describe("siteDrawings", () => {
       models: new Map([["m/y.md", ["m/a.md#構成"]]]),
       texts: new Map(),
       writes: new Set(["d"]),
-      noted: new Set(["e"]),
+      noted: new Map([
+        ["m/a.md#構成", new Set(["f"])],
+        ["m/a.md#補足", new Set(["g"])],
+      ]),
     };
+    const noting: PageDrawings = { ...page, noted: new Map([["m/a.md#構成", new Set(["e"])]]) };
 
     // WHEN
-    const result = siteDrawings([page, other]);
+    const result = siteDrawings([noting, other]);
 
     // THEN
     expect(result).toEqual({
@@ -56,7 +60,10 @@ describe("siteDrawings", () => {
         ["m/y.md", ["m/a.md#構成"]],
       ]),
       writes: new Set(["c", "d"]),
-      noted: new Set(["e"]),
+      noted: new Map([
+        ["m/a.md#構成", new Set(["e", "f"])],
+        ["m/a.md#補足", new Set(["g"])],
+      ]),
     });
   });
 });

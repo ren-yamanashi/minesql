@@ -279,8 +279,44 @@ describe("pageCoverageErrors with the drawings of the site", () => {
     };
 
     // THEN
-    expect([...(drawings.noted ?? [])]).toEqual(["接続を受け入れる"]);
+    expect(drawings.noted).toEqual(new Map([["m/a.md#サーバー", new Set(["接続を受け入れる"])]]));
     expect(result).toEqual({ alone: [expect.stringContaining("is not shown")], site: [] });
+  });
+
+  it("does not count an item of another section as shown when another page writes the same text in the notes", () => {
+    // GIVEN
+    const spec: SpecSections = new Map([
+      ["m/a.md", coverageSections("## サーバー\n\n- 接続を受け入れる\n", "m/a.md")],
+      ["m/b.md", coverageSections("## 別の節\n\n- 接続を受け入れる\n", "m/b.md")],
+    ]);
+    const sequence = { id: "x/b.md#流れ", title: "", at: 0, participants: [], boxes: [], nodes: [] };
+    const noting: SitePage = {
+      path: "/x",
+      viewId: "x",
+      title: "X",
+      flows: [
+        { flows: [], sequences: [sequence], notes: { [sequence.id]: [{ text: "接続を受け入れる", children: [] }] } },
+      ],
+    };
+    const noted: PageTexts = { elements: {}, relations: {}, notesFrom: { [sequence.id]: ["m/a.md#サーバー"] } };
+    const named: PageTexts = {
+      elements: {},
+      relations: {},
+      coverage: { finished: ["m/b.md"], sections: { "m/b.md#別の節": {} } },
+    };
+
+    // WHEN
+    const result = pageCoverageErrors(
+      other,
+      named,
+      [],
+      spec,
+      undefined,
+      siteDrawings([pageDrawings(noting, [], noted, spec)]),
+    );
+
+    // THEN
+    expect(result).toEqual(["m_b coverage m/b.md#別の節: the item 接続を受け入れる is not shown"]);
   });
 
   it("lets the coverage name a model another page draws, but not the notes", () => {
