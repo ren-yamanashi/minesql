@@ -17,9 +17,9 @@ flows:
   connection/message-io.md: メッセージの読み書きの上限
   connection/kill.md: kill_client による切断
   connection/shutdown.md: シャットダウン
-tables:
-  接続処理に関わる設定変数:
-    - 002_connection/reference/connection_handler_spec.md#設定変数とステータス変数
+# Shown as the specification writes it: the table under the heading of its section, and the links to the MySQL source.
+prose:
+  - 002_connection/reference/connection_handler_spec.md#設定変数とステータス変数
 notes:
   connection/startup.md:
     - backlog は
@@ -39,6 +39,9 @@ notes:
     - 稼働中に kill またはシャットダウンで閉じる場合は
     - 読み取りタイムアウトの警告は
     - 内部セッションは、この後
+  # The paragraph that starts the section: the flowcharts of the messages of each state follow from here.
+  connection/accepted-messages.md:
+    - 状態の定義と遷移図は
   connection/regenerated-messages.md:
     - 再認証が成功しても
     - そのため、接続の状態が `running` であることを前提にした処理
@@ -46,18 +49,9 @@ notes:
     - 管理コマンド `kill_client` で
     - 実体が `KILL` ステートメントなので
     - "`KILL QUERY` は"
-  002_connection/reference/connection_handler_spec.md#設定変数とステータス変数:
-    - "接続: `Mysqlx_connections_accepted`"
-    - "セッション: `Mysqlx_sessions`"
-    - "スレッド: `Mysqlx_worker_threads`"
-    - 加算のタイミング
-    - "`Mysqlx_connection_accept_errors`:"
-    - "`Mysqlx_sessions`: 認証成功で"
-    - "`Mysqlx_sessions_closed`:"
-    - "`Mysqlx_sessions_rejected`:"
-    - "`Mysqlx_sessions_fatal_error`:"
 coverage:
-  finished: []
+  finished:
+    - 002_connection/reference/connection_handler_spec.md
   sections:
     002_connection/reference/connection_handler_spec.md#起動と接続の待ち受け:
       models:
@@ -79,13 +73,18 @@ coverage:
         - この通知を受け取るのは
         - そのモジュールが無効なときだけ
         - 加えて accept のたびに
+      # The links to the MySQL source are not shown outside the sections shown as written and the claims.
       later:
+        - "参照: @1"
         - server.cc の prepare
         - scheduler.cc の launch
+        - "参照: @2"
         - xpl_listener_tcp.cc の create_and_bind_socket
         - create_socket の再試行ループ
+        - "参照: @3"
         - socket_acceptors_task.cc の prepare_listeners
         - server_builder.cc の backlog
+        - "参照: @4"
         - module_cache.cc の起動イベント処理
         - module_mysqlx.cc の遅延起動への切り替え
         - server.cc の start_tasks
@@ -106,12 +105,17 @@ coverage:
         - 受理した接続の処理をタスクとして
         - 最初の接続を受理したときに
         - 投入に失敗した場合は
+      # The links to the MySQL source are not shown outside the sections shown as written and the claims.
       later:
+        - "参照: @1"
         - socket_events.cc の accept
         - callback_accept_socket
+        - "参照: @2"
         - server.cc の will_accept_client
+        - "参照: @3"
         - server.cc の on_accept
         - restart_client_supervision_timer
+        - "参照: @4"
         - system_variables.cc の max_connections の説明
         - sql_data_context.cc
     002_connection/reference/connection_handler_spec.md#ワーカースレッドプール:
@@ -125,12 +129,15 @@ coverage:
         - タスクが無くアイドルになったスレッドは
         - 終了したスレッドは
         - 各ワーカーはスレッド開始時に
+      # The links to the MySQL source are not shown outside the sections shown as written and the claims.
       later:
+        - "参照: @1"
         - scheduler.cc の post
         - wait_if_idle_then_delete_worker
         - worker
         - server.cc の join タイマー
         - session_scheduler.cc の thread_init
+        - "参照: @2"
         - scheduler_monitor.h
     002_connection/reference/connection_handler_spec.md#接続のライフサイクル:
       models:
@@ -178,8 +185,9 @@ coverage:
         - クライアントが FATAL の規約どおり
         - 再認証が成功しても
         - "`CapabilitiesSet` は再認証の後も"
+      # The links to the MySQL source are not shown outside the sections shown as written and the claims.
       later:
-        - 状態の定義と遷移図は
+        - "参照: @1"
         - client.cc の on_accept
         - run
         - create_session
@@ -189,12 +197,15 @@ coverage:
         - queue_up_disconnection_notice_if_necessary
         - session.cc のデストラクタ
         - sql_data_context.cc の deinit
+        - "参照: @2"
         - client.cc の handle_message
+        - "参照: @3"
         - session.cc の handle_auth_message
         - on_auth_failure_impl
         - session.h の k_max_auth_attempts
         - on_auth_success
         - handle_ready_message
+        - "参照: @4"
         - client.cc の handle_message での CapabilitiesSet の処理
         - session.cc の on_reset
         - client.cc の on_session_reset
@@ -234,19 +245,26 @@ coverage:
         - メッセージを受け取った接続は
         - "シャットダウン: listener を止め"
         - 残っていればログを出して
+      # The links to the MySQL source are not shown outside the sections shown as written and the claims.
       later:
+        - "参照: @1"
         - server.cc の timeout_for_clients_validation
         - server_client_timeout.cc
         - client.cc の on_auth_timeout
         - protocol_config.h のヒステリシス
+        - "参照: @2"
         - protocol_decoder.cc の read_header
         - protocol_decoder.cc の刻み幅
         - client.cc の read_one_message_and_dispatch
         - client.cc の set_is_interactive
+        - "参照: @3"
         - client.cc の on_read_timeout
         - update_counters
+        - "参照: @4"
         - client.cc の on_network_error
+        - "参照: @5"
         - protocol_decoder.cc の read_and_decode_impl
+        - "参照: @6"
         - sql_data_context.cc の execute_kill_sql_session
         - is_killed
         - Sql_data_context::kill
@@ -255,6 +273,7 @@ coverage:
         - client.cc の kill
         - Client_idle_reporting
         - admin_cmd_handler.cc のコマンド表
+        - "参照: @7"
         - server.cc の stop
         - wait_for_clients_closure
         - client.cc の on_server_shutdown
@@ -262,12 +281,6 @@ coverage:
     002_connection/reference/connection_handler_spec.md#設定変数とステータス変数:
       drawn:
         - 002_connection/reference/connection_handler_spec.md#設定変数とステータス変数
-      later:
-        - 接続処理に関わる設定変数
-        - 接続処理に関わるステータス変数
-        - server.cc の accept 失敗時
-        - session.cc のデストラクタ
-        - protocol_monitor.cc の on_fatal_error_send
     002_connection/reference/connection_handler_spec.md#論理モデルの主張とソースの対応:
       claims: true
     002_connection/reference/connection_handler_spec.md#connection_handler.md より:
