@@ -1,0 +1,17 @@
+purpose: ディクショナリテーブルは、定義を行として持つテーブル
+bands:
+  dictionary/value-length.md: lower_value と upper_value の長さ
+matrices:
+  dictionary/value-formats.md:
+    title: VARCHAR に入れる値の書き方
+    groups: {}
+    values: {}
+    marks:
+      整数: "整数の値:"
+      文字列: "文字列の値:"
+      小数: "小数: MySQL の JSON の"
+      日時: "日時: `YYYY"
+      真偽: "真偽: `true`"
+notes:
+  dictionary/value-length.md:
+    - 2 つのテーブルの 1 行の最大長は

@@ -1,0 +1,56 @@
+purpose: オブジェクトキャッシュは、読み込み済みのディクショナリオブジェクトを保持する (全ての接続で共有)
+classes:
+  dictionary/object-cache.md:
+    title: オブジェクトキャッシュが持つもの
+    elements:
+      オブジェクトキャッシュ: server.dict.k
+      区画: server.dict.k
+      ディクショナリオブジェクト: server.dict.o
+    described: {}
+    read: []
+links:
+  dictionary/cache-capacity.md: 区画ごとの容量
+scenarios:
+  dictionary/cache-scenarios.md: オブジェクトキャッシュとディクショナリクライアント
+notes:
+  dictionary/cache-capacity.md:
+    - "`table_definition_cache` (既定 400"
+  dictionary/cache-scenarios.md:
+    - 容量を超えたら、未使用のうち
+    - オブジェクトキャッシュは、バケットを含めた
+# The item of this section that no drawing shows, named so that the item the table of support tells stays out.
+compare:
+  006_dictionary/data_dictionary.md#オブジェクトキャッシュ:
+    rows:
+      - left:
+          - item: 区画ごとの容量をグローバルな
+coverage:
+  sections:
+    006_dictionary/data_dictionary.md#オブジェクトキャッシュ:
+      models:
+        - dictionary/object-cache.md
+        - dictionary/cache-capacity.md
+        - dictionary/cache-scenarios.md
+        - dictionary/client-change.md
+      # The class diagram shows the parts by kind, the search by name and id and the count of the clients using an object;
+      # the sequence diagram of 定義の変更 and the scenarios of the client the client taking the old object out of the
+      # cache; the drawing of links the parts and their sizes in MySQL and in MineSQL; the scenarios the one reading of a
+      # missing definition, the cache shared by the sessions, the count of the clients using an object and the object kept
+      # when the count is 0.
+      read:
+        - MySQL での仕様
+        - キャッシュにない定義は、ディクショナリテーブルから 1 回だけ
+        - オブジェクトごとに使用中の
+        - 全ての接続で共有し
+        - 定義が変更・削除されたら、ディクショナリクライアントが
+        - 変更後のオブジェクトはキャッシュに入れず
+        - 区画ごとの容量の既定値 (MySQL)
+        - "スキーマの区画: `schema_definition_cache`"
+        - "テーブルの区画:"
+        - "カラムの統計の区画: 32"
+        - MineSQL 特有の仕様
+        - 区画はスキーマ、テーブル、カラムの統計の 3 つ
+        - カラムの統計の区画の容量は
+        - スキーマの区画の容量は
+      support:
+        - MySQL はシステム変数で持ち

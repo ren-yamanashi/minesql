@@ -1,0 +1,33 @@
+purpose: ディクショナリオブジェクトは、ディクショナリテーブルの行から組み立てた、定義のメモリ上の表現 (スキーマ、テーブル)
+classes:
+  dictionary/objects.md:
+    title: ディクショナリオブジェクトの種類と含むもの
+    elements:
+      ディクショナリオブジェクト: server.dict.o
+      スキーマ: server.dict.o
+      テーブル: server.dict.o
+      カラムの統計: server.dict.o
+      カラム: server.dict.o
+      インデックス: server.dict.o
+      外部キー: server.dict.o
+      バケット: server.dict.o
+    described: {}
+    read: []
+# The items of the section that the class diagram does not show, under MySQL の仕様 and MineSQL の仕様 side by side.
+compare:
+  006_dictionary/data_dictionary.md#ディクショナリオブジェクト: {}
+coverage:
+  sections:
+    006_dictionary/data_dictionary.md#ディクショナリオブジェクト:
+      models:
+        - dictionary/objects.md
+        - dictionary/fk-children.md
+      # The class diagram shows the object, the kinds at the top, the parts a table holds and the objects referring to
+      # each other by id; the sequence diagram of dictionary/fk-children.md the foreign keys referring to a table, read
+      # when needed.
+      read:
+        - ディクショナリテーブルの行から組み立てた、定義 1 つ分
+        - オブジェクト同士は id で参照し合い
+        - カラムの統計は、テーブルのオブジェクトに含めず
+      trim:
+        - 最上位のオブジェクトはスキーマ、テーブル、カラムの統計

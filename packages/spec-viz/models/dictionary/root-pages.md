@@ -1,7 +1,6 @@
 ---
 from:
   - 006_dictionary/data_dictionary.md#起動時の初期化
-  - 006_dictionary/data_dictionary.md#起動時の初期化の手順
 ---
 
 ```yaml

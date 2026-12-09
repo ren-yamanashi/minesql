@@ -1,0 +1,306 @@
+purpose: ディクショナリテーブルは、定義を行として持つテーブル
+classes:
+  dictionary/dictionary-tables.md:
+    title: ディクショナリテーブルの所属と主な属性
+    elements:
+      スキーマ: server.dict.t
+      テーブル: server.dict.t
+      カラム: server.dict.t
+      インデックス: server.dict.t
+      インデックスのカラム: server.dict.t
+      外部キー: server.dict.t
+      外部キーのカラム: server.dict.t
+      カラムの統計: server.dict.t
+    described: {}
+    read: []
+flows:
+  dictionary/no-primary-key-minesql.md: PRIMARY KEY のない CREATE TABLE
+trees:
+  dictionary/minesql-schema.md:
+    title: minesql スキーマに置くテーブル
+    described:
+      schema:
+        - MineSQL がサーバー自身のテーブルを置く
+        - minesql スキーマのテーブルは、固定の ID
+      dict:
+        - "ディクショナリテーブル: スキーマ、テーブル"
+      system:
+        - "システムテーブル: サーバーの動作に必要な"
+        - グローバル権限を持つアカウントは
+      hidden:
+        - "ストレージエンジンの隠しテーブル:"
+links:
+  dictionary/column-types.md: カラムの型
+  dictionary/histogram-tables.md: ヒストグラムの JSON と 2 つのテーブル
+bands:
+  dictionary/bucket-example.md: equi-height のバケット 1 つと、column_statistics_buckets の行
+matrices:
+  dictionary/statistics-changes.md:
+    title: カラムの統計を変える操作と、2 つのテーブルの行
+    groups:
+      変わる行:
+        - "`column_statistics` の行"
+        - "`column_statistics_buckets` の行"
+    values:
+      足すか書き換える: "yes"
+      古い行を消して新しい行を足す: "yes"
+      消す: "yes"
+      その id を持つ行をすべて消す: "yes"
+      そのテーブルのカラムの統計を消す: "yes"
+      一部のカラムのカラムの統計を消す: "yes"
+      スキーマ名とテーブル名を書き換える: "yes"
+      変えない: "no"
+    marks:
+      "`ANALYZE TABLE` の `UPDATE HISTOGRAM`": ヒストグラムを作ると
+      "`ANALYZE TABLE` の `DROP HISTOGRAM`": ヒストグラムを消すと
+      "`DROP TABLE`": "`DROP TABLE` は、そのテーブルのカラムの統計を"
+      "`ALTER TABLE`": "`ALTER TABLE` は、次のカラムの"
+      "`RENAME TABLE`": "`RENAME TABLE` は `column_statistics` の"
+choices:
+  006_dictionary/data_dictionary.md#ディクショナリテーブル:
+    title: ディクショナリテーブルの主キーとインデックス (MySQL)
+    inputs:
+      - テーブル
+  006_dictionary/data_dictionary.md#ディクショナリテーブル 2:
+    title: column_statistics のカラム
+    inputs:
+      - カラム
+  006_dictionary/data_dictionary.md#ディクショナリテーブル 3:
+    title: column_statistics_buckets のカラム (MySQL にはない)
+    inputs:
+      - カラム
+# The items of this section that no drawing shows, under MySQL の仕様 and MineSQL の仕様 side by side, named one by one
+# so that the items the table of support tells stay out.
+compare:
+  006_dictionary/data_dictionary.md#ディクショナリテーブル:
+    rows:
+      - left:
+          - item: 行の `id` は `AUTO_INCREMENT` のカラムで
+          - item: ユーザーはディクショナリテーブルを参照・変更できない
+          - item: 専用のテーブルスペース (`mysql.ibd`) に置き
+        right:
+          - item: 属性は上のうち MineSQL に意味のあるものだけを持つ
+          - item: ディクショナリテーブルの主キーとインデックスは MySQL と同じ
+          - item: カラムの統計は、2 つのディクショナリテーブルに分けて持つ
+          - item: 行の `id` は MySQL と同じく
+      - left:
+          - item: "`JSON` の長い値はページの外に"
+          - item: "`options` のカラムは定義にあるが"
+# Where the dictionary tables are made, below the table of their keys, from the startup the page of the data
+# dictionary draws.
+notesFrom:
+  006_dictionary/data_dictionary.md#ディクショナリテーブル:
+    - 006_dictionary/data_dictionary.md#起動時の初期化
+notes:
+  dictionary/column-types.md:
+    - minesql スキーマのテーブルも、ユーザーのテーブルと同じく
+    - MySQL も、mysql スキーマのテーブルを
+    - "`VARCHAR` と `VARBINARY` の長さは"
+    - 全カラムの最大長の合計がレコードの上限
+  006_dictionary/data_dictionary.md#ディクショナリテーブル:
+    - 親の行を指すカラム
+    - "`index_column_usage` は主キーを宣言せず"
+    - ディクショナリテーブルは、固定の ID の共有テーブルスペースの
+    - 2 回目以降の起動では、定義を渡さなくても開けるように
+  dictionary/histogram-tables.md:
+    - ヒストグラム (中身は
+    - ヒストグラムを、ヒストグラム全体の値を持つ
+    - 1 つのヒストグラム全体は
+    - "例: 上限の 1024 バケットは"
+    - JSON の項目は、`buckets` 以外を
+    - "`null-values` は"
+    - MineSQL の型で表せない値は
+    - 書き方は、MySQL が JSON を文字列に
+    - 表せない値は次の 4 種類
+    - "小数: サンプリングの割合"
+    - "日時: 作った日時"
+    - "真偽: 自動で作り直すかの印"
+    - "バケットの値:"
+    - ヒストグラムの作り方、選択性の計算、実行計画は
+  006_dictionary/data_dictionary.md#ディクショナリテーブル 3:
+    - 主キーは (`column_statistics_id`, `bucket_number`)
+  dictionary/statistics-changes.md:
+    - どちらも、1 つのトランザクションの中で
+children:
+  root-pages:
+    drawings:
+      - dictionary/root-pages.md
+    title: ディクショナリテーブルのルートページ番号
+    after: 006_dictionary/data_dictionary.md#ディクショナリテーブル
+  histogram-values:
+    drawings:
+      - dictionary/value-formats.md
+      - dictionary/value-length.md
+    title: VARCHAR に入れる値の書き方
+    after: 006_dictionary/data_dictionary.md#ディクショナリテーブル 3
+coverage:
+  sections:
+    006_dictionary/data_dictionary.md#minesql スキーマ:
+      models:
+        - dictionary/minesql-schema.md
+        - dictionary/column-types.md
+      # The tree shows the three kinds of tables and, by its tags, how each is made and what users may do with it; the
+      # drawing of links shows the item that is its title and the three items its lines join.
+      read:
+        - minesql スキーマに置くテーブルは以下
+        - 作られ方
+        - スキーマ自身、ディクショナリテーブル
+        - システムテーブルとその初期データ
+        - ユーザーからの操作
+        - minesql スキーマ自体は
+        - ユーザーはディクショナリテーブルとストレージエンジンの隠しテーブルを
+        - システムテーブルはユーザーが作成したテーブルと同じ扱い
+        - カラムの型
+        - 整数のカラムは
+        - 文字列のカラムは
+        - MySQL で中身がバイト列のカラム
+      support:
+        - MySQL も、mysql スキーマのテーブルを
+        - MySQL はそこで
+      trim:
+        - minesql スキーマのテーブルは、固定の ID
+    006_dictionary/data_dictionary.md#ディクショナリテーブル:
+      drawn:
+        - 006_dictionary/data_dictionary.md#ディクショナリテーブル
+        - 006_dictionary/data_dictionary.md#ディクショナリテーブル 2
+        - 006_dictionary/data_dictionary.md#ディクショナリテーブル 3
+      models:
+        - dictionary/dictionary-tables.md
+        - dictionary/no-primary-key-minesql.md
+        - dictionary/histogram-tables.md
+        - dictionary/value-length.md
+        - dictionary/objects.md
+        - dictionary/statistics-changes.md
+        - dictionary/value-formats.md
+        - dictionary/bucket-example.md
+        - dictionary/fk-children.md
+        - dictionary/column-types.md
+        - dictionary/cache-scenarios.md
+      # The class diagram of the tables shows their parts, attributes and the attributes MineSQL does not have; the drawing
+      # of links the JSON of a histogram and the two tables; the band on the page of the values the length of a value, with
+      # the item above it and the note below it; the class diagram of the dictionary objects the statistics of a column
+      # holding its buckets; the scenarios of the object cache, in their notes, the object kept as one.
+      read:
+        # The titles of the columns of the section laid side by side.
+        - MySQL での仕様 @1
+        - MySQL での仕様 @2
+        - 定義の種類 (スキーマ、テーブル、カラムなど) ごとに
+        - スキーマは 0 個以上のテーブルを持つ
+        - テーブルは 1 個以上のカラムと
+        - インデックスは 1 個以上のインデックスのカラムを持ち
+        - 主な属性
+        - "スキーマ:"
+        - 既定の照合順序
+        - "テーブル:"
+        - 所属するスキーマ
+        - 所属するテーブルスペース
+        - ストレージエンジン
+        - 行形式
+        - 照合順序
+        - 隠しテーブルかどうか
+        - "カラム:"
+        - 型
+        - NULL を許すか
+        - 既定値
+        - 自動採番かどうか
+        - "インデックス:"
+        - 種類 (主キー、一意、通常)
+        - アルゴリズム
+        - 可視かどうか
+        - "インデックスのカラム:"
+        - 所属するインデックス
+        - 接頭辞の長さ
+        - 並び順
+        - "外部キー:"
+        - 所属するテーブル (子の側)
+        - 参照先のスキーマ名とテーブル名
+        - 更新時と削除時の規則
+        - MATCH の指定
+        - "外部キーのカラム:"
+        - 所属する外部キー
+        - 参照先のカラム名
+        - カラムの統計 (1 つのカラムのヒストグラム)
+        - スキーマ名、テーブル名、カラム名 (id ではなく名前で持つ)
+        - 名前 (スキーマ名、テーブル名、小文字にしたカラム名を
+        - ディクショナリテーブルの主キーとインデックス
+        - 持つ定義の種類はスキーマ、テーブル
+        - テーブルは主キーを必ず持ち
+        - "`column_statistics` は、1 つのヒストグラムに 1 行で"
+        - "`column_statistics_buckets` は、1 つのバケットに 1 行で"
+        - MySQL は、ヒストグラム全体を
+        - ヒストグラムの保存
+        - "`column_statistics` の `histogram` のカラムは"
+        - JSON の項目は次のとおり
+        - 種類 (`histogram-type`)
+        - 値の型 (`data-type`)
+        - サンプリングの割合 (`sampling-rate`)
+        - 指定したバケットの数
+        - NULL の行の割合
+        - 照合順序の ID
+        - 作った日時 (`last-updated`)
+        - 自動で作り直すかの印 (`auto-update`)
+        - バケットの並び (`buckets`)
+        - singleton のバケットは
+        - equi-height のバケットは
+        - 整数で表せる項目は
+        - "`column_statistics` のカラム"
+        - "`column_statistics_buckets` のカラム"
+        - 長さの決め方
+        - "`lower_value` と `upper_value` の 241 は"
+        - base64 で 224 文字
+        - 2 つのテーブルの 1 行の最大長は
+        - ディクショナリクライアントは、2 つのテーブルの行を
+        - テーブルのオブジェクトが、カラムやインデックスの行を含むのと同じ形
+        - オブジェクトキャッシュは、バケットを含めた
+        - 名前 @1
+        - 名前 @2
+        - 名前 @3
+        - 名前 @4
+        - 名前 @5
+        - コメント @1
+        - コメント @2
+        - エンジン固有の情報 @1
+        - エンジン固有の情報 @2
+        - エンジン固有の情報 @3
+        - 所属するテーブル @2
+        - 所属するテーブル @3
+        - 位置 @1
+        - 位置 @2
+        - 位置 @3
+        - 位置 @4
+        - カラム @2
+        - カラム @3
+        # The matrix of dictionary/statistics-changes.md shows the statements that change the statistics of columns; the
+        # sequence diagram of dictionary/fk-children.md the search of the foreign keys referring to a table; the matrix
+        # of dictionary/value-formats.md, on the page of the values, how the values are written; the band of
+        # dictionary/bucket-example.md the values of the example.
+        - カラムの統計は、`ANALYZE TABLE` の
+        - "`DROP TABLE` は、そのテーブルのカラムの統計を"
+        - "`ALTER TABLE` は、次のカラムの"
+        - 消したカラムと、定義を変えたカラム
+        - 1 つのカラムだけの一意のインデックスを
+        - "`RENAME TABLE` は、カラムの統計のスキーマ名"
+        - あるテーブルを参照する外部キーの一覧は
+        - 書き方 (MySQL が JSON を文字列にするときの書き方)
+        - "整数の値:"
+        - "文字列の値:"
+        - 254 は、MySQL が文字列の値に付ける
+        - base64 の符号化は、76 文字ごとに
+        - "e.g. `'abc'` は"
+        - "小数: MySQL の JSON の"
+        - 小数点も指数もない書き方になったときは
+        - "日時: `YYYY"
+        - "真偽: `true`"
+        - "`column_statistics_buckets` の行は ("
+        - MySQL の JSON では、`buckets` の
+        - 保存と読み込みと削除
+      # MySQL only, what MineSQL does not have and what is the same as in MySQL, which the table of support tells.
+      support:
+        - MySQL はこのほかに、テーブルスペース
+        - MySQL は NULL を許さない UNIQUE キーを
+        - MySQL は長いカラムをページ外に
+        - MineSQL はページの外への格納を持たない
+        - "`options` のカラムは持たない"
+        - ヒストグラムの作り方、選択性の計算、実行計画は
+      trim:
+        - "`index_column_usage` は (`index_id`, `ordinal_position`) を主キーとして宣言する"
