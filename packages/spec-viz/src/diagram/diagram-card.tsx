@@ -6,9 +6,14 @@ import { fittedHeight } from "./readable.ts";
 
 /**
  * The card of a page's diagram. With `fitted`, the card is no taller than the diagram drawn across it (see
- * fittedHeight), measured again as the card's width changes.
+ * fittedHeight), measured again as the card's width changes. With `screen`, the card fills the screen below the page's
+ * head, for a page that shows nothing else.
  */
-export function DiagramCard({ fitted = false, ...props }: DiagramProps & { fitted?: boolean }) {
+export function DiagramCard({
+  fitted = false,
+  screen = false,
+  ...props
+}: DiagramProps & { fitted?: boolean; screen?: boolean }) {
   const card = useRef<HTMLElement>(null);
   const view = useLikeC4View(props.viewId as LikeC4ViewId);
   const [size, setSize] = useState<{ width: number; edges: number }>();
@@ -25,7 +30,7 @@ export function DiagramCard({ fitted = false, ...props }: DiagramProps & { fitte
   const height = fitted && view && size ? fittedHeight(view.bounds, size.width, fitPadding) + size.edges : undefined;
   return (
     <Figure
-      className={fitted ? "diagram-card fitted" : "diagram-card"}
+      className={["diagram-card", fitted && "fitted", screen && "screen"].filter(Boolean).join(" ")}
       name={props.name}
       ref={card}
       style={height === undefined ? undefined : ({ "--fitted-height": `${height}px` } as CSSProperties)}

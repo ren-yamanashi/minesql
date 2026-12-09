@@ -124,6 +124,8 @@ export function App() {
           {!relationShown && !page.chooser && !page.withoutDiagram && (
             <DiagramCard
               fitted={page.elementView}
+              // The overview shows nothing but its diagram.
+              screen={page.path === "/"}
               viewId={page.viewId}
               name={name}
               onOpen={open}
