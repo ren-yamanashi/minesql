@@ -8,7 +8,13 @@ import { pageTexts, type SitePage } from "../site/pages.ts";
 import { anchorOf } from "../site/relation-blocks.ts";
 import { relationPlaces } from "../site/relation-split.ts";
 import { classReadItems } from "../site/models.ts";
-import { coverageErrors, type DrawingKind, type PageDrawings, type SiteDrawings } from "../site/section-coverage.ts";
+import {
+  coverageErrors,
+  type DrawingKind,
+  notedTexts,
+  type PageDrawings,
+  type SiteDrawings,
+} from "../site/section-coverage.ts";
 import type { PageStateDiagram } from "../site/states.ts";
 import { treeDescriptions } from "../site/trees.ts";
 
@@ -184,6 +190,7 @@ export function pageDrawings(
     ),
     texts: new Map(ways.flatMap(([way, found]) => found.map((text): [string, string] => [text, way]))),
     writes: writtenTexts(page, ways),
+    noted: notedTexts(page, texts?.notesFrom, spec, shownAs),
     shownAs,
   };
 }

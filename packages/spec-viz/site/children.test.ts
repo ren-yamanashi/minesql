@@ -307,11 +307,74 @@ describe("childPages of sections and of byte tables", () => {
         "conn children y: the element of the diagram of the page above opens the page, not a link after a drawing",
         "conn children z: after is missing",
         "conn children w: the page draws both the element and the diagram of its document's parts",
-        "conn/u sections: 002_conn/handler.md#サーバー is shown by another page",
         "conn/s sections: 002_conn/auth.md#要件 is shown by another page",
         "conn/v/t tables: 002_conn/auth.md#要件 is not a section the page above shows",
       ].join("\n"),
     );
+  });
+
+  it("leaves out of a page's sections those under them another page names", () => {
+    // GIVEN
+    const all = {
+      conn: page({
+        parts: { sections: ["002_conn/handler.md#構成要素"], title: "部品", after: "a" },
+        server: { sections: ["002_conn/handler.md#サーバー"], element: "s.c.srv", title: "サーバー" },
+      }),
+    };
+
+    // WHEN
+    const result = childPages([module], all, documents, headings);
+
+    // THEN
+    expect(result.map(({ id, sections }) => [id, sections])).toEqual([
+      ["conn/parts", ["002_conn/handler.md#構成要素", "002_conn/handler.md#セッション"]],
+      ["conn/server", ["002_conn/handler.md#サーバー"]],
+    ]);
+  });
+
+  it("makes a page of drawings alone linked after a drawing of the page above, and rejects one without the link", () => {
+    // GIVEN
+    const all = { conn: page({ drawn: { drawings: ["conn/m.md"], title: "図", after: "a" } }) };
+    const unlinked = { conn: page({ drawn: { drawings: ["conn/m.md"], title: "図" } }) };
+
+    // WHEN
+    const result = childPages([module], all, documents, headings);
+    const run = () => childPages([module], unlinked, documents, headings);
+
+    // THEN
+    expect(result).toEqual([
+      {
+        module: "conn",
+        id: "conn/drawn",
+        path: "/conn/drawn",
+        parent: "conn",
+        drawings: ["conn/m.md"],
+        title: "図",
+        after: "a",
+        reference: false,
+      },
+    ]);
+    expect(run).toThrow("conn children drawn: after is missing");
+  });
+
+  it("puts a page of drawings alone after the pages of the module's documents, reading the headings of no document", () => {
+    // GIVEN
+    const all = {
+      conn: page({
+        drawn: { drawings: ["conn/m.md"], title: "図", after: "a" },
+        server: { sections: ["002_conn/handler.md#サーバー"], element: "s.c.srv", title: "サーバー" },
+      }),
+    };
+    const read = (document: string) => {
+      if (!document.endsWith(".md")) throw new Error(`${document} is not a document`);
+      return headings(document);
+    };
+
+    // WHEN
+    const result = childPages([module], all, documents, read).map((child) => child.id);
+
+    // THEN
+    expect(result).toEqual(["conn/server", "conn/drawn"]);
   });
 
   it("rejects a page whose element another page under the same page names, and leaves one under another page", () => {

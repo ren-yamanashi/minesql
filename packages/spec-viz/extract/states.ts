@@ -32,7 +32,7 @@ export interface ProcessStateDiagram {
   meanings: StateMeaning[];
   /** The top-level items of the bullet lists under the heading, in the order written. */
   lists: SectionList[];
-  /** The `##` or `###` section the diagram is in, as a module's flows give it (see moduleFlows). */
+  /** The section of the heading right above the diagram, as a module's flows give it (see moduleFlows). */
   section?: string;
 }
 

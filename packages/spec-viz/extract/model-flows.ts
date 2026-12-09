@@ -13,8 +13,8 @@ import { ownStateItem, stateMeanings } from "./states.ts";
 import type { ModuleSpec } from "./types.ts";
 
 /**
- * The module's flow groups with its models that are sequence diagrams, flowcharts (not trees) and state diagrams
- * added, each placed in the group
+ * The module's flow groups with the models that are sequence diagrams, flowcharts (not trees) and state diagrams
+ * added (`models`, those of any module the page draws), each placed in the group
  * of the document of the first section it is drawn from (see documentGroups; `extra` as there), at that section's
  * heading (or at its part the model's `at` names), as the diagrams of the documents are placed at their lines. The
  * meanings of a state diagram's states are read from its sections (from the list of its states alone when they have
@@ -29,9 +29,7 @@ export async function withModelFlows(
   module: ModuleSpec,
   extra: string[] = [],
 ): Promise<{ groups: FlowGroup[]; errors: string[] }> {
-  const own = models.filter(
-    (model) => model.module === module.slug && ["sequenceDiagram", "flowchart", "stateDiagram"].includes(model.kind),
-  );
+  const own = models.filter((model) => ["sequenceDiagram", "flowchart", "stateDiagram"].includes(model.kind));
   if (own.length === 0) return { groups, errors: [] };
   const listed = documentGroups(specRoot, module, extra);
   const documents = documentLines(specRoot, listed);

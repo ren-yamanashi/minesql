@@ -1,4 +1,5 @@
-import type { MainFlowTexts, StateTexts } from "../c4/texts.ts";
+import type { StateTexts } from "../c4/texts.ts";
+import { type MainFlowTexts, mainFlowIds } from "../c4/texts-yaml-views.ts";
 import type { TableGroup } from "../extract/module-tables.ts";
 import type { FlowArrow, FlowGroup, FlowStep } from "../extract/process-flows.ts";
 import type { PageBand } from "./bands.ts";
@@ -166,27 +167,43 @@ export interface MainFlow {
 }
 
 /**
- * The page's flowcharts and sequence diagrams split into the main one (`main.id`) and the others, without the groups
- * left with neither. Throws when the page has no diagram or more than one with that id.
+ * The page's flowcharts and sequence diagrams split into the main ones (`main.id`, one id or a list of ids) and the
+ * others, without the groups left with neither. Several main diagrams are drawn in the order of the list, wherever
+ * their documents put them. Throws, listing every mismatch, when the page has no diagram or more than one with an id of
+ * the list, and when the list has an id twice.
  */
 export function takeMainFlow(
   groups: PageFlowGroup[],
   main: MainFlowTexts,
   where: string,
 ): { main: MainFlow; rest: PageFlowGroup[] } {
-  const flows = groups.flatMap((group) => group.flows).filter((flow) => flow.id === main.id);
-  const sequences = groups.flatMap((group) => group.sequences ?? []).filter((sequence) => sequence.id === main.id);
-  if (flows.length + sequences.length !== 1) {
-    const found = flows.length + sequences.length === 0 ? "no diagram" : "more than one diagram";
-    throw new Error(`the texts do not match the specification:\n${where} mainFlow: ${found} of the page is ${main.id}`);
-  }
+  const ids = mainFlowIds(main);
+  const found = ids.map((id) => ({
+    id,
+    flows: groups.flatMap((group) => group.flows).filter((flow) => flow.id === id),
+    sequences: groups.flatMap((group) => group.sequences ?? []).filter((sequence) => sequence.id === id),
+  }));
+  const errors = [
+    ...ids.filter((id, index) => ids.indexOf(id) !== index).map((id) => `${where} mainFlow: ${id} is named twice`),
+    ...found
+      .filter(({ flows, sequences }) => flows.length + sequences.length !== 1)
+      .map(({ id, flows, sequences }) => {
+        const many = flows.length + sequences.length === 0 ? "no diagram" : "more than one diagram";
+        return `${where} mainFlow: ${many} of the page is ${id}`;
+      }),
+  ];
+  if (errors.length > 0) throw new Error(`the texts do not match the specification:\n${errors.join("\n")}`);
+  const ordered = <T extends { at: number }>(drawing: T, index: number): T =>
+    ids.length > 1 ? { ...drawing, at: index } : drawing;
+  const flows = found.flatMap((one, index) => one.flows.map((flow) => ordered(flow, index)));
+  const sequences = found.flatMap((one, index) => one.sequences.map((sequence) => ordered(sequence, index)));
   const rest = groups
     .map((group) => {
-      const others = (group.sequences ?? []).filter((sequence) => sequence.id !== main.id);
+      const others = (group.sequences ?? []).filter((sequence) => !ids.includes(sequence.id));
       const { sequences: _sequences, ...kept } = group;
       return {
         ...kept,
-        flows: group.flows.filter((flow) => flow.id !== main.id),
+        flows: group.flows.filter((flow) => !ids.includes(flow.id)),
         ...(others.length > 0 ? { sequences: others } : {}),
       };
     })
@@ -211,7 +228,10 @@ export function takeMainFlow(
           group.compares,
         ].some((drawn) => drawn !== undefined),
     );
-  const notes = groups.flatMap((group) => group.notes?.[main.id] ?? []);
+  const notes = ids.flatMap((id) => {
+    const own = groups.flatMap((group) => group.notes?.[id] ?? []);
+    return own.length > 0 ? [[id, own] as const] : [];
+  });
   return {
     main: {
       heading: main.heading,
@@ -219,7 +239,7 @@ export function takeMainFlow(
       group: {
         flows,
         ...(sequences.length > 0 ? { sequences } : {}),
-        ...(notes.length > 0 ? { notes: { [main.id]: notes } } : {}),
+        ...(notes.length > 0 ? { notes: Object.fromEntries(notes) } : {}),
       },
     },
     rest,

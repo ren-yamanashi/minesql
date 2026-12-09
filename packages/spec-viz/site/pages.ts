@@ -51,7 +51,10 @@ export interface SitePage {
    * c4/element-views.ts): its card is no taller than the diagram.
    */
   elementView?: true;
-  /** A child page of byte tables (`tables`, see site/children.ts): its drawings are byte tables, drawn as bands. */
+  /**
+   * A child page of byte tables (`tables`, see site/children.ts), whose drawings are byte tables drawn as bands, or of
+   * drawings alone: its drawings are under the heading of byte layouts.
+   */
   bytes?: true;
   /** The page's child pages, each linked to after the page's drawing `after`. */
   childLinks?: { after: string; path: string; title: string }[];
@@ -144,6 +147,10 @@ export function childPageLinks(children: ChildPage[], texts: string): Pick<SiteP
   };
 }
 
+/** Whether the child page draws drawings of other pages alone: no document, sections or byte tables. */
+const drawingsAlone = (child: ChildPage) =>
+  [child.document, child.sections, child.tables].every((given) => given === undefined);
+
 /** The pages of the child pages `own` (of one module or relation) in the color of their page, each with its links. */
 export function childSitePages(own: ChildPage[], children: ChildPage[], color: string | undefined): SitePage[] {
   return own.map((child) => ({
@@ -154,7 +161,7 @@ export function childSitePages(own: ChildPage[], children: ChildPage[], color: s
     parent: `/${child.parent}`,
     ...(child.view === undefined ? { withoutDiagram: true as const } : {}),
     ...(child.element === undefined ? {} : { elementView: true as const }),
-    ...(child.tables ? { bytes: true as const } : {}),
+    ...(child.tables || drawingsAlone(child) ? { bytes: true as const } : {}),
     ...(color ? { color } : {}),
     ...childPageLinks(children, child.id),
   }));

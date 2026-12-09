@@ -419,6 +419,37 @@ describe("parseTexts", () => {
     expect(parseTexts(printTexts(expected), "test.yaml")).toEqual(expected);
   });
 
+  it("reads a main flow of several diagrams and the drawings of other pages the page draws", () => {
+    // GIVEN: input(string)
+    const yaml: string = [
+      "elements: {}",
+      "relations: {}",
+      "mainFlow:",
+      "  id:",
+      "    - a.md#処理の流れ",
+      "    - b.md#処理の流れ",
+      "  heading: 主な流れ",
+      "  restHeading: 細部",
+      "drawings:",
+      "  - m/c.md",
+    ].join("\n");
+
+    // GIVEN: output(PageTexts)
+    const expected: PageTexts = {
+      elements: {},
+      relations: {},
+      mainFlow: { id: ["a.md#処理の流れ", "b.md#処理の流れ"], heading: "主な流れ", restHeading: "細部" },
+      drawings: ["m/c.md"],
+    };
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual(expected);
+    expect(parseTexts(printTexts(expected), "test.yaml")).toEqual(expected);
+  });
+
   it("throws when the purpose is not a string, journey is not a list, mainFlow lacks a heading or has an unknown key", () => {
     // WHEN
     // THEN
@@ -430,6 +461,10 @@ describe("parseTexts", () => {
     expect(() => parseTexts("mainFlow:\n  id: a\n  title: b", "test.yaml")).toThrow(
       "test.yaml mainFlow: unknown keys title",
     );
+    expect(() => parseTexts("mainFlow:\n  id: []\n  heading: a\n  restHeading: b", "test.yaml")).toThrow(
+      "test.yaml mainFlow id: an empty list",
+    );
+    expect(() => parseTexts("drawings: a", "test.yaml")).toThrow("test.yaml drawings: not a list");
   });
 
   it("throws when the whole is not a mapping", () => {

@@ -3,7 +3,7 @@ import type { ChoiceTexts, ClassTexts, IntervalTexts } from "./texts-yaml-drawin
 import type { AdditionTexts, LiftTexts } from "./texts-yaml-diagrams.ts";
 import type { BadgeTexts, BandTexts, ChildTexts, CompareTexts, FormulaTexts, MatrixTexts } from "./texts-yaml-parts.ts";
 import type { TreeTexts } from "./texts-yaml-trees.ts";
-import type { StateTexts, ViewTexts } from "./texts-yaml-views.ts";
+import type { MainFlowTexts, StateTexts, ViewTexts } from "./texts-yaml-views.ts";
 import type { C4Model, C4View } from "./types.ts";
 
 /**
@@ -71,6 +71,8 @@ export interface PageTexts {
   coverage?: CoverageTexts;
   /** The pages below the page: of a document, of sections or of byte tables, keyed by name (`/<page>/<name>`). */
   children?: Record<string, ChildTexts>;
+  /** The drawings of other pages a page no `children` make draws instead (see plugins/child-drawings.ts). */
+  drawings?: string[];
   /** The badges the messages of a sequence diagram put on its participants, keyed by the diagram's id. */
   badges?: Record<string, BadgeTexts[]>;
   /** The table (by id, of any page) a message of a sequence diagram opens, keyed by the diagram's id and its text. */
@@ -89,13 +91,6 @@ export interface PageTexts {
 }
 
 export type { StateTexts, ViewTexts } from "./texts-yaml-views.ts";
-
-/** The id of the main diagram of the page's 処理の流れ, its heading, and the heading of the other diagrams after it. */
-export interface MainFlowTexts {
-  id: string;
-  heading: string;
-  restHeading: string;
-}
 
 /**
  * The texts of a byte table: its title, the meaning of each field keyed by the field's name, and the fields that open

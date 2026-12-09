@@ -11,7 +11,7 @@ export interface ProcessSequence {
   /** The line the diagram starts at: of its document, or in a group, of the group's documents read one by one. */
   at: number;
   diagram: SequenceDiagram;
-  /** The `##` or `###` section the diagram is in, as a module's flows give it (see moduleFlows). */
+  /** The section of the heading right above the diagram, as a module's flows give it (see moduleFlows). */
   section?: string;
 }
 

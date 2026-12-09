@@ -133,8 +133,32 @@ describe("pageClassDiagrams", () => {
     // WHEN
     // THEN
     expect(() => pageClassDiagrams([model], { "m/y.md": texts }, module, [view], spec)).toThrow(
-      "m classes: m/y.md is not a class diagram of models/m\nm classes: no texts for m/x.md",
+      "m classes: m/y.md is not a class diagram of models/ the page draws\nm classes: no texts for m/x.md",
     );
+  });
+
+  it("draws a class diagram at the top of a page without a diagram of the parts, each class in the page's color", () => {
+    // GIVEN
+    const elements = new Set(["s.m.s", "s.o"]);
+
+    // WHEN
+    const result = pageClassDiagrams([model], { "m/x.md": texts }, module, [], spec, "m/fields", elements);
+
+    // THEN
+    expect(result.map(({ after, classes }) => [after, classes.map((own) => own.tone)])).toEqual([
+      ["m/fields", [{ kind: "accent" }, { kind: "accent" }]],
+    ]);
+  });
+
+  it("throws for an element of no element of the model on a page without a diagram of the parts", () => {
+    // GIVEN
+    const wrong: ClassTexts = { ...texts, elements: { サーバー: "s.z", 他: "s.o" } };
+
+    // WHEN
+    // THEN
+    expect(() =>
+      pageClassDiagrams([model], { "m/x.md": wrong }, module, [], spec, "m/fields", new Set(["s.m.s", "s.o"])),
+    ).toThrow("m classes m/x.md: elements: s.z is not an element of the model");
   });
 });
 
@@ -215,7 +239,21 @@ describe("diagramNotes", () => {
     });
   });
 
-  it("throws when notesFrom names a diagram without notes, a model, or a section not of the diagram's document", () => {
+  it("takes the items of a section of another document that notesFrom names", () => {
+    // GIVEN
+    const other: SpecSections = new Map([
+      ...spec,
+      ["x/b.md", coverageSections("## 解析\n\n- 毎回、解析する", "x/b.md")],
+    ]);
+
+    // WHEN
+    const result = diagramNotes({ "m/a.md#流れ": ["毎回"] }, [], other, "m", {}, { "m/a.md#流れ": ["x/b.md#解析"] });
+
+    // THEN
+    expect(result).toEqual({ "m/a.md#流れ": [{ text: "毎回、解析する", children: [] }] });
+  });
+
+  it("throws when notesFrom names a diagram without notes, a model, or a section the specification does not have", () => {
     // GIVEN
     const sequence: ModelDiagram = { ...model, id: "m/s.md", kind: "sequenceDiagram", from: ["m/a.md#流れ"] };
     const notes = { "m/s.md": ["待ち時間"], "m/a.md#流れ": ["待ち時間"] };
@@ -233,7 +271,7 @@ describe("diagramNotes", () => {
       [
         "m notesFrom: m/a.md#構成 has no notes",
         "m notesFrom m/s.md: not a diagram of the specification (a model names its sections in from)",
-        "m notesFrom m/a.md#流れ: x/b.md#流れ is not a section of m/a.md",
+        "m notesFrom m/a.md#流れ: x/b.md#流れ is not a section of the specification",
       ].join("\n"),
     );
   });

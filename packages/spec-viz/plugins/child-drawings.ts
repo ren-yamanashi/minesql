@@ -6,13 +6,23 @@ import { documentOf, type ModelPlace, type PageScope } from "./page-scopes.ts";
 import { modelPlace, type SectionIndex } from "./section-index.ts";
 
 /**
- * A drawing of the page above a child page draws in its place (`drawings`), with the section it is placed in, and
- * where it goes when it is a model of models/.
+ * A page that draws drawings of other pages in their place (`drawings`): a child page names them in `children` of the
+ * page above, and a page no `children` make (a module's page) in its own texts.
+ */
+export interface DrawingTaker {
+  id: string;
+  drawings?: string[];
+}
+
+/**
+ * A drawing of another page a page draws in its place (`drawings`), with the section it is placed in, where it goes
+ * when it is a model of models/, and the sections the page draws it from (`from`: a model's `from`, else its section).
  */
 export interface TakenDrawing {
   id: string;
   section: string;
   place?: ModelPlace;
+  from: string[];
 }
 
 /** The keys of the texts that name a drawing by its id: a diagram, a table or a section of the specification, or a model. */
@@ -49,28 +59,46 @@ function withoutKind(id: string): { id: string; kind?: string } {
 }
 
 /**
- * The drawings each child page takes (`drawings`), keyed by the page's texts, each with the section it is placed in: a
- * model of models/ (by its file) at the first section of its `from`, a byte table the page's `bands` places in a
- * section in that section, and a drawing the texts key by an id of the specification (a section, or a table or a diagram
- * in it: the section's id, with ` table` or a number after it, and the kind of the drawing after that when it is given)
- * in that section. Lists the ids that name none of these, and a byte table of the specification otherwise named
- * (`tables` moves it with its section).
+ * The pages that take drawings of other pages (see DrawingTaker): the child pages, and the pages whose own texts name
+ * `drawings` that no `children` make. Lists a child page whose own texts name them.
+ */
+export function drawingTakers(
+  children: ChildPage[],
+  texts: Record<string, PageTexts>,
+): { takers: DrawingTaker[]; errors: string[] } {
+  const ids = new Set(children.map((child) => child.id));
+  const own = Object.entries(texts).flatMap(([id, { drawings }]) =>
+    drawings && !ids.has(id) ? [{ id, drawings }] : [],
+  );
+  const errors = children
+    .filter((child) => texts[child.id]?.drawings)
+    .map((child) => `${child.id} drawings: a child page's drawings are named in children of the page above`);
+  return { takers: [...children, ...own], errors };
+}
+
+/**
+ * The drawings each page takes (`drawings`), keyed by the page's texts, each with the section it is placed in: a model
+ * of models/ (by its file) at the first section of its `from`, a byte table the page's `bands` places in a section in
+ * that section, and a drawing the texts key by an id of the specification (a section, or a table or a diagram in it:
+ * the section's id, with ` table` or a number after it, and the kind of the drawing after that when it is given) in
+ * that section. Lists the ids that name none of these, and a byte table of the specification otherwise named (`tables`
+ * moves it with its section).
  */
 export function takenDrawings(
-  children: ChildPage[],
+  takers: DrawingTaker[],
   models: ModelDiagram[],
   index: SectionIndex,
   texts: Record<string, PageTexts>,
 ): { taken: Map<string, TakenDrawing[]>; errors: string[] } {
   const errors: string[] = [];
-  const sectionOf = (child: ChildPage, id: string): Omit<TakenDrawing, "id"> | { error: string } => {
+  const sectionOf = (taker: DrawingTaker, id: string): Omit<TakenDrawing, "id"> | { error: string } => {
     const model = models.find((one) => one.id === id);
     if (model) {
       const place = modelPlace(model, index);
-      return { section: place.section, place };
+      return { section: place.section, place, from: model.from };
     }
-    const band = texts[child.id]?.bands?.[id];
-    if (band !== undefined && typeof band !== "string") return { section: band.in };
+    const band = texts[taker.id]?.bands?.[id];
+    if (band !== undefined && typeof band !== "string") return { section: band.in, from: [band.in] };
     const { id: drawing } = withoutKind(id);
     if (index.hasTable(drawing)) return { error: `${id} is a byte table, which tables moves with its section` };
     const headings = index.headings(documentOf(drawing)).map((heading) => heading.id);
@@ -78,48 +106,64 @@ export function takenDrawings(
     const found = ids.find((one) => headings.includes(one));
     return found === undefined
       ? { error: `${id} is neither a model of models/ nor a drawing of the specification` }
-      : { section: found };
+      : { section: found, from: [found] };
   };
   const taken = new Map(
-    children.flatMap((child): [string, TakenDrawing[]][] => {
-      const found = (child.drawings ?? []).flatMap((id) => {
-        const place = sectionOf(child, id);
+    takers.flatMap((taker): [string, TakenDrawing[]][] => {
+      const found = (taker.drawings ?? []).flatMap((id) => {
+        const place = sectionOf(taker, id);
         if ("section" in place) return [{ id, ...place }];
-        errors.push(`${child.id} drawings: ${place.error}`);
+        errors.push(`${taker.id} drawings: ${place.error}`);
         return [];
       });
-      return found.length > 0 ? [[child.id, found]] : [];
+      return found.length > 0 ? [[taker.id, found]] : [];
     }),
   );
   return { taken, errors };
 }
 
 /**
- * The mismatches of the drawings the child pages take (see takenDrawings), against the scopes of the pages before any
- * takes a drawing (`scopes`): a drawing the page above does not draw of its own (a model it does not draw, or another
- * drawing of a section it does not draw from), one the page's texts do not name (a drawing of the specification is
- * drawn with its texts), one two pages take, and one the texts of the page above still name.
+ * The page that draws the drawing of its own, among the pages before any takes a drawing (`scopes`): the page that
+ * draws a model, or the page that shows the section of another drawing.
+ */
+export function sourceOf(scopes: PageScope[], { section, place }: TakenDrawing): PageScope | undefined {
+  return scopes.find((scope) => (place ? scope.drawsModel(place) : scope.owns(section)));
+}
+
+/**
+ * The mismatches of the drawings the pages take (see takenDrawings), against the scopes of the pages before any takes
+ * a drawing (`scopes`, see sourceOf): a page that draws no drawings of other pages (one without a scope), a drawing no
+ * page draws of its own or the page itself draws, one the page's texts do not name (a drawing of the specification is
+ * drawn with its texts; a class diagram of a relation, keyed with its relation in `relationClasses`, with the
+ * relation's texts and only on the pages of that relation), one two pages take, and one the texts of the page that
+ * draws it still name.
  */
 export function takenErrors(
-  children: ChildPage[],
   taken: Map<string, TakenDrawing[]>,
   scopes: PageScope[],
   texts: Record<string, PageTexts>,
+  relationClasses: ReadonlyMap<string, string> = new Map(),
 ): string[] {
   const seen = new Set<string>();
-  return children.flatMap((child) => {
-    const above = scopes.find((scope) => scope.id === child.parent);
-    const named = textsDrawings(texts[child.parent]);
-    const own = textsDrawings(texts[child.id]);
-    return (taken.get(child.id) ?? []).flatMap(({ id, section, place }) => {
+  return [...taken].flatMap(([page, drawings]) => {
+    const scope = scopes.find((one) => one.id === page);
+    if (!scope) return [`${page} drawings: the page draws no drawings of other pages`];
+    const own = textsDrawings(texts[page]);
+    return drawings.flatMap((drawing) => {
+      const { id, place } = drawing;
       const twice = seen.has(id);
       seen.add(id);
-      const drawn = place ? above?.drawsModel(place) : above?.drawsFrom(section);
+      const source = sourceOf(scopes, drawing);
+      const relation = relationClasses.get(id);
+      const named = place || own.has(id) || (relation !== undefined && relation === scope.module.slug);
       return [
-        ...(drawn ? [] : [`${child.id} drawings: ${id} is not a drawing of the page above`]),
-        ...(place || own.has(id) ? [] : [`${child.id} drawings: the page's texts name no drawing ${id}`]),
-        ...(twice ? [`${child.id} drawings: ${id} is taken by another page`] : []),
-        ...(named.has(id) ? [`${child.parent}: the texts name ${id}, which the page below ${child.id} draws`] : []),
+        ...(source ? [] : [`${page} drawings: ${id} is not a drawing of any page`]),
+        ...(source?.id === page ? [`${page} drawings: ${id} is a drawing of the page itself`] : []),
+        ...(named ? [] : [`${page} drawings: the page's texts name no drawing ${id}`]),
+        ...(twice ? [`${page} drawings: ${id} is taken by another page`] : []),
+        ...(source && source.id !== page && textsDrawings(texts[source.id]).has(id)
+          ? [`${source.id}: the texts name ${id}, which ${page} draws`]
+          : []),
       ];
     });
   });
@@ -136,27 +180,24 @@ function textsDrawings(texts: PageTexts | undefined): Set<string> {
 }
 
 /**
- * The scopes with the drawings the child pages take (see takenDrawings) moved from the page above to the child page,
- * which draws from their sections and reads their documents. A drawing taken with its kind (see withoutKind) leaves the
- * other drawings of its id on the page above.
+ * The scopes with the drawings the pages take (see takenDrawings) moved from the page that draws each of its own (see
+ * sourceOf) to the page that takes it, which draws from the sections they are drawn from (`from`) and reads their
+ * documents. A drawing taken with its kind (see withoutKind) leaves the other drawings of its id on the page it is taken
+ * from.
  */
-export function withTakenDrawings(
-  scopes: PageScope[],
-  children: ChildPage[],
-  taken: Map<string, TakenDrawing[]>,
-): PageScope[] {
+export function withTakenDrawings(scopes: PageScope[], taken: Map<string, TakenDrawing[]>): PageScope[] {
+  const moves = [...taken].flatMap(([page, drawings]) =>
+    drawings.map((drawing) => ({ page, id: drawing.id, from: sourceOf(scopes, drawing)?.id })),
+  );
   return scopes.map((scope) => {
     const own = taken.get(scope.id) ?? [];
-    const below = new Set(
-      children.filter((child) => child.parent === scope.id).flatMap((child) => taken.get(child.id) ?? []),
-    );
-    if (own.length === 0 && below.size === 0) return scope;
+    const away = new Set(moves.filter((move) => move.from === scope.id && move.page !== scope.id).map(({ id }) => id));
+    if (own.length === 0 && away.size === 0) return scope;
     const ids = new Set(own.map((drawing) => drawing.id));
-    const away = new Set([...below].map((drawing) => drawing.id));
     const has = (set: Set<string>, drawing: string, kind: string | undefined) =>
       set.has(drawing) || (kind !== undefined && set.has(`${drawing} ${kind}`));
-    const sections = new Set(own.map((drawing) => drawing.section));
-    const documents = [...sections].map(documentOf);
+    const sections = new Set(own.flatMap((drawing) => drawing.from));
+    const documents = [...new Set([...sections].map(documentOf))];
     return {
       ...scope,
       shows: (document) => scope.shows(document) || documents.includes(document),

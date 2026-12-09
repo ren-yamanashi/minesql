@@ -35,6 +35,21 @@ describe("headingSections", () => {
       { id: "a.md#構造", depth: 2, line: 17 },
     ]);
   });
+
+  it("gives the `####` headings and deeper too", () => {
+    // GIVEN
+    const deep = ["# 題", "", "## 流れ", "", "#### 述語", "", "##### 例"].join("\n");
+
+    // WHEN
+    const result = headingSections(deep, "a.md");
+
+    // THEN
+    expect(result).toEqual([
+      { id: "a.md#流れ", depth: 2, line: 3 },
+      { id: "a.md#述語", depth: 4, line: 5 },
+      { id: "a.md#例", depth: 5, line: 7 },
+    ]);
+  });
 });
 
 describe("sectionAt", () => {

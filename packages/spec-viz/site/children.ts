@@ -4,12 +4,14 @@ import type { PageTexts } from "../c4/texts.ts";
 import type { ChildTexts, StageTexts } from "../c4/texts-yaml-parts.ts";
 import type { C4Model } from "../c4/types.ts";
 import { unshownDocuments } from "../extract/coverage-sections.ts";
-import { isModuleDocument } from "../extract/document-groups.ts";
 import type { HeadingSection } from "../extract/section-lines.ts";
 import type { ModuleSpec } from "../extract/types.ts";
-import { namedSections, type Shown, shownTwice } from "./child-sections.ts";
+import { namedSections, sharedSectionErrors } from "./child-sections.ts";
 
-/** A page under the module's page or under another child page: a document, sections, or byte tables of sections. */
+/**
+ * A page under the module's page or under another child page: a document, sections, byte tables of sections, or
+ * drawings of other pages alone.
+ */
 export interface ChildPage {
   /** The module's slug (`connection`). */
   module: string;
@@ -19,13 +21,16 @@ export interface ChildPage {
   path: string;
   /** The texts of the page above: the module's slug or the id of another child page. */
   parent: string;
-  /** The document, relative to docs/specification; none for a page of sections or of byte tables. */
+  /** The document, relative to docs/specification; none for a page of sections, of byte tables or of drawings alone. */
   document?: string;
-  /** The sections the page shows (`<document>#<heading>`), each `##` followed by its `###`. */
+  /**
+   * The sections the page shows (`<document>#<heading>`), each followed by the sections under it but those another
+   * page names.
+   */
   sections?: string[];
-  /** The sections of the page above whose byte tables the page draws in its place, each `##` with its `###`. */
+  /** The sections of the page above whose byte tables the page draws in its place, each with those under it. */
   tables?: string[];
-  /** The drawings of the page above the page draws in its place (see plugins/child-drawings.ts). */
+  /** The drawings of other pages the page draws in their place (see plugins/child-drawings.ts). */
   drawings?: string[];
   /** The element of the first diagram of the page above that opens the page, drawn at its top scoped to it. */
   element?: string;
@@ -49,9 +54,10 @@ export const elementViewId = (page: string): string => page.replace(/[^A-Za-z0-9
 /**
  * The child pages the pages' texts name (`children`), down the pages they make, each module's in the order of its
  * documents (`documents`: every document under the module's directory, keyed by the module's slug; the sections of
- * another module's documents after them) and of the sections (`headings` gives the `##` and `###` of a document). A
- * child's document is relative to the directory of the document of the page above, the module's directory for a
- * module's page; its sections and tables are ids of sections of the specification. Throws, listing every mismatch:
+ * another module's documents after them) and of the sections (`headings` gives the headings of a document under its
+ * title). A child's document is relative to the directory of the document of the page above, the module's directory
+ * for a module's page; its sections and tables are ids of sections of the specification, each with the sections under
+ * it but those another page names in its sections (see namedSections). Throws, listing every mismatch:
  * texts of no page naming children, a document that is not one of the module's documents or a section that is not one
  * of the specification, a document or a section of one the site does not show (see unshownDocuments), a document or a
  * section two pages of any modules show, a path two pages take, tables of a
@@ -69,11 +75,15 @@ export function childPages(
   const errors: string[] = [];
   const pages: ChildPage[] = [];
   const visited = new Set<string>();
+  const named = new Set(
+    Object.values(texts).flatMap((own) => Object.values(own.children ?? {}).flatMap((child) => child.sections ?? [])),
+  );
   const visit = (module: ModuleSpec, parent: string, dir: string, shown: Set<string>) => {
     visited.add(parent);
     for (const [name, child] of Object.entries(texts[parent]?.children ?? {})) {
       const id = `${parent}/${name}`;
-      const made = childPage(module, child, { id, parent, dir }, documents[module.slug] ?? [], headings);
+      const sectionsOf = (ids: string[]) => namedSections(ids, headings, named);
+      const made = childPage(module, child, { id, parent, dir }, documents[module.slug] ?? [], sectionsOf);
       const error =
         "error" in made
           ? made.error
@@ -98,9 +108,10 @@ export function childPages(
   for (const [id, own] of Object.entries(texts)) {
     if (own.children && !visited.has(id)) errors.push(`${id} children: ${id} is not a page`);
   }
-  errors.push(...sharedErrors(pages, modules), ...elementErrors(pages));
+  errors.push(...sharedSectionErrors(pages, modules), ...elementErrors(pages));
   if (errors.length > 0) throw new Error(`the texts do not match the specification:\n${errors.join("\n")}`);
-  // A page of sections goes where its first section is among the module's documents, or after them.
+  // A page of sections goes where its first section is among the module's documents, or after them, as a page of
+  // drawings alone does.
   const rank = (page: ChildPage) => {
     const first = page.sections?.[0] ?? page.tables?.[0] ?? "";
     const document = page.document ?? first.slice(0, first.indexOf("#"));
@@ -108,7 +119,7 @@ export function childPages(
     return [
       modules.findIndex((module) => module.slug === page.module),
       own.includes(document) ? own.indexOf(document) : own.length,
-      headings(document).find((heading) => heading.id === first)?.line ?? 0,
+      document === "" ? 0 : (headings(document).find((heading) => heading.id === first)?.line ?? 0),
     ];
   };
   return pages.sort((a, b) => {
@@ -124,7 +135,7 @@ function childPage(
   child: ChildTexts,
   { id, parent, dir }: { id: string; parent: string; dir: string },
   documents: string[],
-  headings: (document: string) => HeadingSection[],
+  sectionsOf: (ids: string[]) => { sections: string[]; errors: string[] },
 ): { page: ChildPage } | { error: string } {
   const taken = {
     ...(child.drawings === undefined ? {} : { drawings: child.drawings }),
@@ -142,7 +153,7 @@ function childPage(
   }
   const opener = child.element ?? child.stage;
   if (child.document === undefined) {
-    const named = namedSections(child.sections ?? child.tables ?? [], headings);
+    const named = sectionsOf(child.sections ?? child.tables ?? []);
     if (named.errors.length > 0) return { error: named.errors.join(", ") };
     const parts = (module.moreFlowcharts ?? []).flatMap((more, index) =>
       more.part === undefined && named.sections.includes(`${more.document ?? ""}#構成要素`) ? [index] : [],
@@ -159,7 +170,12 @@ function childPage(
             ? "after is missing"
             : undefined;
     if (error) return { error };
-    const shown = child.sections === undefined ? { tables: named.sections } : { sections: named.sections };
+    const shown =
+      child.sections !== undefined
+        ? { sections: named.sections }
+        : child.tables !== undefined
+          ? { tables: named.sections }
+          : {};
     const element = child.element === undefined ? {} : { element: child.element };
     return { page: { ...base, ...shown, ...element, ...linked, reference: false, ...(view ? { view } : {}) } };
   }
@@ -181,38 +197,6 @@ function childPage(
   if (error) return { error };
   const view = index === -1 ? {} : { view: moreViewId(module.slug, index) };
   return { page: { ...base, document, ...linked, reference, ...view } };
-}
-
-/**
- * The sections two pages of any modules show, and the byte tables of a section the page above does not show (a
- * module's page shows the sections of its documents no child page shows).
- */
-function sharedErrors(pages: ChildPage[], modules: ModuleSpec[]): string[] {
-  const shown = pages.flatMap((page): Shown[] =>
-    page.document !== undefined
-      ? [{ page: page.id, document: page.document }]
-      : page.sections
-        ? [{ page: page.id, sections: page.sections }]
-        : [],
-  );
-  const twice = shownTwice(shown).map(({ page, section }) => `${page} sections: ${section} is shown by another page`);
-  const showsIn = (one: Shown, section: string) =>
-    "document" in one ? section.startsWith(`${one.document}#`) : one.sections.includes(section);
-  const shows = (page: string, section: string) => {
-    const above = shown.find((one) => one.page === page);
-    if (above) return showsIn(above, section);
-    const module = modules.find((one) => one.slug === page);
-    const own = module !== undefined && isModuleDocument(module, section.slice(0, section.indexOf("#")));
-    return own && !shown.some((one) => showsIn(one, section));
-  };
-  return [
-    ...twice,
-    ...pages.flatMap((page) =>
-      (page.tables ?? [])
-        .filter((section) => !shows(page.parent, section))
-        .map((section) => `${page.id} tables: ${section} is not a section the page above shows`),
-    ),
-  ];
 }
 
 /** The pages whose element another page under the same page names first: only one page can open from its box. */
