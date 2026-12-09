@@ -1,6 +1,7 @@
 ---
 from:
   - 003_dispatcher/command_dispatcher.md#構成要素
+  - 003_dispatcher/command_dispatcher.md#Expect ブロック
 ---
 
 ```mermaid
