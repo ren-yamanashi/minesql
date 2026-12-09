@@ -290,6 +290,8 @@ coverage:
         - セーブポイントは、そこまで戻すときの
         - ステートメントの終わりごとに
         - 記録した番号が、次のステートメントの
+      trim:
+        - セーブポイントはステートメントの開始時点のものだけ
     011_storage/008_transaction/transaction.md#ステートメントの終わり:
       models:
         - storage/transaction/statement-end.md

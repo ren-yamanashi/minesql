@@ -561,6 +561,8 @@ coverage:
         - 短い挿入の形
         - redo を書かずにフラッシュリストだけに入れる形 (
         - MineSQL 特有の仕様
+      trim:
+        - redo を書かずにフラッシュリストだけに入れる形は
     011_storage/005_redo/redo_log.md#redo ログレコード:
       drawn:
         - 011_storage/005_redo/redo_log.md#redo ログレコード
@@ -645,6 +647,8 @@ coverage:
         - MineSQL 特有の仕様
         - 複数の mini-transaction は、予約した領域へ並行して
         - 書き込みのスレッドは、隙間なく写し終えた位置までを
+      trim:
+        - ログバッファの大きさは、サーバーの設定ファイルの値で持つ
     011_storage/005_redo/redo_log.md#redo ログファイル:
       drawn:
         - 011_storage/005_redo/redo_log.md#redo ログファイル
@@ -670,6 +674,12 @@ coverage:
         - チェックポイントの欄 (ブロック 1 と 3) は
         - 末尾の 4 バイト (508 バイト目) は
         - ほかのバイトは 0
+      trim:
+        - 容量はサーバーの設定ファイルの値で持ち
+        - ファイルヘッダーの暗号化の情報のブロックは
+        - 書き込みを埋める区切りの大きさは
+        - ログブロックのチェックサムを計算するかは
+        - ファイルヘッダーのフラグの 0x1 と 0x2 は
     011_storage/005_redo/redo_log.md#チェックポイントの LSN:
       models:
         - storage/redo/checkpoint-candidate.md
@@ -698,6 +708,8 @@ coverage:
         - "同期の通知のスレッド:"
         - "チェックポイントのスレッド:"
         - "ファイルの管理のスレッド:"
+      trim:
+        - 書き込みと同期は常に 4 本の背景スレッドで行い
     011_storage/005_redo/redo_log.md#mini-transaction のコミット:
       drawn:
         - 011_storage/005_redo/redo_log.md#mini-transaction のコミット
@@ -718,9 +730,12 @@ coverage:
         - 上限回数まで
         - 届かなければ
         - 時間がたつか起こされると
-      # How MySQL holds these settings, which the table of support tells.
+      # How MySQL holds these settings and that their defaults are MySQL's, which the table of support tells.
       support:
         - MySQL はシステム変数で持つ (イベントの数だけは
+        - 既定は MySQL と同じ
+      trim:
+        - コミットのたびに書いて同期する形に固定し
     011_storage/005_redo/redo_log.md#空きの確認とチェックポイント:
       drawn:
         - 011_storage/005_redo/redo_log.md#空きの確認とチェックポイント
@@ -739,6 +754,8 @@ coverage:
         - 前回のチェックポイントからの距離が
         - 前回より大きい LSN での
         - 新しい変更を始めるスレッドは、今の LSN がチェックポイントの LSN より
+      trim:
+        - 並行して書く分の余白のスレッドの数は 10 に固定する
     011_storage/005_redo/redo_log.md#クラッシュリカバリとの接点:
       models:
         - storage/redo/recovery-apply.md
@@ -759,3 +776,5 @@ coverage:
       # The notes below the drawing of the kinds of the types show these items.
       by:
         - 011_storage/005_redo/redo_log.md#redo ログレコード
+      trim:
+        - redo ログの仕組みは InnoDB 8.4 の既定の構成と同じにし

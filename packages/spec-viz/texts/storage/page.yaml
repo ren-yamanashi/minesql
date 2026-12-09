@@ -411,6 +411,11 @@ coverage:
         - 一時テーブルスペースの ID の範囲は
         - undo テーブルスペースは 2 つで固定
         - 共有テーブルスペースのファイル名は
+      trim:
+        - ディクショナリヘッダーの行 ID の欄は
+        - 置き場所のディレクトリと、起動時の走査に足すディレクトリは、サーバー
+        - undo テーブルスペースは 2 つで固定
+        - 共有テーブルスペースのファイル名は
     011_storage/002_page/tablespace_page.md#extent と空きの管理:
       drawn:
         - 011_storage/002_page/tablespace_page.md#extent と空きの管理
@@ -450,6 +455,8 @@ coverage:
         - 状態の値は次のとおり
         - 0 は未初期化
         - 3 は FULL_FRAG
+      trim:
+        - 記述子ページを含む extent で使用中にするのは
     011_storage/002_page/tablespace_page.md#segment:
       drawn:
         - 011_storage/002_page/tablespace_page.md#segment
@@ -520,6 +527,9 @@ coverage:
         - FSP ヘッダー、extent 記述子、トランザクションシステム、ロールバックセグメントの一覧 @2
         - インデックス @3
         - ページ型の値は MySQL と同じ値を使う
+      trim:
+        - ページサイズは 16 KB で固定
+        - チェックサムは crc32 で固定
     011_storage/002_page/tablespace_page.md#起動時のファイルの発見:
       models:
         - storage/page/discovery.md
@@ -533,6 +543,8 @@ coverage:
         - 発見したファイルの場所が違えば
         - 発見できなかったテーブルスペースは
         - 照らし合わせを止める設定では
+      trim:
+        - 照らし合わせるかはサーバーの設定ファイル
     011_storage/002_page/tablespace_page.md#テーブルごとのテーブルスペースの作成と削除:
       models:
         - storage/page/create-drop.md
@@ -574,6 +586,8 @@ coverage:
         - 新しい extent を専有する前に
         - FREE リストが空なら
         - fill できなければ
+      trim:
+        - MineSQL は予約の割合を
     011_storage/002_page/tablespace_page.md#ページの解放:
       models:
         - storage/page/free-page.md
@@ -623,6 +637,9 @@ coverage:
         - ストレージエンジンは、伸ばす分の領域を
         - 確保した領域にはゼロを書く
         - 伸ばした後の FSP ヘッダーのページ数は
+      trim:
+        - 伸ばす幅はサーバーの設定ファイルの値で持ち
+        - 確保した領域にゼロを書くかは
     011_storage/002_page/tablespace_page.md#MySQL の設計の要点:
       drawn:
         - 011_storage/002_page/tablespace_page.md#MySQL の設計の要点

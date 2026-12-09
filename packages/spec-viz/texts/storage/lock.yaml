@@ -326,6 +326,8 @@ coverage:
         - supremum への要求は
         - 待っている X のロックを
         - 追い越せるのは
+      trim:
+        - テーブルロックは持たない
     011_storage/007_lock/lock.md#暗黙のロック:
       models:
         - storage/lock/implicit-check.md

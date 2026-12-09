@@ -321,6 +321,10 @@ coverage:
         - MySQL での仕様
         - MineSQL 特有の仕様
         - 記録の書き方は
+      trim:
+        - 記録の種類は、暗号化の 2 つ
+        - DDL ログの隠しテーブルは minesql
+        - 再生の中身をエラーログに出すかは
     011_storage/009_ddl/ddl.md#DDL のトランザクション:
       drawn:
         - 011_storage/009_ddl/ddl.md#DDL のトランザクション
@@ -352,6 +356,9 @@ coverage:
         - 行の最大の大きさが上限を超えうるとき
         - "`ALGORITHM=INSTANT` を指定していて"
         - "`RENAME COLUMN` は、そのカラムを"
+      trim:
+        - "`ADD FOREIGN KEY` は常に COPY"
+        - 主キーを消すだけの変更はエラーにする
     011_storage/009_ddl/ddl.md#INSTANT:
       drawn:
         - 011_storage/009_ddl/ddl.md#INSTANT
@@ -387,6 +394,8 @@ coverage:
         - 中止か中止して削除済みなら
         - テーブルを作り直す間は、DML は元の
         - 作り直しの削除は、主キーの欄で記録を終える
+      trim:
+        - 行ログの大きさの上限と
     011_storage/009_ddl/ddl.md#インデックスの構築:
       models:
         - storage/ddl/index-build.md
@@ -404,6 +413,8 @@ coverage:
         - 一括ロードは、レコードを入れた後の空きが
         - ただし、ページにレコードが 2 件そろうまでは
         - 入れた後の空きは、レコードの大きさと
+      trim:
+        - 次の値は、サーバーの設定ファイル
     011_storage/009_ddl/ddl.md#COPY の中間テーブル:
       models:
         - storage/ddl/copy-table.md
