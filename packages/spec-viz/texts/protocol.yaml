@@ -16,18 +16,19 @@ flows:
   protocol/interpret-classic.md: メッセージの解釈
   protocol/interpret-x.md: メッセージの解釈
 sequences:
-  protocol/request-classic.md: リクエストとレスポンスの対応付け
-  protocol/request-x.md: リクエストとレスポンスの対応付け
   protocol/notice-classic.md: サーバー起点の通知
   protocol/notice-x.md: サーバー起点の通知
   protocol/start-classic.md: 接続直後の手順
   protocol/start-x.md: 接続直後の手順
+timelines:
+  protocol/request.md: リクエストとレスポンスの対応付け
 trees:
   protocol/capability-classic.md:
     title: capability の表現
   protocol/capability-x.md:
     title: capability の表現
-# The five differences from classic protocol, each laid out as a drawing of classic protocol beside one of X Protocol.
+# Four of the five differences from classic protocol, each laid out as a drawing of classic protocol beside one of X
+# Protocol. The other, リクエストとレスポンスの対応付け, is one timeline of both (timelines), played on one axis of time.
 compare:
   001_protocol/x_protocol.md#メッセージの解釈:
     columns: [classic protocol, X Protocol]
@@ -36,14 +37,6 @@ compare:
           - drawing: protocol/interpret-classic.md
         right:
           - drawing: protocol/interpret-x.md
-  001_protocol/x_protocol.md#リクエストとレスポンスの対応付け:
-    columns: [classic protocol, X Protocol]
-    rows:
-      - left:
-          - drawing: protocol/request-classic.md
-        right:
-          - drawing: protocol/request-x.md
-          - item: レスポンスを待たずに次のリクエストを送れるので
   001_protocol/x_protocol.md#capability の表現:
     columns: [classic protocol, X Protocol]
     rows:
@@ -77,6 +70,8 @@ notes:
     - Protocol Buffers (protobuf) は
     - JSON や XML と同じく
     - バイナリ形式なので
+  protocol/request.md:
+    - レスポンスを待たずに次のリクエストを送れるので
 coverage:
   finished:
     - 001_protocol/x_protocol.md
@@ -122,8 +117,7 @@ coverage:
         - X Protocol は、メッセージの先頭に
     001_protocol/x_protocol.md#リクエストとレスポンスの対応付け:
       models:
-        - protocol/request-classic.md
-        - protocol/request-x.md
+        - protocol/request.md
       read:
         - classic protocol は、1 コマンド
         - X Protocol では、どのリクエストも

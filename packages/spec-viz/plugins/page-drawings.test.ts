@@ -82,6 +82,23 @@ describe("moduleDrawings", () => {
     expect(() => moduleDrawings(texts, documents, "m", models)).toThrow("m links: no title for m/l.md");
   });
 
+  it("draws the module's models of timelines under their titles, and throws for one without a title", () => {
+    // GIVEN
+    const source = [
+      "timeline:",
+      "  participants: [C, S]",
+      "  flows: [{ title: 流れ, messages: [{ from: C, to: S, text: 要求, at: 0 }] }]",
+    ].join("\n");
+    const models = [{ id: "m/t.md", module: "m", from: ["m/a.md#上限"], kind: "timeline" as const, source }];
+
+    // WHEN
+    const result = moduleDrawings({ ...texts, timelines: { "m/t.md": "時間" } }, documents, "m", models);
+
+    // THEN
+    expect(result.timelines?.map(({ id, title, at }) => [id, title, at])).toEqual([["m/t.md", "時間", 14]]);
+    expect(() => moduleDrawings(texts, documents, "m", models)).toThrow("m timelines: no title for m/t.md");
+  });
+
   it("gives a table the item of its section that says what it lists, and throws when no one item starts with the words", () => {
     // GIVEN
     const withIntro = [
@@ -188,6 +205,21 @@ describe("withDrawings", () => {
 
     // THEN
     expect(result).toEqual([{ flows: [], ranges: [ranges] }]);
+  });
+
+  it("adds the timelines to the group of the module", () => {
+    // GIVEN
+    const timeline = { id: "m/t.md", title: "時間", at: 3, from: ["d.md#s"], participants: ["C", "S"], flows: [] };
+
+    // WHEN
+    const result = withDrawings(
+      [{ flows: [] }],
+      { choices: [], intervals: [], links: [], ranges: [], timelines: [timeline], references: [] },
+      {},
+    );
+
+    // THEN
+    expect(result).toEqual([{ flows: [], timelines: [timeline] }]);
   });
 });
 

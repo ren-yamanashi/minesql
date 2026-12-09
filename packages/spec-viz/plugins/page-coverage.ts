@@ -38,6 +38,7 @@ function groupDrawingKinds(group: PageFlowGroup): [string, DrawingKind][] {
     ...of(group.intervals, "interval"),
     ...of(group.links, "links"),
     ...of(group.ranges, "ranges"),
+    ...of(group.timelines, "timeline"),
     ...of(group.trees, "tree"),
     ...of(group.scenarios, "scenario"),
     ...of(group.syntax, "syntax"),

@@ -18,6 +18,7 @@ import "./styles/state-back.css";
 import "./styles/state-section.css";
 import "./styles/stage.css";
 import "./styles/stage-loops.css";
+import "./styles/timeline.css";
 import "./styles/relation.css";
 import "./styles/class-diagrams.css";
 import "./styles/choices.css";

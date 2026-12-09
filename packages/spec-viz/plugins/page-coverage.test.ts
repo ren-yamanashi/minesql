@@ -36,6 +36,7 @@ const page: SitePage = {
         },
       ],
       ranges: [{ id: "m/r.md", title: "", at: 0, from: ["m/a.md#区間"], axis: "値", length: 4, rows: [] }],
+      timelines: [{ id: "m/w.md", title: "", at: 0, from: ["m/a.md#待ち"], participants: ["C", "S"], flows: [] }],
       trees: [
         {
           id: "m/e.md",
@@ -81,6 +82,7 @@ describe("pageDrawings", () => {
         { ...model, id: "m/t.md", from: ["m/a.md#上限"] },
         { ...model, id: "m/l.md", kind: "links", from: ["m/a.md#型"] },
         { ...model, id: "m/r.md", kind: "ranges", from: ["m/a.md#区間"] },
+        { ...model, id: "m/w.md", kind: "timeline", from: ["m/a.md#待ち"] },
         { ...model, id: "m/e.md", kind: "tree", from: ["m/a.md#式"] },
         { ...model, kind: "scenario" as const, id: "m/p.md", from: ["m/a.md#入れ子"] },
         { ...model, kind: "syntax" as const, id: "m/g.md", from: ["m/a.md#入口"] },
@@ -98,6 +100,7 @@ describe("pageDrawings", () => {
       ["m/a.md#上限", "interval"],
       ["m/l.md", "links"],
       ["m/r.md", "ranges"],
+      ["m/w.md", "timeline"],
       ["m/e.md", "tree"],
       ["m/p.md", "scenario"],
       ["m/g.md", "syntax"],
@@ -108,6 +111,7 @@ describe("pageDrawings", () => {
       ["m/s.md", ["m/a.md#流れ"]],
       ["m/l.md", ["m/a.md#型"]],
       ["m/r.md", ["m/a.md#区間"]],
+      ["m/w.md", ["m/a.md#待ち"]],
       ["m/e.md", ["m/a.md#式"]],
       ["m/p.md", ["m/a.md#入れ子"]],
       ["m/g.md", ["m/a.md#入口"]],

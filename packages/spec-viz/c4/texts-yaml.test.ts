@@ -168,6 +168,17 @@ describe("parseTexts", () => {
     expect(result).toEqual({ elements: {}, relations: {}, ranges: { "m/r.md": "条件が作る区間" } });
   });
 
+  it("reads the titles of the models of timelines as a mapping from their files to titles", () => {
+    // GIVEN: input(string)
+    const yaml: string = ["elements: {}", "relations: {}", "timelines:", "  p/t.md: 対応付け"].join("\n");
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual({ elements: {}, relations: {}, timelines: { "p/t.md": "対応付け" } });
+  });
+
   it("reads the ids of the tables shown as written by their title, and the sections shown as written", () => {
     // GIVEN: input(string)
     const yaml: string = ["tables:", "  エラーの表: [e/e.md#接続, e/e.md#認証]", "prose: [i.md#目的]"].join("\n");
