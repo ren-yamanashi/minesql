@@ -5,6 +5,7 @@ from:
   - 011_storage/004_btree/btree.md#インデックス
   - 011_storage/004_btree/btree.md#カーソル
   - 011_storage/004_btree/btree.md#永続カーソル
+  - 011_storage/004_btree/btree.md#MySQL の設計の要点
 ---
 
 ```mermaid

@@ -101,10 +101,13 @@ export function pageLayouts(
 
 /**
  * The byte tables of the page drawn as bands among its other drawings (a page of byte tables draws them so, under one
- * heading), each at the place `at` gives its table: the line of the table among the page's documents.
+ * heading), each at the place `at` gives its table: the line of the table among the page's documents, and marked as
+ * the page's own (see site/opened-tables.ts).
  */
 export function layoutBands(groups: LayoutGroup[], at: (table: string) => number): PageByteBand[] {
-  return groups.flatMap((group) => group.tables.map((table) => ({ id: table.id, at: at(table.id), table })));
+  return groups.flatMap((group) =>
+    group.tables.map((table): PageByteBand => ({ id: table.id, at: at(table.id), table, own: true })),
+  );
 }
 
 function opened(table: ByteTable, name: string, meaning: string, tables: ByteTable[]): string | undefined {

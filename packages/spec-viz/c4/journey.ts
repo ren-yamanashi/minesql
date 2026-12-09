@@ -1,4 +1,4 @@
-import { fadedColorName, fadedHex, neutralColor } from "./colors.ts";
+import { fadedEntry } from "./colors.ts";
 import { overviewTag } from "./overview.ts";
 import type { C4Model, C4Relation, C4View, ViewInclude } from "./types.ts";
 
@@ -18,10 +18,7 @@ export function withJourneys(model: C4Model, journeys: Record<string, string[]>)
   const colors = { ...model.colors };
   const fade = (entry: ViewInclude, own: string): ViewInclude => {
     if (entry.fqn === own || entry.fqn.startsWith(`${own}.`)) return entry;
-    const base = elements.get(entry.fqn)?.color;
-    const faded = fadedColorName(base);
-    colors[faded] ??= fadedHex((base && model.colors[base]) ?? neutralColor);
-    return { ...entry, faded };
+    return fadedEntry(entry, elements.get(entry.fqn)?.color, colors);
   };
   const owners = new Map(model.views.flatMap((view) => (journeys[view.id] && view.of ? [[view.id, view.of]] : [])));
   const views = model.views.map((view): C4View => {

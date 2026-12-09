@@ -237,6 +237,28 @@ describe("pageCoverageErrors", () => {
     // THEN
     expect(result).toEqual(["m drawings: m/s.md names more than one drawing", "m notes: m/x.md is not drawn"]);
   });
+
+  it("finds notes of a class diagram a cell of a section laid side by side holds, which draws no notes", () => {
+    // GIVEN
+    const compare: PageCompare = {
+      id: "m/a.md#サーバー (compare)",
+      section: "m/a.md#サーバー",
+      at: 0,
+      columns: ["MySQL の仕様", "MineSQL の仕様"],
+      rows: [{ left: [], right: [{ kind: "drawing", id: "m/c.md" }] }],
+      texts: [],
+    };
+    const held: SitePage = { ...page, flows: [{ flows: [], compares: [compare] }] };
+    const own: PageTexts = { ...texts, notes: { "m/c.md": ["接続を受け入れる"] } };
+
+    // WHEN
+    const result = pageCoverageErrors(held, own, [], spec);
+
+    // THEN
+    expect(result).toEqual([
+      "m notes: m/c.md is drawn in a cell of a section laid side by side, which does not draw its notes",
+    ]);
+  });
 });
 
 describe("pageCoverageErrors with the drawings of the site", () => {

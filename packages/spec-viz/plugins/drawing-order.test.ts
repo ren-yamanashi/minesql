@@ -29,7 +29,7 @@ const models: ModelDiagram[] = [
 ];
 const sectionOf = (id: string) => drawingSection(id, models, index);
 const subsections = (section: string) =>
-  section === insert ? [insert, "d.md#重複"] : section === wait || section === cursor ? [section] : [];
+  section === insert ? [insert, "d.md#重複"] : [wait, cursor, "d.md#重複"].includes(section) ? [section] : [];
 const group = (drawings: Partial<PageFlowGroup>): PageFlowGroup => ({ flows: [], ...drawings });
 const drawing = (id: string, at: number) => ({ id, at }) as never;
 
@@ -153,6 +153,23 @@ describe("orderedDrawings", () => {
 
     // THEN
     expect(result).toThrow("page order d.md#挿入: d.md#待ち is not placed in the section");
+  });
+
+  it("throws when order lists a section and a section under it", () => {
+    // GIVEN
+    const groups = [group({ flows: [drawing(insert, 12)], matrices: [drawing("m/dup.md", 10)] })];
+    const order = { [insert]: [insert, "m/dup.md"], "d.md#重複": ["m/dup.md"] };
+
+    // WHEN
+    const result = () => orderedDrawings(groups, order, sectionOf, subsections, "page");
+
+    // THEN
+    expect(result).toThrow(
+      [
+        "the texts do not match the page:",
+        "page order d.md#重複: a section under d.md#挿入, which order lists too",
+      ].join("\n"),
+    );
   });
 });
 
