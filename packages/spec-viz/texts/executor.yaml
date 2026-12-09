@@ -254,7 +254,7 @@ coverage:
       read:
         - ソートバッファに収まらない並べ替えを
         - LIMIT の上位だけが要るときは
-    # The rows of the internal temporary tables, of the sort of the result of a join and of the collection of the
-    # positions of rows by ORDER BY in the table of support tell the items.
+    # The rows of the internal temporary tables, of having none of them, of the sort of the result of a join and of the
+    # collection of the positions of rows by ORDER BY in the table of support tell the items.
     010_executor/executor.md#MineSQL の設計の要点:
       support: true

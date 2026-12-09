@@ -115,6 +115,10 @@ notesFrom:
 children:
   boundary:
     document: 001_boundary/storage_boundary.md
+    # How the storage engine checks the index condition passed to the open table on a record of a secondary index, which
+    # the executor's section of reading tables and indexes writes.
+    drawings:
+      - executor/icp-check.md
     title: サーバーから見た境界
   page:
     document: 002_page/tablespace_page.md

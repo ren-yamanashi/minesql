@@ -57,6 +57,7 @@ flows:
   storage/boundary/statistics.md: 統計の出どころ
   storage/boundary/table-body.md: テーブル本体の作成と置き場所
   storage/boundary/two-kinds.md: サーバーが呼ぶ 2 種類の操作
+  executor/icp-check.md: "インデックス条件プッシュダウン: ストレージエンジンでの判定"
 sequences:
   storage/boundary/statement.md: ステートメントの実行 (テーブルを開いてから閉じるまで)
   storage/boundary/full-scan.md: 全件走査
