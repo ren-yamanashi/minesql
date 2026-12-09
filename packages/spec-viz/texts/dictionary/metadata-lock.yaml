@@ -1,0 +1,30 @@
+purpose: メタデータロックは、テーブルとスキーマの定義ごとのロックで、定義を読むセッションと変えるセッションを直列化する
+sequences:
+  dictionary/metadata-lock-wait.md: 共有ロックを持つトランザクションと、待つ DDL
+  dictionary/histogram-lock.md: ヒストグラムの共有ロックを先に解放するとき
+  dictionary/histogram-lock-deadlock.md: ヒストグラムの共有ロックを先に解放しないとき
+notes:
+  dictionary/metadata-lock-wait.md:
+    - メタデータロックの待ちの中でデッドロックを検出し
+    - ストレージエンジンの行ロックの待ちとは
+# The items of this section that no drawing shows, under MySQL の仕様 and MineSQL の仕様 side by side.
+compare:
+  006_dictionary/data_dictionary.md#メタデータロック: {}
+coverage:
+  sections:
+    006_dictionary/data_dictionary.md#メタデータロック:
+      models:
+        - dictionary/metadata-lock-wait.md
+        - dictionary/histogram-lock.md
+        - dictionary/histogram-lock-deadlock.md
+      read:
+        - テーブルやスキーマなどの定義ごとにロックがあり
+        - DML はテーブルを開くときに共有ロックを取り
+        - トランザクションの終わりまで持つ
+        - 長いトランザクションが共有ロックを
+        - 待っている DDL の排他の要求は
+        - テーブルを開いてヒストグラムを読むセッションは
+        - セッションはヒストグラムを写し終えたら
+        - 先に解放しないと
+      trim:
+        - 対象はテーブル、スキーマ、カラムの統計

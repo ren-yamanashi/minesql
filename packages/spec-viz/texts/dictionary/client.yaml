@@ -1,0 +1,42 @@
+purpose: ディクショナリクライアントは、内部セッションが定義を取得・保存・変更・削除するときに使う
+classes:
+  dictionary/client.md:
+    title: ディクショナリクライアントが持つもの
+    elements:
+      ディクショナリクライアント: server.dict.dc
+      ディクショナリオブジェクト: server.dict.o
+    described:
+      ディクショナリクライアント: 006_dictionary/data_dictionary.md#構成要素
+    # The items of 構成要素 the diagram of the parts and the class's attribute show, left out of the description of
+    # ディクショナリクライアント.
+    read:
+      - "ディクショナリテーブル: 定義を行として持つテーブル"
+      - "ディクショナリオブジェクト: ディクショナリテーブルの行から"
+      - "オブジェクトキャッシュ: 読み込み済みの"
+      - "ディクショナリクライアント: 内部セッションが"
+      - 使用中のディクショナリオブジェクト (取得してまだ解放していないもの)
+      - "メタデータロック: テーブルとスキーマの"
+scenarios:
+  dictionary/client-change.md: ディクショナリクライアントと定義の変更
+notes:
+  dictionary/client-change.md:
+    - 定義を変更するときは、取得した読み取り専用の
+    - 書き換えた複製は
+    - コミットしたら、変更前のオブジェクトを
+    - 保存・変更・削除はディクショナリテーブルの行の変更として
+# The items of this section that no drawing shows, under MySQL の仕様.
+compare:
+  006_dictionary/data_dictionary.md#ディクショナリクライアント: {}
+coverage:
+  sections:
+    006_dictionary/data_dictionary.md#ディクショナリクライアント:
+      models:
+        - dictionary/client.md
+        - dictionary/client-change.md
+        - dictionary/components.md
+        - dictionary/cache-scenarios.md
+      # The class diagram of the parts on the page of the data dictionary shows one client for each internal session, and
+      # the class diagram of this page the list of the objects in use.
+      read:
+        - 内部セッションごとに 1 つあり
+        - 使用中のオブジェクトの一覧を持つ
