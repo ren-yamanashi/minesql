@@ -19,8 +19,10 @@ const titleWords: [string, string][] = [
 
 /**
  * Where the text compares MineSQL with MySQL: its last parenthesis whose words start with `MySQL` (the one that closes
- * last, so that the outer of two such parentheses one inside the other), with the spaces before it, or after it when it
- * starts the text. A parenthesis in a code span is code, not a parenthesis of the text. Undefined when there is none.
+ * last, so that the outer of two such parentheses one inside the other), with the spaces before it. The spaces after it
+ * go too when it starts the text, and when the characters it stands between are both full-width, as the specification
+ * puts no space between two of them. A parenthesis in a code span is code, not a parenthesis of the text. Undefined when
+ * there is none.
  */
 export function comparisonRange(text: string): { start: number; end: number } | undefined {
   const open: number[] = [];
@@ -36,9 +38,13 @@ export function comparisonRange(text: string): { start: number; end: number } | 
   }
   if (!found) return undefined;
   const start = found.open - (/\s*$/.exec(text.slice(0, found.open))?.[0].length ?? 0);
-  const end = found.close + 1 + (start === 0 ? (/^\s*/.exec(text.slice(found.close + 1))?.[0].length ?? 0) : 0);
+  const spaces = /^\s*/.exec(text.slice(found.close + 1))?.[0].length ?? 0;
+  const between = isWide(text[start - 1]) && isWide(text[found.close + 1 + spaces]);
+  const end = found.close + 1 + (start === 0 || between ? spaces : 0);
   return { start, end };
 }
+
+const isWide = (char: string | undefined): boolean => char !== undefined && /[^\x00-\x7F]/.test(char);
 
 /** The edits that write the site's title words in place of the specification's wherever the text has them. */
 function titleEdits(text: string): TextEdit[] {

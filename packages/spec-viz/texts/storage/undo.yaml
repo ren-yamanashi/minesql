@@ -493,6 +493,10 @@ coverage:
         - 011_storage/006_undo/undo_log.md#ロールバックセグメントと undo スロット
       models:
         - storage/undo/components.md
+      trim:
+        - undo テーブルスペースは 2 つで固定
+        - ロールバックセグメントは undo テーブルスペースにだけ置く
+        - ロールバックセグメントの数はサーバーの設定ファイルの値で持ち
     011_storage/006_undo/undo_log.md#undo ログ:
       models:
         - storage/undo/components.md
@@ -513,6 +517,8 @@ coverage:
         - 011_storage/006_undo/undo_log.md#undo ログ
         - 011_storage/006_undo/undo_log.md#undo ログ 2
         - 011_storage/006_undo/undo_log.md#undo ログ 3
+      trim:
+        - undo ログの状態に XA の準備済みを持たず
     011_storage/006_undo/undo_log.md#undo ログレコード:
       # The first two tables stand in the columns of the section (compare); the third is a table the reader picks rows of.
       drawn:
@@ -533,6 +539,8 @@ coverage:
         - "2: どのカラムの長さ"
         - 0x80 は
         - キーのカラムを残すのは
+      trim:
+        - ページ外のカラムを変えたかの印は常に立てない
     011_storage/006_undo/undo_log.md#History List:
       models:
         - storage/undo/history-list.md
@@ -586,6 +594,8 @@ coverage:
         - コーディネーターは、1 回ごとに
         - History List が前の回より
         - 長くなっておらず
+      trim:
+        - スレッドの数、1 回に集める量
     011_storage/006_undo/undo_log.md#undo テーブルスペースの切り捨て:
       models:
         - storage/undo/truncate.md
@@ -595,6 +605,9 @@ coverage:
         - 中の undo ログがすべてパージされたら
         - 切り捨ての終わりを記録してから
         - 起動時に開始の記録だけが
+      trim:
+        - 上限と、切り捨てを有効にするかは
+        - 指定して切り捨てるステートメントは持たない
     011_storage/006_undo/undo_log.md#行の変更:
       drawn:
         - 011_storage/006_undo/undo_log.md#行の変更

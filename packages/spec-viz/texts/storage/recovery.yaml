@@ -243,6 +243,8 @@ coverage:
         - データファイルのページがチェックサムの合わない
         - データファイルのページが全部 0 で
         - データファイルのページと写しの両方が
+      trim:
+        - 二重書き込みバッファは常に有効で
     011_storage/010_recovery/recovery.md#redo ログの適用:
       models:
         - storage/recovery/checkpoint-field.md
@@ -305,6 +307,8 @@ coverage:
         - "仮定: 定義の値は 10"
         - クラッシュリカバリが、redo ログの 15
         - テーブルを開くと、保った最大値は 15
+      trim:
+        - 控えのテーブルは minesql スキーマに置く
     011_storage/010_recovery/recovery.md#未完了のトランザクションの復元:
       models:
         - storage/recovery/resurrect.md
@@ -315,6 +319,8 @@ coverage:
         - ディクショナリを変更していたかの印も
         - 作り直したトランザクションは、ID から引く表
         - 進行中のものは、読み書きの
+      trim:
+        - テーブルへの意図排他ロックは取り直さない
     011_storage/010_recovery/recovery.md#リカバリの強制的な実行:
       models:
         - storage/recovery/force.md
@@ -328,16 +334,24 @@ coverage:
         - "6: redo ログを適用しない"
         - 1 以上ではディクショナリを
         - 4 以上ではテーブルへの書き込みを
+      trim:
+        - リカバリを強制する段階はサーバーの設定ファイル
+        - 4 は、3 に加えて
     # The last row of the matrix of the stages is the read-only start; the columns side by side show the items.
     011_storage/010_recovery/recovery.md#読み取り専用の起動:
       models:
         - storage/recovery/force.md
+      trim:
+        - 読み取り専用の起動はサーバーの設定ファイル
     011_storage/010_recovery/recovery.md#正常終了:
       drawn:
         - 011_storage/010_recovery/recovery.md#正常終了
       # The table shows that the next start after 2 is a crash recovery.
       read:
         - 2 で終わった後の起動は
+      trim:
+        - 正常終了の設定はサーバーの設定ファイル
+        - 0 で変更バッファのマージはしない
     011_storage/010_recovery/recovery.md#起動:
       drawn:
         - 011_storage/010_recovery/recovery.md#起動

@@ -329,7 +329,10 @@ coverage:
         - 文字列のカラムは
         - MySQL で中身がバイト列のカラム
       support:
+        - MySQL も、mysql スキーマのテーブルを
         - MySQL はそこで
+      trim:
+        - minesql スキーマのテーブルは、固定の ID
     006_dictionary/data_dictionary.md#構成要素:
       drawn:
         - dictionary
@@ -464,12 +467,15 @@ coverage:
         - "`column_statistics_buckets` の行は ("
         - MySQL の JSON では、`buckets` の
         - 保存と読み込みと削除
-      # MySQL only and what MineSQL does not have, which the table of support tells.
+      # MySQL only, what MineSQL does not have and what is the same as in MySQL, which the table of support tells.
       support:
         - MySQL はこのほかに、テーブルスペース
         - MySQL は長いカラムをページ外に
         - MineSQL はページの外への格納を持たない
         - "`options` のカラムは持たない"
+        - ヒストグラムの作り方、選択性の計算、実行計画は
+      trim:
+        - "`index_column_usage` は (`index_id`, `ordinal_position`) を主キーとして宣言する"
     006_dictionary/data_dictionary.md#ディクショナリオブジェクト:
       models:
         - dictionary/components.md
@@ -482,6 +488,8 @@ coverage:
         - テーブルのオブジェクトは自分の
         - オブジェクト同士は id で参照し合い
         - カラムの統計は、テーブルのオブジェクトに含めず
+      trim:
+        - 最上位のオブジェクトはスキーマ、テーブル、カラムの統計
     006_dictionary/data_dictionary.md#オブジェクトキャッシュ:
       models:
         - dictionary/components.md
@@ -540,6 +548,8 @@ coverage:
         - テーブルを開いてヒストグラムを読むセッションは
         - セッションはヒストグラムを写し終えたら
         - 先に解放しないと
+      trim:
+        - 対象はテーブル、スキーマ、カラムの統計
       # The section laid side by side shows the other items under MySQL の仕様 and MineSQL の仕様.
     006_dictionary/data_dictionary.md#ストレージエンジンとの関係:
       models:

@@ -242,6 +242,8 @@ coverage:
         - カラムの削除、外部キーの削除
         - テーブル名の変更
         - LIMIT の `LIMIT a, b`
+      trim:
+        - アカウントのホストを省いたときは
     005_parser/sql_parser.md#処理の流れ:
       drawn:
         - 005_parser/sql_parser.md#処理の流れ
@@ -297,6 +299,14 @@ coverage:
         - SQL コマンドを受け取る内部セッションは
         - "子が揃ってから親を作る:"
         - 実装手段
+      support:
+        - MySQL の AST のノードは
+        - MySQL ではコンテキストに依存する判断が
+        - 構文エラーの文言は
+      trim:
+        - 字句解析器は手書きにする
+        - 構文解析器は文法ファイルから
+        - 文法の衝突は 0 を維持する
     005_parser/sql_parser.md#エラー:
       models:
         - parser/errors.md

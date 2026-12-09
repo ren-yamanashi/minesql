@@ -35,11 +35,11 @@ flowchart TD
     R6 --> LI["LIMIT"]
     WR --> UP["UPDATE"]
     WR --> DE["DELETE"]
-    IT -.-> NO["MineSQL は持たない (MySQL は持つ)"]
+    IT -.-> NO["MineSQL は持たない"]
     NO -.-> N1["子の行を内部一時テーブルへ書く"]
     NO -.-> N2["集約"]
     NO -.-> N3["外部結合"]
     NO -.-> N4["サブクエリ"]
     NO -.-> N5["ウィンドウ関数"]
-    NO -.-> N6["Batched Key Access (MySQL は持つが、既定では使わない)"]
+    NO -.-> N6["Batched Key Access"]
 ```

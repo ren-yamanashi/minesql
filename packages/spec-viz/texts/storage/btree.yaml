@@ -72,7 +72,7 @@ flows:
   storage/btree/length-bytes.md: 長さの配列の 1 つの長さのバイト数
   storage/btree/old-version.md: 古いバージョンのレコードのカラムの読み方
   storage/btree/insert-entry.md: 挿入の前に、等しいレコードと早めの分割を調べる
-  storage/btree/split-point.md: 分割位置と新しいノードの向き (MySQL と同じ)
+  storage/btree/split-point.md: 分割位置と新しいノードの向き
   storage/btree/optimistic-update.md: 楽観的な更新から悲観モードへ切り替える条件
   storage/btree/range-rows.md: 区間の行数の見積もりの手順
 breaks:
@@ -477,6 +477,9 @@ coverage:
         - storage/btree/tree-4-root-raise.md
       read:
         - 木の高さを上げるときは
+      trim:
+        - クラスタ化インデックスのキーは常に主キー
+        - 検索は常にルートノードから降りる
     011_storage/004_btree/btree.md#ノード:
       drawn:
         - 011_storage/004_btree/btree.md#ノード
@@ -511,6 +514,10 @@ coverage:
         - リストの先頭のレコードの領域は
         - 空き領域から取れるのは
         - どちらにも書けなければ
+      trim:
+        - 1 レコードの上限は 8126 バイトで固定
+        - マージの閾値はノード容量の 50% で固定
+        - レコードが上限を超える定義は
     011_storage/004_btree/btree.md#レコード:
       models:
         - storage/btree/record-header.md
@@ -562,6 +569,11 @@ coverage:
         - バージョン 2 のレコードは
       drawn:
         - 011_storage/004_btree/btree.md#レコード
+      trim:
+        - 行 ID の欄を持たない
+        - NULL ビットマップは常に 0 バイト
+        - ページ外格納を持たず、長さの配列の
+        - 8.0.29 より前の INSTANT ADD の印は
     011_storage/004_btree/btree.md#キーの比較:
       models:
         - storage/btree/key-compare.md
@@ -573,6 +585,9 @@ coverage:
         - "例: `'a'`、`'A'`"
         - "例: `'ab'` は"
         - "例: 空白の第 1 重みは"
+      trim:
+        - 照合順序は utf8mb4_0900_ai_ci だけで
+        - utf8mb4_0900_ai_ci の比べ方は次のとおり
     011_storage/004_btree/btree.md#カーソル:
       drawn:
         - 011_storage/004_btree/btree.md#カーソル
@@ -709,3 +724,6 @@ coverage:
     011_storage/004_btree/btree.md#MineSQL の設計の要点:
       models:
         - storage/btree/record-layout.md
+      trim:
+        - 主キーを必須にしたので
+        - ページ外格納を持たないので

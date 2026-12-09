@@ -292,3 +292,5 @@ coverage:
       claims: true
     003_dispatcher/reference/command_dispatcher_spec.md#command_dispatcher.md より:
       claims: true
+      trim:
+        - "`list_clients` が返すのは"

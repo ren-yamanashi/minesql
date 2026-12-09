@@ -311,6 +311,9 @@ coverage:
         - ストレージエンジンは、バッファプールを守るミューテックスとロック
         - LRU リスト、ページテーブル、ブロック、フリーリスト、フラッシュリスト
         - ストレージエンジンは、ブロックをフリーリストへ戻すときに
+      trim:
+        - バッファプールの大きさはサーバーの設定ファイルの値で持ち
+        - ブロックの状態は、空、使う準備ができた
     011_storage/003_buffer/buffer_pool.md#フリーリストと LRU リスト:
       models:
         - storage/buffer/lru-access.md
@@ -329,6 +332,8 @@ coverage:
         - 追い出しの数 ≥ バッファプールのブロック数
         - 大きな走査の一部として読むページは
         - ストレージエンジンは追い出すブロックを LRU リストの末尾から選ぶ
+      trim:
+        - Old Sublist の割合、昇格までの時間
     011_storage/003_buffer/buffer_pool.md#フラッシュリスト:
       models:
         - storage/buffer/flush-list.md
@@ -350,6 +355,8 @@ coverage:
         - ストレージエンジンは、ページ ID からブロックを引く表を持ち
         - 表の大きさはブロック数の 2 倍で
         - rw ロックの数は 16
+      trim:
+        - rw ロックの数は 16 で固定
     011_storage/003_buffer/buffer_pool.md#ページクリーナー:
       models:
         - storage/buffer/cleaner-pages.md
@@ -392,6 +399,11 @@ coverage:
         - redo ログの量による割合は 2 × 50
         - 割合は 49 と 94 の大きい方
         - 目標のページ数は (9400 + 3000 + 1500) / 3
+      trim:
+        - ページクリーナーのスレッドは 1 つ
+        - I/O 容量 (既定 10000)
+        - 次の値もサーバーの設定ファイルの値で持つ
+        - redo ログ全体を止める操作を持たないので
     011_storage/003_buffer/buffer_pool.md#二重書き込みバッファ:
       models:
         - storage/buffer/doublewrite-files.md
@@ -411,6 +423,9 @@ coverage:
         - 続けて、バッチの各ページを
         - 単一ページフラッシュでは
         - 続けて、そのスレッドがページを
+      trim:
+        - 二重書き込みバッファは常に有効で
+        - 区画のページ数、ファイルの数
     011_storage/003_buffer/buffer_pool.md#ファイルの読み書き:
       models:
         - storage/buffer/file-open.md
@@ -419,6 +434,8 @@ coverage:
         - データファイルと二重書き込みファイルは
         - O_DIRECT が使えない環境では
         - O_DIRECT で開いても
+      trim:
+        - 開き方、同期の方法
     011_storage/003_buffer/buffer_pool.md#ページの要求:
       drawn:
         - 011_storage/003_buffer/buffer_pool.md#ページの要求
@@ -485,6 +502,9 @@ coverage:
         - 書き出しは、名前に `.incomplete` を付けた
         - 読み戻しでは、ページ ID を
         - 開けないテーブルスペースのページは
+      trim:
+        - 書き出す割合とファイルの名前は
+        - 動かしながらの書き出しと読み戻しは持たない
     011_storage/003_buffer/buffer_pool.md#midpoint 挿入と昇格までの猶予:
       models:
         - storage/buffer/lru-access.md
@@ -500,3 +520,5 @@ coverage:
     011_storage/003_buffer/buffer_pool.md#MineSQL の設計の要点:
       models:
         - storage/buffer/out-of-scope.md
+      trim:
+        - InnoDB の既定の構成 (128 MiB

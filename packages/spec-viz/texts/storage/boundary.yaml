@@ -294,6 +294,8 @@ coverage:
         - "例: 明示した値での挿入"
         - "仮定: 現在のカウンタは 8"
         - "`INSERT` で 20 を明示すると"
+      trim:
+        - 開始値と増分は、サーバーの設定ファイルの値で持つ
     011_storage/001_boundary/storage_boundary.md#トランザクション:
       models:
         - storage/boundary/transaction-states.md
@@ -311,6 +313,9 @@ coverage:
         - ストレージエンジンは、ステートメントが最初にテーブルを読み書きするときに
         - "`START TRANSACTION WITH CONSISTENT SNAPSHOT` では、ストレージエンジンが"
         - READ COMMITTED では Read View を作らず
+      trim:
+        - "`autocommit` は常に有効で"
+        - サーバーのコミットはストレージエンジンのコミットそのもの
     011_storage/001_boundary/storage_boundary.md#統計:
       models:
         - storage/boundary/statistics.md
@@ -318,6 +323,8 @@ coverage:
         - ストレージエンジンが返すのは
         - ストレージエンジンは、行数とキー値の種類数を永続統計から返し
         - ストレージエンジンは、`ANALYZE TABLE` と行の 10% の変更で
+      trim:
+        - サンプリングするリーフページの数は
     011_storage/001_boundary/storage_boundary.md#テーブルの作成・変更・削除:
       models:
         - storage/boundary/table-body.md
@@ -325,6 +332,9 @@ coverage:
         - 作成では、ストレージエンジンが定義を受け取って
         - ストレージエンジンは、mysql スキーマのテーブルを
         - ストレージエンジンは、ユーザーが作成したテーブルを
+      trim:
+        - テーブルをどのテーブルスペースに置くかは
+        - テーブルスペースはディクショナリのオブジェクトにしない
     011_storage/001_boundary/storage_boundary.md#起動とリカバリ:
       drawn:
         - 011_storage/001_boundary/storage_boundary.md#起動とリカバリ
@@ -342,6 +352,9 @@ coverage:
         - テーブル 1 つ分の操作
         - ストレージエンジン全体の操作
         - 行形式の変換はストレージエンジンの側で行い
+      # MySQL's pluggable storage engines, which the table of support tells.
+      support:
+        - MySQL はストレージエンジンを差し替えられる構造を持つ
     011_storage/001_boundary/storage_boundary.md#統計と範囲の見積もりの分担:
       models:
         - storage/boundary/statistics.md

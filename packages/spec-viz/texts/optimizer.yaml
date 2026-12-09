@@ -295,7 +295,6 @@ notes:
     - "例: `VARCHAR(20)` は"
     - "管理の大きさ: 値と出現回数の組 1 つを"
     - 整数のカラムは 56 バイト
-    - MySQL の値は、64 ビットの環境での
     - 整数は `組 16 + キー 8 + 32 = 56`
     - "テーブルの行数: 統計の行数"
     - "例: 1000000 行のテーブルで"
@@ -551,6 +550,9 @@ coverage:
         - 探索の深さの既定は 62 で
         - 深さを 0 にすると
         - MineSQL 特有の仕様
+      trim:
+        - 探索の深さはサーバーの設定ファイルの値で持つ
+        - 打ち切りの経験則を使うかは
     009_optimizer/optimizer.md#区間の木:
       models:
         - optimizer/conditions.md
@@ -585,6 +587,9 @@ coverage:
         - MineSQL 特有の仕様
       support:
         - GROUP BY / DISTINCT のためのスキップスキャンは持たない
+      trim:
+        - ストレージエンジンに見積もりを要求する区間の数の上限は
+        - 区間の木を作るメモリの上限は
     009_optimizer/optimizer.md#キーの使い方の一覧:
       models:
         - optimizer/index-extension.md
@@ -605,6 +610,8 @@ coverage:
         - 等値検索の 1 回あたりの行数は、一意キーなら 1
         - 統計がなければ行数をキー値の種類数で割って
         - MineSQL 特有の仕様
+      trim:
+        - 一意キーはすべて NULL を許さないので
     009_optimizer/optimizer.md#コストモデル:
       models:
         - optimizer/cost-formulas.md
@@ -697,6 +704,9 @@ coverage:
         - 残りの条件は、述語ごとの値で数える
       support:
         - 定数は mysql スキーマのシステムテーブルで変えられる
+      trim:
+        - コストの定数は固定値で
+        - 一時テーブルの定数は
     009_optimizer/optimizer.md#最適化のスイッチ:
       models:
         - optimizer/mrr.md
@@ -876,6 +886,12 @@ coverage:
         - MySQL は、共有の定義を作るときに 1 度だけ読み
         - MineSQL は共有の定義のキャッシュを持たないため
         - MySQL は、ヒストグラム全体を 1 つの `JSON` の値にして
+        - MySQL の値は、64 ビットの環境での
+      trim:
+        - NULL を持たないので
+        - minesql スキーマのテーブルのカラムには
+        - サンプリングに使うメモリの上限は
+        - 管理の大きさは、整数 56 バイト
     009_optimizer/optimizer.md#SELECT の最適化:
       drawn:
         - 009_optimizer/optimizer.md#SELECT の最適化
@@ -988,3 +1004,5 @@ coverage:
       by:
         - 009_optimizer/optimizer.md#ORDER BY と LIMIT
       # The notes of the flowchart of ORDER BY show the items and the decision the first one pairs with.
+      trim:
+        - 最適化の設定 (探索の深さ

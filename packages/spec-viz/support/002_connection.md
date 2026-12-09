@@ -25,6 +25,7 @@
 - 一部 認証: 接続をセッションとして使える状態にする (出どころ: docs/specification/002_connection/authentication.md:5)
   - ○ チャレンジ / レスポンス型の認証: パスワードを平文で送らない認証 (出どころ: docs/specification/002_connection/x_plugin.md:107)
   - ○ 認証メカニズム `PLAIN`: 安全な接続 (TLS または Unix ソケット) で資格情報をそのまま送る (出どころ: docs/specification/002_connection/authentication.md:43)
+    - ○ `PLAIN` の照合の順: パスワードの長さ、SHA256 パスワードキャッシュ、空のパスワード、認証文字列から計算したダイジェストの順に調べ、一致したらキャッシュに登録する (出どころ: docs/specification/002_connection/authentication.md:133)
   - ○ 認証メカニズム `SHA256_MEMORY`: SHA256 パスワードキャッシュの値で照合する (出どころ: docs/specification/002_connection/authentication.md:43)
   - 一部 アカウントの認証プラグイン: パスワードの保存形式と照合の仕方 (出どころ: docs/specification/002_connection/authentication.md:52)
     - ○ `caching_sha2_password`: サーバー側の認証プラグインと、`authentication_string` へのハッシュの保存 (出どころ: docs/specification/002_connection/authentication.md:274)

@@ -39,12 +39,12 @@ flows:
   executor/range-scan.md: 範囲走査 (昇順)
   executor/range-scan-desc.md: 範囲走査 (逆順)
   executor/chunk-count.md: 塊の数の式
-  executor/join-conditions.md: 条件を置く段 (MySQL の仕様。MineSQL も同じ)
-  executor/hash-join.md: ハッシュ結合の手順 (MySQL の仕様。MineSQL も同じ)
+  executor/join-conditions.md: 条件を置く段
+  executor/hash-join.md: ハッシュ結合の手順
   executor/order-by.md: ORDER BY の満たし方
-  executor/filesort.md: filesort の手順 (MySQL の仕様。MineSQL も同じ)
+  executor/filesort.md: filesort の手順
   executor/priority-queue.md: 優先度キューを使う条件
-  executor/insert.md: INSERT (カラムの並びにないカラムの扱いは、MySQL の仕様。MineSQL も同じ)
+  executor/insert.md: INSERT
   executor/update-row.md: UPDATE のイテレータが 1 行を更新する手順
   executor/read-committed.md: READ COMMITTED での行ロック
 breaks:
@@ -423,6 +423,8 @@ coverage:
         - 子の行を内部一時テーブルへ書く
         - 集約 / 外部結合
         - Batched Key Access
+      trim:
+        - MRR のバッファの大きさ
     010_executor/executor.md#行バッファ:
       models:
         - executor/components.md
@@ -445,6 +447,8 @@ coverage:
         - それまでの結合の結果 (プローブ側) の各行で
         - 結合バッファに内部表の行が溜まりきらない
         - 行を入れる塊は
+      trim:
+        - 結合バッファの大きさ (MySQL の
     010_executor/executor.md#ソートバッファと一時ファイル:
       models:
         - executor/filesort.md
@@ -460,6 +464,9 @@ coverage:
         - 優先度キューを使う条件は
       support:
         - BLOB や全文検索のときだけ
+      trim:
+        - ソートバッファに溜める組は
+        - ソートバッファの大きさとソートキーの長さの上限は
     010_executor/executor.md#行の位置の一時ファイル:
       by:
         - 010_executor/executor.md#UPDATE と DELETE
@@ -475,6 +482,8 @@ coverage:
         - MineSQL の UPDATE / DELETE の文法は
         - テーブルごとに即時に変えられるか
         - 複数テーブルの UPDATE / DELETE を持たないため
+      trim:
+        - DELETE は行の位置を先に集めない
     010_executor/executor.md#SELECT の実行:
       drawn:
         - 010_executor/executor.md#SELECT の実行
@@ -558,6 +567,8 @@ coverage:
         - 範囲走査をインデックスのキーだけで読み、行の位置を MRR
         - バッファが一杯になるか
         - 並べ替えた順にクラスタ化インデックスから
+      trim:
+        - 各イテレータは、境界の操作を
     010_executor/executor.md#結合:
       drawn:
         - 010_executor/executor.md#結合
@@ -679,6 +690,8 @@ coverage:
     010_executor/executor.md#エラーと戻す単位:
       drawn:
         - 010_executor/executor.md#エラーと戻す単位
+      trim:
+        - ロック待ちのタイムアウトでトランザクション全体を戻すかは
     010_executor/executor.md#実行計画の例:
       models:
         - executor/plan-1.md
