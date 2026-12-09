@@ -20,14 +20,8 @@ links:
 trees:
   dispatcher/notices.md:
     title: 管理コマンドで切り替える Notice
-    described:
-      fixed:
-        - "`account_expired`、"
   dispatcher/callbacks.md:
     title: 内部セッションが呼ぶコールバック
-    described:
-      alive:
-        - 接続の生存確認のコールバックでは
   dispatcher/status-variables.md:
     title: ディスパッチャの処理に関わるステータス変数
 tables:
@@ -37,17 +31,22 @@ tables:
     - 003_dispatcher/reference/command_dispatcher_spec.md#ステートメントの組み立て (args の埋め込み)
   管理コマンドの引数とレスポンス:
     - "003_dispatcher/reference/command_dispatcher_spec.md#管理コマンド (namespace `mysqlx`)"
-  事象ごとの深刻度とエラー:
-    - 003_dispatcher/reference/command_dispatcher_spec.md#エラーと深刻度
+# Sections nothing else draws, shown with their links to the MySQL source and to the other documents.
+prose:
+  - 003_dispatcher/reference/command_dispatcher_spec.md#StmtExecute の処理
+  - 003_dispatcher/reference/command_dispatcher_spec.md#エラーと深刻度
 notes:
   dispatcher/session-dispatch.md:
     - "`Session.Reset` (`keep_open = true`)"
+  003_dispatcher/reference/command_dispatcher_spec.md#種別ごとの振り分け:
+    - 種別の値は
   dispatcher/statement-build.md:
-    - 少ない場合は検査せず
+    - 番号とメッセージは
   003_dispatcher/reference/command_dispatcher_spec.md#ステートメントの組み立て (args の埋め込み):
     - MineSQL のパーサーは NULL のリテラルを持たないので
   dispatcher/result-streaming.md:
     - "`compact_metadata` が真なら"
+    - 変換の内容
     - 送信に失敗した場合は
     - 行の途中でエラーが起きた場合は
     - 複数のリザルトセットを返すステートメントでは
@@ -62,6 +61,7 @@ notes:
     - 未知の名前は
     - "`list_notices` は切り替え可能な"
   dispatcher/expect-open.md:
+    - メッセージの定義は
     - "`cond` の各要素は"
     - "条件の種類:"
     - 実装するのは `no_error` のみ
@@ -74,11 +74,13 @@ notes:
   dispatcher/command-service.md:
     - MineSQL ではこの依頼先が
     - X Plugin が使う `COM_*`
-  003_dispatcher/reference/command_dispatcher_spec.md#エラーと深刻度:
-    - "`ERROR` では"
-    - "`FATAL` では"
+  dispatcher/callbacks.md:
+    - 接続の生存確認のコールバックでは
+  dispatcher/status-variables.md:
+    - ディスパッチャの処理に関わるステータス変数
 coverage:
-  finished: []
+  finished:
+    - 003_dispatcher/reference/command_dispatcher_spec.md
   sections:
     003_dispatcher/reference/command_dispatcher_spec.md#種別ごとの振り分け:
       drawn:
@@ -90,16 +92,19 @@ coverage:
         - ディスパッチャは、Expect ブロックの事前判定を通した
         - 処理がエラーを返したら
         - 処理の結果の深刻度に応じて
-      # The links to the MySQL source are not shown outside the section of the claims.
+      # The notes below a drawing show a link as its words only, without where it goes.
       later:
-        - 種別の値は
+        - "参照: @1"
         - xpl_dispatcher.cc の execute
         - dispatch
+        - "参照: @2"
         - session.cc の handle_ready_message
+        - "参照: @3"
         - xpl_dispatcher.cc の reset
         - session.cc の on_reset
     003_dispatcher/reference/command_dispatcher_spec.md#StmtExecute の処理:
-      later: true
+      drawn:
+        - 003_dispatcher/reference/command_dispatcher_spec.md#StmtExecute の処理
     003_dispatcher/reference/command_dispatcher_spec.md#namespace の判定:
       models:
         - dispatcher/namespace.md
@@ -132,13 +137,15 @@ coverage:
         - '`\`、'
         - "`args` の要素が `Scalar` でない"
         - "`args` がプレースホルダより多い"
+        - 少ない場合は検査せず
       later:
-        - 番号とメッセージは
+        - "参照: @1"
         - getter_any.h の
         - sql_statement_builder.cc の Arg_inserter
         - query_formatter.h の bool
         - to_string.h の
         - query_formatter.cc の文字列のエスケープ
+        - "参照: @2"
         - sql_statement_builder.cc の build
         - query_formatter.cc のプレースホルダ探索
         - validate_next_tag
@@ -157,7 +164,6 @@ coverage:
         - "`GENERATED_INSERT_ID`"
         - "`PRODUCED_MESSAGE`"
       later:
-        - 変換の内容
         - "参照:"
         - streaming_command_delegate.cc の start_result_metadata
         - field_metadata
@@ -203,10 +209,13 @@ coverage:
         - Notice の設定
         - 切り替えられる Notice は
         - "`group_replication/membership/quorum_loss`"
+        - "`account_expired`、"
       later:
+        - "参照: @1"
         - admin_cmd_handler.cc のコマンド表
         - Command_handler::execute
         - Admin_command_handler::execute
+        - "参照: @2"
         - ping
         - list_clients
         - kill_client
@@ -235,7 +244,6 @@ coverage:
         - ブロックが開いていなければ
         - 一番内側のブロックを取り出し
       later:
-        - メッセージの定義は
         - "参照:"
         - expect_stack.cc の open
         - close
@@ -270,11 +278,6 @@ coverage:
     003_dispatcher/reference/command_dispatcher_spec.md#エラーと深刻度:
       drawn:
         - 003_dispatcher/reference/command_dispatcher_spec.md#エラーと深刻度
-      later:
-        - 番号、SQLSTATE、メッセージの一覧は
-        - "参照:"
-        - sql_data_context.cc の execute_server_command (KILL
-        - switch_to_user
     003_dispatcher/reference/command_dispatcher_spec.md#状態変数:
       models:
         - dispatcher/status-variables.md
@@ -285,8 +288,6 @@ coverage:
         - "送信:"
         - "エラー:"
         - "実装対象外の種別に対応するもの:"
-      later:
-        - ディスパッチャの処理に関わるステータス変数
     003_dispatcher/reference/command_dispatcher_spec.md#論理モデルの主張とソースの対応:
       claims: true
     003_dispatcher/reference/command_dispatcher_spec.md#command_dispatcher.md より:

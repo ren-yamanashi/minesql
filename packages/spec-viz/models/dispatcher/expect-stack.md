@@ -23,17 +23,12 @@ from:
       "start": [],
       "steps": [
         {
-          "action": "`Expect.Open` (`no_error`)",
+          "action": "`no_error` を付けた `Expect.Open`",
           "result": "`Ok`",
           "state": [{ "label": "`no_error`", "status": "失敗状態でない" }]
         },
         {
-          "action": "`StmtExecute` (成功する)",
-          "result": "`StmtExecuteOk`",
-          "state": [{ "label": "`no_error`", "status": "失敗状態でない" }]
-        },
-        {
-          "action": "`Expect.Open` (`no_error`)",
+          "action": "`no_error` を付けた `Expect.Open`",
           "result": "`Ok`",
           "state": [
             { "label": "`no_error`", "status": "失敗状態でない" },
@@ -71,12 +66,12 @@ from:
       "start": [],
       "steps": [
         {
-          "action": "`Expect.Open` (`no_error`)",
+          "action": "`no_error` を付けた `Expect.Open`",
           "result": "`Ok`",
           "state": [{ "label": "`no_error`", "status": "失敗状態でない" }]
         },
         {
-          "action": "`Expect.Open` (`EXPECT_CTX_EMPTY`。条件を付けない)",
+          "action": "外側の条件を引き継がず、条件を付けない `Expect.Open`",
           "result": "`Ok`",
           "state": [
             { "label": "`no_error`", "status": "失敗状態でない" },
@@ -114,12 +109,12 @@ from:
       "start": [],
       "steps": [
         {
-          "action": "`Expect.Open` (条件を付けない)",
+          "action": "条件を付けない `Expect.Open`",
           "result": "`Ok`",
           "state": [{ "label": "条件なし", "status": "失敗状態でない" }]
         },
         {
-          "action": "`Expect.Open` (`no_error`)",
+          "action": "`no_error` を付けた `Expect.Open`",
           "result": "`Ok`",
           "state": [
             { "label": "条件なし", "status": "失敗状態でない" },
@@ -157,7 +152,7 @@ from:
       "start": [],
       "steps": [
         {
-          "action": "`Expect.Open` (`no_error`)",
+          "action": "`no_error` を付けた `Expect.Open`",
           "result": "`Ok`",
           "state": [{ "label": "`no_error`", "status": "失敗状態でない" }]
         },
@@ -167,7 +162,7 @@ from:
           "state": [{ "label": "`no_error`", "status": "失敗状態" }]
         },
         {
-          "action": "`Expect.Open` (`no_error`)",
+          "action": "`no_error` を付けた `Expect.Open`",
           "result": "`Error`",
           "state": [{ "label": "`no_error`", "status": "失敗状態" }, { "status": "失敗状態" }]
         },
