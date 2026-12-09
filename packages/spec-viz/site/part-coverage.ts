@@ -1,7 +1,7 @@
-import type { SectionCoverage } from "../c4/texts-yaml-coverage.ts";
+import type { Rewording, SectionCoverage } from "../c4/texts-yaml-coverage.ts";
 import type { CoverageSection } from "../extract/coverage-sections.ts";
 import { partNamed, type SectionPart, sectionParts } from "../extract/section-parts.ts";
-import { comparisonRange } from "./display-words.ts";
+import { comparisonRange, rewordingErrors } from "./display-words.ts";
 import type { DrawingKind, PageDrawings } from "./section-coverage.ts";
 
 /**
@@ -14,9 +14,11 @@ export interface PartWays {
   support: SectionPart[];
   unassigned: SectionPart[];
   /**
-   * Words of `read`, `later`, `support` and `trim` that name no one part, drawings `drawn` names that are not of the
-   * section, parts of `support` that are also in `read` or `later` or that a drawing `drawn` names shows, and parts of
-   * `trim` that are also in `support` or `later` or have no comparison with MySQL to leave out.
+   * Words of `read`, `later`, `support`, `trim` and `reword` that name no one part, drawings `drawn` names that are not
+   * of the section, parts of `support` that are also in `read` or `later` or that a drawing `drawn` names shows, parts
+   * of `trim` that are also in `support` or `later` or have no comparison with MySQL to leave out, parts of `reword`
+   * that are also in `support`, `later` or `trim` or whose rewordings cannot be made (see rewordingErrors), and parts
+   * of `trim` and `reword` the page does not write as text.
    */
   errors: string[];
 }
@@ -33,6 +35,18 @@ export function supportParts(section: CoverageSection, shown: SectionCoverage): 
 /** The parts of the section `trim` names. partWays finds the words that name no one part. */
 export function trimParts(section: CoverageSection, shown: SectionCoverage): SectionPart[] {
   return namedParts(sectionParts(section), shown.trim ?? [], false).parts;
+}
+
+/** The parts of the section `reword` names, each with its rewordings. partWays finds the words that name no one part. */
+export function rewordParts(
+  section: CoverageSection,
+  shown: SectionCoverage,
+): { part: SectionPart; rewordings: Rewording[] }[] {
+  const parts = sectionParts(section);
+  return Object.entries(shown.reword ?? {}).flatMap(([first, rewordings]) => {
+    const part = partNamed(parts, first);
+    return part ? [{ part, rewordings }] : [];
+  });
 }
 
 /** The parts the words name, a table or a diagram also by its id when `byId`, and the words that name no one part. */
@@ -60,9 +74,10 @@ function draws({ id, kind }: { id: string; kind: DrawingKind }, part: SectionPar
  * of its id and kind (a flowchart also when `drawn` names a view), any other part when the page takes its text as the
  * page writes it (`page.texts`, see `page.shownAs`) or `read` names it as one the drawings show, and every part when
  * `drawn` names the section shown as written. `later` names the parts the page does not show yet, and `support` those
- * the table of support tells, a table or a diagram by its id; `trim` changes how the page writes its parts, not where
- * they go. Whether a page shows a part of `support` by its text or by a drawing `drawn` does not name is found apart
- * (see site/support-coverage.ts).
+ * the table of support tells, a table or a diagram by its id; `trim` and `reword` change how the page writes its parts,
+ * not where they go, and name only a paragraph, an item or a heading the page writes as text (`page.writes`, or a part
+ * of the section shown as written). Whether a page shows a part of `support` by its text or by a drawing `drawn` does
+ * not name is found apart (see site/support-coverage.ts).
  */
 export function partWays(section: CoverageSection, shown: SectionCoverage, page: PageDrawings, at: string): PartWays {
   const parts = sectionParts(section);
@@ -82,16 +97,24 @@ export function partWays(section: CoverageSection, shown: SectionCoverage, page:
   const read = named("read");
   const later = named("later");
   const support = named("support");
-  for (const part of named("trim")) {
-    const label = `${at} trim: ${partLabel(part)}`;
-    if (support.has(part)) errors.push(`${label} is also in support`);
-    if (later.has(part)) errors.push(`${label} is also in later`);
-    if (!comparisonRange(part.text)) errors.push(`${label} has no parenthesis that starts with MySQL`);
-  }
+  const trim = named("trim");
   const drawn = (shown.drawn ?? []).flatMap((id) => {
     const kind = page.drawn.get(id);
     return kind === undefined ? [] : [{ id, kind }];
   });
+  const written = drawn.find((drawing) => drawing.kind === "prose" && drawing.id === section.id);
+  // A page does not edit a part of the kind other (a code block), even in a section shown as written (see
+  // displayNodes).
+  const writes = (part: SectionPart) =>
+    part.kind !== "other" && (written !== undefined || page.writes.has(page.shownAs?.(part.text) ?? part.text));
+  for (const part of trim) {
+    const label = `${at} trim: ${partLabel(part)}`;
+    if (support.has(part)) errors.push(`${label} is also in support`);
+    if (later.has(part)) errors.push(`${label} is also in later`);
+    if (!comparisonRange(part.text)) errors.push(`${label} has no parenthesis that starts with MySQL`);
+    if (!writes(part)) errors.push(`${label} is not a text the page writes`);
+  }
+  errors.push(...rewordErrors(parts, shown, { support, later, trim }, writes, at));
   for (const { id, kind } of drawn) {
     // An interval diagram is drawn from the items of the section with its id, not from a table or a diagram, and a
     // section shown as written has its id too.
@@ -99,7 +122,6 @@ export function partWays(section: CoverageSection, shown: SectionCoverage, page:
     const own = whole ? id === section.id : parts.some((part) => draws({ id, kind }, part));
     if (!own) errors.push(`${at}: ${id} is not drawn from this section`);
   }
-  const written = drawn.find((drawing) => drawing.kind === "prose" && drawing.id === section.id);
   const drawnBy = (part: SectionPart) =>
     written ?? (part.kind === "table" || part.kind === "diagram" ? drawn.find((one) => draws(one, part)) : undefined);
   for (const part of support) {
@@ -122,6 +144,35 @@ export function partWays(section: CoverageSection, shown: SectionCoverage, page:
     unassigned: unshown.filter((part) => !later.has(part)),
     errors,
   };
+}
+
+/**
+ * The errors of `reword`: words that name no one part, parts named twice, also in `support`, `later` or `trim`, or
+ * not among those the page `writes` as text, and rewordings the part's text keeps the page from making (see
+ * rewordingErrors).
+ */
+function rewordErrors(
+  parts: SectionPart[],
+  shown: SectionCoverage,
+  others: Record<"support" | "later" | "trim", Set<SectionPart>>,
+  writes: (part: SectionPart) => boolean,
+  at: string,
+): string[] {
+  const named = new Set<SectionPart>();
+  return Object.entries(shown.reword ?? {}).flatMap(([first, rewordings]) => {
+    const part = partNamed(parts, first);
+    if (!part) return [`${at} reword: no one part starts with ${first}`];
+    const label = `${at} reword: ${partLabel(part)}`;
+    if (named.has(part)) return [`${label} is named twice`];
+    named.add(part);
+    return [
+      ...(["support", "later", "trim"] as const)
+        .filter((key) => others[key].has(part))
+        .map((key) => `${label} is also in ${key}`),
+      ...rewordingErrors(part.text, rewordings).map((error) => `${label} ${error}`),
+      ...(writes(part) ? [] : [`${label} is not a text the page writes`]),
+    ];
+  });
 }
 
 /** The part as a report names it: a table or a diagram by its id, any other part by the first 40 characters of its text. */

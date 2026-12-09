@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { PageTexts } from "../c4/texts.ts";
+import type { SectionCoverage } from "../c4/texts-yaml-coverage.ts";
 import { coverageSections, type SpecSections } from "../extract/coverage-sections.ts";
+import type { PageCompare } from "../site/compare.ts";
 import type { SitePage } from "../site/pages.ts";
+import type { PageStateDiagram } from "../site/states.ts";
 import { pageCoverageErrors, pageDrawings } from "./page-coverage.ts";
 
 const page: SitePage = {
@@ -344,6 +347,108 @@ describe("pageDrawings of the detail drawings", () => {
       ["a", "compare"],
       ["後", "compare"],
       ["b", "compare"],
+    ]);
+  });
+});
+
+describe("pageDrawings and pageCoverageErrors of the texts the page writes", () => {
+  const markdown = [
+    "## 状態",
+    "",
+    "- 受付済み (`accepted`): 受け付けた (MySQL は別)",
+    "  - 受け付けると数える (MySQL は別)",
+    "- セッションの状態 (MySQL は別)",
+    "  - 確立 (`open`): 開いた",
+    "- 起きること (MySQL は別)",
+    "  - 届く (MySQL は別)",
+    "",
+    "## クラス",
+    "",
+    "- 図が示す (MySQL は別)",
+    "- 図だけが示す (MySQL は別)",
+    "",
+    "## 比べ",
+    "",
+    "- MySQL での仕様 (MySQL は別)",
+    "  - 項目 (MySQL は別)",
+  ].join("\n");
+  const spec: SpecSections = new Map([["m/a.md", coverageSections(markdown, "m/a.md")]]);
+  const states: PageStateDiagram = {
+    id: "m/a.md#状態",
+    title: "",
+    at: 0,
+    start: "accepted",
+    rows: [],
+    tail: [],
+    transitions: [],
+    states: [
+      { id: "accepted", name: "受付済み", meaning: ["受け付けた (MySQL は別)", "受け付けると数える (MySQL は別)"] },
+    ],
+    sideStates: { title: "セッションの状態 (MySQL は別)", states: [{ id: "open", name: "確立", meaning: ["開いた"] }] },
+    events: { title: "起きること (MySQL は別)", items: ["届く (MySQL は別)"] },
+  };
+  const compare: PageCompare = {
+    id: "m/a.md#比べ (compare)",
+    section: "m/a.md#比べ",
+    at: 0,
+    columns: ["MySQL の仕様", "MineSQL の仕様"],
+    rows: [
+      {
+        left: [{ kind: "items", subtitle: "MySQL は別", items: [{ text: "項目 (MySQL は別)", children: [] }] }],
+        right: [],
+      },
+    ],
+    texts: ["MySQL での仕様 (MySQL は別)", "項目 (MySQL は別)"],
+  };
+  const written: SitePage = {
+    path: "/m",
+    viewId: "m",
+    title: "M",
+    flows: [{ flows: [], states: [states], compares: [compare] }],
+    classes: [{ id: "m/c.md", title: "", source: "", after: "m", classes: [] }],
+  };
+  const texts = (sections: Record<string, SectionCoverage>): PageTexts => ({
+    elements: {},
+    relations: {},
+    classes: { "m/c.md": { title: "", elements: {}, described: { サーバー: "m/a.md#クラス" }, read: ["図が"] } },
+    coverage: { finished: [], sections },
+  });
+
+  it("writes the texts it shows but the items its class diagrams read and the titles of the columns, and what its state diagrams write whole", () => {
+    // WHEN
+    const result = pageDrawings(written, [], texts({}), spec);
+
+    // THEN
+    expect([...result.writes]).toEqual([
+      "項目 (MySQL は別)",
+      "受け付けると数える (MySQL は別)",
+      "セッションの状態 (MySQL は別)",
+      "起きること (MySQL は別)",
+      "届く (MySQL は別)",
+    ]);
+    expect(result.texts.get("図が示す (MySQL は別)")).toBe("classDiagram");
+    expect(result.texts.get("MySQL での仕様 (MySQL は別)")).toBe("compare");
+  });
+
+  it("lists a part of trim and reword it does not write: a state's item, a part read, an item a class diagram reads, and a column's title", () => {
+    // GIVEN
+    const own = texts({
+      "m/a.md#状態": { read: ["受付済み"], trim: ["受付済み", "受け付けると", "セッション", "起きること", "届く"] },
+      "m/a.md#クラス": { read: ["図だけ"], trim: ["図が"], reword: { 図だけ: [{ words: "(MySQL は別)" }] } },
+      "m/a.md#比べ": {
+        reword: { "MySQL での仕様": [{ words: "(MySQL は別)" }], 項目: [{ words: "(MySQL は別)" }] },
+      },
+    });
+
+    // WHEN
+    const result = pageCoverageErrors(written, own, [], spec);
+
+    // THEN
+    expect(result).toEqual([
+      "m coverage m/a.md#状態 trim: 受付済み (`accepted`): 受け付けた (MySQL は別) is not a text the page writes",
+      "m coverage m/a.md#クラス trim: 図が示す (MySQL は別) is not a text the page writes",
+      "m coverage m/a.md#クラス reword: 図だけが示す (MySQL は別) is not a text the page writes",
+      "m coverage m/a.md#比べ reword: MySQL での仕様 (MySQL は別) is not a text the page writes",
     ]);
   });
 });

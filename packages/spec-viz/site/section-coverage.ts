@@ -22,6 +22,13 @@ export interface PageDrawings {
    * writes them (see `shownAs`), each with the way it is shown (`notes`, `intervals`).
    */
   texts: Map<string, string>;
+  /**
+   * The texts of the parts of the specification the page writes whole as text, as it writes them: those of `texts` but
+   * the items its class diagrams read and the items that title the columns of its sections laid side by side (the page
+   * writes the columns' titles its texts give), and the items its state diagrams write whole (the items nested in a
+   * state's item, the titles of the lists and the events). Of a state's item, the page writes the part after its colon.
+   */
+  writes: Set<string>;
   /** How the page writes a text of the specification (see site/display-words.ts); as it is when left out. */
   shownAs?: (text: string) => string;
 }

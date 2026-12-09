@@ -495,8 +495,29 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - `trim` lists the parts the page shows without their comparison with MySQL, named as `read` names them (a table or a diagram cannot be named). Wherever a page shows such a part as text, it leaves out the last parenthesis of the part whose words start with `MySQL` (the one that closes last), with the spaces before it: `ページサイズは 16 KB で固定 (MySQL は初期化時に 4 KB〜64 KB から選べる)` is shown as `ページサイズは 16 KB で固定`, and `… (MySQL はシステム変数) (SDR-0036)` as `… (SDR-0036)`. Between two full-width characters, the spaces after it go too: `システムユーザー (MySQL は b) にし` is shown as `システムユーザーにし`. A parenthesis in a code span is not one. The specification is not changed.
   - `trim` changes how the page writes a part it shows otherwise (as its text, such as a note, by a drawing `drawn` names, or as `read` says), not where the part goes: the parts shown, left for later, told by the tables of support and not assigned are counted as without it. A part the page takes as its text counts as shown when the page shows its text as the page writes it.
-  - The description of a state of a state diagram is the part after the colon of its item (``名前 (`id`): 説明``), and is shown with its parenthesis.
-  - The build fails when a part of `trim` has no parenthesis that starts with `MySQL`, or is also in `support` or in `later`.
+  - The description of a state of a state diagram is the part after the colon of its item (``名前 (`id`): 説明``): the page writes that part as text, not the item.
+  - The build fails when a part of `trim` has no parenthesis that starts with `MySQL`, is also in `support` or in `later`, or is not a text the page writes: a part only drawings show (named in `read` or in `read` of `classes`), the item of a state, an item that starts with the title of a column of a section laid in two columns without `rows` (the page writes the column's title in its place), or a part other than a paragraph, an item or a heading (a code block). Such a failure reads `<page> coverage <section> trim: <part> is not a text the page writes`.
+
+- `reword` lists the parts the page shows with words of their comparison with MySQL left out or written as other words, each named as `read` names it (a table or a diagram cannot be named) with a list of those words. Words alone are left out with their spaces, as `trim` leaves out a parenthesis: `既定は MySQL と同じ 256 KiB` is shown as `既定は 256 KiB`, and `MySQL と同じく、ディクショナリテーブルの並びの順に…` as `ディクショナリテーブルの並びの順に…`. Words with other words after a colon are written as those, which are plain words without a code span: `MineSQL も: MineSQL は` shows `MineSQL も字句解析器では…` as `MineSQL は字句解析器では…`. The specification is not changed.
+
+  ```yaml
+  coverage:
+    sections:
+      010_executor/executor.md#結合バッファ:
+        models: [executor/hash-join.md]
+        reword:
+          既定は:
+            - MySQL と同じ
+      005_parser/reference/sql_parser_spec.md#構文エラー:
+        models: [parser/lexical-errors.md]
+        reword:
+          MineSQL も字句解析器では:
+            - MineSQL も: MineSQL は
+  ```
+
+  - `reword` changes how the page writes a part and is counted as `trim` is: a part the page takes as its text counts as shown when the page shows its text reworded.
+  - A part cannot be in both `trim` and `reword`. A part whose last parenthesis goes too lists the parenthesis among its words (`- (MySQL はシステム変数)`).
+  - The build fails when the text of a part of `reword` has one of its words not once (none, or more than once) or has words that start or end in a code span (a code span among the words is left out whole), when two of its words overlap, when a part is named twice, is also in `trim`, `support` or `later`, or is not a text the page writes (as for `trim`), and when two sections trim or reword one text in two ways (a page writes a text one way wherever it shows it).
 
 - `finished` lists the documents whose every section is shown. The build and the tests fail when such a document has a section without a way, or a part neither shown nor in `later` or `support`, and when `coverage` names a section the specification does not have or an empty list.
 - `vp run coverage [<module directory>]` counts the sections with and without a way and their parts shown, left for later, told by the tables of support and not assigned, and lists the sections without a way and the parts left for later, told by the tables of support or not assigned. A section with `support: true` is counted in neither the sections with a way nor those without one, and is listed apart with how many there are; its parts are counted as told by the tables of support.

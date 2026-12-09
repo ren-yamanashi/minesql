@@ -2,7 +2,7 @@ import type { PhrasingContent, RootContent } from "mdast";
 import { describe, expect, it } from "vite-plus/test";
 import { inlineMarkdown, parseMarkdown } from "../extract/markdown.ts";
 import { displayNodes, displayPhrasing } from "./display-inline.ts";
-import { textEdits } from "./display-words.ts";
+import { rewordedEdits, textEdits } from "./display-words.ts";
 
 const trimAll = (text: string) => textEdits(text, true);
 
@@ -41,6 +41,23 @@ describe("displayPhrasing", () => {
 
     // THEN
     expect(result).toEqual(["MySQL の仕様 (`a`)", "MineSQL の仕様"]);
+  });
+
+  it("writes the words of an edit in place of the code span it starts with", () => {
+    // GIVEN
+    const display = (text: string) => rewordedEdits(text, [{ words: "`a` と `b`", with: "両方" }]);
+
+    // WHEN
+    const result = ["`a` と `b` を持つ", "値は `a` と `b`"].map((markdown) =>
+      displayPhrasing(phrasingOf(markdown), display),
+    );
+
+    // THEN
+    expect(result.map((nodes) => inlineMarkdown(nodes))).toEqual(["両方 を持つ", "値は 両方"]);
+    expect(result.map((nodes) => nodes.map((node) => node.type))).toEqual([
+      ["text", "text"],
+      ["text", "text"],
+    ]);
   });
 
   it("keeps the nodes as they are when the display makes no edit", () => {

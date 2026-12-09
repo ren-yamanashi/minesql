@@ -4,8 +4,9 @@ import type { TextDisplay, TextEdit } from "./display-words.ts";
 
 /**
  * The inline nodes with one edit made, its places counted in their Markdown (see inlineMarkdown): the words of the edit
- * go into the first text it changes, and a node with nothing left is left out. A code span is never cut (an edit of the
- * site does not start or end in one), only left out whole.
+ * go into the first text it changes or in place of the first node it leaves out whole, whichever comes first, and a
+ * node with nothing left is left out. A code span is never cut (an edit of the site does not start or end in one), only
+ * left out whole.
  */
 function editOnce(nodes: PhrasingContent[], edit: TextEdit): PhrasingContent[] {
   let words = edit.text;
@@ -24,7 +25,10 @@ function editOnce(nodes: PhrasingContent[], edit: TextEdit): PhrasingContent[] {
         const children = cut(node.children as PhrasingContent[], start);
         return children.length === 0 ? [] : [{ ...node, children } as PhrasingContent];
       }
-      return start >= edit.start && at <= edit.end ? [] : [node];
+      if (start < edit.start || at > edit.end) return [node];
+      const value = words;
+      words = "";
+      return value === "" ? [] : [{ type: "text", value }];
     });
   };
   return cut(nodes, 0);

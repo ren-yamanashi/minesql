@@ -22,7 +22,7 @@ import { joinDrawings, pageJoins } from "../site/joins.ts";
 import { pageTrees } from "../site/trees.ts";
 import { pageScenarios, withScenarios } from "../site/scenarios.ts";
 import { ownTexts, supportedParts, supportShownErrors, unsupportedPageErrors } from "../site/support-coverage.ts";
-import { pageDisplays } from "../site/display-coverage.ts";
+import { cutErrors, pageDisplays } from "../site/display-coverage.ts";
 import { shownText } from "../site/display-words.ts";
 import type { PageClaims } from "../site/claims.ts";
 import { pageSyntax } from "../site/syntax.ts";
@@ -171,8 +171,9 @@ function bandTitles(texts: PageTexts | undefined, models: ModelDiagram[]): Recor
 /**
  * Throws, listing every mismatch, when the pages do not show the sections their texts' coverage says (see
  * site/section-coverage.ts), show a part their coverage leaves to the table of support, or use `support` where the
- * page's module has no table of support (`hasTable` tells by the page's texts; see site/support-coverage.ts). The
- * pages write the texts of the specification as pageDisplays says.
+ * page's module has no table of support (`hasTable` tells by the page's texts; see site/support-coverage.ts), and when
+ * two sections trim or reword one text in two ways (see cutErrors). The pages write the texts of the specification as
+ * pageDisplays says.
  */
 export function assertCoverage(
   pages: SitePage[],
@@ -195,6 +196,7 @@ export function assertCoverage(
       pageCoverageErrors(page, texts[pageTexts(page)], models, spec, shownAs(pageTexts(page))),
     ),
     ...finishedErrors(coverages, spec),
+    ...cutErrors(coverages, spec),
     ...supportShownErrors(
       supportedParts(coverages, spec),
       drawings,
