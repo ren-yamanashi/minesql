@@ -244,6 +244,8 @@ coverage:
         # The titles of the columns laid side by side.
         - MySQL での仕様
         - MineSQL 特有の仕様
+      trim:
+        - TLS のバージョンは、設定ファイルの
     002_connection/connection_handler.md#タイムアウトと上限の種類:
       drawn:
         - 002_connection/connection_handler.md#タイムアウトと上限の種類

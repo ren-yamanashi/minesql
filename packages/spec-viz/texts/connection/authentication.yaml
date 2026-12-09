@@ -265,6 +265,8 @@ coverage:
     002_connection/authentication.md#内部セッションの実行ユーザー (security context):
       by:
         - 002_connection/authentication.md#処理の流れ
+      trim:
+        - セッションは、照合の間は実行ユーザーを
     002_connection/authentication.md#処理の流れ:
       drawn:
         - 002_connection/authentication.md#処理の流れ
@@ -293,6 +295,8 @@ coverage:
         - 以後、接続は認証したアカウントとして
         - 「失敗」の分岐
         - クライアントがどのメカニズムを使うかは
+      trim:
+        - 照合は次の順に進む
     002_connection/authentication.md#要件:
       models:
         - connection/auth-requirements.md
