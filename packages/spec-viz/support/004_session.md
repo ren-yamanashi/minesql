@@ -33,9 +33,9 @@
 - ○ 暗黙のコミット: DDL、アカウント管理ステートメント、`GRANT` / `REVOKE`、`ANALYZE TABLE` の前後と、`BEGIN` / `START TRANSACTION` の前でコミットする (出どころ: docs/specification/004_session/internal_session.md:13)
 - 一部 診断領域: エラーと警告の記録 (出どころ: docs/specification/004_session/internal_session.md:136)
   - ○ エラーと警告の記録: エラーは最大 1 つ、警告は溜めてステートメントの終わりにまとめて渡す (出どころ: docs/specification/004_session/internal_session.md:142)
-  - × 診断領域の入れ子: 診断領域は 1 つだけ (出どころ: docs/specification/004_session/internal_session.md:137)
+  - × 診断領域の入れ子: 診断領域を入れ子にし、ストアドプログラムや内部で実行する補助のステートメントが、外側の診断領域を汚さずに自分の結果を持つ (出どころ: docs/specification/004_session/internal_session.md:134)
   - × `SHOW WARNINGS` / `GET DIAGNOSTICS`: 警告を SQL から読む手段を持たない (出どころ: docs/specification/004_session/internal_session.md:142)
-  - × `max_error_count`: 件数の上限を持たない (出どころ: docs/specification/004_session/internal_session.md:143)
+  - × `max_error_count`: 溜める警告の件数の上限で、超えた分は件数だけ数える (出どころ: docs/specification/004_session/internal_session.md:135)
 - 一部 `ANALYZE TABLE` の実行: テーブルの統計とヒストグラムを作り直す (出どころ: docs/specification/004_session/internal_session.md:122)
   - ○ 結果の行: `Table` / `Op` / `Msg_type` / `Msg_text` の 4 つのカラムで、`Msg_text` は MySQL と同じ文 (出どころ: docs/specification/004_session/internal_session.md:124)
   - × 開いているテーブルへの開き直しの印: 共有の定義のキャッシュに印を付ける手順を持たない (出どころ: docs/specification/004_session/internal_session.md:125)
@@ -43,6 +43,7 @@
 - 一部 セッションのリセット: `Session.Reset` (`keep_open = true`) で実行コンテキストの一部を初期の状態に戻す (出どころ: docs/specification/004_session/internal_session.md:191)
   - ○ 実行コンテキストのリセット: 戻すものと残すものは、MineSQL が持つ状態について MySQL と同じ (出どころ: docs/specification/004_session/internal_session.md:195)
   - × `COM_RESET_CONNECTION`: classic protocol のコマンドを受けず、コネクションハンドラーが SQL の文字列とは別の操作としてリセットを依頼する (出どころ: docs/specification/004_session/internal_session.md:192)
+  - × ユーザー変数、一時テーブル、セッション変数、プリペアドステートメントの初期化: MineSQL はこれらを持たない (出どころ: docs/specification/004_session/internal_session.md:209)
 - × classic protocol のコマンドの受け口: `COM_QUERY` などの受け口を持たない (出どころ: docs/specification/004_session/internal_session.md:25)
 
 ## ○/× で表せないもの

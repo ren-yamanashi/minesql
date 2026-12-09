@@ -42,7 +42,7 @@ from:
           }
         },
         {
-          "action": "`Session.Reset` (`keep_open = true`)",
+          "action": "`Session.Reset`\n(`keep_open = true`)",
           "state": {
             "rows": [{ "name": "INSERT で入れた行", "boxes": [] }],
             "values": { "デフォルトスキーマ": "`db1`", "トランザクションの状態": "なし" }
