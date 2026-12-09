@@ -8,7 +8,7 @@ import { pageTexts, type SitePage } from "../site/pages.ts";
 import { anchorOf } from "../site/relation-blocks.ts";
 import { relationPlaces } from "../site/relation-split.ts";
 import { classReadItems } from "../site/models.ts";
-import { coverageErrors, type DrawingKind, type PageDrawings } from "../site/section-coverage.ts";
+import { coverageErrors, type DrawingKind, type PageDrawings, type SiteDrawings } from "../site/section-coverage.ts";
 import type { PageStateDiagram } from "../site/states.ts";
 import { treeDescriptions } from "../site/trees.ts";
 
@@ -185,22 +185,6 @@ export function pageDrawings(
     texts: new Map(ways.flatMap(([way, found]) => found.map((text): [string, string] => [text, way]))),
     writes: writtenTexts(page, ways),
     shownAs,
-  };
-}
-
-/**
- * The drawings, the models and the texts written whole of all the pages: a page's coverage may name a drawing of any
- * page, and may trim or reword a text any page writes, as the pages write a text trimmed or reworded wherever they
- * show it (see site/display-coverage.ts).
- */
-export type SiteDrawings = Pick<PageDrawings, "drawn" | "models" | "writes">;
-
-/** The drawings, the models and the written texts of the pages, each page's added to those of the pages before it. */
-export function siteDrawings(pages: PageDrawings[]): SiteDrawings {
-  return {
-    drawn: new Map(pages.flatMap((page) => [...page.drawn])),
-    models: new Map(pages.flatMap((page) => [...page.models])),
-    writes: new Set(pages.flatMap((page) => [...page.writes])),
   };
 }
 

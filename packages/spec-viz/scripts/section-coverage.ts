@@ -1,16 +1,6 @@
-import { acrossModules } from "../extract/across-documents.ts";
-import { type CoverageSection, documentGroup, specSections } from "../extract/coverage-sections.ts";
-import { specData } from "../extract/spec-data.ts";
-import { modelsDir, readModelDiagrams } from "../plugins/module-pages.ts";
-import { pageDrawings, siteDrawings } from "../plugins/page-coverage.ts";
-import { relationSlugs } from "../plugins/relation-pages.ts";
-import { specRoot, writeModel } from "../plugins/spec-model.ts";
-import { readTexts, textsDir } from "../plugins/texts-files.ts";
-import { pageDisplays } from "../site/display-coverage.ts";
-import { shownText } from "../site/display-words.ts";
-import { pageTexts } from "../site/pages.ts";
-import { partWays, unshownSection } from "../site/part-coverage.ts";
-import { coverageReport } from "../site/section-coverage.ts";
+import { documentGroup } from "../extract/coverage-sections.ts";
+import { siteCoverage } from "../plugins/site-coverage.ts";
+import { writeModel } from "../plugins/spec-model.ts";
 
 // Counts the sections of the specification a page shows (the `coverage` of texts/<page>.yaml) by module, and the parts
 // of the sections (items, paragraphs, tables, diagrams) shown, left for later, told by the tables of support and not
@@ -18,34 +8,8 @@ import { coverageReport } from "../site/section-coverage.ts";
 // neither the covered nor the uncovered sections, and listed apart. A group given as the argument (`002_connection`)
 // lists only its own sections. The site is built first, so that the parts the pages show are counted as built.
 const only = process.argv[2];
-const sitePages = await writeModel();
-const spec = specSections(specRoot);
-const texts = readTexts(textsDir);
-const { modules, entries } = await specData(specRoot);
-const models = await readModelDiagrams(modelsDir, [...modules, ...acrossModules(specRoot, entries)], relationSlugs());
-const owners = new Map(
-  Object.entries(texts).flatMap(([page, own]) =>
-    Object.entries(own.coverage?.sections ?? {}).map(([id, shown]) => [id, { page, shown }] as const),
-  ),
-);
-const pages = Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage]));
-const displays = pageDisplays(pages, spec);
-const drawingsOf = (page: (typeof sitePages)[number]) => {
-  const shownAs = (text: string) => shownText(displays(pageTexts(page)), text);
-  return pageDrawings(page, models, texts[pageTexts(page)], spec, shownAs);
-};
-// A section's coverage may name a drawing or a model of any page.
-const site = siteDrawings(sitePages.map(drawingsOf));
-const partsOf = (section: CoverageSection) => {
-  const owner = owners.get(section.id);
-  const page = owner && sitePages.find((candidate) => pageTexts(candidate) === owner.page);
-  if (!owner || !page) return unshownSection(section);
-  return partWays(section, owner.shown, { ...drawingsOf(page), ...site }, section.id);
-};
-const { groups, uncovered, laterSections, supportSections, later, support, unassigned } = coverageReport(
-  pages,
-  spec,
-  partsOf,
+const { groups, uncovered, laterSections, supportSections, later, support, unassigned } = await siteCoverage(
+  await writeModel(),
 );
 const inGroup = (id: string) => only === undefined || documentGroup(id.slice(0, id.indexOf("#"))) === only;
 

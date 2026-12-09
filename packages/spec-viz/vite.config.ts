@@ -39,6 +39,10 @@ export default defineConfig({
         command: "node scripts/import-layout.ts",
         cache: false,
       },
+      review: {
+        command: "node scripts/review.ts",
+        cache: false,
+      },
     },
   },
 });

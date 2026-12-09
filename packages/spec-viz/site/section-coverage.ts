@@ -33,6 +33,22 @@ export interface PageDrawings {
   shownAs?: (text: string) => string;
 }
 
+/**
+ * The drawings, the models and the texts written whole of all the pages: a page's coverage may name a drawing of any
+ * page, and may trim or reword a text any page writes, as the pages write a text trimmed or reworded wherever they
+ * show it (see site/display-coverage.ts).
+ */
+export type SiteDrawings = Pick<PageDrawings, "drawn" | "models" | "writes">;
+
+/** The drawings, the models and the written texts of the pages, each page's added to those of the pages before it. */
+export function siteDrawings(pages: PageDrawings[]): SiteDrawings {
+  return {
+    drawn: new Map(pages.flatMap((page) => [...page.drawn])),
+    models: new Map(pages.flatMap((page) => [...page.models])),
+    writes: new Set(pages.flatMap((page) => [...page.writes])),
+  };
+}
+
 /** The section of the specification with the id; undefined when it is no section or a heading only. */
 export function findSection(spec: SpecSections, id: string): CoverageSection | undefined {
   const document = id.slice(0, id.indexOf("#"));
