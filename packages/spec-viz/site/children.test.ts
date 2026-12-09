@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { PageTexts } from "../c4/texts.ts";
 import type { C4Model } from "../c4/types.ts";
+import type { HeadingSection } from "../extract/section-lines.ts";
 import type { ModuleSpec } from "../extract/types.ts";
-import { childPages, withChildViews } from "./children.ts";
+import { childPages, elementViewId, withChildViews } from "./children.ts";
 
 const module = {
   slug: "conn",
@@ -179,6 +180,224 @@ describe("childPages", () => {
         "other children: other is not a page",
       ].join("\n"),
     );
+  });
+
+  it("rejects a document, sections and byte tables of a document the site does not show", () => {
+    // GIVEN
+    const all = texts({
+      spec: { document: "../002_connection/reference/authentication_spec.md", title: "詳細" },
+      terms: { sections: ["glossary.md#用語"], title: "用語", after: "a" },
+      bytes: { tables: ["002_connection/reference/README.md#一覧"], title: "並び", after: "a" },
+    });
+
+    // WHEN
+    const run = () => childPages([module], all, documents);
+
+    // THEN
+    expect(run).toThrow(
+      [
+        "the texts do not match the specification:",
+        "conn children spec: 002_connection/reference/authentication_spec.md is a document the site does not show",
+        "conn children terms: glossary.md is a document the site does not show",
+        "conn children bytes: 002_connection/reference/README.md is a document the site does not show",
+      ].join("\n"),
+    );
+  });
+});
+
+describe("childPages of sections and of byte tables", () => {
+  const headings = (document: string): HeadingSection[] =>
+    document === "002_conn/handler.md"
+      ? [
+          { id: "002_conn/handler.md#構成要素", depth: 2, line: 3 },
+          { id: "002_conn/handler.md#サーバー", depth: 3, line: 5 },
+          { id: "002_conn/handler.md#セッション", depth: 3, line: 9 },
+          { id: "002_conn/handler.md#流れ", depth: 2, line: 20 },
+        ]
+      : document === "002_conn/auth.md"
+        ? [
+            { id: "002_conn/auth.md#構成要素", depth: 2, line: 3 },
+            { id: "002_conn/auth.md#要件", depth: 2, line: 10 },
+          ]
+        : [];
+
+  it("makes a page of each list of sections, opened by an element or linked after a drawing, in the order of the documents and of the sections", () => {
+    // GIVEN
+    const all = {
+      conn: page({
+        session: { sections: ["002_conn/handler.md#セッション"], element: "s.c.ses", title: "セッション" },
+        server: { sections: ["002_conn/handler.md#サーバー"], element: "s.c.srv", title: "サーバー" },
+        auth: { sections: ["002_conn/auth.md#構成要素", "002_conn/auth.md#要件"], title: "認証", after: "a" },
+      }),
+      "conn/server": page({ bytes: { tables: ["002_conn/handler.md#サーバー"], title: "並び", after: "b" } }),
+    };
+
+    // WHEN
+    const result = childPages([module], all, documents, headings);
+
+    // THEN
+    const base = { module: "conn", reference: false };
+    expect(result).toEqual([
+      {
+        ...base,
+        id: "conn/server",
+        path: "/conn/server",
+        parent: "conn",
+        title: "サーバー",
+        sections: ["002_conn/handler.md#サーバー"],
+        element: "s.c.srv",
+        view: "conn_server",
+      },
+      {
+        ...base,
+        id: "conn/server/bytes",
+        path: "/conn/server/bytes",
+        parent: "conn/server",
+        title: "並び",
+        tables: ["002_conn/handler.md#サーバー"],
+        after: "b",
+      },
+      {
+        ...base,
+        id: "conn/session",
+        path: "/conn/session",
+        parent: "conn",
+        title: "セッション",
+        sections: ["002_conn/handler.md#セッション"],
+        element: "s.c.ses",
+        view: "conn_session",
+      },
+      {
+        ...base,
+        id: "conn/auth",
+        path: "/conn/auth",
+        parent: "conn",
+        title: "認証",
+        sections: ["002_conn/auth.md#構成要素", "002_conn/auth.md#要件"],
+        after: "a",
+        view: "conn_2",
+      },
+    ]);
+  });
+
+  it("rejects listing every mismatch: a section of no document, the link and the element, the diagrams at the top, a section two pages show, and byte tables of a section the page above does not show", () => {
+    // GIVEN
+    const all = {
+      conn: page({
+        x: { sections: ["002_conn/handler.md#無い"], title: "X", after: "a" },
+        y: { sections: ["002_conn/handler.md#サーバー"], element: "s.c.srv", title: "Y", after: "a" },
+        z: { sections: ["002_conn/handler.md#セッション"], title: "Z" },
+        w: { sections: ["002_conn/auth.md#構成要素"], element: "s.c.a", title: "W" },
+        v: { sections: ["002_conn/handler.md#構成要素"], title: "V", after: "a" },
+        u: { sections: ["002_conn/handler.md#サーバー"], title: "U", after: "a" },
+        auth: { document: "auth.md", title: "認証", after: "a" },
+        s: { sections: ["002_conn/auth.md#要件"], title: "S", after: "a" },
+      }),
+      "conn/v": page({ t: { tables: ["002_conn/auth.md#要件"], title: "T", after: "a" } }),
+    };
+
+    // WHEN
+    const run = () => childPages([module], all, documents, headings);
+
+    // THEN
+    expect(run).toThrow(
+      [
+        "the texts do not match the specification:",
+        "conn children x: 002_conn/handler.md#無い is not a section of the specification",
+        "conn children y: the element of the diagram of the page above opens the page, not a link after a drawing",
+        "conn children z: after is missing",
+        "conn children w: the page draws both the element and the diagram of its document's parts",
+        "conn/u sections: 002_conn/handler.md#サーバー is shown by another page",
+        "conn/s sections: 002_conn/auth.md#要件 is shown by another page",
+        "conn/v/t tables: 002_conn/auth.md#要件 is not a section the page above shows",
+      ].join("\n"),
+    );
+  });
+
+  it("rejects a page whose element another page under the same page names, and leaves one under another page", () => {
+    // GIVEN
+    const all = {
+      conn: page({
+        server: { sections: ["002_conn/handler.md#サーバー"], element: "s.c.srv", title: "サーバー" },
+        twice: { sections: ["002_conn/handler.md#セッション"], element: "s.c.srv", title: "もう一度" },
+        auth: { sections: ["002_conn/auth.md#要件"], title: "認証", after: "a" },
+      }),
+      "conn/auth": page({ server: { sections: ["002_conn/handler.md#流れ"], element: "s.c.srv", title: "下" } }),
+    };
+
+    // WHEN
+    const run = () => childPages([module], all, documents, headings);
+
+    // THEN
+    expect(run).toThrow(
+      ["the texts do not match the specification:", "conn/twice element: s.c.srv opens another page"].join("\n"),
+    );
+  });
+
+  describe("of another module's document", () => {
+    const acl = {
+      slug: "acl",
+      entry: { name: "ACL", description: "", dir: "007_acl" },
+      sources: ["007_acl/acl.md"],
+    } as unknown as ModuleSpec;
+    const both = { ...documents, acl: ["007_acl/acl.md"] };
+    const withAcl = (document: string): HeadingSection[] =>
+      document === "007_acl/acl.md"
+        ? [
+            { id: "007_acl/acl.md#アカウント", depth: 2, line: 3 },
+            { id: "007_acl/acl.md#権限", depth: 2, line: 9 },
+          ]
+        : headings(document);
+
+    it("makes a page of sections of another module's document, after the pages of the module's documents, with the drawings it takes", () => {
+      // GIVEN
+      const all = {
+        conn: page({
+          rights: { sections: ["007_acl/acl.md#権限"], drawings: ["conn/m.md"], title: "権限", after: "a" },
+          server: { sections: ["002_conn/handler.md#サーバー"], element: "s.c.srv", title: "サーバー" },
+        }),
+      };
+
+      // WHEN
+      const result = childPages([module, acl], all, both, withAcl);
+
+      // THEN
+      expect(result.map(({ id, sections, drawings }) => [id, sections, drawings])).toEqual([
+        ["conn/server", ["002_conn/handler.md#サーバー"], undefined],
+        ["conn/rights", ["007_acl/acl.md#権限"], ["conn/m.md"]],
+      ]);
+    });
+
+    it("rejects a section pages of two modules show, and byte tables of another module's section under a module's page", () => {
+      // GIVEN
+      const all = {
+        conn: page({
+          rights: { sections: ["007_acl/acl.md#権限"], title: "権限", after: "a" },
+          bytes: { tables: ["007_acl/acl.md#アカウント"], title: "並び", after: "a" },
+        }),
+        acl: page({ again: { sections: ["007_acl/acl.md#権限"], title: "権限", after: "b" } }),
+      };
+
+      // WHEN
+      const run = () => childPages([module, acl], all, both, withAcl);
+
+      // THEN
+      expect(run).toThrow(
+        [
+          "the texts do not match the specification:",
+          "acl/again sections: 007_acl/acl.md#権限 is shown by another page",
+          "conn/bytes tables: 007_acl/acl.md#アカウント is not a section the page above shows",
+        ].join("\n"),
+      );
+    });
+  });
+});
+
+describe("elementViewId", () => {
+  it("names the view of an element's page after the page's texts", () => {
+    // WHEN
+    // THEN
+    expect(elementViewId("connection/auth-handler")).toBe("connection_auth_handler");
   });
 });
 

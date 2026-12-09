@@ -61,10 +61,12 @@ export interface PageTexts {
   syntax?: Record<string, string>;
   /** Where the page shows each section of the specification (see site/section-coverage.ts). */
   coverage?: CoverageTexts;
-  /** The module's documents shown on pages of their own, keyed by the page's name (`/<module>/<name>`). */
+  /** The pages below the page: of a document, of sections or of byte tables, keyed by name (`/<page>/<name>`). */
   children?: Record<string, ChildTexts>;
   /** The badges the messages of a sequence diagram put on its participants, keyed by the diagram's id. */
   badges?: Record<string, BadgeTexts[]>;
+  /** The table (by id, of any page) a message of a sequence diagram opens, keyed by the diagram's id and its text. */
+  opens?: Record<string, Record<string, string>>;
   /** The sections whose items are laid in two columns side by side, keyed by the section's id. */
   compare?: Record<string, CompareTexts>;
   /** The tables of models/ drawn as matrices, keyed by the file. */
@@ -135,9 +137,8 @@ export function generatedTexts(model: C4Model): Record<string, PageTexts> {
 
 /**
  * The model drawn with the texts of each view's page instead of the specification's. Throws, listing every mismatch,
- * when a page lacks a text for an element or relation of its views, or has one for an element or relation its views
- * do not have. The texts of a page without a view (`viewless`: a child page whose document has no diagram of its parts)
- * have none of these.
+ * when a page lacks a text for an element or relation of its views, or has one its views do not have, and when the
+ * texts of a page of `viewless` (without a view, or with that of an element drawn with the texts above) name any.
  */
 export function applyTexts(model: C4Model, texts: Record<string, PageTexts>, viewless: string[] = []): C4Model {
   const errors = textErrors(model, texts, viewless);

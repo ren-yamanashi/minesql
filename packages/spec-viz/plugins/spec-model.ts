@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite-plus";
 import { printDsl } from "../c4/dsl.ts";
+import { mergedViews, withElementViews, withMergedViews } from "../c4/element-views.ts";
 import { c4Model } from "../c4/generate.ts";
 import { withJourneys } from "../c4/journey.ts";
 import { orientViews } from "../c4/orient.ts";
@@ -16,16 +17,20 @@ import { readSupportTables } from "../extract/support-tables.ts";
 import { childPages, withChildViews } from "../site/children.ts";
 import { pageDisplays } from "../site/display-coverage.ts";
 import { withDisplayTexts } from "../site/display-texts.ts";
-import { pageLayouts, withTablePages } from "../site/layouts.ts";
+import { pageLayouts } from "../site/layouts.ts";
+import { withTablePages } from "../site/opened-tables.ts";
 import { pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
 import { withSupport } from "../site/support.ts";
 import { hiddenTexts, ownTexts, supportedParts } from "../site/support-coverage.ts";
 import { withoutHidden } from "../site/support-hiding.ts";
+import { emptyTablesErrors, takenDrawings, takenErrors, withTakenDrawings } from "./child-drawings.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
 import { documentPages } from "./page-claims.ts";
+import { unownedCoverage } from "./page-coverage.ts";
 import { moduleDocumentPaths, pageScopes, scopedTables, withoutParts } from "./page-scopes.ts";
 import { relationModules, relationSlugs, withRelations } from "./relation-pages.ts";
+import { sectionIndex } from "./section-index.ts";
 import { readTexts, textsDir } from "./texts-files.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -60,15 +65,19 @@ export async function writeModel(): Promise<SitePage[]> {
   const relations = relationModules(specRoot, spec.entries);
   const modules = [...spec.modules, ...relations, ...across];
   const paths = moduleDocumentPaths(specRoot, modules);
-  const children = childPages(modules, texts, paths);
+  const index = sectionIndex(specRoot);
+  const children = childPages(modules, texts, paths, index.headings);
   const shownBy = documentPages(modules, children, paths);
   const pageOf = (document: string) => shownBy.get(document);
+  // The view of a page of an element is made after the texts, from the view of the page above as its texts draw it.
   const viewless = [
     ...relations.map((relation) => relation.slug),
-    ...children.filter((child) => child.view === undefined).map((child) => child.id),
+    ...children.filter((child) => child.view === undefined || child.element !== undefined).map((child) => child.id),
     ...across.map((module) => module.slug),
   ];
-  const generated = applyTexts(withChildViews(withJourneys(c4Model(spec), journeys), children), texts, viewless);
+  const merged = withMergedViews(c4Model(spec), mergedViews(spec.modules, children));
+  const texted = applyTexts(withChildViews(withJourneys(merged, journeys), children), texts, viewless);
+  const generated = withElementViews(texted, children);
   const models = await readModelDiagrams(modelsDir, [...spec.modules, ...across], relationSlugs());
   const sections = specSections(specRoot);
   const related = await withRelations(generated, spec, specRoot, models, children, sections);
@@ -76,12 +85,22 @@ export async function writeModel(): Promise<SitePage[]> {
   const mainFlows = Object.fromEntries(
     Object.entries(texts).flatMap(([page, { mainFlow }]) => (mainFlow ? [[page, mainFlow.id]] : [])),
   );
-  const scopes = pageScopes(modules, children, mainFlows).map((scope) =>
+  const taken = takenDrawings(children, models, index, texts);
+  const ownScopes = pageScopes(modules, children, mainFlows).map((scope) =>
     relations.includes(scope.module) ? { ...scope, held } : scope,
   );
+  const scopes = withTakenDrawings(ownScopes, children, taken.taken);
+  const unowned = [
+    ...taken.errors,
+    ...takenErrors(children, taken.taken, ownScopes, texts),
+    ...emptyTablesErrors(children, texts, models, index),
+    ...scopes.flatMap((scope) => unownedCoverage(texts[scope.id], scope.covers, scope.id)),
+  ];
+  if (unowned.length > 0) throw new Error(`the texts do not match the specification:\n${unowned.join("\n")}`);
   const layouts = new Map(
-    scopes.map(({ id, module, shows, parts, held: drawn }) => {
-      const tables = scopedTables(moduleTables(specRoot, module), shows, drawn);
+    scopes.map(({ id, module, drawsTable, parts, held: drawn, children: read }) => {
+      const draws = (table: string) => drawsTable(index.tableSection(table));
+      const tables = scopedTables(moduleTables(specRoot, module, read), draws, drawn);
       const groups = pageLayouts(parts ? tables : withoutParts(tables), texts[id]?.layouts, id, texts[id]?.undrawn);
       return [id, groups];
     }),
@@ -93,7 +112,7 @@ export async function writeModel(): Promise<SitePage[]> {
   const displays = pageDisplays(coverages, sections);
   const parts = new Map<string, ModulePageParts>();
   for (const scope of scopes) {
-    const own = await modulePageParts(specRoot, scope, texts[scope.id], models, sections, model, borrow, pageOf);
+    const own = await modulePageParts(specRoot, scope, texts[scope.id], models, sections, model, borrow, pageOf, index);
     parts.set(scope.id, own);
   }
   mkdirSync(generatedDir, { recursive: true });

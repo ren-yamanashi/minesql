@@ -11,6 +11,8 @@ export interface ProcessSequence {
   /** The line the diagram starts at: of its document, or in a group, of the group's documents read one by one. */
   at: number;
   diagram: SequenceDiagram;
+  /** The `##` or `###` section the diagram is in, as a module's flows give it (see moduleFlows). */
+  section?: string;
 }
 
 const sectionTitle = "処理の流れ";
@@ -39,7 +41,8 @@ export async function documentSequences(
         diagram: await parseSequenceDiagram(node.value),
       });
     } catch (error) {
-      unread.push({ id, reason: error instanceof Error ? error.message : String(error) });
+      const reason = error instanceof Error ? error.message : String(error);
+      unread.push({ id, reason, at: node.position?.start.line ?? 0 });
     }
   }
   return { sequences, unread };

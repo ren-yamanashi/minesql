@@ -1,0 +1,17 @@
+purpose: サーバーは、クライアントからの接続要求を受け入れるかどうかを決め、受け入れた接続の一覧を持つ
+classes:
+  connection/server.md:
+    title: サーバーが持つもの
+    elements:
+      サーバー: server.conn.s
+    described:
+      サーバー: 002_connection/connection_handler.md#サーバー (Server)
+    # The item the class's operation shows, left out of the description of the class.
+    read:
+      - 接続を受け入れるかどうかを決め
+coverage:
+  sections:
+    002_connection/connection_handler.md#サーバー (Server):
+      models:
+        - connection/server.md
+        - connection/components.md

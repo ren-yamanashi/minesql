@@ -41,13 +41,15 @@ export function generatedStateTexts(groups: FlowGroup[]): Record<string, StateTe
  * The mismatches between the texts of the page and its state diagrams, each of which would leave a part of the
  * section undrawn: a diagram without texts, texts for a diagram the specification does not have or the site cannot
  * draw, a diagram that cannot be laid out as its texts say, a state its section's list gives no name, a list of the
- * section that is neither its states' nor named by the texts, an item of the other states' list that names no state,
- * and words of `eventsInBand` no item of the events starts with.
+ * section that is neither its states' nor named by the texts nor drawn by a state diagram of models/ (`drawnLists`, as
+ * modelStateLists gives them), an item of the other states' list that names no state, and words of `eventsInBand` no
+ * item of the events starts with.
  */
 export function stateTextErrors(
   groups: FlowGroup[],
   texts: Record<string, StateTexts> | undefined,
   where: string,
+  drawnLists: ReadonlySet<string> = new Set(),
 ): string[] {
   const diagrams = groups.flatMap((group) => group.states);
   const unread = groups.flatMap((group) => group.unreadStates);
@@ -61,16 +63,17 @@ export function stateTextErrors(
     ...diagrams.flatMap((diagram) => {
       const own = texts?.[diagram.id];
       if (!own) return [`${where} states: no texts for ${diagram.id}`];
-      return diagramErrors(diagram, own).map((error) => `${where} states ${diagram.id}: ${error}`);
+      return diagramErrors(diagram, own, drawnLists).map((error) => `${where} states ${diagram.id}: ${error}`);
     }),
   ];
 }
 
-function diagramErrors(diagram: ProcessStateDiagram, own: StateTexts): string[] {
+function diagramErrors(diagram: ProcessStateDiagram, own: StateTexts, drawnLists: ReadonlySet<string>): string[] {
   const laid = stateLayout(diagram.diagram, own);
   const named = [own.sideStates, own.events];
   const owned = diagram.lists.filter((list) => ownList(diagram, list.items));
   const lists = diagram.lists.filter((list) => !owned.includes(list));
+  const drawn = (list: { title: string }) => drawnLists.has(`${diagram.id}\n${list.title}`);
   const side = lists.find((list) => list.title === own.sideStates);
   const events = lists.find((list) => list.title === own.events);
   const unnamed = diagram.diagram.states.filter(
@@ -79,7 +82,9 @@ function diagramErrors(diagram: ProcessStateDiagram, own: StateTexts): string[] 
   return [
     ...("errors" in laid ? laid.errors : []),
     ...(owned.length > 0 ? unnamed.map((state) => `${state} has no name in the list of its states`) : []),
-    ...lists.filter((list) => !named.includes(list.title)).map((list) => `the list ${list.title} is not shown`),
+    ...lists
+      .filter((list) => !named.includes(list.title) && !drawn(list))
+      .map((list) => `the list ${list.title} is not shown`),
     ...named
       .filter((title) => title !== undefined && !lists.some((list) => list.title === title))
       .map((title) => `${title} is not a list of the section`),

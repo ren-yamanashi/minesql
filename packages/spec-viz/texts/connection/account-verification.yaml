@@ -1,0 +1,39 @@
+purpose: アカウント照合ハンドラは、資格情報をアカウント情報と比べ、結果を返す
+# The decomposition of an authentication string, drawn as the page of ACL draws its table, at the value it compares.
+bands:
+  007_acl/acl.md#1:
+    in: 002_connection/authentication.md#アカウント照合ハンドラ (Account_verification_handler)
+    at: 照合に使う値は
+compare:
+  002_connection/authentication.md#アカウント照合ハンドラ (Account_verification_handler): {}
+flows:
+  connection/plain.md: PLAIN の照合
+formulas:
+  002_connection/authentication.md#処理の流れ:
+    title: SHA256_MEMORY の照合で比べる 2 つの値
+    item: "`SHA256_MEMORY`: 応答"
+    names:
+      - 応答
+      - SHA256 パスワードキャッシュの値
+notes:
+  connection/plain.md:
+    - 照合は次の順に進む
+    - 計算の手順は
+    - "例: 認証文字列が"
+children:
+  credentials:
+    tables:
+      - 002_connection/authentication.md#アカウント照合ハンドラ (Account_verification_handler)
+    title: 資格情報
+    after: 007_acl/acl.md#1
+coverage:
+  sections:
+    002_connection/authentication.md#アカウント照合ハンドラ (Account_verification_handler):
+      models:
+        - connection/credentials.md
+        - connection/sha256-cache.md
+      # The band of connection/credentials.md on the page of byte tables shows the fields, and the state diagram of
+      # connection/sha256-cache.md on the page of the cache the note on a cache without the account's entry.
+      read:
+        - 資格情報を「デフォルトスキーマ
+        - ※ `SHA256_MEMORY` で認証を始めたとき

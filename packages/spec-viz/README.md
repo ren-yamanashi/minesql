@@ -332,15 +332,15 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 ### Pages of documents and sections side by side
 
-- A module's page shows its first document. `children` in a page's texts makes another document of the module a page of its own under that page, and a child page may have children of its own. `document` is relative to the directory of the document of the page above (the module's directory for a module's page), so that it may name a document of `reference/` or of a part of the storage engine.
+- A module's page shows its first document. `children` in a page's texts makes a page of its own under that page of another document of the module (`document`), of sections of the specification's documents (`sections`, below), or of the byte tables of sections the page above shows (`tables`, below), and a child page may have children of its own. `document` is relative to the directory of the document of the page above (the module's directory for a module's page), so that it may name a document of `reference/` or of a part of the storage engine.
 
   ```yaml
-  # texts/connection.yaml: the page /connection/authentication, with its texts in texts/connection/authentication.yaml
+  # texts/connection.yaml: the page /connection/x-plugin, with its texts in texts/connection/x-plugin.yaml
   children:
-    authentication:
-      document: authentication.md
-      title: 認証
-      after: 002_connection/connection_handler.md#接続とセッションの状態遷移
+    x-plugin:
+      document: x_plugin.md
+      title: X Plugin
+      after: 002_connection/connection_handler.md#処理の流れ
   # texts/storage/buffer.yaml: the page /storage/buffer/reference/buffer-pool-spec, with its texts in
   # texts/storage/buffer/reference/buffer-pool-spec.yaml
   children:
@@ -353,6 +353,70 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - The breadcrumbs lead from the overview down to the page, and the sidebar lists the child pages of the page shown and of the pages above it.
 - The build fails when a document of `children` is not under the module's directory or is shown by another page, when two pages take the same path, when a reference document has `after` or another document has none (but the page of a part, below), when texts that name `children` are of no page, and when a file under `texts/<module>/` is the texts of no child page.
 - `compare` in `texts/` lays a section out in two columns, under its items that start with the titles of the columns as the page writes them (`MySQL の仕様` and `MineSQL の仕様`, which take the items `MySQL での仕様` and `MineSQL 特有の仕様`, unless `columns` says), or as `rows` says. It leaves out the parts `coverage` reads as shown by the drawings and the items shown below a drawing. With `element`, the section is shown below the page's diagram when the reader chooses that element.
+
+### Pages of the parts of a module and of byte layouts
+
+- A page of sections shows one part of a module (level 3): what it holds, how its state changes, its rules and its steps, which the specification may write in several sections of the module's documents. `sections` names them (`<document>#<heading>`, as `coverage` names sections), each `##` with the `###` under it. A section may be of any document of the specification: one of another module's document (`004_session/internal_session.md#SQL コマンドのプリペアと実行` on a page of the SQL parser) leaves the pages of that module, and the page draws the models of `models/` of any module placed in it. `element` names the element of the first diagram of the page above that is the part (its fqn): the element's box opens the page, so that the page has no `after`.
+
+  ```yaml
+  # texts/connection.yaml: the page /connection/client, with its texts in texts/connection/client.yaml
+  children:
+    client:
+      sections:
+        - 002_connection/connection_handler.md#接続 (Client)
+        - 002_connection/connection_handler.md#接続とセッションの状態遷移
+        - 002_connection/connection_handler.md#TLS への切り替え
+      element: server.conn.s.c
+      title: 接続
+  ```
+
+- The page draws at its top the first diagram of the page above scoped to the element: the element in its color, no smaller than a box of the size `small`, and, faded, the elements it goes with in that diagram (those its relations there join it to, of its module or of another, the element it is inside and those inside it), with its relations to them as that diagram labels them. The card around the diagram is no taller than the diagram. Below, it draws what is in its sections as a module's page draws its own: the diagrams and the byte tables of the specification, the models of `models/` whose first section of `from` is one of them, and the drawings `texts/` keys by one of them. The page above draws none of these, and shows the sections no page of sections shows.
+- A page of sections without `element` is linked to after `after`, as the page of a document is. When its sections hold the 構成要素 section of a document, it draws the diagram of that document's parts at its top.
+- The diagram of the parts of another document of the module whose 構成要素 section no child page shows is drawn into the module's first diagram, with its relations, instead of below it.
+- A page of byte tables shows the byte layouts of sections the page above shows (level 4), under the heading Byte layouts: the byte tables of the specification in the sections of `tables`, the byte tables of `models/` placed in them, and the bands made of those tables. It draws no diagram at its top. The page above keeps the other parts of those sections (the rules) and links to the page after the drawing `after` names.
+
+  ```yaml
+  # texts/connection/account-verification.yaml: the page /connection/account-verification/credentials, with its texts
+  # in texts/connection/account-verification/credentials.yaml
+  children:
+    credentials:
+      tables:
+        - 002_connection/authentication.md#アカウント照合ハンドラ (Account_verification_handler)
+      title: 資格情報
+      after: 007_acl/acl.md#1
+  ```
+
+- `drawings` takes drawings the page above draws of its own (a model of `models/` it draws, or a drawing of a section it draws from) to the page, which draws them in its place, with `document`, `sections` or `tables`: a page of byte tables takes the drawings of the fields of its byte tables and of how values are written into bytes (bands, trees, drawings of ranges). It names a model of `models/` by its file, and any other drawing by the id `texts/` keys it by: a section (a drawing of its items, such as `intervals`, `formulas` and `compare`), a table or a diagram of the specification (`<section id>`, `<section id> 2`, `<section id> table`), or a byte table of another page `bands` places in a section. Such an id names every drawing it keys; with the key of `texts/` after it (`<section id> formulas`, `<section id> compare`, `<section id> choices`), it names the drawing of that key only, and the other drawings of the id stay on the page above. The texts of a drawing taken (its title, the notes below it) are the page's, keyed as on the page above, and the coverage of its section stays with the page above, which may read its parts as shown (`read`).
+
+  ```yaml
+  # For example, in texts/acl.yaml: a page of the byte table of the authentication string that also draws how the
+  # digest is written into characters and the table the reader picks a row of
+  children:
+    authentication-string:
+      tables:
+        - 007_acl/acl.md#認証文字列
+      drawings:
+        - acl/digest-table.md
+        - acl/digest-text.md
+        - 007_acl/acl.md#認証文字列
+      title: 認証文字列の形式
+      after: acl/initial-password.md
+  ```
+
+- A message of a sequence diagram opens a table of any page as `opens` says, keyed by the diagram's id and by the message's text (matched as the text of an envelope is matched with the title of a table). A field of a byte table, drawn as a table or as a band, opens a table of another page as it opens one of its own page. Opening a table of another page moves to that page and brings the table into view.
+
+  ```yaml
+  # texts/connection.yaml: the message opens the band of the credentials on /connection/account-verification/credentials
+  opens:
+    002_connection/authentication.md#処理の流れ:
+      AuthenticateContinue (デフォルトスキーマ \0 ユーザー名 \0 計算値): connection/credentials.md
+  ```
+
+- `coverage` works on these pages as on a module's page, and on every page:
+  - `sections` names only the sections the page shows: a page of sections those of `sections`, a page of byte tables none, and any other page those no page of sections names.
+  - `drawn` and `models` may name a drawing of any page.
+  - A document `finished` names on one page is finished on every page that names sections of it.
+- The build fails when a section of `sections` or `tables` is no `##` or `###` section of the specification, two pages of any modules show one section (or one page names a section of a document another page shows), `tables` names a section the page above does not show or one in which, with the sections under it, neither the specification nor `models/` has a byte table, a drawing of `drawings` is neither a model of `models/` nor a drawing of the specification (a byte table of the specification moves with `tables`), is not one the page above draws of its own, is a drawing of the specification the texts of the page do not key, is taken by two pages, or is still named by the texts of the page above, a page has both `element` and `after` or neither, `element` is given without `sections` or with the diagram of the parts of a document, the element is not in the first diagram of the page above, two pages under one page name one element, `opens` names a diagram that is not a sequence diagram of the page or a message its diagram does not have, no page has a table that is opened, `compare`, `formulas` or the `in` of a band names a section the page does not draw from, or `coverage` names a section the page does not show.
 
 ### Pages of the parts of the storage engine
 
@@ -386,7 +450,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 ### Pages of the documents across the specification
 
 - The documents no module's directory holds have pages of their own, listed in the sidebar after the modules under their own heading: a directory at the root of the specification the module table names no module in (`errors/`) is the page `/<directory>`, which shows its documents (README.md aside), and a Markdown file at the root other than README.md is the page `/<file without .md>`. Each page is titled with the title of its first document and draws no diagram of the parts.
-- The site does not show the documents of `unshownDocuments` (`extract/coverage-sections.ts`): `glossary.md` lists the terms the specification is written in and `ideology.md` records why the specification is what it is, which a reader of MineSQL's specification does not need. They have no page and are not counted by `vp run coverage`; a table of support may still name a line of one as its source.
+- The site does not show the documents of `unshownDocuments` (`extract/coverage-sections.ts`): `glossary.md` lists the terms the specification is written in, `ideology.md` records why the specification is what it is, and the reference documents of the connection handler (`002_connection/reference/`, with its README) write details of MySQL's implementation that answer no question of the module's pages, which a reader of MineSQL's specification does not need. They have no page and are not counted by `vp run coverage`; the build fails when a child page names one (as its `document`, or by a section of `sections` or `tables`), and a table of support may still name a line of one as its source.
 - Such a page is written as a module's page is: its texts are `texts/<slug>.yaml`, its models are `models/<slug>/<name>.md`, and `coverage`, `children` (a directory's page only, for the documents of the directories under it) and the drawings of `texts/` and of `models/` work on it as on a module's page.
 
   ```yaml
@@ -524,14 +588,14 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 ### Claims of the logical model and their sources
 
-- A document of `reference/` has a section `## 論理モデルの主張とソースの対応`: under each `###` heading (a document of the logical model, `### [authentication.md](../authentication.md) より`, or a topic), a bullet list whose items are claims, the items nested under a claim its notes and its links to the MySQL source. The page shows such sections as the specification writes them, with nothing written in `models/`: `claims: true` in `coverage` for the `##` section (its paragraphs) and for each `###` section it shows.
+- A document of `reference/` has a section `## 論理モデルの主張とソースの対応`: under each `###` heading (a document of the logical model, `### [command_dispatcher.md](../command_dispatcher.md) より`, or a topic), a bullet list whose items are claims, the items nested under a claim its notes and its links to the MySQL source. The page shows such sections as the specification writes them, with nothing written in `models/`: `claims: true` in `coverage` for the `##` section (its paragraphs) and for each `###` section it shows.
 
   ```yaml
   coverage:
     sections:
-      002_connection/reference/authentication_spec.md#論理モデルの主張とソースの対応:
+      003_dispatcher/reference/command_dispatcher_spec.md#論理モデルの主張とソースの対応:
         claims: true
-      002_connection/reference/authentication_spec.md#authentication.md より:
+      003_dispatcher/reference/command_dispatcher_spec.md#command_dispatcher.md より:
         claims: true
   ```
 

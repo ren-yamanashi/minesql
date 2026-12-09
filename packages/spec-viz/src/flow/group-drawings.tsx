@@ -6,7 +6,7 @@ import { ChoiceTable } from "../choice/choice-table.tsx";
 import { Compare } from "../compare/compare.tsx";
 import { Formula } from "../formula/formula.tsx";
 import { IntervalMap } from "../interval/interval-map.tsx";
-import { Band } from "../layout/byte-layouts.tsx";
+import { DiagramBand } from "../layout/byte-layouts.tsx";
 import { LinkMap } from "../links/link-map.tsx";
 import { Matrix } from "../matrix/matrix.tsx";
 import { Prose } from "../prose/prose.tsx";
@@ -19,8 +19,6 @@ import { SyntaxDiagram } from "../syntax/syntax-diagram.tsx";
 import { TimelinePlayer } from "../timeline/timeline-player.tsx";
 import { TreeDiagram } from "../tree/tree-diagram.tsx";
 import { FlowPlayer } from "./flow-player.tsx";
-
-const nothing = () => undefined;
 
 interface Drawing {
   id: string;
@@ -74,11 +72,7 @@ function drawingNodes(group: PageFlowGroup, tables: LayoutTable[]): Drawing[] {
     })),
     ...(group.bands ?? []).map((band) => ({ id: band.id, at: band.at, node: <BandFigure band={band} /> })),
     ...(group.matrices ?? []).map((matrix) => ({ id: matrix.id, at: matrix.at, node: <Matrix matrix={matrix} /> })),
-    ...(group.byteBands ?? []).map((band) => ({
-      id: band.id,
-      at: band.at,
-      node: <Band table={band.table} onOpen={nothing} bandRef={nothing} />,
-    })),
+    ...(group.byteBands ?? []).map((band) => ({ id: band.id, at: band.at, node: <DiagramBand table={band.table} /> })),
     ...(group.formulas ?? []).map((formula) => ({
       id: formula.id,
       at: formula.at,

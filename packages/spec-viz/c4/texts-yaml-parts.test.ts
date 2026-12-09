@@ -32,12 +32,37 @@ describe("childTexts", () => {
     expect(result).toEqual(value);
   });
 
+  it("reads a child page of sections with the element that opens it, and one of the byte tables of sections with the drawings it takes", () => {
+    // GIVEN
+    const value = {
+      server: { sections: ["a.md#サーバー", "a.md#接続"], element: "s.c.s", title: "サーバー" },
+      bytes: { tables: ["a.md#サーバー"], drawings: ["m/flags.md", "a.md#サーバー"], title: "並び", after: "a.md#1" },
+    };
+
+    // WHEN
+    const result = childTexts(value, "w");
+
+    // THEN
+    expect(result).toEqual(value);
+  });
+
   it("throws for an unknown key", () => {
     // WHEN
     // THEN
     expect(() => childTexts({ auth: { document: "a", title: "b", after: "c", path: "d" } }, "w")).toThrow(
       "w auth: unknown keys path",
     );
+  });
+
+  it.each([
+    [{ title: "a", after: "b" }, "w x: give one of document, sections or tables"],
+    [{ document: "a.md", sections: ["a.md#b"], title: "a" }, "w x: give one of document, sections or tables"],
+    [{ document: "a.md", element: "s.c", title: "a" }, "w x element: only with sections"],
+    [{ tables: ["a.md#b"], element: "s.c", title: "a" }, "w x element: only with sections"],
+  ])("throws for %j", (child, message) => {
+    // WHEN
+    // THEN
+    expect(() => childTexts({ x: child }, "w")).toThrow(message);
   });
 });
 

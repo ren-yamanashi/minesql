@@ -31,6 +31,7 @@ const sources = (own: Partial<PageTexts>) => ({
   models: [],
   spec,
   documents,
+  drawsFrom: (section: string) => ["m/a.md#要素", "m/a.md#流れ"].includes(section),
   flows: [],
   notes: { x: [{ text: "b", children: [] }] },
   views,
@@ -95,9 +96,45 @@ describe("detailDrawings", () => {
       [
         "the texts do not match the specification:",
         "m formulas m/a.md#流れ: the item does not have two formulas",
-        "m compare m/a.md#ない: not a section",
+        "m compare m/a.md#ない: not a section of the page's documents",
         "m compare m/a.md#要素: s.z is not an element of the page's diagram",
       ].join("\n"),
+    );
+  });
+
+  it("rejects listing a formula and a section laid side by side in a section the page does not draw from", () => {
+    // GIVEN
+    const own = {
+      compare: { "m/a.md#要素": { columns: ["MySQL の仕様", "MineSQL の仕様"] as [string, string] } },
+      formulas: { "m/a.md#流れ": { title: "式", item: "`M`:", names: ["応答", "値"] as [string, string] } },
+    };
+
+    // WHEN
+    const run = () => detailDrawings({ ...sources(own), drawsFrom: () => false });
+
+    // THEN
+    expect(run).toThrow(
+      [
+        "the texts do not match the specification:",
+        "m formulas m/a.md#流れ: not a section of the page's documents",
+        "m compare m/a.md#要素: not a section of the page's documents",
+      ].join("\n"),
+    );
+  });
+
+  it("rejects a byte table of another page placed in a section the page does not draw from", () => {
+    // GIVEN
+    const own = { bands: { "x/c.md#1": { in: "m/a.md#流れ", at: "分解する" } } };
+    const borrow = () => ({ id: "x/c.md#1", title: "認証文字列", fields: [] });
+
+    // WHEN
+    const run = () => detailDrawings({ ...sources(own), drawsFrom: () => false, borrow });
+
+    // THEN
+    expect(run).toThrow(
+      ["the texts do not match the models:", "m x/c.md#1: m/a.md#流れ is not a section of the page's documents"].join(
+        "\n",
+      ),
     );
   });
 

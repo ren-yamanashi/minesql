@@ -41,6 +41,7 @@ const keys = [
   "tables",
   "prose",
   "syntax",
+  "opens",
 ];
 
 /**
@@ -87,8 +88,9 @@ export function parseTexts(yaml: string, where: string): PageTexts {
 
 function drawingParts(document: Record<string, unknown>, where: string): Partial<PageTexts> {
   const { children, badges, compare, matrices, bands, formulas, tables, prose, syntax } = document;
-  const { notesFrom, breaks, timelines } = document;
+  const { notesFrom, breaks, timelines, opens } = document;
   return {
+    ...(opens === undefined ? {} : { opens: textMappings(opens, `${where} opens`) }),
     ...(syntax === undefined ? {} : { syntax: textMapping(syntax, `${where} syntax`) }),
     ...(timelines === undefined ? {} : { timelines: textMapping(timelines, `${where} timelines`) }),
     ...(notesFrom === undefined ? {} : { notesFrom: wordLists(notesFrom, `${where} notesFrom`) }),
@@ -135,7 +137,10 @@ function mainFlowTexts(value: unknown, where: string): MainFlowTexts {
   };
 }
 
-/** Mappings of texts keyed by an id (`breaks`: the labels of the boxes of a flowchart, keyed by the box's id). */
+/**
+ * Mappings of texts keyed by an id (`breaks`: the labels of the boxes of a flowchart, keyed by the box's id; `opens`:
+ * the tables the messages of a sequence diagram open, keyed by the message).
+ */
 function textMappings(value: unknown, where: string): Record<string, Record<string, string>> {
   if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
   return Object.fromEntries(Object.entries(value).map(([id, mapping]) => [id, textMapping(mapping, `${where} ${id}`)]));

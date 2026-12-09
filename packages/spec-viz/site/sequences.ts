@@ -10,8 +10,10 @@ import type {
 
 /** A message as the stage plays it. */
 export interface PageMessage extends SequenceMessage {
-  /** What the message opens to: a byte table of the page, or a section of the specification. */
+  /** What the message opens to: a byte table, or a section of the specification. */
   opens?: string;
+  /** The path of the page that has the table the message opens, when it is not the message's page. */
+  opensPage?: string;
   /** The state the message puts its sender in, as the message says it (`状態を<state>にする`). */
   state?: string;
   /** The badges the message puts on participants (by id), shown from the message on (see site/badges.ts). */

@@ -293,6 +293,62 @@ describe("pageFlows", () => {
       undefined,
     ]);
   });
+
+  describe("opens", () => {
+    const withSequence: FlowGroup[] = [
+      {
+        flows: [],
+        unread: [],
+        sequences: [
+          {
+            id: "a.md#認証",
+            at: 4,
+            diagram: {
+              participants: [],
+              boxes: [],
+              nodes: [
+                { kind: "message", from: "C", to: "S", text: "続ける (名前 \\0 値)", reply: false },
+                { kind: "message", from: "S", to: "C", text: "OK", reply: true },
+              ],
+            },
+          },
+        ],
+        unreadSequences: [],
+        states: [],
+        unreadStates: [],
+      },
+    ];
+
+    it("lets a message open the table the texts name for it", () => {
+      // WHEN
+      const result = pageFlows(withSequence, {}, "conn", { "a.md#認証": "" }, [], undefined, new Set(), {
+        "a.md#認証": { "続ける (名前 \\0 値)": "conn/credentials.md" },
+      });
+
+      // THEN
+      expect(
+        result[0]?.sequences?.[0]?.nodes.map((node) => (node.kind === "message" ? node.opens : undefined)),
+      ).toEqual(["conn/credentials.md", undefined]);
+    });
+
+    it("rejects a diagram that is not a sequence diagram of the page and a message its diagram does not have", () => {
+      // WHEN
+      const run = () =>
+        pageFlows(withSequence, {}, "conn", { "a.md#認証": "" }, [], undefined, new Set(), {
+          "a.md#認証": { 止める: "conn/stop.md" },
+          "b.md#流れ": { 続ける: "conn/credentials.md" },
+        });
+
+      // THEN
+      expect(run).toThrow(
+        [
+          "the texts do not match the specification:",
+          "conn opens: b.md#流れ is not a sequence diagram of the page",
+          "conn opens a.md#認証: no message is 止める",
+        ].join("\n"),
+      );
+    });
+  });
 });
 
 describe("takeMainFlow", () => {

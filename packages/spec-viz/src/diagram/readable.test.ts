@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { type Box, readableViewport, readableZoom, type Viewport } from "./readable.ts";
+import { type Box, fittedHeight, readableViewport, readableZoom, type Viewport } from "./readable.ts";
 
 const bounds: Box = { x: 10, y: 20, width: 1400, height: 1000 };
 
@@ -63,5 +63,31 @@ describe("readableViewport", () => {
 
     // THEN
     expect(result).toBeUndefined();
+  });
+});
+
+describe("fittedHeight", () => {
+  it("is the diagram's height at the zoom that fits it across the pane, with the padding above and below", () => {
+    // WHEN
+    const result = fittedHeight({ x: 0, y: 0, width: 1000, height: 400 }, 848, 24);
+
+    // THEN
+    expect(result).toBe(400 * 0.8 + 48);
+  });
+
+  it("is the diagram's height at zoom 1 when the pane is wider than the diagram", () => {
+    // WHEN
+    const result = fittedHeight({ x: 0, y: 0, width: 300, height: 200 }, 960, 24);
+
+    // THEN
+    expect(result).toBe(200 + 48);
+  });
+
+  it("is the diagram's height at the readable zoom when the zoom that fits it across is below that", () => {
+    // WHEN
+    const result = fittedHeight({ x: 0, y: 0, width: 1400, height: 700 }, 375, 24);
+
+    // THEN
+    expect(result).toBe(Math.ceil(700 * readableZoom + 48));
   });
 });

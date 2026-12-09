@@ -129,6 +129,30 @@ describe("parseTexts", () => {
     expect(() => parseTexts("sequences: x", "test.yaml")).toThrow("test.yaml sequences: not a mapping");
   });
 
+  it("reads the tables the messages of each sequence diagram open, keyed by the diagram and by the message", () => {
+    // GIVEN: input(string)
+    const yaml: string = [
+      "elements: {}",
+      "relations: {}",
+      "opens:",
+      "  a.md#処理の流れ:",
+      "    AuthenticateContinue: b.md#資格情報",
+    ].join("\n");
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result.opens).toEqual({ "a.md#処理の流れ": { AuthenticateContinue: "b.md#資格情報" } });
+  });
+
+  it("throws when opens or the messages of a diagram are not a mapping", () => {
+    // WHEN
+    // THEN
+    expect(() => parseTexts("opens: x", "test.yaml")).toThrow("test.yaml opens: not a mapping");
+    expect(() => parseTexts("opens:\n  a.md#流れ: x", "test.yaml")).toThrow("test.yaml opens a.md#流れ: not a mapping");
+  });
+
   it("reads how each tree of models/ is drawn, by its file", () => {
     // GIVEN: input(string)
     const yaml: string = ["elements: {}", "relations: {}", "trees:", "  m/t.md:", "    title: 式の解決"].join("\n");

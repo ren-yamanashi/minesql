@@ -189,9 +189,37 @@ export function pageDrawings(
 }
 
 /**
- * The mismatches between where the page's texts say it shows each section and what it draws, an id that names two of
- * the page's drawings, the notes of a diagram the page does not draw, and a child page linked to after a drawing the
- * page does not draw. `shownAs` is how the page writes a text of the specification (see pageDrawings).
+ * The drawings, the models and the texts written whole of all the pages: a page's coverage may name a drawing of any
+ * page, and may trim or reword a text any page writes, as the pages write a text trimmed or reworded wherever they
+ * show it (see site/display-coverage.ts).
+ */
+export type SiteDrawings = Pick<PageDrawings, "drawn" | "models" | "writes">;
+
+/** The drawings, the models and the written texts of the pages, each page's added to those of the pages before it. */
+export function siteDrawings(pages: PageDrawings[]): SiteDrawings {
+  return {
+    drawn: new Map(pages.flatMap((page) => [...page.drawn])),
+    models: new Map(pages.flatMap((page) => [...page.models])),
+    writes: new Set(pages.flatMap((page) => [...page.writes])),
+  };
+}
+
+/** The ids of coverage's sections the page may not name (`covers`, see plugins/page-scopes.ts). */
+export function unownedCoverage(
+  texts: PageTexts | undefined,
+  covers: (section: string) => boolean,
+  where: string,
+): string[] {
+  return Object.keys(texts?.coverage?.sections ?? {})
+    .filter((id) => !covers(id))
+    .map((id) => `${where} coverage ${id}: not a section the page shows`);
+}
+
+/**
+ * The mismatches between where the page's texts say it shows each section and what it draws (or what any page of the
+ * site draws, `site`), an id that names two of the page's drawings, the notes of a diagram the page does not draw, and
+ * a child page linked to after a drawing the page does not draw. `shownAs` is how the page writes a text of the
+ * specification (see pageDrawings).
  */
 export function pageCoverageErrors(
   page: SitePage,
@@ -199,8 +227,10 @@ export function pageCoverageErrors(
   models: ModelDiagram[],
   spec: SpecSections,
   shownAs?: (text: string) => string,
+  site?: SiteDrawings,
 ): string[] {
-  const drawings = pageDrawings(page, models, texts, spec, shownAs);
+  const own = pageDrawings(page, models, texts, spec, shownAs);
+  const drawings = site ? { ...own, ...site } : own;
   const ids = drawingIds(page).map(([id]) => id);
   const twice = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
   const where = pageTexts(page);
@@ -212,7 +242,7 @@ export function pageCoverageErrors(
   return [
     ...twice.map((id) => `${where} drawings: ${id} names more than one drawing`),
     ...Object.keys(texts?.notes ?? {})
-      .filter((id) => !drawings.drawn.has(id))
+      .filter((id) => !own.drawn.has(id))
       .map((id) => `${where} notes: ${id} is not drawn`),
     ...(page.childLinks ?? [])
       .filter((link) => !flowIds.has(link.after) && !places.has(anchorOf(link.after)))

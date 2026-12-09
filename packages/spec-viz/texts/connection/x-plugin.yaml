@@ -98,6 +98,13 @@ choices:
     title: MineSQL での対応範囲
     inputs:
       - 要件
+children:
+  auth-requirements:
+    sections:
+      - 002_connection/authentication.md#要件
+      - 002_connection/authentication.md#MineSQL での対応範囲
+    title: 認証の要件
+    after: connection/x-plugin-requirements.md
 coverage:
   finished:
     - 002_connection/x_plugin.md

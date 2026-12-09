@@ -5,7 +5,7 @@ import type { PageTexts } from "../c4/texts.ts";
 import type { C4Model } from "../c4/types.ts";
 import type { SpecSections } from "../extract/coverage-sections.ts";
 import { documentGroups } from "../extract/document-groups.ts";
-import { documentLines, withModelFlows } from "../extract/model-flows.ts";
+import { documentLines, modelStateLists, withModelFlows } from "../extract/model-flows.ts";
 import { classNames, type ModelDiagram, readModels } from "../extract/models.ts";
 import { moduleTables } from "../extract/module-tables.ts";
 import { moduleFlows } from "../extract/process-flows.ts";
@@ -28,10 +28,11 @@ import type { PageClaims } from "../site/claims.ts";
 import { pageSyntax } from "../site/syntax.ts";
 import { moduleBands } from "./page-bands.ts";
 import { type DocumentPage, moduleClaims } from "./page-claims.ts";
-import { pageCoverageErrors, pageDrawings } from "./page-coverage.ts";
+import { pageCoverageErrors, pageDrawings, siteDrawings } from "./page-coverage.ts";
 import { borrowedSources, detailDrawings } from "./page-details.ts";
 import { moduleDrawings, withDrawings } from "./page-drawings.ts";
-import { documentOf, type PageScope, scopedFlows, scopedTables, withoutParts } from "./page-scopes.ts";
+import { type PageScope, scopedFlows, scopedTables, withoutParts } from "./page-scopes.ts";
+import { modelPlace, type SectionIndex, sectionIndex } from "./section-index.ts";
 
 /** The diagrams the site writes: `models/<module>/<file>.md`. */
 export const modelsDir = resolve(fileURLToPath(new URL(".", import.meta.url)), "../models");
@@ -91,12 +92,10 @@ export async function modulePageParts(
   model: C4Model,
   borrow: (id: string) => LayoutTable | undefined = () => undefined,
   pageOf: (document: string) => DocumentPage | undefined = () => undefined,
+  index: SectionIndex = sectionIndex(specRoot),
 ): Promise<ModulePageParts> {
   const { id, module, shows, draws, children, held } = scope;
-  const own = models.filter(
-    (candidate) =>
-      candidate.module === module.slug && shows(documentOf(candidate.from[0] ?? "")) && !held?.has(candidate.id),
-  );
+  const own = models.filter((candidate) => scope.drawsModel(modelPlace(candidate, index)) && !held?.has(candidate.id));
   const read = withBreaks(scopedFlows(await moduleFlows(specRoot, module, children), draws, held), texts?.breaks, id);
   const added = await withModelFlows(read, own, specRoot, module, children);
   if (added.errors.length > 0) throw new Error(`the models cannot be drawn:\n${added.errors.join("\n")}`);
@@ -109,10 +108,20 @@ export async function modulePageParts(
     for (const { id: drawing, reason } of unread) console.warn(`${id} ${kind}: ${drawing} is not drawn (${reason})`);
   }
   const { flows: titles, sequences, states, classes, notes } = texts ?? {};
-  const tables = scopedTables(moduleTables(specRoot, module), shows, held);
-  const flows = flowsWithBadges(pageFlows(groups, titles, id, sequences, tables, states), texts?.badges, id);
+  const all = moduleTables(specRoot, module, children);
+  const tables = scopedTables(all, (table) => scope.drawsTable(index.tableSection(table)), held);
+  // A message opens a table a page of byte tables below draws in the page's place as it would on the page.
+  const opened = scopedTables(all, (table) => scope.movesTable(index.tableSection(table)), held);
   const documents = documentLines(specRoot, documentGroups(specRoot, module, children));
-  const shown = documents.filter((document) => shows(document.document));
+  const lists = await modelStateLists(
+    models.filter((candidate) => candidate.module === module.slug || own.includes(candidate)),
+    documents,
+  );
+  const drawnFlows = pageFlows(groups, titles, id, sequences, [...tables, ...opened], states, lists, texts?.opens);
+  const flows = flowsWithBadges(drawnFlows, texts?.badges, id);
+  const shown = documents
+    .filter((document) => shows(document.document))
+    .map((document) => ({ ...document, sections: document.sections.filter((section) => scope.drawsFrom(section.id)) }));
   const drawings = moduleDrawings(texts, shown, id, own);
   const trees = await pageTrees(own, texts?.trees, shown, id);
   const byteTables = tables.flatMap((group) => group.tables);
@@ -134,6 +143,7 @@ export async function modulePageParts(
     models: own,
     spec,
     documents,
+    drawsFrom: (section) => sectionIds.includes(section),
     flows: withDrawings(flows, { ...drawings, trees, bands }, {}),
     notes: shownNotes,
     views,
@@ -170,10 +180,10 @@ function bandTitles(texts: PageTexts | undefined, models: ModelDiagram[]): Recor
 
 /**
  * Throws, listing every mismatch, when the pages do not show the sections their texts' coverage says (see
- * site/section-coverage.ts), show a part their coverage leaves to the table of support, or use `support` where the
- * page's module has no table of support (`hasTable` tells by the page's texts; see site/support-coverage.ts), and when
- * two sections trim or reword one text in two ways (see cutErrors). The pages write the texts of the specification as
- * pageDisplays says.
+ * site/section-coverage.ts; a drawing or a model coverage names may be any page's), show a part their coverage leaves
+ * to the table of support, or use `support` where the page's module has no table of support (`hasTable` tells by the
+ * page's texts; see site/support-coverage.ts), and when two sections trim or reword one text in two ways (see
+ * cutErrors). The pages write the texts of the specification as pageDisplays says.
  */
 export function assertCoverage(
   pages: SitePage[],
@@ -191,9 +201,14 @@ export function assertCoverage(
       return [own, pageDrawings(page, models, texts[own], spec, shownAs(own))];
     }),
   );
+  const site = siteDrawings(Object.values(drawings));
+  // A document one page's coverage finishes is finished on each page that shows sections of it.
+  const finished = [...new Set(Object.values(coverages).flatMap((coverage) => coverage?.finished ?? []))];
+  const finishing = (own: PageTexts | undefined) =>
+    own?.coverage ? { ...own, coverage: { ...own.coverage, finished } } : own;
   const errors = [
     ...pages.flatMap((page) =>
-      pageCoverageErrors(page, texts[pageTexts(page)], models, spec, shownAs(pageTexts(page))),
+      pageCoverageErrors(page, finishing(texts[pageTexts(page)]), models, spec, shownAs(pageTexts(page)), site),
     ),
     ...finishedErrors(coverages, spec),
     ...cutErrors(coverages, spec),

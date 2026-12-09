@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
-import { parseMarkdown } from "./markdown.ts";
-import { documentStates, type SectionList, sectionLists, type StateMeaning, stateMeanings } from "./states.ts";
+import { itemText, parseMarkdown } from "./markdown.ts";
+import {
+  documentStates,
+  ownStateItem,
+  type SectionList,
+  sectionLists,
+  type StateMeaning,
+  stateMeanings,
+} from "./states.ts";
 
 const mermaid = (source: string) => ["```mermaid", source, "```", ""].join("\n");
 
@@ -86,6 +93,36 @@ describe("stateMeanings", () => {
 
     // THEN
     expect(result).toEqual(expected);
+  });
+});
+
+describe("ownStateItem", () => {
+  const markdown: string = [
+    "- 接続の状態",
+    "  - 生成直後 (`invalid`): 作ってから",
+    "  - 終了中 (`closing`) → 終了 (`closed`): 消える",
+    "- セッションの状態",
+    "  - 認証中 (`authenticating`): 認証している",
+    "  - 終了中 (`closing`): 閉じている",
+  ].join("\n");
+
+  it("finds the top-level item whose nested items name every state of the diagram and no other", () => {
+    // WHEN
+    const result = ownStateItem(parseMarkdown(markdown).children, ["authenticating", "closing"]);
+
+    // THEN
+    expect(result ? itemText(result) : undefined).toBe("セッションの状態");
+  });
+
+  it.each([
+    [["invalid"], "each item names a state the diagram does not have"],
+    [["authenticating", "closing", "ready"], "no item names every state of the diagram"],
+  ])("finds none for %j: %s", (states) => {
+    // WHEN
+    const result = ownStateItem(parseMarkdown(markdown).children, states);
+
+    // THEN
+    expect(result).toBeUndefined();
   });
 });
 

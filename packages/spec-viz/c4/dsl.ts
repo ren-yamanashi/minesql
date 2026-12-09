@@ -145,7 +145,7 @@ function printView(view: C4View, relations: C4Relation[]): string[] {
 // A faded element stays at the smallest size even when its title would need a larger one at the medium text size.
 function printInclude(entry: ViewInclude): string {
   const sized = entry.title === undefined ? undefined : titleSize(entry.title);
-  const size = entry.faded === undefined ? sized : "xsmall";
+  const size = entry.size ?? (entry.faded === undefined ? sized : "xsmall");
   const overrides = [
     // A view's own title of an element may break its line where the texts say (LikeC4 keeps the title's line breaks).
     ...(entry.title === undefined ? [] : [`title ${quote(entry.title, true)}`]),

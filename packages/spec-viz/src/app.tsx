@@ -3,11 +3,12 @@ import { type CSSProperties, useState } from "react";
 import texts from "virtual:ui-texts";
 import logo from "../../../assets/logo.svg";
 import { pageHeldDrawings } from "../site/compare.ts";
+import { pageTables } from "../site/opened-tables.ts";
 import { fill } from "../site/ui-texts.ts";
 import { Claims } from "./claims/claims.tsx";
 import { ChosenDiagram } from "./compare/chosen-diagram.tsx";
 import { PageDiagramsContext } from "./compare/page-diagrams.tsx";
-import { Diagram } from "./diagram/diagram.tsx";
+import { DiagramCard } from "./diagram/diagram-card.tsx";
 import { MoreDiagrams } from "./diagram/more-diagrams.tsx";
 import { pageDrawings } from "./flow/group-drawings.tsx";
 import { ProcessFlows } from "./flow/process-flows.tsx";
@@ -23,7 +24,6 @@ import { Sidebar, sidebarId } from "./sidebar.tsx";
 import { SupportTables } from "./support/support-tables.tsx";
 import { changePage } from "./transition/zoom.ts";
 import { DrawerToggle } from "./ui/drawer.tsx";
-import { Figure } from "./ui/figure.tsx";
 import { PageLink, SkipLink } from "./ui/frame.tsx";
 import { Tooltip } from "./ui/tooltip.tsx";
 import { type ChangePath, usePath } from "./use-path.ts";
@@ -55,7 +55,7 @@ export function App() {
   };
   const accent = { "--accent": page.color ?? "var(--overview-accent)" } as CSSProperties;
   const name = fill(texts.chrome.diagram, { title: page.title });
-  const tables = (page.layouts ?? []).flatMap((group) => group.tables);
+  const tables = pageTables(page);
   const held = {
     held: new Set(pageHeldDrawings(page)),
     drawings: pageDrawings([...(page.mainFlow ? [page.mainFlow.group] : []), ...(page.flows ?? [])], tables),
@@ -122,15 +122,14 @@ export function App() {
             </PageDiagramsContext>
           )}
           {!relationShown && !page.chooser && !page.withoutDiagram && (
-            <Figure className="diagram-card" name={name}>
-              <Diagram
-                viewId={page.viewId}
-                name={name}
-                onOpen={open}
-                onOpenRelation={openRelation}
-                relations={relations}
-              />
-            </Figure>
+            <DiagramCard
+              fitted={page.elementView}
+              viewId={page.viewId}
+              name={name}
+              onOpen={open}
+              onOpenRelation={openRelation}
+              relations={relations}
+            />
           )}
           {(page.moreDiagrams || page.classes) && (
             <MoreDiagrams
@@ -146,11 +145,11 @@ export function App() {
                 <ProcessFlows
                   groups={page.flows ?? []}
                   main={page.mainFlow}
-                  layouts={page.layouts ?? []}
+                  tables={tables}
                   links={page.childLinks ?? []}
                   navigate={navigate}
                   held={held}
-                  heading={page.across ? { heading: texts.flows.across } : undefined}
+                  heading={page.across ? { heading: texts.flows.across } : page.bytes ? texts.layouts : undefined}
                 />
               </PageDiagramsContext>
             </JoinProvider>

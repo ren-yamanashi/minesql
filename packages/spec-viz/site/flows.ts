@@ -13,7 +13,7 @@ import type { PageProse } from "./prose.ts";
 import type { PageSpecTables } from "./spec-tables.ts";
 import type { PageRanges } from "./ranges.ts";
 import type { PageScenarios } from "./scenarios.ts";
-import { groupSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
+import { groupSequences, openingSections, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
 import { groupStates, type PageStateDiagram, stateTextErrors } from "./states.ts";
 import type { PageSyntax } from "./syntax.ts";
 import type { PageTimeline } from "./timelines.ts";
@@ -84,8 +84,10 @@ export function generatedFlowTitles(groups: FlowGroup[]): Record<string, string>
 /**
  * The page's flowcharts and sequence diagrams with the titles of the page's texts (`titles` and `sequenceTitles`), and
  * its state diagrams laid out as `stateTexts` says, without the groups that have none to draw. The envelopes of the
- * sequence diagrams open the byte tables of `tableGroups`, matched by the titles the specification gives them. Throws,
- * listing every mismatch, when the texts lack a diagram of the specification or have one it does not have.
+ * sequence diagrams open the byte tables of `tableGroups`, matched by the titles the specification gives them, and the
+ * messages `opens` names open the tables it says. Throws, listing every mismatch, when the texts lack a diagram of the
+ * specification or have one it does not have, and when `opens` names a message the page's diagrams do not have.
+ * `drawnLists` are the lists of the sections state diagrams of models/ draw (see stateTextErrors).
  */
 export function pageFlows(
   groups: FlowGroup[],
@@ -94,30 +96,63 @@ export function pageFlows(
   sequenceTitles?: Record<string, string>,
   tableGroups: TableGroup[] = [],
   stateTexts?: Record<string, StateTexts>,
+  drawnLists: ReadonlySet<string> = new Set(),
+  opens: Record<string, Record<string, string>> = {},
 ): PageFlowGroup[] {
   const ids = groups.flatMap((group) => group.flows.map((flow) => flow.id));
   const specified = [...ids, ...groups.flatMap((group) => group.unread.map((flow) => flow.id))];
   const written = Object.keys(titles ?? {});
+  const tables = tableGroups.flatMap((group) => group.tables);
+  const opened = groups.map((group) => openedSequences(group, sequenceTitles, tables, opens));
   const errors = [
     ...ids.filter((id) => !written.includes(id)).map((id) => `${where} flows: no title for ${id}`),
     ...written.filter((id) => !specified.includes(id)).map((id) => `${where} flows: ${id} is not in the specification`),
     ...sequenceTitleErrors(groups, sequenceTitles, where),
-    ...stateTextErrors(groups, stateTexts, where),
+    ...stateTextErrors(groups, stateTexts, where, drawnLists),
+    ...Object.keys(opens)
+      .filter((id) => !groups.some((group) => group.sequences.some((sequence) => sequence.id === id)))
+      .map((id) => `${where} opens: ${id} is not a sequence diagram of the page`),
+    ...opened.flatMap((found) => found.unmatched.map((error) => `${where} opens ${error}`)),
   ];
   if (errors.length > 0) throw new Error(`the texts do not match the specification:\n${errors.join("\n")}`);
-  const tables = tableGroups.flatMap((group) => group.tables);
   return groups
-    .filter((group) => group.flows.length > 0 || group.sequences.length > 0 || group.states.length > 0)
-    .map((group) => {
-      const sequences = groupSequences(group, sequenceTitles, tables);
+    .flatMap((group, index) => {
+      const drawn = group.flows.length > 0 || group.sequences.length > 0 || group.states.length > 0;
+      return drawn ? [{ group, sequences: opened[index]?.sequences ?? [] }] : [];
+    })
+    .map(({ group, sequences }) => {
       const states = groupStates(group, stateTexts);
       return {
         ...(group.part === undefined ? {} : { part: group.part }),
-        flows: group.flows.map(({ heading: _heading, ...flow }) => ({ ...flow, title: titles?.[flow.id] ?? "" })),
+        flows: group.flows.map(({ heading: _heading, section: _section, ...flow }) => ({
+          ...flow,
+          title: titles?.[flow.id] ?? "",
+        })),
         ...(sequences.length > 0 ? { sequences } : {}),
         ...(states.length > 0 ? { states } : {}),
       };
     });
+}
+
+/**
+ * The group's sequence diagrams as groupSequences makes them, with the messages `opens` names (keyed by the diagram's
+ * id) opening the tables it says, and the messages it names that a diagram does not have.
+ */
+function openedSequences(
+  group: FlowGroup,
+  titles: Record<string, string> | undefined,
+  tables: TableGroup["tables"],
+  opens: Record<string, Record<string, string>>,
+): { sequences: PageSequence[]; unmatched: string[] } {
+  const unmatched: string[] = [];
+  const sequences = groupSequences(group, titles, tables).map((sequence) => {
+    const named = opens[sequence.id];
+    if (!named) return sequence;
+    const opening = openingSections(sequence, named);
+    unmatched.push(...opening.unmatched.map((name) => `${sequence.id}: no message is ${name}`));
+    return opening.sequence;
+  });
+  return { sequences, unmatched };
 }
 
 /** The diagram of the page's 処理の流れ drawn first under its heading, before the others under theirs. */
