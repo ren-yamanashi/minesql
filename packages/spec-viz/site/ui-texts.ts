@@ -25,6 +25,7 @@ const keys = {
     "close",
     "failed",
     "restart",
+    "opensPage",
   ],
   states: [
     "diagram",

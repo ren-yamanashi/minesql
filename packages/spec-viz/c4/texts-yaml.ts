@@ -1,6 +1,7 @@
 import { parse, stringify } from "yaml";
 import type { MainFlowTexts, PageTexts, TableTexts } from "./texts.ts";
 import { coverageTexts } from "./texts-yaml-coverage.ts";
+import { additionTexts, liftTexts } from "./texts-yaml-diagrams.ts";
 import { choiceTexts, classTexts, intervalTexts, wordLists } from "./texts-yaml-drawings.ts";
 import { badgeTexts, bandTexts, childTexts, compareTexts, formulaTexts, matrixTexts } from "./texts-yaml-parts.ts";
 import { treeTexts } from "./texts-yaml-trees.ts";
@@ -42,6 +43,9 @@ const keys = [
   "prose",
   "syntax",
   "opens",
+  "additions",
+  "lifts",
+  "openedBy",
 ];
 
 /**
@@ -88,9 +92,12 @@ export function parseTexts(yaml: string, where: string): PageTexts {
 
 function drawingParts(document: Record<string, unknown>, where: string): Partial<PageTexts> {
   const { children, badges, compare, matrices, bands, formulas, tables, prose, syntax } = document;
-  const { notesFrom, breaks, timelines, opens } = document;
+  const { notesFrom, breaks, timelines, opens, additions, lifts, openedBy } = document;
   return {
     ...(opens === undefined ? {} : { opens: textMappings(opens, `${where} opens`) }),
+    ...(additions === undefined ? {} : { additions: additionTexts(additions, `${where} additions`) }),
+    ...(lifts === undefined ? {} : { lifts: liftTexts(lifts, `${where} lifts`) }),
+    ...(openedBy === undefined ? {} : { openedBy: textMapping(openedBy, `${where} openedBy`) }),
     ...(syntax === undefined ? {} : { syntax: textMapping(syntax, `${where} syntax`) }),
     ...(timelines === undefined ? {} : { timelines: textMapping(timelines, `${where} timelines`) }),
     ...(notesFrom === undefined ? {} : { notesFrom: wordLists(notesFrom, `${where} notesFrom`) }),

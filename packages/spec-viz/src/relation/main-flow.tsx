@@ -1,8 +1,14 @@
+import { use } from "react";
+import texts from "virtual:ui-texts";
 import type { RelationParts } from "../../site/relation-content.ts";
+import { allSteps } from "../../site/sequences.ts";
+import { fill } from "../../site/ui-texts.ts";
 import { SequencePlayer } from "../sequence/sequence-player.tsx";
 import type { Visit } from "../sequence/walk.ts";
 import { Button } from "../ui/button.tsx";
+import { PageLink } from "../ui/frame.tsx";
 import { StepItem } from "../ui/list.tsx";
+import { NavigateContext } from "../ui/navigate.ts";
 import { Section } from "../ui/section.tsx";
 import { SpecBlocks } from "./spec-blocks.tsx";
 import { InlineText } from "./spec-markdown.tsx";
@@ -12,7 +18,8 @@ type Flow = RelationParts["inside"]["flow"];
 /**
  * The main flow: its sequence diagram on a stage, and beside it the steps the notes of the stage begin, the one the
  * stage is in opened with what it says and the table of its subsection. The step that leads on to another stage has
- * the button that goes there. A step's heading moves the stage to the step.
+ * the button that goes there, and the step whose note opens a child page (see site/stages.ts) the link to that page. A
+ * step's heading moves the stage to the step.
  */
 export function MainFlow({ flow, onGo }: { flow: Flow; onGo: () => void }) {
   const { sequence } = flow;
@@ -62,10 +69,13 @@ interface StepsProps {
 }
 
 function Steps({ flow, current, onGo, onSeek }: StepsProps) {
+  const navigate = use(NavigateContext);
+  const notes = allSteps(flow.sequence?.nodes ?? []).flatMap((step) => (step.kind === "note" ? [step] : []));
   return (
     <ol className="flow-steps">
       {flow.steps.map((step) => {
         const now = step.heading === current;
+        const page = notes.find((note) => note.text.startsWith(step.heading))?.page;
         return (
           <StepItem key={step.heading} className={now ? "flow-step flow-step-current" : "flow-step"} current={now}>
             <Button kind="plain" className="flow-step-heading" onClick={() => onSeek(step.heading)}>
@@ -81,6 +91,13 @@ function Steps({ flow, current, onGo, onSeek }: StepsProps) {
                   <Button className="relation-go" onClick={onGo}>
                     {flow.next.go}
                   </Button>
+                )}
+                {page && navigate && (
+                  <p className="child-link">
+                    <PageLink path={page.path} navigate={navigate}>
+                      {fill(texts.chrome.child, { title: page.title })}
+                    </PageLink>
+                  </p>
                 )}
               </div>
             )}

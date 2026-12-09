@@ -14,6 +14,7 @@ import type { PageSpecTables } from "./spec-tables.ts";
 import type { PageRanges } from "./ranges.ts";
 import type { PageScenarios } from "./scenarios.ts";
 import { groupSequences, openingSections, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
+import type { StagePage } from "./stages.ts";
 import { groupStates, type PageStateDiagram, stateTextErrors } from "./states.ts";
 import type { PageSyntax } from "./syntax.ts";
 import type { PageTimeline } from "./timelines.ts";
@@ -29,6 +30,8 @@ export interface PageFlow {
   source: string;
   vertices: FlowStep[];
   arrows: FlowArrow[];
+  /** The child pages the boxes of the flowchart open, keyed by the box's id (see site/stages.ts). */
+  pages?: Record<string, StagePage>;
 }
 
 /**

@@ -46,6 +46,20 @@ describe("childTexts", () => {
     expect(result).toEqual(value);
   });
 
+  it("reads a child page the note of a sequence diagram opens, and one the box of a flowchart opens", () => {
+    // GIVEN
+    const value = {
+      auth: { sections: ["a.md#認証"], stage: { drawing: "a.md#全体像", note: "3. 認証" }, title: "認証" },
+      tls: { document: "tls.md", stage: { drawing: "m/flow.md", box: "T" }, title: "TLS" },
+    };
+
+    // WHEN
+    const result = childTexts(value, "w");
+
+    // THEN
+    expect(result).toEqual(value);
+  });
+
   it("throws for an unknown key", () => {
     // WHEN
     // THEN
@@ -59,6 +73,18 @@ describe("childTexts", () => {
     [{ document: "a.md", sections: ["a.md#b"], title: "a" }, "w x: give one of document, sections or tables"],
     [{ document: "a.md", element: "s.c", title: "a" }, "w x element: only with sections"],
     [{ tables: ["a.md#b"], element: "s.c", title: "a" }, "w x element: only with sections"],
+    [
+      { sections: ["a.md#b"], element: "s.c", stage: { drawing: "d", note: "n" }, title: "a" },
+      "w x: give either element or stage",
+    ],
+    [{ document: "a.md", stage: { drawing: "d" }, title: "a" }, "w x stage: give one of note or box"],
+    [
+      { document: "a.md", stage: { drawing: "d", note: "n", box: "b" }, title: "a" },
+      "w x stage: give one of note or box",
+    ],
+    [{ document: "a.md", stage: { note: "n" }, title: "a" }, "w x stage drawing: not a string"],
+    [{ document: "a.md", stage: { drawing: "d", note: "n", at: "x" }, title: "a" }, "w x stage: unknown keys at"],
+    [{ document: "a.md", stage: "d", title: "a" }, "w x stage: not a mapping"],
   ])("throws for %j", (child, message) => {
     // WHEN
     // THEN

@@ -152,6 +152,7 @@ function printInclude(entry: ViewInclude): string {
     ...(size ? [`size ${size}`] : []),
     ...(entry.faded === undefined ? [] : [`color ${entry.faded}`, "textSize xsmall"]),
     ...(entry.description === undefined ? [] : [`description ${markdown(entry.description)}`]),
+    ...(entry.navigateTo === undefined ? [] : [`navigateTo ${entry.navigateTo}`]),
   ];
   return overrides.length === 0 ? entry.fqn : `${entry.fqn} with { ${overrides.join(" ")} }`;
 }

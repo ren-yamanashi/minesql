@@ -7,6 +7,7 @@ import type {
   SequenceNode,
   SequenceNote,
 } from "../extract/sequence-diagram.ts";
+import type { StagePage } from "./stages.ts";
 
 /** A message as the stage plays it. */
 export interface PageMessage extends SequenceMessage {
@@ -20,7 +21,13 @@ export interface PageMessage extends SequenceMessage {
   badges?: { participant: string; badge: string }[];
 }
 
-export type PageStep = PageMessage | SequenceNote;
+/** A note as the stage plays it. */
+export interface PageSequenceNote extends SequenceNote {
+  /** The child page the stage the note begins opens (see site/stages.ts). */
+  page?: StagePage;
+}
+
+export type PageStep = PageMessage | PageSequenceNote;
 
 export interface PageBlock {
   kind: "block";

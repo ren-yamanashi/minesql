@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import type { PageFlow } from "../../site/flows.ts";
 import { announcement } from "../ui/announcement.ts";
 import { Figure } from "../ui/figure.tsx";
 import { flowchartText } from "../ui/flowchart-text.ts";
 import { scrollBehavior } from "../ui/motion.ts";
+import { NavigateContext } from "../ui/navigate.ts";
 import { PlayerBar } from "../ui/player-bar.tsx";
 import { Heading } from "../ui/section.tsx";
 import { TextAlternative } from "../ui/text-alternative.tsx";
 import { useLit } from "../join/join-context.tsx";
-import { markFlowchart, markJoined } from "./mermaid-svg.ts";
+import { type BoxPage, markBoxPages, markFlowchart, markJoined } from "./mermaid-svg.ts";
 import { useMermaid } from "./use-mermaid.ts";
 import { litBy, nextOptions, type Option, plainText, type Step } from "./walk.ts";
 import texts from "virtual:ui-texts";
@@ -32,6 +33,7 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
   const ended = path.length > 0 && options.length === 0;
 
   const joined = useLit(flow.id);
+  const navigate = use(NavigateContext);
   useEffect(() => {
     const svg = canvas.current?.querySelector("svg");
     if (drawn === 0 || !svg) return;
@@ -42,6 +44,7 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
       shown.map((option) => option.step),
     );
     markJoined(svg, joined);
+    if (flow.pages && navigate) markBoxPages(svg, boxPages(flow), navigate);
   });
 
   useEffect(() => {
@@ -122,7 +125,21 @@ export function FlowPlayer({ flow }: { flow: PageFlow }) {
           <div className="flow-canvas" ref={canvas} />
         </Figure>
       )}
+      {flow.pages && <p className="flow-opens-hint">{words.opensPage}</p>}
     </div>
+  );
+}
+
+/** The pages the boxes of the flowchart open, with the words that tell each box opens its page. */
+function boxPages(flow: PageFlow): Record<string, BoxPage> {
+  return Object.fromEntries(
+    Object.entries(flow.pages ?? {}).map(([vertex, { path, title }]) => {
+      const label = plainText(flow.vertices.find((one) => one.id === vertex)?.label ?? vertex);
+      return [
+        vertex,
+        { path, label: fill(texts.diagram.opensView, { label, title }), title: fill(texts.chrome.child, { title }) },
+      ];
+    }),
   );
 }
 

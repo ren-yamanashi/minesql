@@ -1,0 +1,22 @@
+/* A note that begins a stage with a child page, framed in the page's color like the link to it. */
+.stage-note-opens {
+  border-color: var(--accent-edge);
+}
+
+.stage-note-open {
+  display: block;
+  width: fit-content;
+  margin: 0.25rem auto 0;
+  padding: 0.0625rem 0.5rem;
+  border: 0.0625rem solid var(--accent-edge);
+  border-radius: 0.375rem;
+  background: var(--glass-strong);
+  color: var(--accent-text);
+  font-size: 0.71875rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.stage-note-open:hover {
+  background: var(--accent-tint-16);
+}

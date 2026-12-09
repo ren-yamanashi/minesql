@@ -25,6 +25,7 @@ import { SupportTables } from "./support/support-tables.tsx";
 import { changePage } from "./transition/zoom.ts";
 import { DrawerToggle } from "./ui/drawer.tsx";
 import { PageLink, SkipLink } from "./ui/frame.tsx";
+import { NavigateContext } from "./ui/navigate.ts";
 import { Tooltip } from "./ui/tooltip.tsx";
 import { type ChangePath, usePath } from "./use-path.ts";
 
@@ -96,75 +97,77 @@ export function App() {
       />
       <main className="page" style={accent}>
         <OpenOnPageContext value={openOnPage}>
-          <PageHead page={page} navigate={navigate} />
-          {page.purpose && <p className="page-purpose">{page.purpose}</p>}
-          {relationShown && (
-            <RelationPage
-              key={`${page.path} relation`}
-              relation={relationShown}
-              onOpenOverview={() => navigate("/")}
-              links={page.childLinks ?? []}
-              navigate={navigate}
-            />
-          )}
-          {page.chooser && (
-            <PageDiagramsContext value={diagrams}>
-              <ChosenDiagram
-                key={`${page.path} chooser`}
+          <NavigateContext value={navigate}>
+            <PageHead page={page} navigate={navigate} />
+            {page.purpose && <p className="page-purpose">{page.purpose}</p>}
+            {relationShown && (
+              <RelationPage
+                key={`${page.path} relation`}
+                relation={relationShown}
+                onOpenOverview={() => navigate("/")}
+                links={page.childLinks ?? []}
+                navigate={navigate}
+              />
+            )}
+            {page.chooser && (
+              <PageDiagramsContext value={diagrams}>
+                <ChosenDiagram
+                  key={`${page.path} chooser`}
+                  viewId={page.viewId}
+                  name={name}
+                  chooser={page.chooser}
+                  onOpen={open}
+                  onOpenRelation={openRelation}
+                  relations={relations}
+                  drawings={held.drawings}
+                />
+              </PageDiagramsContext>
+            )}
+            {!relationShown && !page.chooser && !page.withoutDiagram && (
+              <DiagramCard
+                fitted={page.elementView}
+                // The overview shows nothing but its diagram.
+                screen={page.path === "/"}
                 viewId={page.viewId}
                 name={name}
-                chooser={page.chooser}
                 onOpen={open}
                 onOpenRelation={openRelation}
                 relations={relations}
-                drawings={held.drawings}
               />
-            </PageDiagramsContext>
-          )}
-          {!relationShown && !page.chooser && !page.withoutDiagram && (
-            <DiagramCard
-              fitted={page.elementView}
-              // The overview shows nothing but its diagram.
-              screen={page.path === "/"}
-              viewId={page.viewId}
-              name={name}
-              onOpen={open}
-              onOpenRelation={openRelation}
-              relations={relations}
-            />
-          )}
-          {(page.moreDiagrams || page.classes) && (
-            <MoreDiagrams
-              diagrams={(page.moreDiagrams ?? []).filter((diagram) => !held.held.has(diagram.viewId))}
-              classes={(page.classes ?? []).filter((diagram) => !held.held.has(diagram.id))}
-              first={page.viewId}
-              onOpen={open}
-            />
-          )}
-          {(page.flows || page.mainFlow) && (
-            <JoinProvider key={`${page.path} flows`} joins={(page.flows ?? []).flatMap((group) => group.joins ?? [])}>
-              <PageDiagramsContext value={diagrams}>
-                <ProcessFlows
-                  groups={page.flows ?? []}
-                  main={page.mainFlow}
-                  tables={tables}
-                  links={page.childLinks ?? []}
-                  navigate={navigate}
-                  held={held}
-                  heading={page.across ? { heading: texts.flows.across } : page.bytes ? texts.layouts : undefined}
-                />
-              </PageDiagramsContext>
-            </JoinProvider>
-          )}
-          {page.layouts && <ByteLayouts groups={page.layouts} />}
-          <PageText path={page.path} />
-          {page.claims && (
-            <Claims key={`${page.path} claims`} lists={page.claims} path={page.path} navigate={navigate} />
-          )}
-          {page.referenceLinks && <ReferencePages links={page.referenceLinks} navigate={navigate} />}
-          {page.support && (
-            <SupportTables key={`${page.path} support`} support={page.support} path={page.path} navigate={navigate} />
-          )}
+            )}
+            {(page.moreDiagrams || page.classes) && (
+              <MoreDiagrams
+                diagrams={(page.moreDiagrams ?? []).filter((diagram) => !held.held.has(diagram.viewId))}
+                classes={(page.classes ?? []).filter((diagram) => !held.held.has(diagram.id))}
+                first={page.viewId}
+                onOpen={open}
+              />
+            )}
+            {(page.flows || page.mainFlow) && (
+              <JoinProvider key={`${page.path} flows`} joins={(page.flows ?? []).flatMap((group) => group.joins ?? [])}>
+                <PageDiagramsContext value={diagrams}>
+                  <ProcessFlows
+                    groups={page.flows ?? []}
+                    main={page.mainFlow}
+                    tables={tables}
+                    links={page.childLinks ?? []}
+                    navigate={navigate}
+                    held={held}
+                    heading={page.across ? { heading: texts.flows.across } : page.bytes ? texts.layouts : undefined}
+                  />
+                </PageDiagramsContext>
+              </JoinProvider>
+            )}
+            {page.layouts && <ByteLayouts groups={page.layouts} />}
+            <PageText path={page.path} />
+            {page.claims && (
+              <Claims key={`${page.path} claims`} lists={page.claims} path={page.path} navigate={navigate} />
+            )}
+            {page.referenceLinks && <ReferencePages links={page.referenceLinks} navigate={navigate} />}
+            {page.support && (
+              <SupportTables key={`${page.path} support`} support={page.support} path={page.path} navigate={navigate} />
+            )}
+          </NavigateContext>
         </OpenOnPageContext>
       </main>
       <Tooltip />

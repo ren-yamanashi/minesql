@@ -164,6 +164,40 @@ describe("parseTexts", () => {
     expect(result).toEqual({ elements: {}, relations: {}, trees: { "m/t.md": { title: "式の解決" } } });
   });
 
+  it("reads what the page adds to its diagram of the parts, the lines its views lift, and the boxes that open it", () => {
+    // GIVEN: input(string)
+    const yaml: string = [
+      "additions:",
+      "  elements:",
+      "    CH:",
+      "      name: コネクションハンドラー",
+      "      from: a.md#開始",
+      "  relations:",
+      "    - { source: CH, target: S, label: 開く, from: a.md#開始 }",
+      "lifts:",
+      "  storage:",
+      "    - server.prepare",
+      "    - server.session: ext_s2",
+      "openedBy:",
+      "  session: ext_cmd",
+    ].join("\n");
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual({
+      elements: {},
+      relations: {},
+      additions: {
+        elements: { CH: { name: "コネクションハンドラー", from: "a.md#開始" } },
+        relations: [{ source: "CH", target: "S", label: "開く", from: "a.md#開始" }],
+      },
+      lifts: { storage: { "server.prepare": "server.prepare", "server.session": "ext_s2" } },
+      openedBy: { session: "ext_cmd" },
+    });
+  });
+
   it("reads the titles of the models of scenarios as a mapping from their files to titles", () => {
     // GIVEN: input(string)
     const yaml: string = ["elements: {}", "relations: {}", "scenarios:", "  m/s.md: 入れ子"].join("\n");

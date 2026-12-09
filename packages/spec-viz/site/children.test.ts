@@ -334,6 +334,60 @@ describe("childPages of sections and of byte tables", () => {
     );
   });
 
+  it("makes a page of a document and a page of sections that a stage of a flow of the page above opens, without a drawing to link after", () => {
+    // GIVEN
+    const all = {
+      conn: page({
+        tls: { document: "tls.md", stage: { drawing: "002_conn/handler.md#流れ", note: "2." }, title: "TLS" },
+        session: {
+          sections: ["002_conn/handler.md#セッション"],
+          stage: { drawing: "conn/flow.md", box: "S" },
+          title: "セッション",
+        },
+      }),
+    };
+
+    // WHEN
+    const result = childPages([module], all, documents, headings);
+
+    // THEN
+    expect(result.map(({ id, stage, after }) => ({ id, stage, after }))).toEqual([
+      { id: "conn/session", stage: { drawing: "conn/flow.md", box: "S" }, after: undefined },
+      { id: "conn/tls", stage: { drawing: "002_conn/handler.md#流れ", note: "2." }, after: undefined },
+    ]);
+  });
+
+  it("rejects a stage with a drawing to link after, of a reference document, and of the page the element of a part opens", () => {
+    // GIVEN
+    const storage = {
+      ...module,
+      moreFlowcharts: [{ title: "バッファ", flowchart: {}, document: "002_conn/part/buffer.md", part: "バッファ" }],
+    } as unknown as ModuleSpec;
+    const stage = { drawing: "002_conn/handler.md#流れ", note: "2." };
+    const all = {
+      conn: page({
+        buffer: { document: "part/buffer.md", stage, title: "バッファ" },
+        spec: { document: "reference/auth_spec.md", stage, title: "詳細" },
+        tls: { document: "tls.md", stage, title: "TLS", after: "a" },
+        session: { sections: ["002_conn/handler.md#セッション"], stage, title: "セッション", after: "a" },
+      }),
+    };
+
+    // WHEN
+    const run = () => childPages([storage], all, documents, headings);
+
+    // THEN
+    expect(run).toThrow(
+      [
+        "the texts do not match the specification:",
+        "conn children buffer: the element of the part on the module's diagram opens the page, not a link from a stage",
+        "conn children spec: a reference document is linked to at the end of the page above, not from a stage",
+        "conn children tls: the stage of a flow of the page above opens the page, not a link after a drawing",
+        "conn children session: the stage of a flow of the page above opens the page, not a link after a drawing",
+      ].join("\n"),
+    );
+  });
+
   describe("of another module's document", () => {
     const acl = {
       slug: "acl",
