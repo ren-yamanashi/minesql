@@ -54,9 +54,9 @@ export function takenErrors(
 
 /**
  * The drawings the page's texts name by an id with a key other than a diagram's (`flows`, `sequences`, `states`) that
- * the page does not take (by the id, or by the id with the key after it), though their section is one another page
- * shows and the page draws from only by the drawings it takes (their `from`): the page would draw them as the page that
- * shows the section does.
+ * the page does not take (by the id, or by the id with the key after it), though their section (the section of the id,
+ * or the section a band places a byte table of another page in, its `in`) is one another page shows and the page draws
+ * from only by the drawings it takes (their `from`): the page would draw them as the page that shows the section does.
  */
 function untakenErrors(
   page: string,
@@ -67,12 +67,17 @@ function untakenErrors(
 ): string[] {
   const from = new Set(drawings.flatMap((drawing) => drawing.from));
   const ids = new Set(drawings.map((drawing) => drawing.id));
+  const placed = (key: string, id: string) => {
+    const band = key === "bands" ? texts?.bands?.[id] : undefined;
+    return band === undefined || typeof band === "string" ? [] : [band.in];
+  };
   return namedDrawings(texts)
     .filter(([key]) => !["flows", "sequences", "states"].includes(key))
     .flatMap(([key, named]) =>
       named.flatMap((id) => {
         if (ids.has(id) || ids.has(`${id} ${key}`)) return [];
-        const section = idSections(id).find((one) => from.has(one) && !scope.drawsFrom(one));
+        const sections = [...idSections(id), ...placed(key, id)];
+        const section = sections.find((one) => from.has(one) && !scope.drawsFrom(one));
         const source = section === undefined ? undefined : scopes.find((one) => one.owns(section));
         return source ? [`${page} ${key}: ${id} is drawn by ${source.id}, which the page does not take`] : [];
       }),
