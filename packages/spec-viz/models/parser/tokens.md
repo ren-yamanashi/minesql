@@ -2,6 +2,7 @@
 from:
   - 005_parser/sql_parser.md#担うこと
   - 005_parser/sql_parser.md#構成要素
+  - 005_parser/reference/sql_parser_spec.md#ステートメントの終端
 ---
 
 ```yaml
@@ -25,6 +26,4 @@ band:
     symbol: { name: 記号 }
   above:
     - "字句解析:"
-    - "構文解析:"
-    - 同義語
 ```

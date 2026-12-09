@@ -1,0 +1,512 @@
+purpose: 構文解析器は、字句解析器からトークンを 1 つずつ受け取り、文法規則に従って AST を組み立てる
+classes:
+  parser/syntax-parser.md:
+    title: 構文解析器が持つもの
+    elements:
+      Parser: server.session.parser.p
+    described: {}
+matrices:
+  parser/precedence.md:
+    title: 演算子の優先順位
+    groups: {}
+    values: {}
+    marks: {}
+flows:
+  parser/statement-end.md: ステートメントの終端と空の入力
+  parser/expression-levels.md: 式の 5 段の規則
+syntax:
+  parser/names.md: 修飾した名前
+  parser/expr.md: expr (論理演算)
+  parser/bool-pri.md: bool_pri (比較)
+  parser/predicate.md: predicate (IN / BETWEEN / LIKE など)
+  parser/bit-expr.md: bit_expr (算術・ビット演算)
+  parser/simple-expr.md: simple_expr (項)
+  parser/statement-entry.md: ステートメントの入口
+  parser/select.md: SELECT
+  parser/insert.md: INSERT
+  parser/update.md: UPDATE
+  parser/delete.md: DELETE
+  parser/create-table.md: CREATE TABLE
+  parser/alter-table.md: ALTER TABLE
+  parser/create-index.md: CREATE INDEX
+  parser/drop-index.md: DROP INDEX
+  parser/rename.md: RENAME TABLE
+  parser/analyze.md: ANALYZE TABLE
+  parser/create.md: CREATE SCHEMA と CREATE USER (create)
+  parser/drop-schema.md: DROP SCHEMA
+  parser/use.md: USE
+  parser/drop-table.md: DROP TABLE
+  parser/transaction.md: トランザクション制御
+  parser/account.md: アカウント管理ステートメント
+  parser/grant.md: GRANT / REVOKE
+  parser/kill.md: KILL
+bands:
+  parser/syntax-error-message.md: 構文エラーの文言
+scenarios:
+  parser/build-order.md: 親と子のノードができる順 (SELECT name FROM users)
+# The drawings whose first section is one of the lexical rules: the terms of an expression before the qualified names
+# and the end of a statement. This order cannot take them across to the rules of an expression.
+order:
+  005_parser/reference/sql_parser_spec.md#字句規則:
+    - parser/bool-pri.md
+    - parser/simple-expr.md
+    - parser/names.md
+    - parser/statement-end.md
+notes:
+  # How the syntax parser is made, below what it holds.
+  parser/syntax-parser.md:
+    - 構文解析器は文法ファイルから
+    - 文法の衝突は 0 を維持する
+  # How the grammar file is written and its conflicts, below the order of the operators it keeps.
+  parser/precedence.md:
+    - MySQL は式の演算子の優先順位と結合性を
+    - 宣言には実在のトークンのほかに
+    - MineSQL の文法ファイルにはこの宣言を
+    - MineSQL は `%expect` を書かず
+    - 外した宣言を除いたことで衝突が出た場合は
+    - goyacc は `%left`
+    - 空の選択肢は `%empty` の代わりに
+    - 衝突は生成時に標準出力へ
+  # The details of MySQL's grammar file stay shown here and below the other syntax diagrams: coverage has no way to
+  # count a part left out of a document whose other sections a page shows.
+  parser/statement-entry.md:
+    - 対象のステートメントは次の 18 種
+    - MySQL の `simple_statement`
+    - 写す単位は `sql_yacc.yy` の規則
+    - 採用した選択肢は、規則の名前と並びを変えずに写す
+    - 外した選択肢は書かないので
+    - 外す理由は次の 7 つのどれかで
+    - "A:"
+    - "B:"
+    - "C:"
+    - "D:"
+    - "E:"
+    - "F:"
+    - "G:"
+    - 「B」で外したものは
+    - 各ステートメントについて、写す規則の連なりと
+    - MySQL の開始規則 `start_entry` は
+    - MineSQL は `sql_statement` だけを開始規則にする
+    - "`sql_statement` は 3 つの選択肢"
+    - "`simple_statement_or_begin` が"
+    - MineSQL にはトランザクションの `BEGIN` しかないため
+  parser/select.md:
+    - MySQL がこの段数を持つのは
+    - MineSQL では `query_expression` に
+    - 規則の名前は MySQL と対応づけるために残す
+    - "WHERE 句:"
+  parser/insert.md:
+    - "`INSERT ... SET col = val, ...` は"
+    - MineSQL のパーサーも同じく
+  parser/update.md:
+    - MySQL は単一テーブルと複数テーブルの UPDATE を
+    - MineSQL は複数テーブルの UPDATE を実装しないため
+  parser/create-table.md:
+    - 外部キーについて
+    - MineSQL の外部キーの参照アクションは
+    - 参照されるカラムの並びの省略
+    - 複合外部キー
+  parser/alter-table.md:
+    - "`ALGORITHM` と `LOCK` の値は"
+    - 識別子は大文字小文字を区別せずに判定し
+    - それ以外の識別子は
+  parser/create-index.md:
+    - "`CREATE INDEX` は `ALTER TABLE"
+  parser/drop-index.md:
+    - "`DROP INDEX` は `ALTER TABLE"
+  parser/analyze.md:
+    - "`WITH n BUCKETS` の n は"
+    - "`UPDATE HISTOGRAM` と `DROP HISTOGRAM`"
+    - "`USING DATA` の文字列は"
+  parser/create.md:
+    - MySQL の `create` 規則は
+  parser/transaction.md:
+    - MySQL の `begin_stmt` と
+    - MineSQL では他のステートメントと同じく
+  parser/account.md:
+    - 採る形は `CREATE USER
+  parser/grant.md:
+    - 採る形は `GRANT
+    - "`user_list` と `user` は"
+  parser/kill.md:
+    - "`expr` は MySQL と同じく"
+  # What a syntax error is made of and where it points, with the line of the parts and of the means of implementation.
+  parser/syntax-error-message.md:
+    - 文法に合わない入力には
+    - 構文エラーの文言は
+    - エラー位置は、構文解析器が
+    - 入力の終わりでエラーになった場合
+    - goyacc の生成コードは
+    - 期待していたトークンの列挙
+  parser/build-order.md:
+    - 構文解析器は、文法規則が当てはまるたびに
+    - "子が揃ってから親を作る:"
+coverage:
+  sections:
+    005_parser/reference/sql_parser_spec.md#構文の範囲:
+      models:
+        - parser/statement-entry.md
+      # The syntax diagram of the entry draws the statements.
+      read:
+        - SELECT / INSERT / UPDATE / DELETE
+        - CREATE TABLE / ALTER TABLE / DROP TABLE
+        - CREATE INDEX / DROP INDEX
+        - RENAME TABLE
+        - トランザクション制御
+        - アカウント管理ステートメント
+        - GRANT / REVOKE
+        - KILL
+        - ANALYZE TABLE
+      support:
+        - 次の 4 つは
+        - SELECT の `ORDER BY`
+        - インデックスの順序で満たすか
+        - SELECT の `LIMIT`
+        - "`START TRANSACTION WITH CONSISTENT SNAPSHOT`"
+        - "`SELECT ... FOR UPDATE`"
+      # The links to the source: notes drop their targets.
+      later:
+        - "参照:"
+        - simple_statement
+        - select_stmt の選択肢
+        - create_table_stmt
+        - commit、rollback
+        - create の CREATE USER の選択肢
+        - analyze_table_stmt
+        - create_index_stmt
+    005_parser/reference/sql_parser_spec.md#演算子の優先順位:
+      models:
+        - parser/precedence.md
+      support:
+        - MySQL は `%expect 59` で
+        - 005_parser/reference/sql_parser_spec.md#演算子の優先順位
+      later:
+        - "参照: @1"
+        - 優先順位の宣言
+        - KEYWORD_USED_AS_IDENT の説明
+        - CONDITIONLESS_JOIN の説明
+        - PREFER_PARENTHESES の説明
+        - EMPTY_FROM_CLAUSE と INTO の説明
+        - "参照: @2"
+        - "%expect"
+        - "参照: @3"
+        - goyacc の指示子の表
+        - goyacc の衝突の報告
+    005_parser/reference/sql_parser_spec.md#式の規則:
+      models:
+        - parser/expression-levels.md
+      read:
+        - MySQL の式は `expr` (論理演算)
+    005_parser/reference/sql_parser_spec.md#expr:
+      models:
+        - parser/expr.md
+      support:
+        - 005_parser/reference/sql_parser_spec.md#expr
+      later:
+        - "参照:"
+        - expr
+        - or、and、not
+    005_parser/reference/sql_parser_spec.md#bool_pri:
+      models:
+        - parser/bool-pri.md
+      support:
+        - 005_parser/reference/sql_parser_spec.md#bool_pri
+      later:
+        - "参照:"
+        - bool_pri
+        - comp_op、all_or_any
+    005_parser/reference/sql_parser_spec.md#predicate:
+      models:
+        - parser/predicate.md
+      support:
+        - 005_parser/reference/sql_parser_spec.md#predicate
+      later:
+        - "参照:"
+        - predicate
+        - expr_list
+    005_parser/reference/sql_parser_spec.md#bit_expr:
+      models:
+        - parser/bit-expr.md
+      support:
+        - 005_parser/reference/sql_parser_spec.md#bit_expr
+      later:
+        - "参照:"
+        - bit_expr
+    005_parser/reference/sql_parser_spec.md#simple_expr:
+      models:
+        - parser/simple-expr.md
+      support:
+        - 005_parser/reference/sql_parser_spec.md#simple_expr
+      later:
+        - "参照:"
+        - simple_expr
+        - simple_ident、simple_ident_q
+        - literal_or_null、literal
+        - opt_expr、when_list
+    005_parser/reference/sql_parser_spec.md#ステートメントごとの規則:
+      models:
+        - parser/statement-entry.md
+    005_parser/reference/sql_parser_spec.md#ステートメントの入口:
+      models:
+        - parser/statement-entry.md
+      support:
+        - ただし `;` の後ろで次のステートメントの解析を
+      later:
+        - "参照:"
+        - start_entry
+        - sql_statement
+        - simple_statement_or_begin
+    005_parser/reference/sql_parser_spec.md#SELECT:
+      models:
+        - parser/select.md
+      # The syntax diagrams show the rules in a row; the tables of support tell the clauses each table adopts or leaves out.
+      read:
+        - "規則の連なり:"
+      support:
+        - select list
+        - FROM 句とテーブル参照
+        - ORDER BY 句と LIMIT 句
+        - ロック読み取り
+        - 外した句と選択肢の一覧
+        - 005_parser/reference/sql_parser_spec.md#SELECT
+        - 005_parser/reference/sql_parser_spec.md#SELECT 2
+        - 005_parser/reference/sql_parser_spec.md#SELECT 3
+        - 005_parser/reference/sql_parser_spec.md#SELECT 4
+        - 005_parser/reference/sql_parser_spec.md#SELECT 5
+        - 005_parser/reference/sql_parser_spec.md#SELECT 6
+    005_parser/reference/sql_parser_spec.md#INSERT:
+      models:
+        - parser/insert.md
+      support:
+        - 外した句と選択肢の一覧
+        - 005_parser/reference/sql_parser_spec.md#INSERT
+        - 005_parser/reference/sql_parser_spec.md#INSERT 2
+    005_parser/reference/sql_parser_spec.md#UPDATE:
+      models:
+        - parser/update.md
+      support:
+        - 外した句と選択肢の一覧
+        - 005_parser/reference/sql_parser_spec.md#UPDATE
+        - 005_parser/reference/sql_parser_spec.md#UPDATE 2
+    005_parser/reference/sql_parser_spec.md#DELETE:
+      models:
+        - parser/delete.md
+      support:
+        - 外した句と選択肢の一覧
+        - 005_parser/reference/sql_parser_spec.md#DELETE
+        - 005_parser/reference/sql_parser_spec.md#DELETE 2
+    005_parser/reference/sql_parser_spec.md#CREATE TABLE:
+      models:
+        - parser/create-table.md
+      support:
+        - カラム定義
+        - カラム定義で外した属性の一覧
+        - カラム定義内の `REFERENCES` について
+        - MySQL の文法はカラム定義の末尾に
+        - MySQL のマニュアルも
+        - MineSQL では構文エラーにする
+        - テーブル制約 (インデックスと外部キー)
+        - "`NO ACTION` を `RESTRICT` と並べて"
+        - "`SET DEFAULT` を外すのは"
+        - "`MATCH FULL | PARTIAL | SIMPLE` を外すのは"
+        - マニュアルは
+        - インデックス定義で外した構文の一覧
+        - テーブルオプションと後続の句で外したものの一覧
+        - 005_parser/reference/sql_parser_spec.md#CREATE TABLE
+        - 005_parser/reference/sql_parser_spec.md#CREATE TABLE 2
+        - 005_parser/reference/sql_parser_spec.md#CREATE TABLE 3
+        - 005_parser/reference/sql_parser_spec.md#CREATE TABLE 4
+        - 005_parser/reference/sql_parser_spec.md#CREATE TABLE 5
+        - 005_parser/reference/sql_parser_spec.md#CREATE TABLE 6
+      trim:
+        - 参照されるカラムの並びの省略
+      later:
+        - "参照: @1"
+        - opt_references
+        - CREATE TABLE Statement
+        - "参照: @2"
+        - FOREIGN KEY Constraints
+        - dd_table.cc での MATCH の保存
+        - dict0dd.cc での参照アクションの読み取り
+    005_parser/reference/sql_parser_spec.md#ALTER TABLE:
+      models:
+        - parser/alter-table.md
+      support:
+        - "`alter_list_item` の選択肢"
+        - 外した句と選択肢の一覧
+        - 005_parser/reference/sql_parser_spec.md#ALTER TABLE
+        - 005_parser/reference/sql_parser_spec.md#ALTER TABLE 2
+        - 005_parser/reference/sql_parser_spec.md#ALTER TABLE 3
+      trim:
+        - それ以外の識別子は
+    005_parser/reference/sql_parser_spec.md#CREATE INDEX:
+      models:
+        - parser/create-index.md
+      support:
+        - 005_parser/reference/sql_parser_spec.md#CREATE INDEX
+    005_parser/reference/sql_parser_spec.md#DROP INDEX:
+      models:
+        - parser/drop-index.md
+      support:
+        - 005_parser/reference/sql_parser_spec.md#DROP INDEX
+    005_parser/reference/sql_parser_spec.md#RENAME TABLE:
+      models:
+        - parser/rename.md
+        - parser/rename-table.md
+      # The notes of the scenario of RENAME TABLE, on the page of the SQL command, show how it runs.
+      read:
+        - "`RENAME TABLE` は `ALTER TABLE` の処理を通さず"
+        - 並べた組を前から順に名前を変え
+        - 途中で失敗したら
+        - "例: `RENAME TABLE a TO tmp"
+        - "`CREATE INDEX` / `DROP INDEX` は `ALTER TABLE` の処理で実行する"
+      support:
+        - 005_parser/reference/sql_parser_spec.md#RENAME TABLE
+    005_parser/reference/sql_parser_spec.md#ANALYZE TABLE:
+      models:
+        - parser/analyze.md
+      support:
+        - 外した句と選択肢の一覧
+        - 005_parser/reference/sql_parser_spec.md#ANALYZE TABLE
+        - 005_parser/reference/sql_parser_spec.md#ANALYZE TABLE 2
+      trim:
+        - "`WITH n BUCKETS` の n は"
+      later:
+        - "参照:"
+        - opt_histogram_num_buckets の範囲の検査
+        - テーブルが 2 つ以上ならエラーの行を返す
+    005_parser/reference/sql_parser_spec.md#CREATE SCHEMA:
+      models:
+        - parser/create.md
+      support:
+        - 外した句と選択肢の一覧
+        - 005_parser/reference/sql_parser_spec.md#CREATE SCHEMA
+        - 005_parser/reference/sql_parser_spec.md#CREATE SCHEMA 2
+    005_parser/reference/sql_parser_spec.md#DROP SCHEMA:
+      models:
+        - parser/drop-schema.md
+      support:
+        - 005_parser/reference/sql_parser_spec.md#DROP SCHEMA
+    005_parser/reference/sql_parser_spec.md#USE:
+      models:
+        - parser/use.md
+      support:
+        - MySQL の `use` 規則のアクションは
+        - MySQL の X Plugin は `USE` の後に
+        - "`plugin/x/src` を"
+        - 005_parser/reference/sql_parser_spec.md#USE
+    005_parser/reference/sql_parser_spec.md#DROP TABLE:
+      models:
+        - parser/drop-table.md
+      support:
+        - 005_parser/reference/sql_parser_spec.md#DROP TABLE
+      later:
+        - "参照:"
+        - opt_restrict
+    005_parser/reference/sql_parser_spec.md#トランザクション制御:
+      models:
+        - parser/transaction.md
+      support:
+        - 外した句と選択肢の一覧
+        - 005_parser/reference/sql_parser_spec.md#トランザクション制御
+        - 005_parser/reference/sql_parser_spec.md#トランザクション制御 2
+    005_parser/reference/sql_parser_spec.md#アカウント管理ステートメント (CREATE USER / ALTER USER / DROP USER):
+      models:
+        - parser/account.md
+        - parser/create.md
+      support:
+        - 外した規則
+        - 005_parser/reference/sql_parser_spec.md#アカウント管理ステートメント (CREATE USER / ALTER USER / DROP USER)
+      later:
+        - "参照:"
+        - simple_statement の alter_user_stmt
+        - TEXT_STRING_password
+    005_parser/reference/sql_parser_spec.md#GRANT / REVOKE:
+      models:
+        - parser/grant.md
+      support:
+        - 外した規則
+        - 005_parser/reference/sql_parser_spec.md#GRANT / REVOKE
+      later:
+        - "参照:"
+        - simple_statement の grant
+    005_parser/reference/sql_parser_spec.md#KILL:
+      models:
+        - parser/kill.md
+      support:
+        - 005_parser/reference/sql_parser_spec.md#KILL
+      later:
+        - "参照:"
+        - simple_statement の kill の選択肢
+      reword:
+        "`expr` は MySQL と同じく":
+          - MySQL と同じく
+    005_parser/reference/sql_parser_spec.md#ステートメントの終端:
+      models:
+        - parser/statement-entry.md
+        - parser/statement-end.md
+        - parser/tokens.md
+      # The flowchart of the end of a statement shows the input it takes, and the notes of the tokens on the page of the
+      # lexer the token at the end of the input.
+      read:
+        - 1 回の解析で受け取るのは 1 つのステートメントで
+        - "`;` の後ろに別のステートメントが続いていれば"
+        - 入力の終わりは字句解析器が
+        - 空の入力
+        - 空白だけの入力は
+        - コメントだけの入力は
+      support:
+        - MySQL では `;` の後ろに続きを許すかを
+        - X Plugin はこの capability を持たないため
+      later:
+        - "参照: @1"
+        - sql_statement 規則
+        - X Plugin が名乗るクライアントの capability
+        - Protocol_callback::has_client_capability
+        - "参照: @2"
+        - MY_LEX_EOL
+        - "参照: @3"
+        - sql_statement の END_OF_INPUT の選択肢
+    005_parser/reference/sql_parser_spec.md#構文エラー:
+      models:
+        - parser/syntax-error-message.md
+        - parser/lexical-errors.md
+        - parser/statement-end.md
+        - parser/lexer.md
+        - parser/errors.md
+      # The band shows the parts of the message, the drawing of links on the page of the lexer the tokens the lexical
+      # errors become, the flowchart of the end of a statement the empty input, the class diagram of the lexer the
+      # position it keeps, and the flowchart of the errors on the page of the SQL parser the errors of the session.
+      read:
+        - 形式は MySQL の `ER_PARSE_ERROR`
+        - 文言は `%s near
+        - "`near` の中身は"
+        - 行番号はエラー位置より前にある
+        - 閉じていない文字列は
+        - 閉じていないバッククォートと
+        - 空の入力は `ER_EMPTY_QUERY`
+        - そのため MineSQL の字句解析器は
+        - 字句の誤りも同じ構文エラーとして報告する
+        - MineSQL も字句解析器ではエラーを起こさず
+        - 構文エラーの深刻度は
+        - 名前の妥当性 (長さ
+      support:
+        - Bison は生成したパーサーから
+        - MySQL では、どれも構文解析器に渡って
+      later:
+        - "参照: @1"
+        - ER_PARSE_ERROR
+        - ER_SYNTAX_ERROR
+        - THD::vsyntax_error_at
+        - Lex_input_stream::get_lineno
+        - "参照: @2"
+        - my_sql_parser_error
+        - THD::syntax_error_at
+        - goyacc の yyLexer インターフェース
+        - "参照: @3"
+        - 閉じていない文字列 (get_text
+        - 閉じていないバッククォート
+        - 閉じていないコメント
+        - "参照: @4"
+        - ER_EMPTY_QUERY
+        - sql_statement での判定
