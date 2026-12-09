@@ -66,6 +66,12 @@
   backdrop-filter: var(--blur);
 }
 
+/* The only content of its page: the card takes the whole width and the rest of the screen's height. */
+.diagram-card.screen {
+  max-width: none;
+  height: var(--screen-card-height);
+}
+
 /* A diagram of a few elements: the card is as tall as the diagram (--fitted-height, once the card's width is known). */
 .diagram-card.fitted {
   height: min(var(--diagram-card-height), var(--fitted-height, var(--diagram-card-height)));
