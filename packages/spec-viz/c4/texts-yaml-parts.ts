@@ -39,8 +39,11 @@ export interface CompareTexts {
   element?: string;
 }
 
-/** The titles of the columns of a section that does not give its own. */
-export const defaultColumns: [string, string] = ["MySQL での仕様", "MineSQL 特有の仕様"];
+/**
+ * The titles of the columns of a section that does not give its own, as the page writes the items `MySQL での仕様` and
+ * `MineSQL 特有の仕様` of the specification (see site/display-words.ts).
+ */
+export const defaultColumns: [string, string] = ["MySQL の仕様", "MineSQL の仕様"];
 
 /**
  * A table of models/ drawn as a matrix (see site/matrices.ts): the columns of its cells under the groups they are in,

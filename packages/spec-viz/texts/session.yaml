@@ -103,8 +103,8 @@ choices:
 compare:
   004_session/internal_session.md#実行コンテキスト:
     columns:
-      - MySQL での仕様 (実行コンテキスト)
-      - MineSQL 特有の仕様 (実行コンテキスト)
+      - MySQL の仕様 (実行コンテキスト)
+      - MineSQL の仕様 (実行コンテキスト)
     rows:
       - left:
           - item: 接続ごとに 1 つあり
@@ -114,16 +114,16 @@ compare:
           - item: "取得したメタデータロック:"
   004_session/internal_session.md#SQL コマンドのプリペアと実行:
     columns:
-      - MySQL での仕様 (ANALYZE TABLE の実行)
-      - MineSQL 特有の仕様 (ANALYZE TABLE の実行)
+      - MySQL の仕様 (ANALYZE TABLE の実行)
+      - MineSQL の仕様 (ANALYZE TABLE の実行)
     rows:
       - right:
           - item: 手順 1 で確かめるスキーマは
           - item: プリペアがテーブルを開くたびに
   004_session/internal_session.md#診断領域 (Diagnostics Area):
     columns:
-      - MySQL での仕様 (診断領域)
-      - MineSQL 特有の仕様 (診断領域)
+      - MySQL の仕様 (診断領域)
+      - MineSQL の仕様 (診断領域)
     rows:
       - left:
           - item: エラーが 1 つ起きた時点で
@@ -133,8 +133,8 @@ compare:
           - item: 警告を SQL から読む手段は持たず
   004_session/internal_session.md#セッションのリセット:
     columns:
-      - MySQL での仕様 (セッションのリセット)
-      - MineSQL 特有の仕様 (セッションのリセット)
+      - MySQL の仕様 (セッションのリセット)
+      - MineSQL の仕様 (セッションのリセット)
     rows:
       - left:
           - item: X Plugin は `Session.Reset`

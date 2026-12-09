@@ -20,10 +20,12 @@ export interface PageDrawings {
   /** The sections the page shows as claims of the logical model with their sources. */
   claims?: Set<string>;
   /**
-   * The texts of the parts of the specification the page shows as they are written (notes, descriptions, limits), each
-   * with the way it is shown (`notes`, `intervals`).
+   * The texts of the parts of the specification the page shows as text (notes, descriptions, limits), as the page
+   * writes them (see `shownAs`), each with the way it is shown (`notes`, `intervals`).
    */
   texts: Map<string, string>;
+  /** How the page writes a text of the specification (see site/display-words.ts); as it is when left out. */
+  shownAs?: (text: string) => string;
 }
 
 /** The section of the specification with the id; undefined when it is no section or a heading only. */

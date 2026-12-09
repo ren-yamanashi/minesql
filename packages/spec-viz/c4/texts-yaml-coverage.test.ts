@@ -7,7 +7,7 @@ describe("coverageTexts", () => {
     const value = {
       finished: ["m/a.md"],
       sections: {
-        "m/a.md#構成": { drawn: ["m"], models: ["m/x.md"], read: ["a"], later: ["b"], support: ["c"] },
+        "m/a.md#構成": { drawn: ["m"], models: ["m/x.md"], read: ["a"], later: ["b"], support: ["c"], trim: ["d"] },
         "m/a.md#責務": { by: ["m/a.md#構成"] },
         "m/a.md#参考資料": { references: true },
         "m/a.md#論理モデルの主張とソースの対応": { claims: true },
@@ -56,9 +56,20 @@ describe("coverageTexts", () => {
     );
   });
 
-  it("throws for an empty list of drawings, models, sections, read parts, parts left for later or parts of support", () => {
+  it("throws for trim as anything but a list, and with later: true", () => {
+    // WHEN
+    // THEN
+    expect(() => coverageTexts({ sections: { a: { drawn: ["x"], trim: true } } }, "w")).toThrow(
+      "w sections a trim: not a list",
+    );
+    expect(() => coverageTexts({ sections: { a: { later: true, trim: ["x"] } } }, "w")).toThrow(
+      "w sections a: later: true stands alone",
+    );
+  });
+
+  it("throws for an empty list of drawings, models, sections, read parts, parts left for later, of support or trimmed", () => {
     // GIVEN
-    const keys = ["drawn", "models", "by", "read", "later", "support"];
+    const keys = ["drawn", "models", "by", "read", "later", "support", "trim"];
 
     // WHEN
     const thrown = keys.map((key) => () => coverageTexts({ sections: { a: { references: true, [key]: [] } } }, "w"));

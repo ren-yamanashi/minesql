@@ -104,6 +104,21 @@ describe("supportShownErrors", () => {
     expect(result).toEqual([]);
   });
 
+  it("finds a part of support a page shows as a text as the page writes the part", () => {
+    // GIVEN
+    const other: PageDrawings = {
+      ...drawings,
+      texts: new Map([["b: Y", "notes"]]),
+      shownAs: (text) => text.replace("y", "Y"),
+    };
+
+    // WHEN
+    const result = supportShownErrors(supportedParts(pages, spec), { n: other });
+
+    // THEN
+    expect(result).toEqual(["m coverage m/a.md#構成 support: b: y is shown by notes on n"]);
+  });
+
   it("leaves out a text another page shows as a part of its own section", () => {
     // GIVEN
     const other: PageDrawings = { ...drawings, texts: new Map([["b: y", "notes"]]) };

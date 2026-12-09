@@ -152,14 +152,14 @@ classes:
       カラムの統計: server.dict.t
     described: {}
     read: []
-# The items of these sections that no drawing shows, under MySQL での仕様 and MineSQL 特有の仕様 side by side.
+# The items of these sections that no drawing shows, under MySQL の仕様 and MineSQL の仕様 side by side.
 compare:
   # Named one by one, so that the items the table of support tells stay out. The page shows no headings of the
   # sections among its drawings, so the titles of the columns name the section.
   006_dictionary/data_dictionary.md#ディクショナリテーブル:
     columns:
-      - MySQL での仕様 (ディクショナリテーブル)
-      - MineSQL 特有の仕様 (ディクショナリテーブル)
+      - MySQL の仕様 (ディクショナリテーブル)
+      - MineSQL の仕様 (ディクショナリテーブル)
     rows:
       - left:
           - item: 行の `id` は `AUTO_INCREMENT` のカラムで
@@ -175,15 +175,15 @@ compare:
           - item: "`options` のカラムは定義にあるが"
   006_dictionary/data_dictionary.md#ディクショナリオブジェクト:
     columns:
-      - MySQL での仕様 (ディクショナリオブジェクト)
-      - MineSQL 特有の仕様 (ディクショナリオブジェクト)
+      - MySQL の仕様 (ディクショナリオブジェクト)
+      - MineSQL の仕様 (ディクショナリオブジェクト)
     rows:
       - right:
           - item: 最上位のオブジェクトはスキーマ、テーブル、カラムの統計
   006_dictionary/data_dictionary.md#オブジェクトキャッシュ:
     columns:
-      - MySQL での仕様 (オブジェクトキャッシュ)
-      - MineSQL 特有の仕様 (オブジェクトキャッシュ)
+      - MySQL の仕様 (オブジェクトキャッシュ)
+      - MineSQL の仕様 (オブジェクトキャッシュ)
     rows:
       - left:
           - item: 区画ごとの容量をグローバルな
@@ -476,7 +476,7 @@ coverage:
         - dictionary/fk-children.md
       # The class diagram shows the object, the parts a table holds and the objects referring to each other by id; the
       # sequence diagram of dictionary/fk-children.md and its note the foreign keys referring to a table, read when
-      # needed. The section laid side by side shows the rest under MineSQL 特有の仕様.
+      # needed. The section laid side by side shows the rest under MineSQL の仕様.
       read:
         - ディクショナリテーブルの行から組み立てた、定義 1 つ分
         - テーブルのオブジェクトは自分の
@@ -540,7 +540,7 @@ coverage:
         - テーブルを開いてヒストグラムを読むセッションは
         - セッションはヒストグラムを写し終えたら
         - 先に解放しないと
-      # The section laid side by side shows the other items under MySQL での仕様 and MineSQL 特有の仕様.
+      # The section laid side by side shows the other items under MySQL の仕様 and MineSQL の仕様.
     006_dictionary/data_dictionary.md#ストレージエンジンとの関係:
       models:
         - dictionary/storage-engine.md

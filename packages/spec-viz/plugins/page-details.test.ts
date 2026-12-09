@@ -44,7 +44,7 @@ describe("detailDrawings", () => {
     // GIVEN
     const own = {
       compare: {
-        "m/a.md#要素": { columns: ["MySQL での仕様", "MineSQL 特有の仕様"] as [string, string], element: "s.a" },
+        "m/a.md#要素": { columns: ["MySQL の仕様", "MineSQL の仕様"] as [string, string], element: "s.a" },
       },
       coverage: { finished: [], sections: { "m/a.md#要素": { by: ["m/a.md#流れ"], read: ["c"] } } },
     };
@@ -62,7 +62,7 @@ describe("detailDrawings", () => {
   it("draws the formulas of the texts, and lays out among the drawings a section chosen with no element", () => {
     // GIVEN
     const own = {
-      compare: { "m/a.md#要素": { columns: ["MySQL での仕様", "MineSQL 特有の仕様"] as [string, string] } },
+      compare: { "m/a.md#要素": { columns: ["MySQL の仕様", "MineSQL の仕様"] as [string, string] } },
       formulas: { "m/a.md#流れ": { title: "式", item: "`M`:", names: ["応答", "値"] as [string, string] } },
     };
 
@@ -81,7 +81,7 @@ describe("detailDrawings", () => {
 
   it("rejects listing a section the specification does not have, an element not in the diagram, and a formula", () => {
     // GIVEN
-    const columns = ["MySQL での仕様", "MineSQL 特有の仕様"] as [string, string];
+    const columns = ["MySQL の仕様", "MineSQL の仕様"] as [string, string];
     const own = {
       compare: { "m/a.md#ない": { columns }, "m/a.md#要素": { columns, element: "s.z" } },
       formulas: { "m/a.md#流れ": { title: "式", item: "分解", names: ["応答", "値"] as [string, string] } },
@@ -104,7 +104,7 @@ describe("detailDrawings", () => {
   it("rejects choosing an element only a view after the first one draws", () => {
     // GIVEN
     const second = { id: "m_2", title: "M2", direction: "TB", tag: "", include: [{ fqn: "s.b" }] } as C4View;
-    const columns = ["MySQL での仕様", "MineSQL 特有の仕様"] as [string, string];
+    const columns = ["MySQL の仕様", "MineSQL の仕様"] as [string, string];
     const own = { compare: { "m/a.md#要素": { columns, element: "s.b" } } };
 
     // WHEN

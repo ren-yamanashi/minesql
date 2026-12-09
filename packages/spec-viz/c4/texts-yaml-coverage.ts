@@ -28,6 +28,11 @@ export interface SectionCoverage {
    * for every part of it.
    */
   support?: string[] | true;
+  /**
+   * The first words of the section's parts the page shows without their comparison with MySQL (see
+   * site/display-words.ts), shown by the other keys.
+   */
+  trim?: string[];
 }
 
 /** The sections a page shows, and the documents every section of which it shows (`finished`). */
@@ -36,7 +41,7 @@ export interface CoverageTexts {
   sections: Record<string, SectionCoverage>;
 }
 
-const listKeys = ["drawn", "models", "by", "read", "later", "support"] as const;
+const listKeys = ["drawn", "models", "by", "read", "later", "support", "trim"] as const;
 const wholeKeys = ["later", "support"] as const;
 const trueKeys = ["references", "claims"] as const;
 

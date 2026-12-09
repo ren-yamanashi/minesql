@@ -70,7 +70,7 @@ classes:
     described: {}
 trees:
   executor/iterator-kinds.md:
-    title: イテレータの種類 (実線の節点の説明は MySQL での仕様)
+    title: イテレータの種類 (実線の節点の説明は MySQL の仕様)
     described:
       TS:
         - ストレージエンジンから読むイテレータは
@@ -183,7 +183,7 @@ matrices:
     marks:
       インデックスの走査 (逆順): "インデックスの走査 (逆順):"
 bands:
-  executor/row-buffer.md: 行バッファ (MySQL での仕様)
+  executor/row-buffer.md: 行バッファ (MySQL の仕様)
   executor/row-values.md: カラムの値のバイト列
   executor/sort-key.md: ソートキーの作り方 (ORDER BY の項目ごとに作り、項目の順に並べる)
 ranges:

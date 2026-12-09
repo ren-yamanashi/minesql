@@ -14,6 +14,8 @@ import { moduleTableId } from "../extract/overview.ts";
 import { specData } from "../extract/spec-data.ts";
 import { readSupportTables } from "../extract/support-tables.ts";
 import { childPages, withChildViews } from "../site/children.ts";
+import { pageDisplays } from "../site/display-coverage.ts";
+import { withDisplayTexts } from "../site/display-texts.ts";
 import { pageLayouts, withTablePages } from "../site/layouts.ts";
 import { pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
@@ -45,7 +47,8 @@ const resolvedId = `\0${moduleId}`;
  * Reads the specification and the diagrams' texts, writes the C4 model as LikeC4 DSL to the workspace, and returns the
  * site's pages with their byte tables and flowcharts, and the pages of the relations, then the pages of the documents
  * no module's directory holds, then the page of support (each module's table of support also at the end of its page).
- * Warns of the flowcharts that mermaid cannot read (not drawn).
+ * Each page leaves out the parts the tables of support tell and writes the texts of the specification as
+ * site/display-coverage.ts says. Warns of the flowcharts that mermaid cannot read (not drawn).
  */
 export async function writeModel(): Promise<SitePage[]> {
   const spec = await specData(specRoot);
@@ -87,6 +90,7 @@ export async function writeModel(): Promise<SitePage[]> {
     [...layouts.values()].flatMap((groups) => groups.flatMap((group) => group.tables)).find((table) => table.id === id);
   const coverages = Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage]));
   const hidden = hiddenTexts(supportedParts(coverages, sections));
+  const displays = pageDisplays(coverages, sections);
   const parts = new Map<string, ModulePageParts>();
   for (const scope of scopes) {
     const own = await modulePageParts(specRoot, scope, texts[scope.id], models, sections, model, borrow, pageOf);
@@ -111,7 +115,8 @@ export async function writeModel(): Promise<SitePage[]> {
       ...(chooser ? { chooser } : {}),
     };
     const own = ownTexts(coverages[pageTexts(page)], sections);
-    return withoutHidden(shown, new Set([...hidden].filter((text) => !own.has(text))));
+    const kept = withoutHidden(shown, new Set([...hidden].filter((text) => !own.has(text))));
+    return withDisplayTexts(kept, displays(pageTexts(page)));
   };
   const modulePages = sitePages(spec, children, across).map(withParts);
   const relationPages = related.pages.map(withParts);

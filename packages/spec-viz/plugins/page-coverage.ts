@@ -76,14 +76,19 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
 }
 
 /**
- * The texts of the parts of the specification the page shows as they are written, each with the way it is shown: the
- * notes below its drawings, the items above its tables and its bands, the limits of its interval diagrams, the labels
- * of the lines of its drawings of links, the descriptions of the nodes of its trees, the items of its matrices' marks
- * and its formulas, the items of the sections laid side by side, its references, its claims with their sources, the
- * descriptions of the classes of its class diagrams and the items those diagrams show (see site/models.ts), and the
- * texts of its relation.
+ * The texts of the parts of the specification the page shows as the page writes them (`shownAs` writes those its
+ * texts name), each with the way it is shown: the notes below its drawings, the items above its tables and its bands,
+ * the limits of its interval diagrams, the labels of the lines of its drawings of links, the descriptions of the nodes
+ * of its trees, the items of its matrices' marks and its formulas, the items of the sections laid side by side, its
+ * references, its claims with their sources, the descriptions of the classes of its class diagrams and the items those
+ * diagrams show (see site/models.ts), and the texts of its relation.
  */
-function shownTexts(page: SitePage, texts: PageTexts | undefined, spec: SpecSections): Map<string, string> {
+function shownTexts(
+  page: SitePage,
+  texts: PageTexts | undefined,
+  spec: SpecSections,
+  shownAs: (text: string) => string,
+): Map<string, string> {
   const groups = [...(page.flows ?? []), ...(page.mainFlow ? [page.mainFlow.group] : [])];
   const each = (pick: (group: PageFlowGroup) => string[]) => groups.flatMap(pick);
   const ways: [string, string[]][] = [
@@ -115,19 +120,25 @@ function shownTexts(page: SitePage, texts: PageTexts | undefined, spec: SpecSect
     ],
     [
       "classDiagram",
-      Object.values(texts?.classes ?? {}).flatMap((own) => classReadItems(own, spec).flatMap((item) => item ?? [])),
+      Object.values(texts?.classes ?? {}).flatMap((own) =>
+        classReadItems(own, spec).flatMap((item) => (item === undefined ? [] : [shownAs(item)])),
+      ),
     ],
     ["the relation's texts", relationOf(page)?.texts ?? []],
   ];
   return new Map(ways.flatMap(([way, found]) => found.map((text): [string, string] => [text, way])));
 }
 
-/** What the page draws and shows, by the ids and the texts its coverage names it with (see coverageErrors). */
+/**
+ * What the page draws and shows, by the ids and the texts its coverage names it with (see coverageErrors); `shownAs`
+ * is how the page writes a text of the specification (see site/display-words.ts).
+ */
 export function pageDrawings(
   page: SitePage,
   models: ModelDiagram[],
   texts?: PageTexts,
   spec: SpecSections = new Map(),
+  shownAs: (text: string) => string = (text) => text,
 ): PageDrawings {
   const drawn = new Map(drawingIds(page));
   return {
@@ -140,22 +151,24 @@ export function pageDrawings(
         ...list.groups.map((group) => group.id),
       ]),
     ),
-    texts: shownTexts(page, texts, spec),
+    texts: shownTexts(page, texts, spec, shownAs),
+    shownAs,
   };
 }
 
 /**
  * The mismatches between where the page's texts say it shows each section and what it draws, an id that names two of
  * the page's drawings, the notes of a diagram the page does not draw, and a child page linked to after a drawing the
- * page does not draw.
+ * page does not draw. `shownAs` is how the page writes a text of the specification (see pageDrawings).
  */
 export function pageCoverageErrors(
   page: SitePage,
   texts: PageTexts | undefined,
   models: ModelDiagram[],
   spec: SpecSections,
+  shownAs?: (text: string) => string,
 ): string[] {
-  const drawings = pageDrawings(page, models, texts, spec);
+  const drawings = pageDrawings(page, models, texts, spec, shownAs);
   const ids = drawingIds(page).map(([id]) => id);
   const twice = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
   const where = pageTexts(page);

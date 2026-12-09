@@ -6,6 +6,8 @@ import { pageDrawings } from "../plugins/page-coverage.ts";
 import { relationSlugs } from "../plugins/relation-pages.ts";
 import { specRoot, writeModel } from "../plugins/spec-model.ts";
 import { readTexts, textsDir } from "../plugins/texts-files.ts";
+import { pageDisplays } from "../site/display-coverage.ts";
+import { shownText } from "../site/display-words.ts";
 import { pageTexts } from "../site/pages.ts";
 import { partWays, unshownSection } from "../site/part-coverage.ts";
 import { coverageReport } from "../site/section-coverage.ts";
@@ -26,13 +28,15 @@ const owners = new Map(
     Object.entries(own.coverage?.sections ?? {}).map(([id, shown]) => [id, { page, shown }] as const),
   ),
 );
+const pages = Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage]));
+const displays = pageDisplays(pages, spec);
 const partsOf = (section: CoverageSection) => {
   const owner = owners.get(section.id);
   const page = owner && sitePages.find((candidate) => pageTexts(candidate) === owner.page);
   if (!owner || !page) return unshownSection(section);
-  return partWays(section, owner.shown, pageDrawings(page, models, texts[owner.page], spec), section.id);
+  const shownAs = (text: string) => shownText(displays(owner.page), text);
+  return partWays(section, owner.shown, pageDrawings(page, models, texts[owner.page], spec, shownAs), section.id);
 };
-const pages = Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage]));
 const { groups, uncovered, laterSections, supportSections, later, support, unassigned } = coverageReport(
   pages,
   spec,
