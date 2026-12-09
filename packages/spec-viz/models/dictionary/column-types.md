@@ -1,6 +1,7 @@
 ---
 from:
   - 006_dictionary/data_dictionary.md#minesql スキーマ
+  - 006_dictionary/data_dictionary.md#ディクショナリテーブル
 ---
 
 ```yaml
