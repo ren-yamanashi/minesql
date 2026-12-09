@@ -4,7 +4,7 @@ import type { CoverageTexts } from "../c4/texts-yaml-coverage.ts";
 import { coverageSections, type SpecSections, specSections } from "../extract/coverage-sections.ts";
 import { readTexts, textsDir } from "../plugins/texts-files.ts";
 import { partWays, unshownSection } from "./part-coverage.ts";
-import { coverageErrors, coverageReport, finishedErrors, type PageDrawings } from "./section-coverage.ts";
+import { coverageErrors, coverageReport, finishedErrors, type PageDrawings, siteDrawings } from "./section-coverage.ts";
 
 const document = [
   "# 題",
@@ -30,6 +30,34 @@ const page: PageDrawings = {
   texts: new Map([["c", "claims"]]),
   writes: new Set(["c"]),
 };
+
+describe("siteDrawings", () => {
+  it("gathers the drawings, the models and the texts written whole of the pages", () => {
+    // GIVEN
+    const other: PageDrawings = {
+      drawn: new Map([["m/o.md", "sequenceDiagram"]]),
+      models: new Map([["m/y.md", ["m/a.md#構成"]]]),
+      texts: new Map(),
+      writes: new Set(["d"]),
+    };
+
+    // WHEN
+    const result = siteDrawings([page, other]);
+
+    // THEN
+    expect(result).toEqual({
+      drawn: new Map([
+        ["m/a.md#構成", "interval"],
+        ["m/o.md", "sequenceDiagram"],
+      ]),
+      models: new Map([
+        ["m/x.md", ["m/a.md#規則"]],
+        ["m/y.md", ["m/a.md#構成"]],
+      ]),
+      writes: new Set(["c", "d"]),
+    });
+  });
+});
 
 describe("coverageErrors", () => {
   it("finds nothing when every part of the sections of a finished document is shown or left for later", () => {

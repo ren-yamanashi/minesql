@@ -4,8 +4,9 @@ import type { SectionCoverage } from "../c4/texts-yaml-coverage.ts";
 import { coverageSections, type SpecSections } from "../extract/coverage-sections.ts";
 import type { PageCompare } from "../site/compare.ts";
 import type { SitePage } from "../site/pages.ts";
+import { siteDrawings } from "../site/section-coverage.ts";
 import type { PageStateDiagram } from "../site/states.ts";
-import { pageCoverageErrors, pageDrawings, siteDrawings, unownedCoverage } from "./page-coverage.ts";
+import { pageCoverageErrors, pageDrawings, unownedCoverage } from "./page-coverage.ts";
 
 const page: SitePage = {
   path: "/m",
@@ -233,30 +234,6 @@ describe("pageCoverageErrors with the drawings of the site", () => {
     notes: { "m/o.md": ["補足"] },
     coverage: { finished: [], sections: { "m/a.md#サーバー": { models: ["m/o.md"] } } },
   };
-
-  it("gathers the drawings and the models of the pages", () => {
-    // WHEN
-    const result = siteDrawings([pageDrawings(page, models), pageDrawings(other, models)]);
-
-    // THEN
-    expect([...result.drawn].slice(-2)).toEqual([
-      ["m_b", "view"],
-      ["m/o.md", "sequenceDiagram"],
-    ]);
-    expect([...result.models]).toEqual([["m/o.md", ["m/a.md#サーバー"]]]);
-  });
-
-  it("gathers the texts the pages write whole", () => {
-    // GIVEN
-    const one = { drawn: new Map(), models: new Map(), texts: new Map(), writes: new Set(["文 A"]) };
-    const two = { drawn: new Map(), models: new Map(), texts: new Map(), writes: new Set(["文 B"]) };
-
-    // WHEN
-    const result = siteDrawings([one, two]);
-
-    // THEN
-    expect([...result.writes]).toEqual(["文 A", "文 B"]);
-  });
 
   it("lets the coverage name a model another page draws, but not the notes", () => {
     // GIVEN

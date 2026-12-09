@@ -18,8 +18,9 @@ import { inWorktree, mergeBase } from "../review/merge-base.ts";
 
 // Runs the checks a change has to pass, one after another, showing the output of each that fails, and fails when any
 // does. The tests check the lines and the words of the code too (review/code-lines.test.ts, review/code-words.test.ts),
-// and the last check opens the pages the build made in a browser (scripts/review-pages.ts). Then lists the pages whose words and the groups whose counts of `vp run coverage` differ between the merge base with
-// main and the working tree, which the review does not fail on, and writes the differences in full to differencesFile.
+// and the last check opens the pages the build made in a browser (scripts/review-pages.ts). Then lists the pages whose
+// words and the groups whose counts of `vp run coverage` differ between the merge base with main and the working tree,
+// which the review does not fail on, and writes the differences in full to differencesFile.
 const checks: Check[] = [
   { name: "format", command: ["vp", "fmt", "--check"] },
   { name: "types and lint", command: ["vp", "run", "check"] },
