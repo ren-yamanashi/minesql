@@ -2,7 +2,13 @@ import { describe, expect, it } from "vite-plus/test";
 import type { CoverageTexts } from "../c4/texts-yaml-coverage.ts";
 import { coverageSections, type SpecSections } from "../extract/coverage-sections.ts";
 import type { PageDrawings } from "./section-coverage.ts";
-import { hiddenTexts, supportedParts, supportShownErrors, unsupportedPageErrors } from "./support-coverage.ts";
+import {
+  hiddenTexts,
+  ownTexts,
+  supportedParts,
+  supportShownErrors,
+  unsupportedPageErrors,
+} from "./support-coverage.ts";
 
 const document = ["## 構成", "", "- a: x", "- b: y", "", "| 欄 |", "| --- |", "| z |", "", "## 違い", "", "本文"].join(
   "\n",
@@ -43,6 +49,24 @@ describe("hiddenTexts", () => {
   });
 });
 
+describe("ownTexts", () => {
+  it("takes the texts of the parts of the sections the coverage names but the drawings and the parts of support", () => {
+    // WHEN
+    const result = ownTexts(pages.m, spec);
+
+    // THEN
+    expect([...result]).toEqual(["a: x"]);
+  });
+
+  it("takes nothing for a page without coverage", () => {
+    // WHEN
+    const result = ownTexts(undefined, spec);
+
+    // THEN
+    expect([...result]).toEqual([]);
+  });
+});
+
 describe("supportShownErrors", () => {
   it("finds a part of support a page shows as a text, as a table its coverage does not name, or as a section written", () => {
     // GIVEN
@@ -75,6 +99,17 @@ describe("supportShownErrors", () => {
 
     // WHEN
     const result = supportShownErrors(supportedParts(named, spec), { m: own });
+
+    // THEN
+    expect(result).toEqual([]);
+  });
+
+  it("leaves out a text another page shows as a part of its own section", () => {
+    // GIVEN
+    const other: PageDrawings = { ...drawings, texts: new Map([["b: y", "notes"]]) };
+
+    // WHEN
+    const result = supportShownErrors(supportedParts(pages, spec), { n: other }, { n: new Set(["b: y"]) });
 
     // THEN
     expect(result).toEqual([]);

@@ -22,7 +22,7 @@ import type { PageReferences } from "../site/references.ts";
 import { joinDrawings, pageJoins } from "../site/joins.ts";
 import { pageTrees } from "../site/trees.ts";
 import { pageScenarios, withScenarios } from "../site/scenarios.ts";
-import { supportedParts, supportShownErrors, unsupportedPageErrors } from "../site/support-coverage.ts";
+import { ownTexts, supportedParts, supportShownErrors, unsupportedPageErrors } from "../site/support-coverage.ts";
 import type { PageClaims } from "../site/claims.ts";
 import { pageSyntax } from "../site/syntax.ts";
 import { moduleBands } from "./page-bands.ts";
@@ -188,7 +188,11 @@ export function assertCoverage(
   const errors = [
     ...pages.flatMap((page) => pageCoverageErrors(page, texts[pageTexts(page)], models, spec)),
     ...finishedErrors(coverages, spec),
-    ...supportShownErrors(supportedParts(coverages, spec), drawings),
+    ...supportShownErrors(
+      supportedParts(coverages, spec),
+      drawings,
+      Object.fromEntries(Object.keys(drawings).map((page) => [page, ownTexts(coverages[page], spec)])),
+    ),
     ...unsupportedPageErrors(coverages, hasTable),
   ];
   if (errors.length > 0) throw new Error(`the pages do not show the sections their texts say:\n${errors.join("\n")}`);

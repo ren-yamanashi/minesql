@@ -1,6 +1,6 @@
 import type { CoverageTexts, SectionCoverage } from "../c4/texts-yaml-coverage.ts";
 import type { SpecSections } from "../extract/coverage-sections.ts";
-import type { SectionPart } from "../extract/section-parts.ts";
+import { type SectionPart, sectionParts } from "../extract/section-parts.ts";
 import { partLabel, supportParts } from "./part-coverage.ts";
 import { findSection, type PageDrawings } from "./section-coverage.ts";
 
@@ -32,18 +32,39 @@ export function hiddenTexts(supported: SupportedPart[]): Set<string> {
 }
 
 /**
+ * The texts of the parts of the sections a page's coverage names, but the tables, the diagrams and the parts it leaves
+ * to the table of support. Two documents can have the same sentence: when one page leaves it to the table of support,
+ * a page that shows it as a part of its own section keeps it.
+ */
+export function ownTexts(coverage: CoverageTexts | undefined, spec: SpecSections): Set<string> {
+  return new Set(
+    Object.entries(coverage?.sections ?? {}).flatMap(([id, shown]) => {
+      const section = findSection(spec, id);
+      if (!section) return [];
+      const supported = new Set(supportParts(section, shown).map((part) => part.text));
+      return sectionParts(section).flatMap((part) => (isDrawing(part) || supported.has(part.text) ? [] : [part.text]));
+    }),
+  );
+}
+
+/**
  * Where a page (keyed by its texts) still shows a part left to the table of support: as a text it shows as written
  * (`texts`, the way named), as a table or a diagram it draws, or as a part of a section it shows as written (`prose`).
- * The drawings the section's coverage names in `drawn` are left out: partWays finds those.
+ * The drawings the section's coverage names in `drawn` are left out: partWays finds those. So are the texts a page shows
+ * as parts of its own sections (`owned`, keyed as `pages`; see ownTexts).
  */
-export function supportShownErrors(supported: SupportedPart[], pages: Record<string, PageDrawings>): string[] {
+export function supportShownErrors(
+  supported: SupportedPart[],
+  pages: Record<string, PageDrawings>,
+  owned: Record<string, ReadonlySet<string>> = {},
+): string[] {
   return Object.entries(pages).flatMap(([where, drawings]) =>
     supported.flatMap(({ page, section, coverage, part }) => {
       const at = `${page} coverage ${section} support: ${partLabel(part)} is shown by`;
       const on = where === page ? "" : ` on ${where}`;
       const named = (id: string) => (coverage.drawn ?? []).includes(id);
       const kind = part.kind === "table" ? "table" : part.diagram;
-      const way = isDrawing(part) ? undefined : drawings.texts.get(part.text);
+      const way = isDrawing(part) || owned[where]?.has(part.text) ? undefined : drawings.texts.get(part.text);
       return [
         ...(way === undefined ? [] : [`${at} ${way}${on}`]),
         ...(isDrawing(part) && !named(part.text) && drawings.drawn.get(part.text) === kind
