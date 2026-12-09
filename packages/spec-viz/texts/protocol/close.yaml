@@ -1,0 +1,18 @@
+purpose: クライアントが接続の終了を送ると、サーバーはそれに対応するレスポンスを返した後 TCP 接続を切る。接続を維持したままセッションだけを閉じ、再認証して同じ接続を使い回すこともできる
+sequences:
+  protocol/session-close.md: セッションだけを閉じて認証し直す
+notes:
+  protocol/session-close.md:
+    - クライアントが接続の終了を送ると
+    - 接続を維持したまま
+    - セッションを閉じた後の接続は
+prose:
+  - 001_protocol/reference/message_spec.md#セッションと接続の終了・リセット
+coverage:
+  sections:
+    001_protocol/communication_flow.md#5. 終了:
+      models:
+        - protocol/session-close.md
+    001_protocol/reference/message_spec.md#セッションと接続の終了・リセット:
+      drawn:
+        - 001_protocol/reference/message_spec.md#セッションと接続の終了・リセット

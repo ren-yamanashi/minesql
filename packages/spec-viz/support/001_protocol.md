@@ -42,6 +42,7 @@
 
 ## ○/× で表せないもの
 
+- X Protocol の導入: MySQL の X Protocol は MySQL 5.7.12 で導入された通信プロトコル (出どころ: docs/specification/001_protocol/x_protocol.md:5)
 - カラム定義の `collation`: utf8mb4_0900_ai_ci の 255 と binary の 63 だけを使い、MySQL のようにセッションの文字セットの設定から番号を決めない (出どころ: docs/specification/001_protocol/communication_flow.md:123)
 - カラム定義の `content_type`: 入れない (MySQL は JSON、GEOMETRY、日付と日時の値にだけ入れる) (出どころ: docs/specification/001_protocol/communication_flow.md:127)
 - `CapabilitiesGet` の応答: MySQL の X Plugin と同じ応答をするが、`compression` を除く (出どころ: docs/specification/001_protocol/reference/x_plugin_behavior.md:4)

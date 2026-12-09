@@ -1,21 +1,89 @@
 elements: {}
 relations: {}
+# Each stage of the main flow but the first opens the page of what the stage holds and follows.
 children:
-  communication-flow:
-    document: communication_flow.md
-    title: X Protocol の通信の流れ
+  capability:
+    sections:
+      - 001_protocol/communication_flow.md#2. capability ネゴシエーション (任意)
+      - 001_protocol/reference/message_spec.md#capability ネゴシエーション
+    stage:
+      drawing: 001_protocol/communication_flow.md#全体像
+      note: 2. capability
+    title: capability ネゴシエーション
+  authentication:
+    sections:
+      - 001_protocol/communication_flow.md#3. 認証 (セッション確立)
+      - 001_protocol/reference/message_spec.md#認証 (セッション確立)
+    stage:
+      drawing: 001_protocol/communication_flow.md#全体像
+      note: 3. 認証
+    title: 認証
+  command-phase:
+    sections:
+      - 001_protocol/communication_flow.md#4. コマンドフェーズ
+      - 001_protocol/communication_flow.md#カラム定義の値
+      - 001_protocol/communication_flow.md#行データの値
+      - 001_protocol/communication_flow.md#実行ステータスの Notice の値
+      - 001_protocol/reference/message_spec.md#リザルトセットの構造
+    stage:
+      drawing: 001_protocol/communication_flow.md#全体像
+      note: 4. コマンドフェーズ
+    title: コマンドフェーズ
+  close:
+    sections:
+      - 001_protocol/communication_flow.md#5. 終了
+      - 001_protocol/reference/message_spec.md#セッションと接続の終了・リセット
+    stage:
+      drawing: 001_protocol/communication_flow.md#全体像
+      note: 5. 終了
+    title: 終了
+  frame:
+    drawings:
+      - protocol/proto.md
+      - protocol/reference/message-type-ids.md
+    title: フレーム
     after: 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
+  messages:
+    drawings:
+      - 001_protocol/reference/message_spec.md#capability ネゴシエーション
+      - 001_protocol/reference/message_spec.md#認証 (セッション確立)
+      - protocol/flags.md
+      - protocol/row-example.md
+      - protocol/reference/column-metadata.md
+      - 001_protocol/reference/message_spec.md#エラー (Mysqlx.Error)
+      - protocol/reference/datatype-kinds.md
+      - protocol/reference/datatype-values.md
+    title: メッセージの欄
+    after: 001_protocol/x_protocol.md#汎用データ型
   reference/message-spec:
-    document: reference/message_spec.md
+    sections:
+      - 001_protocol/reference/message_spec.md#型定義ファイルの構成
+      - 001_protocol/reference/message_spec.md#汎用データ型 (Mysqlx.Datatypes)
+      - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
+      - 001_protocol/reference/message_spec.md#ColumnMetaData
+      - 001_protocol/reference/message_spec.md#Row
+      - 001_protocol/reference/message_spec.md#エラー (Mysqlx.Error)
+      - 001_protocol/reference/message_spec.md#Notice
+      - 001_protocol/reference/message_spec.md#Expect ブロック (Mysqlx.Expect)
+      - 001_protocol/reference/message_spec.md#MineSQL で実装しない機能
+      - 001_protocol/reference/message_spec.md#メッセージ種別の一覧
     title: X Protocol のメッセージ仕様
+    after: 001_protocol/x_protocol.md#汎用データ型
   reference/x-plugin-behavior:
     document: reference/x_plugin_behavior.md
     title: X Plugin のメッセージ処理の振る舞い
 flows:
-  protocol/proto.md: ".proto ファイルとシリアライズ"
   protocol/interpret-classic.md: メッセージの解釈
   protocol/interpret-x.md: メッセージの解釈
+  protocol/sequence-end.md: シーケンスの終わり方
+matrices:
+  protocol/terminal-messages.md:
+    title: リクエストと終端メッセージ
+    groups: {}
+    values: {}
+    marks: {}
 sequences:
+  protocol/sql-response.md: SQL 実行のレスポンスの全体
   protocol/notice-classic.md: サーバー起点の通知
   protocol/notice-x.md: サーバー起点の通知
   protocol/start-classic.md: 接続直後の手順
@@ -64,30 +132,31 @@ compare:
           - item: 新しい手順を足すときも
 # A cell of compare does not draw the notes of its drawing, so the items below a drawing there are cells of their own.
 notes:
-  protocol/proto.md:
-    - MySQL の X Protocol は
-    - 型の定義
-    - Protocol Buffers (protobuf) は
-    - JSON や XML と同じく
-    - バイナリ形式なので
   protocol/request.md:
     - レスポンスを待たずに次のリクエストを送れるので
 coverage:
   finished:
     - 001_protocol/x_protocol.md
   sections:
+    # The flowchart, on the page of the frame, shows the serialization and the connectors made from the .proto files,
+    # with the other items below it.
     001_protocol/x_protocol.md#概要:
       models:
         - protocol/proto.md
-      # The flowchart shows the serialization and the connectors made from the .proto files.
       read:
         - X Protocol は Protocol Buffers で
         - メッセージの構造は
+        - 型の定義
+      support:
+        - MySQL の X Protocol は
     001_protocol/x_protocol.md#Protocol Buffers (protobuf):
       models:
         - protocol/proto.md
       read:
         - "`.proto` ファイルに型安全に"
+        - Protocol Buffers (protobuf) は
+        - JSON や XML と同じく
+        - バイナリ形式なので
     001_protocol/x_protocol.md#X Protocol / X Plugin / X DevAPI の関係:
       drawn:
         - 001_protocol/x_protocol.md#X Protocol / X Plugin / X DevAPI の関係
@@ -157,3 +226,24 @@ coverage:
     001_protocol/x_protocol.md#汎用データ型:
       drawn:
         - 001_protocol/x_protocol.md#汎用データ型
+    001_protocol/communication_flow.md#全体像:
+      drawn:
+        - 001_protocol/communication_flow.md#全体像
+    # The items of the step are shown beside the stage of 全体像, one on a line, at its note of the step.
+    001_protocol/communication_flow.md#1. 接続確立:
+      by:
+        - 001_protocol/communication_flow.md#全体像
+      read:
+        - クライアントがサーバーの X Protocol 用ポート
+        - サーバーは接続を受け付けると
+    001_protocol/communication_flow.md#SQL 実行の流れ:
+      drawn:
+        - 001_protocol/communication_flow.md#SQL 実行の流れ
+      models:
+        - protocol/sql-response.md
+    001_protocol/communication_flow.md#メッセージのやり取りの規則:
+      drawn:
+        - 001_protocol/communication_flow.md#メッセージのやり取りの規則
+      models:
+        - protocol/sequence-end.md
+        - protocol/terminal-messages.md

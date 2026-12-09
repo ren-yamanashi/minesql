@@ -1,0 +1,37 @@
+purpose: クライアントが使いたい認証メカニズムを指定して認証を開始する。メカニズムによっては追加の認証データの往復があり、認証が成功するとセッションが確立し、コマンドを送れるようになる
+sequences:
+  protocol/reference/authentication.md: 認証のやり取り
+notes:
+  protocol/reference/authentication.md:
+    - "例: チャレンジレスポンス方式では"
+    - フィールドは `mech_name` (必須)
+    - プロトコルとしての既定のメカニズムはなく
+    - "`mech_name` は `.proto` ファイル上は"
+    - MySQL 8.4 の X Plugin が登録するメカニズムは
+    - "`authentication.mechanisms` capability の一覧も"
+    - "例: `MYSQL41` はチャレンジレスポンス方式"
+    - 認証データはどのメッセージでも
+coverage:
+  sections:
+    001_protocol/communication_flow.md#3. 認証 (セッション確立):
+      models:
+        - protocol/reference/authentication.md
+      # The page starts with them, and the sequence diagram shows the steps.
+      read:
+        - クライアントが使いたい認証メカニズム
+        - メカニズムによっては
+        - 認証が成功すると
+    001_protocol/reference/message_spec.md#認証 (セッション確立):
+      # The class diagram is drawn on the page of the messages' fields.
+      drawn:
+        - 001_protocol/reference/message_spec.md#認証 (セッション確立)
+      models:
+        - protocol/reference/authentication.md
+      read:
+        - "`AuthenticateStart` で使いたい"
+        - メカニズムによっては `AuthenticateContinue` の往復で
+        - 成功なら `AuthenticateOk`
+        - "`AuthenticateContinue` は、サーバーとクライアントの両方が"
+      later:
+        - "参照:"
+        - mysqlx_session.proto

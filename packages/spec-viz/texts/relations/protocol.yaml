@@ -38,29 +38,20 @@ inside:
     heading: Main flow
     hint: Play to move each message from its sender to its receiver. When the playback enters a step, the description of the step appears beside it.
     section: 001_protocol/communication_flow.md#全体像
-    # The items of each subsection as the specification writes them, one on a line, a nested item after └.
+    # The first step: the items of its subsection as the specification writes them, one on a line. Each other step: the
+    # words its page starts with, the page its note opens.
     steps:
       1. 接続確立: |-
         クライアントがサーバーの X Protocol 用ポート (デフォルトで 33060) に TCP または Unix ソケットで接続する
         サーバーは接続を受け付けると、クライアントのメッセージを待たずに `ServerHello` の Notice を送る
       2. capability ネゴシエーション (任意): |-
-        capability とは「この接続で何ができるか」を表す名前付きの設定値
-        └ 例: TLS を使うか、どの認証メカニズムが使えるか、クライアントが対話型か
-        クライアントは capability の一覧を取得し、必要なら変更を要求する (例: TLS 接続への切り替え)
-        この手続きは認証より前にだけ行える
-        └ 認証後に送ると、ディスパッチャが扱えないメッセージとして `Error` (`ER_UNKNOWN_COM_ERROR`) が返る
-        MineSQL が capability の一覧で返す capability は次のとおり
+        capability は「この接続で何ができるか」を表す名前付きの設定値 (例: TLS を使うか、どの認証メカニズムが使えるか、クライアントが対話型か)。クライアントは認証より前に capability の一覧を取得し、必要なら変更を要求する
       3. 認証 (セッション確立): |-
-        クライアントが使いたい認証メカニズムを指定して認証を開始する
-        メカニズムによっては追加の認証データの往復がある
-        └ 例: チャレンジレスポンス方式では、サーバーが送るチャレンジに対して、クライアントがパスワードから計算した値を返す (パスワードそのものは送らない)
-        認証が成功するとセッションが確立し、コマンドを送れるようになる
+        クライアントが使いたい認証メカニズムを指定して認証を開始する。メカニズムによっては追加の認証データの往復があり、認証が成功するとセッションが確立し、コマンドを送れるようになる
       4. コマンドフェーズ: |-
-        クライアントが SQL 実行などのリクエストを送り、サーバーのレスポンスを受け取ることを繰り返す (詳細は後述)
+        クライアントが SQL 実行などのリクエストを送り、サーバーのレスポンスを受け取ることを繰り返す
       5. 終了: |-
-        クライアントが接続の終了を送ると、サーバーはそれに対応するレスポンスを返した後 TCP 接続を切る
-        接続を維持したままセッションだけを閉じ、再認証して同じ接続を使い回すこともできる
-        └ セッションを閉じた後の接続は認証待ちの状態に戻り、認証以外のリクエストは基本的に受け付けない
+        クライアントが接続の終了を送ると、サーバーはそれに対応するレスポンスを返した後 TCP 接続を切る。接続を維持したままセッションだけを閉じ、再認証して同じ接続を使い回すこともできる
     next:
       step: 4. コマンドフェーズ
       section: 001_protocol/communication_flow.md#SQL 実行の流れ

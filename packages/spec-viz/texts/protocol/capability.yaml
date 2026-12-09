@@ -1,0 +1,46 @@
+purpose: "capability は「この接続で何ができるか」を表す名前付きの設定値 (例: TLS を使うか、どの認証メカニズムが使えるか、クライアントが対話型か)。クライアントは認証より前に capability の一覧を取得し、必要なら変更を要求する"
+flows:
+  protocol/reference/capabilities-set.md: CapabilitiesSet の処理
+tables:
+  MineSQL が capability の一覧で返す capability:
+    - 001_protocol/communication_flow.md#2. capability ネゴシエーション (任意)
+notes:
+  protocol/reference/capabilities-set.md:
+    - capability とは
+    - "例: TLS を使うか"
+    - クライアントは capability の一覧を取得し
+    - この手続きは認証より前にだけ
+    - 認証後に送ると
+    - "`CapabilitiesGet`: サーバーが持つ"
+coverage:
+  sections:
+    001_protocol/communication_flow.md#2. capability ネゴシエーション (任意):
+      drawn:
+        - 001_protocol/communication_flow.md#2. capability ネゴシエーション (任意)
+      models:
+        - protocol/reference/capabilities-set.md
+      # The title of the table says the item above it, and the main flow on the page above shows the item below it at
+      # its step.
+      read:
+        - MineSQL が capability の一覧で返す
+        - MineSQL は圧縮を持たないので
+    001_protocol/reference/message_spec.md#capability ネゴシエーション:
+      # The class diagram is drawn on the page of the messages' fields.
+      drawn:
+        - 001_protocol/reference/message_spec.md#capability ネゴシエーション
+      models:
+        - protocol/reference/capabilities-set.md
+      read:
+        - "`CapabilitiesSet`: capability の変更を"
+        - 変更は認証前にしか行えず
+        - 存在しない名前を指定すると
+        - "`Capabilities` は `Capability`"
+        - 取得のレスポンスと変更のリクエストは
+      support:
+        - MySQL 8.4 の X Plugin が持つ capability は 8 個
+        - 001_protocol/reference/message_spec.md#capability ネゴシエーション table
+      later:
+        - "参照: @1"
+        - mysqlx_connection.proto
+        - "参照: @2"
+        - CapabilitiesSet の前提条件
