@@ -2,7 +2,10 @@ import { byteTableIds } from "./byte-tables.ts";
 import { parseMarkdown } from "./markdown.ts";
 import { documentSections } from "./spec-sections.ts";
 
-/** A `##` or `###` heading of a document: the section that holds the text and the drawings up to the next one. */
+/**
+ * A heading of a document under its title (`##`, `###`, `####` …): the section that holds the text and the drawings up
+ * to the next one.
+ */
 export interface HeadingSection {
   /** `<document>#<heading>`, as documentSections gives it. */
   id: string;
@@ -11,14 +14,12 @@ export interface HeadingSection {
   line: number;
 }
 
-/** The `##` and `###` headings of the document, in the order written. */
+/** The headings of the document but its title (`#`), in the order written. */
 export function headingSections(markdown: string, document: string): HeadingSection[] {
   const root = parseMarkdown(markdown);
   const lines = root.children.flatMap((node) => (node.type === "heading" ? [node.position?.start.line ?? 0] : []));
   return documentSections(root, document).flatMap((section, index) =>
-    section.depth === 2 || section.depth === 3
-      ? [{ id: section.id, depth: section.depth, line: lines[index] ?? 0 }]
-      : [],
+    section.depth >= 2 ? [{ id: section.id, depth: section.depth, line: lines[index] ?? 0 }] : [],
   );
 }
 

@@ -436,4 +436,32 @@ describe("childPageLinks and childSitePages", () => {
       },
     ]);
   });
+
+  it("draws the drawings of a page of drawings alone under the heading of byte layouts", () => {
+    // GIVEN
+    const drawn = {
+      ...base,
+      id: "protocol/fields",
+      path: "/protocol/fields",
+      parent: "protocol",
+      title: "欄",
+      after: "a",
+    };
+
+    // WHEN
+    const result = childSitePages([{ ...drawn, drawings: ["m/f.md"] }], [], undefined);
+
+    // THEN
+    expect(result).toEqual([
+      {
+        path: "/protocol/fields",
+        viewId: "protocol/fields",
+        title: "欄",
+        texts: "protocol/fields",
+        parent: "/protocol",
+        withoutDiagram: true,
+        bytes: true,
+      },
+    ]);
+  });
 });

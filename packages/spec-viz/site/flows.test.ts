@@ -389,6 +389,41 @@ describe("takeMainFlow", () => {
     ]);
   });
 
+  it("takes out the diagrams of a list of main flows in the order of the list, each with its notes", () => {
+    // GIVEN: input(PageFlowGroup[])
+    const notes = { "c.md#処理の流れ": [{ text: "補足", children: [] }] };
+    const withNotes: PageFlowGroup[] = [
+      { flows: [flow("c.md#処理の流れ", 5)], sequences: [sequence("c.md#スレッドモデル", 2)], notes },
+      { part: "認証", flows: [], sequences: [sequence("a.md#処理の流れ", 8)] },
+    ];
+
+    // WHEN
+    const result = takeMainFlow(withNotes, { id: ["a.md#処理の流れ", "c.md#処理の流れ"], ...texts }, "connection");
+
+    // THEN
+    expect(result.main.group).toEqual({
+      flows: [{ ...flow("c.md#処理の流れ", 5), at: 1 }],
+      sequences: [{ ...sequence("a.md#処理の流れ", 8), at: 0 }],
+      notes,
+    });
+    expect(result.rest).toEqual([{ flows: [], sequences: [sequence("c.md#スレッドモデル", 2)], notes }]);
+  });
+
+  it("throws listing an id of a list of main flows named twice and one of no diagram", () => {
+    // WHEN
+    const run = () =>
+      takeMainFlow(page, { id: ["c.md#処理の流れ", "c.md#処理の流れ", "x.md#無い"], ...texts }, "connection");
+
+    // THEN
+    expect(run).toThrow(
+      [
+        "the texts do not match the specification:",
+        "connection mainFlow: c.md#処理の流れ is named twice",
+        "connection mainFlow: no diagram of the page is x.md#無い",
+      ].join("\n"),
+    );
+  });
+
   it("takes out the sequence diagram of the main flow, and leaves out the groups left without a diagram", () => {
     // WHEN
     const result = takeMainFlow(page, { id: "a.md#処理の流れ", ...texts }, "connection");

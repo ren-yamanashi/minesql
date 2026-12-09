@@ -1,6 +1,8 @@
 import type { CoverageTexts, SectionCoverage } from "../c4/texts-yaml-coverage.ts";
 import { type CoverageSection, documentGroup, type SpecSections } from "../extract/coverage-sections.ts";
-import type { SectionPart } from "../extract/section-parts.ts";
+import { type SectionPart, sectionParts } from "../extract/section-parts.ts";
+import { noteTexts } from "./flows.ts";
+import type { SitePage } from "./pages.ts";
 import { countParts, type PartCount, partLabel, type PartWays, partWays, unassignedErrors } from "./part-coverage.ts";
 
 /**
@@ -29,16 +31,18 @@ export interface PageDrawings {
    * state's item, the titles of the lists and the events). Of a state's item, the page writes the part after its colon.
    */
   writes: Set<string>;
+  /** The texts any page writes in notes from the other sections its texts' `notesFrom` names (see notedTexts). */
+  noted?: Set<string>;
   /** How the page writes a text of the specification (see site/display-words.ts); as it is when left out. */
   shownAs?: (text: string) => string;
 }
 
 /**
- * The drawings, the models and the texts written whole of all the pages: a page's coverage may name a drawing of any
- * page, and may trim or reword a text any page writes, as the pages write a text trimmed or reworded wherever they
- * show it (see site/display-coverage.ts).
+ * The drawings, the models, the texts written whole and the noted texts of all the pages: a page's coverage may name
+ * a drawing of any page, and may trim or reword a text any page writes, as the pages write a text trimmed or reworded
+ * wherever they show it (see site/display-coverage.ts).
  */
-export type SiteDrawings = Pick<PageDrawings, "drawn" | "models" | "writes">;
+export type SiteDrawings = Pick<PageDrawings, "drawn" | "models" | "writes" | "noted">;
 
 /** The drawings, the models and the written texts of the pages, each page's added to those of the pages before it. */
 export function siteDrawings(pages: PageDrawings[]): SiteDrawings {
@@ -46,6 +50,7 @@ export function siteDrawings(pages: PageDrawings[]): SiteDrawings {
     drawn: new Map(pages.flatMap((page) => [...page.drawn])),
     models: new Map(pages.flatMap((page) => [...page.models])),
     writes: new Set(pages.flatMap((page) => [...page.writes])),
+    noted: new Set(pages.flatMap((page) => [...(page.noted ?? [])])),
   };
 }
 
@@ -53,6 +58,31 @@ export function siteDrawings(pages: PageDrawings[]): SiteDrawings {
 export function findSection(spec: SpecSections, id: string): CoverageSection | undefined {
   const document = id.slice(0, id.indexOf("#"));
   return spec.get(document)?.sections.find((section) => section.id === id);
+}
+
+/**
+ * The texts of the parts of the other sections `notesFrom` names for a diagram that the page writes in the notes
+ * below it, as the page writes them (`shownAs`): the coverage of any page counts such a part as shown, as the page
+ * that names its section may be another.
+ */
+export function notedTexts(
+  page: Pick<SitePage, "flows" | "mainFlow">,
+  notesFrom: Record<string, string[]> = {},
+  spec: SpecSections,
+  shownAs: (text: string) => string = (text) => text,
+): Set<string> {
+  const groups = [...(page.flows ?? []), ...(page.mainFlow ? [page.mainFlow.group] : [])];
+  return new Set(
+    Object.entries(notesFrom).flatMap(([id, others]) => {
+      const shown = new Set(groups.flatMap((group) => noteTexts(group.notes?.[id] ?? [])));
+      return others
+        .flatMap((other) => {
+          const section = findSection(spec, other);
+          return section ? sectionParts(section).map((part) => shownAs(part.text)) : [];
+        })
+        .filter((text) => shown.has(text));
+    }),
+  );
 }
 
 /**

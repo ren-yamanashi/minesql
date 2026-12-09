@@ -8,7 +8,7 @@ import type { DrawingKind } from "./section-coverage.ts";
 
 type Inside = RelationParts["inside"];
 
-/** The parts of a relation's texts one page shows: those of the sections of the documents the page shows. */
+/** The parts of a relation's texts one page shows: those of the sections the page shows. */
 export interface ShownParts {
   purpose?: string;
   why?: RelationParts["why"];
@@ -30,10 +30,14 @@ export interface RelationShown {
   texts?: string[];
 }
 
-/** A page of a relation: the relation's page first, then its child pages, each with the documents it shows. */
+/**
+ * A page of a relation: the relation's page first, then its child pages, each with the sections it shows and the
+ * drawings of other pages it draws in their place (`drawings`).
+ */
 export interface RelationPageScope {
   id: string;
-  shows: (document: string) => boolean;
+  owns: (section: string) => boolean;
+  drawings?: string[];
 }
 
 const documentOf = (id: string) => id.slice(0, id.indexOf("#"));
@@ -56,11 +60,11 @@ interface Taken {
 }
 
 /**
- * The parts of a relation's page (`shown`) each page of the relation shows: a part goes to the page that shows the
- * document of its section, the purpose to the relation's page. Each page gets the drawings and the texts of the
- * specification its parts show (see coverageOf). Lists a part whose document no page shows, and a part whose sections
- * two pages would split (the main flow and the section its button goes to, the frame and its example, the features and
- * the comparison).
+ * The parts of a relation's page (`shown`) each page of the relation shows: a part goes to the page that shows its
+ * section, a classDiagram of the specification to the page that takes it (`drawings`) when one does, and the purpose to
+ * the relation's page. Each page gets the drawings and the texts of the specification its parts show (see coverageOf).
+ * Lists a part whose section no page shows, and a part whose sections two pages would split (the main flow and the
+ * section its button goes to, the frame and its example, the features and the comparison).
  */
 export function splitRelation(
   shown: RelationShown,
@@ -70,14 +74,16 @@ export function splitRelation(
   where: string,
 ): { pages: Map<string, RelationShown>; errors: string[] } {
   const errors: string[] = [];
+  const ownerOf = (id: string) => pages.find((page) => page.owns(id));
   const pageOf = (id: string, what: string): Taken | undefined => {
-    const page = pages.find((candidate) => candidate.shows(documentOf(id)));
-    if (!page) errors.push(`${where} ${what}: no page shows ${documentOf(id)}`);
+    const page = ownerOf(id);
+    if (!page) errors.push(`${where} ${what}: no page shows ${id}`);
     return page ? take(page.id) : undefined;
   };
   const together = (first: string, second: string, what: string) => {
-    const [a, b] = [first, second].map((id) => pages.find((page) => page.shows(documentOf(id)))?.id);
-    if (a !== b) errors.push(`${where} ${what}: ${second} is not shown by the page of ${first}`);
+    if (ownerOf(first)?.id !== ownerOf(second)?.id) {
+      errors.push(`${where} ${what}: ${second} is not shown by the page of ${first}`);
+    }
   };
   const taken = new Map<string, Taken>();
   const take = (id: string): Taken => {
@@ -133,7 +139,9 @@ export function splitRelation(
     add(pageOf(notes.id, "details notes"), shownIds(notes), shownBlocks(notes), set);
   }
   for (const diagram of shown.classes?.diagrams ?? []) {
-    const page = pageOf(diagram.id, "classes");
+    const taker = pages.find((candidate) => candidate.drawings?.includes(diagram.id));
+    // A second diagram under one heading has a number after the heading's id.
+    const page = taker ? take(taker.id) : pageOf(diagram.id.replace(/ \d+$/, ""), "classes");
     if (!page || !shown.classes) continue;
     detailsOf(page.parts);
     page.classes ??= { ...shown.classes, diagrams: [] };
@@ -143,7 +151,7 @@ export function splitRelation(
   for (const page of pages) {
     const own = taken.get(page.id);
     if (!own) continue;
-    const anchors = Object.entries(shown.parts.anchors).filter(([id]) => page.shows(documentOf(id)));
+    const anchors = Object.entries(shown.parts.anchors).filter(([id]) => page.owns(id));
     result.set(page.id, {
       parts: { ...own.parts, anchors: Object.fromEntries(anchors) },
       ...(own.classes ? { classes: own.classes } : {}),

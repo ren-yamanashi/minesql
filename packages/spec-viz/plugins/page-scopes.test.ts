@@ -64,7 +64,7 @@ describe("moduleDocumentPaths", () => {
 });
 
 describe("pageScopes", () => {
-  it("lets the module's page show the documents but its child pages', and each child page its own", () => {
+  it("lets the module's page show its module's documents but its child pages', and each child page its own", () => {
     // WHEN
     const result = pageScopes([module, other], [child]);
 
@@ -72,7 +72,25 @@ describe("pageScopes", () => {
     expect(result.map(({ id, shows }) => [id, shows("002_conn/handler.md"), shows("002_conn/auth.md")])).toEqual([
       ["conn", true, false],
       ["conn/auth", false, true],
-      ["acl", true, true],
+      ["acl", false, false],
+    ]);
+  });
+
+  it("lets a page of drawings alone show no section and name none in its coverage", () => {
+    // GIVEN
+    const drawn: ChildPage = { ...child, id: "conn/drawn", path: "/conn/drawn", document: undefined };
+
+    // WHEN
+    const result = pageScopes([module], [drawn]).map(({ id, owns, covers }) => [
+      id,
+      owns("002_conn/handler.md#流れ"),
+      covers("002_conn/handler.md#流れ"),
+    ]);
+
+    // THEN
+    expect(result).toEqual([
+      ["conn", true, true],
+      ["conn/drawn", false, false],
     ]);
   });
 
@@ -96,7 +114,7 @@ describe("pageScopes", () => {
 
   it("lets a page draw its main flow from the document of a page below it, which that page then does not draw", () => {
     // GIVEN
-    const mainFlows = { conn: "002_conn/auth.md#流れ" };
+    const mainFlows = { conn: ["002_conn/auth.md#流れ"] };
 
     // WHEN
     const result = pageScopes([module], [child], mainFlows);
@@ -107,6 +125,22 @@ describe("pageScopes", () => {
     ).toEqual([
       ["conn", true, false],
       ["conn/auth", false, true],
+    ]);
+  });
+
+  it("lets a page draw each of its main flows from the documents of the pages below it", () => {
+    // GIVEN
+    const mainFlows = { conn: ["002_conn/auth.md#流れ", "002_conn/auth.md#ほかの流れ"] };
+
+    // WHEN
+    const result = pageScopes([module], [child], mainFlows);
+
+    // THEN
+    expect(
+      result.map(({ id, draws }) => [id, draws("002_conn/auth.md#流れ"), draws("002_conn/auth.md#ほかの流れ")]),
+    ).toEqual([
+      ["conn", true, true],
+      ["conn/auth", false, false],
     ]);
   });
 
@@ -257,7 +291,7 @@ describe("pageScopes", () => {
 
   it("does not let a page draw a main flow of the document of a page that is not below it", () => {
     // GIVEN
-    const mainFlows = { "conn/auth": "002_conn/handler.md#流れ" };
+    const mainFlows = { "conn/auth": ["002_conn/handler.md#流れ"] };
 
     // WHEN
     const result = pageScopes([module], [child], mainFlows);

@@ -11,6 +11,7 @@ import { withLifts } from "../c4/lifts.ts";
 import { withOpenedBy } from "../c4/opened-by.ts";
 import { orientViews } from "../c4/orient.ts";
 import { applyTexts, type PageTexts } from "../c4/texts.ts";
+import { mainFlowIds } from "../c4/texts-yaml-views.ts";
 import { acrossModules } from "../extract/across-documents.ts";
 import { specSections } from "../extract/coverage-sections.ts";
 import { moduleTables } from "../extract/module-tables.ts";
@@ -28,7 +29,7 @@ import { withStages } from "../site/stages.ts";
 import { withSupport } from "../site/support.ts";
 import { hiddenTexts, ownTexts, supportedParts } from "../site/support-coverage.ts";
 import { withoutHidden } from "../site/support-hiding.ts";
-import { emptyTablesErrors, takenDrawings, takenErrors, withTakenDrawings } from "./child-drawings.ts";
+import { drawingTakers, emptyTablesErrors, takenDrawings, takenErrors, withTakenDrawings } from "./child-drawings.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
 import { documentPages } from "./page-claims.ts";
 import { unownedCoverage } from "./page-coverage.ts";
@@ -87,19 +88,21 @@ export async function writeModel(): Promise<SitePage[]> {
   const generated = withOpenedBy(withElementViews(texted, children), byPage(texts, "openedBy"), topView);
   const models = await readModelDiagrams(modelsDir, [...spec.modules, ...across], relationSlugs());
   const sections = specSections(specRoot);
-  const related = await withRelations(generated, spec, specRoot, models, children, sections);
+  const takers = drawingTakers(children, texts);
+  const related = await withRelations(generated, spec, specRoot, models, children, sections, takers.takers);
   const { model, held } = related;
   const mainFlows = Object.fromEntries(
-    Object.entries(texts).flatMap(([page, { mainFlow }]) => (mainFlow ? [[page, mainFlow.id]] : [])),
+    Object.entries(texts).flatMap(([page, { mainFlow }]) => (mainFlow ? [[page, mainFlowIds(mainFlow)]] : [])),
   );
-  const taken = takenDrawings(children, models, index, texts);
+  const taken = takenDrawings(takers.takers, models, index, texts);
   const ownScopes = pageScopes(modules, children, mainFlows).map((scope) =>
     relations.includes(scope.module) ? { ...scope, held } : scope,
   );
-  const scopes = withTakenDrawings(ownScopes, children, taken.taken);
+  const scopes = withTakenDrawings(ownScopes, taken.taken);
   const unowned = [
+    ...takers.errors,
     ...taken.errors,
-    ...takenErrors(children, taken.taken, ownScopes, texts),
+    ...takenErrors(taken.taken, ownScopes, texts, related.classes),
     ...emptyTablesErrors(children, texts, models, index),
     ...scopes.flatMap((scope) => unownedCoverage(texts[scope.id], scope.covers, scope.id)),
   ];

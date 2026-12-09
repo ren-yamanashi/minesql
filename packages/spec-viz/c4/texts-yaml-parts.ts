@@ -2,8 +2,8 @@ import { entries, isRecord, text, textList, textMapping } from "./yaml-values.ts
 
 /**
  * A page of its own under the page whose texts name it (`<page's path>/<name>`): a document, sections of the
- * specification, or the byte tables of sections the page above shows. Exactly one of `document`, `sections` and
- * `tables`.
+ * specification, the byte tables of sections the page above shows, or drawings of other pages alone. One of
+ * `document`, `sections` and `tables`, or `drawings` without them.
  */
 export interface ChildTexts {
   /**
@@ -11,13 +11,16 @@ export interface ChildTexts {
    * `reference/authentication_spec.md`).
    */
   document?: string;
-  /** The sections (`<document>#<heading>`, a `##` with its `###`), of any document of the specification. */
+  /**
+   * The sections (`<document>#<heading>`, of any depth, with the sections under it), of any document of the
+   * specification.
+   */
   sections?: string[];
   /** The sections the page above shows whose byte tables, and the bands made of them, this page draws instead. */
   tables?: string[];
   /**
-   * The drawings of the page above this page draws instead: models of models/ by their files, and drawings the texts
-   * key by an id of the specification.
+   * The drawings of other pages this page draws instead: models of models/ by their files, and drawings the texts key
+   * by an id of the specification.
    */
   drawings?: string[];
   /** The element of the first diagram of the page above that opens this page of `sections`, drawn at its top. */
@@ -99,7 +102,9 @@ export function childTexts(value: unknown, where: string): Record<string, ChildT
   return entries(value, where, keys, (entry, at) => {
     const { document, sections, tables, drawings, element, stage, after } = entry;
     const given = [document, sections, tables].filter((shown) => shown !== undefined).length;
-    if (given !== 1) throw new Error(`${at}: give one of document, sections or tables`);
+    if (given > 1 || (given === 0 && drawings === undefined)) {
+      throw new Error(`${at}: give one of document, sections or tables, or drawings alone`);
+    }
     if (element !== undefined && sections === undefined) throw new Error(`${at} element: only with sections`);
     if (element !== undefined && stage !== undefined) throw new Error(`${at}: give either element or stage`);
     return {

@@ -23,8 +23,8 @@ const sections: SpecSections = new Map(
 
 /** The relation's page, and its child page of flow.md. */
 const pages: RelationPageScope[] = [
-  { id: "protocol", shows: (document) => document !== flow },
-  { id: "protocol/flow", shows: (document) => document === flow },
+  { id: "protocol", owns: (section) => !section.startsWith(`${flow}#`) },
+  { id: "protocol/flow", owns: (section) => section.startsWith(`${flow}#`) },
 ];
 
 let spec: RelationSpec;
@@ -111,17 +111,53 @@ describe("splitRelation", () => {
 
   it("lists a part whose document no page shows", () => {
     // GIVEN: input(RelationPageScope[])
-    const only: RelationPageScope[] = [{ id: "protocol", shows: (document) => document !== flow }];
+    const only: RelationPageScope[] = [{ id: "protocol", owns: (section) => !section.startsWith(`${flow}#`) }];
 
     // WHEN
     const result = splitRelation(shownOf(), relationTexts, only, sections, where);
 
     // THEN
     expect(result.errors).toEqual([
-      `${where} inside flow: no page shows ${flow}`,
-      `${where} details sections: no page shows ${flow}`,
-      `${where} details sections: no page shows ${flow}`,
+      `${where} inside flow: no page shows ${flow}#全体像`,
+      `${where} details sections: no page shows ${flow}#SQL`,
+      `${where} details sections: no page shows ${flow}#規則`,
     ]);
+  });
+
+  it("gives a page of sections the parts of its sections, and the document's other parts to the page that shows them", () => {
+    // GIVEN: input(RelationPageScope[])
+    const bySection: RelationPageScope[] = [
+      { id: "protocol", owns: (section) => section !== `${flow}#規則` },
+      { id: "protocol/rules", owns: (section) => section === `${flow}#規則` },
+    ];
+
+    // WHEN
+    const result = splitRelation(shownOf(), relationTexts, bySection, sections, where);
+
+    // THEN
+    expect(result.errors).toEqual([]);
+    const sectionsOf = (id: string) => result.pages.get(id)?.parts.details?.sections.map((section) => section.id);
+    expect(sectionsOf("protocol")).toEqual([`${flow}#SQL`, `${x}#型`]);
+    expect(sectionsOf("protocol/rules")).toEqual([`${flow}#規則`]);
+  });
+
+  it("gives a classDiagram of the specification to the page that takes it", () => {
+    // GIVEN: input(RelationPageScope[])
+    const taking: RelationPageScope[] = [
+      ...pages,
+      { id: "protocol/fields", owns: () => false, drawings: [`${reference}#エラー`] },
+    ];
+
+    // WHEN
+    const result = splitRelation(shownOf(), relationTexts, taking, sections, where);
+
+    // THEN
+    expect(result.errors).toEqual([]);
+    expect(result.pages.get("protocol")?.classes).toBeUndefined();
+    expect(result.pages.get("protocol/fields")?.classes?.diagrams.map((diagram) => diagram.id)).toEqual([
+      `${reference}#エラー`,
+    ]);
+    expect(result.pages.get("protocol/fields")?.drawn).toEqual([[`${reference}#エラー`, "classDiagram"]]);
   });
 
   it("lists the main flow when the section its button goes to is on another page", () => {

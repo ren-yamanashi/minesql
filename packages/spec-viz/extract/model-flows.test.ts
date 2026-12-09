@@ -95,6 +95,24 @@ describe("withModelFlows", () => {
     expect(result.errors[1]).toMatch(/^models\/m\/f\.md: /);
   });
 
+  it("adds a model of another module the page draws at its section among the documents the page reads", async () => {
+    // GIVEN
+    const root = specRoot();
+    mkdirSync(join(root, "003_o"));
+    writeFileSync(join(root, "003_o", "c.md"), "# C\n\n## 流れ\n\n- y\n");
+    const other = {
+      ...model("o/s.md", "003_o/c.md#流れ", "sequenceDiagram", "sequenceDiagram\n    A->>B: x"),
+      module: "o",
+    };
+
+    // WHEN
+    const result = await withModelFlows([group], [other], root, module, ["003_o/c.md"]);
+
+    // THEN
+    expect(result.errors).toEqual([]);
+    expect(result.groups[0]?.sequences.map(({ id, at }) => [id, at])).toEqual([["o/s.md", 15]]);
+  });
+
   it("leaves the trees out of the flows (the page draws them as trees)", async () => {
     // GIVEN
     const models = [model("m/t.md", "002_m/a.md#流れ", "tree", "flowchart TD\n    a --> b")];

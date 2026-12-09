@@ -72,7 +72,8 @@ function draws({ id, kind }: { id: string; kind: DrawingKind }, part: SectionPar
 /**
  * Sorts the parts of the section by how the page shows them. A table or a diagram is shown when `drawn` names a drawing
  * of its id and kind (a flowchart also when `drawn` names a view), any other part when the page takes its text as the
- * page writes it (`page.texts`, see `page.shownAs`) or `read` names it as one the drawings show, and every part when
+ * page writes it (`page.texts`, see `page.shownAs`), any page writes it in notes from another section (`page.noted`),
+ * or `read` names it as one the drawings show, and every part when
  * `drawn` names the section shown as written. `later` names the parts the page does not show yet, and `support` those
  * the table of support tells, a table or a diagram by its id; `trim` and `reword` change how the page writes its parts,
  * not where they go, and name only a paragraph, an item or a heading the page writes as text (`page.writes`, or a part
@@ -131,7 +132,10 @@ export function partWays(section: CoverageSection, shown: SectionCoverage, page:
     const by = drawnBy(part);
     if (by) errors.push(`${label} is shown by ${by.kind} ${by.id}`);
   }
-  const takesText = (part: SectionPart) => page.texts.has(page.shownAs?.(part.text) ?? part.text);
+  const takesText = (part: SectionPart) => {
+    const text = page.shownAs?.(part.text) ?? part.text;
+    return page.texts.has(text) || page.noted?.has(text) === true;
+  };
   const isShown = (part: SectionPart) =>
     !support.has(part) &&
     (drawnBy(part) !== undefined ||

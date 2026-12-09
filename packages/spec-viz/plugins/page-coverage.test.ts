@@ -235,6 +235,36 @@ describe("pageCoverageErrors with the drawings of the site", () => {
     coverage: { finished: [], sections: { "m/a.md#サーバー": { models: ["m/o.md"] } } },
   };
 
+  it("counts an item as shown when another page writes it in the notes from a section of another document", () => {
+    // GIVEN
+    const sequence = { id: "x/b.md#流れ", title: "", at: 0, participants: [], boxes: [], nodes: [] };
+    const noting: SitePage = {
+      path: "/x",
+      viewId: "x",
+      title: "X",
+      flows: [
+        { flows: [], sequences: [sequence], notes: { [sequence.id]: [{ text: "接続を受け入れる", children: [] }] } },
+      ],
+    };
+    const noted: PageTexts = { elements: {}, relations: {}, notesFrom: { [sequence.id]: ["m/a.md#サーバー"] } };
+    const named: PageTexts = {
+      elements: {},
+      relations: {},
+      coverage: { finished: ["m/a.md"], sections: { "m/a.md#サーバー": {} } },
+    };
+    const drawings = pageDrawings(noting, [], noted, spec);
+
+    // WHEN
+    const result = {
+      alone: pageCoverageErrors(other, named, [], spec),
+      site: pageCoverageErrors(other, named, [], spec, undefined, siteDrawings([drawings])),
+    };
+
+    // THEN
+    expect([...(drawings.noted ?? [])]).toEqual(["接続を受け入れる"]);
+    expect(result).toEqual({ alone: [expect.stringContaining("is not shown")], site: [] });
+  });
+
   it("lets the coverage name a model another page draws, but not the notes", () => {
     // GIVEN
     const site = siteDrawings([pageDrawings(page, models), pageDrawings(other, models)]);

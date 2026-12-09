@@ -60,6 +60,17 @@ describe("childTexts", () => {
     expect(result).toEqual(value);
   });
 
+  it("reads a child page of drawings alone", () => {
+    // GIVEN
+    const value = { fields: { drawings: ["m/fields.md", "a.md#構造"], title: "欄", after: "a.md#1" } };
+
+    // WHEN
+    const result = childTexts(value, "w");
+
+    // THEN
+    expect(result).toEqual(value);
+  });
+
   it("throws for an unknown key", () => {
     // WHEN
     // THEN
@@ -69,8 +80,11 @@ describe("childTexts", () => {
   });
 
   it.each([
-    [{ title: "a", after: "b" }, "w x: give one of document, sections or tables"],
-    [{ document: "a.md", sections: ["a.md#b"], title: "a" }, "w x: give one of document, sections or tables"],
+    [{ title: "a", after: "b" }, "w x: give one of document, sections or tables, or drawings alone"],
+    [
+      { document: "a.md", sections: ["a.md#b"], title: "a" },
+      "w x: give one of document, sections or tables, or drawings alone",
+    ],
     [{ document: "a.md", element: "s.c", title: "a" }, "w x element: only with sections"],
     [{ tables: ["a.md#b"], element: "s.c", title: "a" }, "w x element: only with sections"],
     [

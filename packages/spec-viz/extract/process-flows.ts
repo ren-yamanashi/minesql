@@ -34,7 +34,7 @@ export interface ProcessFlow {
   source: string;
   vertices: FlowStep[];
   arrows: FlowArrow[];
-  /** The `##` or `###` section the flowchart is in (see sectionAt), as a module's flows give it. */
+  /** The section of the heading right above the flowchart (see sectionAt), as a module's flows give it. */
   section?: string;
 }
 
@@ -44,7 +44,7 @@ export interface UnreadFlow {
   reason: string;
   /** The line the diagram starts at in its document. */
   at?: number;
-  /** The `##` or `###` section the diagram is in (see sectionAt), as a module's flows give it. */
+  /** The section of the heading right above the diagram (see sectionAt), as a module's flows give it. */
   section?: string;
 }
 

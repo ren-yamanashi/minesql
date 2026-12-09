@@ -32,13 +32,14 @@ const page: PageDrawings = {
 };
 
 describe("siteDrawings", () => {
-  it("gathers the drawings, the models and the texts written whole of the pages", () => {
+  it("gathers the drawings, the models, the texts written whole and the noted texts of the pages", () => {
     // GIVEN
     const other: PageDrawings = {
       drawn: new Map([["m/o.md", "sequenceDiagram"]]),
       models: new Map([["m/y.md", ["m/a.md#構成"]]]),
       texts: new Map(),
       writes: new Set(["d"]),
+      noted: new Set(["e"]),
     };
 
     // WHEN
@@ -55,6 +56,7 @@ describe("siteDrawings", () => {
         ["m/y.md", ["m/a.md#構成"]],
       ]),
       writes: new Set(["c", "d"]),
+      noted: new Set(["e"]),
     });
   });
 });

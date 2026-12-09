@@ -27,8 +27,8 @@ export type DiagramKind = "flows" | "sequences" | "states";
 /**
  * A page of a module: its texts' id, which sections of the specification it shows, which diagrams, byte tables and
  * models it draws, and the documents it reads besides the module's own (`children`, see documentGroups): those of the
- * module's child pages, and those of its sections outside the module. A section is the id of a `##` or `###` heading,
- * or `<document>#` for the text above the first.
+ * module's child pages, and those of its sections outside the module. A section is the id of a heading under the
+ * document's title (`##`, `###` and deeper), or `<document>#` for the text above the first.
  */
 export interface PageScope {
   id: string;
@@ -90,24 +90,25 @@ function treeDocuments(specRoot: string, dir: string): string[] {
 }
 
 /**
- * The module's page, which shows the sections no page shows, then each of its child pages: one of a document shows the
- * document's sections, one of `sections` its sections (of any module's documents), and one of `tables` none, drawing
- * the byte tables of its sections (and the byte tables of models/ placed in them, and the bands made of them) in place
- * of the page above. A page draws the diagrams in the sections it shows, and its main flow (`mainFlows`, keyed by the
- * page's texts) when that is a diagram of a page below it, which that page does not draw; the models of its module, and
- * those of any module placed in a section of another module's document it shows. It reads the documents of the
- * module's child pages, and the documents outside the module its own sections are in.
+ * The module's page, which shows the sections of the module's documents no page shows, then each of its child pages:
+ * one of a document shows the document's sections, one of `sections` its sections (of any module's documents), one of
+ * `tables` none, drawing the byte tables of its sections (and the byte tables of models/ placed in them, and the bands
+ * made of them) in place of the page above, and one of drawings alone none. A page draws the diagrams in the sections
+ * it shows, and its main flows (`mainFlows`, keyed by the page's texts) that are diagrams of a page below it, which that
+ * page does not draw; the models of its module, and those of any module placed in a section of another module's
+ * document it shows. It reads the documents of the module's child pages, and the documents outside the module its own
+ * sections are in.
  */
 export function pageScopes(
   modules: ModuleSpec[],
   children: ChildPage[],
-  mainFlows: Record<string, string> = {},
+  mainFlows: Record<string, readonly string[]> = {},
 ): PageScope[] {
   // A section a page of sections names is that page's, whichever module's document it is in.
   const named = new Set(children.flatMap((child) => child.sections ?? []));
   return modules.flatMap((module) => {
     const own = children.filter((child) => child.module === module.slug);
-    const pages = [modulePage(module.slug, own, named), ...own.map(childPage)];
+    const pages = [modulePage(module, own, named), ...own.map(childPage)];
     const outside = (document: string) => !isModuleDocument(module, document);
     // Whether a page draws a diagram of the specification, before a page above takes it as its main flow.
     const holds = (page: OwnPage, drawing: string, section: string | undefined) =>
@@ -115,7 +116,7 @@ export function pageScopes(
     const takenBy = (drawing: string, section: string | undefined) =>
       pages.find(
         (above) =>
-          mainFlows[above.id] === drawing &&
+          (mainFlows[above.id] ?? []).includes(drawing) &&
           pages.some((below) => below.id.startsWith(`${above.id}/`) && holds(below, drawing, section)),
       );
     const moved = new Set(own.flatMap((child) => child.tables ?? []));
@@ -124,7 +125,8 @@ export function pageScopes(
       const { id, owns, tables } = page;
       const away = new Set(own.flatMap((child) => (child.parent === id ? (child.tables ?? []) : [])));
       const child = own.find((one) => one.id === id);
-      const listed = child?.sections;
+      // A page of drawings alone, like a page of byte tables, names no section in its coverage.
+      const listed = child && child.document === undefined && !tables ? (child.sections ?? []) : undefined;
       const foreign = (section: string) =>
         outside(documentOf(section)) && [...(listed ?? []), ...(tables ?? [])].includes(section);
       const read = documents.filter(
@@ -167,16 +169,13 @@ interface OwnPage {
 }
 
 /**
- * The module's page: the sections of the documents but those its child pages show (`children`) and those pages of
- * sections name (`named`).
+ * The module's page: the sections of the module's documents but those its child pages show (`children`) and those
+ * pages of sections name (`named`).
  */
-function modulePage(slug: string, children: ChildPage[], named: ReadonlySet<string>): OwnPage {
+function modulePage(module: ModuleSpec, children: ChildPage[], named: ReadonlySet<string>): OwnPage {
   const whole = children.flatMap((child) => (child.document === undefined ? [] : [child.document]));
-  return {
-    id: slug,
-    shows: (document) => !whole.includes(document),
-    owns: (section) => !whole.includes(documentOf(section)) && !named.has(section),
-  };
+  const shows = (document: string) => isModuleDocument(module, document) && !whole.includes(document);
+  return { id: module.slug, shows, owns: (section) => shows(documentOf(section)) && !named.has(section) };
 }
 
 function childPage(child: ChildPage): OwnPage {

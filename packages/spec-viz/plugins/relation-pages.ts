@@ -13,6 +13,7 @@ import { withRelationMap } from "../site/relation-map.ts";
 import { type RelationPageScope, splitRelation } from "../site/relation-split.ts";
 import { parseRelationTexts, type RelationTexts } from "../site/relation-texts.ts";
 import { colorRelations, relationColor, relationEntry, relationPage } from "../site/relations.ts";
+import type { DrawingTaker } from "./child-drawings.ts";
 import { pageScopes } from "./page-scopes.ts";
 import { textsDir } from "./texts-files.ts";
 
@@ -45,10 +46,12 @@ export function relationModules(specRoot: string, entries: ModuleEntry[]): Modul
 
 /**
  * The pages of the relations that have texts, each with the drawings of its models of models/ (`models`) and followed
- * by its child pages (`children`, see childPages), each page with the parts of the relation's texts of the documents it
- * shows (see splitRelation); the ids of the drawings, tables and models those parts draw (`held`), which the pages draw
- * no other way; and the model with the overview's lines of those relations drawn in the relations' color and with the
- * map of each relation (see withRelationMap). Warns of the sequence diagrams that mermaid cannot read (not drawn).
+ * by its child pages (`children`, see childPages), each page with the parts of the relation's texts of the sections it
+ * shows and the classDiagrams of the specification it takes (`takers`, see splitRelation); the ids of the drawings,
+ * tables and models those parts draw (`held`), which the pages draw no other way; the slug of the relation of each
+ * classDiagram of the specification its texts title (`classes`, keyed by the diagram's id); and the model with the
+ * overview's lines of those relations drawn in the relations' color and with the map of each relation (see
+ * withRelationMap). Warns of the sequence diagrams that mermaid cannot read (not drawn).
  */
 export async function withRelations(
   model: C4Model,
@@ -57,11 +60,13 @@ export async function withRelations(
   models: ModelDiagram[] = [],
   children: ChildPage[] = [],
   sections: SpecSections = new Map(),
-): Promise<{ model: C4Model; pages: SitePage[]; held: Set<string> }> {
+  takers: DrawingTaker[] = [],
+): Promise<{ model: C4Model; pages: SitePage[]; held: Set<string>; classes: Map<string, string> }> {
   const overviewRelations = model.relations.filter((relation) => relation.tag === overviewTag);
   const pages: SitePage[] = [];
   const ids: string[] = [];
   const maps: { slug: string; ends: [string, string]; rest: RelationTexts["journey"]["rest"] }[] = [];
+  const classes = new Map<string, string>();
   const modules = relationModules(specRoot, spec.entries);
   for (const slug of relationSlugs()) {
     const file = `${slug}.yaml`;
@@ -83,15 +88,16 @@ export async function withRelations(
     const scopes = pageScopes(
       modules.filter((module) => module.slug === slug),
       below,
-    );
+    ).map((scope) => ({ ...scope, drawings: takers.find((taker) => taker.id === scope.id)?.drawings ?? [] }));
     pages.push(...pageTree(page, texts, scopes, sections, below, children));
     ids.push(texts.relation);
+    for (const diagram of page.relation?.classes?.diagrams ?? []) classes.set(diagram.id, slug);
     if (page.relation) maps.push({ slug, ends: page.relation.ends, rest: texts.journey.rest });
   }
   const held = new Set(pages.flatMap((page) => (page.relation ?? page.relationShown)?.drawn ?? []).map(([id]) => id));
   const colored = { ...model, relations: colorRelations(model.relations, ids) };
   const drawn = maps.reduce((map, { slug, ends, rest }) => withRelationMap(map, slug, ends, rest), colored);
-  return { model: drawn, pages, held };
+  return { model: drawn, pages, held, classes };
 }
 
 /**

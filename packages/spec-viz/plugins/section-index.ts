@@ -6,14 +6,14 @@ import type { ModelDiagram } from "../extract/models.ts";
 import { byteTableSections, type HeadingSection, headingSections, sectionAt, topOf } from "../extract/section-lines.ts";
 import type { ModelPlace } from "./page-scopes.ts";
 
-/** The `##` and `###` headings of the documents of the specification, and the section each byte table is in. */
+/** The headings under the title of the documents of the specification, and the section each byte table is in. */
 export interface SectionIndex {
   headings: (document: string) => HeadingSection[];
   /** The section of a byte table of the specification, by its id (`<document>#<n>`). */
   tableSection: (table: string) => string;
   /** Whether the specification has the byte table. */
   hasTable: (table: string) => boolean;
-  /** Whether a byte table of the specification is in the section (`##` or `###`, without those under it). */
+  /** Whether a byte table of the specification is in the section (without those under it). */
   holdsTable: (section: string) => boolean;
   /** The section a line of a document is in (see sectionAt). */
   sectionAt: (document: string, line: number) => string;

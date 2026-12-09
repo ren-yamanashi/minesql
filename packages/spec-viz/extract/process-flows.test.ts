@@ -197,7 +197,7 @@ describe("moduleFlows", () => {
     ]);
   });
 
-  it("gives each diagram, and one mermaid cannot read, the `##` or `###` section it is in", async () => {
+  it("gives each diagram, and one mermaid cannot read, the section of the heading right above it", async () => {
     const root = mkdtempSync(join(tmpdir(), "spec-"));
     write(
       root,
@@ -239,7 +239,7 @@ describe("moduleFlows", () => {
       ),
     ).toEqual([
       [`${doc}#受付`, `${doc}#受付`],
-      [`${doc}#詳細`, `${doc}#認証`],
+      [`${doc}#詳細`, `${doc}#詳細`],
       [`${doc}#失敗`, `${doc}#失敗`],
       [`${doc}#状態`, `${doc}#状態`],
     ]);

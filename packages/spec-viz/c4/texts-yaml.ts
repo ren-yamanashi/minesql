@@ -1,11 +1,11 @@
 import { parse, stringify } from "yaml";
-import type { MainFlowTexts, PageTexts, TableTexts } from "./texts.ts";
+import type { PageTexts, TableTexts } from "./texts.ts";
 import { coverageTexts } from "./texts-yaml-coverage.ts";
 import { additionTexts, liftTexts } from "./texts-yaml-diagrams.ts";
 import { choiceTexts, classTexts, intervalTexts, wordLists } from "./texts-yaml-drawings.ts";
 import { badgeTexts, bandTexts, childTexts, compareTexts, formulaTexts, matrixTexts } from "./texts-yaml-parts.ts";
 import { treeTexts } from "./texts-yaml-trees.ts";
-import { stateTexts, viewTexts } from "./texts-yaml-views.ts";
+import { mainFlowTexts, stateTexts, viewTexts } from "./texts-yaml-views.ts";
 import { isRecord, text, textList, textMapping } from "./yaml-values.ts";
 
 const keys = [
@@ -46,6 +46,7 @@ const keys = [
   "additions",
   "lifts",
   "openedBy",
+  "drawings",
 ];
 
 /**
@@ -92,8 +93,9 @@ export function parseTexts(yaml: string, where: string): PageTexts {
 
 function drawingParts(document: Record<string, unknown>, where: string): Partial<PageTexts> {
   const { children, badges, compare, matrices, bands, formulas, tables, prose, syntax } = document;
-  const { notesFrom, breaks, timelines, opens, additions, lifts, openedBy } = document;
+  const { notesFrom, breaks, timelines, opens, additions, lifts, openedBy, drawings } = document;
   return {
+    ...(drawings === undefined ? {} : { drawings: textList(drawings, `${where} drawings`) }),
     ...(opens === undefined ? {} : { opens: textMappings(opens, `${where} opens`) }),
     ...(additions === undefined ? {} : { additions: additionTexts(additions, `${where} additions`) }),
     ...(lifts === undefined ? {} : { lifts: liftTexts(lifts, `${where} lifts`) }),
@@ -131,17 +133,6 @@ function tableTexts(value: unknown, where: string): Record<string, TableTexts> {
       ];
     }),
   );
-}
-
-function mainFlowTexts(value: unknown, where: string): MainFlowTexts {
-  if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
-  const unknownKeys = Object.keys(value).filter((key) => !["id", "heading", "restHeading"].includes(key));
-  if (unknownKeys.length > 0) throw new Error(`${where}: unknown keys ${unknownKeys.join(", ")}`);
-  return {
-    id: text(value["id"], `${where} id`),
-    heading: text(value["heading"], `${where} heading`),
-    restHeading: text(value["restHeading"], `${where} restHeading`),
-  };
 }
 
 /**

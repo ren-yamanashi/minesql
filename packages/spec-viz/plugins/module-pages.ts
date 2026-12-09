@@ -157,7 +157,7 @@ export async function modulePageParts(
       withDrawings(flows, { ...drawings, trees, bands, joins: joined.joins, syntax }, shownNotes, details),
       scenarios,
     ),
-    classes: pageClassDiagrams(own, classes, module, views, spec),
+    classes: pageClassDiagrams(own, classes, module, views, spec, id, new Set(model.elements.map((one) => one.fqn))),
     claims: moduleClaims(
       specRoot,
       shown.map((document) => document.document),

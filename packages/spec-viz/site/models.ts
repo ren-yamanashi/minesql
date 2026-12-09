@@ -34,10 +34,13 @@ export interface PageClassDiagram {
 }
 
 /**
- * The module's class diagrams of models/, drawn as the page's texts say. Throws, listing every mismatch: a diagram
- * without texts or texts without a diagram, a class without an element or an element of no class, an element the
- * page's diagrams do not draw, a described section the diagram is not drawn from, words of `read` that do not name one
- * item, and a diagram whose first section is in a document without a diagram of its parts.
+ * The class diagrams of models/ the page draws (`models`: the module's, and those it takes from other pages), drawn as
+ * the page's texts say. Throws, listing every mismatch: a diagram without texts or texts without a diagram, a class
+ * without an element or an element of no class, an element the page's diagrams do not draw (on a page that draws no
+ * diagram of the parts, an element that is not among the model's `elements`), a described section the diagram is not
+ * drawn from, words of `read` that do not name one item, and a diagram whose first section is in a document without a
+ * diagram of its parts. A page that draws no diagram of the parts (`views` is empty) draws its class diagrams at its top,
+ * after its own view id `page`, each class in the page's color.
  */
 export function pageClassDiagrams(
   models: (ModelDiagram & { classes: string[] })[],
@@ -45,12 +48,14 @@ export function pageClassDiagrams(
   module: ModuleSpec,
   views: C4View[],
   spec: SpecSections,
+  page: string = module.slug,
+  elements?: ReadonlySet<string>,
 ): PageClassDiagram[] {
   const where = `${module.slug} classes`;
-  const own = models.filter((model) => model.module === module.slug && model.kind === "classDiagram");
+  const own = models.filter((model) => model.kind === "classDiagram");
   const errors = Object.keys(texts ?? {})
     .filter((id) => !own.some((model) => model.id === id))
-    .map((id) => `${where}: ${id} is not a class diagram of models/${module.slug}`);
+    .map((id) => `${where}: ${id} is not a class diagram of models/ the page draws`);
   const drawn = own.flatMap((model) => {
     const own = texts?.[model.id];
     if (!own) {
@@ -58,9 +63,9 @@ export function pageClassDiagrams(
       return [];
     }
     const at = `${where} ${model.id}`;
-    const found = classErrors(model, own, views, spec);
+    const found = classErrors(model, own, views, spec, elements);
     errors.push(...found.errors.map((error) => `${at}: ${error}`));
-    const after = viewAfter(model, module, views);
+    const after = views.length === 0 ? page : viewAfter(model, module, views);
     if (after === undefined) errors.push(`${at}: the document of ${model.from[0] ?? ""} has no diagram of its parts`);
     return found.classes && after !== undefined
       ? [{ id: model.id, title: own.title, source: model.source, after, classes: found.classes }]
@@ -75,19 +80,24 @@ function classErrors(
   texts: ClassTexts,
   views: C4View[],
   spec: SpecSections,
+  elements?: ReadonlySet<string>,
 ): { errors: string[]; classes?: PageClass[] } {
   const named = (keys: string[], what: string) =>
     keys.filter((name) => !model.classes.includes(name)).map((name) => `${what}: ${name} is not a class`);
   const tones = new Map(model.classes.map((name) => [name, tone(texts.elements[name], views)]));
   const sections = Object.entries(texts.described).map(([name, id]) => ({ name, id, found: findSection(spec, id) }));
   const read = classReadItems(texts, spec);
+  const unknown = (fqn: string) => views.length === 0 && elements !== undefined && !elements.has(fqn);
   const errors = [
     ...named(Object.keys(texts.elements), "elements"),
     ...named(Object.keys(texts.described), "described"),
     ...model.classes.filter((name) => !texts.elements[name]).map((name) => `elements: no element for ${name}`),
     ...[...tones]
-      .filter(([name, found]) => texts.elements[name] && !found)
+      .filter(([name, found]) => texts.elements[name] && !found && views.length > 0)
       .map(([name]) => `elements: ${texts.elements[name] ?? ""} is not drawn on the page`),
+    ...Object.values(texts.elements)
+      .filter(unknown)
+      .map((fqn) => `elements: ${fqn} is not an element of the model`),
     ...sections
       .filter(({ id, found }) => !found || !model.from.includes(id))
       .map(({ id }) => `described: ${id} is not a section the diagram is drawn from`),
@@ -145,9 +155,9 @@ function viewAfter(model: ModelDiagram, module: ModuleSpec, views: C4View[]): st
 /**
  * The items and paragraphs shown below each diagram the texts' `notes` name, keyed by the diagram's id: those of the
  * sections it is drawn from (`sources`, a model's `from`, or the section a diagram of the specification is in, with
- * the other sections of its document `notesFrom` names) that start with the words, each nested item below the last of
+ * the other sections of any document `notesFrom` names) that start with the words, each nested item below the last of
  * them it is nested deeper than. Throws when a diagram is drawn from no section, words name no one item, or `notesFrom`
- * names a diagram without notes, a diagram not of the specification, or a section not of the diagram's document.
+ * names a diagram without notes, a diagram not of the specification, or a section the specification does not have.
  * Whether the page draws the diagram is checked with its coverage (see page-coverage.ts).
  */
 export function diagramNotes(
@@ -187,15 +197,14 @@ export function diagramNotes(
 
 /**
  * Why the other sections `notesFrom` names for a diagram cannot give its notes: the diagram is not one of the
- * specification (`section`, the section it is in, is undefined), or a section is not one of the same document.
+ * specification (`section`, the section it is in, is undefined), or a section is not one of the specification.
  */
 function otherSectionErrors(others: string[], section: string | undefined, spec: SpecSections, at: string): string[] {
   if (others.length === 0) return [];
   if (section === undefined) return [`${at}: not a diagram of the specification (a model names its sections in from)`];
-  const document = section.slice(0, section.indexOf("#"));
   return others
-    .filter((other) => !findSection(spec, other) || !other.startsWith(`${document}#`))
-    .map((other) => `${at}: ${other} is not a section of ${document}`);
+    .filter((other) => !findSection(spec, other))
+    .map((other) => `${at}: ${other} is not a section of the specification`);
 }
 
 /** The parts as notes, each nested item under the last of the parts before it that it is nested deeper than. */
