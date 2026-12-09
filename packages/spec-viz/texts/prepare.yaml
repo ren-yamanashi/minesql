@@ -94,9 +94,6 @@ notes:
     - MineSQL 特有の仕様
     - プリペアは、テーブルを開くたびに
     - プリペアは、取得したヒストグラムの写しを
-  optimizer/histogram-read.md:
-    - テーブルを開くと、開いたテーブルは
-    - 閉じるまで同じ組を読み
   prepare/expression.md:
     - MySQL での仕様
     - 式の解決はリーフノードからルートノードへ進む
