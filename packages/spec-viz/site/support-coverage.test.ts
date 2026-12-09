@@ -23,7 +23,7 @@ const pages: Record<string, CoverageTexts> = {
     },
   },
 };
-const drawings: PageDrawings = { drawn: new Map(), models: new Map(), texts: new Map() };
+const drawings: PageDrawings = { drawn: new Map(), models: new Map(), texts: new Map(), writes: new Set() };
 
 describe("supportedParts", () => {
   it("takes the parts support names, a table by its id, and every part of a section with support: true", () => {

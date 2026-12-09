@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vite-plus/test";
-import { applyEdits, comparisonRange, shownText, shownTitle, textEdits } from "./display-words.ts";
+import type { Rewording } from "../c4/texts-yaml-coverage.ts";
+import {
+  applyEdits,
+  comparisonRange,
+  rewordedEdits,
+  rewordingErrors,
+  shownText,
+  shownTitle,
+  textEdits,
+} from "./display-words.ts";
 
 const trimmed = (text: string) => applyEdits(text, textEdits(text, true));
+const reworded = (text: string, rewordings: Rewording[]) => applyEdits(text, rewordedEdits(text, rewordings));
 
 describe("comparisonRange", () => {
   it("finds the last parenthesis that starts with MySQL, with the space before it", () => {
@@ -89,6 +99,91 @@ describe("textEdits", () => {
 
     // THEN
     expect(result).toBe("固定");
+  });
+});
+
+describe("rewordedEdits", () => {
+  it("leaves out the words with the spaces before them, and writes the words given in place of others", () => {
+    // WHEN
+    const result = [
+      reworded("既定は MySQL と同じ 256 KiB", [{ words: "MySQL と同じ" }]),
+      reworded("MySQL と同じく、ディクショナリテーブルの並びの順に番号を振る", [{ words: "MySQL と同じく、" }]),
+      reworded("MineSQL がサーバー自身のテーブルを置くスキーマで、MySQL の mysql スキーマに相当する", [
+        { words: "で、MySQL の mysql スキーマに相当する" },
+      ]),
+      reworded("MineSQL も字句解析器ではエラーを起こさず", [{ words: "MineSQL も", with: "MineSQL は" }]),
+    ];
+
+    // THEN
+    expect(result).toEqual([
+      "既定は 256 KiB",
+      "ディクショナリテーブルの並びの順に番号を振る",
+      "MineSQL がサーバー自身のテーブルを置くスキーマ",
+      "MineSQL は字句解析器ではエラーを起こさず",
+    ]);
+  });
+
+  it("takes the spaces after the words between two full-width characters, and makes several rewordings of one text", () => {
+    // WHEN
+    const result = [
+      reworded("情報は MySQL と同じ テーブルに持つ", [{ words: "MySQL と同じ" }]),
+      reworded("値で持ち、既定は MySQL と同じ on (MySQL はシステム変数)", [
+        { words: "MySQL と同じ" },
+        { words: "(MySQL はシステム変数)" },
+      ]),
+      reworded("あ 甲 乙 う", [{ words: "乙" }, { words: "甲" }]),
+    ];
+
+    // THEN
+    expect(result).toEqual(["情報はテーブルに持つ", "値で持ち、既定は on", "あう"]);
+  });
+
+  it("leaves out a code span whole, and writes the site's title words only out of the words it rewords", () => {
+    // WHEN
+    const result = [
+      reworded("MySQL の `sort_buffer_size` に当たり、既定は 256 KiB", [
+        { words: "MySQL の `sort_buffer_size` に当たり、" },
+      ]),
+      reworded("MineSQL 特有の仕様: 既定は MySQL と同じ 8", [{ words: "MySQL と同じ" }]),
+      reworded("既定は MySQL での仕様と同じ 8", [{ words: "MySQL での仕様と同じ" }]),
+    ];
+
+    // THEN
+    expect(result).toEqual(["既定は 256 KiB", "MineSQL の仕様: 既定は 8", "既定は 8"]);
+  });
+});
+
+describe("rewordingErrors", () => {
+  it("lists the words the text has not once, those that start or end in a code span, and those that overlap", () => {
+    // GIVEN
+    const text = "既定は MySQL と同じ 8 で、上限は MySQL と同じ (`MySQL の値`)";
+
+    // WHEN
+    const result = rewordingErrors(text, [
+      { words: "MySQL と同じ" },
+      { words: "MySQL と違う" },
+      { words: "MySQL の" },
+      { words: "値`)" },
+      { words: "既定は MySQL" },
+      { words: "MySQL と同じ 8", with: "8" },
+    ]);
+
+    // THEN
+    expect(result).toEqual([
+      "has MySQL と同じ 2 times, not once",
+      "has MySQL と違う 0 times, not once",
+      "has MySQL の in a code span",
+      "has 値`) in a code span",
+      "has 既定は MySQL and MySQL と同じ 8 overlapping",
+    ]);
+  });
+
+  it("finds nothing for words with a whole code span in them", () => {
+    // WHEN
+    const result = rewordingErrors("MySQL の `x` に当たり、既定は 8", [{ words: "MySQL の `x` に当たり、" }]);
+
+    // THEN
+    expect(result).toEqual([]);
   });
 });
 

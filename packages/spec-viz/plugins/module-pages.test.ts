@@ -133,4 +133,36 @@ describe("assertCoverage", () => {
     // THEN
     expect(result).not.toThrow();
   });
+
+  it("counts the parts the page shows reworded, and throws for a text two sections trim or reword otherwise", () => {
+    // GIVEN
+    const markdown = `## 流れ\n\n- 既定は MySQL と同じ 8\n\n${fence("flowchart TD\n  p --> q")}\n\n## 規則\n\n- 既定は MySQL と同じ 8\n`;
+    const spec = new Map([["m/a.md", coverageSections(markdown, "m/a.md")]]);
+    const notes = [{ text: "既定は 8", children: [] }];
+    const page: SitePage = { path: "/m", viewId: "m", title: "M", flows: [{ flows: [], notes: { m: notes } }] };
+    const reword = (words: string) => ({ 既定は: [{ words }] });
+    const texts = (rule: string) => ({
+      m: {
+        elements: {},
+        relations: {},
+        coverage: {
+          finished: ["m/a.md"],
+          sections: {
+            "m/a.md#流れ": { drawn: ["m"], reword: reword("MySQL と同じ") },
+            "m/a.md#規則": { by: ["m/a.md#流れ"], reword: reword(rule) },
+          },
+        },
+      },
+    });
+
+    // WHEN
+    const alike = () => assertCoverage([page], texts("MySQL と同じ"), [], spec, () => true);
+    const otherwise = () => assertCoverage([page], texts("MySQL と同じ 8"), [], spec, () => true);
+
+    // THEN
+    expect(alike).not.toThrow();
+    expect(otherwise).toThrow(
+      "m coverage m/a.md#規則: 既定は MySQL と同じ 8 is trimmed or reworded otherwise in m coverage m/a.md#流れ",
+    );
+  });
 });

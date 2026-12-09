@@ -28,6 +28,7 @@ const page: PageDrawings = {
   models: new Map([["m/x.md", ["m/a.md#規則"]]]),
   claims: new Set(["m/a.md#補足"]),
   texts: new Map([["c", "claims"]]),
+  writes: new Set(["c"]),
 };
 
 describe("coverageErrors", () => {

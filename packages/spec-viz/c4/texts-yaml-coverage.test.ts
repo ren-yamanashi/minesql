@@ -66,6 +66,43 @@ describe("coverageTexts", () => {
     );
   });
 
+  it("reads the words reword leaves out of each part and those it writes as other words", () => {
+    // GIVEN
+    const reword = { 既定は: ["MySQL と同じ", { "MineSQL も": "MineSQL は" }, { "(MySQL は b)": "" }] };
+
+    // WHEN
+    const result = coverageTexts({ sections: { a: { drawn: ["x"], reword } } }, "w");
+
+    // THEN
+    expect(result.sections["a"]?.reword).toEqual({
+      既定は: [
+        { words: "MySQL と同じ" },
+        { words: "MineSQL も", with: "MineSQL は" },
+        { words: "(MySQL は b)", with: "" },
+      ],
+    });
+  });
+
+  it("throws for reword as anything but a mapping of lists of words or of words with those written for them, without code", () => {
+    // GIVEN
+    const reword = (value: unknown) => () => coverageTexts({ sections: { a: { drawn: ["x"], reword: value } } }, "w");
+
+    // WHEN
+    // THEN
+    expect(reword(["x"])).toThrow("w sections a reword: not a mapping");
+    expect(reword({})).toThrow("w sections a reword: an empty mapping");
+    expect(reword({ x: "y" })).toThrow("w sections a reword x: not a list");
+    expect(reword({ x: [] })).toThrow("w sections a reword x: an empty list");
+    const neither = "neither words nor words with those written for them";
+    expect(reword({ x: [{ y: null }] })).toThrow(`w sections a reword x 0: ${neither}`);
+    expect(reword({ x: ["y", { y: "z", v: "w" }] })).toThrow(`w sections a reword x 1: ${neither}`);
+    expect(reword({ x: [""] })).toThrow("w sections a reword x 0: no words");
+    expect(reword({ x: [{ y: "`z`" }] })).toThrow("w sections a reword x 0: a code span in the words written for them");
+    expect(() => coverageTexts({ sections: { a: { later: true, reword: { x: ["y"] } } } }, "w")).toThrow(
+      "w sections a: later: true stands alone",
+    );
+  });
+
   it("throws for an empty list of drawings, models, sections, read parts, parts left for later, of support or trimmed", () => {
     // GIVEN
     const keys = ["drawn", "models", "by", "read", "later", "support", "trim"];

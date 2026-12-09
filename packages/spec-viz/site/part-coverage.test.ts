@@ -31,6 +31,7 @@ const page: PageDrawings = {
   ]),
   models: new Map(),
   texts: new Map([["b: y", "notes"]]),
+  writes: new Set(["b: y"]),
 };
 
 describe("partWays", () => {
@@ -196,11 +197,16 @@ describe("partWays of the parts trim names", () => {
     "## 節\n\n- 固定 (MySQL は可変)\n- 可変 (MySQL は固定)\n- 別 (InnoDB は違う)\n\n| a |\n| --- |\n| b |\n",
     "m/a.md",
   ).sections;
+  const writing: PageDrawings = {
+    ...page,
+    writes: new Set(["固定 (MySQL は可変)", "可変 (MySQL は固定)", "別 (InnoDB は違う)"]),
+  };
 
   it("shows a part the page takes as its text as the page writes it, and moves no part to another way", () => {
     // GIVEN
     const texts = new Map([["固定", "notes"]]);
-    const written: PageDrawings = { ...page, texts, shownAs: (text) => text.replace(" (MySQL は可変)", "") };
+    const shownAs = (text: string) => text.replace(" (MySQL は可変)", "");
+    const written: PageDrawings = { ...page, texts, writes: new Set(texts.keys()), shownAs };
 
     // WHEN
     const result = compared ? partWays(compared, { trim: ["固定"] }, written, "at") : undefined;
@@ -226,7 +232,7 @@ describe("partWays of the parts trim names", () => {
     const shown = { later: ["可変"], support: ["固定"], trim: ["固定", "可変", "別", "ない", "m/a.md#節"] };
 
     // WHEN
-    const result = compared ? partWays(compared, shown, page, "at").errors : undefined;
+    const result = compared ? partWays(compared, shown, writing, "at").errors : undefined;
 
     // THEN
     expect(result).toEqual([
@@ -236,6 +242,105 @@ describe("partWays of the parts trim names", () => {
       "at trim: 可変 (MySQL は固定) is also in later",
       "at trim: 別 (InnoDB は違う) has no parenthesis that starts with MySQL",
     ]);
+  });
+});
+
+describe("partWays of the parts reword names", () => {
+  const [compared] = coverageSections(
+    "## 節\n\n- 既定は MySQL と同じ 8\n- 固定 (MySQL は可変)\n- 可変 (MySQL は固定)\n- 別 (InnoDB は違う)\n",
+    "m/a.md",
+  ).sections;
+  const writing: PageDrawings = {
+    ...page,
+    writes: new Set(["既定は MySQL と同じ 8", "固定 (MySQL は可変)", "可変 (MySQL は固定)", "別 (InnoDB は違う)"]),
+  };
+
+  it("shows a part the page takes as its text as the page writes it", () => {
+    // GIVEN
+    const texts = new Map([["既定は 8", "notes"]]);
+    const shownAs = (text: string) => text.replace(" MySQL と同じ", "");
+    const written: PageDrawings = { ...page, texts, writes: new Set(texts.keys()), shownAs };
+    const shown = { reword: { 既定は: [{ words: "MySQL と同じ" }] } };
+
+    // WHEN
+    const result = compared ? partWays(compared, shown, written, "at") : undefined;
+
+    // THEN
+    expect(result?.shown).toEqual([{ kind: "item", text: "既定は MySQL と同じ 8" }]);
+    expect(result?.errors).toEqual([]);
+  });
+
+  it("lists a part of reword named twice, also in trim, later or support, with words it cannot reword, or named by no words", () => {
+    // GIVEN
+    const shown = {
+      later: ["可変"],
+      support: ["別"],
+      trim: ["固定"],
+      reword: {
+        既定は: [{ words: "MySQL と同じ" }, { words: "MySQL と違う" }],
+        "既定は MySQL": [{ words: "8" }],
+        固定: [{ words: "固定" }],
+        可変: [{ words: "可変" }],
+        別: [{ words: "別" }],
+        ない: [{ words: "ない" }],
+      },
+    };
+
+    // WHEN
+    const result = compared ? partWays(compared, shown, writing, "at").errors : undefined;
+
+    // THEN
+    expect(result).toEqual([
+      "at reword: 既定は MySQL と同じ 8 has MySQL と違う 0 times, not once",
+      "at reword: 既定は MySQL と同じ 8 is named twice",
+      "at reword: 固定 (MySQL は可変) is also in trim",
+      "at reword: 可変 (MySQL は固定) is also in later",
+      "at reword: 別 (InnoDB は違う) is also in support",
+      "at reword: no one part starts with ない",
+    ]);
+  });
+});
+
+describe("partWays of the parts trim and reword name that the page does not write as text", () => {
+  const [mixed] = coverageSections(
+    "## 節\n\n- 図だけ (MySQL は可変)\n- 書く (MySQL は固定)\n\n```sql\nSELECT 1 (MySQL は可)\n```\n",
+    "m/a.md",
+  ).sections;
+  const trim = ["図だけ", "書く", "SELECT"];
+
+  it("lists a part only the drawings show and a block that is not a paragraph, an item or a heading", () => {
+    // GIVEN
+    const writing: PageDrawings = { ...page, writes: new Set(["書く (MySQL は固定)"]) };
+    const reword = {
+      図だけ: [{ words: "(MySQL は可変)" }],
+      書く: [{ words: "(MySQL は固定)" }],
+      SELECT: [{ words: "(MySQL は可)" }],
+    };
+
+    // WHEN
+    const trimmed = mixed ? partWays(mixed, { read: ["図だけ"], trim }, writing, "at").errors : undefined;
+    const reworded = mixed ? partWays(mixed, { read: ["図だけ"], reword }, writing, "at").errors : undefined;
+
+    // THEN
+    expect(trimmed).toEqual([
+      "at trim: 図だけ (MySQL は可変) is not a text the page writes",
+      "at trim: SELECT 1 (MySQL は可) is not a text the page writes",
+    ]);
+    expect(reworded).toEqual([
+      "at reword: 図だけ (MySQL は可変) is not a text the page writes",
+      "at reword: SELECT 1 (MySQL は可) is not a text the page writes",
+    ]);
+  });
+
+  it("takes every paragraph, item and heading of the section shown as written as a text the page writes", () => {
+    // GIVEN
+    const written: PageDrawings = { ...page, drawn: new Map([["m/a.md#節", "prose"]]) };
+
+    // WHEN
+    const result = mixed ? partWays(mixed, { drawn: ["m/a.md#節"], trim }, written, "at").errors : undefined;
+
+    // THEN
+    expect(result).toEqual(["at trim: SELECT 1 (MySQL は可) is not a text the page writes"]);
   });
 });
 
