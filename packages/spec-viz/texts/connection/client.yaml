@@ -1,0 +1,104 @@
+purpose: 接続は、フレームを読み書きし、接続の状態を管理する
+classes:
+  connection/client.md:
+    title: 接続が持つもの
+    elements:
+      接続: server.conn.s.c
+    described:
+      接続: 002_connection/connection_handler.md#接続 (Client)
+    # The items the class's operations show, left out of the description of the class.
+    read:
+      - バイト列をフレームとして読み書きし
+      - 認証前のメッセージは自分で処理し
+sequences:
+  connection/tls.md: TLS への切り替え
+states:
+  002_connection/connection_handler.md#接続とセッションの状態遷移:
+    title: 接続の状態
+    path:
+      - invalid
+      - accepted
+      - authenticating_first
+      - running
+      - accepted_with_session
+    sink: closing
+    noteFrom: accepted
+    events: 状態を動かす出来事
+    eventsInBand:
+      - どの経路も
+# The whole section in its two columns, so that the drawings and the items of MySQL stand under the title of their
+# column. A cell does not draw the notes of its drawing, so the items below a drawing are cells of their own.
+compare:
+  002_connection/connection_handler.md#TLS への切り替え:
+    rows:
+      - left:
+          - drawing: connection/tls.md
+          - item: ハンドシェイクの待ち時間の上限
+          - item: TLS になった接続は安全な接続
+          - item: capability `tls` は、次の 2 つ
+          - item: "`tls` の値は、接続が TLS なら"
+          - drawing: 002_connection/connection_handler.md#TLS への切り替え
+        right: []
+      - left:
+          - item: MySQL での仕様 (証明書と秘密鍵)
+        right:
+          - item: 証明書と秘密鍵は、設定ファイルの
+          - item: TLS のバージョンは、設定ファイルの
+          - item: 証明書の自動生成と
+choices:
+  002_connection/connection_handler.md#TLS への切り替え:
+    title: ""
+    inputs:
+      - 接続の状態
+      - "`CapabilitiesSet` の `tls` の値"
+    intro: 次の設定は、エラー
+coverage:
+  sections:
+    002_connection/connection_handler.md#接続 (Client):
+      models:
+        - connection/client.md
+        - connection/components.md
+    002_connection/connection_handler.md#接続とセッションの状態遷移:
+      drawn:
+        - 002_connection/connection_handler.md#接続とセッションの状態遷移
+      models:
+        - connection/session-states.md
+      # The state diagram shows the states of the connection with these meanings and the events, and the state diagram
+      # of models/ on the page of the session the states of the session.
+      read:
+        - 接続 (Client) の状態
+        - 生成直後
+        - 受付済み
+        - 初回認証中
+        - 稼働中 (`running`)
+        - セッション再生成後
+        - 接続属性の設定と認証を受け付け
+        - 再認証が成功しても
+        - 稼働中を前提にした処理
+        - 終了中 (`closing`) → 終了
+        - セッションの状態
+        - 認証中 (`authenticating`)
+        - コマンド受付中 (`ready`)
+        - 終了中 (`closing`)
+        - 状態を動かす出来事
+        - クライアントからのメッセージ
+        - サーバー側の判断
+        - どの経路も
+    002_connection/connection_handler.md#TLS への切り替え:
+      drawn:
+        - 002_connection/connection_handler.md#TLS への切り替え
+      models:
+        - connection/tls.md
+      # The sequence diagram of connection/tls.md shows the steps.
+      read:
+        - クライアントが `CapabilitiesSet`
+        - サーバーは `Ok` を送る
+        - サーバーは、同じソケットの上で
+        - ハンドシェイクが成功したら
+        - クライアントは、`Ok`
+        - ハンドシェイクが失敗したら
+        # The titles of the columns laid side by side.
+        - MySQL での仕様
+        - MineSQL 特有の仕様
+      trim:
+        - TLS のバージョンは、設定ファイルの

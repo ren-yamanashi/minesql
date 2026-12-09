@@ -40,6 +40,24 @@ describe("moduleTables", () => {
     ]);
   });
 
+  it("collects the tables of the documents of extra outside the module's directory after the module's", () => {
+    const root = mkdtempSync(join(tmpdir(), "spec-"));
+    write(root, "007_acl/acl.md", table("認証"));
+    write(root, "004_session/session.md", table("セッション"));
+
+    // GIVEN: input(ModuleSpec)
+    const acl: ModuleSpec = module("007_acl");
+
+    // WHEN
+    const result = moduleTables(root, acl, ["007_acl/acl.md", "004_session/session.md"]);
+
+    // THEN
+    expect(result.map((group) => group.tables.map((found) => found.id))).toEqual([
+      ["007_acl/acl.md#1"],
+      ["004_session/session.md#1"],
+    ]);
+  });
+
   it("collects the tables of the documents of a page of a document at the root only", () => {
     const root = mkdtempSync(join(tmpdir(), "spec-"));
     write(root, "glossary.md", table("用語"));

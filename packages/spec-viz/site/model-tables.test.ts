@@ -127,34 +127,44 @@ describe("modelBand", () => {
 
 describe("borrowedBand", () => {
   const borrowed: LayoutTable = { id: "x/c.md#1", title: "認証文字列", fields: [] };
+  const drawsFrom = () => true;
 
   it("places a byte table of another page at the part of the section that starts with the words", () => {
+    // GIVEN
+    const lines = { offset: () => 100, drawsFrom };
+
     // WHEN
-    const result = borrowedBand("x/c.md#1", { in: "m/a.md#流れ", at: "分解する" }, borrowed, spec, () => 100);
+    const result = borrowedBand("x/c.md#1", { in: "m/a.md#流れ", at: "分解する" }, borrowed, spec, lines);
 
     // THEN
     expect(result).toEqual({ id: "x/c.md#1", at: 108, table: borrowed });
   });
 
-  it("returns why it cannot: no such table, no such section, or no one part starting with the words", () => {
+  it("returns why it cannot: no such table, no such section or one the page does not draw from, or no one part starting with the words", () => {
+    // GIVEN
+    const lines = { offset: () => 0, drawsFrom };
+    const elsewhere = { offset: () => 0, drawsFrom: () => false };
+
     // WHEN
     const result = [
-      borrowedBand("x/c.md#1", { in: "m/a.md#流れ", at: "分解する" }, undefined, spec, () => 0),
-      borrowedBand("x/c.md#1", { in: "m/a.md#ない", at: "分解する" }, borrowed, spec, () => 0),
-      borrowedBand("x/c.md#1", { in: "m/a.md#流れ", at: "ない" }, borrowed, spec, () => 0),
+      borrowedBand("x/c.md#1", { in: "m/a.md#流れ", at: "分解する" }, undefined, spec, lines),
+      borrowedBand("x/c.md#1", { in: "m/a.md#ない", at: "分解する" }, borrowed, spec, lines),
+      borrowedBand("x/c.md#1", { in: "m/a.md#流れ", at: "分解する" }, borrowed, spec, elsewhere),
+      borrowedBand("x/c.md#1", { in: "m/a.md#流れ", at: "ない" }, borrowed, spec, lines),
     ];
 
     // THEN
     expect(result).toEqual([
       { errors: ["not a byte table of a page"] },
-      { errors: ["m/a.md#ない is not a section"] },
+      { errors: ["m/a.md#ない is not a section of the page's documents"] },
+      { errors: ["m/a.md#流れ is not a section of the page's documents"] },
       { errors: ["no one part of m/a.md#流れ starts with ない"] },
     ]);
   });
 });
 
 describe("pageModelTables", () => {
-  const lines = { offset: () => 0, at: () => 5 };
+  const lines = { offset: () => 0, at: () => 5, drawsFrom: () => true };
 
   it("draws each table of models/ as its texts say, places the bands of other pages, and leaves other titles", () => {
     // GIVEN

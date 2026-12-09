@@ -66,6 +66,12 @@
   backdrop-filter: var(--blur);
 }
 
+/* A diagram of a few elements: the card is as tall as the diagram (--fitted-height, once the card's width is known). */
+.diagram-card.fitted {
+  height: min(var(--diagram-card-height), var(--fitted-height, var(--diagram-card-height)));
+  min-height: 0;
+}
+
 .more-diagram {
   margin-top: 32px;
 }

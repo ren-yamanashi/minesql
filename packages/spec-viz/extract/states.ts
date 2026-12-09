@@ -1,4 +1,4 @@
-import type { List, RootContent } from "mdast";
+import type { List, ListItem, RootContent } from "mdast";
 import { inlineMarkdown, itemText, parseMarkdown } from "./markdown.ts";
 import type { UnreadFlow } from "./process-flows.ts";
 import { parseStateDiagram, type StateDiagram } from "./state-diagram.ts";
@@ -32,6 +32,8 @@ export interface ProcessStateDiagram {
   meanings: StateMeaning[];
   /** The top-level items of the bullet lists under the heading, in the order written. */
   lists: SectionList[];
+  /** The `##` or `###` section the diagram is in, as a module's flows give it (see moduleFlows). */
+  section?: string;
 }
 
 /** The state diagrams of every section of a document, in the order written. */
@@ -68,7 +70,8 @@ export async function documentStates(
         lists: sectionLists(under),
       });
     } catch (error) {
-      unread.push({ id, reason: error instanceof Error ? error.message : String(error) });
+      const reason = error instanceof Error ? error.message : String(error);
+      unread.push({ id, reason, at: node.position?.start.line ?? 0 });
     }
   }
   return { states, unread };
@@ -95,6 +98,28 @@ export function stateMeanings(nodes: RootContent[], states: string[]): StateMean
   };
   for (const node of nodes) if (node.type === "list") visit(node);
   return states.flatMap((state) => found.get(state) ?? []);
+}
+
+/**
+ * The top-level item of the bullet lists among the nodes that lists the states (`名前 (`id`)` at the head of each item
+ * nested under it, before a colon or an arrow): the one whose items name every one of `states` and no other state.
+ * Undefined when no item does.
+ */
+export function ownStateItem(nodes: RootContent[], states: string[]): ListItem | undefined {
+  const named = (item: ListItem) =>
+    item.children
+      .flatMap((child) => (child.type === "list" ? child.children : []))
+      .flatMap((nested) => /^.+?\s*\(`([^`]+)`\)$/s.exec((itemText(nested).split(/[:→]/)[0] ?? "").trim())?.[1] ?? []);
+  return nodes
+    .flatMap((node) => (node.type === "list" ? node.children : []))
+    .find((item) => {
+      const found = named(item);
+      return (
+        found.length > 0 &&
+        found.every((state) => states.includes(state)) &&
+        states.every((state) => found.includes(state))
+      );
+    });
 }
 
 /** The top-level items of the bullet lists among the nodes, each with the items nested under it. */

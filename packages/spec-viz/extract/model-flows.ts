@@ -2,13 +2,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type CoverageSection, coverageSections } from "./coverage-sections.ts";
 import { parseDrawnFlowchart } from "./flowchart.ts";
+import { itemText } from "./markdown.ts";
 import type { ModelDiagram } from "./models.ts";
 import type { FlowGroup } from "./process-flows.ts";
 import { partStarting } from "./part-lines.ts";
 import { type DocumentGroup, documentGroups } from "./document-groups.ts";
 import { parseSequenceDiagram } from "./sequence-diagram.ts";
 import { parseStateDiagram } from "./state-diagram.ts";
-import { stateMeanings } from "./states.ts";
+import { ownStateItem, stateMeanings } from "./states.ts";
 import type { ModuleSpec } from "./types.ts";
 
 /**
@@ -16,8 +17,9 @@ import type { ModuleSpec } from "./types.ts";
  * added, each placed in the group
  * of the document of the first section it is drawn from (see documentGroups; `extra` as there), at that section's
  * heading (or at its part the model's `at` names), as the diagrams of the documents are placed at their lines. The
- * meanings of a state diagram's states are read from its sections, and its states are named by the model where the
- * sections name none. Lists why a model cannot be added: a section the module's documents do not have, words of `at`
+ * meanings of a state diagram's states are read from its sections (from the list of its states alone when they have
+ * one, see ownStateItem), and its states are named by the model where the sections name none. Lists why a model cannot
+ * be added: a section the module's documents do not have, words of `at`
  * that name no one part, or a diagram mermaid cannot read.
  */
 export async function withModelFlows(
@@ -70,7 +72,8 @@ export async function withModelFlows(
       } else {
         const diagram = await parseStateDiagram(model.source);
         const nodes = sections.flatMap((section) => section?.nodes ?? []);
-        const read = stateMeanings(nodes, diagram.states);
+        // The list of the diagram's own states says what they are, not an item about another thing's states.
+        const read = stateMeanings(ownStateItem(nodes, diagram.states)?.children ?? nodes, diagram.states);
         const names = Object.entries(model.states ?? {});
         errors.push(
           ...names
@@ -92,6 +95,30 @@ export async function withModelFlows(
       (found) => found.length > 0,
     );
   return { groups: filled.filter(drawn), errors };
+}
+
+/**
+ * The lists of the sections of `documents` that a state diagram of models/ (among `models`) draws as its states (see
+ * ownStateItem), each as `<section>\n<the list's title>`. A diagram mermaid cannot read draws none.
+ */
+export async function modelStateLists(models: ModelDiagram[], documents: DocumentLines[]): Promise<Set<string>> {
+  const sections = documents.flatMap((document) => document.sections);
+  const found = await Promise.all(
+    models
+      .filter((model) => model.kind === "stateDiagram")
+      .map(async (model) => {
+        const states = await parseStateDiagram(model.source).then(
+          (diagram) => diagram.states,
+          () => [],
+        );
+        return model.from.flatMap((id) => {
+          const section = sections.find((candidate) => candidate.id === id);
+          const item = section && ownStateItem(section.nodes, states);
+          return item ? [`${id}\n${itemText(item)}`] : [];
+        });
+      }),
+  );
+  return new Set(found.flat());
 }
 
 /**

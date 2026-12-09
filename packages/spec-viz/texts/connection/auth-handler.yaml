@@ -1,0 +1,34 @@
+purpose: 認証ハンドラは、認証メカニズム 1 つ分のやり取り (チャレンジの生成、応答の受け取り) を進める
+# The table of connection/mechanisms.md as a matrix: its columns of connections under whether they are secure.
+matrices:
+  connection/mechanisms.md:
+    title: 認証メカニズムと接続の種類
+    groups:
+      安全でない接続:
+        - TLS なしの TCP
+      安全な接続:
+        - TLS
+        - Unix ソケット
+    values:
+      使える: "yes"
+      使えない: "no"
+    marks:
+      "`MYSQL41`": "`MYSQL41`: `mysql_native_password`"
+notes:
+  connection/mechanisms.md:
+    - その接続で作れるメカニズムの一覧が
+    - 一覧にないメカニズム名は FATAL
+compare:
+  002_connection/authentication.md#認証ハンドラ (Authentication): {}
+coverage:
+  sections:
+    002_connection/authentication.md#認証ハンドラ (Authentication):
+      models:
+        - connection/mechanisms.md
+      # The matrix shows the kinds of the exchanges and the mechanisms of each kind of connection, and the main flow
+      # of authentication on the page of the connection handler what each kind sends.
+      read:
+        - 認証メカニズムの実装は 2 種類に分かれる
+        - チャレンジレスポンス型 (
+        - 1 往復型 (
+        - 作れる認証メカニズムは、接続が安全かどうか

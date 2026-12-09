@@ -2,7 +2,7 @@ import { acrossModules } from "../extract/across-documents.ts";
 import { type CoverageSection, documentGroup, specSections } from "../extract/coverage-sections.ts";
 import { specData } from "../extract/spec-data.ts";
 import { modelsDir, readModelDiagrams } from "../plugins/module-pages.ts";
-import { pageDrawings } from "../plugins/page-coverage.ts";
+import { pageDrawings, siteDrawings } from "../plugins/page-coverage.ts";
 import { relationSlugs } from "../plugins/relation-pages.ts";
 import { specRoot, writeModel } from "../plugins/spec-model.ts";
 import { readTexts, textsDir } from "../plugins/texts-files.ts";
@@ -30,12 +30,17 @@ const owners = new Map(
 );
 const pages = Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage]));
 const displays = pageDisplays(pages, spec);
+const drawingsOf = (page: (typeof sitePages)[number]) => {
+  const shownAs = (text: string) => shownText(displays(pageTexts(page)), text);
+  return pageDrawings(page, models, texts[pageTexts(page)], spec, shownAs);
+};
+// A section's coverage may name a drawing or a model of any page.
+const site = siteDrawings(sitePages.map(drawingsOf));
 const partsOf = (section: CoverageSection) => {
   const owner = owners.get(section.id);
   const page = owner && sitePages.find((candidate) => pageTexts(candidate) === owner.page);
   if (!owner || !page) return unshownSection(section);
-  const shownAs = (text: string) => shownText(displays(owner.page), text);
-  return partWays(section, owner.shown, pageDrawings(page, models, texts[owner.page], spec, shownAs), section.id);
+  return partWays(section, owner.shown, { ...drawingsOf(page), ...site }, section.id);
 };
 const { groups, uncovered, laterSections, supportSections, later, support, unassigned } = coverageReport(
   pages,

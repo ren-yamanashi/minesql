@@ -1,4 +1,5 @@
 import { moduleColors } from "../c4/colors.ts";
+import { mergedViews } from "../c4/element-views.ts";
 import { moreViewId } from "../c4/module-view.ts";
 import type { PageTexts } from "../c4/texts.ts";
 import type { ModuleSpec, SpecData } from "../extract/types.ts";
@@ -45,6 +46,13 @@ export interface SitePage {
   parent?: string;
   /** A child page whose document has no diagram of its parts: the page draws none at its top. */
   withoutDiagram?: true;
+  /**
+   * A child page an element opens, whose diagram draws the element with the few elements around it (see
+   * c4/element-views.ts): its card is no taller than the diagram.
+   */
+  elementView?: true;
+  /** A child page of byte tables (`tables`, see site/children.ts): its drawings are byte tables, drawn as bands. */
+  bytes?: true;
   /** The page's child pages, each linked to after the page's drawing `after`. */
   childLinks?: { after: string; path: string; title: string }[];
   /** The page's child pages of reference documents, linked to at the end of the page. */
@@ -75,11 +83,13 @@ export function ancestorPages(pages: SitePage[], page: SitePage): SitePage[] {
 
 /**
  * The overview, then the modules in the order of the module table, then the pages of the documents no module's
- * directory holds (`across`), each followed by its child pages. A child page shows the diagram of its document's parts,
- * which its module's page does not show; a page of `across` draws no diagram.
+ * directory holds (`across`), each followed by its child pages. A child page shows the diagram of its document's parts
+ * or of its element, which its module's page does not show below its first one (nor a diagram drawn into that one, see
+ * mergedViews); a page of `across` draws no diagram.
  */
 export function sitePages(spec: SpecData, children: ChildPage[] = [], across: ModuleSpec[] = []): SitePage[] {
   const links = (texts: string) => childPageLinks(children, texts);
+  const merged = mergedViews(spec.modules, children);
   const withChildren = (module: ModuleSpec, page: SitePage, color: string | undefined): SitePage[] => [
     page,
     ...childSitePages(
@@ -95,7 +105,7 @@ export function sitePages(spec: SpecData, children: ChildPage[] = [], across: Mo
       const own = children.filter((child) => child.module === module.slug);
       const more = (module.moreFlowcharts ?? [])
         .map((flowchart, index) => ({ viewId: moreViewId(module.slug, index), title: flowchart.title }))
-        .filter((diagram) => !own.some((child) => child.view === diagram.viewId));
+        .filter((diagram) => !own.some((child) => child.view === diagram.viewId) && !merged.has(diagram.viewId));
       const page: SitePage = {
         path: `/${module.slug}`,
         viewId: module.slug,
@@ -143,6 +153,8 @@ export function childSitePages(own: ChildPage[], children: ChildPage[], color: s
     texts: child.id,
     parent: `/${child.parent}`,
     ...(child.view === undefined ? { withoutDiagram: true as const } : {}),
+    ...(child.element === undefined ? {} : { elementView: true as const }),
+    ...(child.tables ? { bytes: true as const } : {}),
     ...(color ? { color } : {}),
     ...childPageLinks(children, child.id),
   }));

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseDrawnFlowchart } from "./flowchart.ts";
 import { inlineMarkdown, parseMarkdown } from "./markdown.ts";
+import { headingSections, sectionAt } from "./section-lines.ts";
 import { type ProcessSequence, documentSequences } from "./sequences.ts";
 import { documentGroups } from "./document-groups.ts";
 import { documentStates, type ProcessStateDiagram } from "./states.ts";
@@ -33,12 +34,18 @@ export interface ProcessFlow {
   source: string;
   vertices: FlowStep[];
   arrows: FlowArrow[];
+  /** The `##` or `###` section the flowchart is in (see sectionAt), as a module's flows give it. */
+  section?: string;
 }
 
 /** A flowchart that mermaid could not read, with why. */
 export interface UnreadFlow {
   id: string;
   reason: string;
+  /** The line the diagram starts at in its document. */
+  at?: number;
+  /** The `##` or `###` section the diagram is in (see sectionAt), as a module's flows give it. */
+  section?: string;
 }
 
 /**
@@ -95,7 +102,8 @@ export async function documentFlows(
         arrows: flowchart.edges.map((edge, index) => ({ id: edgeIds[index] ?? "", ...edge })),
       });
     } catch (error) {
-      unread.push({ id, reason: error instanceof Error ? error.message : String(error) });
+      const reason = error instanceof Error ? error.message : String(error);
+      unread.push({ id, reason, at: node.position?.start.line ?? 0 });
     }
   }
   return { flows, unread };
@@ -103,8 +111,8 @@ export async function documentFlows(
 
 /**
  * The flowcharts (see documentFlows), the sequence diagrams and the state diagrams of the module's documents
- * and of the documents of `extra` under its directory (see documentGroups), grouped by the storage engine's parts for
- * the storage engine. Groups without any are left out.
+ * and of the documents of `extra` (see documentGroups), grouped by the storage engine's parts for
+ * the storage engine, each with the section it is in. Groups without any are left out.
  */
 export async function moduleFlows(specRoot: string, module: ModuleSpec, extra: string[] = []): Promise<FlowGroup[]> {
   const groups: FlowGroup[] = [];
@@ -121,15 +129,21 @@ export async function moduleFlows(specRoot: string, module: ModuleSpec, extra: s
     let lines = 0;
     for (const document of documents) {
       const markdown = readFileSync(join(specRoot, document), "utf8");
+      const headings = headingSections(markdown, document);
+      const placed = <T extends { at?: number }>(drawing: T): T & { at: number; section: string } => ({
+        ...drawing,
+        at: lines + (drawing.at ?? 0),
+        section: sectionAt(headings, document, drawing.at ?? 0),
+      });
       const found = await documentFlows(markdown, document);
       const drawn = await documentSequences(markdown, document);
-      group.flows.push(...found.flows.map((flow) => ({ ...flow, at: lines + flow.at })));
-      group.unread.push(...found.unread);
-      group.sequences.push(...drawn.sequences.map((sequence) => ({ ...sequence, at: lines + sequence.at })));
-      group.unreadSequences.push(...drawn.unread);
+      group.flows.push(...found.flows.map(placed));
+      group.unread.push(...found.unread.map(placed));
+      group.sequences.push(...drawn.sequences.map(placed));
+      group.unreadSequences.push(...drawn.unread.map(placed));
       const stated = await documentStates(markdown, document);
-      group.states.push(...stated.states.map((state) => ({ ...state, at: lines + state.at })));
-      group.unreadStates.push(...stated.unread);
+      group.states.push(...stated.states.map(placed));
+      group.unreadStates.push(...stated.unread.map(placed));
       lines += markdown.split("\n").length;
     }
     const counts = [

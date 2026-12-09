@@ -124,34 +124,41 @@ export function modelBand(model: ModelDiagram, title: string, at: number): PageB
   };
 }
 
-/** A byte table of another page as it draws it (`borrowed`), placed at a part of a section of this page. */
+/**
+ * A byte table of another page as it draws it (`borrowed`), placed at a part of a section of this page, one the page
+ * draws from (`drawsFrom`).
+ */
 export function borrowedBand(
   id: string,
   texts: Extract<BandTexts, { in: string }>,
   borrowed: LayoutTable | undefined,
   spec: SpecSections,
-  offset: (document: string) => number,
+  lines: { offset: (document: string) => number; drawsFrom: (section: string) => boolean },
 ): PageByteBand | { errors: string[] } {
   if (!borrowed) return { errors: ["not a byte table of a page"] };
-  const section = findSection(spec, texts.in);
-  if (!section) return { errors: [`${texts.in} is not a section`] };
+  const section = lines.drawsFrom(texts.in) ? findSection(spec, texts.in) : undefined;
+  if (!section) return { errors: [`${texts.in} is not a section of the page's documents`] };
   const part = partStarting(section, texts.at);
   if (!part) return { errors: [`no one part of ${texts.in} starts with ${texts.at}`] };
-  return { id, at: offset(section.document) + part.line, table: borrowed };
+  return { id, at: lines.offset(section.document) + part.line, table: borrowed };
 }
 
 /**
  * The page's matrices and byte tables drawn as bands: its tables of models/ (`models`), each drawn as its texts say,
- * and the byte tables of other pages its texts place on it (`borrow` finds them). A title of `bands` for no table of
- * models/ is a band diagram's (see plugins/page-bands.ts). Throws, listing every mismatch: a table of models/ with no
- * texts or with texts of both kinds, a matrix for a table the page does not have, and the reasons each one cannot be
- * drawn.
+ * and the byte tables of other pages its texts place on it (`borrow` finds them) in a section the page draws from
+ * (`drawsFrom`). A title of `bands` for no table of models/ is a band diagram's (see plugins/page-bands.ts). Throws,
+ * listing every mismatch: a table of models/ with no texts or with texts of both kinds, a matrix for a table the page
+ * does not have, and the reasons each one cannot be drawn.
  */
 export function pageModelTables(
   models: ModelDiagram[],
   texts: { matrices?: Record<string, MatrixTexts>; bands?: Record<string, BandTexts> },
   spec: SpecSections,
-  lines: { offset: (document: string) => number; at: (model: ModelDiagram) => number | string },
+  lines: {
+    offset: (document: string) => number;
+    at: (model: ModelDiagram) => number | string;
+    drawsFrom: (section: string) => boolean;
+  },
   borrow: (id: string) => LayoutTable | undefined,
   where: string,
 ): { matrices: PageMatrix[]; bands: PageByteBand[] } {
@@ -181,7 +188,7 @@ export function pageModelTables(
       .map((id) => `${where} matrices: ${id} is not a table of models/ of the page`),
   );
   for (const [id, band] of Object.entries(texts.bands ?? {})) {
-    if (typeof band !== "string") add(id, borrowedBand(id, band, borrow(id), spec, lines.offset), bands);
+    if (typeof band !== "string") add(id, borrowedBand(id, band, borrow(id), spec, lines), bands);
   }
   if (errors.length > 0) throw new Error(`the texts do not match the models:\n${errors.join("\n")}`);
   return { matrices, bands };

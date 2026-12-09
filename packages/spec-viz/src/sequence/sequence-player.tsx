@@ -1,9 +1,10 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, use, useEffect, useState } from "react";
 import texts from "virtual:ui-texts";
 import type { LayoutTable } from "../../site/layouts.ts";
 import type { PageSequence, PageStep } from "../../site/sequences.ts";
 import { fill } from "../../site/ui-texts.ts";
 import { Band } from "../layout/byte-layouts.tsx";
+import { OpenOnPageContext } from "../layout/table-pages.ts";
 import { pageChanged } from "../transition/zoom.ts";
 import { announcement, type Shown } from "../ui/announcement.ts";
 import { Figure } from "../ui/figure.tsx";
@@ -21,7 +22,7 @@ const words = texts.playback;
 
 interface SequencePlayerProps {
   sequence: PageSequence;
-  /** The byte tables a message can open. */
+  /** The byte tables of the page a message can open; a message opens a table of another page on that page. */
   tables: LayoutTable[];
   /** What a message that opens no byte table opens (`opens`), drawn with the function that opens another one. */
   letter?: ((id: string, open: (id: string) => void) => ReactNode) | undefined;
@@ -39,6 +40,7 @@ export function SequencePlayer({ sequence, tables, letter, beside }: SequencePla
   const [flies, setFlies] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [opened, setOpened] = useState<string>();
+  const openOnPage = use(OpenOnPageContext);
 
   useEffect(() => {
     let live = true;
@@ -135,7 +137,11 @@ export function SequencePlayer({ sequence, tables, letter, beside }: SequencePla
         complete={ask === undefined}
         flies={flies}
         states={statesAfter(shown)}
-        onOpen={(message) => setOpened(message.opens)}
+        onOpen={(message) => {
+          if (message.opensPage !== undefined && message.opens !== undefined && openOnPage) {
+            openOnPage(message.opensPage, message.opens);
+          } else setOpened(message.opens);
+        }}
       />
     </Figure>
   );

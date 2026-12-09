@@ -197,6 +197,54 @@ describe("moduleFlows", () => {
     ]);
   });
 
+  it("gives each diagram, and one mermaid cannot read, the `##` or `###` section it is in", async () => {
+    const root = mkdtempSync(join(tmpdir(), "spec-"));
+    write(
+      root,
+      "002_connection/connection_handler.md",
+      [
+        "## 処理の流れ",
+        "",
+        "### 受付",
+        "",
+        mermaid("flowchart TD\n    A --> B"),
+        "### 認証",
+        "",
+        "#### 詳細",
+        "",
+        mermaid("sequenceDiagram\n    A->>B: x"),
+        "### 失敗",
+        "",
+        mermaid("flowchart TD\n    A["),
+        "## 状態",
+        "",
+        mermaid("stateDiagram-v2\n    [*] --> a"),
+      ].join("\n"),
+    );
+
+    // GIVEN: input(ModuleSpec)
+    const connection: ModuleSpec = module("002_connection");
+
+    // WHEN
+    const result = await moduleFlows(root, connection);
+
+    // THEN
+    const doc = "002_connection/connection_handler.md";
+    expect(
+      result.flatMap((group) =>
+        [...group.flows, ...group.sequences, ...group.unread, ...group.states].map((drawing) => [
+          drawing.id,
+          drawing.section,
+        ]),
+      ),
+    ).toEqual([
+      [`${doc}#受付`, `${doc}#受付`],
+      [`${doc}#詳細`, `${doc}#認証`],
+      [`${doc}#失敗`, `${doc}#失敗`],
+      [`${doc}#状態`, `${doc}#状態`],
+    ]);
+  });
+
   it("splits the storage engine's diagrams by part, leaving out the parts with neither flowcharts nor sequence diagrams", async () => {
     const root = mkdtempSync(join(tmpdir(), "spec-"));
     write(

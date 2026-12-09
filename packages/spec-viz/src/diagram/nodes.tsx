@@ -11,7 +11,7 @@ import {
 } from "likec4/react";
 import { type MarkdownOrString, RichText } from "likec4/core/types";
 import { createContext, type RefObject, useContext, useRef } from "react";
-import { fadedStyle } from "../../c4/colors.ts";
+import { fadedColorName, fadedStyle } from "../../c4/colors.ts";
 import { titleText } from "../ui/diagram-text.ts";
 import { useNodeHint } from "../ui/hint.ts";
 
@@ -36,6 +36,10 @@ export const ChosenElement = createContext<string | undefined>(undefined);
 // color tells which element's section is below the diagram.
 const chosenStyle = { outline: "0.1875rem solid var(--accent)", outlineOffset: "0.25rem", borderRadius: "0.375rem" };
 
+// A box faded in the color of the frame it is inside (an element not faded) has nearly the frame's fill, and in the
+// dark scheme no shadow tells it from the frame.
+const nestedFadedStyle = { outline: "1px solid var(--text-muted)", borderRadius: "0.375rem" };
+
 // The page breaks Japanese between phrases, but a box's title is often one long phrase of katakana (コネクションハンド
 // ラー) wider than the box, which LikeC4 balances over its lines when it may break between any two characters. The texts
 // break a title where it should break (`titles`).
@@ -46,11 +50,13 @@ const Element = elementNode(({ nodeProps }) => {
   const ref = useRef<HTMLDivElement>(null);
   useDescriptionOnHover(nodeProps.data, ref);
   const chosen = useContext(ChosenElement) === nodeProps.data.id;
+  const parent = useCurrentView().nodes.find((node) => node.id === nodeProps.parentId);
+  const nested = parent && nodeProps.data.color === fadedColorName(parent.color) ? nestedFadedStyle : {};
   return (
     <ElementNodeContainer
       nodeProps={nodeProps}
       ref={ref}
-      style={{ ...fadedStyle(nodeProps.data.color), ...titleBreakStyle, ...(chosen ? chosenStyle : {}) }}
+      style={{ ...fadedStyle(nodeProps.data.color), ...nested, ...titleBreakStyle, ...(chosen ? chosenStyle : {}) }}
     >
       <ElementShape {...nodeProps} />
       <ElementData.Root data={nodeProps.data}>

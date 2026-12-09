@@ -8,8 +8,8 @@ import type { ModuleSpec } from "../extract/types.ts";
 import type { ChildPage } from "../site/children.ts";
 import { documentOf, moduleDocumentPaths, pageScopes, scopedFlows, scopedTables, withoutParts } from "./page-scopes.ts";
 
-const module = { slug: "conn" } as ModuleSpec;
-const other = { slug: "acl" } as ModuleSpec;
+const module = { slug: "conn", entry: { dir: "002_conn" } } as ModuleSpec;
+const other = { slug: "acl", entry: { dir: "007_acl" } } as ModuleSpec;
 const child: ChildPage = {
   module: "conn",
   id: "conn/auth",
@@ -110,6 +110,151 @@ describe("pageScopes", () => {
     ]);
   });
 
+  describe("pages of sections and of byte tables", () => {
+    const server = "002_conn/handler.md#サーバー";
+    const flow = "002_conn/handler.md#流れ";
+    const sections: ChildPage = {
+      module: "conn",
+      id: "conn/server",
+      path: "/conn/server",
+      parent: "conn",
+      sections: [server],
+      element: "s.c.s",
+      title: "サーバー",
+      reference: false,
+    };
+    const bytes: ChildPage = {
+      module: "conn",
+      id: "conn/server/bytes",
+      path: "/conn/server/bytes",
+      parent: "conn/server",
+      tables: [server],
+      title: "並び",
+      after: "a",
+      reference: false,
+    };
+    const scopes = pageScopes([module], [sections, bytes]);
+    const of = (id: string) => scopes.find((scope) => scope.id === id);
+
+    it("lets a page of sections show and draw from its sections, and the module's page the rest", () => {
+      // WHEN
+      const result = scopes.map(({ id, owns, drawsFrom, covers }) => [
+        id,
+        [owns(server), owns(flow)],
+        [drawsFrom(server), drawsFrom(flow)],
+        [covers(server), covers(flow)],
+      ]);
+
+      // THEN
+      expect(result).toEqual([
+        ["conn", [false, true], [false, true], [false, true]],
+        ["conn/server", [true, false], [true, false], [true, false]],
+        ["conn/server/bytes", [false, false], [true, false], [false, false]],
+      ]);
+    });
+
+    it("lets a page draw the diagrams in the sections it shows, and a page of byte tables none", () => {
+      // WHEN
+      const result = scopes.map(({ id, draws }) => [id, draws("002_conn/handler.md#x", server), draws("y", flow)]);
+
+      // THEN
+      expect(result).toEqual([
+        ["conn", false, true],
+        ["conn/server", true, false],
+        ["conn/server/bytes", false, false],
+      ]);
+    });
+
+    it("moves the byte tables of the sections of a page of byte tables from the page above to it", () => {
+      // WHEN
+      const result = scopes.map(({ id, drawsTable, movesTable }) => [id, drawsTable(server), movesTable(server)]);
+
+      // THEN
+      expect(result).toEqual([
+        ["conn", false, false],
+        ["conn/server", false, true],
+        ["conn/server/bytes", true, false],
+      ]);
+    });
+
+    it("moves a byte table of models/ in the sections and a band made of their byte tables to the page of byte tables", () => {
+      // GIVEN
+      const place = { model: "conn/m.md", module: "conn" };
+      const table = { ...place, section: server, byteTable: true, tableSections: [] };
+      const band = { ...place, section: flow, byteTable: false, tableSections: [server] };
+      const rule = { ...place, section: server, byteTable: false, tableSections: [] };
+
+      // WHEN
+      const result = ["conn", "conn/server", "conn/server/bytes"].map((id) =>
+        [table, band, rule].map((place) => of(id)?.drawsModel(place)),
+      );
+
+      // THEN
+      expect(result).toEqual([
+        [false, false, false],
+        [false, false, true],
+        [true, true, false],
+      ]);
+    });
+  });
+
+  describe("pages of sections of another module's document", () => {
+    const rights = "007_acl/acl.md#権限";
+    const sections: ChildPage = {
+      module: "conn",
+      id: "conn/rights",
+      path: "/conn/rights",
+      parent: "conn",
+      sections: [rights],
+      title: "権限",
+      after: "a",
+      reference: false,
+    };
+    const scopes = pageScopes([module, other], [child, sections]);
+    const place = (model: string, of: string, section: string) => ({
+      model,
+      module: of,
+      section,
+      byteTable: false,
+      tableSections: [],
+    });
+
+    it("takes the section from the page of the module of its document, which may not name it in its coverage", () => {
+      // WHEN
+      const result = scopes.map(({ id, owns, covers }) => [id, owns(rights), covers(rights)]);
+
+      // THEN
+      expect(result).toEqual([
+        ["conn", false, false],
+        ["conn/auth", false, false],
+        ["conn/rights", true, true],
+        ["acl", false, false],
+      ]);
+    });
+
+    it("draws the models of any module placed in the section, and reads its document on that page only", () => {
+      // GIVEN
+      const placed = place("acl/rights.md", "acl", rights);
+      const elsewhere = place("acl/user.md", "acl", "007_acl/acl.md#アカウント");
+
+      // WHEN
+      const result = scopes.map(({ id, drawsModel, children }) => [
+        id,
+        drawsModel(placed),
+        drawsModel(elsewhere),
+        children,
+      ]);
+
+      // THEN
+      expect(result).toEqual([
+        ["conn", false, false, ["002_conn/auth.md"]],
+        ["conn/auth", false, false, ["002_conn/auth.md"]],
+        ["conn/rights", true, false, ["002_conn/auth.md", "007_acl/acl.md"]],
+        ["acl", false, true, []],
+      ]);
+    });
+  });
+
   it("does not let a page draw a main flow of the document of a page that is not below it", () => {
     // GIVEN
     const mainFlows = { "conn/auth": "002_conn/handler.md#流れ" };
@@ -150,8 +295,9 @@ describe("documentOf", () => {
 
 describe("scopedTables and scopedFlows", () => {
   const shows = (document: string) => document === "002_conn/auth.md";
+  const drawsTable = (table: string) => shows(documentOf(table));
 
-  it("keeps the tables of the documents the page shows, without the groups left with none", () => {
+  it("keeps the tables the page draws, without the groups left with none", () => {
     // GIVEN
     const groups: TableGroup[] = [
       {
@@ -165,7 +311,7 @@ describe("scopedTables and scopedFlows", () => {
     ];
 
     // WHEN
-    const result = scopedTables(groups, shows);
+    const result = scopedTables(groups, drawsTable);
 
     // THEN
     expect(result).toEqual([{ tables: [{ id: "002_conn/auth.md#1", title: "a", fields: [] }], unread: [] }]);
@@ -216,7 +362,7 @@ describe("scopedTables and scopedFlows", () => {
     const draws = (drawing: string) => shows(documentOf(drawing));
 
     // WHEN
-    const result = { tables: scopedTables(tables, shows, held), flows: scopedFlows([group], draws, held) };
+    const result = { tables: scopedTables(tables, drawsTable, held), flows: scopedFlows([group], draws, held) };
 
     // THEN
     expect(result).toEqual({

@@ -1,0 +1,126 @@
+trees:
+  connection/auth-requirements.md:
+    title: 認証の要件
+    described:
+      wl9271:
+        - "`sha256_password` のアカウントに対する X Plugin の認証"
+      plain:
+        - ユーザーは、新しい接続時またはセッションのリセット時に
+      hash:
+        - "`sha256_password` で識別される MySQL アカウントに対する認証は、ハッシュアルゴリズム"
+      locked:
+        - "`sha256_password` で識別される MySQL アカウントに対する認証は、ユーザーがロック"
+      offline:
+        - "`sha256_password` で識別される MySQL アカウントに対する認証は、ユーザーが `super`"
+      expired:
+        - "`sha256_password` で識別される MySQL アカウントに対する認証は、パスワードが期限切れ"
+      tls_option:
+        - "`sha256_password` で識別される MySQL アカウントに対する認証は、そのアカウントに設定された"
+      success:
+        - "`sha256_password` で識別される MySQL アカウントに対する認証は、上記のいずれ"
+      notice:
+        - 認証が成功した場合、パスワードが期限切れ
+      wl10992:
+        - メモリ上の SHA256 ストレージに対する
+      broken:
+        - キャッシュの無効化が機能しない場合
+      plain_store:
+        - 安全な接続上の `PLAIN` による認証は、ユーザーアカウントと
+      plain_hit:
+        - 安全な接続上の `PLAIN` による認証は、そのユーザーアカウントが
+      memory_hit:
+        - "`SHA256_MEMORY` による認証は、ユーザーアカウントと"
+      memory_any:
+        - "`SHA256_MEMORY` による認証は、安全でない接続と"
+      memory_tls:
+        - "`SHA256_MEMORY` による認証は、接続が安全でなく"
+      one_failure:
+        - サーバーは、認証の失敗の後に
+      failures:
+        - サーバーは、複数回の認証の失敗
+      reset:
+        - サーバーは、Connection::Reset
+      sql_access:
+        - SQL を通じてキャッシュの内容に
+      persist:
+        - キャッシュの内容を永続化
+      drop:
+        - "`DROP USER` は、キャッシュされた"
+      set_password:
+        - "`SET PASSWORD` は"
+      alter:
+        - "`ALTER USER` は"
+      rename:
+        - "`RENAME USER` は"
+      grant:
+        - "`IDENTIFIED` を伴う `GRANT` は"
+      flush:
+        - "`FLUSH PRIVILEGES` は"
+      libx_memory:
+        - libmysqlxclient は、
+      wl9591:
+        - アカウントの認証プラグイン `caching_sha2_password`
+      plugin:
+        - キャッシュの仕組みを使ってより高速に
+      server_plugin:
+        - サーバー側の認証プラグイン `caching_sha2_password` を導入
+      client_plugin:
+        - クライアント側の認証プラグイン
+      store:
+        - 新しいプラグインは、ハッシュ化したパスワードを
+        - "`sha256_password` プラグインと同様の手法"
+      memory_cache:
+        - 新しいプラグインは、より高速な認証のために
+      methods:
+        - プラグインは、次の 2 つの方法
+      fast:
+        - "高速認証: 複数回の"
+      costly:
+        - "高コストな認証: 平文"
+      audit_class:
+        - 新しい監査クラス
+        - 次のサブクラスのイベント
+      audit_notify:
+        - サーバーは、上記のイベントを
+        - "`MYSQL_AUDIT_AUTHENTICATION_FLUSH`:"
+        - "`MYSQL_AUDIT_AUTHENTICATION_AUTHID_CREATE`:"
+        - "`MYSQL_AUDIT_AUTHENTICATION_CREDENTIAL_CHANGE`:"
+        - "`MYSQL_AUDIT_AUTHENTICATION_AUTHID_RENAME`:"
+        - "`MYSQL_AUDIT_AUTHENTICATION_AUTHID_DROP`:"
+      cleaner:
+        - "`caching_sha2_password` が作るキャッシュの消去"
+        - "`FLUSH PRIVILEGES` の場合"
+        - "`caching_sha2_password` を使うユーザーのキャッシュエントリ"
+      public_key:
+        - libmysql に、新しい boolean
+        - このオプションの既定値
+      costly_conn:
+        - 高コストな認証の場合
+        - 接続の種類がソケット
+        - サーバーとクライアントが RSA
+      upgrade:
+        - "非機能要件: アップグレード"
+# Shown as the specification writes them, with their tables and links.
+prose:
+  - 002_connection/authentication.md#認証メカニズムとアカウントの認証プラグインの対応について
+  - 002_connection/authentication.md#MineSQL での対応範囲
+coverage:
+  sections:
+    002_connection/authentication.md#要件:
+      models:
+        - connection/auth-requirements.md
+      # The tree names the kinds of the requirements as the nodes over them.
+      read:
+        - 機能要件
+        - 認証全般に関する要件
+        - 認証資格情報のキャッシュ
+        - プロトコル実装の要件
+        - エッジケース
+        - キャッシュの無効化
+        - libmysqlxclient
+    002_connection/authentication.md#認証メカニズムとアカウントの認証プラグインの対応について:
+      drawn:
+        - 002_connection/authentication.md#認証メカニズムとアカウントの認証プラグインの対応について
+    002_connection/authentication.md#MineSQL での対応範囲:
+      drawn:
+        - 002_connection/authentication.md#MineSQL での対応範囲

@@ -26,4 +26,17 @@ describe("takeRequestedTable", () => {
     // THEN
     expect(taken).toBe("011_storage/002_page/tablespace_page.md#7");
   });
+
+  it("keeps the table asked for when the caller does not draw it, for the caller that does", () => {
+    // GIVEN
+    requestTable("connection/credentials.md");
+
+    // WHEN
+    const other = takeRequestedTable((id) => id === "a.md#1");
+    const own = takeRequestedTable((id) => id === "connection/credentials.md");
+    const again = takeRequestedTable();
+
+    // THEN
+    expect([other, own, again]).toEqual([undefined, "connection/credentials.md", undefined]);
+  });
 });

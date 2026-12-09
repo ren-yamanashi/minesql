@@ -105,15 +105,28 @@ describe("pageClassDiagrams", () => {
     const further = { ...module, moreFlowcharts: [{ document: "m/b.md" }] } as ModuleSpec;
     const second = { ...model, from: ["m/b.md#構成"], classes: ["サーバー"] };
     const own: ClassTexts = { title: "関連", elements: { サーバー: "s.m.s" }, described: {}, read: [] };
+    const views = [view, { ...view, id: "m_2", tag: "v_m_2" }];
 
     // WHEN
-    const result = pageClassDiagrams([second], { "m/x.md": own }, further, [view], spec);
+    const result = pageClassDiagrams([second], { "m/x.md": own }, further, views, spec);
 
     // THEN
     expect(result.map((diagram) => diagram.after)).toEqual(["m_2"]);
-    expect(() => pageClassDiagrams([second], { "m/x.md": own }, module, [view], spec)).toThrow(
+    expect(() => pageClassDiagrams([second], { "m/x.md": own }, module, views, spec)).toThrow(
       "m classes m/x.md: the document of m/b.md#構成 has no diagram of its parts",
     );
+  });
+
+  it("draws a diagram below the page's first view when the page does not draw the diagram of its document's parts", () => {
+    // GIVEN
+    const element: C4View = { ...view, id: "m_server", of: "s.m.s", page: "m/server", tag: "v_m_server" };
+    const own: ClassTexts = { title: "関連", elements: { サーバー: "s.m.s", 他: "s.o" }, described: {}, read: [] };
+
+    // WHEN
+    const result = pageClassDiagrams([model], { "m/x.md": own }, module, [element], spec);
+
+    // THEN
+    expect(result.map((diagram) => diagram.after)).toEqual(["m_server"]);
   });
 
   it("throws for a class diagram without texts and texts without a class diagram", () => {

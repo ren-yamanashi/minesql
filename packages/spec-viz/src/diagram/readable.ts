@@ -36,3 +36,13 @@ export function readableViewport(
     zoom,
   };
 }
+
+/**
+ * The height of a pane `paneWidth` wide that shows the whole height of a diagram (`bounds`), with `padding` above and
+ * below: at the zoom that fits the diagram across the pane, which LikeC4 does not raise above 1, or at the readable zoom
+ * when that zoom is below it (see readableViewport).
+ */
+export function fittedHeight(bounds: Box, paneWidth: number, padding: number): number {
+  const across = Math.min(1, (paneWidth - 2 * padding) / bounds.width);
+  return Math.ceil(bounds.height * Math.max(across, readableZoom) + 2 * padding);
+}

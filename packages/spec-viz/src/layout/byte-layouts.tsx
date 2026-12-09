@@ -21,7 +21,7 @@ export function ByteLayouts({ groups }: { groups: LayoutGroup[] }) {
     if (band) openTable(from, band);
   };
   useEffect(() => {
-    const requested = takeRequestedTable();
+    const requested = takeRequestedTable((tableId) => bands.current.has(tableId));
     const band = requested === undefined ? undefined : bands.current.get(requested);
     if (band) showTable(band);
   }, [groups]);
@@ -50,6 +50,28 @@ export function ByteLayouts({ groups }: { groups: LayoutGroup[] }) {
         );
       })}
     </Section>
+  );
+}
+
+const nothing = () => undefined;
+
+/**
+ * A byte table drawn as a band among the page's diagrams. Shows itself when a field or a message of another page asked
+ * for it (see requestTable) as the page is shown.
+ */
+export function DiagramBand({ table }: { table: LayoutTable }) {
+  const band = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (band.current && takeRequestedTable((tableId) => tableId === table.id)) showTable(band.current);
+  }, [table.id]);
+  return (
+    <Band
+      table={table}
+      onOpen={nothing}
+      bandRef={(element) => {
+        band.current = element;
+      }}
+    />
   );
 }
 

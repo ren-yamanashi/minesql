@@ -1,17 +1,32 @@
 import { entries, isRecord, text, textList, textMapping } from "./yaml-values.ts";
 
-/** A document shown on a page of its own under the page whose texts name it (`<page's path>/<name>`). */
+/**
+ * A page of its own under the page whose texts name it (`<page's path>/<name>`): a document, sections of the
+ * specification, or the byte tables of sections the page above shows. Exactly one of `document`, `sections` and
+ * `tables`.
+ */
 export interface ChildTexts {
   /**
    * The document, relative to the directory of the document of the page above (`authentication.md`,
    * `reference/authentication_spec.md`).
    */
-  document: string;
+  document?: string;
+  /** The sections (`<document>#<heading>`, a `##` with its `###`), of any document of the specification. */
+  sections?: string[];
+  /** The sections the page above shows whose byte tables, and the bands made of them, this page draws instead. */
+  tables?: string[];
+  /**
+   * The drawings of the page above this page draws instead: models of models/ by their files, and drawings the texts
+   * key by an id of the specification.
+   */
+  drawings?: string[];
+  /** The element of the first diagram of the page above that opens this page of `sections`, drawn at its top. */
+  element?: string;
   title: string;
   /**
    * The id of the drawing of the page above after which that page links to this one; none for a document of a
-   * `reference/` directory, linked to at the end of that page, and for a document that draws the inside of a part of
-   * the module, which the element of the part opens.
+   * `reference/` directory, linked to at the end of that page, and for the page an element of the diagram of the
+   * page above opens (the inside of a part of the module, or `element`).
    */
   after?: string;
 }
@@ -72,11 +87,22 @@ export interface FormulaTexts {
 }
 
 export function childTexts(value: unknown, where: string): Record<string, ChildTexts> {
-  return entries(value, where, ["document", "title", "after"], (entry, at) => ({
-    document: text(entry["document"], `${at} document`),
-    title: text(entry["title"], `${at} title`),
-    ...(entry["after"] === undefined ? {} : { after: text(entry["after"], `${at} after`) }),
-  }));
+  const keys = ["document", "sections", "tables", "drawings", "element", "title", "after"];
+  return entries(value, where, keys, (entry, at) => {
+    const { document, sections, tables, drawings, element, after } = entry;
+    const given = [document, sections, tables].filter((shown) => shown !== undefined).length;
+    if (given !== 1) throw new Error(`${at}: give one of document, sections or tables`);
+    if (element !== undefined && sections === undefined) throw new Error(`${at} element: only with sections`);
+    return {
+      ...(document === undefined ? {} : { document: text(document, `${at} document`) }),
+      ...(sections === undefined ? {} : { sections: textList(sections, `${at} sections`) }),
+      ...(tables === undefined ? {} : { tables: textList(tables, `${at} tables`) }),
+      ...(drawings === undefined ? {} : { drawings: textList(drawings, `${at} drawings`) }),
+      ...(element === undefined ? {} : { element: text(element, `${at} element`) }),
+      title: text(entry["title"], `${at} title`),
+      ...(after === undefined ? {} : { after: text(after, `${at} after`) }),
+    };
+  });
 }
 
 export function badgeTexts(value: unknown, where: string): Record<string, BadgeTexts[]> {

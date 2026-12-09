@@ -82,6 +82,7 @@ describe("specDocuments", () => {
     writeFileSync(join(root, "ideology.md"), "");
     writeFileSync(join(root, "002_connection", "a.md"), "");
     writeFileSync(join(root, "002_connection", "reference", "b.md"), "");
+    writeFileSync(join(root, "002_connection", "reference", "connection_handler_spec.md"), "");
     writeFileSync(join(root, "002_connection", "notes.txt"), "");
 
     // WHEN

@@ -1,0 +1,39 @@
+purpose: セッションは、認証を進め、認証後は認証したアカウントを実行ユーザーとしてコマンドをディスパッチャに渡す
+classes:
+  connection/session.md:
+    title: セッションが持つもの
+    elements:
+      セッション: server.conn.s.c.n
+    described:
+      セッション: 002_connection/connection_handler.md#セッション (Session)
+    # The item the class's operation shows, left out of the description of the class.
+    read:
+      - 認証後は、受け取ったコマンドを
+states:
+  connection/session-states.md:
+    title: セッションの状態
+    path:
+      - authenticating
+      - ready
+    sink: closing
+  connection/failures.md:
+    title: 認証の失敗の回数
+    path:
+      - f0
+      - f1
+      - f2
+      - aborted
+    sink: ready
+notes:
+  connection/failures.md:
+    - 3 回目の失敗の `Error` は FATAL
+    - セッションを閉じた / リセットした後
+    - 返す `Error` の番号とメッセージは
+    - 照合の失敗は、アカウントがない場合も
+coverage:
+  sections:
+    002_connection/connection_handler.md#セッション (Session):
+      models:
+        - connection/session.md
+        - connection/session-states.md
+        - connection/components.md

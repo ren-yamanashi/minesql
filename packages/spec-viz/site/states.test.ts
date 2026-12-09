@@ -148,6 +148,19 @@ describe("stateTextErrors", () => {
     );
   });
 
+  it("accepts a list of the section that a state diagram of models/ draws, without the texts naming it", () => {
+    // GIVEN: input(Record<string, StateTexts>)
+    const texts: Record<string, StateTexts> = {
+      "c.md#状態遷移": { title: "接続の状態", path: ["a"], sink: "z", events: "出来事" },
+    };
+
+    // WHEN
+    const result = stateTextErrors([group], texts, "connection", new Set(["c.md#状態遷移\nセッションの状態"]));
+
+    // THEN
+    expect(result).toEqual([]);
+  });
+
   it("accepts a diagram whose section has no list of its states, leaving its states without names", () => {
     // GIVEN: input(FlowGroup)
     const [diagram] = group.states;

@@ -75,4 +75,21 @@ describe("documentPages", () => {
       "c/authentication.md": { path: "/connection/authentication", title: "認証" },
     });
   });
+
+  it("leaves a document a child page shows sections of to the module's page", () => {
+    // GIVEN
+    const modules = [{ slug: "connection", entry: { name: "コネクションハンドラー" } }] as ModuleSpec[];
+    const children = [
+      { sections: ["c/authentication.md#認証ハンドラ"], path: "/connection/auth-handler", title: "認証ハンドラ" },
+    ] as ChildPage[];
+    const paths = { connection: ["c/authentication.md"] };
+
+    // WHEN
+    const result = documentPages(modules, children, paths);
+
+    // THEN
+    expect(Object.fromEntries(result)).toEqual({
+      "c/authentication.md": { path: "/connection", title: "コネクションハンドラー" },
+    });
+  });
 });

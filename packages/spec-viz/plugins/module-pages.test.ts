@@ -97,6 +97,29 @@ describe("assertCoverage", () => {
     );
   });
 
+  it("finishes a document on a page that shows sections of it when another page's coverage finishes it", () => {
+    // GIVEN
+    const spec = new Map([["m/a.md", coverageSections("## 流れ\n\n- x\n\n## 規則\n\n- y\n", "m/a.md")]]);
+    const pages: SitePage[] = [
+      { path: "/m", viewId: "m", title: "M" },
+      { path: "/m/b", viewId: "m_b", title: "B", texts: "m/b", parent: "/m" },
+    ];
+    const texts = {
+      m: {
+        elements: {},
+        relations: {},
+        coverage: { finished: ["m/a.md"], sections: { "m/a.md#流れ": { read: ["x"] } } },
+      },
+      "m/b": { elements: {}, relations: {}, coverage: { finished: [], sections: { "m/a.md#規則": {} } } },
+    };
+
+    // WHEN
+    // THEN
+    expect(() => assertCoverage(pages, texts, [], spec, () => true)).toThrow(
+      "m/b coverage m/a.md#規則: the item y is not shown",
+    );
+  });
+
   it("passes a page that leaves a part to the table of support and does not show it", () => {
     // GIVEN
     const markdown = `## 流れ\n\n- x\n- y\n\n${fence("flowchart TD\n  p --> q")}\n`;

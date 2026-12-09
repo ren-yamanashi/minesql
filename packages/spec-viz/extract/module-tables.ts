@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type ByteTable, documentTables, type UnreadTable } from "./byte-tables.ts";
+import { outsideDocuments } from "./document-groups.ts";
 import { moduleDocuments, storageDir } from "./spec-data.ts";
 import { storageParts } from "./storage.ts";
 import type { ModuleSpec } from "./types.ts";
@@ -14,10 +15,11 @@ export interface TableGroup {
 
 /**
  * The byte tables of the module's documents (the module's directory, then its `reference/`), grouped by the storage
- * engine's parts for the storage engine, or of the `documents` of a page of a document at the root. Groups without a
- * table are left out.
+ * engine's parts for the storage engine, or of the `documents` of a page of a document at the root, then those of the
+ * documents of `extra` outside the module's directory (another module's, a child page shows sections of). Groups
+ * without a table are left out.
  */
-export function moduleTables(specRoot: string, module: ModuleSpec): TableGroup[] {
+export function moduleTables(specRoot: string, module: ModuleSpec, extra: string[] = []): TableGroup[] {
   const dir = module.entry.dir;
   const groups: TableGroup[] = module.documents
     ? [documentsTables(specRoot, module.documents)]
@@ -29,7 +31,10 @@ export function moduleTables(specRoot: string, module: ModuleSpec): TableGroup[]
             ...directoryTables(specRoot, `${dir}/${part.dir}`),
           }))
         : [directoryTables(specRoot, dir)];
-  return groups.filter((group) => group.tables.length > 0 || group.unread.length > 0);
+  const outside = dir === undefined || module.documents ? [] : outsideDocuments(extra, dir);
+  return [...groups, ...(outside.length > 0 ? [documentsTables(specRoot, outside)] : [])].filter(
+    (group) => group.tables.length > 0 || group.unread.length > 0,
+  );
 }
 
 /** The documents of a module's directory, then of its `reference/`, relative to docs/specification. */

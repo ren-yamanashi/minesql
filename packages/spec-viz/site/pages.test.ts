@@ -266,6 +266,77 @@ describe("sitePages with child pages", () => {
     ]);
   });
 
+  it("draws the view of an element on its page with a card no taller than it, a page of byte tables without a diagram, and no diagram of parts merged into the module's first one", () => {
+    // GIVEN: input(SpecData)
+    const flowchart = { direction: "TB", vertices: [], edges: [], subgraphs: [] } as const;
+    const spec: SpecData = {
+      entries: [],
+      overview: { ...flowchart, vertices: [], edges: [], subgraphs: [] },
+      modules: [
+        {
+          ...module("コネクションハンドラー", "connection"),
+          moreFlowcharts: [
+            {
+              title: "認証の構成要素",
+              flowchart: { ...flowchart, vertices: [], edges: [], subgraphs: [] },
+              document: "0_connection/auth.md",
+            },
+          ],
+        },
+      ],
+    };
+    const base = { module: "connection", reference: false };
+    const children = [
+      {
+        ...base,
+        id: "connection/server",
+        path: "/connection/server",
+        parent: "connection",
+        sections: ["0_connection/connection.md#サーバー"],
+        element: "server.conn.s",
+        title: "サーバー",
+        view: "connection_server",
+      },
+      {
+        ...base,
+        id: "connection/server/bytes",
+        path: "/connection/server/bytes",
+        parent: "connection/server",
+        tables: ["0_connection/connection.md#サーバー"],
+        title: "並び",
+        after: "x",
+      },
+    ];
+
+    // WHEN
+    const result = sitePages(spec, children);
+
+    // THEN
+    expect(result.slice(1)).toEqual([
+      { path: "/connection", viewId: "connection", title: "コネクションハンドラー", color: expect.any(String) },
+      {
+        path: "/connection/server",
+        viewId: "connection_server",
+        title: "サーバー",
+        texts: "connection/server",
+        parent: "/connection",
+        elementView: true,
+        color: expect.any(String),
+        childLinks: [{ after: "x", path: "/connection/server/bytes", title: "並び" }],
+      },
+      {
+        path: "/connection/server/bytes",
+        viewId: "connection/server/bytes",
+        title: "並び",
+        texts: "connection/server/bytes",
+        parent: "/connection/server",
+        withoutDiagram: true,
+        bytes: true,
+        color: expect.any(String),
+      },
+    ]);
+  });
+
   it("puts the pages of the documents across the specification after the modules, without a diagram, with their child pages", () => {
     // GIVEN: input(SpecData)
     const spec: SpecData = {

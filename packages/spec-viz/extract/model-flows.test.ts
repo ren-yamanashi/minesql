@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
-import { documentLines, withModelFlows } from "./model-flows.ts";
+import { documentLines, modelStateLists, withModelFlows } from "./model-flows.ts";
 import type { ModelDiagram } from "./models.ts";
 import type { FlowGroup } from "./process-flows.ts";
 import type { ModuleSpec } from "./types.ts";
@@ -24,6 +24,18 @@ const model = (id: string, from: string, kind: ModelDiagram["kind"], source: str
   source,
 });
 const group: FlowGroup = { flows: [], unread: [], sequences: [], unreadSequences: [], states: [], unreadStates: [] };
+const ownStates = [
+  "# B",
+  "",
+  "## 状態",
+  "",
+  "- 接続の状態",
+  "  - 終了中 (`closing`): 接続を閉じている",
+  "- セッションの状態",
+  "  - 認証中 (`authenticating`): 認証している",
+  "  - 終了中 (`closing`): セッションを閉じている",
+  "",
+].join("\n");
 
 describe("documentLines", () => {
   it("gives each document its sections, the lines of those before it in its group, and the group's part", () => {
@@ -147,6 +159,29 @@ describe("withModelFlows with the model's own placement and names", () => {
     ]);
   });
 
+  it("reads the meanings of the states from the list of the diagram's own states when the sections have one", async () => {
+    // GIVEN
+    const root = specRoot();
+    writeFileSync(join(root, "002_m", "b.md"), ownStates);
+    const models = [
+      model(
+        "m/t.md",
+        "002_m/b.md#状態",
+        "stateDiagram",
+        "stateDiagram-v2\n    [*] --> authenticating\n    authenticating --> closing",
+      ),
+    ];
+
+    // WHEN
+    const result = await withModelFlows([group], models, root, module);
+
+    // THEN
+    expect(result.groups[0]?.states[0]?.meanings.map(({ state, description }) => [state, description])).toEqual([
+      ["authenticating", "認証している"],
+      ["closing", "セッションを閉じている"],
+    ]);
+  });
+
   it("lists words of at that name no one part and a named state the diagram does not have", async () => {
     // GIVEN
     const models: ModelDiagram[] = [
@@ -165,5 +200,31 @@ describe("withModelFlows with the model's own placement and names", () => {
       "models/m/f.md: no one item or paragraph of 002_m/a.md#流れ starts with y",
       "models/m/t.md: z is not a state of the diagram",
     ]);
+  });
+});
+
+describe("modelStateLists", () => {
+  it("gives the list of each section a state diagram of models/ draws as its states, with the section", async () => {
+    // GIVEN
+    const root = specRoot();
+    writeFileSync(join(root, "002_m", "b.md"), ownStates);
+    const documents = documentLines(root, [{ documents: ["002_m/a.md", "002_m/b.md"] }]);
+    const models = [
+      model(
+        "m/t.md",
+        "002_m/b.md#状態",
+        "stateDiagram",
+        "stateDiagram-v2\n    [*] --> authenticating\n    authenticating --> closing",
+      ),
+      model("m/u.md", "002_m/b.md#状態", "stateDiagram", "stateDiagram-v2\n    [*] --> closing"),
+      model("m/v.md", "002_m/b.md#状態", "stateDiagram", "stateDiagram-v2\n    [*] --> "),
+      model("m/s.md", "002_m/b.md#状態", "sequenceDiagram", "sequenceDiagram\n    A->>B: x"),
+    ];
+
+    // WHEN
+    const result = await modelStateLists(models, documents);
+
+    // THEN
+    expect([...result]).toEqual(["002_m/b.md#状態\nセッションの状態", "002_m/b.md#状態\n接続の状態"]);
   });
 });

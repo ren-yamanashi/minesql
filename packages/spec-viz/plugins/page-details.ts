@@ -39,6 +39,8 @@ interface DetailSources {
   models: ModelDiagram[];
   spec: SpecSections;
   documents: DocumentLines[];
+  /** Whether the page draws from the section (see PageScope): a formula, a comparison or a band is drawn in one. */
+  drawsFrom: (section: string) => boolean;
   flows: PageFlowGroup[];
   notes: Record<string, PageNote[]>;
   /** The views of the page; the reader may choose the elements of the first one. */
@@ -51,10 +53,11 @@ interface DetailSources {
 /**
  * The page's matrices, byte tables drawn as bands and formulas, its sections laid in two columns among its drawings, and those laid out
  * under its diagram when the reader chooses an element of it. A section laid in columns leaves out the parts its
- * coverage reads as shown by the drawings and the items shown below a drawing. Throws, listing every mismatch.
+ * coverage reads as shown by the drawings and the items shown below a drawing. Throws, listing every mismatch (a
+ * formula, a comparison or a band in a section the page does not draw from among them).
  */
 export function detailDrawings(sources: DetailSources): { details: DetailDrawings; chooser?: PageChooser } {
-  const { texts, spec, documents, where } = sources;
+  const { texts, spec, documents, drawsFrom, where } = sources;
   const offset = (document: string) => documents.find((candidate) => candidate.document === document)?.offset ?? 0;
   const modelAt = (model: ModelDiagram) => {
     const section = findSection(spec, model.from[0] ?? "");
@@ -64,14 +67,16 @@ export function detailDrawings(sources: DetailSources): { details: DetailDrawing
     sources.models,
     texts ?? {},
     spec,
-    { offset, at: modelAt },
+    { offset, at: modelAt, drawsFrom },
     sources.borrow,
     where,
   );
   const errors: string[] = [];
+  const drawnSection = (id: string) => (drawsFrom(id) ? findSection(spec, id) : undefined);
+  const outside = "not a section of the page's documents";
   const formulas = Object.entries(texts?.formulas ?? {}).flatMap(([id, own]): PageFormula[] => {
-    const section = findSection(spec, id);
-    const made = section ? pageFormula(section, own, offset(section.document)) : { errors: ["not a section"] };
+    const section = drawnSection(id);
+    const made = section ? pageFormula(section, own, offset(section.document)) : { errors: [outside] };
     if ("errors" in made) errors.push(...made.errors.map((error) => `${where} formulas ${id}: ${error}`));
     return "errors" in made ? [] : [made];
   });
@@ -86,9 +91,9 @@ export function detailDrawings(sources: DetailSources): { details: DetailDrawing
   const compares: PageCompare[] = [];
   const options: PageChooser["options"] = [];
   for (const [id, own] of Object.entries(texts?.compare ?? {})) {
-    const section = findSection(spec, id);
+    const section = drawnSection(id);
     if (!section) {
-      errors.push(`${where} compare ${id}: not a section`);
+      errors.push(`${where} compare ${id}: ${outside}`);
       continue;
     }
     const parts = sectionParts(section);

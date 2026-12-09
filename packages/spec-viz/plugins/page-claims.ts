@@ -44,8 +44,9 @@ export function moduleClaims(
 }
 
 /**
- * The page that shows each document of the modules: a child page shows its own, and a module's page the others under
- * the module's directory (`paths`, keyed by the module's slug, see moduleDocumentPaths).
+ * The page that shows each document of the modules: a child page of a document shows its own, and a module's page the
+ * others under the module's directory (`paths`, keyed by the module's slug, see moduleDocumentPaths), including those
+ * child pages show sections of.
  */
 export function documentPages(
   modules: ModuleSpec[],
@@ -58,6 +59,6 @@ export function documentPages(
       pages.set(document, { path: `/${module.slug}`, title: module.entry.name });
     }
   }
-  for (const child of children) pages.set(child.document, { path: child.path, title: child.title });
+  for (const { document, path, title } of children) if (document !== undefined) pages.set(document, { path, title });
   return pages;
 }

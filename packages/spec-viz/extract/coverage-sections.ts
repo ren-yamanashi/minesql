@@ -77,10 +77,18 @@ export function specSections(specRoot: string): SpecSections {
 }
 
 /**
- * The documents under the specification's root that the site does not show: the terms the specification is written
- * in and the record of why it is what it is, which a reader of MineSQL's specification does not need.
+ * The documents under the specification's root that the site does not show, which a reader of MineSQL's specification
+ * does not need: the terms the specification is written in, the record of why it is what it is, and the reference
+ * documents of a module whose details of MySQL's implementation answer no question of the module's pages (with the
+ * README that lists them).
  */
-export const unshownDocuments: ReadonlySet<string> = new Set(["glossary.md", "ideology.md"]);
+export const unshownDocuments: ReadonlySet<string> = new Set([
+  "glossary.md",
+  "ideology.md",
+  "002_connection/reference/README.md",
+  "002_connection/reference/authentication_spec.md",
+  "002_connection/reference/connection_handler_spec.md",
+]);
 
 /**
  * The Markdown documents under the specification's root that the site shows, relative to the root, in the order of

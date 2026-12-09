@@ -5,7 +5,7 @@ import { coverageSections, type SpecSections } from "../extract/coverage-section
 import type { PageCompare } from "../site/compare.ts";
 import type { SitePage } from "../site/pages.ts";
 import type { PageStateDiagram } from "../site/states.ts";
-import { pageCoverageErrors, pageDrawings } from "./page-coverage.ts";
+import { pageCoverageErrors, pageDrawings, siteDrawings, unownedCoverage } from "./page-coverage.ts";
 
 const page: SitePage = {
   path: "/m",
@@ -217,6 +217,78 @@ describe("pageCoverageErrors", () => {
 
     // THEN
     expect(result).toEqual(["m drawings: m/s.md names more than one drawing", "m notes: m/x.md is not drawn"]);
+  });
+});
+
+describe("pageCoverageErrors with the drawings of the site", () => {
+  const other: SitePage = {
+    path: "/m/b",
+    viewId: "m_b",
+    title: "B",
+    flows: [{ flows: [], sequences: [{ id: "m/o.md", title: "", at: 0, participants: [], boxes: [], nodes: [] }] }],
+  };
+  const models = [{ ...model, id: "m/o.md", from: ["m/a.md#サーバー"] }];
+  const own: PageTexts = {
+    ...texts,
+    notes: { "m/o.md": ["補足"] },
+    coverage: { finished: [], sections: { "m/a.md#サーバー": { models: ["m/o.md"] } } },
+  };
+
+  it("gathers the drawings and the models of the pages", () => {
+    // WHEN
+    const result = siteDrawings([pageDrawings(page, models), pageDrawings(other, models)]);
+
+    // THEN
+    expect([...result.drawn].slice(-2)).toEqual([
+      ["m_b", "view"],
+      ["m/o.md", "sequenceDiagram"],
+    ]);
+    expect([...result.models]).toEqual([["m/o.md", ["m/a.md#サーバー"]]]);
+  });
+
+  it("gathers the texts the pages write whole", () => {
+    // GIVEN
+    const one = { drawn: new Map(), models: new Map(), texts: new Map(), writes: new Set(["文 A"]) };
+    const two = { drawn: new Map(), models: new Map(), texts: new Map(), writes: new Set(["文 B"]) };
+
+    // WHEN
+    const result = siteDrawings([one, two]);
+
+    // THEN
+    expect([...result.writes]).toEqual(["文 A", "文 B"]);
+  });
+
+  it("lets the coverage name a model another page draws, but not the notes", () => {
+    // GIVEN
+    const site = siteDrawings([pageDrawings(page, models), pageDrawings(other, models)]);
+
+    // WHEN
+    const result = {
+      alone: pageCoverageErrors(page, own, models, spec),
+      site: pageCoverageErrors(page, own, models, spec, undefined, site),
+    };
+
+    // THEN
+    expect(result).toEqual({
+      alone: ["m notes: m/o.md is not drawn", "m coverage m/a.md#サーバー: the model m/o.md is not drawn"],
+      site: ["m notes: m/o.md is not drawn"],
+    });
+  });
+});
+
+describe("unownedCoverage", () => {
+  it("lists the sections of the coverage the page may not name", () => {
+    // GIVEN
+    const own: PageTexts = {
+      ...texts,
+      coverage: { finished: [], sections: { "m/a.md#サーバー": {}, "m/a.md#接続": {} } },
+    };
+
+    // WHEN
+    const result = unownedCoverage(own, (section) => section === "m/a.md#接続", "m/b");
+
+    // THEN
+    expect(result).toEqual(["m/b coverage m/a.md#サーバー: not a section the page shows"]);
   });
 });
 

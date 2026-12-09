@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import texts from "virtual:ui-texts";
 import type { MainFlow, PageFlowGroup, PageNote } from "../../site/flows.ts";
-import type { LayoutGroup, LayoutTable } from "../../site/layouts.ts";
+import type { LayoutTable } from "../../site/layouts.ts";
 import type { SitePage } from "../../site/pages.ts";
 import { fill } from "../../site/ui-texts.ts";
 import { InlineText } from "../relation/spec-markdown.tsx";
@@ -15,7 +15,8 @@ interface ProcessFlowsProps {
   groups: PageFlowGroup[];
   /** The diagram drawn first under its heading, before `groups` under the heading of the others. */
   main?: MainFlow | undefined;
-  layouts: LayoutGroup[];
+  /** The page's byte tables, those drawn as bands among its diagrams included (see site/opened-tables.ts). */
+  tables: LayoutTable[];
   /** The module's child pages, each linked to after the drawing `after`. */
   links: ChildLink[];
   navigate: (path: string) => void;
@@ -32,8 +33,8 @@ interface ProcessFlowsProps {
  * pages it leads to, grouped by the storage engine's parts. The scenarios of models/ are played in the same order. The
  * envelopes of the sequence diagrams open the page's byte tables.
  */
-export function ProcessFlows({ groups, main, layouts, links, navigate, held, heading }: ProcessFlowsProps) {
-  const shared = { tables: layouts.flatMap((group) => group.tables), links, navigate, held };
+export function ProcessFlows({ groups, main, tables, links, navigate, held, heading }: ProcessFlowsProps) {
+  const shared = { tables, links, navigate, held };
   const head = heading ?? texts.flows;
   return (
     <Section className="flows" heading={head.heading} headingClassName="section-heading" hint={head.hint}>

@@ -7,9 +7,9 @@ import { useViewport } from "../viewport/viewport.ts";
 import { ChosenElement, nodeRenderers } from "./nodes.tsx";
 import { keepReadable } from "./keep-readable.ts";
 
-const fitPadding = 24;
+export const fitPadding = 24;
 
-interface DiagramProps {
+export interface DiagramProps {
   viewId: string;
   /** What the diagram is called (`Diagram of <module>`). */
   name: string;

@@ -1,0 +1,22 @@
+purpose: SHA256 パスワードキャッシュは、`SHA256_MEMORY` の照合に使う値をアカウントごとに保持する (全ての接続で共有)
+states:
+  connection/sha256-cache.md:
+    title: SHA256 パスワードキャッシュのエントリ
+    path:
+      - none
+      - cached
+notes:
+  connection/sha256-cache.md:
+    - 永続化しないので
+    - ※ `SHA256_MEMORY` で認証を始めたとき
+compare:
+  002_connection/authentication.md#SHA256 パスワードキャッシュ (SHA256_password_cache): {}
+coverage:
+  sections:
+    002_connection/authentication.md#SHA256 パスワードキャッシュ (SHA256_password_cache):
+      models:
+        - connection/sha256-cache.md
+      # The state diagram shows when an entry is made and when it goes.
+      read:
+        - キャッシュにそのアカウントのエントリが作られるのは
+        - 資格情報の変更 (`ALTER USER ... IDENTIFIED BY`)

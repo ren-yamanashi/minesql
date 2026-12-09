@@ -13,9 +13,13 @@ export function requestTable(tableId: string): void {
   requested = tableId;
 }
 
-/** The table asked for by requestTable, once: the request is forgotten. */
-export function takeRequestedTable(): string | undefined {
+/**
+ * The table asked for by requestTable, once, when `has` says the caller draws it: the request is then forgotten, and
+ * kept for another caller otherwise.
+ */
+export function takeRequestedTable(has: (tableId: string) => boolean = () => true): string | undefined {
   const tableId = requested;
+  if (tableId === undefined || !has(tableId)) return undefined;
   requested = undefined;
   return tableId;
 }

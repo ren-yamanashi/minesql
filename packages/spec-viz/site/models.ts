@@ -60,7 +60,7 @@ export function pageClassDiagrams(
     const at = `${where} ${model.id}`;
     const found = classErrors(model, own, views, spec);
     errors.push(...found.errors.map((error) => `${at}: ${error}`));
-    const after = viewAfter(model, module);
+    const after = viewAfter(model, module, views);
     if (after === undefined) errors.push(`${at}: the document of ${model.from[0] ?? ""} has no diagram of its parts`);
     return found.classes && after !== undefined
       ? [{ id: model.id, title: own.title, source: model.source, after, classes: found.classes }]
@@ -126,12 +126,20 @@ export function tone(fqn: string | undefined, views: C4View[]): ClassTone | unde
   return undefined;
 }
 
-/** The view drawn from the document of the model's first section: the module's first diagram or a further one. */
-function viewAfter(model: ModelDiagram, module: ModuleSpec): string | undefined {
+/**
+ * The view drawn from the document of the model's first section: the module's first diagram or a further one; on a
+ * page that draws neither (the page of an element, see site/children.ts), the page's first view.
+ */
+function viewAfter(model: ModelDiagram, module: ModuleSpec, views: C4View[]): string | undefined {
   const document = model.from[0]?.split("#")[0];
-  if (document === module.sources[0] && module.flowchart) return module.slug;
   const index = (module.moreFlowcharts ?? []).findIndex((more) => more.document === document);
-  return index === -1 ? undefined : moreViewId(module.slug, index);
+  const drawn =
+    document === module.sources[0] && module.flowchart
+      ? module.slug
+      : index === -1
+        ? undefined
+        : moreViewId(module.slug, index);
+  return drawn === undefined || views.length === 0 || views.some((view) => view.id === drawn) ? drawn : views[0]?.id;
 }
 
 /**
