@@ -79,10 +79,6 @@ children:
   row-buffer:
     sections:
       - 010_executor/executor.md#行バッファ
-    # The bands of the row buffer, which the section of the parts draws them from too.
-    drawings:
-      - executor/row-buffer.md
-      - executor/row-values.md
     element: server.session.executor.rb
     title: 行バッファ
   join-buffer:

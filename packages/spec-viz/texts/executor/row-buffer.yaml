@@ -6,24 +6,26 @@ classes:
       開いたテーブル: server.engine
       行バッファ: server.session.executor.rb
     described: {}
-bands:
-  executor/row-buffer.md: 行バッファ (MySQL の仕様)
-  executor/row-values.md: カラムの値のバイト列
-notes:
-  executor/row-buffer.md:
-    - 各カラムは行バッファの中の位置を持ち
+children:
+  layouts:
+    drawings:
+      - executor/row-buffer.md
+      - executor/row-values.md
+    title: 行バッファの並び
+    after: executor/row-buffers.md
 coverage:
   sections:
     010_executor/executor.md#行バッファ:
       models:
         - executor/row-buffers.md
         - executor/row-buffer.md
-      # The class diagram shows the two row buffers, the band their bytes, and the diagram at the top what the storage
-      # engine does with them.
+      # The class diagram shows the two row buffers, the band and the notes below it on the page of the layout their
+      # bytes, and the diagram at the top what the storage engine does with them.
       read:
         - MySQL での仕様
         - テーブルごとに 2 つの行バッファ
         - 行バッファの先頭に NULL
+        - 各カラムは行バッファの中の位置を持ち
         - ストレージエンジンは、走査と検索で
         - MineSQL 特有の仕様
         - NULL ビットの領域は常に 0 バイト

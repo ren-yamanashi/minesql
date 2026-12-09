@@ -141,6 +141,8 @@ export function App() {
                 classes={(page.classes ?? []).filter((diagram) => !held.held.has(diagram.id))}
                 first={page.viewId}
                 onOpen={open}
+                links={page.childLinks ?? []}
+                navigate={navigate}
               />
             )}
             {(page.flows || page.mainFlow) && (

@@ -5,8 +5,11 @@ import { fill } from "../../site/ui-texts.ts";
 import { Notes } from "../flow/process-flows.tsx";
 import { ClassDiagram } from "../relation/class-diagram.tsx";
 import { Figure } from "../ui/figure.tsx";
+import { PageLink } from "../ui/frame.tsx";
 import { Section } from "../ui/section.tsx";
 import { Diagram } from "./diagram.tsx";
+
+type ChildLinks = NonNullable<SitePage["childLinks"]>;
 
 interface MoreDiagramsProps {
   diagrams: NonNullable<SitePage["moreDiagrams"]>;
@@ -15,17 +18,27 @@ interface MoreDiagramsProps {
   /** The view of the module's first diagram, drawn above these. */
   first: string;
   onOpen: (viewId: string) => void;
+  /** The page's child pages, each linked to after the drawing `after`: those after a class diagram stand below it. */
+  links: ChildLinks;
+  navigate: (path: string) => void;
 }
 
 /**
  * The class diagrams that follow the module's first diagram, then the module's further diagrams, each under its title
  * and followed by its class diagrams.
  */
-export function MoreDiagrams({ diagrams, classes, first, onOpen }: MoreDiagramsProps) {
+export function MoreDiagrams({ diagrams, classes, first, onOpen, links, navigate }: MoreDiagramsProps) {
   const after = (viewId: string) =>
     classes
       .filter((diagram) => diagram.after === viewId)
-      .map((diagram) => <Classes key={diagram.id} diagram={diagram} />);
+      .map((diagram) => (
+        <Classes
+          key={diagram.id}
+          diagram={diagram}
+          links={links.filter((link) => link.after === diagram.id)}
+          navigate={navigate}
+        />
+      ));
   return [
     ...after(first),
     ...diagrams.flatMap(({ viewId, title }) => {
@@ -43,7 +56,14 @@ export function MoreDiagrams({ diagrams, classes, first, onOpen }: MoreDiagramsP
   ];
 }
 
-function Classes({ diagram }: { diagram: PageClassDiagram }) {
+interface ClassesProps {
+  diagram: PageClassDiagram;
+  /** The child pages linked to after the class diagram. */
+  links: ChildLinks;
+  navigate: (path: string) => void;
+}
+
+function Classes({ diagram, links, navigate }: ClassesProps) {
   return (
     <Section className="more-diagram" heading={diagram.title} headingClassName="more-diagram-heading">
       <ClassDiagram
@@ -52,6 +72,13 @@ function Classes({ diagram }: { diagram: PageClassDiagram }) {
         classes={diagram.classes}
       />
       {diagram.notes && <Notes notes={diagram.notes} className="flow-notes" />}
+      {links.map((link) => (
+        <p className="child-link" key={link.path}>
+          <PageLink path={link.path} navigate={navigate}>
+            {fill(texts.chrome.child, { title: link.title })}
+          </PageLink>
+        </p>
+      ))}
     </Section>
   );
 }
