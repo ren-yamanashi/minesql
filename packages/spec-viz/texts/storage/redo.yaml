@@ -182,6 +182,7 @@ notes:
     - 要求する LSN には
     - チェックポイントが次のファイルへ進むと
   storage/redo/record-kinds.md:
+    - 型ごとに中身の形式が決まり
     - トランザクション ID は先頭に持たない
     - レコードの挿入は、挿入の型の redo ログレコード 1 つで表す
     - 未完了のトランザクションの判定
@@ -192,13 +193,15 @@ notes:
     - 末尾のレコードのコピーは
     - 続く長さは
     - 再編成は
-  # The items of LSN that the log buffer holds: what a mini-transaction reserves.
+  # The items of LSN that the log buffer holds: what a mini-transaction reserves; and what LSN is. What LSN is comes
+  # last, since the deeper items after a top item are drawn under it.
   storage/redo/log-buffer.md:
     - mini-transaction は、データのバイト数で
     - データのバイト数は、ログブロックのヘッダーとトレーラーを数えない
     - フラッシュリストへの追加の順序は、2 MiB の幅
     - チェックポイントの LSN は、この幅の分だけ手前に取る
     - mini-transaction は、ログバッファへの書き込みで順番を待たない
+    - "LSN: redo ログの先頭からの"
   storage/redo/commit-wait.md:
     - 他のトランザクションの分とまとめて
     - 書き込みだけを待つ場面
@@ -367,14 +370,12 @@ coverage:
         - storage_7
       models:
         - storage/redo/components.md
-      # The view shows the parts with these descriptions, the class diagram what each holds, and the drawing of LSN
-      # and log blocks the headers and the trailers counted in LSN.
+      # The view shows the parts with these descriptions, and the class diagram what each holds.
       read:
         - "mini-transaction: ページを変える"
         - 取ったラッチの一覧と
         - "redo ログレコード: ページ 1 つへの"
         - 型、テーブルスペース ID、ページ番号と
-        - "LSN: redo ログの先頭からの"
         - "ログバッファ: mini-transaction が"
         - 書き込みが済んだ LSN と
         - "redo ログファイル: redo ログを持つ"
@@ -432,7 +433,6 @@ coverage:
       read:
         - MySQL での仕様
         - 先頭は型 (1 バイト)
-        - 型ごとに中身の形式が決まり
         - 型は次の種類に分かれる
         - "ページ内の書き込み:"
         - "インデックスページの操作:"
