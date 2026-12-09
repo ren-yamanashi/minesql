@@ -52,6 +52,33 @@ classes:
       診断領域: server.session.x
       kill要求: server.session.x
     described: {}
+states:
+  session/transaction-states.md:
+    title: トランザクションの状態の遷移
+    path:
+      - none
+      - active
+# Tables of models/ whose cells are words have no groups: all their columns are drawn as they are written.
+matrices:
+  session/implicit-commit.md:
+    title: 暗黙のコミットを要する種別
+    groups:
+      暗黙のコミット:
+        - 前でコミットする
+        - 後でコミットする
+    values:
+      する: "yes"
+      しない: "no"
+    marks:
+      "`BEGIN` / `START TRANSACTION`": "`BEGIN` / `START TRANSACTION` (前だけ)"
+  session/cleanup.md:
+    title: 終わりの時点ごとの後始末
+    groups: {}
+    values: {}
+    marks:
+      プリペアで開いたストレージエンジンのテーブル: "ステートメントの終わりの後始末:"
+      取得したメタデータロック: "トランザクションの終わりの後始末:"
+      進行中のトランザクション: "セッションの終わりの後始末:"
 links:
   session/context-mysql.md: 実行コンテキストが持つもの (MySQL と MineSQL)
 scenarios:
@@ -72,6 +99,50 @@ choices:
     inputs:
       - 実行コンテキストの状態
     intro: リセットで戻すものと残すものは
+# The titles of the columns name the section, which the page does not show above them.
+compare:
+  004_session/internal_session.md#実行コンテキスト:
+    columns:
+      - MySQL での仕様 (実行コンテキスト)
+      - MineSQL 特有の仕様 (実行コンテキスト)
+    rows:
+      - left:
+          - item: 接続ごとに 1 つあり
+          - item: "実行ユーザー:"
+          - item: "デフォルトスキーマ:"
+          - item: "トランザクションの状態:"
+          - item: "取得したメタデータロック:"
+  004_session/internal_session.md#SQL コマンドのプリペアと実行:
+    columns:
+      - MySQL での仕様 (ANALYZE TABLE の実行)
+      - MineSQL 特有の仕様 (ANALYZE TABLE の実行)
+    rows:
+      - right:
+          - item: 手順 1 で確かめるスキーマは
+          - item: プリペアがテーブルを開くたびに
+  004_session/internal_session.md#診断領域 (Diagnostics Area):
+    columns:
+      - MySQL での仕様 (診断領域)
+      - MineSQL 特有の仕様 (診断領域)
+    rows:
+      - left:
+          - item: エラーが 1 つ起きた時点で
+          - item: 警告は打ち切らずに
+        right:
+          - item: 診断領域は 1 つだけで
+          - item: 警告を SQL から読む手段は持たず
+  004_session/internal_session.md#セッションのリセット:
+    columns:
+      - MySQL での仕様 (セッションのリセット)
+      - MineSQL 特有の仕様 (セッションのリセット)
+    rows:
+      - left:
+          - item: X Plugin は `Session.Reset`
+          - item: 内部セッションは、進行中のトランザクションを
+          - item: 成功したら
+        right:
+          - item: コネクションハンドラーが、内部セッションに
+          - item: 戻すものと残すものは、MineSQL が持つ状態について
 children:
   reference/internal-session-spec:
     document: reference/internal_session_spec.md
@@ -79,8 +150,11 @@ children:
 notes:
   004_session/internal_session.md#SQL コマンドのプリペアと実行:
     - 内部セッションは SQL コマンドをプリペアしてから実行するだけで
-  session/boundary-minesql.md:
-    - classic protocol のコマンド
+  session/transaction-states.md:
+    - 「進行中」になるのは
+    - 分離レベルは
+    - 既定は REPEATABLE READ
+    - "`autocommit` も変えられず"
   004_session/internal_session.md#処理の流れ:
     - エラーはどの段階のものも
     - エラーの番号、SQLSTATE、メッセージは
@@ -94,9 +168,6 @@ notes:
     - 保存や削除に失敗したときのエラーは
   session/kill.md:
     - kill の要求があれば
-  session/reset.md:
-    - MySQL はこのほかに
-    - MineSQL はこれらを持たない
 coverage:
   finished:
     - 004_session/internal_session.md
@@ -107,28 +178,21 @@ coverage:
         - 004_session/internal_session.md#実行コンテキスト
         - 004_session/internal_session.md#処理の流れ
         - 004_session/internal_session.md#セッションのリセット
-      # The main flow, the class diagram of the execution context, the line to the delegate with the sequence diagram
-      # of the results, and the scenario of the reset show these items.
+      # The main flow, the class diagram of the execution context, the table of the kinds that need the implicit commit,
+      # the line to the delegate with the sequence diagram of the results, and the scenario of the reset show these
+      # items. The table of the cleanup at each end marks its rows with the items of the cleanups.
       read:
         - "ステートメントの処理:"
         - "実行コンテキストの保持:"
+        - "暗黙のコミット:"
         - "結果の受け渡し:"
         - "セッションのリセット:"
-      later:
-        - "暗黙のコミット:"
-        - "ステートメントの終わりの後始末:"
-        - 取得したディクショナリオブジェクト
-        - "トランザクションの終わりの後始末:"
-        - "セッションの終わりの後始末:"
     004_session/internal_session.md#担わないこと:
-      by:
-        - 004_session/internal_session.md#実行コンテキストが持つもの
-        - 004_session/internal_session.md#X Plugin と内部セッションの境界
-      # The pale items of the drawing of links show this item.
-      read:
+      models:
+        - session/transaction-states.md
+      support:
         - セッション変数、ユーザー変数
-      later:
-        - "`autocommit` も変えられず"
+        - classic protocol のコマンド
     004_session/internal_session.md#構成要素:
       drawn:
         - session
@@ -142,26 +206,21 @@ coverage:
       models:
         - session/context.md
         - session/kill.md
-      # The class diagram shows what the execution context holds, and the sequence diagram of kill the request.
+        - session/transaction-states.md
+      # The class diagram shows what the execution context holds, the sequence diagram of kill the request, and the
+      # class diagram with the state diagram and its notes the items of MineSQL. The titles of the columns (compare)
+      # show the titles of the two sides.
       read:
         - "診断領域 (Diagnostics Area):"
         - "kill の要求:"
+        - MySQL での仕様
+        - MineSQL 特有の仕様
         - 実行ユーザーが持つのは名前とグローバル権限
         - トランザクションの状態は「なし」「進行中」の 2 つ
         - kill の要求は接続を閉じる要求だけ
-      later:
-        - MySQL での仕様
-        - 接続ごとに 1 つあり
-        - "実行ユーザー:"
-        - "デフォルトスキーマ:"
-        - "トランザクションの状態:"
-        - "取得したメタデータロック:"
-        - MineSQL 特有の仕様
+      support:
         - MySQL はこれに加えてホスト
-        - 「進行中」になるのは
         - MySQL は `autocommit=0`
-        - 分離レベルは
-        - 既定は REPEATABLE READ
         - MySQL は 4 つから選べ
         - MySQL はこれに加えて `KILL QUERY`
     004_session/internal_session.md#SQL コマンドのプリペアと実行:
@@ -189,33 +248,24 @@ coverage:
         - 開いているテーブルに
         - カラムごとの結果の行を返す
         - 手順の中のエラーは
-      later:
+        # The table and the main flow show what the first title is over, the titles of the flowcharts the second, and
+        # the title of the column of the items of MineSQL (compare) the third.
         - MySQL での仕様 @1
         - MySQL での仕様 @2
         - MineSQL 特有の仕様
-        - 手順 1 で確かめるスキーマは
-        - "`Msg_text` は MySQL と同じ文を使う"
+      support:
         - 手順 6 を持たない
-        - プリペアがテーブルを開くたびに
         - 一時テーブル、ビュー、暗号化した
     004_session/internal_session.md#診断領域 (Diagnostics Area):
       models:
         - session/context.md
-      # The class diagram and the warnings and the error the main flow returns at the end show these items.
+      # The titles of the two columns (compare).
       read:
-        - エラーが 1 つ起きた時点で
-        - 警告は打ち切らずに
-      later:
         - MySQL での仕様
+        - MineSQL 特有の仕様
+      support:
         - 診断領域は入れ子にできる
         - 溜めた警告は
-        - MineSQL 特有の仕様
-        - 診断領域は 1 つだけで
-        - 入れ子が必要になるのは
-        - 認証で `minesql.user` を読む
-        - MySQL ではこの SELECT が
-        - MineSQL ではこの SELECT を
-        - 警告を SQL から読む手段は持たず
         - 件数の上限を持たない
     004_session/internal_session.md#処理の流れ:
       drawn:
@@ -223,42 +273,38 @@ coverage:
       models:
         - session/kill.md
         - session/results.md
-      # The main flow shows where it starts and ends, and the sequence diagrams show kill and the results.
+        - session/implicit-commit.md
+        - session/cleanup.md
+      # The main flow shows where it starts and ends, the sequence diagrams show kill and the results, and the table of
+      # the kinds that need the implicit commit the kinds (its row of BEGIN is marked with the item about it).
       read:
         - ステートメントの文字列を 1 つ受け取ってから
         - 実行結果は溜めずに
         - デリゲートも溜めず
         - "例: SELECT の場合"
         - 全行を渡し終えたら
-      later:
         - 暗黙のコミットを要する種別は以下
         - DDL
         - アカウント管理ステートメント
         - "`GRANT` / `REVOKE` (前後の両方)"
         - "`ANALYZE TABLE` (前後の両方)"
-        - "`BEGIN` / `START TRANSACTION` (前だけ)"
-        - 後にもコミットすると
     004_session/internal_session.md#セッションのリセット:
       drawn:
         - 004_session/internal_session.md#セッションのリセット
       models:
         - session/reset.md
-      # The scenario shows the example, and the flowchart of MineSQL's internal session the reset the connection handler
-      # asks for apart from the SQL strings.
+      # The scenario shows the example, the table the item above it, and the titles of the columns (compare) the titles
+      # of the two sides.
       read:
         - "例: `USE db1`"
         - "`INSERT` で入れた行は"
         - デフォルトスキーマは `db1` のまま
-        - コネクションハンドラーが、内部セッションに
-        - 内部セッションは、リセットを SQL の文字列とは
-      later:
+        - リセットで戻すものと残すものは
         - MySQL での仕様
-        - X Plugin は `Session.Reset`
-        - 内部セッションは、進行中のトランザクションを
-        - 成功したら、ディスパッチャが
         - MineSQL 特有の仕様
-        - MineSQL の内部セッションは classic protocol
-        - 戻すものと残すものは、MineSQL が持つ状態について
+      support:
+        - MySQL はこのほかに
+        - MineSQL はこれらを持たない
     004_session/internal_session.md#X Plugin と内部セッションの境界:
       models:
         - session/boundary-mysql.md

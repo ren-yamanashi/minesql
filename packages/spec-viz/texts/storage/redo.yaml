@@ -191,7 +191,44 @@ ranges:
   storage/redo/delete-ranges.md: 先頭からの削除と末尾の削除が消すレコード
   storage/redo/lsn-blocks.md: LSN とログブロック (600 バイトの mini-transaction の例)
   storage/redo/capacity-bounds.md: redo ログの容量の境 (容量 100 MiB の例)
+# The tables the bands draw too are also laid out as the specification writes them: coverage counts a table only by a
+# drawing of the table itself.
 choices:
+  011_storage/005_redo/redo_log.md#redo ログレコード:
+    title: 値の範囲ごとのバイト数と上位ビット
+    inputs:
+      - 値の範囲
+    intro: 可変長の整数 (32 ビット) は
+  011_storage/005_redo/redo_log.md#redo ログレコード 2:
+    title: 先頭の欄
+    inputs:
+      - 欄
+    intro: 先頭の欄は次のとおり
+  011_storage/005_redo/redo_log.md#redo ログレコード 4:
+    title: インデックスの情報の欄
+    inputs:
+      - 欄
+    intro: インデックスの情報は次のとおり
+  011_storage/005_redo/redo_log.md#redo ログレコード 5:
+    title: システムカラムの値の欄
+    inputs:
+      - 欄
+    intro: システムカラムの値は次のとおり
+  011_storage/005_redo/redo_log.md#redo ログレコード 6:
+    title: 挿入の中身の欄
+    inputs:
+      - 欄
+    intro: 挿入の中身は次のとおり
+  011_storage/005_redo/redo_log.md#redo ログレコード 7:
+    title: 更新の中身の欄
+    inputs:
+      - 欄
+    intro: 更新の中身は次のとおり
+  011_storage/005_redo/redo_log.md#redo ログファイル 3:
+    title: ログブロックの欄
+    inputs:
+      - 欄
+    intro: ログブロックの欄は次のとおり
   011_storage/005_redo/redo_log.md#redo ログレコード 3:
     title: 型の値と、先頭の後ろに続く中身
     inputs:
@@ -280,7 +317,6 @@ notes:
     - 要求する LSN には
     - チェックポイントが次のファイルへ進むと
   storage/redo/record-kinds.md:
-    - 8.0.27 以前の形、圧縮ページ、空間インデックス
     - 変わった部分だけを操作の型ごとに書くので
     - レコードの挿入は、挿入の型の redo ログレコード 1 つで表す
     - redo ログの仕組みは InnoDB 8.4 の既定の構成と同じにし
@@ -394,7 +430,6 @@ notes:
     - MineSQL 特有の仕様 @2
     - 上の設定 (スピンの回数
     - 既定は MySQL と同じ
-    - MySQL はシステム変数で持つ (イベントの数だけは
   storage/redo/checkpoint-write.md:
     - 前回のチェックポイントからの距離 =
   storage/redo/capacity-bounds.md:
@@ -528,7 +563,13 @@ coverage:
         - MineSQL 特有の仕様
     011_storage/005_redo/redo_log.md#redo ログレコード:
       drawn:
+        - 011_storage/005_redo/redo_log.md#redo ログレコード
+        - 011_storage/005_redo/redo_log.md#redo ログレコード 2
         - 011_storage/005_redo/redo_log.md#redo ログレコード 3
+        - 011_storage/005_redo/redo_log.md#redo ログレコード 4
+        - 011_storage/005_redo/redo_log.md#redo ログレコード 5
+        - 011_storage/005_redo/redo_log.md#redo ログレコード 6
+        - 011_storage/005_redo/redo_log.md#redo ログレコード 7
         - 011_storage/005_redo/redo_log.md#redo ログレコード 8
       models:
         - storage/redo/record-kinds.md
@@ -581,16 +622,9 @@ coverage:
         - レコードヘッダーの中で違うバイトに当たったら
         - それ以外で違うバイトに当たったら
         - MineSQL 特有の仕様
-      # The bit band of storage/redo/compressed-int.md draws every row of the first table, and the bands of models/
-      # and of the byte layouts draw the byte tables; coverage cannot name a table drawn as a band (see the report of
-      # the page).
-      later:
-        - 011_storage/005_redo/redo_log.md#redo ログレコード
-        - 011_storage/005_redo/redo_log.md#redo ログレコード 2
-        - 011_storage/005_redo/redo_log.md#redo ログレコード 4
-        - 011_storage/005_redo/redo_log.md#redo ログレコード 5
-        - 011_storage/005_redo/redo_log.md#redo ログレコード 6
-        - 011_storage/005_redo/redo_log.md#redo ログレコード 7
+      # What MineSQL does not have, which the table of support tells (the pale node of the tree draws it too).
+      support:
+        - 8.0.27 以前の形、圧縮ページ、空間インデックス
     011_storage/005_redo/redo_log.md#LSN:
       models:
         - storage/redo/lsn-blocks.md
@@ -615,6 +649,7 @@ coverage:
       drawn:
         - 011_storage/005_redo/redo_log.md#redo ログファイル
         - 011_storage/005_redo/redo_log.md#redo ログファイル 2
+        - 011_storage/005_redo/redo_log.md#redo ログファイル 3
       models:
         - storage/redo/file-header.md
         - storage/redo/checkpoint-field.md
@@ -635,8 +670,6 @@ coverage:
         - チェックポイントの欄 (ブロック 1 と 3) は
         - 末尾の 4 バイト (508 バイト目) は
         - ほかのバイトは 0
-      later:
-        - 011_storage/005_redo/redo_log.md#redo ログファイル 3
     011_storage/005_redo/redo_log.md#チェックポイントの LSN:
       models:
         - storage/redo/checkpoint-candidate.md
@@ -685,6 +718,9 @@ coverage:
         - 上限回数まで
         - 届かなければ
         - 時間がたつか起こされると
+      # How MySQL holds these settings, which the table of support tells.
+      support:
+        - MySQL はシステム変数で持つ (イベントの数だけは
     011_storage/005_redo/redo_log.md#空きの確認とチェックポイント:
       drawn:
         - 011_storage/005_redo/redo_log.md#空きの確認とチェックポイント

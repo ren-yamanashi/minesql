@@ -1,0 +1,20 @@
+# The page of reference/type_rules_spec.md under the prepare's page: the sources of MySQL each claim of type_rules.md
+# follows. The document has no diagram of its parts, so the page draws none, and its claims are all it shows.
+# The purpose gives the list above the document's first section, which no section of coverage shows.
+purpose: 型の規則 (type_rules.md) の主張に対応する MySQL のソース。MySQL 8.4 (commit aa461240) の sql/item*.cc、sql/field.cc、strings を参照。実装時の参照資料で、論理モデルと食い違う場合は論理モデルを正とする
+coverage:
+  finished:
+    - 008_prepare/reference/type_rules_spec.md
+  sections:
+    008_prepare/reference/type_rules_spec.md#値の型と、比較・算術・代入の型:
+      claims: true
+    008_prepare/reference/type_rules_spec.md#文字列の照合順序:
+      claims: true
+    008_prepare/reference/type_rules_spec.md#文字列と数値の変換:
+      claims: true
+    008_prepare/reference/type_rules_spec.md#16 進数・2 進数のリテラルとイントロデューサー:
+      claims: true
+    008_prepare/reference/type_rules_spec.md#演算子の結果の型と評価:
+      claims: true
+    008_prepare/reference/type_rules_spec.md#0 での除算と ELSE のない CASE:
+      claims: true

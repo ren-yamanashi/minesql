@@ -11,7 +11,7 @@ elements:
   server.engine: ""
   ext_pr: ""
 relations:
-  server.session.executor.pl -> server.session.executor.rb: 子の読み取りで埋め、親が読む
+  server.session.executor.pl -> server.session.executor.rb: "子の読み取りで\n埋め、\n親が読む"
   server.session.executor.pl -> server.session.executor.jb: ハッシュ結合が使う
   server.session.executor.pl -> server.session.executor.sb: ソートが使う
   server.session.executor.pl -> server.session.executor.pf: UPDATE / DELETE が使う
@@ -36,6 +36,9 @@ flows:
   executor/icp-push.md: "インデックスコンディションプッシュダウン: 渡す条件の作り方"
   executor/icp-check.md: "インデックスコンディションプッシュダウン: ストレージエンジンでの判定"
   executor/mrr.md: Multi-Range Read
+  executor/range-scan.md: 範囲走査 (昇順)
+  executor/range-scan-desc.md: 範囲走査 (逆順)
+  executor/chunk-count.md: 塊の数の式
   executor/join-conditions.md: 条件を置く段 (MySQL の仕様。MineSQL も同じ)
   executor/hash-join.md: ハッシュ結合の手順 (MySQL の仕様。MineSQL も同じ)
   executor/order-by.md: ORDER BY の満たし方
@@ -43,10 +46,16 @@ flows:
   executor/priority-queue.md: 優先度キューを使う条件
   executor/insert.md: INSERT (カラムの並びにないカラムの扱いは、MySQL の仕様。MineSQL も同じ)
   executor/update-row.md: UPDATE のイテレータが 1 行を更新する手順
+  executor/read-committed.md: READ COMMITTED での行ロック
+breaks:
+  010_executor/executor.md#結合:
+    B: "内部表の\nアクセス方法は\n全件走査 / \nインデックスの\n走査 / \n範囲走査 / \nインデックスマージか"
+    D: "ハッシュ結合: \n内部表の行を\nハッシュ表に溜め、\nそれまでの\n結合の結果の \n1 行ごとに引く"
+  010_executor/executor.md#UPDATE と DELETE:
+    I: "走査しながら \n1 行ずつ更新する"
 sequences:
   010_executor/executor.md#SELECT の実行: SELECT の実行
   executor/read-row.md: "1 行の読み取り (SELECT * FROM t WHERE a = 1 AND d > 0)"
-  executor/read-committed.md: READ COMMITTED での行ロック
 classes:
   executor/components.md:
     title: 実行計画と行の置き場
@@ -166,6 +175,13 @@ trees:
     described:
       L:
         - "`SELECT * FROM t1 JOIN t2 ON t1.x = t2.y ORDER BY"
+matrices:
+  executor/scan-positions.md:
+    title: 走査ごとの位置づける所と進む向き
+    groups: {}
+    values: {}
+    marks:
+      インデックスの走査 (逆順): "インデックスの走査 (逆順):"
 bands:
   executor/row-buffer.md: 行バッファ (MySQL での仕様)
   executor/row-values.md: カラムの値のバイト列
@@ -212,9 +228,24 @@ notes:
     - オプティマイザは、内部表に固定の
   executor/mrr.md:
     - 使うかはオプティマイザがコストで決める
+    - MRR のバッファの大きさの既定は
+  executor/scan-positions.md:
+    - 各イテレータは、境界の操作を
+  executor/range-scan.md:
+    - 1 点の区間
   010_executor/executor.md#結合:
     - 内部表のアクセス方法は
     - 等値検索、一意キーの等値検索、定数の検索、行ごと
+  executor/chunk-count.md:
+    - "ビルド側の推定行数:"
+    - "ハッシュ表の行数:"
+    - "0.9:"
+    - 例
+    - "仮定: ビルド側の推定行数"
+    - 計算
+    - 残りの行数 =
+    - 1 つの塊の行数 =
+    - 切り上げ (90,000 / 9,000)
   executor/join-conditions.md:
     - キーが長くハッシュ値だけを持つ
   executor/hash-join.md:
@@ -227,6 +258,15 @@ notes:
     - "8: ソートバッファの中で"
     - 3 は、優先度キューが
     - "推定行数: オプティマイザが"
+    - 例 @1
+    - "仮定: ソートバッファ"
+    - 入る組の数 = 262,144
+    - 推定行数 100,000、
+    - 100,000 ≥ 2,048
+    - 推定行数 1,000、`LIMIT 10`
+    - 1,000 < 2,048 で、10 <
+    - 推定行数 1,000、`LIMIT 400`
+    - 1,000 < 2,048 で、400
   executor/sort-key.md:
     - ソートキーの長さの上限は、PAD SPACE
   010_executor/executor.md#ORDER BY と LIMIT:
@@ -236,6 +276,9 @@ notes:
     - "`VARBINARY` の値"
     - binary も NO PAD
     - 重みの長さの上限は最大のバイト数
+    - utf8mb4_0900_ai_ci の文字列のソートキーの長さの上限は
+    - 1 文字が最大 8 個の重みに
+    - "例: `VARCHAR(10)`"
     - "`DESC` の項目は、キーのバイト"
     - 組どうしは
     - 文字列の項目は、短い方
@@ -253,6 +296,8 @@ notes:
     - ストレージエンジンの削除は
   executor/read-kinds.md:
     - ストレージエンジンは、伝えられた種類で
+  executor/read-committed.md:
+    - その版が WHERE に合えば
   010_executor/executor.md#エラーと戻す単位:
     - エグゼキュータは、ストレージエンジンが返したエラー
     - 対象のエラーは
@@ -260,10 +305,30 @@ notes:
     - 内部セッションはその印
     - ステートメントだけを戻すときは
     - ロールバックの範囲は
+    - ロック待ちのタイムアウトでトランザクション全体を戻すかは
+    - 既定は、ステートメントだけを戻す
   executor/plan-1.md:
     - オプティマイザが実行の前に
   executor/order-by.md:
     - LIMIT のイテレータは
+# The items of MySQL of 実行計画とイテレータ are told by the tree of the kinds of iterators, and those of MineSQL that
+# say only what it does not have by the table of support; the one left is laid out alone. 行の位置の一時ファイル
+# lays out its items that the UPDATE flowchart does not show, and leaves the ones that say only what MineSQL does not
+# have to the table of support.
+compare:
+  010_executor/executor.md#実行計画とイテレータ:
+    rows:
+      - left: []
+        right:
+          - item: MRR のバッファの大きさ
+  010_executor/executor.md#結合バッファ: {}
+  010_executor/executor.md#ソートバッファと一時ファイル: {}
+  010_executor/executor.md#行の位置の一時ファイル:
+    rows:
+      - left:
+          - item: UPDATE が行の位置を先に集めるのは、走査に使うインデックスのカラムを更新するときと
+        right:
+          - item: DELETE は行の位置を先に集めない
 children:
   reference/executor-spec:
     document: reference/executor_spec.md
@@ -347,15 +412,17 @@ coverage:
         - executor/iterator-kinds.md
         - executor/insert.md
       # The sequence diagram shows the reading of rows; the leaves of the tree describe the kinds; the INSERT flowchart shows the last item.
+      # The title of MineSQL's column is shown over the item laid out alone.
       read:
         - MySQL での仕様
         - イテレータの読み取りは
         - SQL コマンドの実行は、ルートのイテレータを
         - INSERT はイテレータを使わず
-      later:
         - MineSQL 特有の仕様
-        - MRR のバッファの大きさ
-        - 既定は MySQL と同じ 256 KiB
+      support:
+        - 子の行を内部一時テーブルへ書く
+        - 集約 / 外部結合
+        - Batched Key Access
     010_executor/executor.md#行バッファ:
       models:
         - executor/components.md
@@ -378,12 +445,6 @@ coverage:
         - それまでの結合の結果 (プローブ側) の各行で
         - 結合バッファに内部表の行が溜まりきらない
         - 行を入れる塊は
-      later:
-        - MySQL での仕様
-        - 結合バッファの大きさの既定は
-        - MineSQL 特有の仕様
-        - 結合バッファの大きさ (MySQL の
-        - 既定は MySQL と同じ 256 KiB
     010_executor/executor.md#ソートバッファと一時ファイル:
       models:
         - executor/filesort.md
@@ -397,30 +458,19 @@ coverage:
         - 子の行を全部読み終えたら
         - LIMIT があり上位の行数分が
         - 優先度キューを使う条件は
-      later:
-        - MySQL での仕様
+      support:
         - BLOB や全文検索のときだけ
-        - ソートバッファの大きさの既定は
-        - MineSQL 特有の仕様
-        - ソートバッファに溜める組は常に
-        - 結合の結果は、複数のテーブル
-        - ソートバッファの大きさとソートキーの長さの上限は
-        - MySQL の `sort_buffer_size`
-        - オプティマイザのコストの式も
     010_executor/executor.md#行の位置の一時ファイル:
       by:
         - 010_executor/executor.md#UPDATE と DELETE
-      # The UPDATE flowchart shows the one case MineSQL collects the positions in, and a note of that section that DELETE does not.
+      # The UPDATE flowchart shows the one case MineSQL collects the positions in. The titles of the columns are shown
+      # over the items laid out side by side.
       read:
         - UPDATE が行の位置を先に集めるのは、走査に使うインデックスのカラムを更新するときだけ
-        - DELETE は行の位置を先に集めない
-      later:
         - MySQL での仕様
-        - UPDATE が行の位置を先に集めるのは、走査に使うインデックスのカラムを更新するときと
-        - 並べ替えが要るときは
-        - 要らないときは
-        - DELETE は、ORDER BY で
         - MineSQL 特有の仕様
+      support:
+        - DELETE は、ORDER BY で
         - MySQL は ORDER BY があるときも
         - MineSQL の UPDATE / DELETE の文法は
         - テーブルごとに即時に変えられるか
@@ -444,6 +494,9 @@ coverage:
         - ストレージエンジンを一度も呼ばずに
     010_executor/executor.md#テーブルとインデックスの読み取り:
       models:
+        - executor/scan-positions.md
+        - executor/range-scan.md
+        - executor/range-scan-desc.md
         - executor/index-merge.md
         - executor/skip-scan.md
         - executor/dynamic-range.md
@@ -451,7 +504,24 @@ coverage:
         - executor/icp-push.md
         - executor/icp-check.md
         - executor/mrr.md
+      # The table of the scans shows where each scan positions and which way it goes, and the flowcharts of the range
+      # scans how each one reads its intervals.
       read:
+        - "全件走査:"
+        - "インデックスの走査 (昇順):"
+        - "範囲走査 (昇順):"
+        - 区間の下端のキーで位置づける
+        - 下端を含む区間は
+        - 下端を含まない区間は
+        - 下端のない区間は
+        - 次のレコードへ進むたびに
+        - 上端を超えたら
+        - 上端を含まない区間では
+        - 区間を終えたレコードは
+        - "範囲走査 (逆順):"
+        - 区間の上端のキーで位置づけ
+        - 上端のない区間は
+        - レコードのキーが区間の下端を下回ったら
         - "スキップスキャン:"
         - 手順 @1
         - 等値の条件の値で位置づけ
@@ -488,27 +558,6 @@ coverage:
         - 範囲走査をインデックスのキーだけで読み、行の位置を MRR
         - バッファが一杯になるか
         - 並べ替えた順にクラスタ化インデックスから
-      later:
-        - 各イテレータは、境界の操作を
-        - "全件走査:"
-        - "インデックスの走査 (昇順):"
-        - "インデックスの走査 (逆順):"
-        - オプティマイザが `ORDER BY ... DESC`
-        - "範囲走査 (昇順):"
-        - 区間の下端のキーで位置づける
-        - 下端を含む区間は
-        - 下端を含まない区間は
-        - 下端のない区間は
-        - 次のレコードへ進むたびに
-        - 上端を超えたら
-        - 上端を含まない区間では
-        - 区間を終えたレコードは
-        - 1 点の区間
-        - "範囲走査 (逆順):"
-        - 区間の上端のキーで位置づけ
-        - 上端のない区間は
-        - レコードのキーが区間の下端を下回ったら
-        - MRR のバッファの大きさの既定は
     010_executor/executor.md#結合:
       drawn:
         - 010_executor/executor.md#結合
@@ -516,7 +565,11 @@ coverage:
         - executor/join-tree.md
         - executor/join-conditions.md
         - executor/hash-join.md
+        - executor/chunk-count.md
+      # The flowchart of the number of chunks shows its formula.
       read:
+        - 塊の数の式
+        - "`塊の数 = "
         - テーブルが 3 つ以上のときは
         - 実行計画は、左の子が深くなる
         - 条件を置く段
@@ -545,18 +598,6 @@ coverage:
         - 出力の順序
         - 一時ファイルへ書き出さなかったときは
         - 書き出したときは
-      later:
-        - 塊の数の式
-        - "`塊の数 = "
-        - "ビルド側の推定行数:"
-        - "ハッシュ表の行数:"
-        - "0.9:"
-        - 例
-        - "仮定: ビルド側の推定行数"
-        - 計算
-        - 残りの行数 =
-        - 1 つの塊の行数 =
-        - 切り上げ (90,000 / 9,000)
     010_executor/executor.md#ORDER BY と LIMIT:
       drawn:
         - 010_executor/executor.md#ORDER BY と LIMIT
@@ -596,19 +637,6 @@ coverage:
         - 6 ≤ 15 なので
         - ソートキーの作り方
         - 整数の例
-      later:
-        - 例
-        - "仮定: ソートバッファ"
-        - 入る組の数 = 262,144
-        - 推定行数 100,000、
-        - 100,000 ≥ 2,048
-        - 推定行数 1,000、`LIMIT 10`
-        - 1,000 < 2,048 で、10 <
-        - 推定行数 1,000、`LIMIT 400`
-        - 1,000 < 2,048 で、400
-        - utf8mb4_0900_ai_ci の文字列のソートキーの長さの上限は
-        - 1 文字が最大 8 個の重みに
-        - "例: `VARCHAR(10)`"
     010_executor/executor.md#INSERT:
       models:
         - executor/insert.md
@@ -648,13 +676,9 @@ coverage:
         - READ COMMITTED では
         - ストレージエンジンは、その行に取った行ロックを解放する
         - UPDATE では、ストレージエンジンが
-        - その版が WHERE に合えば
     010_executor/executor.md#エラーと戻す単位:
       drawn:
         - 010_executor/executor.md#エラーと戻す単位
-      later:
-        - ロック待ちのタイムアウトでトランザクション全体を戻すかは
-        - 既定は、ステートメントだけを戻す
     010_executor/executor.md#実行計画の例:
       models:
         - executor/plan-1.md
@@ -701,7 +725,7 @@ coverage:
       # The node of the tree of the kinds of iterators that writes to an internal temporary table describes the first item, and the last example sorts the result of a join directly.
       read:
         - UPDATE の 2 経路の判定は
-      later:
+      support:
         - MySQL は ORDER BY の有無と
     010_executor/executor.md#参考資料:
       references: true

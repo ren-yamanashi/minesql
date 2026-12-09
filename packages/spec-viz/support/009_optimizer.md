@@ -36,6 +36,8 @@
   - ○ 作り方、選択性の計算、実行計画: MySQL と同じ (出どころ: docs/specification/009_optimizer/optimizer.md:468)
   - ○ 文字列 (`VARCHAR` / `VARBINARY`) と整数 (`INT`) の値: ヒストグラムの値の型 (出どころ: docs/specification/009_optimizer/optimizer.md:454)
   - × 浮動小数点、小数、日時、`ENUM`、`SET` の値: ヒストグラムの値の型 (出どころ: docs/specification/009_optimizer/optimizer.md:455)
+  - × 共有の定義のキャッシュ: 共有の定義を作るときにヒストグラムを 1 度だけ読み、開いたテーブルは共有の定義から組を受け取る (出どころ: docs/specification/009_optimizer/optimizer.md:461)
+  - × 1 つの `JSON` の値での保存: ヒストグラム全体を 1 つの `JSON` の値にして 1 行に保存する (出どころ: docs/specification/009_optimizer/optimizer.md:465)
 - ○ ORDER BY の最適化: インデックスの順で済ませるか filesort にするかを決め、並べ替えを省くインデックスへの切り替えを検討する (出どころ: docs/specification/009_optimizer/optimizer.md:721)
 - × 内部一時テーブルの段: 結合の結果を一時テーブルに書いてから並べ替える段を持たず、filesort が直接並べ替える (出どころ: docs/specification/009_optimizer/optimizer.md:103)
 - × インデックスヒント: `FORCE INDEX` などを持たない (出どころ: docs/specification/009_optimizer/reference/optimizer_spec.md:80)

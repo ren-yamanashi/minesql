@@ -91,7 +91,6 @@ trees:
         - サブクエリ
       case:
         - "`CASE` 式の `ELSE` を必須にし"
-        - MySQL は `ELSE` を省け
         - MineSQL は NULL を持たないため
   parser/context-judgments.md:
     title: コンテキストに依存する判断を決める段階
@@ -282,6 +281,8 @@ coverage:
         - "`CREATE SCHEMA`"
         - 対応しないもの
         - MySQL の構文と違えるもの
+      support:
+        - MySQL は `ELSE` を省け
     005_parser/sql_parser.md#MineSQL の設計の要点:
       models:
         - parser/stages.md
@@ -304,13 +305,3 @@ coverage:
         - 名前解決の失敗
     005_parser/sql_parser.md#参考資料:
       references: true
-    005_parser/reference/sql_parser_spec.md#RENAME TABLE:
-      models:
-        - parser/rename-table.md
-      read:
-        - 並べた組を前から順に名前を変え
-        - "例: `RENAME TABLE a TO tmp"
-      later:
-        - "`RENAME TABLE` は `ALTER TABLE` の処理を通さず"
-        - 途中で失敗したら
-        - "`CREATE INDEX` / `DROP INDEX` は"

@@ -1,7 +1,6 @@
 ---
 from:
   - 004_session/internal_session.md#X Plugin と内部セッションの境界
-  - 004_session/internal_session.md#担わないこと
 at: MineSQL との違いは 2 つ
 ---
 

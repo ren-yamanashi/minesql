@@ -1,9 +1,34 @@
 # The page of errors/reference/errors_spec.md under the page of the error list: where in the sources of MySQL each
-# number, SQLSTATE and format of the list is defined. The document has no diagram of its parts, so the page draws none.
+# number, SQLSTATE and format of the list is defined, and the sources of the claims of errors.md. The document has no
+# diagram of its parts, so the page draws none.
+# The purpose gives the list above the document's first section, which no section of coverage shows, naming errors.md
+# by the title of its page as well, as the purpose links nowhere.
+purpose: エラーの一覧 (errors.md) の主張に対応する MySQL のソース。MySQL 8.4 (commit aa461240) を参照。実装時の参照資料で、論理モデルと食い違う場合は論理モデルを正とする
 tables:
   番号・SQLSTATE・書式の定義:
     - errors/reference/errors_spec.md#番号・SQLSTATE・書式の定義
+notes:
+  errors/reference/errors_spec.md#番号・SQLSTATE・書式の定義:
+    - 内部セッションが作るエラーの番号と SQLSTATE と書式は
+    - 番号は `start-error-number` の値から順に振られ
+    - messages_to_clients.txt
+    - X Plugin が作るエラーの番号は
+    - xpl_error.h
 coverage:
+  finished:
+    - errors/reference/errors_spec.md
   sections:
     errors/reference/errors_spec.md#番号・SQLSTATE・書式の定義:
       drawn: [errors/reference/errors_spec.md#番号・SQLSTATE・書式の定義]
+    errors/reference/errors_spec.md#SQLSTATE の決まり方:
+      claims: true
+    errors/reference/errors_spec.md#接続と capability:
+      claims: true
+    errors/reference/errors_spec.md#認証:
+      claims: true
+    errors/reference/errors_spec.md#ディスパッチャ:
+      claims: true
+    errors/reference/errors_spec.md#SQL ステートメントの処理:
+      claims: true
+    errors/reference/errors_spec.md#実測 (MySQL 8.0.42、classic protocol の `mysql` コマンド):
+      claims: true

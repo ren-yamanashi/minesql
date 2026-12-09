@@ -36,7 +36,11 @@ sequences:
   006_dictionary/data_dictionary.md#定義の参照: 定義の参照
   006_dictionary/data_dictionary.md#定義の変更 (DDL): 定義の変更 (DDL)
   dictionary/metadata-lock-wait.md: 共有ロックを持つトランザクションと、待つ DDL
-  dictionary/histogram-lock.md: ヒストグラムの共有ロックを先に解放する理由
+  dictionary/histogram-lock.md: ヒストグラムの共有ロックを先に解放するとき
+  dictionary/histogram-lock-deadlock.md: ヒストグラムの共有ロックを先に解放しないとき
+  dictionary/fk-children.md: DROP TABLE と、そのテーブルを参照する外部キーの一覧
+scenarios:
+  dictionary/cache-scenarios.md: オブジェクトキャッシュとディクショナリクライアント
 links:
   dictionary/column-types.md: カラムの型
   dictionary/histogram-tables.md: ヒストグラムの JSON と 2 つのテーブル
@@ -59,6 +63,39 @@ trees:
 bands:
   dictionary/value-length.md: lower_value と upper_value の長さ
   dictionary/root-pages.md: ディクショナリテーブルのルートページ番号
+  dictionary/bucket-example.md: equi-height のバケット 1 つと、column_statistics_buckets の行
+matrices:
+  dictionary/statistics-changes.md:
+    title: カラムの統計を変える操作と、2 つのテーブルの行
+    groups:
+      変わる行:
+        - "`column_statistics` の行"
+        - "`column_statistics_buckets` の行"
+    values:
+      足すか書き換える: "yes"
+      古い行を消して新しい行を足す: "yes"
+      消す: "yes"
+      その id を持つ行をすべて消す: "yes"
+      そのテーブルのカラムの統計を消す: "yes"
+      一部のカラムのカラムの統計を消す: "yes"
+      スキーマ名とテーブル名を書き換える: "yes"
+      変えない: "no"
+    marks:
+      "`ANALYZE TABLE` の `UPDATE HISTOGRAM`": ヒストグラムを作ると
+      "`ANALYZE TABLE` の `DROP HISTOGRAM`": ヒストグラムを消すと
+      "`DROP TABLE`": "`DROP TABLE` は、そのテーブルのカラムの統計を"
+      "`ALTER TABLE`": "`ALTER TABLE` は、次のカラムの"
+      "`RENAME TABLE`": "`RENAME TABLE` は `column_statistics` の"
+  dictionary/value-formats.md:
+    title: VARCHAR に入れる値の書き方
+    groups: {}
+    values: {}
+    marks:
+      整数: "整数の値:"
+      文字列: "文字列の値:"
+      小数: "小数: MySQL の JSON の"
+      日時: "日時: `YYYY"
+      真偽: "真偽: `true`"
 choices:
   006_dictionary/data_dictionary.md#ディクショナリテーブル:
     title: ディクショナリテーブルの主キーとインデックス (MySQL)
@@ -115,27 +152,79 @@ classes:
       カラムの統計: server.dict.t
     described: {}
     read: []
+# The items of these sections that no drawing shows, under MySQL での仕様 and MineSQL 特有の仕様 side by side.
+compare:
+  # Named one by one, so that the items the table of support tells stay out. The page shows no headings of the
+  # sections among its drawings, so the titles of the columns name the section.
+  006_dictionary/data_dictionary.md#ディクショナリテーブル:
+    columns:
+      - MySQL での仕様 (ディクショナリテーブル)
+      - MineSQL 特有の仕様 (ディクショナリテーブル)
+    rows:
+      - left:
+          - item: 行の `id` は `AUTO_INCREMENT` のカラムで
+          - item: ユーザーはディクショナリテーブルを参照・変更できない
+          - item: 専用のテーブルスペース (`mysql.ibd`) に置き
+        right:
+          - item: 属性は上のうち MineSQL に意味のあるものだけを持つ
+          - item: ディクショナリテーブルの主キーとインデックスは MySQL と同じ
+          - item: カラムの統計は、2 つのディクショナリテーブルに分けて持つ
+          - item: 行の `id` は MySQL と同じく
+      - left:
+          - item: "`JSON` の長い値はページの外に"
+          - item: "`options` のカラムは定義にあるが"
+  006_dictionary/data_dictionary.md#ディクショナリオブジェクト:
+    columns:
+      - MySQL での仕様 (ディクショナリオブジェクト)
+      - MineSQL 特有の仕様 (ディクショナリオブジェクト)
+    rows:
+      - right:
+          - item: 最上位のオブジェクトはスキーマ、テーブル、カラムの統計
+  006_dictionary/data_dictionary.md#オブジェクトキャッシュ:
+    columns:
+      - MySQL での仕様 (オブジェクトキャッシュ)
+      - MineSQL 特有の仕様 (オブジェクトキャッシュ)
+    rows:
+      - left:
+          - item: 区画ごとの容量をグローバルな
+  006_dictionary/data_dictionary.md#メタデータロック: {}
+prose:
+  - 006_dictionary/data_dictionary.md#要件
+notesFrom:
+  006_dictionary/data_dictionary.md#定義の参照:
+    - 006_dictionary/data_dictionary.md#責務
+    - 006_dictionary/data_dictionary.md#構成要素
+    - 006_dictionary/data_dictionary.md#ディクショナリクライアント
 notes:
+  006_dictionary/data_dictionary.md#定義の参照:
+    - "定義の提供:"
+    - SQL コマンドのプリペアと実行の際は
+    - 内部セッションごとに 1 つあり
+  dictionary/fk-children.md:
+    - テーブルのオブジェクトは自分の
+    - ディクショナリクライアントはこれをまとめて
+    - 自分を参照する外部キー
+  dictionary/statistics-changes.md:
+    - どちらも、1 つのトランザクションの中で
+  dictionary/cache-scenarios.md:
+    - 容量を超えたら、未使用のうち
   dictionary/column-types.md:
     - minesql スキーマのテーブルも、ユーザーのテーブルと同じく
     - MySQL も、mysql スキーマのテーブルを
-    - MySQL はそこで
     - "`VARCHAR` と `VARBINARY` の長さは"
+    - 全カラムの最大長の合計がレコードの上限
   006_dictionary/data_dictionary.md#ディクショナリテーブル:
     - 親の行を指すカラム
     - "`index_column_usage` は主キーを宣言せず"
-    - あるテーブルを参照する外部キーの一覧は
   dictionary/histogram-tables.md:
-    - "`JSON` の長い値はページの外に格納されるので"
+    - ヒストグラム (中身は
     - ヒストグラムを、ヒストグラム全体の値を持つ
     - 1 つのヒストグラム全体は
     - "例: 上限の 1024 バケットは"
-    - MineSQL はページの外への格納を持たない
     - JSON の項目は、`buckets` 以外を
     - "`null-values` は"
-    - "`options` のカラムは定義にあるが"
-    - "`options` のカラムは持たない"
     - MineSQL の型で表せない値は
+    - 書き方は、MySQL が JSON を文字列に
     - 表せない値は次の 4 種類
     - "小数: サンプリングの割合"
     - "日時: 作った日時"
@@ -147,7 +236,6 @@ notes:
   dictionary/value-length.md:
     - 2 つのテーブルの 1 行の最大長は
   dictionary/metadata-lock-wait.md:
-    - 待ち時間の上限はシステム変数
     - メタデータロックの待ちの中でデッドロックを検出し
     - ストレージエンジンの行ロックの待ちとは
   006_dictionary/data_dictionary.md#起動時の初期化:
@@ -155,6 +243,7 @@ notes:
     - 初回の起動では、ディクショナリテーブル自身の定義を書く先のテーブルがまだない
     - そのため作った定義をいったんオブジェクトキャッシュに置き
   dictionary/root-pages.md:
+    - 決まった位置の規則 (MySQL の仕様)
     - 87 は
     - インデックス 1 つは、ブランチノードとリーフノード
     - インデックス 1 つは、ルートのページを
@@ -167,6 +256,7 @@ notes:
     - インデックス ID は、テーブルの順
     - 2 回目以降の起動では、この規則で
     - 保存された定義を読む前に
+    - 決まった位置の規則 (MineSQL 特有の仕様)
     - MySQL と同じく、ディクショナリテーブルの並びの順に
     - ルートページ番号は、ページ 2 から順に振る
     - 変更バッファのビットマップのページは置かない
@@ -174,7 +264,6 @@ notes:
     - ディクショナリテーブルの定義はコードに持ち、そこから
     - 再起動時は同じ
   006_dictionary/data_dictionary.md#定義の変更 (DDL):
-    - 親のテーブルを削除する
     - DDL はユーザーのトランザクションに含められず
   dictionary/definition-history.md:
     - .frm ファイルの書き込みは
@@ -190,8 +279,6 @@ notes:
     - 同期の向きはサーバーのディクショナリ
   dictionary/cache-capacity.md:
     - "`table_definition_cache` (既定 400"
-    - 区画ごとの容量をグローバルな
-    - MySQL はシステム変数で持ち
   dictionary/atomic-ddl.md:
     - DDL ログはディクショナリテーブルスペースの中の隠しテーブル
     - InnoDB は DDL ログへの書き込みを
@@ -209,10 +296,11 @@ coverage:
         - 006_dictionary/data_dictionary.md#起動時の初期化
         - 006_dictionary/data_dictionary.md#定義の参照
         - 006_dictionary/data_dictionary.md#定義の変更 (DDL)
-      # The items the sections `by` names show.
+      # The items the sections `by` names show; the sequence diagram of dictionary/fk-children.md the list of the foreign
+      # keys referring to a table.
       read:
         - "定義の保存:"
-        - "定義の提供:"
+        - テーブル名を受け取り、そのテーブルを参照する外部キー
         - "定義の変更:"
         - 定義の変更と、それに伴うテーブル本体の操作は
         - "起動時の初期化:"
@@ -221,8 +309,6 @@ coverage:
         - 定義が変更・削除されたら、その定義をキャッシュから捨てる
         - "定義の保護:"
         - 読む側は共有ロック
-      later:
-        - テーブル名を受け取り、そのテーブルを参照する外部キー
     006_dictionary/data_dictionary.md#minesql スキーマ:
       models:
         - dictionary/minesql-schema.md
@@ -242,6 +328,8 @@ coverage:
         - 整数のカラムは
         - 文字列のカラムは
         - MySQL で中身がバイト列のカラム
+      support:
+        - MySQL はそこで
     006_dictionary/data_dictionary.md#構成要素:
       drawn:
         - dictionary
@@ -255,8 +343,6 @@ coverage:
         - 使用中のディクショナリオブジェクト (取得してまだ解放していないもの)
         - 同じ定義を再び要求されたら
         - "メタデータロック: テーブルとスキーマの"
-      later:
-        - SQL コマンドのプリペアと実行の際は
     006_dictionary/data_dictionary.md#ディクショナリテーブル:
       drawn:
         - 006_dictionary/data_dictionary.md#ディクショナリテーブル
@@ -269,6 +355,11 @@ coverage:
         - dictionary/histogram-tables.md
         - dictionary/value-length.md
         - dictionary/components.md
+        - dictionary/statistics-changes.md
+        - dictionary/value-formats.md
+        - dictionary/bucket-example.md
+        - dictionary/fk-children.md
+        - dictionary/column-types.md
       # The class diagram of the tables shows their parts, attributes and the attributes MineSQL does not have; the drawing
       # of links the JSON of a histogram and the two tables; the band the length of a value; the class diagram of the
       # components the statistics of a column holding its buckets.
@@ -311,14 +402,10 @@ coverage:
         - カラムの統計 (1 つのカラムのヒストグラム)
         - スキーマ名、テーブル名、カラム名 (id ではなく名前で持つ)
         - 名前 (スキーマ名、テーブル名、小文字にしたカラム名を
-        - ヒストグラム (中身は
         - ディクショナリテーブルの主キーとインデックス
         - 持つ定義の種類はスキーマ、テーブル
-        - 属性は上のうち MineSQL に意味のあるものだけを持つ
-        - エンジン固有の情報は MySQL と同じく
         - テーブルは主キーを必ず持ち
         - MySQL は NULL を許さない UNIQUE キーを
-        - カラムの統計は、2 つのディクショナリテーブルに分けて持つ
         - "`column_statistics` は、1 つのヒストグラムに 1 行で"
         - "`column_statistics_buckets` は、1 つのバケットに 1 行で"
         - MySQL は、ヒストグラム全体を
@@ -362,80 +449,52 @@ coverage:
         - 位置 @4
         - カラム @2
         - カラム @3
-      later:
-        - MySQL での仕様 @1
-        - MySQL での仕様 @2
-        - MineSQL 特有の仕様 @1
-        - MineSQL 特有の仕様 @2
+        # The matrix of dictionary/statistics-changes.md shows the statements that change the statistics of columns; the
+        # sequence diagram of dictionary/fk-children.md the search of the foreign keys referring to a table; the matrix
+        # of dictionary/value-formats.md, under its title, how the values are written; the band of
+        # dictionary/bucket-example.md the values of the example.
         - カラムの統計は、`ANALYZE TABLE` の
         - "`DROP TABLE` は、そのテーブルのカラムの統計を"
         - "`ALTER TABLE` は、次のカラムの"
         - 消したカラムと、定義を変えたカラム
         - 1 つのカラムだけの一意のインデックスを
         - "`RENAME TABLE` は、カラムの統計のスキーマ名"
-        - 行の `id` は `AUTO_INCREMENT` のカラムで
-        - カウンタは、ユーザーのテーブルの
-        - ディクショナリテーブルを作るとき、カウンタを
-        - DDL ログ (`innodb_ddl_log`) の行の id も
-        - ユーザーはディクショナリテーブルを参照・変更できない
-        - 専用のテーブルスペース (`mysql.ibd`) に置き
-        - mysql スキーマのシステムテーブルも同じ
-        - MySQL はこのほかに、テーブルスペース
-        - ストレージエンジンが書き込む値で
-        - e.g. インデックスのルートページ番号と
-        - 所属するテーブルスペースは以下の理由から
-        - 所属するテーブルスペースはスキーマで決まる
-        - 外部キーの更新時と削除時の規則と
-        - ディクショナリテーブルの主キーとインデックスは MySQL と同じ
-        - スキーマのカタログを持たないので
-        - 同じ理由で、`column_statistics` の一意キーは
-        - "`index_column_usage` は (`index_id`"
-        - 持たない属性を参照するインデックス
-        - 行の `id` は MySQL と同じく
-        - 全カラムの最大長の合計がレコードの上限
-        - MySQL は長いカラムをページ外に
-        - 書き方は、MySQL が JSON を文字列にしたときと
+        - あるテーブルを参照する外部キーの一覧は
         - 書き方 (MySQL が JSON を文字列にするときの書き方)
-        - "整数の値:"
-        - "文字列の値:"
-        - 254 は、MySQL が文字列の値に付ける
-        - base64 の符号化は、76 文字ごとに
-        - e.g. `'abc'` は
-        - "小数: MySQL の JSON の"
-        - 小数点も指数もない
-        - "日時: `YYYY"
-        - "真偽: `true`"
-        - "例: `INT` のカラムの equi-height"
         - "`column_statistics_buckets` の行は ("
         - MySQL の JSON では、`buckets` の
         - 保存と読み込みと削除
-        - ヒストグラムを作ると
-        - ヒストグラムを消すと
-        - どちらも、1 つのトランザクションの中で
-        - "`RENAME TABLE` は `column_statistics` の"
+      # MySQL only and what MineSQL does not have, which the table of support tells.
+      support:
+        - MySQL はこのほかに、テーブルスペース
+        - MySQL は長いカラムをページ外に
+        - MineSQL はページの外への格納を持たない
+        - "`options` のカラムは持たない"
     006_dictionary/data_dictionary.md#ディクショナリオブジェクト:
       models:
         - dictionary/components.md
-      # The class diagram shows the object, the parts a table holds and the objects referring to each other by id.
+        - dictionary/fk-children.md
+      # The class diagram shows the object, the parts a table holds and the objects referring to each other by id; the
+      # sequence diagram of dictionary/fk-children.md and its note the foreign keys referring to a table, read when
+      # needed. The section laid side by side shows the rest under MineSQL 特有の仕様.
       read:
         - ディクショナリテーブルの行から組み立てた、定義 1 つ分
         - テーブルのオブジェクトは自分の
-        - ディクショナリクライアントはこれをまとめて
         - オブジェクト同士は id で参照し合い
         - カラムの統計は、テーブルのオブジェクトに含めず
-      later:
-        - MySQL での仕様
-        - 自分を参照する外部キー
-        - MineSQL 特有の仕様
-        - 最上位のオブジェクトはスキーマ、テーブル、カラムの統計
     006_dictionary/data_dictionary.md#オブジェクトキャッシュ:
       models:
         - dictionary/components.md
         - dictionary/cache-capacity.md
+        - dictionary/cache-scenarios.md
       # The class diagram shows the parts by kind and the search by name and id; the sequence diagram of 定義の変更 the
       # client taking the old object out of the cache; the drawing of links the parts and their sizes in MySQL and in
-      # MineSQL.
+      # MineSQL; the scenarios the one reading of a missing definition, the count of the clients using an object and the
+      # object kept when the count is 0.
       read:
+        - MySQL での仕様
+        - キャッシュにない定義は、ディクショナリテーブルから 1 回だけ
+        - オブジェクトごとに使用中の
         - 全ての接続で共有し
         - 定義が変更・削除されたら、ディクショナリクライアントが
         - 変更後のオブジェクトはキャッシュに入れず
@@ -447,33 +506,31 @@ coverage:
         - 区画はスキーマ、テーブル、カラムの統計の 3 つ
         - カラムの統計の区画の容量は
         - スキーマの区画の容量は
-      later:
-        - MySQL での仕様
-        - キャッシュにない定義は、ディクショナリテーブルから 1 回だけ
-        - オブジェクトごとに使用中の
-        - 容量を超えたら、未使用のうち
+      support:
+        - MySQL はシステム変数で持ち
     006_dictionary/data_dictionary.md#ディクショナリクライアント:
       models:
         - dictionary/components.md
+        - dictionary/cache-scenarios.md
       # The class diagram shows the list of the objects in use; the sequence diagrams the order of the search, the list,
-      # the change of the rows in the transaction and the locks taken before.
+      # the change of the rows in the transaction and the locks taken before; the scenarios the release at the end of a
+      # statement and the copy changed until the commit.
       read:
+        - MySQL での仕様
         - 使用中のオブジェクトの一覧を持つ
         - 取得は「使用中のオブジェクト
         - 見つけたオブジェクトは使用中の一覧に加える
-        - 保存・変更・削除はディクショナリテーブルの行の変更として
-        - 取得は呼び出し側が共有ロックを
-      later:
-        - MySQL での仕様
-        - 内部セッションごとに 1 つあり
         - ステートメントの終わりに使用中のオブジェクトを
         - 定義を変更するときは、取得した読み取り専用の
         - 書き換えた複製は
         - コミットしたら、変更前のオブジェクトを
+        - 保存・変更・削除はディクショナリテーブルの行の変更として
+        - 取得は呼び出し側が共有ロックを
     006_dictionary/data_dictionary.md#メタデータロック:
       models:
         - dictionary/metadata-lock-wait.md
         - dictionary/histogram-lock.md
+        - dictionary/histogram-lock-deadlock.md
       read:
         - テーブルやスキーマなどの定義ごとにロックがあり
         - DML はテーブルを開くときに共有ロックを取り
@@ -483,29 +540,7 @@ coverage:
         - テーブルを開いてヒストグラムを読むセッションは
         - セッションはヒストグラムを写し終えたら
         - 先に解放しないと
-      later:
-        - MySQL での仕様
-        - ロックの種類は 11 あり
-        - カラムの統計も、名前
-        - ヒストグラムを作る・消す `ANALYZE TABLE` は
-        - 続けて、そのテーブルの全カラムの
-        - カラムの統計の排他ロックは、ステートメントの終わりに
-        - ヒストグラムの指定のない `ANALYZE TABLE` も
-        - 背景での作り直しは
-        - 待ちの上限は 5 秒で
-        - "`RENAME TABLE` は、古い名前と新しい名前の"
-        - "`DROP TABLE` と `ALTER TABLE` は、テーブルの排他ロックの下で"
-        - MineSQL 特有の仕様
-        - ロックの種類は、共有、排他
-        - 対象はテーブル、スキーマ、カラムの統計
-        - カラムの統計のロックを取る場面は MySQL と同じ
-        - ヒストグラムを読むのは、プリペアがテーブルを開くたび
-        - ロックを取る場面
-        - DML は、プリペアで定義を取る前に
-        - "`CREATE TABLE` / `DROP TABLE` は"
-        - "`ALTER TABLE` は対象のテーブルの共有ロックで始め"
-        - "`CREATE SCHEMA` / `DROP SCHEMA` は"
-        - 待ちの上限はサーバーの設定ファイル
+      # The section laid side by side shows the other items under MySQL での仕様 and MineSQL 特有の仕様.
     006_dictionary/data_dictionary.md#ストレージエンジンとの関係:
       models:
         - dictionary/storage-engine.md
@@ -558,7 +593,9 @@ coverage:
         - 006_dictionary/data_dictionary.md#定義の変更 (DDL)
       models:
         - dictionary/ddl-failure.md
+        - dictionary/fk-children.md
       read:
+        - 親のテーブルを削除する
         - 途中で失敗したら
         - ディクショナリテーブルの行はトランザクションのロールバックで戻る
         - ストレージエンジンに作りかけたものは
@@ -595,158 +632,8 @@ coverage:
         - 初回の起動では定義を書き込むテーブルがまだないので
         - テーブルができてから書き込む
     006_dictionary/data_dictionary.md#要件:
-      # The table of 対応範囲 names each requirement in short; the words of the requirements are not shown yet.
-      by:
-        - 006_dictionary/data_dictionary.md#MineSQL での対応範囲
-      later:
-        - "データディクショナリの AP"
-        - "API 全般の要件"
-        - "明快で、自己記述的で、素"
-        - "よくある使い方が簡単に書"
-        - "誤用に対して防御的である"
-        - "大きな作り直しなしに拡張"
-        - "将来の開発でインターフェ"
-        - "内部のデータ表現をカプセ"
-        - "データディクショナリの AC"
-        - "ディクショナリオブジェクトの"
-        - "共有キャッシュ"
-        - "キャッシュはマルチスレッ"
-        - "キャッシュは、オブジェク"
-        - "ミューテックスの競合を下"
-        - "キャッシュは I/O の"
-        - "つまり、必要以上に長くミ"
-        - "キャッシュはオブジェクト"
-        - "つまり、キャッシュ内のオ"
-        - "オブジェクトが解放されて"
-        - "キャッシュは追い出しを支"
-        - "追い出しの戦略、つまり新"
-        - "追い出しの戦略はキャッシ"
-        - "つまり、キャッシュの呼び"
-        - "保持するオブジェクトの総"
-        - "使用中のオブジェクトは常"
-        - "使用数が容量を下回れば未"
-        - "この設定はユーザーが変更"
-        - "最小値 / 既定値 /"
-        - "照合順序と文字セットの区"
-        - "キャッシュの容量を 0"
-        - "その場合、現在使用中でな"
-        - "ディクショナリキャッシュは既存の T"
-        - "TDC は TABLE_"
-        - "2 つのキャッシュは分離"
-        - "TDC が存在する間、新"
-        - "平均して、各接続がテーブ"
-        - "ディクショナリキャッシュは既存の S"
-        - "主な理由は、現在の SP"
-        - "TDC について述べたキ"
-        - "古いキャッシュが除かれた"
-        - "ディクショナリキャッシュはデ"
-        - "キャッシュの利用はすべて"
-        - "キャッシュは内部的に一貫"
-        - "つまり、すべてのディクシ"
-        - "キャッシュは当初、3 種"
-        - "追加のキー種別への対応は"
-        - "キャッシュミスのとき、複"
-        - "読み込みは 1 回だけ行"
-        - "例外は、同じオブジェクト"
-        - "読み込みが完了したら、オ"
-        - "取得に使ったキーが、オブ"
-        - "キーの集合は、キャッシュ"
-        - "前者ではキャッシュ済みの"
-        - "後者では新しく取得したオ"
-        - "キーの一部だけが存在する"
-        - "オブジェクトの使用状況の"
-        - "キャッシュ内の各オブジェ"
-        - "これを参照カウンタと呼ぶ"
-        - "キャッシュクライアントがオブジェクトを取"
-        - "キャッシュクライアントがオブジェクトを解"
-        - "オブジェクトの参照カウン"
-        - "キャッシュの容量を超えて"
-        - "オブジェクトが取得され、"
-        - "キャッシュミスで、欠けて"
-        - "つまり、そのメモリを解放"
-        - "ディクショナリオブジェクトは"
-        - "別の最上位ディクショナリ"
-        - "あるオブジェクトが別のオ"
-        - "キャッシュクライアント"
-        - "すべてのキャッシュクライ"
-        - "キャッシュクライアントは取"
-        - "同じキャッシュクライアン"
-        - "したがって、オブジェクト"
-        - "オブジェクトの変更は 3"
-        - "3 つの使い方とも、ディ"
-        - "呼び出し側が読み取り専用のオブジェクトを取得し、ク"
-        - "キャッシュクライアントは手"
-        - "呼び出し側が読み取り専用のオブジェクトを取得し、複"
-        - "オブジェクトの複製はキャ"
-        - "呼び出し側が新しいディク"
-        - "インスタンスの生成はキャ"
-        - "キャッシュクライアントが削"
-        - "したがって、アクセスした"
-        - "動機は 2 つある: キ"
-        - "起動時の初期化 (WL#"
-        - "第 1 段階で実装する要"
-        - "プラグインの初期化を作り"
-        - "既存の bootstra"
-        - "bootstrap を始"
-        - "データディクショナリの初"
-        - "すべてのディクショナリテ"
-        - "ディクショナリテーブルの目"
-        - "ハードコードした構造に基づいて、テ"
-        - "ハードコードした構造に基づいて、デ"
-        - "ディクショナリテーブルを"
-        - "DDL の実行を変更し、"
-        - "テーブルにデータを投入す"
-        - "現在のバージョン番号をデ"
-        - "`dd.version`"
-        - "ストレージエンジンが追加"
-        - "たとえば `innodb"
-        - "ストレージエンジンが認識"
-        - "サーバーはコアのテーブル"
-        - "これによりハードコードす"
-        - "この要件は任意とみなす"
-        - "事前定義されたテーブルス"
-        - "透過的な暗号化は、ディク"
-        - "これが bootstra"
-        - "そのまま動くと想定する"
-        - "アップグレードに関する要"
-        - "5.7 から 8.0 へ"
-        - "前のディクショナリバージ"
-        - "前のバージョンから現在の"
-        - "`dict_init()"
-        - "ディクショナリテーブルの保"
-        - "新しいエラーメッセージ"
-        - "サーバー外部の DDL ステートメントでデ"
-        - "'support' 区分"
-        - "他の区分は反映しない"
-        - "サーバー外部の `SHO"
-        - "サーバー外部の DDL ステートメントで m"
-        - "サーバー外部の DDL ステートメントでシ"
-        - "DDL に関するストレー"
-        - "機能要件"
-        - "存在しないテーブルのため"
-        - "他のエラーで失敗する `"
-        - "GTID モードでも、古いサーバーからの成"
-        - "`DROP DATABASE` は"
-        - "つまり、成功してすべてを"
-        - "失敗した `DROP D"
-        - "GTID モードでも、古いサーバーからの `"
-        - "データディクショナリに項"
-        - "この機能は現在文書化され"
-        - "将来の機能要件 (Inn"
-        - "原子的な DDL に対応するストレージエンジンのテーブルだけを含む `"
-        - "つまり、成功してすべての"
-        - "原子的な DDL に対応するストレージエンジンのテーブルだけを含むデ"
-        - "つまり、成功してデータベ"
-        - "後者の場合、データベース"
-        - "原子的な DDL に対応するストレージエンジンのテーブルだけに"
-        - "非機能要件"
-        - "複数テーブルの `DRO"
-        - "つまり、ストレージエンジン、データディクショナリ @1"
-        - "`DROP DATABASE` の"
-        - "つまり、ストレージエンジン、データディクショナリ @2"
-        - "将来の非機能要件 (In"
-        - "原子的な DDL に対応するストレージエンジンのテーブルに"
-        - "つまり、クラッシュしても"
+      drawn:
+        - 006_dictionary/data_dictionary.md#要件
     006_dictionary/data_dictionary.md#MineSQL での対応範囲:
       drawn:
         - 006_dictionary/data_dictionary.md#MineSQL での対応範囲

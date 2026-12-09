@@ -161,6 +161,45 @@ ranges:
 tables:
   フラグのビット:
     - 011_storage/002_page/tablespace_page.md#テーブルスペース 3
+# The byte tables as the specification writes them, under the items that say where the offsets count from. Byte
+# layouts draws them too, but names them by their numbers in the document, which coverage does not take as the ids of
+# the sections' tables.
+choices:
+  011_storage/002_page/tablespace_page.md#テーブルスペース:
+    title: ディクショナリヘッダーの欄
+    inputs:
+      - 欄
+    intro: ディクショナリヘッダーの欄は次のとおり
+  011_storage/002_page/tablespace_page.md#テーブルスペース 2:
+    title: FSP ヘッダーの欄
+    inputs:
+      - 欄
+    intro: FSP ヘッダーの欄は次のとおり
+  011_storage/002_page/tablespace_page.md#extent と空きの管理:
+    title: extent 記述子の欄
+    inputs:
+      - 欄
+    intro: extent 記述子は 40 バイトで
+  011_storage/002_page/tablespace_page.md#segment:
+    title: segment header の欄
+    inputs:
+      - 欄
+    intro: segment header は 10 バイトで
+  011_storage/002_page/tablespace_page.md#segment 2:
+    title: inode の欄
+    inputs:
+      - 欄
+    intro: inode は 192 バイトで
+  011_storage/002_page/tablespace_page.md#ページ:
+    title: ページのヘッダーの欄
+    inputs:
+      - 欄
+    intro: ヘッダーの欄は次のとおり
+  011_storage/002_page/tablespace_page.md#ページ 2:
+    title: ページのトレーラーの欄
+    inputs:
+      - 欄
+    intro: トレーラーの欄は次のとおり
 prose:
   - 011_storage/002_page/tablespace_page.md#担わないこと
   - 011_storage/002_page/tablespace_page.md#MySQL の設計の要点
@@ -305,12 +344,9 @@ coverage:
         - "トレーラー: チェックサム"
     011_storage/002_page/tablespace_page.md#テーブルスペース:
       drawn:
-        - 011_storage/002_page/tablespace_page.md#テーブルスペース 3
-      # The page draws these byte tables under Byte layouts by their ids of the document (#1, #2), which coverage does
-      # not take as the ids of the section's tables.
-      later:
         - 011_storage/002_page/tablespace_page.md#テーブルスペース
         - 011_storage/002_page/tablespace_page.md#テーブルスペース 2
+        - 011_storage/002_page/tablespace_page.md#テーブルスペース 3
       models:
         - storage/page/tablespace-kinds.md
         - storage/page/tablespace-ids.md
@@ -376,9 +412,7 @@ coverage:
         - undo テーブルスペースは 2 つで固定
         - 共有テーブルスペースのファイル名は
     011_storage/002_page/tablespace_page.md#extent と空きの管理:
-      # The page draws the byte table under Byte layouts by its id of the document (#3), which coverage does not take
-      # as the id of the section's table.
-      later:
+      drawn:
         - 011_storage/002_page/tablespace_page.md#extent と空きの管理
       models:
         - storage/page/components.md
@@ -417,9 +451,7 @@ coverage:
         - 0 は未初期化
         - 3 は FULL_FRAG
     011_storage/002_page/tablespace_page.md#segment:
-      # The page draws the byte tables under Byte layouts by their ids of the document (#4, #5), which coverage does
-      # not take as the ids of the section's tables.
-      later:
+      drawn:
         - 011_storage/002_page/tablespace_page.md#segment
         - 011_storage/002_page/tablespace_page.md#segment 2
       models:
@@ -448,9 +480,7 @@ coverage:
         - ストレージエンジンは、B+Tree の分割などの前に
         - 1 extent 未満の小さなテーブルスペースでは
     011_storage/002_page/tablespace_page.md#ページ:
-      # The page draws the byte tables under Byte layouts by their ids of the document (#6, #7), which coverage does
-      # not take as the ids of the section's tables.
-      later:
+      drawn:
         - 011_storage/002_page/tablespace_page.md#ページ
         - 011_storage/002_page/tablespace_page.md#ページ 2
       models:

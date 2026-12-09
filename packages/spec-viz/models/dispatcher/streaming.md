@@ -30,12 +30,12 @@ sequenceDiagram
     else リザルトセットを返さないステートメント
         I-->>G: 完了 (コールバック。警告の数を伝える)
     end
+    Note over G,C: 実行ステータス (Affected Rows、Last Insert ID、サーバーからのメッセージ、警告) を Notice として送る
     alt 警告がある
         G->>I: 診断領域から警告を取り出す
         G->>C: 警告の Notice
     else 警告がない
     end
-    Note over G,C: 実行ステータス: Affected Rows、Last Insert ID、サーバーからのメッセージ
     G->>C: 実行ステータスの Notice
     G->>C: 終端メッセージ (StmtExecuteOk)
 ```

@@ -18,7 +18,7 @@ import { pageLayouts, withTablePages } from "../site/layouts.ts";
 import { pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
 import { withSupport } from "../site/support.ts";
-import { hiddenTexts, supportedParts } from "../site/support-coverage.ts";
+import { hiddenTexts, ownTexts, supportedParts } from "../site/support-coverage.ts";
 import { withoutHidden } from "../site/support-hiding.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
 import { documentPages } from "./page-claims.ts";
@@ -110,7 +110,8 @@ export async function writeModel(): Promise<SitePage[]> {
       ...(claims.length > 0 ? { claims } : {}),
       ...(chooser ? { chooser } : {}),
     };
-    return withoutHidden(shown, hidden);
+    const own = ownTexts(coverages[pageTexts(page)], sections);
+    return withoutHidden(shown, new Set([...hidden].filter((text) => !own.has(text))));
   };
   const modulePages = sitePages(spec, children, across).map(withParts);
   const relationPages = related.pages.map(withParts);

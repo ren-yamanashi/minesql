@@ -5,8 +5,8 @@ from:
 
 ```mermaid
 flowchart TD
-    E["内部セッション<br/>がエラーを<br/>返す"] --> M{"複数<br/>リザルト<br/>セットの<br/>途中か"}
-    M -- "はい" --> FM["FetchDone<br/>MoreResultsets<br/>を送る"]
+    E["内部セッション<br/>がエラーを<br/>返す"] --> M{"複数の<br/>リザルトセット<br/>の途中か"}
+    M -- "はい" --> FM["FetchDoneMoreResultsets<br/>を送る"]
     M -- "いいえ" --> K{"実行中に<br/>内部セッション<br/>が KILL<br/>されていたか"}
     FM --> K
     K -- "いいえ" --> ERR["Error を送る"]
