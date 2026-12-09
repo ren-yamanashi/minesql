@@ -100,7 +100,7 @@ export function App() {
           {page.purpose && <p className="page-purpose">{page.purpose}</p>}
           {relationShown && (
             <RelationPage
-              key={page.path}
+              key={`${page.path} relation`}
               relation={relationShown}
               onOpenOverview={() => navigate("/")}
               links={page.childLinks ?? []}
@@ -140,7 +140,7 @@ export function App() {
             />
           )}
           {(page.flows || page.mainFlow) && (
-            <JoinProvider key={page.path} joins={(page.flows ?? []).flatMap((group) => group.joins ?? [])}>
+            <JoinProvider key={`${page.path} flows`} joins={(page.flows ?? []).flatMap((group) => group.joins ?? [])}>
               <PageDiagramsContext value={diagrams}>
                 <ProcessFlows
                   groups={page.flows ?? []}
