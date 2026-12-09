@@ -1,6 +1,7 @@
 ---
 from:
   - 011_storage/002_page/tablespace_page.md#ページ
+  - 011_storage/002_page/tablespace_page.md#MySQL の設計の要点
 at: ストレージエンジンは、ページを書くときに
 ---
 

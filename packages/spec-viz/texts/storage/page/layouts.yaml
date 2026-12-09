@@ -1,0 +1,195 @@
+purpose: テーブルスペースは先頭のページに FSP ヘッダーを置き、extent 記述子は一定のページ数ごとに置く記述子ページに並ぶ。segment の管理情報は inode が持ち、ページはチェックサムと Page LSN をヘッダーとトレーラーに持つ
+layouts:
+  011_storage/002_page/tablespace_page.md#1:
+    title: ディクショナリヘッダー
+    fields:
+      行 ID: 次に振る行 ID の基
+      テーブル ID: 最後に振ったテーブル ID
+      インデックス ID: 最後に振ったインデックス ID
+      最大のテーブルスペース ID: 最後に振ったテーブルスペース ID
+      未使用: 0 を書く
+      旧形式の欄: 旧形式のディクショナリが使った欄 (新しく作るときは書かない)
+      segment header: ディクショナリヘッダーのページを持つ segment
+  011_storage/002_page/tablespace_page.md#2:
+    title: FSP ヘッダー
+    fields:
+      テーブルスペース ID: このテーブルスペースの ID
+      未使用: 0 を書く
+      ページ数: ファイルのページ数
+      フリーリミット: extent 記述子を初期化した範囲の端のページ番号
+      フラグ: 下の表のビット
+      frag の使用中ページ数: FREE_FRAG の extent で使用中のページ数
+      FREE リスト: base node
+      FREE_FRAG リスト: base node
+      FULL_FRAG リスト: base node
+      次の segment ID: 次に振る segment ID
+      満杯の inode ページのリスト: base node
+      空きのある inode ページのリスト: base node
+  011_storage/002_page/tablespace_page.md#3:
+    title: extent 記述子
+    fields:
+      segment ID: 専有する segment の ID (専有していなければ 0)
+      リストの node: 同じリストの前後の extent 記述子のアドレス
+      状態: 下の状態の値
+      ビットマップ: ページごとに 2 ビット (64 ページで 128 ビット)
+  011_storage/002_page/tablespace_page.md#4:
+    title: segment header
+    fields:
+      テーブルスペース ID: inode があるテーブルスペースの ID
+      ページ番号: inode があるページの番号
+      オフセット: inode のページ内の位置
+  011_storage/002_page/tablespace_page.md#5:
+    title: inode
+    fields:
+      segment ID: segment の ID (0 なら未使用の inode)
+      NOT_FULL の使用中ページ数: NOT_FULL の extent で使用中のページ数
+      FREE リスト: 全ページが空きの専有 extent の base node
+      NOT_FULL リスト: 一部が使用中の専有 extent の base node
+      FULL リスト: 全ページが使用中の専有 extent の base node
+      マジックナンバー: "97937874"
+      frag ページの配列: 4 バイトのページ番号が 32 個 (空きは全ビット 1)
+  011_storage/002_page/tablespace_page.md#6:
+    title: ヘッダー
+    fields:
+      チェックサム: crc32 の値
+      ページ番号: テーブルスペースの中のページ番号
+      前のページ番号: 同じレベルの前のページ (先頭のページではサーバーのバージョン)
+      次のページ番号: 同じレベルの次のページ (先頭のページではテーブルスペース形式のバージョン)
+      Page LSN: ページを最後に変えた mini-transaction の終了 LSN
+      ページ型: 下のページ型の値
+      フラッシュ LSN: システムテーブルスペースの先頭のページだけが使う (ほかのページは 0)
+      テーブルスペース ID: このページがあるテーブルスペースの ID
+  011_storage/002_page/tablespace_page.md#7:
+    title: トレーラー
+    fields:
+      チェックサム: ヘッダーのチェックサムと同じ値
+      Page LSN の下位: ヘッダーの Page LSN の下位 4 バイト
+matrices:
+  storage/page/flags.md:
+    title: 種類ごとのフラグの値
+    groups:
+      立てるビット:
+        - POST_ANTELOPE (0)
+        - ATOMIC_BLOBS (5)
+        - SHARED (11)
+        - SDI (14)
+    values:
+      立てる: "yes"
+      立てない: "no"
+    marks: {}
+  storage/page/page-types.md:
+    title: ページ型
+    groups: {}
+    values: {}
+    marks: {}
+links:
+  storage/page/first-pages.md: どのテーブルスペースにも先頭に置くページ
+  storage/page/system-pages.md: システムテーブルスペースが固定のページ番号に持つページ
+bands:
+  storage/page/list-fields.md: アドレス、base node、node
+  storage/page/page-frame.md: ページの全体と、本体のチェックサムの計算範囲
+  storage/page/page-header-sum.md: ヘッダーのうちチェックサムの計算に入る範囲
+tables:
+  フラグのビット:
+    - 011_storage/002_page/tablespace_page.md#テーブルスペース 3
+# The byte tables as the specification writes them, under the items that say where the offsets count from. Byte
+# layouts draws them too, but names them by their numbers in the document, which coverage does not take as the ids of
+# the sections' tables.
+choices:
+  011_storage/002_page/tablespace_page.md#テーブルスペース:
+    title: ディクショナリヘッダーの欄
+    inputs:
+      - 欄
+    intro: ディクショナリヘッダーの欄は次のとおり
+  011_storage/002_page/tablespace_page.md#テーブルスペース 2:
+    title: FSP ヘッダーの欄
+    inputs:
+      - 欄
+    intro: FSP ヘッダーの欄は次のとおり
+  011_storage/002_page/tablespace_page.md#extent と空きの管理:
+    title: extent 記述子の欄
+    inputs:
+      - 欄
+    intro: extent 記述子は 40 バイトで
+  011_storage/002_page/tablespace_page.md#segment:
+    title: segment header の欄
+    inputs:
+      - 欄
+    intro: segment header は 10 バイトで
+  011_storage/002_page/tablespace_page.md#segment 2:
+    title: inode の欄
+    inputs:
+      - 欄
+    intro: inode は 192 バイトで
+  011_storage/002_page/tablespace_page.md#ページ:
+    title: ページのヘッダーの欄
+    inputs:
+      - 欄
+    intro: ヘッダーの欄は次のとおり
+  011_storage/002_page/tablespace_page.md#ページ 2:
+    title: ページのトレーラーの欄
+    inputs:
+      - 欄
+    intro: トレーラーの欄は次のとおり
+# The items of the sections on the values and the places of the bytes, which no drawing of the page shows.
+compare:
+  011_storage/002_page/tablespace_page.md#extent と空きの管理:
+    rows:
+      - left:
+          - item: 状態の値は次のとおり
+          - item: ビットマップでは
+          - item: 記述子ページは extent 記述子の配列を
+          - item: "数値の例: ページ番号 20000"
+        right: []
+  011_storage/002_page/tablespace_page.md#segment:
+    rows:
+      - left:
+          - item: inode ページは、ページの先頭から
+        right: []
+  011_storage/002_page/tablespace_page.md#ページ:
+    rows:
+      - left:
+          - item: ページ番号の「なし」は
+        right: []
+order:
+  011_storage/002_page/tablespace_page.md#テーブルスペース:
+    - 011_storage/002_page/tablespace_page.md#1
+    - 011_storage/002_page/tablespace_page.md#テーブルスペース choices
+    - 011_storage/002_page/tablespace_page.md#2
+    - 011_storage/002_page/tablespace_page.md#テーブルスペース 2
+    - 011_storage/002_page/tablespace_page.md#テーブルスペース 3
+    - storage/page/flags.md
+    - storage/page/first-pages.md
+    - storage/page/system-pages.md
+  011_storage/002_page/tablespace_page.md#extent と空きの管理:
+    - 011_storage/002_page/tablespace_page.md#3
+    - 011_storage/002_page/tablespace_page.md#extent と空きの管理 choices
+    - 011_storage/002_page/tablespace_page.md#extent と空きの管理 compare
+    - storage/page/list-fields.md
+  011_storage/002_page/tablespace_page.md#segment:
+    - 011_storage/002_page/tablespace_page.md#4
+    - 011_storage/002_page/tablespace_page.md#segment choices
+    - 011_storage/002_page/tablespace_page.md#5
+    - 011_storage/002_page/tablespace_page.md#segment 2
+    - 011_storage/002_page/tablespace_page.md#segment compare
+  011_storage/002_page/tablespace_page.md#ページ:
+    - 011_storage/002_page/tablespace_page.md#6
+    - 011_storage/002_page/tablespace_page.md#ページ choices
+    - 011_storage/002_page/tablespace_page.md#7
+    - 011_storage/002_page/tablespace_page.md#ページ 2
+    - storage/page/page-frame.md
+    - storage/page/page-header-sum.md
+    - 011_storage/002_page/tablespace_page.md#ページ compare
+    - storage/page/page-types.md
+notes:
+  storage/page/first-pages.md:
+    - 2 枚目以降の記述子ページは
+  storage/page/system-pages.md:
+    - 各 undo テーブルスペースは
+    - 持たない部品のページは置かず
+    - 後から部品を足すときは
+  storage/page/list-fields.md:
+    - アドレスの「なし」は
+  storage/page/page-header-sum.md:
+    - CRC-32C は、ビットを逆順にした
+    - チェックサム、フラッシュ LSN、テーブルスペース ID、トレーラーの欄は計算に入れない
