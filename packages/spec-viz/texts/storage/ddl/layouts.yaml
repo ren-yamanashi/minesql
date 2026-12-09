@@ -1,0 +1,43 @@
+purpose: 行ログは、INPLACE の間に他のトランザクションが行った変更の記録で、メモリのブロックと、ブロックから溢れた分を書く一時ファイルからなる
+layouts:
+  011_storage/009_ddl/ddl.md#1:
+    title: 行ログの記録
+    fields:
+      種類: 0x41 挿入、0x42 更新、0x43 削除 (作り直し)、0x61 挿入、0x62 削除 (インデックスの作成)
+      トランザクション ID: インデックスの作成の挿入だけが持つ
+      主キーの長さの部分の大きさ: 作り直しの削除と、主キーの定義が変わるときの更新だけが持つ
+      主キー: 同じく、上の表の主キーを直列化したもの
+      長さの部分の大きさ: 0x80 未満は 1 バイト、以上は 0x80 を立てた 2 バイト
+      レコード: 長さの配列と NULL ビットマップの後に、カラムの値を並べたもの
+matrices:
+  storage/ddl/row-log-fields.md:
+    title: 行ログの記録ごとの持つ欄
+    groups:
+      持つ欄:
+        - 種類
+        - トランザクション ID
+        - 主キーの長さの部分の大きさ
+        - 主キー
+        - 長さの部分の大きさ
+        - レコード
+    values:
+      持つ: "yes"
+      持たない: "no"
+      主キーの定義が変わるときだけ: "yes"
+    marks: {}
+choices:
+  # The byte table is also drawn as a band; the coverage of the page above names it by the id of this table.
+  011_storage/009_ddl/ddl.md#INPLACE と行ログ 2:
+    title: 行ログの記録の欄
+    inputs:
+      - 欄
+    intro: 記録は次の順にバイトを並べる
+order:
+  011_storage/009_ddl/ddl.md#INPLACE と行ログ:
+    - 011_storage/009_ddl/ddl.md#1
+    - 011_storage/009_ddl/ddl.md#INPLACE と行ログ 2
+    - storage/ddl/row-log-fields.md
+notes:
+  011_storage/009_ddl/ddl.md#INPLACE と行ログ 2:
+    - 更新が更新前の主キーを持つのは
+    - 長さの部分は、レコードの長さの配列

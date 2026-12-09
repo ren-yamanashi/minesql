@@ -2,7 +2,6 @@
 from:
   - 011_storage/009_ddl/ddl.md#方式の判定
   - 011_storage/009_ddl/ddl.md#担うこと
-  - 011_storage/009_ddl/ddl.md#MySQL の設計の要点
 at: 変更の種類ごとの方式は次のとおり
 ---
 

@@ -1,11 +1,10 @@
 ---
 from:
+  - 011_storage/009_ddl/ddl.md#テーブルの名前の変更
   - 011_storage/009_ddl/ddl.md#DDL ログ
   - 011_storage/009_ddl/ddl.md#テーブルの作成
   - 011_storage/009_ddl/ddl.md#テーブルの削除
-  - 011_storage/009_ddl/ddl.md#テーブルの名前の変更
   - 011_storage/009_ddl/ddl.md#INPLACE
-at: 削除の操作で書く記録は
 ---
 
 | 記録の種類                 | テーブルの作成              | テーブルの削除 | テーブルの名前の変更 | INPLACE のコミットの段            |
