@@ -1,6 +1,6 @@
 # The page of the part B+Tree under the storage engine's page. The elements this file does not give are drawn with the
 # texts of texts/storage.yaml.
-purpose: テーブルの行とセカンダリインデックスのレコードを、B+Tree のノード (1 ページ) に並べて持つ。行の読み書きは、ルートノードから降りて探したリーフノードの上で行う。多くの操作はリーフノードだけを変える楽観モードで終わり、ノードの分割やマージで構造を変えるときだけ悲観モードに切り替える。ページの確保と解放は テーブルスペースとページ、ページの読み書きは バッファプール に書く
+purpose: テーブルの行とセカンダリインデックスのレコードを B+Tree のノード (1 ページ) に並べて持ち、行の読み書きはルートノードから降りて探したリーフノードの上で行う。多くの操作はリーフノードだけを変える楽観モードで終わり、ノードの分割やマージで構造を変えるときだけ悲観モードに切り替える
 elements:
   server.engine.bt.ix: 1 つの B+Tree で、クラスタ化インデックスとセカンダリインデックスの 2 種類がある
   server.engine.bt.nd: B+Tree の 1 ノードで、1 ページを使う
@@ -28,48 +28,12 @@ titles:
   server.engine.bt.nd: "ノード"
   ext_ot: "開いたテーブル\n(行の読み書き)"
   ext_dd: "DDL (作成・解放・\nインデックスの構築)"
-layouts:
-  011_storage/004_btree/btree.md#1:
-    title: ページの配置
-    fields:
-      ファイルヘッダー: どのページにもある共通のヘッダー
-      ページヘッダー: 下の表の欄
-      infimum: レコードヘッダー 5 バイトと、`infimum` と 0x00 の 8 バイト
-      supremum: レコードヘッダー 5 バイトと、`supremum` の 8 バイト
-      レコードの領域: 確保した順にレコードを積む (空き領域の先頭の手前まで)
-      空き領域: レコードの領域とページディレクトリの間
-      ページディレクトリ: トレーラーの直前から先頭方向へ伸びる
-      トレーラー: どのページにもある共通のトレーラー
-    opens:
-      ファイルヘッダー: 011_storage/002_page/tablespace_page.md#6
-      トレーラー: 011_storage/002_page/tablespace_page.md#7
-  011_storage/004_btree/btree.md#2:
-    title: ページヘッダー
-    fields:
-      スロット数: ページディレクトリのスロット数
-      空き領域の先頭: 次にレコードを積む位置のオフセット
-      確保済みのレコード数: 下位 15 ビットに数 (infimum と supremum、削除済みを含む)、最上位ビットに 1 を置く
-      削除で空いたレコードのリストの先頭: リストの先頭のレコードのオフセット (なければ 0)
-      削除済みの合計バイト数: 削除で空いたレコードの大きさの合計
-      最後の挿入位置: 最後に挿入したレコードのオフセット (レコードを消すと 0 に戻す)
-      挿入の方向: 1 は左、2 は右、5 は方向なし
-      同じ方向の挿入数: 同じ方向に続いた挿入の数
-      レコード数: infimum と supremum を除いたレコードの数
-      最大のトランザクション ID: セカンダリインデックスのリーフノードだけが書く
-      レベル: リーフノードが 0
-      インデックス ID: このノードを持つインデックスの ID
-      リーフ用の segment ヘッダー: ルートノードだけが持つ
-      ブランチ用の segment ヘッダー: ルートノードだけが持つ
-undrawn:
-  011_storage/004_btree/btree.md#3: 列が「欄 / 位置 / 大きさ / 意味」で、大きさがビット単位のため
 flows:
   011_storage/004_btree/btree.md#検索: 検索
   011_storage/004_btree/btree.md#挿入と分割: 挿入と分割
   011_storage/004_btree/btree.md#更新: 更新
   011_storage/004_btree/btree.md#削除マークと物理削除: 削除マークと物理削除
   storage/btree/optimistic-insert.md: 楽観モードの挿入で、悲観モードへ切り替えるかと、どこに書くか
-  storage/btree/record-list.md: "レコードのリストと次のレコードへのオフセット (2 行を挿入した例)"
-  storage/btree/length-bytes.md: 長さの配列の 1 つの長さのバイト数
   storage/btree/old-version.md: 古いバージョンのレコードのカラムの読み方
   storage/btree/insert-entry.md: 挿入の前に、等しいレコードと早めの分割を調べる
   storage/btree/split-point.md: 分割位置と新しいノードの向き
@@ -124,14 +88,8 @@ classes:
       カーソル: server.engine.bt.cu
       永続カーソル: server.engine.bt.pc
     described: {}
-links:
-  storage/btree/not-responsible.md: 担わないことと、それを行うもの
 bands:
   storage/btree/record-layout.md: レコードの並び (起点はレコードヘッダーの直後)
-  storage/btree/record-header.md: レコードヘッダーの 5 バイト (起点から先頭方向へ数える)
-  storage/btree/length-bits.md: 長さの配列の 2 バイトの長さ
-  storage/btree/int-values.md: 符号つきの INT の置き方
-  storage/btree/two-rows.md: 空のリーフノードに 2 行を主キーの順に挿入したとき
   storage/btree/node-slots.md: ノードの中のレコードとスロット (例を順に選ぶ)
   storage/btree/node-supremum-infimum.md: infimum と supremum のレコードヘッダーの値
   storage/btree/persistent-cursor.md: 永続カーソルの保存と復元
@@ -212,45 +170,13 @@ choices:
     title: 操作ごとのラッチの取り方
     inputs:
       - 操作
-  # The table of the record header as the specification writes it, which the band of bits draws too: coverage counts
-  # a table only by a drawing of the table itself.
-  011_storage/004_btree/btree.md#レコード:
-    title: レコードヘッダーの 5 バイト
-    inputs:
-      - 欄
-    intro: レコードヘッダーの 5 バイトは次のとおり
 compare:
   011_storage/004_btree/btree.md#インデックス: {}
-  # The tables of the page layout and of the page header follow the items that introduce them.
-  011_storage/004_btree/btree.md#ノード:
-    rows:
-      - left:
-          - item: 挿入のたびに
-          - item: リーフノードで右方向の挿入が
-          - item: 削除したレコードの領域は
-          - item: 1 レコードの上限は空のノード
-          - item: ページの配置は次のとおり
-          - table: 011_storage/004_btree/btree.md#ノード
-          - item: ページヘッダーの欄は次のとおり
-          - table: 011_storage/004_btree/btree.md#ノード 2
-          - item: ページディレクトリの n 番目
-          - item: 空のノードの空き容量は
-        right:
-          - item: 1 レコードの上限は 8126
-          - item: マージの閾値は
-          - item: レコードが上限を超える定義は
+  011_storage/004_btree/btree.md#ノード: {}
   011_storage/004_btree/btree.md#レコード: {}
   011_storage/004_btree/btree.md#キーの比較: {}
   011_storage/004_btree/btree.md#カーソル: {}
-notesFrom:
-  011_storage/004_btree/btree.md#削除マークと物理削除:
-    - 011_storage/004_btree/btree.md#MySQL の設計の要点
 notes:
-  storage/btree/not-responsible.md:
-    - "ページ外格納:"
-    - "適応型ハッシュインデックス:"
-    - "主キーのないテーブルのための隠しクラスタ化インデックス:"
-    - "全文インデックスと空間インデックス:"
   storage/btree/node-supremum-infimum.md:
     - ページ内の通し番号は
   # The parts nested deeper come first, or right after the part they are nested in: a note nested deeper than the note
@@ -262,13 +188,10 @@ notes:
     - クラスタ化インデックスがテーブル本体なので
     - セカンダリインデックスは主キーを持つので
     - 主キーを必須にしたので
-    - ページ外格納を持たないので
   storage/btree/node-slots.md:
     - 各スロットは、所有するレコードのうち
     - 先頭のスロットは infimum 1 つだけを所有し
     - 末尾のスロットは supremum を所有者とし
-    - レコードは単方向リストだが
-    - 所有数を 4 個以上 8 個以下に保ち
   storage/btree/optimistic-insert.md:
     - "`そのまま入る量"
     - "`再編成すれば入る量"
@@ -282,16 +205,6 @@ notes:
     - 再編成すれば入る量は `16252
     - 1321 バイト以下のレコードは
     - クラスタ化インデックスのリーフノードでは、早めの分割
-  storage/btree/record-list.md:
-    - 書く値は
-    - 読むときは
-  storage/btree/length-bytes.md:
-    - utf8mb4 の `VARCHAR(n)` の最大長は
-  storage/btree/int-values.md:
-    - 反転したので
-    - "VARCHAR: 文字セットのバイト列をそのまま置き"
-    - "VARBINARY: VARCHAR と同じく"
-    - "`VARBINARY(n)` の最大長は"
   storage/btree/old-version.md:
     - 行バージョンのあるテーブルでは
     - 行バージョンを持たないレコードは
@@ -316,10 +229,6 @@ notes:
     - どの操作も、ラッチをルートノードから
     - 走査では、カーソルを次のレコードへ進め
     - 隣のリーフノードへ移るときは
-  storage/btree/latch-split.md:
-    - 多くの操作はリーフノードだけで終わるので
-    - すべての更新で最初から SX を取ると
-    - 2 段にして
   storage/btree/insert-entry.md:
     - セカンダリインデックスでは、照合順序で等しく
     - 早めの分割で空けておく 1/16
@@ -329,15 +238,12 @@ notes:
     - 分割しても入らず再試行するときは
     - 新しいノードのページは
     - 新しいレコードは、右のノードの先頭のレコードより
-    - 順方向の挿入では挿入位置で分割するので
   storage/btree/tree-2-split-middle.md:
     - 1 レコードがノード容量の半分以下なので
-    - 1 レコードをノード容量の半分以下に収めるので
   storage/btree/tree-4-root-raise.md:
     - B+Tree の作成と解放
     - 解放では、全ノードのページを
     - 親ブランチノードが満杯なら
-    - ルートノードのページ番号を固定するので
   011_storage/004_btree/btree.md#更新:
     - 主キーが変わらない更新で
     - 主キーが変わる更新は
@@ -349,8 +255,6 @@ notes:
     - 主キーのカラムを変える更新は
     - セカンダリインデックスも、キーのカラムが変わる更新は
     - 楽観モードの削除は
-    - 削除をその場の物理削除にせず
-    - 古い版を読むトランザクションがいる間は
   storage/btree/tree-5-merge.md:
     - マージでは、兄弟ノードを再編成しても入らないときは
     - マージで消えるノードを指していた境界キーを
@@ -397,9 +301,20 @@ notes:
     - ルートノードは外さず
     - B+Tree レベルのラッチを X で取る場面は持たない
 children:
-  reference/btree-spec:
-    document: reference/btree_spec.md
-    title: B+Tree の詳細仕様
+  layouts:
+    tables:
+      - 011_storage/004_btree/btree.md#ノード
+      - 011_storage/004_btree/btree.md#レコード
+    drawings:
+      - 011_storage/004_btree/btree.md#レコード choices
+      - storage/btree/record-header.md
+      - storage/btree/record-list.md
+      - storage/btree/length-bytes.md
+      - storage/btree/length-bits.md
+      - storage/btree/int-values.md
+      - storage/btree/two-rows.md
+    title: B+Tree のバイトの並び
+    after: storage/btree/optimistic-insert.md
 coverage:
   finished:
     - 011_storage/004_btree/btree.md
@@ -425,12 +340,19 @@ coverage:
         - "定義の変更への対応:"
         - "ラッチ: 同じ B+Tree への"
         - "区間の行数の見積もり:"
+    # The diagram of the storage engine's parts shows which part does the first two, and the table of support tells
+    # that MineSQL does not have the others.
     011_storage/004_btree/btree.md#担わないこと:
-      models:
-        - storage/btree/not-responsible.md
+      by:
+        - 011_storage/README.md#行の読み書きとコミット
       read:
         - 行ロックと、ロック待ちの調停
         - Read View による版の選択と
+      support:
+        - "ページ外格納:"
+        - "適応型ハッシュインデックス:"
+        - "主キーのないテーブルのための隠しクラスタ化インデックス:"
+        - "全文インデックスと空間インデックス:"
     011_storage/004_btree/btree.md#構成要素:
       drawn:
         - storage_6
@@ -488,7 +410,12 @@ coverage:
         - storage/btree/node-slots.md
         - storage/btree/node-supremum-infimum.md
         - storage/btree/optimistic-insert.md
+      # The page of byte layouts shows the first four with the tables.
       read:
+        - ページの配置は次のとおり
+        - ページヘッダーの欄は次のとおり
+        - ページディレクトリの n 番目
+        - 0 番目のスロットが infimum を
         - infimum と supremum は次の値で作る
         - infimum のヘッダーは
         - supremum のヘッダーは
@@ -530,11 +457,15 @@ coverage:
         - storage/btree/two-rows.md
         - storage/btree/old-version.md
         - storage/btree/old-version-example.md
+      # The page of byte layouts shows the notes below its drawings, and in two columns the row ID and the NULL bitmap
+      # beside the items of MineSQL.
       read:
         - レコードヘッダーの情報ビットは
         - そのレベルの左端の先頭レコードの印
         - 可変長カラムの長さは 1 バイトまたは 2 バイト
         - 最大長が 255 バイトを超えるカラムで
+        - NULL を許すカラムの数から
+        - 主キーがなければ
         - 起点の前には
         - 長さの配列は、最初の可変長カラムの長さを
         - レコードヘッダーの 5 バイトは
@@ -542,15 +473,22 @@ coverage:
         - 情報ビットの 0x80 は
         - "種類の値:"
         - 次のレコードへのオフセットは
+        - 書く値は
+        - 読むときは
         - supremum の値は 0
         - 長さの配列の 1 つの長さは
         - 1 バイトのときは
         - 2 バイトのときは、起点に近い方の
         - 2 バイトのときの 0x40
         - "例: 300 バイトは"
+        - utf8mb4 の `VARCHAR(n)` の最大長は
         - カラムの値は次の形で置く
         - "符号つきの INT:"
         - "例: 1 は"
+        - 反転したので
+        - "VARCHAR: 文字セットのバイト列をそのまま置き"
+        - "VARBINARY: VARCHAR と同じく"
+        - "`VARBINARY(n)` の最大長は"
         - "例: (id INT 主キー"
         - 行 (1, 'ab') は 120 から積み
         - データは id、トランザクション ID
@@ -567,6 +505,10 @@ coverage:
         - バージョン 0 のレコードは
         - バージョン 0 と 1 のレコードは
         - バージョン 2 のレコードは
+        - 行 ID の欄を持たない
+        - NULL ビットマップは常に 0 バイト
+        - ページ外格納を持たず、長さの配列の
+        - 8.0.29 より前の INSTANT ADD の印は
       drawn:
         - 011_storage/004_btree/btree.md#レコード
       trim:
@@ -721,9 +663,23 @@ coverage:
         - storage/btree/tree-4-root-raise.md
         - storage/btree/latch-search.md
         - storage/btree/latch-split.md
+      # The drawings of the sections that state the same rules show these, and the table of support tells the reasons.
+      read:
+        - 多くの操作はリーフノードだけで終わるので
+        - レコードは単方向リストだが
+      support:
+        - すべての更新で最初から SX を取ると
+        - 2 段にして
+        - 所有数を 4 個以上 8 個以下に保ち
+        - 順方向の挿入では
+        - 削除をその場の物理削除にせず
+        - 古い版を読むトランザクションがいる間は
+        - ルートノードのページ番号を固定するので
+        - 1 レコードをノード容量の半分以下に収めるので
     011_storage/004_btree/btree.md#MineSQL の設計の要点:
       models:
         - storage/btree/record-layout.md
+      support:
+        - ページ外格納を持たないので
       trim:
         - 主キーを必須にしたので
-        - ページ外格納を持たないので

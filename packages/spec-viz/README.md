@@ -514,7 +514,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - A field opens a table of another page only as `opens` in `layouts` says (a field named after a table opens it only on its own page). The field moves to that page and opens the table there. The build fails when no page has the table.
 
   ```yaml
-  # texts/storage/btree.yaml: ファイルヘッダー of ページの配置 opens ヘッダー on /storage/page
+  # texts/storage/btree/layouts.yaml: ファイルヘッダー of ページの配置 opens ヘッダー on /storage/page
   layouts:
     011_storage/004_btree/btree.md#1:
       opens:
@@ -524,7 +524,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 ### Pages of the documents across the specification
 
 - The documents no module's directory holds have pages of their own, listed in the sidebar after the modules under their own heading: a directory at the root of the specification the module table names no module in (`errors/`) is the page `/<directory>`, which shows its documents (README.md aside), and a Markdown file at the root other than README.md is the page `/<file without .md>`. Each page is titled with the title of its first document and draws no diagram of the parts.
-- The site does not show the documents of `unshownDocuments` (`extract/coverage-sections.ts`): `glossary.md` lists the terms the specification is written in, `ideology.md` records why the specification is what it is, and the reference documents of the connection handler (`002_connection/reference/`, with its README) and of the lock (`011_storage/007_lock/reference/`) write details of MySQL's implementation that answer no question of the module's pages, which a reader of MineSQL's specification does not need. They have no page and are not counted by `vp run coverage`; the build fails when a child page names one (as its `document`, or by a section of `sections` or `tables`), and a table of support may still name a line of one as its source.
+- The site does not show the documents of `unshownDocuments` (`extract/coverage-sections.ts`): `glossary.md` lists the terms the specification is written in, `ideology.md` records why the specification is what it is, and the reference documents of the modules and the parts whose pages are split into the levels (such as `002_connection/reference/`, with its README) write details of MySQL's implementation that answer no question of their pages, which a reader of MineSQL's specification does not need. They have no page and are not counted by `vp run coverage`; the build fails when a child page names one (as its `document`, or by a section of `sections` or `tables`), and a table of support may still name a line of one as its source.
 - Such a page is written as a module's page is: its texts are `texts/<slug>.yaml`, its models are `models/<slug>/<name>.md`, and `coverage`, `children` (a directory's page only, for the documents of the directories under it) and the drawings of `texts/` and of `models/` work on it as on a module's page.
 
   ```yaml
