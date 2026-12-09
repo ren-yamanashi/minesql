@@ -37,11 +37,28 @@ describe("parseModel", () => {
     // WHEN
     // THEN
     expect(() => parseModel(model(["```yaml", "tree: {}", "```"].join("\n")), "c/x.md")).toThrow(
-      "models/c/x.md: not YAML with one key of links, band, ranges, joins",
+      "models/c/x.md: not YAML with one key of links, band, ranges, timeline, joins",
     );
     expect(() => parseModel(model(["```yaml", "links: {}\nmore: 1", "```"].join("\n")), "c/x.md")).toThrow(
-      "models/c/x.md: not YAML with one key of links, band, ranges, joins",
+      "models/c/x.md: not YAML with one key of links, band, ranges, timeline, joins",
     );
+  });
+
+  it("reads a yaml block with the one key timeline as a timeline", () => {
+    // GIVEN
+    const source = "timeline:\n  participants: [C, S]";
+
+    // WHEN
+    const result = parseModel(model(["```yaml", source, "```"].join("\n")), "protocol/x.md");
+
+    // THEN
+    expect(result).toEqual({
+      id: "protocol/x.md",
+      module: "protocol",
+      from: ["m/a.md#流れ"],
+      kind: "timeline",
+      source,
+    });
   });
 
   it("reads a yaml block with the one key ranges as ranges", () => {

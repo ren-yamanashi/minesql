@@ -1,0 +1,211 @@
+/*
+ * The flows on one axis of time (src/timeline/): a column for each flow with its title and its participants' cards
+ * (the cards of the stage, stage.css) at its head, and below them the participants' lifelines, the messages as arrows
+ * from the time they are sent to the time they are received, the notes, and the line of the flow's end. The heads
+ * share one row, so that a time is at the same height in every column; the line of the current time runs across all.
+ */
+.timeline-hint {
+  margin: 0 0 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.timeline {
+  --timeline-gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+/* On a narrow screen (src/timeline/timeline-columns.tsx). */
+.timeline-narrow {
+  --timeline-gap: 0.5rem;
+}
+
+.timeline-heads,
+.timeline-bodies {
+  display: grid;
+  grid-template-columns: repeat(var(--timeline-flows), minmax(0, 1fr));
+  column-gap: var(--timeline-gap);
+}
+
+.timeline-head {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.timeline-title {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* The cards of the stage, smaller so that two columns fit side by side. */
+.timeline-head .stage-card {
+  min-height: 2.75rem;
+  margin: 0 0.25rem;
+  padding: 0.375rem 0.25rem;
+}
+
+/* On a narrow screen, smaller still, so that a name of six letters keeps one line. */
+.timeline-narrow .timeline-head .stage-card {
+  margin: 0 0.125rem;
+  padding: 0.375rem 0.125rem;
+}
+
+.timeline-narrow .timeline-head .stage-card-name {
+  font-size: 0.6875rem;
+}
+
+/*
+ * From the bottom: the lines (lifelines, arrows, the line of the current time), the words of the messages and the
+ * notes, then the heads of the arrows and the points they leave from.
+ */
+.timeline-bodies {
+  position: relative;
+  margin-top: 0.375rem;
+  isolation: isolate;
+}
+
+.timeline-body {
+  position: relative;
+  min-width: 0;
+  border-radius: 0.5rem;
+  background: var(--accent-alpha-4);
+}
+
+.timeline-lines,
+.timeline-marks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  overflow: visible;
+}
+
+.timeline-marks {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.timeline-lifeline {
+  stroke: var(--line-idle);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+/* A message not sent yet. */
+.timeline-ghost {
+  stroke: var(--line-idle);
+  stroke-width: 1.25;
+  stroke-dasharray: 2 5;
+  opacity: 0.6;
+}
+
+.timeline-arrow {
+  opacity: 0.7;
+}
+
+line.timeline-arrow {
+  stroke: var(--accent-text);
+  stroke-width: 1.75;
+}
+
+.timeline-arrow polygon,
+.timeline-arrow circle {
+  fill: var(--accent-text);
+}
+
+/* A message on its way, or the one of the event the playback stands at. */
+.timeline-arrow-strong {
+  opacity: 1;
+}
+
+line.timeline-arrow-strong {
+  stroke-width: 2.5;
+}
+
+.timeline-end {
+  stroke: var(--line-idle);
+  stroke-width: 1.25;
+  stroke-dasharray: 6 4;
+  opacity: 0.6;
+}
+
+.timeline-end-reached {
+  stroke: var(--accent-text);
+  stroke-width: 2;
+  opacity: 1;
+}
+
+/* The word of the end stands below its line, where the drawing keeps room for it (src/timeline/timeline-columns.tsx). */
+.timeline-end-word {
+  position: absolute;
+  left: 0.25rem;
+  margin-top: 0.125rem;
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  opacity: 0.6;
+}
+
+.timeline-end-word-reached {
+  color: var(--accent-text);
+  font-weight: 650;
+  opacity: 1;
+}
+
+/* The words of a message halfway through its way, and a note, each centered at its time. */
+.timeline-label,
+.timeline-note {
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 0.375rem;
+  color: var(--text);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transform: translate(-50%, -50%);
+  transition: opacity var(--motion-card);
+}
+
+.timeline-narrow .timeline-label,
+.timeline-narrow .timeline-note {
+  padding: 0.125rem 0.25rem;
+  font-size: 0.6875rem;
+}
+
+.timeline-label {
+  border: 0.0625rem solid var(--accent-alpha-45);
+  background: var(--paper);
+}
+
+.timeline-note {
+  border: 0.0625rem solid var(--note-border);
+  background: var(--note-bg);
+}
+
+.timeline-upcoming {
+  opacity: 0.32;
+}
+
+.timeline-current {
+  box-shadow: 0 0.25rem 0.75rem var(--shadow-soft);
+}
+
+.timeline-label.timeline-current {
+  border: 0.09375rem solid var(--accent-text);
+}
+
+.timeline-now {
+  position: absolute;
+  right: -0.25rem;
+  left: -0.25rem;
+  height: 0;
+  border-top: 0.125rem solid var(--text-secondary);
+  pointer-events: none;
+}

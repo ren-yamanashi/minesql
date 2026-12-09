@@ -73,7 +73,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - A section that has only text is drawn by a diagram kept in `models/<module>/<name>.md`. The page shows it under the title of that section, in the same order as the diagrams read from the specification, and does not tell the two apart.
 - A model may be kept in a directory under the module's (`models/storage/buffer/<name>.md` for a part of the storage engine). It is still a model of the module, named by its path under `models/` (`storage/buffer/lru.md`) in the texts, and the page of the document of the first section of its `from` draws it.
-- The file has front matter with `from`, the IDs of the sections whose text the diagram is drawn from (`<document path>#<heading>`), and exactly one code block: a mermaid block of a class diagram, a sequence diagram, a flowchart or a state diagram, a yaml block of a drawing of links or of ranges, or an ebnf block of grammar rules (below).
+- The file has front matter with `from`, the IDs of the sections whose text the diagram is drawn from (`<document path>#<heading>`), and exactly one code block: a mermaid block of a class diagram, a sequence diagram, a flowchart or a state diagram, a yaml block of a drawing of links, of ranges or of a timeline, or an ebnf block of grammar rules (below).
 
   ````md
   ---
@@ -157,6 +157,36 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - A bracket stands above the row of its range, but below it when that row is the last of two or more. Its label runs from the bracket's start to the end of the line when the bracket's middle is in the first half of the line, and from the start of the line to the bracket's end otherwise. On a narrow screen each name stands above its row.
 - The build fails when a place is not a whole number from 0 to `length`, a range does not end after it starts, two spans of a row overlap (a point inside a range, two points at one place), a row or a range is named twice, the first row is set apart, a bracket names no range, a label is not words of an item or a paragraph of the sections of `from`, a section of `from` is not one of the page's, a model has no title or a title has no model, or, on a relation's page, the page shows no heading of the first section of `from` among the text.
+
+### Flows on one axis of time
+
+- A timeline draws two or more flows of messages between the same participants side by side, one column for each flow under its title and the participants, on one axis of time running down, so that the reader sees which flow waits and which ends first (classic protocol and X Protocol sending the same requests). Every column puts a time at the same height.
+- It is a file of `models/<module>/` whose block is ` ```yaml ` with the one key `timeline`, placed at the heading of the first section of `from`. Its title is in `timelines` of the page's texts, keyed by the file (`protocol/request.md: リクエストとレスポンスの対応付け`).
+
+  ````md
+  ---
+  from:
+    - 001_protocol/x_protocol.md#リクエストとレスポンスの対応付け
+  ---
+
+  ```yaml
+  timeline:
+    participants: [クライアント, サーバー] # the lifelines of every column, from the left
+    flows:
+      - title: X Protocol # over the column
+        messages:
+          - { from: クライアント, to: サーバー, text: 1 つ目のリクエスト, at: 0 } # sent at 0, received at 1
+          - { from: クライアント, to: サーバー, text: 2 つ目のリクエスト, at: 0.5, takes: 1 } # takes: 1 when left out
+        notes:
+          - { at: 1.25, text: レスポンスはリクエストの順に返る } # words across the column at the time
+  ```
+  ````
+
+- A time is a number from 0, in the time a message takes one way: a message is sent at `at` and received at `at` + `takes`. A message is an arrow from its sender's lifeline at the time it is sent down to its receiver's at the time it is received, with its words at the middle of the arrow; the words of a note stand at its time. A dashed line marked `End` ends each flow at the time its last message is received.
+- The words of a message stay between its two lifelines, and those of a note between the first and the last, off the heads of the arrows, where that leaves them room enough; on a narrow column they take its width, and the heads and the points the arrows leave from are drawn over them.
+- Play, Back and Next work as for a sequence diagram, on every column at once. Play moves a line of the current time down across every column, and a message sent grows from its sender toward its receiver as the time goes. Back and Next move one event at a time: a message sent, a message received, or a note shown. The events of all the flows go in the order of their times; at one time, those of the columns from the left, and in a column a message received first, then a note, then a message sent. Where motion is reduced, the drawing changes at each event without growing, and there is no Play. A message not sent yet is drawn faint and dashed, and the drawing marks the message or the note of the current event.
+- The text read out to screen readers lists, for each flow, its messages and notes in the order of their times, with when each message is sent and received and when the flow ends.
+- The build fails when the block is not of this form (a key it does not know, an empty list, a time that is not a number), there are fewer than two participants or a participant is named twice, a flow is titled twice or has no messages, a message is sent from or to no participant or to its sender, a time is before 0, a message takes no time, two of a flow's words (the middle of a message, a note, the mark of its end) stand at one time, a section of `from` is not one of the page's, or a model has no title or a title has no model.
 
 ### Trees
 

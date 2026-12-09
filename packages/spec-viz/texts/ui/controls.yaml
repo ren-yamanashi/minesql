@@ -138,6 +138,20 @@ ranges:
   point: "A point at {at}"
   brackets: Brackets
   bracket: "Over {name}: {label}"
+timeline:
+  diagram: Timeline
+  figure: "Timeline: {title}"
+  hint: Time runs down, on one scale in every column. Play moves the line of the current time down every column at once, and a message grows from its sender to its receiver. Back and Next move one event at a time.
+  event: "Event {n} of {count}"
+  end: End
+  announce: "{status}: {event}"
+  sent: "{flow}: {from} sends {text} to {to}"
+  received: "{flow}: {to} receives {text}"
+  noted: "{flow}: {text}"
+  flow: "{title}, in the order of time (in the time a message takes one way)"
+  message: "{from} to {to}: {text}. Sent at {at}, received at {received}"
+  note: "Note at {at}: {text}"
+  ends: "Ends at {at}"
 trees:
   diagram: Tree diagram
   hint: Hover over or focus a node to see what the specification says about it.

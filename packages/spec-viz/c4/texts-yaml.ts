@@ -28,6 +28,7 @@ const keys = [
   "intervals",
   "links",
   "ranges",
+  "timelines",
   "trees",
   "scenarios",
   "bands",
@@ -86,9 +87,10 @@ export function parseTexts(yaml: string, where: string): PageTexts {
 
 function drawingParts(document: Record<string, unknown>, where: string): Partial<PageTexts> {
   const { children, badges, compare, matrices, bands, formulas, tables, prose, syntax } = document;
-  const { notesFrom, breaks } = document;
+  const { notesFrom, breaks, timelines } = document;
   return {
     ...(syntax === undefined ? {} : { syntax: textMapping(syntax, `${where} syntax`) }),
+    ...(timelines === undefined ? {} : { timelines: textMapping(timelines, `${where} timelines`) }),
     ...(notesFrom === undefined ? {} : { notesFrom: wordLists(notesFrom, `${where} notesFrom`) }),
     ...(breaks === undefined ? {} : { breaks: textMappings(breaks, `${where} breaks`) }),
     ...(children === undefined ? {} : { children: childTexts(children, `${where} children`) }),

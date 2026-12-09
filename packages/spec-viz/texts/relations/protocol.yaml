@@ -4,7 +4,7 @@ why:
   heading: Why X Protocol
   features: 001_protocol/x_protocol.md#主な特徴
   # Each difference in the words of its subsection; each is drawn below as classic protocol beside X Protocol
-  # (compare in texts/protocol.yaml).
+  # (compare and timelines in texts/protocol.yaml).
   comparison:
     section: 001_protocol/x_protocol.md#classic protocol (Client/Server プロトコル) との違い
     columns: [classic protocol との違い, classic protocol, X Protocol]

@@ -27,7 +27,7 @@ function flowDrawingIds(groups: PageFlowGroup[]): string[] {
     ...(group.states ?? []).map((state) => state.id),
     ...(group.choices ?? []).map((table) => table.id),
     ...(group.intervals ?? []).map((interval) => interval.id),
-    ...[group.links, group.ranges, group.trees, group.scenarios, group.bands].flatMap((drawn) =>
+    ...[group.links, group.ranges, group.timelines, group.trees, group.scenarios, group.bands].flatMap((drawn) =>
       (drawn ?? []).map((drawing) => drawing.id),
     ),
   ]);

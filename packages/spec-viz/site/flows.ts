@@ -16,6 +16,7 @@ import type { PageScenarios } from "./scenarios.ts";
 import { groupSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
 import { groupStates, type PageStateDiagram, stateTextErrors } from "./states.ts";
 import type { PageSyntax } from "./syntax.ts";
+import type { PageTimeline } from "./timelines.ts";
 import type { PageTree } from "./trees.ts";
 
 /** A flowchart of the page's 処理の流れ as the page draws it. */
@@ -32,9 +33,9 @@ export interface PageFlow {
 
 /**
  * The flowcharts, the sequence diagrams, the state diagrams, the tables the reader picks a row of, the interval
- * diagrams, the drawings of links and of ranges, the trees, the scenarios, the bands, the matrices, the byte tables
- * drawn as bands, the formulas, the sections laid side by side, and the tables and the sections shown as written of a
- * page, or of a part of the storage engine (`part`).
+ * diagrams, the drawings of links and of ranges, the flows on one axis of time, the trees, the scenarios, the bands,
+ * the matrices, the byte tables drawn as bands, the formulas, the sections laid side by side, and the tables and the
+ * sections shown as written of a page, or of a part of the storage engine (`part`).
  */
 export interface PageFlowGroup {
   part?: string;
@@ -47,6 +48,7 @@ export interface PageFlowGroup {
   intervals?: PageInterval[];
   links?: PageLinks[];
   ranges?: PageRanges[];
+  timelines?: PageTimeline[];
   trees?: PageTree[];
   scenarios?: PageScenarios[];
   /** The syntax diagrams of the grammar rules of models/ (see site/syntax.ts). */
@@ -160,6 +162,7 @@ export function takeMainFlow(
           group.intervals,
           group.links,
           group.ranges,
+          group.timelines,
           group.trees,
           group.scenarios,
           group.syntax,

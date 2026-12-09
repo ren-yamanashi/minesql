@@ -114,6 +114,27 @@ describe("detailDrawings", () => {
     // THEN
     expect(run).toThrow("m compare m/a.md#要素: s.b is not an element of the page's diagram");
   });
+
+  it("lets a cell of a section laid side by side hold a timeline of the page", () => {
+    // GIVEN
+    const timeline = { id: "m/t.md", title: "", at: 0, from: ["m/a.md#流れ"], participants: ["C", "S"], flows: [] };
+    const own = {
+      compare: {
+        "m/a.md#要素": {
+          columns: ["MySQL での仕様", "MineSQL 特有の仕様"] as [string, string],
+          rows: [{ left: [{ drawing: "m/t.md" }], right: [{ item: "c" }] }],
+        },
+      },
+    };
+
+    // WHEN
+    const result = detailDrawings({ ...sources(own), flows: [{ flows: [], timelines: [timeline] }] });
+
+    // THEN
+    expect(result.details.compares?.map((compare) => compare.rows)).toEqual([
+      [{ left: [{ kind: "drawing", id: "m/t.md" }], right: [{ kind: "items", items: [{ text: "c", children: [] }] }] }],
+    ]);
+  });
 });
 
 describe("borrowedSources", () => {
