@@ -2,7 +2,6 @@
 from:
   - 011_storage/008_transaction/transaction.md#開始と読み取り専用
   - 011_storage/008_transaction/transaction.md#読み書きへの切り替えとトランザクション ID
-  - 011_storage/008_transaction/transaction.md#担わないこと
 ---
 
 | 操作                                         | ストレージエンジンのトランザクション                 | 読み書きへの切り替え                     |

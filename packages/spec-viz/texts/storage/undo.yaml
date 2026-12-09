@@ -1,6 +1,6 @@
 # The page of the part undo ログと MVCC under the storage engine's page. The elements this file does not give are drawn
 # with the texts of texts/storage.yaml.
-purpose: 行を変える前に変更前の値を undo ログに残し、レコードからロールバックポインタでたどれるようにする。ロールバックはそれを新しい順に戻し、Consistent Read は Read View から見える版までたどり、どの Read View からも見えなくなった版はパージが消す。undo ログのページの形式と割り当ては「テーブルスペースとページ」、undo ログの変更の記録は「redo ログ」、行ロックは「ロック」、トランザクションの開始と終わりは「トランザクション」のページにある
+purpose: undo ログは 1 つのトランザクションの変更前の値を undo ログレコードとして並べ、クラスタ化インデックスのレコードはロールバックポインタで最新の undo ログレコードを指す。Read View は Consistent Read で見える変更の範囲を決め、パージはコミットの順につないだ History List を古い側から読んで古い版を消す
 elements:
   server.engine.ud.rs: undo テーブルスペースの中で undo ログを束ねる単位
   server.engine.ud.sl: ロールバックセグメントの中で、1 つの undo ログの先頭ページを指す枠
@@ -20,84 +20,22 @@ relations:
   server.engine.ud.pg -> server.engine.ud.rv: 最も古いものを写す
   ext_bt2 -> server.engine.ud.ur: ロールバックポインタで指す
   server.engine.tx -> server.engine.ud.rv: 最初の Consistent Read で作る
+# The page of the byte layouts of the rollback segment, the undo log and the undo log record, which the page links to
+# after the flowchart of the end of an undo log.
 children:
-  reference/undo-log-spec:
-    document: reference/undo_log_spec.md
-    title: undo ログと MVCC の詳細仕様 (MySQL との対応)
-mainFlow:
-  id: 011_storage/006_undo/undo_log.md#行の変更
-  heading: Main flow
-  restHeading: Details
-layouts:
-  011_storage/006_undo/undo_log.md#1:
-    title: ロールバックセグメントのヘッダー
-    fields:
-      大きさの上限: ロールバックセグメントが使えるページ数の上限 (0xFFFFFFFE を書く)
-      History List のページ数: History List につないだ undo ログが使うページの数
-      History List: base node (長さの欄は History List の undo ログの数)
-      segment header: ヘッダーのページを持つ segment
-      undo スロット: 各 undo ログの先頭ページのページ番号 (空きは 0xFFFFFFFF)
-      最大のトランザクション番号: History List に入れた最大のトランザクション番号 (作ったときは 0)
-    opens:
-      segment header: 011_storage/002_page/tablespace_page.md#4
-  011_storage/006_undo/undo_log.md#2:
-    title: undo ページのヘッダー
-    fields:
-      種類: undo ログの種類 (挿入 1、更新 2)
-      最新のログの開始位置: このページで最新の undo ログのレコードが始まる位置
-      空きの位置: このページの最初の空きのバイトの位置
-      ページのリストの node: undo ログのページをつなぐリストの node
-  011_storage/006_undo/undo_log.md#3:
-    title: undo ログの segment のヘッダー
-    fields:
-      状態: 進行中 1、取っておく 2、解放する 3、パージを待つ 4
-      最後の undo ログヘッダー: このページの最後の undo ログヘッダーの位置 (なければ 0)
-      segment header: undo ログが使う segment
-      ページのリスト: base node (undo ログのページのリスト)
-    opens:
-      segment header: 011_storage/002_page/tablespace_page.md#4
-  011_storage/006_undo/undo_log.md#4:
-    title: undo ログヘッダー
-    fields:
-      トランザクション ID: undo ログを持つトランザクションの ID
-      トランザクション番号: History List に入れるときに書く
-      削除マークを含むかの印: パージで処理する undo ログレコードを含みうるなら 1
-      最初のレコードの位置: このログの最初の undo ログレコードの位置
-      フラグ: XA と GTID の欄があるかの印
-      DDL の印: DDL のトランザクションなら 1
-      テーブル ID: 古い形式の欄 (使わない)
-      次の undo ログヘッダー: 同じページの次のヘッダーの位置 (なければ 0)
-      前の undo ログヘッダー: 同じページの前のヘッダーの位置 (なければ 0)
-      History List の node: History List につなぐ node
-  011_storage/006_undo/undo_log.md#5:
-    title: 挿入の undo ログレコード
-    fields:
-      次のレコードの位置: 同じページの次の undo ログレコードの先頭の位置
-      型: "11"
-      undo ログレコードの番号: ""
-      テーブル ID: 行を挿入したテーブル
-      主キーのカラムの長さ: 主キーのカラムごとに置く
-      主キーのカラムの値: 主キーのカラムごとに置く
-      このレコードの先頭の位置: このレコードの「次のレコードの位置」の欄の位置
-  011_storage/006_undo/undo_log.md#6:
-    title: 更新と削除マークの undo ログレコード
-    fields:
-      次のレコードの位置: 同じページの次の undo ログレコードの先頭の位置
-      型: 種類 (12〜14) に、更新の情報 × 16 と 0x40 を OR した値
-      付加の印: 0 (型に 0x40 が立つときだけ置く)
-      undo ログレコードの番号: ""
-      テーブル ID: 行を変えたテーブル
-      情報ビット: 変える前のレコードの情報ビット
-      トランザクション ID: 変える前のレコードのトランザクション ID
-      ロールバックポインタ: 変える前のレコードのロールバックポインタ
-      主キーのカラムの長さと値: 挿入の undo ログレコードと同じ並び
-      更新したフィールドの数: 削除マークでは置かない
-      フィールドの位置、長さ、変える前の値: 更新したフィールドごとに置く (削除マークでは置かない)
-      キーのカラムの部分の長さ: 下の部分のバイト数 (この 2 バイトを含む、キーのカラムを残すときだけ置く)
-      カラムの位置、長さ、変える前の値: どれかのインデックスのキーに含まれるカラムごとに置く (キーのカラムを残すときだけ置く)
-      このレコードの先頭の位置: このレコードの「次のレコードの位置」の欄の位置
-    opens:
-      主キーのカラムの長さと値: 011_storage/006_undo/undo_log.md#5
+  layouts:
+    tables:
+      - 011_storage/006_undo/undo_log.md#ロールバックセグメントと undo スロット
+      - 011_storage/006_undo/undo_log.md#undo ログ
+      - 011_storage/006_undo/undo_log.md#undo ログレコード
+    drawings:
+      - 011_storage/006_undo/undo_log.md#undo ログレコード 3
+      - storage/undo/first-page.md
+      - storage/undo/record-type.md
+      - storage/undo/roll-pointer.md
+      - storage/undo/update-fields.md
+    title: undo ログと MVCC のバイトの並び
+    after: storage/undo/undo-end.md
 breaks:
   011_storage/006_undo/undo_log.md#Consistent Read:
     A: "クラスタ化\nインデックスの\nレコードを読む"
@@ -121,7 +59,6 @@ flows:
   storage/undo/purge-record.md: パージが undo ログレコードをどう扱うか
   storage/undo/purge-secondary.md: セカンダリインデックスのレコードを消せるか
 sequences:
-  011_storage/006_undo/undo_log.md#行の変更: 行の変更
   storage/undo/consistent-read-example.md: Consistent Read で版をたどる例
   storage/undo/rollback-order.md: ロールバックで undo ログレコードを取り出す順の例
   storage/undo/purge-order.md: パージが読むロールバックセグメントの順の例
@@ -134,19 +71,6 @@ states:
       - marked
       - truncating
 badges:
-  011_storage/006_undo/undo_log.md#行の変更:
-    - after: 最初の書き込みなら undo ログを割り当てる
-      participant: undo ログ
-      badge: 割り当て済み
-    - after: 変更前の値を undo ログレコードとして書く (専用の mini-transaction)
-      participant: undo ログ
-      badge: undo ログレコード (変更前の値)
-    - after: undo ページの変更を記録し、mini-transaction をコミットする
-      participant: redo ログ
-      badge: undo ページの変更
-    - after: レコードを変え、トランザクション ID とロールバックポインタを書く
-      participant: B+Tree
-      badge: レコード (トランザクション ID、ロールバックポインタ → undo ログレコード)
   storage/undo/consistent-read-example.md:
     - after: 100 が行 2 (値 x) を挿入する (進行中のまま)
       participant: 行 2
@@ -275,34 +199,16 @@ classes:
     described: {}
     read: []
 bands:
-  storage/undo/first-page.md: undo ログの先頭ページ
-  storage/undo/roll-pointer.md: ロールバックポインタの 56 ビット
-  storage/undo/record-type.md: 更新と削除マークの undo ログレコードの型の 1 バイト
   storage/undo/history-list.md: History List
 ranges:
   storage/undo/visibility-example.md: Read View の可視性の例
 matrices:
-  storage/undo/update-fields.md:
-    title: 更新と削除マークの undo ログレコードで置く欄
-    groups:
-      置く欄:
-        - 更新したフィールドの数と、フィールドの位置、長さ、変える前の値
-        - キーのカラムの部分
-    values:
-      置く: "yes"
-      置かない: "no"
-    marks: {}
   storage/undo/read-view-timing.md:
     title: 分離レベルごとの Read View
     groups: {}
     values: {}
     marks: {}
 choices:
-  011_storage/006_undo/undo_log.md#undo ログレコード 3:
-    title: ロールバックポインタのビット
-    inputs:
-      - ビット
-    intro: ロールバックポインタの 56 ビットは
   011_storage/006_undo/undo_log.md#Consistent Read table:
     title: undo ログレコードの種類ごとの 1 つ前の版
     inputs:
@@ -314,11 +220,13 @@ choices:
       - undo ログレコードの種類
     intro: 1 件の undo ログレコードは
 notes:
-  011_storage/006_undo/undo_log.md#行の変更:
+  storage/undo/undo-end.md:
     - 挿入は挿入 undo ログに
-    - undo ログの redo ログレコードは
+    - 挿入と更新で undo ログを分ける
+    - 小さな undo ログは解放せずに取っておき
   storage/undo/history-list.md:
     - History List の変更は
+    - History List をコミットの順に並べ
   storage/undo/visibility.md:
     - 作ったトランザクションの ID は、一覧に入れない
   storage/undo/read-view-timing.md:
@@ -372,68 +280,38 @@ notes:
     - トランザクション番号が位置より大きい
   storage/undo/purge-secondary.md:
     - 消すセカンダリインデックスのレコードには
+  storage/undo/secondary-read.md:
+    - セカンダリインデックスにロールバックポインタを持たせず
   storage/undo/truncate.md:
     - その間、新しいトランザクションは
+    - undo テーブルスペースを 2 つ以上持ち
 notesFrom:
   011_storage/006_undo/undo_log.md#パージ:
     - 011_storage/006_undo/undo_log.md#パージ 2
-# The sections of the parts are shown when the reader chooses the part, so that the part names the section. A table
-# stands right after the item that says the fields are as follows.
+# The items the drawings do not show, laid in two columns: MySQL's on the left and MineSQL's on the right. The tables of
+# the bytes and the items on the places of the bytes are on the page of the byte layouts, which coverage reads.
 compare:
-  011_storage/006_undo/undo_log.md#ロールバックセグメントと undo スロット:
-    element: server.engine.ud.rs
-    rows:
-      - left:
-          - item: undo テーブルスペースごとに、ロールバックセグメントを持つ
-          - item: 1 つのロールバックセグメントは
-          - item: 1 つのトランザクションは挿入用と更新用で
-          - item: ストレージエンジンは、トランザクションの最初の書き込みで
-          - item: システムテーブルスペースと一時テーブルスペースにも
-          - item: ロールバックセグメントのヘッダーの欄は次のとおり
-          - table: 011_storage/006_undo/undo_log.md#ロールバックセグメントと undo スロット
-        right:
-          - item: undo テーブルスペースは 2 つで固定
-          - item: ロールバックセグメントは undo テーブルスペースにだけ置く
-          - item: ロールバックセグメントの数は
-  011_storage/006_undo/undo_log.md#undo ログ:
-    element: server.engine.ud.ul
-    rows:
-      - left:
-          - item: 1 つのトランザクションは、挿入 undo ログと更新 undo ログを別々に持つ
-          - item: undo ログへの書き込みは
-          - item: undo ログヘッダーは、XA の
-          - item: undo ページのヘッダーは
-          - table: 011_storage/006_undo/undo_log.md#undo ログ
-          - item: undo ログの先頭ページは、続けて
-          - table: 011_storage/006_undo/undo_log.md#undo ログ 2
-          - item: undo ログヘッダーの欄は次のとおり
-          - table: 011_storage/006_undo/undo_log.md#undo ログ 3
-        right:
-          - item: undo ログの状態に XA の準備済みを持たず
-          - item: 先頭ページの最初の undo ログレコードは
-  011_storage/006_undo/undo_log.md#undo ログレコード:
-    element: server.engine.ud.ur
-    rows:
-      - left:
-          - item: undo ログレコードの種類は
-          - item: 更新の undo ログレコードは
-          - item: クラスタ化インデックスのレコードは、トランザクション ID
-          - item: undo ログレコードは、ページ外のカラム
-          - item: undo ログレコードの番号は
-          - item: 数値の詰め方
-          - item: 挿入の undo ログレコードの欄は次のとおり
-          - table: 011_storage/006_undo/undo_log.md#undo ログレコード
-          - item: 更新と削除マークの undo ログレコードの欄は次のとおり
-          - table: 011_storage/006_undo/undo_log.md#undo ログレコード 2
-        right:
-          - item: ページ外のカラムを変えたかの印は常に立てない
-  011_storage/006_undo/undo_log.md#パージ:
-    element: server.engine.ud.pg
+  011_storage/006_undo/undo_log.md#ロールバックセグメントと undo スロット: {}
+  011_storage/006_undo/undo_log.md#undo ログ: {}
+  011_storage/006_undo/undo_log.md#undo ログレコード: {}
+  011_storage/006_undo/undo_log.md#パージ: {}
   011_storage/006_undo/undo_log.md#undo テーブルスペースの切り捨て: {}
-prose:
-  - 011_storage/006_undo/undo_log.md#担わないこと
-  - 011_storage/006_undo/undo_log.md#MySQL の設計の要点
-  - 011_storage/006_undo/undo_log.md#MineSQL の設計の要点
+# The rule of the visibility before its example and the matrix of when a Read View is made. The two sections パージ, one
+# of the parts and one of the procedures, drawn as one: the columns, the threads, the flowchart of a round, and the
+# drawings of its steps.
+order:
+  011_storage/006_undo/undo_log.md#Read View:
+    - storage/undo/visibility.md
+    - storage/undo/visibility-example.md
+    - storage/undo/read-view-timing.md
+  011_storage/006_undo/undo_log.md#パージ:
+    - 011_storage/006_undo/undo_log.md#パージ compare
+    - storage/undo/purge-threads.md
+    - 011_storage/006_undo/undo_log.md#パージ flows
+    - storage/undo/purge-order.md
+    - storage/undo/purge-record.md
+    - storage/undo/purge-secondary.md
+    - storage/undo/history-truncate.md
 coverage:
   finished:
     - 011_storage/006_undo/undo_log.md
@@ -463,9 +341,9 @@ coverage:
         - "History List の管理:"
         - "パージ:"
         - "undo テーブルスペースの切り捨て:"
+    # The table of support has a row of each.
     011_storage/006_undo/undo_log.md#担わないこと:
-      drawn:
-        - 011_storage/006_undo/undo_log.md#担わないこと
+      support: true
     011_storage/006_undo/undo_log.md#構成要素:
       drawn:
         - storage_8
@@ -488,7 +366,7 @@ coverage:
         - "Read View:"
         - "パージ:"
     011_storage/006_undo/undo_log.md#ロールバックセグメントと undo スロット:
-      # The table stands in the columns of the section (compare).
+      # The page of the byte layouts draws the table.
       drawn:
         - 011_storage/006_undo/undo_log.md#ロールバックセグメントと undo スロット
       models:
@@ -503,16 +381,19 @@ coverage:
         - storage/undo/first-page.md
         - storage/undo/undo-end.md
         - storage/undo/history-list.md
-      # The flowchart shows the rule at the end of a transaction, the band of the first page where the first header is,
-      # and the band of the History List where a committed undo log goes.
+      # The flowchart shows the rule at the end of a transaction, and the band of the History List where a committed undo
+      # log goes. The page of the byte layouts shows the rest with the band of the first page.
       read:
         - トランザクションの終わりに
         - 1 ページに収まり
         - それ以外の挿入 undo ログは
         - それ以外の更新 undo ログは
         - 更新 undo ログは、コミットで
+        - undo ページのヘッダーは
+        - undo ログの先頭ページは、続けて
         - 最初の undo ログヘッダーは
-      # The tables stand in the columns of the section (compare).
+        - 先頭ページの最初の undo ログレコードは
+      # The page of the byte layouts draws the tables.
       drawn:
         - 011_storage/006_undo/undo_log.md#undo ログ
         - 011_storage/006_undo/undo_log.md#undo ログ 2
@@ -520,7 +401,7 @@ coverage:
       trim:
         - undo ログの状態に XA の準備済みを持たず
     011_storage/006_undo/undo_log.md#undo ログレコード:
-      # The first two tables stand in the columns of the section (compare); the third is a table the reader picks rows of.
+      # The page of the byte layouts draws the tables, the third as a table the reader picks rows of.
       drawn:
         - 011_storage/006_undo/undo_log.md#undo ログレコード
         - 011_storage/006_undo/undo_log.md#undo ログレコード 2
@@ -530,15 +411,24 @@ coverage:
         - storage/undo/roll-pointer.md
         - storage/undo/record-type.md
         - storage/undo/update-fields.md
-      # The class diagram and the bands of the roll pointer and of the type show these; the matrix the fields to keep.
+      # The page of the byte layouts shows these with the bands of the roll pointer and of the type, and the matrix of
+      # the fields to keep.
       read:
-        - ロールバックポインタは、挿入 undo ログかの印
+        - 数値の詰め方
+        - 挿入の undo ログレコードの欄は次のとおり
+        - 更新と削除マークの undo ログレコードの欄は次のとおり
         - 型の下位 4 ビットが種類で
         - 更新の情報は 2 つのビットの和
         - "1: どのインデックスの"
         - "2: どのカラムの長さ"
         - 0x80 は
+        - フィールドとカラムの位置は
+        - 行バージョンのあるテーブルでは
         - キーのカラムを残すのは
+        - ロールバックポインタの 56 ビットは
+        - 数値の例
+        - 値 = 1 × 2^48
+        - 7 バイトは
       trim:
         - ページ外のカラムを変えたかの印は常に立てない
     011_storage/006_undo/undo_log.md#History List:
@@ -608,9 +498,6 @@ coverage:
       trim:
         - 上限と、切り捨てを有効にするかは
         - 指定して切り捨てるステートメントは持たない
-    011_storage/006_undo/undo_log.md#行の変更:
-      drawn:
-        - 011_storage/006_undo/undo_log.md#行の変更
     011_storage/006_undo/undo_log.md#undo ログの割り当てとページの追加:
       models:
         - storage/undo/allocate.md
@@ -686,9 +573,19 @@ coverage:
         - クラスタ化インデックスの今の版
         - undo ログから作れる古い版のうち
         - 比べるのは
+    # The items that state a rule are notes below the drawings of the sections that state it too. The table of support
+    # tells the items that give only a reason or an effect.
     011_storage/006_undo/undo_log.md#MySQL の設計の要点:
-      drawn:
-        - 011_storage/006_undo/undo_log.md#MySQL の設計の要点
+      models:
+        - storage/undo/undo-end.md
+        - storage/undo/history-list.md
+        - storage/undo/secondary-read.md
+        - storage/undo/truncate.md
+      support:
+        - 挿入した行の古い版を見る Read View はないので
+        - パージが読むのは更新 undo ログだけになる
+        - パージは History List の古い側から順に消せる
+        - 多くのレコードはクラスタ化インデックスを引き直さずに
+        - 切り捨ての間も書き込みを止めない
     011_storage/006_undo/undo_log.md#MineSQL の設計の要点:
-      drawn:
-        - 011_storage/006_undo/undo_log.md#MineSQL の設計の要点
+      support: true

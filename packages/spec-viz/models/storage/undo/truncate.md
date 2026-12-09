@@ -1,6 +1,7 @@
 ---
 from:
   - 011_storage/006_undo/undo_log.md#undo テーブルスペースの切り捨て
+  - 011_storage/006_undo/undo_log.md#MySQL の設計の要点
 states:
   active: 印なし
   marked: 印あり (新しいトランザクションに割り当てない)

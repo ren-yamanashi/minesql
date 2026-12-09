@@ -49,17 +49,68 @@ relations:
   server.engine.rc -> server.engine.ud: トランザクションを作り直す
   server.engine.rc -> server.engine.tx: 一覧に入れる
   server.engine.rc -> server.engine.dd: DDL ログを再生する
-# The main flow crosses the parts: the page draws it though it is a diagram of the document of the page of a part.
+# The main flows cross the parts: the page draws them though they are diagrams of the documents of the pages of parts.
 mainFlow:
-  id: 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
+  id:
+    - 011_storage/006_undo/undo_log.md#行の変更
+    - 011_storage/008_transaction/transaction.md#コミット
+    - storage/transaction/commit-read-only.md
   heading: Main flow
   restHeading: Details
+drawings:
+  - storage/transaction/commit-read-only.md
 sequences:
-  011_storage/001_boundary/storage_boundary.md#ステートメントの実行: ステートメントの実行
+  011_storage/006_undo/undo_log.md#行の変更: 行の変更
+  011_storage/008_transaction/transaction.md#コミット: 書き込んだトランザクションのコミット
+  storage/transaction/commit-read-only.md: 書き込んでいないトランザクションのコミット
+# What each change of a row puts on its card, the state of the transaction on its card, and where the commit holds on
+# the cards of the logs.
+badges:
+  011_storage/006_undo/undo_log.md#行の変更:
+    - after: 最初の書き込みなら undo ログを割り当てる
+      participant: undo ログ
+      badge: 割り当て済み
+    - after: 変更前の値を undo ログレコードとして書く (専用の mini-transaction)
+      participant: undo ログ
+      badge: undo ログレコード (変更前の値)
+    - after: undo ページの変更を記録し、mini-transaction をコミットする
+      participant: redo ログ
+      badge: undo ページの変更
+    - after: レコードを変え、トランザクション ID とロールバックポインタを書く
+      participant: B+Tree
+      badge: レコード (トランザクション ID、ロールバックポインタ → undo ログレコード)
+  011_storage/008_transaction/transaction.md#コミット:
+    - after: mini-transaction で undo ログの状態を書き換え、更新 undo ログを History List に入れる
+      participant: トランザクション
+      badge: 進行中
+    - after: mini-transaction をコミットする
+      participant: undo ログ
+      badge: ファイル上の構造でのコミットが成り立つ
+    - after: 一覧から外し、状態をコミット済みにする
+      participant: トランザクション
+      badge: コミット済み
+    - after: コミットの LSN まで redo ログを同期する
+      participant: redo ログ
+      badge: コミットは永続
+    - after: 状態を未開始に戻す
+      participant: トランザクション
+      badge: 未開始
 notes:
-  011_storage/001_boundary/storage_boundary.md#ステートメントの実行:
-    - ストレージエンジンは定義から組み立てた内部形式を保持し
-    - ストレージエンジンは、行の読み書きの中で起きたエラー
+  011_storage/006_undo/undo_log.md#行の変更:
+    - undo ログの redo ログレコードは
+  011_storage/008_transaction/transaction.md#コミット:
+    - 更新 undo ログを持つトランザクションは
+    - redo ログの同期は、行ロックを解放した後に
+    - ロックを待っていたトランザクションは
+    - undo ログの状態の書き換えは
+    - コミットを undo ログの状態の書き換えで表すので
+    - 行ロックを解放してから redo ログを同期するので
+  storage/transaction/commit-read-only.md:
+    - 書き込んでいないトランザクションのコミットは
+# The section of the document whose items the notes of the commit may show, besides its own.
+notesFrom:
+  011_storage/008_transaction/transaction.md#コミット:
+    - 011_storage/008_transaction/transaction.md#MySQL の設計の要点
 # A page for each part, which the element of the part on the diagrams of the page opens.
 children:
   boundary:
@@ -105,9 +156,29 @@ coverage:
       # to show.
       later:
         - DDL のステートメントのときと
-    011_storage/001_boundary/storage_boundary.md#ステートメントの実行:
+    011_storage/006_undo/undo_log.md#行の変更:
       drawn:
-        - 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
-      # The sequence opens the table at the start of the statement and closes it at its end.
+        - 011_storage/006_undo/undo_log.md#行の変更
+      # A note below the flowchart of the end of an undo log on the page of undo ログと MVCC.
       read:
-        - サーバーはステートメントごとにテーブルを開いて閉じる
+        - 挿入は挿入 undo ログに
+    011_storage/008_transaction/transaction.md#コミット:
+      drawn:
+        - 011_storage/008_transaction/transaction.md#コミット
+      models:
+        - storage/transaction/statement-end.md
+        - storage/transaction/commit-read-only.md
+        - storage/transaction/lifecycle.md
+      # The flowchart of the end of a statement on the page of the transaction shows the first items with the note
+      # above them, the badges of the main flow where the commit holds, and the order of its messages when the redo log
+      # is synced.
+      read:
+        - 内部セッションは、トランザクション全体のコミットと
+        - "`BEGIN` の外では、ステートメントの終わりがそのまま"
+        - "`BEGIN` の中のステートメントの終わりでは"
+        - READ COMMITTED では、Read View も閉じる
+        - 書き込んだトランザクションのコミットは次の順
+        - mini-transaction をコミットした時点で
+        - redo ログがディスクに届いた時点で
+        - redo ログの同期は、行ロックを解放した後に
+        - Read View を閉じ、行ロックを解放して

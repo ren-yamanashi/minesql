@@ -1,6 +1,8 @@
 ---
 from:
   - 011_storage/006_undo/undo_log.md#undo ログ
+  - 011_storage/006_undo/undo_log.md#行の変更
+  - 011_storage/006_undo/undo_log.md#MySQL の設計の要点
 at: トランザクションの終わりに
 ---
 

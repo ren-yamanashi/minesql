@@ -1,7 +1,7 @@
 ---
 from:
   - 011_storage/001_boundary/storage_boundary.md#構成要素
-at: サーバーから見えるのは次の構成要素だけで
+  - 011_storage/001_boundary/storage_boundary.md#MineSQL の設計の要点
 ---
 
 | サーバーから | ストレージエンジンの構成要素と部品                                                          |
