@@ -64,7 +64,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
   `coverage` counts an item a note shows from such a section as shown, whichever page names the item's section. The build fails when a section of `notesFrom` is not one of the specification.
 
-- A class diagram of `models/` takes `notes` as the other drawings do, keyed by its file: the items of the sections of its `from` are shown below the diagram, and `coverage` counts them as it counts those below any drawing.
+- A class diagram of `models/` takes `notes` as the other drawings do, keyed by its file: the items of the sections of its `from` are shown below the diagram, and `coverage` counts them as it counts those below any drawing. The build fails when `notes` names a drawing a cell of `compare` holds (this class diagram or any other), since the cell draws it without its notes.
 
   ```yaml
   # texts/storage/btree.yaml: below the class diagram of the parts of the B+Tree
@@ -117,7 +117,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
       - storage/lock/range-insert.md
   ```
 
-- The build fails when a section of `order` is not one of the specification, a name names no drawing of the page or more than one, a drawing is named twice or is not placed in the section, the list leaves out a drawing placed in the section, or the drawings are in more than one group of the page (parts of the storage engine).
+- The build fails when a section of `order` is not one of the specification or is under another section of `order` (whose list names its drawings already), a name names no drawing of the page or more than one, a drawing is named twice or is not placed in the section, the list leaves out a drawing placed in the section, or the drawings are in more than one group of the page (parts of the storage engine).
 - `additions` in a module's texts draws on the module's diagram of the parts the elements and relations the text of the specification says but the diagram of its 構成要素 section does not draw. An element is keyed by an id of its own, as a vertex of the diagram is, with `name` and `from`; a relation has `source` and `target` (the ids of boxes of the diagram or of added elements), `label` and `from`. `from` is the section that says it (`<document path>#<heading>`).
 - An added element or relation is drawn as one of the diagram is, and the texts describe and title it as one of the diagram (`elements`, `relations`): an element named after a module is that module, drawn as its peer.
 

@@ -1,3 +1,5 @@
+import type { ViewInclude } from "./types.ts";
+
 /**
  * The color of each module, keyed by its slug: the module's element in the overview, the module's diagram and its
  * page use it. Hues are spread so that neighbouring modules of the overview differ, and every color keeps white
@@ -40,6 +42,16 @@ export function fadedHex(hex: string): string {
 /** The LikeC4 color name of the faded `name` (a color of the model, or none for the neutral color). */
 export function fadedColorName(name: string | undefined): string {
   return name === undefined ? "faded" : `${name}_faded`;
+}
+
+/**
+ * The element of a view drawn faded in its color (`color`, the LikeC4 color name of the element, none for the neutral
+ * color), with the faded color added to `colors`, the colors of the model, when they do not have it.
+ */
+export function fadedEntry(entry: ViewInclude, color: string | undefined, colors: Record<string, string>): ViewInclude {
+  const faded = fadedColorName(color);
+  colors[faded] ??= fadedHex((color && colors[color]) ?? neutralColor);
+  return { ...entry, faded };
 }
 
 /**

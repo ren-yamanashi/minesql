@@ -1,4 +1,4 @@
-import { fadedColorName, fadedHex, neutralColor } from "./colors.ts";
+import { fadedEntry } from "./colors.ts";
 import type { C4Model, C4View, ViewInclude } from "./types.ts";
 
 /**
@@ -14,10 +14,7 @@ export function withFadedPartners(model: C4Model): C4Model {
   const fade = (entry: ViewInclude, part: string): ViewInclude => {
     const inside = entry.fqn === part || entry.fqn.startsWith(`${part}.`);
     if (inside || part.startsWith(`${entry.fqn}.`)) return entry;
-    const base = colorOf.get(entry.fqn);
-    const faded = fadedColorName(base);
-    colors[faded] ??= fadedHex((base && model.colors[base]) ?? neutralColor);
-    return { ...entry, faded };
+    return fadedEntry(entry, colorOf.get(entry.fqn), colors);
   };
   const views = model.views.map((view): C4View => {
     const part = view.page === undefined ? undefined : view.of;

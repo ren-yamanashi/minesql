@@ -93,9 +93,9 @@ export function withOrder(
  * keys more than one drawing of the page (`<section id> compare`), as `drawings` names it. `sectionOf` gives the
  * section a drawing is placed in by that id (see drawingSection), and `subsections` the section with those under it,
  * none when it is not a section of the specification. Throws, listing every mismatch: a section that is not one of the
- * specification, a name that names no drawing of the page or more than one, a drawing named twice or not placed in
- * the section, a drawing placed in the section that the list leaves out, and drawings of a section in more than one
- * group of the page.
+ * specification or is under another section of `order`, a name that names no drawing of the page or more than one, a
+ * drawing named twice or not placed in the section, a drawing placed in the section that the list leaves out, and
+ * drawings of a section in more than one group of the page.
  */
 export function orderedDrawings(
   groups: PageFlowGroup[],
@@ -124,6 +124,12 @@ export function orderedDrawings(
     const inside = new Set(subsections(section));
     if (inside.size === 0) {
       errors.push(`${at}: not a section of the specification`);
+      continue;
+    }
+    // A section's list names the drawings of the sections under it, which a list of one of them would order again.
+    const above = Object.keys(order).find((other) => other !== section && subsections(other).includes(section));
+    if (above !== undefined) {
+      errors.push(`${at}: a section under ${above}, which order lists too`);
       continue;
     }
     const placed = (drawing: Drawn) => inside.has(sectionOf(drawing.id) ?? "");

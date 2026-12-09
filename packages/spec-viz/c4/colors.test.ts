@@ -1,5 +1,43 @@
 import { describe, expect, it } from "vite-plus/test";
-import { colorName, fadedColorName, fadedStyle, moduleColors, neutralColor } from "./colors.ts";
+import { colorName, fadedColorName, fadedEntry, fadedHex, fadedStyle, moduleColors, neutralColor } from "./colors.ts";
+
+describe("fadedEntry", () => {
+  it("draws the element faded in its color, and adds the faded color to the colors of the model", () => {
+    // GIVEN: input(ViewInclude, string, Record<string, string>)
+    const colors: Record<string, string> = { m_acl: "#c73a3a" };
+
+    // WHEN
+    const result = fadedEntry({ fqn: "server.acl", title: "ACL" }, "m_acl", colors);
+
+    // THEN
+    expect(result).toEqual({ fqn: "server.acl", title: "ACL", faded: "m_acl_faded" });
+    expect(colors).toEqual({ m_acl: "#c73a3a", m_acl_faded: fadedHex("#c73a3a") });
+  });
+
+  it("draws an element without a color faded in the neutral color", () => {
+    // GIVEN: input(ViewInclude, undefined, Record<string, string>)
+    const colors: Record<string, string> = {};
+
+    // WHEN
+    const result = fadedEntry({ fqn: "client" }, undefined, colors);
+
+    // THEN
+    expect(result).toEqual({ fqn: "client", faded: "faded" });
+    expect(colors).toEqual({ faded: fadedHex(neutralColor) });
+  });
+
+  it("keeps the faded color the colors of the model already have", () => {
+    // GIVEN: input(ViewInclude, string, Record<string, string>)
+    const colors: Record<string, string> = { m_acl: "#c73a3a", m_acl_faded: "#eeeeee" };
+
+    // WHEN
+    const result = fadedEntry({ fqn: "server.acl" }, "m_acl", colors);
+
+    // THEN
+    expect(result).toEqual({ fqn: "server.acl", faded: "m_acl_faded" });
+    expect(colors).toEqual({ m_acl: "#c73a3a", m_acl_faded: "#eeeeee" });
+  });
+});
 
 describe("fadedStyle", () => {
   it("mixes a faded module's color with the paper and draws its text in the page's text colors", () => {

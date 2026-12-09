@@ -1,4 +1,4 @@
-import { fadedColorName, fadedHex, neutralColor } from "./colors.ts";
+import { fadedEntry } from "./colors.ts";
 import { parentOf } from "./elements.ts";
 import { moreViewId, viewTag } from "./module-view.ts";
 import { titleSize } from "./title-size.ts";
@@ -79,12 +79,7 @@ export function withElementViews(model: C4Model, children: ChildOf[]): C4Model {
   const relations: C4Relation[] = [];
   const views: C4View[] = [];
   const colorOf = new Map(model.elements.map((element) => [element.fqn, element.color]));
-  const fade = (entry: ViewInclude): ViewInclude => {
-    const base = colorOf.get(entry.fqn);
-    const faded = fadedColorName(base);
-    colors[faded] ??= fadedHex((base && model.colors[base]) ?? neutralColor);
-    return { ...entry, faded };
-  };
+  const fade = (entry: ViewInclude): ViewInclude => fadedEntry(entry, colorOf.get(entry.fqn), colors);
   const depth = (child: ChildOf) => child.id.split("/").length;
   for (const child of [...children].sort((a, b) => depth(a) - depth(b))) {
     const { element, view: id } = child;

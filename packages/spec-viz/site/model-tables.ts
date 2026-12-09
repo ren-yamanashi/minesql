@@ -37,6 +37,8 @@ export interface PageByteBand {
   id: string;
   at: number;
   table: LayoutTable;
+  /** Marks a byte table of the page's own, which a page of byte tables draws as a band (see site/layouts.ts). */
+  own?: true;
 }
 
 /** The header and the rows of the one table of a model, as Markdown. */

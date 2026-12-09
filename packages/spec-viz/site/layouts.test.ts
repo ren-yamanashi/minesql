@@ -185,7 +185,7 @@ describe("pageLayouts", () => {
 });
 
 describe("layoutBands", () => {
-  it("draws each byte table of the groups as a band at the place of its table", () => {
+  it("draws each byte table of the groups as a band of the page's own at the place of its table", () => {
     // GIVEN
     const layouts = pageLayouts(groups, texts, "storage");
     const lines: Record<string, number> = { "p.md#1": 12, "p.md#2": 20, "u.md#1": 140 };
@@ -194,10 +194,10 @@ describe("layoutBands", () => {
     const result = layoutBands(layouts, (table) => lines[table] ?? 0);
 
     // THEN
-    expect(result.map(({ id, at, table }) => ({ id, at, title: table.title }))).toEqual([
-      { id: "p.md#1", at: 12, title: "配置" },
-      { id: "p.md#2", at: 20, title: "ページヘッダー" },
-      { id: "u.md#1", at: 140, title: "segment header" },
+    expect(result.map(({ id, at, table, own }) => ({ id, at, title: table.title, own }))).toEqual([
+      { id: "p.md#1", at: 12, title: "配置", own: true },
+      { id: "p.md#2", at: 20, title: "ページヘッダー", own: true },
+      { id: "u.md#1", at: 140, title: "segment header", own: true },
     ]);
   });
 });

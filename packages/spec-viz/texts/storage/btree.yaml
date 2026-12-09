@@ -177,6 +177,8 @@ compare:
 notes:
   storage/btree/components.md:
     - レコードの位置を一意に決めるキーのカラム数を持つ
+    - クラスタ化インデックスがテーブル本体なので
+    - セカンダリインデックスは主キーを持つので
   storage/btree/node-slots.md:
     - 各スロットは、所有するレコードのうち
     - 先頭のスロットは infimum 1 つだけを所有し
@@ -675,11 +677,8 @@ coverage:
         - storage/btree/tree-4-root-raise.md
         - storage/btree/latch-search.md
         - storage/btree/latch-split.md
-      # The drawings of the sections that state the same rules show these, the page of byte layouts shows the first two
-      # below the band of a record's layout, and the table of support tells the reasons.
+      # The drawings of the sections that state the same rules show these, and the table of support tells the reasons.
       read:
-        - クラスタ化インデックスがテーブル本体なので
-        - セカンダリインデックスは主キーを持つので
         - 多くの操作はリーフノードだけで終わるので
         - レコードは単方向リストだが
       support:

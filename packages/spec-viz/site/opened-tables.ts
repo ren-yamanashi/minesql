@@ -19,18 +19,23 @@ export function pageTables(page: Omit<TablePage, "path">): LayoutTable[] {
   ];
 }
 
+/** The byte tables of the page's own: those of its byte tables, then those of its bands marked its own. */
+function ownTables(page: TablePage): LayoutTable[] {
+  const groups = [...(page.mainFlow ? [page.mainFlow.group] : []), ...(page.flows ?? [])];
+  return [
+    ...(page.layouts ?? []).flatMap((group) => group.tables),
+    ...groups.flatMap((group) => (group.byteBands ?? []).flatMap((band) => (band.own ? [band.table] : []))),
+  ];
+}
+
 /**
  * The pages with each field of a byte table (of the byte tables, or drawn as a band) and each message of a sequence
- * diagram that opens a table of another page given that page's path (`opensPage`): the page whose byte tables have the
- * table, or else the page that draws it as a band. Throws, listing every one, when a field or a message opens a table
- * that no page has.
+ * diagram that opens a table of another page given that page's path (`opensPage`): the page that has the table as its
+ * own (in its byte tables, or as a band marked its own), or else the page that draws it as a band. Throws, listing
+ * every one, when a field or a message opens a table that no page has.
  */
 export function withTablePages<T extends TablePage>(pages: T[]): T[] {
-  const homes = new Map(
-    pages.flatMap((page) =>
-      (page.layouts ?? []).flatMap((group) => group.tables.map((table) => [table.id, page.path] as const)),
-    ),
-  );
+  const homes = new Map(pages.flatMap((page) => ownTables(page).map((table) => [table.id, page.path] as const)));
   for (const page of pages) {
     for (const table of pageTables(page)) if (!homes.has(table.id)) homes.set(table.id, page.path);
   }

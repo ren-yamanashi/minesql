@@ -114,6 +114,22 @@ describe("withTablePages", () => {
     expect(result[1]?.layouts?.[0]?.tables[0]?.fields[0]?.opensPage).toBe("/acl");
   });
 
+  it("links a table one page borrows as a band and a later page draws as a band of its own to the later page", () => {
+    // GIVEN: input({ path, layouts, flows }[])
+    const band = { id: "acl.md#1", at: 1, table: table("acl.md#1") };
+    const pages = [
+      { path: "/connection", flows: [{ flows: [], byteBands: [band] }] },
+      { path: "/protocol", layouts: [{ tables: [table("x.md#1", "acl.md#1")] }] },
+      { path: "/acl/format", flows: [{ flows: [], byteBands: [{ ...band, own: true as const }] }] },
+    ];
+
+    // WHEN
+    const result = withTablePages(pages);
+
+    // THEN
+    expect(result[1]?.layouts?.[0]?.tables[0]?.fields[0]?.opensPage).toBe("/acl/format");
+  });
+
   it("throws listing every field and message that opens a table no page has", () => {
     // GIVEN: input({ path, layouts, flows }[])
     const pages = [
