@@ -196,10 +196,13 @@ coverage:
       models:
         - prepare/kinds.md
         - prepare/command-states.md
-      # The notes below the states of an SQL command on its page show the last item.
+      # The notes below the main flow of the internal session show the last item; the row of the table of support on
+      # preparing only once tells its reason.
       read:
         - SQL コマンドのプリペアが始まってから
-        - 内部セッションはステートメントごとに毎回
+      reword:
+        内部セッションはステートメントごとに毎回:
+          - (プロトコルのプリペアドステートメントを持たないため)
     # The items of how MySQL is made and of how it came to be so are left to the table of support. The table of the
     # kinds shows the check of a table's definition when it runs, and the states of an SQL command on its page the states.
     008_prepare/prepare.md#プリペアと実行の分離:

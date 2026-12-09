@@ -1,4 +1,7 @@
 purpose: 1 つのステートメントを SQL パーサーで解析し、SQL コマンドをプリペアしてから実行し、その前後で暗黙のコミットと後始末をする。そのあいだ実行コンテキストを持ち続け、結果は溜めずに、できた順にデリゲートへ渡す
+# The box of the internal session on the diagram of the boundary of the storage engine opens this page.
+openedBy:
+  storage_3: ext_s2
 elements:
   server.session: |-
     受け取ったステートメントを SQL パーサーで解析し、プリペアしてから実行する。
@@ -94,6 +97,11 @@ notes:
   004_session/internal_session.md#処理の流れ:
     - エラーはどの段階のものも
     - エラーの番号、SQLSTATE、メッセージは
+    - 内部セッションはステートメントごとに毎回
+# The document of the prepare says, in its main flow, how the internal session handles each statement.
+notesFrom:
+  004_session/internal_session.md#処理の流れ:
+    - 008_prepare/prepare.md#処理の流れ
 coverage:
   finished:
     - 004_session/internal_session.md

@@ -52,8 +52,6 @@ notes:
     - ステートメントの種別の違いは
     - どの種別の SQL コマンドを作るかは
     - SQL コマンドを受け取る内部セッションは
-  prepare/command-states.md:
-    - 内部セッションはステートメントごとに毎回
   004_session/internal_session.md#SQL コマンドのプリペアと実行:
     - 内部セッションは SQL コマンドをプリペアしてから実行するだけで
   004_session/internal_session.md#SQL コマンドのプリペアと実行 2:
