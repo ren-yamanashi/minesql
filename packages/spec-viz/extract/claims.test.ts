@@ -130,10 +130,7 @@ describe("documentClaims", () => {
 
   it("reads the section of every document of the specification that has it, but for the subsections listed", () => {
     // GIVEN
-    const unreadable = [
-      "010_executor/reference/executor_spec.md#テーブルとインデックスの読み取り: a heading of level 4 is not a bullet list of claims",
-      "010_executor/reference/executor_spec.md#エラーの番号: a table is not a bullet list of claims",
-    ];
+    const unreadable: string[] = [];
     // The section of this document is inside a code block that opens at its line 145 and closes at line 276.
     const unread = ["001_protocol/reference/x_plugin_behavior.md"];
 

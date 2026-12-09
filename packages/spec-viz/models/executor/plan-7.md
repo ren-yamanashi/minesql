@@ -1,7 +1,6 @@
 ---
 from:
   - 010_executor/executor.md#実行計画の例
-  - 010_executor/executor.md#MineSQL の設計の要点
 drawing: tree
 ---
 

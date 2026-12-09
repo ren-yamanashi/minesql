@@ -1,0 +1,378 @@
+purpose: 実行計画は、イテレータのツリーで、ステートメントを実行する間だけ存在する。イテレータは、行を 1 行ずつ読む部品
+classes:
+  executor/plan.md:
+    title: 実行計画が持つもの
+    elements:
+      実行計画: server.session.executor.pl
+      イテレータ: server.session.executor.pl
+    described: {}
+flows:
+  010_executor/executor.md#結合: 結合
+  executor/zero-rows.md: ルートの形の決め方 (定数テーブルと 0 行の実行計画)
+  executor/skip-scan.md: スキップスキャン
+  executor/dynamic-range.md: 行ごとの範囲の再選択
+  executor/sort-union.md: "インデックスマージ: ソートして和"
+  executor/icp-check.md: "インデックスコンディションプッシュダウン: ストレージエンジンでの判定"
+  executor/mrr.md: Multi-Range Read
+  executor/range-scan.md: 範囲走査 (昇順)
+  executor/range-scan-desc.md: 範囲走査 (逆順)
+  executor/join-conditions.md: 条件を置く段
+  executor/order-by.md: ORDER BY の満たし方
+  executor/update-row.md: UPDATE のイテレータが 1 行を更新する手順
+breaks:
+  010_executor/executor.md#結合:
+    B: "内部表の\nアクセス方法は\n全件走査 / \nインデックスの\n走査 / \n範囲走査 / \nインデックスマージか"
+    D: "ハッシュ結合: \n内部表の行を\nハッシュ表に溜め、\nそれまでの\n結合の結果の \n1 行ごとに引く"
+sequences:
+  executor/read-row.md: "1 行の読み取り (SELECT * FROM t WHERE a = 1 AND d > 0)"
+trees:
+  executor/iterator-kinds.md:
+    title: イテレータの種類 (節点の説明は MySQL の仕様)
+    described:
+      TS:
+        - ストレージエンジンから読むイテレータは
+        - 全件走査 / インデックスの走査 / 範囲走査 / 等値検索
+      IS:
+        - ストレージエンジンから読むイテレータは
+        - 全件走査 / インデックスの走査 / 範囲走査 / 等値検索
+        - カバリングインデックスは
+      RS:
+        - ストレージエンジンから読むイテレータは
+        - 全件走査 / インデックスの走査 / 範囲走査 / 等値検索
+      REF:
+        - ストレージエンジンから読むイテレータは
+        - 全件走査 / インデックスの走査 / 範囲走査 / 等値検索
+        - 等値検索は、駆動表
+      EQ:
+        - 一意キーの等値検索は
+      CO:
+        - 定数の検索は
+      ONE:
+        - 1 行だけを返すイテレータは
+      ZERO:
+        - 0 行を返すイテレータは
+      NL:
+        - ネステッドループ結合は
+      HJ:
+        - ハッシュ結合は、内部表
+        - それまでの結合の結果 (プローブ側) の 1 行ごとに
+        - 手順は
+      FI:
+        - フィルタは条件が真
+      SO:
+        - ソートは初期化で
+      LI:
+        - LIMIT は初期化で
+  executor/index-merge.md:
+    title: インデックスマージの種類
+    described:
+      ORD:
+        - 積と和に使う範囲走査は
+      INT:
+        - "積:"
+        - 主キーの範囲走査が含まれるときは
+        - 結果は行の位置の順に並ぶ
+      UNI:
+        - "和:"
+        - 結果の行はクラスタ化インデックスから読む
+      SU:
+        - "ソートして和:"
+  executor/join-tree.md:
+    title: 3 つ以上のテーブルの結合
+  executor/plan-1.md:
+    title: "実行計画の例: SELECT * FROM t WHERE id = 5"
+    described:
+      ONE:
+        - "`SELECT * FROM t WHERE id = 5`"
+  executor/plan-2.md:
+    title: "実行計画の例: SELECT * FROM t WHERE a = 1 AND d > 0"
+    described:
+      F:
+        - "`SELECT * FROM t WHERE a = 1 AND d > 0`"
+  executor/plan-3.md:
+    title: "実行計画の例: SELECT a FROM t ORDER BY a DESC LIMIT 3"
+    described:
+      L:
+        - "`SELECT a FROM t ORDER BY a DESC LIMIT 3`"
+  executor/plan-4.md:
+    title: "実行計画の例: SELECT * FROM t1 JOIN t2 ON t1.x = t2.id"
+    described:
+      NL:
+        - "`SELECT * FROM t1 JOIN t2 ON t1.x = t2.id`"
+  executor/plan-5.md:
+    title: "実行計画の例: SELECT * FROM t1 JOIN t2 ON t1.x = t2.y WHERE t2.z = 3"
+    described:
+      HJ:
+        - "`SELECT * FROM t1 JOIN t2 ON t1.x = t2.y WHERE"
+  executor/plan-6.md:
+    title: "実行計画の例: SELECT * FROM t1 JOIN t2 ON t1.x < t2.y"
+    described:
+      F:
+        - "`SELECT * FROM t1 JOIN t2 ON t1.x < t2.y`"
+  executor/plan-7.md:
+    title: "実行計画の例: SELECT * FROM t1 JOIN t2 ON t1.x = t2.y ORDER BY t2.z LIMIT 10"
+    described:
+      L:
+        - "`SELECT * FROM t1 JOIN t2 ON t1.x = t2.y ORDER BY"
+matrices:
+  executor/scan-positions.md:
+    title: 走査ごとの位置づける所と進む向き
+    groups: {}
+    values: {}
+    marks:
+      インデックスの走査 (逆順): "インデックスの走査 (逆順):"
+scenarios:
+  executor/set-order.md: SET の代入の順
+notes:
+  executor/read-row.md:
+    - 返り値は
+  executor/zero-rows.md:
+    - 決まる場合は次の 4 つ
+    - LIMIT の行数が 0
+    - WHERE が常に偽
+    - 定数テーブルに、条件に合う行がなかった
+    - 定数テーブルを読んだ後に
+  executor/skip-scan.md:
+    - 対象の条件の形は
+    - k は 0 でもよい
+    - select list と条件のカラムが
+    - クラスタ化インデックスを引かず、インデックスのキーだけ
+  executor/dynamic-range.md:
+    - オプティマイザは、内部表に固定の
+  executor/mrr.md:
+    - 使うかはオプティマイザがコストで決める
+    - MRR のバッファの大きさの既定は
+  executor/scan-positions.md:
+    - 各イテレータは、境界の操作を
+  executor/range-scan.md:
+    - 1 点の区間
+  010_executor/executor.md#結合:
+    - 内部表のアクセス方法は
+    - 等値検索、一意キーの等値検索、定数の検索、行ごと
+  executor/join-conditions.md:
+    - キーが長くハッシュ値だけを持つ
+  executor/update-row.md:
+    - DELETE の流れ
+    - DELETE のイテレータは、条件
+    - DELETE のイテレータは、読んだ
+  executor/plan-1.md:
+    - オプティマイザが実行の前に
+  executor/order-by.md:
+    - LIMIT のイテレータは
+# The items of MySQL are told by the tree of the kinds of iterators, and those of MineSQL that say only what it does not
+# have by the table of support; the one left is laid out alone.
+compare:
+  010_executor/executor.md#実行計画とイテレータ:
+    rows:
+      - left: []
+        right:
+          - item: MRR のバッファの大きさ
+# The drawings of these sections in the order their texts write what the drawings show.
+order:
+  010_executor/executor.md#テーブルとインデックスの読み取り:
+    - executor/scan-positions.md
+    - executor/range-scan.md
+    - executor/range-scan-desc.md
+    - executor/skip-scan.md
+    - executor/dynamic-range.md
+    - executor/index-merge.md
+    - executor/sort-union.md
+    - executor/icp-check.md
+    - executor/mrr.md
+  010_executor/executor.md#結合:
+    - 010_executor/executor.md#結合
+    - executor/join-tree.md
+    - executor/join-conditions.md
+  010_executor/executor.md#UPDATE と DELETE:
+    - executor/update-row.md
+    - executor/set-order.md
+coverage:
+  sections:
+    010_executor/executor.md#実行計画とイテレータ:
+      models:
+        - executor/plan.md
+        - executor/read-row.md
+        - executor/iterator-kinds.md
+        - executor/insert.md
+      # The sequence diagram shows the reading of rows; the leaves of the tree describe the kinds; the INSERT flowchart shows the last item.
+      # The title of MineSQL's column is shown over the item laid out alone.
+      read:
+        - MySQL での仕様
+        - イテレータの読み取りは
+        - SQL コマンドの実行は、ルートのイテレータを
+        - INSERT はイテレータを使わず
+        - MineSQL 特有の仕様
+      support:
+        - 子の行を内部一時テーブルへ書く
+        - 集約 / 外部結合
+        - Batched Key Access
+      trim:
+        - MRR のバッファの大きさ
+    010_executor/executor.md#定数テーブルと 0 行の実行計画:
+      models:
+        - executor/zero-rows.md
+      read:
+        - オプティマイザは、定数テーブルを実行の前に読み
+        - エグゼキュータの実行計画は定数テーブルを含まず
+        - すべてのテーブルが定数テーブルのとき
+        - WHERE があれば
+        - FROM のない SELECT
+        - 結果が 0 行と決まったとき
+        - ストレージエンジンを一度も呼ばずに
+    010_executor/executor.md#テーブルとインデックスの読み取り:
+      models:
+        - executor/scan-positions.md
+        - executor/range-scan.md
+        - executor/range-scan-desc.md
+        - executor/index-merge.md
+        - executor/skip-scan.md
+        - executor/dynamic-range.md
+        - executor/sort-union.md
+        - executor/icp-push.md
+        - executor/icp-check.md
+        - executor/mrr.md
+      # The table of the scans shows where each scan positions and which way it goes, and the flowcharts of the range
+      # scans how each one reads its intervals.
+      read:
+        - "全件走査:"
+        - "インデックスの走査 (昇順):"
+        - "範囲走査 (昇順):"
+        - 区間の下端のキーで位置づける
+        - 下端を含む区間は
+        - 下端を含まない区間は
+        - 下端のない区間は
+        - 次のレコードへ進むたびに
+        - 上端を超えたら
+        - 上端を含まない区間では
+        - 区間を終えたレコードは
+        - "範囲走査 (逆順):"
+        - 区間の上端のキーで位置づけ
+        - 上端のない区間は
+        - レコードのキーが区間の下端を下回ったら
+        - "スキップスキャン:"
+        - 手順 @1
+        - 等値の条件の値で位置づけ
+        - 控えた値に範囲の条件の下端
+        - 控えた値より大きい最初のレコード
+        - 等値の条件の値を外れたら
+        - "行ごとの範囲の再選択:"
+        - 初期化のたびに範囲を作り直し
+        - インデックスマージ
+        - "ソートして和:"
+        - 各範囲走査をインデックスのキーだけで読み、行の位置を重複
+        - 主キーの範囲走査があり
+        - 集合の行の位置を小さい順に
+        - 最後に、主キーの範囲走査で
+        - インデックスコンディションプッシュダウン
+        - セカンダリインデックスで読むときに
+        - ストレージエンジンは、セカンダリインデックスのレコードで
+        - 偽なら、クラスタ化インデックスを引かずに
+        - 渡す条件は
+        - テーブルの条件を AND で分け
+        - 内部表がハッシュ結合のビルド側のときは
+        - 渡した部分はテーブルのフィルタから外し
+        - 条件を渡さない読み取り
+        - インデックスの逆順の読み取り
+        - クラスタ化インデックスでの読み取り
+        - 定数の検索
+        - Consistent Read では
+        - 偽なら、旧バージョン
+        - ロック読み取りでは
+        - 偽なら、ストレージエンジンはその行ロック
+        - Multi-Range Read
+        - セカンダリインデックスの範囲走査で
+        - 手順 @2
+        - 範囲走査をインデックスのキーだけで読み、行の位置を MRR
+        - バッファが一杯になるか
+        - 並べ替えた順にクラスタ化インデックスから
+      trim:
+        - 各イテレータは、境界の操作を
+    010_executor/executor.md#結合:
+      drawn:
+        - 010_executor/executor.md#結合
+      models:
+        - executor/join-tree.md
+        - executor/join-conditions.md
+        - executor/hash-join.md
+        - executor/chunk-count.md
+      # The flowcharts of the hash join and of the number of chunks, with the notes below them, are on the page of the
+      # join buffer.
+      read:
+        - 塊の数の式
+        - "`塊の数 = "
+        - "ビルド側の推定行数:"
+        - "ハッシュ表の行数:"
+        - "0.9:"
+        - 例
+        - "仮定: ビルド側の推定行数"
+        - 計算
+        - 残りの行数 =
+        - 1 つの塊の行数 =
+        - 切り上げ (90,000 / 9,000)
+        - テーブルが 3 つ以上のときは
+        - 実行計画は、左の子が深くなる
+        - 条件を置く段
+        - オプティマイザは WHERE を AND で分け
+        - 定数と定数テーブルのカラムだけを参照する部分は
+        - その部分が偽なら
+        - ネステッドループ結合では、内部表の段の条件を
+        - ハッシュ結合では、内部表の段の条件を
+        - "内部表のカラムだけを参照する部分:"
+        - "先に読むテーブルのカラムも参照する部分 (結合条件):"
+        - ハッシュ結合は、結合条件を
+        - "次の形の等価の結合条件:"
+        - 一方の辺がビルド側のカラムだけを参照し
+        - "それ以外: ハッシュ結合の直後に"
+        - ハッシュ結合の手順
+        - ビルド側の行を読み
+        - ビルド側を読み終えたら
+        - 一致した行ごとに
+        - 等価の結合条件がないとき
+        - 結合バッファが 1 で一杯になったときは
+        - 残りのビルド側の行を
+        - 2 で読むプローブ側の行は
+        - プローブ側を読み終えたら、塊の組ごとに
+        - 1 つの塊のビルド側の行が
+        - ハッシュ表を入れ替えるたびに
+        - 文に LIMIT があり、並べ替えがないときは
+        - 結合バッファが一杯になったら
+        - プローブ側を読み終えたら、ハッシュ表を空にして
+        - 出力の順序
+        - 一時ファイルへ書き出さなかったときは
+        - 書き出したときは
+    010_executor/executor.md#UPDATE と DELETE:
+      drawn:
+        - 010_executor/executor.md#UPDATE と DELETE
+      models:
+        - executor/update-row.md
+        - executor/set-order.md
+      # The UPDATE flowchart, with the notes below it, is on the page of the temporary file of the positions of rows.
+      read:
+        - UPDATE の流れ
+        - UPDATE のイテレータは
+        - 変わったカラムがあるときだけ
+        - "`SET` の代入は左から順に"
+        - 後の代入の式は
+        - "例: `a` が 1 の行で"
+        - 走査中のインデックスのカラムを更新するときに
+        - DELETE は走査に使うインデックス
+        - ストレージエンジンの削除は
+    010_executor/executor.md#実行計画の例:
+      models:
+        - executor/plan-1.md
+        - executor/plan-2.md
+        - executor/plan-3.md
+        - executor/plan-4.md
+        - executor/plan-5.md
+        - executor/plan-6.md
+        - executor/plan-7.md
+      # Each tree of the trees of the examples draws one of these.
+      read:
+        - オプティマイザが括弧の中のアクセス方法を
+        - 1 行だけを返す
+        - フィルタ (d > 0)
+        - LIMIT (3 行)
+        - ネステッドループ結合
+        - "ハッシュ結合 (ハッシュ表のキー: t2.y、引くキー: t1.x)"
+        - フィルタ (t1.x < t2.y)
+        - LIMIT (10 行)

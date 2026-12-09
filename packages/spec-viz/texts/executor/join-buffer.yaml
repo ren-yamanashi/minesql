@@ -1,0 +1,43 @@
+purpose: 結合バッファは、ハッシュ結合が内部表の行とハッシュ表を置くメモリで、結合を実行する間だけ存在する
+classes:
+  executor/join-buffer.md:
+    title: 結合バッファが持つもの
+    elements:
+      結合バッファ: server.session.executor.jb
+    described: {}
+flows:
+  executor/hash-join.md: ハッシュ結合の手順
+  executor/chunk-count.md: 塊の数の式
+notes:
+  executor/hash-join.md:
+    - 塊の数の上限は 128
+    - 等価の結合条件がないとき
+    - 1 つの塊のビルド側の行が
+    - ハッシュ表を入れ替えるたびに
+  executor/chunk-count.md:
+    - "ビルド側の推定行数:"
+    - "ハッシュ表の行数:"
+    - "0.9:"
+    - 例
+    - "仮定: ビルド側の推定行数"
+    - 計算
+    - 残りの行数 =
+    - 1 つの塊の行数 =
+    - 切り上げ (90,000 / 9,000)
+compare:
+  010_executor/executor.md#結合バッファ: {}
+coverage:
+  sections:
+    010_executor/executor.md#結合バッファ:
+      models:
+        - executor/join-buffer.md
+        - executor/hash-join.md
+      # The flowchart of the hash join shows these items.
+      read:
+        - ハッシュ結合は、内部表 (ビルド側) の行を結合バッファ
+        - ハッシュ表のキーは
+        - それまでの結合の結果 (プローブ側) の各行で
+        - 結合バッファに内部表の行が溜まりきらない
+        - 行を入れる塊は
+      trim:
+        - 結合バッファの大きさ (MySQL の

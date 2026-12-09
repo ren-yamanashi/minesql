@@ -2,8 +2,6 @@
 from:
   - 010_executor/executor.md#構成要素
   - 010_executor/executor.md#実行計画とイテレータ
-  - 010_executor/executor.md#担わないこと
-  - 010_executor/executor.md#MineSQL の設計の要点
 drawing: tree
 ---
 
@@ -35,11 +33,4 @@ flowchart TD
     R6 --> LI["LIMIT"]
     WR --> UP["UPDATE"]
     WR --> DE["DELETE"]
-    IT -.-> NO["MineSQL は持たない"]
-    NO -.-> N1["子の行を内部一時テーブルへ書く"]
-    NO -.-> N2["集約"]
-    NO -.-> N3["外部結合"]
-    NO -.-> N4["サブクエリ"]
-    NO -.-> N5["ウィンドウ関数"]
-    NO -.-> N6["Batched Key Access"]
 ```
