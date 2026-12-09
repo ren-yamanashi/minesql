@@ -6,10 +6,13 @@ purpose: executor.md の論理モデルに対する、MySQL のソースとの�
 tables:
   イテレータの名前の対応:
     - 010_executor/reference/executor_spec.md#イテレータの名前の対応
-  エラーの番号:
-    - 010_executor/reference/executor_spec.md#エラーの番号
+# A section of claims can have neither `####` headings nor a table, so these two are shown as written.
+prose:
+  - 010_executor/reference/executor_spec.md#テーブルとインデックスの読み取り
+  - 010_executor/reference/executor_spec.md#エラーの番号
 coverage:
-  finished: []
+  finished:
+    - 010_executor/reference/executor_spec.md
   sections:
     010_executor/reference/executor_spec.md#イテレータの名前の対応:
       drawn: [010_executor/reference/executor_spec.md#イテレータの名前の対応]
@@ -29,9 +32,8 @@ coverage:
       claims: true
     010_executor/reference/executor_spec.md#定数テーブルと 0 行の実行計画:
       claims: true
-    # This section has `####` headings, which a section of claims cannot have.
     010_executor/reference/executor_spec.md#テーブルとインデックスの読み取り:
-      later: true
+      drawn: [010_executor/reference/executor_spec.md#テーブルとインデックスの読み取り]
     010_executor/reference/executor_spec.md#結合:
       claims: true
     010_executor/reference/executor_spec.md#ORDER BY と LIMIT:
@@ -40,9 +42,5 @@ coverage:
       claims: true
     010_executor/reference/executor_spec.md#UPDATE の SET:
       claims: true
-    # A section of claims cannot have a table, so the table is shown as written and the two claims above it wait.
     010_executor/reference/executor_spec.md#エラーの番号:
       drawn: [010_executor/reference/executor_spec.md#エラーの番号]
-      later:
-        - 番号は `share/messages_to_clients.txt`
-        - SQLSTATE を書いていないエラーは HY000
