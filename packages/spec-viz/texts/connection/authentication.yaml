@@ -311,5 +311,3 @@ coverage:
     002_connection/authentication.md#MineSQL での対応範囲:
       drawn:
         - 002_connection/authentication.md#MineSQL での対応範囲
-    002_connection/authentication.md#参考資料:
-      references: true

@@ -709,5 +709,3 @@ coverage:
     011_storage/004_btree/btree.md#MineSQL の設計の要点:
       models:
         - storage/btree/record-layout.md
-    011_storage/004_btree/btree.md#参考資料:
-      references: true

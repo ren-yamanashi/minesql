@@ -22,8 +22,15 @@ export interface CoverageSection {
 }
 
 /**
+ * The titles of the sections the site does not show: the lists of the sources the specification cites, which a reader
+ * of MineSQL's specification does not need.
+ */
+export const unshownSectionTitles: ReadonlySet<string> = new Set(["参考資料"]);
+
+/**
  * The `##` and `###` sections of a document that have text of their own, and the ids of those that are headings only
- * (a `##` whose text is all in its `###` subsections). The title (`#`) and the text above the first `##` are not sections.
+ * (a `##` whose text is all in its `###` subsections). The title (`#`), the text above the first `##` and the sections
+ * headed by a title of `unshownSectionTitles` (with their `####` subsections) are not sections.
  */
 export function coverageSections(
   markdown: string,
@@ -37,6 +44,7 @@ export function coverageSections(
   const owner = new Map<string, string>();
   all.forEach((section, index) => {
     if (section.depth === 2 || section.depth === 3) {
+      if (unshownSectionTitles.has(section.title)) return;
       const line = lines[index] ?? 0;
       shown.set(section.id, { id: section.id, document, title: section.title, depth: section.depth, line, nodes: [] });
       owner.set(section.id, section.id);

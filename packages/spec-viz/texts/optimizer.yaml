@@ -988,5 +988,3 @@ coverage:
       by:
         - 009_optimizer/optimizer.md#ORDER BY と LIMIT
       # The notes of the flowchart of ORDER BY show the items and the decision the first one pairs with.
-    009_optimizer/optimizer.md#参考資料:
-      references: true

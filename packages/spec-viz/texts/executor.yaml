@@ -727,5 +727,3 @@ coverage:
         - UPDATE の 2 経路の判定は
       support:
         - MySQL は ORDER BY の有無と
-    010_executor/executor.md#参考資料:
-      references: true

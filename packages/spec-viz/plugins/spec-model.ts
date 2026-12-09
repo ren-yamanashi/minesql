@@ -100,7 +100,7 @@ export async function writeModel(): Promise<SitePage[]> {
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
   const withParts = (page: SitePage): SitePage => {
     const groups = layouts.get(pageTexts(page)) ?? [];
-    const { flows = [], classes = [], references = [], claims = [], chooser } = parts.get(pageTexts(page)) ?? {};
+    const { flows = [], classes = [], claims = [], chooser } = parts.get(pageTexts(page)) ?? {};
     if (page.relation && texts[pageTexts(page)]?.purpose !== undefined) {
       throw new Error(`${pageTexts(page)} purpose: the purpose of a relation's page is in texts/relations/`);
     }
@@ -110,7 +110,6 @@ export async function writeModel(): Promise<SitePage[]> {
       ...(page.path === "/" ? { drawnTables: [moduleTableId] } : {}),
       ...(groups.length > 0 ? { layouts: groups } : {}),
       ...(classes.length > 0 ? { classes } : {}),
-      ...(references.length > 0 ? { references } : {}),
       ...(claims.length > 0 ? { claims } : {}),
       ...(chooser ? { chooser } : {}),
     };

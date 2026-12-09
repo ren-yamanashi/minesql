@@ -305,5 +305,3 @@ coverage:
         - 008_prepare/prepare.md#MineSQL での対応範囲
       read:
         - 要件 のうち
-    008_prepare/prepare.md#参考資料:
-      references: true

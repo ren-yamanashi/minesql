@@ -336,5 +336,3 @@ coverage:
         - MineSQL が持つのは前者の 5 つだけ
         - 暗黙のコミットをするかどうかは
         - "`KILL` は対象の内部セッションを"
-    004_session/internal_session.md#参考資料:
-      references: true

@@ -17,56 +17,25 @@ const markdown = [
   "## 上限",
   "",
   "- 接続数の上限: 受け付けない",
-  "",
-  "## 参考資料",
-  "",
-  "- [A](https://example.com)",
 ].join("\n");
 const documents: DocumentLines[] = [
-  { document: "m/a.md", title: "題", offset: 5, sections: coverageSections(markdown, "m/a.md").sections },
+  { document: "m/a.md", offset: 5, sections: coverageSections(markdown, "m/a.md").sections },
 ];
 const texts: PageTexts = {
   elements: {},
   relations: {},
   choices: { "m/a.md#切り替え": { title: "", inputs: ["状態"] } },
   intervals: { "m/a.md#上限": { title: "上限", stages: ["受付"], spans: { 接続数の上限: [{ at: "受付" }] } } },
-  coverage: { finished: ["m/a.md"], sections: {} },
 };
 
 describe("moduleDrawings", () => {
-  it("draws the tables and the interval diagrams the texts name, and the references of the finished documents", () => {
+  it("draws the tables and the interval diagrams the texts name", () => {
     // WHEN
     const result = moduleDrawings(texts, documents, "m");
 
     // THEN
     expect(result.choices.map(({ id, at }) => [id, at])).toEqual([["m/a.md#切り替え", 10]]);
     expect(result.intervals.map(({ id, at }) => [id, at])).toEqual([["m/a.md#上限", 14]]);
-    expect(result.references.map(({ id, document }) => [id, document])).toEqual([["m/a.md#参考資料", "題"]]);
-  });
-
-  it("draws no references of a document not finished", () => {
-    // GIVEN
-    const notFinished: PageTexts = { ...texts, coverage: { finished: [], sections: {} } };
-
-    // WHEN
-    const result = moduleDrawings(notFinished, documents, "m");
-
-    // THEN
-    expect(result.references).toEqual([]);
-  });
-
-  it("draws the references of a document not finished when its coverage names them with references: true", () => {
-    // GIVEN
-    const listed: PageTexts = {
-      ...texts,
-      coverage: { finished: [], sections: { "m/a.md#参考資料": { references: true } } },
-    };
-
-    // WHEN
-    const result = moduleDrawings(listed, documents, "m");
-
-    // THEN
-    expect(result.references.map(({ id }) => id)).toEqual(["m/a.md#参考資料"]);
   });
 
   it("draws the module's models of links under their titles, and throws for one without a title", () => {
@@ -118,7 +87,7 @@ describe("moduleDrawings", () => {
       relations: {},
       choices: { "m/a.md#切り替え": { title: "", inputs: ["状態"], intro } },
     });
-    const docs = [{ document: "m/a.md", title: "題", offset: 0, sections }];
+    const docs = [{ document: "m/a.md", offset: 0, sections }];
 
     // WHEN
     const result = moduleDrawings(own("次の設定は"), docs, "m").choices.map((table) => table.intro);
@@ -130,25 +99,21 @@ describe("moduleDrawings", () => {
     );
   });
 
-  it("throws listing a table and a section the documents do not have, and references of a finished document that are not links", () => {
+  it("throws listing a table and a section the documents do not have", () => {
     // GIVEN
     const wrong: PageTexts = {
       elements: {},
       relations: {},
       choices: { "m/a.md#ない": { title: "", inputs: ["状態"] } },
       intervals: { "m/a.md#ない": { title: "", stages: [], spans: {} } },
-      coverage: { finished: ["m/b.md"], sections: {} },
     };
-    const notLinks = coverageSections("# 題\n\n## 参考資料\n\n- A\n", "m/b.md").sections;
-    const docs = [...documents, { document: "m/b.md", title: "題", offset: 0, sections: notLinks }];
 
     // WHEN
     // THEN
-    expect(() => moduleDrawings(wrong, docs, "m")).toThrow(
+    expect(() => moduleDrawings(wrong, documents, "m")).toThrow(
       [
         "m choices m/a.md#ない: not a table of the page's documents",
         "m intervals m/a.md#ない: not a section of the page's documents",
-        "m references m/b.md#参考資料: item 1 is not a link",
       ].join("\n"),
     );
   });
@@ -181,7 +146,7 @@ describe("withDrawings", () => {
     // WHEN
     const result = withDrawings(
       [{ part: "部品", flows: [] }, group],
-      { choices: [], intervals: [], links: [], ranges: [], references: [], trees: [tree] },
+      { choices: [], intervals: [], links: [], ranges: [], trees: [tree] },
       {},
     );
 
@@ -197,11 +162,7 @@ describe("withDrawings", () => {
     const ranges = { id: "m/r.md", title: "区間", at: 3, from: ["d.md#s"], axis: "値", length: 4, rows: [] };
 
     // WHEN
-    const result = withDrawings(
-      [{ flows: [] }],
-      { choices: [], intervals: [], links: [], ranges: [ranges], references: [] },
-      {},
-    );
+    const result = withDrawings([{ flows: [] }], { choices: [], intervals: [], links: [], ranges: [ranges] }, {});
 
     // THEN
     expect(result).toEqual([{ flows: [], ranges: [ranges] }]);
@@ -214,7 +175,7 @@ describe("withDrawings", () => {
     // WHEN
     const result = withDrawings(
       [{ flows: [] }],
-      { choices: [], intervals: [], links: [], ranges: [], timelines: [timeline], references: [] },
+      { choices: [], intervals: [], links: [], ranges: [], timelines: [timeline] },
       {},
     );
 
@@ -226,7 +187,7 @@ describe("withDrawings", () => {
 describe("withDrawings with the detail drawings", () => {
   it("adds the detail drawings there are to the group of the module, leaving out the empty lists", () => {
     // GIVEN
-    const drawings = { choices: [], intervals: [], links: [], ranges: [], references: [] };
+    const drawings = { choices: [], intervals: [], links: [], ranges: [] };
     const formula: PageFormula = {
       id: "m/a.md#流れ (formula)",
       title: "式",

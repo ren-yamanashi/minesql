@@ -357,5 +357,3 @@ coverage:
     011_storage/001_boundary/storage_boundary.md#MineSQL の設計の要点:
       drawn:
         - 011_storage/001_boundary/storage_boundary.md#MineSQL の設計の要点
-    011_storage/001_boundary/storage_boundary.md#参考資料:
-      references: true

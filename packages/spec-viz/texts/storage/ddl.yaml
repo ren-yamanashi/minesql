@@ -459,5 +459,3 @@ coverage:
     011_storage/009_ddl/ddl.md#MineSQL の設計の要点:
       drawn:
         - 011_storage/009_ddl/ddl.md#MineSQL の設計の要点
-    011_storage/009_ddl/ddl.md#参考資料:
-      references: true

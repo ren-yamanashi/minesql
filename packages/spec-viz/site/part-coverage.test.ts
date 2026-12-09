@@ -30,7 +30,6 @@ const page: PageDrawings = {
     ["m/a.md#ほか", "table"],
   ]),
   models: new Map(),
-  references: new Set(),
   texts: new Map([["b: y", "notes"]]),
 };
 

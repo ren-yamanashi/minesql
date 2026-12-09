@@ -17,7 +17,6 @@ import { OpenOnPageContext, requestTable } from "./layout/table-pages.ts";
 import { PageHead } from "./page-head.tsx";
 import { PageText } from "./page-text.tsx";
 import { ReferencePages } from "./references/reference-pages.tsx";
-import { References } from "./references/references.tsx";
 import { RelationPage } from "./relation/relation-page.tsx";
 import { SchemeButton } from "./scheme/scheme-button.tsx";
 import { Sidebar, sidebarId } from "./sidebar.tsx";
@@ -162,7 +161,6 @@ export function App() {
             <Claims key={`${page.path} claims`} lists={page.claims} path={page.path} navigate={navigate} />
           )}
           {page.referenceLinks && <ReferencePages links={page.referenceLinks} navigate={navigate} />}
-          {page.references && <References lists={page.references} />}
           {page.support && (
             <SupportTables key={`${page.path} support`} support={page.support} path={page.path} navigate={navigate} />
           )}

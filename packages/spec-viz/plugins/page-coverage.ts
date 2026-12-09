@@ -1,5 +1,5 @@
 import type { PageTexts } from "../c4/texts.ts";
-import { sectionItems, type SpecSections } from "../extract/coverage-sections.ts";
+import type { SpecSections } from "../extract/coverage-sections.ts";
 import type { ModelDiagram } from "../extract/models.ts";
 import type { PageCompare } from "../site/compare.ts";
 import { noteTexts, type PageFlowGroup } from "../site/flows.ts";
@@ -81,8 +81,8 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
  * texts name), each with the way it is shown: the notes below its drawings, the items above its tables and its bands,
  * the limits of its interval diagrams, the labels of the lines of its drawings of links, the descriptions of the nodes
  * of its trees, the items of its matrices' marks and its formulas, the items of the sections laid side by side, its
- * references, its claims with their sources, the descriptions of the classes of its class diagrams and the items those
- * diagrams show (see site/models.ts), and the texts of its relation.
+ * claims with their sources, the descriptions of the classes of its class diagrams and the items those diagrams show
+ * (see site/models.ts), and the texts of its relation.
  */
 function shownTexts(
   page: SitePage,
@@ -113,7 +113,6 @@ function shownTexts(
     ["formulas", each((group) => (group.formulas ?? []).map((formula) => formula.item))],
     ["compare", each((group) => (group.compares ?? []).flatMap((compare) => compare.texts))],
     ["compare", (page.chooser?.options ?? []).flatMap((option) => option.compare.texts)],
-    ["references", (page.references ?? []).flatMap((list) => sectionItems(list.nodes))],
     ["claims", (page.claims ?? []).flatMap((list) => list.texts)],
     [
       "class descriptions",
@@ -145,7 +144,6 @@ export function pageDrawings(
   return {
     drawn,
     models: new Map(models.filter((model) => drawn.has(model.id)).map((model) => [model.id, model.from])),
-    references: new Set((page.references ?? []).map((list) => list.id)),
     claims: new Set(
       (page.claims ?? []).flatMap((list) => [
         ...(list.intro.length > 0 ? [list.id] : []),

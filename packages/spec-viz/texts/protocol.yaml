@@ -157,5 +157,3 @@ coverage:
     001_protocol/x_protocol.md#汎用データ型:
       drawn:
         - 001_protocol/x_protocol.md#汎用データ型
-    001_protocol/x_protocol.md#参考資料:
-      references: true

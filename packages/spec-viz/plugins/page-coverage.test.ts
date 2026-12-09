@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { PageTexts } from "../c4/texts.ts";
 import { coverageSections, type SpecSections } from "../extract/coverage-sections.ts";
-import { parseMarkdown } from "../extract/markdown.ts";
 import type { SitePage } from "../site/pages.ts";
 import { pageCoverageErrors, pageDrawings } from "./page-coverage.ts";
 
@@ -62,7 +61,6 @@ const page: SitePage = {
       classes: [{ name: "サーバー", tone: { kind: "accent" }, description: ["接続を受け入れる"] }],
     },
   ],
-  references: [{ id: "m/a.md#参考資料", document: "題", nodes: parseMarkdown("- [A](https://a)").children }],
 };
 const model = { module: "m", kind: "sequenceDiagram" as const, source: "" };
 const spec: SpecSections = new Map([["m/a.md", coverageSections("## サーバー\n\n- 接続を受け入れる\n", "m/a.md")]]);
@@ -73,7 +71,7 @@ const texts: PageTexts = {
 };
 
 describe("pageDrawings", () => {
-  it("collects the drawings with their kinds, the models, the references and the texts the page shows", () => {
+  it("collects the drawings with their kinds, the models and the texts the page shows", () => {
     // WHEN
     const result = pageDrawings(
       page,
@@ -116,14 +114,12 @@ describe("pageDrawings", () => {
       ["m/p.md", ["m/a.md#入れ子"]],
       ["m/g.md", ["m/a.md#入口"]],
     ]);
-    expect([...result.references]).toEqual(["m/a.md#参考資料"]);
     expect([...result.texts]).toEqual([
       ["補足", "notes"],
       ["次の設定は", "choices intro"],
       ["接続数の上限: 受け付けない", "intervals"],
       ["ラベル", "links"],
       ["カラム参照は型を得る", "trees"],
-      ["A", "references"],
       ["接続を受け入れる", "class descriptions"],
     ]);
   });

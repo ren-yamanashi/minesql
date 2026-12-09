@@ -561,5 +561,3 @@ coverage:
     011_storage/007_lock/lock.md#MineSQL の設計の要点:
       models:
         - storage/lock/settings.md
-    011_storage/007_lock/lock.md#参考資料:
-      references: true

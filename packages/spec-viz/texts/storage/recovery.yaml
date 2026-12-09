@@ -397,5 +397,3 @@ coverage:
     011_storage/010_recovery/recovery.md#MineSQL の設計の要点:
       drawn:
         - 011_storage/010_recovery/recovery.md#MineSQL の設計の要点
-    011_storage/010_recovery/recovery.md#参考資料:
-      references: true

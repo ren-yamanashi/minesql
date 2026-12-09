@@ -249,5 +249,3 @@ coverage:
         - 002_connection/connection_handler.md#タイムアウトと上限の種類
       read:
         - コネクションハンドラーは以下を守る
-    002_connection/connection_handler.md#参考資料:
-      references: true

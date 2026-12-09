@@ -500,5 +500,3 @@ coverage:
     011_storage/003_buffer/buffer_pool.md#MineSQL の設計の要点:
       models:
         - storage/buffer/out-of-scope.md
-    011_storage/003_buffer/buffer_pool.md#参考資料:
-      references: true

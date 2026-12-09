@@ -86,5 +86,3 @@ coverage:
       models:
         - protocol/sequence-end.md
         - protocol/terminal-messages.md
-    001_protocol/communication_flow.md#参考資料:
-      references: true

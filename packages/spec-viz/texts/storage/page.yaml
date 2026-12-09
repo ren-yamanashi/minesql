@@ -629,5 +629,3 @@ coverage:
     011_storage/002_page/tablespace_page.md#MineSQL の設計の要点:
       drawn:
         - 011_storage/002_page/tablespace_page.md#MineSQL の設計の要点
-    011_storage/002_page/tablespace_page.md#参考資料:
-      references: true

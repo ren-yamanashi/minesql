@@ -640,5 +640,3 @@ coverage:
       # The title of the table says what it lists.
       read:
         - 要件 のうち、MineSQL が満たすもの
-    006_dictionary/data_dictionary.md#参考資料:
-      references: true

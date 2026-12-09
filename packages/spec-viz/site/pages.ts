@@ -8,7 +8,6 @@ import type { PageChooser } from "./compare.ts";
 import { type MainFlow, type PageFlowGroup, takeMainFlow } from "./flows.ts";
 import type { LayoutGroup } from "./layouts.ts";
 import type { PageClassDiagram } from "./models.ts";
-import type { PageReferences } from "./references.ts";
 import type { RelationShown } from "./relation-split.ts";
 import type { RelationContent } from "./relations.ts";
 import type { PageSupport } from "./support.ts";
@@ -38,8 +37,6 @@ export interface SitePage {
   relationShown?: RelationShown;
   /** The class diagrams of models/, each drawn below the diagram of the parts it follows. */
   classes?: PageClassDiagram[];
-  /** The lists of references of the page's documents, drawn at the end of the page. */
-  references?: PageReferences[];
   /** The claims of the logical model with their sources, drawn after the page's drawings. */
   claims?: PageClaims[];
   /** A child page's texts (`<module>/<name>`), when they are not the texts of `viewId`. */

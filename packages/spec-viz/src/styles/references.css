@@ -1,36 +1,4 @@
-/* The lists of references of the page's documents, at the end of the page (src/references/references.tsx). */
-.references {
-  max-width: 56rem;
-  margin-top: 2rem;
-  font-size: 0.875rem;
-  line-height: 1.7;
-}
-
-.references ul {
-  margin: 0.5rem 0 0;
-  padding-left: 1.25rem;
-}
-
-.references li > p {
-  margin: 0.25rem 0 0;
-}
-
-.references li li {
-  color: var(--text-secondary);
-  font-size: 0.8125rem;
-}
-
-.references a {
-  color: var(--text);
-}
-
-.references-document {
-  margin: 1rem 0 0;
-  font-size: 0.9375rem;
-  font-weight: 650;
-}
-
-/* The links to the child pages of reference documents, before the lists of references (src/references/reference-pages.tsx). */
+/* The links to the child pages of reference documents (src/references/reference-pages.tsx). */
 .reference-pages {
   max-width: 56rem;
   margin-top: 2rem;
