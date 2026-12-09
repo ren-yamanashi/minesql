@@ -1,6 +1,9 @@
 # The page of the part サーバーから見た境界 under the storage engine's page. The elements this file does not give are
 # drawn with the texts of texts/storage.yaml.
 purpose: サーバーがストレージエンジンを使うときに見えるのは、開いたテーブル、トランザクション、統計、DDL ログ、AUTO_INCREMENT のカウンタの構成要素だけで、ストレージエンジンの中の部品 (ページ、バッファプール、B+Tree、ログ) は見えない
+# The box of the open table on the diagram of the optimizer opens this page.
+openedBy:
+  optimizer: server.engine.ot
 elements:
   server.engine.bd.t: 開いているテーブルの内部形式と、走査の現在位置を持つ (テーブルを開いた内部セッションごとに 1 つ)
   server.engine.bd.x: 内部セッションごとに 1 つ

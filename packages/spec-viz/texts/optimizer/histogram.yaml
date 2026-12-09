@@ -88,7 +88,6 @@ compare:
       - left:
           - item: 文字列の値は先頭の 42 文字だけを持ち
           - item: 次のカラムには、ヒストグラムを作らない
-          - item: テーブルを開くと、開いたテーブルは
         right:
           - item: NULL を持たないので
           - item: minesql スキーマのテーブルのカラムには
@@ -130,6 +129,9 @@ coverage:
       read:
         - MySQL での仕様
         - MineSQL 特有の仕様
+        # The notes below the sequence diagram of an open table getting the histograms on the page of the prepare.
+        - テーブルを開くと、開いたテーブルは
+        - 閉じるまで同じ組を読み
         - プリペアは、テーブルを開くたびに
         - プリペアは、取得したヒストグラムの写しを
         - 取得の間は、カラムの統計の共有のメタデータロックを持つ
