@@ -23,7 +23,7 @@ const markdown = [
 ].join("\n");
 const read = coverageSections(markdown, "m/a.md");
 const spec: SpecSections = new Map([["m/a.md", read]]);
-const documents: DocumentLines[] = [{ document: "m/a.md", title: "題", offset: 10, sections: read.sections }];
+const documents: DocumentLines[] = [{ document: "m/a.md", offset: 10, sections: read.sections }];
 const views = [{ id: "m", title: "M", direction: "TB", tag: "", include: [{ fqn: "s.a" }] }] as C4View[];
 const texts = (own: Partial<PageTexts>): PageTexts => ({ elements: {}, relations: {}, ...own });
 const sources = (own: Partial<PageTexts>) => ({

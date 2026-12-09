@@ -27,7 +27,6 @@ const section = (title: string, markdown: string, line: number): CoverageSection
 const sections: DocumentLines[] = [
   {
     document: "p/a.md",
-    title: "文書",
     offset: 5,
     sections: [
       section("入口", "- `sql_statement` は `simple_statement` と `;` と `END_OF_INPUT` を持つ", 5),

@@ -114,12 +114,12 @@ export function groupWithDisplay(group: PageFlowGroup, display: TextDisplay): Pa
 
 /**
  * The page with the texts of the specification it shows written as the page writes them (see TextDisplay): in its
- * groups of drawings (see groupWithDisplay), the descriptions of the classes of its class diagrams, its references, its
- * claims, the sections laid out under its diagram, and the parts of its relation (see display-blocks.ts).
+ * groups of drawings (see groupWithDisplay), the descriptions of the classes of its class diagrams, its claims, the
+ * sections laid out under its diagram, and the parts of its relation (see display-blocks.ts).
  */
 export function withDisplayTexts(page: SitePage, display: TextDisplay): SitePage {
   const show = (text: string) => shownText(display, text);
-  const { flows, mainFlow, classes, references, claims, chooser, relation, relationShown } = page;
+  const { flows, mainFlow, classes, claims, chooser, relation, relationShown } = page;
   return {
     ...page,
     ...(flows && { flows: flows.map((group) => groupWithDisplay(group, display)) }),
@@ -129,9 +129,6 @@ export function withDisplayTexts(page: SitePage, display: TextDisplay): SitePage
         ...diagram,
         classes: diagram.classes.map((own) => ({ ...own, description: own.description.map(show) })),
       })),
-    }),
-    ...(references && {
-      references: references.map((list) => ({ ...list, nodes: displayNodes(list.nodes, display) })),
     }),
     ...(claims && { claims: claims.map((list) => claimsWithDisplay(list, display)) }),
     ...(chooser && {

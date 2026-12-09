@@ -6,7 +6,7 @@ import { moduleBands } from "./page-bands.ts";
 
 const markdown = ["# 題", "", "## 前", "", "- 前の節", "", "## 帯の節", "", "- 値は `ab`"].join("\n");
 const documents: DocumentLines[] = [
-  { document: "m/a.md", title: "題", offset: 100, sections: coverageSections(markdown, "m/a.md").sections },
+  { document: "m/a.md", offset: 100, sections: coverageSections(markdown, "m/a.md").sections },
 ];
 const modelOf = (from: string, band: string[]) =>
   parseModel(["---", "from:", `  - ${from}`, "---", "", "```yaml", "band:", ...band, "```"].join("\n"), "m/x.md");

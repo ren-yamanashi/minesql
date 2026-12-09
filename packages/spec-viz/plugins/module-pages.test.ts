@@ -75,23 +75,24 @@ describe("assertCoverage", () => {
 
   it("throws for a part of support the page shows as written, and for support on a page whose module has no table of support", () => {
     // GIVEN
-    const spec = new Map([["m/a.md", coverageSections("## 参考資料\n\n- [c](https://c.example)\n", "m/a.md")]]);
+    const id = "m/a.md#論理モデルの主張とソースの対応";
+    const spec = new Map([["m/a.md", coverageSections("## 論理モデルの主張とソースの対応\n\nc\n", "m/a.md")]]);
     const nodes = spec.get("m/a.md")?.sections[0]?.nodes ?? [];
     const page: SitePage = {
       path: "/m",
       viewId: "m",
       title: "M",
-      references: [{ id: "m/a.md#参考資料", document: "A", nodes }],
+      claims: [{ id, title: "", intro: nodes, groups: [], texts: ["c"] }],
     };
-    const coverage = { finished: [], sections: { "m/a.md#参考資料": { references: true as const, support: ["c"] } } };
+    const coverage = { finished: [], sections: { [id]: { claims: true as const, support: ["c"] } } };
     const texts = { m: { elements: {}, relations: {}, coverage } };
 
     // WHEN
     // THEN
     expect(() => assertCoverage([page], texts, [], spec, () => false)).toThrow(
       [
-        "m coverage m/a.md#参考資料 support: c is shown by references",
-        "m coverage m/a.md#参考資料 support: the page's module has no table of support",
+        `m coverage ${id} support: c is shown by claims`,
+        `m coverage ${id} support: the page's module has no table of support`,
       ].join("\n"),
     );
   });

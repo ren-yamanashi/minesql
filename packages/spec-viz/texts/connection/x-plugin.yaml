@@ -134,5 +134,3 @@ coverage:
       # The title of the table says what it lists.
       read:
         - 上の要件のうち
-    002_connection/x_plugin.md#参考資料:
-      references: true

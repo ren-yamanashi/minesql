@@ -4,7 +4,7 @@
 # screen reader reads in place of what is drawn: what the playback shows at a step, the names of the drawings, and the
 # elements and lines of the diagrams and the flowcharts. Last, the tables the reader picks a row of, the tables whose
 # rows the reader keeps by words, the classes of the
-# class diagrams, the interval diagrams, the drawings of links, the list of references and of the pages of the
+# class diagrams, the interval diagrams, the drawings of links, the list of the pages of the
 # reference documents, the claims of the logical model with their sources and their filter, the scenarios played
 # step by step, the band diagrams of models/, the elements the reader chooses to see their sections side by side, the
 # matrices, and the tables of support of MySQL's features, whose rows the reader opens. `{name}` is replaced with a
@@ -182,7 +182,6 @@ joins:
   show: Show
   showName: Show {item}
 references:
-  heading: References
   pages: Reference material for the implementation
 claims:
   hint: Each claim links to the lines of the MySQL source that implement it. Type words to show only the claims that contain all of them.

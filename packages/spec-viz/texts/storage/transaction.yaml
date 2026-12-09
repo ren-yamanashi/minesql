@@ -354,5 +354,3 @@ coverage:
     011_storage/008_transaction/transaction.md#MineSQL の設計の要点:
       models:
         - storage/transaction/state-kinds.md
-    011_storage/008_transaction/transaction.md#参考資料:
-      references: true

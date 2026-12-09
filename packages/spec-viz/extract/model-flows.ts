@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type CoverageSection, coverageSections } from "./coverage-sections.ts";
 import { parseDrawnFlowchart } from "./flowchart.ts";
-import { documentTitle } from "./markdown.ts";
 import type { ModelDiagram } from "./models.ts";
 import type { FlowGroup } from "./process-flows.ts";
 import { partStarting } from "./part-lines.ts";
@@ -118,8 +117,6 @@ export function modelLine(
  */
 export interface DocumentLines {
   document: string;
-  /** The title (`#`) of the document. */
-  title: string;
   offset: number;
   sections: CoverageSection[];
   part?: string;
@@ -131,9 +128,8 @@ export function documentLines(specRoot: string, groups: DocumentGroup[]): Docume
     let offset = 0;
     return documents.map((document) => {
       const markdown = readFileSync(join(specRoot, document), "utf8");
-      const title = documentTitle(markdown) ?? document;
       const sections = coverageSections(markdown, document).sections;
-      const read = { document, title, offset, sections, ...(part === undefined ? {} : { part }) };
+      const read = { document, offset, sections, ...(part === undefined ? {} : { part }) };
       offset += markdown.split("\n").length;
       return read;
     });

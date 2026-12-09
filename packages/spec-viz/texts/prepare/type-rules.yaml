@@ -324,5 +324,3 @@ coverage:
         - 比較の型は、同じ型なら
         - 文字列を数値として読めないときは
         - 代入では値をカラムの型に変換し
-    008_prepare/type_rules.md#参考資料:
-      references: true

@@ -13,8 +13,8 @@ const spec: SpecSections = new Map([
   ["m/reference/r.md", coverageSections(reference, "m/reference/r.md")],
 ]);
 const documents: DocumentLines[] = [
-  { document: "m/z.md", title: "前", offset: 0, sections: [] },
-  { document: "m/a.md", title: "文書", offset: 40, sections: coverageSections(page, "m/a.md").sections },
+  { document: "m/z.md", offset: 0, sections: [] },
+  { document: "m/a.md", offset: 40, sections: coverageSections(page, "m/a.md").sections },
 ];
 const words = {
   top: "内側",

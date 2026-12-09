@@ -391,5 +391,3 @@ coverage:
     007_acl/acl.md#caching_sha2_password の認証文字列:
       models:
         - acl/statement-path.md
-    007_acl/acl.md#参考資料:
-      references: true

@@ -18,7 +18,7 @@ const document = [
   "",
   "本文",
   "",
-  "## 参考資料",
+  "## 補足",
   "",
   "- c",
 ].join("\n");
@@ -26,8 +26,8 @@ const spec: SpecSections = new Map([["m/a.md", coverageSections(document, "m/a.m
 const page: PageDrawings = {
   drawn: new Map([["m/a.md#構成", "interval"]]),
   models: new Map([["m/x.md", ["m/a.md#規則"]]]),
-  references: new Set(["m/a.md#参考資料"]),
-  texts: new Map([["c", "references"]]),
+  claims: new Set(["m/a.md#補足"]),
+  texts: new Map([["c", "claims"]]),
 };
 
 describe("coverageErrors", () => {
@@ -38,7 +38,7 @@ describe("coverageErrors", () => {
       sections: {
         "m/a.md#構成": { drawn: ["m/a.md#構成"], read: ["a:"], later: ["b:"] },
         "m/a.md#規則": { models: ["m/x.md"], read: ["本文"] },
-        "m/a.md#参考資料": { references: true },
+        "m/a.md#補足": { claims: true },
       },
     };
 
@@ -49,19 +49,19 @@ describe("coverageErrors", () => {
     expect(result).toEqual([]);
   });
 
-  it("finds a section not in the specification, words of no part, a drawing not of the section, parts not shown, a drawing or model not drawn and references not shown", () => {
+  it("finds a section not in the specification, words of no part, a drawing not of the section, parts not shown, and a drawing or model not drawn", () => {
     // GIVEN: input(CoverageTexts)
     const coverage: CoverageTexts = {
       finished: ["m/a.md"],
       sections: {
         "m/a.md#ない": { by: ["m/a.md#構成"] },
         "m/a.md#構成": { drawn: ["m/a.md#表"], later: ["z"] },
-        "m/a.md#規則": { models: ["m/y.md"], read: ["本文"], references: true },
+        "m/a.md#規則": { models: ["m/y.md"], read: ["本文"] },
       },
     };
 
     // WHEN
-    const result = coverageErrors(coverage, { ...page, references: new Set() }, spec, "m");
+    const result = coverageErrors(coverage, page, spec, "m");
 
     // THEN
     expect(result).toEqual([
@@ -71,7 +71,6 @@ describe("coverageErrors", () => {
       "m coverage m/a.md#構成: the item b: y is not shown",
       "m coverage m/a.md#構成: m/a.md#表 is not drawn",
       "m coverage m/a.md#規則: the model m/y.md is not drawn",
-      "m coverage m/a.md#規則: the page does not show it as references",
     ]);
   });
 
@@ -82,7 +81,7 @@ describe("coverageErrors", () => {
       sections: {
         "m/a.md#構成": { drawn: ["m/a.md#構成"], read: ["a:"], support: ["b:"] },
         "m/a.md#規則": { support: true },
-        "m/a.md#参考資料": { references: true },
+        "m/a.md#補足": { claims: true },
       },
     };
 
@@ -97,14 +96,14 @@ describe("coverageErrors", () => {
     // GIVEN: input(CoverageTexts)
     const coverage: CoverageTexts = {
       finished: [],
-      sections: { "m/a.md#規則": { claims: true }, "m/a.md#参考資料": { claims: true } },
+      sections: { "m/a.md#規則": { claims: true }, "m/a.md#補足": { claims: true } },
     };
 
     // WHEN
     const result = coverageErrors(coverage, { ...page, claims: new Set(["m/a.md#規則"]) }, spec, "m");
 
     // THEN
-    expect(result).toEqual(["m coverage m/a.md#参考資料: the page does not show it as claims"]);
+    expect(result).toEqual(["m coverage m/a.md#補足: the page does not show it as claims"]);
   });
 
   it("leaves the parts not shown of a document not finished out of the errors", () => {
@@ -135,7 +134,7 @@ describe("finishedErrors", () => {
       "coverage: m/a.md#構成 is named by more than one page",
       "coverage m/a.md#構成: m/a.md#規則 is not shown by a drawing",
       "coverage finished: m/a.md#規則 is not shown",
-      "coverage finished: m/a.md#参考資料 is not shown",
+      "coverage finished: m/a.md#補足 is not shown",
       "coverage finished: m/b.md is not a document of the specification",
     ]);
   });
@@ -148,7 +147,7 @@ describe("finishedErrors", () => {
         sections: {
           "m/a.md#構成": { by: ["m/a.md#規則"] },
           "m/a.md#規則": { support: true },
-          "m/a.md#参考資料": { references: true },
+          "m/a.md#補足": { claims: true },
         },
       },
     };
@@ -196,7 +195,7 @@ describe("coverageReport", () => {
     // THEN
     expect(result).toEqual({
       groups: [{ group: "m", covered: 2, uncovered: 1, parts: { shown: 1, later: 1, support: 0, unassigned: 2 } }],
-      uncovered: ["m/a.md#参考資料"],
+      uncovered: ["m/a.md#補足"],
       laterSections: [],
       supportSections: [],
       later: [{ section: "m/a.md#構成", parts: ["b: y"] }],
@@ -227,7 +226,7 @@ describe("coverageReport", () => {
     // THEN
     expect(result).toEqual({
       groups: [{ group: "m", covered: 1, uncovered: 1, parts: { shown: 1, later: 0, support: 2, unassigned: 1 } }],
-      uncovered: ["m/a.md#参考資料"],
+      uncovered: ["m/a.md#補足"],
       laterSections: [],
       supportSections: ["m/a.md#規則"],
       later: [],
@@ -252,7 +251,7 @@ describe("coverageReport", () => {
     // THEN
     expect(result).toEqual({
       groups: [{ group: "m", covered: 0, uncovered: 3, parts: { shown: 0, later: 2, support: 0, unassigned: 2 } }],
-      uncovered: ["m/a.md#規則", "m/a.md#参考資料"],
+      uncovered: ["m/a.md#規則", "m/a.md#補足"],
       laterSections: ["m/a.md#構成"],
       supportSections: [],
       later: [],

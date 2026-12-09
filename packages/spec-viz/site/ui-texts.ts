@@ -92,7 +92,7 @@ const keys = {
     "back",
   ],
   joins: ["overview", "steps", "rows", "nodes", "on", "marked", "show", "showName"],
-  references: ["heading", "pages"],
+  references: ["pages"],
   claims: ["hint", "filter", "all", "found", "none", "clear", "newTab"],
   scenarios: [
     "hint",

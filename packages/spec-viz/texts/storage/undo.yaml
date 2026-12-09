@@ -679,5 +679,3 @@ coverage:
     011_storage/006_undo/undo_log.md#MineSQL の設計の要点:
       drawn:
         - 011_storage/006_undo/undo_log.md#MineSQL の設計の要点
-    011_storage/006_undo/undo_log.md#参考資料:
-      references: true

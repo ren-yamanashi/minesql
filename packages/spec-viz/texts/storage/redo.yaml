@@ -759,5 +759,3 @@ coverage:
       # The notes below the drawing of the kinds of the types show these items.
       by:
         - 011_storage/005_redo/redo_log.md#redo ログレコード
-    011_storage/005_redo/redo_log.md#参考資料:
-      references: true

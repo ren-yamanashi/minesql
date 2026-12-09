@@ -303,5 +303,3 @@ coverage:
       read:
         - 構文エラー時もセッションは継続する
         - 名前解決の失敗
-    005_parser/sql_parser.md#参考資料:
-      references: true

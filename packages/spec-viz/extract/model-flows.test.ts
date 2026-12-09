@@ -26,14 +26,13 @@ const model = (id: string, from: string, kind: ModelDiagram["kind"], source: str
 const group: FlowGroup = { flows: [], unread: [], sequences: [], unreadSequences: [], states: [], unreadStates: [] };
 
 describe("documentLines", () => {
-  it("gives each document its title, sections, the lines of those before it in its group, and the group's part", () => {
+  it("gives each document its sections, the lines of those before it in its group, and the group's part", () => {
     // GIVEN
     const groups = [{ documents: ["002_m/a.md", "002_m/b.md"] }, { part: "P", documents: ["002_m/b.md"] }];
 
     // WHEN
-    const result = documentLines(specRoot(), groups).map(({ document, title, offset, sections, part }) => [
+    const result = documentLines(specRoot(), groups).map(({ document, offset, sections, part }) => [
       document,
-      title,
       offset,
       sections.map((section) => section.id),
       part,
@@ -41,9 +40,9 @@ describe("documentLines", () => {
 
     // THEN
     expect(result).toEqual([
-      ["002_m/a.md", "A", 0, ["002_m/a.md#流れ"], undefined],
-      ["002_m/b.md", "B", 6, ["002_m/b.md#状態"], undefined],
-      ["002_m/b.md", "B", 0, ["002_m/b.md#状態"], "P"],
+      ["002_m/a.md", 0, ["002_m/a.md#流れ"], undefined],
+      ["002_m/b.md", 6, ["002_m/b.md#状態"], undefined],
+      ["002_m/b.md", 0, ["002_m/b.md#状態"], "P"],
     ]);
   });
 });

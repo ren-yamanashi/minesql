@@ -18,8 +18,8 @@ const markdown = [
   "- フィルタは条件に合う行だけを返す",
 ].join("\n");
 const documents: DocumentLines[] = [
-  { document: "m/z.md", title: "Z", offset: 0, sections: [] },
-  { document: "m/a.md", title: "M", offset: 40, sections: coverageSections(markdown, "m/a.md").sections },
+  { document: "m/z.md", offset: 0, sections: [] },
+  { document: "m/a.md", offset: 40, sections: coverageSections(markdown, "m/a.md").sections },
 ];
 const tree = (id: string, from: string[], source: string, tags?: Record<string, string[]>): ModelDiagram => ({
   id,

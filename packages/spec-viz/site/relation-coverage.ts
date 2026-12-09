@@ -1,9 +1,10 @@
+import { unshownSectionTitles } from "../extract/coverage-sections.ts";
 import type { RelationSpec } from "../extract/relation-spec.ts";
 
-/** Sections that are not the specification itself: the sources it cites. */
-const referencesTitle = "参考資料";
-
-/** The sections of the shown documents (but their titles and the references) that the page does not show. */
+/**
+ * The sections of the shown documents (but their titles and the sections the site does not show, with their
+ * subsections) that the page does not show.
+ */
 export function coverageErrors(
   spec: RelationSpec,
   unshown: Record<string, string>,
@@ -11,12 +12,12 @@ export function coverageErrors(
   where: string,
 ): string[] {
   const all = spec.shown.flatMap((document) => document.sections);
-  const references = new Set<string>();
+  const unshownIds = new Set<string>();
   for (const section of all) {
-    if (section.title === referencesTitle || (section.parent && references.has(section.parent)))
-      references.add(section.id);
+    if (unshownSectionTitles.has(section.title) || (section.parent && unshownIds.has(section.parent)))
+      unshownIds.add(section.id);
   }
-  const required = all.filter((section) => section.depth > 1 && !references.has(section.id)).map(({ id }) => id);
+  const required = all.filter((section) => section.depth > 1 && !unshownIds.has(section.id)).map(({ id }) => id);
   const ids = all.map(({ id }) => id);
   return [
     ...required

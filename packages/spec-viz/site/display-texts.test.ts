@@ -141,7 +141,7 @@ describe("groupWithDisplay", () => {
 });
 
 describe("withDisplayTexts", () => {
-  it("writes the texts of the groups, the classes, the references, the claims, the chooser and the relation", () => {
+  it("writes the texts of the groups, the classes, the claims, the chooser and the relation", () => {
     // GIVEN
     const classes = [{ id: "c", classes: [{ name: "A", description: [fixed, "残す"] }] }] as PageClassDiagram[];
     const claims = [{ id: "r", title: "主張", intro: [], groups: [], texts: [fixed] }] satisfies PageClaims[];
@@ -152,7 +152,6 @@ describe("withDisplayTexts", () => {
       flows: [{ flows: [], notes: { b: [note(fixed)] } }],
       mainFlow: { heading: "h", restHeading: "r", group: { flows: [], notes: { a: [note(title)] } } },
       classes,
-      references: [{ id: "m/a.md#参考資料", document: "題", nodes: parseMarkdown(`- [${title}](https://e)`).children }],
       claims,
       chooser: { options: [{ element: "m.e", title: "E", compare }] },
       relation: { ends: ["a", "b"], parts: { anchors: {} }, texts: [fixed] },
@@ -166,7 +165,6 @@ describe("withDisplayTexts", () => {
     expect(result.flows).toEqual([{ flows: [], notes: { b: [note("固定")] } }]);
     expect(result.mainFlow?.group).toEqual({ flows: [], notes: { a: [note("MySQL の仕様")] } });
     expect(result.classes?.[0]?.classes[0]?.description).toEqual(["固定", "残す"]);
-    expect(firstText(result.references)).toBe("MySQL の仕様");
     expect(result.claims?.[0]?.texts).toEqual(["固定"]);
     expect(result.chooser?.options[0]?.compare.texts).toEqual(["MySQL の仕様", "固定"]);
     expect(result.relation).toEqual({ ends: ["a", "b"], parts: { anchors: {} }, texts: ["固定"] });

@@ -8,7 +8,6 @@ import { type PageInterval, pageInterval } from "../site/intervals.ts";
 import type { PageJoin } from "../site/joins.ts";
 import { moduleLinks, type PageLinks } from "../site/links.ts";
 import { type PageRanges, pageRanges } from "../site/ranges.ts";
-import { type PageReferences, sectionReferences } from "../site/references.ts";
 import { type PageProse, pageProse } from "../site/prose.ts";
 import { type PageSpecTables, pageSpecTables } from "../site/spec-tables.ts";
 import type { ModelDiagram } from "../extract/models.ts";
@@ -18,8 +17,8 @@ import type { PageTree } from "../site/trees.ts";
 
 /**
  * The tables the reader picks a row of, the interval diagrams, the drawings of links, the drawings of ranges, the
- * flows on one axis of time, the lists of references, and the tables and the sections shown as written (`specTables`,
- * `prose`) of a module's page.
+ * flows on one axis of time, and the tables and the sections shown as written (`specTables`, `prose`) of a module's
+ * page.
  */
 export interface ModuleDrawings {
   choices: PageChoiceTable[];
@@ -27,7 +26,6 @@ export interface ModuleDrawings {
   links: PageLinks[];
   ranges: PageRanges[];
   timelines?: PageTimeline[];
-  references: PageReferences[];
   /** The band diagrams of models/ (see plugins/page-bands.ts). */
   bands?: PageBand[];
   specTables?: PageSpecTables[];
@@ -35,11 +33,9 @@ export interface ModuleDrawings {
 }
 
 /**
- * The drawings the page's texts name in the module's documents (`documents`), the drawings of links and of ranges and
- * the flows on one axis of time of the module's models (`models`), and the list of references of each document the
- * page shows the whole of (`coverage.finished`) or whose references section its coverage names with `references: true`.
- * Throws, listing every mismatch: a table or a section the documents do not have, and the reasons each one cannot be
- * drawn.
+ * The drawings the page's texts name in the module's documents (`documents`), and the drawings of links and of ranges
+ * and the flows on one axis of time of the module's models (`models`). Throws, listing every mismatch: a table or a
+ * section the documents do not have, and the reasons each one cannot be drawn.
  */
 export function moduleDrawings(
   texts: PageTexts | undefined,
@@ -49,7 +45,7 @@ export function moduleDrawings(
 ): ModuleDrawings {
   const errors: string[] = [];
   const sections = documents.flatMap((document) =>
-    document.sections.map((section) => ({ section, document, offset: document.offset })),
+    document.sections.map((section) => ({ section, offset: document.offset })),
   );
   const links = moduleLinks(models, texts?.links, sections, where);
   errors.push(...links.errors);
@@ -85,16 +81,6 @@ export function moduleDrawings(
       ? fail(errors, ...read.errors.map((error) => `${where} intervals ${id}: ${error}`))
       : [read.interval];
   });
-  const finished = texts?.coverage?.finished ?? [];
-  const listed = (id: string) => texts?.coverage?.sections[id]?.references === true;
-  const references = sections.flatMap(({ section, document }) => {
-    if (section.title !== referencesTitle) return [];
-    if (!finished.includes(document.document) && !listed(section.id)) return [];
-    const read = sectionReferences(section, document.title);
-    return "errors" in read
-      ? fail(errors, ...read.errors.map((error) => `${where} references ${section.id}: ${error}`))
-      : [read.references];
-  });
   if (errors.length > 0) throw new Error(`the texts do not match the specification:\n${errors.join("\n")}`);
   return {
     choices,
@@ -102,14 +88,10 @@ export function moduleDrawings(
     links: links.links,
     ranges: ranges.ranges,
     ...(timelines.timelines.length > 0 ? { timelines: timelines.timelines } : {}),
-    references,
     ...(specTables.tables.length > 0 ? { specTables: specTables.tables } : {}),
     ...(prose.prose.length > 0 ? { prose: prose.prose } : {}),
   };
 }
-
-/** The title of the section of a document that lists what it refers to. */
-const referencesTitle = "参考資料";
 
 function fail(errors: string[], ...found: string[]): never[] {
   errors.push(...found);

@@ -2,7 +2,7 @@ import { entries, isRecord, textList } from "./yaml-values.ts";
 
 /**
  * Where the page shows a section of the specification (`<document>#<heading>`). `drawn` and `models` may go together;
- * `by`, `references` and `claims` stand alone, and so do `later: true`, which leaves the whole section for later, and
+ * `by` and `claims` stand alone, and so do `later: true`, which leaves the whole section for later, and
  * `support: true`, which leaves the whole section to the table of support.
  */
 export interface SectionCoverage {
@@ -12,8 +12,6 @@ export interface SectionCoverage {
   models?: string[];
   /** The sections whose drawings show this one. */
   by?: string[];
-  /** The section is the page's list of references. */
-  references?: true;
   /** The page shows the section's claims of the logical model with their sources as it reads them (see extract/claims.ts). */
   claims?: true;
   /**
@@ -43,7 +41,7 @@ export interface CoverageTexts {
 
 const listKeys = ["drawn", "models", "by", "read", "later", "support", "trim"] as const;
 const wholeKeys = ["later", "support"] as const;
-const trueKeys = ["references", "claims"] as const;
+const trueKeys = ["claims"] as const;
 
 export function coverageTexts(value: unknown, where: string): CoverageTexts {
   if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
@@ -75,7 +73,7 @@ function sectionCoverage(entry: Record<string, unknown>, at: string): SectionCov
   ) as Omit<SectionCoverage, (typeof trueKeys)[number]>;
   const marks = Object.fromEntries(trueKeys.flatMap((key) => (entry[key] === true ? [[key, true]] : [])));
   const coverage: SectionCoverage = { ...lists, ...marks };
-  const ways = [coverage.drawn ?? coverage.models, coverage.by, coverage.references, coverage.claims];
-  if (ways.filter(Boolean).length !== 1) throw new Error(`${at}: give drawn or models, by, references, or claims`);
+  const ways = [coverage.drawn ?? coverage.models, coverage.by, coverage.claims];
+  if (ways.filter(Boolean).length !== 1) throw new Error(`${at}: give drawn or models, by, or claims`);
   return coverage;
 }

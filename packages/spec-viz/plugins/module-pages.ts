@@ -18,7 +18,6 @@ import { diagramNotes, type PageClassDiagram, pageClassDiagrams } from "../site/
 import type { PageChooser } from "../site/compare.ts";
 import type { LayoutTable } from "../site/layouts.ts";
 import { pageTexts, type SitePage } from "../site/pages.ts";
-import type { PageReferences } from "../site/references.ts";
 import { joinDrawings, pageJoins } from "../site/joins.ts";
 import { pageTrees } from "../site/trees.ts";
 import { pageScenarios, withScenarios } from "../site/scenarios.ts";
@@ -72,17 +71,16 @@ export async function readModelDiagrams(
 export interface ModulePageParts {
   flows: PageFlowGroup[];
   classes: PageClassDiagram[];
-  references: PageReferences[];
   claims: PageClaims[];
   chooser?: PageChooser;
 }
 
 /**
  * The flows of the documents the page shows (the module's page, or a child page) with the models drawn from them and
- * the drawings its texts name, its class diagrams, its references, its claims with their sources, and the elements of
- * its diagram the reader chooses (see page-details.ts; `borrow` finds a byte table of another page, `pageOf` the page
- * that shows a document). Warns of the diagrams of the specification mermaid cannot read (not drawn); throws when the
- * texts do not match.
+ * the drawings its texts name, its class diagrams, its claims with their sources, and the elements of its diagram the
+ * reader chooses (see page-details.ts; `borrow` finds a byte table of another page, `pageOf` the page that shows a
+ * document). Warns of the diagrams of the specification mermaid cannot read (not drawn); throws when the texts do not
+ * match.
  */
 export async function modulePageParts(
   specRoot: string,
@@ -149,7 +147,6 @@ export async function modulePageParts(
       scenarios,
     ),
     classes: pageClassDiagrams(own, classes, module, views, spec),
-    references: drawings.references,
     claims: moduleClaims(
       specRoot,
       shown.map((document) => document.document),

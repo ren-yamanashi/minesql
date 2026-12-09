@@ -23,7 +23,7 @@ describe("coverageSections", () => {
       "",
       "- b",
       "",
-      "## 参考資料",
+      "## 補足",
       "",
       "- c",
     ].join("\n");
@@ -36,9 +36,39 @@ describe("coverageSections", () => {
       result.sections.map(({ id, depth, line, nodes }) => [id, depth, line, nodes.map((node) => node.type)]),
     ).toEqual([
       ["a.md#受付", 3, 7, ["list", "heading", "list"]],
-      ["a.md#参考資料", 2, 15, ["list"]],
+      ["a.md#補足", 2, 15, ["list"]],
     ]);
     expect(result.headingOnly).toEqual(["a.md#規則"]);
+  });
+
+  it("leaves out the ## and ### sections headed 参考資料 with their #### subsections", () => {
+    // GIVEN: input(string)
+    const markdown = [
+      "# 題",
+      "",
+      "## 規則",
+      "",
+      "- a",
+      "",
+      "### 参考資料",
+      "",
+      "- [b](https://b.example)",
+      "",
+      "## 参考資料",
+      "",
+      "- [c](https://c.example)",
+      "",
+      "#### 書籍",
+      "",
+      "- [d](https://d.example)",
+    ].join("\n");
+
+    // WHEN
+    const result = coverageSections(markdown, "a.md");
+
+    // THEN
+    expect(result.sections.map(({ id }) => id)).toEqual(["a.md#規則"]);
+    expect(result.headingOnly).toEqual([]);
   });
 });
 
