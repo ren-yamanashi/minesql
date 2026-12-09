@@ -1,4 +1,7 @@
 purpose: 接続は、フレームを読み書きし、接続の状態を管理する
+# The box of the connection on the diagram of the command dispatcher opens this page.
+openedBy:
+  dispatcher: ext_c
 classes:
   connection/client.md:
     title: 接続が持つもの

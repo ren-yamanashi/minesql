@@ -70,6 +70,10 @@ notes:
     - MineSQL は同じ文で
     - 名前は `root`、ホストは
     - パスワードの期限を持たないので
+order:
+  007_acl/acl.md#アカウント:
+    - 007_acl/acl.md#アカウント
+    - acl/account-row.md
 children:
   auth-string-format:
     tables:

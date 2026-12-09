@@ -1,7 +1,9 @@
 purpose: セッションは、認証を進め、認証後は認証したアカウントを実行ユーザーとしてコマンドをディスパッチャに渡す
-# The box of the session on the diagram of ACL opens this page.
+# The box of the session on the diagram of ACL and the frame of the session on the diagram of the command dispatcher
+# open this page.
 openedBy:
   acl: ext_s
+  dispatcher: server.dispatcher.s
 classes:
   connection/session.md:
     title: セッションが持つもの

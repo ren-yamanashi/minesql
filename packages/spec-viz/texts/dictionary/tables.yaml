@@ -121,6 +121,19 @@ notes:
     - 主キーは (`column_statistics_id`, `bucket_number`)
   dictionary/statistics-changes.md:
     - どちらも、1 つのトランザクションの中で
+order:
+  006_dictionary/data_dictionary.md#minesql スキーマ:
+    - dictionary/minesql-schema.md
+    - dictionary/column-types.md
+  006_dictionary/data_dictionary.md#ディクショナリテーブル:
+    - 006_dictionary/data_dictionary.md#ディクショナリテーブル choices
+    - dictionary/no-primary-key-minesql.md
+    - dictionary/histogram-tables.md
+    - 006_dictionary/data_dictionary.md#ディクショナリテーブル 2
+    - 006_dictionary/data_dictionary.md#ディクショナリテーブル 3
+    - dictionary/bucket-example.md
+    - dictionary/statistics-changes.md
+    - 006_dictionary/data_dictionary.md#ディクショナリテーブル compare
 children:
   root-pages:
     drawings:

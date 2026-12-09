@@ -27,6 +27,10 @@ notes:
 # The items of this section that no drawing shows, under MySQL の仕様.
 compare:
   006_dictionary/data_dictionary.md#ディクショナリクライアント: {}
+order:
+  006_dictionary/data_dictionary.md#ディクショナリクライアント:
+    - 006_dictionary/data_dictionary.md#ディクショナリクライアント
+    - dictionary/client-change.md
 coverage:
   sections:
     006_dictionary/data_dictionary.md#ディクショナリクライアント:
