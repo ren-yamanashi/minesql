@@ -1,7 +1,6 @@
 ---
 from:
   - 011_storage/010_recovery/recovery.md#redo ログの適用
-  - 011_storage/010_recovery/recovery.md#MySQL の設計の要点
 at: 解析は、最初に見つけた
 ---
 

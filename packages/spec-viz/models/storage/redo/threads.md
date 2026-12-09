@@ -1,7 +1,6 @@
 ---
 from:
   - 011_storage/005_redo/redo_log.md#背景スレッド
-  - 011_storage/005_redo/redo_log.md#MySQL の設計の要点
 ---
 
 ```mermaid

@@ -1,0 +1,228 @@
+purpose: redo ログレコードは、型、テーブルスペース ID、ページ番号と、型ごとの中身を持ち、LSN は、ログブロックのヘッダーとトレーラーを含めて数えた redo ログの先頭からのバイトの位置。redo ログファイルのファイルヘッダーは形式の識別子と 2 つのチェックポイントの欄を持ち、ログブロックはファイルを 512 バイトに区切った単位で、ヘッダー、データ部、チェックサムを持つ
+layouts:
+  011_storage/005_redo/redo_log.md#1:
+    title: 先頭
+    fields:
+      型: 型の値 (redo ログレコードが 1 つだけの mini-transaction では 0x80 を OR する)
+      テーブルスペース ID: 変えたページのテーブルスペース ID
+      ページ番号: 変えたページのページ番号
+  011_storage/005_redo/redo_log.md#2:
+    title: インデックスの情報
+    fields:
+      形式の版: "1"
+      フラグ: 0x01 は COMPACT 以降のレコード形式、0x02 は行バージョンあり、0x04 は 8.0.29 より前の INSTANT ADD のカラムあり
+      フィールドの数: インデックスのフィールドの数 (行バージョンがあれば、削除したカラムを含めた数)
+      INSTANT ADD の前のフィールドの数: 8.0.29 より前の INSTANT ADD で使う欄 (フラグの 0x04 が立つときだけ置く)
+      ユニークなフィールドの数: 下の規則で決まる数
+      フィールドごとの長さ: 下の規則で決まる値
+      行バージョンの情報: フラグの 0x02 が立つときだけ置く
+  011_storage/005_redo/redo_log.md#3:
+    title: システムカラムの値
+    fields:
+      トランザクション ID の位置: クラスタ化インデックスの中のトランザクション ID のフィールドの位置
+      ロールバックポインタ: 書くロールバックポインタ
+      トランザクション ID: 書くトランザクション ID
+  011_storage/005_redo/redo_log.md#4:
+    title: 挿入の中身
+    fields:
+      カーソルのレコードの位置: 挿入する位置の直前のレコード (短い挿入の形では置かない)
+      末尾の長さと印: 2 × 末尾の長さ に、下の 3 つの欄を置くなら 1 を足した値
+      情報ビット: 挿入したレコードの情報ビットと種類 (印が 1 のときだけ置く)
+      原点までの長さ: 挿入したレコードの可変部分とレコードヘッダーの長さ (印が 1 のときだけ置く)
+      一致した長さ: カーソルのレコードと一致した先頭のバイト数 (印が 1 のときだけ置く)
+      末尾: 挿入したレコードの、一致した長さより後ろのバイト
+  011_storage/005_redo/redo_log.md#5:
+    title: 更新の中身
+    fields:
+      情報ビット: 更新後のレコードの情報ビット
+      フィールドの数: 続くフィールドの数
+      フィールドの番号: インデックスの中のフィールドの位置 (フィールドごとに置く)
+      長さ: 新しい値の長さ (フィールドごとに置く)
+      値: 新しい値 (フィールドごとに置く)
+  011_storage/005_redo/redo_log.md#7:
+    title: ログブロック
+    fields:
+      ブロック番号: 1 + (ログブロックの先頭の LSN / 512 mod 2^30)
+      データの長さ: ヘッダーを含めて書いたバイト数 (満ちたログブロックは 512)
+      最初の mini-transaction の位置: このログブロックで最初に始まる mini-transaction の redo ログレコードの位置 (なければ 0)
+      エポック番号: 1 + (ログブロックの先頭の LSN / 512 / 2^30)
+      データ部: redo ログレコードのバイト
+      チェックサム: ログブロックの先頭から 508 バイトの CRC-32C
+undrawn:
+  011_storage/005_redo/redo_log.md#6: フラグ (48 から 4 バイト) の終わりの 52 と、次のチェックサムの始まりの 508 の間の欄が表にないため
+flows:
+  storage/redo/field-length.md: インデックスの情報のフィールドごとの長さ
+  storage/redo/matched-length.md: 挿入の中身の一致した長さ
+bands:
+  storage/redo/compressed-int.md: 可変長の整数 (32 ビット) の詰め方
+  storage/redo/int64-forms.md: 64 ビットの値の 2 つの形
+  storage/redo/record-index-row-versions.md: 行バージョンの情報
+  storage/redo/record-header.md: 先頭
+  storage/redo/record-index-info.md: インデックスの情報
+  storage/redo/record-system-columns.md: システムカラムの値
+  storage/redo/record-insert.md: 挿入の中身
+  storage/redo/record-update.md: 更新の中身
+  storage/redo/file-header.md: ファイルヘッダーの 4 ブロック
+  storage/redo/checkpoint-field.md: チェックポイントの欄
+  storage/redo/log-block.md: ログブロック
+ranges:
+  storage/redo/lsn-blocks.md: LSN とログブロック (600 バイトの mini-transaction の例)
+# The tables the bands draw too are also laid out as the specification writes them: coverage counts a table only by a
+# drawing of the table itself.
+choices:
+  011_storage/005_redo/redo_log.md#redo ログレコード:
+    title: 値の範囲ごとのバイト数と上位ビット
+    inputs:
+      - 値の範囲
+    intro: 可変長の整数 (32 ビット) は
+  011_storage/005_redo/redo_log.md#redo ログレコード 2:
+    title: 先頭の欄
+    inputs:
+      - 欄
+    intro: 先頭の欄は次のとおり
+  011_storage/005_redo/redo_log.md#redo ログレコード 4:
+    title: インデックスの情報の欄
+    inputs:
+      - 欄
+    intro: インデックスの情報は次のとおり
+  011_storage/005_redo/redo_log.md#redo ログレコード 5:
+    title: システムカラムの値の欄
+    inputs:
+      - 欄
+    intro: システムカラムの値は次のとおり
+  011_storage/005_redo/redo_log.md#redo ログレコード 6:
+    title: 挿入の中身の欄
+    inputs:
+      - 欄
+    intro: 挿入の中身は次のとおり
+  011_storage/005_redo/redo_log.md#redo ログレコード 7:
+    title: 更新の中身の欄
+    inputs:
+      - 欄
+    intro: 更新の中身は次のとおり
+  011_storage/005_redo/redo_log.md#redo ログファイル 3:
+    title: ログブロックの欄
+    inputs:
+      - 欄
+    intro: ログブロックの欄は次のとおり
+  011_storage/005_redo/redo_log.md#redo ログレコード 3:
+    title: 型の値と、先頭の後ろに続く中身
+    inputs:
+      - 型
+    intro: DYNAMIC のテーブルで書く型の値と
+  011_storage/005_redo/redo_log.md#redo ログレコード 8:
+    title: 動的メタデータの記録
+    inputs:
+      - 種類
+    intro: 動的メタデータの記録は
+  011_storage/005_redo/redo_log.md#redo ログファイル:
+    title: ファイルヘッダーのブロック 0 の欄
+    inputs:
+      - 欄
+    intro: ファイルヘッダーのブロック 0 の欄は
+  011_storage/005_redo/redo_log.md#redo ログファイル 2:
+    title: フラグのビット
+    inputs:
+      - ビット
+    intro: フラグのビットは
+# The parts of the file header MineSQL does not use, after the tables of the file header.
+compare:
+  011_storage/005_redo/redo_log.md#redo ログファイル:
+    rows:
+      - left: []
+        right:
+          - item: ファイルヘッダーの暗号化の情報のブロックは
+          - item: ファイルヘッダーのフラグの 0x1 と 0x2 は
+order:
+  011_storage/005_redo/redo_log.md#redo ログレコード:
+    - 011_storage/005_redo/redo_log.md#redo ログレコード choices
+    - storage/redo/compressed-int.md
+    - storage/redo/int64-forms.md
+    - 011_storage/005_redo/redo_log.md#1
+    - storage/redo/record-header.md
+    - 011_storage/005_redo/redo_log.md#redo ログレコード 2 choices
+    - 011_storage/005_redo/redo_log.md#redo ログレコード 3 choices
+    - 011_storage/005_redo/redo_log.md#2
+    - storage/redo/record-index-info.md
+    - storage/redo/record-index-row-versions.md
+    - 011_storage/005_redo/redo_log.md#redo ログレコード 4 choices
+    - storage/redo/field-length.md
+    - 011_storage/005_redo/redo_log.md#3
+    - storage/redo/record-system-columns.md
+    - 011_storage/005_redo/redo_log.md#redo ログレコード 5 choices
+    - 011_storage/005_redo/redo_log.md#4
+    - storage/redo/record-insert.md
+    - 011_storage/005_redo/redo_log.md#redo ログレコード 6 choices
+    - storage/redo/matched-length.md
+    - 011_storage/005_redo/redo_log.md#5
+    - storage/redo/record-update.md
+    - 011_storage/005_redo/redo_log.md#redo ログレコード 7 choices
+    - 011_storage/005_redo/redo_log.md#redo ログレコード 8 choices
+  011_storage/005_redo/redo_log.md#redo ログファイル:
+    - storage/redo/file-header.md
+    - 011_storage/005_redo/redo_log.md#redo ログファイル choices
+    - 011_storage/005_redo/redo_log.md#redo ログファイル 2 choices
+    - 011_storage/005_redo/redo_log.md#redo ログファイル compare
+    - storage/redo/checkpoint-field.md
+    - 011_storage/005_redo/redo_log.md#7
+    - storage/redo/log-block.md
+    - 011_storage/005_redo/redo_log.md#redo ログファイル 3 choices
+notes:
+  # The values of the mark and the separator of a mini-transaction's records, which are values of the type.
+  011_storage/005_redo/redo_log.md#redo ログレコード 2:
+    - 印のビットは 0x80 で
+  011_storage/005_redo/redo_log.md#redo ログレコード 3:
+    - ページ内の位置とレコードの位置は
+    - レコードの位置は、レコードヘッダーの直後を指す
+    - パスは末尾に 0 のバイトを付けて書き
+    - undo ログレコードの挿入を適用すると
+    - 書くのは、次のレコードの位置 (2)
+    - undo ページの末尾の消去を適用すると
+    - クラスタ化インデックスの削除マークでは
+    - フラグのビット 0x04 が立っていなければ
+  011_storage/005_redo/redo_log.md#redo ログレコード 8:
+    - 破損したインデックスがなければ
+  storage/redo/compressed-int.md:
+    - バイトはビッグエンディアンで並べる
+  # The items nested in the items above the bands of the byte tables (see each model's `above`).
+  storage/redo/record-header.md:
+    - 区切りの型と詰め物の型は
+    - 動的メタデータの型の先頭は
+    - テーブル ID と版は 64 ビットの値で
+    - ファイルの操作の型は
+  storage/redo/record-index-info.md:
+    - ユニークなフィールドの数は
+    - セカンダリインデックスでは、そのインデックスのフィールドの数
+  storage/redo/record-system-columns.md:
+    - セカンダリインデックスのその場での更新では
+  storage/redo/log-block.md:
+    - 割り算は小数を切り捨てる
+    - ブロック番号の最上位ビット
+    - "数値の例: 先頭の LSN が 8192"
+    - ブロック番号 = 1 + 16 = 17
+    - チェックサムを計算しない設定では
+    - ファイルヘッダーのブロックには、設定によらず
+  storage/redo/matched-length.md:
+    - 末尾の長さ = 挿入したレコードの長さ
+    - 情報ビット、可変部分の長さ、レコードの長さ、行バージョンのどれかが違えば
+    - 短い挿入の形では
+  storage/redo/lsn-blocks.md:
+    - redo ログの先頭からのデータのバイト数 d を
+    - LSN = floor(d / 496)
+    - "496: ログブロックのデータ部の大きさ"
+    - "512: ログブロックの大きさ"
+    - "12: ログブロックのヘッダーの大きさ"
+    - 直した LSN は
+    - データディレクトリを作ったときの最初の LSN は 8204
+    - "数値の例: 最初の LSN から"
+    - "仮定: 開始 LSN は 8204 で"
+    - "計算: 終わりのデータのバイト数"
+    - "計算: 終了 LSN"
+    - = 17 × 512
+    - LSN を受け持つファイルの中の位置は
+    - 位置 = 2048
+    - "2048: ファイルヘッダーの大きさ"
+    - "数値の例: 最初のファイル"
+notesFrom:
+  011_storage/005_redo/redo_log.md#redo ログレコード 2:
+    - 011_storage/005_redo/redo_log.md#mini-transaction

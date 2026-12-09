@@ -3,7 +3,6 @@ from:
   - 011_storage/005_redo/redo_log.md#redo ログレコード
   - 011_storage/005_redo/redo_log.md#担わないこと
   - 011_storage/005_redo/redo_log.md#MySQL の設計の要点
-  - 011_storage/005_redo/redo_log.md#MineSQL の設計の要点
 drawing: tree
 ---
 
@@ -48,5 +47,4 @@ flowchart TD
     meta --> metaType["動的メタデータ"]
     kind --> load["インデックスの一括ロードの印 (バックアップのための記録で、クラッシュリカバリでは読み飛ばす)"]
     load --> loadMark["インデックスの一括ロードの印"]
-    kind -.-> old["8.0.27 以前の形のインデックスページの操作、圧縮ページ、空間インデックス、SDI、変更バッファのビットマップの初期化、テスト用"]
 ```

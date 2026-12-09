@@ -2,7 +2,6 @@
 from:
   - 011_storage/005_redo/redo_log.md#チェックポイントの LSN
   - 011_storage/005_redo/redo_log.md#クラッシュリカバリとの接点
-  - 011_storage/005_redo/redo_log.md#MySQL の設計の要点
 at: チェックポイントのスレッドは、チェックポイントの LSN を受け持つ
 ---
 
