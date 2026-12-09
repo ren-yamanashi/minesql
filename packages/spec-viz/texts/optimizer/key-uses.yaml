@@ -1,0 +1,60 @@
+purpose: キーの使い方の一覧は、WHERE と ON の等値条件のうち、インデックスのカラムの検索に使えるものの一覧
+classes:
+  optimizer/key-uses.md:
+    title: キーの使い方の一覧が持つもの
+    elements:
+      キーの使い方の一覧: server.session.optimizer.ku
+    described: {}
+flows:
+  optimizer/best-ref.md: 最良の等値検索を選ぶ
+matrices:
+  optimizer/rows-per-lookup.md:
+    title: 等値検索の 1 回あたりの行数
+    groups: {}
+    values: {}
+    marks: {}
+bands:
+  optimizer/index-extension.md: インデックス拡張
+notes:
+  optimizer/index-extension.md:
+    - 等値検索、範囲走査、1 キー値あたりの行数の統計は
+compare:
+  009_optimizer/optimizer.md#キーの使い方の一覧:
+    rows:
+      - left:
+          - item: 対象の等値条件は
+        right:
+          - item: 一意キーはすべて NULL を許さないので
+# The drawings in the order of the items they draw, and the rules no drawing shows after them.
+order:
+  009_optimizer/optimizer.md#キーの使い方の一覧:
+    - optimizer/index-extension.md
+    - optimizer/best-ref.md
+    - optimizer/rows-per-lookup.md
+    - 009_optimizer/optimizer.md#キーの使い方の一覧 compare
+coverage:
+  sections:
+    009_optimizer/optimizer.md#キーの使い方の一覧:
+      models:
+        - optimizer/key-uses.md
+        - optimizer/index-extension.md
+        - optimizer/best-ref.md
+        - optimizer/rows-per-lookup.md
+      # The view, the class diagram, the band of the index extension, the flowchart of the best lookup, the table of the
+      # rows of a lookup and the main flow show these items. The columns laid side by side are titled after the items
+      # that head them.
+      read:
+        - MySQL での仕様
+        - オプティマイザは、WHERE と ON の等値条件を
+        - 定数テーブルを読んで得た値は定数になり
+        - セカンダリインデックスのキーは、後ろに主キーのカラムを足したものとして扱う
+        - e.g. 主キー `id` とインデックス `(a)` なら
+        - 等値検索の候補は、この一覧のうち
+        - オプティマイザは、キーの全カラムに等値条件のあるクラスタ化インデックス
+        - 次に、NULL を許さない一意インデックスで
+        - どちらもなければ、コストが最も低いものを選ぶ
+        - 等値検索の 1 回あたりの行数は、一意キーなら 1
+        - 統計がなければ行数をキー値の種類数で割って
+        - MineSQL 特有の仕様
+      trim:
+        - 一意キーはすべて NULL を許さないので

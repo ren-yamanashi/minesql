@@ -1,0 +1,101 @@
+purpose: 実行計画は、1 つのステートメントの実行の仕方で、オプティマイザが作りエグゼキュータが読む
+classes:
+  optimizer/plan.md:
+    title: 実行計画が持つもの
+    elements:
+      実行計画: server.session.optimizer.pl
+      段: server.session.optimizer.pl
+    described: {}
+matrices:
+  optimizer/access-methods.md:
+    title: 段のアクセス方法 (結合型)
+    groups: {}
+    values: {}
+    marks: {}
+flows:
+  optimizer/join-buffer.md: 結合バッファを使う印
+  optimizer/full-scan-review.md: 全件走査の段の見直し
+  optimizer/condition-split.md: 条件を付ける段
+  executor/icp-push.md: "インデックスコンディションプッシュダウン: 渡す条件の作り方"
+  optimizer/order-by.md: ORDER BY と LIMIT
+notes:
+  optimizer/join-buffer.md:
+    - エグゼキュータはこの印でハッシュ結合を選ぶ
+  optimizer/condition-split.md:
+    - オプティマイザは、段の条件のうちインデックスのカラムだけで評価できる部分を
+    - ストレージエンジンは、インデックスのレコードでこの条件を評価し
+    - 付けるのは、非カバリングのセカンダリインデックスで読む
+    - 定数テーブルの段、クラスタ化インデックスで読む段
+    - 結合バッファを使う段では、前の段のカラムを含む条件を付けない
+    - インデックス条件はコストの見積もりに入れない
+  optimizer/order-by.md:
+    - filesort のコストは見積もらない
+    - LIMIT が小さいほど
+    - 結合の結果を並べ替えるときも
+    - オプティマイザは、LIMIT の値を実行計画に持たせる
+    - エグゼキュータは、この値で filesort の上位だけを保持し
+compare:
+  009_optimizer/optimizer.md#実行計画:
+    rows:
+      - left:
+          - item: 結合の結果を並べ替える段
+        right:
+          - item: 結合の結果を内部一時テーブルに書く段は持たず
+# The rules of the plan before the table of the access methods its steps hold.
+order:
+  009_optimizer/optimizer.md#実行計画:
+    - 009_optimizer/optimizer.md#実行計画 compare
+    - optimizer/access-methods.md
+coverage:
+  sections:
+    009_optimizer/optimizer.md#実行計画:
+      models:
+        - optimizer/plan.md
+        - optimizer/join-buffer.md
+        - optimizer/access-methods.md
+      # The class diagram shows what a step holds, the table of the access methods each access method, and the
+      # flowchart of the join buffer which steps get the mark. The columns laid side by side are titled after the items
+      # that head them.
+      read:
+        - MySQL での仕様
+        - 実行計画は、定数テーブルを先頭に置き
+        - 段のアクセス方法 (結合型) は、次のいずれか
+        - "定数テーブル: 行数が 0 か 1 か"
+        - "一意キーの等値検索: NULL を許さない"
+        - "等値検索: 非一意キーか"
+        - "範囲走査: インデックスの区間を読む"
+        - "インデックスマージ: 複数のインデックスで"
+        - "インデックスの走査: インデックスを先頭から読む"
+        - "全件走査: クラスタ化インデックスを先頭から読む"
+        - 段は、全件走査 / インデックスの走査 / 範囲走査 / インデックスマージで読むとき
+        - 定数テーブルを除いた最初の段には、この印を付けない
+        - 段は、カバリングインデックス
+        - 段は、セカンダリインデックスで行を引くとき
+        - MineSQL 特有の仕様
+      support:
+        - NULL を許すキーの等値検索のアクセス方法は持たない
+        - 全文検索インデックスのアクセス方法は持たない
+    009_optimizer/optimizer.md#条件の分離:
+      models:
+        - optimizer/condition-split.md
+      read:
+        - 結合順序が決まった後、オプティマイザは WHERE と ON の各条件を
+        - 1 つのテーブルだけの条件は
+        - 複数のテーブルにまたがる条件は
+        - 等値検索や範囲走査に使った条件は
+    009_optimizer/optimizer.md#ORDER BY と LIMIT:
+      models:
+        - optimizer/order-by.md
+      read:
+        - オプティマイザは、ORDER BY のカラムの並びを与えるインデックスを探す
+        - 最初のテーブルの実行計画がそのインデックスを使っていれば
+        - 使っていなくても、ORDER BY の全カラムを覆うインデックスがあれば
+        - そのインデックスの走査に変えて、並べ替えを省く
+        - 並べ替えを省くインデックスに切り替えるかは
+        - 切り替えを試すのは
+        - 候補は、ORDER BY の順を与えるインデックスのうち
+        - LIMIT があるときは
+        - 今のアクセス方法が全件走査かインデックスの走査なら
+        - カバリングインデックスかクラスタ化インデックスの候補
+        - それ以外は、候補の順で LIMIT 行を得るコストが
+        - インデックスの順で済ませられないときは

@@ -1,0 +1,96 @@
+purpose: 部分計画は、結合順序の探索の途中で持つ、確定したテーブルの並びと、その累積コストと行数の見積もり
+classes:
+  optimizer/partial-plan.md:
+    title: 部分計画が持つもの
+    elements:
+      部分計画: server.session.optimizer.pp
+    described: {}
+flows:
+  009_optimizer/optimizer.md#結合順序の探索: 結合順序の探索
+  optimizer/join-extension.md: テーブルを 1 つ足した部分計画の扱い
+  optimizer/branch-extension.md: 続ける枝の部分計画の伸ばし方
+  optimizer/access-method.md: アクセス方法の選択
+matrices:
+  optimizer/search-depth.md:
+    title: 探索の深さ
+    groups: {}
+    values: {}
+    marks: {}
+notes:
+  009_optimizer/optimizer.md#結合順序の探索:
+    - 既定の深さでは最後まで伸ばすので
+  optimizer/join-extension.md:
+    - 打ち切りの経験則 (既定で有効) は
+  optimizer/branch-extension.md:
+    - どの順に足しても行数が変わらないので
+  optimizer/access-method.md:
+    - 走査系は、全件走査 / インデックスの走査
+    - 比べ方は、コストモデルの
+compare:
+  009_optimizer/optimizer.md#部分計画:
+    rows:
+      - left: []
+        right:
+          - item: 探索の深さはサーバーの設定ファイルの値で持つ
+          - item: 打ち切りの経験則を使うかは
+coverage:
+  sections:
+    009_optimizer/optimizer.md#部分計画:
+      models:
+        - optimizer/partial-plan.md
+        - optimizer/join-extension.md
+        - optimizer/branch-extension.md
+        - optimizer/search-depth.md
+      # The flowchart of the search of the join order, the flowcharts of a table added and of the branch it goes on
+      # with, and the table of the depths of the search show these items. The columns laid side by side are titled after the items that head them.
+      read:
+        - MySQL での仕様
+        - オプティマイザは、候補のテーブルを並べ替えてから探索を始める
+        - 他のテーブルに依存するテーブルを後に置き
+        - オプティマイザは空の部分計画から始め
+        - 有望さは、部分計画を探索の深さまで伸ばして
+        - 伸ばす途中で、累積コストがそれまでの最良の計画のコスト以上に
+        - オプティマイザは、テーブルを足した部分計画の行数とコストが両方とも最良以上なら
+        - ただし、ORDER BY のカラムがすべて 1 つのテーブルにあり
+        - 最良を更新するのは
+        - 足したテーブルが、残りのテーブルの値で引く等値検索を持たない
+        - 足したテーブルの 1 回あたりの行数が 2 未満
+        - 一意キーの等値検索でつながるテーブルの連なりは
+        - まとめるのは、打ち切りの経験則が有効で
+        - ORDER BY のカラムが 1 つのテーブルだけにあり
+        - 並べ替えのコストは、最後の段の部分計画の行数
+        - 探索の深さの既定は 62 で
+        - 深さを 0 にすると
+        - MineSQL 特有の仕様
+      trim:
+        - 探索の深さはサーバーの設定ファイルの値で持つ
+        - 打ち切りの経験則を使うかは
+    009_optimizer/optimizer.md#結合順序の探索:
+      drawn:
+        - 009_optimizer/optimizer.md#結合順序の探索
+      # The flowcharts of the access method and of a table added show the first two items.
+      read:
+        - オプティマイザは、部分計画にテーブルを足すごとにアクセス方法を選び
+        - 伸ばす途中で累積コストがそれまでの最良の計画のコスト以上になった枝は
+    009_optimizer/optimizer.md#アクセス方法の選択:
+      models:
+        - optimizer/access-method.md
+        - optimizer/join-buffer.md
+        - optimizer/full-scan-review.md
+      read:
+        - 部分計画にテーブルを 1 つ足すとき
+        - キーの使い方の一覧から、依存するテーブルがそろっている
+        - 定数だけでキーの一部のカラムを使う等値検索は
+        - 同じインデックスでより多くのカラムを使う範囲走査が
+        - 等値検索の行数がテーブルの行数より少なく
+        - 範囲走査が等値検索と同じインデックスを使い
+        - 範囲走査がスキップスキャンのときは当てはめない
+        - テーブルにカバリングインデックスがあれば、走査を考えずに
+        - 範囲走査があるときは、範囲走査がインデックスマージ (積) で
+        - それ以外は、走査系のアクセス方法のコストを等値検索と比べ
+        - 走査系を選んだ段には、結合バッファを使う印を付ける
+        - 定数テーブルを除いた最初の段には付けない
+        - 結合順序が決まった後、オプティマイザは全件走査の段を
+        - テーブルにカバリングインデックスがあれば、コストを比べずに
+        - 使うのは、カバリングインデックスのうちキーが最も短い
+        - そのキーのカラム数がテーブルのカラム数以上なら

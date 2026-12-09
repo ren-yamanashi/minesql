@@ -1,0 +1,94 @@
+purpose: 区間の木は、WHERE の条件から作る、インデックスごとの読む区間の集まり
+classes:
+  optimizer/range-tree.md:
+    title: 区間の木が持つもの
+    elements:
+      区間の木: server.session.optimizer.rt
+    described: {}
+flows:
+  optimizer/range-baseline.md: 範囲オプティマイザが候補を残すか
+  optimizer/range-rows.md: 区間ごとの行数の決め方
+  optimizer/mrr.md: MRR を使うか
+matrices:
+  optimizer/index-merge.md:
+    title: インデックスマージの種類
+    groups: {}
+    values: {}
+    marks: {}
+bands:
+  optimizer/composite-index.md: 複合インデックスの区間
+  optimizer/skip-scan.md: スキップスキャンの形
+ranges:
+  optimizer/conditions.md: 条件が作る区間
+notes:
+  optimizer/composite-index.md:
+    - 複合インデックスでは
+    - あるカラムの区間が
+  optimizer/skip-scan.md:
+    - 候補にするのは、次をすべて満たすとき
+    - SELECT が 1 つのテーブルだけを参照する
+    - ORDER BY が降順でなく
+    - SELECT が参照するカラムがすべて
+  optimizer/mrr.md:
+    - MRR は、セカンダリインデックスで集めた行の位置を
+compare:
+  009_optimizer/optimizer.md#区間の木:
+    rows:
+      - left:
+          - item: 区間の木を作るメモリが上限
+          - item: 区間の木から、1 つのインデックスの範囲走査と
+          - item: テーブルの行数の見積もりは
+        right:
+          - item: ストレージエンジンに見積もりを要求する区間の数の上限は
+          - item: 区間の木を作るメモリの上限は
+# The drawings in the order of the items they draw, and the rules no drawing shows after them.
+order:
+  009_optimizer/optimizer.md#区間の木:
+    - optimizer/conditions.md
+    - optimizer/composite-index.md
+    - optimizer/range-baseline.md
+    - optimizer/range-rows.md
+    - optimizer/index-merge.md
+    - optimizer/skip-scan.md
+    - optimizer/mrr.md
+    - 009_optimizer/optimizer.md#区間の木 compare
+coverage:
+  sections:
+    009_optimizer/optimizer.md#区間の木:
+      models:
+        - optimizer/range-tree.md
+        - optimizer/conditions.md
+        - optimizer/composite-index.md
+        - optimizer/skip-scan.md
+        - optimizer/range-baseline.md
+        - optimizer/range-rows.md
+        - optimizer/mrr.md
+        - optimizer/index-merge.md
+      # The items the drawings show. The columns laid side by side are titled after the items that head them.
+      read:
+        - MySQL での仕様
+        - 範囲オプティマイザは、WHERE の条件をインデックスごとに読む区間の木に変える
+        - AND でつないだ条件は区間の交わり
+        - e.g. `(a, b)`
+        - 範囲オプティマイザは、全件走査のコストを基準にし
+        - 全件走査のコストがごく小さい (2.0 以下)
+        - カバリングインデックスがあれば、その走査のコストが低いときに
+        - オプティマイザは、等値の区間の数が上限 (既定 200) に達していなければ
+        - 上限に達したときは、1 キー値あたりの行数の統計から見積もる
+        - 上限を 0 にすると、常にストレージエンジンに要求する
+        - 複合インデックスの先頭のカラムに条件がないときは
+        - 飛ばすカラムの後ろのカラムに、1 つの区間になる範囲の条件がある
+        - 飛ばすカラムの前のカラムには、定数との等値の条件だけを置ける
+        - 範囲走査で主キー以外の非カバリングのインデックスを使うとき
+        - 候補にするのは、クラスタ化インデックスの大きさがバッファプール以上で
+        - 並べ替えを省くために順序が要る範囲走査では
+        - インデックスマージには次の 3 つがある
+        - "和: OR でつないだ条件を"
+        - "ソートして和: 範囲を含む OR で"
+        - "積: AND でつないだ等値条件を"
+        - MineSQL 特有の仕様
+      support:
+        - GROUP BY / DISTINCT のためのスキップスキャンは持たない
+      trim:
+        - ストレージエンジンに見積もりを要求する区間の数の上限は
+        - 区間の木を作るメモリの上限は
