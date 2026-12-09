@@ -79,6 +79,7 @@ children:
       - parser/sql-command.md
       - parser/command-kinds.md
       - parser/rename-table.md
+      - prepare/command-states.md
     element: server.session.parser.c
     title: SQL コマンド
 coverage:

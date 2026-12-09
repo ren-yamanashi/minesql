@@ -1,5 +1,4 @@
-# The page of type_rules.md under the prepare's page.
-purpose: プリペアが型決定で参照する規則。型が違う 2 つの値を比べる、計算する、カラムに代入するときにどの型にそろえるかは 2 つの値の型の組で決まり、文字列どうしの比較の結果は照合順序で決まる
+purpose: 型の規則は、リテラルの型と、比較・算術・代入の型の決め方を定めたもので、プリペアの型決定が参照する
 flows:
   prepare/types-case.md: CASE の評価
 # A table of models/ whose cells are words, not whether the row and the column go together, has no groups: all its
@@ -17,11 +16,6 @@ matrices:
     marks: {}
   prepare/types-arithmetic.md:
     title: 計算する型 (MineSQL)
-    groups: {}
-    values: {}
-    marks: {}
-  prepare/types-compare-mysql.md:
-    title: "MySQL の設計の要点: 型の決め方 (比較の型)"
     groups: {}
     values: {}
     marks: {}
@@ -168,10 +162,6 @@ notes:
     - 浮動小数点は最も近い整数に丸める
   prepare/types-case-type.md:
     - CASE の結果の型の分類は
-  prepare/types-compare-mysql.md:
-    - 一部のカラム (BIGINT、日時) と定数
-    - 文字列カラムと数値の比較は
-    - 数値カラムと文字列定数の比較では
 coverage:
   finished:
     - 008_prepare/type_rules.md
@@ -321,15 +311,25 @@ coverage:
         - INSERT / UPDATE / DELETE では、既定の厳格モード
         - 0 での除算は、どの文脈でも
         - MySQL は、SELECT では NULL
+    # The band of a string read as a number shows the string that cannot be read, and the matrices of the assignment the
+    # conversions and their errors; the table of support tells how MySQL chooses the type of a comparison.
     008_prepare/type_rules.md#型の決め方:
       models:
-        - prepare/types-compare-mysql.md
         - prepare/types-string-1-expression.md
         - prepare/types-assignment.md
         - prepare/types-warnings.md
-      # The matrix shows the types of a comparison, the band of a string read as a number the string that cannot be
-      # read, and the matrices of the assignment the conversions and their errors.
       read:
-        - 比較の型は、同じ型なら
         - 文字列を数値として読めないときは
         - 代入では値をカラムの型に変換し
+      support:
+        - 比較の型は、同じ型なら
+        - 一部のカラム (BIGINT、日時) と定数
+        - 文字列カラムと数値の比較は
+        - 数値カラムと文字列定数の比較では
+    # The purpose of the page says what the rules are and what refers to them, and the page is where they are.
+    008_prepare/prepare.md#型の規則:
+      by:
+        - 008_prepare/type_rules.md#値の型と、比較・算術・代入の型
+      read:
+        - 型の規則は、リテラル
+        - 規則の中身は

@@ -68,6 +68,14 @@ links:
   parser/expression-rewrites.md: 同じ意味の書き方がそろう式のノード
   parser/statement-rewrites.md: 同じ意味の書き方がそろうステートメントのノード
 notes:
+  # What a table reference and the nodes of an expression have once the prepare resolves them, from its document.
+  parser/ast-resolved.md:
+    - テーブル参照は FROM の項目 1 つごとに
+    - テーブル参照を解決すると
+    - テーブル参照が解決済みかどうかは
+    - 式はツリーで
+    - プリペアは解決の結果をノード自身に
+    - 式のノードは解決済みかどうか
   parser/select-ast.md:
     - クエリブロックは 1 つの SELECT に対応する単位で
     - プリペアが同じノードに

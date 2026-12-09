@@ -1,4 +1,7 @@
 purpose: ディクショナリクライアントは、内部セッションが定義を取得・保存・変更・削除するときに使う
+# The box of the dictionary client on the diagram of the prepare opens this page.
+openedBy:
+  prepare: server.dict.dc
 classes:
   dictionary/client.md:
     title: ディクショナリクライアントが持つもの
