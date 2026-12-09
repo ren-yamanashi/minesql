@@ -1,7 +1,6 @@
 ---
 from:
   - 011_storage/003_buffer/buffer_pool.md#ページクリーナー
-  - 011_storage/003_buffer/buffer_pool.md#書き出し量の調整
 drawing: tree
 tags:
   target:
