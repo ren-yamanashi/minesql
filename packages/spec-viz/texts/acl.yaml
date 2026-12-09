@@ -1,10 +1,10 @@
-purpose: どのアカウントが接続でき、そのアカウントがどのステートメントを実行してよいかを定める。認証とプリペアはここのアカウントと規則をもとに判定し、アカウント管理ステートメントと GRANT / REVOKE がアカウントを書き換える
+# The purpose also gives where the name comes from, a list above the document's first section that the diagram of the
+# parts showed only on hover.
+purpose: "どのアカウントが接続でき、そのアカウントがどのステートメントを実行してよいかを定める。認証とプリペアはここのアカウントと規則をもとに判定し、アカウント管理ステートメントと GRANT / REVOKE がアカウントを書き換える。名前は MySQL のソースの呼び名 (ACL: Access Control List) から取った。MySQL は、アカウントと権限を持つテーブル群を ACL テーブルと呼び、ACL テーブルをメモリに読み込んだものを ACL キャッシュと呼ぶ"
 elements:
   server.acl: |-
     アカウントと権限に関する情報をストレージエンジンに永続化する。
     また、どのステートメントにどの権限が要るかを定める。
-    名前は MySQL のソースの呼び名 (ACL: Access Control List) から取った。
-    MySQL は、アカウントと権限を持つテーブル群を ACL テーブルと呼び、ACL テーブルをメモリに読み込んだものを ACL キャッシュと呼ぶ
   server.acl.u: "`minesql.user` の 1 行で、ホストと名前で識別し、認証文字列とグローバル権限を持つ"
   server.acl.r: ステートメントの種別と必要なグローバル権限の対応表
   ext_a: ""
@@ -115,7 +115,6 @@ notes:
     - 権限のカラムは `'N'` か
     - "`authentication_string` の長さは"
     - "`Host` と `User` の値の比較には"
-    - "`mysql.user` は `User` を"
     - MineSQL は `root` と
   007_acl/acl.md#権限の検査の規則 2:
     - 番号、SQLSTATE、メッセージの書式は
@@ -125,7 +124,6 @@ notes:
   acl/out-of-scope.md:
     - TLS 接続そのものは持ち
   acl/account-row.md:
-    - 認証プラグイン名は持たない
     - "`mysql.user` は、ホストと名前の組"
     - 権限テーブル (`mysql.user` のほか
   acl/privilege-copy-mysql.md:
@@ -138,7 +136,6 @@ notes:
     - アカウントの作成とパスワードの変更のときに
     - MineSQL 特有の仕様
     - 反復回数は 5000 回に固定し
-    - 既定で 5000 回のダイジェストの反復
   acl/example.md:
     - 照合では
   acl/salt.md:
@@ -168,8 +165,11 @@ notes:
     - MineSQL は同じ文で
     - 名前は `root`、ホストは
     - パスワードの期限を持たないので
+  # The design point of MySQL's authentication string stands below MySQL's path that generates the string, so that it
+  # is not read as a rule beside the items of MineSQL's own specification.
   acl/statement-path.md:
     - "`CREATE USER` から `DROP USER` まで"
+    - 既定で 5000 回のダイジェストの反復
   acl/check-stages-minesql.md:
     - グローバル権限しか持たない MineSQL では
 children:
@@ -232,10 +232,13 @@ coverage:
         - アカウントごとの設定 (パスワードの期限
         - MineSQL 特有の仕様
         - 1 行が持つのは
-        - アカウントごとの設定のカラムは持たない
         - 権限テーブルは `minesql.user` の 1 つだけ
         - minesql.user のカラム
         - 主キーは
+      support:
+        - 認証プラグイン名は持たない
+        - アカウントごとの設定のカラムは持たない
+        - "`mysql.user` は `User` を"
     007_acl/acl.md#認証文字列:
       drawn:
         - 007_acl/acl.md#認証文字列
@@ -325,6 +328,8 @@ coverage:
         - "`GRANT` で、対象の"
         - "`REVOKE` で、対象の"
         - ホストが `%` でない
+      support:
+        - MySQL はホストに名前やパターンを
     007_acl/acl.md#資格情報の変更の通知:
       models:
         - acl/notify-mysql.md
@@ -374,8 +379,6 @@ coverage:
         - 属性を検証し
         - "`mysql.user` の行を置き換える"
         - キャッシュを更新する
-      # The specification puts the notice before the commit, and MySQL commits first; drawn when it is settled.
-      later:
         - ストレージエンジンと監査に通知する
         - コミットする
     007_acl/acl.md#検査の 2 段階:
@@ -387,6 +390,6 @@ coverage:
         - 名前解決の後に、テーブルとカラムの単位で足りているか
     007_acl/acl.md#caching_sha2_password の認証文字列:
       models:
-        - acl/auth-string-generation.md
+        - acl/statement-path.md
     007_acl/acl.md#参考資料:
       references: true

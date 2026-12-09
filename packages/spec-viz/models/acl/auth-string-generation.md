@@ -1,7 +1,6 @@
 ---
 from:
   - 007_acl/acl.md#認証文字列
-  - 007_acl/acl.md#caching_sha2_password の認証文字列
 ---
 
 ```mermaid
