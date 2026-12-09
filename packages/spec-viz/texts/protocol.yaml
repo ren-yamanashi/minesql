@@ -50,6 +50,8 @@ children:
       - protocol/flags.md
       - protocol/row-example.md
       - protocol/reference/column-metadata.md
+      - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
+      - 001_protocol/reference/message_spec.md#Notice
       - 001_protocol/reference/message_spec.md#エラー (Mysqlx.Error)
       - protocol/reference/datatype-kinds.md
       - protocol/reference/datatype-values.md
