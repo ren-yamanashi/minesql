@@ -147,7 +147,6 @@ matrices:
     marks: {}
 sequences:
   optimizer/open-table-stats.md: オプティマイザが開いたテーブルから読む統計
-  optimizer/histogram-read.md: テーブルを開くときのヒストグラムの受け渡し
 bands:
   optimizer/composite-index.md: 複合インデックスの区間
   optimizer/skip-scan.md: スキップスキャンの形

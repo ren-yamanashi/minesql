@@ -131,7 +131,6 @@ describe("documentClaims", () => {
   it("reads the section of every document of the specification that has it, but for the subsections listed", () => {
     // GIVEN
     const unreadable = [
-      "008_prepare/reference/prepare_spec.md#エラーの番号: a table is not a bullet list of claims",
       "010_executor/reference/executor_spec.md#テーブルとインデックスの読み取り: a heading of level 4 is not a bullet list of claims",
       "010_executor/reference/executor_spec.md#エラーの番号: a table is not a bullet list of claims",
     ];

@@ -1,0 +1,43 @@
+purpose: 名前解決コンテキストは、そのクエリブロックの FROM にあるテーブルの一覧で、名前解決はカラム名をこの中から探す
+classes:
+  prepare/name-resolution-context.md:
+    title: 名前解決コンテキストが持つもの
+    elements:
+      名前解決コンテキスト: server.session.prepare.n
+    described: {}
+flows:
+  prepare/column-name.md: カラム名の探し方
+  prepare/order-by.md: ORDER BY の項目の探し方
+notes:
+  prepare/name-resolution-context.md:
+    - MySQL での仕様
+    - 名前解決コンテキストはクエリブロックごとに
+    - MineSQL 特有の仕様
+    - サブクエリがないので
+  prepare/column-name.md:
+    - MySQL での仕様
+    - 別名を付けたテーブルは別名で探す
+    - 名前の探し方の規則
+    - 別名を付けたテーブルは別名でだけ
+    - 同じ名前のテーブルが
+    - カラム名は大文字小文字
+    - MineSQL 特有の仕様
+    - スキーマ名とテーブル名も
+coverage:
+  sections:
+    008_prepare/prepare.md#名前解決コンテキスト:
+      models:
+        - prepare/name-resolution-context.md
+        - prepare/column-name.md
+        - prepare/components.md
+      # The flowchart of a column name shows how a name is looked for, and the flowchart of a table reference on the page
+      # of the prepare the default schema.
+      read:
+        - 名前解決は、修飾のないカラム名
+        - 修飾のないテーブル名は
+      # The rows of subqueries and of the case of names in the table of support tell what MySQL does besides.
+      support:
+        - サブクエリでは内側のコンテキスト
+      reword:
+        カラム名は大文字小文字:
+          - "区別せず、スキーマ名とテーブル名を区別するかは OS と設定 (`lower_case_table_names`) で決まる": 区別しない
