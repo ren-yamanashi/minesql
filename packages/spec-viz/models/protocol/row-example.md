@@ -10,11 +10,17 @@ band:
   rows:
     - name: "`SELECT 1 AS id, 'Alice' AS name` の `Row` のペイロード"
       cells:
-        - name: 1 つ目のカラムの値 (長さ 1)
+        - name: 1 つ目のカラムの値
           size: 3
-        - name: 2 つ目のカラムの値 (長さ 6)
+        - name: 2 つ目のカラムの値
           size: 8
   brackets:
+    - row: "`SELECT 1 AS id, 'Alice' AS name` の `Row` のペイロード"
+      at: [1, 2]
+      label: 長さ 1
+    - row: "`SELECT 1 AS id, 'Alice' AS name` の `Row` のペイロード"
+      at: [4, 5]
+      label: 長さ 6
     - row: "`SELECT 1 AS id, 'Alice' AS name` の `Row` のペイロード"
       at: [2, 3]
       side: below
@@ -30,8 +36,8 @@ band:
   examples:
     - values:
         - cells:
-            - 1 つ目のカラムの値 (長さ 1)
-            - 2 つ目のカラムの値 (長さ 6)
+            - 1 つ目のカラムの値
+            - 2 つ目のカラムの値
           item: "例: `SELECT 1 AS id"
           code: 3
           split: " "

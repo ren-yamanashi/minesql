@@ -3,7 +3,12 @@
 # L149 on are read as one code block of the section of the measurement; the tables of models/ draw them.
 purpose: message_spec.md から分けた、X Plugin の実装の振る舞いの記録 (実測値、doc コメントと実装の差、状態ごとの例外的な応答)。.proto ファイルが定める契約ではないが、クライアントはこの振る舞いも前提にしうるため、MineSQL も互換の要件として同じ応答をする。実装時の参照資料で、読む順には含めない
 matrices:
-  protocol/reference/capabilities-measured.md:
+  protocol/reference/x-plugin/0a-measured-sources.md:
+    title: capability の構成のソース
+    groups: {}
+    values: {}
+    marks: {}
+  protocol/reference/x-plugin/0b-capabilities-measured.md:
     title: CapabilitiesGet の応答 (MySQL 8.0.39、TCP の非 TLS 接続での実測)
     groups:
       MineSQL の応答:
@@ -11,11 +16,6 @@ matrices:
     values:
       同じ値: "yes"
       返さない: "no"
-    marks: {}
-  protocol/reference/x-plugin/0-measured-sources.md:
-    title: capability の構成のソース
-    groups: {}
-    values: {}
     marks: {}
   protocol/reference/x-plugin/1-mechanism-auto-select.md:
     title: 公式クライアントの認証メカニズムの自動選択
@@ -52,8 +52,9 @@ matrices:
     groups: {}
     values: {}
     marks: {}
+# The notes speak of the measurement below them, so that they are of the table of its sources, drawn above it.
 notes:
-  protocol/reference/capabilities-measured.md:
+  protocol/reference/x-plugin/0a-measured-sources.md:
     - 下の実測は MySQL 8.0.39 のものだが
     - そのうち `session_connect_attrs` は
     - "`authentication.mechanisms` の値は"
@@ -63,8 +64,8 @@ coverage:
   sections:
     001_protocol/reference/x_plugin_behavior.md#capability の実測値:
       models:
-        - protocol/reference/capabilities-measured.md
-        - protocol/reference/x-plugin/0-measured-sources.md
+        - protocol/reference/x-plugin/0a-measured-sources.md
+        - protocol/reference/x-plugin/0b-capabilities-measured.md
         - protocol/reference/x-plugin/1-mechanism-auto-select.md
         - protocol/reference/x-plugin/2-reauthentication.md
         - protocol/reference/x-plugin/3-doc-comment-and-implementation.md
