@@ -1,7 +1,6 @@
 # The page of the part サーバーから見た境界 under the storage engine's page. The elements this file does not give are
-# drawn with the texts of texts/storage.yaml. The sequence diagram of ステートメントの実行 is the main flow of the storage
-# engine's page.
-purpose: サーバーがストレージエンジンを使うときに通る境界。サーバーはストレージエンジンの中の部品を見ず、ここに並ぶ構成要素への操作だけで、定義と行を受け渡し、トランザクションを進め、統計を読む。行の形式の変換と外部キーの検査は、ストレージエンジンの側で行う
+# drawn with the texts of texts/storage.yaml.
+purpose: サーバーがストレージエンジンを使うときに見えるのは、開いたテーブル、トランザクション、統計、DDL ログ、AUTO_INCREMENT のカウンタの構成要素だけで、ストレージエンジンの中の部品 (ページ、バッファプール、B+Tree、ログ) は見えない
 elements:
   server.engine.bd.t: 開いているテーブルの内部形式と、走査の現在位置を持つ (テーブルを開いた内部セッションごとに 1 つ)
   server.engine.bd.x: 内部セッションごとに 1 つ
@@ -62,6 +61,7 @@ sequences:
   storage/boundary/sampling.md: サンプリングの読み取り
   storage/boundary/auto-increment.md: AUTO_INCREMENT の予約と挿入
   storage/boundary/mrr.md: MRR
+  011_storage/001_boundary/storage_boundary.md#ステートメントの実行: ステートメントの実行
   011_storage/001_boundary/storage_boundary.md#起動とリカバリ: 起動とリカバリ
 # The counter the storage engine keeps, on its card from the message that moves it.
 badges:
@@ -105,15 +105,17 @@ tables:
     - 011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作
   キーで探す操作の探し方:
     - 011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作 2
-prose:
-  - 011_storage/001_boundary/storage_boundary.md#担わないこと
-  - 011_storage/001_boundary/storage_boundary.md#MineSQL の設計の要点
 compare:
   011_storage/001_boundary/storage_boundary.md#AUTO_INCREMENT の採番: {}
   011_storage/001_boundary/storage_boundary.md#トランザクション: {}
   011_storage/001_boundary/storage_boundary.md#統計: {}
   011_storage/001_boundary/storage_boundary.md#テーブルの作成・変更・削除: {}
 notes:
+  storage/boundary/visible.md:
+    - サーバー側のモジュール (オプティマイザ、エグゼキュータ) は
+  storage/boundary/statement.md:
+    - ストレージエンジンは定義から組み立てた内部形式を保持し
+    - ストレージエンジンは、行の読み書きの中で起きたエラー
   storage/boundary/definitions-and-rows.md:
     - 定義の受け渡しの向きは常に
     - サーバーとストレージエンジンは、行をサーバーの行形式
@@ -152,7 +154,6 @@ notes:
     - サーバーの指示は、トランザクション全体の
   storage/boundary/statistics.md:
     - ストレージエンジンは、インデックスごとにバッファプール上のページの割合も
-    - ストレージエンジンは、行数とキー値の種類数を永続統計に持つ
     - 範囲の行数は条件の値ごとに違うので
   storage/boundary/table-body.md:
     - ストレージエンジン固有の情報
@@ -161,22 +162,25 @@ notes:
     - 削除と名前の変更は
     - ストレージエンジンは、トランザクションで戻せない操作
     - サーバーはコミットの後に DDL ログの再生を指示し
-  storage/boundary/two-kinds.md:
-    - MySQL はストレージエンジンを差し替えられる構造を持つ
+  # The rules of the order of the recovery come first: a note nested deeper than the note before it is shown inside that
+  # note.
   011_storage/001_boundary/storage_boundary.md#起動とリカバリ:
-    - クラッシュリカバリと背景でのロールバックの仕組みは
-    - DDL ログの再生の中身は
+    - ストレージエンジンは、redo ログの適用を
+    - サーバーは、ディクショナリが読めるようになった後に
     - ストレージエンジンは、その前にディクショナリを変更していた
-    - ディクショナリテーブルにそのトランザクションのロックを残さないため
     - ストレージエンジンは、残りの未完了のトランザクションのロールバックを
     - 背景スレッドは戻す対象のテーブルに
+    - クラッシュリカバリと背景でのロールバックの仕組みは
+    - DDL ログの再生の中身は
 notesFrom:
   011_storage/001_boundary/storage_boundary.md#起動とリカバリ:
     - 011_storage/001_boundary/storage_boundary.md#リカバリの順序
-children:
-  reference/storage-boundary-spec:
-    document: reference/storage_boundary_spec.md
-    title: ストレージエンジンの境界の詳細仕様
+# The sequence diagram of the model, which also shows how the storage engine keeps the internal form, before the diagram
+# of the specification.
+order:
+  011_storage/001_boundary/storage_boundary.md#ステートメントの実行:
+    - storage/boundary/statement.md
+    - 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
 coverage:
   finished:
     - 011_storage/001_boundary/storage_boundary.md
@@ -216,9 +220,9 @@ coverage:
         - 起動とリカバリ
         - 続くサーバーの指示で
         - 残りの未完了のトランザクションは
+    # The table of support has a row of each.
     011_storage/001_boundary/storage_boundary.md#担わないこと:
-      drawn:
-        - 011_storage/001_boundary/storage_boundary.md#担わないこと
+      support: true
     011_storage/001_boundary/storage_boundary.md#構成要素:
       drawn:
         - storage_3
@@ -335,6 +339,14 @@ coverage:
       trim:
         - テーブルをどのテーブルスペースに置くかは
         - テーブルスペースはディクショナリのオブジェクトにしない
+    011_storage/001_boundary/storage_boundary.md#ステートメントの実行:
+      drawn:
+        - 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
+      models:
+        - storage/boundary/statement.md
+      # The sequences open the table at the start of the statement and close it at its end.
+      read:
+        - サーバーはステートメントごとにテーブルを開いて閉じる
     011_storage/001_boundary/storage_boundary.md#起動とリカバリ:
       drawn:
         - 011_storage/001_boundary/storage_boundary.md#起動とリカバリ
@@ -360,13 +372,18 @@ coverage:
         - storage/boundary/statistics.md
       read:
         - 要求のたびに B+Tree を上から下へ辿り
+      # The reason of the persistent statistics, which the section 統計 states.
+      support:
+        - ストレージエンジンは、行数とキー値の種類数を永続統計に持つ
+    # The notes below the sequence diagram of 起動とリカバリ show the rules.
     011_storage/001_boundary/storage_boundary.md#リカバリの順序:
       by:
         - 011_storage/001_boundary/storage_boundary.md#起動とリカバリ
-      # The sequence diagram of 起動とリカバリ shows the order, and its notes the reasons.
-      read:
-        - ストレージエンジンは、redo ログの適用を
-        - サーバーは、ディクショナリが読めるようになった後に
+      support:
+        - ディクショナリテーブルにそのトランザクションのロックを残さないため
+    # The table of support tells the first item; the item under it is a note below the table of what the server sees.
     011_storage/001_boundary/storage_boundary.md#MineSQL の設計の要点:
-      drawn:
-        - 011_storage/001_boundary/storage_boundary.md#MineSQL の設計の要点
+      models:
+        - storage/boundary/visible.md
+      support:
+        - ストレージエンジンは 1 つだが

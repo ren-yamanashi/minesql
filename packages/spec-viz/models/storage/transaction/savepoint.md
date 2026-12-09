@@ -3,7 +3,6 @@ from:
   - 011_storage/008_transaction/transaction.md#セーブポイント
   - 011_storage/008_transaction/transaction.md#ステートメントの終わり
   - 011_storage/008_transaction/transaction.md#ロールバック
-  - 011_storage/008_transaction/transaction.md#担わないこと
 ---
 
 ```yaml

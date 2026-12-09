@@ -1,6 +1,6 @@
 # The page of the part トランザクション under the storage engine's page. The elements this file does not give are
 # drawn with the texts of texts/storage.yaml.
-purpose: 内部セッションの指示で、ステートメントが書いた変更をトランザクションの単位でコミットするかロールバックする。トランザクションは読み取り専用で始まり、書き込む前に読み書きに切り替わって ID を受け取る。コミットは undo ログの状態の書き換えで成り立ち、行ロックを解放してから redo ログを同期する。ロールバックは、全体もステートメントの開始時点までも、戻す先の undo ログレコードの番号だけが違う同じ処理で行う。undo ログと Read View は undo ログと MVCC の文書に、行ロックはロックの文書に、DDL のトランザクションは DDL の文書に、どのエラーでどこまで戻すかはエグゼキュータの文書に書く
+purpose: トランザクションは内部セッションごとに 1 つあり、状態と ID のほか、割り当てた undo ログ、Read View、行ロックの一覧、戻す先を表すセーブポイントを持つ。ID のカウンタは ID と番号を 1 つの通し番号から払い出し、進行中の読み書きのトランザクションの一覧は Read View を作るときに写す ID の配列を持つ
 elements:
   server.engine.tx.t: 内部セッションごとに 1 つあり、終わると次のトランザクションに使い直す
   server.engine.tx.c: トランザクション ID とトランザクション番号を、1 つの通し番号から払い出すカウンタ
@@ -20,35 +20,10 @@ relations:
   server.engine.tx.c -> ext_sys: 256 ごとに書き出す
   ext_rv -> server.engine.tx.l: "作るときに ID の配列と\n番号の一覧を写す"
   server.session -> server.engine.tx.t: "コミットと\nロールバックを指示する"
-mainFlow:
-  id: 011_storage/008_transaction/transaction.md#コミット
-  heading: Main flow
-  restHeading: Details
 flows:
   storage/transaction/switch-steps.md: 読み書きへの切り替えの手順
   storage/transaction/statement-end.md: ステートメントの終わり
   storage/transaction/rollback.md: ロールバック (トランザクション全体と、ステートメントの開始時点まで)
-sequences:
-  011_storage/008_transaction/transaction.md#コミット: 書き込んだトランザクションのコミット
-  storage/transaction/commit-read-only.md: 書き込んでいないトランザクションのコミット
-# The state of the transaction on its card, and where the commit holds on the cards of the logs.
-badges:
-  011_storage/008_transaction/transaction.md#コミット:
-    - after: mini-transaction で undo ログの状態を書き換え、更新 undo ログを History List に入れる
-      participant: トランザクション
-      badge: 進行中
-    - after: mini-transaction をコミットする
-      participant: undo ログ
-      badge: ファイル上の構造でのコミットが成り立つ
-    - after: 一覧から外し、状態をコミット済みにする
-      participant: トランザクション
-      badge: コミット済み
-    - after: コミットの LSN まで redo ログを同期する
-      participant: redo ログ
-      badge: コミットは永続
-    - after: 状態を未開始に戻す
-      participant: トランザクション
-      badge: 未開始
 states:
   storage/transaction/lifecycle.md:
     title: トランザクションの状態の遷移
@@ -85,20 +60,8 @@ classes:
       - "番号の一覧:"
       - コミットの mini-transaction を終えるまで
       - "セーブポイント:"
-# Tables of models/ drawn as matrices. The two whose cells are words have no groups: their columns are drawn as written.
+# Tables of models/ drawn as matrices, whose cells are words: their columns are drawn as written.
 matrices:
-  storage/transaction/state-kinds.md:
-    title: トランザクションの状態 (MySQL と MineSQL)
-    groups:
-      持つか:
-        - MySQL
-        - MineSQL
-    values:
-      持つ: "yes"
-      持たない: "no"
-    marks:
-      前回が非同期にロールバックされた印つきの未開始: 高優先度のトランザクションと
-      2 相コミットの準備済み: 2 相コミットと XA の準備済みの状態
   storage/transaction/start-and-switch.md:
     title: どの操作でトランザクションを始め、読み書きに切り替えるか
     groups: {}
@@ -125,43 +88,20 @@ compare:
   011_storage/008_transaction/transaction.md#読み書きへの切り替えとトランザクション ID: {}
   011_storage/008_transaction/transaction.md#ID のカウンタ: {}
   011_storage/008_transaction/transaction.md#セーブポイント: {}
-children:
-  reference/transaction-spec:
-    document: reference/transaction_spec.md
-    title: トランザクションの詳細仕様
 notes:
-  011_storage/008_transaction/transaction.md#コミット:
-    - 更新 undo ログを持つトランザクションは
-    - redo ログの同期は、行ロックを解放した後に
-    - ロックを待っていたトランザクションは
-    - undo ログの状態の書き換えは
-    - コミットを undo ログの状態の書き換えで表すので
-    - 行ロックを解放してから redo ログを同期するので
-    - 複数のトランザクションの同期を 1 回にまとめやすい
-    - コミットを同時に行うトランザクションの数の制限
-  storage/transaction/commit-read-only.md:
-    - 書き込んでいないトランザクションのコミットは
   storage/transaction/lifecycle.md:
     - トランザクションは読み取り専用として始まり
     - 読み取り専用で始め、書き込むまで ID を払い出さない
-    - 読むだけのトランザクションは一覧に入らず
-  storage/transaction/state-kinds.md:
-    - トランザクションの仕組みは InnoDB 8.4 と同じにする
-    - 持たない機能 (2 相コミット
   storage/transaction/start-and-switch.md:
     - 進行中のトランザクションがあれば
     - "`BEGIN` の外でロックを取らない SELECT は"
-    - "`START TRANSACTION READ ONLY`"
   storage/transaction/switch-steps.md:
     - 自分の変更が、自分の Read View から見えるようにするため
   storage/transaction/id-counter.md:
     - 書き込みは専用の mini-transaction で行う
-    - ID のカウンタを 256 ごとに書き出し
     - 未完了のトランザクションの復元は
   storage/transaction/rw-list.md:
     - 逆の順だと、まだ見えない変更の undo ログを
-  storage/transaction/savepoint.md:
-    - 名前付きのセーブポイント (
   storage/transaction/statement-end.md:
     - 制約の検査のロックを受け継ぐ印を消す
     - そのステートメントで AUTO_INCREMENT のために予約した行の数を 0 に戻す
@@ -175,11 +115,6 @@ notes:
     - ロック待ちのタイムアウトでは、既定では
     - 全体を戻すかはサーバーの設定ファイルの値で持つ
     - 全体のロールバックとステートメントのロールバックを、undo ログレコードの番号の下限だけで区別する
-# The sections of the document whose items the notes of the main flow may show, besides its own.
-notesFrom:
-  011_storage/008_transaction/transaction.md#コミット:
-    - 011_storage/008_transaction/transaction.md#担わないこと
-    - 011_storage/008_transaction/transaction.md#MySQL の設計の要点
 coverage:
   finished:
     - 011_storage/008_transaction/transaction.md
@@ -202,12 +137,9 @@ coverage:
         - "進行中の読み書きのトランザクションの一覧の管理:"
         - "コミット:"
         - "ロールバック:"
+    # The table of support has a row of each.
     011_storage/008_transaction/transaction.md#担わないこと:
-      # The marks of the rows of the matrix of the states and the notes below the drawings show the items.
-      models:
-        - storage/transaction/state-kinds.md
-        - storage/transaction/start-and-switch.md
-        - storage/transaction/savepoint.md
+      support: true
     011_storage/008_transaction/transaction.md#構成要素:
       drawn:
         - storage_10
@@ -218,18 +150,19 @@ coverage:
     011_storage/008_transaction/transaction.md#トランザクションの状態:
       models:
         - storage/transaction/lifecycle.md
-        - storage/transaction/state-kinds.md
         - storage/transaction/components.md
-      # The matrix shows the states of MySQL and MineSQL, and the state diagram when a transaction moves.
+      # The state diagram shows the states of MineSQL and when a transaction moves; the table of support tells the
+      # states of MySQL MineSQL does not have.
       read:
         - MySQL での仕様
-        - 状態は、未開始、進行中、2 相コミットの準備済み
-        - ほかに、前回が非同期に
         - コミット済みは、一覧から外してから
         - 行ロックは、コミット済みにした後に
         - トランザクションは内部セッションごとに 1 つで
         - MineSQL 特有の仕様
         - 状態は未開始、進行中、コミット済みの 3 つ
+      support:
+        - 状態は、未開始、進行中、2 相コミットの準備済み
+        - ほかに、前回が非同期に
     011_storage/008_transaction/transaction.md#開始と読み取り専用:
       models:
         - storage/transaction/start-and-switch.md
@@ -301,24 +234,6 @@ coverage:
         - "`BEGIN` の外なら"
         - "`BEGIN` の中なら"
         - "`BEGIN` の中で READ COMMITTED なら"
-    011_storage/008_transaction/transaction.md#コミット:
-      drawn:
-        - 011_storage/008_transaction/transaction.md#コミット
-      models:
-        - storage/transaction/statement-end.md
-        - storage/transaction/commit-read-only.md
-        - storage/transaction/lifecycle.md
-      # The flowchart of the end of a statement shows the first items, the badges of the main flow where the commit
-      # holds, and the order of its messages when the redo log is synced.
-      read:
-        - "`BEGIN` の外では、ステートメントの終わりがそのまま"
-        - "`BEGIN` の中のステートメントの終わりでは"
-        - READ COMMITTED では、Read View も閉じる
-        - 書き込んだトランザクションのコミットは次の順
-        - mini-transaction をコミットした時点で
-        - redo ログがディスクに届いた時点で
-        - redo ログの同期は、行ロックを解放した後に
-        - Read View を閉じ、行ロックを解放して
     011_storage/008_transaction/transaction.md#ロールバック:
       models:
         - storage/transaction/rollback.md
@@ -344,15 +259,16 @@ coverage:
       read:
         - ストレージエンジンは、トランザクションシステムのページから
         - 読んだ値に 2 × 256 を足した値を
+    # The items that state a rule are notes below the drawings: the state diagram and the rollback here, and the commit
+    # on the storage engine's page. The table of support tells the items that give only a reason.
     011_storage/008_transaction/transaction.md#MySQL の設計の要点:
-      # Each item is a note below the drawing whose reason it gives, but the last of the counter, which is the label of
-      # a bracket of the drawing of the values of the counter.
       models:
         - storage/transaction/lifecycle.md
-        - storage/transaction/id-counter.md
         - storage/transaction/rollback.md
-      read:
+      support:
+        - 読むだけのトランザクションは一覧に入らず
+        - 複数のトランザクションの同期を 1 回にまとめやすい
+        - ID のカウンタを 256 ごとに書き出し
         - 起動時に余裕を足すので
     011_storage/008_transaction/transaction.md#MineSQL の設計の要点:
-      models:
-        - storage/transaction/state-kinds.md
+      support: true

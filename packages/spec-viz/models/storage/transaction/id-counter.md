@@ -2,7 +2,6 @@
 from:
   - 011_storage/008_transaction/transaction.md#ID のカウンタ
   - 011_storage/008_transaction/transaction.md#起動時の ID のカウンタ
-  - 011_storage/008_transaction/transaction.md#MySQL の設計の要点
 ---
 
 ```yaml
@@ -31,8 +30,6 @@ ranges:
       spans:
         - { at: 8 }
   brackets:
-    - over: 書き出していない値
-      label: 起動時に余裕を足すので、書き出していない分の ID を払い出し直さない
     - over: 2 × 256
       label: ID と番号は別々のスレッドが並行して払い出せるので、足す量を 2 倍にする
 ```

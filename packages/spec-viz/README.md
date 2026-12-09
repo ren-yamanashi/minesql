@@ -555,7 +555,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - A diagram laid out by hand (`layouts/`) is laid out again in draw.io when `lifts` adds to it, as when the specification adds to it: the build fails until then.
 - The build fails when a view of `lifts` is not a view of the page, an element drawn in the place of another is not an element, or a listed element has no line with a part in the diagrams of the parts' insides.
 - A child page draws its drawings without the headings of the parts that `/storage` groups them under.
-- `/storage` draws its main flow (`mainFlow` in `texts/storage.yaml`) though that is a diagram of the document of a part (`001_boundary/storage_boundary.md`): a page whose `mainFlow` names a diagram of the document of a page below it draws the diagram in place of that page.
+- `/storage` draws its main flow (`mainFlow` in `texts/storage.yaml`) though those are diagrams of the documents of parts (`006_undo/undo_log.md`, `008_transaction/transaction.md`): a page whose `mainFlow` names a diagram of the document of a page below it draws the diagram in place of that page.
 - `id` of `mainFlow` names one diagram, or a list of diagrams the page draws in the order of the list under the heading of the main flow, each under its own title with its notes, as the page draws its other drawings. A model of `models/` of a page below is one the page takes with `drawings`. The build fails when a diagram of the list is named twice, or the page has none or more than one of an id.
 
   ```yaml
@@ -563,7 +563,6 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   # undo ログと MVCC and トランザクション moved from their texts
   mainFlow:
     id:
-      - 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
       - 011_storage/006_undo/undo_log.md#行の変更
       - 011_storage/008_transaction/transaction.md#コミット
       - storage/transaction/commit-read-only.md

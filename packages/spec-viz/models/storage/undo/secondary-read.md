@@ -1,6 +1,7 @@
 ---
 from:
   - 011_storage/006_undo/undo_log.md#Consistent Read
+  - 011_storage/006_undo/undo_log.md#MySQL の設計の要点
 at: セカンダリインデックスのレコードはトランザクション ID を
 ---
 

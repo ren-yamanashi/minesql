@@ -1,7 +1,7 @@
 ---
 from:
+  - 011_storage/006_undo/undo_log.md#パージ
   - 011_storage/006_undo/undo_log.md#パージ 2
-at: パージは、全ロールバックセグメントの
 ---
 
 ```mermaid
