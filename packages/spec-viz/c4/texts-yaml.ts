@@ -101,7 +101,7 @@ function drawingParts(document: Record<string, unknown>, where: string): Partial
     ...(opens === undefined ? {} : { opens: textMappings(opens, `${where} opens`) }),
     ...(additions === undefined ? {} : { additions: additionTexts(additions, `${where} additions`) }),
     ...(lifts === undefined ? {} : { lifts: liftTexts(lifts, `${where} lifts`) }),
-    ...(openedBy === undefined ? {} : { openedBy: textMapping(openedBy, `${where} openedBy`) }),
+    ...(openedBy === undefined ? {} : { openedBy: openedByTexts(openedBy, `${where} openedBy`) }),
     ...(syntax === undefined ? {} : { syntax: textMapping(syntax, `${where} syntax`) }),
     ...(timelines === undefined ? {} : { timelines: textMapping(timelines, `${where} timelines`) }),
     ...(notesFrom === undefined ? {} : { notesFrom: wordLists(notesFrom, `${where} notesFrom`) }),
@@ -133,6 +133,19 @@ function tableTexts(value: unknown, where: string): Record<string, TableTexts> {
           ...(opens === undefined ? {} : { opens: textMapping(opens, `${where} ${id} opens`) }),
         },
       ];
+    }),
+  );
+}
+
+/** The element (its fqn) whose box opens the page, or a list of them that is not empty, keyed by the view's id. */
+function openedByTexts(value: unknown, where: string): Record<string, string | string[]> {
+  if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
+  return Object.fromEntries(
+    Object.entries(value).map(([view, boxes]) => {
+      const at = `${where} ${view}`;
+      if (!Array.isArray(boxes)) return [view, text(boxes, at)];
+      if (boxes.length === 0) throw new Error(`${at}: an empty list`);
+      return [view, textList(boxes, at)];
     }),
   );
 }

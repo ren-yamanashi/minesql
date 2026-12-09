@@ -198,6 +198,34 @@ describe("parseTexts", () => {
     });
   });
 
+  it("reads the boxes that open the page as one element or a list of elements of each view", () => {
+    // GIVEN: input(string)
+    const yaml: string = ["openedBy:", "  session: ext_cmd", "  storage_3: [ext_d, ext_a2]"].join("\n");
+
+    // GIVEN: output(PageTexts)
+    const expected: PageTexts = {
+      elements: {},
+      relations: {},
+      openedBy: { session: "ext_cmd", storage_3: ["ext_d", "ext_a2"] },
+    };
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual(expected);
+    expect(parseTexts(printTexts(expected), "test.yaml")).toEqual(expected);
+  });
+
+  it("throws when openedBy is not a mapping, or the boxes of a view are neither a string nor a list of strings that is not empty", () => {
+    // WHEN
+    // THEN
+    expect(() => parseTexts("openedBy: x", "test.yaml")).toThrow("test.yaml openedBy: not a mapping");
+    expect(() => parseTexts("openedBy:\n  s: { a: b }", "test.yaml")).toThrow("test.yaml openedBy s: not a string");
+    expect(() => parseTexts("openedBy:\n  s: [a, 1]", "test.yaml")).toThrow("test.yaml openedBy s 1: not a string");
+    expect(() => parseTexts("openedBy:\n  s: []", "test.yaml")).toThrow("test.yaml openedBy s: an empty list");
+  });
+
   it("reads the titles of the models of scenarios as a mapping from their files to titles", () => {
     // GIVEN: input(string)
     const yaml: string = ["elements: {}", "relations: {}", "scenarios:", "  m/s.md: 入れ子"].join("\n");

@@ -443,17 +443,19 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - The note is framed in the module's color, with the link to the page in it, and the main flow of a relation shows the link under the step the note begins too. The box is edged in that color with ▸ at its top right corner, shows the page's title on hover, and opens the page when clicked or with Enter when it has the focus; a line under the flowchart says so.
 - `next` of the main flow of a relation (`inside.flow.next`) also leads from a step, but to a section the page of the main flow shows, with a button back to the step, while a stage opens a page below. They are kept as two keys, since the section `next` goes to is shown with the main flow and the page of a stage shows its own sections.
 - The build fails when a page has `stage` with `after` or `element`, `drawing` is not a sequence diagram or a flowchart the page above plays, the words of `note` start no note or more than one note of the diagram, `box` is not a box of the flowchart, `note` is given for a flowchart or `box` for a sequence diagram, or two pages name one stage.
-- A box of a diagram of another page may open the page, in place of what it opens by itself: `openedBy` in the page's own texts names it, the element (its fqn) keyed by the diagram (the view's id). It opens a page under another module from the box of that module's part, drawn as a peer on a module's diagram. The page is to draw a diagram at its top, which the box opens.
+- A box of a diagram of another page may open the page, in place of what it opens by itself: `openedBy` in the page's own texts names it, the element (its fqn) keyed by the diagram (the view's id), or several boxes of one diagram as a list of elements. The page may be any page that draws a diagram at its top, which the box opens, such as a module's page (`/session`, from the box of the internal session on the diagram of the boundary of the storage engine) or a page below a module (the example below).
 
   ```yaml
   # For example, in texts/parser/sql-command.yaml: the box of SQL コマンド on the diagrams of the internal session and
-  # of the prepare opens the page /parser/sql-command
+  # of the prepare, and the boxes of the SQL commands of DDL and of ANALYZE TABLE on the diagram of the boundary of the
+  # storage engine open the page /parser/sql-command
   openedBy:
     session: server.session.c
     prepare: ext_p2
+    storage_3: [ext_d, ext_a2]
   ```
 
-- The build fails when a diagram of `openedBy` is not a diagram of the site, the element is not in it, the page draws no diagram at its top, the box opens a page below by itself (the page whose `element` it is), or two pages name one box of a diagram.
+- The build fails when a diagram of `openedBy` is not a diagram of the site, the element is not in it, the page draws no diagram at its top, the box opens a page below by itself (the page whose `element` it is), a list is empty or names one element twice, or two pages name one box of a diagram.
 - The diagram of the parts of another document of the module whose 構成要素 section no child page shows is drawn into the module's first diagram, with its relations, instead of below it.
 - A page of byte tables shows the byte layouts of sections the page above shows (level 4), under the heading Byte layouts: the byte tables of the specification in the sections of `tables`, the byte tables of `models/` placed in them, and the bands made of those tables. It draws no diagram at its top. The page above keeps the other parts of those sections (the rules) and links to the page after the drawing `after` names.
 - The page draws the bands of the byte tables of the specification among its other drawings under the one heading, each at the place of its table in the section, so that `order` (above) may set it beside the drawings of its section. A field of a band drawn among a page's drawings opens another band drawn among them, as a field of the byte layouts below a page's drawings opens another of those.

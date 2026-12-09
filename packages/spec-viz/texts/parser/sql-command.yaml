@@ -1,7 +1,7 @@
 purpose: SQL コマンドは、ステートメント 1 つに対してプリペアと実行を行うもので、種別 (SELECT、INSERT、CREATE TABLE など) ごとに種類がある。パーサーが種別に合う SQL コマンド (AST を含む) を作る
 # The boxes of the SQL command on the diagrams of other modules open this page: the SQL command of the internal
 # session and of the prepare, its prepare and execution (the data dictionary), its execution (ACL, the optimizer, the
-# executor) and the SQL command of DDL (the parts of the storage engine).
+# executor) and the SQL commands of DDL and of ANALYZE TABLE (the parts of the storage engine).
 openedBy:
   session: server.session.c
   prepare: ext_p2
@@ -9,7 +9,7 @@ openedBy:
   dictionary: ext_p
   optimizer: ext_x2
   executor: ext_x2
-  storage_3: ext_d
+  storage_3: [ext_d, ext_a2]
   storage_4: ext_d
   storage_11: ext_sv
 classes:

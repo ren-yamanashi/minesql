@@ -9,6 +9,8 @@ const model: C4Model = {
     { fqn: "server.session", kind: "container", title: "内部セッション" },
     { fqn: "server.parser", kind: "container", title: "SQL パーサー" },
     { fqn: "ext_cmd", kind: "external", title: "SQL コマンド" },
+    { fqn: "ext_ddl", kind: "external", title: "DDL の SQL コマンド" },
+    { fqn: "ext_analyze", kind: "external", title: "ANALYZE TABLE の SQL コマンド" },
   ],
   relations: [],
   views: [
@@ -22,6 +24,14 @@ const model: C4Model = {
     },
     { id: "parser", of: "server.parser", title: "SQL パーサー", direction: "TB", tag: "v_parser", include: [] },
     { id: "parser_cmd", page: "parser/sql-command", title: "SQL コマンド", direction: "TB", tag: "v_cmd", include: [] },
+    {
+      id: "storage",
+      page: "storage/boundary",
+      title: "境界の構成要素",
+      direction: "TB",
+      tag: "v_storage",
+      include: [{ fqn: "ext_ddl" }, { fqn: "ext_analyze" }],
+    },
   ],
 };
 const views: Record<string, string> = { "parser/sql-command": "parser_cmd" };
@@ -38,6 +48,48 @@ describe("withOpenedBy", () => {
       { fqn: "ext_cmd", title: "コマンド", navigateTo: "parser_cmd" },
     ]);
     expect(result.views.slice(1)).toEqual(model.views.slice(1));
+  });
+
+  it("makes each box of a list a page names open the view at the page's top, leaving the other diagrams as they are", () => {
+    // WHEN
+    const result = withOpenedBy(model, { "parser/sql-command": { storage: ["ext_ddl", "ext_analyze"] } }, viewOf);
+
+    // THEN
+    expect(result.views[3]?.include).toEqual([
+      { fqn: "ext_ddl", navigateTo: "parser_cmd" },
+      { fqn: "ext_analyze", navigateTo: "parser_cmd" },
+    ]);
+    expect(result.views.slice(0, 3)).toEqual(model.views.slice(0, 3));
+  });
+
+  it("throws, listing every mismatch of the boxes of a list: a page with no view at its top, a view the model does not have, a box the view does not draw, a box that opens a page by itself, a box two pages name, and a box the list names again", () => {
+    // GIVEN
+    const more: Record<string, string> = { ...views, "parser/again": "parser" };
+    const openers = [{ view: "storage", element: "ext_analyze", page: "storage/analyze" }];
+    const openedBy = {
+      "parser/none": { storage: ["ext_ddl", "ext_analyze"] },
+      "parser/again": { storage: ["ext_ddl"] },
+      "parser/sql-command": {
+        nothing: ["ext_ddl", "ext_analyze"],
+        storage: ["ext_ddl", "ext_cmd", "ext_analyze", "ext_ddl"],
+      },
+    };
+
+    // WHEN
+    const run = () => withOpenedBy(model, openedBy, (page) => more[page], openers);
+
+    // THEN
+    expect(run).toThrow(
+      [
+        "the texts do not match the specification:",
+        "parser/none openedBy: the page draws no diagram at its top for a box to open",
+        "parser/sql-command openedBy nothing: nothing is not a diagram of the site",
+        "parser/sql-command openedBy storage: ext_ddl opens another page",
+        "parser/sql-command openedBy storage: ext_cmd is not in it",
+        "parser/sql-command openedBy storage: ext_analyze opens storage/analyze",
+        "parser/sql-command openedBy storage: ext_ddl is named again in the list",
+      ].join("\n"),
+    );
   });
 
   it("throws, listing every mismatch: a page with no view at its top, a view the model does not have, a box the view does not draw, and a box two pages name", () => {
