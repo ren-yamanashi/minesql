@@ -85,6 +85,7 @@ export function specSections(specRoot: string): SpecSections {
 export const unshownDocuments: ReadonlySet<string> = new Set([
   "glossary.md",
   "ideology.md",
+  "001_protocol/reference/README.md",
   "002_connection/reference/README.md",
   "002_connection/reference/authentication_spec.md",
   "002_connection/reference/connection_handler_spec.md",

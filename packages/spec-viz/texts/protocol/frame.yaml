@@ -1,0 +1,14 @@
+purpose: フレームの `message_payload` は、`message_type` に対応する protobuf メッセージをシリアライズしたバイト列。シリアライズ結果は型情報を含まないので、受信側は `message_type` の値でペイロードの型を決める
+flows:
+  protocol/proto.md: ".proto ファイルとシリアライズ"
+  protocol/reference/message-type-ids.md: 種別値とメッセージ型のつながり
+notes:
+  protocol/proto.md:
+    - 型の定義
+    - Protocol Buffers (protobuf) は
+    - JSON や XML と同じく
+    - バイナリ形式なので
+    - "`.proto` ファイルは proto2 の記法で"
+  protocol/reference/message-type-ids.md:
+    - "`ClientMessages` / `ServerMessages` は"
+    - クライアントとサーバーは同じ `.proto` ファイルから

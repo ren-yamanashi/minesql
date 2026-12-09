@@ -1,0 +1,26 @@
+purpose: フレームの `message_payload` に入る protobuf メッセージの欄。`message_type` でペイロード全体の型が決まり、送るまで型が決まらない値は汎用データ型になる
+trees:
+  protocol/reference/column-metadata.md:
+    title: ColumnMetaData のフィールド
+    described:
+      oname:
+        - "`original_name` / `original_table` は"
+      otable:
+        - "`original_name` / `original_table` は"
+      catalog:
+        - "`catalog` は MySQL に"
+  protocol/reference/datatype-kinds.md:
+    title: Scalar の種別
+  protocol/reference/datatype-values.md:
+    title: capability の値の形
+bands:
+  protocol/flags.md: flags のビット
+  protocol/row-example.md: Row のペイロードの例
+notes:
+  protocol/reference/column-metadata.md:
+    - "`compact_metadata` が指定された場合は"
+    - MineSQL の値の型ごとに入れる値は
+  protocol/reference/datatype-kinds.md:
+    - 汎用データ型の構造
+  protocol/reference/datatype-values.md:
+    - 任意の値を受け取るフィールドは

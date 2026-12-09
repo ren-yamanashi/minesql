@@ -1,0 +1,69 @@
+purpose: クライアントが SQL 実行などのリクエストを送り、サーバーのレスポンスを受け取ることを繰り返す
+flows:
+  protocol/last-insert-id.md: Last Insert ID の決まり方
+sequences:
+  protocol/insert-example.md: INSERT の例
+matrices:
+  protocol/reference/resultset-messages.md:
+    title: リザルトセットとその後に続くメッセージ
+    groups:
+      リザルトセット (メッセージの並びのまとまり):
+        - "`ColumnMetaData`"
+        - "`Row`"
+      リザルトセットの後に続くメッセージ:
+        - "`FetchDoneMoreResultsets`"
+        - "`FetchDoneMoreOutParams`"
+        - "`FetchDone`"
+    values:
+      1 個以上: "yes"
+      0 個以上: "yes"
+      送る: "yes"
+      送らない: "no"
+    marks: {}
+notes:
+  protocol/reference/resultset-messages.md:
+    - リザルトセットを返さないステートメント
+    - doc コメントの記述とは異なる
+coverage:
+  sections:
+    # The item is shown beside the stage of 全体像 on the page above, at its note of the step.
+    001_protocol/communication_flow.md#4. コマンドフェーズ:
+      by:
+        - 001_protocol/communication_flow.md#全体像
+      read:
+        - クライアントが SQL 実行などの
+    001_protocol/communication_flow.md#カラム定義の値:
+      drawn:
+        - 001_protocol/communication_flow.md#カラム定義の値
+        - 001_protocol/communication_flow.md#カラム定義の値 2
+      models:
+        - protocol/flags.md
+    001_protocol/communication_flow.md#行データの値:
+      drawn:
+        - 001_protocol/communication_flow.md#行データの値
+      models:
+        - protocol/row-example.md
+    001_protocol/communication_flow.md#実行ステータスの Notice の値:
+      drawn:
+        - 001_protocol/communication_flow.md#実行ステータスの Notice の値
+      models:
+        - protocol/last-insert-id.md
+        - protocol/insert-example.md
+    001_protocol/reference/message_spec.md#リザルトセットの構造:
+      drawn:
+        - 001_protocol/reference/message_spec.md#リザルトセットの構造
+      models:
+        - protocol/reference/resultset-messages.md
+      read:
+        - 1 つのリザルトセットは
+        - 各リザルトセットの後には
+        - "`FetchDoneMoreResultsets`:"
+        - "`FetchDoneMoreOutParams`:"
+        - "`FetchDone`: 最後のリザルトセット"
+        - "`SELECT 1 LIMIT 0` のような"
+        - リザルトセットとその後に続くメッセージの関係は
+      support:
+        - "`FetchSuspended` は"
+      later:
+        - "参照:"
+        - mysqlx_resultset.proto (メッセージ列の規則は

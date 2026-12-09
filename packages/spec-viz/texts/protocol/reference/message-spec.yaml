@@ -1,27 +1,8 @@
-# The page of reference/message_spec.md under the page of the protocol: the fields of each message and the message type
-# each type value names, looked up while implementing. Its class diagrams are drawn by the details of the protocol's
-# texts (texts/relations/protocol.yaml); the sections without a drawing of their own are shown as written.
-purpose: X Protocol の各メッセージの詳細仕様。ここに書くのは .proto ファイルが定める契約 (メッセージの定義、値の型、エンコーディング、種別の一覧) で、MineSQL はこれにそのまま従う。実装するときに、メッセージの欄と、種別値がどのメッセージ型に当たるかを引く
-flows:
-  protocol/reference/capabilities-set.md: CapabilitiesSet の処理
-  protocol/reference/message-type-ids.md: 種別値とメッセージ型のつながり
+# The sections of reference/message_spec.md that no page of the stages of the protocol shows, with the drawings the
+# page of the frame and the page of the messages' fields do not take. The sections without a drawing of their own are
+# shown as written.
 sequences:
-  protocol/reference/authentication.md: 認証のやり取り
   protocol/reference/expect-block.md: Expect ブロックの中でメッセージが失敗したとき
-trees:
-  protocol/reference/datatype-kinds.md:
-    title: Scalar の種別
-  protocol/reference/datatype-values.md:
-    title: capability の値の形
-  protocol/reference/column-metadata.md:
-    title: ColumnMetaData のフィールド
-    described:
-      oname:
-        - "`original_name` / `original_table` は"
-      otable:
-        - "`original_name` / `original_table` は"
-      catalog:
-        - "`catalog` は MySQL に"
 bands:
   protocol/reference/column-flags.md: ColumnMetaData の flags のビット
 matrices:
@@ -34,85 +15,46 @@ matrices:
       実装する: "yes"
       実装しない: "no"
     marks: {}
-  protocol/reference/resultset-messages.md:
-    title: リザルトセットとその後に続くメッセージ
-    groups:
-      リザルトセット (メッセージの並びのまとまり):
-        - "`ColumnMetaData`"
-        - "`Row`"
-      リザルトセットの後に続くメッセージ:
-        - "`FetchDoneMoreResultsets`"
-        - "`FetchDoneMoreOutParams`"
-        - "`FetchDone`"
-    values:
-      1 個以上: "yes"
-      0 個以上: "yes"
-      送る: "yes"
-      送らない: "no"
-    marks: {}
 tables:
   型定義ファイル:
     - 001_protocol/reference/message_spec.md#型定義ファイルの構成
-  MySQL 8.4 の X Plugin が持つ 8 個の capability:
-    - 001_protocol/reference/message_spec.md#capability ネゴシエーション table
   メッセージ種別の一覧:
     - "001_protocol/reference/message_spec.md#クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)"
     - "001_protocol/reference/message_spec.md#サーバー → クライアント (mysqlx.proto の `ServerMessages.Type`)"
-prose:
-  - 001_protocol/reference/message_spec.md#セッションと接続の終了・リセット
-  - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
-  - 001_protocol/reference/message_spec.md#実行ステータスの Notice
-  - 001_protocol/reference/message_spec.md#Row
-  - 001_protocol/reference/message_spec.md#Notice
 notes:
-  001_protocol/reference/message_spec.md#型定義ファイルの構成:
-    - "`.proto` ファイルは proto2 の記法で"
-  protocol/reference/datatype-kinds.md:
-    - 汎用データ型の構造
-  protocol/reference/datatype-values.md:
-    - 任意の値を受け取るフィールドは
-  protocol/reference/capabilities-set.md:
-    - "`CapabilitiesGet`: サーバーが持つ"
-  protocol/reference/authentication.md:
-    - フィールドは `mech_name` (必須)
-    - プロトコルとしての既定のメカニズムはなく
-    - "`mech_name` は `.proto` ファイル上は"
-    - MySQL 8.4 の X Plugin が登録するメカニズムは
-    - "`authentication.mechanisms` capability の一覧も"
-    - "例: `MYSQL41` はチャレンジレスポンス方式"
-    - 認証データはどのメッセージでも
-  protocol/reference/resultset-messages.md:
-    - "`FetchSuspended` は"
-    - リザルトセットを返さないステートメント
-    - doc コメントの記述とは異なる
-  protocol/reference/column-metadata.md:
-    - "`compact_metadata` が指定された場合は"
-    - MineSQL の値の型ごとに入れる値は
-  protocol/reference/message-type-ids.md:
-    - "`ClientMessages` / `ServerMessages` は"
-    - クライアントとサーバーは同じ `.proto` ファイルから
   # The two tables are one drawing, which takes the id of the first; the note is of the second (notesFrom).
   "001_protocol/reference/message_spec.md#クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)":
     - "`NOTICE` の値 11 は"
 notesFrom:
   "001_protocol/reference/message_spec.md#クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)":
     - "001_protocol/reference/message_spec.md#サーバー → クライアント (mysqlx.proto の `ServerMessages.Type`)"
+prose:
+  - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
+  - 001_protocol/reference/message_spec.md#実行ステータスの Notice
+  - 001_protocol/reference/message_spec.md#Row
+  - 001_protocol/reference/message_spec.md#Notice
 coverage:
   finished:
     - 001_protocol/reference/message_spec.md
   sections:
+    # The note of the .proto files' notation is below the flowchart of the .proto files on the page of the frame.
     001_protocol/reference/message_spec.md#型定義ファイルの構成:
       drawn:
         - 001_protocol/reference/message_spec.md#型定義ファイルの構成
+      read:
+        - "`.proto` ファイルは proto2 の記法で"
       support:
         - 下 4 つ (crud / expr / prepare / cursor)
+    # The trees and their notes are on the page of the messages' fields.
     001_protocol/reference/message_spec.md#汎用データ型 (Mysqlx.Datatypes):
       models:
         - protocol/reference/datatype-kinds.md
         - protocol/reference/datatype-values.md
       read:
+        - 汎用データ型の構造
         - "`Scalar` の種別は"
         - "`V_STRING` は collation 付きの文字列"
+        - 任意の値を受け取るフィールドは
         - "例: capability の値"
         - "`tls` や `client.interactive`"
         - "`authentication.mechanisms` は文字列のリスト"
@@ -121,72 +63,28 @@ coverage:
       later:
         - "参照:"
         - mysqlx_datatypes.proto
-    001_protocol/reference/message_spec.md#capability ネゴシエーション:
-      drawn:
-        - 001_protocol/reference/message_spec.md#capability ネゴシエーション
-        - 001_protocol/reference/message_spec.md#capability ネゴシエーション table
-      models:
-        - protocol/reference/capabilities-set.md
-      read:
-        - "`CapabilitiesSet`: capability の変更を"
-        - 変更は認証前にしか行えず
-        - 存在しない名前を指定すると
-        - "`Capabilities` は `Capability`"
-        - MySQL 8.4 の X Plugin が持つ capability は 8 個
-        - 取得のレスポンスと変更のリクエストは
-      later:
-        - "参照: @1"
-        - mysqlx_connection.proto
-        - "参照: @2"
-        - CapabilitiesSet の前提条件
-    001_protocol/reference/message_spec.md#認証 (セッション確立):
-      drawn:
-        - 001_protocol/reference/message_spec.md#認証 (セッション確立)
-      models:
-        - protocol/reference/authentication.md
-      read:
-        - "`AuthenticateStart` で使いたい"
-        - メカニズムによっては `AuthenticateContinue` の往復で
-        - 成功なら `AuthenticateOk`
-        - "`AuthenticateContinue` は、サーバーとクライアントの両方が"
-      later:
-        - "参照:"
-        - mysqlx_session.proto
-    001_protocol/reference/message_spec.md#セッションと接続の終了・リセット:
-      drawn:
-        - 001_protocol/reference/message_spec.md#セッションと接続の終了・リセット
     001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute):
       drawn:
         - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
       models:
         - protocol/reference/admin-commands.md
-    001_protocol/reference/message_spec.md#リザルトセットの構造:
-      drawn:
-        - 001_protocol/reference/message_spec.md#リザルトセットの構造
-      models:
-        - protocol/reference/resultset-messages.md
-      read:
-        - 1 つのリザルトセットは
-        - 各リザルトセットの後には
-        - "`FetchDoneMoreResultsets`:"
-        - "`FetchDoneMoreOutParams`:"
-        - "`FetchDone`: 最後のリザルトセット"
-        - "`SELECT 1 LIMIT 0` のような"
-        - リザルトセットとその後に続くメッセージの関係は
-      later:
-        - "参照:"
-        - mysqlx_resultset.proto (メッセージ列の規則は
     001_protocol/reference/message_spec.md#実行ステータスの Notice:
       drawn:
         - 001_protocol/reference/message_spec.md#実行ステータスの Notice
+    # The tree and its notes are on the page of the messages' fields.
     001_protocol/reference/message_spec.md#ColumnMetaData:
       models:
         - protocol/reference/column-metadata.md
         - protocol/reference/column-flags.md
       read:
         - フィールドは `type` (必須)
+        - "`original_name` / `original_table` は"
+        - "`catalog` は MySQL に"
         - "`flags` は全型共通のビット"
         - 型別のビットは
+        - "`compact_metadata` が指定された場合は"
+        - MineSQL の値の型ごとに入れる値は
+      support:
         - "`content_type` は `BYTES` 型の"
       later:
         - "参照:"
@@ -194,6 +92,7 @@ coverage:
     001_protocol/reference/message_spec.md#Row:
       drawn:
         - 001_protocol/reference/message_spec.md#Row
+    # The class diagram is drawn on the page of the messages' fields, without notes below it.
     001_protocol/reference/message_spec.md#エラー (Mysqlx.Error):
       drawn:
         - 001_protocol/reference/message_spec.md#エラー (Mysqlx.Error)
@@ -201,7 +100,6 @@ coverage:
         - フィールドは `severity`
         - "`severity = ERROR` は"
         - "`severity = FATAL` のとき"
-      # The class diagrams of the protocol's details show no notes below them.
       later:
         - "参照:"
         - mysqlx.proto の `Error`
@@ -220,10 +118,13 @@ coverage:
         - mysqlx_expect.proto
     001_protocol/reference/message_spec.md#MineSQL で実装しない機能:
       support: true
+    # The flowchart, the tables and their notes are on the page of the frame.
     001_protocol/reference/message_spec.md#メッセージ種別の一覧:
       models:
         - protocol/reference/message-type-ids.md
       read:
+        - "`ClientMessages` / `ServerMessages` は"
+        - クライアントとサーバーは同じ `.proto` ファイルから
         - 通信路を流れるのは
         - この対応は `.proto` ファイルで 2 段階に
         - mysqlx.proto の enum が

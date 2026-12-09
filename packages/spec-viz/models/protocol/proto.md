@@ -2,6 +2,7 @@
 from:
   - 001_protocol/x_protocol.md#概要
   - 001_protocol/x_protocol.md#Protocol Buffers (protobuf)
+  - 001_protocol/reference/message_spec.md#型定義ファイルの構成
 ---
 
 ```mermaid

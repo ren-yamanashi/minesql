@@ -1,6 +1,7 @@
 ---
 from:
   - 001_protocol/reference/message_spec.md#認証 (セッション確立)
+  - 001_protocol/communication_flow.md#3. 認証 (セッション確立)
 ---
 
 ```mermaid

@@ -1,6 +1,7 @@
 ---
 from:
   - 001_protocol/reference/message_spec.md#capability ネゴシエーション
+  - 001_protocol/communication_flow.md#2. capability ネゴシエーション (任意)
 at: "`CapabilitiesSet`: capability の変更を"
 ---
 

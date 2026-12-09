@@ -5,16 +5,6 @@ drawing: tree
 tags:
   type:
     - 必須
-  geometry:
-    - "1"
-  json:
-    - "2"
-  xml:
-    - "3"
-  date:
-    - "1"
-  dt:
-    - "2"
 ---
 
 ```mermaid
@@ -31,11 +21,4 @@ flowchart TD
     cmd --> length["`length`"]
     cmd --> flags["`flags`"]
     cmd --> content["`content_type`"]
-    content --> bytes["型が `BYTES` のとき<br/>(`ContentType_BYTES`)"]
-    bytes --> geometry["`GEOMETRY`"]
-    bytes --> json["`JSON`"]
-    bytes --> xml["`XML`"]
-    content --> datetime["型が `DATETIME` のとき<br/>(`ContentType_DATETIME`)"]
-    datetime --> date["`DATE`"]
-    datetime --> dt["`DATETIME`"]
 ```
