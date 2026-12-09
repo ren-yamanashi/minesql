@@ -32,8 +32,6 @@ mainFlow:
   restHeading: Details
 flows:
   004_session/internal_session.md#処理の流れ: ステートメントの文字列を 1 つ受け取ってから、完了をデリゲートに返すまでの流れ
-  session/analyze.md: MySQL の ANALYZE TABLE (ヒストグラムの指定がないとき)
-  session/analyze-histogram.md: MySQL の ANALYZE TABLE (ヒストグラムを作る・消すとき)
   session/boundary-mysql.md: MySQL の内部セッションの 2 段
   session/boundary-minesql.md: MineSQL の内部セッション
 sequences:
@@ -84,16 +82,6 @@ links:
 scenarios:
   session/reset.md: セッションのリセットの例
 choices:
-  004_session/internal_session.md#SQL コマンドのプリペアと実行:
-    title: 種別と関わるモジュール
-    inputs:
-      - 種別
-    intro: 実行の中身は種別ごとに違い
-  004_session/internal_session.md#SQL コマンドのプリペアと実行 2:
-    title: MySQL の ANALYZE TABLE の結果の行
-    inputs:
-      - 場面
-    intro: カラムごとの結果の `Msg_text` は
   004_session/internal_session.md#セッションのリセット:
     title: リセットで戻すものと残すもの
     inputs:
@@ -112,14 +100,6 @@ compare:
           - item: "デフォルトスキーマ:"
           - item: "トランザクションの状態:"
           - item: "取得したメタデータロック:"
-  004_session/internal_session.md#SQL コマンドのプリペアと実行:
-    columns:
-      - MySQL の仕様 (ANALYZE TABLE の実行)
-      - MineSQL の仕様 (ANALYZE TABLE の実行)
-    rows:
-      - right:
-          - item: 手順 1 で確かめるスキーマは
-          - item: プリペアがテーブルを開くたびに
   004_session/internal_session.md#診断領域 (Diagnostics Area):
     columns:
       - MySQL の仕様 (診断領域)
@@ -148,8 +128,6 @@ children:
     document: reference/internal_session_spec.md
     title: 内部セッションの詳細仕様 (MySQL との対応)
 notes:
-  004_session/internal_session.md#SQL コマンドのプリペアと実行:
-    - 内部セッションは SQL コマンドをプリペアしてから実行するだけで
   session/transaction-states.md:
     - 「進行中」になるのは
     - 分離レベルは
@@ -158,14 +136,6 @@ notes:
   004_session/internal_session.md#処理の流れ:
     - エラーはどの段階のものも
     - エラーの番号、SQLSTATE、メッセージは
-  004_session/internal_session.md#SQL コマンドのプリペアと実行 2:
-    - "`ANALYZE TABLE` は、成功でも失敗でも"
-    - "`Table`:"
-    - "`Op`:"
-    - "`Msg_type`:"
-    - "`Msg_text`:"
-    - テーブルを 2 つ以上指定したときの結果の行は
-    - 保存や削除に失敗したときのエラーは
   session/kill.md:
     - kill の要求があれば
 coverage:
@@ -223,41 +193,6 @@ coverage:
         - MySQL は `autocommit=0`
         - MySQL は 4 つから選べ
         - MySQL はこれに加えて `KILL QUERY`
-    004_session/internal_session.md#SQL コマンドのプリペアと実行:
-      drawn:
-        - 004_session/internal_session.md#SQL コマンドのプリペアと実行
-        - 004_session/internal_session.md#SQL コマンドのプリペアと実行 2
-      models:
-        - session/analyze.md
-        - session/analyze-histogram.md
-      # The flowcharts of ANALYZE TABLE show its steps.
-      read:
-        - ANALYZE TABLE の実行
-        - ヒストグラムの指定がないときは
-        - ストレージエンジンに、テーブルの統計を
-        - "`AUTO UPDATE` のヒストグラムがあれば"
-        - 成功ならコミットし、`status` と `OK`
-        - 作り直しに失敗したら
-        - ヒストグラムを作る・消すときは
-        - 対象のテーブルが 1 つで
-        - 対象のテーブルを共有の
-        - そのテーブルの全カラムの
-        - 作るときは
-        - 消すときは
-        - 成功ならコミットし、失敗なら
-        - 開いているテーブルに
-        - カラムごとの結果の行を返す
-        - 手順の中のエラーは
-        # The table and the main flow show what the first title is over, the titles of the flowcharts the second, and
-        # the title of the column of the items of MineSQL (compare) the third.
-        - MySQL での仕様 @1
-        - MySQL での仕様 @2
-        - MineSQL 特有の仕様
-      support:
-        - 手順 6 を持たない
-        - 一時テーブル、ビュー、暗号化した
-      trim:
-        - 手順 1 で確かめるスキーマは
     004_session/internal_session.md#診断領域 (Diagnostics Area):
       models:
         - session/context.md

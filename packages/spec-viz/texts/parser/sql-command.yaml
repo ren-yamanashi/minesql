@@ -1,0 +1,107 @@
+purpose: SQL コマンドは、ステートメント 1 つに対してプリペアと実行を行うもので、種別 (SELECT、INSERT、CREATE TABLE など) ごとに種類がある。パーサーが種別に合う SQL コマンド (AST を含む) を作る
+# The boxes of the SQL command on the diagrams of other modules open this page: the SQL command of the internal
+# session and of the prepare, its prepare and execution (the data dictionary), its execution (ACL, the optimizer, the
+# executor) and the SQL command of DDL (the parts of the storage engine).
+openedBy:
+  session: server.session.c
+  prepare: ext_p2
+  acl: ext_x
+  dictionary: ext_p
+  optimizer: ext_x2
+  executor: ext_x2
+  storage_3: ext_d
+  storage_4: ext_d
+  storage_11: ext_sv
+classes:
+  parser/sql-command.md:
+    title: SQL コマンドが持つもの
+    elements:
+      Command: server.session.parser.c
+      AST: server.session.parser.a
+    described: {}
+flows:
+  parser/command-kinds.md: SQL コマンドの種別を決める
+  session/analyze.md: MySQL の ANALYZE TABLE (ヒストグラムの指定がないとき)
+  session/analyze-histogram.md: MySQL の ANALYZE TABLE (ヒストグラムを作る・消すとき)
+scenarios:
+  parser/rename-table.md: RENAME TABLE で名前を変える順
+choices:
+  004_session/internal_session.md#SQL コマンドのプリペアと実行:
+    title: 種別と関わるモジュール
+    inputs:
+      - 種別
+    intro: 実行の中身は種別ごとに違い
+  004_session/internal_session.md#SQL コマンドのプリペアと実行 2:
+    title: MySQL の ANALYZE TABLE の結果の行
+    inputs:
+      - 場面
+    intro: カラムごとの結果の `Msg_text` は
+# The titles of the columns name the section, which the page does not show above them.
+compare:
+  004_session/internal_session.md#SQL コマンドのプリペアと実行:
+    columns:
+      - MySQL の仕様 (ANALYZE TABLE の実行)
+      - MineSQL の仕様 (ANALYZE TABLE の実行)
+    rows:
+      - right:
+          - item: 手順 1 で確かめるスキーマは
+          - item: プリペアがテーブルを開くたびに
+notes:
+  parser/command-kinds.md:
+    - ステートメントの種別の違いは
+    - どの種別の SQL コマンドを作るかは
+    - SQL コマンドを受け取る内部セッションは
+  004_session/internal_session.md#SQL コマンドのプリペアと実行:
+    - 内部セッションは SQL コマンドをプリペアしてから実行するだけで
+  004_session/internal_session.md#SQL コマンドのプリペアと実行 2:
+    - "`ANALYZE TABLE` は、成功でも失敗でも"
+    - "`Table`:"
+    - "`Op`:"
+    - "`Msg_type`:"
+    - "`Msg_text`:"
+    - テーブルを 2 つ以上指定したときの結果の行は
+    - 保存や削除に失敗したときのエラーは
+  # How RENAME TABLE and CREATE INDEX / DROP INDEX run, below the scenario of RENAME TABLE.
+  parser/rename-table.md:
+    - "`RENAME TABLE` は `ALTER TABLE` の処理を通さず"
+    - 並べた組を前から順に名前を変え
+    - 途中で失敗したら
+    - "例: `RENAME TABLE a TO tmp"
+    - "`CREATE INDEX` / `DROP INDEX` は `ALTER TABLE` の処理で実行する"
+coverage:
+  sections:
+    004_session/internal_session.md#SQL コマンドのプリペアと実行:
+      drawn:
+        - 004_session/internal_session.md#SQL コマンドのプリペアと実行
+        - 004_session/internal_session.md#SQL コマンドのプリペアと実行 2
+      models:
+        - session/analyze.md
+        - session/analyze-histogram.md
+      # The flowcharts of ANALYZE TABLE show its steps.
+      read:
+        - ANALYZE TABLE の実行
+        - ヒストグラムの指定がないときは
+        - ストレージエンジンに、テーブルの統計を
+        - "`AUTO UPDATE` のヒストグラムがあれば"
+        - 成功ならコミットし、`status` と `OK`
+        - 作り直しに失敗したら
+        - ヒストグラムを作る・消すときは
+        - 対象のテーブルが 1 つで
+        - 対象のテーブルを共有の
+        - そのテーブルの全カラムの
+        - 作るときは
+        - 消すときは
+        - 成功ならコミットし、失敗なら
+        - 開いているテーブルに
+        - カラムごとの結果の行を返す
+        - 手順の中のエラーは
+        # The table shows what the first title is over, the titles of the flowcharts the second, and the title of the
+        # column of the items of MineSQL (compare) the third.
+        - MySQL での仕様 @1
+        - MySQL での仕様 @2
+        - MineSQL 特有の仕様
+      support:
+        - 手順 6 を持たない
+        - 一時テーブル、ビュー、暗号化した
+      trim:
+        - 手順 1 で確かめるスキーマは

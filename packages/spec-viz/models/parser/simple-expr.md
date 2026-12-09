@@ -1,7 +1,7 @@
 ---
 from:
-  - 005_parser/reference/sql_parser_spec.md#simple_expr
   - 005_parser/reference/sql_parser_spec.md#リテラル
+  - 005_parser/reference/sql_parser_spec.md#simple_expr
   - 005_parser/reference/sql_parser_spec.md#sql_parser.md より
 ---
 

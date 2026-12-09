@@ -91,6 +91,7 @@ export const unshownDocuments: ReadonlySet<string> = new Set([
   "002_connection/reference/connection_handler_spec.md",
   "003_dispatcher/reference/README.md",
   "003_dispatcher/reference/command_dispatcher_spec.md",
+  "005_parser/reference/README.md",
   "006_dictionary/reference/README.md",
   "006_dictionary/reference/data_dictionary_spec.md",
   "007_acl/reference/README.md",

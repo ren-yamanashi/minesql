@@ -4,6 +4,7 @@ from:
   - 005_parser/reference/sql_parser_spec.md#空白とコメント
   - 005_parser/reference/sql_parser_spec.md#識別子
   - 005_parser/reference/sql_parser_spec.md#リテラル
+  - 005_parser/reference/sql_parser_spec.md#記号と演算子
 ---
 
 ```yaml
