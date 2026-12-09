@@ -3,6 +3,9 @@ import type { PageTexts } from "../c4/texts.ts";
 import type { SectionCoverage } from "../c4/texts-yaml-coverage.ts";
 import { coverageSections, type SpecSections } from "../extract/coverage-sections.ts";
 import type { PageCompare } from "../site/compare.ts";
+import { pageDisplays } from "../site/display-coverage.ts";
+import { withDisplayTexts } from "../site/display-texts.ts";
+import { shownText } from "../site/display-words.ts";
 import type { SitePage } from "../site/pages.ts";
 import { siteDrawings } from "../site/section-coverage.ts";
 import type { PageStateDiagram } from "../site/states.ts";
@@ -518,9 +521,11 @@ describe("pageDrawings and pageCoverageErrors of the texts the page writes", () 
         reword: { "MySQL での仕様": [{ words: "(MySQL は別)" }], 項目: [{ words: "(MySQL は別)" }] },
       },
     });
+    const display = pageDisplays({ m: own.coverage }, spec)("m");
+    const shownAs = (text: string) => shownText(display, text);
 
     // WHEN
-    const result = pageCoverageErrors(written, own, [], spec);
+    const result = pageCoverageErrors(withDisplayTexts(written, display), own, [], spec, shownAs);
 
     // THEN
     expect(result).toEqual([

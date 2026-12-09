@@ -156,6 +156,25 @@ describe("takenDrawings", () => {
       ],
     });
   });
+
+  it("lists a drawing of a document the site does not show, for a child page and for a page no children make", () => {
+    // GIVEN
+    const unshown = "002_connection/reference/connection_handler_spec.md";
+    const child = { ...bytes, drawings: [`${unshown}#接続の受付 prose`] };
+    const taker = { id: "acl", drawings: [`${unshown}#接続の受付`] };
+
+    // WHEN
+    const result = takenDrawings([child, taker], models, index, {});
+
+    // THEN
+    expect(result).toEqual({
+      taken: new Map(),
+      errors: [
+        `conn/bytes drawings: ${unshown} is a document the site does not show`,
+        `acl drawings: ${unshown} is a document the site does not show`,
+      ],
+    });
+  });
 });
 
 describe("takenErrors", () => {
@@ -287,6 +306,25 @@ describe("takenErrors", () => {
     expect(result).toEqual([
       `conn/drawn drawings: the page's texts name no drawing ${diagram}`,
       `conn/drawn drawings: ${diagram} is taken by another page`,
+    ]);
+  });
+
+  it("lists a section as written a page takes, named with or without its kind, and takes another drawing of its id", () => {
+    // GIVEN
+    const children = [drawingsPage];
+    const ids = [`${flags} prose`, frame, `${flags} formulas`];
+    const taken = new Map([
+      ["conn/drawn", ids.map((id) => ({ id, section: id.startsWith(frame) ? frame : flags, from: [] }))],
+    ]);
+    const texts = { conn: page(), "conn/drawn": page({ prose: [flags, frame], formulas: { [flags]: formula } }) };
+
+    // WHEN
+    const result = takenErrors(taken, pageScopes([module], children), texts);
+
+    // THEN
+    expect(result).toEqual([
+      `conn/drawn drawings: ${flags} prose shows the section as written, which conn shows`,
+      `conn/drawn drawings: ${frame} shows the section as written, which conn shows`,
     ]);
   });
 
