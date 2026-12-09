@@ -390,7 +390,59 @@ describe("pageCoverageErrors with child pages", () => {
     const result = pageCoverageErrors(linked, texts, [], spec);
 
     // THEN
-    expect(result).toEqual(["m children: m/z.md is not a drawing of the page's flows"]);
+    expect(result).toEqual([
+      "m children: m/z.md is not a drawing of the page's flows nor a class diagram of models/ the page draws",
+    ]);
+  });
+
+  it("lets a child page be linked to after a class diagram of models/ the page draws", () => {
+    // GIVEN
+    const linked: SitePage = { ...page, childLinks: [{ after: "m/c.md", path: "/m/a", title: "A" }] };
+
+    // WHEN
+    const result = pageCoverageErrors(linked, texts, [], spec);
+
+    // THEN
+    expect(result).toEqual([]);
+  });
+
+  it("finds a child page linked to after a class diagram of models/ another page draws", () => {
+    // GIVEN
+    const linked: SitePage = { ...page, childLinks: [{ after: "m/d.md", path: "/m/a", title: "A" }] };
+    const models = [{ ...model, kind: "classDiagram" as const, id: "m/d.md", from: ["m/a.md#サーバー"] }];
+
+    // WHEN
+    const result = pageCoverageErrors(linked, texts, models, spec);
+
+    // THEN
+    expect(result).toEqual([
+      "m children: m/d.md is not a drawing of the page's flows nor a class diagram of models/ the page draws",
+    ]);
+  });
+
+  it("finds a child page linked to after a class diagram a cell of a section laid side by side holds", () => {
+    // GIVEN
+    const compare: PageCompare = {
+      id: "m/a.md#サーバー (compare)",
+      section: "m/a.md#サーバー",
+      at: 0,
+      columns: ["MySQL の仕様", "MineSQL の仕様"],
+      rows: [{ left: [], right: [{ kind: "drawing", id: "m/c.md" }] }],
+      texts: [],
+    };
+    const linked: SitePage = {
+      ...page,
+      flows: [{ flows: [], compares: [compare] }],
+      childLinks: [{ after: "m/c.md", path: "/m/a", title: "A" }],
+    };
+
+    // WHEN
+    const result = pageCoverageErrors(linked, texts, [], spec);
+
+    // THEN
+    expect(result).toEqual([
+      "m children: m/c.md is drawn in a cell of a section laid side by side, which does not draw the link after it",
+    ]);
   });
 
   it("finds a child page linked to after a drawing a cell of a section laid side by side holds, which draws no link", () => {
@@ -456,7 +508,7 @@ describe("pageDrawings and pageCoverageErrors of a page of a relation", () => {
 
     // THEN
     expect(result).toEqual([
-      "p children: p/x.md#層 is not a drawing of the page's flows nor a section the relation's texts show under a heading",
+      "p children: p/x.md#層 is not a drawing of the page's flows nor a class diagram of models/ the page draws nor a section the relation's texts show under a heading",
     ]);
   });
 });

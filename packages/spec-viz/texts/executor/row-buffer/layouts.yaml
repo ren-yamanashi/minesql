@@ -1,0 +1,10 @@
+purpose: 行バッファは、カラムの値を並べたバイト列で、開いたテーブルごとにあり、開いたテーブルと同じ寿命を持つ
+bands:
+  executor/row-buffer.md: 行バッファ (MySQL の仕様)
+  executor/row-values.md: カラムの値のバイト列
+notes:
+  executor/row-buffer.md:
+    - 行バッファの先頭に NULL
+    - 各カラムは行バッファの中の位置を持ち
+  executor/row-values.md:
+    - カラムの値を並べたバイト列で

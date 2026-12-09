@@ -226,23 +226,25 @@ export function pageCoverageErrors(
   const ids = drawingIds(page).map(([id]) => id);
   const twice = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
   const where = pageTexts(page);
-  const flowIds = new Set(
-    [...(page.flows ?? []), ...(page.mainFlow ? [page.mainFlow.group] : [])].flatMap(groupDrawingIds),
-  );
+  const linkable = new Set([
+    ...[...(page.flows ?? []), ...(page.mainFlow ? [page.mainFlow.group] : [])].flatMap(groupDrawingIds),
+    ...(page.classes ?? []).map(({ id }) => id),
+  ]);
   const shown = relationOf(page);
   const places = new Set(shown ? relationPlaces(shown.parts) : []);
   const held = new Set(pageHeldDrawings(page));
   const inCell = "is drawn in a cell of a section laid side by side, which does not draw";
-  const notFlow =
-    "is not a drawing of the page's flows" + (shown ? " nor a section the relation's texts show under a heading" : "");
+  const nowhere =
+    "is not a drawing of the page's flows nor a class diagram of models/ the page draws" +
+    (shown ? " nor a section the relation's texts show under a heading" : "");
   return [
     ...twice.map((id) => `${where} drawings: ${id} names more than one drawing`),
     ...Object.keys(texts?.notes ?? {})
       .filter((id) => !own.drawn.has(id) || held.has(id))
       .map((id) => `${where} notes: ${id} ${own.drawn.has(id) ? `${inCell} its notes` : "is not drawn"}`),
     ...(page.childLinks ?? [])
-      .filter(({ after }) => !places.has(anchorOf(after)) && (held.has(after) || !flowIds.has(after)))
-      .map(({ after }) => `${where} children: ${after} ${held.has(after) ? `${inCell} the link after it` : notFlow}`),
+      .filter(({ after }) => !places.has(anchorOf(after)) && (held.has(after) || !linkable.has(after)))
+      .map(({ after }) => `${where} children: ${after} ${held.has(after) ? `${inCell} the link after it` : nowhere}`),
     ...(texts?.coverage ? coverageErrors(texts.coverage, drawings, spec, where) : []),
   ];
 }
