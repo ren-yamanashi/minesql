@@ -190,6 +190,8 @@ coverage:
         - "`INT` カラムは整数"
         - 比較は両辺が同じ型なら
         - 算術は整数どうしなら整数で (
+      trim:
+        - 値の型は整数
     008_prepare/type_rules.md#文字列の照合順序:
       models:
         - prepare/types-collation-examples.md
@@ -213,6 +215,9 @@ coverage:
         - "例: `varbinary_col = 'A'`"
         - "`VARBINARY(n)` の n は"
         - n バイトを超えるバイト列の代入は
+      trim:
+        - 文字の文字セットと照合順序は
+        - binary の照合順序を持つカラムは
     008_prepare/type_rules.md#文字列と数値の変換:
       models:
         - prepare/types-string-1-expression.md
@@ -282,6 +287,8 @@ coverage:
         - "例: `varchar_col = _binary'A'`"
         - イントロデューサーつきの 16 進数
         - "例: `_binary X'3132' + 0`"
+      trim:
+        - "`_utf8mb4` の照合順序は常に"
     008_prepare/type_rules.md#演算子の結果の型と評価:
       models:
         - prepare/types-like-escape.md
@@ -301,6 +308,8 @@ coverage:
         - すべて同じ型ならその型
         - 真偽の判定
         - "`XOR` は、両辺を整数に"
+      trim:
+        - CASE の結果の型の分類は
     008_prepare/type_rules.md#0 での除算と ELSE のない CASE:
       models:
         - prepare/types-division-by-zero.md
