@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { coverageSections } from "../extract/coverage-sections.ts";
 import { countParts, partWays, unassignedErrors, unshownSection } from "./part-coverage.ts";
-import type { PageDrawings } from "./section-coverage.ts";
+import { type PageDrawings, siteDrawings } from "./section-coverage.ts";
 
 const markdown = [
   "## 流れ",
@@ -197,10 +197,7 @@ describe("partWays of the parts trim names", () => {
     "## 節\n\n- 固定 (MySQL は可変)\n- 可変 (MySQL は固定)\n- 別 (InnoDB は違う)\n\n| a |\n| --- |\n| b |\n",
     "m/a.md",
   ).sections;
-  const writing: PageDrawings = {
-    ...page,
-    writes: new Set(["固定 (MySQL は可変)", "可変 (MySQL は固定)", "別 (InnoDB は違う)"]),
-  };
+  const writing: PageDrawings = { ...page, writes: new Set(["固定", "可変", "別 (InnoDB は違う)"]) };
 
   it("shows a part the page takes as its text as the page writes it, and moves no part to another way", () => {
     // GIVEN
@@ -252,7 +249,7 @@ describe("partWays of the parts reword names", () => {
   ).sections;
   const writing: PageDrawings = {
     ...page,
-    writes: new Set(["既定は MySQL と同じ 8", "固定 (MySQL は可変)", "可変 (MySQL は固定)", "別 (InnoDB は違う)"]),
+    writes: new Set(["既定は 8", "固定", "(MySQL は可変)", "(MySQL は固定)", "(InnoDB は違う)"]),
   };
 
   it("shows a part the page takes as its text as the page writes it", () => {
@@ -310,7 +307,7 @@ describe("partWays of the parts trim and reword name that the page does not writ
 
   it("lists a part only the drawings show and a block that is not a paragraph, an item or a heading", () => {
     // GIVEN
-    const writing: PageDrawings = { ...page, writes: new Set(["書く (MySQL は固定)"]) };
+    const writing: PageDrawings = { ...page, writes: new Set(["書く"]) };
     const reword = {
       図だけ: [{ words: "(MySQL は可変)" }],
       書く: [{ words: "(MySQL は固定)" }],
@@ -341,6 +338,52 @@ describe("partWays of the parts trim and reword name that the page does not writ
 
     // THEN
     expect(result).toEqual(["at trim: SELECT 1 (MySQL は可) is not a text the page writes"]);
+  });
+});
+
+describe("partWays of the parts trim and reword name whose text a page writes as it is", () => {
+  const [kept] = coverageSections("## 節\n\n- 固定 (MySQL は可変)\n", "m/a.md").sections;
+  const trim = ["固定"];
+  const reword = { 固定: [{ words: "(MySQL は可変)" }] };
+  const own: PageDrawings = { ...page, writes: new Set() };
+
+  it("lists a part another page writes as it is, as the page keeps its text in another section of its own", () => {
+    // GIVEN
+    const other: PageDrawings = { ...page, writes: new Set(["固定 (MySQL は可変)"]) };
+    const site: PageDrawings = { ...own, ...siteDrawings([own, other]) };
+
+    // WHEN
+    const trimmed = kept ? partWays(kept, { trim }, site, "at").errors : undefined;
+    const reworded = kept ? partWays(kept, { reword }, site, "at").errors : undefined;
+
+    // THEN
+    expect(trimmed).toEqual(["at trim: 固定 (MySQL は可変) is not a text the page writes"]);
+    expect(reworded).toEqual(["at reword: 固定 (MySQL は可変) is not a text the page writes"]);
+  });
+
+  it("lists a part read names that the page writes as it is from another section of its own", () => {
+    // GIVEN
+    const writing: PageDrawings = { ...own, writes: new Set(["固定 (MySQL は可変)"]) };
+
+    // WHEN
+    const result = kept ? partWays(kept, { read: ["固定"], reword }, writing, "at").errors : undefined;
+
+    // THEN
+    expect(result).toEqual(["at reword: 固定 (MySQL は可変) is not a text the page writes"]);
+  });
+
+  it("takes a part another page, such as a child page, writes as trim and reword edit it", () => {
+    // GIVEN
+    const child: PageDrawings = { ...page, writes: new Set(["固定"]) };
+    const site: PageDrawings = { ...own, ...siteDrawings([own, child]) };
+
+    // WHEN
+    const trimmed = kept ? partWays(kept, { trim }, site, "at").errors : undefined;
+    const reworded = kept ? partWays(kept, { reword }, site, "at").errors : undefined;
+
+    // THEN
+    expect(trimmed).toEqual([]);
+    expect(reworded).toEqual([]);
   });
 });
 

@@ -39,8 +39,10 @@ export interface PageDrawings {
 
 /**
  * The drawings, the models, the texts written whole and the noted texts of all the pages: a page's coverage may name
- * a drawing of any page, and may trim or reword a text any page writes, as the pages write a text trimmed or reworded
- * wherever they show it (see site/display-coverage.ts).
+ * a drawing of any page, and may trim or reword a part any page writes as trimmed or reworded: a page writes a text
+ * trimmed or reworded wherever it shows it but in a section of its own that neither trims nor rewords it (see
+ * site/display-coverage.ts), where it writes the text as it is, so that the part's own text would not tell whether a
+ * page writes it edited (see partWays).
  */
 export type SiteDrawings = Pick<PageDrawings, "drawn" | "models" | "writes" | "noted">;
 

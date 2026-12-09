@@ -1,7 +1,7 @@
 import type { Rewording, SectionCoverage } from "../c4/texts-yaml-coverage.ts";
 import type { CoverageSection } from "../extract/coverage-sections.ts";
 import { partNamed, type SectionPart, sectionParts } from "../extract/section-parts.ts";
-import { comparisonRange, rewordingErrors } from "./display-words.ts";
+import { applyEdits, comparisonRange, rewordedEdits, rewordingErrors, textEdits } from "./display-words.ts";
 import type { DrawingKind, PageDrawings } from "./section-coverage.ts";
 
 /**
@@ -18,7 +18,7 @@ export interface PartWays {
    * of the section, parts of `support` that are also in `read` or `later` or that a drawing `drawn` names shows, parts
    * of `trim` that are also in `support` or `later` or have no comparison with MySQL to leave out, parts of `reword`
    * that are also in `support`, `later` or `trim` or whose rewordings cannot be made (see rewordingErrors), and parts
-   * of `trim` and `reword` the page does not write as text.
+   * of `trim` and `reword` the page does not write as text as they edit it.
    */
   errors: string[];
 }
@@ -76,9 +76,10 @@ function draws({ id, kind }: { id: string; kind: DrawingKind }, part: SectionPar
  * or `read` names it as one the drawings show, and every part when
  * `drawn` names the section shown as written. `later` names the parts the page does not show yet, and `support` those
  * the table of support tells, a table or a diagram by its id; `trim` and `reword` change how the page writes its parts,
- * not where they go, and name only a paragraph, an item or a heading the page writes as text (`page.writes`, or a part
- * of the section shown as written). Whether a page shows a part of `support` by its text or by a drawing `drawn` does
- * not name is found apart (see site/support-coverage.ts).
+ * not where they go, and name only a paragraph, an item or a heading the page writes as text as they edit it
+ * (`page.writes` has its text with their edits, see textEdits and rewordedEdits, or it is a part of the section shown
+ * as written). Whether a page shows a part of `support` by its text or by a drawing `drawn` does not name is found
+ * apart (see site/support-coverage.ts).
  */
 export function partWays(section: CoverageSection, shown: SectionCoverage, page: PageDrawings, at: string): PartWays {
   const parts = sectionParts(section);
@@ -105,15 +106,17 @@ export function partWays(section: CoverageSection, shown: SectionCoverage, page:
   });
   const written = drawn.find((drawing) => drawing.kind === "prose" && drawing.id === section.id);
   // A page does not edit a part of the kind other (a code block), even in a section shown as written (see
-  // displayNodes).
-  const writes = (part: SectionPart) =>
-    part.kind !== "other" && (written !== undefined || page.writes.has(page.shownAs?.(part.text) ?? part.text));
+  // displayNodes). Only the text as edited tells that a page writes the part edited (see SiteDrawings).
+  const writes = (part: SectionPart, edited: string) =>
+    part.kind !== "other" && (written !== undefined || page.writes.has(edited));
   for (const part of trim) {
     const label = `${at} trim: ${partLabel(part)}`;
     if (support.has(part)) errors.push(`${label} is also in support`);
     if (later.has(part)) errors.push(`${label} is also in later`);
     if (!comparisonRange(part.text)) errors.push(`${label} has no parenthesis that starts with MySQL`);
-    if (!writes(part)) errors.push(`${label} is not a text the page writes`);
+    if (!writes(part, applyEdits(part.text, textEdits(part.text, true)))) {
+      errors.push(`${label} is not a text the page writes`);
+    }
   }
   errors.push(...rewordErrors(parts, shown, { support, later, trim }, writes, at));
   for (const { id, kind } of drawn) {
@@ -152,14 +155,14 @@ export function partWays(section: CoverageSection, shown: SectionCoverage, page:
 
 /**
  * The errors of `reword`: words that name no one part, parts named twice, also in `support`, `later` or `trim`, or
- * not among those the page `writes` as text, and rewordings the part's text keeps the page from making (see
- * rewordingErrors).
+ * not among those the page `writes` as text as reworded, and rewordings the part's text keeps the page from making
+ * (see rewordingErrors).
  */
 function rewordErrors(
   parts: SectionPart[],
   shown: SectionCoverage,
   others: Record<"support" | "later" | "trim", Set<SectionPart>>,
-  writes: (part: SectionPart) => boolean,
+  writes: (part: SectionPart, edited: string) => boolean,
   at: string,
 ): string[] {
   const named = new Set<SectionPart>();
@@ -174,7 +177,9 @@ function rewordErrors(
         .filter((key) => others[key].has(part))
         .map((key) => `${label} is also in ${key}`),
       ...rewordingErrors(part.text, rewordings).map((error) => `${label} ${error}`),
-      ...(writes(part) ? [] : [`${label} is not a text the page writes`]),
+      ...(writes(part, applyEdits(part.text, rewordedEdits(part.text, rewordings)))
+        ? []
+        : [`${label} is not a text the page writes`]),
     ];
   });
 }

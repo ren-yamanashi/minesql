@@ -1,4 +1,5 @@
 import type { PageTexts } from "../c4/texts.ts";
+import { unshownDocuments } from "../extract/coverage-sections.ts";
 import type { ModelDiagram } from "../extract/models.ts";
 import { withSubsections } from "../extract/section-lines.ts";
 import type { ChildPage } from "../site/children.ts";
@@ -81,8 +82,8 @@ export function drawingTakers(
  * of models/ (by its file) at the first section of its `from`, a byte table the page's `bands` places in a section in
  * that section, and a drawing the texts key by an id of the specification (a section, or a table or a diagram in it:
  * the section's id, with ` table` or a number after it, and the kind of the drawing after that when it is given) in
- * that section. Lists the ids that name none of these, and a byte table of the specification otherwise named (`tables`
- * moves it with its section).
+ * that section. Lists the ids that name none of these, a drawing of a document the site does not show (see
+ * unshownDocuments), and a byte table of the specification otherwise named (`tables` moves it with its section).
  */
 export function takenDrawings(
   takers: DrawingTaker[],
@@ -100,8 +101,10 @@ export function takenDrawings(
     const band = texts[taker.id]?.bands?.[id];
     if (band !== undefined && typeof band !== "string") return { section: band.in, from: [band.in] };
     const { id: drawing } = withoutKind(id);
+    const document = documentOf(drawing);
+    if (unshownDocuments.has(document)) return { error: `${document} is a document the site does not show` };
     if (index.hasTable(drawing)) return { error: `${id} is a byte table, which tables moves with its section` };
-    const headings = index.headings(documentOf(drawing)).map((heading) => heading.id);
+    const headings = index.headings(document).map((heading) => heading.id);
     const ids = [drawing, drawing.replace(/ \d+$/, ""), drawing.replace(/ table( \d+)?$/, "")];
     const found = ids.find((one) => headings.includes(one));
     return found === undefined
@@ -135,8 +138,8 @@ export function sourceOf(scopes: PageScope[], { section, place }: TakenDrawing):
  * a drawing (`scopes`, see sourceOf): a page that draws no drawings of other pages (one without a scope), a drawing no
  * page draws of its own or the page itself draws, one the page's texts do not name (a drawing of the specification is
  * drawn with its texts; a class diagram of a relation, keyed with its relation in `relationClasses`, with the
- * relation's texts and only on the pages of that relation), one two pages take, and one the texts of the page that
- * draws it still name.
+ * relation's texts and only on the pages of that relation), one two pages take, one the texts of the page that draws
+ * it still name, and a section as written (`prose`), which would be shown by two pages.
  */
 export function takenErrors(
   taken: Map<string, TakenDrawing[]>,
@@ -156,6 +159,9 @@ export function takenErrors(
       const source = sourceOf(scopes, drawing);
       const relation = relationClasses.get(id);
       const named = place || own.has(id) || (relation !== undefined && relation === scope.module.slug);
+      const { id: bare, kind } = withoutKind(id);
+      // A section as written is the section itself, which the page that shows it goes on showing.
+      const prose = (kind ?? "prose") === "prose" && (texts[page]?.prose ?? []).includes(bare);
       return [
         ...(source ? [] : [`${page} drawings: ${id} is not a drawing of any page`]),
         ...(source?.id === page ? [`${page} drawings: ${id} is a drawing of the page itself`] : []),
@@ -163,6 +169,9 @@ export function takenErrors(
         ...(twice ? [`${page} drawings: ${id} is taken by another page`] : []),
         ...(source && source.id !== page && textsDrawings(texts[source.id]).has(id)
           ? [`${source.id}: the texts name ${id}, which ${page} draws`]
+          : []),
+        ...(source && source.id !== page && prose
+          ? [`${page} drawings: ${id} shows the section as written, which ${source.id} shows`]
           : []),
       ];
     });
