@@ -28,6 +28,7 @@ mainFlow:
 sequences:
   011_storage/010_recovery/recovery.md#起動: 起動
   storage/recovery/rollback-order.md: 戻す順序と、DDL ログの再生とパージの再開
+  storage/recovery/counter-crash.md: クラッシュの後に開いたテーブルのカウンタの例
 flows:
   storage/recovery/need-recovery.md: クラッシュリカバリが要るかの判定
   storage/recovery/doublewrite.md: 二重書き込みファイルの写しでのページの修復
@@ -150,11 +151,19 @@ notes:
     - ハッシュの大きさの上限は
     - 空けておく分は、ページ数の半分と
     - 上限を超えたら読むのを止め
+    - "`上限 (バイト)"
+    - "`空けておく分 ="
+    - "例: バッファプールが 128 MiB"
+    - バッファプールのページ数 = 128 MiB
+    - 空けておく分 = min(4096, 256)
+    - 上限 = 16384
     # Last, so that the items above, nested deeper in their section, are not nested under it.
     - redo ログレコードをページごとに集めてから
   storage/recovery/missing-apply.md:
     - 適用の途中で別の理由で読んだページにも
     - 適用するかどうかの規則
+  storage/recovery/missing-end.md:
+    - undo テーブルスペースは、切り捨ての途中
   storage/recovery/counter-places.md:
     - クラッシュリカバリの最後に、ストレージエンジンは
     - それまでチェックポイントを止めておき
@@ -271,23 +280,16 @@ coverage:
         - redo ログにそのテーブルスペースの削除の記録があれば
         - 削除の記録がなければ
         - redo ログを適用し終えて
-        - undo テーブルスペースは、切り捨ての途中
         - リカバリを強制する段階が 1 以上なら
         - 適用を終えたら、ダーティーページを
         - redo ログを読み終えた位置から
-      # The formula of the upper limit of the hash and its example, which the formulas of the site cannot read.
-      later:
-        - "`上限 (バイト)"
-        - "`空けておく分 ="
-        - "例: バッファプールが 128 MiB"
-        - バッファプールのページ数 = 128 MiB
-        - 空けておく分 = min(4096, 256)
-        - 上限 = 16384
     011_storage/010_recovery/recovery.md#動的メタデータの控え:
       models:
         - storage/recovery/counter-places.md
         - storage/recovery/counter-open.md
-      # The class diagram of the parts shows what the dynamic metadata is; the links and the flowchart show the rest.
+        - storage/recovery/counter-crash.md
+      # The class diagram of the parts shows what the dynamic metadata is; the links and the flowchart show the rules,
+      # and the sequence diagram the example.
       read:
         - MySQL での仕様
         - 動的メタデータは、redo ログに記録した
@@ -299,8 +301,6 @@ coverage:
         - テーブルの定義のエンジン固有の情報の値を
         - 控えの行のバージョンが
         - 次に振る値を
-      # The example, to be played as a scenario, which a page of a part cannot draw yet.
-      later:
         - "例: クラッシュの後に"
         - "仮定: 定義の値は 10"
         - クラッシュリカバリが、redo ログの 15

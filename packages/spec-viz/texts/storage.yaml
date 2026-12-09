@@ -56,6 +56,10 @@ mainFlow:
   restHeading: Details
 sequences:
   011_storage/001_boundary/storage_boundary.md#ステートメントの実行: ステートメントの実行
+notes:
+  011_storage/001_boundary/storage_boundary.md#ステートメントの実行:
+    - ストレージエンジンは定義から組み立てた内部形式を保持し
+    - ストレージエンジンは、行の読み書きの中で起きたエラー
 # A page for each part, which the element of the part on the diagrams of the page opens.
 children:
   boundary:
@@ -97,6 +101,13 @@ coverage:
     011_storage/README.md#起動・リカバリと DDL:
       drawn:
         - storage_2
+      # The line under the heading, which a further diagram of the module (drawn under its heading only) has no notes
+      # to show.
+      later:
+        - DDL のステートメントのときと
     011_storage/001_boundary/storage_boundary.md#ステートメントの実行:
       drawn:
         - 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
+      # The sequence opens the table at the start of the statement and closes it at its end.
+      read:
+        - サーバーはステートメントごとにテーブルを開いて閉じる

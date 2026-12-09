@@ -1,6 +1,6 @@
 # The page of the part B+Tree under the storage engine's page. The elements this file does not give are drawn with the
 # texts of texts/storage.yaml.
-purpose: テーブルの行とセカンダリインデックスのレコードを、B+Tree のノード (1 ページ) に並べて持つ。行の読み書きは、ルートノードから降りて探したリーフノードの上で行う。多くの操作はリーフノードだけを変える楽観モードで終わり、ノードの分割やマージで構造を変えるときだけ悲観モードに切り替える
+purpose: テーブルの行とセカンダリインデックスのレコードを、B+Tree のノード (1 ページ) に並べて持つ。行の読み書きは、ルートノードから降りて探したリーフノードの上で行う。多くの操作はリーフノードだけを変える楽観モードで終わり、ノードの分割やマージで構造を変えるときだけ悲観モードに切り替える。ページの確保と解放は テーブルスペースとページ、ページの読み書きは バッファプール に書く
 elements:
   server.engine.bt.ix: 1 つの B+Tree で、クラスタ化インデックスとセカンダリインデックスの 2 種類がある
   server.engine.bt.nd: B+Tree の 1 ノードで、1 ページを使う
@@ -212,6 +212,13 @@ choices:
     title: 操作ごとのラッチの取り方
     inputs:
       - 操作
+  # The table of the record header as the specification writes it, which the band of bits draws too: coverage counts
+  # a table only by a drawing of the table itself.
+  011_storage/004_btree/btree.md#レコード:
+    title: レコードヘッダーの 5 バイト
+    inputs:
+      - 欄
+    intro: レコードヘッダーの 5 バイトは次のとおり
 compare:
   011_storage/004_btree/btree.md#インデックス: {}
   # The tables of the page layout and of the page header follow the items that introduce them.
@@ -553,9 +560,7 @@ coverage:
         - バージョン 0 のレコードは
         - バージョン 0 と 1 のレコードは
         - バージョン 2 のレコードは
-      # The band of record-header.md draws this table bit by bit, and the build names the table only by a drawing of
-      # the table itself (the byte layouts cannot draw a table of bits).
-      later:
+      drawn:
         - 011_storage/004_btree/btree.md#レコード
     011_storage/004_btree/btree.md#キーの比較:
       models:

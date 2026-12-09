@@ -59,6 +59,7 @@
   - × `ALTER INSTANCE DISABLE INNODB REDO_LOG`: redo ログを止めるステートメントを持たない (出どころ: docs/specification/011_storage/005_redo/redo_log.md:25)
   - × 8.0.27 以前の形、圧縮ページ、空間インデックス、SDI、変更バッファ、テスト用の redo ログレコードの型: 持たない (出どころ: docs/specification/011_storage/005_redo/redo_log.md:253)
   - × 背景スレッドを止める設定: 書き込みと同期は常に 4 本の背景スレッドで行う (出どころ: docs/specification/011_storage/005_redo/redo_log.md:388)
+  - × コミットするスレッドの待ち方のシステム変数: 待ち方の設定 (スピンの回数、CPU の使用率の下限と上限、同期の時間の上限、眠る時間、イベントの数、平均を取る回数) は設定ファイルの値で持ち、既定は MySQL と同じ (MySQL はシステム変数で持ち、イベントの数だけは起動時に決め、ほかは動かしながら変えられる) (出どころ: docs/specification/011_storage/005_redo/redo_log.md:464)
 - 一部 undo ログと MVCC: 行の変更前の版の記録と、版の選び方 (出どころ: docs/specification/011_storage/006_undo/undo_log.md:11)
   - ○ Read View と Consistent Read: どのトランザクションの変更まで見えるかを決めて版を選ぶ (出どころ: docs/specification/011_storage/006_undo/undo_log.md:5)
   - ○ パージ: 古い版と削除マークつきのレコードを背景で消す (出どころ: docs/specification/011_storage/006_undo/undo_log.md:5)
