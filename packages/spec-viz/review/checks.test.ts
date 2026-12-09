@@ -73,7 +73,7 @@ describe("checkLine and reviewSummary", () => {
     const results = [result("format", true, 1), result("tests", true, 2.5)];
 
     // WHEN
-    const summary = reviewSummary(results);
+    const summary = reviewSummary(results, true);
 
     // THEN
     expect(summary).toEqual(["Review passed: 2 checks in 3.5 s"]);
@@ -84,13 +84,40 @@ describe("checkLine and reviewSummary", () => {
     const results = [result("format", true, 1), result("tests", false, 2), result("build", false, 3)];
 
     // WHEN
-    const summary = reviewSummary(results);
+    const summary = reviewSummary(results, true);
 
     // THEN
     expect(summary).toEqual([
       "Review failed: 2 of 3 checks in 6.0 s",
       "  ✗ tests (its output is above)",
       "  ✗ build (its output is above)",
+    ]);
+  });
+
+  it("passes a review whose checks all passed though it could not compare with the merge base, saying so on its last line", () => {
+    // GIVEN
+    const results = [result("format", true, 1), result("tests", true, 2.5)];
+
+    // WHEN
+    const summary = reviewSummary(results, false);
+
+    // THEN
+    expect(summary).toEqual([
+      "Review passed: 2 checks in 3.5 s, but the words of the pages and the counts of coverage were not compared with the merge base",
+    ]);
+  });
+
+  it("says that it could not compare with the merge base in a review with a failed check too", () => {
+    // GIVEN
+    const results = [result("format", true, 1), result("tests", false, 2)];
+
+    // WHEN
+    const summary = reviewSummary(results, false);
+
+    // THEN
+    expect(summary).toEqual([
+      "Review failed: 1 of 2 checks in 3.0 s, and the words of the pages and the counts of coverage were not compared with the merge base",
+      "  ✗ tests (its output is above)",
     ]);
   });
 });

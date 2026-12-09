@@ -52,16 +52,17 @@ describe("pageFile and pagePath", () => {
 });
 
 describe("measuredFiles", () => {
-  it("makes the counts of the groups ordered by the characters of their names, and the words of each page", () => {
+  it("makes the counts of the groups ordered by the characters of their names, the model of the diagrams, and the words of each page", () => {
     // GIVEN
     const groups = [count("errors", 22), count("README.md", 2), count("001_protocol", 42)];
+    const diagrams = "model {\n  acl = container 'ACL'\n}\n";
     const pages: SitePage[] = [
       { path: "/", viewId: "index", title: "Overview" },
       { path: "/acl", viewId: "acl", title: "ACL", purpose: "役割" },
     ];
 
     // WHEN
-    const result = measuredFiles(groups, pages);
+    const result = measuredFiles(groups, diagrams, pages);
 
     // THEN
     expect([...result]).toEqual([
@@ -74,6 +75,7 @@ describe("measuredFiles", () => {
           "",
         ].join("\n"),
       ],
+      ["diagrams.txt", "model {\n  acl = container 'ACL'\n}\n"],
       ["pages/index.txt", "title: Overview\n"],
       ["pages/acl.txt", "title: ACL\npurpose: 役割\n"],
     ]);

@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -30,9 +30,12 @@ const rejectedWords: [string, RegExp][] = [
   ["MariaDB", /\bmariadb\b/i],
 ];
 
-/** The files of the code: the scripts, the styles, the page, the settings, and the words of the shared parts. */
+/**
+ * The files of the code: the scripts, the styles, the page, the settings, and the YAML files of `texts/` (the words of
+ * the pages and of the shared parts, with their comments).
+ */
 const codeFile = (file: string) =>
-  /\.(ts|tsx|css|html|json)$/.test(file) || file === join("texts", "ui", "controls.yaml");
+  /\.(ts|tsx|css|html|json)$/.test(file) || (file.split(sep)[0] === "texts" && file.endsWith(".yaml"));
 /** The directories that hold no code of the site: the installed packages, the build and the generated model. */
 const notCode = new Set(["node_modules", "dist", ".generated"]);
 

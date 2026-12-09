@@ -4,6 +4,8 @@ import { pageWords } from "./page-words.ts";
 
 /** The file of the counts of `vp run coverage` among the measures of a tree, one line for each group. */
 export const coverageFile = "coverage.txt";
+/** The file of the model the structure diagrams are drawn from, among the measures of a tree. */
+const diagramsFile = "diagrams.txt";
 const pagesDir = "pages/";
 const pageEnding = ".txt";
 
@@ -34,12 +36,15 @@ export function pagePath(file: string): string | undefined {
 
 /**
  * The measures of a tree, by the paths of their files: the counts of the groups, ordered by the characters of their
- * names (which every locale orders the same way), and the words of each page.
+ * names (which every locale orders the same way), the model the structure diagrams are drawn from (`diagrams`, which
+ * holds the titles and the descriptions of their elements and the words of their relations that the pages do not), and
+ * the words of each page.
  */
-export function measuredFiles(groups: GroupCount[], pages: SitePage[]): Map<string, string> {
+export function measuredFiles(groups: GroupCount[], diagrams: string, pages: SitePage[]): Map<string, string> {
   const ordered = [...groups].sort((a, b) => (a.group < b.group ? -1 : a.group > b.group ? 1 : 0));
   return new Map([
     [coverageFile, `${ordered.map(coverageLine).join("\n")}\n`],
+    [diagramsFile, diagrams],
     ...pages.map((page) => [pageFile(page.path), `${pageWords(page).join("\n")}\n`] as const),
   ]);
 }

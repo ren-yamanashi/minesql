@@ -49,15 +49,20 @@ export function checkLine({ name, passed, seconds }: CheckResult): string {
 }
 
 /**
- * The lines that end the review: how long it took and whether every check passed, or which failed. The output of a
- * failed check, shown with its line, names what failed it.
+ * The lines that end the review: how long it took and whether every check passed, or which failed, and that the
+ * measures were not compared with the merge base when they could not be (`compared` false), which does not fail the
+ * review. The output of a failed check, shown with its line, names what failed it.
  */
-export function reviewSummary(results: CheckResult[]): string[] {
+export function reviewSummary(results: CheckResult[], compared: boolean): string[] {
   const seconds = results.reduce((sum, result) => sum + result.seconds, 0).toFixed(1);
   const failed = results.filter((result) => !result.passed).map((result) => result.name);
-  if (failed.length === 0) return [`Review passed: ${results.length} checks in ${seconds} s`];
+  const uncompared = (joint: string) =>
+    compared
+      ? ""
+      : `, ${joint} the words of the pages and the counts of coverage were not compared with the merge base`;
+  if (failed.length === 0) return [`Review passed: ${results.length} checks in ${seconds} s${uncompared("but")}`];
   return [
-    `Review failed: ${failed.length} of ${results.length} checks in ${seconds} s`,
+    `Review failed: ${failed.length} of ${results.length} checks in ${seconds} s${uncompared("and")}`,
     ...failed.map((name) => `  ✗ ${name} (its output is above)`),
   ];
 }

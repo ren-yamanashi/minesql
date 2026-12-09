@@ -20,7 +20,8 @@ import { inWorktree, mergeBase } from "../review/merge-base.ts";
 // does. The tests check the lines and the words of the code too (review/code-lines.test.ts, review/code-words.test.ts),
 // and the last check opens the pages the build made in a browser (scripts/review-pages.ts). Then lists the pages whose
 // words and the groups whose counts of `vp run coverage` differ between the merge base with main and the working tree,
-// which the review does not fail on, and writes the differences in full to differencesFile.
+// which the review does not fail on, and writes the differences in full to differencesFile. When it cannot compare
+// them, the last line says so, which the review does not fail on either.
 const checks: Check[] = [
   { name: "format", command: ["vp", "fmt", "--check"] },
   { name: "types and lint", command: ["vp", "run", "check"] },
@@ -50,13 +51,17 @@ for (const check of checks) {
 }
 console.log("… the words of the pages and the counts of coverage against the merge base with main");
 const started = performance.now();
-const changes = await changesFromMergeBase().catch((error: unknown) => [
-  `Could not compare them: ${error instanceof Error ? error.message : String(error)}`,
-]);
-for (const line of changes) console.log(line);
+const comparison = await changesFromMergeBase().then(
+  (lines) => ({ compared: true, lines }),
+  (error: unknown) => ({
+    compared: false,
+    lines: [`Could not compare them: ${error instanceof Error ? error.message : String(error)}`],
+  }),
+);
+for (const line of comparison.lines) console.log(line);
 console.log(`(compared in ${((performance.now() - started) / 1000).toFixed(1)} s)`);
 console.log("");
-for (const line of reviewSummary(results)) console.log(line);
+for (const line of reviewSummary(results, comparison.compared)) console.log(line);
 process.exitCode = results.every((result) => result.passed) ? 0 : 1;
 
 async function changesFromMergeBase(): Promise<string[]> {

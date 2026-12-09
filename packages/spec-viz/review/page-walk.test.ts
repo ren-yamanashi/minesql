@@ -3,7 +3,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { JSDOM } from "jsdom";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { builtPages, nextLink, outlineChanges, pageOutline } from "./page-walk.ts";
+import {
+  builtPages,
+  isConsoleProblem,
+  isUnloadedFailure,
+  isUnloadedStatus,
+  nextLink,
+  outlineChanges,
+  pageOutline,
+} from "./page-walk.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -91,6 +99,85 @@ describe("nextLink", () => {
 
     // THEN
     expect(next).toBe("/");
+  });
+});
+
+describe("isConsoleProblem", () => {
+  it("fails the check on an error written to the console", () => {
+    // GIVEN
+    const input = { type: "error", text: "TypeError: x is undefined" };
+
+    // WHEN
+    const result = isConsoleProblem(input.type, input.text);
+
+    // THEN
+    expect(result).toBe(true);
+  });
+
+  it.each<[string, string, string]>([
+    ["the error written for a resource that could not be loaded", "error", "Failed to load resource: 404 (Not Found)"],
+    ["a warning", "warning", "TypeError: x is undefined"],
+    ["a log", "log", "drawn"],
+  ])("does not fail the check on %s", (_, type, text) => {
+    // GIVEN
+    const input = { type, text };
+
+    // WHEN
+    const result = isConsoleProblem(input.type, input.text);
+
+    // THEN
+    expect(result).toBe(false);
+  });
+});
+
+describe("isUnloadedFailure", () => {
+  it.each(["net::ERR_CONNECTION_REFUSED", "net::ERR_FILE_NOT_FOUND"])(
+    "lists a request that failed with %s",
+    (errorText) => {
+      // GIVEN: input(string)
+      const input: string = errorText;
+
+      // WHEN
+      const result = isUnloadedFailure(input);
+
+      // THEN
+      expect(result).toBe(true);
+    },
+  );
+
+  it("does not list a request cut off as the page changed", () => {
+    // GIVEN: input(string)
+    const input = "net::ERR_ABORTED";
+
+    // WHEN
+    const result = isUnloadedFailure(input);
+
+    // THEN
+    expect(result).toBe(false);
+  });
+});
+
+describe("isUnloadedStatus", () => {
+  it.each([400, 404, 500])("lists a response with the status %i", (status) => {
+    // GIVEN: input(number)
+    const input: number = status;
+
+    // WHEN
+    const result = isUnloadedStatus(input);
+
+    // THEN
+    expect(result).toBe(true);
+  });
+
+  it.each([200, 304, 399])("does not list a response with the status %i", (status) => {
+    // GIVEN: input(number)
+    const input: number = status;
+
+    // WHEN
+    const result = isUnloadedStatus(input);
+
+    // THEN
+    expect(result).toBe(false);
   });
 });
 

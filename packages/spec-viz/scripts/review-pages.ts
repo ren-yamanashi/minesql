@@ -1,6 +1,14 @@
 import { fileURLToPath } from "node:url";
 import { type BrowserPage, launchChrome } from "../review/browser.ts";
-import { builtPages, nextLink, outlineChanges, pageOutline } from "../review/page-walk.ts";
+import {
+  builtPages,
+  isConsoleProblem,
+  isUnloadedFailure,
+  isUnloadedStatus,
+  nextLink,
+  outlineChanges,
+  pageOutline,
+} from "../review/page-walk.ts";
 import { serveFiles } from "../review/static-server.ts";
 
 // Opens each page of the built site (dist/) in Chrome without a window, and from it moves by the links of the sidebar
@@ -109,14 +117,11 @@ async function newTab(): Promise<Tab> {
     tab.lastRequest = performance.now();
   };
   page.on("console", (message) => {
-    // A resource that could not be loaded is written to the console too, and is listed with the resources instead.
-    if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) {
-      found(tab, `console error: ${message.text()}`);
-    }
+    if (isConsoleProblem(message.type(), message.text())) found(tab, `console error: ${message.text()}`);
   });
   page.on("pageerror", (error) => found(tab, `uncaught exception: ${error.message}`));
   page.on("response", (response) => {
-    if (response.status() >= 400) unload(tab, response.url(), String(response.status()));
+    if (isUnloadedStatus(response.status())) unload(tab, response.url(), String(response.status()));
   });
   page.on("request", () => {
     tab.inFlight++;
@@ -126,8 +131,7 @@ async function newTab(): Promise<Tab> {
   page.on("requestfailed", (request) => {
     settled();
     const failure = request.failure()?.errorText ?? "failed";
-    // The requests of the page left are cut off when the page changes.
-    if (failure !== "net::ERR_ABORTED") unload(tab, request.url(), failure);
+    if (isUnloadedFailure(failure)) unload(tab, request.url(), failure);
   });
   return tab;
 }
