@@ -1,0 +1,34 @@
+purpose: ディスパッチャは、リクエストを受け取り、Expect ブロックの判定を挟んでリクエストハンドラへ渡し、失敗したら Error を送る
+classes:
+  dispatcher/dispatcher.md:
+    title: ディスパッチャの操作
+    elements:
+      ディスパッチャ: server.dispatcher.s.d
+    described: {}
+flows:
+  dispatcher/expect-checks.md: 1 つのリクエストの前後に行う Expect ブロックの判定
+trees:
+  dispatcher/severity.md:
+    title: エラーの深刻度 (Error を送るディスパッチャが決める)
+notes:
+  dispatcher/severity.md:
+    - 各エラーの番号
+coverage:
+  sections:
+    003_dispatcher/command_dispatcher.md#ディスパッチャが保証する規則:
+      models:
+        - dispatcher/pipeline.md
+        - dispatcher/streaming.md
+        - dispatcher/guarantees.md
+        - dispatcher/severity.md
+      # The tree of the rules on the page of the module shows the paragraph as its root and the rules as its nodes; the
+      # main flow also shows 115 and 116, where every path ends at Error or StmtExecuteOk.
+      read:
+        - メッセージのやり取りの規則を
+        - 1 つのリクエストには必ず
+        - リクエストが失敗した場合も
+        - レスポンスの列はリクエストの順に
+        - リザルトセット (カラム定義
+        - エラーの深刻度 (
+        - SQL の実行エラー
+        - 実行中に内部セッションが KILL された場合と

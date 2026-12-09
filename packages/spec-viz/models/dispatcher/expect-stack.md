@@ -2,7 +2,6 @@
 from:
   - 003_dispatcher/command_dispatcher.md#Expect ブロック
   - 003_dispatcher/command_dispatcher.md#構成要素
-  - 003_dispatcher/reference/command_dispatcher_spec.md#Expect ブロック
 ---
 
 ```json
