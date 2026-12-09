@@ -36,6 +36,16 @@ describe("comparisonRange", () => {
     // THEN
     expect(result).toEqual({ start: 0, end: 13 });
   });
+
+  it("takes the spaces after a parenthesis between two full-width characters, and keeps them next to a half-width one", () => {
+    // WHEN
+    const result = ["ユーザー (MySQL は b) にし", "ユーザー (MySQL は b) `x`", "a (MySQL は b) にし"].map((text) =>
+      applyEdits(text, textEdits(text, true)),
+    );
+
+    // THEN
+    expect(result).toEqual(["ユーザーにし", "ユーザー `x`", "a にし"]);
+  });
 });
 
 describe("textEdits", () => {
