@@ -1,6 +1,6 @@
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vite-plus/test";
-import { markJoined, withDrawnWidth } from "./mermaid-svg.ts";
+import { markBoxPages, markJoined, withDrawnWidth } from "./mermaid-svg.ts";
 
 describe("withDrawnWidth", () => {
   it("puts the width of the viewBox as --drawn-width at the head of the first svg element's style", () => {
@@ -58,5 +58,39 @@ describe("markJoined", () => {
     // THEN
     const marked = [...svg.querySelectorAll(".join-lit")].map((node) => [node.id, node.getAttribute("data-join-item")]);
     expect(marked).toEqual([["flow-1-flowchart-DR-4", "DR"]]);
+  });
+});
+
+describe("markBoxPages", () => {
+  it("marks each box that opens a page with ▸ and the words of its page once, and a click or Enter on it opens the page", () => {
+    // GIVEN
+    const { window } = new JSDOM(
+      '<svg id="flow-1"><g class="node" id="flow-1-flowchart-CR-3"><rect></rect></g><g class="node" id="flow-1-flowchart-DR-4"></g></svg>',
+    );
+    const svg = window.document.querySelector("svg");
+    if (!svg) throw new Error("no svg");
+    const opened: string[] = [];
+    const pages = {
+      CR: { path: "/m/create", label: "作る. Enter opens the page of 作成", title: "Open the page of 作成 ▸" },
+    };
+    markBoxPages(svg, pages, (path) => opened.push(path));
+
+    // WHEN
+    markBoxPages(svg, pages, (path) => opened.push(path));
+    const box = svg.querySelector("#flow-1-flowchart-CR-3");
+    box?.dispatchEvent(new window.MouseEvent("click"));
+    box?.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter" }));
+    box?.dispatchEvent(new window.KeyboardEvent("keydown", { key: "a" }));
+
+    // THEN
+    expect(box?.getAttribute("class")).toBe("node flow-opens");
+    expect([...(box?.children ?? [])].map((child) => [child.tagName, child.textContent])).toEqual([
+      ["title", "Open the page of 作成 ▸"],
+      ["rect", ""],
+      ["text", "▸"],
+    ]);
+    expect(box?.getAttribute("aria-label")).toBe("作る. Enter opens the page of 作成");
+    expect(svg.querySelector("#flow-1-flowchart-DR-4")?.getAttribute("class")).toBe("node");
+    expect(opened).toEqual(["/m/create", "/m/create"]);
   });
 });

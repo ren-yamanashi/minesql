@@ -306,6 +306,28 @@ describe("printDsl", () => {
     expect(session.nodes.find((node) => node.id === "ext_x")?.title).toBe("SQL コマンド\nの実行");
   });
 
+  it("writes the view an element's box opens in a view, and LikeC4 makes the box navigate to it", async () => {
+    // GIVEN: input(C4Model)
+    const input: C4Model = {
+      ...model,
+      views: model.views.map((view) =>
+        view.id === "session"
+          ? { ...view, include: [{ fqn: "server.session" }, { fqn: "ext_x", title: "実行", navigateTo: "index" }] }
+          : view,
+      ),
+    };
+
+    // WHEN
+    const result = printDsl(input);
+    const likec4 = await LikeC4.fromSource(result, { printErrors: false });
+    const session = (await likec4.layoutedModel()).view("session" as never).$view;
+
+    // THEN
+    expect(result).toContain("    include ext_x with { title '実行' size xsmall navigateTo index }");
+    expect(likec4.getErrors()).toEqual([]);
+    expect(session.nodes.find((node) => node.id === "ext_x")?.navigateTo).toBe("index");
+  });
+
   it("LikeC4 reads it, and the views draw the elements and relations of the model", async () => {
     // WHEN
     const likec4 = await LikeC4.fromSource(printDsl(model), { printErrors: false });

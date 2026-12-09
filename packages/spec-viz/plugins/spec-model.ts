@@ -2,12 +2,15 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite-plus";
+import { withAdditions } from "../c4/additions.ts";
 import { printDsl } from "../c4/dsl.ts";
 import { mergedViews, withElementViews, withMergedViews } from "../c4/element-views.ts";
 import { c4Model } from "../c4/generate.ts";
 import { withJourneys } from "../c4/journey.ts";
+import { withLifts } from "../c4/lifts.ts";
+import { withOpenedBy } from "../c4/opened-by.ts";
 import { orientViews } from "../c4/orient.ts";
-import { applyTexts } from "../c4/texts.ts";
+import { applyTexts, type PageTexts } from "../c4/texts.ts";
 import { acrossModules } from "../extract/across-documents.ts";
 import { specSections } from "../extract/coverage-sections.ts";
 import { moduleTables } from "../extract/module-tables.ts";
@@ -21,6 +24,7 @@ import { pageLayouts } from "../site/layouts.ts";
 import { withTablePages } from "../site/opened-tables.ts";
 import { pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
+import { withStages } from "../site/stages.ts";
 import { withSupport } from "../site/support.ts";
 import { hiddenTexts, ownTexts, supportedParts } from "../site/support-coverage.ts";
 import { withoutHidden } from "../site/support-hiding.ts";
@@ -75,9 +79,12 @@ export async function writeModel(): Promise<SitePage[]> {
     ...children.filter((child) => child.view === undefined || child.element !== undefined).map((child) => child.id),
     ...across.map((module) => module.slug),
   ];
-  const merged = withMergedViews(c4Model(spec), mergedViews(spec.modules, children));
+  const hasSection = (id: string) => index.headings(id.slice(0, id.indexOf("#"))).some((one) => one.id === id);
+  const added = c4Model(withAdditions(spec, byPage(texts, "additions"), hasSection));
+  const merged = withLifts(withMergedViews(added, mergedViews(spec.modules, children)), byPage(texts, "lifts"));
   const texted = applyTexts(withChildViews(withJourneys(merged, journeys), children), texts, viewless);
-  const generated = withElementViews(texted, children);
+  const topView = (page: string) => children.find((child) => child.id === page)?.view ?? page;
+  const generated = withOpenedBy(withElementViews(texted, children), byPage(texts, "openedBy"), topView);
   const models = await readModelDiagrams(modelsDir, [...spec.modules, ...across], relationSlugs());
   const sections = specSections(specRoot);
   const related = await withRelations(generated, spec, specRoot, models, children, sections);
@@ -146,8 +153,16 @@ export async function writeModel(): Promise<SitePage[]> {
   const first = modulePages.findIndex((page) => page.across);
   const acrossPages = first === -1 ? [] : modulePages.slice(first);
   const inModules = first === -1 ? modulePages : modulePages.slice(0, first);
-  const pages = withTablePages([...withRelationPages(inModules, relationPages, spec.entries), ...acrossPages]);
+  const all = withTablePages([...withRelationPages(inModules, relationPages, spec.entries), ...acrossPages]);
+  const pages = withStages(all, children);
   return withSupport(pages, modules, readSupportTables(supportDir, specRoot), supportWords);
+}
+
+/** The value of the key of each page's texts that has it, keyed by the page. */
+function byPage<K extends keyof PageTexts>(texts: Record<string, PageTexts>, key: K) {
+  return Object.fromEntries(
+    Object.entries(texts).flatMap(([page, own]) => (own[key] === undefined ? [] : [[page, own[key]]])),
+  ) as Record<string, NonNullable<PageTexts[K]>>;
 }
 
 /**

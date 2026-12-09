@@ -1,9 +1,12 @@
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { type ReactNode, use, useLayoutEffect, useRef } from "react";
 import texts from "virtual:ui-texts";
 import { allSteps, type PageMessage, type PageNode, type PageStep } from "../../site/sequences.ts";
+import { fill } from "../../site/ui-texts.ts";
 import { Button } from "../ui/button.tsx";
 import { Decor } from "../ui/decor.tsx";
+import { PageLink } from "../ui/frame.tsx";
 import { scrollBehavior } from "../ui/motion.ts";
+import { NavigateContext } from "../ui/navigate.ts";
 import { flight } from "./flight.ts";
 import type { Visit } from "./walk.ts";
 
@@ -84,6 +87,7 @@ interface RowProps {
 }
 
 function Row({ step, state, centers, width, column, flies, count, onOpen }: RowProps) {
+  const navigate = use(NavigateContext);
   const label = useRef<HTMLDivElement>(null);
   const row = useRef<HTMLLIElement>(null);
   const [from = 0, to = from] = centers;
@@ -103,10 +107,20 @@ function Row({ step, state, centers, width, column, flies, count, onOpen }: RowP
 
   const className = ["stage-row", `stage-row-${state}`, `stage-row-${step.kind}`].join(" ");
   if (step.kind === "note") {
+    const { page } = step;
     return (
       <li className={className} ref={row}>
-        <div className="stage-note" style={{ marginLeft: left, width: size }} ref={label}>
+        <div
+          className={page ? "stage-note stage-note-opens" : "stage-note"}
+          style={{ marginLeft: left, width: size }}
+          ref={label}
+        >
           {step.text}
+          {page && navigate && (
+            <PageLink className="stage-note-open" path={page.path} navigate={navigate}>
+              {fill(texts.chrome.child, { title: page.title })}
+            </PageLink>
+          )}
         </div>
       </li>
     );

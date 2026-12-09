@@ -47,18 +47,26 @@ describe("pageScenarios", () => {
     expect(result).toEqual([{ id: "m/s.md", title: "Expect ブロックの入れ子", at: 47, set }]);
   });
 
-  it("leaves out the models of other modules and the models of diagrams", () => {
+  it("leaves out the models of diagrams", () => {
     // GIVEN
-    const others: ModelDiagram[] = [
-      { ...model(["m/a.md#入れ子"]), module: "n", id: "n/s.md" },
-      { ...model(["m/a.md#入れ子"]), kind: "flowchart", id: "m/f.md" },
-    ];
+    const others: ModelDiagram[] = [{ ...model(["m/a.md#入れ子"]), kind: "flowchart", id: "m/f.md" }];
 
     // WHEN
     const result = pageScenarios(others, undefined, documents, spec, "m");
 
     // THEN
     expect(result).toEqual([]);
+  });
+
+  it("draws on a child page the scenarios of its module's directory the page draws", () => {
+    // GIVEN
+    const below: ModelDiagram = { ...model(["m/a.md#入れ子"]), id: "m/part/s.md" };
+
+    // WHEN
+    const result = pageScenarios([below], { "m/part/s.md": "部品の筋書き" }, documents, spec, "m/part");
+
+    // THEN
+    expect(result).toEqual([{ id: "m/part/s.md", title: "部品の筋書き", at: 47, set }]);
   });
 
   it("throws for a first section not of the page's documents, and another section not of the specification", () => {
@@ -79,7 +87,7 @@ describe("pageScenarios", () => {
       "m scenarios: no title for m/s.md",
     );
     expect(() => pageScenarios([], { "m/t.md": "t" }, documents, spec, "m")).toThrow(
-      "m scenarios: m/t.md is not a model of scenarios of models/m",
+      "m scenarios: m/t.md is not a model of scenarios the page draws",
     );
     expect(() =>
       pageScenarios([model(["m/a.md#入れ子"], '{"draw":"grid"}')], { "m/s.md": "t" }, documents, spec, "m"),

@@ -17,27 +17,28 @@ export interface PageScenarios {
 }
 
 /**
- * The module's models of scenarios, each placed at the heading of the first section it is drawn from, which is to be
- * a section of the page's documents (`documents`); the other sections may be of any document of the specification.
- * Throws, listing every mismatch: a section that is not there, a model the site cannot read (see parseScenarios) or
- * whose step changes a box without a word for it (see unsaidChanges), a model without a title in the page's texts
- * (`titles`), and a title of no model.
+ * The models of scenarios among the models the page draws (`models`, of any module: a child page draws those of its
+ * module's directory), each placed at the heading of the first section it is drawn from, which is to be a section of
+ * the page's documents (`documents`); the other sections may be of any document of the specification. Throws, listing
+ * every mismatch: a section that is not there, a model the site cannot read (see parseScenarios) or whose step changes
+ * a box without a word for it (see unsaidChanges), a model without a title in the page's texts (`titles`), and a title
+ * of no model. `page` names the page in the errors.
  */
 export function pageScenarios(
   models: ModelDiagram[],
   titles: Record<string, string> | undefined,
   documents: DocumentLines[],
   spec: SpecSections,
-  module: string,
+  page: string,
 ): PageScenarios[] {
-  const own = models.filter((model) => model.module === module && model.kind === "scenario");
+  const own = models.filter((model) => model.kind === "scenario");
   const errors = Object.keys(titles ?? {})
     .filter((id) => !own.some((model) => model.id === id))
-    .map((id) => `${module} scenarios: ${id} is not a model of scenarios of models/${module}`);
+    .map((id) => `${page} scenarios: ${id} is not a model of scenarios the page draws`);
   const read = own.flatMap((model) => {
     const where = `models/${model.id}`;
     const title = titles?.[model.id];
-    if (title === undefined) errors.push(`${module} scenarios: no title for ${model.id}`);
+    if (title === undefined) errors.push(`${page} scenarios: no title for ${model.id}`);
     const [first = "", ...rest] = model.from;
     const document = documents.find((candidate) => first.startsWith(`${candidate.document}#`));
     const section = document?.sections.find((candidate) => candidate.id === first);

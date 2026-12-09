@@ -32,6 +32,7 @@ playback:
   close: Close
   failed: "Could not draw the diagram: {reason}"
   restart: ↺ Restart
+  opensPage: A box marked ▸ opens the page of its step. Click it, or focus it and press Enter.
 states:
   diagram: State diagram
   guide: Click an event on the diagram to move the current state along its arrow.

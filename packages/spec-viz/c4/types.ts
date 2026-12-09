@@ -51,6 +51,8 @@ export interface ViewInclude {
    * which the module only exchanges with.
    */
   faded?: string;
+  /** The view the element's box opens in this view, in place of the view scoped to the element (see opened-by.ts). */
+  navigateTo?: string;
 }
 
 export interface C4View {

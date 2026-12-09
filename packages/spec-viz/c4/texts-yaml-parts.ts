@@ -22,14 +22,22 @@ export interface ChildTexts {
   drawings?: string[];
   /** The element of the first diagram of the page above that opens this page of `sections`, drawn at its top. */
   element?: string;
+  /** The stage of a flow of the page above that opens this page. */
+  stage?: StageTexts;
   title: string;
   /**
    * The id of the drawing of the page above after which that page links to this one; none for a document of a
    * `reference/` directory, linked to at the end of that page, and for the page an element of the diagram of the
-   * page above opens (the inside of a part of the module, or `element`).
+   * page above opens (the inside of a part of the module, or `element`) or a stage opens (`stage`).
    */
   after?: string;
 }
+
+/**
+ * A stage of a flow the page above draws: of the sequence diagram or the flowchart `drawing` (its id), a note (by the
+ * words its text starts with) or a box (by its id). Exactly one of `note` and `box`.
+ */
+export type StageTexts = { drawing: string } & ({ note: string } | { box: string });
 
 /** A badge a message of a sequence diagram puts on a participant, shown from that message on (see site/badges.ts). */
 export interface BadgeTexts {
@@ -87,22 +95,35 @@ export interface FormulaTexts {
 }
 
 export function childTexts(value: unknown, where: string): Record<string, ChildTexts> {
-  const keys = ["document", "sections", "tables", "drawings", "element", "title", "after"];
+  const keys = ["document", "sections", "tables", "drawings", "element", "stage", "title", "after"];
   return entries(value, where, keys, (entry, at) => {
-    const { document, sections, tables, drawings, element, after } = entry;
+    const { document, sections, tables, drawings, element, stage, after } = entry;
     const given = [document, sections, tables].filter((shown) => shown !== undefined).length;
     if (given !== 1) throw new Error(`${at}: give one of document, sections or tables`);
     if (element !== undefined && sections === undefined) throw new Error(`${at} element: only with sections`);
+    if (element !== undefined && stage !== undefined) throw new Error(`${at}: give either element or stage`);
     return {
       ...(document === undefined ? {} : { document: text(document, `${at} document`) }),
       ...(sections === undefined ? {} : { sections: textList(sections, `${at} sections`) }),
       ...(tables === undefined ? {} : { tables: textList(tables, `${at} tables`) }),
       ...(drawings === undefined ? {} : { drawings: textList(drawings, `${at} drawings`) }),
       ...(element === undefined ? {} : { element: text(element, `${at} element`) }),
+      ...(stage === undefined ? {} : { stage: stageTexts(stage, `${at} stage`) }),
       title: text(entry["title"], `${at} title`),
       ...(after === undefined ? {} : { after: text(after, `${at} after`) }),
     };
   });
+}
+
+function stageTexts(value: unknown, where: string): StageTexts {
+  if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
+  unknownKeys(value, ["drawing", "note", "box"], where);
+  const drawing = text(value["drawing"], `${where} drawing`);
+  const { note, box } = value;
+  if ((note === undefined) === (box === undefined)) throw new Error(`${where}: give one of note or box`);
+  return note === undefined
+    ? { drawing, box: text(box, `${where} box`) }
+    : { drawing, note: text(note, `${where} note`) };
 }
 
 export function badgeTexts(value: unknown, where: string): Record<string, BadgeTexts[]> {

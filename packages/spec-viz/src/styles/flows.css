@@ -73,6 +73,37 @@
 }
 
 /*
+ * A box that opens a child page (markBoxPages): edged in the page's color, with ▸ at its top right corner. Before the
+ * steps the walk lights, which keep their look on such a box.
+ */
+.flow-canvas .node.flow-opens {
+  cursor: pointer;
+}
+
+.flow-canvas .node.flow-opens .label-container {
+  stroke: var(--accent-edge) !important;
+  stroke-width: 0.125rem !important;
+}
+
+.flow-canvas .node.flow-opens:hover .label-container {
+  fill: var(--accent-tint-16) !important;
+}
+
+.flow-canvas .flow-opens-mark {
+  fill: var(--accent-text);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-anchor: end;
+  dominant-baseline: hanging;
+}
+
+.flow-opens-hint {
+  margin: 0.5rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+/*
  * The steps the walk lights (src/flow/mermaid-svg.ts). mermaid styles the drawn flowchart through its SVG's id, which
  * outweighs these classes, hence !important.
  */

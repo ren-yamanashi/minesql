@@ -1,5 +1,28 @@
-import type { StateTexts, ViewTexts } from "./texts.ts";
 import { entries, text, textList, textMapping } from "./yaml-values.ts";
+
+/**
+ * How a state diagram is drawn: its title, the states of the main path in order (`path`), the state every state of the
+ * path leads to (`sink`, when there is one), and the state of the path from which on the note on `sink` holds
+ * (`noteFrom`). The top-level items of the diagram's section other than the list of its states: the list of the states
+ * of something else drawn as boxes (`sideStates`), and the list shown as text (`events`) without its items the drawing
+ * of `sink` already says (`eventsInBand`, each item named by the words it starts with).
+ */
+export interface StateTexts {
+  title: string;
+  path: string[];
+  sink?: string;
+  noteFrom?: string;
+  sideStates?: string;
+  events?: string;
+  eventsInBand?: string[];
+}
+
+/** A further diagram's own title, and its own titles and descriptions of elements, keyed by their fqns. */
+export interface ViewTexts {
+  title?: string;
+  titles?: Record<string, string>;
+  elements?: Record<string, string>;
+}
 
 const stateKeys = ["title", "path", "sink", "noteFrom", "sideStates", "events", "eventsInBand"];
 const viewKeys = ["title", "titles", "elements"];

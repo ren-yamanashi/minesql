@@ -1,4 +1,5 @@
 import type { Scheme } from "../scheme/scheme.ts";
+import { linkDrawn } from "../ui/drawn-links.ts";
 import type { Lit, Step } from "./walk.ts";
 
 type Mermaid = (typeof import("mermaid"))["default"];
@@ -114,6 +115,44 @@ export function markFlowchart(svg: Element, lit: Lit, options: Step[]): void {
     add(option.arrow ? arrowElements(svg, option.arrow) : vertexElements(svg, option.vertex), "flow-option");
   }
 }
+
+/** A page a box of a flowchart opens: its path, and the words that tell the box opens it. */
+export interface BoxPage {
+  path: string;
+  /** What a screen reader reads on the box. */
+  label: string;
+  /** What the mouse over the box shows. */
+  title: string;
+}
+
+/**
+ * Marks the boxes of the drawn flowchart that open a page (`flow-opens`, with ▸ at their top right corner), keyed by the
+ * boxes' ids, and makes each a link: a click on it, or Enter with the focus on it, calls `open` with its page's path.
+ */
+export function markBoxPages(svg: Element, pages: Record<string, BoxPage>, open: (path: string) => void): void {
+  for (const [vertex, page] of Object.entries(pages)) {
+    // jsdom gives the g element of a box no getBBox to place the mark by.
+    for (const element of vertexElements(svg, vertex) as (SVGElement & Partial<Pick<SVGGElement, "getBBox">>)[]) {
+      element.classList.add("flow-opens");
+      linkDrawn(element, page.label, () => open(page.path));
+      if (element.querySelector(":scope > .flow-opens-mark")) continue;
+      const title = svg.ownerDocument.createElementNS(svgNamespace, "title");
+      title.textContent = page.title;
+      const mark = svg.ownerDocument.createElementNS(svgNamespace, "text");
+      mark.setAttribute("class", "flow-opens-mark");
+      mark.textContent = "▸";
+      const box = element.getBBox?.();
+      if (box) {
+        mark.setAttribute("x", String(box.x + box.width - 4));
+        mark.setAttribute("y", String(box.y + 4));
+      }
+      element.prepend(title);
+      element.append(mark);
+    }
+  }
+}
+
+const svgNamespace = "http://www.w3.org/2000/svg";
 
 /** Marks the vertices of the drawn flowchart that an item of another drawing lights (`join-lit`), by their ids. */
 export function markJoined(svg: Element, lit: Set<string>): void {

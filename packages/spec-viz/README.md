@@ -91,6 +91,24 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - In place of the mermaid block, the file may have one table: a byte table (`欄`, `大きさ`, `意味`) is drawn as a band titled by `bands` in `texts/`, and any other table as a matrix as `matrices` in `texts/` says.
 - The build fails when a section in `from` is not in the specification.
 - A mermaid diagram other than a class diagram may have `at` in its front matter: the first words of an item or a paragraph of the first section of `from`, where the page places it in place of the section's heading. The build fails when the words start no one item or paragraph.
+- `additions` in a module's texts draws on the module's diagram of the parts the elements and relations the text of the specification says but the diagram of its 構成要素 section does not draw. An element is keyed by an id of its own, as a vertex of the diagram is, with `name` and `from`; a relation has `source` and `target` (the ids of boxes of the diagram or of added elements), `label` and `from`. `from` is the section that says it (`<document path>#<heading>`).
+- An added element or relation is drawn as one of the diagram is, and the texts describe and title it as one of the diagram (`elements`, `relations`): an element named after a module is that module, drawn as its peer.
+
+  ```yaml
+  # texts/session.yaml: the connection handler and a relation the text says it has with the internal session (S)
+  additions:
+    elements:
+      CH:
+        name: コネクションハンドラー
+        from: 002_connection/connection_handler.md#セッション (Session)
+    relations:
+      - source: CH
+        target: S
+        label: セッションのリセットを依頼する
+        from: 004_session/internal_session.md#セッションのリセット
+  ```
+
+- The build fails when `additions` is in the texts of a page that is not a module's with a diagram of the parts, a section of `from` is not in the specification, an added element has the id of a box of the diagram, or an end of a relation is neither a box of the diagram nor an added element.
 
 ### Links between the items of two sides
 
@@ -266,7 +284,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 ### Scenarios played step by step
 
 - A rule that changes a state (a stack, a list, a tree) is shown by fixed scenarios the reader plays step by step, not by a simulator. The states of each step are written by hand from the specification, in a form a test of the implementation can compare its own states with.
-- The file is a model (`models/<module>/<name>.md`) whose one code block is `json` instead of mermaid. It is placed at the heading of the first section of `from`, which is to be a section of the page's documents; the other sections may be of any document of the specification (a `reference/` one too). Its title is in `scenarios` of `texts/<module>.yaml`, keyed by the file (`dispatcher/expect-stack.md`).
+- The file is a model (`models/<module>/<name>.md`) whose one code block is `json` instead of mermaid. It is placed at the heading of the first section of `from`, which is to be a section of the page's documents; the other sections may be of any document of the specification (a `reference/` one too). Its title is in `scenarios` of the texts of the page that draws it, keyed by the file: `texts/<module>.yaml` for a module's page (`dispatcher/expect-stack.md`), and the texts of a child page for a child page, which draws the models of its module placed in the sections it shows (`storage/ddl/log-replay.md` in `texts/storage/ddl.yaml`).
 - The JSON has `draw`, the way the states are drawn, the words of that way under its name, and `scenarios`. A scenario has `name`, `point` (what it shows, optional), `start` (the state before the first step) and `steps`; a step has `action` (what happens), `result` (what comes back, optional) and `state` (the state after it). The texts are Markdown (code spans).
 
   ```json
@@ -351,7 +369,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - The page above links to a child page after the drawing `after` names, and to a child page of a document of `reference/` (which has no `after`) at its end, before its table of support when it has one. A child page draws the diagram of its document's parts at its top, and none when the document has none. `models/` and `coverage` work on a child page as on a module's page.
 - The breadcrumbs lead from the overview down to the page, and the sidebar lists the child pages of the page shown and of the pages above it.
-- The build fails when a document of `children` is not under the module's directory or is shown by another page, when two pages take the same path, when a reference document has `after` or another document has none (but the page of a part, below), when texts that name `children` are of no page, and when a file under `texts/<module>/` is the texts of no child page.
+- The build fails when a document of `children` is not under the module's directory or is shown by another page, when two pages take the same path, when a reference document has `after` or `stage` (below) or another document has neither (but the page of a part, below), when texts that name `children` are of no page, and when a file under `texts/<module>/` is the texts of no child page.
 - `compare` in `texts/` lays a section out in two columns, under its items that start with the titles of the columns as the page writes them (`MySQL の仕様` and `MineSQL の仕様`, which take the items `MySQL での仕様` and `MineSQL 特有の仕様`, unless `columns` says), or as `rows` says. It leaves out the parts `coverage` reads as shown by the drawings and the items shown below a drawing. With `element`, the section is shown below the page's diagram when the reader chooses that element.
 
 ### Pages of the parts of a module and of byte layouts
@@ -372,6 +390,43 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - The page draws at its top the first diagram of the page above scoped to the element: the element in its color, no smaller than a box of the size `small`, and, faded, the elements it goes with in that diagram (those its relations there join it to, of its module or of another, the element it is inside and those inside it), with its relations to them as that diagram labels them. The card around the diagram is no taller than the diagram. Below, it draws what is in its sections as a module's page draws its own: the diagrams and the byte tables of the specification, the models of `models/` whose first section of `from` is one of them, and the drawings `texts/` keys by one of them. The page above draws none of these, and shows the sections no page of sections shows.
 - A page of sections without `element` is linked to after `after`, as the page of a document is. When its sections hold the 構成要素 section of a document, it draws the diagram of that document's parts at its top.
+- A stage of a flow the page above plays may open a page of a document, of sections or of byte tables in place of `after`, when the stage is not an element of a diagram: `stage` names the sequence diagram or the flowchart (`drawing`, its id), and the note of the sequence diagram that begins the stage (`note`, the words its text starts with) or the box of the flowchart (`box`, its id). The diagrams the page above plays are its flows, its main flow and the main flow of its relation.
+
+  ```yaml
+  # For example, in texts/protocol/communication-flow.yaml: the note of 3. 認証 (セッション確立) on the main flow opens
+  # the page /protocol/communication-flow/authentication
+  children:
+    authentication:
+      sections:
+        - 001_protocol/communication_flow.md#3. 認証 (セッション確立)
+      stage:
+        drawing: 001_protocol/communication_flow.md#全体像
+        note: 3. 認証
+      title: 認証
+  # texts/connection.yaml: the box W3 (コマンド処理) of the flowchart of 処理の流れ opens the page /connection/x-plugin
+  children:
+    x-plugin:
+      document: x_plugin.md
+      stage:
+        drawing: 002_connection/connection_handler.md#処理の流れ
+        box: W3
+      title: X Plugin
+  ```
+
+- The note is framed in the module's color, with the link to the page in it, and the main flow of a relation shows the link under the step the note begins too. The box is edged in that color with ▸ at its top right corner, shows the page's title on hover, and opens the page when clicked or with Enter when it has the focus; a line under the flowchart says so.
+- `next` of the main flow of a relation (`inside.flow.next`) also leads from a step, but to a section the page of the main flow shows, with a button back to the step, while a stage opens a page below. They are kept as two keys, since the section `next` goes to is shown with the main flow and the page of a stage shows its own sections.
+- The build fails when a page has `stage` with `after` or `element`, `drawing` is not a sequence diagram or a flowchart the page above plays, the words of `note` start no note or more than one note of the diagram, `box` is not a box of the flowchart, `note` is given for a flowchart or `box` for a sequence diagram, or two pages name one stage.
+- A box of a diagram of another page may open the page, in place of what it opens by itself: `openedBy` in the page's own texts names it, the element (its fqn) keyed by the diagram (the view's id). It opens a page under another module from the box of that module's part, drawn as a peer on a module's diagram. The page is to draw a diagram at its top, which the box opens.
+
+  ```yaml
+  # For example, in texts/parser/sql-command.yaml: the box of SQL コマンド on the diagrams of the internal session and
+  # of the prepare opens the page /parser/sql-command
+  openedBy:
+    session: server.session.c
+    prepare: ext_p2
+  ```
+
+- The build fails when a diagram of `openedBy` is not a diagram of the site, the element is not in it, the page draws no diagram at its top, or two pages name one box of a diagram.
 - The diagram of the parts of another document of the module whose 構成要素 section no child page shows is drawn into the module's first diagram, with its relations, instead of below it.
 - A page of byte tables shows the byte layouts of sections the page above shows (level 4), under the heading Byte layouts: the byte tables of the specification in the sections of `tables`, the byte tables of `models/` placed in them, and the bands made of those tables. It draws no diagram at its top. The page above keeps the other parts of those sections (the rules) and links to the page after the drawing `after` names.
 
@@ -416,12 +471,12 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   - `sections` names only the sections the page shows: a page of sections those of `sections`, a page of byte tables none, and any other page those no page of sections names.
   - `drawn` and `models` may name a drawing of any page.
   - A document `finished` names on one page is finished on every page that names sections of it.
-- The build fails when a section of `sections` or `tables` is no `##` or `###` section of the specification, two pages of any modules show one section (or one page names a section of a document another page shows), `tables` names a section the page above does not show or one in which, with the sections under it, neither the specification nor `models/` has a byte table, a drawing of `drawings` is neither a model of `models/` nor a drawing of the specification (a byte table of the specification moves with `tables`), is not one the page above draws of its own, is a drawing of the specification the texts of the page do not key, is taken by two pages, or is still named by the texts of the page above, a page has both `element` and `after` or neither, `element` is given without `sections` or with the diagram of the parts of a document, the element is not in the first diagram of the page above, two pages under one page name one element, `opens` names a diagram that is not a sequence diagram of the page or a message its diagram does not have, no page has a table that is opened, `compare`, `formulas` or the `in` of a band names a section the page does not draw from, or `coverage` names a section the page does not show.
+- The build fails when a section of `sections` or `tables` is no `##` or `###` section of the specification, two pages of any modules show one section (or one page names a section of a document another page shows), `tables` names a section the page above does not show or one in which, with the sections under it, neither the specification nor `models/` has a byte table, a drawing of `drawings` is neither a model of `models/` nor a drawing of the specification (a byte table of the specification moves with `tables`), is not one the page above draws of its own, is a drawing of the specification the texts of the page do not key, is taken by two pages, or is still named by the texts of the page above, a page has both `element` and `after`, a page of sections or of byte tables has none of `element`, `stage` and `after`, `element` is given without `sections` or with the diagram of the parts of a document, the element is not in the first diagram of the page above, two pages under one page name one element, `opens` names a diagram that is not a sequence diagram of the page or a message its diagram does not have, no page has a table that is opened, `compare`, `formulas` or the `in` of a band names a section the page does not draw from, or `coverage` names a section the page does not show.
 
 ### Pages of the parts of the storage engine
 
 - Each part of the storage engine (a directory of `011_storage/` its README lists) has a page under `/storage` for its document (the one outside `reference/`). The page draws the diagram of the 構成要素 section of its document at its top, as the inside of the part: the subgraph named after the part (or after the storage engine) is the part, and the vertices inside it are its parts.
-- The element of a part opens its page, on the diagrams of `/storage` and of the other parts, so that such a child has no `after`. The build fails when it has one.
+- The element of a part opens its page, on the diagrams of `/storage` and of the other parts, so that such a child has no `after` or `stage`. The build fails when it has one.
 
   ```yaml
   # texts/storage.yaml: the page /storage/buffer, with its texts in texts/storage/buffer.yaml
@@ -432,6 +487,25 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   ```
 
 - `texts/storage/<part>.yaml` has what a module's texts have: the descriptions of the elements of its diagram and the titles of its relations (those `texts/storage.yaml` gives may be left out), the titles of the diagrams of its document (`flows`, `sequences`, `layouts` …), `coverage`, and `children` for its `reference/` documents. Its models are kept in `models/storage/<part>/`.
+- `lifts` in `texts/storage.yaml` draws on the diagrams of `/storage` (`storage`, `storage_2`) the lines that elements outside the parts (the prepare, the executor) have, in the diagrams of the parts' insides, with a part or an element inside it: each is drawn as a line with the part's box. Keyed by the view's id, it lists those elements by their fqns; a mapping of an fqn to another (`server.session: ext_s2`) draws the lines of the first at the box of the second. The element is drawn faded (its own color made pale), and a part the diagram does not draw yet is drawn with its lines.
+- The lines of one element and one part in one direction are one line. As for the diagram's other elements and lines, `elements` of the texts describes the element and `relations` titles the line (`<source> -> <target>`), with the labels the diagrams of the insides give the lines it stands for, one on a line.
+
+  ```yaml
+  # texts/storage.yaml: the lines of the executor with the parts, drawn to the parts' boxes on the first diagram of
+  # /storage, and those of the internal session, drawn from ext_s2, the box that diagram draws for it
+  elements:
+    server.session.executor: ""
+  lifts:
+    storage:
+      - server.session.executor
+      - server.session: ext_s2
+  relations:
+    server.session.executor -> server.engine.bd: "走査・検索し、行を読み書きする\nロック読み取りで行ロックを取る"
+    ext_s2 -> server.engine.tx: コミットとロールバックを指示する
+  ```
+
+- A diagram laid out by hand (`layouts/`) is laid out again in draw.io when `lifts` adds to it, as when the specification adds to it: the build fails until then.
+- The build fails when a view of `lifts` is not a view of the page, an element drawn in the place of another is not an element, or a listed element has no line with a part in the diagrams of the parts' insides.
 - A child page draws its drawings without the headings of the parts that `/storage` groups them under.
 - `/storage` draws its main flow (`mainFlow` in `texts/storage.yaml`) though that is a diagram of the document of a part (`001_boundary/storage_boundary.md`): a page whose `mainFlow` names a diagram of the document of a page below it draws the diagram in place of that page.
 - What LikeC4 cannot draw of a diagram of the specification is drawn apart or left out:

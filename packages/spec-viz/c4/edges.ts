@@ -55,7 +55,7 @@ export function relations(
  * `<source> -> <target>`, numbered in the flowchart's order when the page has more than one relation between the same
  * two elements (`a -> b`, `a -> b (2)`): the ids do not change when the specification rewrites the labels.
  */
-function relationId(source: string, target: string, earlier: C4Relation[]): string {
+export function relationId(source: string, target: string, earlier: C4Relation[]): string {
   const base = `${source} -> ${target}`;
   const count = earlier.filter((relation) => relation.source === source && relation.target === target).length;
   return count === 0 ? base : `${base} (${count + 1})`;

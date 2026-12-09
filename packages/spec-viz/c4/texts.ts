@@ -1,7 +1,9 @@
 import type { CoverageTexts } from "./texts-yaml-coverage.ts";
 import type { ChoiceTexts, ClassTexts, IntervalTexts } from "./texts-yaml-drawings.ts";
+import type { AdditionTexts, LiftTexts } from "./texts-yaml-diagrams.ts";
 import type { BadgeTexts, BandTexts, ChildTexts, CompareTexts, FormulaTexts, MatrixTexts } from "./texts-yaml-parts.ts";
 import type { TreeTexts } from "./texts-yaml-trees.ts";
+import type { StateTexts, ViewTexts } from "./texts-yaml-views.ts";
 import type { C4Model, C4View } from "./types.ts";
 
 /**
@@ -29,6 +31,12 @@ export interface PageTexts {
   purpose?: string;
   /** The ids of the overview's relations the module's diagram also draws (see c4/journey.ts). */
   journey?: string[];
+  /** The elements and relations of the text the module's diagram of the parts draws besides (see c4/additions.ts). */
+  additions?: AdditionTexts;
+  /** The elements whose lines with the parts the page's views draw from the parts' insides (see c4/lifts.ts). */
+  lifts?: Record<string, LiftTexts>;
+  /** The element of a view (by the view's id) whose box opens the page (see c4/opened-by.ts). */
+  openedBy?: Record<string, string>;
   /** The title of an element on the page instead of its title in the model, keyed by its fqn. */
   titles?: Record<string, string>;
   /** The diagram of the page's 処理の流れ drawn first (see site/flows.ts). */
@@ -80,29 +88,7 @@ export interface PageTexts {
   formulas?: Record<string, FormulaTexts>;
 }
 
-/**
- * How a state diagram is drawn: its title, the states of the main path in order (`path`), the state every state of the
- * path leads to (`sink`, when there is one), and the state of the path from which on the note on `sink` holds
- * (`noteFrom`). The top-level items of the diagram's section other than the list of its states: the list of the states
- * of something else drawn as boxes (`sideStates`), and the list shown as text (`events`) without its items the drawing
- * of `sink` already says (`eventsInBand`, each item named by the words it starts with).
- */
-export interface StateTexts {
-  title: string;
-  path: string[];
-  sink?: string;
-  noteFrom?: string;
-  sideStates?: string;
-  events?: string;
-  eventsInBand?: string[];
-}
-
-/** A further diagram's own title, and its own titles and descriptions of elements, keyed by their fqns. */
-export interface ViewTexts {
-  title?: string;
-  titles?: Record<string, string>;
-  elements?: Record<string, string>;
-}
+export type { StateTexts, ViewTexts } from "./texts-yaml-views.ts";
 
 /** The id of the main diagram of the page's 処理の流れ, its heading, and the heading of the other diagrams after it. */
 export interface MainFlowTexts {

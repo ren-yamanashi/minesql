@@ -1,7 +1,7 @@
 import { posix } from "node:path";
 import { moreViewId } from "../c4/module-view.ts";
 import type { PageTexts } from "../c4/texts.ts";
-import type { ChildTexts } from "../c4/texts-yaml-parts.ts";
+import type { ChildTexts, StageTexts } from "../c4/texts-yaml-parts.ts";
 import type { C4Model } from "../c4/types.ts";
 import { unshownDocuments } from "../extract/coverage-sections.ts";
 import { isModuleDocument } from "../extract/document-groups.ts";
@@ -29,10 +29,12 @@ export interface ChildPage {
   drawings?: string[];
   /** The element of the first diagram of the page above that opens the page, drawn at its top scoped to it. */
   element?: string;
+  /** The stage of a flow of the page above that opens the page (see site/stages.ts). */
+  stage?: StageTexts;
   title: string;
   /**
    * The drawing of the page above after which that page links to this one; none for a reference document and for the
-   * page an element of the diagram of the page above opens.
+   * page an element of the diagram of the page above or a stage of its flow opens.
    */
   after?: string;
   /** A document of a `reference/` directory, linked to at the end of the page above. */
@@ -54,9 +56,9 @@ export const elementViewId = (page: string): string => page.replace(/[^A-Za-z0-9
  * of the specification, a document or a section of one the site does not show (see unshownDocuments), a document or a
  * section two pages of any modules show, a path two pages take, tables of a
  * section the page above does not show, an element two pages under one page name, and a page that is linked to after
- * a drawing when it should not be (a reference document, the page an element opens) or is not when it should. The page
- * of a document that draws the inside of a part of the module, under the module's page, is not: the element of the part
- * opens it.
+ * a drawing when it should not be (a reference document, the page an element or a stage opens) or is not when it
+ * should. The page of a document that draws the inside of a part of the module, under the module's page, is not: the
+ * element of the part opens it, and no stage can.
  */
 export function childPages(
   modules: ModuleSpec[],
@@ -124,7 +126,10 @@ function childPage(
   documents: string[],
   headings: (document: string) => HeadingSection[],
 ): { page: ChildPage } | { error: string } {
-  const taken = child.drawings === undefined ? {} : { drawings: child.drawings };
+  const taken = {
+    ...(child.drawings === undefined ? {} : { drawings: child.drawings }),
+    ...(child.stage === undefined ? {} : { stage: child.stage }),
+  };
   const base = { module: module.slug, id, path: `/${id}`, parent, ...taken, title: child.title };
   const linked = child.after === undefined ? {} : { after: child.after };
   const unshown = [
@@ -132,6 +137,10 @@ function childPage(
     ...(child.sections ?? child.tables ?? []).map((section) => section.slice(0, section.indexOf("#"))),
   ].find((document) => unshownDocuments.has(document));
   if (unshown !== undefined) return { error: `${unshown} is a document the site does not show` };
+  if (child.stage !== undefined && child.after !== undefined) {
+    return { error: "the stage of a flow of the page above opens the page, not a link after a drawing" };
+  }
+  const opener = child.element ?? child.stage;
   if (child.document === undefined) {
     const named = namedSections(child.sections ?? child.tables ?? [], headings);
     if (named.errors.length > 0) return { error: named.errors.join(", ") };
@@ -146,7 +155,7 @@ function childPage(
         ? "the page draws both the element and the diagram of its document's parts"
         : child.element !== undefined && child.after !== undefined
           ? "the element of the diagram of the page above opens the page, not a link after a drawing"
-          : child.element === undefined && child.after === undefined
+          : opener === undefined && child.after === undefined
             ? "after is missing"
             : undefined;
     if (error) return { error };
@@ -159,13 +168,14 @@ function childPage(
   const index = (module.moreFlowcharts ?? []).findIndex((more) => more.document === document);
   // The element of the part on the module's diagram opens the page of the inside of the part.
   const opened = parent === module.slug && module.moreFlowcharts?.[index]?.part !== undefined;
+  const way = child.stage === undefined ? "after a drawing" : "from a stage";
   const error = !documents.includes(document)
     ? `${child.document} is not a document of the module`
-    : reference && child.after !== undefined
-      ? "a reference document is linked to at the end of the page above, not after a drawing"
-      : opened && child.after !== undefined
-        ? "the element of the part on the module's diagram opens the page, not a link after a drawing"
-        : !reference && !opened && child.after === undefined
+    : reference && (child.after ?? opener) !== undefined
+      ? `a reference document is linked to at the end of the page above, not ${way}`
+      : opened && (child.after ?? opener) !== undefined
+        ? `the element of the part on the module's diagram opens the page, not a link ${way}`
+        : !reference && !opened && opener === undefined && child.after === undefined
           ? "after is missing"
           : undefined;
   if (error) return { error };

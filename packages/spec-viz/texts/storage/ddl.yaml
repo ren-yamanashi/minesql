@@ -45,6 +45,9 @@ flows:
   storage/ddl/next-page.md: 一括ロードで次のページに移るか
   storage/ddl/create-table.md: テーブルの作成
   storage/ddl/drop-table.md: テーブルの削除
+scenarios:
+  storage/ddl/log-replay.md: DDL ログの記録と再生
+  storage/ddl/instant.md: INSTANT の ADD COLUMN
 classes:
   storage/ddl/components.md:
     title: 構成要素の関連
