@@ -1,8 +1,8 @@
 purpose: AST は、構文解析の結果であり、句ごとに組んだ未解決のクエリブロックと式を表す。プリペアが同じノードに解決結果を書き込み、オプティマイザとエグゼキュータも同じノードを使う
-# The boxes of the table reference on the diagram of the prepare and of the resolved query blocks and expressions on
-# the diagram of the optimizer open this page.
+# The boxes of the table reference and of the column references and expressions on the diagram of the prepare, and of
+# the resolved query blocks and expressions on the diagram of the optimizer, open this page.
 openedBy:
-  prepare: server.session.parser.t
+  prepare: [server.session.parser.t, server.session.parser.e]
   optimizer: server.session.parser.qb
 classes:
   parser/ast.md:

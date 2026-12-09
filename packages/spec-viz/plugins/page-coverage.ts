@@ -211,7 +211,7 @@ export function unownedCoverage(
  * The mismatches between where the page's texts say it shows each section and what it draws (or what any page of the
  * site draws, `site`), an id that names two of the page's drawings, the notes of a diagram the page does not draw or
  * draws only in a cell of a section laid side by side, and a child page linked to after a drawing the page does not
- * draw. `shownAs` is how the page writes a text of the specification (see pageDrawings).
+ * draw or draws only in such a cell. `shownAs` is how the page writes a text of the specification (see pageDrawings).
  */
 export function pageCoverageErrors(
   page: SitePage,
@@ -232,19 +232,17 @@ export function pageCoverageErrors(
   const shown = relationOf(page);
   const places = new Set(shown ? relationPlaces(shown.parts) : []);
   const held = new Set(pageHeldDrawings(page));
-  const inCell = "is drawn in a cell of a section laid side by side, which does not draw its notes";
+  const inCell = "is drawn in a cell of a section laid side by side, which does not draw";
+  const notFlow =
+    "is not a drawing of the page's flows" + (shown ? " nor a section the relation's texts show under a heading" : "");
   return [
     ...twice.map((id) => `${where} drawings: ${id} names more than one drawing`),
     ...Object.keys(texts?.notes ?? {})
       .filter((id) => !own.drawn.has(id) || held.has(id))
-      .map((id) => `${where} notes: ${id} ${own.drawn.has(id) ? inCell : "is not drawn"}`),
+      .map((id) => `${where} notes: ${id} ${own.drawn.has(id) ? `${inCell} its notes` : "is not drawn"}`),
     ...(page.childLinks ?? [])
-      .filter((link) => !flowIds.has(link.after) && !places.has(anchorOf(link.after)))
-      .map(
-        (link) =>
-          `${where} children: ${link.after} is not a drawing of the page's flows` +
-          (shown ? " nor a section the relation's texts show under a heading" : ""),
-      ),
+      .filter(({ after }) => !places.has(anchorOf(after)) && (held.has(after) || !flowIds.has(after)))
+      .map(({ after }) => `${where} children: ${after} ${held.has(after) ? `${inCell} the link after it` : notFlow}`),
     ...(texts?.coverage ? coverageErrors(texts.coverage, drawings, spec, where) : []),
   ];
 }
