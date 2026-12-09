@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vite-plus/test";
+import type { PageFlowGroup } from "../site/flows.ts";
+import { type Drawn, groupDrawn, movedGroups } from "./drawing-moves.ts";
+
+const drawing = (id: string, at: number) => ({ id, at }) as never;
+const note = (text: string) => ({ text, children: [] });
+
+describe("groupDrawn", () => {
+  it("lists the drawings of each group by the ids the texts key them by, with the keys of the texts", () => {
+    // GIVEN
+    const compare = { id: "d.md#a (compare)", section: "d.md#a", at: 4 } as never;
+    const groups: PageFlowGroup[] = [
+      { flows: [drawing("d.md#a", 3)], compares: [compare] },
+      { flows: [], formulas: [drawing("d.md#b (formula)", 9)] },
+    ];
+
+    // WHEN
+    const result = groupDrawn(groups);
+
+    // THEN
+    expect(result).toEqual([
+      { group: 0, list: "flows", index: 0, id: "d.md#a", kind: "flows", at: 3 },
+      { group: 0, list: "compares", index: 0, id: "d.md#a", kind: "compare", at: 4 },
+      { group: 1, list: "formulas", index: 0, id: "d.md#b", kind: "formulas", at: 9 },
+    ]);
+  });
+});
+
+describe("movedGroups", () => {
+  const at = (drawn: Drawn, group: number, place: number) => ({ drawn, group, at: place });
+
+  it("draws a drawing moved in its group at its new place, keeping the keys of the group in their order", () => {
+    // GIVEN
+    const groups: PageFlowGroup[] = [
+      { part: "p", flows: [drawing("a", 3), drawing("b", 9)], notes: { b: [note("b")] } },
+    ];
+    const [, b] = groupDrawn(groups);
+    if (!b) throw new Error("no drawing");
+
+    // WHEN
+    const result = movedGroups(groups, [at(b, 0, 2.5)]);
+
+    // THEN
+    expect(result).toEqual([{ part: "p", flows: [drawing("a", 3), drawing("b", 2.5)], notes: { b: [note("b")] } }]);
+    expect(Object.keys(result[0] ?? {})).toEqual(["part", "flows", "notes"]);
+  });
+
+  it("draws a drawing moved to another group there with its notes, leaving out its emptied list and group", () => {
+    // GIVEN
+    const groups: PageFlowGroup[] = [
+      { flows: [drawing("a", 3)], notes: { a: [note("a")], c: [note("c")] } },
+      { flows: [], sequences: [drawing("b", 5)] },
+      { flows: [drawing("c", 7)], sequences: [drawing("d", 8)] },
+    ];
+    const [, b, c] = groupDrawn(groups);
+    if (!b || !c) throw new Error("no drawing");
+
+    // WHEN
+    const result = movedGroups(groups, [at(b, 0, 3.5), at(c, 1, 1)]);
+
+    // THEN
+    expect(result).toEqual([
+      { flows: [drawing("a", 3)], sequences: [drawing("b", 3.5)], notes: { a: [note("a")] } },
+      { flows: [drawing("c", 1)], notes: { c: [note("c")] } },
+      { flows: [], sequences: [drawing("d", 8)] },
+    ]);
+  });
+
+  it("draws a class diagram of models/ among the drawings of its group", () => {
+    // GIVEN
+    const groups: PageFlowGroup[] = [{ flows: [drawing("a", 3)] }, { flows: [drawing("b", 9)] }];
+
+    // WHEN
+    const result = movedGroups(groups, [{ id: "m/classes.md", group: 1, at: 8 }]);
+
+    // THEN
+    expect(result).toEqual([
+      { flows: [drawing("a", 3)] },
+      { flows: [drawing("b", 9)], classes: [{ id: "m/classes.md", at: 8 }] },
+    ]);
+  });
+});

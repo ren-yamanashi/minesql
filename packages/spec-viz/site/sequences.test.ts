@@ -5,6 +5,7 @@ import {
   allSteps,
   generatedSequenceTitles,
   groupSequences,
+  openedSequences,
   openedTable,
   openingSections,
   type PageMessage,
@@ -186,6 +187,22 @@ describe("openingSections", () => {
     const [opt] = result.sequence.nodes;
     expect(opt?.kind === "block" && opt.branches[0]?.nodes[0]).toMatchObject({ opens: "t.md#ログブロックの値" });
     expect(result.unmatched).toEqual(["行"]);
+  });
+});
+
+describe("openedSequences", () => {
+  it("makes the messages that opens names in a diagram open the tables it says, and lists the names of no message", () => {
+    // GIVEN
+    const opens = { "t.md#コミット": { 状態をコミット済みにする: "x.md#1", 止める: "x.md#2" } };
+
+    // WHEN
+    const result = openedSequences(group, {}, [table("r.md#1", "ログブロック")], opens);
+
+    // THEN
+    const [commit, flow] = result.sequences;
+    expect(commit?.nodes[1]).toMatchObject({ opens: "x.md#1", state: "コミット済み" });
+    expect(flow).toEqual(groupSequences(group, {}, [])[1]);
+    expect(result.unmatched).toEqual(["t.md#コミット: no message is 止める"]);
   });
 });
 

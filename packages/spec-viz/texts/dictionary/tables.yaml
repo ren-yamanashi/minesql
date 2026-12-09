@@ -125,7 +125,9 @@ order:
   006_dictionary/data_dictionary.md#minesql スキーマ:
     - dictionary/minesql-schema.md
     - dictionary/column-types.md
+  # The class diagram of the tables, drawn here instead of below the diagram of the page, before their keys.
   006_dictionary/data_dictionary.md#ディクショナリテーブル:
+    - dictionary/dictionary-tables.md
     - 006_dictionary/data_dictionary.md#ディクショナリテーブル choices
     - dictionary/no-primary-key-minesql.md
     - dictionary/histogram-tables.md

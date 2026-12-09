@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
 import type { PageFlowGroup } from "../../site/flows.ts";
 import type { LayoutTable } from "../../site/layouts.ts";
 import { BandFigure } from "../band/band-figure.tsx";
 import { ChoiceTable } from "../choice/choice-table.tsx";
 import { Compare } from "../compare/compare.tsx";
+import { PageDiagramsContext } from "../compare/page-diagrams.tsx";
+import { ClassDiagram } from "../relation/class-diagram.tsx";
 import { Formula } from "../formula/formula.tsx";
 import { IntervalMap } from "../interval/interval-map.tsx";
 import { DiagramBand } from "../layout/byte-layouts.tsx";
@@ -78,7 +80,14 @@ function drawingNodes(group: PageFlowGroup, tables: LayoutTable[]): Drawing[] {
       at: formula.at,
       node: <Formula formula={formula} />,
     })),
+    ...(group.classes ?? []).map(({ id, at }) => ({ id, at, node: <PlacedClassDiagram id={id} /> })),
   ];
+}
+
+/** A class diagram of models/ the page draws among its drawings: one of the page's class diagrams, by its file. */
+function PlacedClassDiagram({ id }: { id: string }) {
+  const found = useContext(PageDiagramsContext).classes.find((one) => one.id === id);
+  return found && <ClassDiagram diagram={{ id, title: found.title, source: found.source }} classes={found.classes} />;
 }
 
 /** The drawings of the page's flow groups by their ids, which a cell of a section laid side by side may hold. */

@@ -82,6 +82,12 @@ notes:
     - "`autocommit` も変えられず"
   session/kill.md:
     - kill の要求があれば
+# The user the connection handler's session switches, among what the execution context holds.
+order:
+  004_session/internal_session.md#実行コンテキスト:
+    - 004_session/internal_session.md#実行コンテキスト
+    - 002_connection/authentication.md#内部セッションの実行ユーザー (security context)
+    - session/transaction-states.md
 coverage:
   sections:
     004_session/internal_session.md#実行コンテキスト:

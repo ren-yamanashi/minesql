@@ -14,7 +14,7 @@ import type { PageProse } from "./prose.ts";
 import type { PageSpecTables } from "./spec-tables.ts";
 import type { PageRanges } from "./ranges.ts";
 import type { PageScenarios } from "./scenarios.ts";
-import { groupSequences, openingSections, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
+import { openedSequences, type PageSequence, sequenceTitleErrors } from "./sequences.ts";
 import type { StagePage } from "./stages.ts";
 import { groupStates, type PageStateDiagram, stateTextErrors } from "./states.ts";
 import type { PageSyntax } from "./syntax.ts";
@@ -62,6 +62,11 @@ export interface PageFlowGroup {
   byteBands?: PageByteBand[];
   formulas?: PageFormula[];
   compares?: PageCompare[];
+  /**
+   * The class diagrams of models/ the page draws among these drawings instead of above them, by their files: the
+   * page's `classes` hold them (see plugins/drawing-order.ts).
+   */
+  classes?: { id: string; at: number }[];
   /** The items of the specification shown below a diagram, keyed by the diagram's id. */
   notes?: Record<string, PageNote[]>;
   /** Which items of the page's drawings light which items of others (see site/joins.ts). */
@@ -137,27 +142,6 @@ export function pageFlows(
     });
 }
 
-/**
- * The group's sequence diagrams as groupSequences makes them, with the messages `opens` names (keyed by the diagram's
- * id) opening the tables it says, and the messages it names that a diagram does not have.
- */
-function openedSequences(
-  group: FlowGroup,
-  titles: Record<string, string> | undefined,
-  tables: TableGroup["tables"],
-  opens: Record<string, Record<string, string>>,
-): { sequences: PageSequence[]; unmatched: string[] } {
-  const unmatched: string[] = [];
-  const sequences = groupSequences(group, titles, tables).map((sequence) => {
-    const named = opens[sequence.id];
-    if (!named) return sequence;
-    const opening = openingSections(sequence, named);
-    unmatched.push(...opening.unmatched.map((name) => `${sequence.id}: no message is ${name}`));
-    return opening.sequence;
-  });
-  return { sequences, unmatched };
-}
-
 /** The diagram of the page's 処理の流れ drawn first under its heading, before the others under theirs. */
 export interface MainFlow {
   heading: string;
@@ -225,6 +209,7 @@ export function takeMainFlow(
           group.byteBands,
           group.formulas,
           group.compares,
+          group.classes,
         ].some((drawn) => drawn !== undefined),
     );
   const notes = ids.flatMap((id) => {

@@ -185,6 +185,17 @@ order:
   011_storage/001_boundary/storage_boundary.md#ステートメントの実行:
     - storage/boundary/statement.md
     - 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
+  # The tables of the operations, then the scans of 開いたテーブル and how the storage engine checks the index condition
+  # passed to it, which no section of the storage engine writes.
+  011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作:
+    - 011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作
+    - 011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作 2
+    - storage/boundary/search-cursor.md
+    - storage/boundary/full-scan.md
+    - storage/boundary/range-scan.md
+    - executor/icp-check.md
+    - storage/boundary/mrr.md
+    - storage/boundary/sampling.md
 coverage:
   finished:
     - 011_storage/001_boundary/storage_boundary.md

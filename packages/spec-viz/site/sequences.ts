@@ -156,3 +156,24 @@ export function openingSections(
     unmatched: named.filter(({ id }) => !matched.has(id)).map(({ title }) => title),
   };
 }
+
+/**
+ * The group's sequence diagrams as groupSequences makes them, with the messages `opens` names (keyed by the diagram's
+ * id) opening the tables it says, and the messages it names that a diagram does not have.
+ */
+export function openedSequences(
+  group: Omit<FlowGroup, "states" | "unreadStates">,
+  titles: Record<string, string> | undefined,
+  tables: ByteTable[],
+  opens: Record<string, Record<string, string>>,
+): { sequences: PageSequence[]; unmatched: string[] } {
+  const unmatched: string[] = [];
+  const sequences = groupSequences(group, titles, tables).map((sequence) => {
+    const named = opens[sequence.id];
+    if (!named) return sequence;
+    const opening = openingSections(sequence, named);
+    unmatched.push(...opening.unmatched.map((name) => `${sequence.id}: no message is ${name}`));
+    return opening.sequence;
+  });
+  return { sequences, unmatched };
+}

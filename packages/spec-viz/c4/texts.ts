@@ -91,8 +91,8 @@ export interface PageTexts {
   /** The items of sections shown as formulas, keyed by the section's id. */
   formulas?: Record<string, FormulaTexts>;
   /**
-   * The drawings the page places in a section, in the order it draws them, keyed by the section's id (see
-   * plugins/drawing-order.ts).
+   * The drawings the page draws in a section, those placed in it and any other it moves there, in the order it draws
+   * them, keyed by the section's id (see plugins/drawing-order.ts).
    */
   order?: Record<string, string[]>;
 }
