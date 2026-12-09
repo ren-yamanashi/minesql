@@ -129,9 +129,6 @@ coverage:
       read:
         - MySQL での仕様
         - MineSQL 特有の仕様
-        # The notes below the sequence diagram of an open table getting the histograms on the page of the prepare.
-        - テーブルを開くと、開いたテーブルは
-        - 閉じるまで同じ組を読み
         - プリペアは、テーブルを開くたびに
         - プリペアは、取得したヒストグラムの写しを
         - 取得の間は、カラムの統計の共有のメタデータロックを持つ
@@ -236,6 +233,8 @@ coverage:
         - 選択性は `1 − (0.1225 + 0.625)
       support:
         - MySQL はこのほかに、浮動小数点
+        - テーブルを開くと、開いたテーブルは
+        - 閉じるまで同じ組を読み
         - MySQL は、共有の定義を作るときに 1 度だけ読み
         - MineSQL は共有の定義のキャッシュを持たないため
         - MySQL は、ヒストグラム全体を 1 つの `JSON` の値にして
