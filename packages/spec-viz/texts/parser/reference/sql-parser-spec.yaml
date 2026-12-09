@@ -273,6 +273,8 @@ coverage:
         - MineSQL のキーワード表
       support:
         - MySQL は語の直後が `(` かどうかで
+      trim:
+        - "`ALTER TABLE` の方式とロックの値"
       # The links to the source: notes drop their targets, and the section shown as written would repeat as text what
       # the flowchart draws.
       later:
@@ -320,6 +322,8 @@ coverage:
         - 採用しないリテラル
       support:
         - MySQL は `latin1` などの文字セットも
+      trim:
+        - 字句解析器は、`_` に続く語が
       # The links to the source: notes drop their targets, and the section shown as written would repeat as text what
       # the drawings show.
       later:
@@ -358,6 +362,9 @@ coverage:
         - 空の入力
         - 空白だけの入力は
         - コメントだけの入力は
+      support:
+        - MySQL では `;` の後ろに続きを許すかを
+        - X Plugin はこの capability を持たないため
       # The links to the source: notes drop their targets, and the section shown as written would repeat as text what
       # the flowchart draws.
       later:
@@ -481,6 +488,8 @@ coverage:
         - "`SET DEFAULT` を外すのは"
         - "`MATCH FULL | PARTIAL | SIMPLE` を外すのは"
         - マニュアルは
+      trim:
+        - 参照されるカラムの並びの省略
       # The links to the source: notes drop their targets, and the section shown as written could not leave out the
       # parts the table of support tells.
       later:
@@ -501,6 +510,8 @@ coverage:
       read:
         - "`alter_list_item` の選択肢"
         - 外した句と選択肢の一覧
+      trim:
+        - それ以外の識別子は
     005_parser/reference/sql_parser_spec.md#CREATE INDEX:
       drawn:
         - 005_parser/reference/sql_parser_spec.md#CREATE INDEX
@@ -544,6 +555,8 @@ coverage:
         - parser/use.md
       support:
         - MySQL の `use` 規則のアクションは
+        - MySQL の X Plugin は `USE` の後に
+        - "`plugin/x/src` を"
     # Shown as written, as are the account management statements, GRANT / REVOKE and KILL below: the rules, the items
     # and the links to the source.
     005_parser/reference/sql_parser_spec.md#DROP TABLE:
@@ -590,6 +603,9 @@ coverage:
         - 閉じていない文字列は
         - 閉じていないバッククォートと
         - 空の入力は `ER_EMPTY_QUERY`
+      support:
+        - Bison は生成したパーサーから
+        - MySQL では、どれも構文解析器に渡って
       # The links to the source: notes drop their targets, and the section shown as written would repeat as text what
       # the drawings show.
       later:
