@@ -180,6 +180,8 @@ compare:
   011_storage/004_btree/btree.md#カーソル: {}
 notes:
   storage/btree/components.md:
+    # First, since after an item nested less deep in the document it would be shown nested under that item.
+    - 最大のトランザクション ID を書くのは
     - レコードの位置を一意に決めるキーのカラム数を持つ
     - クラスタ化インデックスがテーブル本体なので
     - セカンダリインデックスは主キーを持つので
@@ -389,7 +391,6 @@ coverage:
         - 空き領域の先頭、削除で空いたレコードのリストの先頭
         - 最後の挿入位置と挿入の方向
         - このノードを変えた最大のトランザクション ID
-        - 最大のトランザクション ID を書くのは
         - ルートノードだけが、2 つの segment のヘッダー
         - infimum と supremum (最大下限レコードと最小上限レコード)
         # The page of byte layouts shows it below the band of infimum and supremum.

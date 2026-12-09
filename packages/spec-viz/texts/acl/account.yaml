@@ -21,7 +21,7 @@ flows:
   acl/sha-digest.md: ダイジェストの計算
   acl/initial-account.md: 初期アカウント
 sequences:
-  acl/privilege-copy-minesql.md: 実行ユーザーへの権限の写しと、グローバル権限の変更 (MineSQL)
+  acl/privilege-copy-minesql.md: 実行ユーザーへの権限の写しと、グローバル権限の変更
 bands:
   acl/digest-loop.md: 繰り返しの x の中身 (i = 0〜9)
   acl/initial-password.md: 初期アカウントのパスワード

@@ -1,6 +1,7 @@
 # The sections of reference/message_spec.md that no page of the stages of the protocol shows, with the drawings the
 # page of the frame and the page of the messages' fields do not take. The sections without a drawing of their own are
-# shown as written.
+# shown by their tables with their items below them, so that the page leaves out the items that link to the MySQL
+# source, or as written when they have no table.
 bands:
   protocol/reference/column-flags.md: ColumnMetaData の flags のビット
 matrices:
@@ -19,18 +20,33 @@ tables:
   メッセージ種別の一覧:
     - "001_protocol/reference/message_spec.md#クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)"
     - "001_protocol/reference/message_spec.md#サーバー → クライアント (mysqlx.proto の `ServerMessages.Type`)"
+  SQL 実行 (Sql.StmtExecute):
+    - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
+  MineSQL の値の型が使わない型の詰め方:
+    - 001_protocol/reference/message_spec.md#Row
+  Notice:
+    - 001_protocol/reference/message_spec.md#Notice
 notes:
   # The two tables are one drawing, which takes the id of the first; the note is of the second (notesFrom).
   "001_protocol/reference/message_spec.md#クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)":
     - "`NOTICE` の値 11 は"
+  001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute):
+    - "`namespace` には"
+    - '`"mysqlx"` では'
+    - コマンドは 14 個
+  001_protocol/reference/message_spec.md#Row:
+    - "`Row` の構造と"
+    - "`TIME` / `DATETIME` の下位要素は"
+  001_protocol/reference/message_spec.md#Notice:
+    - Notice の外枠
+    - "`scope` の既定は"
+    - "`SessionStateChanged.param` の主な値"
+    - "`ServerHello` は接続を"
 notesFrom:
   "001_protocol/reference/message_spec.md#クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)":
     - "001_protocol/reference/message_spec.md#サーバー → クライアント (mysqlx.proto の `ServerMessages.Type`)"
 prose:
-  - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
   - 001_protocol/reference/message_spec.md#実行ステータスの Notice
-  - 001_protocol/reference/message_spec.md#Row
-  - 001_protocol/reference/message_spec.md#Notice
 coverage:
   finished:
     - 001_protocol/reference/message_spec.md
@@ -66,6 +82,11 @@ coverage:
         - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
       models:
         - protocol/reference/admin-commands.md
+      later:
+        - "参照: @1"
+        - mysqlx_sql.proto
+        - "参照: @2"
+        - mysqlx-protocol-xplugin.dox の namespace の説明
     001_protocol/reference/message_spec.md#実行ステータスの Notice:
       drawn:
         - 001_protocol/reference/message_spec.md#実行ステータスの Notice
@@ -87,9 +108,15 @@ coverage:
       later:
         - "参照:"
         - mysqlx_resultset.proto の `ColumnMetaData`
+    # The title of the table says the item that leads to the table, which below the table would point to nothing.
     001_protocol/reference/message_spec.md#Row:
       drawn:
         - 001_protocol/reference/message_spec.md#Row
+      read:
+        - MineSQL の値の型が使わない型の詰め方は
+      later:
+        - "参照:"
+        - mysqlx_resultset.proto の `Row`
     # The class diagram is drawn on the page of the messages' fields, without notes below it.
     001_protocol/reference/message_spec.md#エラー (Mysqlx.Error):
       drawn:
@@ -105,6 +132,9 @@ coverage:
     001_protocol/reference/message_spec.md#Notice:
       drawn:
         - 001_protocol/reference/message_spec.md#Notice
+      later:
+        - "参照:"
+        - mysqlx_notice.proto
     001_protocol/reference/message_spec.md#Expect ブロック (Mysqlx.Expect):
       models:
         - protocol/reference/expect-block.md
