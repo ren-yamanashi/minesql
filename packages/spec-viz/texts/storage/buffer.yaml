@@ -1,6 +1,6 @@
 # The page of the part バッファプール under the storage engine's page. The elements this file does not give are drawn
 # with the texts of texts/storage.yaml.
-purpose: B+Tree が要求したページをディスクから読み込み、メモリのブロックに置いて渡す。限られたブロックにどのページを残すかと、変更したページをいつディスクへ書くかを決め、redo ログのチェックポイントを進められるようにする。ページの形式は テーブルスペースとページ、redo ログの書き込みとチェックポイントの記録は redo ログ に書く
+purpose: B+Tree が要求したページをディスクから読み込み、メモリのブロックに置いて渡す。限られたブロックにどのページを残すかと、変更したページをいつディスクへ書くかを決め、redo ログのチェックポイントを進められるようにする
 elements:
   server.engine.bp.blk: ページ 1 枚分のメモリの枠 (起動時にバッファプールの大きさ分を確保し、終了まで持つ)
   server.engine.bp.cnt: バッファプールにあるページの数を、インデックス ID ごとに数えた値
@@ -92,8 +92,6 @@ classes:
       DW: server.engine.bp.dw
     described: {}
 trees:
-  storage/buffer/out-of-scope.md:
-    title: 持たない部品
   storage/buffer/target-pages.md:
     title: 目標のページ数の計算 (MySQL)
     described:
@@ -126,8 +124,6 @@ trees:
         - 前の平均と、その間の 1 秒あたりの量を
 ranges:
   storage/buffer/read-ahead-example.md: 先読みの単位の例 (128 MiB のバッファプール)
-bands:
-  storage/buffer/doublewrite-files.md: 二重書き込みファイル (1 インスタンスの既定)
 matrices:
   storage/buffer/latch-modes.md:
     title: ラッチの種類の両立
@@ -184,16 +180,9 @@ notes:
     - 追い出しが 1 度も起きていないうちは
     - 追い出しの数は、今の追い出しの回数
     - 右辺は LRU リストの長さではなく
-    - 読み込んだページを midpoint に置くのは
-    - Old Sublist のページを 1 秒以内の再アクセスで
   storage/buffer/flush-list.md:
     - 末尾のブロックの最初の変更の LSN は
     - 決め方 (前後を許す幅を引くこと
-    - フラッシュリストを最初の変更の LSN のおおよその順に持つ
-    - 末尾のブロックの LSN から、チェックポイントの位置を決めるため
-    - 複数のスレッドは任意の順にブロックを入れ
-    - ページクリーナーが末尾から書き出すほど
-    - ページを書く前に redo ログを書くのは
   storage/buffer/cleaner-pages.md:
     - 深さの既定は 1024 ブロックで
     - フリーリストの長さが深さに達するか
@@ -201,22 +190,6 @@ notes:
     - "仮定: I/O 容量 10000"
     - "仮定: 年齢 35 MiB"
     - "仮定: 平均の書き出し速度 3000"
-    - ページクリーナーはダーティーページ率と redo ログの量の両方を見る
-    - ダーティーページがバッファプールを埋める前にも
-    - 平均の速度とならすのは
-  storage/buffer/doublewrite-files.md:
-    - ファイルの大きさは次の式で決まる
-    - フラッシュリスト用 = 区画のページ数
-    - LRU 用 = (区画のページ数
-    - "数値の例: 既定の値"
-    - フラッシュリスト用は 128 × 2
-    - LRU 用は (128 × 2 + 512)
-  storage/buffer/page-write.md:
-    - ページがファイルシステムのブロックより大きいので
-    - 写しを先に書くことで
-  storage/buffer/out-of-scope.md:
-    - InnoDB の既定の構成 (128 MiB
-    - 持つ部品は、InnoDB 8.4 の既定で有効なものに限る
 # The items of the sections that the drawings do not show, MySQL's and MineSQL's side by side.
 compare:
   011_storage/003_buffer/buffer_pool.md#ブロック: {}
@@ -226,10 +199,30 @@ compare:
   011_storage/003_buffer/buffer_pool.md#二重書き込みバッファ: {}
   011_storage/003_buffer/buffer_pool.md#ファイルの読み書き: {}
   011_storage/003_buffer/buffer_pool.md#ダンプと復元: {}
+order:
+  011_storage/003_buffer/buffer_pool.md#ブロック:
+    - storage/buffer/latch-modes.md
+    - storage/buffer/lock-order.md
+    - 011_storage/003_buffer/buffer_pool.md#ブロック
+  011_storage/003_buffer/buffer_pool.md#フリーリストと LRU リスト:
+    - storage/buffer/lru-access.md
+    - 011_storage/003_buffer/buffer_pool.md#フリーリストと LRU リスト
+  011_storage/003_buffer/buffer_pool.md#ページクリーナー:
+    - storage/buffer/cleaner-pages.md
+    - storage/buffer/target-pages.md
+    - 011_storage/003_buffer/buffer_pool.md#ページクリーナー
+  011_storage/003_buffer/buffer_pool.md#ページの要求:
+    - 011_storage/003_buffer/buffer_pool.md#ページの要求
+    - storage/buffer/free-block.md
+    - storage/buffer/read-ahead.md
+    - storage/buffer/read-ahead-example.md
 children:
-  reference/buffer-pool-spec:
-    document: reference/buffer_pool_spec.md
-    title: バッファプールの詳細仕様
+  files:
+    drawings:
+      - storage/buffer/doublewrite-files.md
+      - storage/buffer/dump-line.md
+    title: バッファプールのファイルの並び
+    after: storage/buffer/page-write.md
 coverage:
   finished:
     - 011_storage/003_buffer/buffer_pool.md
@@ -254,16 +247,9 @@ coverage:
         - "ダンプと復元:"
         - 起動時にそのファイルを読み
         - "バッファプール上のページ数の提供:"
+    # What the part does not have, which the rows of the table of support tell.
     011_storage/003_buffer/buffer_pool.md#担わないこと:
-      models:
-        - storage/buffer/out-of-scope.md
-      # The nodes of the tree are the items, and its tags what they say in brackets.
-      read:
-        - 複数のバッファプールインスタンスへの分割
-        - 動かしながらの大きさの変更
-        - 適応型ハッシュインデックス、変更バッファ、ランダム先読み
-        - "圧縮ページ:"
-        - 隣接ページの同時フラッシュ
+      support: true
     011_storage/003_buffer/buffer_pool.md#構成要素:
       drawn:
         - storage_5
@@ -408,8 +394,8 @@ coverage:
       models:
         - storage/buffer/doublewrite-files.md
         - storage/buffer/page-write.md
-      # The band shows the files and their parts with the items above it, and the sequence diagram the two ways a page
-      # is written.
+      # The band on the page of the files shows the files and their parts with the items above and below it, and the
+      # sequence diagram the two ways a page is written.
       read:
         - 1 インスタンスの既定では
         - 名前の数字は
@@ -418,6 +404,12 @@ coverage:
         - 区画の数は
         - 1 つの区画は innodb_doublewrite_pages
         - LRU 用のファイルは
+        - ファイルの大きさは次の式で決まる
+        - フラッシュリスト用 = 区画のページ数
+        - LRU 用 = (区画のページ数
+        - "数値の例: 既定の値"
+        - フラッシュリスト用は 128 × 2
+        - LRU 用は (128 × 2 + 512)
         - まとめ書きでは
         - バッチが満杯になるか
         - 続けて、バッチの各ページを
@@ -495,30 +487,44 @@ coverage:
     011_storage/003_buffer/buffer_pool.md#ダンプと復元:
       models:
         - storage/buffer/dump-load.md
-      # The sequence diagram shows these.
+        - storage/buffer/dump-line.md
+      # The sequence diagram shows these, and the band on the page of the files the line of the file.
       read:
         - 終了時に、ストレージエンジンは LRU リストの先頭から
         - 起動時に、背景スレッドが
+        - 1 行に 1 ページで
         - 書き出しは、名前に `.incomplete` を付けた
         - 読み戻しでは、ページ ID を
         - 開けないテーブルスペースのページは
       trim:
         - 書き出す割合とファイルの名前は
         - 動かしながらの書き出しと読み戻しは持たない
+    # The reasons of rules other sections write, which the table of support tells.
     011_storage/003_buffer/buffer_pool.md#midpoint 挿入と昇格までの猶予:
-      models:
-        - storage/buffer/lru-access.md
+      support: true
+    # The drawings of the section `by` names show the rules, and the table of support tells their reasons.
     011_storage/003_buffer/buffer_pool.md#フラッシュリストとチェックポイント:
-      models:
-        - storage/buffer/flush-list.md
+      by:
+        - 011_storage/003_buffer/buffer_pool.md#フラッシュリスト
+      read:
+        - フラッシュリストを最初の変更の LSN のおおよその順に持つ
+        - 複数のスレッドは任意の順にブロックを入れ
+      support:
+        - 末尾のブロックの LSN から、チェックポイントの位置を決めるため
+        - ページクリーナーが末尾から書き出すほど
+        - ページを書く前に redo ログを書くのは
+    # The drawings of the section `by` names show the rule, and the table of support tells its reasons.
     011_storage/003_buffer/buffer_pool.md#書き出し量の調整:
-      models:
-        - storage/buffer/target-pages.md
+      by:
+        - 011_storage/003_buffer/buffer_pool.md#ページクリーナー
+      read:
+        - ページクリーナーはダーティーページ率と redo ログの量の両方を見る
+      support:
+        - ダーティーページがバッファプールを埋める前にも
+        - 平均の速度とならすのは
+    # The reasons of the doublewrite, which the table of support tells.
     011_storage/003_buffer/buffer_pool.md#二重書き込み:
-      models:
-        - storage/buffer/page-write.md
+      support: true
+    # The configuration MineSQL fixes and the parts it has, which the table of support tells.
     011_storage/003_buffer/buffer_pool.md#MineSQL の設計の要点:
-      models:
-        - storage/buffer/out-of-scope.md
-      trim:
-        - InnoDB の既定の構成 (128 MiB
+      support: true

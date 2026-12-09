@@ -1,7 +1,6 @@
 ---
 from:
   - 011_storage/003_buffer/buffer_pool.md#フリーリストと LRU リスト
-  - 011_storage/003_buffer/buffer_pool.md#midpoint 挿入と昇格までの猶予
 at: Old Sublist のブロックにアクセスがあると
 ---
 

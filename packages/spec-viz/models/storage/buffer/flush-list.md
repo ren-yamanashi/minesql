@@ -3,7 +3,6 @@ from:
   - 011_storage/003_buffer/buffer_pool.md#フラッシュリスト
   - 011_storage/003_buffer/buffer_pool.md#ブロック
   - 011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周
-  - 011_storage/003_buffer/buffer_pool.md#フラッシュリストとチェックポイント
 ---
 
 ```mermaid

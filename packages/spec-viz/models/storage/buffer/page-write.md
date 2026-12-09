@@ -2,7 +2,6 @@
 from:
   - 011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周
   - 011_storage/003_buffer/buffer_pool.md#二重書き込みバッファ
-  - 011_storage/003_buffer/buffer_pool.md#二重書き込み
 at: 1 ページの書き出しでは
 ---
 

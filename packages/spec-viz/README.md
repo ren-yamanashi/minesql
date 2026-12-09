@@ -386,12 +386,12 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
       document: x_plugin.md
       title: X Plugin
       after: 002_connection/connection_handler.md#処理の流れ
-  # texts/storage/buffer.yaml: the page /storage/buffer/reference/buffer-pool-spec, with its texts in
-  # texts/storage/buffer/reference/buffer-pool-spec.yaml
+  # texts/storage/ddl.yaml: the page /storage/ddl/reference/ddl-spec, with its texts in
+  # texts/storage/ddl/reference/ddl-spec.yaml
   children:
-    reference/buffer-pool-spec:
-      document: reference/buffer_pool_spec.md
-      title: バッファプールの詳細仕様
+    reference/ddl-spec:
+      document: reference/ddl_spec.md
+      title: DDL の詳細仕様
   ```
 
 - The page above links to a child page after the drawing `after` names, and to a child page of a document of `reference/` (which has no `after`) at its end, before its table of support when it has one. A child page draws the diagram of its document's parts at its top, and none when the document has none. `models/` and `coverage` work on a child page as on a module's page.
