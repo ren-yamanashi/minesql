@@ -664,3 +664,17 @@ The overview and the module pages zoom in step by step, using the abstractions o
 | mermaid                    | Reading the diagrams of the specification and drawing the flowcharts and class diagrams |
 | mdast (micromark with GFM) | Reading the Markdown of the specification                                               |
 | YAML                       | The words of the pages                                                                  |
+
+## Review
+
+`vp run review` runs, one after another, the checks a change has to pass, shows the output of each check that fails, and fails when any check fails:
+
+1. The format (`vp fmt --check`).
+2. The types and the lint (`vp run check`).
+3. The tests (`vp run test`). They also check the code:
+   - A file of the code (`.ts`, `.tsx` or `.css`, but a test) has at most 250 lines. The files that had more when the limit began to be checked may not grow past their ceilings in `review/code-lines.test.ts`.
+   - The code (its comments, the names of the tests, and the words of the parts every page shares in `texts/ui/controls.yaml`) writes none of the words in `review/code-words.test.ts`: the words of the plans of the work, and the names of products other than MySQL, MineSQL and the tools the site uses. Add a word to the list there to reject it.
+4. The build (`vp run build`).
+5. The pages in a browser (`node scripts/review-pages.ts`, run only when the build passed). It serves what the build made in `dist/` on a free port and opens each page in the Google Chrome installed on the machine, without a window, through playwright-core. From each page it moves by the links of the sidebar to the next page and from there to the overview. It fails on an error written to the console, on an exception nothing caught, and on a page that, reached by a link, shows other headings than when it is opened by itself, such as the parts of the page before left on it. It lists, even when it passes, the resources that could not be loaded, which it does not fail on.
+
+Then it lists what the working tree changes from the merge base with `main` (`git merge-base HEAD main`), which it does not fail on: the pages whose words changed, with how many lines were added and removed, and the groups of the specification whose counts of `vp run coverage` changed, with the counts before and after. The words of a page are its title, its purpose and the words of its drawings, tables and notes, one line for each under the key the page keeps them by (`review/page-words.ts`). The differences in full are written to `.review/merge-base.diff`. The merge base is built in a worktree under the temporary directory of the OS, which is removed afterwards.
