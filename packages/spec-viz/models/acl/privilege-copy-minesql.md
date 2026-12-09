@@ -1,6 +1,7 @@
 ---
 from:
   - 007_acl/acl.md#グローバル権限
+  - 007_acl/acl.md#構成要素
 at: MineSQL 特有の仕様
 ---
 
