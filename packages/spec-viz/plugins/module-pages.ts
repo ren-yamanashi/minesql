@@ -14,9 +14,9 @@ import { flowsWithBadges } from "../site/badges.ts";
 import { withBreaks } from "../site/flow-breaks.ts";
 import { finishedErrors } from "../site/section-coverage.ts";
 import { type PageFlowGroup, pageFlows } from "../site/flows.ts";
-import { diagramNotes, type PageClassDiagram, pageClassDiagrams } from "../site/models.ts";
+import { diagramNotes, type PageClassDiagram, pageClassDiagrams, withClassNotes } from "../site/models.ts";
 import type { PageChooser } from "../site/compare.ts";
-import type { LayoutTable } from "../site/layouts.ts";
+import { type LayoutGroup, layoutBands, type LayoutTable } from "../site/layouts.ts";
 import { pageTexts, type SitePage } from "../site/pages.ts";
 import { joinDrawings, pageJoins } from "../site/joins.ts";
 import { pageTrees } from "../site/trees.ts";
@@ -27,12 +27,13 @@ import { shownText } from "../site/display-words.ts";
 import type { PageClaims } from "../site/claims.ts";
 import { pageSyntax } from "../site/syntax.ts";
 import { siteDrawings } from "../site/section-coverage.ts";
+import { withOrder } from "./drawing-order.ts";
 import { moduleBands } from "./page-bands.ts";
 import { type DocumentPage, moduleClaims } from "./page-claims.ts";
 import { pageCoverageErrors, pageDrawings } from "./page-coverage.ts";
 import { borrowedSources, detailDrawings } from "./page-details.ts";
 import { moduleDrawings, withDrawings } from "./page-drawings.ts";
-import { type PageScope, scopedFlows, scopedTables, withoutParts } from "./page-scopes.ts";
+import { documentOf, type PageScope, scopedFlows, scopedTables, withoutParts } from "./page-scopes.ts";
 import { modelPlace, type SectionIndex, sectionIndex } from "./section-index.ts";
 
 /** The diagrams the site writes: `models/<module>/<file>.md`. */
@@ -78,8 +79,9 @@ export interface ModulePageParts {
 }
 
 /**
- * The flows of the documents the page shows (the module's page, or a child page) with the models drawn from them and
- * the drawings its texts name, its class diagrams, its claims with their sources, and the elements of its diagram the
+ * The flows of the documents the page shows (the module's page, or a child page) with the models drawn from them, the
+ * drawings its texts name and the byte tables it draws among them (`layouts`, see layoutBands), in the order its texts
+ * say (see drawing-order.ts), its class diagrams, its claims with their sources, and the elements of its diagram the
  * reader chooses (see page-details.ts; `borrow` finds a byte table of another page, `pageOf` the page that shows a
  * document). Warns of the diagrams of the specification mermaid cannot read (not drawn); throws when the texts do not
  * match.
@@ -94,6 +96,7 @@ export async function modulePageParts(
   borrow: (id: string) => LayoutTable | undefined = () => undefined,
   pageOf: (document: string) => DocumentPage | undefined = () => undefined,
   index: SectionIndex = sectionIndex(specRoot),
+  layouts: LayoutGroup[] = [],
 ): Promise<ModulePageParts> {
   const { id, module, shows, draws, children, held } = scope;
   const own = models.filter((candidate) => scope.drawsModel(modelPlace(candidate, index)) && !held?.has(candidate.id));
@@ -152,12 +155,15 @@ export async function modulePageParts(
     borrow,
     where: id,
   });
+  const elements = new Set(model.elements.map((one) => one.fqn));
+  const noted = withClassNotes(pageClassDiagrams(own, classes, module, views, spec, id, elements), shownNotes);
+  const offset = (document: string) => documents.find((one) => one.document === document)?.offset ?? 0;
+  const placed = layoutBands(layouts, (table) => offset(documentOf(table)) + index.tableLine(table));
+  const banded = placed.length > 0 ? { ...details, byteBands: [...(details.byteBands ?? []), ...placed] } : details;
+  const named = { ...drawings, trees, bands, joins: joined.joins, syntax };
   return {
-    flows: withScenarios(
-      withDrawings(flows, { ...drawings, trees, bands, joins: joined.joins, syntax }, shownNotes, details),
-      scenarios,
-    ),
-    classes: pageClassDiagrams(own, classes, module, views, spec, id, new Set(model.elements.map((one) => one.fqn))),
+    flows: withOrder(withScenarios(withDrawings(flows, named, noted.notes, banded), scenarios), texts, own, index, id),
+    classes: noted.classes,
     claims: moduleClaims(
       specRoot,
       shown.map((document) => document.document),

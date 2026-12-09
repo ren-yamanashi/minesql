@@ -4,7 +4,7 @@ import type { C4View } from "../c4/types.ts";
 import { coverageSections, type SpecSections } from "../extract/coverage-sections.ts";
 import type { ModelDiagram } from "../extract/models.ts";
 import type { ModuleSpec } from "../extract/types.ts";
-import { diagramNotes, pageClassDiagrams, tone } from "./models.ts";
+import { diagramNotes, pageClassDiagrams, tone, withClassNotes } from "./models.ts";
 
 const document = [
   "## 構成",
@@ -162,6 +162,32 @@ describe("pageClassDiagrams", () => {
   });
 });
 
+describe("withClassNotes", () => {
+  it("puts the notes of each class diagram below it and leaves the notes of the other drawings", () => {
+    // GIVEN
+    const classes = pageClassDiagrams([model], { "m/x.md": texts }, module, [view], spec);
+    const own = [{ text: "接続を受け入れるかどうかを決める", children: [] }];
+    const other = [{ text: "待ち時間の上限は小さい方", children: [] }];
+
+    // WHEN
+    const result = withClassNotes(classes, { "m/x.md": own, "m/s.md": other });
+
+    // THEN
+    expect(result).toEqual({ classes: [{ ...classes[0], notes: own }], notes: { "m/s.md": other } });
+  });
+
+  it("leaves as it is a class diagram without notes", () => {
+    // GIVEN
+    const classes = pageClassDiagrams([model], { "m/x.md": texts }, module, [view], spec);
+
+    // WHEN
+    const result = withClassNotes(classes, {});
+
+    // THEN
+    expect(result).toEqual({ classes, notes: {} });
+  });
+});
+
 describe("diagramNotes", () => {
   it("takes the items of the sections a model or a diagram of the specification is drawn from", () => {
     // GIVEN
@@ -180,6 +206,14 @@ describe("diagramNotes", () => {
       "m/s.md": [{ text: "待ち時間の上限は小さい方", children: [] }],
       "m/a.md#サーバー (Server)": [{ text: "この接続一覧は kill に使う", children: [] }],
     });
+  });
+
+  it("takes the items of the sections a class diagram is drawn from, as for the other drawings", () => {
+    // WHEN
+    const result = diagramNotes({ "m/x.md": ["接続を受け入れる"] }, [model], spec, "m");
+
+    // THEN
+    expect(result).toEqual({ "m/x.md": [{ text: "接続を受け入れるかどうかを決める", children: [] }] });
   });
 
   it("takes the items of the sections given for a drawing drawn from none of its own (a byte table of another page)", () => {

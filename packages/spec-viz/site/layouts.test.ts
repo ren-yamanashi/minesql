@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { TableTexts } from "../c4/texts.ts";
 import type { TableGroup } from "../extract/module-tables.ts";
-import { generatedTableTexts, generatedUndrawn, type LayoutGroup, pageLayouts } from "./layouts.ts";
+import { generatedTableTexts, generatedUndrawn, type LayoutGroup, layoutBands, pageLayouts } from "./layouts.ts";
 
 const groups: TableGroup[] = [
   {
@@ -181,5 +181,23 @@ describe("pageLayouts", () => {
 
     // THEN
     expect(result[0]?.tables[0]?.fields[1]?.opens).toBeUndefined();
+  });
+});
+
+describe("layoutBands", () => {
+  it("draws each byte table of the groups as a band at the place of its table", () => {
+    // GIVEN
+    const layouts = pageLayouts(groups, texts, "storage");
+    const lines: Record<string, number> = { "p.md#1": 12, "p.md#2": 20, "u.md#1": 140 };
+
+    // WHEN
+    const result = layoutBands(layouts, (table) => lines[table] ?? 0);
+
+    // THEN
+    expect(result.map(({ id, at, table }) => ({ id, at, title: table.title }))).toEqual([
+      { id: "p.md#1", at: 12, title: "配置" },
+      { id: "p.md#2", at: 20, title: "ページヘッダー" },
+      { id: "u.md#1", at: 140, title: "segment header" },
+    ]);
   });
 });

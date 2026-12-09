@@ -149,6 +149,21 @@ describe("pageDrawings", () => {
     expect(result.texts.get("図が示す")).toBe("classDiagram");
   });
 
+  it("takes the notes below a class diagram as notes, as those below the other drawings", () => {
+    // GIVEN
+    const [diagram] = page.classes ?? [];
+    const noted: SitePage = {
+      ...page,
+      classes: diagram ? [{ ...diagram, notes: [{ text: "下の補足", children: [] }] }] : [],
+    };
+
+    // WHEN
+    const result = pageDrawings(noted, [], texts, spec);
+
+    // THEN
+    expect(result.texts.get("下の補足")).toBe("notes");
+  });
+
   it("writes the items the class diagrams show as the page writes them, and keeps how it writes them", () => {
     // GIVEN
     const spec: SpecSections = new Map([["m/a.md", coverageSections("## サーバー\n\n- MySQL での仕様\n", "m/a.md")]]);

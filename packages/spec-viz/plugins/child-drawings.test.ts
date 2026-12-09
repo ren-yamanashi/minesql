@@ -21,6 +21,7 @@ const index: SectionIndex = {
         ]
       : [],
   tableSection: () => frame,
+  tableLine: () => 0,
   hasTable: (table) => table === "002_conn/a.md#1",
   holdsTable: (section) => section === frame,
   sectionAt: () => frame,

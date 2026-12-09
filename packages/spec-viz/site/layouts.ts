@@ -1,6 +1,7 @@
 import type { TableTexts } from "../c4/texts.ts";
 import type { ByteTable, UnreadTable } from "../extract/byte-tables.ts";
 import type { TableGroup } from "../extract/module-tables.ts";
+import type { PageByteBand } from "./model-tables.ts";
 
 /** A field of a byte table as the page draws it. */
 export interface LayoutField {
@@ -96,6 +97,14 @@ export function pageLayouts(
         };
       }),
     }));
+}
+
+/**
+ * The byte tables of the page drawn as bands among its other drawings (a page of byte tables draws them so, under one
+ * heading), each at the place `at` gives its table: the line of the table among the page's documents.
+ */
+export function layoutBands(groups: LayoutGroup[], at: (table: string) => number): PageByteBand[] {
+  return groups.flatMap((group) => group.tables.map((table) => ({ id: table.id, at: at(table.id), table })));
 }
 
 function opened(table: ByteTable, name: string, meaning: string, tables: ByteTable[]): string | undefined {

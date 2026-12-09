@@ -26,7 +26,10 @@ export interface SitePage {
   moreDiagrams?: { viewId: string; title: string }[];
   /** The module's color, or the color of the relation's line; undefined for the overview. */
   color?: string;
-  /** The byte tables of the module's documents, drawn below the diagram. */
+  /**
+   * The byte tables of the module's documents, drawn below the diagram; none on a page of byte tables, which draws them
+   * among its drawings (`flows`).
+   */
   layouts?: LayoutGroup[];
   /** The flowcharts of the 処理の流れ of the module's documents, drawn between the diagram and the byte tables. */
   flows?: PageFlowGroup[];
@@ -151,6 +154,12 @@ export function childPageLinks(children: ChildPage[], texts: string): Pick<SiteP
 const drawingsAlone = (child: ChildPage) =>
   [child.document, child.sections, child.tables].every((given) => given === undefined);
 
+/**
+ * Whether the child page is a page of byte tables or of drawings alone, which draws its byte tables among its other
+ * drawings under the heading of byte layouts.
+ */
+export const bytesPage = (child: ChildPage): boolean => child.tables !== undefined || drawingsAlone(child);
+
 /** The pages of the child pages `own` (of one module or relation) in the color of their page, each with its links. */
 export function childSitePages(own: ChildPage[], children: ChildPage[], color: string | undefined): SitePage[] {
   return own.map((child) => ({
@@ -161,7 +170,7 @@ export function childSitePages(own: ChildPage[], children: ChildPage[], color: s
     parent: `/${child.parent}`,
     ...(child.view === undefined ? { withoutDiagram: true as const } : {}),
     ...(child.element === undefined ? {} : { elementView: true as const }),
-    ...(child.tables || drawingsAlone(child) ? { bytes: true as const } : {}),
+    ...(bytesPage(child) ? { bytes: true as const } : {}),
     ...(color ? { color } : {}),
     ...childPageLinks(children, child.id),
   }));

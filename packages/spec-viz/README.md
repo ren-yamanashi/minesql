@@ -64,6 +64,15 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
   `coverage` counts an item a note shows from such a section as shown, whichever page names the item's section. The build fails when a section of `notesFrom` is not one of the specification.
 
+- A class diagram of `models/` takes `notes` as the other drawings do, keyed by its file: the items of the sections of its `from` are shown below the diagram, and `coverage` counts them as it counts those below any drawing.
+
+  ```yaml
+  # texts/storage/btree.yaml: below the class diagram of the parts of the B+Tree
+  notes:
+    storage/btree/components.md:
+      - レコードの位置を一意に決めるキーのカラム数を持つ
+  ```
+
 - `breaks` in `texts/` breaks the label of a box of a flowchart of the specification where its words have `\n`, keyed by the flowchart's ID and the box's ID. The words are the label of the source with `\n` added (the source's `<br/>` left out); a line wider than the box still wraps.
 
   ```yaml
@@ -96,6 +105,19 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - In place of the mermaid block, the file may have one table: a byte table (`欄`, `大きさ`, `意味`) is drawn as a band titled by `bands` in `texts/`, and any other table as a matrix as `matrices` in `texts/` says.
 - The build fails when a section in `from` is not in the specification.
 - A mermaid diagram other than a class diagram may have `at` in its front matter: the first words of an item or a paragraph of the first section of `from`, where the page places it in place of the section's heading. The build fails when the words start no one item or paragraph.
+- `order` in a page's texts draws the drawings of a section in the order it lists them, one after another where the page would draw the first of them, keyed by the section's id. It lists every drawing the page places in the section or in a section under it: the diagrams and the tables of the specification, the byte tables drawn as bands, the models of `models/` whose first section of `from` it is, and the drawings `texts/` keys by it. It names them as `drawings` does (below): a model by its file, any other drawing by the id `texts/` keys it by, with the key after it when the id keys more than one drawing of the page (`<section id> compare`, `<section id> choices`). The drawings of a section the texts do not list stay in the order the documents write them.
+
+  ```yaml
+  # texts/storage/lock.yaml: the flowchart of the section first, then the matrices of models/
+  order:
+    011_storage/007_lock/lock.md#挿入:
+      - 011_storage/007_lock/lock.md#挿入
+      - storage/lock/duplicate-checks.md
+      - storage/lock/foreign-key-checks.md
+      - storage/lock/range-insert.md
+  ```
+
+- The build fails when a section of `order` is not one of the specification, a name names no drawing of the page or more than one, a drawing is named twice or is not placed in the section, the list leaves out a drawing placed in the section, or the drawings are in more than one group of the page (parts of the storage engine).
 - `additions` in a module's texts draws on the module's diagram of the parts the elements and relations the text of the specification says but the diagram of its 構成要素 section does not draw. An element is keyed by an id of its own, as a vertex of the diagram is, with `name` and `from`; a relation has `source` and `target` (the ids of boxes of the diagram or of added elements), `label` and `from`. `from` is the section that says it (`<document path>#<heading>`).
 - An added element or relation is drawn as one of the diagram is, and the texts describe and title it as one of the diagram (`elements`, `relations`): an element named after a module is that module, drawn as its peer.
 
@@ -434,6 +456,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - The build fails when a diagram of `openedBy` is not a diagram of the site, the element is not in it, the page draws no diagram at its top, or two pages name one box of a diagram.
 - The diagram of the parts of another document of the module whose 構成要素 section no child page shows is drawn into the module's first diagram, with its relations, instead of below it.
 - A page of byte tables shows the byte layouts of sections the page above shows (level 4), under the heading Byte layouts: the byte tables of the specification in the sections of `tables`, the byte tables of `models/` placed in them, and the bands made of those tables. It draws no diagram at its top. The page above keeps the other parts of those sections (the rules) and links to the page after the drawing `after` names.
+- The page draws the bands of the byte tables of the specification among its other drawings under the one heading, each at the place of its table in the section, so that `order` (above) may set it beside the drawings of its section. A field of a band drawn among a page's drawings opens another band drawn among them, as a field of the byte layouts below a page's drawings opens another of those.
 
   ```yaml
   # texts/connection/account-verification.yaml: the page /connection/account-verification/credentials, with its texts
@@ -500,7 +523,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 ### Pages of the parts of the storage engine
 
-- Each part of the storage engine (a directory of `011_storage/` its README lists) has a page under `/storage` for its document (the one outside `reference/`). The page draws the diagram of the 構成要素 section of its document at its top, as the inside of the part: the subgraph named after the part (or after the storage engine) is the part, and the vertices inside it are its parts.
+- Each part of the storage engine (a directory of `011_storage/` its README lists) has a page under `/storage` for its document (the one outside `reference/`). The page draws the diagram of the 構成要素 section of its document at its top, as the inside of the part: the subgraph named after the part (or after the storage engine) is the part, and the vertices inside it are its parts. The elements outside the part (another part, another module, an external element) are drawn faded in their own color made pale, as the elements an element's page goes with are: the part, its parts and the storage engine around it are drawn as they are.
 - The element of a part opens its page, on the diagrams of `/storage` and of the other parts, so that such a child has no `after` or `stage`. The build fails when it has one.
 
   ```yaml

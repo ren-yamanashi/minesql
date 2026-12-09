@@ -89,9 +89,7 @@ classes:
       永続カーソル: server.engine.bt.pc
     described: {}
 bands:
-  storage/btree/record-layout.md: レコードの並び (起点はレコードヘッダーの直後)
   storage/btree/node-slots.md: ノードの中のレコードとスロット (例を順に選ぶ)
-  storage/btree/node-supremum-infimum.md: infimum と supremum のレコードヘッダーの値
   storage/btree/persistent-cursor.md: 永続カーソルの保存と復元
   storage/btree/latch-search.md: "検索と走査のラッチ: 60 を探す (例を順に選ぶ)"
   storage/btree/latch-split.md: "分割を伴う挿入のラッチ: 満杯の p5 に 55 を入れる (例を順に選ぶ)"
@@ -177,17 +175,8 @@ compare:
   011_storage/004_btree/btree.md#キーの比較: {}
   011_storage/004_btree/btree.md#カーソル: {}
 notes:
-  storage/btree/node-supremum-infimum.md:
-    - ページ内の通し番号は
-  # The parts nested deeper come first, or right after the part they are nested in: a note nested deeper than the note
-  # before it is shown inside that note.
-  storage/btree/record-layout.md:
+  storage/btree/components.md:
     - レコードの位置を一意に決めるキーのカラム数を持つ
-    - レコードの起点は
-    - ページディレクトリ、次のレコードへのオフセット、最後の挿入位置は
-    - クラスタ化インデックスがテーブル本体なので
-    - セカンダリインデックスは主キーを持つので
-    - 主キーを必須にしたので
   storage/btree/node-slots.md:
     - 各スロットは、所有するレコードのうち
     - 先頭のスロットは infimum 1 つだけを所有し
@@ -300,6 +289,23 @@ notes:
     - 降りる途中で、下の段の分割やマージが及ばないと
     - ルートノードは外さず
     - B+Tree レベルのラッチを X で取る場面は持たない
+order:
+  011_storage/004_btree/btree.md#カーソル:
+    - 011_storage/004_btree/btree.md#カーソル choices
+    - storage/btree/search-modes.md
+    - 011_storage/004_btree/btree.md#カーソル compare
+  011_storage/004_btree/btree.md#挿入と分割:
+    - 011_storage/004_btree/btree.md#挿入と分割
+    - storage/btree/insert-entry.md
+    - storage/btree/split-point.md
+    - storage/btree/tree-1-split-right.md
+    - storage/btree/tree-2-split-middle.md
+    - storage/btree/tree-3-right-sibling.md
+    - storage/btree/tree-4-root-raise.md
+  011_storage/004_btree/btree.md#削除マークと物理削除:
+    - 011_storage/004_btree/btree.md#削除マークと物理削除
+    - storage/btree/tree-5-merge.md
+    - storage/btree/tree-6-lift.md
 children:
   layouts:
     tables:
@@ -307,6 +313,8 @@ children:
       - 011_storage/004_btree/btree.md#レコード
     drawings:
       - 011_storage/004_btree/btree.md#レコード choices
+      - storage/btree/node-supremum-infimum.md
+      - storage/btree/record-layout.md
       - storage/btree/record-header.md
       - storage/btree/record-list.md
       - storage/btree/length-bytes.md
@@ -378,6 +386,8 @@ coverage:
         - 最大のトランザクション ID を書くのは
         - ルートノードだけが、2 つの segment のヘッダー
         - infimum と supremum (最大下限レコードと最小上限レコード)
+        # The page of byte layouts shows it below the band of infimum and supremum.
+        - ページ内の通し番号は
         - レコードは次のレコードへのオフセットで
         - ページディレクトリをページ末尾から
         - 空き領域と、削除で空いたレコードのリストを持つ
@@ -466,6 +476,8 @@ coverage:
         - 最大長が 255 バイトを超えるカラムで
         - NULL を許すカラムの数から
         - 主キーがなければ
+        - レコードの起点は
+        - ページディレクトリ、次のレコードへのオフセット、最後の挿入位置は
         - 起点の前には
         - 長さの配列は、最初の可変長カラムの長さを
         - レコードヘッダーの 5 バイトは
@@ -663,8 +675,11 @@ coverage:
         - storage/btree/tree-4-root-raise.md
         - storage/btree/latch-search.md
         - storage/btree/latch-split.md
-      # The drawings of the sections that state the same rules show these, and the table of support tells the reasons.
+      # The drawings of the sections that state the same rules show these, the page of byte layouts shows the first two
+      # below the band of a record's layout, and the table of support tells the reasons.
       read:
+        - クラスタ化インデックスがテーブル本体なので
+        - セカンダリインデックスは主キーを持つので
         - 多くの操作はリーフノードだけで終わるので
         - レコードは単方向リストだが
       support:
@@ -679,6 +694,9 @@ coverage:
     011_storage/004_btree/btree.md#MineSQL の設計の要点:
       models:
         - storage/btree/record-layout.md
+      # The page of byte layouts shows it below the band of a record's layout.
+      read:
+        - 主キーを必須にしたので
       support:
         - ページ外格納を持たないので
       trim:

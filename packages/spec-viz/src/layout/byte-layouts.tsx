@@ -8,7 +8,7 @@ import { Section } from "../ui/section.tsx";
 import { fieldHtml } from "./field-html.ts";
 import { openTable, showTable } from "./open-table.ts";
 import { bandPieces, bytesPerRow, type Piece } from "./pieces.ts";
-import { OpenOnPageContext, takeRequestedTable } from "./table-pages.ts";
+import { OpenOnPageContext, PageBandsContext, takeRequestedTable } from "./table-pages.ts";
 
 /**
  * The byte tables of the page, each as a band of its fields, grouped by the storage engine's parts. Opens the table a
@@ -53,23 +53,28 @@ export function ByteLayouts({ groups }: { groups: LayoutGroup[] }) {
   );
 }
 
-const nothing = () => undefined;
-
 /**
  * A byte table drawn as a band among the page's diagrams. Shows itself when a field or a message of another page asked
- * for it (see requestTable) as the page is shown.
+ * for it (see requestTable) as the page is shown; its fields open the bands drawn among the same diagrams.
  */
 export function DiagramBand({ table }: { table: LayoutTable }) {
   const band = useRef<HTMLElement | null>(null);
+  const bands = use(PageBandsContext);
   useEffect(() => {
     if (band.current && takeRequestedTable((tableId) => tableId === table.id)) showTable(band.current);
   }, [table.id]);
+  const open = (from: HTMLElement, tableId: string) => {
+    const opened = bands?.get(tableId);
+    if (opened) openTable(from, opened);
+  };
   return (
     <Band
       table={table}
-      onOpen={nothing}
+      onOpen={open}
       bandRef={(element) => {
         band.current = element;
+        if (element) bands?.set(table.id, element);
+        else bands?.delete(table.id);
       }}
     />
   );

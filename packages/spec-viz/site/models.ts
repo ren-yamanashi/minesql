@@ -31,6 +31,8 @@ export interface PageClassDiagram {
   /** The view of the diagram it is drawn below. */
   after: string;
   classes: PageClass[];
+  /** The items of the specification shown below the diagram (see diagramNotes). */
+  notes?: PageNote[];
 }
 
 /**
@@ -136,6 +138,21 @@ export function tone(fqn: string | undefined, views: C4View[]): ClassTone | unde
   return undefined;
 }
 
+/** The class diagrams with the notes keyed by their ids below them (see diagramNotes), and the notes of the others. */
+export function withClassNotes(
+  classes: PageClassDiagram[],
+  notes: Record<string, PageNote[]>,
+): { classes: PageClassDiagram[]; notes: Record<string, PageNote[]> } {
+  const ids = new Set(classes.map((diagram) => diagram.id));
+  return {
+    classes: classes.map((diagram) => {
+      const own = notes[diagram.id];
+      return own ? { ...diagram, notes: own } : diagram;
+    }),
+    notes: Object.fromEntries(Object.entries(notes).filter(([id]) => !ids.has(id))),
+  };
+}
+
 /**
  * The view drawn from the document of the model's first section: the module's first diagram or a further one; on a
  * page that draws neither (the page of an element, see site/children.ts), the page's first view.
@@ -172,7 +189,7 @@ export function diagramNotes(
     .filter((id) => !notes?.[id])
     .map((id) => `${where} notesFrom: ${id} has no notes`);
   const shown = Object.entries(notes ?? {}).map(([id, words]) => {
-    const model = models.find((candidate) => candidate.id === id && candidate.kind !== "classDiagram");
+    const model = models.find((candidate) => candidate.id === id);
     const own = sources[id] ?? model?.from;
     const from = own ?? [id, id.replace(/ \d+$/, "")].filter((section) => findSection(spec, section));
     if (from.length === 0) errors.push(`${where} notes: ${id} is drawn from no section`);

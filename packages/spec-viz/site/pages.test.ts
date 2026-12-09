@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { ModuleSpec, SpecData } from "../extract/types.ts";
 import type { PageFlowGroup } from "./flows.ts";
-import { ancestorPages, childPageLinks, childSitePages, type SitePage, sitePages, withPageTexts } from "./pages.ts";
+import {
+  ancestorPages,
+  bytesPage,
+  childPageLinks,
+  childSitePages,
+  type SitePage,
+  sitePages,
+  withPageTexts,
+} from "./pages.ts";
 
 describe("ancestorPages", () => {
   it("returns the pages above a page from its module's page down, and none for a page without one above it", () => {
@@ -463,5 +471,32 @@ describe("childPageLinks and childSitePages", () => {
         bytes: true,
       },
     ]);
+  });
+});
+
+describe("bytesPage", () => {
+  const base = {
+    module: "storage",
+    id: "storage/x",
+    path: "/storage/x",
+    parent: "storage",
+    title: "x",
+    reference: false,
+  };
+
+  it("tells a page of byte tables and a page of drawings alone from a page of a document or of sections", () => {
+    // GIVEN
+    const children = [
+      { ...base, tables: ["b.md#ノード"], drawings: ["m/r.md"] },
+      { ...base, drawings: ["m/r.md"] },
+      { ...base, document: "b.md" },
+      { ...base, sections: ["b.md#ノード"] },
+    ];
+
+    // WHEN
+    const result = children.map(bytesPage);
+
+    // THEN
+    expect(result).toEqual([true, true, false, false]);
   });
 });

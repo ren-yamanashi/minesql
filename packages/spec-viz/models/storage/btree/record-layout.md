@@ -1,8 +1,8 @@
 ---
 from:
+  - 011_storage/004_btree/btree.md#レコード
   - 011_storage/004_btree/btree.md#インデックス
   - 011_storage/004_btree/btree.md#構成要素
-  - 011_storage/004_btree/btree.md#レコード
   - 011_storage/004_btree/btree.md#MySQL の設計の要点
   - 011_storage/004_btree/btree.md#MineSQL の設計の要点
 ---

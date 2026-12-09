@@ -37,6 +37,8 @@ flows:
   storage/btree/record-list.md: "レコードのリストと次のレコードへのオフセット (2 行を挿入した例)"
   storage/btree/length-bytes.md: 長さの配列の 1 つの長さのバイト数
 bands:
+  storage/btree/node-supremum-infimum.md: infimum と supremum のレコードヘッダーの値
+  storage/btree/record-layout.md: レコードの並び (起点はレコードヘッダーの直後)
   storage/btree/record-header.md: レコードヘッダーの 5 バイト (起点から先頭方向へ数える)
   storage/btree/length-bits.md: 長さの配列の 2 バイトの長さ
   storage/btree/int-values.md: 符号つきの INT の置き方
@@ -71,7 +73,33 @@ compare:
           - item: NULL ビットマップは常に 0 バイト
           - item: ページ外格納を持たず、長さの配列の
           - item: 8.0.29 より前の INSTANT ADD の印は
+order:
+  011_storage/004_btree/btree.md#ノード:
+    - 011_storage/004_btree/btree.md#1
+    - 011_storage/004_btree/btree.md#2
+    - 011_storage/004_btree/btree.md#ノード
+    - storage/btree/node-supremum-infimum.md
+  011_storage/004_btree/btree.md#レコード:
+    - storage/btree/record-layout.md
+    - 011_storage/004_btree/btree.md#レコード compare
+    - storage/btree/record-header.md
+    - 011_storage/004_btree/btree.md#レコード choices
+    - storage/btree/record-list.md
+    - storage/btree/length-bytes.md
+    - storage/btree/length-bits.md
+    - storage/btree/int-values.md
+    - storage/btree/two-rows.md
 notes:
+  storage/btree/node-supremum-infimum.md:
+    - ページ内の通し番号は
+  # The parts nested deeper come first, or right after the part they are nested in: a note nested deeper than the note
+  # before it is shown inside that note.
+  storage/btree/record-layout.md:
+    - レコードの起点は
+    - ページディレクトリ、次のレコードへのオフセット、最後の挿入位置は
+    - クラスタ化インデックスがテーブル本体なので
+    - セカンダリインデックスは主キーを持つので
+    - 主キーを必須にしたので
   storage/btree/record-list.md:
     - 書く値は
     - 読むときは
