@@ -9,6 +9,7 @@ import { c4Model } from "../c4/generate.ts";
 import { withJourneys } from "../c4/journey.ts";
 import { withLifts } from "../c4/lifts.ts";
 import { withOpenedBy } from "../c4/opened-by.ts";
+import { withFadedPartners } from "../c4/part-views.ts";
 import { orientViews } from "../c4/orient.ts";
 import { applyTexts, type PageTexts } from "../c4/texts.ts";
 import { mainFlowIds } from "../c4/texts-yaml-views.ts";
@@ -23,7 +24,7 @@ import { pageDisplays } from "../site/display-coverage.ts";
 import { withDisplayTexts } from "../site/display-texts.ts";
 import { pageLayouts } from "../site/layouts.ts";
 import { withTablePages } from "../site/opened-tables.ts";
-import { pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
+import { bytesPage, pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
 import { withStages } from "../site/stages.ts";
 import { withSupport } from "../site/support.ts";
@@ -82,7 +83,8 @@ export async function writeModel(): Promise<SitePage[]> {
   ];
   const hasSection = (id: string) => index.headings(id.slice(0, id.indexOf("#"))).some((one) => one.id === id);
   const added = c4Model(withAdditions(spec, byPage(texts, "additions"), hasSection));
-  const merged = withLifts(withMergedViews(added, mergedViews(spec.modules, children)), byPage(texts, "lifts"));
+  const lifted = withLifts(withMergedViews(added, mergedViews(spec.modules, children)), byPage(texts, "lifts"));
+  const merged = withFadedPartners(lifted);
   const texted = applyTexts(withChildViews(withJourneys(merged, journeys), children), texts, viewless);
   const topView = (page: string) => children.find((child) => child.id === page)?.view ?? page;
   const generated = withOpenedBy(withElementViews(texted, children), byPage(texts, "openedBy"), topView);
@@ -120,15 +122,28 @@ export async function writeModel(): Promise<SitePage[]> {
   const coverages = Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage]));
   const hidden = hiddenTexts(supportedParts(coverages, sections));
   const displays = pageDisplays(coverages, sections);
+  const bytes = new Set(children.filter(bytesPage).map((child) => child.id));
+  const drawnAmong = (id: string) => (bytes.has(id) ? (layouts.get(id) ?? []) : []);
   const parts = new Map<string, ModulePageParts>();
   for (const scope of scopes) {
-    const own = await modulePageParts(specRoot, scope, texts[scope.id], models, sections, model, borrow, pageOf, index);
+    const own = await modulePageParts(
+      specRoot,
+      scope,
+      texts[scope.id],
+      models,
+      sections,
+      model,
+      borrow,
+      pageOf,
+      index,
+      drawnAmong(scope.id),
+    );
     parts.set(scope.id, own);
   }
   mkdirSync(generatedDir, { recursive: true });
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
   const withParts = (page: SitePage): SitePage => {
-    const groups = layouts.get(pageTexts(page)) ?? [];
+    const groups = page.bytes ? [] : (layouts.get(pageTexts(page)) ?? []);
     const { flows = [], classes = [], claims = [], chooser } = parts.get(pageTexts(page)) ?? {};
     if (page.relation && texts[pageTexts(page)]?.purpose !== undefined) {
       throw new Error(`${pageTexts(page)} purpose: the purpose of a relation's page is in texts/relations/`);

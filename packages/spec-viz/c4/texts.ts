@@ -88,6 +88,11 @@ export interface PageTexts {
   bands?: Record<string, BandTexts>;
   /** The items of sections shown as formulas, keyed by the section's id. */
   formulas?: Record<string, FormulaTexts>;
+  /**
+   * The drawings the page places in a section, in the order it draws them, keyed by the section's id (see
+   * plugins/drawing-order.ts).
+   */
+  order?: Record<string, string[]>;
 }
 
 export type { StateTexts, ViewTexts } from "./texts-yaml-views.ts";

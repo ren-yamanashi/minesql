@@ -2,6 +2,7 @@ import texts from "virtual:ui-texts";
 import type { PageClassDiagram } from "../../site/models.ts";
 import type { SitePage } from "../../site/pages.ts";
 import { fill } from "../../site/ui-texts.ts";
+import { Notes } from "../flow/process-flows.tsx";
 import { ClassDiagram } from "../relation/class-diagram.tsx";
 import { Figure } from "../ui/figure.tsx";
 import { Section } from "../ui/section.tsx";
@@ -50,6 +51,7 @@ function Classes({ diagram }: { diagram: PageClassDiagram }) {
         name={fill(texts.figure.classDiagram, { title: diagram.title })}
         classes={diagram.classes}
       />
+      {diagram.notes && <Notes notes={diagram.notes} className="flow-notes" />}
     </Section>
   );
 }

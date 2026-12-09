@@ -42,6 +42,17 @@ describe("sectionIndex", () => {
     });
   });
 
+  it("gives the line a byte table starts at, 0 for a table the specification does not have", () => {
+    // GIVEN
+    const index = sectionIndex(specRoot());
+
+    // WHEN
+    const result = ["002_conn/a.md#2", "002_conn/a.md#3", "002_conn/none.md#1"].map(index.tableLine);
+
+    // THEN
+    expect(result).toEqual([11, 0, 0]);
+  });
+
   it("puts a table and a line of a document it cannot read above the document's first heading", () => {
     // GIVEN
     const index = sectionIndex(specRoot());

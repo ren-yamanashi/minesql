@@ -129,6 +129,24 @@ describe("withoutHidden", () => {
     expect(result.classes?.[0]?.classes[0]?.description).toEqual(["残す"]);
   });
 
+  it("leaves out the hidden notes below a class diagram, and the notes when none is left", () => {
+    // GIVEN
+    const classes = [
+      { id: "c", classes: [], notes: [note("MySQL では y"), note("残す")] },
+      { id: "d", classes: [], notes: [note("MySQL では x")] },
+    ] as unknown as PageClassDiagram[];
+    const page: SitePage = { path: "/m", viewId: "m", title: "M", classes };
+
+    // WHEN
+    const result = withoutHidden(page, hidden);
+
+    // THEN
+    expect(result.classes).toEqual([
+      { id: "c", classes: [], notes: [note("残す")] },
+      { id: "d", classes: [] },
+    ]);
+  });
+
   it("keeps the page as it is when nothing is hidden", () => {
     // GIVEN
     const page: SitePage = { path: "/m", viewId: "m", title: "M", flows: [group] };

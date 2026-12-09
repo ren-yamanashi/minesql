@@ -226,6 +226,23 @@ notesFrom:
     - 011_storage/007_lock/lock.md#MySQL の設計の要点
   011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出:
     - 011_storage/007_lock/lock.md#MySQL の設計の要点
+order:
+  011_storage/007_lock/lock.md#挿入:
+    - 011_storage/007_lock/lock.md#挿入
+    - storage/lock/duplicate-checks.md
+    - storage/lock/foreign-key-checks.md
+    - storage/lock/range-insert.md
+  011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出:
+    - 011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出
+    - storage/lock/cycle-search.md
+    - storage/lock/cycle-weights.md
+  011_storage/007_lock/lock.md#重み:
+    - storage/lock/weight-formula.md
+    - storage/lock/weights.md
+  011_storage/007_lock/lock.md#ロックの解放と付与:
+    - storage/lock/release-grant.md
+    - 011_storage/007_lock/lock.md#ロックの解放と付与
+    - storage/lock/grant-order.md
 coverage:
   finished:
     - 011_storage/007_lock/lock.md

@@ -170,4 +170,16 @@ describe("withDisplayTexts", () => {
     expect(result.relation).toEqual({ ends: ["a", "b"], parts: { anchors: {} }, texts: ["固定"] });
     expect(result.relationShown?.texts).toEqual(["MySQL の仕様"]);
   });
+
+  it("writes the texts of the notes below a class diagram", () => {
+    // GIVEN
+    const classes = [{ id: "c", classes: [], notes: [note(fixed)] }] as unknown as PageClassDiagram[];
+    const page: SitePage = { path: "/m", viewId: "m", title: "M", classes };
+
+    // WHEN
+    const result = withDisplayTexts(page, display);
+
+    // THEN
+    expect(result.classes?.[0]?.notes).toEqual([note("固定")]);
+  });
 });

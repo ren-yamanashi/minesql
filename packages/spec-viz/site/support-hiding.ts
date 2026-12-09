@@ -76,18 +76,22 @@ export function groupWithoutHidden(group: PageFlowGroup, hidden: ReadonlySet<str
   };
 }
 
+/** The class diagram without the texts `hidden` has in the descriptions of its classes and in the notes below it. */
 function classesWithout(diagram: PageClassDiagram, hidden: ReadonlySet<string>): PageClassDiagram {
+  const { notes, ...rest } = diagram;
+  const kept = withoutHiddenNotes(notes ?? [], hidden);
   return {
-    ...diagram,
+    ...rest,
     classes: diagram.classes.map((own) => ({ ...own, description: without(own.description, hidden) })),
+    ...(kept.length > 0 ? { notes: kept } : {}),
   };
 }
 
 /**
  * The page without the texts of the specification `hidden` has (the parts the tables of support tell) where it takes
- * them as text beside a drawing: in its groups of drawings (see groupWithoutHidden) and in the descriptions of the
- * classes of its class diagrams. The ways that show a section's parts as written keep them (see
- * site/support-coverage.ts).
+ * them as text beside a drawing: in its groups of drawings (see groupWithoutHidden), and in the descriptions of the
+ * classes of its class diagrams and the notes below those. The ways that show a section's parts as written keep them
+ * (see site/support-coverage.ts).
  */
 export function withoutHidden(page: SitePage, hidden: ReadonlySet<string>): SitePage {
   if (hidden.size === 0) return page;

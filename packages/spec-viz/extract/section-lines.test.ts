@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
-import { byteTableSections, headingSections, sectionAt, topOf, withSubsections } from "./section-lines.ts";
+import {
+  byteTableLines,
+  byteTableSections,
+  headingSections,
+  sectionAt,
+  topOf,
+  withSubsections,
+} from "./section-lines.ts";
 
 const byteTable = ["| 欄 | 大きさ | 意味 |", "| --- | --- | --- |", "| 長さ | 3 | 本体の長さ |"].join("\n");
 const markdown = [
@@ -108,6 +115,22 @@ describe("byteTableSections", () => {
       ["a.md#1", "a.md#"],
       ["a.md#2", "a.md#例"],
       ["a.md#3", "a.md#構造"],
+    ]);
+  });
+});
+
+describe("byteTableLines", () => {
+  it("gives the line each byte table starts at", () => {
+    // GIVEN: markdown(string)
+
+    // WHEN
+    const result = byteTableLines(markdown, "a.md");
+
+    // THEN
+    expect([...result]).toEqual([
+      ["a.md#1", 3],
+      ["a.md#2", 11],
+      ["a.md#3", 19],
     ]);
   });
 });

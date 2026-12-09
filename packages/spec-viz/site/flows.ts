@@ -59,7 +59,10 @@ export interface PageFlowGroup {
   syntax?: PageSyntax[];
   bands?: PageBand[];
   matrices?: PageMatrix[];
-  /** The byte tables of models/ and of other pages drawn as bands (see site/model-tables.ts). */
+  /**
+   * The byte tables of models/ and of other pages drawn as bands (see site/model-tables.ts), and on a page of byte
+   * tables its own (see site/layouts.ts layoutBands).
+   */
   byteBands?: PageByteBand[];
   formulas?: PageFormula[];
   compares?: PageCompare[];

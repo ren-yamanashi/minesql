@@ -52,3 +52,10 @@ export function byteTableSections(markdown: string, document: string): Map<strin
     ]),
   );
 }
+
+/** The line each byte table of the document starts at, keyed by the table's id (see documentTables). */
+export function byteTableLines(markdown: string, document: string): Map<string, number> {
+  return new Map(
+    [...byteTableIds(parseMarkdown(markdown), document)].map(([table, id]) => [id, table.position?.start.line ?? 0]),
+  );
+}

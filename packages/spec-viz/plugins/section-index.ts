@@ -3,7 +3,14 @@ import { join } from "node:path";
 import { isByteHeader, cellText } from "../extract/byte-tables.ts";
 import { parseMarkdown } from "../extract/markdown.ts";
 import type { ModelDiagram } from "../extract/models.ts";
-import { byteTableSections, type HeadingSection, headingSections, sectionAt, topOf } from "../extract/section-lines.ts";
+import {
+  byteTableLines,
+  byteTableSections,
+  type HeadingSection,
+  headingSections,
+  sectionAt,
+  topOf,
+} from "../extract/section-lines.ts";
 import type { ModelPlace } from "./page-scopes.ts";
 
 /** The headings under the title of the documents of the specification, and the section each byte table is in. */
@@ -17,17 +24,26 @@ export interface SectionIndex {
   holdsTable: (section: string) => boolean;
   /** The section a line of a document is in (see sectionAt). */
   sectionAt: (document: string, line: number) => string;
+  /** The line a byte table of the specification starts at in its document, by its id; 0 when it has no such table. */
+  tableLine: (table: string) => number;
 }
 
 /** The index of the documents under `specRoot`, each read the first time it is asked for. */
 export function sectionIndex(specRoot: string): SectionIndex {
-  const read = new Map<string, { headings: HeadingSection[]; tables: Map<string, string> }>();
+  const read = new Map<
+    string,
+    { headings: HeadingSection[]; tables: Map<string, string>; lines: Map<string, number> }
+  >();
   const of = (document: string) => {
     const found = read.get(document);
     if (found) return found;
     const path = join(specRoot, document);
     const markdown = existsSync(path) ? readFileSync(path, "utf8") : "";
-    const made = { headings: headingSections(markdown, document), tables: byteTableSections(markdown, document) };
+    const made = {
+      headings: headingSections(markdown, document),
+      tables: byteTableSections(markdown, document),
+      lines: byteTableLines(markdown, document),
+    };
     read.set(document, made);
     return made;
   };
@@ -38,6 +54,7 @@ export function sectionIndex(specRoot: string): SectionIndex {
     hasTable: (table) => of(documentOf(table)).tables.has(table),
     holdsTable: (section) => [...of(documentOf(section)).tables.values()].includes(section),
     sectionAt: (document, line) => sectionAt(of(document).headings, document, line),
+    tableLine: (table) => of(documentOf(table)).lines.get(table) ?? 0,
   };
 }
 

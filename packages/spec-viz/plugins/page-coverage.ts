@@ -85,11 +85,11 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
 
 /**
  * The texts of the parts of the specification the page shows as the page writes them (`shownAs` writes those its
- * texts name), by the way they are shown: the notes below its drawings, the items above its tables and its bands,
- * the limits of its interval diagrams, the labels of the lines of its drawings of links, the descriptions of the nodes
- * of its trees, the items of its matrices' marks and its formulas, the items of the sections laid side by side, its
- * claims with their sources, the descriptions of the classes of its class diagrams and the items those diagrams show
- * (see site/models.ts), and the texts of its relation.
+ * texts name), by the way they are shown: the notes below its drawings (its class diagrams among them), the items above
+ * its tables and its bands, the limits of its interval diagrams, the labels of the lines of its drawings of links, the
+ * descriptions of the nodes of its trees, the items of its matrices' marks and its formulas, the items of the sections
+ * laid side by side, its claims with their sources, the descriptions of the classes of its class diagrams and the items
+ * those diagrams show (see site/models.ts), and the texts of its relation.
  */
 function textWays(
   page: SitePage,
@@ -101,6 +101,7 @@ function textWays(
   const each = (pick: (group: PageFlowGroup) => string[]) => groups.flatMap(pick);
   return [
     ["notes", each((group) => Object.values(group.notes ?? {}).flatMap(noteTexts))],
+    ["notes", (page.classes ?? []).flatMap((diagram) => noteTexts(diagram.notes ?? []))],
     ["choices intro", each((group) => (group.choices ?? []).flatMap((table) => (table.intro ? [table.intro] : [])))],
     ["bands above", each((group) => (group.bands ?? []).flatMap((band) => noteTexts(band.above)))],
     [

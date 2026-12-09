@@ -6,6 +6,12 @@ export type OpenOnPage = (path: string, tableId: string) => void;
 /** How a field opens a table of another page; none where the reader cannot be moved to another page. */
 export const OpenOnPageContext = createContext<OpenOnPage | undefined>(undefined);
 
+/**
+ * The bands drawn among the page's drawings by their tables' ids, which a field of one of them opens; none where the
+ * bands are not drawn among the page's drawings.
+ */
+export const PageBandsContext = createContext<Map<string, HTMLElement> | undefined>(undefined);
+
 let requested: string | undefined;
 
 /** Asks the byte tables of the page moved to next to open the table `tableId`. */

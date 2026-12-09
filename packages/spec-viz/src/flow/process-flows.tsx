@@ -1,9 +1,10 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import texts from "virtual:ui-texts";
 import type { MainFlow, PageFlowGroup, PageNote } from "../../site/flows.ts";
 import type { LayoutTable } from "../../site/layouts.ts";
 import type { SitePage } from "../../site/pages.ts";
 import { fill } from "../../site/ui-texts.ts";
+import { PageBandsContext } from "../layout/table-pages.ts";
 import { InlineText } from "../relation/spec-markdown.tsx";
 import { PageLink } from "../ui/frame.tsx";
 import { Section } from "../ui/section.tsx";
@@ -31,30 +32,38 @@ interface ProcessFlowsProps {
  * a row of, the interval diagrams of its documents and the drawings of models/ (see group-drawings.tsx), in the order
  * the documents write them, each followed by the items of the specification noted below it and the links to the child
  * pages it leads to, grouped by the storage engine's parts. The scenarios of models/ are played in the same order. The
- * envelopes of the sequence diagrams open the page's byte tables.
+ * envelopes of the sequence diagrams open the page's byte tables, and the fields of a band drawn among the drawings the
+ * other bands drawn among them.
  */
 export function ProcessFlows({ groups, main, tables, links, navigate, held, heading }: ProcessFlowsProps) {
   const shared = { tables, links, navigate, held };
   const head = heading ?? texts.flows;
+  const [bands] = useState(() => new Map<string, HTMLElement>());
   return (
-    <Section className="flows" heading={head.heading} headingClassName="section-heading" hint={head.hint}>
-      {main ? (
-        <>
-          <Section className="flow-stage flow-stage-main" heading={main.heading} headingClassName="flow-stage-heading">
-            <Group group={main.group} {...shared} />
-          </Section>
-          {groups.length > 0 && (
-            <Section className="flow-stage" heading={main.restHeading} headingClassName="flow-stage-heading">
-              {groups.map((group) => (
-                <Group key={group.part ?? ""} group={group} {...shared} />
-              ))}
+    <PageBandsContext value={bands}>
+      <Section className="flows" heading={head.heading} headingClassName="section-heading" hint={head.hint}>
+        {main ? (
+          <>
+            <Section
+              className="flow-stage flow-stage-main"
+              heading={main.heading}
+              headingClassName="flow-stage-heading"
+            >
+              <Group group={main.group} {...shared} />
             </Section>
-          )}
-        </>
-      ) : (
-        groups.map((group) => <Group key={group.part ?? ""} group={group} {...shared} />)
-      )}
-    </Section>
+            {groups.length > 0 && (
+              <Section className="flow-stage" heading={main.restHeading} headingClassName="flow-stage-heading">
+                {groups.map((group) => (
+                  <Group key={group.part ?? ""} group={group} {...shared} />
+                ))}
+              </Section>
+            )}
+          </>
+        ) : (
+          groups.map((group) => <Group key={group.part ?? ""} group={group} {...shared} />)
+        )}
+      </Section>
+    </PageBandsContext>
   );
 }
 
@@ -94,7 +103,8 @@ function Group({ group, tables, links, navigate, held }: GroupProps) {
   );
 }
 
-function Notes({ notes, className }: { notes: PageNote[]; className?: string }) {
+/** The items of the specification noted below a drawing, each with the items nested in it. */
+export function Notes({ notes, className }: { notes: PageNote[]; className?: string }) {
   return (
     <ul className={className}>
       {notes.map((note) => (

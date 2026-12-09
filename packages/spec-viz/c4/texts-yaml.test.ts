@@ -450,6 +450,35 @@ describe("parseTexts", () => {
     expect(parseTexts(printTexts(expected), "test.yaml")).toEqual(expected);
   });
 
+  it("reads the drawings each section places in the order it draws them, keyed by the section", () => {
+    // GIVEN: input(string)
+    const yaml: string = [
+      "elements: {}",
+      "relations: {}",
+      "order:",
+      "  a.md#挿入:",
+      "    - a.md#挿入",
+      "    - m/c.md",
+    ].join("\n");
+
+    // GIVEN: output(PageTexts)
+    const expected: PageTexts = { elements: {}, relations: {}, order: { "a.md#挿入": ["a.md#挿入", "m/c.md"] } };
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual(expected);
+    expect(parseTexts(printTexts(expected), "test.yaml")).toEqual(expected);
+  });
+
+  it("throws when order is not a mapping or the drawings of a section are not a list", () => {
+    // WHEN
+    // THEN
+    expect(() => parseTexts("order: a", "test.yaml")).toThrow("test.yaml order: not a mapping");
+    expect(() => parseTexts("order:\n  a.md#挿入: b", "test.yaml")).toThrow("test.yaml order a.md#挿入: not a list");
+  });
+
   it("throws when the purpose is not a string, journey is not a list, mainFlow lacks a heading or has an unknown key", () => {
     // WHEN
     // THEN
