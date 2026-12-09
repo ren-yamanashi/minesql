@@ -8,7 +8,7 @@ from:
 
 ```ebnf
 sql_statement ::= END_OF_INPUT
-                | simple_statement ';' END_OF_INPUT?
+                | simple_statement ';' END_OF_INPUT
                 | simple_statement END_OF_INPUT
 simple_statement ::= alter_table_stmt | alter_user_stmt | analyze_table_stmt
                    | commit | create | create_index_stmt | create_table_stmt
