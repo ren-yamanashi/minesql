@@ -1,6 +1,6 @@
 # The page of the part B+Tree under the storage engine's page. The elements this file does not give are drawn with the
 # texts of texts/storage.yaml.
-purpose: テーブルの行とセカンダリインデックスのレコードを B+Tree のノード (1 ページ) に並べて持ち、行の読み書きはルートノードから降りて探したリーフノードの上で行う。多くの操作はリーフノードだけを変える楽観モードで終わり、ノードの分割やマージで構造を変えるときだけ悲観モードに切り替える
+purpose: インデックスはクラスタ化インデックスかセカンダリインデックスの 1 つの B+Tree で、B+Tree のノードは 1 ページを使い、行またはノードポインタの物理形式であるレコードを持つ。カーソルは 1 つの操作の間だけ存在するノード上のレコードの位置で、永続カーソルは mini-transaction をまたいで走査の位置を保つ
 elements:
   server.engine.bt.ix: 1 つの B+Tree で、クラスタ化インデックスとセカンダリインデックスの 2 種類がある
   server.engine.bt.nd: B+Tree の 1 ノードで、1 ページを使う
@@ -84,7 +84,11 @@ classes:
     elements:
       インデックス: server.engine.bt.ix
       ノード: server.engine.bt.nd
+      ページヘッダー: server.engine.bt.nd
       レコード: server.engine.bt.rc
+      クラスタ化インデックスのレコード: server.engine.bt.rc
+      セカンダリインデックスのレコード: server.engine.bt.rc
+      ノードポインタ: server.engine.bt.rc
       カーソル: server.engine.bt.cu
       永続カーソル: server.engine.bt.pc
     described: {}
@@ -469,8 +473,8 @@ coverage:
         - storage/btree/two-rows.md
         - storage/btree/old-version.md
         - storage/btree/old-version-example.md
-      # The page of byte layouts shows the notes below its drawings, and in two columns the row ID and the NULL bitmap
-      # beside the items of MineSQL.
+      # The page of byte layouts shows the notes below its drawings, and in two columns the row ID, the NULL bitmap and
+      # the off-page storage beside the items of MineSQL.
       read:
         - レコードヘッダーの情報ビットは
         - そのレベルの左端の先頭レコードの印
@@ -478,6 +482,7 @@ coverage:
         - 最大長が 255 バイトを超えるカラムで
         - NULL を許すカラムの数から
         - 主キーがなければ
+        - レコードが上限を超えるときは
         - レコードの起点は
         - ページディレクトリ、次のレコードへのオフセット、最後の挿入位置は
         - 起点の前には

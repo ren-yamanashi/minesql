@@ -68,6 +68,7 @@ compare:
       - left:
           - item: NULL を許すカラムの数から
           - item: 主キーがなければ
+          - item: レコードが上限を超えるときは
         right:
           - item: 行 ID の欄を持たない
           - item: NULL ビットマップは常に 0 バイト

@@ -1,13 +1,23 @@
 purpose: クライアントが接続の終了を送ると、サーバーはそれに対応するレスポンスを返した後 TCP 接続を切る。接続を維持したままセッションだけを閉じ、再認証して同じ接続を使い回すこともできる
 sequences:
   protocol/session-close.md: セッションだけを閉じて認証し直す
+tables:
+  セッションと接続の終了・リセット:
+    - 001_protocol/reference/message_spec.md#セッションと接続の終了・リセット
 notes:
   protocol/session-close.md:
     - クライアントが接続の終了を送ると
     - 接続を維持したまま
     - セッションを閉じた後の接続は
-prose:
-  - 001_protocol/reference/message_spec.md#セッションと接続の終了・リセット
+  001_protocol/reference/message_spec.md#セッションと接続の終了・リセット:
+    - "`Session.Reset` はセッションの状態を"
+    - "`keep_open = true` なら"
+    - "`keep_open = false` (既定) なら"
+    - "`Session.Close` は現在のセッションを"
+    - 再認証待ちの接続が受け付けるのは
+    - "`Connection.Close` は接続そのものを"
+    - サーバーはセッションの状態を捨て
+    - 3 つのメッセージは、何を残すかで
 coverage:
   sections:
     001_protocol/communication_flow.md#5. 終了:
@@ -16,3 +26,7 @@ coverage:
     001_protocol/reference/message_spec.md#セッションと接続の終了・リセット:
       drawn:
         - 001_protocol/reference/message_spec.md#セッションと接続の終了・リセット
+      later:
+        - "参照:"
+        - mysqlx_session.proto
+        - mysqlx_connection.proto
