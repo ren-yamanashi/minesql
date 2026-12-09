@@ -3,6 +3,7 @@ from:
   - 011_storage/005_redo/redo_log.md#ログバッファ
   - 011_storage/005_redo/redo_log.md#LSN
   - 011_storage/005_redo/redo_log.md#MySQL の設計の要点
+  - 011_storage/005_redo/redo_log.md#構成要素
 at: 複数の mini-transaction は、予約した領域へ並行して
 ---
 
