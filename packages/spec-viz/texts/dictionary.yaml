@@ -74,6 +74,13 @@ notes:
     - そのため作った定義をいったんオブジェクトキャッシュに置き
   006_dictionary/data_dictionary.md#定義の変更 (DDL):
     - DDL はユーザーのトランザクションに含められず
+order:
+  006_dictionary/data_dictionary.md#処理の流れ:
+    - 006_dictionary/data_dictionary.md#定義の参照
+    - 006_dictionary/data_dictionary.md#定義の変更 (DDL)
+    - dictionary/fk-children.md
+    - dictionary/ddl-failure.md
+    - 006_dictionary/data_dictionary.md#起動時の初期化
 children:
   tables:
     sections:

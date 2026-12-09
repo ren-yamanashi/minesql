@@ -8,6 +8,10 @@ classes:
     described: {}
 compare:
   003_dispatcher/command_dispatcher.md#Expect ブロック: {}
+order:
+  003_dispatcher/command_dispatcher.md#Expect ブロック:
+    - 003_dispatcher/command_dispatcher.md#Expect ブロック
+    - dispatcher/expect-stack.md
 scenarios:
   dispatcher/expect-stack.md: Expect ブロックの入れ子
 sequences:
