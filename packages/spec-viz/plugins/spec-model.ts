@@ -8,7 +8,7 @@ import { mergedViews, withElementViews, withMergedViews } from "../c4/element-vi
 import { c4Model } from "../c4/generate.ts";
 import { withJourneys } from "../c4/journey.ts";
 import { withLifts } from "../c4/lifts.ts";
-import { withOpenedBy } from "../c4/opened-by.ts";
+import { elementOpeners, withOpenedBy } from "../c4/opened-by.ts";
 import { withFadedPartners } from "../c4/part-views.ts";
 import { orientViews } from "../c4/orient.ts";
 import { applyTexts, type PageTexts } from "../c4/texts.ts";
@@ -30,13 +30,14 @@ import { withStages } from "../site/stages.ts";
 import { withSupport } from "../site/support.ts";
 import { hiddenTexts, ownTexts, supportedParts } from "../site/support-coverage.ts";
 import { withoutHidden } from "../site/support-hiding.ts";
-import { drawingTakers, emptyTablesErrors, takenDrawings, takenErrors, withTakenDrawings } from "./child-drawings.ts";
+import { drawingTakers, emptyTablesErrors, takenDrawings, withTakenDrawings } from "./child-drawings.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
 import { documentPages } from "./page-claims.ts";
 import { unownedCoverage } from "./page-coverage.ts";
 import { moduleDocumentPaths, pageScopes, scopedTables, withoutParts } from "./page-scopes.ts";
 import { relationModules, relationSlugs, withRelations } from "./relation-pages.ts";
 import { sectionIndex } from "./section-index.ts";
+import { takenErrors } from "./taken-errors.ts";
 import { readTexts, textsDir } from "./texts-files.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -87,10 +88,8 @@ export async function writeModel(): Promise<SitePage[]> {
   const merged = withFadedPartners(lifted);
   const texted = applyTexts(withChildViews(withJourneys(merged, journeys), children), texts, viewless);
   const topView = (page: string) => children.find((child) => child.id === page)?.view ?? page;
-  const openers = children.flatMap(({ id, parent, element }) =>
-    element === undefined ? [] : [{ view: topView(parent), element, page: id }],
-  );
-  const generated = withOpenedBy(withElementViews(texted, children), byPage(texts, "openedBy"), topView, openers);
+  const viewed = withElementViews(texted, children);
+  const generated = withOpenedBy(viewed, byPage(texts, "openedBy"), topView, elementOpeners(viewed, children));
   const models = await readModelDiagrams(modelsDir, [...spec.modules, ...across], relationSlugs());
   const sections = specSections(specRoot);
   const takers = drawingTakers(children, texts);

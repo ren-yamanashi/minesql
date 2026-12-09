@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { withOpenedBy } from "./opened-by.ts";
+import { elementOpeners, withOpenedBy } from "./opened-by.ts";
 import type { C4Model } from "./types.ts";
 
 const model: C4Model = {
@@ -36,6 +36,34 @@ const model: C4Model = {
 };
 const views: Record<string, string> = { "parser/sql-command": "parser_cmd" };
 const viewOf = (page: string) => views[page];
+const elementPages = [
+  { id: "session/cmd", element: "ext_cmd", view: "session_cmd" },
+  { id: "session/core", element: "server.session", view: "session_core" },
+];
+const withElements: C4Model = {
+  ...model,
+  views: [
+    ...model.views,
+    {
+      id: "session_cmd",
+      of: "ext_cmd",
+      page: "session/cmd",
+      title: "コマンド",
+      direction: "TB",
+      tag: "v_session_cmd",
+      include: [{ fqn: "ext_cmd" }],
+    },
+    {
+      id: "session_core",
+      of: "server.session",
+      page: "session/core",
+      title: "内部セッション",
+      direction: "TB",
+      tag: "v_session_core",
+      include: [{ fqn: "server.session" }, { fqn: "ext_cmd" }],
+    },
+  ],
+};
 
 describe("withOpenedBy", () => {
   it("makes the box a page names open the view at the page's top, leaving the other boxes as they are", () => {
@@ -131,5 +159,51 @@ describe("withOpenedBy", () => {
         "parser/sql-command openedBy session: ext_cmd opens session/cmd",
       ].join("\n"),
     );
+  });
+
+  it("throws when a page names the box of an element on a diagram other than the one of the page above, whose page the box opens by itself", () => {
+    // GIVEN
+    const openers = elementOpeners(withElements, elementPages);
+
+    // WHEN
+    const run = () =>
+      withOpenedBy(withElements, { "parser/sql-command": { session_core: "ext_cmd" } }, viewOf, openers);
+
+    // THEN
+    expect(run).toThrow(
+      [
+        "the texts do not match the specification:",
+        "parser/sql-command openedBy session_core: ext_cmd opens session/cmd",
+      ].join("\n"),
+    );
+  });
+
+  it("makes the box of an element open the element's page when that page names it", () => {
+    // GIVEN
+    const openers = elementOpeners(withElements, elementPages);
+    const ownView = (page: string) => (page === "session/cmd" ? "session_cmd" : undefined);
+
+    // WHEN
+    const result = withOpenedBy(withElements, { "session/cmd": { session_core: "ext_cmd" } }, ownView, openers);
+
+    // THEN
+    expect(result.views[5]?.include).toEqual([
+      { fqn: "server.session" },
+      { fqn: "ext_cmd", navigateTo: "session_cmd" },
+    ]);
+  });
+});
+
+describe("elementOpeners", () => {
+  it("lists the box of the element of each page on every diagram that draws the element but the page's own", () => {
+    // WHEN
+    const result = elementOpeners(withElements, [...elementPages, { id: "parser/sql-command", view: "parser_cmd" }]);
+
+    // THEN
+    expect(result).toEqual([
+      { view: "session", element: "ext_cmd", page: "session/cmd" },
+      { view: "session_core", element: "ext_cmd", page: "session/cmd" },
+      { view: "session", element: "server.session", page: "session/core" },
+    ]);
   });
 });

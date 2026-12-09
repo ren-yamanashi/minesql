@@ -1,5 +1,4 @@
 import type { PageTexts } from "../c4/texts.ts";
-import { mainFlowIds } from "../c4/texts-yaml-views.ts";
 import { unshownDocuments } from "../extract/coverage-sections.ts";
 import type { ModelDiagram } from "../extract/models.ts";
 import { withSubsections } from "../extract/section-lines.ts";
@@ -28,7 +27,7 @@ export interface TakenDrawing {
 }
 
 /** The keys of the texts that name a drawing by its id: a diagram, a table or a section of the specification, or a model. */
-const drawingKeys = [
+export const drawingKeys = [
   "flows",
   "sequences",
   "states",
@@ -54,11 +53,17 @@ const drawingKeys = [
 const kinds: readonly string[] = [...drawingKeys, "prose", "tables"];
 
 /** An id of `drawings` without the kind written after it (`<section id> formulas`), and the kind. */
-function withoutKind(id: string): { id: string; kind?: string } {
+export function withoutKind(id: string): { id: string; kind?: string } {
   const at = id.lastIndexOf(" ");
   const kind = id.slice(at + 1);
   return at !== -1 && kinds.includes(kind) ? { id: id.slice(0, at), kind } : { id };
 }
+
+/**
+ * The sections the drawing of the specification an id names may be in: the section of the id read as `<section id>`,
+ * `<section id> 2` or `<section id> table`.
+ */
+export const idSections = (id: string): string[] => [id, id.replace(/ \d+$/, ""), id.replace(/ table( \d+)?$/, "")];
 
 /**
  * The pages that take drawings of other pages (see DrawingTaker): the child pages, and the pages whose own texts name
@@ -106,8 +111,7 @@ export function takenDrawings(
     if (unshownDocuments.has(document)) return { error: `${document} is a document the site does not show` };
     if (index.hasTable(drawing)) return { error: `${id} is a byte table, which tables moves with its section` };
     const headings = index.headings(document).map((heading) => heading.id);
-    const ids = [drawing, drawing.replace(/ \d+$/, ""), drawing.replace(/ table( \d+)?$/, "")];
-    const found = ids.find((one) => headings.includes(one));
+    const found = idSections(drawing).find((one) => headings.includes(one));
     return found === undefined
       ? { error: `${id} is neither a model of models/ nor a drawing of the specification` }
       : { section: found, from: [found] };
@@ -134,64 +138,6 @@ export function sourceOf(scopes: PageScope[], { id, section, place }: TakenDrawi
   const { id: bare, kind = "flows" } = withoutKind(id);
   const diagram = ["flows", "sequences", "states"].includes(kind);
   return scopes.find((one) => (place ? one.drawsModel(place) : diagram ? one.draws(bare, section) : one.owns(section)));
-}
-
-/**
- * The mismatches of the drawings the pages take (see takenDrawings), against the scopes of the pages before any takes
- * a drawing (`scopes`, see sourceOf): a page that draws no drawings of other pages (one without a scope), a drawing no
- * page draws of its own or the page itself draws, one the page's texts do not name (a drawing of the specification is
- * drawn with its texts; a class diagram of a relation, keyed with its relation in `relationClasses`, with the
- * relation's texts and only on the pages of that relation), one two pages take (both with one kind, or one of them
- * with none), one the texts of the page that draws it still name, one a part of a relation's texts draws (but such a
- * class diagram on a page of its relation), and a section as written (`prose`), which would be shown by two pages.
- */
-export function takenErrors(
-  taken: Map<string, TakenDrawing[]>,
-  scopes: PageScope[],
-  texts: Record<string, PageTexts>,
-  relationClasses: ReadonlyMap<string, string> = new Map(),
-): string[] {
-  const seen = new Map<string, [string, string | undefined][]>();
-  return [...taken].flatMap(([page, drawings]) => {
-    const scope = scopes.find((one) => one.id === page);
-    if (!scope) return [`${page} drawings: the page draws no drawings of other pages`];
-    const own = textsDrawings(texts[page]);
-    return drawings.flatMap((drawing) => {
-      const { id, place } = drawing;
-      const { id: bare, kind } = withoutKind(id);
-      const twice = (seen.get(bare) ?? []).some(([by, other]) => other === kind || (by !== page && !(other && kind)));
-      seen.set(bare, [...(seen.get(bare) ?? []), [page, kind]]);
-      const source = sourceOf(scopes, drawing);
-      const ownClass = relationClasses.get(id) === scope.module.slug;
-      const named = place || own.has(id) || ownClass;
-      // A section as written is the section itself, which the page that shows it goes on showing.
-      const prose = (kind ?? "prose") === "prose" && (texts[page]?.prose ?? []).includes(bare);
-      return [
-        ...(source ? [] : [`${page} drawings: ${id} is not a drawing of any page`]),
-        ...(source?.id === page ? [`${page} drawings: ${id} is a drawing of the page itself`] : []),
-        ...(named ? [] : [`${page} drawings: the page's texts name no drawing ${id}`]),
-        ...(twice ? [`${page} drawings: ${id} is taken by another page`] : []),
-        ...(source && source.id !== page && textsDrawings(texts[source.id]).has(id)
-          ? [`${source.id}: the texts name ${id}, which ${page} draws`]
-          : []),
-        ...(source?.held?.has(bare) && !ownClass ? [`${page} drawings: ${id} is drawn by a part of a relation`] : []),
-        ...(source && source.id !== page && prose
-          ? [`${page} drawings: ${id} shows the section as written, which ${source.id} shows`]
-          : []),
-      ];
-    });
-  });
-}
-
-/** The ids of the drawings the texts name, each also with its kind after it (see withoutKind), and of the main flow. */
-function textsDrawings(texts: PageTexts | undefined): Set<string> {
-  const named: [string, string[]][] = [
-    ...drawingKeys.map((key): [string, string[]] => [key, Object.keys(texts?.[key] ?? {})]),
-    ["prose", texts?.prose ?? []],
-    ["tables", Object.values(texts?.tables ?? {}).flat()],
-  ];
-  const main = texts?.mainFlow ? mainFlowIds(texts.mainFlow) : [];
-  return new Set([...named.flatMap(([kind, ids]) => ids.flatMap((id) => [id, `${id} ${kind}`])), ...main]);
 }
 
 /**

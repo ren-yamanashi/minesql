@@ -1,12 +1,30 @@
 import type { C4Model } from "./types.ts";
 
 /**
+ * The boxes that open the pages of elements by themselves (`pages`, each with its element and the view at its top): the
+ * box of the element on every view of the model but the page's own, since LikeC4 opens the view scoped to an element
+ * from any view that draws the element.
+ */
+export function elementOpeners(
+  model: C4Model,
+  pages: { id: string; element?: string; view?: string }[],
+): { view: string; element: string; page: string }[] {
+  return pages.flatMap(({ id, element, view: own }) =>
+    element === undefined
+      ? []
+      : model.views
+          .filter((view) => view.id !== own && view.include.some((entry) => entry.fqn === element))
+          .map((view) => ({ view: view.id, element, page: id })),
+  );
+}
+
+/**
  * The model with the box of each element a page's texts name in `openedBy` (keyed by the page, then by the view, one
  * element or a list of them) opening the view at the top of that page (`viewOf` gives it, undefined for a page that
  * draws none): the element of that view navigates to it in place of the view it opens by itself. Throws, listing every
  * mismatch: a view the model does not have, an element the view does not draw, a page with no view at its top, a box
- * that opens a page by itself (`openers`: the element of the view that opens the page of that element), a box two pages
- * name, and an element a list names again.
+ * that opens another page by itself (`openers`, see elementOpeners), a box two pages name, and an element a list names
+ * again.
  */
 export function withOpenedBy(
   model: C4Model,
@@ -34,7 +52,9 @@ export function withOpenedBy(
           continue;
         }
         if (view?.include.every((entry) => entry.fqn !== element)) errors.push(`${where}: ${element} is not in it`);
-        const opened = openers.find((opener) => opener.view === viewId && opener.element === element)?.page;
+        const opened = openers.find(
+          (opener) => opener.view === viewId && opener.element === element && opener.page !== page,
+        )?.page;
         if (opened !== undefined) errors.push(`${where}: ${element} opens ${opened}`);
         if (own.has(element)) errors.push(`${where}: ${element} opens another page`);
         own.set(element, target);
