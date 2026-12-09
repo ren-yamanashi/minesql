@@ -1,0 +1,84 @@
+purpose: ノードは B+Tree の 1 ノードで、1 ページを使う。レコードは、ノードに置いた行またはノードポインタの物理形式
+layouts:
+  011_storage/004_btree/btree.md#1:
+    title: ページの配置
+    fields:
+      ファイルヘッダー: どのページにもある共通のヘッダー
+      ページヘッダー: 下の表の欄
+      infimum: レコードヘッダー 5 バイトと、`infimum` と 0x00 の 8 バイト
+      supremum: レコードヘッダー 5 バイトと、`supremum` の 8 バイト
+      レコードの領域: 確保した順にレコードを積む (空き領域の先頭の手前まで)
+      空き領域: レコードの領域とページディレクトリの間
+      ページディレクトリ: トレーラーの直前から先頭方向へ伸びる
+      トレーラー: どのページにもある共通のトレーラー
+    opens:
+      ファイルヘッダー: 011_storage/002_page/tablespace_page.md#6
+      トレーラー: 011_storage/002_page/tablespace_page.md#7
+  011_storage/004_btree/btree.md#2:
+    title: ページヘッダー
+    fields:
+      スロット数: ページディレクトリのスロット数
+      空き領域の先頭: 次にレコードを積む位置のオフセット
+      確保済みのレコード数: 下位 15 ビットに数 (infimum と supremum、削除済みを含む)、最上位ビットに 1 を置く
+      削除で空いたレコードのリストの先頭: リストの先頭のレコードのオフセット (なければ 0)
+      削除済みの合計バイト数: 削除で空いたレコードの大きさの合計
+      最後の挿入位置: 最後に挿入したレコードのオフセット (レコードを消すと 0 に戻す)
+      挿入の方向: 1 は左、2 は右、5 は方向なし
+      同じ方向の挿入数: 同じ方向に続いた挿入の数
+      レコード数: infimum と supremum を除いたレコードの数
+      最大のトランザクション ID: セカンダリインデックスのリーフノードだけが書く
+      レベル: リーフノードが 0
+      インデックス ID: このノードを持つインデックスの ID
+      リーフ用の segment ヘッダー: ルートノードだけが持つ
+      ブランチ用の segment ヘッダー: ルートノードだけが持つ
+undrawn:
+  011_storage/004_btree/btree.md#3: 列が「欄 / 位置 / 大きさ / 意味」で、大きさがビット単位のため
+flows:
+  storage/btree/record-list.md: "レコードのリストと次のレコードへのオフセット (2 行を挿入した例)"
+  storage/btree/length-bytes.md: 長さの配列の 1 つの長さのバイト数
+bands:
+  storage/btree/record-header.md: レコードヘッダーの 5 バイト (起点から先頭方向へ数える)
+  storage/btree/length-bits.md: 長さの配列の 2 バイトの長さ
+  storage/btree/int-values.md: 符号つきの INT の置き方
+  storage/btree/two-rows.md: 空のリーフノードに 2 行を主キーの順に挿入したとき
+choices:
+  # The table of the record header as the specification writes it, which the band of bits draws too: coverage counts
+  # a table only by a drawing of the table itself.
+  011_storage/004_btree/btree.md#レコード:
+    title: レコードヘッダーの 5 バイト
+    inputs:
+      - 欄
+    intro: レコードヘッダーの 5 バイトは次のとおり
+compare:
+  # The tables of the page layout and of the page header follow the items that introduce them.
+  011_storage/004_btree/btree.md#ノード:
+    rows:
+      - left:
+          - item: ページの配置は次のとおり
+          - table: 011_storage/004_btree/btree.md#ノード
+          - item: ページヘッダーの欄は次のとおり
+          - table: 011_storage/004_btree/btree.md#ノード 2
+          - item: ページディレクトリの n 番目
+        right: []
+  # The parts of a record's layout that MineSQL does not use, beside MySQL's.
+  011_storage/004_btree/btree.md#レコード:
+    rows:
+      - left:
+          - item: NULL を許すカラムの数から
+          - item: 主キーがなければ
+        right:
+          - item: 行 ID の欄を持たない
+          - item: NULL ビットマップは常に 0 バイト
+          - item: ページ外格納を持たず、長さの配列の
+          - item: 8.0.29 より前の INSTANT ADD の印は
+notes:
+  storage/btree/record-list.md:
+    - 書く値は
+    - 読むときは
+  storage/btree/length-bytes.md:
+    - utf8mb4 の `VARCHAR(n)` の最大長は
+  storage/btree/int-values.md:
+    - 反転したので
+    - "VARCHAR: 文字セットのバイト列をそのまま置き"
+    - "VARBINARY: VARCHAR と同じく"
+    - "`VARBINARY(n)` の最大長は"
