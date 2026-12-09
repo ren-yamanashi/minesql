@@ -16,7 +16,7 @@ flows:
   optimizer/join-buffer.md: 結合バッファを使う印
   optimizer/full-scan-review.md: 全件走査の段の見直し
   optimizer/condition-split.md: 条件を付ける段
-  executor/icp-push.md: "インデックスコンディションプッシュダウン: 渡す条件の作り方"
+  executor/icp-push.md: "インデックス条件プッシュダウン: 渡す条件の作り方"
   optimizer/order-by.md: ORDER BY と LIMIT
 notes:
   optimizer/join-buffer.md:
