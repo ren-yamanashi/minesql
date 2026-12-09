@@ -16,7 +16,17 @@ trees:
 bands:
   protocol/flags.md: flags のビット
   protocol/row-example.md: Row のペイロードの例
+tables:
+  SQL 実行 (Sql.StmtExecute):
+    - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
+  Notice:
+    - 001_protocol/reference/message_spec.md#Notice
 notes:
+  # The default scope is a rule of the exchange, which the page above shows as a part of the relation that carries no
+  # notes; so it is below the table of Notice.
+  001_protocol/reference/message_spec.md#Notice:
+    - "`scope` の既定は"
+    - "`SessionStateChanged.param` の主な値"
   protocol/reference/column-metadata.md:
     - "`compact_metadata` が指定された場合は"
     - MineSQL の値の型ごとに入れる値は
