@@ -1,7 +1,6 @@
 ---
 from:
   - 011_storage/005_redo/redo_log.md#トランザクションのコミット
-  - 011_storage/005_redo/redo_log.md#MySQL の設計の要点
 at: コミットするスレッドは、同期が済んだ LSN が自分の終了 LSN に届くまで
 ---
 

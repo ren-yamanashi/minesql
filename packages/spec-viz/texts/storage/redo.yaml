@@ -1,6 +1,6 @@
 # The page of the part redo ログ under the storage engine's page. The elements this file does not give are drawn with
 # the texts of texts/storage.yaml.
-purpose: ページの変更を、そのページをディスクへ書く前に LSN の順で redo ログに残し、クラッシュリカバリで redo ログからページを最新に戻せるようにする。トランザクションのコミットは、コミットの終了 LSN まで redo ログが同期されるのを待ってから完了を返し、チェックポイントより前の部分だけになった redo ログファイルは使い直される
+purpose: mini-transaction は、ページを変える 1 つの操作の単位で、ページ 1 つへの 1 つの操作の記録である redo ログレコードを溜めて、コミットでログバッファに書く。ログバッファの redo ログレコードは、背景スレッドが redo ログファイルへ書き、チェックポイントの LSN は、その LSN より前の変更がすべてディスクのページに書き込み済みであることを示す
 elements:
   server.engine.rd.mtr: ページを変える 1 つの操作の単位で、ロールバックの概念を持たない
   server.engine.rd.rec: ページ 1 つへの 1 つの操作の記録
@@ -26,65 +26,11 @@ relations:
 titles:
   server.engine.rd.lf: "redo ログファイル\n(ファイルヘッダー、\nログブロック)"
   server.engine.rd.cp: "チェック\nポイントの LSN"
-layouts:
-  011_storage/005_redo/redo_log.md#1:
-    title: 先頭
-    fields:
-      型: 型の値 (redo ログレコードが 1 つだけの mini-transaction では 0x80 を OR する)
-      テーブルスペース ID: 変えたページのテーブルスペース ID
-      ページ番号: 変えたページのページ番号
-  011_storage/005_redo/redo_log.md#2:
-    title: インデックスの情報
-    fields:
-      形式の版: "1"
-      フラグ: 0x01 は COMPACT 以降のレコード形式、0x02 は行バージョンあり、0x04 は 8.0.29 より前の INSTANT ADD のカラムあり
-      フィールドの数: インデックスのフィールドの数 (行バージョンがあれば、削除したカラムを含めた数)
-      INSTANT ADD の前のフィールドの数: 8.0.29 より前の INSTANT ADD で使う欄 (フラグの 0x04 が立つときだけ置く)
-      ユニークなフィールドの数: 下の規則で決まる数
-      フィールドごとの長さ: 下の規則で決まる値
-      行バージョンの情報: フラグの 0x02 が立つときだけ置く
-  011_storage/005_redo/redo_log.md#3:
-    title: システムカラムの値
-    fields:
-      トランザクション ID の位置: クラスタ化インデックスの中のトランザクション ID のフィールドの位置
-      ロールバックポインタ: 書くロールバックポインタ
-      トランザクション ID: 書くトランザクション ID
-  011_storage/005_redo/redo_log.md#4:
-    title: 挿入の中身
-    fields:
-      カーソルのレコードの位置: 挿入する位置の直前のレコード (短い挿入の形では置かない)
-      末尾の長さと印: 2 × 末尾の長さ に、下の 3 つの欄を置くなら 1 を足した値
-      情報ビット: 挿入したレコードの情報ビットと種類 (印が 1 のときだけ置く)
-      原点までの長さ: 挿入したレコードの可変部分とレコードヘッダーの長さ (印が 1 のときだけ置く)
-      一致した長さ: カーソルのレコードと一致した先頭のバイト数 (印が 1 のときだけ置く)
-      末尾: 挿入したレコードの、一致した長さより後ろのバイト
-  011_storage/005_redo/redo_log.md#5:
-    title: 更新の中身
-    fields:
-      情報ビット: 更新後のレコードの情報ビット
-      フィールドの数: 続くフィールドの数
-      フィールドの番号: インデックスの中のフィールドの位置 (フィールドごとに置く)
-      長さ: 新しい値の長さ (フィールドごとに置く)
-      値: 新しい値 (フィールドごとに置く)
-  011_storage/005_redo/redo_log.md#7:
-    title: ログブロック
-    fields:
-      ブロック番号: 1 + (ログブロックの先頭の LSN / 512 mod 2^30)
-      データの長さ: ヘッダーを含めて書いたバイト数 (満ちたログブロックは 512)
-      最初の mini-transaction の位置: このログブロックで最初に始まる mini-transaction の redo ログレコードの位置 (なければ 0)
-      エポック番号: 1 + (ログブロックの先頭の LSN / 512 / 2^30)
-      データ部: redo ログレコードのバイト
-      チェックサム: ログブロックの先頭から 508 バイトの CRC-32C
-undrawn:
-  011_storage/005_redo/redo_log.md#6: フラグ (48 から 4 バイト) の終わりの 52 と、次のチェックサムの始まりの 508 の間の欄が表にないため
 flows:
   011_storage/005_redo/redo_log.md#空きの確認とチェックポイント: 空きの確認とチェックポイント
-  storage/redo/field-length.md: インデックスの情報のフィールドごとの長さ
-  storage/redo/matched-length.md: 挿入の中身の一致した長さ
   storage/redo/checkpoint-candidate.md: チェックポイントの LSN の候補の決め方
   storage/redo/threads.md: 背景スレッドの受け持ち
   storage/redo/checkpoint-write.md: チェックポイントを書く条件
-  storage/redo/recovery-apply.md: クラッシュリカバリが読み始める位置と、適用する redo ログレコード
 sequences:
   011_storage/005_redo/redo_log.md#mini-transaction のコミット: mini-transaction のコミット
   storage/redo/commit-wait.md: コミットするスレッドの待ち方
@@ -157,28 +103,10 @@ classes:
     described: {}
 bands:
   storage/redo/mtr-records.md: mini-transaction の redo ログレコードの並び
-  storage/redo/compressed-int.md: 可変長の整数 (32 ビット) の詰め方
-  storage/redo/int64-forms.md: 64 ビットの値の 2 つの形
-  storage/redo/record-index-row-versions.md: 行バージョンの情報
-  storage/redo/record-header.md: 先頭
-  storage/redo/record-index-info.md: インデックスの情報
-  storage/redo/record-system-columns.md: システムカラムの値
-  storage/redo/record-insert.md: 挿入の中身
-  storage/redo/record-update.md: 更新の中身
-  storage/redo/file-header.md: ファイルヘッダーの 4 ブロック
-  storage/redo/checkpoint-field.md: チェックポイントの欄
-  storage/redo/log-block.md: ログブロック
 matrices:
   storage/redo/log-modes.md:
     title: ログのモードと使う場面
-    groups:
-      MySQL と MineSQL:
-        - 既定
-        - クラッシュリカバリでの適用
-        - 末尾のレコードのコピー
-        - インデックスの一括ロード
-      MySQL だけ:
-        - 一時テーブルスペース
+    groups: {}
     values:
       使う: "yes"
       使わない: "no"
@@ -189,66 +117,7 @@ trees:
     title: 型の種類と、DYNAMIC のテーブルで書く型
 ranges:
   storage/redo/delete-ranges.md: 先頭からの削除と末尾の削除が消すレコード
-  storage/redo/lsn-blocks.md: LSN とログブロック (600 バイトの mini-transaction の例)
   storage/redo/capacity-bounds.md: redo ログの容量の境 (容量 100 MiB の例)
-# The tables the bands draw too are also laid out as the specification writes them: coverage counts a table only by a
-# drawing of the table itself.
-choices:
-  011_storage/005_redo/redo_log.md#redo ログレコード:
-    title: 値の範囲ごとのバイト数と上位ビット
-    inputs:
-      - 値の範囲
-    intro: 可変長の整数 (32 ビット) は
-  011_storage/005_redo/redo_log.md#redo ログレコード 2:
-    title: 先頭の欄
-    inputs:
-      - 欄
-    intro: 先頭の欄は次のとおり
-  011_storage/005_redo/redo_log.md#redo ログレコード 4:
-    title: インデックスの情報の欄
-    inputs:
-      - 欄
-    intro: インデックスの情報は次のとおり
-  011_storage/005_redo/redo_log.md#redo ログレコード 5:
-    title: システムカラムの値の欄
-    inputs:
-      - 欄
-    intro: システムカラムの値は次のとおり
-  011_storage/005_redo/redo_log.md#redo ログレコード 6:
-    title: 挿入の中身の欄
-    inputs:
-      - 欄
-    intro: 挿入の中身は次のとおり
-  011_storage/005_redo/redo_log.md#redo ログレコード 7:
-    title: 更新の中身の欄
-    inputs:
-      - 欄
-    intro: 更新の中身は次のとおり
-  011_storage/005_redo/redo_log.md#redo ログファイル 3:
-    title: ログブロックの欄
-    inputs:
-      - 欄
-    intro: ログブロックの欄は次のとおり
-  011_storage/005_redo/redo_log.md#redo ログレコード 3:
-    title: 型の値と、先頭の後ろに続く中身
-    inputs:
-      - 型
-    intro: DYNAMIC のテーブルで書く型の値と
-  011_storage/005_redo/redo_log.md#redo ログレコード 8:
-    title: 動的メタデータの記録
-    inputs:
-      - 種類
-    intro: 動的メタデータの記録は
-  011_storage/005_redo/redo_log.md#redo ログファイル:
-    title: ファイルヘッダーのブロック 0 の欄
-    inputs:
-      - 欄
-    intro: ファイルヘッダーのブロック 0 の欄は
-  011_storage/005_redo/redo_log.md#redo ログファイル 2:
-    title: フラグのビット
-    inputs:
-      - ビット
-    intro: フラグのビットは
 # The items are named one by one (`rows`): the notes of the waiting of the committing thread show the second MineSQL
 # item of the transaction's commit, whose words would leave out every item titled so from the columns.
 compare:
@@ -258,6 +127,7 @@ compare:
           - item: ログバッファの大きさの既定は
         right:
           - item: ログバッファの大きさは、サーバーの設定ファイルの値で持つ
+  # The parts of the file's bytes are on the page of byte layouts.
   011_storage/005_redo/redo_log.md#redo ログファイル:
     rows:
       - left:
@@ -269,13 +139,10 @@ compare:
           - item: 書き込みのスレッドは、ブロックの途中までを書くとき
           - item: ファイルの名前は
           - item: 1 本の大きさは、容量の 1/32 をページサイズの倍数に
-          - item: チェックサムを計算しない設定では
         right:
           - item: 容量はサーバーの設定ファイルの値で持ち
-          - item: ファイルヘッダーの暗号化の情報のブロックは
           - item: 書き込みを埋める区切りの大きさは
           - item: ログブロックのチェックサムを計算するかは
-          - item: ファイルヘッダーのフラグの 0x1 と 0x2 は
   011_storage/005_redo/redo_log.md#背景スレッド:
     rows:
       - left:
@@ -302,8 +169,6 @@ notes:
     - ページを書くときに、この LSN が
     - undo ログとデータページを変える操作は
     - undo ログの redo ログレコードが
-    - ページを書く前に、そのページの最新の変更までの
-    - ディスク上のページが redo ログより先に進まないので
   # The item of the section of the checkpoint LSN comes first: it is one level deep in its section, and after an item
   # of a level above it, it would be shown under that item.
   011_storage/005_redo/redo_log.md#空きの確認とチェックポイント:
@@ -317,86 +182,25 @@ notes:
     - 要求する LSN には
     - チェックポイントが次のファイルへ進むと
   storage/redo/record-kinds.md:
-    - 変わった部分だけを操作の型ごとに書くので
+    - トランザクション ID は先頭に持たない
     - レコードの挿入は、挿入の型の redo ログレコード 1 つで表す
-    - redo ログの仕組みは InnoDB 8.4 の既定の構成と同じにし
-    - 持たない部品 (暗号化、アーカイブ
-    - redo ログの暗号化とアーカイブ
-    - redo ログを止めるステートメント
     - 未完了のトランザクションの判定
     - redo ログには、コミットとロールバックの記録を書かない
-  011_storage/005_redo/redo_log.md#redo ログレコード 3:
-    - ページ内の位置とレコードの位置は
-    - レコードの位置は、レコードヘッダーの直後を指す
-    - パスは末尾に 0 のバイトを付けて書き
-    - undo ログレコードの挿入を適用すると
-    - 書くのは、次のレコードの位置 (2)
-    - undo ページの末尾の消去を適用すると
+  # What the other types of the operations for splits and merges do when applied, after the two deletions.
+  storage/redo/delete-ranges.md:
     - undo ページの初期化と undo ログヘッダーの作成・再利用の手順は
-    - クラスタ化インデックスの削除マークでは
-    - フラグのビット 0x04 が立っていなければ
     - 末尾のレコードのコピーは
     - 続く長さは
     - 再編成は
-  011_storage/005_redo/redo_log.md#redo ログレコード 8:
-    - 破損したインデックスがなければ
-  storage/redo/compressed-int.md:
-    - バイトはビッグエンディアンで並べる
-  # The items nested in the items above the bands of the byte tables (see each model's `above`).
-  storage/redo/record-header.md:
-    - 区切りの型と詰め物の型は
-    - 動的メタデータの型の先頭は
-    - テーブル ID と版は 64 ビットの値で
-    - ファイルの操作の型は
-  storage/redo/record-index-info.md:
-    - ユニークなフィールドの数は
-    - セカンダリインデックスでは、そのインデックスのフィールドの数
-  storage/redo/record-system-columns.md:
-    - セカンダリインデックスのその場での更新では
-  storage/redo/log-block.md:
-    - 割り算は小数を切り捨てる
-    - ブロック番号の最上位ビット
-    - "数値の例: 先頭の LSN が 8192"
-    - ブロック番号 = 1 + 16 = 17
-  storage/redo/matched-length.md:
-    - 末尾の長さ = 挿入したレコードの長さ
-    - 情報ビット、可変部分の長さ、レコードの長さ、行バージョンのどれかが違えば
-    - 短い挿入の形では
-  storage/redo/lsn-blocks.md:
+  # The items of LSN that the log buffer holds: what a mini-transaction reserves.
+  storage/redo/log-buffer.md:
     - mini-transaction は、データのバイト数で
     - データのバイト数は、ログブロックのヘッダーとトレーラーを数えない
-    - redo ログの先頭からのデータのバイト数 d を
-    - LSN = floor(d / 496)
-    - "496: ログブロックのデータ部の大きさ"
-    - "512: ログブロックの大きさ"
-    - "12: ログブロックのヘッダーの大きさ"
-    - 直した LSN は
-    - データディレクトリを作ったときの最初の LSN は 8204
-    - "数値の例: 最初の LSN から"
-    - "仮定: 開始 LSN は 8204 で"
-    - "計算: 終わりのデータのバイト数"
-    - "計算: 終了 LSN"
-    - = 17 × 512
-    - LSN を受け持つファイルの中の位置は
-    - 位置 = 2048
-    - "2048: ファイルヘッダーの大きさ"
-    - "数値の例: 最初のファイル"
-  storage/redo/log-buffer.md:
-    - 複数の mini-transaction がログバッファへ並行して写す
-    - フラッシュリストへの追加の順序も
-    - mini-transaction は、ログバッファへの書き込みで順番を待たない
-  storage/redo/checkpoint-candidate.md:
     - フラッシュリストへの追加の順序は、2 MiB の幅
     - チェックポイントの LSN は、この幅の分だけ手前に取る
-  storage/redo/checkpoint-fields.md:
-    - チェックポイントの欄を 2 つ持って交互に書く
-    - 書き込みが途中で止まっても
-  storage/redo/threads.md:
-    - ファイルを使い直すので
+    - mini-transaction は、ログバッファへの書き込みで順番を待たない
   storage/redo/commit-wait.md:
     - 他のトランザクションの分とまとめて
-    - 書き込みと同期を背景スレッドに分け
-    - 複数のコミットを 1 回の同期で済ませられる
     - 書き込みだけを待つ場面
     - 書き込みの待ちは、スピンの回数と眠る時間に
     - スピンの上限回数は、CPU の使用率で決める
@@ -477,18 +281,51 @@ notes:
     - 4644352 は
     - "計算: 空きの確認の余白"
     - "計算: 空きの確認の容量"
-  storage/redo/recovery-apply.md:
-    - 適用の手順は
 notesFrom:
-  011_storage/005_redo/redo_log.md#mini-transaction のコミット:
-    - 011_storage/005_redo/redo_log.md#MySQL の設計の要点
   011_storage/005_redo/redo_log.md#空きの確認とチェックポイント:
     - 011_storage/005_redo/redo_log.md#mini-transaction
     - 011_storage/005_redo/redo_log.md#チェックポイントの LSN
+order:
+  011_storage/005_redo/redo_log.md#redo ログレコード:
+    - storage/redo/record-kinds.md
+    - storage/redo/delete-ranges.md
+  # The two columns after the drawings of the section, as in the other sections.
+  011_storage/005_redo/redo_log.md#ログバッファ:
+    - storage/redo/log-buffer.md
+    - 011_storage/005_redo/redo_log.md#ログバッファ
+  # The flowchart of the section first, then the bounds it uses and when the checkpoint is written.
+  011_storage/005_redo/redo_log.md#空きの確認とチェックポイント:
+    - 011_storage/005_redo/redo_log.md#空きの確認とチェックポイント flows
+    - storage/redo/capacity-bounds.md
+    - storage/redo/checkpoint-write.md
+    - 011_storage/005_redo/redo_log.md#空きの確認とチェックポイント compare
 children:
-  reference/redo-log-spec:
-    document: reference/redo_log_spec.md
-    title: redo ログの詳細仕様
+  layouts:
+    tables:
+      - 011_storage/005_redo/redo_log.md#redo ログレコード
+      - 011_storage/005_redo/redo_log.md#redo ログファイル
+    drawings:
+      - 011_storage/005_redo/redo_log.md#redo ログレコード choices
+      - 011_storage/005_redo/redo_log.md#redo ログレコード 2 choices
+      - 011_storage/005_redo/redo_log.md#redo ログレコード 3 choices
+      - 011_storage/005_redo/redo_log.md#redo ログレコード 4 choices
+      - 011_storage/005_redo/redo_log.md#redo ログレコード 5 choices
+      - 011_storage/005_redo/redo_log.md#redo ログレコード 6 choices
+      - 011_storage/005_redo/redo_log.md#redo ログレコード 7 choices
+      - 011_storage/005_redo/redo_log.md#redo ログレコード 8 choices
+      - 011_storage/005_redo/redo_log.md#redo ログファイル choices
+      - 011_storage/005_redo/redo_log.md#redo ログファイル 2 choices
+      - 011_storage/005_redo/redo_log.md#redo ログファイル 3 choices
+      - storage/redo/compressed-int.md
+      - storage/redo/int64-forms.md
+      - storage/redo/record-index-row-versions.md
+      - storage/redo/field-length.md
+      - storage/redo/matched-length.md
+      - storage/redo/lsn-blocks.md
+      - storage/redo/file-header.md
+      - storage/redo/checkpoint-field.md
+    title: redo ログのバイトの並び
+    after: storage/redo/delete-ranges.md
 coverage:
   finished:
     - 011_storage/005_redo/redo_log.md
@@ -521,6 +358,10 @@ coverage:
       # The diagram of the parts draws the crash recovery outside the part, reading from the checkpoint LSN.
       read:
         - redo ログレコードをページに適用する手順
+      # What the part does not have, which the rows of the table of support tell.
+      support:
+        - "redo ログの暗号化とアーカイブ:"
+        - "redo ログを止めるステートメント"
     011_storage/005_redo/redo_log.md#構成要素:
       drawn:
         - storage_7
@@ -554,7 +395,6 @@ coverage:
         - ラッチの解放は
         - redo ログレコードが 1 つなら
         - 2 つ以上なら、並びの終わりに
-        - 印のビットは 0x80 で
         - ログのモードは次の 4 つ
         - すべて記録する形 (既定)
         - 記録しない形
@@ -587,9 +427,11 @@ coverage:
         - storage/redo/record-update.md
         - storage/redo/matched-length.md
       # The tree shows the kinds of the types, the bands the forms of the numbers and of the row versions, the drawing
-      # of ranges what the two deletions remove, and the flowcharts the length of a field and the matched length.
+      # of ranges what the two deletions remove, and the flowcharts the length of a field and the matched length. The
+      # page of byte layouts shows the items above its bands and tables and the notes below them.
       read:
         - MySQL での仕様
+        - 先頭は型 (1 バイト)
         - 型ごとに中身の形式が決まり
         - 型は次の種類に分かれる
         - "ページ内の書き込み:"
@@ -601,7 +443,8 @@ coverage:
         - 区切りと、今のファイルを早く埋めて
         - "動的メタデータ:"
         - インデックスの一括ロードの印 (
-        - 8.0.27 以前の形のインデックスページの操作
+        - 可変長の整数 (32 ビット) は
+        - バイトはビッグエンディアンで並べる
         - "数値の例: 300 (0x12C)"
         - "数値の例: 0xFFFFFFF0"
         - 下位 10 ビットの 0x3F0
@@ -609,8 +452,25 @@ coverage:
         - "上位を可変長:"
         - "0xFF で区切る: 上位 32 ビットが 0 なら"
         - "0xFF で区切る: 上位 32 ビットが 0 でなければ"
+        - 先頭の欄は次のとおり
+        - 区切りの型と詰め物の型は
+        - 動的メタデータの型の先頭は
+        - テーブル ID と版は 64 ビットの値で
+        - ファイルの操作の型は
+        - DYNAMIC のテーブルで書く型の値と
+        - ページ内の位置とレコードの位置は
+        - レコードの位置は、レコードヘッダーの直後を指す
+        - パスは末尾に 0 のバイトを付けて書き
+        - undo ログレコードの挿入を適用すると
+        - 書くのは、次のレコードの位置 (2)
+        - undo ページの末尾の消去を適用すると
+        - クラスタ化インデックスの削除マークでは
+        - フラグのビット 0x04 が立っていなければ
         - 末尾の削除は
         - 先頭からの削除は
+        - インデックスの情報は次のとおり
+        - ユニークなフィールドの数は
+        - セカンダリインデックスでは、そのインデックスのフィールドの数
         - フィールドごとの長さは
         - 可変長のフィールドは
         - NOT NULL のフィールドは
@@ -619,21 +479,45 @@ coverage:
         - フィールドごとに、論理的な位置
         - 物理的な位置は
         - 追加したカラムなら追加した行バージョン
+        - システムカラムの値は次のとおり
+        - セカンダリインデックスのその場での更新では
+        - 挿入の中身は次のとおり
         - ストレージエンジンは、挿入したレコードと
         - 比べるのは
         - レコードヘッダーの中で違うバイトに当たったら
         - それ以外で違うバイトに当たったら
+        - 末尾の長さ = 挿入したレコードの長さ
+        - 情報ビット、可変部分の長さ、レコードの長さ、行バージョンのどれかが違えば
+        - 短い挿入の形では
+        - 更新の中身は次のとおり
+        - 動的メタデータの記録は
+        - 破損したインデックスがなければ
         - MineSQL 特有の仕様
-      # What MineSQL does not have, which the table of support tells (the pale node of the tree draws it too).
+      # What MineSQL does not have, which the table of support tells.
       support:
+        - 8.0.27 以前の形のインデックスページの操作
         - 8.0.27 以前の形、圧縮ページ、空間インデックス
     011_storage/005_redo/redo_log.md#LSN:
       models:
         - storage/redo/lsn-blocks.md
-      # The brackets of the ranges show the range of the first file and how the example is split into two blocks.
+        - storage/redo/log-buffer.md
+      # The page of byte layouts shows the formula and the example below the drawing of ranges, whose brackets show the
+      # range of the first file and how the example is split into two blocks.
       read:
         - MySQL での仕様
+        - redo ログの先頭からのデータのバイト数 d を
+        - LSN = floor(d / 496)
+        - "496: ログブロックのデータ部の大きさ"
+        - "512: ログブロックの大きさ"
+        - "12: ログブロックのヘッダーの大きさ"
+        - 直した LSN は
+        - データディレクトリを作ったときの最初の LSN は 8204
         - 最初のファイルが受け持つ範囲は
+        - "数値の例: 最初の LSN から"
+        - "仮定: 開始 LSN は 8204 で"
+        - "計算: 終わりのデータのバイト数"
+        - "計算: 終了 LSN"
+        - = 17 × 512
         - 600 バイトのうち
         - 残りの 104 バイトは
     011_storage/005_redo/redo_log.md#ログバッファ:
@@ -660,7 +544,9 @@ coverage:
         - storage/redo/log-block.md
         - storage/redo/lsn-blocks.md
       # The bands show the blocks of the file header, the checkpoint field and the fields of the log block, and the
-      # drawing of LSN the parts of the log block. The two columns are headed by the titles of their items.
+      # drawing of LSN the parts of the log block. The two columns are headed by the titles of their items. The page of
+      # byte layouts shows the items above its tables, the notes below its drawings and, in two columns, the parts of
+      # the file header MineSQL does not use.
       read:
         - MySQL での仕様
         - MineSQL 特有の仕様
@@ -671,9 +557,24 @@ coverage:
         - ログブロックは 512 バイトで
         - ヘッダーは、ブロック番号、データの長さ、エポック番号を持つ
         - ヘッダーは、そのブロックで最初に始まる
+        - LSN を受け持つファイルの中の位置は
+        - 位置 = 2048
+        - "2048: ファイルヘッダーの大きさ"
+        - "数値の例: 最初のファイル"
+        - ファイルヘッダーのブロック 0 の欄は
+        - フラグのビットは次のとおり
         - チェックポイントの欄 (ブロック 1 と 3) は
         - 末尾の 4 バイト (508 バイト目) は
         - ほかのバイトは 0
+        - ログブロックの欄は次のとおり
+        - 割り算は小数を切り捨てる
+        - ブロック番号の最上位ビット
+        - "数値の例: 先頭の LSN が 8192"
+        - ブロック番号 = 1 + 16 = 17
+        - チェックサムを計算しない設定では
+        - ファイルヘッダーのブロックには、設定によらず
+        - ファイルヘッダーの暗号化の情報のブロックは
+        - ファイルヘッダーのフラグの 0x1 と 0x2 は
       trim:
         - 容量はサーバーの設定ファイルの値で持ち
         - ファイルヘッダーの暗号化の情報のブロックは
@@ -756,6 +657,8 @@ coverage:
         - 新しい変更を始めるスレッドは、今の LSN がチェックポイントの LSN より
       trim:
         - 並行して書く分の余白のスレッドの数は 10 に固定する
+    # The flowchart is drawn on the page of the crash recovery, among its steps of applying the redo log, which is where
+    # the link of the last item leads.
     011_storage/005_redo/redo_log.md#クラッシュリカバリとの接点:
       models:
         - storage/redo/recovery-apply.md
@@ -763,18 +666,27 @@ coverage:
         - クラッシュリカバリは
         - その欄のチェックポイントの LSN から
         - redo ログレコードの開始 LSN が
+        - 適用の手順は
     011_storage/005_redo/redo_log.md#MySQL の設計の要点:
-      # The notes below the drawings of the sections `by` names show these items.
-      by:
-        - 011_storage/005_redo/redo_log.md#redo ログレコード
-        - 011_storage/005_redo/redo_log.md#mini-transaction のコミット
-        - 011_storage/005_redo/redo_log.md#トランザクションのコミット
-        - 011_storage/005_redo/redo_log.md#ログバッファ
-        - 011_storage/005_redo/redo_log.md#チェックポイントの LSN
-        - 011_storage/005_redo/redo_log.md#背景スレッド
+      models:
+        - storage/redo/record-kinds.md
+        - storage/redo/log-buffer.md
+      # The sections that state the same rules show these: the page of the buffer pool shows that a page is written
+      # after the redo log up to its latest change is synced, and the background threads, the waiting of the committing
+      # thread, the log buffer and the checkpoint LSN show the rest.
+      read:
+        - ページを書く前に、そのページの最新の変更までの
+        - 書き込みと同期を背景スレッドに分け
+        - 複数の mini-transaction がログバッファへ並行して写す
+        - フラッシュリストへの追加の順序も
+        - チェックポイントの欄を 2 つ持って交互に書く
+      # The reasons of rules other sections write, which the table of support tells.
+      support:
+        - 変わった部分だけを操作の型ごとに書くので
+        - ディスク上のページが redo ログより先に進まないので
+        - 複数のコミットを 1 回の同期で済ませられる
+        - 書き込みが途中で止まっても
+        - ファイルを使い直すので
+    # How the redo log follows MySQL's, which the table of support tells.
     011_storage/005_redo/redo_log.md#MineSQL の設計の要点:
-      # The notes below the drawing of the kinds of the types show these items.
-      by:
-        - 011_storage/005_redo/redo_log.md#redo ログレコード
-      trim:
-        - redo ログの仕組みは InnoDB 8.4 の既定の構成と同じにし
+      support: true

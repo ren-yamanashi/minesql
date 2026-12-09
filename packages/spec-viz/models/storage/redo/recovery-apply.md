@@ -1,5 +1,6 @@
 ---
 from:
+  - 011_storage/010_recovery/recovery.md#redo ログの適用
   - 011_storage/005_redo/redo_log.md#クラッシュリカバリとの接点
 ---
 

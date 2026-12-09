@@ -1,6 +1,6 @@
 # The page of the part 起動とクラッシュリカバリ under the storage engine's page. The elements this file does not give
 # are drawn with the texts of texts/storage.yaml.
-purpose: ストレージエンジンを、ステートメントを受け付けられる状態で起動し、終了させる。起動のたびに redo ログを読み、クラッシュの後なら、redo ログでページを直し、未完了のトランザクションを undo ログで戻す。起動の手順が戻しきってから進むのはディクショナリを変更していたトランザクションだけで、残りは背景で戻す。テーブルスペースのファイルの発見はテーブルスペースとページに、二重書き込みファイルへの書き込みはバッファプールに、redo ログレコードの形式とチェックポイントは redo ログに、undo ログの状態は undo ログと MVCC に、起動時のトランザクション ID のカウンタはトランザクションに、DDL ログの中身は DDL に、サーバーとの起動の順序はストレージエンジンの境界に書く
+purpose: クラッシュリカバリは、redo ログをチェックポイントから読んで、redo ログレコードをページごとに redo ログレコードのハッシュに集め、ページに適用する。undo ログから作り直したトランザクションのうち、進行中のものは、背景でのロールバックのスレッドが戻す
 elements:
   server.engine.rc.h: 読んだ redo ログレコードを、ページごとに集めたもの
   server.engine.rc.t: undo ログから作り直したトランザクション
@@ -21,10 +21,6 @@ relations:
   server.engine.rc.rb -> server.engine.rc.t: 進行中のものを戻す
   server.engine.rc.f -> server.engine.rc.h: 省く処理を決める
   server.engine.rc.f -> server.engine.rc.rb: 省く処理を決める
-mainFlow:
-  id: 011_storage/010_recovery/recovery.md#起動
-  heading: Main flow
-  restHeading: Details
 sequences:
   011_storage/010_recovery/recovery.md#起動: 起動
   storage/recovery/rollback-order.md: 戻す順序と、DDL ログの再生とパージの再開
@@ -41,6 +37,7 @@ flows:
   storage/recovery/counter-open.md: テーブルを開くときのカウンタの次の値
   storage/recovery/resurrect.md: 未完了のトランザクションの復元
   storage/recovery/shutdown.md: 正常終了の手順
+  storage/redo/recovery-apply.md: クラッシュリカバリが読み始める位置と、適用する redo ログレコード
 classes:
   storage/recovery/components.md:
     title: 構成要素の関連
@@ -56,7 +53,7 @@ links:
   storage/recovery/counter-places.md: AUTO_INCREMENT のカウンタを保つ場所
 matrices:
   storage/recovery/force.md:
-    title: リカバリを強制する段階ごとの動き (MySQL)
+    title: リカバリを強制する段階ごとの動き
     groups:
       リカバリを強制する段階:
         - "0"
@@ -70,23 +67,13 @@ matrices:
       加わる: "yes"
       含む: "yes"
       "": "no"
-    # The row MineSQL does not have, marked with the item that says so.
-    marks:
-      変更バッファの操作もしない: 4 は、3 に加えてテーブルへの書き込みを禁じる段階になる
-# The log block of the page of the redo log, beside the flowchart that checks its number, checksum and epoch.
-bands:
-  011_storage/005_redo/redo_log.md#7:
-    in: 011_storage/010_recovery/recovery.md#redo ログの適用
-    at: redo ログのブロックを順に読み
+    marks: {}
 choices:
   011_storage/010_recovery/recovery.md#正常終了:
     title: 正常終了の設定ごとの次の起動
     inputs:
       - 設定
     intro: 設定ごとの次の起動は次のとおり
-prose:
-  - 011_storage/010_recovery/recovery.md#担わないこと
-  - 011_storage/010_recovery/recovery.md#MineSQL の設計の要点
 # The items of a section the drawings do not show, MySQL's beside MineSQL's.
 compare:
   011_storage/010_recovery/recovery.md#クラッシュリカバリが要るかの判定: {}
@@ -157,8 +144,6 @@ notes:
     - バッファプールのページ数 = 128 MiB
     - 空けておく分 = min(4096, 256)
     - 上限 = 16384
-    # Last, so that the items above, nested deeper in their section, are not nested under it.
-    - redo ログレコードをページごとに集めてから
   storage/recovery/missing-apply.md:
     - 適用の途中で別の理由で読んだページにも
     - 適用するかどうかの規則
@@ -174,12 +159,18 @@ notes:
   storage/recovery/rollback-order.md:
     - 戻す処理は通常のロールバックと同じで
     - History List はファイル上にあるので
-  storage/recovery/force.md:
-    - データファイルが破損したときに
-children:
-  reference/recovery-spec:
-    document: reference/recovery_spec.md
-    title: 起動とクラッシュリカバリの詳細仕様
+order:
+  # The two columns after the drawings of the counter, as in the other sections.
+  011_storage/010_recovery/recovery.md#動的メタデータの控え:
+    - storage/recovery/counter-places.md
+    - storage/recovery/counter-open.md
+    - storage/recovery/counter-crash.md
+    - 011_storage/010_recovery/recovery.md#動的メタデータの控え
+  # The steps of the normal shutdown, before the settings they branch on.
+  011_storage/010_recovery/recovery.md#正常終了:
+    - storage/recovery/shutdown.md
+    - 011_storage/010_recovery/recovery.md#正常終了 choices
+    - 011_storage/010_recovery/recovery.md#正常終了 compare
 coverage:
   finished:
     - 011_storage/010_recovery/recovery.md
@@ -204,9 +195,9 @@ coverage:
         - "再開の順序:"
         - "正常終了:"
         - 終わりに、チェックポイントとフラッシュ LSN を書く
+    # What the part does not have, which the rows of the table of support tell.
     011_storage/010_recovery/recovery.md#担わないこと:
-      drawn:
-        - 011_storage/010_recovery/recovery.md#担わないこと
+      support: true
     011_storage/010_recovery/recovery.md#構成要素:
       drawn:
         - storage_12
@@ -329,11 +320,13 @@ coverage:
         - "1: 破損したページ"
         - "2: マスタースレッド"
         - "3: 復元した"
-        - "4: 変更バッファ"
         - "5: undo ログを見ず"
         - "6: redo ログを適用しない"
         - 1 以上ではディクショナリを
         - 4 以上ではテーブルへの書き込みを
+      # The step of MySQL that MineSQL does not have, which the table of support tells.
+      support:
+        - "4: 変更バッファ"
       trim:
         - リカバリを強制する段階はサーバーの設定ファイル
         - 4 は、3 に加えて
@@ -408,6 +401,10 @@ coverage:
         - 未完了のトランザクションの行ロックを
         - ディクショナリを変更していたトランザクションだけを先に
         - 起動の手順は、背景でのロールバックの終わりを
+      # The reasons of rules other sections write, which the table of support tells.
+      support:
+        - redo ログレコードをページごとに集めてから
+        - データファイルが破損したときに
+    # How the crash recovery follows MySQL's, which the table of support tells.
     011_storage/010_recovery/recovery.md#MineSQL の設計の要点:
-      drawn:
-        - 011_storage/010_recovery/recovery.md#MineSQL の設計の要点
+      support: true
