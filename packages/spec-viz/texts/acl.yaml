@@ -82,7 +82,7 @@ choices:
       - カラム
     intro: "`minesql.user` が持つカラムは"
   007_acl/acl.md#認証文字列:
-    title: 認証文字列の形式 (反復回数が 5000 回のとき。MySQL と同じ並びで 70 バイト)
+    title: 認証文字列の形式 (反復回数が 5000 回のとき。70 バイト)
     inputs:
       - 欄
   007_acl/acl.md#権限の検査の規則:
@@ -239,6 +239,8 @@ coverage:
         - 認証プラグイン名は持たない
         - アカウントごとの設定のカラムは持たない
         - "`mysql.user` は `User` を"
+      trim:
+        - ホストの値は `%` だけを認める
     007_acl/acl.md#認証文字列:
       drawn:
         - 007_acl/acl.md#認証文字列
@@ -314,6 +316,8 @@ coverage:
         - MineSQL 特有の仕様
         - 検査はプリペアの入口で 1 回だけ
         - 実行ユーザーのグローバル権限に必要な権限が
+      trim:
+        - 権限不足のエラーは
     007_acl/acl.md#アカウント管理ステートメントと GRANT / REVOKE の実行:
       drawn:
         - 007_acl/acl.md#アカウント管理ステートメントと GRANT / REVOKE の実行
@@ -360,6 +364,8 @@ coverage:
         - 最後の位置で
         - "`CREATE USER 'root'@'%' IDENTIFIED"
         - 2 回目以降の起動では
+      trim:
+        - 長さは 12 文字で
     007_acl/acl.md#権限テーブルと ACL キャッシュ:
       models:
         - acl/tables-mysql.md
