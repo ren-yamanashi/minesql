@@ -1,7 +1,8 @@
 ---
 from:
-  - 011_storage/007_lock/lock.md#行ロック
   - 011_storage/007_lock/lock.md#行ロックの要求
+  - 011_storage/007_lock/lock.md#行ロック
+at: 衝突の検査は
 ---
 
 ```mermaid

@@ -88,6 +88,7 @@ export const unshownDocuments: ReadonlySet<string> = new Set([
   "002_connection/reference/README.md",
   "002_connection/reference/authentication_spec.md",
   "002_connection/reference/connection_handler_spec.md",
+  "011_storage/007_lock/reference/lock_spec.md",
 ]);
 
 /**
