@@ -66,7 +66,7 @@ describe("withJourneys", () => {
     expect(result.views[1]?.include.map((entry) => entry.fqn)).toContain("client");
   });
 
-  it("draws the elements outside the module faded, in their color (or the neutral color) mixed with white, and leaves the module and its parts as they are", () => {
+  it("adds the ends of the relations to the module's view as they are, leaving how they are drawn to the module's page", () => {
     // GIVEN: input(Record<string, string[]>)
     const journeys: Record<string, string[]> = { conn: ["client <-> server.conn"] };
 
@@ -74,8 +74,8 @@ describe("withJourneys", () => {
     const expected: C4View["include"] = [
       { fqn: "server.conn" },
       { fqn: "server.conn.s" },
-      { fqn: "server.dispatcher", faded: "m_dispatcher_faded" },
-      { fqn: "client", faded: "faded" },
+      { fqn: "server.dispatcher" },
+      { fqn: "client" },
     ];
 
     // WHEN
@@ -83,15 +83,10 @@ describe("withJourneys", () => {
 
     // THEN
     expect(result.views[1]?.include).toEqual(expected);
-    expect(result.colors).toEqual({
-      m_conn: "#2f6bd8",
-      m_dispatcher: "#7a4cd9",
-      m_dispatcher_faded: "#e4dbf7",
-      faded: "#e0e3e8",
-    });
+    expect(result.colors).toEqual(model.colors);
   });
 
-  it("draws the elements outside the module faded in the module's further diagrams too, without adding the relations of the overview to them", () => {
+  it("adds the relations of the overview to the module's first diagram only, not to its further diagrams", () => {
     // GIVEN: input(C4Model)
     const withMore: C4Model = {
       ...model,
@@ -111,18 +106,11 @@ describe("withJourneys", () => {
     // GIVEN: input(Record<string, string[]>)
     const journeys: Record<string, string[]> = { conn: ["client <-> server.conn"] };
 
-    // GIVEN: output(C4View["include"])
-    const expected: C4View["include"] = [
-      { fqn: "server.conn" },
-      { fqn: "server.conn.s" },
-      { fqn: "server.dispatcher", faded: "m_dispatcher_faded" },
-    ];
-
     // WHEN
     const result = withJourneys(withMore, journeys);
 
     // THEN
-    expect(result.views[2]?.include).toEqual(expected);
+    expect(result.views[2]).toBe(withMore.views[2]);
     expect(result.relations.filter((relation) => relation.tag === "v_conn_2")).toEqual([]);
   });
 

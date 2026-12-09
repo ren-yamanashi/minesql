@@ -73,6 +73,27 @@
 }
 
 /*
+ * A box or a frame of another module (markFaded): in its module's color mixed with the page's paper, as the diagrams of
+ * the parts draw an element outside the module, the frame half transparent so that a box inside it stands out.
+ * Before the boxes that open a page and the steps the walk lights, which keep their look on such a box. mermaid styles
+ * the drawn flowchart through its SVG's id, hence !important.
+ */
+.flow-canvas .node.flow-faded .label-container {
+  fill: var(--faded-fill) !important;
+  stroke: var(--faded-stroke) !important;
+}
+
+.flow-canvas .cluster.flow-faded > rect {
+  fill: var(--faded-fill) !important;
+  fill-opacity: 0.5 !important;
+  stroke: var(--faded-stroke) !important;
+}
+
+.flow-canvas .flow-faded .nodeLabel {
+  color: var(--faded-text) !important;
+}
+
+/*
  * A box that opens a child page (markBoxPages): edged in the page's color, with ▸ at its top right corner. Before the
  * steps the walk lights, which keep their look on such a box.
  */

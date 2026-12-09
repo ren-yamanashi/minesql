@@ -226,6 +226,22 @@ describe("parseTexts", () => {
     expect(() => parseTexts("openedBy:\n  s: []", "test.yaml")).toThrow("test.yaml openedBy s: an empty list");
   });
 
+  it("reads the elements the module's diagrams draw faded though the model puts them in the module, by their fqns", () => {
+    // GIVEN: input(string)
+    const yaml: string = ["outside:", "  - server.session.c"].join("\n");
+
+    // GIVEN: output(PageTexts)
+    const expected: PageTexts = { elements: {}, relations: {}, outside: ["server.session.c"] };
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual(expected);
+    expect(parseTexts(printTexts(expected), "test.yaml")).toEqual(expected);
+    expect(() => parseTexts("outside: server.session.c", "test.yaml")).toThrow("test.yaml outside: not a list");
+  });
+
   it("reads the titles of the models of scenarios as a mapping from their files to titles", () => {
     // GIVEN: input(string)
     const yaml: string = ["elements: {}", "relations: {}", "scenarios:", "  m/s.md: 入れ子"].join("\n");

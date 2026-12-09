@@ -1,7 +1,7 @@
 import type { StateTexts } from "../c4/texts.ts";
 import { type MainFlowTexts, mainFlowIds } from "../c4/texts-yaml-views.ts";
 import type { TableGroup } from "../extract/module-tables.ts";
-import type { FlowArrow, FlowGroup, FlowStep } from "../extract/process-flows.ts";
+import type { FlowGroup, ProcessFlow } from "../extract/process-flows.ts";
 import type { PageBand } from "./bands.ts";
 import type { PageChoiceTable } from "./choices.ts";
 import type { PageCompare } from "./compare.ts";
@@ -22,15 +22,11 @@ import type { PageTimeline } from "./timelines.ts";
 import type { PageTree } from "./trees.ts";
 
 /** A flowchart of the page's 処理の流れ as the page draws it. */
-export interface PageFlow {
-  id: string;
+export interface PageFlow extends Pick<ProcessFlow, "id" | "source" | "vertices" | "arrows" | "faded"> {
   /** Empty when the page shows no title above the flowchart. */
   title: string;
   /** Orders the page's flowcharts and sequence diagrams as the documents write them. */
   at: number;
-  source: string;
-  vertices: FlowStep[];
-  arrows: FlowArrow[];
   /** The child pages the boxes of the flowchart open, keyed by the box's id (see site/stages.ts). */
   pages?: Record<string, StagePage>;
 }

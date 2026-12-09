@@ -123,6 +123,38 @@ describe("withModelFlows", () => {
     // THEN
     expect(result).toEqual({ groups: [group], errors: [] });
   });
+
+  it("draws faded the boxes and the frames of a flowchart its outside names, a frame with the boxes inside it", async () => {
+    // GIVEN
+    const source = 'flowchart TD\n    a --> b\n    subgraph s ["内部セッション"]\n        b\n    end\n    a --> e';
+    const models = [
+      { ...model("m/f.md", "002_m/a.md#流れ", "flowchart", source), outside: { s: "session", e: "storage" } },
+    ];
+
+    // WHEN
+    const result = await withModelFlows([group], models, specRoot(), module);
+
+    // THEN
+    expect(result.errors).toEqual([]);
+    expect(result.groups[0]?.flows[0]?.faded).toEqual([
+      { id: "s", color: "m_session_faded" },
+      { id: "b", color: "m_session_faded" },
+      { id: "e", color: "m_storage_faded" },
+    ]);
+  });
+
+  it("lists the boxes of outside that cannot be drawn faded, with the model", async () => {
+    // GIVEN
+    const models = [
+      { ...model("m/f.md", "002_m/a.md#流れ", "flowchart", "flowchart TD\n    a --> b"), outside: { c: "storage" } },
+    ];
+
+    // WHEN
+    const result = await withModelFlows([group], models, specRoot(), module);
+
+    // THEN
+    expect(result.errors).toEqual(["models/m/f.md: outside: c is no box or frame of the flowchart"]);
+  });
 });
 
 describe("withModelFlows with at", () => {

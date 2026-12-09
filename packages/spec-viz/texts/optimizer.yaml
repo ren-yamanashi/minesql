@@ -27,7 +27,6 @@ relations:
 titles:
   server.session.parser.qb: "解決済みの\nクエリブロックと式"
   server.session.optimizer.ku: "キーの使い方の\n一覧"
-journey: []
 mainFlow:
   id: 009_optimizer/optimizer.md#SELECT の最適化
   heading: Main flow

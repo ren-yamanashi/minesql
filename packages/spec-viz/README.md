@@ -102,6 +102,14 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   ````
 
 - The front matter may also have `states`, the names of the states of a state diagram whose sections give them none, and `at`, the first words of the part of the first section the diagram is placed at (the section's heading when not given).
+- The front matter of a flowchart (not a tree) may have `outside`: the boxes and the frames (subgraphs) of another module, keyed by their ids, each with that module's slug. The page draws each of them faded in that module's color made pale, as a module's page draws an element outside the module, and a frame with the boxes and the frames inside it. The build fails when `outside` is not of such a flowchart, an id is no box or frame of the flowchart or is inside a frame `outside` names, or a slug is no module's or is the slug of the module of the model.
+
+  ```yaml
+  # models/parser/command-kinds.md: the frame of the internal session, with its boxes プリペアする and 実行する
+  outside:
+    session: session
+  ```
+
 - In place of the mermaid block, the file may have one table: a byte table (`欄`, `大きさ`, `意味`) is drawn as a band titled by `bands` in `texts/`, and any other table as a matrix as `matrices` in `texts/` says.
 - The build fails when a section in `from` is not in the specification.
 - A mermaid diagram other than a class diagram may have `at` in its front matter: the first words of an item or a paragraph of the first section of `from`, where the page places it in place of the section's heading. The build fails when the words start no one item or paragraph.
@@ -136,6 +144,18 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   ```
 
 - The build fails when `additions` is in the texts of a page that is not a module's with a diagram of the parts, a section of `from` is not in the specification, an added element has the id of a box of the diagram, or an end of a relation is neither a box of the diagram nor an added element.
+- A module's page draws faded, in its own color made pale and with a smaller title, each element of its diagrams outside the module: what the module exchanges with. An element is outside the module unless the element of the module it is in is the page's module, so that the element of another module the module holds (the SQL parser, which the overview puts in the internal session) is outside it, as an element the module does not hold is. `outside` in the module's texts names, by their fqns, the elements and the frames its diagrams draw faded too, though the model puts them in the module: a part the 構成要素 section says is another module's in words the model does not read, or the frame of a part another module lists. A faded box opens what it opens when it is not faded.
+
+  ```yaml
+  # texts/session.yaml: the SQL command, which the list of 構成要素 calls the output of the SQL parser
+  outside:
+    - server.session.c
+  # texts/dispatcher.yaml: the session around the parts, which the connection handler lists as its own part
+  outside:
+    - server.dispatcher.s
+  ```
+
+- The build fails when `outside` is in the texts of a page that draws no module's diagram, or names an element twice, the module's own element, an element outside the module already, or one none of the page's diagrams draws.
 
 ### Links between the items of two sides
 

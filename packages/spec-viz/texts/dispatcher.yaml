@@ -29,7 +29,9 @@ titles:
     リクエストハンドラ
     (種別ごと)
   server.session: 内部セッション → … → ストレージエンジン
-journey: []
+# The session around the parts, which the connection handler lists as its own part.
+outside:
+  - server.dispatcher.s
 children:
   dispatcher:
     sections:

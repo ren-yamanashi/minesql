@@ -52,6 +52,8 @@ export interface ModelDiagram {
   states?: Record<string, string>;
   /** The first words of the part of the first section of `from` the diagram is placed at, in place of its heading. */
   at?: string;
+  /** The boxes and frames of a flowchart that are another module's, keyed by id, with its slug (see faded-boxes.ts). */
+  outside?: Record<string, string>;
 }
 
 /**
@@ -77,15 +79,16 @@ export function readModels(dir: string): ModelDiagram[] {
  * `drawing: tree` and may have `tags`, the lists of the tags on its nodes keyed by the node's id, in its front matter,
  * and is written as a flowchart. A state diagram may have `states` (see ModelDiagram). `at` may place a mermaid
  * diagram or a table at a part of its first section (an item or a paragraph, by its first words) instead of at the
- * section's heading. Throws when the file is not of this form.
+ * section's heading. A flowchart may have `outside` (see ModelDiagram). Throws when the file is not of this form.
  */
 export function parseModel(markdown: string, id: string): ModelDiagram {
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(markdown);
   if (!match) throw new Error(`models/${id}: no front matter between lines of ---`);
   const front: unknown = parse(match[1] ?? "");
   const fields: Record<string, unknown> = typeof front === "object" && front !== null ? { ...front } : {};
-  const { from, drawing, tags, at, states } = fields;
-  const others = Object.keys(fields).filter((key) => !["from", "drawing", "tags", "at", "states"].includes(key));
+  const { from, drawing, tags, at, states, outside } = fields;
+  const keys = ["from", "drawing", "tags", "at", "states", "outside"];
+  const others = Object.keys(fields).filter((key) => !keys.includes(key));
   if (others.length > 0 || !Array.isArray(from) || from.length === 0 || !from.every((s) => typeof s === "string")) {
     throw new Error(`models/${id}: the front matter is not a mapping of from to a list of sections`);
   }
@@ -94,6 +97,7 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
   if (tags !== undefined && !tree) throw new Error(`models/${id}: tags are for a tree (drawing: tree)`);
   if (at !== undefined && (typeof at !== "string" || at === "")) throw new Error(`models/${id}: at is not words`);
   const named = stateNames(states, id);
+  const boxes = outsideModules(outside, id);
   const body = match[2] ?? "";
   const nodes = parseMarkdown(body).children;
   const [block] = nodes;
@@ -101,8 +105,10 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
   const placed = { id, module, from: from as string[], ...(typeof at === "string" ? { at } : {}) };
   const misplaced = `models/${id}: at places a mermaid diagram that is not a class diagram, or a table`;
   const unnamed = `models/${id}: states names the states of no state diagram`;
+  const unboxed = `models/${id}: outside names the boxes of no flowchart (a tree is not one)`;
   if (nodes.length === 1 && block?.type === "table" && !tree) {
     if (named) throw new Error(unnamed);
+    if (boxes) throw new Error(unboxed);
     const source = body.slice(block.position?.start.offset ?? 0, block.position?.end.offset ?? body.length);
     return { ...placed, kind: "table", source };
   }
@@ -112,6 +118,7 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
     );
   }
   if (at !== undefined && (tree || block.lang !== "mermaid")) throw new Error(misplaced);
+  if (boxes && (tree || block.lang !== "mermaid")) throw new Error(unboxed);
   if (block.lang === "json" || block.lang === "ebnf") {
     if (tree) throw new Error(`models/${id}: a tree is written as a flowchart`);
     const kind = block.lang === "json" ? "scenario" : "syntax";
@@ -127,6 +134,7 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
   }
   if (tree && kind !== "flowchart") throw new Error(`models/${id}: a tree is written as a flowchart`);
   if (named && kind !== "stateDiagram") throw new Error(unnamed);
+  if (boxes && kind !== "flowchart") throw new Error(unboxed);
   if (kind === "band") {
     const band = parseBandModel((parse(block.value) as { band: unknown }).band, `models/${id} band`);
     return { id, module, from: from as string[], kind, source: block.value, band };
@@ -138,6 +146,7 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
     source: block.value,
     ...(tags === undefined ? {} : { tags: treeTags(tags, id) }),
     ...(named ? { states: named } : {}),
+    ...(boxes ? { outside: boxes } : {}),
   };
 }
 
@@ -146,6 +155,15 @@ function stateNames(value: unknown, id: string): Record<string, string> | undefi
   const names = typeof value === "object" && value !== null && !Array.isArray(value) ? Object.values(value) : [];
   if (names.length === 0 || !names.every((name) => typeof name === "string")) {
     throw new Error(`models/${id}: states is not a mapping of states to names`);
+  }
+  return value as Record<string, string>;
+}
+
+function outsideModules(value: unknown, id: string): Record<string, string> | undefined {
+  if (value === undefined) return undefined;
+  const slugs = typeof value === "object" && value !== null && !Array.isArray(value) ? Object.values(value) : [];
+  if (slugs.length === 0 || !slugs.every((slug) => typeof slug === "string" && slug !== "")) {
+    throw new Error(`models/${id}: outside is not a mapping of boxes to modules`);
   }
   return value as Record<string, string>;
 }

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { FadedBox } from "./faded-boxes.ts";
 import { parseDrawnFlowchart } from "./flowchart.ts";
 import { inlineMarkdown, parseMarkdown } from "./markdown.ts";
 import { headingSections, sectionAt } from "./section-lines.ts";
@@ -36,6 +37,8 @@ export interface ProcessFlow {
   arrows: FlowArrow[];
   /** The section of the heading right above the flowchart (see sectionAt), as a module's flows give it. */
   section?: string;
+  /** The boxes and the frames of another module a flowchart of models/ draws faded (see faded-boxes.ts). */
+  faded?: FadedBox[];
 }
 
 /** A flowchart that mermaid could not read, with why. */

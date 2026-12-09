@@ -52,7 +52,9 @@ additions:
       from: 002_connection/authentication.md#内部セッションの実行ユーザー (security context)
 titles:
   server.session.x: "実行\nコンテキスト"
-journey: []
+# The SQL command, which the list of 構成要素 calls the output of the SQL parser, a part the SQL parser lists as its own.
+outside:
+  - server.session.c
 mainFlow:
   id: 004_session/internal_session.md#処理の流れ
   heading: Main flow
