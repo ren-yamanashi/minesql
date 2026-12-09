@@ -3,7 +3,6 @@ from:
   - 011_storage/007_lock/lock.md#ロックの付け替えとギャップロックの継承
   - 011_storage/007_lock/lock.md#ロック読み取りと更新・削除の探索
   - 011_storage/007_lock/lock.md#挿入
-  - 011_storage/007_lock/lock.md#MySQL の設計の要点
 ---
 
 | 手順     | 出来事                               | 20 の行ロック              | 30 の行ロック                                              |

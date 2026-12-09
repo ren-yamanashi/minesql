@@ -1,7 +1,6 @@
 ---
 from:
   - 011_storage/007_lock/lock.md#ロックの解放と付与
-  - 011_storage/007_lock/lock.md#MySQL の設計の要点
 ---
 
 | ロック                   | 重み | T1 がコミットする前の待機キュー   | 付与の後の待機キュー              |

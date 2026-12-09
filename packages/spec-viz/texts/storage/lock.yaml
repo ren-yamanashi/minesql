@@ -1,6 +1,6 @@
 # The page of the part ロック under the storage engine's page. The elements this file does not give are drawn with the
 # texts of texts/storage.yaml.
-purpose: 行を読み書きするトランザクションは、インデックスのレコードとギャップに行ロックを取り、衝突すれば待機キューで待つ。待ちの輪は背景スレッドが見つけて 1 つのトランザクションを戻させ、行ロックが解放されると、多くのトランザクションを待たせているものから順に付与する。テーブルの定義を守るロックはメタデータロックとしてデータディクショナリの文書に、B+Tree のページを守るラッチは B+Tree の文書に書く
+purpose: 行を読み書きするトランザクションは、インデックスのレコードとギャップに行ロックを取り、衝突すれば待機キューで待つ。待ちの輪は背景スレッドが見つけて 1 つのトランザクションを戻させ、行ロックが解放されると、多くのトランザクションを待たせているものから順に付与する
 elements:
   server.engine.lk.lt: 行ロックを、ページ ID をキーにしたハッシュで持つ表
   server.engine.lk.rl: 1 つのトランザクションが 1 つのページに持つロックを表すオブジェクト
@@ -24,10 +24,6 @@ relations:
   ext_ac -> server.engine.lk.lt: ロックを要求する
   ext_bt3 -> server.engine.lk.lt: "ロックの付け替えと\n継承を要求する"
   ext_tx -> server.engine.lk.lt: ロックを解放する
-mainFlow:
-  id: 011_storage/007_lock/lock.md#行ロックの要求
-  heading: Main flow
-  restHeading: Details
 flows:
   011_storage/007_lock/lock.md#行ロックの要求: 行ロックの要求
   011_storage/007_lock/lock.md#挿入: 挿入
@@ -79,11 +75,10 @@ matrices:
       挿入する: レコードを挿入すると
       削除やパージで外れる: レコードが削除やパージで
   storage/lock/settings.md:
-    title: ロックの設定 (MySQL と MineSQL)
+    title: ロックの設定
     groups: {}
     values: {}
     marks:
-      待ちの上限: 待ちの上限は、セッションごとのシステム変数
       上限を越えたときに、トランザクション全体を戻すか: 上限を越えると
       デッドロックの検出を切るか: デッドロックの検出を切る設定があり
       デッドロックの内容をエラーログに出すか: デッドロックの内容をエラーログに出す設定があり
@@ -101,11 +96,9 @@ matrices:
     groups: {}
     values: {}
     marks:
-      "0": "0: 挿入のステートメントの終わりまで"
-      "1": "1: `INSERT` と"
       2 (既定): "2: どの挿入も"
   storage/lock/duplicate-checks.md:
-    title: 一意なインデックスの重複の検査で取るロック (MineSQL は ON DUPLICATE KEY UPDATE と REPLACE を持たない)
+    title: 一意なインデックスの重複の検査で取るロック
     groups: {}
     values: {}
     marks: {}
@@ -176,8 +169,6 @@ tables:
     - 011_storage/007_lock/lock.md#行ロック 2
   T1 が解放した後の付与 (例の結果):
     - 011_storage/007_lock/lock.md#ロックの解放と付与
-prose:
-  - 011_storage/007_lock/lock.md#担わないこと
 choices:
   011_storage/007_lock/lock.md#ステートメントごとに取るロック:
     title: ステートメントごとに取るロック
@@ -191,7 +182,6 @@ notes:
     - 暗黙のロックで足りるのは
     - ビットを立てる経路は
     - 待っている行ロックを作ったら
-    - 行ロックをページごとのビットマップで持つので
   storage/lock/wait-check.md:
     - 追い越したときは
     - 衝突の検査は
@@ -208,13 +198,8 @@ notes:
   storage/lock/move-inherit.md:
     - READ COMMITTED では、制約の検査のロックだけを
     - 制約の検査のロックを取ったトランザクションに
-  storage/lock/purge-inherit.md:
-    - レコードが消えても
   storage/lock/settings.md:
     - 待ちスロットの数は
-    - 行ロックの仕組みは
-    - MySQL がシステム変数で変えられる値は
-    - 持たない機能
   storage/lock/background-round.md:
     - どの節点からも
   storage/lock/weight-formula.md:
@@ -230,27 +215,17 @@ notes:
     - Consistent Read は行ロックを取らず
   011_storage/007_lock/lock.md#挿入:
     - ネクストキーロックで
-    - 同じロック読み取りを繰り返しても
-    - 挿入意図ロックどうしは
   storage/lock/cycle-search.md:
     - 犠牲者のトランザクションは
   011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出:
     - デッドロックの検出を背景スレッドに分け
   storage/lock/release-grant.md:
     - 4 で比べる順は
-  storage/lock/grant-order.md:
-    - 多くのトランザクションを待たせている
 notesFrom:
-  011_storage/007_lock/lock.md#行ロックの要求:
-    - 011_storage/007_lock/lock.md#MySQL の設計の要点
   011_storage/007_lock/lock.md#挿入:
     - 011_storage/007_lock/lock.md#MySQL の設計の要点
   011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出:
     - 011_storage/007_lock/lock.md#MySQL の設計の要点
-children:
-  reference/lock-spec:
-    document: reference/lock_spec.md
-    title: ロックの詳細仕様
 coverage:
   finished:
     - 011_storage/007_lock/lock.md
@@ -281,9 +256,9 @@ coverage:
         - "解放:"
         - READ COMMITTED では、WHERE
         - "AUTO_INCREMENT の採番の排他:"
+    # What the part does not have, which the rows of the table of support tell.
     011_storage/007_lock/lock.md#担わないこと:
-      drawn:
-        - 011_storage/007_lock/lock.md#担わないこと
+      support: true
     011_storage/007_lock/lock.md#構成要素:
       drawn:
         - storage_9
@@ -365,7 +340,7 @@ coverage:
     011_storage/007_lock/lock.md#待機キューと待ちスロット:
       models:
         - storage/lock/settings.md
-      # The main flow, the sequence diagram of the waiting and the settings show these items.
+      # The flowchart of the request, the sequence diagram of the waiting and the settings show these items.
       read:
         - MySQL での仕様
         - 付与できないロックは
@@ -374,6 +349,9 @@ coverage:
         - 待ちの上限は、サーバーの設定ファイル
         - 上限を越えたときにトランザクション全体を戻すかは
         - 既定は、ステートメントだけを戻す
+      # Where MySQL holds the limit, which the table of support tells.
+      support:
+        - 待ちの上限は、セッションごとのシステム変数
     011_storage/007_lock/lock.md#背景スレッド:
       models:
         - storage/lock/background-round.md
@@ -417,10 +395,15 @@ coverage:
         - storage/lock/settings.md
       read:
         - MySQL での仕様
-        - AUTO_INCREMENT の採番のロックのモードは
         - 既定は 2
         - MineSQL 特有の仕様
         - ロックのモードは 2 に固定し
+      # The modes MySQL may choose and the table lock they take, which the table of support tells.
+      support:
+        - AUTO_INCREMENT の採番のロックのモードは
+        - "0: 挿入のステートメントの終わりまで"
+        - "1: `INSERT` と"
+        - 他のトランザクションが AUTO-INC
         - MineSQL は AUTO-INC のテーブルロックを持たない
     011_storage/007_lock/lock.md#行ロックの要求:
       drawn:
@@ -428,7 +411,8 @@ coverage:
       models:
         - storage/lock/strong-enough.md
         - storage/lock/wait-check.md
-      # The main flow, the matrix of the locks strong enough and the flowchart of the check show these items.
+      # The flowchart of the request, the matrix of the locks strong enough and the flowchart of the check show these
+      # items.
       read:
         - 待っている X のロックを追い越したときは
         - 自分が十分に強いロックを持つかは
@@ -473,9 +457,6 @@ coverage:
         - クラスタ化インデックスでは、キーが一致した
         - セカンダリインデックスでは、キーが一致した
         - その次のレコードには
-        - MineSQL は `INSERT ... ON DUPLICATE KEY UPDATE`
-        - MySQL はこの 2 つで
-        - MySQL のセカンダリインデックスでは
         - 外部キーの検査では
         - 一致したレコードにはレコードロックを取り
         - 一致するレコードがなければ
@@ -483,6 +464,11 @@ coverage:
         - READ COMMITTED では、一致したレコードにだけ
         - ギャップと supremum にはロックを取らない
         - 重複の検査は、READ COMMITTED でも
+      # The statements MineSQL does not have and the locks MySQL takes for them, which the table of support tells.
+      support:
+        - MineSQL は `INSERT ... ON DUPLICATE KEY UPDATE`
+        - MySQL はこの 2 つで
+        - MySQL のセカンダリインデックスでは
     011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出:
       drawn:
         - 011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出
@@ -551,15 +537,19 @@ coverage:
         - 衝突すれば
         - "例: 重みの違う 3 つ"
         - T1 がコミットし
+    # The items of the rules, below the drawings of the sections `by` names.
     011_storage/007_lock/lock.md#MySQL の設計の要点:
       by:
-        - 011_storage/007_lock/lock.md#構成要素
-        - 011_storage/007_lock/lock.md#行ロック
         - 011_storage/007_lock/lock.md#暗黙のロック
-        - 011_storage/007_lock/lock.md#ロックの付け替えとギャップロックの継承
         - 011_storage/007_lock/lock.md#挿入
         - 011_storage/007_lock/lock.md#ロック待ちとデッドロックの検出
-        - 011_storage/007_lock/lock.md#ロックの解放と付与
+      # The reasons of rules other sections write, which the table of support tells.
+      support:
+        - 行ロックをページごとのビットマップで持つので
+        - 同じロック読み取りを繰り返しても
+        - レコードが消えても
+        - 挿入意図ロックどうしは
+        - 多くのトランザクションを待たせている
+    # How MineSQL's locks follow MySQL's, which the table of support tells.
     011_storage/007_lock/lock.md#MineSQL の設計の要点:
-      models:
-        - storage/lock/settings.md
+      support: true
