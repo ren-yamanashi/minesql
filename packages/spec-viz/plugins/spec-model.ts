@@ -157,13 +157,13 @@ export async function writeModel(): Promise<SitePage[]> {
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
   const withParts = (page: SitePage): SitePage => {
     const groups = page.bytes ? [] : (layouts.get(pageTexts(page)) ?? []);
-    const { flows = [], classes = [], chooser } = parts.get(pageTexts(page)) ?? {};
+    const { flows = [], classes = [], moreNotes, chooser } = parts.get(pageTexts(page)) ?? {};
     if (page.relation && texts[pageTexts(page)]?.purpose !== undefined) {
       throw new Error(`${pageTexts(page)} purpose: the purpose of a relation's page is in texts/relations/`);
     }
     const placed = new Set(flows.flatMap((group) => (group.classes ?? []).map(({ id }) => id)));
     const shown = withRelationNotes({
-      ...withPageTexts(page, texts[pageTexts(page)], flows),
+      ...withPageTexts(page, texts[pageTexts(page)], flows, moreNotes),
       ...(page.relation ? { relation: withPlacedClasses(page.relation, placed) } : {}),
       ...(page.relationShown ? { relationShown: withPlacedClasses(page.relationShown, placed) } : {}),
       // The overview's elements are the rows of the module table: a module's name, its role and its page.

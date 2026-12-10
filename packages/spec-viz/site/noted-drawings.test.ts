@@ -100,6 +100,17 @@ describe("drawsNotes", () => {
     // THEN
     expect(["p/x.md#規則", "p/r.md#エラー", "p/x.md#値"].map(draws)).toEqual([true, false, false]);
   });
+
+  it("draws the notes of the module's further diagrams, but not of its first diagram of the parts", () => {
+    // GIVEN
+    const page: SitePage = { path: "/m", viewId: "m", title: "M", moreDiagrams: [{ viewId: "m_2", title: "" }] };
+
+    // WHEN
+    const draws = drawsNotes(page);
+
+    // THEN
+    expect(["m_2", "m"].map(draws)).toEqual([true, false]);
+  });
 });
 
 describe("notesErrors", () => {
@@ -196,11 +207,15 @@ describe("withRelationNotes", () => {
 });
 
 describe("pageNotes", () => {
-  it("gathers the notes of the groups, of the main flow and of the relation's parts by their keys", () => {
+  it("gathers the notes of the groups, of the main flow, of the further diagrams and of the relation's parts by their keys", () => {
     // GIVEN
     const page = relationPage({
       flows: [{ flows: [], notes: { "m/s.md": [note("補足")] } }],
       mainFlow: { heading: "", restHeading: "", group: { flows: [], notes: { "m/main.md": [note("流れの補足")] } } },
+      moreDiagrams: [
+        { viewId: "p_2", title: "", notes: [note("図の補足")] },
+        { viewId: "p_3", title: "" },
+      ],
     });
     const noted: SitePage = {
       ...page,
@@ -214,18 +229,20 @@ describe("pageNotes", () => {
     expect(result).toEqual({
       "m/main.md": [note("流れの補足")],
       "m/s.md": [note("補足")],
+      p_2: [note("図の補足")],
       r: [note("既定は")],
     });
   });
 });
 
 describe("cellNotes", () => {
-  it("gives the notes below the drawings of the groups and of the main flow and below the class diagrams by their ids", () => {
+  it("gives the notes below the drawings of the groups and of the main flow and below the further and class diagrams by their ids", () => {
     // GIVEN
     const page: SitePage = {
       path: "/m",
       viewId: "m",
       title: "M",
+      moreDiagrams: [{ viewId: "m_2", title: "", notes: [note("図の補足")] }],
       flows: [{ ...group, notes: { "m/s.md": [note("補足")] } }],
       mainFlow: { heading: "", restHeading: "", group: { flows: [], notes: { "m/main.md": [note("流れの補足")] } } },
       classes: [
@@ -241,6 +258,7 @@ describe("cellNotes", () => {
     expect([...result]).toEqual([
       ["m/main.md", [note("流れの補足")]],
       ["m/s.md", [note("補足")]],
+      ["m_2", [note("図の補足")]],
       ["m/c.md", [note("クラスの補足")]],
     ]);
   });

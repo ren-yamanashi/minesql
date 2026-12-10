@@ -113,9 +113,6 @@ notes:
   parser/select.md:
     - MineSQL では `query_expression` に
     - "WHERE 句:"
-  parser/insert.md:
-    - "`INSERT ... SET col = val, ...` は"
-    - MineSQL のパーサーも同じく
   parser/update.md:
     - MineSQL は複数テーブルの UPDATE を実装しないため
   parser/create-table.md:
@@ -127,10 +124,6 @@ notes:
     - "`ALGORITHM` と `LOCK` の値は"
     - 識別子は大文字小文字を区別せずに判定し
     - それ以外の識別子は
-  parser/create-index.md:
-    - "`CREATE INDEX` は `ALTER TABLE"
-  parser/drop-index.md:
-    - "`DROP INDEX` は `ALTER TABLE"
   parser/analyze.md:
     - "`WITH n BUCKETS` の n は"
     - "`UPDATE HISTOGRAM` と `DROP HISTOGRAM`"

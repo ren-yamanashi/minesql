@@ -6,6 +6,7 @@ import {
   bytesPage,
   childPageLinks,
   childSitePages,
+  moreDiagramSections,
   type SitePage,
   sitePages,
   withPageTexts,
@@ -159,6 +160,64 @@ describe("withPageTexts", () => {
       { viewId: "connection_2", title: "認証の構成要素" },
       { viewId: "connection_3", title: "切断" },
     ]);
+  });
+
+  it("puts the notes keyed by a further diagram's view below it, and none below one without notes", () => {
+    // GIVEN: input(SitePage)
+    const withMore: SitePage = {
+      ...page,
+      moreDiagrams: [
+        { viewId: "connection_2", title: "認証" },
+        { viewId: "connection_3", title: "切断" },
+      ],
+    };
+    const notes = { connection_2: [{ text: "認証は接続ごとに行う", children: [] }] };
+
+    // WHEN
+    const result = withPageTexts(withMore, undefined, [], notes);
+
+    // THEN
+    expect(result.moreDiagrams).toEqual([
+      { viewId: "connection_2", title: "認証", notes: notes.connection_2 },
+      { viewId: "connection_3", title: "切断" },
+    ]);
+  });
+});
+
+describe("moreDiagramSections", () => {
+  it("gives a further diagram of a document the 構成要素 section of it, and one of the storage engine's README the section under its title", () => {
+    // GIVEN
+    const flowchart = { direction: "TB", vertices: [], edges: [], subgraphs: [] } as const;
+    const storage: ModuleSpec = {
+      ...module("ストレージエンジン", "storage"),
+      sources: ["011_storage/README.md"],
+      moreFlowcharts: [
+        { title: "起動・リカバリと DDL", flowchart: { ...flowchart, vertices: [], edges: [], subgraphs: [] } },
+        {
+          title: "バッファプール",
+          flowchart: { ...flowchart, vertices: [], edges: [], subgraphs: [] },
+          document: "011_storage/003_buffer/buffer_pool.md",
+          part: "バッファプール",
+        },
+      ],
+    };
+
+    // WHEN
+    const result = moreDiagramSections(storage);
+
+    // THEN
+    expect(result).toEqual({
+      storage_2: ["011_storage/README.md#起動・リカバリと DDL"],
+      storage_3: ["011_storage/003_buffer/buffer_pool.md#構成要素"],
+    });
+  });
+
+  it("gives no section for a module without further diagrams", () => {
+    // WHEN
+    const result = moreDiagramSections(module("コネクションハンドラー", "connection"));
+
+    // THEN
+    expect(result).toEqual({});
   });
 });
 

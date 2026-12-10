@@ -164,6 +164,26 @@ describe("assertCoverage", () => {
     expect(result).not.toThrow();
   });
 
+  it("counts the parts the notes below a further diagram of the module show as shown", () => {
+    // GIVEN
+    const markdown = `## 起動\n\nx の段落\n\n${fence("flowchart TD\n  p --> q")}\n`;
+    const spec = new Map([["m/README.md", coverageSections(markdown, "m/README.md")]]);
+    const page: SitePage = {
+      path: "/m",
+      viewId: "m",
+      title: "M",
+      moreDiagrams: [{ viewId: "m_2", title: "起動", notes: [{ text: "x の段落", children: [] }] }],
+    };
+    const coverage = { finished: ["m/README.md"], sections: { "m/README.md#起動": { drawn: ["m_2"] } } };
+    const texts = { m: { elements: {}, relations: {}, notes: { m_2: ["x"] }, coverage } };
+
+    // WHEN
+    const result = () => assertCoverage([page], texts, [], spec, () => true);
+
+    // THEN
+    expect(result).not.toThrow();
+  });
+
   it("counts the parts the page shows reworded, and throws for a text two sections trim or reword otherwise", () => {
     // GIVEN
     const markdown = `## 流れ\n\n- 既定は MySQL と同じ 8\n\n${fence("flowchart TD\n  p --> q")}\n\n## 規則\n\n- 既定は MySQL と同じ 8\n`;

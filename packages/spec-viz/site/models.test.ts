@@ -298,12 +298,35 @@ describe("diagramNotes", () => {
     expect(result).toEqual({ "m/a.md#流れ": [{ text: "毎回、解析する", children: [] }] });
   });
 
-  it("throws when notesFrom names a diagram without notes, a model, or a section the specification does not have", () => {
+  it("takes the items of the sections a model is drawn from and of the other sections notesFrom names for it", () => {
+    // GIVEN
+    const sequence: ModelDiagram = { ...model, id: "m/s.md", kind: "sequenceDiagram", from: ["m/a.md#流れ"] };
+
+    // WHEN
+    const result = diagramNotes(
+      { "m/s.md": ["待ち時間", "接続を受け入れる"] },
+      [sequence],
+      spec,
+      "m",
+      {},
+      { "m/s.md": ["m/a.md#サーバー (Server)"] },
+    );
+
+    // THEN
+    expect(result).toEqual({
+      "m/s.md": [
+        { text: "待ち時間の上限は小さい方", children: [] },
+        { text: "接続を受け入れるかどうかを決める", children: [] },
+      ],
+    });
+  });
+
+  it("throws when notesFrom names a diagram without notes or a section the specification does not have", () => {
     // GIVEN
     const sequence: ModelDiagram = { ...model, id: "m/s.md", kind: "sequenceDiagram", from: ["m/a.md#流れ"] };
     const notes = { "m/s.md": ["待ち時間"], "m/a.md#流れ": ["待ち時間"] };
     const notesFrom = {
-      "m/s.md": ["m/a.md#構成"],
+      "m/s.md": ["x/b.md#構成"],
       "m/a.md#流れ": ["x/b.md#流れ"],
       "m/a.md#構成": ["m/a.md#流れ"],
     };
@@ -315,7 +338,7 @@ describe("diagramNotes", () => {
     expect(result).toThrow(
       [
         "m notesFrom: m/a.md#構成 has no notes",
-        "m notesFrom m/s.md: not a diagram of the specification (a model names its sections in from)",
+        "m notesFrom m/s.md: x/b.md#構成 is not a section of the specification",
         "m notesFrom m/a.md#流れ: x/b.md#流れ is not a section of the specification",
       ].join("\n"),
     );

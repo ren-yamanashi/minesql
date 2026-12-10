@@ -147,6 +147,28 @@ describe("withoutHidden", () => {
     ]);
   });
 
+  it("leaves out the hidden notes below a further diagram, and the notes when none is left", () => {
+    // GIVEN
+    const page: SitePage = {
+      path: "/m",
+      viewId: "m",
+      title: "M",
+      moreDiagrams: [
+        { viewId: "m_2", title: "図", notes: [note("残す", [note("MySQL では x")])] },
+        { viewId: "m_3", title: "図", notes: [note("MySQL では y")] },
+      ],
+    };
+
+    // WHEN
+    const result = withoutHidden(page, hidden);
+
+    // THEN
+    expect(result.moreDiagrams).toEqual([
+      { viewId: "m_2", title: "図", notes: [note("残す")] },
+      { viewId: "m_3", title: "図" },
+    ]);
+  });
+
   it("leaves out the hidden notes at the end of the sections of the relation's parts, and a section's notes when none is left", () => {
     // GIVEN
     const page: SitePage = {

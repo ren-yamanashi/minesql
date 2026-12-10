@@ -30,14 +30,15 @@ const relationOf = (page: SitePage) => page.relation ?? page.relationShown;
 
 /**
  * Whether the page draws the notes of its texts keyed by the id: below a drawing of a group that draws notes (see
- * notedGroups and groupNotedIds), below a class diagram of models/ (in a cell of a section laid side by side too), or at
- * the end of a section its relation's parts show under a heading of their own (see relationPlaces; the id names it as
- * `after` does).
+ * notedGroups and groupNotedIds), below a class diagram of models/ or a further diagram of the module (in a cell of a
+ * section laid side by side too), or at the end of a section its relation's parts show under a heading of their own
+ * (see relationPlaces; the id names it as `after` does).
  */
 export function drawsNotes(page: SitePage): (id: string) => boolean {
   const ids = new Set([
     ...notedGroups(page).flatMap((group) => groupNotedIds(group)),
     ...(page.classes ?? []).map(({ id }) => id),
+    ...(page.moreDiagrams ?? []).map(({ viewId }) => viewId),
   ]);
   const places = new Set(relationPlaces(relationOf(page)?.parts ?? { anchors: {} }));
   return (id) => ids.has(id) || places.has(anchorOf(id));
@@ -97,24 +98,30 @@ export function withRelationNotes(page: SitePage): SitePage {
   return rest;
 }
 
+/** The notes below the module's further diagrams, keyed by their views. */
+const moreNotes = (page: SitePage): [string, PageNote[]][] =>
+  (page.moreDiagrams ?? []).flatMap(({ viewId, notes }): [string, PageNote[]][] => (notes ? [[viewId, notes]] : []));
+
 /**
- * The notes the page draws, keyed as its texts key them: below the drawings of its groups (those below its class
- * diagrams aside) and at the end of the sections of its relation's parts.
+ * The notes the page draws, keyed as its texts key them: below the drawings of its groups and its further diagrams
+ * (those below its class diagrams aside) and at the end of the sections of its relation's parts.
  */
 export function pageNotes(page: SitePage): Record<string, PageNote[]> {
   return Object.fromEntries([
     ...groupsOf(page).flatMap((group) => Object.entries(group.notes ?? {})),
+    ...moreNotes(page),
     ...Object.entries(relationOf(page)?.notes ?? {}),
   ]);
 }
 
 /**
  * The notes below the page's drawings by their ids, which a cell of a section laid side by side draws below a drawing
- * it holds: those of its groups, and those of its class diagrams of models/.
+ * it holds: those of its groups, those of its further diagrams, and those of its class diagrams of models/.
  */
 export function cellNotes(page: SitePage): Map<string, PageNote[]> {
   return new Map([
     ...groupsOf(page).flatMap((group) => Object.entries(group.notes ?? {})),
+    ...moreNotes(page),
     ...(page.classes ?? []).flatMap(({ id, notes }): [string, PageNote[]][] => (notes ? [[id, notes]] : [])),
   ]);
 }
