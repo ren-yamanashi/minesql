@@ -46,8 +46,9 @@ scenarios:
   parser/build-order.md: 親と子のノードができる順 (SELECT name FROM users)
 # The rules of the grammar from the order of the operators down to the statements, then the one statement a parse takes,
 # the order the nodes are built in, and the syntax error. bool_pri, simple_expr, the qualified names and the end of a
-# statement go to their places though their first section is one of the lexical rules. The list is keyed by the lexical
-# rules, whose drawing is the first of the page, and takes the drawings of the other sections there.
+# statement go to their places though their first section is one of the lexical rules. The list names every drawing of
+# the page's one group, so its key only has to be a section of the page that holds one of them: the lexical rules, the
+# first section of the reference of the grammar that does, as the title of a document is not a section a key can name.
 order:
   005_parser/reference/sql_parser_spec.md#字句規則:
     - parser/precedence.md

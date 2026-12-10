@@ -87,6 +87,37 @@ describe("movedGroups", () => {
     ]);
   });
 
+  it("passes the notes of a group left out to the groups that draw their drawings, whichever move comes first", () => {
+    // GIVEN
+    const join = { id: "j", from: "one", to: "two", title: "" } as never;
+    const groups: PageFlowGroup[] = [
+      {
+        flows: [drawing("a", 3), drawing("b", 4)],
+        notes: { a: [note("a")], b: [note("b")], one: [note("one")], two: [note("two")], gone: [note("gone")] },
+        joins: [join],
+      },
+      { flows: [drawing("one", 10)] },
+      { flows: [drawing("two", 20)] },
+    ];
+    const [a, b] = groupDrawn(groups);
+    if (!a || !b) throw new Error("no drawing");
+
+    // WHEN
+    const bFirst = movedGroups(groups, [at(b, 2, 20.5), at(a, 1, 10.5)]);
+    const aFirst = movedGroups(groups, [at(a, 1, 10.5), at(b, 2, 20.5)]);
+
+    // THEN
+    const one = { flows: [drawing("one", 10), drawing("a", 10.5)], notes: { a: [note("a")], one: [note("one")] } };
+    const two = { flows: [drawing("two", 20), drawing("b", 20.5)], notes: { b: [note("b")], two: [note("two")] } };
+    const heir = (group: PageFlowGroup) => ({
+      ...group,
+      notes: { ...group.notes, gone: [note("gone")] },
+      joins: [join],
+    });
+    expect(bFirst).toEqual([one, heir(two)]);
+    expect(aFirst).toEqual([heir(one), two]);
+  });
+
   it("draws a class diagram of models/ among the drawings of its group", () => {
     // GIVEN
     const groups: PageFlowGroup[] = [{ flows: [drawing("a", 3)] }, { flows: [drawing("b", 9)] }];

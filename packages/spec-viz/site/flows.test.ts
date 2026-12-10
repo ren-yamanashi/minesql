@@ -481,6 +481,34 @@ describe("takeMainFlow", () => {
     expect(result.rest).toEqual([{ part: "TLS", flows: [], choices: [choice] }]);
   });
 
+  it("passes the joins and the notes of the other diagrams of a group left with no diagram to the groups kept", () => {
+    // GIVEN: input(PageFlowGroup[])
+    const join = { id: "j", from: "c.md#処理の流れ", to: "b.md#部品", title: "" } as never;
+    const note = (text: string) => ({ text, children: [] });
+    const withJoins: PageFlowGroup[] = [
+      { part: "部品", flows: [flow("a.md#部品", 3)] },
+      {
+        flows: [flow("c.md#処理の流れ", 5)],
+        notes: { "c.md#処理の流れ": [note("主")], "b.md#部品": [note("認証")], "x.md#無い": [note("無い")] },
+        joins: [join],
+      },
+      { part: "認証", flows: [flow("b.md#部品", 8)] },
+    ];
+
+    // WHEN
+    const result = takeMainFlow(withJoins, { id: "c.md#処理の流れ", ...texts }, "connection");
+
+    // THEN
+    expect(result.main.group).toEqual({
+      flows: [flow("c.md#処理の流れ", 5)],
+      notes: { "c.md#処理の流れ": [note("主")] },
+    });
+    expect(result.rest).toEqual([
+      { part: "部品", flows: [flow("a.md#部品", 3)], notes: { "x.md#無い": [note("無い")] }, joins: [join] },
+      { part: "認証", flows: [flow("b.md#部品", 8)], notes: { "b.md#部品": [note("認証")] } },
+    ]);
+  });
+
   it("keeps the trees in the other diagrams", () => {
     // GIVEN: input(PageFlowGroup[])
     const tree: NonNullable<PageFlowGroup["trees"]>[number] = { id: "m/t.md", title: "式の解決", at: 3, roots: [] };
