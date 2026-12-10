@@ -133,11 +133,11 @@
 }
 
 .stage-row-upcoming {
-  opacity: 0.28;
+  opacity: var(--stage-row-upcoming-opacity);
 }
 
 .stage-row-sent {
-  opacity: 0.75;
+  opacity: var(--stage-row-sent-opacity);
 }
 
 .stage-trail {
@@ -224,8 +224,8 @@
 
 .stage-note {
   padding: 6px 12px;
-  border: 1px solid var(--note-border);
-  border-radius: 4px;
+  border: var(--note-border-width) solid var(--note-border);
+  border-radius: var(--note-radius);
   background: var(--note-bg);
   font-size: 12.5px;
   line-height: 1.5;
