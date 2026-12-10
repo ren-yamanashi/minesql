@@ -502,6 +502,42 @@ describe("pageDrawings and pageCoverageErrors of a page of a relation", () => {
     expect([...result.texts]).toEqual([["型の説明", "the relation's texts"]]);
   });
 
+  it("takes the notes at the end of a section of the parts as notes, and those from another section as noted", () => {
+    // GIVEN
+    const notes = { [section.id]: [{ text: "接続を受け入れる", children: [] }] };
+    const noting: SitePage = { ...relation, relation: { ends: ["a", "b"], parts: { anchors: {} }, notes } };
+    const own: PageTexts = { elements: {}, relations: {}, notesFrom: { [section.id]: ["m/a.md#サーバー"] } };
+
+    // WHEN
+    const result = pageDrawings(noting, [], own, spec);
+
+    // THEN
+    expect(result.texts.get("接続を受け入れる")).toBe("notes");
+    expect(result.noted).toEqual(new Map([["m/a.md#サーバー", new Set(["接続を受け入れる"])]]));
+  });
+
+  it("lets the notes be keyed by a section the parts show under a heading of its own, but not by a drawing of theirs", () => {
+    // GIVEN
+    const drawing: SitePage = {
+      ...relation,
+      relation: {
+        ends: ["a", "b"],
+        parts: { anchors: {}, details: { heading: "", sections: [section] } },
+        drawn: [["p/y.md#図", "classDiagram"]],
+      },
+      childLinks: [],
+    };
+    const own: PageTexts = { ...texts, notes: { [section.id]: ["型の説明"], "p/y.md#図": ["図の説明"] } };
+
+    // WHEN
+    const result = pageCoverageErrors(drawing, own, [], spec);
+
+    // THEN
+    expect(result).toEqual([
+      "p notes: p/y.md#図 is drawn as a classDiagram by the parts of the relation's texts, which draw no notes below a drawing",
+    ]);
+  });
+
   it("lets a child page be linked to after a section the parts show under a heading of its own, and nowhere else", () => {
     // WHEN
     const result = pageCoverageErrors(relation, texts, [], spec);

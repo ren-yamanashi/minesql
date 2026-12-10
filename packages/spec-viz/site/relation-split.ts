@@ -1,5 +1,6 @@
 import type { SpecSections } from "../extract/coverage-sections.ts";
 import { sectionParts } from "../extract/section-parts.ts";
+import type { PageNote } from "./flows.ts";
 import type { SpecBlock } from "./relation-blocks.ts";
 import type { RelationParts, ShownSection } from "./relation-content.ts";
 import type { RelationTexts } from "./relation-texts.ts";
@@ -28,6 +29,8 @@ export interface RelationShown {
   drawn?: [string, DrawingKind][];
   /** The texts of the parts of the specification the parts show as they are written. */
   texts?: string[];
+  /** The items of the specification drawn at the end of a section of `relationPlaces`, keyed by the section's id. */
+  notes?: Record<string, PageNote[]>;
 }
 
 /**

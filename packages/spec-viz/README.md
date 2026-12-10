@@ -73,6 +73,9 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
       - レコードの位置を一意に決めるキーのカラム数を持つ
   ```
 
+- A page draws notes below each drawing of its flows, of any kind (a diagram, a table or a section of the specification, a drawing of `models/`; the tables of one title of `tables` are one drawing, keyed by the id of the first), below each class diagram of `models/`, and at the end of a section the parts of its relation's texts show under a heading of their own (see Pages of relations). It draws none below its diagram of the parts and its further diagrams, the byte layouts below its drawings, a drawing of the flows of a part of the storage engine but the main flow (the notes are in the page's own flows), a drawing or a table a cell of `compare` holds, and a drawing the parts of a relation's texts draw. The kinds of drawings of the flows are named once for the build (`drawingLists` in `site/noted-drawings.ts`), and the types fail until a kind of drawing the flows get is named there.
+- The build fails when `notes` names a drawing the page does not draw or draws with no notes below it, and says which: `<page> notes: <id> is not drawn`, `… is drawn in a cell of a section laid side by side, which does not draw its notes`, `… is drawn as a <kind> by the parts of the relation's texts, which draw no notes below a drawing`, or `… is drawn as a <kind> with no notes below it`.
+
 - `breaks` in `texts/` breaks the label of a box of a flowchart of the specification where its words have `\n`, keyed by the flowchart's ID and the box's ID. The words are the label of the source with `\n` added (the source's `<br/>` left out); a line wider than the box still wraps.
 
   ```yaml
@@ -701,6 +704,19 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - Each part of `texts/relations/<slug>.yaml` is shown by the page that shows its section (the main flow by `inside.flow.section`, the frame by `inside.frame.section`, each of `details` by its own section, a classDiagram by the section it is in): a page of sections when its `sections` name it, else the page that shows its document. A page of the relation takes a classDiagram with `drawings` by its id, titled by `details.classes.titles`. The purpose is shown by the relation's page. The main flow and the section its button goes to, the frame and its example, and the features and the comparison are on one page.
 - `after` of a child page may also name a section the relation's texts show under a heading of their own (`journey.layers`, `inside.flow`, `inside.frame`, a section of `details`): the link stands at the end of that section.
+- `notes` of the texts of the page that shows such a section (`texts/<slug>.yaml`, or the texts of a child page) may be keyed by the section, named as `after` names it: the items stand at the end of the section, before the links to the child pages, drawn as the notes below a diagram are. `notesFrom` names other sections for it as for a diagram of the specification, and `coverage` and `support` take the items as the notes below a diagram. A drawing the parts draw in a section (a diagram, a table, a classDiagram) draws no notes.
+
+  ```yaml
+  # texts/protocol.yaml: the default scope of Notice, which the message reference writes, at the end of the rules of
+  # the exchange among the details of /protocol
+  notes:
+    001_protocol/communication_flow.md#メッセージのやり取りの規則:
+      - "`scope` の既定は"
+  notesFrom:
+    001_protocol/communication_flow.md#メッセージのやり取りの規則:
+      - 001_protocol/reference/message_spec.md#Notice
+  ```
+
 - For `coverage`, a section the parts show as it is written (its `####` subsections too) shows all its parts: its items and paragraphs as text, and its tables and diagrams by the ids `drawn` names them with (`<document>#<heading>`, numbered for the second of a kind under one heading; a byte table is also `<document>#<n>`). A step of the main flow shows the parts from its first table on. A drawing of ranges the relation's texts title is a model the page draws (`models`).
 - A drawing of ranges titled in `ranges` of `texts/relations/<slug>.yaml` stands under the heading of its section among the relation's parts; any other model of `models/<slug>/` is titled in `texts/<slug>.yaml` and drawn as on a module's page. A class diagram of models/ is drawn after the parts of the relation's texts, as a relation's pages have no diagram of the parts.
 - The build fails when a part's document is shown by no page, the parts that go together are split, a child page is linked to after neither a drawing of its page's flows, a class diagram of `models/` its page draws, nor such a section, or `texts/<slug>.yaml` gives a purpose.

@@ -11,6 +11,16 @@ function withoutHiddenNotes(notes: PageNote[], hidden: ReadonlySet<string>): Pag
   );
 }
 
+/** The notes keyed by drawings or sections without those `hidden` has, and without a key whose notes are all hidden. */
+function notesWithout(notes: Record<string, PageNote[]>, hidden: ReadonlySet<string>): Record<string, PageNote[]> {
+  return Object.fromEntries(
+    Object.entries(notes).flatMap(([id, own]) => {
+      const kept = withoutHiddenNotes(own, hidden);
+      return kept.length > 0 ? [[id, kept] as const] : [];
+    }),
+  );
+}
+
 const without = (texts: string[], hidden: ReadonlySet<string>) => texts.filter((text) => !hidden.has(text));
 
 function treeWithout(nodes: PageTreeNode[], hidden: ReadonlySet<string>): PageTreeNode[] {
@@ -41,13 +51,10 @@ function stateWithout(state: PageStateDiagram, hidden: ReadonlySet<string>): Pag
 export function groupWithoutHidden(group: PageFlowGroup, hidden: ReadonlySet<string>): PageFlowGroup {
   const { notes, ...rest } = group;
   const { choices, bands, trees, matrices, links, states } = rest;
-  const keptNotes = Object.entries(notes ?? {}).flatMap(([id, own]) => {
-    const kept = withoutHiddenNotes(own, hidden);
-    return kept.length > 0 ? [[id, kept] as const] : [];
-  });
+  const keptNotes = notesWithout(notes ?? {}, hidden);
   return {
     ...rest,
-    ...(keptNotes.length > 0 ? { notes: Object.fromEntries(keptNotes) } : {}),
+    ...(Object.keys(keptNotes).length > 0 ? { notes: keptNotes } : {}),
     ...(choices && {
       choices: choices.map(({ intro, ...table }) =>
         intro === undefined || hidden.has(intro) ? table : { ...table, intro },
@@ -89,17 +96,21 @@ function classesWithout(diagram: PageClassDiagram, hidden: ReadonlySet<string>):
 
 /**
  * The page without the texts of the specification `hidden` has (the parts the tables of support tell) where it takes
- * them as text beside a drawing: in its groups of drawings (see groupWithoutHidden), and in the descriptions of the
- * classes of its class diagrams and the notes below those. The ways that show a section's parts as written keep them
- * (see site/support-coverage.ts).
+ * them as text beside a drawing: in its groups of drawings (see groupWithoutHidden), in the descriptions of the
+ * classes of its class diagrams and the notes below those, and in the notes at the end of the sections of its
+ * relation's parts. The ways that show a section's parts as written keep them (see site/support-coverage.ts).
  */
 export function withoutHidden(page: SitePage, hidden: ReadonlySet<string>): SitePage {
   if (hidden.size === 0) return page;
-  const { flows, mainFlow, classes } = page;
+  const { flows, mainFlow, classes, relation, relationShown } = page;
   return {
     ...page,
     ...(flows && { flows: flows.map((group) => groupWithoutHidden(group, hidden)) }),
     ...(mainFlow && { mainFlow: { ...mainFlow, group: groupWithoutHidden(mainFlow.group, hidden) } }),
     ...(classes && { classes: classes.map((diagram) => classesWithout(diagram, hidden)) }),
+    ...(relation?.notes && { relation: { ...relation, notes: notesWithout(relation.notes, hidden) } }),
+    ...(relationShown?.notes && {
+      relationShown: { ...relationShown, notes: notesWithout(relationShown.notes, hidden) },
+    }),
   };
 }
