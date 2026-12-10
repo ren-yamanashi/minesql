@@ -2,12 +2,14 @@ import { Fragment, useContext, useState } from "react";
 import texts from "virtual:ui-texts";
 import type { MainFlow, PageFlowGroup, PageNote } from "../../site/flows.ts";
 import type { LayoutTable } from "../../site/layouts.ts";
-import type { SitePage } from "../../site/pages.ts";
+import type { PageLead, SitePage } from "../../site/pages.ts";
 import { fill } from "../../site/ui-texts.ts";
 import { PageDiagramsContext } from "../compare/page-diagrams.tsx";
 import { PageBandsContext } from "../layout/table-pages.ts";
 import { InlineText } from "../relation/spec-markdown.tsx";
+import { drawingAnchor } from "../ui/arrival.ts";
 import { PageLink } from "../ui/frame.tsx";
+import { LeadLinks } from "../ui/lead-links.tsx";
 import { Section } from "../ui/section.tsx";
 import { groupDrawings, type HeldDrawings } from "./group-drawings.tsx";
 
@@ -21,6 +23,8 @@ interface ProcessFlowsProps {
   tables: LayoutTable[];
   /** The module's child pages, each linked to after the drawing `after`. */
   links: ChildLink[];
+  /** The links to other pages and to their drawings, each after the drawing `after`, after the links to child pages. */
+  leads: PageLead[];
   navigate: (path: string) => void;
   /** The page's drawings, and those a cell of a section laid side by side holds. */
   held: HeldDrawings;
@@ -32,12 +36,12 @@ interface ProcessFlowsProps {
  * The flowcharts and the sequence diagrams of the page's 処理の流れ, and the state diagrams, the tables the reader picks
  * a row of, the interval diagrams of its documents and the drawings of models/ (see group-drawings.tsx), in the order
  * the documents write them, each followed by the items of the specification noted below it and the links to the child
- * pages it leads to, grouped by the storage engine's parts. The scenarios of models/ are played in the same order. The
- * envelopes of the sequence diagrams open the page's byte tables, and the fields of a band drawn among the drawings the
- * other bands drawn among them.
+ * pages and the other pages it leads to, grouped by the storage engine's parts. The scenarios of models/ are played in
+ * the same order. The envelopes of the sequence diagrams open the page's byte tables, and the fields of a band drawn
+ * among the drawings the other bands drawn among them.
  */
-export function ProcessFlows({ groups, main, tables, links, navigate, held, heading }: ProcessFlowsProps) {
-  const shared = { tables, links, navigate, held };
+export function ProcessFlows({ groups, main, tables, links, leads, navigate, held, heading }: ProcessFlowsProps) {
+  const shared = { tables, links, leads, navigate, held };
   const head = heading ?? texts.flows;
   const [bands] = useState(() => new Map<string, HTMLElement>());
   return (
@@ -72,11 +76,12 @@ interface GroupProps {
   group: PageFlowGroup;
   tables: LayoutTable[];
   links: ChildLink[];
+  leads: PageLead[];
   navigate: (path: string) => void;
   held: HeldDrawings;
 }
 
-function Group({ group, tables, links, navigate, held }: GroupProps) {
+function Group({ group, tables, links, leads, navigate, held }: GroupProps) {
   const { classes } = useContext(PageDiagramsContext);
   // The notes below a class diagram of models/ the group draws are those of the page's class diagram.
   const placed = new Set((group.classes ?? []).map(({ id }) => id));
@@ -84,7 +89,7 @@ function Group({ group, tables, links, navigate, held }: GroupProps) {
     const notes = placed.has(id) ? classes.find((one) => one.id === id)?.notes : group.notes?.[id];
     return (
       <Fragment key={id}>
-        {node}
+        <div id={drawingAnchor(id)}>{node}</div>
         {notes && <Notes notes={notes} className="flow-notes" />}
         {links
           .filter((link) => link.after === id)
@@ -95,6 +100,7 @@ function Group({ group, tables, links, navigate, held }: GroupProps) {
               </PageLink>
             </p>
           ))}
+        <LeadLinks leads={leads.filter((lead) => lead.after === id)} navigate={navigate} />
       </Fragment>
     );
   });

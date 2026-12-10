@@ -109,6 +109,9 @@ notes:
     - "権限の検査:"
     - "ステートメントごとの検証:"
     - DDL とアカウント管理ステートメントの定義の検証
+leadsTo:
+  prepare/expression.md:
+    - /prepare/type-rules
 coverage:
   finished:
     - 008_prepare/prepare.md

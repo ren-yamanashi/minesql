@@ -107,6 +107,9 @@ order:
     - 001_protocol/communication_flow.md#実行ステータスの Notice の値
     - protocol/last-insert-id.md
     - protocol/insert-example.md
+leadsTo:
+  001_protocol/communication_flow.md#SQL 実行の流れ:
+    - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
 coverage:
   sections:
     # The item is shown beside the stage of 全体像 on the page above, at its note of the step.

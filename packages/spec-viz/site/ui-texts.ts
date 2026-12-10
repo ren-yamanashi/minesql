@@ -46,7 +46,7 @@ const keys = {
   ],
   flows: ["heading", "hint", "across"],
   layouts: ["heading", "hint", "continued", "shrunk", "offset", "size", "separator"],
-  chrome: ["overview", "diagram", "pages", "modules", "across", "skip", "title", "child"],
+  chrome: ["overview", "diagram", "pages", "modules", "across", "skip", "title", "child", "lead"],
   sidebar: ["open", "close"],
   announce: ["vertex", "message", "note"],
   figure: ["flowchart", "sequence", "classDiagram", "classDiagrams", "stateDiagram"],

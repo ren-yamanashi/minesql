@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { PageFlowGroup } from "./flows.ts";
 import type { LayoutTable } from "./layouts.ts";
-import { pageTables, withTablePages } from "./opened-tables.ts";
+import { pageTables, tableHomes, withTablePages } from "./opened-tables.ts";
 import type { PageSequence } from "./sequences.ts";
 
 const table = (id: string, opens?: string): LayoutTable => ({
@@ -40,6 +40,24 @@ describe("pageTables", () => {
 
     // THEN
     expect(result.map((found) => found.id)).toEqual(["p.md#1", "m.md", "c.md"]);
+  });
+});
+
+describe("tableHomes", () => {
+  it("gives each table the page that has it as its own, and a table drawn only as bands the first page that draws it", () => {
+    // GIVEN: input({ path, layouts, flows }[])
+    const band = { id: "acl.md#1", at: 1, table: table("acl.md#1") };
+    const pages = [
+      { path: "/connection", flows: [{ flows: [], byteBands: [band, { ...band, id: "c.md", table: table("c.md") }] }] },
+      { path: "/protocol", flows: [{ flows: [], byteBands: [{ ...band, id: "c.md", table: table("c.md") }] }] },
+      { path: "/acl", layouts: [{ tables: [table("acl.md#1")] }] },
+    ];
+
+    // WHEN
+    const result = tableHomes(pages);
+
+    // THEN
+    expect(Object.fromEntries(result)).toEqual({ "acl.md#1": "/acl", "c.md": "/connection" });
   });
 });
 

@@ -34,6 +34,19 @@ describe("parseUiTexts", () => {
     expect(result.chrome.skip).toBe("Skip to the page");
     expect(Object.keys(result.announce)).toEqual(["vertex", "message", "note"]);
   });
+
+  it("reads the words of a link to a drawing of another page with the drawing's title and the page's", () => {
+    // GIVEN
+    const yaml = readFileSync(join(textsDir, "ui", "controls.yaml"), "utf8");
+
+    // WHEN
+    const result = parseUiTexts(yaml, "ui/controls.yaml");
+
+    // THEN
+    expect(fill(result.chrome.lead, { drawing: "認証のメッセージ", title: "メッセージの欄" })).toBe(
+      "Open 認証のメッセージ on the page of メッセージの欄 ▸",
+    );
+  });
 });
 
 describe("fill", () => {

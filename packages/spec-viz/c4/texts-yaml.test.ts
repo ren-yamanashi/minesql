@@ -543,6 +543,39 @@ describe("parseTexts", () => {
     expect(() => parseTexts("order:\n  a.md#挿入: b", "test.yaml")).toThrow("test.yaml order a.md#挿入: not a list");
   });
 
+  it("reads where the links after each drawing lead, keyed by the drawing", () => {
+    // GIVEN: input(string)
+    const yaml: string = [
+      "elements: {}",
+      "relations: {}",
+      "leadsTo:",
+      "  m/s.md:",
+      "    - a.md#認証",
+      "    - /connection/auth-handler",
+    ].join("\n");
+
+    // GIVEN: output(PageTexts)
+    const expected: PageTexts = {
+      elements: {},
+      relations: {},
+      leadsTo: { "m/s.md": ["a.md#認証", "/connection/auth-handler"] },
+    };
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual(expected);
+    expect(parseTexts(printTexts(expected), "test.yaml")).toEqual(expected);
+  });
+
+  it("throws when leadsTo is not a mapping or the destinations after a drawing are not a list", () => {
+    // WHEN
+    // THEN
+    expect(() => parseTexts("leadsTo: a", "test.yaml")).toThrow("test.yaml leadsTo: not a mapping");
+    expect(() => parseTexts("leadsTo:\n  m/s.md: /a", "test.yaml")).toThrow("test.yaml leadsTo m/s.md: not a list");
+  });
+
   it("throws when the purpose is not a string, journey is not a list, mainFlow lacks a heading or has an unknown key", () => {
     // WHEN
     // THEN

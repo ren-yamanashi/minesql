@@ -12,6 +12,9 @@ notes:
     - この手続きは認証より前にだけ
     - 認証後に送ると
     - "`CapabilitiesGet`: サーバーが持つ"
+leadsTo:
+  protocol/reference/capabilities-set.md:
+    - 001_protocol/reference/message_spec.md#capability ネゴシエーション
 coverage:
   sections:
     001_protocol/communication_flow.md#2. capability ネゴシエーション (任意):

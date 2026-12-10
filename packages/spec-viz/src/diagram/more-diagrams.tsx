@@ -1,11 +1,13 @@
 import texts from "virtual:ui-texts";
 import type { PageClassDiagram } from "../../site/models.ts";
-import type { SitePage } from "../../site/pages.ts";
+import type { PageLead, SitePage } from "../../site/pages.ts";
 import { fill } from "../../site/ui-texts.ts";
 import { Notes } from "../flow/process-flows.tsx";
 import { ClassDiagram } from "../relation/class-diagram.tsx";
+import { drawingAnchor } from "../ui/arrival.ts";
 import { Figure } from "../ui/figure.tsx";
 import { PageLink } from "../ui/frame.tsx";
+import { LeadLinks } from "../ui/lead-links.tsx";
 import { Section } from "../ui/section.tsx";
 import { Diagram } from "./diagram.tsx";
 
@@ -20,6 +22,8 @@ interface MoreDiagramsProps {
   onOpen: (viewId: string) => void;
   /** The page's child pages, each linked to after the drawing `after`: those after a class diagram stand below it. */
   links: ChildLinks;
+  /** The links to other pages and to their drawings, each after the drawing `after`, after the links to child pages. */
+  leads: PageLead[];
   navigate: (path: string) => void;
 }
 
@@ -27,7 +31,7 @@ interface MoreDiagramsProps {
  * The class diagrams that follow the module's first diagram, then the module's further diagrams, each under its title
  * and followed by its class diagrams.
  */
-export function MoreDiagrams({ diagrams, classes, first, onOpen, links, navigate }: MoreDiagramsProps) {
+export function MoreDiagrams({ diagrams, classes, first, onOpen, links, leads, navigate }: MoreDiagramsProps) {
   const after = (viewId: string) =>
     classes
       .filter((diagram) => diagram.after === viewId)
@@ -36,6 +40,7 @@ export function MoreDiagrams({ diagrams, classes, first, onOpen, links, navigate
           key={diagram.id}
           diagram={diagram}
           links={links.filter((link) => link.after === diagram.id)}
+          leads={leads.filter((lead) => lead.after === diagram.id)}
           navigate={navigate}
         />
       ));
@@ -60,12 +65,19 @@ interface ClassesProps {
   diagram: PageClassDiagram;
   /** The child pages linked to after the class diagram. */
   links: ChildLinks;
+  /** The other pages linked to after the class diagram. */
+  leads: PageLead[];
   navigate: (path: string) => void;
 }
 
-function Classes({ diagram, links, navigate }: ClassesProps) {
+function Classes({ diagram, links, leads, navigate }: ClassesProps) {
   return (
-    <Section className="more-diagram" heading={diagram.title} headingClassName="more-diagram-heading">
+    <Section
+      className="more-diagram"
+      id={drawingAnchor(diagram.id)}
+      heading={diagram.title}
+      headingClassName="more-diagram-heading"
+    >
       <ClassDiagram
         diagram={{ id: diagram.id, title: "", source: diagram.source }}
         name={fill(texts.figure.classDiagram, { title: diagram.title })}
@@ -79,6 +91,7 @@ function Classes({ diagram, links, navigate }: ClassesProps) {
           </PageLink>
         </p>
       ))}
+      <LeadLinks leads={leads} navigate={navigate} />
     </Section>
   );
 }
