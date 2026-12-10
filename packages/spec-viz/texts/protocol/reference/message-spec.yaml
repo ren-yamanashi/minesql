@@ -6,16 +6,6 @@ bands:
 tables:
   型定義ファイル:
     - 001_protocol/reference/message_spec.md#型定義ファイルの構成
-  メッセージ種別の一覧:
-    - "001_protocol/reference/message_spec.md#クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)"
-    - "001_protocol/reference/message_spec.md#サーバー → クライアント (mysqlx.proto の `ServerMessages.Type`)"
-notes:
-  # The two tables are one drawing, which takes the id of the first; the note is of the second (notesFrom).
-  "001_protocol/reference/message_spec.md#クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)":
-    - "`NOTICE` の値 11 は"
-notesFrom:
-  "001_protocol/reference/message_spec.md#クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)":
-    - "001_protocol/reference/message_spec.md#サーバー → クライアント (mysqlx.proto の `ServerMessages.Type`)"
 prose:
   - 001_protocol/reference/message_spec.md#実行ステータスの Notice
 coverage:
