@@ -2,6 +2,8 @@
 from:
   - 006_dictionary/data_dictionary.md#定義の変更 (DDL)
 at: 途中で失敗したら
+outside:
+  R: external
 ---
 
 ```mermaid

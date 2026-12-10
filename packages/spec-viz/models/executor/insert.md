@@ -2,6 +2,8 @@
 from:
   - 010_executor/executor.md#INSERT
   - 010_executor/executor.md#実行計画とイテレータ
+outside:
+  D: storage
 ---
 
 ```mermaid

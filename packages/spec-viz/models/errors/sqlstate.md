@@ -3,6 +3,9 @@ from:
   - errors/errors.md#SQLSTATE の決まり方
   - errors/errors.md#ディスパッチャ
   - errors/errors.md#SQL ステートメントの処理
+outside:
+  F: dispatcher
+  E: dispatcher
 ---
 
 ```mermaid

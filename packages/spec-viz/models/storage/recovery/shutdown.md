@@ -2,6 +2,9 @@
 from:
   - 011_storage/010_recovery/recovery.md#正常終了
   - 011_storage/010_recovery/recovery.md#正常終了 2
+outside:
+  D1: storage/buffer
+  D2: storage/buffer
 ---
 
 ```mermaid

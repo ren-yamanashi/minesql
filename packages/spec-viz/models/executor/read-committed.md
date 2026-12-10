@@ -2,6 +2,9 @@
 from:
   - 010_executor/executor.md#ロック読み取り
 at: READ COMMITTED では
+outside:
+  K: storage
+  L: storage
 ---
 
 ```mermaid

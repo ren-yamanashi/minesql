@@ -2,6 +2,8 @@
 from:
   - 010_executor/executor.md#結合
 at: 条件を置く段
+outside:
+  PRE: optimizer
 ---
 
 ```mermaid

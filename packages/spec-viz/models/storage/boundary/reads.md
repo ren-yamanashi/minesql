@@ -3,6 +3,8 @@ from:
   - 011_storage/001_boundary/storage_boundary.md#トランザクション
   - 011_storage/001_boundary/storage_boundary.md#担うこと
 at: Consistent Read (ロックを取らない読み取り)
+outside:
+  R: external
 ---
 
 ```mermaid

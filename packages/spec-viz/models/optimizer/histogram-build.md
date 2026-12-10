@@ -2,6 +2,14 @@
 from:
   - 009_optimizer/optimizer.md#ヒストグラム
 at: 読む行の割合を、メモリの上限と 1 行の大きさから決める
+outside:
+  B: storage
+  ALL: storage
+  C: storage
+  D: storage
+  SK: storage
+  RD: storage
+  N: storage
 ---
 
 ```mermaid

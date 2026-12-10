@@ -1,6 +1,8 @@
 ---
 from:
   - 010_executor/executor.md#ORDER BY と LIMIT
+outside:
+  A: optimizer
 ---
 
 ```mermaid
