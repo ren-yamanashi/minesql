@@ -46,7 +46,7 @@ export type StageTexts = { drawing: string } & ({ note: string } | { box: string
 export interface BadgeTexts {
   /** The text of the message, as the diagram writes it. */
   after: string;
-  /** The name of the participant, as the diagram shows it. */
+  /** The name of the participant, as the page draws it (see site/participants.ts). */
   participant: string;
   badge: string;
 }

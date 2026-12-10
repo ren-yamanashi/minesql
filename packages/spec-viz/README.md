@@ -80,6 +80,17 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
       EX: "SQL コマンドを実行する \n(行と実行ステータスは途中でデリゲートへ)"
   ```
 
+- `participants` in `texts/` draws a participant of a sequence diagram of the specification by another name, keyed by the diagram's ID and by the name the diagram shows; the participants it does not name keep the names of the diagram. Participants given one name are drawn as one participant, at the place of the first of them in the diagram: a message between them is a message from that participant to itself, and a note over any of them is over it. `badges` names a participant by the name the page draws it by.
+- The build fails when `participants` names a diagram that is not a sequence diagram of the specification the page draws (a sequence diagram of `models/` names its participants itself), or a name no participant of the diagram shows, and names the diagram and the name.
+
+  ```yaml
+  # texts/storage.yaml: the list of the commit is drawn as the transaction, and the row locks as the lock
+  participants:
+    011_storage/008_transaction/transaction.md#コミット:
+      一覧: トランザクション
+      行ロック: ロック
+  ```
+
 - A `\n` in the title of an element or a frame, or in the label of a line of a view in `texts/`, breaks its line in the drawing; the text read out to screen readers reads it as one line. A line break of a paragraph of the specification (`\` at the end of a line) is a line break in notes and descriptions, and a line may break after a `_` of a name of code.
 
 ### Diagrams drawn from the text of the specification

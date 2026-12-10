@@ -63,6 +63,11 @@ sequences:
   011_storage/006_undo/undo_log.md#行の変更: 行の変更
   011_storage/008_transaction/transaction.md#コミット: 書き込んだトランザクションのコミット
   storage/transaction/commit-read-only.md: 書き込んでいないトランザクションのコミット
+# The participants of the commit are the parts: the list is the transaction's, and the row locks are the lock's.
+participants:
+  011_storage/008_transaction/transaction.md#コミット:
+    一覧: トランザクション
+    行ロック: ロック
 # What each change of a row puts on its card, the state of the transaction on its card, and where the commit holds on
 # the cards of the logs.
 badges:
