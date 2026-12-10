@@ -123,7 +123,7 @@ coverage:
         - acl/digest-text.md
         - acl/example.md
       # The page of the format shows the byte table, the example with its assumptions above its band, and how the digest
-      # is written into characters with the notes below the groups of bytes.
+      # is written into characters.
       read:
         - "`caching_sha2_password` の認証文字列は"
         - プラグインの印
@@ -148,8 +148,6 @@ coverage:
         - 最後の C (32 バイト)
         - 43 文字にする方法
         - 文字の表は
-        - C のバイトを 3 つずつ組にし
-        - w の下位から 6 ビットずつ
         - 組 (b2, b1, b0) と文字数は
         - (C[0], C[10], C[20])
         - (C[15], C[25], C[5])

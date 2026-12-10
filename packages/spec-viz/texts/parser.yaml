@@ -125,9 +125,7 @@ coverage:
         - "構文解析器 (parser):"
         - 文法に合わない入力には
         - "AST:"
-        - クエリブロックは 1 つの SELECT に
         - 未解決とは
-        - プリペアが同じノードに
         - "SQL コマンド (Sql_cmd):"
         - パーサーが種別に合う
         - "例: `SELECT name"
@@ -181,18 +179,10 @@ coverage:
         - parser/syntax-parser.md
         - parser/syntax-error-message.md
       # The main flow shows that the parsing makes the AST and that the prepare decides what depends on the context; the
-      # flowchart of the kinds shows how the kind of the SQL command is chosen; the notes on the pages of the lexer and
-      # the syntax parser show how they are made, how the nodes are built and the words of a syntax error.
+      # notes on the page of the syntax parser show the words of a syntax error.
       read:
         - 構文解析が AST を直接作り
         - MineSQL の AST のノードは
-        - ステートメントの種別の違いは
-        - どの種別の SQL コマンドを作るかは
-        - SQL コマンドを受け取る内部セッションは
-        - "子が揃ってから親を作る:"
-        - 字句解析器は手書きにする
-        - 構文解析器は文法ファイルから
-        - 文法の衝突は 0 を維持する
         - 構文エラーの文言は
       support:
         - パーサーは文字列から AST を持つ

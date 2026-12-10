@@ -293,20 +293,10 @@ coverage:
         - executor/join-conditions.md
         - executor/hash-join.md
         - executor/chunk-count.md
-      # The flowcharts of the hash join and of the number of chunks, with the notes below them, are on the page of the
-      # join buffer.
+      # The flowcharts of the hash join and of the number of chunks are on the page of the join buffer.
       read:
         - 塊の数の式
         - "`塊の数 = "
-        - "ビルド側の推定行数:"
-        - "ハッシュ表の行数:"
-        - "0.9:"
-        - 例
-        - "仮定: ビルド側の推定行数"
-        - 計算
-        - 残りの行数 =
-        - 1 つの塊の行数 =
-        - 切り上げ (90,000 / 9,000)
         - テーブルが 3 つ以上のときは
         - 実行計画は、左の子が深くなる
         - 条件を置く段
@@ -325,13 +315,10 @@ coverage:
         - ビルド側の行を読み
         - ビルド側を読み終えたら
         - 一致した行ごとに
-        - 等価の結合条件がないとき
         - 結合バッファが 1 で一杯になったときは
         - 残りのビルド側の行を
         - 2 で読むプローブ側の行は
         - プローブ側を読み終えたら、塊の組ごとに
-        - 1 つの塊のビルド側の行が
-        - ハッシュ表を入れ替えるたびに
         - 文に LIMIT があり、並べ替えがないときは
         - 結合バッファが一杯になったら
         - プローブ側を読み終えたら、ハッシュ表を空にして
@@ -344,7 +331,7 @@ coverage:
       models:
         - executor/update-row.md
         - executor/set-order.md
-      # The UPDATE flowchart, with the notes below it, is on the page of the temporary file of the positions of rows.
+      # The UPDATE flowchart is on the page of the temporary file of the positions of rows.
       read:
         - UPDATE の流れ
         - UPDATE のイテレータは
@@ -352,9 +339,6 @@ coverage:
         - "`SET` の代入は左から順に"
         - 後の代入の式は
         - "例: `a` が 1 の行で"
-        - 走査中のインデックスのカラムを更新するときに
-        - DELETE は走査に使うインデックス
-        - ストレージエンジンの削除は
     010_executor/executor.md#実行計画の例:
       models:
         - executor/plan-1.md

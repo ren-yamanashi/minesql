@@ -366,8 +366,8 @@ coverage:
         - storage/ddl/index-usable.md
         - storage/ddl/row-log-fields.md
       # The diagram of INPLACE shows the stages, the matrix where DML writes and the flowchart when an index can be
-      # read. The page of byte layouts shows the matrix which fields a record has, and the items above and below the
-      # table of a record's fields (the last three here).
+      # read. The page of byte layouts shows the matrix which fields a record has, and the item above the table of a
+      # record's fields (the last one here).
       read:
         - MySQL での仕様
         - MineSQL 特有の仕様
@@ -391,8 +391,6 @@ coverage:
         - テーブルを作り直す間は、DML は元の
         - 作り直しの削除は、主キーの欄で記録を終える
         - 記録は次の順にバイトを並べる
-        - 更新が更新前の主キーを持つのは
-        - 長さの部分は、レコードの長さの配列
       trim:
         - 行ログの大きさの上限と
     011_storage/009_ddl/ddl.md#インデックスの構築:

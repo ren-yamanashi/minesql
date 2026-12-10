@@ -382,13 +382,6 @@ coverage:
       models:
         - parser/rename.md
         - parser/rename-table.md
-      # The notes of the scenario of RENAME TABLE, on the page of the SQL command, show how it runs.
-      read:
-        - "`RENAME TABLE` は `ALTER TABLE` の処理を通さず"
-        - 並べた組を前から順に名前を変え
-        - 途中で失敗したら
-        - "例: `RENAME TABLE a TO tmp"
-        - "`CREATE INDEX` / `DROP INDEX` は `ALTER TABLE` の処理で実行する"
       support:
         - 005_parser/reference/sql_parser_spec.md#RENAME TABLE
       # The names of MySQL's source the items point to.
@@ -481,12 +474,10 @@ coverage:
         - parser/statement-entry.md
         - parser/statement-end.md
         - parser/tokens.md
-      # The flowchart of the end of a statement shows the input it takes, and the notes of the tokens on the page of the
-      # lexer the token at the end of the input.
+      # The flowchart of the end of a statement shows the input it takes.
       read:
         - 1 回の解析で受け取るのは 1 つのステートメントで
         - "`;` の後ろに別のステートメントが続いていれば"
-        - 入力の終わりは字句解析器が
         - 空の入力
         - 空白だけの入力は
         - コメントだけの入力は
@@ -521,8 +512,6 @@ coverage:
         - 閉じていないバッククォートと
         - 空の入力は `ER_EMPTY_QUERY`
         - そのため MineSQL の字句解析器は
-        - 字句の誤りも同じ構文エラーとして報告する
-        - MineSQL も字句解析器ではエラーを起こさず
         - 構文エラーの深刻度は
         - 名前の妥当性 (長さ
       support:
@@ -546,9 +535,11 @@ coverage:
         - ER_EMPTY_QUERY
         - sql_statement での判定
       # The documents the items point to, which the reader cannot open from the page: one the site does not show, and
-      # one named by its file.
+      # one named by its file. The note of the lexer's errors says MineSQL without the item of MySQL before it.
       reword:
         期待していたトークンの列挙:
           - (ideology.md)
         構文エラーの深刻度は:
           - (sql_parser.md のエラー)
+        MineSQL も字句解析器では:
+          - MineSQL も: MineSQL は

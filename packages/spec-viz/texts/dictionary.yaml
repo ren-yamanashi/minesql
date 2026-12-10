@@ -177,10 +177,9 @@ coverage:
       models:
         - dictionary/root-pages.md
       # The flowchart shows the two branches and the last step; the band on the page of the root pages the pages of MySQL
-      # and of MineSQL, with the rules below it; the notes of the table of the keys on the page of the dictionary tables
-      # the file, the ids and how a later startup opens the tables.
+      # and of MineSQL; the notes of the table of the keys on the page of the dictionary tables the file, the ids and how
+      # a later startup opens the tables.
       read:
-        - 決まった位置の規則 (MySQL の仕様)
         - ディクショナリテーブルのテーブルスペースのファイル名は
         - サーバーのテーブルスペースの id は 1
         - InnoDB のテーブルスペース ID は
@@ -194,18 +193,9 @@ coverage:
         - "ページ 2: 最初の inode"
         - "ページ 3: SDI"
         - inode のページに当たるのは
-        - 87 は
-        - インデックス 1 つは、ブランチノードとリーフノード
-        - インデックス 1 つは、ルートのページを
-        - inode のページが一杯になると
         - 2 回目以降の起動では、この規則で
         - 保存された定義を読む前に
-        - 決まった位置の規則 (MineSQL 特有の仕様)
-        - MySQL と同じく、ディクショナリテーブルの並びの順に
-        - ルートページ番号は、ページ 2 から順に振る
         - MineSQL のページ 0 と 1 は
-        - 変更バッファのビットマップのページは置かない
-        - SDI を持たない
         - inode のページに当たる番号を飛ばす規則は
         - "例: ページ 45 と 88"
         - "例: ルートページ番号は、ページ 2〜44"

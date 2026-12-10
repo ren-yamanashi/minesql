@@ -1,14 +1,18 @@
 import { acrossModules } from "../extract/across-documents.ts";
 import { type CoverageSection, specSections } from "../extract/coverage-sections.ts";
 import { specData } from "../extract/spec-data.ts";
+import { childPages } from "../site/children.ts";
 import { pageDisplays } from "../site/display-coverage.ts";
 import { shownText } from "../site/display-words.ts";
 import { pageTexts, type SitePage } from "../site/pages.ts";
 import { partWays, unshownSection } from "../site/part-coverage.ts";
 import { coverageReport, siteDrawings } from "../site/section-coverage.ts";
+import { drawingTakers, takenDrawings, takenSources } from "./child-drawings.ts";
 import { modelsDir, readModelDiagrams } from "./module-pages.ts";
 import { pageDrawings } from "./page-coverage.ts";
-import { relationSlugs } from "./relation-pages.ts";
+import { moduleDocumentPaths } from "./page-scopes.ts";
+import { relationModules, relationSlugs } from "./relation-pages.ts";
+import { sectionIndex } from "./section-index.ts";
 import { specRoot } from "./spec-model.ts";
 import { readTexts, textsDir } from "./texts-files.ts";
 
@@ -20,7 +24,14 @@ export async function siteCoverage(sitePages: SitePage[]): Promise<ReturnType<ty
   const spec = specSections(specRoot);
   const texts = readTexts(textsDir);
   const { modules, entries } = await specData(specRoot);
-  const models = await readModelDiagrams(modelsDir, [...modules, ...acrossModules(specRoot, entries)], relationSlugs());
+  const across = acrossModules(specRoot, entries);
+  const models = await readModelDiagrams(modelsDir, [...modules, ...across], relationSlugs());
+  // The drawings each page takes from other pages, as writeModel finds them.
+  const all = [...modules, ...relationModules(specRoot, entries), ...across];
+  const index = sectionIndex(specRoot);
+  const children = childPages(all, texts, moduleDocumentPaths(specRoot, all), index.headings);
+  const taken = takenDrawings(drawingTakers(children, texts).takers, models, index, texts).taken;
+  const sources = takenSources(taken, children, texts, models);
   const owners = new Map(
     Object.entries(texts).flatMap(([page, own]) =>
       Object.entries(own.coverage?.sections ?? {}).map(([id, shown]) => [id, { page, shown }] as const),
@@ -30,7 +41,7 @@ export async function siteCoverage(sitePages: SitePage[]): Promise<ReturnType<ty
   const displays = pageDisplays(pages, spec);
   const drawingsOf = (page: SitePage) => {
     const shownAs = (text: string) => shownText(displays(pageTexts(page)), text);
-    return pageDrawings(page, models, texts[pageTexts(page)], spec, shownAs);
+    return pageDrawings(page, models, texts[pageTexts(page)], spec, shownAs, sources.get(pageTexts(page)));
   };
   // A section's coverage may name a drawing or a model of any page.
   const site = siteDrawings(sitePages.map(drawingsOf));

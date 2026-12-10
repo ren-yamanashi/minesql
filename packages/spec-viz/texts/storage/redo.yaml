@@ -429,7 +429,7 @@ coverage:
         - storage/redo/matched-length.md
       # The tree shows the kinds of the types, the bands the forms of the numbers and of the row versions, the drawing
       # of ranges what the two deletions remove, and the flowcharts the length of a field and the matched length. The
-      # page of byte layouts shows the items above its bands and tables and the notes below them.
+      # page of byte layouts shows the items above its bands and tables.
       read:
         - MySQL での仕様
         - 先頭は型 (1 バイト)
@@ -444,7 +444,6 @@ coverage:
         - "動的メタデータ:"
         - インデックスの一括ロードの印 (
         - 可変長の整数 (32 ビット) は
-        - バイトはビッグエンディアンで並べる
         - "数値の例: 300 (0x12C)"
         - "数値の例: 0xFFFFFFF0"
         - 下位 10 ビットの 0x3F0
@@ -453,24 +452,10 @@ coverage:
         - "0xFF で区切る: 上位 32 ビットが 0 なら"
         - "0xFF で区切る: 上位 32 ビットが 0 でなければ"
         - 先頭の欄は次のとおり
-        - 区切りの型と詰め物の型は
-        - 動的メタデータの型の先頭は
-        - テーブル ID と版は 64 ビットの値で
-        - ファイルの操作の型は
         - DYNAMIC のテーブルで書く型の値と
-        - ページ内の位置とレコードの位置は
-        - レコードの位置は、レコードヘッダーの直後を指す
-        - パスは末尾に 0 のバイトを付けて書き
-        - undo ログレコードの挿入を適用すると
-        - 書くのは、次のレコードの位置 (2)
-        - undo ページの末尾の消去を適用すると
-        - クラスタ化インデックスの削除マークでは
-        - フラグのビット 0x04 が立っていなければ
         - 末尾の削除は
         - 先頭からの削除は
         - インデックスの情報は次のとおり
-        - ユニークなフィールドの数は
-        - セカンダリインデックスでは、そのインデックスのフィールドの数
         - フィールドごとの長さは
         - 可変長のフィールドは
         - NOT NULL のフィールドは
@@ -480,18 +465,13 @@ coverage:
         - 物理的な位置は
         - 追加したカラムなら追加した行バージョン
         - システムカラムの値は次のとおり
-        - セカンダリインデックスのその場での更新では
         - 挿入の中身は次のとおり
         - ストレージエンジンは、挿入したレコードと
         - 比べるのは
         - レコードヘッダーの中で違うバイトに当たったら
         - それ以外で違うバイトに当たったら
-        - 末尾の長さ = 挿入したレコードの長さ
-        - 情報ビット、可変部分の長さ、レコードの長さ、行バージョンのどれかが違えば
-        - 短い挿入の形では
         - 更新の中身は次のとおり
         - 動的メタデータの記録は
-        - 破損したインデックスがなければ
         - MineSQL 特有の仕様
       # What MineSQL does not have, which the table of support tells.
       support:
@@ -501,23 +481,11 @@ coverage:
       models:
         - storage/redo/lsn-blocks.md
         - storage/redo/log-buffer.md
-      # The page of byte layouts shows the formula and the example below the drawing of ranges, whose brackets show the
-      # range of the first file and how the example is split into two blocks.
+      # The brackets of the drawing of ranges on the page of byte layouts show the range of the first file and how the
+      # example is split into two blocks.
       read:
         - MySQL での仕様
-        - redo ログの先頭からのデータのバイト数 d を
-        - LSN = floor(d / 496)
-        - "496: ログブロックのデータ部の大きさ"
-        - "512: ログブロックの大きさ"
-        - "12: ログブロックのヘッダーの大きさ"
-        - 直した LSN は
-        - データディレクトリを作ったときの最初の LSN は 8204
         - 最初のファイルが受け持つ範囲は
-        - "数値の例: 最初の LSN から"
-        - "仮定: 開始 LSN は 8204 で"
-        - "計算: 終わりのデータのバイト数"
-        - "計算: 終了 LSN"
-        - = 17 × 512
         - 600 バイトのうち
         - 残りの 104 バイトは
     011_storage/005_redo/redo_log.md#ログバッファ:
@@ -545,8 +513,8 @@ coverage:
         - storage/redo/lsn-blocks.md
       # The bands show the blocks of the file header, the checkpoint field and the fields of the log block, and the
       # drawing of LSN the parts of the log block. The two columns are headed by the titles of their items. The page of
-      # byte layouts shows the items above its tables, the notes below its drawings and, in two columns, the parts of
-      # the file header MineSQL does not use.
+      # byte layouts shows the items above its tables and, in two columns, the parts of the file header MineSQL does not
+      # use.
       read:
         - MySQL での仕様
         - MineSQL 特有の仕様
@@ -557,22 +525,12 @@ coverage:
         - ログブロックは 512 バイトで
         - ヘッダーは、ブロック番号、データの長さ、エポック番号を持つ
         - ヘッダーは、そのブロックで最初に始まる
-        - LSN を受け持つファイルの中の位置は
-        - 位置 = 2048
-        - "2048: ファイルヘッダーの大きさ"
-        - "数値の例: 最初のファイル"
         - ファイルヘッダーのブロック 0 の欄は
         - フラグのビットは次のとおり
         - チェックポイントの欄 (ブロック 1 と 3) は
         - 末尾の 4 バイト (508 バイト目) は
         - ほかのバイトは 0
         - ログブロックの欄は次のとおり
-        - 割り算は小数を切り捨てる
-        - ブロック番号の最上位ビット
-        - "数値の例: 先頭の LSN が 8192"
-        - ブロック番号 = 1 + 16 = 17
-        - チェックサムを計算しない設定では
-        - ファイルヘッダーのブロックには、設定によらず
         - ファイルヘッダーの暗号化の情報のブロックは
         - ファイルヘッダーのフラグの 0x1 と 0x2 は
       trim:

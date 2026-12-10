@@ -154,7 +154,6 @@ coverage:
         - "`StmtExecute` の処理:"
         - "`sql` なら、"
         - "`mysqlx` なら、"
-        - "`Expect.Open` / `Expect.Close` の処理:"
         - "デリゲート:"
         - 内部セッションは結果を値として返さず
         - このようにすることで

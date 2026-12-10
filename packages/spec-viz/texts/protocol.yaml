@@ -151,15 +151,13 @@ coverage:
   finished:
     - 001_protocol/x_protocol.md
   sections:
-    # The flowchart, on the page of the frame, shows the serialization and the connectors made from the .proto files,
-    # with the other items below it.
+    # The flowchart, on the page of the frame, shows the serialization and the connectors made from the .proto files.
     001_protocol/x_protocol.md#概要:
       models:
         - protocol/proto.md
       read:
         - X Protocol は Protocol Buffers で
         - メッセージの構造は
-        - 型の定義
       support:
         - MySQL の X Protocol は
     001_protocol/x_protocol.md#Protocol Buffers (protobuf):
@@ -167,9 +165,6 @@ coverage:
         - protocol/proto.md
       read:
         - "`.proto` ファイルに型安全に"
-        - Protocol Buffers (protobuf) は
-        - JSON や XML と同じく
-        - バイナリ形式なので
     001_protocol/x_protocol.md#X Protocol / X Plugin / X DevAPI の関係:
       drawn:
         - 001_protocol/x_protocol.md#X Protocol / X Plugin / X DevAPI の関係

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { ModelDiagram } from "../extract/models.ts";
-import { drawingTakers, emptyTablesErrors, takenDrawings, withTakenDrawings } from "./child-drawings.ts";
+import { drawingTakers, emptyTablesErrors, takenDrawings, takenSources, withTakenDrawings } from "./child-drawings.ts";
 import { acl, bytes, drawingsPage, flags, frame, module, page, placeAt } from "./drawings-fixture.test-helper.ts";
 import { pageScopes } from "./page-scopes.ts";
 import type { SectionIndex } from "./section-index.ts";
@@ -219,6 +219,34 @@ describe("withTakenDrawings", () => {
       ["conn", false, true],
       ["conn/bytes", true, false],
     ]);
+  });
+});
+
+describe("takenSources", () => {
+  it("keys the sections of a drawing taken by its id without its kind, and those of a model a page of byte tables notes by its file", () => {
+    // GIVEN
+    const taken = new Map([
+      [
+        "conn/drawn",
+        [
+          { id: `${flags} sequences`, section: flags, from: [flags] },
+          { id: `${flags} formulas`, section: flags, from: [flags] },
+          { id: "acl/check.md", section: check, place: placeAt("acl/check.md", check, "acl"), from: [check, flags] },
+        ],
+      ],
+    ]);
+    const texts = { "conn/bytes": page({ notes: { "conn/flags.md": ["補足"] } }) };
+
+    // WHEN
+    const result = takenSources(taken, [bytes, drawingsPage], texts, models);
+
+    // THEN
+    expect(result).toEqual(
+      new Map([
+        ["conn/drawn", { [flags]: [flags], "acl/check.md": [check, flags] }],
+        ["conn/bytes", { "conn/flags.md": [flags, frame] }],
+      ]),
+    );
   });
 });
 

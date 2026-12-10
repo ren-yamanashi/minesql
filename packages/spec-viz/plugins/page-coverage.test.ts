@@ -359,6 +359,102 @@ describe("pageCoverageErrors with the drawings of the site", () => {
   });
 });
 
+describe("pageDrawings and pageCoverageErrors of the drawings a page takes", () => {
+  const models = [{ ...model, id: "m/o.md", from: ["m/a.md#サーバー"] }];
+  const taken = { "m/o.md": ["m/a.md#サーバー"], "m/c.md": ["m/a.md#サーバー"] };
+  const empty: PageTexts = { elements: {}, relations: {} };
+  const named: SitePage = { path: "/m/b", viewId: "m_b", title: "B", flows: [] };
+  const taker = (notes: string[], classNotes: string[] = []): SitePage => ({
+    path: "/x",
+    viewId: "x",
+    title: "X",
+    flows: [
+      {
+        flows: [],
+        sequences: [{ id: "m/o.md", title: "", at: 0, participants: [], boxes: [], nodes: [] }],
+        notes: { "m/o.md": notes.map((text) => ({ text, children: [] })) },
+      },
+    ],
+    classes: [
+      {
+        id: "m/c.md",
+        title: "",
+        source: "",
+        after: "x",
+        classes: [],
+        notes: classNotes.map((text) => ({ text, children: [] })),
+      },
+    ],
+  });
+  const naming = (coverage: SectionCoverage): PageTexts => ({
+    ...empty,
+    coverage: { finished: ["m/a.md"], sections: { "m/a.md#サーバー": coverage } },
+  });
+
+  it("counts an item the notes of a drawing taken show as shown in the section the page that names it covers", () => {
+    // GIVEN
+    const spec: SpecSections = new Map([
+      ["m/a.md", coverageSections("## サーバー\n\n- 接続を受け入れる\n- 図に書かない\n", "m/a.md")],
+    ]);
+    const page = taker(["接続を受け入れる"]);
+    const own = naming({ models: ["m/o.md"] });
+
+    // WHEN
+    const result = {
+      without: pageCoverageErrors(named, own, models, spec, undefined, siteDrawings([pageDrawings(page, models)])),
+      taken: pageCoverageErrors(
+        named,
+        own,
+        models,
+        spec,
+        undefined,
+        siteDrawings([pageDrawings(page, models, empty, spec, undefined, taken)]),
+      ),
+    };
+
+    // THEN
+    expect(result).toEqual({
+      without: [
+        "m_b coverage m/a.md#サーバー: the item 接続を受け入れる is not shown",
+        "m_b coverage m/a.md#サーバー: the item 図に書かない is not shown",
+      ],
+      taken: ["m_b coverage m/a.md#サーバー: the item 図に書かない is not shown"],
+    });
+  });
+
+  it("counts an item the notes below a class diagram taken show as shown", () => {
+    // GIVEN
+    const spec: SpecSections = new Map([["m/a.md", coverageSections("## サーバー\n\n- 接続を受け入れる\n", "m/a.md")]]);
+
+    // WHEN
+    const result = pageDrawings(taker([], ["接続を受け入れる"]), models, empty, spec, undefined, taken);
+
+    // THEN
+    expect(result.noted).toEqual(new Map([["m/a.md#サーバー", new Set(["接続を受け入れる"])]]));
+  });
+
+  it("lets the section reword an item the notes of a drawing taken show, and counts it as shown as reworded", () => {
+    // GIVEN
+    const spec: SpecSections = new Map([
+      ["m/a.md", coverageSections("## サーバー\n\n- MineSQL も接続を受け入れる\n", "m/a.md")],
+    ]);
+    const own = naming({
+      models: ["m/o.md"],
+      reword: { "MineSQL も接続を受け入れる": [{ words: "MineSQL も", with: "MineSQL は" }] },
+    });
+    const displays = pageDisplays({ m_b: own.coverage }, spec);
+    const shownAs = (page: string) => (text: string) => shownText(displays(page), text);
+    const drawings = pageDrawings(taker(["MineSQL は接続を受け入れる"]), models, empty, spec, shownAs("x"), taken);
+
+    // WHEN
+    const result = pageCoverageErrors(named, own, models, spec, shownAs("m_b"), siteDrawings([drawings]));
+
+    // THEN
+    expect(drawings.noted).toEqual(new Map([["m/a.md#サーバー", new Set(["MineSQL は接続を受け入れる"])]]));
+    expect(result).toEqual([]);
+  });
+});
+
 describe("unownedCoverage", () => {
   it("lists the sections of the coverage the page may not name", () => {
     // GIVEN

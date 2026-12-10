@@ -156,12 +156,10 @@ coverage:
         - session/results.md
         - session/implicit-commit.md
         - session/cleanup.md
-      # The main flow shows where it starts and ends, the sequence diagrams show kill (with its note, on the page of the
-      # execution context) and the results, and the table of the kinds that need the implicit commit the kinds (its row
-      # of BEGIN is marked with the item about it).
+      # The main flow shows where it starts and ends, the sequence diagram of the results the results, and the table of
+      # the kinds that need the implicit commit the kinds (its row of BEGIN is marked with the item about it).
       read:
         - ステートメントの文字列を 1 つ受け取ってから
-        - kill の要求があれば
         - 実行結果は溜めずに
         - デリゲートも溜めず
         - "例: SELECT の場合"
