@@ -262,6 +262,34 @@ describe("parseTexts", () => {
     expect(() => parseTexts("flowOutside: [a]", "test.yaml")).toThrow("test.yaml flowOutside: not a mapping");
   });
 
+  it("reads the names the participants of the sequence diagrams are drawn by, keyed by the diagram and the name it shows", () => {
+    // GIVEN: input(string)
+    const yaml: string = [
+      "participants:",
+      "  a.md#コミット:",
+      "    一覧: トランザクション",
+      "    行ロック: ロック",
+    ].join("\n");
+
+    // GIVEN: output(PageTexts)
+    const expected: PageTexts = {
+      elements: {},
+      relations: {},
+      participants: { "a.md#コミット": { 一覧: "トランザクション", 行ロック: "ロック" } },
+    };
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual(expected);
+    expect(parseTexts(printTexts(expected), "test.yaml")).toEqual(expected);
+    expect(() => parseTexts("participants: [a]", "test.yaml")).toThrow("test.yaml participants: not a mapping");
+    expect(() => parseTexts("participants:\n  a.md#コミット: x", "test.yaml")).toThrow(
+      "test.yaml participants a.md#コミット: not a mapping",
+    );
+  });
+
   it("reads the titles of the models of scenarios as a mapping from their files to titles", () => {
     // GIVEN: input(string)
     const yaml: string = ["elements: {}", "relations: {}", "scenarios:", "  m/s.md: 入れ子"].join("\n");

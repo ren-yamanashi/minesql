@@ -14,6 +14,7 @@ import type { ModuleSpec } from "../extract/types.ts";
 import { flowsWithBadges } from "../site/badges.ts";
 import { withBreaks } from "../site/flow-breaks.ts";
 import { withFlowOutside } from "../site/flow-outside.ts";
+import { withParticipants } from "../site/participants.ts";
 import { finishedErrors } from "../site/section-coverage.ts";
 import { type PageFlowGroup, type PageNote, pageFlows } from "../site/flows.ts";
 import { diagramNotes, type PageClassDiagram, pageClassDiagrams, withClassNotes } from "../site/models.ts";
@@ -103,7 +104,7 @@ export async function modulePageParts(
   const own = models.filter((candidate) => scope.drawsModel(modelPlace(candidate, index)) && !held?.has(candidate.id));
   const owner = flowOwner(specRoot, module, id);
   const broken = withBreaks(scopedFlows(await moduleFlows(specRoot, module, children), draws, held), texts?.breaks, id);
-  const read = await withFlowOutside(broken, texts?.flowOutside, id, owner);
+  const read = withParticipants(await withFlowOutside(broken, texts?.flowOutside, id, owner), texts?.participants, id);
   const added = await withModelFlows(read, own, specRoot, module, children, owner);
   if (added.errors.length > 0) throw new Error(`the models cannot be drawn:\n${added.errors.join("\n")}`);
   const groups = scope.parts ? added.groups : withoutParts(added.groups);

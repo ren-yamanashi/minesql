@@ -25,6 +25,8 @@ export interface PageTexts {
   flowOutside?: Record<string, Record<string, string>>;
   /** The title of each sequence diagram of the page's 処理の流れ (see site/sequences.ts), keyed by its id; empty shows none. */
   sequences?: Record<string, string>;
+  /** The names a sequence diagram of the specification draws its participants by (see site/participants.ts). */
+  participants?: Record<string, Record<string, string>>;
   /** How each state diagram of the page's documents is drawn (see site/state-layout.ts), keyed by its id. */
   states?: Record<string, StateTexts>;
   /** The texts of a view of the page that differ from the page's (a further diagram's), keyed by the view's id. */
