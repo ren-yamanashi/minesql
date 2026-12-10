@@ -1,6 +1,6 @@
 # The page of the part DDL under the storage engine's page. The elements this file does not give are drawn with the
 # texts of texts/storage.yaml.
-purpose: DDL ログは minesql スキーマの隠しテーブルで、戻せない操作の記録を 1 行に 1 件持ち、行ログは INPLACE の間に他のトランザクションが行った変更の記録。インデックスの構築の一時ファイルは走査で集めたエントリーを並べ替えのために書くファイルで、中間テーブルの印は COPY の中間テーブルへの挿入で undo ログと行ロックを省くことを表す
+purpose: テーブルの作成・削除と ALTER TABLE で、ストレージエンジンがテーブル本体を作り、変え、消す。ALTER TABLE の変更ごとに INSTANT、INPLACE、COPY のどれでできるかをサーバーに答え、トランザクションで戻せない操作は DDL ログに記録して、DDL の後と起動時に再生する
 elements:
   server.engine.dd.dl: minesql スキーマの隠しテーブルで、戻せない操作の記録を 1 行に 1 件持つ
   server.engine.dd.rl: INPLACE の間に他のトランザクションが行った変更の記録
