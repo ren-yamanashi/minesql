@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type RelationSpec, relationSpec } from "../extract/relation-spec.ts";
+import type { BlockSource } from "./relation-blocks.ts";
 import type { RelationTexts } from "./relation-texts.ts";
 
 const fence = (source: string) => ["```mermaid", source, "```"].join("\n");
@@ -101,6 +102,17 @@ export async function relationFixture(documents = relationDocuments): Promise<Re
     writeFileSync(join(root, path), markdown);
   }
   return relationSpec(root, "001_protocol");
+}
+
+/** What the blocks of the sections of the specification's shown documents are made from, none shown elsewhere. */
+export function relationBlockSource(spec: RelationSpec, own: Partial<BlockSource> = {}): BlockSource {
+  return {
+    documents: new Map(spec.shown.map((document) => [document.document, document])),
+    sections: new Map(spec.shown.flatMap((document) => document.sections).map((section) => [section.id, section])),
+    sequences: new Map(),
+    elsewhere: new Set(),
+    ...own,
+  };
 }
 
 const x = "001_protocol/x.md";
