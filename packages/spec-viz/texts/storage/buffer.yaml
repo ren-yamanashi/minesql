@@ -401,8 +401,8 @@ coverage:
       models:
         - storage/buffer/doublewrite-files.md
         - storage/buffer/page-write.md
-      # The band on the page of the files shows the files and their parts with the items above and below it, and the
-      # sequence diagram the two ways a page is written.
+      # The band on the page of the files shows the files and their parts with the items above it, and the sequence
+      # diagram the two ways a page is written.
       read:
         - 1 インスタンスの既定では
         - 名前の数字は
@@ -411,12 +411,6 @@ coverage:
         - 区画の数は
         - 1 つの区画は innodb_doublewrite_pages
         - LRU 用のファイルは
-        - ファイルの大きさは次の式で決まる
-        - フラッシュリスト用 = 区画のページ数
-        - LRU 用 = (区画のページ数
-        - "数値の例: 既定の値"
-        - フラッシュリスト用は 128 × 2
-        - LRU 用は (128 × 2 + 512)
         - まとめ書きでは
         - バッチが満杯になるか
         - 続けて、バッチの各ページを

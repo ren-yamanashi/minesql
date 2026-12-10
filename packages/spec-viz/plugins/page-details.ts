@@ -9,6 +9,7 @@ import { noteTexts, type PageFlowGroup, type PageNote } from "../site/flows.ts";
 import { type PageFormula, pageFormula } from "../site/formulas.ts";
 import type { LayoutTable } from "../site/layouts.ts";
 import { pageModelTables } from "../site/model-tables.ts";
+import { diagramNotes } from "../site/models.ts";
 import { findSection } from "../site/section-coverage.ts";
 import type { DetailDrawings } from "./page-drawings.ts";
 
@@ -17,6 +18,29 @@ export function borrowedSources(texts: PageTexts | undefined): Record<string, st
   return Object.fromEntries(
     Object.entries(texts?.bands ?? {}).flatMap(([id, band]) => (typeof band === "string" ? [] : [[id, [band.in]]])),
   );
+}
+
+/**
+ * The texts of the notes the pages write below the drawings they take (`taken`, see takenSources), keyed by each
+ * section such a drawing is drawn from. The notes are read as the page that takes the drawing reads them.
+ */
+export function takenNotes(
+  taken: Map<string, Record<string, string[]>>,
+  texts: Record<string, PageTexts>,
+  models: ModelDiagram[],
+  spec: SpecSections,
+): Record<string, string[]> {
+  const found: Record<string, string[]> = {};
+  for (const [page, sources] of taken) {
+    const keyed = <T>(all: Record<string, T> | undefined) =>
+      Object.fromEntries(Object.entries(all ?? {}).filter(([id]) => sources[id] !== undefined));
+    const own = texts[page];
+    const notes = diagramNotes(keyed(own?.notes), models, spec, page, borrowedSources(own), keyed(own?.notesFrom));
+    for (const [id, shown] of Object.entries(notes)) {
+      for (const section of sources[id] ?? []) found[section] = [...(found[section] ?? []), ...noteTexts(shown)];
+    }
+  }
+  return found;
 }
 
 /** The ids of the drawings of the flow groups, those of the specification and of models/. */
@@ -43,6 +67,8 @@ interface DetailSources {
   drawsFrom: (section: string) => boolean;
   flows: PageFlowGroup[];
   notes: Record<string, PageNote[]>;
+  /** The texts of the notes other pages write below the drawings they take, by the section (see takenNotes). */
+  taken?: Record<string, string[]>;
   /** The views of the page; the reader may choose the elements of the first one. */
   views: C4View[];
   elementTitle: (fqn: string) => string | undefined;
@@ -53,7 +79,8 @@ interface DetailSources {
 /**
  * The page's matrices, byte tables drawn as bands and formulas, its sections laid in two columns among its drawings, and those laid out
  * under its diagram when the reader chooses an element of it. A section laid in columns leaves out the parts its
- * coverage reads as shown by the drawings and the items shown below a drawing. Throws, listing every mismatch (a
+ * coverage reads as shown by the drawings and the items shown below a drawing of the page or below a drawing of the
+ * section another page takes. Throws, listing every mismatch (a
  * formula, a comparison or a band in a section the page does not draw from among them).
  */
 export function detailDrawings(sources: DetailSources): { details: DetailDrawings; chooser?: PageChooser } {
@@ -98,7 +125,8 @@ export function detailDrawings(sources: DetailSources): { details: DetailDrawing
     }
     const parts = sectionParts(section);
     const read = texts?.coverage?.sections[id]?.read ?? [];
-    const omitted = new Set([...noted, ...read.flatMap((words) => partNamed(parts, words)?.text ?? [])]);
+    const fromTaken = sources.taken?.[id] ?? [];
+    const omitted = new Set([...noted, ...fromTaken, ...read.flatMap((words) => partNamed(parts, words)?.text ?? [])]);
     const made = pageCompare(section, own, omitted, offset(section.document), drawings);
     if ("errors" in made) {
       errors.push(...made.errors.map((error) => `${where} compare ${id}: ${error}`));

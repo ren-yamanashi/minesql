@@ -43,15 +43,13 @@ coverage:
         - executor/priority-queue.md
         - executor/merge.md
         - executor/sort-key.md
-      # The flowcharts of filesort and of the priority queue show these items, and the note below the band of the sort
-      # key on the page of its layout the last one.
+      # The flowcharts of filesort and of the priority queue show these items.
       read:
         - filesort は子のイテレータの行を全部読み
         - ソートバッファに収まらないときは
         - 子の行を全部読み終えたら
         - LIMIT があり上位の行数分が
         - 優先度キューを使う条件は
-        - ソートキーの長さの上限は、PAD SPACE
       support:
         - BLOB や全文検索のときだけ
       trim:
