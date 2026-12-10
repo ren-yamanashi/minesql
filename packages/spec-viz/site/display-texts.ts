@@ -12,7 +12,7 @@ import type { PageTreeNode } from "./trees.ts";
 type Show = (text: string) => string;
 
 const notesWith = (notes: PageNote[], show: Show): PageNote[] =>
-  notes.map((note) => ({ text: show(note.text), children: notesWith(note.children, show) }));
+  notes.map((note) => ({ ...note, text: show(note.text), children: notesWith(note.children, show) }));
 
 /** The notes keyed by drawings or sections, each written as the page writes it. */
 const keyedNotesWith = (notes: Record<string, PageNote[]>, show: Show): Record<string, PageNote[]> =>

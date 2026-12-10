@@ -6,10 +6,10 @@ import { sectionTables } from "./choices.ts";
 /** A cell of a table of the specification: its inline Markdown, drawn as the specification writes it. */
 export type SpecCell = PhrasingContent[];
 
-/** A table of the specification as written, under the heading of its section. */
+/** A table of the specification as written, under the heading it is written under. */
 export interface SpecTable {
   id: string;
-  /** The heading of the table's section. */
+  /** The nearest `####` heading above the table in its section, or else the section's title. */
   heading: string;
   header: SpecCell[];
   /** The rows, each with the text of its cells that the words the reader types are looked for in (see wordsOf). */
@@ -51,20 +51,21 @@ export function pageSpecTables(
   where: string,
 ): { tables: PageSpecTables[]; errors: string[] } {
   const errors: string[] = [];
-  const found = sections.flatMap(({ section, offset }) =>
-    sectionTables(section).map(({ id, table }) => {
+  const found = sections.flatMap(({ section, offset }) => {
+    const headings = tableHeadings(section);
+    return sectionTables(section).map(({ id, table }, index) => {
       const [head, ...body] = table.children.map((row) => row.children.map((cell) => cell.children));
       const text = (cells: SpecCell[]) =>
         wordsOf(cells.map((cell) => inlineMarkdown(cell).replaceAll("`", "")).join(" "));
       const shown: SpecTable = {
         id,
-        heading: section.title,
+        heading: headings[index] ?? section.title,
         header: withoutPositions(head ?? []),
         rows: body.map((cells) => ({ cells: withoutPositions(cells), text: text(cells).join(" ") })),
       };
       return { table: shown, at: offset + (table.position?.start.line ?? 0) };
-    }),
-  );
+    });
+  });
   const tables = Object.entries(texts ?? {}).flatMap(([title, ids]): PageSpecTables[] => {
     const own = ids.flatMap((id) => {
       const table = found.find((candidate) => candidate.table.id === id);
@@ -77,6 +78,24 @@ export function pageSpecTables(
     return [{ id: first.table.id, title, at: first.at, tables: own.map(({ table }) => table) }];
   });
   return { tables, errors };
+}
+
+/**
+ * The heading each table of the section is under, in the order of sectionTables: the nearest `####` heading above it,
+ * or the section's title when none is.
+ */
+function tableHeadings(section: CoverageSection): string[] {
+  const headings: string[] = [];
+  let heading = section.title;
+  const visit = (node: CoverageSection["nodes"][number]) => {
+    if (node.type === "table") headings.push(heading);
+    else if ("children" in node) (node.children as CoverageSection["nodes"]).forEach(visit);
+  };
+  for (const node of section.nodes) {
+    if (node.type === "heading") heading = inlineMarkdown(node.children);
+    else visit(node);
+  }
+  return headings;
 }
 
 /** The indexes of the table's rows whose text holds every one of the words; every row's when there is none. */

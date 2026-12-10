@@ -1,6 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, Fragment, type ReactNode } from "react";
 import type { CompareCell, PageCompare } from "../../site/compare.ts";
 import type { PageNote } from "../../site/flows.ts";
+import { noteRuns } from "../../site/note-tree.ts";
 import { InlineText } from "../relation/spec-markdown.tsx";
 import { drawingAnchor } from "../ui/arrival.ts";
 import { usePageDiagram } from "./page-diagrams.tsx";
@@ -119,7 +120,20 @@ function Drawing({
   );
 }
 
+/** The items, each with the items nested in it, and the headings of the notes, each above the items after it. */
 function Items({ items, className }: { items: PageNote[]; className?: string }) {
+  if (items.some((item) => item.heading)) {
+    return noteRuns(items).map((run, index) => (
+      <Fragment key={index}>
+        {run.heading !== undefined && (
+          <p className="note-heading">
+            <InlineText text={run.heading} />
+          </p>
+        )}
+        {run.notes.length > 0 && <Items items={run.notes} className={className} />}
+      </Fragment>
+    ));
+  }
   return (
     <ul className={className}>
       {items.map((item) => (

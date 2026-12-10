@@ -211,6 +211,20 @@
   line-height: 1.7;
 }
 
+/* A heading of the specification among the notes below a diagram, above the items after it. */
+.note-heading {
+  margin: 0.5rem 0 0;
+  padding-left: 1rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.note-heading + .flow-notes {
+  margin-top: 0;
+}
+
 /* The link to the child page the diagram above leads to, framed in the module's color like a choice of where to go. */
 .child-link {
   margin: 0.75rem 0 0;

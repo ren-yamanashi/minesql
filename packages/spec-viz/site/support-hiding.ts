@@ -7,7 +7,7 @@ import type { PageTreeNode } from "./trees.ts";
 /** The notes without those `hidden` has, each left out with the notes nested in it. */
 function withoutHiddenNotes(notes: PageNote[], hidden: ReadonlySet<string>): PageNote[] {
   return notes.flatMap((note) =>
-    hidden.has(note.text) ? [] : [{ text: note.text, children: withoutHiddenNotes(note.children, hidden) }],
+    hidden.has(note.text) ? [] : [{ ...note, children: withoutHiddenNotes(note.children, hidden) }],
   );
 }
 

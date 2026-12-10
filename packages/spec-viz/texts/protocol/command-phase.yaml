@@ -65,6 +65,7 @@ notes:
     - "`table` / `original_table`:"
     - "`schema`: テーブルの"
     - "`compact_metadata` が `true`"
+    - 例
     - 仮定
     - スキーマ `db1` に
     - "`StmtExecute` で `SELECT id, name FROM t`"

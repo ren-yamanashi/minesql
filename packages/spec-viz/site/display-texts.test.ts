@@ -130,6 +130,17 @@ describe("groupWithDisplay", () => {
     expect(result.specTables?.[0]?.tables[0]?.heading).toBe("MySQL の仕様");
   });
 
+  it("writes a heading among the notes as the display says, and keeps it a heading", () => {
+    // WHEN
+    const result = groupWithDisplay(
+      { flows: [], notes: { a: [{ text: title, children: [], heading: true }] } },
+      display,
+    );
+
+    // THEN
+    expect(result.notes).toEqual({ a: [{ text: "MySQL の仕様", children: [], heading: true }] });
+  });
+
   it("adds no way the group does not have", () => {
     // WHEN
     const result = groupWithDisplay({ flows: [] }, display);

@@ -60,6 +60,35 @@ describe("pageSpecTables", () => {
     });
   });
 
+  it("shows a table under the nearest #### heading above it, and a table above every #### heading under its section's heading", () => {
+    // GIVEN
+    const headed = [
+      "## 値",
+      "",
+      "| a |",
+      "| - |",
+      "| 1 |",
+      "",
+      "#### `flags`",
+      "",
+      "- 立てるビット",
+      "",
+      "| b |",
+      "| - |",
+      "| 2 |",
+    ].join("\n");
+    const placed = coverageSections(headed, "v/v.md").sections.map((section) => ({ section, offset: 0 }));
+
+    // WHEN
+    const result = pageSpecTables({ 値の表: ["v/v.md#値", "v/v.md#値 2"] }, placed, "v");
+
+    // THEN
+    expect(result.tables[0]?.tables.map(({ id, heading }) => ({ id, heading }))).toEqual([
+      { id: "v/v.md#値", heading: "値" },
+      { id: "v/v.md#値 2", heading: "`flags`" },
+    ]);
+  });
+
   it("lists a table the documents do not have and a title without a table, and shows neither", () => {
     // WHEN
     const result = pageSpecTables({ 表: ["e/e.md#名前解決"], 空: [] }, sections, "e");
