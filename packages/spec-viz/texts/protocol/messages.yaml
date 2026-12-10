@@ -7,8 +7,6 @@ trees:
         - "`original_name` / `original_table` は"
       otable:
         - "`original_name` / `original_table` は"
-      catalog:
-        - "`catalog` は MySQL に"
   protocol/reference/datatype-kinds.md:
     title: Scalar の種別
   protocol/reference/datatype-values.md:
@@ -44,11 +42,6 @@ notes:
     - "例: `SELECT 1 AS id"
     - "`0a 01 02`:"
     - "`0a 06 41 6c 69 63 65 00`:"
-  protocol/reference/column-metadata.md:
-    - "`compact_metadata` が指定された場合は"
-    - MineSQL の値の型ごとに入れる値は
-  protocol/reference/datatype-kinds.md:
-    - 汎用データ型の構造
   protocol/reference/datatype-values.md:
     - 任意の値を受け取るフィールドは
 # The fields of each message together: the SQL execution with its column metadata, flags and row, then Notice, then the

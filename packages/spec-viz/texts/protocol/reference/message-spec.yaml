@@ -1,13 +1,10 @@
 # The sections of reference/message_spec.md that no page of the stages of the protocol shows, with the drawings the
-# page of the frame and the page of the messages' fields do not take. A section without a drawing of its own is shown
-# as written.
+# page of the frame and the page of the messages' fields do not take.
 bands:
   protocol/reference/column-flags.md: ColumnMetaData の flags のビット
 tables:
   型定義ファイル:
     - 001_protocol/reference/message_spec.md#型定義ファイルの構成
-prose:
-  - 001_protocol/reference/message_spec.md#実行ステータスの Notice
 coverage:
   finished:
     - 001_protocol/reference/message_spec.md
@@ -29,6 +26,8 @@ coverage:
         - "`tls` や `client.interactive`"
         - "`authentication.mechanisms` は文字列のリスト"
         - "`compression` は `algorithm`"
+        # The section of the generic data types it points to is shown on the page of the protocol.
+        - 汎用データ型の構造
       # The links to the MySQL source are not shown outside the sections shown as written.
       later:
         - "参照:"
@@ -40,18 +39,25 @@ coverage:
       # The table of support of the command dispatcher, which executes the admin commands, tells the item.
       support:
         - コマンドは 14 個
-      # The links to the MySQL source, and the items that say what the text of the command dispatcher says, which the
-      # site does not show.
+      # The page of the request handlers of the dispatcher shows what each namespace does and what stmt and args hold in
+      # it (the tree of the fields of StmtExecute and the note below it).
+      read:
+        - "`namespace` には"
+        - '`"mysqlx"` では'
+      # The links to the MySQL source, which the site does not show.
       later:
         - "参照: @1"
         - mysqlx_sql.proto
         - "参照: @2"
         - mysqlx-protocol-xplugin.dox の namespace の説明
-        - "`namespace` には"
-        - '`"mysqlx"` では'
+    # The page of the command phase shows that the execution status comes in a notice apart from the result sets, below
+    # the flow of the SQL execution, and its values in the table of the notice of the execution status.
     001_protocol/reference/message_spec.md#実行ステータスの Notice:
-      drawn:
-        - 001_protocol/reference/message_spec.md#実行ステータスの Notice
+      by:
+        - 001_protocol/communication_flow.md#SQL 実行の流れ
+        - 001_protocol/communication_flow.md#実行ステータスの Notice の値
+      read:
+        - Affected Rows
     # The tree is on the page of the messages' fields.
     001_protocol/reference/message_spec.md#ColumnMetaData:
       models:
@@ -60,19 +66,26 @@ coverage:
       read:
         - フィールドは `type` (必須)
         - "`original_name` / `original_table` は"
-        - "`catalog` は MySQL に"
         - "`flags` は全型共通のビット"
         - 型別のビットは
+        # The values of the column metadata, on the page of the command phase, say what catalog holds and what is set
+        # when compact_metadata is given, and the section of them the last item points to is shown there.
+        - "`catalog` は MySQL に"
+        - "`compact_metadata` が指定された場合は"
+        - MineSQL の値の型ごとに入れる値は
       support:
         - "`content_type` は `BYTES` 型の"
       later:
         - "参照:"
         - mysqlx_resultset.proto の `ColumnMetaData`
-    # The structure of Row and the encodings of the types MineSQL's values use are shown by the values of row data, as
-    # the section's first item says; the site does not show the links to the MySQL source and that item.
+    # The structure of Row and the encodings of the types MineSQL's values use are shown by the values of row data, on
+    # the page of the messages' fields, as the section's first item says; the site does not show the links to the MySQL
+    # source.
     001_protocol/reference/message_spec.md#Row:
       by:
         - 001_protocol/communication_flow.md#行データの値
+      read:
+        - "`Row` の構造と"
       support:
         - MineSQL の値の型が使わない型の詰め方は
         - 001_protocol/reference/message_spec.md#Row
@@ -80,7 +93,6 @@ coverage:
       later:
         - "参照:"
         - mysqlx_resultset.proto の `Row`
-        - "`Row` の構造と"
     # The class diagram is drawn on the page of the messages' fields, without notes below it.
     001_protocol/reference/message_spec.md#エラー (Mysqlx.Error):
       drawn:
@@ -94,15 +106,17 @@ coverage:
         - mysqlx.proto の `Error`
         - 番号、SQLSTATE、メッセージの一覧は
     # The table of the values of param is on the page of the messages' fields, and the note of the default scope at the
-    # end of the rules of the exchange on the page of the protocol (notesFrom there); the site does not show the links
-    # to the MySQL source, the item that points to the rules of the exchange, and the item of ServerHello.
+    # end of the rules of the exchange on the page of the protocol (notesFrom there), where the rules the item of the
+    # frame of Notice points to are shown; the site does not show the links to the MySQL source and the item of
+    # ServerHello.
     001_protocol/reference/message_spec.md#Notice:
       drawn:
         - 001_protocol/reference/message_spec.md#Notice
+      read:
+        - Notice の外枠
       later:
         - "参照:"
         - mysqlx_notice.proto
-        - Notice の外枠
         - "`ServerHello` は接続を"
     001_protocol/reference/message_spec.md#Expect ブロック (Mysqlx.Expect):
       models:
