@@ -52,12 +52,13 @@ export interface ChildPage {
 export const elementViewId = (page: string): string => page.replace(/[^A-Za-z0-9_]/g, "_");
 
 /**
- * The child pages the pages' texts name (`children`), down the pages they make, each module's in the order of its
- * documents (`documents`: every document under the module's directory, keyed by the module's slug; the sections of
- * another module's documents after them) and of the sections (`headings` gives the headings of a document under its
- * title). A child's document is relative to the directory of the document of the page above, the module's directory
- * for a module's page; its sections and tables are ids of sections of the specification, each with the sections under
- * it but those another page names in its sections (see namedSections). Throws, listing every mismatch:
+ * The child pages the pages' texts name (`children`), down the pages they make: the modules' in the order of
+ * `modules`, and the pages under one page in the order its texts name them, each followed by the pages under it. A
+ * child's document is one of the module's documents (`documents`: every document under the module's directory, keyed
+ * by the module's slug), relative to the directory of the document of the page above, the module's directory for a
+ * module's page; its sections and tables are ids of sections of the specification (`headings` gives the headings of a
+ * document under its title), each with the sections under it but those another page names in its sections (see
+ * namedSections). Throws, listing every mismatch:
  * texts of no page naming children, a document that is not one of the module's documents or a section that is not one
  * of the specification, a document or a section of one the site does not show (see unshownDocuments), a document or a
  * section two pages of any modules show, a path two pages take, tables of a
@@ -110,23 +111,7 @@ export function childPages(
   }
   errors.push(...sharedSectionErrors(pages, modules), ...elementErrors(pages));
   if (errors.length > 0) throw new Error(`the texts do not match the specification:\n${errors.join("\n")}`);
-  // A page of sections goes where its first section is among the module's documents, or after them, as a page of
-  // drawings alone does.
-  const rank = (page: ChildPage) => {
-    const first = page.sections?.[0] ?? page.tables?.[0] ?? "";
-    const document = page.document ?? first.slice(0, first.indexOf("#"));
-    const own = documents[page.module] ?? [];
-    return [
-      modules.findIndex((module) => module.slug === page.module),
-      own.includes(document) ? own.indexOf(document) : own.length,
-      document === "" ? 0 : (headings(document).find((heading) => heading.id === first)?.line ?? 0),
-    ];
-  };
-  return pages.sort((a, b) => {
-    const [moduleA = 0, documentA = 0, lineA = 0] = rank(a);
-    const [moduleB = 0, documentB = 0, lineB = 0] = rank(b);
-    return moduleA - moduleB || documentA - documentB || lineA - lineB;
-  });
+  return pages;
 }
 
 /** The page the texts of a child make, or why they cannot (see childPages). */

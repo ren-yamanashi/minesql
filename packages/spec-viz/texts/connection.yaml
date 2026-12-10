@@ -57,6 +57,10 @@ badges:
       participant: 内部セッション
       badge: 認証したアカウント
 children:
+  x-plugin:
+    document: x_plugin.md
+    title: X Plugin
+    after: 002_connection/connection_handler.md#処理の流れ
   server:
     sections:
       - 002_connection/connection_handler.md#サーバー (Server)
@@ -94,10 +98,6 @@ children:
       - 002_connection/authentication.md#SHA256 パスワードキャッシュ (SHA256_password_cache)
     element: server.conn.c
     title: SHA256 パスワードキャッシュ
-  x-plugin:
-    document: x_plugin.md
-    title: X Plugin
-    after: 002_connection/connection_handler.md#処理の流れ
 classes:
   connection/components.md:
     title: 構成要素の関連
