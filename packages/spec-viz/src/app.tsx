@@ -19,6 +19,7 @@ import { PageHead } from "./page-head.tsx";
 import { PageText } from "./page-text.tsx";
 import { ReferencePages } from "./references/reference-pages.tsx";
 import { RelationPage } from "./relation/relation-page.tsx";
+import { InlineText } from "./relation/spec-markdown.tsx";
 import { SchemeButton } from "./scheme/scheme-button.tsx";
 import { Sidebar, sidebarId } from "./sidebar.tsx";
 import { SupportTables } from "./support/support-tables.tsx";
@@ -101,7 +102,11 @@ export function App() {
         <OpenOnPageContext value={openOnPage}>
           <NavigateContext value={navigate}>
             <PageHead page={page} navigate={navigate} />
-            {page.purpose && <p className="page-purpose">{page.purpose}</p>}
+            {page.purpose && (
+              <p className="page-purpose">
+                <InlineText text={page.purpose} />
+              </p>
+            )}
             {relationShown && (
               <RelationPage
                 key={`${page.path} relation`}

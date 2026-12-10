@@ -2,7 +2,7 @@ import { useState } from "react";
 import texts from "virtual:ui-texts";
 import { keptRows, type PageSpecTables, wordsOf } from "../../site/spec-tables.ts";
 import { fill } from "../../site/ui-texts.ts";
-import { phrasing } from "../relation/spec-markdown.tsx";
+import { InlineText, phrasing } from "../relation/spec-markdown.tsx";
 import { Figure } from "../ui/figure.tsx";
 import { SearchField } from "../ui/search-field.tsx";
 import { Heading, Section } from "../ui/section.tsx";
@@ -28,8 +28,10 @@ export function SpecTables({ drawing }: { drawing: PageSpecTables }) {
         if (rows.length === 0) return null;
         return (
           <div key={table.id} className="spec-tables-part">
-            <Heading className="spec-tables-heading">{table.heading}</Heading>
-            <Figure className="spec-table" name={table.heading}>
+            <Heading className="spec-tables-heading">
+              <InlineText text={table.heading} />
+            </Heading>
+            <Figure className="spec-table" name={table.heading.replaceAll("`", "")}>
               <table>
                 <thead>
                   <tr>
