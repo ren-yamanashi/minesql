@@ -2,7 +2,7 @@ import { entries, isRecord, textList } from "./yaml-values.ts";
 
 /**
  * Where the page shows a section of the specification (`<document>#<heading>`). `drawn` and `models` may go together;
- * `by` and `claims` stand alone, and so do `later: true`, which leaves the whole section for later, and
+ * `by` stands alone, and so do `later: true`, which leaves the whole section for later, and
  * `support: true`, which leaves the whole section to the table of support.
  */
 export interface SectionCoverage {
@@ -12,8 +12,6 @@ export interface SectionCoverage {
   models?: string[];
   /** The sections whose drawings show this one. */
   by?: string[];
-  /** The page shows the section's claims of the logical model with their sources as it reads them (see extract/claims.ts). */
-  claims?: true;
   /**
    * The first words of the section's parts (items, paragraphs, headings) the drawings show, where the page does not
    * take them as its text (a note, a description, a name of a limit).
@@ -52,7 +50,6 @@ export interface CoverageTexts {
 
 const listKeys = ["drawn", "models", "by", "read", "later", "support", "trim"] as const;
 const wholeKeys = ["later", "support"] as const;
-const trueKeys = ["claims"] as const;
 
 export function coverageTexts(value: unknown, where: string): CoverageTexts {
   if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
@@ -61,12 +58,7 @@ export function coverageTexts(value: unknown, where: string): CoverageTexts {
   const finished = value["finished"];
   return {
     finished: finished === undefined ? [] : textList(finished, `${where} finished`),
-    sections: entries(
-      value["sections"] ?? {},
-      `${where} sections`,
-      [...listKeys, ...trueKeys, "reword"],
-      sectionCoverage,
-    ),
+    sections: entries(value["sections"] ?? {}, `${where} sections`, [...listKeys, "reword"], sectionCoverage),
   };
 }
 
@@ -76,9 +68,6 @@ function sectionCoverage(entry: Record<string, unknown>, at: string): SectionCov
     if (Object.keys(entry).length > 1) throw new Error(`${at}: ${key}: true stands alone`);
     return key === "later" ? { later: true } : { support: true };
   }
-  for (const key of trueKeys) {
-    if (entry[key] !== undefined && entry[key] !== true) throw new Error(`${at} ${key}: not true`);
-  }
   const lists = Object.fromEntries(
     listKeys.flatMap((key) => {
       if (entry[key] === undefined) return [];
@@ -86,12 +75,11 @@ function sectionCoverage(entry: Record<string, unknown>, at: string): SectionCov
       if (list.length === 0) throw new Error(`${at} ${key}: an empty list`);
       return [[key, list]];
     }),
-  ) as Omit<SectionCoverage, (typeof trueKeys)[number]>;
-  const marks = Object.fromEntries(trueKeys.flatMap((key) => (entry[key] === true ? [[key, true]] : [])));
+  ) as SectionCoverage;
   const reword = entry["reword"] === undefined ? undefined : rewordings(entry["reword"], `${at} reword`);
-  const coverage: SectionCoverage = { ...lists, ...marks, ...(reword && { reword }) };
-  const ways = [coverage.drawn ?? coverage.models, coverage.by, coverage.claims];
-  if (ways.filter(Boolean).length !== 1) throw new Error(`${at}: give drawn or models, by, or claims`);
+  const coverage: SectionCoverage = { ...lists, ...(reword && { reword }) };
+  const ways = [coverage.drawn ?? coverage.models, coverage.by];
+  if (ways.filter(Boolean).length !== 1) throw new Error(`${at}: give drawn or models, or by`);
   return coverage;
 }
 

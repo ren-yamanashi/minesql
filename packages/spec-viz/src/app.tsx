@@ -5,7 +5,6 @@ import logo from "../../../assets/logo.svg";
 import { pageHeldDrawings } from "../site/compare.ts";
 import { pageTables } from "../site/opened-tables.ts";
 import { fill } from "../site/ui-texts.ts";
-import { Claims } from "./claims/claims.tsx";
 import { ChosenDiagram } from "./compare/chosen-diagram.tsx";
 import { PageDiagramsContext } from "./compare/page-diagrams.tsx";
 import { DiagramCard } from "./diagram/diagram-card.tsx";
@@ -171,9 +170,6 @@ export function App() {
             )}
             {page.layouts && <ByteLayouts groups={page.layouts} />}
             <PageText path={page.path} />
-            {page.claims && (
-              <Claims key={`${page.path} claims`} lists={page.claims} path={page.path} navigate={navigate} />
-            )}
             {page.referenceLinks && <ReferencePages links={page.referenceLinks} navigate={navigate} />}
             {page.support && (
               <SupportTables key={`${page.path} support`} support={page.support} path={page.path} navigate={navigate} />

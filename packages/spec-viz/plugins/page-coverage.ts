@@ -89,7 +89,7 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
  * texts name), by the way they are shown: the notes it draws (see pageNotes, and those below its class diagrams),
  * the items above its tables and its bands, the limits of its interval diagrams, the labels of the lines of its
  * drawings of links, the descriptions of the nodes of its trees, the items of its matrices' marks and its formulas, the
- * items of the sections laid side by side, its claims with their sources, the descriptions of the classes of its class
+ * items of the sections laid side by side, the descriptions of the classes of its class
  * diagrams and the items those diagrams show (see site/models.ts), and the texts of its relation.
  */
 function textWays(
@@ -122,7 +122,6 @@ function textWays(
     ["formulas", each((group) => (group.formulas ?? []).map((formula) => formula.item))],
     ["compare", each((group) => (group.compares ?? []).flatMap((compare) => compare.texts))],
     ["compare", (page.chooser?.options ?? []).flatMap((option) => option.compare.texts)],
-    ["claims", (page.claims ?? []).flatMap((list) => list.texts)],
     [
       "class descriptions",
       (page.classes ?? []).flatMap((diagram) => diagram.classes.flatMap((own) => own.description)),
@@ -184,12 +183,6 @@ export function pageDrawings(
   return {
     drawn,
     models: new Map(models.filter((model) => drawn.has(model.id)).map((model) => [model.id, model.from])),
-    claims: new Set(
-      (page.claims ?? []).flatMap((list) => [
-        ...(list.intro.length > 0 ? [list.id] : []),
-        ...list.groups.map((group) => group.id),
-      ]),
-    ),
     texts: new Map(ways.flatMap(([way, found]) => found.map((text): [string, string] => [text, way]))),
     writes: writtenTexts(page, ways),
     noted: notedTexts(pageNotes(page), texts?.notesFrom, spec, shownAs),

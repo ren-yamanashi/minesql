@@ -3,7 +3,6 @@ import { describe, expect, it } from "vite-plus/test";
 import { inlineMarkdown, parseMarkdown } from "../extract/markdown.ts";
 import type { PageBand } from "./bands.ts";
 import type { PageChoiceTable } from "./choices.ts";
-import type { PageClaims } from "./claims.ts";
 import type { PageCompare } from "./compare.ts";
 import { groupWithDisplay, withDisplayTexts } from "./display-texts.ts";
 import { textEdits } from "./display-words.ts";
@@ -141,10 +140,9 @@ describe("groupWithDisplay", () => {
 });
 
 describe("withDisplayTexts", () => {
-  it("writes the texts of the groups, the classes, the claims, the chooser and the relation", () => {
+  it("writes the texts of the groups, the classes, the chooser and the relation", () => {
     // GIVEN
     const classes = [{ id: "c", classes: [{ name: "A", description: [fixed, "残す"] }] }] as PageClassDiagram[];
-    const claims = [{ id: "r", title: "主張", intro: [], groups: [], texts: [fixed] }] satisfies PageClaims[];
     const page: SitePage = {
       path: "/m",
       viewId: "m",
@@ -152,7 +150,6 @@ describe("withDisplayTexts", () => {
       flows: [{ flows: [], notes: { b: [note(fixed)] } }],
       mainFlow: { heading: "h", restHeading: "r", group: { flows: [], notes: { a: [note(title)] } } },
       classes,
-      claims,
       chooser: { options: [{ element: "m.e", title: "E", compare }] },
       relation: { ends: ["a", "b"], parts: { anchors: {} }, texts: [fixed] },
       relationShown: { parts: { anchors: {} }, texts: [title] },
@@ -165,7 +162,6 @@ describe("withDisplayTexts", () => {
     expect(result.flows).toEqual([{ flows: [], notes: { b: [note("固定")] } }]);
     expect(result.mainFlow?.group).toEqual({ flows: [], notes: { a: [note("MySQL の仕様")] } });
     expect(result.classes?.[0]?.classes[0]?.description).toEqual(["固定", "残す"]);
-    expect(result.claims?.[0]?.texts).toEqual(["固定"]);
     expect(result.chooser?.options[0]?.compare.texts).toEqual(["MySQL の仕様", "固定"]);
     expect(result.relation).toEqual({ ends: ["a", "b"], parts: { anchors: {} }, texts: ["固定"] });
     expect(result.relationShown?.texts).toEqual(["MySQL の仕様"]);

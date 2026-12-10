@@ -1,9 +1,7 @@
-import type { PhrasingContent, RootContent } from "mdast";
+import type { RootContent } from "mdast";
 import { describe, expect, it } from "vite-plus/test";
-import type { ClaimEntry } from "../extract/claims.ts";
 import { inlineMarkdown, parseMarkdown } from "../extract/markdown.ts";
-import { type PageClaims, pageClaim } from "./claims.ts";
-import { claimsWithDisplay, relationWithDisplay } from "./display-blocks.ts";
+import { relationWithDisplay } from "./display-blocks.ts";
 import { textEdits } from "./display-words.ts";
 import type { SpecBlock } from "./relation-blocks.ts";
 import type { ShownSection } from "./relation-content.ts";
@@ -13,10 +11,6 @@ const fixed = "固定 (MySQL は可変)";
 const title = "MySQL での仕様";
 const display = (text: string) => textEdits(text, text.endsWith("(MySQL は可変)"));
 
-const phrasingOf = (markdown: string): PhrasingContent[] => {
-  const [paragraph] = parseMarkdown(markdown).children;
-  return paragraph?.type === "paragraph" ? paragraph.children : [];
-};
 /** The text of a paragraph, of the first item of a list, or of a heading. */
 const nodeText = (node: RootContent | undefined): string | undefined => {
   if (node?.type === "list") return nodeText(node.children[0]?.children[0]);
@@ -42,35 +36,6 @@ const section = (named: string): ShownSection => ({
   heading: named,
   blocks: [item(fixed)],
   letters: [{ id: "x.md#中身", heading: title, blocks: [heading(title)] }],
-});
-
-describe("claimsWithDisplay", () => {
-  it("writes the paragraphs, the headings, the claims with the lines under them and their filter, and the texts", () => {
-    // GIVEN
-    const entry = (markdown: string, notes: ClaimEntry[] = []): ClaimEntry => ({ text: phrasingOf(markdown), notes });
-    const list: PageClaims = {
-      id: "r.md#論理モデルの主張とソースの対応",
-      title: "主張",
-      intro: parseMarkdown(title).children,
-      groups: [
-        { id: "r.md#群", heading: phrasingOf(title), claims: [pageClaim(entry(fixed, [entry(`注 ${fixed}`)]))] },
-      ],
-      texts: [fixed, `注 ${fixed}`],
-    };
-
-    // WHEN
-    const result = claimsWithDisplay(list, display);
-
-    // THEN
-    const [group] = result.groups;
-    const [claim] = group?.claims ?? [];
-    expect(nodeText(result.intro[0])).toBe("MySQL の仕様");
-    expect(inlineMarkdown(group?.heading ?? [])).toBe("MySQL の仕様");
-    expect(claim && inlineMarkdown(claim.text)).toBe("固定");
-    expect(claim?.notes.map((note) => inlineMarkdown(note.text))).toEqual(["注 固定"]);
-    expect(claim?.search).toBe("固定\n注 固定");
-    expect(result.texts).toEqual(["固定", "注 固定"]);
-  });
 });
 
 describe("relationWithDisplay", () => {

@@ -723,19 +723,18 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 ### Which diagram shows each section
 
-- `coverage` in `texts/<module>.yaml` names, for each section of the specification (`<document path>#<heading>`, for `##` and `###` headings with text), how the site shows it. `drawn` and `models` may go together; `by` and `claims` stand alone:
+- `coverage` in `texts/<module>.yaml` names, for each section of the specification (`<document path>#<heading>`, for `##` and `###` headings with text), how the site shows it. `drawn` and `models` may go together; `by` stands alone:
   - `drawn`: the IDs of the views, diagrams or tables read from the section
   - `models`: the files under `models/` drawn from the section
   - `by`: the sections whose diagrams show it, for a section that sums up others
-  - `claims: true`: the claims of the logical model with their sources (below)
 - The site does not show the sections headed 参考資料 (`unshownSectionTitles` in `extract/coverage-sections.ts`), which list the sources the specification cites and which a reader of MineSQL's specification does not need. `coverage` cannot name them, and `vp run coverage` does not count them.
-- A section is made of parts: list items (nested ones too), paragraphs, `####` headings, tables and diagrams. A table or a diagram is shown when `drawn` names it (a flowchart also when `drawn` names a view), and every part of a section shown as written (`prose`) when `drawn` names the section. Any other part is shown when the page shows its text (a note below a diagram, the line above a table, a limit of an interval diagram, a label of a line of a drawing of links, a claim or a line under it, a description of a class or of a node of a tree), or when `read` names it as one the diagrams show.
+- A section is made of parts: list items (nested ones too), paragraphs, `####` headings, tables and diagrams. A table or a diagram is shown when `drawn` names it (a flowchart also when `drawn` names a view), and every part of a section shown as written (`prose`) when `drawn` names the section. Any other part is shown when the page shows its text (a note below a diagram, the line above a table, a limit of an interval diagram, a label of a line of a drawing of links, a description of a class or of a node of a tree), or when `read` names it as one the diagrams show.
 - The overview's `coverage` (`texts/index.yaml`) names the sections of the specification's README.md: its diagram draws the flowchart of 全体像 (`drawn: [index]`) and the module table, whose rows are its elements (`drawn: [README.md#モジュール]`).
 - A table is named `<section ID>`, `<section ID> 2` and so on in the order written; in a section with a diagram above its first `####` heading, whose ID is also `<section ID>`, the tables are `<section ID> table`, `<section ID> table 2` and so on.
 - `read` and `later` name parts by their first words, which must match one part of the section. When two or more parts start with the same words, `<words> @<n>` names the n-th of them in the order written (`手順 @2`), and the words alone fail the build. `later` lists the parts that the site does not show yet, and may name a table or a diagram by its ID; `later: true`, standing alone, leaves the whole section for later, counted as a section without a way.
 - `support` lists the parts that the table of support of the page's module tells (a comparison with MySQL, such as what MineSQL does not have), named as `later` names them, and the site shows them on no page; `support: true`, standing alone, leaves the whole section to the table of support.
   - The site leaves such a part out where a page takes it as text beside a drawing: the notes below a diagram (those `notesFrom` takes too), the item above a table the reader picks a row of, the items above a band, the descriptions of the nodes of a tree and of the classes of a class diagram, the item a matrix marks a row with, the label of a line of a drawing of links, and the events below a state diagram. A note, an item above a band or a mark is left out with the items nested in it, and the events with their title when no item is left or the title is such a part.
-  - The build fails when a page shows such a part in a way that cannot leave one part out: a section shown as written (`prose`), a table or a diagram it draws (a flowchart also by a view `drawn` names), a limit of an interval diagram, a formula, a section laid in two columns (`compare`), the claims, the class diagram that reads it (`read` of `classes`), or the texts of a relation's page. The failure names the way: `<page> coverage <section> support: <part> is shown by <way>`.
+  - The build fails when a page shows such a part in a way that cannot leave one part out: a section shown as written (`prose`), a table or a diagram it draws (a flowchart also by a view `drawn` names), a limit of an interval diagram, a formula, a section laid in two columns (`compare`), the class diagram that reads it (`read` of `classes`), or the texts of a relation's page. The failure names the way: `<page> coverage <section> support: <part> is shown by <way>`.
   - The build also fails when a part is in `support` and in `read` or `later`, and when a page whose module has no table of support (`support/<directory>.md`, the overview's page among them) uses `support`.
 
   ```yaml
@@ -775,23 +774,6 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - `finished` lists the documents whose every section is shown. The build and the tests fail when such a document has a section without a way, or a part neither shown nor in `later` or `support`, and when `coverage` names a section the specification does not have or an empty list.
 - `vp run coverage [<module directory>]` counts the sections with and without a way and their parts shown, left for later, told by the tables of support and not assigned, and lists the sections without a way and the parts left for later, told by the tables of support or not assigned. A section with `support: true` is counted in neither the sections with a way nor those without one, and is listed apart with how many there are; its parts are counted as told by the tables of support.
-
-### Claims of the logical model and their sources
-
-- A document of `reference/` has a section `## 論理モデルの主張とソースの対応`: under each `###` heading (a document of the logical model, `### [command_dispatcher.md](../command_dispatcher.md) より`, or a topic), a bullet list whose items are claims, the items nested under a claim its notes and its links to the MySQL source. The page shows such sections as the specification writes them, with nothing written in `models/`: `claims: true` in `coverage` for the `##` section (its paragraphs) and for each `###` section it shows.
-
-  ```yaml
-  coverage:
-    sections:
-      003_dispatcher/reference/command_dispatcher_spec.md#論理モデルの主張とソースの対応:
-        claims: true
-      003_dispatcher/reference/command_dispatcher_spec.md#command_dispatcher.md より:
-        claims: true
-  ```
-
-- Each claim is one block: its words, then the lines under it, nested as written. A link to the MySQL source (`https://github.com/mysql/mysql-server/blob/<commit>/<path>#L<first>-L<last>`), in a claim, in a line under it or making up a line of its own, shows its words then its file and lines (`plugin/x/src/session.cc:155-162`), the words left out where they are the file's name alone, and opens in a new tab. The heading of a document of the logical model has a link to the page that shows that document.
-- The reader filters the claims by words: a claim stays when its words, the words of the lines under it and the places of its sources contain every word typed (letters in either case, full-width or half-width). The line under the field tells how many claims are shown, read out as it changes.
-- The build fails when a section `claims` names is neither that `##` section nor a `###` section under it, or a `###` section it names has a part that is not a bullet list of claims (a table, a `####` heading, a numbered list, a block in an item), or a link to the web that is not to a file of the MySQL source. The failure names the document and the line of the part. Such a section is left for `later`.
 
 ### Structure: levels of zoom from the C4 model
 

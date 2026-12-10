@@ -26,12 +26,10 @@ import { pageScenarios, withScenarios } from "../site/scenarios.ts";
 import { ownTexts, supportedParts, supportShownErrors, unsupportedPageErrors } from "../site/support-coverage.ts";
 import { cutErrors, pageDisplays } from "../site/display-coverage.ts";
 import { shownText } from "../site/display-words.ts";
-import type { PageClaims } from "../site/claims.ts";
 import { pageSyntax } from "../site/syntax.ts";
 import { siteDrawings } from "../site/section-coverage.ts";
 import { withOrder } from "./drawing-order.ts";
 import { moduleBands } from "./page-bands.ts";
-import { type DocumentPage, moduleClaims } from "./page-claims.ts";
 import { pageCoverageErrors, pageDrawings } from "./page-coverage.ts";
 import { borrowedSources, detailDrawings } from "./page-details.ts";
 import { moduleDrawings, withDrawings } from "./page-drawings.ts";
@@ -76,17 +74,15 @@ export async function readModelDiagrams(
 export interface ModulePageParts {
   flows: PageFlowGroup[];
   classes: PageClassDiagram[];
-  claims: PageClaims[];
   chooser?: PageChooser;
 }
 
 /**
  * The flows of the documents the page shows (the module's page, or a child page) with the models drawn from them, the
  * drawings its texts name and the byte tables it draws among them (`layouts`, see layoutBands), in the order its texts
- * say (see drawing-order.ts), its class diagrams, its claims with their sources, and the elements of its diagram the
- * reader chooses (see page-details.ts; `borrow` finds a byte table of another page, `pageOf` the page that shows a
- * document). Warns of the diagrams of the specification mermaid cannot read (not drawn); throws when the texts do not
- * match.
+ * say (see drawing-order.ts), its class diagrams, and the elements of its diagram the reader chooses (see
+ * page-details.ts; `borrow` finds a byte table of another page). Warns of the diagrams of the specification mermaid
+ * cannot read (not drawn); throws when the texts do not match.
  */
 export async function modulePageParts(
   specRoot: string,
@@ -96,7 +92,6 @@ export async function modulePageParts(
   spec: SpecSections,
   model: C4Model,
   borrow: (id: string) => LayoutTable | undefined = () => undefined,
-  pageOf: (document: string) => DocumentPage | undefined = () => undefined,
   index: SectionIndex = sectionIndex(specRoot),
   layouts: LayoutGroup[] = [],
 ): Promise<ModulePageParts> {
@@ -175,13 +170,6 @@ export async function modulePageParts(
       id,
     ),
     classes: noted.classes,
-    claims: moduleClaims(
-      specRoot,
-      shown.map((document) => document.document),
-      texts?.coverage,
-      pageOf,
-      id,
-    ),
     ...(chooser ? { chooser } : {}),
   };
 }

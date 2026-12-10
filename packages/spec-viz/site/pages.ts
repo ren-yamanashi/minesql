@@ -4,7 +4,6 @@ import { moreViewId } from "../c4/module-view.ts";
 import type { PageTexts } from "../c4/texts.ts";
 import type { ModuleSpec, SpecData } from "../extract/types.ts";
 import type { ChildPage } from "./children.ts";
-import type { PageClaims } from "./claims.ts";
 import type { PageChooser } from "./compare.ts";
 import { type MainFlow, type PageFlowGroup, takeMainFlow } from "./flows.ts";
 import type { LayoutGroup } from "./layouts.ts";
@@ -41,8 +40,6 @@ export interface SitePage {
   relationShown?: RelationShown;
   /** The class diagrams of models/, each drawn below the diagram of the parts it follows. */
   classes?: PageClassDiagram[];
-  /** The claims of the logical model with their sources, drawn after the page's drawings. */
-  claims?: PageClaims[];
   /** A child page's texts (`<module>/<name>`), when they are not the texts of `viewId`. */
   texts?: string;
   /** The path of the page a child page is under: its module's page or another child page. */

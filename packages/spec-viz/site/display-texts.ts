@@ -1,5 +1,5 @@
 import type { CompareCell, PageCompare } from "./compare.ts";
-import { claimsWithDisplay, relationWithDisplay } from "./display-blocks.ts";
+import { relationWithDisplay } from "./display-blocks.ts";
 import { displayNodes } from "./display-inline.ts";
 import { shownText, type TextDisplay } from "./display-words.ts";
 import type { PageFlowGroup, PageNote } from "./flows.ts";
@@ -118,12 +118,12 @@ export function groupWithDisplay(group: PageFlowGroup, display: TextDisplay): Pa
 /**
  * The page with the texts of the specification it shows written as the page writes them (see TextDisplay): in its
  * groups of drawings (see groupWithDisplay), the descriptions of the classes of its class diagrams and the notes below
- * those, its claims, the sections laid out under its diagram, and the parts of its relation (see display-blocks.ts)
+ * those, the sections laid out under its diagram, and the parts of its relation (see display-blocks.ts)
  * with the notes at the end of their sections.
  */
 export function withDisplayTexts(page: SitePage, display: TextDisplay): SitePage {
   const show = (text: string) => shownText(display, text);
-  const { flows, mainFlow, classes, claims, chooser, relation, relationShown } = page;
+  const { flows, mainFlow, classes, chooser, relation, relationShown } = page;
   const relationWith = (shown: RelationShown): RelationShown => {
     const written = relationWithDisplay(shown, display);
     return shown.notes ? { ...written, notes: keyedNotesWith(shown.notes, show) } : written;
@@ -139,7 +139,6 @@ export function withDisplayTexts(page: SitePage, display: TextDisplay): SitePage
         ...(diagram.notes && { notes: notesWith(diagram.notes, show) }),
       })),
     }),
-    ...(claims && { claims: claims.map((list) => claimsWithDisplay(list, display)) }),
     ...(chooser && {
       chooser: {
         options: chooser.options.map((option) => ({ ...option, compare: compareWith(option.compare, show) })),
