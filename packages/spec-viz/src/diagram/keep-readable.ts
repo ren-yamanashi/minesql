@@ -1,6 +1,6 @@
 import type { ReactLikeC4Props } from "likec4/react";
 import type { XYFlow } from "../transition/diagrams.ts";
-import { readableViewport } from "./readable.ts";
+import { diagramBounds, readableViewport } from "./readable.ts";
 
 type DiagramApi = Parameters<NonNullable<ReactLikeC4Props["onInitialized"]>>[0]["diagram"];
 
@@ -17,7 +17,10 @@ export function keepReadable(
   fromLeft: () => boolean,
 ): () => void {
   const show = () => {
-    const bounds = xyflow.getNodesBounds(xyflow.getNodes());
+    const bounds = diagramBounds(
+      xyflow.getNodesBounds(xyflow.getNodes()),
+      xyflow.getEdges().flatMap((edge) => (edge.data ? [edge.data] : [])),
+    );
     const readable = readableViewport(xyflow.getViewport(), bounds, pane.clientWidth, padding, fromLeft());
     if (readable) void xyflow.setViewport(readable);
   };
