@@ -21,6 +21,7 @@ children:
   command-phase:
     sections:
       - 001_protocol/communication_flow.md#4. コマンドフェーズ
+      - 001_protocol/communication_flow.md#SQL 実行の流れ
       - 001_protocol/communication_flow.md#カラム定義の値
       - 001_protocol/communication_flow.md#行データの値
       - 001_protocol/communication_flow.md#実行ステータスの Notice の値
@@ -85,7 +86,6 @@ matrices:
     values: {}
     marks: {}
 sequences:
-  protocol/sql-response.md: SQL 実行のレスポンスの全体
   protocol/notice-classic.md: サーバー起点の通知
   protocol/notice-x.md: サーバー起点の通知
   protocol/start-classic.md: 接続直後の手順
@@ -245,11 +245,6 @@ coverage:
       read:
         - クライアントがサーバーの X Protocol 用ポート
         - サーバーは接続を受け付けると
-    001_protocol/communication_flow.md#SQL 実行の流れ:
-      drawn:
-        - 001_protocol/communication_flow.md#SQL 実行の流れ
-      models:
-        - protocol/sql-response.md
     001_protocol/communication_flow.md#メッセージのやり取りの規則:
       drawn:
         - 001_protocol/communication_flow.md#メッセージのやり取りの規則

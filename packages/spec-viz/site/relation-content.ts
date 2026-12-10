@@ -39,7 +39,7 @@ export interface RelationParts {
       intro: SpecBlock[];
       sequence?: PageSequence;
       steps: FlowStep[];
-      next: { step: string; anchor: string; go: string; back: string };
+      next?: { step: string; anchor: string; go: string; back: string };
     };
     frame: {
       heading: string;
@@ -73,6 +73,7 @@ export function relationParts(texts: RelationTexts, spec: RelationSpec, slug: st
   const shownTexts = [texts.journey.layers, ...texts.details.sections, texts.details.notes];
   const letterIds = shownTexts.flatMap((shown) => Object.values(shown.messages ?? {}));
   const { why, inside } = texts;
+  const { next } = inside.flow;
   const comparison = section(why.comparison.section, "why comparison");
   const flowSection = section(inside.flow.section, "inside flow");
   const elsewhere = new Set([
@@ -161,7 +162,7 @@ export function relationParts(texts: RelationTexts, spec: RelationSpec, slug: st
         intro: flowBlocks.filter((block) => block.kind !== "sequence"),
         ...(sequence ? { sequence } : {}),
         steps,
-        next: { ...inside.flow.next, anchor: anchorOf(inside.flow.next.section) },
+        ...(next ? { next: { step: next.step, anchor: anchorOf(next.section), go: next.go, back: next.back } } : {}),
       },
       frame: {
         heading: inside.frame.heading,
@@ -180,10 +181,10 @@ export function relationParts(texts: RelationTexts, spec: RelationSpec, slug: st
     anchors: {},
   };
   parts.anchors = anchorsOf(parts);
-  if (!steps.some((step) => step.heading === inside.flow.next.step)) {
-    errors.push(`${where} inside flow next: ${inside.flow.next.step} is not a step`);
+  if (next && !steps.some((step) => step.heading === next.step)) {
+    errors.push(`${where} inside flow next: ${next.step} is not a step`);
   }
-  section(inside.flow.next.section, "inside flow next");
+  if (next) section(next.section, "inside flow next");
   errors.push(...coverageErrors(spec, texts.unshown, shownIds, where));
   return { parts, shown: shownIds, sections, errors };
 }

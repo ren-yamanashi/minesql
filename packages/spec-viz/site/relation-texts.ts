@@ -35,8 +35,11 @@ export interface RelationTexts {
       section: string;
       /** What each subsection of the section says, keyed by its heading: shown while the stage is at its note. */
       steps: Record<string, string>;
-      /** The step that leads on to another section's stage, and the texts of the buttons there and back. */
-      next: { step: string; section: string; go: string; back: string };
+      /**
+       * The step that leads on to another section's stage, and the texts of the buttons there and back; no step has
+       * the buttons when undefined.
+       */
+      next?: { step: string; section: string; go: string; back: string };
     };
     frame: { heading: string; section: string; beside: string };
   };
@@ -66,7 +69,6 @@ export function parseRelationTexts(yaml: string, where: string): RelationTexts {
   const rest = mapping(journey["rest"], at("journey rest"), ["element", "title"]);
   const inside = mapping(document["inside"], at("inside"), ["heading", "flow", "frame"]);
   const flow = mapping(inside["flow"], at("inside flow"), ["heading", "hint", "section", "steps", "next"]);
-  const next = mapping(flow["next"], at("inside flow next"), ["step", "section", "go", "back"]);
   const frame = mapping(inside["frame"], at("inside frame"), ["heading", "section", "beside"]);
   const details = mapping(document["details"], at("details"), ["heading", "sections", "classes", "notes"]);
   const classes = mapping(details["classes"], at("details classes"), ["heading", "hint", "titles"]);
@@ -105,12 +107,7 @@ export function parseRelationTexts(yaml: string, where: string): RelationTexts {
         hint: text(flow["hint"], at("inside flow hint")),
         section: text(flow["section"], at("inside flow section")),
         steps: record(flow["steps"], at("inside flow steps")),
-        next: {
-          step: text(next["step"], at("inside flow next step")),
-          section: text(next["section"], at("inside flow next section")),
-          go: text(next["go"], at("inside flow next go")),
-          back: text(next["back"], at("inside flow next back")),
-        },
+        ...(flow["next"] === undefined ? {} : { next: nextOf(flow["next"], at("inside flow next")) }),
       },
       frame: {
         heading: text(frame["heading"], at("inside frame heading")),
@@ -131,6 +128,16 @@ export function parseRelationTexts(yaml: string, where: string): RelationTexts {
     sequences: titles(document["sequences"], at("sequences")),
     ...(document["ranges"] === undefined ? {} : { ranges: titles(document["ranges"], at("ranges")) }),
     unshown: record(document["unshown"] ?? {}, at("unshown")),
+  };
+}
+
+function nextOf(value: unknown, where: string): NonNullable<RelationTexts["inside"]["flow"]["next"]> {
+  const next = mapping(value, where, ["step", "section", "go", "back"]);
+  return {
+    step: text(next["step"], `${where} step`),
+    section: text(next["section"], `${where} section`),
+    go: text(next["go"], `${where} go`),
+    back: text(next["back"], `${where} back`),
   };
 }
 

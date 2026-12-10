@@ -75,6 +75,7 @@ export function RelationPage({ relation, onOpenOverview, links, navigate }: Rela
                 <MainFlow
                   flow={flow}
                   onGo={() => {
+                    if (!flow.next) return;
                     setCameFromFlow(true);
                     scrollTo(flow.next.anchor);
                   }}
@@ -98,7 +99,7 @@ export function RelationPage({ relation, onOpenOverview, links, navigate }: Rela
                   shown={shown}
                   lead={
                     cameFromFlow &&
-                    flow &&
+                    flow?.next &&
                     shown.anchor === flow.next.anchor && (
                       <Button
                         className="relation-back"

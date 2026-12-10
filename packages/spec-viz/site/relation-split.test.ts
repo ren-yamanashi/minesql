@@ -163,6 +163,7 @@ describe("splitRelation", () => {
   it("lists the main flow when the section its button goes to is on another page", () => {
     // GIVEN: input(RelationTexts)
     const { flow: own } = relationTexts.inside;
+    if (!own.next) throw new Error("the fixture's main flow has no next");
     const texts: RelationTexts = {
       ...relationTexts,
       inside: { ...relationTexts.inside, flow: { ...own, next: { ...own.next, section: `${x}#型` } } },
@@ -173,6 +174,26 @@ describe("splitRelation", () => {
 
     // THEN
     expect(result.errors).toEqual([`${where} inside flow next: ${x}#型 is not shown by the page of ${flow}#全体像`]);
+  });
+
+  it("gives the main flow without a button and the section it would go to to two pages without listing them", () => {
+    // GIVEN: input(RelationTexts, RelationPageScope[])
+    const { next: _, ...own } = relationTexts.inside.flow;
+    const texts: RelationTexts = { ...relationTexts, inside: { ...relationTexts.inside, flow: own } };
+    const bySection: RelationPageScope[] = [
+      { id: "protocol", owns: (section) => section !== `${flow}#SQL` && section !== `${flow}#行の値` },
+      { id: "protocol/sql", owns: (section) => section === `${flow}#SQL` || section === `${flow}#行の値` },
+    ];
+
+    // WHEN
+    const result = splitRelation(shownOf(texts), texts, bySection, sections, where);
+
+    // THEN
+    expect(result.errors).toEqual([]);
+    expect(result.pages.get("protocol")?.parts.inside?.flow?.next).toBeUndefined();
+    const sectionsOf = (id: string) => result.pages.get(id)?.parts.details?.sections.map((section) => section.id);
+    expect(sectionsOf("protocol")).toEqual([`${flow}#規則`, `${x}#型`]);
+    expect(sectionsOf("protocol/sql")).toEqual([`${flow}#SQL`]);
   });
 });
 
