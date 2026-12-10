@@ -7,9 +7,9 @@
 
 ## Documentation
 
-See [MineSQL Spec](https://ren-yamanashi.github.io/minesql/) for more details. (Now only japanese)
+See [MineSQL Spec](./docs/specification/) for more details. (Now only japanese)
 
-This site is the map of that specification. It lets readers go from the whole down to the details without getting lost.
+[spec-viz](./packages/spec-viz/) is the map of that specification. It lets readers go from the whole down to the details without getting lost.
 
 ## Usage
 
