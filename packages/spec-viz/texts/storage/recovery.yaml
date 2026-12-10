@@ -171,6 +171,17 @@ order:
     - storage/recovery/shutdown.md
     - 011_storage/010_recovery/recovery.md#正常終了 choices
     - 011_storage/010_recovery/recovery.md#正常終了 compare
+  # The steps of applying the redo log and the two columns, then the flowchart of the redo log's part: where crash
+  # recovery starts to read and which records it applies.
+  011_storage/010_recovery/recovery.md#redo ログの適用:
+    - storage/recovery/checkpoint-field.md
+    - storage/recovery/log-end.md
+    - storage/recovery/parse.md
+    - storage/recovery/file-ops.md
+    - storage/recovery/missing-apply.md
+    - storage/recovery/missing-end.md
+    - 011_storage/010_recovery/recovery.md#redo ログの適用 compare
+    - storage/redo/recovery-apply.md
 coverage:
   finished:
     - 011_storage/010_recovery/recovery.md

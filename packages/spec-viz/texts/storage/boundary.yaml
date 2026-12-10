@@ -196,6 +196,13 @@ order:
     - executor/icp-check.md
     - storage/boundary/mrr.md
     - storage/boundary/sampling.md
+  # The class diagram of the parts after what the server sees, then the two kinds of operations the server calls before
+  # the rules of 開いたテーブル.
+  011_storage/001_boundary/storage_boundary.md#定義と行の受け渡し:
+    - storage/boundary/components.md
+    - storage/boundary/two-kinds.md
+    - storage/boundary/definitions-and-rows.md
+    - storage/boundary/foreign-keys.md
 coverage:
   finished:
     - 011_storage/001_boundary/storage_boundary.md

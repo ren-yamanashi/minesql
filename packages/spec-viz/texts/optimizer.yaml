@@ -132,6 +132,16 @@ compare:
           - item: 次のスイッチは既定で on で
         right:
           - item: 上に挙げたスイッチは
+# The folding of comparisons with constants, rules of the first step of the main flow, right below it; then the plan of
+# a single-table UPDATE / DELETE, the statistics read from an open table, and the switches.
+order:
+  009_optimizer/optimizer.md#最適化のスイッチ:
+    - optimizer/fold-rules.md
+    - optimizer/fold-replace.md
+    - optimizer/single-table.md
+    - optimizer/open-table-stats.md
+    - 009_optimizer/optimizer.md#最適化のスイッチ compare
+    - optimizer/switches.md
 coverage:
   finished:
     - 009_optimizer/optimizer.md

@@ -34,3 +34,14 @@ notes:
     - 汎用データ型の構造
   protocol/reference/datatype-values.md:
     - 任意の値を受け取るフィールドは
+# The fields of each message together: the SQL execution with its column metadata, flags and row, then Notice, then the
+# generic data types any of them holds.
+order:
+  001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute):
+    - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
+    - protocol/reference/column-metadata.md
+    - protocol/flags.md
+    - protocol/row-example.md
+    - 001_protocol/reference/message_spec.md#Notice
+    - protocol/reference/datatype-kinds.md
+    - protocol/reference/datatype-values.md

@@ -69,6 +69,18 @@ notes:
     - 途中で失敗したら
     - "例: `RENAME TABLE a TO tmp"
     - "`CREATE INDEX` / `DROP INDEX` は `ALTER TABLE` の処理で実行する"
+# How the kind is chosen and the states, then what each kind runs, ANALYZE TABLE and the rules beside it, and last how
+# RENAME TABLE runs.
+order:
+  005_parser/sql_parser.md#MineSQL の設計の要点:
+    - parser/command-kinds.md
+    - prepare/command-states.md
+    - 004_session/internal_session.md#SQL コマンドのプリペアと実行 choices
+    - session/analyze.md
+    - session/analyze-histogram.md
+    - 004_session/internal_session.md#SQL コマンドのプリペアと実行 2
+    - 004_session/internal_session.md#SQL コマンドのプリペアと実行 compare
+    - parser/rename-table.md
 coverage:
   sections:
     004_session/internal_session.md#SQL コマンドのプリペアと実行:

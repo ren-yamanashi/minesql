@@ -41,11 +41,15 @@ compare:
           - item: 結合の結果を並べ替える段
         right:
           - item: 結合の結果を内部一時テーブルに書く段は持たず
-# The rules of the plan before the table of the access methods its steps hold.
+# The rules of the plan before the table of the access methods its steps hold; the conditions of the steps before how the
+# index condition passed to the storage engine is made.
 order:
   009_optimizer/optimizer.md#実行計画:
     - 009_optimizer/optimizer.md#実行計画 compare
     - optimizer/access-methods.md
+  009_optimizer/optimizer.md#条件の分離:
+    - optimizer/condition-split.md
+    - executor/icp-push.md
 coverage:
   sections:
     009_optimizer/optimizer.md#実行計画:

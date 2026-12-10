@@ -13,6 +13,12 @@ trees:
 notes:
   dispatcher/severity.md:
     - 各エラーの番号
+# The steps of the checks before and after a request, which the operations above them name, before the severity of the
+# errors.
+order:
+  003_dispatcher/command_dispatcher.md#ディスパッチャが保証する規則:
+    - dispatcher/expect-checks.md
+    - dispatcher/severity.md
 coverage:
   sections:
     003_dispatcher/command_dispatcher.md#ディスパッチャが保証する規則:

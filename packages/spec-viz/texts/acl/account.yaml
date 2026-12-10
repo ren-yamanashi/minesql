@@ -70,10 +70,13 @@ notes:
     - MineSQL は同じ文で
     - 名前は `root`、ホストは
     - パスワードの期限を持たないので
+# The initial account, an account with its own rules, after the row of an account and before the authentication string.
 order:
   007_acl/acl.md#アカウント:
     - 007_acl/acl.md#アカウント
     - acl/account-row.md
+    - acl/initial-account.md
+    - acl/initial-password.md
 children:
   auth-string-format:
     tables:

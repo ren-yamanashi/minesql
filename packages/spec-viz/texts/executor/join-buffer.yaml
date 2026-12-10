@@ -26,6 +26,12 @@ notes:
     - 切り上げ (90,000 / 9,000)
 compare:
   010_executor/executor.md#結合バッファ: {}
+# The steps of the hash join and the number of chunks before the rules of the join buffer.
+order:
+  010_executor/executor.md#結合バッファ:
+    - executor/hash-join.md
+    - executor/chunk-count.md
+    - 010_executor/executor.md#結合バッファ
 coverage:
   sections:
     010_executor/executor.md#結合バッファ:

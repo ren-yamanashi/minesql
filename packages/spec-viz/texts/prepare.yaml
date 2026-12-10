@@ -78,12 +78,20 @@ choices:
     title: 種別ごとにプリペアで行うことの表
     inputs:
       - 種別
-# The table of the kinds above the flowchart whose steps its rows mark.
+# The table of the kinds above the flowchart whose steps its rows mark, then the simplification of joins and how the
+# table references and the expressions are resolved.
 order:
   008_prepare/prepare.md#処理の流れ:
     - 008_prepare/prepare.md#処理の流れ
     - 008_prepare/prepare.md#処理の流れ table
     - prepare/kinds.md
+    - prepare/join-1-before.md
+    - prepare/join-2-after.md
+    - prepare/table-reference.md
+    - optimizer/histogram-read.md
+    - prepare/held.md
+    - prepare/expression.md
+    - prepare/result-column-name.md
 notes:
   008_prepare/prepare.md#処理の流れ:
     - プリペアのエラーはステートメント単位で
