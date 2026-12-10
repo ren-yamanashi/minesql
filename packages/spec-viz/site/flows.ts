@@ -6,7 +6,7 @@ import type { PageBand } from "./bands.ts";
 import type { PageChoiceTable } from "./choices.ts";
 import type { PageCompare } from "./compare.ts";
 import type { PageFormula } from "./formulas.ts";
-import { hasDrawings } from "./group-drawings.ts";
+import { hasDrawings, withoutGroups } from "./group-drawings.ts";
 import type { PageInterval } from "./intervals.ts";
 import type { PageJoin } from "./joins.ts";
 import type { PageLinks } from "./links.ts";
@@ -152,9 +152,10 @@ export interface MainFlow {
 
 /**
  * The page's flowcharts and sequence diagrams split into the main ones (`main.id`, one id or a list of ids) and the
- * others, without the groups left with neither. Several main diagrams are drawn in the order of the list, wherever
- * their documents put them. Throws, listing every mismatch, when the page has no diagram or more than one with an id of
- * the list, and when the list has an id twice.
+ * others, without the groups left with no drawing. The notes a group left out holds below a diagram but the main ones
+ * go to the group that draws it, and its joins and the notes below a diagram no group draws go to the first group kept.
+ * Several main diagrams are drawn in the order of the list, wherever their documents put them. Throws, listing every
+ * mismatch, when the page has no diagram or more than one with an id of the list, and when the list has an id twice.
  */
 export function takeMainFlow(
   groups: PageFlowGroup[],
@@ -181,17 +182,26 @@ export function takeMainFlow(
     ids.length > 1 ? { ...drawing, at: index } : drawing;
   const flows = found.flatMap((one, index) => one.flows.map((flow) => ordered(flow, index)));
   const sequences = found.flatMap((one, index) => one.sequences.map((sequence) => ordered(sequence, index)));
-  const rest = groups
-    .map((group) => {
-      const others = (group.sequences ?? []).filter((sequence) => !ids.includes(sequence.id));
-      const { sequences: _sequences, ...kept } = group;
-      return {
-        ...kept,
-        flows: group.flows.filter((flow) => !ids.includes(flow.id)),
-        ...(others.length > 0 ? { sequences: others } : {}),
-      };
-    })
-    .filter(hasDrawings);
+  const left = groups.map((group) => {
+    const others = (group.sequences ?? []).filter((sequence) => !ids.includes(sequence.id));
+    const { sequences: _sequences, ...kept } = group;
+    return {
+      ...kept,
+      flows: group.flows.filter((flow) => !ids.includes(flow.id)),
+      ...(others.length > 0 ? { sequences: others } : {}),
+    };
+  });
+  const dropped = left.flatMap((group, at) => (hasDrawings(group) ? [] : [at]));
+  const first = left.findIndex(hasDrawings);
+  // The notes below the main diagrams go with them, and not to a group kept.
+  const passed = left.map((group, at) => {
+    if (!dropped.includes(at)) return group;
+    return {
+      ...group,
+      notes: Object.fromEntries(Object.entries(group.notes ?? {}).filter(([id]) => !ids.includes(id))),
+    };
+  });
+  const rest = withoutGroups(passed, dropped, () => (first < 0 ? undefined : first));
   const notes = ids.flatMap((id) => {
     const own = groups.flatMap((group) => group.notes?.[id] ?? []);
     return own.length > 0 ? [[id, own] as const] : [];

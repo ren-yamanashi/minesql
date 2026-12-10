@@ -1,5 +1,5 @@
 import type { PageFlowGroup, PageNote } from "../site/flows.ts";
-import { type DrawingList, drawingLists, hasDrawings } from "../site/group-drawings.ts";
+import { type DrawingList, drawingLists, hasDrawings, withoutGroups } from "../site/group-drawings.ts";
 
 /** The key of the texts that names a drawing of each list of a group by its id. */
 const kinds: Record<DrawingList, string> = {
@@ -72,8 +72,9 @@ export type Move = ({ drawn: Drawn } | { id: string }) & { group: number; at: nu
 /**
  * The groups with each drawing of `moves` drawn in its group at its place and not where it was, a class diagram of
  * models/ among the drawings of its group (`classes`, by its file). The notes below a drawing that leaves its group go
- * with it, and a group left with no drawing is left out, its joins and the notes below the other groups' drawings going
- * to the group its first drawing went to.
+ * with it. A group left with no drawing is left out: the notes it holds below another group's drawing go to the group
+ * that draws it, and its joins and the notes below a drawing no group draws go to the group that the first of `moves`
+ * taking a drawing out of it takes the drawing to.
  */
 export function movedGroups(groups: PageFlowGroup[], moves: Move[]): PageFlowGroup[] {
   const moving = moves.flatMap((move) => {
@@ -128,21 +129,5 @@ export function movedGroups(groups: PageFlowGroup[], moves: Move[]): PageFlowGro
   });
   const sources = new Set(leaving.map((move) => move.group));
   const dropped = moved.flatMap((group, at) => (sources.has(at) && !hasDrawings(group) ? [at] : []));
-  const heir = (from: number) => leaving.find((move) => move.group === from)?.to;
-  const heldBy = (at: number) => dropped.flatMap((from) => (heir(from) === at ? (moved[from] ?? []) : []));
-  return moved.flatMap((group, at) => (dropped.includes(at) ? [] : [withHeld(group, heldBy(at))]));
-}
-
-/** The group with the notes and the joins of `held`, the groups left out, after its own. */
-function withHeld(group: PageFlowGroup, held: PageFlowGroup[]): PageFlowGroup {
-  if (held.length === 0) return group;
-  const notes = [group, ...held]
-    .flatMap((one) => Object.entries(one.notes ?? {}))
-    .reduce<Record<string, PageNote[]>>((all, [id, own]) => ({ ...all, [id]: [...(all[id] ?? []), ...own] }), {});
-  const joins = [group, ...held].flatMap((one) => one.joins ?? []);
-  return {
-    ...group,
-    ...(Object.keys(notes).length > 0 ? { notes } : {}),
-    ...(joins.length > 0 ? { joins } : {}),
-  };
+  return withoutGroups(moved, dropped, (from) => leaving.find((move) => move.group === from)?.to);
 }
