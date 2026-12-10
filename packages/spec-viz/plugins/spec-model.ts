@@ -24,6 +24,7 @@ import { childPages, withChildViews } from "../site/children.ts";
 import { pageDisplays } from "../site/display-coverage.ts";
 import { withDisplayTexts } from "../site/display-texts.ts";
 import { pageLayouts } from "../site/layouts.ts";
+import { withRelationNotes } from "../site/noted-drawings.ts";
 import { withTablePages } from "../site/opened-tables.ts";
 import { bytesPage, pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
 import { withRelationPages } from "../site/relations.ts";
@@ -152,7 +153,7 @@ export async function writeModel(): Promise<SitePage[]> {
     if (page.relation && texts[pageTexts(page)]?.purpose !== undefined) {
       throw new Error(`${pageTexts(page)} purpose: the purpose of a relation's page is in texts/relations/`);
     }
-    const shown: SitePage = {
+    const shown = withRelationNotes({
       ...withPageTexts(page, texts[pageTexts(page)], flows),
       // The overview's elements are the rows of the module table: a module's name, its role and its page.
       ...(page.path === "/" ? { drawnTables: [moduleTableId] } : {}),
@@ -160,7 +161,7 @@ export async function writeModel(): Promise<SitePage[]> {
       ...(classes.length > 0 ? { classes } : {}),
       ...(claims.length > 0 ? { claims } : {}),
       ...(chooser ? { chooser } : {}),
-    };
+    });
     const own = ownTexts(coverages[pageTexts(page)], sections);
     const kept = withoutHidden(shown, new Set([...hidden].filter((text) => !own.has(text))));
     return withDisplayTexts(kept, displays(pageTexts(page)));

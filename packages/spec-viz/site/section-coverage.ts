@@ -1,8 +1,7 @@
 import type { CoverageTexts, SectionCoverage } from "../c4/texts-yaml-coverage.ts";
 import { type CoverageSection, documentGroup, type SpecSections } from "../extract/coverage-sections.ts";
 import { type SectionPart, sectionParts } from "../extract/section-parts.ts";
-import { noteTexts } from "./flows.ts";
-import type { SitePage } from "./pages.ts";
+import { noteTexts, type PageNote } from "./flows.ts";
 import { countParts, type PartCount, partLabel, type PartWays, partWays, unassignedErrors } from "./part-coverage.ts";
 
 /**
@@ -68,19 +67,19 @@ export function findSection(spec: SpecSections, id: string): CoverageSection | u
 
 /**
  * The texts of the parts of the other sections `notesFrom` names for a diagram that the page writes in the notes
- * below it, as the page writes them (`shownAs`), by the section: the coverage of any page counts such a part of that
- * section as shown, as the page that names the section may be another.
+ * below it (`notes`, the notes the page draws keyed as its texts key them), as the page writes them (`shownAs`), by
+ * the section: the coverage of any page counts such a part of that section as shown, as the page that names the
+ * section may be another.
  */
 export function notedTexts(
-  page: Pick<SitePage, "flows" | "mainFlow">,
+  notes: Record<string, PageNote[]>,
   notesFrom: Record<string, string[]> = {},
   spec: SpecSections,
   shownAs: (text: string) => string = (text) => text,
 ): Map<string, Set<string>> {
-  const groups = [...(page.flows ?? []), ...(page.mainFlow ? [page.mainFlow.group] : [])];
   const noted = new Map<string, Set<string>>();
   for (const [id, others] of Object.entries(notesFrom)) {
-    const shown = new Set(groups.flatMap((group) => noteTexts(group.notes?.[id] ?? [])));
+    const shown = new Set(noteTexts(notes[id] ?? []));
     for (const other of others) {
       const section = findSection(spec, other);
       const texts = section ? sectionParts(section).map((part) => shownAs(part.text)) : [];

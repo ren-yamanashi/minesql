@@ -4,6 +4,7 @@ import type { ModelDiagram } from "../extract/models.ts";
 import { type PageCompare, pageHeldDrawings } from "../site/compare.ts";
 import { noteTexts, type PageFlowGroup } from "../site/flows.ts";
 import { linkLabels } from "../site/links.ts";
+import { notesErrors, pageNotes } from "../site/noted-drawings.ts";
 import { pageTexts, type SitePage } from "../site/pages.ts";
 import { anchorOf } from "../site/relation-blocks.ts";
 import { relationPlaces } from "../site/relation-split.ts";
@@ -85,11 +86,11 @@ function drawingIds(page: SitePage): [string, DrawingKind][] {
 
 /**
  * The texts of the parts of the specification the page shows as the page writes them (`shownAs` writes those its
- * texts name), by the way they are shown: the notes below its drawings (its class diagrams among them), the items above
- * its tables and its bands, the limits of its interval diagrams, the labels of the lines of its drawings of links, the
- * descriptions of the nodes of its trees, the items of its matrices' marks and its formulas, the items of the sections
- * laid side by side, its claims with their sources, the descriptions of the classes of its class diagrams and the items
- * those diagrams show (see site/models.ts), and the texts of its relation.
+ * texts name), by the way they are shown: the notes it draws (see pageNotes, and those below its class diagrams),
+ * the items above its tables and its bands, the limits of its interval diagrams, the labels of the lines of its
+ * drawings of links, the descriptions of the nodes of its trees, the items of its matrices' marks and its formulas, the
+ * items of the sections laid side by side, its claims with their sources, the descriptions of the classes of its class
+ * diagrams and the items those diagrams show (see site/models.ts), and the texts of its relation.
  */
 function textWays(
   page: SitePage,
@@ -100,7 +101,7 @@ function textWays(
   const groups = [...(page.flows ?? []), ...(page.mainFlow ? [page.mainFlow.group] : [])];
   const each = (pick: (group: PageFlowGroup) => string[]) => groups.flatMap(pick);
   return [
-    ["notes", each((group) => Object.values(group.notes ?? {}).flatMap(noteTexts))],
+    ["notes", Object.values(pageNotes(page)).flatMap(noteTexts)],
     ["notes", (page.classes ?? []).flatMap((diagram) => noteTexts(diagram.notes ?? []))],
     ["choices intro", each((group) => (group.choices ?? []).flatMap((table) => (table.intro ? [table.intro] : [])))],
     ["bands above", each((group) => (group.bands ?? []).flatMap((band) => noteTexts(band.above)))],
@@ -191,7 +192,7 @@ export function pageDrawings(
     ),
     texts: new Map(ways.flatMap(([way, found]) => found.map((text): [string, string] => [text, way]))),
     writes: writtenTexts(page, ways),
-    noted: notedTexts(page, texts?.notesFrom, spec, shownAs),
+    noted: notedTexts(pageNotes(page), texts?.notesFrom, spec, shownAs),
     shownAs,
   };
 }
@@ -209,9 +210,9 @@ export function unownedCoverage(
 
 /**
  * The mismatches between where the page's texts say it shows each section and what it draws (or what any page of the
- * site draws, `site`), an id that names two of the page's drawings, the notes of a diagram the page does not draw or
- * draws only in a cell of a section laid side by side, and a child page linked to after a drawing the page does not
- * draw or draws only in such a cell. `shownAs` is how the page writes a text of the specification (see pageDrawings).
+ * site draws, `site`), an id that names two of the page's drawings, notes the page does not draw (see notesErrors),
+ * and a child page linked to after a drawing the page does not draw or draws only in a cell of a section laid side by
+ * side. `shownAs` is how the page writes a text of the specification (see pageDrawings).
  */
 export function pageCoverageErrors(
   page: SitePage,
@@ -239,9 +240,7 @@ export function pageCoverageErrors(
     (shown ? " nor a section the relation's texts show under a heading" : "");
   return [
     ...twice.map((id) => `${where} drawings: ${id} names more than one drawing`),
-    ...Object.keys(texts?.notes ?? {})
-      .filter((id) => !own.drawn.has(id) || held.has(id))
-      .map((id) => `${where} notes: ${id} ${own.drawn.has(id) ? `${inCell} its notes` : "is not drawn"}`),
+    ...notesErrors(page, Object.keys(texts?.notes ?? {}), own.drawn, where),
     ...(page.childLinks ?? [])
       .filter(({ after }) => !places.has(anchorOf(after)) && (held.has(after) || !linkable.has(after)))
       .map(({ after }) => `${where} children: ${after} ${held.has(after) ? `${inCell} the link after it` : nowhere}`),

@@ -182,4 +182,22 @@ describe("withDisplayTexts", () => {
     // THEN
     expect(result.classes?.[0]?.notes).toEqual([note("固定")]);
   });
+
+  it("writes the texts of the notes at the end of the sections of the relation's parts", () => {
+    // GIVEN
+    const page: SitePage = {
+      path: "/p",
+      viewId: "p",
+      title: "P",
+      relation: { ends: ["a", "b"], parts: { anchors: {} }, notes: { "p/x.md#規則": [note(fixed, [note(title)])] } },
+      relationShown: { parts: { anchors: {} }, notes: { "p/x.md#値": [note(title)] } },
+    };
+
+    // WHEN
+    const result = withDisplayTexts(page, display);
+
+    // THEN
+    expect(result.relation?.notes).toEqual({ "p/x.md#規則": [note("固定", [note("MySQL の仕様")])] });
+    expect(result.relationShown?.notes).toEqual({ "p/x.md#値": [note("MySQL の仕様")] });
+  });
 });

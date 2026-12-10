@@ -109,14 +109,13 @@ coverage:
         - "参照:"
         - mysqlx.proto の `Error`
         - 番号、SQLSTATE、メッセージの一覧は
-    # The table and the notes of the default scope and of the values of param are on the page of the messages' fields;
-    # the site does not show the links to the MySQL source, the item that points to the rules of the exchange, and the
-    # item of ServerHello.
+    # The table and the note of the values of param are on the page of the messages' fields, and the note of the default
+    # scope at the end of the rules of the exchange on the page of the protocol (notesFrom there); the site does not show
+    # the links to the MySQL source, the item that points to the rules of the exchange, and the item of ServerHello.
     001_protocol/reference/message_spec.md#Notice:
       drawn:
         - 001_protocol/reference/message_spec.md#Notice
       read:
-        - "`scope` の既定は"
         - "`SessionStateChanged.param` の主な値"
       later:
         - "参照:"

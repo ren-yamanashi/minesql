@@ -136,6 +136,13 @@ compare:
 notes:
   protocol/request.md:
     - レスポンスを待たずに次のリクエストを送れるので
+  # The default scope of Notice, which the message reference writes, is a rule of the exchange: it stands at the end of
+  # the section of the rules the relation's texts show.
+  001_protocol/communication_flow.md#メッセージのやり取りの規則:
+    - "`scope` の既定は"
+notesFrom:
+  001_protocol/communication_flow.md#メッセージのやり取りの規則:
+    - 001_protocol/reference/message_spec.md#Notice
 coverage:
   finished:
     - 001_protocol/x_protocol.md

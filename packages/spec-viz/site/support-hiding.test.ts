@@ -147,6 +147,32 @@ describe("withoutHidden", () => {
     ]);
   });
 
+  it("leaves out the hidden notes at the end of the sections of the relation's parts, and a section's notes when none is left", () => {
+    // GIVEN
+    const page: SitePage = {
+      path: "/p",
+      viewId: "p",
+      title: "P",
+      relation: {
+        ends: ["a", "b"],
+        parts: { anchors: {} },
+        notes: { "p/x.md#規則": [note("残す", [note("MySQL では x")])], "p/x.md#値": [note("MySQL では y")] },
+      },
+      relationShown: { parts: { anchors: {} }, notes: { "p/x.md#値": [note("MySQL では x", [note("残す")])] } },
+    };
+
+    // WHEN
+    const result = withoutHidden(page, hidden);
+
+    // THEN
+    expect(result.relation).toEqual({
+      ends: ["a", "b"],
+      parts: { anchors: {} },
+      notes: { "p/x.md#規則": [note("残す")] },
+    });
+    expect(result.relationShown?.notes).toEqual({});
+  });
+
   it("keeps the page as it is when nothing is hidden", () => {
     // GIVEN
     const page: SitePage = { path: "/m", viewId: "m", title: "M", flows: [group] };

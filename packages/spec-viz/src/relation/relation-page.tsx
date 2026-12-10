@@ -4,6 +4,7 @@ import type { SitePage } from "../../site/pages.ts";
 import { anchorOf } from "../../site/relation-blocks.ts";
 import type { RelationShown } from "../../site/relation-split.ts";
 import { fill } from "../../site/ui-texts.ts";
+import { Notes } from "../flow/process-flows.tsx";
 import { Button } from "../ui/button.tsx";
 import { PageLink } from "../ui/frame.tsx";
 import { scrollBehavior } from "../ui/motion.ts";
@@ -28,15 +29,19 @@ interface RelationPageProps {
 /**
  * The parts of a relation's texts a page shows, in the order of what they answer: what the relation is for and why,
  * where it is in the whole, what is inside it (the main flow and the frame), then the details. The map of where it is
- * opens the overview. A child page is linked to after the section of the parts it names.
+ * opens the overview. The notes keyed by a section of the parts, then the links to the child pages that name it, stand
+ * at the end of that section.
  */
 export function RelationPage({ relation, onOpenOverview, links, navigate }: RelationPageProps) {
   const { parts, classes } = relation;
   const { why, journey, inside, details } = parts;
   const { flow, frame } = inside ?? {};
   const [cameFromFlow, setCameFromFlow] = useState(false);
-  const after = (anchor: string) =>
-    links
+  const after = (anchor: string) => [
+    ...Object.entries(relation.notes ?? {})
+      .filter(([id]) => anchorOf(id) === anchor)
+      .map(([id, notes]) => <Notes key={id} notes={notes} className="flow-notes" />),
+    ...links
       .filter((link) => anchorOf(link.after) === anchor)
       .map((link) => (
         <p className="child-link" key={link.path}>
@@ -44,7 +49,8 @@ export function RelationPage({ relation, onOpenOverview, links, navigate }: Rela
             {fill(texts.chrome.child, { title: link.title })}
           </PageLink>
         </p>
-      ));
+      )),
+  ];
   return (
     <LinksContext value={{ letters: [], anchors: parts.anchors }}>
       <div className="relation-card">
