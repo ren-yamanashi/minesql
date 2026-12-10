@@ -468,27 +468,26 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - A stage of a flow the page above plays may open a page of a document, of sections, of byte tables or of drawings alone in place of `after`, when the stage is not an element of a diagram: `stage` names the sequence diagram or the flowchart (`drawing`, its id), and the note of the sequence diagram that begins the stage (`note`, the words its text starts with) or the box of the flowchart (`box`, its id). The diagrams the page above plays are its flows, its main flow and the main flow of its relation.
 
   ```yaml
-  # For example, in texts/protocol/communication-flow.yaml: the note of 3. 認証 (セッション確立) on the main flow opens
-  # the page /protocol/communication-flow/authentication
+  # For example, in texts/protocol.yaml: the note of 3. 認証 (セッション確立) on the main flow opens the page
+  # /protocol/authentication
   children:
     authentication:
       sections:
         - 001_protocol/communication_flow.md#3. 認証 (セッション確立)
+        - 001_protocol/reference/message_spec.md#認証 (セッション確立)
       stage:
         drawing: 001_protocol/communication_flow.md#全体像
         note: 3. 認証
       title: 認証
-  # texts/connection.yaml: the box W3 (コマンド処理) of the flowchart of 処理の流れ opens the page /connection/x-plugin
+  # On a flowchart, box names the box in place of note: here the box W3 (コマンド処理) of the flowchart of 処理の流れ
   children:
-    x-plugin:
-      document: x_plugin.md
+    <page>:
       stage:
         drawing: 002_connection/connection_handler.md#処理の流れ
         box: W3
-      title: X Plugin
   ```
 
-- The note is framed in the module's color, with the link to the page in it, and the main flow of a relation shows the link under the step the note begins too. The box is edged in that color with ▸ at its top right corner, shows the page's title on hover, and opens the page when clicked or with Enter when it has the focus; a line under the flowchart says so.
+- The note is framed in the module's color, with the link to the page in it, and the main flow of a relation shows the link under the step the note begins too. The note fades as the other notes do before and after its step, but the link in it does not: it is as strong whether the step is still to come, the current one or played. The box is edged in that color with ▸ at its top right corner, shows the page's title on hover, and opens the page when clicked or with Enter when it has the focus; a line under the flowchart says so.
 - The build fails when a page has `stage` with `after` or `element`, `drawing` is not a sequence diagram or a flowchart the page above plays, the words of `note` start no note or more than one note of the diagram, `box` is not a box of the flowchart, `note` is given for a flowchart or `box` for a sequence diagram, or two pages name one stage.
 - A box of a diagram of another page that opens no other page by itself may open the page: `openedBy` in the page's own texts names it, the element (its fqn) keyed by the diagram (the view's id), or several boxes of one diagram as a list of elements. The page may be any page that draws a diagram at its top, which the box opens, such as a module's page (`/session`, from the box of the internal session on the diagram of the boundary of the storage engine) or a page below a module (the example below).
 

@@ -1,9 +1,46 @@
-/* A note that begins a stage with a child page, framed in the page's color like the link to it. */
+/*
+ * A note that begins a stage with a child page, framed in the page's color like the link to it. The link is as strong
+ * in every state of its row: the row is not faded, its text is, with the frame and the background of the note drawn
+ * under the text so that they fade with it as the whole row fades for another note.
+ */
+.stage-row-upcoming:has(.stage-note-opens),
+.stage-row-sent:has(.stage-note-opens) {
+  opacity: 1;
+}
+
 .stage-note-opens {
-  border-color: var(--accent-edge);
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: none;
+}
+
+.stage-note-text {
+  display: block;
+  transition: opacity var(--motion-card);
+}
+
+.stage-note-text::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--note-border-width));
+  z-index: -1;
+  border: var(--note-border-width) solid var(--accent-edge);
+  border-radius: var(--note-radius);
+  background: var(--note-bg);
+  pointer-events: none;
+}
+
+.stage-row-upcoming .stage-note-text {
+  opacity: var(--stage-row-upcoming-opacity);
+}
+
+.stage-row-sent .stage-note-text {
+  opacity: var(--stage-row-sent-opacity);
 }
 
 .stage-note-open {
+  position: relative;
   display: block;
   width: fit-content;
   margin: 0.25rem auto 0;

@@ -115,7 +115,7 @@ function Row({ step, state, centers, width, column, flies, count, onOpen }: RowP
           style={{ marginLeft: left, width: size }}
           ref={label}
         >
-          {step.text}
+          {page ? <span className="stage-note-text">{step.text}</span> : step.text}
           {page && navigate && (
             <PageLink className="stage-note-open" path={page.path} navigate={navigate}>
               {fill(texts.chrome.child, { title: page.title })}
