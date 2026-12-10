@@ -77,7 +77,6 @@ sequences:
 ranges:
   protocol/frames.md: フレームの区切りと TCP のパケットの区切り
 unshown:
-  001_protocol/README.md#仕様: 仕様書の文書の一覧で、中身はほかの文書へのリンクだけのため
   001_protocol/x_protocol.md#概要: models/protocol/ の図と、その下の文で見せるため
   001_protocol/x_protocol.md#Protocol Buffers (protobuf): models/protocol/ の図と、その下の文で見せるため
   001_protocol/communication_flow.md#SQL 実行の流れ: コマンドフェーズのページが、図とその下の文で見せるため

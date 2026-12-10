@@ -70,6 +70,19 @@ describe("coverageSections", () => {
     expect(result.sections.map(({ id }) => id)).toEqual(["a.md#規則"]);
     expect(result.headingOnly).toEqual([]);
   });
+
+  it("leaves out the section headed 仕様 of a README, and keeps the sections headed 仕様 of the other documents", () => {
+    // GIVEN: input(string)
+    const markdown = ["# 題", "", "## 仕様", "", "1. [a](./a.md)", "", "## 規則", "", "- b"].join("\n");
+
+    // WHEN
+    const result = ["README.md", "m/README.md", "m/a.md"].map((document) =>
+      coverageSections(markdown, document).sections.map(({ id }) => id),
+    );
+
+    // THEN
+    expect(result).toEqual([["README.md#規則"], ["m/README.md#規則"], ["m/a.md#仕様", "m/a.md#規則"]]);
+  });
 });
 
 describe("specDocuments", () => {

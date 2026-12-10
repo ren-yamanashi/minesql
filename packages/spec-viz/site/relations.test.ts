@@ -71,7 +71,7 @@ describe("relationPage", () => {
     [
       "ページの部分が仕様書とずれる",
       { texts: { ...texts, unshown: {} } },
-      "relations/protocol: the page does not show 001_protocol/README.md#仕様",
+      "relations/protocol: the page does not show 001_protocol/README.md#読み方",
     ],
   ])("%s とき、ビルドを失敗させる", (_, change, message) => {
     // GIVEN: input
