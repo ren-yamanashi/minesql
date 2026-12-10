@@ -15,7 +15,7 @@ import { orientViews } from "../c4/orient.ts";
 import { applyTexts, type PageTexts } from "../c4/texts.ts";
 import { mainFlowIds } from "../c4/texts-yaml-views.ts";
 import { acrossModules } from "../extract/across-documents.ts";
-import { specSections } from "../extract/coverage-sections.ts";
+import { specSections, unshownSections } from "../extract/coverage-sections.ts";
 import { moduleTables } from "../extract/module-tables.ts";
 import { moduleTableId } from "../extract/overview.ts";
 import { replacementErrors } from "../extract/sequences.ts";
@@ -97,7 +97,11 @@ export async function writeModel(): Promise<SitePage[]> {
   const generated = withOpenedBy(viewed, byPage(texts, "openedBy"), topView, elementOpeners(viewed, children));
   const models = await readModelDiagrams(modelsDir, [...spec.modules, ...across], relationSlugs());
   const readSpec = (file: string) => (existsSync(file) ? readFileSync(file, "utf8") : undefined);
-  const replacing = await replacementErrors(models, (document) => readSpec(join(specRoot, document)));
+  const unshown = unshownSections(specRoot, models);
+  const replacing = [
+    ...unshown.errors,
+    ...(await replacementErrors(models, (document) => readSpec(join(specRoot, document)))),
+  ];
   if (replacing.length > 0) throw new Error(`the models cannot be drawn:\n${replacing.join("\n")}`);
   const sections = specSections(specRoot);
   const takers = drawingTakers(children, texts);
@@ -145,7 +149,7 @@ export async function writeModel(): Promise<SitePage[]> {
   const bytes = new Set(children.filter(bytesPage).map((child) => child.id));
   const drawnAmong = (id: string) => (bytes.has(id) ? (layouts.get(id) ?? []) : []);
   const sources = takenSources(taken.taken, children, texts, models);
-  const takenNoted = takenNotes(sources, texts, models, sections);
+  const takenNoted = takenNotes(sources, texts, models, sections, unshown.sections);
   const parts = new Map<string, ModulePageParts>();
   for (const scope of scopes) {
     const own = await modulePageParts(
@@ -159,6 +163,7 @@ export async function writeModel(): Promise<SitePage[]> {
       index,
       drawnAmong(scope.id),
       takenNoted,
+      unshown.sections,
     );
     parts.set(scope.id, own);
   }

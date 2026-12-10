@@ -224,6 +224,20 @@ describe("takenNotes", () => {
     // THEN
     expect(result).toEqual({ "m/a.md#要素": ["a"] });
   });
+
+  it("reads the notes below a model taken from the sections of its unshownFrom too, by the sections of its from", () => {
+    // GIVEN
+    const unshown: SpecSections = new Map([["m/r.md", coverageSections("## 詳細\n\n- 詳しい規則", "m/r.md")]]);
+    const model = { id: "m/t.md", module: "m", from: ["m/a.md#流れ"], unshownFrom: ["m/r.md#詳細"] };
+    const taken = new Map([["m/x", { "m/t.md": ["m/a.md#流れ"] }]]);
+    const all = { "m/x": texts({ notes: { "m/t.md": ["詳しい", "分解する"] } }) };
+
+    // WHEN
+    const result = takenNotes(taken, all, [{ ...model, kind: "tree", source: "" }], spec, unshown);
+
+    // THEN
+    expect(result).toEqual({ "m/a.md#流れ": ["詳しい規則", "分解する"] });
+  });
 });
 
 describe("borrowedSources", () => {

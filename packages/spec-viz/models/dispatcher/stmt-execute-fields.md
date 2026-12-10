@@ -2,6 +2,7 @@
 from:
   - 003_dispatcher/command_dispatcher.md#管理コマンド
   - 003_dispatcher/command_dispatcher.md#構成要素
+  - 003_dispatcher/reference/command_dispatcher_spec.md#ステートメントの組み立て (args の埋め込み)
 drawing: tree
 ---
 

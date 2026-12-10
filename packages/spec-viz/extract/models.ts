@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { type BandModel, parseBandModel } from "./band-model.ts";
+import { unshownDocuments } from "./coverage-sections.ts";
 import { loadMermaid } from "./flowchart.ts";
 import { parseMarkdown } from "./markdown.ts";
 
@@ -41,6 +42,12 @@ export interface ModelDiagram {
   module: string;
   /** The ids of the sections (`<document>#<heading>`) whose text the diagram is drawn from. */
   from: string[];
+  /**
+   * The ids of the sections of the front matter's `from` in documents the site does not show (see unshownDocuments),
+   * left out of `from`: the diagram is neither placed in them nor counted as drawn from them, and the notes below it
+   * name their parts as they name those of `from`.
+   */
+  unshownFrom?: string[];
   kind: ModelKind;
   /** The mermaid source, the YAML or json, or the Markdown of the table. */
   source: string;
@@ -81,8 +88,9 @@ export function readModels(dir: string): ModelDiagram[] {
  * `drawing: tree` and may have `tags`, the lists of the tags on its nodes keyed by the node's id, in its front matter,
  * and is written as a flowchart. A state diagram may have `states` (see ModelDiagram). `at` may place a mermaid
  * diagram or a table at a part of its first section (an item or a paragraph, by its first words) instead of at the
- * section's heading. A flowchart may have `outside` and a sequence diagram `replaces` (see ModelDiagram). Throws when
- * the file is not of this form.
+ * section's heading. A flowchart may have `outside` and a sequence diagram `replaces` (see ModelDiagram). The sections of
+ * `from` in documents the site does not show are read as `unshownFrom` (see ModelDiagram). Throws when the file is not
+ * of this form, or the first section of `from` is of a document the site does not show.
  */
 export function parseModel(markdown: string, id: string): ModelDiagram {
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(markdown);
@@ -94,6 +102,10 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
   const others = Object.keys(fields).filter((key) => !keys.includes(key));
   if (others.length > 0 || !Array.isArray(from) || from.length === 0 || !from.every((s) => typeof s === "string")) {
     throw new Error(`models/${id}: the front matter is not a mapping of from to a list of sections`);
+  }
+  const unshown = (from as string[]).filter((section) => unshownDocuments.has(section.split("#")[0] ?? ""));
+  if (unshown.includes(from[0] as string)) {
+    throw new Error(`models/${id}: the first section of from, ${from[0]}, is of a document the site does not show`);
   }
   const tree = drawing === "tree";
   if (drawing !== undefined && !tree) throw new Error(`models/${id}: drawing is not tree`);
@@ -112,7 +124,9 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
     throw new Error(`models/${id}: replaces is for a sequence diagram`);
   }
   const [module = ""] = id.split("/");
-  const placed = { id, module, from: from as string[], ...(typeof at === "string" ? { at } : {}) };
+  const shown = (from as string[]).filter((section) => !unshown.includes(section));
+  const drawn = { id, module, from: shown, ...(unshown.length > 0 ? { unshownFrom: unshown } : {}) };
+  const placed = { ...drawn, ...(typeof at === "string" ? { at } : {}) };
   const misplaced = `models/${id}: at places a mermaid diagram that is not a class diagram, or a table`;
   const unnamed = `models/${id}: states names the states of no state diagram`;
   const unboxed = `models/${id}: outside names the boxes of no flowchart (a tree is not one)`;
@@ -132,7 +146,7 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
   if (block.lang === "json" || block.lang === "ebnf") {
     if (tree) throw new Error(`models/${id}: a tree is written as a flowchart`);
     const kind = block.lang === "json" ? "scenario" : "syntax";
-    return { id, module, from: from as string[], kind, source: block.value };
+    return { ...drawn, kind, source: block.value };
   }
   const kind = block.lang === "yaml" ? yamlKind(block.value) : mermaidKind(block.value);
   if (!kind) {
@@ -147,7 +161,7 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
   if (boxes && kind !== "flowchart") throw new Error(unboxed);
   if (kind === "band") {
     const band = parseBandModel((parse(block.value) as { band: unknown }).band, `models/${id} band`);
-    return { id, module, from: from as string[], kind, source: block.value, band };
+    return { ...drawn, kind, source: block.value, band };
   }
   if (at !== undefined && kind === "classDiagram") throw new Error(misplaced);
   return {

@@ -3,7 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { parseMarkdown } from "./markdown.ts";
-import { coverageSections, documentGroup, itemStartingWith, sectionItems, specDocuments } from "./coverage-sections.ts";
+import {
+  coverageSections,
+  documentGroup,
+  itemStartingWith,
+  sectionItems,
+  specDocuments,
+  unshownSections,
+} from "./coverage-sections.ts";
 
 describe("coverageSections", () => {
   it("gives each ## and ### its text with that of its #### subsections and their headings, and lists the headings without text", () => {
@@ -103,6 +110,33 @@ describe("specDocuments", () => {
 
     // THEN
     expect(result).toEqual(["002_connection/a.md", "002_connection/reference/b.md", "README.md"]);
+  });
+});
+
+describe("unshownSections", () => {
+  it("reads the sections of unshownFrom, and names the models whose section the document does not have", () => {
+    // GIVEN
+    const root = mkdtempSync(join(tmpdir(), "spec-"));
+    mkdirSync(join(root, "002_connection", "reference"), { recursive: true });
+    const document = "002_connection/reference/connection_handler_spec.md";
+    writeFileSync(join(root, document), ["# 題", "", "## 受付", "", "- x", "", "## 見出しだけ", ""].join("\n"));
+    const authentication = "002_connection/reference/authentication_spec.md";
+    const models = [
+      { id: "conn/a.md", unshownFrom: [`${document}#受付`] },
+      { id: "conn/b.md", unshownFrom: [`${document}#無い`, `${document}#見出しだけ`, `${authentication}#手順`] },
+      { id: "conn/c.md" },
+    ];
+
+    // WHEN
+    const result = unshownSections(root, models);
+
+    // THEN
+    expect(result.sections.get(document)?.sections.map((section) => section.id)).toEqual([`${document}#受付`]);
+    expect(result.errors).toEqual([
+      `models/conn/b.md: ${document}#無い is not a section of the specification with a text of its own`,
+      `models/conn/b.md: ${document}#見出しだけ is not a section of the specification with a text of its own`,
+      `models/conn/b.md: ${authentication}#手順 is not a section of the specification with a text of its own`,
+    ]);
   });
 });
 
