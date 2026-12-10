@@ -524,6 +524,22 @@ describe("takeMainFlow", () => {
     expect(result.rest).toEqual([{ part: "部品", flows: [], timelines }]);
   });
 
+  it("keeps a group with only tables and sections shown as written in the other diagrams", () => {
+    // GIVEN: input(PageFlowGroup[])
+    const specTables: NonNullable<PageFlowGroup["specTables"]> = [{ id: "p.md#1", title: "", at: 7, tables: [] }];
+    const prose: NonNullable<PageFlowGroup["prose"]> = [{ id: "p.md#説明", title: "説明", at: 9, nodes: [] }];
+    const withWritten: PageFlowGroup[] = [
+      { flows: [flow("c.md#処理の流れ", 5)] },
+      { part: "部品", flows: [], specTables, prose },
+    ];
+
+    // WHEN
+    const result = takeMainFlow(withWritten, { id: "c.md#処理の流れ", ...texts }, "connection");
+
+    // THEN
+    expect(result.rest).toEqual([{ part: "部品", flows: [], specTables, prose }]);
+  });
+
   it("throws when the page has no diagram of the ID, or two or more", () => {
     // GIVEN: input(PageFlowGroup[])
     const twice: PageFlowGroup[] = [...page, { flows: [flow("c.md#処理の流れ", 9)] }];

@@ -1,48 +1,18 @@
 import { pageHeldDrawings } from "./compare.ts";
 import type { PageFlowGroup, PageNote } from "./flows.ts";
+import { drawingLists } from "./group-drawings.ts";
 import type { SitePage } from "./pages.ts";
 import { anchorOf } from "./relation-blocks.ts";
 import { relationPlaces } from "./relation-split.ts";
 import type { DrawingKind } from "./section-coverage.ts";
 
-/** The lists of a group of the page's flows that hold drawings: each drawing has its id and its place in the group. */
-type DrawingList = {
-  [K in keyof PageFlowGroup]-?: NonNullable<PageFlowGroup[K]> extends { id: string; at: number }[] ? K : never;
-}[keyof PageFlowGroup];
-
 /**
- * Every list of a group's drawings. A group draws each of its drawings with the notes keyed by the drawing's id below
- * it (src/flow/process-flows.tsx), so that a list of drawings a group gets has to be named here, or the types fail.
- */
-const drawingLists: Record<DrawingList, true> = {
-  flows: true,
-  sequences: true,
-  states: true,
-  choices: true,
-  specTables: true,
-  prose: true,
-  intervals: true,
-  links: true,
-  ranges: true,
-  timelines: true,
-  trees: true,
-  scenarios: true,
-  syntax: true,
-  bands: true,
-  matrices: true,
-  byteBands: true,
-  formulas: true,
-  compares: true,
-  classes: true,
-};
-
-/**
- * The ids of the drawings the group draws notes below: every drawing of its lists but those a cell of a section laid
- * side by side holds (`held`), which the cell draws without notes. Tables shown as written are one drawing, with the id
- * of the first of them.
+ * The ids of the drawings the group draws notes below (src/flow/process-flows.tsx): every drawing of its lists and
+ * every class diagram of models/ among them, but those a cell of a section laid side by side holds (`held`), which the
+ * cell draws without notes. Tables shown as written are one drawing, with the id of the first of them.
  */
 export function groupNotedIds(group: PageFlowGroup, held: ReadonlySet<string>): string[] {
-  return (Object.keys(drawingLists) as DrawingList[])
+  return [...drawingLists, "classes" as const]
     .flatMap((list) => ((group[list] as { id: string }[] | undefined) ?? []).map((drawing) => drawing.id))
     .filter((id) => !held.has(id));
 }

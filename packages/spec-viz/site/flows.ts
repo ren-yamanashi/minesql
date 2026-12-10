@@ -6,6 +6,7 @@ import type { PageBand } from "./bands.ts";
 import type { PageChoiceTable } from "./choices.ts";
 import type { PageCompare } from "./compare.ts";
 import type { PageFormula } from "./formulas.ts";
+import { hasDrawings } from "./group-drawings.ts";
 import type { PageInterval } from "./intervals.ts";
 import type { PageJoin } from "./joins.ts";
 import type { PageLinks } from "./links.ts";
@@ -190,28 +191,7 @@ export function takeMainFlow(
         ...(others.length > 0 ? { sequences: others } : {}),
       };
     })
-    .filter(
-      (group) =>
-        group.flows.length > 0 ||
-        [
-          group.sequences,
-          group.states,
-          group.choices,
-          group.intervals,
-          group.links,
-          group.ranges,
-          group.timelines,
-          group.trees,
-          group.scenarios,
-          group.syntax,
-          group.bands,
-          group.matrices,
-          group.byteBands,
-          group.formulas,
-          group.compares,
-          group.classes,
-        ].some((drawn) => drawn !== undefined),
-    );
+    .filter(hasDrawings);
   const notes = ids.flatMap((id) => {
     const own = groups.flatMap((group) => group.notes?.[id] ?? []);
     return own.length > 0 ? [[id, own] as const] : [];

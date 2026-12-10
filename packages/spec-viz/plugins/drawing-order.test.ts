@@ -1,44 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { ModelDiagram } from "../extract/models.ts";
-import type { PageFlowGroup } from "../site/flows.ts";
-import { drawingSection, type OrderScope, orderedDrawings, withOrder } from "./drawing-order.ts";
-import type { SectionIndex } from "./section-index.ts";
-
-const insert = "d.md#挿入";
-const wait = "d.md#待ち";
-const cursor = "d.md#カーソル";
-const index: SectionIndex = {
-  headings: (document) =>
-    document === "d.md"
-      ? [
-          { id: insert, depth: 3, line: 10 },
-          { id: "d.md#重複", depth: 4, line: 15 },
-          { id: wait, depth: 3, line: 30 },
-          { id: cursor, depth: 3, line: 50 },
-        ]
-      : [],
-  tableSection: () => wait,
-  tableLine: () => 0,
-  hasTable: (table) => table === "d.md#1",
-  holdsTable: () => false,
-  sectionAt: () => insert,
-};
-const models: ModelDiagram[] = [
-  { id: "m/dup.md", module: "m", from: ["d.md#重複", wait], kind: "table", source: "" },
-  { id: "m/fk.md", module: "m", from: [insert], kind: "table", source: "" },
-  { id: "m/classes.md", module: "m", from: [wait], kind: "classDiagram", source: "" },
-];
-const scope: OrderScope = {
-  sectionOf: (id) => drawingSection(id, models, index),
-  subsections: (section) =>
-    section === insert ? [insert, "d.md#重複"] : [wait, cursor, "d.md#重複"].includes(section) ? [section] : [],
-  pageSection: () => true,
-  classes: [],
-  held: new Set(),
-  main: [],
-};
-const group = (drawings: Partial<PageFlowGroup>): PageFlowGroup => ({ flows: [], ...drawings });
-const drawing = (id: string, at: number) => ({ id, at }) as never;
+import { drawingSection, orderedDrawings, withOrder } from "./drawing-order.ts";
+import { cursor, drawing, group, index, insert, models, note, scope, wait } from "./order-fixture.test-helper.ts";
 
 describe("drawingSection", () => {
   it("places a model in the first section of its from", () => {
@@ -125,7 +87,7 @@ describe("orderedDrawings", () => {
 
   it("draws a drawing of another group with its notes in the group of the section, leaving out the emptied group", () => {
     // GIVEN
-    const notes = { [cursor]: [{ text: "カーソルの補足", children: [] }] };
+    const notes = { [cursor]: [note("カーソルの補足")] };
     const groups = [group({ flows: [drawing(wait, 30)] }), group({ flows: [drawing(cursor, 5)], notes })];
 
     // WHEN
