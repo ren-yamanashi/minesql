@@ -34,6 +34,10 @@ mainFlow:
 flows:
   009_optimizer/optimizer.md#SELECT の最適化: SELECT の最適化
   optimizer/single-table.md: 単一テーブルの UPDATE / DELETE
+# The request of the execution of the SQL command, which the diagram of the parts draws outside every module.
+flowOutside:
+  009_optimizer/optimizer.md#SELECT の最適化:
+    S: external
 children:
   plan:
     sections:

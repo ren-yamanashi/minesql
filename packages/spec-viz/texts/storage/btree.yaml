@@ -78,6 +78,10 @@ breaks:
     L: "そのレベルに\n他のノードがあるか"
     M: "レコードを\n親へ持ち上げ、\nルートを\n縮退させる"
     N: "左の兄弟ノード、\n次に\n右の兄弟ノードへの\nマージを試みる"
+# The step the purge takes, drawn faded as a step of the part of the undo log.
+flowOutside:
+  011_storage/004_btree/btree.md#削除マークと物理削除:
+    C: storage/undo
 classes:
   storage/btree/components.md:
     title: 構成要素の関連

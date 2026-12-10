@@ -44,6 +44,10 @@ breaks:
   011_storage/003_buffer/buffer_pool.md#ページの要求:
     A: "B+Tree が\nページ ID で\nページを要求する"
     Y: "Old Sublist にあり、\n最初のアクセスから \n1 秒以上か"
+# The request of the B+Tree, drawn faded as a step of the part of the B+Tree.
+flowOutside:
+  011_storage/003_buffer/buffer_pool.md#ページの要求:
+    A: storage/btree
 sequences:
   storage/buffer/page-change.md: ページの変更
   storage/buffer/page-write.md: 1 ページの書き出し

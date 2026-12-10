@@ -1,6 +1,8 @@
 ---
 from:
   - 007_acl/acl.md#初期アカウント
+outside:
+  I: dictionary
 ---
 
 ```mermaid
