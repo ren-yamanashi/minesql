@@ -90,19 +90,13 @@ notes:
   # How the grammar file is written and its conflicts, below the order of the operators it keeps.
   parser/precedence.md:
     - MySQL は式の演算子の優先順位と結合性を
-    - 宣言には実在のトークンのほかに
     - MineSQL の文法ファイルにはこの宣言を
     - 外した宣言を除いたことで衝突が出た場合は
-    - goyacc は `%left`
-    - 空の選択肢は `%empty` の代わりに
-    - 衝突は生成時に標準出力へ
-  # The details of MySQL's grammar file stay shown here and below the other syntax diagrams: coverage has no way to
-  # count a part left out of a document whose other sections a page shows.
+  # The details of MySQL's grammar file and of the tool that makes the parser, which the site shows on no page, are
+  # left out of the notes here and below the other syntax diagrams.
   parser/statement-entry.md:
     - 対象のステートメントは次の 18 種
     - MySQL の `simple_statement`
-    - 写す単位は `sql_yacc.yy` の規則
-    - 採用した選択肢は、規則の名前と並びを変えずに写す
     - 外した選択肢は書かないので
     - 外す理由は次の 7 つのどれかで
     - "A:"
@@ -112,23 +106,17 @@ notes:
     - "E:"
     - "F:"
     - "G:"
-    - 「B」で外したものは
     - 各ステートメントについて、写す規則の連なりと
-    - MySQL の開始規則 `start_entry` は
     - MineSQL は `sql_statement` だけを開始規則にする
     - "`sql_statement` は 3 つの選択肢"
-    - "`simple_statement_or_begin` が"
     - MineSQL にはトランザクションの `BEGIN` しかないため
   parser/select.md:
-    - MySQL がこの段数を持つのは
     - MineSQL では `query_expression` に
-    - 規則の名前は MySQL と対応づけるために残す
     - "WHERE 句:"
   parser/insert.md:
     - "`INSERT ... SET col = val, ...` は"
     - MineSQL のパーサーも同じく
   parser/update.md:
-    - MySQL は単一テーブルと複数テーブルの UPDATE を
     - MineSQL は複数テーブルの UPDATE を実装しないため
   parser/create-table.md:
     - 外部キーについて
@@ -147,11 +135,6 @@ notes:
     - "`WITH n BUCKETS` の n は"
     - "`UPDATE HISTOGRAM` と `DROP HISTOGRAM`"
     - "`USING DATA` の文字列は"
-  parser/create.md:
-    - MySQL の `create` 規則は
-  parser/transaction.md:
-    - MySQL の `begin_stmt` と
-    - MineSQL では他のステートメントと同じく
   parser/account.md:
     - 採る形は `CREATE USER
   parser/grant.md:
@@ -165,7 +148,6 @@ notes:
     - 構文エラーの文言は
     - エラー位置は、構文解析器が
     - 入力の終わりでエラーになった場合
-    - goyacc の生成コードは
     - 期待していたトークンの列挙
   parser/build-order.md:
     - 構文解析器は、文法規則が当てはまるたびに
@@ -193,8 +175,12 @@ coverage:
         - SELECT の `LIMIT`
         - "`START TRANSACTION WITH CONSISTENT SNAPSHOT`"
         - "`SELECT ... FOR UPDATE`"
-      # The links to the source: notes drop their targets.
-      later:
+      # The links to the MySQL source, as in the sections below, and the details of MySQL's grammar file, which the site
+      # shows on no page.
+      omit:
+        - 写す単位は `sql_yacc.yy` の規則
+        - 採用した選択肢は、規則の名前と並びを変えずに写す
+        - 「B」で外したものは
         - "参照:"
         - simple_statement
         - select_stmt の選択肢
@@ -209,7 +195,12 @@ coverage:
       support:
         - MySQL は `%expect 59` で
         - 005_parser/reference/sql_parser_spec.md#演算子の優先順位
-      later:
+      # The details of MySQL's grammar file and of the tool that makes the parser, and the links to their sources.
+      omit:
+        - 宣言には実在のトークンのほかに
+        - goyacc は `%left`
+        - 空の選択肢は `%empty` の代わりに
+        - 衝突は生成時に標準出力へ
         - "参照: @1"
         - 優先順位の宣言
         - KEYWORD_USED_AS_IDENT の説明
@@ -231,7 +222,7 @@ coverage:
         - parser/expr.md
       support:
         - 005_parser/reference/sql_parser_spec.md#expr
-      later:
+      omit:
         - "参照:"
         - expr
         - or、and、not
@@ -240,7 +231,7 @@ coverage:
         - parser/bool-pri.md
       support:
         - 005_parser/reference/sql_parser_spec.md#bool_pri
-      later:
+      omit:
         - "参照:"
         - bool_pri
         - comp_op、all_or_any
@@ -249,7 +240,7 @@ coverage:
         - parser/predicate.md
       support:
         - 005_parser/reference/sql_parser_spec.md#predicate
-      later:
+      omit:
         - "参照:"
         - predicate
         - expr_list
@@ -258,7 +249,7 @@ coverage:
         - parser/bit-expr.md
       support:
         - 005_parser/reference/sql_parser_spec.md#bit_expr
-      later:
+      omit:
         - "参照:"
         - bit_expr
     005_parser/reference/sql_parser_spec.md#simple_expr:
@@ -266,7 +257,7 @@ coverage:
         - parser/simple-expr.md
       support:
         - 005_parser/reference/sql_parser_spec.md#simple_expr
-      later:
+      omit:
         - "参照:"
         - simple_expr
         - simple_ident、simple_ident_q
@@ -280,7 +271,9 @@ coverage:
         - parser/statement-entry.md
       support:
         - ただし `;` の後ろで次のステートメントの解析を
-      later:
+      omit:
+        - MySQL の開始規則 `start_entry` は
+        - "`simple_statement_or_begin` が"
         - "参照:"
         - start_entry
         - sql_statement
@@ -303,6 +296,10 @@ coverage:
         - 005_parser/reference/sql_parser_spec.md#SELECT 4
         - 005_parser/reference/sql_parser_spec.md#SELECT 5
         - 005_parser/reference/sql_parser_spec.md#SELECT 6
+      # The details of MySQL's grammar file, which the site shows on no page.
+      omit:
+        - MySQL がこの段数を持つのは
+        - 規則の名前は MySQL と対応づけるために残す
     005_parser/reference/sql_parser_spec.md#INSERT:
       models:
         - parser/insert.md
@@ -317,6 +314,9 @@ coverage:
         - 外した句と選択肢の一覧
         - 005_parser/reference/sql_parser_spec.md#UPDATE
         - 005_parser/reference/sql_parser_spec.md#UPDATE 2
+      # The details of MySQL's grammar file, which the site shows on no page.
+      omit:
+        - MySQL は単一テーブルと複数テーブルの UPDATE を
     005_parser/reference/sql_parser_spec.md#DELETE:
       models:
         - parser/delete.md
@@ -349,7 +349,7 @@ coverage:
         - 005_parser/reference/sql_parser_spec.md#CREATE TABLE 6
       trim:
         - 参照されるカラムの並びの省略
-      later:
+      omit:
         - "参照: @1"
         - opt_references
         - CREATE TABLE Statement
@@ -399,7 +399,7 @@ coverage:
         - 005_parser/reference/sql_parser_spec.md#ANALYZE TABLE 2
       trim:
         - "`WITH n BUCKETS` の n は"
-      later:
+      omit:
         - "参照:"
         - opt_histogram_num_buckets の範囲の検査
         - テーブルが 2 つ以上ならエラーの行を返す
@@ -410,6 +410,9 @@ coverage:
         - 外した句と選択肢の一覧
         - 005_parser/reference/sql_parser_spec.md#CREATE SCHEMA
         - 005_parser/reference/sql_parser_spec.md#CREATE SCHEMA 2
+      # The details of MySQL's grammar file, which the site shows on no page.
+      omit:
+        - MySQL の `create` 規則は
     005_parser/reference/sql_parser_spec.md#DROP SCHEMA:
       models:
         - parser/drop-schema.md
@@ -428,7 +431,7 @@ coverage:
         - parser/drop-table.md
       support:
         - 005_parser/reference/sql_parser_spec.md#DROP TABLE
-      later:
+      omit:
         - "参照:"
         - opt_restrict
     005_parser/reference/sql_parser_spec.md#トランザクション制御:
@@ -438,6 +441,10 @@ coverage:
         - 外した句と選択肢の一覧
         - 005_parser/reference/sql_parser_spec.md#トランザクション制御
         - 005_parser/reference/sql_parser_spec.md#トランザクション制御 2
+      # The details of MySQL's grammar file, which the site shows on no page.
+      omit:
+        - MySQL の `begin_stmt` と
+        - MineSQL では他のステートメントと同じく
     005_parser/reference/sql_parser_spec.md#アカウント管理ステートメント (CREATE USER / ALTER USER / DROP USER):
       models:
         - parser/account.md
@@ -445,7 +452,7 @@ coverage:
       support:
         - 外した規則
         - 005_parser/reference/sql_parser_spec.md#アカウント管理ステートメント (CREATE USER / ALTER USER / DROP USER)
-      later:
+      omit:
         - "参照:"
         - simple_statement の alter_user_stmt
         - TEXT_STRING_password
@@ -455,7 +462,7 @@ coverage:
       support:
         - 外した規則
         - 005_parser/reference/sql_parser_spec.md#GRANT / REVOKE
-      later:
+      omit:
         - "参照:"
         - simple_statement の grant
     005_parser/reference/sql_parser_spec.md#KILL:
@@ -463,7 +470,7 @@ coverage:
         - parser/kill.md
       support:
         - 005_parser/reference/sql_parser_spec.md#KILL
-      later:
+      omit:
         - "参照:"
         - simple_statement の kill の選択肢
       reword:
@@ -484,7 +491,7 @@ coverage:
       support:
         - MySQL では `;` の後ろに続きを許すかを
         - X Plugin はこの capability を持たないため
-      later:
+      omit:
         - "参照: @1"
         - sql_statement 規則
         - X Plugin が名乗るクライアントの capability
@@ -517,7 +524,8 @@ coverage:
       support:
         - Bison は生成したパーサーから
         - MySQL では、どれも構文解析器に渡って
-      later:
+      omit:
+        - goyacc の生成コードは
         - "参照: @1"
         - ER_PARSE_ERROR
         - ER_SYNTAX_ERROR

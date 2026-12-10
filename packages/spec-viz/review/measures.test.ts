@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { SitePage } from "../site/pages.ts";
-import type { GroupCount } from "../site/section-coverage.ts";
+import type { GroupCount } from "../site/coverage-report.ts";
 import { coverageLine, measuredFiles, pageFile, pagePath } from "./measures.ts";
 
 const count = (group: string, covered: number): GroupCount => ({
   group,
   covered,
   uncovered: 1,
-  parts: { shown: 10, later: 2, support: 0, unassigned: 3 },
+  parts: { shown: 10, later: 2, support: 0, omit: 4, unassigned: 3 },
 });
 
 describe("coverageLine", () => {
@@ -19,7 +19,9 @@ describe("coverageLine", () => {
     const result = coverageLine(group);
 
     // THEN
-    expect(result).toBe("002_connection: covered 34, uncovered 1, parts shown 10, later 2, support 0, unassigned 3");
+    expect(result).toBe(
+      "002_connection: covered 34, uncovered 1, parts shown 10, later 2, support 0, omit 4, unassigned 3",
+    );
   });
 });
 
@@ -69,9 +71,9 @@ describe("measuredFiles", () => {
       [
         "coverage.txt",
         [
-          "001_protocol: covered 42, uncovered 1, parts shown 10, later 2, support 0, unassigned 3",
-          "README.md: covered 2, uncovered 1, parts shown 10, later 2, support 0, unassigned 3",
-          "errors: covered 22, uncovered 1, parts shown 10, later 2, support 0, unassigned 3",
+          "001_protocol: covered 42, uncovered 1, parts shown 10, later 2, support 0, omit 4, unassigned 3",
+          "README.md: covered 2, uncovered 1, parts shown 10, later 2, support 0, omit 4, unassigned 3",
+          "errors: covered 22, uncovered 1, parts shown 10, later 2, support 0, omit 4, unassigned 3",
           "",
         ].join("\n"),
       ],

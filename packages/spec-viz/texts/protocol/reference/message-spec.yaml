@@ -28,8 +28,8 @@ coverage:
         - "`compression` は `algorithm`"
         # The section of the generic data types it points to is shown on the page of the protocol.
         - 汎用データ型の構造
-      # The links to the MySQL source are not shown outside the sections shown as written.
-      later:
+      # The links to the MySQL source, which the site shows on no page.
+      omit:
         - "参照:"
         - mysqlx_datatypes.proto
     # The table is on the page of the messages' fields.
@@ -44,8 +44,8 @@ coverage:
       read:
         - "`namespace` には"
         - '`"mysqlx"` では'
-      # The links to the MySQL source, which the site does not show.
-      later:
+      # The links to the MySQL source, which the site shows on no page.
+      omit:
         - "参照: @1"
         - mysqlx_sql.proto
         - "参照: @2"
@@ -75,12 +75,12 @@ coverage:
         - MineSQL の値の型ごとに入れる値は
       support:
         - "`content_type` は `BYTES` 型の"
-      later:
+      omit:
         - "参照:"
         - mysqlx_resultset.proto の `ColumnMetaData`
     # The structure of Row and the encodings of the types MineSQL's values use are shown by the values of row data, on
-    # the page of the messages' fields, as the section's first item says; the site does not show the links to the MySQL
-    # source.
+    # the page of the messages' fields, as the section's first item says; the site shows the links to the MySQL source
+    # on no page.
     001_protocol/reference/message_spec.md#Row:
       by:
         - 001_protocol/communication_flow.md#行データの値
@@ -90,7 +90,7 @@ coverage:
         - MineSQL の値の型が使わない型の詰め方は
         - 001_protocol/reference/message_spec.md#Row
         - "`TIME` / `DATETIME` の下位要素は"
-      later:
+      omit:
         - "参照:"
         - mysqlx_resultset.proto の `Row`
     # The class diagram is drawn on the page of the messages' fields, without notes below it.
@@ -102,19 +102,20 @@ coverage:
         - "`severity = ERROR` は"
         - "`severity = FATAL` のとき"
       later:
+        - 番号、SQLSTATE、メッセージの一覧は
+      omit:
         - "参照:"
         - mysqlx.proto の `Error`
-        - 番号、SQLSTATE、メッセージの一覧は
     # The table of the values of param is on the page of the messages' fields, and the note of the default scope at the
     # end of the rules of the exchange on the page of the protocol (notesFrom there), where the rules the item of the
-    # frame of Notice points to are shown; the site does not show the links to the MySQL source and the item of
-    # ServerHello.
+    # frame of Notice points to are shown; the site shows the links to the MySQL source and the item of ServerHello on
+    # no page.
     001_protocol/reference/message_spec.md#Notice:
       drawn:
         - 001_protocol/reference/message_spec.md#Notice
       read:
         - Notice の外枠
-      later:
+      omit:
         - "参照:"
         - mysqlx_notice.proto
         - "`ServerHello` は接続を"
@@ -124,7 +125,7 @@ coverage:
       read:
         - 複数のメッセージをパイプラインで
         - 条件 (`EXPECT_NO_ERROR` など)
-      later:
+      omit:
         - "参照:"
         - mysqlx_expect.proto
     001_protocol/reference/message_spec.md#MineSQL で実装しない機能:

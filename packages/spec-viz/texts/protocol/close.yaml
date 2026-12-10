@@ -26,7 +26,7 @@ coverage:
     001_protocol/reference/message_spec.md#セッションと接続の終了・リセット:
       drawn:
         - 001_protocol/reference/message_spec.md#セッションと接続の終了・リセット
-      later:
+      omit:
         - "参照:"
         - mysqlx_session.proto
         - mysqlx_connection.proto

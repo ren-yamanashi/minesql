@@ -52,6 +52,7 @@ describe("partWays", () => {
       ],
       later: [{ kind: "item", text: "c: z" }],
       support: [],
+      omit: [],
       unassigned: [{ kind: "item", text: "a: x" }],
       errors: [],
     });
@@ -76,6 +77,7 @@ describe("partWays", () => {
         { kind: "item", text: "a: x" },
         { kind: "diagram", text: "m/a.md#流れ", diagram: "flowchart" },
       ],
+      omit: [],
       unassigned: [],
       errors: [],
     });
@@ -107,6 +109,68 @@ describe("partWays", () => {
     expect(prose?.support).toEqual([{ kind: "item", text: "b: y" }]);
   });
 
+  it("counts the parts omit names, a diagram by its id, as omitted, and in no other way", () => {
+    // GIVEN
+    const shown = { drawn: ["m/a.md#流れ table"], read: ["全体像"], later: ["c:"], omit: ["a:", "m/a.md#流れ"] };
+
+    // WHEN
+    const result = section ? partWays(section, shown, page, "at") : undefined;
+
+    // THEN
+    expect(result).toEqual({
+      shown: [
+        { kind: "paragraph", text: "全体像" },
+        { kind: "item", text: "b: y" },
+        { kind: "table", text: "m/a.md#流れ table" },
+      ],
+      later: [{ kind: "item", text: "c: z" }],
+      support: [],
+      omit: [
+        { kind: "item", text: "a: x" },
+        { kind: "diagram", text: "m/a.md#流れ", diagram: "flowchart" },
+      ],
+      unassigned: [],
+      errors: [],
+    });
+  });
+
+  it("lists a part of omit also in another key, shown by a drawing drawn names, as written or as a text, or named by no words", () => {
+    // GIVEN
+    const shown = {
+      drawn: ["m", "m/a.md#流れ table"],
+      read: ["全体像"],
+      later: ["c:"],
+      support: ["a:"],
+      trim: ["c:"],
+      omit: ["全体像", "a:", "c:", "b:", "m/a.md#流れ table", "m/a.md#流れ", "ない"],
+      reword: { "a:": [{ words: "x" }] },
+    };
+    const written: PageDrawings = { ...page, drawn: new Map([["m/a.md#流れ", "prose"]]) };
+    const noted: PageDrawings = { ...page, texts: new Map(), noted: new Map([["m/a.md#流れ", new Set(["b: y"])]]) };
+
+    // WHEN
+    const errors = section ? partWays(section, shown, page, "at").errors : undefined;
+    const result = errors?.filter((error) => error.startsWith("at omit"));
+    const prose = section ? partWays(section, { drawn: ["m/a.md#流れ"], omit: ["b:"] }, written, "at") : undefined;
+    const notes = section ? partWays(section, { drawn: ["m"], omit: ["b:"] }, noted, "at") : undefined;
+
+    // THEN
+    expect(result).toEqual([
+      "at omit: no one part starts with ない",
+      "at omit: 全体像 is also in read",
+      "at omit: a: x is also in support",
+      "at omit: a: x is also in reword",
+      "at omit: c: z is also in later",
+      "at omit: c: z is also in trim",
+      "at omit: b: y is shown by notes",
+      "at omit: m/a.md#流れ table is shown by table m/a.md#流れ table",
+      "at omit: m/a.md#流れ is shown by view m",
+    ]);
+    expect(prose?.errors).toEqual(["at omit: b: y is shown by prose m/a.md#流れ"]);
+    expect(prose?.omit).toEqual([{ kind: "item", text: "b: y" }]);
+    expect(notes?.errors).toEqual(["at omit: b: y is shown by notes"]);
+  });
+
   it("leaves a table and a diagram named by their ids for later, and one of the parts that start alike by its place", () => {
     // GIVEN
     const [twice] = coverageSections(
@@ -129,6 +193,7 @@ describe("partWays", () => {
         { kind: "diagram", text: "m/a.md#流れ", diagram: "flowchart" },
       ],
       support: [],
+      omit: [],
       unassigned: [],
       errors: [],
     });
@@ -214,6 +279,7 @@ describe("partWays of the parts trim names", () => {
       shown: [{ kind: "item", text: "固定 (MySQL は可変)" }],
       later: [],
       support: [],
+      omit: [],
       unassigned: [
         { kind: "item", text: "可変 (MySQL は固定)" },
         { kind: "item", text: "別 (InnoDB は違う)" },
@@ -401,7 +467,7 @@ describe("partWays of a section left for later as a whole", () => {
       "m/a.md#流れ table",
       "m/a.md#流れ",
     ]);
-    expect(result).toMatchObject({ shown: [], support: [], unassigned: [], errors: [] });
+    expect(result).toMatchObject({ shown: [], support: [], omit: [], unassigned: [], errors: [] });
   });
 });
 
@@ -419,7 +485,25 @@ describe("partWays of a section the table of support tells as a whole", () => {
       "m/a.md#流れ table",
       "m/a.md#流れ",
     ]);
-    expect(result).toMatchObject({ shown: [], later: [], unassigned: [], errors: [] });
+    expect(result).toMatchObject({ shown: [], later: [], omit: [], unassigned: [], errors: [] });
+  });
+});
+
+describe("partWays of a section the site shows on no page as a whole", () => {
+  it("counts every part of the section as omitted, those the page shows included", () => {
+    // WHEN
+    const result = section ? partWays(section, { omit: true }, page, "at") : undefined;
+
+    // THEN
+    expect(result?.omit.map((part) => part.text)).toEqual([
+      "全体像",
+      "a: x",
+      "b: y",
+      "c: z",
+      "m/a.md#流れ table",
+      "m/a.md#流れ",
+    ]);
+    expect(result).toMatchObject({ shown: [], later: [], support: [], unassigned: [], errors: [] });
   });
 });
 
@@ -430,6 +514,7 @@ describe("unassignedErrors", () => {
       shown: [],
       later: [],
       support: [],
+      omit: [],
       unassigned: [
         { kind: "item" as const, text: "a: x" },
         { kind: "paragraph" as const, text: "あ".repeat(45) },
@@ -451,9 +536,9 @@ describe("unassignedErrors", () => {
 });
 
 describe("countParts", () => {
-  it("adds up the parts shown, left for later, told by the table of support and not assigned of the sections", () => {
+  it("adds up the parts shown, left for later, told by the table of support, omitted and not assigned of the sections", () => {
     // GIVEN
-    const shown = { drawn: ["m/a.md#流れ table"], later: ["c:"], support: ["a:"] };
+    const shown = { drawn: ["m/a.md#流れ table"], later: ["c:"], support: ["a:"], omit: ["全体像"] };
     const own = section ? partWays(section, shown, page, "at") : undefined;
     const none = section ? unshownSection(section) : undefined;
 
@@ -461,7 +546,7 @@ describe("countParts", () => {
     const result = countParts([own, none].flatMap((ways) => (ways ? [ways] : [])));
 
     // THEN
-    expect(result).toEqual({ shown: 2, later: 1, support: 1, unassigned: 2 + 6 });
+    expect(result).toEqual({ shown: 2, later: 1, support: 1, omit: 1, unassigned: 1 + 6 });
   });
 });
 

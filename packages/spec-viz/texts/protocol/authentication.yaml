@@ -35,6 +35,6 @@ coverage:
         - MySQL 8.4 の X Plugin が登録するメカニズムは
         - "`authentication.mechanisms` capability の一覧も"
         - "例: `MYSQL41` はチャレンジレスポンス方式"
-      later:
+      omit:
         - "参照:"
         - mysqlx_session.proto

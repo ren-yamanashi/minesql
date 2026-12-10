@@ -1,8 +1,8 @@
 import type { CoverageTexts, SectionCoverage } from "../c4/texts-yaml-coverage.ts";
-import { type CoverageSection, documentGroup, type SpecSections } from "../extract/coverage-sections.ts";
-import { type SectionPart, sectionParts } from "../extract/section-parts.ts";
+import type { CoverageSection, SpecSections } from "../extract/coverage-sections.ts";
+import { sectionParts } from "../extract/section-parts.ts";
 import { noteTexts, type PageNote } from "./flows.ts";
-import { countParts, type PartCount, partLabel, type PartWays, partWays, unassignedErrors } from "./part-coverage.ts";
+import { partWays, unassignedErrors } from "./part-coverage.ts";
 
 /**
  * What a drawing of a page is: a view of the diagrams of the parts, a table, an interval diagram, or a diagram of the
@@ -146,7 +146,8 @@ export function finishedErrors(pages: Record<string, CoverageTexts | undefined>,
   const { sections, finished, twice } = mergedCoverage(pages);
   const drawnBy = (id: string) => {
     const shown = sections.get(id);
-    return shown !== undefined && shown.by === undefined && shown.later !== true && shown.support !== true;
+    if (shown === undefined || shown.by !== undefined) return false;
+    return shown.later !== true && shown.support !== true && shown.omit !== true;
   };
   return [
     ...twice.map((id) => `coverage: ${id} is named by more than one page`),
@@ -161,86 +162,4 @@ export function finishedErrors(pages: Record<string, CoverageTexts | undefined>,
         .map((section) => `coverage finished: ${section.id} is not shown`);
     }),
   ];
-}
-
-/**
- * How many sections of a group (a module, a part of the storage engine, a document at the root) have a page that shows
- * them, and how many have none; a section the table of support tells as a whole (`support: true`) is counted in neither.
- */
-export interface GroupCount {
-  group: string;
-  covered: number;
-  uncovered: number;
-  /** The parts of all the group's sections: shown, left for later, told by the table of support, and not assigned. */
-  parts: PartCount;
-}
-
-/** The parts of a section, each named as a report names it (see partLabel). */
-export interface SectionPartLabels {
-  section: string;
-  parts: string[];
-}
-
-/**
- * The counts by group, the sections no page shows, the sections a page leaves for later as a whole (counted as not
- * shown, their parts as left for later), the sections the table of support tells as a whole (their parts counted as
- * told by it), and the parts of the shown sections left for later, told by the table of support or not assigned.
- * `partsOf` sorts the parts of a section (see partWays).
- */
-export function coverageReport(
-  pages: Record<string, CoverageTexts | undefined>,
-  spec: SpecSections,
-  partsOf: (section: CoverageSection) => PartWays,
-): {
-  groups: GroupCount[];
-  uncovered: string[];
-  laterSections: string[];
-  supportSections: string[];
-  later: SectionPartLabels[];
-  support: SectionPartLabels[];
-  unassigned: SectionPartLabels[];
-} {
-  const { sections } = mergedCoverage(pages);
-  const laterSections: string[] = [];
-  const supportSections: string[] = [];
-  const counts = new Map<string, GroupCount & { ways: PartWays[] }>();
-  const uncovered: string[] = [];
-  const later: SectionPartLabels[] = [];
-  const support: SectionPartLabels[] = [];
-  const unassigned: SectionPartLabels[] = [];
-  for (const [document, { sections: found }] of spec) {
-    const group = documentGroup(document);
-    const count = counts.get(group) ?? { group, covered: 0, uncovered: 0, parts: countParts([]), ways: [] };
-    for (const section of found) {
-      const ways = partsOf(section);
-      count.ways.push(ways);
-      const shown = sections.get(section.id);
-      if (!shown) {
-        count.uncovered += 1;
-        uncovered.push(section.id);
-        continue;
-      }
-      if (shown.later === true) {
-        count.uncovered += 1;
-        laterSections.push(section.id);
-        continue;
-      }
-      if (shown.support === true) {
-        supportSections.push(section.id);
-        continue;
-      }
-      count.covered += 1;
-      const add = (to: SectionPartLabels[], parts: SectionPart[]) => {
-        if (parts.length > 0) to.push({ section: section.id, parts: parts.map(partLabel) });
-      };
-      add(later, ways.later);
-      add(support, ways.support);
-      add(unassigned, ways.unassigned);
-    }
-    counts.set(group, count);
-  }
-  const groups = [...counts.values()]
-    .map(({ ways, ...count }) => ({ ...count, parts: countParts(ways) }))
-    .sort((a, b) => a.group.localeCompare(b.group));
-  return { groups, uncovered, laterSections, supportSections, later, support, unassigned };
 }

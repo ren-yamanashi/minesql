@@ -156,6 +156,6 @@ coverage:
         - リザルトセットとその後に続くメッセージの関係は
       support:
         - "`FetchSuspended` は"
-      later:
+      omit:
         - "参照:"
         - mysqlx_resultset.proto (メッセージ列の規則は

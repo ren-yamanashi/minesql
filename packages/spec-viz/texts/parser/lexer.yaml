@@ -120,8 +120,8 @@ coverage:
       reword:
         字句解析器は入力の文字列を先頭から読み:
           - MySQL は、文字の種類ごとに開始状態を決める表 (`state_map`) と識別子に使える文字の表 (`ident_map`) を文字集合ごとに持つ。`lex_one_token` がこの表に従う状態機械を動かす
-      # The links to the source, as in the sections below: notes drop their targets.
-      later:
+      # The links to the MySQL source, as in the sections below, which the site shows on no page.
+      omit:
         - "参照:"
         - sql_chars.cc の init_state_maps
         - sql_lex.cc の lex_one_token
@@ -137,7 +137,7 @@ coverage:
       reword:
         MySQL 固有のコメントは:
           - MySQL 固有のコメントは、MineSQL では: 実行コメントとオプティマイザヒントも、
-      later:
+      omit:
         - "参照: @1"
         - MY_LEX_START での空白の読み飛ばし
         - "参照: @2"
@@ -170,7 +170,7 @@ coverage:
         - MySQL でも構文解析の後
         - "`$` で始まる語は"
         - '`"` による引用'
-      later:
+      omit:
         - "参照: @1"
         - state_map の文字の分類
         - ident_map
@@ -208,7 +208,7 @@ coverage:
         - MySQL は語の直後が `(` かどうかで
       trim:
         - "`ALTER TABLE` の方式とロックの値"
-      later:
+      omit:
         - "参照: @1"
         - find_keyword
         - 識別子の切り出し後のキーワード判定
@@ -254,7 +254,7 @@ coverage:
         - 005_parser/reference/sql_parser_spec.md#リテラル
       trim:
         - 字句解析器は、`_` に続く語が
-      later:
+      omit:
         - "参照: @1"
         - MY_LEX_STRING
         - get_text (エスケープの解釈)
@@ -281,7 +281,7 @@ coverage:
       support:
         - 採用しない記号
         - 005_parser/reference/sql_parser_spec.md#記号と演算子
-      later:
+      omit:
         - "参照:"
         - MY_LEX_CMP_OP と MY_LEX_LONG_CMP_OP
         - lex.h の演算子の登録
