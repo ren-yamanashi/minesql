@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import type { RelationParts, ShownSection } from "../../site/relation-content.ts";
 import { Band } from "../layout/byte-layouts.tsx";
 import { oneRow } from "../layout/pieces.ts";
@@ -71,14 +70,12 @@ export function Frame({ frame }: { frame: RelationParts["inside"]["frame"] }) {
 
 interface ShownProps {
   shown: ShownSection;
-  /** Drawn under the section's heading. */
-  lead?: ReactNode;
   /** The diagrams of the section drawn beside its text instead of among it. */
   aside?: boolean;
 }
 
 /** A section of the specification under its heading, its body as the specification writes it. */
-export function Shown({ shown, lead, aside = false }: ShownProps) {
+export function Shown({ shown, aside = false }: ShownProps) {
   const diagrams = shown.blocks.filter((block) => block.kind === "diagram");
   const text = shown.blocks.filter((block) => block.kind !== "diagram");
   return (
@@ -88,7 +85,6 @@ export function Shown({ shown, lead, aside = false }: ShownProps) {
       heading={shown.heading}
       headingClassName="relation-section-heading"
     >
-      {lead}
       {aside ? (
         <div className="relation-aside">
           <SpecBlocks blocks={diagrams} level={3} />

@@ -12,7 +12,7 @@ const lineLimit = 250;
  * ceiling goes down with it as it shrinks.
  */
 const lineCeilings: Record<string, number> = {
-  "src/styles/relation.css": 263,
+  "src/styles/relation.css": 258,
   "src/styles/stage.css": 275,
 };
 

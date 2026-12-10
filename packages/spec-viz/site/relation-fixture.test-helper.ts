@@ -120,7 +120,6 @@ export const relationTexts: RelationTexts = {
       hint: "再生する",
       section: `${flow}#全体像`,
       steps: { "1. 接続": "つなぐ段階", "2. 実行": "送る段階" },
-      next: { step: "2. 実行", section: `${flow}#SQL`, go: "SQL へ", back: "戻る" },
     },
     frame: { heading: "フレームの形", section: `${x}#フレーム`, beside: `${x}#例` },
   },

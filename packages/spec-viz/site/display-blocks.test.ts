@@ -90,7 +90,6 @@ describe("relationWithDisplay", () => {
             anchor: "spec-flow",
             intro: [item(fixed)],
             steps: [{ heading: title, text: "段", extra: [item(fixed)] }],
-            next: { step: title, anchor: "spec-next", go: "進む", back: "戻る" },
           },
           frame: {
             heading: "枠",
