@@ -21,6 +21,8 @@ export interface PageTexts {
   flows?: Record<string, string>;
   /** The labels of boxes of a flowchart of the specification broken where `\n` is, keyed by its id and the box's id. */
   breaks?: Record<string, Record<string, string>>;
+  /** The boxes of a flowchart of the specification drawn faded, keyed by its id (see site/flow-outside.ts). */
+  flowOutside?: Record<string, Record<string, string>>;
   /** The title of each sequence diagram of the page's 処理の流れ (see site/sequences.ts), keyed by its id; empty shows none. */
   sequences?: Record<string, string>;
   /** How each state diagram of the page's documents is drawn (see site/state-layout.ts), keyed by its id. */

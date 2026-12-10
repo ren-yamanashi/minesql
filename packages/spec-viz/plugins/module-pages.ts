@@ -5,6 +5,7 @@ import type { PageTexts } from "../c4/texts.ts";
 import type { C4Model } from "../c4/types.ts";
 import type { SpecSections } from "../extract/coverage-sections.ts";
 import { documentGroups } from "../extract/document-groups.ts";
+import { flowOwner } from "../extract/flow-owners.ts";
 import { documentLines, modelStateLists, withModelFlows } from "../extract/model-flows.ts";
 import { classNames, type ModelDiagram, readModels } from "../extract/models.ts";
 import { moduleTables } from "../extract/module-tables.ts";
@@ -12,6 +13,7 @@ import { moduleFlows } from "../extract/process-flows.ts";
 import type { ModuleSpec } from "../extract/types.ts";
 import { flowsWithBadges } from "../site/badges.ts";
 import { withBreaks } from "../site/flow-breaks.ts";
+import { withFlowOutside } from "../site/flow-outside.ts";
 import { finishedErrors } from "../site/section-coverage.ts";
 import { type PageFlowGroup, pageFlows } from "../site/flows.ts";
 import { diagramNotes, type PageClassDiagram, pageClassDiagrams, withClassNotes } from "../site/models.ts";
@@ -100,8 +102,10 @@ export async function modulePageParts(
 ): Promise<ModulePageParts> {
   const { id, module, shows, draws, children, held } = scope;
   const own = models.filter((candidate) => scope.drawsModel(modelPlace(candidate, index)) && !held?.has(candidate.id));
-  const read = withBreaks(scopedFlows(await moduleFlows(specRoot, module, children), draws, held), texts?.breaks, id);
-  const added = await withModelFlows(read, own, specRoot, module, children);
+  const owner = flowOwner(specRoot, module, id);
+  const broken = withBreaks(scopedFlows(await moduleFlows(specRoot, module, children), draws, held), texts?.breaks, id);
+  const read = await withFlowOutside(broken, texts?.flowOutside, id, owner);
+  const added = await withModelFlows(read, own, specRoot, module, children, owner);
   if (added.errors.length > 0) throw new Error(`the models cannot be drawn:\n${added.errors.join("\n")}`);
   const groups = scope.parts ? added.groups : withoutParts(added.groups);
   for (const [kind, unread] of [

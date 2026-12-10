@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { type FadedBox, fadedBoxes } from "./faded-boxes.ts";
+import { type FadedBox, fadedBoxes, type FlowOwner } from "./faded-boxes.ts";
 import type { Flowchart } from "./types.ts";
 
 const flowchart: Flowchart = {
@@ -23,6 +23,13 @@ const flowchart: Flowchart = {
   ],
 };
 
+const parser: FlowOwner = { module: "parser", parts: [] };
+const boundary: FlowOwner = {
+  module: "storage",
+  part: "storage/boundary",
+  parts: ["storage/boundary", "storage/btree"],
+};
+
 describe("fadedBoxes", () => {
   it("draws faded, in the color of the module of each slug made pale, the boxes outside names and the boxes and frames inside a frame it names", () => {
     // GIVEN: input(Record<string, string>)
@@ -39,28 +46,66 @@ describe("fadedBoxes", () => {
     ];
 
     // WHEN
-    const result = fadedBoxes(flowchart, outside, "parser");
+    const result = fadedBoxes(flowchart, outside, parser);
 
     // THEN
     expect(result).toEqual({ boxes: expected, errors: [] });
   });
 
-  it("lists, drawing none faded, an id that is no box or frame, one inside a frame outside names, a slug of no module and the slug of the flowchart's own module", () => {
+  it("draws a box of no module in the neutral color made pale, and on a part's page another part of the module in the module's color made pale", () => {
+    // GIVEN: input(Record<string, string>)
+    const outside = { make: "external", engine: "storage/btree" };
+
+    // WHEN
+    const result = fadedBoxes(flowchart, outside, boundary);
+
+    // THEN
+    expect(result).toEqual({
+      boxes: [
+        { id: "make", color: "faded" },
+        { id: "engine", color: "m_storage_faded" },
+      ],
+      errors: [],
+    });
+  });
+
+  it("lists, drawing none faded, an id that is no box or frame, one inside a frame outside names, a value that names nothing and the module of the page", () => {
     // GIVEN: input(Record<string, string>)
     const outside = { nowhere: "storage", session: "session", read: "session", engine: "nothing", make: "parser" };
 
     // WHEN
-    const result = fadedBoxes(flowchart, outside, "parser");
+    const result = fadedBoxes(flowchart, outside, parser);
 
     // THEN
     expect(result).toEqual({
       boxes: [],
       errors: [
-        "outside: nowhere is no box or frame of the flowchart",
-        "outside: read is inside the frame session, which outside names",
-        "outside: nothing is no module's slug",
-        "outside: make is of parser, the module the flowchart is of",
+        "nowhere is no box or frame of the flowchart",
+        "read is inside the frame session, which outside names",
+        "engine is of nothing, which is no module's slug, external or a part of parser",
+        "make is of parser, the module of the page",
       ],
     });
+  });
+
+  it("lists the part of the page, a part of another module than the page's, and a part of the module on a page of no part", () => {
+    // GIVEN: input(Record<string, string>)
+    const outside = { make: "storage/boundary", engine: "parser/lexer" };
+
+    // WHEN
+    const onPart = fadedBoxes(flowchart, outside, boundary);
+    const onModule = fadedBoxes(flowchart, { engine: "storage/btree" }, { module: "storage", parts: boundary.parts });
+
+    // THEN
+    expect([onPart, onModule]).toEqual([
+      {
+        boxes: [],
+        errors: [
+          "make is of storage/boundary, the part of the page",
+          "engine is of parser/lexer, which is no module's slug, external or a part of storage",
+        ],
+      },
+      { boxes: [], errors: ["engine is of storage/btree, a part of storage, on a page of no part"] },
+    ]);
   });
 });

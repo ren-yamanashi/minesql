@@ -153,7 +153,21 @@ describe("withModelFlows", () => {
     const result = await withModelFlows([group], models, specRoot(), module);
 
     // THEN
-    expect(result.errors).toEqual(["models/m/f.md: outside: c is no box or frame of the flowchart"]);
+    expect(result.errors).toEqual(["models/m/f.md outside: c is no box or frame of the flowchart"]);
+  });
+
+  it("draws faded another part of the module on the page of a part, as the page owner says", async () => {
+    // GIVEN
+    const source = "flowchart LR\n    a --> b";
+    const models = [{ ...model("m/f.md", "002_m/a.md#流れ", "flowchart", source), outside: { b: "m/q" } }];
+    const owner = { module: "m", part: "m/p", parts: ["m/p", "m/q"] };
+
+    // WHEN
+    const result = await withModelFlows([group], models, specRoot(), module, [], owner);
+
+    // THEN
+    expect(result.errors).toEqual([]);
+    expect(result.groups[0]?.flows[0]?.faded).toEqual([{ id: "b", color: "m_m_faded" }]);
   });
 });
 

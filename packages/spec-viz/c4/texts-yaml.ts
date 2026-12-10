@@ -19,6 +19,7 @@ const keys = [
   "undrawn",
   "flows",
   "breaks",
+  "flowOutside",
   "sequences",
   "states",
   "views",
@@ -96,7 +97,9 @@ export function parseTexts(yaml: string, where: string): PageTexts {
 function drawingParts(document: Record<string, unknown>, where: string): Partial<PageTexts> {
   const { children, badges, compare, matrices, bands, formulas, tables, prose, syntax } = document;
   const { notesFrom, breaks, timelines, opens, additions, lifts, openedBy, outside, drawings, order } = document;
+  const { flowOutside } = document;
   return {
+    ...(flowOutside === undefined ? {} : { flowOutside: textMappings(flowOutside, `${where} flowOutside`) }),
     ...(drawings === undefined ? {} : { drawings: textList(drawings, `${where} drawings`) }),
     ...(outside === undefined ? {} : { outside: textList(outside, `${where} outside`) }),
     ...(order === undefined ? {} : { order: wordLists(order, `${where} order`) }),
@@ -153,8 +156,9 @@ function openedByTexts(value: unknown, where: string): Record<string, string | s
 }
 
 /**
- * Mappings of texts keyed by an id (`breaks`: the labels of the boxes of a flowchart, keyed by the box's id; `opens`:
- * the tables the messages of a sequence diagram open, keyed by the message).
+ * Mappings of texts keyed by an id (`breaks`: the labels of the boxes of a flowchart, keyed by the box's id;
+ * `flowOutside`: the values of the boxes of a flowchart drawn faded, keyed by the box's id; `opens`: the tables the
+ * messages of a sequence diagram open, keyed by the message).
  */
 function textMappings(value: unknown, where: string): Record<string, Record<string, string>> {
   if (!isRecord(value)) throw new Error(`${where}: not a mapping`);

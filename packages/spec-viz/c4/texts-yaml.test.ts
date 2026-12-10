@@ -242,6 +242,26 @@ describe("parseTexts", () => {
     expect(() => parseTexts("outside: server.session.c", "test.yaml")).toThrow("test.yaml outside: not a list");
   });
 
+  it("reads the boxes of the flowcharts of the specification drawn faded, keyed by the flowchart and the box", () => {
+    // GIVEN: input(string)
+    const yaml: string = ["flowOutside:", "  a.md#処理の流れ:", "    PR: prepare", "    C: external"].join("\n");
+
+    // GIVEN: output(PageTexts)
+    const expected: PageTexts = {
+      elements: {},
+      relations: {},
+      flowOutside: { "a.md#処理の流れ": { PR: "prepare", C: "external" } },
+    };
+
+    // WHEN
+    const result = parseTexts(yaml, "test.yaml");
+
+    // THEN
+    expect(result).toEqual(expected);
+    expect(parseTexts(printTexts(expected), "test.yaml")).toEqual(expected);
+    expect(() => parseTexts("flowOutside: [a]", "test.yaml")).toThrow("test.yaml flowOutside: not a mapping");
+  });
+
   it("reads the titles of the models of scenarios as a mapping from their files to titles", () => {
     // GIVEN: input(string)
     const yaml: string = ["elements: {}", "relations: {}", "scenarios:", "  m/s.md: 入れ子"].join("\n");
