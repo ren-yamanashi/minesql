@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite-plus";
@@ -18,6 +18,7 @@ import { acrossModules } from "../extract/across-documents.ts";
 import { specSections } from "../extract/coverage-sections.ts";
 import { moduleTables } from "../extract/module-tables.ts";
 import { moduleTableId } from "../extract/overview.ts";
+import { replacementErrors } from "../extract/sequences.ts";
 import { specData } from "../extract/spec-data.ts";
 import { readSupportTables } from "../extract/support-tables.ts";
 import { childPages, withChildViews } from "../site/children.ts";
@@ -31,14 +32,14 @@ import { withPlacedClasses } from "../site/relation-split.ts";
 import { withRelationPages } from "../site/relations.ts";
 import { withStages } from "../site/stages.ts";
 import { withSupport } from "../site/support.ts";
-import { hiddenTexts, ownTexts, supportedParts } from "../site/support-coverage.ts";
+import { hiddenTexts, ownTexts, supportedDiagrams, supportedParts } from "../site/support-coverage.ts";
 import { withoutHidden } from "../site/support-hiding.ts";
 import { drawingTakers, emptyTablesErrors, takenDrawings, takenSources, withTakenDrawings } from "./child-drawings.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
 import { unownedCoverage } from "./page-coverage.ts";
 import { takenNotes } from "./page-details.ts";
 import { withLeads } from "./page-leads.ts";
-import { moduleDocumentPaths, pageScopes, scopedTables, withoutParts } from "./page-scopes.ts";
+import { moduleDocumentPaths, pageScopes, scopedTables, withoutDiagrams, withoutParts } from "./page-scopes.ts";
 import { relationModules, relationSlugs, withRelations } from "./relation-pages.ts";
 import { sectionIndex } from "./section-index.ts";
 import { takenErrors } from "./taken-errors.ts";
@@ -63,8 +64,9 @@ const resolvedId = `\0${moduleId}`;
  * Reads the specification and the diagrams' texts, writes the C4 model as LikeC4 DSL to the workspace, and returns the
  * site's pages with their byte tables and flowcharts, and the pages of the relations, then the pages of the documents
  * no module's directory holds, then the page of support (each module's table of support also at the end of its page).
- * Each page leaves out the parts the tables of support tell and writes the texts of the specification as
- * site/display-coverage.ts says. Warns of the flowcharts that mermaid cannot read (not drawn).
+ * Each page leaves out the parts the tables of support tell and the sequence diagrams models replace, and writes the
+ * texts of the specification as site/display-coverage.ts says. Warns of the flowcharts that mermaid cannot read (not
+ * drawn).
  */
 export async function writeModel(): Promise<SitePage[]> {
   const spec = await specData(specRoot);
@@ -94,6 +96,9 @@ export async function writeModel(): Promise<SitePage[]> {
   const viewed = withElementViews(texted, children);
   const generated = withOpenedBy(viewed, byPage(texts, "openedBy"), topView, elementOpeners(viewed, children));
   const models = await readModelDiagrams(modelsDir, [...spec.modules, ...across], relationSlugs());
+  const readSpec = (file: string) => (existsSync(file) ? readFileSync(file, "utf8") : undefined);
+  const replacing = await replacementErrors(models, (document) => readSpec(join(specRoot, document)));
+  if (replacing.length > 0) throw new Error(`the models cannot be drawn:\n${replacing.join("\n")}`);
   const sections = specSections(specRoot);
   const takers = drawingTakers(children, texts);
   const related = await withRelations(generated, spec, specRoot, models, children, sections, takers.takers);
@@ -131,7 +136,11 @@ export async function writeModel(): Promise<SitePage[]> {
   const borrow = (id: string) =>
     [...layouts.values()].flatMap((groups) => groups.flatMap((group) => group.tables)).find((table) => table.id === id);
   const coverages = Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage]));
-  const hidden = hiddenTexts(supportedParts(coverages, sections));
+  const supported = supportedParts(coverages, sections);
+  const hidden = hiddenTexts(supported);
+  // The diagrams of the specification no page draws: those left to the tables of support, and those models replace.
+  const replaced = models.flatMap((one) => (one.replaces === undefined ? [] : [`sequences ${one.replaces}`]));
+  const leftOut = new Set([...supportedDiagrams(supported), ...replaced]);
   const displays = pageDisplays(coverages, sections);
   const bytes = new Set(children.filter(bytesPage).map((child) => child.id));
   const drawnAmong = (id: string) => (bytes.has(id) ? (layouts.get(id) ?? []) : []);
@@ -141,7 +150,7 @@ export async function writeModel(): Promise<SitePage[]> {
   for (const scope of scopes) {
     const own = await modulePageParts(
       specRoot,
-      scope,
+      withoutDiagrams(scope, leftOut),
       texts[scope.id],
       models,
       sections,

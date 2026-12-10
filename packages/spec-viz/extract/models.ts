@@ -54,6 +54,8 @@ export interface ModelDiagram {
   at?: string;
   /** The boxes and frames of a flowchart drawn faded, keyed by id, with whose they are (see faded-boxes.ts). */
   outside?: Record<string, string>;
+  /** The id of the sequence diagram of the specification a sequence diagram draws in its place. */
+  replaces?: string;
 }
 
 /**
@@ -79,15 +81,16 @@ export function readModels(dir: string): ModelDiagram[] {
  * `drawing: tree` and may have `tags`, the lists of the tags on its nodes keyed by the node's id, in its front matter,
  * and is written as a flowchart. A state diagram may have `states` (see ModelDiagram). `at` may place a mermaid
  * diagram or a table at a part of its first section (an item or a paragraph, by its first words) instead of at the
- * section's heading. A flowchart may have `outside` (see ModelDiagram). Throws when the file is not of this form.
+ * section's heading. A flowchart may have `outside` and a sequence diagram `replaces` (see ModelDiagram). Throws when
+ * the file is not of this form.
  */
 export function parseModel(markdown: string, id: string): ModelDiagram {
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(markdown);
   if (!match) throw new Error(`models/${id}: no front matter between lines of ---`);
   const front: unknown = parse(match[1] ?? "");
   const fields: Record<string, unknown> = typeof front === "object" && front !== null ? { ...front } : {};
-  const { from, drawing, tags, at, states, outside } = fields;
-  const keys = ["from", "drawing", "tags", "at", "states", "outside"];
+  const { from, drawing, tags, at, states, outside, replaces } = fields;
+  const keys = ["from", "drawing", "tags", "at", "states", "outside", "replaces"];
   const others = Object.keys(fields).filter((key) => !keys.includes(key));
   if (others.length > 0 || !Array.isArray(from) || from.length === 0 || !from.every((s) => typeof s === "string")) {
     throw new Error(`models/${id}: the front matter is not a mapping of from to a list of sections`);
@@ -96,11 +99,18 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
   if (drawing !== undefined && !tree) throw new Error(`models/${id}: drawing is not tree`);
   if (tags !== undefined && !tree) throw new Error(`models/${id}: tags are for a tree (drawing: tree)`);
   if (at !== undefined && (typeof at !== "string" || at === "")) throw new Error(`models/${id}: at is not words`);
+  if (replaces !== undefined && (typeof replaces !== "string" || replaces === "")) {
+    throw new Error(`models/${id}: replaces is not the id of a diagram`);
+  }
   const named = stateNames(states, id);
   const boxes = outsideBoxes(outside, id);
   const body = match[2] ?? "";
   const nodes = parseMarkdown(body).children;
   const [block] = nodes;
+  const sequence = nodes.length === 1 && block?.type === "code" && block.lang === "mermaid";
+  if (replaces !== undefined && (tree || !sequence || mermaidKind(block.value) !== "sequenceDiagram")) {
+    throw new Error(`models/${id}: replaces is for a sequence diagram`);
+  }
   const [module = ""] = id.split("/");
   const placed = { id, module, from: from as string[], ...(typeof at === "string" ? { at } : {}) };
   const misplaced = `models/${id}: at places a mermaid diagram that is not a class diagram, or a table`;
@@ -147,6 +157,7 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
     ...(tags === undefined ? {} : { tags: treeTags(tags, id) }),
     ...(named ? { states: named } : {}),
     ...(boxes ? { outside: boxes } : {}),
+    ...(typeof replaces === "string" ? { replaces } : {}),
   };
 }
 

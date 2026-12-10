@@ -255,6 +255,32 @@ describe("partWays", () => {
       "at: m/a.md#ほか is not drawn from this section",
     ]);
   });
+
+  it("shows a sequence diagram a model models names replaces, when a page draws the model", () => {
+    // GIVEN
+    const [sequence] = coverageSections(
+      "## 実行\n\n```mermaid\nsequenceDiagram\n  A->>B: x\n```\n\n- a: x\n",
+      "m/a.md",
+    ).sections;
+    const replacing: PageDrawings = {
+      ...page,
+      models: new Map([["m/x.md", ["m/a.md#実行"]]]),
+      replaces: new Map([
+        ["m/x.md", "m/a.md#実行"],
+        ["m/y.md", "m/a.md#実行"],
+      ]),
+    };
+
+    // WHEN
+    const result = sequence ? partWays(sequence, { models: ["m/x.md"] }, replacing, "at") : undefined;
+    const undrawn = sequence ? partWays(sequence, { models: ["m/y.md"] }, replacing, "at") : undefined;
+    const unnamed = sequence ? partWays(sequence, {}, replacing, "at") : undefined;
+
+    // THEN
+    expect(result?.shown).toEqual([{ kind: "diagram", text: "m/a.md#実行", diagram: "sequenceDiagram" }]);
+    expect(undrawn?.shown).toEqual([]);
+    expect(unnamed?.shown).toEqual([]);
+  });
 });
 
 describe("partWays of the parts trim names", () => {

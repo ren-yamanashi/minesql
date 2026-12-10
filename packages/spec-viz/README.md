@@ -101,6 +101,16 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   ````
 
 - The front matter may also have `states`, the names of the states of a state diagram whose sections give them none, and `at`, the first words of the part of the first section the diagram is placed at (the section's heading when not given).
+- The front matter of a sequence diagram may have `replaces`: the ID of a sequence diagram of the specification in a section of its `from`, which no page draws then. The texts need no title (`sequences`) nor a place in `order` for the replaced diagram, and one fails the build as one for a diagram the page does not draw. `coverage` counts the replaced diagram as shown when the section's `models` names the model, not `drawn`.
+  - The build fails when the model's diagram does not have each message and note of the replaced diagram, with the same text and the same participants at its ends (by their names), in the same order (with messages of its own between them), and names the diagram and the message: `models/<file> replaces <id>: the model has no <from> -> <to>: <text>`.
+
+  ```yaml
+  # models/storage/boundary/statement.md: also how the storage engine keeps the internal form
+  from:
+    - 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
+  replaces: 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
+  ```
+
 - The front matter of a flowchart (not a tree) may have `outside`: the boxes and the frames (subgraphs) the page draws faded, as a module's page draws an element outside the module, keyed by their ids, each with whose it is. A frame is drawn faded with the boxes and the frames inside it. The value is one of these:
   - the slug of another module than the page's: drawn in that module's color made pale
   - `external`, for one of no module (a client, the server): drawn in the neutral color made pale, as the diagrams of the parts draw an external element
@@ -744,8 +754,9 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - A table is named `<section ID>`, `<section ID> 2` and so on in the order written; in a section with a diagram above its first `####` heading, whose ID is also `<section ID>`, the tables are `<section ID> table`, `<section ID> table 2` and so on.
 - `read` and `later` name parts by their first words, which must match one part of the section. When two or more parts start with the same words, `<words> @<n>` names the n-th of them in the order written (`手順 @2`), and the words alone fail the build. `later` lists the parts that the site does not show yet, and may name a table or a diagram by its ID; `later: true`, standing alone, leaves the whole section for later, counted as a section without a way.
 - `support` lists the parts that the table of support of the page's module, or that of the module that does the part's feature, tells (a comparison with MySQL, such as what MineSQL does not have), named as `later` names them, and the site shows them on no page; `support: true`, standing alone, leaves the whole section to the table of support.
+  - A page draws no flowchart, sequence diagram or state diagram of the specification that `support` names or that is in a section with `support: true`, and the diagram counts as told by the table of support. A title, `flowOutside` or another text of the texts for such a diagram fails the build as one for a diagram the page does not draw.
   - The site leaves such a part out where a page takes it as text beside a drawing: the notes below a diagram (those `notesFrom` takes too), the item above a table the reader picks a row of, the items above a band, the descriptions of the nodes of a tree and of the classes of a class diagram, the item a matrix marks a row with, the label of a line of a drawing of links, and the events below a state diagram. A note, an item above a band or a mark is left out with the items nested in it, and the events with their title when no item is left or the title is such a part.
-  - The build fails when a page shows such a part in a way that cannot leave one part out: a section shown as written (`prose`), a table or a diagram it draws (a flowchart also by a view `drawn` names), a limit of an interval diagram, a formula, a section laid in two columns (`compare`), the class diagram that reads it (`read` of `classes`), or the texts of a relation's page. The failure names the way: `<page> coverage <section> support: <part> is shown by <way>`.
+  - The build fails when a page shows such a part in a way that cannot leave one part out: a section shown as written (`prose`), a table or a diagram it draws (a table, a class diagram, a flowchart by a view `drawn` names, or a diagram the texts of a relation's page draw), a limit of an interval diagram, a formula, a section laid in two columns (`compare`), the class diagram that reads it (`read` of `classes`), or the texts of a relation's page. The failure names the way: `<page> coverage <section> support: <part> is shown by <way>`.
   - The build also fails when a part is in `support` and in `read` or `later`, and when a page whose module has no table of support (`support/<directory>.md`, the overview's page among them) uses `support`.
 
   ```yaml

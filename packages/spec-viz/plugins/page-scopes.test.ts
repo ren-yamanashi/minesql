@@ -6,7 +6,15 @@ import type { TableGroup } from "../extract/module-tables.ts";
 import type { FlowGroup } from "../extract/process-flows.ts";
 import type { ModuleSpec } from "../extract/types.ts";
 import type { ChildPage } from "../site/children.ts";
-import { documentOf, moduleDocumentPaths, pageScopes, scopedFlows, scopedTables, withoutParts } from "./page-scopes.ts";
+import {
+  documentOf,
+  moduleDocumentPaths,
+  pageScopes,
+  scopedFlows,
+  scopedTables,
+  withoutDiagrams,
+  withoutParts,
+} from "./page-scopes.ts";
 
 const module = { slug: "conn", entry: { dir: "002_conn" } } as ModuleSpec;
 const other = { slug: "acl", entry: { dir: "007_acl" } } as ModuleSpec;
@@ -301,6 +309,26 @@ describe("pageScopes", () => {
       ["conn", true],
       ["conn/auth", false],
     ]);
+  });
+});
+
+describe("withoutDiagrams", () => {
+  it("draws no diagram left out, of its kind, and the diagrams the scope draws besides", () => {
+    // GIVEN
+    const [scope] = pageScopes([module], []);
+    if (!scope) throw new Error("no scope");
+    const leftOut = new Set(["sequences 002_conn/handler.md#流れ"]);
+
+    // WHEN
+    const result = withoutDiagrams(scope, leftOut);
+
+    // THEN
+    const section = "002_conn/handler.md#流れ";
+    expect([
+      result.draws(section, section, "sequences"),
+      result.draws(section, section, "flows"),
+      result.draws("007_acl/a.md#流れ", "007_acl/a.md#流れ", "flows"),
+    ]).toEqual([false, true, false]);
   });
 });
 

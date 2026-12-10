@@ -5,6 +5,7 @@ import type { PageDrawings } from "./section-coverage.ts";
 import {
   hiddenTexts,
   ownTexts,
+  supportedDiagrams,
   supportedParts,
   supportShownErrors,
   unsupportedPageErrors,
@@ -46,6 +47,32 @@ describe("hiddenTexts", () => {
 
     // THEN
     expect([...result]).toEqual(["b: y", "本文"]);
+  });
+});
+
+describe("supportedDiagrams", () => {
+  it("takes the flowcharts, the sequence diagrams and the state diagrams of support by the keys of their titles, but no table or class diagram", () => {
+    // GIVEN: input(string)
+    const mermaid = (source: string) => ["```mermaid", source, "```", ""].join("\n");
+    const diagrams = [
+      "## 流れ",
+      "",
+      mermaid("flowchart TD\n    A --> B"),
+      mermaid("sequenceDiagram\n    A->>B: x"),
+      mermaid("stateDiagram-v2\n    [*] --> A"),
+      mermaid("classDiagram\n    class A"),
+      "| 欄 |",
+      "| --- |",
+      "| z |",
+    ].join("\n");
+    const own: SpecSections = new Map([["m/b.md", coverageSections(diagrams, "m/b.md")]]);
+    const supported = supportedParts({ m: { finished: [], sections: { "m/b.md#流れ": { support: true } } } }, own);
+
+    // WHEN
+    const result = supportedDiagrams(supported);
+
+    // THEN
+    expect(result).toEqual(["flows m/b.md#流れ", "sequences m/b.md#流れ", "states m/b.md#流れ"]);
   });
 });
 
