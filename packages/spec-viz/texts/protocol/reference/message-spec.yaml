@@ -34,7 +34,7 @@ coverage:
         - "`tls` や `client.interactive`"
         - "`authentication.mechanisms` は文字列のリスト"
         - "`compression` は `algorithm`"
-      # The links to the MySQL source are not shown outside the sections shown as written and the claims.
+      # The links to the MySQL source are not shown outside the sections shown as written.
       later:
         - "参照:"
         - mysqlx_datatypes.proto

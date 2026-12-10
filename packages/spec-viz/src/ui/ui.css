@@ -140,7 +140,7 @@ figure {
   outline-offset: var(--focus-offset);
 }
 
-/* The box the reader types words into, with the button that empties it when it has one (search-field.tsx). */
+/* The box the reader types words into (search-field.tsx). */
 .search-field {
   display: grid;
   gap: 0.25rem;
@@ -170,11 +170,6 @@ figure {
   color: var(--text);
   font: inherit;
   font-size: 0.875rem;
-}
-
-/* A box with its own button that empties it, with a name, does not show the browser's mark beside it as a second one. */
-.search-row:has(.button) .search-input::-webkit-search-cancel-button {
-  appearance: none;
 }
 
 /* Holds the room of one line while no words are typed, so that the tables do not move when some are. */

@@ -2,9 +2,9 @@ import type { SitePage } from "../site/pages.ts";
 
 /**
  * The keys of a page whose strings are not counted as its words: ids and references to sections, drawings, pages and
- * items, the kinds of nodes and drawings, the places of the sources it links to (`url`, `file`), colors, and the words
- * of a claim joined for its filter. Some of them also hold objects with words (`after` the blocks after a part, `block`
- * the labels of a loop, `start` the first state of a scenario), which are read as any others.
+ * items, the kinds of nodes and drawings, the places of the sources it links to (`url`, `file`), and colors. Some of
+ * them also hold objects with words (`after` the blocks after a part, `block` the labels of a loop, `start` the first
+ * state of a scenario), which are read as any others.
  */
 const notWords = new Set([
   "after",
@@ -29,7 +29,6 @@ const notWords = new Set([
   "parent",
   "participant",
   "path",
-  "search",
   "side",
   "start",
   "style",

@@ -34,7 +34,6 @@ import { hiddenTexts, ownTexts, supportedParts } from "../site/support-coverage.
 import { withoutHidden } from "../site/support-hiding.ts";
 import { drawingTakers, emptyTablesErrors, takenDrawings, withTakenDrawings } from "./child-drawings.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
-import { documentPages } from "./page-claims.ts";
 import { unownedCoverage } from "./page-coverage.ts";
 import { moduleDocumentPaths, pageScopes, scopedTables, withoutParts } from "./page-scopes.ts";
 import { relationModules, relationSlugs, withRelations } from "./relation-pages.ts";
@@ -76,8 +75,6 @@ export async function writeModel(): Promise<SitePage[]> {
   const paths = moduleDocumentPaths(specRoot, modules);
   const index = sectionIndex(specRoot);
   const children = childPages(modules, texts, paths, index.headings);
-  const shownBy = documentPages(modules, children, paths);
-  const pageOf = (document: string) => shownBy.get(document);
   // The view of a page of an element is made after the texts, from the view of the page above as its texts draw it.
   const viewless = [
     ...relations.map((relation) => relation.slug),
@@ -139,7 +136,6 @@ export async function writeModel(): Promise<SitePage[]> {
       sections,
       model,
       borrow,
-      pageOf,
       index,
       drawnAmong(scope.id),
     );
@@ -149,7 +145,7 @@ export async function writeModel(): Promise<SitePage[]> {
   writeFileSync(join(generatedDir, "minesql.c4"), printDsl(await orientViews(model, cardAspect)));
   const withParts = (page: SitePage): SitePage => {
     const groups = page.bytes ? [] : (layouts.get(pageTexts(page)) ?? []);
-    const { flows = [], classes = [], claims = [], chooser } = parts.get(pageTexts(page)) ?? {};
+    const { flows = [], classes = [], chooser } = parts.get(pageTexts(page)) ?? {};
     if (page.relation && texts[pageTexts(page)]?.purpose !== undefined) {
       throw new Error(`${pageTexts(page)} purpose: the purpose of a relation's page is in texts/relations/`);
     }
@@ -159,7 +155,6 @@ export async function writeModel(): Promise<SitePage[]> {
       ...(page.path === "/" ? { drawnTables: [moduleTableId] } : {}),
       ...(groups.length > 0 ? { layouts: groups } : {}),
       ...(classes.length > 0 ? { classes } : {}),
-      ...(claims.length > 0 ? { claims } : {}),
       ...(chooser ? { chooser } : {}),
     });
     const own = ownTexts(coverages[pageTexts(page)], sections);

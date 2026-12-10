@@ -26,8 +26,7 @@ const spec: SpecSections = new Map([["m/a.md", coverageSections(document, "m/a.m
 const page: PageDrawings = {
   drawn: new Map([["m/a.md#構成", "interval"]]),
   models: new Map([["m/x.md", ["m/a.md#規則"]]]),
-  claims: new Set(["m/a.md#補足"]),
-  texts: new Map([["c", "claims"]]),
+  texts: new Map([["c", "notes"]]),
   writes: new Set(["c"]),
 };
 
@@ -76,7 +75,7 @@ describe("coverageErrors", () => {
       sections: {
         "m/a.md#構成": { drawn: ["m/a.md#構成"], read: ["a:"], later: ["b:"] },
         "m/a.md#規則": { models: ["m/x.md"], read: ["本文"] },
-        "m/a.md#補足": { claims: true },
+        "m/a.md#補足": {},
       },
     };
 
@@ -119,7 +118,7 @@ describe("coverageErrors", () => {
       sections: {
         "m/a.md#構成": { drawn: ["m/a.md#構成"], read: ["a:"], support: ["b:"] },
         "m/a.md#規則": { support: true },
-        "m/a.md#補足": { claims: true },
+        "m/a.md#補足": {},
       },
     };
 
@@ -128,20 +127,6 @@ describe("coverageErrors", () => {
 
     // THEN
     expect(result).toEqual([]);
-  });
-
-  it("finds a section named as claims that the page does not show as claims", () => {
-    // GIVEN: input(CoverageTexts)
-    const coverage: CoverageTexts = {
-      finished: [],
-      sections: { "m/a.md#規則": { claims: true }, "m/a.md#補足": { claims: true } },
-    };
-
-    // WHEN
-    const result = coverageErrors(coverage, { ...page, claims: new Set(["m/a.md#規則"]) }, spec, "m");
-
-    // THEN
-    expect(result).toEqual(["m coverage m/a.md#補足: the page does not show it as claims"]);
   });
 
   it("leaves the parts not shown of a document not finished out of the errors", () => {
@@ -185,7 +170,7 @@ describe("finishedErrors", () => {
         sections: {
           "m/a.md#構成": { by: ["m/a.md#規則"] },
           "m/a.md#規則": { support: true },
-          "m/a.md#補足": { claims: true },
+          "m/a.md#補足": {},
         },
       },
     };

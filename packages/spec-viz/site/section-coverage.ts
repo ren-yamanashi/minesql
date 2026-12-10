@@ -16,8 +16,6 @@ export interface PageDrawings {
   drawn: Map<string, DrawingKind>;
   /** The files of models/ the page draws, with the sections each is drawn from. */
   models: Map<string, string[]>;
-  /** The sections the page shows as claims of the logical model with their sources. */
-  claims?: Set<string>;
   /**
    * The texts of the parts of the specification the page shows as text (notes, descriptions, limits), as the page
    * writes them (see `shownAs`), each with the way it is shown (`notes`, `intervals`).
@@ -92,7 +90,7 @@ export function notedTexts(
 /**
  * The mismatches between where a page's texts say it shows each section and what it draws: a section the specification
  * does not have, a drawing or a model the page does not draw (or a model not drawn from that section), a section shown
- * by one that is not in the specification, and claims the page does not show. Then, the parts of each section (see
+ * by one that is not in the specification. Then, the parts of each section (see
  * partWays): `read` and `later` that name no part, a drawing `drawn` names that is not of the section, and in a
  * finished document, a part the page neither shows nor leaves for later.
  */
@@ -117,7 +115,6 @@ export function coverageErrors(
         return from.includes(id) ? [] : [`${at}: the model ${model} is not drawn from this section`];
       }),
       ...(shown.by ?? []).filter((by) => !findSection(spec, by)).map((by) => `${at}: ${by} is not a section`),
-      ...(shown.claims && !page.claims?.has(id) ? [`${at}: the page does not show it as claims`] : []),
     ];
   });
 }

@@ -9,7 +9,6 @@ describe("coverageTexts", () => {
       sections: {
         "m/a.md#構成": { drawn: ["m"], models: ["m/x.md"], read: ["a"], later: ["b"], support: ["c"], trim: ["d"] },
         "m/a.md#責務": { by: ["m/a.md#構成"] },
-        "m/a.md#論理モデルの主張とソースの対応": { claims: true },
         "m/a.md#要件": { later: true },
         "m/a.md#MySQL との違い": { support: true },
       },
@@ -29,23 +28,19 @@ describe("coverageTexts", () => {
       "w sections a: support: true stands alone",
     );
     expect(() => coverageTexts({ sections: { a: { support: ["x"] } } }, "w")).toThrow(
-      "w sections a: give drawn or models, by, or claims",
+      "w sections a: give drawn or models, or by",
     );
   });
 
-  it("throws for a section shown in more than one way or in none, claims not true, an unknown key, and later: true with another key", () => {
+  it("throws for a section shown in more than one way or in none, an unknown key, and later: true with another key", () => {
     // WHEN
     // THEN
     expect(() => coverageTexts({ sections: { a: { drawn: ["x"], by: ["y"] } } }, "w")).toThrow(
-      "w sections a: give drawn or models, by, or claims",
-    );
-    expect(() => coverageTexts({ sections: { a: { by: ["y"], claims: true } } }, "w")).toThrow(
-      "w sections a: give drawn or models, by, or claims",
+      "w sections a: give drawn or models, or by",
     );
     expect(() => coverageTexts({ sections: { a: { later: ["x"] } } }, "w")).toThrow(
-      "w sections a: give drawn or models, by, or claims",
+      "w sections a: give drawn or models, or by",
     );
-    expect(() => coverageTexts({ sections: { a: { claims: "yes" } } }, "w")).toThrow("w sections a claims: not true");
     expect(() => coverageTexts({ sections: { a: { references: true } } }, "w")).toThrow(
       "w sections a: unknown keys references",
     );
@@ -108,7 +103,7 @@ describe("coverageTexts", () => {
     const keys = ["drawn", "models", "by", "read", "later", "support", "trim"];
 
     // WHEN
-    const thrown = keys.map((key) => () => coverageTexts({ sections: { a: { claims: true, [key]: [] } } }, "w"));
+    const thrown = keys.map((key) => () => coverageTexts({ sections: { a: { by: ["y"], [key]: [] } } }, "w"));
 
     // THEN
     thrown.forEach((run, index) => expect(run).toThrow(`w sections a ${keys[index]}: an empty list`));

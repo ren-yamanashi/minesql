@@ -1,33 +1,8 @@
-import type { ClaimEntry } from "../extract/claims.ts";
-import { type PageClaims, pageClaim } from "./claims.ts";
 import { displayNodes, displayPhrasing } from "./display-inline.ts";
 import { shownText, type TextDisplay } from "./display-words.ts";
 import type { SpecBlock } from "./relation-blocks.ts";
 import type { ShownSection } from "./relation-content.ts";
 import type { RelationShown } from "./relation-split.ts";
-
-const entryWith = (entry: ClaimEntry, display: TextDisplay): ClaimEntry => ({
-  text: displayPhrasing(entry.text, display),
-  notes: entry.notes.map((note) => entryWith(note, display)),
-});
-
-/**
- * The claims as the page writes them (see TextDisplay): the paragraphs under their heading, the headings of their
- * subsections, each claim with the lines under it (and the words the reader's filter looks for in it), and the texts
- * they show.
- */
-export function claimsWithDisplay(list: PageClaims, display: TextDisplay): PageClaims {
-  return {
-    ...list,
-    intro: displayNodes(list.intro, display),
-    groups: list.groups.map((group) => ({
-      ...group,
-      heading: displayPhrasing(group.heading, display),
-      claims: group.claims.map((claim) => pageClaim(entryWith(claim, display))),
-    })),
-    texts: list.texts.map((text) => shownText(display, text)),
-  };
-}
 
 function blockWith(block: SpecBlock, display: TextDisplay): SpecBlock {
   if (block.kind === "markdown") return { ...block, node: displayNodes([block.node], display)[0] ?? block.node };
