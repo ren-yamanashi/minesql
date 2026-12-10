@@ -1,5 +1,5 @@
 import type { SitePage } from "../site/pages.ts";
-import type { GroupCount } from "../site/section-coverage.ts";
+import type { GroupCount } from "../site/coverage-report.ts";
 import { pageWords } from "./page-words.ts";
 
 /** The file of the counts of `vp run coverage` among the measures of a tree, one line for each group. */
@@ -17,6 +17,7 @@ export function coverageLine({ group, covered, uncovered, parts }: GroupCount): 
     `parts shown ${parts.shown}`,
     `later ${parts.later}`,
     `support ${parts.support}`,
+    `omit ${parts.omit}`,
     `unassigned ${parts.unassigned}`,
   ];
   return `${group}: ${counts.join(", ")}`;

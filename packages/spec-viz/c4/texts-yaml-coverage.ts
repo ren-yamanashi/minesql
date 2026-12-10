@@ -2,8 +2,9 @@ import { entries, isRecord, textList } from "./yaml-values.ts";
 
 /**
  * Where the page shows a section of the specification (`<document>#<heading>`). `drawn` and `models` may go together;
- * `by` stands alone, and so do `later: true`, which leaves the whole section for later, and
- * `support: true`, which leaves the whole section to the table of support.
+ * `by` stands alone, and so do `later: true`, which leaves the whole section for later,
+ * `support: true`, which leaves the whole section to the table of support, and `omit: true`, which counts the whole
+ * section as one the site shows on no page.
  */
 export interface SectionCoverage {
   /** The ids of the drawings and tables the page takes from the section. */
@@ -24,6 +25,11 @@ export interface SectionCoverage {
    * for every part of it.
    */
   support?: string[] | true;
+  /**
+   * The first words of the section's parts the site shows on no page, as it decided, with no work left on them; true
+   * for every part of it. It counts them only: the page leaves them out by not naming them.
+   */
+  omit?: string[] | true;
   /**
    * The first words of the section's parts the page shows without their comparison with MySQL (see
    * site/display-words.ts), shown by the other keys.
@@ -48,8 +54,8 @@ export interface CoverageTexts {
   sections: Record<string, SectionCoverage>;
 }
 
-const listKeys = ["drawn", "models", "by", "read", "later", "support", "trim"] as const;
-const wholeKeys = ["later", "support"] as const;
+const listKeys = ["drawn", "models", "by", "read", "later", "support", "omit", "trim"] as const;
+const wholeKeys = ["later", "support", "omit"] as const;
 
 export function coverageTexts(value: unknown, where: string): CoverageTexts {
   if (!isRecord(value)) throw new Error(`${where}: not a mapping`);
@@ -66,7 +72,7 @@ function sectionCoverage(entry: Record<string, unknown>, at: string): SectionCov
   for (const key of wholeKeys) {
     if (entry[key] !== true) continue;
     if (Object.keys(entry).length > 1) throw new Error(`${at}: ${key}: true stands alone`);
-    return key === "later" ? { later: true } : { support: true };
+    return key === "later" ? { later: true } : key === "support" ? { support: true } : { omit: true };
   }
   const lists = Object.fromEntries(
     listKeys.flatMap((key) => {

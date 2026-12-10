@@ -4,9 +4,10 @@ import type { C4View } from "../c4/types.ts";
 import { itemStartingWith, sectionItems, type SpecSections } from "../extract/coverage-sections.ts";
 import { oneStarting } from "../extract/first-words.ts";
 import type { ModelDiagram } from "../extract/models.ts";
-import { type SectionPart, sectionParts } from "../extract/section-parts.ts";
+import { sectionParts } from "../extract/section-parts.ts";
 import type { ModuleSpec } from "../extract/types.ts";
 import type { PageNote } from "./flows.ts";
+import { noteTree } from "./note-tree.ts";
 import { findSection } from "./section-coverage.ts";
 
 /**
@@ -176,9 +177,10 @@ function viewAfter(model: ModelDiagram, module: ModuleSpec, views: C4View[]): st
 /**
  * The items and paragraphs shown below each diagram the texts' `notes` name, keyed by the diagram's id: those of the
  * sections it is drawn from (`sources`, a model's `from`, or the section a diagram of the specification is in, with
- * the other sections of any document `notesFrom` names) that start with the words, each nested item below the last of
- * them it is nested deeper than. Throws when a diagram is drawn from no section, words name no one item, or `notesFrom`
- * names a diagram without notes, a diagram not of the specification, or a section the specification does not have.
+ * the other sections of any document `notesFrom` names) that start with the words, each nested item below the nearest
+ * of them the specification nests it in (see noteTree). Throws when a diagram is drawn from no section, words name no
+ * one item, or `notesFrom` names a diagram without notes, a diagram not of the specification, or a section the
+ * specification does not have.
  * Whether the page draws the diagram is checked with its coverage (see page-coverage.ts).
  */
 export function diagramNotes(
@@ -199,18 +201,25 @@ export function diagramNotes(
     if (from.length === 0) errors.push(`${where} notes: ${id} is drawn from no section`);
     const others = notesFrom[id] ?? [];
     errors.push(...otherSectionErrors(others, own ? undefined : from[0], spec, `${where} notesFrom ${id}`));
-    const items = [...from.slice(0, own ? undefined : 1), ...others].flatMap((id) => {
+    const written = [...from.slice(0, own ? undefined : 1), ...others].map((id) => {
       const section = findSection(spec, id);
       if (!section) return [];
       return sectionParts(section).filter((part) => part.kind === "item" || part.kind === "paragraph");
     });
+    const items = written.flat();
     const found = words.map((first) => oneStarting(items, first, (item) => item.text, false));
     errors.push(
       ...words
         .filter((_, index) => !found[index])
         .map((first) => `${where} notes ${id}: no one item starts with ${first}`),
     );
-    return [id, noteTree(found.flatMap((item) => item ?? []))] as const;
+    return [
+      id,
+      noteTree(
+        found.flatMap((item) => item ?? []),
+        written,
+      ),
+    ] as const;
   });
   if (errors.length > 0) throw new Error(`the texts do not match the models:\n${errors.join("\n")}`);
   return Object.fromEntries(shown);
@@ -226,18 +235,4 @@ function otherSectionErrors(others: string[], section: string | undefined, spec:
   return others
     .filter((other) => !findSection(spec, other))
     .map((other) => `${at}: ${other} is not a section of the specification`);
-}
-
-/** The parts as notes, each nested item under the last of the parts before it that it is nested deeper than. */
-export function noteTree(parts: SectionPart[]): PageNote[] {
-  const top: PageNote[] = [];
-  const open: { depth: number; note: PageNote }[] = [];
-  for (const part of parts) {
-    const depth = part.depth ?? 0;
-    while ((open.at(-1)?.depth ?? -1) >= depth) open.pop();
-    const note: PageNote = { text: part.text, children: [] };
-    (open.at(-1)?.note.children ?? top).push(note);
-    open.push({ depth, note });
-  }
-  return top;
 }

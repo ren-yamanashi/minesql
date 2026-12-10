@@ -7,10 +7,19 @@ describe("coverageTexts", () => {
     const value = {
       finished: ["m/a.md"],
       sections: {
-        "m/a.md#構成": { drawn: ["m"], models: ["m/x.md"], read: ["a"], later: ["b"], support: ["c"], trim: ["d"] },
+        "m/a.md#構成": {
+          drawn: ["m"],
+          models: ["m/x.md"],
+          read: ["a"],
+          later: ["b"],
+          support: ["c"],
+          omit: ["e"],
+          trim: ["d"],
+        },
         "m/a.md#責務": { by: ["m/a.md#構成"] },
         "m/a.md#要件": { later: true },
         "m/a.md#MySQL との違い": { support: true },
+        "m/a.md#参照": { omit: true },
       },
     };
 
@@ -28,6 +37,17 @@ describe("coverageTexts", () => {
       "w sections a: support: true stands alone",
     );
     expect(() => coverageTexts({ sections: { a: { support: ["x"] } } }, "w")).toThrow(
+      "w sections a: give drawn or models, or by",
+    );
+  });
+
+  it("throws for omit: true with another key, and for omit alone as a list", () => {
+    // WHEN
+    // THEN
+    expect(() => coverageTexts({ sections: { a: { omit: true, drawn: ["x"] } } }, "w")).toThrow(
+      "w sections a: omit: true stands alone",
+    );
+    expect(() => coverageTexts({ sections: { a: { omit: ["x"] } } }, "w")).toThrow(
       "w sections a: give drawn or models, or by",
     );
   });
@@ -98,9 +118,9 @@ describe("coverageTexts", () => {
     );
   });
 
-  it("throws for an empty list of drawings, models, sections, read parts, parts left for later, of support or trimmed", () => {
+  it("throws for an empty list of drawings, models, sections, read parts, parts left for later, of support, omitted or trimmed", () => {
     // GIVEN
-    const keys = ["drawn", "models", "by", "read", "later", "support", "trim"];
+    const keys = ["drawn", "models", "by", "read", "later", "support", "omit", "trim"];
 
     // WHEN
     const thrown = keys.map((key) => () => coverageTexts({ sections: { a: { by: ["y"], [key]: [] } } }, "w"));

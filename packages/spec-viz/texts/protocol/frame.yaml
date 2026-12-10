@@ -4,7 +4,6 @@ flows:
   protocol/reference/message-type-ids.md: 種別値とメッセージ型のつながり
 notes:
   protocol/proto.md:
-    - 型の定義
     - Protocol Buffers (protobuf) は
     - JSON や XML と同じく
     - バイナリ形式なので

@@ -39,7 +39,7 @@ coverage:
       support:
         - MySQL 8.4 の X Plugin が持つ capability は 8 個
         - 001_protocol/reference/message_spec.md#capability ネゴシエーション table
-      later:
+      omit:
         - "参照: @1"
         - mysqlx_connection.proto
         - "参照: @2"

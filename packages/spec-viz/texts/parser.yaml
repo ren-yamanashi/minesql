@@ -200,9 +200,9 @@ coverage:
       read:
         - 構文エラー時もセッションは継続する
         - 名前解決の失敗
-    # The claims with their links to MySQL's source, which the pages of the parts count as they count the links of the
-    # other sections of the document.
+    # The claims with their links to MySQL's source, which the site shows on no page, as it does not show the links of
+    # the other sections of the document.
     005_parser/reference/sql_parser_spec.md#論理モデルの主張とソースの対応:
-      later: true
+      omit: true
     005_parser/reference/sql_parser_spec.md#sql_parser.md より:
-      later: true
+      omit: true

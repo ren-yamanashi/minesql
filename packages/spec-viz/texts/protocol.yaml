@@ -160,6 +160,9 @@ coverage:
         - メッセージの構造は
       support:
         - MySQL の X Protocol は
+      # The link to the MySQL source, which the site shows on no page.
+      omit:
+        - 型の定義
     001_protocol/x_protocol.md#Protocol Buffers (protobuf):
       models:
         - protocol/proto.md
