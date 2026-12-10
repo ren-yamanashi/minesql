@@ -52,14 +52,18 @@ choices:
       - 欄
     intro: レコードヘッダーの 5 バイトは次のとおり
 compare:
-  # The tables of the page layout and of the page header follow the items that introduce them.
+  # The band of each byte table comes before the item that introduces the table, and the table follows the item. The
+  # band of infimum and supremum, with its note, comes before the item of the page directory.
   011_storage/004_btree/btree.md#ノード:
     rows:
       - left:
+          - drawing: 011_storage/004_btree/btree.md#1
           - item: ページの配置は次のとおり
           - table: 011_storage/004_btree/btree.md#ノード
+          - drawing: 011_storage/004_btree/btree.md#2
           - item: ページヘッダーの欄は次のとおり
           - table: 011_storage/004_btree/btree.md#ノード 2
+          - drawing: storage/btree/node-supremum-infimum.md
           - item: ページディレクトリの n 番目
         right: []
   # The parts of a record's layout that MineSQL does not use, beside MySQL's.
@@ -75,11 +79,6 @@ compare:
           - item: ページ外格納を持たず、長さの配列の
           - item: 8.0.29 より前の INSTANT ADD の印は
 order:
-  011_storage/004_btree/btree.md#ノード:
-    - 011_storage/004_btree/btree.md#1
-    - 011_storage/004_btree/btree.md#2
-    - 011_storage/004_btree/btree.md#ノード
-    - storage/btree/node-supremum-infimum.md
   011_storage/004_btree/btree.md#レコード:
     - storage/btree/record-layout.md
     - 011_storage/004_btree/btree.md#レコード compare

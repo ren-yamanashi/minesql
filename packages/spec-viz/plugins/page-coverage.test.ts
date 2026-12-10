@@ -238,7 +238,7 @@ describe("pageCoverageErrors", () => {
     expect(result).toEqual(["m drawings: m/s.md names more than one drawing", "m notes: m/x.md is not drawn"]);
   });
 
-  it("finds notes of a class diagram a cell of a section laid side by side holds, which draws no notes", () => {
+  it("passes notes of a class diagram a cell of a section laid side by side holds, which draws them below it", () => {
     // GIVEN
     const compare: PageCompare = {
       id: "m/a.md#サーバー (compare)",
@@ -255,9 +255,7 @@ describe("pageCoverageErrors", () => {
     const result = pageCoverageErrors(held, own, [], spec);
 
     // THEN
-    expect(result).toEqual([
-      "m notes: m/c.md is drawn in a cell of a section laid side by side, which does not draw its notes",
-    ]);
+    expect(result).toEqual([]);
   });
 });
 

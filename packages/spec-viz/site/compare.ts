@@ -1,4 +1,4 @@
-import type { ListItem } from "mdast";
+import type { ListItem, Table } from "mdast";
 import type { CompareCellTexts, CompareTexts } from "../c4/texts-yaml-parts.ts";
 import type { CoverageSection } from "../extract/coverage-sections.ts";
 import { inlineMarkdown, itemText } from "../extract/markdown.ts";
@@ -9,7 +9,13 @@ import type { MainFlow, PageFlowGroup, PageNote } from "./flows.ts";
 
 /** What a cell of a row laid side by side holds: items of the section, a drawing of the page, or a table of the section. */
 export type CompareCell =
-  | { kind: "items"; subtitle?: string; items: PageNote[] }
+  | {
+      kind: "items";
+      subtitle?: string;
+      items: PageNote[];
+      /** The items are nested in the item two cells before, written after the table between them. */
+      nested?: true;
+    }
   | { kind: "drawing"; id: string }
   | { kind: "table"; id: string; header: string[]; rows: string[][] };
 
@@ -35,9 +41,9 @@ export interface PageCompare {
 const topItems = (section: CoverageSection): ListItem[] =>
   section.nodes.flatMap((node) => (node.type === "list" ? node.children : []));
 
-/** The items nested in the item as notes, without those `omitted` names (and the items nested in those). */
-function nested(item: ListItem, omitted: Set<string>): PageNote[] {
-  return item.children.flatMap((child) =>
+/** The items of the lists among the nodes as notes, without those `omitted` names (and the items nested in those). */
+function listNotes(nodes: ListItem["children"], omitted: Set<string>): PageNote[] {
+  return nodes.flatMap((child) =>
     child.type === "list"
       ? child.children.flatMap((inner) => {
           const text = itemText(inner);
@@ -45,6 +51,28 @@ function nested(item: ListItem, omitted: Set<string>): PageNote[] {
         })
       : [],
   );
+}
+
+/** The items nested in the item as notes, without those `omitted` names (and the items nested in those). */
+function nested(item: ListItem, omitted: Set<string>): PageNote[] {
+  return listNotes(item.children, omitted);
+}
+
+/**
+ * The items nested in the item that the item writes before the table and after it, as notes (see nested); undefined
+ * when the table is not one of the item's own nodes.
+ */
+function aroundTable(
+  item: ListItem,
+  table: Table,
+  omitted: Set<string>,
+): { before: PageNote[]; after: PageNote[] } | undefined {
+  const at = item.children.indexOf(table);
+  if (at < 0) return undefined;
+  return {
+    before: listNotes(item.children.slice(0, at), omitted),
+    after: listNotes(item.children.slice(at + 1), omitted),
+  };
 }
 
 /**
@@ -67,9 +95,11 @@ const noteTexts = (notes: PageNote[]): string[] => notes.flatMap((note) => [note
 
 /**
  * The section's items laid in two columns: under its items that start with the titles of the columns (each such item
- * starts a row on its side, the right one going beside the left one right before it), or as the texts' `rows` say. The items
- * `omitted` names are left out with the items nested in them, and so is a column's title whose items all are. Why it
- * cannot be laid out: a cell naming an item, a drawing or a table the section and the page do not have, or no items.
+ * starts a row on its side, the right one going beside the left one right before it), or as the texts' `rows` say. An
+ * item's cell right before the cell of a table the item holds shows the items nested in it written before the table, and
+ * a cell of those written after it follows the table's. The items `omitted` names are left out with the items nested in
+ * them, and so is a column's title whose items all are. Why it cannot be laid out: a cell naming an item, a drawing or a
+ * table the section and the page do not have, or no items.
  */
 export function pageCompare(
   section: CoverageSection,
@@ -101,19 +131,29 @@ export function pageCompare(
       open = column.side === "left" ? rows.at(-1) : undefined;
     }
   } else {
-    const cell = (texts: CompareCellTexts): CompareCell[] => {
+    const tableOf = (one: CompareCellTexts | undefined) =>
+      one && "table" in one ? sectionTables(section).find((table) => table.id === one.table) : undefined;
+    // An item's cell right before the cell of a table the item holds: the item's nested items split around the table.
+    const around = (item: CompareCellTexts | undefined, table: CompareCellTexts | undefined) => {
+      const holder = item && "item" in item ? partStarting(section, item.item)?.item : undefined;
+      const held = tableOf(table)?.table;
+      return holder && held ? aroundTable(holder, held, omitted) : undefined;
+    };
+    const cell = (texts: CompareCellTexts, before?: CompareCellTexts, after?: CompareCellTexts): CompareCell[] => {
       if ("drawing" in texts) {
         if (drawings.has(texts.drawing)) return [{ kind: "drawing", id: texts.drawing }];
         errors.push(`${texts.drawing} is not a drawing of the page`);
         return [];
       }
       if ("table" in texts) {
-        const found = sectionTables(section).find((table) => table.id === texts.table);
+        const found = tableOf(texts);
         if (!found) errors.push(`${texts.table} is not a table of the section`);
         const [header = [], ...body] = (found?.table.children ?? []).map((row) =>
           row.children.map((one) => inlineMarkdown(one.children).trim()),
         );
-        return found ? [{ kind: "table", id: texts.table, header, rows: body }] : [];
+        const rest = around(before, texts)?.after ?? [];
+        const restCell: CompareCell[] = rest.length > 0 ? [{ kind: "items", items: rest, nested: true }] : [];
+        return found ? [{ kind: "table", id: texts.table, header, rows: body }, ...restCell] : [];
       }
       const part = partStarting(section, texts.item);
       if (!part?.item) {
@@ -121,9 +161,12 @@ export function pageCompare(
         return [];
       }
       lines.push(part.line);
-      return [{ kind: "items", items: [{ text: part.text, children: nested(part.item, omitted) }] }];
+      const children = around(texts, after)?.before ?? nested(part.item, omitted);
+      return [{ kind: "items", items: [{ text: part.text, children }] }];
     };
-    rows.push(...texts.rows.map((row) => ({ left: row.left.flatMap(cell), right: row.right.flatMap(cell) })));
+    const side = (cells: CompareCellTexts[]) =>
+      cells.flatMap((one, index) => cell(one, cells[index - 1], cells[index + 1]));
+    rows.push(...texts.rows.map((row) => ({ left: side(row.left), right: side(row.right) })));
   }
   if (rows.length === 0) errors.push("no items to lay out");
   if (errors.length > 0) return { errors };

@@ -121,6 +121,56 @@ describe("pageCompare", () => {
     });
   });
 
+  it("splits the items nested in an item around the table it holds when the table's cell follows the item's", () => {
+    // GIVEN
+    const section = sectionOf([
+      "- p は次のとおり",
+      "  - p1",
+      "",
+      "  | 欄 | 値 |",
+      "  | --- | --- |",
+      "  | x | 1 |",
+      "  - p2",
+      "    - p3",
+      "  - p4",
+    ]);
+    const texts = { columns: defaultColumns, rows: [{ left: [{ item: "p は" }, { table: "m/a.md#節" }], right: [] }] };
+
+    // WHEN
+    const result = section && pageCompare(section, texts, new Set(["p4"]), 0, new Set());
+
+    // THEN
+    expect(result).toMatchObject({
+      rows: [
+        {
+          left: [
+            { kind: "items", items: [{ text: "p は次のとおり", children: [{ text: "p1", children: [] }] }] },
+            { kind: "table", id: "m/a.md#節" },
+            { kind: "items", nested: true, items: [{ text: "p2", children: [{ text: "p3", children: [] }] }] },
+          ],
+          right: [],
+        },
+      ],
+      texts: ["p は次のとおり", "p1", "p2", "p3"],
+    });
+  });
+
+  it("keeps the items nested in an item whole when the table next to it is not the item's or comes before it", () => {
+    // GIVEN
+    const section = sectionOf(["- p", "  - p1", "- q", "", "| 欄 | 値 |", "| --- | --- |", "| x | 1 |"]);
+    const texts = {
+      columns: defaultColumns,
+      rows: [{ left: [{ item: "p" }, { table: "m/a.md#節" }], right: [{ table: "m/a.md#節" }, { item: "p" }] }],
+    };
+
+    // WHEN
+    const result = section && pageCompare(section, texts, new Set(), 0, new Set());
+
+    // THEN
+    const item = { kind: "items", items: [{ text: "p", children: [{ text: "p1", children: [] }] }] };
+    expect(result).toMatchObject({ rows: [{ left: [item, { kind: "table" }], right: [{ kind: "table" }, item] }] });
+  });
+
   it("returns why it cannot: an item, a drawing or a table the section and the page do not have", () => {
     // GIVEN
     const section = sectionOf(["- p"]);

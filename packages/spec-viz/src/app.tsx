@@ -3,6 +3,7 @@ import { type CSSProperties, useState } from "react";
 import texts from "virtual:ui-texts";
 import logo from "../../../assets/logo.svg";
 import { pageHeldDrawings } from "../site/compare.ts";
+import { cellNotes } from "../site/noted-drawings.ts";
 import { pageTables } from "../site/opened-tables.ts";
 import { fill } from "../site/ui-texts.ts";
 import { ChosenDiagram } from "./compare/chosen-diagram.tsx";
@@ -60,6 +61,7 @@ export function App() {
   const held = {
     held: new Set(pageHeldDrawings(page)),
     drawings: pageDrawings([...(page.mainFlow ? [page.mainFlow.group] : []), ...(page.flows ?? [])], tables),
+    notes: cellNotes(page),
   };
   const relationShown = page.relation ?? page.relationShown;
   const placed = relationShown?.placed ?? [];
@@ -127,6 +129,7 @@ export function App() {
                   onOpenRelation={openRelation}
                   relations={relations}
                   drawings={held.drawings}
+                  notes={held.notes}
                 />
               </PageDiagramsContext>
             )}

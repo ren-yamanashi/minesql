@@ -8,6 +8,8 @@ interface CompareProps {
   compare: PageCompare;
   /** The page's drawings a cell may hold, by their ids. */
   drawings: Map<string, ReactNode>;
+  /** The notes below the page's drawings, by their ids, which a cell draws below a drawing it holds. */
+  notes: Map<string, PageNote[]>;
 }
 
 const sides = ["left", "right"] as const;
@@ -17,7 +19,7 @@ const sides = ["left", "right"] as const;
  * one column when only one side has items. Each side of a row starts with its column's title, so that the columns
  * still read apart when the narrow screen lays them one above the other.
  */
-export function Compare({ compare, drawings }: CompareProps) {
+export function Compare({ compare, drawings, notes }: CompareProps) {
   const shown = sides.filter((side) => compare.rows.some((row) => row[side].length > 0));
   const style = shown.length === 1 ? ({ "--beside-columns": "minmax(0, 1fr)" } as CSSProperties) : undefined;
   return (
@@ -31,6 +33,7 @@ export function Compare({ compare, drawings }: CompareProps) {
                 cell={cell}
                 title={at === 0 ? compare.columns[side === "left" ? 0 : 1] : undefined}
                 drawings={drawings}
+                notes={notes}
               />
             ))}
           </div>
@@ -44,10 +47,12 @@ function Cell({
   cell,
   title,
   drawings,
+  notes,
 }: {
   cell: CompareCell;
   title: string | undefined;
   drawings: Map<string, ReactNode>;
+  notes: Map<string, PageNote[]>;
 }) {
   return (
     <>
@@ -57,8 +62,10 @@ function Cell({
           {cell.kind === "items" && cell.subtitle && <span className="compare-subtitle">{cell.subtitle}</span>}
         </h4>
       )}
-      {cell.kind === "items" && <Items items={cell.items} className="compare-items" />}
-      {cell.kind === "drawing" && <Drawing id={cell.id} drawings={drawings} />}
+      {cell.kind === "items" && (
+        <Items items={cell.items} className={cell.nested ? "compare-items compare-nested" : "compare-items"} />
+      )}
+      {cell.kind === "drawing" && <Drawing id={cell.id} drawings={drawings} notes={notes} />}
       {cell.kind === "table" && (
         <div className="compare-table-scroll spec-table">
           <table className="compare-table">
@@ -89,10 +96,24 @@ function Cell({
   );
 }
 
-/** A drawing of the page's flows, or else one of its further diagrams and class diagrams. */
-function Drawing({ id, drawings }: { id: string; drawings: Map<string, ReactNode> }) {
+/** A drawing of the page's flows, or else one of its further diagrams and class diagrams, with the notes below it. */
+function Drawing({
+  id,
+  drawings,
+  notes,
+}: {
+  id: string;
+  drawings: Map<string, ReactNode>;
+  notes: Map<string, PageNote[]>;
+}) {
   const diagram = usePageDiagram(id);
-  return <div className="compare-drawing">{drawings.get(id) ?? diagram}</div>;
+  const below = notes.get(id);
+  return (
+    <>
+      <div className="compare-drawing">{drawings.get(id) ?? diagram}</div>
+      {below && <Items items={below} className="flow-notes" />}
+    </>
+  );
 }
 
 function Items({ items, className }: { items: PageNote[]; className?: string }) {

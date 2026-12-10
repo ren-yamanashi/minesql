@@ -1,4 +1,3 @@
-import { pageHeldDrawings } from "./compare.ts";
 import type { PageFlowGroup, PageNote } from "./flows.ts";
 import { drawingLists } from "./group-drawings.ts";
 import type { SitePage } from "./pages.ts";
@@ -8,13 +7,13 @@ import type { DrawingKind } from "./section-coverage.ts";
 
 /**
  * The ids of the drawings the group draws notes below (src/flow/process-flows.tsx): every drawing of its lists and
- * every class diagram of models/ among them, but those a cell of a section laid side by side holds (`held`), which the
- * cell draws without notes. Tables shown as written are one drawing, with the id of the first of them.
+ * every class diagram of models/ among them, those a cell of a section laid side by side holds included, which the cell
+ * draws with their notes. Tables shown as written are one drawing, with the id of the first of them.
  */
-export function groupNotedIds(group: PageFlowGroup, held: ReadonlySet<string>): string[] {
-  return [...drawingLists, "classes" as const]
-    .flatMap((list) => ((group[list] as { id: string }[] | undefined) ?? []).map((drawing) => drawing.id))
-    .filter((id) => !held.has(id));
+export function groupNotedIds(group: PageFlowGroup): string[] {
+  return [...drawingLists, "classes" as const].flatMap((list) =>
+    ((group[list] as { id: string }[] | undefined) ?? []).map((drawing) => drawing.id),
+  );
 }
 
 const groupsOf = (page: SitePage) => [...(page.mainFlow ? [page.mainFlow.group] : []), ...(page.flows ?? [])];
@@ -31,15 +30,14 @@ const relationOf = (page: SitePage) => page.relation ?? page.relationShown;
 
 /**
  * Whether the page draws the notes of its texts keyed by the id: below a drawing of a group that draws notes (see
- * notedGroups and groupNotedIds), below a class diagram of models/ no cell of a section laid side by side holds, or at
+ * notedGroups and groupNotedIds), below a class diagram of models/ (in a cell of a section laid side by side too), or at
  * the end of a section its relation's parts show under a heading of their own (see relationPlaces; the id names it as
  * `after` does).
  */
 export function drawsNotes(page: SitePage): (id: string) => boolean {
-  const held = new Set(pageHeldDrawings(page));
   const ids = new Set([
-    ...notedGroups(page).flatMap((group) => groupNotedIds(group, held)),
-    ...(page.classes ?? []).flatMap(({ id }) => (held.has(id) ? [] : [id])),
+    ...notedGroups(page).flatMap((group) => groupNotedIds(group)),
+    ...(page.classes ?? []).map(({ id }) => id),
   ]);
   const places = new Set(relationPlaces(relationOf(page)?.parts ?? { anchors: {} }));
   return (id) => ids.has(id) || places.has(anchorOf(id));
@@ -47,8 +45,8 @@ export function drawsNotes(page: SitePage): (id: string) => boolean {
 
 /**
  * The notes of the page's texts (their keys, `keys`) the page does not draw (see drawsNotes), each with why: the page
- * does not draw the drawing (`drawn`, the page's drawings with their kinds), a cell of a section laid side by side
- * holds it, the parts of the relation's texts draw it, or the page draws it where no notes are drawn.
+ * does not draw the drawing (`drawn`, the page's drawings with their kinds), the parts of the relation's texts draw it,
+ * or the page draws it where no notes are drawn.
  */
 export function notesErrors(
   page: SitePage,
@@ -57,12 +55,10 @@ export function notesErrors(
   where: string,
 ): string[] {
   const noted = drawsNotes(page);
-  const held = new Set(pageHeldDrawings(page));
   const relation = new Set((relationOf(page)?.drawn ?? []).map(([id]) => id));
   const why = (id: string): string => {
     const kind = drawn.get(id);
     if (kind === undefined) return "is not drawn";
-    if (held.has(id)) return "is drawn in a cell of a section laid side by side, which does not draw its notes";
     if (relation.has(id))
       return `is drawn as a ${kind} by the parts of the relation's texts, which draw no notes below a drawing`;
     return `is drawn as a ${kind} with no notes below it`;
@@ -78,8 +74,7 @@ export function notesErrors(
  */
 export function withRelationNotes(page: SitePage): SitePage {
   const places = new Set(relationPlaces(relationOf(page)?.parts ?? { anchors: {} }));
-  const held = new Set(pageHeldDrawings(page));
-  const drawn = new Set(notedGroups(page).flatMap((group) => groupNotedIds(group, held)));
+  const drawn = new Set(notedGroups(page).flatMap((group) => groupNotedIds(group)));
   const moves = (id: string) => places.has(anchorOf(id)) && !drawn.has(id);
   const moved = (page.flows ?? []).flatMap((group) => Object.entries(group.notes ?? {}).filter(([id]) => moves(id)));
   if (moved.length === 0) return page;
@@ -88,7 +83,7 @@ export function withRelationNotes(page: SitePage): SitePage {
     const { notes, ...rest } = group;
     const kept = Object.entries(notes ?? {}).filter(([id]) => !moves(id));
     if (kept.length > 0) return [{ ...group, notes: Object.fromEntries(kept) }];
-    return groupNotedIds(rest, new Set()).length > 0 ? [rest] : [];
+    return groupNotedIds(rest).length > 0 ? [rest] : [];
   });
   const { relation, relationShown } = page;
   const notes = Object.fromEntries(moved);
@@ -110,5 +105,16 @@ export function pageNotes(page: SitePage): Record<string, PageNote[]> {
   return Object.fromEntries([
     ...groupsOf(page).flatMap((group) => Object.entries(group.notes ?? {})),
     ...Object.entries(relationOf(page)?.notes ?? {}),
+  ]);
+}
+
+/**
+ * The notes below the page's drawings by their ids, which a cell of a section laid side by side draws below a drawing
+ * it holds: those of its groups, and those of its class diagrams of models/.
+ */
+export function cellNotes(page: SitePage): Map<string, PageNote[]> {
+  return new Map([
+    ...groupsOf(page).flatMap((group) => Object.entries(group.notes ?? {})),
+    ...(page.classes ?? []).flatMap(({ id, notes }): [string, PageNote[]][] => (notes ? [[id, notes]] : [])),
   ]);
 }
