@@ -86,8 +86,8 @@ compare:
       - left:
           - item: "`JSON` の長い値はページの外に"
           - item: "`options` のカラムは定義にあるが"
-# Where the dictionary tables are made, below the table of their keys, from the startup the page of the data
-# dictionary draws.
+# Where the dictionary tables are made, the file and the ids MySQL gives them, and how a later startup opens them with
+# those ids, below the table of their keys, from the startup the page of the data dictionary draws.
 notesFrom:
   006_dictionary/data_dictionary.md#ディクショナリテーブル:
     - 006_dictionary/data_dictionary.md#起動時の初期化
@@ -102,6 +102,14 @@ notes:
     - "`index_column_usage` は主キーを宣言せず"
     - ディクショナリテーブルは、固定の ID の共有テーブルスペースの
     - 2 回目以降の起動では、定義を渡さなくても開けるように
+    - ディクショナリテーブルのテーブルスペースのファイル名は
+    - サーバーのテーブルスペースの id は 1
+    - InnoDB のテーブルスペース ID は
+    - InnoDB は、コードに持つディクショナリテーブルの並び
+    - テーブル ID は、並びの順に
+    - インデックス ID は、テーブルの順
+    - 2 回目以降の起動では、この規則で
+    - 保存された定義を読む前に
   dictionary/histogram-tables.md:
     - ヒストグラム (中身は
     - ヒストグラムを、ヒストグラム全体の値を持つ

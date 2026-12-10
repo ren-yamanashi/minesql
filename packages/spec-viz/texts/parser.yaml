@@ -43,7 +43,6 @@ notes:
     - 構文エラーの深刻度は
     - 名前の妥当性 (長さ
     - 名前の妥当性 (空でない
-    - MySQL でも構文解析の後
     - MineSQL ではプリペア (名前解決) の責務とする
 notesFrom:
   005_parser/sql_parser.md#処理の流れ:

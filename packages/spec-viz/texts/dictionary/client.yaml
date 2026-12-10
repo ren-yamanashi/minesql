@@ -19,7 +19,9 @@ notes:
     - 書き換えた複製は
     - コミットしたら、変更前のオブジェクトを
     - 保存・変更・削除はディクショナリテーブルの行の変更として
-# The items of this section that no drawing shows, under MySQL の仕様.
+    - 取得は呼び出し側が共有ロックを
+# The items of this section that no drawing shows, under MySQL の仕様: getting the definitions and releasing them,
+# before the change of a definition and the locks its notes show.
 compare:
   006_dictionary/data_dictionary.md#ディクショナリクライアント: {}
 order:

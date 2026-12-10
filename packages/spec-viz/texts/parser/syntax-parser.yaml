@@ -86,12 +86,12 @@ notes:
   parser/syntax-parser.md:
     - 構文解析器は文法ファイルから
     - 文法の衝突は 0 を維持する
+    - MineSQL は `%expect` を書かず
   # How the grammar file is written and its conflicts, below the order of the operators it keeps.
   parser/precedence.md:
     - MySQL は式の演算子の優先順位と結合性を
     - 宣言には実在のトークンのほかに
     - MineSQL の文法ファイルにはこの宣言を
-    - MineSQL は `%expect` を書かず
     - 外した宣言を除いたことで衝突が出た場合は
     - goyacc は `%left`
     - 空の選択肢は `%empty` の代わりに
@@ -391,6 +391,12 @@ coverage:
         - "`CREATE INDEX` / `DROP INDEX` は `ALTER TABLE` の処理で実行する"
       support:
         - 005_parser/reference/sql_parser_spec.md#RENAME TABLE
+      # The names of MySQL's source the items point to.
+      reword:
+        "`RENAME TABLE` は `ALTER TABLE` の処理を通さず":
+          - (sql_rename.cc の mysql_rename_tables)
+        "`CREATE INDEX` / `DROP INDEX` は `ALTER TABLE` の処理で実行する":
+          - (sql_cmd_ddl_table.cc)
     005_parser/reference/sql_parser_spec.md#ANALYZE TABLE:
       models:
         - parser/analyze.md
