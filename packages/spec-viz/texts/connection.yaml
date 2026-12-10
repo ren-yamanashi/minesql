@@ -152,6 +152,11 @@ intervals:
         - from: リクエストを読む
       接続数の上限:
         - at: 接続を受け付ける
+# The flow of authentication, which the session and the two handlers share, before the timeouts and limits.
+order:
+  002_connection/connection_handler.md#タイムアウトと上限の種類:
+    - 002_connection/authentication.md#処理の流れ
+    - 002_connection/connection_handler.md#タイムアウトと上限の種類
 coverage:
   finished:
     - 002_connection/connection_handler.md

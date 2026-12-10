@@ -29,6 +29,11 @@ children:
       - 002_connection/authentication.md#アカウント照合ハンドラ (Account_verification_handler)
     title: 資格情報
     after: 007_acl/acl.md#1
+# The verification of PLAIN before the two values SHA256_MEMORY compares.
+order:
+  002_connection/authentication.md#処理の流れ:
+    - connection/plain.md
+    - 002_connection/authentication.md#処理の流れ
 coverage:
   sections:
     002_connection/authentication.md#アカウント照合ハンドラ (Account_verification_handler):
