@@ -259,3 +259,7 @@ coverage:
       trim:
         - コストの定数は固定値で
         - 一時テーブルの定数は
+      # The guide to the detailed specification, which the reader cannot open from the page: the site does not show it.
+      reword:
+        以下の式は MySQL と MineSQL で同じ:
+          - 。ここに置かない式 (インデックスマージ、スキップスキャン、MRR、並べ替えを省くインデックスへの切り替えなど) は 詳細仕様 に置く
