@@ -133,7 +133,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
       - storage/lock/range-insert.md
   ```
 
-- A list may also name any other drawing the page draws: one placed in another section, of the page's document or of another document, one the page takes from another page (`drawings`), and a class diagram of `models/` the page would draw above its other drawings. The list draws it in its section, and the page does not draw it where it would be. It keeps the notes below it and the link to a child page after it (`after`), and `coverage` counts it as before.
+- A list may also name any other drawing the page draws: one placed in another section, of the page's document or of another document, one the page takes from another page (`drawings`), a class diagram of `models/` the page would draw above its other drawings, and a classDiagram of the specification the page would draw under the heading of the classes of its relation's texts (`details.classes`), by its id (`<document path>#<heading>`) and with the title those texts give it. The list draws it in its section, and the page does not draw it where it would be: the page draws the heading of the classes only while a diagram is left under it, and the details only while something is left in them. It keeps the notes below it and the link to a child page after it (`after`), and `coverage` counts it as before.
 
   ```yaml
   # texts/storage/buffer.yaml: the flowchart of a round of 処理の流れ and the sequence diagram of a page written, whose

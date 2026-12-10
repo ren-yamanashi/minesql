@@ -94,12 +94,14 @@ notes:
     - "仮定: 上の例のテーブル"
     - "`INSERT INTO t (name) VALUES"
     - Notice は `ROWS_AFFECTED` = 2
-# The flow of the SQL execution and the whole response, then the messages that follow a result set, then the values of
-# the column metadata, then the notice of the execution status and how it takes its values.
+# The flow of the SQL execution and the whole response, then the structure of the response and the messages that follow
+# a result set, then the values of the column metadata, then the notice of the execution status and how it takes its
+# values.
 order:
   001_protocol/communication_flow.md#SQL 実行の流れ:
     - 001_protocol/communication_flow.md#SQL 実行の流れ
     - protocol/sql-response.md
+    - 001_protocol/reference/message_spec.md#リザルトセットの構造
     - protocol/reference/resultset-messages.md
     - 001_protocol/communication_flow.md#カラム定義の値
     - 001_protocol/communication_flow.md#実行ステータスの Notice の値

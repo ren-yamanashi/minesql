@@ -84,10 +84,16 @@ function drawingNodes(group: PageFlowGroup, tables: LayoutTable[]): Drawing[] {
   ];
 }
 
-/** A class diagram of models/ the page draws among its drawings: one of the page's class diagrams, by its file. */
+/**
+ * A class diagram the page draws among its drawings: one of the page's class diagrams of models/ by its file, or a
+ * classDiagram of the specification its relation's texts draw by its id, drawn as the details would draw it.
+ */
 function PlacedClassDiagram({ id }: { id: string }) {
-  const found = useContext(PageDiagramsContext).classes.find((one) => one.id === id);
-  return found && <ClassDiagram diagram={{ id, title: found.title, source: found.source }} classes={found.classes} />;
+  const { classes, placed } = useContext(PageDiagramsContext);
+  const found = classes.find((one) => one.id === id);
+  if (found) return <ClassDiagram diagram={{ id, title: found.title, source: found.source }} classes={found.classes} />;
+  const shown = placed.find((one) => one.id === id);
+  return shown && <ClassDiagram diagram={shown} />;
 }
 
 /** The drawings of the page's flow groups by their ids, which a cell of a section laid side by side may hold. */

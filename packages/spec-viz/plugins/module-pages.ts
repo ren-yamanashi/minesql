@@ -163,7 +163,8 @@ export async function modulePageParts(
   const placed = layoutBands(layouts, (table) => offset(documentOf(table)) + index.tableLine(table));
   const banded = placed.length > 0 ? { ...details, byteBands: [...(details.byteBands ?? []), ...placed] } : details;
   const named = { ...drawings, trees, bands, joins: joined.joins, syntax };
-  const ordered = { models: own, classes: noted.classes.map((one) => one.id), drawsFrom: scope.drawsFrom, chooser };
+  const above = [...noted.classes.map((one) => one.id), ...(scope.relationClasses ?? [])];
+  const ordered = { models: own, classes: above, drawsFrom: scope.drawsFrom, chooser };
   return {
     flows: withOrder(
       withScenarios(withDrawings(flows, named, noted.notes, banded), scenarios),

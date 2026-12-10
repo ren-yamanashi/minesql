@@ -64,14 +64,14 @@ export function groupDrawn(groups: PageFlowGroup[]): Drawn[] {
 }
 
 /**
- * Where the page draws a drawing (`group`, `at`): a drawing of its groups (`drawn`), or a class diagram of models/ the
- * page would draw above its groups (by its file, `id`).
+ * Where the page draws a drawing (`group`, `at`): a drawing of its groups (`drawn`), or a class diagram the page would
+ * draw above its groups (`id`: a model's file, or the id of a classDiagram of the specification).
  */
 export type Move = ({ drawn: Drawn } | { id: string }) & { group: number; at: number };
 
 /**
- * The groups with each drawing of `moves` drawn in its group at its place and not where it was, a class diagram of
- * models/ among the drawings of its group (`classes`, by its file). The notes below a drawing that leaves its group go
+ * The groups with each drawing of `moves` drawn in its group at its place and not where it was, a class diagram among
+ * the drawings of its group (`classes`, by its `id`). The notes below a drawing that leaves its group go
  * with it. A group left with no drawing is left out: the notes it holds below another group's drawing go to the group
  * that draws it, and its joins and the notes below a drawing no group draws go to the group that the first of `moves`
  * taking a drawing out of it takes the drawing to.

@@ -224,6 +224,24 @@ describe("withOrder", () => {
     expect(result).toEqual([group({ flows: [drawing(insert, 10)], matrices: [drawing("m/dup.md", 10.5)] })]);
   });
 
+  it("draws a classDiagram of the specification the page draws above its groups among the drawings of the section, by its id", () => {
+    // GIVEN
+    const groups = [group({ flows: [drawing(insert, 12)], matrices: [drawing("m/dup.md", 10)] })];
+    const texts = { elements: {}, relations: {}, order: { [insert]: [insert, "r.md#構造", "m/dup.md"] } };
+
+    // WHEN
+    const result = withOrder(groups, texts, { ...page, classes: ["r.md#構造"] }, index, "page");
+
+    // THEN
+    expect(result).toEqual([
+      group({
+        flows: [drawing(insert, 10)],
+        matrices: [drawing("m/dup.md", 10 + 2 / 3)],
+        classes: [{ id: "r.md#構造", at: 10 + 1 / 3 }],
+      }),
+    ]);
+  });
+
   it("takes a section under one the page draws from as a section of the page", () => {
     // GIVEN
     const groups = [group({ flows: [drawing(insert, 12)], matrices: [drawing("m/dup.md", 10)] })];

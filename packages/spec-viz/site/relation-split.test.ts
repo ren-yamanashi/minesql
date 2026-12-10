@@ -3,7 +3,13 @@ import type { C4Relation } from "../c4/types.ts";
 import { coverageSections, type SpecSections } from "../extract/coverage-sections.ts";
 import type { RelationSpec } from "../extract/relation-spec.ts";
 import { relationDocuments, relationFixture, relationTexts } from "./relation-fixture.test-helper.ts";
-import { type RelationPageScope, relationPlaces, type RelationShown, splitRelation } from "./relation-split.ts";
+import {
+  type RelationPageScope,
+  relationPlaces,
+  type RelationShown,
+  splitRelation,
+  withPlacedClasses,
+} from "./relation-split.ts";
 import { relationPage } from "./relations.ts";
 
 const x = "001_protocol/x.md";
@@ -157,6 +163,70 @@ describe("splitRelation", () => {
       `${reference}#エラー`,
     ]);
     expect(result.pages.get("protocol/fields")?.drawn).toEqual([[`${reference}#エラー`, "classDiagram"]]);
+  });
+});
+
+describe("withPlacedClasses", () => {
+  const diagram = (id: string) => ({ id, title: id, source: "classDiagram" });
+  const classes = { heading: "構造", hint: "そのまま", diagrams: [diagram("a.md#A"), diagram("a.md#B")] };
+
+  it("takes the placed classDiagrams out of the classes, keeping the classes with the diagrams left and the details", () => {
+    // GIVEN
+    const shown: RelationShown = { parts: { anchors: {}, details: { heading: "詳細", sections: [] } }, classes };
+
+    // WHEN
+    const result = withPlacedClasses(shown, new Set(["a.md#A"]));
+
+    // THEN
+    expect(result).toEqual({
+      ...shown,
+      classes: { ...classes, diagrams: [diagram("a.md#B")] },
+      placed: [diagram("a.md#A")],
+    });
+  });
+
+  it("leaves out the classes and the details when no diagram nor section is left in them", () => {
+    // GIVEN
+    const shown: RelationShown = {
+      parts: { anchors: { "a.md#A": "spec-a" }, details: { heading: "詳細", sections: [] } },
+      classes,
+      drawn: [["a.md#A", "classDiagram"]],
+    };
+
+    // WHEN
+    const result = withPlacedClasses(shown, new Set(["a.md#A", "a.md#B"]));
+
+    // THEN
+    expect(result).toEqual({
+      parts: { anchors: { "a.md#A": "spec-a" } },
+      drawn: [["a.md#A", "classDiagram"]],
+      placed: classes.diagrams,
+    });
+  });
+
+  it("keeps the details with sections left in them when no diagram is left", () => {
+    // GIVEN
+    const split = splitRelation(shownOf(), relationTexts, pages, sections, where).pages.get("protocol");
+    if (!split) throw new Error("the fixture gives the relation's page no parts");
+
+    // WHEN
+    const result = withPlacedClasses(split, new Set([`${reference}#エラー`]));
+
+    // THEN
+    expect(result.parts).toEqual(split.parts);
+    expect(result.classes).toBeUndefined();
+    expect(result.placed?.map((one) => one.id)).toEqual([`${reference}#エラー`]);
+  });
+
+  it("returns the page's parts as they are when it places none of their classDiagrams", () => {
+    // GIVEN
+    const shown: RelationShown = { parts: { anchors: {}, details: { heading: "詳細", sections: [] } }, classes };
+
+    // WHEN
+    const result = withPlacedClasses(shown, new Set(["m/c.md"]));
+
+    // THEN
+    expect(result).toBe(shown);
   });
 });
 
