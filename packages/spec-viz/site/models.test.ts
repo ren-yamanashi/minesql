@@ -57,6 +57,17 @@ describe("tone", () => {
       undefined,
     ]);
   });
+
+  it("fills the element whose inside the view draws as the module, though it has children", () => {
+    // GIVEN
+    const inside: C4View = { ...view, of: "s.m.s" };
+
+    // WHEN
+    const result = ["s.m.s", "s.m"].map((fqn) => tone(fqn, [inside]));
+
+    // THEN
+    expect(result).toEqual([{ kind: "accent" }, { kind: "layer", depth: 1 }]);
+  });
 });
 
 describe("pageClassDiagrams", () => {
