@@ -87,7 +87,7 @@ function Steps({ flow, current, onGo, onSeek }: StepsProps) {
                   <InlineText text={step.text} />
                 </p>
                 {step.extra.length > 0 && <SpecBlocks blocks={step.extra} level={4} />}
-                {step.heading === flow.next.step && (
+                {flow.next && step.heading === flow.next.step && (
                   <Button className="relation-go" onClick={onGo}>
                     {flow.next.go}
                   </Button>

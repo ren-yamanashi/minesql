@@ -116,7 +116,7 @@ export function splitRelation(
   const { flow, frame } = inside ?? {};
   if (flow) {
     const { section, next } = texts.inside.flow;
-    together(section, next.section, "inside flow next");
+    if (next) together(section, next.section, "inside flow next");
     const page = pageOf(section, "inside flow");
     const steps = flow.steps.flatMap((step) => [...step.extra]);
     add(page, [section, ...headings(flow.intro)], [...flow.intro, ...steps], (parts) => (insideOf(parts).flow = flow));

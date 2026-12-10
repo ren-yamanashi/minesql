@@ -2,6 +2,7 @@ purpose: クライアントが SQL 実行などのリクエストを送り、サ
 flows:
   protocol/last-insert-id.md: Last Insert ID の決まり方
 sequences:
+  protocol/sql-response.md: SQL 実行のレスポンスの全体
   protocol/insert-example.md: INSERT の例
 matrices:
   protocol/reference/resultset-messages.md:
@@ -32,6 +33,11 @@ coverage:
         - 001_protocol/communication_flow.md#全体像
       read:
         - クライアントが SQL 実行などの
+    001_protocol/communication_flow.md#SQL 実行の流れ:
+      drawn:
+        - 001_protocol/communication_flow.md#SQL 実行の流れ
+      models:
+        - protocol/sql-response.md
     001_protocol/communication_flow.md#カラム定義の値:
       drawn:
         - 001_protocol/communication_flow.md#カラム定義の値

@@ -52,6 +52,20 @@ describe("relationParts", () => {
     expect(details.notes.heading).toBe("補足");
   });
 
+  it("lays out a main flow without next with no buttons and no failures", () => {
+    // GIVEN: input(RelationTexts)
+    const { next: _, ...flow } = relationTexts.inside.flow;
+    const texts: RelationTexts = { ...relationTexts, inside: { ...relationTexts.inside, flow } };
+
+    // WHEN
+    const result = relationParts(texts, spec, "protocol");
+
+    // THEN
+    expect(result.errors).toEqual([]);
+    expect(result.parts.inside.flow.next).toBeUndefined();
+    expect(result.parts.inside.flow.steps.map((step) => step.heading)).toEqual(["1. 接続", "2. 実行"]);
+  });
+
   it("makes the message matching a message name open its section, and turns links to headings in the opened section into IDs of the sections", () => {
     // WHEN
     const result = relationParts(relationTexts, spec, "protocol");

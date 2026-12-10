@@ -52,11 +52,6 @@ inside:
         クライアントが SQL 実行などのリクエストを送り、サーバーのレスポンスを受け取ることを繰り返す
       5. 終了: |-
         クライアントが接続の終了を送ると、サーバーはそれに対応するレスポンスを返した後 TCP 接続を切る。接続を維持したままセッションだけを閉じ、再認証して同じ接続を使い回すこともできる
-    next:
-      step: 4. コマンドフェーズ
-      section: 001_protocol/communication_flow.md#SQL 実行の流れ
-      go: Show SQL 実行の流れ ▾
-      back: ▴ Back to コマンドフェーズ in 1 つの接続の流れ
   frame:
     heading: フレームの形
     section: 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
