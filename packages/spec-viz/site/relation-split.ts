@@ -66,8 +66,8 @@ interface Taken {
  * The parts of a relation's page (`shown`) each page of the relation shows: a part goes to the page that shows its
  * section, a classDiagram of the specification to the page that takes it (`drawings`) when one does, and the purpose to
  * the relation's page. Each page gets the drawings and the texts of the specification its parts show (see coverageOf).
- * Lists a part whose section no page shows, and a part whose sections two pages would split (the main flow and the
- * section its button goes to, the frame and its example, the features and the comparison).
+ * Lists a part whose section no page shows, and a part whose sections two pages would split (the frame and its example,
+ * the features and the comparison).
  */
 export function splitRelation(
   shown: RelationShown,
@@ -115,8 +115,7 @@ export function splitRelation(
   const insideOf = (parts: ShownParts) => (parts.inside ??= { heading: inside?.heading ?? "" });
   const { flow, frame } = inside ?? {};
   if (flow) {
-    const { section, next } = texts.inside.flow;
-    if (next) together(section, next.section, "inside flow next");
+    const { section } = texts.inside.flow;
     const page = pageOf(section, "inside flow");
     const steps = flow.steps.flatMap((step) => [...step.extra]);
     add(page, [section, ...headings(flow.intro)], [...flow.intro, ...steps], (parts) => (insideOf(parts).flow = flow));

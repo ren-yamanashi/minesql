@@ -37,34 +37,6 @@ describe("parseRelationTexts", () => {
     expect(result.unshown).toEqual({});
   });
 
-  it("reads a main flow without next as one without the buttons", () => {
-    // GIVEN: input(string)
-    const { next: _, ...flow } = relationTexts.inside.flow;
-    const document = { ...relationTexts, inside: { ...relationTexts.inside, flow } };
-
-    // WHEN
-    const result = parseRelationTexts(yaml(document), "protocol.yaml");
-
-    // THEN
-    expect(result.inside.flow).toEqual(flow);
-    expect("next" in result.inside.flow).toBe(false);
-  });
-
-  it("fails without reading the YAML when next of the main flow lacks the text of a button", () => {
-    // GIVEN: input(string)
-    const { flow } = relationTexts.inside;
-    const document = {
-      ...relationTexts,
-      inside: { ...relationTexts.inside, flow: { ...flow, next: { ...flow.next, back: undefined } } },
-    };
-
-    // WHEN
-    const result = () => parseRelationTexts(yaml(document), "protocol.yaml");
-
-    // THEN
-    expect(result).toThrow("protocol.yaml inside flow next back: not a string");
-  });
-
   it("reads the titles of the drawings of ranges by their files", () => {
     // GIVEN: input(string)
     const document = { ...relationTexts, ranges: { "protocol/f.md": "フレームの区切り" } };

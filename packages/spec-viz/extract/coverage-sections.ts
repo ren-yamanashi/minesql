@@ -114,6 +114,7 @@ export const unshownDocuments: ReadonlySet<string> = new Set([
   "011_storage/008_transaction/reference/transaction_spec.md",
   "011_storage/009_ddl/reference/ddl_spec.md",
   "011_storage/010_recovery/reference/recovery_spec.md",
+  "errors/reference/errors_spec.md",
 ]);
 
 /**

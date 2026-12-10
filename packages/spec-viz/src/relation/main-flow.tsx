@@ -17,11 +17,10 @@ type Flow = RelationParts["inside"]["flow"];
 
 /**
  * The main flow: its sequence diagram on a stage, and beside it the steps the notes of the stage begin, the one the
- * stage is in opened with what it says and the table of its subsection. The step that leads on to another stage has
- * the button that goes there, and the step whose note opens a child page (see site/stages.ts) the link to that page. A
- * step's heading moves the stage to the step.
+ * stage is in opened with what it says and the table of its subsection. The step whose note opens a child page (see
+ * site/stages.ts) has the link to that page. A step's heading moves the stage to the step.
  */
-export function MainFlow({ flow, onGo }: { flow: Flow; onGo: () => void }) {
+export function MainFlow({ flow }: { flow: Flow }) {
   const { sequence } = flow;
   return (
     <Section
@@ -40,7 +39,6 @@ export function MainFlow({ flow, onGo }: { flow: Flow; onGo: () => void }) {
             <Steps
               flow={flow}
               current={currentStep(flow, shown)}
-              onGo={onGo}
               onSeek={(heading) => seek((step) => step.kind === "note" && step.text.startsWith(heading))}
             />
           )}
@@ -63,12 +61,11 @@ function currentStep(flow: Flow, shown: Visit[]): string | undefined {
 interface StepsProps {
   flow: Flow;
   current: string | undefined;
-  onGo: () => void;
   /** Moves the stage to the note the step begins with. */
   onSeek: (heading: string) => void;
 }
 
-function Steps({ flow, current, onGo, onSeek }: StepsProps) {
+function Steps({ flow, current, onSeek }: StepsProps) {
   const navigate = use(NavigateContext);
   const notes = allSteps(flow.sequence?.nodes ?? []).flatMap((step) => (step.kind === "note" ? [step] : []));
   return (
@@ -87,11 +84,6 @@ function Steps({ flow, current, onGo, onSeek }: StepsProps) {
                   <InlineText text={step.text} />
                 </p>
                 {step.extra.length > 0 && <SpecBlocks blocks={step.extra} level={4} />}
-                {flow.next && step.heading === flow.next.step && (
-                  <Button className="relation-go" onClick={onGo}>
-                    {flow.next.go}
-                  </Button>
-                )}
                 {page && navigate && (
                   <p className="child-link">
                     <PageLink path={page.path} navigate={navigate}>

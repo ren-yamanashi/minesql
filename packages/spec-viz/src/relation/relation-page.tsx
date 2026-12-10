@@ -1,22 +1,17 @@
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 import texts from "virtual:ui-texts";
 import type { SitePage } from "../../site/pages.ts";
 import { anchorOf } from "../../site/relation-blocks.ts";
 import type { RelationShown } from "../../site/relation-split.ts";
 import { fill } from "../../site/ui-texts.ts";
 import { Notes } from "../flow/process-flows.tsx";
-import { Button } from "../ui/button.tsx";
 import { PageLink } from "../ui/frame.tsx";
-import { scrollBehavior } from "../ui/motion.ts";
 import { Section } from "../ui/section.tsx";
 import { ClassDiagram } from "./class-diagram.tsx";
 import { JourneyMap } from "./journey-map.tsx";
 import { MainFlow } from "./main-flow.tsx";
 import { Frame, Shown, Why } from "./relation-parts.tsx";
 import { LinksContext } from "./spec-markdown.tsx";
-
-const scrollTo = (anchor: string) =>
-  document.getElementById(anchor)?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
 
 interface RelationPageProps {
   relation: RelationShown;
@@ -36,7 +31,6 @@ export function RelationPage({ relation, onOpenOverview, links, navigate }: Rela
   const { parts, classes } = relation;
   const { why, journey, inside, details } = parts;
   const { flow, frame } = inside ?? {};
-  const [cameFromFlow, setCameFromFlow] = useState(false);
   const after = (anchor: string) => [
     ...Object.entries(relation.notes ?? {})
       .filter(([id]) => anchorOf(id) === anchor)
@@ -72,14 +66,7 @@ export function RelationPage({ relation, onOpenOverview, links, navigate }: Rela
           <Section className="relation-part" heading={inside.heading} headingClassName="relation-part-heading">
             {flow && (
               <>
-                <MainFlow
-                  flow={flow}
-                  onGo={() => {
-                    if (!flow.next) return;
-                    setCameFromFlow(true);
-                    scrollTo(flow.next.anchor);
-                  }}
-                />
+                <MainFlow flow={flow} />
                 {after(flow.anchor)}
               </>
             )}
@@ -95,24 +82,7 @@ export function RelationPage({ relation, onOpenOverview, links, navigate }: Rela
           <Section className="relation-part" heading={details.heading} headingClassName="relation-part-heading">
             {details.sections.map((shown) => (
               <Fragment key={shown.id}>
-                <Shown
-                  shown={shown}
-                  lead={
-                    cameFromFlow &&
-                    flow?.next &&
-                    shown.anchor === flow.next.anchor && (
-                      <Button
-                        className="relation-back"
-                        onClick={() => {
-                          setCameFromFlow(false);
-                          scrollTo(flow.anchor);
-                        }}
-                      >
-                        {flow.next.back}
-                      </Button>
-                    )
-                  }
-                />
+                <Shown shown={shown} />
                 {after(shown.anchor)}
               </Fragment>
             ))}

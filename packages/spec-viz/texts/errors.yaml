@@ -100,10 +100,6 @@ notes:
   errors/errors.md#アカウントと権限:
     - 1235 は、MySQL が対応しない機能に使うエラーで
     - 権限の名前を並べる順は
-children:
-  reference/errors-spec:
-    document: reference/errors_spec.md
-    title: エラーの一覧の参照資料
 coverage:
   finished:
     - errors/errors.md

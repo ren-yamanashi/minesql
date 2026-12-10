@@ -435,12 +435,11 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
       document: x_plugin.md
       title: X Plugin
       after: 002_connection/connection_handler.md#処理の流れ
-  # texts/errors.yaml: the page /errors/reference/errors-spec, with its texts in
-  # texts/errors/reference/errors-spec.yaml
+  # texts/storage.yaml: the page /storage/page, with its texts in texts/storage/page.yaml
   children:
-    reference/errors-spec:
-      document: reference/errors_spec.md
-      title: エラーの一覧の参照資料
+    page:
+      document: 002_page/tablespace_page.md
+      title: テーブルスペースとページ
   ```
 
 - The page above links to a child page after the drawing `after` names, a drawing of its flows or a class diagram of `models/` it draws (right below the class diagram and the notes below it), and to a child page of a document of `reference/` (which has no `after`) at its end, before its table of support when it has one. A child page draws the diagram of its document's parts at its top, and none when the document has none. `models/` and `coverage` work on a child page as on a module's page.
@@ -490,7 +489,6 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   ```
 
 - The note is framed in the module's color, with the link to the page in it, and the main flow of a relation shows the link under the step the note begins too. The box is edged in that color with ▸ at its top right corner, shows the page's title on hover, and opens the page when clicked or with Enter when it has the focus; a line under the flowchart says so.
-- `next` of the main flow of a relation (`inside.flow.next`) also leads from a step, but to a section the page of the main flow shows, with a button back to the step, while a stage opens a page below. They are kept as two keys, since the section `next` goes to is shown with the main flow and the page of a stage shows its own sections. `next` may be left out: the main flow then has neither button, and its stages still open the pages below.
 - The build fails when a page has `stage` with `after` or `element`, `drawing` is not a sequence diagram or a flowchart the page above plays, the words of `note` start no note or more than one note of the diagram, `box` is not a box of the flowchart, `note` is given for a flowchart or `box` for a sequence diagram, or two pages name one stage.
 - A box of a diagram of another page that opens no other page by itself may open the page: `openedBy` in the page's own texts names it, the element (its fqn) keyed by the diagram (the view's id), or several boxes of one diagram as a list of elements. The page may be any page that draws a diagram at its top, which the box opens, such as a module's page (`/session`, from the box of the internal session on the diagram of the boundary of the storage engine) or a page below a module (the example below).
 
@@ -639,18 +637,8 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 ### Pages of the documents across the specification
 
 - The documents no module's directory holds have pages of their own, listed in the sidebar after the modules under their own heading: a directory at the root of the specification the module table names no module in (`errors/`) is the page `/<directory>`, which shows its documents (README.md aside), and a Markdown file at the root other than README.md is the page `/<file without .md>`. Each page is titled with the title of its first document and draws no diagram of the parts.
-- The site does not show the documents of `unshownDocuments` (`extract/coverage-sections.ts`): `glossary.md` lists the terms the specification is written in, `ideology.md` records why the specification is what it is, and the reference documents of the modules and the parts whose pages are split into the levels (such as `002_connection/reference/`, with its README) write details of MySQL's implementation that answer no question of their pages, which a reader of MineSQL's specification does not need. They have no page and are not counted by `vp run coverage`; the build fails when a child page names one (as its `document`, or by a section of `sections` or `tables`) or a page takes a drawing of one (`drawings`), and a table of support may still name a line of one as its source.
+- The site does not show the documents of `unshownDocuments` (`extract/coverage-sections.ts`): `glossary.md` lists the terms the specification is written in, `ideology.md` records why the specification is what it is, and the reference documents of the modules and the parts whose pages are split into the levels (such as `002_connection/reference/`, with its README) and of the list of errors (`errors/reference/errors_spec.md`) write details of MySQL's implementation that answer no question of their pages, which a reader of MineSQL's specification does not need. They have no page and are not counted by `vp run coverage`; the build fails when a child page names one (as its `document`, or by a section of `sections` or `tables`) or a page takes a drawing of one (`drawings`), and a table of support may still name a line of one as its source.
 - Such a page is written as a module's page is: its texts are `texts/<slug>.yaml`, its models are `models/<slug>/<name>.md`, and `coverage`, `children` (a directory's page only, for the documents of the directories under it) and the drawings of `texts/` and of `models/` work on it as on a module's page.
-
-  ```yaml
-  # texts/errors.yaml: the page /errors/reference/errors-spec, with its texts in
-  # texts/errors/reference/errors-spec.yaml
-  children:
-    reference/errors-spec:
-      document: reference/errors_spec.md
-      title: エラーの一覧の参照資料
-  ```
-
 - The build fails when a directory has no document, or such a page takes the path of a module or of another page.
 
 ### Tables of support of MySQL's features
@@ -714,7 +702,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
       after: 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
   ```
 
-- Each part of `texts/relations/<slug>.yaml` is shown by the page that shows its section (the main flow by `inside.flow.section`, the frame by `inside.frame.section`, each of `details` by its own section, a classDiagram by the section it is in): a page of sections when its `sections` name it, else the page that shows its document. A page of the relation takes a classDiagram with `drawings` by its id, titled by `details.classes.titles`. The purpose is shown by the relation's page. The main flow and the section its button goes to (`inside.flow.next`, which may be left out), the frame and its example, and the features and the comparison are on one page.
+- Each part of `texts/relations/<slug>.yaml` is shown by the page that shows its section (the main flow by `inside.flow.section`, the frame by `inside.frame.section`, each of `details` by its own section, a classDiagram by the section it is in): a page of sections when its `sections` name it, else the page that shows its document. A page of the relation takes a classDiagram with `drawings` by its id, titled by `details.classes.titles`. The purpose is shown by the relation's page. The frame and its example, and the features and the comparison are on one page.
 - `after` of a child page may also name a section the relation's texts show under a heading of their own (`journey.layers`, `inside.flow`, `inside.frame`, a section of `details`): the link stands at the end of that section.
 - `notes` of the texts of the page that shows such a section (`texts/<slug>.yaml`, or the texts of a child page) may be keyed by the section, named as `after` names it: the items stand at the end of the section, before the links to the child pages, drawn as the notes below a diagram are. `notesFrom` names other sections for it as for a diagram of the specification, and `coverage` and `support` take the items as the notes below a diagram. A drawing the parts draw in a section (a diagram, a table, a classDiagram) draws no notes.
 
