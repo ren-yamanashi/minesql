@@ -2,6 +2,7 @@ purpose: クライアントが SQL 実行などのリクエストを送り、サ
 flows:
   protocol/last-insert-id.md: Last Insert ID の決まり方
 sequences:
+  001_protocol/communication_flow.md#SQL 実行の流れ: SQL 実行の流れ
   protocol/sql-response.md: SQL 実行のレスポンスの全体
   protocol/insert-example.md: INSERT の例
 matrices:
@@ -21,16 +22,87 @@ matrices:
       送る: "yes"
       送らない: "no"
     marks: {}
+tables:
+  値の型と ColumnMetaData の値:
+    - 001_protocol/communication_flow.md#カラム定義の値
+  実行ステータスの Notice の値:
+    - 001_protocol/communication_flow.md#実行ステータスの Notice の値
 notes:
+  001_protocol/communication_flow.md#SQL 実行の流れ:
+    - 1 つの SQL 実行リクエストに
+    - 警告や Affected Rows などの
+  protocol/sql-response.md:
+    - リザルトセットを返さないステートメント
+    - Notice の内訳と順序
+    - "`ROWS_AFFECTED` はステートメントの"
+    - "`GENERATED_INSERT_ID` は値が"
+    - 警告がある場合は
   protocol/reference/resultset-messages.md:
     - リザルトセットを返さないステートメント
     - doc コメントの記述とは異なる
-# The whole response, then the messages that follow a result set, then how the notice of the execution status takes
-# its value.
+  # The items of the example of the column metadata are below the table too: the bands of its flags are on the page
+  # of the messages' fields.
+  001_protocol/communication_flow.md#カラム定義の値:
+    - サーバーは、リザルトセットの
+    - "`ColumnMetaData` の各フィールドに"
+    - MineSQL の値の型は
+    - 浮動小数点数は式の結果にだけ
+    - "`length` はカラムの値を"
+    - "`INT` の 11 は"
+    - "`VARCHAR(n)` は n 文字までを"
+    - "`VARBINARY(n)` は n バイトまでを"
+    - 式の表示の最大の長さは
+    - "`collation` は文字列の"
+    - MineSQL は utf8mb4_0900_ai_ci
+    - binary の 63 は
+    - MySQL は文字の文字列には
+    - "`VARCHAR` と `VARBINARY` の値を"
+    - "`content_type` は入れない"
+    - "`catalog` には"
+    - "`schema`、`table`"
+    - "`name`: 別名があれば"
+    - "`original_name`: 別名を"
+    - "`table` / `original_table`:"
+    - "`schema`: テーブルの"
+    - "`compact_metadata` が `true`"
+    - 仮定
+    - スキーマ `db1` に
+    - "`StmtExecute` で `SELECT id, name FROM t`"
+    - 1 つ目の `ColumnMetaData`
+    - "`type` = `SINT`"
+    - '`name` = `original_name` = `"id"`'
+    - "`flags` = 0x0130"
+    - 2 つ目の `ColumnMetaData`
+    - "`type` = `BYTES`"
+    - '`name` = `original_name` = `"name"`'
+    - "`flags` = 0x0090"
+  001_protocol/communication_flow.md#実行ステータスの Notice の値:
+    - 実行ステータスは `SessionStateChanged`
+    - どの Notice も、スコープは
+    - 次のステートメントは
+    - 値の並び (`VALUES` の括弧) が
+    - "`UPDATE`: `Rows matched"
+    - どちらも、項目の間の空白は
+  protocol/last-insert-id.md:
+    - Last Insert ID は
+    - ステートメントが値を採番したなら
+    - 採番せずに行を入れたなら
+    - "`AUTO_INCREMENT` のカラムがないテーブルや"
+    - "`INSERT` 以外のステートメントでは"
+  protocol/insert-example.md:
+    - 例
+    - "仮定: 上の例のテーブル"
+    - "`INSERT INTO t (name) VALUES"
+    - Notice は `ROWS_AFFECTED` = 2
+# The flow of the SQL execution and the whole response, then the messages that follow a result set, then the values of
+# the column metadata, then the notice of the execution status and how it takes its values.
 order:
   001_protocol/communication_flow.md#SQL 実行の流れ:
+    - 001_protocol/communication_flow.md#SQL 実行の流れ
     - protocol/sql-response.md
     - protocol/reference/resultset-messages.md
+    - 001_protocol/communication_flow.md#カラム定義の値
+    - 001_protocol/communication_flow.md#実行ステータスの Notice の値
     - protocol/last-insert-id.md
     - protocol/insert-example.md
 coverage:
@@ -46,17 +118,36 @@ coverage:
         - 001_protocol/communication_flow.md#SQL 実行の流れ
       models:
         - protocol/sql-response.md
+    # The table of flags with its notes and the band of flags are on the page of the messages' fields.
     001_protocol/communication_flow.md#カラム定義の値:
       drawn:
         - 001_protocol/communication_flow.md#カラム定義の値
         - 001_protocol/communication_flow.md#カラム定義の値 2
       models:
         - protocol/flags.md
+      read:
+        - flags
+        - "`flags` は、カラムの定義から"
+        - 式には `NOT_NULL`
+        - 式が NULL を返しえないときに
+        - 立てるビットが 1 つもなければ
+        - 型ごとのビット (0x0001)
+        - "`UINT` の zerofill"
+    # The section is shown by its table and the band of its example with their notes, on the page of the messages'
+    # fields.
     001_protocol/communication_flow.md#行データの値:
       drawn:
         - 001_protocol/communication_flow.md#行データの値
       models:
         - protocol/row-example.md
+      read:
+        - "`Row` は、カラムごとの"
+        - 各値の詰め方は
+        - SQL の NULL は
+        - "`BYTES` の末尾の"
+        - "例: `SELECT 1 AS id"
+        - "`0a 01 02`:"
+        - "`0a 06 41 6c 69 63 65 00`:"
     001_protocol/communication_flow.md#実行ステータスの Notice の値:
       drawn:
         - 001_protocol/communication_flow.md#実行ステータスの Notice の値

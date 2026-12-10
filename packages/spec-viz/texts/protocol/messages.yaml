@@ -21,9 +21,29 @@ tables:
     - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
   Notice:
     - 001_protocol/reference/message_spec.md#Notice
+  flags のビットを立てる条件:
+    - 001_protocol/communication_flow.md#カラム定義の値 2
+  行データの値の詰め方:
+    - 001_protocol/communication_flow.md#行データの値
 notes:
   001_protocol/reference/message_spec.md#Notice:
     - "`SessionStateChanged.param` の主な値"
+  001_protocol/communication_flow.md#カラム定義の値 2:
+    - "`flags` は、カラムの定義から"
+    - 式には `NOT_NULL`
+    - 式が NULL を返しえないときに
+    - 立てるビットが 1 つもなければ
+    - 型ごとのビット (0x0001)
+    - "`UINT` の zerofill"
+  001_protocol/communication_flow.md#行データの値:
+    - "`Row` は、カラムごとの"
+    - 各値の詰め方は
+    - SQL の NULL は
+    - "`BYTES` の末尾の"
+  protocol/row-example.md:
+    - "例: `SELECT 1 AS id"
+    - "`0a 01 02`:"
+    - "`0a 06 41 6c 69 63 65 00`:"
   protocol/reference/column-metadata.md:
     - "`compact_metadata` が指定された場合は"
     - MineSQL の値の型ごとに入れる値は
@@ -37,7 +57,9 @@ order:
   001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute):
     - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
     - protocol/reference/column-metadata.md
+    - 001_protocol/communication_flow.md#カラム定義の値 2
     - protocol/flags.md
+    - 001_protocol/communication_flow.md#行データの値
     - protocol/row-example.md
     - 001_protocol/reference/message_spec.md#Notice
     - protocol/reference/datatype-kinds.md

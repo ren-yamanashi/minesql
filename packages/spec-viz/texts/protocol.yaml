@@ -42,13 +42,17 @@ children:
     drawings:
       - protocol/proto.md
       - protocol/reference/message-type-ids.md
+      - "001_protocol/reference/message_spec.md#クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)"
+      - "001_protocol/reference/message_spec.md#サーバー → クライアント (mysqlx.proto の `ServerMessages.Type`)"
     title: フレーム
     after: 001_protocol/x_protocol.md#メッセージ構造 (フレーム)
   messages:
     drawings:
       - 001_protocol/reference/message_spec.md#capability ネゴシエーション
       - 001_protocol/reference/message_spec.md#認証 (セッション確立)
+      - 001_protocol/communication_flow.md#カラム定義の値 2
       - protocol/flags.md
+      - 001_protocol/communication_flow.md#行データの値
       - protocol/row-example.md
       - protocol/reference/column-metadata.md
       - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)

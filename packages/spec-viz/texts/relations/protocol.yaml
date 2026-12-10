@@ -59,10 +59,6 @@ inside:
 details:
   heading: Details
   sections:
-    - section: 001_protocol/communication_flow.md#SQL 実行の流れ
-    - section: 001_protocol/communication_flow.md#カラム定義の値
-    - section: 001_protocol/communication_flow.md#行データの値
-    - section: 001_protocol/communication_flow.md#実行ステータスの Notice の値
     - section: 001_protocol/communication_flow.md#メッセージのやり取りの規則
   classes:
     heading: メッセージの構造
@@ -84,3 +80,9 @@ unshown:
   001_protocol/README.md#仕様: 仕様書の文書の一覧で、中身はほかの文書へのリンクだけのため
   001_protocol/x_protocol.md#概要: models/protocol/ の図と、その下の文で見せるため
   001_protocol/x_protocol.md#Protocol Buffers (protobuf): models/protocol/ の図と、その下の文で見せるため
+  001_protocol/communication_flow.md#SQL 実行の流れ: コマンドフェーズのページが、図とその下の文で見せるため
+  001_protocol/communication_flow.md#カラム定義の値: コマンドフェーズのページが、表とその下の文で見せるため
+  001_protocol/communication_flow.md#flags: メッセージの欄のページが、表と図とその下の文で見せるため
+  001_protocol/communication_flow.md#例: コマンドフェーズのページが、カラム定義の値の表の下の文で見せるため
+  001_protocol/communication_flow.md#行データの値: メッセージの欄のページが、表と図とその下の文で見せるため
+  001_protocol/communication_flow.md#実行ステータスの Notice の値: コマンドフェーズのページが、表と図とその下の文で見せるため

@@ -12,3 +12,13 @@ notes:
   protocol/reference/message-type-ids.md:
     - "`ClientMessages` / `ServerMessages` は"
     - クライアントとサーバーは同じ `.proto` ファイルから
+  # The two tables are one drawing, which takes the id of the first; the note is of the second (notesFrom).
+  "001_protocol/reference/message_spec.md#クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)":
+    - "`NOTICE` の値 11 は"
+tables:
+  メッセージ種別の一覧:
+    - "001_protocol/reference/message_spec.md#クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)"
+    - "001_protocol/reference/message_spec.md#サーバー → クライアント (mysqlx.proto の `ServerMessages.Type`)"
+notesFrom:
+  "001_protocol/reference/message_spec.md#クライアント → サーバー (mysqlx.proto の `ClientMessages.Type`)":
+    - "001_protocol/reference/message_spec.md#サーバー → クライアント (mysqlx.proto の `ServerMessages.Type`)"
