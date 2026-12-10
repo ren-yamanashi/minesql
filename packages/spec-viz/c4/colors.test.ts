@@ -1,5 +1,52 @@
 import { describe, expect, it } from "vite-plus/test";
-import { colorName, fadedColorName, fadedEntry, fadedHex, fadedStyle, moduleColors, neutralColor } from "./colors.ts";
+import {
+  colorName,
+  fadedColor,
+  fadedColorName,
+  fadedEntry,
+  fadedHex,
+  fadedStyle,
+  moduleColors,
+  neutralColor,
+} from "./colors.ts";
+
+describe("fadedColor", () => {
+  it("names the faded color of the element's color, and adds it to the colors of the model", () => {
+    // GIVEN: input(string, Record<string, string>)
+    const colors: Record<string, string> = { m_acl: "#c73a3a" };
+
+    // WHEN
+    const result = fadedColor("m_acl", colors);
+
+    // THEN
+    expect(result).toBe("m_acl_faded");
+    expect(colors).toEqual({ m_acl: "#c73a3a", m_acl_faded: fadedHex("#c73a3a") });
+  });
+
+  it("names the faded neutral color for an element without a color, and adds it to the colors of the model", () => {
+    // GIVEN: input(undefined, Record<string, string>)
+    const colors: Record<string, string> = { m_acl: "#c73a3a" };
+
+    // WHEN
+    const result = fadedColor(undefined, colors);
+
+    // THEN
+    expect(result).toBe("faded");
+    expect(colors).toEqual({ m_acl: "#c73a3a", faded: fadedHex(neutralColor) });
+  });
+
+  it("keeps the faded color the colors of the model already have", () => {
+    // GIVEN: input(string, Record<string, string>)
+    const colors: Record<string, string> = { m_acl: "#c73a3a", m_acl_faded: "#eeeeee" };
+
+    // WHEN
+    const result = fadedColor("m_acl", colors);
+
+    // THEN
+    expect(result).toBe("m_acl_faded");
+    expect(colors).toEqual({ m_acl: "#c73a3a", m_acl_faded: "#eeeeee" });
+  });
+});
 
 describe("fadedEntry", () => {
   it("draws the element faded in its color, and adds the faded color to the colors of the model", () => {

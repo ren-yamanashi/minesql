@@ -1,4 +1,4 @@
-import { fadedColorName, fadedHex, neutralColor } from "../c4/colors.ts";
+import { fadedColor } from "../c4/colors.ts";
 import { overviewTag } from "../c4/overview.ts";
 import type { C4Model, C4Relation } from "../c4/types.ts";
 
@@ -37,11 +37,12 @@ export function withRelationMap(model: C4Model, slug: string, ends: [string, str
   const parents = model.elements
     .map((candidate) => candidate.fqn)
     .filter((fqn) => shown.some((end) => end.startsWith(`${fqn}.`)));
-  const faded = fadedColorName(element?.color);
+  const colors = { ...model.colors };
+  const faded = fadedColor(element?.color, colors);
   const copied: C4Relation[] = relations.map((relation) => ({ ...relation, tag: id }));
   return {
     ...model,
-    colors: { ...model.colors, [faded]: fadedHex((element?.color && model.colors[element.color]) ?? neutralColor) },
+    colors,
     relations: [...model.relations, ...copied],
     views: [
       ...model.views,

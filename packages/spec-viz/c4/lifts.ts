@@ -1,4 +1,4 @@
-import { fadedColorName, fadedHex, neutralColor } from "./colors.ts";
+import { fadedColor } from "./colors.ts";
 import { relationId } from "./edges.ts";
 import type { LiftTexts } from "./texts-yaml-diagrams.ts";
 import type { C4Model, C4Relation, C4View, ViewInclude } from "./types.ts";
@@ -54,9 +54,7 @@ export function withLifts(model: C4Model, lifts: Record<string, Record<string, L
       if (!include.some((entry) => entry.fqn === part)) include.push(entryOf(part));
     }
     for (const drawn of new Set(Object.values(lifted))) {
-      const base = model.elements.find((element) => element.fqn === drawn)?.color;
-      const faded = fadedColorName(base);
-      colors[faded] ??= fadedHex((base && model.colors[base]) ?? neutralColor);
+      const faded = fadedColor(model.elements.find((element) => element.fqn === drawn)?.color, colors);
       const {
         faded: _faded,
         size: _size,
