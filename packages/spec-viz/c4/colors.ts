@@ -45,13 +45,21 @@ export function fadedColorName(name: string | undefined): string {
 }
 
 /**
+ * The LikeC4 color name of the faded `color` (the LikeC4 color name of an element, none for the neutral color), with
+ * the faded color added to `colors`, the colors of the model, when they do not have it.
+ */
+export function fadedColor(color: string | undefined, colors: Record<string, string>): string {
+  const faded = fadedColorName(color);
+  colors[faded] ??= fadedHex((color && colors[color]) ?? neutralColor);
+  return faded;
+}
+
+/**
  * The element of a view drawn faded in its color (`color`, the LikeC4 color name of the element, none for the neutral
  * color), with the faded color added to `colors`, the colors of the model, when they do not have it.
  */
 export function fadedEntry(entry: ViewInclude, color: string | undefined, colors: Record<string, string>): ViewInclude {
-  const faded = fadedColorName(color);
-  colors[faded] ??= fadedHex((color && colors[color]) ?? neutralColor);
-  return { ...entry, faded };
+  return { ...entry, faded: fadedColor(color, colors) };
 }
 
 /**
