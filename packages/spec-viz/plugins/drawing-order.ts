@@ -33,7 +33,10 @@ export function drawingSection(
 export interface OrderedPage {
   /** The models of models/ the page draws. */
   models: ModelDiagram[];
-  /** The class diagrams of models/ the page draws above its groups, by their files. */
+  /**
+   * The class diagrams the page draws above its groups: of models/ by their files, and of the specification the parts
+   * of a relation's texts draw by their ids.
+   */
   classes: string[];
   /** Whether the page draws from the section (see PageScope.drawsFrom). */
   drawsFrom: (section: string) => boolean;
@@ -80,7 +83,7 @@ export interface OrderScope {
   subsections: (section: string) => string[];
   /** Whether the page draws from the section, from a section under it or from a section above it. */
   pageSection: (section: string) => boolean;
-  /** The class diagrams of models/ the page draws above its groups, by their files. */
+  /** The class diagrams the page draws above its groups, by their files or their ids (see OrderedPage). */
   classes: string[];
   /** The drawings the cells of the sections laid side by side hold, which draw them there only. */
   held: ReadonlySet<string>;
@@ -88,7 +91,7 @@ export interface OrderScope {
   main: string[];
 }
 
-/** A drawing a list may name: a drawing of the groups, or a class diagram of models/ the page draws above them. */
+/** A drawing a list may name: a drawing of the groups, or a class diagram the page draws above them. */
 type Candidate = Drawn | { id: string };
 
 const ofGroups = (one: Candidate): one is Drawn => "group" in one;
@@ -96,7 +99,7 @@ const ofGroups = (one: Candidate): one is Drawn => "group" in one;
 /**
  * The groups with the drawings each section of `order` lists drawn one after another, in the order of the list, where
  * the page would draw the first of those placed in the section (or under it): a drawing placed in another section, a
- * drawing of another group, and a class diagram of models/ the page would draw above its groups are drawn there, not
+ * drawing of another group, and a class diagram the page would draw above its groups (`classes`) are drawn there, not
  * where they were (see drawing-moves.ts). A name is the id the texts key the drawing by, with that key after it when
  * the id keys more than one drawing of the page (`<section id> compare`), as `drawings` names it. Throws, listing every
  * mismatch: a section that is not one of the specification, is not one of the page (see OrderScope), or is under

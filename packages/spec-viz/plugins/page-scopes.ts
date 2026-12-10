@@ -62,6 +62,8 @@ export interface PageScope {
   children: string[];
   /** The drawings, tables and models the parts of a relation's texts draw, which the page draws no other way. */
   held?: ReadonlySet<string>;
+  /** The classDiagrams of the specification the parts of a relation's texts draw on the page, by their ids. */
+  relationClasses?: string[];
 }
 
 /**

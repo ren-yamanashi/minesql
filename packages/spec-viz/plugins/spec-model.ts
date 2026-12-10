@@ -27,6 +27,7 @@ import { pageLayouts } from "../site/layouts.ts";
 import { withRelationNotes } from "../site/noted-drawings.ts";
 import { withTablePages } from "../site/opened-tables.ts";
 import { bytesPage, pageTexts, type SitePage, sitePages, withPageTexts } from "../site/pages.ts";
+import { withPlacedClasses } from "../site/relation-split.ts";
 import { withRelationPages } from "../site/relations.ts";
 import { withStages } from "../site/stages.ts";
 import { withSupport } from "../site/support.ts";
@@ -100,8 +101,14 @@ export async function writeModel(): Promise<SitePage[]> {
     Object.entries(texts).flatMap(([page, { mainFlow }]) => (mainFlow ? [[page, mainFlowIds(mainFlow)]] : [])),
   );
   const taken = takenDrawings(takers.takers, models, index, texts);
+  const relationClasses = new Map(
+    related.pages.map((page) => [
+      pageTexts(page),
+      (page.relation ?? page.relationShown)?.classes?.diagrams.map(({ id }) => id) ?? [],
+    ]),
+  );
   const ownScopes = pageScopes(modules, children, mainFlows).map((scope) =>
-    relations.includes(scope.module) ? { ...scope, held } : scope,
+    relations.includes(scope.module) ? { ...scope, held, relationClasses: relationClasses.get(scope.id) ?? [] } : scope,
   );
   const scopes = withTakenDrawings(ownScopes, taken.taken);
   const unowned = [
@@ -153,8 +160,11 @@ export async function writeModel(): Promise<SitePage[]> {
     if (page.relation && texts[pageTexts(page)]?.purpose !== undefined) {
       throw new Error(`${pageTexts(page)} purpose: the purpose of a relation's page is in texts/relations/`);
     }
+    const placed = new Set(flows.flatMap((group) => (group.classes ?? []).map(({ id }) => id)));
     const shown = withRelationNotes({
       ...withPageTexts(page, texts[pageTexts(page)], flows),
+      ...(page.relation ? { relation: withPlacedClasses(page.relation, placed) } : {}),
+      ...(page.relationShown ? { relationShown: withPlacedClasses(page.relationShown, placed) } : {}),
       // The overview's elements are the rows of the module table: a module's name, its role and its page.
       ...(page.path === "/" ? { drawnTables: [moduleTableId] } : {}),
       ...(groups.length > 0 ? { layouts: groups } : {}),

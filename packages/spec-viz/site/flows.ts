@@ -64,8 +64,9 @@ export interface PageFlowGroup {
   formulas?: PageFormula[];
   compares?: PageCompare[];
   /**
-   * The class diagrams of models/ the page draws among these drawings instead of above them, by their files: the
-   * page's `classes` hold them (see plugins/drawing-order.ts).
+   * The class diagrams the page draws among these drawings instead of above them: those of models/ by their files,
+   * which the page's `classes` hold, and those of the specification by their ids, which the `placed` of the part of
+   * its relation's texts the page shows holds (see plugins/drawing-order.ts).
    */
   classes?: { id: string; at: number }[];
   /** The items of the specification shown below a diagram, keyed by the diagram's id. */

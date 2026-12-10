@@ -25,6 +25,8 @@ export interface RelationShown {
   parts: ShownParts;
   /** The classDiagrams of the documents whose sections the parts do not show, drawn among the details. */
   classes?: RelationSection<RelationClassDiagram>;
+  /** The classDiagrams of the specification the page's flows draw (`order`), drawn there and not among the details. */
+  placed?: RelationClassDiagram[];
   /** The drawings and tables of the specification the parts draw, with their kinds, by the ids coverage names. */
   drawn?: [string, DrawingKind][];
   /** The texts of the parts of the specification the parts show as they are written. */
@@ -197,6 +199,26 @@ function coverageOf(taken: Taken, spec: SpecSections): Required<Pick<RelationSho
   }
   for (const diagram of taken.classes?.diagrams ?? []) drawn.push([diagram.id, "classDiagram"]);
   return { drawn, texts };
+}
+
+/**
+ * What the page shows of its relation's texts with the classDiagrams of the specification its flows draw (`placed`, by
+ * their ids) taken out of the details: the classes' section is left out when none of its diagrams is left, and the
+ * details when nothing is left in them.
+ */
+export function withPlacedClasses<T extends RelationShown>(shown: T, placed: ReadonlySet<string>): T {
+  const { classes, ...rest } = shown;
+  const moved = classes?.diagrams.filter((diagram) => placed.has(diagram.id)) ?? [];
+  if (!classes || moved.length === 0) return shown;
+  const left = classes.diagrams.filter((diagram) => !placed.has(diagram.id));
+  const { details, ...parts } = shown.parts;
+  const filled = details && (details.sections.length > 0 || details.notes !== undefined || left.length > 0);
+  return {
+    ...rest,
+    parts: filled ? { ...parts, details } : parts,
+    ...(left.length > 0 ? { classes: { ...classes, diagrams: left } } : {}),
+    placed: moved,
+  } as T;
 }
 
 /** The anchors of the sections a page's parts show under headings of their own, after which a child page is linked to. */
