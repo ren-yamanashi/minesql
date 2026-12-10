@@ -87,11 +87,18 @@ notes:
     - 単項の `+` は
     - 真偽を返す式は
     - 条件の位置は
-# The trees are drawn from the section of the parts (the first of their sections), which this order cannot take in.
+# What the prepare resolves, below what the AST holds; the class diagrams of the statements' nodes below their table;
+# and the two trees as examples of the nodes, before the rules that make ways of writing the same thing alike.
 order:
   005_parser/sql_parser.md#AST のノード:
+    - parser/ast-resolved.md
     - 005_parser/sql_parser.md#式のノード
     - 005_parser/sql_parser.md#ステートメントのノード
+    - parser/query-block.md
+    - parser/row-changes.md
+    - parser/table-definitions.md
+    - parser/select-ast.md
+    - parser/table-ast.md
     - parser/expression-rewrites.md
     - parser/statement-rewrites.md
     - parser/not.md

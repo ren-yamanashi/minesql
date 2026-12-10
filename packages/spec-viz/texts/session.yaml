@@ -104,6 +104,13 @@ notes:
 notesFrom:
   004_session/internal_session.md#処理の流れ:
     - 008_prepare/prepare.md#処理の流れ
+# How the results are handed over, before the clean-up at each end.
+order:
+  004_session/internal_session.md#処理の流れ:
+    - 004_session/internal_session.md#処理の流れ
+    - session/implicit-commit.md
+    - session/results.md
+    - session/cleanup.md
 coverage:
   finished:
     - 004_session/internal_session.md

@@ -44,14 +44,42 @@ bands:
   parser/syntax-error-message.md: 構文エラーの文言
 scenarios:
   parser/build-order.md: 親と子のノードができる順 (SELECT name FROM users)
-# The drawings whose first section is one of the lexical rules: the terms of an expression before the qualified names
-# and the end of a statement. This order cannot take them across to the rules of an expression.
+# The rules of the grammar from the order of the operators down to the statements, then the one statement a parse takes,
+# the order the nodes are built in, and the syntax error. bool_pri, simple_expr, the qualified names and the end of a
+# statement go to their places though their first section is one of the lexical rules. The list is keyed by the lexical
+# rules, whose drawing is the first of the page, and takes the drawings of the other sections there.
 order:
   005_parser/reference/sql_parser_spec.md#字句規則:
+    - parser/precedence.md
+    - parser/expression-levels.md
+    - parser/expr.md
     - parser/bool-pri.md
+    - parser/predicate.md
+    - parser/bit-expr.md
     - parser/simple-expr.md
     - parser/names.md
+    - parser/statement-entry.md
+    - parser/select.md
+    - parser/insert.md
+    - parser/update.md
+    - parser/delete.md
+    - parser/create-table.md
+    - parser/alter-table.md
+    - parser/create-index.md
+    - parser/drop-index.md
+    - parser/rename.md
+    - parser/analyze.md
+    - parser/create.md
+    - parser/drop-schema.md
+    - parser/use.md
+    - parser/drop-table.md
+    - parser/transaction.md
+    - parser/account.md
+    - parser/grant.md
+    - parser/kill.md
     - parser/statement-end.md
+    - parser/build-order.md
+    - parser/syntax-error-message.md
 notes:
   # How the syntax parser is made, below what it holds.
   parser/syntax-parser.md:

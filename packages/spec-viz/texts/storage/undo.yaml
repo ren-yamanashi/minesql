@@ -298,7 +298,7 @@ compare:
   011_storage/006_undo/undo_log.md#undo テーブルスペースの切り捨て: {}
 # The rule of the visibility before its example and the matrix of when a Read View is made. The two sections パージ, one
 # of the parts and one of the procedures, drawn as one: the columns, the threads, the flowchart of a round, and the
-# drawings of its steps.
+# drawings of its steps. The example of following the versions right below the flowchart of a Consistent Read.
 order:
   011_storage/006_undo/undo_log.md#Read View:
     - storage/undo/visibility.md
@@ -312,6 +312,12 @@ order:
     - storage/undo/purge-record.md
     - storage/undo/purge-secondary.md
     - storage/undo/history-truncate.md
+  011_storage/006_undo/undo_log.md#Consistent Read:
+    - 011_storage/006_undo/undo_log.md#Consistent Read
+    - storage/undo/consistent-read-example.md
+    - storage/undo/previous-version.md
+    - 011_storage/006_undo/undo_log.md#Consistent Read table
+    - storage/undo/secondary-read.md
 coverage:
   finished:
     - 011_storage/006_undo/undo_log.md

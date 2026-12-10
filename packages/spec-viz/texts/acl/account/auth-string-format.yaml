@@ -13,6 +13,14 @@ choices:
     title: 認証文字列の形式 (反復回数が 5000 回のとき。70 バイト)
     inputs:
       - 欄
+# The format and its example first, then the table chosen by row, then how the digest becomes 43 characters.
+order:
+  007_acl/acl.md#認証文字列:
+    - acl/example.md
+    - 007_acl/acl.md#1
+    - 007_acl/acl.md#認証文字列
+    - acl/digest-table.md
+    - acl/digest-text.md
 bands:
   acl/digest-table.md: 43 文字にする文字の表
   acl/digest-text.md: 最後の C を 43 文字にする組
