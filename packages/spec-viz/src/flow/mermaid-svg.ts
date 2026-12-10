@@ -65,8 +65,8 @@ export function raiseSubgraphTitles(svg: Element): void {
 }
 
 /**
- * Fills the boxes and the frames of another module (`faded`, keyed by their ids, see extract/faded-boxes.ts) in their
- * faded colors (`flow-faded`), as the diagrams of the parts draw an element outside the page's module.
+ * Fills the boxes and the frames the flowchart draws faded (`faded`, keyed by their ids, see extract/faded-boxes.ts) in
+ * their faded colors (`flow-faded`), as the diagrams of the parts draw an element outside the page's module or part.
  */
 export function markFaded(svg: Element, faded: FadedBox[]): void {
   for (const { id, color } of faded) {

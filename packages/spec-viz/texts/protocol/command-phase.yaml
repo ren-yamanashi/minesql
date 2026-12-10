@@ -25,6 +25,14 @@ notes:
   protocol/reference/resultset-messages.md:
     - リザルトセットを返さないステートメント
     - doc コメントの記述とは異なる
+# The whole response, then the messages that follow a result set, then how the notice of the execution status takes
+# its value.
+order:
+  001_protocol/communication_flow.md#SQL 実行の流れ:
+    - protocol/sql-response.md
+    - protocol/reference/resultset-messages.md
+    - protocol/last-insert-id.md
+    - protocol/insert-example.md
 coverage:
   sections:
     # The item is shown beside the stage of 全体像 on the page above, at its note of the step.
