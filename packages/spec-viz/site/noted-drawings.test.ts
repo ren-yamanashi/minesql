@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { PageCompare } from "./compare.ts";
 import type { PageFlowGroup, PageNote } from "./flows.ts";
-import { drawsNotes, groupNotedIds, notesErrors, pageNotes, withRelationNotes } from "./noted-drawings.ts";
+import { cellNotes, drawsNotes, groupNotedIds, notesErrors, pageNotes, withRelationNotes } from "./noted-drawings.ts";
 import type { SitePage } from "./pages.ts";
 import { anchorOf } from "./relation-blocks.ts";
 import type { ShownSection } from "./relation-content.ts";
@@ -50,17 +50,17 @@ const relationPage = (own: Partial<SitePage> = {}): SitePage => ({
 });
 
 describe("groupNotedIds", () => {
-  it("names the drawings of the group's lists, the tables shown as written by the first, but those a cell holds", () => {
+  it("names the drawings of the group's lists, the tables shown as written by the first, and those a cell holds", () => {
     // WHEN
-    const result = groupNotedIds(group, new Set(["m/s.md"]));
+    const result = groupNotedIds(group);
 
     // THEN
-    expect(result).toEqual(["m/a.md#流れ", "m/a.md#一覧", "m/a.md#比べ (compare)"]);
+    expect(result).toEqual(["m/a.md#流れ", "m/s.md", "m/a.md#一覧", "m/a.md#比べ (compare)"]);
   });
 });
 
 describe("drawsNotes", () => {
-  it("draws the notes of the drawings of the groups but a part's, and of the class diagrams of models/ no cell holds", () => {
+  it("draws the notes of the drawings of the groups but a part's, and of the class diagrams of models/, held or not", () => {
     // GIVEN
     const page: SitePage = {
       path: "/m",
@@ -90,7 +90,7 @@ describe("drawsNotes", () => {
       "m/a.md#1",
       "m/b.md",
     ];
-    expect(ids.map(draws)).toEqual([true, true, true, true, false, false, false, false, false]);
+    expect(ids.map(draws)).toEqual([true, true, true, true, true, false, false, false, false]);
   });
 
   it("draws the notes of a section the relation's parts show under a heading of its own, but not of their drawings", () => {
@@ -124,7 +124,6 @@ describe("notesErrors", () => {
     // THEN
     expect(result).toEqual([
       "p notes: p/z.md is not drawn",
-      "p notes: m/s.md is drawn in a cell of a section laid side by side, which does not draw its notes",
       "p notes: p/r.md#エラー is drawn as a classDiagram by the parts of the relation's texts, which draw no notes below a drawing",
       "p notes: p is drawn as a view with no notes below it",
       "p notes: p/x.md#1 is drawn as a table with no notes below it",
@@ -217,5 +216,32 @@ describe("pageNotes", () => {
       "m/s.md": [note("補足")],
       r: [note("既定は")],
     });
+  });
+});
+
+describe("cellNotes", () => {
+  it("gives the notes below the drawings of the groups and of the main flow and below the class diagrams by their ids", () => {
+    // GIVEN
+    const page: SitePage = {
+      path: "/m",
+      viewId: "m",
+      title: "M",
+      flows: [{ ...group, notes: { "m/s.md": [note("補足")] } }],
+      mainFlow: { heading: "", restHeading: "", group: { flows: [], notes: { "m/main.md": [note("流れの補足")] } } },
+      classes: [
+        { id: "m/c.md", title: "", source: "", after: "m", classes: [], notes: [note("クラスの補足")] },
+        { id: "m/d.md", title: "", source: "", after: "m", classes: [] },
+      ],
+    };
+
+    // WHEN
+    const result = cellNotes(page);
+
+    // THEN
+    expect([...result]).toEqual([
+      ["m/main.md", [note("流れの補足")]],
+      ["m/s.md", [note("補足")]],
+      ["m/c.md", [note("クラスの補足")]],
+    ]);
   });
 });

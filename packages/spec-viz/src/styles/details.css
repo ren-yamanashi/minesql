@@ -54,6 +54,16 @@
   padding-left: 1.25rem;
 }
 
+/* Items nested in the item before a table, written after the table: indented and marked as the items nested in it. */
+.compare-items.compare-nested {
+  padding-left: 2.5rem;
+  list-style-type: circle;
+}
+
+.compare-nested ul {
+  list-style-type: square;
+}
+
 .compare-table th,
 .compare-table td,
 .matrix-table th,

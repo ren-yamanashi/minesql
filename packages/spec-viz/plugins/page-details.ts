@@ -43,7 +43,7 @@ export function takenNotes(
   return found;
 }
 
-/** The ids of the drawings of the flow groups, those of the specification and of models/. */
+/** The ids of the drawings of the flow groups, those of the specification and of models/ and the page's byte tables. */
 function flowDrawingIds(groups: PageFlowGroup[]): string[] {
   return groups.flatMap((group) => [
     ...group.flows.map((flow) => flow.id),
@@ -51,8 +51,8 @@ function flowDrawingIds(groups: PageFlowGroup[]): string[] {
     ...(group.states ?? []).map((state) => state.id),
     ...(group.choices ?? []).map((table) => table.id),
     ...(group.intervals ?? []).map((interval) => interval.id),
-    ...[group.links, group.ranges, group.timelines, group.trees, group.scenarios, group.bands].flatMap((drawn) =>
-      (drawn ?? []).map((drawing) => drawing.id),
+    ...[group.links, group.ranges, group.timelines, group.trees, group.scenarios, group.bands, group.byteBands].flatMap(
+      (drawn) => (drawn ?? []).map((drawing) => drawing.id),
     ),
   ]);
 }

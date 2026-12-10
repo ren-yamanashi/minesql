@@ -186,6 +186,27 @@ describe("detailDrawings", () => {
       [{ left: [{ kind: "drawing", id: "m/t.md" }], right: [{ kind: "items", items: [{ text: "c", children: [] }] }] }],
     ]);
   });
+
+  it("lets a cell of a section laid side by side hold a byte table of the page drawn as a band", () => {
+    // GIVEN
+    const band = { id: "m/a.md#1", at: 0, table: { id: "m/a.md#1", title: "", fields: [] }, own: true as const };
+    const own = {
+      compare: {
+        "m/a.md#要素": {
+          columns: ["MySQL での仕様", "MineSQL 特有の仕様"] as [string, string],
+          rows: [{ left: [{ drawing: "m/a.md#1" }], right: [] }],
+        },
+      },
+    };
+
+    // WHEN
+    const result = detailDrawings({ ...sources(own), flows: [{ flows: [], byteBands: [band] }] });
+
+    // THEN
+    expect(result.details.compares?.map((compare) => compare.rows)).toEqual([
+      [{ left: [{ kind: "drawing", id: "m/a.md#1" }], right: [] }],
+    ]);
+  });
 });
 
 describe("takenNotes", () => {

@@ -1,5 +1,5 @@
 import { type ReactNode, useContext } from "react";
-import type { PageFlowGroup } from "../../site/flows.ts";
+import type { PageFlowGroup, PageNote } from "../../site/flows.ts";
 import type { LayoutTable } from "../../site/layouts.ts";
 import { BandFigure } from "../band/band-figure.tsx";
 import { ChoiceTable } from "../choice/choice-table.tsx";
@@ -101,10 +101,14 @@ export function pageDrawings(groups: PageFlowGroup[], tables: LayoutTable[]): Ma
   return new Map(groups.flatMap((group) => drawingNodes(group, tables)).map((drawing) => [drawing.id, drawing.node]));
 }
 
-/** The page's drawings a cell of a section laid side by side holds (`held`), and all of the page's drawings by id. */
+/**
+ * The page's drawings a cell of a section laid side by side holds (`held`), all of the page's drawings by id, and the
+ * notes below them by id.
+ */
 export interface HeldDrawings {
   held: Set<string>;
   drawings: Map<string, ReactNode>;
+  notes: Map<string, PageNote[]>;
 }
 
 /**
@@ -115,14 +119,14 @@ export interface HeldDrawings {
 export function groupDrawings(
   group: PageFlowGroup,
   tables: LayoutTable[],
-  { held, drawings }: HeldDrawings,
+  { held, drawings, notes }: HeldDrawings,
 ): { id: string; node: ReactNode }[] {
   return [
     ...drawingNodes(group, tables).filter((drawing) => !held.has(drawing.id)),
     ...(group.compares ?? []).map((compare) => ({
       id: compare.id,
       at: compare.at,
-      node: <Compare compare={compare} drawings={drawings} />,
+      node: <Compare compare={compare} drawings={drawings} notes={notes} />,
     })),
   ].sort((a, b) => a.at - b.at);
 }

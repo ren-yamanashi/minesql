@@ -143,13 +143,16 @@ export async function modulePageParts(
     const title = views.flatMap((view) => view.include).find((entry) => entry.fqn === fqn)?.title;
     return (title ?? model.elements.find((element) => element.fqn === fqn)?.title)?.replaceAll("\n", "");
   };
+  const offset = (document: string) => documents.find((one) => one.document === document)?.offset ?? 0;
+  const placed = layoutBands(layouts, (table) => offset(documentOf(table)) + index.tableLine(table));
   const { details, chooser } = detailDrawings({
     texts,
     models: own,
     spec,
     documents,
     drawsFrom: (section) => sectionIds.includes(section),
-    flows: withDrawings(flows, { ...drawings, trees, bands }, {}),
+    // A cell of a section laid side by side may hold a byte table of the page drawn as a band too.
+    flows: withDrawings(flows, { ...drawings, trees, bands }, {}, { byteBands: placed }),
     notes: shownNotes,
     taken,
     views,
@@ -159,8 +162,6 @@ export async function modulePageParts(
   });
   const elements = new Set(model.elements.map((one) => one.fqn));
   const noted = withClassNotes(pageClassDiagrams(own, classes, module, views, spec, id, elements), shownNotes);
-  const offset = (document: string) => documents.find((one) => one.document === document)?.offset ?? 0;
-  const placed = layoutBands(layouts, (table) => offset(documentOf(table)) + index.tableLine(table));
   const banded = placed.length > 0 ? { ...details, byteBands: [...(details.byteBands ?? []), ...placed] } : details;
   const named = { ...drawings, trees, bands, joins: joined.joins, syntax };
   const above = [...noted.classes.map((one) => one.id), ...(scope.relationClasses ?? [])];
