@@ -79,7 +79,6 @@ notes:
   parser/select-ast.md:
     - クエリブロックは 1 つの SELECT に対応する単位で
     - プリペアが同じノードに
-    - ノードの種類と持つものは
     - 下の表の「持つもの」は
   parser/expression-rewrites.md:
     - ノードを作らない構文
@@ -113,6 +112,8 @@ coverage:
       # The notes of the order the nodes are built in, on the page of the syntax parser, show how a parent is made.
       read:
         - 構文解析器は、文法規則が当てはまるたびに
+      support:
+        - ノードの種類と持つものは
     005_parser/sql_parser.md#式のノード:
       drawn:
         - 005_parser/sql_parser.md#式のノード

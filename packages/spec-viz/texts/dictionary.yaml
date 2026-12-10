@@ -177,7 +177,8 @@ coverage:
       models:
         - dictionary/root-pages.md
       # The flowchart shows the two branches and the last step; the band on the page of the root pages the pages of MySQL
-      # and of MineSQL, with the rules below it.
+      # and of MineSQL, with the rules below it; the notes of the table of the keys on the page of the dictionary tables
+      # the file, the ids and how a later startup opens the tables.
       read:
         - 決まった位置の規則 (MySQL の仕様)
         - ディクショナリテーブルのテーブルスペースのファイル名は

@@ -209,3 +209,5 @@
 - X Protocol 経由の複数のステートメント: X Plugin はクライアントの capability `CLIENT_MULTI_QUERIES` を持たないので、X Protocol 経由では MySQL でも `;` の後ろの続きは構文エラーになる (出どころ: docs/specification/005_parser/reference/sql_parser_spec.md:288)
 - `USE` の後の `CURRENT_SCHEMA` の Notice: MySQL の X Plugin は送らない (`plugin/x/src` に送る箇所がない) (出どころ: docs/specification/005_parser/reference/sql_parser_spec.md:862)
 - 構文エラーの位置の起点: MySQL は、Bison が生成したパーサーがエラー報告関数 (`my_sql_parser_error`) に渡す先読みトークンの位置を `near` の起点にする (出どころ: docs/specification/005_parser/reference/sql_parser_spec.md:977)
+- AST のノードの種類と持つもの: MySQL の AST のノード (式のノード、クエリブロック、テーブル参照) に合わせる (出どころ: docs/specification/005_parser/sql_parser.md:55)
+- 名前の妥当性の検査: MySQL でも構文解析の後 (コンテキスト化と DDL の処理) で検査している (出どころ: docs/specification/005_parser/reference/sql_parser_spec.md:120)
