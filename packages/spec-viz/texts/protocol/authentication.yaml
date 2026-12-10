@@ -7,9 +7,6 @@ notes:
     - フィールドは `mech_name` (必須)
     - プロトコルとしての既定のメカニズムはなく
     - "`mech_name` は `.proto` ファイル上は"
-    - MySQL 8.4 の X Plugin が登録するメカニズムは
-    - "`authentication.mechanisms` capability の一覧も"
-    - "例: `MYSQL41` はチャレンジレスポンス方式"
     - 認証データはどのメッセージでも
 coverage:
   sections:
@@ -32,6 +29,12 @@ coverage:
         - メカニズムによっては `AuthenticateContinue` の往復で
         - 成功なら `AuthenticateOk`
         - "`AuthenticateContinue` は、サーバーとクライアントの両方が"
+        # The page of the authentication handler shows the mechanisms and the connections each can be used on (its
+        # matrix, the note below it and its columns side by side), and the main flow of authentication on the page of
+        # the connection handler the salt a challenge-response mechanism sends.
+        - MySQL 8.4 の X Plugin が登録するメカニズムは
+        - "`authentication.mechanisms` capability の一覧も"
+        - "例: `MYSQL41` はチャレンジレスポンス方式"
       later:
         - "参照:"
         - mysqlx_session.proto
