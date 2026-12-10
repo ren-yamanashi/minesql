@@ -125,12 +125,16 @@ export function classReadItems(texts: ClassTexts, spec: SpecSections): (string |
   return texts.read.map((words) => itemStartingWith(items, words));
 }
 
-/** How the element is drawn in the first of the page's views that includes it; undefined when none does. */
+/**
+ * How the element is drawn in the first of the page's views that includes it, but in the module's color when that view
+ * draws the inside of the element (`of`); undefined when no view includes it.
+ */
 export function tone(fqn: string | undefined, views: C4View[]): ClassTone | undefined {
   for (const view of views) {
     const entry = view.include.find((included) => included.fqn === fqn);
     if (!entry || fqn === undefined) continue;
     if (entry.faded) return { kind: "faded", color: entry.faded };
+    if (view.of === fqn) return { kind: "accent" };
     const fqns = view.include.map((included) => included.fqn);
     if (!fqns.some((other) => other.startsWith(`${fqn}.`))) return { kind: "accent" };
     return { kind: "layer", depth: fqns.filter((other) => fqn.startsWith(`${other}.`)).length + 1 };
