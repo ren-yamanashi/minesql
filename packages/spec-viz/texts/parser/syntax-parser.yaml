@@ -545,3 +545,10 @@ coverage:
         - "参照: @4"
         - ER_EMPTY_QUERY
         - sql_statement での判定
+      # The documents the items point to, which the reader cannot open from the page: one the site does not show, and
+      # one named by its file.
+      reword:
+        期待していたトークンの列挙:
+          - (ideology.md)
+        構文エラーの深刻度は:
+          - (sql_parser.md のエラー)
