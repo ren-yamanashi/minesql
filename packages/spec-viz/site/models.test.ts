@@ -362,4 +362,48 @@ describe("diagramNotes", () => {
       ].join("\n"),
     );
   });
+
+  it("takes the items of the sections of a model's unshownFrom, given apart from the specification", () => {
+    // GIVEN
+    const unshown: SpecSections = new Map([
+      ["m/reference/r.md", coverageSections("## 埋め込み\n\n- NULL は埋め込めない", "m/reference/r.md")],
+    ]);
+    const tree: ModelDiagram = {
+      ...model,
+      id: "m/t.md",
+      kind: "tree",
+      from: ["m/a.md#流れ"],
+      unshownFrom: ["m/reference/r.md#埋め込み"],
+    };
+
+    // WHEN
+    const result = diagramNotes({ "m/t.md": ["NULL は", "待ち時間"] }, [tree], spec, "m", {}, {}, unshown);
+
+    // THEN
+    expect(result).toEqual({
+      "m/t.md": [
+        { text: "NULL は埋め込めない", children: [] },
+        { text: "待ち時間の上限は小さい方", children: [] },
+      ],
+    });
+  });
+
+  it("throws when notesFrom names a section of the sections given apart from the specification", () => {
+    // GIVEN
+    const unshown: SpecSections = new Map([
+      ["m/reference/r.md", coverageSections("## 埋め込み\n\n- NULL は埋め込めない", "m/reference/r.md")],
+    ]);
+    const notesFrom = { "m/a.md#流れ": ["m/reference/r.md#埋め込み"] };
+
+    // WHEN
+    const result = () => diagramNotes({ "m/a.md#流れ": ["NULL は"] }, [], spec, "m", {}, notesFrom, unshown);
+
+    // THEN
+    expect(result).toThrow(
+      [
+        "m notesFrom m/a.md#流れ: m/reference/r.md#埋め込み is not a section of the specification",
+        "m notes m/a.md#流れ: no one item starts with NULL は",
+      ].join("\n"),
+    );
+  });
 });

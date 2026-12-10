@@ -10,6 +10,7 @@ notes:
   dispatcher/request-kinds.md:
     - "`Expect.Open` / `Expect.Close` の処理:"
   dispatcher/stmt-execute-fields.md:
+    - MineSQL のパーサーは NULL のリテラルを持たないので
     - 管理コマンドは、クライアントが
     - 接続の一覧 (`list_clients`)
 compare:

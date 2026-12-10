@@ -22,20 +22,23 @@ export function borrowedSources(texts: PageTexts | undefined): Record<string, st
 
 /**
  * The texts of the notes the pages write below the drawings they take (`taken`, see takenSources), keyed by each
- * section such a drawing is drawn from. The notes are read as the page that takes the drawing reads them.
+ * section such a drawing is drawn from. The notes are read as the page that takes the drawing reads them (`unshown`:
+ * the sections of the models' `unshownFrom`, see diagramNotes).
  */
 export function takenNotes(
   taken: Map<string, Record<string, string[]>>,
   texts: Record<string, PageTexts>,
   models: ModelDiagram[],
   spec: SpecSections,
+  unshown: SpecSections = new Map(),
 ): Record<string, string[]> {
   const found: Record<string, string[]> = {};
   for (const [page, sources] of taken) {
     const keyed = <T>(all: Record<string, T> | undefined) =>
       Object.fromEntries(Object.entries(all ?? {}).filter(([id]) => sources[id] !== undefined));
     const own = texts[page];
-    const notes = diagramNotes(keyed(own?.notes), models, spec, page, borrowedSources(own), keyed(own?.notesFrom));
+    const notesFrom = keyed(own?.notesFrom);
+    const notes = diagramNotes(keyed(own?.notes), models, spec, page, borrowedSources(own), notesFrom, unshown);
     for (const [id, shown] of Object.entries(notes)) {
       for (const section of sources[id] ?? []) found[section] = [...(found[section] ?? []), ...noteTexts(shown)];
     }

@@ -177,7 +177,8 @@ function viewAfter(model: ModelDiagram, module: ModuleSpec, views: C4View[]): st
 /**
  * The items, paragraphs and `####` headings shown below each diagram the texts' `notes` name, keyed by the diagram's id:
  * those of the sections it is drawn from (`sources`, a model's `from`, or the section a diagram of the specification is
- * in, with the other sections of any document `notesFrom` names) that start with the words, each nested item below the
+ * in, with the other sections of any document `notesFrom` names, and the sections of a model's `unshownFrom`, found in
+ * `unshown`, see unshownSections) that start with the words, each nested item below the
  * nearest of them the specification nests it in (see noteTree). Throws when a diagram is drawn from no section, words name no
  * one item, or `notesFrom` names a diagram without notes or a section the specification does not have.
  * Whether the page draws the diagram is checked with its coverage (see page-coverage.ts).
@@ -189,6 +190,7 @@ export function diagramNotes(
   where: string,
   sources: Record<string, string[]> = {},
   notesFrom: Record<string, string[]> = {},
+  unshown: SpecSections = new Map(),
 ): Record<string, PageNote[]> {
   const errors = Object.keys(notesFrom)
     .filter((id) => !notes?.[id])
@@ -204,8 +206,9 @@ export function diagramNotes(
         .filter((other) => !findSection(spec, other))
         .map((other) => `${where} notesFrom ${id}: ${other} is not a section of the specification`),
     );
-    const written = [...from.slice(0, own ? undefined : 1), ...others].map((id) => {
-      const section = findSection(spec, id);
+    const unread = model?.unshownFrom ?? [];
+    const written = [...from.slice(0, own ? undefined : 1), ...unread, ...others].map((id) => {
+      const section = findSection(unread.includes(id) ? unshown : spec, id);
       if (!section) return [];
       return sectionParts(section).filter(
         (part) => part.kind === "item" || part.kind === "paragraph" || part.kind === "heading",

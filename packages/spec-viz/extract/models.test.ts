@@ -302,6 +302,32 @@ describe("parseModel", () => {
       parseModel(`${front("replaces: [m/a.md#流れ]")}${fence("sequenceDiagram\n  A->>B: x")}`, "c/x.md"),
     ).toThrow("models/c/x.md: replaces is not the id of a diagram");
   });
+
+  it("reads the sections of from in documents the site does not show as unshownFrom, out of from", () => {
+    // GIVEN: input(string)
+    const unshown = "003_dispatcher/reference/command_dispatcher_spec.md#Expect ブロック";
+    const front = ["---", "from:", "  - m/a.md#流れ", `  - ${unshown}`, "  - m/a.md#規則", "---", ""].join("\n");
+
+    // WHEN
+    const drawn = parseModel(`${front}${fence("sequenceDiagram\n  A->>B: x")}`, "c/x.md");
+    const played = parseModel(`${front}${["```json", '{ "draw": "stack" }', "```"].join("\n")}`, "c/y.md");
+
+    // THEN
+    expect([drawn.from, drawn.unshownFrom]).toEqual([["m/a.md#流れ", "m/a.md#規則"], [unshown]]);
+    expect([played.from, played.unshownFrom]).toEqual([["m/a.md#流れ", "m/a.md#規則"], [unshown]]);
+  });
+
+  it("throws when the first section of from is of a document the site does not show", () => {
+    // GIVEN: input(string)
+    const unshown = "003_dispatcher/reference/command_dispatcher_spec.md#Expect ブロック";
+    const front = ["---", "from:", `  - ${unshown}`, "  - m/a.md#流れ", "---", ""].join("\n");
+
+    // WHEN
+    // THEN
+    expect(() => parseModel(`${front}${fence("sequenceDiagram\n  A->>B: x")}`, "c/x.md")).toThrow(
+      `models/c/x.md: the first section of from, ${unshown}, is of a document the site does not show`,
+    );
+  });
 });
 
 describe("readModels", () => {

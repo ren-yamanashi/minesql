@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { List, RootContent } from "mdast";
 import { oneStarting } from "./first-words.ts";
 import { itemText, parseMarkdown } from "./markdown.ts";
+import type { ModelDiagram } from "./models.ts";
 import { documentSections } from "./spec-sections.ts";
 
 /** A section the site has to show: a `##` or `###` heading of a document with the text under it. */
@@ -129,6 +130,30 @@ export const unshownDocuments: ReadonlySet<string> = new Set([
   "011_storage/010_recovery/reference/recovery_spec.md",
   "errors/reference/errors_spec.md",
 ]);
+
+/**
+ * The sections of the documents the site does not show that the models name in `unshownFrom` (see ModelDiagram), by
+ * the document, and why a model cannot name one: the document has no section of the heading with a text of its own.
+ */
+export function unshownSections(
+  specRoot: string,
+  models: Pick<ModelDiagram, "id" | "unshownFrom">[],
+): { sections: SpecSections; errors: string[] } {
+  const ids = models.flatMap((model) => model.unshownFrom ?? []);
+  const documents = [...new Set(ids.map((id) => id.split("#")[0] ?? ""))];
+  const sections: SpecSections = new Map(
+    documents
+      .filter((document) => existsSync(join(specRoot, document)))
+      .map((document) => [document, coverageSections(readFileSync(join(specRoot, document), "utf8"), document)]),
+  );
+  const found = (id: string) => sections.get(id.split("#")[0] ?? "")?.sections.some((section) => section.id === id);
+  const errors = models.flatMap((model) =>
+    (model.unshownFrom ?? [])
+      .filter((id) => !found(id))
+      .map((id) => `models/${model.id}: ${id} is not a section of the specification with a text of its own`),
+  );
+  return { sections, errors };
+}
 
 /**
  * The Markdown documents under the specification's root that the site shows, relative to the root, in the order of

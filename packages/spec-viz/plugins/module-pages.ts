@@ -85,8 +85,8 @@ export interface ModulePageParts {
  * drawings its texts name and the byte tables it draws among them (`layouts`, see layoutBands), in the order its texts
  * say (see drawing-order.ts), its class diagrams, and the elements of its diagram the reader chooses (see
  * page-details.ts; `borrow` finds a byte table of another page, `taken` gives the notes below the drawings other pages
- * take, see takenNotes). Warns of the diagrams of the specification mermaid
- * cannot read (not drawn); throws when the texts do not match.
+ * take, see takenNotes; `unshown` has the sections of the models' `unshownFrom`, see diagramNotes). Warns of the
+ * diagrams of the specification mermaid cannot read (not drawn); throws when the texts do not match.
  */
 export async function modulePageParts(
   specRoot: string,
@@ -99,6 +99,7 @@ export async function modulePageParts(
   index: SectionIndex = sectionIndex(specRoot),
   layouts: LayoutGroup[] = [],
   taken: Record<string, string[]> = {},
+  unshown: SpecSections = new Map(),
 ): Promise<ModulePageParts> {
   const { id, module, shows, draws, children, held } = scope;
   const own = models.filter((candidate) => scope.drawsModel(modelPlace(candidate, index)) && !held?.has(candidate.id));
@@ -143,7 +144,7 @@ export async function modulePageParts(
   if (joined.errors.length > 0) throw new Error(`the joins do not match the page:\n${joined.errors.join("\n")}`);
   const more = moreDiagramSections(module);
   const sources = { ...borrowedSources(texts), ...more };
-  const allNotes = diagramNotes(notes, own, spec, id, sources, texts?.notesFrom);
+  const allNotes = diagramNotes(notes, own, spec, id, sources, texts?.notesFrom, unshown);
   const moreNotes = Object.fromEntries(Object.entries(allNotes).filter(([key]) => key in more));
   const shownNotes = Object.fromEntries(Object.entries(allNotes).filter(([key]) => !(key in more)));
   const elementTitle = (fqn: string) => {
