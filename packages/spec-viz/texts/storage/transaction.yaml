@@ -115,6 +115,13 @@ notes:
     - ロック待ちのタイムアウトでは、既定では
     - 全体を戻すかはサーバーの設定ファイルの値で持つ
     - 全体のロールバックとステートメントのロールバックを、undo ログレコードの番号の下限だけで区別する
+# The table of starting and switching and the steps of the switch, before the rules of the two sections beside each other.
+order:
+  011_storage/008_transaction/transaction.md#開始と読み取り専用:
+    - storage/transaction/start-and-switch.md
+    - storage/transaction/switch-steps.md
+    - 011_storage/008_transaction/transaction.md#開始と読み取り専用 compare
+    - 011_storage/008_transaction/transaction.md#読み書きへの切り替えとトランザクション ID compare
 coverage:
   finished:
     - 011_storage/008_transaction/transaction.md

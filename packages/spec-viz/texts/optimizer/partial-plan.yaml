@@ -33,6 +33,14 @@ compare:
         right:
           - item: 探索の深さはサーバーの設定ファイルの値で持つ
           - item: 打ち切りの経験則を使うかは
+# The search of the join order, which grows a partial plan one table at a time, before how a partial plan is extended.
+order:
+  009_optimizer/optimizer.md#部分計画:
+    - 009_optimizer/optimizer.md#結合順序の探索
+    - optimizer/join-extension.md
+    - optimizer/branch-extension.md
+    - optimizer/search-depth.md
+    - 009_optimizer/optimizer.md#部分計画 compare
 coverage:
   sections:
     009_optimizer/optimizer.md#部分計画:

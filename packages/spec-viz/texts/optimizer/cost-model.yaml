@@ -138,8 +138,9 @@ compare:
         right:
           - item: コストの定数は固定値で
           - item: 一時テーブルの定数は
-# The constants, the formulas in the order of their headings with the steps of the filter under its heading, and the
-# rules no drawing shows after them.
+# The constants, the formulas in the order of their headings with the steps of the filter under its heading, how the
+# filter of an equality is chosen and the rows a scan keeps when the filter is off, and the rules no drawing shows after
+# them.
 order:
   009_optimizer/optimizer.md#コストモデル:
     - optimizer/cost-constants.md
@@ -157,6 +158,8 @@ order:
     - optimizer/predicate-filter.md
     - optimizer/filter-stages.md
     - optimizer/filter-order.md
+    - optimizer/equality-filter.md
+    - optimizer/fanout-off.md
     - 009_optimizer/optimizer.md#コストモデル compare
 coverage:
   sections:
