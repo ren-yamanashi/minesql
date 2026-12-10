@@ -22,6 +22,16 @@ flows:
   005_parser/sql_parser.md#処理の流れ: ""
   005_parser/sql_parser.md#MySQL のパーサーの処理の流れ: MySQL のパーサーの処理の流れ
   parser/errors.md: エラーを返す段階
+# The modules the SQL command goes to after the parser, drawn faded as the parser's partners.
+flowOutside:
+  005_parser/sql_parser.md#処理の流れ:
+    PR: prepare
+    O: optimizer
+    X: executor
+  005_parser/sql_parser.md#MySQL のパーサーの処理の流れ:
+    PR: prepare
+    O: optimizer
+    X: executor
 notes:
   # What the parser keeps to, below the main flow (notesFrom).
   005_parser/sql_parser.md#処理の流れ:

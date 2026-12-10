@@ -105,12 +105,21 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   ````
 
 - The front matter may also have `states`, the names of the states of a state diagram whose sections give them none, and `at`, the first words of the part of the first section the diagram is placed at (the section's heading when not given).
-- The front matter of a flowchart (not a tree) may have `outside`: the boxes and the frames (subgraphs) of another module, keyed by their ids, each with that module's slug. The page draws each of them faded in that module's color made pale, as a module's page draws an element outside the module, and a frame with the boxes and the frames inside it. The build fails when `outside` is not of such a flowchart, an id is no box or frame of the flowchart or is inside a frame `outside` names, or a slug is no module's or is the slug of the module of the model.
+- The front matter of a flowchart (not a tree) may have `outside`: the boxes and the frames (subgraphs) the page draws faded, as a module's page draws an element outside the module, keyed by their ids, each with whose it is. A frame is drawn faded with the boxes and the frames inside it. The value is one of these:
+  - the slug of another module than the page's: drawn in that module's color made pale
+  - `external`, for one of no module (a client, the server): drawn in the neutral color made pale, as the diagrams of the parts draw an external element
+  - on the page of a part of the storage engine (or a page below it), another part, named as `<module>/<part>` by its directory without its number (`storage/btree`): drawn in the storage engine's color made pale, as the diagram of the part's inside draws another part
+- The build fails when `outside` is not of such a flowchart, an id is no box or frame of the flowchart or is inside a frame `outside` names, or a value is none of these: the slug of the page's module, the page's part, and a part on a page of no part (the storage engine's page, whose parts are its own) are not.
 
   ```yaml
   # models/parser/command-kinds.md: the frame of the internal session, with its boxes プリペアする and 実行する
   outside:
     session: session
+  # models/storage/boundary/statistics.md: the trigger of the statistics, the B+Tree, and the optimizer
+  outside:
+    AN: external
+    IX: storage/btree
+    O: optimizer
   ```
 
 - In place of the mermaid block, the file may have one table: a byte table (`欄`, `大きさ`, `意味`) is drawn as a band titled by `bands` in `texts/`, and any other table as a matrix as `matrices` in `texts/` says.
@@ -162,6 +171,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 
 - The build fails when `additions` is in the texts of a page that is not a module's with a diagram of the parts, a section of `from` is not in the specification, an added element has the id of a box of the diagram, or an end of a relation is neither a box of the diagram nor an added element.
 - A module's page draws faded, in its own color made pale and with a smaller title, each element of its diagrams outside the module: what the module exchanges with. An element is outside the module unless the element of the module it is in is the page's module, so that the element of another module the module holds (the SQL parser, which the overview puts in the internal session) is outside it, as an element the module does not hold is. `outside` in the module's texts names, by their fqns, the elements and the frames its diagrams draw faded too, though the model puts them in the module: a part the 構成要素 section says is another module's in words the model does not read, or the frame of a part another module lists. A faded box opens what it opens when it is not faded.
+- `flowOutside` in a page's texts names the boxes and the frames a flowchart of the specification the page draws draws faded, keyed by the flowchart's id, each by its id with the values `outside` of a flowchart of `models/` has (above). The build fails when it names a flowchart the page does not draw, or a box or a frame `outside` could not name.
 
   ```yaml
   # texts/session.yaml: the SQL command, which the list of 構成要素 calls the output of the SQL parser
@@ -170,6 +180,12 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
   # texts/dispatcher.yaml: the session around the parts, which the connection handler lists as its own part
   outside:
     - server.dispatcher.s
+  # texts/parser.yaml: the modules the SQL command goes to after the parser
+  flowOutside:
+    005_parser/sql_parser.md#処理の流れ:
+      PR: prepare
+      O: optimizer
+      X: executor
   ```
 
 - The build fails when `outside` is in the texts of a page that draws no module's diagram, or names an element twice, the module's own element, an element outside the module already, or one none of the page's diagrams draws.

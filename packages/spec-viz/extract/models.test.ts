@@ -272,7 +272,7 @@ describe("parseModel", () => {
     ).toThrow(unboxed);
     expect(() => parseModel(`${front(outside)}${table}\n`, "c/x.md")).toThrow(unboxed);
     expect(() => parseModel(`${front(["outside: [E]"])}${fence("flowchart LR\n  D --> E")}`, "c/x.md")).toThrow(
-      "models/c/x.md: outside is not a mapping of boxes to modules",
+      "models/c/x.md: outside is not a mapping of boxes to whose they are",
     );
   });
 });

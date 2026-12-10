@@ -52,7 +52,7 @@ export interface ModelDiagram {
   states?: Record<string, string>;
   /** The first words of the part of the first section of `from` the diagram is placed at, in place of its heading. */
   at?: string;
-  /** The boxes and frames of a flowchart that are another module's, keyed by id, with its slug (see faded-boxes.ts). */
+  /** The boxes and frames of a flowchart drawn faded, keyed by id, with whose they are (see faded-boxes.ts). */
   outside?: Record<string, string>;
 }
 
@@ -97,7 +97,7 @@ export function parseModel(markdown: string, id: string): ModelDiagram {
   if (tags !== undefined && !tree) throw new Error(`models/${id}: tags are for a tree (drawing: tree)`);
   if (at !== undefined && (typeof at !== "string" || at === "")) throw new Error(`models/${id}: at is not words`);
   const named = stateNames(states, id);
-  const boxes = outsideModules(outside, id);
+  const boxes = outsideBoxes(outside, id);
   const body = match[2] ?? "";
   const nodes = parseMarkdown(body).children;
   const [block] = nodes;
@@ -159,11 +159,11 @@ function stateNames(value: unknown, id: string): Record<string, string> | undefi
   return value as Record<string, string>;
 }
 
-function outsideModules(value: unknown, id: string): Record<string, string> | undefined {
+function outsideBoxes(value: unknown, id: string): Record<string, string> | undefined {
   if (value === undefined) return undefined;
-  const slugs = typeof value === "object" && value !== null && !Array.isArray(value) ? Object.values(value) : [];
-  if (slugs.length === 0 || !slugs.every((slug) => typeof slug === "string" && slug !== "")) {
-    throw new Error(`models/${id}: outside is not a mapping of boxes to modules`);
+  const whose = typeof value === "object" && value !== null && !Array.isArray(value) ? Object.values(value) : [];
+  if (whose.length === 0 || !whose.every((one) => typeof one === "string" && one !== "")) {
+    throw new Error(`models/${id}: outside is not a mapping of boxes to whose they are`);
   }
   return value as Record<string, string>;
 }

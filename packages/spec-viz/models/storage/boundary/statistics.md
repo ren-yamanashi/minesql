@@ -3,6 +3,11 @@ from:
   - 011_storage/001_boundary/storage_boundary.md#統計
   - 011_storage/001_boundary/storage_boundary.md#担うこと
   - 011_storage/001_boundary/storage_boundary.md#統計と範囲の見積もりの分担
+outside:
+  AN: external
+  IX: storage/btree
+  BP: storage/buffer
+  O: optimizer
 ---
 
 ```mermaid

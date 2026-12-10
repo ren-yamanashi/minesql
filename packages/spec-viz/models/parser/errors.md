@@ -4,6 +4,9 @@ from:
   - 005_parser/sql_parser.md#担うこと
   - 005_parser/reference/sql_parser_spec.md#構文エラー
   - 005_parser/reference/sql_parser_spec.md#識別子
+outside:
+  prepare: prepare
+  optimizer: optimizer
 ---
 
 ```mermaid

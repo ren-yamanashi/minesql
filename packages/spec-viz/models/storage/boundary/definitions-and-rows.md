@@ -2,6 +2,10 @@
 from:
   - 011_storage/001_boundary/storage_boundary.md#定義と行の受け渡し
   - 011_storage/001_boundary/storage_boundary.md#サーバーとストレージエンジンの境界
+outside:
+  DD: dictionary
+  SW: external
+  SR: external
 ---
 
 ```mermaid
