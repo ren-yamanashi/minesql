@@ -15,13 +15,12 @@ coverage:
       models:
         - dispatcher/pipeline.md
         - dispatcher/streaming.md
-      # The sequence diagram of the requests on the page of the module shows the first item, with a note below it, and
-      # the sequence diagram of the result the others.
+      # The sequence diagram of the requests on the page of the module shows the first item, and the sequence diagram of
+      # the result the others.
       read:
         - 1 セッションでは
         - 続けて届いたリクエストは
         - よってレスポンスの順は
-        - パイプライン化で減るのは
         - 結果は溜め込まずに流す
         - カラム定義は全カラムが
         - 長いリザルトセットの送信中も

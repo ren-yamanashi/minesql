@@ -266,7 +266,6 @@ coverage:
         - どのテーブルスペースも先頭に
         - FSP ヘッダーと extent 記述子のページ、
         - 記述子ページとビットマップページは
-        - 2 枚目以降の記述子ページは
         - システムテーブルスペースはさらに
         - 変更バッファのヘッダーと B+Tree のルート
         - トランザクションシステムのページ
@@ -319,8 +318,8 @@ coverage:
         - storage/page/list.md
         - storage/page/list-fields.md
       # The items the flowcharts of the states, of fill and of the list, the bands and the byte table show, left out of
-      # the columns side by side. The page of byte layouts shows the band and the byte table, with the note below the
-      # band, and in a column the values of the states, the bitmap and where an extent descriptor is.
+      # the columns side by side. The page of byte layouts shows the band and the byte table, and in a column the values
+      # of the states, the bitmap and where an extent descriptor is.
       read:
         - extent 記述子は、所属する segment
         - 状態は、未初期化
@@ -343,7 +342,6 @@ coverage:
         - リストは、ページ内の位置で
         - 両端を指す base node は
         - ページ内の位置 (アドレス) は
-        - アドレスの「なし」は
         - base node は 16 バイトで
         - node は 12 バイトで
         - extent 記述子は 40 バイトで
@@ -408,8 +406,8 @@ coverage:
         - storage/page/page-header-sum.md
         - storage/page/page-types.md
       # The items the flowchart, the bands, the byte tables and the matrix of the page types show, left out of the
-      # columns side by side. The page of byte layouts shows the bands, the byte tables and the matrix, with the notes
-      # below the bands, and in a column how a page number says none.
+      # columns side by side. The page of byte layouts shows the bands, the byte tables and the matrix, and in a column
+      # how a page number says none.
       read:
         - チェックサム、ページ番号、前のページ番号
         - Page LSN (最後に変えた LSN)
@@ -421,8 +419,6 @@ coverage:
         - ページ番号の「なし」は
         - チェックサムは次の式で計算する
         - チェックサム = CRC-32C
-        - CRC-32C は、ビットを逆順にした
-        - チェックサム、フラッシュ LSN、テーブルスペース ID、トレーラーの欄は計算に入れない
         - ページ型は次のとおり
         - 割り当て済みで未使用、undo ログ、inode、segment header 用 @1
         - FSP ヘッダー、extent 記述子、トランザクションシステム、ロールバックセグメントの一覧 @1
@@ -574,14 +570,10 @@ coverage:
         - リーフを順に走査するときに
         - ファイルの大きさに上限がなく
         - ページの先頭にページ型を持つので
-    # The page of byte layouts shows the fixed pages below the drawing of links of the system tablespace, and the table
-    # of support tells the reason of the fewer kinds.
+    # The table of support tells the reason of the fewer kinds.
     011_storage/002_page/tablespace_page.md#MineSQL の設計の要点:
       models:
         - storage/page/system-pages.md
-      read:
-        - 持たない部品のページは置かず
-        - 後から部品を足すときは
       support:
         - 持たない部品 (一時テーブル
         - 残す欄の形式は

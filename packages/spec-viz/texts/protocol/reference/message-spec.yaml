@@ -12,24 +12,19 @@ coverage:
   finished:
     - 001_protocol/reference/message_spec.md
   sections:
-    # The note of the .proto files' notation is below the flowchart of the .proto files on the page of the frame.
     001_protocol/reference/message_spec.md#型定義ファイルの構成:
       drawn:
         - 001_protocol/reference/message_spec.md#型定義ファイルの構成
-      read:
-        - "`.proto` ファイルは proto2 の記法で"
       support:
         - 下 4 つ (crud / expr / prepare / cursor)
-    # The trees and their notes are on the page of the messages' fields.
+    # The trees are on the page of the messages' fields.
     001_protocol/reference/message_spec.md#汎用データ型 (Mysqlx.Datatypes):
       models:
         - protocol/reference/datatype-kinds.md
         - protocol/reference/datatype-values.md
       read:
-        - 汎用データ型の構造
         - "`Scalar` の種別は"
         - "`V_STRING` は collation 付きの文字列"
-        - 任意の値を受け取るフィールドは
         - "例: capability の値"
         - "`tls` や `client.interactive`"
         - "`authentication.mechanisms` は文字列のリスト"
@@ -57,7 +52,7 @@ coverage:
     001_protocol/reference/message_spec.md#実行ステータスの Notice:
       drawn:
         - 001_protocol/reference/message_spec.md#実行ステータスの Notice
-    # The tree and its notes are on the page of the messages' fields.
+    # The tree is on the page of the messages' fields.
     001_protocol/reference/message_spec.md#ColumnMetaData:
       models:
         - protocol/reference/column-metadata.md
@@ -68,8 +63,6 @@ coverage:
         - "`catalog` は MySQL に"
         - "`flags` は全型共通のビット"
         - 型別のビットは
-        - "`compact_metadata` が指定された場合は"
-        - MineSQL の値の型ごとに入れる値は
       support:
         - "`content_type` は `BYTES` 型の"
       later:
@@ -100,14 +93,12 @@ coverage:
         - "参照:"
         - mysqlx.proto の `Error`
         - 番号、SQLSTATE、メッセージの一覧は
-    # The table and the note of the values of param are on the page of the messages' fields, and the note of the default
-    # scope at the end of the rules of the exchange on the page of the protocol (notesFrom there); the site does not show
-    # the links to the MySQL source, the item that points to the rules of the exchange, and the item of ServerHello.
+    # The table of the values of param is on the page of the messages' fields, and the note of the default scope at the
+    # end of the rules of the exchange on the page of the protocol (notesFrom there); the site does not show the links
+    # to the MySQL source, the item that points to the rules of the exchange, and the item of ServerHello.
     001_protocol/reference/message_spec.md#Notice:
       drawn:
         - 001_protocol/reference/message_spec.md#Notice
-      read:
-        - "`SessionStateChanged.param` の主な値"
       later:
         - "参照:"
         - mysqlx_notice.proto
@@ -124,13 +115,11 @@ coverage:
         - mysqlx_expect.proto
     001_protocol/reference/message_spec.md#MineSQL で実装しない機能:
       support: true
-    # The flowchart, the tables and their notes are on the page of the frame.
+    # The flowchart and the tables are on the page of the frame.
     001_protocol/reference/message_spec.md#メッセージ種別の一覧:
       models:
         - protocol/reference/message-type-ids.md
       read:
-        - "`ClientMessages` / `ServerMessages` は"
-        - クライアントとサーバーは同じ `.proto` ファイルから
         - 通信路を流れるのは
         - この対応は `.proto` ファイルで 2 段階に
         - mysqlx.proto の enum が

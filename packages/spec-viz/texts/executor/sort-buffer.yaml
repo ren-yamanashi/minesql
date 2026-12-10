@@ -67,13 +67,12 @@ coverage:
         - executor/merge.md
         - executor/sort-key.md
       # How ORDER BY is met is drawn on the page of the plan, and the band and the table of the sort key on the page of
-      # its layout, with the notes below them.
+      # its layout.
       read:
         - オプティマイザがインデックスの順で ORDER BY を
         - "`DESC` の項目は、インデックスの逆順"
         - それ以外では、ソートのイテレータが
         - LIMIT があれば、filesort は
-        - LIMIT のイテレータは
         - filesort の手順
         - 優先度キューを使うかを決める
         - 子の行を 1 行ずつ読み、ソートキーと
@@ -99,16 +98,3 @@ coverage:
         - 6 ≤ 15 なので
         - ソートキーの作り方
         - 整数の例
-        - 浮動小数点の -0.0
-        - 文字列の重みは utf8mb4
-        - 大文字と小文字
-        - "`VARBINARY` の値"
-        - binary も NO PAD
-        - 重みの長さの上限は最大のバイト数
-        - utf8mb4_0900_ai_ci の文字列のソートキーの長さの上限は
-        - 1 文字が最大 8 個の重みに
-        - "例: `VARCHAR(10)`"
-        - "`DESC` の項目は、キーのバイト"
-        - 組どうしは
-        - 文字列の項目は、短い方
-        - 整数と浮動小数点の項目は

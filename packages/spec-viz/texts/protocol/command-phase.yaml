@@ -118,7 +118,7 @@ coverage:
         - 001_protocol/communication_flow.md#SQL 実行の流れ
       models:
         - protocol/sql-response.md
-    # The table of flags with its notes and the band of flags are on the page of the messages' fields.
+    # The table of flags and the band of flags are on the page of the messages' fields.
     001_protocol/communication_flow.md#カラム定義の値:
       drawn:
         - 001_protocol/communication_flow.md#カラム定義の値
@@ -127,27 +127,12 @@ coverage:
         - protocol/flags.md
       read:
         - flags
-        - "`flags` は、カラムの定義から"
-        - 式には `NOT_NULL`
-        - 式が NULL を返しえないときに
-        - 立てるビットが 1 つもなければ
-        - 型ごとのビット (0x0001)
-        - "`UINT` の zerofill"
-    # The section is shown by its table and the band of its example with their notes, on the page of the messages'
-    # fields.
+    # The section is shown by its table and the band of its example, on the page of the messages' fields.
     001_protocol/communication_flow.md#行データの値:
       drawn:
         - 001_protocol/communication_flow.md#行データの値
       models:
         - protocol/row-example.md
-      read:
-        - "`Row` は、カラムごとの"
-        - 各値の詰め方は
-        - SQL の NULL は
-        - "`BYTES` の末尾の"
-        - "例: `SELECT 1 AS id"
-        - "`0a 01 02`:"
-        - "`0a 06 41 6c 69 63 65 00`:"
     001_protocol/communication_flow.md#実行ステータスの Notice の値:
       drawn:
         - 001_protocol/communication_flow.md#実行ステータスの Notice の値

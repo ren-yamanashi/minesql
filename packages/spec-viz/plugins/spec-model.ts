@@ -32,7 +32,7 @@ import { withStages } from "../site/stages.ts";
 import { withSupport } from "../site/support.ts";
 import { hiddenTexts, ownTexts, supportedParts } from "../site/support-coverage.ts";
 import { withoutHidden } from "../site/support-hiding.ts";
-import { drawingTakers, emptyTablesErrors, takenDrawings, withTakenDrawings } from "./child-drawings.ts";
+import { drawingTakers, emptyTablesErrors, takenDrawings, takenSources, withTakenDrawings } from "./child-drawings.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
 import { unownedCoverage } from "./page-coverage.ts";
 import { moduleDocumentPaths, pageScopes, scopedTables, withoutParts } from "./page-scopes.ts";
@@ -167,7 +167,8 @@ export async function writeModel(): Promise<SitePage[]> {
     const dir = modules.find((module) => module.slug === page.split("/")[0])?.entry.dir;
     return dir !== undefined && existsSync(join(supportDir, `${dir}.md`));
   };
-  assertCoverage([...modulePages, ...relationPages], texts, models, sections, hasTable);
+  const sources = takenSources(taken.taken, children, texts, models);
+  assertCoverage([...modulePages, ...relationPages], texts, models, sections, hasTable, sources);
   const first = modulePages.findIndex((page) => page.across);
   const acrossPages = first === -1 ? [] : modulePages.slice(first);
   const inModules = first === -1 ? modulePages : modulePages.slice(0, first);

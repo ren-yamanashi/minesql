@@ -201,7 +201,7 @@ coverage:
         - dictionary/cache-scenarios.md
       # The class diagram of the tables shows their parts, attributes and the attributes MineSQL does not have; the drawing
       # of links the JSON of a histogram and the two tables; the band on the page of the values the length of a value, with
-      # the item above it and the note below it; the class diagram of the dictionary objects the statistics of a column
+      # the item above it; the class diagram of the dictionary objects the statistics of a column
       # holding its buckets; the scenarios of the object cache, in their notes, the object kept as one.
       read:
         # The titles of the columns of the section laid side by side.
@@ -273,7 +273,6 @@ coverage:
         - 長さの決め方
         - "`lower_value` と `upper_value` の 241 は"
         - base64 で 224 文字
-        - 2 つのテーブルの 1 行の最大長は
         - ディクショナリクライアントは、2 つのテーブルの行を
         - テーブルのオブジェクトが、カラムやインデックスの行を含むのと同じ形
         - オブジェクトキャッシュは、バケットを含めた

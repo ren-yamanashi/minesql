@@ -131,6 +131,34 @@ export function takenDrawings(
 }
 
 /**
+ * The sections the drawings each page takes are drawn from, keyed by the page and by the id its texts key the notes
+ * below a drawing by: a drawing of `drawings` (see takenDrawings) by its id without the kind written after it, and a
+ * model of models/ the notes of a page of byte tables name, which the page draws with the byte tables of `tables`, by
+ * its file.
+ */
+export function takenSources(
+  taken: Map<string, TakenDrawing[]>,
+  children: ChildPage[],
+  texts: Record<string, PageTexts>,
+  models: ModelDiagram[],
+): Map<string, Record<string, string[]>> {
+  const bytes = new Set(children.flatMap((child) => (child.tables ? [child.id] : [])));
+  return new Map(
+    [...new Set([...taken.keys(), ...bytes])].map((page) => {
+      const moved = bytes.has(page) ? models.filter((model) => texts[page]?.notes?.[model.id] !== undefined) : [];
+      const sources: Record<string, string[]> = {};
+      for (const { id, from } of [
+        ...moved.map((model) => ({ id: model.id, from: model.from })),
+        ...(taken.get(page) ?? []).map((drawing) => ({ id: withoutKind(drawing.id).id, from: drawing.from })),
+      ]) {
+        sources[id] = [...new Set([...(sources[id] ?? []), ...from])];
+      }
+      return [page, sources];
+    }),
+  );
+}
+
+/**
  * The page that draws the drawing of its own before any page takes a drawing (`scopes`): the page that draws a model or
  * a diagram (as its main flow, a page above draws one of a page below), else the page that shows the drawing's section.
  */

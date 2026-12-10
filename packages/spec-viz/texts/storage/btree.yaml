@@ -390,8 +390,6 @@ coverage:
         - このノードを変えた最大のトランザクション ID
         - ルートノードだけが、2 つの segment のヘッダー
         - infimum と supremum (最大下限レコードと最小上限レコード)
-        # The page of byte layouts shows it below the band of infimum and supremum.
-        - ページ内の通し番号は
         - レコードは次のレコードへのオフセットで
         - ページディレクトリをページ末尾から
         - 空き領域と、削除で空いたレコードのリストを持つ
@@ -490,22 +488,15 @@ coverage:
         - 情報ビットの 0x80 は
         - "種類の値:"
         - 次のレコードへのオフセットは
-        - 書く値は
-        - 読むときは
         - supremum の値は 0
         - 長さの配列の 1 つの長さは
         - 1 バイトのときは
         - 2 バイトのときは、起点に近い方の
         - 2 バイトのときの 0x40
         - "例: 300 バイトは"
-        - utf8mb4 の `VARCHAR(n)` の最大長は
         - カラムの値は次の形で置く
         - "符号つきの INT:"
         - "例: 1 は"
-        - 反転したので
-        - "VARCHAR: 文字セットのバイト列をそのまま置き"
-        - "VARBINARY: VARCHAR と同じく"
-        - "`VARBINARY(n)` の最大長は"
         - "例: (id INT 主キー"
         - 行 (1, 'ab') は 120 から積み
         - データは id、トランザクション ID
@@ -696,9 +687,6 @@ coverage:
     011_storage/004_btree/btree.md#MineSQL の設計の要点:
       models:
         - storage/btree/record-layout.md
-      # The page of byte layouts shows it below the band of a record's layout.
-      read:
-        - 主キーを必須にしたので
       support:
         - ページ外格納を持たないので
       trim:

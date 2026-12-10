@@ -169,7 +169,10 @@ function writtenTexts(page: SitePage, ways: [string, string[]][]): Set<string> {
 
 /**
  * What the page draws and shows, by the ids and the texts its coverage names it with (see coverageErrors); `shownAs`
- * is how the page writes a text of the specification (see site/display-words.ts).
+ * is how the page writes a text of the specification (see site/display-words.ts). `taken` gives the sections the
+ * drawings the page takes from other pages are drawn from, by the ids its texts key their notes by: the items of those
+ * sections the notes show (below any drawing, a class diagram too) are noted as those of `notesFrom` are, since the
+ * page that names such a section is another.
  */
 export function pageDrawings(
   page: SitePage,
@@ -177,15 +180,20 @@ export function pageDrawings(
   texts?: PageTexts,
   spec: SpecSections = new Map(),
   shownAs: (text: string) => string = (text) => text,
+  taken: Record<string, string[]> = {},
 ): PageDrawings {
   const drawn = new Map(drawingIds(page));
   const ways = textWays(page, texts, spec, shownAs);
+  const notesFrom = { ...texts?.notesFrom };
+  for (const [id, from] of Object.entries(taken)) notesFrom[id] = [...(notesFrom[id] ?? []), ...from];
+  const classNotes = (page.classes ?? []).map((diagram) => [diagram.id, diagram.notes ?? []] as const);
+  const notes = { ...pageNotes(page), ...Object.fromEntries(classNotes) };
   return {
     drawn,
     models: new Map(models.filter((model) => drawn.has(model.id)).map((model) => [model.id, model.from])),
     texts: new Map(ways.flatMap(([way, found]) => found.map((text): [string, string] => [text, way]))),
     writes: writtenTexts(page, ways),
-    noted: notedTexts(pageNotes(page), texts?.notesFrom, spec, shownAs),
+    noted: notedTexts(notes, notesFrom, spec, shownAs),
     shownAs,
   };
 }

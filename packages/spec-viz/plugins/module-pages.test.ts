@@ -195,4 +195,40 @@ describe("assertCoverage", () => {
       "m coverage m/a.md#規則: 既定は MySQL と同じ 8 is trimmed or reworded otherwise in m coverage m/a.md#流れ",
     );
   });
+
+  it("counts the parts the notes of a drawing another page takes show as shown by the page that names the section", () => {
+    // GIVEN
+    const spec = new Map([["m/a.md", coverageSections("## 流れ\n\n- x\n", "m/a.md")]]);
+    const models = [{ id: "m/o.md", module: "m", from: ["m/a.md#流れ"], kind: "sequenceDiagram" as const, source: "" }];
+    const sequence = { id: "m/o.md", title: "", at: 0, participants: [], boxes: [], nodes: [] };
+    const notes = { "m/o.md": [{ text: "x", children: [] }] };
+    const pages: SitePage[] = [
+      { path: "/m", viewId: "m", title: "M" },
+      {
+        path: "/m/x",
+        viewId: "m_x",
+        title: "X",
+        texts: "m/x",
+        parent: "/m",
+        flows: [{ flows: [], sequences: [sequence], notes }],
+      },
+    ];
+    const texts = {
+      m: {
+        elements: {},
+        relations: {},
+        coverage: { finished: ["m/a.md"], sections: { "m/a.md#流れ": { models: ["m/o.md"] } } },
+      },
+      "m/x": { elements: {}, relations: {}, notes: { "m/o.md": ["x"] } },
+    };
+    const taken = new Map([["m/x", { "m/o.md": ["m/a.md#流れ"] }]]);
+
+    // WHEN
+    const without = () => assertCoverage(pages, texts, models, spec, () => true);
+    const result = () => assertCoverage(pages, texts, models, spec, () => true, taken);
+
+    // THEN
+    expect(without).toThrow("m coverage m/a.md#流れ: the item x is not shown");
+    expect(result).not.toThrow();
+  });
 });

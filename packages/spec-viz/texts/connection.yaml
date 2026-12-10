@@ -240,12 +240,11 @@ coverage:
         - connection/mechanisms.md
         - connection/plain.md
         - connection/failures.md
-      # On the page of the account verification handler, the flowchart of connection/plain.md with its notes shows the
-      # steps of PLAIN, the formulas the values SHA256_MEMORY compares, and the band of the authentication string the
-      # parts it is cut into. On the page of the session, the state diagram of connection/failures.md with its notes
-      # shows the failures. The main flow shows the branches, and the matrix and the state diagram of the cache what the
-      # last paragraph says. The matrix on the page of the authentication handler marks its row of MYSQL41 with the
-      # items of MYSQL41.
+      # On the page of the account verification handler, the flowchart of connection/plain.md shows the steps of PLAIN,
+      # the formulas the values SHA256_MEMORY compares, and the band of the authentication string the parts it is cut
+      # into. The main flow shows the branches, and the matrix and the state diagram of the cache what the last
+      # paragraph says. The matrix on the page of the authentication handler marks its row of MYSQL41 with the items of
+      # MYSQL41.
       read:
         - 図の段階ごとの補足
         - "`MYSQL41`: `mysql_native_password`"
@@ -267,12 +266,5 @@ coverage:
         - 「失敗」の分岐
         - クライアントがどのメカニズムを使うかは
         - "`SHA256_MEMORY`: 応答"
-        - 照合は次の順に進む
-        - 計算の手順は
-        - "例: 認証文字列が"
-        - 3 回目の失敗の `Error` は FATAL
-        - セッションを閉じた / リセットした後
-        - 返す `Error` の番号とメッセージは
-        - 照合の失敗は、アカウントがない場合も
       trim:
         - 照合は次の順に進む

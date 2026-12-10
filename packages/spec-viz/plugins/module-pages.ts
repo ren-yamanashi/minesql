@@ -189,7 +189,8 @@ function bandTitles(texts: PageTexts | undefined, models: ModelDiagram[]): Recor
  * site/section-coverage.ts; a drawing or a model coverage names may be any page's), show a part their coverage leaves
  * to the table of support, or use `support` where the page's module has no table of support (`hasTable` tells by the
  * page's texts; see site/support-coverage.ts), and when two sections trim or reword one text in two ways (see
- * cutErrors). The pages write the texts of the specification as pageDisplays says.
+ * cutErrors). The pages write the texts of the specification as pageDisplays says. `taken` gives, by the page, the
+ * sections the drawings it takes are drawn from (see takenSources).
  */
 export function assertCoverage(
   pages: SitePage[],
@@ -197,6 +198,7 @@ export function assertCoverage(
   models: ModelDiagram[],
   spec: SpecSections,
   hasTable: (page: string) => boolean,
+  taken: Map<string, Record<string, string[]>> = new Map(),
 ): void {
   const coverages = Object.fromEntries(Object.entries(texts).map(([page, own]) => [page, own.coverage]));
   const displays = pageDisplays(coverages, spec);
@@ -204,7 +206,7 @@ export function assertCoverage(
   const drawings = Object.fromEntries(
     pages.map((page) => {
       const own = pageTexts(page);
-      return [own, pageDrawings(page, models, texts[own], spec, shownAs(own))];
+      return [own, pageDrawings(page, models, texts[own], spec, shownAs(own), taken.get(own))];
     }),
   );
   const site = siteDrawings(Object.values(drawings));
