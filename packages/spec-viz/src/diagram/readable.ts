@@ -14,6 +14,42 @@ export interface Box {
   height: number;
 }
 
+/** The line of a relation and its label, in the diagram's coordinates, as LikeC4 lays them out. */
+export interface RelationLine {
+  points: readonly (readonly [number, number])[];
+  /** The points the line is drawn through in place of `points`, when it has them. */
+  controlPoints?: readonly { x: number; y: number }[] | null;
+  labelBBox?: Box | null;
+}
+
+/**
+ * The box around a diagram's nodes (`nodes`, the box around them) and the lines of its relations with their labels: a
+ * line counts by its control points when it has them, else by its points.
+ */
+export function diagramBounds(nodes: Box, lines: readonly RelationLine[]): Box {
+  const corners = [
+    { x: nodes.x, y: nodes.y },
+    { x: nodes.x + nodes.width, y: nodes.y + nodes.height },
+    ...lines.flatMap(({ points, controlPoints, labelBBox }) => [
+      ...(controlPoints && controlPoints.length > 0 ? controlPoints : points.map(([x, y]) => ({ x, y }))),
+      ...(labelBBox
+        ? [
+            { x: labelBBox.x, y: labelBBox.y },
+            { x: labelBBox.x + labelBBox.width, y: labelBBox.y + labelBBox.height },
+          ]
+        : []),
+    ]),
+  ];
+  const left = Math.min(...corners.map(({ x }) => x));
+  const top = Math.min(...corners.map(({ y }) => y));
+  return {
+    x: left,
+    y: top,
+    width: Math.max(...corners.map(({ x }) => x)) - left,
+    height: Math.max(...corners.map(({ y }) => y)) - top,
+  };
+}
+
 /**
  * The viewport that shows a diagram (`bounds`) in a pane `paneWidth` wide at the readable zoom, from its top (below
  * `padding`) and centered across, when the fitted viewport (`fitted`) is smaller than that; undefined when the fitted
