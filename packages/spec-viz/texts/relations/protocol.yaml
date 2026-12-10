@@ -1,5 +1,5 @@
 relation: client <-> server.conn
-purpose: クライアントとコネクションハンドラーが、フレームに入れた protobuf のメッセージを送り合う規約。受け手はフレームの先頭の種別でメッセージの読み方を決める。接続直後の手順で決まっているのは、サーバーが ServerHello の Notice を送ることだけで、クライアントは要るメッセージだけを送る。レスポンスの最後に来るメッセージがリクエストごとに決まっているので、レスポンスを待たずに次のリクエストを送れる
+purpose: クライアントとコネクションハンドラーが、フレームに入れた protobuf のメッセージを送り合う規約
 why:
   heading: Why X Protocol
   features: 001_protocol/x_protocol.md#主な特徴

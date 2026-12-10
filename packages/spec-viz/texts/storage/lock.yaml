@@ -1,6 +1,6 @@
 # The page of the part ロック under the storage engine's page. The elements this file does not give are drawn with the
 # texts of texts/storage.yaml.
-purpose: ロックテーブルは 1 つのトランザクションが 1 つのページに持つ行ロックを、ページ ID をキーにしたハッシュで持ち、待機キューは同じレコードの行ロックを、付与済みと待っているものを合わせて並べる。背景スレッドは待ちの上限の確認、デッドロックの検出、重みの計算をし、重みは待機キューの付与の順序を決める
+purpose: トランザクションどうしの書き込みの衝突を、インデックスのレコードとギャップへの行ロックで直列化する。付与できないロックは待機キューで待たせ、デッドロックでは待ちの輪の中の 1 つのトランザクションを戻させ、行ロックはトランザクションの終わりにまとめて解放する
 elements:
   server.engine.lk.lt: 行ロックを、ページ ID をキーにしたハッシュで持つ表
   server.engine.lk.rl: 1 つのトランザクションが 1 つのページに持つロックを表すオブジェクト

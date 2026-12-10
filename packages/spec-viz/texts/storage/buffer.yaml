@@ -1,6 +1,6 @@
 # The page of the part バッファプール under the storage engine's page. The elements this file does not give are drawn
 # with the texts of texts/storage.yaml.
-purpose: ブロックはページ 1 枚分のメモリの枠、ページテーブルはページ ID からブロックを引く表、LRU リストはページが入っているブロックを使われた順に並べたリスト。フラッシュリストはダーティーページのブロックを最初の変更の LSN のおおよその順に並べたリスト、ページクリーナーはダーティーページを背景で書き出すスレッド
+purpose: ディスク上のページをメモリのブロックに置き、B+Tree などが要求したページをメモリ上で読み書きできるようにする。ページをいつディスクへ書き、いつメモリから追い出すかを決め、変更されたページを書き出してチェックポイントを進められる状態にする
 elements:
   server.engine.bp.blk: ページ 1 枚分のメモリの枠 (起動時にバッファプールの大きさ分を確保し、終了まで持つ)
   server.engine.bp.cnt: バッファプールにあるページの数を、インデックス ID ごとに数えた値

@@ -1,6 +1,6 @@
-# The purpose also gives where the name comes from, a list above the document's first section that the diagram of the
-# parts showed only on hover.
-purpose: "どのアカウントが接続でき、そのアカウントがどのステートメントを実行してよいかを定める。認証とプリペアはここのアカウントと規則をもとに判定し、アカウント管理ステートメントと GRANT / REVOKE がアカウントを書き換える。名前は MySQL のソースの呼び名 (ACL: Access Control List) から取った。MySQL は、アカウントと権限を持つテーブル群を ACL テーブルと呼び、ACL テーブルをメモリに読み込んだものを ACL キャッシュと呼ぶ"
+# The purpose tells what the module is for. Where the name comes from and what MySQL calls its tables and its cache of
+# accounts, a list above the document's first section, are told by the table of support.
+purpose: "どのアカウントが接続でき、そのアカウントがどのステートメントを実行してよいかを定める。認証とプリペアはここのアカウントと規則をもとに判定し、アカウント管理ステートメントと GRANT / REVOKE がアカウントを書き換える"
 elements:
   server.acl: |-
     アカウントと権限に関する情報をストレージエンジンに永続化する。

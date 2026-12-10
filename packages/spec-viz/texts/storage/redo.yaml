@@ -1,6 +1,6 @@
 # The page of the part redo ログ under the storage engine's page. The elements this file does not give are drawn with
 # the texts of texts/storage.yaml.
-purpose: mini-transaction は、ページを変える 1 つの操作の単位で、ページ 1 つへの 1 つの操作の記録である redo ログレコードを溜めて、コミットでログバッファに書く。ログバッファの redo ログレコードは、背景スレッドが redo ログファイルへ書き、チェックポイントの LSN は、その LSN より前の変更がすべてディスクのページに書き込み済みであることを示す
+purpose: ページの変更を、ページをディスクへ書く前に redo ログに記録し、クラッシュリカバリがチェックポイントより後の redo ログレコードをページに適用できるようにする。ページを書く前にはそのページの最新の変更まで、トランザクションのコミットではそのコミットの LSN まで、redo ログをディスクへ同期する
 elements:
   server.engine.rd.mtr: ページを変える 1 つの操作の単位で、ロールバックの概念を持たない
   server.engine.rd.rec: ページ 1 つへの 1 つの操作の記録

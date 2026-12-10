@@ -1,6 +1,6 @@
 # The page of the part テーブルスペースとページ under the storage engine's page. The elements this file does not give
 # are drawn with the texts of texts/storage.yaml.
-purpose: テーブルスペースはデータファイル 1 つに対応し、その中を extent、segment、ページの単位で管理する。extent はテーブルスペースが空きを管理する単位、segment はテーブルスペースの中でまとまって伸びる領域、ページは固定長の読み書きの単位
+purpose: ストレージエンジンがデータを置くファイル (テーブルスペース) を作って開き、B+Tree と undo ログが使うページを割り当てて解放し、空きが足りなくなったらファイルを伸ばす。どのページにも共通のヘッダーとトレーラーを置き、ページを書くときにチェックサムを書き、読むときに照合する
 elements:
   server.engine.pg.ts: データファイル 1 つに対応し、ID、種類、ページ数、フラグ (共有かどうか) を持つ
   server.engine.pg.x: 連続するページのまとまりで、テーブルスペースが空きを管理する単位

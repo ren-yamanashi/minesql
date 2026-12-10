@@ -1,6 +1,6 @@
 # The page of the part トランザクション under the storage engine's page. The elements this file does not give are
 # drawn with the texts of texts/storage.yaml.
-purpose: トランザクションは内部セッションごとに 1 つあり、状態と ID のほか、割り当てた undo ログ、Read View、行ロックの一覧、戻す先を表すセーブポイントを持つ。ID のカウンタは ID と番号を 1 つの通し番号から払い出し、進行中の読み書きのトランザクションの一覧は Read View を作るときに写す ID の配列を持つ
+purpose: ストレージエンジンのトランザクションを、ステートメントが最初にテーブルを使うときに始め、コミットかロールバックで終える。コミットは undo ログの状態の書き換え、行ロックの解放、redo ログの同期で行い、ロールバックは undo ログで変更を戻して行う
 elements:
   server.engine.tx.t: 内部セッションごとに 1 つあり、終わると次のトランザクションに使い直す
   server.engine.tx.c: トランザクション ID とトランザクション番号を、1 つの通し番号から払い出すカウンタ

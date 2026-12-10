@@ -1,6 +1,6 @@
 # The page of the part undo ログと MVCC under the storage engine's page. The elements this file does not give are drawn
 # with the texts of texts/storage.yaml.
-purpose: undo ログは 1 つのトランザクションの変更前の値を undo ログレコードとして並べ、クラスタ化インデックスのレコードはロールバックポインタで最新の undo ログレコードを指す。Read View は Consistent Read で見える変更の範囲を決め、パージはコミットの順につないだ History List を古い側から読んで古い版を消す
+purpose: 行を変える前に変更前の値を undo ログに残し、ロールバックで行を戻すときと、Consistent Read で Read View から見える古い版を作るときに使う。どの Read View からも見えなくなった古い版は、パージが消して undo ログを解放する
 elements:
   server.engine.ud.rs: undo テーブルスペースの中で undo ログを束ねる単位
   server.engine.ud.sl: ロールバックセグメントの中で、1 つの undo ログの先頭ページを指す枠

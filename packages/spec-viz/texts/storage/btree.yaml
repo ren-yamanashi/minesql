@@ -1,6 +1,6 @@
 # The page of the part B+Tree under the storage engine's page. The elements this file does not give are drawn with the
 # texts of texts/storage.yaml.
-purpose: インデックスはクラスタ化インデックスかセカンダリインデックスの 1 つの B+Tree で、B+Tree のノードは 1 ページを使い、行またはノードポインタの物理形式であるレコードを持つ。カーソルは 1 つの操作の間だけ存在するノード上のレコードの位置で、永続カーソルは mini-transaction をまたいで走査の位置を保つ
+purpose: テーブル本体 (クラスタ化インデックス) とセカンダリインデックスを B+Tree に格納し、開いたテーブルの行の読み書きでは、レコードを探し、走査し、挿入・更新・削除する。オプティマイザの要求では、インデックスの区間の行数を、B+Tree を降りて見積もる
 elements:
   server.engine.bt.ix: 1 つの B+Tree で、クラスタ化インデックスとセカンダリインデックスの 2 種類がある
   server.engine.bt.nd: B+Tree の 1 ノードで、1 ページを使う
