@@ -113,7 +113,7 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
 - In place of the mermaid block, the file may have one table: a byte table (`欄`, `大きさ`, `意味`) is drawn as a band titled by `bands` in `texts/`, and any other table as a matrix as `matrices` in `texts/` says.
 - The build fails when a section in `from` is not in the specification.
 - A mermaid diagram other than a class diagram may have `at` in its front matter: the first words of an item or a paragraph of the first section of `from`, where the page places it in place of the section's heading. The build fails when the words start no one item or paragraph.
-- `order` in a page's texts draws the drawings of a section in the order it lists them, one after another where the page would draw the first of them, keyed by the section's id. It lists every drawing the page places in the section or in a section under it: the diagrams and the tables of the specification, the byte tables drawn as bands, the models of `models/` whose first section of `from` it is, and the drawings `texts/` keys by it. It names them as `drawings` does (below): a model by its file, any other drawing by the id `texts/` keys it by, with the key after it when the id keys more than one drawing of the page (`<section id> compare`, `<section id> choices`). The drawings of a section the texts do not list stay in the order the documents write them.
+- `order` in a page's texts draws drawings of the page in a section in the order it lists them, one after another where the page would draw the first of those placed in the section, keyed by the section's id. It lists every drawing the page places in the section or in a section under it: the diagrams and the tables of the specification, the byte tables drawn as bands, the models of `models/` whose first section of `from` it is, and the drawings `texts/` keys by it. It names them as `drawings` does (below): a model by its file, any other drawing by the id `texts/` keys it by, with the key after it when the id keys more than one drawing of the page (`<section id> compare`, `<section id> choices`). The drawings of a section the texts do not list stay in the order the documents write them.
 
   ```yaml
   # texts/storage/lock.yaml: the flowchart of the section first, then the matrices of models/
@@ -125,7 +125,21 @@ spec-viz is a site that shows the MineSQL specification (`docs/specification/`, 
       - storage/lock/range-insert.md
   ```
 
-- The build fails when a section of `order` is not one of the specification or is under another section of `order` (whose list names its drawings already), a name names no drawing of the page or more than one, a drawing is named twice or is not placed in the section, the list leaves out a drawing placed in the section, or the drawings are in more than one group of the page (parts of the storage engine).
+- A list may also name any other drawing the page draws: one placed in another section, of the page's document or of another document, one the page takes from another page (`drawings`), and a class diagram of `models/` the page would draw above its other drawings. The list draws it in its section, and the page does not draw it where it would be. It keeps the notes below it and the link to a child page after it (`after`), and `coverage` counts it as before.
+
+  ```yaml
+  # texts/storage/buffer.yaml: the flowchart of a round of 処理の流れ and the sequence diagram of a page written, whose
+  # first section of `from` is that round, come first in the section of the page cleaner
+  order:
+    011_storage/003_buffer/buffer_pool.md#ページクリーナー:
+      - 011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周
+      - storage/buffer/page-write.md
+      - storage/buffer/cleaner-pages.md
+      - storage/buffer/target-pages.md
+      - 011_storage/003_buffer/buffer_pool.md#ページクリーナー
+  ```
+
+- The build fails when a section of `order` is not one of the specification, is not a section of the page (one the page draws from, or one above or under such a section), or is under another section of `order` (whose list names its drawings already), a name names no drawing of the page or more than one, a drawing is named twice (by one list or by two), a list names no drawing placed in its section (where the list is drawn) or the drawings it names placed in the section are in more than one group of the page (parts of the storage engine), a drawing placed in a section of `order` is named by no list, or a list names a drawing placed elsewhere that a cell of `compare` holds or that is the page's main flow (`mainFlow`), which the list would not move.
 - `additions` in a module's texts draws on the module's diagram of the parts the elements and relations the text of the specification says but the diagram of its 構成要素 section does not draw. An element is keyed by an id of its own, as a vertex of the diagram is, with `name` and `from`; a relation has `source` and `target` (the ids of boxes of the diagram or of added elements), `label` and `from`. `from` is the section that says it (`<document path>#<heading>`).
 - An added element or relation is drawn as one of the diagram is, and the texts describe and title it as one of the diagram (`elements`, `relations`): an element named after a module is that module, drawn as its peer.
 

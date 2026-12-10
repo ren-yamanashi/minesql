@@ -1,9 +1,10 @@
-import { Fragment, useState } from "react";
+import { Fragment, useContext, useState } from "react";
 import texts from "virtual:ui-texts";
 import type { MainFlow, PageFlowGroup, PageNote } from "../../site/flows.ts";
 import type { LayoutTable } from "../../site/layouts.ts";
 import type { SitePage } from "../../site/pages.ts";
 import { fill } from "../../site/ui-texts.ts";
+import { PageDiagramsContext } from "../compare/page-diagrams.tsx";
 import { PageBandsContext } from "../layout/table-pages.ts";
 import { InlineText } from "../relation/spec-markdown.tsx";
 import { PageLink } from "../ui/frame.tsx";
@@ -76,8 +77,11 @@ interface GroupProps {
 }
 
 function Group({ group, tables, links, navigate, held }: GroupProps) {
+  const { classes } = useContext(PageDiagramsContext);
+  // The notes below a class diagram of models/ the group draws are those of the page's class diagram.
+  const placed = new Set((group.classes ?? []).map(({ id }) => id));
   const diagrams = groupDrawings(group, tables, held).map(({ id, node }) => {
-    const notes = group.notes?.[id];
+    const notes = placed.has(id) ? classes.find((one) => one.id === id)?.notes : group.notes?.[id];
     return (
       <Fragment key={id}>
         {node}

@@ -62,6 +62,8 @@ export function App() {
     drawings: pageDrawings([...(page.mainFlow ? [page.mainFlow.group] : []), ...(page.flows ?? [])], tables),
   };
   const diagrams = { diagrams: page.moreDiagrams ?? [], classes: page.classes ?? [], onOpen: open };
+  // A class diagram the page's flows draw among their drawings is not drawn above them too.
+  const amongFlows = new Set((page.flows ?? []).flatMap((group) => (group.classes ?? []).map(({ id }) => id)));
   const relationShown = page.relation ?? page.relationShown;
   const openOnPage = (to: string, tableId: string) => {
     requestTable(tableId);
@@ -138,7 +140,9 @@ export function App() {
             {(page.moreDiagrams || page.classes) && (
               <MoreDiagrams
                 diagrams={(page.moreDiagrams ?? []).filter((diagram) => !held.held.has(diagram.viewId))}
-                classes={(page.classes ?? []).filter((diagram) => !held.held.has(diagram.id))}
+                classes={(page.classes ?? []).filter(
+                  (diagram) => !held.held.has(diagram.id) && !amongFlows.has(diagram.id),
+                )}
                 first={page.viewId}
                 onOpen={open}
                 links={page.childLinks ?? []}

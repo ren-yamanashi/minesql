@@ -207,7 +207,10 @@ order:
   011_storage/003_buffer/buffer_pool.md#フリーリストと LRU リスト:
     - storage/buffer/lru-access.md
     - 011_storage/003_buffer/buffer_pool.md#フリーリストと LRU リスト
+  # The round and the page written of 処理の流れ come first, as the page cleaner does them.
   011_storage/003_buffer/buffer_pool.md#ページクリーナー:
+    - 011_storage/003_buffer/buffer_pool.md#ページクリーナーの 1 周
+    - storage/buffer/page-write.md
     - storage/buffer/cleaner-pages.md
     - storage/buffer/target-pages.md
     - 011_storage/003_buffer/buffer_pool.md#ページクリーナー
