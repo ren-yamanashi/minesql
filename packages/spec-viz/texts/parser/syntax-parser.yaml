@@ -278,6 +278,10 @@ coverage:
         - start_entry
         - sql_statement
         - simple_statement_or_begin
+      # The note of `BEGIN` leaves out the words that point to the branch of the omitted item above it.
+      reword:
+        MineSQL にはトランザクションの `BEGIN` しかないため:
+          - この分岐は持たず、
     005_parser/reference/sql_parser_spec.md#SELECT:
       models:
         - parser/select.md

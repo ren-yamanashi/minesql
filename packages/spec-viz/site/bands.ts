@@ -13,7 +13,7 @@ import {
   pageBracket,
 } from "./band-cells.ts";
 import type { PageNote } from "./flows.ts";
-import { noteTree } from "./models.ts";
+import { noteTree } from "./note-tree.ts";
 
 /** A line from a cell to a cell of the band next to its band, or an arc between two cells of one band. */
 export interface PageBandLink {
@@ -80,7 +80,10 @@ export function pageBand(
 ): { band: PageBand } | { errors: string[] } {
   const errors: string[] = [];
   const kinds = band.kinds.map((kind) => kind.key);
-  const parts = sections.flatMap(sectionParts).filter((part) => part.kind === "item" || part.kind === "paragraph");
+  const written = sections.map((section) =>
+    sectionParts(section).filter((part) => part.kind === "item" || part.kind === "paragraph"),
+  );
+  const parts = written.flat();
   const found =
     <T>(where: string) =>
     (read: T | string): T[] => {
@@ -136,7 +139,10 @@ export function pageBand(
       brackets,
       links: joined,
       examples,
-      above: noteTree(above.flatMap((part) => part ?? [])),
+      above: noteTree(
+        above.flatMap((part) => part ?? []),
+        written,
+      ),
     },
   };
 }
