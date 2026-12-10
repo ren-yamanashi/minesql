@@ -65,7 +65,6 @@ sequences:
   storage/boundary/sampling.md: サンプリングの読み取り
   storage/boundary/auto-increment.md: AUTO_INCREMENT の予約と挿入
   storage/boundary/mrr.md: MRR
-  011_storage/001_boundary/storage_boundary.md#ステートメントの実行: ステートメントの実行
   011_storage/001_boundary/storage_boundary.md#起動とリカバリ: 起動とリカバリ
 # The counter the storage engine keeps, on its card from the message that moves it.
 badges:
@@ -179,12 +178,7 @@ notes:
 notesFrom:
   011_storage/001_boundary/storage_boundary.md#起動とリカバリ:
     - 011_storage/001_boundary/storage_boundary.md#リカバリの順序
-# The sequence diagram of the model, which also shows how the storage engine keeps the internal form, before the diagram
-# of the specification.
 order:
-  011_storage/001_boundary/storage_boundary.md#ステートメントの実行:
-    - storage/boundary/statement.md
-    - 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
   # The tables of the operations, then the scans of 開いたテーブル and how the storage engine checks the index condition
   # passed to it, which no section of the storage engine writes.
   011_storage/001_boundary/storage_boundary.md#開いたテーブルへの操作:
@@ -362,8 +356,6 @@ coverage:
         - テーブルをどのテーブルスペースに置くかは
         - テーブルスペースはディクショナリのオブジェクトにしない
     011_storage/001_boundary/storage_boundary.md#ステートメントの実行:
-      drawn:
-        - 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
       models:
         - storage/boundary/statement.md
       # The sequences open the table at the start of the statement and close it at its end.

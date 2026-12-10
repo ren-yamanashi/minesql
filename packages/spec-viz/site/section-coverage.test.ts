@@ -62,7 +62,19 @@ describe("siteDrawings", () => {
         ["m/a.md#構成", new Set(["e", "f"])],
         ["m/a.md#補足", new Set(["g"])],
       ]),
+      replaces: new Map(),
     });
+  });
+
+  it("gives the sequence diagram of the specification each model that replaces one replaces, keyed by its file", () => {
+    // GIVEN
+    const models = [{ id: "m/x.md", replaces: "m/a.md#規則" }, { id: "m/y.md" }];
+
+    // WHEN
+    const result = siteDrawings([page], models);
+
+    // THEN
+    expect(result.replaces).toEqual(new Map([["m/x.md", "m/a.md#規則"]]));
   });
 });
 

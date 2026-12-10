@@ -74,7 +74,8 @@ function draws({ id, kind }: { id: string; kind: DrawingKind }, part: SectionPar
 
 /**
  * Sorts the parts of the section by how the page shows them. A table or a diagram is shown when `drawn` names a drawing
- * of its id and kind (a flowchart also when `drawn` names a view), any other part when the page takes its text as the
+ * of its id and kind (a flowchart also when `drawn` names a view, a sequence diagram also when `models` names a model
+ * that replaces it and a page draws, see `page.replaces`), any other part when the page takes its text as the
  * page writes it (`page.texts`, see `page.shownAs`), any page writes it in notes from this section (`page.noted`),
  * or `read` names it as one the drawings show, and every part when
  * `drawn` names the section shown as written. `later` names the parts the page does not show yet, `support` those
@@ -129,8 +130,17 @@ export function partWays(section: CoverageSection, shown: SectionCoverage, page:
     const own = whole ? id === section.id : parts.some((part) => draws({ id, kind }, part));
     if (!own) errors.push(`${at}: ${id} is not drawn from this section`);
   }
-  const drawnBy = (part: SectionPart) =>
-    written ?? (part.kind === "table" || part.kind === "diagram" ? drawn.find((one) => draws(one, part)) : undefined);
+  // A sequence diagram a model the section's `models` names replaces is shown by the model.
+  const replacing = (part: SectionPart) =>
+    part.diagram === "sequenceDiagram"
+      ? (shown.models ?? []).find((model) => page.models.has(model) && page.replaces?.get(model) === part.text)
+      : undefined;
+  const drawnBy = (part: SectionPart) => {
+    if (written) return written;
+    const model = replacing(part);
+    if (model !== undefined) return { id: model, kind: "model" };
+    return part.kind === "table" || part.kind === "diagram" ? drawn.find((one) => draws(one, part)) : undefined;
+  };
   for (const part of support) {
     const label = `${at} support: ${partLabel(part)}`;
     if (read.has(part)) errors.push(`${label} is also in read`);

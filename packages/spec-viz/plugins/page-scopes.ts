@@ -193,6 +193,12 @@ function childPage(child: ChildPage): OwnPage {
   };
 }
 
+/** The scope without the diagrams of the specification no page draws (`leftOut`, each as `<kind> <id>`). */
+export const withoutDiagrams = (scope: PageScope, leftOut: ReadonlySet<string>): PageScope => ({
+  ...scope,
+  draws: (drawing, section, kind) => !leftOut.has(`${kind} ${drawing}`) && scope.draws(drawing, section, kind),
+});
+
 /** The groups without the storage engine's parts they are of, for a page that does not group by them. */
 export const withoutParts = <T extends { part?: string }>(groups: T[]): T[] =>
   groups.map(({ part: _part, ...group }) => group as T);

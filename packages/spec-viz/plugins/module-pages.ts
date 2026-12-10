@@ -221,7 +221,7 @@ export function assertCoverage(
       return [own, pageDrawings(page, models, texts[own], spec, shownAs(own), taken.get(own))];
     }),
   );
-  const site = siteDrawings(Object.values(drawings));
+  const site = siteDrawings(Object.values(drawings), models);
   // A document one page's coverage finishes is finished on each page that shows sections of it.
   const finished = [...new Set(Object.values(coverages).flatMap((coverage) => coverage?.finished ?? []))];
   const finishing = (own: PageTexts | undefined) =>

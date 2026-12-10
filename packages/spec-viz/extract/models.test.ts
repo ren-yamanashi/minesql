@@ -275,6 +275,33 @@ describe("parseModel", () => {
       "models/c/x.md: outside is not a mapping of boxes to whose they are",
     );
   });
+
+  it("reads replaces, the id of the sequence diagram of the specification a sequence diagram replaces", () => {
+    // GIVEN: input(string)
+    const markdown = ["---", "from:", "  - m/a.md#流れ", "replaces: m/a.md#流れ", "---", ""].join("\n");
+
+    // WHEN
+    const result = parseModel(`${markdown}${fence("sequenceDiagram\n  A->>B: x")}`, "c/x.md");
+
+    // THEN
+    expect(result.replaces).toBe("m/a.md#流れ");
+  });
+
+  it("throws for replaces on a model that is not a sequence diagram, and for replaces that is not an id", () => {
+    // GIVEN: input(string)
+    const front = (line: string) => ["---", "from:", "  - m/a.md#流れ", line, "---", ""].join("\n");
+    const replaces = front("replaces: m/a.md#流れ");
+    const table = ["| a |", "| --- |", "| 1 |"].join("\n");
+    const unsequenced = "models/c/x.md: replaces is for a sequence diagram";
+
+    // WHEN
+    // THEN
+    expect(() => parseModel(`${replaces}${fence("flowchart TD\n  D --> E")}`, "c/x.md")).toThrow(unsequenced);
+    expect(() => parseModel(`${replaces}${table}\n`, "c/x.md")).toThrow(unsequenced);
+    expect(() =>
+      parseModel(`${front("replaces: [m/a.md#流れ]")}${fence("sequenceDiagram\n  A->>B: x")}`, "c/x.md"),
+    ).toThrow("models/c/x.md: replaces is not the id of a diagram");
+  });
 });
 
 describe("readModels", () => {

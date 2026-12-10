@@ -3,6 +3,7 @@ from:
   - 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
   - 011_storage/001_boundary/storage_boundary.md#開いたテーブル
   - 011_storage/001_boundary/storage_boundary.md#担うこと
+replaces: 011_storage/001_boundary/storage_boundary.md#ステートメントの実行
 ---
 
 ```mermaid

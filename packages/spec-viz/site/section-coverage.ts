@@ -1,5 +1,6 @@
 import type { CoverageTexts, SectionCoverage } from "../c4/texts-yaml-coverage.ts";
 import type { CoverageSection, SpecSections } from "../extract/coverage-sections.ts";
+import type { ModelDiagram } from "../extract/models.ts";
 import { sectionParts } from "../extract/section-parts.ts";
 import { noteTexts, type PageNote } from "./flows.ts";
 import { partWays, unassignedErrors } from "./part-coverage.ts";
@@ -32,6 +33,8 @@ export interface PageDrawings {
   noted?: Map<string, Set<string>>;
   /** How the page writes a text of the specification (see site/display-words.ts); as it is when left out. */
   shownAs?: (text: string) => string;
+  /** The ids of the sequence diagrams of the specification the files of models/ replace, keyed by the file. */
+  replaces?: Map<string, string>;
 }
 
 /**
@@ -39,12 +42,18 @@ export interface PageDrawings {
  * a drawing of any page, and may trim or reword a part any page writes as trimmed or reworded: a page writes a text
  * trimmed or reworded wherever it shows it but in a section of its own that neither trims nor rewords it (see
  * site/display-coverage.ts), where it writes the text as it is, so that the part's own text would not tell whether a
- * page writes it edited (see partWays).
+ * page writes it edited (see partWays). A model replaces a diagram of the specification on any page that draws it.
  */
-export type SiteDrawings = Pick<PageDrawings, "drawn" | "models" | "writes" | "noted">;
+export type SiteDrawings = Pick<PageDrawings, "drawn" | "models" | "writes" | "noted" | "replaces">;
 
-/** The drawings, the models and the written texts of the pages, each page's added to those of the pages before it. */
-export function siteDrawings(pages: PageDrawings[]): SiteDrawings {
+/**
+ * The drawings, the models and the written texts of the pages, each page's added to those of the pages before it, and
+ * the sequence diagrams of the specification the models of models/ (`models`) replace.
+ */
+export function siteDrawings(
+  pages: PageDrawings[],
+  models: Pick<ModelDiagram, "id" | "replaces">[] = [],
+): SiteDrawings {
   const noted = new Map<string, Set<string>>();
   for (const [section, texts] of pages.flatMap((page) => [...(page.noted ?? [])])) {
     noted.set(section, new Set([...(noted.get(section) ?? []), ...texts]));
@@ -54,6 +63,7 @@ export function siteDrawings(pages: PageDrawings[]): SiteDrawings {
     models: new Map(pages.flatMap((page) => [...page.models])),
     writes: new Set(pages.flatMap((page) => [...page.writes])),
     noted,
+    replaces: new Map(models.flatMap(({ id, replaces }) => (replaces === undefined ? [] : [[id, replaces]]))),
   };
 }
 

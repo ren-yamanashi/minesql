@@ -45,7 +45,7 @@ export async function siteCoverage(sitePages: SitePage[]): Promise<ReturnType<ty
     return pageDrawings(page, models, texts[pageTexts(page)], spec, shownAs, sources.get(pageTexts(page)));
   };
   // A section's coverage may name a drawing or a model of any page.
-  const site = siteDrawings(sitePages.map(drawingsOf));
+  const site = siteDrawings(sitePages.map(drawingsOf), models);
   const partsOf = (section: CoverageSection) => {
     const owner = owners.get(section.id);
     const page = owner && sitePages.find((candidate) => pageTexts(candidate) === owner.page);

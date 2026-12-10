@@ -31,6 +31,24 @@ export function hiddenTexts(supported: SupportedPart[]): Set<string> {
   return new Set(supported.flatMap(({ part }) => (isDrawing(part) ? [] : [part.text])));
 }
 
+/** The keys of the texts that title the diagrams of the specification a page leaves out, by their kinds. */
+const titledKinds: Record<string, string> = {
+  flowchart: "flows",
+  sequenceDiagram: "sequences",
+  stateDiagram: "states",
+};
+
+/**
+ * The diagrams of the specification left to the table of support, which no page draws: the flowcharts, the sequence
+ * diagrams and the state diagrams, each as `<kind> <id>` with the kind as the key of the texts that title it.
+ */
+export function supportedDiagrams(supported: SupportedPart[]): string[] {
+  return supported.flatMap(({ part }) => {
+    const kind = part.kind === "diagram" ? titledKinds[part.diagram ?? ""] : undefined;
+    return kind === undefined ? [] : [`${kind} ${part.text}`];
+  });
+}
+
 /**
  * The texts of the parts of the sections a page's coverage names, but the tables, the diagrams and the parts it leaves
  * to the table of support. Two documents can have the same sentence: when one page leaves it to the table of support,
