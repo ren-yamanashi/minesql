@@ -75,10 +75,14 @@ export interface PageFlowGroup {
   joins?: PageJoin[];
 }
 
-/** An item of the specification shown below a diagram (Markdown), with the items nested in it. */
+/**
+ * An item of the specification shown below a diagram (Markdown), with the items nested in it, or a `####` heading of
+ * its section (`heading`), which has none nested in it.
+ */
 export interface PageNote {
   text: string;
   children: PageNote[];
+  heading?: true;
 }
 
 /** The texts of the notes and of the notes nested in them, in the order written. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { SectionPart } from "../extract/section-parts.ts";
-import { noteTree } from "./note-tree.ts";
+import { noteRuns, noteTree } from "./note-tree.ts";
 
 const item = (text: string, depth = 0): SectionPart => ({ kind: "item", text, ...(depth > 0 ? { depth } : {}) });
 const [a, b, c, d, p] = [item("a"), item("b", 1), item("c", 2), item("d"), { kind: "paragraph", text: "p" } as const];
@@ -42,5 +42,51 @@ describe("noteTree", () => {
 
     // THEN
     expect(result).toEqual([{ text: "e", children: [leaf("f")] }, leaf("b")]);
+  });
+
+  it("puts a heading at the top where the parts list it, and no item after it under an item before it", () => {
+    // GIVEN
+    const h: SectionPart = { kind: "heading", text: "h" };
+    const withHeading = [[a, b, h, c]];
+
+    // WHEN
+    const result = noteTree([a, b, h, c], withHeading);
+
+    // THEN
+    expect(result).toEqual([
+      { text: "a", children: [leaf("b")] },
+      { text: "h", children: [], heading: true },
+      leaf("c"),
+    ]);
+  });
+});
+
+describe("noteRuns", () => {
+  it("splits the notes at their headings, the notes before the first heading first", () => {
+    // GIVEN
+    const notes = [
+      leaf("a"),
+      { text: "h", children: [], heading: true as const },
+      { text: "b", children: [leaf("c")] },
+      { text: "i", children: [], heading: true as const },
+    ];
+
+    // WHEN
+    const result = noteRuns(notes);
+
+    // THEN
+    expect(result).toEqual([
+      { notes: [leaf("a")] },
+      { heading: "h", notes: [{ text: "b", children: [leaf("c")] }] },
+      { heading: "i", notes: [] },
+    ]);
+  });
+
+  it("gives one run without a heading when the notes have none", () => {
+    // WHEN
+    const result = noteRuns([leaf("a"), leaf("b")]);
+
+    // THEN
+    expect(result).toEqual([{ notes: [leaf("a"), leaf("b")] }]);
   });
 });

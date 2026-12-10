@@ -2,6 +2,7 @@ import { Fragment, useContext, useState } from "react";
 import texts from "virtual:ui-texts";
 import type { MainFlow, PageFlowGroup, PageNote } from "../../site/flows.ts";
 import type { LayoutTable } from "../../site/layouts.ts";
+import { noteRuns } from "../../site/note-tree.ts";
 import type { PageLead, SitePage } from "../../site/pages.ts";
 import { fill } from "../../site/ui-texts.ts";
 import { PageDiagramsContext } from "../compare/page-diagrams.tsx";
@@ -113,8 +114,23 @@ function Group({ group, tables, links, leads, navigate, held }: GroupProps) {
   );
 }
 
-/** The items of the specification noted below a drawing, each with the items nested in it. */
+/**
+ * The items of the specification noted below a drawing, each with the items nested in it, and the headings among them,
+ * each above the items after it.
+ */
 export function Notes({ notes, className }: { notes: PageNote[]; className?: string }) {
+  if (notes.some((note) => note.heading)) {
+    return noteRuns(notes).map((run, index) => (
+      <Fragment key={index}>
+        {run.heading !== undefined && (
+          <p className="note-heading">
+            <InlineText text={run.heading} />
+          </p>
+        )}
+        {run.notes.length > 0 && <Notes notes={run.notes} className={className} />}
+      </Fragment>
+    ));
+  }
   return (
     <ul className={className}>
       {notes.map((note) => (

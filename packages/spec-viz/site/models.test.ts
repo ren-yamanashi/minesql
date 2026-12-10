@@ -250,6 +250,25 @@ describe("diagramNotes", () => {
     });
   });
 
+  it("takes a #### heading of the section by its first words, at the place the words list it", () => {
+    // GIVEN
+    const headed: SpecSections = new Map([
+      ["m/h.md", coverageSections("## 値\n\n- 値は 1 つ\n\n#### 例\n\n- 仮定\n  - 表がある", "m/h.md")],
+    ]);
+
+    // WHEN
+    const result = diagramNotes({ "m/h.md#値": ["値は", "例", "仮定", "表が"] }, [], headed, "m");
+
+    // THEN
+    expect(result).toEqual({
+      "m/h.md#値": [
+        { text: "値は 1 つ", children: [] },
+        { text: "例", children: [], heading: true },
+        { text: "仮定", children: [{ text: "表がある", children: [] }] },
+      ],
+    });
+  });
+
   it("throws for a diagram drawn from no section and for words of no item", () => {
     // WHEN
     // THEN

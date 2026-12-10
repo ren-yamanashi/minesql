@@ -96,6 +96,21 @@ describe("groupWithoutHidden", () => {
     ]);
   });
 
+  it("keeps a heading among the notes a heading, and leaves out a hidden one", () => {
+    // GIVEN
+    const notes = [
+      { text: "例", children: [], heading: true as const },
+      { text: "MySQL では x", children: [], heading: true as const },
+      note("残す"),
+    ];
+
+    // WHEN
+    const result = groupWithoutHidden({ flows: [], notes: { a: notes } }, hidden);
+
+    // THEN
+    expect(result.notes).toEqual({ a: [{ text: "例", children: [], heading: true }, note("残す")] });
+  });
+
   it("drops the notes when none is left", () => {
     // WHEN
     const result = groupWithoutHidden({ flows: [], notes: { b: [note("MySQL では x")] } }, hidden);

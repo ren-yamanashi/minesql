@@ -175,10 +175,10 @@ function viewAfter(model: ModelDiagram, module: ModuleSpec, views: C4View[]): st
 }
 
 /**
- * The items and paragraphs shown below each diagram the texts' `notes` name, keyed by the diagram's id: those of the
- * sections it is drawn from (`sources`, a model's `from`, or the section a diagram of the specification is in, with
- * the other sections of any document `notesFrom` names) that start with the words, each nested item below the nearest
- * of them the specification nests it in (see noteTree). Throws when a diagram is drawn from no section, words name no
+ * The items, paragraphs and `####` headings shown below each diagram the texts' `notes` name, keyed by the diagram's id:
+ * those of the sections it is drawn from (`sources`, a model's `from`, or the section a diagram of the specification is
+ * in, with the other sections of any document `notesFrom` names) that start with the words, each nested item below the
+ * nearest of them the specification nests it in (see noteTree). Throws when a diagram is drawn from no section, words name no
  * one item, or `notesFrom` names a diagram without notes or a section the specification does not have.
  * Whether the page draws the diagram is checked with its coverage (see page-coverage.ts).
  */
@@ -207,7 +207,9 @@ export function diagramNotes(
     const written = [...from.slice(0, own ? undefined : 1), ...others].map((id) => {
       const section = findSection(spec, id);
       if (!section) return [];
-      return sectionParts(section).filter((part) => part.kind === "item" || part.kind === "paragraph");
+      return sectionParts(section).filter(
+        (part) => part.kind === "item" || part.kind === "paragraph" || part.kind === "heading",
+      );
     });
     const items = written.flat();
     const found = words.map((first) => oneStarting(items, first, (item) => item.text, false));
