@@ -18,8 +18,10 @@ const pxCeilings: Record<string, number> = {
   "flows.css": 42,
   "layouts.css": 30,
   "page.css": 24,
-  "relation.css": 58,
-  "stage.css": 68,
+  "relation-steps.css": 6,
+  "relation.css": 51,
+  "stage-rows.css": 31,
+  "stage.css": 35,
   "tooltip.css": 13,
   "transition.css": 0,
 };

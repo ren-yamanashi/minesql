@@ -11,10 +11,7 @@ const lineLimit = 250;
  * The files over the limit when the limit began to be checked, each with the lines it has: it may not grow, and its
  * ceiling goes down with it as it shrinks.
  */
-const lineCeilings: Record<string, number> = {
-  "src/styles/relation.css": 258,
-  "src/styles/stage.css": 275,
-};
+const lineCeilings: Record<string, number> = {};
 
 /** The directories that hold no code of the site: the installed packages, the build and the generated model. */
 const notCode = new Set(["node_modules", "dist", ".generated"]);
