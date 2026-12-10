@@ -97,6 +97,11 @@ export interface PageTexts {
    * them, keyed by the section's id (see plugins/drawing-order.ts).
    */
   order?: Record<string, string[]>;
+  /**
+   * The links after a drawing of the page to other pages and to the drawings and the byte tables of other pages, keyed
+   * by the drawing's id: each a page's path, or the id of a drawing or a byte table (see plugins/page-leads.ts).
+   */
+  leadsTo?: Record<string, string[]>;
 }
 
 export type { StateTexts, ViewTexts } from "./texts-yaml-views.ts";

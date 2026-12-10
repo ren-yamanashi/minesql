@@ -29,16 +29,25 @@ function ownTables(page: TablePage): LayoutTable[] {
 }
 
 /**
- * The pages with each field of a byte table (of the byte tables, or drawn as a band) and each message of a sequence
- * diagram that opens a table of another page given that page's path (`opensPage`): the page that has the table as its
- * own (in its byte tables, or as a band marked its own), or else the page that draws it as a band. Throws, listing
- * every one, when a field or a message opens a table that no page has.
+ * The path of the page that opens each byte table of `pages` when another page opens it, by the table's id: the page
+ * that has the table as its own (in its byte tables, or as a band marked its own), or else the first page that draws it
+ * as a band.
  */
-export function withTablePages<T extends TablePage>(pages: T[]): T[] {
+export function tableHomes(pages: TablePage[]): Map<string, string> {
   const homes = new Map(pages.flatMap((page) => ownTables(page).map((table) => [table.id, page.path] as const)));
   for (const page of pages) {
     for (const table of pageTables(page)) if (!homes.has(table.id)) homes.set(table.id, page.path);
   }
+  return homes;
+}
+
+/**
+ * The pages with each field of a byte table (of the byte tables, or drawn as a band) and each message of a sequence
+ * diagram that opens a table of another page given that page's path (`opensPage`, see tableHomes). Throws, listing
+ * every one, when a field or a message opens a table that no page has.
+ */
+export function withTablePages<T extends TablePage>(pages: T[]): T[] {
+  const homes = tableHomes(pages);
   const errors: string[] = [];
   const linked = pages.map((page) => {
     const own = new Set(pageTables(page).map((table) => table.id));

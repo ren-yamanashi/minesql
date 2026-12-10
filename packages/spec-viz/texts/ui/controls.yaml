@@ -70,6 +70,7 @@ chrome:
   skip: Skip to the page
   title: "{page} | MineSQL Spec"
   child: "Open the page of {title} ▸"
+  lead: "Open {drawing} on the page of {title} ▸"
 scheme:
   dark: ☾ Dark
   light: ☀ Light

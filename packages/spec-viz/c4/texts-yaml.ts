@@ -50,6 +50,7 @@ const keys = [
   "outside",
   "drawings",
   "order",
+  "leadsTo",
 ];
 
 /**
@@ -97,9 +98,10 @@ export function parseTexts(yaml: string, where: string): PageTexts {
 function drawingParts(document: Record<string, unknown>, where: string): Partial<PageTexts> {
   const { children, badges, compare, matrices, bands, formulas, tables, prose, syntax } = document;
   const { notesFrom, breaks, timelines, opens, additions, lifts, openedBy, outside, drawings, order } = document;
-  const { flowOutside } = document;
+  const { flowOutside, leadsTo } = document;
   return {
     ...(flowOutside === undefined ? {} : { flowOutside: textMappings(flowOutside, `${where} flowOutside`) }),
+    ...(leadsTo === undefined ? {} : { leadsTo: wordLists(leadsTo, `${where} leadsTo`) }),
     ...(drawings === undefined ? {} : { drawings: textList(drawings, `${where} drawings`) }),
     ...(outside === undefined ? {} : { outside: textList(outside, `${where} outside`) }),
     ...(order === undefined ? {} : { order: wordLists(order, `${where} order`) }),

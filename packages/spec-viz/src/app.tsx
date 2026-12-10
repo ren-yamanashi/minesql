@@ -24,6 +24,7 @@ import { SchemeButton } from "./scheme/scheme-button.tsx";
 import { Sidebar, sidebarId } from "./sidebar.tsx";
 import { SupportTables } from "./support/support-tables.tsx";
 import { changePage } from "./transition/zoom.ts";
+import { useArrival } from "./ui/arrival.ts";
 import { DrawerToggle } from "./ui/drawer.tsx";
 import { PageLink, SkipLink } from "./ui/frame.tsx";
 import { NavigateContext } from "./ui/navigate.ts";
@@ -43,6 +44,7 @@ const changePath: ChangePath = (from, to, show) => {
 export function App() {
   const [path, navigate] = usePath(changePath);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  useArrival(path);
   const page = pageAt(path);
   if (!page) return null;
   const open = (viewId: string) => {
@@ -115,6 +117,7 @@ export function App() {
                 relation={relationShown}
                 onOpenOverview={() => navigate("/")}
                 links={page.childLinks ?? []}
+                leads={page.leads ?? []}
                 navigate={navigate}
               />
             )}
@@ -154,6 +157,7 @@ export function App() {
                 first={page.viewId}
                 onOpen={open}
                 links={page.childLinks ?? []}
+                leads={page.leads ?? []}
                 navigate={navigate}
               />
             )}
@@ -165,6 +169,7 @@ export function App() {
                     main={page.mainFlow}
                     tables={tables}
                     links={page.childLinks ?? []}
+                    leads={page.leads ?? []}
                     navigate={navigate}
                     held={held}
                     heading={page.across ? { heading: texts.flows.across } : page.bytes ? texts.layouts : undefined}

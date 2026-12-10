@@ -37,6 +37,7 @@ import { drawingTakers, emptyTablesErrors, takenDrawings, takenSources, withTake
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
 import { unownedCoverage } from "./page-coverage.ts";
 import { takenNotes } from "./page-details.ts";
+import { withLeads } from "./page-leads.ts";
 import { moduleDocumentPaths, pageScopes, scopedTables, withoutParts } from "./page-scopes.ts";
 import { relationModules, relationSlugs, withRelations } from "./relation-pages.ts";
 import { sectionIndex } from "./section-index.ts";
@@ -187,7 +188,7 @@ export async function writeModel(): Promise<SitePage[]> {
   const inModules = first === -1 ? modulePages : modulePages.slice(0, first);
   const all = withTablePages([...withRelationPages(inModules, relationPages, spec.entries), ...acrossPages]);
   const pages = withStages(all, children);
-  return withSupport(pages, modules, readSupportTables(supportDir, specRoot), supportWords);
+  return withLeads(withSupport(pages, modules, readSupportTables(supportDir, specRoot), supportWords), texts);
 }
 
 /** The value of the key of each page's texts that has it, keyed by the page. */

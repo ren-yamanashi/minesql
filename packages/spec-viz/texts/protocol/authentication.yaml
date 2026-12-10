@@ -8,6 +8,10 @@ notes:
     - プロトコルとしての既定のメカニズムはなく
     - "`mech_name` は `.proto` ファイル上は"
     - 認証データはどのメッセージでも
+leadsTo:
+  protocol/reference/authentication.md:
+    - 001_protocol/reference/message_spec.md#認証 (セッション確立)
+    - /connection/auth-handler
 coverage:
   sections:
     001_protocol/communication_flow.md#3. 認証 (セッション確立):

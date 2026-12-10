@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { CompareCell, PageCompare } from "../../site/compare.ts";
 import type { PageNote } from "../../site/flows.ts";
 import { InlineText } from "../relation/spec-markdown.tsx";
+import { drawingAnchor } from "../ui/arrival.ts";
 import { usePageDiagram } from "./page-diagrams.tsx";
 
 interface CompareProps {
@@ -110,7 +111,9 @@ function Drawing({
   const below = notes.get(id);
   return (
     <>
-      <div className="compare-drawing">{drawings.get(id) ?? diagram}</div>
+      <div className="compare-drawing" id={drawingAnchor(id)}>
+        {drawings.get(id) ?? diagram}
+      </div>
       {below && <Items items={below} className="flow-notes" />}
     </>
   );

@@ -1,11 +1,13 @@
 import { Fragment } from "react";
 import texts from "virtual:ui-texts";
-import type { SitePage } from "../../site/pages.ts";
+import type { PageLead, SitePage } from "../../site/pages.ts";
 import { anchorOf } from "../../site/relation-blocks.ts";
 import type { RelationShown } from "../../site/relation-split.ts";
 import { fill } from "../../site/ui-texts.ts";
 import { Notes } from "../flow/process-flows.tsx";
+import { drawingAnchor } from "../ui/arrival.ts";
 import { PageLink } from "../ui/frame.tsx";
+import { LeadLinks } from "../ui/lead-links.tsx";
 import { Section } from "../ui/section.tsx";
 import { ClassDiagram } from "./class-diagram.tsx";
 import { JourneyMap } from "./journey-map.tsx";
@@ -18,16 +20,18 @@ interface RelationPageProps {
   onOpenOverview: () => void;
   /** The page's child pages, each linked to after the section `after` names. */
   links: NonNullable<SitePage["childLinks"]>;
+  /** The links to other pages and to their drawings, each after the section `after` names, after those to child pages. */
+  leads: PageLead[];
   navigate: (path: string) => void;
 }
 
 /**
  * The parts of a relation's texts a page shows, in the order of what they answer: what the relation is for and why,
  * where it is in the whole, what is inside it (the main flow and the frame), then the details. The map of where it is
- * opens the overview. The notes keyed by a section of the parts, then the links to the child pages that name it, stand
- * at the end of that section.
+ * opens the overview. The notes keyed by a section of the parts, then the links to the child pages that name it and to
+ * the other pages, stand at the end of that section.
  */
-export function RelationPage({ relation, onOpenOverview, links, navigate }: RelationPageProps) {
+export function RelationPage({ relation, onOpenOverview, links, leads, navigate }: RelationPageProps) {
   const { parts, classes } = relation;
   const { why, journey, inside, details } = parts;
   const { flow, frame } = inside ?? {};
@@ -44,6 +48,7 @@ export function RelationPage({ relation, onOpenOverview, links, navigate }: Rela
           </PageLink>
         </p>
       )),
+    <LeadLinks key="leads" leads={leads.filter((lead) => anchorOf(lead.after) === anchor)} navigate={navigate} />,
   ];
   return (
     <LinksContext value={{ letters: [], anchors: parts.anchors }}>
@@ -94,7 +99,9 @@ export function RelationPage({ relation, onOpenOverview, links, navigate }: Rela
               >
                 <p className="relation-hint">{classes.hint}</p>
                 {classes.diagrams.map((diagram) => (
-                  <ClassDiagram key={diagram.id} diagram={diagram} />
+                  <div key={diagram.id} id={drawingAnchor(diagram.id)}>
+                    <ClassDiagram diagram={diagram} />
+                  </div>
                 ))}
               </Section>
             )}

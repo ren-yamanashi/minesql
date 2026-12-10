@@ -38,7 +38,7 @@ const subscribe = (listener: () => void) => {
 };
 
 /** Brings the element into view and moves the focus to it. */
-function arrive(element: HTMLElement): void {
+export function arrive(element: HTMLElement): void {
   moveFocusTo(element);
   reveal([element]);
 }

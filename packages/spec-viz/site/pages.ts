@@ -60,6 +60,8 @@ export interface SitePage {
   childLinks?: { after: string; path: string; title: string }[];
   /** The page's child pages of reference documents, linked to at the end of the page. */
   referenceLinks?: { path: string; title: string }[];
+  /** The links to other pages and to their drawings and byte tables (`leadsTo`), each after the page's drawing `after`. */
+  leads?: PageLead[];
   /** The elements of the diagram the reader chooses one of, to see its section below the diagram. */
   chooser?: PageChooser;
   /**
@@ -71,6 +73,17 @@ export interface SitePage {
   drawnTables?: string[];
   /** The tables of support of MySQL's features the page shows: its module's, or every module's on the page of support. */
   support?: PageSupport;
+}
+
+/**
+ * A link after a drawing of the page to another page (`path`, with its title), or to a drawing or a byte table of it
+ * (`to`, by its id, with the title the page gives it): the drawing is brought into view, and the table is opened.
+ */
+export interface PageLead {
+  after: string;
+  path: string;
+  title: string;
+  to?: { drawing: string; title: string } | { table: string; title: string };
 }
 
 export const overviewPage: SitePage = { path: "/", viewId: "index", title: "Overview" };
