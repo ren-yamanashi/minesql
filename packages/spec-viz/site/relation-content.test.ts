@@ -134,7 +134,7 @@ describe("relationParts", () => {
     [
       "ページが出さない節があり、出さない一覧にもない",
       (texts) => ({ ...texts, unshown: {} }),
-      `${where}: the page does not show 001_protocol/README.md#仕様`,
+      `${where}: the page does not show 001_protocol/README.md#読み方`,
     ],
     [
       "出さない一覧に、ページが出す節がある",

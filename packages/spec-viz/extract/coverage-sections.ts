@@ -28,9 +28,22 @@ export interface CoverageSection {
 export const unshownSectionTitles: ReadonlySet<string> = new Set(["参考資料"]);
 
 /**
+ * The title of the section of a README the site does not show: the list of the documents of its directory, which a
+ * reader reads through the documents it links to.
+ */
+const unshownReadmeSectionTitle = "仕様";
+
+/** Whether the site does not show the section of the document with the title (with its subsections). */
+export function isUnshownSection(document: string, title: string): boolean {
+  if (unshownSectionTitles.has(title)) return true;
+  const isReadme = document === "README.md" || document.endsWith("/README.md");
+  return isReadme && title === unshownReadmeSectionTitle;
+}
+
+/**
  * The `##` and `###` sections of a document that have text of their own, and the ids of those that are headings only
  * (a `##` whose text is all in its `###` subsections). The title (`#`), the text above the first `##` and the sections
- * headed by a title of `unshownSectionTitles` (with their `####` subsections) are not sections.
+ * the site does not show (`isUnshownSection`, with their `####` subsections) are not sections.
  */
 export function coverageSections(
   markdown: string,
@@ -44,7 +57,7 @@ export function coverageSections(
   const owner = new Map<string, string>();
   all.forEach((section, index) => {
     if (section.depth === 2 || section.depth === 3) {
-      if (unshownSectionTitles.has(section.title)) return;
+      if (isUnshownSection(document, section.title)) return;
       const line = lines[index] ?? 0;
       shown.set(section.id, { id: section.id, document, title: section.title, depth: section.depth, line, nodes: [] });
       owner.set(section.id, section.id);

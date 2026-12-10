@@ -8,7 +8,19 @@ const fence = (source: string) => ["```mermaid", source, "```"].join("\n");
 
 /** The documents of a small relation's directory, for the tests of its page: every kind of part the page draws. */
 export const relationDocuments: Record<string, string> = {
-  "001_protocol/README.md": ["# P", "", "## 仕様", "", "1. [概要](./x.md)", "2. [流れ](./flow.md)", ""].join("\n"),
+  "001_protocol/README.md": [
+    "# P",
+    "",
+    "## 仕様",
+    "",
+    "1. [概要](./x.md)",
+    "2. [流れ](./flow.md)",
+    "",
+    "## 読み方",
+    "",
+    "- 番号の順に読む",
+    "",
+  ].join("\n"),
   "001_protocol/x.md": [
     "# X",
     "## 主な特徴",
@@ -134,5 +146,5 @@ export const relationTexts: RelationTexts = {
     notes: { section: `${x}#概要`, heading: "補足" },
   },
   sequences: { [`${flow}#全体像`]: "接続の一生", [`${flow}#SQL`]: "SQL" },
-  unshown: { "001_protocol/README.md#仕様": "文書の一覧" },
+  unshown: { "001_protocol/README.md#読み方": "読む順" },
 };

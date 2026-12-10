@@ -339,13 +339,6 @@ coverage:
   finished:
     - 011_storage/004_btree/btree.md
   sections:
-    011_storage/004_btree/README.md#仕様:
-      by:
-        - 011_storage/004_btree/btree.md#構成要素
-      read:
-        - クラスタ化インデックスとセカンダリインデックス、レコード形式
-        - "B+Tree の論理モデル:"
-        - "MySQL のソースとの対応:"
     011_storage/004_btree/btree.md#担うこと:
       models:
         - storage/btree/tree-4-root-raise.md

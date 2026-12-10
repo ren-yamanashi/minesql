@@ -1,4 +1,4 @@
-import { unshownSectionTitles } from "../extract/coverage-sections.ts";
+import { isUnshownSection } from "../extract/coverage-sections.ts";
 import type { RelationSpec } from "../extract/relation-spec.ts";
 
 /**
@@ -14,7 +14,7 @@ export function coverageErrors(
   const all = spec.shown.flatMap((document) => document.sections);
   const unshownIds = new Set<string>();
   for (const section of all) {
-    if (unshownSectionTitles.has(section.title) || (section.parent && unshownIds.has(section.parent)))
+    if (isUnshownSection(section.document, section.title) || (section.parent && unshownIds.has(section.parent)))
       unshownIds.add(section.id);
   }
   const required = all.filter((section) => section.depth > 1 && !unshownIds.has(section.id)).map(({ id }) => id);
