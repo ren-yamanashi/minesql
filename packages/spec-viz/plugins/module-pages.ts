@@ -15,11 +15,11 @@ import { flowsWithBadges } from "../site/badges.ts";
 import { withBreaks } from "../site/flow-breaks.ts";
 import { withFlowOutside } from "../site/flow-outside.ts";
 import { finishedErrors } from "../site/section-coverage.ts";
-import { type PageFlowGroup, pageFlows } from "../site/flows.ts";
+import { type PageFlowGroup, type PageNote, pageFlows } from "../site/flows.ts";
 import { diagramNotes, type PageClassDiagram, pageClassDiagrams, withClassNotes } from "../site/models.ts";
 import type { PageChooser } from "../site/compare.ts";
 import { type LayoutGroup, layoutBands, type LayoutTable } from "../site/layouts.ts";
-import { pageTexts, type SitePage } from "../site/pages.ts";
+import { moreDiagramSections, pageTexts, type SitePage } from "../site/pages.ts";
 import { joinDrawings, pageJoins } from "../site/joins.ts";
 import { pageTrees } from "../site/trees.ts";
 import { pageScenarios, withScenarios } from "../site/scenarios.ts";
@@ -74,6 +74,8 @@ export async function readModelDiagrams(
 export interface ModulePageParts {
   flows: PageFlowGroup[];
   classes: PageClassDiagram[];
+  /** The notes below the module's further diagrams, keyed by their views (see moreDiagramSections). */
+  moreNotes: Record<string, PageNote[]>;
   chooser?: PageChooser;
 }
 
@@ -138,7 +140,11 @@ export async function modulePageParts(
   const sectionIds = shown.flatMap((document) => document.sections.map((section) => section.id));
   const joined = pageJoins(own, joinDrawings(drawn, trees, model, overviewViewId), sectionIds, id);
   if (joined.errors.length > 0) throw new Error(`the joins do not match the page:\n${joined.errors.join("\n")}`);
-  const shownNotes = diagramNotes(notes, own, spec, id, borrowedSources(texts), texts?.notesFrom);
+  const more = moreDiagramSections(module);
+  const sources = { ...borrowedSources(texts), ...more };
+  const allNotes = diagramNotes(notes, own, spec, id, sources, texts?.notesFrom);
+  const moreNotes = Object.fromEntries(Object.entries(allNotes).filter(([key]) => key in more));
+  const shownNotes = Object.fromEntries(Object.entries(allNotes).filter(([key]) => !(key in more)));
   const elementTitle = (fqn: string) => {
     const title = views.flatMap((view) => view.include).find((entry) => entry.fqn === fqn)?.title;
     return (title ?? model.elements.find((element) => element.fqn === fqn)?.title)?.replaceAll("\n", "");
@@ -153,7 +159,7 @@ export async function modulePageParts(
     drawsFrom: (section) => sectionIds.includes(section),
     // A cell of a section laid side by side may hold a byte table of the page drawn as a band too.
     flows: withDrawings(flows, { ...drawings, trees, bands }, {}, { byteBands: placed }),
-    notes: shownNotes,
+    notes: allNotes,
     taken,
     views,
     elementTitle,
@@ -175,6 +181,7 @@ export async function modulePageParts(
       id,
     ),
     classes: noted.classes,
+    moreNotes,
     ...(chooser ? { chooser } : {}),
   };
 }

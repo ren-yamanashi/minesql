@@ -29,7 +29,7 @@ interface MoreDiagramsProps {
 
 /**
  * The class diagrams that follow the module's first diagram, then the module's further diagrams, each under its title
- * and followed by its class diagrams.
+ * with its notes below it and followed by its class diagrams.
  */
 export function MoreDiagrams({ diagrams, classes, first, onOpen, links, leads, navigate }: MoreDiagramsProps) {
   const after = (viewId: string) =>
@@ -46,7 +46,7 @@ export function MoreDiagrams({ diagrams, classes, first, onOpen, links, leads, n
       ));
   return [
     ...after(first),
-    ...diagrams.flatMap(({ viewId, title }) => {
+    ...diagrams.flatMap(({ viewId, title, notes }) => {
       const name = fill(texts.chrome.diagram, { title });
       return [
         <Section className="more-diagram" key={viewId} heading={title} headingClassName="more-diagram-heading">
@@ -54,6 +54,7 @@ export function MoreDiagrams({ diagrams, classes, first, onOpen, links, leads, n
           <Figure className="more-diagram-card" name={name}>
             <Diagram viewId={viewId} name={name} onOpen={onOpen} />
           </Figure>
+          {notes && <Notes notes={notes} className="flow-notes" />}
         </Section>,
         ...after(viewId),
       ];

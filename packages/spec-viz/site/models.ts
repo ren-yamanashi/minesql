@@ -179,8 +179,7 @@ function viewAfter(model: ModelDiagram, module: ModuleSpec, views: C4View[]): st
  * sections it is drawn from (`sources`, a model's `from`, or the section a diagram of the specification is in, with
  * the other sections of any document `notesFrom` names) that start with the words, each nested item below the nearest
  * of them the specification nests it in (see noteTree). Throws when a diagram is drawn from no section, words name no
- * one item, or `notesFrom` names a diagram without notes, a diagram not of the specification, or a section the
- * specification does not have.
+ * one item, or `notesFrom` names a diagram without notes or a section the specification does not have.
  * Whether the page draws the diagram is checked with its coverage (see page-coverage.ts).
  */
 export function diagramNotes(
@@ -200,7 +199,11 @@ export function diagramNotes(
     const from = own ?? [id, id.replace(/ \d+$/, "")].filter((section) => findSection(spec, section));
     if (from.length === 0) errors.push(`${where} notes: ${id} is drawn from no section`);
     const others = notesFrom[id] ?? [];
-    errors.push(...otherSectionErrors(others, own ? undefined : from[0], spec, `${where} notesFrom ${id}`));
+    errors.push(
+      ...others
+        .filter((other) => !findSection(spec, other))
+        .map((other) => `${where} notesFrom ${id}: ${other} is not a section of the specification`),
+    );
     const written = [...from.slice(0, own ? undefined : 1), ...others].map((id) => {
       const section = findSection(spec, id);
       if (!section) return [];
@@ -223,16 +226,4 @@ export function diagramNotes(
   });
   if (errors.length > 0) throw new Error(`the texts do not match the models:\n${errors.join("\n")}`);
   return Object.fromEntries(shown);
-}
-
-/**
- * Why the other sections `notesFrom` names for a diagram cannot give its notes: the diagram is not one of the
- * specification (`section`, the section it is in, is undefined), or a section is not one of the specification.
- */
-function otherSectionErrors(others: string[], section: string | undefined, spec: SpecSections, at: string): string[] {
-  if (others.length === 0) return [];
-  if (section === undefined) return [`${at}: not a diagram of the specification (a model names its sections in from)`];
-  return others
-    .filter((other) => !findSection(spec, other))
-    .map((other) => `${at}: ${other} is not a section of the specification`);
 }

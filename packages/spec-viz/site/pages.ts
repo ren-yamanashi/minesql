@@ -5,7 +5,7 @@ import type { PageTexts } from "../c4/texts.ts";
 import type { ModuleSpec, SpecData } from "../extract/types.ts";
 import type { ChildPage } from "./children.ts";
 import type { PageChooser } from "./compare.ts";
-import { type MainFlow, type PageFlowGroup, takeMainFlow } from "./flows.ts";
+import { type MainFlow, type PageFlowGroup, type PageNote, takeMainFlow } from "./flows.ts";
 import type { LayoutGroup } from "./layouts.ts";
 import type { PageClassDiagram } from "./models.ts";
 import type { RelationShown } from "./relation-split.ts";
@@ -21,8 +21,11 @@ export interface SitePage {
   title: string;
   /** What the page wants the reader to understand, shown at the top of the page. */
   purpose?: string;
-  /** The module's further diagrams, each drawn below the first one under its title. */
-  moreDiagrams?: { viewId: string; title: string }[];
+  /**
+   * The module's further diagrams, each drawn below the first one under its title, with the items of the specification
+   * shown below it (see diagramNotes in site/models.ts).
+   */
+  moreDiagrams?: { viewId: string; title: string; notes?: PageNote[] }[];
   /** The module's color, or the color of the relation's line; undefined for the overview. */
   color?: string;
   /**
@@ -187,11 +190,29 @@ export function childSitePages(own: ChildPage[], children: ChildPage[], color: s
 }
 
 /**
- * The page with what its texts add to it: the purpose at its top, the titles of its further diagrams, and the
- * flowcharts and sequence diagrams of its 処理の流れ (`flows`) with the main one (the texts' `mainFlow`) taken out to be
- * drawn first.
+ * The sections each further diagram of the module is drawn from, keyed by its view: the section of the storage
+ * engine's README under the diagram's title, or the 構成要素 section of the diagram's document.
  */
-export function withPageTexts(page: SitePage, texts: PageTexts | undefined, flows: PageFlowGroup[]): SitePage {
+export function moreDiagramSections(module: ModuleSpec): Record<string, string[]> {
+  return Object.fromEntries(
+    (module.moreFlowcharts ?? []).map((more, index) => [
+      moreViewId(module.slug, index),
+      [more.document === undefined ? `${module.sources[0] ?? ""}#${more.title}` : `${more.document}#構成要素`],
+    ]),
+  );
+}
+
+/**
+ * The page with what its texts add to it: the purpose at its top, the titles of its further diagrams with the notes
+ * below them (`notes`, keyed by their views), and the flowcharts and sequence diagrams of its 処理の流れ (`flows`) with
+ * the main one (the texts' `mainFlow`) taken out to be drawn first.
+ */
+export function withPageTexts(
+  page: SitePage,
+  texts: PageTexts | undefined,
+  flows: PageFlowGroup[],
+  notes: Record<string, PageNote[]> = {},
+): SitePage {
   const { purpose, mainFlow, views } = texts ?? {};
   const split = mainFlow ? takeMainFlow(flows, mainFlow, page.viewId) : { rest: flows };
   return {
@@ -202,6 +223,7 @@ export function withPageTexts(page: SitePage, texts: PageTexts | undefined, flow
           moreDiagrams: page.moreDiagrams.map((more) => ({
             ...more,
             title: views?.[more.viewId]?.title ?? more.title,
+            ...(notes[more.viewId] ? { notes: notes[more.viewId] } : {}),
           })),
         }
       : {}),

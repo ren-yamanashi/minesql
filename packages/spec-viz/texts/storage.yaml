@@ -96,6 +96,8 @@ badges:
       participant: トランザクション
       badge: 未開始
 notes:
+  storage_2:
+    - DDL のステートメントのときと
   011_storage/006_undo/undo_log.md#行の変更:
     - undo ログの redo ログレコードは
   011_storage/008_transaction/transaction.md#コミット:
@@ -156,10 +158,6 @@ coverage:
     011_storage/README.md#起動・リカバリと DDL:
       drawn:
         - storage_2
-      # The line under the heading, which a further diagram of the module (drawn under its heading only) has no notes
-      # to show.
-      later:
-        - DDL のステートメントのときと
     011_storage/006_undo/undo_log.md#行の変更:
       drawn:
         - 011_storage/006_undo/undo_log.md#行の変更

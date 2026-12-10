@@ -179,6 +179,28 @@ describe("withDisplayTexts", () => {
     expect(result.classes?.[0]?.notes).toEqual([note("固定")]);
   });
 
+  it("writes the texts of the notes below a further diagram, and keeps one without notes as it is", () => {
+    // GIVEN
+    const page: SitePage = {
+      path: "/m",
+      viewId: "m",
+      title: "M",
+      moreDiagrams: [
+        { viewId: "m_2", title: "図", notes: [note(fixed, [note(title)])] },
+        { viewId: "m_3", title: "図" },
+      ],
+    };
+
+    // WHEN
+    const result = withDisplayTexts(page, display);
+
+    // THEN
+    expect(result.moreDiagrams).toEqual([
+      { viewId: "m_2", title: "図", notes: [note("固定", [note("MySQL の仕様")])] },
+      { viewId: "m_3", title: "図" },
+    ]);
+  });
+
   it("writes the texts of the notes at the end of the sections of the relation's parts", () => {
     // GIVEN
     const page: SitePage = {

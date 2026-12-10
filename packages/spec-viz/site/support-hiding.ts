@@ -96,15 +96,22 @@ function classesWithout(diagram: PageClassDiagram, hidden: ReadonlySet<string>):
 
 /**
  * The page without the texts of the specification `hidden` has (the parts the tables of support tell) where it takes
- * them as text beside a drawing: in its groups of drawings (see groupWithoutHidden), in the descriptions of the
- * classes of its class diagrams and the notes below those, and in the notes at the end of the sections of its
- * relation's parts. The ways that show a section's parts as written keep them (see site/support-coverage.ts).
+ * them as text beside a drawing: in its groups of drawings (see groupWithoutHidden), in the notes below its further
+ * diagrams, in the descriptions of the classes of its class diagrams and the notes below those, and in the notes at the
+ * end of the sections of its relation's parts. The ways that show a section's parts as written keep them (see
+ * site/support-coverage.ts).
  */
 export function withoutHidden(page: SitePage, hidden: ReadonlySet<string>): SitePage {
   if (hidden.size === 0) return page;
-  const { flows, mainFlow, classes, relation, relationShown } = page;
+  const { flows, mainFlow, moreDiagrams, classes, relation, relationShown } = page;
   return {
     ...page,
+    ...(moreDiagrams && {
+      moreDiagrams: moreDiagrams.map(({ notes, ...rest }) => {
+        const kept = withoutHiddenNotes(notes ?? [], hidden);
+        return kept.length > 0 ? { ...rest, notes: kept } : rest;
+      }),
+    }),
     ...(flows && { flows: flows.map((group) => groupWithoutHidden(group, hidden)) }),
     ...(mainFlow && { mainFlow: { ...mainFlow, group: groupWithoutHidden(mainFlow.group, hidden) } }),
     ...(classes && { classes: classes.map((diagram) => classesWithout(diagram, hidden)) }),
