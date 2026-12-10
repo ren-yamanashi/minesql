@@ -38,6 +38,23 @@ children:
       drawing: 001_protocol/communication_flow.md#全体像
       note: 5. 終了
     title: 終了
+  reference/message-spec:
+    sections:
+      - 001_protocol/reference/message_spec.md#型定義ファイルの構成
+      - 001_protocol/reference/message_spec.md#汎用データ型 (Mysqlx.Datatypes)
+      - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
+      - 001_protocol/reference/message_spec.md#ColumnMetaData
+      - 001_protocol/reference/message_spec.md#Row
+      - 001_protocol/reference/message_spec.md#エラー (Mysqlx.Error)
+      - 001_protocol/reference/message_spec.md#Notice
+      - 001_protocol/reference/message_spec.md#Expect ブロック (Mysqlx.Expect)
+      - 001_protocol/reference/message_spec.md#MineSQL で実装しない機能
+      - 001_protocol/reference/message_spec.md#メッセージ種別の一覧
+    title: X Protocol のメッセージ仕様
+    after: 001_protocol/x_protocol.md#汎用データ型
+  reference/x-plugin-behavior:
+    document: reference/x_plugin_behavior.md
+    title: X Plugin のメッセージ処理の振る舞い
   frame:
     drawings:
       - protocol/proto.md
@@ -62,23 +79,6 @@ children:
       - protocol/reference/datatype-values.md
     title: メッセージの欄
     after: 001_protocol/x_protocol.md#汎用データ型
-  reference/message-spec:
-    sections:
-      - 001_protocol/reference/message_spec.md#型定義ファイルの構成
-      - 001_protocol/reference/message_spec.md#汎用データ型 (Mysqlx.Datatypes)
-      - 001_protocol/reference/message_spec.md#SQL 実行 (Sql.StmtExecute)
-      - 001_protocol/reference/message_spec.md#ColumnMetaData
-      - 001_protocol/reference/message_spec.md#Row
-      - 001_protocol/reference/message_spec.md#エラー (Mysqlx.Error)
-      - 001_protocol/reference/message_spec.md#Notice
-      - 001_protocol/reference/message_spec.md#Expect ブロック (Mysqlx.Expect)
-      - 001_protocol/reference/message_spec.md#MineSQL で実装しない機能
-      - 001_protocol/reference/message_spec.md#メッセージ種別の一覧
-    title: X Protocol のメッセージ仕様
-    after: 001_protocol/x_protocol.md#汎用データ型
-  reference/x-plugin-behavior:
-    document: reference/x_plugin_behavior.md
-    title: X Plugin のメッセージ処理の振る舞い
 flows:
   protocol/interpret-classic.md: メッセージの解釈
   protocol/interpret-x.md: メッセージの解釈

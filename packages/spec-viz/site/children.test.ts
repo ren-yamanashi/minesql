@@ -32,8 +32,8 @@ describe("childPages", () => {
   it("makes a page of each document the texts name, with the view of the diagram of the document's parts", () => {
     // GIVEN
     const children = {
-      tls: { document: "tls.md", title: "TLS", after: "a" },
       auth: { document: "auth.md", title: "認証", after: "b" },
+      tls: { document: "tls.md", title: "TLS", after: "a" },
     };
 
     // WHEN
@@ -221,7 +221,7 @@ describe("childPages of sections and of byte tables", () => {
           ]
         : [];
 
-  it("makes a page of each list of sections, opened by an element or linked after a drawing, in the order of the documents and of the sections", () => {
+  it("makes a page of each list of sections, opened by an element or linked after a drawing, in the order the texts of the page above name them, each followed by the pages under it", () => {
     // GIVEN
     const all = {
       conn: page({
@@ -240,6 +240,16 @@ describe("childPages of sections and of byte tables", () => {
     expect(result).toEqual([
       {
         ...base,
+        id: "conn/session",
+        path: "/conn/session",
+        parent: "conn",
+        title: "セッション",
+        sections: ["002_conn/handler.md#セッション"],
+        element: "s.c.ses",
+        view: "conn_session",
+      },
+      {
+        ...base,
         id: "conn/server",
         path: "/conn/server",
         parent: "conn",
@@ -256,16 +266,6 @@ describe("childPages of sections and of byte tables", () => {
         title: "並び",
         tables: ["002_conn/handler.md#サーバー"],
         after: "b",
-      },
-      {
-        ...base,
-        id: "conn/session",
-        path: "/conn/session",
-        parent: "conn",
-        title: "セッション",
-        sections: ["002_conn/handler.md#セッション"],
-        element: "s.c.ses",
-        view: "conn_session",
       },
       {
         ...base,
@@ -357,7 +357,7 @@ describe("childPages of sections and of byte tables", () => {
     expect(run).toThrow("conn children drawn: after is missing");
   });
 
-  it("puts a page of drawings alone after the pages of the module's documents, reading the headings of no document", () => {
+  it("puts a page of drawings alone where the texts of the page above name it, reading the headings of no document", () => {
     // GIVEN
     const all = {
       conn: page({
@@ -374,7 +374,7 @@ describe("childPages of sections and of byte tables", () => {
     const result = childPages([module], all, documents, read).map((child) => child.id);
 
     // THEN
-    expect(result).toEqual(["conn/server", "conn/drawn"]);
+    expect(result).toEqual(["conn/drawn", "conn/server"]);
   });
 
   it("rejects a page whose element another page under the same page names, and leaves one under another page", () => {
@@ -415,8 +415,8 @@ describe("childPages of sections and of byte tables", () => {
 
     // THEN
     expect(result.map(({ id, stage, after }) => ({ id, stage, after }))).toEqual([
-      { id: "conn/session", stage: { drawing: "conn/flow.md", box: "S" }, after: undefined },
       { id: "conn/tls", stage: { drawing: "002_conn/handler.md#流れ", note: "2." }, after: undefined },
+      { id: "conn/session", stage: { drawing: "conn/flow.md", box: "S" }, after: undefined },
     ]);
   });
 
@@ -466,7 +466,7 @@ describe("childPages of sections and of byte tables", () => {
           ]
         : headings(document);
 
-    it("makes a page of sections of another module's document, after the pages of the module's documents, with the drawings it takes", () => {
+    it("makes a page of sections of another module's document, where the texts of the page above name it, with the drawings it takes", () => {
       // GIVEN
       const all = {
         conn: page({
@@ -480,8 +480,8 @@ describe("childPages of sections and of byte tables", () => {
 
       // THEN
       expect(result.map(({ id, sections, drawings }) => [id, sections, drawings])).toEqual([
-        ["conn/server", ["002_conn/handler.md#サーバー"], undefined],
         ["conn/rights", ["007_acl/acl.md#権限"], ["conn/m.md"]],
+        ["conn/server", ["002_conn/handler.md#サーバー"], undefined],
       ]);
     });
 
