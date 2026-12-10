@@ -1,14 +1,24 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { ModuleSpec } from "../extract/types.ts";
-import type { ChildPage } from "../site/children.ts";
 import { withTakenDrawings } from "./child-drawings.ts";
-import { acl, bytes, drawingsPage, flags, frame, module, page, placeAt } from "./drawings-fixture.test-helper.ts";
+import {
+  acl,
+  aclBandInFlags,
+  aclTable,
+  bytes,
+  choice,
+  columns,
+  drawingsPage,
+  flags,
+  formula,
+  frame,
+  module,
+  page,
+  placeAt,
+  proto,
+  sectionsPage,
+} from "./drawings-fixture.test-helper.ts";
 import { pageScopes } from "./page-scopes.ts";
 import { takenErrors } from "./taken-errors.ts";
-
-const sectionsPage: ChildPage = { ...bytes, id: "conn/flags", path: "/conn/flags", tables: undefined, sections: [] };
-const columns = ["MySQL", "MineSQL"] as [string, string];
-const formula = { title: "式", item: "a", names: ["b", "c"] as [string, string] };
 
 describe("takenErrors", () => {
   it("takes a drawing of a sibling page and a model of another module's page", () => {
@@ -154,7 +164,6 @@ describe("takenErrors", () => {
 
   it("lists a drawing a part of a relation's texts draws, but not a class diagram of the relation a page of the relation takes", () => {
     // GIVEN
-    const proto = { slug: "proto", entry: { dir: "001_proto" } } as ModuleSpec;
     const flow = "001_proto/a.md#流れ";
     const diagram = "001_proto/a.md#構造";
     const children = [{ ...drawingsPage, module: "proto", parent: "proto", id: "proto/fields" }];
@@ -223,7 +232,6 @@ describe("takenErrors", () => {
 
   it("takes a class diagram of a relation the texts do not name on a page of that relation only", () => {
     // GIVEN
-    const proto = { slug: "proto", entry: { dir: "001_proto" } } as ModuleSpec;
     const diagram = "001_proto/a.md#構造";
     const children = [{ ...drawingsPage, module: "proto", parent: "proto", id: "proto/fields" }];
     const taken = new Map([
@@ -283,11 +291,7 @@ describe("takenErrors", () => {
     const taken = new Map([["conn/drawn", [{ id: `${flags} formulas`, section: flags, from: [flags] }]]]);
     const texts = {
       conn: page(),
-      "conn/drawn": page({
-        formulas: { [flags]: formula },
-        choices: { [flags]: { title: "", inputs: ["状態"] } },
-        prose: [flags],
-      }),
+      "conn/drawn": page({ formulas: { [flags]: formula }, choices: { [flags]: choice }, prose: [flags] }),
     };
 
     // WHEN
@@ -306,7 +310,47 @@ describe("takenErrors", () => {
     const taken = new Map([["conn/drawn", [{ id: flags, section: flags, from: [flags] }]]]);
     const texts = {
       conn: page(),
-      "conn/drawn": page({ formulas: { [flags]: formula }, choices: { [flags]: { title: "", inputs: ["状態"] } } }),
+      "conn/drawn": page({ formulas: { [flags]: formula }, choices: { [flags]: choice } }),
+    };
+
+    // WHEN
+    const result = takenErrors(taken, pageScopes([module], children), texts);
+
+    // THEN
+    expect(result).toEqual([]);
+  });
+
+  it("lists a byte table of another page a band of the texts of a page places in the section of a drawing the page takes with its kind", () => {
+    // GIVEN
+    const children = [drawingsPage];
+    const taken = new Map([["conn/drawn", [{ id: `${flags} formulas`, section: flags, from: [flags] }]]]);
+    const texts = {
+      conn: page(),
+      "conn/drawn": page({ formulas: { [flags]: formula }, bands: { [aclTable]: aclBandInFlags } }),
+    };
+
+    // WHEN
+    const result = takenErrors(taken, pageScopes([module], children), texts);
+
+    // THEN
+    expect(result).toEqual([`conn/drawn bands: ${aclTable} is drawn by conn, which the page does not take`]);
+  });
+
+  it("takes a byte table of another page a band of the texts of a page places in the section of a drawing the page takes with its kind, when the page takes the byte table too", () => {
+    // GIVEN
+    const children = [drawingsPage];
+    const taken = new Map([
+      [
+        "conn/drawn",
+        [
+          { id: `${flags} formulas`, section: flags, from: [flags] },
+          { id: aclTable, section: flags, from: [flags] },
+        ],
+      ],
+    ]);
+    const texts = {
+      conn: page(),
+      "conn/drawn": page({ formulas: { [flags]: formula }, bands: { [aclTable]: aclBandInFlags } }),
     };
 
     // WHEN

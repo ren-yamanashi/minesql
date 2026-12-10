@@ -1,21 +1,22 @@
 import type { C4Model } from "./types.ts";
 
 /**
- * The boxes that open the pages of elements by themselves (`pages`, each with its element and the view at its top): the
- * box of the element on every view of the model but the page's own, since LikeC4 opens the view scoped to an element
- * from any view that draws the element.
+ * The boxes that open pages by themselves: the box of the element each view of the model is scoped to (`of`) on every
+ * other view that draws the element, since LikeC4 opens the view scoped to an element from any view that draws the
+ * element. The page a box opens is the one with the view at its top: the page of `pages` (each with the view at its
+ * top) whose view it is, else the page of the view's id (a module's page).
  */
 export function elementOpeners(
   model: C4Model,
-  pages: { id: string; element?: string; view?: string }[],
+  pages: { id: string; view?: string }[],
 ): { view: string; element: string; page: string }[] {
-  return pages.flatMap(({ id, element, view: own }) =>
-    element === undefined
-      ? []
-      : model.views
-          .filter((view) => view.id !== own && view.include.some((entry) => entry.fqn === element))
-          .map((view) => ({ view: view.id, element, page: id })),
-  );
+  return model.views.flatMap(({ id: own, of: element }) => {
+    if (element === undefined) return [];
+    const page = pages.find((one) => one.view === own)?.id ?? own;
+    return model.views
+      .filter((view) => view.id !== own && view.include.some((entry) => entry.fqn === element))
+      .map((view) => ({ view: view.id, element, page }));
+  });
 }
 
 /**

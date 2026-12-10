@@ -7,7 +7,9 @@ const model: C4Model = {
   elements: [
     { fqn: "server", kind: "system", title: "サーバー" },
     { fqn: "server.session", kind: "container", title: "内部セッション" },
+    { fqn: "server.session.core", kind: "component", title: "セッションの状態" },
     { fqn: "server.parser", kind: "container", title: "SQL パーサー" },
+    { fqn: "server.parser.l", kind: "component", title: "字句解析器" },
     { fqn: "ext_cmd", kind: "external", title: "SQL コマンド" },
     { fqn: "ext_ddl", kind: "external", title: "DDL の SQL コマンド" },
     { fqn: "ext_analyze", kind: "external", title: "ANALYZE TABLE の SQL コマンド" },
@@ -20,9 +22,16 @@ const model: C4Model = {
       title: "内部セッション",
       direction: "TB",
       tag: "v_session",
-      include: [{ fqn: "server.session" }, { fqn: "ext_cmd", title: "コマンド" }],
+      include: [{ fqn: "server.session" }, { fqn: "server.session.core" }, { fqn: "ext_cmd", title: "コマンド" }],
     },
-    { id: "parser", of: "server.parser", title: "SQL パーサー", direction: "TB", tag: "v_parser", include: [] },
+    {
+      id: "parser",
+      of: "server.parser",
+      title: "SQL パーサー",
+      direction: "TB",
+      tag: "v_parser",
+      include: [{ fqn: "server.parser.l" }],
+    },
     { id: "parser_cmd", page: "parser/sql-command", title: "SQL コマンド", direction: "TB", tag: "v_cmd", include: [] },
     {
       id: "storage",
@@ -36,9 +45,10 @@ const model: C4Model = {
 };
 const views: Record<string, string> = { "parser/sql-command": "parser_cmd" };
 const viewOf = (page: string) => views[page];
-const elementPages = [
+const childPages = [
   { id: "session/cmd", element: "ext_cmd", view: "session_cmd" },
-  { id: "session/core", element: "server.session", view: "session_core" },
+  { id: "session/core", element: "server.session.core", view: "session_core" },
+  { id: "parser/lexer", view: "parser_2" },
 ];
 const withElements: C4Model = {
   ...model,
@@ -55,12 +65,21 @@ const withElements: C4Model = {
     },
     {
       id: "session_core",
-      of: "server.session",
+      of: "server.session.core",
       page: "session/core",
-      title: "内部セッション",
+      title: "セッションの状態",
       direction: "TB",
       tag: "v_session_core",
-      include: [{ fqn: "server.session" }, { fqn: "ext_cmd" }],
+      include: [{ fqn: "server.session.core" }, { fqn: "ext_cmd" }],
+    },
+    {
+      id: "parser_2",
+      of: "server.parser.l",
+      page: "parser/lexer",
+      title: "字句解析器",
+      direction: "TB",
+      tag: "v_parser_2",
+      include: [{ fqn: "server.parser.l" }, { fqn: "server.session" }],
     },
   ],
 };
@@ -73,6 +92,7 @@ describe("withOpenedBy", () => {
     // THEN
     expect(result.views[0]?.include).toEqual([
       { fqn: "server.session" },
+      { fqn: "server.session.core" },
       { fqn: "ext_cmd", title: "コマンド", navigateTo: "parser_cmd" },
     ]);
     expect(result.views.slice(1)).toEqual(model.views.slice(1));
@@ -163,7 +183,7 @@ describe("withOpenedBy", () => {
 
   it("throws when a page names the box of an element on a diagram other than the one of the page above, whose page the box opens by itself", () => {
     // GIVEN
-    const openers = elementOpeners(withElements, elementPages);
+    const openers = elementOpeners(withElements, childPages);
 
     // WHEN
     const run = () =>
@@ -178,9 +198,43 @@ describe("withOpenedBy", () => {
     );
   });
 
+  it("throws when a page names the box of a part whose page, with no element, draws the view scoped to the part at its top", () => {
+    // GIVEN
+    const openers = elementOpeners(withElements, childPages);
+
+    // WHEN
+    const run = () =>
+      withOpenedBy(withElements, { "parser/sql-command": { parser: "server.parser.l" } }, viewOf, openers);
+
+    // THEN
+    expect(run).toThrow(
+      [
+        "the texts do not match the specification:",
+        "parser/sql-command openedBy parser: server.parser.l opens parser/lexer",
+      ].join("\n"),
+    );
+  });
+
+  it("throws when a page names the box of a module, which opens the module's page by itself", () => {
+    // GIVEN
+    const openers = elementOpeners(withElements, childPages);
+
+    // WHEN
+    const run = () =>
+      withOpenedBy(withElements, { "parser/sql-command": { parser_2: "server.session" } }, viewOf, openers);
+
+    // THEN
+    expect(run).toThrow(
+      [
+        "the texts do not match the specification:",
+        "parser/sql-command openedBy parser_2: server.session opens session",
+      ].join("\n"),
+    );
+  });
+
   it("makes the box of an element open the element's page when that page names it", () => {
     // GIVEN
-    const openers = elementOpeners(withElements, elementPages);
+    const openers = elementOpeners(withElements, childPages);
     const ownView = (page: string) => (page === "session/cmd" ? "session_cmd" : undefined);
 
     // WHEN
@@ -188,22 +242,24 @@ describe("withOpenedBy", () => {
 
     // THEN
     expect(result.views[5]?.include).toEqual([
-      { fqn: "server.session" },
+      { fqn: "server.session.core" },
       { fqn: "ext_cmd", navigateTo: "session_cmd" },
     ]);
   });
 });
 
 describe("elementOpeners", () => {
-  it("lists the box of the element of each page on every diagram that draws the element but the page's own", () => {
+  it("lists the box of the element each diagram is scoped to on every other diagram that draws the element, with the page that draws the diagram at its top: a module's page, the page of an element and the page of a part", () => {
     // WHEN
-    const result = elementOpeners(withElements, [...elementPages, { id: "parser/sql-command", view: "parser_cmd" }]);
+    const result = elementOpeners(withElements, [...childPages, { id: "parser/sql-command", view: "parser_cmd" }]);
 
     // THEN
     expect(result).toEqual([
+      { view: "parser_2", element: "server.session", page: "session" },
       { view: "session", element: "ext_cmd", page: "session/cmd" },
       { view: "session_core", element: "ext_cmd", page: "session/cmd" },
-      { view: "session", element: "server.session", page: "session/core" },
+      { view: "session", element: "server.session.core", page: "session/core" },
+      { view: "parser", element: "server.parser.l", page: "parser/lexer" },
     ]);
   });
 });
