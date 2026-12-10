@@ -243,7 +243,7 @@ coverage:
         - storage/page/flags.md
       # The items the matrices, the drawings of links, the drawing of ranges and the byte tables show, left out of the
       # columns side by side. The page of byte layouts shows the drawings of links, the matrix of the flags and the byte
-      # tables, with the notes below the drawings of links.
+      # tables.
       read:
         - 種類は次のとおり
         - システムテーブルスペース @1
@@ -271,7 +271,6 @@ coverage:
         - トランザクションシステムのページ
         - 最初のロールバックセグメント
         - ディクショナリヘッダー
-        - 各 undo テーブルスペースは
         - 初期の大きさは
         - テーブルごとのテーブルスペースは 7 ページ
         - テーブルスペース ID は 4 バイトで

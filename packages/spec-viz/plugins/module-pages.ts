@@ -81,7 +81,8 @@ export interface ModulePageParts {
  * The flows of the documents the page shows (the module's page, or a child page) with the models drawn from them, the
  * drawings its texts name and the byte tables it draws among them (`layouts`, see layoutBands), in the order its texts
  * say (see drawing-order.ts), its class diagrams, and the elements of its diagram the reader chooses (see
- * page-details.ts; `borrow` finds a byte table of another page). Warns of the diagrams of the specification mermaid
+ * page-details.ts; `borrow` finds a byte table of another page, `taken` gives the notes below the drawings other pages
+ * take, see takenNotes). Warns of the diagrams of the specification mermaid
  * cannot read (not drawn); throws when the texts do not match.
  */
 export async function modulePageParts(
@@ -94,6 +95,7 @@ export async function modulePageParts(
   borrow: (id: string) => LayoutTable | undefined = () => undefined,
   index: SectionIndex = sectionIndex(specRoot),
   layouts: LayoutGroup[] = [],
+  taken: Record<string, string[]> = {},
 ): Promise<ModulePageParts> {
   const { id, module, shows, draws, children, held } = scope;
   const own = models.filter((candidate) => scope.drawsModel(modelPlace(candidate, index)) && !held?.has(candidate.id));
@@ -149,6 +151,7 @@ export async function modulePageParts(
     drawsFrom: (section) => sectionIds.includes(section),
     flows: withDrawings(flows, { ...drawings, trees, bands }, {}),
     notes: shownNotes,
+    taken,
     views,
     elementTitle,
     borrow,

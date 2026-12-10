@@ -3,7 +3,7 @@ import type { PageTexts } from "../c4/texts.ts";
 import type { C4View } from "../c4/types.ts";
 import { coverageSections, type SpecSections } from "../extract/coverage-sections.ts";
 import type { DocumentLines } from "../extract/model-flows.ts";
-import { borrowedSources, detailDrawings } from "./page-details.ts";
+import { borrowedSources, detailDrawings, takenNotes } from "./page-details.ts";
 
 const markdown = [
   "# 題",
@@ -152,6 +152,20 @@ describe("detailDrawings", () => {
     expect(run).toThrow("m compare m/a.md#要素: s.b is not an element of the page's diagram");
   });
 
+  it("leaves out of the columns the items the notes below a drawing of the section another page takes show", () => {
+    // GIVEN
+    const own = { compare: { "m/a.md#要素": { columns: ["MySQL の仕様", "MineSQL の仕様"] as [string, string] } } };
+    const taken = { "m/a.md#要素": ["a"], "m/a.md#流れ": ["c"] };
+
+    // WHEN
+    const result = detailDrawings({ ...sources(own), notes: {}, taken });
+
+    // THEN
+    expect(result.details.compares?.map((compare) => compare.texts)).toEqual([
+      ["MySQL での仕様", "MineSQL 特有の仕様", "b", "c"],
+    ]);
+  });
+
   it("lets a cell of a section laid side by side hold a timeline of the page", () => {
     // GIVEN
     const timeline = { id: "m/t.md", title: "", at: 0, from: ["m/a.md#流れ"], participants: ["C", "S"], flows: [] };
@@ -171,6 +185,23 @@ describe("detailDrawings", () => {
     expect(result.details.compares?.map((compare) => compare.rows)).toEqual([
       [{ left: [{ kind: "drawing", id: "m/t.md" }], right: [{ kind: "items", items: [{ text: "c", children: [] }] }] }],
     ]);
+  });
+});
+
+describe("takenNotes", () => {
+  it("gives the texts of the notes below each drawing taken by the sections it is drawn from, and no others", () => {
+    // GIVEN
+    const taken = new Map([["m/x", { "m/a.md#要素": ["m/a.md#要素"] }]]);
+    const all = {
+      "m/x": texts({ notes: { "m/a.md#要素": ["a"], "m/a.md#流れ": ["分解する"] } }),
+      "m/y": texts({ notes: { "m/a.md#要素": ["b"] } }),
+    };
+
+    // WHEN
+    const result = takenNotes(taken, all, [], spec);
+
+    // THEN
+    expect(result).toEqual({ "m/a.md#要素": ["a"] });
   });
 });
 

@@ -35,6 +35,7 @@ import { withoutHidden } from "../site/support-hiding.ts";
 import { drawingTakers, emptyTablesErrors, takenDrawings, takenSources, withTakenDrawings } from "./child-drawings.ts";
 import { assertCoverage, type ModulePageParts, modelsDir, modulePageParts, readModelDiagrams } from "./module-pages.ts";
 import { unownedCoverage } from "./page-coverage.ts";
+import { takenNotes } from "./page-details.ts";
 import { moduleDocumentPaths, pageScopes, scopedTables, withoutParts } from "./page-scopes.ts";
 import { relationModules, relationSlugs, withRelations } from "./relation-pages.ts";
 import { sectionIndex } from "./section-index.ts";
@@ -126,6 +127,8 @@ export async function writeModel(): Promise<SitePage[]> {
   const displays = pageDisplays(coverages, sections);
   const bytes = new Set(children.filter(bytesPage).map((child) => child.id));
   const drawnAmong = (id: string) => (bytes.has(id) ? (layouts.get(id) ?? []) : []);
+  const sources = takenSources(taken.taken, children, texts, models);
+  const takenNoted = takenNotes(sources, texts, models, sections);
   const parts = new Map<string, ModulePageParts>();
   for (const scope of scopes) {
     const own = await modulePageParts(
@@ -138,6 +141,7 @@ export async function writeModel(): Promise<SitePage[]> {
       borrow,
       index,
       drawnAmong(scope.id),
+      takenNoted,
     );
     parts.set(scope.id, own);
   }
@@ -167,7 +171,6 @@ export async function writeModel(): Promise<SitePage[]> {
     const dir = modules.find((module) => module.slug === page.split("/")[0])?.entry.dir;
     return dir !== undefined && existsSync(join(supportDir, `${dir}.md`));
   };
-  const sources = takenSources(taken.taken, children, texts, models);
   assertCoverage([...modulePages, ...relationPages], texts, models, sections, hasTable, sources);
   const first = modulePages.findIndex((page) => page.across);
   const acrossPages = first === -1 ? [] : modulePages.slice(first);
