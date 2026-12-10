@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { PageFlowGroup } from "../site/flows.ts";
 import { type Drawn, groupDrawn, movedGroups } from "./drawing-moves.ts";
-
-const drawing = (id: string, at: number) => ({ id, at }) as never;
-const note = (text: string) => ({ text, children: [] });
+import { drawing, note } from "./order-fixture.test-helper.ts";
 
 describe("groupDrawn", () => {
   it("lists the drawings of each group by the ids the texts key them by, with the keys of the texts", () => {
@@ -63,6 +61,29 @@ describe("movedGroups", () => {
       { flows: [drawing("a", 3)], sequences: [drawing("b", 3.5)], notes: { a: [note("a")] } },
       { flows: [drawing("c", 1)], notes: { c: [note("c")] } },
       { flows: [], sequences: [drawing("d", 8)] },
+    ]);
+  });
+
+  it("passes the joins and the notes of the other drawings of a group left out to the group its drawing went to", () => {
+    // GIVEN
+    const join = { id: "j", from: "taken", to: "own", title: "" } as never;
+    const groups: PageFlowGroup[] = [
+      { flows: [drawing("taken", 3)], notes: { taken: [note("taken")], own: [note("own")] }, joins: [join] },
+      { flows: [drawing("own", 9)] },
+    ];
+    const [taken] = groupDrawn(groups);
+    if (!taken) throw new Error("no drawing");
+
+    // WHEN
+    const result = movedGroups(groups, [at(taken, 1, 8)]);
+
+    // THEN
+    expect(result).toEqual([
+      {
+        flows: [drawing("own", 9), drawing("taken", 8)],
+        notes: { taken: [note("taken")], own: [note("own")] },
+        joins: [join],
+      },
     ]);
   });
 

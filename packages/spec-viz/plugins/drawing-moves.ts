@@ -1,38 +1,40 @@
 import type { PageFlowGroup, PageNote } from "../site/flows.ts";
+import { type DrawingList, drawingLists, hasDrawings } from "../site/group-drawings.ts";
+
+/** The key of the texts that names a drawing of each list of a group by its id. */
+const kinds: Record<DrawingList, string> = {
+  flows: "flows",
+  sequences: "sequences",
+  states: "states",
+  choices: "choices",
+  specTables: "tables",
+  prose: "prose",
+  intervals: "intervals",
+  links: "links",
+  ranges: "ranges",
+  timelines: "timelines",
+  trees: "trees",
+  scenarios: "scenarios",
+  syntax: "syntax",
+  bands: "bands",
+  matrices: "matrices",
+  byteBands: "bands",
+  formulas: "formulas",
+  compares: "compare",
+};
 
 /** The lists of the drawings of a group, each with the key of the texts that names a drawing of it by its id. */
-const lists = [
-  ["flows", "flows"],
-  ["sequences", "sequences"],
-  ["states", "states"],
-  ["choices", "choices"],
-  ["specTables", "tables"],
-  ["prose", "prose"],
-  ["intervals", "intervals"],
-  ["links", "links"],
-  ["ranges", "ranges"],
-  ["timelines", "timelines"],
-  ["trees", "trees"],
-  ["scenarios", "scenarios"],
-  ["syntax", "syntax"],
-  ["bands", "bands"],
-  ["matrices", "matrices"],
-  ["byteBands", "bands"],
-  ["formulas", "formulas"],
-  ["compares", "compare"],
-] as const;
-
-type ListKey = (typeof lists)[number][0];
+const lists = drawingLists.map((list) => [list, kinds[list]] as const);
 
 /** What the lists of a group have in common: each drawing's id, the place it is drawn at, and a section's own. */
 type Placed = { id: string; at: number; section?: string };
 
-const listOf = (group: PageFlowGroup | undefined, list: ListKey) => group?.[list] as Placed[] | undefined;
+const listOf = (group: PageFlowGroup | undefined, list: DrawingList) => group?.[list] as Placed[] | undefined;
 
 /** A drawing of a group: where it is, the id the texts key it by and the key, and the place the page draws it at. */
 export interface Drawn {
   group: number;
-  list: ListKey;
+  list: DrawingList;
   index: number;
   id: string;
   kind: string;
@@ -40,7 +42,7 @@ export interface Drawn {
 }
 
 /** The id the texts key a drawing by: a section laid side by side and the formulas of a section by the section's. */
-function keyOf(list: ListKey, drawing: Placed): string {
+function keyOf(list: DrawingList, drawing: Placed): string {
   if (list === "compares" && drawing.section !== undefined) return drawing.section;
   return list === "formulas" ? drawing.id.replace(/ \(formula\)$/, "") : drawing.id;
 }
@@ -70,7 +72,8 @@ export type Move = ({ drawn: Drawn } | { id: string }) & { group: number; at: nu
 /**
  * The groups with each drawing of `moves` drawn in its group at its place and not where it was, a class diagram of
  * models/ among the drawings of its group (`classes`, by its file). The notes below a drawing that leaves its group go
- * with it, and a group left with no drawing is left out.
+ * with it, and a group left with no drawing is left out, its joins and the notes below the other groups' drawings going
+ * to the group its first drawing went to.
  */
 export function movedGroups(groups: PageFlowGroup[], moves: Move[]): PageFlowGroup[] {
   const moving = moves.flatMap((move) => {
@@ -78,7 +81,7 @@ export function movedGroups(groups: PageFlowGroup[], moves: Move[]): PageFlowGro
     const drawing = listOf(groups[move.drawn.group], move.drawn.list)?.[move.drawn.index];
     return drawing ? [{ ...move.drawn, drawing, to: move.group, place: move.at }] : [];
   });
-  const moveOf = (group: number, list: ListKey, index: number) =>
+  const moveOf = (group: number, list: DrawingList, index: number) =>
     moving.find((move) => move.group === group && move.list === list && move.index === index);
   const leaving = moving.filter((move) => move.to !== move.group);
   const notesOf = (id: string) => groups.flatMap((group) => group.notes?.[id] ?? []);
@@ -124,7 +127,22 @@ export function movedGroups(groups: PageFlowGroup[], moves: Move[]): PageFlowGro
     return Object.fromEntries(entries.filter(([key]) => !left.has(key))) as unknown as PageFlowGroup;
   });
   const sources = new Set(leaving.map((move) => move.group));
-  return moved.filter(
-    (group, at) => !sources.has(at) || groupDrawn([group]).length > 0 || (group.classes ?? []).length > 0,
-  );
+  const dropped = moved.flatMap((group, at) => (sources.has(at) && !hasDrawings(group) ? [at] : []));
+  const heir = (from: number) => leaving.find((move) => move.group === from)?.to;
+  const heldBy = (at: number) => dropped.flatMap((from) => (heir(from) === at ? (moved[from] ?? []) : []));
+  return moved.flatMap((group, at) => (dropped.includes(at) ? [] : [withHeld(group, heldBy(at))]));
+}
+
+/** The group with the notes and the joins of `held`, the groups left out, after its own. */
+function withHeld(group: PageFlowGroup, held: PageFlowGroup[]): PageFlowGroup {
+  if (held.length === 0) return group;
+  const notes = [group, ...held]
+    .flatMap((one) => Object.entries(one.notes ?? {}))
+    .reduce<Record<string, PageNote[]>>((all, [id, own]) => ({ ...all, [id]: [...(all[id] ?? []), ...own] }), {});
+  const joins = [group, ...held].flatMap((one) => one.joins ?? []);
+  return {
+    ...group,
+    ...(Object.keys(notes).length > 0 ? { notes } : {}),
+    ...(joins.length > 0 ? { joins } : {}),
+  };
 }
