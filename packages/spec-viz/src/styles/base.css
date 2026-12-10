@@ -25,7 +25,7 @@
   /* mermaid writes its text at 16px: a diagram is not drawn smaller than this, so that its text stays 11px or more. */
   --drawn-min-scale: 0.7;
   --blur: blur(24px) saturate(150%);
-  /* The edge of a note of a sequence diagram (stage.css), which a note that opens a page draws under its text. */
+  /* The edge of a note of a sequence diagram (stage-rows.css), which a note that opens a page draws under its text. */
   --note-border-width: 1px;
   --note-radius: 4px;
   /* How strong a row of a sequence diagram is drawn before its step and after it. */
