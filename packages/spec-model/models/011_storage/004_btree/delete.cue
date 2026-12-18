@@ -7,20 +7,145 @@ flows: {
 		of:   "btree.record"
 		name: "削除マークと物理削除"
 		steps: {
-			"mark-clustered": {kind: "action", text: "削除の操作が、クラスタ化インデックスのレコードに削除マークを立てる", next: "mark-secondary"}
-			"mark-secondary": {kind: "action", text: "セカンダリインデックスのレコードにも削除マークを立てる", next: "purge-select"}
-			"purge-select":   {kind: "action", text: "パージが、どの Read View からも見えなくなったレコードを選ぶ", next: "leaf-only"}
-			"leaf-only":      {kind: "decision", question: "リーフノードだけで消せるか", yes: "optimistic", no: "pessimistic"}
-			"optimistic":     {kind: "action", text: "リーフノードを X で取って消す (楽観モード)"}
-			"pessimistic":    {kind: "action", text: "B+Tree レベルのラッチを SX で取り、リーフノードと左右の兄弟ノードを X で取る (悲観モード)", next: "remove"}
-			"remove":         {kind: "action", text: "レコードを消す", next: "is-empty"}
-			"is-empty":       {kind: "decision", question: "ノードが空になったか", yes: "free-node", no: "should-merge"}
-			"free-node":      {kind: "action", text: "ノードを解放してテーブルスペースへ返す"}
-			"should-merge":   {kind: "decision", question: "ルートノード以外で、アンダーフローしたか、そのレベルのノードが 1 つだけか", yes: "has-sibling", no: "end"}
-			"end":            {kind: "action", text: "終わり"}
-			"has-sibling":    {kind: "decision", question: "そのレベルに他のノードがあるか", yes: "merge", no: "lift"}
-			"lift":           {kind: "action", text: "レコードを親へ持ち上げ、ルートを縮退させる"}
-			"merge":          {kind: "action", text: "左の兄弟ノード、次に右の兄弟ノードへのマージを試みる"}
+			"mark-clustered": {
+				kind:  "action"
+				text:  "削除の操作が、クラスタ化インデックスのレコードに削除マークを立てる"
+				actor: "削除の操作"
+				next:  "mark-secondary"
+				links: [
+					{to: "elements.btree.record"},
+					{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
+					{to: "layouts.record-header", part: "fields.情報ビット"},
+				]
+			}
+			"mark-secondary": {
+				kind: "action"
+				text: "セカンダリインデックスのレコードにも削除マークを立てる"
+				next: "purge-select"
+				links: [
+					{to: "elements.btree.record"},
+					{to: "elements.btree.index", part: "kinds.セカンダリインデックス"},
+					{to: "layouts.record-header", part: "fields.情報ビット"},
+				]
+			}
+			"purge-select": {
+				kind:  "action"
+				text:  "パージが、どの Read View からも見えなくなったレコードを選ぶ"
+				actor: "パージ"
+				next:  "leaf-only"
+				links: [
+					{to: "elements.btree.record"},
+					{to: "elements.purge"},
+					{to: "elements.undo"},
+				]
+			}
+			"leaf-only": {
+				kind:     "decision"
+				question: "リーフノードだけで消せるか"
+				yes:      "leaf-latch"
+				no:       "tree-latch"
+				links:    [{to: "elements.btree.node", part: "kinds.リーフノード"}]
+			}
+			"leaf-latch": {
+				kind:    "action"
+				text:    "リーフノードを X で取る"
+				latches: [{on: "リーフノード", mode: "X"}]
+				next:    "optimistic"
+				links:   [{to: "elements.btree.node", part: "kinds.リーフノード"}]
+			}
+			"optimistic": {
+				kind:  "action"
+				text:  "消す (楽観モード)"
+				mode:  "optimistic"
+				links: [{to: "terms.optimistic"}]
+			}
+			"tree-latch": {
+				kind:    "action"
+				text:    "B+Tree レベルのラッチを SX で取る"
+				latches: [{on: "B+Tree レベル", mode: "SX"}]
+				next:    "pessimistic"
+				links:   [{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"}]
+			}
+			"pessimistic": {
+				kind: "action"
+				text: "リーフノードと左右の兄弟ノードを X で取る (悲観モード)"
+				mode: "pessimistic"
+				latches: [
+					{on: "リーフノード", mode: "X"},
+					{on: "左右の兄弟ノード", mode: "X"},
+				]
+				next: "remove"
+				links: [
+					{to: "elements.btree.node", part: "kinds.リーフノード"},
+					{to: "relations.node-siblings"},
+					{to: "terms.pessimistic"},
+				]
+			}
+			"remove": {kind: "action", text: "レコードを消す", next: "is-empty", links: [{to: "elements.btree.record"}]}
+			"is-empty": {
+				kind:     "decision"
+				question: "ノードが空になったか"
+				yes:      "free-node"
+				no:       "should-merge"
+				links:    [{to: "elements.btree.node"}]
+			}
+			"free-node": {
+				kind: "action"
+				text: "ノードを解放してテーブルスペースへ返す"
+				links: [
+					{to: "elements.btree.node"},
+					{to: "elements.tablespace"},
+				]
+			}
+			"should-merge": {
+				kind:       "decision"
+				question:   "ルートノード以外で、アンダーフローしたか、そのレベルのノードが 1 つだけか"
+				quantities: [{subject: "そのレベルのノード", value: 1, unit: "つ"}]
+				yes:        "has-sibling"
+				no:         "end"
+				links: [
+					{to: "relations.index-root"},
+					{to: "elements.btree.node"},
+					{to: "relations.node-siblings"},
+					{to: "terms.underflow"},
+				]
+			}
+			"end": {kind: "action", text: "終わり"}
+			"has-sibling": {
+				kind:     "decision"
+				question: "そのレベルに他のノードがあるか"
+				yes:      "merge-left"
+				no:       "lift"
+				links: [
+					{to: "elements.btree.node"},
+					{to: "relations.node-siblings"},
+				]
+			}
+			"lift": {
+				kind: "action"
+				text: "レコードを親へ持ち上げる"
+				next: "shrink-root"
+				links: [
+					{to: "elements.btree.node"},
+					{to: "elements.btree.record"},
+				]
+			}
+			"shrink-root": {
+				kind:  "action"
+				text:  "ルートを縮退させる"
+				links: [{to: "relations.index-root"}]
+			}
+			"merge-left": {
+				kind:  "action"
+				text:  "左の兄弟ノードへのマージを試みる"
+				next:  "merge-right"
+				links: [{to: "relations.node-siblings"}]
+			}
+			"merge-right": {
+				kind:  "action"
+				text:  "右の兄弟ノードへのマージを試みる"
+				links: [{to: "relations.node-siblings"}]
+			}
 		}
 		source: {section: "削除マークと物理削除", lines: list.Range(444, 457, 1)}
 	}
@@ -28,63 +153,133 @@ flows: {
 
 rules: {
 	"delete-mark-clustered": {
-		of:     "btree.record"
-		shape:  "reaction"
-		on:     "削除マークを立てる"
-		when:   "クラスタ化インデックスのレコード"
-		then:   "トランザクション ID とロールバックポインタも書き換える"
+		of:    "btree.record"
+		shape: "reaction"
+		on:    "削除マークを立てる"
+		when:  "クラスタ化インデックスのレコード"
+		then:  "トランザクション ID とロールバックポインタも書き換える"
+		links: [
+			{to: "flows.delete", part: "steps.mark-clustered", as: "refines"},
+			{to: "elements.btree.record"},
+			{to: "layouts.record-header", part: "fields.情報ビット"},
+			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
+			{to: "layouts.clustered-record", part: "fields.トランザクション ID"},
+			{to: "layouts.clustered-record", part: "fields.ロールバックポインタ"},
+		]
 		source: {section: "削除マークと物理削除", lines: [459]}
 	}
 	"purge-unchanged-only": {
-		of:        "btree.record"
-		shape:     "invariant"
-		statement: "パージは、クラスタ化インデックスのレコードを削除マークの後に変更されていないときだけ消す"
-		source:    {section: "削除マークと物理削除", lines: [460]}
+		of:    "btree.record"
+		shape: "ordered-trial"
+		on:    "パージが、クラスタ化インデックスのレコードを消すかを決める"
+		actor: "パージ"
+		cases: [{
+			when: "削除マークの後に変更されていない"
+			then: "消す"
+		}]
+		otherwise: "消さない"
+		links: [
+			{to: "flows.delete", as: "refines"},
+			{to: "elements.btree.record"},
+			{to: "elements.purge"},
+			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
+			{to: "layouts.record-header", part: "fields.情報ビット"},
+		]
+		source: {section: "削除マークと物理削除", lines: [460]}
 	}
 	"update-primary-key": {
-		of:     "btree.record"
-		shape:  "reaction"
-		on:     "主キーのカラムを変える更新"
-		then:   "古いレコードに削除マークを立てて新しいレコードを挿入する"
-		notes:  ["セカンダリインデックスも、キーのカラムが変わる更新は同じ手順"]
+		of:    "btree.record"
+		shape: "reaction"
+		on:    "主キーのカラムを変える更新"
+		then:  ["古いレコードに削除マークを立てる", "新しいレコードを挿入する"]
+		links: [
+			{to: "elements.btree.record"},
+			{to: "layouts.clustered-record", part: "fields.主キーのカラム"},
+			{to: "layouts.record-header", part: "fields.情報ビット"},
+			{to: "flows.insert"},
+		]
+		source: [{section: "更新", lines: [430]}, {section: "削除マークと物理削除", lines: [461]}]
+	}
+	"update-secondary-key": {
+		of:    "btree.record"
+		shape: "reaction"
+		on:    "セカンダリインデックスの、キーのカラムが変わる更新"
+		then:  ["古いレコードに削除マークを立てる", "新しいレコードを挿入する"]
+		links: [
+			{to: "rules.update-primary-key"},
+			{to: "elements.btree.index", part: "kinds.セカンダリインデックス"},
+			{to: "layouts.secondary-record", part: "fields.キーのカラム"},
+		]
 		source: {section: "削除マークと物理削除", lines: [461, 462]}
 	}
 	"optimistic-delete": {
-		of:        "btree.node"
-		shape:     "invariant"
-		statement: "楽観モードの削除は、消した後のノードがアンダーフローしないときだけ成功する"
-		source:    {section: "削除マークと物理削除", lines: [463]}
+		of:    "btree.node"
+		shape: "ordered-trial"
+		on:    "楽観モードの削除"
+		cases: [{
+			when: "消した後のノードがアンダーフローしない"
+			then: "成功する"
+		}]
+		otherwise: "成功しない"
+		links: [
+			{to: "flows.delete", part: "steps.optimistic", as: "refines"},
+			{to: "terms.optimistic"},
+			{to: "terms.underflow"},
+		]
+		source: {section: "削除マークと物理削除", lines: [463]}
 	}
 	"merge-needs-fit": {
-		of:        "btree.node"
-		shape:     "invariant"
-		statement: "マージでは、兄弟ノードを再編成しても入らないときはマージしない"
-		source:    {section: "削除マークと物理削除", lines: [464]}
+		of:    "btree.node"
+		shape: "reaction"
+		on:    "マージ"
+		when:  "兄弟ノードを再編成しても入らない"
+		then:  "マージしない"
+		links: [
+			{to: "flows.delete", part: "steps.merge-left", as: "refines"},
+			{to: "flows.delete", part: "steps.merge-right", as: "refines"},
+			{to: "relations.node-siblings"},
+			{to: "rules.can-merge"},
+			{to: "rules.merge-reorganize-sibling"},
+			{to: "terms.reorganize"},
+		]
+		source: {section: "削除マークと物理削除", lines: [464]}
 	}
 	"merge-relink": {
-		of:     "btree.node"
-		shape:  "reaction"
-		on:     "マージ"
-		then:   "マージで消えるノードを指していた境界キーを親ブランチノードから消し、リーフノードの連結リストを繋ぎ直す"
+		of:    "btree.node"
+		shape: "reaction"
+		on:    "マージ"
+		then: [
+			"マージで消えるノードを指していた境界キーを親ブランチノードから消す",
+			"リーフノードの連結リストを繋ぎ直す",
+		]
+		links: [
+			{to: "flows.delete", part: "steps.merge-left", as: "refines"},
+			{to: "flows.delete", part: "steps.merge-right", as: "refines"},
+			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+			{to: "elements.btree.node", part: "kinds.ブランチノード"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+			{to: "relations.node-siblings"},
+		]
 		source: {section: "削除マークと物理削除", lines: [465]}
 	}
 	"underflow": {
-		of:        "btree.node"
-		shape:     "invariant"
-		statement: "アンダーフローは、ノードのデータ量がマージの閾値を下回ることを指す"
-		notes:     ["データ量 = 空き領域の先頭 − 120 − 削除済みの合計バイト数"]
-		source:    {section: "削除マークと物理削除", lines: [466, 467]}
+		of:         "btree.node"
+		shape:      "invariant"
+		statement:  "アンダーフローは、ノードのデータ量がマージの閾値を下回ることを指す"
+		quantities: [{subject: "ノードのデータ量", op: "<", value: "マージの閾値"}]
+		links: [
+			{to: "rules.data-size"},
+			{to: "rules.merge-threshold"},
+		]
+		source: {section: "削除マークと物理削除", lines: [466]}
 	}
 	"merge-threshold": {
 		of:         "btree.node"
 		shape:      "formula"
 		name:       "マージの閾値"
 		expression: "ページサイズ × 50 / 100"
-		examples: [{
-			given:  "16 KB のページ"
-			result: "8192 バイト"
-		}]
-		source: {section: "削除マークと物理削除", lines: [468]}
+		quantities: [{subject: "マージの閾値", value: 8192, unit: "バイト", given: "16 KB のページ"}]
+		source:     {section: "削除マークと物理削除", lines: [468]}
 	}
 	"try-merge": {
 		of:        "btree.node"
@@ -96,49 +291,120 @@ rules: {
 			"そのレベルにノードが 1 つしかない",
 		]
 		rows: [
-			{when: ["any", "yes"], then: "マージを試みる (データ量によらず、レコードを親へ持ち上げてルートを縮退させる)"},
+			{when: ["any", "yes"], then: [
+				"マージを試みる",
+				"データ量によらず、レコードを親へ持ち上げる",
+				"ルートを縮退させる",
+			]},
 			{when: ["yes", "no"], then: "マージを試みる"},
 			{when: ["no", "no"], then: "マージを試みない"},
+		]
+		quantities: [{part: "conditions.2", subject: "そのレベルのノード", value: 1, unit: "つ"}]
+		links: [
+			{to: "flows.delete", part: "steps.should-merge", as: "refines"},
+			{to: "flows.delete", part: "steps.lift", as: "refines"},
+			{to: "flows.delete", part: "steps.shrink-root", as: "refines"},
+			{to: "relations.index-root"},
+			{to: "relations.node-siblings"},
+			{to: "terms.underflow"},
+			{to: "rules.data-size"},
+			{to: "elements.btree.record"},
 		]
 		source: {section: "削除マークと物理削除", lines: [469, 470, 471]}
 	}
 	"can-merge": {
 		of:         "btree.node"
-		shape:      "formula"
-		name:       "兄弟ノードへマージできる条件"
-		expression: "データ量 ≤ 空のノードの空き容量 − (兄弟ノードのデータ量 + 予約(兄弟ノードのレコード数 + 自分のレコード数))"
+		shape:      "invariant"
+		statement:  "兄弟ノードへマージできるのは、データ量 ≤ 空のノードの空き容量 − (兄弟ノードのデータ量 + 予約(兄弟ノードのレコード数 + 自分のレコード数)) が成り立つとき"
+		quantities: [{part: "statement", subject: "データ量", op: "<=", value: "空のノードの空き容量 − (兄弟ノードのデータ量 + 予約(兄弟ノードのレコード数 + 自分のレコード数))"}]
 		terms:      [{term: "予約(n)", meaning: "ノードの節の予約と同じ式"}]
-		notes:      ["兄弟ノードの空き領域にそのまま入らなければ、兄弟ノードを再編成してから移す"]
 		examples: [{
-			given: "16 KB のページで、データ量 8000、レコード数 40 のノードを左の兄弟ノードへマージするとき"
+			part:  "statement"
+			given: "16 KB のページで、データ量 8000、レコード数 40 のノードを左の兄弟ノードへマージするとき、左の兄弟ノードのデータ量は 7000、レコード数は 35 とする"
 			steps: [
-				"左の兄弟ノードのデータ量は 7000、レコード数は 35 とする",
-				"8000 < 8192 なのでアンダーフローしている",
-				"予約は (2 × 75 + 3) / 4 = 38 で、左の兄弟ノードに入る量は 16252 − (7000 + 38) = 9214",
+				{expression: "8000 < 8192", concludes: "アンダーフローしている"},
+				{subject: "予約", expression: "(2 × 75 + 3) / 4", equals: 38},
+				{subject: "左の兄弟ノードに入る量", expression: "16252 − (7000 + 38)", equals: 9214},
+				{expression: "8000 ≤ 9214"},
 			]
-			result: "8000 ≤ 9214 なので、左の兄弟ノードへマージできる"
+			result: "左の兄弟ノードへマージできる"
+			reasons: [
+				{part: "steps.1", kind: "because", text: "8000 < 8192"},
+				{part: "result", kind: "because", text: "8000 ≤ 9214"},
+			]
 		}]
-		source: {section: "削除マークと物理削除", lines: [472, 473, 474, 475, 479, 480, 481, 482, 483]}
+		links: [
+			{to: "flows.delete", part: "steps.merge-left", as: "refines"},
+			{to: "flows.delete", part: "steps.merge-right", as: "refines"},
+			{to: "rules.data-size"},
+			{to: "rules.empty-free-space"},
+			{to: "relations.node-siblings"},
+			{to: "rules.directory-reserve"},
+			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
+			{to: "terms.underflow"},
+			{to: "rules.merge-threshold"},
+		]
+		source: {section: "削除マークと物理削除", lines: [472, 473, 474, 479, 480, 481, 482, 483]}
+	}
+	"merge-reorganize-sibling": {
+		of:    "btree.node"
+		shape: "reaction"
+		on:    "マージでレコードを移す"
+		when:  "兄弟ノードの空き領域にそのまま入らない"
+		then:  ["兄弟ノードを再編成する", "移す"]
+		links: [
+			{to: "rules.can-merge", as: "refines"},
+			{to: "relations.node-siblings"},
+			{to: "elements.btree.node", part: "attributes.空き領域"},
+			{to: "terms.reorganize"},
+		]
+		source: {section: "削除マークと物理削除", lines: [475]}
 	}
 	"merge-left": {
-		of:     "btree.node"
-		shape:  "reaction"
-		on:     "左の兄弟ノードへのマージ"
-		then:   "全レコードを左の兄弟ノードの末尾に移し、親ブランチノードから自分を指す境界キーを消す"
+		of:    "btree.node"
+		shape: "reaction"
+		on:    "左の兄弟ノードへのマージ"
+		then: [
+			"全レコードを左の兄弟ノードの末尾に移す",
+			"親ブランチノードから自分を指す境界キーを消す",
+		]
+		links: [
+			{to: "flows.delete", part: "steps.merge-left", as: "refines"},
+			{to: "rules.merge-relink", as: "refines"},
+			{to: "relations.node-siblings"},
+			{to: "elements.btree.record"},
+			{to: "elements.btree.node", part: "kinds.ブランチノード"},
+			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+		]
 		source: {section: "削除マークと物理削除", lines: [476]}
 	}
 	"merge-right": {
-		of:     "btree.node"
-		shape:  "reaction"
-		on:     "右の兄弟ノードへのマージ"
-		then:   "全レコードを右の兄弟ノードの先頭に移す"
-		notes:  ["親ブランチノードで自分を指していた境界キーを右の兄弟ノードへ向け、右の兄弟ノードの元の境界キーを消す"]
+		of:    "btree.node"
+		shape: "reaction"
+		on:    "右の兄弟ノードへのマージ"
+		then: [
+			"全レコードを右の兄弟ノードの先頭に移す",
+			"親ブランチノードで自分を指していた境界キーを右の兄弟ノードへ向ける",
+			"右の兄弟ノードの元の境界キーを消す",
+		]
+		links: [
+			{to: "flows.delete", part: "steps.merge-right", as: "refines"},
+			{to: "rules.merge-relink", as: "refines"},
+			{to: "relations.node-siblings"},
+			{to: "elements.btree.record"},
+			{to: "elements.btree.node", part: "kinds.ブランチノード"},
+			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+		]
 		source: {section: "削除マークと物理削除", lines: [477, 478]}
 	}
 	"no-redistribute": {
 		of:        "btree.node"
 		shape:     "invariant"
 		statement: "兄弟ノードからレコードを移して、ノードの使用量をそろえる操作は持たない"
-		source:    {section: "削除マークと物理削除", lines: [484]}
+		links: [
+			{to: "relations.node-siblings"},
+			{to: "elements.btree.record"},
+		]
+		source: {section: "削除マークと物理削除", lines: [484]}
 	}
 }

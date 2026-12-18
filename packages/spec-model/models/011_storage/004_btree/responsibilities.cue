@@ -2,65 +2,150 @@ package model
 
 responsibilities: {
 	"create-free": {
-		of:     "btree"
-		does:   true
-		text:   "B+Tree の作成と解放: ルートノードを 1 つ確保して空の B+Tree を作る"
-		notes:  ["解放では、全ノードのページをテーブルスペースへ返す"]
+		of:         "btree"
+		does:       true
+		name:       "B+Tree の作成と解放"
+		text:       "ルートノードを 1 つ確保して空の B+Tree を作る"
+		cases:      [{when: "解放", then: "全ノードのページをテーブルスペースへ返す"}]
+		quantities: [{part: "text", subject: "確保するルートノードの数", value: 1}]
+		links: [
+			{to: "relations.index-root"},
+			{to: "elements.btree.node"},
+			{to: "elements.tablespace"},
+		]
 		source: {section: "担うこと", lines: [11, 12]}
 	}
 	"search": {
-		of:     "btree"
-		does:   true
-		text:   "検索: キーに合うレコードの位置をルートノードからリーフノードまで降りて探し、カーソルで返す"
+		of:   "btree"
+		does: true
+		name: "検索"
+		text: "キーに合うレコードの位置をルートノードからリーフノードまで降りて探し、カーソルで返す"
+		links: [
+			{to: "flows.search"},
+			{to: "elements.btree.record"},
+			{to: "relations.index-root"},
+			{to: "elements.btree.node"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+			{to: "elements.btree.cursor"},
+		]
 		source: {section: "担うこと", lines: [13]}
 	}
 	"scan": {
-		of:     "btree"
-		does:   true
-		text:   "走査: カーソルを次 (前) のレコードへ進め、ノードの端では隣のリーフノードへ移る"
+		of:    "btree"
+		does:  true
+		name:  "走査"
+		text:  "カーソルを次 (前) のレコードへ進める"
+		cases: [{when: "ノードの端", then: "隣のリーフノードへ移る"}]
+		links: [
+			{to: "rules.scan-forward"},
+			{to: "flows.scan-backward"},
+			{to: "flows.move-to-next-leaf"},
+			{to: "elements.btree.cursor"},
+			{to: "elements.btree.record"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+			{to: "relations.node-siblings"},
+		]
 		source: {section: "担うこと", lines: [14]}
 	}
 	"insert": {
-		of:     "btree"
-		does:   true
-		text:   "挿入: レコードをリーフノードに書き、満杯なら分割して親ブランチノードに境界キーを足す"
+		of:    "btree"
+		does:  true
+		name:  "挿入"
+		text:  "レコードをリーフノードに書く"
+		cases: [{when: "満杯", then: "分割して親ブランチノードに境界キーを足す"}]
+		links: [
+			{to: "flows.insert"},
+			{to: "elements.btree.record"},
+			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+			{to: "elements.btree.node", part: "kinds.ブランチノード"},
+		]
 		source: {section: "担うこと", lines: [15]}
 	}
 	"update": {
-		of:     "btree"
-		does:   true
-		text:   "更新: 主キーが変わらない更新で、レコードをその場で書き換えるか、消して入れ直す"
+		of:   "btree"
+		does: true
+		name: "更新"
+		on:   "主キーが変わらない更新"
+		text: "レコードをその場で書き換えるか、消して入れ直す"
+		links: [
+			{to: "flows.update"},
+			{to: "elements.btree.record"},
+		]
 		source: {section: "担うこと", lines: [16]}
 	}
 	"delete": {
-		of:     "btree"
-		does:   true
-		text:   "削除マークと物理削除: 削除ではレコードに削除マークを立て、パージの要求で削除マークつきのレコードを消す"
-		notes:  ["アンダーフローしたノードを兄弟ノードとマージし、1 ノードしか残らないレベルはルートを縮退させる"]
+		of:   "btree"
+		does: true
+		name: "削除マークと物理削除"
+		text: "レコードに削除マークを立て、削除マークつきのレコードを消す"
+		cases: [
+			{when: "削除", then: "レコードに削除マークを立てる"},
+			{when: "パージの要求", then: "削除マークつきのレコードを消す"},
+			{when: "アンダーフローしたノード", then: "兄弟ノードとマージする"},
+			{when: "1 ノードしか残らないレベル", then: "ルートを縮退させる"},
+		]
+		quantities: [{part: "cases.4", subject: "そのレベルに残るノードの数", value: 1}]
+		links: [
+			{to: "flows.delete"},
+			{to: "elements.btree.record"},
+			{to: "layouts.record-header", part: "fields.情報ビット"},
+			{to: "elements.purge"},
+			{to: "elements.btree.node"},
+			{to: "relations.index-root"},
+			{to: "terms.underflow"},
+			{to: "relations.node-siblings"},
+			{to: "rules.try-merge"},
+		]
 		source: {section: "担うこと", lines: [17, 18]}
 	}
 	"row-version": {
-		of:     "btree"
-		does:   true
-		text:   "定義の変更への対応: レコードにバージョンを持ち、古いバージョンのレコードを現在の定義で読む"
+		of:   "btree"
+		does: true
+		name: "定義の変更への対応"
+		text: "レコードにバージョンを持ち、古いバージョンのレコードを現在の定義で読む"
+		links: [
+			{to: "elements.btree.record"},
+			{to: "layouts.before-origin", part: "fields.行バージョン"},
+			{to: "rules.row-version-write"},
+			{to: "rules.read-old-version"},
+		]
 		source: {section: "担うこと", lines: [19]}
 	}
 	"latch": {
-		of:     "btree"
-		does:   true
-		text:   "ラッチ: 同じ B+Tree への並行する操作を、B+Tree レベルのラッチとページラッチで調停する"
+		of:   "btree"
+		does: true
+		name: "ラッチ"
+		text: "同じ B+Tree への並行する操作を、B+Tree レベルのラッチとページラッチで調停する"
+		links: [
+			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+			{to: "rules.latch-by-operation"},
+		]
 		source: {section: "担うこと", lines: [20]}
 	}
 	"statistics": {
-		of:     "btree"
-		does:   true
-		text:   "統計の計算: リーフノードをサンプリングし、インデックスごとのキー値の種類数を見積もる"
+		of:   "btree"
+		does: true
+		name: "統計の計算"
+		text: "リーフノードをサンプリングし、インデックスごとのキー値の種類数を見積もる"
+		links: [
+			{to: "elements.statistics"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+			{to: "elements.btree.index"},
+		]
 		source: {section: "担うこと", lines: [21]}
 	}
 	"estimate-rows": {
-		of:     "btree"
-		does:   true
-		text:   "区間の行数の見積もり: 区間の両端までルートノードから降り、間のレコード数を数えるか見積もる"
+		of:   "btree"
+		does: true
+		name: "区間の行数の見積もり"
+		text: "区間の両端までルートノードから降り、間のレコード数を数えるか見積もる"
+		links: [
+			{to: "flows.estimate-rows"},
+			{to: "relations.index-root"},
+			{to: "elements.btree.node"},
+			{to: "elements.btree.record"},
+		]
 		source: {section: "担うこと", lines: [22]}
 	}
 	"no-row-lock": {
@@ -68,6 +153,7 @@ responsibilities: {
 		does:   false
 		text:   "行ロックと、ロック待ちの調停"
 		refs:   [{kind: "module", target: "011_storage/007_lock"}]
+		links:  [{to: "elements.lock"}]
 		source: {section: "担わないこと", lines: [26]}
 	}
 	"no-mvcc": {
@@ -75,34 +161,45 @@ responsibilities: {
 		does:   false
 		text:   "Read View による版の選択と、undo ログの書き込み"
 		refs:   [{kind: "module", target: "011_storage/006_undo"}]
+		links:  [{to: "elements.undo"}]
 		source: {section: "担わないこと", lines: [27]}
 	}
 	"no-off-page": {
-		of:     "btree"
-		does:   false
-		text:   "ページ外格納: 持たず、レコードは常に 1 ノードに収める"
-		refs:   [{kind: "sdr", target: "SDR-0033"}]
+		of:         "btree"
+		does:       false
+		name:       "ページ外格納"
+		text:       "持たず、レコードは常に 1 ノードに収める"
+		quantities: [{subject: "レコードを収めるノードの数", value: 1}]
+		refs:       [{kind: "sdr", target: "SDR-0033"}]
+		links: [
+			{to: "elements.btree.record"},
+			{to: "elements.btree.node"},
+		]
 		source: {section: "担わないこと", lines: [28]}
 	}
 	"no-adaptive-hash": {
 		of:     "btree"
 		does:   false
-		text:   "適応型ハッシュインデックス: 持たない"
+		name:   "適応型ハッシュインデックス"
+		text:   "持たない"
 		refs:   [{kind: "sdr", target: "SDR-0028"}]
 		source: {section: "担わないこと", lines: [29]}
 	}
 	"no-hidden-clustered-index": {
 		of:     "btree"
 		does:   false
-		text:   "主キーのないテーブルのための隠しクラスタ化インデックス: 持たない"
+		name:   "主キーのないテーブルのための隠しクラスタ化インデックス"
+		text:   "持たない"
 		refs:   [{kind: "sdr", target: "SDR-0032"}]
 		source: {section: "担わないこと", lines: [30]}
 	}
 	"no-fulltext-spatial": {
-		of:     "btree"
-		does:   false
-		text:   "全文インデックスと空間インデックス: 持たない (文法に含めない)"
-		source: {section: "担わないこと", lines: [31]}
+		of:      "btree"
+		does:    false
+		name:    "全文インデックスと空間インデックス"
+		text:    "持たない"
+		reasons: [{text: "文法に含めない"}]
+		source:  {section: "担わないこと", lines: [31]}
 	}
 }
 
@@ -111,30 +208,40 @@ terms: {
 		of:         "btree.node.pageDirectory.slot"
 		name:       "所有者"
 		definition: "スロットが所有するレコードのうち最後のレコード"
+		links:      [{to: "elements.btree.record"}]
 		source:     {section: "ノード", lines: [109]}
 	}
 	"reorganize": {
 		of:         "btree.node"
 		name:       "再編成"
-		definition: "断片化で入らないときに、ノードを詰め直すこと"
+		definition: "ノードを詰め直すこと"
 		source:     {section: "ノード", lines: [121]}
 	}
 	"record-origin": {
 		of:         "btree.record"
 		name:       "レコードの起点"
 		definition: "レコードヘッダーの直後 (最初のカラムの先頭)"
-		source:     {section: "レコード", lines: [206]}
+		links: [
+			{to: "elements.btree.record", part: "attributes.レコードヘッダー"},
+			{to: "layouts.record-header"},
+		]
+		source: {section: "レコード", lines: [206]}
 	}
 	"min-record": {
 		of:         "btree.record"
 		name:       "最小レコード"
-		definition: "そのレベルの左端の先頭レコード (最小レコードの印を持つノードポインタ)"
-		source:     {section: "キーの比較", lines: [280]}
+		definition: "そのレベルの左端の先頭レコード"
+		links: [
+			{to: "layouts.record-header", part: "fields.情報ビット"},
+			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+		]
+		source: [{section: "レコード", lines: [198, 219]}, {section: "キーの比較", lines: [280]}]
 	}
 	"optimistic": {
 		of:         "btree"
 		name:       "楽観モード"
 		definition: "リーフノードだけを変える操作"
+		links:      [{to: "elements.btree.node", part: "kinds.リーフノード"}]
 		source:     {section: "カーソル", lines: [297]}
 	}
 	"pessimistic": {
@@ -153,12 +260,67 @@ terms: {
 		of:         "btree.node"
 		name:       "早めの分割"
 		definition: "クラスタ化インデックスのリーフノードで、入る空きがあっても分割に進むこと"
-		source:     {section: "挿入と分割", lines: [404]}
+		links: [
+			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+			{to: "rules.early-split"},
+		]
+		source: {section: "挿入と分割", lines: [404]}
+	}
+	"right-direction": {
+		of:         "btree.node"
+		name:       "右方向"
+		definition: "新しいレコードが最後の挿入の直後"
+		links: [
+			{to: "elements.btree.record"},
+			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
+		]
+		source: {section: "挿入と分割", lines: [388]}
+	}
+	"left-direction": {
+		of:         "btree.node"
+		name:       "左方向"
+		definition: "新しいレコードが最後の挿入の直前"
+		links: [
+			{to: "elements.btree.record"},
+			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
+		]
+		source: {section: "挿入と分割", lines: [391]}
+	}
+	"optimistic-update": {
+		of:         "btree.record"
+		name:       "楽観的な更新"
+		definition: "古いレコードを消し、同じ位置に新しいレコードを入れること"
+		source:     {section: "更新", lines: [421]}
+	}
+	"pessimistic-update": {
+		of:         "btree.record"
+		name:       "悲観的な更新"
+		definition: "古いレコードを消し、新しいレコードを入れること"
+		source:     {section: "更新", lines: [423]}
 	}
 	"underflow": {
 		of:         "btree.node"
 		name:       "アンダーフロー"
 		definition: "ノードのデータ量がマージの閾値を下回ること"
-		source:     {section: "削除マークと物理削除", lines: [466]}
+		links: [
+			{to: "rules.data-size"},
+			{to: "rules.merge-threshold"},
+		]
+		source: {section: "削除マークと物理削除", lines: [466]}
+	}
+	"position-in-page": {
+		of:         "btree.node"
+		name:       "ページ内の位置"
+		definition: "infimum を 0、先頭のレコードを 1 とする番号"
+		quantities: [
+			{subject: "infimum の番号", value: 0},
+			{subject: "先頭のレコードの番号", value: 1},
+		]
+		links: [
+			{to: "elements.btree.record"},
+			{to: "elements.btree.record", part: "kinds.infimum"},
+		]
+		source: {section: "区間の行数の見積もり", lines: [502]}
 	}
 }
