@@ -8,24 +8,44 @@ module: {
 }
 
 elements: {
-	"btree": {name: "B+Tree", summary: "インデックスを格納する木構造"}
+	"btree": {
+		name:    "B+Tree"
+		summary: "テーブル本体 (クラスタ化インデックス) とセカンダリインデックスを格納する"
+		links: [
+			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
+			{to: "elements.btree.index", part: "kinds.セカンダリインデックス"},
+		]
+		source: {section: "B+Tree", lines: [3]}
+	}
 	"btree.index": {
 		name:    "インデックス"
 		parent:  "btree"
 		summary: "1 つの B+Tree"
 		kinds: {
-			"クラスタ化インデックス": "主キーの順に行の全カラムを持つ、テーブル本体"
-			"セカンダリインデックス": "キーのカラムに主キーのカラムを足して行を一意にする"
+			"クラスタ化インデックス": {}
+			"セカンダリインデックス": {}
 		}
 		attributes: {
-			"インデックス ID":         "インデックスを識別する"
-			"ルートノードのページ番号":      "B+Tree の生存中は不変"
-			"キーのカラムの並び":         "キーにするカラムの順"
-			"位置を一意に決めるキーのカラム数":  "クラスタ化は主キーのカラム数、セカンダリは全カラム"
-			"リーフノード用の segment":  "リーフノードのページを確保する先"
-			"ブランチノード用の segment": "ブランチノードのページを確保する先"
-			"B+Tree レベルのラッチ":    "S / SX / X"
+			"インデックス ID": {}
+			"ルートノードのページ番号": summary: "B+Tree の生存中は不変"
+			"キーのカラムの並び":             {}
+			"レコードの位置を一意に決めるキーのカラム数": {}
+			"リーフノード用の segment":      {}
+			"ブランチノード用の segment":     {}
+			"B+Tree レベルのラッチ": values: ["S", "SX", "X"]
 		}
+		quantities: [
+			{part: "summary", subject: "B+Tree の数", value: 1},
+			{part: "kinds", subject: "種類の数", value: 2},
+			{part: "attributes", subject: "segment の数", value: 2},
+		]
+		links: [
+			{to: "elements.btree.node"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+			{to: "elements.btree.node", part: "kinds.ブランチノード"},
+			{to: "elements.btree.record"},
+			{to: "rules.root-page-fixed"},
+		]
 		source: {section: "構成要素", lines: [35, 36, 37, 38, 39, 71]}
 	}
 	"btree.node": {
@@ -33,106 +53,274 @@ elements: {
 		parent:  "btree"
 		summary: "B+Tree の 1 ノードで、1 ページを使う"
 		kinds: {
-			"リーフノード":  "レベル 0 のノード"
-			"ブランチノード": "レベル 1 以上のノード"
-			"ルートノード":  "2 つの segment のヘッダーをページヘッダーに持つ、ただ 1 つのノード"
+			"リーフノード": summary:  "レベル 0 のノード"
+			"ブランチノード": summary: "レベル 0 より上のノード"
 		}
 		attributes: {
-			"同じレベルの前後のノードのページ番号": "ファイルヘッダーに持つ (同じレベルのノードは双方向連結リスト)"
-			"infimum と supremum": "最大下限レコードと最小上限レコード。先頭に置き、レコードのリストの両端にする"
-			"レコードのリスト":           "次のレコードへのオフセットで infimum から supremum まで単方向に繋がる"
-			"空き領域":               "レコードの領域とページディレクトリの間"
+			"同じレベルの前後のノードのページ番号": summary: "ファイルヘッダーに持つ (同じレベルのノードは双方向連結リスト)"
+			"infimum と supremum": summary: "最大下限レコードと最小上限レコード。先頭に置き、レコードのリストの両端にする"
+			"レコードのリスト": summary:           "次のレコードへのオフセットで infimum から supremum まで単方向に繋がる"
+			"空き領域": {}
 		}
-		source: {section: "構成要素", lines: [40, 41, 42, 49, 50, 52, 54, 72]}
+		quantities: [
+			{part: "summary", subject: "ノードが使うページの数", value: 1},
+			{part: "kinds.リーフノード", subject: "レベル", value: 0},
+			{part: "kinds.ブランチノード", subject: "レベル", op: ">", value: 0},
+		]
+		links: [
+			{to: "elements.btree.node.pageHeader", part: "attributes.レベル"},
+			{to: "layouts.page-header", part: "fields.レベル"},
+			{to: "layouts.page", part: "fields.ファイルヘッダー"},
+			{to: "relations.node-siblings"},
+			{to: "layouts.page", part: "fields.infimum"},
+			{to: "layouts.page", part: "fields.supremum"},
+			{to: "elements.btree.record"},
+			{to: "elements.btree.record", part: "kinds.infimum"},
+			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "layouts.record-header", part: "fields.次のレコード"},
+			{to: "rules.next-offset"},
+			{to: "elements.btree.node.freeList"},
+		]
+		source: {section: "構成要素", lines: [40, 41, 42, 50, 52, 54, 72]}
 	}
 	"btree.node.pageHeader": {
-		name:    "ページヘッダー"
-		parent:  "btree.node"
-		summary: "ノードの数え上げと位置を持つ欄"
+		name:   "ページヘッダー"
+		parent: "btree.node"
 		attributes: {
-			"スロット数、レコード数、確保済みのレコード数":                    "確保済みのレコード数は削除済みを含む"
-			"空き領域の先頭、削除で空いたレコードのリストの先頭、削除済みレコードの合計バイト数": "空きの管理に使う位置と量"
-			"最後の挿入位置と挿入の方向":                             "挿入のたびに更新する"
-			"このノードを変えた最大のトランザクション ID、レベル、インデックス ID":     "最大のトランザクション ID を書くのはセカンダリインデックスのリーフノードだけで、他のノードでは 0 のまま"
+			"ページディレクトリのスロット数": {}
+			"レコード数":           {}
+			"確保済みのレコード数": summary: "削除済みを含む"
+			"空き領域の先頭":           {}
+			"削除で空いたレコードのリストの先頭": {}
+			"削除済みレコードの合計バイト数":   {}
+			"最後の挿入位置":           {}
+			"挿入の方向": values: ["右", "左", "方向なし"]
+			"このノードを変えた最大のトランザクション ID": {}
+			"レベル":                     {}
+			"インデックス ID":               {}
 		}
-		source: {section: "構成要素", lines: [43, 44, 45, 46, 47, 48]}
+		links: [
+			{to: "elements.btree.node.pageDirectory.slot"},
+			{to: "elements.btree.record"},
+			{to: "elements.btree.node", part: "attributes.空き領域"},
+			{to: "elements.btree.node.freeList"},
+			{to: "elements.btree.index", part: "attributes.インデックス ID"},
+		]
+		source: [
+			{section: "構成要素", lines: [43, 44, 45, 46, 47]},
+			{section: "ノード", lines: [117]},
+		]
 	}
 	"btree.node.pageDirectory": {
 		name:    "ページディレクトリ"
 		parent:  "btree.node"
 		summary: "ページ末尾から先頭方向へ伸びるスロットの並び"
-		source:  {section: "構成要素", lines: [53]}
+		links: [
+			{to: "elements.btree.node.pageDirectory.slot"},
+			{to: "elements.btree.record"},
+			{to: "layouts.page", part: "fields.ページディレクトリ"},
+		]
+		source: {section: "構成要素", lines: [53]}
 	}
 	"btree.node.pageDirectory.slot": {
 		name:    "スロット"
 		parent:  "btree.node.pageDirectory"
 		summary: "所有するレコードの末尾のオフセットを持つ"
-		source:  {section: "構成要素", lines: [53]}
+		links: [
+			{to: "elements.btree.record"},
+			{to: "terms.owner"},
+			{to: "rules.slot-owner"},
+		]
+		source: {section: "構成要素", lines: [53]}
 	}
 	"btree.node.freeList": {
-		name:    "削除で空いたレコードのリスト"
-		parent:  "btree.node"
-		summary: "削除したレコードの領域を繋いだリスト"
-		source:  {section: "構成要素", lines: [54]}
+		name:   "削除で空いたレコードのリスト"
+		parent: "btree.node"
+		links:  [{to: "elements.btree.record"}]
+		source: {section: "構成要素", lines: [54]}
 	}
 	"btree.record": {
 		name:    "レコード"
 		parent:  "btree"
 		summary: "ノードに置いた行またはノードポインタの物理形式"
 		kinds: {
-			"通常":       "行を表すレコード"
-			"ノードポインタ":  "ブランチノードのレコード。境界キーと、子ノードのページ番号 (4 バイト) を持つ"
-			"infimum":  "最大下限レコード"
-			"supremum": "最小上限レコード"
+			"通常": {}
+			"ノードポインタ": summary:  "ブランチノードのレコード。境界キーと、子ノードのページ番号 (4 バイト)"
+			"infimum": summary:  "最大下限レコード"
+			"supremum": summary: "最小上限レコード"
 		}
 		attributes: {
-			"レコードヘッダー (固定 5 バイト)": "情報ビット (最小レコード、削除マーク、バージョンあり) と所有数、ページ内の通し番号と種類、次のレコードへのオフセット"
-			"可変部分 (ヘッダーの前に逆順)":    "可変長カラムの長さの配列、行バージョン (バージョンありのとき 1 バイト)"
+			"レコードヘッダー": {
+				note:    "固定 5 バイト"
+				summary: "情報ビット (最小レコード、削除マーク、バージョンあり) と所有数、ページ内の通し番号と種類、次のレコードへのオフセット"
+			}
+			"可変部分": {
+				note:    "ヘッダーの前に逆順"
+				summary: "可変長カラムの長さの配列、行バージョン (バージョンありのとき 1 バイト)"
+			}
 		}
-		source: {section: "構成要素", lines: [55, 56, 57, 58, 61, 73]}
+		quantities: [
+			{part: "kinds.ノードポインタ", subject: "子ノードのページ番号の大きさ", value: 4, unit: "バイト"},
+			{part: "attributes.レコードヘッダー", subject: "レコードヘッダーの大きさ", value: 5, unit: "バイト"},
+			{part: "attributes.可変部分", subject: "行バージョンの大きさ", value: 1, unit: "バイト", given: "バージョンありのとき"},
+		]
+		links: [
+			{to: "elements.btree.node"},
+			{to: "elements.btree.node", part: "kinds.ブランチノード"},
+			{to: "relations.record-child"},
+			{to: "layouts.record-header"},
+			{to: "terms.min-record"},
+			{to: "rules.heap-number"},
+			{to: "layouts.before-origin"},
+		]
+		source: {section: "構成要素", lines: [50, 55, 56, 57, 58, 61, 73]}
 	}
 	"btree.cursor": {
-		name:    "カーソル"
-		parent:  "btree"
-		summary: "1 つの操作の間だけ存在する、ノード上のレコードの位置"
+		name:     "カーソル"
+		parent:   "btree"
+		summary:  "1 つの操作の間だけ存在する、ノード上のレコードの位置"
+		lifetime: "1 つの操作の間"
 		attributes: {
-			"ノードの経路": "B+Tree の構造を変える操作で持つ、ルートノードから降りてきたノードの経路"
+			"ノードの経路": {
+				summary: "B+Tree の構造を変える操作で持つ、ルートノードから降りてきたノードの経路"
+				when:    "B+Tree の構造を変える操作"
+			}
 		}
+		links: [
+			{to: "elements.btree.node"},
+			{to: "elements.btree.record"},
+			{to: "terms.pessimistic"},
+			{to: "relations.index-root"},
+		]
 		source: {section: "構成要素", lines: [62, 63, 74]}
 	}
 	"btree.persistentCursor": {
-		name:    "永続カーソル"
-		parent:  "btree"
-		summary: "mini-transaction をまたいで、走査の位置を保つカーソル"
+		name:     "永続カーソル"
+		parent:   "btree"
+		summary:  "mini-transaction をまたいで、走査の位置を保つカーソル"
+		lifetime: "mini-transaction をまたぐ"
 		attributes: {
-			"カーソル":   "1 つ持ち、ラッチを解放する前に位置を保存し、次の mini-transaction で位置を復元する"
-			"保存した位置": "レコードとの関係 (そのレコードの上、前、後)、そのレコードのキーの写し、ページとページの変更回数"
+			"カーソル": {}
 		}
-		source: {section: "構成要素", lines: [64, 65, 66, 75]}
+		links: [
+			{to: "elements.miniTransaction"},
+			{to: "elements.btree.cursor"},
+		]
+		source: {section: "構成要素", lines: [64, 65, 75]}
 	}
-	"openTable":  {name: "開いたテーブル", boundary: true, summary: "行の読み書きを要求する", source: {section: "構成要素", lines: [83]}}
-	"purge":      {name: "パージ", boundary: true, summary: "削除マークつきのレコードを消すことを要求する", source: {section: "構成要素", lines: [85]}}
-	"ddl":        {name: "DDL", boundary: true, summary: "B+Tree の作成・解放・インデックスの構築を要求する", source: {section: "構成要素", lines: [86]}}
-	"statistics": {name: "統計の計算", boundary: true, summary: "リーフノードをサンプリングする", source: {section: "構成要素", lines: [87]}}
-	"optimizer":  {name: "オプティマイザ", boundary: true, summary: "区間の行数の見積もりを要求する", source: {section: "区間の行数の見積もり", lines: [488]}}
-	"tablespace": {name: "テーブルスペースとページ", boundary: true, summary: "ページの確保と解放", source: {section: "B+Tree", lines: [5]}}
-	"buffer":     {name: "バッファプール", boundary: true, summary: "ページの読み書き", source: {section: "B+Tree", lines: [5]}}
-	"lock":       {name: "ロック", boundary: true, summary: "行ロックと、ロック待ちの調停", source: {section: "担わないこと", lines: [26]}}
-	"undo":       {name: "undo ログと MVCC", boundary: true, summary: "Read View による版の選択と、undo ログの書き込み", source: {section: "担わないこと", lines: [27]}}
+	"btree.persistentCursor.savedPosition": {
+		name:   "保存した位置"
+		parent: "btree.persistentCursor"
+		attributes: {
+			"レコードとの関係": values: ["そのレコードの上", "前", "後"]
+			"そのレコードのキーの写し": {}
+			"ページ":          {}
+			"ページの変更回数":     {}
+		}
+		links: [
+			{to: "elements.btree.record"},
+			{to: "terms.page-modify-count"},
+		]
+		source: {section: "構成要素", lines: [66]}
+	}
+	"miniTransaction": {name: "mini-transaction", boundary: true, source: {section: "構成要素", lines: [64, 65]}}
+	"dictionary": {
+		name:     "ディクショナリ"
+		boundary: true
+		links:    [{to: "elements.btree.index", part: "attributes.ルートノードのページ番号"}]
+		source:   {section: "インデックス", lines: [95]}
+	}
+	"openTable": {name: "開いたテーブル", boundary: true, summary: "行の読み書き", source: {section: "構成要素", lines: [83]}}
+	"purge": {
+		name:     "パージ"
+		boundary: true
+		summary:  "削除マークつきのレコードを消す要求"
+		links: [
+			{to: "elements.btree.record"},
+			{to: "layouts.record-header", part: "fields.情報ビット"},
+		]
+		source: [{section: "構成要素", lines: [85]}, {section: "担うこと", lines: [17]}]
+	}
+	"ddl": {
+		name:     "DDL"
+		boundary: true
+		summary:  "作成・解放・インデックスの構築"
+		links: [
+			{to: "responsibilities.create-free"},
+			{to: "elements.btree.index"},
+		]
+		source: {section: "構成要素", lines: [86]}
+	}
+	"statistics": {
+		name:     "統計の計算"
+		boundary: true
+		summary:  "ノードを使う"
+		links: [
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+			{to: "elements.btree.index"},
+		]
+		source: [{section: "構成要素", lines: [87]}, {section: "担うこと", lines: [21]}]
+	}
+	"optimizer": {
+		name:     "オプティマイザ"
+		boundary: true
+		summary:  "区間の行数の見積もりを要求する"
+		links: [
+			{to: "flows.estimate-rows"},
+			{to: "elements.btree.index"},
+		]
+		source: {section: "区間の行数の見積もり", lines: [488]}
+	}
+	"tablespace": {
+		name:     "テーブルスペースとページ"
+		boundary: true
+		summary:  "ページの確保と解放"
+		refs:     [{kind: "module", target: "011_storage/002_page"}]
+		source:   {section: "B+Tree", lines: [5]}
+	}
+	"buffer": {
+		name:     "バッファプール"
+		boundary: true
+		summary:  "ページの読み書き"
+		refs:     [{kind: "module", target: "011_storage/003_buffer"}]
+		source:   {section: "B+Tree", lines: [5]}
+	}
+	"lock": {name: "ロック", boundary: true, summary: "行ロックと、ロック待ちの調停", refs: [{kind: "module", target: "011_storage/007_lock"}], source: {section: "担わないこと", lines: [26]}}
+	"undo": {name: "undo ログと MVCC", boundary: true, summary: "Read View による版の選択と、undo ログの書き込み", refs: [{kind: "module", target: "011_storage/006_undo"}], source: {section: "担わないこと", lines: [27]}}
 }
 
 relations: {
-	"index-root":            {from: "btree.index", to: "btree.node", label: "ルートノードを持つ", source: {section: "構成要素", lines: [77]}}
-	"node-siblings":         {from: "btree.node", to: "btree.node", label: "同じレベルの前後のノードを指す", source: {section: "構成要素", lines: [78]}}
-	"node-records":          {from: "btree.node", to: "btree.record", label: "持つ", source: {section: "構成要素", lines: [79]}}
-	"record-child":          {from: "btree.record", to: "btree.node", label: "ノードポインタが子ノードを指す", source: {section: "構成要素", lines: [80]}}
+	"index-root":    {from: "btree.index", to: "btree.node", label: "ルートノードを持つ", source: {section: "構成要素", lines: [77]}}
+	"node-siblings": {from: "btree.node", to: "btree.node", label: "同じレベルの前後のノードを指す", source: {section: "構成要素", lines: [78]}}
+	"node-records":  {from: "btree.node", to: "btree.record", label: "持つ", source: {section: "構成要素", lines: [79]}}
+	"record-child": {
+		from:   "btree.record"
+		to:     "btree.node"
+		label:  "ノードポインタが子ノードを指す"
+		links:  [{to: "elements.btree.record", part: "kinds.ノードポインタ"}]
+		source: {section: "構成要素", lines: [80]}
+	}
 	"cursor-record":         {from: "btree.cursor", to: "btree.record", label: "指す", source: {section: "構成要素", lines: [81]}}
-	"persistent-cursor":     {from: "btree.persistentCursor", to: "btree.cursor", label: "持つ", source: {section: "構成要素", lines: [82]}}
+	"persistent-cursor":     {from: "btree.persistentCursor", to: "btree.cursor", label: "持つ", count: 1, source: {section: "構成要素", lines: [65, 82]}}
 	"open-table-cursor":     {from: "openTable", to: "btree.cursor", source: {section: "構成要素", lines: [83]}}
 	"open-table-persistent": {from: "openTable", to: "btree.persistentCursor", source: {section: "構成要素", lines: [84]}}
 	"purge-cursor":          {from: "purge", to: "btree.cursor", source: {section: "構成要素", lines: [85]}}
 	"ddl-index":             {from: "ddl", to: "btree.index", source: {section: "構成要素", lines: [86]}}
 	"statistics-node":       {from: "statistics", to: "btree.node", source: {section: "構成要素", lines: [87]}}
+	"dictionary-index": {
+		from:   "dictionary"
+		to:     "btree.index"
+		label:  "定義がルートノードのページ番号を持つ"
+		links:  [{to: "elements.btree.index", part: "attributes.ルートノードのページ番号"}]
+		source: {section: "インデックス", lines: [95]}
+	}
+	"optimizer-index": {
+		from:   "optimizer"
+		to:     "btree.index"
+		label:  "区間の行数の見積もりを要求する"
+		links:  [{to: "flows.estimate-rows"}]
+		source: {section: "区間の行数の見積もり", lines: [488]}
+	}
 }
 
 references: {

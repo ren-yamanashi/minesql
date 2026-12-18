@@ -1,0 +1,125 @@
+// spec-model は、仕様書を落としたモデルに漏れが無いかを確かめる
+//
+//	check               モデルの各項目が持つ出どころを仕様書と突き合わせ、仕様書の箇条書き・番号付きの行・表の行・図の行が、どれかの項目の出どころか、入れない行の一覧にあることを確かめる
+//	review sheet <dir>  <dir> のモデルをレビューするときに読む紙を標準出力に書く
+//	review set <dir>    <dir> のモデルと仕様書の今の状態を、レビュー済みとして記録する
+//	review verify       どのモジュールも、モデルと仕様書が最後のレビューの後に変わっていないことを確かめる
+package main
+
+import (
+	"flag"
+	"fmt"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+)
+
+const usage = "usage: spec-model [-models dir] [-root dir] check | review sheet <dir> | review set <dir> | review verify"
+
+func main() {
+	models := flag.String("models", "models", "モジュールのモデルを置いたディレクトリ")
+	root := flag.String("root", "../..", "リポジトリの直下のディレクトリ (module.file のパスの起点)")
+	flag.Parse()
+
+	problems, err := run(flag.Args(), *models, *root)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	for _, p := range problems {
+		fmt.Fprintln(os.Stderr, p)
+	}
+	if len(problems) > 0 {
+		os.Exit(1)
+	}
+}
+
+// run は args の操作を行い、見つけた問題を返す
+func run(args []string, models, root string) ([]string, error) {
+	switch {
+	case len(args) == 1 && args[0] == "check":
+		return checkModules(models, root)
+	case len(args) == 2 && args[0] == "review" && args[1] == "verify":
+		return verifyReviews(models, root)
+	case len(args) == 3 && args[0] == "review" && args[1] == "sheet":
+		return nil, printSheet(filepath.Clean(args[2]), root)
+	case len(args) == 3 && args[0] == "review" && args[1] == "set":
+		return nil, setReview(models, root, filepath.Clean(args[2]))
+	}
+	return nil, fmt.Errorf("%s", usage)
+}
+
+// module は、1 つのモジュールのモデルと、モデルが指す仕様書の中身
+type module struct {
+	model model
+	text  string
+}
+
+// moduleDirs は、models の下で module.cue を持つディレクトリを返す
+func moduleDirs(models string) ([]string, error) {
+	var dirs []string
+	err := filepath.WalkDir(models, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !entry.IsDir() && entry.Name() == "module.cue" {
+			dirs = append(dirs, filepath.Dir(path))
+		}
+		return nil
+	})
+	return dirs, err
+}
+
+func loadModule(dir, root string) (module, error) {
+	exported, err := exec.Command("go", "tool", "cue", "export", "./"+filepath.ToSlash(dir), "--out", "json").Output() //nolint:gosec // dir は models の下のパス
+	if err != nil {
+		return module{}, fmt.Errorf("export model: %w", err)
+	}
+	m, err := readModel(exported)
+	if err != nil {
+		return module{}, err
+	}
+	text, err := os.ReadFile(filepath.Join(root, m.file)) //nolint:gosec // モデルが指す仕様書のパス
+	if err != nil {
+		return module{}, fmt.Errorf("read specification: %w", err)
+	}
+	return module{model: m, text: string(text)}, nil
+}
+
+func checkModules(models, root string) ([]string, error) {
+	dirs, err := moduleDirs(models)
+	if err != nil {
+		return nil, err
+	}
+	var problems []string
+	for _, dir := range dirs {
+		mod, err := loadModule(dir, root)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", dir, err)
+		}
+		for _, p := range check(parseSpec(mod.text), mod.model) {
+			problems = append(problems, mod.model.file+":"+p)
+		}
+		for _, p := range checkLinks(mod.model.root) {
+			problems = append(problems, dir+": "+p)
+		}
+		for _, p := range checkParts(mod.model.root) {
+			problems = append(problems, dir+": "+p)
+		}
+	}
+	return problems, nil
+}
+
+func printSheet(dir, root string) error {
+	mod, err := loadModule(dir, root)
+	if err != nil {
+		return err
+	}
+	out, err := sheet(mod.text, mod.model)
+	if err != nil {
+		return err
+	}
+	fmt.Print(out)
+	return nil
+}

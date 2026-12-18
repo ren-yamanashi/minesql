@@ -25,20 +25,76 @@ func TestReadModel(t *testing.T) {
 		if err != nil {
 			t.Fatalf("readModel: %v", err)
 		}
-		want := model{
-			file: "docs/m.md",
-			sources: []source{
-				{item: "flows.f", section: "節", lines: []int{5}},
-				{item: "module", section: "題", lines: []int{1}},
-				{item: "rules.r", section: "節", lines: []int{3, 4}},
-			},
-			excluded: []excluded{
-				{id: "part", lines: []int{3}, partial: true},
-				{id: "whole", lines: []int{6}, partial: false},
-			},
+		wantSources := []source{
+			{item: "flows.f", section: "節", lines: []int{5}},
+			{item: "module", section: "題", lines: []int{1}},
+			{item: "rules.r", section: "節", lines: []int{3, 4}},
 		}
-		if !reflect.DeepEqual(m, want) {
-			t.Errorf("model = %+v, want %+v", m, want)
+		wantExcluded := []excluded{
+			{id: "part", lines: []int{3}, partial: true, part: "p", reason: "y"},
+			{id: "whole", lines: []int{6}, partial: false, reason: "x"},
+		}
+		if m.file != "docs/m.md" {
+			t.Errorf("file = %q, want %q", m.file, "docs/m.md")
+		}
+		if !reflect.DeepEqual(m.sources, wantSources) {
+			t.Errorf("sources = %+v, want %+v", m.sources, wantSources)
+		}
+		if !reflect.DeepEqual(m.excluded, wantExcluded) {
+			t.Errorf("excluded = %+v, want %+v", m.excluded, wantExcluded)
+		}
+	})
+
+	t.Run("項目の中身を項目の位置から引けるようにし、出どころを持たない項目の位置を集める", func(t *testing.T) {
+		// GIVEN
+		data := []byte(`{
+			"module": {"name": "m", "file": "docs/m.md"},
+			"rules": {"r": {"of": "e", "source": {"section": "節", "lines": [3]}}},
+			"terms": {"t": {"name": "語"}}
+		}`)
+
+		// WHEN
+		m, err := readModel(data)
+
+		// THEN
+		if err != nil {
+			t.Fatalf("readModel: %v", err)
+		}
+		want := map[string]map[string]any{
+			"rules.r": {"of": "e", "source": map[string]any{"section": "節", "lines": []any{float64(3)}}},
+			"terms.t": {"name": "語"},
+		}
+		if !reflect.DeepEqual(m.items, want) {
+			t.Errorf("items = %+v, want %+v", m.items, want)
+		}
+		if wantUnsourced := []string{"terms.t"}; !reflect.DeepEqual(m.unsourced, wantUnsourced) {
+			t.Errorf("unsourced = %v, want %v", m.unsourced, wantUnsourced)
+		}
+	})
+
+	t.Run("節ごとの出どころの並びを、節ごとの出どころとして読む", func(t *testing.T) {
+		// GIVEN
+		data := []byte(`{
+			"module": {"name": "m", "file": "docs/m.md"},
+			"rules": {"r": {"source": [
+				{"section": "節 1", "lines": [3]},
+				{"section": "節 2", "lines": [8, 9]}
+			]}}
+		}`)
+
+		// WHEN
+		m, err := readModel(data)
+
+		// THEN
+		if err != nil {
+			t.Fatalf("readModel: %v", err)
+		}
+		want := []source{
+			{item: "rules.r", section: "節 1", lines: []int{3}},
+			{item: "rules.r", section: "節 2", lines: []int{8, 9}},
+		}
+		if !reflect.DeepEqual(m.sources, want) {
+			t.Errorf("sources = %+v, want %+v", m.sources, want)
 		}
 	})
 

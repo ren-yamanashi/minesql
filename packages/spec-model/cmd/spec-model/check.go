@@ -20,6 +20,9 @@ type excluded struct {
 	lines []int
 	// partial は、行の一部だけを入れないことを表す
 	partial bool
+	// part は、行のうち入れない部分 (行ごと入れないときは空)
+	part   string
+	reason string
 }
 
 // model は、1 つのモジュールのモデルのうち、仕様書と突き合わせる部分
@@ -27,6 +30,12 @@ type model struct {
 	file     string
 	sources  []source
 	excluded []excluded
+	// items は、出どころを持つ項目の中身を、項目の位置から引く
+	items map[string]map[string]any
+	// unsourced は、出どころを持たない項目の位置
+	unsourced []string
+	// root は、入れない行を除いたモデルの全体
+	root map[string]any
 }
 
 // readModel は、cue export が書き出した JSON からモデルを読む
@@ -35,7 +44,7 @@ func readModel(data []byte) (model, error) {
 	if err := json.Unmarshal(data, &root); err != nil {
 		return model{}, fmt.Errorf("parse model: %w", err)
 	}
-	m := model{}
+	m := model{items: map[string]map[string]any{}}
 	if module, ok := root["module"].(map[string]any); ok {
 		m.file, _ = module["file"].(string)
 	}
@@ -45,38 +54,81 @@ func readModel(data []byte) (model, error) {
 	entries, _ := root["excluded"].(map[string]any)
 	for id, entry := range entries {
 		fields, _ := entry.(map[string]any)
-		_, partial := fields["part"]
-		m.excluded = append(m.excluded, excluded{id: id, lines: toLines(fields["lines"]), partial: partial})
+		part, partial := fields["part"].(string)
+		reason, _ := fields["reason"].(string)
+		m.excluded = append(m.excluded, excluded{id: id, lines: toLines(fields["lines"]), partial: partial, part: part, reason: reason})
 	}
 	delete(root, "excluded")
-	m.sources = collectSources("", root)
-	sort.Slice(m.sources, func(i, j int) bool { return m.sources[i].item < m.sources[j].item })
+	m.root = root
+	m.sources = collectSources("", root, m.items)
+	m.unsourced = collectUnsourced(root, m.items)
+	sort.SliceStable(m.sources, func(i, j int) bool { return m.sources[i].item < m.sources[j].item })
 	sort.Slice(m.excluded, func(i, j int) bool { return m.excluded[i].id < m.excluded[j].id })
 	return m, nil
 }
 
-func collectSources(item string, value any) []source {
+// collectSources は、value の下にある出どころを集め、出どころを持つ項目の中身を items に入れる
+func collectSources(item string, value any, items map[string]map[string]any) []source {
 	switch v := value.(type) {
 	case []any:
 		var found []source
 		for i, element := range v {
-			found = append(found, collectSources(fmt.Sprintf("%s[%d]", item, i), element)...)
+			found = append(found, collectSources(fmt.Sprintf("%s[%d]", item, i), element, items)...)
 		}
 		return found
 	case map[string]any:
 		var found []source
 		for key, child := range v {
-			fields, isStruct := child.(map[string]any)
-			if key == "source" && isStruct {
-				section, _ := fields["section"].(string)
-				found = append(found, source{item: item, section: section, lines: toLines(fields["lines"])})
+			if key == "source" {
+				found = append(found, toSources(item, child)...)
+				items[item] = v
 				continue
 			}
-			found = append(found, collectSources(joinItem(item, key), child)...)
+			found = append(found, collectSources(joinItem(item, key), child, items)...)
 		}
 		return found
 	}
 	return nil
+}
+
+// toSources は、項目の出どころの欄を読む。欄は、1 つの節の出どころか、節ごとの出どころの並び
+func toSources(item string, value any) []source {
+	entries, isList := value.([]any)
+	if !isList {
+		entries = []any{value}
+	}
+	found := make([]source, 0, len(entries))
+	for _, entry := range entries {
+		fields, _ := entry.(map[string]any)
+		section, _ := fields["section"].(string)
+		found = append(found, source{item: item, section: section, lines: toLines(fields["lines"])})
+	}
+	return found
+}
+
+// collectUnsourced は、最上位の種類 (e.g. elements、rules) の下の項目のうち、出どころを持たないものの位置を返し、中身を items に入れる
+func collectUnsourced(root map[string]any, items map[string]map[string]any) []string {
+	var found []string
+	for kind, value := range root {
+		if kind == "module" {
+			continue
+		}
+		entries, _ := value.(map[string]any)
+		for id, entry := range entries {
+			fields, isStruct := entry.(map[string]any)
+			if !isStruct {
+				continue
+			}
+			item := joinItem(kind, id)
+			if _, ok := items[item]; ok {
+				continue
+			}
+			items[item] = fields
+			found = append(found, item)
+		}
+	}
+	sort.Strings(found)
+	return found
 }
 
 func joinItem(item, key string) string {

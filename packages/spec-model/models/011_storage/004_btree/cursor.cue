@@ -1,6 +1,26 @@
 package model
 
 rules: {
+	"save-before-release": {
+		of:     "btree.persistentCursor"
+		shape:  "reaction"
+		on:     "ラッチを解放する前"
+		then:   "位置を保存する"
+		links:  [{to: "elements.btree.persistentCursor.savedPosition"}]
+		source: {section: "構成要素", lines: [65]}
+	}
+	"restore-next-mtr": {
+		of:    "btree.persistentCursor"
+		shape: "reaction"
+		on:    "次の mini-transaction"
+		then:  "位置を復元する"
+		links: [
+			{to: "rules.save-before-release", as: "follows"},
+			{to: "elements.miniTransaction"},
+			{to: "elements.btree.persistentCursor.savedPosition"},
+		]
+		source: {section: "構成要素", lines: [65]}
+	}
 	"cursor-holds": {
 		of:     "btree.cursor"
 		shape:  "lookup"
@@ -11,37 +31,71 @@ rules: {
 			{key: ["楽観モード (リーフノードだけを変える操作)"], value: ["リーフノード上の位置だけ"]},
 			{key: ["悲観モード (B+Tree の構造を変える操作)"], value: ["リーフノード上の位置と、ルートノードからリーフノードまで降りた経路"]},
 		]
-		notes:  ["経路は、分割やマージで親ブランチノードへ戻るときに使う"]
+		reasons: [{part: "rows.悲観モード (B+Tree の構造を変える操作)", kind: "use", text: "分割やマージで親ブランチノードへ戻るときに使う"}]
+		links: [
+			{to: "terms.optimistic"},
+			{to: "terms.pessimistic"},
+			{to: "elements.btree.cursor", part: "attributes.ノードの経路"},
+			{to: "relations.index-root"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+			{to: "elements.btree.node", part: "kinds.ブランチノード"},
+			{to: "flows.insert", part: "steps.parent-key"},
+			{to: "rules.merge-relink"},
+		]
 		source: {section: "カーソル", lines: [297, 298, 299]}
 	}
 	"search-mode": {
 		of:     "btree.cursor"
 		shape:  "lookup"
+		on:     "ページ内の検索"
 		name:   "検索のモード"
 		keys:   ["モード"]
-		values: ["カーソルを置くレコード"]
+		values: ["カーソルを置くレコード", "当てはまるレコードがないときにカーソルを置くレコード"]
 		rows: [
-			{key: ["G"], value: ["キーより大きい最初のレコード"]},
-			{key: ["GE"], value: ["キー以上の最初のレコード"]},
-			{key: ["L"], value: ["キーより小さい最後のレコード"]},
-			{key: ["LE"], value: ["キー以下の最後のレコード"]},
+			{key: ["G"], value: ["キーより大きい最初のレコード", "supremum"]},
+			{key: ["GE"], value: ["キー以上の最初のレコード", "supremum"]},
+			{key: ["L"], value: ["キーより小さい最後のレコード", "infimum"]},
+			{key: ["LE"], value: ["キー以下の最後のレコード", "infimum"]},
 		]
-		notes: ["当てはまるレコードがなければ、G と GE は supremum に、L と LE は infimum にカーソルを置く"]
+		quantities: [{subject: "検索のモードの数", value: 4, unit: "つ"}]
 		examples: [{
-			given: "リーフノードのキーが 10、20、30 のとき"
-			steps: [
-				"20 を探すと、G は 30、GE は 20、L は 10、LE は 20 にカーソルを置く",
-				"25 を探すと、G と GE は 30、L と LE は 20 にカーソルを置く",
-			]
-			result: "5 を L で探すと infimum に、35 を G で探すと supremum にカーソルを置く"
+			given:  "リーフノードのキーが 10、20、30 のとき"
+			steps:  ["20 を探す"]
+			result: ["G は 30 にカーソルを置く", "GE は 20 にカーソルを置く", "L は 10 にカーソルを置く", "LE は 20 にカーソルを置く"]
+		}, {
+			given:  "リーフノードのキーが 10、20、30 のとき"
+			steps:  ["25 を探す"]
+			result: ["G と GE は 30 にカーソルを置く", "L と LE は 20 にカーソルを置く"]
+		}, {
+			part:   "rows.L"
+			given:  "リーフノードのキーが 10、20、30 のとき"
+			steps:  ["5 を L で探す"]
+			result: "infimum にカーソルを置く"
+		}, {
+			part:   "rows.G"
+			given:  "リーフノードのキーが 10、20、30 のとき"
+			steps:  ["35 を G で探す"]
+			result: "supremum にカーソルを置く"
 		}]
+		links: [
+			{to: "rules.in-node-search"},
+			{to: "rules.key-compare"},
+			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.infimum"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+		]
 		source: {section: "カーソル", lines: [300, 304, 305, 306, 307, 308, 313, 314, 315, 316]}
 	}
 	"insert-position": {
-		of:     "btree.cursor"
-		shape:  "reaction"
-		on:     "挿入"
-		then:   "LE で探し、カーソルのレコードの直後に新しいレコードを入れる"
+		of:    "btree.cursor"
+		shape: "reaction"
+		on:    "挿入"
+		then:  ["LE で探す", "カーソルのレコードの直後に新しいレコードを入れる"]
+		links: [
+			{to: "flows.insert", as: "refines"},
+			{to: "rules.search-mode", part: "rows.LE"},
+			{to: "elements.btree.record"},
+		]
 		source: {section: "カーソル", lines: [309]}
 	}
 	"branch-search-mode": {
@@ -49,30 +103,57 @@ rules: {
 		shape:  "lookup"
 		name:   "ブランチノードで替える検索のモード"
 		keys:   ["元のモード"]
-		values: ["ブランチノードで探すモード"]
+		values: ["ブランチノードで探すモード", "リーフノードで探すモード"]
 		rows: [
-			{key: ["GE"], value: ["L"]},
-			{key: ["G"], value: ["LE"]},
+			{key: ["GE"], value: ["L", "GE"]},
+			{key: ["G"], value: ["LE", "G"]},
 		]
-		notes: [
-			"リーフノードでは元のモードで探す",
-			"替えるのは、キーの一部のカラムで探すと、同じ値のレコードが左の子ノードの末尾にもありうるため",
+		reasons: [{kind: "because", text: "キーの一部のカラムで探すと、同じ値のレコードが左の子ノードの末尾にもありうる", when: "キーの一部のカラムで探す"}]
+		links: [
+			{to: "rules.search-mode", as: "refines"},
+			{to: "flows.search", part: "steps.binary-search", as: "refines"},
+			{to: "flows.search", part: "steps.linear", as: "refines"},
+			{to: "rules.key-compare", part: "exceptions.1"},
+			{to: "elements.btree.node", part: "kinds.ブランチノード"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+			{to: "relations.record-child"},
 		]
 		source: {section: "カーソル", lines: [311, 312]}
 	}
 	"save-position": {
 		of:     "btree.persistentCursor"
 		shape:  "lookup"
-		name:   "位置を保存するときに控える、レコードとの関係"
+		on:     "位置を保存する"
+		name:   "カーソルの位置を控える、レコードとの関係"
 		keys:   ["カーソルの位置"]
-		values: ["控える関係"]
+		values: ["レコード", "関係"]
 		rows: [
-			{key: ["infimum と supremum 以外のレコード"], value: ["そのレコードの上"]},
-			{key: ["infimum"], value: ["次のレコードの前"]},
-			{key: ["supremum"], value: ["前のレコードの後"]},
+			{key: ["infimum と supremum 以外のレコード"], value: ["そのレコード", "上"]},
+			{key: ["infimum"], value: ["次のレコード", "前"]},
+			{key: ["supremum"], value: ["前のレコード", "後"]},
 		]
-		notes:  ["あわせて、そのレコードの位置を一意に決めるカラムの値を写し、ページとページの変更回数を控える"]
-		source: {section: "永続カーソル", lines: [321, 322, 323, 324, 325]}
+		links: [
+			{to: "elements.btree.persistentCursor", part: "attributes.カーソル"},
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.レコードとの関係"},
+			{to: "elements.btree.record", part: "kinds.infimum"},
+			{to: "elements.btree.record", part: "kinds.supremum"},
+		]
+		source: {section: "永続カーソル", lines: [321, 322, 323, 324]}
+	}
+	"save-key-and-page": {
+		of:    "btree.persistentCursor"
+		shape: "reaction"
+		on:    "位置を保存する"
+		then:  ["そのレコードの位置を一意に決めるカラムの値を写す", "ページとページの変更回数を控える"]
+		links: [
+			{to: "rules.save-position"},
+			{to: "rules.unique-key-columns"},
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーの写し"},
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページ"},
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページの変更回数"},
+			{to: "terms.page-modify-count"},
+		]
+		source: {section: "永続カーソル", lines: [321, 325]}
 	}
 	"page-modify-count": {
 		of:     "buffer"
@@ -87,23 +168,28 @@ rules: {
 			{key: ["ページをバッファプールから外す"], value: ["1 増える"]},
 			{key: ["挿入"], value: ["増えない"]},
 		]
+		quantities: [
+			{part: "rows.レコードを消す", subject: "ページの変更回数", op: "+", value: 1},
+			{part: "rows.ページを作り直す (再編成を含む)", subject: "ページの変更回数", op: "+", value: 1},
+			{part: "rows.ページを解放する", subject: "ページの変更回数", op: "+", value: 1},
+			{part: "rows.ページをバッファプールから外す", subject: "ページの変更回数", op: "+", value: 1},
+		]
+		links: [
+			{to: "terms.page-modify-count"},
+			{to: "terms.reorganize"},
+			{to: "flows.delete", part: "steps.optimistic", as: "refines"},
+			{to: "flows.delete", part: "steps.remove", as: "refines"},
+			{to: "elements.tablespace"},
+			{to: "flows.insert", as: "refines"},
+			{to: "elements.btree.record"},
+		]
 		source: {section: "永続カーソル", lines: [326, 327, 328, 329]}
-	}
-	"restore-position": {
-		of:    "btree.persistentCursor"
-		shape: "ordered-trial"
-		on:    "位置の復元で、控えたページのラッチを取った"
-		cases: [{
-			when: "ページの変更回数が控えた値と同じ"
-			then: "控えた位置にカーソルを戻す"
-		}]
-		otherwise: "控えたキーで B+Tree をルートノードから探し直す"
-		source:    {section: "永続カーソル", lines: [330, 331]}
 	}
 	"restore-search-mode": {
 		of:     "btree.persistentCursor"
 		shape:  "lookup"
-		name:   "控えたキーで探し直すときの検索のモード"
+		on:     "控えたキーで B+Tree をルートノードから探し直す"
+		name:   "探し直すときの検索のモード"
 		keys:   ["控えた関係"]
 		values: ["検索のモード"]
 		rows: [
@@ -111,34 +197,135 @@ rules: {
 			{key: ["レコードの後"], value: ["G"]},
 			{key: ["レコードの前"], value: ["L"]},
 		]
-		source: {section: "永続カーソル", lines: [332]}
+		links: [
+			{to: "flows.restore-position", part: "steps.search-again", as: "refines"},
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.レコードとの関係"},
+			{to: "rules.search-mode", part: "rows.LE"},
+			{to: "rules.search-mode", part: "rows.G"},
+			{to: "rules.search-mode", part: "rows.L"},
+		]
+		source: {section: "永続カーソル", lines: [331, 332]}
 	}
 	"restore-result": {
 		of:        "btree.persistentCursor"
 		shape:     "invariant"
 		statement: "復元は、上として控えた位置を、同じキーのレコードに戻せたかを呼び出し側に返す"
-		source:    {section: "永続カーソル", lines: [333]}
+		recipient: "呼び出し側"
+		links: [
+			{to: "flows.restore-position"},
+			{to: "rules.save-position", part: "rows.infimum と supremum 以外のレコード"},
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーの写し"},
+			{to: "elements.btree.record"},
+		]
+		source: {section: "永続カーソル", lines: [333]}
 	}
 	"save-empty-tree": {
 		of:     "btree.persistentCursor"
 		shape:  "reaction"
-		on:     "位置の保存と復元"
+		on:     "位置を保存する"
 		when:   "B+Tree が空"
-		then:   "キーを控えず、復元では B+Tree の左端か右端からカーソルを置き直す"
+		then:   "キーを控えない"
+		links:  [{to: "rules.save-key-and-page", as: "refines"}]
+		source: {section: "永続カーソル", lines: [334]}
+	}
+	"restore-empty-tree": {
+		of:    "btree.persistentCursor"
+		shape: "reaction"
+		on:    "復元"
+		when:  "B+Tree が空"
+		then:  "B+Tree の左端か右端からカーソルを置き直す"
+		links: [
+			{to: "flows.restore-position", as: "refines"},
+			{to: "rules.save-empty-tree", as: "follows"},
+			{to: "elements.btree.persistentCursor", part: "attributes.カーソル"},
+		]
 		source: {section: "永続カーソル", lines: [334]}
 	}
 	"save-per-row": {
-		of:     "btree.persistentCursor"
-		shape:  "reaction"
-		on:     "行を読む操作が 1 行を返す"
-		then:   "位置を保存して mini-transaction をコミットし、次の行の前に復元する"
+		of:         "btree.persistentCursor"
+		shape:      "reaction"
+		on:         "行を読む操作が 1 行を返す"
+		then:       ["位置を保存する", "mini-transaction をコミットする"]
+		actor:      "行を読む操作"
+		quantities: [{part: "on", subject: "返す行", value: 1, unit: "行"}]
+		links: [
+			{to: "elements.openTable"},
+			{to: "rules.save-position"},
+			{to: "rules.save-key-and-page"},
+			{to: "elements.miniTransaction"},
+		]
+		source: {section: "永続カーソル", lines: [335]}
+	}
+	"restore-before-next-row": {
+		of:    "btree.persistentCursor"
+		shape: "reaction"
+		on:    "次の行の前"
+		then:  "復元する"
+		actor: "行を読む操作"
+		links: [
+			{to: "rules.save-per-row", as: "follows"},
+			{to: "elements.openTable"},
+			{to: "flows.restore-position"},
+		]
 		source: {section: "永続カーソル", lines: [335]}
 	}
 	"save-on-lock-wait": {
-		of:     "btree.persistentCursor"
-		shape:  "reaction"
-		on:     "行を読む操作がロック待ちに入る"
-		then:   "位置を保存して mini-transaction をコミットする"
-		source: {section: "永続カーソル", lines: [336]}
+		of:    "btree.persistentCursor"
+		shape: "reaction"
+		on:    "行を読む操作がロック待ちに入る"
+		then:  ["位置を保存する", "mini-transaction をコミットする"]
+		actor: "行を読む操作"
+		links: [
+			{to: "rules.save-per-row", as: "refines"},
+			{to: "elements.lock"},
+			{to: "rules.save-position"},
+			{to: "rules.save-key-and-page"},
+			{to: "elements.miniTransaction"},
+		]
+		source: {section: "永続カーソル", lines: [335, 336]}
+	}
+}
+
+flows: {
+	"restore-position": {
+		of:   "btree.persistentCursor"
+		name: "位置を復元する"
+		steps: {
+			"latch-saved-page": {
+				kind:    "action"
+				text:    "控えたページのラッチを取る"
+				latches: [{on: "控えたページ"}]
+				next:    "compare-modify-count"
+				links:   [{to: "rules.save-key-and-page"}]
+			}
+			"compare-modify-count": {
+				kind:     "decision"
+				question: "ページの変更回数が控えた値と同じか"
+				yes:      "return-cursor"
+				no:       "search-again"
+				links: [
+					{to: "terms.page-modify-count"},
+					{to: "rules.save-key-and-page"},
+				]
+			}
+			"return-cursor": {
+				kind: "action"
+				text: "控えた位置にカーソルを戻す"
+				links: [
+					{to: "rules.save-position"},
+					{to: "elements.btree.persistentCursor", part: "attributes.カーソル"},
+				]
+			}
+			"search-again": {
+				kind: "action"
+				text: "控えたキーで B+Tree をルートノードから探し直す"
+				links: [
+					{to: "rules.save-key-and-page"},
+					{to: "relations.index-root"},
+					{to: "flows.search"},
+				]
+			}
+		}
+		source: {section: "永続カーソル", lines: [330, 331]}
 	}
 }
