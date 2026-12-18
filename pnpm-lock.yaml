@@ -255,6 +255,8 @@ importers:
 
   packages/server: {}
 
+  packages/spec-model: {}
+
   packages/spec-viz:
     dependencies:
       react:

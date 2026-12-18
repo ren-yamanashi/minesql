@@ -1,0 +1,5 @@
+{
+  "name": "@minesql/spec-model",
+  "private": true,
+  "type": "module"
+}

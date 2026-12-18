@@ -1,3 +1,6 @@
 go 1.27.4
 
-use ./packages/server
+use (
+	./packages/server
+	./packages/spec-model
+)
