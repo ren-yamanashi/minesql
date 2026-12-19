@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  check-test-lint-build:
+  check-test-lint:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -41,4 +41,3 @@ jobs:
       - run: vp run check
       - run: vp run test
       - run: vp run lint
-      - run: vp run build

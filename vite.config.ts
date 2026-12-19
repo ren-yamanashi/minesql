@@ -1,5 +1,8 @@
 import { defineConfig } from "vite-plus";
 
+// packages/spec-viz is no longer maintained and does not follow the specification's changes, so check, test and lint skip it
+const packages = "--filter './packages/*' --filter '!./packages/spec-viz'";
+
 export default defineConfig({
   fmt: {
     printWidth: 120,
@@ -8,11 +11,11 @@ export default defineConfig({
   run: {
     tasks: {
       test: {
-        command: "vp run -r test",
+        command: `vp run ${packages} test`,
         cache: false,
       },
       lint: {
-        command: "vp run -r lint",
+        command: `vp run ${packages} lint`,
         cache: false,
       },
       dev: {
@@ -24,7 +27,7 @@ export default defineConfig({
         cache: false,
       },
       check: {
-        command: ["vp fmt --check", "vp run -r check"],
+        command: ["vp fmt --check", `vp run ${packages} check`],
         cache: false,
       },
       fmt: {
