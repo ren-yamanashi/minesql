@@ -25,6 +25,7 @@
     - [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L3033-L3044)
     - [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L4118-L4128)
   - 最大のトランザクション ID は増えるときだけ書く: [page_update_max_trx_id](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L88-L89)
+  - 挿入の前に行ロックを確かめる処理の中でも、セカンダリインデックスの最大のトランザクション ID を更新する: [lock_rec_insert_check_and_lock](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L5218-L5233)
   - スロットの位置 (`ページサイズ − 8 − 2 × (n + 1)`): [page_dir_get_nth_slot](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L515-L523)
   - 先頭と末尾のスロットだけが下限を下回ってよい: [page0page.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.h#L69-L74)
   - スロットの分割 (前の所有者から n_owned / 2 個目を新しい所有者にする): [page_dir_split_slot](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L1288-L1336)
@@ -39,6 +40,14 @@
   - 削除で空いたレコードのリストの先頭を使う条件と、空き領域から取る条件
     - [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1278-L1316)
     - 空き領域から取る条件: [page_mem_alloc_heap](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L223-L248)
+  - 領域を取った後のページヘッダーの更新
+    - リストから取ったとき: [page_mem_alloc_free](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L806-L811)
+    - 空き領域から取ったとき: [page_mem_alloc_heap](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L241-L246)
+  - 新しいレコードの通し番号
+    - リストから取ったときに引き継ぐ: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1300-L1308)
+    - 空き領域から取ったときに振る: [page_mem_alloc_heap](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L244-L246)
+  - 挿入でレコード数を 1 増やす: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1344)
+  - 挿入で所有者の所有数を 1 増やし、8 個を超えたスロットを分ける: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1389-L1408)
   - 挿入の方向の更新: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1358-L1384)
   - レコードを消すと最後の挿入位置を 0 に戻す: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L2380-L2388)
 - レコード
@@ -95,6 +104,7 @@
   - 検索のモードの値: [page_cur_mode_t](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0types.h#L175-L181)
   - G と GE は上側、L と LE は下側のレコードにカーソルを置く: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L587-L591)
   - 挿入は LE で探し、カーソルの直後に入れる: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L612-L619)
+  - 新しいレコードをレコードのリストに繋ぐ: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1327-L1342)
   - ブランチノードでは GE を L に、G を LE に替える: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L897-L907)
 - 永続カーソル
   - 控える位置の種類 (上、前、後、空の B+Tree): [btr_pcur_pos_t](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0pcur.h#L51-L62)、復元の仕様: [btr0pcur.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0pcur.h#L196-L218)
