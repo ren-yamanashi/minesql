@@ -27,7 +27,7 @@ rules: {
 			{to: "elements.btree.record", part: "attributes.可変部分"},
 			{to: "layouts.before-origin", part: "fields.長さの配列"},
 		]
-		source: {section: "レコード", lines: [199, 200, 232]}
+		source: {section: "レコード", lines: [211, 212, 244]}
 	}
 	"row-version-max": {
 		of:        "btree.record"
@@ -38,7 +38,7 @@ rules: {
 			{to: "elements.btree.record", part: "attributes.可変部分"},
 			{to: "layouts.before-origin", part: "fields.行バージョン"},
 		]
-		source: {section: "レコード", lines: [203]}
+		source: {section: "レコード", lines: [215]}
 	}
 	"row-version-over": {
 		of:    "btree.record"
@@ -53,7 +53,7 @@ rules: {
 			{to: "rules.row-version-max"},
 			{to: "elements.ddl"},
 		]
-		source: {section: "レコード", lines: [203, 204]}
+		source: {section: "レコード", lines: [215, 216]}
 	}
 	"origin-is-pointed": {
 		of:        "btree.record"
@@ -66,7 +66,7 @@ rules: {
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 			{to: "layouts.page-header", part: "fields.最後の挿入位置"},
 		]
-		source: {section: "レコード", lines: [207]}
+		source: {section: "レコード", lines: [219]}
 	}
 	"next-offset": {
 		of:        "btree.record"
@@ -111,7 +111,7 @@ rules: {
 			{to: "layouts.page", part: "fields.infimum"},
 			{to: "layouts.page", part: "fields.supremum"},
 		]
-		source: {section: "レコード", lines: [223, 226, 240, 241, 242, 243, 244, 245]}
+		source: {section: "レコード", lines: [235, 238, 252, 253, 254, 255, 256, 257]}
 	}
 	"next-offset-write": {
 		of:         "btree.record"
@@ -123,7 +123,7 @@ rules: {
 			{to: "rules.next-offset", as: "refines"},
 			{to: "terms.record-origin"},
 		]
-		source: {section: "レコード", lines: [224]}
+		source: {section: "レコード", lines: [236]}
 	}
 	"next-offset-read": {
 		of:         "btree.record"
@@ -135,7 +135,7 @@ rules: {
 			{to: "rules.next-offset-write"},
 			{to: "terms.record-origin"},
 		]
-		source: {section: "レコード", lines: [225]}
+		source: {section: "レコード", lines: [237]}
 	}
 	"length-entry": {
 		of:     "btree.record"
@@ -162,7 +162,7 @@ rules: {
 			{to: "layouts.length-two-bytes", part: "fields.0x80"},
 			{to: "layouts.length-two-bytes", part: "fields.長さ"},
 		]
-		source: {section: "レコード", lines: [227, 228, 229, 231]}
+		source: {section: "レコード", lines: [239, 240, 241, 243]}
 	}
 	"column-value": {
 		of:     "btree.record"
@@ -201,7 +201,7 @@ rules: {
 			{to: "rules.length-size"},
 			{to: "rules.column-compare", part: "rows.INT"},
 		]
-		source: {section: "レコード", lines: [233, 234, 235, 236, 237, 238, 239]}
+		source: {section: "レコード", lines: [245, 246, 247, 248, 249, 250, 251]}
 	}
 	"row-version-write": {
 		of:         "btree.record"
@@ -214,7 +214,7 @@ rules: {
 			{to: "elements.btree.record", part: "attributes.可変部分"},
 			{to: "layouts.before-origin", part: "fields.行バージョン"},
 		]
-		source: {section: "レコード", lines: [246]}
+		source: {section: "レコード", lines: [258]}
 	}
 	"row-version-read": {
 		of:         "btree.record"
@@ -227,13 +227,13 @@ rules: {
 			{to: "rules.row-version-write", as: "refines"},
 			{to: "layouts.before-origin", part: "fields.行バージョン"},
 		]
-		source: {section: "レコード", lines: [247]}
+		source: {section: "レコード", lines: [259]}
 	}
 	"physical-order": {
 		of:        "btree.record"
 		shape:     "invariant"
 		statement: "カラムは、レコードの中で物理的な位置の順に並ぶ"
-		source:    {section: "レコード", lines: [248]}
+		source:    {section: "レコード", lines: [260]}
 	}
 	"definition-position": {
 		of:        "btree.record"
@@ -243,7 +243,7 @@ rules: {
 			{to: "rules.physical-order", as: "refines"},
 			{to: "elements.ddl"},
 		]
-		source: {section: "レコード", lines: [250]}
+		source: {section: "レコード", lines: [262]}
 	}
 	"added-column-position": {
 		of:    "btree.record"
@@ -254,7 +254,7 @@ rules: {
 			{to: "rules.physical-order", as: "refines"},
 			{to: "elements.ddl"},
 		]
-		source: {section: "レコード", lines: [249]}
+		source: {section: "レコード", lines: [261]}
 	}
 	"read-old-version": {
 		of:    "btree.record"
@@ -300,7 +300,7 @@ rules: {
 			{to: "elements.ddl"},
 			{to: "rules.added-version"},
 		]
-		source: {section: "レコード", lines: [251, 252, 253, 254, 258, 259, 260, 261, 262]}
+		source: {section: "レコード", lines: [263, 264, 265, 266, 270, 271, 272, 273, 274]}
 	}
 	"read-dropped-column": {
 		of:    "btree.record"
@@ -316,14 +316,14 @@ rules: {
 			{part: "then.1", kind: "purpose", text: "位置を進める"},
 		]
 		links:  [{to: "rules.read-old-version", part: "otherwise", as: "refines"}]
-		source: {section: "レコード", lines: [255]}
+		source: {section: "レコード", lines: [267]}
 	}
 	"version-info": {
 		of:        "btree.record"
 		shape:     "invariant"
 		statement: "足されたバージョン、消されたバージョン、既定値、物理的な位置は、カラムのエンジン固有の情報に持つ"
 		links:     [{to: "rules.physical-order"}]
-		source:    {section: "レコード", lines: [256]}
+		source:    {section: "レコード", lines: [268]}
 	}
 	"added-version": {
 		of:         "btree.record"
@@ -335,13 +335,13 @@ rules: {
 			{to: "rules.version-info", as: "refines"},
 			{to: "elements.ddl"},
 		]
-		source: {section: "レコード", lines: [257]}
+		source: {section: "レコード", lines: [269]}
 	}
 	"no-row-id": {
 		of:        "btree.record"
 		shape:     "invariant"
 		statement: "行 ID の欄を持たない"
-		source:    {section: "レコード", lines: [264]}
+		source:    {section: "レコード", lines: [276]}
 	}
 	"no-null-bitmap": {
 		of:         "btree.record"
@@ -349,7 +349,7 @@ rules: {
 		statement:  "NULL ビットマップは常に 0 バイト"
 		quantities: [{subject: "NULL ビットマップの大きさ", value: 0, unit: "バイト"}]
 		links:      [{to: "layouts.before-origin", part: "fields.NULL ビットマップ"}]
-		source:     {section: "レコード", lines: [265]}
+		source:     {section: "レコード", lines: [277]}
 	}
 	"no-off-page": {
 		of:         "btree.record"
@@ -361,14 +361,14 @@ rules: {
 			{to: "layouts.length-two-bytes", part: "fields.0x40"},
 			{to: "responsibilities.no-off-page"},
 		]
-		source: {section: "レコード", lines: [266]}
+		source: {section: "レコード", lines: [278]}
 	}
 	"no-instant-add-flag": {
 		of:        "btree.record"
 		shape:     "invariant"
 		statement: "8.0.29 より前の INSTANT ADD の印は使わない"
 		links:     [{to: "layouts.record-header", part: "fields.情報ビット"}]
-		source:    {section: "レコード", lines: [267]}
+		source:    {section: "レコード", lines: [279]}
 	}
 }
 
@@ -389,7 +389,7 @@ layouts: {
 		]
 		source: [
 			{section: "構成要素", lines: [59]},
-			{section: "レコード", lines: [206]},
+			{section: "レコード", lines: [218]},
 		]
 	}
 	"secondary-record": {
@@ -406,7 +406,7 @@ layouts: {
 		]
 		source: [
 			{section: "構成要素", lines: [60]},
-			{section: "レコード", lines: [206]},
+			{section: "レコード", lines: [218]},
 		]
 	}
 	"before-origin": {
@@ -428,7 +428,7 @@ layouts: {
 		]
 		source: [
 			{section: "構成要素", lines: [57]},
-			{section: "レコード", lines: [208, 209, 210, 246, 265]},
+			{section: "レコード", lines: [220, 221, 222, 258, 277]},
 		]
 	}
 	"length-two-bytes": {
@@ -444,7 +444,7 @@ layouts: {
 			{to: "rules.length-size"},
 			{to: "terms.record-origin"},
 		]
-		source: {section: "レコード", lines: [229, 230]}
+		source: {section: "レコード", lines: [241, 242]}
 	}
 	"record-header": {
 		of:        "btree.record"
@@ -497,6 +497,6 @@ layouts: {
 			{to: "elements.btree.record", part: "kinds.supremum"},
 			{to: "rules.next-offset"},
 		]
-		source: {section: "レコード", lines: [197, 198, 210, 214, 215, 216, 217, 218, 219, 220, 221]}
+		source: {section: "レコード", lines: [209, 210, 222, 226, 227, 228, 229, 230, 231, 232, 233]}
 	}
 }
