@@ -49,7 +49,7 @@ layouts: {
 			{to: "elements.btree.node.pageHeader", part: "attributes.ページディレクトリのスロット数"},
 			{to: "layouts.page-header", part: "fields.スロット数"},
 		]
-		source: {section: "ノード", lines: [124, 128, 129, 130, 131, 132, 133, 134, 135]}
+		source: {section: "ノード", lines: [136, 140, 141, 142, 143, 144, 145, 146, 147]}
 	}
 	"page-header": {
 		of:        "btree.node.pageHeader"
@@ -106,6 +106,6 @@ layouts: {
 			{to: "elements.btree.index", part: "attributes.リーフノード用の segment"},
 			{to: "elements.btree.index", part: "attributes.ブランチノード用の segment"},
 		]
-		source: {section: "ノード", lines: [137, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154]}
+		source: {section: "ノード", lines: [149, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166]}
 	}
 }

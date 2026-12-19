@@ -126,7 +126,7 @@ flows: {
 			{to: "rules.update-primary-key"},
 			{to: "rules.insert-equal-key-delete-marked"},
 		]
-		source: {section: "更新", lines: list.Concat([list.Range(418, 427, 1), [429, 431]])}
+		source: {section: "更新", lines: list.Concat([list.Range(431, 440, 1), [442, 444]])}
 	}
 }
 
@@ -167,7 +167,7 @@ rules: {
 			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
 			{to: "rules.fits-after-reorganize"},
 		]
-		source: {section: "更新", lines: [432, 433, 434, 435]}
+		source: {section: "更新", lines: [445, 446, 447, 448]}
 	}
 	"optimistic-update": {
 		of:    "btree.node"
@@ -184,7 +184,7 @@ rules: {
 			{to: "elements.btree.node.freeList"},
 			{to: "rules.free-list-push"},
 		]
-		source: {section: "更新", lines: [436, 437]}
+		source: {section: "更新", lines: [449, 450]}
 	}
 	"optimistic-update-reorganize": {
 		of:    "btree.node"
@@ -198,7 +198,7 @@ rules: {
 			{to: "terms.reorganize"},
 			{to: "rules.reorganize"},
 		]
-		source: {section: "更新", lines: [437]}
+		source: {section: "更新", lines: [450]}
 	}
 	"update-keeps-structure": {
 		of:        "btree"
@@ -211,6 +211,6 @@ rules: {
 			{to: "flows.update", part: "steps.optimistic-update", as: "refines"},
 			{to: "terms.optimistic-update"},
 		]
-		source: {section: "更新", lines: [438]}
+		source: {section: "更新", lines: [451]}
 	}
 }

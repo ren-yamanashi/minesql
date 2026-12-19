@@ -13,7 +13,7 @@ rules: {
 			{to: "rules.column-compare"},
 			{to: "elements.btree.index", part: "attributes.キーのカラムの並び"},
 		]
-		source: {section: "キーの比較", lines: [272, 273]}
+		source: {section: "キーの比較", lines: [284, 285]}
 	}
 	"column-compare": {
 		of:     "btree.record"
@@ -43,7 +43,7 @@ rules: {
 			{to: "rules.column-value", part: "rows.VARBINARY"},
 			{to: "rules.varbinary-compare"},
 		]
-		source: {section: "キーの比較", lines: [274, 275, 276, 278, 279]}
+		source: {section: "キーの比較", lines: [286, 287, 288, 290, 291]}
 	}
 	"varbinary-compare": {
 		of:        "btree.record"
@@ -54,7 +54,7 @@ rules: {
 			statement: "短い方を小さいとする"
 		}]
 		links:  [{to: "rules.column-compare", part: "rows.VARBINARY", as: "refines"}]
-		source: {section: "キーの比較", lines: [276, 277]}
+		source: {section: "キーの比較", lines: [288, 289]}
 	}
 	"min-record-is-smallest": {
 		of:        "btree.record"
@@ -65,7 +65,7 @@ rules: {
 			{to: "layouts.record-header", part: "fields.情報ビット"},
 			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
 		]
-		source: {section: "キーの比較", lines: [280]}
+		source: {section: "キーの比較", lines: [292]}
 	}
 	"binary-search-carry": {
 		of:        "btree.node"
@@ -76,7 +76,7 @@ rules: {
 			{to: "rules.key-compare"},
 			{to: "elements.btree.record"},
 		]
-		source: {section: "キーの比較", lines: [281]}
+		source: {section: "キーの比較", lines: [293]}
 	}
 	"collation-only": {
 		of:        "btree.record"
@@ -86,7 +86,7 @@ rules: {
 			{to: "rules.column-compare", part: "rows.VARCHAR", as: "refines"},
 			{to: "rules.collation-compare"},
 		]
-		source: {section: "キーの比較", lines: [283]}
+		source: {section: "キーの比較", lines: [295]}
 	}
 	"collation-compare": {
 		of:        "btree.record"
@@ -101,7 +101,7 @@ rules: {
 			statement: "読み飛ばす"
 		}]
 		quantities: [{part: "exceptions.1", subject: "第 1 重み", value: 0}]
-		source:     {section: "キーの比較", lines: [284, 285, 286]}
+		source:     {section: "キーの比較", lines: [296, 297, 298]}
 	}
 	"collation-first-difference": {
 		of:        "btree.record"
@@ -112,7 +112,7 @@ rules: {
 			statement: "尽きた方を小さいとする"
 		}]
 		links:  [{to: "rules.collation-compare", as: "refines"}]
-		source: {section: "キーの比較", lines: [287]}
+		source: {section: "キーの比較", lines: [299]}
 	}
 	"collation-ignore-case-accent": {
 		of:        "btree.record"
@@ -132,7 +132,7 @@ rules: {
 			{to: "rules.collation-compare", as: "refines"},
 			{to: "rules.collation-first-difference"},
 		]
-		source: {section: "キーの比較", lines: [288, 289, 290]}
+		source: {section: "キーの比較", lines: [300, 301, 302]}
 	}
 	"collation-no-pad": {
 		of:        "btree.record"
@@ -147,6 +147,6 @@ rules: {
 			{to: "rules.collation-compare", as: "refines"},
 			{to: "rules.collation-first-difference", part: "exceptions.1"},
 		]
-		source: {section: "キーの比較", lines: [291, 292]}
+		source: {section: "キーの比較", lines: [303, 304]}
 	}
 }
