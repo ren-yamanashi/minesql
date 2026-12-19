@@ -17,7 +17,8 @@ export default defineConfig({
         cache: false,
       },
       lint: {
-        command: "golangci-lint run",
+        // vp runs the lint of each package at once, and golangci-lint exits when another one holds its lock
+        command: "golangci-lint run --allow-serial-runners",
         cache: false,
       },
       fmt: {
