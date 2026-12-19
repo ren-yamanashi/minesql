@@ -49,6 +49,7 @@
   - 挿入でレコード数を 1 増やす: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1344)
   - 挿入で所有者の所有数を 1 増やし、8 個を超えたスロットを分ける: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1389-L1408)
   - 挿入の方向の更新: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1358-L1384)
+  - 方向を決めた後に最後の挿入位置を新しいレコードにする: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1387)
   - レコードを消すと最後の挿入位置を 0 に戻す: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L2380-L2388)
 - レコード
   - 固定ヘッダー 5 バイト: [REC_N_NEW_EXTRA_BYTES](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L159)、ヒープ番号と種類: [rec.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L84)、次のレコード: [REC_NEXT](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L92)
