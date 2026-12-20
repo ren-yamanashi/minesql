@@ -4,7 +4,7 @@ import "list"
 
 flows: {
 	"update": {
-		of:      "btree.record"
+		of:      "btree"
 		name:    "更新"
 		trigger: ["主キーが変わらない更新", "削除マークつきのレコードへの挿入"]
 		target:  "クラスタ化インデックスのレコード"
@@ -113,6 +113,10 @@ flows: {
 			"try-merge": {
 				kind: "action"
 				text: "マージを試みる"
+				links: [
+					{to: "flows.delete", part: "steps.merge-left"},
+					{to: "flows.delete", part: "steps.merge-right"},
+				]
 			}
 			"split": {
 				kind:  "action"
@@ -126,7 +130,7 @@ flows: {
 			{to: "rules.update-primary-key"},
 			{to: "rules.insert-equal-key-delete-marked"},
 		]
-		source: {section: "更新", lines: list.Concat([list.Range(441, 450, 1), [452, 454]])}
+		source: {section: "更新", lines: list.Concat([list.Range(453, 462, 1), [464, 466]])}
 	}
 }
 
@@ -167,7 +171,7 @@ rules: {
 			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
 			{to: "rules.fits-after-reorganize"},
 		]
-		source: {section: "更新", lines: [455, 456, 457, 458]}
+		source: {section: "更新", lines: [467, 468, 469, 470]}
 	}
 	"optimistic-update": {
 		of:    "btree.node"
@@ -184,7 +188,7 @@ rules: {
 			{to: "elements.btree.node.freeList"},
 			{to: "rules.free-list-push"},
 		]
-		source: {section: "更新", lines: [459, 460]}
+		source: {section: "更新", lines: [471, 472]}
 	}
 	"optimistic-update-reorganize": {
 		of:    "btree.node"
@@ -198,7 +202,7 @@ rules: {
 			{to: "terms.reorganize"},
 			{to: "rules.reorganize"},
 		]
-		source: {section: "更新", lines: [460]}
+		source: {section: "更新", lines: [472]}
 	}
 	"update-keeps-structure": {
 		of:        "btree"
@@ -211,6 +215,6 @@ rules: {
 			{to: "flows.update", part: "steps.optimistic-update", as: "refines"},
 			{to: "terms.optimistic-update"},
 		]
-		source: {section: "更新", lines: [461]}
+		source: {section: "更新", lines: [473]}
 	}
 }

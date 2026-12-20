@@ -124,7 +124,7 @@ flows: {
 				]
 			}
 		}
-		source: {section: "検索", lines: list.Range(367, 374, 1)}
+		source: {section: "検索", lines: list.Range(379, 386, 1)}
 	}
 	"move-to-next-leaf": {
 		of:   "btree.cursor"
@@ -151,7 +151,7 @@ flows: {
 			{to: "rules.scan-forward", as: "refines"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [378]}
+		source: {section: "検索", lines: [390]}
 	}
 	"scan-backward": {
 		of:   "btree.persistentCursor"
@@ -256,7 +256,7 @@ flows: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [379, 380, 381, 382, 383]}
+		source: {section: "検索", lines: [391, 392, 393, 394, 395]}
 	}
 }
 
@@ -272,7 +272,7 @@ rules: {
 			{to: "relations.index-root"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [376]}
+		source: {section: "検索", lines: [388]}
 	}
 	"latch-order-same-level": {
 		of:        "btree"
@@ -283,7 +283,7 @@ rules: {
 		latches:   [{part: "statement", on: "左"}, {part: "statement", on: "右"}]
 		reasons:   [{kind: "purpose", text: "デッドロックを避ける"}]
 		links:     [{to: "relations.node-siblings"}]
-		source:    {section: "検索", lines: [376]}
+		source:    {section: "検索", lines: [388]}
 	}
 	"scan-backward-latch-left-first": {
 		of:        "btree.persistentCursor"
@@ -296,7 +296,7 @@ rules: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [379]}
+		source: {section: "検索", lines: [391]}
 	}
 	"scan-forward": {
 		of:    "btree.cursor"
@@ -310,7 +310,7 @@ rules: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [377]}
+		source: {section: "検索", lines: [389]}
 	}
 	"latch-by-operation": {
 		of:     "btree"
@@ -348,7 +348,7 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "relations.node-siblings"},
 		]
-		source: {section: "ラッチの取り方", lines: [559, 560, 561]}
+		source: {section: "ラッチの取り方", lines: [573, 574, 575]}
 	}
 	"sx-compatibility": {
 		of:     "btree.index"
@@ -369,7 +369,7 @@ rules: {
 			{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)"},
 			{to: "rules.latch-by-operation", part: "rows.リーフノードだけの挿入・削除 (楽観モード)"},
 		]
-		source: {section: "ラッチの取り方", lines: [563, 564]}
+		source: {section: "ラッチの取り方", lines: [577, 578]}
 	}
 	"pessimistic-branch-latch": {
 		of:        "btree.node"
@@ -399,7 +399,7 @@ rules: {
 			{to: "rules.split-propagate"},
 			{to: "rules.merge-relink"},
 		]
-		source: {section: "ラッチの取り方", lines: [565, 566, 567]}
+		source: {section: "ラッチの取り方", lines: [579, 580, 581]}
 	}
 	"no-tree-x-latch": {
 		of:        "btree.index"
@@ -407,6 +407,6 @@ rules: {
 		statement: "B+Tree レベルのラッチを X で取る場面は持たない"
 		refs:      [{kind: "sdr", target: "SDR-0034"}]
 		links:     [{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"}]
-		source:    {section: "ラッチの取り方", lines: [568]}
+		source:    {section: "ラッチの取り方", lines: [582]}
 	}
 }

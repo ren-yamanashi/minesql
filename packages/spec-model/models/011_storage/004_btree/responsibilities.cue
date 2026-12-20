@@ -215,7 +215,7 @@ terms: {
 		of:         "btree.node"
 		name:       "再編成"
 		definition: "ノードを詰め直すこと"
-		source:     {section: "ノード", lines: [143]}
+		source:     {section: "ノード", lines: [155]}
 	}
 	"record-origin": {
 		of:         "btree.record"
@@ -225,7 +225,7 @@ terms: {
 			{to: "elements.btree.record", part: "attributes.レコードヘッダー"},
 			{to: "layouts.record-header"},
 		]
-		source: {section: "レコード", lines: [228]}
+		source: {section: "レコード", lines: [240]}
 	}
 	"min-record": {
 		of:         "btree.record"
@@ -235,26 +235,26 @@ terms: {
 			{to: "layouts.record-header", part: "fields.情報ビット"},
 			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
 		]
-		source: [{section: "レコード", lines: [220, 241]}, {section: "キーの比較", lines: [302]}]
+		source: [{section: "レコード", lines: [232, 253]}, {section: "キーの比較", lines: [314]}]
 	}
 	"optimistic": {
 		of:         "btree"
 		name:       "楽観モード"
 		definition: "リーフノードだけを変える操作"
 		links:      [{to: "elements.btree.node", part: "kinds.リーフノード"}]
-		source:     {section: "カーソル", lines: [319]}
+		source:     {section: "カーソル", lines: [331]}
 	}
 	"pessimistic": {
 		of:         "btree"
 		name:       "悲観モード"
 		definition: "B+Tree の構造を変える操作"
-		source:     {section: "カーソル", lines: [320]}
+		source:     {section: "カーソル", lines: [332]}
 	}
 	"page-modify-count": {
 		of:         "buffer"
 		name:       "ページの変更回数"
 		definition: "バッファプールがページごとに持つ数"
-		source:     {section: "永続カーソル", lines: [349]}
+		source:     {section: "永続カーソル", lines: [361]}
 	}
 	"early-split": {
 		of:         "btree.node"
@@ -265,7 +265,7 @@ terms: {
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "rules.early-split"},
 		]
-		source: {section: "挿入と分割", lines: [427]}
+		source: {section: "挿入と分割", lines: [439]}
 	}
 	"right-direction": {
 		of:         "btree.node"
@@ -275,7 +275,7 @@ terms: {
 			{to: "elements.btree.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 		]
-		source: {section: "挿入と分割", lines: [411]}
+		source: {section: "挿入と分割", lines: [423]}
 	}
 	"left-direction": {
 		of:         "btree.node"
@@ -285,19 +285,19 @@ terms: {
 			{to: "elements.btree.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 		]
-		source: {section: "挿入と分割", lines: [414]}
+		source: {section: "挿入と分割", lines: [426]}
 	}
 	"optimistic-update": {
 		of:         "btree.record"
 		name:       "楽観的な更新"
 		definition: "古いレコードを消し、同じ位置に新しいレコードを入れること"
-		source:     {section: "更新", lines: [444]}
+		source:     {section: "更新", lines: [456]}
 	}
 	"pessimistic-update": {
 		of:         "btree.record"
 		name:       "悲観的な更新"
 		definition: "古いレコードを消し、新しいレコードを入れること"
-		source:     {section: "更新", lines: [446]}
+		source:     {section: "更新", lines: [458]}
 	}
 	"underflow": {
 		of:         "btree.node"
@@ -307,7 +307,7 @@ terms: {
 			{to: "rules.data-size"},
 			{to: "rules.merge-threshold"},
 		]
-		source: {section: "削除マークと物理削除", lines: [489]}
+		source: {section: "削除マークと物理削除", lines: [503]}
 	}
 	"position-in-page": {
 		of:         "btree.node"
@@ -321,6 +321,6 @@ terms: {
 			{to: "elements.btree.record"},
 			{to: "elements.btree.record", part: "kinds.infimum"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [525]}
+		source: {section: "区間の行数の見積もり", lines: [539]}
 	}
 }
