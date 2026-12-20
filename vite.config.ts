@@ -1,7 +1,6 @@
 import { defineConfig } from "vite-plus";
 
-// packages/spec-viz is no longer maintained and does not follow the specification's changes, so check, test and lint skip it
-const packages = "--filter './packages/*' --filter '!./packages/spec-viz'";
+const packages = "--filter './packages/*'";
 
 export default defineConfig({
   fmt: {
