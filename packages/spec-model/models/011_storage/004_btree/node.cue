@@ -205,7 +205,7 @@ rules: {
 			{to: "layouts.page-header", part: "fields.最後の挿入位置"},
 			{to: "elements.btree.record"},
 		]
-		source: {section: "ノード", lines: [158]}
+		source: {section: "ノード", lines: [168]}
 	}
 	"insert-hint": {
 		of:    "btree.node"
@@ -266,7 +266,7 @@ rules: {
 			{to: "terms.reorganize"},
 			{to: "rules.reorganize"},
 		]
-		source: {section: "ノード", lines: [126, 191, 192, 193, 194]}
+		source: {section: "ノード", lines: [126, 201, 202, 203, 204]}
 	}
 	"insert-space-from-free-list": {
 		of:    "btree.node.freeList"
@@ -363,7 +363,32 @@ rules: {
 			{to: "elements.btree.node.pageHeader", part: "attributes.このノードを変えた最大のトランザクション ID"},
 			{to: "layouts.page-header", part: "fields.最大のトランザクション ID"},
 		]
-		source: {section: "ノード", lines: [132]}
+		source: {section: "ノード", lines: [140]}
+	}
+	"max-trx-id-timing": {
+		of:     "btree.node.pageHeader"
+		shape:  "lookup"
+		on:     "セカンダリインデックスのリーフノードへの挿入"
+		name:   "最大のトランザクション ID を更新する時点"
+		keys:   ["モード"]
+		values: ["時点"]
+		rows: [
+			{key: ["楽観モード"], value: ["レコードが入ると決めた後、ノードを変える前"]},
+			{key: ["悲観モード"], value: ["分割してレコードを書いた後"]},
+		]
+		links: [
+			{to: "rules.max-trx-id-on-insert", as: "refines"},
+			{to: "terms.optimistic", from: "rows.楽観モード"},
+			{to: "terms.pessimistic", from: "rows.悲観モード"},
+			{to: "flows.insert", part: "steps.fits", from: "rows.楽観モード", as: "follows"},
+			{to: "flows.insert", part: "steps.fits-after-reorganize", from: "rows.楽観モード", as: "follows"},
+			{to: "flows.insert", part: "steps.write", from: "rows.楽観モード", as: "precedes"},
+			{to: "flows.insert", part: "steps.reorganize", from: "rows.楽観モード", as: "precedes"},
+			{to: "flows.node-insert", from: "rows.楽観モード", as: "precedes"},
+			{to: "flows.insert", part: "steps.write-after-split", from: "rows.悲観モード", as: "follows"},
+			{to: "flows.node-insert", from: "rows.悲観モード", as: "follows"},
+		]
+		source: {section: "ノード", lines: [141, 142]}
 	}
 	"reorganize": {
 		of:    "btree.node"
@@ -382,7 +407,7 @@ rules: {
 			{to: "terms.reorganize"},
 			{to: "rules.fits-after-reorganize"},
 		]
-		source: {section: "ノード", lines: [133, 134]}
+		source: {section: "ノード", lines: [143, 144]}
 	}
 	"record-max": {
 		of:         "btree.record"
@@ -395,7 +420,7 @@ rules: {
 			{to: "rules.empty-free-space"},
 			{to: "elements.btree.node"},
 		]
-		source: {section: "ノード", lines: [135]}
+		source: {section: "ノード", lines: [145]}
 	}
 	"record-max-fixed": {
 		of:        "btree.record"
@@ -403,7 +428,7 @@ rules: {
 		statement: "1 レコードの上限は 8126 バイトで固定"
 		bounds:    {max: 8126, unit: "バイト"}
 		links:     [{to: "rules.record-max", as: "refines"}]
-		source:    {section: "ノード", lines: [202]}
+		source:    {section: "ノード", lines: [212]}
 	}
 	"merge-threshold-fixed": {
 		of:         "btree.node"
@@ -411,7 +436,7 @@ rules: {
 		statement:  "マージの閾値はノード容量の 50% で固定"
 		quantities: [{subject: "マージの閾値の、ノード容量に対する割合", value: 50, unit: "%"}]
 		links:      [{to: "rules.merge-threshold", as: "refines"}]
-		source:     {section: "ノード", lines: [203]}
+		source:     {section: "ノード", lines: [213]}
 	}
 	"record-too-long": {
 		of:    "btree.record"
@@ -423,7 +448,7 @@ rules: {
 			{to: "rules.record-max-fixed"},
 			{to: "elements.ddl"},
 		]
-		source: {section: "ノード", lines: [204]}
+		source: {section: "ノード", lines: [214]}
 	}
 	"heap-number": {
 		of:     "btree.record"
@@ -496,7 +521,7 @@ rules: {
 			{to: "layouts.record-header", part: "fields.種類"},
 			{to: "layouts.record-header", part: "fields.次のレコード"},
 		]
-		source: {section: "ノード", lines: [168, 169, 170]}
+		source: {section: "ノード", lines: [178, 179, 180]}
 	}
 	"slot-offset": {
 		of:         "btree.node.pageDirectory.slot"
@@ -504,7 +529,7 @@ rules: {
 		name:       "ページディレクトリの n 番目のスロットのオフセット"
 		expression: "ページサイズ − 8 − 2 × (n + 1)"
 		links:      [{to: "elements.btree.node.pageDirectory"}]
-		source:     {section: "ノード", lines: [171]}
+		source:     {section: "ノード", lines: [181]}
 	}
 	"slot-ends": {
 		of:         "btree.node.pageDirectory.slot"
@@ -516,7 +541,7 @@ rules: {
 			{to: "elements.btree.record", part: "kinds.infimum"},
 			{to: "elements.btree.record", part: "kinds.supremum"},
 		]
-		source: {section: "ノード", lines: [172]}
+		source: {section: "ノード", lines: [182]}
 	}
 	"empty-free-space": {
 		of:         "btree.node"
@@ -545,7 +570,7 @@ rules: {
 			{to: "elements.btree.node.pageDirectory.slot"},
 			{to: "rules.record-max"},
 		]
-		source: {section: "ノード", lines: [173, 174, 175, 176, 177, 178]}
+		source: {section: "ノード", lines: [183, 184, 185, 186, 187, 188]}
 	}
 	"fits-as-is": {
 		of:         "btree.node"
@@ -564,7 +589,7 @@ rules: {
 			{to: "layouts.page-header", part: "fields.空き領域の先頭"},
 			{to: "layouts.page-header", part: "fields.確保済みのレコード数"},
 		]
-		source: {section: "ノード", lines: [179, 180, 184]}
+		source: {section: "ノード", lines: [189, 190, 194]}
 	}
 	"fits-after-reorganize": {
 		of:         "btree.node"
@@ -583,7 +608,7 @@ rules: {
 			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
 			{to: "layouts.page-header", part: "fields.レコード数"},
 		]
-		source: {section: "ノード", lines: [179, 181, 184]}
+		source: {section: "ノード", lines: [189, 191, 194]}
 	}
 	"data-size": {
 		of:         "btree.node"
@@ -597,8 +622,8 @@ rules: {
 			{to: "layouts.page-header", part: "fields.削除済みの合計バイト数"},
 		]
 		source: [
-			{section: "ノード", lines: [182]},
-			{section: "削除マークと物理削除", lines: [480]},
+			{section: "ノード", lines: [192]},
+			{section: "削除マークと物理削除", lines: [490]},
 		]
 	}
 	"directory-reserve": {
@@ -609,7 +634,7 @@ rules: {
 		expression: "(2 × n + 3) / 4"
 		rounding:   "floor"
 		links:      [{to: "elements.btree.record"}]
-		source:     {section: "ノード", lines: [183]}
+		source:     {section: "ノード", lines: [193]}
 	}
 	"insert-switch-to-pessimistic": {
 		of:        "btree.node"
@@ -670,7 +695,7 @@ rules: {
 			{to: "rules.data-size"},
 			{to: "rules.directory-reserve"},
 		]
-		source: {section: "ノード", lines: [185, 186, 187, 188, 189, 190, 191, 195, 196, 197, 198, 199]}
+		source: {section: "ノード", lines: [195, 196, 197, 198, 199, 200, 201, 205, 206, 207, 208, 209]}
 	}
 	"insert-early-split-also": {
 		of:        "btree.node"
@@ -684,6 +709,90 @@ rules: {
 			{to: "terms.early-split"},
 			{to: "rules.early-split"},
 		]
-		source: {section: "ノード", lines: [200]}
+		source: {section: "ノード", lines: [210]}
+	}
+}
+
+flows: {
+	"node-insert": {
+		of:   "btree.node"
+		name: "ノードの中の挿入"
+		steps: {
+			"space": {
+				kind: "action"
+				text: "削除で空いたレコードのリストか空き領域から、新しいレコードの領域を取る"
+				next: "write"
+				links: [
+					{to: "rules.insert-space", part: "cases.1"},
+					{to: "rules.insert-space", part: "cases.2"},
+					{to: "rules.insert-space-from-free-list"},
+					{to: "rules.insert-space-from-heap"},
+					{to: "rules.heap-number-from-free-list"},
+					{to: "rules.heap-number-from-heap"},
+				]
+			}
+			"write": {
+				kind:  "action"
+				text:  "新しいレコードを書く"
+				next:  "link"
+				links: [{to: "elements.btree.record"}]
+			}
+			"link": {
+				kind: "action"
+				text: "新しいレコードを、カーソルのレコードの直後に繋ぐ"
+				next: "count"
+				links: [
+					{to: "rules.insert-link"},
+					{to: "relations.cursor-record"},
+				]
+			}
+			"count": {
+				kind:       "action"
+				text:       "レコード数を 1 増やす"
+				next:       "direction"
+				quantities: [{part: "text", subject: "レコード数", op: "+", value: 1}]
+				links:      [{to: "rules.record-count-on-insert"}]
+			}
+			"direction": {
+				kind: "action"
+				text: "方向を決め、最後の挿入位置を新しいレコードにする"
+				next: "owner"
+				links: [
+					{to: "rules.insert-direction"},
+					{to: "rules.last-insert-set"},
+				]
+			}
+			"owner": {
+				kind:       "action"
+				text:       "新しいレコードを所有するスロットの所有者の所有数を 1 増やす"
+				next:       "exceeds"
+				quantities: [{part: "text", subject: "所有者の所有数", op: "+", value: 1}]
+				links:      [{to: "rules.owned-count-on-insert"}]
+			}
+			"exceeds": {
+				kind:       "decision"
+				question:   "そのスロットが 8 個を超えたか"
+				yes:        "split-slot"
+				quantities: [{part: "question", subject: "スロットの所有数", op: ">", value: 8, unit: "個"}]
+				links:      [{to: "rules.slot-split", part: "when"}]
+			}
+			"split-slot": {
+				kind:       "action"
+				text:       "スロットを 2 つに分ける"
+				quantities: [{part: "text", subject: "分けた後のスロットの数", value: 2, unit: "つ"}]
+				links: [
+					{to: "rules.slot-split", part: "then.1"},
+					{to: "rules.slot-split", part: "then.2"},
+				]
+			}
+		}
+		links: [
+			{to: "flows.insert", part: "steps.write", as: "refines"},
+			{to: "flows.insert", part: "steps.update-directory", as: "refines"},
+			{to: "flows.insert", part: "steps.write-after-reorganize", as: "refines"},
+			{to: "flows.insert", part: "steps.write-after-split", as: "refines"},
+			{to: "flows.insert", part: "steps.parent-key", as: "refines"},
+		]
+		source: {section: "ノード", lines: [132, 133, 134, 135, 136, 137, 138, 139]}
 	}
 }
