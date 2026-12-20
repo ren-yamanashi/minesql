@@ -42,7 +42,7 @@ rules: {
 			{to: "flows.insert", part: "steps.parent-key"},
 			{to: "rules.merge-relink"},
 		]
-		source: {section: "カーソル", lines: [319, 320, 321]}
+		source: {section: "カーソル", lines: [331, 332, 333]}
 	}
 	"search-mode": {
 		of:     "btree.cursor"
@@ -84,7 +84,7 @@ rules: {
 			{to: "elements.btree.record", part: "kinds.infimum"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "カーソル", lines: [322, 326, 327, 328, 329, 330, 336, 337, 338, 339]}
+		source: {section: "カーソル", lines: [334, 338, 339, 340, 341, 342, 348, 349, 350, 351]}
 	}
 	"insert-position": {
 		of:    "btree.cursor"
@@ -96,7 +96,7 @@ rules: {
 			{to: "rules.search-mode", part: "rows.LE"},
 			{to: "elements.btree.record"},
 		]
-		source: {section: "カーソル", lines: [331]}
+		source: {section: "カーソル", lines: [343]}
 	}
 	"insert-link": {
 		of:    "btree.record"
@@ -112,7 +112,7 @@ rules: {
 			{to: "layouts.record-header", part: "fields.次のレコード"},
 			{to: "rules.next-offset"},
 		]
-		source: {section: "カーソル", lines: [332]}
+		source: {section: "カーソル", lines: [344]}
 	}
 	"branch-search-mode": {
 		of:     "btree.cursor"
@@ -134,7 +134,7 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "relations.record-child"},
 		]
-		source: {section: "カーソル", lines: [334, 335]}
+		source: {section: "カーソル", lines: [346, 347]}
 	}
 	"save-position": {
 		of:     "btree.persistentCursor"
@@ -154,7 +154,7 @@ rules: {
 			{to: "elements.btree.record", part: "kinds.infimum"},
 			{to: "elements.btree.record", part: "kinds.supremum"},
 		]
-		source: {section: "永続カーソル", lines: [344, 345, 346, 347]}
+		source: {section: "永続カーソル", lines: [356, 357, 358, 359]}
 	}
 	"save-key-and-page": {
 		of:    "btree.persistentCursor"
@@ -169,7 +169,7 @@ rules: {
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページの変更回数"},
 			{to: "terms.page-modify-count"},
 		]
-		source: {section: "永続カーソル", lines: [344, 348]}
+		source: {section: "永続カーソル", lines: [356, 360]}
 	}
 	"page-modify-count": {
 		of:     "buffer"
@@ -199,7 +199,7 @@ rules: {
 			{to: "flows.insert", as: "refines"},
 			{to: "elements.btree.record"},
 		]
-		source: {section: "永続カーソル", lines: [349, 350, 351, 352]}
+		source: {section: "永続カーソル", lines: [361, 362, 363, 364]}
 	}
 	"restore-search-mode": {
 		of:     "btree.persistentCursor"
@@ -220,7 +220,7 @@ rules: {
 			{to: "rules.search-mode", part: "rows.G"},
 			{to: "rules.search-mode", part: "rows.L"},
 		]
-		source: {section: "永続カーソル", lines: [354, 355]}
+		source: {section: "永続カーソル", lines: [366, 367]}
 	}
 	"restore-result": {
 		of:        "btree.persistentCursor"
@@ -233,7 +233,7 @@ rules: {
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーの写し"},
 			{to: "elements.btree.record"},
 		]
-		source: {section: "永続カーソル", lines: [356]}
+		source: {section: "永続カーソル", lines: [368]}
 	}
 	"save-empty-tree": {
 		of:     "btree.persistentCursor"
@@ -242,7 +242,7 @@ rules: {
 		when:   "B+Tree が空"
 		then:   "キーを控えない"
 		links:  [{to: "rules.save-key-and-page", as: "refines"}]
-		source: {section: "永続カーソル", lines: [357]}
+		source: {section: "永続カーソル", lines: [369]}
 	}
 	"restore-empty-tree": {
 		of:    "btree.persistentCursor"
@@ -255,7 +255,7 @@ rules: {
 			{to: "rules.save-empty-tree", as: "follows"},
 			{to: "elements.btree.persistentCursor", part: "attributes.カーソル"},
 		]
-		source: {section: "永続カーソル", lines: [357]}
+		source: {section: "永続カーソル", lines: [369]}
 	}
 	"save-per-row": {
 		of:         "btree.persistentCursor"
@@ -270,7 +270,7 @@ rules: {
 			{to: "rules.save-key-and-page"},
 			{to: "elements.miniTransaction"},
 		]
-		source: {section: "永続カーソル", lines: [358]}
+		source: {section: "永続カーソル", lines: [370]}
 	}
 	"restore-before-next-row": {
 		of:    "btree.persistentCursor"
@@ -283,7 +283,7 @@ rules: {
 			{to: "elements.openTable"},
 			{to: "flows.restore-position"},
 		]
-		source: {section: "永続カーソル", lines: [358]}
+		source: {section: "永続カーソル", lines: [370]}
 	}
 	"save-on-lock-wait": {
 		of:    "btree.persistentCursor"
@@ -298,7 +298,7 @@ rules: {
 			{to: "rules.save-key-and-page"},
 			{to: "elements.miniTransaction"},
 		]
-		source: {section: "永続カーソル", lines: [358, 359]}
+		source: {section: "永続カーソル", lines: [370, 371]}
 	}
 }
 
@@ -342,6 +342,6 @@ flows: {
 				]
 			}
 		}
-		source: {section: "永続カーソル", lines: [353, 354]}
+		source: {section: "永続カーソル", lines: [365, 366]}
 	}
 }
