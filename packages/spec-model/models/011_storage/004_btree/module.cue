@@ -269,7 +269,7 @@ elements: {
 			{to: "flows.estimate-rows"},
 			{to: "elements.btree.index"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [501]}
+		source: {section: "区間の行数の見積もり", lines: [511]}
 	}
 	"tablespace": {
 		name:     "テーブルスペースとページ"
@@ -319,23 +319,23 @@ relations: {
 		to:     "btree.index"
 		label:  "区間の行数の見積もりを要求する"
 		links:  [{to: "flows.estimate-rows"}]
-		source: {section: "区間の行数の見積もり", lines: [501]}
+		source: {section: "区間の行数の見積もり", lines: [511]}
 	}
 }
 
 references: {
 	"refman-index-types": {
-		source: {section: "参考資料", lines: [582]}
+		source: {section: "参考資料", lines: [592]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.1 クラスタインデックスとセカンダリインデックス"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-index-types.html"
 	}
 	"refman-physical-structure": {
-		source: {section: "参考資料", lines: [583]}
+		source: {section: "参考資料", lines: [593]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.2 InnoDB インデックスの物理構造"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-physical-structure.html"
 	}
 	"refman-row-format": {
-		source: {section: "参考資料", lines: [584]}
+		source: {section: "参考資料", lines: [594]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.10 InnoDB の行フォーマット"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-row-format.html"
 	}
@@ -343,15 +343,15 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [92, 98, 104, 201, 208, 275, 283, 294, 308, 333]
+		lines:  [92, 98, 104, 211, 218, 285, 293, 304, 318, 343]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別はモデルに持たない"
 	}
 	"mysql-only": {
-		lines:  [213, 214, 217]
+		lines:  [223, 224, 227]
 		reason: "MineSQL が従わない MySQL の仕様 (NULL ビットマップの長さ、行 ID、ページ外格納)。MineSQL の仕様は rules の no-null-bitmap、no-row-id、no-off-page が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [99, 100, 202, 203, 204, 276, 277, 278, 279, 295, 296, 400, 577, 578]
+		lines:  [99, 100, 212, 213, 214, 286, 287, 288, 289, 305, 306, 410, 587, 588]
 		part:   "行の括弧にある、MySQL との違いと MySQL と同じことの注記"
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
 	}
