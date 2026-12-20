@@ -14,34 +14,3 @@ catalogs:
     "@vitejs/plugin-react": ^6.3.1
     react: ^19.3.1
     react-dom: ^19.3.1
-
-  # packages/spec-viz: the documentation site (Ox Content) and its C4 diagrams (LikeC4)
-  site:
-    "@ox-content/vite-plugin-react": 3.10.2
-    likec4: 1.61.1
-
-  # packages/spec-viz reads the specification's Markdown and its mermaid flowcharts at build time, and draws the
-  # flowcharts of 処理の流れ with mermaid in the browser
-  specification:
-    "@types/jsdom": ^30.0.0
-    "@types/mdast": ^4.0.4
-    jsdom: ^31.0.1
-    mdast-util-from-markdown: ^2.1.0
-    mdast-util-gfm: ^3.1.0
-    mermaid: ^12.4.1
-    micromark-extension-gfm: ^3.0.0
-
-  # packages/spec-viz reads the diagrams' texts (texts/*.yaml) at build time
-  texts:
-    yaml: ^2.9.1
-
-# Packages allowed to run install scripts (pnpm 11+ requires an explicit allowlist)
-allowBuilds:
-  # Transitive via @mermaid-js/mermaid-cli (an Ox Content dependency): the site renders no mermaid with it, so the
-  # browser download of puppeteer's install script is not needed
-  puppeteer: false
-
-# likec4 ships agent skills; the site uses only its Vite plugin and React components
-permissions:
-  likec4:
-    skills: false

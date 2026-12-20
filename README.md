@@ -9,8 +9,6 @@
 
 See [MineSQL Spec](./docs/specification/) for more details. (Now only japanese)
 
-[spec-viz](./packages/spec-viz/) is the map of that specification. It lets readers go from the whole down to the details without getting lost.
-
 ## Usage
 
 ### Start Server

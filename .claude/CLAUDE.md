@@ -3,7 +3,7 @@
 MineSQL is a relational database written in Go from scratch, modeled on MySQL (InnoDB), to understand how an RDB works inside. It is for learning and research, not for production use.
 
 - `packages/server` is a reference implementation that does not match the specification and will be removed.
-- `packages/spec-viz` is an experiment that is no longer maintained. Do not read it or base new work on it.
+- `__legacy/` is kept out of git and holds code that is no longer maintained, such as the spec-viz experiment. Do not read it or base new work on it.
 - Files of one session (task documents, one-off output, scratch code) go in `.claude/<session-id>/<name>/`, which is not committed. Use it instead of `/tmp`. For tasks with design decisions, follow skill: task-workflow.
 
 ## MySQL source
