@@ -30,7 +30,7 @@ func TestSheet(t *testing.T) {
 		}
 
 		// WHEN
-		got, err := sheet(text, m)
+		got, err := sheet(text, m, nil)
 
 		// THEN
 		if err != nil {
@@ -74,7 +74,7 @@ func TestSheet(t *testing.T) {
 		}
 
 		// WHEN
-		got, err := sheet(text, m)
+		got, err := sheet(text, m, nil)
 
 		// THEN
 		if err != nil {
@@ -107,7 +107,7 @@ func TestSheet(t *testing.T) {
 		}
 
 		// WHEN
-		got, err := sheet(text, m)
+		got, err := sheet(text, m, nil)
 
 		// THEN
 		if err != nil {
@@ -139,7 +139,7 @@ func TestSheet(t *testing.T) {
 		}
 
 		// WHEN
-		got, err := sheet(text, m)
+		got, err := sheet(text, m, nil)
 
 		// THEN
 		if err != nil {
@@ -176,7 +176,7 @@ func TestSheet(t *testing.T) {
 		}
 
 		// WHEN
-		got, err := sheet(text, m)
+		got, err := sheet(text, m, nil)
 
 		// THEN
 		if err != nil {
@@ -184,6 +184,104 @@ func TestSheet(t *testing.T) {
 		}
 		if !strings.Contains(got, `"statement": "<a> の行"`) {
 			t.Errorf("sheet =\n%s\nwant it to keep <a> as written", got)
+		}
+	})
+
+	t.Run("節を渡すと、最も上の行がその節にある項目と、その節の入れない行だけを書き、紙に無い名指しの先を文字列の欄だけで並べる", func(t *testing.T) {
+		// GIVEN
+		sectioned := strings.Join([]string{
+			"# 題",       // 1
+			"## 前の節",    // 2
+			"- 一つ目",     // 3
+			"- 二つ目",     // 4
+			"- 入れない行 1", // 5
+			"## 後の節",    // 6
+			"- 三つ目",     // 7
+			"- 四つ目",     // 8
+			"- 入れない行 2", // 9
+		}, "\n")
+		m := model{
+			file: "docs/m.md",
+			sources: []source{
+				{item: "rules.a", section: "前の節", lines: []int{3}},
+				{item: "rules.b", section: "後の節", lines: []int{7}},
+				{item: "rules.c", section: "前の節", lines: []int{4}},
+				{item: "rules.c", section: "後の節", lines: []int{8}},
+			},
+			excluded: []excluded{
+				{id: "front", lines: []int{5}, reason: "y"},
+				{id: "notes", lines: []int{5, 9}, reason: "x"},
+			},
+			items: map[string]map[string]any{
+				"rules.a": {
+					"shape":      "invariant",
+					"statement":  "一つ目",
+					"sequence":   []any{"左", "右"},
+					"quantities": []any{map[string]any{"subject": "数", "value": float64(1)}},
+				},
+				"rules.b": {
+					"statement": "三つ目",
+					"links":     []any{map[string]any{"to": "rules.a"}, map[string]any{"to": "rules.c"}},
+				},
+				"rules.c":    {"statement": "二つ目と四つ目"},
+				"elements.e": {"summary": "木構造"},
+			},
+			unsourced: []string{"elements.e"},
+		}
+
+		// WHEN
+		got, err := sheet(sectioned, m, []string{"後の節"})
+
+		// THEN
+		if err != nil {
+			t.Fatalf("sheet: %v", err)
+		}
+		want := strings.Join([]string{
+			"# docs/m.md",
+			"",
+			"## rules.b (後の節)",
+			"",
+			"7: - 三つ目",
+			"",
+			"{",
+			`  "links": [`,
+			"    {",
+			`      "to": "rules.a"`,
+			"    },",
+			"    {",
+			`      "to": "rules.c"`,
+			"    }",
+			"  ],",
+			`  "statement": "三つ目"`,
+			"}",
+			"",
+			"## excluded.notes",
+			"",
+			"reason: x",
+			"",
+			"9: - 入れない行 2",
+			"",
+			"## named items not in this sheet",
+			"",
+			`- rules.a: {"sequence":["左","右"],"shape":"invariant","statement":"一つ目"}`,
+			`- rules.c: {"statement":"二つ目と四つ目"}`,
+			"",
+		}, "\n")
+		if got != want {
+			t.Errorf("sheet =\n%s\nwant\n%s", got, want)
+		}
+	})
+
+	t.Run("仕様書に無い節を渡すと、エラーを返す", func(t *testing.T) {
+		// GIVEN
+		m := model{file: "docs/m.md"}
+
+		// WHEN
+		_, err := sheet(text, m, []string{"無い節"})
+
+		// THEN
+		if err == nil || !strings.Contains(err.Error(), `"無い節"`) {
+			t.Errorf("sheet error = %v, want an error naming the section", err)
 		}
 	})
 }
