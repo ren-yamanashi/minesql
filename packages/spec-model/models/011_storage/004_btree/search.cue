@@ -269,6 +269,7 @@ rules: {
 		latches:   [{part: "statement", on: "ルートノード"}, {part: "statement", on: "リーフノード"}]
 		reasons:   [{kind: "purpose", text: "デッドロックを避ける"}]
 		links: [
+			{to: "responsibilities.latch", as: "refines"},
 			{to: "relations.index-root"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
@@ -282,8 +283,11 @@ rules: {
 		sequence:  ["左", "右"]
 		latches:   [{part: "statement", on: "左"}, {part: "statement", on: "右"}]
 		reasons:   [{kind: "purpose", text: "デッドロックを避ける"}]
-		links:     [{to: "relations.node-siblings"}]
-		source:    {section: "検索", lines: [388]}
+		links: [
+			{to: "responsibilities.latch", as: "refines"},
+			{to: "relations.node-siblings"},
+		]
+		source: {section: "検索", lines: [388]}
 	}
 	"scan-backward-latch-left-first": {
 		of:        "btree.persistentCursor"
@@ -336,6 +340,7 @@ rules: {
 			{part: "rows.分割やマージを伴う挿入・削除 (悲観モード)", on: "左右の兄弟ノード", mode: "X"},
 		]
 		links: [
+			{to: "responsibilities.latch", as: "refines"},
 			{to: "flows.search"},
 			{to: "rules.scan-forward"},
 			{to: "flows.scan-backward"},

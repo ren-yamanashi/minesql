@@ -437,7 +437,7 @@ rules: {
 		otherwise:  "ノードを詰め直す (再編成)"
 		quantities: [{part: "cases.2", subject: "空き容量", op: "<", value: "ノード容量の 1/32"}]
 		links: [
-			{to: "terms.reorganize"},
+			{to: "terms.reorganize", as: "refines"},
 			{to: "rules.fits-after-reorganize"},
 		]
 		source: {section: "ノード", lines: [155, 156]}
@@ -478,7 +478,7 @@ rules: {
 		when:  "レコードが上限を超える定義"
 		then:  "エラーにする"
 		links: [
-			{to: "rules.record-max-fixed"},
+			{to: "rules.record-max-fixed", as: "refines"},
 			{to: "elements.ddl"},
 		]
 		source: {section: "ノード", lines: [226]}
@@ -496,7 +496,7 @@ rules: {
 		]
 		quantities: [{part: "rows.以後のレコード", subject: "以後のレコードに振る最初の通し番号", value: 2}]
 		links: [
-			{to: "layouts.record-header", part: "fields.通し番号"},
+			{to: "layouts.record-header", part: "fields.通し番号", as: "refines"},
 			{to: "elements.btree.record", part: "kinds.infimum"},
 			{to: "elements.btree.record", part: "kinds.supremum"},
 		]

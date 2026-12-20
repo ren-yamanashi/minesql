@@ -25,7 +25,7 @@ rules: {
 		]
 		links: [
 			{to: "elements.btree.record", part: "attributes.可変部分"},
-			{to: "layouts.before-origin", part: "fields.長さの配列"},
+			{to: "layouts.before-origin", part: "fields.長さの配列", as: "refines"},
 		]
 		source: {section: "レコード", lines: [233, 234, 266]}
 	}
@@ -50,7 +50,7 @@ rules: {
 		}]
 		otherwise: "INPLACE で行う"
 		links: [
-			{to: "rules.row-version-max"},
+			{to: "rules.row-version-max", as: "refines"},
 			{to: "elements.ddl"},
 		]
 		source: {section: "レコード", lines: [237, 238]}
@@ -60,7 +60,7 @@ rules: {
 		shape:     "invariant"
 		statement: "ページディレクトリ、次のレコードへのオフセット、最後の挿入位置は、どれもレコードの起点を指す"
 		links: [
-			{to: "terms.record-origin"},
+			{to: "terms.record-origin", as: "refines"},
 			{to: "elements.btree.node.pageDirectory"},
 			{to: "layouts.record-header", part: "fields.次のレコード"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
@@ -97,7 +97,7 @@ rules: {
 			reasons: [{part: "result.3", kind: "because", text: "2 行目は supremum へ戻る"}]
 		}]
 		links: [
-			{to: "layouts.record-header", part: "fields.次のレコード"},
+			{to: "layouts.record-header", part: "fields.次のレコード", as: "refines"},
 			{to: "terms.record-origin"},
 			{to: "elements.btree.record", part: "kinds.infimum"},
 			{to: "elements.btree.record", part: "kinds.supremum"},
@@ -156,7 +156,7 @@ rules: {
 		]
 		quantities: [{part: "rows.2 バイト", subject: "長さを置くビット数", value: 14, unit: "ビット"}]
 		links: [
-			{to: "layouts.before-origin", part: "fields.長さの配列"},
+			{to: "layouts.before-origin", part: "fields.長さの配列", as: "refines"},
 			{to: "rules.length-size"},
 			{to: "terms.record-origin"},
 			{to: "layouts.length-two-bytes", part: "fields.0x80"},
@@ -348,7 +348,7 @@ rules: {
 		shape:      "invariant"
 		statement:  "NULL ビットマップは常に 0 バイト"
 		quantities: [{subject: "NULL ビットマップの大きさ", value: 0, unit: "バイト"}]
-		links:      [{to: "layouts.before-origin", part: "fields.NULL ビットマップ"}]
+		links:      [{to: "layouts.before-origin", part: "fields.NULL ビットマップ", as: "refines"}]
 		source:     {section: "レコード", lines: [299]}
 	}
 	"no-off-page": {
@@ -367,7 +367,7 @@ rules: {
 		of:        "btree.record"
 		shape:     "invariant"
 		statement: "8.0.29 より前の INSTANT ADD の印は使わない"
-		links:     [{to: "layouts.record-header", part: "fields.情報ビット"}]
+		links:     [{to: "layouts.record-header", part: "fields.情報ビット", as: "refines"}]
 		source:    {section: "レコード", lines: [301]}
 	}
 }
@@ -441,6 +441,7 @@ layouts: {
 			{name: "長さ", at: "残りの 14 ビット", size: 14, unit: "bit", meaning: "長さを置く"},
 		]
 		links: [
+			{to: "rules.length-entry", as: "refines"},
 			{to: "rules.length-size"},
 			{to: "terms.record-origin"},
 		]
@@ -484,6 +485,7 @@ layouts: {
 			{name: "次のレコード", at: {offset: -2}, size: 2, unit: "byte", meaning: "次のレコードの起点までの相対値"},
 		]
 		links: [
+			{to: "layouts.before-origin", part: "fields.レコードヘッダー", as: "refines"},
 			{to: "elements.btree.record", part: "attributes.レコードヘッダー"},
 			{to: "terms.min-record"},
 			{to: "layouts.before-origin", part: "fields.行バージョン"},

@@ -183,6 +183,7 @@ flows: {
 				links: [{to: "rules.insert-after-split"}]
 			}
 		}
+		links:  [{to: "responsibilities.insert", as: "refines"}]
 		source: {section: "挿入と分割", lines: list.Range(401, 413, 1)}
 	}
 }
@@ -324,6 +325,7 @@ rules: {
 		expression: "(レコード数 + 2) / 2"
 		rounding:   "floor"
 		links: [
+			{to: "rules.split-direction", part: "otherwise", as: "refines"},
 			{to: "terms.right-direction"},
 			{to: "terms.left-direction"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
@@ -490,7 +492,7 @@ rules: {
 		then:       "木の高さを 1 段上げる"
 		quantities: [{part: "then", subject: "木の高さ", op: "+", value: 1, unit: "段"}]
 		links: [
-			{to: "rules.split-propagate"},
+			{to: "rules.split-propagate", as: "refines"},
 			{to: "relations.index-root"},
 			{to: "rules.raise-height"},
 		]
