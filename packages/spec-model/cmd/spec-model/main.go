@@ -1,7 +1,7 @@
 // spec-model は、仕様書を落としたモデルに漏れが無いかを確かめる
 //
 //	check               モデルの各項目が持つ出どころを仕様書と突き合わせ、仕様書の箇条書き・番号付きの行・表の行・図の行が、どれかの項目の出どころか、入れない行の一覧にあることを確かめる
-//	review sheet <dir>  <dir> のモデルをレビューするときに読む紙を標準出力に書く
+//	review sheet <dir> [section ...]  <dir> のモデルをレビューするときに読む紙を標準出力に書く。節を渡すと、その節の分だけを書く
 //	review set <dir>    <dir> のモデルと仕様書の今の状態を、レビュー済みとして記録する
 //	review verify       どのモジュールも、モデルと仕様書が最後のレビューの後に変わっていないことを確かめる
 package main
@@ -15,7 +15,7 @@ import (
 	"path/filepath"
 )
 
-const usage = "usage: spec-model [-models dir] [-root dir] check | review sheet <dir> | review set <dir> | review verify"
+const usage = "usage: spec-model [-models dir] [-root dir] check | review sheet <dir> [section ...] | review set <dir> | review verify"
 
 func main() {
 	models := flag.String("models", "models", "モジュールのモデルを置いたディレクトリ")
@@ -42,8 +42,8 @@ func run(args []string, models, root string) ([]string, error) {
 		return checkModules(models, root)
 	case len(args) == 2 && args[0] == "review" && args[1] == "verify":
 		return verifyReviews(models, root)
-	case len(args) == 3 && args[0] == "review" && args[1] == "sheet":
-		return nil, printSheet(filepath.Clean(args[2]), root)
+	case len(args) >= 3 && args[0] == "review" && args[1] == "sheet":
+		return nil, printSheet(filepath.Clean(args[2]), args[3:], root)
 	case len(args) == 3 && args[0] == "review" && args[1] == "set":
 		return nil, setReview(models, root, filepath.Clean(args[2]))
 	}
@@ -111,12 +111,12 @@ func checkModules(models, root string) ([]string, error) {
 	return problems, nil
 }
 
-func printSheet(dir, root string) error {
+func printSheet(dir string, sections []string, root string) error {
 	mod, err := loadModule(dir, root)
 	if err != nil {
 		return err
 	}
-	out, err := sheet(mod.text, mod.model)
+	out, err := sheet(mod.text, mod.model, sections)
 	if err != nil {
 		return err
 	}

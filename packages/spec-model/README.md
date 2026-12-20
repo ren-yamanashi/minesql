@@ -21,6 +21,7 @@
 The check on the lines finds a line that no item cites. It does not find what a citing item leaves out, so an agent other than the one that wrote the model reviews it, and [markgate](https://github.com/go-to-k/markgate) records the state that was reviewed.
 
 1. Write the sheet of the module with `go run ./cmd/spec-model review sheet models/<module>`. It lists each item of the model below the lines of the specification the item cites, then the items that cite no line, and then the lines the model leaves out
+   - When several agents share the review, write one sheet per agent by naming its sections after the module (e.g. `review sheet models/<module> 検索 カーソル`). The sheet holds the items whose first cited line is in the sections and the left-out lines of the sections, and ends with the string fields of the items they name outside the sheet. It does not hold the items that cite no line, so review those in the sheet of the whole module
 2. Read the sheet from the top, and report each of these with its line number
    - a statement of a cited line that no field of the item holds
    - a statement of the item that the cited lines do not make
