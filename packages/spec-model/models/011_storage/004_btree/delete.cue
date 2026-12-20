@@ -156,6 +156,7 @@ flows: {
 				links: [{to: "relations.node-siblings"}]
 			}
 		}
+		links:  [{to: "responsibilities.delete", as: "refines"}]
 		source: {section: "削除マークと物理削除", lines: list.Range(479, 492, 1)}
 	}
 }
@@ -279,6 +280,7 @@ rules: {
 		statement:  "アンダーフローは、ノードのデータ量がマージの閾値を下回ることを指す"
 		quantities: [{subject: "ノードのデータ量", op: "<", value: "マージの閾値"}]
 		links: [
+			{to: "terms.underflow", as: "refines"},
 			{to: "rules.data-size"},
 			{to: "rules.merge-threshold"},
 		]
@@ -345,6 +347,7 @@ rules: {
 			]
 		}]
 		links: [
+			{to: "rules.merge-needs-fit", as: "refines"},
 			{to: "flows.delete", part: "steps.merge-left", as: "refines"},
 			{to: "flows.delete", part: "steps.merge-right", as: "refines"},
 			{to: "rules.data-size"},

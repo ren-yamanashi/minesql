@@ -125,6 +125,7 @@ flows: {
 			}
 		}
 		links: [
+			{to: "responsibilities.update", as: "refines"},
 			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 			{to: "layouts.clustered-record", part: "fields.主キーのカラム"},
 			{to: "rules.update-primary-key"},

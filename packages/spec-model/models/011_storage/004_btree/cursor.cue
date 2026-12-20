@@ -78,6 +78,7 @@ rules: {
 			result: "supremum にカーソルを置く"
 		}]
 		links: [
+			{to: "flows.search", as: "refines"},
 			{to: "rules.in-node-search"},
 			{to: "rules.key-compare"},
 			{to: "elements.btree.record", part: "kinds.supremum"},
@@ -149,6 +150,7 @@ rules: {
 			{key: ["supremum"], value: ["前のレコード", "後"]},
 		]
 		links: [
+			{to: "rules.save-before-release", as: "refines"},
 			{to: "elements.btree.persistentCursor", part: "attributes.カーソル"},
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.レコードとの関係"},
 			{to: "elements.btree.record", part: "kinds.infimum"},
@@ -162,6 +164,7 @@ rules: {
 		on:    "位置を保存する"
 		then:  ["そのレコードの位置を一意に決めるカラムの値を写す", "ページとページの変更回数を控える"]
 		links: [
+			{to: "rules.save-before-release", as: "refines"},
 			{to: "rules.save-position"},
 			{to: "rules.unique-key-columns"},
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーの写し"},
@@ -191,7 +194,7 @@ rules: {
 			{part: "rows.ページをバッファプールから外す", subject: "ページの変更回数", op: "+", value: 1},
 		]
 		links: [
-			{to: "terms.page-modify-count"},
+			{to: "terms.page-modify-count", as: "refines"},
 			{to: "terms.reorganize"},
 			{to: "flows.delete", part: "steps.optimistic", as: "refines"},
 			{to: "flows.delete", part: "steps.remove", as: "refines"},
@@ -228,7 +231,7 @@ rules: {
 		statement: "復元は、上として控えた位置を、同じキーのレコードに戻せたかを呼び出し側に返す"
 		recipient: "呼び出し側"
 		links: [
-			{to: "flows.restore-position"},
+			{to: "flows.restore-position", as: "refines"},
 			{to: "rules.save-position", part: "rows.infimum と supremum 以外のレコード"},
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーの写し"},
 			{to: "elements.btree.record"},
@@ -265,6 +268,7 @@ rules: {
 		actor:      "行を読む操作"
 		quantities: [{part: "on", subject: "返す行", value: 1, unit: "行"}]
 		links: [
+			{to: "rules.save-before-release", as: "refines"},
 			{to: "elements.openTable"},
 			{to: "rules.save-position"},
 			{to: "rules.save-key-and-page"},
@@ -279,6 +283,7 @@ rules: {
 		then:  "復元する"
 		actor: "行を読む操作"
 		links: [
+			{to: "rules.restore-next-mtr", as: "refines"},
 			{to: "rules.save-per-row", as: "follows"},
 			{to: "elements.openTable"},
 			{to: "flows.restore-position"},
@@ -292,6 +297,7 @@ rules: {
 		then:  ["位置を保存する", "mini-transaction をコミットする"]
 		actor: "行を読む操作"
 		links: [
+			{to: "rules.save-before-release", as: "refines"},
 			{to: "rules.save-per-row", as: "refines"},
 			{to: "elements.lock"},
 			{to: "rules.save-position"},
@@ -342,6 +348,7 @@ flows: {
 				]
 			}
 		}
+		links:  [{to: "rules.restore-next-mtr", as: "refines"}]
 		source: {section: "永続カーソル", lines: [365, 366]}
 	}
 }

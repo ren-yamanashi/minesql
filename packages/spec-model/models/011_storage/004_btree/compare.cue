@@ -39,6 +39,7 @@ rules: {
 			},
 		]
 		links: [
+			{to: "rules.key-compare", as: "refines"},
 			{to: "rules.column-value", part: "rows.符号つきの INT"},
 			{to: "rules.column-value", part: "rows.VARBINARY"},
 			{to: "rules.varbinary-compare"},
@@ -61,6 +62,7 @@ rules: {
 		shape:     "invariant"
 		statement: "そのレベルの左端の先頭レコード (最小レコードの印を持つノードポインタ) は、どのキーよりも小さいとする"
 		links: [
+			{to: "rules.key-compare", as: "refines"},
 			{to: "terms.min-record"},
 			{to: "layouts.record-header", part: "fields.情報ビット"},
 			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
@@ -101,6 +103,7 @@ rules: {
 			statement: "読み飛ばす"
 		}]
 		quantities: [{part: "exceptions.1", subject: "第 1 重み", value: 0}]
+		links:      [{to: "rules.collation-only", as: "refines"}]
 		source:     {section: "キーの比較", lines: [318, 319, 320]}
 	}
 	"collation-first-difference": {
