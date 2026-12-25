@@ -300,13 +300,242 @@ relations: {
 		links:  [{to: "elements.btree.record", part: "kinds.ノードポインタ"}]
 		source: {section: "構成要素", lines: [80]}
 	}
-	"cursor-record":         {from: "btree.cursor", to: "btree.record", label: "指す", source: {section: "構成要素", lines: [81]}}
-	"persistent-cursor":     {from: "btree.persistentCursor", to: "btree.cursor", label: "持つ", count: 1, source: {section: "構成要素", lines: [65, 82]}}
-	"open-table-cursor":     {from: "openTable", to: "btree.cursor", source: {section: "構成要素", lines: [83]}}
-	"open-table-persistent": {from: "openTable", to: "btree.persistentCursor", source: {section: "構成要素", lines: [84]}}
-	"purge-cursor":          {from: "purge", to: "btree.cursor", source: {section: "構成要素", lines: [85]}}
-	"ddl-index":             {from: "ddl", to: "btree.index", source: {section: "構成要素", lines: [86]}}
-	"statistics-node":       {from: "statistics", to: "btree.node", source: {section: "構成要素", lines: [87]}}
+	"record-next": {
+		from:  "btree.record"
+		to:    "btree.record"
+		label: "次のレコードを指す"
+		count: "1 (supremum は 0)"
+		links: [
+			{to: "elements.btree.node", part: "attributes.レコードのリスト"},
+			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "layouts.record-header", part: "fields.次のレコード"},
+			{to: "rules.infimum-supremum-header", part: "rows.supremum"},
+			{to: "rules.origin-is-pointed"},
+			{to: "rules.next-offset"},
+		]
+		source: [
+			{section: "構成要素", lines: [52]},
+			{section: "ノード", lines: [192]},
+			{section: "レコード", lines: [241, 252, 260]},
+		]
+	}
+	"slot-owned-records": {
+		from:   "btree.node.pageDirectory.slot"
+		to:     "btree.record"
+		label:  "所有する"
+		count:  "4〜8 (先頭のスロットは 1、末尾のスロットは 1〜8)"
+		links:  [{to: "rules.slot-owned-count"}]
+		source: {section: "ノード", lines: [106, 112, 113]}
+	}
+	"slot-owner": {
+		from:  "btree.node.pageDirectory.slot"
+		to:    "btree.record"
+		label: "所有するレコードのうち最後のレコード (所有者) を指す"
+		count: 1
+		links: [
+			{to: "terms.owner"},
+			{to: "rules.slot-owner"},
+			{to: "rules.origin-is-pointed"},
+		]
+		source: [
+			{section: "構成要素", lines: [53]},
+			{section: "ノード", lines: [109]},
+			{section: "レコード", lines: [241]},
+		]
+	}
+	"page-header-slots": {
+		from:  "btree.node.pageHeader"
+		to:    "btree.node.pageDirectory.slot"
+		label: "スロット数を持つ"
+		links: [
+			{to: "elements.btree.node.pageHeader", part: "attributes.ページディレクトリのスロット数"},
+			{to: "layouts.page-header", part: "fields.スロット数"},
+		]
+		source: [
+			{section: "構成要素", lines: [44]},
+			{section: "ノード", lines: [175]},
+		]
+	}
+	"page-header-record-count": {
+		from:  "btree.node.pageHeader"
+		to:    "btree.record"
+		label: "レコード数と確保済みのレコード数を持つ"
+		links: [
+			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
+			{to: "elements.btree.node.pageHeader", part: "attributes.確保済みのレコード数"},
+			{to: "layouts.page-header", part: "fields.レコード数"},
+			{to: "layouts.page-header", part: "fields.確保済みのレコード数"},
+		]
+		source: [
+			{section: "構成要素", lines: [44]},
+			{section: "ノード", lines: [177, 183]},
+		]
+	}
+	"page-header-last-insert": {
+		from:  "btree.node.pageHeader"
+		to:    "btree.record"
+		label: "最後に挿入したレコードを指す"
+		count: "1 (最後の挿入位置が無ければ 0)"
+		links: [
+			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
+			{to: "layouts.page-header", part: "fields.最後の挿入位置"},
+			{to: "rules.insert-direction", part: "cases.1"},
+			{to: "rules.last-insert-set"},
+			{to: "rules.last-insert-reset"},
+			{to: "rules.origin-is-pointed"},
+		]
+		source: [
+			{section: "構成要素", lines: [46]},
+			{section: "ノード", lines: [119, 180]},
+			{section: "レコード", lines: [241]},
+		]
+	}
+	"page-header-free-list-head": {
+		from:  "btree.node.pageHeader"
+		to:    "btree.node.freeList"
+		label: "リストの先頭のレコードを指す (なければ 0)"
+		links: [
+			{to: "elements.btree.node.pageHeader", part: "attributes.削除で空いたレコードのリストの先頭"},
+			{to: "layouts.page-header", part: "fields.削除で空いたレコードのリストの先頭"},
+		]
+		source: [
+			{section: "構成要素", lines: [45]},
+			{section: "ノード", lines: [178]},
+		]
+	}
+	"page-header-free-list-size": {
+		from:  "btree.node.pageHeader"
+		to:    "btree.node.freeList"
+		label: "削除で空いたレコードの大きさの合計を持つ"
+		links: [
+			{to: "elements.btree.node.pageHeader", part: "attributes.削除済みレコードの合計バイト数"},
+			{to: "layouts.page-header", part: "fields.削除済みの合計バイト数"},
+		]
+		source: [
+			{section: "構成要素", lines: [45]},
+			{section: "ノード", lines: [179]},
+		]
+	}
+	"free-list-records": {
+		from:  "btree.node.freeList"
+		to:    "btree.record"
+		label: "削除したレコードの領域を繋ぐ"
+		links: [{to: "rules.free-list-push"}]
+		source: [
+			{section: "構成要素", lines: [54]},
+			{section: "ノード", lines: [125]},
+		]
+	}
+	"cursor-record":     {from: "btree.cursor", to: "btree.record", label: "指す", source: {section: "構成要素", lines: [81]}}
+	"persistent-cursor": {from: "btree.persistentCursor", to: "btree.cursor", label: "持つ", count: 1, source: {section: "構成要素", lines: [65, 82]}}
+	"btree-tablespace": {
+		from:  "btree"
+		to:    "tablespace"
+		label: "ページの確保と解放"
+		links: [
+			{to: "responsibilities.create-free"},
+			{to: "flows.insert", part: "steps.reserve-extent"},
+			{to: "rules.new-node-page"},
+			{to: "flows.delete", part: "steps.free-node"},
+		]
+		source: [
+			{section: "B+Tree", lines: [5]},
+			{section: "担うこと", lines: [11, 12]},
+			{section: "挿入と分割", lines: [406, 433]},
+			{section: "削除マークと物理削除", lines: [486]},
+		]
+	}
+	"btree-buffer": {
+		from:   "btree"
+		to:     "buffer"
+		label:  "ページの読み書き"
+		source: {section: "B+Tree", lines: [5]}
+	}
+	"saved-position-buffer": {
+		from:  "btree.persistentCursor.savedPosition"
+		to:    "buffer"
+		label: "バッファプールがページごとに持つ、ページの変更回数を控える"
+		links: [
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページの変更回数"},
+			{to: "terms.page-modify-count"},
+			{to: "rules.save-key-and-page"},
+		]
+		source: [
+			{section: "構成要素", lines: [66]},
+			{section: "永続カーソル", lines: [360, 361]},
+		]
+	}
+	"persistent-cursor-mini-transaction": {
+		from:  "btree.persistentCursor"
+		to:    "miniTransaction"
+		label: "mini-transaction をまたいで走査の位置を保つ"
+		links: [
+			{to: "rules.save-before-release"},
+			{to: "rules.restore-next-mtr"},
+		]
+		source: {section: "構成要素", lines: [64, 65]}
+	}
+	"btree-mini-transaction": {
+		from:  "btree"
+		to:    "miniTransaction"
+		label: "前へ進む走査で infimum に達したときと、悲観モードの更新で、位置を保存してコミットする"
+		links: [
+			{to: "flows.scan-backward", part: "steps.reach-infimum"},
+			{to: "flows.scan-backward", part: "steps.save"},
+			{to: "flows.scan-backward", part: "steps.commit"},
+			{to: "flows.update", part: "steps.save"},
+			{to: "flows.update", part: "steps.commit"},
+		]
+		source: [
+			{section: "検索", lines: [391, 392]},
+			{section: "更新", lines: [457]},
+		]
+	}
+	"open-table-cursor": {from: "openTable", to: "btree.cursor", label: "行の読み書きに使う", source: {section: "構成要素", lines: [83]}}
+	"open-table-persistent": {
+		from:  "openTable"
+		to:    "btree.persistentCursor"
+		label: "行を読む操作で、位置を保存し復元する"
+		links: [
+			{to: "rules.save-per-row"},
+			{to: "rules.restore-before-next-row"},
+			{to: "rules.save-on-lock-wait"},
+		]
+		source: [
+			{section: "構成要素", lines: [83, 84]},
+			{section: "永続カーソル", lines: [370, 371]},
+		]
+	}
+	"purge-cursor": {
+		from:  "purge"
+		to:    "btree.cursor"
+		label: "削除マークつきのレコードを消すのに使う"
+		links: [{to: "responsibilities.delete", part: "cases.2"}]
+		source: [
+			{section: "担うこと", lines: [17]},
+			{section: "構成要素", lines: [85]},
+		]
+	}
+	"ddl-index": {
+		from:   "ddl"
+		to:     "btree.index"
+		label:  "作成・解放・構築する"
+		links:  [{to: "responsibilities.create-free"}]
+		source: {section: "構成要素", lines: [86]}
+	}
+	"statistics-node": {
+		from:  "statistics"
+		to:    "btree.node"
+		label: "リーフノードをサンプリングする"
+		links: [
+			{to: "responsibilities.statistics"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+		]
+		source: [
+			{section: "担うこと", lines: [21]},
+			{section: "構成要素", lines: [87]},
+		]
+	}
 	"dictionary-index": {
 		from:   "dictionary"
 		to:     "btree.index"
