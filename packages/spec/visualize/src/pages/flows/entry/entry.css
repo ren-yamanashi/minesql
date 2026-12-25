@@ -1,0 +1,70 @@
+.flows-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 8px 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  line-height: 20px;
+  text-decoration: none;
+}
+
+.flows-card:hover {
+  background: #eef4fc;
+}
+
+.flows-card-name {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.flows-card-focus {
+  font-size: 12px;
+}
+
+.flows-legend-card {
+  border-color: var(--accent);
+}
+
+.flows-matrix {
+  width: calc(100% - 32px);
+  margin: 16px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.flows-matrix th,
+.flows-matrix td {
+  padding: 10px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.flows-matrix th {
+  background: var(--surface-muted);
+}
+
+.flows-matrix th:first-child {
+  width: 170px;
+}
+
+.flows-matrix td .flows-card {
+  height: auto;
+}
+
+.flows-matrix td .flows-card + .flows-card {
+  margin-top: 8px;
+}
+
+.flows-matrix td .flows-chip {
+  margin: 0;
+}
+
+.flows-matrix td .flows-card + .flows-chip,
+.flows-matrix td .flows-chip + .flows-chip {
+  margin-top: 8px;
+}

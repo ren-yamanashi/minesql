@@ -1,0 +1,24 @@
+{
+  "name": "@minesql/spec-visualize",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@likec4/core": "1.62.0",
+    "@likec4/diagram": "1.62.0",
+    "@likec4/layouts": "1.62.0",
+    "@xyflow/react": "12.12.1",
+    "elkjs": "0.12.2",
+    "events": "3.3.0",
+    "react": "catalog:react",
+    "react-dom": "catalog:react"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:toolchain",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
+    "@vitejs/plugin-react": "catalog:react",
+    "playwright": "1.66.1",
+    "typescript": "catalog:toolchain",
+    "vite-plus": "catalog:toolchain"
+  }
+}

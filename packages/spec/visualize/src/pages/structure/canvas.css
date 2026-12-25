@@ -1,0 +1,201 @@
+.structure-canvas .likec4-edge-label {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  opacity: 1;
+}
+
+.structure-button,
+.structure-reset {
+  padding: 4px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.structure-reset {
+  position: absolute;
+  top: 15px;
+  right: 110px;
+  z-index: 10;
+}
+
+.structure-outdated {
+  position: absolute;
+  top: 18px;
+  left: 16px;
+  z-index: 10;
+  color: var(--warn);
+  font-size: 12px;
+}
+
+/* The paddings, the font sizes and the line heights below are the ones box-size.ts counts with */
+.structure-box {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--part);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 19px;
+  text-align: left;
+  overflow: hidden;
+}
+
+.structure-box-header {
+  padding: 5px 12px;
+  background: #e3effb;
+}
+
+.structure-box-role {
+  display: flex;
+  justify-content: space-between;
+  height: 19px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.structure-box-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.structure-box-section {
+  padding: 6px 12px;
+}
+
+.structure-box-section + .structure-box-section {
+  border-top: 1px solid var(--line);
+}
+
+.structure-box ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.structure-box li {
+  padding-left: 12px;
+  text-indent: -10px;
+}
+
+.structure-box li::before {
+  content: "・";
+  display: inline-block;
+  width: 10px;
+  text-indent: 0;
+}
+
+.structure-box-caption {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.structure-box-module {
+  border-color: var(--accent);
+}
+
+.structure-box-module .structure-box-header {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.structure-box-module .structure-box-role {
+  color: inherit;
+}
+
+.structure-box-outside {
+  border-color: var(--outside);
+}
+
+.structure-box-outside .structure-box-header {
+  background: #e9ecf0;
+}
+
+.structure-box-attribute {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+.structure-box-attribute .structure-box-header {
+  background: var(--surface-muted);
+}
+
+.structure-box[data-selected="true"] {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.structure-open {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  pointer-events: all;
+}
+
+.structure-box-module .structure-open {
+  color: inherit;
+}
+
+.structure-frame {
+  position: absolute;
+  top: 6px;
+  left: 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--text);
+  font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+}
+
+.structure-frame-name {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.structure-frame-role {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.structure-memo {
+  position: absolute;
+  z-index: 10000;
+  width: 200px;
+  border: 1px solid #d4c35a;
+  background: #fff8c4;
+  font-size: 13px;
+  pointer-events: all;
+}
+
+.structure-memo-handle {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 6px;
+  background: #efe08a;
+  cursor: move;
+}
+
+.structure-memo-handle button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.structure-memo textarea {
+  display: block;
+  width: 100%;
+  height: 64px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  resize: vertical;
+}

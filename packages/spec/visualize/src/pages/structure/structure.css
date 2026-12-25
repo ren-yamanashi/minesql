@@ -1,0 +1,234 @@
+.structure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: calc(100vh - 44px);
+  min-height: 640px;
+  padding: 10px 16px;
+}
+
+.structure h1,
+.structure h2,
+.structure h3,
+.structure p,
+.structure ul,
+.structure dl,
+.structure dd {
+  margin: 0;
+  padding: 0;
+}
+
+.structure ul {
+  list-style: none;
+}
+
+.structure-muted {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.structure-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.structure-header h1 {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.structure-tabs {
+  display: flex;
+  flex: none;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.structure-tabs a {
+  padding: 5px 14px;
+  text-decoration: none;
+}
+
+.structure-tabs a + a {
+  border-left: 1px solid var(--accent);
+}
+
+.structure-tabs a[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.structure-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  font-size: 12.5px;
+}
+
+.structure-legend > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.structure-legend dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.structure-sample {
+  flex: none;
+}
+
+.structure-sample-slate {
+  color: #64748b;
+}
+
+.structure-sample-sky {
+  color: #0ea5e9;
+}
+
+.structure-sample-amber {
+  color: #b45309;
+}
+
+.structure-warning {
+  padding: 4px 10px !important;
+  border: 1px solid var(--warn);
+  border-radius: 6px;
+  color: var(--warn);
+}
+
+.structure-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  min-height: 0;
+}
+
+.structure-canvas {
+  /* LikeC4 fills the hollow line ends with this, and leaves it unset here */
+  --likec4-background-color: var(--surface);
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.structure-panel {
+  width: 320px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-muted);
+  overflow-y: auto;
+}
+
+.structure-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.structure-panel h2 {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.structure-panel h3 {
+  margin-top: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.structure-panel li {
+  padding: 4px 0;
+}
+
+.structure-panel li p {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.structure-panel button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.structure-panel-top {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.structure-panel-relation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.structure-rules {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+}
+
+.structure-unrelated {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 240px;
+  overflow-y: auto;
+}
+
+.structure-unrelated h2 {
+  font-size: 14px;
+}
+
+.structure-unrelated ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.structure-unrelated button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 5px 10px;
+  border: 1px dashed var(--outside);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.structure-unrelated span {
+  color: var(--text-muted);
+}
+
+.structure-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

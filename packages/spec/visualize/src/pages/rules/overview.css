@@ -1,0 +1,54 @@
+/* Overview */
+
+.rules-overview h2 {
+  margin: 16px 0 4px;
+  font-size: 16px;
+}
+
+.rules-matrix {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+}
+
+.rules-matrix th,
+.rules-matrix td {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.rules-matrix thead th {
+  vertical-align: top;
+  background: var(--surface-muted);
+}
+
+.rules-matrix tbody th {
+  font-weight: 400;
+  text-align: left;
+}
+
+.rules-matrix thead a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.rules-matrix td a {
+  display: block;
+  color: var(--text);
+}
+
+.rules-matrix-question {
+  display: block;
+  text-wrap: balance;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.rules-matrix-sum,
+.rules-matrix-sum th {
+  color: var(--text-muted);
+}

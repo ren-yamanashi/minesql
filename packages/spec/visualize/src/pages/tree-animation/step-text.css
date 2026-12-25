@@ -1,0 +1,171 @@
+.tree-animation-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tree-animation-steps h3,
+.tree-animation-caption h3,
+.tree-animation-strip h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.tree-animation-steps ol {
+  position: relative;
+  max-height: 480px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.tree-animation-steps li {
+  border-left: 3px solid transparent;
+}
+
+.tree-animation-steps li.is-parent {
+  margin-left: 18px;
+}
+
+.tree-animation-steps li[aria-current="step"] {
+  border-left-color: var(--accent);
+  background: var(--surface-muted);
+}
+
+.tree-animation-steps button {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tree-animation-steps button:hover {
+  text-decoration: underline;
+}
+
+.tree-animation-steps li[aria-current="step"] button {
+  font-weight: 700;
+}
+
+.tree-animation-level {
+  margin: 6px 0 2px 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.tree-animation-number {
+  flex: none;
+  min-width: 22px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tree-animation-answer {
+  margin-left: 6px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.tree-animation-detail {
+  padding: 2px 10px 10px 38px;
+  font-size: 13px;
+}
+
+.tree-animation-detail h4 {
+  margin: 6px 0 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.tree-animation-detail ol,
+.tree-animation-detail ul {
+  max-height: none;
+  margin: 0;
+  padding-left: 18px;
+  overflow: visible;
+}
+
+.tree-animation-detail ol,
+.tree-animation-detail ul {
+  list-style: disc;
+}
+
+.tree-animation-detail li {
+  border: 0;
+}
+
+.tree-animation-detail p {
+  margin: 6px 0 0;
+}
+
+.tree-animation-gap {
+  padding: 6px 8px;
+  border: 1px solid var(--warn);
+  border-radius: 4px;
+  color: var(--warn);
+}
+
+.tree-animation-gap strong {
+  display: block;
+}
+
+.tree-animation-caption {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-muted);
+}
+
+.tree-animation-caption .tree-animation-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  padding-left: 0;
+}
+
+.tree-animation-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree-animation-strip li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.tree-animation-strip h3 {
+  display: flex;
+  gap: 6px;
+}
+
+.tree-animation-strip p {
+  margin: 2px 0 6px;
+}
+
+.tree-animation .is-changed-text {
+  color: var(--tree-changed);
+}
+
+.tree-animation-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
