@@ -1,0 +1,128 @@
+.tree-animation-tree {
+  display: block;
+  width: 100%;
+  max-height: 490px;
+}
+
+.tree-animation-node {
+  fill: var(--surface-muted);
+  stroke: var(--outside);
+}
+
+.tree-animation-node.is-changed {
+  stroke: var(--tree-changed);
+  stroke-width: 2.5;
+}
+
+.tree-animation-node-title {
+  fill: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.tree-animation-new {
+  fill: var(--tree-changed);
+  font-weight: 700;
+}
+
+.tree-animation-slot {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.tree-animation-record rect {
+  fill: #dfebfa;
+  stroke: var(--inside);
+}
+
+.tree-animation-record text,
+.tree-animation-ghost {
+  fill: var(--text);
+  font-size: 14px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.tree-animation-record.is-changed rect {
+  fill: var(--tree-changed-surface);
+  stroke: var(--tree-changed);
+  stroke-width: 2;
+}
+
+.tree-animation-record.is-changed text {
+  font-weight: 700;
+}
+
+.tree-animation-ghost {
+  fill: var(--outside);
+  text-decoration: line-through;
+}
+
+.tree-animation-line {
+  fill: none;
+  stroke: var(--outside);
+  stroke-width: 1.5;
+}
+
+.tree-animation-line.is-changed {
+  stroke: var(--tree-changed);
+  stroke-width: 2.5;
+}
+
+.tree-animation-line.is-removed {
+  stroke-dasharray: 3 4;
+}
+
+.tree-animation-move {
+  fill: none;
+  stroke: var(--tree-changed);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.tree-animation-arrow {
+  fill: var(--outside);
+}
+
+.tree-animation-arrow.is-changed {
+  fill: var(--tree-changed);
+}
+
+.tree-animation-mark {
+  color: var(--text-muted);
+}
+
+.tree-animation-mark.is-position {
+  color: var(--accent);
+}
+
+.tree-animation-mark.is-changed,
+.tree-animation-mark.is-cut {
+  color: var(--tree-changed);
+}
+
+.tree-animation-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.tree-animation-mark.is-last path {
+  stroke-width: 1;
+}
+
+.tree-animation-mark.is-cut path {
+  stroke-dasharray: 5 3;
+}
+
+.tree-animation-mark text {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 4;
+  paint-order: stroke;
+  font-size: 12px;
+}
+
+.tree-animation-mark.is-changed text,
+.tree-animation-mark:not(.is-last) text {
+  font-weight: 700;
+}

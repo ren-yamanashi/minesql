@@ -1,0 +1,146 @@
+.tree-animation {
+  --tree-changed: var(--warn);
+  --tree-changed-surface: #fff1df;
+  padding: 10px 20px 16px;
+}
+
+.tree-animation-question {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+}
+
+.tree-animation-examples {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tree-animation-examples a {
+  padding: 5px 14px;
+  border-bottom: 3px solid transparent;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.tree-animation-examples a:hover {
+  background: var(--surface-muted);
+}
+
+.tree-animation-examples a[aria-current="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.tree-animation-heading {
+  margin: 10px 0 4px;
+}
+
+.tree-animation-premises {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+}
+
+.tree-animation-premises strong {
+  flex: none;
+}
+
+.tree-animation-premises ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  margin: 0;
+  padding-left: 16px;
+}
+
+.tree-animation-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.tree-animation-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.tree-animation-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tree-animation-legend-tip {
+  fill: var(--outside);
+}
+
+.tree-animation-legend-tip.is-changed {
+  fill: var(--tree-changed);
+}
+
+.tree-animation-player.is-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 370px;
+  gap: 16px;
+}
+
+.tree-animation-stage {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.tree-animation-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* The height of two lines of text, or the tree would shift with the length of the text */
+  min-height: 60px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-muted);
+  border-radius: 8px 8px 0 0;
+}
+
+.tree-animation-controls > * {
+  flex: none;
+}
+
+.tree-animation-controls button {
+  padding: 5px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tree-animation-controls button.is-main {
+  min-width: 76px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.tree-animation-controls button:disabled {
+  border-color: var(--line);
+  color: var(--outside);
+  cursor: default;
+}
+
+.tree-animation-controls .tree-animation-changed {
+  flex: 1;
+  margin-left: 8px;
+  line-height: 1.4;
+}
+
+.tree-animation-changed strong {
+  margin-right: 10px;
+}

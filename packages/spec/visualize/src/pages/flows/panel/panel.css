@@ -1,0 +1,145 @@
+.flows-panel {
+  flex: none;
+  width: 360px;
+  padding: 12px 16px 32px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  border-left: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.flows-panel h2 {
+  margin: 4px 0 8px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.flows-panel h3 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.flows-panel ul,
+.flows-panel ol {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.flows-panel li + li {
+  margin-top: 4px;
+}
+
+.flows-panel p {
+  margin: 0;
+}
+
+.flows-panel dl,
+.flows-panel dd {
+  margin: 0;
+}
+
+.flows-panel .flows-chip {
+  height: auto;
+  margin: 4px 0;
+  border-radius: 11px;
+}
+
+.flows-panel .flows-chip-name {
+  white-space: normal;
+}
+
+.flows-panel-head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.flows-section {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.flows-hint {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--surface-muted);
+}
+
+.flows-facts {
+  margin-top: 10px !important;
+}
+
+.flows-facts > div,
+.flows-exits > div,
+.flows-items > div {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+}
+
+.flows-exits > div:not(:has(dt)) {
+  grid-template-columns: 1fr;
+}
+
+.flows-exits > div + div {
+  margin-top: 4px;
+}
+
+.flows-facts dt,
+.flows-exits dt,
+.flows-items dt {
+  color: var(--text-muted);
+}
+
+.flows-items dd {
+  grid-column: 2;
+}
+
+.flows-items > div + div {
+  margin-top: 6px;
+}
+
+.flows-close,
+.flows-step-button {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.flows-step-button {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 8px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.flows-close:hover,
+.flows-step-button:hover {
+  border-color: var(--accent);
+}
+
+.flows-cases summary {
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.flows-cases dl > div {
+  margin: 4px 0;
+  padding: 4px 8px;
+  border-left: 3px solid var(--line);
+}
+
+.flows-cases dt {
+  color: var(--text-muted);
+}
+
+.flows-cases dd::before {
+  content: "→ ";
+}

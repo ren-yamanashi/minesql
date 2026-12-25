@@ -1,0 +1,87 @@
+/* Annotations */
+
+.rules-annotations {
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+
+.rules-field {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.rules-field dt {
+  color: var(--text-muted);
+}
+
+.rules-field dd {
+  margin: 0;
+}
+
+.rules-plain,
+.rules-quantities {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rules-part {
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.rules-kind {
+  display: inline-block;
+  min-width: 60px;
+  margin-right: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.rules-references {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.rules-references > div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+
+.rules-line {
+  margin-right: 12px;
+}
+
+.rules-calculation {
+  font-variant-numeric: tabular-nums;
+}
+
+.rules-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 8px;
+}
+
+.rules-example {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.rules-example ol {
+  margin: 4px 0;
+  padding-left: 22px;
+}
+
+.rules-example-result {
+  margin-top: 4px;
+}

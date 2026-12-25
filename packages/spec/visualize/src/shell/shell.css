@@ -1,0 +1,52 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.shell-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.shell-module {
+  font-weight: 700;
+}
+
+.shell-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.shell-nav a {
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.shell-nav a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.shell-main {
+  flex: 1;
+  min-height: 0;
+}
+
+.shell-error {
+  margin: 16px;
+  padding: 12px;
+  border: 1px solid var(--warn);
+  color: var(--warn);
+  white-space: pre-wrap;
+}

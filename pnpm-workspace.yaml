@@ -1,5 +1,9 @@
 packages:
   - packages/*
+  - packages/spec/*
+
+allowBuilds:
+  "@parcel/watcher": false
 
 catalogs:
   toolchain:

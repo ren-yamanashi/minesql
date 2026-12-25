@@ -1,0 +1,52 @@
+/* Tables */
+
+.rules-table {
+  margin-top: 6px;
+  border-collapse: collapse;
+}
+
+.rules-table th,
+.rules-table td {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.rules-table thead th {
+  background: var(--surface-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rules-table .rules-cell-key {
+  font-weight: 600;
+}
+
+.rules-table thead .rules-cell-result,
+.rules-table .rules-cell-result {
+  border-left: 3px solid var(--inside);
+}
+
+.rules-table .rules-cell-result {
+  min-width: 180px;
+}
+
+.rules-table .rules-cell-yes {
+  background: color-mix(in srgb, var(--inside) 18%, var(--surface));
+  font-weight: 600;
+}
+
+.rules-table .rules-cell-any {
+  color: var(--text-muted);
+}
+
+.rules-decision td:not(.rules-cell-result) {
+  text-align: center;
+}
+
+.rules-cell-note {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}

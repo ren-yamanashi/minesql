@@ -1,0 +1,125 @@
+.rationales {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px 24px 48px;
+}
+
+.rationales h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.rationales h2 {
+  margin: 16px 0 4px;
+  font-size: 15px;
+}
+
+.rationales header p {
+  margin: 4px 0 12px;
+  color: var(--text-muted);
+}
+
+.rationales-columns,
+.rationales-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) 20px minmax(0, 5fr) minmax(0, 4fr) 88px;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.rationales-columns {
+  padding: 0 10px 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.rationales ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rationales-row {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  scroll-margin: 60px 0 16px;
+}
+
+.rationales-row[data-opened] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.rationales-grounds {
+  font-size: 13px;
+}
+
+.rationales-grounds p {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+
+.rationales-tag,
+.rationales-none,
+.rationales-lines {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.rationales-arrow {
+  color: var(--accent);
+  font-size: 18px;
+  text-align: center;
+}
+
+.rationales-claim {
+  font-weight: 700;
+}
+
+.rationales-on {
+  font-weight: 400;
+}
+
+.rationales-target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  font-size: 13px;
+}
+
+.rationales-toggle {
+  display: inline-flex;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.rationales-toggle:hover {
+  border-color: var(--accent);
+}
+
+.rationales-toggle::after {
+  margin-left: 8px;
+  content: "＋";
+}
+
+.rationales-toggle[aria-expanded="true"]::after {
+  content: "−";
+}
+
+.rationales-lines {
+  text-align: right;
+}
+
+.rationales-links {
+  grid-column: 1 / -1;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}

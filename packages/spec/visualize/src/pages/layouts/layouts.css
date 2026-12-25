@@ -1,0 +1,206 @@
+@import "./layouts-band.css";
+@import "./layouts-entry.css";
+
+.layouts-page {
+  padding: 12px 24px 40px;
+}
+
+.layouts-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 12px;
+}
+
+.layouts-nav a {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.layouts-nav a:hover {
+  border-color: var(--accent);
+}
+
+.layouts-nav a[aria-current="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--text);
+  font-weight: 700;
+}
+
+.layouts-head h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.layouts-question {
+  margin: 2px 0 6px;
+  font-size: 15px;
+}
+
+.layouts-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.layouts-missing {
+  color: var(--warn);
+}
+
+.layouts-variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 16px;
+}
+
+.layouts-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  align-items: start;
+}
+
+.layouts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.layouts-table th,
+.layouts-table td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.layouts-table thead th {
+  color: var(--text-muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.layouts-table tbody th,
+.layouts-table td:nth-child(3) {
+  white-space: nowrap;
+}
+
+.layouts-table td:nth-child(2) {
+  min-width: 130px;
+  max-width: 250px;
+}
+
+.layouts-table tr.is-selected {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.layouts-panel {
+  /* Below the header of the shell, so that the text of a field stays next to the figure and the table */
+  position: sticky;
+  top: 56px;
+  max-height: calc(100vh - 68px);
+  margin-top: 12px;
+  overflow-y: auto;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.layouts-panel h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.layouts-panel h4 {
+  margin: 14px 0 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.layouts-panel p {
+  margin: 0 0 8px;
+}
+
+.layouts-panel ul,
+.layouts-panel ol {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.layouts-panel dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 14px;
+  margin: 8px 0;
+}
+
+.layouts-panel dt {
+  color: var(--text-muted);
+}
+
+.layouts-panel dd {
+  margin: 0;
+}
+
+.layouts-panel summary {
+  margin-top: 12px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.layouts-panel .layouts-panel-kind {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.layouts-panel .layouts-hint {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--surface-muted);
+}
+
+.layouts-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+}
+
+.layouts-open {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+}
+
+.layouts-values th {
+  padding: 1px 12px 1px 0;
+  font-family: "SF Mono", Menlo, monospace;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.layouts-parts li {
+  padding: 2px 0;
+}
+
+.layouts-parts li > * {
+  margin-right: 10px;
+}
+
+.layouts-source code {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
