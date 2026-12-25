@@ -129,6 +129,26 @@
   background: var(--surface-muted);
 }
 
+.structure-box[data-held="true"],
+.structure-legend-box[data-held="true"] {
+  border-style: dashed;
+}
+
+.structure-box-held {
+  height: 19px;
+  color: var(--part);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.structure-legend-box {
+  width: 22px;
+  height: 14px;
+  border: 1.5px solid var(--part);
+  border-radius: 3px;
+  background: var(--surface);
+}
+
 .structure-box[data-selected="true"] {
   box-shadow: 0 0 0 3px var(--accent);
 }

@@ -1,23 +1,19 @@
 import { flowHref } from "../../../item/item-href";
-import { quantityText } from "../items";
+import { quantityText, reasonText } from "../items";
 import { movesOf } from "../moves";
-import { itemsUsedBy, rulesAbout, rulesNamedBy } from "../related";
+import { itemsNaming, itemsUsedBy, rulesAbout, rulesNamedBy } from "../related";
 import { useSelection } from "../selection";
-import { model, stepText, type Latch, type Reason, type Step } from "../types";
+import { model, stepText, type Latch, type Step } from "../types";
 import { ItemList, RuleList, Section, TextList } from "./parts";
 
 const latchActions = { acquire: "取る", release: "解放する", hold: "持ち続ける" };
 const modes = { optimistic: "楽観モード", pessimistic: "悲観モード" };
-const reasonKinds = { because: "理由", purpose: "目的", use: "用途", consequence: "帰結" };
 
 function latchText({ on, mode, orStronger, action, at, until }: Latch): string {
   const strength = mode === undefined ? "" : ` ${mode}${orStronger ? " 以上" : ""} で`;
   const span = [at && `時点: ${at}`, until && `期間: ${until}`].filter(Boolean).join("、");
   return `${on}を${strength}${latchActions[action]}${span === "" ? "" : ` (${span})`}`;
 }
-
-const reasonText = ({ kind, when, text }: Reason): string =>
-  `${reasonKinds[kind]}: ${when === undefined ? "" : `${when}のとき、`}${text}`;
 
 function Facts({ step }: { step: Step }) {
   const facts = [
@@ -125,7 +121,12 @@ export function StepPanel({ flowId, stepId }: { flowId: string; stepId: string }
         rules={rulesNamedBy(model, "uses", flowId, stepId)}
         showsCases
       />
-      <ItemList items={itemsUsedBy(model, flowId, stepId)} />
+      <ItemList title="出てくるもの" refinesMark="ここが詳しく書いている" items={itemsUsedBy(model, flowId, stepId)} />
+      <ItemList
+        title="ここを名指すもの"
+        refinesMark="ここを詳しく書いている"
+        items={itemsNaming(model, flowId, stepId)}
+      />
     </>
   );
 }

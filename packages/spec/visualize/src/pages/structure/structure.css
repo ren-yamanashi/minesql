@@ -156,6 +156,17 @@
   font-size: 12px;
 }
 
+.structure-reason {
+  margin-top: 3px !important;
+  padding-left: 6px !important;
+  border-left: 2px solid var(--line);
+}
+
+.structure-reason span {
+  display: block;
+  font-size: 11px;
+}
+
 .structure-panel button {
   padding: 0;
   border: 0;

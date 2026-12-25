@@ -36,6 +36,7 @@ export type Example = {
   given: string;
   steps?: (string | { subject?: string; expression?: string; equals?: number | string; concludes?: string })[];
   result: Result;
+  reasons?: Reason[];
 };
 
 type Annotated = {
@@ -88,10 +89,10 @@ type Named = { name: string; links?: Link[] };
 export type Model = {
   module: { name: string; file: string };
   elements: Record<string, Named & { summary?: string; boundary: boolean }>;
-  relations: Record<string, { from: string; to: string; label?: string }>;
+  relations: Record<string, { from: string; to: string; label?: string; links?: Link[] }>;
   responsibilities: Record<string, { name?: string; text: string; links?: Link[] }>;
   terms: Record<string, Named & { definition: string }>;
-  rationales: Record<string, { claim: string }>;
+  rationales: Record<string, { claim: string; links?: Link[] }>;
   layouts: Record<string, Named>;
   rules: Record<string, Rule>;
   flows: Record<string, Flow>;

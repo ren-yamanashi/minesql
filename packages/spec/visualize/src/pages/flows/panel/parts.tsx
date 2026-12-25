@@ -51,9 +51,10 @@ export function RuleList({ title, rules, showsCases = false }: RuleListProps) {
   return (
     <Section title={title}>
       <ul>
-        {rules.map(({ id, text, cases, flows }) => (
+        {rules.map(({ id, text, cases, parts, flows }) => (
           <li key={id}>
             <a href={itemHref(`rules.${id}`)}>{text}</a>
+            {parts.length > 0 && <div className="flows-rule-parts">規則のうち: {parts.join("、")}</div>}
             {cases.length > 0 && <Cases cases={cases} open={showsCases && cases.length <= FEW_CASES} />}
             {flows.map((flow) => (
               <a key={flow} className="flows-chip flows-chip-detail" href={itemHref(`flows.${flow}`)}>
@@ -69,19 +70,23 @@ export function RuleList({ title, rules, showsCases = false }: RuleListProps) {
   );
 }
 
-export function ItemList({ items }: { items: RelatedItem[] }) {
+type ItemListProps = { title: string; refinesMark: string; items: RelatedItem[] };
+
+/** `refinesMark` is put on the items that a link of the kind refines names, or is from. */
+export function ItemList({ title, refinesMark, items }: ItemListProps) {
   if (items.length === 0) return null;
   const byKind = Object.entries(Object.groupBy(items, (item) => item.kind));
   return (
-    <Section title="出てくるもの">
+    <Section title={title}>
       <dl className="flows-items">
         {byKind.map(([kind, members = []]) => (
           <div key={kind}>
             <dt>{kind}</dt>
-            {members.map(({ label, href: link, parts }) => (
+            {members.map(({ label, href: link, parts, refines }) => (
               <dd key={label}>
                 <a href={link}>{label}</a>
                 {parts.length > 0 && <span className="flows-muted"> ({parts.join("、")})</span>}
+                {refines && <span className="flows-item-mark">{refinesMark}</span>}
               </dd>
             ))}
           </div>

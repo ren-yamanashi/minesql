@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { countLines, toSlots } from "./box-size";
+import { boxHeight, countLines, toSlots } from "./box-size";
+import type { Box } from "./diagram";
 
 describe("countLines", () => {
   it("gives a text that is too wide for one line two lines", () => {
@@ -22,6 +23,27 @@ describe("countLines", () => {
 
     // THEN
     expect(lines).toBe(1);
+  });
+});
+
+describe("boxHeight", () => {
+  it("gives a box one more line for the relation that puts it in its frame", () => {
+    // GIVEN
+    const box: Box = {
+      id: "a",
+      elementId: "a",
+      role: "element",
+      name: "レコード",
+      kinds: [],
+      attributes: [],
+      parent: "b",
+    };
+
+    // WHEN
+    const heights = [boxHeight(box, "summary"), boxHeight({ ...box, held: "ノードが持つ (関係)" }, "summary")];
+
+    // THEN
+    expect(heights[1] - heights[0]).toBe(19);
   });
 });
 

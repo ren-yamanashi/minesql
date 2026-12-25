@@ -135,6 +135,27 @@
   background: var(--part);
 }
 
+.rules-limits {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.rules-limits > div {
+  display: flex;
+  gap: 10px;
+}
+
+.rules-limits dt {
+  color: var(--text-muted);
+}
+
+.rules-limits dd {
+  margin: 0;
+  font-weight: 600;
+}
+
 /* Ordered trial */
 
 .rules-trial {
