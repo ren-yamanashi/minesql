@@ -1,5 +1,5 @@
 import { FormulaFigure, Terms } from "./formula-figure";
-import { rangesOf, type Range } from "./ranges";
+import { limitsOf, rangesOf, type Limit, type Range } from "./ranges";
 import { toList, type Invariant, type OrderedTrial, type Reaction, type Result, type Rule } from "./model";
 import { DecisionFigure, LookupFigure } from "./tables";
 
@@ -67,8 +67,26 @@ function RangeChart({ ranges }: { ranges: Range[] }) {
   );
 }
 
+const limitNames: Record<Limit["side"], string> = { min: "下限", max: "上限" };
+
+function Limits({ limits }: { limits: Limit[] }) {
+  return (
+    <dl className="rules-limits">
+      {limits.map((limit) => (
+        <div key={`${limit.label} ${limit.side}`}>
+          <dt>{limit.label === undefined ? limitNames[limit.side] : `${limit.label}の${limitNames[limit.side]}`}</dt>
+          <dd>
+            {limit.value} {limit.unit}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function InvariantFigure({ rule }: { rule: Invariant }) {
   const ranges = rangesOf(rule);
+  const limits = limitsOf(rule);
   return (
     <div className="rules-invariant">
       <p className="rules-statement">
@@ -92,6 +110,7 @@ function InvariantFigure({ rule }: { rule: Invariant }) {
         </p>
       ))}
       {ranges.length > 1 && <RangeChart ranges={ranges} />}
+      {limits.length > 0 && <Limits limits={limits} />}
     </div>
   );
 }

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
-import { ruleById, rules, type Rule } from "./model";
-import { refinedBy, referenceTo, usedBy, usersOf } from "./references";
+import { btreeModel } from "../../model/model";
+import { titleOf } from "./headline";
+import { refinedLinks } from "./hierarchy";
+import { ruleById, rules, toList, type Link, type Rule } from "./model";
+import { refKindName, refinedBy, refinersOf, referenceTo, usedBy, usersOf } from "./references";
 
 const ruleOf = (id: string): Rule => ruleById.get(id) as Rule;
 
@@ -51,6 +54,112 @@ describe("refinedBy", () => {
 
     // THEN
     expect(notes).toEqual(["この規則の「例外 1」", "この規則の「例外 1」"]);
+  });
+});
+
+describe("refinersOf", () => {
+  it("names a flow that details a part of the rule, with the part", () => {
+    // GIVEN
+    const rule = ruleOf("insert-to-right-sibling");
+
+    // WHEN
+    const refiners = refinersOf(rule);
+
+    // THEN
+    expect(refiners.map(({ kind, href, note }) => ({ kind, href, note }))).toEqual([
+      { kind: "流れ", href: "#/flows?flow=node-insert", note: "この規則の「起きること」" },
+    ]);
+  });
+
+  it("names a layout that details the rule", () => {
+    // GIVEN
+    const rule = ruleOf("length-entry");
+
+    // WHEN
+    const refiners = refinersOf(rule);
+
+    // THEN
+    expect(refiners.map(({ kind, href }) => ({ kind, href }))).toEqual([
+      { kind: "配置", href: "#/layouts?layout=length-two-bytes" },
+    ]);
+  });
+
+  it("names a rule that details the rule with one of its parts, with the part", () => {
+    // GIVEN
+    const rule = ruleOf("slot-split");
+
+    // WHEN
+    const refiners = refinersOf(rule);
+
+    // THEN
+    expect(refiners.map(({ kind, href }) => ({ kind, href }))).toEqual([
+      { kind: "規則", href: "#/rules?element=btree.node.pageDirectory.slot&rule=slot-owned-count" },
+    ]);
+    expect(refiners[0].title).toMatch(/\(例外 1\)$/);
+  });
+
+  it("leaves the rules that detail the rule as a whole to the hierarchy", () => {
+    // GIVEN
+    const whole = rules.flatMap((rule) =>
+      refinedLinks(rule)
+        .filter((link) => link.to.startsWith("rules."))
+        .map((link) => ({ rule, parent: ruleOf(link.to.slice("rules.".length)) })),
+    );
+
+    // WHEN
+    const repeated = whole.filter(({ rule, parent }) =>
+      refinersOf(parent).some((reference) => reference.title === titleOf(rule)),
+    );
+
+    // THEN
+    expect(repeated).toEqual([]);
+  });
+
+  it("covers every refinement of a rule that the hierarchy does not list", () => {
+    // GIVEN
+    const sections = btreeModel as unknown as Record<string, Record<string, { links?: Link | Link[] }>>;
+    const named = Object.entries(sections).flatMap(([section, items]) =>
+      Object.entries(items).flatMap(([key, item]) =>
+        toList(item.links)
+          .filter((link) => link.as === "refines" && link.to.startsWith("rules."))
+          .filter((link) => section !== "rules" || link.from !== undefined)
+          .map((link) => ({ from: `${section}.${key}`, rule: ruleOf(link.to.slice("rules.".length)) })),
+      ),
+    );
+
+    // WHEN
+    const missing = named.filter(
+      ({ from, rule }) => !refinersOf(rule).some((reference) => reference.href === referenceTo(from)?.href),
+    );
+
+    // THEN
+    expect(named.length).toBeGreaterThan(0);
+    expect(missing.map(({ from, rule }) => `${from} -> ${rule.id}`)).toEqual([]);
+  });
+});
+
+describe("refKindName", () => {
+  it("has a word for every kind of the refs of the rules", () => {
+    // GIVEN
+    const kinds = rules.flatMap((rule) => (rule.refs ?? []).map((ref) => ref.kind));
+
+    // WHEN
+    const unnamed = kinds.filter((kind) => refKindName(kind) === kind);
+
+    // THEN
+    expect(kinds.length).toBeGreaterThan(0);
+    expect(unnamed).toEqual([]);
+  });
+
+  it("names a record of a decision", () => {
+    // GIVEN
+    const kind = "sdr";
+
+    // WHEN
+    const name = refKindName(kind);
+
+    // THEN
+    expect(name).toBe("決定の記録");
   });
 });
 

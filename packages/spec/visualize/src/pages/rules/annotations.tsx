@@ -3,7 +3,7 @@ import { btreeModel } from "../../model/model";
 import { Outcome } from "./figure";
 import { toList, type Example, type ExampleStep, type Quantity, type Reason, type Rule } from "./model";
 import { partLabel } from "./parts";
-import { refinedBy, sourceHref, usedBy, usersOf, type Reference } from "./references";
+import { refKindName, refinedBy, refinersOf, sourceHref, usedBy, usersOf, type Reference } from "./references";
 import { latchText } from "./latch";
 
 const operators: Record<string, string> = { "!=": "≠", ">=": "≥", "<=": "≤", "~": "≈", "-": "−", "*": "×", "/": "÷" };
@@ -139,6 +139,7 @@ export function Annotations({ rule }: { rule: Rule }) {
     ),
   ];
   const refined = refinedBy(rule);
+  const refiners = refinersOf(rule);
   const used = usedBy(rule);
   const users = usersOf(rule);
   return (
@@ -182,6 +183,11 @@ export function Annotations({ rule }: { rule: Rule }) {
           <References references={refined} />
         </Field>
       )}
+      {refiners.length > 0 && (
+        <Field label="この規則を詳しくした項目">
+          <References references={refiners} />
+        </Field>
+      )}
       {used.length > 0 && (
         <Field label="この規則が使う項目">
           <References references={used} />
@@ -195,7 +201,7 @@ export function Annotations({ rule }: { rule: Rule }) {
       <Field label="仕様書">
         <Sources rule={rule} />
         {rule.refs?.map((ref) => (
-          <div key={ref.target}>参照: {ref.target}</div>
+          <div key={`${ref.kind} ${ref.target}`}>{`参照 (${refKindName(ref.kind)}): ${ref.target}`}</div>
         ))}
       </Field>
     </dl>

@@ -2,6 +2,7 @@ import { btreeModel } from "../../model/model";
 
 export type Source = { section: string; lines: number[] };
 export type Link = { to: string; part?: string; as: string };
+export type Ref = { kind: string; target: string };
 export type Kind = { summary?: string };
 export type Attribute = { summary?: string; note?: string; values?: string[]; when?: string };
 
@@ -14,6 +15,7 @@ export type Element = {
   kinds?: Record<string, Kind>;
   attributes?: Record<string, Attribute>;
   links?: Link[];
+  refs?: Ref[];
   source: Source | Source[];
 };
 

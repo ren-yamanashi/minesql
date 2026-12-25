@@ -99,6 +99,21 @@
   margin-top: 6px;
 }
 
+.flows-item-mark {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.flows-rule-parts {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
 .flows-close,
 .flows-step-button {
   border: 1px solid var(--line);

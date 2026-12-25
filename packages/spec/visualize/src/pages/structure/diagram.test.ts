@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { toDiagram } from "./diagram";
+import { frameBoxKinds, toDiagram } from "./diagram";
 import { structureModel, type Element, type StructureModel } from "./structure-model";
 import { views, type ViewDefinition } from "./views";
 
@@ -129,7 +129,97 @@ describe("toDiagram of the contents", () => {
   });
 });
 
+describe("toDiagram of the contents, for what the element holds by a relation", () => {
+  it("marks the box of an element that is in the frame by a relation, and not as a part of it", () => {
+    // GIVEN: the record is a child of the tree, and the node holds it by a relation without a label
+    const view = viewThat("contents");
+
+    // WHEN
+    const diagram = toDiagram(model, view, "whole");
+
+    // THEN
+    expect(diagram.boxes.map(({ name, held }) => [name, held])).toEqual([
+      ["ノード", undefined],
+      ["スロット", undefined],
+      ["レコード", "ノードが持つ (関係)"],
+      ["空き", undefined],
+    ]);
+  });
+
+  it("explains the two ways a box is in a frame only for a diagram that has both", () => {
+    // GIVEN
+    const withHeld = toDiagram(model, viewThat("contents"), "whole");
+    const without = toDiagram(model, viewThat("parts"), "whole");
+
+    // WHEN
+    const kinds = [frameBoxKinds(withHeld), frameBoxKinds(without)];
+
+    // THEN
+    expect(kinds.map((kind) => kind.map(({ held }) => held))).toEqual([[false, true], []]);
+  });
+});
+
+describe("toDiagram for an element with children that no view opens", () => {
+  // The cursor has a child and no view of its own, and the node has one
+  const nested: StructureModel = {
+    ...model,
+    elements: {
+      ...model.elements,
+      "btree.cursor": element("カーソル", { parent: "btree" }),
+      "btree.cursor.saved": element("保存した位置", { parent: "btree.cursor" }),
+    },
+    relations: {
+      ...model.relations,
+      "saved-position-buffer": { from: "btree.cursor.saved", to: "user", label: "控える", source },
+    },
+  };
+
+  it("draws it as a frame in the parts, with its children in it", () => {
+    // GIVEN
+    const view = viewThat("parts");
+
+    // WHEN
+    const diagram = toDiagram(nested, view, "whole");
+
+    // THEN
+    expect(diagram.boxes.map(({ id, parent }) => [id, parent])).toEqual([
+      ["btree", null],
+      ["btree.node", "btree"],
+      ["btree.record", "btree"],
+      ["btree.cursor", "btree"],
+      ["btree.cursor.saved", "btree.cursor"],
+    ]);
+  });
+
+  it("names the end that the model gives in the label of a line of the neighbours that ends at the box around it", () => {
+    // GIVEN
+    const view = viewThat("neighbours");
+
+    // WHEN
+    const diagram = toDiagram(nested, view, "part");
+
+    // THEN
+    const lines = diagram.lines.map(({ id, from, label }) => [id, from, label]);
+    expect(lines).toContainEqual(["saved-position-buffer", "btree.cursor", "保存した位置: 控える"]);
+    expect(lines).toContainEqual(["statistics-node", "user", "読む"]);
+  });
+});
+
 describe("the views of the model", () => {
+  it("draw each element as a box, or list it apart, in at least one of them", () => {
+    // GIVEN
+    const elements = Object.keys(structureModel.elements);
+
+    // WHEN
+    const drawn = views.flatMap((view) => {
+      const { boxes, unrelated } = toDiagram(structureModel, view, "whole");
+      return [...boxes.map((box) => box.elementId), ...unrelated];
+    });
+
+    // THEN
+    expect(elements.filter((id) => !drawn.includes(id))).toEqual([]);
+  });
+
   it("show each relation in at least one of them", () => {
     // GIVEN
     const relations = Object.keys(structureModel.relations);

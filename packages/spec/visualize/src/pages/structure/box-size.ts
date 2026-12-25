@@ -9,6 +9,7 @@ const TEXT_WIDTH = BOX_WIDTH - 24;
 const NAME = { font: 16, line: 22 };
 const TEXT = { font: 13, line: 19 };
 const HEADER_REST = 32;
+const HELD_LINE = 19;
 const SECTION_REST = 13;
 const LIST_INDENT = 12;
 
@@ -35,6 +36,7 @@ export function boxHeight(box: Box, detail: Detail): number {
         TEXT.line * names.reduce((sum, name) => sum + countLines(name, TEXT_WIDTH - LIST_INDENT, TEXT.font), 1);
   return (
     HEADER_REST +
+    (box.held === undefined ? 0 : HELD_LINE) +
     NAME.line * countLines(box.name, TEXT_WIDTH, NAME.font) +
     (summary === undefined ? 0 : SECTION_REST + TEXT.line * countLines(summary, TEXT_WIDTH, TEXT.font)) +
     list(kinds) +

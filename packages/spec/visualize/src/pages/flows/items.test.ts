@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { caseOfPart, casesOf, itemOf, quantityText, ruleText } from "./items";
-import { model, type Rule } from "./types";
+import { caseOfPart, casesOf, itemOf, partOfRule, quantityText, ruleText, withReasons } from "./items";
+import { model, type Reason, type Rule } from "./types";
 
 const table: Rule = {
   of: "e",
@@ -91,5 +91,56 @@ describe("quantityText", () => {
 
     // THEN
     expect(text).toBe("量 ≥ 8 個 (16 KB のページ)");
+  });
+});
+
+describe("partOfRule", () => {
+  const reaction: Rule = { of: "e", shape: "reaction", on: "挿入", when: "超えた", then: ["分ける", "所有者にする"] };
+
+  it("names the situation, the condition and one of the results of a rule", () => {
+    // GIVEN reaction
+
+    // WHEN
+    const parts = ["on", "when", "then.2"].map((part) => partOfRule(reaction, part));
+
+    // THEN
+    expect(parts).toEqual(["場面「挿入」", "条件「超えた」", "結果 2「所有者にする」"]);
+  });
+
+  it("joins the results when the part is all of them", () => {
+    // GIVEN reaction
+
+    // WHEN
+    const part = partOfRule(reaction, "then");
+
+    // THEN
+    expect(part).toBe("結果「分ける。所有者にする」");
+  });
+
+  it("gives nothing for a case, which is shown as a case", () => {
+    // GIVEN table
+
+    // WHEN
+    const part = partOfRule(table, "rows.1");
+
+    // THEN
+    expect(part).toBeUndefined();
+  });
+});
+
+describe("withReasons", () => {
+  it("puts a reason after the text it names by position, and one of the whole list after the last text", () => {
+    // GIVEN
+    const reasons: Reason[] = [
+      { part: "steps.1", kind: "because", text: "X だから" },
+      { part: "steps", kind: "purpose", text: "Y のため" },
+      { part: "result", kind: "because", text: "ほかの欄" },
+    ];
+
+    // WHEN
+    const texts = withReasons(["一", "二"], reasons, "steps");
+
+    // THEN
+    expect(texts).toEqual(["一 (理由: X だから)", "二 (目的: Y のため)"]);
   });
 });

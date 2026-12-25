@@ -1,3 +1,4 @@
+import { backLinks } from "./item/back-links";
 import { refsOfLinks, type ItemRef } from "./item/item-ref";
 import { quantityText, reasonName, sourceText } from "./item/item-text";
 import type { Items, Ref, Responsibility } from "./item/items";
@@ -29,6 +30,13 @@ function ownerOf(items: Items, { target }: Ref): Owner {
   return { name: element?.name ?? target, target };
 }
 
+/** The items the responsibility names, then those that name it and are not among the former. */
+function refsOf(items: Items, id: string, item: Responsibility): ItemRef[] {
+  const named = refsOfLinks(items, item.links);
+  const naming = backLinks(items, `responsibilities.${id}`);
+  return [...named, ...naming.filter((ref) => !named.some((own) => own.kind === ref.kind && own.id === ref.id))];
+}
+
 function dutyOf(items: Items, id: string, item: Responsibility): Duty {
   const refs = item.refs ?? [];
   return {
@@ -41,7 +49,7 @@ function dutyOf(items: Items, id: string, item: Responsibility): Duty {
     reasons: (item.reasons ?? []).map((reason) => ({ name: reasonName(reason), text: reason.text })),
     owners: refs.filter((ref) => ref.kind === "module").map((ref) => ownerOf(items, ref)),
     records: refs.filter((ref) => ref.kind === "sdr").map((ref) => ref.target),
-    refs: refsOfLinks(items, item.links),
+    refs: refsOf(items, id, item),
     source: sourceText(item.source),
   };
 }

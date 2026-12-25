@@ -60,8 +60,13 @@ const LeafBox = elementNode(({ nodeProps }) => {
   const { summary, kinds, attributes } = shownSections(box, detail);
   return (
     <ElementNodeContainer nodeProps={nodeProps}>
-      <div className={`structure-box structure-box-${box.role}`} data-selected={isSelected}>
+      <div
+        className={`structure-box structure-box-${box.role}`}
+        data-selected={isSelected}
+        data-held={box.held !== undefined}
+      >
         <div className="structure-box-header">
+          {box.held !== undefined && <div className="structure-box-held">{box.held}</div>}
           <div className="structure-box-role">
             <span>{roleLabels[box.role]}</span>
             <OpenLink box={box} />
@@ -85,6 +90,7 @@ const FrameBox = compoundElementNode(({ nodeProps }) => {
       <div className="structure-frame" data-selected={isSelected}>
         <span className="structure-frame-name">{box.name}</span>
         <span className="structure-frame-role">{roleLabels[box.role]}</span>
+        {box.held !== undefined && <span className="structure-frame-role">{box.held}</span>}
         <OpenLink box={box} />
       </div>
       <DefaultHandles direction={nodeProps.data.viewLayoutDir} />

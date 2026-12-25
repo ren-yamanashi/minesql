@@ -1,7 +1,8 @@
 import { flowHref } from "../../../item/item-href";
+import { reasonText, withReasons } from "../items";
 import { movesOf } from "../moves";
-import { itemsUsedBy, rulesAbout, rulesNamedBy, sourcesOf } from "../related";
-import { listOf, model, stepText, type Example } from "../types";
+import { itemsNaming, itemsUsedBy, rulesAbout, rulesNamedBy, sourcesOf } from "../related";
+import { listOf, model, stepText, type Example, type Reason } from "../types";
 import { ItemList, RuleList, Section } from "./parts";
 
 function Origins({ flowId }: { flowId: string }) {
@@ -36,16 +37,23 @@ function calculation(step: NonNullable<Example["steps"]>[number]): string {
   return `${subject === undefined ? "" : `${subject}: `}${formula}${concludes === undefined ? "" : ` → ${concludes}`}`;
 }
 
+const isPlaced = ({ part }: Reason): boolean => part !== undefined && /^(steps|result)(\.\d+)?$/.test(part);
+
 function Examples({ examples }: { examples: Example[] }) {
-  return examples.map(({ title = "例", given, steps = [], result }) => (
+  return examples.map(({ title = "例", given, steps = [], result, reasons = [] }) => (
     <Section key={title} title={title}>
       <p>{given}</p>
       <ol>
-        {steps.map(calculation).map((text) => (
+        {withReasons(steps.map(calculation), reasons, "steps").map((text) => (
           <li key={text}>{text}</li>
         ))}
       </ol>
-      <p>結果: {listOf(result).join("。")}</p>
+      <p>結果: {withReasons(listOf(result), reasons, "result").join("。")}</p>
+      {reasons
+        .filter((reason) => !isPlaced(reason))
+        .map((reason) => (
+          <p key={reason.text}>{reasonText(reason)}</p>
+        ))}
     </Section>
   ));
 }
@@ -82,7 +90,8 @@ export function FlowPanel({ flowId }: { flowId: string }) {
       ))}
       <RuleList title="この流れが詳しく書いている規則" rules={detailed.map((rule) => ({ ...rule, flows: [] }))} />
       <RuleList title="使う規則" rules={rulesNamedBy(model, "uses", flowId)} />
-      <ItemList items={itemsUsedBy(model, flowId)} />
+      <ItemList title="出てくるもの" refinesMark="ここが詳しく書いている" items={itemsUsedBy(model, flowId)} />
+      <ItemList title="ここを名指すもの" refinesMark="ここを詳しく書いている" items={itemsNaming(model, flowId)} />
       <Examples examples={flow.examples ?? []} />
     </>
   );

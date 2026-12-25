@@ -1,6 +1,16 @@
 import { itemHref } from "../../item/item-href";
 import { relationText } from "../../item/relation-text";
-import { listOf, splitTarget, stepOfPart, stepText, type Link, type Model, type Quantity, type Rule } from "./types";
+import {
+  listOf,
+  splitTarget,
+  stepOfPart,
+  stepText,
+  type Link,
+  type Model,
+  type Quantity,
+  type Reason,
+  type Rule,
+} from "./types";
 
 const joined = (value: string | string[] | undefined): string => listOf(value).join("。");
 
@@ -49,6 +59,19 @@ export function caseOfPart(rule: Rule, part: string | undefined): Case | undefin
   const { kind, key } = splitTarget(part);
   if (kind !== "cases" && kind !== "rows") return undefined;
   return cases[Number(key) - 1] ?? cases.find((item) => item.when === key);
+}
+
+const rulePartNames = { on: "場面", when: "条件", then: "結果" };
+
+/** A part of a rule that is not a case, in words, such as "then.2" as the second result. */
+export function partOfRule(rule: Rule, part: string | undefined): string | undefined {
+  if (part === undefined) return undefined;
+  const [key, position] = part.split(".");
+  if (key !== "on" && key !== "when" && key !== "then") return undefined;
+  const texts = listOf(rule[key]);
+  if (position === undefined) return texts.length === 0 ? undefined : `${rulePartNames[key]}「${texts.join("。")}」`;
+  const text = texts[Number(position) - 1];
+  return text === undefined ? undefined : `${rulePartNames[key]} ${position}「${text}」`;
 }
 
 export type Item = { kind: string; label: string; href?: string; part?: string };
@@ -101,4 +124,21 @@ export function quantityText({ subject, op, value, unit, rounding, given }: Quan
   const text = `${subject} ${signs[op] ?? op} ${value}${unit === undefined ? "" : ` ${unit}`}`;
   const notes = [given, rounding && roundings[rounding]].filter(Boolean).join("、");
   return notes === "" ? text : `${text} (${notes})`;
+}
+
+const reasonKinds = { because: "理由", purpose: "目的", use: "用途", consequence: "帰結" };
+
+export const reasonText = ({ kind, when, text }: Reason): string =>
+  `${reasonKinds[kind]}: ${when === undefined ? "" : `${when}のとき、`}${text}`;
+
+/**
+ * The texts of the list `list` of an item, each followed by the reasons that name it by its position, like "steps.5".
+ * A reason that names the whole list follows the last text.
+ */
+export function withReasons(texts: string[], reasons: Reason[], list: string): string[] {
+  return texts.map((text, index) => {
+    const isLast = index === texts.length - 1;
+    const named = reasons.filter(({ part }) => part === `${list}.${index + 1}` || (isLast && part === list));
+    return [text, ...named.map((reason) => `(${reasonText(reason)})`)].join(" ");
+  });
 }

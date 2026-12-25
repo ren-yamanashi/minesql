@@ -2,17 +2,11 @@ import { itemHref } from "../../item/item-href";
 import { roleLabels } from "./box";
 import { kindOf } from "./diagram";
 import { LineSample } from "./legend";
+import { REASON_CAPTION, refText, sourceText } from "./panel-text";
 import { lineKinds, relationKinds } from "./relation-kinds";
-import type { Attribute, Kind, Relation, Source, StructureModel } from "./structure-model";
+import type { Attribute, Kind, Relation, StructureModel } from "./structure-model";
 
 type Props = { model: StructureModel; elementId: string; onSelect: (elementId: string) => void };
-
-function sourceText(source: Source | Source[]): string {
-  return [source]
-    .flat()
-    .map(({ section, lines }) => `「${section}」 ${lines.join("、")} 行`)
-    .join(" / ");
-}
 
 function attributeText({ summary, note, values, when }: Attribute): string {
   const parts = [summary, note, values && `値: ${values.join(" / ")}`, when && `持つとき: ${when}`];
@@ -59,7 +53,15 @@ function RelationItem({ id, relation, model, elementId, onSelect }: Props & { id
         {lineKinds[kind].label}: {relation.label ?? lineKinds[kind].verb}
       </p>
       {relation.count !== undefined && <p>個数: {relation.count}</p>}
-      {relationKinds[id] !== undefined && <p className="structure-muted">{relationKinds[id].reason}</p>}
+      <p>
+        出典: {model.module.file.split("/").at(-1)} {sourceText(relation.source)}
+      </p>
+      {relationKinds[id] !== undefined && (
+        <p className="structure-reason">
+          <span>{REASON_CAPTION}</span>
+          {relationKinds[id].reason}
+        </p>
+      )}
     </li>
   );
 }
@@ -124,6 +126,7 @@ export function Panel({ model, elementId, onSelect, onClose }: Props & { onClose
           </ul>
         </section>
       )}
+      <Items title="参照 (モデルの refs)" items={(element.refs ?? []).map((ref) => [refText(ref), ""])} />
       <p className="structure-muted">
         出典: {model.module.file.split("/").at(-1)} {sourceText(element.source)}
       </p>

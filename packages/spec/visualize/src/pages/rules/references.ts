@@ -85,18 +85,51 @@ export const usedBy = (rule: Rule): Reference[] =>
 export const refinedBy = (rule: Rule): Reference[] =>
   unique((rule.links ?? []).filter((link) => link.as === "refines").map(referenceOf));
 
-type Naming = { target: string; as: string; to: string; part?: string };
+/** `part` and `from` are parts of the naming item, `targetPart` is the part of the named item. */
+type Naming = { target: string; as: string; to: string; part?: string; from?: string; targetPart?: string };
 
 const namings: Naming[] = Object.keys(kinds).flatMap((section) =>
   Object.entries(sections[section]).flatMap(([key, item]) => {
     const to = `${section}.${key}`;
-    const own = toList(item.links).map((link) => ({ target: link.to, as: link.as, to }));
+    const own = toList(item.links).map((link) => ({
+      target: link.to,
+      as: link.as,
+      to,
+      from: link.from,
+      targetPart: link.part,
+    }));
     const steps = Object.entries((item.steps ?? {}) as Section).flatMap(([id, step]) =>
-      toList(step.links).map((link) => ({ target: link.to, as: link.as, to, part: `steps.${id}` })),
+      toList(step.links).map((link) => ({
+        target: link.to,
+        as: link.as,
+        to,
+        part: `steps.${id}`,
+        targetPart: link.part,
+      })),
     );
     return [...own, ...steps];
   }),
 );
+
+function refinerOf({ to, part, from, targetPart }: Naming): Reference | undefined {
+  const reference = referenceTo(to, part ?? from);
+  if (reference === undefined || targetPart === undefined) return reference;
+  return { ...reference, note: `この規則の「${partLabel(targetPart) ?? targetPart}」` };
+}
+
+/** The items that detail the rule, other than the rules that detail it as a whole, which the hierarchy lists. */
+export const refinersOf = (rule: Rule): Reference[] =>
+  unique(
+    namings
+      .filter((naming) => naming.target === `rules.${rule.id}` && naming.as === "refines")
+      .filter((naming) => !naming.to.startsWith("rules.") || naming.from !== undefined)
+      .map(refinerOf),
+  );
+
+const refKinds: Record<string, string> = { module: "モジュール", sdr: "決定の記録" };
+
+/** The Japanese name of the kind of a `refs` entry, or the kind itself for a kind the page has no word for. */
+export const refKindName = (kind: string): string => refKinds[kind] ?? kind;
 
 /** The items that name the rule, other than the rules that detail it. */
 export const usersOf = (rule: Rule): Reference[] =>

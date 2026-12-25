@@ -1,4 +1,4 @@
-import type { Diagram } from "./diagram";
+import { frameBoxKinds, type Diagram } from "./diagram";
 import { lineKinds, type LineEnd, type LineKind, type LineKindName } from "./relation-kinds";
 
 const dashes: Record<LineKind["line"], string | undefined> = { solid: undefined, dashed: "6 4", dotted: "1.5 4" };
@@ -39,6 +39,15 @@ export function Legend({ diagram }: { diagram: Diagram }) {
             {lineKinds[name].label}
           </dt>
           <dd>{lineKinds[name].meaning}</dd>
+        </div>
+      ))}
+      {frameBoxKinds(diagram).map(({ held, label, meaning }) => (
+        <div key={label}>
+          <dt>
+            <span className="structure-legend-box" data-held={held} />
+            {label}
+          </dt>
+          <dd>{meaning}</dd>
         </div>
       ))}
     </dl>

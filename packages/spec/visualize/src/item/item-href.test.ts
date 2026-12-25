@@ -80,7 +80,7 @@ describe("itemHref", () => {
     ["lock", "#/structure?view=around&element=lock"],
     ["btree.persistentCursor.savedPosition", "#/structure?view=inside&element=btree.persistentCursor.savedPosition"],
   ])("構成要素 %s は、規則があれば規則のページ、無ければその構成要素がある図を指す", (id, expected) => {
-    // GIVEN: an element with rules, modules of the boundary without rules, and an element no view draws
+    // GIVEN: an element with rules, modules of the boundary without rules, and an element drawn inside the frame of its parent
 
     // WHEN
     const url = itemHref(`elements.${id}`);
