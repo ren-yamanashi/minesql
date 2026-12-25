@@ -1,5 +1,14 @@
 import type { RuleRef, TreeExample, TreeStep } from "./example";
-import { BOUNDARY, COUNT_ONLY, LEAF_PASSES, leafRecords, PAGES, TO_PESSIMISTIC } from "./example-parts";
+import {
+  BOUNDARY,
+  COUNT_ONLY,
+  LEAF_MARKS_ONLY,
+  LEAF_PASSES,
+  leafRecords,
+  MOVED_LAST_INSERT,
+  PAGES,
+  TO_PESSIMISTIC,
+} from "./example-parts";
 import type { Tree } from "./tree";
 
 const wideTree = (keys: number[], last: number): Tree => ({
@@ -85,7 +94,15 @@ export const middleSplit: TreeExample = {
   id: "split-middle",
   title: "リーフの分割 (途中に入れる)",
   summary: "満杯のリーフノードに、最後の挿入と離れた 55 を入れる",
-  premises: ["1 ノードに 9 件まで入る", "最後の挿入は 90", BOUNDARY, COUNT_ONLY, PAGES],
+  premises: [
+    "1 ノードに 9 件まで入る",
+    "最後の挿入は 90",
+    MOVED_LAST_INSERT,
+    BOUNDARY,
+    COUNT_ONLY,
+    PAGES,
+    LEAF_MARKS_ONLY,
+  ],
   initial: wideTree(FULL, 90),
   steps: [
     {
@@ -126,7 +143,7 @@ export const rightSplit: TreeExample = {
   id: "split-right",
   title: "リーフの分割 (末尾に続けて入れる)",
   summary: "満杯のリーフノードに、最後の挿入 90 の直後になる 100 を入れる",
-  premises: ["1 ノードに 9 件まで入る", "最後の挿入は 90", BOUNDARY, COUNT_ONLY, PAGES],
+  premises: ["1 ノードに 9 件まで入る", "最後の挿入は 90", BOUNDARY, COUNT_ONLY, PAGES, LEAF_MARKS_ONLY],
   initial: wideTree(FULL, 90),
   steps: [
     {
@@ -159,6 +176,6 @@ export const rightSplit: TreeExample = {
       rules: [{ rule: "new-node-page", part: "rows.右" }],
       note: "挿入位置の後ろにレコードが無いので、移すレコードは無い",
     },
-    ...finishSplit(100, 100),
+    ...finishSplit(100, 100, [{ rule: "insert-after-split", part: "otherwise" }]),
   ],
 };

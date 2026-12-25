@@ -1,5 +1,14 @@
 import type { TreeExample } from "./example";
-import { BOUNDARY, COUNT_ONLY, LEAF_PASSES, leafRecords, PAGES, TO_PESSIMISTIC } from "./example-parts";
+import {
+  BOUNDARY,
+  COUNT_ONLY,
+  LEAF_MARKS_ONLY,
+  LEAF_PASSES,
+  leafRecords,
+  MOVED_LAST_INSERT,
+  PAGES,
+  TO_PESSIMISTIC,
+} from "./example-parts";
 
 export const rootSplit: TreeExample = {
   id: "split-root",
@@ -9,10 +18,13 @@ export const rootSplit: TreeExample = {
     "1 ノードに 4 件まで入る (ブランチノードも同じ)",
     "65 を入れるリーフノードの最後の挿入は 80",
     "ルートノードの中身を移した新しいノードには、最後の挿入位置が無い",
+    MOVED_LAST_INSERT,
+    "親の分割は、リーフノードの境界キーを親に入れる段の中で行い、流れの「ルートノードか」の段から始める",
     BOUNDARY,
     COUNT_ONLY,
     PAGES,
     "ルートノードの中身を移す新しいノードのページ番号は 40",
+    LEAF_MARKS_ONLY,
   ],
   initial: {
     root: "root",
