@@ -6,7 +6,7 @@ import { nodeOpenings, type Opening } from "../node-figure";
 import { pathOf, type Step } from "../place";
 import { nodePageOf, sampleTree } from "../sample";
 import { placeOfNode, size, world } from "./scene";
-import { type Box, fit, meets, type Size, type View, visible } from "./view";
+import { type Box, fit, meets, type Size, type View, visible } from "../../../map/view";
 
 /** The size at which every panel is laid out, before it shrinks into the box that opens it. */
 export const PANEL: Size = { width: 1120, height: 760 };

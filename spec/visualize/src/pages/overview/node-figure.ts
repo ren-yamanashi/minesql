@@ -1,7 +1,7 @@
 import { bandOf } from "../layouts/band";
 import { layoutModel } from "../layouts/layout-model";
 import { chainOf, type NodePage } from "../operate/node/node-page";
-import type { Box } from "./map/view";
+import type { Box } from "../../map/view";
 import type { PartName } from "./parts";
 import type { Step } from "./place";
 import { isEnd, stepOf } from "./record-names";

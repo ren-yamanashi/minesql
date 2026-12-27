@@ -28,6 +28,7 @@ vp dev               # http://localhost:5310
 A directory `src/pages/<name>/` with `meta.ts` (the title, the question and the order in the navigation) and `page.tsx` (the component as the default export) becomes a page at `#/<name>`. Without an order, the page is left out of the navigation and reached by links only.
 
 - A page reads the model through `src/model/` and does not branch on the id of an item
+- `src/map/` moves and zooms a picture for the pages whose picture is larger than the window
 - `operate` is an exception: the model holds its rules as sentences, so `src/pages/operate/simulate/` (the tree) and `src/pages/operate/node/` (inside one node) carry them out by hand, and tests check that the steps follow the flows of the model
 - `overview` and `layouts` are exceptions as well: they name the few fields and layouts of a page that they draw in a way of their own
 - What the model does not hold and a page needs to draw goes in a data file of the page, apart from the code, with a test that it covers every item of the model

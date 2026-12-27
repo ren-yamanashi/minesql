@@ -6,8 +6,8 @@ import { Minimap } from "./minimap";
 import { PanelView, titleOf } from "./panel";
 import { fitPanel, isTreeShown, isWithin, limitsOf, panelAt, panelInMiddle, shownPanels } from "./panels";
 import { size, world } from "./scene";
-import { useMap } from "./use-map";
-import { fit, type Size, visible } from "./view";
+import { useMap } from "../../../map/use-map";
+import { fit, type Size, visible } from "../../../map/view";
 import "./map.css";
 
 const BUTTON_STEP = 1.6;

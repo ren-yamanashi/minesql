@@ -2,7 +2,7 @@ import { useRoute } from "../../../route/route";
 import { nodeHref } from "../place";
 import { kindOf, sampleTree as tree } from "../sample";
 import { boxOf, world } from "./scene";
-import type { Box } from "./view";
+import type { Box } from "../../../map/view";
 
 const boxes = new Map(tree.nodes.map((node) => [node.id, boxOf(node)]));
 
