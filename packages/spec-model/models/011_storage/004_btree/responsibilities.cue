@@ -67,7 +67,7 @@ responsibilities: {
 		does: true
 		name: "更新"
 		on:   "主キーが変わらない更新"
-		text: "レコードをその場で書き換えるか、消して入れ直す"
+		text: "レコードをその場で書き換えるか、消して挿入し直す"
 		links: [
 			{to: "flows.update"},
 			{to: "elements.btree.record"},
@@ -247,7 +247,7 @@ terms: {
 	"pessimistic": {
 		of:         "btree"
 		name:       "悲観モード"
-		definition: "B+Tree の構造を変える操作"
+		definition: "ノードの分割やマージをする操作"
 		source:     {section: "カーソル", lines: [332]}
 	}
 	"page-modify-count": {
@@ -265,7 +265,7 @@ terms: {
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "rules.early-split"},
 		]
-		source: {section: "挿入と分割", lines: [439]}
+		source: {section: "挿入と分割", lines: [442]}
 	}
 	"right-direction": {
 		of:         "btree.node"
@@ -275,7 +275,7 @@ terms: {
 			{to: "elements.btree.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 		]
-		source: {section: "挿入と分割", lines: [423]}
+		source: {section: "挿入と分割", lines: [426]}
 	}
 	"left-direction": {
 		of:         "btree.node"
@@ -285,19 +285,19 @@ terms: {
 			{to: "elements.btree.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 		]
-		source: {section: "挿入と分割", lines: [426]}
+		source: {section: "挿入と分割", lines: [429]}
 	}
 	"optimistic-update": {
 		of:         "btree.record"
 		name:       "楽観的な更新"
-		definition: "古いレコードを消し、同じ位置に新しいレコードを入れること"
-		source:     {section: "更新", lines: [456]}
+		definition: "古いレコードを消し、同じ位置に新しいレコードを挿入すること"
+		source:     {section: "更新", lines: [459]}
 	}
 	"pessimistic-update": {
 		of:         "btree.record"
 		name:       "悲観的な更新"
-		definition: "古いレコードを消し、新しいレコードを入れること"
-		source:     {section: "更新", lines: [458]}
+		definition: "古いレコードを消し、新しいレコードを挿入すること"
+		source:     {section: "更新", lines: [461]}
 	}
 	"underflow": {
 		of:         "btree.node"
@@ -307,20 +307,20 @@ terms: {
 			{to: "rules.data-size"},
 			{to: "rules.merge-threshold"},
 		]
-		source: {section: "削除マークと物理削除", lines: [503]}
+		source: {section: "削除マークと物理削除", lines: [506]}
 	}
 	"position-in-page": {
 		of:         "btree.node"
 		name:       "ページ内の位置"
-		definition: "infimum を 0、先頭のレコードを 1 とする番号"
+		definition: "下端レコードを 0、先頭のレコードを 1 とする番号"
 		quantities: [
-			{subject: "infimum の番号", value: 0},
+			{subject: "下端レコードの番号", value: 0},
 			{subject: "先頭のレコードの番号", value: 1},
 		]
 		links: [
 			{to: "elements.btree.record"},
-			{to: "elements.btree.record", part: "kinds.infimum"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [539]}
+		source: {section: "区間の行数の見積もり", lines: [542]}
 	}
 }

@@ -10,7 +10,7 @@ layouts: {
 			{name: "ファイルヘッダー", at: 0, size: 38, unit: "byte", meaning: "どのページにもある共通のヘッダー"},
 			{name: "ページヘッダー", at: 38, size: 56, unit: "byte", meaning: "ページヘッダーの欄"},
 			{
-				name: "infimum"
+				name: "下端レコード"
 				at:   94
 				size: 13
 				unit: "byte"
@@ -20,7 +20,7 @@ layouts: {
 				]
 			},
 			{
-				name: "supremum"
+				name: "上端レコード"
 				at:   107
 				size: 13
 				unit: "byte"
@@ -38,9 +38,9 @@ layouts: {
 			{to: "layouts.page-header"},
 			{to: "elements.btree.node.pageHeader"},
 			{to: "layouts.record-header"},
-			{to: "elements.btree.node", part: "attributes.infimum と supremum"},
-			{to: "elements.btree.record", part: "kinds.infimum"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.node", part: "attributes.下端レコードと上端レコード"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 			{to: "elements.btree.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.空き領域の先頭"},
 			{to: "layouts.page-header", part: "fields.空き領域の先頭"},
@@ -65,7 +65,7 @@ layouts: {
 				size: 2
 				unit: "byte"
 				parts: [
-					{name: "数 (infimum と supremum、削除済みを含む)", bits: "下位 15"},
+					{name: "数 (下端レコードと上端レコード、削除済みを含む)", bits: "下位 15"},
 					{name: "最上位ビット", bits: "最上位", value: 1},
 				]
 			},
@@ -74,7 +74,7 @@ layouts: {
 			{name: "最後の挿入位置", at: 48, size: 2, unit: "byte", meaning: "最後に挿入したレコードのオフセット"},
 			{name: "挿入の方向", at: 50, size: 2, unit: "byte", values: {"1": "左", "2": "右", "5": "方向なし"}},
 			{name: "同じ方向の挿入数", at: 52, size: 2, unit: "byte", meaning: "同じ方向に続いた挿入の数"},
-			{name: "レコード数", at: 54, size: 2, unit: "byte", meaning: "infimum と supremum を除いたレコードの数"},
+			{name: "レコード数", at: 54, size: 2, unit: "byte", meaning: "下端レコードと上端レコードを除いたレコードの数"},
 			{name: "最大のトランザクション ID", at: 56, size: 8, unit: "byte", when: "セカンダリインデックスのリーフノード"},
 			{name: "レベル", at: 64, size: 2, unit: "byte", values: {"0": "リーフノード"}},
 			{name: "インデックス ID", at: 66, size: 8, unit: "byte", meaning: "このノードを持つインデックスの ID"},
@@ -96,8 +96,8 @@ layouts: {
 			{to: "elements.btree.node.pageDirectory"},
 			{to: "elements.btree.node.pageDirectory.slot"},
 			{to: "elements.btree.record"},
-			{to: "elements.btree.record", part: "kinds.infimum"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 			{to: "elements.btree.node.freeList"},
 			{to: "elements.btree.index", part: "kinds.セカンダリインデックス"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},

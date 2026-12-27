@@ -204,7 +204,7 @@ flowchart TD
 | kill の要求                  | 消す                |
 
 - 例: `USE db1` → `BEGIN` → `INSERT` の後に `Session.Reset` (`keep_open = true`) を送る
-  - `INSERT` で入れた行はロールバックで消える
+  - `INSERT` で挿入した行はロールバックで消える
   - デフォルトスキーマは `db1` のまま残り、続く `SELECT * FROM t` は `db1.t` を読む
 - MySQL はこのほかに、ユーザー変数、一時テーブル、セッション変数、プリペアドステートメントも初期化する
   - MineSQL はこれらを持たない

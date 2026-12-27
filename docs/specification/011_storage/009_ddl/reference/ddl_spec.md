@@ -83,7 +83,7 @@
 
 ### インデックスの構築
 
-- クラスタ化インデックスを読み、一時ファイルでマージソートして入れる: [ddl0impl-loader.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/ddl0impl-loader.h#L41-L43)
+- クラスタ化インデックスを読み、一時ファイルでマージソートして挿入する: [ddl0impl-loader.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/ddl0impl-loader.h#L41-L43)
 - 一括ロードはレベルごとにページを埋め、最後のページを上のレベルへ確定する: [btr0load.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0load.h#L92-L109)
 - 走査を複数のスレッドで行う: [ddl0par-scan.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0par-scan.cc#L103-L106)
 - 構築に使うメモリの大きさとスレッドの数: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L6362-L6370)

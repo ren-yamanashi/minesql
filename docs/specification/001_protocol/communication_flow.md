@@ -195,8 +195,8 @@ sequenceDiagram
 
 - Last Insert ID は、`AUTO_INCREMENT` のカラムがあるテーブルへの `INSERT` で決まる
   - ステートメントが値を採番したなら、最初に採番した値
-  - 採番せずに行を入れたなら (全ての行が値を指定した)、最後に入れた行の `AUTO_INCREMENT` のカラムの値
-  - `AUTO_INCREMENT` のカラムがないテーブルや、行を入れなかった `INSERT` では 0
+  - 採番せずに行を挿入したなら (全ての行が値を指定した)、最後に挿入した行の `AUTO_INCREMENT` のカラムの値
+  - `AUTO_INCREMENT` のカラムがないテーブルや、行を挿入しなかった `INSERT` では 0
   - `INSERT` 以外のステートメントでは 0
 - 次のステートメントは、`PRODUCED_MESSAGE` でメッセージを送る
   - 値の並び (`VALUES` の括弧) が 2 つ以上の `INSERT`: `Records: %ld  Duplicates: %ld  Warnings: %ld`

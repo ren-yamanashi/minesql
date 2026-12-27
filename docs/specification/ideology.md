@@ -66,8 +66,8 @@
   - 空きブロックの取り方は InnoDB と同じ 3 段で、単一ページフラッシュを持つ
   - テーブルは主キーを必須にし、行 ID の隠しクラスタ化インデックスと UNIQUE キーの昇格は持たない ([SDR-0032](../design-records/sdr/0032.テーブルは主キーを必須にする.md))
   - レコード形式は InnoDB の DYNAMIC と同じで、ページ外格納は持たない。全カラムの最大長の合計がレコードの上限を超える定義はエラー ([SDR-0033](../design-records/sdr/0033.レコード形式はDYNAMICと同じにしページ外格納は持たない.md))
-  - ページのマージと木の高さの縮小は InnoDB と同じ規則で持ち、閾値 50% は固定
-  - B+Tree のラッチは S / SX / X の 3 種類で、木を変える操作は SX で取る ([SDR-0034](../design-records/sdr/0034.B+TreeのラッチはS・SX・Xの3種類を持つ.md))
+  - ページのマージとツリーの高さの縮小は InnoDB と同じ規則で持ち、閾値 50% は固定
+  - B+Tree のラッチは S / SX / X の 3 種類で、ツリーを変える操作は SX で取る ([SDR-0034](../design-records/sdr/0034.B+TreeのラッチはS・SX・Xの3種類を持つ.md))
   - 持たない部品のページは置かず、固定ページの番号を詰める ([SDR-0035](../design-records/sdr/0035.固定ページの番号は詰める.md))
   - redo ログは InnoDB と同じく変更部分を型ごとの形式で書き、ページ全体のコピーは書かない
   - redo ログの型は、MineSQL が持つ部品に当たる InnoDB の型をそのまま持つ ([SDR-0037](../design-records/sdr/0037.redoログの型はMineSQLが持つ部品に当たるInnoDBの型を持つ.md))

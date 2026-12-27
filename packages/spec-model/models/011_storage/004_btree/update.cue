@@ -43,7 +43,7 @@ flows: {
 			}
 			"optimistic-update": {
 				kind: "action"
-				text: "同じ位置に新しいレコードを入れる"
+				text: "同じ位置に新しいレコードを挿入する"
 				links: [
 					{to: "terms.optimistic-update"},
 					{to: "rules.optimistic-update"},
@@ -93,7 +93,7 @@ flows: {
 			}
 			"pessimistic-update": {
 				kind:  "action"
-				text:  "新しいレコードを入れる"
+				text:  "新しいレコードを挿入する"
 				next:  "fits"
 				links: [{to: "terms.pessimistic-update"}]
 			}
@@ -131,7 +131,7 @@ flows: {
 			{to: "rules.update-primary-key"},
 			{to: "rules.insert-equal-key-delete-marked"},
 		]
-		source: {section: "更新", lines: list.Concat([list.Range(453, 462, 1), [464, 466]])}
+		source: {section: "更新", lines: list.Concat([list.Range(456, 465, 1), [467, 469]])}
 	}
 }
 
@@ -172,7 +172,7 @@ rules: {
 			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
 			{to: "rules.fits-after-reorganize"},
 		]
-		source: {section: "更新", lines: [467, 468, 469, 470]}
+		source: {section: "更新", lines: [470, 471, 472, 473]}
 	}
 	"optimistic-update": {
 		of:    "btree.node"
@@ -181,7 +181,7 @@ rules: {
 		then: [
 			"古いレコードを消す",
 			"領域を削除で空いたレコードのリストに繋ぐ",
-			"新しいレコードを入れる",
+			"新しいレコードを挿入する",
 		]
 		links: [
 			{to: "terms.optimistic-update"},
@@ -189,33 +189,33 @@ rules: {
 			{to: "elements.btree.node.freeList"},
 			{to: "rules.free-list-push"},
 		]
-		source: {section: "更新", lines: [471, 472]}
+		source: {section: "更新", lines: [474, 475]}
 	}
 	"optimistic-update-reorganize": {
 		of:    "btree.node"
 		shape: "reaction"
-		on:    "楽観的な更新で新しいレコードを入れる"
+		on:    "楽観的な更新で新しいレコードを挿入する"
 		when:  "入らない"
-		then:  ["ノードを再編成する", "入れる"]
+		then:  ["ノードを再編成する", "新しいレコードを挿入する"]
 		links: [
 			{to: "rules.optimistic-update", as: "refines"},
 			{to: "elements.btree.record"},
 			{to: "terms.reorganize"},
 			{to: "rules.reorganize"},
 		]
-		source: {section: "更新", lines: [472]}
+		source: {section: "更新", lines: [475]}
 	}
 	"update-keeps-structure": {
 		of:        "btree"
 		shape:     "invariant"
 		on:        "その場で書き換えるときと楽観的な更新"
-		statement: "B+Tree の構造は変わらない"
+		statement: "ノードの分割もマージも起きない"
 		links: [
 			{to: "flows.update", part: "steps.in-place", as: "refines"},
 			{to: "flows.update", part: "steps.optimistic-remove", as: "refines"},
 			{to: "flows.update", part: "steps.optimistic-update", as: "refines"},
 			{to: "terms.optimistic-update"},
 		]
-		source: {section: "更新", lines: [473]}
+		source: {section: "更新", lines: [476]}
 	}
 }

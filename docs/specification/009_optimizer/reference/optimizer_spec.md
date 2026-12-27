@@ -48,12 +48,12 @@
 - ORDER BY のカラムが 1 つのテーブルだけにあるかの判定
   - [get_sort_by_table](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L10854-L10875)
 
-### 区間の木 (範囲オプティマイザ)
+### 区間のツリー (範囲オプティマイザ)
 
-- WHERE から区間の木を作り、範囲走査とインデックスマージの候補と行数の見積もりを出す: [test_quick_select](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L430-L484)
+- WHERE から区間のツリーを作り、範囲走査とインデックスマージの候補と行数の見積もりを出す: [test_quick_select](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L430-L484)
 - 複合インデックスでは、前のカラムの区間が等値のときだけ次のカラムの区間を続ける
   - [range_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L1614-L1628)
-- 区間の木を作るメモリの上限 (既定 8388608 バイト、超えたら範囲走査を考えない)
+- 区間のツリーを作るメモリの上限 (既定 8388608 バイト、超えたら範囲走査を考えない)
   - [range_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L314-L315)、[sys_vars.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L3136-L3146)
 - 範囲オプティマイザの基準 (全件走査のコスト、2.0 以下なら分析しない、カバリングインデックスの走査)
   - [range_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L503-L520)、[range_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L570-L594)
@@ -347,45 +347,45 @@
 
 ### 行の位置の集合のコスト
 
-- 行の位置を重複なく集めるコストは、木を作る比較と、木の書き出し・マージ・読み返しの和
-- `木の要素の数の上限 M = floor(並べ替えのバッファの大きさ / 要素の大きさ)`
+- 行の位置を重複なく集めるコストは、ツリーを作る比較と、ツリーの書き出し・マージ・読み返しの和
+- `ツリーの要素の数の上限 M = floor(並べ替えのバッファの大きさ / 要素の大きさ)`
   - 並べ替えのバッファの大きさの既定は 262144 バイト
   - 要素の大きさ: `24 + 主キーの長さ` を 8 の倍数に切り上げた値
-  - 24 は木の節の大きさで、64 ビットの環境のポインタ 2 つと 4 バイトの印からなる
+  - 24 はツリーの節の大きさで、64 ビットの環境のポインタ 2 つと 4 バイトの印からなる
 - `k = floor(n / M)`、`l = n mod M`
   - n: 集める行の位置の数
-  - k: 満杯の木の数、l: 最後の木の要素の数
+  - k: 満杯のツリーの数、l: 最後のツリーの要素の数
 - `比較の数 = 2 × log2((l + 1)!) + k × log2((M + 1)!)`
-  - 満杯の木の項には 2 を掛けない
+  - 満杯のツリーの項には 2 を掛けない
   - `log2(x!) = log2(2π) / 2 + log2(x) / 2 + x × (log2(x) − log2(e))` (x ≤ 1 なら 0)
-- `木のコスト = 0.05 × 比較の数`
-- k = 0 なら、木のコストだけにする
-- k > 0 なら、木のコストに次の 3 つを足す
+- `ツリーのコスト = 0.05 × 比較の数`
+- k = 0 なら、ツリーのコストだけにする
+- k > 0 なら、ツリーのコストに次の 3 つを足す
   - 書き出し: `0.9 × (k × ceil(主キーの長さ × M / 4096) + ceil(主キーの長さ × l / 4096))`
   - マージ: 下のマージの段のコストの和
   - 読み返し: `ceil(主キーの長さ × n / 4096) × 1.0`
 - `マージの段のコスト(E, B) = 2 × E × 主キーの長さ / 4096 + 0.05 × E × log2(B)`
-  - E: その段でまとめる要素の数、B: その段でまとめる木の数
+  - E: その段でまとめる要素の数、B: その段でまとめるツリーの数
 - マージの段の数え方
-  - l = 0 なら、満杯の木を 1 つ最後の木とみなす (k を 1 減らし、l = M)
+  - l = 0 なら、満杯のツリーを 1 つ最後のツリーとみなす (k を 1 減らし、l = M)
   - `k + 1 > 15` の間、次を繰り返す
-    - `j = ceil(max(k + 1 − 10, 0) / 7)` 回、7 個の木を 1 つにまとめる (`E = 7M`、`B = 7`)
-    - 残りの満杯の木 `k − 7j` 個と最後の木を 1 つにまとめる (`E = (k − 7j) × M + l`、`B = k − 7j + 1`)
+    - `j = ceil(max(k + 1 − 10, 0) / 7)` 回、7 個のツリーを 1 つにまとめる (`E = 7M`、`B = 7`)
+    - 残りの満杯のツリー `k − 7j` 個と最後のツリーを 1 つにまとめる (`E = (k − 7j) × M + l`、`B = k − 7j + 1`)
     - `l = l + (k − 7j) × M`、`M = 7M`、`k = j` とする
-  - 最後に、k + 1 個の木を 1 つにまとめる (`E = k × M + l`、`B = k + 1`)
+  - 最後に、k + 1 個のツリーを 1 つにまとめる (`E = k × M + l`、`B = k + 1`)
 - 根拠: [Unique::get_use_cost](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/uniques.cc#L572-L622)、[log2_n_fact](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/uniques.cc#L396-L408)
   - [get_merge_buffers_cost](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/uniques.cc#L440-L450)、[get_merge_many_buffs_cost](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/uniques.cc#L478-L525)
   - 7 と 15: [sql_sort.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_sort.h#L40-L41)
-  - 木の節: [my_tree.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/include/my_tree.h#L58-L63)、8 の倍数: [my_pointer_arithmetic.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/include/my_pointer_arithmetic.h#L36)
+  - ツリーの節: [my_tree.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/include/my_tree.h#L58-L63)、8 の倍数: [my_pointer_arithmetic.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/include/my_pointer_arithmetic.h#L36)
   - バッファの大きさ: [range_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L1142-L1144)、[sys_vars.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L161)
 - 例
   - 仮定: n = 20000、主キーは INT で長さ 4、バッファは既定の 262144 バイト
   - 計算: 要素の大きさは 28 を切り上げて 32、`M = 262144 / 32 = 8192`
   - `k = 2`、`l = 3616`
   - `比較の数 = 2 × log2(3617!) + 2 × log2(8193!) = 264484.61`
-  - `木のコスト = 0.05 × 264484.61 = 13224.23`
+  - `ツリーのコスト = 0.05 × 264484.61 = 13224.23`
   - `書き出し = 0.9 × (2 × 8 + 4) = 18.0`
-  - 木は 3 つで 15 以下なので、マージは最後の 1 回だけになる
+  - ツリーは 3 つで 15 以下なので、マージは最後の 1 回だけになる
   - `マージ = 2 × 20000 × 4 / 4096 + 0.05 × 20000 × log2(3) = 1624.03`
   - `読み返し = ceil(80000 / 4096) = 20`
   - 合計は `13224.23 + 18.0 + 1624.03 + 20 = 14886.26`

@@ -9,7 +9,7 @@ flows: {
 		steps: {
 			"changes-structure": {
 				kind:     "decision"
-				question: "構造を変えるか"
+				question: "ノードの分割やマージをするか"
 				yes:      "tree-latch-sx"
 				no:       "tree-latch-s"
 				links:    [{to: "terms.pessimistic"}]
@@ -100,7 +100,7 @@ flows: {
 			}
 			"keeps-structure": {
 				kind:     "decision"
-				question: "構造を変えるか"
+				question: "ノードの分割やマージをするか"
 				no:       "release-tree-latch"
 				links:    [{to: "terms.pessimistic"}]
 			}
@@ -124,7 +124,7 @@ flows: {
 				]
 			}
 		}
-		source: {section: "検索", lines: list.Range(379, 386, 1)}
+		source: {section: "検索", lines: list.Range(382, 389, 1)}
 	}
 	"move-to-next-leaf": {
 		of:   "btree.cursor"
@@ -151,7 +151,7 @@ flows: {
 			{to: "rules.scan-forward", as: "refines"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [390]}
+		source: {section: "検索", lines: [393]}
 	}
 	"scan-backward": {
 		of:   "btree.persistentCursor"
@@ -159,9 +159,9 @@ flows: {
 		steps: {
 			"reach-infimum": {
 				kind:     "decision"
-				question: "infimum に達したか"
+				question: "下端レコードに達したか"
 				yes:      "save"
-				links:    [{to: "elements.btree.record", part: "kinds.infimum"}]
+				links:    [{to: "elements.btree.record", part: "kinds.下端レコード"}]
 			}
 			"save": {
 				kind: "action"
@@ -217,10 +217,10 @@ flows: {
 			}
 			"at-infimum": {
 				kind:     "decision"
-				question: "復元した位置が infimum か"
+				question: "復元した位置が下端レコードか"
 				yes:      "release-current"
 				no:       "stay"
-				links:    [{to: "elements.btree.record", part: "kinds.infimum"}]
+				links:    [{to: "elements.btree.record", part: "kinds.下端レコード"}]
 			}
 			"release-current": {
 				kind:    "action"
@@ -231,11 +231,11 @@ flows: {
 			}
 			"move-left": {
 				kind: "action"
-				text: "左のリーフノードの supremum にカーソルを置く"
+				text: "左のリーフノードの上端レコードにカーソルを置く"
 				links: [
 					{to: "relations.node-siblings"},
 					{to: "elements.btree.node", part: "kinds.リーフノード"},
-					{to: "elements.btree.record", part: "kinds.supremum"},
+					{to: "elements.btree.record", part: "kinds.上端レコード"},
 					{to: "elements.btree.persistentCursor", part: "attributes.カーソル"},
 				]
 			}
@@ -256,7 +256,7 @@ flows: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [391, 392, 393, 394, 395]}
+		source: {section: "検索", lines: [394, 395, 396, 397, 398]}
 	}
 }
 
@@ -273,7 +273,7 @@ rules: {
 			{to: "relations.index-root"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [388]}
+		source: {section: "検索", lines: [391]}
 	}
 	"latch-order-same-level": {
 		of:        "btree"
@@ -287,7 +287,7 @@ rules: {
 			{to: "responsibilities.latch", as: "refines"},
 			{to: "relations.node-siblings"},
 		]
-		source: {section: "検索", lines: [388]}
+		source: {section: "検索", lines: [391]}
 	}
 	"scan-backward-latch-left-first": {
 		of:        "btree.persistentCursor"
@@ -300,21 +300,21 @@ rules: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [391]}
+		source: {section: "検索", lines: [394]}
 	}
 	"scan-forward": {
 		of:    "btree.cursor"
 		shape: "reaction"
 		on:    "走査でカーソルを次のレコードへ進める"
-		when:  "supremum に達した"
+		when:  "上端レコードに達した"
 		then:  "隣のリーフノードへ移る"
 		links: [
 			{to: "responsibilities.scan"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [389]}
+		source: {section: "検索", lines: [392]}
 	}
 	"latch-by-operation": {
 		of:     "btree"
@@ -353,7 +353,7 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "relations.node-siblings"},
 		]
-		source: {section: "ラッチの取り方", lines: [573, 574, 575]}
+		source: {section: "ラッチの取り方", lines: [576, 577, 578]}
 	}
 	"sx-compatibility": {
 		of:     "btree.index"
@@ -366,7 +366,7 @@ rules: {
 			{key: ["X"], value: ["排除する"]},
 			{key: ["S"], value: ["両立する"]},
 		]
-		reasons: [{part: "rows.S", kind: "consequence", text: "構造を変える操作の間も、リーフノードだけの操作は並行する"}]
+		reasons: [{part: "rows.S", kind: "consequence", text: "ノードの分割やマージをする操作の間も、リーフノードだけの操作は並行する"}]
 		links: [
 			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
 			{to: "terms.pessimistic"},
@@ -374,7 +374,7 @@ rules: {
 			{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)"},
 			{to: "rules.latch-by-operation", part: "rows.リーフノードだけの挿入・削除 (楽観モード)"},
 		]
-		source: {section: "ラッチの取り方", lines: [577, 578]}
+		source: {section: "ラッチの取り方", lines: [580, 581]}
 	}
 	"pessimistic-branch-latch": {
 		of:        "btree.node"
@@ -404,7 +404,7 @@ rules: {
 			{to: "rules.split-propagate"},
 			{to: "rules.merge-relink"},
 		]
-		source: {section: "ラッチの取り方", lines: [579, 580, 581]}
+		source: {section: "ラッチの取り方", lines: [582, 583, 584]}
 	}
 	"no-tree-x-latch": {
 		of:        "btree.index"
@@ -412,6 +412,6 @@ rules: {
 		statement: "B+Tree レベルのラッチを X で取る場面は持たない"
 		refs:      [{kind: "sdr", target: "SDR-0034"}]
 		links:     [{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"}]
-		source:    {section: "ラッチの取り方", lines: [582]}
+		source:    {section: "ラッチの取り方", lines: [585]}
 	}
 }

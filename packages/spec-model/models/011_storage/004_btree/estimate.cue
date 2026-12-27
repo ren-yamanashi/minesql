@@ -82,7 +82,7 @@ flows: {
 				{subject: "間のレコード数", expression: "13 − 5 − 1", equals: 7},
 			]
 			result:  "1 を足して 8"
-			reasons: [{part: "result", kind: "because", text: "下限のカーソルが supremum にない"}]
+			reasons: [{part: "result", kind: "because", text: "下限のカーソルが上端レコードにない"}]
 		}, {
 			title: "例 2"
 			given: "高さ 2 の B+Tree で、ルートノードでの下限の位置が 3、上限の位置が 50、テーブルの行数が 100000 のとき"
@@ -110,7 +110,7 @@ flows: {
 			{to: "elements.btree.cursor"},
 			{to: "terms.position-in-page"},
 			{to: "rules.count-between"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 			{to: "rules.add-lower-end"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "rules.estimate-formula"},
@@ -118,7 +118,7 @@ flows: {
 		]
 		source: {
 			section: "区間の行数の見積もり"
-			lines:   [525, 537, 538, 540, 546, 550, 554, 556, 559, 560, 561, 562, 563, 564, 565, 566, 567]
+			lines:   [528, 540, 541, 543, 549, 553, 557, 559, 562, 563, 564, 565, 566, 567, 568, 569, 570]
 		}
 	}
 }
@@ -144,7 +144,7 @@ rules: {
 			{to: "rules.search-mode", part: "rows.G"},
 			{to: "rules.search-mode", part: "rows.L"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [526, 530, 531, 532, 533]}
+		source: {section: "区間の行数の見積もり", lines: [529, 533, 534, 535, 536]}
 	}
 	"range-no-end": {
 		of:     "btree.cursor"
@@ -153,16 +153,16 @@ rules: {
 		keys:   ["区間"]
 		values: ["数え方"]
 		rows: [
-			{key: ["下限のない区間"], value: ["左端のリーフノードの infimum から数える"]},
-			{key: ["上限のない区間"], value: ["右端のリーフノードの supremum まで数える"]},
+			{key: ["下限のない区間"], value: ["左端のリーフノードの下端レコードから数える"]},
+			{key: ["上限のない区間"], value: ["右端のリーフノードの上端レコードまで数える"]},
 		]
 		links: [
 			{to: "rules.range-end-mode", as: "refines"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
-			{to: "elements.btree.record", part: "kinds.infimum"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [534, 535]}
+		source: {section: "区間の行数の見積もり", lines: [537, 538]}
 	}
 	"count-between": {
 		of:    "btree.node"
@@ -199,13 +199,13 @@ rules: {
 			{to: "flows.estimate-rows", part: "steps.add-ends", as: "refines"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [540, 541, 542, 543, 544, 545]}
+		source: {section: "区間の行数の見積もり", lines: [543, 544, 545, 546, 547, 548]}
 	}
 	"add-lower-end": {
 		of:         "btree.index"
 		shape:      "reaction"
 		on:         "リーフノードの段まで正確に数えたとき、区間の端のレコードを足す"
-		when:       "下限のカーソルが supremum にない"
+		when:       "下限のカーソルが上端レコードにない"
 		then:       "1 を足す"
 		quantities: [{part: "then", subject: "足す数", value: 1}]
 		links: [
@@ -213,9 +213,9 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "elements.btree.record"},
 			{to: "elements.btree.cursor"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [550, 551]}
+		source: {section: "区間の行数の見積もり", lines: [553, 554]}
 	}
 	"add-upper-end": {
 		of:        "btree.index"
@@ -224,7 +224,7 @@ rules: {
 		hitPolicy: "first"
 		conditions: [
 			"上限のカーソルが、LE で探して一致した",
-			"上限のカーソルが、L で探して infimum にない",
+			"上限のカーソルが、L で探して下端レコードにない",
 		]
 		rows: [
 			{when: ["yes", "any"], then: "1 を足す"},
@@ -241,9 +241,9 @@ rules: {
 			{to: "elements.btree.cursor"},
 			{to: "rules.search-mode", part: "rows.LE"},
 			{to: "rules.search-mode", part: "rows.L"},
-			{to: "elements.btree.record", part: "kinds.infimum"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [550, 552]}
+		source: {section: "区間の行数の見積もり", lines: [553, 555]}
 	}
 	"add-same-record": {
 		of:         "btree.index"
@@ -260,7 +260,7 @@ rules: {
 			{to: "rules.add-lower-end", as: "refines"},
 			{to: "rules.add-upper-end", as: "refines"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [550, 553]}
+		source: {section: "区間の行数の見積もり", lines: [553, 556]}
 	}
 	"estimate-upper-limit": {
 		of:    "btree.index"
@@ -273,7 +273,7 @@ rules: {
 		quantities: [{part: "cases.1", subject: "テーブルの行数の半分", value: 0}]
 		otherwise:  "テーブルの行数の半分"
 		links:      [{to: "flows.estimate-rows", part: "steps.double", as: "refines"}]
-		source:     {section: "区間の行数の見積もり", lines: [554, 555]}
+		source:     {section: "区間の行数の見積もり", lines: [557, 558]}
 	}
 	"estimate-formula": {
 		of:         "btree.index"
@@ -290,7 +290,7 @@ rules: {
 			{to: "rules.count-between"},
 			{to: "elements.btree.record"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [546, 547, 548, 549]}
+		source: {section: "区間の行数の見積もり", lines: [549, 550, 551, 552]}
 	}
 	"estimate-retry": {
 		of:         "btree.index"
@@ -298,12 +298,12 @@ rules: {
 		on:         "2 回の降下の間に B+Tree が変わった"
 		when:       "道が分かれた段でページが違う"
 		quantities: [{part: "on", subject: "降下", value: 2, unit: "回"}]
-		then:       "初めから降り直す"
+		then:       "初めから降下をやり直す"
 		links: [
 			{to: "flows.estimate-rows", part: "steps.descend", as: "refines"},
 			{to: "flows.estimate-rows", part: "steps.count", as: "refines"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [557]}
+		source: {section: "区間の行数の見積もり", lines: [560]}
 	}
 	"estimate-retry-limit": {
 		of:    "btree.index"
@@ -320,6 +320,6 @@ rules: {
 			{to: "rules.estimate-retry", as: "refines"},
 			{to: "flows.estimate-rows", part: "steps.descend"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [557, 558]}
+		source: {section: "区間の行数の見積もり", lines: [560, 561]}
 	}
 }

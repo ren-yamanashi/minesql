@@ -18,8 +18,8 @@ describe("nestingsOf", () => {
     expect(found).toEqual(
       expect.arrayContaining([
         ["page", "ページヘッダー", undefined, undefined, "page-header"],
-        ["page", "infimum", "レコードヘッダー", undefined, "record-header"],
-        ["page", "supremum", "レコードヘッダー", undefined, "record-header"],
+        ["page", "下端レコード", "レコードヘッダー", undefined, "record-header"],
+        ["page", "上端レコード", "レコードヘッダー", undefined, "record-header"],
         ["before-origin", "レコードヘッダー", undefined, undefined, "record-header"],
         ["before-origin", "長さの配列", undefined, "length-entry", "length-two-bytes"],
       ]),
