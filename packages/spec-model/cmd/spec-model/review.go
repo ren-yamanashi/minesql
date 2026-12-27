@@ -108,13 +108,13 @@ func runMarkgateVerify(args []string) (bool, error) {
 }
 
 // setReview は、モジュールの今の状態をレビュー済みとして記録する
-// 仕様書の行との突き合わせが通っていないモデルは、記録しない
+// check が問題を見つけるモデルは、記録しない
 func setReview(models, root, dir string) error {
 	mod, err := loadModule(dir, root)
 	if err != nil {
 		return err
 	}
-	if problems := check(parseSpec(mod.text), mod.model); len(problems) > 0 {
+	if problems := checkModule(dir, mod); len(problems) > 0 {
 		return fmt.Errorf("%s has %d problems; run check first", dir, len(problems))
 	}
 	key, err := reviewKey(models, dir)

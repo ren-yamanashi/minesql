@@ -27,6 +27,45 @@ func linkedRoot(t *testing.T, links string) map[string]any {
 	return root
 }
 
+func TestCheckRefinements(t *testing.T) {
+	t.Run("細目の名指しをたどると自分に戻る項目だけを返す", func(t *testing.T) {
+		// GIVEN
+		root := map[string]any{"rules": map[string]any{
+			"outside": map[string]any{"links": []any{map[string]any{"to": "rules.a", "as": "refines"}}},
+			"a":       map[string]any{"links": []any{map[string]any{"to": "rules.b", "as": "refines"}}},
+			"b":       map[string]any{"links": []any{map[string]any{"to": "rules.a", "as": "refines"}}},
+		}}
+
+		// WHEN
+		got := checkRefinements(root)
+
+		// THEN
+		want := []string{
+			"rules.a refines itself, directly or through other items",
+			"rules.b refines itself, directly or through other items",
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("checkRefinements = %v, want %v", got, want)
+		}
+	})
+
+	t.Run("項目の一部だけの細目と、細目でない名指しは数えない", func(t *testing.T) {
+		// GIVEN
+		root := map[string]any{"rules": map[string]any{
+			"a": map[string]any{"links": []any{map[string]any{"to": "rules.b", "as": "refines", "from": "cases.1"}}},
+			"b": map[string]any{"links": []any{map[string]any{"to": "rules.a", "as": "refines"}, map[string]any{"to": "rules.b"}}},
+		}}
+
+		// WHEN
+		got := checkRefinements(root)
+
+		// THEN
+		if len(got) != 0 {
+			t.Errorf("checkRefinements = %v, want none", got)
+		}
+	})
+}
+
 func TestCheckLinks(t *testing.T) {
 	t.Run("指す先の項目と部分がモデルにあれば、何も返さない", func(t *testing.T) {
 		// GIVEN

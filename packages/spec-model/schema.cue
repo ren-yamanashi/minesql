@@ -219,7 +219,6 @@ _item: {
 	_item
 	shape: "invariant" | "decision-table" | "ordered-trial" | "formula" | "lookup" | "reaction"
 	if shape == "invariant" {
-		on?:       string
 		statement: string
 		// statement が順序を述べるときの、順の並び
 		sequence?: [...string]
@@ -236,7 +235,6 @@ _item: {
 		}]
 	}
 	if shape == "decision-table" {
-		on?:        string
 		hitPolicy:  "first" | "unique"
 		conditions: [...string]
 		// 条件の式の項
@@ -251,7 +249,6 @@ _item: {
 		}]
 	}
 	if shape == "ordered-trial" {
-		on?: string
 		cases: [...{
 			when: string
 			then: #Result
@@ -259,7 +256,6 @@ _item: {
 		otherwise: #Result
 	}
 	if shape == "formula" {
-		on?:  string
 		name: string
 		// 式の結果が表すもの
 		meaning?:   string
@@ -271,7 +267,6 @@ _item: {
 		}]
 	}
 	if shape == "lookup" {
-		on?:    string
 		name:   string
 		keys:   [...string]
 		values: [...string]

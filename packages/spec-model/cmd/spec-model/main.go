@@ -1,18 +1,20 @@
 // spec-model は、仕様書を落としたモデルに漏れが無いかを確かめる
 //
-//	check               モデルの各項目が持つ出どころを仕様書と突き合わせ、仕様書の箇条書き・番号付きの行・表の行・図の行が、どれかの項目の出どころか、入れない行の一覧にあることを確かめる
+//	check               モデルの各項目が持つ出どころを仕様書と突き合わせ、仕様書の箇条書き・番号付きの行・表の行・図の行が、どれかの項目の出どころか、入れない行の一覧にあることを確かめる。項目の名指しと、文に添える欄の指す先がモデルにあることと、細目の名指しが一回りしないことも確かめる
 //	review sheet <dir> [section ...]  <dir> のモデルをレビューするときに読む紙を標準出力に書く。節を渡すと、その節の分だけを書く
 //	review set <dir>    <dir> のモデルと仕様書の今の状態を、レビュー済みとして記録する
 //	review verify       どのモジュールも、モデルと仕様書が最後のレビューの後に変わっていないことを確かめる
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 )
 
 const usage = "usage: spec-model [-models dir] [-root dir] check | review sheet <dir> [section ...] | review set <dir> | review verify"
@@ -73,6 +75,10 @@ func moduleDirs(models string) ([]string, error) {
 
 func loadModule(dir, root string) (module, error) {
 	exported, err := exec.Command("go", "tool", "cue", "export", "./"+filepath.ToSlash(dir), "--out", "json").Output() //nolint:gosec // dir は models の下のパス
+	var exit *exec.ExitError
+	if errors.As(err, &exit) {
+		return module{}, fmt.Errorf("export model: %w: %s", err, strings.TrimSpace(string(exit.Stderr)))
+	}
 	if err != nil {
 		return module{}, fmt.Errorf("export model: %w", err)
 	}
@@ -87,6 +93,20 @@ func loadModule(dir, root string) (module, error) {
 	return module{model: m, text: string(text)}, nil
 }
 
+// checkModule は、dir のモデルが持つ問題を返す
+func checkModule(dir string, mod module) []string {
+	var problems []string
+	for _, p := range check(parseSpec(mod.text), mod.model) {
+		problems = append(problems, mod.model.file+":"+p)
+	}
+	for _, find := range []func(map[string]any) []string{checkLinks, checkRefinements, checkParts} {
+		for _, p := range find(mod.model.root) {
+			problems = append(problems, dir+": "+p)
+		}
+	}
+	return problems
+}
+
 func checkModules(models, root string) ([]string, error) {
 	dirs, err := moduleDirs(models)
 	if err != nil {
@@ -98,15 +118,7 @@ func checkModules(models, root string) ([]string, error) {
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", dir, err)
 		}
-		for _, p := range check(parseSpec(mod.text), mod.model) {
-			problems = append(problems, mod.model.file+":"+p)
-		}
-		for _, p := range checkLinks(mod.model.root) {
-			problems = append(problems, dir+": "+p)
-		}
-		for _, p := range checkParts(mod.model.root) {
-			problems = append(problems, dir+": "+p)
-		}
+		problems = append(problems, checkModule(dir, mod)...)
 	}
 	return problems, nil
 }
