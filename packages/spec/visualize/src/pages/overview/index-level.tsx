@@ -82,8 +82,6 @@ function Kinds() {
   });
 }
 
-const LATCH = { x: size.width - 250, y: world.y + 46 };
-
 /** The index: what it keeps beside the tree, and the segments that the pages of the tree come from. */
 export function IndexLevel({ isNamed }: { isNamed: boolean }) {
   const id = useId();
@@ -125,15 +123,6 @@ export function IndexLevel({ isNamed }: { isNamed: boolean }) {
           </text>
           <rect className="overview-index-value" x={middle + 150} y={top} width="150" height="36" rx="6" />
           <PartLabel x={middle + 162} y={top + 18} part="インデックス ID" />
-          <PartLabel x={LATCH.x} y={LATCH.y + 10} part="B+Tree レベルのラッチ" />
-          {["S", "SX", "X"].map((mode, at) => (
-            <g key={mode} className={`overview-latch is-${mode.toLowerCase()}`}>
-              <rect x={LATCH.x + at * 56} y={LATCH.y + 30} width="48" height="26" rx="4" />
-              <text className="is-middle" x={LATCH.x + at * 56 + 24} y={LATCH.y + 48}>
-                {mode}
-              </text>
-            </g>
-          ))}
         </>
       )}
     </svg>

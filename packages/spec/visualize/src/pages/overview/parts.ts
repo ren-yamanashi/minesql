@@ -11,7 +11,6 @@ export const partTexts = {
     "ツリーの高さが変わっても、ルートノードは同じページを使い続ける。ディクショナリの定義が持つ",
   "リーフノード用の segment": "リーフノードのページは、この segment から確保する",
   "ブランチノード用の segment": "ブランチノードのページは、この segment から確保する",
-  "B+Tree レベルのラッチ": "ツリー全体の、ノードの数と親子のつながりを守る。ノード 1 つを守るページラッチとは別のもの",
   ノード: "ツリーを作る単位。1 つのノードが 1 ページを使う",
   ルートノード: "一番上のノード。検索はここから始まる。ページ番号は、ツリーがある間は変わらない",
   ブランチノード:
@@ -48,7 +47,6 @@ export const partElements: Partial<Record<PartName, string>> = {
   ルートノードのページ番号: "btree.index",
   "リーフノード用の segment": "btree.index",
   "ブランチノード用の segment": "btree.index",
-  "B+Tree レベルのラッチ": "btree",
   ノード: "btree.node",
   ルートノード: "btree.node",
   ブランチノード: "btree.node",
