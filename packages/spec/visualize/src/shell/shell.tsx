@@ -25,16 +25,18 @@ export function Shell() {
       <header className="shell-header">
         <span className="shell-module">{btreeModel.module.name}</span>
         <nav className="shell-nav">
-          {pages.map((candidate) => (
-            <a
-              key={candidate.name}
-              href={href(candidate.name)}
-              aria-current={candidate === page ? "page" : undefined}
-              title={candidate.question}
-            >
-              {candidate.title}
-            </a>
-          ))}
+          {pages
+            .filter(({ order }) => order !== undefined)
+            .map((candidate) => (
+              <a
+                key={candidate.name}
+                href={href(candidate.name)}
+                aria-current={candidate === page ? "page" : undefined}
+                title={candidate.question}
+              >
+                {candidate.title}
+              </a>
+            ))}
         </nav>
       </header>
       <main className="shell-main">

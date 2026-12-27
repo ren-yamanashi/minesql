@@ -1,7 +1,7 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 
-/** What a page tells the shell about itself, in `src/pages/<name>/meta.ts`. */
-export type PageMeta = { title: string; question: string; order: number };
+/** What a page tells the shell about itself, in `src/pages/<name>/meta.ts`. Without an order it is reached by links only. */
+export type PageMeta = { title: string; question: string; order?: number };
 
 export type Page = PageMeta & { name: string; Component: LazyExoticComponent<ComponentType> };
 
@@ -20,4 +20,4 @@ export const pages: Page[] = Object.entries(components)
     const module = metas[`../pages/${name}/meta.ts`];
     return module === undefined ? [] : [{ name, ...module.meta, Component: lazy(load) }];
   })
-  .sort((a, b) => a.order - b.order);
+  .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity));
