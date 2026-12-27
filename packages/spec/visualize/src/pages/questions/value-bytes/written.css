@@ -1,0 +1,39 @@
+.written {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+}
+
+.written > div {
+  display: flex;
+  gap: 8px;
+}
+
+.written-bytes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.written-bytes > div {
+  display: flex;
+  color: var(--text);
+}
+
+.written-bytes code {
+  min-width: 32px;
+  height: 30px;
+  padding: 0 5px;
+  border: 1px solid var(--inside);
+  background: #dfebfa;
+  line-height: 28px;
+  text-align: center;
+}
+
+.written-bytes.is-length code {
+  border-color: var(--warn);
+  background: #fdeedd;
+}

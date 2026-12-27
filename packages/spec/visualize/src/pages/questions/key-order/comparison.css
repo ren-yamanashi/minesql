@@ -1,0 +1,38 @@
+.comparison {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+}
+
+.comparison table {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+
+.comparison th {
+  padding-right: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+  text-align: right;
+}
+
+.comparison td {
+  min-width: 36px;
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid var(--inside);
+  background: #dfebfa;
+  font-size: 13px;
+  text-align: center;
+}
+
+.comparison .is-deciding {
+  border-color: var(--warn);
+  background: #fdeedd;
+}
+
+.comparison > span {
+  font-weight: 700;
+}

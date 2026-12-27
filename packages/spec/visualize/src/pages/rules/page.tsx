@@ -105,7 +105,7 @@ export default function RulesPage() {
           {scope.element !== undefined && countOf(scope.element) === 0 ? (
             <p className="rules-scope">
               <strong>「{elementName(scope.element)}」の規則は無い。</strong>{" "}
-              <a href={itemHref(`elements.${scope.element}`)}>構造の図でこの構成要素を見る</a>
+              <a href={itemHref(`elements.${scope.element}`)}>これを持つ構成要素の規則を見る</a>
             </p>
           ) : (
             <Range scope={scope} />

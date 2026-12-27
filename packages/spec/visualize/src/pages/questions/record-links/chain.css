@@ -1,0 +1,24 @@
+.chain {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.chain th,
+.chain td {
+  padding: 2px 14px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+
+.chain thead th {
+  color: var(--text-muted);
+}
+
+.chain td {
+  text-align: right;
+}
+
+.chain td:last-child {
+  color: var(--warn);
+  font-weight: 700;
+}
