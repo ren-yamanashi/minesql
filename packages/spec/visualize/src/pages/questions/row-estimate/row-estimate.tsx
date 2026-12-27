@@ -14,7 +14,7 @@ export const rowEstimate: Answer = {
           nodes={[{ cells: "10 +20", label: "15 から" }, { cells: "+30 +40" }, { cells: "+50 60", label: "55 まで" }]}
         />
       ),
-      effect: "間のページが少なければ、正確に数えられる",
+      effect: "間のページが少なければ、正確に数えられる。結果が 0 なら 1 を返す",
       details: [
         { rule: "count-between" },
         { rule: "add-lower-end" },

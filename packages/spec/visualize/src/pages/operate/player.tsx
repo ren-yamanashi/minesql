@@ -7,8 +7,8 @@ type PlayedFrame = Pick<Frame, "level" | "path" | "text" | "note" | "isByOther">
 type Played<State, F> = { before: State; title: string; frames: F[] };
 
 /** The operation on show and the step the reader is at. It lives in the page, so that a tab keeps it. */
-export function usePlayer<State, F extends PlayedFrame>(first: State, opened?: Played<State, F>) {
-  const [played, setPlayed] = useState<Played<State, F>>(opened ?? { before: first, title: "", frames: [] });
+export function usePlayer<State, F extends PlayedFrame>(first: State, open: () => Played<State, F> | undefined) {
+  const [played, setPlayed] = useState<Played<State, F>>(() => open() ?? { before: first, title: "", frames: [] });
   const [step, setStep] = useState(0);
   const last = played.frames.length - 1;
   return {

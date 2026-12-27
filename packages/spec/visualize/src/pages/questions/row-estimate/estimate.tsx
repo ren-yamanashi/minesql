@@ -10,7 +10,7 @@ export function Estimate({ pages, counted, read }: Props) {
       <dd>{pages}</dd>
       <dt>読んだページ</dt>
       <dd>{read}</dd>
-      <dt>そこにあったレコード</dt>
+      <dt>数えたレコード</dt>
       <dd>{counted}</dd>
       <dt>見積もり</dt>
       <dd>

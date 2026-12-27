@@ -1,5 +1,5 @@
 import { findNode, type Key } from "../tree";
-import { change, changeRecord, neighbours, parentOf, removeNode, removeRecord } from "./edit";
+import { change, makeFirstSmallest, neighbours, parentOf, removeNode, removeRecord } from "./edit";
 import { endWithoutMerge, mergeIfNeeded, shouldMerge } from "./merge";
 import { keyText } from "./search";
 import { insertPointer } from "./split";
@@ -38,8 +38,7 @@ export function removePointer(trace: Trace, id: string, key: Key, frame: FrameIn
     if (id !== trace.tree.root) freeNode(trace, id, { level, text: "空になったブランチノードを解放する" });
     return;
   }
-  // The leftmost pointer of a level has to stay smaller than any key
-  if (isFirst && left === undefined) trace.tree = changeRecord(trace.tree, id, first.key, { key: "min" });
+  if (isFirst && left === undefined) trace.tree = makeFirstSmallest(trace.tree, id);
   trace.show(frame);
   if (isFirst && left !== undefined) replaceSeparator(trace, id, first.key);
   if (shouldMerge(trace.tree, id)) mergeIfNeeded(trace, id);
@@ -53,7 +52,7 @@ export function freeNode(trace: Trace, id: string, frame: FrameInput): void {
   const { left, right } = neighbours(trace.tree, id);
   trace.tree = removeNode(trace.tree, id);
   if (level > 0 && left === undefined && right !== undefined) {
-    trace.tree = changeRecord(trace.tree, right.id, right.records[0].key, { key: "min" });
+    trace.tree = makeFirstSmallest(trace.tree, right.id);
   }
   removePointer(trace, father.node, father.key, { ...frame, focus: { nodes: [father.node] } });
 }

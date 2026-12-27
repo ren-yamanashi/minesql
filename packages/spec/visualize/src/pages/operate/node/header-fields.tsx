@@ -1,11 +1,9 @@
-import type { NodePage } from "./node-page";
-
-const DIRECTIONS = { left: "左", right: "右", none: "方向なし" };
+import { directionNames, type NodePage } from "./node-page";
 
 const fieldsOf = (page: NodePage): [string, string][] => [
   ["レコード数", String(page.count)],
   ["最後の挿入位置", page.lastInsert === undefined ? "無し" : String(page.lastInsert)],
-  ["挿入の方向", DIRECTIONS[page.direction]],
+  ["挿入の方向", directionNames[page.direction]],
   ["同じ方向の挿入数", String(page.sameDirection)],
   ["削除済みの合計", `レコード ${page.garbage} 個分`],
   ["ページの変更回数", String(page.modified)],

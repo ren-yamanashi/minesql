@@ -18,20 +18,26 @@ const TABS = [
   { id: "node", title: "ノードの中" },
 ] as const;
 
+/** The page starts over when a link names another example. */
 export default function OperatePage() {
   const named = useRoute().params.get("example");
+  return <Operate key={named} named={named} />;
+}
+
+function Operate({ named }: { named: string | null }) {
   const example = nodeExamples.find(({ title }) => title === named);
   const treeExample = examples.find(({ title }) => title === named);
   const [shown, setShown] = useState<(typeof TABS)[number]["id"]>(example === undefined ? "tree" : "node");
   const tree = usePlayer<Tree, Frame>(
     startTree,
-    treeExample && {
-      before: treeExample.tree,
-      title: operationText(treeExample.operation),
-      frames: run(treeExample.tree, treeExample.operation),
-    },
+    () =>
+      treeExample && {
+        before: treeExample.tree,
+        title: operationText(treeExample.operation),
+        frames: run(treeExample.tree, treeExample.operation),
+      },
   );
-  const node = usePlayer<NodePage, NodeFrame>(startPage, example && playedOf(example.page, example.operation));
+  const node = usePlayer<NodePage, NodeFrame>(startPage, () => example && playedOf(example.page, example.operation));
   return (
     <div className="operate">
       <div className="operate-tabs">

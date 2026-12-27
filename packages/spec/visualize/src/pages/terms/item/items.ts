@@ -3,16 +3,8 @@ import { btreeModel } from "../../../model/model";
 export type Source = { section: string; lines: number[] };
 export type Sources = Source | Source[];
 export type Link = { to: string; part?: string; from?: string; as: string };
-export type Ref = { kind: string; target: string };
 
-export type Element = {
-  name: string;
-  parent?: string;
-  boundary: boolean;
-  summary?: string;
-  refs?: Ref[];
-  links?: Link[];
-};
+export type Element = { name: string; links?: Link[] };
 export type Relation = { from: string; to: string; label?: string; links?: Link[] };
 export type Step = { text?: string; question?: string; links?: Link[] };
 export type Flow = { of: string; name: string; steps: Record<string, Step>; links?: Link[] };

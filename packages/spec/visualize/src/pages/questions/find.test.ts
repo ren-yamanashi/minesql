@@ -38,6 +38,14 @@ describe("findRules", () => {
     expect(found).not.toEqual([]);
   });
 
+  it.each(["because", "cases", "acquire", "yes"])("画面に出ないモデルの中の名前 %s では見つけない", (name) => {
+    // WHEN
+    const found = idsOf(name);
+
+    // THEN
+    expect(found).toEqual([]);
+  });
+
   it("空白だけなら何も返さない", () => {
     // WHEN
     const found = findRules("  ");

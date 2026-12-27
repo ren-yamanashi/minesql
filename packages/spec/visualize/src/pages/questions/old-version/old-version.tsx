@@ -7,9 +7,9 @@ export const oldVersion: Answer = {
     {
       id: "dropped",
       when: "もう消されていた",
-      then: "読み飛ばす",
+      then: "何も読まない",
       figure: <Lifeline life={{ added: 0, dropped: 1 }} version={1} />,
-      effect: "長さも読まない",
+      effect: "レコードに値が無いので、長さも読まない",
       details: [{ rule: "read-old-version", part: "cases.1" }],
     },
     {

@@ -1,5 +1,6 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
+import { btreeModel } from "../../../model/model";
 import { ruleTitle } from "../rule-title";
 import { isInModel, missingEdges } from "../testing/model-checks";
 import { chainOf, emptyPage, type NodePage } from "./node-page";
@@ -172,9 +173,6 @@ describe("runInNode", () => {
 
   it.each([
     ["45 を挿入してスロットを分割", "split-slot"],
-    ["削除で空いた領域に 45 を挿入", "space"],
-    ["10 を削除して、上隣のスロットから 1 つ移す", "balance"],
-    ["20 を削除して、上隣のスロットとまとめる", "balance"],
     ["スロットの所有者の 40 を削除", "shift-owner"],
     ["最後の 1 件を削除", "recreate"],
   ])("passes the step that the example is for: %s", (title, step) => {
@@ -186,6 +184,42 @@ describe("runInNode", () => {
 
     // THEN
     expect(frames.flatMap(({ path }) => path.map((visit) => visit.step))).toContain(step);
+  });
+
+  it.each([
+    ["削除で空いた領域に 45 を挿入", { rule: "insert-space", part: "cases.1" }],
+    ["10 を削除して、上隣のスロットから 1 つ移す", { rule: "slot-balance", part: "rows.1" }],
+    ["20 を削除して、上隣のスロットとまとめる", { rule: "slot-balance", part: "rows.2" }],
+  ])("follows the case that the example is for: %s", (title, ref) => {
+    // GIVEN
+    const example = nodeExamples.find((one) => one.title === title);
+
+    // WHEN
+    const frames = example === undefined ? [] : runInNode(example.page, example.operation);
+
+    // THEN
+    expect(frames.flatMap(({ rules = [] }) => rules)).toContainEqual(ref);
+  });
+
+  it("passes every step of the flows of the model inside a node, and every answer that leads on", async () => {
+    // GIVEN
+    const flows = Object.entries(btreeModel.flows).filter(([flow]) => flow.startsWith("node-"));
+    const expected = flows.flatMap(([flow, { steps }]) =>
+      Object.entries(steps).flatMap(([step, { kind }]) =>
+        kind === "decision" ? [`${flow}.${step}:yes`, `${flow}.${step}:no`] : [`${flow}.${step}`],
+      ),
+    );
+    const samples = await fc.sample(series, { seed: 1, numRuns: 100 });
+
+    // WHEN
+    const visits = samples.flatMap((keys) => stepsOf(keys).flatMap(({ frames }) => frames.flatMap(({ path }) => path)));
+    const passed = new Set(
+      visits.map(({ flow, step, answer }) => (answer === undefined ? `${flow}.${step}` : `${flow}.${step}:${answer}`)),
+    );
+
+    // THEN
+    expect(expected.length).toBeGreaterThan(0);
+    expect(expected.filter((step) => !passed.has(step))).toEqual([]);
   });
 
   it("ends the example of the last slot by leaving it with 3 records", () => {

@@ -1,8 +1,11 @@
 import { headlineOf, inOneLine } from "../rules/headline";
-import type { Rule } from "../rules/model";
+import type { LookupRow, Rule } from "../rules/model";
 
 /** `part` names the part of the rule as the model does. */
 export type Line = { part?: string; when?: string; then: string };
+
+const withNotes = (text: string, { notes = [] }: LookupRow): string =>
+  notes.length === 0 ? text : `${text} (${notes.join("、")})`;
 
 function allLinesOf(rule: Rule): Line[] {
   switch (rule.shape) {
@@ -19,11 +22,16 @@ function allLinesOf(rule: Rule): Line[] {
         { part: "otherwise", when: "それ以外", then: inOneLine(rule.otherwise) },
       ];
     case "lookup":
-      return rule.rows.map(({ key, value }) => ({
-        part: `rows.${key.join("、")}`,
-        when: key.map((one, at) => `${rule.keys[at]}: ${one}`).join("、"),
-        then: value.map((one, at) => `${rule.values[at]}: ${one}`).join("、"),
-      }));
+      return [
+        ...rule.rows.map((row) => ({
+          part: `rows.${row.key.join("、")}`,
+          when: row.key.map((one, at) => `${rule.keys[at]}: ${one}`).join("、"),
+          then: withNotes(row.value.map((one, at) => `${rule.values[at]}: ${one}`).join("、"), row),
+        })),
+        ...(rule.otherwise === undefined
+          ? []
+          : [{ part: "otherwise", when: "上のどれでもない", then: rule.otherwise }]),
+      ];
     case "formula": {
       const meaning = rule.meaning === undefined ? "" : ` (${rule.meaning})`;
       const rounding = rule.rounding === "floor" ? " (小数を切り捨てる)" : "";
@@ -38,6 +46,15 @@ function allLinesOf(rule: Rule): Line[] {
 export const linesOf = (rule: Rule, part?: string): Line[] =>
   allLinesOf(rule).filter((line) => part === undefined || line.part === part);
 
-/** What the lines of the rule have in common. */
-export const topicOf = (rule: Rule): string | undefined =>
-  rule.shape === "ordered-trial" || rule.shape === "lookup" ? rule.on : undefined;
+/** What the lines of the rule have in common. One case of a trial says enough alone, and one row of a table does not. */
+export function topicOf(rule: Rule, part?: string): string | undefined {
+  if (rule.shape === "lookup") return rule.on === undefined ? rule.name : `${rule.name} (${rule.on})`;
+  return rule.shape === "ordered-trial" && part === undefined ? rule.on : undefined;
+}
+
+/** What the whole rule says beside its lines: the meaning of its words, and its notes. */
+export function remarksOf(rule: Rule): string[] {
+  const isDrawn = rule.shape === "decision-table";
+  const terms = !isDrawn && "terms" in rule ? (rule.terms ?? []) : [];
+  return [...terms.map(({ term, meaning }) => `${term}: ${meaning}`), ...(rule.notes ?? [])];
+}

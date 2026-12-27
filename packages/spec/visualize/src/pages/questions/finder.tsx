@@ -1,5 +1,5 @@
-import { type ReactNode, useState } from "react";
-import { href, hrefWith, useRoute } from "../../route/route";
+import type { ReactNode } from "react";
+import { href, hrefWith, replaceHash, useRoute } from "../../route/route";
 import { titleOf } from "../rules/headline";
 import { findRules, type Found } from "./find";
 
@@ -27,12 +27,9 @@ function Results({ found }: { found: Found[] }) {
 /** The field to find a rule by a word, with `children` below it while the field is empty. */
 export function Finder({ children }: { children: ReactNode }) {
   const route = useRoute();
-  const [query, setQuery] = useState(route.params.get("find") ?? "");
-  const change = (next: string) => {
-    setQuery(next);
-    // Kept in the URL without a new entry for each letter, so that the way back from a rule shows the results again
-    window.history.replaceState(null, "", hrefWith(route, { find: next === "" ? undefined : next }));
-  };
+  const query = route.params.get("find") ?? "";
+  // Kept in the URL without a new entry for each letter, so that the way back from a rule shows the results again
+  const change = (next: string) => replaceHash(hrefWith(route, { find: next === "" ? undefined : next }));
   return (
     <>
       <input

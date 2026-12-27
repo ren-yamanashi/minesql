@@ -38,6 +38,8 @@ function problemsOf(tree: Tree): string[] {
     if (cellsOf(node.records) + removed > tree.capacity) problems.push(`${id} has too many records`);
     if (node.lost < 0 || node.holes.some((hole) => hole <= 0)) problems.push(`${id} has a place without a size`);
     if (keys.length === 0 && id !== tree.root) problems.push(`${id} is empty`);
+    if (node.lastInsert !== undefined && !keys.includes(rank(node.lastInsert.key)))
+      problems.push(`${id} does not have its last insert`);
     node.records.forEach(({ child }, at) => {
       if ((child !== undefined) !== node.level > 0) problems.push(`${id} mixes the kinds of records`);
       if (child === undefined) return;
@@ -908,6 +910,23 @@ describe("run", () => {
     },
     300_000,
   );
+
+  it("keeps the last insert of a branch node whose first record becomes the smallest one", () => {
+    // GIVEN
+    const keys = Array.from({ length: 28 }, (_, at) => (at + 1) * 10);
+    const removed = [...keys.slice(0, 14), 145];
+    const operations: Operation[] = [
+      ...inserts(...keys, 145, 152, 154),
+      ...removed.flatMap((key): Operation[] => [{ kind: "delete", key }, { kind: "purge" }]),
+    ];
+
+    // WHEN
+    const tree = treeAfter(emptyTree, operations);
+
+    // THEN
+    expect(levelOf(tree, 1)[0].lastInsert?.key).toBe("min");
+    expect(problemsOf(tree)).toEqual([]);
+  });
 
   it("passes every step of the flows of the model, and every answer that leads on", async () => {
     // GIVEN

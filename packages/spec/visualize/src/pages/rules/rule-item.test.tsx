@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 import { forms } from "./forms";
+import { fractionOf } from "./formula";
 import { titleOf } from "./headline";
 import { rules, toList, type Rule } from "./model";
 import { partLabel } from "./parts";
@@ -20,11 +21,20 @@ function textsOf(rule: Rule): string[] {
     case "invariant":
       return [rule.statement, ...(rule.exceptions ?? []).flatMap((item) => [item.when, item.statement])];
     case "lookup":
-      return [rule.name, ...rule.rows.flatMap((row) => [...row.key, ...row.value]), rule.otherwise ?? ""];
+      return [
+        rule.name,
+        ...rule.rows.flatMap(({ key, value, notes = [] }) => [...key, ...value, ...notes]),
+        rule.otherwise ?? "",
+      ];
     case "ordered-trial":
       return [...rule.cases.flatMap((item) => [item.when, ...toList(item.then)]), ...toList(rule.otherwise)];
     case "formula":
-      return [rule.name];
+      return [
+        rule.name,
+        rule.meaning ?? "",
+        ...Object.values(fractionOf(rule.expression) ?? [rule.expression]),
+        ...(rule.terms ?? []).flatMap(({ term, meaning }) => [term, meaning]),
+      ];
     case "decision-table":
       return [...rule.conditions, ...rule.rows.flatMap((row) => toList(row.then))];
   }
@@ -40,8 +50,9 @@ describe("RuleItem", () => {
     // WHEN
     const missing = rules.flatMap((rule) =>
       views.flatMap((view) => {
-        const markup = markupOf(rule, view, [rule.id]);
-        return textsOf(rule).filter((text) => !markup.includes(escaped(text)));
+        // Links cut an expression into pieces
+        const text = markupOf(rule, view, [rule.id]).replaceAll(/<[^>]*>/g, "");
+        return textsOf(rule).filter((one) => !text.includes(escaped(one)));
       }),
     );
 

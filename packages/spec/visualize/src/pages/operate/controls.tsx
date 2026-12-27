@@ -1,15 +1,9 @@
 import { useState } from "react";
 import { type Example, examples, startTree } from "./examples";
+import { keyOf, LARGEST } from "./key-input";
 import { markedRecords } from "./simulate/delete";
 import { emptyTree, type Operation } from "./simulate/run";
 import type { Tree } from "./tree";
-
-const LARGEST = 999;
-
-const keyOf = (text: string): number | undefined => {
-  const key = Number(text);
-  return text !== "" && Number.isInteger(key) && key >= 1 && key <= LARGEST ? key : undefined;
-};
 
 type Props = {
   tree: Tree;

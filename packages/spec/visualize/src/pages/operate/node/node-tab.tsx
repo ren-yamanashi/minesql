@@ -1,30 +1,26 @@
 import { useState } from "react";
 import { Explanations } from "../explanation";
+import { keyOf, LARGEST } from "../key-input";
 import { Player, type PlayerState } from "../player";
 import { emptyPage, type NodePage } from "./node-page";
 import { nodeExamples, type NodeOperation, operationNames, playedOf, refusalOf, startPage } from "./node-run";
 import type { NodeFrame } from "./node-trace";
 import { NodeView } from "./node-view";
 
-const LARGEST = 999;
-
 export function NodeTab({ player }: { player: PlayerState<NodePage, NodeFrame> }) {
   const { before, frames, step, frame } = player;
   const [keyInput, setKeyInput] = useState("55");
-  const key = Number(keyInput);
-  const isKey = keyInput !== "" && Number.isInteger(key) && key >= 1 && key <= LARGEST;
+  const key = keyOf(keyInput);
   const latest = frames.at(-1)?.page ?? before;
 
   const start = (page: NodePage, operation: NodeOperation) => {
     const { before: first, title, frames: run } = playedOf(page, operation);
     player.play(first, title, run);
   };
-  const refusals = isKey
-    ? (["insert", "delete"] as const).flatMap((kind) => {
-        const refusal = refusalOf(latest, { kind, key });
-        return refusal === undefined ? [] : [{ kind, refusal }];
-      })
-    : [];
+  const refusals = (["insert", "delete"] as const).flatMap((kind) => {
+    const refusal = key === undefined ? undefined : refusalOf(latest, { kind, key });
+    return refusal === undefined ? [] : [{ kind, refusal }];
+  });
 
   return (
     <>
@@ -46,8 +42,8 @@ export function NodeTab({ player }: { player: PlayerState<NodePage, NodeFrame> }
             <button
               key={kind}
               type="button"
-              disabled={!isKey || refusals.some((one) => one.kind === kind)}
-              onClick={() => start(latest, { kind, key })}
+              disabled={key === undefined || refusals.some((one) => one.kind === kind)}
+              onClick={() => key !== undefined && start(latest, { kind, key })}
             >
               {operationNames[kind]}
             </button>
