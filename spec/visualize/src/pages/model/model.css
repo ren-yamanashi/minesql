@@ -36,6 +36,21 @@
   border-right: 1px solid var(--line);
 }
 
+.model-classes {
+  display: block;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.model-classes[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 .model-entries input {
   width: 100%;
   margin-bottom: 8px;

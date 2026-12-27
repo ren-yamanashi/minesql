@@ -11,6 +11,7 @@
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "@vitejs/plugin-react": "catalog:react",
+    "elkjs": "0.12.2",
     "fast-check": "5.0.1",
     "playwright": "1.66.1",
     "typescript": "catalog:toolchain",

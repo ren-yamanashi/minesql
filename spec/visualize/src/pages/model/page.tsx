@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { href, useRoute } from "../../route/route";
-import { entries, type Entry, entryOf, groupsOf } from "./entries";
+import { ClassDiagram } from "./classes/diagram";
+import { type Entry, entryOf, groupsOf } from "./entries";
 import { Neighbors } from "./neighbors";
 import { SourceLines } from "./source-lines";
 import { Value } from "./value";
 import "./model.css";
 
-function EntryList({ current }: { current: Entry }) {
+function EntryList({ current }: { current?: Entry }) {
   const [query, setQuery] = useState("");
   const list = useRef<HTMLElement>(null);
   const groups = groupsOf(query);
@@ -15,6 +16,9 @@ function EntryList({ current }: { current: Entry }) {
   }, [current]);
   return (
     <nav ref={list} className="model-entries" aria-label="項目">
+      <a className="model-classes" href={href("model")} aria-current={current === undefined ? "true" : undefined}>
+        クラス図
+      </a>
       <input
         type="search"
         value={query}
@@ -26,8 +30,8 @@ function EntryList({ current }: { current: Entry }) {
       {groups.map(({ collection, entries: found }) => (
         <details
           // The reader can close a group, until the query or the collection of the item changes
-          key={`${collection} ${query} ${collection === current.collection}`}
-          open={query !== "" || collection === current.collection}
+          key={`${collection} ${query} ${collection === current?.collection}`}
+          open={query !== "" || collection === current?.collection}
         >
           <summary>
             {collection} <span>{found.length}</span>
@@ -48,23 +52,29 @@ function EntryList({ current }: { current: Entry }) {
   );
 }
 
+function EntryMap({ entry }: { entry: Entry }) {
+  return (
+    <div className="model-map">
+      <Neighbors key={`in ${entry.key}`} entry={entry} side="in" />
+      <article key={entry.key} className="model-item">
+        <header>
+          <code>{entry.key}</code>
+          <h2>{entry.name}</h2>
+        </header>
+        <Value value={entry.item} />
+        <SourceLines item={entry.item} />
+      </article>
+      <Neighbors key={`out ${entry.key}`} entry={entry} side="out" />
+    </div>
+  );
+}
+
 export default function ModelPage() {
-  const entry = entryOf(useRoute().params.get("item") ?? "") ?? entries[0];
+  const entry = entryOf(useRoute().params.get("item") ?? "");
   return (
     <div className="model-page">
       <EntryList current={entry} />
-      <div className="model-map">
-        <Neighbors key={`in ${entry.key}`} entry={entry} side="in" />
-        <article key={entry.key} className="model-item">
-          <header>
-            <code>{entry.key}</code>
-            <h2>{entry.name}</h2>
-          </header>
-          <Value value={entry.item} />
-          <SourceLines item={entry.item} />
-        </article>
-        <Neighbors key={`out ${entry.key}`} entry={entry} side="out" />
-      </div>
+      {entry === undefined ? <ClassDiagram /> : <EntryMap entry={entry} />}
     </div>
   );
 }
