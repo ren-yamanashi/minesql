@@ -36,7 +36,7 @@ flows: {
 				next: "update-directory"
 				links: [
 					{to: "elements.btree.node.freeList"},
-					{to: "elements.btree.node", part: "attributes.空き領域"},
+					{to: "elements.btree.node.freeSpace"},
 					{to: "rules.insert-space", part: "cases.1"},
 					{to: "rules.insert-space", part: "cases.2"},
 				]
@@ -139,7 +139,7 @@ flows: {
 				links: [
 					{to: "rules.raise-height"},
 					{to: "relations.index-root"},
-					{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+					{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 				]
 			}
 			"split-position": {
@@ -166,7 +166,7 @@ flows: {
 				kind:  "action"
 				text:  "前後のページ番号を繋ぎ替える"
 				next:  "parent-key"
-				links: [{to: "elements.btree.node", part: "attributes.同じレベルの前後のノードのページ番号"}]
+				links: [{to: "elements.btree.node.fileHeader", part: "attributes.同じレベルの前後のノードのページ番号"}]
 			}
 			"parent-key": {
 				kind: "action"
@@ -174,7 +174,7 @@ flows: {
 				next: "write-after-split"
 				links: [
 					{to: "elements.btree.node", part: "kinds.ブランチノード"},
-					{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+					{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 				]
 			}
 			"write-after-split": {
@@ -190,7 +190,7 @@ flows: {
 
 rules: {
 	"insert-equal-key": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "挿入で LE でキーを探した"
 		when:  "カーソルのレコードと位置を一意に決めるカラムがすべて等しい"
@@ -205,7 +205,7 @@ rules: {
 		source: {section: "挿入と分割", lines: [425]}
 	}
 	"insert-equal-key-delete-marked": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "等しいレコードは削除マークつき"
 		then:  ["そのレコードの削除マークを外す", "違うカラムを新しい値に変える"]
@@ -222,7 +222,7 @@ rules: {
 		source: {section: "挿入と分割", lines: [426, 428]}
 	}
 	"insert-equal-key-secondary": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "等しいレコードの違うカラムを新しい値に変える"
 		when:  "セカンダリインデックス"
@@ -235,7 +235,7 @@ rules: {
 		source: {section: "挿入と分割", lines: [426, 427]}
 	}
 	"duplicate-key": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "クラスタ化インデックスへの挿入"
 		when:  "削除マークのないレコードと主キーが等しい"
@@ -256,7 +256,7 @@ rules: {
 		then:  "右の兄弟ノードの先頭への挿入を試す"
 		links: [
 			{to: "flows.insert", part: "steps.split-position", as: "precedes"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 			{to: "relations.node-siblings"},
 		]
 		source: {section: "挿入と分割", lines: [430]}
@@ -271,7 +271,7 @@ rules: {
 			{to: "rules.insert-to-right-sibling", as: "refines"},
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "relations.node-siblings"},
-			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 		]
 		source: {section: "挿入と分割", lines: [430, 431]}
 	}
@@ -374,7 +374,7 @@ rules: {
 		otherwise: "挿入位置の次のレコードから後ろを元のノードに残す"
 		links: [
 			{to: "rules.split-direction", part: "cases.2", as: "refines"},
-			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
 		]
 		source: {section: "挿入と分割", lines: [437, 438]}
 	}
@@ -526,7 +526,7 @@ rules: {
 		source: {section: "挿入と分割", lines: [458]}
 	}
 	"split-always-fits": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "1 レコードが分割後の 2 つのノードのどちらかに必ず入る"
 		reasons:   [{kind: "because", text: "1 レコードがノード容量の半分以下"}]

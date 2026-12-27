@@ -2,7 +2,7 @@ package model
 
 rules: {
 	"length-size": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "decision-table"
 		on:        "可変長カラムの長さを表すバイト数を決める"
 		hitPolicy: "first"
@@ -24,24 +24,24 @@ rules: {
 			{part: "reasons.1", subject: "長さが 2 バイトになりうる VARCHAR(n) の n", op: ">=", value: 64},
 		]
 		links: [
-			{to: "elements.btree.record", part: "attributes.可変部分"},
+			{to: "elements.btree.node.record", part: "attributes.可変部分"},
 			{to: "layouts.before-origin", part: "fields.長さの配列", as: "refines"},
 		]
 		source: {section: "レコード", lines: [238, 239, 271]}
 	}
 	"row-version-max": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "行バージョンの上限は 64"
 		bounds:    {max: 64}
 		links: [
-			{to: "elements.btree.record", part: "attributes.可変部分"},
+			{to: "elements.btree.node.record", part: "attributes.可変部分"},
 			{to: "layouts.before-origin", part: "fields.行バージョン"},
 		]
 		source: {section: "レコード", lines: [242]}
 	}
 	"row-version-over": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "ordered-trial"
 		on:    "行バージョンの上限を超える ADD COLUMN と DROP COLUMN"
 		cases: [{
@@ -56,7 +56,7 @@ rules: {
 		source: {section: "レコード", lines: [242, 243]}
 	}
 	"origin-is-pointed": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "ページディレクトリ、次のレコードへのオフセット、最後の挿入位置は、どれもレコードの起点を指す"
 		links: [
@@ -69,7 +69,7 @@ rules: {
 		source: {section: "レコード", lines: [246]}
 	}
 	"next-offset": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "次のレコードへのオフセットは、ページ内の位置ではなく、自分の起点からの相対値で持つ"
 		exceptions: [{
@@ -99,8 +99,8 @@ rules: {
 		links: [
 			{to: "layouts.record-header", part: "fields.次のレコード", as: "refines"},
 			{to: "terms.record-origin"},
-			{to: "elements.btree.record", part: "kinds.下端レコード"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 			{to: "elements.btree.node", part: "attributes.レコードのリスト"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "layouts.before-origin", part: "fields.長さの配列"},
@@ -114,7 +114,7 @@ rules: {
 		source: {section: "レコード", lines: [262, 265, 279, 280, 281, 282, 283, 284]}
 	}
 	"next-offset-write": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		shape:      "formula"
 		name:       "次のレコードへのオフセットとして書く値"
 		expression: "(次の起点 − 自分の起点) mod 65536"
@@ -126,7 +126,7 @@ rules: {
 		source: {section: "レコード", lines: [263]}
 	}
 	"next-offset-read": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		shape:      "formula"
 		name:       "読むときの次の起点"
 		expression: "(自分の起点 + 書いた値) mod ページサイズ"
@@ -138,7 +138,7 @@ rules: {
 		source: {section: "レコード", lines: [264]}
 	}
 	"length-entry": {
-		of:     "btree.record"
+		of:     "btree.node.record"
 		shape:  "lookup"
 		name:   "長さの配列の 1 つの長さの置き方"
 		keys:   ["長さを表すバイト数"]
@@ -165,7 +165,7 @@ rules: {
 		source: {section: "レコード", lines: [266, 267, 268, 270]}
 	}
 	"column-value": {
-		of:     "btree.record"
+		of:     "btree.node.record"
 		shape:  "lookup"
 		name:   "カラムの値の置き方"
 		keys:   ["型"]
@@ -204,7 +204,7 @@ rules: {
 		source: {section: "レコード", lines: [272, 273, 274, 275, 276, 277, 278]}
 	}
 	"row-version-write": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		shape:      "reaction"
 		on:         "クラスタ化インデックスのリーフノードのレコードを書く"
 		when:       "行バージョンのあるテーブル"
@@ -214,25 +214,25 @@ rules: {
 			{to: "responsibilities.row-version", as: "refines"},
 			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
-			{to: "elements.btree.record", part: "attributes.可変部分"},
+			{to: "elements.btree.node.record", part: "attributes.可変部分"},
 			{to: "layouts.before-origin", part: "fields.行バージョン"},
 		]
 		source: {section: "レコード", lines: [285]}
 	}
 	"row-version-none": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "ノードポインタとセカンダリインデックスのレコードは、行バージョンを持たない"
 		links: [
 			{to: "rules.row-version-write"},
 			{to: "layouts.before-origin", part: "fields.行バージョン"},
-			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 			{to: "elements.btree.index", part: "kinds.セカンダリインデックス"},
 		]
 		source: {section: "レコード", lines: [286]}
 	}
 	"row-version-read": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		shape:      "reaction"
 		on:         "クラスタ化インデックスのリーフノードのレコードを読む"
 		when:       "行バージョンを持たないレコード"
@@ -248,13 +248,13 @@ rules: {
 		source: {section: "レコード", lines: [287]}
 	}
 	"physical-order": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "カラムは、レコードの中で物理的な位置の順に並ぶ"
 		source:    {section: "レコード", lines: [288]}
 	}
 	"definition-position": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "定義の上の位置 (AFTER の指定) は物理的な位置を変えない"
 		links: [
@@ -264,7 +264,7 @@ rules: {
 		source: {section: "レコード", lines: [290]}
 	}
 	"added-column-position": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "ADD COLUMN"
 		then:  "足したカラムの物理的な位置は、消したカラムを含む既存のカラムの後ろになる"
@@ -275,7 +275,7 @@ rules: {
 		source: {section: "レコード", lines: [289]}
 	}
 	"read-old-version": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "ordered-trial"
 		on:    "古いバージョンのレコードを読むとき、物理的な位置の順に各カラムを分ける"
 		cases: [{
@@ -321,7 +321,7 @@ rules: {
 		source: {section: "レコード", lines: [291, 292, 293, 294, 298, 299, 300, 301, 302]}
 	}
 	"read-dropped-column": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "レコードから読む"
 		when:  "消されたカラム"
@@ -337,14 +337,14 @@ rules: {
 		source: {section: "レコード", lines: [295]}
 	}
 	"version-info": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "足されたバージョン、消されたバージョン、既定値、物理的な位置は、カラムのエンジン固有の情報に持つ"
 		links:     [{to: "rules.physical-order"}]
 		source:    {section: "レコード", lines: [296]}
 	}
 	"added-version": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		shape:      "reaction"
 		on:         "ADD COLUMN"
 		then:       "足すカラムの足されたバージョンを、現在の行バージョン + 1 にする"
@@ -356,13 +356,13 @@ rules: {
 		source: {section: "レコード", lines: [297]}
 	}
 	"no-row-id": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "行 ID の欄を持たない"
 		source:    {section: "レコード", lines: [304]}
 	}
 	"no-null-bitmap": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		shape:      "invariant"
 		statement:  "NULL ビットマップは常に 0 バイト"
 		quantities: [{subject: "NULL ビットマップの大きさ", value: 0, unit: "バイト"}]
@@ -370,7 +370,7 @@ rules: {
 		source:     {section: "レコード", lines: [305]}
 	}
 	"no-off-page": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		shape:      "invariant"
 		statement:  "ページ外格納を持たず、長さの配列の外部格納フラグは常に 0 にする"
 		quantities: [{subject: "長さの配列の外部格納フラグ", value: 0}]
@@ -382,7 +382,7 @@ rules: {
 		source: {section: "レコード", lines: [306]}
 	}
 	"no-instant-add-flag": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "8.0.29 より前の INSTANT ADD の印は使わない"
 		links:     [{to: "layouts.record-header", part: "fields.情報ビット", as: "refines"}]
@@ -392,7 +392,7 @@ rules: {
 
 layouts: {
 	"clustered-record": {
-		of:   "btree.record"
+		of:   "btree.node.record"
 		name: "クラスタ化インデックスのレコード"
 		base: "レコードの起点"
 		fields: [
@@ -411,7 +411,7 @@ layouts: {
 		]
 	}
 	"secondary-record": {
-		of:   "btree.record"
+		of:   "btree.node.record"
 		name: "セカンダリインデックスのレコード"
 		base: "レコードの起点"
 		fields: [
@@ -428,7 +428,7 @@ layouts: {
 		]
 	}
 	"before-origin": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		name:      "レコードの起点の前に置くもの"
 		base:      "レコードの起点"
 		direction: "backward"
@@ -441,8 +441,8 @@ layouts: {
 		links: [
 			{to: "terms.record-origin"},
 			{to: "layouts.record-header"},
-			{to: "elements.btree.record", part: "attributes.レコードヘッダー"},
-			{to: "elements.btree.record", part: "attributes.可変部分"},
+			{to: "elements.btree.node.record", part: "attributes.レコードヘッダー"},
+			{to: "elements.btree.node.record", part: "attributes.可変部分"},
 		]
 		source: [
 			{section: "構成要素", lines: [57]},
@@ -450,7 +450,7 @@ layouts: {
 		]
 	}
 	"length-two-bytes": {
-		of:   "btree.record"
+		of:   "btree.node.record"
 		name: "長さの配列の 2 バイトの長さ"
 		base: "2 バイトの長さ"
 		fields: [
@@ -466,7 +466,7 @@ layouts: {
 		source: {section: "レコード", lines: [268, 269]}
 	}
 	"record-header": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		name:      "レコードヘッダーの 5 バイト"
 		base:      "レコードの起点"
 		direction: "backward"
@@ -504,17 +504,17 @@ layouts: {
 		]
 		links: [
 			{to: "layouts.before-origin", part: "fields.レコードヘッダー", as: "refines"},
-			{to: "elements.btree.record", part: "attributes.レコードヘッダー"},
+			{to: "elements.btree.node.record", part: "attributes.レコードヘッダー"},
 			{to: "terms.min-record"},
 			{to: "layouts.before-origin", part: "fields.行バージョン"},
 			{to: "terms.record-origin"},
 			{to: "terms.owner"},
 			{to: "elements.btree.node.pageDirectory.slot"},
 			{to: "rules.heap-number"},
-			{to: "elements.btree.record", part: "kinds.通常"},
-			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
-			{to: "elements.btree.record", part: "kinds.下端レコード"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.通常"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 			{to: "rules.next-offset"},
 		]
 		source: {section: "レコード", lines: [236, 237, 249, 253, 254, 255, 256, 257, 258, 259, 260]}

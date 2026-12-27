@@ -13,7 +13,7 @@ flows: {
 				actor: "削除の操作"
 				next:  "mark-secondary"
 				links: [
-					{to: "elements.btree.record"},
+					{to: "elements.btree.node.record"},
 					{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 					{to: "layouts.record-header", part: "fields.情報ビット"},
 				]
@@ -23,7 +23,7 @@ flows: {
 				text: "セカンダリインデックスのレコードにも削除マークを立てる"
 				next: "purge-select"
 				links: [
-					{to: "elements.btree.record"},
+					{to: "elements.btree.node.record"},
 					{to: "elements.btree.index", part: "kinds.セカンダリインデックス"},
 					{to: "layouts.record-header", part: "fields.情報ビット"},
 				]
@@ -34,7 +34,7 @@ flows: {
 				actor: "パージ"
 				next:  "leaf-only"
 				links: [
-					{to: "elements.btree.record"},
+					{to: "elements.btree.node.record"},
 					{to: "elements.purge"},
 					{to: "elements.undo"},
 				]
@@ -90,7 +90,7 @@ flows: {
 					{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)"},
 				]
 			}
-			"remove": {kind: "action", text: "レコードを消す", next: "is-empty", links: [{to: "elements.btree.record"}]}
+			"remove": {kind: "action", text: "レコードを消す", next: "is-empty", links: [{to: "elements.btree.node.record"}]}
 			"is-empty": {
 				kind:     "decision"
 				question: "ノードが空になったか"
@@ -136,7 +136,7 @@ flows: {
 				next: "shrink-root"
 				links: [
 					{to: "elements.btree.node"},
-					{to: "elements.btree.record"},
+					{to: "elements.btree.node.record"},
 				]
 			}
 			"shrink-root": {
@@ -163,14 +163,14 @@ flows: {
 
 rules: {
 	"delete-mark-clustered": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "削除マークを立てる"
 		when:  "クラスタ化インデックスのレコード"
 		then:  "トランザクション ID とロールバックポインタも書き換える"
 		links: [
 			{to: "flows.delete", part: "steps.mark-clustered", as: "refines"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "layouts.record-header", part: "fields.情報ビット"},
 			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 			{to: "layouts.clustered-record", part: "fields.トランザクション ID"},
@@ -179,7 +179,7 @@ rules: {
 		source: {section: "削除マークと物理削除", lines: [506]}
 	}
 	"purge-unchanged-only": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "ordered-trial"
 		on:    "パージが、クラスタ化インデックスのレコードを消すかを決める"
 		actor: "パージ"
@@ -190,7 +190,7 @@ rules: {
 		otherwise: "消さない"
 		links: [
 			{to: "flows.delete", part: "steps.purge-select", as: "refines"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "elements.purge"},
 			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 			{to: "layouts.record-header", part: "fields.情報ビット"},
@@ -198,12 +198,12 @@ rules: {
 		source: {section: "削除マークと物理削除", lines: [507]}
 	}
 	"update-primary-key": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "主キーのカラムを変える更新"
 		then:  ["古いレコードに削除マークを立てる", "新しいレコードを挿入する"]
 		links: [
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "layouts.clustered-record", part: "fields.主キーのカラム"},
 			{to: "layouts.record-header", part: "fields.情報ビット"},
 			{to: "flows.insert"},
@@ -211,7 +211,7 @@ rules: {
 		source: [{section: "更新", lines: [477]}, {section: "削除マークと物理削除", lines: [508]}]
 	}
 	"update-secondary-key": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "セカンダリインデックスの、キーのカラムが変わる更新"
 		then:  ["古いレコードに削除マークを立てる", "新しいレコードを挿入する"]
@@ -267,7 +267,7 @@ rules: {
 		links: [
 			{to: "flows.delete", part: "steps.merge-left", as: "refines"},
 			{to: "flows.delete", part: "steps.merge-right", as: "refines"},
-			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "relations.node-siblings"},
@@ -321,7 +321,7 @@ rules: {
 			{to: "relations.node-siblings"},
 			{to: "terms.underflow"},
 			{to: "rules.data-size"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "削除マークと物理削除", lines: [518, 519, 520]}
 	}
@@ -369,7 +369,7 @@ rules: {
 		links: [
 			{to: "rules.can-merge"},
 			{to: "relations.node-siblings"},
-			{to: "elements.btree.node", part: "attributes.空き領域"},
+			{to: "elements.btree.node.freeSpace"},
 			{to: "terms.reorganize"},
 		]
 		source: {section: "削除マークと物理削除", lines: [524]}
@@ -386,9 +386,9 @@ rules: {
 			{to: "flows.delete", part: "steps.merge-left", as: "refines"},
 			{to: "rules.merge-relink", as: "refines"},
 			{to: "relations.node-siblings"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
-			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 		]
 		source: {section: "削除マークと物理削除", lines: [525]}
 	}
@@ -405,9 +405,9 @@ rules: {
 			{to: "flows.delete", part: "steps.merge-right", as: "refines"},
 			{to: "rules.merge-relink", as: "refines"},
 			{to: "relations.node-siblings"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
-			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 		]
 		source: {section: "削除マークと物理削除", lines: [526, 527]}
 	}
@@ -417,7 +417,7 @@ rules: {
 		statement: "兄弟ノードからレコードを移して、ノードの使用量をそろえる操作は持たない"
 		links: [
 			{to: "relations.node-siblings"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "削除マークと物理削除", lines: [533]}
 	}

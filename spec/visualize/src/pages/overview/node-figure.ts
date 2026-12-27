@@ -1,7 +1,8 @@
 import { bandOf } from "../layouts/band";
-import { layoutModel } from "../layouts/layout-model";
+import { type Field, layoutModel } from "../layouts/layout-model";
 import { chainOf, type NodePage } from "../operate/node/node-page";
 import type { Box } from "../../map/view";
+import { opensOf } from "./bytes";
 import type { PartName } from "./parts";
 import type { Step } from "./place";
 import { isEnd, stepOf } from "./record-names";
@@ -31,14 +32,18 @@ const widths: Record<string, number> = {
   トレーラー: 96,
 };
 
-const steps: Record<string, Step> = {
-  ファイルヘッダー: { kind: "field", name: "ファイルヘッダー" },
-  ページヘッダー: { kind: "layout", name: "page-header" },
-  下端レコード: { kind: "field", name: "下端レコード" },
-  上端レコード: { kind: "field", name: "上端レコード" },
-  レコードの領域: { kind: "field", name: "レコードの領域" },
-  ページディレクトリ: { kind: "directory", name: "" },
-};
+/** What opens when the reader comes closer to the field, or undefined when the model tells no more about it. */
+function openingOf(field: Field): Step | undefined {
+  const { elements, relations } = layoutModel;
+  const id = field.element;
+  const layout = opensOf("page", field);
+  if (layout !== undefined || id === undefined) return layout;
+  if (Object.values(elements).some(({ parent }) => parent === id)) return { kind: "directory", name: "" };
+  const isTold = elements[id].attributes !== undefined || Object.values(relations).some(({ from }) => from === id);
+  return isTold ? { kind: "field", name: field.name } : undefined;
+}
+
+const steps = Object.fromEntries(layoutModel.layouts.page.fields.map((field) => [field.name, openingOf(field)]));
 
 const names = bandOf(layoutModel.layouts.page).cells.map(({ name }) => name as PartName);
 

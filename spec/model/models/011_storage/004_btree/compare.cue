@@ -2,7 +2,7 @@ package model
 
 rules: {
 	"key-compare": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "キーは先頭のカラムから順に比べ、最初に違ったカラムの結果をキーの結果にする"
 		exceptions: [{
@@ -16,7 +16,7 @@ rules: {
 		source: {section: "キーの比較", lines: [312, 313]}
 	}
 	"column-compare": {
-		of:     "btree.record"
+		of:     "btree.node.record"
 		shape:  "lookup"
 		name:   "型ごとのカラムの比べ方"
 		keys:   ["型"]
@@ -47,7 +47,7 @@ rules: {
 		source: {section: "キーの比較", lines: [314, 315, 316, 318, 319]}
 	}
 	"varbinary-compare": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "格納したバイト列を先頭から符号なしで比べる"
 		exceptions: [{
@@ -58,14 +58,14 @@ rules: {
 		source: {section: "キーの比較", lines: [316, 317]}
 	}
 	"min-record-is-smallest": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "そのレベルの左端の先頭レコード (最小レコードの印を持つノードポインタ) は、どのキーよりも小さいとする"
 		links: [
 			{to: "rules.key-compare", as: "refines"},
 			{to: "terms.min-record"},
 			{to: "layouts.record-header", part: "fields.情報ビット"},
-			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 		]
 		source: {section: "キーの比較", lines: [320]}
 	}
@@ -76,12 +76,12 @@ rules: {
 		links: [
 			{to: "rules.in-node-search", as: "refines"},
 			{to: "rules.key-compare"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "キーの比較", lines: [321]}
 	}
 	"collation-only": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "照合順序は utf8mb4_0900_ai_ci だけで、VARCHAR のキーの順序もこの照合順序で決まる"
 		links: [
@@ -91,7 +91,7 @@ rules: {
 		source: {section: "キーの比較", lines: [323]}
 	}
 	"collation-compare": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "utf8mb4_0900_ai_ci は、文字列を Unicode 照合アルゴリズム 9.0.0 の第 1 重みの並びに変え、並びを先頭から比べる"
 		sequence: [
@@ -107,7 +107,7 @@ rules: {
 		source:     {section: "キーの比較", lines: [324, 325, 326]}
 	}
 	"collation-first-difference": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "最初に違った重みの大小を結果にする"
 		exceptions: [{
@@ -118,7 +118,7 @@ rules: {
 		source: {section: "キーの比較", lines: [327]}
 	}
 	"collation-ignore-case-accent": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "第 2 重みと第 3 重みは比べず、大文字と小文字、アクセントの違いは比べない"
 		reasons:   [{kind: "because", text: "違いは第 2 重みと第 3 重みにある"}]
@@ -138,7 +138,7 @@ rules: {
 		source: {section: "キーの比較", lines: [328, 329, 330]}
 	}
 	"collation-no-pad": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "末尾の空白を詰めずに比べる (NO PAD)"
 		examples: [{

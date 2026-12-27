@@ -37,7 +37,8 @@ function textOf(field: Field): string | undefined {
   return texts.join("。") || undefined;
 }
 
-function opensOf(layout: string, field: Field): Step | undefined {
+/** The layout inside the field, or undefined when the model has none. */
+export function opensOf(layout: string, field: Field): Step | undefined {
   const inside = insideOf(layout, field.name).find(({ part }) => part === undefined);
   return inside && { kind: "layout", name: inside.child };
 }

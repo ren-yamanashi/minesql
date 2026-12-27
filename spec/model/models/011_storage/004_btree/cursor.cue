@@ -81,8 +81,8 @@ rules: {
 			{to: "flows.search", as: "refines"},
 			{to: "rules.in-node-search"},
 			{to: "rules.key-compare"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
-			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
 		source: {section: "カーソル", lines: [340, 344, 345, 346, 347, 348, 354, 355, 356, 357]}
@@ -95,12 +95,12 @@ rules: {
 		links: [
 			{to: "flows.insert", as: "refines"},
 			{to: "rules.search-mode", part: "rows.LE"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "カーソル", lines: [349]}
 	}
 	"insert-link": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "挿入で、カーソルのレコードの直後に新しいレコードを挿入する"
 		then: [
@@ -153,8 +153,8 @@ rules: {
 			{to: "rules.save-before-release", as: "refines"},
 			{to: "elements.btree.persistentCursor", part: "attributes.カーソル"},
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.レコードとの関係"},
-			{to: "elements.btree.record", part: "kinds.下端レコード"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 		]
 		source: {section: "永続カーソル", lines: [362, 363, 364, 365]}
 	}
@@ -202,7 +202,7 @@ rules: {
 			{to: "flows.delete", part: "steps.remove", from: "rows.レコードを消す", as: "refines"},
 			{to: "elements.tablespace"},
 			{to: "flows.insert", from: "rows.挿入", as: "refines"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "rules.merge-right", from: "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)", as: "refines"},
 			{to: "rules.insert-to-right-sibling-done", from: "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)", as: "refines"},
 			{to: "relations.node-siblings"},
@@ -219,7 +219,7 @@ rules: {
 			{to: "flows.scan-backward", as: "refines"},
 			{to: "flows.restore-position", part: "steps.search-again"},
 			{to: "relations.node-siblings"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "永続カーソル", lines: [380]}
 	}
@@ -253,7 +253,7 @@ rules: {
 			{to: "flows.restore-position", as: "refines"},
 			{to: "rules.save-position", part: "rows.下端レコードと上端レコード以外のレコード"},
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーの写し"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "永続カーソル", lines: [374]}
 	}

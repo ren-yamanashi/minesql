@@ -25,7 +25,7 @@ flows: {
 				links: [
 					{to: "relations.index-root"},
 					{to: "elements.btree.node"},
-					{to: "elements.btree.record"},
+					{to: "elements.btree.node.record"},
 				]
 			}
 			"read-10-pages": {
@@ -49,7 +49,7 @@ flows: {
 				next: "at-least-one"
 				links: [
 					{to: "elements.btree.node", part: "kinds.リーフノード"},
-					{to: "elements.btree.record"},
+					{to: "elements.btree.node.record"},
 				]
 			}
 			"double": {
@@ -110,7 +110,7 @@ flows: {
 			{to: "elements.btree.cursor"},
 			{to: "terms.position-in-page"},
 			{to: "rules.count-between"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 			{to: "rules.add-lower-end"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "rules.estimate-formula"},
@@ -159,8 +159,8 @@ rules: {
 		links: [
 			{to: "rules.range-end-mode"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
-			{to: "elements.btree.record", part: "kinds.下端レコード"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 		]
 		source: {section: "区間の行数の見積もり", lines: [546, 547]}
 	}
@@ -194,7 +194,7 @@ rules: {
 		links: [
 			{to: "flows.estimate-rows", part: "steps.count", as: "refines"},
 			{to: "relations.index-root"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "terms.position-in-page"},
 			{to: "flows.estimate-rows", part: "steps.add-ends", from: "cases.1", as: "refines"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
@@ -211,9 +211,9 @@ rules: {
 		links: [
 			{to: "flows.estimate-rows", part: "steps.add-ends", as: "refines"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "elements.btree.cursor"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 		]
 		source: {section: "区間の行数の見積もり", lines: [562, 563]}
 	}
@@ -237,11 +237,11 @@ rules: {
 		links: [
 			{to: "flows.estimate-rows", part: "steps.add-ends", as: "refines"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "elements.btree.cursor"},
 			{to: "rules.search-mode", part: "rows.LE"},
 			{to: "rules.search-mode", part: "rows.L"},
-			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
 		]
 		source: {section: "区間の行数の見積もり", lines: [562, 564]}
 	}
@@ -255,7 +255,7 @@ rules: {
 		links: [
 			{to: "flows.estimate-rows", part: "steps.add-ends", as: "refines"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "elements.btree.cursor"},
 			{to: "rules.add-lower-end", as: "refines"},
 			{to: "rules.add-upper-end", as: "refines"},
@@ -288,7 +288,7 @@ rules: {
 		links: [
 			{to: "flows.estimate-rows", part: "steps.switch-to-estimate", as: "refines"},
 			{to: "rules.count-between"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "区間の行数の見積もり", lines: [558, 559, 560, 561]}
 	}

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
-import { classModel, graphOf } from "./graph";
-import { place, type PlacedBox, wrap } from "./layout";
+import { classModel, isFrameLike } from "./graph";
+import { type Placed, type PlacedBox, wrap } from "./layout";
+import { sheetsOf } from "./sheets";
 
-const placed = await place(graphOf(classModel));
-const boxOf = (id: string): PlacedBox => {
+const levels = (await sheetsOf(classModel)).map(({ id, placed }): [string, Placed] => [id ?? "the whole", placed]);
+const boxIn = (placed: Placed, id: string | undefined): PlacedBox => {
   const found = placed.boxes.find(({ box }) => box.id === id);
   if (found === undefined) throw new Error(`no box: ${id}`);
   return found;
@@ -16,13 +17,13 @@ const isIn = (inner: PlacedBox, outer: PlacedBox): boolean =>
 const isApart = (a: PlacedBox, b: PlacedBox): boolean =>
   a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
 
-describe("place", () => {
+describe.each(levels)("place: %s", (_, placed) => {
   it("puts the boxes of a frame in it, and no box on another", () => {
     // GIVEN
-    const boxes = placed.boxes.filter(({ box }) => box.look !== "frame");
+    const boxes = placed.boxes.filter(({ box }) => !isFrameLike(box));
 
     // WHEN
-    const outside = boxes.filter(({ box, ...rect }) => box.frame && !isIn({ box, ...rect }, boxOf(box.frame)));
+    const outside = placed.boxes.filter((one) => one.box.frame && !isIn(one, boxIn(placed, one.box.frame)));
     const overlaps = boxes.flatMap((a, at) => boxes.slice(at + 1).filter((b) => !isApart(a, b)));
 
     // THEN
@@ -45,8 +46,8 @@ describe("place", () => {
     const loose = placed.lines.filter(
       ({ line, points }) =>
         points.length < 2 ||
-        !isOnEdge(boxOf(line.from), points[0]) ||
-        !isOnEdge(boxOf(line.to), points[points.length - 1]),
+        !isOnEdge(boxIn(placed, line.from), points[0]) ||
+        !isOnEdge(boxIn(placed, line.to), points[points.length - 1]),
     );
 
     // THEN
@@ -61,7 +62,7 @@ describe("place", () => {
     const upsideDown = lines.filter(({ kind, from, to }) => {
       if (kind !== "composes" && kind !== "inherits") return false;
       const [above, below] = kind === "composes" ? [from, to] : [to, from];
-      return boxOf(above).y >= boxOf(below).y;
+      return boxIn(placed, above).y >= boxIn(placed, below).y;
     });
 
     // THEN

@@ -16,7 +16,7 @@ rules: {
 		links: [
 			{to: "elements.btree.index", part: "kinds.セカンダリインデックス"},
 			{to: "elements.btree.index", part: "attributes.キーのカラムの並び"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "layouts.secondary-record"},
 		]
 		source: {section: "インデックス", lines: [94]}
@@ -39,7 +39,7 @@ rules: {
 		links: [
 			{to: "relations.index-root"},
 			{to: "elements.btree.node"},
-			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 		]
 		source: {section: "インデックス", lines: [96]}
 	}
@@ -57,7 +57,7 @@ rules: {
 			{to: "elements.btree.index", part: "attributes.レコードの位置を一意に決めるキーのカラム数"},
 			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 			{to: "elements.btree.index", part: "kinds.セカンダリインデックス"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "構成要素", lines: [37]}
 	}
@@ -181,7 +181,7 @@ rationales: {
 		source:     {section: "MySQL の設計の要点", lines: [605]}
 	}
 	"delete-mark-and-purge": {
-		of:      "btree.record"
+		of:      "btree.node.record"
 		claim:   "削除をその場の物理削除にせず、削除マークとパージに分ける"
 		because: ["古い版を読むトランザクションがいる間はレコードを残し、見えなくなってからパージが消す"]
 		links: [
@@ -204,7 +204,7 @@ rationales: {
 		source: {section: "MySQL の設計の要点", lines: [608]}
 	}
 	"record-within-half": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		claim:      "分割後のどちらかのノードに必ず入り、分割が常に成功する"
 		because:    ["1 レコードをノード容量の半分以下に収める"]
 		quantities: [{part: "because.1", subject: "1 レコードの大きさ", op: "<=", value: "ノード容量の半分"}]
@@ -216,7 +216,7 @@ rationales: {
 		source: {section: "MySQL の設計の要点", lines: [609]}
 	}
 	"primary-key-required": {
-		of:      "btree.record"
+		of:      "btree.node.record"
 		claim:   "クラスタ化インデックスのレコードに行 ID の欄がなく、位置を一意に決めるキーは常に主キー"
 		because: ["主キーを必須にした"]
 		links: [
@@ -228,7 +228,7 @@ rationales: {
 		source: {section: "MineSQL の設計の要点", lines: [613]}
 	}
 	"no-off-page": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		claim:      "レコードは常に 1 ノードに収まり、undo とパージがページ外の領域を読まずに済む"
 		because:    ["ページ外格納を持たない"]
 		quantities: [{part: "claim", subject: "レコードが収まるノードの数", value: 1}]

@@ -64,7 +64,7 @@ describe("scopeOf", () => {
     const scope = scopeIn(query);
 
     // THEN
-    expect(scope.element).toBe("btree.record");
+    expect(scope.element).toBe("btree.node.record");
     expect(scope.form).toBeUndefined();
     expect(scope.trail).toEqual(["key-compare"]);
   });
@@ -129,7 +129,7 @@ describe("scopeOf", () => {
 describe("groupsOf", () => {
   it("groups by form when an element is chosen", () => {
     // GIVEN
-    const scope = scopeIn("element=btree.record");
+    const scope = scopeIn("element=btree.node.record");
 
     // WHEN
     const groups = groupsOf(scope);

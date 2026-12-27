@@ -22,7 +22,7 @@ responsibilities: {
 		text: "キーに合うレコードの位置をルートノードからリーフノードまで降りて探し、カーソルで返す"
 		links: [
 			{to: "flows.search"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "relations.index-root"},
 			{to: "elements.btree.node"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
@@ -41,7 +41,7 @@ responsibilities: {
 			{to: "flows.scan-backward"},
 			{to: "flows.move-to-next-leaf"},
 			{to: "elements.btree.cursor"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "relations.node-siblings"},
 		]
@@ -55,8 +55,8 @@ responsibilities: {
 		cases: [{when: "満杯", then: "分割して親ブランチノードに境界キーを足す"}]
 		links: [
 			{to: "flows.insert"},
-			{to: "elements.btree.record"},
-			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+			{to: "elements.btree.node.record"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 		]
@@ -70,7 +70,7 @@ responsibilities: {
 		text: "レコードをその場で書き換えるか、消して挿入し直す"
 		links: [
 			{to: "flows.update"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "担うこと", lines: [16]}
 	}
@@ -88,7 +88,7 @@ responsibilities: {
 		quantities: [{part: "cases.4", subject: "そのレベルに残るノードの数", value: 1}]
 		links: [
 			{to: "flows.delete"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "layouts.record-header", part: "fields.情報ビット"},
 			{to: "elements.purge"},
 			{to: "elements.btree.node"},
@@ -105,7 +105,7 @@ responsibilities: {
 		name: "定義の変更への対応"
 		text: "レコードにバージョンを持ち、古いバージョンのレコードを現在の定義で読む"
 		links: [
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "layouts.before-origin", part: "fields.行バージョン"},
 			{to: "rules.row-version-write"},
 			{to: "rules.read-old-version"},
@@ -144,7 +144,7 @@ responsibilities: {
 			{to: "flows.estimate-rows"},
 			{to: "relations.index-root"},
 			{to: "elements.btree.node"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "担うこと", lines: [22]}
 	}
@@ -172,7 +172,7 @@ responsibilities: {
 		quantities: [{subject: "レコードを収めるノードの数", value: 1}]
 		refs:       [{kind: "sdr", target: "SDR-0033"}]
 		links: [
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node"},
 		]
 		source: {section: "担わないこと", lines: [28]}
@@ -208,7 +208,7 @@ terms: {
 		of:         "btree.node.pageDirectory.slot"
 		name:       "所有者"
 		definition: "スロットが所有するレコードのうち最後のレコード"
-		links:      [{to: "elements.btree.record"}]
+		links:      [{to: "elements.btree.node.record"}]
 		source:     {section: "ノード", lines: [109]}
 	}
 	"reorganize": {
@@ -218,22 +218,22 @@ terms: {
 		source:     {section: "ノード", lines: [160]}
 	}
 	"record-origin": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		name:       "レコードの起点"
 		definition: "レコードヘッダーの直後 (最初のカラムの先頭)"
 		links: [
-			{to: "elements.btree.record", part: "attributes.レコードヘッダー"},
+			{to: "elements.btree.node.record", part: "attributes.レコードヘッダー"},
 			{to: "layouts.record-header"},
 		]
 		source: {section: "レコード", lines: [245]}
 	}
 	"min-record": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		name:       "最小レコード"
 		definition: "そのレベルの左端の先頭レコード"
 		links: [
 			{to: "layouts.record-header", part: "fields.情報ビット"},
-			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 		]
 		source: [{section: "レコード", lines: [237, 258]}, {section: "キーの比較", lines: [320]}]
 	}
@@ -272,7 +272,7 @@ terms: {
 		name:       "右方向"
 		definition: "新しいレコードが最後の挿入の直後"
 		links: [
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 		]
 		source: {section: "挿入と分割", lines: [433]}
@@ -282,19 +282,19 @@ terms: {
 		name:       "左方向"
 		definition: "新しいレコードが最後の挿入の直前"
 		links: [
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 		]
 		source: {section: "挿入と分割", lines: [436]}
 	}
 	"optimistic-update": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		name:       "楽観的な更新"
 		definition: "古いレコードを消し、同じ位置に新しいレコードを挿入すること"
 		source:     {section: "更新", lines: [468]}
 	}
 	"pessimistic-update": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		name:       "悲観的な更新"
 		definition: "古いレコードを消し、新しいレコードを挿入すること"
 		source:     {section: "更新", lines: [470]}
@@ -318,8 +318,8 @@ terms: {
 			{subject: "先頭のレコードの番号", value: 1},
 		]
 		links: [
-			{to: "elements.btree.record"},
-			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
 		]
 		source: {section: "区間の行数の見積もり", lines: [551]}
 	}

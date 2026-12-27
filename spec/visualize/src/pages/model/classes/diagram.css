@@ -37,6 +37,30 @@
   margin-left: auto;
 }
 
+.classes-path {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+
+.classes-path ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.classes-path li {
+  display: flex;
+  align-items: center;
+}
+
+.classes-path li + li::before {
+  padding: 0 8px;
+  color: var(--text-muted);
+  content: "›";
+}
+
 .classes header button {
   padding: 4px 12px;
   border: 1px solid var(--line);
@@ -89,6 +113,37 @@
   fill: none;
   stroke: var(--line);
   stroke-width: 2;
+}
+
+.classes-box.is-group rect {
+  fill: var(--surface-muted);
+  stroke: none;
+}
+
+.classes-paper {
+  fill: var(--surface);
+}
+
+.classes-box .classes-detail,
+.classes-box .classes-open {
+  fill: var(--accent);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.classes-box .classes-inside {
+  fill: var(--text-muted);
+}
+
+.classes-sheet {
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* Not the paper, through which the levels further out would show */
+.classes-sheet.is-around > g {
+  opacity: 0.2;
 }
 
 .classes-box.is-outside rect {
