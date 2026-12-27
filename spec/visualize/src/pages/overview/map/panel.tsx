@@ -9,7 +9,7 @@ import { type PartName, partTexts, rulesHref } from "../parts";
 import { pathOf, type Step } from "../place";
 import { kindOf, sampleTree } from "../sample";
 import { hasBytes, PANEL, shareOf, type Shown } from "./panels";
-import type { Size, View } from "./view";
+import type { Size, View } from "../../../map/view";
 
 export function titleOf(node: TreeNode, steps: readonly Step[]): string {
   const last = steps.at(-1);

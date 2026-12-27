@@ -31,8 +31,13 @@
   gap: 6px;
 }
 
-.classes header button {
+.classes-buttons {
+  display: flex;
+  gap: 6px;
   margin-left: auto;
+}
+
+.classes header button {
   padding: 4px 12px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -43,27 +48,31 @@
   cursor: pointer;
 }
 
-.classes-scroll {
+.classes-window {
   flex: 1;
   min-height: 0;
-  overflow: auto;
+  /* Unlike hidden, clip keeps the focus on a link outside the window from scrolling the picture */
+  overflow: clip;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
 
-.classes-scroll > svg {
+.classes-window:active {
+  cursor: grabbing;
+}
+
+.classes-window > svg {
   display: block;
-  margin: 0 auto;
-}
-
-.classes-scroll > .is-whole {
   width: 100%;
   height: 100%;
 }
 
-.classes-scroll g {
+.classes-window g {
   transition: opacity 0.15s;
 }
 
-.classes-scroll .is-far {
+.classes-window .is-far {
   opacity: 0.18;
 }
 
@@ -137,7 +146,7 @@
   dominant-baseline: central;
 }
 
-.classes-scroll a:hover .classes-line text {
+.classes-window a:hover .classes-line text {
   fill: var(--accent);
 }
 

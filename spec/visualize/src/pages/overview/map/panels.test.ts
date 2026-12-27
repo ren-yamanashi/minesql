@@ -4,7 +4,7 @@ import { pathOf, type Step } from "../place";
 import { sampleTree } from "../sample";
 import { fitPanel, isTreeShown, limitsOf, panelAt, panelInMiddle, shownPanels } from "./panels";
 import { world } from "./scene";
-import { fit } from "./view";
+import { fit } from "../../../map/view";
 
 const leaf = findNode(sampleTree, "page7");
 const port = { width: 1400, height: 776 };

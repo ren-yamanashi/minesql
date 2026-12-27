@@ -1,6 +1,6 @@
 import { canFold, foldRows, rowBits, scaledSpans } from "../layouts/geometry";
 import type { ByteCell, Bytes } from "./bytes";
-import type { Box } from "./map/view";
+import type { Box } from "../../map/view";
 import type { Opening } from "./node-figure";
 
 const WIDTH = 1120;

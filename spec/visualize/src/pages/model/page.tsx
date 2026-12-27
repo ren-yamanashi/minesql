@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Activity, useEffect, useRef, useState } from "react";
 import { href, useRoute } from "../../route/route";
 import { ClassDiagram } from "./classes/diagram";
 import { type Entry, entryOf, groupsOf } from "./entries";
@@ -74,7 +74,11 @@ export default function ModelPage() {
   return (
     <div className="model-page">
       <EntryList current={entry} />
-      {entry === undefined ? <ClassDiagram /> : <EntryMap entry={entry} />}
+      {/* Coming back from an item finds the diagram where the reader left it */}
+      <Activity mode={entry === undefined ? "visible" : "hidden"}>
+        <ClassDiagram />
+      </Activity>
+      {entry !== undefined && <EntryMap entry={entry} />}
     </div>
   );
 }

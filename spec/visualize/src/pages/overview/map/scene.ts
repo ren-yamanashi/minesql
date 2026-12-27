@@ -2,7 +2,7 @@ import { NODE_HEIGHT, type Point } from "../../operate/layout";
 import { frameOf, placeTree } from "../../operate/place";
 import type { TreeNode } from "../../operate/tree";
 import { sampleTree } from "../sample";
-import type { Box } from "./view";
+import type { Box } from "../../../map/view";
 
 /** Room on the left for the names of the levels. The tree stands in the middle, so the right gets as much. */
 const NAMES = 90;
