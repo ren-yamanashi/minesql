@@ -2,15 +2,11 @@ import { describe, expect, it } from "vite-plus/test";
 import { btreeModel } from "../model/model";
 import { itemHref, splitTarget } from "./item-href";
 
-const linked = ["elements", "relations", "rules", "layouts", "terms"] as const;
+const linked = ["elements", "rules", "layouts", "terms"] as const;
 
-const outside = Object.entries(btreeModel.elements).flatMap(([id, { boundary }]) => (boundary ? [id] : []));
-const outsideItems = [
-  ...outside.map((id) => `elements.${id}`),
-  ...Object.entries(btreeModel.relations).flatMap(([id, { from }]) =>
-    outside.includes(from) ? [`relations.${id}`] : [],
-  ),
-];
+const outsideItems = Object.entries(btreeModel.elements).flatMap(([id, { boundary }]) =>
+  boundary ? [`elements.${id}`] : [],
+);
 const isOutside = (to: string): boolean => outsideItems.includes(to);
 
 describe("splitTarget", () => {
@@ -59,9 +55,9 @@ describe("itemHref", () => {
 
   it.each([
     ["btree.node", "#/rules?element=btree.node"],
-    ["btree.persistentCursor.savedPosition", "#/structure?view=inside&element=btree.persistentCursor.savedPosition"],
-  ])("構成要素 %s は、規則があれば規則のページ、無ければその構成要素がある図を指す", (id, expected) => {
-    // GIVEN: an element with rules, and an element without rules drawn inside the frame of its parent
+    ["btree.persistentCursor.savedPosition", "#/rules?element=btree.persistentCursor"],
+  ])("構成要素 %s は、自分の規則、無ければそれを持つ構成要素の規則を指す", (id, expected) => {
+    // GIVEN: an element with rules, and an element without rules inside one with rules
 
     // WHEN
     const url = itemHref(`elements.${id}`);
@@ -70,21 +66,8 @@ describe("itemHref", () => {
     expect(url).toBe(expected);
   });
 
-  it.each([
-    ["node-records", "#/structure?view=inside&element=btree.node"],
-    ["page-header-slots", "#/structure?view=node&element=btree.node.pageHeader"],
-  ])("関係 %s は、その線がある図を、端の構成要素を選んだ状態で指す", (id, expected) => {
-    // GIVEN: relations inside the module, and inside a node
-
-    // WHEN
-    const url = itemHref(`relations.${id}`);
-
-    // THEN
-    expect(url).toBe(expected);
-  });
-
   it("リンクできる種類の項目には、B+Tree の外のものを除いて URL がある", () => {
-    // GIVEN: every item of the collections that a page shows, without the elements outside and the relations from them
+    // GIVEN: every item of the collections that a page shows, without the elements outside
     const names = linked
       .flatMap((kind) => Object.keys(btreeModel[kind]).map((id) => `${kind}.${id}`))
       .filter((to) => !isOutside(to));
@@ -96,7 +79,7 @@ describe("itemHref", () => {
     expect(missing).toEqual([]);
   });
 
-  it("責務、流れ、B+Tree の外のものへの名指しを除く、モデルの全ての名指しに URL がある", () => {
+  it("責務、流れ、関係、B+Tree の外のものへの名指しを除く、モデルの全ての名指しに URL がある", () => {
     // GIVEN: every link of the model, with the part it names
     const links: { to: string; part?: string }[] = [];
     const collect = (value: unknown): void => {
@@ -111,7 +94,7 @@ describe("itemHref", () => {
     // WHEN
     const missing = links.filter(
       ({ to, part }) =>
-        !["responsibilities", "flows"].includes(splitTarget(to).kind) &&
+        !["responsibilities", "flows", "relations"].includes(splitTarget(to).kind) &&
         !isOutside(to) &&
         itemHref(to, part) === undefined,
     );
@@ -129,7 +112,7 @@ describe("itemHref", () => {
       "excluded.mysql-only",
       "rationales.two-modes",
       "elements.purge",
-      "relations.purge-cursor",
+      "relations.node-records",
       "flows.insert",
       "rules.no-such",
       "no-such",

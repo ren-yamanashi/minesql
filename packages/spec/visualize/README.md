@@ -4,14 +4,13 @@
 
 It reads the model of the B+Tree. Each page answers one question about the module, which the page shows below its title.
 
-| Page        | What it draws                                                                 |
-| ----------- | ----------------------------------------------------------------------------- |
-| `operate`   | a tree the reader operates, and the steps each operation takes through it     |
-| `overview`  | the named parts of a tree, then of one of its nodes, then the bytes of a part |
-| `structure` | the elements and the relations between them, drawn with LikeC4                |
-| `rules`     | the rules of an element, each drawn by its shape                              |
-| `layouts`   | the fields of a byte layout in their order and length                         |
-| `terms`     | the terms and the items that use them                                         |
+| Page       | What it draws                                                                 |
+| ---------- | ----------------------------------------------------------------------------- |
+| `overview` | the named parts of a tree, then of one of its nodes, then the bytes of a part |
+| `operate`  | a tree the reader operates, and the steps each operation takes through it     |
+| `rules`    | the rules of an element, each drawn by its shape                              |
+| `layouts`  | the fields of a byte layout in their order and length                         |
+| `terms`    | the terms and the items that use them                                         |
 
 ## Run
 
@@ -28,7 +27,7 @@ A directory `src/pages/<name>/` with `meta.ts` (the title, the question and the 
 
 - A page reads the model through `src/model/` and does not branch on the id of an item
 - `operate` is the exception: the model holds its rules as sentences, so `src/pages/operate/simulate/` (the tree) and `src/pages/operate/node/` (inside one node) carry them out by hand, and tests check that the steps follow the flows of the model
-- What the model does not hold and a page needs to draw (e.g. the kind of each relation) goes in a data file of the page, apart from the code, with a test that it covers every item of the model
+- What the model does not hold and a page needs to draw goes in a data file of the page, apart from the code, with a test that it covers every item of the model
 - A choice of appearance that is not settled stays as variants the reader switches (`src/variant/`), held in the URL
 
 ## Links

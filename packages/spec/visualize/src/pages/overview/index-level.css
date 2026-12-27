@@ -38,24 +38,3 @@
 .overview-index .overview-index-number {
   font-weight: 700;
 }
-
-.overview-latch.is-s {
-  --latch: #14776a;
-}
-
-.overview-latch.is-sx {
-  --latch: #7a3fc4;
-}
-
-.overview-latch.is-x {
-  --latch: #b3261e;
-}
-
-.overview-latch rect {
-  fill: var(--latch);
-}
-
-.overview-index .overview-latch text {
-  fill: var(--surface);
-  font-weight: 700;
-}

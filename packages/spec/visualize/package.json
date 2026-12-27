@@ -3,11 +3,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@likec4/core": "1.62.0",
-    "@likec4/diagram": "1.62.0",
-    "@likec4/layouts": "1.62.0",
-    "@xyflow/react": "12.12.1",
-    "events": "3.3.0",
     "react": "catalog:react",
     "react-dom": "catalog:react"
   },
