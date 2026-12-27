@@ -1,0 +1,209 @@
+.model-page {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  height: calc(100vh - 44px);
+}
+
+.model-page h2,
+.model-page h3,
+.model-page h4,
+.model-page p,
+.model-page ul,
+.model-page ol,
+.model-page dl,
+.model-page dd {
+  margin: 0;
+  padding: 0;
+}
+
+.model-page ul {
+  list-style: none;
+}
+
+.model-page h3 {
+  font-size: 13px;
+}
+
+.model-page h3 span,
+.model-page summary span {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.model-entries {
+  padding: 12px;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+}
+
+.model-entries input {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.model-entries summary {
+  padding: 4px 0;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.model-page li > a {
+  display: block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.model-page li > a:hover {
+  background: var(--surface-muted);
+}
+
+.model-page li > a[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.model-page a code {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.model-name {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+[aria-current] > .model-name {
+  color: inherit;
+}
+
+.model-map {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(360px, 2fr) minmax(200px, 1fr);
+  min-height: 0;
+}
+
+.model-side,
+.model-item {
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.model-item {
+  margin: 12px 0;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+}
+
+.model-item h2 {
+  margin-bottom: 12px;
+  font-size: 17px;
+}
+
+.model-side ul {
+  margin-top: 8px;
+}
+
+/* A rail along the item, with a branch to every neighbor */
+.model-side li {
+  position: relative;
+  padding: 6px 0;
+}
+
+.model-side li::before {
+  position: absolute;
+  top: 18px;
+  width: 14px;
+  border-top: 1px solid var(--inside);
+  content: "";
+}
+
+.is-in ul {
+  padding-right: 18px;
+  border-right: 1px solid var(--inside);
+}
+
+.is-in li::before {
+  right: -18px;
+}
+
+.is-out ul {
+  padding-left: 18px;
+  border-left: 1px solid var(--inside);
+}
+
+.is-out li::before {
+  left: -18px;
+}
+
+.model-kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  padding: 0 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.model-kind b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.model-fields > div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 8px;
+  padding: 3px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Nested fields go below the name, so that a deep value keeps its width */
+.model-fields > .is-nested {
+  display: block;
+}
+
+.model-fields > .is-nested > dd {
+  padding-left: 14px;
+  border-left: 3px solid var(--surface-muted);
+}
+
+.model-fields dt {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.model-page .model-list {
+  padding-left: 24px;
+}
+
+.model-source {
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--surface-muted);
+}
+
+.model-source h4 {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.model-page .model-source ol {
+  padding-left: 36px;
+}
+
+.model-source li::marker {
+  color: var(--text-muted);
+  font-size: 12px;
+}

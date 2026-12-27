@@ -12,6 +12,7 @@ It reads the model of the B+Tree. Each page answers one question about the modul
 | `questions` | what a reader wants to know, each answered with a picture, and a search of the rules |
 | `layouts`   | the bytes of a page, opened field by field, with the lowest band as a table          |
 | `terms`     | the terms and the items that use them                                                |
+| `model`     | any item of the model as it is written, between the items it names and is named by   |
 
 ## Run
 
