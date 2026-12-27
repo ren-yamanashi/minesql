@@ -68,7 +68,7 @@ function sortByAddress(fields: Field[], starts: Map<Field, number>, direction: D
   return fields;
 }
 
-export function bandOf(layout: Layout): Band {
+export function bandOf(layout: Pick<Layout, "base" | "direction" | "fields">): Band {
   const direction = layout.direction ?? "forward";
   const ordered = layout.fields.every((field) => orderOf(field) !== undefined);
   const starts = ordered ? startsByOrder(layout.fields, direction) : new Map<Field, number>();

@@ -1,6 +1,7 @@
 import { href, type Params } from "../../route/route";
 import { bandOf, byteRange, type Cell, onBytes, partsOf } from "./band";
-import { type Field, layoutModel } from "./layout-model";
+import { commonLayouts } from "./common-layouts";
+import { type Field, type Layout, layoutModel } from "./layout-model";
 import { acrossBase, holdingsOf } from "./nesting";
 import { startOfPosition } from "./position";
 import { insideOf, nameOf, nestings } from "./view";
@@ -48,6 +49,9 @@ const rootFields = layoutModel.layouts[root].fields;
 const fieldWithParts = (name: string | undefined): Field | undefined =>
   rootFields.find((field) => field.name === name && field.parts !== undefined);
 
+const layoutOf = (id: string): Pick<Layout, "name" | "base" | "direction" | "fields"> =>
+  commonLayouts[id] ?? layoutModel.layouts[id];
+
 const linkTo = ({ layout, within, field }: Place): string =>
   href("layouts", { layout: layout === root ? undefined : layout, within, field } satisfies Params);
 
@@ -73,11 +77,11 @@ function partsFrom(field: Field): Cell[] {
 type Band = Omit<Level, "cells"> & { cells: { cell: Cell; host: string; field?: Field; part?: string }[] };
 
 const cellsOf = (id: string): Band["cells"] => {
-  const { fields } = layoutModel.layouts[id];
-  return bandOf(layoutModel.layouts[id]).cells.map((cell) => ({
+  const layout = layoutOf(id);
+  return bandOf(layout).cells.map((cell) => ({
     cell,
     host: id,
-    field: fields.find(({ name }) => name === cell.name),
+    field: layout.fields.find(({ name }) => name === cell.name),
   }));
 };
 
@@ -87,10 +91,10 @@ function bandAt(id: string): Band {
     const cells = partsFrom(parts).map((cell) => ({ cell, host: root, part: cell.name }));
     return { id, title: id, base: layoutModel.layouts[root].base, cells, choices: [], inAddressOrder: true };
   }
-  const { base } = layoutModel.layouts[id];
+  const { name, base } = layoutOf(id);
   if (!recordKinds.includes(id)) {
-    const { inAddressOrder } = bandOf(layoutModel.layouts[id]);
-    return { id, title: nameOf(id), base, cells: cellsOf(id), choices: [], inAddressOrder };
+    const { inAddressOrder } = bandOf(layoutOf(id));
+    return { id, title: name, base, cells: cellsOf(id), choices: [], inAddressOrder };
   }
   const before = cellsOf(beforeOrigin);
   return {
@@ -112,7 +116,9 @@ function bandAt(id: string): Band {
 function trailOf({ layout, within }: Place): string[] {
   if (layout === undefined || layout === root) return [root];
   if (layout === beforeOrigin) return [root, recordKinds[0]];
-  if (recordKinds.includes(layout) || fieldWithParts(layout) !== undefined) return [root, layout];
+  if (recordKinds.includes(layout) || Object.hasOwn(commonLayouts, layout) || fieldWithParts(layout) !== undefined) {
+    return [root, layout];
+  }
   if (!nested.includes(layout)) return [root];
   if (nestings.some(({ host, child, part }) => host === root && child === layout && part === undefined)) {
     return [root, layout];
@@ -125,7 +131,7 @@ function trailOf({ layout, within }: Place): string[] {
 function insideOfCell(band: string, { cell, host, part }: Band["cells"][number]): string | undefined {
   if (host === root && part === undefined) {
     if (cell.name === RECORD_FIELD) return recordKinds[0];
-    if (fieldWithParts(cell.name) !== undefined) return cell.name;
+    if (Object.hasOwn(commonLayouts, cell.name) || fieldWithParts(cell.name) !== undefined) return cell.name;
   }
   return insideOf(host, part === undefined ? cell.name : band).find((nesting) => nesting.part === part)?.child;
 }
