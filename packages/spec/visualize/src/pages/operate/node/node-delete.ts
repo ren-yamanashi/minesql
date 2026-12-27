@@ -2,7 +2,7 @@ import { visits } from "../simulate/trace";
 import { chainOf, emptyPage, inSentence, nameText, nextOf, slotOf, startSlotOf, withLink, withSlot } from "./node-page";
 import type { NodeTrace } from "./node-trace";
 
-const FEWEST_OWNED = 4;
+export const FEWEST_OWNED = 4;
 
 function findRecord(trace: NodeTrace, key: number): void {
   const slot = startSlotOf(trace.page, key);

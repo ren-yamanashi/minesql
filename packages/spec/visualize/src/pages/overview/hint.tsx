@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
-import { type PartName, partTexts } from "./parts";
+import { type PartName, partTexts, rulesHref } from "./parts";
 import "./hint.css";
 
 const WIDTH = 320;
@@ -9,7 +9,7 @@ const MARGIN = 8;
 const HEIGHT = 130;
 
 /** The handlers of what the text explains, and the text while the pointer or the focus is on it. */
-function useHint(text: string) {
+function useHint(text: string, more?: string) {
   const [at, setAt] = useState<{ left: number; top?: number; bottom?: number }>();
   const show = ({ currentTarget }: { currentTarget: Element }) => {
     const { left, top, bottom } = currentTarget.getBoundingClientRect();
@@ -28,20 +28,35 @@ function useHint(text: string) {
       createPortal(
         <div className="overview-hint-text" style={{ ...at, maxWidth: WIDTH }}>
           {text}
+          {more !== undefined && <small>{more}</small>}
         </div>,
         document.body,
       ),
   };
 }
 
+type HintProps = {
+  name: string;
+  text: string;
+  /** The page of the rules, which a click on the mark opens. */
+  rules?: string;
+};
+
 /** A question mark that shows what the named thing is. */
-export function Hint({ name, text }: { name: string; text: string }) {
-  const { handlers, bubble } = useHint(text);
+export function Hint({ name, text, rules }: HintProps) {
+  const { handlers, bubble } = useHint(text, rules && "クリックすると規則を見る");
+  const mark = { className: "overview-hint", "aria-label": `${name}: ${text}`, ...handlers };
   return (
     <>
-      <button type="button" className="overview-hint" aria-label={`${name}: ${text}`} {...handlers}>
-        ?
-      </button>
+      {rules === undefined ? (
+        <button type="button" {...mark}>
+          ?
+        </button>
+      ) : (
+        <a href={rules} {...mark}>
+          ?
+        </a>
+      )}
       {bubble}
     </>
   );
@@ -84,7 +99,7 @@ export function PartLabel({ x, y, part, isMark = false, isCentered = false }: La
     >
       <div className={isCentered ? "is-centered" : undefined}>
         {!isMark && part}
-        <Hint name={part} text={partTexts[part]} />
+        <Hint name={part} text={partTexts[part]} rules={rulesHref(part)} />
       </div>
     </foreignObject>
   );

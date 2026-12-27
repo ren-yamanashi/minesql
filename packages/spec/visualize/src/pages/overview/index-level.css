@@ -1,0 +1,61 @@
+.overview-index {
+  /* The index stands around the tree, outside the box of the picture */
+  overflow: visible;
+}
+
+.overview-index text {
+  fill: var(--text);
+  font-size: 14px;
+}
+
+.overview-index marker path {
+  fill: var(--outside);
+  stroke: none;
+}
+
+.overview-index-frame,
+.overview-segment {
+  fill: none;
+  stroke: var(--outside);
+}
+
+.overview-segment {
+  fill: color-mix(in srgb, var(--accent) 4%, transparent);
+  stroke-dasharray: 6 4;
+}
+
+.overview-index-value,
+.overview-column rect {
+  fill: var(--surface);
+  stroke: var(--outside);
+}
+
+.overview-column.is-key rect {
+  fill: #dfebfa;
+  stroke: var(--accent);
+}
+
+.overview-index .overview-index-number {
+  font-weight: 700;
+}
+
+.overview-latch.is-s {
+  --latch: #14776a;
+}
+
+.overview-latch.is-sx {
+  --latch: #7a3fc4;
+}
+
+.overview-latch.is-x {
+  --latch: #b3261e;
+}
+
+.overview-latch rect {
+  fill: var(--latch);
+}
+
+.overview-index .overview-latch text {
+  fill: var(--surface);
+  font-weight: 700;
+}

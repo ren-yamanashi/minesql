@@ -14,7 +14,15 @@ export const scene = placeTree(sampleTree, size);
 export const ORIGIN: Point = { x: 0, y: 0 };
 export const placeOfNode = (id: string): Point => scene.nodes.get(id) ?? ORIGIN;
 
-export const world: Box = { ...ORIGIN, width: size.width, height: size.height };
+/** Room around the tree for the index that it belongs to. */
+const AROUND = { top: 150, side: 16 };
+
+export const world: Box = {
+  x: -AROUND.side,
+  y: -AROUND.top,
+  width: size.width + 2 * AROUND.side,
+  height: size.height + AROUND.top + AROUND.side,
+};
 
 export function boxOf({ id }: TreeNode): Box {
   const { x, y } = placeOfNode(id);

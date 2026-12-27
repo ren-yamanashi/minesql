@@ -1,10 +1,19 @@
 import { CELL_HEIGHT, cellAt, type Placed } from "./layout";
-import type { Focus } from "./simulate/trace";
+import type { Focus, SavedPosition } from "./simulate/trace";
 import { cellsBefore, findNode, sizeOf, type Tree } from "./tree";
 
-type Mark = { kind: "last" | "position" | "cut"; node: string; cells: number; label: string };
+type Mark = { kind: "last" | "position" | "cut" | "saved"; node: string; cells: number; label: string };
 
-function marksOf(tree: Tree, focus?: Focus): Mark[] {
+/** Before the record of the saved key, wherever other operations have moved the record since. */
+function savedMark(tree: Tree, { before }: SavedPosition): Mark[] {
+  return tree.nodes.flatMap((node): Mark[] => {
+    const index = node.records.findIndex(({ key }) => key === before);
+    if (node.level > 0 || index < 0) return [];
+    return [{ kind: "saved", node: node.id, cells: cellsBefore(node, index), label: `控えた位置 (${before} の前)` }];
+  });
+}
+
+function marksOf(tree: Tree, focus?: Focus, saved?: SavedPosition): Mark[] {
   const pointed = focus?.position?.node;
   const lasts = tree.nodes.flatMap((node): Mark[] => {
     const { id, level, records, lastInsert } = node;
@@ -30,11 +39,14 @@ function marksOf(tree: Tree, focus?: Focus): Mark[] {
     ...(cut === undefined
       ? []
       : [{ kind: "cut" as const, node: cut.node, cells: cellsOf(cut), label: "ここで分ける" }]),
+    ...(saved === undefined ? [] : savedMark(tree, saved)),
   ];
 }
 
-export function Marks({ tree, focus, at }: { tree: Tree; focus?: Focus; at: (node: string) => Placed }) {
-  const marks = marksOf(tree, focus);
+type Props = { tree: Tree; focus?: Focus; saved?: SavedPosition; at: (node: string) => Placed };
+
+export function Marks({ tree, focus, saved, at }: Props) {
+  const marks = marksOf(tree, focus, saved);
   return marks.map((mark) => {
     const { x, y } = cellAt(at(mark.node), mark.cells);
     // Labels stand to the right of their lines, so the mark further left takes the lower row
@@ -42,7 +54,8 @@ export function Marks({ tree, focus, at }: { tree: Tree; focus?: Focus; at: (nod
       .filter(({ node }) => node === findNode(tree, mark.node).id)
       .sort((a, b) => b.cells - a.cells)
       .indexOf(mark);
-    const depth = CELL_HEIGHT + 17 + row * 15;
+    // The label is long enough to run into the ones of the leaf beside, which stand in the first row
+    const depth = CELL_HEIGHT + 17 + (mark.kind === "saved" ? Math.max(1, row) : row) * 15;
     return (
       <g
         key={`${mark.kind} ${mark.node} ${mark.label}`}

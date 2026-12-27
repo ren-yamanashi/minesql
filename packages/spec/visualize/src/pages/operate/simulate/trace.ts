@@ -25,6 +25,9 @@ export type LatchMode = "S" | "SX" | "X";
 /** `on` is the node of a page latch, or TREE. */
 export type Latch = { on: string; mode: LatchMode };
 
+/** Where a persistent cursor stands while it holds no latch: before the record with the key, on the page as it was. */
+export type SavedPosition = { node: string; page: number; before: number; modified: number };
+
 export type Frame = {
   tree: Tree;
   /** The latches the operation holds. */
@@ -42,11 +45,12 @@ export type Frame = {
   focus?: Focus;
   /** The keys a scan has returned so far. */
   output?: readonly number[];
+  saved?: SavedPosition;
   /** What the operation returns, on its last frame. */
   result?: string;
 };
 
-export type FrameInput = Omit<Frame, "tree" | "latches" | "level" | "path" | "output"> & {
+export type FrameInput = Omit<Frame, "tree" | "latches" | "level" | "path" | "output" | "saved"> & {
   level?: number;
   path?: Visit[];
 };
@@ -75,6 +79,7 @@ export class Trace {
   tree: Tree;
   latches: readonly Latch[] = [];
   output?: readonly number[];
+  saved?: SavedPosition;
 
   constructor(tree: Tree) {
     this.tree = tree;
@@ -95,7 +100,8 @@ export class Trace {
   show({ level = 0, path = [], ...frame }: FrameInput): void {
     this.latchChanges();
     this.shown = this.tree;
-    this.frames.push({ ...frame, level, path, tree: this.tree, latches: this.latches, output: this.output });
+    const { tree, latches, output, saved } = this;
+    this.frames.push({ ...frame, level, path, tree, latches, output, saved });
   }
 
   /** A split or a merge also changes new nodes and nodes beside the route, and latches them as it gets there. */

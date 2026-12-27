@@ -16,7 +16,7 @@ import { Marks } from "./marks";
 import { MIN_HINT, MinHint } from "./min-hint";
 import { isChanged, Record } from "./record";
 import { neighbours } from "./simulate/edit";
-import type { Focus, Latch } from "./simulate/trace";
+import type { Focus, Latch, SavedPosition } from "./simulate/trace";
 import type { Tree, TreeNode, TreeRecord } from "./tree";
 
 type Props = {
@@ -28,6 +28,7 @@ type Props = {
   scene: Scene;
   size: Size;
   focus?: Focus;
+  saved?: SavedPosition;
   onPick: (key: number) => void;
 };
 
@@ -38,7 +39,7 @@ function kindOf(tree: Tree, node: TreeNode): string {
   return node.level === 0 ? "リーフ" : "ブランチ";
 }
 
-export function TreeView({ tree, before, latches, latchesBefore, scene, size, focus, onPick }: Props) {
+export function TreeView({ tree, before, latches, latchesBefore, scene, size, focus, saved, onPick }: Props) {
   const id = useId();
   const [hinted, setHinted] = useState<string>();
   const hintedMin = tree.nodes.find((node) => node.id === hinted)?.records.find(({ key }) => key === "min");
@@ -153,7 +154,7 @@ export function TreeView({ tree, before, latches, latchesBefore, scene, size, fo
           );
         }),
       )}
-      <Marks tree={tree} focus={focus} at={at} />
+      <Marks tree={tree} focus={focus} saved={saved} at={at} />
       <Latches latches={latches} before={latchesBefore} size={size} at={(node) => scene.nodes.get(node)} />
       {hintedMin !== undefined && <MinHint at={recordAt(hintedMin)} size={size} />}
     </svg>

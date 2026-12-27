@@ -31,6 +31,7 @@
   font-weight: 700;
   line-height: 14px;
   text-align: center;
+  text-decoration: none;
   cursor: help;
   pointer-events: auto;
 }
@@ -55,4 +56,9 @@
   font-size: 13px;
   line-height: 1.6;
   pointer-events: none;
+}
+
+.overview-hint-text small {
+  display: block;
+  opacity: 0.75;
 }

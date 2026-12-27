@@ -4,6 +4,7 @@ import { CELL_HEIGHT, cellSize, NODE_HEIGHT, type Point, recordId } from "../ope
 import { findNode } from "../operate/tree";
 import { TreeView } from "../operate/tree-view";
 import { PartLabel } from "./hint";
+import { IndexLevel } from "./index-level";
 import { ORIGIN, placeOfNode, scene, size } from "./map/scene";
 import { nodeHref } from "./place";
 import { kindOf, sampleTree as tree } from "./sample";
@@ -78,6 +79,7 @@ type Props = {
 export const TreeLevel = memo(function TreeLevel({ isNamed }: Props) {
   return (
     <div className="overview-figure">
+      <IndexLevel isNamed={isNamed} />
       <TreeView
         tree={tree}
         before={tree}

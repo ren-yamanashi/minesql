@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { href, useRoute } from "../../route/route";
+import { FEWEST_OWNED } from "../operate/node/node-delete";
 import { MOST_OWNED } from "../operate/node/node-insert";
 import { chainOf, type NodePage } from "../operate/node/node-page";
 import { splitExample } from "../operate/node/node-run";
@@ -60,6 +61,49 @@ function Drawn({ count }: { count: number }) {
         className="overview-drawn"
         d={`M ${directory.x} ${bottom} H ${end} V ${slots[1]} H ${left} V ${slots[0]} H ${directory.x} z`}
       />
+    </>
+  );
+}
+
+/** The records that the page header points at: the one inserted last, and the first of the removed ones. */
+function Pointed({ page, hrefOf, arrow }: { page: NodePage; hrefOf: HrefOf; arrow: string }) {
+  const { x, y, width, height } = partBox("ページヘッダー");
+  const chain = chainOf(page);
+  const line = (from: number, by: number, to: number) =>
+    `M ${from} ${y + height} V ${by} H ${to + BOX.width / 2} V ${LIST_TOP - 2}`;
+  return (
+    <>
+      {page.free.length > 0 && (
+        <>
+          <Part
+            x={columnOf(chain.length)}
+            y={LIST_TOP}
+            {...BOX}
+            href={hrefOf({ kind: "field", name: "レコードの領域" })}
+            kind="is-removed"
+          >
+            <text className="is-middle" x={BOX.width / 2} y={BOX.height / 2 + 5}>
+              消した跡
+            </text>
+          </Part>
+          <path className="overview-line" d={line(x + width - 20, 194, columnOf(chain.length))} markerEnd={arrow} />
+          <text x={x + width - 10} y="189">
+            削除で空いたレコードのリストの先頭
+          </text>
+        </>
+      )}
+      {page.lastInsert !== undefined && (
+        <>
+          <path
+            className="overview-line"
+            d={line(x + 20, 226, columnOf(chain.indexOf(page.lastInsert)))}
+            markerEnd={arrow}
+          />
+          <text x={x + 30} y="221">
+            最後の挿入位置
+          </text>
+        </>
+      )}
     </>
   );
 }
@@ -130,7 +174,7 @@ function Slots({ page, arrow }: { page: NodePage; arrow: string }) {
                 スロット {at}
               </text>
               <text className="is-middle" x={middle} y={BOX.height / 2 + 16}>
-                {slot.owned} 個を受け持つ
+                {slot.owned} 個を受け持つ{at > 0 && ` (1〜${MOST_OWNED} 個)`}
               </text>
             </Part>
             <path
@@ -143,6 +187,9 @@ function Slots({ page, arrow }: { page: NodePage; arrow: string }) {
                 指すのは末尾だけ
               </text>
             )}
+            <text x={left} y={SLOT_TOP + BOX.height + 26}>
+              {at === 0 ? "いつも 1 個" : `途中のスロットなら ${FEWEST_OWNED}〜${MOST_OWNED} 個`}
+            </text>
             {at > 0 && (
               <a href={href("operate", { example: splitExample.title })}>
                 <text className="is-right" x={right} y={SLOT_TOP + BOX.height + 26}>
@@ -182,6 +229,7 @@ export function NodeLevel({ node }: { node: TreeNode }) {
       <Drawn count={chainOf(page).length} />
       <Strip hrefOf={hrefOf} arrow={arrow} />
       <Owned page={page} />
+      <Pointed page={page} hrefOf={hrefOf} arrow={arrow} />
       <List page={page} hrefOf={hrefOf} arrow={arrow} />
       <Slots page={page} arrow={arrow} />
     </svg>

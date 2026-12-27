@@ -6,6 +6,7 @@ import { operationText } from "./frame-text";
 import { useMovingScene } from "./moving-scene";
 import { frameOf, placeTree } from "./place";
 import { Player, type PlayerState } from "./player";
+import { SavedPositionView } from "./saved-position";
 import { type Operation, run } from "./simulate/run";
 import type { Frame } from "./simulate/trace";
 import type { Tree } from "./tree";
@@ -50,8 +51,10 @@ export function TreeTab({ player }: { player: PlayerState<Tree, Frame> }) {
           scene={scene}
           size={size}
           focus={frame?.focus}
+          saved={frame?.saved}
           onPick={(key) => setKeyInput(String(key))}
         />
+        {frame?.saved !== undefined && <SavedPositionView saved={frame.saved} tree={frame.tree} />}
         {frame !== undefined && (
           <p className={`operate-output${frame.result === undefined ? "" : " is-returned"}`}>
             <strong>結果</strong>

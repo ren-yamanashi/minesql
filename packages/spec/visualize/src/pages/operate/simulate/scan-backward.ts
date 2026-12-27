@@ -3,10 +3,7 @@ import { descend, IN_LEAF, pageText, releaseTree } from "./descend";
 import { neighbours, rank } from "./edit";
 import { FROM_LEFT } from "./merge";
 import { routeTo, routeToFirst } from "./search";
-import { type Focus, type Trace, visits } from "./trace";
-
-/** What the persistent cursor keeps: it stands before the record with the key, on the page as it was then. */
-type Saved = { node: string; page: string; before: number; modified: number };
+import { type Focus, type SavedPosition, type Trace, visits } from "./trace";
 
 /** What another operation does while the scan holds no latch. */
 type Interrupt = { by: { kind: string }; apply: (tree: Tree) => Tree };
@@ -19,18 +16,20 @@ const cursorAt = (node: TreeNode, index: number): Focus => ({
 const onRecordOrInfimum = (node: TreeNode, record?: TreeRecord): Focus =>
   record === undefined ? cursorAt(node, 0) : { nodes: [node.id], records: { node: node.id, keys: [record.key] } };
 
-function save(trace: Trace, node: TreeNode): Saved {
-  const saved = { node: node.id, page: pageText(node), before: rank(node.records[0].key), modified: node.modified };
+function save(trace: Trace, node: TreeNode): SavedPosition {
+  const { id, page, records, modified } = node;
+  const saved = { node: id, page, before: rank(records[0].key), modified };
+  trace.saved = saved;
   trace.show({
     path: visits("scan-backward", "save"),
-    note: `カーソルは下端レコードにあるので、「次のレコードの ${saved.before} の前」と控える。あわせて、${saved.page} と、その変更回数を控える`,
+    note: `カーソルは下端レコードにあるので、「次のレコードの ${saved.before} の前」と控える。あわせて、${pageText(node)} と、その変更回数を控える`,
     rules: [{ rule: "save-position", part: "rows.下端レコード" }, { rule: "save-key-and-page" }],
     focus: cursorAt(node, 0),
   });
   trace.release(node.id);
   trace.show({
     path: visits("scan-backward", "commit"),
-    note: `${saved.page} のラッチを、いったん解放する。持ったまま左のリーフノードのラッチを取ると、左から右の順に取るほかの操作と互いに待ち合い、どちらも進めなくなる (デッドロック) ことがある`,
+    note: `${pageText(node)} のラッチを、いったん解放する。持ったまま左のリーフノードのラッチを取ると、左から右の順に取るほかの操作と互いに待ち合い、どちらも進めなくなる (デッドロック) ことがある`,
     focus: cursorAt(node, 0),
   });
   return saved;
@@ -113,8 +112,9 @@ function searchAgain(trace: Trace, before: number): string | undefined {
 }
 
 /** Puts the cursor back by the page when its modify count is the saved one, and by the key otherwise. */
-function restore(trace: Trace, { node: id, page, before, modified }: Saved): string | undefined {
+function restore(trace: Trace, { node: id, page: number, before, modified }: SavedPosition): string | undefined {
   const node = trace.tree.nodes.find((one) => one.id === id && one.level === 0);
+  const page = `ページ ${number}`;
   if (node !== undefined) latchAgain(trace, node);
   if (node?.modified === modified) {
     trace.show({
@@ -228,6 +228,7 @@ export function scanBackward(trace: Trace, from: number, interrupt?: Interrupt):
       waiting = undefined;
     }
     leaf = restore(trace, saved);
+    trace.saved = undefined;
   }
   return trace.output;
 }
