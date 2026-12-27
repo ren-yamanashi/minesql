@@ -42,7 +42,7 @@ rules: {
 			{to: "flows.insert", part: "steps.parent-key"},
 			{to: "rules.merge-relink"},
 		]
-		source: {section: "カーソル", lines: [331, 332, 333]}
+		source: {section: "カーソル", lines: [337, 338, 339]}
 	}
 	"search-mode": {
 		of:     "btree.cursor"
@@ -85,7 +85,7 @@ rules: {
 			{to: "elements.btree.record", part: "kinds.下端レコード"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "カーソル", lines: [334, 338, 339, 340, 341, 342, 348, 349, 350, 351]}
+		source: {section: "カーソル", lines: [340, 344, 345, 346, 347, 348, 354, 355, 356, 357]}
 	}
 	"insert-position": {
 		of:    "btree.cursor"
@@ -97,7 +97,7 @@ rules: {
 			{to: "rules.search-mode", part: "rows.LE"},
 			{to: "elements.btree.record"},
 		]
-		source: {section: "カーソル", lines: [343]}
+		source: {section: "カーソル", lines: [349]}
 	}
 	"insert-link": {
 		of:    "btree.record"
@@ -113,7 +113,7 @@ rules: {
 			{to: "layouts.record-header", part: "fields.次のレコード"},
 			{to: "rules.next-offset"},
 		]
-		source: {section: "カーソル", lines: [344]}
+		source: {section: "カーソル", lines: [350]}
 	}
 	"branch-search-mode": {
 		of:     "btree.cursor"
@@ -135,7 +135,7 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "relations.record-child"},
 		]
-		source: {section: "カーソル", lines: [346, 347]}
+		source: {section: "カーソル", lines: [352, 353]}
 	}
 	"save-position": {
 		of:     "btree.persistentCursor"
@@ -156,7 +156,7 @@ rules: {
 			{to: "elements.btree.record", part: "kinds.下端レコード"},
 			{to: "elements.btree.record", part: "kinds.上端レコード"},
 		]
-		source: {section: "永続カーソル", lines: [356, 357, 358, 359]}
+		source: {section: "永続カーソル", lines: [362, 363, 364, 365]}
 	}
 	"save-key-and-page": {
 		of:    "btree.persistentCursor"
@@ -172,7 +172,7 @@ rules: {
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページの変更回数"},
 			{to: "terms.page-modify-count"},
 		]
-		source: {section: "永続カーソル", lines: [356, 360]}
+		source: {section: "永続カーソル", lines: [362, 366]}
 	}
 	"page-modify-count": {
 		of:     "buffer"
@@ -207,7 +207,7 @@ rules: {
 			{to: "rules.insert-to-right-sibling-done", from: "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)", as: "refines"},
 			{to: "relations.node-siblings"},
 		]
-		source: {section: "永続カーソル", lines: [361, 362, 363, 364, 373]}
+		source: {section: "永続カーソル", lines: [367, 368, 369, 370, 379]}
 	}
 	"scan-backward-reads-moved": {
 		of:        "btree.persistentCursor"
@@ -221,7 +221,7 @@ rules: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.record"},
 		]
-		source: {section: "永続カーソル", lines: [374]}
+		source: {section: "永続カーソル", lines: [380]}
 	}
 	"restore-search-mode": {
 		of:     "btree.persistentCursor"
@@ -242,7 +242,7 @@ rules: {
 			{to: "rules.search-mode", part: "rows.G"},
 			{to: "rules.search-mode", part: "rows.L"},
 		]
-		source: {section: "永続カーソル", lines: [366, 367]}
+		source: {section: "永続カーソル", lines: [372, 373]}
 	}
 	"restore-result": {
 		of:        "btree.persistentCursor"
@@ -255,7 +255,7 @@ rules: {
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーの写し"},
 			{to: "elements.btree.record"},
 		]
-		source: {section: "永続カーソル", lines: [368]}
+		source: {section: "永続カーソル", lines: [374]}
 	}
 	"save-empty-tree": {
 		of:     "btree.persistentCursor"
@@ -264,7 +264,7 @@ rules: {
 		when:   "B+Tree が空"
 		then:   "キーを控えない"
 		links:  [{to: "rules.save-key-and-page", as: "refines"}]
-		source: {section: "永続カーソル", lines: [369]}
+		source: {section: "永続カーソル", lines: [375]}
 	}
 	"restore-empty-tree": {
 		of:    "btree.persistentCursor"
@@ -277,7 +277,7 @@ rules: {
 			{to: "rules.save-empty-tree", as: "follows"},
 			{to: "elements.btree.persistentCursor", part: "attributes.カーソル"},
 		]
-		source: {section: "永続カーソル", lines: [369]}
+		source: {section: "永続カーソル", lines: [375]}
 	}
 	"save-per-row": {
 		of:         "btree.persistentCursor"
@@ -293,7 +293,7 @@ rules: {
 			{to: "rules.save-key-and-page"},
 			{to: "elements.miniTransaction"},
 		]
-		source: {section: "永続カーソル", lines: [370]}
+		source: {section: "永続カーソル", lines: [376]}
 	}
 	"restore-before-next-row": {
 		of:    "btree.persistentCursor"
@@ -307,7 +307,7 @@ rules: {
 			{to: "elements.openTable"},
 			{to: "flows.restore-position"},
 		]
-		source: {section: "永続カーソル", lines: [370]}
+		source: {section: "永続カーソル", lines: [376]}
 	}
 	"save-on-lock-wait": {
 		of:    "btree.persistentCursor"
@@ -317,13 +317,12 @@ rules: {
 		actor: "行を読む操作"
 		links: [
 			{to: "rules.save-before-release", as: "refines"},
-			{to: "rules.save-per-row", as: "refines"},
 			{to: "elements.lock"},
 			{to: "rules.save-position"},
 			{to: "rules.save-key-and-page"},
 			{to: "elements.miniTransaction"},
 		]
-		source: {section: "永続カーソル", lines: [370, 371]}
+		source: {section: "永続カーソル", lines: [376, 377]}
 	}
 }
 
@@ -368,6 +367,6 @@ flows: {
 			}
 		}
 		links:  [{to: "rules.restore-next-mtr", as: "refines"}]
-		source: {section: "永続カーソル", lines: [365, 366]}
+		source: {section: "永続カーソル", lines: [371, 372]}
 	}
 }

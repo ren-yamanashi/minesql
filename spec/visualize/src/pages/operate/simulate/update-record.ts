@@ -1,4 +1,4 @@
-import { findNode, sizeOf, type TreeNode, type TreeRecord } from "../tree";
+import { findNode, sizeOf, type Tree, type TreeNode, type TreeRecord } from "../tree";
 import { pageText } from "./descend";
 import { addRecord, changeRecord, removeRecord, reorganize, setLastInsert } from "./edit";
 import { isUnderflow, mergeIfNeeded, shouldMerge } from "./merge";
@@ -11,6 +11,12 @@ type NewRecord = { key: number; value?: number; size: number };
 
 /** Why a leaf cannot take the new record in the optimistic mode, or nothing when it can. */
 function reasonToSwitch(node: TreeNode, old: number, size: number): { note: string; row: string } | undefined {
+  if (size >= CAPACITY / 2) {
+    return {
+      note: `新しいレコードの ${size} マスは、空のノードの ${CAPACITY} マスの半分以上`,
+      row: "rows.1",
+    };
+  }
   const used = usedIn(node) - old + size;
   if (isUnderflow(used)) {
     return {
@@ -23,6 +29,12 @@ function reasonToSwitch(node: TreeNode, old: number, size: number): { note: stri
     note: `古いレコードの ${old} マスと、詰め直したときの空きの ${roomIn(node)} マスを合わせても、新しいレコードの ${size} マスに足りない`,
     row: "rows.4",
   };
+}
+
+function reasonToStay(tree: Tree, id: string): string {
+  if (id === tree.root) return "ルートノードには、マージする相手が無い";
+  const node = findNode(tree, id);
+  return `${pageText(node)} のレコードは ${usedIn(node)} マスで、ノードの半分の ${CAPACITY / 2} マスを下回っていない`;
 }
 
 function remove(trace: Trace, id: string, key: number, flow: "optimistic" | "pessimistic"): void {
@@ -129,7 +141,7 @@ function replacePessimistic(trace: Trace, leaf: string, record: NewRecord): void
   trace.show({
     path: visits("update", ...(merges ? ["merge-condition:yes", "try-merge"] : ["merge-condition:no"])),
     text: merges ? "マージを試みる" : "マージはしない",
-    note: merges ? undefined : "ルートノードには、マージする相手が無い",
+    note: merges ? undefined : reasonToStay(trace.tree, leaf),
     rules: [{ rule: "try-merge" }],
     focus: { nodes: [leaf] },
   });

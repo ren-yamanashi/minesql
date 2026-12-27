@@ -37,19 +37,19 @@ function raiseRoot(trace: Trace): string {
   const id = nodeId(page);
   const keys = root.records.map((record) => record.key);
   const moved = moveRecords(addNode(trace.tree, page, root.id, "right"), root.id, id, keys);
-  trace.tree = change(change(moved, root.id, { level: level + 1 }), id, { lastInsert: root.lastInsert });
+  trace.tree = change(moved, root.id, { level: level + 1 });
   trace.show({
     level,
     path: visits("insert", "is-root:yes", "raise"),
     note: `ルートノードのページ番号 ${root.page} は変わらず、ツリーが 1 段高くなる`,
-    rules: [{ rule: "raise-height" }, { rule: "root-page-fixed" }],
+    rules: [{ rule: "raise-height" }, { rule: "root-page-fixed" }, { rule: "last-insert-copied", part: "cases.1" }],
     focus: { nodes: [id] },
   });
-  trace.tree = addRecord(trace.tree, root.id, { key: "min", child: id });
+  trace.tree = setLastInsert(addRecord(trace.tree, root.id, { key: "min", child: id }), root.id, "min");
   trace.show({
     level,
     path: visits("insert", "root-pointer"),
-    note: `ページ ${page} は満杯のままなので、続けてこのノードを分割する`,
+    note: `ページ ${page} の空きは増えていないので、続けてこのノードを分割する`,
     focus: { nodes: [root.id], via: [id] },
   });
   return id;
