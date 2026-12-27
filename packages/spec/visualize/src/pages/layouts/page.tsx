@@ -1,33 +1,37 @@
+import { useState } from "react";
 import { useRoute } from "../../route/route";
-import { Detail } from "./detail";
-import { Entry } from "./entry";
-import { layoutModel } from "./layout-model";
-import { mapOf } from "./map";
-import { holdings, layoutHref, nameOf, nestings } from "./view";
+import { BandLevel } from "./band-level";
+import { FieldTable } from "./field-table";
+import { levelsOf } from "./levels";
+import { useWidth } from "./use-width";
 import "./layouts.css";
 
-const order = mapOf(layoutModel, nestings, holdings).map((node) => node.id);
-
 export default function LayoutsPage() {
-  const route = useRoute();
-  const id = route.params.get("layout") ?? undefined;
-  const layout = id === undefined ? undefined : layoutModel.layouts[id];
+  const { params } = useRoute();
+  const [ref, width] = useWidth(1040);
+  const [pointed, setPointed] = useState<string>();
+  const place = (name: string) => params.get(name) ?? undefined;
+  const levels = levelsOf({ layout: place("layout"), within: place("within"), field: place("field") });
+  const lowest = levels[levels.length - 1];
   return (
     <div className="layouts-page">
-      <nav className="layouts-nav" aria-label="配置">
-        <a href={layoutHref(route, undefined)} aria-current={layout === undefined ? "true" : undefined}>
-          入れ子の図
-        </a>
-        {order.map((other) => (
-          <a key={other} href={layoutHref(route, other)} aria-current={other === id ? "true" : undefined}>
-            {nameOf(other)}
-          </a>
+      <div ref={ref} className="layouts-figure">
+        {levels.map((level) => (
+          <BandLevel
+            key={level.id}
+            level={level}
+            width={width}
+            {...(level === lowest ? { pointed, onPoint: setPointed } : {})}
+          />
         ))}
-      </nav>
-      {id !== undefined && layout === undefined && (
-        <p className="layouts-missing">「{id}」という配置はモデルにありません</p>
+      </div>
+      {levels.some(({ cells }) => cells.some(({ bits }) => bits === undefined)) && (
+        <p className="layouts-legend">
+          <i /> 長さが決まっていない
+        </p>
       )}
-      {id !== undefined && layout !== undefined ? <Detail key={id} id={id} layout={layout} /> : <Entry />}
+      <h2>{lowest.title.replace(/の欄$/, "")}の欄</h2>
+      <FieldTable level={lowest} pointed={pointed} onPoint={setPointed} />
     </div>
   );
 }

@@ -1,65 +1,64 @@
-import { useRoute } from "../../route/route";
-import { byteRange, onBytes, type Band } from "./band";
-import type { Field, Layout } from "./layout-model";
-import { insideOf, layoutHref, nameOf } from "./view";
+import { partsOf } from "./band";
+import type { Field } from "./layout-model";
+import type { Level } from "./levels";
+import { titles } from "./view";
 
-const listed = (values: Record<string, string>): string =>
-  Object.entries(values)
-    .map(([value, meaning]) => `${value} は${/^[\x20-\x7e]/.test(meaning) ? " " : ""}${meaning}`)
-    .join("、");
-
-function Meaning({ id, field }: { id: string; field: Field }) {
-  const route = useRoute();
-  const inside = [...new Set(insideOf(id, field.name).map((nesting) => nesting.child))];
+function Meaning({ field }: { field: Field }) {
+  const listed = [
+    ...Object.entries({ ...field.values, ...field.flags }),
+    ...partsOf(field).map(({ name, position, size, value }) => [
+      position || size,
+      value === undefined ? name : `${name} (値は ${value})`,
+    ]),
+  ];
   return (
     <>
-      {field.meaning && <div>{field.meaning}</div>}
-      {field.values && <div>{listed(field.values)}</div>}
-      {field.flags && <div>{listed(field.flags)}</div>}
-      {field.parts && <div>内訳: {field.parts.map((part) => part.name).join("、")}</div>}
-      {field.when && (
-        <div>
-          <span className="layouts-when">条件つき</span> {field.when}
-        </div>
+      {field.meaning !== undefined && !titles.includes(field.meaning) && <div>{field.meaning}</div>}
+      {listed.length > 0 && (
+        <dl>
+          {listed.map(([value, meaning]) => (
+            <div key={value}>
+              <dt>{value}</dt>
+              <dd>{meaning}</dd>
+            </div>
+          ))}
+        </dl>
       )}
-      {inside.map((child) => (
-        <div key={child}>
-          <a href={layoutHref(route, child)}>{nameOf(child)} を開く</a>
-        </div>
-      ))}
+      {field.when !== undefined && <div>あるとき: {field.when}</div>}
     </>
   );
 }
 
-type Props = { id: string; layout: Layout; band: Band; selected?: string };
+type Props = { level: Level; pointed?: string; onPoint: (name: string | undefined) => void };
 
-/** The fields of the band as a table, in the same order as in the figure. */
-export function FieldTable({ id, layout, band, selected }: Props) {
-  const route = useRoute();
+/** The fields of the lowest band, in the same order as in the figure. */
+export function FieldTable({ level, pointed, onPoint }: Props) {
   return (
     <table className="layouts-table">
       <thead>
         <tr>
           <th>欄</th>
-          <th>{band.cells.some((cell) => cell.start !== undefined) ? "オフセット (バイト)" : "位置"}</th>
+          <th>
+            {level.cells.some(({ start }) => start !== undefined) ? `位置 (${level.base}からのバイト数)` : "位置"}
+          </th>
           <th>長さ</th>
           <th>意味</th>
         </tr>
       </thead>
       <tbody>
-        {band.cells.map((cell) => {
-          const field = layout.fields.find((candidate) => candidate.name === cell.name);
-          return (
-            <tr key={cell.name} className={cell.name === selected ? "is-selected" : undefined}>
-              <th>
-                <a href={layoutHref(route, id, cell.name)}>{cell.name}</a>
-              </th>
-              <td>{(onBytes(cell) ? byteRange(cell) : undefined) ?? cell.position}</td>
-              <td>{cell.size}</td>
-              <td>{field && <Meaning id={id} field={field} />}</td>
-            </tr>
-          );
-        })}
+        {level.cells.map((cell) => (
+          <tr
+            key={cell.name}
+            className={cell.name === pointed || cell.isSelected ? "is-pointed" : undefined}
+            onPointerEnter={() => onPoint(cell.name)}
+            onPointerLeave={() => onPoint(undefined)}
+          >
+            <th>{cell.inside === undefined ? cell.name : <a href={cell.href}>{cell.name}</a>}</th>
+            <td>{cell.where}</td>
+            <td>{cell.size}</td>
+            <td>{cell.field && <Meaning field={cell.field} />}</td>
+          </tr>
+        ))}
       </tbody>
     </table>
   );

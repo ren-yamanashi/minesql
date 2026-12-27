@@ -10,7 +10,7 @@ It reads the model of the B+Tree. Each page answers one question about the modul
 | `operate`   | a tree the reader operates, and the steps each operation takes through it            |
 | `rules`     | the rules of an element, each drawn by its shape                                     |
 | `questions` | what a reader wants to know, each answered with a picture, and a search of the rules |
-| `layouts`   | the fields of a byte layout in their order and length                                |
+| `layouts`   | the bytes of a page, opened field by field, with the lowest band as a table          |
 | `terms`     | the terms and the items that use them                                                |
 
 ## Run

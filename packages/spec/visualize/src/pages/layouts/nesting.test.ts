@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
 import { layoutModel } from "./layout-model";
-import { mapOf } from "./map";
 import { acrossBase, holdingsOf, nestingsOf } from "./nesting";
 
 const nestings = nestingsOf(layoutModel);
@@ -53,25 +52,5 @@ describe("acrossBase", () => {
 
     // THEN
     expect(across.sort()).toEqual(["clustered-record", "secondary-record"]);
-  });
-});
-
-describe("mapOf", () => {
-  it("has every layout once, inside the width of its parent", () => {
-    // GIVEN
-    const ids = Object.keys(layoutModel.layouts);
-
-    // WHEN
-    const nodes = mapOf(layoutModel, nestings, holdings);
-
-    // THEN
-    expect(nodes.map((node) => node.id).sort()).toEqual(ids.sort());
-    for (const node of nodes) {
-      const parent = nodes.find((candidate) => candidate.id === node.parent);
-      if (parent === undefined) continue;
-      expect(node.depth).toBe(parent.depth + 1);
-      expect(node.left).toBeGreaterThanOrEqual(parent.left - 1e-9);
-      expect(node.left + node.width).toBeLessThanOrEqual(parent.left + parent.width + 1e-9);
-    }
   });
 });

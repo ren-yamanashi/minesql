@@ -1,6 +1,6 @@
 import { bandOf, type Cell, partsOf } from "../layouts/band";
 import { type Field, layoutModel } from "../layouts/layout-model";
-import { insideOf, nameOf } from "../layouts/view";
+import { insideOf, nameOf, titles } from "../layouts/view";
 import type { TreeNode } from "../operate/tree";
 import type { Step } from "./place";
 import { keyText, nodePageOf } from "./sample";
@@ -9,8 +9,6 @@ export type ByteCell = Cell & { text?: string; opens?: Step };
 
 /** `axis` is what the numbers over the cells count from, and `origin` how many cells stand before the origin of the record. */
 export type Bytes = { title: string; axis?: string; cells: ByteCell[]; origin?: number };
-
-const titles = Object.keys(layoutModel.layouts).map(nameOf);
 
 const listed = (title: string, values: Record<string, string> = {}): string[] =>
   Object.keys(values).length === 0

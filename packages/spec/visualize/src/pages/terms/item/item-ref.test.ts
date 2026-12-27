@@ -93,6 +93,6 @@ describe("groupByKind", () => {
     const groups = groupByKind(refs);
 
     // THEN
-    expect(groups.map((group) => group.name)).toEqual(["流れ", "語"]);
+    expect(groups.map((group) => group.name)).toEqual(["流れ", "語句"]);
   });
 });
