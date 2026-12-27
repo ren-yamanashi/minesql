@@ -29,7 +29,17 @@ export type StructureModel = {
 };
 
 // The types inferred from the JSON differ from item to item, by the optional fields each one has
-export const structureModel = btreeModel as unknown as StructureModel;
+const whole = btreeModel as unknown as StructureModel;
+
+const own = Object.entries(whole.elements).filter(([, element]) => !element.boundary);
+const isOwn = (id: string): boolean => own.some(([other]) => other === id);
+
+// What is outside the module has no model of its own yet, so only one side of its relations is known
+export const structureModel: StructureModel = {
+  ...whole,
+  elements: Object.fromEntries(own),
+  relations: Object.fromEntries(Object.entries(whole.relations).filter(([, { from, to }]) => isOwn(from) && isOwn(to))),
+};
 
 export const isSameOrInside = (id: string, ancestor: string): boolean =>
   id === ancestor || id.startsWith(`${ancestor}.`);

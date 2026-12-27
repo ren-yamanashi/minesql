@@ -9,7 +9,6 @@ export const collections = {
   terms: "用語",
   flows: "流れ",
   responsibilities: "責務",
-  rationales: "設計の理由",
   relations: "構成要素の関係",
 } as const;
 

@@ -112,14 +112,6 @@
   color: inherit;
 }
 
-.structure-box-outside {
-  border-color: var(--outside);
-}
-
-.structure-box-outside .structure-box-header {
-  background: #e9ecf0;
-}
-
 .structure-box-attribute {
   border: 1px solid var(--line);
   border-radius: 2px;

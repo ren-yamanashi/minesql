@@ -110,8 +110,6 @@ function namedOf(model: Model, to: string, part: string | undefined): Omit<Item,
       const item = model.responsibilities[key];
       return { kind: "担うこと", label: item.name ?? item.text };
     }
-    case "rationales":
-      return { kind: "理由", label: model.rationales[key].claim };
     default:
       return { kind, label: key };
   }

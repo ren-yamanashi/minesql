@@ -2,7 +2,7 @@ import { lineKinds, relationKinds, type LineKindName } from "./relation-kinds";
 import { isSameOrInside, type Element, type Relation, type StructureModel } from "./structure-model";
 import { views, type ViewDefinition, type ViewName } from "./views";
 
-export type BoxRole = "module" | "outside" | "element" | "attribute";
+export type BoxRole = "module" | "element" | "attribute";
 
 export type Box = {
   id: string;
@@ -24,20 +24,16 @@ export type Line = { id: string; from: string; to: string; label: string; kind: 
 export type Diagram = {
   boxes: Box[];
   lines: Line[];
-  /** Modules of the boundary that no relation of the model names. */
-  unrelated: string[];
   /** Relations drawn without a kind, because the data of the kinds does not have them. */
   withoutKind: string[];
 };
-
-export type Entry = "part" | "whole";
 
 export function kindOf(relationId: string): LineKindName {
   return relationKinds[relationId]?.kind ?? "unknown";
 }
 
 const openedBy = (id: string, view: ViewDefinition): ViewDefinition | undefined =>
-  views.find((other) => other.scope === id && other.shows !== "neighbours" && other !== view);
+  views.find((other) => other.scope === id && other !== view);
 
 function toBox(model: StructureModel, id: string, parent: string | null, view: ViewDefinition): Box {
   const element = model.elements[id];
@@ -56,7 +52,6 @@ function toBox(model: StructureModel, id: string, parent: string | null, view: V
 }
 
 function roleOf(element: Element): BoxRole {
-  if (element.boundary) return "outside";
   return element.parent === undefined ? "module" : "element";
 }
 
@@ -83,50 +78,6 @@ const partsOf = (model: StructureModel, id: string, view: ViewDefinition): strin
     ...(openedBy(child, view) === undefined ? partsOf(model, child, view) : []),
   ]);
 
-function neighbours(model: StructureModel, view: ViewDefinition, entry: Entry): Diagram {
-  const outside = Object.keys(model.elements).filter((id) => model.elements[id].boundary);
-  const crossing = Object.entries(model.relations).filter(
-    ([, relation]) => isSameOrInside(relation.from, view.scope) !== isSameOrInside(relation.to, view.scope),
-  );
-  const related = outside.filter((id) => crossing.some(([, relation]) => relation.from === id || relation.to === id));
-  const shared = {
-    unrelated: outside.filter((id) => !related.includes(id)),
-    withoutKind: unknownIn(crossing),
-  };
-  const modules = related.map((id) => toBox(model, id, null, view));
-  const scope = toBox(model, view.scope, null, view);
-  if (entry === "whole")
-    return { boxes: [scope, ...modules], lines: mergeLines(model, crossing, view.scope), ...shared };
-
-  const entries = childrenOf(model, view.scope).filter((id) =>
-    crossing.some(([, relation]) => isSameOrInside(relation.from, id) || isSameOrInside(relation.to, id)),
-  );
-  const raise = (id: string): string => entries.find((child) => isSameOrInside(id, child)) ?? id;
-  const lines = crossing.map(([id, relation]) => {
-    const line = toLine(id, { ...relation, from: raise(relation.from), to: raise(relation.to) });
-    // The box of a child stands for what is in it, so the label names the end that the model gives
-    const moved = [relation.from, relation.to].find((end) => raise(end) !== end);
-    return moved === undefined ? line : { ...line, label: `${model.elements[moved].name}: ${line.label}` };
-  });
-  return { boxes: [scope, ...entries.map((id) => toBox(model, id, view.scope, view)), ...modules], lines, ...shared };
-}
-
-/** One line for the relations of the same kind between a module and the scope. */
-function mergeLines(model: StructureModel, crossing: [string, Relation][], scope: string): Line[] {
-  const merged = new Map<string, Line>();
-  for (const [id, relation] of crossing) {
-    const inner = isSameOrInside(relation.from, scope) ? relation.from : relation.to;
-    const from = relation.from === inner ? scope : relation.from;
-    const to = relation.to === inner ? scope : relation.to;
-    const kind = kindOf(id);
-    const label = relation.label ?? `${model.elements[inner].name}を${lineKinds[kind].verb}`;
-    const key = `${from}--${to}--${kind}`;
-    const known = merged.get(key);
-    merged.set(key, known ? { ...known, label: `${known.label}、${label}` } : { id: key, from, to, label, kind });
-  }
-  return [...merged.values()];
-}
-
 function parts(model: StructureModel, view: ViewDefinition): Diagram {
   const children = partsOf(model, view.scope, view);
   const drawn = Object.entries(model.relations).filter(
@@ -138,7 +89,6 @@ function parts(model: StructureModel, view: ViewDefinition): Diagram {
       ...children.map((id) => toBox(model, id, model.elements[id].parent ?? null, view)),
     ],
     lines: drawn.map(([id, relation]) => toLine(id, relation)),
-    unrelated: [],
     withoutKind: unknownIn(drawn),
   };
 }
@@ -178,7 +128,6 @@ function contents(model: StructureModel, view: ViewDefinition): Diagram {
   return {
     boxes,
     lines: drawn.map(([id, relation]) => toLine(id, relation)),
-    unrelated: [],
     withoutKind: unknownIn(drawn),
   };
 }
@@ -192,7 +141,6 @@ export function frameBoxKinds(diagram: Diagram): { held: boolean; label: string;
   ];
 }
 
-export function toDiagram(model: StructureModel, view: ViewDefinition, entry: Entry): Diagram {
-  if (view.shows === "neighbours") return neighbours(model, view, entry);
+export function toDiagram(model: StructureModel, view: ViewDefinition): Diagram {
   return view.shows === "parts" ? parts(model, view) : contents(model, view);
 }

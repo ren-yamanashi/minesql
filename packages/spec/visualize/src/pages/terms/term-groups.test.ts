@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { btreeItems } from "../overview/item/items";
+import { btreeItems } from "./item/items";
 import { termGroups } from "./term-groups";
 
 describe("termGroups", () => {

@@ -1,7 +1,7 @@
-import { backLinks } from "../overview/item/back-links";
-import { itemRef, refsOfLinks, type ItemRef } from "../overview/item/item-ref";
-import { sourceText } from "../overview/item/item-text";
-import type { Items } from "../overview/item/items";
+import { backLinks } from "./item/back-links";
+import { itemRef, refsOfLinks, type ItemRef } from "./item/item-ref";
+import { sourceText } from "./item/item-text";
+import type { Items } from "./item/items";
 
 export type TermEntry = {
   id: string;

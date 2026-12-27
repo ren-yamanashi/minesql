@@ -3,19 +3,14 @@ import { href, hrefWith, useRoute } from "../../route/route";
 import { VariantSwitch, useVariant, type Variant } from "../../variant/variant";
 import type { Detail } from "./box-size";
 import { Canvas } from "./canvas";
-import { toDiagram, type Entry } from "./diagram";
+import { toDiagram } from "./diagram";
 import { Legend } from "./legend";
 import type { Direction } from "./likec4";
 import { Panel } from "./panel";
 import { structureModel } from "./structure-model";
-import { Unrelated } from "./unrelated";
 import { views } from "./views";
 import "./structure.css";
 
-const entries: readonly Variant<Entry>[] = [
-  { name: "whole", label: "1 つの箱" },
-  { name: "part", label: "使う構成要素まで" },
-];
 const allDetails: readonly Variant<Detail>[] = [
   { name: "summary", label: "要約" },
   { name: "full", label: "要約・種類・属性" },
@@ -34,16 +29,15 @@ function startingWith<Name extends string>(variants: readonly Variant<Name>[], f
 export default function StructurePage() {
   const route = useRoute();
   const view = views.find((candidate) => candidate.name === route.params.get("view")) ?? views[0];
-  const entry = useVariant(entries, "entry");
   const details = startingWith(allDetails, view.detail);
   const detail = useVariant(details, "detail");
   const directions = startingWith(allDirections, view.direction);
   const direction = useVariant(directions, "direction");
-  const diagram = useMemo(() => toDiagram(structureModel, view, entry), [view, entry]);
+  const diagram = useMemo(() => toDiagram(structureModel, view), [view]);
   const named = route.params.get("element") ?? "";
   const selected = named in structureModel.elements ? named : undefined;
   const select = (element: string | undefined): void => window.location.replace(hrefWith(route, { element }));
-  const id = [view.name, entry, detail, direction].join("_");
+  const id = [view.name, detail, direction].join("_");
 
   return (
     <div className="structure">
@@ -81,10 +75,8 @@ export default function StructurePage() {
             <Panel model={structureModel} elementId={selected} onSelect={select} onClose={() => select(undefined)} />
           </aside>
         )}
-        {selected === undefined && <Unrelated model={structureModel} ids={diagram.unrelated} onSelect={select} />}
       </div>
       <footer className="structure-variants">
-        {view.shows === "neighbours" && <VariantSwitch title="B+Tree の描き方" variants={entries} param="entry" />}
         <VariantSwitch title="箱の中身" variants={details} param="detail" />
         <VariantSwitch title="向き" variants={directions} param="direction" />
       </footer>

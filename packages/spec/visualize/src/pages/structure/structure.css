@@ -200,44 +200,6 @@
   text-decoration: none;
 }
 
-.structure-unrelated {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 240px;
-  overflow-y: auto;
-}
-
-.structure-unrelated h2 {
-  font-size: 14px;
-}
-
-.structure-unrelated ul {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.structure-unrelated button {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  padding: 5px 10px;
-  border: 1px dashed var(--outside);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.structure-unrelated span {
-  color: var(--text-muted);
-}
-
 .structure-variants {
   display: flex;
   flex-wrap: wrap;

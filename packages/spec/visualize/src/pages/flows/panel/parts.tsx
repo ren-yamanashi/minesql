@@ -84,7 +84,7 @@ export function ItemList({ title, refinesMark, items }: ItemListProps) {
             <dt>{kind}</dt>
             {members.map(({ label, href: link, parts, refines }) => (
               <dd key={label}>
-                <a href={link}>{label}</a>
+                {link === undefined ? label : <a href={link}>{label}</a>}
                 {parts.length > 0 && <span className="flows-muted"> ({parts.join("、")})</span>}
                 {refines && <span className="flows-item-mark">{refinesMark}</span>}
               </dd>
