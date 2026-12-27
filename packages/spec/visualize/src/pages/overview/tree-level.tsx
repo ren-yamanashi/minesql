@@ -45,6 +45,8 @@ function Names() {
         </g>
       ))}
       <path d={`M ${pointer.x + cellSize.width / 2 + 2} ${pointer.y + 16} H ${pointer.x + 110}`} />
+      <path d={`M ${at(root.id).x - 4} ${pointer.y + 16} h -24`} />
+      <PartLabel x={at(root.id).x - 84} y={pointer.y + 16} part="最小" />
       <PartLabel x={pointer.x + 116} y={pointer.y + 16} part="ノードポインタ" />
       <path d={`M ${named.x + size.nodeWidth + 4} ${named.y + 16} h 24`} />
       <PartLabel x={named.x + size.nodeWidth + 34} y={named.y + 16} part="ノード" />

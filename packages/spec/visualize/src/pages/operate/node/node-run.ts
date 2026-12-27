@@ -38,10 +38,25 @@ const filled = (count: number): NodePage => {
 
 export const startPage = filled(9);
 
+export const operationNames = { insert: "挿入", delete: "削除" };
+
+/** An operation on a node as the player shows it. */
+export const playedOf = (page: NodePage, operation: NodeOperation) => ({
+  before: page,
+  title: `${operation.key} を${operationNames[operation.kind]}する`,
+  frames: runInNode(page, operation),
+});
+
 export type NodeExample = { title: string; page: NodePage; operation: NodeOperation };
 
+export const splitExample: NodeExample = {
+  title: "45 を挿入してスロットを分割",
+  page: filled(7),
+  operation: { kind: "insert", key: 45 },
+};
+
 export const nodeExamples: readonly NodeExample[] = [
-  { title: "45 を挿入してスロットを分割", page: filled(7), operation: { kind: "insert", key: 45 } },
+  splitExample,
   {
     title: "削除で空いた領域に 45 を挿入",
     page: pageAfter(filled(9), [

@@ -1,32 +1,27 @@
 import { type ReactNode, useId } from "react";
-import { useRoute } from "../../route/route";
+import { href, useRoute } from "../../route/route";
+import { MOST_OWNED } from "../operate/node/node-insert";
 import { chainOf, FIRST_HEAP_NUMBER, type NodePage, type RecordName } from "../operate/node/node-page";
+import { splitExample } from "../operate/node/node-run";
 import type { TreeNode } from "../operate/tree";
 import { PartLabel } from "./hint";
 import { nodeHref, type Step } from "./place";
+import { explainedAs, isEnd, labelOf, stepOf } from "./record-names";
 import { keyText, nodePageOf, sampleTree } from "./sample";
 
 const LEFT = 16;
+/** Where the slots and the list start, right of their names. */
+const ROW = 184;
 const STEP = 112;
 const BOX = { width: 84, height: 42 };
 const HEADER_TOP = 30;
-const SLOT_TOP = 158;
-const LIST_TOP = 278;
-const HEAP_TOP = 382;
+const SLOT_TOP = 118;
+const LIST_TOP = 204;
+const HEAP_TOP = 344;
 const WIDTH = 1000;
-const HEIGHT = 486;
+const HEIGHT = 448;
 
 const DIRECTIONS = { left: "左", right: "右", none: "方向なし" };
-
-const isEnd = (name: RecordName): name is "infimum" | "supremum" => typeof name === "string";
-
-const stepOf = (name: RecordName): Step =>
-  isEnd(name)
-    ? { kind: "field", name: name === "infimum" ? "下端レコード" : "上端レコード" }
-    : { kind: "record", name: String(name) };
-
-const labelOf = (name: RecordName): string =>
-  name === "infimum" ? "下端レコード" : name === "supremum" ? "上端レコード" : keyText(name);
 
 type PartProps = { x: number; y: number; width: number; height?: number; href?: string; kind?: string };
 
@@ -87,28 +82,38 @@ function Headers({ node, page, hrefOf }: { node: TreeNode; page: NodePage; hrefO
   );
 }
 
-function Directory({ page, chain, href }: { page: NodePage; chain: RecordName[]; href: string }) {
+function Directory({ page, chain, href, arrow }: { page: NodePage; chain: RecordName[]; href: string; arrow: string }) {
   const places = page.slots.map(({ owner }) => chain.indexOf(owner));
   return (
     <>
-      <PartLabel x={LEFT} y={SLOT_TOP - 15} part="ページディレクトリ" />
-      <PartLabel x={LEFT + BOX.width + 6} y={SLOT_TOP + BOX.height / 2} part="スロット" isMark />
+      <PartLabel x={LEFT} y={SLOT_TOP + BOX.height / 2} part="ページディレクトリ" />
+      <PartLabel x={ROW + BOX.width + 6} y={SLOT_TOP + BOX.height / 2} part="スロット" isMark />
       {page.slots.map(({ owned }, at) => {
-        const x = LEFT + places[at] * STEP;
-        const first = LEFT + (at === 0 ? 0 : places[at - 1] + 1) * STEP;
-        const middle = x + BOX.width / 2;
+        const x = ROW + places[at] * STEP;
+        const first = ROW + (at === 0 ? 0 : places[at - 1] + 1) * STEP;
         return (
           <g key={at}>
+            <rect
+              className="overview-band"
+              x={first - 8}
+              y={LIST_TOP - 10}
+              width={x + BOX.width - first + 16}
+              height={BOX.height + 58}
+              rx="6"
+            />
+            <text x={first} y={LIST_TOP + BOX.height + 40}>
+              受け持ち {owned} 個{at > 0 && ` (${MOST_OWNED} 個まで)`}
+            </text>
             <Part x={x} y={SLOT_TOP} width={BOX.width} href={href}>
-              <text className="is-middle" x={BOX.width / 2} y="18">
+              <text className="is-middle" x={BOX.width / 2} y="26">
                 スロット {at}
               </text>
-              <text className="is-middle" x={BOX.width / 2} y="34">
-                {owned} 個
-              </text>
             </Part>
-            <path className="overview-line" d={`M ${middle} ${SLOT_TOP + BOX.height} V ${LIST_TOP - 42}`} />
-            <path className="overview-line" d={`M ${first} ${LIST_TOP - 33} v -9 H ${x + BOX.width} v 9`} />
+            <path
+              className="overview-line"
+              d={`M ${x + BOX.width / 2} ${SLOT_TOP + BOX.height} V ${LIST_TOP - 2}`}
+              markerEnd={arrow}
+            />
           </g>
         );
       })}
@@ -119,38 +124,41 @@ function Directory({ page, chain, href }: { page: NodePage; chain: RecordName[];
 function List({ chain, hrefOf, arrow }: { chain: RecordName[]; hrefOf: (step: Step) => string; arrow: string }) {
   return (
     <>
-      <PartLabel x={LEFT} y={LIST_TOP - 15} part="レコードのリスト" />
-      {chain.map((name, at) => (
-        <g key={name}>
-          <Part
-            x={LEFT + at * STEP}
-            y={LIST_TOP}
-            width={BOX.width}
-            href={hrefOf(stepOf(name))}
-            kind={isEnd(name) ? "is-end" : "is-record"}
-          >
-            <text className="is-middle" x={BOX.width / 2} y="26">
-              {labelOf(name)}
-            </text>
-          </Part>
-          {isEnd(name) && (
-            <PartLabel
-              x={LEFT + at * STEP + BOX.width / 2}
-              y={LIST_TOP + BOX.height + 14}
-              part={name === "infimum" ? "下端レコード" : "上端レコード"}
-              isMark
-              isCentered
-            />
-          )}
-          {at < chain.length - 1 && (
-            <path
-              className="overview-line"
-              d={`M ${LEFT + at * STEP + BOX.width} ${LIST_TOP + BOX.height / 2} h ${STEP - BOX.width - 2}`}
-              markerEnd={arrow}
-            />
-          )}
-        </g>
-      ))}
+      <PartLabel x={LEFT} y={LIST_TOP + BOX.height / 2} part="レコードのリスト" />
+      {chain.map((name, at) => {
+        const explained = explainedAs(name);
+        return (
+          <g key={name}>
+            <Part
+              x={ROW + at * STEP}
+              y={LIST_TOP}
+              width={BOX.width}
+              href={hrefOf(stepOf(name))}
+              kind={isEnd(name) ? "is-end" : "is-record"}
+            >
+              <text className="is-middle" x={BOX.width / 2} y="26">
+                {labelOf(name)}
+              </text>
+            </Part>
+            {explained !== undefined && (
+              <PartLabel
+                x={ROW + at * STEP + BOX.width / 2}
+                y={LIST_TOP + BOX.height + 14}
+                part={explained}
+                isMark
+                isCentered
+              />
+            )}
+            {at < chain.length - 1 && (
+              <path
+                className="overview-line"
+                d={`M ${ROW + at * STEP + BOX.width} ${LIST_TOP + BOX.height / 2} h ${STEP - BOX.width - 2}`}
+                markerEnd={arrow}
+              />
+            )}
+          </g>
+        );
+      })}
     </>
   );
 }
@@ -220,10 +228,16 @@ export function NodeLevel({ node }: { node: TreeNode }) {
           </marker>
         </defs>
         <Headers node={node} page={page} hrefOf={hrefOf} />
-        <Directory page={page} chain={chain} href={hrefOf({ kind: "directory", name: "" })} />
+        <Directory page={page} chain={chain} href={hrefOf({ kind: "directory", name: "" })} arrow={arrow} />
         <List chain={chain} hrefOf={hrefOf} arrow={arrow} />
         <Heap page={page} arrow={arrow} />
       </svg>
+      <p className="overview-note">
+        スロットの受け持ちが {MOST_OWNED + 1} 個になると、2 つのスロットに分かれる。
+        <a href={href("operate", { example: splitExample.title })}>
+          「操作して見る」の例「{splitExample.title}」で見る
+        </a>
+      </p>
     </>
   );
 }
