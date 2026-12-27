@@ -3,10 +3,6 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   plugins: [react()],
-  resolve: {
-    // graphology, which @likec4/layouts uses, extends Node's events, and a browser has none
-    alias: { "node:events": "events/", events: "events/" },
-  },
   build: { target: "esnext" },
   server: { port: 5310, strictPort: true },
   run: {

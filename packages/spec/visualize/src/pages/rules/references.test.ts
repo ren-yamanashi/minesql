@@ -21,7 +21,7 @@ describe("referenceTo", () => {
     expect(reference?.href).toBeUndefined();
   });
 
-  it("links an element with no rules to the structure page", () => {
+  it("links an element with no rules to the rules of the element around it", () => {
     // GIVEN
     const to = "elements.btree.persistentCursor.savedPosition";
 
@@ -29,7 +29,7 @@ describe("referenceTo", () => {
     const reference = referenceTo(to);
 
     // THEN
-    expect(reference?.href).toBe("#/structure?view=inside&element=btree.persistentCursor.savedPosition");
+    expect(reference?.href).toBe("#/rules?element=btree.persistentCursor");
   });
 
   it("names an element outside the module without a link", () => {
