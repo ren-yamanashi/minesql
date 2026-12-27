@@ -55,9 +55,3 @@ a.rules-chip:hover {
 .rules-page .rules-scope {
   margin: 10px 0;
 }
-
-.rules-variants {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}

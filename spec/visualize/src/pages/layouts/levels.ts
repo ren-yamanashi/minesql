@@ -4,7 +4,7 @@ import { commonLayouts } from "./common-layouts";
 import { type Field, type Layout, layoutModel } from "./layout-model";
 import { acrossBase, holdingsOf } from "./nesting";
 import { startOfPosition } from "./position";
-import { insideOf, nameOf, nestings } from "./view";
+import { insideOf, nameOf, nestings, ROW_VERSION } from "./view";
 
 export type LevelCell = Cell & {
   field?: Field;
@@ -46,6 +46,8 @@ const root = Object.keys(layoutModel.layouts).find((id) => !held.includes(id) &&
 /** A record is drawn as one band: what is before its origin, then the columns of one kind of index. */
 const beforeOrigin = held.find((id) => layoutModel.layouts[id].direction === "backward") ?? "";
 const recordKinds = acrossBase(layoutModel, beforeOrigin, nestings);
+
+const CLUSTERED = "clustered-record";
 
 const rootFields = layoutModel.layouts[root].fields;
 const fieldWithParts = (name: string | undefined): Field | undefined =>
@@ -105,7 +107,7 @@ function bandAt(id: string): Band {
     const { inAddressOrder } = bandOf(layoutOf(id));
     return { id, title: name, base, cells: cellsOf(id), choices: [], inAddressOrder, notes: notesOf(layoutOf(id)) };
   }
-  const before = cellsOf(beforeOrigin);
+  const before = cellsOf(beforeOrigin).filter(({ cell }) => id === CLUSTERED || cell.name !== ROW_VERSION);
   return {
     id,
     title: "レコード",

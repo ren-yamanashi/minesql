@@ -1,6 +1,6 @@
 import { bandOf, type Cell, NOT_IN_ORDER, partsOf } from "../layouts/band";
 import { type Field, layoutModel } from "../layouts/layout-model";
-import { insideOf, nameOf, titles } from "../layouts/view";
+import { conditionOf, insideOf, nameOf, ROW_VERSION, titles } from "../layouts/view";
 import type { TreeNode } from "../operate/tree";
 import type { Step } from "./place";
 import { keyText, nodePageOf } from "./sample";
@@ -20,7 +20,8 @@ const listed = (title: string, values: Record<string, string> = {}): string[] =>
       ];
 
 function textOf(field: Field): string | undefined {
-  const { meaning, when, values, flags } = field;
+  const { meaning, values, flags } = field;
+  const condition = conditionOf(field);
   const parts = partsOf(field).map(({ name, position, size, value }) => [
     position || size,
     value === undefined ? name : `${name} (値は ${value})`,
@@ -28,7 +29,7 @@ function textOf(field: Field): string | undefined {
   const texts = [
     // Where the inside can be opened, the model may repeat its title here
     ...(meaning === undefined || titles.includes(meaning) ? [] : [meaning]),
-    ...(when === undefined ? [] : [`あるとき: ${when}`]),
+    ...(condition === undefined ? [] : [condition]),
     ...listed("値", values),
     ...listed("印", flags),
     ...listed("内訳", Object.fromEntries(parts)),
@@ -75,7 +76,9 @@ const POINTER: ByteCell[] = [
 /** A record keeps its header and lengths before its origin, and its columns after it. */
 function recordBytes(name: string, node: TreeNode): Bytes {
   const isPointer = node.level > 0;
-  const before = cellsOf("before-origin").filter(({ kind }) => kind !== "empty");
+  const before = cellsOf("before-origin").filter(
+    (cell) => cell.kind !== "empty" && !(isPointer && cell.name === ROW_VERSION),
+  );
   const after = isPointer ? POINTER : cellsOf("clustered-record");
   return {
     title: `${isPointer ? "ノードポインタ" : "レコード"} ${keyText(Number(name))}`,

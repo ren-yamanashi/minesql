@@ -6,12 +6,12 @@ import { titleOf } from "./headline";
 import { rules, toList, type Rule } from "./model";
 import { partLabel } from "./parts";
 import { referenceTo } from "./references";
-import { RuleItem, type ItemContext, type View } from "./rule-item";
+import { RuleItem, type ItemContext } from "./rule-item";
 
-const contextOf = (view: View): ItemContext => ({ view, hrefOf: (rule) => `#${rule}` });
+const context: ItemContext = { hrefOf: (rule) => `#${rule}` };
 
-const markupOf = (rule: Rule, view: View, trail: string[]): string =>
-  renderToStaticMarkup(<RuleItem rule={rule} trail={trail} context={contextOf(view)} />);
+const markupOf = (rule: Rule, trail: string[]): string =>
+  renderToStaticMarkup(<RuleItem rule={rule} trail={trail} context={context} />);
 
 /** The text of a rule that its opened form must show, whatever the form is. */
 function textsOf(rule: Rule): string[] {
@@ -44,30 +44,20 @@ const escaped = (text: string): string => renderToStaticMarkup(<>{text}</>);
 
 describe("RuleItem", () => {
   it("draws every rule open with all the text of its form", () => {
-    // GIVEN
-    const views: View[] = ["list", "cards"];
-
     // WHEN
-    const missing = rules.flatMap((rule) =>
-      views.flatMap((view) => {
-        // Links cut an expression into pieces
-        const text = markupOf(rule, view, [rule.id]).replaceAll(/<[^>]*>/g, "");
-        return textsOf(rule).filter((one) => !text.includes(escaped(one)));
-      }),
-    );
+    const missing = rules.flatMap((rule) => {
+      // Links cut an expression into pieces
+      const text = markupOf(rule, [rule.id]).replaceAll(/<[^>]*>/g, "");
+      return textsOf(rule).filter((one) => !text.includes(escaped(one)));
+    });
 
     // THEN
     expect(missing).toEqual([]);
   });
 
   it("draws every rule closed as a link that opens it", () => {
-    // GIVEN
-    const views: View[] = ["list", "split"];
-
     // WHEN
-    const unlinked = rules.filter((rule) =>
-      views.some((view) => !markupOf(rule, view, []).includes(`href="#${rule.id}"`)),
-    );
+    const unlinked = rules.filter((rule) => !markupOf(rule, []).includes(`href="#${rule.id}"`));
 
     // THEN
     expect(unlinked).toEqual([]);

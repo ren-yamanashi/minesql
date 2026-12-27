@@ -24,6 +24,8 @@ export function useMap({ world, targetOf, limitsOf }: Options) {
   const latest = useRef<View>(undefined);
   const flight = useRef(0);
   const press = useRef<Press>(undefined);
+  /** The place the reader moved away from by hand, to which a new size of the window must not take the map back. */
+  const left = useRef<Options["targetOf"]>(undefined);
 
   const show = useCallback((next: View) => {
     latest.current = next;
@@ -60,7 +62,7 @@ export function useMap({ world, targetOf, limitsOf }: Options) {
   }, []);
 
   useLayoutEffect(() => {
-    if (port !== undefined) flyTo(targetOf(port));
+    if (port !== undefined && left.current !== targetOf) flyTo(targetOf(port));
     return () => cancelAnimationFrame(flight.current);
   }, [port, targetOf, flyTo]);
 
@@ -68,9 +70,10 @@ export function useMap({ world, targetOf, limitsOf }: Options) {
     (factor: number, at = { x: 0, y: 0 }) => {
       if (port === undefined || latest.current === undefined) return;
       cancelAnimationFrame(flight.current);
+      left.current = targetOf;
       show(within(zoomAt(latest.current, factor, at, limitsOf(latest.current, port)), world));
     },
-    [port, limitsOf, world, show],
+    [port, limitsOf, targetOf, world, show],
   );
 
   useEffect(() => {
@@ -101,6 +104,7 @@ export function useMap({ world, targetOf, limitsOf }: Options) {
       if (!from.isDrag) {
         if (Math.hypot(moved.x, moved.y) < SLACK) return;
         from.isDrag = true;
+        left.current = targetOf;
         cancelAnimationFrame(flight.current);
         from.view = latest.current ?? from.view;
         currentTarget.setPointerCapture(pointerId);
@@ -118,7 +122,10 @@ export function useMap({ world, targetOf, limitsOf }: Options) {
     onDragStart: (event: { preventDefault: () => void }) => event.preventDefault(),
   };
 
-  const flyBack = () => port !== undefined && flyTo(targetOf(port));
+  const flyBack = () => {
+    left.current = undefined;
+    if (port !== undefined) flyTo(targetOf(port));
+  };
 
   return { ref, port, view, zoom, flyBack, handlers };
 }

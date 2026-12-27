@@ -5,10 +5,7 @@ import { headlineOf } from "./headline";
 import { childrenOf } from "./hierarchy";
 import { elementName, type Rule } from "./model";
 
-export type View = "list" | "split" | "cards";
-
 export type ItemContext = {
-  view: View;
   /** The element that needs no name on each rule, because the page or the group already names it. */
   element?: string;
   /** The hash that opens the given rule, or closes the open one. */
@@ -26,11 +23,11 @@ function Mark({ rule }: { rule: Rule }) {
   );
 }
 
-function Row({ rule, isCurrent, href, element }: { rule: Rule; isCurrent: boolean; href: string; element?: string }) {
+function Row({ rule, href, element }: { rule: Rule; href: string; element?: string }) {
   const { condition, text, note } = headlineOf(rule);
   const details = childrenOf(rule).length;
   return (
-    <a className="rules-row" href={href} aria-current={isCurrent ? "true" : undefined}>
+    <a className="rules-row" href={href}>
       <Mark rule={rule} />
       <span className="rules-row-text">
         {condition !== undefined && (
@@ -48,7 +45,7 @@ function Row({ rule, isCurrent, href, element }: { rule: Rule; isCurrent: boolea
   );
 }
 
-export function Children({ rule, trail, context }: Props) {
+function Children({ rule, trail, context }: Props) {
   const children = childrenOf(rule);
   if (children.length === 0) return null;
   return (
@@ -63,22 +60,11 @@ export function Children({ rule, trail, context }: Props) {
 
 /** `trail` holds the rules to open below the parent of this rule: this rule is open when it comes first. */
 export function RuleItem({ rule, trail, context }: Props) {
-  const isOpen = trail[0] === rule.id;
-  const isCurrent = isOpen && trail.length === 1;
-  const rest = isOpen ? trail.slice(1) : [];
-  const { view, element, hrefOf } = context;
+  const { element, hrefOf } = context;
+  if (trail[0] !== rule.id) return <Row rule={rule} href={hrefOf(rule.id)} element={element} />;
 
-  if (view === "split" || (view === "list" && !isOpen)) {
-    return (
-      <div data-rule={isCurrent ? rule.id : undefined}>
-        <Row rule={rule} isCurrent={isCurrent} href={hrefOf(rule.id)} element={element} />
-        {isOpen && <Children rule={rule} trail={rest} context={context} />}
-      </div>
-    );
-  }
-
+  const isCurrent = trail.length === 1;
   const { name, question } = formInfo(rule.shape);
-  const details = childrenOf(rule).length;
   return (
     <article className="rules-card" data-rule={isCurrent ? rule.id : undefined} data-current={isCurrent}>
       <header className="rules-card-header">
@@ -87,11 +73,11 @@ export function RuleItem({ rule, trail, context }: Props) {
         {isCurrent && <span className="rules-muted">{question}</span>}
         {rule.of !== element && <span className="rules-row-element">{elementName(rule.of)}</span>}
         <a className="rules-button" href={hrefOf(isCurrent ? undefined : rule.id)}>
-          {isCurrent ? "閉じる" : `説明${details > 0 ? `と詳しい規則 ${details} 件` : ""}を開く`}
+          {isCurrent ? "閉じる" : `説明と詳しい規則 ${childrenOf(rule).length} 件を開く`}
         </a>
       </header>
       <Figure rule={rule} />
-      {isOpen && <Children rule={rule} trail={rest} context={context} />}
+      <Children rule={rule} trail={trail.slice(1)} context={context} />
       {isCurrent && <Annotations rule={rule} />}
     </article>
   );

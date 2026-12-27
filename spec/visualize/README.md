@@ -31,7 +31,6 @@ A directory `src/pages/<name>/` with `meta.ts` (the title, the question and the 
 - `operate` is an exception: the model holds its rules as sentences, so `src/pages/operate/simulate/` (the tree) and `src/pages/operate/node/` (inside one node) carry them out by hand, and tests check that the steps follow the flows of the model
 - `overview` and `layouts` are exceptions as well: they name the few fields and layouts of a page that they draw in a way of their own
 - What the model does not hold and a page needs to draw goes in a data file of the page, apart from the code, with a test that it covers every item of the model
-- A choice of appearance that is not settled stays as variants the reader switches (`src/variant/`), held in the URL
 
 ## Links
 
