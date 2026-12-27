@@ -1,0 +1,63 @@
+.nodes {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.nodes.is-stacked {
+  flex-direction: column;
+  align-items: center;
+}
+
+.nodes > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.nodes-cells {
+  display: flex;
+  color: var(--text);
+}
+
+.nodes-cells span,
+.nodes-incoming {
+  height: 30px;
+  border: 1px solid var(--inside);
+  background: #dfebfa;
+  font-size: 13px;
+  line-height: 28px;
+  text-align: center;
+}
+
+.nodes-cells .is-free {
+  border: 1px dashed var(--line);
+  background: var(--surface);
+}
+
+.nodes-cells .is-deleted {
+  border-color: var(--outside);
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.nodes-cells .is-moved,
+.nodes-incoming {
+  border: 1px solid var(--warn);
+  background: #fdeedd;
+}
+
+.nodes-incoming {
+  margin-bottom: 8px;
+  border-radius: 4px;
+}
+
+.nodes-arrow {
+  width: 0;
+  margin: 10px 0;
+  border: 7px solid transparent;
+  border-top-color: var(--outside);
+  border-bottom: 0;
+}

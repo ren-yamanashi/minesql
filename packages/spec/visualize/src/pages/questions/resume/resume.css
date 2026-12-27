@@ -1,0 +1,30 @@
+.resume {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.resume dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 14px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.resume dt {
+  color: var(--text-muted);
+}
+
+.resume dd {
+  margin: 0;
+}
+
+.resume .is-changed {
+  color: var(--warn);
+}

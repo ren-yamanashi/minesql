@@ -1,0 +1,87 @@
+.questions .cases-ask {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 10px 24px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cases {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.cases > a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.cases > a::before {
+  position: absolute;
+  bottom: 100%;
+  height: 28px;
+  border-left: 1px solid var(--outside);
+  content: "";
+}
+
+.cases > a:hover {
+  background: var(--surface-muted);
+}
+
+.cases > a[aria-current="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.cases-when {
+  position: absolute;
+  top: -14px;
+  padding: 2px 14px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  white-space: nowrap;
+}
+
+.cases > a > strong {
+  font-size: 16px;
+}
+
+.cases-figure {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.cases-effect {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.cases-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.cases-details > :has(table) {
+  grid-column: 1 / -1;
+}
+
+.cases-links {
+  display: flex;
+  gap: 24px;
+}

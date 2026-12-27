@@ -1,0 +1,30 @@
+.usage {
+  position: relative;
+  width: 240px;
+  padding: 26px 0 8px;
+}
+
+.usage-node {
+  border: 1px solid var(--inside);
+  border-radius: 4px;
+}
+
+.usage-node span {
+  display: block;
+  height: 38px;
+  background: #dfebfa;
+  font-size: 13px;
+  line-height: 38px;
+  text-align: center;
+}
+
+.usage-threshold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  padding-left: 6px;
+  border-left: 2px dashed var(--warn);
+  color: var(--warn);
+  font-size: 12px;
+}

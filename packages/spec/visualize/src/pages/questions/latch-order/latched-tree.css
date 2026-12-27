@@ -1,0 +1,45 @@
+.latched-tree .is-S {
+  --latch: #14776a;
+}
+
+.latched-tree .is-SX {
+  --latch: #7a3fc4;
+}
+
+.latched-tree .is-X {
+  --latch: #b3261e;
+}
+
+.latched-tree path {
+  fill: none;
+  stroke: var(--outside);
+}
+
+.latched-tree-name {
+  fill: var(--text-muted);
+  font-size: 12px;
+}
+
+.latched-tree-frame {
+  fill: none;
+  stroke: var(--latch);
+  stroke-width: 2;
+  stroke-dasharray: 8 5;
+}
+
+.latched-tree-node {
+  fill: var(--surface);
+  stroke: var(--latch, var(--line));
+}
+
+.latched-tree-tag rect {
+  fill: var(--latch);
+}
+
+.latched-tree-tag text {
+  fill: var(--surface);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}

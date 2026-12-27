@@ -1,0 +1,90 @@
+.questions {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 16px 24px 80px;
+}
+
+.questions h1 {
+  margin: 4px 0 18px;
+  font-size: 20px;
+}
+
+.questions h2 {
+  margin: 28px 0 10px;
+  font-size: 16px;
+}
+
+.questions-hint {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.questions-scenes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.questions-scenes section {
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.questions-scenes h2 {
+  margin: 0 0 8px;
+}
+
+.questions-scenes ul {
+  margin: 0;
+  padding: 0;
+  color: var(--text-muted);
+  line-height: 2;
+  list-style: none;
+}
+
+.questions-rule {
+  margin-bottom: 12px;
+}
+
+.questions-rule p {
+  margin: 0;
+}
+
+.questions-rule span {
+  color: var(--text-muted);
+}
+
+.questions-rule a {
+  font-size: 12px;
+}
+
+.questions-find {
+  width: 420px;
+  margin-bottom: 20px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.questions-found {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.questions-found li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.questions-found .questions-tag {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 12px;
+  text-decoration: none;
+}
