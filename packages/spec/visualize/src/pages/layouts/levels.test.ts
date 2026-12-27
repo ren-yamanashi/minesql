@@ -23,6 +23,8 @@ describe("levelsOf", () => {
 
   it.each([
     ["page-header", undefined, ["ページの配置", "ページヘッダーの欄"]],
+    ["ファイルヘッダー", undefined, ["ページの配置", "ファイルヘッダーの欄"]],
+    ["トレーラー", undefined, ["ページの配置", "トレーラーの欄"]],
     ["before-origin", undefined, ["ページの配置", "レコード"]],
     ["secondary-record", undefined, ["ページの配置", "レコード"]],
     ["record-header", undefined, ["ページの配置", "レコード", "レコードヘッダーの 5 バイト"]],
