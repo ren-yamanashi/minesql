@@ -6,7 +6,6 @@ export const partTexts = {
   クラスタ化インデックス: "テーブル本体。主キーの順に、行の全カラムを持つ",
   セカンダリインデックス:
     "主キーのほかのカラムで探すための B+Tree。キーのカラムに主キーのカラムを足して、行を一意にする",
-  "インデックス ID": "インデックスを区別する番号。どのノードも、ページヘッダーに同じ番号を持つ",
   ルートノードのページ番号:
     "ツリーの高さが変わっても、ルートノードは同じページを使い続ける。ディクショナリの定義が持つ",
   "リーフノード用の segment": "リーフノードのページは、この segment から確保する",
@@ -43,7 +42,6 @@ export type PartName = keyof typeof partTexts;
 export const partElements: Partial<Record<PartName, string>> = {
   クラスタ化インデックス: "btree.index",
   セカンダリインデックス: "btree.index",
-  "インデックス ID": "btree.index",
   ルートノードのページ番号: "btree.index",
   "リーフノード用の segment": "btree.index",
   "ブランチノード用の segment": "btree.index",

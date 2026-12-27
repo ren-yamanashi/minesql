@@ -121,8 +121,6 @@ export function IndexLevel({ isNamed }: { isNamed: boolean }) {
           <text className="overview-index-number" x={middle + 102} y={top + 23}>
             {root.page}
           </text>
-          <rect className="overview-index-value" x={middle + 150} y={top} width="150" height="36" rx="6" />
-          <PartLabel x={middle + 162} y={top + 18} part="インデックス ID" />
         </>
       )}
     </svg>
