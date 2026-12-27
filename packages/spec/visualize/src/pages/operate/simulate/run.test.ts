@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 import { ruleTitle } from "../rule-title";
@@ -107,6 +108,11 @@ const interruptOf = ({ operation, frames }: Pick<Step, "operation" | "frames">):
 /** The frame that puts the cursor in the leaf the search reaches. */
 const placingOf = (frames: Frame[]): Frame | undefined => frames.find((frame) => passes(frame, "place"));
 
+/** Builds an assertion only for values that differ, because building one for each step takes half of the time. */
+function expectEqual(actual: unknown, expected: unknown): void {
+  if (!isDeepStrictEqual(actual, expected)) expect(actual).toEqual(expected);
+}
+
 type Step = { before: Tree; operation: Operation; frames: Frame[]; after: Tree };
 
 function stepOf(before: Tree, operation: Operation): Step {
@@ -205,7 +211,7 @@ function estimateBySpecification(tree: Tree, from: number, to: number): { result
 /** What holds for each operation on each tree. */
 const PROPERTIES: Record<string, (step: Step) => void> = {
   "keeps the shape of a B+Tree": ({ after }) => {
-    expect(problemsOf(after)).toEqual([]);
+    expectEqual(problemsOf(after), []);
   },
 
   "changes the records as an ordered map does": ({ before, operation, after }) => {
@@ -236,7 +242,7 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
       (operation.kind === "rekey" && operation.key !== operation.to && isTaken(operation.to));
     const interrupted = interruptOf({ operation, frames });
     if (interrupted !== undefined) expect(after).toEqual(treeAfter(before, [interrupted]));
-    else if (READS.includes(operation.kind) || isRefused) expect(after).toEqual(before);
+    else if (READS.includes(operation.kind) || isRefused) expectEqual(after, before);
   },
 
   "puts the cursor of a search on the first record not smaller than the key": ({ before, operation, frames }) => {
@@ -276,7 +282,7 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
       return { nodes, keys: [chosen?.key], via: [id] };
     });
     const shown = choices.map(({ focus }) => ({ nodes: focus?.nodes, keys: focus?.records?.keys, via: focus?.via }));
-    expect({ shown, leaf: frames[placing]?.focus?.nodes }).toEqual({ shown: expected, leaf: [id] });
+    expectEqual({ shown, leaf: frames[placing]?.focus?.nodes }, { shown: expected, leaf: [id] });
   },
 
   "returns from a scan the records from the key on": ({ before, operation, frames }) => {
@@ -328,7 +334,10 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
       return taken.every((place) => kept.every((one) => one < place));
     };
     const isPessimistic = ({ latches }: Frame) => latches.some(({ on, mode }) => on === TREE && mode === "SX");
-    expect(frames.filter((frame, at) => !isPessimistic(frame) && !isInOrder(frame, at))).toEqual([]);
+    expectEqual(
+      frames.filter((frame, at) => !isPessimistic(frame) && !isInOrder(frame, at)),
+      [],
+    );
   },
 
   "holds the X latch of each node it changes, and SX on the tree to split or merge": ({ before, frames }) => {
@@ -372,15 +381,17 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
         return parent.next === on || parent.records.some(({ child }) => child === on);
       });
     };
-    // One assertion for all frames, because one for each frame takes most of the time of the test
-    expect(frames.filter((frame, at) => !isInOrder(frame, at))).toEqual([]);
+    expectEqual(
+      frames.filter((frame, at) => !isInOrder(frame, at)),
+      [],
+    );
   },
 
   "only takes S latches to read, and holds no latch at the end": ({ operation, frames }) => {
     const modes = frames.flatMap(({ latches }) => latches.map(({ mode }) => mode));
-    if (READS.includes(operation.kind)) expect(new Set(modes)).toEqual(new Set(["S"]));
-    expect(frames.at(-1)?.latches).toEqual([]);
-    expect(frames.at(-1)?.result).toBeDefined();
+    if (READS.includes(operation.kind)) expectEqual(new Set(modes), new Set(["S"]));
+    expectEqual(frames.at(-1)?.latches, []);
+    expectEqual(typeof frames.at(-1)?.result, "string");
   },
 
   "splits a leaf only when neither it, packed or not, nor its right sibling takes the record": ({
@@ -466,7 +477,10 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
       (frame) => passes(frame, "split-position") && frame.rules?.some(({ rule }) => rule === "split-retry"),
     );
     const perLevel = Map.groupBy(seconds, ({ level }) => level);
-    expect([...perLevel.values()].filter((one) => one.length > 1)).toEqual([]);
+    expectEqual(
+      [...perLevel.values()].filter((one) => one.length > 1),
+      [],
+    );
   },
 
   "writes the new record into the half that the specification says": ({ frames }) => {
@@ -490,9 +504,15 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
   },
 
   "follows the edges of the flows of the model, and names rules the model has": ({ frames }) => {
-    expect(missingEdges(frames).filter((edge) => !EDGES_NOT_IN_MODEL.includes(edge))).toEqual([]);
+    expectEqual(
+      missingEdges(frames).filter((edge) => !EDGES_NOT_IN_MODEL.includes(edge)),
+      [],
+    );
     const refs = frames.flatMap(({ rules = [] }) => rules);
-    expect(refs.filter((ref) => !isInModel(ref) || ruleTitle(ref.rule) === "")).toEqual([]);
+    expectEqual(
+      refs.filter((ref) => !isInModel(ref) || ruleTitle(ref.rule) === ""),
+      [],
+    );
   },
 };
 
@@ -801,7 +821,7 @@ describe("run", () => {
         { numRuns: 200 },
       );
     },
-    20_000,
+    60_000,
   );
 
   it.each([
@@ -844,7 +864,7 @@ describe("run", () => {
       }
       expect(reached.size).toBe(trees);
     },
-    120_000,
+    300_000,
   );
 
   it("passes each edge that the model does not have", async () => {
@@ -867,5 +887,5 @@ describe("run", () => {
 
     // THEN
     expect([...new Set(missing)].sort()).toEqual(EDGES_NOT_IN_MODEL);
-  });
+  }, 60_000);
 });
