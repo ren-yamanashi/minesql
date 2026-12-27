@@ -7,6 +7,8 @@ const TITLES: Record<string, string> = {
   "insert-equal-key-delete-marked": "削除マークの付いたレコードの再利用",
   "last-insert-set": "最後の挿入位置の記録",
   "last-insert-reset": "最後の挿入位置のリセット",
+  "last-insert-copied": "レコードを移した後の最後の挿入位置",
+  "early-split": "早めの分割",
   "insert-to-right-sibling": "右の兄弟ノードへの挿入",
   "insert-to-right-sibling-done": "右の兄弟ノードに挿入した後の境界キー",
   "split-direction": "新しいノードの向き",

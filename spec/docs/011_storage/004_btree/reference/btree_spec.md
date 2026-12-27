@@ -55,6 +55,9 @@
   - 挿入の方向の更新: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1358-L1384)
   - 方向を決めた後に最後の挿入位置を新しいレコードにする: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L1387)
   - レコードを消すと最後の挿入位置を 0 に戻す: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L2380-L2388)
+  - 書き写した先のノードの最後の挿入位置
+    - 空のノードへ末尾までのレコードを移すと 0 にする: [page_copy_rec_list_end](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L569-L586)、[page_copy_rec_list_end_to_created_page](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L2223-L2226)
+    - それ以外は 1 件ずつ挿入する: [page_copy_rec_list_end_no_locks](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L496-L512)、[page_copy_rec_list_start](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L718-L726)、再編成: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L1224-L1231)
   - 削除でノードの中を変える順: [page_cur_delete_rec](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L2307-L2445)
     - 領域をリストに繋ぎ、削除済みの合計バイト数を増やし、レコード数を 1 減らす: [page_mem_free](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L890-L920)
     - レコードが 1 つだけのノードは空の状態に作り直す: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L2348-L2364)、最大のトランザクション ID を残す: [page_create_empty](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L429-L457)
@@ -74,6 +77,7 @@
     - [row0mysql.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0mysql.cc#L415-L435)
     - VARCHAR はバイト列だけを置く: [row0mysql.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0mysql.cc#L437-L455)
   - 行バージョンのあるテーブルでは現在の行バージョンを 1 バイトで書く: [rem0rec.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rem0rec.cc#L795-L812)、[rem0rec.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rem0rec.cc#L1069-L1083)
+  - 行バージョンを書くのはクラスタ化インデックスのリーフノードのレコードだけ: [has_instant_cols_or_row_versions](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/dict0mem.h#L1352-L1359)、[rem0rec.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rem0rec.cc#L795-L808)、[rec.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.cc#L71)
   - 行バージョンのないレコードはバージョン 0 として読み、カラムを物理的な位置の順に 3 つに分ける
     - [rec_init_offsets_comp_ordinary](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/rem/rec.h#L1113-L1205)
   - 足されたバージョンより古いレコードは既定値を使う

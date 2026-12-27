@@ -35,7 +35,7 @@ export const updatePlace: Answer = {
         { rule: "optimistic-update-reorganize" },
         { rule: "update-switch-to-pessimistic" },
       ],
-      simulation: "20 を大きくする更新で分割",
+      simulation: "60 を大きくする更新で分割",
       next: "split-point",
     },
     {

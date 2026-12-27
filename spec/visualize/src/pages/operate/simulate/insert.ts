@@ -3,8 +3,9 @@ import { pageText } from "./descend";
 import { addRecord, reorganize, setLastInsert } from "./edit";
 import { descendPessimistic } from "./pessimistic";
 import { locate } from "./search";
-import { fitsAsIs, fitsHole, roomIn, unusedIn } from "./space";
+import { CAPACITY, fitsAsIs, fitsHole, roomIn, unusedIn } from "./space";
 import { splitAndInsert, takesSplit } from "./split";
+import { splitPointOf } from "./split-point";
 import { type Focus, type Trace, visits } from "./trace";
 import { replaceRecord } from "./update-record";
 
@@ -12,7 +13,19 @@ const TRY_INSERT = "レコードの挿入を試みる";
 
 const REORGANIZED = "レコードをキーの順に書き直して、分かれていた空きを 1 つにまとめる";
 
+/** The cells that an insert in the order of the keys leaves free for records that grow later. */
+const RESERVED = CAPACITY / 16;
+
 type NewRecord = { value?: number; size?: number };
+
+/** The row of the rule by which the leaf splits although the record fits. */
+function earlySplitOf(node: TreeNode, at: number, key: number, size: number): string | undefined {
+  const isRoomLeft = RESERVED + size <= roomIn(node);
+  if (node.records.length < 2 || roomIn(node) < size || isRoomLeft) return undefined;
+  const { rules } = splitPointOf(node, at, key);
+  if (rules.some(({ part, rule }) => rule === "split-direction" && part === "cases.1")) return "rows.1";
+  return rules.some(({ part, rule }) => rule === "split-direction" && part === "cases.2") ? "rows.2" : undefined;
+}
 
 /** Returns false when a record without a delete mark has the key, which leaves the tree as it is. */
 export function insert(trace: Trace, key: number, { value = 1, size = 1 }: NewRecord = {}): boolean {
@@ -23,6 +36,18 @@ export function insert(trace: Trace, key: number, { value = 1, size = 1 }: NewRe
 
   const record = { key, value, size };
   const focus = { nodes: [leaf], position: { node: leaf, index: cursor + 1, label: `${key} の位置` } };
+  const early = earlySplitOf(node, cursor + 1, key, size);
+  if (early !== undefined) {
+    trace.show({
+      path: visits("insert", ...(fitsAsIs(node, size) ? ["fits:yes"] : ["fits:no", "fits-after-reorganize:yes"])),
+      text: TRY_INSERT,
+      note: `${size} マスのレコードは入るが、挿入すると ${pageText(node)} の空きが無くなる。${key} は最後の挿入の${early === "rows.1" ? "直後" : "直前"}で、キーの順の挿入が続いているので、後の更新でレコードが伸びるときのための空きを残して、悲観モードで分割する (早めの分割)`,
+      rules: [{ rule: "early-split", part: early }],
+      focus,
+    });
+    insertPessimistic(trace, leaf, record, focus);
+    return true;
+  }
   if (fitsAsIs(node, size)) {
     trace.show({
       path: visits("insert", "fits:yes"),
@@ -46,10 +71,14 @@ export function insert(trace: Trace, key: number, { value = 1, size = 1 }: NewRe
     note: `${pageText(node)} の空きは、ノードを再編成 (レコードを詰め直すこと) しても ${roomIn(node)} マスなので、${size} マスのレコードが入らない。悲観モードに切り替えて分割する`,
     focus,
   });
-  descendPessimistic(trace, key, "insert", takesSplit);
+  insertPessimistic(trace, leaf, record, focus);
+  return true;
+}
+
+function insertPessimistic(trace: Trace, leaf: string, record: { key: number } & NewRecord, focus: Focus): void {
+  descendPessimistic(trace, record.key, "insert", takesSplit);
   trace.show({ path: visits("insert", "reserve-extent"), focus });
   splitAndInsert(trace, leaf, record);
-  return true;
 }
 
 function placeText(node: TreeNode, size: number): string {

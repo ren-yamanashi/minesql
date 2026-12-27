@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
+import { findNode } from "../../operate/tree";
 import { pathOf, type Step } from "../place";
 import { sampleTree } from "../sample";
 import { fitPanel, isTreeShown, limitsOf, panelAt, panelInMiddle, shownPanels } from "./panels";
 import { world } from "./scene";
 import { fit } from "./view";
 
-const leaf = sampleTree.nodes.filter(({ level }) => level === 0)[1];
+const leaf = findNode(sampleTree, "page7");
 const port = { width: 1400, height: 776 };
 /** Wide, low and upright. */
 const windows = [port, { width: 900, height: 420 }, { width: 720, height: 900 }];

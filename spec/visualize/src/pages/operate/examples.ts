@@ -7,7 +7,11 @@ const inserts = (...keys: number[]): Operation[] => keys.map((key) => ({ kind: "
 
 const tens = (count: number): number[] => Array.from({ length: count }, (_, at) => (at + 1) * 10);
 
-export const startTree = treeAfter(emptyTree, inserts(...tens(11)));
+// The inserts in the order of the keys leave room in each leaf, and 55 fills one
+export const startTree = treeAfter(emptyTree, inserts(...tens(11), 55));
+
+/** The last leaf is full, because 80 is not next to the last insert when it comes. */
+const fullAtEnd = treeAfter(emptyTree, inserts(...tens(5), 70, 60, 80));
 
 const halfEmpty = treeAfter(emptyTree, [
   ...inserts(...tens(6)),
@@ -18,20 +22,25 @@ const halfEmpty = treeAfter(emptyTree, [
 
 /** Trees with an operation that shows what the operations of a tree at hand seldom reach. */
 export const examples: readonly Example[] = [
-  { title: "55 をノードの途中に挿入して分割", tree: startTree, operation: { kind: "insert", key: 55 } },
+  { title: "65 をノードの途中に挿入して分割", tree: startTree, operation: { kind: "insert", key: 65 } },
   {
     title: "90 を末尾に挿入して分割",
-    tree: treeAfter(emptyTree, inserts(...tens(8))),
+    tree: fullAtEnd,
     operation: { kind: "insert", key: 90 },
   },
   {
+    title: "80 を末尾に挿入して、空きがあっても早めに分割",
+    tree: treeAfter(emptyTree, inserts(...tens(7))),
+    operation: { kind: "insert", key: 80 },
+  },
+  {
     title: "85 を右の兄弟ノードに挿入して分割を避ける",
-    tree: startTree,
+    tree: treeAfter(fullAtEnd, inserts(90, 100)),
     operation: { kind: "insert", key: 85 },
   },
   {
     title: "85 を挿入してルートノードまで分割",
-    tree: treeAfter(emptyTree, inserts(...tens(16))),
+    tree: treeAfter(emptyTree, inserts(...tens(8), 100, 90, 110)),
     operation: { kind: "insert", key: 85 },
   },
   {
@@ -45,9 +54,9 @@ export const examples: readonly Example[] = [
     operation: { kind: "insert", key: 25, size: 2 },
   },
   {
-    title: "20 を大きくする更新で分割",
+    title: "60 を大きくする更新で分割",
     tree: startTree,
-    operation: { kind: "update", key: 20, size: 2 },
+    operation: { kind: "update", key: 60, size: 2 },
   },
   {
     title: "50 を小さくする更新でマージ",
@@ -60,9 +69,9 @@ export const examples: readonly Example[] = [
     operation: { kind: "update", key: 50, size: 1 },
   },
   {
-    title: "小さい方への走査の途中で、別の操作が 100 を消す",
-    tree: treeAfter(startTree, [{ kind: "delete", key: 100 }]),
-    operation: { kind: "scan", key: 110, isBackward: true, interrupt: { kind: "purge" } },
+    title: "小さい方への走査の途中で、別の操作が 60 を消す",
+    tree: treeAfter(startTree, [{ kind: "delete", key: 60 }]),
+    operation: { kind: "scan", key: 70, isBackward: true, interrupt: { kind: "purge" } },
   },
   {
     title: "小さい方への走査の途中で、左のリーフノードがマージされる",
@@ -77,7 +86,12 @@ export const examples: readonly Example[] = [
   { title: "パージで左の兄弟ノードへマージ", tree: halfEmpty, operation: { kind: "purge" } },
   {
     title: "パージでツリーが低くなる",
-    tree: treeAfter(halfEmpty, [{ kind: "purge" }, { kind: "delete", key: 10 }]),
+    tree: treeAfter(halfEmpty, [
+      { kind: "purge" },
+      { kind: "delete", key: 10 },
+      { kind: "purge" },
+      { kind: "delete", key: 20 },
+    ]),
     operation: { kind: "purge" },
   },
 ];

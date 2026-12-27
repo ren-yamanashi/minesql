@@ -54,7 +54,7 @@ export const splitPoint: Answer = {
         { rule: "split-middle" },
         { rule: "split-single-record" },
       ],
-      simulation: "55 をノードの途中に挿入して分割",
+      simulation: "65 をノードの途中に挿入して分割",
     },
   ],
   common: [

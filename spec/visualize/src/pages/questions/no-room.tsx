@@ -50,7 +50,7 @@ export const noRoom: Answer = {
       ),
       effect: "ノードが 1 つ増え、親ノードにも挿入する",
       details: [{ rule: "split-propagate" }, { rule: "split-reach-root" }, { rule: "raise-height" }],
-      simulation: "55 をノードの途中に挿入して分割",
+      simulation: "65 をノードの途中に挿入して分割",
       next: "split-point",
     },
   ],

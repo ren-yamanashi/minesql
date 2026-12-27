@@ -269,7 +269,7 @@ elements: {
 			{to: "flows.estimate-rows"},
 			{to: "elements.btree.index"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [529]}
+		source: {section: "区間の行数の見積もり", lines: [537]}
 	}
 	"tablespace": {
 		name:     "テーブルスペースとページ"
@@ -315,8 +315,8 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [52]},
-			{section: "ノード", lines: [192]},
-			{section: "レコード", lines: [241, 252, 260]},
+			{section: "ノード", lines: [197]},
+			{section: "レコード", lines: [246, 257, 265]},
 		]
 	}
 	"slot-owned-records": {
@@ -340,7 +340,7 @@ relations: {
 		source: [
 			{section: "構成要素", lines: [53]},
 			{section: "ノード", lines: [109]},
-			{section: "レコード", lines: [241]},
+			{section: "レコード", lines: [246]},
 		]
 	}
 	"page-header-slots": {
@@ -353,7 +353,7 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [44]},
-			{section: "ノード", lines: [175]},
+			{section: "ノード", lines: [180]},
 		]
 	}
 	"page-header-record-count": {
@@ -368,7 +368,7 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [44]},
-			{section: "ノード", lines: [177, 183]},
+			{section: "ノード", lines: [182, 188]},
 		]
 	}
 	"page-header-last-insert": {
@@ -386,8 +386,8 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [46]},
-			{section: "ノード", lines: [119, 180]},
-			{section: "レコード", lines: [241]},
+			{section: "ノード", lines: [119, 185]},
+			{section: "レコード", lines: [246]},
 		]
 	}
 	"page-header-free-list-head": {
@@ -400,7 +400,7 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [45]},
-			{section: "ノード", lines: [178]},
+			{section: "ノード", lines: [183]},
 		]
 	}
 	"page-header-free-list-size": {
@@ -413,7 +413,7 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [45]},
-			{section: "ノード", lines: [179]},
+			{section: "ノード", lines: [184]},
 		]
 	}
 	"free-list-records": {
@@ -423,7 +423,7 @@ relations: {
 		links: [{to: "rules.free-list-push"}]
 		source: [
 			{section: "構成要素", lines: [54]},
-			{section: "ノード", lines: [125]},
+			{section: "ノード", lines: [130]},
 		]
 	}
 	"cursor-record":     {from: "btree.cursor", to: "btree.record", label: "指す", source: {section: "構成要素", lines: [81]}}
@@ -441,8 +441,8 @@ relations: {
 		source: [
 			{section: "B+Tree", lines: [5]},
 			{section: "担うこと", lines: [11, 12]},
-			{section: "挿入と分割", lines: [410, 437]},
-			{section: "削除マークと物理削除", lines: [490]},
+			{section: "挿入と分割", lines: [416, 444]},
+			{section: "削除マークと物理削除", lines: [498]},
 		]
 	}
 	"btree-buffer": {
@@ -462,7 +462,7 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [66]},
-			{section: "永続カーソル", lines: [360, 361]},
+			{section: "永続カーソル", lines: [366, 367]},
 		]
 	}
 	"persistent-cursor-mini-transaction": {
@@ -487,8 +487,8 @@ relations: {
 			{to: "flows.update", part: "steps.commit"},
 		]
 		source: [
-			{section: "検索", lines: [395, 396]},
-			{section: "更新", lines: [461]},
+			{section: "検索", lines: [401, 402]},
+			{section: "更新", lines: [469]},
 		]
 	}
 	"open-table-cursor": {from: "openTable", to: "btree.cursor", label: "行の読み書きに使う", source: {section: "構成要素", lines: [83]}}
@@ -503,7 +503,7 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [83, 84]},
-			{section: "永続カーソル", lines: [370, 371]},
+			{section: "永続カーソル", lines: [376, 377]},
 		]
 	}
 	"purge-cursor": {
@@ -548,23 +548,23 @@ relations: {
 		to:     "btree.index"
 		label:  "区間の行数の見積もりを要求する"
 		links:  [{to: "flows.estimate-rows"}]
-		source: {section: "区間の行数の見積もり", lines: [529]}
+		source: {section: "区間の行数の見積もり", lines: [537]}
 	}
 }
 
 references: {
 	"refman-index-types": {
-		source: {section: "参考資料", lines: [610]}
+		source: {section: "参考資料", lines: [618]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.1 クラスタインデックスとセカンダリインデックス"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-index-types.html"
 	}
 	"refman-physical-structure": {
-		source: {section: "参考資料", lines: [611]}
+		source: {section: "参考資料", lines: [619]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.2 InnoDB インデックスの物理構造"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-physical-structure.html"
 	}
 	"refman-row-format": {
-		source: {section: "参考資料", lines: [612]}
+		source: {section: "参考資料", lines: [620]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.10 InnoDB の行フォーマット"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-row-format.html"
 	}
@@ -572,15 +572,15 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [92, 98, 104, 223, 230, 297, 305, 316, 330, 355, 372]
+		lines:  [92, 98, 104, 228, 235, 303, 311, 322, 336, 361, 378]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別はモデルに持たない"
 	}
 	"mysql-only": {
-		lines:  [235, 236, 239]
+		lines:  [240, 241, 244]
 		reason: "MineSQL が従わない MySQL の仕様 (NULL ビットマップの長さ、行 ID、ページ外格納)。MineSQL の仕様は rules の no-null-bitmap、no-row-id、no-off-page が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [99, 100, 224, 225, 226, 298, 299, 300, 301, 317, 318, 373, 374, 426, 605, 606]
+		lines:  [99, 100, 229, 230, 231, 304, 305, 306, 307, 323, 324, 379, 380, 432, 613, 614]
 		part:   "行の括弧にある、MySQL との違いと MySQL と同じことの注記"
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
 	}

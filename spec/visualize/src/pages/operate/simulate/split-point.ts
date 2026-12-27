@@ -20,7 +20,8 @@ export function splitPointOf({ records, lastInsert }: TreeNode, at: number, key:
   if (last !== undefined && records[at - 1]?.key === last) return toRight(records, at, name, keyText(last));
   if (last !== undefined && records[at]?.key === last) return toLeft(records, at, name, keyText(last));
   const nth = Math.floor((records.length + 2) / 2);
-  const reason = last === undefined ? "最後の挿入位置が無い" : `${name} は最後の挿入 ${keyText(last)} の隣ではない`;
+  const reason =
+    last === undefined ? "このノードには最後の挿入位置が無い" : `${name} は最後の挿入 ${keyText(last)} の隣ではない`;
   return {
     side: "right",
     cut: nth - 1,

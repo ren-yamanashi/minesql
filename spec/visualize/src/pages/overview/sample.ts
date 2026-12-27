@@ -8,12 +8,21 @@ const REMOVED = 60;
 
 const inserts: Operation[] = Array.from({ length: 23 }, (_, at) => ({ kind: "insert", key: (at + 1) * 10 }));
 
-const grown = treeAfter(emptyTree, [...inserts, { kind: "delete", key: REMOVED }, { kind: "purge" }]);
+const full = treeAfter(emptyTree, inserts);
+
+const holed = full.nodes.find(({ level, records }) => level === 0 && records.some(({ key }) => key === REMOVED))?.id;
+
+const grown = treeAfter(full, [{ kind: "delete", key: REMOVED }, { kind: "purge" }]);
 
 /** A tree of three levels, so that a branch node is not also the root, in which one record has been removed. */
 export const sampleTree: Tree = {
   ...grown,
-  nodes: grown.nodes.map((node) => ({ ...node, lastInsert: undefined })),
+  // A split also leaves the places of the records it moves, which would hide the one of the removed record
+  nodes: grown.nodes.map((node) => ({
+    ...node,
+    lastInsert: undefined,
+    holes: node.id === holed ? node.holes : [],
+  })),
 };
 
 /** Stands for the leftmost node pointer, since the records of a node page have numbers as keys. */

@@ -104,11 +104,12 @@ export function moveRecords(tree: Tree, from: string, to: string, keys: Key[]): 
     ...spaceAfterRemoval(source, sizes, kept.length === 0),
     ...modifiedOnce(source),
   });
-  return change(
-    moved.reduce((filled, record) => addRecord(filled, to, record), taken),
-    to,
-    { lastInsert: undefined },
-  );
+  // An empty node takes the end of another one as a whole, and any other records are inserted one by one
+  const isWhole = isEnd && findNode(tree, to).records.length === 0;
+  return moved.reduce((filled, record) => {
+    const added = addRecord(filled, to, record);
+    return isWhole ? added : setLastInsert(added, to, record.key);
+  }, taken);
 }
 
 /** Points each node of the level at the one on its right. */

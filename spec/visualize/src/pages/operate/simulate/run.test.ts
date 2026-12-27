@@ -415,25 +415,59 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
     expectEqual(typeof frames.at(-1)?.result, "string");
   },
 
-  "splits a leaf only when neither it, packed or not, nor its right sibling takes the record": ({
+  "puts the last insert of the nodes that records leave or enter where the specification says": ({
     before,
-    operation,
     frames,
   }) => {
-    if (operation.kind !== "insert" || recordsOf(before).some(({ key }) => key === operation.key)) return;
-    const { size = 1 } = operation;
-    const leaf = findNode(before, placingOf(frames)?.focus?.nodes?.[0] ?? "");
-    const right = leaf.next === undefined ? undefined : findNode(before, leaf.next);
-    const isLast = leaf.records.every((record) => rank(record.key) < operation.key);
-    const fitsRight = isLast && right !== undefined && takesAsIs(before, right, size);
-    const fitsPacked = cellsOf(leaf.records) + size <= before.capacity;
-    const splits = frames.some((frame) => frame.level === 0 && passes(frame, "split-position"));
-    const packs = frames.some((frame) => passes(frame, "reorganize"));
-    expect({ splits, packs }).toEqual({
-      splits: !fitsPacked && !fitsRight,
-      packs: fitsPacked && !takesAsIs(before, leaf, size),
+    frames.forEach((frame, at) => {
+      const old = at === 0 ? before : frames[at - 1].tree;
+      const { tree, level, focus, rules = [] } = frame;
+      const id = focus?.nodes?.[0] ?? "";
+      if (passes(frame, "raise") || passes(frame, "lift")) expect(findNode(tree, id).lastInsert).toBeUndefined();
+      if (passes(frame, "reorganize")) {
+        const { records, lastInsert } = findNode(tree, id);
+        expect(lastInsert?.key).toBe(records.at(-1)?.key);
+      }
+      if (passes(frame, "split")) {
+        const nodes = levelOf(tree, level);
+        const { records, lastInsert } = findNode(tree, id);
+        const rest = nodes.find((node) => old.nodes.some((one) => one.id === node.id && one.records !== node.records));
+        if (records.length === 0 || rest === undefined) return;
+        const isRight = nodes.findIndex((node) => node.id === id) > nodes.indexOf(rest);
+        const direction = records.length > 1 ? "右" : "方向なし";
+        expect(lastInsert).toEqual(isRight ? undefined : { key: records.at(-1)?.key, direction });
+        expect(rest.lastInsert).toBeUndefined();
+      }
+      if (rules.some(({ rule }) => rule === "merge-left" || rule === "merge-right")) {
+        const gone = levelOf(old, level).find((node) => !tree.nodes.some((one) => one.id === node.id));
+        expect(findNode(tree, id).lastInsert?.key).toBe(gone?.records.at(-1)?.key);
+      }
     });
   },
+
+  "splits a leaf only when it takes the record neither as it is, nor packed, nor by its right sibling, or to split early":
+    ({ before, operation, frames }) => {
+      if (operation.kind !== "insert" || recordsOf(before).some(({ key }) => key === operation.key)) return;
+      const { size = 1 } = operation;
+      const leaf = findNode(before, placingOf(frames)?.focus?.nodes?.[0] ?? "");
+      const right = leaf.next === undefined ? undefined : findNode(before, leaf.next);
+      const isLast = leaf.records.every((record) => rank(record.key) < operation.key);
+      const fitsRight = isLast && right !== undefined && takesAsIs(before, right, size);
+      const cells = cellsOf(leaf.records) + size;
+      const fitsPacked = cells <= before.capacity;
+      const keys = keysOf(leaf.records);
+      const place = keys.filter((key) => rank(key) < operation.key).length;
+      const last = leaf.lastInsert?.key;
+      const isNextToLast = last !== undefined && (keys[place - 1] === last || keys[place] === last);
+      // An early split keeps a sixteenth of the page free
+      const isEarly = keys.length >= 2 && cells + before.capacity / 16 > before.capacity && isNextToLast;
+      const splits = frames.some((frame) => frame.level === 0 && passes(frame, "split-position"));
+      const packs = frames.some((frame) => passes(frame, "reorganize"));
+      expect({ splits, packs }).toEqual({
+        splits: (!fitsPacked || isEarly) && !fitsRight,
+        packs: fitsPacked && !isEarly && !takesAsIs(before, leaf, size),
+      });
+    },
 
   "updates in the mode the specification says, and splits or merges as it says": ({
     before,
@@ -451,7 +485,8 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
     const used = cellsOf(updated);
     const isSameSize = old?.size === size;
     const isTooFull = leaves[at].length >= 2 && used > before.capacity;
-    const isPessimistic = !isSameSize && (used < before.capacity / 2 || isTooFull);
+    const isLarge = size >= before.capacity / 2;
+    const isPessimistic = !isSameSize && (isLarge || used < before.capacity / 2 || isTooFull);
     const answers = new Map(
       frames.flatMap(({ path }) => path.flatMap(({ flow, step, answer }) => (flow === kind ? [[step, answer]] : []))),
     );
@@ -542,14 +577,15 @@ const EDGES_NOT_IN_MODEL = [
   "delete: mark-secondary -> should-merge",
   // One operation can take pointers out of two branch nodes of a level, and each one starts the flow over
   "delete: merge-left -> should-merge",
+  // The model has the early split as a rule (early-split), whose rows lead to the pessimistic mode
+  "insert: fits -> release",
+  "insert: fits-after-reorganize -> release",
   // The second split of a leaf adds a second pointer to the level above, which starts the flow over
   "insert: is-root -> is-root",
   // The insert of a key with a delete mark goes on as an update, which splits as an insert does
   "insert: leaf-latch -> is-root",
   // The model has the second split as a rule (split-retry) and not as a step of the flow
   "insert: parent-key -> split-position",
-  // The flow of the model goes from the root straight to the links, though the node below the root is still full
-  "insert: root-pointer -> split-position",
   // The leaf the position is restored to can be the first one, which has no leaf on the left to release
   "scan-backward: at-infimum -> reach-infimum",
   // Another operation can merge the leaf on the left away while the scan holds no latch
@@ -578,10 +614,38 @@ function shapeOf(tree: Tree): string {
   );
 }
 
-const FULL_LEAF = inserts(10, 20, 30, 40);
+/** No insert here is next to the one before it when it would fill the leaf, so none of them splits it early. */
+const FULL_LEAF = inserts(10, 30, 20, 40);
+
+/** The leaves are [10], [20, 30, 40] and [50, 60, 70, 80], and 80 is the last insert of the last one. */
+const FULL_LAST_LEAF = inserts(10, 20, 30, 40, 50, 70, 60, 80);
+
+const tens = (count: number): number[] => Array.from({ length: count }, (_, at) => (at + 1) * 10);
 
 describe("run", () => {
   it("puts a record next to the last insert alone in a new right node", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, FULL_LAST_LEAF);
+
+    // WHEN
+    const after = treeAfter(tree, inserts(90));
+
+    // THEN
+    expect(leavesOf(after)).toEqual([[10], [20, 30, 40], [50, 60, 70, 80], [90]]);
+  });
+
+  it("splits a leaf that has room when the record comes right after the last insert and would fill it", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, inserts(...tens(7)));
+
+    // WHEN
+    const after = treeAfter(tree, inserts(80));
+
+    // THEN
+    expect(leavesOf(after)).toEqual([[10], [20, 30, 40], [50, 60, 70], [80]]);
+  });
+
+  it("splits the root at the middle even when the record comes right after its last insert", () => {
     // GIVEN
     const tree = treeAfter(emptyTree, FULL_LEAF);
 
@@ -589,7 +653,11 @@ describe("run", () => {
     const after = treeAfter(tree, inserts(50));
 
     // THEN
-    expect(leavesOf(after)).toEqual([[10, 20, 30, 40], [50]]);
+    expect(findNode(tree, tree.root).lastInsert?.key).toBe(40);
+    expect(leavesOf(after)).toEqual([
+      [10, 20],
+      [30, 40, 50],
+    ]);
   });
 
   it("splits at the middle when the record is away from the last insert", () => {
@@ -608,35 +676,32 @@ describe("run", () => {
 
   it("puts the new node on the left when the record comes right before the last insert", () => {
     // GIVEN
-    const tree = treeAfter(emptyTree, inserts(40, 30, 20, 10));
+    const tree = treeAfter(emptyTree, inserts(40, 30, 20, 10, 15, 5));
 
     // WHEN
-    const after = treeAfter(tree, inserts(5));
+    const after = treeAfter(tree, inserts(3));
 
     // THEN
-    expect(leavesOf(after)).toEqual([[5], [10, 20, 30, 40]]);
+    expect(leavesOf(after)).toEqual([[3], [5, 10, 15, 20], [30, 40]]);
   });
 
   it("uses the room of the right sibling instead of a split", () => {
     // GIVEN
-    const tree = treeAfter(emptyTree, inserts(10, 20, 30, 40, 60));
+    const tree = treeAfter(emptyTree, [...FULL_LAST_LEAF, ...inserts(90)]);
 
     // WHEN
-    const after = treeAfter(tree, inserts(50));
+    const after = treeAfter(tree, inserts(85));
 
     // THEN
-    expect(leavesOf(after)).toEqual([
-      [10, 20, 30, 40],
-      [50, 60],
-    ]);
-    expect(findNode(after, after.root).records.map((record) => record.key)).toEqual(["min", 50]);
-    const countOf = (one: Tree) => levelOf(one, 0)[1].modified;
+    expect(leavesOf(after)).toEqual([[10], [20, 30, 40], [50, 60, 70, 80], [85, 90]]);
+    expect(findNode(after, after.root).records.map((record) => record.key)).toEqual(["min", 20, 50, 85]);
+    const countOf = (one: Tree) => levelOf(one, 0)[3].modified;
     expect(countOf(after)).toBe(countOf(tree) + 1);
   });
 
   it("raises the tree and keeps the page of the root when the split reaches the root", () => {
     // GIVEN
-    const tree = treeAfter(emptyTree, inserts(...Array.from({ length: 16 }, (_, at) => (at + 1) * 10)));
+    const tree = treeAfter(emptyTree, inserts(...tens(8), 100, 90, 110));
 
     // WHEN
     const after = treeAfter(tree, inserts(85));
@@ -716,15 +781,17 @@ describe("run", () => {
 
     // WHEN
     const merged = treeAfter(tree, [{ kind: "delete", key: 60 }, { kind: "purge" }]);
-    const lowered = treeAfter(merged, [{ kind: "delete", key: 10 }, { kind: "purge" }]);
+    const alone = treeAfter(merged, [{ kind: "delete", key: 10 }, { kind: "purge" }]);
+    const lowered = treeAfter(alone, [{ kind: "delete", key: 20 }, { kind: "purge" }]);
 
     // THEN
-    expect([leavesOf(merged), heightOf(merged)]).toEqual([[[10, 20, 30, 50]], 2]);
-    expect([leavesOf(lowered), heightOf(lowered)]).toEqual([[[20, 30, 50]], 1]);
+    expect([leavesOf(merged), heightOf(merged)]).toEqual([[[10], [20, 30, 50]], 2]);
+    expect([leavesOf(alone), heightOf(alone)]).toEqual([[[20, 30, 50]], 2]);
+    expect([leavesOf(lowered), heightOf(lowered)]).toEqual([[[30, 50]], 1]);
   });
 
   it.each([
-    { name: "a key in the leaf the search reaches", key: 20, result: "20 のレコード (値1)" },
+    { name: "a key in the leaf the search reaches", key: 40, result: "40 のレコード (値1)" },
     {
       name: "a key first in its leaf, which the search reaches from the left",
       key: 50,
@@ -756,17 +823,17 @@ describe("run", () => {
   });
 
   it.each([
-    { name: "a range inside one leaf", key: 20, to: 40, result: "3 行" },
+    { name: "a range inside one leaf", key: 25, to: 40, result: "2 行" },
     { name: "a range without a record", key: 21, to: 29, result: "1 行" },
     { name: "a range above all records", key: 170, to: 180, result: "1 行" },
     { name: "a range over two leaves", key: 30, to: 60, result: "4 行" },
     { name: "a range with one page between its ends", key: 30, to: 100, result: "8 行" },
-    // Two pages between, 3 + 2 records in the pages of the ends and 8 in the pages read: 2 * 13 / 3 = 8, twice that
-    // is 16, and half of the 16 rows of the table is less
-    { name: "a range with two pages between its ends", key: 15, to: 155, result: "約 8 行" },
+    // 4 records of the level above lead to the pages of the range. The pages of the ends have 0 + 2 records and the two
+    // pages read have 6: 4 * 8 / 3 = 10, twice that is 20, and half of the 16 rows of the table is less
+    { name: "a range with more pages between its ends", key: 15, to: 155, result: "約 8 行" },
   ])("estimates the rows of $name", ({ key, to, result }) => {
     // GIVEN
-    const tree = treeAfter(emptyTree, inserts(...Array.from({ length: 16 }, (_, at) => (at + 1) * 10)));
+    const tree = treeAfter(emptyTree, inserts(...tens(16)));
 
     // WHEN
     const frames = run(tree, { kind: "estimate", key, to });
@@ -777,17 +844,14 @@ describe("run", () => {
 
   it("searches again by the key when a record leaves the saved page during a backward scan", () => {
     // GIVEN
-    const tree = treeAfter(emptyTree, [
-      ...inserts(10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110),
-      { kind: "delete", key: 100 },
-    ]);
+    const tree = treeAfter(emptyTree, [...inserts(...tens(13)), { kind: "delete", key: 120 }]);
 
     // WHEN
-    const frames = run(tree, { kind: "scan", key: 110, isBackward: true, interrupt: { kind: "purge" } });
+    const frames = run(tree, { kind: "scan", key: 130, isBackward: true, interrupt: { kind: "purge" } });
 
     // THEN
     expect(frames.some((frame) => passes(frame, "search-again"))).toBe(true);
-    expect(frames.at(-1)?.output).toEqual([110, 90, 80, 70, 60, 50, 40, 30, 20, 10]);
+    expect(frames.at(-1)?.output).toEqual([130, 110, 100, 90, 80, 70, 60, 50, 40, 30, 20, 10]);
   });
 
   it("keeps the saved position from before a backward scan lets go of its latches until it has restored it", () => {
@@ -869,8 +933,8 @@ describe("run", () => {
   );
 
   it.each([
-    { count: 6, sizes: [1], trees: 20757 },
-    { count: 3, sizes: [1, 2], trees: 1985 },
+    { count: 6, sizes: [1], trees: 33520 },
+    { count: 3, sizes: [1, 2], trees: 3092 },
   ])(
     "holds every property on every tree that $count keys of the sizes $sizes can reach with one delete mark at a time",
     ({ count, sizes, trees }) => {
@@ -913,11 +977,9 @@ describe("run", () => {
 
   it("keeps the last insert of a branch node whose first record becomes the smallest one", () => {
     // GIVEN
-    const keys = Array.from({ length: 28 }, (_, at) => (at + 1) * 10);
-    const removed = [...keys.slice(0, 14), 145];
     const operations: Operation[] = [
-      ...inserts(...keys, 145, 152, 154),
-      ...removed.flatMap((key): Operation[] => [{ kind: "delete", key }, { kind: "purge" }]),
+      ...inserts(...tens(36), 390, 400, 366, 165, 263, 267),
+      ...tens(16).flatMap((key): Operation[] => [{ kind: "delete", key }, { kind: "purge" }]),
     ];
 
     // WHEN
