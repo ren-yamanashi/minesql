@@ -15,7 +15,7 @@ import {
 } from "./node-page";
 import type { NodeTrace } from "./node-trace";
 
-const MOST_OWNED = 8;
+export const MOST_OWNED = 8;
 /** InnoDB takes more than this many inserts in a row to the right as a sign that the next one goes there too. */
 const FEW_IN_A_ROW = 3;
 

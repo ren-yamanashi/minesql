@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { useRoute } from "../../route/route";
 import { startTree } from "./examples";
 import type { NodePage } from "./node/node-page";
-import { startPage } from "./node/node-run";
+import { nodeExamples, playedOf, startPage } from "./node/node-run";
 import { NodeTab } from "./node/node-tab";
 import type { NodeFrame } from "./node/node-trace";
 import { usePlayer } from "./player";
@@ -16,9 +17,11 @@ const TABS = [
 ] as const;
 
 export default function OperatePage() {
-  const [shown, setShown] = useState<(typeof TABS)[number]["id"]>("tree");
+  const named = useRoute().params.get("example");
+  const example = nodeExamples.find(({ title }) => title === named);
+  const [shown, setShown] = useState<(typeof TABS)[number]["id"]>(example === undefined ? "tree" : "node");
   const tree = usePlayer<Tree, Frame>(startTree);
-  const node = usePlayer<NodePage, NodeFrame>(startPage);
+  const node = usePlayer<NodePage, NodeFrame>(startPage, example && playedOf(example.page, example.operation));
   return (
     <div className="operate">
       <div className="operate-tabs">

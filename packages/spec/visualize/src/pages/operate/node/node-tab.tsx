@@ -2,12 +2,11 @@ import { useState } from "react";
 import { Explanations } from "../explanation";
 import { Player, type PlayerState } from "../player";
 import { emptyPage, type NodePage } from "./node-page";
-import { nodeExamples, type NodeOperation, refusalOf, runInNode, startPage } from "./node-run";
+import { nodeExamples, type NodeOperation, operationNames, playedOf, refusalOf, startPage } from "./node-run";
 import type { NodeFrame } from "./node-trace";
 import { NodeView } from "./node-view";
 
 const LARGEST = 999;
-const NAMES = { insert: "挿入", delete: "削除" };
 
 export function NodeTab({ player }: { player: PlayerState<NodePage, NodeFrame> }) {
   const { before, frames, step, frame } = player;
@@ -16,8 +15,10 @@ export function NodeTab({ player }: { player: PlayerState<NodePage, NodeFrame> }
   const isKey = keyInput !== "" && Number.isInteger(key) && key >= 1 && key <= LARGEST;
   const latest = frames.at(-1)?.page ?? before;
 
-  const start = (page: NodePage, operation: NodeOperation) =>
-    player.play(page, `${operation.key} を${NAMES[operation.kind]}する`, runInNode(page, operation));
+  const start = (page: NodePage, operation: NodeOperation) => {
+    const { before: first, title, frames: run } = playedOf(page, operation);
+    player.play(first, title, run);
+  };
   const refusals = isKey
     ? (["insert", "delete"] as const).flatMap((kind) => {
         const refusal = refusalOf(latest, { kind, key });
@@ -48,12 +49,12 @@ export function NodeTab({ player }: { player: PlayerState<NodePage, NodeFrame> }
               disabled={!isKey || refusals.some((one) => one.kind === kind)}
               onClick={() => start(latest, { kind, key })}
             >
-              {NAMES[kind]}
+              {operationNames[kind]}
             </button>
           ))}
           {refusals.map(({ kind, refusal }) => (
             <span key={kind} className="node-refusal">
-              {NAMES[kind]}できない: {refusal}
+              {operationNames[kind]}できない: {refusal}
             </span>
           ))}
         </div>
