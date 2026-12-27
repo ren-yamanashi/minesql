@@ -28,7 +28,7 @@ describe("parseTo", () => {
 
 describe("itemRef", () => {
   it.each<[ItemKind, string, string | undefined]>([
-    ["flows", "insert", "#/flows?flow=insert"],
+    ["flows", "insert", undefined],
     ["rules", "merge-threshold", "#/rules?element=btree.node&rule=merge-threshold"],
     ["layouts", "page", "#/layouts?layout=page"],
     ["terms", "owner", "#/terms?term=owner"],

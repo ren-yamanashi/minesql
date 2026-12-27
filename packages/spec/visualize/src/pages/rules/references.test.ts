@@ -18,7 +18,7 @@ describe("referenceTo", () => {
     // THEN
     expect(reference?.kind).toBe("流れ");
     expect(reference?.title).toContain("クラスタ化インデックスのレコードに削除マークを立てる");
-    expect(reference?.href).toBe("#/flows?flow=delete&step=mark-clustered");
+    expect(reference?.href).toBeUndefined();
   });
 
   it("links an element with no rules to the structure page", () => {
@@ -78,8 +78,8 @@ describe("refinersOf", () => {
     const refiners = refinersOf(rule);
 
     // THEN
-    expect(refiners.map(({ kind, href, note }) => ({ kind, href, note }))).toEqual([
-      { kind: "流れ", href: "#/flows?flow=node-insert", note: "この規則の「起きること」" },
+    expect(refiners.map(({ kind, title, note }) => ({ kind, title, note }))).toEqual([
+      { kind: "流れ", title: "ノードの中の挿入", note: "この規則の「起きること」" },
     ]);
   });
 

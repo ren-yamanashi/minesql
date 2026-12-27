@@ -8,19 +8,18 @@ type Body = {
   of?: string;
   from?: string;
   to?: string;
-  steps?: Record<string, unknown>;
   fields?: { name: string }[];
 };
 
 const collections = btreeModel as unknown as Record<string, Record<string, Body> | undefined>;
 
-/** The collection and the id in a name of an item like "flows.insert". */
+/** The collection and the id in a name of an item like "rules.search-mode". */
 export function splitTarget(to: string): { kind: string; id: string } {
   const dot = to.indexOf(".");
   return dot < 0 ? { kind: to, id: "" } : { kind: to.slice(0, dot), id: to.slice(dot + 1) };
 }
 
-/** The name in a part like "steps.split", when the part is of the given field. */
+/** The name in a part like "fields.レベル", when the part is of the given field. */
 const nameIn = (part: string | undefined, field: string): string | undefined =>
   part?.startsWith(`${field}.`) ? part.slice(field.length + 1) : undefined;
 
@@ -66,13 +65,9 @@ function relationHref(id: string, { from = "", to = "" }: Body): string | undefi
   return href("structure", { view: drawing.name, element });
 }
 
-/** The URL of a flow, with the step chosen when one is given. */
-export const flowHref = (flow: string, step?: string): string | undefined =>
-  itemHref(`flows.${flow}`, step === undefined ? undefined : `steps.${step}`);
-
 /**
  * The URL that shows an item of the model, the same from every page.
- * `to` names the item like "flows.insert", and `part` a part of it like "steps.split".
+ * `to` names the item like "layouts.page-header", and `part` a part of it like "fields.レベル".
  * Undefined when the model has no such item, or no page shows items of its collection.
  */
 export function itemHref(to: string, part?: string): string | undefined {
@@ -86,10 +81,6 @@ export function itemHref(to: string, part?: string): string | undefined {
       return relationHref(id, item);
     case "rules":
       return href("rules", { element: item.of, rule: id });
-    case "flows": {
-      const step = nameIn(part, "steps");
-      return href("flows", { flow: id, step: step !== undefined && step in (item.steps ?? {}) ? step : undefined });
-    }
     case "layouts": {
       const field = nameIn(part, "fields");
       return href("layouts", {
