@@ -23,7 +23,7 @@ export function scan(trace: Trace, from: number): readonly number[] {
     note: `${IN_LEAF.GE}。${
       first === undefined
         ? `${from} 以上のキーが無いので、上端レコードにカーソルを置く`
-        : `${from} 以上のキーのうち、いちばん小さい ${keyText(first.key)} にカーソルを置く`
+        : `${from} 以上のキーのうち、一番小さい ${keyText(first.key)} にカーソルを置く`
     }`,
     rules: [{ rule: "search-mode", part: "rows.GE" }],
     focus,

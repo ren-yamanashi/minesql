@@ -103,7 +103,7 @@ function searchAgain(trace: Trace, before: number): string | undefined {
     note: `${IN_LEAF.L}。${
       record === undefined
         ? `${before} より小さいキーが無いので、下端レコードにカーソルを置く`
-        : `${before} より小さいキーのうち、いちばん大きい ${record.key} にカーソルを置く`
+        : `${before} より小さいキーのうち、一番大きい ${record.key} にカーソルを置く`
     }`,
     rules: [{ rule: "search-mode", part: "rows.L" }],
     focus,
@@ -162,7 +162,7 @@ function start(trace: Trace, from: number): string {
     note: `${IN_LEAF.LE}。${
       first === undefined
         ? `${from} 以下のキーが無いので、下端レコードにカーソルを置く`
-        : `${from} 以下のキーのうち、いちばん大きい ${first.key} にカーソルを置く`
+        : `${from} 以下のキーのうち、一番大きい ${first.key} にカーソルを置く`
     }`,
     rules: [{ rule: "search-mode", part: "rows.LE" }],
     focus,
