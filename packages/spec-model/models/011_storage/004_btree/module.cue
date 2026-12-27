@@ -269,7 +269,7 @@ elements: {
 			{to: "flows.estimate-rows"},
 			{to: "elements.btree.index"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [528]}
+		source: {section: "区間の行数の見積もり", lines: [529]}
 	}
 	"tablespace": {
 		name:     "テーブルスペースとページ"
@@ -441,8 +441,8 @@ relations: {
 		source: [
 			{section: "B+Tree", lines: [5]},
 			{section: "担うこと", lines: [11, 12]},
-			{section: "挿入と分割", lines: [409, 436]},
-			{section: "削除マークと物理削除", lines: [489]},
+			{section: "挿入と分割", lines: [410, 437]},
+			{section: "削除マークと物理削除", lines: [490]},
 		]
 	}
 	"btree-buffer": {
@@ -487,8 +487,8 @@ relations: {
 			{to: "flows.update", part: "steps.commit"},
 		]
 		source: [
-			{section: "検索", lines: [394, 395]},
-			{section: "更新", lines: [460]},
+			{section: "検索", lines: [395, 396]},
+			{section: "更新", lines: [461]},
 		]
 	}
 	"open-table-cursor": {from: "openTable", to: "btree.cursor", label: "行の読み書きに使う", source: {section: "構成要素", lines: [83]}}
@@ -548,23 +548,23 @@ relations: {
 		to:     "btree.index"
 		label:  "区間の行数の見積もりを要求する"
 		links:  [{to: "flows.estimate-rows"}]
-		source: {section: "区間の行数の見積もり", lines: [528]}
+		source: {section: "区間の行数の見積もり", lines: [529]}
 	}
 }
 
 references: {
 	"refman-index-types": {
-		source: {section: "参考資料", lines: [609]}
+		source: {section: "参考資料", lines: [610]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.1 クラスタインデックスとセカンダリインデックス"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-index-types.html"
 	}
 	"refman-physical-structure": {
-		source: {section: "参考資料", lines: [610]}
+		source: {section: "参考資料", lines: [611]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.2 InnoDB インデックスの物理構造"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-physical-structure.html"
 	}
 	"refman-row-format": {
-		source: {section: "参考資料", lines: [611]}
+		source: {section: "参考資料", lines: [612]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.10 InnoDB の行フォーマット"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-row-format.html"
 	}
@@ -580,7 +580,7 @@ excluded: {
 		reason: "MineSQL が従わない MySQL の仕様 (NULL ビットマップの長さ、行 ID、ページ外格納)。MineSQL の仕様は rules の no-null-bitmap、no-row-id、no-off-page が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [99, 100, 224, 225, 226, 298, 299, 300, 301, 317, 318, 373, 374, 425, 604, 605]
+		lines:  [99, 100, 224, 225, 226, 298, 299, 300, 301, 317, 318, 373, 374, 426, 605, 606]
 		part:   "行の括弧にある、MySQL との違いと MySQL と同じことの注記"
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
 	}

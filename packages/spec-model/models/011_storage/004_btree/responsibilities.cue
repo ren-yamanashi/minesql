@@ -265,7 +265,7 @@ terms: {
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "rules.early-split"},
 		]
-		source: {section: "挿入と分割", lines: [442]}
+		source: {section: "挿入と分割", lines: [443]}
 	}
 	"right-direction": {
 		of:         "btree.node"
@@ -275,7 +275,7 @@ terms: {
 			{to: "elements.btree.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 		]
-		source: {section: "挿入と分割", lines: [426]}
+		source: {section: "挿入と分割", lines: [427]}
 	}
 	"left-direction": {
 		of:         "btree.node"
@@ -285,19 +285,19 @@ terms: {
 			{to: "elements.btree.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 		]
-		source: {section: "挿入と分割", lines: [429]}
+		source: {section: "挿入と分割", lines: [430]}
 	}
 	"optimistic-update": {
 		of:         "btree.record"
 		name:       "楽観的な更新"
 		definition: "古いレコードを消し、同じ位置に新しいレコードを挿入すること"
-		source:     {section: "更新", lines: [459]}
+		source:     {section: "更新", lines: [460]}
 	}
 	"pessimistic-update": {
 		of:         "btree.record"
 		name:       "悲観的な更新"
 		definition: "古いレコードを消し、新しいレコードを挿入すること"
-		source:     {section: "更新", lines: [461]}
+		source:     {section: "更新", lines: [462]}
 	}
 	"underflow": {
 		of:         "btree.node"
@@ -307,7 +307,7 @@ terms: {
 			{to: "rules.data-size"},
 			{to: "rules.merge-threshold"},
 		]
-		source: {section: "削除マークと物理削除", lines: [506]}
+		source: {section: "削除マークと物理削除", lines: [507]}
 	}
 	"position-in-page": {
 		of:         "btree.node"
@@ -321,6 +321,6 @@ terms: {
 			{to: "elements.btree.record"},
 			{to: "elements.btree.record", part: "kinds.下端レコード"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [542]}
+		source: {section: "区間の行数の見積もり", lines: [543]}
 	}
 }

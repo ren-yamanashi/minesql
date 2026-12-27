@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
+import { btreeModel } from "../../../model/model";
 import { ruleTitle } from "../rule-title";
 import { isInModel, missingEdges } from "../testing/model-checks";
 import { findNode, type Key, sizeOf, type Tree, type TreeNode, type TreeRecord } from "../tree";
@@ -387,6 +388,24 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
     );
   },
 
+  "goes down without a page latch before it splits or merges, to the leaf where it puts the cursor": ({ frames }) => {
+    const way = frames.filter((frame) => passes(frame, "descend-unlatched"));
+    if (way.length === 0) return;
+    expectEqual(
+      way.filter(({ latches }) => !isDeepStrictEqual(latches, [{ on: TREE, mode: "SX" }])),
+      [],
+    );
+    const { tree } = way[0];
+    const placing = frames.slice(frames.indexOf(way[0])).find((frame) => passes(frame, "place"));
+    const passed = [...way.map(({ focus }) => focus?.nodes?.[0]), placing?.focus?.nodes?.[0]];
+    expectEqual(passed[0], tree.root);
+    expectEqual(
+      way.map(({ focus }) => focus?.via?.[0]),
+      passed.slice(1),
+    );
+    expectEqual(way.length, heightOf(tree) - 1);
+  },
+
   "only takes S latches to read, and holds no latch at the end": ({ operation, frames }) => {
     const modes = frames.flatMap(({ latches }) => latches.map(({ mode }) => mode));
     if (READS.includes(operation.kind)) expectEqual(new Set(modes), new Set(["S"]));
@@ -529,6 +548,8 @@ const EDGES_NOT_IN_MODEL = [
   "insert: parent-key -> split-position",
   // The flow of the model goes from the root straight to the links, though the node below the root is still full
   "insert: root-pointer -> split-position",
+  // The leaf the position is restored to can be the first one, which has no leaf on the left to release
+  "scan-backward: at-infimum -> reach-infimum",
   // Another operation can merge the leaf on the left away while the scan holds no latch
   "scan-backward: commit -> latch-current",
   // Another operation can free the saved page while the scan holds no latch
@@ -866,6 +887,45 @@ describe("run", () => {
     },
     300_000,
   );
+
+  it("passes every step of the flows of the model, and every answer that leads on", async () => {
+    // GIVEN
+    const flows = Object.entries(btreeModel.flows).filter(([flow]) => !flow.startsWith("node-"));
+    const expected = flows.flatMap(([flow, { steps }]) =>
+      Object.entries(steps).flatMap(([step, { kind }]) =>
+        kind === "decision" ? [`${flow}.${step}:yes`, `${flow}.${step}:no`] : [`${flow}.${step}`],
+      ),
+    );
+    // Random series seldom shrink the only record of a tree, which has nothing to merge with
+    const shrinksOnly: Operation[] = [
+      { kind: "insert", key: 1, size: 2 },
+      { kind: "update", key: 1, size: 1 },
+    ];
+    const samples = [shrinksOnly, ...(await fc.sample(series, { seed: 1, numRuns: 300 }))];
+
+    // WHEN
+    const passed = new Set<string>();
+    for (const operations of samples) {
+      let tree = emptyTree;
+      for (const operation of operations) {
+        const key = "key" in operation ? operation.key : 1;
+        const reads: Operation[] = [
+          { kind: "search", key },
+          { kind: "scan", key },
+          { kind: "scan", key: MAX_KEY, isBackward: true, interrupt: operation },
+          { kind: "estimate", key: 1, to: key },
+        ];
+        const step = stepOf(tree, operation);
+        const frames = [...step.frames, ...reads.flatMap((read) => run(tree, read))];
+        for (const { flow, step: id, answer } of frames.flatMap(({ path }) => path))
+          passed.add(answer === undefined ? `${flow}.${id}` : `${flow}.${id}:${answer}`);
+        tree = step.after;
+      }
+    }
+
+    // THEN
+    expect(expected.filter((step) => !passed.has(step))).toEqual([]);
+  }, 60_000);
 
   it("passes each edge that the model does not have", async () => {
     // GIVEN

@@ -105,7 +105,7 @@ export const relationKinds: Record<string, RelationKind> = {
   "ddl-index": { kind: "dependency", reason: "インデックスの作成・解放・構築を行う (86 行)" },
   "statistics-node": { kind: "dependency", reason: "リーフノードをサンプリングする (21、87 行)" },
   "dictionary-index": { kind: "association", reason: "定義がルートノードのページ番号を持つ (95 行)" },
-  "optimizer-index": { kind: "dependency", reason: "区間の行数の見積もりを要求する (528 行)" },
+  "optimizer-index": { kind: "dependency", reason: "区間の行数の見積もりを要求する (529 行)" },
   "record-next": { kind: "association", reason: "レコードヘッダーに次のレコードへのオフセットを持つ (52、56 行)" },
   "slot-owned-records": {
     kind: "aggregation",
@@ -131,5 +131,5 @@ export const relationKinds: Record<string, RelationKind> = {
     kind: "dependency",
     reason: "保存した位置を次の mini-transaction で復元する (64〜65 行)",
   },
-  "btree-mini-transaction": { kind: "dependency", reason: "位置を保存してコミットする (394〜395、460 行)" },
+  "btree-mini-transaction": { kind: "dependency", reason: "位置を保存してコミットする (395〜396、461 行)" },
 };

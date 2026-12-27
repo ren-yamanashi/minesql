@@ -73,9 +73,25 @@ function latchNode(trace: Trace, id: string, leaf: LeafLatch, path: Visit[], par
   });
 }
 
+/** Shows which child of the branch node a search in the mode goes down to, and why. */
+export function choiceOf(
+  trace: Trace,
+  { id, child }: { id: string; child: string },
+  key: number,
+  mode: keyof typeof IN_LEAF,
+): { note: string; rule: RuleRef; focus: Focus } {
+  const { lead, bound, rule } = IN_BRANCH[mode];
+  const chosen = findNode(trace.tree, id).records.find((one) => one.child === child)?.key ?? "min";
+  const name = chosen === "min" ? "「最小」" : `${chosen} `;
+  return {
+    note: `${lead}。${key} ${bound}キーのうち、いちばん大きいのは${chosen === "min" ? "" : " "}${name}なので、${name}が指す${pageText(findNode(trace.tree, child))} へ降りる${chosen === "min" ? " (「最小」はどのキーよりも小さいとする)" : ""}`,
+    rule,
+    focus: { nodes: [id], via: [child], records: { node: id, keys: [chosen] } },
+  };
+}
+
 /** Goes down the route to the leaf, and holds the latch of the tree and the one of the leaf when it gets there. */
 export function descend(trace: Trace, route: string[], key: number, mode: keyof typeof IN_LEAF, leaf: LeafLatch): void {
-  const { lead, bound, rule } = IN_BRANCH[mode];
   releaseAll(trace);
   trace.take(TREE, "S");
   trace.show({
@@ -86,16 +102,15 @@ export function descend(trace: Trace, route: string[], key: number, mode: keyof 
   route.slice(0, -1).forEach((id, at) => {
     const node = findNode(trace.tree, id);
     const child = route[at + 1];
-    const chosen = node.records.find((one) => one.child === child)?.key ?? "min";
-    const name = chosen === "min" ? "「最小」" : `${chosen} `;
+    const { note, rule, focus } = choiceOf(trace, { id, child }, key, mode);
     trace.show({
       path: visits("search", "binary-search", "linear"),
       text: `${pageText(node)} から、降りる先の子ノードを選ぶ`,
-      note: `${lead}。${key} ${bound}キーのうち、いちばん大きいのは${chosen === "min" ? "" : " "}${name}なので、${name}が指す${pageText(findNode(trace.tree, child))} へ降りる${chosen === "min" ? " (「最小」はどのキーよりも小さいとする)" : ""}`,
+      note,
       rules: [rule],
-      focus: { nodes: [id], via: [child], records: { node: id, keys: [chosen] } },
+      focus,
     });
-    latchNode(trace, child, leaf, visits("search", "is-leaf:no", "child-latch"), id);
+    latchNode(trace, child, leaf, visits("search", "is-leaf:no", "is-pessimistic:no", "child-latch"), id);
     trace.release(id);
     trace.show({
       path: visits("search", "parent-release", "descend"),
