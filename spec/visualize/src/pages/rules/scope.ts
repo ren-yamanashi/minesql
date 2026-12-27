@@ -1,8 +1,7 @@
 import { btreeModel } from "../../model/model";
 import { forms } from "./forms";
-import { coarsestOf, refinedLinks, trailTo } from "./hierarchy";
+import { coarsestOf, trailTo } from "./hierarchy";
 import { elements, ruleById, rules, type Form, type Rule } from "./model";
-import { referenceTo } from "./references";
 
 export type Scope = {
   element?: string;
@@ -14,7 +13,6 @@ export type Scope = {
   trail: string[];
 };
 
-export type Grouping = "facet" | "target";
 export type Group = { key: string; title: string; question?: string; rules: Rule[] };
 
 function filter(element: string | undefined, form: Form | undefined): Rule[] {
@@ -63,28 +61,10 @@ const byForm = (roots: Rule[]): Group[] =>
 const byElement = (roots: Rule[]): Group[] =>
   elements.map(({ id, name }) => ({ key: id, title: name, rules: roots.filter((rule) => rule.of === id) }));
 
-const NO_TARGET = "";
-
-function byTarget(roots: Rule[]): Group[] {
-  const groups = new Map<string, Group>([[NO_TARGET, { key: NO_TARGET, title: "最も粗い規則", rules: [] }]]);
-  for (const rule of roots) {
-    const target = refinedLinks(rule)[0]?.to ?? NO_TARGET;
-    const reference = target === NO_TARGET ? undefined : referenceTo(target);
-    const title = `${reference?.kind}「${reference?.title}」を詳しくした規則`;
-    const group = groups.get(target) ?? { key: target, title, rules: [] };
-    group.rules.push(rule);
-    groups.set(target, group);
-  }
-  return [...groups.values()];
-}
-
-/** The coarsest rules of a scope in groups. A facet groups by form, and by element when a form is all that is chosen. */
-export function groupsOf(scope: Scope, grouping: Grouping): Group[] {
-  const groups = () => {
-    if (grouping === "target") return byTarget(scope.roots);
-    return scope.form !== undefined && scope.element === undefined ? byElement(scope.roots) : byForm(scope.roots);
-  };
-  return groups().filter((group) => group.rules.length > 0);
+/** The coarsest rules of a scope in groups: by form, and by element when a form is all that is chosen. */
+export function groupsOf({ element, form, roots }: Scope): Group[] {
+  const groups = form !== undefined && element === undefined ? byElement(roots) : byForm(roots);
+  return groups.filter((group) => group.rules.length > 0);
 }
 
 export const countOf = (element?: string, form?: Form): number => filter(element, form).length;

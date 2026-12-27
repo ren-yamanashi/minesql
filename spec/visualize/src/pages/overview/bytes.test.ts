@@ -6,7 +6,7 @@ import { nodeOpenings } from "./node-figure";
 import type { Step } from "./place";
 import { nodePageOf, sampleTree } from "./sample";
 
-const leaf = sampleTree.nodes.filter(({ level }) => level === 0)[1];
+const leaf = findNode(sampleTree, "page7");
 const root = findNode(sampleTree, sampleTree.root);
 const namesOf = ({ cells }: Bytes): string[] => cells.map(({ name }) => name);
 
@@ -84,6 +84,28 @@ describe("bytesOf", () => {
     // THEN
     expect(pointer.title).toBe("ノードポインタ 最小");
     expect(namesOf(pointer).slice(pointer.origin)).toEqual(["境界キー", "子ノードのページ番号"]);
+  });
+
+  it("draws the row version in a record of the leaf only", () => {
+    // WHEN
+    const [record, pointer] = [
+      bytesOf({ kind: "record", name: "70" }, leaf),
+      bytesOf({ kind: "record", name: "0" }, root),
+    ].map(namesOf);
+
+    // THEN
+    expect(record).toContain("行バージョン");
+    expect(pointer).not.toContain("行バージョン");
+  });
+
+  it("tells when a field is used, or when it is there at all", () => {
+    // WHEN
+    const header = bytesOf({ kind: "layout", name: "page-header" }, root).cells;
+    const record = bytesOf({ kind: "record", name: "70" }, leaf).cells;
+
+    // THEN
+    expect(header.find(({ name }) => name === "リーフ用の segment ヘッダー")?.text).toContain("使うとき: ルートノード");
+    expect(record.find(({ name }) => name === "行バージョン")?.text).toContain("あるとき: 行バージョンのあるテーブル");
   });
 
   it("puts the slot of the supremum record first, since the directory grows toward the start of the page", () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { layoutModel } from "./layout-model";
 import { levelsOf, RECORD_FIELD } from "./levels";
+import { ROW_VERSION } from "./view";
 
 const titles = (place: Parameters<typeof levelsOf>[0]) => levelsOf(place).map(({ title }) => title);
 
@@ -122,6 +123,17 @@ describe("levelsOf", () => {
       ["レコードヘッダー", "主キーのカラム"],
       ["レコードヘッダー", "キーのカラム"],
     ]);
+  });
+
+  it("has the row version in a record of a clustered index only", () => {
+    // GIVEN
+    const kinds = ["clustered-record", "secondary-record"];
+
+    // WHEN
+    const found = kinds.map((layout) => levelsOf({ layout })[1].cells.some(({ name }) => name === ROW_VERSION));
+
+    // THEN
+    expect(found).toEqual([true, false]);
   });
 
   it("counts the parts of a field from the start of the page, up to the field after it", () => {

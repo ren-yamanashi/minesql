@@ -132,7 +132,7 @@ describe("groupsOf", () => {
     const scope = scopeIn("element=btree.record");
 
     // WHEN
-    const groups = groupsOf(scope, "facet");
+    const groups = groupsOf(scope);
 
     // THEN
     expect(groups.map((group) => group.key)).toEqual(forms.map(({ form }) => form));
@@ -143,7 +143,7 @@ describe("groupsOf", () => {
     const scope = scopeIn("form=decision-table");
 
     // WHEN
-    const groups = groupsOf(scope, "facet");
+    const groups = groupsOf(scope);
 
     // THEN
     expect(groups.map((group) => group.title)).toContain("ノード");
@@ -154,12 +154,10 @@ describe("groupsOf", () => {
     const scope = scopeIn("");
 
     // WHEN
-    const sizes = (["facet", "target"] as const).map((grouping) =>
-      groupsOf(scope, grouping).reduce((sum, group) => sum + group.rules.length, 0),
-    );
+    const listed = groupsOf(scope).flatMap((group) => group.rules.map(({ id }) => id));
 
     // THEN
-    expect(sizes).toEqual([scope.roots.length, scope.roots.length]);
+    expect(listed.toSorted()).toEqual(scope.roots.map(({ id }) => id).toSorted());
   });
 });
 

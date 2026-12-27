@@ -1,7 +1,7 @@
 import { partsOf } from "./band";
 import type { Field } from "./layout-model";
 import type { Level } from "./levels";
-import { titles } from "./view";
+import { conditionOf, titles } from "./view";
 
 function Meaning({ field }: { field: Field }) {
   const listed = [
@@ -25,7 +25,7 @@ function Meaning({ field }: { field: Field }) {
         </dl>
       )}
       {field.until !== undefined && <div>{field.until}まで</div>}
-      {field.when !== undefined && <div>あるとき: {field.when}</div>}
+      {field.when !== undefined && <div>{conditionOf(field)}</div>}
     </>
   );
 }

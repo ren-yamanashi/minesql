@@ -4,10 +4,6 @@
   padding: 16px 24px 80px;
 }
 
-.rules-page.rules-view-split {
-  max-width: 1440px;
-}
-
 .rules-page h1 {
   margin: 0 0 4px;
   font-size: 20px;
@@ -54,10 +50,6 @@
 
 .rules-row:hover {
   background: var(--surface-muted);
-}
-
-.rules-row[aria-current="true"] {
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
 }
 
 .rules-row-text {
@@ -166,22 +158,4 @@
 
 .rules-button:hover {
   border-color: var(--accent);
-}
-
-.rules-view-split .rules-body {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 24px;
-}
-
-.rules-detail {
-  position: sticky;
-  top: 56px;
-  align-self: start;
-  max-height: calc(100vh - 72px);
-  margin-top: 22px;
-  padding: 16px;
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 8px;
 }
