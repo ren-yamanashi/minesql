@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vite-plus/test";
+import { findNode } from "../operate/tree";
+import { type Bytes, bytesOf } from "./bytes";
+import type { Step } from "./place";
+import { sampleTree } from "./sample";
+
+const leaf = sampleTree.nodes.filter(({ level }) => level === 0)[1];
+const root = findNode(sampleTree, sampleTree.root);
+const namesOf = ({ cells }: Bytes): string[] => cells.map(({ name }) => name);
+
+describe("bytesOf", () => {
+  it("leads from the whole page down to bits, with something to show at every step", () => {
+    // GIVEN
+    const waiting: Step[] = [
+      { kind: "layout", name: "page" },
+      { kind: "record", name: "70" },
+    ];
+    const seen = new Set<string>();
+
+    // WHEN
+    for (let step = waiting.pop(); step !== undefined; step = waiting.pop()) {
+      const bytes = bytesOf(step, leaf);
+      expect(bytes.cells.length, bytes.title).toBeGreaterThan(0);
+      if (seen.has(bytes.title)) continue;
+      seen.add(bytes.title);
+      waiting.push(...bytes.cells.flatMap(({ opens }) => opens ?? []));
+    }
+
+    // THEN
+    expect([...seen].sort()).toEqual(
+      [
+        "ページの配置",
+        "ページヘッダーの欄",
+        "ページディレクトリ",
+        "下端レコード",
+        "上端レコード",
+        "レコード 70",
+        "レコードヘッダーの 5 バイト",
+        "長さの配列の 2 バイトの長さ",
+      ].sort(),
+    );
+  });
+
+  it("puts the header of a record before its origin and its columns after it", () => {
+    // WHEN
+    const record = bytesOf({ kind: "record", name: "70" }, leaf);
+
+    // THEN
+    expect(namesOf(record)[(record.origin ?? 0) - 1]).toBe("レコードヘッダー");
+    expect(namesOf(record)[record.origin ?? 0]).toBe("主キーのカラム");
+  });
+
+  it("puts the key and the page number of the child after the origin of a node pointer", () => {
+    // WHEN
+    const pointer = bytesOf({ kind: "record", name: "0" }, root);
+
+    // THEN
+    expect(pointer.title).toBe("ノードポインタ 最小");
+    expect(namesOf(pointer).slice(pointer.origin)).toEqual(["境界キー", "子ノードのページ番号"]);
+  });
+
+  it("puts the slot of the supremum record first, since the directory grows toward the start of the page", () => {
+    // WHEN
+    const { cells } = bytesOf({ kind: "directory", name: "" }, leaf);
+
+    // THEN
+    expect(cells.map(({ name, text }) => [name, text])).toEqual([
+      ["スロット 1", "上端レコードの起点の位置"],
+      ["スロット 0", "下端レコードの起点の位置"],
+    ]);
+  });
+});

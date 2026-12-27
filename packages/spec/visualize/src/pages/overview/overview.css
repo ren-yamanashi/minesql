@@ -1,0 +1,199 @@
+.overview {
+  padding: 12px 20px 24px;
+}
+
+.overview-trail {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+
+.overview-trail a + a::before {
+  display: inline-block;
+  margin: 0 10px;
+  color: var(--text-muted);
+  content: "›";
+}
+
+.overview-trail a[aria-current="page"] {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.overview-lead {
+  margin: 8px 0 12px;
+}
+
+.overview-lead a {
+  margin-left: 8px;
+}
+
+.overview-figure {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.overview-figure.is-tree,
+.overview-figure.is-node {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.overview-figure.is-node {
+  max-width: 1200px;
+}
+
+.overview-names {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.overview-figure.is-node text {
+  font-size: 13px;
+  fill: var(--text);
+}
+
+.overview-names text {
+  font-family: inherit;
+  fill: var(--text-muted);
+  font-size: 12px;
+}
+
+.overview-figure .is-middle {
+  text-anchor: middle;
+}
+
+.overview-names path,
+.overview-line {
+  fill: none;
+  stroke: var(--outside);
+  stroke-width: 1.5;
+}
+
+.overview-link {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.overview-link:hover,
+a:focus-visible > .overview-link {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.overview-figure marker path {
+  fill: var(--outside);
+}
+
+.overview-part rect {
+  fill: var(--surface);
+  stroke: var(--outside);
+}
+
+.overview-part.is-record rect {
+  fill: #dfebfa;
+}
+
+.overview-part:is(.is-end, .is-unused) rect {
+  fill: var(--surface-muted);
+}
+
+.overview-part.is-removed rect {
+  fill: var(--surface-muted);
+  stroke-dasharray: 3 2;
+}
+
+.overview-part.is-open rect {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.overview-part.is-open:is(:hover, :focus-visible) rect {
+  fill: color-mix(in srgb, var(--accent) 22%, var(--surface));
+}
+
+.overview-row {
+  display: flex;
+  margin-bottom: 14px;
+}
+
+.overview-cell {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 1px;
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.overview-offset {
+  height: 20px;
+  border-left: 1px solid var(--outside);
+  padding-left: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.overview-cell.is-origin .overview-offset {
+  border-left: 3px solid var(--warn);
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.overview-cell-name {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.overview-cell-name a {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.overview-units {
+  display: flex;
+  height: 40px;
+  border: 1px solid var(--outside);
+  background: #dfebfa;
+}
+
+.overview-units i {
+  flex: 1;
+}
+
+.overview-units i + i {
+  border-left: 1px solid var(--part);
+}
+
+.overview-units.is-variable {
+  background: repeating-linear-gradient(-45deg, var(--surface) 0 7px, var(--line) 7px 9px);
+}
+
+.overview-cell.is-open .overview-units {
+  outline: 2px solid var(--accent);
+}
+
+.overview-cell.is-open .overview-cell-name a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.overview-cell.is-open:hover .overview-units {
+  background: #a9cdf7;
+}
+
+.overview-note {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}

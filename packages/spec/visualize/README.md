@@ -4,13 +4,14 @@
 
 It reads the model of the B+Tree. Each page answers one question about the module, which the page shows below its title.
 
-| Page        | What it draws                                                             |
-| ----------- | ------------------------------------------------------------------------- |
-| `operate`   | a tree the reader operates, and the steps each operation takes through it |
-| `structure` | the elements and the relations between them, drawn with LikeC4            |
-| `rules`     | the rules of an element, each drawn by its shape                          |
-| `layouts`   | the fields of a byte layout in their order and length                     |
-| `terms`     | the terms and the items that use them                                     |
+| Page        | What it draws                                                                 |
+| ----------- | ----------------------------------------------------------------------------- |
+| `operate`   | a tree the reader operates, and the steps each operation takes through it     |
+| `overview`  | the named parts of a tree, then of one of its nodes, then the bytes of a part |
+| `structure` | the elements and the relations between them, drawn with LikeC4                |
+| `rules`     | the rules of an element, each drawn by its shape                              |
+| `layouts`   | the fields of a byte layout in their order and length                         |
+| `terms`     | the terms and the items that use them                                         |
 
 ## Run
 
