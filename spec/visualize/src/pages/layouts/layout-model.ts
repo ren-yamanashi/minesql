@@ -12,6 +12,8 @@ export type Part = { name: string; size?: number | string; unit?: Unit; bits?: s
 
 export type Field = {
   name: string;
+  /** The element of the model that is in the field. */
+  element?: string;
   at: Position;
   size?: number | string;
   unit: Unit;
@@ -45,6 +47,8 @@ export type Layout = {
 export type Item = {
   of?: string;
   name?: string;
+  parent?: string;
+  attributes?: Record<string, unknown>;
   shape?: string;
   statement?: string;
   on?: string;

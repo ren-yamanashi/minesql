@@ -178,7 +178,7 @@ flows: {
 				kind:     "decision"
 				question: "下端レコードに達したか"
 				yes:      "save"
-				links:    [{to: "elements.btree.record", part: "kinds.下端レコード"}]
+				links:    [{to: "elements.btree.node.record", part: "kinds.下端レコード"}]
 			}
 			"save": {
 				kind: "action"
@@ -237,7 +237,7 @@ flows: {
 				question: "復元した位置が下端レコードか"
 				yes:      "release-current"
 				no:       "stay"
-				links:    [{to: "elements.btree.record", part: "kinds.下端レコード"}]
+				links:    [{to: "elements.btree.node.record", part: "kinds.下端レコード"}]
 			}
 			"release-current": {
 				kind:    "action"
@@ -252,7 +252,7 @@ flows: {
 				links: [
 					{to: "relations.node-siblings"},
 					{to: "elements.btree.node", part: "kinds.リーフノード"},
-					{to: "elements.btree.record", part: "kinds.上端レコード"},
+					{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 					{to: "elements.btree.persistentCursor", part: "attributes.カーソル"},
 				]
 			}
@@ -327,7 +327,7 @@ rules: {
 		then:  "隣のリーフノードへ移る"
 		links: [
 			{to: "responsibilities.scan"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]

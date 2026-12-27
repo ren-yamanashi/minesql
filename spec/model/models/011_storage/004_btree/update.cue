@@ -165,7 +165,7 @@ rules: {
 		links: [
 			{to: "terms.optimistic-update"},
 			{to: "terms.pessimistic"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "rules.empty-free-space"},
 			{to: "rules.data-size"},
 			{to: "rules.merge-threshold"},
@@ -185,7 +185,7 @@ rules: {
 		]
 		links: [
 			{to: "terms.optimistic-update"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node.freeList"},
 			{to: "rules.free-list-push"},
 		]
@@ -199,7 +199,7 @@ rules: {
 		then:  ["ノードを再編成する", "新しいレコードを挿入する"]
 		links: [
 			{to: "rules.optimistic-update", as: "refines"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "terms.reorganize"},
 			{to: "rules.reorganize"},
 		]

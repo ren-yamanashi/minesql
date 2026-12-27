@@ -125,6 +125,8 @@ _item: {
 		}
 	}
 	boundary: bool | *false
+	// operation は、操作が使うもので、ページの中に場所を持たない。書かないもののうち、boundary でないものは B+Tree を形作る
+	role?:    "operation"
 	summary?: string
 	// 構成要素が存在する期間
 	lifetime?: string
@@ -316,7 +318,14 @@ _item: {
 	byteOrder?: "big" | "little"
 	direction?: "forward" | "backward"
 	fields: [...{
-		name:       string
+		name: string
+		// 欄に置く構成要素
+		element?: string
+		if element != _|_ {
+			if !list.Contains(_elementIDs, element) {
+				_elementIsElement: error("unknown element: \(element)")
+			}
+		}
 		at:         #Position
 		size?:      number | string
 		unit:       "byte" | "bit"

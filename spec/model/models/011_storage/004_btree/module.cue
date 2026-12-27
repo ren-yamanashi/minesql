@@ -43,7 +43,7 @@ elements: {
 			{to: "elements.btree.node"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "rules.root-page-fixed"},
 		]
 		source: {section: "構成要素", lines: [35, 36, 37, 38, 39, 71]}
@@ -57,10 +57,8 @@ elements: {
 			"ブランチノード": summary: "レベル 0 より上のノード"
 		}
 		attributes: {
-			"同じレベルの前後のノードのページ番号": summary: "ファイルヘッダーに持つ (同じレベルのノードは双方向連結リスト)"
-			"下端レコードと上端レコード": summary:      "下端レコードはどのキーよりも小さく、上端レコードはどのキーよりも大きい。先頭に置き、レコードのリストの両端にする"
-			"レコードのリスト": summary:           "次のレコードへのオフセットで下端レコードから上端レコードまで単方向に繋がる"
-			"空き領域": {}
+			"下端レコードと上端レコード": summary: "下端レコードはどのキーよりも小さく、上端レコードはどのキーよりも大きい。先頭に置き、レコードのリストの両端にする"
+			"レコードのリスト": summary:      "次のレコードへのオフセットで下端レコードから上端レコードまで単方向に繋がる"
 		}
 		quantities: [
 			{part: "summary", subject: "ノードが使うページの数", value: 1},
@@ -70,18 +68,31 @@ elements: {
 		links: [
 			{to: "elements.btree.node.pageHeader", part: "attributes.レベル"},
 			{to: "layouts.page-header", part: "fields.レベル"},
-			{to: "layouts.page", part: "fields.ファイルヘッダー"},
-			{to: "relations.node-siblings"},
 			{to: "layouts.page", part: "fields.下端レコード"},
 			{to: "layouts.page", part: "fields.上端レコード"},
-			{to: "elements.btree.record"},
-			{to: "elements.btree.record", part: "kinds.下端レコード"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 			{to: "layouts.record-header", part: "fields.次のレコード"},
 			{to: "rules.next-offset"},
-			{to: "elements.btree.node.freeList"},
 		]
-		source: {section: "構成要素", lines: [40, 41, 42, 50, 52, 54, 72]}
+		source: {section: "構成要素", lines: [40, 41, 50, 52, 72]}
+	}
+	"btree.node.fileHeader": {
+		name:    "ファイルヘッダー"
+		parent:  "btree.node"
+		summary: "どのページにもある共通のヘッダー"
+		attributes: {
+			"同じレベルの前後のノードのページ番号": summary: "同じレベルのノードは双方向連結リスト"
+		}
+		links: [
+			{to: "layouts.page", part: "fields.ファイルヘッダー"},
+			{to: "relations.node-siblings"},
+		]
+		source: [
+			{section: "構成要素", lines: [42]},
+			{section: "ノード", lines: [167]},
+		]
 	}
 	"btree.node.pageHeader": {
 		name:   "ページヘッダー"
@@ -101,8 +112,8 @@ elements: {
 		}
 		links: [
 			{to: "elements.btree.node.pageDirectory.slot"},
-			{to: "elements.btree.record"},
-			{to: "elements.btree.node", part: "attributes.空き領域"},
+			{to: "elements.btree.node.record"},
+			{to: "elements.btree.node.freeSpace"},
 			{to: "elements.btree.node.freeList"},
 			{to: "elements.btree.index", part: "attributes.インデックス ID"},
 		]
@@ -117,7 +128,7 @@ elements: {
 		summary: "ページ末尾から先頭方向へ伸びるスロットの並び"
 		links: [
 			{to: "elements.btree.node.pageDirectory.slot"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "layouts.page", part: "fields.ページディレクトリ"},
 		]
 		source: {section: "構成要素", lines: [53]}
@@ -127,7 +138,7 @@ elements: {
 		parent:  "btree.node.pageDirectory"
 		summary: "所有するレコードの末尾のオフセットを持つ"
 		links: [
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "terms.owner"},
 			{to: "rules.slot-owner"},
 		]
@@ -136,12 +147,43 @@ elements: {
 	"btree.node.freeList": {
 		name:   "削除で空いたレコードのリスト"
 		parent: "btree.node"
-		links:  [{to: "elements.btree.record"}]
+		links:  [{to: "elements.btree.node.record"}]
 		source: {section: "構成要素", lines: [54]}
 	}
-	"btree.record": {
+	"btree.node.recordArea": {
+		name:    "レコードの領域"
+		parent:  "btree.node"
+		summary: "確保した順にレコードを積む"
+		links: [
+			{to: "elements.btree.node.record"},
+			{to: "layouts.page", part: "fields.レコードの領域"},
+		]
+		source: {section: "ノード", lines: [171]}
+	}
+	"btree.node.freeSpace": {
+		name:    "空き領域"
+		parent:  "btree.node"
+		summary: "レコードの領域とページディレクトリの間"
+		links: [
+			{to: "elements.btree.node.recordArea"},
+			{to: "elements.btree.node.pageDirectory"},
+			{to: "layouts.page", part: "fields.空き領域"},
+		]
+		source: [
+			{section: "構成要素", lines: [54]},
+			{section: "ノード", lines: [172]},
+		]
+	}
+	"btree.node.trailer": {
+		name:    "トレーラー"
+		parent:  "btree.node"
+		summary: "どのページにもある共通のトレーラー"
+		links:   [{to: "layouts.page", part: "fields.トレーラー"}]
+		source:  {section: "ノード", lines: [174]}
+	}
+	"btree.node.record": {
 		name:    "レコード"
-		parent:  "btree"
+		parent:  "btree.node"
 		summary: "ノードに置いた行またはノードポインタの物理形式"
 		kinds: {
 			"通常": {}
@@ -178,6 +220,7 @@ elements: {
 	"btree.cursor": {
 		name:     "カーソル"
 		parent:   "btree"
+		role:     "operation"
 		summary:  "1 つの操作の間だけ存在する、ノード上のレコードの位置"
 		lifetime: "1 つの操作の間"
 		attributes: {
@@ -188,7 +231,7 @@ elements: {
 		}
 		links: [
 			{to: "elements.btree.node"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "terms.pessimistic"},
 			{to: "relations.index-root"},
 		]
@@ -197,6 +240,7 @@ elements: {
 	"btree.persistentCursor": {
 		name:     "永続カーソル"
 		parent:   "btree"
+		role:     "operation"
 		summary:  "mini-transaction をまたいで、走査の位置を保つカーソル"
 		lifetime: "mini-transaction をまたぐ"
 		attributes: {
@@ -211,6 +255,7 @@ elements: {
 	"btree.persistentCursor.savedPosition": {
 		name:   "保存した位置"
 		parent: "btree.persistentCursor"
+		role:   "operation"
 		attributes: {
 			"レコードとの関係": values: ["そのレコードの上", "前", "後"]
 			"そのレコードのキーの写し": {}
@@ -218,7 +263,7 @@ elements: {
 			"ページの変更回数":     {}
 		}
 		links: [
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "terms.page-modify-count"},
 		]
 		source: {section: "構成要素", lines: [66]}
@@ -236,7 +281,7 @@ elements: {
 		boundary: true
 		summary:  "削除マークつきのレコードを消す要求"
 		links: [
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "layouts.record-header", part: "fields.情報ビット"},
 		]
 		source: [{section: "構成要素", lines: [85]}, {section: "担うこと", lines: [17]}]
@@ -292,24 +337,24 @@ elements: {
 relations: {
 	"index-root":    {from: "btree.index", kind: "composes", to: "btree.node", label: "ルートノードを持つ", source: {section: "構成要素", lines: [77]}}
 	"node-siblings": {from: "btree.node", kind: "references", to: "btree.node", label: "同じレベルの前後のノードを指す", source: {section: "構成要素", lines: [78]}}
-	"node-records":  {from: "btree.node", kind: "composes", to: "btree.record", label: "持つ", source: {section: "構成要素", lines: [79]}}
+	"node-records":  {from: "btree.node", kind: "composes", to: "btree.node.record", label: "持つ", source: {section: "構成要素", lines: [79]}}
 	"record-child": {
-		from:   "btree.record"
+		from:   "btree.node.record"
 		kind:   "references"
 		to:     "btree.node"
 		label:  "ノードポインタが子ノードを指す"
-		links:  [{to: "elements.btree.record", part: "kinds.ノードポインタ"}]
+		links:  [{to: "elements.btree.node.record", part: "kinds.ノードポインタ"}]
 		source: {section: "構成要素", lines: [80]}
 	}
 	"record-next": {
-		from:  "btree.record"
+		from:  "btree.node.record"
 		kind:  "references"
-		to:    "btree.record"
+		to:    "btree.node.record"
 		label: "次のレコードを指す"
 		count: "1 (上端レコードは 0)"
 		links: [
 			{to: "elements.btree.node", part: "attributes.レコードのリスト"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 			{to: "layouts.record-header", part: "fields.次のレコード"},
 			{to: "rules.infimum-supremum-header", part: "rows.上端レコード"},
 			{to: "rules.origin-is-pointed"},
@@ -324,7 +369,7 @@ relations: {
 	"slot-owned-records": {
 		from:   "btree.node.pageDirectory.slot"
 		kind:   "aggregates"
-		to:     "btree.record"
+		to:     "btree.node.record"
 		label:  "所有する"
 		count:  "4〜8 (先頭のスロットは 1、末尾のスロットは 1〜8)"
 		links:  [{to: "rules.slot-owned-count"}]
@@ -333,7 +378,7 @@ relations: {
 	"slot-owner": {
 		from:  "btree.node.pageDirectory.slot"
 		kind:  "references"
-		to:    "btree.record"
+		to:    "btree.node.record"
 		label: "所有するレコードのうち最後のレコード (所有者) を指す"
 		count: 1
 		links: [
@@ -364,7 +409,7 @@ relations: {
 	"page-header-record-count": {
 		from:  "btree.node.pageHeader"
 		kind:  "uses"
-		to:    "btree.record"
+		to:    "btree.node.record"
 		label: "レコード数と確保済みのレコード数を持つ"
 		links: [
 			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
@@ -380,7 +425,7 @@ relations: {
 	"page-header-last-insert": {
 		from:  "btree.node.pageHeader"
 		kind:  "references"
-		to:    "btree.record"
+		to:    "btree.node.record"
 		label: "最後に挿入したレコードを指す"
 		count: "1 (最後の挿入位置が無ければ 0)"
 		links: [
@@ -428,7 +473,7 @@ relations: {
 	"free-list-records": {
 		from:  "btree.node.freeList"
 		kind:  "aggregates"
-		to:    "btree.record"
+		to:    "btree.node.record"
 		label: "削除したレコードの領域を繋ぐ"
 		links: [{to: "rules.free-list-push"}]
 		source: [
@@ -436,8 +481,9 @@ relations: {
 			{section: "ノード", lines: [130]},
 		]
 	}
-	"cursor-record":     {from: "btree.cursor", kind: "references", to: "btree.record", label: "指す", source: {section: "構成要素", lines: [81]}}
-	"persistent-cursor": {from: "btree.persistentCursor", kind: "composes", to: "btree.cursor", label: "持つ", count: 1, source: {section: "構成要素", lines: [65, 82]}}
+	"record-area-records": {from: "btree.node.recordArea", kind: "aggregates", to: "btree.node.record", label: "下端レコードと上端レコード以外を、確保した順に積む", source: {section: "ノード", lines: [169, 170, 171]}}
+	"cursor-record":       {from: "btree.cursor", kind: "references", to: "btree.node.record", label: "指す", source: {section: "構成要素", lines: [81]}}
+	"persistent-cursor":   {from: "btree.persistentCursor", kind: "composes", to: "btree.cursor", label: "持つ", count: 1, source: {section: "構成要素", lines: [65, 82]}}
 	"btree-tablespace": {
 		from:  "btree"
 		kind:  "uses"

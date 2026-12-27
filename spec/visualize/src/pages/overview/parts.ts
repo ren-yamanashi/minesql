@@ -1,4 +1,5 @@
 import { itemHref } from "../../item/item-href";
+import { layoutModel } from "../layouts/layout-model";
 import { MIN_HINT } from "../operate/min-hint";
 
 /** What each part with a name in a picture is. */
@@ -38,6 +39,12 @@ export const partTexts = {
 
 export type PartName = keyof typeof partTexts;
 
+const owners = new Set(Object.values(layoutModel.rules).map(({ of }) => of));
+/** The elements in the fields of a page that have rules of their own. */
+const fieldElements = Object.fromEntries(
+  layoutModel.layouts.page.fields.flatMap(({ name, element }) => (owners.has(element) ? [[name, element]] : [])),
+);
+
 /** The element of the model whose rules tell more about the part. The header and the trailer of every page have none. */
 export const partElements: Partial<Record<PartName, string>> = {
   クラスタ化インデックス: "btree.index",
@@ -49,17 +56,14 @@ export const partElements: Partial<Record<PartName, string>> = {
   ルートノード: "btree.node",
   ブランチノード: "btree.node",
   リーフノード: "btree.node",
-  レコード: "btree.record",
-  ノードポインタ: "btree.record",
-  最小: "btree.record",
-  ページヘッダー: "btree.node.pageHeader",
-  ページディレクトリ: "btree.node.pageDirectory",
+  レコード: "btree.node.record",
+  ノードポインタ: "btree.node.record",
+  最小: "btree.node.record",
   スロット: "btree.node.pageDirectory.slot",
-  下端レコード: "btree.record",
-  上端レコード: "btree.record",
   レコードのリスト: "btree.node",
   レコードの領域: "btree.node",
   削除で空いたレコードのリスト: "btree.node.freeList",
+  ...fieldElements,
 };
 
 export const rulesHref = (part: PartName): string | undefined => itemHref(`elements.${partElements[part]}`);

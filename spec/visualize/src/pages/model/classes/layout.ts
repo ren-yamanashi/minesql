@@ -1,8 +1,9 @@
 import ELK, { type ElkExtendedEdge, type ElkNode } from "elkjs/lib/elk.bundled.js";
-import type { Box, Graph, Line } from "./graph";
+import { type Box, type Graph, isFrameLike, type Line } from "./graph";
 
 export type Point = { x: number; y: number };
-type Rect = Point & { width: number; height: number };
+type Size = { width: number; height: number };
+export type Rect = Point & Size;
 export type PlacedBox = Rect & { box: Box };
 export type PlacedLine = { line: Line; points: Point[]; label?: Rect & { texts: string[] } };
 export type Placed = { width: number; height: number; boxes: PlacedBox[]; lines: PlacedLine[] };
@@ -10,8 +11,11 @@ export type Placed = { width: number; height: number; boxes: PlacedBox[]; lines:
 export const HEAD_HEIGHT = 30;
 export const ROW_HEIGHT = 20;
 export const TEXT_LEFT = 10;
+export const FRAME_LEFT = 14;
 export const LABEL_HEIGHT = 15;
 const LABEL_WIDTH = 168;
+/** The width of a box that opens, for the diagram in it to be of use soon after the reader comes closer. */
+const OPENING_WIDTH = 340;
 
 const FONT = { name: 14, row: 12, label: 11 };
 
@@ -35,18 +39,17 @@ export function wrap(text: string, width: number, size: number): string[] {
   return lines.map((line) => line.trim());
 }
 
-const textsOf = ({ label, count }: Line): string[] => [
-  ...(label === undefined ? [] : wrap(label, LABEL_WIDTH, FONT.label)),
-  ...(count === undefined ? [] : wrap(`[${count}]`, LABEL_WIDTH, FONT.label)),
-];
+const textsOf = ({ labels }: Line): string[] =>
+  labels.flatMap((label) => wrap(labels.length > 1 ? `・${label}` : label, LABEL_WIDTH, FONT.label));
 
-function nodeOf(box: Box): ElkNode {
+function nodeOf(box: Box, inside: Size | undefined): ElkNode {
   const widths = [widthOf(box.name, FONT.name), ...box.rows.map(({ text }) => widthOf(text, FONT.row))];
-  return {
-    id: box.id,
-    width: Math.ceil(Math.max(...widths)) + 2 * TEXT_LEFT + 4,
-    height: HEAD_HEIGHT + (box.rows.length === 0 ? 0 : box.rows.length * ROW_HEIGHT + 8),
-  };
+  const width = Math.ceil(Math.max(...widths)) + 2 * TEXT_LEFT + 4;
+  const rows = box.rows.length + (box.inside.length === 0 ? 0 : box.inside.length + 1);
+  const height = HEAD_HEIGHT + (rows === 0 ? 0 : rows * ROW_HEIGHT + 8);
+  if (inside === undefined) return { id: box.id, width, height };
+  const wide = Math.max(width, OPENING_WIDTH);
+  return { id: box.id, width: wide, height: Math.max(height, (wide * inside.height) / inside.width) };
 }
 
 function edgeOf(line: Line): ElkExtendedEdge {
@@ -87,36 +90,46 @@ const OPTIONS = {
   "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
 };
 
+/** The width of the link beside the name of a frame. */
+const DETAIL_WIDTH = 80;
+
+/** The room around the boxes in the frame, wide enough for its name even around a single small box. */
+function frameOptions({ name }: Box, children: ElkNode[]) {
+  const head = widthOf(name, FONT.name) + DETAIL_WIDTH + 2 * FRAME_LEFT;
+  const side = Math.max(24, Math.ceil((head - Math.max(...children.map(({ width = 0 }) => width))) / 2));
+  return { "elk.padding": `[top=${HEAD_HEIGHT + 24},left=${side},bottom=24,right=${side}]` };
+}
+
 const rectOf = ({ x = 0, y = 0, width = 0, height = 0 }: Partial<Rect>): Rect => ({ x, y, width, height });
 
-/** Places the boxes and the lines, so that a change of the model needs no change of the diagram. */
-export async function place({ boxes, lines }: Graph): Promise<Placed> {
-  const inside = (frame: string | undefined) => boxes.filter((box) => box.frame === frame && box.look !== "frame");
-  const frames = boxes.filter(({ look }) => look === "frame");
+const allOf = (node: ElkNode): ElkNode[] => [node, ...(node.children ?? []).flatMap(allOf)];
+
+/**
+ * Places the boxes and the lines, so that a change of the model needs no change of the diagram.
+ * `insides` has the size of the diagram in each box that opens.
+ */
+export async function place({ boxes, lines }: Graph, insides: ReadonlyMap<string, Size>): Promise<Placed> {
+  const nodesIn = (frame: string | undefined): ElkNode[] =>
+    boxes
+      .filter((box) => box.frame === frame)
+      .map((box) => {
+        if (!isFrameLike(box)) return nodeOf(box, insides.get(box.id));
+        const children = nodesIn(box.id);
+        return { id: box.id, layoutOptions: frameOptions(box, children), children };
+      });
   const result: ElkNode = await new ELK().layout({
     id: "",
     layoutOptions: OPTIONS,
-    children: [
-      ...frames.map((frame) => ({
-        id: frame.id,
-        layoutOptions: { "elk.padding": `[top=${HEAD_HEIGHT + 24},left=24,bottom=24,right=24]` },
-        children: inside(frame.id).map(nodeOf),
-      })),
-      ...inside(undefined).map(nodeOf),
-    ],
+    children: nodesIn(undefined),
     edges: lines.map(edgeOf),
   });
 
-  const nodes = (result.children ?? []).flatMap((node) => [node, ...(node.children ?? [])]);
-  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const byId = new Map(allOf(result).map((node) => [node.id, node]));
   const edges = new Map((result.edges ?? []).map((edge) => [edge.id, edge]));
   return {
     width: result.width ?? 0,
     height: result.height ?? 0,
-    boxes: [...frames, ...boxes.filter(({ look }) => look !== "frame")].map((box) => ({
-      box,
-      ...rectOf(byId.get(box.id) ?? {}),
-    })),
+    boxes: boxes.map((box) => ({ box, ...rectOf(byId.get(box.id) ?? {}) })),
     lines: lines.map((line) => {
       const edge = edges.get(line.id);
       const points = (edge?.sections ?? []).flatMap((one) => [one.startPoint, ...(one.bendPoints ?? []), one.endPoint]);

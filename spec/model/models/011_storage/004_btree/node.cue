@@ -24,9 +24,9 @@ rules: {
 			bounds:    {min: 1, max: 8, unit: "個"}
 		}]
 		links: [
-			{to: "elements.btree.record"},
-			{to: "elements.btree.record", part: "kinds.下端レコード"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 			{to: "terms.owner"},
 			{to: "rules.slot-split", from: "exceptions.1", as: "refines"},
 			{to: "rules.slot-balance", from: "exceptions.1", as: "refines"},
@@ -57,7 +57,7 @@ rules: {
 			{to: "rules.slot-owned-count", as: "refines"},
 			{to: "flows.insert", part: "steps.update-directory", as: "refines"},
 			{to: "terms.owner"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "ノード", lines: [107, 114, 115]}
 	}
@@ -85,7 +85,7 @@ rules: {
 			{to: "rules.slot-owned-count", as: "refines"},
 			{to: "flows.delete", part: "steps.optimistic", as: "refines"},
 			{to: "flows.delete", part: "steps.remove", as: "refines"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "ノード", lines: [108, 116, 117]}
 	}
@@ -96,7 +96,7 @@ rules: {
 		links: [
 			{to: "rules.slot-owned-count"},
 			{to: "terms.owner"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "ノード", lines: [109]}
 	}
@@ -242,7 +242,7 @@ rules: {
 			{to: "flows.delete", part: "steps.remove", as: "refines"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 			{to: "layouts.page-header", part: "fields.最後の挿入位置"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 		]
 		source: {section: "ノード", lines: [185]}
 	}
@@ -270,7 +270,7 @@ rules: {
 		links: [
 			{to: "flows.delete", part: "steps.optimistic", as: "refines"},
 			{to: "flows.delete", part: "steps.remove", as: "refines"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.削除で空いたレコードのリストの先頭"},
 			{to: "layouts.page-header", part: "fields.削除で空いたレコードのリストの先頭"},
 		]
@@ -298,9 +298,9 @@ rules: {
 			{to: "elements.btree.node.freeList"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.削除で空いたレコードのリストの先頭"},
 			{to: "layouts.page-header", part: "fields.削除で空いたレコードのリストの先頭"},
-			{to: "elements.btree.node", part: "attributes.空き領域"},
+			{to: "elements.btree.node.freeSpace"},
 			{to: "layouts.page", part: "fields.空き領域"},
-			{to: "elements.btree.record"},
+			{to: "elements.btree.node.record"},
 			{to: "rules.fits-as-is"},
 			{to: "terms.reorganize"},
 			{to: "rules.reorganize"},
@@ -326,7 +326,7 @@ rules: {
 		source: {section: "ノード", lines: [132]}
 	}
 	"heap-number-from-free-list": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "挿入で、削除で空いたレコードのリストから領域を取る"
 		then:  "新しいレコードは、その領域にあったレコードの通し番号を引き継ぐ"
@@ -351,7 +351,7 @@ rules: {
 		]
 		links: [
 			{to: "rules.insert-space", part: "cases.2", as: "refines"},
-			{to: "elements.btree.node", part: "attributes.空き領域"},
+			{to: "elements.btree.node.freeSpace"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.空き領域の先頭"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.確保済みのレコード数"},
 			{to: "layouts.page-header", part: "fields.空き領域の先頭"},
@@ -360,7 +360,7 @@ rules: {
 		source: {section: "ノード", lines: [134]}
 	}
 	"heap-number-from-heap": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		shape:      "reaction"
 		on:         "挿入で、空き領域から領域を取る"
 		then:       "新しいレコードの通し番号に、増やす前の確保済みのレコード数を振る"
@@ -436,6 +436,7 @@ rules: {
 		then:  "ファイルヘッダー、レベル、インデックス ID、リーフ用とブランチ用の segment ヘッダーは、作り直す前の値のまま残す"
 		links: [
 			{to: "flows.node-delete", part: "steps.recreate", as: "refines"},
+			{to: "elements.btree.node.fileHeader"},
 			{to: "layouts.page", part: "fields.ファイルヘッダー"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.レベル"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.インデックス ID"},
@@ -482,7 +483,7 @@ rules: {
 		source: {section: "ノード", lines: [160, 161]}
 	}
 	"record-max": {
-		of:         "btree.record"
+		of:         "btree.node.record"
 		shape:      "formula"
 		name:       "1 レコードの上限"
 		expression: "空のノードの空き容量の半分"
@@ -495,7 +496,7 @@ rules: {
 		source: {section: "ノード", lines: [162]}
 	}
 	"record-max-fixed": {
-		of:        "btree.record"
+		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "1 レコードの上限は 8126 バイトで固定"
 		bounds:    {max: 8126, unit: "バイト"}
@@ -511,7 +512,7 @@ rules: {
 		source:     {section: "ノード", lines: [230]}
 	}
 	"record-too-long": {
-		of:    "btree.record"
+		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "CREATE TABLE"
 		when:  "レコードが上限を超える定義"
@@ -523,7 +524,7 @@ rules: {
 		source: {section: "ノード", lines: [231]}
 	}
 	"heap-number": {
-		of:     "btree.record"
+		of:     "btree.node.record"
 		shape:  "lookup"
 		name:   "ページ内の通し番号"
 		keys:   ["レコード"]
@@ -536,8 +537,8 @@ rules: {
 		quantities: [{part: "rows.以後のレコード", subject: "以後のレコードに振る最初の通し番号", value: 2}]
 		links: [
 			{to: "layouts.record-header", part: "fields.通し番号", as: "refines"},
-			{to: "elements.btree.record", part: "kinds.下端レコード"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 		]
 		source: {section: "構成要素", lines: [51]}
 	}
@@ -575,7 +576,7 @@ rules: {
 		source: {section: "構成要素", lines: [49]}
 	}
 	"infimum-supremum-header": {
-		of:     "btree.record"
+		of:     "btree.node.record"
 		shape:  "lookup"
 		name:   "下端レコードと上端レコードを作る値"
 		keys:   ["レコード"]
@@ -586,8 +587,8 @@ rules: {
 		]
 		quantities: [{part: "rows.下端レコード", subject: "次", value: 13, unit: "先"}]
 		links: [
-			{to: "elements.btree.record", part: "kinds.下端レコード"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 			{to: "layouts.record-header", part: "fields.所有数"},
 			{to: "layouts.record-header", part: "fields.通し番号"},
 			{to: "layouts.record-header", part: "fields.種類"},
@@ -610,8 +611,8 @@ rules: {
 		quantities: [{subject: "下端レコードを指すスロットの番号", value: 0}]
 		links: [
 			{to: "rules.slot-offset"},
-			{to: "elements.btree.record", part: "kinds.下端レコード"},
-			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 		]
 		source: {section: "ノード", lines: [199]}
 	}
@@ -705,7 +706,7 @@ rules: {
 		meaning:    "n 個のレコードのためにページディレクトリに見込む大きさ"
 		expression: "(2 × n + 3) / 4"
 		rounding:   "floor"
-		links:      [{to: "elements.btree.record"}]
+		links:      [{to: "elements.btree.node.record"}]
 		source:     {section: "ノード", lines: [210]}
 	}
 	"insert-switch-to-pessimistic": {
@@ -762,7 +763,7 @@ rules: {
 			{to: "layouts.page-header", part: "fields.レコード数"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.削除で空いたレコードのリストの先頭"},
 			{to: "layouts.page-header", part: "fields.削除で空いたレコードのリストの先頭"},
-			{to: "elements.btree.node", part: "attributes.空き領域"},
+			{to: "elements.btree.node.freeSpace"},
 			{to: "layouts.page", part: "fields.空き領域"},
 			{to: "rules.data-size"},
 			{to: "rules.directory-reserve"},
@@ -807,7 +808,7 @@ flows: {
 				kind:  "action"
 				text:  "新しいレコードを書く"
 				next:  "link"
-				links: [{to: "elements.btree.record"}]
+				links: [{to: "elements.btree.node.record"}]
 			}
 			"link": {
 				kind: "action"
