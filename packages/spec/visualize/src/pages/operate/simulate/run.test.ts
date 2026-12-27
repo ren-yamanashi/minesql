@@ -1,0 +1,891 @@
+import { isDeepStrictEqual } from "node:util";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vite-plus/test";
+import { ruleTitle } from "../rule-title";
+import { isInModel, missingEdges } from "../testing/model-checks";
+import { findNode, type Key, sizeOf, type Tree, type TreeNode, type TreeRecord } from "../tree";
+import { levelOf, rank } from "./edit";
+import { emptyTree, type Operation, run, treeAfter } from "./run";
+import { type Frame, TREE } from "./trace";
+
+const inserts = (...keys: number[]): Operation[] => keys.map((key) => ({ kind: "insert", key }));
+
+const leavesOf = (tree: Tree): Key[][] => levelOf(tree, 0).map((node) => node.records.map((record) => record.key));
+
+const heightOf = (tree: Tree): number => findNode(tree, tree.root).level + 1;
+
+const cellsOf = (records: readonly TreeRecord[]): number =>
+  records.reduce((cells, record) => cells + sizeOf(record), 0);
+
+const keysOf = (records: readonly TreeRecord[]): Key[] => records.map(({ key }) => key);
+
+/** Whether the first place of a removed record, or the area no record has used, takes the cells. */
+function takesAsIs({ capacity }: Tree, { records, holes, lost }: TreeNode, size: number): boolean {
+  const unused = capacity - cellsOf(records) - lost - holes.reduce((cells, hole) => cells + hole, 0);
+  return unused >= size || (holes.length > 0 && holes[0] >= size);
+}
+
+/** What breaks the shape of a B+Tree, or nothing. */
+function problemsOf(tree: Tree): string[] {
+  const problems: string[] = [];
+  const visit = (id: string, low: number, high: number): void => {
+    const node = findNode(tree, id);
+    const keys = node.records.map((record) => rank(record.key));
+    if (keys.some((key, at) => at > 0 && key <= keys[at - 1])) problems.push(`${id} is not in order`);
+    if (keys.some((key) => key < low || key >= high)) problems.push(`${id} has a key out of its range`);
+    const removed = node.holes.reduce((cells, hole) => cells + hole, node.lost);
+    if (cellsOf(node.records) + removed > tree.capacity) problems.push(`${id} has too many records`);
+    if (node.lost < 0 || node.holes.some((hole) => hole <= 0)) problems.push(`${id} has a place without a size`);
+    if (keys.length === 0 && id !== tree.root) problems.push(`${id} is empty`);
+    node.records.forEach(({ child }, at) => {
+      if ((child !== undefined) !== node.level > 0) problems.push(`${id} mixes the kinds of records`);
+      if (child === undefined) return;
+      if (findNode(tree, child).level !== node.level - 1) problems.push(`${child} is on a wrong level`);
+      visit(child, keys[at], keys[at + 1] ?? high);
+    });
+  };
+  visit(tree.root, Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY);
+  for (let level = 0; level < heightOf(tree); level += 1) {
+    const nodes = levelOf(tree, level);
+    nodes.forEach((node, at) => {
+      if (node.next !== nodes[at + 1]?.id) problems.push(`${node.id} has a wrong link`);
+    });
+    if (level > 0 && nodes[0].records[0].key !== "min") problems.push(`level ${level} has no smallest record`);
+    const pointed = tree.nodes.flatMap((node) => node.records.flatMap(({ child }) => child ?? []));
+    if (level < heightOf(tree) - 1 && nodes.some((node) => pointed.filter((id) => id === node.id).length !== 1))
+      problems.push(`level ${level} has a node without one parent`);
+  }
+  return problems;
+}
+
+const MAX_KEY = 60;
+
+const anyKey = fc.integer({ min: 1, max: MAX_KEY });
+
+const anySize = fc.constantFrom(undefined, 1, 2);
+
+const writes = (weights: { insert: number; other: number }): fc.Arbitrary<Operation> =>
+  fc.oneof(
+    {
+      weight: weights.insert,
+      arbitrary: fc.record({ kind: fc.constant("insert" as const), key: anyKey, size: anySize }),
+    },
+    { weight: weights.other, arbitrary: fc.record({ kind: fc.constant("delete" as const), key: anyKey }) },
+    { weight: weights.other, arbitrary: fc.constant<Operation>({ kind: "purge" }) },
+    { weight: 2, arbitrary: fc.record({ kind: fc.constant("update" as const), key: anyKey, size: anySize }) },
+    { weight: 1, arbitrary: fc.record({ kind: fc.constant("rekey" as const), key: anyKey, to: anyKey }) },
+  );
+
+/** Operations that first grow the tree and then shrink it. */
+const series: fc.Arbitrary<Operation[]> = fc
+  .tuple(
+    fc.array(writes({ insert: 6, other: 1 }), { maxLength: 150, size: "max" }),
+    fc.array(writes({ insert: 1, other: 4 }), { maxLength: 150, size: "max" }),
+  )
+  .map(([grow, shrink]) => [...grow, ...shrink]);
+
+const recordsOf = (tree: Tree): TreeRecord[] => levelOf(tree, 0).flatMap((node) => node.records);
+
+type Content = { value?: number; size: number };
+
+/** The keys with the values and the sizes a reader finds in the tree. */
+const contentOf = (tree: Tree): [Key, Content][] =>
+  recordsOf(tree).flatMap((record): [Key, Content][] =>
+    record.deleted === undefined ? [[record.key, { value: record.value, size: sizeOf(record) }]] : [],
+  );
+
+const passes = (frame: Frame, step: string): boolean => frame.path.some((visit) => visit.step === step);
+
+/** The operations that leave the tree as it is. */
+const READS: Operation["kind"][] = ["search", "scan", "estimate"];
+
+const isBackward = (operation: Operation): boolean => operation.kind === "scan" && operation.isBackward === true;
+
+/** The operation that changed the tree during a scan, which none does when the scan stays in one leaf. */
+const interruptOf = ({ operation, frames }: Pick<Step, "operation" | "frames">): Operation | undefined =>
+  operation.kind === "scan" && frames.some(({ isByOther }) => isByOther) ? operation.interrupt : undefined;
+
+/** The frame that puts the cursor in the leaf the search reaches. */
+const placingOf = (frames: Frame[]): Frame | undefined => frames.find((frame) => passes(frame, "place"));
+
+/** Builds an assertion only for values that differ, because building one for each step takes half of the time. */
+function expectEqual(actual: unknown, expected: unknown): void {
+  if (!isDeepStrictEqual(actual, expected)) expect(actual).toEqual(expected);
+}
+
+type Step = { before: Tree; operation: Operation; frames: Frame[]; after: Tree };
+
+function stepOf(before: Tree, operation: Operation): Step {
+  const frames = run(before, operation);
+  return { before, operation, frames, after: frames[frames.length - 1].tree };
+}
+
+/** The records a full node and its new right or left node hold after the split, as the specification puts them. */
+function splitBySpecification(keys: Key[], last: Key | undefined, added: Key): { side: string; halves: Key[][] } {
+  const smaller = keys.filter((key) => rank(key) < rank(added));
+  const larger = keys.slice(smaller.length);
+  const followsLast = last !== undefined && smaller.at(-1) === last;
+  const precedesLast = last !== undefined && larger[0] === last;
+  if (followsLast && larger.length < 2) return { side: "right", halves: [smaller, [added, ...larger]] };
+
+  let firstOfRight = keys[Math.floor((keys.length + 2) / 2) - 1];
+  if (followsLast) firstOfRight = larger[1];
+  if (precedesLast) firstOfRight = smaller.length >= 2 ? smaller[smaller.length - 1] : larger[0];
+  const all = [...smaller, added, ...larger];
+  // The new record goes by the first of the right node, which it is not yet part of
+  const halves = [
+    all.filter((key) => rank(key) < rank(firstOfRight)),
+    all.filter((key) => rank(key) >= rank(firstOfRight)),
+  ];
+  return { side: precedesLast ? "left" : "right", halves };
+}
+
+/** The halves of the second split, which divides the total size of the records with the new one among them. */
+function splitAgainBySpecification(records: TreeRecord[], added: TreeRecord): { side: string; halves: Key[][] } {
+  const all = [...records, added].sort((a, b) => rank(a.key) - rank(b.key));
+  const count = all.findIndex((_, at) => cellsOf(all.slice(0, at + 1)) >= cellsOf(all) / 2) + 1;
+  return { side: "right", halves: [keysOf(all.slice(0, count)), keysOf(all.slice(count))] };
+}
+
+/** The leaves after the one at the index has got the records, with the merge the specification asks for. */
+function mergeBySpecification(leaves: TreeRecord[][], at: number, rest: TreeRecord[], capacity: number): Key[][] {
+  const replace = (from: number, count: number, ...by: TreeRecord[][]) =>
+    leaves.toSpliced(from, count, ...by).map(keysOf);
+  const fitsWith = (sibling: TreeRecord[] | undefined): sibling is TreeRecord[] =>
+    sibling !== undefined && cellsOf(sibling) + cellsOf(rest) <= capacity;
+  if (cellsOf(rest) >= capacity / 2) return replace(at, 1, rest);
+  const left = leaves[at - 1];
+  if (fitsWith(left)) return replace(at - 1, 2, [...left, ...rest]);
+  const right = leaves[at + 1];
+  if (fitsWith(right)) return replace(at, 2, [...rest, ...right]);
+  return replace(at, 1, rest);
+}
+
+/** The keys of the leaves after the purge of the record marked first, as the specification puts them. */
+function purgeBySpecification(tree: Tree): Key[][] {
+  const leaves = levelOf(tree, 0).map(({ records }) => records);
+  const marked = recordsOf(tree).filter((record) => record.deleted !== undefined);
+  if (marked.length === 0) return leaves.map(keysOf);
+  const first = marked.reduce((a, b) => ((a.deleted ?? 0) < (b.deleted ?? 0) ? a : b));
+  const at = leaves.findIndex((records) => records.includes(first));
+  const rest = leaves[at].filter((record) => record !== first);
+  if (heightOf(tree) === 1) return [keysOf(rest)];
+  if (rest.length === 0) return leaves.length === 1 ? [[]] : leaves.toSpliced(at, 1).map(keysOf);
+  return mergeBySpecification(leaves, at, rest, tree.capacity);
+}
+
+/** The rows from one key to the other, counted on each level from the pages between the two ways down. */
+function estimateBySpecification(tree: Tree, from: number, to: number): { result: number; isExact: boolean } {
+  let above = 0;
+  let isExact = true;
+  let [lowerId, upperId] = [tree.root, tree.root];
+  for (let level = heightOf(tree) - 1; level >= 0; level -= 1) {
+    const nodes = levelOf(tree, level);
+    const [lower, upper] = [findNode(tree, lowerId), findNode(tree, upperId)];
+    // The records strictly between the two cursors, where a branch node counts by the pages below it
+    const isAfter = ({ key }: TreeRecord) => (level > 0 ? rank(key) >= from : rank(key) > (cursor ?? Infinity));
+    const cursor = lower.records.map(({ key }) => rank(key)).find((key) => key >= from);
+    const lastOfUpper = upper.records.findLast(({ key }) => rank(key) <= to);
+    const isBefore = (record: TreeRecord) => (level > 0 ? record !== lastOfUpper : true) && rank(record.key) <= to;
+    const between = nodes.slice(nodes.indexOf(lower) + 1, nodes.indexOf(upper));
+    const read = between.slice(0, 2);
+    const ends = lower === upper ? [lower] : [lower, upper];
+    const inEnds = ends.flatMap(({ id, records }) =>
+      records.filter(
+        (record) => (id === lowerId ? isAfter(record) : true) && (id === upperId ? isBefore(record) : true),
+      ),
+    ).length;
+    const rows = inEnds + read.reduce((sum, { records }) => sum + records.length, 0);
+    isExact = between.length < 2;
+    above = isExact ? rows : Math.floor((above * rows) / 3);
+    if (level > 0) {
+      lowerId = lower.records.findLast(({ key }) => rank(key) < from)?.child ?? "";
+      upperId = lastOfUpper?.child ?? "";
+    } else if (isExact) above += cursor !== undefined && cursor <= to ? 1 : 0;
+  }
+  if (isExact) return { result: Math.max(above, 1), isExact };
+  const total = contentOf(tree).length;
+  return { result: Math.max(Math.min(above * 2, Math.floor(total / 2) || total), 1), isExact };
+}
+
+/** What holds for each operation on each tree. */
+const PROPERTIES: Record<string, (step: Step) => void> = {
+  "keeps the shape of a B+Tree": ({ after }) => {
+    expectEqual(problemsOf(after), []);
+  },
+
+  "changes the records as an ordered map does": ({ before, operation, after }) => {
+    // Another property compares the whole tree for these
+    if (READS.includes(operation.kind)) return;
+    const map = new Map(contentOf(before));
+    const old = "key" in operation ? map.get(operation.key) : undefined;
+    const updated = { value: (old?.value ?? 0) + 1, size: old?.size ?? 1 };
+    if (operation.kind === "insert" && old === undefined)
+      map.set(operation.key, { value: 1, size: operation.size ?? 1 });
+    if (operation.kind === "delete") map.delete(operation.key);
+    if (operation.kind === "update" && old !== undefined)
+      map.set(operation.key, { ...updated, size: operation.size ?? old.size });
+    if (operation.kind === "rekey" && old !== undefined) {
+      if (operation.key === operation.to) map.set(operation.key, updated);
+      else if (!map.has(operation.to)) {
+        map.delete(operation.key);
+        map.set(operation.to, old);
+      }
+    }
+    expect(contentOf(after)).toEqual([...map].sort(([a], [b]) => rank(a) - rank(b)));
+  },
+
+  "leaves the tree as it is when it only reads or finds the key taken": ({ before, operation, frames, after }) => {
+    const isTaken = (key: number) => contentOf(before).some(([one]) => one === key);
+    const isRefused =
+      (operation.kind === "insert" && isTaken(operation.key)) ||
+      (operation.kind === "rekey" && operation.key !== operation.to && isTaken(operation.to));
+    const interrupted = interruptOf({ operation, frames });
+    if (interrupted !== undefined) expect(after).toEqual(treeAfter(before, [interrupted]));
+    else if (READS.includes(operation.kind) || isRefused) expectEqual(after, before);
+  },
+
+  "puts the cursor of a search on the first record not smaller than the key": ({ before, operation, frames }) => {
+    if (operation.kind !== "search") return;
+    const cursor = frames.findLast((frame) => frame.path.length > 0)?.focus?.records;
+    const expected = recordsOf(before).find((record) => rank(record.key) >= operation.key);
+    expect(cursor?.keys).toEqual(expected === undefined ? undefined : [expected.key]);
+    const isFound = expected?.key === operation.key && expected.deleted === undefined;
+    expect(frames.at(-1)?.result).toBe(`${operation.key} のレコード${isFound ? ` (値${expected.value})` : "は無い"}`);
+  },
+
+  "puts the cursor of an insert on the last record not larger than the key": ({ before, operation, frames }) => {
+    if (operation.kind !== "insert") return;
+    const { nodes = [], records } = placingOf(frames)?.focus ?? {};
+    const leaf = findNode(before, nodes[0]);
+    expect(leaf.level).toBe(0);
+    const inLeaf = leaf.records.findLast((record) => rank(record.key) <= operation.key);
+    expect(records?.keys).toEqual(inLeaf === undefined ? undefined : [inLeaf.key]);
+    // On the infimum, the record before the cursor is the last one of the leaf on the left
+    const inTree = recordsOf(before).findLast((record) => rank(record.key) <= operation.key);
+    const left = levelOf(before, 0).find((node) => node.next === leaf.id);
+    expect(inTree).toEqual(inLeaf ?? left?.records.at(-1));
+  },
+
+  "goes down from the root one node at a time, by the key it shows as chosen": ({ before, operation, frames }) => {
+    if (operation.kind === "purge" || operation.kind === "rekey") return;
+    let id = before.root;
+    const isByLE = operation.kind === "insert" || isBackward(operation);
+    // A backward scan can go down a second time, after its first way down has placed the cursor
+    const placing = frames.findIndex((frame) => passes(frame, "place"));
+    const choices = frames.slice(0, placing).filter((frame) => passes(frame, "linear"));
+    const fits = (key: Key) => (isByLE ? rank(key) <= operation.key : rank(key) < operation.key);
+    const expected = Array.from({ length: heightOf(before) - 1 }, () => {
+      const chosen = findNode(before, id).records.findLast((record) => fits(record.key));
+      const nodes = [id];
+      id = chosen?.child ?? "";
+      return { nodes, keys: [chosen?.key], via: [id] };
+    });
+    const shown = choices.map(({ focus }) => ({ nodes: focus?.nodes, keys: focus?.records?.keys, via: focus?.via }));
+    expectEqual({ shown, leaf: frames[placing]?.focus?.nodes }, { shown: expected, leaf: [id] });
+  },
+
+  "returns from a scan the records from the key on": ({ before, operation, frames }) => {
+    if (operation.kind !== "scan" || operation.interrupt !== undefined) return;
+    const keys = contentOf(before).map(([key]) => key);
+    const expected = operation.isBackward
+      ? keys.filter((key) => rank(key) <= operation.key).reverse()
+      : keys.filter((key) => rank(key) >= operation.key);
+    expect(frames.at(-1)?.output).toEqual(expected);
+  },
+
+  "returns from an interrupted scan each record that is there all the time, once and in order": ({
+    before,
+    operation,
+    frames,
+  }) => {
+    const other = interruptOf({ operation, frames });
+    if (operation.kind !== "scan" || other === undefined) return;
+    const output = frames.at(-1)?.output ?? [];
+    const inRange = (tree: Tree) => contentOf(tree).flatMap(([key]) => (rank(key) <= operation.key ? [key] : []));
+    const later = inRange(treeAfter(before, [other]));
+    const always = inRange(before).filter((key) => later.includes(key));
+    expect(output).toEqual([...new Set(output)].sort((a, b) => b - a));
+    expect([...inRange(before), ...later]).toEqual(expect.arrayContaining([...output]));
+    expect(always.filter((key) => !output.includes(Number(key)))).toEqual([]);
+  },
+
+  "counts the rows of a range that needs few pages, and estimates those of a longer one": ({
+    before,
+    operation,
+    frames,
+  }) => {
+    if (operation.kind !== "estimate") return;
+    const { result, isExact } = estimateBySpecification(before, operation.key, operation.to);
+    expect(frames.at(-1)?.result).toBe(`${isExact ? "" : "約 "}${result} 行`);
+    if (!isExact) return;
+    const inRange = recordsOf(before).filter(({ key }) => rank(key) >= operation.key && rank(key) <= operation.to);
+    expect(result).toBe(Math.max(inRange.length, 1));
+  },
+
+  "takes the page latches of the leaves from left to right": ({ frames }) => {
+    const isInOrder = ({ tree, latches }: Frame, at: number): boolean => {
+      const held = frames[at - 1]?.latches ?? [];
+      const leaves = levelOf(tree, 0).map(({ id }) => id);
+      const placesOf = (some: readonly { on: string }[]) =>
+        some.map(({ on }) => leaves.indexOf(on)).filter((place) => place >= 0);
+      const taken = placesOf(latches.filter((latch) => !held.includes(latch)));
+      const kept = placesOf(latches.filter((latch) => held.includes(latch)));
+      return taken.every((place) => kept.every((one) => one < place));
+    };
+    const isPessimistic = ({ latches }: Frame) => latches.some(({ on, mode }) => on === TREE && mode === "SX");
+    expectEqual(
+      frames.filter((frame, at) => !isPessimistic(frame) && !isInOrder(frame, at)),
+      [],
+    );
+  },
+
+  "holds the X latch of each node it changes, and SX on the tree to split or merge": ({ before, frames }) => {
+    frames.forEach(({ tree, latches, isByOther }, at) => {
+      const old = at === 0 ? before : frames[at - 1].tree;
+      if (isByOther) expect(latches).toEqual([]);
+      if (tree === old || isByOther) return;
+      const changed = tree.nodes
+        .filter((node) => JSON.stringify(node) !== JSON.stringify(old.nodes.find(({ id }) => id === node.id)))
+        .map(({ id }) => id);
+      const isOneLeaf = changed.length === 1 && tree.nodes.length === old.nodes.length;
+      // A change of one leaf in the optimistic mode takes its latch in a frame before
+      const held = frames[at - 1]?.latches ?? [];
+      const treeMode = held.find(({ on }) => on === TREE)?.mode;
+      if (!isOneLeaf) expect(treeMode).toBe("SX");
+      const pages = treeMode === "SX" ? latches : held;
+      for (const id of changed) expect(pages).toContainEqual({ on: id, mode: "X" });
+    });
+  },
+
+  "takes the page latches from the root down, and lets go of the parent after it has the child": ({
+    before,
+    operation,
+    frames,
+  }) => {
+    // A backward scan also latches the leaf on the left, which another property looks at, and an estimate reads
+    // the pages between the ends of the range one by one
+    if (isBackward(operation) || operation.kind === "estimate") return;
+    const isInOrder = ({ latches }: Frame, at: number): boolean => {
+      const held = frames[at - 1]?.latches ?? [];
+      const isPessimistic = latches.some(({ on, mode }) => on === TREE && mode === "SX");
+      if (isPessimistic) return true;
+      const pages = latches.filter(({ on }) => on !== TREE);
+      const taken = pages.filter((latch) => !held.includes(latch));
+      if (pages.length > 2 || taken.length > 1) return false;
+      return taken.every(({ on, mode }) => {
+        if (findNode(before, on).level > 0 && mode !== "S") return false;
+        const from = held.find((latch) => latch.on !== TREE);
+        if (from === undefined) return on === before.root;
+        const parent = findNode(before, from.on);
+        return parent.next === on || parent.records.some(({ child }) => child === on);
+      });
+    };
+    expectEqual(
+      frames.filter((frame, at) => !isInOrder(frame, at)),
+      [],
+    );
+  },
+
+  "only takes S latches to read, and holds no latch at the end": ({ operation, frames }) => {
+    const modes = frames.flatMap(({ latches }) => latches.map(({ mode }) => mode));
+    if (READS.includes(operation.kind)) expectEqual(new Set(modes), new Set(["S"]));
+    expectEqual(frames.at(-1)?.latches, []);
+    expectEqual(typeof frames.at(-1)?.result, "string");
+  },
+
+  "splits a leaf only when neither it, packed or not, nor its right sibling takes the record": ({
+    before,
+    operation,
+    frames,
+  }) => {
+    if (operation.kind !== "insert" || recordsOf(before).some(({ key }) => key === operation.key)) return;
+    const { size = 1 } = operation;
+    const leaf = findNode(before, placingOf(frames)?.focus?.nodes?.[0] ?? "");
+    const right = leaf.next === undefined ? undefined : findNode(before, leaf.next);
+    const isLast = leaf.records.every((record) => rank(record.key) < operation.key);
+    const fitsRight = isLast && right !== undefined && takesAsIs(before, right, size);
+    const fitsPacked = cellsOf(leaf.records) + size <= before.capacity;
+    const splits = frames.some((frame) => frame.level === 0 && passes(frame, "split-position"));
+    const packs = frames.some((frame) => passes(frame, "reorganize"));
+    expect({ splits, packs }).toEqual({
+      splits: !fitsPacked && !fitsRight,
+      packs: fitsPacked && !takesAsIs(before, leaf, size),
+    });
+  },
+
+  "updates in the mode the specification says, and splits or merges as it says": ({
+    before,
+    operation,
+    frames,
+    after,
+  }) => {
+    if (operation.kind !== "update" || operation.size === undefined) return;
+    const { key, size, kind } = operation;
+    const leaves = levelOf(before, 0).map(({ records }) => records);
+    const at = leaves.findIndex((records) => records.some((one) => one.key === key && one.deleted === undefined));
+    if (at < 0) return;
+    const old = leaves[at].find((one) => one.key === key);
+    const updated = leaves[at].map((one) => (one === old ? { ...one, size } : one));
+    const used = cellsOf(updated);
+    const isSameSize = old?.size === size;
+    const isTooFull = leaves[at].length >= 2 && used > before.capacity;
+    const isPessimistic = !isSameSize && (used < before.capacity / 2 || isTooFull);
+    const answers = new Map(
+      frames.flatMap(({ path }) => path.flatMap(({ flow, step, answer }) => (flow === kind ? [[step, answer]] : []))),
+    );
+    expect(answers.get("same-size")).toBe(isSameSize ? "yes" : "no");
+    expect(answers.get("must-switch")).toBe(isSameSize ? undefined : isPessimistic ? "yes" : "no");
+    if (isTooFull) {
+      expect(answers.get("fits")).toBe("no");
+      return;
+    }
+    const isAlone = leaves.length === 1;
+    const expected =
+      isPessimistic && !isAlone ? mergeBySpecification(leaves, at, updated, before.capacity) : leaves.map(keysOf);
+    expect(leavesOf(after)).toEqual(expected);
+  },
+
+  "splits a node where the specification says": ({ frames, after }) => {
+    frames.forEach((frame, at) => {
+      if (!passes(frame, "split-position")) return;
+      const id = frame.focus?.cut?.node ?? "";
+      const { records, lastInsert } = findNode(frame.tree, id);
+      const split = frames.slice(at).find((one) => one.level === frame.level && passes(one, "link"));
+      const nodes = levelOf(split?.tree ?? frame.tree, frame.level);
+      const isOld = (one: string) => frame.tree.nodes.some((node) => node.id === one);
+      const added = nodes.findIndex((node) => !isOld(node.id));
+      const side = nodes[added - 1]?.id === id ? "right" : "left";
+      const halves = (side === "right" ? [added - 1, added] : [added, added + 1]).map((one) =>
+        keysOf(nodes[one].records),
+      );
+      const key = Number(frame.focus?.position?.label.split(" ")[0]);
+      const record = frame.level > 0 ? { key } : recordsOf(after).find((one) => one.key === key);
+      if (record === undefined) throw new Error(`no record of ${key} after the split`);
+      const isSecond = frame.rules?.some(({ rule }) => rule === "split-retry");
+      const expected = isSecond
+        ? splitAgainBySpecification(records, record)
+        : splitBySpecification(keysOf(records), lastInsert?.key, key);
+      // The nodes are divided before the new record is in one of them
+      const withoutNew = expected.halves.map((half) => half.filter((one) => one !== key));
+      expect({ side, halves }).toEqual({ side: expected.side, halves: withoutNew });
+    });
+  },
+
+  "splits a node for one record twice at most": ({ frames }) => {
+    const seconds = frames.filter(
+      (frame) => passes(frame, "split-position") && frame.rules?.some(({ rule }) => rule === "split-retry"),
+    );
+    const perLevel = Map.groupBy(seconds, ({ level }) => level);
+    expectEqual(
+      [...perLevel.values()].filter((one) => one.length > 1),
+      [],
+    );
+  },
+
+  "writes the new record into the half that the specification says": ({ frames }) => {
+    frames.forEach((frame) => {
+      if (!passes(frame, "write-after-split")) return;
+      const written = findNode(frame.tree, frame.focus?.nodes?.[0] ?? "");
+      const nodes = levelOf(frame.tree, frame.level);
+      const right = nodes[nodes.indexOf(written) + 1];
+      const key = written.lastInsert?.key ?? "min";
+      expect(keysOf(written.records)).toContain(key);
+      if (right !== undefined) expect(rank(key)).toBeLessThan(rank(right.records[0].key));
+    });
+  },
+
+  "purges the record marked first, and merges leaves only when the specification says": ({
+    before,
+    operation,
+    after,
+  }) => {
+    if (operation.kind === "purge") expect(leavesOf(after)).toEqual(purgeBySpecification(before));
+  },
+
+  "follows the edges of the flows of the model, and names rules the model has": ({ frames }) => {
+    expectEqual(
+      missingEdges(frames).filter((edge) => !EDGES_NOT_IN_MODEL.includes(edge)),
+      [],
+    );
+    const refs = frames.flatMap(({ rules = [] }) => rules);
+    expectEqual(
+      refs.filter((ref) => !isInModel(ref) || ruleTitle(ref.rule) === ""),
+      [],
+    );
+  },
+};
+
+const EDGES_NOT_IN_MODEL = [
+  // The insert of a new key can shrink a record with a delete mark, and its update merges as a delete does
+  "delete: mark-secondary -> should-merge",
+  // One operation can take pointers out of two branch nodes of a level, and each one starts the flow over
+  "delete: merge-left -> should-merge",
+  // The second split of a leaf adds a second pointer to the level above, which starts the flow over
+  "insert: is-root -> is-root",
+  // The insert of a key with a delete mark goes on as an update, which splits as an insert does
+  "insert: leaf-latch -> is-root",
+  // The model has the second split as a rule (split-retry) and not as a step of the flow
+  "insert: parent-key -> split-position",
+  // The flow of the model goes from the root straight to the links, though the node below the root is still full
+  "insert: root-pointer -> split-position",
+  // Another operation can merge the leaf on the left away while the scan holds no latch
+  "scan-backward: commit -> latch-current",
+  // Another operation can free the saved page while the scan holds no latch
+  "scan-backward: commit -> restore",
+];
+
+/** The tree without what does not steer an operation: the names of the nodes, the pages and the values. */
+function shapeOf(tree: Tree): string {
+  const marks = recordsOf(tree)
+    .flatMap(({ deleted }) => deleted ?? [])
+    .sort((a, b) => a - b);
+  return JSON.stringify(
+    tree.nodes.map((node) => [
+      node.level,
+      node.lastInsert,
+      node.records.map((record) => [
+        record.key,
+        sizeOf(record),
+        record.deleted === undefined ? -1 : marks.indexOf(record.deleted),
+      ]),
+      // Where all records have one size, the places of removed ones do not steer an insert
+      tree.nodes.some(({ records }) => records.some((record) => sizeOf(record) > 1)) ? [node.holes, node.lost] : [],
+    ]),
+  );
+}
+
+const FULL_LEAF = inserts(10, 20, 30, 40);
+
+describe("run", () => {
+  it("puts a record next to the last insert alone in a new right node", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, FULL_LEAF);
+
+    // WHEN
+    const after = treeAfter(tree, inserts(50));
+
+    // THEN
+    expect(leavesOf(after)).toEqual([[10, 20, 30, 40], [50]]);
+  });
+
+  it("splits at the middle when the record is away from the last insert", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, FULL_LEAF);
+
+    // WHEN
+    const after = treeAfter(tree, inserts(15));
+
+    // THEN
+    expect(leavesOf(after)).toEqual([
+      [10, 15, 20],
+      [30, 40],
+    ]);
+  });
+
+  it("puts the new node on the left when the record comes right before the last insert", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, inserts(40, 30, 20, 10));
+
+    // WHEN
+    const after = treeAfter(tree, inserts(5));
+
+    // THEN
+    expect(leavesOf(after)).toEqual([[5], [10, 20, 30, 40]]);
+  });
+
+  it("uses the room of the right sibling instead of a split", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, inserts(10, 20, 30, 40, 60));
+
+    // WHEN
+    const after = treeAfter(tree, inserts(50));
+
+    // THEN
+    expect(leavesOf(after)).toEqual([
+      [10, 20, 30, 40],
+      [50, 60],
+    ]);
+    expect(findNode(after, after.root).records.map((record) => record.key)).toEqual(["min", 50]);
+    const countOf = (one: Tree) => levelOf(one, 0)[1].modified;
+    expect(countOf(after)).toBe(countOf(tree) + 1);
+  });
+
+  it("raises the tree and keeps the page of the root when the split reaches the root", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, inserts(...Array.from({ length: 16 }, (_, at) => (at + 1) * 10)));
+
+    // WHEN
+    const after = treeAfter(tree, inserts(85));
+
+    // THEN
+    expect([heightOf(tree), heightOf(after)]).toEqual([2, 3]);
+    expect(after.root).toBe(tree.root);
+  });
+
+  it("packs the node when the places of removed records only fit the new one together", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, [
+      ...FULL_LEAF,
+      { kind: "delete", key: 10 },
+      { kind: "delete", key: 30 },
+      { kind: "purge" },
+      { kind: "purge" },
+    ]);
+
+    // WHEN
+    const after = treeAfter(tree, [{ kind: "insert", key: 25, size: 2 }]);
+
+    // THEN
+    expect(findNode(tree, tree.root).holes).toEqual([1, 1]);
+    expect([leavesOf(after), findNode(after, after.root).holes]).toEqual([[[20, 25, 40]], []]);
+  });
+
+  it("leaves over the rest of a place that a smaller record takes", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, [
+      { kind: "insert", key: 10, size: 2 },
+      ...inserts(20),
+      { kind: "delete", key: 10 },
+      { kind: "purge" },
+    ]);
+
+    // WHEN
+    const after = treeAfter(tree, inserts(30));
+
+    // THEN
+    const { holes, lost } = findNode(after, after.root);
+    expect({ holes, lost }).toEqual({ holes: [], lost: 1 });
+  });
+
+  it("splits a node a second time when the first split leaves too little room", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, [{ kind: "insert", key: 20, size: 2 }, ...inserts(10, 40)]);
+
+    // WHEN
+    const after = treeAfter(tree, [{ kind: "insert", key: 30, size: 2 }]);
+
+    // THEN
+    // The first split leaves 20 and 40 together, which take 3 of the 4 cells
+    expect(leavesOf(after)).toEqual([[10], [20, 30], [40]]);
+  });
+
+  it("leaves a deleted record in its node until the purge", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, FULL_LEAF);
+
+    // WHEN
+    const marked = treeAfter(tree, [{ kind: "delete", key: 20 }]);
+    const purged = treeAfter(marked, [{ kind: "purge" }]);
+
+    // THEN
+    expect(leavesOf(marked)).toEqual([[10, 20, 30, 40]]);
+    expect(leavesOf(purged)).toEqual([[10, 30, 40]]);
+  });
+
+  it("merges into the left sibling, and lowers the tree on the next purge", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, [
+      ...inserts(10, 20, 30, 40, 50, 60),
+      { kind: "delete", key: 40 },
+      { kind: "purge" },
+    ]);
+
+    // WHEN
+    const merged = treeAfter(tree, [{ kind: "delete", key: 60 }, { kind: "purge" }]);
+    const lowered = treeAfter(merged, [{ kind: "delete", key: 10 }, { kind: "purge" }]);
+
+    // THEN
+    expect([leavesOf(merged), heightOf(merged)]).toEqual([[[10, 20, 30, 50]], 2]);
+    expect([leavesOf(lowered), heightOf(lowered)]).toEqual([[[20, 30, 50]], 1]);
+  });
+
+  it.each([
+    { name: "a key in the leaf the search reaches", key: 20, result: "20 のレコード (値1)" },
+    {
+      name: "a key first in its leaf, which the search reaches from the left",
+      key: 50,
+      result: "50 のレコード (値1)",
+    },
+    { name: "a key between two records", key: 55, result: "55 のレコードは無い" },
+    { name: "a key above all records", key: 70, result: "70 のレコードは無い" },
+    { name: "a key with a delete mark", key: 30, result: "30 のレコードは無い" },
+  ])("finds only the record whose key is equal: $name", ({ key, result }) => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, [...inserts(10, 20, 30, 40, 50, 60), { kind: "delete", key: 30 }]);
+
+    // WHEN
+    const frames = run(tree, { kind: "search", key });
+
+    // THEN
+    expect(frames.at(-1)?.result).toBe(result);
+  });
+
+  it("returns the records without a delete mark in the order of their keys", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, [...inserts(10, 20, 30, 40, 50, 60), { kind: "delete", key: 50 }]);
+
+    // WHEN
+    const frames = run(tree, { kind: "scan", key: 25 });
+
+    // THEN
+    expect(frames.at(-1)?.output).toEqual([30, 40, 60]);
+  });
+
+  it.each([
+    { name: "a range inside one leaf", key: 20, to: 40, result: "3 行" },
+    { name: "a range without a record", key: 21, to: 29, result: "1 行" },
+    { name: "a range above all records", key: 170, to: 180, result: "1 行" },
+    { name: "a range over two leaves", key: 30, to: 60, result: "4 行" },
+    { name: "a range with one page between its ends", key: 30, to: 100, result: "8 行" },
+    // Two pages between, 3 + 2 records in the pages of the ends and 8 in the pages read: 2 * 13 / 3 = 8, twice that
+    // is 16, and half of the 16 rows of the table is less
+    { name: "a range with two pages between its ends", key: 15, to: 155, result: "約 8 行" },
+  ])("estimates the rows of $name", ({ key, to, result }) => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, inserts(...Array.from({ length: 16 }, (_, at) => (at + 1) * 10)));
+
+    // WHEN
+    const frames = run(tree, { kind: "estimate", key, to });
+
+    // THEN
+    expect(frames.at(-1)?.result).toBe(result);
+  });
+
+  it("searches again by the key when a record leaves the saved page during a backward scan", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, [
+      ...inserts(10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110),
+      { kind: "delete", key: 100 },
+    ]);
+
+    // WHEN
+    const frames = run(tree, { kind: "scan", key: 110, isBackward: true, interrupt: { kind: "purge" } });
+
+    // THEN
+    expect(frames.some((frame) => passes(frame, "search-again"))).toBe(true);
+    expect(frames.at(-1)?.output).toEqual([110, 90, 80, 70, 60, 50, 40, 30, 20, 10]);
+  });
+
+  it("reads the records that a merge moves into the saved page during a backward scan", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, [...inserts(1, 3), { kind: "delete", key: 1 }, ...inserts(4, 2, 5)]);
+
+    // WHEN
+    const frames = run(tree, { kind: "scan", key: 3, isBackward: true, interrupt: { kind: "purge" } });
+
+    // THEN
+    expect(leavesOf(tree)).toEqual([
+      [1, 2],
+      [3, 4, 5],
+    ]);
+    expect(leavesOf(frames.at(-1)?.tree ?? tree)).toEqual([[2, 3, 4, 5]]);
+    expect(frames.at(-1)?.output).toEqual([3, 2]);
+  });
+
+  it("leaves the tree as it was when the new key of an update is taken", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, FULL_LEAF);
+
+    // WHEN
+    const after = treeAfter(tree, [{ kind: "rekey", key: 10, to: 40 }]);
+
+    // THEN
+    expect(after).toEqual(tree);
+  });
+
+  it.each(Object.entries(PROPERTIES))(
+    "%s, after any series of operations",
+    async (_, holds) => {
+      await fc.assert(
+        // GIVEN
+        fc.property(series, anyKey, (operations, key) => {
+          let tree = emptyTree;
+          for (const operation of operations) {
+            // WHEN
+            const step = stepOf(tree, operation);
+
+            // THEN
+            holds(step);
+            holds(stepOf(tree, { kind: "search", key }));
+            holds(stepOf(tree, { kind: "scan", key }));
+            holds(stepOf(tree, { kind: "scan", key, isBackward: true }));
+            holds(stepOf(tree, { kind: "scan", key, isBackward: true, interrupt: operation }));
+            // The keys of a tree are spread evenly, so a range from a key on gets each number of pages
+            holds(stepOf(tree, { kind: "estimate", key, to: MAX_KEY }));
+            if ("key" in operation && operation.key >= key)
+              holds(stepOf(tree, { kind: "estimate", key, to: operation.key }));
+            tree = step.after;
+          }
+        }),
+        { numRuns: 200 },
+      );
+    },
+    60_000,
+  );
+
+  it.each([
+    { count: 6, sizes: [1], trees: 20757 },
+    { count: 3, sizes: [1, 2], trees: 1985 },
+  ])(
+    "holds every property on every tree that $count keys of the sizes $sizes can reach with one delete mark at a time",
+    ({ count, sizes, trees }) => {
+      // GIVEN
+      const keys = Array.from({ length: count }, (_, at) => at + 1);
+      const operations: Operation[] = [
+        { kind: "purge" },
+        ...keys.flatMap((key): Operation[] => [
+          ...sizes.map((size): Operation => ({ kind: "insert", key, size })),
+          // With one size, an update changes nothing that steers an operation
+          ...(sizes.length > 1 ? sizes.map((size): Operation => ({ kind: "update", key, size })) : []),
+          { kind: "delete", key },
+          { kind: "search", key },
+          { kind: "scan", key },
+          { kind: "scan", key, isBackward: true },
+          { kind: "scan", key, isBackward: true, interrupt: { kind: "purge" } },
+          { kind: "estimate", key: 1, to: key },
+          { kind: "estimate", key, to: count },
+        ]),
+      ];
+      const reached = new Map([[shapeOf(emptyTree), emptyTree]]);
+
+      // WHEN
+      for (const tree of reached.values()) {
+        for (const operation of operations) {
+          const step = stepOf(tree, operation);
+
+          // THEN
+          for (const holds of Object.values(PROPERTIES)) holds(step);
+          const marked = recordsOf(step.after).filter((record) => record.deleted !== undefined);
+          const shape = shapeOf(step.after);
+          // Trees with more marks are 10 times as many, and the series of operations cover them
+          if (marked.length <= 1 && !reached.has(shape)) reached.set(shape, step.after);
+        }
+      }
+      expect(reached.size).toBe(trees);
+    },
+    300_000,
+  );
+
+  it("passes each edge that the model does not have", async () => {
+    // GIVEN
+    const samples = await fc.sample(series, { seed: 1, numRuns: 2000 });
+
+    // WHEN
+    const missing = samples.flatMap((operations, at) => {
+      let tree = emptyTree;
+      // The first samples already pass all edges of an interrupted scan, which takes as long as many operations
+      const isScanned = at < 50;
+      return operations.flatMap((operation) => {
+        const { frames, after } = stepOf(tree, operation);
+        const scan: Operation = { kind: "scan", key: MAX_KEY, isBackward: true, interrupt: operation };
+        const scanned = isScanned ? missingEdges(run(tree, scan)) : [];
+        tree = after;
+        return [...missingEdges(frames), ...scanned];
+      });
+    });
+
+    // THEN
+    expect([...new Set(missing)].sort()).toEqual(EDGES_NOT_IN_MODEL);
+  }, 60_000);
+});

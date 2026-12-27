@@ -1,0 +1,36 @@
+.operate-explanation {
+  margin-top: 12px;
+  padding: 10px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.operate-explanation h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.operate-explanation p {
+  margin: 0 0 6px;
+}
+
+.operate-explanation .operate-applies {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.operate-explanation .operate-reason {
+  margin: 10px 0 0;
+}
+
+.operate-explanation .is-applied > *,
+[data-applies="1"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(1),
+[data-applies="2"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(2),
+[data-applies="3"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(3),
+[data-applies="4"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(4),
+[data-applies="5"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(5),
+[data-applies="6"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(6),
+[data-applies="otherwise"] .rules-trial-otherwise {
+  background: color-mix(in srgb, var(--operate-read) 45%, var(--surface));
+}

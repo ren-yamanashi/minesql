@@ -1,0 +1,138 @@
+import { findNode, sizeOf, type TreeNode, type TreeRecord } from "../tree";
+import { pageText } from "./descend";
+import { addRecord, changeRecord, removeRecord, reorganize, setLastInsert } from "./edit";
+import { isUnderflow, mergeIfNeeded, shouldMerge } from "./merge";
+import { descendPessimistic } from "./pessimistic";
+import { routeTo } from "./search";
+import { CAPACITY, fitsAsIs, fitsHole, roomIn, usedIn } from "./space";
+import { splitAndInsert, takesSplit } from "./split";
+import { type Trace, visits } from "./trace";
+
+type NewRecord = { key: number; value?: number; size: number };
+
+/** Why a leaf cannot take the new record in the optimistic mode, or nothing when it can. */
+function reasonToSwitch(node: TreeNode, old: number, size: number): { note: string; row: string } | undefined {
+  const used = usedIn(node) - old + size;
+  if (isUnderflow(used)) {
+    return {
+      note: `書き換えた後のレコードは ${used} マスで、ノードの半分の ${CAPACITY / 2} マスを下回る`,
+      row: "rows.2",
+    };
+  }
+  if (node.records.length < 2 || used <= CAPACITY) return undefined;
+  return {
+    note: `古いレコードの ${old} マスと、詰め直したときの空きの ${roomIn(node)} マスを合わせても、新しいレコードの ${size} マスに足りない`,
+    row: "rows.4",
+  };
+}
+
+function remove(trace: Trace, id: string, key: number, flow: "optimistic" | "pessimistic"): void {
+  trace.tree = removeRecord(trace.tree, id, key);
+  trace.show({
+    path: visits("update", `${flow}-remove`),
+    note: findNode(trace.tree, id).holes.length > 0 ? "レコードがあった場所は、消した跡として残る" : undefined,
+    rules: flow === "optimistic" ? [{ rule: "optimistic-update" }] : undefined,
+    focus: { nodes: [id] },
+  });
+}
+
+/** Writes the new record in the place of the one just removed. */
+function write(trace: Trace, id: string, record: TreeRecord, frame: { steps: string[]; text?: string }): void {
+  const size = sizeOf(record);
+  const node = findNode(trace.tree, id);
+  const isPacked = !fitsAsIs(node, size);
+  if (isPacked) {
+    trace.tree = reorganize(trace.tree, id);
+    trace.show({
+      text: "ノードを詰め直す (再編成)",
+      note: `空きは合わせて ${roomIn(node)} マスあるが、消した跡で分かれていて、${size} マスのレコードはそのままでは入らない。レコードを書き直して、空きを 1 つにまとめる`,
+      rules: [{ rule: "optimistic-update-reorganize" }],
+      focus: { nodes: [id] },
+    });
+  }
+  trace.tree = setLastInsert(addRecord(trace.tree, id, record), id, record.key);
+  trace.show({
+    path: visits("update", ...frame.steps),
+    text: frame.text,
+    note: !isPacked && fitsHole(node, size) ? "消した跡に、新しいレコードを書く" : "空いた領域に、新しいレコードを書く",
+    rules: [{ rule: "last-insert-set" }],
+    focus: { nodes: [id] },
+  });
+}
+
+/** Gives the record with the key, delete mark or not, another value and size. The leaf is latched already. */
+export function replaceRecord(trace: Trace, leaf: string, record: NewRecord): void {
+  const { key, value, size } = record;
+  const node = findNode(trace.tree, leaf);
+  const old = node.records.find((one) => one.key === key);
+  if (old === undefined) throw new Error(`no record of ${key} in ${leaf}`);
+  const focus = { nodes: [leaf], records: { node: leaf, keys: [key] } };
+  const from = sizeOf(old);
+  if (from === size) {
+    trace.show({ path: visits("update", "same-size:yes"), note: `古いレコードも新しいレコードも ${size} マス`, focus });
+    trace.tree = changeRecord(trace.tree, leaf, key, { value, deleted: undefined });
+    trace.show({ path: visits("update", "in-place"), focus: { nodes: [leaf] } });
+    return;
+  }
+
+  const changes = `レコードが ${from} マスから ${size} マスに変わるので、その場では書き換えられない`;
+  const reason = reasonToSwitch(node, from, size);
+  if (reason === undefined) {
+    trace.show({
+      path: visits("update", "same-size:no", "must-switch:no"),
+      text: "リーフノードだけで更新できる",
+      note: `${changes}。書き換えた後も ${pageText(node)} に収まり、半分を下回らないので、楽観モードのまま進める`,
+      focus,
+    });
+    remove(trace, leaf, key, "optimistic");
+    write(trace, leaf, record, { steps: ["optimistic-update"] });
+    return;
+  }
+  trace.show({
+    path: visits("update", "same-size:no", "must-switch:yes"),
+    text: "リーフノードだけでは更新できないので、悲観モードに切り替える",
+    note: `${changes}。${reason.note}`,
+    rules: [{ rule: "update-switch-to-pessimistic", part: reason.row }],
+    changeMode: "pessimistic",
+    focus,
+  });
+  replacePessimistic(trace, leaf, record);
+}
+
+function replacePessimistic(trace: Trace, leaf: string, record: NewRecord): void {
+  const { key, size } = record;
+  trace.show({
+    path: visits("update", "save"),
+    note: `ラッチを解放して降り直すので、${key} の位置を控えておく`,
+    rules: [{ rule: "save-key-and-page" }],
+    focus: { nodes: [leaf], records: { node: leaf, keys: [key] } },
+  });
+  descendPessimistic(
+    trace,
+    routeTo(trace.tree, key),
+    "update",
+    (branch) => takesSplit(branch) && branch.records.length > 1 && !isUnderflow(usedIn(branch) - 1),
+  );
+  remove(trace, leaf, key, "pessimistic");
+  const node = findNode(trace.tree, leaf);
+  if (roomIn(node) < size) {
+    trace.show({
+      path: visits("update", "pessimistic-update", "fits:no", "split"),
+      text: "レコードの挿入を試みる",
+      note: `${pageText(node)} の空きは、詰め直しても ${roomIn(node)} マスなので、${size} マスのレコードが入らない。挿入と同じ手順で分割する`,
+      focus: { nodes: [leaf] },
+    });
+    splitAndInsert(trace, leaf, record);
+    return;
+  }
+  write(trace, leaf, record, { steps: ["pessimistic-update", "fits:yes"], text: "新しいレコードを挿入する" });
+  const merges = shouldMerge(trace.tree, leaf);
+  trace.show({
+    path: visits("update", ...(merges ? ["merge-condition:yes", "try-merge"] : ["merge-condition:no"])),
+    text: merges ? "マージを試みる" : "マージはしない",
+    note: merges ? undefined : "ルートノードには、マージする相手が無い",
+    rules: [{ rule: "try-merge" }],
+    focus: { nodes: [leaf] },
+  });
+  if (merges) mergeIfNeeded(trace, leaf);
+}

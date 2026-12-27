@@ -7,6 +7,7 @@ It reads the model of the B+Tree. Each page answers one question about the modul
 | Page             | What it draws                                                                     |
 | ---------------- | --------------------------------------------------------------------------------- |
 | `overview`       | what the module is and is not responsible for                                     |
+| `operate`        | a tree the reader operates, and the steps each operation takes through it         |
 | `structure`      | the elements and the relations between them, drawn with LikeC4                    |
 | `flows`          | the steps and the branches of a behavior, drawn with React Flow and laid by elkjs |
 | `rules`          | the rules of an element, each drawn by its shape                                  |
@@ -29,6 +30,7 @@ vp dev               # http://localhost:5310
 A directory `src/pages/<name>/` with `meta.ts` (the title, the question and the order in the navigation) and `page.tsx` (the component as the default export) becomes a page at `#/<name>`.
 
 - A page reads the model through `src/model/` and does not branch on the id of an item
+- `operate` is the exception: the model holds its rules as sentences, so `src/pages/operate/simulate/` (the tree) and `src/pages/operate/node/` (inside one node) carry them out by hand, and tests check that the steps follow the flows of the model
 - What the model does not hold and a page needs to draw (e.g. the kind of each relation) goes in a data file of the page, apart from the code, with a test that it covers every item of the model
 - A choice of appearance that is not settled stays as variants the reader switches (`src/variant/`), held in the URL
 

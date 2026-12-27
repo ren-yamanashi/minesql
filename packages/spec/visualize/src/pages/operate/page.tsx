@@ -1,0 +1,34 @@
+import { useState } from "react";
+import { startTree } from "./examples";
+import type { NodePage } from "./node/node-page";
+import { startPage } from "./node/node-run";
+import { NodeTab } from "./node/node-tab";
+import type { NodeFrame } from "./node/node-trace";
+import { usePlayer } from "./player";
+import type { Frame } from "./simulate/trace";
+import type { Tree } from "./tree";
+import { TreeTab } from "./tree-tab";
+import "./page.css";
+
+const TABS = [
+  { id: "tree", title: "ツリー全体" },
+  { id: "node", title: "ノードの中" },
+] as const;
+
+export default function OperatePage() {
+  const [shown, setShown] = useState<(typeof TABS)[number]["id"]>("tree");
+  const tree = usePlayer<Tree, Frame>(startTree);
+  const node = usePlayer<NodePage, NodeFrame>(startPage);
+  return (
+    <div className="operate">
+      <div className="operate-tabs">
+        {TABS.map(({ id, title }) => (
+          <button key={id} type="button" aria-pressed={shown === id} onClick={() => setShown(id)}>
+            {title}
+          </button>
+        ))}
+      </div>
+      {shown === "tree" ? <TreeTab player={tree} /> : <NodeTab player={node} />}
+    </div>
+  );
+}

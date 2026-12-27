@@ -1,0 +1,154 @@
+.operate-tree {
+  display: block;
+  width: 100%;
+  max-height: 480px;
+}
+
+.operate-node {
+  fill: var(--surface-muted);
+  stroke: var(--outside);
+}
+
+.operate-node.is-focused {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.operate-node.is-changed {
+  stroke: var(--operate-changed);
+  stroke-width: 2.5;
+}
+
+.operate-node-title {
+  fill: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.operate-new {
+  fill: var(--operate-changed);
+  font-weight: 700;
+}
+
+.operate-slot {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.operate-hole rect {
+  fill: var(--surface-muted);
+  stroke: var(--outside);
+  stroke-dasharray: 3 2;
+}
+
+.operate-hole text {
+  fill: var(--text-muted);
+  font-size: 10.5px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.operate-record {
+  cursor: pointer;
+}
+
+.operate-cell {
+  fill: #dfebfa;
+  stroke: var(--inside);
+}
+
+.operate-cell.is-read {
+  fill: var(--operate-read);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.operate-cell.is-changed {
+  fill: var(--operate-changed-surface);
+  stroke: var(--operate-changed);
+  stroke-width: 2;
+}
+
+.operate-key,
+.operate-value {
+  fill: var(--text);
+  font-size: 14px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.operate-value {
+  fill: var(--text-muted);
+  font-size: 9.5px;
+}
+
+.operate-deleted {
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.operate-line {
+  fill: none;
+  stroke: var(--outside);
+  stroke-width: 1.5;
+}
+
+.operate-line.is-followed {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.operate-line.is-changed {
+  stroke: var(--operate-changed);
+  stroke-width: 2.5;
+}
+
+.operate-arrow {
+  fill: var(--outside);
+}
+
+.operate-arrow.is-followed {
+  fill: var(--accent);
+}
+
+.operate-arrow.is-changed {
+  fill: var(--operate-changed);
+}
+
+.operate-mark {
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.operate-mark.is-position {
+  color: var(--accent);
+}
+
+.operate-mark.is-cut {
+  color: var(--operate-changed);
+}
+
+.operate-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+
+.operate-mark.is-last path {
+  stroke-width: 1;
+}
+
+.operate-mark.is-cut path {
+  stroke-dasharray: 5 3;
+}
+
+.operate-mark text {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 4;
+  paint-order: stroke;
+  font-size: 11.5px;
+}
+
+.operate-mark:not(.is-last) text {
+  font-weight: 700;
+}

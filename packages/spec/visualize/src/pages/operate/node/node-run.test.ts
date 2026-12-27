@@ -1,0 +1,213 @@
+import * as fc from "fast-check";
+import { describe, expect, it } from "vite-plus/test";
+import { ruleTitle } from "../rule-title";
+import { isInModel, missingEdges } from "../testing/model-checks";
+import { chainOf, emptyPage, type NodePage } from "./node-page";
+import { nodeExamples, type NodeOperation, pageAfter, refusalOf, runInNode } from "./node-run";
+import type { NodeFrame } from "./node-trace";
+
+const keysOf = (page: NodePage): number[] => page.records.map(({ key }) => key);
+
+const ownedOf = (page: NodePage): number[] => page.slots.map(({ owned }) => owned);
+
+const insertAll = (...keys: number[]): NodeOperation[] => keys.map((key) => ({ kind: "insert", key }));
+
+/** What breaks the shape of a page between two operations, or nothing. */
+function problemsOf(page: NodePage): string[] {
+  const { records, slots, allocated, free, garbage, count } = page;
+  const problems: string[] = [];
+  if (records.some(({ isLinked }) => !isLinked)) problems.push("a record is not linked");
+  if (records.some(({ key }, at) => at > 0 && key <= records[at - 1].key)) problems.push("the keys are not in order");
+  if (count !== records.length) problems.push("the count is wrong");
+  if (garbage !== free.length) problems.push("the size of the removed records is wrong");
+  const places = [...records.map(({ heapNumber }) => heapNumber), ...free].sort((a, b) => a - b);
+  if (places.join() !== Array.from({ length: allocated }, (_, at) => at + 2).join())
+    problems.push("a place is lost or used twice");
+
+  const chain = chainOf(page);
+  let before = -1;
+  slots.forEach(({ owner, owned }, at) => {
+    const place = chain.indexOf(owner);
+    if (place - before !== owned) problems.push(`slot ${at} owns ${place - before} records and says ${owned}`);
+    before = place;
+    const isLast = at === slots.length - 1;
+    const [least, most] = at === 0 ? [1, 1] : [isLast ? 1 : 4, 8];
+    if (owned < least || owned > most) problems.push(`slot ${at} owns ${owned} records`);
+  });
+  if (slots[0].owner !== "infimum" || slots.at(-1)?.owner !== "supremum") problems.push("an end has no slot");
+  return problems;
+}
+
+type Step = { before: NodePage; operation: NodeOperation; frames: NodeFrame[]; after: NodePage };
+
+/** What holds for each operation on each page. */
+const PROPERTIES: Record<string, (step: Step) => void> = {
+  "keeps the records in order, and the slots at their sizes": ({ after }) => {
+    expect(problemsOf(after)).toEqual([]);
+  },
+
+  "changes the records as a set does": ({ before, operation: { kind, key }, after }) => {
+    const others = keysOf(before).filter((one) => one !== key);
+    expect(keysOf(after)).toEqual(kind === "insert" ? [...others, key].sort((a, b) => a - b) : others);
+  },
+
+  "leaves the other records where they lie": ({ before, operation: { key }, after }) => {
+    const others = ({ records }: NodePage) => records.filter((record) => record.key !== key);
+    expect(others(after)).toEqual(others(before));
+  },
+
+  "takes the place removed last before the free space": ({ before, operation, after }) => {
+    if (operation.kind !== "insert") return;
+    const place = after.records.find(({ key }) => key === operation.key)?.heapNumber;
+    expect(place).toBe(before.free[0] ?? before.allocated + 2);
+  },
+
+  "counts up the changes of the page for a delete only": ({ before, operation, after }) => {
+    expect(after.modified - before.modified).toBe(operation.kind === "delete" ? 1 : 0);
+  },
+
+  "follows the edges of the flows of the model, and names rules the model has": ({ frames }) => {
+    expect(missingEdges(frames)).toEqual([]);
+    const refs = frames.flatMap(({ rules = [] }) => rules);
+    expect(refs.filter((ref) => !isInModel(ref) || ruleTitle(ref.rule) === "")).toEqual([]);
+  },
+};
+
+/** An insert or a delete for each key, whichever the page can take. */
+const series = fc.array(fc.integer({ min: 1, max: 14 }), { minLength: 1, maxLength: 60 });
+
+function stepsOf(keys: readonly number[]): Step[] {
+  let page = emptyPage;
+  return keys.flatMap((key) => {
+    const operation = (["insert", "delete"] as const)
+      .map((kind) => ({ kind, key }))
+      .find((one) => refusalOf(page, one) === undefined);
+    if (operation === undefined) return [];
+    const before = page;
+    const frames = runInNode(before, operation);
+    page = frames.at(-1)?.page ?? before;
+    return [{ before, operation, frames, after: page }];
+  });
+}
+
+describe("runInNode", () => {
+  it.each(Object.entries(PROPERTIES))("%s, after any series of changes", (_, holds) => {
+    fc.assert(
+      // GIVEN
+      fc.property(series, (keys) => {
+        // WHEN
+        const steps = stepsOf(keys);
+
+        // THEN
+        steps.forEach(holds);
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it("splits a slot of 9 records into 4 and 5", () => {
+    // GIVEN
+    const page = pageAfter(emptyPage, insertAll(10, 20, 30, 40, 50, 60, 70));
+
+    // WHEN
+    const after = pageAfter(page, insertAll(45));
+
+    // THEN
+    expect(ownedOf(page)).toEqual([1, 8]);
+    expect(after.slots).toEqual([
+      { owner: "infimum", owned: 1 },
+      { owner: 40, owned: 4 },
+      { owner: "supremum", owned: 5 },
+    ]);
+  });
+
+  it.each([
+    { name: "moves a record from an upper slot of 5", removed: [10], owned: [1, 4, 4], owner: 50 },
+    { name: "joins with an upper slot of 4", removed: [10, 20], owned: [1, 7], owner: "supremum" },
+    { name: "joins with a last slot of fewer than 4", removed: [80, 70, 10], owned: [1, 6], owner: "supremum" },
+    { name: "leaves the last slot with fewer than 4", removed: [80, 70], owned: [1, 4, 3], owner: 40 },
+    { name: "hands the slot of a removed owner to the record before it", removed: [40], owned: [1, 4, 4], owner: 50 },
+  ])("$name", ({ removed, owned, owner }) => {
+    // GIVEN
+    const page = pageAfter(emptyPage, insertAll(10, 20, 30, 40, 50, 60, 70, 80));
+
+    // WHEN
+    const after = pageAfter(
+      page,
+      removed.map((key) => ({ kind: "delete", key })),
+    );
+
+    // THEN
+    expect(ownedOf(after)).toEqual(owned);
+    expect(after.slots[1].owner).toBe(owner);
+  });
+
+  it.each([
+    { name: "the first insert", keys: [50], direction: "none", sameDirection: 0 },
+    { name: "inserts right after the last one", keys: [50, 60, 70], direction: "right", sameDirection: 2 },
+    { name: "inserts right before the last one", keys: [50, 40, 30], direction: "left", sameDirection: 2 },
+    { name: "an insert away from the last one", keys: [50, 60, 70, 10], direction: "none", sameDirection: 0 },
+    { name: "a turn back", keys: [50, 60, 55], direction: "none", sameDirection: 0 },
+  ])("records the direction of $name", ({ keys, direction, sameDirection }) => {
+    // GIVEN
+    const operations = insertAll(...keys);
+
+    // WHEN
+    const after = pageAfter(emptyPage, operations);
+
+    // THEN
+    expect(after).toMatchObject({ direction, sameDirection, lastInsert: keys.at(-1) });
+  });
+
+  it("makes the page anew when its only record goes", () => {
+    // GIVEN
+    const page = pageAfter(emptyPage, insertAll(10));
+
+    // WHEN
+    const after = pageAfter(page, [{ kind: "delete", key: 10 }]);
+
+    // THEN
+    expect(after).toEqual({ ...emptyPage, modified: 1 });
+  });
+
+  it.each([
+    ["45 を挿入してスロットを分割", "split-slot"],
+    ["削除で空いた領域に 45 を挿入", "space"],
+    ["10 を削除して、上隣のスロットから 1 つ移す", "balance"],
+    ["20 を削除して、上隣のスロットとまとめる", "balance"],
+    ["スロットの所有者の 40 を削除", "shift-owner"],
+    ["最後の 1 件を削除", "recreate"],
+  ])("passes the step that the example is for: %s", (title, step) => {
+    // GIVEN
+    const example = nodeExamples.find((one) => one.title === title);
+
+    // WHEN
+    const frames = example === undefined ? [] : runInNode(example.page, example.operation);
+
+    // THEN
+    expect(frames.flatMap(({ path }) => path.map((visit) => visit.step))).toContain(step);
+  });
+
+  it("ends the example of the last slot by leaving it with 3 records", () => {
+    // GIVEN
+    const example = nodeExamples.find(({ title }) => title === "70 を削除しても、末尾のスロットは均さない");
+
+    // WHEN
+    const last = example && runInNode(example.page, example.operation).at(-1);
+
+    // THEN
+    expect(last?.text).toBe("末尾のスロットは、そのままにする");
+    expect(last && ownedOf(last.page)).toEqual([1, 4, 3]);
+  });
+
+  it("skips the binary search after inserts in a row to the right", () => {
+    // GIVEN
+    const page = pageAfter(emptyPage, insertAll(10, 20, 30, 40, 50));
+
+    // WHEN
+    const frames = runInNode(page, { kind: "insert", key: 60 });
+
+    // THEN
+    expect(frames[0].rules).toEqual([{ rule: "insert-hint" }]);
+  });
+});

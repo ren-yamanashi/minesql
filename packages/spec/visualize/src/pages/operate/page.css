@@ -1,0 +1,221 @@
+.operate {
+  --operate-changed: var(--warn);
+  --operate-changed-surface: #fff1df;
+  --operate-read: #a9cdf7;
+  padding: 12px 20px 16px;
+}
+
+.operate button,
+.operate :is(input, select) {
+  font: inherit;
+}
+
+.operate-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.operate-tabs button {
+  padding: 5px 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.operate-tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.operate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.operate-row + .operate-row {
+  margin-top: 8px;
+}
+
+.operate-row.is-opened {
+  width: fit-content;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-muted);
+}
+
+.operate-row button[aria-expanded="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.operate-row.is-quiet {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.operate-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.operate-row input {
+  width: 72px;
+  padding: 4px 8px;
+  border: 1px solid var(--outside);
+  border-radius: 6px;
+}
+
+.operate-row button,
+.operate-player button {
+  padding: 5px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.operate-row.is-quiet button {
+  padding: 2px 10px;
+  border-color: var(--line);
+}
+
+.operate-row button:hover:not(:disabled, [aria-expanded="true"]),
+.operate-player button:hover:not(:disabled, .is-main) {
+  background: var(--surface-muted);
+}
+
+.operate-row button:disabled,
+.operate-player button:disabled {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--outside);
+  cursor: default;
+}
+
+.operate-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
+.operate-main {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  align-items: start;
+  gap: 16px;
+}
+
+.operate-left {
+  min-width: 0;
+}
+
+.operate-stage {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.operate-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-muted);
+  border-radius: 8px 8px 0 0;
+}
+
+.operate-player button.is-main:not(:disabled) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.operate-caption {
+  /* The height of a heading and two lines, or the tree would shift with the length of the text */
+  min-height: 92px;
+  padding: 10px 16px 0;
+}
+
+.operate-caption h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.operate-caption p {
+  margin: 2px 0 0;
+}
+
+.operate-output {
+  margin: 0;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--text-muted);
+}
+
+.operate-output.is-returned {
+  background: color-mix(in srgb, var(--operate-read) 45%, var(--surface));
+  color: var(--text);
+  font-weight: 700;
+}
+
+.operate-output strong {
+  margin-right: 12px;
+}
+
+.operate-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.operate-legend li::before {
+  display: inline-block;
+  width: 22px;
+  height: 12px;
+  margin-right: 6px;
+  border: 2px solid var(--accent);
+  border-radius: 2px;
+  content: "";
+  vertical-align: -1px;
+}
+
+.operate-legend .is-read::before {
+  background: var(--operate-read);
+}
+
+.operate-legend .is-changed::before {
+  border-color: var(--operate-changed) !important;
+  background: var(--operate-changed-surface);
+}
+
+.operate-legend .is-hole::before {
+  border: 1px dashed var(--outside);
+  background: var(--surface-muted);
+}
+
+.operate aside h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.operate-empty {
+  margin: 0;
+  color: var(--text-muted);
+}
