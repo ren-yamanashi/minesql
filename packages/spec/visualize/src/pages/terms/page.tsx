@@ -48,13 +48,13 @@ export default function TermsPage() {
     <div className="terms">
       <header>
         <h1>{meta.question}</h1>
-        <p>語を、それが属する構成要素ごとに並べる。行を押すと、その語を使う項目へのリンクが開く</p>
+        <p>語句を、それが属する構成要素ごとに並べる。行を押すと、その語句を使う項目へのリンクが開く</p>
       </header>
       <div className="terms-columns" aria-hidden="true">
         <span>属する構成要素</span>
-        <span>語</span>
+        <span>語句</span>
         <span>定義</span>
-        <span>この語を使う項目の数</span>
+        <span>この語句を使う項目の数</span>
       </div>
       {groups.map((group) => (
         <section key={group.element.id} className="terms-group">

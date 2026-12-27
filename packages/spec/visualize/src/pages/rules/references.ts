@@ -16,7 +16,7 @@ const sections = btreeModel as unknown as Record<string, Section>;
 const kinds: Record<string, { name: string }> = {
   elements: { name: "構成要素" },
   flows: { name: "流れ" },
-  terms: { name: "語" },
+  terms: { name: "語句" },
   layouts: { name: "配置" },
   rules: { name: "規則" },
   relations: { name: "関係" },

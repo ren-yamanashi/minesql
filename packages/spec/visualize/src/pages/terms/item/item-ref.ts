@@ -14,7 +14,7 @@ export const kindNames: Record<ItemKind, string> = {
   layouts: "配置",
   elements: "構成要素",
   relations: "関係",
-  terms: "語",
+  terms: "語句",
   responsibilities: "責務",
 };
 
