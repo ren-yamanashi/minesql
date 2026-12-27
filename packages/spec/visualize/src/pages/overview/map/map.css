@@ -29,6 +29,7 @@
 
 .overview-map-world .operate-tree {
   max-height: none;
+  pointer-events: none;
 }
 
 .overview-panel {
