@@ -7,8 +7,8 @@ import { keyText, nodePageOf } from "./sample";
 
 export type ByteCell = Cell & { text?: string; opens?: Step };
 
-/** `origin` is how many cells stand before the origin of the record. */
-export type Bytes = { title: string; lead: string; cells: ByteCell[]; origin?: number };
+/** `axis` is what the numbers over the cells count from, and `origin` how many cells stand before the origin of the record. */
+export type Bytes = { title: string; axis?: string; cells: ByteCell[]; origin?: number };
 
 const titles = Object.keys(layoutModel.layouts).map(nameOf);
 
@@ -46,11 +46,10 @@ function cellsOf(layout: string): ByteCell[] {
 }
 
 function layoutBytes(id: string): Bytes {
-  const { base, direction, given } = layoutModel.layouts[id];
-  const counts = direction === "backward" ? `${base}から前へ数えた位置` : `${base}から数えた位置`;
+  const { base, direction } = layoutModel.layouts[id];
   return {
     title: nameOf(id),
-    lead: `${given === undefined ? "" : `${given}。`}左ほどアドレスが小さい。上の数は、${counts}`,
+    axis: `${base}から${direction === "backward" ? "前へ" : ""}数えた位置`,
     cells: cellsOf(id),
   };
 }
@@ -75,7 +74,6 @@ function recordBytes(name: string, node: TreeNode): Bytes {
   const after = isPointer ? POINTER : cellsOf("clustered-record");
   return {
     title: `${isPointer ? "ノードポインタ" : "レコード"} ${keyText(Number(name))}`,
-    lead: `起点は、レコードの位置として使う場所。${isPointer ? "" : "クラスタ化インデックスのレコードなので、"}起点の後ろに${isPointer ? "境界キーと子ノードのページ番号" : "行のカラム"}を置く`,
     cells: [...before, ...after].map((cell) => ({ ...cell, start: undefined })),
     origin: before.length,
   };
@@ -91,7 +89,7 @@ function directoryBytes(node: TreeNode): Bytes {
         : `${keyText(Number(owner))} のレコード`;
   return {
     title: "ページディレクトリ",
-    lead: "右端の先にトレーラーがある。スロットが増えると、左 (ページの先頭の方向) へ伸びる",
+    axis: "← スロットが増えると、ページの先頭の方向へ伸びる",
     cells: slots
       .map(({ owner }, at): ByteCell => {
         const text = `${nameOfOwner(owner)}の起点の位置`;
@@ -106,7 +104,6 @@ function fieldBytes(name: string): Bytes {
   const header: Step = { kind: "layout", name: "record-header" };
   return {
     title: name,
-    lead: "レコードと同じ形のヘッダーの後ろに、決まった 8 バイトの文字列を置く",
     cells: (field === undefined ? [] : partsOf(field)).map((cell) =>
       cell.name === "レコードヘッダー" ? { ...cell, opens: header } : cell,
     ),

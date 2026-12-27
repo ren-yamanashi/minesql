@@ -21,6 +21,8 @@ function stepOf(text: string): Step[] {
   return KINDS.includes(kind) ? [{ kind, name } as Step] : [];
 }
 
+export const pathOf = (steps: readonly Step[]): string => steps.map(textOf).join("/");
+
 export function placeOf(route: Route): Place {
   const node = sampleTree.nodes.find(({ id }) => id === route.params.get("node"));
   const steps = (route.params.get("at") ?? "").split("/").flatMap(stepOf);
@@ -28,4 +30,4 @@ export function placeOf(route: Route): Place {
 }
 
 export const nodeHref = (route: Route, node?: string, steps: readonly Step[] = []): string =>
-  href(route.page, { node, at: steps.length === 0 ? undefined : steps.map(textOf).join("/") });
+  href(route.page, { node, at: steps.length === 0 ? undefined : pathOf(steps) });

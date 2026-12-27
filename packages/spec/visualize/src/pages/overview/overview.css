@@ -5,6 +5,7 @@
 .overview-trail {
   display: flex;
   flex-wrap: wrap;
+  margin-bottom: 10px;
   font-size: 15px;
 }
 
@@ -21,14 +22,6 @@
   text-decoration: none;
 }
 
-.overview-lead {
-  margin: 8px 0 12px;
-}
-
-.overview-lead a {
-  margin-left: 8px;
-}
-
 .overview-figure {
   position: relative;
   display: block;
@@ -36,12 +29,10 @@
 }
 
 .overview-figure.is-node {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.overview-figure.is-node {
-  max-width: 1200px;
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: auto;
+  overflow: visible;
 }
 
 .overview-names {
@@ -52,7 +43,7 @@
 }
 
 .overview-figure.is-node text {
-  font-size: 13px;
+  font-size: 14px;
   fill: var(--text);
 }
 
@@ -120,14 +111,10 @@ a:focus-visible > .overview-link {
   fill: color-mix(in srgb, var(--accent) 22%, var(--surface));
 }
 
-.overview-row {
-  display: flex;
-  margin-bottom: 14px;
-}
-
 .overview-cell {
+  position: absolute;
+  box-sizing: border-box;
   display: flex;
-  flex: none;
   flex-direction: column;
   gap: 2px;
   padding: 0 1px;
@@ -139,11 +126,16 @@ a:focus-visible > .overview-link {
 }
 
 .overview-offset {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
   height: 20px;
   border-left: 1px solid var(--outside);
   padding-left: 4px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .overview-cell.is-origin .overview-offset {
@@ -164,8 +156,8 @@ a:focus-visible > .overview-link {
 }
 
 .overview-units {
+  box-sizing: border-box;
   display: flex;
-  height: 40px;
   border: 1px solid var(--outside);
   background: #dfebfa;
 }
@@ -195,13 +187,53 @@ a:focus-visible > .overview-link {
   background: #a9cdf7;
 }
 
-.overview-note {
-  margin: 8px 0 12px;
+.overview-axis {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
   color: var(--text-muted);
   font-size: 12.5px;
 }
 
-.overview-heading {
-  margin: 16px 0 6px;
-  font-size: 14px;
+.overview-drawn {
+  fill: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.overview-figure .is-right {
+  text-anchor: end;
+}
+
+.overview-ruler rect {
+  fill: var(--surface);
+}
+
+.overview-figure.is-node a:not(.overview-part) {
+  text-decoration: underline;
+}
+
+.overview-figure.is-node a:not(.overview-part) text {
+  fill: var(--accent);
+}
+
+.overview-values {
+  display: flex;
+  gap: 32px;
+  margin: 14px 0 0;
+  font-size: 15px;
+}
+
+.overview-values div {
+  display: flex;
+  gap: 8px;
+}
+
+.overview-values dt {
+  color: var(--text-muted);
+}
+
+.overview-values dd {
+  margin: 0;
+  font-weight: 700;
 }
