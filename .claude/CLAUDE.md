@@ -2,13 +2,13 @@
 
 MineSQL is a relational database written in Go from scratch, modeled on MySQL (InnoDB), to understand how an RDB works inside. It is for learning and research, not for production use.
 
-- `packages/server` is a reference implementation that does not match the specification and will be removed.
+- `server` is a reference implementation that does not match the specification and will be removed.
 - `__legacy/` is kept out of git and holds code that is no longer maintained, such as the spec-viz experiment. Do not read it or base new work on it.
 - Files of one session (task documents, one-off output, scratch code) go in `.claude/<session-id>/<name>/`, which is not committed. Use it instead of `/tmp`. For tasks with design decisions, follow skill: task-workflow.
 
 ## MySQL source
 
-The MySQL source is a local checkout of mysql-server 8.4.7 (commit `aa461240270d809bcac336483b886b3d1789d4d9`), which the permalinks in `docs/specification/` point at. Its location differs by machine; with ghq it is `$(ghq root)/github.com/ren-yamanashi/mysql-server`, and InnoDB is under `storage/innobase/`. If a local MySQL server is available, you may connect to it to check costs or get an optimizer trace (on the maintainer's machine: `mysql -u root -proot -h 127.0.0.1 -P3311`, MySQL 8.0.39).
+The MySQL source is a local checkout of mysql-server 8.4.7 (commit `aa461240270d809bcac336483b886b3d1789d4d9`), which the permalinks in `spec/docs/` point at. Its location differs by machine; with ghq it is `$(ghq root)/github.com/ren-yamanashi/mysql-server`, and InnoDB is under `storage/innobase/`. If a local MySQL server is available, you may connect to it to check costs or get an optimizer trace (on the maintainer's machine: `mysql -u root -proot -h 127.0.0.1 -P3311`, MySQL 8.0.39).
 
 Read the source with Read / grep before writing how MySQL or InnoDB does something, since a design decision is only as sound as the comparison behind it. If you could not check, say it is a guess and do not cite line numbers or function names.
 
@@ -43,8 +43,8 @@ Verify in detail by default. Back each claim of a report with the actual code, i
 vp run test                 # tests of all packages (at the root)
 vp run lint                 # golangci-lint (at the root)
 vp run check                # format check and the checks of spec-model (at the root)
-vp run test:v -run TestXxx  # one test, verbose (in packages/server)
-vp run test:cov             # coverage with an HTML report (in packages/server)
+vp run test:v -run TestXxx  # one test, verbose (in server)
+vp run test:cov             # coverage with an HTML report (in server)
 ```
 
 Commit messages carry no AI signature trailer such as `Co-Authored-By`.

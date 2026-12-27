@@ -217,11 +217,11 @@ importers:
         specifier: catalog:toolchain
         version: 1.9.0(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(playwright@1.66.1)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12))(vitest@5.1.2)
 
-  packages/server: {}
+  server: {}
 
-  packages/spec-model: {}
+  spec/model: {}
 
-  packages/spec/visualize:
+  spec/visualize:
     dependencies:
       react:
         specifier: catalog:react

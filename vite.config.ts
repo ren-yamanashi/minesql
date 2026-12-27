@@ -1,6 +1,6 @@
 import { defineConfig } from "vite-plus";
 
-const packages = "--filter './packages/*' --filter './packages/spec/*'";
+const packages = "--filter ./server --filter './spec/*'";
 
 export default defineConfig({
   fmt: {
