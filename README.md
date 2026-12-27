@@ -7,7 +7,7 @@
 
 ## Documentation
 
-See [MineSQL Spec](./docs/specification/) for more details. (Now only japanese)
+See [MineSQL Spec](./spec/docs/) for more details. (Now only japanese)
 
 ## Usage
 

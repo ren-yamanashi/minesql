@@ -30,8 +30,8 @@ jobs:
         with:
           go-version-file: go.work
           cache-dependency-path: |
-            packages/server/go.sum
-            packages/spec-model/go.sum
+            server/go.sum
+            spec/model/go.sum
       # `vp run lint` runs golangci-lint, so the action only installs it
       - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:

@@ -1,0 +1,38 @@
+## Overview
+
+`spec-visualize` is a web app that draws the diagrams of the specification of MineSQL from the models of `spec/model`. A diagram is made from the model alone, so a change of the model changes the diagram without a change of the code.
+
+It reads the model of the B+Tree. Each page answers one question about the module, which its link in the navigation shows on hover.
+
+| Page        | What it draws                                                                        |
+| ----------- | ------------------------------------------------------------------------------------ |
+| `overview`  | the named parts of a tree, then of one of its nodes, then the bytes of a part        |
+| `operate`   | a tree the reader operates, and the steps each operation takes through it            |
+| `rules`     | the rules of an element, each drawn by its shape                                     |
+| `questions` | what a reader wants to know, each answered with a picture, and a search of the rules |
+| `layouts`   | the bytes of a page, opened field by field, with the lowest band as a table          |
+| `terms`     | the terms and the items that use them                                                |
+| `model`     | any item of the model as it is written, between the items it names and is named by   |
+
+## Run
+
+```sh
+vp run export-model  # write the models as JSON to src/.generated/
+vp dev               # http://localhost:5310
+```
+
+`vp run check` and `vp run test` export the models first.
+
+## Add a page
+
+A directory `src/pages/<name>/` with `meta.ts` (the title, the question and the order in the navigation) and `page.tsx` (the component as the default export) becomes a page at `#/<name>`. Without an order, the page is left out of the navigation and reached by links only.
+
+- A page reads the model through `src/model/` and does not branch on the id of an item
+- `operate` is an exception: the model holds its rules as sentences, so `src/pages/operate/simulate/` (the tree) and `src/pages/operate/node/` (inside one node) carry them out by hand, and tests check that the steps follow the flows of the model
+- `overview` and `layouts` are exceptions as well: they name the few fields and layouts of a page that they draw in a way of their own
+- What the model does not hold and a page needs to draw goes in a data file of the page, apart from the code, with a test that it covers every item of the model
+- A choice of appearance that is not settled stays as variants the reader switches (`src/variant/`), held in the URL
+
+## Links
+
+An item of the model is linked by the hash of the URL, and the functions of `src/item/` build the URL from the id of the item, so that every page links an item the same way.

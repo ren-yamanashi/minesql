@@ -1,6 +1,6 @@
 packages:
-  - packages/*
-  - packages/spec/*
+  - server
+  - spec/*
 
 allowBuilds:
   "@parcel/watcher": false
