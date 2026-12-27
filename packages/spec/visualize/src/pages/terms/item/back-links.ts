@@ -1,4 +1,4 @@
-import { itemRef, kindNames, onlyPart, type ItemRef } from "./item-ref";
+import { itemRef, kindNames, type ItemRef } from "./item-ref";
 import type { ItemKind, Items, Link } from "./items";
 
 const names = (links: Link[] | undefined, to: string): boolean => (links ?? []).some((link) => link.to === to);
@@ -8,13 +8,11 @@ export function backLinks(items: Items, to: string): ItemRef[] {
   const kinds = Object.keys(kindNames) as ItemKind[];
   return kinds.flatMap((kind) =>
     Object.keys(items[kind]).flatMap((id) => {
-      const steps = kind === "flows" ? Object.entries(items.flows[id].steps) : [];
-      const naming = steps.filter(([, step]) => names(step.links, to));
-      const parts = naming.map(([, step]) => step.text ?? step.question ?? "");
+      const steps = kind === "flows" ? Object.values(items.flows[id].steps) : [];
+      const parts = steps.filter((step) => names(step.links, to)).map((step) => step.text ?? step.question ?? "");
       const isNamedByItem = names(items[kind][id].links, to);
       if (parts.length === 0 && !isNamedByItem) return [];
-      const opened = [...naming.map(([step]) => `steps.${step}`), ...(isNamedByItem ? [undefined] : [])];
-      return [itemRef(items, kind, id, parts, onlyPart(opened))];
+      return [itemRef(items, kind, id, parts)];
     }),
   );
 }

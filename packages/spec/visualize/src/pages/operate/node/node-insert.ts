@@ -2,7 +2,7 @@ import { visits } from "../simulate/trace";
 import {
   chainOf,
   cursorOf,
-  type Direction,
+  directionNames,
   FIRST_HEAP_NUMBER,
   inSentence,
   nextOf,
@@ -18,8 +18,6 @@ import type { NodeTrace } from "./node-trace";
 export const MOST_OWNED = 8;
 /** InnoDB takes more than this many inserts in a row to the right as a sign that the next one goes there too. */
 const FEW_IN_A_ROW = 3;
-
-const DIRECTIONS: Record<Direction, string> = { left: "左", right: "右", none: "方向なし" };
 
 function findPlace(trace: NodeTrace, key: number): RecordName {
   const { page } = trace;
@@ -128,7 +126,7 @@ export function insertRecord(trace: NodeTrace, key: number): void {
   trace.page = { ...trace.page, lastInsert: key, direction, sameDirection: inARow };
   trace.show({
     path: visits("node-insert", "direction"),
-    note: `${lastInsert === undefined ? "最後の挿入位置が無い" : `最後に挿入したのは ${lastInsert} な`}ので、${key} の挿入の方向は「${DIRECTIONS[direction]}」になる。同じ方向の挿入数は ${inARow}`,
+    note: `${lastInsert === undefined ? "最後の挿入位置が無い" : `最後に挿入したのは ${lastInsert} な`}ので、${key} の挿入の方向は「${directionNames[direction]}」になる。同じ方向の挿入数は ${inARow}`,
     rules: [{ rule: "insert-direction", part }],
   });
 

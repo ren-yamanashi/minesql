@@ -5,10 +5,17 @@ import { type Question, questions } from "./scenes";
 
 const plain = (text: string): string => text.normalize("NFKC").toLowerCase();
 
+/** Fields whose values are names inside the model, which no page shows. */
+const INNER_FIELDS = ["kind", "part", "action", "op", "hitPolicy", "byteOrder", "rounding"];
+
 function textsIn(value: unknown): string[] {
   if (typeof value === "string" || typeof value === "number") return [String(value)];
   if (typeof value !== "object" || value === null) return [];
-  return Object.values(value).flatMap(textsIn);
+  return Object.entries(value).flatMap(([field, inner]) => {
+    // The answers of a decision table are in arrays, unlike the condition of a case
+    const isInner = INNER_FIELDS.includes(field) || (field === "when" && Array.isArray(inner));
+    return isInner ? [] : textsIn(inner);
+  });
 }
 
 const textOf = ({ id: _id, of, shape: _shape, source: _source, refs: _refs, links: _links, ...said }: Rule): string =>

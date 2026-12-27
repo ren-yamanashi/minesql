@@ -1,5 +1,5 @@
 import { btreeModel } from "../../model/model";
-import { formInfo, forms } from "./forms";
+import { forms } from "./forms";
 import { coarsestOf, refinedLinks, trailTo } from "./hierarchy";
 import { elements, ruleById, rules, type Form, type Rule } from "./model";
 import { referenceTo } from "./references";
@@ -30,14 +30,14 @@ export function scopeOf(params: URLSearchParams): Scope {
   const form = forms.find((info) => info.form === params.get("form"))?.form;
   const rule = ruleById.get(params.get("rule") ?? "");
   // An element of the model without rules is a scope with nothing in it, not the scope of all the elements
-  if (element === undefined && rule === undefined && named in btreeModel.elements)
+  if (element === undefined && rule === undefined && Object.hasOwn(btreeModel.elements, named))
     return { element: named, form, matched: [], roots: [], trail: [] };
   const matched = filter(element, form);
   const roots = coarsestOf(matched);
   if (rule === undefined) return { element, form, matched, roots, trail: [] };
 
-  const isFiltered = element !== undefined || form !== undefined;
-  const trail = isFiltered ? trailTo(rule, roots) : undefined;
+  const isList = element !== undefined || form !== undefined || params.has("all");
+  const trail = isList ? trailTo(rule, roots) : undefined;
   if (trail !== undefined) return { element, form, rule, matched, roots, trail };
 
   // A link may name only the rule, or a rule outside the filters, and the rule must be on the screen either way
@@ -88,5 +88,3 @@ export function groupsOf(scope: Scope, grouping: Grouping): Group[] {
 }
 
 export const countOf = (element?: string, form?: Form): number => filter(element, form).length;
-
-export const formName = (form: Form): string => formInfo(form).name;

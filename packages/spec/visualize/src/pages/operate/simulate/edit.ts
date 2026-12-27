@@ -28,6 +28,14 @@ export function changeRecord(tree: Tree, id: string, key: Key, fields: Partial<T
   return change(tree, id, { records });
 }
 
+/** The leftmost pointer of a level has to stay smaller than any key. */
+export function makeFirstSmallest(tree: Tree, id: string): Tree {
+  const { records, lastInsert } = findNode(tree, id);
+  const { key } = records[0];
+  const changed = changeRecord(tree, id, key, { key: "min" });
+  return lastInsert?.key === key ? change(changed, id, { lastInsert: { ...lastInsert, key: "min" } }) : changed;
+}
+
 export function addRecord(tree: Tree, id: string, record: TreeRecord): Tree {
   const node = findNode(tree, id);
   const size = sizeOf(record);

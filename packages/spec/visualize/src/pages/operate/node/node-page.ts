@@ -9,6 +9,8 @@ export type NodeRecord = { key: number; heapNumber: number; isLinked: boolean };
 export type Slot = { owner: RecordName; owned: number };
 export type Direction = "left" | "right" | "none";
 
+export const directionNames: Record<Direction, string> = { left: "左", right: "右", none: "方向なし" };
+
 export type NodePage = {
   /** In the order of the keys, with a record that is written and not linked yet, or unlinked and not freed yet. */
   records: readonly NodeRecord[];

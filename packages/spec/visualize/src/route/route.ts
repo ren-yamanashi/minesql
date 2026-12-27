@@ -24,6 +24,13 @@ export function hrefWith(route: Route, changes: Params): string {
   return href(route.page, { ...params, ...changes });
 }
 
+/** Changes the hash without a new entry in the history. */
+export function replaceHash(hash: string): void {
+  window.history.replaceState(null, "", hash);
+  // The browser does not tell of this change, unlike one made by a link
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
+
 function subscribe(onChange: () => void): () => void {
   window.addEventListener("hashchange", onChange);
   return () => window.removeEventListener("hashchange", onChange);

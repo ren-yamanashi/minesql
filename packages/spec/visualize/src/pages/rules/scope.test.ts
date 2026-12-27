@@ -69,6 +69,30 @@ describe("scopeOf", () => {
     expect(scope.trail).toEqual(["key-compare"]);
   });
 
+  it("keeps the list of all the rules when one of them is opened", () => {
+    // GIVEN
+    const query = "all=1&rule=latch-order";
+
+    // WHEN
+    const scope = scopeIn(query);
+
+    // THEN
+    expect(scope.element).toBeUndefined();
+    expect(scope.matched).toHaveLength(rules.length);
+    expect(scope.trail.at(-1)).toBe("latch-order");
+  });
+
+  it("ignores a name that every object has", () => {
+    // GIVEN
+    const query = "element=constructor";
+
+    // WHEN
+    const scope = scopeIn(query);
+
+    // THEN
+    expect(scope.element).toBeUndefined();
+  });
+
   it("opens every rule named alone from a rule that is listed", () => {
     // GIVEN
     const ids = rules.map((rule) => rule.id);

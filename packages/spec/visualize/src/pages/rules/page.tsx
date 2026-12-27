@@ -78,6 +78,7 @@ export default function RulesPage() {
   const scope = scopeOf(route.params);
   useScrollTo(scope.rule, view);
 
+  const around = scope.element === undefined ? undefined : itemHref(`elements.${scope.element}`);
   const isOverview = ["element", "form", "rule", "all"].every((name) => !route.params.has(name));
   const context: ItemContext = {
     view,
@@ -105,7 +106,7 @@ export default function RulesPage() {
           {scope.element !== undefined && countOf(scope.element) === 0 ? (
             <p className="rules-scope">
               <strong>「{elementName(scope.element)}」の規則は無い。</strong>{" "}
-              <a href={itemHref(`elements.${scope.element}`)}>これを持つ構成要素の規則を見る</a>
+              {around !== undefined && <a href={around}>これを持つ構成要素の規則を見る</a>}
             </p>
           ) : (
             <Range scope={scope} />
