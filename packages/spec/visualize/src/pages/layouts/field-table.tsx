@@ -24,6 +24,7 @@ function Meaning({ field }: { field: Field }) {
           ))}
         </dl>
       )}
+      {field.until !== undefined && <div>{field.until}まで</div>}
       {field.when !== undefined && <div>あるとき: {field.when}</div>}
     </>
   );

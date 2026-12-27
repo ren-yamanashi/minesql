@@ -8,7 +8,7 @@ import { NodeLevel } from "../node-level";
 import { type PartName, partTexts, rulesHref } from "../parts";
 import { pathOf, type Step } from "../place";
 import { kindOf, sampleTree } from "../sample";
-import { hasBytes, PANEL, type Shown } from "./panels";
+import { hasBytes, PANEL, shareOf, type Shown } from "./panels";
 import type { Size, View } from "./view";
 
 export function titleOf(node: TreeNode, steps: readonly Step[]): string {
@@ -56,7 +56,7 @@ const Sheet = memo(
   (before, after) => before.node === after.node && pathOf(before.steps) === pathOf(after.steps),
 );
 
-/** The shares of the window at which what is around the panel starts to fade and is the faintest. */
+/** The shares of its largest size at which what is around the panel starts to fade and is the faintest. */
 const VEIL = { from: 0.7, to: 0.95 };
 
 type Props = {
@@ -70,13 +70,14 @@ type Props = {
 };
 
 /** Placed in pixels of the window, since a browser has no transform exact enough for a box in a box in a box. */
-export function PanelView({ panel: { node, steps, cover, inside, detail }, isHere, isAbove, view, port }: Props) {
+export function PanelView({ panel, isHere, isAbove, view, port }: Props) {
+  const { node, steps, cover, inside, detail } = panel;
   const { scale } = view;
-  const share = (cover.height * scale) / port.height;
+  const share = shareOf(panel, view, port);
   const veil = isHere ? Math.min(1, Math.max(0, (share - VEIL.from) / (VEIL.to - VEIL.from))) : 0;
   return (
     <div
-      className={`overview-panel${detail === 1 ? " is-open" : ""}${isHere ? " is-here" : ""}`}
+      className={`overview-panel${detail === 1 ? " is-open" : ""}`}
       style={{
         zIndex: isAbove ? 1 : 0,
         boxShadow: `0 0 0 100vmax color-mix(in srgb, var(--surface) ${veil * 92}%, transparent)`,

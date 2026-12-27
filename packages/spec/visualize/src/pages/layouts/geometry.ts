@@ -37,8 +37,8 @@ export function scaledSpans(cells: Cell[], width: number, min: number): Span[] {
   }
 }
 
-export type Piece = { cell: Cell; left: number; bits: number; first: boolean; last: boolean };
-export type Row = { start?: number; pieces: Piece[] };
+export type Piece = { cell: Cell; left: number; bits: number; first: boolean };
+export type Row = { pieces: Piece[] };
 
 /** Only fields that follow each other with known lengths can be folded at a fixed number of bits. */
 export function canFold(cells: Cell[]): boolean {
@@ -64,18 +64,17 @@ export function rowBits(cells: Cell[], width: number, min: number, minWhole: num
 
 export function foldRows(cells: Cell[], perRow: number): Row[] {
   const rows: Row[] = [];
-  const origin = cells[0]?.start;
   let at = 0;
   for (const cell of cells) {
     let left = cell.bits ?? 0;
     while (left > 0) {
       const column = at % perRow;
-      if (column === 0) rows.push({ start: origin === undefined ? undefined : origin + at, pieces: [] });
+      if (column === 0) rows.push({ pieces: [] });
       const bits = Math.min(left, perRow - column);
       const first = left === cell.bits;
       left -= bits;
       at += bits;
-      rows.at(-1)?.pieces.push({ cell, left: column, bits, first, last: left === 0 });
+      rows.at(-1)?.pieces.push({ cell, left: column, bits, first });
     }
   }
   return rows;

@@ -1,4 +1,4 @@
-import { offsetText } from "./band";
+import { NOT_IN_ORDER, offsetText } from "./band";
 import { scaledSpans, type Span } from "./geometry";
 import type { Level, LevelCell } from "./levels";
 
@@ -51,7 +51,8 @@ export function BandLevel({ level, width, pointed, onPoint }: Props) {
             ))}
           </nav>
         )}
-        {!level.inAddressOrder && <span>左からの並びは、アドレスの順ではない</span>}
+        {level.notes.length > 0 && <span>{level.notes.join("、")}</span>}
+        {!level.inAddressOrder && <span>{NOT_IN_ORDER}</span>}
       </header>
       <div className="layouts-cells">
         {cells.map((cell, at) => (

@@ -6,12 +6,10 @@ export type Nesting = {
   field: string;
   part?: string;
   child: string;
-  /** The rule between them, when the child is one case of a rule about the field. */
-  via?: string;
 };
 
 /** The element of `host` has the element of `child`, and the model names no field for it. */
-export type Holding = { host: string; child: string; label: string };
+export type Holding = { host: string; child: string };
 
 const layoutId = (to: string): string | undefined =>
   to.startsWith("layouts.") ? to.slice("layouts.".length) : undefined;
@@ -30,10 +28,8 @@ function refining(model: LayoutModel, child: string, layout: Layout): Nesting[] 
   const direct = refinedFields(layout.links).map((target) => ({ ...target, child }));
   const byRule = (layout.links ?? [])
     .filter((link) => link.as === "refines" && link.to.startsWith("rules."))
-    .flatMap((link) => {
-      const via = link.to.slice("rules.".length);
-      return refinedFields(model.rules[via]?.links).map((target) => ({ ...target, child, via }));
-    });
+    .flatMap((link) => refinedFields(model.rules[link.to.slice("rules.".length)]?.links))
+    .map((target) => ({ ...target, child }));
   return [...direct, ...byRule];
 }
 
@@ -70,7 +66,7 @@ export function nestingsOf(model: LayoutModel): Nesting[] {
 }
 
 // Relations have no kind in the model, so the label is what tells having from pointing at
-const holds = (label: string | undefined): label is string => label?.endsWith("持つ") ?? false;
+const holds = (label: string | undefined): boolean => label?.endsWith("持つ") ?? false;
 
 /** Layouts that are inside no field, under the layouts of the element that has theirs. */
 export function holdingsOf(model: LayoutModel, nestings: Nesting[]): Holding[] {
@@ -80,7 +76,7 @@ export function holdingsOf(model: LayoutModel, nestings: Nesting[]): Holding[] {
     if (!holds(label) || from === to) return [];
     const hosts = layouts.filter(([, layout]) => layout.of === from);
     const children = layouts.filter(([, layout]) => layout.of === to);
-    return hosts.flatMap(([host]) => children.map(([child]) => ({ host, child, label })));
+    return hosts.flatMap(([host]) => children.map(([child]) => ({ host, child })));
   });
 }
 

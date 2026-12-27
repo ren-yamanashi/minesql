@@ -24,9 +24,9 @@ export type Band = {
   cells: Cell[];
   /** False when the model writes a position as a sentence, so that the order of the cells is only the order of the model. */
   inAddressOrder: boolean;
-  base: string;
-  direction: Direction;
 };
+
+export const NOT_IN_ORDER = "左からの並びは、アドレスの順ではない";
 
 const unitText = (unit: Unit): string => (unit === "byte" ? "バイト" : "ビット");
 
@@ -85,7 +85,7 @@ export function bandOf(layout: Pick<Layout, "base" | "direction" | "fields">): B
     grows: field.grows,
   }));
   const inWords = layout.fields.some((field) => typeof field.at === "string");
-  return { cells, inAddressOrder: !inWords, base: layout.base, direction };
+  return { cells, inAddressOrder: !inWords };
 }
 
 function partCell(part: Part, field: Field): Cell {

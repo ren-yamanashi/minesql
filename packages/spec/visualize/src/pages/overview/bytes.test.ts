@@ -1,20 +1,22 @@
 import { describe, expect, it } from "vite-plus/test";
 import { findNode } from "../operate/tree";
 import { type Bytes, bytesOf } from "./bytes";
+import { hasBytes } from "./map/panels";
+import { nodeOpenings } from "./node-figure";
 import type { Step } from "./place";
-import { sampleTree } from "./sample";
+import { nodePageOf, sampleTree } from "./sample";
 
 const leaf = sampleTree.nodes.filter(({ level }) => level === 0)[1];
 const root = findNode(sampleTree, sampleTree.root);
 const namesOf = ({ cells }: Bytes): string[] => cells.map(({ name }) => name);
 
 describe("bytesOf", () => {
-  it("leads from the whole page down to bits, with something to show at every step", () => {
+  it("leads from the boxes of a node down to bits, with something to show at every step", () => {
     // GIVEN
-    const waiting: Step[] = [
-      { kind: "layout", name: "page" },
-      { kind: "record", name: "70" },
-    ];
+    const waiting: Step[] = nodeOpenings(nodePageOf(leaf))
+      .map(({ step }) => step)
+      .filter(hasBytes);
+    const records = nodePageOf(leaf).records.map(({ key }) => `レコード ${key}`);
     const seen = new Set<string>();
 
     // WHEN
@@ -29,12 +31,11 @@ describe("bytesOf", () => {
     // THEN
     expect([...seen].sort()).toEqual(
       [
-        "ページの配置",
         "ページヘッダーの欄",
         "ページディレクトリ",
         "下端レコード",
         "上端レコード",
-        "レコード 70",
+        ...records,
         "レコードヘッダーの 5 バイト",
         "長さの配列の 2 バイトの長さ",
       ].sort(),
@@ -58,6 +59,22 @@ describe("bytesOf", () => {
 
     // THEN
     expect(texts).toEqual(["値は infimum と 0x00", "値は supremum"]);
+  });
+
+  it("tells what the bits of a field are for", () => {
+    // WHEN
+    const { cells } = bytesOf({ kind: "layout", name: "page-header" }, leaf);
+
+    // THEN
+    expect(cells.find(({ name }) => name === "確保済みのレコード数")?.text).toContain("値は 1");
+  });
+
+  it("says that the bits of a length are not in the order of their addresses", () => {
+    // WHEN
+    const { axis } = bytesOf({ kind: "layout", name: "length-two-bytes" }, leaf);
+
+    // THEN
+    expect(axis).toBe("左からの並びは、アドレスの順ではない");
   });
 
   it("puts the key and the page number of the child after the origin of a node pointer", () => {

@@ -7,6 +7,8 @@ import { fit } from "./view";
 
 const leaf = sampleTree.nodes.filter(({ level }) => level === 0)[1];
 const port = { width: 1400, height: 776 };
+/** Wide, low and upright. */
+const windows = [port, { width: 900, height: 420 }, { width: 720, height: 900 }];
 
 const header: Step[] = [
   { kind: "record", name: "70" },
@@ -44,23 +46,23 @@ describe("panelAt", () => {
 });
 
 describe("shownPanels", () => {
-  it("shows no panel while the whole tree is in the window", () => {
+  it.each(windows)("shows no panel while the whole tree is in the window: %o", (window) => {
     // WHEN
-    const shown = shownPanels(fit(world, port), port);
+    const shown = shownPanels(fit(world, window), window);
 
     // THEN
     expect(shown).toEqual([]);
   });
 
-  it.each(places.map((steps) => ({ name: pathOf(steps) || "the node", steps })))(
-    "shows in full the panel the map has flown to: $name",
-    ({ steps }) => {
+  it.each(windows.flatMap((window) => places.map((steps) => ({ name: pathOf(steps) || "the node", steps, window }))))(
+    "shows in full the panel the map has flown to: $name in $window",
+    ({ steps, window }) => {
       // GIVEN
       const panel = panelAt(leaf, steps);
-      const view = panel === undefined ? fit(world, port) : fitPanel(panel, port);
+      const view = panel === undefined ? fit(world, window) : fitPanel(panel, window);
 
       // WHEN
-      const middle = panelInMiddle(shownPanels(view, port), view);
+      const middle = panelInMiddle(shownPanels(view, window), view);
 
       // THEN
       expect(middle?.steps).toEqual(steps);
@@ -69,7 +71,7 @@ describe("shownPanels", () => {
 });
 
 describe("limitsOf", () => {
-  it.each([port, { width: 900, height: 420 }])("lets the reader zoom on from every panel to the next: %o", (window) => {
+  it.each(windows)("lets the reader zoom on from every panel to the next: %o", (window) => {
     // GIVEN
     const views = [undefined, ...[0, 1, 2].map((count) => panelAt(leaf, header.slice(0, count)))].map((panel) =>
       panel === undefined ? fit(world, window) : fitPanel(panel, window),

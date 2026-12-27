@@ -1,4 +1,4 @@
-import { bandOf, type Cell, partsOf } from "../layouts/band";
+import { bandOf, type Cell, NOT_IN_ORDER, partsOf } from "../layouts/band";
 import { type Field, layoutModel } from "../layouts/layout-model";
 import { insideOf, nameOf, titles } from "../layouts/view";
 import type { TreeNode } from "../operate/tree";
@@ -19,20 +19,26 @@ const listed = (title: string, values: Record<string, string> = {}): string[] =>
           .join("、")}`,
       ];
 
-const textOf = ({ meaning, when, values, flags }: Field): string | undefined =>
-  [
+function textOf(field: Field): string | undefined {
+  const { meaning, when, values, flags } = field;
+  const parts = partsOf(field).map(({ name, position, size, value }) => [
+    position || size,
+    value === undefined ? name : `${name} (値は ${value})`,
+  ]);
+  const texts = [
     // Where the inside can be opened, the model may repeat its title here
     ...(meaning === undefined || titles.includes(meaning) ? [] : [meaning]),
     ...(when === undefined ? [] : [`あるとき: ${when}`]),
     ...listed("値", values),
     ...listed("印", flags),
-  ].join("。") || undefined;
+    ...listed("内訳", Object.fromEntries(parts)),
+  ];
+  return texts.join("。") || undefined;
+}
 
 function opensOf(layout: string, field: Field): Step | undefined {
-  if (layout === "page" && field.name === "ページディレクトリ") return { kind: "directory", name: "" };
   const inside = insideOf(layout, field.name).find(({ part }) => part === undefined);
-  if (inside !== undefined) return { kind: "layout", name: inside.child };
-  return layout === "page" && field.parts !== undefined ? { kind: "field", name: field.name } : undefined;
+  return inside && { kind: "layout", name: inside.child };
 }
 
 function cellsOf(layout: string): ByteCell[] {
@@ -44,10 +50,11 @@ function cellsOf(layout: string): ByteCell[] {
 }
 
 function layoutBytes(id: string): Bytes {
-  const { base, direction } = layoutModel.layouts[id];
+  const layout = layoutModel.layouts[id];
+  const count = `${layout.base}から${layout.direction === "backward" ? "前へ" : ""}数えた位置`;
   return {
     title: nameOf(id),
-    axis: `${base}から${direction === "backward" ? "前へ" : ""}数えた位置`,
+    axis: bandOf(layout).inAddressOrder ? count : NOT_IN_ORDER,
     cells: cellsOf(id),
   };
 }
@@ -113,7 +120,7 @@ function fieldBytes(name: string): Bytes {
 export function bytesOf(step: Step, node: TreeNode): Bytes {
   switch (step.kind) {
     case "layout":
-      return step.name in layoutModel.layouts ? layoutBytes(step.name) : layoutBytes("page");
+      return layoutBytes(step.name);
     case "field":
       return fieldBytes(step.name);
     case "record":
