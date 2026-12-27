@@ -10,6 +10,7 @@
   border-radius: 8px;
   /* Unlike hidden, clip keeps the focus on a link outside the window from scrolling the picture */
   overflow: clip;
+  isolation: isolate;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -30,26 +31,27 @@
   max-height: none;
 }
 
-.overview-map-node {
+.overview-panel {
   position: absolute;
   background: var(--surface);
+  overflow: clip;
 }
 
-/* Until the inside can be read, a click on it goes to the node below */
-.overview-map-node:not(.is-open),
-.overview-map-node:not(.is-open) * {
+/* Until the panel can be read, a click on it goes to the box below */
+.overview-panel:not(.is-open),
+.overview-panel:not(.is-open) * {
   pointer-events: none;
 }
 
-.overview-inside {
-  box-sizing: border-box;
-  padding-top: 10px;
+.overview-sheet {
+  position: absolute;
   transform-origin: 0 0;
 }
 
-.overview-inside h2 {
+.overview-sheet h2 {
   margin: 0;
-  font-size: 17px;
+  padding-top: 14px;
+  font-size: 18px;
 }
 
 .overview-map-side {

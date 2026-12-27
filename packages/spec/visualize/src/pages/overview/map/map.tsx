@@ -1,107 +1,107 @@
-import { type CSSProperties, memo, type MouseEvent, useCallback } from "react";
+import { type CSSProperties, type MouseEvent, useCallback } from "react";
 import { parseHash, useRoute } from "../../../route/route";
-import { NODE_HEIGHT } from "../../operate/layout";
-import type { TreeNode } from "../../operate/tree";
-import { NodeLevel } from "../node-level";
 import { nodeHref, placeOf } from "../place";
-import { kindOf, sampleTree as tree } from "../sample";
 import { TreeLevel } from "../tree-level";
 import { Minimap } from "./minimap";
-import { boxOf, INSIDE, INSIDE_SCALE, insideOf, world } from "./scene";
+import { PanelView, titleOf } from "./panel";
+import { fitPanel, isTreeShown, isWithin, limitsOf, panelAt, panelInMiddle, shownPanels } from "./panels";
+import { world } from "./scene";
 import { useMap } from "./use-map";
-import { fit, meets, type Size, visible } from "./view";
+import { fit, type Size, visible } from "./view";
 import "./map.css";
 
-/** Room beside the inside of a node for the buttons and the small tree, in pixels. */
-const SIDE = 250;
-/** The heights of a node on the screen at which its inside starts to show and is shown in full. */
-const FADE = { from: 300, to: 380 };
 const BUTTON_STEP = 1.6;
 
-const limitsOf = (port: Size): [number, number] => [
-  fit(world, port).scale * 0.8,
-  fit(insideOf(tree.nodes[0]), port, SIDE).scale * 3,
-];
+const addressOf = (hash: string): string => {
+  const route = parseHash(hash);
+  const { node, steps } = placeOf(route);
+  return nodeHref(route, node?.id, steps);
+};
 
-const Inside = memo(function Inside({ node }: { node: TreeNode }) {
-  return (
-    <div className="overview-inside" style={{ ...INSIDE, transform: `scale(${INSIDE_SCALE})` }}>
-      <h2>
-        {kindOf(tree, node)} (ページ {node.page})
-      </h2>
-      <NodeLevel node={node} />
-    </div>
-  );
-});
-
-/** The tree as a map: coming closer to a node shows what is inside it. */
-export function TreeMap({ node }: { node?: TreeNode }) {
+/** The tree as a map: coming closer to a node, and then to a box in it, shows what is inside. */
+export function TreeMap() {
   const route = useRoute();
+  const { node, steps } = placeOf(route);
+  const address = nodeHref(route, node?.id, steps);
   const targetOf = useCallback(
-    (port: Size) => (node === undefined ? fit(world, port) : fit(insideOf(node), port, SIDE)),
-    [node],
+    (port: Size) => {
+      const place = placeOf(parseHash(address));
+      const panel = place.node && panelAt(place.node, place.steps);
+      return panel === undefined ? fit(world, port) : fitPanel(panel, port);
+    },
+    [address],
   );
   const { ref, port, view, zoom, flyBack, handlers } = useMap({ world, targetOf, limitsOf });
-  const seen = port && view && visible(view, port);
-  const height = (view?.scale ?? 0) * NODE_HEIGHT;
-  const detail = Math.min(1, Math.max(0, (height - FADE.from) / (FADE.to - FADE.from)));
+  const shown = port && view ? shownPanels(view, port) : [];
+  const here = view && panelInMiddle(shown, view);
   const isWhole = port !== undefined && view !== undefined && view.scale <= fit(world, port).scale * 1.2;
+  const trail = [
+    { title: "ツリー全体", href: nodeHref(route) },
+    ...(here === undefined
+      ? []
+      : Array.from({ length: here.steps.length + 1 }, (_, count) => ({
+          title: titleOf(here.node, here.steps.slice(0, count)),
+          href: nodeHref(route, here.node.id, here.steps.slice(0, count)),
+        }))),
+  ];
 
   // The address stays when the reader moves the map by hand, so a link to the same place changes nothing in it
   const onClick = ({ target }: MouseEvent) => {
     const link = (target as Element).closest("a")?.getAttribute("href");
-    if (!link) return;
-    const place = placeOf(parseHash(link));
-    if (parseHash(link).page === route.page && place.node === node && place.steps.length === 0) flyBack();
+    if (link && parseHash(link).page === route.page && addressOf(link) === address) flyBack();
   };
 
   return (
-    <div className="overview-map" onClick={onClick}>
-      <div ref={ref} className="overview-map-window" {...handlers}>
-        {port && view && seen && (
-          <div
-            className="overview-map-world"
-            style={
-              {
-                "--map-scale": view.scale,
-                width: world.width,
-                height: world.height,
-                transform: `translate(${port.width / 2 - view.x * view.scale}px, ${port.height / 2 - view.y * view.scale}px) scale(${view.scale})`,
-              } as CSSProperties
-            }
-          >
-            <TreeLevel isNamed={detail === 0} />
-            {detail > 0 &&
-              tree.nodes
-                .filter((one) => meets(boxOf(one), seen))
-                .map((one) => {
-                  const box = boxOf(one);
-                  return (
-                    <div
-                      key={one.id}
-                      className={`overview-map-node${detail === 1 ? " is-open" : ""}`}
-                      style={{ left: box.x, top: box.y, width: box.width, height: box.height, opacity: detail }}
-                    >
-                      <div style={{ position: "absolute", left: insideOf(one).x - box.x }}>
-                        <Inside node={one} />
-                      </div>
-                    </div>
-                  );
-                })}
-          </div>
-        )}
-      </div>
-      <div className="overview-map-side">
-        <div className="overview-map-buttons">
-          <button type="button" aria-label="拡大" onClick={() => zoom(BUTTON_STEP)}>
-            ＋
-          </button>
-          <button type="button" aria-label="縮小" onClick={() => zoom(1 / BUTTON_STEP)}>
-            −
-          </button>
-          {!isWhole && <a href={nodeHref(route)}>全体に戻る</a>}
+    <div onClick={onClick}>
+      <nav className="overview-trail" aria-label="見ている場所">
+        {trail.map(({ title, href }, at) => (
+          <a key={href} href={href} aria-current={at === trail.length - 1 ? "page" : undefined}>
+            {title}
+          </a>
+        ))}
+      </nav>
+      <div className="overview-map">
+        <div ref={ref} className="overview-map-window" {...handlers}>
+          {port && view && isTreeShown(view) && (
+            <div
+              className="overview-map-world"
+              style={
+                {
+                  "--map-scale": view.scale,
+                  width: world.width,
+                  height: world.height,
+                  transform: `translate(${port.width / 2 - view.x * view.scale}px, ${port.height / 2 - view.y * view.scale}px) scale(${view.scale})`,
+                } as CSSProperties
+              }
+            >
+              <TreeLevel isNamed={shown.length === 0} />
+            </div>
+          )}
+          {port &&
+            view &&
+            shown.map((panel) => (
+              <PanelView
+                key={nodeHref(route, panel.node.id, panel.steps)}
+                panel={panel}
+                isHere={panel === here}
+                isAbove={here !== undefined && isWithin(panel, here)}
+                view={view}
+                port={port}
+              />
+            ))}
         </div>
-        {!isWhole && seen && <Minimap seen={seen} />}
+        <div className="overview-map-side">
+          <div className="overview-map-buttons">
+            <button type="button" aria-label="拡大" onClick={() => zoom(BUTTON_STEP)}>
+              ＋
+            </button>
+            <button type="button" aria-label="縮小" onClick={() => zoom(1 / BUTTON_STEP)}>
+              −
+            </button>
+            {!isWhole && <a href={nodeHref(route)}>全体に戻る</a>}
+          </div>
+          {!isWhole && port && view && <Minimap seen={visible(view, port)} />}
+        </div>
       </div>
     </div>
   );

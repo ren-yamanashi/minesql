@@ -13,7 +13,7 @@ type Options = {
   world: Box;
   /** The view of the place that the address names. It must stay the same function while the place does. */
   targetOf: (port: Size) => View;
-  limitsOf: (port: Size) => [number, number];
+  limitsOf: (view: View, port: Size) => [number, number];
 };
 
 /** The view of a picture that the reader moves and zooms freely, and that flies to the place the address names. */
@@ -68,7 +68,7 @@ export function useMap({ world, targetOf, limitsOf }: Options) {
     (factor: number, at = { x: 0, y: 0 }) => {
       if (port === undefined || latest.current === undefined) return;
       cancelAnimationFrame(flight.current);
-      show(within(zoomAt(latest.current, factor, at, limitsOf(port)), world));
+      show(within(zoomAt(latest.current, factor, at, limitsOf(latest.current, port)), world));
     },
     [port, limitsOf, world, show],
   );
