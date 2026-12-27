@@ -198,13 +198,13 @@ rules: {
 		links: [
 			{to: "terms.page-modify-count", as: "refines"},
 			{to: "terms.reorganize"},
-			{to: "flows.delete", part: "steps.optimistic", as: "refines"},
-			{to: "flows.delete", part: "steps.remove", as: "refines"},
+			{to: "flows.delete", part: "steps.optimistic", from: "rows.レコードを消す", as: "refines"},
+			{to: "flows.delete", part: "steps.remove", from: "rows.レコードを消す", as: "refines"},
 			{to: "elements.tablespace"},
-			{to: "flows.insert", as: "refines"},
+			{to: "flows.insert", from: "rows.挿入", as: "refines"},
 			{to: "elements.btree.record"},
-			{to: "rules.merge-right", as: "refines"},
-			{to: "rules.insert-to-right-sibling-done", as: "refines"},
+			{to: "rules.merge-right", from: "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)", as: "refines"},
+			{to: "rules.insert-to-right-sibling-done", from: "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)", as: "refines"},
 			{to: "relations.node-siblings"},
 		]
 		source: {section: "永続カーソル", lines: [361, 362, 363, 364, 373]}

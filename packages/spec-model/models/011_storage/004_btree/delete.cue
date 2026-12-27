@@ -232,7 +232,7 @@ rules: {
 		]
 		otherwise: "成功しない"
 		links: [
-			{to: "flows.delete", part: "steps.optimistic", as: "refines"},
+			{to: "flows.delete", part: "steps.leaf-only", as: "refines"},
 			{to: "terms.optimistic"},
 			{to: "relations.index-root", from: "cases.1"},
 			{to: "terms.underflow", from: "cases.2"},

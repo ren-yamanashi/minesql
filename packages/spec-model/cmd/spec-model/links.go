@@ -30,6 +30,57 @@ func checkLinks(root map[string]any) []string {
 	return problems
 }
 
+// checkRefinements は、細目の名指し (refines) をたどると自分に戻る項目を返す
+func checkRefinements(root map[string]any) []string {
+	refined := map[string][]string{}
+	for kind, value := range root {
+		entries, _ := value.(map[string]any)
+		for id, entry := range entries {
+			refined[joinItem(kind, id)] = refinedItems(entry)
+		}
+	}
+	var problems []string
+	for item := range refined {
+		if reaches(refined, item, item, map[string]bool{}) {
+			problems = append(problems, item+" refines itself, directly or through other items")
+		}
+	}
+	sort.Strings(problems)
+	return problems
+}
+
+// refinedItems は、項目が全体として細目になっている先の項目を返す。from のある名指しは、項目の一部だけが細目であることを表すので含めない
+func refinedItems(entry any) []string {
+	fields, _ := entry.(map[string]any)
+	links, _ := fields["links"].([]any)
+	var items []string
+	for _, l := range links {
+		link, _ := l.(map[string]any)
+		to, _ := link["to"].(string)
+		if _, partial := link["from"]; !partial && link["as"] == "refines" {
+			items = append(items, to)
+		}
+	}
+	return items
+}
+
+// reaches は、item から refined をたどって goal に着くかを返す
+func reaches(refined map[string][]string, item, goal string, seen map[string]bool) bool {
+	for _, next := range refined[item] {
+		if next == goal {
+			return true
+		}
+		if seen[next] {
+			continue
+		}
+		seen[next] = true
+		if reaches(refined, next, goal, seen) {
+			return true
+		}
+	}
+	return false
+}
+
 // collectLinks は、value の下にある名指しを集める
 func collectLinks(value any) []link {
 	switch v := value.(type) {

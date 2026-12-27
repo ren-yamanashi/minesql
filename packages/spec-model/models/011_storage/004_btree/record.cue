@@ -441,7 +441,7 @@ layouts: {
 			{name: "長さ", at: "残りの 14 ビット", size: 14, unit: "bit", meaning: "長さを置く"},
 		]
 		links: [
-			{to: "rules.length-entry", as: "refines"},
+			{to: "rules.length-entry", part: "rows.2 バイト", as: "refines"},
 			{to: "rules.length-size"},
 			{to: "terms.record-origin"},
 		]

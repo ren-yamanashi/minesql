@@ -196,7 +196,7 @@ rules: {
 			{to: "relations.index-root"},
 			{to: "elements.btree.record"},
 			{to: "terms.position-in-page"},
-			{to: "flows.estimate-rows", part: "steps.add-ends", as: "refines"},
+			{to: "flows.estimate-rows", part: "steps.add-ends", from: "cases.1", as: "refines"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
 		]
 		source: {section: "区間の行数の見積もり", lines: [544, 545, 546, 547, 548, 549]}
