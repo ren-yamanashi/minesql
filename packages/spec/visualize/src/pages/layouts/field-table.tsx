@@ -56,7 +56,10 @@ export function FieldTable({ level, pointed, onPoint }: Props) {
             <th>{cell.inside === undefined ? cell.name : <a href={cell.href}>{cell.name}</a>}</th>
             <td>{cell.where}</td>
             <td>{cell.size}</td>
-            <td>{cell.field && <Meaning field={cell.field} />}</td>
+            <td>
+              {cell.field && <Meaning field={cell.field} />}
+              {cell.value !== undefined && `値は ${cell.value}`}
+            </td>
           </tr>
         ))}
       </tbody>
