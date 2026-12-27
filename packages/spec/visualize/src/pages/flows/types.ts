@@ -92,7 +92,6 @@ export type Model = {
   relations: Record<string, { from: string; to: string; label?: string; links?: Link[] }>;
   responsibilities: Record<string, { name?: string; text: string; links?: Link[] }>;
   terms: Record<string, Named & { definition: string }>;
-  rationales: Record<string, { claim: string; links?: Link[] }>;
   layouts: Record<string, Named>;
   rules: Record<string, Rule>;
   flows: Record<string, Flow>;

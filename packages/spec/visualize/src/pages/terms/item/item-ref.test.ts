@@ -27,14 +27,13 @@ describe("parseTo", () => {
 });
 
 describe("itemRef", () => {
-  it.each<[ItemKind, string, string]>([
+  it.each<[ItemKind, string, string | undefined]>([
     ["flows", "insert", "#/flows?flow=insert"],
     ["rules", "merge-threshold", "#/rules?element=btree.node&rule=merge-threshold"],
     ["layouts", "page", "#/layouts?layout=page"],
     ["terms", "owner", "#/terms?term=owner"],
-    ["responsibilities", "scan", "#/overview?responsibility=scan"],
-    ["rationales", "two-modes", "#/rationales?rationale=two-modes"],
-  ])("links %s.%s to its page", (kind, id, expected) => {
+    ["responsibilities", "scan", undefined],
+  ])("links %s.%s to its page, if there is one", (kind, id, expected) => {
     // GIVEN
     const items = btreeItems;
 

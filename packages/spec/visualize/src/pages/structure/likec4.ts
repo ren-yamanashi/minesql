@@ -18,7 +18,6 @@ type AddElement = (id: string, props: { title: string }) => unknown;
 const colors: Record<BoxRole, "primary" | "sky" | "gray" | "slate"> = {
   module: "primary",
   element: "sky",
-  outside: "gray",
   attribute: "slate",
 };
 
@@ -85,7 +84,7 @@ function toModelData(diagram: Diagram) {
   const addAll = (helpers: Record<BoxRole, AddElement>, add: (...elements: unknown[]) => unknown): unknown =>
     add(...sorted.map((id) => helpers[roleOf(id)](id, { title: titleOf(id) })));
   const parsed = Builder.specification({
-    elements: { module: {}, element: {}, outside: {}, attribute: {} },
+    elements: { module: {}, element: {}, attribute: {} },
     relationships: {},
   })
     .model(addAll as never)

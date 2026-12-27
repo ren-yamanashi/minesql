@@ -21,7 +21,6 @@ const kinds: Record<string, { name: string }> = {
   rules: { name: "規則" },
   relations: { name: "関係" },
   responsibilities: { name: "責務" },
-  rationales: { name: "根拠" },
 };
 
 const orders: Record<string, string> = {

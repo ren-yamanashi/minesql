@@ -68,7 +68,7 @@ function RelationItem({ id, relation, model, elementId, onSelect }: Props & { id
 
 export function Panel({ model, elementId, onSelect, onClose }: Props & { onClose: () => void }) {
   const element = model.elements[elementId];
-  const role = element.boundary ? "outside" : element.parent === undefined ? "module" : "element";
+  const role = element.parent === undefined ? "module" : "element";
   const relations = Object.entries(model.relations).filter(
     ([, { from, to }]) => from === elementId || to === elementId,
   );

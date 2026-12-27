@@ -105,7 +105,7 @@ function References({ references }: { references: Reference[] }) {
               .filter((reference) => reference.kind === kind)
               .map(({ title, href, note }) => (
                 <span key={`${title} ${note}`}>
-                  <a href={href}>{title}</a>
+                  {href === undefined ? title : <a href={href}>{title}</a>}
                   {note !== undefined && <span className="rules-part">{note}</span>}
                 </span>
               ))}

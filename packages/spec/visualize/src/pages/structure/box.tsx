@@ -16,7 +16,6 @@ export const BoxContext = createContext<BoxContextValue>({ boxes: [], detail: "s
 
 export const roleLabels: Record<BoxRole, string> = {
   module: "このモジュール",
-  outside: "ほかのモジュール",
   element: "構成要素",
   attribute: "属性",
 };

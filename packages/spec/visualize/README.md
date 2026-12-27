@@ -4,17 +4,14 @@
 
 It reads the model of the B+Tree. Each page answers one question about the module, which the page shows below its title.
 
-| Page             | What it draws                                                                     |
-| ---------------- | --------------------------------------------------------------------------------- |
-| `overview`       | what the module is and is not responsible for                                     |
-| `operate`        | a tree the reader operates, and the steps each operation takes through it         |
-| `structure`      | the elements and the relations between them, drawn with LikeC4                    |
-| `flows`          | the steps and the branches of a behavior, drawn with React Flow and laid by elkjs |
-| `rules`          | the rules of an element, each drawn by its shape                                  |
-| `layouts`        | the fields of a byte layout in their order and length                             |
-| `terms`          | the terms and the items that use them                                             |
-| `rationales`     | why the module has its shape                                                      |
-| `tree-animation` | a trial that plays an insert as changes of a tree, from examples held in the page |
+| Page        | What it draws                                                                     |
+| ----------- | --------------------------------------------------------------------------------- |
+| `operate`   | a tree the reader operates, and the steps each operation takes through it         |
+| `structure` | the elements and the relations between them, drawn with LikeC4                    |
+| `flows`     | the steps and the branches of a behavior, drawn with React Flow and laid by elkjs |
+| `rules`     | the rules of an element, each drawn by its shape                                  |
+| `layouts`   | the fields of a byte layout in their order and length                             |
+| `terms`     | the terms and the items that use them                                             |
 
 ## Run
 

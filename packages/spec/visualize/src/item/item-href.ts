@@ -24,14 +24,12 @@ export function splitTarget(to: string): { kind: string; id: string } {
 const nameIn = (part: string | undefined, field: string): string | undefined =>
   part?.startsWith(`${field}.`) ? part.slice(field.length + 1) : undefined;
 
-// What a view of the structure page draws until the reader chooses another drawing ("whole"),
-// and the lines by the id of the relation, which only the drawing "part" keeps for every view
 const drawings = views.map((view) => {
-  const { boxes, unrelated } = toDiagram(structureModel, view, "whole");
+  const { boxes, lines } = toDiagram(structureModel, view);
   return {
     name: view.name,
-    elements: new Set([...boxes.map((box) => box.elementId), ...unrelated]),
-    relations: new Set(toDiagram(structureModel, view, "part").lines.map((line) => line.id)),
+    elements: new Set(boxes.map((box) => box.elementId)),
+    relations: new Set(lines.map((line) => line.id)),
   };
 });
 
@@ -101,10 +99,6 @@ export function itemHref(to: string, part?: string): string | undefined {
     }
     case "terms":
       return href("terms", { term: id });
-    case "responsibilities":
-      return href("overview", { responsibility: id });
-    case "rationales":
-      return href("rationales", { rationale: id });
     default:
       return undefined;
   }

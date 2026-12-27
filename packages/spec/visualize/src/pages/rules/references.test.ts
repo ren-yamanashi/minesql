@@ -23,13 +23,25 @@ describe("referenceTo", () => {
 
   it("links an element with no rules to the structure page", () => {
     // GIVEN
+    const to = "elements.btree.persistentCursor.savedPosition";
+
+    // WHEN
+    const reference = referenceTo(to);
+
+    // THEN
+    expect(reference?.href).toBe("#/structure?view=inside&element=btree.persistentCursor.savedPosition");
+  });
+
+  it("names an element outside the module without a link", () => {
+    // GIVEN
     const to = "elements.purge";
 
     // WHEN
     const reference = referenceTo(to);
 
     // THEN
-    expect(reference?.href).toBe("#/structure?view=around&element=purge");
+    expect(reference?.title).toBe("パージ");
+    expect(reference?.href).toBeUndefined();
   });
 
   it("returns undefined for an item the model does not have", () => {
@@ -164,17 +176,6 @@ describe("refKindName", () => {
 });
 
 describe("usersOf", () => {
-  it("names the rationales that use the rule", () => {
-    // GIVEN
-    const rule = ruleOf("root-page-fixed");
-
-    // WHEN
-    const users = usersOf(rule);
-
-    // THEN
-    expect(users.map((reference) => reference.href)).toContain("#/rationales?rationale=root-fixed");
-  });
-
   it("covers every link from one rule to another that is not a refinement", () => {
     // GIVEN
     const pairs = rules.flatMap((rule) => (rule.links ?? []).map((link) => ({ rule, link })));

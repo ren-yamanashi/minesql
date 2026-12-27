@@ -110,7 +110,7 @@ export function itemsUsedBy(model: Model, flowId: string, step?: string): Relate
   });
 }
 
-const namingKinds = ["elements", "relations", "responsibilities", "terms", "rationales", "layouts"] as const;
+const namingKinds = ["elements", "relations", "responsibilities", "terms", "layouts"] as const;
 
 /** The items other than rules and flows whose links name the step, or the whole flow when `step` is undefined. */
 export function itemsNaming(model: Model, flowId: string, step?: string): RelatedItem[] {

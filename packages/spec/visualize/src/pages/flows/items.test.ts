@@ -66,8 +66,9 @@ describe("ruleText", () => {
 });
 
 describe("itemOf", () => {
-  it("labels and links every item that a flow or a step names", () => {
+  it("labels every item that a flow or a step names, and links all but the responsibilities and what is outside", () => {
     // GIVEN
+    const outside = Object.values(model.elements).flatMap(({ name, boundary }) => (boundary ? [name] : []));
     const links = Object.values(model.flows).flatMap((flow) => [
       ...(flow.links ?? []),
       ...Object.values(flow.steps).flatMap((step) => step.links ?? []),
@@ -77,7 +78,9 @@ describe("itemOf", () => {
     const items = links.map((link) => itemOf(model, link));
 
     // THEN
-    expect(items.filter((item) => item.label === "" || item.href === undefined)).toEqual([]);
+    expect(items.filter((item) => item.label === "")).toEqual([]);
+    const unlinked = items.filter((item) => item.href === undefined && item.kind !== "担うこと");
+    expect(unlinked.filter((item) => !outside.includes(item.label))).toEqual([]);
   });
 });
 

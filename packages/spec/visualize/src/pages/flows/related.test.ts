@@ -46,14 +46,12 @@ const small: Model = {
   },
 };
 
-// Relations and rationales are named by ids of the real model, whose names and pages the labels and links come from
+// Relations are named by ids of the real model, whose names and pages the labels and links come from
 const linked: Model = {
   ...small,
   relations: {
     "btree-tablespace": { from: "n", to: "n", links: [{ to: "flows.f", part: "steps.a", as: "uses" }] },
-  },
-  rationales: {
-    "delete-mark-and-purge": { claim: "なぜ", links: [{ to: "flows.f", as: "uses" }] },
+    "node-records": { from: "n", to: "n", links: [{ to: "flows.f", as: "uses" }] },
   },
   rules: {
     ...small.rules,
@@ -166,8 +164,8 @@ describe("rulesAbout", () => {
 });
 
 describe("itemsNaming", () => {
-  it("lists the relation that names the step, and the rationale that names the whole flow", () => {
-    // GIVEN linked, whose relation names the step and whose rationale names the flow
+  it("lists the relation that names the step, and the one that names the whole flow", () => {
+    // GIVEN linked, whose first relation names the step and whose second one names the flow
 
     // WHEN
     const ofStep = itemsNaming(linked, "f", "a");
@@ -177,8 +175,8 @@ describe("itemsNaming", () => {
     expect(ofStep.map(({ kind, href }) => ({ kind, href }))).toEqual([
       { kind: "関係", href: itemHref("relations.btree-tablespace") },
     ]);
-    expect(ofFlow.map(({ kind, label, href }) => ({ kind, label, href }))).toEqual([
-      { kind: "理由", label: "なぜ", href: itemHref("rationales.delete-mark-and-purge") },
+    expect(ofFlow.map(({ kind, href }) => ({ kind, href }))).toEqual([
+      { kind: "関係", href: itemHref("relations.node-records") },
     ]);
   });
 });

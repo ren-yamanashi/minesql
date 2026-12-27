@@ -69,7 +69,6 @@ export type LayoutModel = {
   rules: Record<string, Item>;
   terms: Record<string, Item>;
   flows: Record<string, Item>;
-  rationales: Record<string, Item>;
   responsibilities: Record<string, Item>;
 };
 

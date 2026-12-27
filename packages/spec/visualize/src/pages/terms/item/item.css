@@ -1,23 +1,23 @@
-.overview-item-links {
+.terms-item-links {
   display: grid;
   gap: 6px;
   margin: 0;
   font-size: 13px;
 }
 
-.overview-item-group {
+.terms-item-group {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);
   gap: 8px;
 }
 
-.overview-item-group dt {
+.terms-item-group dt {
   padding-top: 2px;
   color: var(--text-muted);
   font-size: 12px;
 }
 
-.overview-item-group dd {
+.terms-item-group dd {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 6px;
@@ -25,28 +25,31 @@
   margin: 0;
 }
 
-.overview-item-group a {
+.terms-item-group dd > * {
   display: inline-flex;
   max-width: 100%;
   padding: 1px 8px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--surface);
   text-decoration: none;
 }
 
-.overview-item-group a:hover {
+.terms-item-group a {
+  background: var(--surface);
+}
+
+.terms-item-group a:hover {
   border-color: var(--accent);
   text-decoration: underline;
 }
 
-.overview-item-label {
+.terms-item-label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.overview-item-parts {
+.terms-item-parts {
   overflow: hidden;
   flex-shrink: 1;
   margin-left: 6px;
@@ -57,7 +60,7 @@
   white-space: nowrap;
 }
 
-.overview-item-counts {
+.terms-item-counts {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 2px 10px;

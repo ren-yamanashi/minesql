@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { hrefWith, useRoute } from "../../route/route";
-import { ItemCounts, ItemLinks } from "../overview/item/item-links";
-import { btreeItems } from "../overview/item/items";
+import { ItemCounts, ItemLinks } from "./item/item-links";
+import { btreeItems } from "./item/items";
 import { meta } from "./meta";
 import { termGroups, type TermEntry } from "./term-groups";
 import "./terms.css";

@@ -16,7 +16,6 @@ export const kindNames: Record<ItemKind, string> = {
   relations: "関係",
   terms: "語",
   responsibilities: "責務",
-  rationales: "根拠",
 };
 
 const kinds = Object.keys(kindNames) as ItemKind[];
@@ -44,8 +43,6 @@ function labelOf(items: Items, kind: ItemKind, id: string): string {
       return relationText(id);
     case "responsibilities":
       return items.responsibilities[id].name ?? items.responsibilities[id].text;
-    case "rationales":
-      return items.rationales[id].claim;
     default:
       return items[kind][id].name;
   }
