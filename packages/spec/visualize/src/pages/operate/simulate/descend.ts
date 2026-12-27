@@ -84,7 +84,7 @@ export function choiceOf(
   const chosen = findNode(trace.tree, id).records.find((one) => one.child === child)?.key ?? "min";
   const name = chosen === "min" ? "「最小」" : `${chosen} `;
   return {
-    note: `${lead}。${key} ${bound}キーのうち、いちばん大きいのは${chosen === "min" ? "" : " "}${name}なので、${name}が指す${pageText(findNode(trace.tree, child))} へ降りる${chosen === "min" ? " (「最小」はどのキーよりも小さいとする)" : ""}`,
+    note: `${lead}。${key} ${bound}キーのうち、一番大きいのは${chosen === "min" ? "" : " "}${name}なので、${name}が指す${pageText(findNode(trace.tree, child))} へ降りる${chosen === "min" ? " (「最小」はどのキーよりも小さいとする)" : ""}`,
     rule,
     focus: { nodes: [id], via: [child], records: { node: id, keys: [chosen] } },
   };

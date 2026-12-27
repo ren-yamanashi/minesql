@@ -60,7 +60,7 @@ export function locate(trace: Trace, key: number): Place {
   let note = `${key} 以下のキーが無いので、先頭のレコードの手前にある下端レコードにカーソルを置く。新しいレコードはその直後に入る`;
   if (found?.key === key) note = `同じキー ${key} のレコードがあるので、そこにカーソルを置く`;
   else if (found !== undefined)
-    note = `${key} 以下のキーのうち、いちばん大きい ${keyText(found.key)} にカーソルを置く。新しいレコードはその直後に入る`;
+    note = `${key} 以下のキーのうち、一番大きい ${keyText(found.key)} にカーソルを置く。新しいレコードはその直後に入る`;
   const focus: Focus = {
     nodes: [leaf.id],
     records: found === undefined ? undefined : { node: leaf.id, keys: [found.key] },
@@ -95,9 +95,9 @@ export function reach(trace: Trace, key: number, path?: LeafLatch["path"]): void
 
 function matchNote(key: number, record: TreeRecord): string {
   if (record.key !== key)
-    return `${key} 以上のキーのうち、いちばん小さいのは ${keyText(record.key)} で、${key} と等しくない`;
+    return `${key} 以上のキーのうち、一番小さいのは ${keyText(record.key)} で、${key} と等しくない`;
   return record.deleted === undefined
-    ? `${key} 以上のキーのうち、いちばん小さいのは ${key} で、等しい`
+    ? `${key} 以上のキーのうち、一番小さいのは ${key} で、等しい`
     : `${key} のレコードには、削除マークが付いている`;
 }
 

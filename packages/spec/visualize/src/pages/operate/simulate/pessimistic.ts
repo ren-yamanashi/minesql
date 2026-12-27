@@ -71,7 +71,7 @@ function place(trace: Trace, leaf: TreeNode, key: number): void {
   const where =
     found === undefined
       ? `${key} 以下のキーが無いので、下端レコードにカーソルを置く`
-      : `${key} 以下のキーのうち、いちばん大きい ${keyText(found.key)} にカーソルを置く`;
+      : `${key} 以下のキーのうち、一番大きい ${keyText(found.key)} にカーソルを置く`;
   trace.show({
     path: visits("search", "binary-search", "linear", "is-leaf:yes", "place", "keeps-structure:yes"),
     text: `${pageText(leaf)} の中で、${key} の位置を探す`,
