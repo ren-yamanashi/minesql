@@ -103,7 +103,9 @@ function fieldBytes(name: string): Bytes {
   return {
     title: name,
     cells: (field === undefined ? [] : partsOf(field)).map((cell) =>
-      cell.name === "レコードヘッダー" ? { ...cell, opens: header } : cell,
+      cell.name === "レコードヘッダー"
+        ? { ...cell, opens: header }
+        : { ...cell, text: cell.value === undefined ? undefined : `値は ${cell.value}` },
     ),
   };
 }

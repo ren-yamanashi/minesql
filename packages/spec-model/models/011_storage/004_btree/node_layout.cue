@@ -16,7 +16,7 @@ layouts: {
 				unit: "byte"
 				parts: [
 					{name: "レコードヘッダー", size: 5, unit: "byte"},
-					{name: "infimum と 0x00", size: 8, unit: "byte"},
+					{name: "固定の文字列", size: 8, unit: "byte", value: "infimum と 0x00"},
 				]
 			},
 			{
@@ -26,7 +26,7 @@ layouts: {
 				unit: "byte"
 				parts: [
 					{name: "レコードヘッダー", size: 5, unit: "byte"},
-					{name: "supremum", size: 8, unit: "byte"},
+					{name: "固定の文字列", size: 8, unit: "byte", value: "supremum"},
 				]
 			},
 			{name: "レコードの領域", at: 120, size: "可変", unit: "byte", until: "空き領域の先頭の手前", meaning: "確保した順にレコードを積む"},

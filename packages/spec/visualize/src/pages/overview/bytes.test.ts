@@ -50,6 +50,16 @@ describe("bytesOf", () => {
     expect(namesOf(record)[record.origin ?? 0]).toBe("主キーのカラム");
   });
 
+  it("tells the value of the fixed string in the records at both ends", () => {
+    // WHEN
+    const texts = ["下端レコード", "上端レコード"].map(
+      (name) => bytesOf({ kind: "field", name }, leaf).cells.find((cell) => cell.name === "固定の文字列")?.text,
+    );
+
+    // THEN
+    expect(texts).toEqual(["値は infimum と 0x00", "値は supremum"]);
+  });
+
   it("puts the key and the page number of the child after the origin of a node pointer", () => {
     // WHEN
     const pointer = bytesOf({ kind: "record", name: "0" }, root);
