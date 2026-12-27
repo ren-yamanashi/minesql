@@ -29,9 +29,9 @@ rules: {
 		values: ["カーソルが持つもの"]
 		rows: [
 			{key: ["楽観モード (リーフノードだけを変える操作)"], value: ["リーフノード上の位置だけ"]},
-			{key: ["悲観モード (B+Tree の構造を変える操作)"], value: ["リーフノード上の位置と、ルートノードからリーフノードまで降りた経路"]},
+			{key: ["悲観モード (ノードの分割やマージをする操作)"], value: ["リーフノード上の位置と、ルートノードからリーフノードまで降りた経路"]},
 		]
-		reasons: [{part: "rows.悲観モード (B+Tree の構造を変える操作)", kind: "use", text: "分割やマージで親ブランチノードへ戻るときに使う"}]
+		reasons: [{part: "rows.悲観モード (ノードの分割やマージをする操作)", kind: "use", text: "分割やマージで親ブランチノードへ戻るときに使う"}]
 		links: [
 			{to: "terms.optimistic"},
 			{to: "terms.pessimistic"},
@@ -52,10 +52,10 @@ rules: {
 		keys:   ["モード"]
 		values: ["カーソルを置くレコード", "当てはまるレコードがないときにカーソルを置くレコード"]
 		rows: [
-			{key: ["G"], value: ["キーより大きい最初のレコード", "supremum"]},
-			{key: ["GE"], value: ["キー以上の最初のレコード", "supremum"]},
-			{key: ["L"], value: ["キーより小さい最後のレコード", "infimum"]},
-			{key: ["LE"], value: ["キー以下の最後のレコード", "infimum"]},
+			{key: ["G"], value: ["キーより大きいレコードのうち、キーがいちばん小さいもの", "上端レコード"]},
+			{key: ["GE"], value: ["キー以上のレコードのうち、キーがいちばん小さいもの", "上端レコード"]},
+			{key: ["L"], value: ["キーより小さいレコードのうち、キーがいちばん大きいもの", "下端レコード"]},
+			{key: ["LE"], value: ["キー以下のレコードのうち、キーがいちばん大きいもの", "下端レコード"]},
 		]
 		quantities: [{subject: "検索のモードの数", value: 4, unit: "つ"}]
 		examples: [{
@@ -70,19 +70,19 @@ rules: {
 			part:   "rows.L"
 			given:  "リーフノードのキーが 10、20、30 のとき"
 			steps:  ["5 を L で探す"]
-			result: "infimum にカーソルを置く"
+			result: "下端レコードにカーソルを置く"
 		}, {
 			part:   "rows.G"
 			given:  "リーフノードのキーが 10、20、30 のとき"
 			steps:  ["35 を G で探す"]
-			result: "supremum にカーソルを置く"
+			result: "上端レコードにカーソルを置く"
 		}]
 		links: [
 			{to: "flows.search", as: "refines"},
 			{to: "rules.in-node-search"},
 			{to: "rules.key-compare"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
-			{to: "elements.btree.record", part: "kinds.infimum"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
 		source: {section: "カーソル", lines: [334, 338, 339, 340, 341, 342, 348, 349, 350, 351]}
@@ -91,7 +91,7 @@ rules: {
 		of:    "btree.cursor"
 		shape: "reaction"
 		on:    "挿入"
-		then:  ["LE で探す", "カーソルのレコードの直後に新しいレコードを入れる"]
+		then:  ["LE で探す", "カーソルのレコードの直後に新しいレコードを挿入する"]
 		links: [
 			{to: "flows.insert", as: "refines"},
 			{to: "rules.search-mode", part: "rows.LE"},
@@ -102,7 +102,7 @@ rules: {
 	"insert-link": {
 		of:    "btree.record"
 		shape: "reaction"
-		on:    "挿入で、カーソルのレコードの直後に新しいレコードを入れる"
+		on:    "挿入で、カーソルのレコードの直後に新しいレコードを挿入する"
 		then: [
 			"新しいレコードの次を、カーソルのレコードの次のレコードにする",
 			"カーソルのレコードの次を新しいレコードにする",
@@ -145,16 +145,16 @@ rules: {
 		keys:   ["カーソルの位置"]
 		values: ["レコード", "関係"]
 		rows: [
-			{key: ["infimum と supremum 以外のレコード"], value: ["そのレコード", "上"]},
-			{key: ["infimum"], value: ["次のレコード", "前"]},
-			{key: ["supremum"], value: ["前のレコード", "後"]},
+			{key: ["下端レコードと上端レコード以外のレコード"], value: ["そのレコード", "上"]},
+			{key: ["下端レコード"], value: ["次のレコード", "前"]},
+			{key: ["上端レコード"], value: ["前のレコード", "後"]},
 		]
 		links: [
 			{to: "rules.save-before-release", as: "refines"},
 			{to: "elements.btree.persistentCursor", part: "attributes.カーソル"},
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.レコードとの関係"},
-			{to: "elements.btree.record", part: "kinds.infimum"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 		]
 		source: {section: "永続カーソル", lines: [356, 357, 358, 359]}
 	}
@@ -185,13 +185,15 @@ rules: {
 			{key: ["ページを作り直す (再編成を含む)"], value: ["1 増える"]},
 			{key: ["ページを解放する"], value: ["1 増える"]},
 			{key: ["ページをバッファプールから外す"], value: ["1 増える"]},
-			{key: ["挿入"], value: ["増えない"]},
+			{key: ["右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)"], value: ["1 増える"]},
+			{key: ["挿入"], value: ["増えない"], notes: ["右の兄弟ノードの先頭への挿入を除く"]},
 		]
 		quantities: [
 			{part: "rows.レコードを消す", subject: "ページの変更回数", op: "+", value: 1},
 			{part: "rows.ページを作り直す (再編成を含む)", subject: "ページの変更回数", op: "+", value: 1},
 			{part: "rows.ページを解放する", subject: "ページの変更回数", op: "+", value: 1},
 			{part: "rows.ページをバッファプールから外す", subject: "ページの変更回数", op: "+", value: 1},
+			{part: "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)", subject: "ページの変更回数", op: "+", value: 1},
 		]
 		links: [
 			{to: "terms.page-modify-count", as: "refines"},
@@ -201,8 +203,25 @@ rules: {
 			{to: "elements.tablespace"},
 			{to: "flows.insert", as: "refines"},
 			{to: "elements.btree.record"},
+			{to: "rules.merge-right", as: "refines"},
+			{to: "rules.insert-to-right-sibling-done", as: "refines"},
+			{to: "relations.node-siblings"},
 		]
-		source: {section: "永続カーソル", lines: [361, 362, 363, 364]}
+		source: {section: "永続カーソル", lines: [361, 362, 363, 364, 373]}
+	}
+	"scan-backward-reads-moved": {
+		of:        "btree.persistentCursor"
+		shape:     "invariant"
+		on:        "前へ進む走査が位置を控えている間に、レコードが右の兄弟ノードへ移る"
+		statement: "走査は控えたキーで探し直し、移ったレコードを読み飛ばさない"
+		links: [
+			{to: "rules.page-modify-count", part: "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)"},
+			{to: "flows.scan-backward", as: "refines"},
+			{to: "flows.restore-position", part: "steps.search-again"},
+			{to: "relations.node-siblings"},
+			{to: "elements.btree.record"},
+		]
+		source: {section: "永続カーソル", lines: [374]}
 	}
 	"restore-search-mode": {
 		of:     "btree.persistentCursor"
@@ -232,7 +251,7 @@ rules: {
 		recipient: "呼び出し側"
 		links: [
 			{to: "flows.restore-position", as: "refines"},
-			{to: "rules.save-position", part: "rows.infimum と supremum 以外のレコード"},
+			{to: "rules.save-position", part: "rows.下端レコードと上端レコード以外のレコード"},
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーの写し"},
 			{to: "elements.btree.record"},
 		]

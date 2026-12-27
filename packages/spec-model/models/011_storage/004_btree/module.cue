@@ -58,8 +58,8 @@ elements: {
 		}
 		attributes: {
 			"同じレベルの前後のノードのページ番号": summary: "ファイルヘッダーに持つ (同じレベルのノードは双方向連結リスト)"
-			"infimum と supremum": summary: "最大下限レコードと最小上限レコード。先頭に置き、レコードのリストの両端にする"
-			"レコードのリスト": summary:           "次のレコードへのオフセットで infimum から supremum まで単方向に繋がる"
+			"下端レコードと上端レコード": summary:      "下端レコードはどのキーよりも小さく、上端レコードはどのキーよりも大きい。先頭に置き、レコードのリストの両端にする"
+			"レコードのリスト": summary:           "次のレコードへのオフセットで下端レコードから上端レコードまで単方向に繋がる"
 			"空き領域": {}
 		}
 		quantities: [
@@ -72,11 +72,11 @@ elements: {
 			{to: "layouts.page-header", part: "fields.レベル"},
 			{to: "layouts.page", part: "fields.ファイルヘッダー"},
 			{to: "relations.node-siblings"},
-			{to: "layouts.page", part: "fields.infimum"},
-			{to: "layouts.page", part: "fields.supremum"},
+			{to: "layouts.page", part: "fields.下端レコード"},
+			{to: "layouts.page", part: "fields.上端レコード"},
 			{to: "elements.btree.record"},
-			{to: "elements.btree.record", part: "kinds.infimum"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 			{to: "layouts.record-header", part: "fields.次のレコード"},
 			{to: "rules.next-offset"},
 			{to: "elements.btree.node.freeList"},
@@ -145,9 +145,9 @@ elements: {
 		summary: "ノードに置いた行またはノードポインタの物理形式"
 		kinds: {
 			"通常": {}
-			"ノードポインタ": summary:  "ブランチノードのレコード。境界キーと、子ノードのページ番号 (4 バイト)"
-			"infimum": summary:  "最大下限レコード"
-			"supremum": summary: "最小上限レコード"
+			"ノードポインタ": summary: "ブランチノードのレコード。境界キーと、子ノードのページ番号 (4 バイト)"
+			"下端レコード": summary:  "どのキーよりも小さい"
+			"上端レコード": summary:  "どのキーよりも大きい"
 		}
 		attributes: {
 			"レコードヘッダー": {
@@ -182,8 +182,8 @@ elements: {
 		lifetime: "1 つの操作の間"
 		attributes: {
 			"ノードの経路": {
-				summary: "B+Tree の構造を変える操作で持つ、ルートノードから降りてきたノードの経路"
-				when:    "B+Tree の構造を変える操作"
+				summary: "ノードの分割やマージをする操作で持つ、ルートノードから降りてきたノードの経路"
+				when:    "ノードの分割やマージをする操作"
 			}
 		}
 		links: [
@@ -269,7 +269,7 @@ elements: {
 			{to: "flows.estimate-rows"},
 			{to: "elements.btree.index"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [525]}
+		source: {section: "区間の行数の見積もり", lines: [528]}
 	}
 	"tablespace": {
 		name:     "テーブルスペースとページ"
@@ -304,12 +304,12 @@ relations: {
 		from:  "btree.record"
 		to:    "btree.record"
 		label: "次のレコードを指す"
-		count: "1 (supremum は 0)"
+		count: "1 (上端レコードは 0)"
 		links: [
 			{to: "elements.btree.node", part: "attributes.レコードのリスト"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 			{to: "layouts.record-header", part: "fields.次のレコード"},
-			{to: "rules.infimum-supremum-header", part: "rows.supremum"},
+			{to: "rules.infimum-supremum-header", part: "rows.上端レコード"},
 			{to: "rules.origin-is-pointed"},
 			{to: "rules.next-offset"},
 		]
@@ -441,8 +441,8 @@ relations: {
 		source: [
 			{section: "B+Tree", lines: [5]},
 			{section: "担うこと", lines: [11, 12]},
-			{section: "挿入と分割", lines: [406, 433]},
-			{section: "削除マークと物理削除", lines: [486]},
+			{section: "挿入と分割", lines: [409, 436]},
+			{section: "削除マークと物理削除", lines: [489]},
 		]
 	}
 	"btree-buffer": {
@@ -478,7 +478,7 @@ relations: {
 	"btree-mini-transaction": {
 		from:  "btree"
 		to:    "miniTransaction"
-		label: "前へ進む走査で infimum に達したときと、悲観モードの更新で、位置を保存してコミットする"
+		label: "前へ進む走査で下端レコードに達したときと、悲観モードの更新で、位置を保存してコミットする"
 		links: [
 			{to: "flows.scan-backward", part: "steps.reach-infimum"},
 			{to: "flows.scan-backward", part: "steps.save"},
@@ -487,8 +487,8 @@ relations: {
 			{to: "flows.update", part: "steps.commit"},
 		]
 		source: [
-			{section: "検索", lines: [391, 392]},
-			{section: "更新", lines: [457]},
+			{section: "検索", lines: [394, 395]},
+			{section: "更新", lines: [460]},
 		]
 	}
 	"open-table-cursor": {from: "openTable", to: "btree.cursor", label: "行の読み書きに使う", source: {section: "構成要素", lines: [83]}}
@@ -548,23 +548,23 @@ relations: {
 		to:     "btree.index"
 		label:  "区間の行数の見積もりを要求する"
 		links:  [{to: "flows.estimate-rows"}]
-		source: {section: "区間の行数の見積もり", lines: [525]}
+		source: {section: "区間の行数の見積もり", lines: [528]}
 	}
 }
 
 references: {
 	"refman-index-types": {
-		source: {section: "参考資料", lines: [606]}
+		source: {section: "参考資料", lines: [609]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.1 クラスタインデックスとセカンダリインデックス"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-index-types.html"
 	}
 	"refman-physical-structure": {
-		source: {section: "参考資料", lines: [607]}
+		source: {section: "参考資料", lines: [610]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.2 InnoDB インデックスの物理構造"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-physical-structure.html"
 	}
 	"refman-row-format": {
-		source: {section: "参考資料", lines: [608]}
+		source: {section: "参考資料", lines: [611]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.10 InnoDB の行フォーマット"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-row-format.html"
 	}
@@ -572,7 +572,7 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [92, 98, 104, 223, 230, 297, 305, 316, 330, 355]
+		lines:  [92, 98, 104, 223, 230, 297, 305, 316, 330, 355, 372]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別はモデルに持たない"
 	}
 	"mysql-only": {
@@ -580,7 +580,7 @@ excluded: {
 		reason: "MineSQL が従わない MySQL の仕様 (NULL ビットマップの長さ、行 ID、ページ外格納)。MineSQL の仕様は rules の no-null-bitmap、no-row-id、no-off-page が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [99, 100, 224, 225, 226, 298, 299, 300, 301, 317, 318, 422, 601, 602]
+		lines:  [99, 100, 224, 225, 226, 298, 299, 300, 301, 317, 318, 373, 374, 425, 604, 605]
 		part:   "行の括弧にある、MySQL との違いと MySQL と同じことの注記"
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
 	}

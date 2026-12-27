@@ -53,7 +53,7 @@ describe("refinedBy", () => {
     const notes = refinedBy(rule).map((reference) => reference.note);
 
     // THEN
-    expect(notes).toEqual(["この規則の「例外 1」", "この規則の「例外 1」"]);
+    expect(notes).toEqual(["この規則の「例外 1」", "この規則の「例外 1」", "この規則の「例外 2」"]);
   });
 });
 

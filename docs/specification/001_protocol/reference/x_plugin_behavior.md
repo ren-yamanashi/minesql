@@ -268,7 +268,7 @@ capabilities {
 - 実行ステータスの Notice は `ROWS_AFFECTED`、0 より大きいときの `GENERATED_INSERT_ID`、メッセージがあるときの `PRODUCED_MESSAGE` の順
   - [custom_command_delegates.cc の Stmt_command_delegate::try_send_notices](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/src/custom_command_delegates.cc#L113)
   - 値の型 (`V_UINT`、`V_STRING`) とスコープ `LOCAL`: [encoding_xmessages.h の encode_notice_generated_insert_id](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/encoders/encoding_xmessages.h#L239)、[encode_notice_text_message](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/plugin/x/protocol/encoders/encoding_xmessages.h#L264)
-- Last Insert ID は、最初に採番した値、なければ最後に入れた行の `AUTO_INCREMENT` のカラムの値
+- Last Insert ID は、最初に採番した値、なければ最後に挿入した行の `AUTO_INCREMENT` のカラムの値
   - [sql_insert.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_insert.cc#L749)
 - 2 つ以上の値の並びの `INSERT` のメッセージ: [sql_insert.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_insert.cc#L789)、[ER_INSERT_INFO](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L2233)
 - `UPDATE` のメッセージ: [sql_update.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_update.cc#L1164)、[ER_UPDATE_INFO](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/share/messages_to_clients.txt#L3136)

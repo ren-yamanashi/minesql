@@ -73,10 +73,10 @@ rules: {
 		shape:     "invariant"
 		statement: "次のレコードへのオフセットは、ページ内の位置ではなく、自分の起点からの相対値で持つ"
 		exceptions: [{
-			when:      "supremum"
+			when:      "上端レコード"
 			statement: "値は 0 で、リストの終わりを表す"
 		}]
-		quantities: [{part: "exceptions.1", subject: "supremum の次のレコードへのオフセット", value: 0}]
+		quantities: [{part: "exceptions.1", subject: "上端レコードの次のレコードへのオフセット", value: 0}]
 		examples: [{
 			title: "空のリーフノードへの 2 行の挿入"
 			given: "(id INT 主キー、name VARCHAR(10) NOT NULL) の空のリーフノードに、2 行を主キーの順に挿入したとき"
@@ -85,22 +85,22 @@ rules: {
 				{subject: "データ (id、トランザクション ID、ロールバックポインタ、name)", expression: "4 + 6 + 7 + 2", equals: "19 バイト"},
 				"次は 145 から積む",
 				"行 (2, 'c') は 145 から積み、起点は 151 になる",
-				{subject: "infimum の次のレコードへの値", expression: "126 − 99", equals: 27},
+				{subject: "下端レコードの次のレコードへの値", expression: "126 − 99", equals: 27},
 				{subject: "1 行目の次のレコードへの値", expression: "151 − 126", equals: 25},
 				{subject: "2 行目の次のレコードへの値", expression: "(112 − 151) mod 65536", equals: "65497 (0xFFD9)"},
 			]
 			result: [
-				"次のレコードへの値は、infimum が 27",
+				"次のレコードへの値は、下端レコードが 27",
 				"1 行目が 25",
 				"2 行目は 65497 (0xFFD9)",
 			]
-			reasons: [{part: "result.3", kind: "because", text: "2 行目は supremum へ戻る"}]
+			reasons: [{part: "result.3", kind: "because", text: "2 行目は上端レコードへ戻る"}]
 		}]
 		links: [
 			{to: "layouts.record-header", part: "fields.次のレコード", as: "refines"},
 			{to: "terms.record-origin"},
-			{to: "elements.btree.record", part: "kinds.infimum"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 			{to: "elements.btree.node", part: "attributes.レコードのリスト"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "layouts.before-origin", part: "fields.長さの配列"},
@@ -108,8 +108,8 @@ rules: {
 			{to: "layouts.clustered-record"},
 			{to: "rules.next-offset-write"},
 			{to: "layouts.page", part: "fields.レコードの領域"},
-			{to: "layouts.page", part: "fields.infimum"},
-			{to: "layouts.page", part: "fields.supremum"},
+			{to: "layouts.page", part: "fields.下端レコード"},
+			{to: "layouts.page", part: "fields.上端レコード"},
 		]
 		source: {section: "レコード", lines: [257, 260, 274, 275, 276, 277, 278, 279]}
 	}
@@ -468,7 +468,7 @@ layouts: {
 				}
 			},
 			{name: "所有数", at: {offset: -5, bits: "下位 4"}, size: 4, unit: "bit", when: "スロットの所有者"},
-			{name: "通し番号", at: {offsets: [-4, -3], bits: "上位 13"}, size: 13, unit: "bit", meaning: "ページ内の通し番号", values: {"0": "infimum", "1": "supremum"}},
+			{name: "通し番号", at: {offsets: [-4, -3], bits: "上位 13"}, size: 13, unit: "bit", meaning: "ページ内の通し番号", values: {"0": "下端レコード", "1": "上端レコード"}},
 			{
 				name:    "種類"
 				at:      {offset: -3, bits: "下位 3"}
@@ -478,8 +478,8 @@ layouts: {
 				values: {
 					"0": "通常"
 					"1": "ノードポインタ"
-					"2": "infimum"
-					"3": "supremum"
+					"2": "下端レコード"
+					"3": "上端レコード"
 				}
 			},
 			{name: "次のレコード", at: {offset: -2}, size: 2, unit: "byte", meaning: "次のレコードの起点までの相対値"},
@@ -495,8 +495,8 @@ layouts: {
 			{to: "rules.heap-number"},
 			{to: "elements.btree.record", part: "kinds.通常"},
 			{to: "elements.btree.record", part: "kinds.ノードポインタ"},
-			{to: "elements.btree.record", part: "kinds.infimum"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 			{to: "rules.next-offset"},
 		]
 		source: {section: "レコード", lines: [231, 232, 244, 248, 249, 250, 251, 252, 253, 254, 255]}

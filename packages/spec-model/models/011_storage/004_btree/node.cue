@@ -16,20 +16,21 @@ rules: {
 		bounds:    {min: 4, max: 8, unit: "個"}
 		exceptions: [{
 			when:      "先頭のスロット"
-			statement: "infimum 1 つだけを所有し、分けることも均すこともない"
+			statement: "下端レコード 1 つだけを所有し、分けることも均すこともない"
 			bounds:    {min: 1, max: 1, unit: "つ"}
 		}, {
 			when:      "末尾のスロット"
-			statement: "supremum を所有者とし、1〜8 個を所有する (4 個を下回ってよい)"
+			statement: "上端レコードを所有者とし、1〜8 個を所有する (4 個を下回っても均さない)"
 			bounds:    {min: 1, max: 8, unit: "個"}
 		}]
 		links: [
 			{to: "elements.btree.record"},
-			{to: "elements.btree.record", part: "kinds.infimum"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 			{to: "terms.owner"},
 			{to: "rules.slot-split", from: "exceptions.1", as: "refines"},
 			{to: "rules.slot-balance", from: "exceptions.1", as: "refines"},
+			{to: "rules.slot-balance", from: "exceptions.2", as: "refines"},
 		]
 		source: {section: "ノード", lines: [106, 112, 113]}
 	}
@@ -67,19 +68,18 @@ rules: {
 		hitPolicy: "unique"
 		conditions: [
 			"上隣のスロットが 5 個以上",
-			"上隣のスロットが 4 個",
+			"上隣のスロットが 4 個以下",
 		]
 		rows: [
 			{when: ["yes", "no"], then: "上隣のスロットの先頭のレコードを下のスロットへ移す"},
-			{when: ["no", "yes"], then: "2 つのスロットを 1 つにまとめて 7 個にする"},
+			{when: ["no", "yes"], then: "2 つのスロットを 1 つにまとめる"},
 		]
 		quantities: [
 			{part: "on", subject: "スロットの所有数", op: "<", value: 4, unit: "個"},
 			{part: "conditions.1", subject: "上隣のスロットの所有数", op: ">=", value: 5, unit: "個"},
-			{part: "conditions.2", subject: "上隣のスロットの所有数", value: 4, unit: "個"},
+			{part: "conditions.2", subject: "上隣のスロットの所有数", op: "<=", value: 4, unit: "個"},
 			{part: "rows.2", subject: "まとめるスロットの数", value: 2, unit: "つ"},
 			{part: "rows.2", subject: "まとめた後のスロットの数", value: 1, unit: "つ"},
-			{part: "rows.2", subject: "まとめたスロットの所有数", value: 7, unit: "個"},
 		]
 		links: [
 			{to: "rules.slot-owned-count", as: "refines"},
@@ -490,15 +490,15 @@ rules: {
 		keys:   ["レコード"]
 		values: ["ページ内の通し番号"]
 		rows: [
-			{key: ["infimum"], value: ["0"]},
-			{key: ["supremum"], value: ["1"]},
+			{key: ["下端レコード"], value: ["0"]},
+			{key: ["上端レコード"], value: ["1"]},
 			{key: ["以後のレコード"], value: ["確保した順に 2 から振る"]},
 		]
 		quantities: [{part: "rows.以後のレコード", subject: "以後のレコードに振る最初の通し番号", value: 2}]
 		links: [
 			{to: "layouts.record-header", part: "fields.通し番号", as: "refines"},
-			{to: "elements.btree.record", part: "kinds.infimum"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 		]
 		source: {section: "構成要素", lines: [51]}
 	}
@@ -538,17 +538,17 @@ rules: {
 	"infimum-supremum-header": {
 		of:     "btree.record"
 		shape:  "lookup"
-		name:   "infimum と supremum を作る値"
+		name:   "下端レコードと上端レコードを作る値"
 		keys:   ["レコード"]
 		values: ["ヘッダー", "所有数", "通し番号", "種類", "次"]
 		rows: [
-			{key: ["infimum"], value: ["01 00 02 00 0D", "1", "0", "2", "13 先の supremum"]},
-			{key: ["supremum"], value: ["01 00 0B 00 00", "1", "1", "3", "なし"]},
+			{key: ["下端レコード"], value: ["01 00 02 00 0D", "1", "0", "2", "13 先の上端レコード"]},
+			{key: ["上端レコード"], value: ["01 00 0B 00 00", "1", "1", "3", "なし"]},
 		]
-		quantities: [{part: "rows.infimum", subject: "次", value: 13, unit: "先"}]
+		quantities: [{part: "rows.下端レコード", subject: "次", value: 13, unit: "先"}]
 		links: [
-			{to: "elements.btree.record", part: "kinds.infimum"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 			{to: "layouts.record-header", part: "fields.所有数"},
 			{to: "layouts.record-header", part: "fields.通し番号"},
 			{to: "layouts.record-header", part: "fields.種類"},
@@ -567,12 +567,12 @@ rules: {
 	"slot-ends": {
 		of:         "btree.node.pageDirectory.slot"
 		shape:      "invariant"
-		statement:  "0 番目のスロットが infimum を、最後のスロットが supremum を指す"
-		quantities: [{subject: "infimum を指すスロットの番号", value: 0}]
+		statement:  "0 番目のスロットが下端レコードを、最後のスロットが上端レコードを指す"
+		quantities: [{subject: "下端レコードを指すスロットの番号", value: 0}]
 		links: [
 			{to: "rules.slot-offset", as: "refines"},
-			{to: "elements.btree.record", part: "kinds.infimum"},
-			{to: "elements.btree.record", part: "kinds.supremum"},
+			{to: "elements.btree.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.record", part: "kinds.上端レコード"},
 		]
 		source: {section: "ノード", lines: [194]}
 	}
@@ -582,9 +582,9 @@ rules: {
 		name:       "空のノードの空き容量"
 		expression: "ページサイズ − 120 − 8 − 4"
 		terms: [
-			{term: "120", meaning: "ファイルヘッダー、ページヘッダー、infimum、supremum の合計"},
+			{term: "120", meaning: "ファイルヘッダー、ページヘッダー、下端レコード、上端レコードの合計"},
 			{term: "8", meaning: "トレーラー"},
-			{term: "4", meaning: "infimum と supremum のスロット 2 つ"},
+			{term: "4", meaning: "下端レコードと上端レコードのスロット 2 つ"},
 		]
 		examples: [{
 			given: "16 KB のページ"
@@ -597,8 +597,8 @@ rules: {
 		links: [
 			{to: "layouts.page", part: "fields.ファイルヘッダー"},
 			{to: "layouts.page", part: "fields.ページヘッダー"},
-			{to: "layouts.page", part: "fields.infimum"},
-			{to: "layouts.page", part: "fields.supremum"},
+			{to: "layouts.page", part: "fields.下端レコード"},
+			{to: "layouts.page", part: "fields.上端レコード"},
 			{to: "layouts.page", part: "fields.トレーラー"},
 			{to: "elements.btree.node.pageDirectory.slot"},
 			{to: "rules.record-max"},
@@ -656,7 +656,7 @@ rules: {
 		]
 		source: [
 			{section: "ノード", lines: [204]},
-			{section: "削除マークと物理削除", lines: [504]},
+			{section: "削除マークと物理削除", lines: [507]},
 		]
 	}
 	"directory-reserve": {
