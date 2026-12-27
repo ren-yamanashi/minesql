@@ -2,7 +2,7 @@ import { findNode, type TreeNode } from "../tree";
 import { pageText } from "./descend";
 import { addRecord, reorganize, setLastInsert } from "./edit";
 import { descendPessimistic } from "./pessimistic";
-import { locate, routeTo } from "./search";
+import { locate } from "./search";
 import { fitsAsIs, fitsHole, roomIn, unusedIn } from "./space";
 import { splitAndInsert, takesSplit } from "./split";
 import { type Focus, type Trace, visits } from "./trace";
@@ -46,7 +46,7 @@ export function insert(trace: Trace, key: number, { value = 1, size = 1 }: NewRe
     note: `${pageText(node)} の空きは、ノードを再編成 (レコードを詰め直すこと) しても ${roomIn(node)} マスなので、${size} マスのレコードが入らない。悲観モードに切り替えて分割する`,
     focus,
   });
-  descendPessimistic(trace, routeTo(trace.tree, key), "insert", takesSplit);
+  descendPessimistic(trace, key, "insert", takesSplit);
   trace.show({ path: visits("insert", "reserve-extent"), focus });
   splitAndInsert(trace, leaf, record);
   return true;

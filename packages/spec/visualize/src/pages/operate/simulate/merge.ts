@@ -74,6 +74,21 @@ function makeRoom(trace: Trace, sibling: TreeNode, node: TreeNode, side: string)
   });
 }
 
+/** Tells that the merge below went no further than the branch node that lost a pointer. */
+export function endWithoutMerge(trace: Trace, id: string): void {
+  const node = findNode(trace.tree, id);
+  trace.show({
+    level: node.level,
+    path: visits("delete", "should-merge:no", "end"),
+    text: `親ブランチノードの${pageText(node)} はマージしない`,
+    note:
+      id === trace.tree.root
+        ? `${pageText(node)} はルートノードなので、マージする相手が無い。マージはここで終わる`
+        : `${pageText(node)} のレコードは ${usedIn(node)} マスで、ノードの半分の ${CAPACITY / 2} マスを下回っていない。マージはここで終わる`,
+    focus: { nodes: [id] },
+  });
+}
+
 /** `before` is the steps the delete passed since the last frame. */
 export function mergeIfNeeded(trace: Trace, id: string, before: string[] = []): void {
   if (!shouldMerge(trace.tree, id)) return;

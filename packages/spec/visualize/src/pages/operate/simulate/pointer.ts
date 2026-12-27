@@ -1,6 +1,6 @@
 import { findNode, type Key } from "../tree";
 import { change, changeRecord, neighbours, parentOf, removeNode, removeRecord } from "./edit";
-import { mergeIfNeeded } from "./merge";
+import { endWithoutMerge, mergeIfNeeded, shouldMerge } from "./merge";
 import { keyText } from "./search";
 import { insertPointer } from "./split";
 import type { FrameInput, Trace } from "./trace";
@@ -9,12 +9,13 @@ import type { FrameInput, Trace } from "./trace";
 export function replaceSeparator(trace: Trace, id: string, key: Key): void {
   const level = findNode(trace.tree, id).level + 1;
   const father = parentOf(trace.tree, id);
-  removePointer(trace, father.node, father.key, {
+  const frame = {
     level,
     text: "親ブランチノードから、このノードを指す境界キーを消す",
     note: `境界キー ${keyText(father.key)} を消す`,
     focus: { nodes: [father.node, id] },
-  });
+  };
+  removePointer(trace, father.node, father.key, frame, true);
   insertPointer(
     trace,
     level,
@@ -23,8 +24,9 @@ export function replaceSeparator(trace: Trace, id: string, key: Key): void {
   );
 }
 
-/** Takes a pointer out of a branch node and settles what follows from it. The frame shows the tree without it. */
-export function removePointer(trace: Trace, id: string, key: Key, frame: FrameInput): void {
+/** Takes a pointer out of a branch node and settles what follows from it. The frame shows the tree without it.
+ * `comesBack` is set where the pointer goes in again with another key, so that no merge ends here. */
+export function removePointer(trace: Trace, id: string, key: Key, frame: FrameInput, comesBack = false): void {
   const { records, level } = findNode(trace.tree, id);
   const isFirst = records[0].key === key;
   const { left } = neighbours(trace.tree, id);
@@ -40,7 +42,8 @@ export function removePointer(trace: Trace, id: string, key: Key, frame: FrameIn
   if (isFirst && left === undefined) trace.tree = changeRecord(trace.tree, id, first.key, { key: "min" });
   trace.show(frame);
   if (isFirst && left !== undefined) replaceSeparator(trace, id, first.key);
-  mergeIfNeeded(trace, id);
+  if (shouldMerge(trace.tree, id)) mergeIfNeeded(trace, id);
+  else if (!comesBack) endWithoutMerge(trace, id);
 }
 
 /** Takes an empty node out of its level and out of its parent. */

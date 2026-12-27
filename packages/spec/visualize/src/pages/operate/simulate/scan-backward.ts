@@ -171,29 +171,50 @@ function start(trace: Trace, from: number): string {
   return node.id;
 }
 
+/** Reads the records from the last one on. The first one gets a frame of its own, to show the way to the next. */
+function readLeaf(trace: Trace, node: TreeNode, read: TreeRecord[], isEnd: boolean): void {
+  const returned = (records: TreeRecord[]): number[] =>
+    records.flatMap(({ key, deleted }) => (deleted === undefined && key !== "min" ? [key] : []));
+  const before = trace.output ?? [];
+  const [first, second] = read;
+  const isParted = second !== undefined;
+  if (isParted) {
+    trace.output = [...before, ...returned([first])];
+    trace.show({
+      path: visits("scan-backward", "reach-infimum:no"),
+      text: "カーソルを前のレコードへ戻す",
+      note: `${pageText(node)} の ${first.key} を読む${first.deleted === undefined ? "" : " (削除マークが付いているので返さない)"}。戻した先は ${second.key} のレコードで、下端レコードではないので、続けて読む`,
+      focus: { nodes: [node.id], records: { node: node.id, keys: [second.key] } },
+    });
+  }
+  const rest = isParted ? read.slice(1) : read;
+  const skipped = rest.filter(({ deleted }) => deleted !== undefined).map(({ key }) => key);
+  const count =
+    rest.length === 0
+      ? "には、読むレコードが無い"
+      : `の${isParted ? "残りの" : ""} ${rest.length} 件を、大きい方から読む`;
+  const marked = skipped.length === 0 ? "" : `。削除マークの付いた ${skipped.join("、")} は返さない`;
+  trace.output = [...before, ...returned(read)];
+  trace.show({
+    path: isEnd ? [] : visits("scan-backward", "reach-infimum:yes"),
+    text: "カーソルを前のレコードへ順に戻し、下端レコードに達する",
+    note: `${pageText(node)} ${count}${marked}${isEnd ? "。左の兄弟ノードが無いので、走査はここで終わる" : ""}`,
+    focus: { nodes: [node.id], records: { node: node.id, keys: rest.map(({ key }) => key) } },
+  });
+}
+
 /** Returns the keys of the records from the key on down, without the ones with a delete mark. */
 export function scanBackward(trace: Trace, from: number, interrupt?: Interrupt): readonly number[] {
-  let output: readonly number[] = [];
-  trace.output = output;
+  trace.output = [];
   let waiting = interrupt;
   let before = Number.POSITIVE_INFINITY;
   let leaf: string | undefined = start(trace, from);
   while (leaf !== undefined) {
     const node = findNode(trace.tree, leaf);
     const read = node.records.filter(({ key }) => rank(key) <= from && rank(key) < before).reverse();
-    const skipped = read.filter(({ deleted }) => deleted !== undefined).map(({ key }) => key);
-    output = [...output, ...read.flatMap(({ key, deleted }) => (deleted === undefined && key !== "min" ? [key] : []))];
-    trace.output = output;
     const isEnd = neighbours(trace.tree, leaf).left === undefined;
-    const count = read.length === 0 ? "には、読むレコードが無い" : `の ${read.length} 件を、大きい方から読む`;
-    const marked = skipped.length === 0 ? "" : `。削除マークの付いた ${skipped.join("、")} は返さない`;
-    trace.show({
-      path: isEnd ? [] : visits("scan-backward", "reach-infimum:yes"),
-      text: "カーソルを前のレコードへ順に戻し、下端レコードに達する",
-      note: `${pageText(node)} ${count}${marked}${isEnd ? "。左の兄弟ノードが無いので、走査はここで終わる" : ""}`,
-      focus: { nodes: [leaf], records: { node: leaf, keys: read.map(({ key }) => key) } },
-    });
-    if (isEnd) return output;
+    readLeaf(trace, node, read, isEnd);
+    if (isEnd) return trace.output;
 
     const saved = save(trace, node);
     before = saved.before;
@@ -208,5 +229,5 @@ export function scanBackward(trace: Trace, from: number, interrupt?: Interrupt):
     }
     leaf = restore(trace, saved);
   }
-  return output;
+  return trace.output;
 }

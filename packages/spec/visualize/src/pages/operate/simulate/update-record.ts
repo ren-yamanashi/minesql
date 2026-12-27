@@ -3,7 +3,6 @@ import { pageText } from "./descend";
 import { addRecord, changeRecord, removeRecord, reorganize, setLastInsert } from "./edit";
 import { isUnderflow, mergeIfNeeded, shouldMerge } from "./merge";
 import { descendPessimistic } from "./pessimistic";
-import { routeTo } from "./search";
 import { CAPACITY, fitsAsIs, fitsHole, roomIn, usedIn } from "./space";
 import { splitAndInsert, takesSplit } from "./split";
 import { type Trace, visits } from "./trace";
@@ -109,7 +108,7 @@ function replacePessimistic(trace: Trace, leaf: string, record: NewRecord): void
   });
   descendPessimistic(
     trace,
-    routeTo(trace.tree, key),
+    key,
     "update",
     (branch) => takesSplit(branch) && branch.records.length > 1 && !isUnderflow(usedIn(branch) - 1),
   );
