@@ -35,7 +35,6 @@
   width: 100%;
 }
 
-.overview-figure.is-tree,
 .overview-figure.is-node {
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -87,7 +86,7 @@
 a:focus-visible > .overview-link {
   fill: color-mix(in srgb, var(--accent) 10%, transparent);
   stroke: var(--accent);
-  stroke-width: 2.5;
+  stroke-width: calc(2.5px / var(--map-scale));
 }
 
 .overview-figure marker path {
@@ -200,4 +199,9 @@ a:focus-visible > .overview-link {
   margin: 8px 0 12px;
   color: var(--text-muted);
   font-size: 12.5px;
+}
+
+.overview-heading {
+  margin: 16px 0 6px;
+  font-size: 14px;
 }

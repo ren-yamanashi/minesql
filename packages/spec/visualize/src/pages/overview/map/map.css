@@ -1,0 +1,135 @@
+.overview-map {
+  position: relative;
+}
+
+.overview-map-window {
+  position: relative;
+  height: calc(100vh - 124px);
+  min-height: 420px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  /* Unlike hidden, clip keeps the focus on a link outside the window from scrolling the picture */
+  overflow: clip;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.overview-map-window:active {
+  cursor: grabbing;
+}
+
+.overview-map-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.overview-map-world .operate-tree {
+  max-height: none;
+}
+
+.overview-map-node {
+  position: absolute;
+  background: var(--surface);
+}
+
+/* Until the inside can be read, a click on it goes to the node below */
+.overview-map-node:not(.is-open),
+.overview-map-node:not(.is-open) * {
+  pointer-events: none;
+}
+
+.overview-inside {
+  box-sizing: border-box;
+  padding-top: 10px;
+  transform-origin: 0 0;
+}
+
+.overview-inside h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.overview-map-side {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  width: 226px;
+  pointer-events: none;
+}
+
+.overview-map-side > * {
+  pointer-events: auto;
+}
+
+.overview-map-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.overview-map-buttons > * {
+  box-sizing: border-box;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--outside);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 32px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.overview-map-buttons > a {
+  order: -1;
+  padding: 0 12px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.overview-minimap {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--outside);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.overview-minimap path {
+  fill: none;
+  stroke: var(--outside);
+  stroke-width: 5;
+}
+
+.overview-minimap-area {
+  fill: transparent;
+}
+
+.overview-minimap-node {
+  fill: #dfebfa;
+  stroke: var(--outside);
+  stroke-width: 5;
+}
+
+.overview-minimap a:is(:hover, :focus-visible) .overview-minimap-node {
+  fill: var(--accent);
+}
+
+.overview-minimap-seen {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+  stroke-width: 12;
+  pointer-events: none;
+}

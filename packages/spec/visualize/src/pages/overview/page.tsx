@@ -1,28 +1,34 @@
 import { useRoute } from "../../route/route";
 import { bytesOf } from "./bytes";
 import { BytesLevel } from "./bytes-level";
-import { NodeLevel } from "./node-level";
+import { TreeMap } from "./map/map";
 import { nodeHref, placeOf } from "./place";
 import { kindOf, sampleTree } from "./sample";
-import { TreeLevel } from "./tree-level";
 import "./overview.css";
 
 export default function OverviewPage() {
   const route = useRoute();
   const { node, steps } = placeOf(route);
+  const last = steps.at(-1);
+  if (node === undefined || last === undefined) {
+    return (
+      <div className="overview">
+        <p className="overview-lead">
+          1 つの B+Tree が 1
+          つのインデックスになる。ノードを押すか、ホイールで拡大すると、その中を見られる。ドラッグで動かせる
+        </p>
+        <TreeMap node={node} />
+      </div>
+    );
+  }
   const trail = [
     { title: "ツリー全体", href: nodeHref(route) },
-    ...(node === undefined
-      ? []
-      : [
-          { title: `${kindOf(sampleTree, node)} (ページ ${node.page})`, href: nodeHref(route, node.id) },
-          ...steps.map((step, at) => ({
-            title: bytesOf(step, node).title,
-            href: nodeHref(route, node.id, steps.slice(0, at + 1)),
-          })),
-        ]),
+    { title: `${kindOf(sampleTree, node)} (ページ ${node.page})`, href: nodeHref(route, node.id) },
+    ...steps.map((step, at) => ({
+      title: bytesOf(step, node).title,
+      href: nodeHref(route, node.id, steps.slice(0, at + 1)),
+    })),
   ];
-  const last = steps.at(-1);
   return (
     <div className="overview">
       <nav className="overview-trail" aria-label="見ている場所">
@@ -32,13 +38,7 @@ export default function OverviewPage() {
           </a>
         ))}
       </nav>
-      {node === undefined ? (
-        <TreeLevel />
-      ) : last === undefined ? (
-        <NodeLevel node={node} />
-      ) : (
-        <BytesLevel node={node} steps={steps} bytes={bytesOf(last, node)} />
-      )}
+      <BytesLevel node={node} steps={steps} bytes={bytesOf(last, node)} />
     </div>
   );
 }

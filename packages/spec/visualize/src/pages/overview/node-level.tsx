@@ -1,10 +1,12 @@
-import { type ReactNode, useId } from "react";
+import { useId } from "react";
 import { href, useRoute } from "../../route/route";
 import { MOST_OWNED } from "../operate/node/node-insert";
 import { chainOf, FIRST_HEAP_NUMBER, type NodePage, type RecordName } from "../operate/node/node-page";
 import { splitExample } from "../operate/node/node-run";
 import type { TreeNode } from "../operate/tree";
 import { PartLabel } from "./hint";
+import { PageStrip } from "./page-strip";
+import { Part } from "./part";
 import { nodeHref, type Step } from "./place";
 import { explainedAs, isEnd, labelOf, stepOf } from "./record-names";
 import { keyText, nodePageOf, sampleTree } from "./sample";
@@ -22,20 +24,6 @@ const WIDTH = 1000;
 const HEIGHT = 448;
 
 const DIRECTIONS = { left: "左", right: "右", none: "方向なし" };
-
-type PartProps = { x: number; y: number; width: number; height?: number; href?: string; kind?: string };
-
-/** A box of the page, which is a link when its bytes can be looked into. */
-function Part({ x, y, width, height = BOX.height, href, kind = "", children }: PartProps & { children: ReactNode }) {
-  return (
-    <a className={`overview-part ${kind}${href === undefined ? "" : " is-open"}`} href={href}>
-      <g transform={`translate(${x} ${y})`}>
-        <rect width={width} height={height} rx="4" />
-        {children}
-      </g>
-    </a>
-  );
-}
 
 const pageOf = (id: string | undefined): string => {
   const node = sampleTree.nodes.find((one) => one.id === id);
@@ -221,6 +209,9 @@ export function NodeLevel({ node }: { node: TreeNode }) {
         1 つのノードは 1 ページ (16 KB) を使う。青い枠の部品を押すと、そのバイトの並びを見られる。
         <a href={hrefOf({ kind: "layout", name: "page" })}>ページ全体のバイトの並びを見る</a>
       </p>
+      <h3 className="overview-heading">ページの中の並び (左がページの先頭。幅はバイト数に比例しない)</h3>
+      <PageStrip hrefOf={hrefOf} />
+      <h3 className="overview-heading">レコードとスロットの繋がり</h3>
       <svg className="overview-figure is-node" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-label="ノードの中">
         <defs>
           <marker id={id} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">

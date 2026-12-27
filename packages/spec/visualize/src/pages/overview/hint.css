@@ -41,6 +41,10 @@
   color: var(--on-accent);
 }
 
+.overview-explained {
+  cursor: help;
+}
+
 .overview-hint-text {
   position: fixed;
   z-index: 10;
