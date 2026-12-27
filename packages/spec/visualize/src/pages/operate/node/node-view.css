@@ -1,0 +1,178 @@
+.node-view {
+  display: block;
+  width: 100%;
+}
+
+.node-view text {
+  fill: var(--text);
+  font-size: 14px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.node-view .node-row-title {
+  fill: var(--text-muted);
+  font-size: 12px;
+  text-anchor: start;
+  dominant-baseline: auto;
+}
+
+.node-slot rect {
+  fill: var(--surface);
+  stroke: var(--outside);
+}
+
+.node-slot text {
+  font-size: 11.5px;
+}
+
+.node-slot path {
+  fill: none;
+  stroke: var(--outside);
+  stroke-width: 1.5;
+}
+
+.node-slot .node-points {
+  stroke-dasharray: 3 2;
+}
+
+.node-slot.is-focused :is(rect, path) {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.node-slot.is-changed rect {
+  fill: var(--operate-changed-surface);
+}
+
+.node-slot.is-changed :is(rect, path) {
+  stroke: var(--operate-changed);
+  stroke-width: 2.5;
+}
+
+.node-link {
+  fill: none;
+  stroke: var(--outside);
+  stroke-width: 1.5;
+}
+
+.node-link.is-changed {
+  stroke: var(--operate-changed);
+  stroke-width: 3;
+}
+
+.node-arrow {
+  fill: var(--outside);
+}
+
+.node-arrow.is-changed {
+  fill: var(--operate-changed);
+}
+
+.node-record {
+  cursor: pointer;
+  transition: transform 0.4s ease;
+}
+
+.node-record.is-end {
+  cursor: default;
+}
+
+.node-record rect,
+.node-place.is-record rect {
+  fill: #dfebfa;
+  stroke: var(--inside);
+}
+
+.node-record.is-end rect {
+  fill: var(--surface-muted);
+  stroke: var(--outside);
+}
+
+.node-record.is-end text {
+  font-size: 11px;
+}
+
+.node-record.is-read rect {
+  fill: var(--operate-read);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.node-record.is-unlinked rect {
+  stroke-dasharray: 4 3;
+}
+
+.node-record.is-changed rect,
+.node-place.is-changed rect {
+  fill: var(--operate-changed-surface);
+  stroke: var(--operate-changed);
+  stroke-width: 2;
+}
+
+.node-record .node-cursor {
+  fill: var(--accent);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.node-place rect {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.node-place.is-removed rect {
+  fill: var(--surface-muted);
+  stroke: var(--outside);
+  stroke-dasharray: 3 2;
+}
+
+.node-place.is-focused rect {
+  stroke-width: 2.5;
+}
+
+.node-view .node-heap-number {
+  fill: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.node-view .node-place:is(.is-removed, .is-taken) text:not(.node-heap-number) {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.node-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.node-fields div {
+  display: flex;
+  gap: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.node-fields .is-changed {
+  background: var(--operate-changed-surface);
+  outline: 1.5px solid var(--operate-changed);
+}
+
+.node-fields dt {
+  color: var(--text-muted);
+}
+
+.node-fields dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.node-refusal {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}

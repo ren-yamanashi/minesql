@@ -1,0 +1,96 @@
+.operate-steps {
+  position: relative;
+  max-height: 640px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.operate-steps > li {
+  border-left: 3px solid transparent;
+}
+
+.operate-steps > li.is-upper {
+  margin-left: 16px;
+}
+
+.operate-steps > li[aria-current="step"] {
+  border-left-color: var(--accent);
+  background: var(--surface-muted);
+}
+
+.operate-steps > li > button {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.operate-steps > li > button:hover {
+  text-decoration: underline;
+}
+
+.operate-steps > li[aria-current="step"] > button {
+  font-weight: 700;
+}
+
+.operate-number {
+  flex: none;
+  min-width: 20px;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.operate-tag {
+  display: inline-block;
+  margin: 0 6px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.operate-detail {
+  margin: 0;
+  padding: 0 10px 10px 38px;
+  font-size: 13px;
+}
+
+.operate-branches {
+  margin: 0;
+  padding: 2px 0 4px;
+  list-style: none;
+}
+
+.operate-branches li {
+  color: var(--outside);
+}
+
+.operate-branches li.is-taken {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.operate-answer {
+  display: inline-block;
+  min-width: 50px;
+  margin-right: 6px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.is-taken .operate-answer {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}

@@ -1,0 +1,69 @@
+.directory-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.directory-slots > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.directory-records {
+  display: flex;
+}
+
+.directory-records > span {
+  min-width: 40px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.directory-records > span + span {
+  border-left: 0;
+}
+
+.directory-slot {
+  position: relative;
+  margin-top: 18px;
+  padding: 2px 8px;
+  border: 1px solid var(--outside);
+  border-radius: 4px;
+  background: var(--surface-muted);
+}
+
+/* The arrow from the slot up to the record it points at, the last one over it */
+.directory-slot::before {
+  position: absolute;
+  right: 14px;
+  bottom: 100%;
+  color: var(--text-muted);
+  content: "↑";
+  line-height: 18px;
+}
+
+.directory-slots .is-found > .directory-slot {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.directory-slots .is-found > .directory-records > span {
+  border-color: var(--accent);
+}
+
+.directory-records > .is-found {
+  background: var(--operate-read);
+  font-weight: 700;
+}
+
+.directory-steps {
+  margin: 0;
+  padding-left: 20px;
+}

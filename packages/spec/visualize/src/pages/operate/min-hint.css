@@ -1,0 +1,16 @@
+.operate-record.is-min {
+  cursor: help;
+}
+
+.operate-min-hint {
+  pointer-events: none;
+}
+
+.operate-min-hint rect {
+  fill: var(--text);
+}
+
+.operate-min-hint text {
+  fill: var(--surface);
+  font-size: 12px;
+}

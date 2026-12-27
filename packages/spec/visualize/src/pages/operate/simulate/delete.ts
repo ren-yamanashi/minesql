@@ -1,0 +1,110 @@
+import { findNode, sizeOf, type Tree } from "../tree";
+import { changeRecord, levelOf, neighbours, removeRecord } from "./edit";
+import { isUnderflow, mergeIfNeeded } from "./merge";
+import { pageText } from "./descend";
+import { descendPessimistic } from "./pessimistic";
+import { freeNode } from "./pointer";
+import { find, reach, routeTo } from "./search";
+import { CAPACITY, usedIn } from "./space";
+import { type Trace, visits } from "./trace";
+
+type Marked = { node: string; key: number; deleted: number };
+
+const LEAVES_HOLE =
+  "レコードがあった場所は、消した跡として残る。次に挿入するレコードがそこに入る大きさなら、その場所を使う";
+
+/** The records with a delete mark, from the one marked first. */
+export function markedRecords(tree: Tree): Marked[] {
+  return levelOf(tree, 0)
+    .flatMap(({ id, records }) =>
+      records.flatMap(({ key, deleted }) =>
+        deleted === undefined || key === "min" ? [] : [{ node: id, key, deleted }],
+      ),
+    )
+    .sort((a, b) => a.deleted - b.deleted);
+}
+
+/** Returns false when no record without a delete mark has the key. */
+export function markDeleted(trace: Trace, key: number): boolean {
+  const { leaf, record } = find(trace, key, { mode: "X" });
+  if (record === undefined) return false;
+  const last = markedRecords(trace.tree).at(-1)?.deleted ?? 0;
+  trace.tree = changeRecord(trace.tree, leaf, key, { deleted: last + 1 });
+  trace.show({
+    path: visits("delete", "mark-clustered", "mark-secondary"),
+    text: "レコードに削除マークを立てる",
+    note: `${key} のレコードは、パージが消すまでノードに残る。この画面のツリーは 1 本なので、セカンダリインデックスのステップで変わるものは無い`,
+    focus: { nodes: [leaf] },
+  });
+  return true;
+}
+
+/** Takes out the record marked first and returns its key, or nothing when no record is marked. */
+export function purge(trace: Trace): number | undefined {
+  const [target] = markedRecords(trace.tree);
+  if (target === undefined) return undefined;
+  const { node: id, key } = target;
+  const node = findNode(trace.tree, id);
+  const { left, right } = neighbours(trace.tree, id);
+  const record = node.records.find((one) => one.key === key);
+  const rest = usedIn(node) - (record === undefined ? 0 : sizeOf(record));
+  const isRoot = id === trace.tree.root;
+  const hasSibling = left !== undefined || right !== undefined;
+  const focus = { nodes: [id], records: { node: id, keys: [key] } };
+  trace.show({
+    path: visits("delete", "purge-select"),
+    note: `先に削除マークを立てた ${key} を選ぶ。この画面では、どの Read View からも見えないものとして進める`,
+    focus,
+  });
+
+  if (isRoot || (hasSibling && !isUnderflow(rest))) {
+    trace.show({
+      path: visits("delete", "leaf-only:yes"),
+      text: "リーフノードだけで消せる",
+      note: isRoot
+        ? "ルートノードから消すときは、残りの量によらない"
+        : `消した後もレコードが ${rest} マス残り、ノードの半分の ${CAPACITY / 2} マスを下回らない`,
+      rules: [{ rule: "optimistic-delete", part: isRoot ? "cases.1" : "cases.2" }],
+      focus,
+    });
+    reach(trace, key, visits("delete", "leaf-latch"));
+    trace.tree = removeRecord(trace.tree, id, key);
+    trace.show({
+      path: visits("delete", "optimistic"),
+      note: rest > 0 ? LEAVES_HOLE : undefined,
+      rules: [{ rule: "last-insert-reset" }],
+      focus: { nodes: [id] },
+    });
+    return key;
+  }
+  trace.show({
+    path: visits("delete", "leaf-only:no"),
+    text: "リーフノードだけでは消せないので、悲観モードで消す",
+    note: hasSibling
+      ? `消すとレコードが ${rest} マスになり、ノードの半分の ${CAPACITY / 2} マスを下回る`
+      : `${pageText(node)} は、そのレベルにただ 1 つのノード`,
+    rules: [{ rule: "optimistic-delete", part: "otherwise" }],
+    changeMode: "pessimistic",
+    focus,
+  });
+  // A merge below takes one pointer out of the branch node
+  descendPessimistic(
+    trace,
+    routeTo(trace.tree, key),
+    "delete",
+    (branch) => branch.records.length > 1 && !isUnderflow(usedIn(branch) - 1),
+  );
+  trace.tree = removeRecord(trace.tree, id, key);
+  trace.show({
+    path: visits("delete", "remove"),
+    note: rest > 0 ? LEAVES_HOLE : undefined,
+    focus: { nodes: [id] },
+  });
+  if (rest > 0) mergeIfNeeded(trace, id, ["is-empty:no"]);
+  else
+    freeNode(trace, id, {
+      path: visits("delete", "is-empty:yes", "free-node"),
+      note: `${pageText(node)} を指す境界キーも、親から消える`,
+    });
+  return key;
+}

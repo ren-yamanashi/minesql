@@ -1,0 +1,138 @@
+import type { RuleRef } from "../model-text";
+import { findNode, type TreeNode } from "../tree";
+import { neighbours } from "./edit";
+import { type Focus, type Trace, TREE, type Visit, visits } from "./trace";
+
+/** The latch an operation takes on the leaf, and the steps of its own flow that stand for taking it.
+ * `takesLeft` also takes the latch of the leaf on its left, before the one of the leaf. */
+export type LeafLatch = { mode: "S" | "X"; path?: Visit[]; takesLeft?: boolean };
+
+export const pageText = (node: TreeNode): string => `ページ ${node.page}`;
+
+export const IN_LEAF = {
+  LE: "検索のモード LE で探す",
+  GE: "検索のモード GE で探す",
+  L: "検索のモード L で探す",
+  G: "検索のモード G で探す",
+};
+
+/** How a search in each mode chooses the child in a branch node. */
+const IN_BRANCH: Record<keyof typeof IN_LEAF, { lead: string; bound: string; rule: RuleRef }> = {
+  LE: { lead: IN_LEAF.LE, bound: "以下の", rule: { rule: "search-mode", part: "rows.LE" } },
+  L: { lead: IN_LEAF.L, bound: "より小さい", rule: { rule: "search-mode", part: "rows.L" } },
+  G: {
+    lead: "検索のモードは G で、ブランチノードでは LE に替えて探す",
+    bound: "以下の",
+    rule: { rule: "branch-search-mode", part: "rows.G" },
+  },
+  GE: {
+    lead: "検索のモードは GE で、ブランチノードでは L に替えて探す",
+    bound: "より小さい",
+    rule: { rule: "branch-search-mode", part: "rows.GE" },
+  },
+};
+
+export function releaseAll(trace: Trace, focus?: Focus, path?: Visit[]): void {
+  if (trace.latches.length === 0) return;
+  trace.release(...trace.latches.map(({ on }) => on));
+  trace.show({
+    path,
+    text: "持っているラッチをすべて解放する",
+    note: "mini-transaction (ページのラッチと redo ログを 1 つにまとめる単位) をコミットするときに、まとめて解放する",
+    focus,
+  });
+}
+
+/** Takes the latch of a node on the way down, with the one of its parent still held. */
+function latchNode(trace: Trace, id: string, leaf: LeafLatch, path: Visit[], parent?: string): void {
+  const node = findNode(trace.tree, id);
+  const isLeaf = node.level === 0;
+  const mode = isLeaf ? leaf.mode : "S";
+  const isWrite = mode === "X";
+  const name = parent === undefined ? "ルートノード" : isLeaf ? "リーフノード" : "子ノード";
+  const held = parent === undefined ? "" : `親の${pageText(findNode(trace.tree, parent))} のラッチは、まだ持っている。`;
+  const { left } = neighbours(trace.tree, id);
+  if (isLeaf && leaf.takesLeft && left !== undefined) {
+    trace.take(left.id, mode);
+    trace.show({
+      text: `降りる先の左にある${pageText(left)} のページラッチを ${mode} で取る`,
+      note: `降りる先の${pageText(node)} で下端レコードに着いたら、${pageText(left)} へ移る。ラッチは左から右の順に取るので、先に取っておく`,
+      rules: [{ rule: "scan-backward-latch-left-first" }],
+      focus: { nodes: [left.id] },
+    });
+  }
+  trace.take(id, mode);
+  trace.show({
+    path: [...path, ...(isLeaf ? (leaf.path ?? []) : [])],
+    text: `${name}のページラッチを ${mode} で取る${isWrite ? " (楽観モード)" : ""}`,
+    note: isWrite
+      ? `${held}${pageText(node)} を書き換えるので X で取る。持っている間、ほかの操作は${pageText(node)} を読むことも書き換えることもできない`
+      : `${held}${pageText(node)} を読むだけなので S で取る。ほかの操作も、同時に${pageText(node)} を読める`,
+    changeMode: isWrite ? "optimistic" : undefined,
+    focus: { nodes: [id], via: parent === undefined ? undefined : [id] },
+  });
+}
+
+/** Goes down the route to the leaf, and holds the latch of the tree and the one of the leaf when it gets there. */
+export function descend(trace: Trace, route: string[], key: number, mode: keyof typeof IN_LEAF, leaf: LeafLatch): void {
+  const { lead, bound, rule } = IN_BRANCH[mode];
+  releaseAll(trace);
+  trace.take(TREE, "S");
+  trace.show({
+    path: visits("search", "changes-structure:no", "tree-latch-s"),
+    note: "ツリー全体に 1 つあるラッチ。S は S とも SX とも同時に持てるので、ほかの操作と並行して進められる",
+  });
+  latchNode(trace, route[0], leaf, visits("search", "start"));
+  route.slice(0, -1).forEach((id, at) => {
+    const node = findNode(trace.tree, id);
+    const child = route[at + 1];
+    const chosen = node.records.find((one) => one.child === child)?.key ?? "min";
+    const name = chosen === "min" ? "「最小」" : `${chosen} `;
+    trace.show({
+      path: visits("search", "binary-search", "linear"),
+      text: `${pageText(node)} から、降りる先の子ノードを選ぶ`,
+      note: `${lead}。${key} ${bound}キーのうち、いちばん大きいのは${chosen === "min" ? "" : " "}${name}なので、${name}が指す${pageText(findNode(trace.tree, child))} へ降りる${chosen === "min" ? " (「最小」はどのキーよりも小さいとする)" : ""}`,
+      rules: [rule],
+      focus: { nodes: [id], via: [child], records: { node: id, keys: [chosen] } },
+    });
+    latchNode(trace, child, leaf, visits("search", "is-leaf:no", "child-latch"), id);
+    trace.release(id);
+    trace.show({
+      path: visits("search", "parent-release", "descend"),
+      text: `親の${pageText(node)} のページラッチを解放し、子ノードへ降りる`,
+      focus: { nodes: [child], via: [child] },
+    });
+  });
+}
+
+/** Releases the latch of the tree, which an operation on a single leaf does once its cursor is placed. */
+export function releaseTree(trace: Trace, focus: Focus): void {
+  trace.release(TREE);
+  trace.show({
+    path: visits("search", "keeps-structure:no", "release-tree-latch", "hold-leaf-latch"),
+    text: "B+Tree レベルのラッチを解放する",
+    note: "ここから先は、リーフノードのページラッチだけを持つ",
+    focus,
+  });
+}
+
+/** Moves from a leaf to the next one, and takes the latch there before it releases the one at hand. */
+export function moveToNext(trace: Trace, from: string, to: string, mode: "S" | "X", frame: { note: string }): void {
+  const next = pageText(findNode(trace.tree, to));
+  trace.take(to, mode);
+  trace.show({
+    path: visits("move-to-next-leaf", "latch-next"),
+    text: `隣のリーフノードのページラッチを ${mode} で取る`,
+    note: `前後のつながりを使って、隣の${next} へ移る。ルートノードから探し直すことはしない`,
+    rules: [{ rule: "scan-forward" }],
+    focus: { nodes: [from, to] },
+  });
+  trace.release(from);
+  const [first] = findNode(trace.tree, to).records;
+  trace.show({
+    path: visits("move-to-next-leaf", "release-current"),
+    text: `${pageText(findNode(trace.tree, from))} のページラッチを解放し、${next} へ移る`,
+    note: frame.note,
+    focus: { nodes: [to], records: { node: to, keys: [first.key] } },
+  });
+}
