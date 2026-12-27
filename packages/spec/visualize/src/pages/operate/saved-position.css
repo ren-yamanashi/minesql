@@ -1,0 +1,39 @@
+.operate-saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  margin: 0;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.operate-saved .is-title {
+  font-weight: 700;
+}
+
+.operate-saved div {
+  display: flex;
+  gap: 8px;
+}
+
+.operate-saved dt {
+  color: var(--text-muted);
+}
+
+.operate-saved dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.operate-saved dd span {
+  font-weight: 400;
+}
+
+.operate-saved .is-different dd {
+  color: var(--operate-changed);
+}
+
+.operate-mark.is-saved path {
+  stroke-dasharray: 4 3;
+}

@@ -54,6 +54,12 @@
   font-size: 18px;
 }
 
+.overview-sheet h2 a {
+  margin-left: 16px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
 .overview-map-side {
   position: absolute;
   top: 12px;

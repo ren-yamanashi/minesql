@@ -5,7 +5,7 @@ import { TreeLevel } from "../tree-level";
 import { Minimap } from "./minimap";
 import { PanelView, titleOf } from "./panel";
 import { fitPanel, isTreeShown, isWithin, limitsOf, panelAt, panelInMiddle, shownPanels } from "./panels";
-import { world } from "./scene";
+import { size, world } from "./scene";
 import { useMap } from "./use-map";
 import { fit, type Size, visible } from "./view";
 import "./map.css";
@@ -68,8 +68,8 @@ export function TreeMap() {
               style={
                 {
                   "--map-scale": view.scale,
-                  width: world.width,
-                  height: world.height,
+                  width: size.width,
+                  height: size.height,
                   transform: `translate(${port.width / 2 - view.x * view.scale}px, ${port.height / 2 - view.y * view.scale}px) scale(${view.scale})`,
                 } as CSSProperties
               }

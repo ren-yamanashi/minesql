@@ -20,7 +20,7 @@ export function Minimap({ seen }: { seen: Box }) {
   return (
     <svg
       className="overview-minimap"
-      viewBox={`0 0 ${world.width} ${world.height}`}
+      viewBox={`${world.x} ${world.y} ${world.width} ${world.height}`}
       aria-label="ツリー全体と、今見ている場所"
     >
       <path d={lines.join(" ")} />

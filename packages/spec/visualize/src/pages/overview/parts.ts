@@ -1,7 +1,17 @@
+import { itemHref } from "../../item/item-href";
 import { MIN_HINT } from "../operate/min-hint";
 
 /** What each part with a name in a picture is. */
 export const partTexts = {
+  クラスタ化インデックス: "テーブル本体。主キーの順に、行の全カラムを持つ",
+  セカンダリインデックス:
+    "主キーのほかのカラムで探すための B+Tree。キーのカラムに主キーのカラムを足して、行を一意にする",
+  "インデックス ID": "インデックスを区別する番号。どのノードも、ページヘッダーに同じ番号を持つ",
+  ルートノードのページ番号:
+    "ツリーの高さが変わっても、ルートノードは同じページを使い続ける。ディクショナリの定義が持つ",
+  "リーフノード用の segment": "リーフノードのページは、この segment から確保する",
+  "ブランチノード用の segment": "ブランチノードのページは、この segment から確保する",
+  "B+Tree レベルのラッチ": "ツリー全体の、ノードの数と親子のつながりを守る。ノード 1 つを守るページラッチとは別のもの",
   ノード: "ツリーを作る単位。1 つのノードが 1 ページを使う",
   ルートノード: "一番上のノード。検索はここから始まる。ページ番号は、ツリーがある間は変わらない",
   ブランチノード:
@@ -29,3 +39,31 @@ export const partTexts = {
 } as const;
 
 export type PartName = keyof typeof partTexts;
+
+/** The element of the model whose rules tell more about the part. The header and the trailer of every page have none. */
+export const partElements: Partial<Record<PartName, string>> = {
+  クラスタ化インデックス: "btree.index",
+  セカンダリインデックス: "btree.index",
+  "インデックス ID": "btree.index",
+  ルートノードのページ番号: "btree.index",
+  "リーフノード用の segment": "btree.index",
+  "ブランチノード用の segment": "btree.index",
+  "B+Tree レベルのラッチ": "btree",
+  ノード: "btree.node",
+  ルートノード: "btree.node",
+  ブランチノード: "btree.node",
+  リーフノード: "btree.node",
+  レコード: "btree.record",
+  ノードポインタ: "btree.record",
+  最小: "btree.record",
+  ページヘッダー: "btree.node.pageHeader",
+  ページディレクトリ: "btree.node.pageDirectory",
+  スロット: "btree.node.pageDirectory.slot",
+  下端レコード: "btree.record",
+  上端レコード: "btree.record",
+  レコードのリスト: "btree.node",
+  レコードの領域: "btree.node",
+  削除で空いたレコードのリスト: "btree.node.freeList",
+};
+
+export const rulesHref = (part: PartName): string | undefined => itemHref(`elements.${partElements[part]}`);

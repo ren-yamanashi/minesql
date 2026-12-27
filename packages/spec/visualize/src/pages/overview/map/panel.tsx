@@ -5,6 +5,7 @@ import { BytesLevel } from "../bytes-level";
 import { HeaderValues } from "../header-values";
 import { HeapLevel } from "../heap-level";
 import { NodeLevel } from "../node-level";
+import { type PartName, partTexts, rulesHref } from "../parts";
 import { pathOf, type Step } from "../place";
 import { kindOf, sampleTree } from "../sample";
 import { hasBytes, PANEL, type Shown } from "./panels";
@@ -14,6 +15,14 @@ export function titleOf(node: TreeNode, steps: readonly Step[]): string {
   const last = steps.at(-1);
   if (last === undefined) return `${kindOf(sampleTree, node)} (ページ ${node.page})`;
   return hasBytes(last) ? bytesOf(last, node).title : last.name;
+}
+
+function partOf(steps: readonly Step[]): PartName {
+  const last = steps.at(-1);
+  if (last === undefined) return "ノード";
+  if (last.kind === "directory") return "ページディレクトリ";
+  if (last.name === "page-header") return "ページヘッダー";
+  return last.name in partTexts ? (last.name as PartName) : "レコード";
 }
 
 function Content({ node, steps }: { node: TreeNode; steps: readonly Step[] }) {
@@ -33,9 +42,13 @@ function Content({ node, steps }: { node: TreeNode; steps: readonly Step[] }) {
 /** Drawn again only for another place, since the map moves many times a second. */
 const Sheet = memo(
   function Sheet({ node, steps }: { node: TreeNode; steps: readonly Step[] }) {
+    const rules = rulesHref(partOf(steps));
     return (
       <>
-        <h2>{titleOf(node, steps)}</h2>
+        <h2>
+          {titleOf(node, steps)}
+          {rules !== undefined && <a href={rules}>規則を見る</a>}
+        </h2>
         <Content node={node} steps={steps} />
       </>
     );

@@ -788,6 +788,27 @@ describe("run", () => {
     expect(frames.at(-1)?.output).toEqual([110, 90, 80, 70, 60, 50, 40, 30, 20, 10]);
   });
 
+  it("keeps the saved position from before a backward scan lets go of its latches until it has restored it", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, inserts(10, 20, 30, 40, 50));
+
+    // WHEN
+    const frames = run(tree, { kind: "scan", key: 50, isBackward: true });
+
+    // THEN
+    const kept = frames.filter(({ saved }) => saved !== undefined);
+    const leaf = tree.nodes.find(({ id }) => id === kept[0].saved?.node);
+    expect(kept[0].saved).toEqual({
+      node: leaf?.id,
+      page: leaf?.page,
+      before: leaf?.records[0].key,
+      modified: leaf?.modified,
+    });
+    expect(passes(kept[0], "save")).toBe(true);
+    expect(kept.some((frame) => passes(frame, "return-cursor"))).toBe(true);
+    expect(frames.at(-1)?.saved).toBeUndefined();
+  });
+
   it("reads the records that a merge moves into the saved page during a backward scan", () => {
     // GIVEN
     const tree = treeAfter(emptyTree, [...inserts(1, 3), { kind: "delete", key: 1 }, ...inserts(4, 2, 5)]);
