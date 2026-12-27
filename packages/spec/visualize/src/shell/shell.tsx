@@ -1,14 +1,19 @@
 import { Component, Suspense, type ReactNode } from "react";
 import { btreeModel } from "../model/model";
-import { href, useRoute } from "../route/route";
+import { href, hrefWith, useRoute } from "../route/route";
 import { pages } from "./pages";
 import "./shell.css";
 
-class PageBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+class PageBoundary extends Component<{ address: string; children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
 
   static getDerivedStateFromError(error: Error) {
     return { error };
+  }
+
+  componentDidUpdate({ address }: { address: string }) {
+    // A key of the address would make every page anew at each link
+    if (this.state.error !== null && address !== this.props.address) this.setState({ error: null });
   }
 
   render() {
@@ -43,7 +48,7 @@ export function Shell() {
         {page === undefined ? (
           <p>ページがありません</p>
         ) : (
-          <PageBoundary key={page.name}>
+          <PageBoundary key={page.name} address={hrefWith(route, {})}>
             <Suspense fallback={<p>読み込み中</p>}>
               <page.Component />
             </Suspense>

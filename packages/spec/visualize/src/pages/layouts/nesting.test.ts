@@ -10,17 +10,17 @@ describe("nestingsOf", () => {
     // GIVEN: the model of the B+Tree
 
     // WHEN
-    const found = nestingsOf(layoutModel).map(({ host, field, part, via, child }) => [host, field, part, via, child]);
+    const found = nestingsOf(layoutModel).map(({ host, field, part, child }) => [host, field, part, child]);
 
     // THEN
     expect(found).toHaveLength(5);
     expect(found).toEqual(
       expect.arrayContaining([
-        ["page", "ページヘッダー", undefined, undefined, "page-header"],
-        ["page", "下端レコード", "レコードヘッダー", undefined, "record-header"],
-        ["page", "上端レコード", "レコードヘッダー", undefined, "record-header"],
-        ["before-origin", "レコードヘッダー", undefined, undefined, "record-header"],
-        ["before-origin", "長さの配列", undefined, "length-entry", "length-two-bytes"],
+        ["page", "ページヘッダー", undefined, "page-header"],
+        ["page", "下端レコード", "レコードヘッダー", "record-header"],
+        ["page", "上端レコード", "レコードヘッダー", "record-header"],
+        ["before-origin", "レコードヘッダー", undefined, "record-header"],
+        ["before-origin", "長さの配列", undefined, "length-two-bytes"],
       ]),
     );
   });

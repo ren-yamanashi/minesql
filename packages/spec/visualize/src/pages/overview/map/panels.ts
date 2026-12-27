@@ -13,7 +13,7 @@ export const PANEL: Size = { width: 1120, height: 760 };
 
 /** Room beside a panel for the buttons and the small tree, in pixels. */
 const SIDE = 250;
-/** The heights of a box, as shares of the window, at which its panel starts to show and is shown in full. */
+/** The sizes of a panel, as shares of the largest that fits the window, at which it starts to show and is shown in full. */
 const FADE = { from: 0.4, to: 0.5 };
 /** A picture larger than this is behind the panels inside it, and its edges would be as wide as the window. */
 const MOST = 60;
@@ -86,12 +86,15 @@ export function panelAt(node: TreeNode, steps: readonly Step[]): Panel | undefin
 
 export const fitPanel = ({ inside }: Panel, port: Size): View => fit(inside, port, SIDE);
 
+/** How large the panel is drawn, where 1 is the largest that fits the window. */
+export const shareOf = (panel: Panel, { scale }: View, port: Size): number => scale / fitPanel(panel, port).scale;
+
 /** The panels in the window that are large enough to see, each after the one that it is in. */
 export function shownPanels(view: View, port: Size): Shown[] {
   const seen = visible(view, port);
   const open = (panels: Panel[]): Shown[] =>
     panels.flatMap((panel) => {
-      const share = (panel.cover.height * view.scale) / port.height;
+      const share = shareOf(panel, view, port);
       if (share <= FADE.from || !meets(panel.cover, seen)) return [];
       const detail = Math.min(1, (share - FADE.from) / (FADE.to - FADE.from));
       const isBehind = (panel.inside.width / PANEL.width) * view.scale > MOST;

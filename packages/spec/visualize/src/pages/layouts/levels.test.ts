@@ -30,6 +30,8 @@ describe("levelsOf", () => {
     ["record-header", undefined, ["ページの配置", "レコード", "レコードヘッダーの 5 バイト"]],
     ["record-header", "下端レコード", ["ページの配置", "下端レコード", "レコードヘッダーの 5 バイト"]],
     ["length-two-bytes", undefined, ["ページの配置", "レコード", "長さの配列の 2 バイトの長さ"]],
+    ["length-two-bytes", "下端レコード", ["ページの配置", "レコード", "長さの配列の 2 バイトの長さ"]],
+    ["length-two-bytes", "secondary-record", ["ページの配置", "レコード", "長さの配列の 2 バイトの長さ"]],
     ["unknown", undefined, ["ページの配置"]],
   ])("opens the bands down to %s in %s", (layout, within, expected) => {
     // GIVEN
@@ -57,6 +59,17 @@ describe("levelsOf", () => {
 
     // THEN
     for (const count of counts) expect(count).toEqual([...count.slice(1).map(() => 1), 0]);
+  });
+
+  it("notes what the model says of a whole layout", () => {
+    // GIVEN
+    const place = { layout: "page-header" };
+
+    // WHEN
+    const notes = levelsOf(place).map((level) => level.notes);
+
+    // THEN
+    expect(notes).toEqual([["16 KB のページ"], ["2 バイト以上の値はビッグエンディアン"]]);
   });
 
   it("shows every field of the model in the lowest band of its layout", () => {

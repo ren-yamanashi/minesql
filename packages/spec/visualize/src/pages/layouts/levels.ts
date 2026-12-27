@@ -29,6 +29,8 @@ export type Level = {
   /** The other layouts that can stand after the base. */
   choices: { name: string; href: string; isCurrent: boolean }[];
   inAddressOrder: boolean;
+  /** What holds for all of its positions and values. */
+  notes: string[];
 };
 
 export type Place = { layout?: string; within?: string; field?: string };
@@ -49,7 +51,7 @@ const rootFields = layoutModel.layouts[root].fields;
 const fieldWithParts = (name: string | undefined): Field | undefined =>
   rootFields.find((field) => field.name === name && field.parts !== undefined);
 
-const layoutOf = (id: string): Pick<Layout, "name" | "base" | "direction" | "fields"> =>
+const layoutOf = (id: string): Pick<Layout, "name" | "base" | "direction" | "given" | "byteOrder" | "fields"> =>
   commonLayouts[id] ?? layoutModel.layouts[id];
 
 const linkTo = ({ layout, within, field }: Place): string =>
@@ -74,6 +76,13 @@ function partsFrom(field: Field): Cell[] {
   });
 }
 
+const BYTE_ORDERS = { big: "ビッグエンディアン", little: "リトルエンディアン" };
+
+const notesOf = ({ given, byteOrder }: Pick<Layout, "given" | "byteOrder">): string[] => [
+  ...(given === undefined ? [] : [given]),
+  ...(byteOrder === undefined ? [] : [`2 バイト以上の値は${BYTE_ORDERS[byteOrder]}`]),
+];
+
 type Band = Omit<Level, "cells"> & { cells: { cell: Cell; host: string; field?: Field; part?: string }[] };
 
 const cellsOf = (id: string): Band["cells"] => {
@@ -89,12 +98,12 @@ function bandAt(id: string): Band {
   const parts = fieldWithParts(id);
   if (parts !== undefined) {
     const cells = partsFrom(parts).map((cell) => ({ cell, host: root, part: cell.name }));
-    return { id, title: id, base: layoutModel.layouts[root].base, cells, choices: [], inAddressOrder: true };
+    return { id, title: id, base: layoutModel.layouts[root].base, cells, choices: [], inAddressOrder: true, notes: [] };
   }
   const { name, base } = layoutOf(id);
   if (!recordKinds.includes(id)) {
     const { inAddressOrder } = bandOf(layoutOf(id));
-    return { id, title: name, base, cells: cellsOf(id), choices: [], inAddressOrder };
+    return { id, title: name, base, cells: cellsOf(id), choices: [], inAddressOrder, notes: notesOf(layoutOf(id)) };
   }
   const before = cellsOf(beforeOrigin);
   return {
@@ -109,6 +118,7 @@ function bandAt(id: string): Band {
       isCurrent: kind === id,
     })),
     inAddressOrder: true,
+    notes: notesOf(layoutOf(id)),
   };
 }
 
@@ -123,7 +133,10 @@ function trailOf({ layout, within }: Place): string[] {
   if (nestings.some(({ host, child, part }) => host === root && child === layout && part === undefined)) {
     return [root, layout];
   }
-  const known = within !== undefined && (recordKinds.includes(within) || fieldWithParts(within) !== undefined);
+  const known =
+    within !== undefined &&
+    (recordKinds.includes(within) || fieldWithParts(within) !== undefined) &&
+    bandAt(within).cells.some((cell) => insideOfCell(within, cell) === layout);
   return [root, known ? within : recordKinds[0], layout];
 }
 

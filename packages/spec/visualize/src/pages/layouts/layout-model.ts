@@ -41,8 +41,6 @@ export type Layout = {
   source: Source | Source[];
 };
 
-export type Step = { text?: string; question?: string; links?: Link[] };
-
 /** An item of any other collection. Which of the texts it has differs by the collection and by the shape of a rule. */
 export type Item = {
   of?: string;
@@ -55,27 +53,20 @@ export type Item = {
   claim?: string;
   text?: string;
   definition?: string;
-  steps?: Record<string, Step>;
   links?: Link[];
 };
 
 export type Relation = { from: string; to: string; label?: string; links?: Link[] };
 
 export type LayoutModel = {
-  module: { name: string; file: string };
   layouts: Record<string, Layout>;
   elements: Record<string, Item>;
   relations: Record<string, Relation>;
   rules: Record<string, Item>;
-  terms: Record<string, Item>;
-  flows: Record<string, Item>;
-  responsibilities: Record<string, Item>;
 };
 
 // The type inferred from the JSON has one member per item, so the optional fields of the schema are lost in it
 export const layoutModel = btreeModel as unknown as LayoutModel;
-
-export const fieldPart = (name: string): string => `fields.${name}`;
 
 /** The name of the field that the part of a link points at, or undefined when it points at something else. */
 export function fieldOfPart(part: string | undefined): string | undefined {

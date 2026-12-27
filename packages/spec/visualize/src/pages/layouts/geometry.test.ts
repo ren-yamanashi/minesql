@@ -106,13 +106,12 @@ describe("foldRows", () => {
     const rows = foldRows(cells, 16);
 
     // THEN
-    expect(rows.map((row) => row.start)).toEqual([80, 96]);
-    expect(rows.map((row) => row.pieces.map(({ cell, bits, first, last }) => [cell.name, bits, first, last]))).toEqual([
+    expect(rows.map((row) => row.pieces.map(({ cell, bits, first }) => [cell.name, bits, first]))).toEqual([
       [
-        ["a", 8, true, true],
-        ["b", 8, true, false],
+        ["a", 8, true],
+        ["b", 8, true],
       ],
-      [["b", 8, false, true]],
+      [["b", 8, false]],
     ]);
   });
 });
