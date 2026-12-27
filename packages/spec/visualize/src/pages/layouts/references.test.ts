@@ -25,7 +25,7 @@ describe("referencesTo", () => {
     const flows = referencesTo(layoutModel, "page-header", field).filter(({ collection }) => collection === "flows");
 
     // THEN
-    expect(flows.map((flow) => flow.href)).toEqual(["#/flows?flow=node-delete&step=count"]);
+    expect(flows.map((flow) => flow.text)).toEqual(["ノードの中の削除: レコード数を 1 減らす"]);
   });
 
   it.each(layoutIds)("has a text for every item around %s", (id) => {

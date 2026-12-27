@@ -48,7 +48,7 @@ function labelOf(items: Items, kind: ItemKind, id: string): string {
   }
 }
 
-/** `part` is the one part of the item that the link opens, like "steps.split". */
+/** `part` is the one part of the item that the link opens, like "fields.レベル". */
 export function itemRef(items: Items, kind: ItemKind, id: string, parts: string[] = [], part?: string): ItemRef {
   if (items[kind][id] === undefined) throw new Error(`unknown item: ${kind}.${id}`);
   return { kind, id, label: labelOf(items, kind, id), href: itemHref(`${kind}.${id}`, part), parts };

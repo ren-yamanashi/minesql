@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import { btreeModel } from "../model/model";
-import { flowHref, itemHref, splitTarget } from "./item-href";
+import { itemHref, splitTarget } from "./item-href";
 
-const linked = ["elements", "relations", "rules", "flows", "layouts", "terms"] as const;
+const linked = ["elements", "relations", "rules", "layouts", "terms"] as const;
 
 const outside = Object.entries(btreeModel.elements).flatMap(([id, { boundary }]) => (boundary ? [id] : []));
 const outsideItems = [
@@ -26,23 +26,8 @@ describe("splitTarget", () => {
   });
 });
 
-describe("flowHref", () => {
-  it("流れと、段を名指したときはその段を指す", () => {
-    // GIVEN: a flow and a step of it
-
-    // WHEN
-    const urls = [flowHref("insert"), flowHref("insert", "split")];
-
-    // THEN: the same URLs as a link of the model to the flow gets
-    expect(urls).toEqual([itemHref("flows.insert"), itemHref("flows.insert", "steps.split")]);
-    expect(urls).toEqual(["#/flows?flow=insert", "#/flows?flow=insert&step=split"]);
-  });
-});
-
 describe("itemHref", () => {
   it.each([
-    ["flows.insert", undefined, "#/flows?flow=insert"],
-    ["flows.insert", "steps.split", "#/flows?flow=insert&step=split"],
     ["rules.merge-threshold", undefined, "#/rules?element=btree.node&rule=merge-threshold"],
     ["rules.merge-threshold", "cases.1", "#/rules?element=btree.node&rule=merge-threshold"],
     ["layouts.page", undefined, "#/layouts?layout=page"],
@@ -62,14 +47,14 @@ describe("itemHref", () => {
     expect(url).toBe(expected);
   });
 
-  it("モデルに無い段や欄を名指す part は、項目までの URL にする", () => {
-    // GIVEN: parts that name no step and no field
+  it("モデルに無い欄を名指す part は、項目までの URL にする", () => {
+    // GIVEN: a part that names no field
 
     // WHEN
-    const urls = [itemHref("flows.insert", "steps.no-such"), itemHref("layouts.page-header", "fields.no-such")];
+    const url = itemHref("layouts.page-header", "fields.no-such");
 
     // THEN
-    expect(urls).toEqual(["#/flows?flow=insert", "#/layouts?layout=page-header"]);
+    expect(url).toBe("#/layouts?layout=page-header");
   });
 
   it.each([
@@ -111,7 +96,7 @@ describe("itemHref", () => {
     expect(missing).toEqual([]);
   });
 
-  it("責務と B+Tree の外のものへの名指しを除く、モデルの全ての名指しに URL がある", () => {
+  it("責務、流れ、B+Tree の外のものへの名指しを除く、モデルの全ての名指しに URL がある", () => {
     // GIVEN: every link of the model, with the part it names
     const links: { to: string; part?: string }[] = [];
     const collect = (value: unknown): void => {
@@ -125,7 +110,10 @@ describe("itemHref", () => {
 
     // WHEN
     const missing = links.filter(
-      ({ to, part }) => !to.startsWith("responsibilities.") && !isOutside(to) && itemHref(to, part) === undefined,
+      ({ to, part }) =>
+        !["responsibilities", "flows"].includes(splitTarget(to).kind) &&
+        !isOutside(to) &&
+        itemHref(to, part) === undefined,
     );
 
     // THEN
@@ -142,7 +130,8 @@ describe("itemHref", () => {
       "rationales.two-modes",
       "elements.purge",
       "relations.purge-cursor",
-      "flows.no-such",
+      "flows.insert",
+      "rules.no-such",
       "no-such",
     ];
 
