@@ -3,7 +3,7 @@
 `spec/docs/` の仕様書を書くとき、読むときの方針。仕様を整理する中で固まったもので、以後の仕様書にも適用する
 
 - 新しく確定した方針は、この文書に追記する
-- 実装する / しないの判断と、その理由・比べた案・経緯は [sdr/](../design-records/sdr/README.md) に 1 判断 1 ファイルで記録する
+- 実装する / しないの判断と、その理由・比べた案・経緯は [sdr/](../decision-records/README.md) に 1 判断 1 ファイルで記録する
   - 仕様書には「何を満たすか」だけを書き、判断の経緯を書かない
 
 ## 目的とスコープ
@@ -31,49 +31,49 @@
   - 理由: 本は MySQL の仕組みを見せるためのもので、別の仕組みにすると MySQL の説明にならない
   - プロトコルは `.proto` ファイル、サーバーの挙動は `plugin/x/src` を正とする
   - マニュアル・WL・公式ブログは理解の助けにし、最終的な根拠にはしない
-- スコープの要点 (判断ごとの理由と経緯は [sdr/](../design-records/sdr/README.md))
-  - 実装対象は X Protocol に従うサーバー (X Plugin に相当する層) で、classic protocol は対比にとどめる ([SDR-0001](../design-records/sdr/0001.実装対象はXProtocolに従うサーバー.md))
-  - 実装しないもの: ドキュメントモデル ([SDR-0002](../design-records/sdr/0002.ドキュメントモデルは実装しない.md))、プロトコルのプリペアドステートメントとカーソル ([SDR-0003](../design-records/sdr/0003.プロトコルのプリペアドステートメントとカーソルは実装しない.md))、classic の COM コマンド層 ([SDR-0005](../design-records/sdr/0005.classicのCOMコマンド層は作らない.md))、プロトコルの圧縮
-  - 実装するもの: Expect ブロック、接続系と Notice 系の管理コマンド 6 つ ([SDR-0004](../design-records/sdr/0004.管理コマンドは接続系とNotice系の6つを実装する.md))、TLS 接続 ([SDR-0014](../design-records/sdr/0014.TLS接続を実装する.md))
-  - SQL パーサー: MySQL の構文規則に従う ([SDR-0006](../design-records/sdr/0006.SQLパーサーはMySQLの構文規則に従う.md))、出力は未解決のクエリブロックと式でコンテキスト化を持たない ([SDR-0007](../design-records/sdr/0007.パーサーの出力は未解決のクエリブロックと式でコンテキスト化を持たない.md))、出口は SQL コマンド ([SDR-0008](../design-records/sdr/0008.パーサーの出口はSQLコマンドにする.md))、goyacc で生成し字句解析器は手書き ([SDR-0009](../design-records/sdr/0009.パーサーはgoyaccで生成し字句解析器は手書きにする.md))、文法に含める構文の範囲 ([SDR-0010](../design-records/sdr/0010.文法に含める構文の範囲.md))、キーワード表は文法が使う語だけ ([SDR-0011](../design-records/sdr/0011.キーワード表は文法が使う語だけにする.md))、`sql_mode` の既定値に固定し非推奨と無視される構文は採らない ([SDR-0012](../design-records/sdr/0012.sql_modeの既定値に固定し非推奨と無視される構文は採らない.md))
+- スコープの要点 (判断ごとの理由と経緯は [sdr/](../decision-records/README.md))
+  - 実装対象は X Protocol に従うサーバー (X Plugin に相当する層) で、classic protocol は対比にとどめる ([SDR-0001](../decision-records/0001.実装対象はXProtocolに従うサーバー.md))
+  - 実装しないもの: ドキュメントモデル ([SDR-0002](../decision-records/0002.ドキュメントモデルは実装しない.md))、プロトコルのプリペアドステートメントとカーソル ([SDR-0003](../decision-records/0003.プロトコルのプリペアドステートメントとカーソルは実装しない.md))、classic の COM コマンド層 ([SDR-0005](../decision-records/0005.classicのCOMコマンド層は作らない.md))、プロトコルの圧縮
+  - 実装するもの: Expect ブロック、接続系と Notice 系の管理コマンド 6 つ ([SDR-0004](../decision-records/0004.管理コマンドは接続系とNotice系の6つを実装する.md))、TLS 接続 ([SDR-0014](../decision-records/0014.TLS接続を実装する.md))
+  - SQL パーサー: MySQL の構文規則に従う ([SDR-0006](../decision-records/0006.SQLパーサーはMySQLの構文規則に従う.md))、出力は未解決のクエリブロックと式でコンテキスト化を持たない ([SDR-0007](../decision-records/0007.パーサーの出力は未解決のクエリブロックと式でコンテキスト化を持たない.md))、出口は SQL コマンド ([SDR-0008](../decision-records/0008.パーサーの出口はSQLコマンドにする.md))、goyacc で生成し字句解析器は手書き ([SDR-0009](../decision-records/0009.パーサーはgoyaccで生成し字句解析器は手書きにする.md))、文法に含める構文の範囲 ([SDR-0010](../decision-records/0010.文法に含める構文の範囲.md))、キーワード表は文法が使う語だけ ([SDR-0011](../decision-records/0011.キーワード表は文法が使う語だけにする.md))、`sql_mode` の既定値に固定し非推奨と無視される構文は採らない ([SDR-0012](../decision-records/0012.sql_modeの既定値に固定し非推奨と無視される構文は採らない.md))
   - スキーマを持ち、minesql スキーマ (MySQL の mysql スキーマに相当) にシステムテーブルを置く
-  - 認証は 3 メカニズム、`caching_sha2_password` のみ、`minesql.user` を SQL で検索して照合する ([SDR-0013](../design-records/sdr/0013.認証の方式.md))
-  - アカウント管理ステートメント (`CREATE USER` / `ALTER USER` / `DROP USER`) を対象に含める ([SDR-0015](../design-records/sdr/0015.アカウント管理ステートメントを対象に含める.md))
-  - 権限はグローバル権限だけを持ち、11 個の権限と `GRANT` / `REVOKE ... ON *.*` を対象にし、kill と接続の一覧は同じアカウントの接続のみ ([SDR-0016](../design-records/sdr/0016.権限はグローバル権限だけを持つ.md))
+  - 認証は 3 メカニズム、`caching_sha2_password` のみ、`minesql.user` を SQL で検索して照合する ([SDR-0013](../decision-records/0013.認証の方式.md))
+  - アカウント管理ステートメント (`CREATE USER` / `ALTER USER` / `DROP USER`) を対象に含める ([SDR-0015](../decision-records/0015.アカウント管理ステートメントを対象に含める.md))
+  - 権限はグローバル権限だけを持ち、11 個の権限と `GRANT` / `REVOKE ... ON *.*` を対象にし、kill と接続の一覧は同じアカウントの接続のみ ([SDR-0016](../decision-records/0016.権限はグローバル権限だけを持つ.md))
   - データディクショナリ: ディクショナリテーブルはストレージエンジンのテーブルとして持ち、minesql スキーマのテーブルは固定 ID の共有テーブルスペースに置き、オブジェクトキャッシュを持ち、DDL は原子的に実行する
-    - SDI と `information_schema` は実装しない ([SDR-0017](../design-records/sdr/0017.SDIとinformation_schemaは実装しない.md))
-  - データ型は `VARCHAR`、`INT` (符号付き 4 バイト)、`VARBINARY` の 3 つ ([SDR-0018](../design-records/sdr/0018.データ型はVARCHAR・INT・VARBINARYを持つ.md))
+    - SDI と `information_schema` は実装しない ([SDR-0017](../decision-records/0017.SDIとinformation_schemaは実装しない.md))
+  - データ型は `VARCHAR`、`INT` (符号付き 4 バイト)、`VARBINARY` の 3 つ ([SDR-0018](../decision-records/0018.データ型はVARCHAR・INT・VARBINARYを持つ.md))
     - `AUTO_INCREMENT` は持ち、ロックのモードは 2 (AUTO-INC のテーブルロックを取らない) に固定する
     - `VARBINARY` はバイトの大小で比べ、`BINARY` と `BLOB` 系は持たない (2026-12-06 確定)
     - minesql スキーマのテーブルも、この 3 つの型だけで定義する (2026-12-06 確定)
     - 文字の文字セットと照合順序は utf8mb4 / utf8mb4_0900_ai_ci の 1 つに固定する (`VARBINARY` は binary)
-  - 型の規則は MySQL に合わせ、内部の値の型は整数・浮動小数点・文字列の 3 つで、小数は浮動小数点で持つ ([SDR-0019](../design-records/sdr/0019.型の規則はMySQLに合わせ小数は浮動小数点で持つ.md))
-  - 名前解決の規則は MySQL に合わせ、識別子は大文字小文字を区別しない ([SDR-0020](../design-records/sdr/0020.名前解決の規則はMySQLに合わせ識別子は大文字小文字を区別しない.md))
-  - プリペアは全種別で入口で権限を検査し、DML だけが名前解決・型決定と結合の単純化まで行う ([SDR-0021](../design-records/sdr/0021.プリペアで行うことの範囲.md))
+  - 型の規則は MySQL に合わせ、内部の値の型は整数・浮動小数点・文字列の 3 つで、小数は浮動小数点で持つ ([SDR-0019](../decision-records/0019.型の規則はMySQLに合わせ小数は浮動小数点で持つ.md))
+  - 名前解決の規則は MySQL に合わせ、識別子は大文字小文字を区別しない ([SDR-0020](../decision-records/0020.名前解決の規則はMySQLに合わせ識別子は大文字小文字を区別しない.md))
+  - プリペアは全種別で入口で権限を検査し、DML だけが名前解決・型決定と結合の単純化まで行う ([SDR-0021](../decision-records/0021.プリペアで行うことの範囲.md))
     - プリペアが定義を取得してストレージエンジンのテーブルを開き、テーブルのロックは実行時に行う (2026-12-05 に MySQL と同じにした)
-  - `KILL [CONNECTION] id` を対象に含め、`kill_client` は内部で `KILL` を実行する ([SDR-0022](../design-records/sdr/0022.KILLステートメントを対象に含める.md))
-  - `ALTER TABLE` を対象に含め、方式は COPY / INPLACE / INSTANT の 3 つを持つ ([SDR-0010](../design-records/sdr/0010.文法に含める構文の範囲.md)、[SDR-0027](../design-records/sdr/0027.ALTER_TABLEはCOPY・INPLACE・INSTANTの3方式を持つ.md))
+  - `KILL [CONNECTION] id` を対象に含め、`kill_client` は内部で `KILL` を実行する ([SDR-0022](../decision-records/0022.KILLステートメントを対象に含める.md))
+  - `ALTER TABLE` を対象に含め、方式は COPY / INPLACE / INSTANT の 3 つを持つ ([SDR-0010](../decision-records/0010.文法に含める構文の範囲.md)、[SDR-0027](../decision-records/0027.ALTER_TABLEはCOPY・INPLACE・INSTANTの3方式を持つ.md))
     - 受け付ける変更の種類と実行の方式は InnoDB と同じ
-  - メタデータロックを持ち (共有 / 排他、テーブルとスキーマ、トランザクションの終わりまで)、並行 DDL を対象に含める ([SDR-0025](../design-records/sdr/0025.メタデータロックを持つ.md))
-  - InnoDB の既定で有効な部品 (二重書き込みバッファ、線形先読み) を持ち、既定で無効な部品 (適応型ハッシュインデックス、変更バッファ、ランダム先読み) は持たない。行形式は DYNAMIC だけ ([SDR-0028](../design-records/sdr/0028.InnoDBの既定で無効な部品は持たない.md))
-  - バイナリログは持たず、コミットはストレージエンジンのコミットそのもの ([SDR-0029](../design-records/sdr/0029.バイナリログは持たない.md))
+  - メタデータロックを持ち (共有 / 排他、テーブルとスキーマ、トランザクションの終わりまで)、並行 DDL を対象に含める ([SDR-0025](../decision-records/0025.メタデータロックを持つ.md))
+  - InnoDB の既定で有効な部品 (二重書き込みバッファ、線形先読み) を持ち、既定で無効な部品 (適応型ハッシュインデックス、変更バッファ、ランダム先読み) は持たない。行形式は DYNAMIC だけ ([SDR-0028](../decision-records/0028.InnoDBの既定で無効な部品は持たない.md))
+  - バイナリログは持たず、コミットはストレージエンジンのコミットそのもの ([SDR-0029](../decision-records/0029.バイナリログは持たない.md))
   - ページサイズは 16 KB
-  - システムテーブルスペース (space 0) を持ち、トランザクションシステムのページと ID のカウンタを置く。テーブルとインデックスのデータは置かない ([SDR-0030](../design-records/sdr/0030.システムテーブルスペースを持つ.md))
+  - システムテーブルスペース (space 0) を持ち、トランザクションシステムのページと ID のカウンタを置く。テーブルとインデックスのデータは置かない ([SDR-0030](../decision-records/0030.システムテーブルスペースを持つ.md))
   - undo テーブルスペースは 2 つ持ち、undo ログはシステムテーブルスペースに置かない
   - ページのチェックサムは crc32 で持つ
-  - 一時テーブルスペースは持たない ([SDR-0031](../design-records/sdr/0031.一時テーブルスペースは持たない.md))
+  - 一時テーブルスペースは持たない ([SDR-0031](../decision-records/0031.一時テーブルスペースは持たない.md))
   - バッファプールは 1 インスタンスで、大きさは設定ファイルの値 (既定 128 MiB) で持ち起動後は変えない
   - 空きブロックの取り方は InnoDB と同じ 3 段で、単一ページフラッシュを持つ
-  - テーブルは主キーを必須にし、行 ID の隠しクラスタ化インデックスと UNIQUE キーの昇格は持たない ([SDR-0032](../design-records/sdr/0032.テーブルは主キーを必須にする.md))
-  - レコード形式は InnoDB の DYNAMIC と同じで、ページ外格納は持たない。全カラムの最大長の合計がレコードの上限を超える定義はエラー ([SDR-0033](../design-records/sdr/0033.レコード形式はDYNAMICと同じにしページ外格納は持たない.md))
+  - テーブルは主キーを必須にし、行 ID の隠しクラスタ化インデックスと UNIQUE キーの昇格は持たない ([SDR-0032](../decision-records/0032.テーブルは主キーを必須にする.md))
+  - レコード形式は InnoDB の DYNAMIC と同じで、ページ外格納は持たない。全カラムの最大長の合計がレコードの上限を超える定義はエラー ([SDR-0033](../decision-records/0033.レコード形式はDYNAMICと同じにしページ外格納は持たない.md))
   - ページのマージとツリーの高さの縮小は InnoDB と同じ規則で持ち、閾値 50% は固定
-  - B+Tree のラッチは S / SX / X の 3 種類で、ツリーを変える操作は SX で取る ([SDR-0034](../design-records/sdr/0034.B+TreeのラッチはS・SX・Xの3種類を持つ.md))
-  - 持たない部品のページは置かず、固定ページの番号を詰める ([SDR-0035](../design-records/sdr/0035.固定ページの番号は詰める.md))
+  - B+Tree のラッチは S / SX / X の 3 種類で、ツリーを変える操作は SX で取る ([SDR-0034](../decision-records/0034.B+TreeのラッチはS・SX・Xの3種類を持つ.md))
+  - 持たない部品のページは置かず、固定ページの番号を詰める ([SDR-0035](../decision-records/0035.固定ページの番号は詰める.md))
   - redo ログは InnoDB と同じく変更部分を型ごとの形式で書き、ページ全体のコピーは書かない
-  - redo ログの型は、MineSQL が持つ部品に当たる InnoDB の型をそのまま持つ ([SDR-0037](../design-records/sdr/0037.redoログの型はMineSQLが持つ部品に当たるInnoDBの型を持つ.md))
+  - redo ログの型は、MineSQL が持つ部品に当たる InnoDB の型をそのまま持つ ([SDR-0037](../decision-records/0037.redoログの型はMineSQLが持つ部品に当たるInnoDBの型を持つ.md))
   - redo ログのファイルは InnoDB 8.4 と同じ構成 (予備を含めて 32 本、最古のファイルを使い直す) で、容量は設定ファイルの値 (既定 100 MiB) で持ち起動後は変えない
   - オプティマイザとエグゼキュータ: 内部表が全件走査になる等結合はハッシュ結合で実行する
-  - 内部一時テーブルは持たず、結合の結果の並べ替えは filesort が直接行う ([SDR-0036](../design-records/sdr/0036.結合の結果の並べ替えは内部一時テーブルを使わずfilesortで行う.md))
+  - 内部一時テーブルは持たず、結合の結果の並べ替えは filesort が直接行う ([SDR-0036](../decision-records/0036.結合の結果の並べ替えは内部一時テーブルを使わずfilesortで行う.md))
   - コストモデルは MySQL と同じ 8 定数と式を固定値で持つ
   - 範囲オプティマイザは MySQL と同じ範囲 (インデックスマージ 3 種、WHERE のスキップスキャン) を持つ
   - 結合順序の探索は MySQL と同じ方式 (深さ制限つき全探索と打ち切り、既定の深さ 62)
@@ -81,12 +81,12 @@
   - サーバー側の行はテーブルごとの行バッファで持ち、コピーしない
   - UPDATE / DELETE は MySQL と同じ 2 経路 (走査しながら更新するか、行の位置を集めてから更新する)
   - filesort は MySQL と同じく一時ファイルへ退避してマージし、LIMIT は優先度キューを使う
-  - 行ロックは InnoDB と同じ 4 種類 (レコード、ギャップ、ネクストキー、挿入意図) を持ち、分離レベルは REPEATABLE READ と READ COMMITTED から設定ファイルの値で選ぶ (既定は REPEATABLE READ、セッションごとの `SET` は持たない) ([SDR-0026](../design-records/sdr/0026.行ロックはInnoDBと同じ種類を持つ.md))
+  - 行ロックは InnoDB と同じ 4 種類 (レコード、ギャップ、ネクストキー、挿入意図) を持ち、分離レベルは REPEATABLE READ と READ COMMITTED から設定ファイルの値で選ぶ (既定は REPEATABLE READ、セッションごとの `SET` は持たない) ([SDR-0026](../decision-records/0026.行ロックはInnoDBと同じ種類を持つ.md))
   - インデックスの統計は永続統計で持ち、`ANALYZE TABLE` を含める
     - ヒストグラム (`ANALYZE TABLE ... UPDATE HISTOGRAM` / `DROP HISTOGRAM`) を含める (2026-12-06 確定)
-      - バケットは 1 行ずつ別のディクショナリテーブルに保存する ([SDR-0038](../design-records/sdr/0038.ヒストグラムはバケットを1行ずつ別のディクショナリテーブルに保存する.md))
+      - バケットは 1 行ずつ別のディクショナリテーブルに保存する ([SDR-0038](../decision-records/0038.ヒストグラムはバケットを1行ずつ別のディクショナリテーブルに保存する.md))
       - 理由: 「やらないこと」に載っておらず、オプティマイザが条件のフィルタ率の計算に使う仕組みのため
-  - 外部キーを対象に含め、参照アクションは `RESTRICT` だけにし、子のインデックスはサーバーが作り、`REFERENCES` 権限を要求する ([SDR-0024](../design-records/sdr/0024.外部キーの範囲.md))
+  - 外部キーを対象に含め、参照アクションは `RESTRICT` だけにし、子のインデックスはサーバーが作り、`REFERENCES` 権限を要求する ([SDR-0024](../decision-records/0024.外部キーの範囲.md))
   - 上記以外の「やらないこと」は [issue #120](https://github.com/ren-yamanashi/minesql/issues/120) が正
 
 ## 文書の構成
