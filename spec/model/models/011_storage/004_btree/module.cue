@@ -290,11 +290,12 @@ elements: {
 }
 
 relations: {
-	"index-root":    {from: "btree.index", to: "btree.node", label: "ルートノードを持つ", source: {section: "構成要素", lines: [77]}}
-	"node-siblings": {from: "btree.node", to: "btree.node", label: "同じレベルの前後のノードを指す", source: {section: "構成要素", lines: [78]}}
-	"node-records":  {from: "btree.node", to: "btree.record", label: "持つ", source: {section: "構成要素", lines: [79]}}
+	"index-root":    {from: "btree.index", kind: "composes", to: "btree.node", label: "ルートノードを持つ", source: {section: "構成要素", lines: [77]}}
+	"node-siblings": {from: "btree.node", kind: "references", to: "btree.node", label: "同じレベルの前後のノードを指す", source: {section: "構成要素", lines: [78]}}
+	"node-records":  {from: "btree.node", kind: "composes", to: "btree.record", label: "持つ", source: {section: "構成要素", lines: [79]}}
 	"record-child": {
 		from:   "btree.record"
+		kind:   "references"
 		to:     "btree.node"
 		label:  "ノードポインタが子ノードを指す"
 		links:  [{to: "elements.btree.record", part: "kinds.ノードポインタ"}]
@@ -302,6 +303,7 @@ relations: {
 	}
 	"record-next": {
 		from:  "btree.record"
+		kind:  "references"
 		to:    "btree.record"
 		label: "次のレコードを指す"
 		count: "1 (上端レコードは 0)"
@@ -321,6 +323,7 @@ relations: {
 	}
 	"slot-owned-records": {
 		from:   "btree.node.pageDirectory.slot"
+		kind:   "aggregates"
 		to:     "btree.record"
 		label:  "所有する"
 		count:  "4〜8 (先頭のスロットは 1、末尾のスロットは 1〜8)"
@@ -329,6 +332,7 @@ relations: {
 	}
 	"slot-owner": {
 		from:  "btree.node.pageDirectory.slot"
+		kind:  "references"
 		to:    "btree.record"
 		label: "所有するレコードのうち最後のレコード (所有者) を指す"
 		count: 1
@@ -345,6 +349,7 @@ relations: {
 	}
 	"page-header-slots": {
 		from:  "btree.node.pageHeader"
+		kind:  "uses"
 		to:    "btree.node.pageDirectory.slot"
 		label: "スロット数を持つ"
 		links: [
@@ -358,6 +363,7 @@ relations: {
 	}
 	"page-header-record-count": {
 		from:  "btree.node.pageHeader"
+		kind:  "uses"
 		to:    "btree.record"
 		label: "レコード数と確保済みのレコード数を持つ"
 		links: [
@@ -373,6 +379,7 @@ relations: {
 	}
 	"page-header-last-insert": {
 		from:  "btree.node.pageHeader"
+		kind:  "references"
 		to:    "btree.record"
 		label: "最後に挿入したレコードを指す"
 		count: "1 (最後の挿入位置が無ければ 0)"
@@ -392,6 +399,7 @@ relations: {
 	}
 	"page-header-free-list-head": {
 		from:  "btree.node.pageHeader"
+		kind:  "references"
 		to:    "btree.node.freeList"
 		label: "リストの先頭のレコードを指す (なければ 0)"
 		links: [
@@ -405,6 +413,7 @@ relations: {
 	}
 	"page-header-free-list-size": {
 		from:  "btree.node.pageHeader"
+		kind:  "uses"
 		to:    "btree.node.freeList"
 		label: "削除で空いたレコードの大きさの合計を持つ"
 		links: [
@@ -418,6 +427,7 @@ relations: {
 	}
 	"free-list-records": {
 		from:  "btree.node.freeList"
+		kind:  "aggregates"
 		to:    "btree.record"
 		label: "削除したレコードの領域を繋ぐ"
 		links: [{to: "rules.free-list-push"}]
@@ -426,10 +436,11 @@ relations: {
 			{section: "ノード", lines: [130]},
 		]
 	}
-	"cursor-record":     {from: "btree.cursor", to: "btree.record", label: "指す", source: {section: "構成要素", lines: [81]}}
-	"persistent-cursor": {from: "btree.persistentCursor", to: "btree.cursor", label: "持つ", count: 1, source: {section: "構成要素", lines: [65, 82]}}
+	"cursor-record":     {from: "btree.cursor", kind: "references", to: "btree.record", label: "指す", source: {section: "構成要素", lines: [81]}}
+	"persistent-cursor": {from: "btree.persistentCursor", kind: "composes", to: "btree.cursor", label: "持つ", count: 1, source: {section: "構成要素", lines: [65, 82]}}
 	"btree-tablespace": {
 		from:  "btree"
+		kind:  "uses"
 		to:    "tablespace"
 		label: "ページの確保と解放"
 		links: [
@@ -447,12 +458,14 @@ relations: {
 	}
 	"btree-buffer": {
 		from:   "btree"
+		kind:   "uses"
 		to:     "buffer"
 		label:  "ページの読み書き"
 		source: {section: "B+Tree", lines: [5]}
 	}
 	"saved-position-buffer": {
 		from:  "btree.persistentCursor.savedPosition"
+		kind:  "uses"
 		to:    "buffer"
 		label: "バッファプールがページごとに持つ、ページの変更回数を控える"
 		links: [
@@ -467,6 +480,7 @@ relations: {
 	}
 	"persistent-cursor-mini-transaction": {
 		from:  "btree.persistentCursor"
+		kind:  "uses"
 		to:    "miniTransaction"
 		label: "mini-transaction をまたいで走査の位置を保つ"
 		links: [
@@ -477,6 +491,7 @@ relations: {
 	}
 	"btree-mini-transaction": {
 		from:  "btree"
+		kind:  "uses"
 		to:    "miniTransaction"
 		label: "前へ進む走査で下端レコードに達したときと、悲観モードの更新で、位置を保存してコミットする"
 		links: [
@@ -491,9 +506,10 @@ relations: {
 			{section: "更新", lines: [469]},
 		]
 	}
-	"open-table-cursor": {from: "openTable", to: "btree.cursor", label: "行の読み書きに使う", source: {section: "構成要素", lines: [83]}}
+	"open-table-cursor": {from: "openTable", kind: "uses", to: "btree.cursor", label: "行の読み書きに使う", source: {section: "構成要素", lines: [83]}}
 	"open-table-persistent": {
 		from:  "openTable"
+		kind:  "uses"
 		to:    "btree.persistentCursor"
 		label: "行を読む操作で、位置を保存し復元する"
 		links: [
@@ -508,6 +524,7 @@ relations: {
 	}
 	"purge-cursor": {
 		from:  "purge"
+		kind:  "uses"
 		to:    "btree.cursor"
 		label: "削除マークつきのレコードを消すのに使う"
 		links: [{to: "responsibilities.delete", part: "cases.2"}]
@@ -518,6 +535,7 @@ relations: {
 	}
 	"ddl-index": {
 		from:   "ddl"
+		kind:   "uses"
 		to:     "btree.index"
 		label:  "作成・解放・構築する"
 		links:  [{to: "responsibilities.create-free"}]
@@ -525,6 +543,7 @@ relations: {
 	}
 	"statistics-node": {
 		from:  "statistics"
+		kind:  "uses"
 		to:    "btree.node"
 		label: "リーフノードをサンプリングする"
 		links: [
@@ -538,6 +557,7 @@ relations: {
 	}
 	"dictionary-index": {
 		from:   "dictionary"
+		kind:   "references"
 		to:     "btree.index"
 		label:  "定義がルートノードのページ番号を持つ"
 		links:  [{to: "elements.btree.index", part: "attributes.ルートノードのページ番号"}]
@@ -545,6 +565,7 @@ relations: {
 	}
 	"optimizer-index": {
 		from:   "optimizer"
+		kind:   "uses"
 		to:     "btree.index"
 		label:  "区間の行数の見積もりを要求する"
 		links:  [{to: "flows.estimate-rows"}]

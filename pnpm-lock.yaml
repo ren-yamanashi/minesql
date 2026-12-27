@@ -242,6 +242,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: catalog:react
         version: 6.4.0(vite@8.4.6(@types/node@26.6.12))
+      elkjs:
+        specifier: 0.12.2
+        version: 0.12.2
       fast-check:
         specifier: 5.0.1
         version: 5.0.1
@@ -1098,6 +1101,9 @@ packages:
 
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
+
+  elkjs@0.12.2:
+    resolution: {integrity: sha512-YC42gyUwsOeKWB/EVTr1abEnNhDEoz+qeLshCBufNW0qrJPcxk+/s1lih4Sbke4BOgjficJGvJ2D9jL/QTC/ew==}
 
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
@@ -2043,6 +2049,8 @@ snapshots:
   detect-libc@2.1.2: {}
 
   dom-accessibility-api@0.5.16: {}
+
+  elkjs@0.12.2: {}
 
   es-module-lexer@2.3.2: {}
 

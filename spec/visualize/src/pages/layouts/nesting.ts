@@ -65,15 +65,12 @@ export function nestingsOf(model: LayoutModel): Nesting[] {
   return [...found.values()];
 }
 
-// Relations have no kind in the model, so the label is what tells having from pointing at
-const holds = (label: string | undefined): boolean => label?.endsWith("持つ") ?? false;
-
 /** Layouts that are inside no field, under the layouts of the element that has theirs. */
 export function holdingsOf(model: LayoutModel, nestings: Nesting[]): Holding[] {
   const nested = new Set(nestings.map((nesting) => nesting.child));
   const layouts = Object.entries(model.layouts).filter(([id]) => !nested.has(id));
-  return Object.values(model.relations).flatMap(({ from, to, label }) => {
-    if (!holds(label) || from === to) return [];
+  return Object.values(model.relations).flatMap(({ kind, from, to }) => {
+    if (kind !== "composes") return [];
     const hosts = layouts.filter(([, layout]) => layout.of === from);
     const children = layouts.filter(([, layout]) => layout.of === to);
     return hosts.flatMap(([host]) => children.map(([child]) => ({ host, child })));

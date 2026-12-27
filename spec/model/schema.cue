@@ -135,7 +135,13 @@ _item: {
 	links?:  [...#Link]
 }
 
+// 構成要素の間の関係。kind は関係の種類で、次の順に当て、最初に当てはまるものにする
+//   - composes: to を自分の部分として持つ (位置で指していても、部分ならこれにする)
+//   - aggregates: 別の構成要素のページにある to を束ねる
+//   - references: to の位置か、to のルートノードの位置を持つ
+//   - uses: to の操作や値を使う、to の数や大きさを控える、または to をまたいで働く
 #Relation: {
+	kind: "composes" | "aggregates" | "references" | "uses"
 	from: string
 	to:   string
 	if !list.Contains(_elementIDs, from) {

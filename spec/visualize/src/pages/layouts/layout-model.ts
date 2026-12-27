@@ -56,7 +56,7 @@ export type Item = {
   links?: Link[];
 };
 
-export type Relation = { from: string; to: string; label?: string; links?: Link[] };
+export type Relation = { kind: string; from: string; to: string; label?: string; links?: Link[] };
 
 export type LayoutModel = {
   layouts: Record<string, Layout>;
