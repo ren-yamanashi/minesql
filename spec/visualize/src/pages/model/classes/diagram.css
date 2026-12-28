@@ -31,14 +31,19 @@
   gap: 6px;
 }
 
+.classes-place {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .classes-buttons {
   display: flex;
   gap: 6px;
-  margin-left: auto;
 }
 
 .classes-path {
-  flex-basis: 100%;
   font-size: 13px;
 }
 
@@ -154,8 +159,13 @@
   fill: var(--surface);
 }
 
-.classes-box:hover rect {
+.classes-box:hover rect,
+.classes-box.is-selected rect {
   stroke: var(--accent);
+}
+
+.classes-box.is-selected rect {
+  stroke-width: 2.5;
 }
 
 .classes-box text {
@@ -201,8 +211,14 @@
   dominant-baseline: central;
 }
 
-.classes-window a:hover .classes-line text {
+.classes-window a:hover .classes-line text,
+.classes-line.is-selected text {
   fill: var(--accent);
+}
+
+.classes-line.is-selected path:not(.classes-hit) {
+  stroke: var(--accent);
+  stroke-width: 2.5;
 }
 
 .classes-marker path {

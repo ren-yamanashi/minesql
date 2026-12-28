@@ -1,4 +1,4 @@
-import { href } from "../../route/route";
+import { hrefWith, useRoute } from "../../route/route";
 import type { Entry } from "./entries";
 import { type Connection, type Neighbor, neighborsOf } from "./connections";
 
@@ -27,7 +27,7 @@ function Label({ connection: { kind, at, part } }: { connection: Connection }) {
 function Row({ neighbor: { entry, connections } }: { neighbor: Neighbor }) {
   return (
     <li>
-      <a href={href("model", { item: entry.key })}>
+      <a href={hrefWith(useRoute(), { item: entry.key })}>
         <code>{entry.key}</code>
         <span className="model-name">{entry.name}</span>
       </a>
@@ -41,9 +41,9 @@ function Row({ neighbor: { entry, connections } }: { neighbor: Neighbor }) {
 export function Neighbors({ entry, side }: { entry: Entry; side: "in" | "out" }) {
   const neighbors = neighborsOf(entry, side);
   return (
-    <section className={`model-side is-${side}`}>
+    <section className="model-side">
       <h3>
-        {side === "in" ? "この項目を指す項目 →" : "→ この項目が指す項目"} <span>{neighbors.length}</span>
+        {side === "in" ? "この項目を指す項目" : "この項目が指す項目"} <span>{neighbors.length}</span>
       </h3>
       {neighbors.length === 0 ? (
         <p>無し</p>
