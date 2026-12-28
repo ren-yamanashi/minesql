@@ -1,5 +1,3 @@
-import { model } from "../../../model/model";
-
 type Property = { summary?: string; note?: string; when?: string };
 
 type Element = {
@@ -9,15 +7,16 @@ type Element = {
   role?: "operation";
   summary?: string;
   kinds?: Record<string, Property>;
+  refs?: { kind: string; target: string }[];
 };
 
 type RelationKind = "composes" | "aggregates" | "references" | "uses";
 
-type Relation = { kind: RelationKind; from: string; to: string; label?: string; count?: number | string };
+type Relation = { kind: RelationKind; from: string; to: string };
 
 export type ClassModel = { elements: Record<string, Element>; relations: Record<string, Relation> };
 
-/** `item` is the item of the model that the box or the line stands for, like "elements.btree.node". */
+/** `item` is the item of the model that the box stands for, like "elements.btree.node". */
 export type Box = {
   id: string;
   item?: string;
@@ -28,19 +27,18 @@ export type Box = {
   frame?: string;
   /** Whether a diagram of its own shows what is inside. */
   opens: boolean;
+  /** The box that opens for what this one stands for, when another diagram shows it. */
+  leads?: string;
 };
 export type Line = {
   id: string;
-  item?: string;
+  /** The relations of the model that the line stands for, like "relations.index-root". A line to a kind has none. */
+  items: string[];
   kind: RelationKind | "inherits";
   from: string;
   to: string;
-  /** One for each relation that the line stands for. */
-  labels: string[];
 };
 export type Graph = { boxes: Box[]; lines: Line[] };
-
-export const classModel = model as unknown as ClassModel;
 
 const kindId = (element: string, kind: string): string => `${element}#${kind}`;
 
@@ -53,7 +51,7 @@ function hintOf({ note, summary, when }: Property): string | undefined {
 export const isFrameLike = ({ look }: Box): boolean => look === "frame" || look === "group";
 
 /** The elements around the element, from the outermost to itself. */
-function pathOf({ elements }: ClassModel, id: string): string[] {
+export function pathOf({ elements }: ClassModel, id: string): string[] {
   const { parent } = elements[id];
   return parent === undefined ? [id] : [...pathOf({ elements, relations: {} }, parent), id];
 }
@@ -67,9 +65,6 @@ function standIn(model: ClassModel, id: string, frame: string | undefined): stri
   const around = frame === undefined ? [] : pathOf(model, frame);
   return pathOf(model, id).find((one, at) => one !== around[at]);
 }
-
-const labelOf = ({ label, count }: Relation): string =>
-  [label, count === undefined ? undefined : `[${count}]`].filter((one) => one !== undefined).join(" ");
 
 /** The relations of what is in the frame, with those between the same two boxes as one line. */
 function linesOf(model: ClassModel, frame: string | undefined): Line[] {
@@ -87,9 +82,7 @@ function linesOf(model: ClassModel, frame: string | undefined): Line[] {
     const end = (one: string, other: string) => (one === frame && isInside(other) ? otherOf(one) : one);
     const ends = { from: end(from, to), to: end(to, from) };
     const key = `${kind} ${ends.from} ${ends.to}`;
-    const same = lines.get(key);
-    const labels = [...(same?.labels ?? []), labelOf(relation)].filter((label) => label !== "");
-    lines.set(key, { id: key, item: same === undefined ? `relations.${id}` : undefined, kind, ...ends, labels });
+    lines.set(key, { id: key, items: [...(lines.get(key)?.items ?? []), `relations.${id}`], kind, ...ends });
   }
   return [...lines.values()];
 }
@@ -140,7 +133,7 @@ export function graphOf(model: ClassModel, frame?: string): Graph {
 
   const inherited = children.flatMap((id) =>
     Object.keys(elements[id].kinds ?? {}).map((name): Line => {
-      return { id: `inherits ${kindId(id, name)}`, kind: "inherits", from: kindId(id, name), to: id, labels: [] };
+      return { id: `inherits ${kindId(id, name)}`, items: [], kind: "inherits", from: kindId(id, name), to: id };
     }),
   );
   return {

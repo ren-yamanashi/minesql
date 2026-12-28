@@ -1,24 +1,11 @@
 import { isFrameLike } from "./graph";
 import { framePadding, leastSize, type Placed, type PlacedBox, type PlacedLine, type Point, type Rect } from "./layout";
-import {
-  connect,
-  facing,
-  isOnEdge,
-  isVertical,
-  leaves,
-  onSide,
-  pointAt,
-  portAt,
-  portNear,
-  shareAt,
-  slide,
-  tidy,
-} from "./route";
+import { connect, facing, isOnEdge, isVertical, leaves, onSide, portAt, portNear, slide, tidy } from "./route";
 
 /** Where the boxes and the lines of one diagram were put by hand. */
 export type Saved = {
   boxes: Record<string, Rect>;
-  lines: Record<string, { points: Point[]; label?: Point }>;
+  lines: Record<string, { points: Point[] }>;
 };
 /** The diagrams arranged by hand, by the element whose inside they show. The outermost one is `whole`. */
 export type Arrangement = Record<string, Saved | undefined>;
@@ -28,8 +15,7 @@ export type Grab =
   | { kind: "box"; id: string }
   | { kind: "corner"; id: string; isFirst: boolean }
   | { kind: "part"; id: string; at: number }
-  | { kind: "end"; id: string; isFirst: boolean }
-  | { kind: "label"; id: string };
+  | { kind: "end"; id: string; isFirst: boolean };
 
 const GRID = 4;
 const ROOM = 12;
@@ -78,15 +64,6 @@ const boxIn = ({ boxes }: Placed, id: string): PlacedBox => {
   return found;
 };
 
-/** Gives the line its new way, and takes the label along with the place on the line that it is closest to. */
-function withPoints(placed: PlacedLine, points: Point[]): PlacedLine {
-  const { label } = placed;
-  if (label === undefined) return { ...placed, points };
-  const share = shareAt(placed.points, { x: label.x + label.width / 2, y: label.y + label.height / 2 });
-  const by = minus(pointAt(points, share), pointAt(placed.points, share));
-  return { ...placed, points, label: { ...label, ...add(label, by) } };
-}
-
 /** Where the end of a line goes when its box is moved or takes another size. */
 function endOn(point: Point, before: Rect, after: Rect): Point {
   const isMoved = before.width === after.width && before.height === after.height;
@@ -102,12 +79,7 @@ function follow(placed: PlacedLine, before: Placed, after: Placed): PlacedLine {
   const end = endOn(last, to, boxIn(after, line.to));
   const by = minus(start, points[0]);
   if (isSame(by, minus(end, last))) {
-    return isSame(by, { x: 0, y: 0 })
-      ? placed
-      : withPoints(
-          placed,
-          points.map((point) => add(point, by)),
-        );
+    return isSame(by, { x: 0, y: 0 }) ? placed : { ...placed, points: points.map((point) => add(point, by)) };
   }
   const sides = [portAt(from, points[0]).side, portAt(to, last).side] as const;
   if (points.length > 2) {
@@ -115,9 +87,9 @@ function follow(placed: PlacedLine, before: Placed, after: Placed): PlacedLine {
     const next = way.length - 2;
     way[1] = { ...way[1], ...(isVertical(sides[0]) ? { x: start.x } : { y: start.y }) };
     way[next] = { ...way[next], ...(isVertical(sides[1]) ? { x: end.x } : { y: end.y }) };
-    if (leaves(way, ...sides)) return withPoints(placed, tidy(way));
+    if (leaves(way, ...sides)) return { ...placed, points: tidy(way) };
   }
-  return withPoints(placed, connect({ point: start, side: sides[0] }, { point: end, side: sides[1] }));
+  return { ...placed, points: connect({ point: start, side: sides[0] }, { point: end, side: sides[1] }) };
 }
 
 function withBoxes(placed: Placed, boxes: PlacedBox[]): Placed {
@@ -153,14 +125,13 @@ function moveCorner(placed: Placed, id: string, isFirst: boolean, by: Point): Pl
 
 function moveLine(placed: Placed, one: PlacedLine, grab: Grab, by: Point): PlacedLine {
   const [from, to] = [boxIn(placed, one.line.from), boxIn(placed, one.line.to)];
-  const { points, label } = one;
-  if (grab.kind === "label") return label === undefined ? one : { ...one, label: { ...label, ...add(label, by) } };
-  if (grab.kind === "part") return withPoints(one, slide(points, grab.at, by, from, to));
+  const { points } = one;
+  if (grab.kind === "part") return { ...one, points: slide(points, grab.at, by, from, to) };
   if (grab.kind !== "end") return one;
   const [first, last] = [points[0], points[points.length - 1]];
   const start = grab.isFirst ? portNear(from, add(first, by)) : { point: first, side: portAt(from, first).side };
   const end = grab.isFirst ? { point: last, side: portAt(to, last).side } : portNear(to, add(last, by));
-  return withPoints(one, connect(start, end));
+  return { ...one, points: connect(start, end) };
 }
 
 /** The diagram after what was grabbed is moved. Its bounds stay, so that it does not jump under the pointer. */
@@ -174,8 +145,7 @@ export function moved(placed: Placed, grab: Grab, by: Point): Placed {
 /** Fits the bounds of the diagram to what is in it. */
 export function bounded(placed: Placed): Placed {
   const points = placed.lines.flatMap(({ points }) => points.map((point) => ({ ...point, width: 0, height: 0 })));
-  const labels = placed.lines.flatMap(({ label }) => label ?? []);
-  const { x, y, width, height } = around([...placed.boxes, ...points, ...labels]);
+  const { x, y, width, height } = around([...placed.boxes, ...points]);
   return { ...placed, x: x - ROOM, y: y - ROOM, width: width + 2 * ROOM, height: height + 2 * ROOM };
 }
 
@@ -189,9 +159,7 @@ export function savedOf({ boxes, lines }: Placed): Saved {
   };
   return {
     boxes: Object.fromEntries(boxes.map((one) => [one.box.id, wholeRect(one)])),
-    lines: Object.fromEntries(
-      lines.map(({ line, points, label }) => [line.id, { points: points.map(whole), label: label && whole(label) }]),
-    ),
+    lines: Object.fromEntries(lines.map(({ line, points }) => [line.id, { points: points.map(whole) }])),
   };
 }
 
@@ -217,8 +185,7 @@ export function arranged(placed: Placed, saved: Saved | undefined): Placed {
     const [from, to] = [boxIn(result, one.line.from), boxIn(result, one.line.to)];
     const kept = saved.lines[one.line.id];
     const isKept = kept && isOnEdge(from, kept.points[0]) && isOnEdge(to, kept.points[kept.points.length - 1]);
-    const line = withPoints(one, isKept ? kept.points : connect(...facing(from, to)));
-    return isKept && line.label && kept.label ? { ...line, label: { ...line.label, ...kept.label } } : line;
+    return { ...one, points: isKept ? kept.points : connect(...facing(from, to)) };
   });
   return bounded({ ...result, lines });
 }

@@ -1,10 +1,11 @@
 import { memo, type MouseEvent, type PointerEvent, useState } from "react";
 import { href } from "../../../route/route";
 import { isFrameLike, type Line } from "./graph";
-import { FRAME_LEFT, HEAD_HEIGHT, LABEL_HEIGHT, type PlacedBox, type PlacedLine } from "./layout";
+import { FRAME_LEFT, HEAD_HEIGHT, type PlacedBox, type PlacedLine } from "./layout";
 import { Grips, grabs } from "./grips";
 import { markersOf } from "./notation";
 import { originOf, type Sheet } from "./sheets";
+import { itemOf } from "./whole";
 
 type Focus = { box?: string; line?: string };
 
@@ -12,7 +13,7 @@ type Props = {
   sheet: Sheet;
   /** The place that the address names, which a link to an item keeps. */
   place?: string;
-  /** The item that is shown beside the diagram. */
+  /** The items that are shown beside the diagram, as the address names them. */
   item?: string;
   isAround: boolean;
   /** Whether it lies in a box of the level where the reader is. */
@@ -23,14 +24,15 @@ type Props = {
 
 type Links = Pick<Props, "place" | "item">;
 
-const selected = (one: string | undefined, { item }: Links): string =>
-  one !== undefined && one === item ? "is-selected" : "";
+/** The address names several items with commas between them, as a line stands for several relations. */
+const selected = (items: string[], { item }: Links): string =>
+  item !== undefined && item.split(",").some((one) => items.includes(one)) ? "is-selected" : "";
 
-/** Opens the details of the item in place of the menu of the browser. */
-const showsDetails = (item: string, { place }: Links) => ({
+/** Opens the details of the items in place of the menu of the browser. */
+const showsDetails = (items: string[], { place }: Links) => ({
   onContextMenu: (event: MouseEvent) => {
     event.preventDefault();
-    window.location.hash = href("model", { in: place, item });
+    window.location.hash = href("model", { in: place, item: items.join(",") });
   },
 });
 
@@ -54,55 +56,41 @@ function BoxView({ placed, links, onFocus }: { placed: PlacedBox; links: Links; 
       </text>
     </>
   );
+  const opening = box.opens ? box.id : box.leads;
   // A frame says 詳細を見る beside its name, and the other boxes show their details by the right button only
-  const target = box.opens ? { in: box.id } : box.look === "frame" ? { in: links.place, item: box.item } : undefined;
-  const className = `classes-box is-${box.look} ${box.opens ? "is-opening" : ""} ${selected(box.item, links)}`;
-  const grab = grabs({ kind: "box", id: box.id });
-  if (box.item === undefined)
-    return (
-      <g className={className} {...grab}>
-        {drawn}
-      </g>
-    );
+  const details = box.look === "frame" ? { in: links.place, item: box.item } : undefined;
+  const target = opening === undefined ? details : { in: opening };
+  const items = box.item === undefined ? [] : [box.item];
+  const className = `classes-box is-${box.look} ${opening === undefined ? "" : "is-opening"} ${selected(items, links)}`;
+  const shared = {
+    className,
+    ...grabs({ kind: "box", id: box.id }),
+    onPointerEnter: () => onFocus(isFrame ? undefined : box.id),
+    onPointerLeave: () => onFocus(),
+  };
+  if (box.item === undefined) return <g {...shared}>{drawn}</g>;
   return (
-    <a
-      className={className}
-      href={target && href("model", target)}
-      {...showsDetails(box.item, links)}
-      {...grab}
-      onPointerEnter={() => onFocus(isFrame ? undefined : box.id)}
-      onPointerLeave={() => onFocus()}
-    >
+    <a href={target && href("model", target)} {...showsDetails(items, links)} {...shared}>
       {drawn}
     </a>
   );
 }
 
 function LineView({ placed, links, onFocus }: { placed: PlacedLine; links: Links; onFocus: (line?: string) => void }) {
-  const { line, points, label } = placed;
+  const { line, points } = placed;
   const path = points.map(({ x, y }, at) => `${at === 0 ? "M" : "L"} ${x} ${y}`).join(" ");
   const drawn = (
     <g
-      className={`classes-line is-${line.kind} ${selected(line.item, links)}`}
+      className={`classes-line is-${line.kind} ${selected(line.items, links)}`}
       onPointerEnter={() => onFocus(line.id)}
       onPointerLeave={() => onFocus()}
     >
       <path className="classes-hit" d={path} />
       <path d={path} {...markersOf(line.kind)} />
-      {label !== undefined && (
-        <>
-          <rect x={label.x} y={label.y} width={label.width} height={label.height} />
-          {label.texts.map((text, at) => (
-            <text key={at} x={label.x + label.width / 2} y={label.y + 2 + LABEL_HEIGHT * (at + 0.5)}>
-              {text}
-            </text>
-          ))}
-        </>
-      )}
     </g>
   );
-  if (line.item === undefined) return drawn;
-  return <a {...showsDetails(line.item, links)}>{drawn}</a>;
+  if (line.items.length === 0) return drawn;
+  return <a {...showsDetails(line.items, links)}>{drawn}</a>;
 }
 
 /** The diagram of one level where it lies in the picture. Not drawn anew at each move of the picture, as its props stay the same. */
@@ -128,7 +116,7 @@ export const SheetView = memo(function SheetView({ sheet, place, item, isAround,
       onClick={() => setFocus({})}
     >
       {sheet.id !== undefined && (
-        <rect className="classes-paper" {...sheet.around} {...showsDetails(`elements.${sheet.id}`, links)} />
+        <rect className="classes-paper" {...sheet.around} {...showsDetails([itemOf(sheet.id)], links)} />
       )}
       <g
         transform={`translate(${x} ${y}) scale(${sheet.scale})`}

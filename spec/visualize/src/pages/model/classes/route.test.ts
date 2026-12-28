@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { connect, facing, isOnEdge, leaves, pointAt, portNear, shareAt, type Side, slide, tidy } from "./route";
+import { connect, facing, isOnEdge, leaves, portNear, type Side, slide, tidy } from "./route";
 
 const box = (x: number, y: number) => ({ x, y, width: 100, height: 40 });
 const sides: Side[] = ["top", "bottom", "left", "right"];
@@ -155,39 +155,5 @@ describe("tidy", () => {
       { x: 0, y: 20 },
       { x: 30, y: 20 },
     ]);
-  });
-});
-
-const bent = [
-  { x: 0, y: 0 },
-  { x: 0, y: 10 },
-  { x: 30, y: 10 },
-];
-
-describe("pointAt", () => {
-  it.each([
-    [0, { x: 0, y: 0 }],
-    [0.5, { x: 10, y: 10 }],
-    [1, { x: 30, y: 10 }],
-  ])("measures the share of %d along the line", (share, expected) => {
-    // WHEN
-    const point = pointAt(bent, share);
-
-    // THEN
-    expect(point).toEqual(expected);
-  });
-});
-
-describe("shareAt", () => {
-  it.each([
-    [{ x: -5, y: 4 }, 0.1],
-    [{ x: 10, y: 25 }, 0.5],
-    [{ x: 90, y: 10 }, 1],
-  ])("is the place on the line that is closest to %o", (point, expected) => {
-    // WHEN
-    const share = shareAt(bent, point);
-
-    // THEN
-    expect(share).toBeCloseTo(expected);
   });
 });

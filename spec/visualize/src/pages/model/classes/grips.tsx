@@ -20,7 +20,7 @@ function Corners({ placed: { box, x, y, width, height } }: { placed: PlacedBox }
   ));
 }
 
-function LineGrips({ placed: { line, points, label } }: { placed: PlacedLine }) {
+function LineGrips({ placed: { line, points } }: { placed: PlacedLine }) {
   const { id } = line;
   const parts = points.slice(1).map((to, at) => ({ from: points[at], to }));
   return (
@@ -36,16 +36,6 @@ function LineGrips({ placed: { line, points, label } }: { placed: PlacedLine }) 
       {[points[0], points[points.length - 1]].map(({ x, y }, at) => (
         <circle key={at} className="grip-end" cx={x} cy={y} r="4" {...grabs({ kind: "end", id, isFirst: at === 0 })} />
       ))}
-      {label !== undefined && (
-        <rect
-          className="grip-label"
-          x={label.x}
-          y={label.y}
-          width={label.width}
-          height={label.height}
-          {...grabs({ kind: "label", id })}
-        />
-      )}
     </g>
   );
 }

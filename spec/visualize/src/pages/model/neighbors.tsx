@@ -1,5 +1,5 @@
 import { hrefWith, useRoute } from "../../route/route";
-import type { Entry } from "./entries";
+import { addressOf, type Entry } from "./entries";
 import { type Connection, type Neighbor, neighborsOf } from "./connections";
 
 const kindNames: Record<string, string> = {
@@ -27,7 +27,7 @@ function Label({ connection: { kind, at, part } }: { connection: Connection }) {
 function Row({ neighbor: { entry, connections } }: { neighbor: Neighbor }) {
   return (
     <li>
-      <a href={hrefWith(useRoute(), { item: entry.key })}>
+      <a href={hrefWith(useRoute(), { item: addressOf(entry) })}>
         <code>{entry.key}</code>
         <span className="model-name">{entry.name}</span>
       </a>
@@ -50,7 +50,7 @@ export function Neighbors({ entry, side }: { entry: Entry; side: "in" | "out" })
       ) : (
         <ul>
           {neighbors.map((neighbor) => (
-            <Row key={neighbor.entry.key} neighbor={neighbor} />
+            <Row key={addressOf(neighbor.entry)} neighbor={neighbor} />
           ))}
         </ul>
       )}

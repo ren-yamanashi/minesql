@@ -4,12 +4,12 @@ import type { Plugin } from "vite-plus";
 
 const file = fileURLToPath(new URL("../src/pages/model/classes/arrangement.json", import.meta.url));
 
-type Change = { module: string; key: string; saved?: unknown };
+type Change = { key: string; saved?: unknown };
 
-async function keep({ module, key, saved }: Change): Promise<void> {
+async function keep({ key, saved }: Change): Promise<void> {
   const all = JSON.parse(await readFile(file, "utf8"));
   // A diagram without an arrangement is left out of the JSON, as its value is undefined
-  const arrangement = { ...all, [module]: { ...all[module], [key]: saved } };
+  const arrangement = { ...all, [key]: saved };
   await writeFile(file, `${JSON.stringify(arrangement, null, 2)}\n`);
 }
 

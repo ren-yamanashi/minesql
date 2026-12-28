@@ -143,6 +143,12 @@
   --surface: var(--opening);
 }
 
+/* The box under it takes the clicks, or the reader could not go into what they see in the box */
+.classes-sheet.is-within,
+.classes-sheet.is-within .classes-hit {
+  pointer-events: none;
+}
+
 /* Not the paper, through which the levels further out would show */
 .classes-sheet.is-around > g {
   opacity: 0.2;
@@ -181,8 +187,7 @@
   font-weight: 700;
 }
 
-.classes-box .is-middle,
-.classes-line text {
+.classes-box .is-middle {
   text-anchor: middle;
 }
 
@@ -200,21 +205,6 @@
   stroke: transparent;
   stroke-width: 12;
   pointer-events: stroke;
-}
-
-.classes-line rect {
-  fill: var(--surface);
-  opacity: 0.9;
-}
-
-.classes-line text {
-  fill: var(--text-muted);
-  font-size: 11px;
-  dominant-baseline: central;
-}
-
-.classes-line.is-selected text {
-  fill: var(--accent);
 }
 
 .classes-line.is-selected path:not(.classes-hit) {
