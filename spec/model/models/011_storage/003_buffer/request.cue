@@ -95,6 +95,84 @@ flows: {
 		links:  [{to: "responsibilities.provide-page", as: "refines"}]
 		source: {section: "ページの要求", lines: [286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299]}
 	}
+	"read-ahead": {
+		of:      "buffer"
+		name:    "線形先読み"
+		trigger: "ページの要求が、ブロックへの最初のアクセスになる"
+		steps: {
+			"first-access": {
+				kind: "action"
+				text: "ページの要求が、ブロックへの最初のアクセスになる"
+				next: "is-border"
+				links: [
+					{to: "flows.request-page", as: "follows"},
+					{to: "elements.buffer.block", part: "attributes.最初にアクセスした時刻"},
+				]
+			}
+			"is-border": {
+				kind:     "decision"
+				question: "そのページは先読みの単位の先頭か末尾か"
+				yes:      "is-pending"
+				no:       "skip"
+				links: [
+					{to: "rules.read-ahead-trigger"},
+					{to: "rules.read-ahead-unit"},
+				]
+			}
+			"is-pending": {
+				kind:     "decision"
+				question: "未完了の読み込みがブロック数の半分を超えているか"
+				yes:      "skip"
+				no:       "is-missed"
+				links:    [{to: "rules.read-ahead-skip", part: "conditions.3"}]
+			}
+			"is-missed": {
+				kind:     "decision"
+				question: "単位の中の外れの数が 64 − 閾値を超えているか"
+				yes:      "skip"
+				no:       "is-linked"
+				links: [
+					{to: "rules.read-ahead-misses"},
+					{to: "rules.read-ahead-threshold"},
+				]
+			}
+			"is-linked": {
+				kind:     "decision"
+				question: "末尾のページなら前のページ番号が自分 − 1、先頭のページなら次のページ番号が自分 + 1 か"
+				yes:      "is-next-border"
+				no:       "skip"
+				links:    [{to: "rules.read-ahead-range"}]
+			}
+			"is-next-border": {
+				kind:     "decision"
+				question: "その先のページ番号 (末尾のページなら次、先頭のページなら前) は、単位の先頭か末尾か"
+				yes:      "is-outside"
+				no:       "skip"
+				links:    [{to: "rules.read-ahead-skip", part: "conditions.1"}]
+			}
+			"is-outside": {
+				kind:     "decision"
+				question: "読み込む単位がファイルの外にはみ出すか"
+				yes:      "skip"
+				no:       "read-unit"
+				links:    [{to: "rules.read-ahead-skip", part: "conditions.2"}]
+			}
+			"read-unit": {
+				kind: "action"
+				text: "その先のページ番号を含む単位を、バックグラウンドで読み込む"
+				links: [
+					{to: "rules.read-ahead-range"},
+					{to: "elements.tablespace"},
+				]
+			}
+			"skip": {
+				kind: "action"
+				text: "先読みしない"
+			}
+		}
+		links:  [{to: "responsibilities.read-ahead", as: "refines"}]
+		source: {section: "線形先読み", lines: [316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328]}
+	}
 }
 
 rules: {
@@ -171,7 +249,7 @@ rules: {
 			{to: "rules.read-ahead-unit"},
 			{to: "rules.read-ahead-misses"},
 		]
-		source: {section: "ページの要求", lines: [311]}
+		source: {section: "線形先読み", lines: [331]}
 	}
 	"read-ahead-unit": {
 		of:         "buffer"
@@ -180,7 +258,7 @@ rules: {
 		expression: "ブロック数の 1/32 を 2 のべき乗に丸めた値"
 		notes:      ["上限は 64 ページ"]
 		quantities: [{part: "notes.1", subject: "先読みの単位", op: "<=", value: 64, unit: "ページ"}]
-		source:     {section: "ページの要求", lines: [312]}
+		source:     {section: "線形先読み", lines: [332]}
 	}
 	"read-ahead-misses": {
 		of:        "buffer"
@@ -202,7 +280,7 @@ rules: {
 			{to: "rules.read-ahead-trigger", as: "refines"},
 			{to: "elements.buffer.block", part: "attributes.最初にアクセスした時刻"},
 		]
-		source: {section: "ページの要求", lines: [313, 314, 315, 316]}
+		source: {section: "線形先読み", lines: [333, 334, 335, 336]}
 	}
 	"read-ahead-threshold": {
 		of:    "buffer"
@@ -216,7 +294,7 @@ rules: {
 			{part: "when", subject: "外れの数", op: ">", value: 8, given: "閾値が既定の 56"},
 		]
 		links:  [{to: "rules.read-ahead-misses"}]
-		source: {section: "ページの要求", lines: [313, 317]}
+		source: {section: "線形先読み", lines: [333, 337]}
 	}
 	"read-ahead-range": {
 		of:     "buffer"
@@ -245,7 +323,7 @@ rules: {
 			{to: "rules.read-ahead-unit"},
 			{to: "elements.tablespace"},
 		]
-		source: {section: "ページの要求", lines: [318, 319, 320, 324, 325, 326, 327]}
+		source: {section: "線形先読み", lines: [338, 339, 340, 344, 345, 346, 347]}
 	}
 	"read-ahead-skip": {
 		of:        "buffer"
@@ -267,6 +345,6 @@ rules: {
 			{to: "rules.read-ahead-trigger", as: "refines"},
 			{to: "rules.read-ahead-range", from: "conditions.1", as: "refines"},
 		]
-		source: {section: "ページの要求", lines: [311, 321, 322, 323]}
+		source: {section: "線形先読み", lines: [331, 341, 342, 343]}
 	}
 }
