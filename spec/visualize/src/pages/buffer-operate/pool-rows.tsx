@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { BLOCK, CELL, CHIP, pageX, placeFlush, readyPlace, ROW, ROWS, type Span, sublistsOf, WIDTH } from "./place";
-import { blockOf, type Pool } from "./pool";
+import { blockOf, type Dump, DUMP_FILE, type Pool, SPACE } from "./pool";
 import { OLD_MIN_LENGTH, PAGES } from "./scale";
 import type { Focus } from "./simulate/trace";
 
@@ -156,7 +156,13 @@ export function FlushList({ pool, focus, Name }: RowProps) {
 }
 
 const FILE = { height: 46, gap: 16 };
-const FILE_WIDTH = (ROW.width - FILE.gap) / 2;
+const FILE_WIDTH = (ROW.width - 2 * FILE.gap) / 3;
+
+function dumpText(dump: Dump | undefined): string {
+  if (dump === undefined) return "まだ無い";
+  const lines = dump.pages.map((page) => `${SPACE},${page}`).join(" ");
+  return `${DUMP_FILE}${dump.isIncomplete ? ".incomplete" : ""}: ${lines === "" ? "1 行も無い" : lines}`;
+}
 
 type FileProps = { name: string; x: number; text: string; isFocused: boolean; Name: NameView };
 
@@ -172,7 +178,7 @@ function FileBox({ name, x, text, isFocused, Name }: FileProps) {
   );
 }
 
-/** The files on disk: the redo log, the doublewrite file and the pages of the data file. */
+/** The files on disk: the redo log, the doublewrite file, the dump file and the pages of the data file. */
 export function Files({ pool, focus, Name }: RowProps) {
   const { copy } = pool;
   return (
@@ -199,6 +205,13 @@ export function Files({ pool, focus, Name }: RowProps) {
         x={ROW.x + FILE_WIDTH + FILE.gap}
         text={copy === undefined ? "写しは無い" : `ページ ${copy.page} の写し (LSN ${copy.lsn} まで)`}
         isFocused={focus.parts?.includes("doublewrite") ?? false}
+        Name={Name}
+      />
+      <FileBox
+        name="ダンプのファイル"
+        x={ROW.x + 2 * (FILE_WIDTH + FILE.gap)}
+        text={dumpText(pool.dump)}
+        isFocused={focus.parts?.includes("dump") ?? false}
         Name={Name}
       />
       <Name name="データファイル" x={6} y={ROWS.data + 17} />

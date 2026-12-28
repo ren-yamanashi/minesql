@@ -40,6 +40,9 @@ export function Controls({ pageInput, onPageInput, onRun, onReset, onExample }: 
         <button type="button" onClick={() => onRun({ kind: "wait" })}>
           1 秒待つ
         </button>
+        <button type="button" onClick={() => onRun({ kind: "restart" })}>
+          終了して起動する
+        </button>
       </div>
       <div className="operate-row is-quiet">
         例で見る:

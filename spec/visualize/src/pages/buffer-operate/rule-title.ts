@@ -25,6 +25,10 @@ const TITLES: Record<string, string> = {
   "round-order": "1 周の順",
   "lru-scan-depth": "LRU リストの末尾から見る深さ",
   "lru-scan-stop": "末尾から見るのを止める条件",
+  dump: "終了時の書き出し",
+  restore: "起動時の読み戻し",
+  "dump-file": "ダンプのファイル",
+  "dump-write-order": "ダンプのファイルを書く順",
 };
 
 export function ruleTitle(id: string): string {
