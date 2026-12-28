@@ -1,8 +1,16 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite-plus";
 
 const file = fileURLToPath(new URL("../src/pages/model/classes/arrangement.json", import.meta.url));
+
+type Change = { key: string; saved?: unknown };
+
+async function keep({ key, saved }: Change): Promise<void> {
+  // A diagram without an arrangement is left out of the JSON, as its value is undefined
+  const arrangement = { ...JSON.parse(await readFile(file, "utf8")), [key]: saved };
+  await writeFile(file, `${JSON.stringify(arrangement, null, 2)}\n`);
+}
 
 /** Lets the class diagram, arranged by hand in the browser, keep its arrangement in the source. */
 export function keepArrangement(): Plugin {
@@ -10,11 +18,15 @@ export function keepArrangement(): Plugin {
     name: "keep-arrangement",
     apply: "serve",
     configureServer(server) {
-      server.ws.on("classes:arrange", (arrangement: unknown, client) => {
-        writeFile(file, `${JSON.stringify(arrangement, null, 2)}\n`).then(
-          () => client.send("classes:arranged"),
-          (error: Error) => server.config.logger.error(error.message),
-        );
+      // One after another, since each change reads what the one before it wrote
+      let last = Promise.resolve();
+      server.ws.on("classes:arrange", (change: Change, client) => {
+        last = last
+          .then(() => keep(change))
+          .then(
+            () => client.send("classes:arranged"),
+            (error: Error) => server.config.logger.error(error.message),
+          );
       });
     },
     // The page that sent it shows it already, and a reload would take the reader away from it
