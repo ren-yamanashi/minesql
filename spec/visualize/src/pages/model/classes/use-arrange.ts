@@ -1,4 +1,5 @@
 import { type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import { moduleId } from "../../../model/model";
 import { type Arrangement, bounded, type Grab, moved, type Saved, savedOf } from "./arrange";
 import type { Placed } from "./layout";
 import { type Drawing, drawingIn, keyOf, layOut, placeAlone, withPlaced } from "./sheets";
@@ -44,7 +45,7 @@ export function useArrange(kept: { current: State }) {
       kept.current = next;
       setIsSaved(false);
       // Not the other diagrams, which another tab may have changed since this one was opened
-      import.meta.hot?.send("classes:arrange", { key, saved });
+      import.meta.hot?.send("classes:arrange", { module: moduleId, key, saved });
     },
     [kept, show],
   );

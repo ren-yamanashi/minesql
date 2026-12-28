@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vite-plus/test";
+import { models } from "../../../model/model";
 import { type Arrangement, arranged, bounded, type Grab, moved, savedOf } from "./arrange";
 import kept from "./arrangement.json";
-import { classModel, isFrameLike } from "./graph";
+import { type ClassModel, classModel, isFrameLike } from "./graph";
 import { leastSize, type Placed, type PlacedBox, type Point } from "./layout";
 import { isOnEdge } from "./route";
-import { draw, drawingIn, keyOf } from "./sheets";
+import { draw, type Drawing, drawingIn, keyOf } from "./sheets";
 
 const drawing = await draw(classModel, {});
 const btree = drawingIn(drawing, "btree").placed;
+const drawings = Object.fromEntries(
+  await Promise.all(
+    Object.entries(models).map(async ([module, model]) => [module, await draw(model as unknown as ClassModel, {})]),
+  ),
+) as Record<string, Drawing>;
 
 const boxIn = (placed: Placed, id: string | undefined): PlacedBox => {
   const found = placed.boxes.find(({ box }) => box.id === id);
@@ -149,10 +155,12 @@ describe("arranged", () => {
 describe("arrangement.json", () => {
   it("has a place for every box and line of the diagrams in it, and for nothing else", () => {
     // GIVEN
-    const diagrams = Object.entries(kept as Arrangement).map(([key, saved]) => {
-      const { placed } = drawingIn(drawing, key === keyOf(undefined) ? undefined : key);
-      return { placed, boxes: saved?.boxes ?? {}, lines: saved?.lines ?? {} };
-    });
+    const diagrams = Object.entries(kept as Record<string, Arrangement>).flatMap(([module, arrangement]) =>
+      Object.entries(arrangement).map(([key, saved]) => {
+        const { placed } = drawingIn(drawings[module], key === keyOf(undefined) ? undefined : key);
+        return { placed, boxes: saved?.boxes ?? {}, lines: saved?.lines ?? {} };
+      }),
+    );
 
     // WHEN
     const ids = diagrams.map(({ boxes, lines }) => [Object.keys(boxes).sort(), Object.keys(lines).sort()]);

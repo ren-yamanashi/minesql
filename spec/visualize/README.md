@@ -2,17 +2,17 @@
 
 `spec-visualize` is a web app that draws the diagrams of the specification of MineSQL from the models of `spec/model`. A diagram is made from the model alone, so a change of the model changes the diagram without a change of the code.
 
-It reads the model of the B+Tree. Each page answers one question about the module, which its link in the navigation shows on hover.
+It reads the model of one module, which the header chooses. The address names the module by the directory of its model (e.g. `?module=011_storage/003_buffer`), and without one the module is the B+Tree. Each page answers one question about the module, which its link in the navigation shows on hover.
 
-| Page        | What it draws                                                                        |
-| ----------- | ------------------------------------------------------------------------------------ |
-| `overview`  | the named parts of a tree, then of one of its nodes, then the bytes of a part        |
-| `operate`   | a tree the reader operates, and the steps each operation takes through it            |
-| `rules`     | the rules of an element, each drawn by its shape                                     |
-| `questions` | what a reader wants to know, each answered with a picture, and a search of the rules |
-| `layouts`   | the bytes of a page, opened field by field, with the lowest band as a table          |
-| `terms`     | the terms and the items that use them                                                |
-| `model`     | the elements as class diagrams, one inside another, with any item written beside     |
+| Page        | Module    | What it draws                                                                        |
+| ----------- | --------- | ------------------------------------------------------------------------------------ |
+| `overview`  | B+Tree    | the named parts of a tree, then of one of its nodes, then the bytes of a part        |
+| `operate`   | B+Tree    | a tree the reader operates, and the steps each operation takes through it            |
+| `rules`     | B+Tree    | the rules of an element, each drawn by its shape                                     |
+| `questions` | B+Tree    | what a reader wants to know, each answered with a picture, and a search of the rules |
+| `layouts`   | B+Tree    | the bytes of a page, opened field by field, with the lowest band as a table          |
+| `terms`     | B+Tree    | the terms and the items that use them                                                |
+| `model`     | every one | the elements as class diagrams, one inside another, with any item written beside     |
 
 ## Run
 
@@ -25,11 +25,11 @@ vp dev               # http://localhost:5310
 
 ## Arrange the class diagrams
 
-Under `vp dev`, the button 配置を直す of the page `model` lets the reader drag the boxes, the lines and the labels, and each change is written to `src/pages/model/classes/arrangement.json`, which is the arrangement that everyone sees. A diagram that is not in the file is placed automatically. After a change of the model, a test fails if the file lacks a box or a line of a diagram in it, or has one too many: arrange that diagram again.
+Under `vp dev`, the button 配置を直す of the page `model` lets the reader drag the boxes, the lines and the labels, and each change is written to `src/pages/model/classes/arrangement.json`, which is the arrangement that everyone sees. The file holds the diagrams by module. A diagram that is not in the file is placed automatically. After a change of the model, a test fails if the file lacks a box or a line of a diagram in it, or has one too many: arrange that diagram again.
 
 ## Add a page
 
-A directory `src/pages/<name>/` with `meta.ts` (the title, the question and the order in the navigation) and `page.tsx` (the component as the default export) becomes a page at `#/<name>`. Without an order, the page is left out of the navigation and reached by links only.
+A directory `src/pages/<name>/` with `meta.ts` (the title, the question, the order in the navigation and the module) and `page.tsx` (the component as the default export) becomes a page at `#/<name>`. Without an order, the page is left out of the navigation and reached by links only. Without a module, it is a page of every module.
 
 - A page reads the model through `src/model/` and does not branch on the id of an item
 - `src/map/` moves and zooms a picture for the pages whose picture is larger than the window

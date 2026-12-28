@@ -18,7 +18,12 @@
 }
 
 .shell-module {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-weight: 700;
+  cursor: pointer;
 }
 
 .shell-nav {

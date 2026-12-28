@@ -1,5 +1,5 @@
 import { Component, Suspense, type ReactNode } from "react";
-import { btreeModel } from "../model/model";
+import { moduleHref, moduleId, models } from "../model/model";
 import { href, hrefWith, useRoute } from "../route/route";
 import { pages } from "./pages";
 import "./shell.css";
@@ -28,7 +28,18 @@ export function Shell() {
   return (
     <div className="shell">
       <header className="shell-header">
-        <span className="shell-module">{btreeModel.module.name}</span>
+        <select
+          className="shell-module"
+          aria-label="モジュール"
+          value={moduleId}
+          onChange={(event) => window.location.assign(moduleHref(event.target.value))}
+        >
+          {Object.entries(models).map(([id, { module }]) => (
+            <option key={id} value={id}>
+              {module.name}
+            </option>
+          ))}
+        </select>
         <nav className="shell-nav">
           {pages
             .filter(({ order }) => order !== undefined)

@@ -1,0 +1,455 @@
+package model
+
+module: {
+	name:    "バッファプール"
+	file:    "spec/docs/011_storage/003_buffer/buffer_pool.md"
+	summary: "ディスク上のページをメモリに置き、ページの読み書きをメモリ上で行う。ページをいつディスクへ書き、いつメモリから追い出すかも定める"
+	source:  {section: "バッファプール", lines: [3, 4]}
+}
+
+elements: {
+	"buffer": {
+		name:    "バッファプール"
+		summary: "ディスク上のページをメモリに置き、ページの読み書きをメモリ上で行う"
+		links: [
+			{to: "elements.buffer.block"},
+			{to: "flows.request-page"},
+			{to: "flows.modify-page"},
+		]
+		source: {section: "バッファプール", lines: [3]}
+	}
+	"buffer.block": {
+		name:     "ブロック"
+		parent:   "buffer"
+		summary:  "ページ 1 枚分のメモリの枠"
+		lifetime: "起動時にバッファプールの大きさ分を確保し、終了まで持つ"
+		attributes: {
+			"状態": values: ["空", "使う準備ができた", "ページが入っている"]
+			"入っているページの ID": {}
+			"Pin": {
+				note:    "参照カウント"
+				summary: "そのブロックを使っているスレッドの数"
+			}
+			"ラッチ": summary: "ブロックごとの rw ロック"
+			"最初にアクセスした時刻": {}
+			"最新の変更の LSN":  {}
+			"最初の変更の LSN": when: "ダーティーなとき"
+			"I/O の状態": values:  ["なし", "読み込み中", "書き出し中", "固定"]
+			"ページの変更回数": {}
+		}
+		quantities: [
+			{part: "summary", subject: "ブロックに置くページ", value: 1, unit: "枚"},
+			{part: "attributes.I/O の状態", subject: "I/O の状態の数", value: 4, unit: "つ"},
+		]
+		links: [
+			{to: "rules.block-state"},
+			{to: "terms.page-id"},
+			{to: "rules.pin"},
+			{to: "rules.latch-mode"},
+			{to: "rules.flush-latch"},
+			{to: "rules.promote-old"},
+			{to: "rules.record-lsn"},
+			{to: "rules.first-modification"},
+			{to: "rules.io-fixed"},
+			{to: "rules.modify-count-increment"},
+			{to: "rules.one-page-per-block"},
+			{to: "rules.evictable"},
+			{to: "rules.modify-count-init"},
+			{to: "rules.first-modification-lsn"},
+			{to: "rules.saved-position-valid"},
+		]
+		source: [
+			{section: "構成要素", lines: [34, 35, 36, 37, 38, 39, 40, 56]},
+			{section: "ブロック", lines: [85, 86, 87, 94]},
+		]
+	}
+	"buffer.pageCount": {
+		name:    "インデックスごとのページ数"
+		parent:  "buffer"
+		summary: "バッファプールにあるページの数を、インデックス ID ごとに数えた値"
+		links:   [{to: "responsibilities.page-count"}]
+		source:  {section: "構成要素", lines: [41, 57]}
+	}
+	"buffer.freeList": {
+		name:    "フリーリスト"
+		parent:  "buffer"
+		summary: "ページが入っていないブロックの並び"
+		links: [
+			{to: "elements.buffer.block"},
+			{to: "rules.initial-free"},
+		]
+		source: {section: "構成要素", lines: [42, 58]}
+	}
+	"buffer.lruList": {
+		name:    "LRU リスト"
+		parent:  "buffer"
+		summary: "ページが入っているブロックを、使われた順に並べたリスト"
+		attributes: {
+			"境目": note: "midpoint"
+			"追い出した回数": {}
+		}
+		reasons: [{part: "attributes.追い出した回数", kind: "use", text: "追い出しが 1 度でも起きたかと、ブロックを先頭へ動かしてから何回追い出したかの判定"}]
+		links: [
+			{to: "elements.buffer.block"},
+			{to: "elements.buffer.lruList.newSublist"},
+			{to: "elements.buffer.lruList.oldSublist"},
+			{to: "terms.midpoint"},
+			{to: "rules.promote-old", part: "conditions.1"},
+			{to: "rules.evictions-since-move"},
+		]
+		source: {section: "構成要素", lines: [43, 44, 45, 59]}
+	}
+	"buffer.lruList.newSublist": {
+		name:    "New Sublist"
+		parent:  "buffer.lruList"
+		summary: "LRU リストの先頭側"
+		links:   [{to: "rules.move-new"}]
+		source:  {section: "構成要素", lines: [44]}
+	}
+	"buffer.lruList.oldSublist": {
+		name:    "Old Sublist"
+		parent:  "buffer.lruList"
+		summary: "LRU リストの末尾側"
+		links: [
+			{to: "rules.old-length-target"},
+			{to: "rules.promote-old"},
+		]
+		source: {section: "構成要素", lines: [44]}
+	}
+	"buffer.flushList": {
+		name:    "フラッシュリスト"
+		parent:  "buffer"
+		summary: "ダーティーページのブロックを、最初の変更の LSN のおおよその順に並べたリスト (先頭が新しく、末尾が古い)"
+		links: [
+			{to: "terms.dirty-page"},
+			{to: "elements.buffer.block", part: "attributes.最初の変更の LSN"},
+			{to: "rules.flush-order-window"},
+		]
+		source: {section: "構成要素", lines: [46, 60]}
+	}
+	"buffer.pageTable": {
+		name:    "ページテーブル"
+		parent:  "buffer"
+		summary: "ページ ID からブロックを引く表 (どのページがバッファプールに入っているかの対応)"
+		links: [
+			{to: "terms.page-id"},
+			{to: "elements.buffer.block"},
+			{to: "rules.page-table-entries"},
+		]
+		source: {section: "構成要素", lines: [47, 61]}
+	}
+	"buffer.pageCleaner": {
+		name:    "ページクリーナー"
+		parent:  "buffer"
+		summary: "ダーティーページを背景で書き出すスレッド"
+		attributes: {
+			"直前の周の書き出し速度の平均": {}
+		}
+		links: [
+			{to: "terms.dirty-page"},
+			{to: "flows.cleaner-round"},
+			{to: "rules.flush-target", part: "terms.2"},
+		]
+		source: {section: "構成要素", lines: [48, 49, 62]}
+	}
+	"buffer.doublewrite": {
+		name:    "二重書き込みバッファ"
+		parent:  "buffer"
+		summary: "ページの写しを書く専用のファイルと、メモリ上のまとめ書きのバッチ"
+		attributes: {
+			"まとめ書き用の区画": summary: "LRU の末尾からの書き出し用と、フラッシュリストからの書き出し用"
+			"単一ページ用の区画": {}
+		}
+		links: [
+			{to: "elements.buffer.doublewrite.file"},
+			{to: "elements.buffer.doublewrite.batch"},
+			{to: "responsibilities.doublewrite"},
+			{to: "rules.dblwr-segments"},
+			{to: "rules.dblwr-single-slots"},
+		]
+		source: {section: "構成要素", lines: [50, 51, 63]}
+	}
+	"buffer.doublewrite.file": {
+		name:    "二重書き込みファイル"
+		parent:  "buffer.doublewrite"
+		summary: "ページの写しを書く専用のファイル"
+		kinds: {
+			"フラッシュリストからの書き出し用": summary: "番号が偶数のファイル"
+			"LRU の末尾からの書き出し用": summary:  "番号が奇数のファイル"
+		}
+		links: [
+			{to: "rules.dblwr-place"},
+			{to: "rules.dblwr-files"},
+			{to: "rules.dblwr-segments"},
+			{to: "rules.dblwr-single-slots"},
+		]
+		source: [
+			{section: "構成要素", lines: [50]},
+			{section: "二重書き込みバッファ", lines: [242, 254]},
+		]
+	}
+	"buffer.doublewrite.batch": {
+		name:    "まとめ書きのバッチ"
+		parent:  "buffer.doublewrite"
+		summary: "メモリ上のまとめ書きのバッチ"
+		links:   [{to: "flows.batch-write"}]
+		source:  {section: "構成要素", lines: [50]}
+	}
+	"btree": {
+		name:     "B+Tree"
+		boundary: true
+		summary:  "ページ ID でページを要求する"
+		refs:     [{kind: "module", target: "011_storage/004_btree"}]
+		links:    [{to: "flows.request-page"}]
+		source:   {section: "構成要素", lines: [73]}
+	}
+	"optimizer": {
+		name:     "オプティマイザ"
+		boundary: true
+		summary:  "インデックスのページ数を読む"
+		links:    [{to: "elements.buffer.pageCount"}]
+		source:   {section: "構成要素", lines: [74]}
+	}
+	"redo": {
+		name:     "redo ログ"
+		boundary: true
+		summary:  "redo ログの書き込みとチェックポイントの記録"
+		refs:     [{kind: "module", target: "011_storage/005_redo"}]
+		source: [
+			{section: "バッファプール", lines: [5]},
+			{section: "構成要素", lines: [75]},
+		]
+	}
+	"tablespace": {
+		name:     "テーブルスペースのファイル"
+		boundary: true
+		summary:  "ページの形式と、テーブルスペースのファイル"
+		refs:     [{kind: "module", target: "011_storage/002_page"}]
+		source: [
+			{section: "バッファプール", lines: [5]},
+			{section: "構成要素", lines: [76]},
+		]
+	}
+	"miniTransaction": {
+		name:     "mini-transaction"
+		boundary: true
+		summary:  "ブロックのラッチを取得してページを変え、終わりにラッチを解放する"
+		links: [
+			{to: "rules.latch-mode"},
+			{to: "flows.modify-page"},
+		]
+		source: [
+			{section: "ブロック", lines: [90, 91]},
+			{section: "ページの変更", lines: [331]},
+		]
+	}
+	"recovery": {
+		name:     "起動とクラッシュリカバリ"
+		boundary: true
+		summary:  "データファイルのページのチェックサムを照合し、合わなければ写しで直す"
+		refs:     [{kind: "module", target: "011_storage/010_recovery"}]
+		links:    [{to: "rules.recover-from-copy"}]
+		source:   {section: "二重書き込みバッファ", lines: [258]}
+	}
+}
+
+relations: {
+	"lru-sublists-new":  {from: "buffer.lruList", kind: "composes", to: "buffer.lruList.newSublist", label: "先頭側として持つ", source: {section: "構成要素", lines: [44]}}
+	"lru-sublists-old":  {from: "buffer.lruList", kind: "composes", to: "buffer.lruList.oldSublist", label: "末尾側として持つ", source: {section: "構成要素", lines: [44]}}
+	"doublewrite-file":  {from: "buffer.doublewrite", kind: "composes", to: "buffer.doublewrite.file", source: {section: "構成要素", lines: [50]}}
+	"doublewrite-batch": {from: "buffer.doublewrite", kind: "composes", to: "buffer.doublewrite.batch", source: {section: "構成要素", lines: [50]}}
+	"batch-file": {
+		from:   "buffer.doublewrite.batch"
+		kind:   "uses"
+		to:     "buffer.doublewrite.file"
+		label:  "バッチを書いて同期する"
+		links:  [{to: "flows.batch-write", part: "steps.write-copies"}]
+		source: {section: "二重書き込みバッファ", lines: [254]}
+	}
+	"count-block": {from: "buffer.pageCount", kind: "uses", to: "buffer.block", label: "ページの出入りで数える", source: {section: "構成要素", lines: [65]}}
+	"free-block": {
+		from:   "buffer.freeList"
+		kind:   "aggregates"
+		to:     "buffer.block"
+		label:  "空のブロックを並べる"
+		links:  [{to: "rules.block-state", part: "rows.空"}]
+		source: {section: "構成要素", lines: [66]}
+	}
+	"lru-block": {
+		from:   "buffer.lruList"
+		kind:   "aggregates"
+		to:     "buffer.block"
+		label:  "ページが入ったブロックを並べる"
+		links:  [{to: "rules.block-state", part: "rows.ページが入っている"}]
+		source: {section: "構成要素", lines: [67]}
+	}
+	"flush-block": {
+		from:  "buffer.flushList"
+		kind:  "aggregates"
+		to:    "buffer.block"
+		label: "ダーティーページのブロックを並べる"
+		links: [
+			{to: "terms.dirty-page"},
+			{to: "rules.first-modification"},
+		]
+		source: {section: "構成要素", lines: [68]}
+	}
+	"table-block": {
+		from:   "buffer.pageTable"
+		kind:   "references"
+		to:     "buffer.block"
+		label:  "ページ ID から引く"
+		links:  [{to: "terms.page-id"}]
+		source: {section: "構成要素", lines: [69]}
+	}
+	"cleaner-lru": {
+		from:   "buffer.pageCleaner"
+		kind:   "uses"
+		to:     "buffer.lruList"
+		label:  "末尾から書き出す"
+		links:  [{to: "flows.cleaner-round", part: "steps.scan-lru"}]
+		source: {section: "構成要素", lines: [70]}
+	}
+	"cleaner-flush": {
+		from:   "buffer.pageCleaner"
+		kind:   "uses"
+		to:     "buffer.flushList"
+		label:  "末尾から書き出す"
+		links:  [{to: "flows.cleaner-round", part: "steps.flush-list"}]
+		source: {section: "構成要素", lines: [71]}
+	}
+	"cleaner-doublewrite": {
+		from:   "buffer.pageCleaner"
+		kind:   "uses"
+		to:     "buffer.doublewrite"
+		label:  "写しを通す"
+		links:  [{to: "rules.all-through-doublewrite"}]
+		source: {section: "構成要素", lines: [72]}
+	}
+	"btree-page-table": {
+		from:   "btree"
+		kind:   "uses"
+		to:     "buffer.pageTable"
+		label:  "ページ ID でページを要求する"
+		links:  [{to: "flows.request-page"}]
+		source: {section: "構成要素", lines: [73]}
+	}
+	"btree-modify-count": {
+		from:  "btree"
+		kind:  "uses"
+		to:    "buffer.block"
+		label: "永続カーソルがページの変更回数を控える"
+		links: [
+			{to: "elements.buffer.block", part: "attributes.ページの変更回数"},
+			{to: "rules.saved-position-valid"},
+		]
+		source: {section: "ブロック", lines: [102]}
+	}
+	"optimizer-count": {
+		from:   "optimizer"
+		kind:   "uses"
+		to:     "buffer.pageCount"
+		label:  "インデックスのページ数を読む"
+		links:  [{to: "responsibilities.page-count"}]
+		source: {section: "構成要素", lines: [74]}
+	}
+	"redo-flush": {
+		from:   "redo"
+		kind:   "uses"
+		to:     "buffer.flushList"
+		label:  "末尾の LSN をチェックポイントに使う"
+		links:  [{to: "rules.checkpoint-from-tail"}]
+		source: {section: "構成要素", lines: [75]}
+	}
+	"cleaner-redo": {
+		from:   "buffer.pageCleaner"
+		kind:   "uses"
+		to:     "redo"
+		label:  "ページを書く前に redo ログをディスクに書く"
+		links:  [{to: "rules.wal-before-page"}]
+		source: {section: "ページクリーナー", lines: [181]}
+	}
+	"doublewrite-tablespace": {
+		from:  "buffer.doublewrite"
+		kind:  "uses"
+		to:    "tablespace"
+		label: "写しを書いてからページを書く"
+		links: [
+			{to: "flows.batch-write"},
+			{to: "flows.single-page-flush"},
+		]
+		source: {section: "構成要素", lines: [76]}
+	}
+	"mini-transaction-block": {
+		from:  "miniTransaction"
+		kind:  "uses"
+		to:    "buffer.block"
+		label: "ラッチを取得してページを変える"
+		links: [{to: "flows.modify-page"}]
+		source: [
+			{section: "ブロック", lines: [90, 91]},
+			{section: "ページの変更", lines: [331]},
+		]
+	}
+	"recovery-doublewrite": {
+		from:   "recovery"
+		kind:   "uses"
+		to:     "buffer.doublewrite.file"
+		label:  "チェックサムが合わないページを写しで直す"
+		links:  [{to: "rules.recover-from-copy"}]
+		source: {section: "二重書き込みバッファ", lines: [258]}
+	}
+}
+
+references: {
+	"refman-buffer-pool": {
+		source: {section: "参考資料", lines: [407]}
+		title:  "MySQL 8.4 Reference Manual: 17.5.1 Buffer Pool"
+		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool.html"
+	}
+	"refman-doublewrite-buffer": {
+		source: {section: "参考資料", lines: [408]}
+		title:  "MySQL 8.4 Reference Manual: 17.6.4 Doublewrite Buffer"
+		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-doublewrite-buffer.html"
+	}
+	"refman-read-ahead": {
+		source: {section: "参考資料", lines: [409]}
+		title:  "MySQL 8.4 Reference Manual: 17.8.3.4 Configuring InnoDB Buffer Pool Prefetching (Read-Ahead)"
+		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-performance-read_ahead.html"
+	}
+	"refman-flushing": {
+		source: {section: "参考資料", lines: [410]}
+		title:  "MySQL 8.4 Reference Manual: 17.8.3.5 Configuring Buffer Pool Flushing"
+		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool-flushing.html"
+	}
+}
+
+excluded: {
+	"origin-headings": {
+		lines:  [81, 106, 114, 139, 144, 155, 159, 164, 183, 194, 238, 259, 266, 276, 359, 370]
+		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別はモデルに持たない"
+	}
+	"section-pointer": {
+		lines:  [178]
+		reason: "計算を書いた節を案内する行。計算は rules の flush-target ほかが持つ"
+	}
+	"mysql-only": {
+		lines:  [108, 275, 369]
+		reason: "MineSQL が従わない MySQL の仕様 (大きさを変えるときのブロックの移動、システム変数での変更、動かしながらのダンプと復元)。MineSQL の仕様は rules の size-from-config、io-config、no-online-dump が持つ"
+	}
+	"mysql-difference-notes": {
+		lines:  [107, 109, 110, 140, 160, 184, 185, 186, 190, 260, 261, 277, 371, 372, 402]
+		part:   "行の括弧にある MySQL との違いの注記"
+		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
+	}
+	"mysql-same-notes": {
+		lines:  [262]
+		part:   "行の「MySQL と同じく」の句"
+		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
+	}
+	"mysql-only-note": {
+		lines:  [363]
+		part:   "行の括弧にある、名前をシステム変数で変えられること"
+		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の dump-config が持つ"
+	}
+}
