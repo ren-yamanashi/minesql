@@ -1,5 +1,99 @@
 package model
 
+flows: {
+	"dump-at-shutdown": {
+		of:      "buffer.lruList"
+		name:    "終了時の書き出し"
+		trigger: "ストレージエンジンが終了する"
+		steps: {
+			"shutdown": {
+				kind: "action"
+				text: "ストレージエンジンが終了する"
+				next: "count"
+			}
+			"count": {
+				kind: "action"
+				text: "LRU リストの長さに書き出しの割合を掛けて、書くページの数を決める (0 になれば 1 ページ)"
+				next: "write-incomplete"
+				links: [
+					{to: "rules.dump"},
+					{to: "rules.dump-config"},
+				]
+			}
+			"write-incomplete": {
+				kind: "action"
+				text: "LRU リストの先頭からその数のブロックのページ ID を、名前に .incomplete を付けたファイルに書く"
+				next: "rename"
+				links: [
+					{to: "rules.dump"},
+					{to: "rules.dump-file"},
+					{to: "rules.dump-write-order"},
+					{to: "elements.buffer.lruList"},
+				]
+			}
+			"rename": {
+				kind:  "action"
+				text:  "ファイルを元の名前に変える"
+				links: [{to: "rules.dump-write-order"}]
+			}
+		}
+		links:  [{to: "responsibilities.dump-restore", as: "refines"}]
+		source: {section: "ダンプと復元", lines: [381, 382, 383]}
+	}
+	"restore-at-startup": {
+		of:      "buffer.lruList"
+		name:    "起動時の読み戻し"
+		trigger: "ストレージエンジンが起動する"
+		steps: {
+			"startup": {
+				kind: "action"
+				text: "ストレージエンジンが起動する"
+				next: "read-file"
+			}
+			"read-file": {
+				kind:  "action"
+				text:  "バックグラウンドスレッドが、ファイルのページ ID を読む"
+				actor: "バックグラウンドスレッド"
+				next:  "sort"
+				links: [
+					{to: "rules.restore"},
+					{to: "rules.dump-file"},
+				]
+			}
+			"sort": {
+				kind:  "action"
+				text:  "ページ ID をテーブルスペース ID、ページ番号の順に並べ替える"
+				next:  "is-space-open"
+				links: [{to: "rules.restore"}]
+			}
+			"is-space-open": {
+				kind:     "decision"
+				question: "ページ ID ごとに、そのページのテーブルスペースを開けるか"
+				yes:      "read-page"
+				no:       "skip-page"
+				links: [
+					{to: "rules.restore", part: "notes.1"},
+					{to: "elements.tablespace"},
+				]
+			}
+			"read-page": {
+				kind: "action"
+				text: "ページをディスクから読み込んで LRU リストに戻す"
+				links: [
+					{to: "rules.restore"},
+					{to: "elements.buffer.lruList"},
+				]
+			}
+			"skip-page": {
+				kind: "action"
+				text: "そのページを読み飛ばす"
+			}
+		}
+		links:  [{to: "responsibilities.dump-restore", part: "cases.1", as: "refines"}]
+		source: {section: "ダンプと復元", lines: [384, 385, 386, 387, 388]}
+	}
+}
+
 rules: {
 	"open-direct": {
 		of:         "buffer"
@@ -97,7 +191,7 @@ rules: {
 			{to: "rules.dump-file"},
 			{to: "terms.page-id"},
 		]
-		source: {section: "ダンプと復元", lines: [380, 388]}
+		source: {section: "ダンプと復元", lines: [392, 400]}
 	}
 	"restore": {
 		of:    "buffer.lruList"
@@ -111,7 +205,7 @@ rules: {
 			{to: "rules.dump-file"},
 			{to: "terms.page-id"},
 		]
-		source: {section: "ダンプと復元", lines: [381, 386, 387]}
+		source: {section: "ダンプと復元", lines: [393, 398, 399]}
 	}
 	"dump-enabled": {
 		of:        "buffer.lruList"
@@ -121,7 +215,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.restore", as: "refines"},
 		]
-		source: {section: "ダンプと復元", lines: [382]}
+		source: {section: "ダンプと復元", lines: [394]}
 	}
 	"dump-file": {
 		of:         "buffer.lruList"
@@ -135,7 +229,7 @@ rules: {
 			result: "`4294967294,15`"
 		}]
 		links:  [{to: "terms.page-id"}]
-		source: {section: "ダンプと復元", lines: [383, 384]}
+		source: {section: "ダンプと復元", lines: [395, 396]}
 	}
 	"dump-write-order": {
 		of:        "buffer.lruList"
@@ -146,7 +240,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file"},
 		]
-		source: {section: "ダンプと復元", lines: [385]}
+		source: {section: "ダンプと復元", lines: [397]}
 	}
 	"dump-config": {
 		of:        "buffer.lruList"
@@ -156,12 +250,12 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file", as: "refines"},
 		]
-		source: {section: "ダンプと復元", lines: [391]}
+		source: {section: "ダンプと復元", lines: [403]}
 	}
 	"no-online-dump": {
 		of:        "buffer.lruList"
 		shape:     "invariant"
 		statement: "動かしながらの書き出しと読み戻しは持たない"
-		source:    {section: "ダンプと復元", lines: [392]}
+		source:    {section: "ダンプと復元", lines: [404]}
 	}
 }

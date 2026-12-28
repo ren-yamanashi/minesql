@@ -403,22 +403,22 @@ relations: {
 
 references: {
 	"refman-buffer-pool": {
-		source: {section: "参考資料", lines: [427]}
+		source: {section: "参考資料", lines: [439]}
 		title:  "MySQL 8.4 Reference Manual: 17.5.1 Buffer Pool"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool.html"
 	}
 	"refman-doublewrite-buffer": {
-		source: {section: "参考資料", lines: [428]}
+		source: {section: "参考資料", lines: [440]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.4 Doublewrite Buffer"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-doublewrite-buffer.html"
 	}
 	"refman-read-ahead": {
-		source: {section: "参考資料", lines: [429]}
+		source: {section: "参考資料", lines: [441]}
 		title:  "MySQL 8.4 Reference Manual: 17.8.3.4 Configuring InnoDB Buffer Pool Prefetching (Read-Ahead)"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-performance-read_ahead.html"
 	}
 	"refman-flushing": {
-		source: {section: "参考資料", lines: [430]}
+		source: {section: "参考資料", lines: [442]}
 		title:  "MySQL 8.4 Reference Manual: 17.8.3.5 Configuring Buffer Pool Flushing"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool-flushing.html"
 	}
@@ -426,7 +426,7 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [81, 106, 114, 139, 144, 155, 159, 164, 183, 194, 238, 259, 266, 276, 379, 390]
+		lines:  [81, 106, 114, 139, 144, 155, 159, 164, 183, 194, 238, 259, 266, 276, 391, 402]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別はモデルに持たない"
 	}
 	"section-pointer": {
@@ -434,11 +434,11 @@ excluded: {
 		reason: "計算を書いた節を案内する行。計算は rules の flush-target ほかが持つ"
 	}
 	"mysql-only": {
-		lines:  [108, 275, 389]
+		lines:  [108, 275, 401]
 		reason: "MineSQL が従わない MySQL の仕様 (大きさを変えるときのブロックの移動、システム変数での変更、動かしながらのダンプと復元)。MineSQL の仕様は rules の size-from-config、io-config、no-online-dump が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [107, 109, 110, 140, 160, 184, 185, 186, 190, 260, 261, 277, 391, 392, 422]
+		lines:  [107, 109, 110, 140, 160, 184, 185, 186, 190, 260, 261, 277, 403, 404, 434]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
 	}
@@ -448,7 +448,7 @@ excluded: {
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
 	}
 	"mysql-only-note": {
-		lines:  [383]
+		lines:  [395]
 		part:   "行の括弧にある、名前をシステム変数で変えられること"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の dump-config が持つ"
 	}
