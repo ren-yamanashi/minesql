@@ -1,4 +1,4 @@
-import { memo, type PointerEvent, useState } from "react";
+import { memo, type MouseEvent, type PointerEvent, useState } from "react";
 import { href } from "../../../route/route";
 import { isFrameLike, type Line } from "./graph";
 import {
@@ -32,6 +32,14 @@ type Links = Pick<Props, "place" | "item">;
 const selected = (one: string | undefined, { item }: Links): string =>
   one !== undefined && one === item ? "is-selected" : "";
 
+/** Opens the details of the item in place of the menu of the browser. */
+const showsDetails = (item: string, { place }: Links) => ({
+  onContextMenu: (event: MouseEvent) => {
+    event.preventDefault();
+    window.location.hash = href("model", { in: place, item });
+  },
+});
+
 const touches = ({ box, line }: Focus, one: Line): boolean =>
   line === one.id || (box !== undefined && [one.from, one.to].includes(box));
 
@@ -52,19 +60,13 @@ function BoxView({ placed, links, onFocus }: { placed: PlacedBox; links: Links; 
         {box.name}
         {box.look === "frame" && <tspan className="classes-detail"> 詳細を見る</tspan>}
       </text>
-      {box.rows.map(({ text, hint }, at) => (
-        <text key={text} x={x + TEXT_LEFT} y={rowAt(at)}>
-          {hint !== undefined && <title>{hint}</title>}
-          {text}
-        </text>
-      ))}
       {box.inside.length > 0 && (
-        <text className="classes-open" x={x + TEXT_LEFT} y={rowAt(box.rows.length)}>
+        <text className="classes-open" x={x + TEXT_LEFT} y={rowAt(0)}>
           ＋ 中を見る
         </text>
       )}
       {box.inside.map((name, at) => (
-        <text key={name} className="classes-inside" x={x + 2 * TEXT_LEFT} y={rowAt(box.rows.length + 1 + at)}>
+        <text key={name} className="classes-inside" x={x + 2 * TEXT_LEFT} y={rowAt(1 + at)}>
           {name}
         </text>
       ))}
@@ -82,6 +84,7 @@ function BoxView({ placed, links, onFocus }: { placed: PlacedBox; links: Links; 
     <a
       className={className}
       href={href("model", box.inside.length > 0 ? { in: box.id } : { in: links.place, item: box.item })}
+      {...showsDetails(box.item, links)}
       {...grab}
       onPointerEnter={() => onFocus(isFrame ? undefined : box.id)}
       onPointerLeave={() => onFocus()}
@@ -137,7 +140,9 @@ export const SheetView = memo(function SheetView({ sheet, place, item, isAround,
   );
   return (
     <g className={`classes-sheet ${isAround ? "is-around" : ""}`} onClick={() => setFocus({})}>
-      {sheet.id !== undefined && <rect className="classes-paper" {...sheet.around} />}
+      {sheet.id !== undefined && (
+        <rect className="classes-paper" {...sheet.around} {...showsDetails(`elements.${sheet.id}`, links)} />
+      )}
       <g
         transform={`translate(${x} ${y}) scale(${sheet.scale})`}
         onPointerDown={onGrab && ((event) => onGrab(sheet.id, event))}

@@ -1,6 +1,6 @@
 import { btreeModel } from "../../../model/model";
 
-type Property = { summary?: string; note?: string; values?: string[]; when?: string };
+type Property = { summary?: string; note?: string; when?: string };
 
 type Element = {
   name: string;
@@ -9,7 +9,6 @@ type Element = {
   role?: "operation";
   summary?: string;
   kinds?: Record<string, Property>;
-  attributes?: Record<string, Property>;
 };
 
 type RelationKind = "composes" | "aggregates" | "references" | "uses";
@@ -19,13 +18,11 @@ type Relation = { kind: RelationKind; from: string; to: string; label?: string; 
 export type ClassModel = { elements: Record<string, Element>; relations: Record<string, Relation> };
 
 /** `item` is the item of the model that the box or the line stands for, like "elements.btree.node". */
-export type Row = { text: string; hint?: string };
 export type Box = {
   id: string;
   item?: string;
   name: string;
   hint?: string;
-  rows: Row[];
   look: "element" | "kind" | "outside" | "frame" | "group";
   /** The frame or the group that the box is in. */
   frame?: string;
@@ -51,12 +48,6 @@ function hintOf({ note, summary, when }: Property): string | undefined {
   const said = [note, summary, when === undefined ? undefined : `あるとき: ${when}`].filter((one) => one !== undefined);
   return said.length === 0 ? undefined : said.join("。");
 }
-
-const rowsOf = ({ attributes }: Element): Row[] =>
-  Object.entries(attributes ?? {}).map(([name, property]) => ({
-    text: property.values === undefined ? name : `${name}: ${property.values.join(" | ")}`,
-    hint: hintOf(property),
-  }));
 
 /** Whether other boxes are drawn in the box. */
 export const isFrameLike = ({ look }: Box): boolean => look === "frame" || look === "group";
@@ -116,13 +107,11 @@ export function graphOf(model: ClassModel, frame?: string): Graph {
 
   const boxOf = (id: string, look: Box["look"], around?: string): Box => {
     const element = elements[id.replace(OTHER, "")];
-    const rows = look === "element" ? rowsOf(element) : [];
     return {
       id,
       item: `elements.${id.replace(OTHER, "")}`,
       name: element.name,
       hint: element.summary,
-      rows,
       look,
       frame: around,
       inside: [],
@@ -137,7 +126,6 @@ export function graphOf(model: ClassModel, frame?: string): Graph {
         item: `elements.${id}`,
         name,
         hint: hintOf(kind),
-        rows: [],
         look: "kind",
         frame: around,
         inside: [],
@@ -149,8 +137,7 @@ export function graphOf(model: ClassModel, frame?: string): Graph {
     ];
   });
   const frames: Box[] = frame === undefined ? [] : [boxOf(frame, "frame")];
-  if (children.some(isGrouped))
-    frames.push({ id: group, name: "操作で使うもの", rows: [], look: "group", frame, inside: [] });
+  if (children.some(isGrouped)) frames.push({ id: group, name: "操作で使うもの", look: "group", frame, inside: [] });
   const known = new Set([...frames, ...inside].map(({ id }) => id));
   const outside = [...new Set(related.flatMap(({ from, to }) => [from, to]))].filter((id) => !known.has(id));
 

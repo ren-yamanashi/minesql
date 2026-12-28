@@ -44,10 +44,9 @@ const textsOf = ({ labels }: Line): string[] =>
 
 /** The size that the text in the box takes. */
 export function leastSize(box: Box): Size {
-  const widths = [widthOf(box.name, FONT.name), ...box.rows.map(({ text }) => widthOf(text, FONT.row))];
+  const widths = [widthOf(box.name, FONT.name), ...box.inside.map((name) => TEXT_LEFT + widthOf(name, FONT.row))];
   const width = Math.ceil(Math.max(...widths)) + 2 * TEXT_LEFT + 4;
-  const rows = box.rows.length + (box.inside.length === 0 ? 0 : box.inside.length + 1);
-  const height = HEAD_HEIGHT + (rows === 0 ? 0 : rows * ROW_HEIGHT + 8);
+  const height = HEAD_HEIGHT + (box.inside.length === 0 ? 0 : (box.inside.length + 1) * ROW_HEIGHT + 8);
   return { width, height };
 }
 
