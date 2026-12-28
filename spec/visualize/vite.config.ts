@@ -1,8 +1,9 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
+import { keepArrangement } from "./scripts/keep-arrangement";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), keepArrangement()],
   build: { target: "esnext" },
   server: { port: 5310, strictPort: true },
   run: {

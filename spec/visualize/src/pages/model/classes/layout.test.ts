@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 import { classModel, isFrameLike } from "./graph";
 import { type Placed, type PlacedBox, wrap } from "./layout";
-import { sheetsOf } from "./sheets";
+import { draw, layOut } from "./sheets";
 
-const levels = (await sheetsOf(classModel)).map(({ id, placed }): [string, Placed] => [id ?? "the whole", placed]);
+const levels = layOut(await draw(classModel, {})).map(({ id, placed }): [string, Placed] => [
+  id ?? "the whole",
+  placed,
+]);
 const boxIn = (placed: Placed, id: string | undefined): PlacedBox => {
   const found = placed.boxes.find(({ box }) => box.id === id);
   if (found === undefined) throw new Error(`no box: ${id}`);

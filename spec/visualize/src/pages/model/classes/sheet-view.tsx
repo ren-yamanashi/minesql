@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, type PointerEvent, useState } from "react";
 import { href } from "../../../route/route";
 import { isFrameLike, type Line } from "./graph";
 import {
@@ -10,6 +10,7 @@ import {
   ROW_HEIGHT,
   TEXT_LEFT,
 } from "./layout";
+import { Grips, grabs } from "./grips";
 import { markersOf } from "./notation";
 import { originOf, type Sheet } from "./sheets";
 
@@ -22,6 +23,8 @@ type Props = {
   /** The item that is shown beside the diagram. */
   item?: string;
   isAround: boolean;
+  /** Called for a press in the diagram of the element, while the reader arranges it. */
+  onGrab?: (id: string | undefined, event: PointerEvent<SVGGElement>) => void;
 };
 
 type Links = Pick<Props, "place" | "item">;
@@ -68,11 +71,18 @@ function BoxView({ placed, links, onFocus }: { placed: PlacedBox; links: Links; 
     </>
   );
   const className = `classes-box is-${box.look} ${selected(box.item, links)}`;
-  if (box.item === undefined) return <g className={className}>{drawn}</g>;
+  const grab = grabs({ kind: "box", id: box.id });
+  if (box.item === undefined)
+    return (
+      <g className={className} {...grab}>
+        {drawn}
+      </g>
+    );
   return (
     <a
       className={className}
       href={href("model", box.inside.length > 0 ? { in: box.id } : { in: links.place, item: box.item })}
+      {...grab}
       onPointerEnter={() => onFocus(isFrame ? undefined : box.id)}
       onPointerLeave={() => onFocus()}
     >
@@ -109,12 +119,12 @@ function LineView({ placed, links, onFocus }: { placed: PlacedLine; links: Links
 }
 
 /** The diagram of one level where it lies in the picture. Not drawn anew at each move of the picture, as its props stay the same. */
-export const SheetView = memo(function SheetView({ sheet, place, item, isAround }: Props) {
+export const SheetView = memo(function SheetView({ sheet, place, item, isAround, onGrab }: Props) {
   const links = { place, item };
   const [focus, setFocus] = useState<Focus>({});
   const { boxes, lines } = sheet.placed;
   const { x, y } = originOf(sheet);
-  const isFocused = focus.box !== undefined || focus.line !== undefined;
+  const isFocused = onGrab === undefined && (focus.box !== undefined || focus.line !== undefined);
   const near = lines.filter(({ line }) => touches(focus, line)).map(({ line }) => line);
   const isNear = (box: string) => box === focus.box || near.some(({ from, to }) => box === from || box === to);
   const boxView = (placed: PlacedBox) => (
@@ -128,7 +138,10 @@ export const SheetView = memo(function SheetView({ sheet, place, item, isAround 
   return (
     <g className={`classes-sheet ${isAround ? "is-around" : ""}`} onClick={() => setFocus({})}>
       {sheet.id !== undefined && <rect className="classes-paper" {...sheet.around} />}
-      <g transform={`translate(${x} ${y}) scale(${sheet.scale})`}>
+      <g
+        transform={`translate(${x} ${y}) scale(${sheet.scale})`}
+        onPointerDown={onGrab && ((event) => onGrab(sheet.id, event))}
+      >
         {boxes.filter(({ box }) => isFrameLike(box)).map(boxView)}
         {lines.map((placed) => (
           <g key={placed.line.id} className={isFocused && !near.includes(placed.line) ? "is-far" : undefined}>
@@ -136,6 +149,7 @@ export const SheetView = memo(function SheetView({ sheet, place, item, isAround 
           </g>
         ))}
         {boxes.filter(({ box }) => !isFrameLike(box)).map(boxView)}
+        {onGrab !== undefined && <Grips {...sheet.placed} />}
       </g>
     </g>
   );

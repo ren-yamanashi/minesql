@@ -1,4 +1,5 @@
 import { type Box, fit, type Size, type View } from "../../../map/view";
+import { type Arrangement, arranged } from "./arrange";
 import { childrenOf, type ClassModel, graphOf } from "./graph";
 import { place, type Placed } from "./layout";
 
@@ -22,14 +23,38 @@ export type Sheet = {
 
 const sizeOf = ({ width, height }: Placed): Size => ({ width: width + 2 * MARGIN, height: height + 2 * MARGIN });
 
-type Drawing = { id?: string; placed: Placed; insides: Drawing[] };
+/** The diagram of the inside of an element, and those in its boxes. */
+export type Drawing = { id?: string; placed: Placed; insides: Drawing[] };
 
-async function draw(model: ClassModel, id?: string): Promise<Drawing> {
+/** The name of a diagram in the arrangement. */
+export const keyOf = (id: string | undefined): string => id ?? "whole";
+
+const sizesOf = (insides: Drawing[]) => new Map(insides.map(({ id, placed }) => [id ?? "", sizeOf(placed)]));
+
+export async function draw(model: ClassModel, arrangement: Arrangement, id?: string): Promise<Drawing> {
   const opening = childrenOf(model, id).filter((child) => childrenOf(model, child).length > 0);
-  const insides = await Promise.all(opening.map((child) => draw(model, child)));
-  const sizes = new Map(insides.map((inside) => [inside.id ?? "", sizeOf(inside.placed)]));
-  return { id, placed: await place(graphOf(model, id), sizes), insides };
+  const insides = await Promise.all(opening.map((child) => draw(model, arrangement, child)));
+  const placed = await place(graphOf(model, id), sizesOf(insides));
+  return { id, placed: arranged(placed, arrangement[keyOf(id)]), insides };
 }
+
+/** Places the boxes and the lines of the diagram alone, whatever the arrangement says. */
+export function placeAlone({ placed: { boxes, lines }, insides }: Drawing): Promise<Placed> {
+  return place({ boxes: boxes.map(({ box }) => box), lines: lines.map(({ line }) => line) }, sizesOf(insides));
+}
+
+const allOf = (drawing: Drawing): Drawing[] => [drawing, ...drawing.insides.flatMap(allOf)];
+
+export function drawingIn(drawing: Drawing, id: string | undefined): Drawing {
+  const found = allOf(drawing).find((one) => one.id === id);
+  if (found === undefined) throw new Error(`unknown diagram: ${id}`);
+  return found;
+}
+
+export const withPlaced = (drawing: Drawing, id: string | undefined, placed: Placed): Drawing =>
+  drawing.id === id
+    ? { ...drawing, placed }
+    : { ...drawing, insides: drawing.insides.map((inside) => withPlaced(inside, id, placed)) };
 
 /** Lays the diagram as large as it gets in the middle of the box, and the diagrams of its boxes in it. */
 function lay({ id, placed, insides }: Drawing, around: Box, path: string[]): Sheet[] {
@@ -45,21 +70,24 @@ function lay({ id, placed, insides }: Drawing, around: Box, path: string[]): She
   const inner = insides.flatMap((inside) => {
     const box = placed.boxes.find((one) => one.box.id === inside.id);
     if (box === undefined) return [];
-    const x = world.x + (box.x + MARGIN) * scale;
-    const y = world.y + (box.y + MARGIN) * scale;
+    const x = world.x + (box.x - placed.x + MARGIN) * scale;
+    const y = world.y + (box.y - placed.y + MARGIN) * scale;
     return lay(inside, { x, y, width: box.width * scale, height: box.height * scale }, own);
   });
   return [{ id, path: own, placed, world, around, scale }, ...inner];
 }
 
 /** The diagrams of all the levels, each one after the one it lies in. */
-export async function sheetsOf(model: ClassModel): Promise<Sheet[]> {
-  const drawing = await draw(model);
-  return lay(drawing, { x: 0, y: 0, ...sizeOf(drawing.placed) }, []);
+export function layOut(drawing: Drawing): Sheet[] {
+  const { x, y } = drawing.placed;
+  return lay(drawing, { x, y, ...sizeOf(drawing.placed) }, []);
 }
 
 /** Where the point 0, 0 of the diagram lies. */
-export const originOf = ({ world, scale }: Sheet) => ({ x: world.x + MARGIN * scale, y: world.y + MARGIN * scale });
+export const originOf = ({ world, placed, scale }: Sheet) => ({
+  x: world.x + (MARGIN - placed.x) * scale,
+  y: world.y + (MARGIN - placed.y) * scale,
+});
 
 /** Whether the reader is close enough to see the diagram in the box, which is so at least when it fills the window. */
 export function isOpen({ id, world, scale }: Sheet, view: View, port: Size): boolean {
