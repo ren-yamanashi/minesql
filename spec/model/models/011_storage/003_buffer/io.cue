@@ -97,7 +97,7 @@ rules: {
 			{to: "rules.dump-file"},
 			{to: "terms.page-id"},
 		]
-		source: {section: "ダンプと復元", lines: [360, 368]}
+		source: {section: "ダンプと復元", lines: [380, 388]}
 	}
 	"restore": {
 		of:    "buffer.lruList"
@@ -111,7 +111,7 @@ rules: {
 			{to: "rules.dump-file"},
 			{to: "terms.page-id"},
 		]
-		source: {section: "ダンプと復元", lines: [361, 366, 367]}
+		source: {section: "ダンプと復元", lines: [381, 386, 387]}
 	}
 	"dump-enabled": {
 		of:        "buffer.lruList"
@@ -121,7 +121,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.restore", as: "refines"},
 		]
-		source: {section: "ダンプと復元", lines: [362]}
+		source: {section: "ダンプと復元", lines: [382]}
 	}
 	"dump-file": {
 		of:         "buffer.lruList"
@@ -135,7 +135,7 @@ rules: {
 			result: "`4294967294,15`"
 		}]
 		links:  [{to: "terms.page-id"}]
-		source: {section: "ダンプと復元", lines: [363, 364]}
+		source: {section: "ダンプと復元", lines: [383, 384]}
 	}
 	"dump-write-order": {
 		of:        "buffer.lruList"
@@ -146,7 +146,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file"},
 		]
-		source: {section: "ダンプと復元", lines: [365]}
+		source: {section: "ダンプと復元", lines: [385]}
 	}
 	"dump-config": {
 		of:        "buffer.lruList"
@@ -156,12 +156,12 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file", as: "refines"},
 		]
-		source: {section: "ダンプと復元", lines: [371]}
+		source: {section: "ダンプと復元", lines: [391]}
 	}
 	"no-online-dump": {
 		of:        "buffer.lruList"
 		shape:     "invariant"
 		statement: "動かしながらの書き出しと読み戻しは持たない"
-		source:    {section: "ダンプと復元", lines: [372]}
+		source:    {section: "ダンプと復元", lines: [392]}
 	}
 }

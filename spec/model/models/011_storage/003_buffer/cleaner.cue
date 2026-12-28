@@ -224,7 +224,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
 			{to: "flows.write-page", as: "precedes"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [346, 347]}
+		source: {section: "ページクリーナーの 1 周", lines: [366, 367]}
 	}
 	"flush-latch-wait": {
 		of:     "buffer.block"
@@ -246,7 +246,7 @@ rules: {
 			{to: "flows.single-page-flush", from: "rows.LRU の末尾からの書き出しと単一ページフラッシュ"},
 			{to: "elements.buffer.block", part: "attributes.Pin"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [348, 349, 350]}
+		source: {section: "ページクリーナーの 1 周", lines: [368, 369, 370]}
 	}
 	"checkpoint-advance": {
 		of:    "buffer.flushList"
@@ -259,7 +259,7 @@ rules: {
 			{to: "rules.checkpoint-from-tail"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [355]}
+		source: {section: "ページクリーナーの 1 周", lines: [375]}
 	}
 }
 
@@ -307,7 +307,7 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [339, 340, 341, 342, 343]}
+		source: {section: "ページクリーナーの 1 周", lines: [359, 360, 361, 362, 363]}
 	}
 	"write-page": {
 		of:   "buffer.pageCleaner"
@@ -353,6 +353,6 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [351, 352, 353, 354]}
+		source: {section: "ページクリーナーの 1 周", lines: [371, 372, 373, 374]}
 	}
 }
