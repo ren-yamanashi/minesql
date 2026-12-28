@@ -35,6 +35,7 @@ export function Shell() {
             .map((candidate) => (
               <a
                 key={candidate.name}
+                className={candidate.isAside ? "is-aside" : undefined}
                 href={href(candidate.name)}
                 aria-current={candidate === page ? "page" : undefined}
                 title={candidate.question}
