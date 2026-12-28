@@ -1,0 +1,130 @@
+import { startingPool } from "../buffer-operate/examples";
+import { BLOCK, placeBlocks, ROWS, WIDTH } from "../buffer-operate/place";
+import { after } from "../buffer-operate/simulate/run";
+import { nest, type Opening } from "../overview/map/nest";
+import type { Box, Size } from "../../map/view";
+import { href, type Route } from "../../route/route";
+
+/** The pool that every picture of the page shows: each list has blocks, and the flush list has an order to see. */
+export const pool = after(startingPool, [
+  { kind: "modify", page: 6 },
+  { kind: "modify", page: 1 },
+]);
+
+/** The size at which the whole picture is drawn: what uses the pool, the pool and the files on disk. */
+export const size: Size = { width: 1000, height: 560 };
+
+const AROUND = 16;
+
+export const world: Box = {
+  x: -AROUND,
+  y: -AROUND,
+  width: size.width + 2 * AROUND,
+  height: size.height + 2 * AROUND,
+};
+
+/** The pool in the whole picture, small enough for its inside to stay out of sight until the reader comes closer. */
+export const POOL_BOX: Box = { x: 380, y: 196, width: 240, height: 164 };
+
+export const LISTS = ["table", "lru", "free", "flush"] as const;
+export type ListName = (typeof LISTS)[number];
+
+const LIST = { x: 20, width: 1080 };
+
+/** The lists in the panel of the pool. */
+export const LIST_BOXES: Record<ListName, Box> = {
+  table: { ...LIST, y: 124, height: 118 },
+  lru: { ...LIST, y: 254, height: 118 },
+  free: { ...LIST, y: 384, height: 118 },
+  flush: { ...LIST, y: 514, height: 118 },
+};
+
+/** The page cleaner in the panel of the pool, below the lists it works on. */
+export const CLEANER_BOX: Box = { ...LIST, y: 652, height: 64 };
+
+/** The part of the picture of the simulation that the panel of a list shows, in the units of that picture. */
+export const ROW_VIEWS: Record<ListName, { top: number; height: number }> = {
+  table: { top: ROWS.table - 12, height: 64 },
+  lru: { top: ROWS.lru - 40, height: BLOCK.height + 74 },
+  free: { top: ROWS.free - 12, height: BLOCK.height + 24 },
+  flush: { top: ROWS.flush - 12, height: 64 },
+};
+
+/** Where that part stands in the panel. */
+export const ROW_PLACE = { x: 20, y: 70, width: 1080 };
+
+const rowScale = ROW_PLACE.width / WIDTH;
+
+export const rowHeight = (list: ListName): number => ROW_VIEWS[list].height * rowScale;
+
+const blocksOf: Partial<Record<ListName, readonly number[]>> = { lru: pool.lru, free: pool.free };
+
+export const blockName = (id: number): string => `block-${id}`;
+
+export const blockOfName = (name: string): number | undefined => {
+  const [, id] = /^block-(\d+)$/.exec(name) ?? [];
+  return id === undefined ? undefined : Number(id);
+};
+
+/** The blocks of a list where they stand in its panel, in the order of the list. */
+export function blockBoxes(list: ListName): { id: number; box: Box }[] {
+  const places = placeBlocks(pool);
+  return (blocksOf[list] ?? []).map((id) => {
+    const { x, y } = places.get(id) ?? { x: 0, y: 0 };
+    return {
+      id,
+      box: {
+        x: ROW_PLACE.x + x * rowScale,
+        y: ROW_PLACE.y + (y - ROW_VIEWS[list].top) * rowScale,
+        width: BLOCK.width * rowScale,
+        height: BLOCK.height * rowScale,
+      },
+    };
+  });
+}
+
+/** The names of the boxes gone into, from the pool: the pool, a list of it, and a block of the list. */
+export type At = { place: string[] };
+
+const isList = (name: string | undefined): name is ListName => LISTS.includes(name as ListName);
+
+function openingsOf({ place }: At): Opening<At>[] {
+  const [, list] = place;
+  if (place.length === 1) return LISTS.map((name) => ({ at: { place: [...place, name] }, box: LIST_BOXES[name] }));
+  if (place.length !== 2 || !isList(list)) return [];
+  return blockBoxes(list).map(({ id, box }) => ({ at: { place: [...place, blockName(id)] }, box }));
+}
+
+export const POOL = "pool";
+
+export const panels = nest<At>({
+  world,
+  roots: [{ at: { place: [POOL] }, box: POOL_BOX }],
+  openingsOf,
+  keyOf: ({ place }) => place.join("/"),
+});
+
+/** The panel that the place names, or the last one on the way to it that is there. */
+export const panelAt = (place: readonly string[]) =>
+  panels.panelAt(place.map((_, at) => place.slice(0, at + 1).join("/")));
+
+export const placeOf = (route: Route): string[] =>
+  (route.params.get("at") ?? "").split("/").filter((name) => name !== "");
+
+export const placeHref = (route: Route, place: readonly string[] = []): string =>
+  href(route.page, { at: place.length === 0 ? undefined : place.join("/") });
+
+export const LIST_TITLES: Record<ListName, string> = {
+  table: "ページテーブル",
+  lru: "LRU リスト",
+  free: "フリーリスト",
+  flush: "フラッシュリスト",
+};
+
+/** The name of the box that the place ends in. */
+export function titleOf(place: readonly string[]): string {
+  const last = place.at(-1) ?? POOL;
+  if (isList(last)) return LIST_TITLES[last];
+  const block = blockOfName(last);
+  return block === undefined ? "バッファプール" : `ブロック ${block}`;
+}

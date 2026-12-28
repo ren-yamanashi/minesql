@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { CELL, CHIP, pageX, placeFlush, ROW, ROWS, WIDTH } from "./place";
+import { BLOCK, CELL, CHIP, pageX, placeFlush, readyPlace, ROW, ROWS, type Span, sublistsOf, WIDTH } from "./place";
 import { blockOf, type Pool } from "./pool";
-import { PAGES } from "./scale";
+import { OLD_MIN_LENGTH, PAGES } from "./scale";
 import type { Focus } from "./simulate/trace";
 
 export type NameProps = { name: string; x: number; y: number; isCentered?: boolean };
@@ -47,6 +47,75 @@ export function PageTable({ pool, focus, Name }: RowProps) {
           />
         );
       })}
+    </g>
+  );
+}
+
+function Sublist({ name, span, Name }: { name: string; span: Span; Name: NameView }) {
+  return (
+    <g className="pool-sublist">
+      <path d={`M${span.from + 5} ${ROWS.lru - 6} v-6 H${span.to - 5} v6`} />
+      <Name name={name} x={(span.from + span.to) / 2} y={ROWS.lru - 18} isCentered />
+    </g>
+  );
+}
+
+type ListProps = { pool: Pool; Name: NameView };
+
+/** The names around the row of the LRU list, whose blocks are drawn with those of the other rows. */
+export function LruList({ pool, Name }: ListProps) {
+  const sublists = sublistsOf(pool);
+  return (
+    <g>
+      <Name name="LRU リスト" x={0} y={ROWS.lru + 17} />
+      <text className="pool-note" x="0" y={ROWS.lru + 33}>
+        左が先頭、右が末尾
+      </text>
+      {sublists === undefined ? (
+        <text className="pool-note" x={ROW.x + 6} y={ROWS.lru - 14}>
+          ブロックが {OLD_MIN_LENGTH} 個になるまで、境目 (midpoint) は無い
+        </text>
+      ) : (
+        <>
+          <Sublist name="New Sublist" span={sublists.new} Name={Name} />
+          <Sublist name="Old Sublist" span={sublists.old} Name={Name} />
+          <line
+            className="pool-midpoint"
+            x1={sublists.old.from}
+            x2={sublists.old.from}
+            y1={ROWS.lru - 8}
+            y2={ROWS.lru + BLOCK.height + 8}
+          />
+          <Name name="midpoint" x={sublists.old.from} y={ROWS.lru + BLOCK.height + 21} isCentered />
+        </>
+      )}
+    </g>
+  );
+}
+
+/** The names around the row of the free list, and the place of the block read into. */
+export function FreeList({ pool, Name }: ListProps) {
+  return (
+    <g>
+      <Name name="フリーリスト" x={0} y={ROWS.free + 17} />
+      <text className="pool-note" x="0" y={ROWS.free + 33}>
+        左が先頭
+      </text>
+      {pool.free.length === 0 && (
+        <text className="pool-note" x={ROW.x + 6} y={ROWS.free + 42}>
+          空きブロックは無い
+        </text>
+      )}
+      {pool.ready !== undefined && (
+        <rect
+          className="pool-ready"
+          x={readyPlace.x - 4}
+          y={readyPlace.y - 4}
+          width={BLOCK.width + 8}
+          height={BLOCK.height + 8}
+          rx="8"
+        />
+      )}
     </g>
   );
 }

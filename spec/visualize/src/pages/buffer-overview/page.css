@@ -1,39 +1,3 @@
-.buffer-overview {
-  max-width: 1100px;
-  padding: 12px 20px 24px;
-}
-
-.buffer-overview-actors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  margin: 0 0 12px;
-  padding: 0;
-  list-style: none;
-}
-
-.buffer-overview-actors li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid var(--outside);
-  border-radius: 6px;
-  background: var(--surface-muted);
-}
-
-.buffer-overview-actors span {
-  margin-left: 4px;
-  color: var(--text-muted);
-  font-size: 12.5px;
-}
-
-.buffer-overview-figure {
-  padding-top: 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
 .buffer-overview-name {
   /* The box is wider than the name, and would keep the pointer from the parts below it */
   pointer-events: none;
@@ -42,10 +6,10 @@
 .buffer-overview-name div {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   height: 100%;
   color: var(--accent);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -54,7 +18,210 @@
   justify-content: center;
 }
 
-.buffer-overview-next {
-  margin: 10px 0 0;
+.buffer-whole {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.buffer-whole text {
+  fill: var(--text-muted);
+  font-size: 13px;
+}
+
+.buffer-whole .is-end {
+  text-anchor: end;
+}
+
+.buffer-whole-box {
+  fill: var(--surface-muted);
+  stroke: var(--outside);
+}
+
+.buffer-whole-disk {
+  fill: color-mix(in srgb, var(--outside) 10%, transparent);
+  stroke: var(--outside);
+  stroke-dasharray: 5 4;
+}
+
+.buffer-whole-line {
+  fill: none;
+  stroke: var(--outside);
+  stroke-width: 1.5;
+  marker-end: url("#buffer-whole-arrow");
+}
+
+.buffer-whole-line.is-both {
+  marker-start: url("#buffer-whole-arrow");
+}
+
+.buffer-whole marker path {
+  fill: var(--outside);
+}
+
+.buffer-whole .buffer-whole-pool {
+  fill: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.buffer-whole .buffer-whole-place {
+  font-weight: 700;
+  text-anchor: end;
+}
+
+.buffer-whole .buffer-whole-place.is-start {
+  text-anchor: start;
+}
+
+/* The boxes of a panel start right of its left edge, which would cut their borders */
+.buffer-overview .overview-sheet > h2,
+.buffer-level-lead {
+  margin-left: 20px;
+}
+
+.buffer-level-lead {
+  max-width: 1080px;
+  margin-top: 10px;
+  margin-bottom: 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.buffer-list {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.buffer-list > a {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+}
+
+.buffer-list > a:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.buffer-list.is-thread {
+  border: 1px dashed var(--outside);
+  background: var(--surface-muted);
+}
+
+.buffer-list header {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.buffer-list h3 {
+  flex: none;
+  margin: 0;
+  font-size: 16px;
+}
+
+.buffer-list p {
+  margin: 0;
   color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.buffer-list ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.buffer-list li {
+  padding: 2px 8px;
+  border: 1px solid var(--outside);
+  border-radius: 4px;
+  background: #dfebfa;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.buffer-list li.is-dirty {
+  border-color: var(--warn);
+  background: #fff1df;
+}
+
+.pool.buffer-row {
+  position: absolute;
+  padding: 0;
+}
+
+.buffer-open {
+  fill: transparent;
+  stroke: var(--accent);
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.buffer-open:hover,
+a:focus-visible > .buffer-open {
+  fill: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.buffer-level-text {
+  position: absolute;
+  left: 20px;
+  width: 1080px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.buffer-level-text p {
+  margin: 0 0 14px;
+}
+
+.buffer-level-text dl {
+  margin: 0;
+}
+
+.buffer-level-text dt {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.buffer-level-text dd {
+  margin: 0 0 10px;
+}
+
+.buffer-attributes {
+  width: 1080px;
+  margin: 18px 0 0 20px;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.buffer-attributes :is(th, td) {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.buffer-attributes thead th {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.buffer-attributes tbody :is(th, td:nth-child(2)) {
+  white-space: nowrap;
+}
+
+.buffer-attributes td:nth-child(2) {
+  font-weight: 700;
 }

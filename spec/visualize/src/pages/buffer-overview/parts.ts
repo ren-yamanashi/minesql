@@ -1,5 +1,14 @@
+/** What each list of the pool is, in the one line that its box in the pool has room for. */
+export const listLines = {
+  table: "ページ ID からブロックを引く表",
+  lru: "ページが入っているブロックを、使われた順に並べたリスト",
+  free: "ページが入っていないブロックの並び",
+  flush: "ダーティーページのブロックを、最初の変更の LSN の順に並べたリスト",
+};
+
 /** What each part with a name on the page is. */
 export const partTexts: Record<string, string> = {
+  バッファプール: "ディスク上のページをメモリに置き、ページの読み書きをメモリ上で行う",
   "B+Tree":
     "ページ ID でページを要求する。バッファプールは、ブロックの Pin を増やし、ラッチを取得してから、ページを返す",
   ページクリーナー:

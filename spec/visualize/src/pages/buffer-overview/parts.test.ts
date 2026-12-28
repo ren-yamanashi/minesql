@@ -2,9 +2,26 @@ import { describe, expect, it } from "vite-plus/test";
 import { BUFFER, models } from "../../model/model";
 import { attributesOf } from "../buffer-operate/block-detail";
 import { startPool } from "../buffer-operate/pool";
+import { LIST_TITLES, LISTS } from "./levels";
 import { partTexts } from "./parts";
 
 describe("partTexts", () => {
+  it("has a text for every part that the panels name", () => {
+    // GIVEN
+    const names = [
+      "バッファプール",
+      "ブロック",
+      "ページクリーナー",
+      "New Sublist",
+      "Old Sublist",
+      "midpoint",
+      ...LISTS.map((list) => LIST_TITLES[list]),
+    ];
+
+    // THEN
+    expect(names.filter((name) => partTexts[name] === undefined)).toEqual([]);
+  });
+
   it("has a text for every attribute of a block that the page shows", () => {
     // GIVEN
     const [block] = startPool().blocks;
