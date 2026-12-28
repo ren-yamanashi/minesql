@@ -4,7 +4,7 @@ import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { bufferFlows, bufferRules } from "../model-text";
 import { blockOf, isDirty, isOld, midpointOf, type Pool, startPool } from "../pool";
 import { ruleTitle } from "../rule-title";
-import { BLOCKS, FIRST_LSN, LSN_STEP, NEW_MIN, OLD_MIN_LENGTH, PAGES, TARGET } from "../scale";
+import { AHEAD_UNIT, BLOCKS, FIRST_LSN, LSN_STEP, MOVE_AFTER, NEW_MIN, OLD_MIN_LENGTH, PAGES, TARGET } from "../scale";
 import { after, type Operation, run } from "./run";
 import type { Frame } from "./trace";
 
@@ -17,9 +17,15 @@ const stepsOf = (frames: readonly Frame[]): string[] =>
   frames.flatMap(({ path }) => path.map(({ step, answer }) => (answer === undefined ? step : `${step}:${answer}`)));
 const last = (frames: readonly Frame[]): Pool => frames.at(-1)?.pool as Pool;
 
-/** A full pool without an eviction yet. The pages 7 and later went to the midpoint, as the test below checks. */
-const full = after(startPool(), reads(...upTo(BLOCKS)));
-const FULL = { new: [6, 5, 4, 3, 2, 7, 9], old: [10, 8, 1] };
+const wait: Operation = { kind: "wait" };
+
+/** An order to read pages in without a read-ahead: the last page of a unit comes before the others of the unit. */
+const APART = [4, 1, 2, 3, 8, 5, 6, 7, 12, 9, 10, 11, 16, 13];
+/** A full pool without an eviction yet. The pages read seventh and later went to the midpoint, as the test below checks. */
+const full = after(startPool(), reads(...APART));
+const FULL = { new: [5, 8, 3, 2, 1, 6, 12, 10, 11], old: [13, 16, 9, 7, 4] };
+/** The pages that the full pool does not have, neither of which is at an end of its unit. */
+const [ABSENT, OTHER_ABSENT] = [14, 15];
 
 describe("run", () => {
   it("reads a page into the block at the head of the free list, and to the head of a short LRU list", () => {
@@ -38,6 +44,9 @@ describe("run", () => {
       "read",
       "pin-latch",
       "is-old:no",
+      "first-access",
+      "is-border:no",
+      "skip",
       "return",
     ]);
     expect(pagesOf(last(frames), last(frames).lru)).toEqual([3, 2, 1]);
@@ -47,13 +56,13 @@ describe("run", () => {
 
   it("reads a page to the head of the Old Sublist once the LRU list has a midpoint", () => {
     // GIVEN
-    const pool = after(startPool(), reads(...upTo(OLD_MIN_LENGTH)));
+    const pool = after(startPool(), reads(...APART.slice(0, OLD_MIN_LENGTH)));
 
     // WHEN
-    const read = last(run(pool, { kind: "read", page: 12 }));
+    const read = last(run(pool, { kind: "read", page: ABSENT }));
 
     // THEN
-    expect(blockOf(read, read.lru[midpointOf(read)]).page).toBe(12);
+    expect(blockOf(read, read.lru[midpointOf(read)]).page).toBe(ABSENT);
     expect(midpointOf(read)).toBeGreaterThanOrEqual(NEW_MIN);
   });
 
@@ -78,70 +87,79 @@ describe("run", () => {
 
   it("evicts the clean block at the tail when the free list is empty", () => {
     // WHEN
-    const frames = run(full, { kind: "read", page: 11 });
+    const frames = run(full, { kind: "read", page: ABSENT });
 
     // THEN
+    const [tail] = FULL.old.slice(-1);
     expect(stepsOf(frames)).toContain("scan-clean:yes");
-    expect(last(frames).table[1]).toBeUndefined();
-    expect(last(frames).table[11]).toBe(full.lru.at(-1));
+    expect(last(frames).table[tail]).toBeUndefined();
+    expect(last(frames).table[ABSENT]).toBe(full.lru.at(-1));
     expect(last(frames).evictions).toBe(1);
   });
 
   it("passes a dirty block at the tail for a clean one within the scan", () => {
     // GIVEN
-    const pool = after(full, modifies(1));
+    const [beforeTail, tail] = FULL.old.slice(-2);
+    const pool = after(full, modifies(tail));
 
     // WHEN
-    const read = last(run(pool, { kind: "read", page: 11 }));
+    const read = last(run(pool, { kind: "read", page: ABSENT }));
 
     // THEN
-    expect(read.table[1]).toBeDefined();
-    expect(read.table[8]).toBeUndefined();
+    expect(read.table[tail]).toBeDefined();
+    expect(read.table[beforeTail]).toBeUndefined();
   });
 
   it("writes the dirty block at the tail itself when the scan finds no clean block", () => {
     // GIVEN
+    const [tail] = FULL.old.slice(-1);
     const pool = after(full, modifies(...FULL.old));
 
     // WHEN
-    const frames = run(pool, { kind: "read", page: 11 });
+    const frames = run(pool, { kind: "read", page: ABSENT });
 
     // THEN
     expect(stepsOf(frames)).toEqual(expect.arrayContaining(["scan-clean:no", "flush-one", "write-copy", "write-page"]));
-    expect(last(frames).table[1]).toBeUndefined();
-    expect(last(frames).disk[1]).toBe(blockOf(pool, pool.table[1]).newestLsn);
-    expect(last(frames).redoSynced).toBeGreaterThanOrEqual(last(frames).disk[1]);
-    expect(last(frames).flush).toHaveLength(2);
+    expect(last(frames).table[tail]).toBeUndefined();
+    expect(last(frames).disk[tail]).toBe(blockOf(pool, pool.table[tail]).newestLsn);
+    expect(last(frames).redoSynced).toBeGreaterThanOrEqual(last(frames).disk[tail]);
+    expect(last(frames).flush).toHaveLength(FULL.old.length - 1);
   });
 
   it("promotes a block of the Old Sublist a second after its first access, once an eviction has happened", () => {
     // GIVEN
-    const evicted = after(full, reads(11));
-    const waited = after(evicted, [{ kind: "wait" }]);
+    const [tail] = FULL.old.slice(-1);
+    const evicted = after(full, reads(ABSENT));
+    const waited = after(evicted, [wait]);
 
     // WHEN
-    const soon = run(evicted, { kind: "read", page: 11 });
-    const late = run(waited, { kind: "read", page: 11 });
-    const before = run(after(full, [{ kind: "wait" }]), { kind: "read", page: 1 });
+    const soon = run(evicted, { kind: "read", page: ABSENT });
+    const late = run(waited, { kind: "read", page: ABSENT });
+    const before = run(after(full, [wait]), { kind: "read", page: tail });
 
     // THEN
     expect(stepsOf(soon)).not.toContain("promote");
     expect(stepsOf(late)).toContain("promote");
-    expect(blockOf(last(late), last(late).lru[0]).page).toBe(11);
+    expect(blockOf(last(late), last(late).lru[0]).page).toBe(ABSENT);
     expect(stepsOf(before)).not.toContain("promote");
   });
 
-  it("moves a block of the New Sublist to the head only after evictions", () => {
+  it("moves a block of the New Sublist to the head only after enough evictions", () => {
     // GIVEN
-    const evicted = after(full, reads(11));
+    const [page] = FULL.new.slice(-1);
+    const once = after(full, reads(ABSENT));
+    const enough = after(full, reads(ABSENT, OTHER_ABSENT));
 
     // WHEN
-    const still = last(run(full, { kind: "read", page: 9 }));
-    const moved = last(run(evicted, { kind: "read", page: 9 }));
+    const still = last(run(full, { kind: "read", page }));
+    const stillOnce = last(run(once, { kind: "read", page }));
+    const moved = last(run(enough, { kind: "read", page }));
 
     // THEN
+    expect(enough.evictions).toBe(MOVE_AFTER);
     expect(still.lru).toEqual(full.lru);
-    expect(blockOf(moved, moved.lru[0]).page).toBe(9);
+    expect(stillOnce.lru).toEqual(once.lru);
+    expect(blockOf(moved, moved.lru[0]).page).toBe(page);
   });
 
   it("puts a block into the flush list at its first modification only", () => {
@@ -158,7 +176,8 @@ describe("run", () => {
 
   it("frees the tail of the LRU list and writes the oldest pages of the flush list in a round of the page cleaner", () => {
     // GIVEN
-    const pool = after(full, modifies(4, 5, 6, 8));
+    const tail = FULL.old.slice(-3);
+    const pool = after(full, modifies(1, 2, 3, tail[1]));
 
     // WHEN
     const frames = run(pool, { kind: "clean" });
@@ -166,10 +185,10 @@ describe("run", () => {
     // THEN
     const cleaned = last(frames);
     expect(pagesOf(cleaned, cleaned.free)).toEqual([undefined, undefined, undefined]);
-    expect(FULL.old.map((page) => cleaned.table[page])).toEqual([undefined, undefined, undefined]);
-    expect(pagesOf(cleaned, cleaned.flush)).toEqual([6]);
-    expect(Object.keys(cleaned.disk).map(Number)).toEqual([4, 5, 8]);
-    expect(isDirty(blockOf(cleaned, cleaned.table[4]))).toBe(false);
+    expect(tail.map((page) => cleaned.table[page])).toEqual([undefined, undefined, undefined]);
+    expect(pagesOf(cleaned, cleaned.flush)).toEqual([3]);
+    expect(Object.keys(cleaned.disk).map(Number)).toEqual([1, 2, tail[1]]);
+    expect(isDirty(blockOf(cleaned, cleaned.table[1]))).toBe(false);
     expect(cleaned.clock).toBe(pool.clock + 1);
     expect(frames.at(-1)?.result).toBe(`${TARGET + 1} ページを書き出した`);
   });
@@ -183,6 +202,108 @@ describe("run", () => {
 
     // THEN
     expect(cleaned.lru).toEqual(pool.lru);
+  });
+});
+
+describe("run, at the first access to a page", () => {
+  const AHEAD = ["is-linked:yes", "is-next-border:yes", "is-outside:no", ...upTo(AHEAD_UNIT).map(() => "read-unit")];
+
+  it("reads the next unit ahead when the page is the last of its unit and the others were accessed before it", () => {
+    // GIVEN
+    const pool = after(startPool(), reads(1, 2, 3));
+
+    // WHEN
+    const frames = run(pool, { kind: "read", page: 4 });
+
+    // THEN
+    const read = last(frames);
+    expect(stepsOf(frames)).toEqual(
+      expect.arrayContaining(["first-access", "is-border:yes", "is-pending:no", "is-missed:no", ...AHEAD]),
+    );
+    expect(stepsOf(frames).filter((step) => step === "read-unit")).toHaveLength(AHEAD_UNIT);
+    const ahead = [5, 6, 7, 8].map((page) => blockOf(read, read.table[page]));
+    expect(ahead.map(({ page, pins, io, accessedAt }) => ({ page, pins, io, accessedAt }))).toEqual(
+      [5, 6, 7, 8].map((page) => ({ page, pins: 0, io: "none", accessedAt: undefined })),
+    );
+    expect(read.free).toHaveLength(BLOCKS - 8);
+  });
+
+  it("reads the unit before ahead when the page is the first of its unit and the others were accessed before it", () => {
+    // GIVEN
+    const pool = after(startPool(), reads(8, 7, 6));
+
+    // WHEN
+    const frames = run(pool, { kind: "read", page: 5 });
+
+    // THEN
+    expect(stepsOf(frames)).toEqual(expect.arrayContaining(AHEAD));
+    expect([1, 2, 3, 4].map((page) => last(frames).table[page])).not.toContain(undefined);
+  });
+
+  it("does not judge the read-ahead at a later access, and judges it at the first access to a page read ahead", () => {
+    // GIVEN
+    const pool = after(startPool(), reads(1, 2, 3, 4, 5, 6, 7));
+
+    // WHEN
+    const again = run(pool, { kind: "read", page: 4 });
+    const first = run(pool, { kind: "read", page: 8 });
+
+    // THEN
+    expect(stepsOf(again)).not.toContain("first-access");
+    expect(stepsOf(first)).toEqual(expect.arrayContaining(["in-table:yes", "first-access", ...AHEAD]));
+    expect([9, 10, 11, 12].map((page) => last(first).table[page])).not.toContain(undefined);
+  });
+
+  it("reads ahead with one miss in the unit, and not with two", () => {
+    // WHEN
+    const one = run(after(startPool(), reads(1, 2)), { kind: "read", page: 4 });
+    const two = run(after(startPool(), reads(1)), { kind: "read", page: 4 });
+
+    // THEN
+    expect(stepsOf(one)).toContain("read-unit");
+    expect(stepsOf(two)).toEqual(expect.arrayContaining(["is-missed:yes", "skip"]));
+    expect(stepsOf(two)).not.toContain("read-unit");
+    expect(last(two).table[5]).toBeUndefined();
+  });
+
+  it("counts a page accessed against the direction as a miss", () => {
+    // GIVEN the page 3 is a miss in both, as the pool does not have it
+    const ascending = after(startPool(), [...reads(1), wait, ...reads(2)]);
+    const descending = after(startPool(), [...reads(2), wait, ...reads(1)]);
+
+    // WHEN
+    const along = run(ascending, { kind: "read", page: 4 });
+    const against = run(descending, { kind: "read", page: 4 });
+
+    // THEN
+    expect(stepsOf(along)).toContain("read-unit");
+    expect(stepsOf(against)).not.toContain("read-unit");
+  });
+
+  it("does not read ahead a unit that the data file does not have whole", () => {
+    // WHEN
+    const beyond = run(after(startPool(), reads(PAGES - 3, PAGES - 2, PAGES - 1)), { kind: "read", page: PAGES });
+    const before = run(after(startPool(), reads(4, 3, 2)), { kind: "read", page: 1 });
+
+    // THEN
+    for (const frames of [beyond, before]) {
+      expect(stepsOf(frames)).toEqual(expect.arrayContaining(["is-outside:yes", "skip"]));
+      expect(stepsOf(frames)).not.toContain("read-unit");
+    }
+  });
+
+  it("takes blocks from the tail of the LRU list for the pages read ahead once the free list is empty", () => {
+    // GIVEN
+    const pool = after(startPool(), reads(...upTo(11)));
+
+    // WHEN
+    const read = last(run(pool, { kind: "read", page: 12 }));
+
+    // THEN
+    expect(pool.free).toHaveLength(2);
+    expect([12, 13, 14, 15, 16].map((page) => read.table[page])).not.toContain(undefined);
+    expect(read.evictions).toBe(2);
+    expect(pagesOf(pool, pool.lru.slice(-2)).map((page) => read.table[page as number])).toEqual([undefined, undefined]);
   });
 });
 

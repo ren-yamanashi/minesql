@@ -1,6 +1,7 @@
 import { visits } from "../../operate/simulate/trace";
 import { blockOf, evict, insertRead, isEvictable, isOld, moveToHead, setBlock, takeFree } from "../pool";
 import { MOVE_AFTER, OLD_MIN_LENGTH, OLD_SECONDS, SCAN } from "../scale";
+import { readAhead } from "./read-ahead";
 import type { Trace } from "./trace";
 import { flushSinglePage } from "./write";
 
@@ -167,7 +168,9 @@ export function request(trace: Trace, page: number, mode: "S" | "X"): number {
     ],
     focus: { wanted: page, blocks: [id] },
   });
+  const isFirstAccess = blockOf(trace.pool, id).accessedAt === undefined;
   touch(trace, id);
+  if (isFirstAccess) readAhead(trace, id);
   trace.show({ path: steps("return"), focus: { wanted: page, blocks: [id] } });
   return id;
 }

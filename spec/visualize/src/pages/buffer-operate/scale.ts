@@ -1,7 +1,7 @@
 /** The blocks of the pool, where MySQL has 8192 by default (128 MiB). */
-export const BLOCKS = 10;
+export const BLOCKS = 14;
 /** The pages of the data file that the reader can ask for. */
-export const PAGES = 12;
+export const PAGES = 16;
 
 /** The length of the LRU list from which it has a midpoint (512 in MySQL). */
 export const OLD_MIN_LENGTH = 6;
@@ -21,6 +21,11 @@ export const LRU_MIN = 3;
 /** The pages that the page cleaner writes from the flush list in one round, which MySQL calculates. */
 export const TARGET = 2;
 
+/** The pages of a unit of the linear read-ahead, which the Old Sublist has to have room for (64 in MySQL with 8192 blocks). */
+export const AHEAD_UNIT = 4;
+/** The misses in a unit up to which the linear read-ahead still reads (8 in MySQL by default). */
+export const AHEAD_MISSES = 1;
+
 export const FIRST_LSN = 100;
 /** How far one change of a page moves the LSN. */
 export const LSN_STEP = 10;
@@ -38,4 +43,6 @@ export const scaled: { name: string; real: string; here: string }[] = [
   { name: "ページクリーナーが LRU の末尾から見る深さ", real: "1024", here: `${CLEANER_DEPTH}` },
   { name: "ページクリーナーが末尾から見るのを止める LRU リストの長さ", real: "256 以下", here: `${LRU_MIN} 以下` },
   { name: "フラッシュリストから書き出す目標のページ数", real: "計算式で決める", here: `${TARGET} に固定` },
+  { name: "先読みの単位", real: "64 ページ (ブロックが 8192 個のとき)", here: `${AHEAD_UNIT} ページ` },
+  { name: "先読みで許す外れの数", real: "8 (閾値が既定の 56 のとき)", here: `${AHEAD_MISSES}` },
 ];

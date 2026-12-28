@@ -13,7 +13,7 @@ import "./pool-level.css";
 const NOTES: Record<ListName, { note: string; isNarrow?: boolean }> = {
   table: { note: "ページ ID → ブロック" },
   lru: { note: "左が先頭、右が末尾" },
-  free: { note: "左が先頭", isNarrow: true },
+  free: { note: "左上が先頭", isNarrow: true },
   flush: { note: "左が先頭、右が末尾" },
 };
 

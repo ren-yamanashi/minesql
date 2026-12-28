@@ -31,13 +31,28 @@ describe("tiles", () => {
     expect(tiles).toHaveLength(pool.blocks.length);
   });
 
-  it.each(["lru", "free"] as const)("keeps the blocks of the %s list in its box, from left to right", (list) => {
+  it.each(["lru", "free"] as const)(
+    "keeps the blocks of the %s list in its box, from left to right and then in a row below",
+    (list) => {
+      // WHEN
+      const boxes = pool[list].map(boxOf);
+
+      // THEN
+      expect(boxes.filter((box) => !isInside(box, LIST_BOXES[list]))).toEqual([]);
+      boxes.slice(1).forEach((box, at) => {
+        const before = boxes[at];
+        const isRight = box.y === before.y && box.x >= before.x + before.width;
+        expect(isRight || box.y >= before.y + before.height).toBe(true);
+      });
+    },
+  );
+
+  it("has the blocks of the LRU list in one row", () => {
     // WHEN
-    const boxes = pool[list].map(boxOf);
+    const tops = pool.lru.map((id) => boxOf(id).y);
 
     // THEN
-    expect(boxes.filter((box) => !isInside(box, LIST_BOXES[list]))).toEqual([]);
-    boxes.slice(1).forEach((box, at) => expect(box.x).toBeGreaterThanOrEqual(boxes[at].x + boxes[at].width));
+    expect(new Set(tops).size).toBe(1);
   });
 });
 
