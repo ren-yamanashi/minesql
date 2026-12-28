@@ -12,7 +12,7 @@ func TestReviewKey(t *testing.T) {
 		dir := filepath.Join("models", "011_storage", "004_BTree")
 
 		// WHEN
-		key, err := reviewKey("models", dir)
+		key, err := reviewKey(modelReview, "models", dir)
 
 		// THEN
 		if err != nil {
@@ -23,16 +23,48 @@ func TestReviewKey(t *testing.T) {
 		}
 	})
 
+	t.Run("キーの頭を、レビューごとに変える", func(t *testing.T) {
+		// GIVEN
+		dir := filepath.Join("models", "011_storage", "003_buffer")
+
+		// WHEN
+		key, err := reviewKey("mysql-review-", "models", dir)
+
+		// THEN
+		if err != nil {
+			t.Fatalf("reviewKey: %v", err)
+		}
+		if want := "mysql-review-011-storage-003-buffer"; key != want {
+			t.Errorf("key = %q, want %q", key, want)
+		}
+	})
+
 	t.Run("パスに英数字が無ければ誤りにする", func(t *testing.T) {
 		// GIVEN
 		dir := "models"
 
 		// WHEN
-		_, err := reviewKey("models", dir)
+		_, err := reviewKey(modelReview, "models", dir)
 
 		// THEN
 		if err == nil {
 			t.Error("reviewKey returned no error")
+		}
+	})
+}
+
+func TestScopedArgs(t *testing.T) {
+	t.Run("対象のファイルを渡さず、hash を files に決めて呼ぶ", func(t *testing.T) {
+		// GIVEN
+		key := "mysql-review-a-b"
+
+		// WHEN
+		args := scopedArgs("verify", key)
+
+		// THEN
+		want := []string{"tool", "markgate", "verify", "mysql-review-a-b", "--hash", "files"}
+		if !reflect.DeepEqual(args, want) {
+			t.Errorf("args = %v, want %v", args, want)
 		}
 	})
 }

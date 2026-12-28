@@ -1,0 +1,112 @@
+# Verification
+
+## Overview
+
+MineSQL keeps its specification in three forms, and each form is made from the form before it.
+
+1. The specification (`spec/docs/`) states the behavior in sentences. The specification follows MySQL, and states each point where MineSQL differs from MySQL
+2. The model (`spec/model/`) holds the statements of the specification as data: elements, relations, rules and flows
+3. The pictures (`spec/visualize/`) are drawn from the model: the class diagrams of the model, and the pages that show a module at work (e.g. the simulation of the buffer pool)
+
+A step from one form to the next can lose a statement or change what a statement means. Each technique below checks one step. This document says what each technique verifies and what it does not.
+
+| Step                  | What can go wrong                                                          | Technique                                        |
+| --------------------- | -------------------------------------------------------------------------- | ------------------------------------------------ |
+| MySQL → specification | A rule differs from MySQL, and the specification does not say so           | Comparison with a running MySQL server (planned) |
+| MySQL → specification | A sentence states something else than the source of MySQL does             | Reviews by an AI agent                           |
+| specification         | The rules together allow a state that breaks a property                    | Model checking (planned)                         |
+| specification → model | A line of the specification is in no item of the model                     | Static check of the model                        |
+| specification → model | An item of the model states something else than the line it cites          | Reviews by an AI agent                           |
+| model → simulation    | The simulation does something that the model does not state                | Example-based tests and property-based tests     |
+| model → simulation    | A property states something else than the model, or a rule has no property | Reviews by an AI agent                           |
+| model → class diagram | An item of the model, or a field of an item, is not drawn                  | Tests over every item of the model               |
+| model → pages         | A rule of the model is shown on no page                                    | Coverage of the model by the pages (planned)     |
+
+## Static check of the model
+
+- `vp run check` verifies the structure of the model, without judging what a sentence means
+  - Every model follows the schema
+  - Every list item, table row and diagram line of the specification is cited by an item of the model, or is listed as left out with a reason
+  - Every link of an item names an item that the model has
+- Example: when a line about the page cleaner is added to the specification and no item of the model cites the line, `vp run check` fails
+- The static check does not verify that an item states the same thing as the line it cites
+
+## Reviews by an AI agent
+
+- No tool judges whether two descriptions mean the same thing, so an AI agent reads the two descriptions and reports each difference in meaning. Each review is a skill (`.claude/skills/`), and an AI agent other than the agent that wrote a change follows the skill
+
+| Skill                       | What the reviewing agent compares                                                                                        | Example of a finding                                                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `verify-spec-against-mysql` | Each changed sentence of the specification with the code of MySQL that does what the sentence states                     | The specification puts a block into the LRU list after the page is read from disk, and MySQL puts the block into the LRU list before the read        |
+| `verify-model`              | Each changed item of the model with the lines of the specification that the item cites                                   | The specification promotes a block of the Old Sublist only when 1 second has passed since the first access to the block, and an item leaves this out |
+| `verify-properties`         | Each changed property of the property-based tests with the rules of the model, and each changed rule with the properties | The model gains the rule that every dirty page is in the flush list, and no property checks the rule                                                 |
+
+- No tool runs a review, so the agent that wrote a change can merge the change without asking for the review. [markgate](https://github.com/go-to-k/markgate) records a hash of the files of a review when the review ends, and `vp run check:review` fails when the hash of the current files has no record
+- A review costs the time of an AI agent, so the record is asked for as rarely as the guarantee allows
+  - `vp run check:review` is the last step of CI, so a missing record blocks only the merge. `vp run check`, the tests and the lint do not need the record
+  - The reviewing agent reviews once for a pull request, when the change is finished, and not for each commit
+  - The reviewing agent reads only what changed since the last record. The commit that made the record gives the changed lines
+  - Each review has its own files (`.markgate.yml`), so a change of other files asks for no review. A change of a page asks for none, and a change of the specification of a module asks for `verify-spec-against-mysql` and `verify-model`
+- The record verifies that a review was done on exactly the current files. The record does not verify that the reviewing agent found every difference
+- The first records of `verify-spec-against-mysql` and `verify-properties` were made on 2026-12-28 without a review, as the point that the later records start from. The two reviews cover what changes after that day, and the sentences of the specification and the properties written before that day are not reviewed by the two skills
+
+## Example-based tests
+
+- An example-based test verifies that the code returns the expected result for the input that the test states
+- Example: in the simulation of the buffer pool, a shutdown with 8 blocks in the LRU list writes the page IDs of the first 2 blocks of the LRU list to the dump file
+- An example-based test does not verify an input that no test states, and does not verify that the expected result is the right one
+
+## Property-based tests
+
+- A property-based test gives the simulation random sequences of operations, and verifies that a property holds after every operation. The properties are of three kinds
+  - An invariant of the state. Example: every block of the buffer pool is in exactly one of the free list and the LRU list
+  - Agreement with a simpler implementation. Example: after any sequence of inserts, updates and deletes, the B+Tree holds the same records as an ordered map that received the same sequence
+  - Agreement with the model. Example: the steps that an operation takes follow the edges of the flow in the model, and every rule that a step names is a rule of the model
+- For the B+Tree, the same properties are also verified on every tree that a small number of keys can reach (e.g. 6 keys), which leaves no tree of that size untested
+- A property-based test does not verify
+  - a behavior that no property states
+  - that a property is right, or that the properties are enough
+  - that the value a step computes (e.g. the position of the midpoint of the LRU list) is the value the rule states
+  - the orders in which threads interleave, other than the points where the simulation lets one operation interrupt another
+
+## Comparison with a running MySQL server (planned)
+
+- An item of the model is taken to match MySQL unless the item carries a mark that says the item differs from MySQL
+- For each item without the mark, a test gives the same operations to a MySQL server, reads the state that MySQL exposes, and compares the state with what the item states. The test names the item by its ID
+- Example: after a test reads the pages of one read-ahead area in ascending order, the increase of the status variable `Innodb_buffer_pool_read_ahead` equals the number of pages that the read-ahead rule states
+- `vp run check` fails when an item without the mark is named by no test
+- The tests need a MySQL server, so a developer runs them. markgate records a hash of the model and the tests when the tests pass, so that a change made without running the tests again is blocked
+- The comparison does not verify
+  - what MySQL does not expose (e.g. the order of two steps inside one operation), which is compared by reading the source of MySQL
+  - an item that carries the mark, since no server behaves as the item states
+
+## Tests over every item of the model
+
+- The tests verify that the class diagrams draw the whole model. The tests name no item and no field, so a test fails when the model or the schema gains something that the diagrams do not draw
+  - Every element, every kind of an element and every relation is drawn in the diagram of some level
+  - (planned) The details that open from a box or a line contain every value of the fields of the item
+  - (planned) Every other item (e.g. a rule, a flow) opens from the details of some box or line
+- Example: a field is added to the schema for the rules, and the details of a rule do not show the field. The test fails without a change of the test
+- The tests do not verify that a person can read the diagram
+
+## Coverage of the model by the pages (planned)
+
+- A script counts the items of the model whose IDs the code of the pages names (e.g. the rules that a step of the simulation names)
+- An AI agent fills a table with one row for each item of the model: the page that shows the item, or the reason no page shows it
+- `vp run check` fails when an item has no row. markgate records a hash of the model and the table when the agent finishes, so a change of the model is blocked until an AI agent reads the table again
+- Example: the model gains a rule about the doublewrite buffer, and `vp run check` fails until the table says where the rule is shown or why no page shows the rule
+- The table does not verify that a page shows the item correctly. The agent that fills the table judges that
+
+## Model checking (planned)
+
+- Model checking verifies the specification itself: a model checker (e.g. TLC for TLA+) explores every order in which the operations of several threads interleave, and verifies that the rules together keep a property in every order
+- A rule is written in TLA+ when the result of the rule depends on the order in which the operations of several threads interleave. The other rules are written in sentences only
+- The sentences of the specification stay the only authoritative form. The TLA+ description is a means of checking the sentences, as a property-based test is. When the model checker finds a state that breaks a property, the author of the specification corrects the sentences, and the TLA+ description follows the sentences
+- Each definition in TLA+ cites the lines of the specification that the definition describes, as an item of the model does. The citations give the list of the rules that are written in TLA+
+- Example: when a merge moves records to the right sibling node, MineSQL increments the modify clock of the page of the right sibling node. The property is that a backward scan that stored its position before the merge skips none of the moved records
+- The model checker explores a small bound (e.g. 2 leaf nodes, 2 threads), so model checking does not verify the property for a larger tree. A proof (e.g. with TLAPS) would verify the property for any size, and whether to write proofs is not decided
+- Model checking does not verify that a definition in TLA+ means what the cited lines state, which an AI agent reviews, nor that the code behaves as the TLA+ description does
+
+## What a person verifies
+
+- A person looks at the pages and judges whether a picture tells the state correctly and clearly. No test and no review by an AI agent verifies this

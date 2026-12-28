@@ -8,8 +8,12 @@ export default defineConfig({
           "go tool cue fmt --check --files .",
           "go tool cue vet -c ./models/...",
           "go run ./cmd/spec-model check",
-          "go run ./cmd/spec-model review verify",
         ],
+        cache: false,
+      },
+      // Not in check: a record is made once, when a change is ready to merge, and the other checks stay usable before that
+      "check:review": {
+        command: "go run ./cmd/spec-model review verify",
         cache: false,
       },
       test: {
