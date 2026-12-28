@@ -13,11 +13,24 @@ import (
 // reviewedDir は、レビュー済みの記録を置くディレクトリ (パッケージの直下からのパス)
 const reviewedDir = "reviewed"
 
+// modelReview は、モデルを仕様書と読み比べるレビューの記録に付けるキーの頭
+const modelReview = "model-review-"
+
+// scopedReviews は、モデルのレビューのほかに、モジュールごとに記録するレビュー
+// 記録の対象にするファイルは、リポジトリの直下の .markgate.yml がキーごとに持つ
+var scopedReviews = []struct {
+	prefix string // 記録に付けるキーの頭
+	skill  string // レビューの手順を持つ skill
+}{
+	{prefix: "mysql-review-", skill: "verify-spec-against-mysql"},
+	{prefix: "property-review-", skill: "verify-properties"},
+}
+
 var notKeyCharacter = regexp.MustCompile(`[^a-z0-9]+`)
 
 // reviewKey は、モジュールのレビュー済みの記録に付けるキーを返す
 // markgate のキーは英小文字、数字、ハイフンだけなので、モデルのディレクトリのパスのほかの文字をハイフンにする
-func reviewKey(models, dir string) (string, error) {
+func reviewKey(prefix, models, dir string) (string, error) {
 	rel, err := filepath.Rel(models, dir)
 	if err != nil {
 		return "", fmt.Errorf("name review of %s: %w", dir, err)
@@ -26,7 +39,13 @@ func reviewKey(models, dir string) (string, error) {
 	if name == "" {
 		return "", fmt.Errorf("name review of %s: the path has no letter or digit", dir)
 	}
-	return "model-review-" + name, nil
+	return prefix + name, nil
+}
+
+// scopedArgs は、.markgate.yml が対象のファイルを持つキーで markgate を呼ぶ引数を返す
+// hash を files に決めておくと、.markgate.yml に無いキーは対象のファイルが無いので、markgate が誤りにする
+func scopedArgs(action, key string) []string {
+	return []string{"tool", "markgate", action, key, "--hash", "files"}
 }
 
 // markgateArgs は、モジュールの仕様書とモデルを範囲にして markgate を呼ぶ引数を返す
@@ -58,7 +77,7 @@ func packagePath(root string) (string, error) {
 	return filepath.ToSlash(rel), nil
 }
 
-// verifyReviews は、仕様書かモデルが最後のレビューの後に変わったモジュールを返す
+// verifyReviews は、レビューの対象のファイルが最後のレビューの後に変わったモジュールを、レビューごとに返す
 func verifyReviews(models, root string) ([]string, error) {
 	dirs, err := moduleDirs(models)
 	if err != nil {
@@ -71,7 +90,7 @@ func verifyReviews(models, root string) ([]string, error) {
 	var stale []string
 	keys := map[string]string{}
 	for _, dir := range dirs {
-		key, err := reviewKey(models, dir)
+		key, err := reviewKey(modelReview, models, dir)
 		if err != nil {
 			return nil, err
 		}
@@ -88,7 +107,31 @@ func verifyReviews(models, root string) ([]string, error) {
 			return nil, fmt.Errorf("%s: %w", dir, err)
 		}
 		if !fresh {
-			stale = append(stale, fmt.Sprintf("%s: no review is recorded for the current state of the model and %s; review it as README.md describes, then run: go run ./cmd/spec-model review set %s", dir, mod.model.file, dir))
+			stale = append(stale, fmt.Sprintf("%s: no review is recorded for the current state of the model and %s; follow the skill verify-model, then run: go run ./cmd/spec-model review set %s", dir, mod.model.file, dir))
+		}
+		scoped, err := verifyScopedReviews(models, dir)
+		if err != nil {
+			return nil, err
+		}
+		stale = append(stale, scoped...)
+	}
+	return stale, nil
+}
+
+// verifyScopedReviews は、dir のモジュールの scopedReviews のうち、対象のファイルが最後のレビューの後に変わったものを返す
+func verifyScopedReviews(models, dir string) ([]string, error) {
+	var stale []string
+	for _, review := range scopedReviews {
+		key, err := reviewKey(review.prefix, models, dir)
+		if err != nil {
+			return nil, err
+		}
+		fresh, err := runMarkgateVerify(scopedArgs("verify", key))
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", dir, err)
+		}
+		if !fresh {
+			stale = append(stale, fmt.Sprintf("%s: no review is recorded under %s for the current state of its files in .markgate.yml; follow the skill %s, then run: %s", dir, key, review.skill, "go "+strings.Join(scopedArgs("set", key), " ")))
 		}
 	}
 	return stale, nil
@@ -117,7 +160,7 @@ func setReview(models, root, dir string) error {
 	if problems := checkModule(dir, mod); len(problems) > 0 {
 		return fmt.Errorf("%s has %d problems; run check first", dir, len(problems))
 	}
-	key, err := reviewKey(models, dir)
+	key, err := reviewKey(modelReview, models, dir)
 	if err != nil {
 		return err
 	}

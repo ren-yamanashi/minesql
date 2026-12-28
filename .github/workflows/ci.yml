@@ -41,3 +41,5 @@ jobs:
       - run: vp run check
       - run: vp run test
       - run: vp run lint
+      # Last, so that a branch whose reviews are not recorded yet still gets the results of the steps above
+      - run: vp run check:review

@@ -1,0 +1,31 @@
+# The files that make a recorded review stale (docs/verification.md, "Reviews by an AI agent").
+# `spec-model review verify` names one gate of each kind for every module under spec/model/models,
+# so a new module needs its gates here.
+gates:
+  mysql-review-011-storage-003-buffer:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/docs/011_storage/003_buffer/buffer_pool.md"
+
+  mysql-review-011-storage-004-btree:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/docs/011_storage/004_btree/btree.md"
+
+  property-review-011-storage-003-buffer:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/003_buffer/**"
+      - "spec/visualize/src/pages/buffer-operate/simulate/run.test.ts"
+
+  property-review-011-storage-004-btree:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/004_btree/**"
+      - "spec/visualize/src/pages/operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/operate/node/node-run.test.ts"
+      - "spec/visualize/src/pages/operate/testing/**"
