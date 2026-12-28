@@ -121,7 +121,7 @@
 - 1 周の中身 (同期の書き出しの要求、チェックポイントの書き込み) と、忙しいときに 7 倍に伸ばす: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L915-L955)
 - 空きが足りないときの同期の書き出しの要求: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L762-L775)
 
-### 背景スレッド
+### バックグラウンドスレッド
 
 - 書き込み、同期、2 つの通知、チェックポイントのスレッドの役割: [log0write.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0write.cc#L104-L126)
 - 4 本を止める設定 (既定は使う): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22855-L22860)
@@ -139,7 +139,7 @@
 - CPU の使用率の測り方 (100 ミリ秒ごと、ユーザー CPU 時間、コアの数で割る): [srv_update_cpu_usage](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/srv/srv0srv.cc#L2092-L2165)、[マスタースレッドからの呼び出し](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/srv/srv0srv.cc#L2346)
 - イベントの配列と番号の式: [log_compute_wait_event_slot](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0write.cc#L760-L781)、[innodb_log_write_events と innodb_log_flush_events](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22884-L22894)、[同期の通知のスレッドが起こす範囲](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0write.cc#L2844-L2858)
 - 眠る時間を 4 回ごとに 2 倍にし、100 ミリ秒で止める: [os_event_wait_for](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/os0event.ic#L36-L137)
-- 5% と 55% と、スレッドごとの 4 ページ、背景スレッドの 10: [log0constants.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/log0constants.h#L352-L380)
+- 5% と 55% と、スレッドごとの 4 ページ、バックグラウンドスレッドの 10: [log0constants.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/log0constants.h#L352-L380)
 - スレッドが並行して書く分の余白: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L1022-L1092)
 - 空きの確認の余白と容量: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L1156-L1170)
 - 空きの限界 (チェックポイントの LSN + 空きの確認の容量): [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L1112-L1137)

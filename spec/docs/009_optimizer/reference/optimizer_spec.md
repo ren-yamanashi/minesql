@@ -155,7 +155,7 @@
 
 - 種類は値の種類数とバケットの数で決まる (singleton / equi-height)
   - [build_histogram](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/histograms/histogram.cc#L427-L458)
-- `AUTO UPDATE` のヒストグラムは、`ANALYZE TABLE` と背景での統計の計算し直しの後に作り直す
+- `AUTO UPDATE` のヒストグラムは、`ANALYZE TABLE` とバックグラウンドでの統計の計算し直しの後に作り直す
   - [mysql_admin_table (ha_analyze の後)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_admin.cc#L1160-L1166)、[dict_stats_process_entry_from_recalc_pool](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0stats_bg.cc#L340-L356)、[retrieve_auto_update_histogram_settings](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/histograms/histogram.cc#L1603-L1626)、[opt_histogram_auto_update](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9408-L9412)
 - バケットの数は 1〜1024 で、既定は 100
   - [MAX_NUMBER_OF_HISTOGRAM_BUCKETS](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/histograms/histogram.cc#L103)、[DEFAULT_NUMBER_OF_HISTOGRAM_BUCKETS](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L191)、[opt_histogram_num_buckets](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_yacc.yy#L9414-L9433)

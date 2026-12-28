@@ -47,10 +47,10 @@
 - 待ちの上限 (セッションのシステム変数、既定 50 秒): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L1088-L1092)
 - 上限を越えたときはステートメントだけを戻す (トランザクション全体を戻す設定は既定で無効): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L2140-L2146)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22411-L22415)
 
-### 背景スレッド
+### バックグラウンドスレッド
 
 - 1 秒ごとの周回、上限の確認、検出と重みの計算: [lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L1432-L1458)
-- 新しい待ちの関係ができると背景スレッドを起こす: [lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L186-L188)
+- 新しい待ちの関係ができるとバックグラウンドスレッドを起こす: [lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L186-L188)
 - 検出を切る設定 (既定は検出する): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22697-L22701)、[lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L1423-L1426)
 - デッドロックをエラーログに出す設定 (既定は出さない): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L23276-L23278)
 - 待ちの相手を 1 つ記録し、スナップショットを使用中の待ちスロットから取る: [lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L562-L598)

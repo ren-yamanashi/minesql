@@ -104,7 +104,7 @@ rules: {
 		shape: "reaction"
 		on:    "起動時"
 		then:  ["そのファイルのページ ID を読む", "ページ ID をテーブルスペース ID、ページ番号の順に並べ替える", "ページをディスクから読み込んで LRU リストに戻す"]
-		actor: "背景スレッド"
+		actor: "バックグラウンドスレッド"
 		notes: ["開けないテーブルスペースのページは読み飛ばす"]
 		links: [
 			{to: "responsibilities.dump-restore", part: "cases.1", as: "refines"},
