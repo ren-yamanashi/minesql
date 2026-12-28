@@ -62,29 +62,29 @@ function takeBlock(trace: Trace): number {
   return dirty;
 }
 
-/** Reads the page from the data file into a block, and puts the block into the LRU list. */
+/** Puts a block into the page table and the LRU list for the page, and then reads the page from the data file into it. */
 function read(trace: Trace, page: number): number {
   const id = takeBlock(trace);
-  trace.pool = setBlock(trace.pool, id, { page, io: "read", newestLsn: trace.pool.disk[page] });
+  const isShort = trace.pool.lru.length < OLD_MIN_LENGTH;
+  trace.pool = setBlock(insertRead(trace.pool, page), id, { io: "read" });
+  trace.show({
+    path: steps("insert-midpoint"),
+    note: isShort
+      ? `LRU リストが ${OLD_MIN_LENGTH} 個に達するまでは境目が無いので、先頭に足す。読み終えるまで、I/O の状態は「読み込み中」`
+      : "Old Sublist の先頭に入れる。全件走査で 1 度だけ読むページが、New Sublist のページを追い出さないようにするため。読み終えるまで、I/O の状態は「読み込み中」",
+    rules: [
+      isShort
+        ? { rule: "no-midpoint-while-short" }
+        : { rule: "lru-insert-position", part: "rows.ディスクから読み込むページ" },
+      { rule: "page-table-entries", part: "rows.ページを読み込む前" },
+    ],
+    focus: { wanted: page, blocks: [id], parts: ["table"] },
+  });
+  trace.pool = setBlock(trace.pool, id, { io: "none", newestLsn: trace.pool.disk[page] });
   trace.show({
     path: steps("read"),
     note: `ブロック ${id} に、データファイルのページ ${page} を読み込む`,
     focus: { wanted: page, blocks: [id], pages: [page] },
-  });
-  const isShort = trace.pool.lru.length < OLD_MIN_LENGTH;
-  trace.pool = insertRead(trace.pool, page);
-  trace.show({
-    path: steps("insert-midpoint"),
-    note: isShort
-      ? `LRU リストが ${OLD_MIN_LENGTH} 個に達するまでは境目が無いので、先頭に足す`
-      : "Old Sublist の先頭に入れる。全件走査で 1 度だけ読むページが、New Sublist のページを追い出さないようにするため",
-    rules: [
-      isShort
-        ? { rule: "no-midpoint-while-short" }
-        : { rule: "lru-insert-position", part: "rows.ディスクから読み込んだページ" },
-      { rule: "page-table-entries", part: "rows.ページを読み込んだとき" },
-    ],
-    focus: { wanted: page, blocks: [id], parts: ["table"] },
   });
   return id;
 }

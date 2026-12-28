@@ -21,12 +21,12 @@ rules: {
 		keys:   ["ページ"]
 		values: ["配置する位置"]
 		rows: [
-			{key: ["ディスクから読み込んだページ"], value: ["Old Sublist の先頭 (midpoint)"]},
+			{key: ["ディスクから読み込むページ"], value: ["Old Sublist の先頭 (midpoint)"], notes: ["読み込む前に配置する"]},
 			{key: ["ファイルにまだない、新しく作るページ"], value: ["LRU リストの先頭"]},
 		]
 		actor: "ストレージエンジン"
 		links: [
-			{to: "flows.request-page", part: "steps.insert-midpoint", from: "rows.ディスクから読み込んだページ", as: "refines"},
+			{to: "flows.request-page", part: "steps.insert-midpoint", from: "rows.ディスクから読み込むページ", as: "refines"},
 			{to: "terms.midpoint"},
 			{to: "elements.buffer.lruList.oldSublist"},
 		]
@@ -247,12 +247,12 @@ rules: {
 		keys:   ["場面"]
 		values: ["ページテーブルの操作"]
 		rows: [
-			{key: ["ページを読み込んだとき"], value: ["登録する"]},
+			{key: ["ページを読み込む前"], value: ["登録する"]},
 			{key: ["追い出すとき"], value: ["削除する"]},
 		]
 		actor: "ストレージエンジン"
 		links: [
-			{to: "flows.request-page", part: "steps.insert-midpoint", from: "rows.ページを読み込んだとき", as: "refines"},
+			{to: "flows.request-page", part: "steps.insert-midpoint", from: "rows.ページを読み込む前", as: "refines"},
 			{to: "terms.page-id"},
 			{to: "elements.buffer.block"},
 		]
