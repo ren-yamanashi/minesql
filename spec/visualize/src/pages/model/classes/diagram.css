@@ -106,12 +106,8 @@
 }
 
 .classes-box rect {
-  fill: var(--surface);
-  stroke: var(--text-muted);
-}
-
-.classes-box .classes-head {
   fill: var(--surface-muted);
+  stroke: var(--text-muted);
 }
 
 .classes-box.is-frame rect {
@@ -129,15 +125,10 @@
   fill: var(--surface);
 }
 
-.classes-box .classes-detail,
-.classes-box .classes-open {
+.classes-box .classes-detail {
   fill: var(--accent);
   font-size: 12px;
   font-weight: 400;
-}
-
-.classes-box .classes-inside {
-  fill: var(--text-muted);
 }
 
 .classes-sheet {
@@ -155,11 +146,11 @@
   stroke-dasharray: 5 4;
 }
 
-.classes-box.is-kind .classes-head {
+.classes-box.is-kind rect {
   fill: var(--surface);
 }
 
-.classes-box.is-opening .classes-head {
+.classes-box.is-opening rect {
   fill: color-mix(in srgb, var(--accent) 14%, var(--surface));
 }
 

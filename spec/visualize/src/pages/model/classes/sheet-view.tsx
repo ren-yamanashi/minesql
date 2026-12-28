@@ -1,15 +1,7 @@
 import { memo, type MouseEvent, type PointerEvent, useState } from "react";
 import { href } from "../../../route/route";
 import { isFrameLike, type Line } from "./graph";
-import {
-  FRAME_LEFT,
-  HEAD_HEIGHT,
-  LABEL_HEIGHT,
-  type PlacedBox,
-  type PlacedLine,
-  ROW_HEIGHT,
-  TEXT_LEFT,
-} from "./layout";
+import { FRAME_LEFT, HEAD_HEIGHT, LABEL_HEIGHT, type PlacedBox, type PlacedLine } from "./layout";
 import { Grips, grabs } from "./grips";
 import { markersOf } from "./notation";
 import { originOf, type Sheet } from "./sheets";
@@ -46,33 +38,21 @@ const touches = ({ box, line }: Focus, one: Line): boolean =>
 function BoxView({ placed, links, onFocus }: { placed: PlacedBox; links: Links; onFocus: (box?: string) => void }) {
   const { box, x, y, width, height } = placed;
   const isFrame = isFrameLike(box);
-  const rowAt = (at: number) => y + HEAD_HEIGHT + 4 + ROW_HEIGHT * (at + 0.5);
   const drawn = (
     <>
       {box.hint !== undefined && <title>{box.hint}</title>}
       <rect x={x} y={y} width={width} height={height} rx="4" />
-      {!isFrame && <rect className="classes-head" x={x} y={y} width={width} height={HEAD_HEIGHT} rx="4" />}
       <text
         className={`classes-name ${isFrame ? "" : "is-middle"}`}
         x={isFrame ? x + FRAME_LEFT : x + width / 2}
-        y={y + HEAD_HEIGHT / 2}
+        y={y + (isFrame ? HEAD_HEIGHT : height) / 2}
       >
         {box.name}
         {box.look === "frame" && <tspan className="classes-detail"> 詳細を見る</tspan>}
       </text>
-      {box.inside.length > 0 && (
-        <text className="classes-open" x={x + TEXT_LEFT} y={rowAt(0)}>
-          ＋ 中を見る
-        </text>
-      )}
-      {box.inside.map((name, at) => (
-        <text key={name} className="classes-inside" x={x + 2 * TEXT_LEFT} y={rowAt(1 + at)}>
-          {name}
-        </text>
-      ))}
     </>
   );
-  const className = `classes-box is-${box.look} ${box.inside.length > 0 ? "is-opening" : ""} ${selected(box.item, links)}`;
+  const className = `classes-box is-${box.look} ${box.opens ? "is-opening" : ""} ${selected(box.item, links)}`;
   const grab = grabs({ kind: "box", id: box.id });
   if (box.item === undefined)
     return (
@@ -83,7 +63,7 @@ function BoxView({ placed, links, onFocus }: { placed: PlacedBox; links: Links; 
   return (
     <a
       className={className}
-      href={href("model", box.inside.length > 0 ? { in: box.id } : { in: links.place, item: box.item })}
+      href={href("model", box.opens ? { in: box.id } : { in: links.place, item: box.item })}
       {...showsDetails(box.item, links)}
       {...grab}
       onPointerEnter={() => onFocus(isFrame ? undefined : box.id)}

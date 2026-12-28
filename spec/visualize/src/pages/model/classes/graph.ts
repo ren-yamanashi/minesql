@@ -26,8 +26,8 @@ export type Box = {
   look: "element" | "kind" | "outside" | "frame" | "group";
   /** The frame or the group that the box is in. */
   frame?: string;
-  /** The names of what a diagram of its own shows inside. */
-  inside: string[];
+  /** Whether a diagram of its own shows what is inside. */
+  opens: boolean;
 };
 export type Line = {
   id: string;
@@ -114,7 +114,7 @@ export function graphOf(model: ClassModel, frame?: string): Graph {
       hint: element.summary,
       look,
       frame: around,
-      inside: [],
+      opens: false,
     };
   };
   const inside = children.flatMap((id): Box[] => {
@@ -128,16 +128,13 @@ export function graphOf(model: ClassModel, frame?: string): Graph {
         hint: hintOf(kind),
         look: "kind",
         frame: around,
-        inside: [],
+        opens: false,
       };
     });
-    return [
-      { ...boxOf(id, look, around), inside: childrenOf(model, id).map((child) => elements[child].name) },
-      ...kinds,
-    ];
+    return [{ ...boxOf(id, look, around), opens: childrenOf(model, id).length > 0 }, ...kinds];
   });
   const frames: Box[] = frame === undefined ? [] : [boxOf(frame, "frame")];
-  if (children.some(isGrouped)) frames.push({ id: group, name: "操作で使うもの", look: "group", frame, inside: [] });
+  if (children.some(isGrouped)) frames.push({ id: group, name: "操作で使うもの", look: "group", frame, opens: false });
   const known = new Set([...frames, ...inside].map(({ id }) => id));
   const outside = [...new Set(related.flatMap(({ from, to }) => [from, to]))].filter((id) => !known.has(id));
 

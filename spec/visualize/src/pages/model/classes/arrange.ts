@@ -51,7 +51,7 @@ function around(rects: Rect[]): Rect {
 const rectOf = ({ x, y, width, height }: Rect): Rect => ({ x, y, width, height });
 
 /** Whether the reader chooses the size, and not the text in the box. */
-export const isSizable = ({ box }: PlacedBox): boolean => isFrameLike(box) || box.inside.length > 0;
+export const isSizable = ({ box }: PlacedBox): boolean => isFrameLike(box) || box.opens;
 
 /** The least that the box must cover: the boxes in it with some room, if there are any. */
 function leastOf({ box }: PlacedBox, boxes: PlacedBox[]): Rect | undefined {

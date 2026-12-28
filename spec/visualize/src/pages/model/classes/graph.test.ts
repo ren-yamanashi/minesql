@@ -80,9 +80,9 @@ describe("graphOf", () => {
     const { boxes } = graphOf(model);
 
     // THEN
-    expect(boxes.map(({ id, look, frame, inside }) => [id, look, frame, inside])).toEqual([
-      ["tree", "element", undefined, ["Node", "Cursor"]],
-      ["disk", "outside", undefined, []],
+    expect(boxes.map(({ id, look, frame, opens }) => [id, look, frame, opens])).toEqual([
+      ["tree", "element", undefined, true],
+      ["disk", "outside", undefined, false],
     ]);
     expect(linesOf()).toEqual([["uses", "tree", "disk", ["reads [1]", "writes"]]]);
   });
