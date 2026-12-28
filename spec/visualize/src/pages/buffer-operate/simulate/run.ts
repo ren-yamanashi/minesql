@@ -1,0 +1,59 @@
+import type { Pool } from "../pool";
+import { OLD_SECONDS } from "../scale";
+import { cleanerRound } from "./cleaner";
+import { modify } from "./modify";
+import { release, request } from "./request";
+import { type Frame, Trace } from "./trace";
+
+export type Operation =
+  | { kind: "read"; page: number }
+  | { kind: "modify"; page: number }
+  | { kind: "clean" }
+  | { kind: "wait" };
+
+/** What the operation is called where "〜ときの処理" follows. */
+export function operationText(operation: Operation): string {
+  switch (operation.kind) {
+    case "read":
+      return `ページ ${operation.page} を読む`;
+    case "modify":
+      return `ページ ${operation.page} を変更する`;
+    case "clean":
+      return "ページクリーナーが 1 周する";
+    case "wait":
+      return "1 秒待つ";
+  }
+}
+
+/** The frames of the operation on the pool. The pool it leaves is that of the last frame. */
+export function run(pool: Pool, operation: Operation): Frame[] {
+  const trace = new Trace(pool);
+  switch (operation.kind) {
+    case "read": {
+      const id = request(trace, operation.page, "S");
+      release(trace, id, `ブロック ${id} のページ ${operation.page} を読んだ`);
+      break;
+    }
+    case "modify": {
+      const id = request(trace, operation.page, "X");
+      modify(trace, id);
+      release(trace, id, `ブロック ${id} のページ ${operation.page} を変更した`);
+      break;
+    }
+    case "clean":
+      cleanerRound(trace);
+      break;
+    case "wait":
+      trace.pool = { ...pool, clock: pool.clock + 1 };
+      trace.show({
+        text: "1 秒待つ",
+        note: `時計が ${trace.pool.clock} 秒になる。Old Sublist のブロックは、最初のアクセスから ${OLD_SECONDS} 秒以上たつと、次のアクセスで昇格できる`,
+        result: `時計が ${trace.pool.clock} 秒になった`,
+      });
+  }
+  return trace.frames;
+}
+
+/** The pool that a list of operations leaves. */
+export const after = (pool: Pool, operations: readonly Operation[]): Pool =>
+  operations.reduce((now, operation) => run(now, operation).at(-1)?.pool ?? now, pool);

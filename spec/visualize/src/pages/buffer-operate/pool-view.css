@@ -1,0 +1,184 @@
+.pool {
+  --pool-dirty: var(--warn);
+  --pool-dirty-surface: #fff1df;
+  --pool-seen: #a9cdf7;
+  padding: 0 12px 8px;
+}
+
+.pool-counters {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.pool-counters dd {
+  margin: 0 14px 0 0;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.pool-picture {
+  display: block;
+  width: 100%;
+}
+
+.pool-picture text {
+  fill: var(--text);
+  font-size: 10.5px;
+}
+
+.pool-picture .pool-name {
+  fill: var(--accent);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.pool-picture .is-centered,
+.pool-block text,
+.pool-chip text,
+.pool-cell text {
+  text-anchor: middle;
+}
+
+.pool-picture .pool-note,
+.pool-picture .pool-block-id,
+.pool-picture .pool-cell-page {
+  fill: var(--text-muted);
+}
+
+.pool-band {
+  fill: none;
+}
+
+.pool-band.is-focused {
+  fill: color-mix(in srgb, var(--pool-seen) 28%, var(--surface));
+}
+
+.pool-sublist path {
+  fill: none;
+  stroke: var(--outside);
+}
+
+.pool-midpoint {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.pool-ready {
+  fill: none;
+  stroke: var(--accent);
+  stroke-dasharray: 4 3;
+}
+
+.pool-block,
+.pool-chip {
+  transition: transform 450ms ease;
+}
+
+.pool-block > rect {
+  fill: #dfebfa;
+  stroke: var(--inside);
+}
+
+.pool-block.is-empty > rect {
+  fill: var(--surface-muted);
+  stroke: var(--outside);
+  stroke-dasharray: 3 2;
+}
+
+.pool-block.is-dirty > rect,
+.pool-chip rect {
+  fill: var(--pool-dirty-surface);
+  stroke: var(--pool-dirty);
+}
+
+.pool-block.is-scanned > rect {
+  stroke-width: 2.5;
+  stroke-dasharray: 5 3;
+}
+
+.pool-block.is-focused > rect,
+.pool-chip.is-focused rect {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.pool-picture .pool-block-page {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* The longest texts, of the block and the page 10, fit their boxes at these sizes */
+.pool-picture :is(.pool-block-id, .pool-chip-block) {
+  font-size: 10px;
+}
+
+.pool-picture .pool-cell text {
+  font-size: 9.5px;
+}
+
+.pool-block.is-dirty .pool-block-status,
+.pool-picture .pool-chip-lsn {
+  fill: var(--pool-dirty);
+  font-weight: 700;
+}
+
+.pool-picture .pool-block-pin {
+  font-weight: 700;
+}
+
+.pool-latch.is-s {
+  --latch: #14776a;
+}
+
+.pool-latch.is-sx {
+  --latch: #7a3fc4;
+}
+
+.pool-latch.is-x {
+  --latch: #b3261e;
+}
+
+.pool-latch rect {
+  fill: var(--latch);
+}
+
+.pool-picture .pool-latch text {
+  fill: var(--on-accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.pool-cell rect,
+.pool-file rect {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.pool-cell.is-empty .pool-cell-value {
+  fill: var(--outside);
+}
+
+.pool-cell.is-wanted rect {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.pool-cell.is-focused rect,
+.pool-file.is-focused rect {
+  fill: color-mix(in srgb, var(--pool-seen) 45%, var(--surface));
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.pool-disk {
+  fill: var(--surface-muted);
+}
+
+.pool-picture .pool-file-text {
+  font-size: 11px;
+}

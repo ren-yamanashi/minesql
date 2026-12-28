@@ -1,0 +1,37 @@
+.buffer-operate-detail {
+  margin: 0;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/* The legend of the tree has marks of the same names, which these must not change */
+.buffer-operate-legend .is-focused::before {
+  border-width: 3px;
+  background: #dfebfa;
+}
+
+.buffer-operate-legend .is-scanned::before {
+  border: 2px dashed var(--inside);
+  background: #dfebfa;
+}
+
+.buffer-operate-legend .is-dirty::before {
+  border: 1px solid var(--warn);
+  background: #fff1df;
+}
+
+.buffer-operate-legend .is-empty::before {
+  border: 1px dashed var(--outside);
+  background: var(--surface-muted);
+}
+
+details.operate-explanation summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+details.operate-explanation[open] summary {
+  margin-bottom: 8px;
+}

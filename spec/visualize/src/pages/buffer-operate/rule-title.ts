@@ -1,0 +1,31 @@
+import { ruleOf } from "./model-text";
+
+/** Short names of the rules this page shows that the model gives no name, having only their sentences. */
+const TITLES: Record<string, string> = {
+  "free-block-order": "空きブロックを取る順",
+  evictable: "追い出せないブロック",
+  "no-midpoint-while-short": "LRU リストが短い間の配置",
+  "move-new": "New Sublist のブロックを先頭へ動かす条件",
+  "promote-old": "Old Sublist のブロックを昇格させる条件",
+  pin: "Pin",
+  "record-lsn": "最新の変更の LSN の記録",
+  "first-modification": "最初の変更",
+  "first-modification-lsn": "最初の変更の LSN",
+  "flush-list-head": "フラッシュリストに入れる位置",
+  "flush-latch": "書き出すブロックのラッチ",
+  "wal-before-page": "ページより先に redo ログを書く",
+  "all-through-doublewrite": "二重書き込みバッファを通す書き出し",
+  "clean-after-write": "書き出しが終わったブロック",
+  "free-removes-from-table": "フリーリストへ戻すブロック",
+  "cleaner-interval": "ページクリーナーの周期",
+  "round-order": "1 周の順",
+  "lru-scan-depth": "LRU リストの末尾から見る深さ",
+  "lru-scan-stop": "末尾から見るのを止める条件",
+};
+
+export function ruleTitle(id: string): string {
+  const rule = ruleOf(id);
+  const title = TITLES[id] ?? (rule !== undefined && "name" in rule ? rule.name : undefined);
+  if (title === undefined) throw new Error(`no title: ${id}`);
+  return title;
+}

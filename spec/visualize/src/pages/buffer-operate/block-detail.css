@@ -1,0 +1,32 @@
+.block-detail {
+  padding: 8px 16px 10px;
+  border-top: 1px solid var(--line);
+}
+
+.block-detail h3 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 6px;
+  font-size: 13.5px;
+}
+
+.block-detail dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.block-detail dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.block-detail dd {
+  margin: 0;
+  font-weight: 700;
+}
