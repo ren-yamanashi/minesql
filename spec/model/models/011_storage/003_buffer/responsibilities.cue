@@ -203,7 +203,7 @@ rationales: {
 			{to: "terms.midpoint"},
 			{to: "elements.buffer.lruList.newSublist"},
 		]
-		source: {section: "midpoint 挿入と昇格までの猶予", lines: [398]}
+		source: {section: "midpoint 挿入と昇格までの猶予", lines: [410]}
 	}
 	"promote-delay": {
 		of:         "buffer.lruList"
@@ -214,7 +214,7 @@ rationales: {
 			{to: "rules.promote-old"},
 			{to: "elements.buffer.lruList.oldSublist"},
 		]
-		source: {section: "midpoint 挿入と昇格までの猶予", lines: [399]}
+		source: {section: "midpoint 挿入と昇格までの猶予", lines: [411]}
 	}
 	"flush-list-order": {
 		of:         "buffer.flushList"
@@ -229,14 +229,14 @@ rationales: {
 			{to: "rules.checkpoint-advance"},
 			{to: "elements.buffer.pageCleaner"},
 		]
-		source: {section: "フラッシュリストとチェックポイント", lines: [403, 404, 405, 406]}
+		source: {section: "フラッシュリストとチェックポイント", lines: [415, 416, 417, 418]}
 	}
 	"redo-before-page": {
 		of:      "buffer.pageCleaner"
 		claim:   "ページを書く前に redo ログを書く"
 		because: ["ディスク上のページが redo ログより先に進まないようにするため"]
 		links:   [{to: "rules.wal-before-page"}]
-		source:  {section: "フラッシュリストとチェックポイント", lines: [407]}
+		source:  {section: "フラッシュリストとチェックポイント", lines: [419]}
 	}
 	"two-inputs": {
 		of:      "buffer.pageCleaner"
@@ -248,14 +248,14 @@ rationales: {
 			{to: "rules.dirty-ratio"},
 			{to: "rules.redo-ratio"},
 		]
-		source: {section: "書き出し量の調整", lines: [411, 412]}
+		source: {section: "書き出し量の調整", lines: [423, 424]}
 	}
 	"smoothing": {
 		of:      "buffer.pageCleaner"
 		claim:   "平均の速度とならす"
 		because: ["書き出しの量が周ごとに大きく変わり、I/O が一時に集中するのを防ぐため"]
 		links:   [{to: "rules.flush-target"}]
-		source:  {section: "書き出し量の調整", lines: [413]}
+		source:  {section: "書き出し量の調整", lines: [425]}
 	}
 	"copy-first": {
 		of:    "buffer.doublewrite"
@@ -268,7 +268,7 @@ rationales: {
 			{to: "responsibilities.doublewrite"},
 			{to: "rules.recover-from-copy"},
 		]
-		source: {section: "二重書き込み", lines: [417, 418]}
+		source: {section: "二重書き込み", lines: [429, 430]}
 	}
 	"fixed-configuration": {
 		of:    "buffer"
@@ -288,6 +288,6 @@ rationales: {
 			{to: "rules.io-config"},
 			{to: "rules.dump-config"},
 		]
-		source: {section: "MineSQL の設計の要点", lines: [422, 423]}
+		source: {section: "MineSQL の設計の要点", lines: [434, 435]}
 	}
 }
