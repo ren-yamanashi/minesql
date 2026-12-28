@@ -1,0 +1,148 @@
+.buffer-pool {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.buffer-pool-list {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.buffer-pool-list:hover,
+a:focus-visible > .buffer-pool-list {
+  fill: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.buffer-pool-thread {
+  fill: var(--surface-muted);
+  stroke: var(--outside);
+  stroke-dasharray: 5 4;
+}
+
+.buffer-pool-note {
+  fill: var(--text-muted);
+  font-size: 11.5px;
+}
+
+/* A click on what a box holds goes to the box */
+.buffer-pool-contents {
+  pointer-events: none;
+}
+
+.buffer-pool-piece rect {
+  fill: #dfebfa;
+  stroke: var(--inside);
+}
+
+.buffer-pool-piece.is-cell rect {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.buffer-pool-piece.is-empty rect {
+  fill: var(--surface-muted);
+  stroke: var(--outside);
+  stroke-dasharray: 3 2;
+}
+
+.buffer-pool-piece.is-dirty rect {
+  fill: #fff1df;
+  stroke: var(--warn);
+}
+
+.buffer-pool-piece text {
+  text-anchor: middle;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.buffer-pool-piece.is-cell text {
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.buffer-pool-piece.is-cell.is-empty text {
+  fill: var(--outside);
+}
+
+.buffer-pool-piece .is-small {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.buffer-pool-piece .is-state,
+.buffer-pool-piece.is-chip .is-main {
+  fill: var(--warn);
+}
+
+.buffer-pool-piece .is-state {
+  font-size: 11px;
+}
+
+.buffer-pool-piece.is-chip .is-main {
+  font-size: 12.5px;
+}
+
+.buffer-pool-link {
+  fill: none;
+  stroke: var(--outside);
+  stroke-width: 1.2;
+}
+
+.buffer-pool-link.is-same {
+  stroke: var(--warn);
+  stroke-dasharray: 4 3;
+}
+
+.buffer-pool-legend {
+  position: absolute;
+  top: 606px;
+  left: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  width: 1080px;
+  margin: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  list-style: none;
+}
+
+.buffer-pool-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.buffer-pool-legend i {
+  width: 26px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 3px;
+}
+
+.buffer-pool-legend .is-link {
+  height: 0;
+  border-top: 1.5px solid var(--outside);
+}
+
+.buffer-pool-legend .is-same {
+  height: 0;
+  border-top: 1.5px dashed var(--warn);
+}
+
+.buffer-pool-legend .is-dirty {
+  border: 1px solid var(--warn);
+  background: #fff1df;
+}
+
+.buffer-pool-legend .is-empty {
+  border: 1px dashed var(--outside);
+  background: var(--surface-muted);
+}
