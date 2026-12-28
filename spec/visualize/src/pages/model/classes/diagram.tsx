@@ -14,11 +14,16 @@ import "./arranging.css";
 
 const BUTTON_STEP = 1.6;
 
-const arrangement: Arrangement = kept;
+// After a change of the code, the file as it was when the page was opened would undo what the reader arranged since
+const arrangement: Arrangement = import.meta.hot?.data.arrangement ?? kept;
 // Made once, since a promise made while rendering would be a new one at each render
-const arranged = draw(classModel, arrangement).then((drawing): { current: State } => ({
-  current: { drawing, arrangement },
-}));
+const arranged = draw(classModel, arrangement).then((drawing) => {
+  const last: { current: State } = { current: { drawing, arrangement } };
+  import.meta.hot?.dispose((data) => {
+    data.arrangement = last.current.arrangement;
+  });
+  return last;
+});
 
 /** The elements of the model as UML class diagrams, one for each level, with the inside of an element in its box. `item` is the item of the model to mark. */
 export function ClassDiagram({ item }: { item?: string }) {

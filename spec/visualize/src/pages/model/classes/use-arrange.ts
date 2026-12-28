@@ -1,9 +1,11 @@
 import { type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
-import { type Arrangement, bounded, type Grab, moved, savedOf } from "./arrange";
+import { type Arrangement, bounded, type Grab, moved, type Saved, savedOf } from "./arrange";
 import type { Placed } from "./layout";
 import { type Drawing, drawingIn, keyOf, layOut, placeAlone, withPlaced } from "./sheets";
 
 export type State = { drawing: Drawing; arrangement: Arrangement };
+/** One diagram as it was before a change. */
+type Past = { id?: string; placed: Placed; saved?: Saved };
 
 /** How far the pointer moves, in pixels, before a press is a drag and no longer a click. */
 const SLACK = 4;
@@ -20,7 +22,7 @@ const grabOf = (target: Element): Grab | undefined => {
 export function useArrange(kept: { current: State }) {
   const [state, setState] = useState(kept.current);
   const [sheets, setSheets] = useState(() => layOut(kept.current.drawing));
-  const [past, setPast] = useState<State[]>([]);
+  const [past, setPast] = useState<Past[]>([]);
   const [isSaved, setIsSaved] = useState(true);
   const latest = useRef(state);
 
@@ -31,11 +33,18 @@ export function useArrange(kept: { current: State }) {
   }, []);
 
   const save = useCallback(
-    (next: State) => {
+    ({ id, placed, saved }: Past) => {
+      const key = keyOf(id);
+      const { [key]: _before, ...others } = latest.current.arrangement;
+      const next = {
+        drawing: withPlaced(latest.current.drawing, id, placed),
+        arrangement: saved === undefined ? others : { ...others, [key]: saved },
+      };
       show(next);
       kept.current = next;
       setIsSaved(false);
-      import.meta.hot?.send("classes:arrange", next.arrangement);
+      // Not the other diagrams, which another tab may have changed since this one was opened
+      import.meta.hot?.send("classes:arrange", { key, saved });
     },
     [kept, show],
   );
@@ -84,11 +93,8 @@ export function useArrange(kept: { current: State }) {
         window.addEventListener("click", onClick, { capture: true });
         setTimeout(() => window.removeEventListener("click", onClick, { capture: true }));
         const next = bounded(result);
-        setPast((all) => [...all, before]);
-        save({
-          drawing: withPlaced(before.drawing, id, next),
-          arrangement: { ...before.arrangement, [keyOf(id)]: savedOf(next) },
-        });
+        setPast((all) => [...all, { id, placed, saved: before.arrangement[keyOf(id)] }]);
+        save({ id, placed: next, saved: savedOf(next) });
       };
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onEnd);
@@ -99,11 +105,11 @@ export function useArrange(kept: { current: State }) {
 
   /** Lays the diagram of the element out as if nobody had arranged it. */
   const reset = async (id: string | undefined) => {
-    const before = latest.current;
-    const placed = await placeAlone(drawingIn(before.drawing, id));
-    setPast((all) => [...all, before]);
-    const { [keyOf(id)]: _dropped, ...arrangement } = before.arrangement;
-    save({ drawing: withPlaced(before.drawing, id, placed), arrangement });
+    const { drawing, arrangement } = latest.current;
+    const before = drawingIn(drawing, id);
+    const placed = await placeAlone(before);
+    setPast((all) => [...all, { id, placed: before.placed, saved: arrangement[keyOf(id)] }]);
+    save({ id, placed });
   };
 
   return { sheets, grab, undo, canUndo: past.length > 0, reset, isSaved, arrangement: state.arrangement };
