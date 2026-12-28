@@ -54,6 +54,8 @@ function BoxView({ placed, links, onFocus }: { placed: PlacedBox; links: Links; 
       </text>
     </>
   );
+  // A frame says 詳細を見る beside its name, and the other boxes show their details by the right button only
+  const target = box.opens ? { in: box.id } : box.look === "frame" ? { in: links.place, item: box.item } : undefined;
   const className = `classes-box is-${box.look} ${box.opens ? "is-opening" : ""} ${selected(box.item, links)}`;
   const grab = grabs({ kind: "box", id: box.id });
   if (box.item === undefined)
@@ -65,7 +67,7 @@ function BoxView({ placed, links, onFocus }: { placed: PlacedBox; links: Links; 
   return (
     <a
       className={className}
-      href={href("model", box.opens ? { in: box.id } : { in: links.place, item: box.item })}
+      href={target && href("model", target)}
       {...showsDetails(box.item, links)}
       {...grab}
       onPointerEnter={() => onFocus(isFrame ? undefined : box.id)}
@@ -100,7 +102,7 @@ function LineView({ placed, links, onFocus }: { placed: PlacedLine; links: Links
     </g>
   );
   if (line.item === undefined) return drawn;
-  return <a href={href("model", { in: links.place, item: line.item })}>{drawn}</a>;
+  return <a {...showsDetails(line.item, links)}>{drawn}</a>;
 }
 
 /** The diagram of one level where it lies in the picture. Not drawn anew at each move of the picture, as its props stay the same. */
