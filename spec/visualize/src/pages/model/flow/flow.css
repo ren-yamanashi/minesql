@@ -1,0 +1,131 @@
+.flow {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.flow > h3 {
+  margin-bottom: 8px;
+  line-height: 28px;
+}
+
+.flow-buttons {
+  display: flex;
+  position: absolute;
+  top: 0;
+  right: 0;
+  gap: 6px;
+}
+
+.flow-buttons button {
+  padding: 2px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.flow-window {
+  min-height: 80px;
+  max-height: 58vh;
+  /* Unlike hidden, clip keeps the picture from scrolling in the window */
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.flow-window:active {
+  cursor: grabbing;
+}
+
+.flow-window > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.flow-step rect,
+.flow-step polygon {
+  fill: var(--surface-muted);
+  stroke: var(--text-muted);
+}
+
+.flow-step.is-diamond polygon {
+  fill: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.flow-step:hover rect,
+.flow-step:hover polygon,
+.flow-step.is-chosen rect,
+.flow-step.is-chosen polygon {
+  stroke: var(--accent);
+}
+
+.flow-step.is-chosen rect,
+.flow-step.is-chosen polygon {
+  stroke-width: 2.5;
+}
+
+.flow-step text,
+.flow-arrow text {
+  fill: var(--text);
+  font-size: 13px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.flow-arrow path {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+}
+
+/* The label stays readable where a line passes under it */
+.flow-arrow text {
+  fill: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+}
+
+#flow-tip path {
+  fill: var(--text-muted);
+}
+
+.flow-hint {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.flow-details {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+}
+
+.flow-details > p {
+  margin: 4px 0 8px;
+}
+
+.flow-details h4 {
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.flow-details h4 span {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.flow-details li {
+  padding: 4px 0;
+}

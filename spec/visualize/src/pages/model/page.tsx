@@ -4,6 +4,7 @@ import { href, hrefWith, useRoute } from "../../route/route";
 import { ClassDiagram } from "./classes/diagram";
 import { boxIdOf } from "./classes/whole";
 import { addressOf, type Entry, entryOf, groupsOf } from "./entries";
+import { FlowChart } from "./flow/chart-view";
 import { Neighbors } from "./neighbors";
 import { SourceLines } from "./source-lines";
 import { Value } from "./value";
@@ -95,6 +96,7 @@ function EntryPanel({ entry }: { entry: Entry }) {
         <CloseLink />
         <h2>{entry.name}</h2>
       </header>
+      {entry.collection === "flows" && <FlowChart entry={entry} />}
       <Value value={entry.item} />
       <SourceLines module={entry.module} item={entry.item} />
       <Neighbors entry={entry} side="out" />
@@ -143,7 +145,9 @@ export default function ModelPage() {
   const place = partsOf(params.get("in") ?? "").module;
   const module = Object.hasOwn(models, place) ? place : entry?.module;
   return (
-    <div className={`model-page ${shown.length === 0 ? "" : "has-item"}`}>
+    <div
+      className={`model-page ${shown.length === 0 ? "" : "has-item"} ${entry?.collection === "flows" ? "has-flow" : ""}`}
+    >
       {module === undefined ? <ModuleList /> : <EntryList key={module} module={module} current={entry} />}
       <ClassDiagram item={shown.length === 0 ? undefined : shown.map(addressOf).join(",")} />
       {/* A panel of its own for each item, so that it starts at its top */}
