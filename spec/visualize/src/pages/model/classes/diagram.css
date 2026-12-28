@@ -161,7 +161,7 @@
 }
 
 .classes-box.is-opening rect,
-.classes-box:hover rect,
+.classes-box[href]:hover rect,
 .classes-box.is-selected rect {
   stroke: var(--accent);
 }
@@ -213,7 +213,6 @@
   dominant-baseline: central;
 }
 
-.classes-window a:hover .classes-line text,
 .classes-line.is-selected text {
   fill: var(--accent);
 }
