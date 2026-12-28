@@ -8,6 +8,11 @@
   grid-template-columns: 250px minmax(0, 1fr) minmax(320px, 26vw);
 }
 
+/* The chart of a flow has several steps side by side, which the width of the other details would make too small to read */
+.model-page.has-flow {
+  grid-template-columns: 250px minmax(0, 1fr) minmax(480px, 40vw);
+}
+
 .model-page h2,
 .model-page h3,
 .model-page h4,

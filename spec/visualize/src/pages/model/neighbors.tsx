@@ -24,7 +24,7 @@ function Label({ connection: { kind, at, part } }: { connection: Connection }) {
   );
 }
 
-function Row({ neighbor: { entry, connections } }: { neighbor: Neighbor }) {
+export function Row({ neighbor: { entry, connections } }: { neighbor: Neighbor }) {
   return (
     <li>
       <a href={hrefWith(useRoute(), { item: addressOf(entry) })}>
