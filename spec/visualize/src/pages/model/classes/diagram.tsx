@@ -1,25 +1,23 @@
 import { use, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMap } from "../../../map/use-map";
 import { fit, meets, type Size, type View, visible } from "../../../map/view";
-import { moduleId } from "../../../model/model";
 import { href, useRoute } from "../../../route/route";
 import type { Arrangement } from "./arrange";
 import kept from "./arrangement.json";
-import { classModel } from "./graph";
 import { Legend, Markers } from "./notation";
 import { SheetView } from "./sheet-view";
 import { draw, isOpen, keyOf, limitsIn, sheetAt } from "./sheets";
 import { canArrange, type State, useArrange } from "./use-arrange";
+import { graphAt, nameOf } from "./whole";
 import "./diagram.css";
 import "./arranging.css";
 
 const BUTTON_STEP = 1.6;
 
 // After a change of the code, the file as it was when the page was opened would undo what the reader arranged since
-const arrangement: Arrangement =
-  import.meta.hot?.data.arrangement ?? (kept as Record<string, Arrangement | undefined>)[moduleId] ?? {};
+const arrangement: Arrangement = import.meta.hot?.data.arrangement ?? kept;
 // Made once, since a promise made while rendering would be a new one at each render
-const arranged = draw(classModel, arrangement).then((drawing) => {
+const arranged = draw(graphAt, arrangement).then((drawing) => {
   const last: { current: State } = { current: { drawing, arrangement } };
   import.meta.hot?.dispose((data) => {
     data.arrangement = last.current.arrangement;
@@ -27,7 +25,7 @@ const arranged = draw(classModel, arrangement).then((drawing) => {
   return last;
 });
 
-/** The elements of the model as UML class diagrams, one for each level, with the inside of an element in its box. `item` is the item of the model to mark. */
+/** The modules, and the elements of each model, as UML class diagrams, one for each level, with the inside of a box in the box. `item` names the items of the models to mark. */
 export function ClassDiagram({ item }: { item?: string }) {
   const arranging = useArrange(use(arranged));
   const { sheets, undo } = arranging;
@@ -80,7 +78,7 @@ export function ClassDiagram({ item }: { item?: string }) {
             <ol>
               <li>{placeLink(undefined, "全体")}</li>
               {path.map((id) => (
-                <li key={id}>{placeLink(id, classModel.elements[id].name)}</li>
+                <li key={id}>{placeLink(id, nameOf(id))}</li>
               ))}
             </ol>
           </nav>
@@ -97,7 +95,7 @@ export function ClassDiagram({ item }: { item?: string }) {
                     disabled={arranging.arrangement[keyOf(here)] === undefined}
                     onClick={() => void arranging.reset(here)}
                   >
-                    「{here === undefined ? "全体" : classModel.elements[here].name}」を自動の配置に戻す
+                    「{here === undefined ? "全体" : nameOf(here)}」を自動の配置に戻す
                   </button>
                 </>
               )}

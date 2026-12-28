@@ -119,35 +119,3 @@ export function slide(points: Point[], at: number, by: Point, from: Rect, to: Re
   const last = points[points.length - 1];
   return leaves(slid, portAt(from, points[0]).side, portAt(to, last).side) ? tidy(slid) : points;
 }
-
-/** The point at the share of the way along the line, from 0 to 1. */
-export function pointAt(points: Point[], share: number): Point {
-  const lengths = points.slice(1).map((point, at) => distance(points[at], point));
-  let left = lengths.reduce((sum, length) => sum + length, 0) * share;
-  for (const [at, length] of lengths.entries()) {
-    if (left <= length && length > 0) {
-      const [from, to] = [points[at], points[at + 1]];
-      return { x: from.x + ((to.x - from.x) * left) / length, y: from.y + ((to.y - from.y) * left) / length };
-    }
-    left -= length;
-  }
-  return points[points.length - 1];
-}
-
-/** How far along the line, from 0 to 1, it comes closest to the point. */
-export function shareAt(points: Point[], point: Point): number {
-  let [passed, best, least] = [0, 0, Infinity];
-  for (const [at, to] of points.slice(1).entries()) {
-    const from = points[at];
-    const closest = {
-      x: clamp(point.x, Math.min(from.x, to.x), Math.max(from.x, to.x)),
-      y: clamp(point.y, Math.min(from.y, to.y), Math.max(from.y, to.y)),
-    };
-    if (distance(closest, point) < least) {
-      least = distance(closest, point);
-      best = passed + distance(from, closest);
-    }
-    passed += distance(from, to);
-  }
-  return passed === 0 ? 0 : best / passed;
-}

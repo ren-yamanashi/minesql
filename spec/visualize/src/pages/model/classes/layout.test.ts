@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
-import { classModel, isFrameLike } from "./graph";
-import { type Placed, type PlacedBox, wrap } from "./layout";
+import { isFrameLike } from "./graph";
+import type { Placed, PlacedBox } from "./layout";
 import { draw, layOut } from "./sheets";
+import { graphAt } from "./whole";
 
-const levels = layOut(await draw(classModel, {})).map(({ id, placed }): [string, Placed] => [
-  id ?? "the whole",
-  placed,
-]);
+const levels = layOut(await draw(graphAt, {})).map(({ id, placed }): [string, Placed] => [id ?? "the whole", placed]);
 const boxIn = (placed: Placed, id: string | undefined): PlacedBox => {
   const found = placed.boxes.find(({ box }) => box.id === id);
   if (found === undefined) throw new Error(`no box: ${id}`);
@@ -70,20 +68,5 @@ describe.each(levels)("place: %s", (_, placed) => {
 
     // THEN
     expect(upsideDown).toEqual([]);
-  });
-});
-
-describe("wrap", () => {
-  it.each([
-    ["あいうえお", 30, ["あいう", "えお"]],
-    ["あいう、え", 30, ["あいう、", "え"]],
-    ["あい (うえ", 30, ["あい", "(うえ"]],
-    ["あ", 30, ["あ"]],
-  ])("breaks %s at a width of %d", (text, width, expected) => {
-    // WHEN
-    const lines = wrap(text, width, 10);
-
-    // THEN
-    expect(lines).toEqual(expected);
   });
 });

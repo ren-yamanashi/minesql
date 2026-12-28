@@ -1,3 +1,4 @@
+import { inModule } from "../../model/model";
 import { type Entry, entries, entryOf } from "./entries";
 
 /** `at` is the part of `from` that names `to`, and `part` the part of `to` that it names. */
@@ -19,11 +20,11 @@ function linksIn(value: unknown, path: string[]): { link: Link; path: string[] }
 
 function connectionsFrom(from: Entry): Connection[] {
   const named = ELEMENT_FIELDS.flatMap((kind) => {
-    const to = entryOf(`elements.${String(from.item[kind])}`);
+    const to = entryOf(inModule(from.module, `elements.${String(from.item[kind])}`));
     return to === undefined ? [] : [{ from, to, kind }];
   });
   const linked = linksIn(from.item, []).flatMap(({ link, path }) => {
-    const to = entryOf(link.to);
+    const to = entryOf(inModule(from.module, link.to));
     const at = [...path, ...(link.from === undefined ? [] : [link.from])].join(".") || undefined;
     return to === undefined ? [] : [{ from, to, kind: link.as, at, part: link.part }];
   });

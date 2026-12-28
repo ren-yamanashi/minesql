@@ -1,20 +1,21 @@
 import { describe, expect, it } from "vite-plus/test";
-import { btreeModel } from "../../model/model";
-import { entries, entryOf, groupsOf } from "./entries";
+import { BTREE, inModule, models } from "../../model/model";
+import { addressOf, entries, entryOf, groupsOf } from "./entries";
 
 describe("entries", () => {
-  it("has every item of every collection, and not the module itself", () => {
+  it("has every item of every collection of every module, and not the modules themselves", () => {
     // GIVEN
-    const { module: _module, ...collections } = btreeModel;
+    const expected = Object.entries(models).flatMap(([module, { module: _module, ...collections }]) =>
+      Object.entries(collections).flatMap(([name, items]) =>
+        Object.keys(items).map((id) => inModule(module, `${name}.${id}`)),
+      ),
+    );
 
     // WHEN
-    const keys = entries.map(({ key }) => key);
+    const addresses = entries.map(addressOf);
 
     // THEN
-    const expected = Object.entries(collections).flatMap(([name, items]) =>
-      Object.keys(items).map((id) => `${name}.${id}`),
-    );
-    expect(keys).toEqual(expected);
+    expect(addresses).toEqual(expected);
   });
 
   it.each([
@@ -23,7 +24,7 @@ describe("entries", () => {
     ["rationales.clustered-is-table", "主キーで探すと行に直接届く"],
   ])("names %s by what it says", (key, expected) => {
     // WHEN
-    const name = entryOf(key)?.name;
+    const name = entryOf(inModule(BTREE, key))?.name;
 
     // THEN
     expect(name).toBe(expected);
@@ -31,12 +32,12 @@ describe("entries", () => {
 });
 
 describe("groupsOf", () => {
-  it("has every entry without a query", () => {
+  it("has every entry of the module without a query, and none of another module", () => {
     // WHEN
-    const found = groupsOf("").flatMap((group) => group.entries);
+    const found = groupsOf(BTREE, "").flatMap((group) => group.entries);
 
     // THEN
-    expect(found).toHaveLength(entries.length);
+    expect(found).toEqual(entries.filter(({ module }) => module === BTREE));
   });
 
   it("finds an item by its id and by a word in it, whatever the width of the letters", () => {
@@ -44,7 +45,9 @@ describe("groupsOf", () => {
     const queries = ["reorganize", "ＲＥＯＲＧＡＮＩＺＥ", "詰め直すこと"];
 
     // WHEN
-    const found = queries.map((query) => groupsOf(query).flatMap((group) => group.entries.map(({ key }) => key)));
+    const found = queries.map((query) =>
+      groupsOf(BTREE, query).flatMap((group) => group.entries.map(({ key }) => key)),
+    );
 
     // THEN
     for (const keys of found) expect(keys).toContain("terms.reorganize");
@@ -52,7 +55,7 @@ describe("groupsOf", () => {
 
   it("finds nothing for a word that no item has", () => {
     // WHEN
-    const found = groupsOf("そんな語は無い");
+    const found = groupsOf(BTREE, "そんな語は無い");
 
     // THEN
     expect(found).toEqual([]);

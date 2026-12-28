@@ -1,6 +1,6 @@
 import { type Box, fit, type Size, type View } from "../../../map/view";
 import { type Arrangement, arranged } from "./arrange";
-import { childrenOf, type ClassModel, graphOf } from "./graph";
+import type { Graph } from "./graph";
 import { place, type Placed } from "./layout";
 
 const MARGIN = 16;
@@ -31,10 +31,12 @@ export const keyOf = (id: string | undefined): string => id ?? "whole";
 
 const sizesOf = (insides: Drawing[]) => new Map(insides.map(({ id, placed }) => [id ?? "", sizeOf(placed)]));
 
-export async function draw(model: ClassModel, arrangement: Arrangement, id?: string): Promise<Drawing> {
-  const opening = childrenOf(model, id).filter((child) => childrenOf(model, child).length > 0);
-  const insides = await Promise.all(opening.map((child) => draw(model, arrangement, child)));
-  const placed = await place(graphOf(model, id), sizesOf(insides));
+/** Draws the diagram of the level and those in its boxes that open. `graphAt` gives the diagram of a level by its box. */
+export async function draw(graphAt: (id?: string) => Graph, arrangement: Arrangement, id?: string): Promise<Drawing> {
+  const graph = graphAt(id);
+  const opening = graph.boxes.filter(({ opens }) => opens);
+  const insides = await Promise.all(opening.map((box) => draw(graphAt, arrangement, box.id)));
+  const placed = await place(graph, sizesOf(insides));
   return { id, placed: arranged(placed, arrangement[keyOf(id)]), insides };
 }
 
@@ -102,10 +104,14 @@ const holds = ({ x, y, width, height }: Box, at: { x: number; y: number }): bool
 const middleOf = (sheets: Sheet[], view: View): Sheet =>
   sheets.filter(({ world }) => holds(world, view)).at(-1) ?? sheets[0];
 
-/** The innermost open diagram in the middle of the window, which is where the reader is. */
+/** Whether the diagram is half as large as when it fills the window, or larger. A smaller one is a part of what the reader looks at. */
+const isNear = ({ id, world }: Sheet, view: View, port: Size): boolean =>
+  id === undefined || view.scale >= fit(world, port).scale * 0.5;
+
+/** The innermost open diagram in the middle of the window that is near, which is where the reader is. */
 export const sheetAt = (sheets: Sheet[], view: View, port: Size): Sheet =>
   middleOf(
-    sheets.filter((sheet) => isOpen(sheet, view, port)),
+    sheets.filter((sheet) => isOpen(sheet, view, port) && isNear(sheet, view, port)),
     view,
   );
 

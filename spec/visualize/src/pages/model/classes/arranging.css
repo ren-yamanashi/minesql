@@ -44,20 +44,7 @@
   cursor: ew-resize;
 }
 
-.grip-label {
-  fill: transparent;
-  cursor: move;
-}
-
-.grip-part:hover,
-.grip-label:hover {
-  opacity: 0.3;
-}
-
 .grip-part:hover {
+  opacity: 0.3;
   stroke: var(--accent);
-}
-
-.grip-label:hover {
-  fill: var(--accent);
 }

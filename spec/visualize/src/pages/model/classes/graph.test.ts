@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
-import { childrenOf, classModel, graphOf } from "./graph";
+import { BTREE, models } from "../../../model/model";
+import { childrenOf, type ClassModel, graphOf } from "./graph";
 
+const classModel = models[BTREE] as unknown as ClassModel;
 const levels = [undefined, ...Object.keys(classModel.elements).filter((id) => childrenOf(classModel, id).length > 0)];
 
 const model = {
@@ -18,15 +20,15 @@ const model = {
     disk: { name: "Disk", boundary: true },
   },
   relations: {
-    read: { kind: "uses" as const, from: "tree", to: "disk", label: "reads", count: 1 },
-    write: { kind: "uses" as const, from: "tree.node", to: "disk", label: "writes" },
+    read: { kind: "uses" as const, from: "tree", to: "disk" },
+    write: { kind: "uses" as const, from: "tree.node", to: "disk" },
     has: { kind: "composes" as const, from: "tree.node", to: "tree.node.header" },
-    child: { kind: "references" as const, from: "tree.node.record", to: "tree.node", label: "child" },
-    at: { kind: "references" as const, from: "tree.cursor", to: "tree.node.record", label: "at" },
+    child: { kind: "references" as const, from: "tree.node.record", to: "tree.node" },
+    at: { kind: "references" as const, from: "tree.cursor", to: "tree.node.record" },
   },
 };
 const linesOf = (frame?: string) =>
-  graphOf(model, frame).lines.map(({ kind, from, to, labels }) => [kind, from, to, labels]);
+  graphOf(model, frame).lines.map(({ kind, from, to, items }) => [kind, from, to, items]);
 
 describe("graphOf", () => {
   it("draws every element and every kind of an element in the diagram of one level", () => {
@@ -55,25 +57,14 @@ describe("graphOf", () => {
     );
 
     // WHEN
-    const drawn = new Set(levels.flatMap((level) => graphOf(classModel, level).lines.flatMap(({ labels }) => labels)));
+    const drawn = new Set(levels.flatMap((level) => graphOf(classModel, level).lines.flatMap(({ items }) => items)));
 
     // THEN
-    const missing = shown.filter(([, { label }]) => ![...drawn].some((one) => one.startsWith(label ?? "")));
+    const missing = shown.filter(([id]) => !drawn.has(`relations.${id}`));
     expect(missing.map(([id]) => id)).toEqual([]);
   });
 
-  it("gives no label to a line whose relation has neither a name nor a number", () => {
-    // GIVEN
-    const nameless = { ...model, relations: { at: { ...model.relations.at, label: undefined } } };
-
-    // WHEN
-    const { lines } = graphOf(nameless, "tree");
-
-    // THEN
-    expect(lines.filter(({ kind }) => kind === "references").map(({ labels }) => labels)).toEqual([[]]);
-  });
-
-  it("draws the module as one box, with the relations of all that is in it as those of the box", () => {
+  it("draws the module as one box, with the relations of all that is in it as one line of the box", () => {
     // GIVEN: a module that reads the disk, and a part of it that writes the disk
 
     // WHEN
@@ -84,7 +75,7 @@ describe("graphOf", () => {
       ["tree", "element", undefined, true],
       ["disk", "outside", undefined, false],
     ]);
-    expect(linesOf()).toEqual([["uses", "tree", "disk", ["reads [1]", "writes"]]]);
+    expect(linesOf()).toEqual([["uses", "tree", "disk", ["relations.read", "relations.write"]]]);
   });
 
   it("puts what operations use in a group of its own", () => {
@@ -104,9 +95,9 @@ describe("graphOf", () => {
     ]);
     expect(linesOf("tree")).toEqual([
       ["inherits", "tree.node#Leaf", "tree.node", []],
-      ["uses", "tree", "disk", ["reads [1]"]],
-      ["uses", "tree.node", "disk", ["writes"]],
-      ["references", "tree.cursor", "tree.node", ["at"]],
+      ["uses", "tree", "disk", ["relations.read"]],
+      ["uses", "tree.node", "disk", ["relations.write"]],
+      ["references", "tree.cursor", "tree.node", ["relations.at"]],
     ]);
   });
 
@@ -118,9 +109,9 @@ describe("graphOf", () => {
 
     // THEN
     expect(lines).toEqual([
-      ["uses", "tree.node", "disk", ["writes"]],
-      ["references", "tree.node.record", "other tree.node", ["child"]],
-      ["references", "tree.cursor", "tree.node.record", ["at"]],
+      ["uses", "tree.node", "disk", ["relations.write"]],
+      ["references", "tree.node.record", "other tree.node", ["relations.child"]],
+      ["references", "tree.cursor", "tree.node.record", ["relations.at"]],
     ]);
   });
 });

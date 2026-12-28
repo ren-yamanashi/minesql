@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vite-plus/test";
-import { btreeModel } from "../../model/model";
+import { BTREE, inModule, models } from "../../model/model";
 import { connections, neighborsOf } from "./connections";
 import { entries, type Entry, entryOf } from "./entries";
 
 const entry = (key: string): Entry => {
-  const found = entryOf(key);
+  const found = entryOf(inModule(BTREE, key));
   if (found === undefined) throw new Error(`no item: ${key}`);
   return found;
 };
 
 describe("connections", () => {
-  it("has every link of the model", () => {
+  it("has every link of the models", () => {
     // GIVEN
-    const written = JSON.stringify(btreeModel).match(/"as":/g) ?? [];
+    const written = JSON.stringify(models).match(/"as":/g) ?? [];
 
     // WHEN
     const linked = connections.filter(({ kind }) => !["of", "parent", "from", "to"].includes(kind));

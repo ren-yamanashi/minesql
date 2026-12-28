@@ -1,19 +1,16 @@
 import { describe, expect, it } from "vite-plus/test";
-import { models } from "../../../model/model";
+import { BTREE, inModule } from "../../../model/model";
 import { type Arrangement, arranged, bounded, type Grab, moved, savedOf } from "./arrange";
 import kept from "./arrangement.json";
-import { type ClassModel, classModel, isFrameLike } from "./graph";
+import { isFrameLike } from "./graph";
 import { leastSize, type Placed, type PlacedBox, type Point } from "./layout";
 import { isOnEdge } from "./route";
-import { draw, type Drawing, drawingIn, keyOf } from "./sheets";
+import { draw, drawingIn, keyOf } from "./sheets";
+import { graphAt } from "./whole";
 
-const drawing = await draw(classModel, {});
-const btree = drawingIn(drawing, "btree").placed;
-const drawings = Object.fromEntries(
-  await Promise.all(
-    Object.entries(models).map(async ([module, model]) => [module, await draw(model as unknown as ClassModel, {})]),
-  ),
-) as Record<string, Drawing>;
+const drawing = await draw(graphAt, {});
+const btree = drawingIn(drawing, inModule(BTREE, "btree")).placed;
+const NODE = inModule(BTREE, "btree.node");
 
 const boxIn = (placed: Placed, id: string | undefined): PlacedBox => {
   const found = placed.boxes.find(({ box }) => box.id === id);
@@ -83,11 +80,11 @@ describe("moved", () => {
     const by = { x: -5000, y: -5000 };
 
     // WHEN
-    const result = moved(btree, { kind: "corner", id: "btree.node", isFirst: false }, by);
+    const result = moved(btree, { kind: "corner", id: NODE, isFirst: false }, by);
 
     // THEN
-    const { width, height } = boxIn(result, "btree.node");
-    expect({ width, height }).toEqual(leastSize(boxIn(btree, "btree.node").box));
+    const { width, height } = boxIn(result, NODE);
+    expect({ width, height }).toEqual(leastSize(boxIn(btree, NODE).box));
     expect(looseIn(result)).toEqual([]);
   });
 
@@ -106,23 +103,10 @@ describe("moved", () => {
     expect(result.lines[0].points[0]).toEqual(points[0]);
     expect(result.lines[0].points.at(-1)).toEqual({ x: target.x, y: pointer.y });
   });
-
-  it("moves a label alone", () => {
-    // GIVEN
-    const { line, points, label } = btree.lines.find((one) => one.label !== undefined)!;
-
-    // WHEN
-    const result = moved(btree, { kind: "label", id: line.id }, { x: 7, y: -3 });
-
-    // THEN
-    const after = result.lines.find((one) => one.line.id === line.id);
-    expect(after?.points).toEqual(points);
-    expect(after?.label).toEqual({ ...label, x: label!.x + 7, y: label!.y - 3 });
-  });
 });
 
 describe("arranged", () => {
-  const arrangement = bounded(moved(btree, { kind: "box", id: "btree.index" }, { x: -300, y: 100 }));
+  const arrangement = bounded(moved(btree, { kind: "box", id: inModule(BTREE, "btree.index") }, { x: -300, y: 100 }));
 
   it("puts everything where it was kept", () => {
     // GIVEN
@@ -138,14 +122,14 @@ describe("arranged", () => {
   it("puts what the model got since then apart from the others, with its lines", () => {
     // GIVEN: an arrangement from before the model had nodes
     const saved = savedOf(arrangement);
-    const { "btree.node": _node, ...boxes } = saved.boxes;
+    const { [NODE]: _node, ...boxes } = saved.boxes;
 
     // WHEN
     const result = arranged(btree, { ...saved, boxes });
 
     // THEN
-    const node = boxIn(result, "btree.node");
-    const above = result.boxes.filter(({ box }) => !isFrameLike(box) && box.id !== "btree.node");
+    const node = boxIn(result, NODE);
+    const above = result.boxes.filter(({ box }) => !isFrameLike(box) && box.id !== NODE);
     expect(above.filter(({ y, height }) => y + height > node.y)).toEqual([]);
     expect(looseIn(result)).toEqual([]);
     expect(spilledIn(result)).toEqual([]);
@@ -155,12 +139,10 @@ describe("arranged", () => {
 describe("arrangement.json", () => {
   it("has a place for every box and line of the diagrams in it, and for nothing else", () => {
     // GIVEN
-    const diagrams = Object.entries(kept as Record<string, Arrangement>).flatMap(([module, arrangement]) =>
-      Object.entries(arrangement).map(([key, saved]) => {
-        const { placed } = drawingIn(drawings[module], key === keyOf(undefined) ? undefined : key);
-        return { placed, boxes: saved?.boxes ?? {}, lines: saved?.lines ?? {} };
-      }),
-    );
+    const diagrams = Object.entries(kept as Arrangement).map(([key, saved]) => {
+      const { placed } = drawingIn(drawing, key === keyOf(undefined) ? undefined : key);
+      return { placed, boxes: saved?.boxes ?? {}, lines: saved?.lines ?? {} };
+    });
 
     // WHEN
     const ids = diagrams.map(({ boxes, lines }) => [Object.keys(boxes).sort(), Object.keys(lines).sort()]);

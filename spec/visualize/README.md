@@ -2,7 +2,7 @@
 
 `spec-visualize` is a web app that draws the diagrams of the specification of MineSQL from the models of `spec/model`. A diagram is made from the model alone, so a change of the model changes the diagram without a change of the code.
 
-It reads the model of one module, which the header chooses. The address names the module by the directory of its model (e.g. `?module=011_storage/003_buffer`), and without one the module is the B+Tree. Each page answers one question about the module, which its link in the navigation shows on hover.
+It reads the model of one module, which the header chooses. The address names the module by the directory of its model (e.g. `?module=011_storage/003_buffer`), and without one the module is the B+Tree. Each page answers one question about the module, which its link in the navigation shows on hover. The page `model` is the exception: it draws the models of all the modules as one picture, whatever the header chooses.
 
 | Page        | Module    | What it draws                                                                        |
 | ----------- | --------- | ------------------------------------------------------------------------------------ |
@@ -12,7 +12,7 @@ It reads the model of one module, which the header chooses. The address names th
 | `questions` | B+Tree    | what a reader wants to know, each answered with a picture, and a search of the rules |
 | `layouts`   | B+Tree    | the bytes of a page, opened field by field, with the lowest band as a table          |
 | `terms`     | B+Tree    | the terms and the items that use them                                                |
-| `model`     | every one | the elements as class diagrams, one inside another, with any item written beside     |
+| `model`     | every one | the modules, then the elements of each as class diagrams, one inside another         |
 
 ## Run
 
@@ -25,7 +25,7 @@ vp dev               # http://localhost:5310
 
 ## Arrange the class diagrams
 
-Under `vp dev`, the button 配置を直す of the page `model` lets the reader drag the boxes, the lines and the labels, and each change is written to `src/pages/model/classes/arrangement.json`, which is the arrangement that everyone sees. The file holds the diagrams by module. A diagram that is not in the file is placed automatically. After a change of the model, a test fails if the file lacks a box or a line of a diagram in it, or has one too many: arrange that diagram again.
+Under `vp dev`, the button 配置を直す of the page `model` lets the reader drag the boxes and the lines, and each change is written to `src/pages/model/classes/arrangement.json`, which is the arrangement that everyone sees. The file names a diagram by the element whose inside it shows, with the module before it (e.g. `011_storage/004_btree:btree.node`), and the diagram of the modules is `whole`. A diagram that is not in the file is placed automatically. After a change of the model, a test fails if the file lacks a box or a line of a diagram in it, or has one too many: arrange that diagram again.
 
 ## Add a page
 
