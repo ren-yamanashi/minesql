@@ -15,10 +15,24 @@ import { originOf, type Sheet } from "./sheets";
 
 type Focus = { box?: string; line?: string };
 
+type Props = {
+  sheet: Sheet;
+  /** The place that the address names, which a link to an item keeps. */
+  place?: string;
+  /** The item that is shown beside the diagram. */
+  item?: string;
+  isAround: boolean;
+};
+
+type Links = Pick<Props, "place" | "item">;
+
+const selected = (one: string | undefined, { item }: Links): string =>
+  one !== undefined && one === item ? "is-selected" : "";
+
 const touches = ({ box, line }: Focus, one: Line): boolean =>
   line === one.id || (box !== undefined && [one.from, one.to].includes(box));
 
-function BoxView({ placed, onFocus }: { placed: PlacedBox; onFocus: (box?: string) => void }) {
+function BoxView({ placed, links, onFocus }: { placed: PlacedBox; links: Links; onFocus: (box?: string) => void }) {
   const { box, x, y, width, height } = placed;
   const isFrame = isFrameLike(box);
   const rowAt = (at: number) => y + HEAD_HEIGHT + 4 + ROW_HEIGHT * (at + 0.5);
@@ -53,12 +67,12 @@ function BoxView({ placed, onFocus }: { placed: PlacedBox; onFocus: (box?: strin
       ))}
     </>
   );
-  const className = `classes-box is-${box.look}`;
+  const className = `classes-box is-${box.look} ${selected(box.item, links)}`;
   if (box.item === undefined) return <g className={className}>{drawn}</g>;
   return (
     <a
       className={className}
-      href={href("model", box.inside.length > 0 ? { in: box.id } : { item: box.item })}
+      href={href("model", box.inside.length > 0 ? { in: box.id } : { in: links.place, item: box.item })}
       onPointerEnter={() => onFocus(isFrame ? undefined : box.id)}
       onPointerLeave={() => onFocus()}
     >
@@ -67,12 +81,12 @@ function BoxView({ placed, onFocus }: { placed: PlacedBox; onFocus: (box?: strin
   );
 }
 
-function LineView({ placed, onFocus }: { placed: PlacedLine; onFocus: (line?: string) => void }) {
+function LineView({ placed, links, onFocus }: { placed: PlacedLine; links: Links; onFocus: (line?: string) => void }) {
   const { line, points, label } = placed;
   const path = points.map(({ x, y }, at) => `${at === 0 ? "M" : "L"} ${x} ${y}`).join(" ");
   const drawn = (
     <g
-      className={`classes-line is-${line.kind}`}
+      className={`classes-line is-${line.kind} ${selected(line.item, links)}`}
       onPointerEnter={() => onFocus(line.id)}
       onPointerLeave={() => onFocus()}
     >
@@ -90,11 +104,13 @@ function LineView({ placed, onFocus }: { placed: PlacedLine; onFocus: (line?: st
       )}
     </g>
   );
-  return line.item === undefined ? drawn : <a href={href("model", { item: line.item })}>{drawn}</a>;
+  if (line.item === undefined) return drawn;
+  return <a href={href("model", { in: links.place, item: line.item })}>{drawn}</a>;
 }
 
 /** The diagram of one level where it lies in the picture. Not drawn anew at each move of the picture, as its props stay the same. */
-export const SheetView = memo(function SheetView({ sheet, isAround }: { sheet: Sheet; isAround: boolean }) {
+export const SheetView = memo(function SheetView({ sheet, place, item, isAround }: Props) {
+  const links = { place, item };
   const [focus, setFocus] = useState<Focus>({});
   const { boxes, lines } = sheet.placed;
   const { x, y } = originOf(sheet);
@@ -106,7 +122,7 @@ export const SheetView = memo(function SheetView({ sheet, isAround }: { sheet: S
       key={placed.box.id}
       className={isFocused && !isFrameLike(placed.box) && !isNear(placed.box.id) ? "is-far" : undefined}
     >
-      <BoxView placed={placed} onFocus={(box) => setFocus({ box })} />
+      <BoxView placed={placed} links={links} onFocus={(box) => setFocus({ box })} />
     </g>
   );
   return (
@@ -116,7 +132,7 @@ export const SheetView = memo(function SheetView({ sheet, isAround }: { sheet: S
         {boxes.filter(({ box }) => isFrameLike(box)).map(boxView)}
         {lines.map((placed) => (
           <g key={placed.line.id} className={isFocused && !near.includes(placed.line) ? "is-far" : undefined}>
-            <LineView placed={placed} onFocus={(line) => setFocus({ line })} />
+            <LineView placed={placed} links={links} onFocus={(line) => setFocus({ line })} />
           </g>
         ))}
         {boxes.filter(({ box }) => !isFrameLike(box)).map(boxView)}

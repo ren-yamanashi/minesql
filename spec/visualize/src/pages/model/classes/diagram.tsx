@@ -23,8 +23,8 @@ const placing = sheetsOf(classModel).then((sheets) => {
   };
 });
 
-/** The elements of the model as UML class diagrams, one for each level, with the inside of an element in its box. */
-export function ClassDiagram() {
+/** The elements of the model as UML class diagrams, one for each level, with the inside of an element in its box. `item` is the item of the model to mark. */
+export function ClassDiagram({ item }: { item?: string }) {
   const { sheets, world, targetOf, limitsOf } = use(placing);
   const opened = useRoute().params.get("in") ?? undefined;
   const { ref, port, view, zoom, flyBack, handlers } = useMap({ world, targetOf: targetOf(opened), limitsOf });
@@ -46,22 +46,24 @@ export function ClassDiagram() {
       <header>
         <h2>構成要素のクラス図</h2>
         <Legend />
-        <div className="classes-buttons">
-          <button type="button" aria-label="拡大" onClick={() => zoom(BUTTON_STEP)}>
-            ＋
-          </button>
-          <button type="button" aria-label="縮小" onClick={() => zoom(1 / BUTTON_STEP)}>
-            −
-          </button>
+        <div className="classes-place">
+          <nav className="classes-path" aria-label="今いる場所">
+            <ol>
+              <li>{placeLink(undefined, "全体")}</li>
+              {path.map((id) => (
+                <li key={id}>{placeLink(id, classModel.elements[id].name)}</li>
+              ))}
+            </ol>
+          </nav>
+          <div className="classes-buttons">
+            <button type="button" aria-label="拡大" onClick={() => zoom(BUTTON_STEP)}>
+              ＋
+            </button>
+            <button type="button" aria-label="縮小" onClick={() => zoom(1 / BUTTON_STEP)}>
+              −
+            </button>
+          </div>
         </div>
-        <nav className="classes-path" aria-label="今いる場所">
-          <ol>
-            <li>{placeLink(undefined, "全体")}</li>
-            {path.map((id) => (
-              <li key={id}>{placeLink(id, classModel.elements[id].name)}</li>
-            ))}
-          </ol>
-        </nav>
       </header>
       <div ref={ref} className="classes-window" {...handlers}>
         <svg
@@ -77,6 +79,8 @@ export function ClassDiagram() {
                 <SheetView
                   key={sheet.id ?? ""}
                   sheet={sheet}
+                  place={opened}
+                  item={item}
                   isAround={sheet.path.length < path.length && sheet.path.every((id, at) => id === path[at])}
                 />
               ))}

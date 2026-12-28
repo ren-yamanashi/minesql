@@ -4,6 +4,10 @@
   height: calc(100vh - 44px);
 }
 
+.model-page.has-item {
+  grid-template-columns: 250px minmax(0, 1fr) minmax(320px, 26vw);
+}
+
 .model-page h2,
 .model-page h3,
 .model-page h4,
@@ -34,21 +38,6 @@
   padding: 12px;
   overflow-y: auto;
   border-right: 1px solid var(--line);
-}
-
-.model-classes {
-  display: block;
-  margin-bottom: 8px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  color: var(--text);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.model-classes[aria-current] {
-  background: var(--accent);
-  color: var(--on-accent);
 }
 
 .model-entries input {
@@ -101,63 +90,48 @@
   color: inherit;
 }
 
-.model-map {
-  display: grid;
-  grid-template-columns: minmax(200px, 1fr) minmax(360px, 2fr) minmax(200px, 1fr);
-  min-height: 0;
-}
-
-.model-side,
 .model-item {
-  padding: 16px;
+  padding: 12px 16px;
   overflow-y: auto;
+  border-left: 1px solid var(--line);
 }
 
-.model-item {
-  margin: 12px 0;
-  border: 2px solid var(--accent);
-  border-radius: 8px;
+.model-item header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  margin-bottom: 12px;
+}
+
+.model-item header code {
+  align-self: center;
+  overflow-wrap: anywhere;
 }
 
 .model-item h2 {
-  margin-bottom: 12px;
+  grid-column: 1 / -1;
   font-size: 17px;
 }
 
-.model-side ul {
-  margin-top: 8px;
+.model-close {
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 18px;
+  text-decoration: none;
 }
 
-/* A rail along the item, with a branch to every neighbor */
+.model-close:hover {
+  background: var(--surface-muted);
+}
+
+.model-side {
+  margin-top: 20px;
+}
+
 .model-side li {
-  position: relative;
   padding: 6px 0;
-}
-
-.model-side li::before {
-  position: absolute;
-  top: 18px;
-  width: 14px;
-  border-top: 1px solid var(--inside);
-  content: "";
-}
-
-.is-in ul {
-  padding-right: 18px;
-  border-right: 1px solid var(--inside);
-}
-
-.is-in li::before {
-  right: -18px;
-}
-
-.is-out ul {
-  padding-left: 18px;
-  border-left: 1px solid var(--inside);
-}
-
-.is-out li::before {
-  left: -18px;
 }
 
 .model-kind {

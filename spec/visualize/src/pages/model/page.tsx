@@ -1,5 +1,5 @@
-import { Activity, useEffect, useRef, useState } from "react";
-import { href, useRoute } from "../../route/route";
+import { useEffect, useRef, useState } from "react";
+import { hrefWith, useRoute } from "../../route/route";
 import { ClassDiagram } from "./classes/diagram";
 import { type Entry, entryOf, groupsOf } from "./entries";
 import { Neighbors } from "./neighbors";
@@ -11,14 +11,12 @@ function EntryList({ current }: { current?: Entry }) {
   const [query, setQuery] = useState("");
   const list = useRef<HTMLElement>(null);
   const groups = groupsOf(query);
+  const route = useRoute();
   useEffect(() => {
     list.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
   }, [current]);
   return (
     <nav ref={list} className="model-entries" aria-label="項目">
-      <a className="model-classes" href={href("model")} aria-current={current === undefined ? "true" : undefined}>
-        クラス図
-      </a>
       <input
         type="search"
         value={query}
@@ -39,7 +37,7 @@ function EntryList({ current }: { current?: Entry }) {
           <ul>
             {found.map((entry) => (
               <li key={entry.key}>
-                <a href={href("model", { item: entry.key })} aria-current={entry === current ? "true" : undefined}>
+                <a href={hrefWith(route, { item: entry.key })} aria-current={entry === current ? "true" : undefined}>
                   <code>{entry.id}</code>
                   <span className="model-name">{entry.name}</span>
                 </a>
@@ -52,33 +50,32 @@ function EntryList({ current }: { current?: Entry }) {
   );
 }
 
-function EntryMap({ entry }: { entry: Entry }) {
+function EntryPanel({ entry }: { entry: Entry }) {
   return (
-    <div className="model-map">
-      <Neighbors key={`in ${entry.key}`} entry={entry} side="in" />
-      <article key={entry.key} className="model-item">
-        <header>
-          <code>{entry.key}</code>
-          <h2>{entry.name}</h2>
-        </header>
-        <Value value={entry.item} />
-        <SourceLines item={entry.item} />
-      </article>
-      <Neighbors key={`out ${entry.key}`} entry={entry} side="out" />
-    </div>
+    <aside className="model-item" aria-label="項目の詳細">
+      <header>
+        <code>{entry.key}</code>
+        <a className="model-close" href={hrefWith(useRoute(), { item: undefined })} aria-label="詳細を閉じる">
+          ×
+        </a>
+        <h2>{entry.name}</h2>
+      </header>
+      <Value value={entry.item} />
+      <SourceLines item={entry.item} />
+      <Neighbors entry={entry} side="out" />
+      <Neighbors entry={entry} side="in" />
+    </aside>
   );
 }
 
 export default function ModelPage() {
   const entry = entryOf(useRoute().params.get("item") ?? "");
   return (
-    <div className="model-page">
+    <div className={`model-page ${entry === undefined ? "" : "has-item"}`}>
       <EntryList current={entry} />
-      {/* Coming back from an item finds the diagram where the reader left it */}
-      <Activity mode={entry === undefined ? "visible" : "hidden"}>
-        <ClassDiagram />
-      </Activity>
-      {entry !== undefined && <EntryMap entry={entry} />}
+      <ClassDiagram item={entry?.key} />
+      {/* A panel of its own for each item, so that it starts at its top */}
+      {entry !== undefined && <EntryPanel key={entry.key} entry={entry} />}
     </div>
   );
 }
