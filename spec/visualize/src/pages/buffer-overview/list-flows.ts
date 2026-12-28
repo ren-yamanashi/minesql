@@ -35,7 +35,7 @@ function tableFlows(pool: Pool): Flow[] {
   };
   return [
     ...(hit === undefined ? [] : around(hit, `ある: ブロック ${pool.table[hit]} のページを返す`)),
-    ...(miss === undefined ? [] : around(miss, "無い: データファイルから読み込む")),
+    ...(miss === undefined ? [] : around(miss, "無い: ディスクから読み込む")),
   ];
 }
 
@@ -64,7 +64,10 @@ function lruFlows(pool: Pool): Flow[] {
       x: (old + head) / 2,
       y: bottom + 90,
       anchor: "middle",
-      lines: [`最初のアクセスから ${OLD_SECONDS} 秒以上たってアクセスされると、先頭へ昇格する`],
+      lines: [
+        `最初のアクセスから ${OLD_SECONDS} 秒以上たってアクセスされると、先頭へ昇格する`,
+        "(追い出しが 1 度でも起きた後だけ)",
+      ],
     },
     evicted,
   ];
@@ -107,14 +110,14 @@ function flushFlows(pool: Pool): Flow[] {
       x: head.x,
       y: ROWS.flush - 42,
       anchor: "start",
-      lines: ["ページが最初に変更されたとき、先頭に入る"],
+      lines: ["クリーンなページが変更されてダーティーになると、先頭に入る"],
     },
     {
       path: `M${right + 4} ${middle} h34`,
       x: right + 44,
       y: middle + 4,
       anchor: "start",
-      lines: ["ページクリーナーが、末尾 (最初の変更が一番古いブロック) から書き出す"],
+      lines: ["ページクリーナーが、末尾 (ダーティーになったのが一番古いブロック) から", "ディスクへ書き出す"],
     },
   ];
 }

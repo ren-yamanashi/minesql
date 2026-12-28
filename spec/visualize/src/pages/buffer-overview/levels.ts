@@ -46,7 +46,7 @@ export const CLEANER_BOX: Box = { ...RIGHT, y: 462, height: 104 };
 /** The part of the picture of the simulation that the panel of a list shows, with room for the arrows around it, in the units of that picture. */
 export const ROW_VIEWS: Record<ListName, { top: number; height: number }> = {
   table: { top: ROWS.table - 54, height: CELL.height + 114 },
-  lru: { top: ROWS.lru - 84, height: BLOCK.height + 184 },
+  lru: { top: ROWS.lru - 84, height: BLOCK.height + 200 },
   free: { top: ROWS.free - 56, height: BLOCK.height + 122 },
   flush: { top: ROWS.flush - 56, height: CHIP.height + 86 },
 };
