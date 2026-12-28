@@ -1,7 +1,10 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
 
-/** What a page tells the shell about itself, in `src/pages/<name>/meta.ts`. Without an order it is reached by links only. */
-export type PageMeta = { title: string; question: string; order?: number };
+/**
+ * What a page tells the shell about itself, in `src/pages/<name>/meta.ts`.
+ * Without an order it is reached by links only. One that is aside is at the right end of the header.
+ */
+export type PageMeta = { title: string; question: string; order?: number; isAside?: boolean };
 
 export type Page = PageMeta & { name: string; Component: LazyExoticComponent<ComponentType> };
 

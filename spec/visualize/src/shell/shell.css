@@ -22,6 +22,7 @@
 }
 
 .shell-nav {
+  flex: 1;
   display: flex;
   gap: 4px;
 }
@@ -31,6 +32,10 @@
   border-radius: 6px;
   color: var(--text);
   text-decoration: none;
+}
+
+.shell-nav a.is-aside {
+  margin-left: auto;
 }
 
 .shell-nav a[aria-current="page"] {
