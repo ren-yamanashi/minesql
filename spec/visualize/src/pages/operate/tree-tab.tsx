@@ -3,6 +3,7 @@ import { Controls } from "./controls";
 import type { Example } from "./examples";
 import { Explanations } from "./explanation";
 import { operationText } from "./frame-text";
+import { btreeFlows } from "./model-text";
 import { useMovingScene } from "./moving-scene";
 import { frameOf, placeTree } from "./place";
 import { Player, type PlayerState } from "./player";
@@ -40,6 +41,7 @@ export function TreeTab({ player }: { player: PlayerState<Tree, Frame> }) {
         onExample={({ tree, operation }: Example) => start(tree, operation)}
       />
       <Player
+        flows={btreeFlows}
         player={player}
         explanations={frame !== undefined && <Explanations frame={frame} latchesBefore={latchesBefore} />}
       >

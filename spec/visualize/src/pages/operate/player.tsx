@@ -1,9 +1,10 @@
 import { type ReactNode, useState } from "react";
 import { headingOf } from "./frame-text";
+import type { Flows } from "./model-text";
 import type { Frame } from "./simulate/trace";
 import { StepList } from "./step-list";
 
-type PlayedFrame = Pick<Frame, "level" | "path" | "text" | "note" | "isByOther">;
+type PlayedFrame = Pick<Frame, "path" | "text" | "note" | "isByOther"> & { level?: number };
 type Played<State, F> = { before: State; title: string; frames: F[] };
 
 /** The operation on show and the step the reader is at. It lives in the page, so that a tab keeps it. */
@@ -26,13 +27,15 @@ export function usePlayer<State, F extends PlayedFrame>(first: State, open: () =
 export type PlayerState<State, F extends PlayedFrame> = ReturnType<typeof usePlayer<State, F>>;
 
 type Props = {
+  /** The flows whose steps the frames name. */
+  flows: Flows;
   player: { title: string; frames: readonly PlayedFrame[]; step: number; go: (step: number) => void };
   /** The picture, with what stands below it in the same frame. */
   children: ReactNode;
   explanations: ReactNode;
 };
 
-export function Player({ player: { title, frames, step, go }, children, explanations }: Props) {
+export function Player({ flows, player: { title, frames, step, go }, children, explanations }: Props) {
   const frame = frames[step];
   const last = frames.length - 1;
   return (
@@ -57,7 +60,7 @@ export function Player({ player: { title, frames, step, go }, children, explanat
               <p>上のボタンで操作すると、処理を 1 ステップずつ見られる</p>
             ) : (
               <>
-                <h2>{headingOf(frame)}</h2>
+                <h2>{headingOf(flows, frame)}</h2>
                 <p>{frame.note}</p>
               </>
             )}
@@ -71,7 +74,7 @@ export function Player({ player: { title, frames, step, go }, children, explanat
         {frames.length === 0 ? (
           <p className="operate-empty">操作すると、処理のステップと、判定で通らなかった分岐がここに並ぶ</p>
         ) : (
-          <StepList frames={frames} step={step} onSelect={go} />
+          <StepList flows={flows} frames={frames} step={step} onSelect={go} />
         )}
       </aside>
     </div>

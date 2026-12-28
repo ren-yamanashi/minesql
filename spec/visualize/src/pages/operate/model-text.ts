@@ -2,13 +2,9 @@ import { btreeModel } from "../../model/model";
 
 export type RuleRef = { rule: string; part?: string };
 
-type FlowStep = { kind: string; text?: string; question?: string; next?: string; yes?: string; no?: string };
-type Flow = { name: string; steps: Record<string, FlowStep> };
+export type FlowStep = { kind: string; text?: string; question?: string; next?: string; yes?: string; no?: string };
+export type Flow = { name: string; steps: Record<string, FlowStep> };
+/** The flows of the model of one module, by their names. */
+export type Flows = Record<string, Flow>;
 
-const flows = btreeModel.flows as Record<string, Flow>;
-
-export function flowOf(id: string): Flow {
-  const flow = flows[id];
-  if (flow === undefined) throw new Error(`no flow: ${id}`);
-  return flow;
-}
+export const btreeFlows = btreeModel.flows as Flows;

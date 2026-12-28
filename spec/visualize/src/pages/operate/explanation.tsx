@@ -79,11 +79,10 @@ function ChangeModeExplanation({ mode: current }: { mode: string }) {
 }
 
 /** The place of the case or the row that the step takes, counted from 1. */
-function placeOf({ rule: id, part }: RuleRef): string | undefined {
+export function placeOf(rule: Rule | undefined, part?: string): string | undefined {
   const [field, name] = part?.split(".") ?? [];
   if (field === "cases") return name;
   if (field === "otherwise") return field;
-  const rule = ruleById.get(id);
   if (field === "rows" && rule?.shape === "decision-table") return name;
   if (field !== "rows" || rule?.shape !== "lookup") return undefined;
   return String(rule.rows.findIndex(({ key }) => key.includes(name)) + 1);
@@ -92,7 +91,7 @@ function placeOf({ rule: id, part }: RuleRef): string | undefined {
 function RuleExplanation({ rule: ref }: { rule: RuleRef }) {
   const rule = ruleById.get(ref.rule);
   if (rule === undefined) return null;
-  const place = placeOf(ref);
+  const place = placeOf(rule, ref.part);
   return (
     <section className="operate-explanation" data-applies={place}>
       <h3>{ruleTitle(ref.rule)}</h3>

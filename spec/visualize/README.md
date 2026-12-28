@@ -4,15 +4,17 @@
 
 It reads the model of one module, which the header chooses. The address names the module by the directory of its model (e.g. `?module=011_storage/003_buffer`), and without one the module is the B+Tree. Each page answers one question about the module, which its link in the navigation shows on hover. The page `model` is the exception: it draws the models of all the modules as one picture, whatever the header chooses.
 
-| Page        | Module    | What it draws                                                                        |
-| ----------- | --------- | ------------------------------------------------------------------------------------ |
-| `overview`  | B+Tree    | the named parts of a tree, then of one of its nodes, then the bytes of a part        |
-| `operate`   | B+Tree    | a tree the reader operates, and the steps each operation takes through it            |
-| `rules`     | B+Tree    | the rules of an element, each drawn by its shape                                     |
-| `questions` | B+Tree    | what a reader wants to know, each answered with a picture, and a search of the rules |
-| `layouts`   | B+Tree    | the bytes of a page, opened field by field, with the lowest band as a table          |
-| `terms`     | B+Tree    | the terms and the items that use them                                                |
-| `model`     | every one | the modules, then the elements of each as class diagrams, one inside another         |
+| Page              | Module      | What it draws                                                                        |
+| ----------------- | ----------- | ------------------------------------------------------------------------------------ |
+| `overview`        | B+Tree      | the named parts of a tree, then of one of its nodes, then the bytes of a part        |
+| `operate`         | B+Tree      | a tree the reader operates, and the steps each operation takes through it            |
+| `rules`           | B+Tree      | the rules of an element, each drawn by its shape                                     |
+| `questions`       | B+Tree      | what a reader wants to know, each answered with a picture, and a search of the rules |
+| `layouts`         | B+Tree      | the bytes of a page, opened field by field, with the lowest band as a table          |
+| `terms`           | B+Tree      | the terms and the items that use them                                                |
+| `buffer-overview` | buffer pool | the blocks in the lists that hold them, over the files on disk, with what each is    |
+| `buffer-operate`  | buffer pool | a small pool the reader operates, and the steps each operation takes through it      |
+| `model`           | every one   | the modules, then the elements of each as class diagrams, one inside another         |
 
 ## Run
 
@@ -34,6 +36,7 @@ A directory `src/pages/<name>/` with `meta.ts` (the title, the question, the ord
 - A page reads the model through `src/model/` and does not branch on the id of an item
 - `src/map/` moves and zooms a picture for the pages whose picture is larger than the window
 - `operate` is an exception: the model holds its rules as sentences, so `src/pages/operate/simulate/` (the tree) and `src/pages/operate/node/` (inside one node) carry them out by hand, and tests check that the steps follow the flows of the model
+- `buffer-operate` is the same exception for the buffer pool: `src/pages/buffer-operate/simulate/` carries out the rules on a pool of ten blocks, with the numbers of the rules made smaller in `scale.ts`, and shares the player and the list of steps of `operate`
 - `overview` and `layouts` are exceptions as well: they name the few fields and layouts of a page that they draw in a way of their own
 - What the model does not hold and a page needs to draw goes in a data file of the page, apart from the code, with a test that it covers every item of the model
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Explanations } from "../explanation";
 import { keyOf, LARGEST } from "../key-input";
+import { btreeFlows } from "../model-text";
 import { Player, type PlayerState } from "../player";
 import { emptyPage, type NodePage } from "./node-page";
 import { nodeExamples, type NodeOperation, operationNames, playedOf, refusalOf, startPage } from "./node-run";
@@ -72,7 +73,7 @@ export function NodeTab({ player }: { player: PlayerState<NodePage, NodeFrame> }
           </button>
         </div>
       </div>
-      <Player player={player} explanations={frame !== undefined && <Explanations frame={frame} />}>
+      <Player flows={btreeFlows} player={player} explanations={frame !== undefined && <Explanations frame={frame} />}>
         <NodeView
           page={frame?.page ?? before}
           before={frames[step - 1]?.page ?? before}

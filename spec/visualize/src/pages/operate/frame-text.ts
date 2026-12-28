@@ -1,41 +1,39 @@
-import { flowOf } from "./model-text";
+import type { Flows, FlowStep } from "./model-text";
 import type { Operation } from "./simulate/run";
 import type { Answer, Frame, Visit } from "./simulate/trace";
 
-type Step = ReturnType<typeof flowOf>["steps"][string];
-
 export type Branch = { answer: Answer; label: string; leadsTo: string; isTaken: boolean };
 
-function stepOf({ flow, step }: Visit): Step {
-  const found = flowOf(flow).steps[step];
+function stepOf(flows: Flows, { flow, step }: Visit): FlowStep {
+  const found = flows[flow]?.steps[step];
   if (found === undefined) throw new Error(`no step of ${flow}: ${step}`);
   return found;
 }
 
-export function visitText(visit: Visit): string {
-  const { text, question } = stepOf(visit);
+export function visitText(flows: Flows, visit: Visit): string {
+  const { text, question } = stepOf(flows, visit);
   return text ?? question ?? visit.step;
 }
 
 /** Both ways out of a decision, or nothing for a step that is not one. */
-export function branchesOf(visit: Visit): Branch[] {
-  const { yes, no } = stepOf(visit);
+export function branchesOf(flows: Flows, visit: Visit): Branch[] {
+  const { yes, no } = stepOf(flows, visit);
   if (visit.answer === undefined) return [];
   return (["yes", "no"] as const).map((answer) => {
     const target = answer === "yes" ? yes : no;
     return {
       answer,
       label: answer === "yes" ? "はい" : "いいえ",
-      leadsTo: target === undefined ? "ここで終わる" : visitText({ flow: visit.flow, step: target }),
+      leadsTo: target === undefined ? "ここで終わる" : visitText(flows, { flow: visit.flow, step: target }),
       isTaken: answer === visit.answer,
     };
   });
 }
 
-export function headingOf({ text, path }: Pick<Frame, "text" | "path">): string {
+export function headingOf(flows: Flows, { text, path }: Pick<Frame, "text" | "path">): string {
   const last = path.at(-1);
   if (text !== undefined || last === undefined) return text ?? "";
-  return visitText(last);
+  return visitText(flows, last);
 }
 
 export function operationText(operation: Operation): string {
