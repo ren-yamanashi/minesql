@@ -15,6 +15,8 @@ type Props = {
   /** The item that is shown beside the diagram. */
   item?: string;
   isAround: boolean;
+  /** Whether it lies in a box of the level where the reader is. */
+  isWithin: boolean;
   /** Called for a press in the diagram of the element, while the reader arranges it. */
   onGrab?: (id: string | undefined, event: PointerEvent<SVGGElement>) => void;
 };
@@ -102,7 +104,7 @@ function LineView({ placed, links, onFocus }: { placed: PlacedLine; links: Links
 }
 
 /** The diagram of one level where it lies in the picture. Not drawn anew at each move of the picture, as its props stay the same. */
-export const SheetView = memo(function SheetView({ sheet, place, item, isAround, onGrab }: Props) {
+export const SheetView = memo(function SheetView({ sheet, place, item, isAround, isWithin, onGrab }: Props) {
   const links = { place, item };
   const [focus, setFocus] = useState<Focus>({});
   const { boxes, lines } = sheet.placed;
@@ -119,7 +121,10 @@ export const SheetView = memo(function SheetView({ sheet, place, item, isAround,
     </g>
   );
   return (
-    <g className={`classes-sheet ${isAround ? "is-around" : ""}`} onClick={() => setFocus({})}>
+    <g
+      className={`classes-sheet ${isAround ? "is-around" : ""} ${isWithin ? "is-within" : ""}`}
+      onClick={() => setFocus({})}
+    >
       {sheet.id !== undefined && (
         <rect className="classes-paper" {...sheet.around} {...showsDetails(`elements.${sheet.id}`, links)} />
       )}

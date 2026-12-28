@@ -4,7 +4,7 @@ import { childrenOf, type ClassModel, graphOf } from "./graph";
 import { place, type Placed } from "./layout";
 
 const MARGIN = 16;
-/** How large the diagram in a box is, against its real size, when it takes the place of the names in the box. */
+/** How large the diagram in a box is, against its real size, when it takes the place of the name in the box. */
 const OPENS = 0.6;
 const CLOSEST = 4;
 

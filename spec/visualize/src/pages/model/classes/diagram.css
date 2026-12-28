@@ -1,4 +1,5 @@
 .classes {
+  --opening: color-mix(in srgb, var(--accent) 14%, var(--surface));
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -137,6 +138,11 @@
   }
 }
 
+/* As the box that it lies in, which it covers */
+.classes-sheet.is-within {
+  --surface: var(--opening);
+}
+
 /* Not the paper, through which the levels further out would show */
 .classes-sheet.is-around > g {
   opacity: 0.2;
@@ -151,7 +157,7 @@
 }
 
 .classes-box.is-opening rect {
-  fill: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  fill: var(--opening);
 }
 
 .classes-box.is-opening rect,
