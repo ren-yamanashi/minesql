@@ -8,6 +8,7 @@ import {
   moveToHead,
   oldLengthOf,
   type Pool,
+  readMovesMidpoint,
   startPool,
   takeFree,
 } from "./pool";
@@ -71,17 +72,37 @@ describe("insertRead", () => {
     expect(read.table[9]).toBe(read.lru[0]);
   });
 
-  it("makes the block the head of the Old Sublist once the list has a midpoint", () => {
+  it("puts the block right after the head of the Old Sublist once the list has a midpoint", () => {
     for (let count = OLD_MIN_LENGTH; count < BLOCKS; count += 1) {
       // GIVEN
       const pool = withPages(count);
+      const head = midpointOf(pool);
 
       // WHEN
       const read = insertRead(takeFree(pool), 12);
 
       // THEN
-      expect(blockOf(read, read.lru[midpointOf(read)]).page).toBe(12);
+      expect(read.lru[head]).toBe(pool.lru[head]);
+      expect(blockOf(read, read.lru[head + 1]).page).toBe(12);
+      expect(isOld(read, read.lru[head + 1])).toBe(true);
       expect(read.ready).toBeUndefined();
+    }
+  });
+});
+
+describe("readMovesMidpoint", () => {
+  it("tells the lengths at which the block read into becomes the head of the Old Sublist", () => {
+    for (let count = 0; count < BLOCKS; count += 1) {
+      // GIVEN
+      const pool = withPages(count);
+
+      // WHEN
+      const moves = readMovesMidpoint(pool);
+
+      // THEN
+      const read = insertRead(takeFree(pool), 12);
+      const isHead = midpointOf(read) < read.lru.length && blockOf(read, read.lru[midpointOf(read)]).page === 12;
+      expect(moves).toBe(isHead);
     }
   });
 });

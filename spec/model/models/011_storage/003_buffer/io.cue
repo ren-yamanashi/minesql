@@ -38,7 +38,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", as: "refines"}]
-		source: {section: "ダンプと復元", lines: [381, 382, 383]}
+		source: {section: "ダンプと復元", lines: [385, 386, 387]}
 	}
 	"restore-at-startup": {
 		of:      "buffer.lruList"
@@ -90,7 +90,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", part: "cases.1", as: "refines"}]
-		source: {section: "ダンプと復元", lines: [384, 385, 386, 387, 388]}
+		source: {section: "ダンプと復元", lines: [388, 389, 390, 391, 392]}
 	}
 }
 
@@ -104,28 +104,31 @@ rules: {
 			{to: "elements.tablespace"},
 			{to: "elements.buffer.doublewrite.file"},
 		]
-		source: {section: "ファイルの読み書き", lines: [267, 268]}
+		source: {section: "ファイルの読み書き", lines: [271, 272]}
 	}
 	"sync-after-write": {
 		of:        "buffer"
 		shape:     "invariant"
-		statement: "O_DIRECT で開いても、書き込みのあとに同期する"
+		statement: "O_DIRECT で開いても、データファイルは書き込みのあとに同期する"
 		sequence:  ["書き込み", "同期"]
-		links:     [{to: "rules.open-direct"}]
-		source:    {section: "ファイルの読み書き", lines: [269]}
+		links: [
+			{to: "rules.open-direct"},
+			{to: "elements.tablespace"},
+		]
+		source: {section: "ファイルの読み書き", lines: [273]}
 	}
 	"sync-method": {
 		of:        "buffer"
 		shape:     "invariant"
 		statement: "同期には、メタデータの一部を省く同期 (fdatasync) を使う (既定)"
 		links:     [{to: "rules.sync-after-write"}]
-		source:    {section: "ファイルの読み書き", lines: [270]}
+		source:    {section: "ファイルの読み書き", lines: [274]}
 	}
 	"async-io": {
 		of:        "buffer"
 		shape:     "invariant"
 		statement: "読み書きは非同期 I/O で出し、専用のスレッドが完了を受け取る"
-		source:    {section: "ファイルの読み書き", lines: [271]}
+		source:    {section: "ファイルの読み書き", lines: [275]}
 	}
 	"async-io-by-os": {
 		of:     "buffer"
@@ -138,7 +141,7 @@ rules: {
 			{key: ["ほかの OS"], value: ["ストレージエンジンが自分のスレッドで非同期に見せる"]},
 		]
 		links:  [{to: "rules.async-io", as: "refines"}]
-		source: {section: "ファイルの読み書き", lines: [272]}
+		source: {section: "ファイルの読み書き", lines: [276]}
 	}
 	"io-threads": {
 		of:     "buffer"
@@ -156,7 +159,7 @@ rules: {
 			{part: "rows.書き込みのスレッド", subject: "書き込みのスレッドの数", value: 4},
 		]
 		links:  [{to: "rules.async-io", as: "refines"}]
-		source: {section: "ファイルの読み書き", lines: [273, 274]}
+		source: {section: "ファイルの読み書き", lines: [277, 278]}
 	}
 	"io-config": {
 		of:        "buffer"
@@ -173,7 +176,7 @@ rules: {
 			{to: "rules.async-io", from: "notes.1"},
 			{to: "rules.io-threads", from: "notes.1"},
 		]
-		source: {section: "ファイルの読み書き", lines: [277, 278]}
+		source: {section: "ファイルの読み書き", lines: [281, 282]}
 	}
 	"dump": {
 		of:    "buffer.lruList"
@@ -191,7 +194,7 @@ rules: {
 			{to: "rules.dump-file"},
 			{to: "terms.page-id"},
 		]
-		source: {section: "ダンプと復元", lines: [392, 400]}
+		source: {section: "ダンプと復元", lines: [396, 404]}
 	}
 	"restore": {
 		of:    "buffer.lruList"
@@ -205,7 +208,7 @@ rules: {
 			{to: "rules.dump-file"},
 			{to: "terms.page-id"},
 		]
-		source: {section: "ダンプと復元", lines: [393, 398, 399]}
+		source: {section: "ダンプと復元", lines: [397, 402, 403]}
 	}
 	"dump-enabled": {
 		of:        "buffer.lruList"
@@ -215,7 +218,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.restore", as: "refines"},
 		]
-		source: {section: "ダンプと復元", lines: [394]}
+		source: {section: "ダンプと復元", lines: [398]}
 	}
 	"dump-file": {
 		of:         "buffer.lruList"
@@ -229,7 +232,7 @@ rules: {
 			result: "`4294967294,15`"
 		}]
 		links:  [{to: "terms.page-id"}]
-		source: {section: "ダンプと復元", lines: [395, 396]}
+		source: {section: "ダンプと復元", lines: [399, 400]}
 	}
 	"dump-write-order": {
 		of:        "buffer.lruList"
@@ -240,7 +243,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file"},
 		]
-		source: {section: "ダンプと復元", lines: [397]}
+		source: {section: "ダンプと復元", lines: [401]}
 	}
 	"dump-config": {
 		of:        "buffer.lruList"
@@ -250,12 +253,12 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file", as: "refines"},
 		]
-		source: {section: "ダンプと復元", lines: [403]}
+		source: {section: "ダンプと復元", lines: [407]}
 	}
 	"no-online-dump": {
 		of:        "buffer.lruList"
 		shape:     "invariant"
 		statement: "動かしながらの書き出しと読み戻しは持たない"
-		source:    {section: "ダンプと復元", lines: [404]}
+		source:    {section: "ダンプと復元", lines: [408]}
 	}
 }

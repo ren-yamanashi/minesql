@@ -2,6 +2,10 @@ import type { RuleRef } from "../../operate/model-text";
 import type { Visit } from "../../operate/simulate/trace";
 import type { Pool } from "../pool";
 
+/** What a note adds when the block read into does not stay the second block of the Old Sublist. */
+export const MIDPOINT_MOVED =
+  "LRU リストが長くなって境目が末尾側へ 1 つ動いたので、このブロックが Old Sublist の先頭になる。";
+
 export type Part = "table" | "free" | "lru" | "flush" | "redo" | "doublewrite" | "dump";
 
 /** What the picture points at. */

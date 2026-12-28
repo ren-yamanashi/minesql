@@ -101,7 +101,7 @@ function restore(trace: Trace): void {
     trace.show({
       path: visits(RESTORE, "is-space-open:yes", "read-page"),
       text: `ページ ${page} をディスクから読み込んで LRU リストに戻す`,
-      note: `このシミュレーションのテーブルスペースは 1 つで、いつでも開ける。フリーリストの先頭のブロック ${id} を取り出し、${isShort ? "LRU リストの先頭" : "Old Sublist の先頭"}に入れ、ページテーブルに登録する。要求されたページではないので、最初にアクセスした時刻は記録しない`,
+      note: `このシミュレーションのテーブルスペースは 1 つで、いつでも開ける。フリーリストの先頭のブロック ${id} を取り出し、${isShort ? "LRU リストの先頭" : "Old Sublist の先頭のブロックの直後"}に入れ、ページテーブルに登録する。要求されたページではないので、最初にアクセスした時刻は記録しない`,
       rules: [
         isShort
           ? { rule: "no-midpoint-while-short" }
