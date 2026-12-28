@@ -337,7 +337,7 @@ elements: {
 relations: {
 	"index-root":    {from: "btree.index", kind: "composes", to: "btree.node", label: "ルートノードを持つ", source: {section: "構成要素", lines: [77]}}
 	"node-siblings": {from: "btree.node", kind: "references", to: "btree.node", label: "同じレベルの前後のノードを指す", source: {section: "構成要素", lines: [78]}}
-	"node-records":  {from: "btree.node", kind: "composes", to: "btree.node.record", label: "持つ", source: {section: "構成要素", lines: [79]}}
+	"node-records":  {from: "btree.node", kind: "composes", to: "btree.node.record", source: {section: "構成要素", lines: [79]}}
 	"record-child": {
 		from:   "btree.node.record"
 		kind:   "references"
@@ -379,7 +379,7 @@ relations: {
 		from:  "btree.node.pageDirectory.slot"
 		kind:  "references"
 		to:    "btree.node.record"
-		label: "所有するレコードのうち最後のレコード (所有者) を指す"
+		label: "所有するレコードの最後 (所有者) を指す"
 		count: 1
 		links: [
 			{to: "terms.owner"},
@@ -460,7 +460,7 @@ relations: {
 		from:  "btree.node.pageHeader"
 		kind:  "uses"
 		to:    "btree.node.freeList"
-		label: "削除で空いたレコードの大きさの合計を持つ"
+		label: "大きさの合計を持つ"
 		links: [
 			{to: "elements.btree.node.pageHeader", part: "attributes.削除済みレコードの合計バイト数"},
 			{to: "layouts.page-header", part: "fields.削除済みの合計バイト数"},
@@ -482,8 +482,8 @@ relations: {
 		]
 	}
 	"record-area-records": {from: "btree.node.recordArea", kind: "aggregates", to: "btree.node.record", label: "下端レコードと上端レコード以外を、確保した順に積む", source: {section: "ノード", lines: [169, 170, 171]}}
-	"cursor-record":       {from: "btree.cursor", kind: "references", to: "btree.node.record", label: "指す", source: {section: "構成要素", lines: [81]}}
-	"persistent-cursor":   {from: "btree.persistentCursor", kind: "composes", to: "btree.cursor", label: "持つ", count: 1, source: {section: "構成要素", lines: [65, 82]}}
+	"cursor-record":       {from: "btree.cursor", kind: "references", to: "btree.node.record", source: {section: "構成要素", lines: [81]}}
+	"persistent-cursor":   {from: "btree.persistentCursor", kind: "composes", to: "btree.cursor", count: 1, source: {section: "構成要素", lines: [65, 82]}}
 	"btree-tablespace": {
 		from:  "btree"
 		kind:  "uses"
@@ -513,7 +513,7 @@ relations: {
 		from:  "btree.persistentCursor.savedPosition"
 		kind:  "uses"
 		to:    "buffer"
-		label: "バッファプールがページごとに持つ、ページの変更回数を控える"
+		label: "ページの変更回数を控える"
 		links: [
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページの変更回数"},
 			{to: "terms.page-modify-count"},
@@ -572,7 +572,7 @@ relations: {
 		from:  "purge"
 		kind:  "uses"
 		to:    "btree.cursor"
-		label: "削除マークつきのレコードを消すのに使う"
+		label: "削除マークつきのレコードを消す"
 		links: [{to: "responsibilities.delete", part: "cases.2"}]
 		source: [
 			{section: "担うこと", lines: [17]},
