@@ -55,7 +55,7 @@ export function Controls({ pageInput, onPageInput, onRun, onReset, onExample }: 
           起動直後 (どのブロックも空)
         </button>
         <button type="button" onClick={() => onReset(startingPool)}>
-          8 ページを読み、1 ページを変更した後
+          ページ 1〜4 を読み、ページ 3 を変更した後
         </button>
       </div>
     </div>

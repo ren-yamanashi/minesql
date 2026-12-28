@@ -4,7 +4,7 @@ import { CLEANER_BOX, LIST_BOXES, pool } from "./levels";
 
 export type Point = { x: number; y: number };
 
-export const CELL = { width: 72, height: 34 };
+export const CELL = { width: 56, height: 34 };
 export const TILE = { width: 70, height: 66 };
 export const CHIP = { width: 70, height: 50 };
 
@@ -30,8 +30,20 @@ const tilesFrom = (ids: readonly number[], x: number, y: number): { id: number; 
 
 const lruTiles = tilesFrom(pool.lru, lru.x + AFTER_NAME, middleY(lru, TILE.height));
 
+/** The blocks that the narrow box of the free list has side by side. */
+const FREE_PER_ROW = 3;
+const GAP = STEP - TILE.width;
+
+const freeTiles = Array.from({ length: Math.ceil(pool.free.length / FREE_PER_ROW) }, (_, row) =>
+  tilesFrom(
+    pool.free.slice(row * FREE_PER_ROW, (row + 1) * FREE_PER_ROW),
+    free.x + (free.width - FREE_PER_ROW * STEP + GAP) / 2,
+    free.y + BELOW_NAME + row * (TILE.height + GAP),
+  ),
+).flat();
+
 /** Every block of the pool once, in the list that holds it and at its place in that list. */
-export const tiles = [...lruTiles, ...tilesFrom(pool.free, free.x + PAD, free.y + BELOW_NAME)];
+export const tiles = [...lruTiles, ...freeTiles];
 
 /** The entries of the flush list in its order, which are blocks of the LRU list. */
 export const chips: { id: number; box: Box }[] = pool.flush.map((id, at) => ({
