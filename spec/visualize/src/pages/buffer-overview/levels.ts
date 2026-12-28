@@ -1,5 +1,5 @@
 import { startingPool } from "../buffer-operate/examples";
-import { BLOCK, placeBlocks, ROWS, WIDTH } from "../buffer-operate/place";
+import { BLOCK, CELL, CHIP, placeBlocks, ROWS, WIDTH } from "../buffer-operate/place";
 import { after } from "../buffer-operate/simulate/run";
 import { nest, type Opening } from "../overview/map/nest";
 import type { Box, Size } from "../../map/view";
@@ -29,33 +29,32 @@ export const POOL_BOX: Box = { x: 380, y: 196, width: 240, height: 164 };
 export const LISTS = ["table", "lru", "free", "flush"] as const;
 export type ListName = (typeof LISTS)[number];
 
-const LIST = { x: 20, width: 1080 };
+const LEFT = { x: 20, width: 780 };
+const RIGHT = { x: 880, width: 220 };
 
-/** The lists in the panel of the pool. */
+/** The lists in the panel of the pool: the two that share the blocks side by side, with room between them for arrows. */
 export const LIST_BOXES: Record<ListName, Box> = {
-  table: { ...LIST, y: 124, height: 118 },
-  lru: { ...LIST, y: 254, height: 118 },
-  free: { ...LIST, y: 384, height: 118 },
-  flush: { ...LIST, y: 514, height: 118 },
+  table: { x: 20, y: 96, width: 1080, height: 90 },
+  lru: { ...LEFT, y: 262, height: 124 },
+  free: { ...RIGHT, y: 262, height: 124 },
+  flush: { ...LEFT, y: 462, height: 104 },
 };
 
-/** The page cleaner in the panel of the pool, below the lists it works on. */
-export const CLEANER_BOX: Box = { ...LIST, y: 652, height: 64 };
+/** The page cleaner in the panel of the pool, beside the list it writes from. */
+export const CLEANER_BOX: Box = { ...RIGHT, y: 462, height: 104 };
 
-/** The part of the picture of the simulation that the panel of a list shows, in the units of that picture. */
+/** The part of the picture of the simulation that the panel of a list shows, with room for the arrows around it, in the units of that picture. */
 export const ROW_VIEWS: Record<ListName, { top: number; height: number }> = {
-  table: { top: ROWS.table - 12, height: 64 },
-  lru: { top: ROWS.lru - 40, height: BLOCK.height + 74 },
-  free: { top: ROWS.free - 12, height: BLOCK.height + 24 },
-  flush: { top: ROWS.flush - 12, height: 64 },
+  table: { top: ROWS.table - 54, height: CELL.height + 114 },
+  lru: { top: ROWS.lru - 84, height: BLOCK.height + 184 },
+  free: { top: ROWS.free - 56, height: BLOCK.height + 122 },
+  flush: { top: ROWS.flush - 56, height: CHIP.height + 86 },
 };
 
 /** Where that part stands in the panel. */
 export const ROW_PLACE = { x: 20, y: 70, width: 1080 };
 
 const rowScale = ROW_PLACE.width / WIDTH;
-
-export const rowHeight = (list: ListName): number => ROW_VIEWS[list].height * rowScale;
 
 const blocksOf: Partial<Record<ListName, readonly number[]>> = { lru: pool.lru, free: pool.free };
 

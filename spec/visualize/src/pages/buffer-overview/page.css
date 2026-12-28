@@ -18,6 +18,11 @@
   justify-content: center;
 }
 
+/* The longest name of a row, with its mark, ends before the row starts at this size */
+.buffer-row .buffer-overview-name div {
+  font-size: 12px;
+}
+
 .buffer-whole {
   display: block;
   width: 100%;
@@ -48,14 +53,9 @@
   fill: none;
   stroke: var(--outside);
   stroke-width: 1.5;
-  marker-end: url("#buffer-whole-arrow");
 }
 
-.buffer-whole-line.is-both {
-  marker-start: url("#buffer-whole-arrow");
-}
-
-.buffer-whole marker path {
+.buffer-overview marker path {
   fill: var(--outside);
 }
 
@@ -85,74 +85,9 @@
   max-width: 1080px;
   margin-top: 10px;
   margin-bottom: 0;
-  font-size: 15px;
-  line-height: 1.7;
-}
-
-.buffer-list {
-  position: absolute;
-  box-sizing: border-box;
-  padding: 12px 16px;
-  border: 2px solid var(--accent);
-  border-radius: 8px;
-  background: var(--surface);
-}
-
-.buffer-list > a {
-  position: absolute;
-  inset: 0;
-  border-radius: 6px;
-}
-
-.buffer-list > a:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-}
-
-.buffer-list.is-thread {
-  border: 1px dashed var(--outside);
-  background: var(--surface-muted);
-}
-
-.buffer-list header {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  margin-bottom: 8px;
-}
-
-.buffer-list h3 {
-  flex: none;
-  margin: 0;
-  font-size: 16px;
-}
-
-.buffer-list p {
-  margin: 0;
   color: var(--text-muted);
-  font-size: 13.5px;
-}
-
-.buffer-list ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.buffer-list li {
-  padding: 2px 8px;
-  border: 1px solid var(--outside);
-  border-radius: 4px;
-  background: #dfebfa;
-  font-size: 12.5px;
-  white-space: nowrap;
-}
-
-.buffer-list li.is-dirty {
-  border-color: var(--warn);
-  background: #fff1df;
+  font-size: 14px;
+  line-height: 1.7;
 }
 
 .pool.buffer-row {
@@ -172,56 +107,26 @@ a:focus-visible > .buffer-open {
   fill: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.buffer-level-text {
-  position: absolute;
-  left: 20px;
-  width: 1080px;
-  font-size: 15px;
-  line-height: 1.7;
+.buffer-flow path {
+  fill: none;
+  stroke: var(--outside);
+  stroke-width: 1.5;
 }
 
-.buffer-level-text p {
-  margin: 0 0 14px;
+.buffer-flow text {
+  fill: var(--text);
+  font-size: 12px;
 }
 
-.buffer-level-text dl {
-  margin: 0;
+.pool-picture .buffer-flow text {
+  font-size: 10.5px;
 }
 
-.buffer-level-text dt {
-  color: var(--accent);
-  font-weight: 700;
+.buffer-flow .is-middle {
+  text-anchor: middle;
 }
 
-.buffer-level-text dd {
-  margin: 0 0 10px;
-}
-
-.buffer-attributes {
-  width: 1080px;
-  margin: 18px 0 0 20px;
-  border-collapse: collapse;
-  font-size: 14.5px;
-  line-height: 1.6;
-}
-
-.buffer-attributes :is(th, td) {
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
-}
-
-.buffer-attributes thead th {
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 400;
-}
-
-.buffer-attributes tbody :is(th, td:nth-child(2)) {
-  white-space: nowrap;
-}
-
-.buffer-attributes td:nth-child(2) {
-  font-weight: 700;
+.buffer-whole .buffer-whole-order {
+  font-size: 12px;
+  text-anchor: middle;
 }

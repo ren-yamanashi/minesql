@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { fit } from "../../map/view";
+import { type Box, fit } from "../../map/view";
 import { parseHash } from "../../route/route";
 import { fitPanel, PANEL } from "../overview/map/nest";
 import {
@@ -37,17 +37,28 @@ describe("pool", () => {
 });
 
 describe("LIST_BOXES", () => {
-  it("keeps the lists and the page cleaner inside the panel, one below the other", () => {
+  it("keeps the lists and the page cleaner inside the panel, clear of one another", () => {
     // GIVEN
     const boxes = [...LISTS.map((list) => LIST_BOXES[list]), CLEANER_BOX];
+    const isApart = (one: Box, other: Box) =>
+      one.x + one.width <= other.x ||
+      other.x + other.width <= one.x ||
+      one.y + one.height <= other.y ||
+      other.y + other.height <= one.y;
 
     // THEN
     boxes.forEach((box, at) => {
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(PANEL.width);
       expect(box.y + box.height).toBeLessThanOrEqual(PANEL.height);
-      if (at > 0) expect(box.y).toBeGreaterThanOrEqual(boxes[at - 1].y + boxes[at - 1].height);
+      expect(boxes.slice(at + 1).filter((other) => !isApart(box, other))).toEqual([]);
     });
+  });
+
+  it("has the two lists that share the blocks side by side", () => {
+    // THEN
+    expect(LIST_BOXES.free.y).toBe(LIST_BOXES.lru.y);
+    expect(LIST_BOXES.free.height).toBe(LIST_BOXES.lru.height);
   });
 });
 
