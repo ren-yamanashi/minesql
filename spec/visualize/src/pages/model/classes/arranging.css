@@ -1,0 +1,63 @@
+.classes-arranging {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding-right: 16px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.classes header button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.classes header button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.is-arranging .classes-box {
+  cursor: move;
+}
+
+.grip-corner {
+  fill: var(--accent);
+  cursor: nwse-resize;
+}
+
+.grip-end {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  cursor: crosshair;
+}
+
+.grip-part {
+  stroke: transparent;
+  stroke-width: 10;
+  cursor: ns-resize;
+}
+
+.grip-part.is-upright {
+  cursor: ew-resize;
+}
+
+.grip-label {
+  fill: transparent;
+  cursor: move;
+}
+
+.grip-part:hover,
+.grip-label:hover {
+  opacity: 0.3;
+}
+
+.grip-part:hover {
+  stroke: var(--accent);
+}
+
+.grip-label:hover {
+  fill: var(--accent);
+}

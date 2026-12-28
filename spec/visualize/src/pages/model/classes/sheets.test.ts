@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import { type Box, fit } from "../../../map/view";
 import { childrenOf, classModel } from "./graph";
-import { isOpen, limitsIn, type Sheet, sheetAt, sheetsOf } from "./sheets";
+import { draw, isOpen, layOut, limitsIn, type Sheet, sheetAt } from "./sheets";
 
-const sheets = await sheetsOf(classModel);
+const sheets = layOut(await draw(classModel, {}));
 const port = { width: 1350, height: 820 };
 const sheetOf = (id: string | undefined): Sheet => {
   const found = sheets.find((sheet) => sheet.id === id);
@@ -16,7 +16,7 @@ const isIn = (inner: Box, outer: Box): boolean =>
   inner.x + inner.width < outer.x + outer.width + 0.01 &&
   inner.y + inner.height < outer.y + outer.height + 0.01;
 
-describe("sheetsOf", () => {
+describe("layOut", () => {
   it("has a diagram for the whole and for each element with something inside, in the box of the element", () => {
     // GIVEN
     const opening = Object.keys(classModel.elements).filter((id) => childrenOf(classModel, id).length > 0);

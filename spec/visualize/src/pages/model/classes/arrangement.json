@@ -1,0 +1,692 @@
+{
+  "btree": {
+    "boxes": {
+      "btree": {
+        "x": 256,
+        "y": 110,
+        "width": 1038,
+        "height": 1076
+      },
+      "btree operation": {
+        "x": 812,
+        "y": 164,
+        "width": 458,
+        "height": 479
+      },
+      "btree.index": {
+        "x": 280,
+        "y": 376,
+        "width": 276,
+        "height": 178
+      },
+      "btree.index#クラスタ化インデックス": {
+        "x": 604,
+        "y": 472,
+        "width": 178,
+        "height": 30
+      },
+      "btree.index#セカンダリインデックス": {
+        "x": 604,
+        "y": 392,
+        "width": 178,
+        "height": 30
+      },
+      "btree.node": {
+        "x": 627,
+        "y": 786,
+        "width": 340,
+        "height": 303
+      },
+      "btree.node#リーフノード": {
+        "x": 420,
+        "y": 1060,
+        "width": 108,
+        "height": 30
+      },
+      "btree.node#ブランチノード": {
+        "x": 404,
+        "y": 1000,
+        "width": 122,
+        "height": 30
+      },
+      "btree.cursor": {
+        "x": 836,
+        "y": 560,
+        "width": 96,
+        "height": 58
+      },
+      "btree.persistentCursor": {
+        "x": 906,
+        "y": 218,
+        "width": 340,
+        "height": 274
+      },
+      "tablespace": {
+        "x": 448,
+        "y": 1300,
+        "width": 192,
+        "height": 30
+      },
+      "buffer": {
+        "x": 1068,
+        "y": 1300,
+        "width": 122,
+        "height": 30
+      },
+      "miniTransaction": {
+        "x": 752,
+        "y": 1300,
+        "width": 163,
+        "height": 30
+      },
+      "openTable": {
+        "x": 945,
+        "y": 12,
+        "width": 122,
+        "height": 30
+      },
+      "purge": {
+        "x": 851,
+        "y": 12,
+        "width": 66,
+        "height": 30
+      },
+      "ddl": {
+        "x": 482,
+        "y": 12,
+        "width": 51,
+        "height": 30
+      },
+      "statistics": {
+        "x": 649,
+        "y": 12,
+        "width": 94,
+        "height": 30
+      },
+      "dictionary": {
+        "x": 314,
+        "y": 12,
+        "width": 122,
+        "height": 30
+      },
+      "optimizer": {
+        "x": 126,
+        "y": 12,
+        "width": 122,
+        "height": 30
+      }
+    },
+    "lines": {
+      "inherits btree.index#クラスタ化インデックス": {
+        "points": [
+          {
+            "x": 604,
+            "y": 484
+          },
+          {
+            "x": 584,
+            "y": 484
+          },
+          {
+            "x": 584,
+            "y": 463
+          },
+          {
+            "x": 556,
+            "y": 463
+          }
+        ]
+      },
+      "inherits btree.index#セカンダリインデックス": {
+        "points": [
+          {
+            "x": 604,
+            "y": 408
+          },
+          {
+            "x": 591,
+            "y": 408
+          },
+          {
+            "x": 591,
+            "y": 439
+          },
+          {
+            "x": 556,
+            "y": 439
+          }
+        ]
+      },
+      "inherits btree.node#リーフノード": {
+        "points": [
+          {
+            "x": 528,
+            "y": 1076
+          },
+          {
+            "x": 563,
+            "y": 1076
+          },
+          {
+            "x": 563,
+            "y": 1054
+          },
+          {
+            "x": 627,
+            "y": 1054
+          }
+        ]
+      },
+      "inherits btree.node#ブランチノード": {
+        "points": [
+          {
+            "x": 526,
+            "y": 1015
+          },
+          {
+            "x": 563,
+            "y": 1015
+          },
+          {
+            "x": 563,
+            "y": 1035
+          },
+          {
+            "x": 627,
+            "y": 1035
+          }
+        ]
+      },
+      "composes btree.index btree.node": {
+        "points": [
+          {
+            "x": 418,
+            "y": 554
+          },
+          {
+            "x": 418,
+            "y": 726
+          },
+          {
+            "x": 588,
+            "y": 726
+          },
+          {
+            "x": 588,
+            "y": 776
+          },
+          {
+            "x": 712,
+            "y": 776
+          },
+          {
+            "x": 712,
+            "y": 786
+          }
+        ],
+        "label": {
+          "x": 471,
+          "y": 742
+        }
+      },
+      "references btree.node btree.node": {
+        "points": [
+          {
+            "x": 627,
+            "y": 887
+          },
+          {
+            "x": 578,
+            "y": 887
+          },
+          {
+            "x": 578,
+            "y": 988
+          },
+          {
+            "x": 627,
+            "y": 988
+          }
+        ],
+        "label": {
+          "x": 403,
+          "y": 928
+        }
+      },
+      "references btree.cursor btree.node": {
+        "points": [
+          {
+            "x": 882,
+            "y": 618
+          },
+          {
+            "x": 882,
+            "y": 786
+          }
+        ],
+        "label": {
+          "x": 867,
+          "y": 711
+        }
+      },
+      "composes btree.persistentCursor btree.cursor": {
+        "points": [
+          {
+            "x": 991,
+            "y": 492
+          },
+          {
+            "x": 991,
+            "y": 526
+          },
+          {
+            "x": 908,
+            "y": 526
+          },
+          {
+            "x": 908,
+            "y": 560
+          }
+        ],
+        "label": {
+          "x": 901,
+          "y": 517
+        }
+      },
+      "uses btree tablespace": {
+        "points": [
+          {
+            "x": 562,
+            "y": 1186
+          },
+          {
+            "x": 562,
+            "y": 1242
+          },
+          {
+            "x": 544,
+            "y": 1242
+          },
+          {
+            "x": 544,
+            "y": 1300
+          }
+        ],
+        "label": {
+          "x": 508,
+          "y": 1210
+        }
+      },
+      "uses btree buffer": {
+        "points": [
+          {
+            "x": 1204,
+            "y": 1186
+          },
+          {
+            "x": 1204,
+            "y": 1245
+          },
+          {
+            "x": 1149,
+            "y": 1245
+          },
+          {
+            "x": 1149,
+            "y": 1300
+          }
+        ],
+        "label": {
+          "x": 1154,
+          "y": 1208
+        }
+      },
+      "uses btree.persistentCursor buffer": {
+        "points": [
+          {
+            "x": 1161,
+            "y": 492
+          },
+          {
+            "x": 1161,
+            "y": 924
+          },
+          {
+            "x": 1109,
+            "y": 924
+          },
+          {
+            "x": 1109,
+            "y": 1300
+          }
+        ],
+        "label": {
+          "x": 1022,
+          "y": 1110
+        }
+      },
+      "uses btree.persistentCursor miniTransaction": {
+        "points": [
+          {
+            "x": 1076,
+            "y": 492
+          },
+          {
+            "x": 1076,
+            "y": 1119
+          },
+          {
+            "x": 877,
+            "y": 1119
+          },
+          {
+            "x": 877,
+            "y": 1300
+          }
+        ],
+        "label": {
+          "x": 795,
+          "y": 1114
+        }
+      },
+      "uses btree miniTransaction": {
+        "points": [
+          {
+            "x": 792,
+            "y": 1186
+          },
+          {
+            "x": 792,
+            "y": 1300
+          }
+        ],
+        "label": {
+          "x": 643,
+          "y": 1219
+        }
+      },
+      "uses openTable btree.cursor": {
+        "points": [
+          {
+            "x": 986,
+            "y": 42
+          },
+          {
+            "x": 986,
+            "y": 140
+          },
+          {
+            "x": 884,
+            "y": 140
+          },
+          {
+            "x": 884,
+            "y": 560
+          }
+        ],
+        "label": {
+          "x": 915,
+          "y": 60
+        }
+      },
+      "uses openTable btree.persistentCursor": {
+        "points": [
+          {
+            "x": 1026,
+            "y": 42
+          },
+          {
+            "x": 1026,
+            "y": 144
+          },
+          {
+            "x": 1078,
+            "y": 144
+          },
+          {
+            "x": 1078,
+            "y": 218
+          }
+        ],
+        "label": {
+          "x": 978,
+          "y": 100
+        }
+      },
+      "uses purge btree.cursor": {
+        "points": [
+          {
+            "x": 884,
+            "y": 42
+          },
+          {
+            "x": 884,
+            "y": 301
+          },
+          {
+            "x": 860,
+            "y": 301
+          },
+          {
+            "x": 860,
+            "y": 560
+          }
+        ],
+        "label": {
+          "x": 729,
+          "y": 55
+        }
+      },
+      "uses ddl btree.index": {
+        "points": [
+          {
+            "x": 508,
+            "y": 42
+          },
+          {
+            "x": 508,
+            "y": 209
+          },
+          {
+            "x": 487,
+            "y": 209
+          },
+          {
+            "x": 487,
+            "y": 376
+          }
+        ],
+        "label": {
+          "x": 388,
+          "y": 89
+        }
+      },
+      "uses statistics btree.node": {
+        "points": [
+          {
+            "x": 696,
+            "y": 42
+          },
+          {
+            "x": 696,
+            "y": 130
+          },
+          {
+            "x": 797,
+            "y": 130
+          },
+          {
+            "x": 797,
+            "y": 786
+          }
+        ],
+        "label": {
+          "x": 521,
+          "y": 86
+        }
+      },
+      "references dictionary btree.index": {
+        "points": [
+          {
+            "x": 375,
+            "y": 42
+          },
+          {
+            "x": 375,
+            "y": 130
+          },
+          {
+            "x": 418,
+            "y": 130
+          },
+          {
+            "x": 418,
+            "y": 376
+          }
+        ],
+        "label": {
+          "x": 200,
+          "y": 76
+        }
+      },
+      "uses optimizer btree.index": {
+        "points": [
+          {
+            "x": 187,
+            "y": 42
+          },
+          {
+            "x": 187,
+            "y": 130
+          },
+          {
+            "x": 349,
+            "y": 130
+          },
+          {
+            "x": 349,
+            "y": 376
+          }
+        ],
+        "label": {
+          "x": 12,
+          "y": 84
+        }
+      }
+    }
+  },
+  "btree.persistentCursor": {
+    "boxes": {
+      "btree.persistentCursor": {
+        "x": 163,
+        "y": 148,
+        "width": 348,
+        "height": 196
+      },
+      "btree.persistentCursor.savedPosition": {
+        "x": 187,
+        "y": 202,
+        "width": 300,
+        "height": 118
+      },
+      "btree.cursor": {
+        "x": 168,
+        "y": 448,
+        "width": 80,
+        "height": 30
+      },
+      "buffer": {
+        "x": 276,
+        "y": 456,
+        "width": 122,
+        "height": 30
+      },
+      "miniTransaction": {
+        "x": 449,
+        "y": 455,
+        "width": 163,
+        "height": 30
+      },
+      "openTable": {
+        "x": 126,
+        "y": 12,
+        "width": 122,
+        "height": 30
+      }
+    },
+    "lines": {
+      "composes btree.persistentCursor btree.cursor": {
+        "points": [
+          {
+            "x": 206,
+            "y": 344
+          },
+          {
+            "x": 206,
+            "y": 448
+          }
+        ],
+        "label": {
+          "x": 177,
+          "y": 372
+        }
+      },
+      "uses btree.persistentCursor.savedPosition buffer": {
+        "points": [
+          {
+            "x": 337,
+            "y": 320
+          },
+          {
+            "x": 337,
+            "y": 456
+          }
+        ],
+        "label": {
+          "x": 229,
+          "y": 396
+        }
+      },
+      "uses btree.persistentCursor miniTransaction": {
+        "points": [
+          {
+            "x": 472,
+            "y": 344
+          },
+          {
+            "x": 472,
+            "y": 400
+          },
+          {
+            "x": 531,
+            "y": 400
+          },
+          {
+            "x": 531,
+            "y": 455
+          }
+        ],
+        "label": {
+          "x": 445,
+          "y": 407
+        }
+      },
+      "uses openTable btree.persistentCursor": {
+        "points": [
+          {
+            "x": 187,
+            "y": 42
+          },
+          {
+            "x": 187,
+            "y": 148
+          }
+        ],
+        "label": {
+          "x": 96,
+          "y": 71
+        }
+      }
+    }
+  }
+}

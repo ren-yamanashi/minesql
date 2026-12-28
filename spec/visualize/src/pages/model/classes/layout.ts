@@ -6,7 +6,7 @@ type Size = { width: number; height: number };
 export type Rect = Point & Size;
 export type PlacedBox = Rect & { box: Box };
 export type PlacedLine = { line: Line; points: Point[]; label?: Rect & { texts: string[] } };
-export type Placed = { width: number; height: number; boxes: PlacedBox[]; lines: PlacedLine[] };
+export type Placed = Rect & { boxes: PlacedBox[]; lines: PlacedLine[] };
 
 export const HEAD_HEIGHT = 30;
 export const ROW_HEIGHT = 20;
@@ -42,11 +42,17 @@ export function wrap(text: string, width: number, size: number): string[] {
 const textsOf = ({ labels }: Line): string[] =>
   labels.flatMap((label) => wrap(labels.length > 1 ? `・${label}` : label, LABEL_WIDTH, FONT.label));
 
-function nodeOf(box: Box, inside: Size | undefined): ElkNode {
+/** The size that the text in the box takes. */
+export function leastSize(box: Box): Size {
   const widths = [widthOf(box.name, FONT.name), ...box.rows.map(({ text }) => widthOf(text, FONT.row))];
   const width = Math.ceil(Math.max(...widths)) + 2 * TEXT_LEFT + 4;
   const rows = box.rows.length + (box.inside.length === 0 ? 0 : box.inside.length + 1);
   const height = HEAD_HEIGHT + (rows === 0 ? 0 : rows * ROW_HEIGHT + 8);
+  return { width, height };
+}
+
+function nodeOf(box: Box, inside: Size | undefined): ElkNode {
+  const { width, height } = leastSize(box);
   if (inside === undefined) return { id: box.id, width, height };
   const wide = Math.max(width, OPENING_WIDTH);
   return { id: box.id, width: wide, height: Math.max(height, (wide * inside.height) / inside.width) };
@@ -94,10 +100,14 @@ const OPTIONS = {
 const DETAIL_WIDTH = 80;
 
 /** The room around the boxes in the frame, wide enough for its name even around a single small box. */
-function frameOptions({ name }: Box, children: ElkNode[]) {
+export function framePadding({ name }: Box, width: number): { top: number; side: number; bottom: number } {
   const head = widthOf(name, FONT.name) + DETAIL_WIDTH + 2 * FRAME_LEFT;
-  const side = Math.max(24, Math.ceil((head - Math.max(...children.map(({ width = 0 }) => width))) / 2));
-  return { "elk.padding": `[top=${HEAD_HEIGHT + 24},left=${side},bottom=24,right=${side}]` };
+  return { top: HEAD_HEIGHT + 24, side: Math.max(24, Math.ceil((head - width) / 2)), bottom: 24 };
+}
+
+function frameOptions(box: Box, children: ElkNode[]) {
+  const { top, side, bottom } = framePadding(box, Math.max(...children.map(({ width = 0 }) => width)));
+  return { "elk.padding": `[top=${top},left=${side},bottom=${bottom},right=${side}]` };
 }
 
 const rectOf = ({ x = 0, y = 0, width = 0, height = 0 }: Partial<Rect>): Rect => ({ x, y, width, height });
@@ -127,6 +137,8 @@ export async function place({ boxes, lines }: Graph, insides: ReadonlyMap<string
   const byId = new Map(allOf(result).map((node) => [node.id, node]));
   const edges = new Map((result.edges ?? []).map((edge) => [edge.id, edge]));
   return {
+    x: 0,
+    y: 0,
     width: result.width ?? 0,
     height: result.height ?? 0,
     boxes: boxes.map((box) => ({ box, ...rectOf(byId.get(box.id) ?? {}) })),

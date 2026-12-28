@@ -23,6 +23,10 @@ vp dev               # http://localhost:5310
 
 `vp run check` and `vp run test` export the models first.
 
+## Arrange the class diagrams
+
+Under `vp dev`, the button 配置を直す of the page `model` lets the reader drag the boxes, the lines and the labels, and each change is written to `src/pages/model/classes/arrangement.json`, which is the arrangement that everyone sees. A diagram that is not in the file is placed automatically. After a change of the model, a test fails if the file lacks a box or a line of a diagram in it, or has one too many: arrange that diagram again.
+
 ## Add a page
 
 A directory `src/pages/<name>/` with `meta.ts` (the title, the question and the order in the navigation) and `page.tsx` (the component as the default export) becomes a page at `#/<name>`. Without an order, the page is left out of the navigation and reached by links only.
