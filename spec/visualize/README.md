@@ -12,7 +12,7 @@ It reads the model of one module, which the header chooses. The address names th
 | `questions`       | B+Tree      | what a reader wants to know, each answered with a picture, and a search of the rules |
 | `layouts`         | B+Tree      | the bytes of a page, opened field by field, with the lowest band as a table          |
 | `terms`           | B+Tree      | the terms and the items that use them                                                |
-| `buffer-overview` | buffer pool | the blocks in the lists that hold them, over the files on disk, with what each is    |
+| `buffer-overview` | buffer pool | the pool between its user and the files on disk, then its lists, then a block        |
 | `buffer-operate`  | buffer pool | a small pool the reader operates, and the steps each operation takes through it      |
 | `model`           | every one   | the modules, then the elements of each as class diagrams, one inside another         |
 
