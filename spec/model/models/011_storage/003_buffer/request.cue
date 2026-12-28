@@ -1,0 +1,272 @@
+package model
+
+flows: {
+	"request-page": {
+		of:      "buffer"
+		name:    "ページの要求"
+		trigger: "B+Tree がページ ID でページを要求する"
+		yields:  "ページ"
+		steps: {
+			"request": {
+				kind:  "action"
+				text:  "B+Tree がページ ID でページを要求する"
+				actor: "B+Tree"
+				next:  "in-table"
+				links: [
+					{to: "elements.btree"},
+					{to: "terms.page-id"},
+				]
+			}
+			"in-table": {
+				kind:     "decision"
+				question: "ページテーブルにあるか"
+				yes:      "pin-latch"
+				no:       "has-free"
+				links:    [{to: "elements.buffer.pageTable"}]
+			}
+			"has-free": {
+				kind:     "decision"
+				question: "フリーリストにブロックがあるか"
+				yes:      "read"
+				no:       "scan-clean"
+				links:    [{to: "elements.buffer.freeList"}]
+			}
+			"scan-clean": {
+				kind:     "decision"
+				question: "LRU の末尾の走査でクリーンなブロックが見つかるか"
+				yes:      "read"
+				no:       "flush-one"
+				links:    [{to: "elements.buffer.lruList"}]
+			}
+			"flush-one": {
+				kind:       "action"
+				text:       "LRU の末尾のダーティーページ 1 つを書き出して空ける"
+				next:       "read"
+				quantities: [{subject: "書き出すダーティーページ", value: 1, unit: "つ"}]
+				links:      [{to: "flows.single-page-flush"}]
+			}
+			"read": {
+				kind:  "action"
+				text:  "ディスクから読み込み、チェックサムを照合する"
+				next:  "insert-midpoint"
+				links: [{to: "elements.tablespace"}]
+			}
+			"insert-midpoint": {
+				kind: "action"
+				text: "midpoint に入れ、ページテーブルに登録する"
+				next: "pin-latch"
+				links: [
+					{to: "terms.midpoint"},
+					{to: "elements.buffer.pageTable"},
+				]
+			}
+			"pin-latch": {
+				kind:    "action"
+				text:    "ブロックの Pin を増やし、ラッチを取得する"
+				next:    "is-old"
+				latches: [{on: "ブロック"}]
+				links: [
+					{to: "elements.buffer.block", part: "attributes.Pin"},
+					{to: "elements.buffer.block", part: "attributes.ラッチ"},
+				]
+			}
+			"is-old": {
+				kind:       "decision"
+				question:   "Old Sublist にあり、最初のアクセスから 1 秒以上か"
+				yes:        "promote"
+				no:         "return"
+				quantities: [{subject: "最初のアクセスからの時間", op: ">=", value: 1, unit: "秒"}]
+				links: [
+					{to: "elements.buffer.lruList.oldSublist"},
+					{to: "elements.buffer.block", part: "attributes.最初にアクセスした時刻"},
+				]
+			}
+			"promote": {
+				kind:  "action"
+				text:  "New Sublist の先頭に昇格させる"
+				next:  "return"
+				links: [{to: "elements.buffer.lruList.newSublist"}]
+			}
+			"return": {
+				kind: "action"
+				text: "ページを返す"
+			}
+		}
+		links:  [{to: "responsibilities.provide-page", as: "refines"}]
+		source: {section: "ページの要求", lines: [286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299]}
+	}
+}
+
+rules: {
+	"free-block-order": {
+		of:         "buffer"
+		shape:      "invariant"
+		statement:  "ストレージエンジンは、空きブロックをフリーリスト、LRU の末尾の走査、単一ページフラッシュの順に取る"
+		sequence:   ["フリーリスト", "LRU の末尾の走査", "単一ページフラッシュ"]
+		exceptions: [{when: "3 段で取れない", statement: "ストレージエンジンは LRU リスト全体を走査し、以後は待ちを入れて繰り返す"}]
+		actor:      "ストレージエンジン"
+		quantities: [{part: "exceptions.1", subject: "空きブロックを取る段", value: 3, unit: "段"}]
+		links: [
+			{to: "flows.request-page", part: "steps.has-free", as: "refines"},
+			{to: "flows.request-page", part: "steps.scan-clean", as: "refines"},
+			{to: "flows.request-page", part: "steps.flush-one", as: "refines"},
+			{to: "flows.single-page-flush"},
+			{to: "rules.free-block-attempts"},
+		]
+		source: {section: "ページの要求", lines: [302, 303]}
+	}
+	"wake-cleaner": {
+		of:        "buffer.pageCleaner"
+		shape:     "reaction"
+		on:        "スレッドが空きブロックを待つ"
+		then:      "ページクリーナーも起こす"
+		actor:     "空きブロックを待つスレッド"
+		recipient: "ページクリーナー"
+		links: [
+			{to: "flows.cleaner-round", part: "steps.wait"},
+			{to: "rules.free-block-order", part: "exceptions.1"},
+			{to: "rules.free-block-attempts", part: "rows.3 回目以降"},
+		]
+		source: {section: "ページの要求", lines: [304]}
+	}
+	"free-block-attempts": {
+		of:     "buffer"
+		shape:  "lookup"
+		name:   "空きブロックを取る試み"
+		keys:   ["回"]
+		values: ["試み"]
+		rows: [
+			{
+				key:   ["1 回目"]
+				value: ["フリーリストを見て、なければ LRU の末尾から 100 ブロックを走査してクリーンなブロックを探す"]
+				notes: ["1 回目の走査で見つからなければ、ほかのスレッドの 1 回目の走査も止める (次のまとめ書きで戻す)"]
+			},
+			{key: ["2 回目"], value: ["LRU リスト全体を走査する"]},
+			{key: ["3 回目以降"], value: ["2 回目と同じことを、10 ミリ秒待ってから行う"]},
+		]
+		notes: ["どの回も、走査で見つからなければ、LRU の末尾のダーティーページ 1 つを書き出してフリーリストへ戻し、次の回へ進む"]
+		quantities: [
+			{part: "rows.1 回目", subject: "走査するブロック", value: 100, unit: "ブロック"},
+			{part: "rows.3 回目以降", subject: "待つ時間", value: 10, unit: "ミリ秒"},
+			{part: "notes.1", subject: "書き出すダーティーページ", value: 1, unit: "つ"},
+		]
+		links: [
+			{to: "rules.free-block-order", as: "refines"},
+			{to: "flows.single-page-flush"},
+			{to: "flows.batch-write", from: "rows.1 回目"},
+			{to: "rules.free-removes-from-table", from: "notes.1"},
+		]
+		source: {section: "ページの要求", lines: [305, 306, 307, 308, 309, 310]}
+	}
+	"read-ahead-trigger": {
+		of:    "buffer"
+		shape: "reaction"
+		on:    "ページを読み込む"
+		when:  "読み込みが初めてのアクセスで、そのページが先読みの単位の先頭か末尾"
+		then:  "線形先読みを判定する"
+		actor: "ストレージエンジン"
+		links: [
+			{to: "responsibilities.read-ahead", as: "refines"},
+			{to: "flows.request-page", part: "steps.read", as: "follows"},
+			{to: "rules.read-ahead-unit"},
+			{to: "rules.read-ahead-misses"},
+		]
+		source: {section: "ページの要求", lines: [311]}
+	}
+	"read-ahead-unit": {
+		of:         "buffer"
+		shape:      "formula"
+		name:       "先読みの単位"
+		expression: "ブロック数の 1/32 を 2 のべき乗に丸めた値"
+		notes:      ["上限は 64 ページ"]
+		quantities: [{part: "notes.1", subject: "先読みの単位", op: "<=", value: 64, unit: "ページ"}]
+		source:     {section: "ページの要求", lines: [312]}
+	}
+	"read-ahead-misses": {
+		of:        "buffer"
+		shape:     "decision-table"
+		on:        "単位の中の各ページについて、外れの数を数える"
+		hitPolicy: "first"
+		conditions: [
+			"バッファプールにない",
+			"まだアクセスがない",
+			"最初のアクセス時刻が、前のページより逆の向きに並んでいる",
+		]
+		terms: [{term: "向き", meaning: "末尾のページなら昇順、先頭のページなら降順"}]
+		rows: [
+			{when: ["yes", "any", "any"], then: "外れ"},
+			{when: ["any", "yes", "any"], then: "外れ"},
+			{when: ["any", "any", "yes"], then: "外れ"},
+		]
+		links: [
+			{to: "rules.read-ahead-trigger", as: "refines"},
+			{to: "elements.buffer.block", part: "attributes.最初にアクセスした時刻"},
+		]
+		source: {section: "ページの要求", lines: [313, 314, 315, 316]}
+	}
+	"read-ahead-threshold": {
+		of:    "buffer"
+		shape: "reaction"
+		on:    "外れの数を数えた"
+		when:  "外れの数が 64 − 閾値 (既定 56 なので 8) を超えた"
+		then:  "先読みしない"
+		quantities: [
+			{part: "when", subject: "外れの数", op: ">", value: "64 − 閾値"},
+			{part: "when", subject: "閾値の既定", value: 56},
+			{part: "when", subject: "外れの数", op: ">", value: 8, given: "閾値が既定の 56"},
+		]
+		links:  [{to: "rules.read-ahead-misses"}]
+		source: {section: "ページの要求", lines: [313, 317]}
+	}
+	"read-ahead-range": {
+		of:     "buffer"
+		shape:  "lookup"
+		on:     "外れが許す数以内で、そのページのヘッダーの前後のページ番号から読み込む範囲を決める"
+		name:   "先読みで読み込む範囲"
+		keys:   ["初めてアクセスされたページ", "ヘッダーのページ番号"]
+		values: ["読み込む範囲"]
+		rows: [
+			{key: ["末尾のページ", "前のページ番号が自分 − 1"], value: ["次のページ番号を含む単位"]},
+			{key: ["先頭のページ", "次のページ番号が自分 + 1"], value: ["前のページ番号を含む単位"]},
+		]
+		examples: [{
+			title: "128 MiB のバッファプールで、ページ番号 127 が初めてアクセスされた"
+			given: "128 MiB のバッファプールで、ページ番号 127 が初めてアクセスされた。64〜127 の外れが 8 以下で、ページ 127 の前のページ番号が 126 だとする"
+			steps: [
+				{subject: "ブロック数の 1/32", expression: "8192 / 32", equals: 256},
+				{subject: "先読みの単位", expression: "256 を上限で抑える", equals: 64},
+				"127 は単位 64〜127 の末尾",
+			]
+			result: "ページ 127 の次のページ番号が 128 なら、128〜191 を読み込む"
+		}]
+		links: [
+			{to: "responsibilities.read-ahead", as: "refines"},
+			{to: "rules.read-ahead-threshold"},
+			{to: "rules.read-ahead-unit"},
+			{to: "elements.tablespace"},
+		]
+		source: {section: "ページの要求", lines: [318, 319, 320, 324, 325, 326, 327]}
+	}
+	"read-ahead-skip": {
+		of:        "buffer"
+		shape:     "decision-table"
+		on:        "線形先読みを判定する"
+		hitPolicy: "first"
+		conditions: [
+			"前後のページ番号が単位の先頭か末尾でない",
+			"読み込む単位がファイルの外にはみ出す",
+			"未完了の読み込みがブロック数の半分を超えている",
+		]
+		rows: [
+			{when: ["yes", "any", "any"], then: "先読みしない"},
+			{when: ["any", "yes", "any"], then: "先読みしない"},
+			{when: ["any", "any", "yes"], then: "先読みしない"},
+		]
+		quantities: [{part: "conditions.3", subject: "未完了の読み込み", op: ">", value: "ブロック数 / 2"}]
+		links: [
+			{to: "rules.read-ahead-trigger", as: "refines"},
+			{to: "rules.read-ahead-range", from: "conditions.1", as: "refines"},
+		]
+		source: {section: "ページの要求", lines: [311, 321, 322, 323]}
+	}
+}

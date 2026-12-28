@@ -1,10 +1,12 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
+import { moduleId } from "../model/model";
 
 /**
  * What a page tells the shell about itself, in `src/pages/<name>/meta.ts`.
  * Without an order it is reached by links only. One that is aside is at the right end of the header.
+ * Without a module it is a page of every module.
  */
-export type PageMeta = { title: string; question: string; order?: number; isAside?: boolean };
+export type PageMeta = { title: string; question: string; order?: number; isAside?: boolean; module?: string };
 
 export type Page = PageMeta & { name: string; Component: LazyExoticComponent<ComponentType> };
 
@@ -23,4 +25,5 @@ export const pages: Page[] = Object.entries(components)
     const module = metas[`../pages/${name}/meta.ts`];
     return module === undefined ? [] : [{ name, ...module.meta, Component: lazy(load) }];
   })
+  .filter(({ module }) => module === undefined || module === moduleId)
   .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity));

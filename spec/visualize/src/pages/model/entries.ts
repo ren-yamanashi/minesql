@@ -1,11 +1,11 @@
-import { btreeModel } from "../../model/model";
+import { model } from "../../model/model";
 
 export type Item = Record<string, unknown>;
 
 /** `key` names the item as the links of the model do, like "rules.reorganize". */
 export type Entry = { key: string; collection: string; id: string; name: string; item: Item };
 
-const { module: _module, ...collections } = btreeModel as unknown as Record<string, Record<string, Item>>;
+const { module: _module, ...collections } = model as unknown as Record<string, Record<string, Item>>;
 
 const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
 

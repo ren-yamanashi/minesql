@@ -1,4 +1,4 @@
-import { btreeModel } from "../../../model/model";
+import { model } from "../../../model/model";
 
 type Property = { summary?: string; note?: string; when?: string };
 
@@ -40,7 +40,7 @@ export type Line = {
 };
 export type Graph = { boxes: Box[]; lines: Line[] };
 
-export const classModel = btreeModel as unknown as ClassModel;
+export const classModel = model as unknown as ClassModel;
 
 const kindId = (element: string, kind: string): string => `${element}#${kind}`;
 

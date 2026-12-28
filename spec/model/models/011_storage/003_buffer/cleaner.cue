@@ -1,0 +1,358 @@
+package model
+
+rules: {
+	"cleaner-interval": {
+		of:         "buffer.pageCleaner"
+		shape:      "invariant"
+		statement:  "ページクリーナーは背景スレッドで、1 秒ごとに 1 周する"
+		actor:      "ページクリーナー"
+		quantities: [{part: "statement", subject: "1 周の間隔", value: 1, unit: "秒"}]
+		links:      [{to: "flows.cleaner-round", part: "steps.wait"}]
+		source:     {section: "ページクリーナー", lines: [165]}
+	}
+	"cleaner-wake": {
+		of:    "buffer.pageCleaner"
+		shape: "reaction"
+		on:    "空きブロックを取るスレッドの要求がある"
+		then:  "待たずに次の 1 周を始める"
+		links: [
+			{to: "rules.cleaner-interval", as: "refines"},
+			{to: "flows.cleaner-round", part: "steps.wait", as: "refines"},
+			{to: "rules.wake-cleaner"},
+		]
+		source: {section: "ページクリーナー", lines: [166]}
+	}
+	"round-order": {
+		of:        "buffer.pageCleaner"
+		shape:     "invariant"
+		statement: "1 周では、まず LRU リストの末尾から一定の深さまでブロックを見て、続けてフラッシュリストの末尾 (最古) から目標のページ数を書き出す"
+		sequence:  ["LRU リストの末尾から一定の深さまでブロックを見る", "フラッシュリストの末尾 (最古) から目標のページ数を書き出す"]
+		links: [
+			{to: "flows.cleaner-round"},
+			{to: "rules.lru-scan-depth"},
+			{to: "rules.flush-target"},
+			{to: "elements.buffer.lruList"},
+			{to: "elements.buffer.flushList"},
+		]
+		source: {section: "ページクリーナー", lines: [167, 171]}
+	}
+	"lru-scan-action": {
+		of:     "buffer.pageCleaner"
+		shape:  "lookup"
+		on:     "LRU リストの末尾から一定の深さまでブロックを見る"
+		name:   "LRU リストの末尾で見たブロックの扱い"
+		keys:   ["ブロック"]
+		values: ["扱い"]
+		rows: [
+			{key: ["ダーティーなブロック"], value: ["書き出す"]},
+			{key: ["クリーンなブロック"], value: ["フリーリストへ戻す"]},
+		]
+		links: [
+			{to: "flows.cleaner-round", part: "steps.handle-lru", as: "refines"},
+			{to: "elements.buffer.lruList", from: "on"},
+			{to: "rules.lru-scan-depth", from: "on"},
+			{to: "flows.write-page", from: "rows.ダーティーなブロック"},
+			{to: "elements.buffer.freeList", from: "rows.クリーンなブロック"},
+			{to: "rules.free-removes-from-table", from: "rows.クリーンなブロック"},
+		]
+		source: {section: "ページクリーナー", lines: [167, 168]}
+	}
+	"lru-scan-depth": {
+		of:         "buffer.pageCleaner"
+		shape:      "invariant"
+		statement:  "深さの既定は 1024 ブロックで、LRU リストの長さを超えない"
+		bounds:     {max: "LRU リストの長さ", unit: "ブロック"}
+		quantities: [{part: "statement", subject: "深さの既定", value: 1024, unit: "ブロック"}]
+		links: [
+			{to: "flows.cleaner-round", part: "steps.scan-lru", as: "refines"},
+			{to: "elements.buffer.lruList"},
+		]
+		source: {section: "ページクリーナー", lines: [169]}
+	}
+	"lru-scan-stop": {
+		of:         "buffer.pageCleaner"
+		shape:      "decision-table"
+		on:         "LRU リストの末尾からブロックを見ている"
+		hitPolicy:  "first"
+		conditions: ["フリーリストの長さが深さに達した", "LRU リストが 256 ブロック以下になった"]
+		rows: [
+			{when: ["yes", "any"], then: "止める"},
+			{when: ["any", "yes"], then: "止める"},
+		]
+		quantities: [
+			{part: "conditions.1", subject: "フリーリストの長さ", op: ">=", value: "深さ"},
+			{part: "conditions.2", subject: "LRU リストの長さ", op: "<=", value: 256, unit: "ブロック"},
+		]
+		links: [
+			{to: "flows.cleaner-round", part: "steps.scan-lru", as: "refines"},
+			{to: "rules.lru-scan-depth"},
+			{to: "elements.buffer.freeList"},
+			{to: "elements.buffer.lruList"},
+		]
+		source: {section: "ページクリーナー", lines: [167, 170]}
+	}
+	"target-inputs": {
+		of:        "buffer.pageCleaner"
+		shape:     "invariant"
+		statement: "ページクリーナーは目標のページ数を、ダーティーページ率と redo ログの量から決める"
+		actor:     "ページクリーナー"
+		links: [
+			{to: "flows.cleaner-round", part: "steps.target", as: "refines"},
+			{to: "rules.flush-target"},
+			{to: "rules.dirty-page-rate"},
+			{to: "rules.dirty-ratio"},
+			{to: "rules.redo-ratio"},
+			{to: "terms.age"},
+		]
+		source: {section: "ページクリーナー", lines: [172]}
+	}
+	"sync-flush": {
+		of:    "buffer.pageCleaner"
+		shape: "reaction"
+		on:    "redo ログの容量が尽きそうなとき"
+		when:  "チェックポインターが要求する"
+		then:  "上限を無視して書き出す"
+		links: [
+			{to: "rules.flush-target-cap", as: "refines"},
+			{to: "rules.cleaner-config", part: "rows.同期フラッシュで上限を無視するか"},
+			{to: "rules.sync-flush-target"},
+			{to: "elements.redo"},
+		]
+		source: {section: "ページクリーナー", lines: [179]}
+	}
+	"idle-flush": {
+		of:         "buffer.pageCleaner"
+		shape:      "reaction"
+		on:         "サーバーに処理がない周"
+		then:       ["目標の計算をしない", "I/O 容量 × 遊んでいるときの割合 / 100 のページを書き出す"]
+		notes:      ["サーバーに処理がないときは、I/O 容量いっぱいまで書き出す"]
+		quantities: [{part: "then.2", subject: "書き出すページ数", value: "I/O 容量 × 遊んでいるときの割合 / 100", unit: "ページ"}]
+		links: [
+			{to: "rules.flush-target", as: "refines"},
+			{to: "rules.cleaner-config", part: "rows.I/O 容量"},
+			{to: "rules.cleaner-config", part: "rows.遊んでいるときの書き出しの割合"},
+		]
+		source: [
+			{section: "ページクリーナー", lines: [180]},
+			{section: "目標のページ数の計算", lines: [224]},
+		]
+	}
+	"wal-before-page": {
+		of:        "buffer.pageCleaner"
+		shape:     "invariant"
+		statement: "ページクリーナーは、ページを書く前にそのページの最新の変更の LSN まで redo ログをディスクに書く"
+		sequence:  ["そのページの最新の変更の LSN まで redo ログをディスクに書く", "ページを書く"]
+		actor:     "ページクリーナー"
+		links: [
+			{to: "responsibilities.flush", part: "notes.1", as: "refines"},
+			{to: "flows.write-page", part: "steps.sync-redo"},
+			{to: "elements.buffer.block", part: "attributes.最新の変更の LSN"},
+			{to: "elements.redo"},
+		]
+		source: {section: "ページクリーナー", lines: [181]}
+	}
+	"all-through-doublewrite": {
+		of:        "buffer.pageCleaner"
+		shape:     "invariant"
+		statement: "ページクリーナーは、全ての書き出しを二重書き込みバッファに通す"
+		actor:     "ページクリーナー"
+		links: [
+			{to: "elements.buffer.doublewrite"},
+			{to: "flows.write-page", part: "steps.write-copy"},
+		]
+		source: {section: "ページクリーナー", lines: [182]}
+	}
+	"cleaner-threads": {
+		of:         "buffer.pageCleaner"
+		shape:      "invariant"
+		statement:  "ページクリーナーのスレッドは 1 つ"
+		quantities: [{part: "statement", subject: "ページクリーナーのスレッドの数", value: 1}]
+		source:     {section: "ページクリーナー", lines: [184]}
+	}
+	"cleaner-config": {
+		of:     "buffer.pageCleaner"
+		shape:  "lookup"
+		name:   "サーバーの設定ファイルの値で持つページクリーナーの値"
+		keys:   ["値"]
+		values: ["既定"]
+		rows: [
+			{key: ["I/O 容量"], value: ["10000"]},
+			{key: ["I/O 容量の上限"], value: ["I/O 容量の 2 倍"]},
+			{key: ["ダーティーページ率の上限"], value: ["90"]},
+			{key: ["ダーティーページ率の下限"], value: ["10"]},
+			{key: ["適応型フラッシュを使うか"], value: ["使う"]},
+			{key: ["redo ログの量の下限"], value: ["10%"]},
+			{key: ["平均を取る周の数"], value: ["30"]},
+			{key: ["遊んでいるときの書き出しの割合"], value: ["100%"]},
+			{key: ["同期フラッシュで上限を無視するか"], value: ["無視する"]},
+		]
+		quantities: [
+			{part: "rows.I/O 容量", subject: "I/O 容量の既定", value: 10000},
+			{part: "rows.I/O 容量の上限", subject: "I/O 容量の上限の既定", value: "I/O 容量 × 2"},
+			{part: "rows.ダーティーページ率の上限", subject: "ダーティーページ率の上限の既定", value: 90},
+			{part: "rows.ダーティーページ率の下限", subject: "ダーティーページ率の下限の既定", value: 10},
+			{part: "rows.redo ログの量の下限", subject: "redo ログの量の下限の既定", value: 10, unit: "%"},
+			{part: "rows.平均を取る周の数", subject: "平均を取る周の数の既定", value: 30},
+			{part: "rows.遊んでいるときの書き出しの割合", subject: "遊んでいるときの書き出しの割合の既定", value: 100, unit: "%"},
+		]
+		source: [
+			{section: "ページクリーナー", lines: [185, 186, 187, 188, 189]},
+			{section: "目標のページ数の計算", lines: [202, 203]},
+		]
+	}
+	"no-page-count-target": {
+		of:        "buffer.pageCleaner"
+		shape:     "invariant"
+		statement: "ページ数による目標は使わない"
+		reasons:   [{kind: "because", text: "redo ログ全体を止める操作を持たない"}]
+		links: [
+			{to: "rules.flush-target"},
+			{to: "elements.redo"},
+		]
+		source: {section: "ページクリーナー", lines: [190]}
+	}
+	"flush-latch": {
+		of:        "buffer.block"
+		shape:     "invariant"
+		on:        "ブロックを書き出す前"
+		statement: "ストレージエンジンはブロックの SX ラッチを取り、I/O の状態を書き出し中にする"
+		actor:     "ストレージエンジン"
+		latches:   [{part: "statement", on: "ブロック", mode: "SX"}]
+		reasons:   [{kind: "consequence", text: "SX ラッチは S ラッチと両立するので、書き出しの間もほかのスレッドはページを読める"}]
+		links: [
+			{to: "elements.buffer.block", part: "attributes.ラッチ"},
+			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
+			{to: "flows.write-page", as: "precedes"},
+		]
+		source: {section: "ページクリーナーの 1 周", lines: [346, 347]}
+	}
+	"flush-latch-wait": {
+		of:     "buffer.block"
+		shape:  "lookup"
+		name:   "SX ラッチが取れないブロックと Pin 中のブロックの扱い"
+		keys:   ["書き出し"]
+		values: ["扱い"]
+		rows: [
+			{
+				key:   ["フラッシュリストからの書き出し"]
+				value: ["SX ラッチが取れるまで待つ"]
+				notes: ["すぐに取れなければ、二重書き込みのバッチに積んだページを書き出してから待つ"]
+			},
+			{key: ["LRU の末尾からの書き出しと単一ページフラッシュ"], value: ["Pin 中のブロックと SX ラッチが取れないブロックを飛ばす"]},
+		]
+		links: [
+			{to: "rules.flush-latch", as: "refines"},
+			{to: "flows.batch-write", from: "rows.フラッシュリストからの書き出し"},
+			{to: "flows.single-page-flush", from: "rows.LRU の末尾からの書き出しと単一ページフラッシュ"},
+			{to: "elements.buffer.block", part: "attributes.Pin"},
+		]
+		source: {section: "ページクリーナーの 1 周", lines: [348, 349, 350]}
+	}
+	"checkpoint-advance": {
+		of:    "buffer.flushList"
+		shape: "reaction"
+		on:    "フラッシュリストの末尾が進む"
+		then:  "チェックポインターがチェックポイントの LSN を進める"
+		actor: "チェックポインター"
+		refs:  [{kind: "module", target: "011_storage/005_redo"}]
+		links: [
+			{to: "rules.checkpoint-from-tail"},
+			{to: "elements.redo"},
+		]
+		source: {section: "ページクリーナーの 1 周", lines: [355]}
+	}
+}
+
+flows: {
+	"cleaner-round": {
+		of:      "buffer.pageCleaner"
+		name:    "ページクリーナーの 1 周"
+		trigger: ["1 秒待つ", "空きブロックを待つスレッドの要求を受ける"]
+		steps: {
+			"wait": {
+				kind:       "action"
+				text:       "1 秒待つ、または空きブロックを待つスレッドの要求を受ける"
+				next:       "scan-lru"
+				quantities: [{subject: "待つ時間", value: 1, unit: "秒"}]
+			}
+			"scan-lru": {
+				kind:  "action"
+				text:  "LRU の末尾から一定の深さまで見る"
+				next:  "handle-lru"
+				links: [{to: "elements.buffer.lruList"}]
+			}
+			"handle-lru": {
+				kind: "action"
+				text: "ダーティーなブロックを書き出し、クリーンなブロックをフリーリストへ戻す"
+				next: "target"
+				links: [
+					{to: "flows.write-page"},
+					{to: "elements.buffer.freeList"},
+					{to: "rules.free-removes-from-table"},
+				]
+			}
+			"target": {
+				kind:  "action"
+				text:  "ダーティーページ率と redo ログの量から目標のページ数を決める"
+				next:  "flush-list"
+				links: [{to: "rules.flush-target"}]
+			}
+			"flush-list": {
+				kind: "action"
+				text: "フラッシュリストの末尾から目標のページ数を書き出す"
+				next: "wait"
+				links: [
+					{to: "elements.buffer.flushList"},
+					{to: "flows.write-page"},
+				]
+			}
+		}
+		source: {section: "ページクリーナーの 1 周", lines: [339, 340, 341, 342, 343]}
+	}
+	"write-page": {
+		of:   "buffer.pageCleaner"
+		name: "1 ページの書き出し"
+		steps: {
+			"sync-redo": {
+				kind:  "action"
+				text:  "redo ログを同期する"
+				actor: "ページクリーナー"
+				next:  "write-copy"
+				links: [{to: "elements.redo"}]
+			}
+			"write-copy": {
+				kind:  "action"
+				text:  "写しを二重書き込みファイルへ書く"
+				next:  "write-data"
+				links: [{to: "elements.buffer.doublewrite.file"}]
+			}
+			"write-data": {
+				kind:  "action"
+				text:  "ページをデータファイルへ書く"
+				next:  "clean"
+				links: [{to: "elements.tablespace"}]
+			}
+			"clean": {
+				kind:  "action"
+				text:  "ブロックをクリーン化し、フラッシュリストから除外する"
+				actor: "ストレージエンジン"
+				next:  "is-lru"
+				links: [{to: "elements.buffer.flushList"}]
+			}
+			"is-lru": {
+				kind:     "decision"
+				question: "LRU の末尾からの書き出しか"
+				yes:      "to-free"
+			}
+			"to-free": {
+				kind: "action"
+				text: "ブロックをフリーリストへ戻す"
+				links: [
+					{to: "elements.buffer.freeList"},
+					{to: "rules.free-removes-from-table"},
+				]
+			}
+		}
+		source: {section: "ページクリーナーの 1 周", lines: [351, 352, 353, 354]}
+	}
+}

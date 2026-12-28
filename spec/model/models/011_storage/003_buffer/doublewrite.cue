@@ -1,0 +1,207 @@
+package model
+
+rules: {
+	"dblwr-place": {
+		of:        "buffer.doublewrite.file"
+		shape:     "invariant"
+		statement: "二重書き込みバッファはデータディレクトリの専用のファイルで、システムテーブルスペースの外にある"
+		links:     [{to: "rules.dblwr-config", part: "rows.ファイルのディレクトリ"}]
+		source:    {section: "二重書き込みバッファ", lines: [239]}
+	}
+	"dblwr-file-names": {
+		of:         "buffer.doublewrite.file"
+		shape:      "invariant"
+		statement:  "1 インスタンスの既定では、ファイルは `#ib_16384_0.dblwr` と `#ib_16384_1.dblwr` の 2 つ"
+		notes:      ["名前の数字は、ページサイズとファイルの番号"]
+		quantities: [{part: "statement", subject: "ファイルの数", value: 2, unit: "つ", given: "1 インスタンスの既定"}]
+		links: [
+			{to: "rules.dblwr-config", part: "rows.ファイルの数"},
+			{to: "responsibilities.no-instances", from: "statement"},
+		]
+		source: {section: "二重書き込みバッファ", lines: [240, 241]}
+	}
+	"dblwr-files": {
+		of:     "buffer.doublewrite.file"
+		shape:  "lookup"
+		name:   "二重書き込みファイルの用途"
+		keys:   ["ファイル"]
+		values: ["用途"]
+		rows: [
+			{key: ["番号が偶数のファイル"], value: ["フラッシュリストからの書き出し用"]},
+			{key: ["番号が奇数のファイル"], value: ["LRU の末尾からの書き出し用"]},
+		]
+		links: [
+			{to: "elements.buffer.doublewrite.file", part: "kinds.フラッシュリストからの書き出し用", from: "rows.番号が偶数のファイル"},
+			{to: "elements.buffer.doublewrite.file", part: "kinds.LRU の末尾からの書き出し用", from: "rows.番号が奇数のファイル"},
+			{to: "rules.dblwr-file-names", part: "notes.1"},
+		]
+		source: {section: "二重書き込みバッファ", lines: [242]}
+	}
+	"dblwr-segments": {
+		of:         "buffer.doublewrite.file"
+		shape:      "formula"
+		name:       "まとめ書きの区画の数"
+		expression: "max(バッファプールインスタンスの数 × 2, 4)"
+		notes:      ["まとめ書きの区画は 4 つで、各ファイルに 2 つずつ置く"]
+		quantities: [
+			{part: "notes.1", subject: "まとめ書きの区画の数", value: 4, unit: "つ"},
+			{part: "notes.1", subject: "各ファイルの区画の数", value: 2, unit: "つ"},
+		]
+		links: [
+			{to: "elements.buffer.doublewrite", part: "attributes.まとめ書き用の区画"},
+			{to: "responsibilities.no-instances", from: "expression"},
+		]
+		source: {section: "二重書き込みバッファ", lines: [243, 244]}
+	}
+	"dblwr-segment-pages": {
+		of:         "buffer.doublewrite.file"
+		shape:      "invariant"
+		statement:  "1 つの区画は innodb_doublewrite_pages (既定 128) ページ"
+		quantities: [{part: "statement", subject: "1 つの区画のページ数の既定", value: 128, unit: "ページ"}]
+		links: [
+			{to: "elements.buffer.doublewrite", part: "attributes.まとめ書き用の区画"},
+			{to: "rules.dblwr-config", part: "rows.区画のページ数"},
+		]
+		source: {section: "二重書き込みバッファ", lines: [245]}
+	}
+	"dblwr-single-slots": {
+		of:         "buffer.doublewrite.file"
+		shape:      "invariant"
+		statement:  "LRU 用のファイルは、区画の後ろに単一ページ用の枠を 512 ページ分持つ"
+		quantities: [{part: "statement", subject: "単一ページ用の枠", value: 512, unit: "ページ"}]
+		links: [
+			{to: "elements.buffer.doublewrite", part: "attributes.単一ページ用の区画"},
+			{to: "elements.buffer.doublewrite.file", part: "kinds.LRU の末尾からの書き出し用"},
+			{to: "flows.single-page-flush"},
+		]
+		source: {section: "二重書き込みバッファ", lines: [246]}
+	}
+	"dblwr-file-size": {
+		of:     "buffer.doublewrite.file"
+		shape:  "lookup"
+		name:   "二重書き込みファイルの大きさ"
+		keys:   ["ファイル"]
+		values: ["大きさの式"]
+		rows: [
+			{
+				key:   ["フラッシュリスト用"]
+				value: ["区画のページ数 × 2 × ページサイズ"]
+				examples: [{
+					title:  "既定の値"
+					given:  "既定の値"
+					steps:  [{expression: "128 × 2 × 16 KB", equals: "4 MiB"}]
+					result: "フラッシュリスト用は 4 MiB"
+				}]
+			},
+			{
+				key:   ["LRU 用"]
+				value: ["(区画のページ数 × 2 + 512) × ページサイズ"]
+				examples: [{
+					title:  "既定の値"
+					given:  "既定の値"
+					steps:  [{expression: "(128 × 2 + 512) × 16 KB", equals: "12 MiB"}]
+					result: "LRU 用は 12 MiB"
+				}]
+			},
+		]
+		links: [
+			{to: "rules.dblwr-segments"},
+			{to: "rules.dblwr-segment-pages"},
+			{to: "rules.dblwr-config", part: "rows.区画のページ数"},
+			{to: "rules.dblwr-single-slots"},
+			{to: "elements.buffer.doublewrite.file", part: "kinds.フラッシュリストからの書き出し用", from: "rows.フラッシュリスト用"},
+			{to: "elements.buffer.doublewrite.file", part: "kinds.LRU の末尾からの書き出し用", from: "rows.LRU 用"},
+		]
+		source: {section: "二重書き込みバッファ", lines: [247, 248, 249, 250, 251, 252]}
+	}
+	"recover-from-copy": {
+		of:     "buffer.doublewrite.file"
+		shape:  "reaction"
+		on:     "クラッシュリカバリ"
+		then:   ["データファイルのページのチェックサムを照合する", "合わなければ写しで直す"]
+		actor:  "ストレージエンジン"
+		refs:   [{kind: "module", target: "011_storage/010_recovery"}]
+		links:  [{to: "elements.recovery"}]
+		source: {section: "二重書き込みバッファ", lines: [258]}
+	}
+	"dblwr-always-on": {
+		of:        "buffer.doublewrite"
+		shape:     "invariant"
+		statement: "二重書き込みバッファは常に有効で、検出だけのモードは持たない"
+		links:     [{to: "responsibilities.doublewrite"}]
+		source:    {section: "二重書き込みバッファ", lines: [260]}
+	}
+	"dblwr-config": {
+		of:     "buffer.doublewrite"
+		shape:  "lookup"
+		name:   "サーバーの設定ファイルの値で持つ二重書き込みバッファの値"
+		keys:   ["値"]
+		values: ["既定"]
+		rows: [
+			{key: ["区画のページ数"], value: ["128 ページ"]},
+			{key: ["ファイルの数"], value: ["2 つ"]},
+			{key: ["ファイルのディレクトリ"], value: ["データディレクトリ"]},
+		]
+		quantities: [
+			{part: "rows.区画のページ数", subject: "区画のページ数の既定", value: 128, unit: "ページ"},
+			{part: "rows.ファイルの数", subject: "ファイルの数の既定", value: 2, unit: "つ"},
+		]
+		source: {section: "二重書き込みバッファ", lines: [261, 262]}
+	}
+}
+
+flows: {
+	"batch-write": {
+		of:   "buffer.doublewrite.batch"
+		name: "まとめ書き"
+		steps: {
+			"stack": {
+				kind:  "action"
+				text:  "ページをメモリ上のバッチに積む"
+				actor: "ページクリーナー"
+				next:  "is-full"
+				links: [{to: "elements.buffer.pageCleaner"}]
+			}
+			"is-full": {
+				kind:     "decision"
+				question: "バッチが満杯になるか、書き出しの区切りが来たか"
+				yes:      "write-copies"
+			}
+			"write-copies": {
+				kind:  "action"
+				text:  "バッチを二重書き込みファイルへ書いて同期する"
+				next:  "write-pages"
+				links: [{to: "elements.buffer.doublewrite.file"}]
+			}
+			"write-pages": {
+				kind:  "action"
+				text:  "バッチの各ページをデータファイルへ書く"
+				links: [{to: "elements.tablespace"}]
+			}
+		}
+		source: {section: "二重書き込みバッファ", lines: [253, 254, 255]}
+	}
+	"single-page-flush": {
+		of:   "buffer.doublewrite"
+		name: "単一ページフラッシュ"
+		steps: {
+			"write-copy": {
+				kind:  "action"
+				text:  "ページを二重書き込みファイルへ書いて同期する"
+				actor: "空きブロックを要求したスレッド"
+				next:  "write-page"
+				links: [
+					{to: "elements.buffer.doublewrite.file"},
+					{to: "elements.buffer.doublewrite", part: "attributes.単一ページ用の区画"},
+				]
+			}
+			"write-page": {
+				kind:  "action"
+				text:  "ページをデータファイルへ書く"
+				actor: "空きブロックを要求したスレッド"
+				links: [{to: "elements.tablespace"}]
+			}
+		}
+		source: {section: "二重書き込みバッファ", lines: [256, 257]}
+	}
+}

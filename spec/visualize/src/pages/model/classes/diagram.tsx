@@ -1,6 +1,7 @@
 import { use, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMap } from "../../../map/use-map";
 import { fit, meets, type Size, type View, visible } from "../../../map/view";
+import { moduleId } from "../../../model/model";
 import { href, useRoute } from "../../../route/route";
 import type { Arrangement } from "./arrange";
 import kept from "./arrangement.json";
@@ -15,7 +16,8 @@ import "./arranging.css";
 const BUTTON_STEP = 1.6;
 
 // After a change of the code, the file as it was when the page was opened would undo what the reader arranged since
-const arrangement: Arrangement = import.meta.hot?.data.arrangement ?? kept;
+const arrangement: Arrangement =
+  import.meta.hot?.data.arrangement ?? (kept as Record<string, Arrangement | undefined>)[moduleId] ?? {};
 // Made once, since a promise made while rendering would be a new one at each render
 const arranged = draw(classModel, arrangement).then((drawing) => {
   const last: { current: State } = { current: { drawing, arrangement } };
