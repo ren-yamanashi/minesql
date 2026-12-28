@@ -141,7 +141,7 @@ elements: {
 	"buffer.pageCleaner": {
 		name:    "ページクリーナー"
 		parent:  "buffer"
-		summary: "ダーティーページを背景で書き出すスレッド"
+		summary: "ダーティーページをバックグラウンドで書き出すスレッド"
 		attributes: {
 			"直前の周の書き出し速度の平均": {}
 		}

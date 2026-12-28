@@ -70,7 +70,7 @@ responsibilities: {
 		of:   "buffer"
 		does: true
 		name: "線形先読み"
-		text: "順にアクセスされているページの隣の範囲 (先読みの単位) を、要求の前に背景で読み込む"
+		text: "順にアクセスされているページの隣の範囲 (先読みの単位) を、要求の前にバックグラウンドで読み込む"
 		links: [
 			{to: "rules.read-ahead-trigger"},
 			{to: "rules.read-ahead-unit"},

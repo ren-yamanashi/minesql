@@ -4,7 +4,7 @@ rules: {
 	"cleaner-interval": {
 		of:         "buffer.pageCleaner"
 		shape:      "invariant"
-		statement:  "ページクリーナーは背景スレッドで、1 秒ごとに 1 周する"
+		statement:  "ページクリーナーはバックグラウンドスレッドで、1 秒ごとに 1 周する"
 		actor:      "ページクリーナー"
 		quantities: [{part: "statement", subject: "1 周の間隔", value: 1, unit: "秒"}]
 		links:      [{to: "flows.cleaner-round", part: "steps.wait"}]
