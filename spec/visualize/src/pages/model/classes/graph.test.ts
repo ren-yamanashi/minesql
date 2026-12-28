@@ -63,6 +63,17 @@ describe("graphOf", () => {
     expect(missing.map(([id]) => id)).toEqual([]);
   });
 
+  it("gives no label to a line whose relation has neither a name nor a number", () => {
+    // GIVEN
+    const nameless = { ...model, relations: { at: { ...model.relations.at, label: undefined } } };
+
+    // WHEN
+    const { lines } = graphOf(nameless, "tree");
+
+    // THEN
+    expect(lines.filter(({ kind }) => kind === "references").map(({ labels }) => labels)).toEqual([[]]);
+  });
+
   it("draws the module as one box, with the relations of all that is in it as those of the box", () => {
     // GIVEN: a module that reads the disk, and a part of it that writes the disk
 

@@ -97,7 +97,7 @@ function linesOf(model: ClassModel, frame: string | undefined): Line[] {
     const ends = { from: end(from, to), to: end(to, from) };
     const key = `${kind} ${ends.from} ${ends.to}`;
     const same = lines.get(key);
-    const labels = [...(same?.labels ?? []), labelOf(relation)];
+    const labels = [...(same?.labels ?? []), labelOf(relation)].filter((label) => label !== "");
     lines.set(key, { id: key, item: same === undefined ? `relations.${id}` : undefined, kind, ...ends, labels });
   }
   return [...lines.values()];
