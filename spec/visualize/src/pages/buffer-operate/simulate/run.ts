@@ -3,13 +3,15 @@ import { OLD_SECONDS } from "../scale";
 import { cleanerRound } from "./cleaner";
 import { modify } from "./modify";
 import { release, request } from "./request";
+import { restart } from "./restart";
 import { type Frame, Trace } from "./trace";
 
 export type Operation =
   | { kind: "read"; page: number }
   | { kind: "modify"; page: number }
   | { kind: "clean" }
-  | { kind: "wait" };
+  | { kind: "wait" }
+  | { kind: "restart" };
 
 /** What the operation is called where "〜ときの処理" follows. */
 export function operationText(operation: Operation): string {
@@ -22,6 +24,8 @@ export function operationText(operation: Operation): string {
       return "ページクリーナーが 1 周する";
     case "wait":
       return "1 秒待つ";
+    case "restart":
+      return "終了して起動する";
   }
 }
 
@@ -50,6 +54,9 @@ export function run(pool: Pool, operation: Operation): Frame[] {
         note: `時計が ${trace.pool.clock} 秒になる。Old Sublist のブロックは、最初のアクセスから ${OLD_SECONDS} 秒以上たつと、次のアクセスで昇格できる (追い出しが 1 度でも起きた後だけ)`,
         result: `時計が ${trace.pool.clock} 秒になった`,
       });
+      break;
+    case "restart":
+      restart(trace);
   }
   return trace.frames;
 }

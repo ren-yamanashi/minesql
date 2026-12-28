@@ -56,4 +56,14 @@ export const examples: readonly Example[] = [
     pool: after(full, modifies(1, 2, 3, tailOf(full, 2)[0])),
     operation: { kind: "clean" },
   },
+  {
+    title: "ページを 8 つ読んだ後に、終了して起動する",
+    pool: after(startPool(), reads(...APART.slice(0, 8))),
+    operation: { kind: "restart" },
+  },
+  {
+    title: "ページを 1 つだけ読んだ後に、終了して起動する",
+    pool: after(startPool(), reads(2)),
+    operation: { kind: "restart" },
+  },
 ];

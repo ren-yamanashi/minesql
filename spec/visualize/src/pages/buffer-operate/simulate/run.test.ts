@@ -307,6 +307,99 @@ describe("run, at the first access to a page", () => {
   });
 });
 
+describe("run, of a restart", () => {
+  const restart: Operation = { kind: "restart" };
+  const DUMPED = ["shutdown", "count", "write-incomplete", "rename"];
+
+  it("writes the page IDs of a quarter of the LRU list from its head, and reads those pages back in their order", () => {
+    // GIVEN
+    const pool = after(startPool(), reads(...APART.slice(0, 8)));
+
+    // WHEN
+    const frames = run(pool, restart);
+
+    // THEN
+    const restarted = last(frames);
+    expect(pagesOf(pool, pool.lru.slice(0, 2))).toEqual([5, 8]);
+    expect(stepsOf(frames)).toEqual([
+      ...DUMPED,
+      "startup",
+      "read-file",
+      "sort",
+      "is-space-open:yes",
+      "read-page",
+      "is-space-open:yes",
+      "read-page",
+    ]);
+    expect(restarted.dump).toEqual({ pages: [5, 8], isIncomplete: false });
+    expect(pagesOf(restarted, restarted.lru)).toEqual([8, 5]);
+    expect(Object.keys(restarted.table).map(Number)).toEqual([5, 8]);
+    expect(restarted.free).toHaveLength(BLOCKS - 2);
+    expect(frames.at(-1)?.result).toBe("ページ 5、8 を読み戻した");
+  });
+
+  it("writes one page ID when the quarter of the LRU list is less than a page", () => {
+    // GIVEN
+    const pool = after(startPool(), reads(2, 3, 5));
+
+    // WHEN
+    const restarted = last(run(pool, restart));
+
+    // THEN
+    expect(restarted.dump?.pages).toEqual([5]);
+    expect(pagesOf(restarted, restarted.lru)).toEqual([5]);
+  });
+
+  it("writes a file without a line for a pool without a page, and reads nothing back", () => {
+    // WHEN
+    const frames = run(startPool(), restart);
+
+    // THEN
+    expect(stepsOf(frames)).toEqual([...DUMPED, "startup", "read-file"]);
+    expect(last(frames).dump).toEqual({ pages: [], isIncomplete: false });
+    expect(last(frames).lru).toEqual([]);
+    expect(frames.at(-1)?.result).toBe("読み戻すページは無かった");
+  });
+
+  it("has the file under its other name until it is written whole", () => {
+    // WHEN
+    const frames = run(after(startPool(), reads(1)), restart);
+
+    // THEN
+    const written = frames.find(({ path }) => path.some(({ step }) => step === "write-incomplete"));
+    expect(written?.pool.dump).toEqual({ pages: [1], isIncomplete: true });
+  });
+
+  it("writes the dirty pages before the pool goes, and keeps the files and the clock", () => {
+    // GIVEN
+    const pool = after(startPool(), [...modifies(1, 2), wait]);
+
+    // WHEN
+    const restarted = last(run(pool, restart));
+
+    // THEN
+    expect(restarted.disk).toEqual({ 1: blockOf(pool, pool.table[1]).newestLsn, 2: pool.lsn });
+    expect(restarted.redoSynced).toBe(pool.lsn);
+    expect(restarted.lsn).toBe(pool.lsn);
+    expect(restarted.clock).toBe(pool.clock);
+    expect(restarted.flush).toEqual([]);
+  });
+
+  it("starts with blocks that were not accessed, and without an eviction counted", () => {
+    // GIVEN
+    const pool = after(full, reads(ABSENT));
+
+    // WHEN
+    const restarted = last(run(pool, restart));
+
+    // THEN
+    expect(pool.evictions).toBe(1);
+    expect(restarted.evictions).toBe(0);
+    expect(restarted.blocks.filter(({ accessedAt }) => accessedAt !== undefined)).toEqual([]);
+    expect(restarted.blocks.filter(({ page }) => page !== undefined)).toHaveLength(3);
+  });
+});
+
 const operations = fc.array(
   fc.oneof(
     {
@@ -319,6 +412,7 @@ const operations = fc.array(
     },
     { weight: 1, arbitrary: fc.constant({ kind: "clean" as const }) },
     { weight: 1, arbitrary: fc.constant({ kind: "wait" as const }) },
+    { weight: 1, arbitrary: fc.constant({ kind: "restart" as const }) },
   ),
   { maxLength: 60 },
 );
@@ -342,6 +436,7 @@ function problemsOf(pool: Pool): string[] {
   if (Object.values(pool.disk).some((lsn) => lsn > pool.redoSynced)) problems.push("a page is ahead of the redo log");
   if (pool.lru.length >= OLD_MIN_LENGTH && midpointOf(pool) < NEW_MIN) problems.push("the New Sublist is too short");
   if (pool.lru.some((id, at) => isOld(pool, id) !== at >= midpointOf(pool))) problems.push("the midpoint is off");
+  if (pool.dump?.isIncomplete === true) problems.push("the dump file is left under its other name");
   return problems;
 }
 

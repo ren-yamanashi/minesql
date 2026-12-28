@@ -20,6 +20,12 @@ export type Block = {
 
 export type Copy = { page: number; lsn: number };
 
+/** The file of the page IDs written at shutdown, which has another name until it is written whole. */
+export type Dump = { pages: readonly number[]; isIncomplete: boolean };
+export const DUMP_FILE = "ib_buffer_pool";
+/** The ID of the only tablespace, which a line of the dump file has before the page number. */
+export const SPACE = 1;
+
 /** A small buffer pool with the files it reads and writes. Lists have their heads first. */
 export type Pool = {
   blocks: readonly Block[];
@@ -34,6 +40,7 @@ export type Pool = {
   disk: Readonly<Record<number, number>>;
   /** The copy that the doublewrite file got last. */
   copy?: Copy;
+  dump?: Dump;
   lsn: number;
   /** The LSN up to which the redo log is on disk. */
   redoSynced: number;

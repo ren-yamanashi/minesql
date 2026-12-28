@@ -2,7 +2,7 @@ import type { RuleRef } from "../../operate/model-text";
 import type { Visit } from "../../operate/simulate/trace";
 import type { Pool } from "../pool";
 
-export type Part = "table" | "free" | "lru" | "flush" | "redo" | "doublewrite";
+export type Part = "table" | "free" | "lru" | "flush" | "redo" | "doublewrite" | "dump";
 
 /** What the picture points at. */
 export type Focus = {

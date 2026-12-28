@@ -26,6 +26,9 @@ export const AHEAD_UNIT = 4;
 /** The misses in a unit up to which the linear read-ahead still reads (8 in MySQL by default). */
 export const AHEAD_MISSES = 1;
 
+/** The part of the LRU list, from its head, whose page IDs the shutdown writes to the dump file. */
+export const DUMP_PERCENT = 25;
+
 export const FIRST_LSN = 100;
 /** How far one change of a page moves the LSN. */
 export const LSN_STEP = 10;
