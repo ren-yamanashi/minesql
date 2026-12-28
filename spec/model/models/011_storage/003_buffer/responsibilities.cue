@@ -10,10 +10,12 @@ responsibilities: {
 			{when: "バッファプールにある", then: "そのブロックを返す"},
 			{when: "バッファプールにない", then: "ディスクから読み込む"},
 			{when: "ページを読み込んだ", then: "チェックサムを照合する"},
-			{when: "チェックサムが合わない", then: "破損として要求元にエラーを返す"},
+			{when: "チェックサムが合わない", then: "読み込みをやり直す"},
+			{when: "100 回やり直しても合わない", then: "サーバーを止める"},
 		]
-		recipient: "要求元"
-		latches:   [{part: "text", on: "ブロック"}]
+		recipient:  "要求元"
+		latches:    [{part: "text", on: "ブロック"}]
+		quantities: [{part: "cases.5", subject: "読み込みをやり直す回数", value: 100, unit: "回"}]
 		links: [
 			{to: "flows.request-page"},
 			{to: "elements.btree"},
@@ -21,7 +23,7 @@ responsibilities: {
 			{to: "elements.buffer.block"},
 			{to: "elements.buffer.block", part: "attributes.ラッチ"},
 		]
-		source: {section: "担うこと", lines: [11, 12, 13]}
+		source: {section: "担うこと", lines: [11, 12, 13, 14]}
 	}
 	"evict": {
 		of:   "buffer"
@@ -34,7 +36,7 @@ responsibilities: {
 			{to: "rules.evict-from-tail"},
 			{to: "rules.evictable"},
 		]
-		source: {section: "担うこと", lines: [14]}
+		source: {section: "担うこと", lines: [15]}
 	}
 	"flush": {
 		of:    "buffer"
@@ -50,7 +52,7 @@ responsibilities: {
 			{to: "rules.checkpoint-advance"},
 			{to: "elements.redo"},
 		]
-		source: {section: "担うこと", lines: [15, 16]}
+		source: {section: "担うこと", lines: [16, 17]}
 	}
 	"doublewrite": {
 		of:   "buffer"
@@ -64,7 +66,7 @@ responsibilities: {
 			{to: "flows.single-page-flush"},
 			{to: "elements.tablespace"},
 		]
-		source: {section: "担うこと", lines: [17]}
+		source: {section: "担うこと", lines: [18]}
 	}
 	"read-ahead": {
 		of:   "buffer"
@@ -76,7 +78,7 @@ responsibilities: {
 			{to: "rules.read-ahead-unit"},
 			{to: "rules.read-ahead-range"},
 		]
-		source: {section: "担うこと", lines: [18]}
+		source: {section: "担うこと", lines: [19]}
 	}
 	"allocate": {
 		of:   "buffer"
@@ -88,7 +90,7 @@ responsibilities: {
 			{to: "rules.one-page-per-block"},
 			{to: "rules.size-from-config"},
 		]
-		source: {section: "担うこと", lines: [19]}
+		source: {section: "担うこと", lines: [20]}
 	}
 	"dump-restore": {
 		of:    "buffer"
@@ -102,19 +104,19 @@ responsibilities: {
 			{to: "elements.buffer.lruList"},
 			{to: "terms.page-id"},
 		]
-		source: {section: "担うこと", lines: [20, 21]}
+		source: {section: "担うこと", lines: [21, 22]}
 	}
 	"page-count": {
 		of:        "buffer"
 		does:      true
 		name:      "バッファプール上のページ数の提供"
-		text:      "インデックスごとにバッファプールにあるページの数を数え、オプティマイザの要求で返す"
+		text:      "インデックスごとにバッファプールにあるリーフページの数を数え、オプティマイザの要求で返す"
 		recipient: "オプティマイザ"
 		links: [
 			{to: "elements.buffer.pageCount"},
 			{to: "elements.optimizer"},
 		]
-		source: {section: "担うこと", lines: [22]}
+		source: {section: "担うこと", lines: [23]}
 	}
 	"no-instances": {
 		of:         "buffer"
@@ -122,7 +124,7 @@ responsibilities: {
 		name:       "複数のバッファプールインスタンスへの分割"
 		text:       "持たない"
 		quantities: [{subject: "バッファプールインスタンスの数", value: 1}]
-		source:     {section: "担わないこと", lines: [26]}
+		source:     {section: "担わないこと", lines: [27]}
 	}
 	"no-resize": {
 		of:     "buffer"
@@ -130,21 +132,21 @@ responsibilities: {
 		name:   "動かしながらの大きさの変更"
 		text:   "持たない"
 		links:  [{to: "rules.size-from-config"}]
-		source: {section: "担わないこと", lines: [27]}
+		source: {section: "担わないこと", lines: [28]}
 	}
 	"no-adaptive-hash-change-buffer-random-read-ahead": {
 		of:     "buffer"
 		does:   false
 		name:   "適応型ハッシュインデックス、変更バッファ、ランダム先読み"
 		text:   "持たない"
-		source: {section: "担わないこと", lines: [28]}
+		source: {section: "担わないこと", lines: [29]}
 	}
 	"no-compressed-page": {
 		of:     "buffer"
 		does:   false
 		name:   "圧縮ページ"
 		text:   "持たない"
-		source: {section: "担わないこと", lines: [29]}
+		source: {section: "担わないこと", lines: [30]}
 	}
 	"no-neighbor-flush": {
 		of:     "buffer"
@@ -153,7 +155,7 @@ responsibilities: {
 		text:   "持たない"
 		notes:  ["InnoDB の既定で無効"]
 		links:  [{to: "rationales.fixed-configuration", part: "notes.1", from: "notes.1"}]
-		source: {section: "担わないこと", lines: [30]}
+		source: {section: "担わないこと", lines: [31]}
 	}
 }
 
@@ -168,17 +170,18 @@ terms: {
 		of:         "buffer.block"
 		name:       "ダーティーページ"
 		definition: "変更されたページ"
-		source:     {section: "担うこと", lines: [15]}
+		source:     {section: "担うこと", lines: [16]}
 	}
 	"midpoint": {
 		of:         "buffer.lruList"
 		name:       "midpoint"
-		definition: "Old Sublist の先頭"
+		definition: "New Sublist と Old Sublist の境目"
 		links: [
 			{to: "elements.buffer.lruList", part: "attributes.境目"},
+			{to: "elements.buffer.lruList.newSublist"},
 			{to: "elements.buffer.lruList.oldSublist"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [116]}
+		source: {section: "構成要素", lines: [45]}
 	}
 	"age": {
 		of:         "buffer.flushList"
@@ -187,8 +190,8 @@ terms: {
 		reasons:    [{kind: "use", text: "redo ログの量"}]
 		links:      [{to: "elements.buffer.block", part: "attributes.最初の変更の LSN"}]
 		source: [
-			{section: "ページクリーナー", lines: [173]},
-			{section: "目標のページ数の計算", lines: [207]},
+			{section: "ページクリーナー", lines: [175]},
+			{section: "目標のページ数の計算", lines: [209]},
 		]
 	}
 }
@@ -203,7 +206,7 @@ rationales: {
 			{to: "terms.midpoint"},
 			{to: "elements.buffer.lruList.newSublist"},
 		]
-		source: {section: "midpoint 挿入と昇格までの猶予", lines: [410]}
+		source: {section: "midpoint 挿入と昇格までの猶予", lines: [414]}
 	}
 	"promote-delay": {
 		of:         "buffer.lruList"
@@ -214,7 +217,7 @@ rationales: {
 			{to: "rules.promote-old"},
 			{to: "elements.buffer.lruList.oldSublist"},
 		]
-		source: {section: "midpoint 挿入と昇格までの猶予", lines: [411]}
+		source: {section: "midpoint 挿入と昇格までの猶予", lines: [415]}
 	}
 	"flush-list-order": {
 		of:         "buffer.flushList"
@@ -229,14 +232,14 @@ rationales: {
 			{to: "rules.checkpoint-advance"},
 			{to: "elements.buffer.pageCleaner"},
 		]
-		source: {section: "フラッシュリストとチェックポイント", lines: [415, 416, 417, 418]}
+		source: {section: "フラッシュリストとチェックポイント", lines: [419, 420, 421, 422]}
 	}
 	"redo-before-page": {
 		of:      "buffer.pageCleaner"
 		claim:   "ページを書く前に redo ログを書く"
 		because: ["ディスク上のページが redo ログより先に進まないようにするため"]
 		links:   [{to: "rules.wal-before-page"}]
-		source:  {section: "フラッシュリストとチェックポイント", lines: [419]}
+		source:  {section: "フラッシュリストとチェックポイント", lines: [423]}
 	}
 	"two-inputs": {
 		of:      "buffer.pageCleaner"
@@ -248,14 +251,14 @@ rationales: {
 			{to: "rules.dirty-ratio"},
 			{to: "rules.redo-ratio"},
 		]
-		source: {section: "書き出し量の調整", lines: [423, 424]}
+		source: {section: "書き出し量の調整", lines: [427, 428]}
 	}
 	"smoothing": {
 		of:      "buffer.pageCleaner"
 		claim:   "平均の速度とならす"
 		because: ["書き出しの量が周ごとに大きく変わり、I/O が一時に集中するのを防ぐため"]
 		links:   [{to: "rules.flush-target"}]
-		source:  {section: "書き出し量の調整", lines: [425]}
+		source:  {section: "書き出し量の調整", lines: [429]}
 	}
 	"copy-first": {
 		of:    "buffer.doublewrite"
@@ -268,7 +271,7 @@ rationales: {
 			{to: "responsibilities.doublewrite"},
 			{to: "rules.recover-from-copy"},
 		]
-		source: {section: "二重書き込み", lines: [429, 430]}
+		source: {section: "二重書き込み", lines: [433, 434]}
 	}
 	"fixed-configuration": {
 		of:    "buffer"
@@ -288,6 +291,6 @@ rationales: {
 			{to: "rules.io-config"},
 			{to: "rules.dump-config"},
 		]
-		source: {section: "MineSQL の設計の要点", lines: [434, 435]}
+		source: {section: "MineSQL の設計の要点", lines: [438, 439]}
 	}
 }

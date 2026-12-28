@@ -1,8 +1,8 @@
 import type { RuleRef } from "../../operate/model-text";
 import { visits } from "../../operate/simulate/trace";
-import { blockOf, evict, insertRead, isEvictable, type Pool, setBlock, takeFree } from "../pool";
+import { blockOf, evict, insertRead, isEvictable, type Pool, readMovesMidpoint, setBlock, takeFree } from "../pool";
 import { AHEAD_MISSES, AHEAD_UNIT, OLD_MIN_LENGTH, PAGES, SCAN } from "../scale";
-import type { Trace } from "./trace";
+import { MIDPOINT_MOVED, type Trace } from "./trace";
 import { flushSinglePage } from "./write";
 
 const FLOW = "read-ahead";
@@ -144,12 +144,13 @@ function readUnit(trace: Trace, unit: Unit, wanted: number): void {
   for (const page of missing) {
     const { id, from } = takeBlock(trace);
     const isShort = trace.pool.lru.length < OLD_MIN_LENGTH;
+    const moved = readMovesMidpoint(trace.pool) ? MIDPOINT_MOVED : "";
     trace.pool = setBlock(insertRead(trace.pool, page), id, { io: "read" });
     read.push(id);
     trace.show({
       path: steps("read-unit"),
       text: `ページ ${page} をバックグラウンドで読み込む`,
-      note: `${from}。${isShort ? "LRU リストの先頭" : "Old Sublist の先頭"}に入れ、ページテーブルに登録する。要求されたページではないので、Pin は増やさず、最初にアクセスした時刻も記録しない`,
+      note: `${from}。${isShort ? "LRU リストの先頭" : "Old Sublist の先頭のブロックの直後"}に入れ、ページテーブルに登録する。${moved}要求されたページではないので、Pin は増やさず、最初にアクセスした時刻も記録しない`,
       rules: [
         isShort
           ? { rule: "no-midpoint-while-short" }

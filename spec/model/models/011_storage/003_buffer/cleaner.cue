@@ -8,7 +8,7 @@ rules: {
 		actor:      "ページクリーナー"
 		quantities: [{part: "statement", subject: "1 周の間隔", value: 1, unit: "秒"}]
 		links:      [{to: "flows.cleaner-round", part: "steps.wait"}]
-		source:     {section: "ページクリーナー", lines: [165]}
+		source:     {section: "ページクリーナー", lines: [167]}
 	}
 	"cleaner-wake": {
 		of:    "buffer.pageCleaner"
@@ -20,12 +20,13 @@ rules: {
 			{to: "flows.cleaner-round", part: "steps.wait", as: "refines"},
 			{to: "rules.wake-cleaner"},
 		]
-		source: {section: "ページクリーナー", lines: [166]}
+		source: {section: "ページクリーナー", lines: [168]}
 	}
 	"round-order": {
 		of:        "buffer.pageCleaner"
 		shape:     "invariant"
-		statement: "1 周では、まず LRU リストの末尾から一定の深さまでブロックを見て、続けてフラッシュリストの末尾 (最古) から目標のページ数を書き出す"
+		on:        "サーバーに処理がある周"
+		statement: "まず LRU リストの末尾から一定の深さまでブロックを見て、続けてフラッシュリストの末尾 (最古) から目標のページ数を書き出す"
 		sequence:  ["LRU リストの末尾から一定の深さまでブロックを見る", "フラッシュリストの末尾 (最古) から目標のページ数を書き出す"]
 		links: [
 			{to: "flows.cleaner-round"},
@@ -34,7 +35,7 @@ rules: {
 			{to: "elements.buffer.lruList"},
 			{to: "elements.buffer.flushList"},
 		]
-		source: {section: "ページクリーナー", lines: [167, 171]}
+		source: {section: "ページクリーナー", lines: [169, 173]}
 	}
 	"lru-scan-action": {
 		of:     "buffer.pageCleaner"
@@ -55,7 +56,7 @@ rules: {
 			{to: "elements.buffer.freeList", from: "rows.クリーンなブロック"},
 			{to: "rules.free-removes-from-table", from: "rows.クリーンなブロック"},
 		]
-		source: {section: "ページクリーナー", lines: [167, 168]}
+		source: {section: "ページクリーナー", lines: [169, 170]}
 	}
 	"lru-scan-depth": {
 		of:         "buffer.pageCleaner"
@@ -67,7 +68,7 @@ rules: {
 			{to: "flows.cleaner-round", part: "steps.scan-lru", as: "refines"},
 			{to: "elements.buffer.lruList"},
 		]
-		source: {section: "ページクリーナー", lines: [169]}
+		source: {section: "ページクリーナー", lines: [171]}
 	}
 	"lru-scan-stop": {
 		of:         "buffer.pageCleaner"
@@ -89,7 +90,7 @@ rules: {
 			{to: "elements.buffer.freeList"},
 			{to: "elements.buffer.lruList"},
 		]
-		source: {section: "ページクリーナー", lines: [167, 170]}
+		source: {section: "ページクリーナー", lines: [169, 172]}
 	}
 	"target-inputs": {
 		of:        "buffer.pageCleaner"
@@ -104,7 +105,7 @@ rules: {
 			{to: "rules.redo-ratio"},
 			{to: "terms.age"},
 		]
-		source: {section: "ページクリーナー", lines: [172]}
+		source: {section: "ページクリーナー", lines: [174]}
 	}
 	"sync-flush": {
 		of:    "buffer.pageCleaner"
@@ -118,7 +119,7 @@ rules: {
 			{to: "rules.sync-flush-target"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナー", lines: [179]}
+		source: {section: "ページクリーナー", lines: [181]}
 	}
 	"idle-flush": {
 		of:         "buffer.pageCleaner"
@@ -133,8 +134,8 @@ rules: {
 			{to: "rules.cleaner-config", part: "rows.遊んでいるときの書き出しの割合"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [180]},
-			{section: "目標のページ数の計算", lines: [224]},
+			{section: "ページクリーナー", lines: [182]},
+			{section: "目標のページ数の計算", lines: [226]},
 		]
 	}
 	"wal-before-page": {
@@ -149,7 +150,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.最新の変更の LSN"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナー", lines: [181]}
+		source: {section: "ページクリーナー", lines: [183]}
 	}
 	"all-through-doublewrite": {
 		of:        "buffer.pageCleaner"
@@ -160,14 +161,14 @@ rules: {
 			{to: "elements.buffer.doublewrite"},
 			{to: "flows.write-page", part: "steps.write-copy"},
 		]
-		source: {section: "ページクリーナー", lines: [182]}
+		source: {section: "ページクリーナー", lines: [184]}
 	}
 	"cleaner-threads": {
 		of:         "buffer.pageCleaner"
 		shape:      "invariant"
 		statement:  "ページクリーナーのスレッドは 1 つ"
 		quantities: [{part: "statement", subject: "ページクリーナーのスレッドの数", value: 1}]
-		source:     {section: "ページクリーナー", lines: [184]}
+		source:     {section: "ページクリーナー", lines: [186]}
 	}
 	"cleaner-config": {
 		of:     "buffer.pageCleaner"
@@ -196,8 +197,8 @@ rules: {
 			{part: "rows.遊んでいるときの書き出しの割合", subject: "遊んでいるときの書き出しの割合の既定", value: 100, unit: "%"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [185, 186, 187, 188, 189]},
-			{section: "目標のページ数の計算", lines: [202, 203]},
+			{section: "ページクリーナー", lines: [187, 188, 189, 190, 191]},
+			{section: "目標のページ数の計算", lines: [204, 205]},
 		]
 	}
 	"no-page-count-target": {
@@ -209,7 +210,7 @@ rules: {
 			{to: "rules.flush-target"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナー", lines: [190]}
+		source: {section: "ページクリーナー", lines: [192]}
 	}
 	"flush-latch": {
 		of:        "buffer.block"
@@ -224,7 +225,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
 			{to: "flows.write-page", as: "precedes"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [366, 367]}
+		source: {section: "ページクリーナーの 1 周", lines: [370, 371]}
 	}
 	"flush-latch-wait": {
 		of:     "buffer.block"
@@ -246,7 +247,7 @@ rules: {
 			{to: "flows.single-page-flush", from: "rows.LRU の末尾からの書き出しと単一ページフラッシュ"},
 			{to: "elements.buffer.block", part: "attributes.Pin"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [368, 369, 370]}
+		source: {section: "ページクリーナーの 1 周", lines: [372, 373, 374]}
 	}
 	"checkpoint-advance": {
 		of:    "buffer.flushList"
@@ -259,7 +260,7 @@ rules: {
 			{to: "rules.checkpoint-from-tail"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [375]}
+		source: {section: "ページクリーナーの 1 周", lines: [379]}
 	}
 }
 
@@ -307,7 +308,7 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [359, 360, 361, 362, 363]}
+		source: {section: "ページクリーナーの 1 周", lines: [363, 364, 365, 366, 367]}
 	}
 	"write-page": {
 		of:   "buffer.pageCleaner"
@@ -353,6 +354,6 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [371, 372, 373, 374]}
+		source: {section: "ページクリーナーの 1 周", lines: [375, 376, 377, 378]}
 	}
 }

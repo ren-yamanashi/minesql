@@ -90,6 +90,10 @@ export const midpointOf = (pool: Pool): number => pool.lru.length - oldLengthOf(
 
 export const isOld = (pool: Pool, id: number): boolean => pool.lru.indexOf(id) >= midpointOf(pool);
 
+/** Whether the next block read into moves the midpoint, which makes that block the head of the Old Sublist. */
+export const readMovesMidpoint = (pool: Pool): boolean =>
+  pool.lru.length >= OLD_MIN_LENGTH && oldLengthOf(pool.lru.length + 1) === oldLengthOf(pool.lru.length);
+
 export const isDirty = (block: Block): boolean => block.oldestLsn !== undefined;
 
 /** Whether the block can give its place to another page as it is. */
@@ -111,8 +115,8 @@ export function insertRead(pool: Pool, page: number): Pool {
   if (id === undefined) throw new Error("no ready block");
   const added = { ...pool, ready: undefined, table: { ...pool.table, [page]: id } };
   if (pool.lru.length < OLD_MIN_LENGTH) return moveToHead(setBlock(added, id, { page, io: "none" }), id);
-  // The block is the head of the Old Sublist of the list it makes longer
-  const at = pool.lru.length + 1 - oldLengthOf(pool.lru.length + 1);
+  // Right after the block at the head of the Old Sublist, which keeps its place as MySQL keeps it
+  const at = midpointOf(pool) + 1;
   return setBlock({ ...added, lru: [...pool.lru.slice(0, at), id, ...pool.lru.slice(at)] }, id, { page, io: "none" });
 }
 

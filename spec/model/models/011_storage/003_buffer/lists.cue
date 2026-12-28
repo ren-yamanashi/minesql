@@ -8,11 +8,10 @@ rules: {
 		keys:   ["場面"]
 		values: ["フリーリスト"]
 		rows: [
-			{key: ["起動直後"], value: ["全ブロックがある"]},
-			{key: ["バッファプールが埋まった後"], value: ["空のままになる"]},
+			{key: ["バッファプールを作った時点"], value: ["全ブロックがある"]},
 		]
 		links:  [{to: "rules.block-state", part: "rows.空"}]
-		source: {section: "フリーリストと LRU リスト", lines: [115]}
+		source: {section: "フリーリストと LRU リスト", lines: [117]}
 	}
 	"lru-insert-position": {
 		of:     "buffer.lruList"
@@ -21,7 +20,7 @@ rules: {
 		keys:   ["ページ"]
 		values: ["配置する位置"]
 		rows: [
-			{key: ["ディスクから読み込むページ"], value: ["Old Sublist の先頭 (midpoint)"], notes: ["読み込む前に配置する"]},
+			{key: ["ディスクから読み込むページ"], value: ["Old Sublist の先頭のブロックの直後"], notes: ["読み込む前に配置する"]},
 			{key: ["ファイルにまだない、新しく作るページ"], value: ["LRU リストの先頭"]},
 		]
 		actor: "ストレージエンジン"
@@ -30,7 +29,7 @@ rules: {
 			{to: "terms.midpoint"},
 			{to: "elements.buffer.lruList.oldSublist"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [116, 117]}
+		source: {section: "フリーリストと LRU リスト", lines: [118, 119]}
 	}
 	"old-length-target": {
 		of:         "buffer.lruList.oldSublist"
@@ -44,7 +43,7 @@ rules: {
 			{part: "terms.1", subject: "1024 分率の割合", value: "37 × 1024 / 100", rounding: "floor"},
 			{part: "terms.1", subject: "1024 分率の割合", value: 378},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [118, 119, 120]}
+		source: {section: "フリーリストと LRU リスト", lines: [120, 121, 122]}
 	}
 	"move-midpoint": {
 		of:         "buffer.lruList"
@@ -57,7 +56,7 @@ rules: {
 			{to: "rules.old-length-target"},
 			{to: "elements.buffer.lruList", part: "attributes.境目"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [118]}
+		source: {section: "フリーリストと LRU リスト", lines: [120]}
 	}
 	"new-sublist-least": {
 		of:        "buffer.lruList.newSublist"
@@ -66,7 +65,7 @@ rules: {
 		statement: "New Sublist には少なくとも 5 ブロックを残す"
 		bounds:    {min: 5, unit: "ブロック"}
 		links:     [{to: "rules.move-midpoint", as: "refines"}]
-		source:    {section: "フリーリストと LRU リスト", lines: [121]}
+		source:    {section: "フリーリストと LRU リスト", lines: [123]}
 	}
 	"no-midpoint-while-short": {
 		of:         "buffer.lruList"
@@ -78,7 +77,7 @@ rules: {
 			{to: "rules.lru-insert-position", as: "refines"},
 			{to: "elements.buffer.lruList", part: "attributes.境目"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [122]}
+		source: {section: "フリーリストと LRU リスト", lines: [124]}
 	}
 	"promote-old": {
 		of:        "buffer.lruList.oldSublist"
@@ -110,7 +109,7 @@ rules: {
 			{to: "elements.buffer.lruList", part: "attributes.追い出した回数"},
 			{to: "elements.buffer.lruList.newSublist"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [123, 124, 125, 126]}
+		source: {section: "フリーリストと LRU リスト", lines: [125, 126, 127, 128]}
 	}
 	"evictions-since-move": {
 		of:         "buffer.lruList"
@@ -119,7 +118,7 @@ rules: {
 		meaning:    "ブロックを前に先頭へ動かしてからの追い出しの数"
 		expression: "今の追い出しの回数 − そのブロックを先頭へ動かしたときの追い出しの回数"
 		links:      [{to: "elements.buffer.lruList", part: "attributes.追い出した回数"}]
-		source:     {section: "フリーリストと LRU リスト", lines: [127, 128]}
+		source:     {section: "フリーリストと LRU リスト", lines: [129, 130]}
 	}
 	"move-new": {
 		of:         "buffer.lruList.newSublist"
@@ -144,20 +143,18 @@ rules: {
 		links: [
 			{to: "rules.evictions-since-move"},
 			{to: "rules.old-length-target", part: "terms.1"},
+			{to: "rules.block-count"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [127, 129, 130, 131, 132, 133, 134, 135]}
+		source: {section: "フリーリストと LRU リスト", lines: [129, 131, 132, 133, 134, 135, 136, 137]}
 	}
 	"large-scan": {
 		of:        "buffer.lruList"
 		shape:     "invariant"
 		on:        "大きな走査の一部として読むページ"
-		statement: "New Sublist へ昇格させず、先読みもしない"
+		statement: "New Sublist へ昇格させない"
 		actor:     "ストレージエンジン"
-		links: [
-			{to: "rules.promote-old"},
-			{to: "responsibilities.read-ahead"},
-		]
-		source: {section: "フリーリストと LRU リスト", lines: [136]}
+		links:     [{to: "rules.promote-old"}]
+		source:    {section: "フリーリストと LRU リスト", lines: [138]}
 	}
 	"evict-from-tail": {
 		of:        "buffer.lruList"
@@ -165,7 +162,7 @@ rules: {
 		statement: "追い出すブロックを LRU リストの末尾から選ぶ"
 		actor:     "ストレージエンジン"
 		links:     [{to: "responsibilities.evict", as: "refines"}]
-		source:    {section: "フリーリストと LRU リスト", lines: [137]}
+		source:    {section: "フリーリストと LRU リスト", lines: [139]}
 	}
 	"lru-config": {
 		of:        "buffer.lruList"
@@ -176,7 +173,7 @@ rules: {
 			{to: "rules.promote-old", as: "refines"},
 			{to: "rules.lru-scan-depth", as: "refines"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [140]}
+		source: {section: "フリーリストと LRU リスト", lines: [142]}
 	}
 	"first-modification-lsn": {
 		of:        "buffer.block"
@@ -186,7 +183,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.最初の変更の LSN"},
 			{to: "elements.miniTransaction"},
 		]
-		source: {section: "フラッシュリスト", lines: [145]}
+		source: {section: "フラッシュリスト", lines: [147]}
 	}
 	"flush-list-head": {
 		of:     "buffer.flushList"
@@ -194,7 +191,7 @@ rules: {
 		on:     "mini-transaction がページを最初にダーティーにした"
 		then:   "そのブロックをフラッシュリストの先頭に入れる"
 		links:  [{to: "rules.first-modification", part: "then.2", as: "refines"}]
-		source: {section: "フラッシュリスト", lines: [145, 146]}
+		source: {section: "フラッシュリスト", lines: [147, 148]}
 	}
 	"flush-order-window": {
 		of:        "buffer.flushList"
@@ -204,7 +201,7 @@ rules: {
 		reasons:   [{kind: "because", text: "複数の mini-transaction が並行してブロックを入れる"}]
 		refs:      [{kind: "module", target: "011_storage/005_redo"}]
 		links:     [{to: "elements.miniTransaction"}]
-		source:    {section: "フラッシュリスト", lines: [147]}
+		source:    {section: "フラッシュリスト", lines: [149]}
 	}
 	"tail-near-oldest": {
 		of:        "buffer.flushList"
@@ -215,7 +212,7 @@ rules: {
 			{to: "rules.flush-order-window", as: "refines"},
 			{to: "elements.buffer.block", part: "attributes.最初の変更の LSN"},
 		]
-		source: {section: "フラッシュリスト", lines: [148]}
+		source: {section: "フラッシュリスト", lines: [150]}
 	}
 	"clean-after-write": {
 		of:     "buffer.flushList"
@@ -224,7 +221,7 @@ rules: {
 		then:   ["ブロックをクリーン化する", "フラッシュリストから除外する"]
 		actor:  "ストレージエンジン"
 		links:  [{to: "flows.write-page", part: "steps.clean"}]
-		source: {section: "フラッシュリスト", lines: [149]}
+		source: {section: "フラッシュリスト", lines: [151]}
 	}
 	"checkpoint-from-tail": {
 		of:        "buffer.flushList"
@@ -238,7 +235,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.最初の変更の LSN"},
 			{to: "rules.flush-order-window"},
 		]
-		source: {section: "フラッシュリスト", lines: [150, 151]}
+		source: {section: "フラッシュリスト", lines: [152, 153]}
 	}
 	"page-table-entries": {
 		of:     "buffer.pageTable"
@@ -256,20 +253,21 @@ rules: {
 			{to: "terms.page-id"},
 			{to: "elements.buffer.block"},
 		]
-		source: {section: "ページテーブル", lines: [156]}
+		source: {section: "ページテーブル", lines: [158]}
 	}
 	"page-table-size": {
 		of:         "buffer.pageTable"
 		shape:      "formula"
 		name:       "ページテーブルの大きさ"
 		expression: "ブロック数 × 2"
-		source:     {section: "ページテーブル", lines: [157]}
+		links:      [{to: "rules.block-count"}]
+		source:     {section: "ページテーブル", lines: [159]}
 	}
 	"page-table-locks": {
 		of:         "buffer.pageTable"
 		shape:      "invariant"
 		statement:  "複数の rw ロックで区切って守り、rw ロックの数は 16 で固定"
 		quantities: [{part: "statement", subject: "rw ロックの数", value: 16}]
-		source:     {section: "ページテーブル", lines: [157, 158, 160]}
+		source:     {section: "ページテーブル", lines: [159, 160, 162]}
 	}
 }

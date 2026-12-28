@@ -1,8 +1,18 @@
 import { visits } from "../../operate/simulate/trace";
-import { blockOf, evict, insertRead, isEvictable, isOld, moveToHead, setBlock, takeFree } from "../pool";
+import {
+  blockOf,
+  evict,
+  insertRead,
+  isEvictable,
+  isOld,
+  moveToHead,
+  readMovesMidpoint,
+  setBlock,
+  takeFree,
+} from "../pool";
 import { MOVE_AFTER, OLD_MIN_LENGTH, OLD_SECONDS, SCAN } from "../scale";
 import { readAhead } from "./read-ahead";
-import type { Trace } from "./trace";
+import { MIDPOINT_MOVED, type Trace } from "./trace";
 import { flushSinglePage } from "./write";
 
 const FLOW = "request-page";
@@ -67,12 +77,13 @@ function takeBlock(trace: Trace): number {
 function read(trace: Trace, page: number): number {
   const id = takeBlock(trace);
   const isShort = trace.pool.lru.length < OLD_MIN_LENGTH;
+  const moved = readMovesMidpoint(trace.pool) ? MIDPOINT_MOVED : "";
   trace.pool = setBlock(insertRead(trace.pool, page), id, { io: "read" });
   trace.show({
     path: steps("insert-midpoint"),
     note: isShort
       ? `LRU リストが ${OLD_MIN_LENGTH} 個に達するまでは境目が無いので、先頭に足す。読み終えるまで、I/O の状態は「読み込み中」`
-      : "Old Sublist の先頭に入れる。全件走査で 1 度だけ読むページが、New Sublist のページを追い出さないようにするため。読み終えるまで、I/O の状態は「読み込み中」",
+      : `Old Sublist の先頭のブロックの直後に入れる。${moved}全件走査で 1 度だけ読むページが、New Sublist のページを追い出さないようにするため。読み終えるまで、I/O の状態は「読み込み中」`,
     rules: [
       isShort
         ? { rule: "no-midpoint-while-short" }

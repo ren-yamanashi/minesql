@@ -6,7 +6,7 @@ import { blockOf, isDirty, isOld, midpointOf, type Pool, startPool } from "../po
 import { ruleTitle } from "../rule-title";
 import { AHEAD_UNIT, BLOCKS, FIRST_LSN, LSN_STEP, MOVE_AFTER, NEW_MIN, OLD_MIN_LENGTH, PAGES, TARGET } from "../scale";
 import { after, type Operation, run } from "./run";
-import type { Frame } from "./trace";
+import { type Frame, MIDPOINT_MOVED } from "./trace";
 
 const reads = (...pages: number[]): Operation[] => pages.map((page) => ({ kind: "read", page }));
 const modifies = (...pages: number[]): Operation[] => pages.map((page) => ({ kind: "modify", page }));
@@ -17,13 +17,24 @@ const stepsOf = (frames: readonly Frame[]): string[] =>
   frames.flatMap(({ path }) => path.map(({ step, answer }) => (answer === undefined ? step : `${step}:${answer}`)));
 const last = (frames: readonly Frame[]): Pool => frames.at(-1)?.pool as Pool;
 
+/** The notes of the blocks read into past the midpoint that say the midpoint moved when it did not, or do not say so when it did. */
+function wrongMidpointNotesIn(pool: Pool, frames: readonly Frame[]): string[] {
+  return frames.flatMap(({ pool: read, note = "" }, at) => {
+    const before = at === 0 ? pool : frames[at - 1].pool;
+    const pages = Object.keys(read.table).filter((page) => before.table[Number(page)] === undefined);
+    if (pages.length !== 1 || !note.includes("Old Sublist の先頭のブロックの直後")) return [];
+    const isHead = read.lru[midpointOf(read)] === read.table[Number(pages[0])];
+    return note.includes(MIDPOINT_MOVED) === isHead ? [] : [note];
+  });
+}
+
 const wait: Operation = { kind: "wait" };
 
 /** An order to read pages in without a read-ahead: the last page of a unit comes before the others of the unit. */
 const APART = [4, 1, 2, 3, 8, 5, 6, 7, 12, 9, 10, 11, 16, 13];
-/** A full pool without an eviction yet. The pages read seventh and later went to the midpoint, as the test below checks. */
+/** A full pool without an eviction yet. The pages read seventh and later went right after the head of the Old Sublist, as the test below checks. */
 const full = after(startPool(), reads(...APART));
-const FULL = { new: [5, 8, 3, 2, 1, 6, 12, 10, 11], old: [13, 16, 9, 7, 4] };
+const FULL = { new: [5, 8, 3, 2, 1, 6, 7, 9, 11], old: [16, 13, 10, 12, 4] };
 /** The pages that the full pool does not have, neither of which is at an end of its unit. */
 const [ABSENT, OTHER_ABSENT] = [14, 15];
 
@@ -54,16 +65,34 @@ describe("run", () => {
     expect(last(frames).table[3]).toBe(last(frames).lru[0]);
   });
 
-  it("reads a page to the head of the Old Sublist once the LRU list has a midpoint", () => {
+  it("reads a page to the place right after the head of the Old Sublist once the LRU list has a midpoint", () => {
     // GIVEN
-    const pool = after(startPool(), reads(...APART.slice(0, OLD_MIN_LENGTH)));
+    const pool = after(startPool(), reads(...APART.slice(0, OLD_MIN_LENGTH + 2)));
+    const head = midpointOf(pool);
 
     // WHEN
     const read = last(run(pool, { kind: "read", page: ABSENT }));
 
     // THEN
-    expect(blockOf(read, read.lru[midpointOf(read)]).page).toBe(ABSENT);
+    expect(read.lru[head]).toBe(pool.lru[head]);
+    expect(blockOf(read, read.lru[head + 1]).page).toBe(ABSENT);
+    expect(isOld(read, read.lru[head + 1])).toBe(true);
     expect(midpointOf(read)).toBeGreaterThanOrEqual(NEW_MIN);
+  });
+
+  it("says that the midpoint moved only when the block read into becomes the head of the Old Sublist", () => {
+    for (let count = OLD_MIN_LENGTH; count < BLOCKS; count += 1) {
+      // GIVEN
+      const pool = after(startPool(), reads(...APART.slice(0, count)));
+
+      // WHEN
+      const frames = run(pool, { kind: "read", page: ABSENT });
+
+      // THEN
+      const read = last(frames);
+      const isHead = blockOf(read, read.lru[midpointOf(read)]).page === ABSENT;
+      expect(frames.some(({ note }) => note?.includes(MIDPOINT_MOVED) ?? false)).toBe(isHead);
+    }
   });
 
   it("fills the pool with the pages read first in the New Sublist and the page read first of all at the tail", () => {
@@ -119,7 +148,10 @@ describe("run", () => {
     const frames = run(pool, { kind: "read", page: ABSENT });
 
     // THEN
-    expect(stepsOf(frames)).toEqual(expect.arrayContaining(["scan-clean:no", "flush-one", "write-copy", "write-page"]));
+    expect(stepsOf(frames)).toEqual(
+      expect.arrayContaining(["scan-clean:no", "flush-one", "write-copy", "is-direct:yes", "write-page"]),
+    );
+    expect(missingEdgesIn(bufferFlows, frames)).toEqual([]);
     expect(last(frames).table[tail]).toBeUndefined();
     expect(last(frames).disk[tail]).toBe(blockOf(pool, pool.table[tail]).newestLsn);
     expect(last(frames).redoSynced).toBeGreaterThanOrEqual(last(frames).disk[tail]);
@@ -226,6 +258,8 @@ describe("run, at the first access to a page", () => {
       [5, 6, 7, 8].map((page) => ({ page, pins: 0, io: "none", accessedAt: undefined })),
     );
     expect(read.free).toHaveLength(BLOCKS - 8);
+    expect(frames.filter(({ note }) => note?.includes(MIDPOINT_MOVED) ?? false)).toHaveLength(2);
+    expect(wrongMidpointNotesIn(pool, frames)).toEqual([]);
   });
 
   it("reads the unit before ahead when the page is the first of its unit and the others were accessed before it", () => {
@@ -448,10 +482,12 @@ describe("run, on any pool", () => {
         for (const operation of list) {
           // WHEN
           const frames = run(pool, operation);
+          const before = pool;
           pool = last(frames);
 
           // THEN
           expect(problemsOf(pool)).toEqual([]);
+          expect(wrongMidpointNotesIn(before, frames)).toEqual([]);
           expect(missingEdgesIn(bufferFlows, frames)).toEqual([]);
           const refs = frames.flatMap(({ rules = [] }) => rules);
           expect(refs.filter((ref) => !isInRules(bufferRules, ref) || ruleTitle(ref.rule) === "")).toEqual([]);

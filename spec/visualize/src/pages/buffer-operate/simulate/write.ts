@@ -114,7 +114,7 @@ export function flushSinglePage(trace: Trace, id: number): void {
   });
   trace.pool = stored(trace.pool, page);
   trace.show({
-    path: visits(SINGLE, "write-page"),
+    path: visits(SINGLE, "is-direct:yes", "write-page"),
     note: `データファイルのページ ${page.page} が、LSN ${page.lsn} までの変更を含む内容になる`,
     focus: { blocks: [id], pages: [page.page] },
   });

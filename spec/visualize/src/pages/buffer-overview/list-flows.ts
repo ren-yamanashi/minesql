@@ -55,10 +55,16 @@ function lruFlows(pool: Pool): Flow[] {
   const sublists = sublistsOf(pool);
   if (sublists === undefined) return [evicted];
   const head = leftOf(pool.lru[0]) + BLOCK.width / 2;
+  const first = leftOf(pool.lru[midpointOf(pool)]);
   // Right of the name of the midpoint, which stands below the first block of the Old Sublist
-  const old = leftOf(pool.lru[midpointOf(pool)]) + BLOCK.width / 2 + 14;
+  const old = first + BLOCK.width / 2 + 14;
+  // Right after the first block of the Old Sublist: past its right edge by the space a block has on each side
+  const read = first + BLOCK.width + (first - sublists.old.from);
   return [
-    down(sublists.old.from, ROWS.lru - 58, ROWS.lru - 12, ["ディスクから読み込むページのブロックは、ここに入る"]),
+    // Ends above the names of the sublists, since the name of a sublist of two blocks stands at the same x
+    down(read, ROWS.lru - 66, ROWS.lru - 36, [
+      "ディスクから読み込むページのブロックは、Old Sublist の先頭のブロックの直後に入る",
+    ]),
     {
       path: `M${old} ${bottom + 4} C${old} ${bottom + 96} ${head} ${bottom + 96} ${head} ${bottom + 6}`,
       x: (old + head) / 2,
