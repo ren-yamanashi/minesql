@@ -1,4 +1,5 @@
 .classes {
+  --opening: color-mix(in srgb, var(--accent) 14%, var(--surface));
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -106,12 +107,8 @@
 }
 
 .classes-box rect {
-  fill: var(--surface);
-  stroke: var(--text-muted);
-}
-
-.classes-box .classes-head {
   fill: var(--surface-muted);
+  stroke: var(--text-muted);
 }
 
 .classes-box.is-frame rect {
@@ -129,21 +126,21 @@
   fill: var(--surface);
 }
 
-.classes-box .classes-detail,
-.classes-box .classes-open {
+.classes-box .classes-detail {
   fill: var(--accent);
   font-size: 12px;
   font-weight: 400;
-}
-
-.classes-box .classes-inside {
-  fill: var(--text-muted);
 }
 
 .classes-sheet {
   @starting-style {
     opacity: 0;
   }
+}
+
+/* As the box that it lies in, which it covers */
+.classes-sheet.is-within {
+  --surface: var(--opening);
 }
 
 /* Not the paper, through which the levels further out would show */
@@ -155,10 +152,15 @@
   stroke-dasharray: 5 4;
 }
 
-.classes-box.is-kind .classes-head {
+.classes-box.is-kind rect {
   fill: var(--surface);
 }
 
+.classes-box.is-opening rect {
+  fill: var(--opening);
+}
+
+.classes-box.is-opening rect,
 .classes-box:hover rect,
 .classes-box.is-selected rect {
   stroke: var(--accent);

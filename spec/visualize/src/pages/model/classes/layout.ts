@@ -9,15 +9,14 @@ export type PlacedLine = { line: Line; points: Point[]; label?: Rect & { texts: 
 export type Placed = Rect & { boxes: PlacedBox[]; lines: PlacedLine[] };
 
 export const HEAD_HEIGHT = 30;
-export const ROW_HEIGHT = 20;
-export const TEXT_LEFT = 10;
+const TEXT_LEFT = 10;
 export const FRAME_LEFT = 14;
 export const LABEL_HEIGHT = 15;
 const LABEL_WIDTH = 168;
 /** The width of a box that opens, for the diagram in it to be of use soon after the reader comes closer. */
 const OPENING_WIDTH = 340;
 
-const FONT = { name: 14, row: 12, label: 11 };
+const FONT = { name: 14, label: 11 };
 
 /** The width of a text before it is drawn, as a browser that could measure it is not there in tests. */
 const widthOf = (text: string, size: number): number =>
@@ -42,13 +41,9 @@ export function wrap(text: string, width: number, size: number): string[] {
 const textsOf = ({ labels }: Line): string[] =>
   labels.flatMap((label) => wrap(labels.length > 1 ? `・${label}` : label, LABEL_WIDTH, FONT.label));
 
-/** The size that the text in the box takes. */
+/** The size that the name of the box takes. */
 export function leastSize(box: Box): Size {
-  const widths = [widthOf(box.name, FONT.name), ...box.rows.map(({ text }) => widthOf(text, FONT.row))];
-  const width = Math.ceil(Math.max(...widths)) + 2 * TEXT_LEFT + 4;
-  const rows = box.rows.length + (box.inside.length === 0 ? 0 : box.inside.length + 1);
-  const height = HEAD_HEIGHT + (rows === 0 ? 0 : rows * ROW_HEIGHT + 8);
-  return { width, height };
+  return { width: Math.ceil(widthOf(box.name, FONT.name)) + 2 * TEXT_LEFT + 4, height: HEAD_HEIGHT };
 }
 
 function nodeOf(box: Box, inside: Size | undefined): ElkNode {

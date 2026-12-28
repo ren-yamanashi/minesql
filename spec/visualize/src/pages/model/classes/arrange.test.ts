@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { type Arrangement, arranged, bounded, type Grab, moved, savedOf } from "./arrange";
 import kept from "./arrangement.json";
 import { classModel, isFrameLike } from "./graph";
-import type { Placed, PlacedBox, Point } from "./layout";
+import { leastSize, type Placed, type PlacedBox, type Point } from "./layout";
 import { isOnEdge } from "./route";
 import { draw, drawingIn, keyOf } from "./sheets";
 
@@ -81,8 +81,7 @@ describe("moved", () => {
 
     // THEN
     const { width, height } = boxIn(result, "btree.node");
-    expect(width).toBeGreaterThan(100);
-    expect(height).toBeGreaterThan(100);
+    expect({ width, height }).toEqual(leastSize(boxIn(btree, "btree.node").box));
     expect(looseIn(result)).toEqual([]);
   });
 

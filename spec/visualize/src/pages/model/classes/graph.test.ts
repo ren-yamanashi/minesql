@@ -11,7 +11,6 @@ const model = {
       parent: "tree",
       boundary: false,
       kinds: { Leaf: {} },
-      attributes: { latch: { values: ["S", "X"], note: "one", when: "held" }, level: {} },
     },
     "tree.node.header": { name: "Header", parent: "tree.node", boundary: false },
     "tree.node.record": { name: "Record", parent: "tree.node", boundary: false },
@@ -81,9 +80,9 @@ describe("graphOf", () => {
     const { boxes } = graphOf(model);
 
     // THEN
-    expect(boxes.map(({ id, look, frame, inside }) => [id, look, frame, inside])).toEqual([
-      ["tree", "element", undefined, ["Node", "Cursor"]],
-      ["disk", "outside", undefined, []],
+    expect(boxes.map(({ id, look, frame, opens }) => [id, look, frame, opens])).toEqual([
+      ["tree", "element", undefined, true],
+      ["disk", "outside", undefined, false],
     ]);
     expect(linesOf()).toEqual([["uses", "tree", "disk", ["reads [1]", "writes"]]]);
   });
@@ -102,10 +101,6 @@ describe("graphOf", () => {
       ["tree.node#Leaf", "kind", "tree"],
       ["tree.cursor", "element", "tree operation"],
       ["disk", "outside", undefined],
-    ]);
-    expect(boxes.find(({ id }) => id === "tree.node")?.rows).toEqual([
-      { text: "latch: S | X", hint: "one。あるとき: held" },
-      { text: "level", hint: undefined },
     ]);
     expect(linesOf("tree")).toEqual([
       ["inherits", "tree.node#Leaf", "tree.node", []],

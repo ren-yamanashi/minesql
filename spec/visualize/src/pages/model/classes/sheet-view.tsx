@@ -1,15 +1,7 @@
-import { memo, type PointerEvent, useState } from "react";
+import { memo, type MouseEvent, type PointerEvent, useState } from "react";
 import { href } from "../../../route/route";
 import { isFrameLike, type Line } from "./graph";
-import {
-  FRAME_LEFT,
-  HEAD_HEIGHT,
-  LABEL_HEIGHT,
-  type PlacedBox,
-  type PlacedLine,
-  ROW_HEIGHT,
-  TEXT_LEFT,
-} from "./layout";
+import { FRAME_LEFT, HEAD_HEIGHT, LABEL_HEIGHT, type PlacedBox, type PlacedLine } from "./layout";
 import { Grips, grabs } from "./grips";
 import { markersOf } from "./notation";
 import { originOf, type Sheet } from "./sheets";
@@ -23,6 +15,8 @@ type Props = {
   /** The item that is shown beside the diagram. */
   item?: string;
   isAround: boolean;
+  /** Whether it lies in a box of the level where the reader is. */
+  isWithin: boolean;
   /** Called for a press in the diagram of the element, while the reader arranges it. */
   onGrab?: (id: string | undefined, event: PointerEvent<SVGGElement>) => void;
 };
@@ -32,45 +26,35 @@ type Links = Pick<Props, "place" | "item">;
 const selected = (one: string | undefined, { item }: Links): string =>
   one !== undefined && one === item ? "is-selected" : "";
 
+/** Opens the details of the item in place of the menu of the browser. */
+const showsDetails = (item: string, { place }: Links) => ({
+  onContextMenu: (event: MouseEvent) => {
+    event.preventDefault();
+    window.location.hash = href("model", { in: place, item });
+  },
+});
+
 const touches = ({ box, line }: Focus, one: Line): boolean =>
   line === one.id || (box !== undefined && [one.from, one.to].includes(box));
 
 function BoxView({ placed, links, onFocus }: { placed: PlacedBox; links: Links; onFocus: (box?: string) => void }) {
   const { box, x, y, width, height } = placed;
   const isFrame = isFrameLike(box);
-  const rowAt = (at: number) => y + HEAD_HEIGHT + 4 + ROW_HEIGHT * (at + 0.5);
   const drawn = (
     <>
       {box.hint !== undefined && <title>{box.hint}</title>}
       <rect x={x} y={y} width={width} height={height} rx="4" />
-      {!isFrame && <rect className="classes-head" x={x} y={y} width={width} height={HEAD_HEIGHT} rx="4" />}
       <text
         className={`classes-name ${isFrame ? "" : "is-middle"}`}
         x={isFrame ? x + FRAME_LEFT : x + width / 2}
-        y={y + HEAD_HEIGHT / 2}
+        y={y + (isFrame ? HEAD_HEIGHT : height) / 2}
       >
         {box.name}
         {box.look === "frame" && <tspan className="classes-detail"> 詳細を見る</tspan>}
       </text>
-      {box.rows.map(({ text, hint }, at) => (
-        <text key={text} x={x + TEXT_LEFT} y={rowAt(at)}>
-          {hint !== undefined && <title>{hint}</title>}
-          {text}
-        </text>
-      ))}
-      {box.inside.length > 0 && (
-        <text className="classes-open" x={x + TEXT_LEFT} y={rowAt(box.rows.length)}>
-          ＋ 中を見る
-        </text>
-      )}
-      {box.inside.map((name, at) => (
-        <text key={name} className="classes-inside" x={x + 2 * TEXT_LEFT} y={rowAt(box.rows.length + 1 + at)}>
-          {name}
-        </text>
-      ))}
     </>
   );
-  const className = `classes-box is-${box.look} ${selected(box.item, links)}`;
+  const className = `classes-box is-${box.look} ${box.opens ? "is-opening" : ""} ${selected(box.item, links)}`;
   const grab = grabs({ kind: "box", id: box.id });
   if (box.item === undefined)
     return (
@@ -81,7 +65,8 @@ function BoxView({ placed, links, onFocus }: { placed: PlacedBox; links: Links; 
   return (
     <a
       className={className}
-      href={href("model", box.inside.length > 0 ? { in: box.id } : { in: links.place, item: box.item })}
+      href={href("model", box.opens ? { in: box.id } : { in: links.place, item: box.item })}
+      {...showsDetails(box.item, links)}
       {...grab}
       onPointerEnter={() => onFocus(isFrame ? undefined : box.id)}
       onPointerLeave={() => onFocus()}
@@ -119,7 +104,7 @@ function LineView({ placed, links, onFocus }: { placed: PlacedLine; links: Links
 }
 
 /** The diagram of one level where it lies in the picture. Not drawn anew at each move of the picture, as its props stay the same. */
-export const SheetView = memo(function SheetView({ sheet, place, item, isAround, onGrab }: Props) {
+export const SheetView = memo(function SheetView({ sheet, place, item, isAround, isWithin, onGrab }: Props) {
   const links = { place, item };
   const [focus, setFocus] = useState<Focus>({});
   const { boxes, lines } = sheet.placed;
@@ -136,8 +121,13 @@ export const SheetView = memo(function SheetView({ sheet, place, item, isAround,
     </g>
   );
   return (
-    <g className={`classes-sheet ${isAround ? "is-around" : ""}`} onClick={() => setFocus({})}>
-      {sheet.id !== undefined && <rect className="classes-paper" {...sheet.around} />}
+    <g
+      className={`classes-sheet ${isAround ? "is-around" : ""} ${isWithin ? "is-within" : ""}`}
+      onClick={() => setFocus({})}
+    >
+      {sheet.id !== undefined && (
+        <rect className="classes-paper" {...sheet.around} {...showsDetails(`elements.${sheet.id}`, links)} />
+      )}
       <g
         transform={`translate(${x} ${y}) scale(${sheet.scale})`}
         onPointerDown={onGrab && ((event) => onGrab(sheet.id, event))}

@@ -131,6 +131,7 @@ export function ClassDiagram({ item }: { item?: string }) {
                   place={opened}
                   item={item}
                   isAround={sheet.path.length < path.length && sheet.path.every((id, at) => id === path[at])}
+                  isWithin={sheet.path.length > path.length}
                   // The others lie under or in this one, and would take the drags that are meant for the picture
                   onGrab={isArranging && sheet.id === here ? arranging.grab : undefined}
                 />
