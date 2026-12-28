@@ -86,7 +86,7 @@ describe("arrows", () => {
     const texts = arrows.map(({ text }) => text);
 
     // THEN
-    expect(texts).toEqual(["読み込む", "追い出す", "末尾を空ける", "末尾から書き出す"]);
+    expect(texts).toEqual(["読み込む", "追い出す", "空きブロックを作る", "末尾からディスクへ書き出す"]);
   });
 
   it("has the texts of the two moves in the room between the two lists", () => {

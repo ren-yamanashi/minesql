@@ -28,7 +28,7 @@ export type Mark = { at: number; value: string; name?: string; effect?: string }
 export type Axis = { marks: Mark[]; span?: { from: number; to: number; text?: string } };
 
 const FIRST = 0.25;
-const PROMOTED = 0.65;
+const PROMOTED = 0.55;
 
 /** The LSNs of the block on one axis: between the two are the changes that the data file does not have. */
 export function lsnAxis({ oldestLsn, newestLsn }: Block): Axis {
@@ -62,7 +62,7 @@ export function timeAxis({ accessedAt }: Block): Axis {
       {
         at: PROMOTED,
         value: `${accessedAt + OLD_SECONDS} 秒`,
-        effect: "これ以後にアクセスされると、Old Sublist から昇格する",
+        effect: "これ以後のアクセスで、Old Sublist から昇格する (追い出しが 1 度でも起きた後だけ)",
       },
     ],
     span: { from: PROMOTED, to: 1 },

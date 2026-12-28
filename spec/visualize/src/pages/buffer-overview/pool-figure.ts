@@ -89,7 +89,7 @@ function cleanerArrows(): Arrow[] {
     const turn = CLEANER_BOX.y - 38;
     arrows.push({
       path: `M${from} ${CLEANER_BOX.y - 2} V${turn} H${to} V${tail.y + TILE.height + 5}`,
-      text: "末尾を空ける",
+      text: "空きブロックを作る",
       x: (from + to) / 2,
       y: turn - 7,
     });
@@ -98,7 +98,7 @@ function cleanerArrows(): Arrow[] {
     const y = last.y + CHIP.height / 2;
     arrows.push({
       path: `M${CLEANER_BOX.x - 2} ${y} H${last.x + CHIP.width + 6}`,
-      text: "末尾から書き出す",
+      text: "末尾からディスクへ書き出す",
       x: (CLEANER_BOX.x + last.x + CHIP.width) / 2,
       y: y - 8,
     });

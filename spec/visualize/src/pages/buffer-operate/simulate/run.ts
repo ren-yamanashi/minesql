@@ -47,7 +47,7 @@ export function run(pool: Pool, operation: Operation): Frame[] {
       trace.pool = { ...pool, clock: pool.clock + 1 };
       trace.show({
         text: "1 秒待つ",
-        note: `時計が ${trace.pool.clock} 秒になる。Old Sublist のブロックは、最初のアクセスから ${OLD_SECONDS} 秒以上たつと、次のアクセスで昇格できる`,
+        note: `時計が ${trace.pool.clock} 秒になる。Old Sublist のブロックは、最初のアクセスから ${OLD_SECONDS} 秒以上たつと、次のアクセスで昇格できる (追い出しが 1 度でも起きた後だけ)`,
         result: `時計が ${trace.pool.clock} 秒になった`,
       });
   }
