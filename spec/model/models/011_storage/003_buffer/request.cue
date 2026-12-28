@@ -27,38 +27,38 @@ flows: {
 			"has-free": {
 				kind:     "decision"
 				question: "フリーリストにブロックがあるか"
-				yes:      "read"
+				yes:      "insert-midpoint"
 				no:       "scan-clean"
 				links:    [{to: "elements.buffer.freeList"}]
 			}
 			"scan-clean": {
 				kind:     "decision"
 				question: "LRU の末尾の走査でクリーンなブロックが見つかるか"
-				yes:      "read"
+				yes:      "insert-midpoint"
 				no:       "flush-one"
 				links:    [{to: "elements.buffer.lruList"}]
 			}
 			"flush-one": {
 				kind:       "action"
 				text:       "LRU の末尾のダーティーページ 1 つを書き出して空ける"
-				next:       "read"
+				next:       "insert-midpoint"
 				quantities: [{subject: "書き出すダーティーページ", value: 1, unit: "つ"}]
 				links:      [{to: "flows.single-page-flush"}]
+			}
+			"insert-midpoint": {
+				kind: "action"
+				text: "ページテーブルに登録し、midpoint に入れる"
+				next: "read"
+				links: [
+					{to: "elements.buffer.pageTable"},
+					{to: "terms.midpoint"},
+				]
 			}
 			"read": {
 				kind:  "action"
 				text:  "ディスクから読み込み、チェックサムを照合する"
-				next:  "insert-midpoint"
+				next:  "pin-latch"
 				links: [{to: "elements.tablespace"}]
-			}
-			"insert-midpoint": {
-				kind: "action"
-				text: "midpoint に入れ、ページテーブルに登録する"
-				next: "pin-latch"
-				links: [
-					{to: "terms.midpoint"},
-					{to: "elements.buffer.pageTable"},
-				]
 			}
 			"pin-latch": {
 				kind:    "action"

@@ -196,7 +196,7 @@ terms: {
 rationales: {
 	"midpoint-insert": {
 		of:      "buffer.lruList"
-		claim:   "読み込んだページを midpoint に置く"
+		claim:   "読み込むページを midpoint に置く"
 		because: ["全件走査が New Sublist のページを追い出さないようにするため"]
 		links: [
 			{to: "rules.lru-insert-position"},

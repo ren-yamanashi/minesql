@@ -98,7 +98,7 @@ export function takeFree(pool: Pool): Pool {
 export const moveToHead = (pool: Pool, id: number): Pool =>
   setBlock({ ...pool, lru: [id, ...pool.lru.filter((one) => one !== id)] }, id, { evictionsAtHead: pool.evictions });
 
-/** Puts the ready block, with the page read into it, into the LRU list and the page table. */
+/** Puts the ready block into the LRU list and the page table as the block of the page. */
 export function insertRead(pool: Pool, page: number): Pool {
   const id = pool.ready;
   if (id === undefined) throw new Error("no ready block");

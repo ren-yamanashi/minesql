@@ -58,7 +58,7 @@ function lruFlows(pool: Pool): Flow[] {
   // Right of the name of the midpoint, which stands below the first block of the Old Sublist
   const old = leftOf(pool.lru[midpointOf(pool)]) + BLOCK.width / 2 + 14;
   return [
-    down(sublists.old.from, ROWS.lru - 58, ROWS.lru - 12, ["ディスクから読み込んだページのブロックは、ここに入る"]),
+    down(sublists.old.from, ROWS.lru - 58, ROWS.lru - 12, ["ディスクから読み込むページのブロックは、ここに入る"]),
     {
       path: `M${old} ${bottom + 4} C${old} ${bottom + 96} ${head} ${bottom + 96} ${head} ${bottom + 6}`,
       x: (old + head) / 2,
