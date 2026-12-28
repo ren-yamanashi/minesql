@@ -159,6 +159,11 @@
   fill: var(--surface);
 }
 
+.classes-box.is-opening .classes-head {
+  fill: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.classes-box.is-opening rect,
 .classes-box:hover rect,
 .classes-box.is-selected rect {
   stroke: var(--accent);

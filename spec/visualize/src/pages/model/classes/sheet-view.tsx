@@ -72,7 +72,7 @@ function BoxView({ placed, links, onFocus }: { placed: PlacedBox; links: Links; 
       ))}
     </>
   );
-  const className = `classes-box is-${box.look} ${selected(box.item, links)}`;
+  const className = `classes-box is-${box.look} ${box.inside.length > 0 ? "is-opening" : ""} ${selected(box.item, links)}`;
   const grab = grabs({ kind: "box", id: box.id });
   if (box.item === undefined)
     return (
