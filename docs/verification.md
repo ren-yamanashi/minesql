@@ -102,6 +102,7 @@ A step from one form to the next can lose a statement or change what a statement
 
 - A table for each module (`spec/visualize/coverage/`) has one row for each item of the model, except the references and the lines left out: the pages that show the item, or the reason no page shows it
 - A row names only the pages that choose the items they show (e.g. the overview, the simulation, the questions). A page that lists every item of a collection (e.g. the model) is named in no row, so an item that only such a page shows has a row with a reason
+- A reason states a fact that the review can check against the pages or the model, and tells an item that a page says it leaves out (`Left out: `) from an item that no page shows yet (`Not shown yet: `)
 - `vp run check` fails when an item has no row, when a row is of an item that the model does not have, and when a row names a page that a row cannot name
 - The author of a change to the model fills the rows of the changed items. A script lists the pages whose code writes the ID of an item (e.g. the rules that a step of the simulation names), as a hint for the rows
 - An AI agent other than the author reviews the changed rows as the skill `verify-coverage` describes. markgate records a hash of the model and the table when the review ends, so a change of the model or of the table is blocked until an AI agent reads the changed rows again

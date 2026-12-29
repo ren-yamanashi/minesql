@@ -6,7 +6,7 @@
     "pages": ["buffer-overview", "buffer-operate"]
   },
   "elements.buffer.pageCount": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
   },
   "elements.buffer.freeList": {
     "pages": ["buffer-overview", "buffer-operate"]
@@ -42,7 +42,7 @@
     "pages": ["buffer-overview"]
   },
   "elements.optimizer": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
   },
   "elements.redo": {
     "pages": ["buffer-overview", "buffer-operate"]
@@ -72,7 +72,7 @@
     "pages": ["buffer-operate"]
   },
   "relations.count-block": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
   },
   "relations.free-block": {
     "pages": ["buffer-overview"]
@@ -102,10 +102,10 @@
     "pages": ["buffer-questions"]
   },
   "relations.optimizer-count": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
   },
   "relations.redo-flush": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: no page has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
   },
   "relations.cleaner-redo": {
     "pages": ["buffer-overview"]
@@ -141,22 +141,22 @@
     "pages": ["buffer-operate"]
   },
   "responsibilities.page-count": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
   },
   "responsibilities.no-instances": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the question about what MineSQL lacks of MySQL has cases for the dump, the target by the number of pages, the modes of the doublewrite buffer and the threads of the page cleaner, and none for this"
   },
   "responsibilities.no-resize": {
     "pages": ["buffer-questions"]
   },
   "responsibilities.no-adaptive-hash-change-buffer-random-read-ahead": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the question about what MineSQL lacks of MySQL has cases for the dump, the target by the number of pages, the modes of the doublewrite buffer and the threads of the page cleaner, and none for this"
   },
   "responsibilities.no-compressed-page": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the question about what MineSQL lacks of MySQL has cases for the dump, the target by the number of pages, the modes of the doublewrite buffer and the threads of the page cleaner, and none for this"
   },
   "responsibilities.no-neighbor-flush": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the question about what MineSQL lacks of MySQL has cases for the dump, the target by the number of pages, the modes of the doublewrite buffer and the threads of the page cleaner, and none for this"
   },
   "terms.page-id": {
     "pages": ["buffer-overview"]
@@ -168,31 +168,31 @@
     "pages": ["buffer-overview", "buffer-operate"]
   },
   "terms.age": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Left out: the simulation takes the ratio from the amount of the redo log as 0, and says so at the step that computes the ratio, so it computes no age"
   },
   "rationales.midpoint-insert": {
     "pages": ["buffer-operate"]
   },
   "rationales.promote-delay": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the overview and the simulation show that a block of the Old Sublist is promoted only 1 second or more after its first access, without the reason that this keeps out the successive reads of a scan"
   },
   "rationales.flush-list-order": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the question about the order of the flush list shows the width of 2 MiB and the reason for the width, without the reason that the tail of the list decides the checkpoint"
   },
   "rationales.redo-before-page": {
     "pages": ["buffer-operate"]
   },
   "rationales.two-inputs": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the simulation shows that the page cleaner decides the target from the ratio of dirty pages and the amount of the redo log, without the reason for using both"
   },
   "rationales.smoothing": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Left out: the simulation takes the average speed of writing as 0, and says so at the step that computes the target. That step shows the formula of the target, which adds the average speed and divides by 3, without the reason for the averaging"
   },
   "rationales.copy-first": {
     "pages": ["buffer-overview"]
   },
   "rationales.fixed-configuration": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the question about the values of the configuration file shows the values that can change, without saying that the rest is fixed to the default configuration of InnoDB (128 MiB, 1 instance, the parts enabled by default)"
   },
   "flows.batch-write": {
     "pages": ["buffer-operate"]
@@ -357,19 +357,19 @@
     "pages": ["buffer-questions"]
   },
   "rules.redo-ratio": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Left out: the simulation takes the ratio from the amount of the redo log as 0, and says so at the step that computes the ratio, so it computes no age"
   },
   "rules.redo-ratio-zero": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Left out: the simulation takes the ratio from the amount of the redo log as 0, and says so at the step that computes the ratio, so it computes no age"
   },
   "rules.redo-age-floor": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Left out: the simulation takes the ratio from the amount of the redo log as 0, and says so at the step that computes the ratio, so it computes no age"
   },
   "rules.lsn-estimate": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Left out: the simulation takes the average speed of writing and the estimate by the LSN as 0, and says so at the step that computes the target"
   },
   "rules.average-update": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Left out: the simulation takes the average speed of writing and the estimate by the LSN as 0, and says so at the step that computes the target"
   },
   "rules.round-order": {
     "pages": ["buffer-operate"]
@@ -414,7 +414,7 @@
     "pages": ["buffer-questions"]
   },
   "rules.sync-flush-target": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the simulation has no checkpointer, so nothing asks its page cleaner for a synchronous flush"
   },
   "rules.sync-method": {
     "pages": ["buffer-questions"]
@@ -459,7 +459,7 @@
     "pages": ["buffer-operate"]
   },
   "rules.checkpoint-from-tail": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: no page has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
   },
   "rules.page-table-entries": {
     "pages": ["buffer-operate"]
@@ -474,7 +474,7 @@
     "pages": ["buffer-operate"]
   },
   "rules.sync-flush": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: the simulation has no checkpointer, so nothing asks its page cleaner for a synchronous flush"
   },
   "rules.idle-flush": {
     "pages": ["buffer-operate"]
@@ -525,6 +525,6 @@
     "pages": ["buffer-questions"]
   },
   "rules.checkpoint-advance": {
-    "reason": "No page that chooses its items shows it"
+    "reason": "Not shown yet: no page has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
   }
 }

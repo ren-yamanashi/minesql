@@ -18,6 +18,9 @@ Module: $ARGUMENTS (if empty, each module that `vp run check:review` reports und
   - A page that states a part of the item shows the item when the part is what the item is about (e.g. what an element is, without each of its attributes)
   - It does not show the item when the part leaves out what the item adds (e.g. the claim of a rationale without its reason, or a rule without the subject that the rule holds for)
   - The form does not matter (e.g. a rule about which node has a field is shown by the condition under that field of a layout that the page draws). A list of titles or links to another page (e.g. the search of the questions page) shows no item
+- A reason states a fact that the review can check against the pages or the model, and opens with one of two phrases. A sentence that only says that no page shows the item is not a reason
+  - `Left out: ` when a page says that it leaves the subject of the item out (e.g. a step of the simulation says that it takes a value as 0). The reason says what the page says
+  - `Not shown yet: ` otherwise. The reason says what the pages show instead, or where they stop (e.g. the rule without the reason that the item adds)
 - A row names only the pages of the module that choose the items they show (e.g. the overview, the simulation, the questions). A page that lists every item of a collection (the model, and for the modules they cover the rules, the terms and the layouts) is named in no row, since such a row would say nothing about the item. An item that only such a page shows has a row with a reason
 - The author of a change to the model adds, removes or corrects the rows of the changed items, so that `vp run check` passes. `node scripts/check-coverage.ts names <module>`, run in `spec/visualize`, lists the pages whose code writes the ID of each item. It is a hint: a page can show an item without writing its ID (e.g. by following a link of the model from another item), and a page can write the same word for something else (e.g. the name of a CSS class)
 
@@ -39,6 +42,6 @@ Run the commands in `spec/model`.
 2. For each changed row, and for the row of each item whose statement changed, read the code of the pages (`spec/visualize/src/pages/<page>/`) and report each of these with the name of the item
    - a row that names a page that does not show the item
    - a row with a reason, though a page of the module that a row can name shows the item
-   - a reason that does not hold
+   - a reason that does not hold: the fact is not so, the reason opens with `Left out: ` though no page says so, or the reason only says that no page shows the item
 3. The author of the change fixes the table, or the page, for each finding. Review the rows that the fix changed
 4. When the review ends with no finding, record it with the command that `vp run check:review` prints (`go tool markgate set <key> --hash files`), and commit the record together with the model and the table that were reviewed
