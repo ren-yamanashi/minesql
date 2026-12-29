@@ -38,7 +38,11 @@ const STEPS: Record<"insert" | "delete" | "update", { release?: Visit[]; again?:
     leaf: visits("insert", "sibling-latch"),
   },
   delete: { leaf: visits("delete", "pessimistic") },
-  update: { release: visits("update", "commit"), leaf: visits("update", "pessimistic") },
+  update: {
+    release: visits("update", "commit"),
+    again: visits("restore-position", "is-pessimistic:yes", "search-again"),
+    leaf: visits("update", "pessimistic"),
+  },
 };
 
 /** Goes from the root to the leaf while it holds no page latch. */

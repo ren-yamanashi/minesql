@@ -22,7 +22,7 @@ function save(trace: Trace, node: TreeNode): SavedPosition {
   trace.saved = saved;
   trace.show({
     path: visits("scan-backward", "save"),
-    note: `カーソルは下端レコードにあるので、「次のレコードの ${saved.before} の前」と控える。あわせて、${pageText(node)} と、その変更回数を控える`,
+    note: `カーソルは下端レコードにあるので、「次のレコードの ${saved.before} の前」と控える。あわせて、${pageText(node)} を置くブロックと、そのブロックのページの変更回数を控える`,
     rules: [{ rule: "save-position", part: "rows.下端レコード" }, { rule: "save-key-and-page" }],
     focus: cursorAt(node, 0),
   });
@@ -52,6 +52,13 @@ function latchAgain(trace: Trace, node: TreeNode): void {
     path: visits("scan-backward", "latch-current"),
     text: `手元のリーフノードの${pageText(node)} のページラッチを S で取る`,
     focus: { nodes: [node.id] },
+  });
+  if (left === undefined) return;
+  trace.show({
+    text: "左のリーフノードが、手元のリーフノードの左の兄弟ノードのままかを確かめる",
+    note: `${pageText(left)} は、今も${pageText(node)} の左の兄弟ノード。この画面では、左のリーフノードのページ番号を読んでからラッチを取るまでの間に、別の操作は割り込まない`,
+    rules: [{ rule: "scan-backward-recheck-left" }],
+    focus: { nodes: [left.id, node.id] },
   });
 }
 
@@ -89,7 +96,7 @@ function settle(trace: Trace, node: TreeNode, record?: TreeRecord): string | und
 function searchAgain(trace: Trace, before: number): string | undefined {
   if (trace.latches.length > 0) {
     trace.release(...trace.latches.map(({ on }) => on));
-    trace.show({ text: "取ったページラッチを解放する", note: "控えたページは使わず、ルートノードから降り直すため" });
+    trace.show({ text: "取ったページラッチを解放する", note: "控えたブロックは使わず、ルートノードから降り直すため" });
   }
   const route = routeToFirst(trace.tree, before);
   descend(trace, route, before, "L", { mode: "S", takesLeft: true });
@@ -110,7 +117,10 @@ function searchAgain(trace: Trace, before: number): string | undefined {
   return settle(trace, node, record);
 }
 
-/** Puts the cursor back by the page when its modify count is the saved one, and by the key otherwise. */
+/** The steps of the restore up to the comparison. A scan splits and merges no node, and no latch makes the simulation wait. */
+const COMPARE = ["is-pessimistic:no", "latch-saved-block:yes"];
+
+/** Puts the cursor back by the saved block when its modify count is the saved one, and by the key otherwise. */
 function restore(trace: Trace, { node: id, page: number, before, modified }: SavedPosition): string | undefined {
   const node = trace.tree.nodes.find((one) => one.id === id && one.level === 0);
   const page = `ページ ${number}`;
@@ -119,9 +129,9 @@ function restore(trace: Trace, { node: id, page: number, before, modified }: Sav
     trace.show({
       path: [
         ...visits("scan-backward", "restore"),
-        ...visits("restore-position", "latch-saved-page", "compare-modify-count:yes", "return-cursor"),
+        ...visits("restore-position", ...COMPARE, "compare-modify-count:yes", "return-cursor"),
       ],
-      note: `${page} の変更回数は、控えたときのまま。${page} から消えたレコードも、左から移ってきたレコードも無いので、下端レコードにそのまま戻す`,
+      note: `控えたブロックのページの変更回数は、控えたときのまま。${page} から消えたレコードも、左から移ってきたレコードも無いので、下端レコードにそのまま戻す`,
       focus: cursorAt(node, 0),
     });
     return settle(trace, node);
@@ -130,12 +140,12 @@ function restore(trace: Trace, { node: id, page: number, before, modified }: Sav
   const reason =
     node === undefined
       ? `${page} は、もうリーフノードとして使われていない`
-      : `${page} の変更回数は、控えたときより増えている${isFromLeft ? ` (${before} の前にレコードが増えた)` : ""}`;
+      : `控えたブロックのページの変更回数は、控えたときより増えている${isFromLeft ? ` (${before} の前にレコードが増えた)` : ""}`;
   const cause = node === undefined ? "rows.ページを解放する" : "rows.レコードを消す";
   trace.show({
     path: [
       ...visits("scan-backward", "restore"),
-      ...visits("restore-position", "latch-saved-page", "compare-modify-count:no", "search-again"),
+      ...visits("restore-position", ...COMPARE, "compare-modify-count:no", "search-again"),
     ],
     text: "控えた位置には戻せないので、控えたキーで探し直す",
     note: `${reason}。「${before} の前」と控えたので、検索のモード L で ${before} を探す`,

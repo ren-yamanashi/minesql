@@ -257,7 +257,7 @@ terms: {
 	"page-modify-count": {
 		of:         "buffer"
 		name:       "ページの変更回数"
-		definition: "バッファプールがページごとに持つ数"
+		definition: "バッファプールがブロックごとに持つ数"
 		source:     {section: "永続カーソル", lines: [367]}
 	}
 	"early-split": {
@@ -269,7 +269,7 @@ terms: {
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "rules.early-split"},
 		]
-		source: {section: "挿入と分割", lines: [453]}
+		source: {section: "挿入と分割", lines: [457]}
 	}
 	"right-direction": {
 		of:         "btree.node"
@@ -279,7 +279,7 @@ terms: {
 			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 		]
-		source: {section: "挿入と分割", lines: [436]}
+		source: {section: "挿入と分割", lines: [440]}
 	}
 	"left-direction": {
 		of:         "btree.node"
@@ -289,19 +289,19 @@ terms: {
 			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 		]
-		source: {section: "挿入と分割", lines: [439]}
+		source: {section: "挿入と分割", lines: [443]}
 	}
 	"optimistic-update": {
 		of:         "btree.node.record"
 		name:       "楽観的な更新"
 		definition: "古いレコードを消し、同じ位置に新しいレコードを挿入すること"
-		source:     {section: "更新", lines: [471]}
+		source:     {section: "更新", lines: [475]}
 	}
 	"pessimistic-update": {
 		of:         "btree.node.record"
 		name:       "悲観的な更新"
 		definition: "古いレコードを消し、新しいレコードを挿入すること"
-		source:     {section: "更新", lines: [473]}
+		source:     {section: "更新", lines: [477]}
 	}
 	"underflow": {
 		of:         "btree.node"
@@ -311,7 +311,7 @@ terms: {
 			{to: "rules.data-size"},
 			{to: "rules.merge-threshold"},
 		]
-		source: {section: "削除マークと物理削除", lines: [520]}
+		source: {section: "削除マークと物理削除", lines: [526]}
 	}
 	"position-in-page": {
 		of:         "btree.node"
@@ -325,6 +325,6 @@ terms: {
 			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [556]}
+		source: {section: "区間の行数の見積もり", lines: [562]}
 	}
 }

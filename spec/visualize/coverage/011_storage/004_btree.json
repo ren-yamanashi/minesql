@@ -335,6 +335,9 @@
   "rules.duplicate-key": {
     "pages": ["operate", "questions"]
   },
+  "rules.insert-equal-key-recheck": {
+    "pages": ["operate"]
+  },
   "rules.insert-to-right-sibling": {
     "pages": ["operate", "questions"]
   },
@@ -358,6 +361,9 @@
   },
   "rules.purge-unchanged-only": {
     "pages": ["questions"]
+  },
+  "rules.purge-recheck-after-switch": {
+    "reason": "Not shown yet: the simulation picks the mode of a purge before it takes a latch, and has no step that judges whether the record changed after the delete mark. The question about the purge shows the judgement (purge-unchanged-only) and not when the purge makes it"
   },
   "rules.range-end-mode": {
     "pages": ["operate", "questions"]
@@ -453,7 +459,7 @@
     "pages": ["operate", "questions"]
   },
   "rules.scan-backward-recheck-left": {
-    "reason": "Not shown yet: another operation changes the tree in the simulation only while the scan holds no latch, and the scan reads the left sibling node and takes the two latches in one go after that. No page shows a split or a merge between the read and the latch"
+    "pages": ["operate"]
   },
   "rules.scan-forward": {
     "pages": ["operate", "questions"]
@@ -478,6 +484,9 @@
   },
   "rules.save-key-and-page": {
     "pages": ["operate", "questions"]
+  },
+  "rules.saved-block-count-after-reread": {
+    "reason": "Not shown yet: the simulation and the question about a scan that goes on compare the modify count of a page that stays in the buffer pool. No page shows a page that is read into another block"
   },
   "rules.page-modify-count": {
     "pages": ["operate", "questions"]
@@ -688,6 +697,18 @@
   },
   "rules.pessimistic-branch-latch": {
     "pages": ["operate", "questions"]
+  },
+  "rules.branch-unreached-delete-only": {
+    "reason": "Not shown yet: the simulation of a purge leaves out the nodes above a branch node that keeps half of its cells or more without one pointer, and the step names the rule of the latches (pessimistic-branch-latch) and not these conditions"
+  },
+  "rules.branch-unreached-insert-update": {
+    "reason": "Not shown yet: the simulation of an insert leaves out the nodes above a branch node that has room for two pointers, which is one of the seven conditions, and the step names the rule of the latches (pessimistic-branch-latch) and not the conditions"
+  },
+  "rules.branch-kept-same-key": {
+    "reason": "Not shown yet: the simulation of an insert and an update does not compare the key it searches for with the keys of the node pointers of a branch node"
+  },
+  "rules.delete-only-descend-again": {
+    "reason": "Not shown yet: the simulation of a purge goes down once, and does not look at whether the pointer it follows is the first or the last one of a branch node"
   },
   "rules.tree-latch-release": {
     "pages": ["operate", "questions"]

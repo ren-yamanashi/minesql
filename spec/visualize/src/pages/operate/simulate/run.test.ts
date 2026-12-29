@@ -347,6 +347,19 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
     );
   },
 
+  "verifies the leaf on the left once a backward scan holds the latches of two leaves, and finds it the left sibling":
+    ({ frames }) => {
+      const verifies = ({ rules = [] }: Frame) => rules.some(({ rule }) => rule === "scan-backward-recheck-left");
+      frames.forEach((frame, at) => {
+        const held = levelOf(frame.tree, 0).filter(({ id }) => frame.latches.some(({ on }) => on === id));
+        const isLatched = frame.path.some(({ flow, step }) => flow === "scan-backward" && step === "latch-current");
+        if (isLatched && held.length === 2) expectEqual(verifies(frames[at + 1]), true);
+        if (!verifies(frame)) return;
+        expectEqual(held.length, 2);
+        expectEqual(held[0].next, held[1].id);
+      });
+    },
+
   "holds the X latch of each node it changes, and SX on the tree to split or merge": ({ before, frames }) => {
     frames.forEach(({ tree, latches, isByOther }, at) => {
       const old = at === 0 ? before : frames[at - 1].tree;
@@ -1104,9 +1117,13 @@ describe("run", () => {
     }
 
     // THEN
-    // An update keeps the latch of the tree to the end only while an INPLACE rebuild of the table is going on, which the
-    // simulation does not have
-    expect(expected.filter((step) => !passed.has(step))).toEqual(["update.release-condition:no"]);
+    // A restore cannot take the latch of the saved block at once only while another operation holds it, and in the
+    // simulation the other operation has ended before a scan restores its position. An update keeps the latch of the tree
+    // to the end only while an INPLACE rebuild of the table is going on, which the simulation does not have
+    expect(expected.filter((step) => !passed.has(step))).toEqual([
+      "restore-position.latch-saved-block:no",
+      "update.release-condition:no",
+    ]);
   }, 60_000);
 
   it("passes each edge that the model does not have", async () => {
