@@ -99,11 +99,11 @@
 - redo ログの容量が尽きそうなときの同期フラッシュ: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L642-L690)、[buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L3283-L3300)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22389-L22392)
 - 遊んでいるときの書き出し量: [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L3387-L3389)、[srv0srv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/srv/srv0srv.cc#L466)
 - 隣接ページの同時フラッシュの既定は 0 (MineSQL は持たない): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22676-L22682)
-- 全ての書き出しを二重書き込みバッファに通す: [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L1252)
+- 全ての書き出しをダブルライトバッファに通す: [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L1252)
 - 終了時はフラッシュリストが空になるまで書き出し、正常終了の設定が 2 なら書き出さない: [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L3412-L3418)、[buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L3505-L3524)
 - 書き出しの前の SX ラッチと I/O の状態 (フラッシュリストからは待ち、LRU と単一ページは取れなければ飛ばす): [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L1300-L1368)
 
-### 二重書き込みバッファ
+### ダブルライトバッファ
 
 - モードと既定 ON (MineSQL は常に有効): [buf0dblwr.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/buf0dblwr.h#L304-L315)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22558-L22562)
 - 専用ファイルの名前とディレクトリ: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L2666-L2668)
@@ -114,14 +114,14 @@
 - 奇数のファイルは LRU 用、偶数はフラッシュリスト用: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L149)、[buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L2255-L2310)、[buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L2372-L2402)
 - 区画のページ数 128、ファイルの数 2 の既定: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22569-L22582)
 - 区画の数とファイル数、単一ページ用の区画: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L2757-L2760)、[buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L2761-L2845)
-- まとめ書きの経路 (バッチに積み、満杯か区切りで写しを書いてからデータファイルへ): [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L598-L633)、[buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L2163-L2190)、[buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L1359-L1362)
+- まとめ書きの経路 (バッチに積み、満杯か区切りでコピーを書いてからデータファイルへ): [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L598-L633)、[buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L2163-L2190)、[buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L1359-L1362)
 - 単一ページの経路: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L2545-L2549)、[buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L1651-L1675)
 - クラッシュリカバリでの修復: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3022-L3135)
 
 ### ファイルの読み書き
 
 - 開き方の既定は O_DIRECT が使えれば O_DIRECT、使えなければ fsync: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L4954-L4961)
-- O_DIRECT で開くのはデータファイルと二重書き込みファイル: [os0file.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/os/os0file.cc#L3206-L3212)
+- O_DIRECT で開くのはデータファイルとダブルライトファイル: [os0file.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/os/os0file.cc#L3206-L3212)
 - 同期に fdatasync を使う既定: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22554-L22556)
 - OS の非同期 I/O を使う既定: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L23149-L23152)
 - 読み込みと書き込みのスレッドの数の既定: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22777-L22786)

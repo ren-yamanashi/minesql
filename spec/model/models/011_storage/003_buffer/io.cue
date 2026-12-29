@@ -134,7 +134,7 @@ rules: {
 	"open-direct": {
 		of:         "buffer"
 		shape:      "invariant"
-		statement:  "データファイルと二重書き込みファイルは、OS のキャッシュを通さない形 (O_DIRECT) で開く"
+		statement:  "データファイルとダブルライトファイルは、OS のキャッシュを通さない形 (O_DIRECT) で開く"
 		exceptions: [{when: "O_DIRECT が使えない環境", statement: "通常の形で開いて書き込みのあとに同期する"}]
 		links: [
 			{to: "elements.tablespace"},

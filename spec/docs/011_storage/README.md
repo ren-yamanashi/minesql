@@ -13,7 +13,7 @@
 7. ロック: [007_lock/](./007_lock/README.md)
 8. トランザクション: [008_transaction/](./008_transaction/README.md)
 9. DDL: [009_ddl/](./009_ddl/README.md)
-10. 起動とクラッシュリカバリ: [010_recovery/](./010_recovery/README.md)
+10. クラッシュリカバリ: [010_recovery/](./010_recovery/README.md)
 
 ## 部品の関連
 
@@ -59,7 +59,7 @@ DDL のステートメントのときと、起動と正常終了のときにだ�
 ```mermaid
 flowchart TD
     subgraph se ["ストレージエンジン"]
-        RC["起動とクラッシュリカバリ"]
+        RC["クラッシュリカバリ"]
         DD["DDL"]
         PG["テーブルスペースとページ"]
         BP["バッファプール"]
@@ -74,7 +74,7 @@ flowchart TD
     DD -->|"作ったページを書き出す"| BP
     RC -->|"チェックポイントから読む"| RD
     RC -->|"ページに適用する"| PG
-    RC -->|"写しを読む"| BP
+    RC -->|"コピーを読む"| BP
     RC -->|"トランザクションを作り直す"| UD
     RC -->|"一覧に入れる"| TX
     RC -->|"DDL ログを再生する"| DD

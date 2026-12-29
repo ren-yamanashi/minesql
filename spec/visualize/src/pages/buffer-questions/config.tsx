@@ -64,7 +64,7 @@ export const config: Answer = {
       when: "LRU リスト",
       then: "並べ方とダンプの値を持つ",
       figure: <LruConfig />,
-      effect: "境目、昇格、末尾の走査、ダンプの決まりが、この値を使う",
+      effect: "境目、昇格、末尾の走査、ダンプの規則が、この値を使う",
       details: [{ rule: "lru-config" }, { rule: "dump-config" }],
     },
     {
@@ -77,10 +77,10 @@ export const config: Answer = {
     },
     {
       id: "doublewrite",
-      when: "二重書き込みバッファ",
+      when: "ダブルライトバッファ",
       then: "ファイルの置き方の値を持つ",
       figure: <ValueTable rule="dblwr-config" />,
-      effect: "写しを書く専用のファイルの数、置き場所、大きさが決まる",
+      effect: "コピーを書く専用のファイルの数、置き場所、大きさが決まる",
       details: [{ rule: "dblwr-config" }],
     },
     {

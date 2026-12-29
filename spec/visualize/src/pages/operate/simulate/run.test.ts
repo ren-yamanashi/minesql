@@ -217,6 +217,10 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
     expectEqual(problemsOf(after), []);
   },
 
+  "keeps the page number of the root node": ({ before, after }) => {
+    expectEqual(findNode(after, after.root).page, findNode(before, before.root).page);
+  },
+
   "changes the records as an ordered map does": ({ before, operation, after }) => {
     // Another property compares the whole tree for these
     if (READS.includes(operation.kind)) return;

@@ -195,7 +195,7 @@ describe("titleOf", () => {
     { place: ["pool", "free"], expected: "フリーリスト" },
     { place: ["pool", "flush"], expected: "フラッシュリスト" },
     { place: ["pool", "lru", "block-3"], expected: "ブロック 3" },
-    { place: ["doublewrite"], expected: "二重書き込みファイル" },
+    { place: ["doublewrite"], expected: "ダブルライトファイル" },
   ])("names $place $expected", ({ place, expected }) => {
     // WHEN
     const title = titleOf(place);

@@ -33,7 +33,7 @@ const cleaned = (pool: Pool, id: number): Pool => ({
 const SX_NOTE = "SX ラッチは S ラッチと両立するので、書き出しの間もほかのスレッドはページを読める";
 const redoNote = (lsn: number): string =>
   `redo ログを LSN ${lsn} までディスクに書く。ディスク上のページが redo ログより先に進まないようにするため`;
-const COPY_NOTE = "データファイルへの書き込みが途中で止まっても、この写しからページを直せる";
+const COPY_NOTE = "データファイルへの書き込みが途中で止まっても、このコピーからページを直せる";
 
 /** Writes the pages of the batch to the doublewrite file and then to the data file, and empties the batch. */
 function writeBatch(trace: Trace, batch: Batch): void {
@@ -50,14 +50,14 @@ function writeBatch(trace: Trace, batch: Batch): void {
       ids.length === BATCH_PAGES
         ? `バッチが ${BATCH_PAGES} ページで満杯になった`
         : "この書き出しで積むページはもう無く、書き出しの区切りが来た"
-    }ので、ページ ${list} の写しを、${isLru ? "LRU の末尾" : "フラッシュリスト"}からの書き出し用のファイルへ 1 度に書く。${COPY_NOTE}`,
+    }ので、ページ ${list} のコピーを、${isLru ? "LRU の末尾" : "フラッシュリスト"}からの書き出し用のファイルへ 1 度に書く。${COPY_NOTE}`,
     rules: [{ rule: "dblwr-files", part: isLru ? "rows.番号が奇数のファイル" : "rows.番号が偶数のファイル" }],
     focus: { blocks: ids, parts: [`doublewrite-${batch.from}`] },
   });
   trace.pool = pages.reduce(stored, trace.pool);
   trace.show({
     path: [...visits(WRITE, "write-data"), ...visits(BATCH, "is-direct:yes", "write-pages")],
-    note: `このシミュレーションは O_DIRECT が使える環境を動かすので、二重書き込みファイルを同期せずに進む。データファイルのページ ${list} が、ブロックと同じ内容になる`,
+    note: `このシミュレーションは O_DIRECT が使える環境を動かすので、ダブルライトファイルを同期せずに進む。データファイルのページ ${list} が、ブロックと同じ内容になる`,
     focus: { blocks: ids, pages: numbers },
   });
   trace.pool = ids.reduce(cleaned, trace.pool);
@@ -91,7 +91,7 @@ export function stackPage(trace: Trace, batch: Batch, id: number, isBrief: boole
   const stack = visits(BATCH, ...(batch.ids.length === 0 ? [] : ["is-full:no"]), "stack");
   const redo = batch.ids.length === 0 ? visits(WRITE, "sync-redo") : [];
   batch.ids = [...batch.ids, id];
-  const stacked = `バッチには、ページ ${batch.ids.map((one) => blockOf(trace.pool, one).page).join("、")} がある。二重書き込みファイルにもデータファイルにも、まだ書かない`;
+  const stacked = `バッチには、ページ ${batch.ids.map((one) => blockOf(trace.pool, one).page).join("、")} がある。ダブルライトファイルにもデータファイルにも、まだ書かない`;
   if (isBrief) {
     trace.pool = synced(latched(trace.pool, id), page.lsn);
     trace.show({

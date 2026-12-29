@@ -57,8 +57,8 @@ responsibilities: {
 	"doublewrite": {
 		of:   "buffer"
 		does: true
-		name: "二重書き込み"
-		text: "ページをデータファイルへ書く前に、ページの写しを二重書き込みバッファのファイルへ書く"
+		name: "ダブルライト"
+		text: "ページをデータファイルへ書く前に、ページのコピーをダブルライトバッファのファイルへ書く"
 		links: [
 			{to: "elements.buffer.doublewrite"},
 			{to: "elements.buffer.doublewrite.file"},
@@ -267,16 +267,16 @@ rationales: {
 	}
 	"copy-first": {
 		of:    "buffer.doublewrite"
-		claim: "写しを先に書く"
+		claim: "コピーを先に書く"
 		because: [
 			"ページがファイルシステムのブロックより大きいので、書き込みが途中で止まるとページの一部だけが書かれる",
-			"クラッシュリカバリで書き込みが途中で止まったページを写しから直せる",
+			"クラッシュリカバリで書き込みが途中で止まったページをコピーから直せる",
 		]
 		links: [
 			{to: "responsibilities.doublewrite"},
 			{to: "rules.recover-from-copy"},
 		]
-		source: {section: "二重書き込み", lines: [474, 475]}
+		source: {section: "ダブルライト", lines: [474, 475]}
 	}
 	"fixed-configuration": {
 		of:    "buffer"

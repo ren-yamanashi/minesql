@@ -46,7 +46,7 @@ export function DoublewriteLevel() {
       <svg
         className="buffer-doublewrite"
         viewBox={`0 0 ${PANEL.width} ${PANEL.height}`}
-        aria-label="二重書き込みファイルの構成"
+        aria-label="ダブルライトファイルの構成"
       >
         <Arrowhead />
         {threads.map(({ name, box }) => (

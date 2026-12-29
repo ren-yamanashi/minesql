@@ -18,7 +18,7 @@ const TITLES: Record<string, string> = {
   "flush-list-head": "フラッシュリストに入れる位置",
   "flush-latch": "書き出すブロックのラッチ",
   "wal-before-page": "ページより先に redo ログを書く",
-  "all-through-doublewrite": "二重書き込みバッファを通す書き出し",
+  "all-through-doublewrite": "ダブルライトバッファを通す書き出し",
   "clean-after-write": "書き出しが終わったブロック",
   "free-removes-from-table": "フリーリストへ戻すブロック",
   "cleaner-interval": "ページクリーナーの周期",
