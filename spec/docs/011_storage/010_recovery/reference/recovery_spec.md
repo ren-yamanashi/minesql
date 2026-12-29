@@ -1,4 +1,4 @@
-# 起動とクラッシュリカバリの詳細仕様 (MySQL との対応)
+# クラッシュリカバリの詳細仕様 (MySQL との対応)
 
 - [recovery.md](../recovery.md) の論理モデルに対する、MySQL のソースとの対応
 - MySQL 8.4 (commit `aa461240`) の `storage/innobase/srv/srv0start.cc`、`storage/innobase/log/log0recv.cc`、`storage/innobase/buf/buf0dblwr.cc`、`storage/innobase/trx`、`storage/innobase/handler/ha_innodb.cc` を参照

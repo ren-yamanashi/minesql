@@ -1,4 +1,4 @@
-# 起動とクラッシュリカバリ
+# クラッシュリカバリ
 
 ## 仕様
 
@@ -12,5 +12,5 @@
   - DDL ログを再生する
   - パージを再開する
 
-1. 起動とクラッシュリカバリの論理モデル: [recovery.md](./recovery.md)
+1. クラッシュリカバリの論理モデル: [recovery.md](./recovery.md)
    - MySQL のソースとの対応: [reference/recovery_spec.md](./reference/recovery_spec.md)

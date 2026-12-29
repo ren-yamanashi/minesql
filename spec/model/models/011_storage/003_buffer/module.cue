@@ -245,7 +245,7 @@ elements: {
 		]
 	}
 	"recovery": {
-		name:     "起動とクラッシュリカバリ"
+		name:     "クラッシュリカバリ"
 		boundary: true
 		summary:  "データファイルのページのチェックサムを照合し、合わなければコピーで直す"
 		refs:     [{kind: "module", target: "011_storage/010_recovery"}]

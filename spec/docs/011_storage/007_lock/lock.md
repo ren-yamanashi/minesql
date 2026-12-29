@@ -217,7 +217,7 @@ flowchart LR
 - MineSQL 特有の仕様
   - ロックのモードは 2 に固定し、設定を持たない (MySQL はシステム変数で 0 から 2 を選べる)
     - MineSQL は AUTO-INC のテーブルロックを持たない
-- カウンタの値の決め方と保ち方は [ストレージエンジンの境界](../001_boundary/README.md) と [起動とクラッシュリカバリ](../010_recovery/README.md) に書く
+- カウンタの値の決め方と保ち方は [ストレージエンジンの境界](../001_boundary/README.md) と [クラッシュリカバリ](../010_recovery/README.md) に書く
 
 ## 処理の流れ
 
