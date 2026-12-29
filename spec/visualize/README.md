@@ -15,6 +15,7 @@ It reads the model of one module, which the header chooses. The address names th
 | `buffer-overview`  | buffer pool | the pool between its user and the files on disk, then its lists, then a block, and the parts of the doublewrite files |
 | `buffer-operate`   | buffer pool | a small pool the reader operates, and the steps each operation takes through it                                       |
 | `buffer-questions` | buffer pool | what a reader wants to know about the rules the two pages above do not show, each answered with a picture             |
+| `redo-overview`    | redo log    | the way of a change from memory to the files on disk, then a mini-transaction, the log buffer, a file and the threads |
 | `model`            | every one   | the modules, then the elements of each as class diagrams, one inside another                                          |
 
 ## Run
@@ -43,6 +44,7 @@ A directory `src/pages/<name>/` with `meta.ts` (the title, the question, the ord
 - `operate` is an exception: the model holds its rules as sentences, so `src/pages/operate/simulate/` (the tree) and `src/pages/operate/node/` (inside one node) carry them out by hand, and tests check that the steps follow the flows of the model
 - `buffer-operate` is the same exception for the buffer pool: `src/pages/buffer-operate/simulate/` carries out the rules on a pool of ten blocks, with the numbers of the rules made smaller in `scale.ts`, and shares the player and the list of steps of `operate`
 - `overview` and `layouts` are exceptions as well: they name the few fields and layouts of a page that they draw in a way of their own
+- `redo-overview` is an exception too: `src/pages/redo-overview/figures/` holds each picture as data, and one component draws them all
 - What the model does not hold and a page needs to draw goes in a data file of the page, apart from the code, with a test that it covers every item of the model
 
 ## Links

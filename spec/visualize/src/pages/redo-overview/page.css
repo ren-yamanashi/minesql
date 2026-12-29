@@ -1,0 +1,113 @@
+.redo-figure {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.overview-sheet .redo-figure {
+  position: absolute;
+  inset: 0;
+}
+
+/* The boxes of a panel start right of its left edge, which would cut their borders */
+.redo-overview .overview-sheet > h2,
+.redo-lead {
+  margin-left: 20px;
+}
+
+.redo-lead {
+  max-width: 1080px;
+  margin-top: 6px;
+  margin-bottom: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.redo-figure text {
+  fill: var(--text-muted);
+  font-size: 13px;
+}
+
+.redo-figure .is-middle {
+  text-anchor: middle;
+}
+
+.redo-figure .is-end {
+  text-anchor: end;
+}
+
+.redo-figure text.is-strong {
+  fill: var(--text);
+  font-weight: 700;
+}
+
+.redo-box {
+  fill: var(--surface);
+  stroke: var(--outside);
+}
+
+.redo-box.is-area {
+  fill: color-mix(in srgb, var(--outside) 8%, transparent);
+  stroke-dasharray: 5 4;
+}
+
+.redo-box.is-outside {
+  fill: var(--surface-muted);
+}
+
+.redo-box.is-full {
+  fill: #dfebfa;
+  stroke: var(--inside);
+}
+
+.redo-box.is-free {
+  fill: var(--surface);
+  stroke-dasharray: 3 2;
+}
+
+.redo-open .redo-box {
+  stroke: var(--accent);
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.redo-open:is(:hover, :focus-visible) .redo-box {
+  fill: color-mix(in srgb, var(--accent) 22%, var(--surface));
+}
+
+.redo-line {
+  fill: none;
+  stroke: var(--outside);
+  stroke-width: 1.5;
+}
+
+.redo-line.is-dashed {
+  stroke-dasharray: 4 3;
+}
+
+.redo-figure marker path {
+  fill: var(--outside);
+}
+
+.redo-name {
+  /* The box is wider than the name, and would keep the pointer from the parts below it */
+  pointer-events: none;
+}
+
+.redo-name div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 100%;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.redo-name .is-start {
+  justify-content: flex-start;
+  padding-left: 12px;
+}
