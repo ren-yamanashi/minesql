@@ -20,12 +20,6 @@ gates:
     include:
       - "spec/docs/011_storage/004_btree/btree.md"
 
-  property-review-011-storage-002-page:
-    hash: files
-    state_dir: spec/model/reviewed
-    include:
-      - "spec/model/models/011_storage/002_page/**"
-
   property-review-011-storage-003-buffer:
     hash: files
     state_dir: spec/model/reviewed
