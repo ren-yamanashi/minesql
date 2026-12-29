@@ -14,8 +14,8 @@ describe("graphAt", () => {
     expect(opening.map(({ id }) => id).sort()).toEqual(Object.keys(models).map(boxIdOf).sort());
     expect(opening.map(({ look }) => look)).toEqual(opening.map(() => "element"));
     expect(boxes).toContainEqual({
-      id: "011_storage/007_lock",
-      name: "ロック",
+      id: "011_storage/008_transaction",
+      name: "トランザクション",
       look: "outside",
       opens: false,
     });
