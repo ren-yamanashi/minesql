@@ -33,6 +33,12 @@ gates:
     include:
       - "spec/docs/011_storage/006_undo/undo_log.md"
 
+  mysql-review-011-storage-007-lock:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/docs/011_storage/007_lock/lock.md"
+
   mysql-review-011-storage-010-recovery:
     hash: files
     state_dir: spec/model/reviewed
