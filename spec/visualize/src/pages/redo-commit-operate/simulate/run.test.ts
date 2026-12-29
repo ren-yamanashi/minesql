@@ -123,6 +123,42 @@ describe("run", () => {
     expect([stateOf(last(frames), 1), stateOf(last(frames), 2)]).toEqual(["committed", "waiting"]);
   });
 
+  it("leaves a thread asleep whose wait event is after the ones that the synchronization passed", () => {
+    // GIVEN the commit of 1 written in the first block, and the commit of 2 in a later one that is not written
+    const log = after(startLog(), [change(1), commit(1), write, change(2), change(2), change(3), commit(2)]);
+
+    // WHEN
+    const frames = run(log, flush);
+
+    // THEN
+    expect(frames.flatMap(({ focus }) => focus?.transactions ?? [])).not.toContain(2);
+    expect([stateOf(last(frames), 1), stateOf(last(frames), 2)]).toEqual(["committed", "waiting"]);
+  });
+
+  it("leaves the events to the notifier when the synchronization passed more than one, even with no thread asleep", () => {
+    // GIVEN changes over more than one block, and no commit
+    const log = after(startLog(), [change(1), change(2), change(3), change(1), write]);
+
+    // WHEN
+    const frames = run(log, flush);
+
+    // THEN
+    expect(rulesOf(frames)).toContain("notify-up-to-synced");
+    expect(rulesOf(frames)).not.toContain("notify-by-flusher");
+  });
+
+  it("cancels the change of a transaction that stopped before the copy, whichever goes down", () => {
+    // GIVEN
+    const log = after(startLog(), [reserve(1)]);
+
+    // WHEN
+    const results = (["server", "os"] as const).map((what) => run(log, { kind: "crash", what }).at(-1)?.result);
+
+    // THEN
+    const canceled = "トランザクション 1 の進行中の変更は、コミットしていないので取り消される";
+    expect(results).toEqual([canceled, canceled]);
+  });
+
   it("leaves what is written when the server goes down, and only what is synchronized when the OS does", () => {
     // GIVEN a commit that returned, one that is written, and a change in the log buffer
     const [server, os] = examples.slice(-2);
