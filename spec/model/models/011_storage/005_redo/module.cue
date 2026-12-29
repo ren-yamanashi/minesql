@@ -461,7 +461,7 @@ relations: {
 		from:  "redo.threads.checkpointer"
 		kind:  "uses"
 		to:    "buffer"
-		label: "ページの同期の書き出しを要求する"
+		label: "ページの同期フラッシュを要求する"
 		links: [
 			{to: "flows.checkpointer-round", part: "steps.request-sync-flush"},
 			{to: "rules.request-sync-flush"},
