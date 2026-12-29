@@ -200,7 +200,7 @@ terms: {
 		]
 		source: [
 			{section: "ページクリーナー", lines: [197]},
-			{section: "目標のページ数の計算", lines: [237]},
+			{section: "目標のページ数の計算", lines: [238]},
 		]
 	}
 }
@@ -215,7 +215,7 @@ rationales: {
 			{to: "terms.midpoint"},
 			{to: "elements.buffer.lruList.newSublist"},
 		]
-		source: {section: "midpoint 挿入と昇格までの猶予", lines: [484]}
+		source: {section: "midpoint 挿入と昇格までの猶予", lines: [498]}
 	}
 	"promote-delay": {
 		of:         "buffer.lruList"
@@ -226,7 +226,7 @@ rationales: {
 			{to: "rules.promote-old"},
 			{to: "elements.buffer.lruList.oldSublist"},
 		]
-		source: {section: "midpoint 挿入と昇格までの猶予", lines: [485]}
+		source: {section: "midpoint 挿入と昇格までの猶予", lines: [499]}
 	}
 	"flush-list-order": {
 		of:         "buffer.flushList"
@@ -241,14 +241,14 @@ rationales: {
 			{to: "rules.checkpoint-advance"},
 			{to: "elements.buffer.pageCleaner"},
 		]
-		source: {section: "フラッシュリストとチェックポイント", lines: [489, 490, 491, 492]}
+		source: {section: "フラッシュリストとチェックポイント", lines: [503, 504, 505, 506]}
 	}
 	"redo-before-page": {
 		of:      "buffer.pageCleaner"
 		claim:   "ページを書く前に redo ログを書く"
 		because: ["ディスク上のページが redo ログより先に進まないようにするため"]
 		links:   [{to: "rules.wal-before-page"}]
-		source:  {section: "フラッシュリストとチェックポイント", lines: [493]}
+		source:  {section: "フラッシュリストとチェックポイント", lines: [507]}
 	}
 	"two-inputs": {
 		of:      "buffer.pageCleaner"
@@ -260,14 +260,14 @@ rationales: {
 			{to: "rules.dirty-ratio"},
 			{to: "rules.redo-ratio"},
 		]
-		source: {section: "書き出し量の調整", lines: [497, 498]}
+		source: {section: "書き出し量の調整", lines: [511, 512]}
 	}
 	"smoothing": {
 		of:      "buffer.pageCleaner"
 		claim:   "目標のページ数を、平均の書き出し速度とならす"
 		because: ["書き出しの量が周ごとに大きく変わり、I/O が一時に集中するのを防ぐため"]
 		links:   [{to: "rules.flush-target"}]
-		source:  {section: "書き出し量の調整", lines: [499]}
+		source:  {section: "書き出し量の調整", lines: [513]}
 	}
 	"copy-first": {
 		of:    "buffer.doublewrite"
@@ -280,7 +280,7 @@ rationales: {
 			{to: "responsibilities.doublewrite"},
 			{to: "rules.recover-from-copy"},
 		]
-		source: {section: "ダブルライト", lines: [503, 504]}
+		source: {section: "ダブルライト", lines: [517, 518]}
 	}
 	"fixed-configuration": {
 		of:    "buffer"
@@ -300,7 +300,7 @@ rationales: {
 			{to: "rules.io-config"},
 			{to: "rules.dump-config"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [508, 509]}
+		source:           {section: "MineSQL の設計の要点", lines: [522, 523]}
 		differsFromMySQL: true
 	}
 }

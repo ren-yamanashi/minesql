@@ -186,7 +186,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [52]},
-			{section: "ダブルライトバッファ", lines: [277, 289]},
+			{section: "ダブルライトバッファ", lines: [278, 290]},
 		]
 	}
 	"buffer.doublewrite.batch": {
@@ -242,7 +242,7 @@ elements: {
 		]
 		source: [
 			{section: "ブロック", lines: [93, 95]},
-			{section: "ページの変更", lines: [403]},
+			{section: "ページの変更", lines: [410]},
 		]
 	}
 	"recovery": {
@@ -251,7 +251,7 @@ elements: {
 		summary:  "データファイルのページのチェックサムを照合し、合わなければコピーで直す"
 		refs:     [{kind: "module", target: "011_storage/010_recovery"}]
 		links:    [{to: "rules.recover-from-copy"}]
-		source:   {section: "ダブルライトバッファ", lines: [297]}
+		source:   {section: "ダブルライトバッファ", lines: [298]}
 	}
 }
 
@@ -266,7 +266,7 @@ relations: {
 		to:     "buffer.doublewrite.file"
 		label:  "バッチを書く"
 		links:  [{to: "flows.batch-write", part: "steps.write-copies"}]
-		source: {section: "ダブルライトバッファ", lines: [289]}
+		source: {section: "ダブルライトバッファ", lines: [290]}
 	}
 	"count-block": {from: "buffer.pageCount", kind: "uses", to: "buffer.block", label: "ページの出入りで数える", source: {section: "構成要素", lines: [67]}}
 	"free-block": {
@@ -390,7 +390,7 @@ relations: {
 		links: [{to: "flows.modify-page"}]
 		source: [
 			{section: "ブロック", lines: [93, 95]},
-			{section: "ページの変更", lines: [403]},
+			{section: "ページの変更", lines: [410]},
 		]
 	}
 	"recovery-doublewrite": {
@@ -399,28 +399,28 @@ relations: {
 		to:     "buffer.doublewrite.file"
 		label:  "チェックサムが合わないページをコピーで直す"
 		links:  [{to: "rules.recover-from-copy"}]
-		source: {section: "ダブルライトバッファ", lines: [297]}
+		source: {section: "ダブルライトバッファ", lines: [298]}
 	}
 }
 
 references: {
 	"refman-buffer-pool": {
-		source: {section: "参考資料", lines: [513]}
+		source: {section: "参考資料", lines: [527]}
 		title:  "MySQL 8.4 Reference Manual: 17.5.1 Buffer Pool"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool.html"
 	}
 	"refman-doublewrite-buffer": {
-		source: {section: "参考資料", lines: [514]}
+		source: {section: "参考資料", lines: [528]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.4 Doublewrite Buffer"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-doublewrite-buffer.html"
 	}
 	"refman-read-ahead": {
-		source: {section: "参考資料", lines: [515]}
+		source: {section: "参考資料", lines: [529]}
 		title:  "MySQL 8.4 Reference Manual: 17.8.3.4 Configuring InnoDB Buffer Pool Prefetching (Read-Ahead)"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-performance-read_ahead.html"
 	}
 	"refman-flushing": {
-		source: {section: "参考資料", lines: [516]}
+		source: {section: "参考資料", lines: [530]}
 		title:  "MySQL 8.4 Reference Manual: 17.8.3.5 Configuring Buffer Pool Flushing"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool-flushing.html"
 	}
@@ -428,7 +428,7 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [83, 112, 121, 154, 159, 171, 178, 183, 213, 224, 273, 298, 305, 315, 460, 476]
+		lines:  [83, 112, 121, 154, 159, 171, 178, 183, 214, 225, 274, 299, 306, 316, 469, 490]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"section-pointer": {
@@ -436,21 +436,21 @@ excluded: {
 		reason: "計算を書いた節を案内する行。計算は rules の flush-target ほかが持つ"
 	}
 	"mysql-only": {
-		lines:  [114, 314, 475]
+		lines:  [114, 315, 489]
 		reason: "MineSQL が従わない MySQL の仕様 (大きさを変えるときのブロックの移動、システム変数での変更、動かしながらのページ ID の書き出しと読み戻し)。MineSQL の仕様は rules の size-from-config、io-config、no-online-dump が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [113, 115, 116, 117, 155, 179, 214, 215, 216, 220, 299, 300, 316, 477, 478, 508]
+		lines:  [113, 115, 116, 117, 155, 179, 215, 216, 217, 221, 300, 301, 317, 491, 492, 522]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}
 	"mysql-same-notes": {
-		lines:  [301]
+		lines:  [302]
 		part:   "行の「MySQL と同じく」の句"
 		reason: "MySQL と同じであることは、行を引く項目の differsFromMySQL が、行の述べる部分を挙げないことが持つ"
 	}
 	"mysql-only-note": {
-		lines:  [466]
+		lines:  [476]
 		part:   "行の括弧にある、名前をシステム変数で変えられること"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の dump-config が持つ"
 	}

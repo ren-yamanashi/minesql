@@ -449,6 +449,9 @@
   "rules.restore": {
     "pages": ["buffer-operate"]
   },
+  "rules.restore-pace": {
+    "reason": "Not shown yet: the restart in the simulation reads the pages back one after another, without a step that checks for other work and waits"
+  },
   "rules.dump-enabled": {
     "pages": ["buffer-questions"]
   },

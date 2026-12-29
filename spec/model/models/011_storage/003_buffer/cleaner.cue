@@ -217,7 +217,7 @@ rules: {
 		]
 		source: [
 			{section: "ページクリーナー", lines: [208]},
-			{section: "目標のページ数の計算", lines: [259]},
+			{section: "目標のページ数の計算", lines: [260]},
 		]
 	}
 	"wal-before-page": {
@@ -246,26 +246,29 @@ rules: {
 		source: {section: "ページクリーナー", lines: [210]}
 	}
 	"flush-at-shutdown": {
-		of:         "buffer.pageCleaner"
-		shape:      "reaction"
-		on:         "ストレージエンジンが終了するとき"
-		then:       ["フラッシュリストが空になるまでダーティーページを書き出す", "止まる"]
-		actor:      "ページクリーナー"
-		notes:      ["正常終了の設定が 2 なら、ページクリーナーは書き出さずに止まる"]
+		of:    "buffer.pageCleaner"
+		shape: "reaction"
+		on:    "ストレージエンジンが終了するとき"
+		then:  ["フラッシュリストが空になるまでダーティーページを書き出す", "止まる"]
+		actor: "ページクリーナー"
+		notes: [
+			"正常終了の設定が 2 なら、ページクリーナーは書き出さずに止まる",
+			"ストレージエンジンが起動に失敗して終了するときも、ページクリーナーは書き出さずに止まる",
+		]
 		quantities: [{part: "notes.1", subject: "正常終了の設定", value: 2}]
 		links: [
 			{to: "elements.buffer.flushList"},
 			{to: "terms.dirty-page"},
 		]
 		refs:   [{kind: "module", target: "011_storage/010_recovery"}]
-		source: {section: "ページクリーナー", lines: [211, 212]}
+		source: {section: "ページクリーナー", lines: [211, 212, 213]}
 	}
 	"cleaner-threads": {
 		of:               "buffer.pageCleaner"
 		shape:            "invariant"
 		statement:        "ページクリーナーのスレッドは 1 つ"
 		quantities:       [{part: "statement", subject: "ページクリーナーのスレッドの数", value: 1}]
-		source:           {section: "ページクリーナー", lines: [214]}
+		source:           {section: "ページクリーナー", lines: [215]}
 		differsFromMySQL: true
 	}
 	"cleaner-config": {
@@ -295,8 +298,8 @@ rules: {
 			{part: "rows.サーバーに処理がないときの書き出しの割合", subject: "サーバーに処理がないときの書き出しの割合の既定", value: 100, unit: "%"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [215, 216, 217, 218, 219]},
-			{section: "目標のページ数の計算", lines: [232, 233]},
+			{section: "ページクリーナー", lines: [216, 217, 218, 219, 220]},
+			{section: "目標のページ数の計算", lines: [233, 234]},
 		]
 		differsFromMySQL: ["name"]
 	}
@@ -309,7 +312,7 @@ rules: {
 			{to: "rules.flush-target"},
 			{to: "elements.redo"},
 		]
-		source:           {section: "ページクリーナー", lines: [220]}
+		source:           {section: "ページクリーナー", lines: [221]}
 		differsFromMySQL: true
 	}
 	"flush-latch": {
@@ -325,7 +328,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
 			{to: "flows.write-page", as: "precedes"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [426, 427]}
+		source: {section: "ページクリーナーの 1 周", lines: [433, 434]}
 	}
 	"flush-latch-wait": {
 		of:     "buffer.block"
@@ -360,7 +363,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.Pin"},
 			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [428, 429, 430, 431]}
+		source: {section: "ページクリーナーの 1 周", lines: [435, 436, 437, 438]}
 	}
 	"stay-in-lru-if-pinned": {
 		of:    "buffer.lruList"
@@ -376,7 +379,7 @@ rules: {
 			{to: "elements.buffer.freeList", from: "then.1"},
 			{to: "elements.buffer.lruList", from: "then.2"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [437]}
+		source: {section: "ページクリーナーの 1 周", lines: [444]}
 	}
 	"checkpoint-advance": {
 		of:    "buffer.flushList"
@@ -389,7 +392,7 @@ rules: {
 			{to: "rules.checkpoint-from-tail"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [438]}
+		source: {section: "ページクリーナーの 1 周", lines: [445]}
 	}
 }
 
@@ -478,7 +481,7 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423]}
+		source: {section: "ページクリーナーの 1 周", lines: [418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430]}
 	}
 	"write-page": {
 		of:   "buffer.pageCleaner"
@@ -536,6 +539,6 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [432, 433, 434, 435, 436]}
+		source: {section: "ページクリーナーの 1 周", lines: [439, 440, 441, 442, 443]}
 	}
 }

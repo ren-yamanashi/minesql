@@ -49,6 +49,7 @@
 - 未完了の読み込みが半分を超えたら先読みしない: [buf0rea.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0rea.cc#L64)
 - 初回アクセスで線形先読みを試す: [buf0buf.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0buf.cc#L4596-L4599)
 - トランザクションシステムのページでは先読みせず、そのページを含む単位がファイルに収まらなければ先読みしない: [buf0rea.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0rea.cc#L368-L393)
+- 起動の途中で、ロールバックセグメントの準備が済む前なら先読みしない: [buf0rea.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0rea.cc#L352-L355)、[srv0start.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/srv/srv0start.cc#L2260-L2261)
 - 許す外れの数は 64 − 閾値と先読みの単位の小さい方: [buf0rea.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0rea.cc#L415-L416)
 - ランダム先読みは既定で無効 (MineSQL は持たない): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L23232-L23235)
 
@@ -63,6 +64,8 @@
 - 1 行に「テーブルスペース ID,ページ番号」を書き、割合を掛けた数が 0 なら 1 にする: [buf0dump.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dump.cc#L276-L315)
 - 読み戻しは並べ替えてから読み、開けないテーブルスペースは飛ばす: [buf0dump.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dump.cc#L567-L615)
 - 読み戻しはファイルを開けなければ行わず、読むページ ID の数に上限がある: [buf0dump.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dump.cc#L454-L459)、[buf0dump.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dump.cc#L487-L493)
+- 読み取れない行が 1 つでもあれば読み戻さない: [buf0dump.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dump.cc#L466-L485)
+- I/O 容量と同じ数のページ ID ごとに、ほかの処理があれば待つ: [buf0dump.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dump.cc#L377-L428)、[buf0dump.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dump.cc#L647)
 - すでにバッファプールにあるページは読み込まない: [buf0buf.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0buf.cc#L4930-L4935)
 - 正常終了の設定が 2 なら終了時に書き出さない: [buf0dump.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dump.cc#L702)
 - 動かしながらの書き出しと読み戻しのシステム変数: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22603-L22607)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22653-L22657)
@@ -100,7 +103,7 @@
 - サーバーに処理がないときの書き出し量: [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L3387-L3389)、[srv0srv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/srv/srv0srv.cc#L466)
 - 隣接ページの同時フラッシュの既定は 0 (MineSQL は持たない): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22676-L22682)
 - 全ての書き出しをダブルライトバッファに通す: [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L1252)
-- 終了時はフラッシュリストが空になるまで書き出し、正常終了の設定が 2 なら書き出さない: [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L3412-L3418)、[buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L3505-L3524)
+- 終了時はフラッシュリストが空になるまで書き出し、正常終了の設定が 2 か、起動に失敗して終了するなら書き出さない: [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L3412-L3418)、[buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L3505-L3524)
 - 書き出しの前の SX ラッチと I/O の状態 (フラッシュリストからは待ち、LRU と単一ページは取れなければ飛ばす): [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L1300-L1368)
 
 ### ダブルライトバッファ
