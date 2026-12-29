@@ -576,6 +576,19 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
   },
 };
 
+const NAMED_PROPERTIES = Object.entries(PROPERTIES);
+
+/** Checks all properties on one step, because a test for each property runs the same operations once more. */
+function holdsAll(step: Step): void {
+  for (const [name, holds] of NAMED_PROPERTIES) {
+    try {
+      holds(step);
+    } catch (cause) {
+      throw new Error(`does not hold: ${name}`, { cause });
+    }
+  }
+}
+
 const EDGES_NOT_IN_MODEL = [
   // The insert of a new key can shrink a record with a delete mark, and its update merges as a delete does
   "delete: mark-secondary -> should-merge",
@@ -906,35 +919,31 @@ describe("run", () => {
     expect(after).toEqual(tree);
   });
 
-  it.each(Object.entries(PROPERTIES))(
-    "%s, after any series of operations",
-    async (_, holds) => {
-      await fc.assert(
-        // GIVEN
-        fc.property(series, anyKey, (operations, key) => {
-          let tree = emptyTree;
-          for (const operation of operations) {
-            // WHEN
-            const step = stepOf(tree, operation);
+  it("holds every property after any series of operations", async () => {
+    await fc.assert(
+      // GIVEN
+      fc.property(series, anyKey, (operations, key) => {
+        let tree = emptyTree;
+        for (const operation of operations) {
+          // WHEN
+          const step = stepOf(tree, operation);
 
-            // THEN
-            holds(step);
-            holds(stepOf(tree, { kind: "search", key }));
-            holds(stepOf(tree, { kind: "scan", key }));
-            holds(stepOf(tree, { kind: "scan", key, isBackward: true }));
-            holds(stepOf(tree, { kind: "scan", key, isBackward: true, interrupt: operation }));
-            // The keys of a tree are spread evenly, so a range from a key on gets each number of pages
-            holds(stepOf(tree, { kind: "estimate", key, to: MAX_KEY }));
-            if ("key" in operation && operation.key >= key)
-              holds(stepOf(tree, { kind: "estimate", key, to: operation.key }));
-            tree = step.after;
-          }
-        }),
-        { numRuns: 200 },
-      );
-    },
-    60_000,
-  );
+          // THEN
+          holdsAll(step);
+          holdsAll(stepOf(tree, { kind: "search", key }));
+          holdsAll(stepOf(tree, { kind: "scan", key }));
+          holdsAll(stepOf(tree, { kind: "scan", key, isBackward: true }));
+          holdsAll(stepOf(tree, { kind: "scan", key, isBackward: true, interrupt: operation }));
+          // The keys of a tree are spread evenly, so a range from a key on gets each number of pages
+          holdsAll(stepOf(tree, { kind: "estimate", key, to: MAX_KEY }));
+          if ("key" in operation && operation.key >= key)
+            holdsAll(stepOf(tree, { kind: "estimate", key, to: operation.key }));
+          tree = step.after;
+        }
+      }),
+      { numRuns: 200 },
+    );
+  }, 60_000);
 
   it.each([
     { count: 6, sizes: [1], trees: 33520 },
