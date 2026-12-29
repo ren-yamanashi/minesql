@@ -1,6 +1,7 @@
 # The files that make a recorded review stale (docs/verification.md, "Reviews by an AI agent").
 # `spec-model review verify` names one gate of each kind for every module under spec/model/models,
-# so a new module needs its gates here. A module needs its coverage-review gate once it has a table in spec/visualize/coverage.
+# so a new module needs its gates here. A module needs its coverage-review gate once it has a table in spec/visualize/coverage,
+# and its property-review gate once it has a simulation (a page under spec/visualize/src/pages with a directory simulate).
 gates:
   mysql-review-011-storage-002-page:
     hash: files
