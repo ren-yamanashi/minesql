@@ -207,7 +207,8 @@ rules: {
 			{to: "rules.insert-to-right-sibling-done", from: "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)", as: "refines"},
 			{to: "relations.node-siblings"},
 		]
-		source: {section: "永続カーソル", lines: [367, 368, 369, 370, 379]}
+		source:           {section: "永続カーソル", lines: [367, 368, 369, 370, 379]}
+		differsFromMySQL: ["rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)", "rows.挿入"]
 	}
 	"scan-backward-reads-moved": {
 		of:        "btree.persistentCursor"
@@ -221,7 +222,8 @@ rules: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node.record"},
 		]
-		source: {section: "永続カーソル", lines: [380]}
+		source:           {section: "永続カーソル", lines: [380]}
+		differsFromMySQL: true
 	}
 	"restore-search-mode": {
 		of:     "btree.persistentCursor"

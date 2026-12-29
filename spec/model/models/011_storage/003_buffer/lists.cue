@@ -195,7 +195,8 @@ rules: {
 			{to: "rules.promote-old", as: "refines"},
 			{to: "rules.lru-scan-depth", as: "refines"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [151]}
+		source:           {section: "フリーリストと LRU リスト", lines: [151]}
+		differsFromMySQL: true
 	}
 	"first-modification-lsn": {
 		of:        "buffer.block"
@@ -286,10 +287,11 @@ rules: {
 		source:     {section: "ページテーブル", lines: [168]}
 	}
 	"page-table-locks": {
-		of:         "buffer.pageTable"
-		shape:      "invariant"
-		statement:  "複数の rw ロックで区切って守り、rw ロックの数は 16 で固定"
-		quantities: [{part: "statement", subject: "rw ロックの数", value: 16}]
-		source:     {section: "ページテーブル", lines: [168, 169, 171]}
+		of:               "buffer.pageTable"
+		shape:            "invariant"
+		statement:        "複数の rw ロックで区切って守り、rw ロックの数は 16 で固定"
+		quantities:       [{part: "statement", subject: "rw ロックの数", value: 16}]
+		source:           {section: "ページテーブル", lines: [168, 169, 171]}
+		differsFromMySQL: true
 	}
 }

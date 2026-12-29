@@ -22,6 +22,7 @@ rules: {
 			{section: "構成要素", lines: [36]},
 			{section: "ブロック", lines: [112]},
 		]
+		differsFromMySQL: ["otherwise"]
 	}
 	"one-page-per-block": {
 		of:        "buffer.block"
@@ -192,7 +193,8 @@ rules: {
 			{to: "elements.btree"},
 			{to: "rules.free-removes-from-table"},
 		]
-		source: {section: "ブロック", lines: [98, 99, 100, 101, 102, 103, 113]}
+		source:           {section: "ブロック", lines: [98, 99, 100, 101, 102, 103, 113]}
+		differsFromMySQL: ["rows.B+Tree の右の兄弟ノードへのマージ", "rows.B+Tree の右の兄弟ノードの先頭への挿入"]
 	}
 	"saved-position-valid": {
 		of:         "buffer.block"
@@ -245,7 +247,8 @@ rules: {
 			{to: "responsibilities.allocate"},
 			{to: "responsibilities.no-resize"},
 		]
-		source: {section: "ブロック", lines: [109]}
+		source:           {section: "ブロック", lines: [109]}
+		differsFromMySQL: true
 	}
 	"block-count": {
 		of:         "buffer"
@@ -256,7 +259,8 @@ rules: {
 			{to: "elements.buffer.block"},
 			{to: "rules.size-from-config"},
 		]
-		source: {section: "ブロック", lines: [111]}
+		source:           {section: "ブロック", lines: [111]}
+		differsFromMySQL: true
 	}
 }
 

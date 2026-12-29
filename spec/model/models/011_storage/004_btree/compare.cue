@@ -88,7 +88,8 @@ rules: {
 			{to: "rules.column-compare", part: "rows.VARCHAR", as: "refines"},
 			{to: "rules.collation-compare"},
 		]
-		source: {section: "キーの比較", lines: [323]}
+		source:           {section: "キーの比較", lines: [323]}
+		differsFromMySQL: true
 	}
 	"collation-compare": {
 		of:        "btree.node.record"

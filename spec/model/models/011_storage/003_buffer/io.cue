@@ -212,7 +212,8 @@ rules: {
 			{to: "rules.async-io", from: "notes.1"},
 			{to: "rules.io-threads", from: "notes.1"},
 		]
-		source: {section: "ファイルの読み書き", lines: [294, 295]}
+		source:           {section: "ファイルの読み書き", lines: [294, 295]}
+		differsFromMySQL: ["statement"]
 	}
 	"dump": {
 		of:    "buffer.lruList"
@@ -302,12 +303,14 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file", as: "refines"},
 		]
-		source: {section: "ダンプと復元", lines: [448]}
+		source:           {section: "ダンプと復元", lines: [448]}
+		differsFromMySQL: true
 	}
 	"no-online-dump": {
-		of:        "buffer.lruList"
-		shape:     "invariant"
-		statement: "動かしながらの書き出しと読み戻しは持たない"
-		source:    {section: "ダンプと復元", lines: [449]}
+		of:               "buffer.lruList"
+		shape:            "invariant"
+		statement:        "動かしながらの書き出しと読み戻しは持たない"
+		source:           {section: "ダンプと復元", lines: [449]}
+		differsFromMySQL: true
 	}
 }

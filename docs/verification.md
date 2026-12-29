@@ -71,14 +71,16 @@ A step from one form to the next can lose a statement or change what a statement
 
 ## Comparison with a running MySQL server (planned)
 
-- An item of the model is taken to match MySQL unless the item carries a mark that says the item differs from MySQL
-- For each item without the mark, a test gives the same operations to a MySQL server, reads the state that MySQL exposes, and compares the state with what the item states. The test names the item by its ID
+- The model marks what differs from MySQL. An item carries the mark `differsFromMySQL` for the whole item, or for the parts of the item that the mark names (e.g. the two rows about the right sibling node, in the rule that lists the operations that increment the modify clock of a page). An item without the mark, and a part that the mark does not name, is taken to match MySQL
+- The mark is in the model, and `vp run check` fails when the mark names a part that the item does not have. The tests below are planned
+- For each item or part without the mark, a test gives the same operations to a MySQL server, reads the state that MySQL exposes, and compares the state with what the item states. The test names the item by its ID
 - Example: after a test reads the pages of one read-ahead area in ascending order, the increase of the status variable `Innodb_buffer_pool_read_ahead` equals the number of pages that the read-ahead rule states
-- `vp run check` fails when an item without the mark is named by no test
+- `vp run check` fails when an item or a part without the mark is named by no test
 - The tests need a MySQL server, so a developer runs them. markgate records a hash of the model and the tests when the tests pass, so that a change made without running the tests again is blocked
 - The comparison does not verify
   - what MySQL does not expose (e.g. the order of two steps inside one operation), which is compared by reading the source of MySQL
-  - an item that carries the mark, since no server behaves as the item states
+  - an item or a part that carries the mark, since no server behaves as it states
+  - what matches MySQL inside a marked part, since the mark names a field or a row and nothing smaller (e.g. that several rw-locks guard the page table, in the rule that fixes their number at 16)
 
 ## Tests over every item of the model
 

@@ -14,7 +14,7 @@
 - a list item, a table row or a diagram line of the specification of a module is cited by no item of the model and is not listed in `excluded`
 - an item names (in `links`) an item, or a part of an item, that the model does not have
 - an item, followed through the items it details (`refines` in `links`), leads back to itself
-- a field put on a sentence of an item (`quantities`, `reasons`, `latches`, `examples`) names (in `part`) a sentence that the item does not have, or a link does so in `from`
+- a field put on a sentence of an item (`quantities`, `reasons`, `latches`, `examples`) names (in `part`) a sentence that the item does not have, or a link does so in `from`, or the mark of what differs from MySQL (`differsFromMySQL`) names a part that the item does not have
 
 ## Reviews
 

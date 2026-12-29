@@ -291,6 +291,7 @@ rationales: {
 			{to: "rules.io-config"},
 			{to: "rules.dump-config"},
 		]
-		source: {section: "MineSQL の設計の要点", lines: [479, 480]}
+		source:           {section: "MineSQL の設計の要点", lines: [479, 480]}
+		differsFromMySQL: true
 	}
 }

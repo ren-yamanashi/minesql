@@ -649,6 +649,6 @@ excluded: {
 	"mysql-difference-notes": {
 		lines:  [99, 100, 229, 230, 231, 304, 305, 306, 307, 323, 324, 379, 380, 432, 613, 614]
 		part:   "行の括弧にある、MySQL との違いと MySQL と同じことの注記"
-		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
+		reason: "MySQL との違いの中身は、モデルに持たない。違いがあるか同じかは、行を引く項目の differsFromMySQL が持つ"
 	}
 }

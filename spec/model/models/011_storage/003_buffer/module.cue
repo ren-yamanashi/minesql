@@ -440,12 +440,12 @@ excluded: {
 	"mysql-difference-notes": {
 		lines:  [109, 111, 112, 113, 151, 171, 199, 200, 201, 205, 277, 278, 294, 448, 449, 479]
 		part:   "行の括弧にある MySQL との違いの注記"
-		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
+		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}
 	"mysql-same-notes": {
 		lines:  [279]
 		part:   "行の「MySQL と同じく」の句"
-		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
+		reason: "MySQL と同じであることは、行を引く項目の differsFromMySQL が、行の述べる部分を挙げないことが持つ"
 	}
 	"mysql-only-note": {
 		lines:  [437]

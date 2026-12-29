@@ -91,4 +91,25 @@ func TestCheckParts(t *testing.T) {
 			t.Errorf("checkParts = %v, want %v", got, want)
 		}
 	})
+
+	t.Run("MySQL と違う部分の並びの指す先が無ければ、項目と、指す先を返し、項目の全体の印は返さない", func(t *testing.T) {
+		// GIVEN
+		root := map[string]any{"rules": map[string]any{
+			"r": map[string]any{
+				"statement":        "s",
+				"rows":             []any{map[string]any{"key": []any{"LE"}}},
+				"differsFromMySQL": []any{"statement", "rows.LE", "rows.GE"},
+			},
+			"whole": map[string]any{"statement": "s", "differsFromMySQL": true},
+		}}
+
+		// WHEN
+		got := checkParts(root)
+
+		// THEN
+		want := []string{"rules.r marks rows.GE as different from MySQL, which the item does not have"}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("checkParts = %v, want %v", got, want)
+		}
+	})
 }

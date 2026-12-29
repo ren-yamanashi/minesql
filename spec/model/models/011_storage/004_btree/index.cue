@@ -87,7 +87,8 @@ rules: {
 			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 			{to: "elements.btree.index", part: "attributes.キーのカラムの並び"},
 		]
-		source: {section: "インデックス", lines: [99]}
+		source:           {section: "インデックス", lines: [99]}
+		differsFromMySQL: true
 	}
 	"search-from-root": {
 		of:        "btree.index"
@@ -97,7 +98,8 @@ rules: {
 			{to: "flows.search"},
 			{to: "relations.index-root"},
 		]
-		source: {section: "インデックス", lines: [100]}
+		source:           {section: "インデックス", lines: [100]}
+		differsFromMySQL: true
 	}
 }
 
@@ -225,7 +227,8 @@ rationales: {
 			{to: "elements.btree.index", part: "attributes.レコードの位置を一意に決めるキーのカラム数"},
 			{to: "rules.clustered-key-is-primary-key"},
 		]
-		source: {section: "MineSQL の設計の要点", lines: [613]}
+		source:           {section: "MineSQL の設計の要点", lines: [613]}
+		differsFromMySQL: true
 	}
 	"no-off-page": {
 		of:         "btree.node.record"
@@ -239,6 +242,7 @@ rationales: {
 			{to: "elements.undo"},
 			{to: "elements.purge"},
 		]
-		source: {section: "MineSQL の設計の要点", lines: [614]}
+		source:           {section: "MineSQL の設計の要点", lines: [614]}
+		differsFromMySQL: true
 	}
 }
