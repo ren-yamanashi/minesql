@@ -1,6 +1,6 @@
 import { visits } from "../../operate/simulate/trace";
 import { AGGRESSIVE, MARGIN, SYNC } from "../bounds";
-import { BUSY_SECONDS, CHECKPOINT_SECONDS } from "../scale";
+import { BUSY_SECONDS, CHECKPOINT_SECONDS, WINDOW } from "../scale";
 import {
   candidateOf,
   dirtyPages,
@@ -12,6 +12,7 @@ import {
   mib,
   requestedLsn,
   type Space,
+  withCandidate,
 } from "../space";
 import { reuseFiles } from "./files";
 import type { Trace } from "./trace";
@@ -23,7 +24,7 @@ function start(trace: Trace): boolean {
   const { clock, lsn, checkpoint, checkpointer } = trace.space;
   const { isWoken, seen } = checkpointer;
   const now = isWoken ? clock : clock + 1;
-  trace.space = { ...trace.space, clock: now, checkpointer: { seen: lsn, isWoken: false } };
+  trace.space = { ...trace.space, clock: now, checkpointer: { seen: isWoken ? seen : lsn, isWoken: false } };
   const since = now - checkpoint.at;
   const isBusy = lsn !== seen;
   const isSkipped = !isWoken && isBusy && since < BUSY_SECONDS;
@@ -35,8 +36,8 @@ function start(trace: Trace): boolean {
     note: isWoken
       ? woken
       : isSkipped
-        ? `${timed}。前の周の後に変更があり、前回のチェックポイントから ${since} 秒で ${BUSY_SECONDS} 秒たっていないので、この周は空きもチェックポイントも確かめない`
-        : `${timed}。${isBusy ? `前回のチェックポイントから ${since} 秒たっている` : "前の周の後に変更が無い"}ので、空きとチェックポイントを確かめる`,
+        ? `${timed}。前に 1 秒待って始めた周より後に変更があり、前回のチェックポイントから ${since} 秒で ${BUSY_SECONDS} 秒たっていないので、この周は空きもチェックポイントも確かめない`
+        : `${timed}。${isBusy ? `前回のチェックポイントから ${since} 秒たっている` : "前に 1 秒待って始めた周より後に変更が無い"}ので、空きとチェックポイントを確かめる`,
     rules: [
       { rule: "checkpointer-interval" },
       { rule: "checkpointer-round-check", part: isWoken ? "rows.1" : isSkipped ? "rows.3" : undefined },
@@ -47,6 +48,7 @@ function start(trace: Trace): boolean {
 }
 
 function checkSpace(trace: Trace): void {
+  trace.space = withCandidate(trace.space);
   const { space } = trace;
   const requested = requestedLsn(space);
   const gap = `差は、今の LSN ${space.lsn} + 空きの確認の余白 ${MARGIN} − チェックポイントの LSN の候補 ${candidateOf(space)} = ${gapOf(space)}`;
@@ -135,7 +137,9 @@ export function checkpointerRound(trace: Trace): void {
         ? `フラッシュリストが空なので、候補はフラッシュリストへの追加が済んだ変更の LSN ${candidate}`
         : candidate === space.checkpoint.lsn
           ? `フラッシュリストの末尾の LSN ${space.tail} から前後を許す幅 2 MiB を引くと、前回のチェックポイントの LSN 以下になる。候補は前回より小さくしないので、${candidate} のまま`
-          : `候補は、フラッシュリストの末尾の LSN ${space.tail} − 前後を許す幅 2 MiB = ${candidate}`,
+          : candidate > space.tail - WINDOW
+            ? `フラッシュリストの末尾の LSN ${space.tail} から前後を許す幅 2 MiB を引くと、フラッシュリストが空だったときに計算した候補より小さくなる。候補は前に計算した値より小さくしないので、${candidate} のまま`
+            : `候補は、フラッシュリストの末尾の LSN ${space.tail} − 前後を許す幅 2 MiB = ${candidate}`,
     rules: [{ rule: "checkpoint-candidate" }, { rule: "checkpoint-read-order" }],
     focus: ["checkpointer", "lsn"],
   });

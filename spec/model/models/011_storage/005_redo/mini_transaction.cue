@@ -128,7 +128,7 @@ rules: {
 			{to: "elements.buffer"},
 			{to: "rules.reserve-on-commit"},
 		]
-		source: {section: "mini-transaction のコミット", lines: [428, 429]}
+		source: {section: "mini-transaction のコミット", lines: [429, 430]}
 	}
 	"undo-first": {
 		of:        "redo.miniTransaction"
@@ -141,7 +141,7 @@ rules: {
 			{to: "elements.undo"},
 			{to: "elements.redo.lsn"},
 		]
-		source: {section: "mini-transaction のコミット", lines: [430, 431]}
+		source: {section: "mini-transaction のコミット", lines: [431, 432]}
 	}
 }
 
@@ -215,6 +215,6 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.mini-transaction", part: "cases.1", as: "refines"}]
-		source: {section: "mini-transaction のコミット", lines: [416, 417, 418, 419, 420, 421, 422, 423, 424, 425]}
+		source: {section: "mini-transaction のコミット", lines: [417, 418, 419, 420, 421, 422, 423, 424, 425, 426]}
 	}
 }

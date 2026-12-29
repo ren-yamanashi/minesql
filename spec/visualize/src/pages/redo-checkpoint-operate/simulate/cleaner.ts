@@ -2,7 +2,7 @@ import type { RuleRef } from "../../operate/model-text";
 import { visits } from "../../operate/simulate/trace";
 import { AGE_FLOOR, SYNC } from "../bounds";
 import { BLOCKS, BY_LSN_OVER, IDLE_PERCENT, IO_CAPACITY, IO_CAPACITY_MAX, STEP } from "../scale";
-import { type Cleaner, dirtyPages, gapOf, mib, requestedLsn } from "../space";
+import { type Cleaner, dirtyPages, gapOf, mib, requestedLsn, withCandidate } from "../space";
 import { ageOf, averagesOf, countBefore, dirtyRate, syncTargetOf, type Target, targetOf } from "./target";
 import type { Trace } from "./trace";
 
@@ -201,6 +201,7 @@ export function cleanerRound(trace: Trace): void {
   const isChanged = lsn !== cleaner.seen;
   const isTimed = start(trace);
   const isBusy = !isTimed || isChanged;
+  trace.space = withCandidate(trace.space);
   const requested = requestedLsn(trace.space);
   const isSync = requested !== undefined;
   // Only a round a second after the one before starts to look for the work of the server anew

@@ -187,7 +187,7 @@ export function SpaceView({ space, focus = [] }: { space: Space; focus?: readonl
           y={BARS.flush}
           isAbove
           marks={[
-            ["チェックポイントの LSN の候補", candidateOf(space)],
+            ["チェックポイントの LSN の候補", space.candidate],
             [dirty === 0 ? "末尾が無いので、今の LSN" : "末尾の LSN", tail],
           ]}
         />
