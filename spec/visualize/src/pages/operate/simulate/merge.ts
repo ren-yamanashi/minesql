@@ -79,7 +79,7 @@ export function endWithoutMerge(trace: Trace, id: string): void {
   const node = findNode(trace.tree, id);
   trace.show({
     level: node.level,
-    path: visits("delete", "should-merge:no", "end"),
+    path: visits("delete", "should-merge:no", "release-condition:no"),
     text: `親ブランチノードの${pageText(node)} はマージしない`,
     note:
       id === trace.tree.root

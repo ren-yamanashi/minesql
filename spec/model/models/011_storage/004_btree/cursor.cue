@@ -293,13 +293,12 @@ rules: {
 		]
 		source: {section: "永続カーソル", lines: [375]}
 	}
-	"save-per-row": {
-		of:         "btree.persistentCursor"
-		shape:      "reaction"
-		on:         "行を読む操作が 1 行を返す"
-		then:       ["位置を保存する", "mini-transaction をコミットする"]
-		actor:      "行を読む操作"
-		quantities: [{part: "on", subject: "返す行", value: 1, unit: "行"}]
+	"save-per-read-call": {
+		of:    "btree.persistentCursor"
+		shape: "reaction"
+		on:    "行を読む操作が、B+Tree を読む呼び出しを終える"
+		then:  ["位置を保存する", "mini-transaction をコミットする"]
+		actor: "行を読む操作"
 		links: [
 			{to: "rules.save-before-release", as: "refines"},
 			{to: "elements.openTable"},
@@ -309,15 +308,15 @@ rules: {
 		]
 		source: {section: "永続カーソル", lines: [376]}
 	}
-	"restore-before-next-row": {
+	"restore-before-next-read-call": {
 		of:    "btree.persistentCursor"
 		shape: "reaction"
-		on:    "次の行の前"
+		on:    "B+Tree を読む次の呼び出しの前"
 		then:  "復元する"
 		actor: "行を読む操作"
 		links: [
 			{to: "rules.restore-next-mtr", as: "refines"},
-			{to: "rules.save-per-row", as: "follows"},
+			{to: "rules.save-per-read-call", as: "follows"},
 			{to: "elements.openTable"},
 			{to: "flows.restore-position"},
 		]

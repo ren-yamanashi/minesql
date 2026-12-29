@@ -699,7 +699,7 @@ rules: {
 		]
 		source: [
 			{section: "ノード", lines: [209]},
-			{section: "削除マークと物理削除", lines: [516]},
+			{section: "削除マークと物理削除", lines: [520]},
 		]
 	}
 	"directory-reserve": {

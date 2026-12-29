@@ -37,7 +37,7 @@ flows: {
 			"start": {
 				kind: "action"
 				text: "ルートノードから始める"
-				next: "binary-search"
+				next: "is-leaf"
 				links: [
 					{to: "relations.index-root"},
 					{to: "rules.search-from-root"},
@@ -55,7 +55,7 @@ flows: {
 			"linear": {
 				kind: "action"
 				text: "スロットの区間を線形に辿る"
-				next: "is-leaf"
+				next: "is-pessimistic"
 				links: [
 					{to: "elements.btree.node.pageDirectory.slot"},
 					{to: "rules.in-node-search"},
@@ -64,8 +64,8 @@ flows: {
 			"is-leaf": {
 				kind:     "decision"
 				question: "リーフノードか"
-				yes:      "place"
-				no:       "is-pessimistic"
+				yes:      "keeps-structure"
+				no:       "binary-search"
 				links:    [{to: "elements.btree.node", part: "kinds.リーフノード"}]
 			}
 			"is-pessimistic": {
@@ -79,7 +79,7 @@ flows: {
 				kind: "action"
 				text: "通るブランチノードのページラッチを取らずに、子へ降りる"
 				mode: "pessimistic"
-				next: "binary-search"
+				next: "is-leaf"
 				links: [
 					{to: "relations.record-child"},
 					{to: "rules.pessimistic-branch-latch"},
@@ -99,18 +99,13 @@ flows: {
 			"descend": {
 				kind:  "action"
 				text:  "子へ降りる"
-				next:  "binary-search"
+				next:  "is-leaf"
 				links: [{to: "relations.record-child"}]
-			}
-			"place": {
-				kind:  "action"
-				text:  "カーソルを位置に置く"
-				next:  "keeps-structure"
-				links: [{to: "rules.search-mode"}]
 			}
 			"keeps-structure": {
 				kind:     "decision"
 				question: "ノードの分割やマージをするか"
+				yes:      "search-in-leaf"
 				no:       "release-tree-latch"
 				links:    [{to: "terms.pessimistic"}]
 			}
@@ -138,10 +133,27 @@ flows: {
 				kind:    "action"
 				text:    "リーフノードのページラッチだけを持つ"
 				latches: [{action: "hold", on: "リーフノード"}]
+				next:    "search-in-leaf"
 				links: [
 					{to: "elements.btree.node", part: "kinds.リーフノード"},
 					{to: "rules.latch-by-operation"},
 				]
+			}
+			"search-in-leaf": {
+				kind: "action"
+				text: "リーフノードの中を、ページディレクトリで二分探索し、スロットの区間を線形に辿る"
+				next: "place"
+				links: [
+					{to: "elements.btree.node", part: "kinds.リーフノード"},
+					{to: "elements.btree.node.pageDirectory"},
+					{to: "elements.btree.node.pageDirectory.slot"},
+					{to: "rules.in-node-search"},
+				]
+			}
+			"place": {
+				kind:  "action"
+				text:  "カーソルを位置に置く"
+				links: [{to: "rules.search-mode"}]
 			}
 		}
 		source: {section: "検索", lines: list.Range(388, 396, 1)}
@@ -345,7 +357,7 @@ rules: {
 		rows: [
 			{key: ["検索と走査"], value: ["S で取り、リーフノードのページラッチを取ったら解放する", "降りる途中のノードを S で取ってリーフノードのページラッチを取るまで持ち、リーフノードを S"]},
 			{key: ["リーフノードだけの挿入・削除 (楽観モード)"], value: ["S で取り、リーフノードのページラッチを取ったら解放する", "降りる途中のノードを S で取ってリーフノードのページラッチを取るまで持ち、リーフノードを X"]},
-			{key: ["分割やマージを伴う挿入・削除 (悲観モード)"], value: ["SX で取り、操作の間持ち続ける", "通るブランチノードを X、リーフノードと左右の兄弟ノードを X"]},
+			{key: ["分割やマージを伴う挿入・削除 (悲観モード)"], value: ["SX で取り、途中で解放する条件に当たれば解放し、当たらなければ操作の終わりまで持つ", "通るブランチノードを X、リーフノードと左右の兄弟ノードを X"]},
 		]
 		latches: [
 			{part: "rows.検索と走査", on: "B+Tree レベル", mode: "S", until: "リーフノードのページラッチを取ったら解放する"},
@@ -354,7 +366,7 @@ rules: {
 			{part: "rows.リーフノードだけの挿入・削除 (楽観モード)", on: "B+Tree レベル", mode: "S", until: "リーフノードのページラッチを取ったら解放する"},
 			{part: "rows.リーフノードだけの挿入・削除 (楽観モード)", on: "降りる途中のノード", mode: "S", until: "リーフノードのページラッチを取るまで持つ"},
 			{part: "rows.リーフノードだけの挿入・削除 (楽観モード)", on: "リーフノード", mode: "X"},
-			{part: "rows.分割やマージを伴う挿入・削除 (悲観モード)", on: "B+Tree レベル", mode: "SX", until: "操作の間持ち続ける"},
+			{part: "rows.分割やマージを伴う挿入・削除 (悲観モード)", on: "B+Tree レベル", mode: "SX", until: "途中で解放する条件に当たれば解放し、当たらなければ操作の終わりまで持つ"},
 			{part: "rows.分割やマージを伴う挿入・削除 (悲観モード)", on: "通るブランチノード", mode: "X"},
 			{part: "rows.分割やマージを伴う挿入・削除 (悲観モード)", on: "リーフノード", mode: "X"},
 			{part: "rows.分割やマージを伴う挿入・削除 (悲観モード)", on: "左右の兄弟ノード", mode: "X"},
@@ -373,7 +385,7 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "relations.node-siblings"},
 		]
-		source: {section: "ラッチの取り方", lines: [585, 586, 587]}
+		source: {section: "ラッチの取り方", lines: [589, 590, 591]}
 	}
 	"sx-compatibility": {
 		of:     "btree.index"
@@ -394,7 +406,7 @@ rules: {
 			{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)"},
 			{to: "rules.latch-by-operation", part: "rows.リーフノードだけの挿入・削除 (楽観モード)"},
 		]
-		source: {section: "ラッチの取り方", lines: [589, 590]}
+		source: {section: "ラッチの取り方", lines: [593, 594]}
 	}
 	"pessimistic-branch-latch": {
 		of:        "btree.node"
@@ -424,7 +436,91 @@ rules: {
 			{to: "rules.split-propagate"},
 			{to: "rules.merge-relink"},
 		]
-		source: {section: "ラッチの取り方", lines: [591, 592, 593]}
+		source: {section: "ラッチの取り方", lines: [595, 596, 597]}
+	}
+	"tree-latch-release": {
+		of:     "btree.index"
+		shape:  "lookup"
+		on:     "悲観モード"
+		name:   "B+Tree レベルのラッチを途中で解放する条件"
+		keys:   ["条件"]
+		values: ["解放する時点"]
+		rows: [
+			{key: ["リーフノードの分割で、分割後のノードに新しいレコードが入る"], value: ["レコードを移す前"]},
+			{key: ["レコードの削除"], value: ["マージを試みた後か、空になったリーフノードを解放した後"]},
+			{key: ["悲観的な更新で、新しいレコードがノードに入った"], value: ["マージを試みた後か、マージを試みないと決めた後"]},
+		]
+		links: [
+			{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)", as: "refines"},
+			{to: "terms.pessimistic"},
+			{to: "terms.pessimistic-update"},
+			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+			{to: "flows.insert", part: "steps.release-condition"},
+			{to: "flows.delete", part: "steps.release-condition"},
+			{to: "flows.update", part: "steps.release-condition"},
+		]
+		source: {section: "ラッチの取り方", lines: [598, 599, 601, 602]}
+	}
+	"tree-latch-release-retry": {
+		of:    "btree.index"
+		shape: "reaction"
+		on:    "リーフノードの分割"
+		when:  "分割後のノードに新しいレコードが入らない"
+		then:  ["B+Tree レベルのラッチを持ったまま再試行する", "2 回目の分割で同じ条件に当てる"]
+		links: [
+			{to: "rules.tree-latch-release", as: "refines"},
+			{to: "rules.split-retry"},
+			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+		]
+		source: {section: "ラッチの取り方", lines: [599, 600]}
+	}
+	"tree-latch-keep": {
+		of:     "btree.index"
+		shape:  "lookup"
+		on:     "悲観モード"
+		name:   "B+Tree レベルのラッチを操作の終わりまで持つ条件"
+		keys:   ["条件"]
+		values: ["B+Tree レベルのラッチ"]
+		rows: [
+			{key: ["新しいレコードを右の兄弟ノードの先頭に挿入し、分割せずに終える"], value: ["操作の終わりまで持つ"]},
+			{key: ["INPLACE でテーブルを作り直す間に、作り直す前のクラスタ化インデックスを変える"], value: ["操作の終わりまで持つ"]},
+		]
+		links: [
+			{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)", as: "refines"},
+			{to: "rules.tree-latch-release"},
+			{to: "rules.insert-to-right-sibling-done"},
+			{to: "terms.pessimistic"},
+			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
+		]
+		source: {section: "ラッチの取り方", lines: [603, 604, 605]}
+	}
+	"page-latch-kept": {
+		of:        "btree.node"
+		shape:     "invariant"
+		statement: "B+Tree レベルのラッチを途中で解放しても、ページラッチは操作の終わりまで持つ"
+		notes:     ["ルートノードのページラッチも解放しない"]
+		reasons:   [{part: "notes.1", kind: "because", text: "segment のヘッダーを持つページを変えていることが多い"}]
+		links: [
+			{to: "rules.tree-latch-release"},
+			{to: "rules.pessimistic-branch-latch"},
+			{to: "relations.index-root"},
+			{to: "rules.root-segment-headers"},
+		]
+		source: {section: "ラッチの取り方", lines: [606, 607]}
+	}
+	"no-tree-latch-keep-by-page-kind": {
+		of:        "btree.index"
+		shape:     "invariant"
+		statement: "圧縮ページ、内部一時テーブル、ページ外格納について B+Tree レベルのラッチを解放しない条件は持たない"
+		reasons:   [{kind: "because", text: "圧縮ページ、内部一時テーブル、ページ外格納を持たない"}]
+		links: [
+			{to: "rules.tree-latch-keep"},
+			{to: "rules.no-off-page"},
+			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+		]
+		source: {section: "ラッチの取り方", lines: [610]}
 	}
 	"no-tree-x-latch": {
 		of:               "btree.index"
@@ -433,6 +529,6 @@ rules: {
 		differsFromMySQL: true
 		refs:             [{kind: "sdr", target: "SDR-0034"}]
 		links:            [{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"}]
-		source:           {section: "ラッチの取り方", lines: [595]}
+		source:           {section: "ラッチの取り方", lines: [609]}
 	}
 }

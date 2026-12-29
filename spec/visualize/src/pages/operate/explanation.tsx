@@ -26,7 +26,8 @@ const CHANGE_MODES = [
     mode: "pessimistic",
     name: "悲観モード",
     changes: "複数のノード (分割やマージで、ノードの数や親子のつながりが変わる)",
-    latches: "B+Tree レベルを SX (操作の間持ち続ける)、通るブランチノード、リーフノード、左右の兄弟ノードを X",
+    latches:
+      "B+Tree レベルを SX (途中で解放する条件に当たれば、操作の終わりより先に解放する)、通るブランチノード、リーフノード、左右の兄弟ノードを X",
   },
 ];
 
@@ -157,7 +158,7 @@ export function Explanations({ frame: { path, rules = [], changeMode, latches = 
       {rules.map((ref) => (
         <RuleExplanation key={`${ref.rule} ${ref.part}`} rule={ref} />
       ))}
-      {path.some(({ step }) => step === "binary-search") && <PageDirectoryExplanation />}
+      {path.some(({ step }) => step === "binary-search" || step === "search-in-leaf") && <PageDirectoryExplanation />}
       {changeMode !== undefined && <ChangeModeExplanation mode={changeMode} />}
       {(taken.length > 0 || hasReleased) && <LatchExplanation modes={taken.map(({ mode }) => mode)} />}
     </>

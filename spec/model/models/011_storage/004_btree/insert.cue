@@ -145,13 +145,59 @@ flows: {
 			"split-position": {
 				kind:  "action"
 				text:  "分割位置を決める"
-				next:  "split"
+				next:  "create-node"
 				links: [{to: "rules.split-direction"}]
+			}
+			"create-node": {
+				kind: "action"
+				text: "新しいノードを作る"
+				next: "parent-key"
+				links: [
+					{to: "rules.split-direction"},
+					{to: "rules.new-node-page"},
+				]
+			}
+			"parent-key": {
+				kind: "action"
+				text: "親ブランチノードに境界キーを挿入する"
+				next: "link"
+				links: [
+					{to: "elements.btree.node", part: "kinds.ブランチノード"},
+					{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
+				]
+			}
+			"link": {
+				kind:  "action"
+				text:  "前後のページ番号を繋ぎ替える"
+				next:  "release-condition"
+				links: [{to: "elements.btree.node.fileHeader", part: "attributes.同じレベルの前後のノードのページ番号"}]
+			}
+			"release-condition": {
+				kind:     "decision"
+				question: "途中で解放する条件 (ラッチの取り方の節) に当たるか"
+				yes:      "release-tree-latch"
+				no:       "split"
+				links: [
+					{to: "rules.tree-latch-release"},
+					{to: "rules.tree-latch-keep"},
+				]
+			}
+			"release-tree-latch": {
+				kind:    "action"
+				text:    "B+Tree レベルのラッチを解放する"
+				mode:    "pessimistic"
+				latches: [{action: "release", on: "B+Tree レベル"}]
+				next:    "split"
+				links: [
+					{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+					{to: "rules.tree-latch-release"},
+					{to: "rules.page-latch-kept"},
+				]
 			}
 			"split": {
 				kind: "action"
 				text: "新しいノードにレコードを移す"
-				next: "link"
+				next: "write-after-split"
 				links: [
 					{to: "rules.split-direction", part: "cases.2"},
 					{to: "rules.split-direction", part: "otherwise"},
@@ -159,22 +205,6 @@ flows: {
 					{to: "rules.split-left-position"},
 					{to: "rules.split-single-record"},
 					{to: "rules.split-retry"},
-					{to: "rules.new-node-page"},
-				]
-			}
-			"link": {
-				kind:  "action"
-				text:  "前後のページ番号を繋ぎ替える"
-				next:  "parent-key"
-				links: [{to: "elements.btree.node.fileHeader", part: "attributes.同じレベルの前後のノードのページ番号"}]
-			}
-			"parent-key": {
-				kind: "action"
-				text: "親ブランチノードに境界キーを挿入する"
-				next: "write-after-split"
-				links: [
-					{to: "elements.btree.node", part: "kinds.ブランチノード"},
-					{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 				]
 			}
 			"write-after-split": {
@@ -184,7 +214,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.insert", as: "refines"}]
-		source: {section: "挿入と分割", lines: list.Range(411, 423, 1)}
+		source: {section: "挿入と分割", lines: list.Range(411, 425, 1)}
 	}
 }
 
@@ -202,7 +232,7 @@ rules: {
 			{to: "rules.insert-position"},
 			{to: "rules.unique-key-columns"},
 		]
-		source: {section: "挿入と分割", lines: [425]}
+		source: {section: "挿入と分割", lines: [427]}
 	}
 	"insert-equal-key-delete-marked": {
 		of:    "btree.node.record"
@@ -219,7 +249,7 @@ rules: {
 			{to: "terms.optimistic-update"},
 			{to: "terms.pessimistic-update"},
 		]
-		source: {section: "挿入と分割", lines: [426, 428]}
+		source: {section: "挿入と分割", lines: [428, 430]}
 	}
 	"insert-equal-key-secondary": {
 		of:    "btree.node.record"
@@ -232,7 +262,7 @@ rules: {
 			{to: "elements.btree.index", part: "kinds.セカンダリインデックス"},
 			{to: "rules.collation-compare"},
 		]
-		source: {section: "挿入と分割", lines: [426, 427]}
+		source: {section: "挿入と分割", lines: [428, 429]}
 	}
 	"duplicate-key": {
 		of:    "btree.node.record"
@@ -246,7 +276,7 @@ rules: {
 			{to: "layouts.clustered-record", part: "fields.主キーのカラム"},
 			{to: "layouts.record-header", part: "fields.情報ビット"},
 		]
-		source: {section: "挿入と分割", lines: [429]}
+		source: {section: "挿入と分割", lines: [431]}
 	}
 	"insert-to-right-sibling": {
 		of:    "btree.node"
@@ -259,7 +289,7 @@ rules: {
 			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 			{to: "relations.node-siblings"},
 		]
-		source: {section: "挿入と分割", lines: [430]}
+		source: {section: "挿入と分割", lines: [432]}
 	}
 	"insert-to-right-sibling-done": {
 		of:    "btree.node"
@@ -273,7 +303,7 @@ rules: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 		]
-		source: {section: "挿入と分割", lines: [430, 431]}
+		source: {section: "挿入と分割", lines: [432, 433]}
 	}
 	"split-direction": {
 		of:    "btree.node"
@@ -314,7 +344,7 @@ rules: {
 			{to: "rules.split-right-position"},
 			{to: "rules.insert-after-split"},
 		]
-		source: {section: "挿入と分割", lines: [432, 433, 436, 439, 446, 447, 448, 449]}
+		source: {section: "挿入と分割", lines: [434, 435, 438, 441, 448, 449, 450, 451]}
 	}
 	"split-middle": {
 		of:         "btree.node"
@@ -330,7 +360,7 @@ rules: {
 			{to: "terms.left-direction"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
 		]
-		source: {section: "挿入と分割", lines: [439]}
+		source: {section: "挿入と分割", lines: [441]}
 	}
 	"split-raised": {
 		of:      "btree.node"
@@ -345,7 +375,7 @@ rules: {
 			{to: "terms.right-direction"},
 			{to: "terms.left-direction"},
 		]
-		source: {section: "挿入と分割", lines: [440]}
+		source: {section: "挿入と分割", lines: [442]}
 	}
 	"split-right-position": {
 		of:    "btree.node"
@@ -361,7 +391,7 @@ rules: {
 			{part: "cases.1", subject: "挿入位置から、新しいノードへ移す最初のレコードまでの数", value: 2, unit: "つ"},
 		]
 		links:  [{to: "rules.split-direction", part: "cases.1", as: "refines"}]
-		source: {section: "挿入と分割", lines: [434, 435]}
+		source: {section: "挿入と分割", lines: [436, 437]}
 	}
 	"split-left-position": {
 		of:    "btree.node"
@@ -376,7 +406,7 @@ rules: {
 			{to: "rules.split-direction", part: "cases.2", as: "refines"},
 			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
 		]
-		source: {section: "挿入と分割", lines: [437, 438]}
+		source: {section: "挿入と分割", lines: [439, 440]}
 	}
 	"split-single-record": {
 		of:         "btree.node"
@@ -391,7 +421,7 @@ rules: {
 			{key: ["大きい"], value: ["新しいレコードだけ"]},
 		]
 		links:  [{to: "rules.split-direction", part: "otherwise", as: "refines"}]
-		source: {section: "挿入と分割", lines: [441, 442]}
+		source: {section: "挿入と分割", lines: [443, 444]}
 	}
 	"split-retry": {
 		of:         "btree.node"
@@ -401,7 +431,7 @@ rules: {
 		then:       ["レコードの合計サイズが半分になる位置で分ける", "新しいノードを右に置く"]
 		quantities: [{part: "then.1", subject: "レコードの合計サイズ", op: "/", value: 2}]
 		links:      [{to: "rules.split-direction", as: "refines"}]
-		source:     {section: "挿入と分割", lines: [443]}
+		source:     {section: "挿入と分割", lines: [445]}
 	}
 	"new-node-page": {
 		of:     "btree.node"
@@ -422,7 +452,7 @@ rules: {
 			{to: "rules.split-direction", as: "refines"},
 			{to: "elements.tablespace"},
 		]
-		source: {section: "挿入と分割", lines: [444]}
+		source: {section: "挿入と分割", lines: [446]}
 	}
 	"insert-after-split": {
 		of:    "btree.node"
@@ -434,7 +464,7 @@ rules: {
 		}]
 		otherwise: "右のノードに挿入する"
 		links:     [{to: "flows.insert", part: "steps.write-after-split", as: "refines"}, {to: "rules.split-direction"}]
-		source:    {section: "挿入と分割", lines: [445]}
+		source:    {section: "挿入と分割", lines: [447]}
 	}
 	"early-split": {
 		of:        "btree.node"
@@ -484,7 +514,7 @@ rules: {
 			{to: "terms.right-direction"},
 			{to: "terms.left-direction"},
 		]
-		source: {section: "挿入と分割", lines: [450, 451, 452, 453, 455, 456, 457]}
+		source: {section: "挿入と分割", lines: [452, 453, 454, 455, 457, 458, 459]}
 	}
 	"early-split-before-raise": {
 		of:        "btree.node"
@@ -496,7 +526,7 @@ rules: {
 			{to: "rules.split-raised"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 		]
-		source: {section: "挿入と分割", lines: [454]}
+		source: {section: "挿入と分割", lines: [456]}
 	}
 	"split-propagate": {
 		of:    "btree.node"
@@ -509,7 +539,7 @@ rules: {
 			{to: "flows.insert", part: "steps.parent-key", as: "refines"},
 			{to: "flows.insert"},
 		]
-		source: {section: "挿入と分割", lines: [458]}
+		source: {section: "挿入と分割", lines: [460]}
 	}
 	"split-reach-root": {
 		of:         "btree.node"
@@ -523,7 +553,7 @@ rules: {
 			{to: "relations.index-root"},
 			{to: "rules.raise-height"},
 		]
-		source: {section: "挿入と分割", lines: [458]}
+		source: {section: "挿入と分割", lines: [460]}
 	}
 	"split-always-fits": {
 		of:        "btree.node.record"
@@ -535,6 +565,6 @@ rules: {
 			{part: "statement", subject: "分割後のノード", value: 2, unit: "つ"},
 		]
 		links:  [{to: "rules.record-max"}]
-		source: {section: "挿入と分割", lines: [459]}
+		source: {section: "挿入と分割", lines: [461]}
 	}
 }

@@ -25,9 +25,13 @@ export const latchOrder: Answer = {
       when: "分割やマージもする (悲観モード)",
       then: "変わりうるノードを X で取る",
       figure: <LatchedTree tree="SX" root="SX" branch="X" leaves={["X", "X", "X"]} />,
-      effect: "ツリーのラッチは、操作の間持ち続ける",
+      effect:
+        "ツリーのラッチは、残りの変更がリーフノードの中だけで済むと分かれば、途中で解放する。ノードのラッチは、操作の終わりまで持つ",
       details: [
         { rule: "latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)" },
+        { rule: "tree-latch-release" },
+        { rule: "tree-latch-keep" },
+        { rule: "page-latch-kept" },
         { rule: "pessimistic-branch-latch" },
         { rule: "return-to-parent" },
       ],

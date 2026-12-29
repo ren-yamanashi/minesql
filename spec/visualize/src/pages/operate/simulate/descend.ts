@@ -91,7 +91,31 @@ export function choiceOf(
   };
 }
 
-/** Goes down the route to the leaf, and holds the latches of the tree and of every node on the route when it gets there. */
+/** Releases the latches of the tree and of the branch nodes, which an operation on a single leaf does once it has the
+ * latch of the leaf, before it searches in there. */
+function releaseTree(trace: Trace, leaf: string): void {
+  const pages = trace.latches.filter(({ on }) => on !== TREE).map(({ on }) => findNode(trace.tree, on));
+  const branches = pages.filter(({ level }) => level > 0);
+  trace.release(TREE, ...branches.map(({ id }) => id));
+  trace.show({
+    path: visits(
+      "search",
+      "is-leaf:yes",
+      "keeps-structure:no",
+      "release-tree-latch",
+      "release-branch-latches",
+      "hold-leaf-latch",
+    ),
+    text: `B+Tree レベルのラッチ${branches.length === 0 ? "" : "と、通ったブランチノードのページラッチ"}を解放する`,
+    note: "ここから先は、リーフノードのページラッチだけを持つ",
+    focus: { nodes: [leaf] },
+  });
+}
+
+/** The steps of a search that look for the place in the leaf. */
+export const PLACE = visits("search", "search-in-leaf", "place");
+
+/** Goes down the route to the leaf, and holds only the page latch of the leaf when it returns. */
 export function descend(trace: Trace, route: string[], key: number, mode: keyof typeof IN_LEAF, leaf: LeafLatch): void {
   releaseAll(trace);
   trace.take(TREE, "S");
@@ -105,29 +129,16 @@ export function descend(trace: Trace, route: string[], key: number, mode: keyof 
     const child = route[at + 1];
     const { note, rule, focus } = choiceOf(trace, { id, child }, key, mode);
     trace.show({
-      path: visits("search", "binary-search", "linear"),
+      path: visits("search", "is-leaf:no", "binary-search", "linear"),
       text: `${pageText(node)} から、降りる先の子ノードを選ぶ`,
       note,
       rules: [rule],
       focus,
     });
-    const path = visits("search", "is-leaf:no", "is-pessimistic:no", "child-latch", "descend");
+    const path = visits("search", "is-pessimistic:no", "child-latch", "descend");
     latchNode(trace, child, leaf, path, route.slice(0, at + 1));
   });
-}
-
-/** Releases the latches of the tree and of the branch nodes, which an operation on a single leaf does once its cursor
- * is placed. */
-export function releaseTree(trace: Trace, focus: Focus): void {
-  const pages = trace.latches.filter(({ on }) => on !== TREE).map(({ on }) => findNode(trace.tree, on));
-  const branches = pages.filter(({ level }) => level > 0);
-  trace.release(TREE, ...branches.map(({ id }) => id));
-  trace.show({
-    path: visits("search", "keeps-structure:no", "release-tree-latch", "release-branch-latches", "hold-leaf-latch"),
-    text: `B+Tree レベルのラッチ${branches.length === 0 ? "" : "と、通ったブランチノードのページラッチ"}を解放する`,
-    note: "ここから先は、リーフノードのページラッチだけを持つ",
-    focus,
-  });
+  releaseTree(trace, route[route.length - 1]);
 }
 
 /** Moves from a leaf to the next one, and takes the latch there before it releases the one at hand. */

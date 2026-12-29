@@ -1,5 +1,5 @@
 import { findNode } from "../tree";
-import { descend, IN_LEAF, moveToNext, pageText, releaseTree } from "./descend";
+import { descend, IN_LEAF, moveToNext, pageText, PLACE } from "./descend";
 import { rank } from "./edit";
 import { keyText, routeToFirst } from "./search";
 import { type Trace, visits } from "./trace";
@@ -18,7 +18,7 @@ export function scan(trace: Trace, from: number): readonly number[] {
     records: first === undefined ? undefined : { node: node.id, keys: [first.key] },
   };
   trace.show({
-    path: visits("search", "binary-search", "linear", "is-leaf:yes", "place"),
+    path: PLACE,
     text: `${pageText(node)} の中で、走査を始める位置を探す`,
     note: `${IN_LEAF.GE}。${
       first === undefined
@@ -28,7 +28,6 @@ export function scan(trace: Trace, from: number): readonly number[] {
     rules: [{ rule: "search-mode", part: "rows.GE" }],
     focus,
   });
-  releaseTree(trace, focus);
   for (;;) {
     const read = node.records.filter((record) => rank(record.key) >= from);
     const skipped = read.filter((record) => record.deleted !== undefined).map((record) => record.key);

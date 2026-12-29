@@ -108,14 +108,36 @@ flows: {
 				kind:     "decision"
 				question: "マージを試みる条件 (削除マークと物理削除の節) に当たるか"
 				yes:      "try-merge"
+				no:       "release-condition"
 				links:    [{to: "rules.try-merge"}]
 			}
 			"try-merge": {
 				kind: "action"
 				text: "マージを試みる"
+				next: "release-condition"
 				links: [
 					{to: "flows.delete", part: "steps.merge-left"},
 					{to: "flows.delete", part: "steps.merge-right"},
+				]
+			}
+			"release-condition": {
+				kind:     "decision"
+				question: "途中で解放する条件 (ラッチの取り方の節) に当たるか"
+				yes:      "release-tree-latch"
+				links: [
+					{to: "rules.tree-latch-release"},
+					{to: "rules.tree-latch-keep"},
+				]
+			}
+			"release-tree-latch": {
+				kind:    "action"
+				text:    "B+Tree レベルのラッチを解放する"
+				mode:    "pessimistic"
+				latches: [{action: "release", on: "B+Tree レベル"}]
+				links: [
+					{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+					{to: "rules.tree-latch-release"},
+					{to: "rules.page-latch-kept"},
 				]
 			}
 			"split": {
@@ -131,7 +153,7 @@ flows: {
 			{to: "rules.update-primary-key"},
 			{to: "rules.insert-equal-key-delete-marked"},
 		]
-		source: {section: "更新", lines: list.Concat([list.Range(465, 474, 1), [476, 478]])}
+		source: {section: "更新", lines: list.Concat([list.Range(467, 477, 1), [479, 481]])}
 	}
 }
 
@@ -172,7 +194,7 @@ rules: {
 			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
 			{to: "rules.fits-after-reorganize"},
 		]
-		source: {section: "更新", lines: [479, 480, 481, 482]}
+		source: {section: "更新", lines: [482, 483, 484, 485]}
 	}
 	"optimistic-update": {
 		of:    "btree.node"
@@ -189,7 +211,7 @@ rules: {
 			{to: "elements.btree.node.freeList"},
 			{to: "rules.free-list-push"},
 		]
-		source: {section: "更新", lines: [483, 484]}
+		source: {section: "更新", lines: [486, 487]}
 	}
 	"optimistic-update-reorganize": {
 		of:    "btree.node"
@@ -203,7 +225,7 @@ rules: {
 			{to: "terms.reorganize"},
 			{to: "rules.reorganize"},
 		]
-		source: {section: "更新", lines: [484]}
+		source: {section: "更新", lines: [487]}
 	}
 	"update-keeps-structure": {
 		of:        "btree"
@@ -216,6 +238,6 @@ rules: {
 			{to: "flows.update", part: "steps.optimistic-update", as: "refines"},
 			{to: "terms.optimistic-update"},
 		]
-		source: {section: "更新", lines: [485]}
+		source: {section: "更新", lines: [488]}
 	}
 }

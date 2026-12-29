@@ -135,7 +135,7 @@
   - ページの変更回数を増やさない場面 (MineSQL は増やす)
     - 右の兄弟ノードへのマージで、レコードを右の兄弟ノードに写す: [page_copy_rec_list_end](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0page.cc#L530-L654)
     - 右の兄弟ノードの先頭に挿入する: [btr_insert_into_right_sibling](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2192-L2296)
-  - 1 行を返すたびの保存とコミット
+  - B+Tree を読む呼び出しごとの保存とコミット
     - 位置を保存する: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5757-L5765)
     - mini-transaction をコミットする: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5991-L5995)
     - ロック待ちの前: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5923-L5929)
@@ -150,6 +150,7 @@
   - ルートから目的のレベルまで下る: [btr_cur_search_to_nth_level](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L620)
   - ページ内の二分探索と線形の探索: [page_cur_search_with_match](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L328)、右方向の挿入が続くときの近道: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L373-L380)
   - 通るブランチノードを S で取る: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L928-L942)、リーフノードのページラッチを取ったら B+Tree レベルのラッチと通ったブランチノードのページラッチを解放する: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L1140-L1175)
+  - ラッチを解放した後に、リーフノードの中を探す: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L1252-L1258)
   - 前へ進む走査で左のリーフノードへ移る (保存、コミット、左と手元のラッチで復元): [btr_pcur_t::move_backward_from_page](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0pcur.cc#L360-L413)
   - 左のリーフノード、手元のリーフノードの順にラッチを取る: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L296-L322)
 - 挿入と分割
@@ -160,7 +161,8 @@
   - 再編成と、再編成しない下限 (ページサイズの 1/32): [btr_page_reorganize](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L1396)、[BTR_CUR_PAGE_REORGANIZE_LIMIT](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L148)
   - 早めの分割 (クラスタ化インデックスのリーフノード、レコード数 2 以上、1/16 + レコード > 再編成すれば入る量、右方向か左方向): [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L2779-L2789)、[dict_index_get_space_reserve](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/dict0dict.ic#L816-L818)
   - 分割位置の規則: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2397-L2414)、右へ: [btr_page_get_split_rec_to_right](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L1703)、左へ: [btr_page_get_split_rec_to_left](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L1665)、半分の位置: [btr_page_get_split_rec](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L1756)
-  - 分割後の前後の繋ぎ替えと親への挿入: [btr_attach_half_pages](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2014)
+  - 親への挿入と前後の繋ぎ替えの後に、レコードを移す: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2472-L2558)
+  - 分割後の親への挿入と前後の繋ぎ替え: [btr_attach_half_pages](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2014)
   - 挿入と同じキーのレコードがあれば挿入をそのレコードの変更に変える
     - [row_ins_must_modify_rec](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0ins.cc#L2307-L2321)
     - クラスタ化: [row0ins.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0ins.cc#L2544-L2560)
@@ -227,6 +229,11 @@
 - ラッチの取り方
   - ラッチモードの種類: [btr0btr.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0btr.h#L64-L80)
   - ノードの分割やマージをする操作は SX (履歴リストが長い削除と空間インデックスでは X): [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L817-L836)、分割もマージもしない操作は S: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L855-L870)
+  - B+Tree レベルのラッチを途中で解放する条件
+    - 分割: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2477-L2505)、入るかの判定: [btr_page_insert_fits](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L1866)
+    - 悲観的な更新: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L4051-L4059)
+    - 悲観的な削除: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L4813-L4821)
+  - INPLACE でテーブルを作り直す間かの判定: [dict_index_is_online_ddl](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/dict0dict.ic#L882-L903)
   - マージの間に持つラッチ: [btr0btr.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0btr.h#L430-L445)
   - 悲観モードではブランチノードをラッチなしで通る: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L926-L941)
   - 分割やマージが及ばないブランチノードより上を外し、残りを X、ルートノードを SX で取る
