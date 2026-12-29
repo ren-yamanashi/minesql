@@ -18,7 +18,7 @@ function Details({ chosen: { when, details, simulation, next }, places }: { chos
   const nextQuestion = next === undefined ? undefined : places.questionOf(next);
   return (
     <section>
-      <h2>「{when}」の場合の、細かい決まり</h2>
+      <h2>「{when}」の場合の、細かい規則</h2>
       <div className="cases-details">
         {details.map(({ rule, part, figure }) => (
           <div key={`${rule} ${part}`}>
@@ -62,13 +62,13 @@ export function Cases({ answer: { lead, ask, cases, common }, places = btreePlac
         ))}
       </div>
       {chosen === undefined ? (
-        <p className="questions-hint">図を押すと、細かい決まりが出る</p>
+        <p className="questions-hint">図を押すと、細かい規則が出る</p>
       ) : (
         <Details chosen={chosen} places={places} />
       )}
       {common.length > 0 && (
         <section>
-          <h2>どの場合にも当てはまる決まり</h2>
+          <h2>どの場合にも当てはまる規則</h2>
           {common.map((id) => (
             <RuleText key={id} id={id} rules={places.rules} />
           ))}

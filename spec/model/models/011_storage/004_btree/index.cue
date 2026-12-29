@@ -24,7 +24,7 @@ rules: {
 	"root-page-fixed": {
 		of:        "btree.index"
 		shape:     "invariant"
-		statement: "ルートノードのページ番号は B+Tree の生存中は不変で、ディクショナリの定義が持つ"
+		statement: "ルートノードのページ番号は B+Tree の生存中は不変で、ディクショナリのインデックスの定義が、このページ番号を持つ"
 		links: [
 			{to: "elements.btree.index", part: "attributes.ルートノードのページ番号"},
 			{to: "elements.dictionary"},
