@@ -29,6 +29,20 @@ export function zoomAt(view: View, factor: number, at: { x: number; y: number },
   return { x: view.x + at.x * moved, y: view.y + at.y * moved, scale };
 }
 
+type Wheel = { deltaY: number; deltaMode: number; ctrlKey: boolean; metaKey: boolean };
+
+/**
+ * The factor by which a turn of the wheel changes the scale. With `needsKey`, a wheel without the control
+ * or the command key gives undefined, and is left to scroll what the picture is in.
+ */
+export function wheelFactor({ deltaY, deltaMode, ctrlKey, metaKey }: Wheel, needsKey: boolean): number | undefined {
+  if (needsKey && !ctrlKey && !metaKey) return undefined;
+  // 1 is the mode that counts in lines
+  const pixels = deltaMode === 1 ? deltaY * 16 : deltaY;
+  // The browser reports a pinch as a wheel with the control key, in much smaller steps
+  return Math.exp(-pixels * (ctrlKey ? 0.01 : 0.002));
+}
+
 /** Keeps the middle of the window on the picture, so that the reader cannot lose it. */
 export const within = (view: View, { x, y, width, height }: Box): View => ({
   ...view,

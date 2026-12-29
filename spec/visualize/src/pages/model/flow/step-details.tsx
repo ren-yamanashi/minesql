@@ -17,12 +17,15 @@ function linkedFrom(entry: Entry, id: string): Neighbor[] {
 }
 
 /** The fields of one step of a flow that the chart does not draw, and the items that the step names. */
-export function StepDetails({ entry, id }: { entry: Entry; id: string }) {
+export function StepDetails({ entry, id, onClose }: { entry: Entry; id: string; onClose: () => void }) {
   const steps = entry.item.steps as Record<string, Item>;
   const { kind: _kind, text, question, next: _next, yes: _yes, no: _no, ...fields } = steps[id];
   const linked = linkedFrom(entry, id);
   return (
     <section className="flow-details" aria-label="ステップの欄">
+      <button type="button" className="flow-close" aria-label="ステップの欄を閉じる" onClick={onClose}>
+        ×
+      </button>
       <h3>
         ステップ <code>{id}</code>
       </h3>
