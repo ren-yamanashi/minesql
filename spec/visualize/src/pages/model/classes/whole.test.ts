@@ -13,7 +13,12 @@ describe("graphAt", () => {
     const opening = boxes.filter(({ opens }) => opens);
     expect(opening.map(({ id }) => id).sort()).toEqual(Object.keys(models).map(boxIdOf).sort());
     expect(opening.map(({ look }) => look)).toEqual(opening.map(() => "element"));
-    expect(boxes).toContainEqual({ id: "011_storage/005_redo", name: "redo ログ", look: "outside", opens: false });
+    expect(boxes).toContainEqual({
+      id: "011_storage/007_lock",
+      name: "ロック",
+      look: "outside",
+      opens: false,
+    });
   });
 
   it("calls a module by the name of its specification, whatever the models that name it call it", () => {
@@ -73,7 +78,7 @@ describe("graphAt", () => {
     // THEN
     const leadOf = (element: string) => boxes.find(({ id }) => id === inModule(BUFFER, element))?.leads;
     expect(leadOf("btree")).toBe(boxIdOf(BTREE));
-    expect(leadOf("redo")).toBeUndefined();
+    expect(leadOf("tablespace")).toBeUndefined();
     expect(leadOf("miniTransaction")).toBeUndefined();
     expect(leadOf("buffer")).toBeUndefined();
   });
