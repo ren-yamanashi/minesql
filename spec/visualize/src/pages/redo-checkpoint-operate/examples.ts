@@ -22,7 +22,7 @@ export const examples: readonly Example[] = [
   },
   { title: "空きが尽きて、新しい変更が待つ", space: from(...times(FULL - 1, "change")), operation: "change" },
   {
-    title: "チェックポイントのスレッドが、同期の書き出しを要求する",
+    title: "チェックポイントのスレッドが、同期フラッシュを要求する",
     space: from(...times(FULL, "change")),
     operation: "checkpointer",
   },

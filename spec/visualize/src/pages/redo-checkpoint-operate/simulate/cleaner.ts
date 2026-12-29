@@ -183,7 +183,7 @@ function start(trace: Trace): boolean {
   trace.space = { ...trace.space, clock: clock + (isAtOnce ? 0 : 1) };
   const why = cleaner.isSyncing
     ? "前の周が同期フラッシュだった"
-    : "チェックポイントのスレッドが同期の書き出しを要求した";
+    : "チェックポイントのスレッドが同期フラッシュを要求した";
   trace.show({
     path: steps("wait"),
     note: isAtOnce
@@ -207,7 +207,7 @@ export function cleanerRound(trace: Trace): void {
   // Only a round a second after the one before starts to look for the work of the server anew
   if (isTimed) setCleaner(trace, { seen: lsn, timedAt: trace.space.clock });
   setCleaner(trace, { isSyncing: isSync, isWoken: false });
-  const gap = `チェックポイントのスレッドと同じ式で求めた差 ${gapOf(trace.space)} は、同期の書き出しの境 ${SYNC} を${isSync ? "超えている" : "超えていない"}`;
+  const gap = `チェックポイントのスレッドと同じ式で求めた差 ${gapOf(trace.space)} は、同期フラッシュの境 ${SYNC} を${isSync ? "超えている" : "超えていない"}`;
   if (!isBusy && !isSync) {
     idleRound(trace, `${gap}ので、同期フラッシュの周ではない。`);
     return;

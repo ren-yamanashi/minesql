@@ -54,7 +54,7 @@ function checkSpace(trace: Trace): void {
   const gap = `差は、今の LSN ${space.lsn} + 空きの確認の余白 ${MARGIN} − チェックポイントの LSN の候補 ${candidateOf(space)} = ${gapOf(space)}`;
   trace.show({
     path: steps(`low-space:${requested === undefined ? "no" : "yes"}`),
-    note: `${gap}。同期の書き出しの境 ${SYNC} を${requested === undefined ? "超えていないので、同期の書き出しは要らない" : "超えているので、ページの書き出しを急がせる"}`,
+    note: `${gap}。同期フラッシュの境 ${SYNC} を${requested === undefined ? "超えていないので、同期フラッシュは要らない" : "超えているので、ページの書き出しを急がせる"}`,
     rules: [{ rule: "sync-flush-gap" }, { rule: "sync-flush-bound" }],
     focus: ["checkpointer", "lsn"],
   });
@@ -62,7 +62,7 @@ function checkSpace(trace: Trace): void {
   trace.space = { ...space, cleaner: { ...space.cleaner, isWoken: true } };
   trace.show({
     path: steps("request-sync-flush"),
-    note: `要求する LSN は、今の LSN + 空きの確認の余白 − 同期の書き出しの境に、前後を許す幅 2 MiB を足した ${requested}。ページクリーナーを起こし、ページクリーナーは、待たずに始める次の周で同期フラッシュを行う`,
+    note: `要求する LSN は、今の LSN + 空きの確認の余白 − 同期フラッシュの境に、前後を許す幅 2 MiB を足した ${requested}。ページクリーナーを起こし、ページクリーナーは、待たずに始める次の周で同期フラッシュを行う`,
     rules: [{ rule: "request-sync-flush" }, { rule: "sync-flush-request-lsn", part: "cases.1" }],
     focus: ["checkpointer", "cleaner"],
   });

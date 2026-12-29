@@ -119,8 +119,8 @@
 - ブロック 1 と 3 を入れ替えて書く: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L414-L425)
 - クラッシュリカバリの後に、もう一方の欄へ同じ LSN を書く: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L3994-L4005)
 - 間隔の既定 1000 ミリ秒: [log0constants.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/log0constants.h#L416)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22955-L22959)
-- 1 周の中身 (同期の書き出しの要求、チェックポイントの書き込み) と、忙しいときに 7 倍に伸ばす: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L915-L955)
-- 空きが足りないときの同期の書き出しの要求: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L762-L775)
+- 1 周の中身 (同期フラッシュの要求、チェックポイントの書き込み) と、忙しいときに 7 倍に伸ばす: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L915-L955)
+- 空きが足りないときの同期フラッシュの要求: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L762-L775)
 
 ### バックグラウンドスレッド
 
@@ -145,7 +145,7 @@
 - 空きの確認の余白と容量: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L1156-L1170)
 - 空きの限界 (チェックポイントの LSN + 空きの確認の容量): [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L1112-L1137)
 - C と M (ページクリーナーが使う 2 つの値): [log0files_capacity.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0files_capacity.cc#L124-L139)
-- 同期の書き出しを要求する条件と LSN: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L699-L760)
+- 同期フラッシュを要求する条件と LSN: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L699-L760)
 - チェックポイントを書く条件: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L788-L881)
 - `innodb_thread_concurrency` を足し、既定は 0: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L1022-L1031)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L23044-L23050)
 - クラッシュリカバリが新しい方のチェックポイントの欄を選ぶ: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L945-L975)

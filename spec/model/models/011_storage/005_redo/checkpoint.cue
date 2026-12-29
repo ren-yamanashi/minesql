@@ -127,7 +127,7 @@ rules: {
 	"checkpointer-round-check": {
 		of:        "redo.threads.checkpointer"
 		shape:     "decision-table"
-		on:        "チェックポイントのスレッドが、その周で同期の書き出しとチェックポイントを確かめるかを決める"
+		on:        "チェックポイントのスレッドが、その周で同期フラッシュとチェックポイントを確かめるかを決める"
 		hitPolicy: "first"
 		conditions: [
 			"起こされた周",
@@ -139,7 +139,7 @@ rules: {
 		rows: [
 			{when: ["yes", "any", "any", "any"], then: "確かめる"},
 			{when: ["any", "yes", "any", "any"], then: "確かめる"},
-			{when: ["any", "any", "yes", "no"], then: "同期の書き出しもチェックポイントも確かめない"},
+			{when: ["any", "any", "yes", "no"], then: "同期フラッシュもチェックポイントも確かめない"},
 		]
 		actor:      "チェックポイントのスレッド"
 		quantities: [{part: "conditions.4", subject: "前回のチェックポイントからの時間", op: ">=", value: 7, unit: "秒", given: "待つ時間の 7 倍"}]
@@ -157,7 +157,7 @@ rules: {
 		shape: "reaction"
 		// 行は、条件のほかに場面を述べないので、条件を on に持つ
 		on:         "次の順に決めた要求する LSN が、チェックポイントの LSN の候補より大きい"
-		then:       "同期の書き出しを要求する"
+		then:       "同期フラッシュを要求する"
 		notes:      ["要求するときは、要求する LSN にフラッシュリストへの追加の前後を許す幅を足す"]
 		actor:      "チェックポイントのスレッド"
 		recipient:  "バッファプール"
@@ -195,8 +195,8 @@ rules: {
 		shape: "ordered-trial"
 		on:    "要求する LSN を決める"
 		cases: [{
-			when: "差が同期の書き出しの境を超えている"
-			then: "要求する LSN = 今の LSN + 空きの確認の余白 − 同期の書き出しの境"
+			when: "差が同期フラッシュの境を超えている"
+			then: "要求する LSN = 今の LSN + 空きの確認の余白 − 同期フラッシュの境"
 		}]
 		otherwise: "候補のまま"
 		refs:      [{kind: "module", target: "011_storage/003_buffer"}]
@@ -365,7 +365,7 @@ flows: {
 			}
 			"request-sync-flush": {
 				kind:      "action"
-				text:      "バッファプールに、ページの同期の書き出しを要求する"
+				text:      "バッファプールに、ページの同期フラッシュを要求する"
 				recipient: "バッファプール"
 				next:      "compute-candidate"
 				links: [
