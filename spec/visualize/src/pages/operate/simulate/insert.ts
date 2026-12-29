@@ -77,6 +77,12 @@ export function insert(trace: Trace, key: number, { value = 1, size = 1 }: NewRe
 
 function insertPessimistic(trace: Trace, leaf: string, record: { key: number } & NewRecord, focus: Focus): void {
   descendPessimistic(trace, record.key, "insert", takesSplit);
+  trace.show({
+    text: "等しいレコードがあるかを判定し直す",
+    note: `ルートノードから探し直したので、カーソルのレコードのキーを ${record.key} ともう一度比べる。等しいレコードは無いので、挿入を続ける`,
+    rules: [{ rule: "insert-equal-key-recheck" }],
+    focus,
+  });
   trace.show({ path: visits("insert", "reserve-extent"), focus });
   splitAndInsert(trace, leaf, record);
 }

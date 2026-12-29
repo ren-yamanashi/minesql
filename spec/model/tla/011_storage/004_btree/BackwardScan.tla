@@ -76,7 +76,7 @@ RestoreOnRecord ==
 SearchAgain == ReturnMaxOf({k \in AllKeys : k < pos.key})
 
 \* "rules.scan-backward-latch-left-first": the left leaf node is latched first, so its page number is read before the two latches are taken
-\* The count is compared here too, because the page number is read under a latch of the page. No item states this comparison
+\* "rules.scan-backward-read-left", "rules.scan-backward-count-changed": the count is compared under the latch that the page number is read under
 ReadLeft ==
     /\ pc = "readLeft"
     /\ IF Unchanged(pos)

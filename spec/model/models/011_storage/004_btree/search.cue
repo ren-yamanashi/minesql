@@ -156,7 +156,7 @@ flows: {
 				links: [{to: "rules.search-mode"}]
 			}
 		}
-		source: {section: "検索", lines: list.Range(388, 396, 1)}
+		source: {section: "検索", lines: list.Range(391, 399, 1)}
 	}
 	"move-to-next-leaf": {
 		of:   "btree.cursor"
@@ -183,7 +183,7 @@ flows: {
 			{to: "rules.scan-forward", as: "refines"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [400]}
+		source: {section: "検索", lines: [403]}
 	}
 	"scan-backward": {
 		of:   "btree.persistentCursor"
@@ -207,18 +207,66 @@ flows: {
 			"commit": {
 				kind:  "action"
 				text:  "mini-transaction をコミットする"
-				next:  "latch-left"
+				next:  "latch-saved"
 				links: [{to: "elements.miniTransaction"}]
+			}
+			"latch-saved": {
+				kind:    "action"
+				text:    "次の mini-transaction で、控えたブロックの S ラッチを取る"
+				notes:   ["すぐに取れなければ、待って取る"]
+				phase:   "次の mini-transaction"
+				latches: [{on: "控えたブロック", mode: "S"}]
+				next:    "count-unchanged"
+				links: [
+					{to: "elements.miniTransaction"},
+					{to: "rules.restore-next-mtr"},
+					{to: "rules.scan-backward-read-left"},
+					{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページを置くブロック"},
+				]
+			}
+			"count-unchanged": {
+				kind:     "decision"
+				question: "控えたブロックのページの変更回数が控えた値と同じか"
+				phase:    "次の mini-transaction"
+				yes:      "read-left"
+				no:       "search-again"
+				links: [
+					{to: "rules.scan-backward-count-changed"},
+					{to: "terms.page-modify-count"},
+					{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページの変更回数"},
+				]
+			}
+			"search-again": {
+				kind:    "action"
+				text:    "S ラッチを解放し、控えたキーで B+Tree をルートノードから探し直す"
+				phase:   "次の mini-transaction"
+				latches: [{action: "release", on: "控えたブロック", mode: "S"}]
+				next:    "at-infimum"
+				links: [
+					{to: "rules.scan-backward-count-changed"},
+					{to: "flows.restore-position", part: "steps.search-again"},
+					{to: "rules.restore-search-mode", part: "rows.レコードの前"},
+				]
+			}
+			"read-left": {
+				kind:    "action"
+				text:    "左のリーフノードのページ番号を読み、S ラッチを解放する"
+				phase:   "次の mini-transaction"
+				latches: [{action: "release", on: "控えたブロック", mode: "S"}]
+				next:    "latch-left"
+				links: [
+					{to: "rules.scan-backward-read-left"},
+					{to: "relations.node-siblings"},
+					{to: "elements.btree.node", part: "kinds.リーフノード"},
+				]
 			}
 			"latch-left": {
 				kind:    "action"
-				text:    "次の mini-transaction で、左のリーフノードのページラッチを取る"
+				text:    "左のリーフノードのページラッチを取る"
 				phase:   "次の mini-transaction"
 				latches: [{on: "左のリーフノード"}]
 				next:    "latch-current"
 				links: [
-					{to: "elements.miniTransaction"},
-					{to: "rules.restore-next-mtr"},
 					{to: "relations.node-siblings"},
 					{to: "elements.btree.node", part: "kinds.リーフノード"},
 					{to: "rules.latch-by-operation", part: "rows.検索と走査"},
@@ -288,7 +336,7 @@ flows: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [401, 402, 403, 405, 406]}
+		source: {section: "検索", lines: [404, 405, 406, 407, 408, 410, 411]}
 	}
 }
 
@@ -305,7 +353,7 @@ rules: {
 			{to: "relations.index-root"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [398]}
+		source: {section: "検索", lines: [401]}
 	}
 	"latch-order-same-level": {
 		of:        "btree"
@@ -319,7 +367,7 @@ rules: {
 			{to: "responsibilities.latch", as: "refines"},
 			{to: "relations.node-siblings"},
 		]
-		source: {section: "検索", lines: [398]}
+		source: {section: "検索", lines: [401]}
 	}
 	"scan-backward-latch-left-first": {
 		of:        "btree.persistentCursor"
@@ -332,7 +380,49 @@ rules: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [401]}
+		source: {section: "検索", lines: [404]}
+	}
+	"scan-backward-read-left": {
+		of:    "btree.persistentCursor"
+		shape: "reaction"
+		on:    "前へ進む走査で、次の mini-transaction が左のリーフノードのページラッチを取る前"
+		then: [
+			"控えたブロックの S ラッチを、すぐに取れなければ待って取る",
+			"左のリーフノードのページ番号を読む",
+			"S ラッチを解放する",
+		]
+		latches: [
+			{part: "then.1", on: "控えたブロック", mode: "S"},
+			{part: "then.3", action: "release", on: "控えたブロック", mode: "S"},
+		]
+		links: [
+			{to: "flows.scan-backward", part: "steps.latch-saved", as: "refines"},
+			{to: "flows.scan-backward", part: "steps.read-left", as: "refines"},
+			{to: "flows.scan-backward", part: "steps.latch-left", as: "precedes"},
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページを置くブロック"},
+			{to: "elements.miniTransaction"},
+			{to: "relations.node-siblings"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+		]
+		source: {section: "検索", lines: [406, 407]}
+	}
+	"scan-backward-count-changed": {
+		of:         "btree.persistentCursor"
+		shape:      "reaction"
+		on:         "前へ進む走査で、左のリーフノードのページ番号を読むために、控えたブロックの S ラッチを取った"
+		when:       "ページの変更回数が控えた値と違う"
+		then:       ["左のリーフノードのページラッチは取らない", "控えたキーで探し直す"]
+		quantities: [{part: "when", subject: "ページの変更回数", op: "!=", value: "控えた値"}]
+		links: [
+			{to: "rules.scan-backward-read-left", part: "then.1", as: "follows"},
+			{to: "flows.scan-backward", part: "steps.count-unchanged", as: "refines"},
+			{to: "flows.scan-backward", part: "steps.search-again", as: "refines"},
+			{to: "terms.page-modify-count"},
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページの変更回数"},
+			{to: "relations.node-siblings"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+		]
+		source: {section: "検索", lines: [408]}
 	}
 	"scan-backward-recheck-left": {
 		of:      "btree.persistentCursor"
@@ -348,7 +438,7 @@ rules: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [404]}
+		source: {section: "検索", lines: [409]}
 	}
 	"scan-forward": {
 		of:    "btree.cursor"
@@ -362,7 +452,7 @@ rules: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [399]}
+		source: {section: "検索", lines: [402]}
 	}
 	"latch-by-operation": {
 		of:     "btree"
@@ -403,7 +493,7 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "relations.node-siblings"},
 		]
-		source: {section: "ラッチの取り方", lines: [590, 591, 592]}
+		source: {section: "ラッチの取り方", lines: [598, 599, 600]}
 	}
 	"sx-compatibility": {
 		of:     "btree.index"
@@ -424,7 +514,7 @@ rules: {
 			{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)"},
 			{to: "rules.latch-by-operation", part: "rows.リーフノードだけの挿入・削除 (楽観モード)"},
 		]
-		source: {section: "ラッチの取り方", lines: [594, 595]}
+		source: {section: "ラッチの取り方", lines: [602, 603]}
 	}
 	"pessimistic-branch-latch": {
 		of:        "btree.node"
@@ -454,7 +544,149 @@ rules: {
 			{to: "rules.split-propagate"},
 			{to: "rules.merge-relink"},
 		]
-		source: {section: "ラッチの取り方", lines: [596, 597, 598]}
+		source: {section: "ラッチの取り方", lines: [604, 605, 625]}
+	}
+	"branch-unreached-pointer-size": {
+		of:        "btree.node"
+		shape:     "invariant"
+		on:        "悲観モードで、降りる途中のブランチノードに下の段の分割やマージが及ぶかを判定する"
+		statement: "判定に使うノードポインタの大きさは、たどるノードポインタの実際の大きさではなく、カラムの最大の長さから計算した最大の大きさ"
+		links: [
+			{to: "rules.pessimistic-branch-latch", part: "exceptions.1", as: "refines"},
+			{to: "terms.pessimistic"},
+			{to: "elements.btree.node", part: "kinds.ブランチノード"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
+		]
+		source: {section: "ラッチの取り方", lines: [606]}
+	}
+	"branch-unreached-delete-only": {
+		of:        "btree.node"
+		shape:     "decision-table"
+		on:        "悲観モードで、レコードを消すだけの操作 (e.g. パージの物理削除) が、降りる途中のブランチノードに下の段の分割やマージが及ぶかを判定する"
+		hitPolicy: "first"
+		conditions: [
+			"ノードポインタを 1 つ消しても、ブランチノードのデータ量がマージの閾値を下回らない",
+			"そのレベルに他のノードがある",
+		]
+		rows: [{when: ["yes", "yes"], then: "下の段の分割やマージが及ばないと判定する"}]
+		quantities: [
+			{part: "conditions.1", subject: "消すノードポインタの数", value: 1, unit: "つ"},
+			{part: "conditions.1", subject: "ノードポインタを 1 つ消した後の、ブランチノードのデータ量", op: ">=", value: "マージの閾値"},
+		]
+		links: [
+			{to: "rules.pessimistic-branch-latch", part: "exceptions.1", as: "refines"},
+			{to: "terms.pessimistic"},
+			{to: "elements.purge"},
+			{to: "elements.btree.node", part: "kinds.ブランチノード"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
+			{to: "rules.branch-unreached-pointer-size"},
+			{to: "rules.data-size"},
+			{to: "rules.merge-threshold"},
+			{to: "relations.node-siblings"},
+		]
+		source: {section: "ラッチの取り方", lines: [607, 608, 609]}
+	}
+	"branch-unreached-insert-update": {
+		of:        "btree.node"
+		shape:     "decision-table"
+		on:        "悲観モードで、挿入と更新が、降りる途中のブランチノードに下の段の分割やマージが及ぶかを判定する"
+		hitPolicy: "first"
+		conditions: [
+			"ブランチノードのレコード数が、見積もった数の 2 倍より多い",
+			"たどるノードポインタが、ブランチノードの先頭にない",
+			"たどるノードポインタが、兄弟ノードがある側の下端レコードか上端レコードから、見積もった数より離れている",
+			"見積もった数のノードポインタを消しても、ブランチノードのデータ量がマージの閾値を下回らない",
+			"そのレベルに他のノードがある",
+			"再編成した後のブランチノードの空きが、ノードポインタ 2 つ分以上ある",
+			"再編成した後のブランチノードの空きが、ノードポインタ 1 つ分にページサイズの 1/32 を足した大きさ以上ある",
+		]
+		terms: [
+			{term: "見積もった数", meaning: "消えうるノードポインタの数の見積もり。2^(レベル − 1) で、レベルが 7 を超えれば 64"},
+			{term: "再編成した後のブランチノードの空き", meaning: "再編成すれば入る量の式で、予約の数を レコード数 + 2 にした値"},
+		]
+		rows: [{when: ["yes", "yes", "yes", "yes", "yes", "yes", "yes"], then: "下の段の分割やマージが及ばないと判定する"}]
+		quantities: [
+			{part: "terms.1", subject: "見積もった数", value: "2^(レベル − 1)"},
+			{part: "terms.1", subject: "見積もった数", value: 64, given: "レベルが 7 を超える"},
+			{part: "conditions.1", subject: "ブランチノードのレコード数", op: ">", value: "見積もった数 × 2"},
+			{part: "terms.2", subject: "予約の数", value: "レコード数 + 2"},
+			{part: "conditions.3", subject: "たどるノードポインタの、兄弟ノードがある側の下端レコードか上端レコードからの距離", op: ">", value: "見積もった数"},
+			{part: "conditions.4", subject: "見積もった数のノードポインタを消した後の、ブランチノードのデータ量", op: ">=", value: "マージの閾値"},
+			{part: "conditions.6", subject: "再編成した後のブランチノードの空き", op: ">=", value: "ノードポインタ 2 つ分"},
+			{part: "conditions.7", subject: "再編成した後のブランチノードの空き", op: ">=", value: "ノードポインタ 1 つ分 + ページサイズの 1/32"},
+		]
+		links: [
+			{to: "rules.pessimistic-branch-latch", part: "exceptions.1", as: "refines"},
+			{to: "terms.pessimistic"},
+			{to: "flows.insert"},
+			{to: "flows.update"},
+			{to: "elements.btree.node", part: "kinds.ブランチノード"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
+			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
+			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
+			{to: "rules.branch-unreached-pointer-size"},
+			{to: "rules.data-size"},
+			{to: "rules.merge-threshold"},
+			{to: "relations.node-siblings"},
+			{to: "terms.reorganize"},
+			{to: "rules.fits-after-reorganize", from: "terms.2"},
+			{to: "rules.directory-reserve", from: "terms.2"},
+			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
+		]
+		source: {section: "ラッチの取り方", lines: [610, 611, 612, 613, 614, 615, 616, 617, 618]}
+	}
+	"branch-kept-same-key": {
+		of:        "btree.node"
+		shape:     "decision-table"
+		on:        "悲観モードで、ユニークでないインデックスを挿入と更新の判定で降りる操作 (降り直すときの、レコードを消すだけの操作を含む) が、降りる途中のブランチノードでノードポインタをたどる"
+		hitPolicy: "first"
+		conditions: [
+			"探すキーが、その段で探した位置の前後どちらかのノードポインタのキーと全カラムで一致する",
+			"たどるノードポインタが、ブランチノードの先頭か末尾にある",
+			"たどるノードポインタのキーが、ブランチノードの先頭か末尾のノードポインタのキーと全カラムで一致する",
+		]
+		rows: [
+			{when: ["yes", "yes", "any"], then: "その段から下では、上のノードを外さない"},
+			{when: ["yes", "any", "yes"], then: "その段から下では、上のノードを外さない"},
+		]
+		links: [
+			{to: "rules.branch-unreached-insert-update", as: "refines"},
+			{to: "rules.delete-only-descend-again"},
+			{to: "terms.pessimistic"},
+			{to: "flows.insert"},
+			{to: "flows.update"},
+			{to: "elements.btree.node", part: "kinds.ブランチノード"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
+		]
+		source: {section: "ラッチの取り方", lines: [619, 620, 621]}
+	}
+	"delete-only-descend-again": {
+		of:        "btree.node"
+		shape:     "decision-table"
+		on:        "悲観モードで、レコードを消すだけの操作が、降りる途中のブランチノードでノードポインタをたどる"
+		hitPolicy: "first"
+		conditions: [
+			"たどるノードポインタが、ブランチノードの先頭にある",
+			"左の兄弟ノードがある",
+			"たどるノードポインタが、ブランチノードの末尾にある",
+			"右の兄弟ノードがある",
+		]
+		rows: [
+			{when: ["yes", "yes", "any", "any"], then: ["通ったブランチノードをすべて外す", "挿入と更新の判定でルートノードから降り直す"]},
+			{when: ["any", "any", "yes", "yes"], then: ["通ったブランチノードをすべて外す", "挿入と更新の判定でルートノードから降り直す"]},
+		]
+		links: [
+			{to: "rules.branch-unreached-delete-only", as: "refines"},
+			{to: "rules.branch-unreached-insert-update"},
+			{to: "rules.branch-kept-same-key"},
+			{to: "terms.pessimistic"},
+			{to: "elements.btree.node", part: "kinds.ブランチノード"},
+			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
+			{to: "relations.node-siblings"},
+			{to: "relations.index-root"},
+			{to: "flows.search"},
+		]
+		source: {section: "ラッチの取り方", lines: [622, 623, 624]}
 	}
 	"tree-latch-release": {
 		of:     "btree.index"
@@ -490,7 +722,7 @@ rules: {
 			{to: "flows.update", part: "steps.try-merge", from: "rows.悲観的な更新で、新しいレコードがノードに入った", as: "follows"},
 			{to: "flows.update", part: "steps.merge-condition", from: "rows.悲観的な更新で、新しいレコードがノードに入った", as: "follows"},
 		]
-		source: {section: "ラッチの取り方", lines: [599, 600, 602, 603]}
+		source: {section: "ラッチの取り方", lines: [626, 627, 629, 630]}
 	}
 	"tree-latch-release-retry": {
 		of:      "btree.index"
@@ -504,7 +736,7 @@ rules: {
 			{to: "rules.split-retry"},
 			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
 		]
-		source: {section: "ラッチの取り方", lines: [600, 601]}
+		source: {section: "ラッチの取り方", lines: [627, 628]}
 	}
 	"tree-latch-keep": {
 		of:     "btree.index"
@@ -529,7 +761,7 @@ rules: {
 			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
 			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 		]
-		source: {section: "ラッチの取り方", lines: [604, 605, 606]}
+		source: {section: "ラッチの取り方", lines: [631, 632, 633]}
 	}
 	"page-latch-kept": {
 		of:        "btree.node"
@@ -547,7 +779,7 @@ rules: {
 			{to: "relations.index-root"},
 			{to: "rules.root-segment-headers"},
 		]
-		source: {section: "ラッチの取り方", lines: [607, 608]}
+		source: {section: "ラッチの取り方", lines: [634, 635]}
 	}
 	"no-tree-latch-keep-by-page-kind": {
 		of:        "btree.index"
@@ -559,7 +791,7 @@ rules: {
 			{to: "rules.no-off-page"},
 			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
 		]
-		source:           {section: "ラッチの取り方", lines: [611]}
+		source:           {section: "ラッチの取り方", lines: [638]}
 		differsFromMySQL: true
 	}
 	"no-tree-x-latch": {
@@ -569,6 +801,6 @@ rules: {
 		differsFromMySQL: true
 		refs:             [{kind: "sdr", target: "SDR-0034"}]
 		links:            [{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"}]
-		source:           {section: "ラッチの取り方", lines: [610]}
+		source:           {section: "ラッチの取り方", lines: [637]}
 	}
 }

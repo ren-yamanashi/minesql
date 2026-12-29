@@ -19,8 +19,8 @@ export function SavedPositionView({ saved: { node, page, before, modified }, tre
         <dd>前</dd>
       </div>
       <div>
-        <dt>ページ</dt>
-        <dd>{page}</dd>
+        <dt>ブロック</dt>
+        <dd>ページ {page} を置くブロック</dd>
       </div>
       <div className={now === modified ? undefined : "is-different"}>
         <dt>ページの変更回数</dt>

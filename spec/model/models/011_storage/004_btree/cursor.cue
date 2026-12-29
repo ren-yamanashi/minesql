@@ -176,17 +176,31 @@ rules: {
 		of:    "btree.persistentCursor"
 		shape: "reaction"
 		on:    "位置を保存する"
-		then:  ["そのレコードの位置を一意に決めるカラムの値を写す", "ページとページの変更回数を控える"]
+		then:  ["そのレコードの位置を一意に決めるカラムの値を写す", "ページを置くブロックと、そのブロックのページの変更回数を控える"]
 		links: [
 			{to: "rules.save-before-release", as: "refines"},
 			{to: "rules.save-position"},
 			{to: "rules.unique-key-columns"},
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーの写し"},
-			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページ"},
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページを置くブロック"},
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページの変更回数"},
 			{to: "terms.page-modify-count"},
 		]
 		source: {section: "永続カーソル", lines: [362, 366]}
+	}
+	"saved-block-count-after-reread": {
+		of:         "btree.persistentCursor"
+		shape:      "invariant"
+		on:         "ページが別のブロックに読み直されている"
+		statement:  "控えたブロックのページの変更回数は、控えた値より増えている"
+		quantities: [{part: "statement", subject: "控えたブロックのページの変更回数", op: ">", value: "控えた値"}]
+		links: [
+			{to: "flows.restore-position", part: "steps.compare-modify-count", as: "refines"},
+			{to: "rules.page-modify-count"},
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページを置くブロック"},
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページの変更回数"},
+		]
+		source: {section: "永続カーソル", lines: [372]}
 	}
 	"page-modify-count": {
 		of:     "buffer"
@@ -221,7 +235,7 @@ rules: {
 			{to: "rules.insert-to-right-sibling-done", from: "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)", as: "refines"},
 			{to: "relations.node-siblings"},
 		]
-		source:           {section: "永続カーソル", lines: [367, 368, 369, 370, 379]}
+		source:           {section: "永続カーソル", lines: [367, 368, 369, 370, 382]}
 		differsFromMySQL: ["rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)"]
 	}
 	"scan-backward-reads-moved": {
@@ -236,7 +250,7 @@ rules: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node.record"},
 		]
-		source:           {section: "永続カーソル", lines: [380]}
+		source:           {section: "永続カーソル", lines: [383]}
 		differsFromMySQL: true
 	}
 	"restore-search-mode": {
@@ -258,7 +272,7 @@ rules: {
 			{to: "rules.search-mode", part: "rows.G"},
 			{to: "rules.search-mode", part: "rows.L"},
 		]
-		source: {section: "永続カーソル", lines: [372, 373]}
+		source: {section: "永続カーソル", lines: [375, 376]}
 	}
 	"restore-result": {
 		of:        "btree.persistentCursor"
@@ -271,7 +285,7 @@ rules: {
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーの写し"},
 			{to: "elements.btree.node.record"},
 		]
-		source: {section: "永続カーソル", lines: [374]}
+		source: {section: "永続カーソル", lines: [377]}
 	}
 	"save-empty-tree": {
 		of:     "btree.persistentCursor"
@@ -280,7 +294,7 @@ rules: {
 		when:   "B+Tree が空"
 		then:   "キーを控えない"
 		links:  [{to: "rules.save-key-and-page", as: "refines"}]
-		source: {section: "永続カーソル", lines: [375]}
+		source: {section: "永続カーソル", lines: [378]}
 	}
 	"restore-empty-tree": {
 		of:    "btree.persistentCursor"
@@ -293,7 +307,7 @@ rules: {
 			{to: "rules.save-empty-tree", as: "follows"},
 			{to: "elements.btree.persistentCursor", part: "attributes.カーソル"},
 		]
-		source: {section: "永続カーソル", lines: [375]}
+		source: {section: "永続カーソル", lines: [378]}
 	}
 	"save-per-read-call": {
 		of:    "btree.persistentCursor"
@@ -308,7 +322,7 @@ rules: {
 			{to: "rules.save-key-and-page"},
 			{to: "elements.miniTransaction"},
 		]
-		source: {section: "永続カーソル", lines: [376]}
+		source: {section: "永続カーソル", lines: [379]}
 	}
 	"no-save-on-unique-read": {
 		of:    "btree.persistentCursor"
@@ -322,7 +336,7 @@ rules: {
 			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 			{to: "elements.lock"},
 		]
-		source: {section: "永続カーソル", lines: [376]}
+		source: {section: "永続カーソル", lines: [379]}
 	}
 	"restore-before-next-read-call": {
 		of:    "btree.persistentCursor"
@@ -336,7 +350,7 @@ rules: {
 			{to: "elements.openTable"},
 			{to: "flows.restore-position"},
 		]
-		source: {section: "永続カーソル", lines: [376]}
+		source: {section: "永続カーソル", lines: [379]}
 	}
 	"save-on-lock-wait": {
 		of:    "btree.persistentCursor"
@@ -351,7 +365,7 @@ rules: {
 			{to: "rules.save-key-and-page"},
 			{to: "elements.miniTransaction"},
 		]
-		source: {section: "永続カーソル", lines: [376, 377]}
+		source: {section: "永続カーソル", lines: [379, 380]}
 	}
 }
 
@@ -360,16 +374,24 @@ flows: {
 		of:   "btree.persistentCursor"
 		name: "位置を復元する"
 		steps: {
-			"latch-saved-page": {
-				kind:    "action"
-				text:    "控えたページのラッチを取る"
-				latches: [{on: "控えたページ"}]
-				next:    "compare-modify-count"
-				links:   [{to: "rules.save-key-and-page"}]
+			"is-pessimistic": {
+				kind:     "decision"
+				question: "ノードの分割やマージをする操作 (悲観モード) で復元するか"
+				yes:      "search-again"
+				no:       "latch-saved-block"
+				links:    [{to: "terms.pessimistic"}]
+			}
+			"latch-saved-block": {
+				kind:     "decision"
+				question: "控えたブロックの、位置を戻すためのラッチが、待たずにすぐに取れるか"
+				latches:  [{on: "控えたブロック"}]
+				yes:      "compare-modify-count"
+				no:       "search-again"
+				links:    [{to: "rules.save-key-and-page"}]
 			}
 			"compare-modify-count": {
 				kind:     "decision"
-				question: "ページの変更回数が控えた値と同じか"
+				question: "控えたブロックのページの変更回数が控えた値と同じか"
 				yes:      "return-cursor"
 				no:       "search-again"
 				links: [
@@ -396,6 +418,6 @@ flows: {
 			}
 		}
 		links:  [{to: "rules.restore-next-mtr", as: "refines"}]
-		source: {section: "永続カーソル", lines: [371, 372]}
+		source: {section: "永続カーソル", lines: [371, 372, 373, 374, 375]}
 	}
 }

@@ -123,7 +123,7 @@
   - 親ブランチノードを、子ノードの先頭のレコードのキーでルートノードから探し直す: [btr_page_get_father_node_ptr_func](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L664-L735)
 - 永続カーソル
   - 控える位置の種類 (上、前、後、空の B+Tree): [btr_pcur_pos_t](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0pcur.h#L51-L62)、復元の仕様: [btr0pcur.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0pcur.h#L196-L218)
-  - 保存 (キーの写し、ページ、ページの変更回数): [btr_pcur_t::store_position](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0pcur.cc#L42-L104)
+  - 保存 (キーの写し、ページを置くブロック、ページの変更回数): [btr_pcur_t::store_position](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0pcur.cc#L42-L104)
   - 復元 (変更回数が同じならそのまま、違えば LE / G / L で探し直す): [btr_pcur_t::restore_position](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0pcur.cc#L147-L294)
   - ページの変更回数を増やす場面
     - レコードを消す: [page0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/page/page0cur.cc#L2388)

@@ -118,7 +118,7 @@ flows: {
 		]
 		source: {
 			section: "区間の行数の見積もり"
-			lines:   [542, 554, 555, 557, 563, 567, 571, 573, 576, 577, 578, 579, 580, 581, 582, 583, 584]
+			lines:   [550, 562, 563, 565, 571, 575, 579, 581, 584, 585, 586, 587, 588, 589, 590, 591, 592]
 		}
 	}
 }
@@ -144,7 +144,7 @@ rules: {
 			{to: "rules.search-mode", part: "rows.G"},
 			{to: "rules.search-mode", part: "rows.L"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [543, 547, 548, 549, 550]}
+		source: {section: "区間の行数の見積もり", lines: [551, 555, 556, 557, 558]}
 	}
 	"range-no-end": {
 		of:     "btree.cursor"
@@ -162,7 +162,7 @@ rules: {
 			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
 			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [551, 552]}
+		source: {section: "区間の行数の見積もり", lines: [559, 560]}
 	}
 	"count-between": {
 		of:    "btree.node"
@@ -199,7 +199,7 @@ rules: {
 			{to: "flows.estimate-rows", part: "steps.add-ends", from: "cases.1", as: "refines"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.レコード数"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [557, 558, 559, 560, 561, 562]}
+		source: {section: "区間の行数の見積もり", lines: [565, 566, 567, 568, 569, 570]}
 	}
 	"add-lower-end": {
 		of:         "btree.index"
@@ -215,7 +215,7 @@ rules: {
 			{to: "elements.btree.cursor"},
 			{to: "elements.btree.node.record", part: "kinds.上端レコード"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [567, 568]}
+		source: {section: "区間の行数の見積もり", lines: [575, 576]}
 	}
 	"add-upper-end": {
 		of:        "btree.index"
@@ -243,7 +243,7 @@ rules: {
 			{to: "rules.search-mode", part: "rows.L"},
 			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [567, 569]}
+		source: {section: "区間の行数の見積もり", lines: [575, 577]}
 	}
 	"add-same-record": {
 		of:         "btree.index"
@@ -260,7 +260,7 @@ rules: {
 			{to: "rules.add-lower-end", as: "refines"},
 			{to: "rules.add-upper-end", as: "refines"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [567, 570]}
+		source: {section: "区間の行数の見積もり", lines: [575, 578]}
 	}
 	"estimate-upper-limit": {
 		of:    "btree.index"
@@ -273,7 +273,7 @@ rules: {
 		quantities: [{part: "cases.1", subject: "テーブルの行数の半分", value: 0}]
 		otherwise:  "テーブルの行数の半分"
 		links:      [{to: "flows.estimate-rows", part: "steps.double", as: "refines"}]
-		source:     {section: "区間の行数の見積もり", lines: [571, 572]}
+		source:     {section: "区間の行数の見積もり", lines: [579, 580]}
 	}
 	"estimate-formula": {
 		of:         "btree.index"
@@ -290,7 +290,7 @@ rules: {
 			{to: "rules.count-between"},
 			{to: "elements.btree.node.record"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [563, 564, 565, 566]}
+		source: {section: "区間の行数の見積もり", lines: [571, 572, 573, 574]}
 	}
 	"estimate-retry": {
 		of:         "btree.index"
@@ -303,7 +303,7 @@ rules: {
 			{to: "flows.estimate-rows", part: "steps.descend", as: "refines"},
 			{to: "flows.estimate-rows", part: "steps.count", as: "refines"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [574]}
+		source: {section: "区間の行数の見積もり", lines: [582]}
 	}
 	"estimate-retry-limit": {
 		of:    "btree.index"
@@ -320,6 +320,6 @@ rules: {
 			{to: "rules.estimate-retry", as: "refines"},
 			{to: "flows.estimate-rows", part: "steps.descend"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [574, 575]}
+		source: {section: "区間の行数の見積もり", lines: [582, 583]}
 	}
 }

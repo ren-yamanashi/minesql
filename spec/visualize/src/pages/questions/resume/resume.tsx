@@ -27,7 +27,7 @@ function Resumed({ saved, count, nodes }: Props) {
 }
 
 export const resume: Answer = {
-  ask: "走査を再開するとき、控えたページは変わっているか",
+  ask: "走査を再開するとき、控えたブロックのページは変わっているか",
   cases: [
     {
       id: "same",
