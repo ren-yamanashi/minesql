@@ -180,7 +180,7 @@ function FileBox({ name, x, text, isFocused, Name }: FileProps) {
 
 /** The files on disk: the redo log, the doublewrite file, the dump file and the pages of the data file. */
 export function Files({ pool, focus, Name }: RowProps) {
-  const { copy } = pool;
+  const { copies } = pool;
   return (
     <g>
       <rect
@@ -203,7 +203,9 @@ export function Files({ pool, focus, Name }: RowProps) {
       <FileBox
         name="二重書き込みファイル"
         x={ROW.x + FILE_WIDTH + FILE.gap}
-        text={copy === undefined ? "写しは無い" : `ページ ${copy.page} の写し (LSN ${copy.lsn} まで)`}
+        text={
+          copies === undefined ? "写しは無い" : `最後に書いた写し: ページ ${copies.map(({ page }) => page).join("、")}`
+        }
         isFocused={focus.parts?.includes("doublewrite") ?? false}
         Name={Name}
       />

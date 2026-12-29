@@ -4,7 +4,17 @@ import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { bufferFlows, bufferRules } from "../model-text";
 import { blockOf, isDirty, isOld, midpointOf, type Pool, startPool } from "../pool";
 import { ruleTitle } from "../rule-title";
-import { AHEAD_UNIT, BLOCKS, FIRST_LSN, LSN_STEP, MOVE_AFTER, NEW_MIN, OLD_MIN_LENGTH, PAGES, TARGET } from "../scale";
+import {
+  AHEAD_UNIT,
+  BATCH_PAGES,
+  BLOCKS,
+  FIRST_LSN,
+  LSN_STEP,
+  MOVE_AFTER,
+  NEW_MIN,
+  OLD_MIN_LENGTH,
+  PAGES,
+} from "../scale";
 import { after, type Operation, run } from "./run";
 import { type Frame, MIDPOINT_MOVED } from "./trace";
 
@@ -15,6 +25,10 @@ const upTo = (count: number): number[] => Array.from({ length: count }, (_, at) 
 const pagesOf = (pool: Pool, ids: readonly number[]): (number | undefined)[] => ids.map((id) => blockOf(pool, id).page);
 const stepsOf = (frames: readonly Frame[]): string[] =>
   frames.flatMap(({ path }) => path.map(({ step, answer }) => (answer === undefined ? step : `${step}:${answer}`)));
+const rulesOf = (frames: readonly Frame[]): string[] =>
+  frames.flatMap(({ rules = [] }) => rules.map(({ rule }) => rule));
+const partOf = (frames: readonly Frame[], id: string): string | undefined =>
+  frames.flatMap(({ rules = [] }) => rules).find(({ rule }) => rule === id)?.part;
 const last = (frames: readonly Frame[]): Pool => frames.at(-1)?.pool as Pool;
 
 /** The notes of the blocks read into past the midpoint that say the midpoint moved when it did not, or do not say so when it did. */
@@ -206,6 +220,20 @@ describe("run", () => {
     expect(twice.disk[4]).toBeUndefined();
   });
 
+  it("moves the redo log on before it records the LSN in the block and puts the block into the flush list", () => {
+    // WHEN
+    const frames = run(full, { kind: "modify", page: 4 });
+
+    // THEN
+    const logged = frames.find(({ path }) => path.some(({ step }) => step === "log")) as Frame;
+    expect(logged.pool.lsn).toBe(FIRST_LSN + LSN_STEP);
+    expect(blockOf(logged.pool, logged.pool.table[4]).newestLsn).toBeUndefined();
+    expect(logged.pool.flush).toEqual([]);
+    expect(rulesOf([logged])).toContain("record-after-redo-copy");
+    expect(blockOf(last(frames), last(frames).table[4]).newestLsn).toBe(FIRST_LSN + LSN_STEP);
+    expect(last(frames).flush).toEqual([last(frames).table[4]]);
+  });
+
   it("frees the tail of the LRU list and writes the oldest pages of the flush list in a round of the page cleaner", () => {
     // GIVEN
     const tail = FULL.old.slice(-3);
@@ -222,7 +250,79 @@ describe("run", () => {
     expect(Object.keys(cleaned.disk).map(Number)).toEqual([1, 2, tail[1]]);
     expect(isDirty(blockOf(cleaned, cleaned.table[1]))).toBe(false);
     expect(cleaned.clock).toBe(pool.clock + 1);
-    expect(frames.at(-1)?.result).toBe(`${TARGET + 1} ページを書き出した`);
+    expect(frames.at(-1)?.result).toBe("3 ページを書き出した");
+  });
+
+  it("takes the pages to write from the flush list from the rate of dirty pages, with no share under its lower limit", () => {
+    // GIVEN
+    const few = after(full, modifies(1));
+    const some = after(full, modifies(1, 2, 3));
+    const many = after(full, modifies(1, 2, 3, 5, 6, 7, 8, 9));
+
+    // WHEN
+    const [fewFrames, someFrames, manyFrames] = [few, some, many].map((pool) => run(pool, { kind: "clean" }));
+
+    // THEN
+    // 1 of 15 is under 10%. 3 of 15 are 20%, for 21% of the capacity of 30: 6 / 3. 8 of 15 are 53.3%, for 58%: 17 / 3
+    expect(pagesOf(last(fewFrames), last(fewFrames).flush)).toEqual([1]);
+    expect(pagesOf(last(someFrames), last(someFrames).flush)).toEqual([3]);
+    expect(pagesOf(last(manyFrames), last(manyFrames).flush)).toEqual([9, 8, 7]);
+    expect(rulesOf(someFrames)).toEqual(expect.arrayContaining(["dirty-page-rate", "dirty-ratio", "flush-target"]));
+    expect(partOf(fewFrames, "dirty-ratio")).toBe("cases.1");
+    expect(partOf(someFrames, "dirty-ratio")).toBe("otherwise");
+    expect(fewFrames.at(-1)?.result).toBe("書き出したページは無い");
+  });
+
+  it("writes the copies of a batch in one write, when the batch is full and at the end of the pages to write", () => {
+    // GIVEN
+    const pool = after(full, modifies(1, 2, 3, 5, 6, 7, 8, 9));
+
+    // WHEN
+    const frames = run(pool, { kind: "clean" });
+
+    // THEN
+    const writes = frames.filter(({ path }) => path.some(({ step }) => step === "write-copies"));
+    expect(writes.map(({ pool: written }) => written.copies?.map(({ page }) => page))).toEqual([[1, 2, 3, 5], [6]]);
+    expect(writes[0].pool.copies).toHaveLength(BATCH_PAGES);
+    expect(writes[0].pool.disk[1]).toBeUndefined();
+    expect(stepsOf(frames).filter((step) => step === "is-full:no")).toHaveLength(BATCH_PAGES - 1);
+    expect(Object.keys(last(frames).disk).map(Number)).toEqual([1, 2, 3, 5, 6]);
+  });
+
+  it("writes the copies of the pages from the tail of the LRU list and of those from the flush list to the files for each", () => {
+    // GIVEN
+    const tail = FULL.old.slice(-3);
+    const pool = after(full, modifies(1, 2, 3, tail[1]));
+
+    // WHEN
+    const frames = run(pool, { kind: "clean" });
+
+    // THEN
+    const writes = frames.filter(({ path }) => path.some(({ step }) => step === "write-copies"));
+    expect(writes.map(({ pool: written }) => written.copies?.map(({ page }) => page))).toEqual([[tail[1]], [1, 2]]);
+    expect(writes.map((frame) => partOf([frame], "dblwr-files"))).toEqual([
+      "rows.番号が奇数のファイル",
+      "rows.番号が偶数のファイル",
+    ]);
+  });
+
+  it("writes the flush list alone in a round without a request since the round before", () => {
+    // GIVEN
+    const tail = FULL.old.slice(-1);
+    const pool = after(full, [...modifies(1, 2, 3, 5, 6, 7, 8, 9, ...tail), { kind: "clean" }, wait]);
+
+    // WHEN
+    const frames = run(pool, { kind: "clean" });
+    const again = run(after(last(frames), reads(1)), { kind: "clean" });
+
+    // THEN
+    expect(pool.flush.length).toBeGreaterThan(0);
+    expect(stepsOf(frames).slice(0, 3)).toEqual(["wait", "is-active:no", "idle-flush"]);
+    expect(stepsOf(frames)).not.toContain("scan-lru");
+    expect(stepsOf(frames)).not.toContain("target");
+    expect(last(frames).flush).toEqual([]);
+    expect(last(frames).lru).toEqual(pool.lru);
+    expect(stepsOf(again)).toContain("is-active:yes");
   });
 
   it("frees nothing from the LRU list when the free list is long enough", () => {
@@ -474,9 +574,21 @@ function problemsOf(pool: Pool): string[] {
   return problems;
 }
 
+/** The pages that a step wrote to the data file without a copy of the same LSN in the doublewrite files. */
+function uncopiedIn(pool: Pool, frames: readonly Frame[]): number[] {
+  return frames.flatMap(({ pool: written }, at) => {
+    const { disk } = at === 0 ? pool : frames[at - 1].pool;
+    const pages = Object.keys(written.disk).map(Number);
+    const copies = written.copies ?? [];
+    return pages
+      .filter((page) => written.disk[page] !== disk[page])
+      .filter((page) => !copies.some((copy) => copy.page === page && copy.lsn === written.disk[page]));
+  });
+}
+
 describe("run, on any pool", () => {
-  it("keeps the shape of the pool, follows the flows of the model, and names rules the model has", () => {
-    fc.assert(
+  it("keeps the shape of the pool, follows the flows of the model, and names rules the model has", async () => {
+    await fc.assert(
       fc.property(operations, (list) => {
         let pool = startPool();
         for (const operation of list) {
@@ -489,6 +601,9 @@ describe("run, on any pool", () => {
           expect(problemsOf(pool)).toEqual([]);
           expect(wrongMidpointNotesIn(before, frames)).toEqual([]);
           expect(missingEdgesIn(bufferFlows, frames)).toEqual([]);
+          // The shutdown writes its batches in one step, which leaves the copies of the last batch alone
+          if (operation.kind !== "restart") expect(uncopiedIn(before, frames)).toEqual([]);
+          expect(frames.filter(({ pool: shown }) => (shown.copies?.length ?? 0) > BATCH_PAGES)).toEqual([]);
           const refs = frames.flatMap(({ rules = [] }) => rules);
           expect(refs.filter((ref) => !isInRules(bufferRules, ref) || ruleTitle(ref.rule) === "")).toEqual([]);
         }

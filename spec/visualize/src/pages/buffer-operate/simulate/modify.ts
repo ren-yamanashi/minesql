@@ -20,7 +20,8 @@ export function modify(trace: Trace, id: number): void {
   trace.pool = { ...trace.pool, lsn: end };
   trace.show({
     path: steps("log"),
-    note: `redo ログの LSN が ${start} から ${end} に進む`,
+    note: `redo ログの LSN が ${start} から ${end} に進む。最新の変更の LSN の記録とフラッシュリストへの追加は、この後に行う`,
+    rules: [{ rule: "record-after-redo-copy" }],
     focus: { ...focus, parts: ["redo"] },
   });
   trace.pool = setBlock(trace.pool, id, { newestLsn: end });

@@ -129,6 +129,7 @@ rules: {
 		notes:      ["サーバーに処理がないときは、I/O 容量いっぱいまで書き出す"]
 		quantities: [{part: "then.2", subject: "書き出すページ数", value: "I/O 容量 × 遊んでいるときの割合 / 100", unit: "ページ"}]
 		links: [
+			{to: "flows.cleaner-round", part: "steps.idle-flush", as: "refines"},
 			{to: "rules.flush-target", as: "refines"},
 			{to: "rules.cleaner-config", part: "rows.I/O 容量"},
 			{to: "rules.cleaner-config", part: "rows.遊んでいるときの書き出しの割合"},
@@ -225,7 +226,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
 			{to: "flows.write-page", as: "precedes"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [370, 371]}
+		source: {section: "ページクリーナーの 1 周", lines: [373, 374]}
 	}
 	"flush-latch-wait": {
 		of:     "buffer.block"
@@ -247,7 +248,7 @@ rules: {
 			{to: "flows.single-page-flush", from: "rows.LRU の末尾からの書き出しと単一ページフラッシュ"},
 			{to: "elements.buffer.block", part: "attributes.Pin"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [372, 373, 374]}
+		source: {section: "ページクリーナーの 1 周", lines: [375, 376, 377]}
 	}
 	"checkpoint-advance": {
 		of:    "buffer.flushList"
@@ -260,7 +261,7 @@ rules: {
 			{to: "rules.checkpoint-from-tail"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [379]}
+		source: {section: "ページクリーナーの 1 周", lines: [382]}
 	}
 }
 
@@ -273,8 +274,14 @@ flows: {
 			"wait": {
 				kind:       "action"
 				text:       "1 秒待つ、または空きブロックを待つスレッドの要求を受ける"
-				next:       "scan-lru"
+				next:       "is-active"
 				quantities: [{subject: "待つ時間", value: 1, unit: "秒"}]
+			}
+			"is-active": {
+				kind:     "decision"
+				question: "サーバーに処理があるか"
+				yes:      "scan-lru"
+				no:       "idle-flush"
 			}
 			"scan-lru": {
 				kind:  "action"
@@ -307,8 +314,18 @@ flows: {
 					{to: "flows.write-page"},
 				]
 			}
+			"idle-flush": {
+				kind: "action"
+				text: "フラッシュリストの末尾から、I/O 容量 × 遊んでいるときの割合 / 100 のページを書き出す"
+				next: "wait"
+				links: [
+					{to: "rules.idle-flush"},
+					{to: "elements.buffer.flushList"},
+					{to: "flows.write-page"},
+				]
+			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [363, 364, 365, 366, 367]}
+		source: {section: "ページクリーナーの 1 周", lines: [363, 364, 365, 366, 367, 368, 369, 370]}
 	}
 	"write-page": {
 		of:   "buffer.pageCleaner"
@@ -354,6 +371,6 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [375, 376, 377, 378]}
+		source: {section: "ページクリーナーの 1 周", lines: [378, 379, 380, 381]}
 	}
 }

@@ -38,8 +38,8 @@ export type Pool = {
   table: Readonly<Record<number, number>>;
   /** The LSN of each page in the data file, for the pages written since the start. */
   disk: Readonly<Record<number, number>>;
-  /** The copy that the doublewrite file got last. */
-  copy?: Copy;
+  /** The copies that the doublewrite files got last, in one write. */
+  copies?: readonly Copy[];
   dump?: Dump;
   lsn: number;
   /** The LSN up to which the redo log is on disk. */
@@ -47,6 +47,8 @@ export type Pool = {
   /** Seconds. */
   clock: number;
   evictions: number;
+  /** Whether a thread asked for a page since the last round of the page cleaner. */
+  isActive: boolean;
 };
 
 const emptyBlock = (id: number): Block => ({ id, pins: 0, io: "none", evictionsAtHead: 0 });
@@ -65,6 +67,7 @@ export function startPool(): Pool {
     redoSynced: FIRST_LSN,
     clock: 0,
     evictions: 0,
+    isActive: false,
   };
 }
 

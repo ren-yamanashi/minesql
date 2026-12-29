@@ -19,6 +19,8 @@ const tailOf = (pool: Pool, count: number): number[] =>
   pool.lru.slice(-count).map((id) => pool.blocks.find((block) => block.id === id)?.page as number);
 
 const evicted = after(full, reads(14));
+/** Pages of the New Sublist of the full pool. */
+const MANY = [1, 2, 3, 5, 6, 7, 8, 9];
 
 /** Pools with an operation that shows what the operations on the pool at hand seldom reach. */
 export const examples: readonly Example[] = [
@@ -54,6 +56,18 @@ export const examples: readonly Example[] = [
     title: "ページクリーナーが 1 周する",
     // Dirty pages in both sublists: one within the depth from the tail, the others for the flush list
     pool: after(full, modifies(1, 2, 3, tailOf(full, 2)[0])),
+    operation: { kind: "clean" },
+  },
+  {
+    title: "ダーティーページが多いときに、ページクリーナーが 1 周する",
+    // Enough dirty pages for a target over the pages a batch holds
+    pool: after(full, modifies(...MANY)),
+    operation: { kind: "clean" },
+  },
+  {
+    title: "サーバーに処理がないときに、ページクリーナーが 1 周する",
+    // The round before leaves dirty pages, and no request comes after it
+    pool: after(full, [...modifies(...MANY), { kind: "clean" }]),
     operation: { kind: "clean" },
   },
   {

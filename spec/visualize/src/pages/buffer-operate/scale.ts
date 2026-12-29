@@ -18,8 +18,16 @@ export const SCAN = 3;
 export const CLEANER_DEPTH = 3;
 /** The length of the LRU list at which the page cleaner stops taking blocks from its tail (256 in MySQL). */
 export const LRU_MIN = 3;
-/** The pages that the page cleaner writes from the flush list in one round, which MySQL calculates. */
-export const TARGET = 2;
+/** The pages a second that the page cleaner writes with the server at rest (10000 in MySQL by default). */
+export const IO_CAPACITY = 30;
+export const IO_CAPACITY_MAX = IO_CAPACITY * 2;
+/** The percent of dirty pages from which the page cleaner writes for them, and the percent to keep them under. */
+export const DIRTY_LOW = 10;
+export const DIRTY_HIGH = 90;
+/** The percent of the I/O capacity that the page cleaner writes in a round without work of the server. */
+export const IDLE_PERCENT = 100;
+/** The pages that a batch of the doublewrite buffer holds (128 in MySQL by default). */
+export const BATCH_PAGES = 4;
 
 /** The pages of a unit of the linear read-ahead, which the Old Sublist has to have room for (64 in MySQL with 8192 blocks). */
 export const AHEAD_UNIT = 4;
@@ -45,7 +53,13 @@ export const scaled: { name: string; real: string; here: string }[] = [
   { name: "空きブロックを探して LRU の末尾から走査する数 (1 回目)", real: "100", here: `${SCAN}` },
   { name: "ページクリーナーが LRU の末尾から見る深さ", real: "1024", here: `${CLEANER_DEPTH}` },
   { name: "ページクリーナーが末尾から見るのを止める LRU リストの長さ", real: "256 以下", here: `${LRU_MIN} 以下` },
-  { name: "フラッシュリストから書き出す目標のページ数", real: "計算式で決める", here: `${TARGET} に固定` },
+  { name: "I/O 容量", real: "10000", here: `${IO_CAPACITY}` },
+  {
+    name: "目標のページ数の式の、redo ログの量による割合、平均の書き出し速度、LSN による見積もり",
+    real: "redo ログの量と直前までの周から求める",
+    here: "0 として扱う",
+  },
+  { name: "まとめ書きのバッチに積めるページ数", real: "128", here: `${BATCH_PAGES}` },
   { name: "先読みの単位", real: "64 ページ (ブロックが 8192 個のとき)", here: `${AHEAD_UNIT} ページ` },
   { name: "先読みで許す外れの数", real: "8 (閾値が既定の 56 のとき)", here: `${AHEAD_MISSES}` },
 ];

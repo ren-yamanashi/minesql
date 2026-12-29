@@ -7,7 +7,7 @@ import { linesOf } from "../questions/rule-lines";
 import { answers } from "./answers";
 import { questionOf, questions } from "./scenes";
 
-/** The rules that neither the overview nor the simulation shows, and this page is to show. */
+/** The rules that this page is to show. */
 const ASKED = [
   "size-from-config",
   "block-count",

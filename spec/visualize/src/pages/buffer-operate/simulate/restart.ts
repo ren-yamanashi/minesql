@@ -2,7 +2,7 @@ import { visits } from "../../operate/simulate/trace";
 import { blockOf, DUMP_FILE, insertRead, setBlock, SPACE, startPool, takeFree } from "../pool";
 import { DUMP_PERCENT, OLD_MIN_LENGTH } from "../scale";
 import { Trace } from "./trace";
-import { writePage } from "./write";
+import { type Batch, endBatch, stackPage } from "./write";
 
 const DUMP = "dump-at-shutdown";
 const RESTORE = "restore-at-startup";
@@ -14,7 +14,9 @@ function flushAll(trace: Trace): void {
   if (dirty.length === 0) return;
   const pages = dirty.map((id) => blockOf(trace.pool, id).page as number);
   const quiet = new Trace(trace.pool);
-  for (const id of dirty) writePage(quiet, id, "flush", true);
+  const batch: Batch = { from: "flush", ids: [] };
+  for (const id of dirty) stackPage(quiet, batch, id, true);
+  endBatch(quiet, batch);
   trace.pool = quiet.pool;
   trace.show({
     text: "終了するときに、ダーティーページをすべてディスクへ書き出す",
@@ -62,11 +64,12 @@ function dump(trace: Trace): void {
 
 /** Starts with a pool of blocks without pages, and reads the pages of the dump file back into it. */
 function restore(trace: Trace): void {
-  const { disk, lsn, redoSynced, copy, dump: file, clock } = trace.pool;
-  trace.pool = { ...startPool(), disk, lsn, redoSynced, copy, dump: file, clock };
+  const { disk, lsn, redoSynced, copies, dump: file, clock } = trace.pool;
+  trace.pool = { ...startPool(), disk, lsn, redoSynced, copies, dump: file, clock };
   trace.show({
     path: visits(RESTORE, "startup"),
     note: "メモリ上のバッファプールは終了で無くなり、起動時に確保したブロックは、どれもフリーリストにある。ディスクのファイルは残っている",
+    rules: [{ rule: "initial-free", part: "rows.バッファプールを作った時点" }],
     focus: { parts: ["free"] },
   });
   const pages = file?.pages ?? [];

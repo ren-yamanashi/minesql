@@ -47,7 +47,7 @@ flows: {
 			}
 			"insert-midpoint": {
 				kind: "action"
-				text: "ページテーブルに登録し、midpoint に入れる"
+				text: "ページテーブルに登録し、Old Sublist の先頭のブロックの直後に配置する"
 				next: "read"
 				links: [
 					{to: "elements.buffer.pageTable"},
