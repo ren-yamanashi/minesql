@@ -360,6 +360,22 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
       });
     },
 
+  "reads the page number of the leaf on the left under the S latch of the saved leaf alone": ({ frames }) => {
+    const isAt = ({ path }: Frame, name: string) =>
+      path.some(({ flow, step }) => flow === "scan-backward" && step === name);
+    frames.forEach((frame, at) => {
+      const { saved } = frame;
+      if (!isAt(frame, "commit") || saved === undefined) return;
+      const later = frames.slice(at + 1);
+      const latched = later.find((one) => isAt(one, "latch-saved"));
+      const isLeaf = latched?.tree.nodes.some(({ id, level }) => id === saved.node && level === 0);
+      expectEqual(
+        latched?.latches.map(({ on, mode }) => [on, mode]),
+        isLeaf ? [[saved.node, "S"]] : [],
+      );
+    });
+  },
+
   "searches again without the latch of the leaf on the left when the modify count of the saved page has changed": ({
     frames,
   }) => {
