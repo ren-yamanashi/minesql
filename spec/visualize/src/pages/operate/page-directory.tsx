@@ -18,8 +18,8 @@ export function PageDirectoryExplanation() {
       </p>
       <p>
         <strong>スロット</strong>は、その一覧の 1 つの欄。連続する 4〜8
-        個のレコードを受け持ち、そのうち最後のレコードの位置を持つ
-        (先頭のスロットは下端レコードだけ、末尾のスロットは上端レコードを含む 1〜8 個を受け持つ)
+        個のレコードを所有し、そのうち最後のレコードの位置を持つ
+        (先頭のスロットは下端レコードだけ、末尾のスロットは上端レコードを含む 1〜8 個を所有する)
       </p>
       <p>例: 10 件のレコードがあるノードで、{FOUND.record} を探す</p>
       <ol className="directory-slots">
@@ -39,7 +39,7 @@ export function PageDirectoryExplanation() {
       <ol className="directory-steps">
         <li>
           <strong>二分探索</strong>: スロットが指すレコードのキーと比べて、範囲を半分ずつ絞る。{FOUND.record} は 40
-          より大きく 80 以下なので、スロット {FOUND.slot} が受け持つ区間にある
+          より大きく 80 以下なので、スロット {FOUND.slot} が所有する区間にある
         </li>
         <li>
           <strong>線形に辿る</strong>: その区間のレコードを、前から 1 つずつ比べる。50、60 の順に比べて見つかる

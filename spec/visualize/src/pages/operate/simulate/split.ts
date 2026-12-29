@@ -158,7 +158,7 @@ function moveHalf(trace: Trace, { id, added, half, records: { moved, kept }, rec
   trace.show({
     level,
     path: visits("insert", ...(isReleased ? [] : ["release-condition:no"]), "split"),
-    note: `${keys.length === 0 ? "移すレコードは無い" : `${keys.map(keyText).join("、")} を移す`}${isKept ? `。移した後の${pageText(findNode(trace.tree, half))} に ${keyText(record.key)} は入らないので、B+Tree レベルのラッチは持ったまま進める` : ""}`,
+    note: `${keys.length === 0 ? "移すレコードは無い" : `${keys.map(keyText).join("、")} を移す`}${isKept ? `。移した後の${pageText(findNode(trace.tree, half))} に ${keyText(record.key)} は入らないので、ツリーラッチは持ったまま進める` : ""}`,
     rules: isKept ? [{ rule: "tree-latch-release-retry" }] : undefined,
     focus: { nodes: [added] },
   });

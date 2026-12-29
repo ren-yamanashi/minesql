@@ -23,7 +23,7 @@ export const miniTransactionFigure: Figure = {
       width: 240,
       height: 160,
       name: "ログバッファ",
-      lines: ["開始 LSN 8204", "終了 LSN 8820", "(600 バイトを写す例)"],
+      lines: ["開始 LSN 8204", "終了 LSN 8820", "(600 バイトをコピーする例)"],
     },
     { x: 860, y: 420, width: 240, height: 120, name: "フラッシュリスト", kind: "outside" },
     { x: 860, y: 570, width: 240, height: 120, name: "ラッチを待つ別のスレッド", kind: "outside" },
@@ -31,7 +31,7 @@ export const miniTransactionFigure: Figure = {
   lines: [{ path: "M670 270 H857" }, { path: "M670 480 H857" }, { path: "M670 630 H857" }],
   texts: [
     { x: 765, y: 236, text: "① 領域を予約する", anchor: "middle" },
-    { x: 765, y: 258, text: "② 写す", anchor: "middle" },
+    { x: 765, y: 258, text: "② コピーする", anchor: "middle" },
     { x: 765, y: 446, text: "③ 開始 LSN と", anchor: "middle" },
     { x: 765, y: 468, text: "一緒に入れる", anchor: "middle" },
     { x: 765, y: 618, text: "④ 解放する", anchor: "middle" },

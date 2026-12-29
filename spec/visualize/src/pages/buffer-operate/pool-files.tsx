@@ -72,7 +72,7 @@ export function Files({ pool, focus, Name }: RowProps) {
         />
       ))}
       <FileBox
-        name="ダンプのファイル"
+        name="ページ ID のファイル"
         at={3}
         lines={dumpLines(pool.dump)}
         isFocused={focus.parts?.includes("dump") ?? false}
@@ -80,7 +80,7 @@ export function Files({ pool, focus, Name }: RowProps) {
       />
       <Name name="データファイル" x={6} y={ROWS.data + 17} />
       <text className="pool-note" x="6" y={ROWS.data + 33}>
-        書かれた変更の LSN
+        Page LSN
       </text>
       {pages.map((page) => (
         <PageCell

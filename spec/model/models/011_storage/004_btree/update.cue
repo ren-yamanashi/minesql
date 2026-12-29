@@ -69,11 +69,11 @@ flows: {
 			}
 			"tree-latch": {
 				kind:    "action"
-				text:    "B+Tree レベルのラッチを SX で取る"
+				text:    "ツリーラッチを SX で取る"
 				mode:    "pessimistic"
-				latches: [{on: "B+Tree レベル", mode: "SX"}]
+				latches: [{on: "ツリー", mode: "SX"}]
 				next:    "pessimistic"
-				links:   [{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"}]
+				links:   [{to: "elements.btree.index", part: "attributes.ツリーラッチ"}]
 			}
 			"pessimistic": {
 				kind: "action"
@@ -131,11 +131,11 @@ flows: {
 			}
 			"release-tree-latch": {
 				kind:    "action"
-				text:    "B+Tree レベルのラッチを解放する"
+				text:    "ツリーラッチを解放する"
 				mode:    "pessimistic"
-				latches: [{action: "release", on: "B+Tree レベル"}]
+				latches: [{action: "release", on: "ツリー"}]
 				links: [
-					{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+					{to: "elements.btree.index", part: "attributes.ツリーラッチ"},
 					{to: "rules.tree-latch-release"},
 					{to: "rules.page-latch-kept"},
 				]

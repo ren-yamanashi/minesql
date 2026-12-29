@@ -155,7 +155,7 @@ rules: {
 		of:     "btree.persistentCursor"
 		shape:  "lookup"
 		on:     "位置を保存する"
-		name:   "カーソルの位置を控える、レコードとの関係"
+		name:   "カーソルの位置を保存するときの、レコードとの関係"
 		keys:   ["カーソルの位置"]
 		values: ["レコード", "関係"]
 		rows: [
@@ -176,12 +176,12 @@ rules: {
 		of:    "btree.persistentCursor"
 		shape: "reaction"
 		on:    "位置を保存する"
-		then:  ["そのレコードの位置を一意に決めるカラムの値を写す", "ページを置くブロックと、そのブロックのページの変更回数を控える"]
+		then:  ["そのレコードの位置を一意に決めるカラムの値をコピーする", "ページを置くブロックと、そのブロックのページの変更回数を保存する"]
 		links: [
 			{to: "rules.save-before-release", as: "refines"},
 			{to: "rules.save-position"},
 			{to: "rules.unique-key-columns"},
-			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーの写し"},
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーのコピー"},
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページを置くブロック"},
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページの変更回数"},
 			{to: "terms.page-modify-count"},
@@ -192,8 +192,8 @@ rules: {
 		of:         "btree.persistentCursor"
 		shape:      "invariant"
 		on:         "ページが別のブロックに読み直されている"
-		statement:  "控えたブロックのページの変更回数は、控えた値より増えている"
-		quantities: [{part: "statement", subject: "控えたブロックのページの変更回数", op: ">", value: "控えた値"}]
+		statement:  "保存したブロックのページの変更回数は、保存した値より増えている"
+		quantities: [{part: "statement", subject: "保存したブロックのページの変更回数", op: ">", value: "保存した値"}]
 		links: [
 			{to: "flows.restore-position", part: "steps.compare-modify-count", as: "refines"},
 			{to: "rules.page-modify-count"},
@@ -210,17 +210,19 @@ rules: {
 		values: ["ページの変更回数"]
 		rows: [
 			{key: ["レコードを消す"], value: ["1 増える"]},
+			{key: ["ページを新しく作る"], value: ["1 増える"]},
 			{key: ["ページを作り直す (再編成を含む)"], value: ["1 増える"]},
 			{key: ["ページを解放する"], value: ["1 増える"]},
-			{key: ["ページをバッファプールから外す"], value: ["1 増える"]},
+			{key: ["ブロックをページテーブルから外す"], value: ["1 増える"]},
 			{key: ["右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)"], value: ["1 増える"]},
 			{key: ["挿入"], value: ["増えない"], notes: ["右の兄弟ノードの先頭への挿入を除く"]},
 		]
 		quantities: [
 			{part: "rows.レコードを消す", subject: "ページの変更回数", op: "+", value: 1},
+			{part: "rows.ページを新しく作る", subject: "ページの変更回数", op: "+", value: 1},
 			{part: "rows.ページを作り直す (再編成を含む)", subject: "ページの変更回数", op: "+", value: 1},
 			{part: "rows.ページを解放する", subject: "ページの変更回数", op: "+", value: 1},
-			{part: "rows.ページをバッファプールから外す", subject: "ページの変更回数", op: "+", value: 1},
+			{part: "rows.ブロックをページテーブルから外す", subject: "ページの変更回数", op: "+", value: 1},
 			{part: "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)", subject: "ページの変更回数", op: "+", value: 1},
 		]
 		links: [
@@ -241,8 +243,8 @@ rules: {
 	"scan-backward-reads-moved": {
 		of:        "btree.persistentCursor"
 		shape:     "invariant"
-		on:        "前へ進む走査が位置を控えている間に、レコードが右の兄弟ノードへ移る"
-		statement: "走査は控えたキーで探し直し、移ったレコードを読み飛ばさない"
+		on:        "逆順の走査が位置を保存してから復元するまでの間に、レコードが右の兄弟ノードへ移る"
+		statement: "走査は保存したキーで探し直し、移ったレコードを読み飛ばさない"
 		links: [
 			{to: "rules.page-modify-count", part: "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)"},
 			{to: "flows.scan-backward", as: "refines"},
@@ -256,9 +258,9 @@ rules: {
 	"restore-search-mode": {
 		of:     "btree.persistentCursor"
 		shape:  "lookup"
-		on:     "控えたキーで B+Tree をルートノードから探し直す"
+		on:     "保存したキーで B+Tree をルートノードから探し直す"
 		name:   "探し直すときの検索のモード"
-		keys:   ["控えた関係"]
+		keys:   ["保存した関係"]
 		values: ["検索のモード"]
 		rows: [
 			{key: ["レコードの上"], value: ["LE"]},
@@ -277,12 +279,12 @@ rules: {
 	"restore-result": {
 		of:        "btree.persistentCursor"
 		shape:     "invariant"
-		statement: "復元は、上として控えた位置を、同じキーのレコードに戻せたかを呼び出し側に返す"
+		statement: "復元は、上として保存した位置を、同じキーのレコードに戻せたかを呼び出し側に返す"
 		recipient: "呼び出し側"
 		links: [
 			{to: "flows.restore-position", as: "refines"},
 			{to: "rules.save-position", part: "rows.下端レコードと上端レコード以外のレコード"},
-			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーの写し"},
+			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.そのレコードのキーのコピー"},
 			{to: "elements.btree.node.record"},
 		]
 		source: {section: "永続カーソル", lines: [377]}
@@ -292,7 +294,7 @@ rules: {
 		shape:  "reaction"
 		on:     "位置を保存する"
 		when:   "B+Tree が空"
-		then:   "キーを控えない"
+		then:   "キーを保存しない"
 		links:  [{to: "rules.save-key-and-page", as: "refines"}]
 		source: {section: "永続カーソル", lines: [378]}
 	}
@@ -342,7 +344,7 @@ rules: {
 		of:    "btree.persistentCursor"
 		shape: "reaction"
 		on:    "B+Tree を読む次の呼び出しの前"
-		then:  "復元する"
+		then:  "位置を復元する"
 		actor: "行を読む操作"
 		links: [
 			{to: "rules.restore-next-mtr", as: "refines"},
@@ -383,15 +385,15 @@ flows: {
 			}
 			"latch-saved-block": {
 				kind:     "decision"
-				question: "控えたブロックの、位置を戻すためのラッチが、待たずにすぐに取れるか"
-				latches:  [{on: "控えたブロック"}]
+				question: "保存したブロックの、位置を戻すためのラッチが、待たずにすぐに取れるか"
+				latches:  [{on: "保存したブロック"}]
 				yes:      "compare-modify-count"
 				no:       "search-again"
 				links:    [{to: "rules.save-key-and-page"}]
 			}
 			"compare-modify-count": {
 				kind:     "decision"
-				question: "控えたブロックのページの変更回数が控えた値と同じか"
+				question: "保存したブロックのページの変更回数が保存した値と同じか"
 				yes:      "return-cursor"
 				no:       "search-again"
 				links: [
@@ -401,7 +403,7 @@ flows: {
 			}
 			"return-cursor": {
 				kind: "action"
-				text: "控えた位置にカーソルを戻す"
+				text: "保存した位置にカーソルを戻す"
 				links: [
 					{to: "rules.save-position"},
 					{to: "elements.btree.persistentCursor", part: "attributes.カーソル"},
@@ -409,7 +411,7 @@ flows: {
 			}
 			"search-again": {
 				kind: "action"
-				text: "控えたキーで B+Tree をルートノードから探し直す"
+				text: "保存したキーで B+Tree をルートノードから探し直す"
 				links: [
 					{to: "rules.save-key-and-page"},
 					{to: "relations.index-root"},

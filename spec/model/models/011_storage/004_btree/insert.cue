@@ -80,12 +80,12 @@ flows: {
 			"release": {kind: "action", text: "ラッチを解放する", mode: "pessimistic", latches: [{action: "release", on: "ラッチ"}], next: "tree-latch"}
 			"tree-latch": {
 				kind:    "action"
-				text:    "B+Tree レベルのラッチを SX で取り直す"
+				text:    "ツリーラッチを SX で取り直す"
 				mode:    "pessimistic"
-				latches: [{on: "B+Tree レベル", mode: "SX"}]
+				latches: [{on: "ツリー", mode: "SX"}]
 				next:    "pessimistic"
 				links: [
-					{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+					{to: "elements.btree.index", part: "attributes.ツリーラッチ"},
 					{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)"},
 				]
 			}
@@ -159,7 +159,7 @@ flows: {
 			}
 			"parent-key": {
 				kind: "action"
-				text: "親ブランチノードに境界キーを挿入する"
+				text: "親ブランチノードにノードポインタを挿入する"
 				next: "link"
 				links: [
 					{to: "elements.btree.node", part: "kinds.ブランチノード"},
@@ -184,12 +184,12 @@ flows: {
 			}
 			"release-tree-latch": {
 				kind:    "action"
-				text:    "B+Tree レベルのラッチを解放する"
+				text:    "ツリーラッチを解放する"
 				mode:    "pessimistic"
-				latches: [{action: "release", on: "B+Tree レベル"}]
+				latches: [{action: "release", on: "ツリー"}]
 				next:    "split"
 				links: [
-					{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+					{to: "elements.btree.index", part: "attributes.ツリーラッチ"},
 					{to: "rules.tree-latch-release"},
 					{to: "rules.page-latch-kept"},
 				]
@@ -309,7 +309,7 @@ rules: {
 		shape: "reaction"
 		on:    "右の兄弟ノードの先頭への挿入を試す"
 		when:  "入った"
-		then:  ["親ブランチノードで右の兄弟ノードを指す境界キーを消す", "新しい先頭のキーで挿入し直す", "終える"]
+		then:  ["親ブランチノードで右の兄弟ノードを指すノードポインタを消す", "新しい先頭のキーで挿入し直す", "終える"]
 		links: [
 			{to: "rules.insert-to-right-sibling", as: "refines"},
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
@@ -572,9 +572,9 @@ rules: {
 		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "1 レコードが分割後の 2 つのノードのどちらかに必ず入る"
-		reasons:   [{kind: "because", text: "1 レコードがノード容量の半分より小さい"}]
+		reasons:   [{kind: "because", text: "1 レコードが空のノードの空き容量の半分より小さい"}]
 		quantities: [
-			{part: "reasons.1", subject: "1 レコード", op: "<", value: "ノード容量の半分"},
+			{part: "reasons.1", subject: "1 レコード", op: "<", value: "空のノードの空き容量の半分"},
 			{part: "statement", subject: "分割後のノード", value: 2, unit: "つ"},
 		]
 		links:  [{to: "rules.record-max"}]

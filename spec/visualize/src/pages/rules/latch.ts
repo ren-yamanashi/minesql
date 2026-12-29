@@ -7,5 +7,6 @@ export function latchText(latch: Latch): string {
   const mode = latch.mode === undefined ? "" : ` ${latch.mode} ${latch.orStronger ? "以上で" : "で"}`;
   const at = latch.at === undefined ? "" : `${latch.at}、`;
   const until = latch.until === undefined ? "" : ` (期間: ${latch.until})`;
-  return `${at}${latch.on}のラッチを${mode}${actions[latch.action]}${until}`;
+  const what = latch.on === "ツリー" ? "ツリーラッチ" : `${latch.on}のラッチ`;
+  return `${at}${what}を${mode}${actions[latch.action]}${until}`;
 }

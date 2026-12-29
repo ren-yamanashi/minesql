@@ -41,7 +41,7 @@ export const recordLinks: Answer = {
     {
       id: "free",
       when: "削除で空いたレコードのリストから",
-      then: "空いた領域をたどる",
+      then: "削除で空いた領域をたどる",
       figure: <Nodes nodes={[{ cells: "10 _ 30 _ 50" }]} />,
       effect: "挿入は、リストの先頭の領域を使い直す",
       details: [

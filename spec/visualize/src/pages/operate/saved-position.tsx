@@ -9,7 +9,7 @@ export function SavedPositionView({ saved: { node, page, before, modified }, tre
   const now = tree.nodes.find(({ id, level }) => id === node && level === 0)?.modified;
   return (
     <dl className="operate-saved">
-      <div className="is-title">永続カーソルが控えた位置</div>
+      <div className="is-title">永続カーソルが保存した位置</div>
       <div>
         <dt>レコードのキー</dt>
         <dd>{before}</dd>

@@ -93,7 +93,7 @@ export function NodeView({ page, before, focus, onPick }: Props) {
           ))}
         </defs>
         <text className="node-row-title" x={LEFT} y="14">
-          ページディレクトリ (スロットは、受け持つ区間の最後のレコードを指す)
+          ページディレクトリ (スロットは、所有する区間の最後のレコードを指す)
         </text>
         {page.slots.map((slot, at) => {
           const old = before.slots.find(({ owner }) => owner === slot.owner);

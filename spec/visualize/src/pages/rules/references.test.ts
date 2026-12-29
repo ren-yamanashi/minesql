@@ -17,7 +17,7 @@ describe("referenceTo", () => {
 
     // THEN
     expect(reference?.kind).toBe("流れ");
-    expect(reference?.title).toContain("クラスタ化インデックスのレコードに削除マークを立てる");
+    expect(reference?.title).toContain("クラスタ化インデックスのレコードに削除マークを付ける");
     expect(reference?.href).toBeUndefined();
   });
 

@@ -68,7 +68,7 @@ function makeRoom(trace: Trace, sibling: TreeNode, node: TreeNode, side: string)
   trace.show({
     level: node.level,
     text: `${side}の兄弟ノードを詰め直す (再編成)`,
-    note: `移すレコードは ${usedIn(node)} マスで、${pageText(sibling)} のまだ使っていない空きは ${unusedIn(sibling)} マスしかない。レコードを書き直して消した跡も空きに戻すと ${roomIn(sibling)} マスになり、入る`,
+    note: `移すレコードは ${usedIn(node)} マスで、${pageText(sibling)} のまだ使っていない空きは ${unusedIn(sibling)} マスしかない。レコードを書き直して削除で空いた領域も空きに戻すと ${roomIn(sibling)} マスになり、入る`,
     rules: [{ rule: "merge-reorganize-sibling" }],
     focus: { nodes: [sibling.id] },
   });
@@ -109,7 +109,7 @@ export function mergeIfNeeded(trace: Trace, id: string, before: string[] = []): 
     removePointer(trace, father.node, father.key, {
       level,
       path: toLeft,
-      note: `${why}。左の兄弟ノードの${pageText(left)} の末尾に全レコードを移し、${pageText(node)} を指す境界キーを親から消す`,
+      note: `${why}。左の兄弟ノードの${pageText(left)} の末尾に全レコードを移し、${pageText(node)} を指すノードポインタを親から消す`,
       rules: [{ rule: "merge-left" }, { rule: "merge-relink" }],
       focus: { nodes: [left.id, father.node] },
     });
@@ -139,7 +139,7 @@ export function mergeIfNeeded(trace: Trace, id: string, before: string[] = []): 
   removePointer(trace, old.node, old.key, {
     level,
     path: visits("delete", "merge-right"),
-    note: `右の兄弟ノードの${pageText(right)} の先頭に全レコードを移す。${pageText(node)} を指していた境界キーを${pageText(right)} へ向け、${pageText(right)} の元の境界キーを消す。${pageText(right)} の変更回数も 1 増やす`,
+    note: `右の兄弟ノードの${pageText(right)} の先頭に全レコードを移す。${pageText(node)} を指していたノードポインタを${pageText(right)} へ向け、${pageText(right)} の元のノードポインタを消す。${pageText(right)} の変更回数も 1 増やす`,
     rules: [{ rule: "merge-right" }, { rule: "merge-relink" }, FROM_LEFT],
     focus: { nodes: [right.id, father.node] },
   });

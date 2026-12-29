@@ -52,11 +52,11 @@ export function reserveChange(trace: Trace, id: TransactionId): void {
 /** Ends an operation between the reservation and the copy. */
 export function stopBeforeCopy(trace: Trace, id: TransactionId): void {
   trace.show({
-    text: "redo ログレコードを写す前で止まる",
-    note: `${nameOf(id)} が予約した領域は、まだ写していない隙間になる。ほかのトランザクションは、この隙間の後ろの領域を予約して写せる`,
+    text: "redo ログレコードをコピーする前で止まる",
+    note: `${nameOf(id)} が予約した領域は、まだコピーしていない隙間になる。ほかのトランザクションは、この隙間の後ろの領域を予約してコピーできる`,
     rules: [{ rule: "concurrent-copy" }],
     focus: { transactions: [id], parts: ["log-buffer"] },
-    result: `${nameOf(id)} は、写す前で止まっている`,
+    result: `${nameOf(id)} は、コピーする前で止まっている`,
   });
 }
 
@@ -71,7 +71,7 @@ export function copyChange(trace: Trace, id: TransactionId): void {
   const copied = copiedLsn(trace.log);
   trace.show({
     path: steps("copy"),
-    note: `予約した領域に redo ログレコードを写す。隙間なく写し終えた位置は ${copied}${copied < endOf(mtr) ? " のまま。前の領域を予約した mini-transaction が、まだ写していない" : " になる"}`,
+    note: `予約した領域に redo ログレコードをコピーする。隙間なくコピーし終えた位置は ${copied}${copied < endOf(mtr) ? " のまま。前の領域を予約した mini-transaction が、まだコピーしていない" : " になる"}`,
     rules: [{ rule: "copy-on-commit" }, { rule: "concurrent-copy" }],
     focus: { ...focus, parts: ["log-buffer"] },
   });

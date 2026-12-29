@@ -32,7 +32,7 @@ elements: {
 			"レコードの位置を一意に決めるキーのカラム数": {}
 			"リーフノード用の segment":      {}
 			"ブランチノード用の segment":     {}
-			"B+Tree レベルのラッチ": values: ["S", "SX", "X"]
+			"ツリーラッチ": values: ["S", "SX", "X"]
 		}
 		quantities: [
 			{part: "summary", subject: "B+Tree の数", value: 1},
@@ -251,9 +251,9 @@ elements: {
 		role:   "operation"
 		attributes: {
 			"レコードとの関係": values: ["そのレコードの上", "前", "後"]
-			"そのレコードのキーの写し": {}
-			"ページを置くブロック":   {}
-			"ページの変更回数":     {}
+			"そのレコードのキーのコピー": {}
+			"ページを置くブロック":    {}
+			"ページの変更回数":      {}
 		}
 		links: [
 			{to: "elements.btree.node.record"},
@@ -263,7 +263,7 @@ elements: {
 	}
 	"miniTransaction": {name: "mini-transaction", boundary: true, source: {section: "構成要素", lines: [64, 65]}}
 	"dictionary": {
-		name:     "ディクショナリ"
+		name:     "データディクショナリ"
 		boundary: true
 		links:    [{to: "elements.btree.index", part: "attributes.ルートノードのページ番号"}]
 		source:   {section: "インデックス", lines: [95]}
@@ -506,7 +506,7 @@ relations: {
 		from:  "btree.persistentCursor.savedPosition"
 		kind:  "uses"
 		to:    "buffer"
-		label: "ページを置くブロックと、そのブロックのページの変更回数を控える"
+		label: "ページを置くブロックと、そのブロックのページの変更回数を保存する"
 		links: [
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページを置くブロック"},
 			{to: "elements.btree.persistentCursor.savedPosition", part: "attributes.ページの変更回数"},
@@ -533,7 +533,7 @@ relations: {
 		from:  "btree"
 		kind:  "uses"
 		to:    "miniTransaction"
-		label: "前へ進む走査で下端レコードに達したときと、悲観モードの更新で、位置を保存してコミットする"
+		label: "逆順の走査で下端レコードに達したときと、悲観モードの更新で、位置を保存してコミットする"
 		links: [
 			{to: "flows.scan-backward", part: "steps.reach-infimum"},
 			{to: "flows.scan-backward", part: "steps.save"},

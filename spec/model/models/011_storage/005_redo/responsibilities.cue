@@ -218,7 +218,7 @@ rationales: {
 	}
 	"concurrent-buffer-copy": {
 		of:      "redo.logBuffer"
-		claim:   "複数の mini-transaction がログバッファへ並行して写す"
+		claim:   "複数の mini-transaction がログバッファへ並行してコピーする"
 		notes:   ["フラッシュリストへの追加の順序も、一定の幅の中で前後させる"]
 		reasons: [{kind: "consequence", text: "mini-transaction は、ログバッファへの書き込みで順番を待たない"}]
 		links: [

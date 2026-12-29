@@ -22,7 +22,7 @@ def compare_defaults(s):
             ("rules.cleaner-config#rows.ダーティーページ率の上限", ["innodb_max_dirty_pages_pct"], ["90.000000"]),
             (["rules.cleaner-config#rows.適応型フラッシュを使うか", "rules.cleaner-config#rows.redo ログの量の下限"],
              ["innodb_adaptive_flushing", "innodb_adaptive_flushing_lwm"], ["1", "10"]),
-            (["rules.cleaner-config#rows.平均を取る周の数", "rules.cleaner-config#rows.遊んでいるときの書き出しの割合"],
+            (["rules.cleaner-config#rows.平均を取る周の数", "rules.cleaner-config#rows.サーバーに処理がないときの書き出しの割合"],
              ["innodb_flushing_avg_loops", "innodb_idle_flush_pct"], ["30", "100"]),
             ("rules.cleaner-config#rows.同期フラッシュで上限を無視するか", ["innodb_flush_sync"], ["1"]),
             ("rules.dump-enabled",

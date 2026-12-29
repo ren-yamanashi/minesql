@@ -9,7 +9,7 @@ flows: {
 			"save-cursor": {
 				kind:  "action"
 				text:  "待つ前にカーソルの位置を保存する"
-				notes: ["保存するのは、レコードのキーの写しと、そのページの変更の回数"]
+				notes: ["保存するのは、レコードのキーのコピーと、そのページの変更の回数"]
 				next:  "commit-and-wait"
 			}
 			"commit-and-wait": {

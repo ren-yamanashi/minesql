@@ -9,7 +9,7 @@ flows: {
 		steps: {
 			"mark-clustered": {
 				kind:  "action"
-				text:  "削除の操作が、クラスタ化インデックスのレコードに削除マークを立てる"
+				text:  "削除の操作が、クラスタ化インデックスのレコードに削除マークを付ける"
 				actor: "削除の操作"
 				next:  "mark-secondary"
 				links: [
@@ -20,7 +20,7 @@ flows: {
 			}
 			"mark-secondary": {
 				kind: "action"
-				text: "セカンダリインデックスのレコードにも削除マークを立てる"
+				text: "セカンダリインデックスのレコードにも削除マークを付ける"
 				next: "purge-select"
 				links: [
 					{to: "elements.btree.node.record"},
@@ -65,12 +65,12 @@ flows: {
 			}
 			"tree-latch": {
 				kind:    "action"
-				text:    "B+Tree レベルのラッチを SX で取る"
+				text:    "ツリーラッチを SX で取る"
 				mode:    "pessimistic"
-				latches: [{on: "B+Tree レベル", mode: "SX"}]
+				latches: [{on: "ツリー", mode: "SX"}]
 				next:    "pessimistic"
 				links: [
-					{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+					{to: "elements.btree.index", part: "attributes.ツリーラッチ"},
 					{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)"},
 				]
 			}
@@ -141,7 +141,7 @@ flows: {
 			}
 			"shrink-root": {
 				kind:  "action"
-				text:  "ルートを縮退させる"
+				text:  "ルートノードを縮退させる"
 				next:  "release-condition"
 				links: [{to: "relations.index-root"}]
 			}
@@ -168,11 +168,11 @@ flows: {
 			}
 			"release-tree-latch": {
 				kind:    "action"
-				text:    "B+Tree レベルのラッチを解放する"
+				text:    "ツリーラッチを解放する"
 				mode:    "pessimistic"
-				latches: [{action: "release", on: "B+Tree レベル"}]
+				latches: [{action: "release", on: "ツリー"}]
 				links: [
-					{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+					{to: "elements.btree.index", part: "attributes.ツリーラッチ"},
 					{to: "rules.tree-latch-release"},
 					{to: "rules.page-latch-kept"},
 				]
@@ -187,7 +187,7 @@ rules: {
 	"delete-mark-clustered": {
 		of:    "btree.node.record"
 		shape: "reaction"
-		on:    "削除マークを立てる"
+		on:    "削除マークを付ける"
 		when:  "クラスタ化インデックスのレコード"
 		then:  "トランザクション ID とロールバックポインタも書き換える"
 		links: [
@@ -241,7 +241,7 @@ rules: {
 		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "主キーのカラムを変える更新"
-		then:  ["古いレコードに削除マークを立てる", "新しいレコードを挿入する"]
+		then:  ["古いレコードに削除マークを付ける", "新しいレコードを挿入する"]
 		links: [
 			{to: "elements.btree.node.record"},
 			{to: "layouts.clustered-record", part: "fields.主キーのカラム"},
@@ -254,7 +254,7 @@ rules: {
 		of:    "btree.node.record"
 		shape: "reaction"
 		on:    "セカンダリインデックスの、キーのカラムが変わる更新"
-		then:  ["古いレコードに削除マークを立てる", "新しいレコードを挿入する"]
+		then:  ["古いレコードに削除マークを付ける", "新しいレコードを挿入する"]
 		links: [
 			{to: "rules.update-primary-key"},
 			{to: "elements.btree.index", part: "kinds.セカンダリインデックス"},
@@ -301,7 +301,7 @@ rules: {
 		shape: "reaction"
 		on:    "マージ"
 		then: [
-			"マージで消えるノードを指していた境界キーを親ブランチノードから消す",
+			"マージで消えるノードを指していたノードポインタを親ブランチノードから消す",
 			"リーフノードの連結リストを繋ぎ直す",
 		]
 		links: [
@@ -347,7 +347,7 @@ rules: {
 			{when: ["any", "yes"], then: [
 				"マージを試みる",
 				"データ量によらず、レコードを親へ持ち上げる",
-				"ルートを縮退させる",
+				"ルートノードを縮退させる",
 			]},
 			{when: ["yes", "no"], then: "マージを試みる"},
 			{when: ["no", "no"], then: "マージを試みない"},
@@ -420,7 +420,7 @@ rules: {
 		on:    "左の兄弟ノードへのマージ"
 		then: [
 			"全レコードを左の兄弟ノードの末尾に移す",
-			"親ブランチノードから自分を指す境界キーを消す",
+			"親ブランチノードから自分を指すノードポインタを消す",
 		]
 		links: [
 			{to: "flows.delete", part: "steps.merge-left", as: "refines"},
@@ -438,8 +438,8 @@ rules: {
 		on:    "右の兄弟ノードへのマージ"
 		then: [
 			"全レコードを右の兄弟ノードの先頭に移す",
-			"親ブランチノードで自分を指していた境界キーを右の兄弟ノードへ向ける",
-			"右の兄弟ノードの元の境界キーを消す",
+			"親ブランチノードで自分を指していたノードポインタを右の兄弟ノードへ向ける",
+			"右の兄弟ノードの元のノードポインタを消す",
 		]
 		links: [
 			{to: "flows.delete", part: "steps.merge-right", as: "refines"},
@@ -454,7 +454,7 @@ rules: {
 	"no-redistribute": {
 		of:        "btree.node"
 		shape:     "invariant"
-		statement: "兄弟ノードからレコードを移して、ノードの使用量をそろえる操作は持たない"
+		statement: "兄弟ノードからレコードを移して、ノードのデータ量をそろえる操作は持たない"
 		links: [
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node.record"},

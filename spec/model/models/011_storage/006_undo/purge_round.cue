@@ -9,7 +9,7 @@ flows: {
 		steps: {
 			"copy-view": {
 				kind: "action"
-				text: "最も古い Read View を写し、パージ用の Read View を作る"
+				text: "最も古い Read View をコピーし、パージ用の Read View を作る"
 				next: "collect"
 				links: [
 					{to: "rules.purge-view"},

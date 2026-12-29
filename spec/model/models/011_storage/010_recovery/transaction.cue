@@ -51,7 +51,7 @@ rules: {
 	"copy-dictionary-flag": {
 		of:        "recovery.restoredTransaction"
 		shape:     "invariant"
-		statement: "ディクショナリを変更していたかの印も、undo ログから写す"
+		statement: "ディクショナリを変更していたかの印も、undo ログからコピーする"
 		links: [
 			{to: "rules.restore-from-undo", as: "refines"},
 			{to: "elements.recovery.restoredTransaction", part: "attributes.ディクショナリを変更していたかの印"},

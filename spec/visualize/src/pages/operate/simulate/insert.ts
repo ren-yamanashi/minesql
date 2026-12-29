@@ -88,7 +88,8 @@ function insertPessimistic(trace: Trace, leaf: string, record: { key: number } &
 }
 
 function placeText(node: TreeNode, size: number): string {
-  if (fitsHole(node, size)) return `次に使う跡が ${node.holes[0]} マスなので、${size} マスのレコードをそこに書ける`;
+  if (fitsHole(node, size))
+    return `次に使う、削除で空いた領域が ${node.holes[0]} マスなので、${size} マスのレコードをそこに書ける`;
   return `${pageText(node)} には、まだ使っていない空きが ${unusedIn(node)} マスあり、${size} マスのレコードが入る`;
 }
 
@@ -102,7 +103,7 @@ function insertAfterReorganize(
   trace.show({
     path: visits("insert", "fits:no", "fits-after-reorganize:yes"),
     text: TRY_INSERT,
-    note: `${pageText(node)} の空きは合わせて ${roomIn(node)} マスあるが、消した跡で分かれていて、${record.size} マスのレコードはそのままでは入らない。ノードを再編成 (レコードを詰め直すこと) すれば入るので、分割はしない`,
+    note: `${pageText(node)} の空きは合わせて ${roomIn(node)} マスあるが、削除で空いた領域で分かれていて、${record.size} マスのレコードはそのままでは入らない。ノードを再編成 (レコードを詰め直すこと) すれば入るので、分割はしない`,
     rules: [{ rule: "insert-space", part: "otherwise" }],
     focus,
   });
@@ -116,7 +117,7 @@ function insertAfterReorganize(
   trace.tree = addRecord(trace.tree, id, record);
   trace.show({
     path: visits("insert", "write-after-reorganize"),
-    text: "空いた領域に、レコードを書く",
+    text: "空き領域に、レコードを書く",
     focus: { nodes: [id] },
   });
   showLastInsert(trace, id, record.key);

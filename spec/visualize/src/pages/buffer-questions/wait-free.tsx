@@ -27,7 +27,7 @@ function Rounds({ y, next, isAsked = false }: { y: number; next: number; isAsked
 }
 
 function EarlyRound() {
-  const { value, unit } = quantityOf("cleaner-interval", "1 周の間隔");
+  const { value, unit } = quantityOf("cleaner-interval", "ページクリーナーの周期");
   return (
     <Picture width={500} height={150} label="要求があると、ページクリーナーは待ちを切り上げて次の 1 周を始める">
       <Label x={10} y={32} text="要求が無い" anchor="start" />

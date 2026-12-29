@@ -62,7 +62,7 @@ function Operate({ named }: { named: string | null }) {
           </p>
         )}
         <ul className="operate-legend redo-operate-legend">
-          <li className="is-copied">写し終えた redo ログレコード (色はトランザクションごと)</li>
+          <li className="is-copied">コピーし終えた redo ログレコード (色はトランザクションごと)</li>
           <li className="is-gap">予約しただけの領域</li>
           <li className="is-edge">ログブロックのヘッダーとチェックサム</li>
         </ul>

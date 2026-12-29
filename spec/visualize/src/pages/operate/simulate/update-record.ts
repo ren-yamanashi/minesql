@@ -41,7 +41,7 @@ function remove(trace: Trace, id: string, key: number, flow: "optimistic" | "pes
   trace.tree = removeRecord(trace.tree, id, key);
   trace.show({
     path: visits("update", `${flow}-remove`),
-    note: findNode(trace.tree, id).holes.length > 0 ? "レコードがあった場所は、消した跡として残る" : undefined,
+    note: findNode(trace.tree, id).holes.length > 0 ? "レコードがあった場所は、削除で空いた領域として残る" : undefined,
     rules: flow === "optimistic" ? [{ rule: "optimistic-update" }] : undefined,
     focus: { nodes: [id] },
   });
@@ -56,7 +56,7 @@ function write(trace: Trace, id: string, record: TreeRecord, frame: { steps: str
     trace.tree = reorganize(trace.tree, id);
     trace.show({
       text: "ノードを詰め直す (再編成)",
-      note: `空きは合わせて ${roomIn(node)} マスあるが、消した跡で分かれていて、${size} マスのレコードはそのままでは入らない。レコードを書き直して、空きを 1 つにまとめる`,
+      note: `空きは合わせて ${roomIn(node)} マスあるが、削除で空いた領域で分かれていて、${size} マスのレコードはそのままでは入らない。レコードを書き直して、空きを 1 つにまとめる`,
       rules: [{ rule: "optimistic-update-reorganize" }],
       focus: { nodes: [id] },
     });
@@ -65,7 +65,10 @@ function write(trace: Trace, id: string, record: TreeRecord, frame: { steps: str
   trace.show({
     path: visits("update", ...frame.steps),
     text: frame.text,
-    note: !isPacked && fitsHole(node, size) ? "消した跡に、新しいレコードを書く" : "空いた領域に、新しいレコードを書く",
+    note:
+      !isPacked && fitsHole(node, size)
+        ? "削除で空いた領域に、新しいレコードを書く"
+        : "空き領域に、新しいレコードを書く",
     rules: [{ rule: "last-insert-set" }],
     focus: { nodes: [id] },
   });
@@ -114,7 +117,7 @@ function replacePessimistic(trace: Trace, leaf: string, record: NewRecord): void
   const { key, size } = record;
   trace.show({
     path: visits("update", "save"),
-    note: `ラッチを解放して降り直すので、${key} の位置を控えておく`,
+    note: `ラッチを解放して降り直すので、${key} の位置を保存しておく`,
     rules: [{ rule: "save-key-and-page" }],
     focus: { nodes: [leaf], records: { node: leaf, keys: [key] } },
   });

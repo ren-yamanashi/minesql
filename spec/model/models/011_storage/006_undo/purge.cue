@@ -4,7 +4,7 @@ rules: {
 	"purge-view": {
 		of:        "undo.purge.coordinator"
 		shape:     "invariant"
-		statement: "コーディネーターのスレッドは、最も古い Read View を写した、パージ用の Read View を作る"
+		statement: "コーディネーターのスレッドは、最も古い Read View をコピーした、パージ用の Read View を作る"
 		actor:     "コーディネーターのスレッド"
 		links: [
 			{to: "elements.undo.purge.coordinator", part: "attributes.パージ用の Read View"},

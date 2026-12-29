@@ -34,8 +34,8 @@ export function Controls({ log, chosen, onChoose, onRun, onReset, onExample }: P
         </label>
         {button("ページを変更する", { kind: "change", by: chosen })}
         {isStopped
-          ? button("続きを写す", { kind: "copy", by: chosen })
-          : button("変更して、写す前で止める", { kind: "reserve", by: chosen })}
+          ? button("続きをコピーする", { kind: "copy", by: chosen })
+          : button("変更して、コピーする前で止める", { kind: "reserve", by: chosen })}
         {button("コミットする", { kind: "commit", by: chosen })}
         <span className="operate-divider" />
         {button("書き込みを進める", { kind: "write" })}

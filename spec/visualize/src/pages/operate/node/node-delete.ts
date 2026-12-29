@@ -64,7 +64,7 @@ export function deleteRecord(trace: NodeTrace, key: number): void {
   trace.page = { ...trace.page, lastInsert: undefined, modified: trace.page.modified + 1 };
   trace.show({
     path: visits("node-delete", "only-record:no", "reset"),
-    note: "変更回数が増えるので、このノードに位置を控えた走査は、控えた位置をそのまま使えないと分かる",
+    note: "変更回数が増えるので、このノードに位置を保存した走査は、保存した位置をそのまま使えないと分かる",
     rules: [{ rule: "last-insert-reset" }, { rule: "page-modify-count", part: "rows.レコードを消す" }],
     focus: { cursor: key },
   });

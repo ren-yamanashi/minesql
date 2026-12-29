@@ -182,12 +182,12 @@ function idleRound(trace: Trace): number {
   const targets = trace.pool.flush.slice(-limit).reverse();
   trace.show({
     path: steps("idle-flush"),
-    note: `I/O 容量 ${IO_CAPACITY} × 遊んでいるときの割合 ${IDLE_PERCENT} ÷ 100 = ${limit} ページまで書き出せる。${
+    note: `I/O 容量 ${IO_CAPACITY} × サーバーに処理がないときの書き出しの割合 ${IDLE_PERCENT} ÷ 100 = ${limit} ページまで書き出せる。${
       targets.length === 0
         ? "フラッシュリストは空なので、書き出すページは無い"
         : `フラッシュリストには ${trace.pool.flush.length} ページあるので、最初の変更の LSN が一番古い側から ${targets.length} ページを書き出す`
     }`,
-    rules: [{ rule: "idle-flush" }, { rule: "cleaner-config", part: "rows.遊んでいるときの書き出しの割合" }],
+    rules: [{ rule: "idle-flush" }, { rule: "cleaner-config", part: "rows.サーバーに処理がないときの書き出しの割合" }],
     focus: { blocks: targets, parts: ["flush"] },
   });
   writeFromFlushList(trace, targets, 0);

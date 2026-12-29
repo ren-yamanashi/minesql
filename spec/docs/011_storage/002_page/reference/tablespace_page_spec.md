@@ -98,7 +98,7 @@
 - 予約の割合の既定 12.5、範囲 0.03〜40: [fsp0fsp.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/fsp0fsp.h#L244-L246)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22507-L22516)
 - 記述子ページを含む extent の貸し出しの条件と手順: [fsp0fsp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0fsp.cc#L2580-L2610)、[fsp0fsp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0fsp.cc#L2639-L2672)
 - 大きな segment への先読み: [fsp0fsp.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/fsp0fsp.h#L250-L254)、[fsp0fsp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0fsp.cc#L2540)
-- B+Tree のブランチとリーフの segment の作成: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L893)、[btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L915)
+- B+Tree のブランチノード用とリーフノード用の segment の作成: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L893)、[btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L915)
 - ルートページのページヘッダーに置く segment header の位置: [page0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0types.h#L90-L98)
 - 空きの予約: [fsp0fsp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0fsp.cc#L3100-L3135)
 - 予約の手順 (空き extent の見積もり、種類ごとに残す数、伸ばしてやり直す): [fsp0fsp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0fsp.cc#L3130-L3249)
@@ -131,7 +131,7 @@
   - B+Tree のページの解放も segment の解放を呼ぶだけ: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L554-L600)
 - segment の解放は 1 回に 1 extent か frag ページ 1 つを解放する: [fsp0fsp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0fsp.cc#L3684-L3760)
   - segment header のページが解放済みなら、解放済みとみなして終える (同上)
-- B+Tree の解放はリーフの segment、次にブランチの segment の順: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L984-L1030)
+- B+Tree の解放はリーフノード用の segment、次にブランチノード用の segment の順: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L984-L1030)
 - テーブルスペースのラッチを入口で排他で取る
   - segment の作成: [fsp0fsp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0fsp.cc#L2319)
   - ページの割り当て: [fsp0fsp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0fsp.cc#L3019)

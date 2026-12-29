@@ -118,7 +118,7 @@ rules: {
 	"previous-version-from-copy": {
 		of:        "undo.log.record"
 		shape:     "invariant"
-		statement: "1 つ前の版は、今の版の写しに undo ログレコードの値を当てて作る"
+		statement: "1 つ前の版は、今の版のコピーに undo ログレコードの値を当てて作る"
 		links: [
 			{to: "flows.consistent-read", part: "steps.previous", as: "refines"},
 			{to: "rules.previous-version"},

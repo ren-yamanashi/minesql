@@ -33,8 +33,8 @@ rules: {
 	"copy-on-commit": {
 		of:        "redo.miniTransaction"
 		shape:     "invariant"
-		statement: "続けて redo ログレコードをログバッファへ写し、変えたページをフラッシュリストに入れる"
-		sequence:  ["redo ログレコードをログバッファへ写す", "変えたページをフラッシュリストに入れる"]
+		statement: "続けて redo ログレコードをログバッファへコピーし、変えたページをフラッシュリストに入れる"
+		sequence:  ["redo ログレコードをログバッファへコピーする", "変えたページをフラッシュリストに入れる"]
 		links: [
 			{to: "rules.reserve-on-commit", as: "follows"},
 			{to: "flows.mini-transaction-commit", part: "steps.copy", as: "refines"},
@@ -171,7 +171,7 @@ flows: {
 			}
 			"copy": {
 				kind:      "action"
-				text:      "redo ログレコードを写す"
+				text:      "redo ログレコードをコピーする"
 				actor:     "mini-transaction"
 				recipient: "ログバッファ"
 				next:      "add-to-flush-list"
@@ -204,7 +204,7 @@ flows: {
 			}
 			"write-sync": {
 				kind:      "action"
-				text:      "写し終えた位置までをファイルへ書き、同期する"
+				text:      "コピーし終えた位置までをファイルへ書き、同期する"
 				actor:     "書き込みと同期のスレッド"
 				recipient: "ログバッファ"
 				links: [

@@ -11,7 +11,7 @@ import { type Trace, visits } from "./trace";
 type Marked = { node: string; key: number; deleted: number };
 
 const LEAVES_HOLE =
-  "レコードがあった場所は、消した跡として残る。次に挿入するレコードがそこに入る大きさなら、その場所を使う";
+  "レコードがあった場所は、削除で空いた領域として残る。次に挿入するレコードがそこに入る大きさなら、その場所を使う";
 
 /** The records with a delete mark, from the one marked first. */
 export function markedRecords(tree: Tree): Marked[] {
@@ -32,7 +32,7 @@ export function markDeleted(trace: Trace, key: number): boolean {
   trace.tree = changeRecord(trace.tree, leaf, key, { deleted: last + 1 });
   trace.show({
     path: visits("delete", "mark-clustered", "mark-secondary"),
-    text: "レコードに削除マークを立てる",
+    text: "レコードに削除マークを付ける",
     note: `${key} のレコードは、パージが消すまでノードに残る。この画面のツリーは 1 本なので、セカンダリインデックスのステップで変わるものは無い`,
     focus: { nodes: [leaf] },
   });
@@ -53,7 +53,7 @@ export function purge(trace: Trace): number | undefined {
   const focus = { nodes: [id], records: { node: id, keys: [key] } };
   trace.show({
     path: visits("delete", "purge-select"),
-    note: `先に削除マークを立てた ${key} を選ぶ。この画面では、どの Read View からも見えないものとして進める`,
+    note: `先に削除マークを付けた ${key} を選ぶ。この画面では、どの Read View からも見えないものとして進める`,
     focus,
   });
 
@@ -99,7 +99,7 @@ export function purge(trace: Trace): number | undefined {
   else
     freeNode(trace, id, {
       path: visits("delete", "is-empty:yes", "free-node"),
-      note: `${pageText(node)} を指す境界キーも、親から消える`,
+      note: `${pageText(node)} を指すノードポインタも、親から消える`,
     });
   releaseTreeEarly(trace, "delete", { row: "レコードの削除", note: "ツリーの形を変える処理は、ここまでで済んでいる" });
   return key;
