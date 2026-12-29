@@ -27,8 +27,11 @@ const textsOf = (markup: string): string[] => [
 const escaped = (text: string): string => renderToStaticMarkup(<>{text}</>);
 
 /** A text is shown inside a longer one, and a number or a truth value only alone, since a longer text has one by chance. */
-const isShown = (texts: string[], value: Plain): boolean =>
-  typeof value === "string" ? texts.some((text) => text.includes(escaped(value))) : texts.includes(String(value));
+function isShown(texts: string[], value: Plain): boolean {
+  if (typeof value !== "string") return texts.includes(String(value));
+  const written = escaped(value);
+  return texts.some((text) => text.includes(written));
+}
 
 /** An element around the module that no relation names is a box in no diagram of the module. */
 const isApart = (entry: Entry): boolean =>
