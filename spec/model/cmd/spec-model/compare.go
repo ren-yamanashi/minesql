@@ -36,13 +36,13 @@ type comparison struct {
 	compared map[string]string
 }
 
-// comparisonDir は、dir のモジュールの比較を置くディレクトリを返す
-func comparisonDir(models, dir string) (string, error) {
+// moduleDirIn は、base の下で、dir のモジュールのものを置くディレクトリを返す
+func moduleDirIn(base, models, dir string) (string, error) {
 	rel, err := filepath.Rel(models, dir)
 	if err != nil {
-		return "", fmt.Errorf("find comparison of %s: %w", dir, err)
+		return "", fmt.Errorf("find the directory of %s: %w", dir, err)
 	}
-	return filepath.Join(comparisonsDir, rel), nil
+	return filepath.Join(base, rel), nil
 }
 
 // readComparison は、dir にある比較を読む。dir が無ければ、found は false になる
@@ -134,18 +134,7 @@ func checkComparison(root map[string]any, c comparison) []string {
 			problems = append(problems, item+" is named by no comparison with MySQL and has no reason in uncompared.json")
 		}
 	}
-	for item, parts := range c.named {
-		fields, ok := items[item]
-		if !ok {
-			problems = append(problems, "a comparison with MySQL names "+item+", which is not an item of the model")
-			continue
-		}
-		for _, part := range parts {
-			if part != "" && !resolvePart(fields, part) {
-				problems = append(problems, fmt.Sprintf("a comparison with MySQL names %s of %s, which the item does not have", part, item))
-			}
-		}
-	}
+	problems = append(problems, checkNamed(items, c.named, "a comparison with MySQL")...)
 	for item, reason := range c.uncompared {
 		if _, ok := items[item]; !ok {
 			problems = append(problems, "uncompared.json has a reason for "+item+", which is not an item of the model")
@@ -155,6 +144,24 @@ func checkComparison(root map[string]any, c comparison) []string {
 		}
 	}
 	sort.Strings(problems)
+	return problems
+}
+
+// checkNamed は、namer が名指しする項目と部分のうち、items に無いものを述べる文を返す
+func checkNamed(items map[string]map[string]any, named map[string][]string, namer string) []string {
+	var problems []string
+	for item, parts := range named {
+		fields, ok := items[item]
+		if !ok {
+			problems = append(problems, fmt.Sprintf("%s names %s, which is not an item of the model", namer, item))
+			continue
+		}
+		for _, part := range parts {
+			if part != "" && !resolvePart(fields, part) {
+				problems = append(problems, fmt.Sprintf("%s names %s of %s, which the item does not have", namer, part, item))
+			}
+		}
+	}
 	return problems
 }
 
@@ -179,7 +186,7 @@ func staleItems(c comparison, digests map[string]string) []string {
 
 // verifyComparison は、dir のモジュールの比較が、今の項目と今のスクリプトで行われていなければ、そのことを述べる文を返す
 func verifyComparison(models, dir string, root map[string]any) ([]string, error) {
-	at, err := comparisonDir(models, dir)
+	at, err := moduleDirIn(comparisonsDir, models, dir)
 	if err != nil {
 		return nil, err
 	}

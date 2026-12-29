@@ -14,7 +14,7 @@ A step from one form to the next can lose a statement or change what a statement
 | --------------------- | -------------------------------------------------------------------------- | -------------------------------------------- |
 | MySQL → specification | A rule differs from MySQL, and the specification does not say so           | Comparison with a running MySQL server       |
 | MySQL → specification | A sentence states something else than the source of MySQL does             | Reviews by an AI agent                       |
-| specification         | The rules together allow a state that breaks a property                    | Model checking (planned)                     |
+| specification         | The rules together allow a state that breaks a property                    | Model checking                               |
 | specification → model | A line of the specification is in no item of the model                     | Static check of the model                    |
 | specification → model | An item of the model states something else than the line it cites          | Reviews by an AI agent                       |
 | model → simulation    | The simulation does something that the model does not state                | Example-based tests and property-based tests |
@@ -140,15 +140,18 @@ A step from one form to the next can lose a statement or change what a statement
   - that the reviewing agent found every pair of words and every such sentence
   - that a reader finds a sentence easy to read, which a person judges
 
-## Model checking (planned)
+## Model checking
 
-- Model checking verifies the specification itself: a model checker (e.g. TLC for TLA+) explores every order in which the operations of several threads interleave, and verifies that the rules together keep a property in every order
+- Model checking verifies the specification itself: a model checker (TLC, for descriptions written in TLA+) explores every order in which the operations of several threads interleave, and verifies that the rules together keep a property in every order
 - A rule is written in TLA+ when the result of the rule depends on the order in which the operations of several threads interleave. The other rules are written in sentences only
 - The sentences of the specification stay the only authoritative form. The TLA+ description is a means of checking the sentences, as a property-based test is. When the model checker finds a state that breaks a property, the author of the specification corrects the sentences, and the TLA+ description follows the sentences
-- Each definition in TLA+ cites the lines of the specification that the definition describes, as an item of the model does. The citations give the list of the rules that are written in TLA+
-- Example: when a merge moves records to the right sibling node, MineSQL increments the modify clock of the page of the right sibling node. The property is that a backward scan that stored its position before the merge skips none of the moved records
-- The model checker explores a small bound (e.g. 2 leaf nodes, 2 threads), so model checking does not verify the property for a larger tree. A proof (e.g. with TLAPS) would verify the property for any size, and whether to write proofs is not decided
-- Model checking does not verify that a definition in TLA+ means what the cited lines state, which an AI agent reviews, nor that the code behaves as the TLA+ description does
+- The descriptions are in `spec/model/tla/`, one directory per module. A comment on a definition names the items of the model that the definition describes, by their IDs, and `vp run check` fails when the model does not have a named item or part
+- `vp run check:tla` runs TLC in a container on every configuration (`.cfg`) of the descriptions, and CI runs it for each push. A configuration either expects that no property breaks, or leaves out one rule and expects that a property breaks, which shows that the property needs the rule
+- Example: when a merge moves records to the right sibling node, MineSQL increments the modify clock of the page of the right sibling node. The property is that a backward scan that stored its position before the merge skips none of the moved records. The property breaks without the increment, and it also breaks when the scan does not verify, after it takes the latches of the left leaf node and of its own leaf node, that the two are still siblings
+- The model checker explores a small bound (e.g. 4 pages, 6 keys, 4 changes of the tree, 2 threads), so model checking does not verify the property for a larger tree. A proof (e.g. with TLAPS) would verify the property for any size, and whether to write proofs is not decided
+- Model checking does not verify
+  - that a definition in TLA+ means what the named items state. When the sentence of an item changes and its ID stays, no check asks for a change of the definition
+  - that the code behaves as the TLA+ description does
 
 ## What a person verifies
 

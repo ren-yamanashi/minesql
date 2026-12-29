@@ -21,6 +21,11 @@ export default defineConfig({
         command: "python3 mysql-compare/compare.py",
         cache: false,
       },
+      // Not in check: it needs Docker and, once, a download of the model checker
+      "check:tla": {
+        command: "python3 tla/check.py",
+        cache: false,
+      },
       test: {
         command: "go test ./...",
         cache: false,
