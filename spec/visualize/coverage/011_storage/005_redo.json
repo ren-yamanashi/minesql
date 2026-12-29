@@ -312,7 +312,7 @@
     "reason": "Not shown yet: the overview shows a mini-transaction that records every change, which is the default mode"
   },
   "rules.free-check-before-start": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "reason": "Left out: the simulation of the commit says that it leaves out the check of the free space before a change, and takes the space as enough"
   },
   "rules.newest-modification-lsn": {
     "reason": "Not shown yet: the overview says that a page is written after the redo log up to its newest change, without saying that this LSN is the end LSN of the mini-transaction"

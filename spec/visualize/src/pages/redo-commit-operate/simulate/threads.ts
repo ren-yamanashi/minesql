@@ -80,7 +80,10 @@ function notify(trace: Trace, first: number, last: number): void {
       note: `待っている LSN に、同期が済んだ LSN の ${synced} がまだ届いていない`,
       rules: [{ rule: "sleep-time" }],
       focus: { transactions: early.map(({ id }) => id) },
-      result: done.length === 0 ? `同期が済んだ LSN が ${synced} になった。完了を返したコミットは無い` : undefined,
+      result:
+        done.length === 0
+          ? `同期が済んだ LSN が ${synced} になった。コミットの完了を返したトランザクションは無い`
+          : undefined,
     });
   }
   if (done.length === 0) return;

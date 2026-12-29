@@ -220,6 +220,8 @@ async function checkEach(property: (before: Log, one: Operation, frames: Frame[]
         log = last(frames);
       }
     }),
+    // With the default of 100, some runs reach no commits that one synchronization returns together
+    { numRuns: 1000 },
   );
 }
 
