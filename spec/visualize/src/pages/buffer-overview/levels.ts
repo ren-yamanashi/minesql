@@ -26,6 +26,9 @@ export const world: Box = {
 /** The pool in the whole picture, small enough for its inside to stay out of sight until the reader comes closer. */
 export const POOL_BOX: Box = { x: 380, y: 196, width: 240, height: 164 };
 
+/** The doublewrite files in the whole picture, among the files on disk. */
+export const DOUBLEWRITE_BOX: Box = { x: 380, y: 462, width: 240, height: 56 };
+
 export const LISTS = ["table", "lru", "free", "flush"] as const;
 export type ListName = (typeof LISTS)[number];
 
@@ -82,23 +85,28 @@ export function blockBoxes(list: ListName): { id: number; box: Box }[] {
   });
 }
 
-/** The names of the boxes gone into, from the pool: the pool, a list of it, and a block of the list. */
+/** The names of the boxes gone into, from the whole picture: the pool, a list of it and a block of the list, or the doublewrite files. */
 export type At = { place: string[] };
 
 const isList = (name: string | undefined): name is ListName => LISTS.includes(name as ListName);
 
+export const POOL = "pool";
+export const DOUBLEWRITE = "doublewrite";
+
 function openingsOf({ place }: At): Opening<At>[] {
-  const [, list] = place;
+  const [root, list] = place;
+  if (root !== POOL) return [];
   if (place.length === 1) return LISTS.map((name) => ({ at: { place: [...place, name] }, box: LIST_BOXES[name] }));
   if (place.length !== 2 || !isList(list)) return [];
   return blockBoxes(list).map(({ id, box }) => ({ at: { place: [...place, blockName(id)] }, box }));
 }
 
-export const POOL = "pool";
-
 export const panels = nest<At>({
   world,
-  roots: [{ at: { place: [POOL] }, box: POOL_BOX }],
+  roots: [
+    { at: { place: [POOL] }, box: POOL_BOX },
+    { at: { place: [DOUBLEWRITE] }, box: DOUBLEWRITE_BOX },
+  ],
   openingsOf,
   keyOf: ({ place }) => place.join("/"),
 });
@@ -120,9 +128,12 @@ export const LIST_TITLES: Record<ListName, string> = {
   flush: "フラッシュリスト",
 };
 
+export const DOUBLEWRITE_TITLE = "二重書き込みファイル";
+
 /** The name of the box that the place ends in. */
 export function titleOf(place: readonly string[]): string {
   const last = place.at(-1) ?? POOL;
+  if (last === DOUBLEWRITE) return DOUBLEWRITE_TITLE;
   if (isList(last)) return LIST_TITLES[last];
   const block = blockOfName(last);
   return block === undefined ? "バッファプール" : `ブロック ${block}`;

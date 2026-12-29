@@ -1,0 +1,59 @@
+.buffer-doublewrite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.buffer-doublewrite-thread rect {
+  fill: var(--surface-muted);
+  stroke: var(--outside);
+  stroke-dasharray: 5 4;
+}
+
+/* The longest name of a thread is wider than the room a name has at a larger size */
+.buffer-doublewrite-thread .buffer-overview-name div {
+  font-size: 13px;
+}
+
+.buffer-doublewrite-file {
+  fill: var(--surface);
+  stroke: var(--outside);
+}
+
+.buffer-doublewrite-region rect {
+  fill: #dfebfa;
+  stroke: var(--inside);
+}
+
+.buffer-doublewrite-region.is-single rect {
+  fill: var(--surface);
+}
+
+.buffer-doublewrite-region text {
+  fill: var(--text-muted);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+/* The name of a part for the pages written together, with its mark, is as wide as the part at a larger size */
+.buffer-doublewrite-region .buffer-overview-name div {
+  font-size: 11.5px;
+}
+
+.buffer-doublewrite-span {
+  fill: none;
+  stroke: var(--outside);
+}
+
+.buffer-doublewrite-size {
+  fill: var(--text-muted);
+  font-size: 12.5px;
+  text-anchor: middle;
+}
+
+.buffer-doublewrite-size .is-total {
+  fill: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
