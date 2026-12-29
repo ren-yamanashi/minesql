@@ -208,7 +208,7 @@ rules: {
 			{to: "relations.node-siblings"},
 		]
 		source:           {section: "永続カーソル", lines: [367, 368, 369, 370, 379]}
-		differsFromMySQL: ["rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)", "rows.挿入"]
+		differsFromMySQL: ["rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)"]
 	}
 	"scan-backward-reads-moved": {
 		of:        "btree.persistentCursor"

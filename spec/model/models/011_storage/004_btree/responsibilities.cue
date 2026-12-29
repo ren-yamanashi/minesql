@@ -165,12 +165,13 @@ responsibilities: {
 		source: {section: "担わないこと", lines: [27]}
 	}
 	"no-off-page": {
-		of:         "btree"
-		does:       false
-		name:       "ページ外格納"
-		text:       "持たず、レコードは常に 1 ノードに収める"
-		quantities: [{subject: "レコードを収めるノードの数", value: 1}]
-		refs:       [{kind: "sdr", target: "SDR-0033"}]
+		of:               "btree"
+		does:             false
+		name:             "ページ外格納"
+		text:             "持たず、レコードは常に 1 ノードに収める"
+		differsFromMySQL: true
+		quantities:       [{subject: "レコードを収めるノードの数", value: 1}]
+		refs:             [{kind: "sdr", target: "SDR-0033"}]
 		links: [
 			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node"},
@@ -178,28 +179,31 @@ responsibilities: {
 		source: {section: "担わないこと", lines: [28]}
 	}
 	"no-adaptive-hash": {
-		of:     "btree"
-		does:   false
-		name:   "適応型ハッシュインデックス"
-		text:   "持たない"
-		refs:   [{kind: "sdr", target: "SDR-0028"}]
-		source: {section: "担わないこと", lines: [29]}
+		of:               "btree"
+		does:             false
+		name:             "適応型ハッシュインデックス"
+		text:             "持たない"
+		differsFromMySQL: true
+		refs:             [{kind: "sdr", target: "SDR-0028"}]
+		source:           {section: "担わないこと", lines: [29]}
 	}
 	"no-hidden-clustered-index": {
-		of:     "btree"
-		does:   false
-		name:   "主キーのないテーブルのための隠しクラスタ化インデックス"
-		text:   "持たない"
-		refs:   [{kind: "sdr", target: "SDR-0032"}]
-		source: {section: "担わないこと", lines: [30]}
+		of:               "btree"
+		does:             false
+		name:             "主キーのないテーブルのための隠しクラスタ化インデックス"
+		text:             "持たない"
+		differsFromMySQL: true
+		refs:             [{kind: "sdr", target: "SDR-0032"}]
+		source:           {section: "担わないこと", lines: [30]}
 	}
 	"no-fulltext-spatial": {
-		of:      "btree"
-		does:    false
-		name:    "全文インデックスと空間インデックス"
-		text:    "持たない"
-		reasons: [{text: "文法に含めない"}]
-		source:  {section: "担わないこと", lines: [31]}
+		of:               "btree"
+		does:             false
+		name:             "全文インデックスと空間インデックス"
+		text:             "持たない"
+		differsFromMySQL: true
+		reasons:          [{text: "文法に含めない"}]
+		source:           {section: "担わないこと", lines: [31]}
 	}
 }
 

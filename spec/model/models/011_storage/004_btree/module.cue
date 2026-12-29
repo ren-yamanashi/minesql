@@ -640,7 +640,7 @@ references: {
 excluded: {
 	"origin-headings": {
 		lines:  [92, 98, 104, 228, 235, 303, 311, 322, 336, 361, 378]
-		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別はモデルに持たない"
+		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"mysql-only": {
 		lines:  [240, 241, 244]
