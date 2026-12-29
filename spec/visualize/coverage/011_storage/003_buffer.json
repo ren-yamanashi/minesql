@@ -363,19 +363,19 @@
     "pages": ["buffer-questions"]
   },
   "rules.redo-ratio": {
-    "reason": "Left out: the simulation takes the ratio from the amount of the redo log as 0, and says so at the step that computes the ratio, so it computes no age"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.redo-ratio-zero": {
-    "reason": "Left out: the simulation takes the ratio from the amount of the redo log as 0, and says so at the step that computes the ratio, so it computes no age"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.redo-age-floor": {
-    "reason": "Left out: the simulation takes the ratio from the amount of the redo log as 0, and says so at the step that computes the ratio, so it computes no age"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.lsn-estimate": {
-    "reason": "Left out: the simulation takes the average speed of writing and the estimate by the LSN as 0, and says so at the step that computes the target"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.average-update": {
-    "reason": "Left out: the simulation takes the average speed of writing and the estimate by the LSN as 0, and says so at the step that computes the target"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.round-order": {
     "pages": ["buffer-operate"]
@@ -384,7 +384,7 @@
     "pages": ["buffer-operate"]
   },
   "rules.request-pages-by-lsn": {
-    "reason": "Not shown yet: the simulation takes the ratio from the amount of the redo log as 0, which is never over 30, so its page cleaner asks for the pages by the formula of the other rounds alone"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.large-scan-reads": {
     "pages": ["buffer-questions"]
@@ -426,7 +426,7 @@
     "pages": ["buffer-questions"]
   },
   "rules.sync-flush-target": {
-    "reason": "Not shown yet: the simulation has no checkpointer, so nothing asks its page cleaner for a synchronous flush"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.sync-method": {
     "pages": ["buffer-questions"]
@@ -495,7 +495,7 @@
     "pages": ["buffer-operate"]
   },
   "rules.sync-flush": {
-    "reason": "Not shown yet: the simulation has no checkpointer, so nothing asks its page cleaner for a synchronous flush"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.idle-flush": {
     "pages": ["buffer-operate"]
@@ -561,6 +561,6 @@
     "reason": "Not shown yet: the simulation runs one operation at a time, so the pin of a block does not grow while the block is written"
   },
   "rules.checkpoint-advance": {
-    "reason": "Not shown yet: no page of the buffer pool has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
+    "pages": ["redo-checkpoint-operate"]
   }
 }

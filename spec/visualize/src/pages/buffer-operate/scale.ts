@@ -59,7 +59,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "目標のページ数の式の、redo ログの量による割合、平均の書き出し速度、LSN による見積もり",
     real: "redo ログの量と直前までの周から求める",
-    here: "0 として扱う",
+    here: "0 として扱う。redo ログの「シミュレーション (チェックポイント)」では、この 3 つも計算する",
   },
   { name: "平均を取る周の数", real: "30", here: `${AVERAGE_ROUNDS}` },
   { name: "まとめ書きのバッチに積めるページ数", real: "128", here: `${BATCH_PAGES}` },

@@ -9,7 +9,7 @@
     "pages": ["redo-overview"]
   },
   "elements.redo.lsn": {
-    "pages": ["redo-overview", "redo-commit-operate"]
+    "pages": ["redo-overview", "redo-commit-operate", "redo-checkpoint-operate"]
   },
   "elements.redo.logBuffer": {
     "pages": ["redo-overview", "redo-commit-operate"]
@@ -42,10 +42,10 @@
     "pages": ["redo-overview", "redo-commit-operate"]
   },
   "elements.redo.threads.checkpointer": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-checkpoint-operate"]
   },
   "elements.redo.threads.fileManager": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-checkpoint-operate"]
   },
   "elements.btree": {
     "pages": ["redo-overview"]
@@ -57,10 +57,10 @@
     "reason": "Not shown yet: the overview draws the flush list of the buffer pool, and not the pool"
   },
   "elements.flushList": {
-    "pages": ["redo-overview", "redo-commit-operate"]
+    "pages": ["redo-overview", "redo-commit-operate", "redo-checkpoint-operate"]
   },
   "elements.pageCleaner": {
-    "reason": "Not shown yet: the overview draws no page cleaner. What it takes from the redo log belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "elements.transactionCommit": {
     "pages": ["redo-overview", "redo-commit-operate"]
@@ -135,10 +135,10 @@
     "pages": ["redo-overview"]
   },
   "relations.checkpointer-buffer": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "relations.cleaner-redo": {
-    "reason": "Not shown yet: the overview draws no page cleaner. What it takes from the redo log belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "relations.notifier-commit": {
     "pages": ["redo-overview"]
@@ -165,7 +165,7 @@
     "pages": ["redo-overview"]
   },
   "responsibilities.free-space": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "responsibilities.manage-files": {
     "pages": ["redo-overview"]
@@ -216,7 +216,7 @@
     "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "flows.checkpointer-round": {
-    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "flows.commit-wait": {
     "pages": ["redo-commit-operate"]
@@ -234,10 +234,10 @@
     "pages": ["redo-overview"]
   },
   "rules.checkpoint-candidate": {
-    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.checkpoint-read-order": {
-    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.collect-records": {
     "pages": ["redo-overview", "redo-commit-operate"]
@@ -252,19 +252,19 @@
     "pages": ["redo-overview"]
   },
   "rules.file-lsn-range": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-checkpoint-operate"]
   },
   "rules.free-check-wait": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.capacity-bounds": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.bound-file-size": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.logical-capacity": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.notify-by-writer": {
     "pages": ["redo-overview"]
@@ -276,13 +276,13 @@
     "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.persist-metadata-on-checkpoint": {
-    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "reason": "Left out: the simulation of the checkpoint takes the redo log of the dynamic metadata as 0, and says so"
   },
   "rules.recycle-oldest-file": {
-    "reason": "Not shown yet: the overview shows that the oldest file becomes a spare file under a new name, without the conditions for it"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.consumed-file-to-spare": {
-    "reason": "Not shown yet: the overview shows that the oldest file becomes a spare file under a new name, without the conditions for it"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.reserve-by-data-bytes": {
     "pages": ["redo-commit-operate"]
@@ -312,7 +312,7 @@
     "reason": "Not shown yet: the overview shows a mini-transaction that records every change, which is the default mode"
   },
   "rules.free-check-before-start": {
-    "reason": "Left out: the simulation of the commit says that it leaves out the check of the free space before a change, and takes the space as enough"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.newest-modification-lsn": {
     "reason": "Not shown yet: the overview says that a page is written after the redo log up to its newest change, without saying that this LSN is the end LSN of the mini-transaction"
@@ -396,7 +396,7 @@
     "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
   },
   "rules.use-spare-file": {
-    "reason": "Not shown yet: the overview draws a spare file after the file being written, without the moment when it becomes the next file"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.log-block-size": {
     "pages": ["redo-overview"]
@@ -417,13 +417,13 @@
     "pages": ["redo-overview"]
   },
   "rules.rename-to-spare": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-checkpoint-operate"]
   },
   "rules.rename-from-spare": {
-    "reason": "Not shown yet: the overview draws a spare file after the file being written, without the moment when it becomes the next file"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.file-size": {
-    "reason": "Not shown yet: the overview shows the number of the files and the total capacity, without the formula of the size of one file"
+    "reason": "Not shown yet: the overview shows the number of the files and the total capacity. The simulation of the checkpoint shows the same formula as the first step to the bounds, by the rule bound-file-size"
   },
   "rules.file-offset": {
     "pages": ["redo-overview"]
@@ -453,46 +453,46 @@
     "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "rules.write-checkpoint": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-checkpoint-operate"]
   },
   "rules.alternate-checkpoint-blocks": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-checkpoint-operate"]
   },
   "rules.align-checkpoint-blocks": {
     "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
   },
   "rules.checkpointer-interval": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-checkpoint-operate"]
   },
   "rules.checkpointer-round-check": {
-    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.request-sync-flush": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.sync-flush-gap": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.sync-flush-request-lsn": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.sync-flush-lsn-requested-checkpoint": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "reason": "Left out: the simulation of the checkpoint says that it leaves out the requests for a checkpoint"
   },
   "rules.sync-flush-lsn-limit": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "reason": "Left out: the current LSN limits only an LSN that a request for a checkpoint raised, and the simulation of the checkpoint says that it leaves out these requests"
   },
   "rules.checkpoint-write-condition": {
-    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.checkpoint-distance": {
-    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.wake-file-manager": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-checkpoint-operate"]
   },
   "rules.consume-previous-file": {
-    "reason": "Not shown yet: the overview shows that the oldest file becomes a spare file under a new name, without the conditions for it"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.recovery-reads-newer": {
     "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
@@ -540,46 +540,46 @@
     "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
   },
   "rules.writer-capacity": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.others-capacity": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.sync-flush-bound": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.aggressive-checkpoint-bound": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.adaptive-flush-bound": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.free-check-margin": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.concurrency-margin": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.margin-thread-count": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.free-check-capacity": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.free-check-limit": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.free-check-limit-zero": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "reason": "Left out: the simulation of the checkpoint says that the log writer never comes to use the last 5% of the capacity"
   },
   "rules.cleaner-inputs": {
-    "reason": "Not shown yet: the overview draws no page cleaner. What it takes from the redo log belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.age-limit": {
-    "reason": "Not shown yet: the overview draws no page cleaner. What it takes from the redo log belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.age-floor-base": {
-    "reason": "Not shown yet: the overview draws no page cleaner. What it takes from the redo log belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-checkpoint-operate"]
   },
   "layouts.file-header": {
     "pages": ["redo-overview"]
