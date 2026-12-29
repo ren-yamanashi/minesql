@@ -38,7 +38,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", as: "refines"}]
-		source: {section: "ダンプと復元", lines: [385, 386, 387]}
+		source: {section: "ダンプと復元", lines: [388, 389, 390]}
 	}
 	"restore-at-startup": {
 		of:      "buffer.lruList"
@@ -90,7 +90,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", part: "cases.1", as: "refines"}]
-		source: {section: "ダンプと復元", lines: [388, 389, 390, 391, 392]}
+		source: {section: "ダンプと復元", lines: [391, 392, 393, 394, 395]}
 	}
 }
 
@@ -194,7 +194,7 @@ rules: {
 			{to: "rules.dump-file"},
 			{to: "terms.page-id"},
 		]
-		source: {section: "ダンプと復元", lines: [396, 404]}
+		source: {section: "ダンプと復元", lines: [399, 407]}
 	}
 	"restore": {
 		of:    "buffer.lruList"
@@ -208,7 +208,7 @@ rules: {
 			{to: "rules.dump-file"},
 			{to: "terms.page-id"},
 		]
-		source: {section: "ダンプと復元", lines: [397, 402, 403]}
+		source: {section: "ダンプと復元", lines: [400, 405, 406]}
 	}
 	"dump-enabled": {
 		of:        "buffer.lruList"
@@ -218,7 +218,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.restore", as: "refines"},
 		]
-		source: {section: "ダンプと復元", lines: [398]}
+		source: {section: "ダンプと復元", lines: [401]}
 	}
 	"dump-file": {
 		of:         "buffer.lruList"
@@ -232,7 +232,7 @@ rules: {
 			result: "`4294967294,15`"
 		}]
 		links:  [{to: "terms.page-id"}]
-		source: {section: "ダンプと復元", lines: [399, 400]}
+		source: {section: "ダンプと復元", lines: [402, 403]}
 	}
 	"dump-write-order": {
 		of:        "buffer.lruList"
@@ -243,7 +243,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file"},
 		]
-		source: {section: "ダンプと復元", lines: [401]}
+		source: {section: "ダンプと復元", lines: [404]}
 	}
 	"dump-config": {
 		of:        "buffer.lruList"
@@ -253,12 +253,12 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file", as: "refines"},
 		]
-		source: {section: "ダンプと復元", lines: [407]}
+		source: {section: "ダンプと復元", lines: [410]}
 	}
 	"no-online-dump": {
 		of:        "buffer.lruList"
 		shape:     "invariant"
 		statement: "動かしながらの書き出しと読み戻しは持たない"
-		source:    {section: "ダンプと復元", lines: [408]}
+		source:    {section: "ダンプと復元", lines: [411]}
 	}
 }

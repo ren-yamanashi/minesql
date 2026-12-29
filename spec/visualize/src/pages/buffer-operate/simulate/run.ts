@@ -31,7 +31,8 @@ export function operationText(operation: Operation): string {
 
 /** The frames of the operation on the pool. The pool it leaves is that of the last frame. */
 export function run(pool: Pool, operation: Operation): Frame[] {
-  const trace = new Trace(pool);
+  const isRequest = operation.kind === "read" || operation.kind === "modify";
+  const trace = new Trace(isRequest ? { ...pool, isActive: true } : pool);
   switch (operation.kind) {
     case "read": {
       const id = request(trace, operation.page, "S");

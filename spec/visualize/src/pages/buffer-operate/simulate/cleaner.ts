@@ -1,8 +1,8 @@
 import { visits } from "../../operate/simulate/trace";
 import { blockOf, evict, isDirty } from "../pool";
-import { CLEANER_DEPTH, LRU_MIN, TARGET } from "../scale";
+import { CLEANER_DEPTH, DIRTY_HIGH, DIRTY_LOW, IDLE_PERCENT, IO_CAPACITY, IO_CAPACITY_MAX, LRU_MIN } from "../scale";
 import type { Trace } from "./trace";
-import { writePage } from "./write";
+import { type Batch, endBatch, stackPage } from "./write";
 
 const FLOW = "cleaner-round";
 const steps = (...names: string[]) => visits(FLOW, ...names);
@@ -10,14 +10,15 @@ const steps = (...names: string[]) => visits(FLOW, ...names);
 /** Whether the page cleaner goes on taking blocks from the tail of the LRU list. */
 const goesOn = (trace: Trace): boolean => trace.pool.free.length < CLEANER_DEPTH && trace.pool.lru.length > LRU_MIN;
 
-/** One round of the page cleaner: the tail of the LRU list, then the tail of the flush list. */
-export function cleanerRound(trace: Trace): void {
-  trace.pool = { ...trace.pool, clock: trace.pool.clock + 1 };
-  trace.show({
-    path: steps("wait"),
-    note: `時計が ${trace.pool.clock} 秒になる`,
-    rules: [{ rule: "cleaner-interval" }],
-  });
+/** Writes the pages of the blocks, which come from the tail of the flush list, in batches. */
+function writeFromFlushList(trace: Trace, ids: readonly number[], writtenBefore: number): void {
+  const batch: Batch = { from: "flush", ids: [] };
+  ids.forEach((id, at) => stackPage(trace, batch, id, writtenBefore + at > 0));
+  endBatch(trace, batch);
+}
+
+/** Looks at the tail of the LRU list, and gives the number of pages it writes. */
+function cleanLruTail(trace: Trace): number {
   const tail = trace.pool.lru.slice(-CLEANER_DEPTH).reverse();
   trace.show({
     path: steps("scan-lru"),
@@ -25,23 +26,24 @@ export function cleanerRound(trace: Trace): void {
     rules: [{ rule: "round-order" }, { rule: "lru-scan-depth" }],
     focus: { scanned: tail },
   });
-  let count = 0;
   trace.show({
     path: steps("handle-lru"),
     note: goesOn(trace)
-      ? `フリーリストが ${CLEANER_DEPTH} 個になるか、LRU リストが ${LRU_MIN} 個以下になるまで、末尾から順に空ける`
+      ? `フリーリストが ${CLEANER_DEPTH} 個になるか、LRU リストが ${LRU_MIN} 個以下になるまで、末尾から順に空ける。書き出すブロックは、書き終えるまでフリーリストに数えない`
       : trace.pool.free.length >= CLEANER_DEPTH
         ? `フリーリストにもう ${trace.pool.free.length} 個あるので、LRU リストからは何も空けない`
         : `LRU リストが ${LRU_MIN} 個以下なので、何も空けない`,
     rules: [{ rule: "lru-scan-action" }, { rule: "lru-scan-stop" }],
     focus: { scanned: tail, parts: ["free"] },
   });
+  const batch: Batch = { from: "lru", ids: [] };
+  let count = 0;
   for (const id of tail) {
     if (!goesOn(trace)) break;
     const block = blockOf(trace.pool, id);
     if (block.pins > 0) continue;
     if (isDirty(block)) {
-      writePage(trace, id, "lru", count > 0);
+      stackPage(trace, batch, id, count > 0);
       count += 1;
       continue;
     }
@@ -53,26 +55,94 @@ export function cleanerRound(trace: Trace): void {
       focus: { blocks: [id], parts: ["free", "table"] },
     });
   }
+  endBatch(trace, batch);
+  return count;
+}
+
+const rounded = (value: number): string => (Number.isInteger(value) ? `${value}` : value.toFixed(1));
+
+/** Shows how the dirty pages decide the pages to write from the flush list, and gives that number. */
+function targetOf(trace: Trace): number {
+  const { flush, lru, free } = trace.pool;
+  const rate = (flush.length * 100) / (lru.length + free.length + 1);
+  const isLow = rate < DIRTY_LOW;
+  const ratio = isLow ? 0 : Math.floor((rate * 100) / (DIRTY_HIGH + 1));
   trace.show({
-    path: steps("target"),
-    note: `このシミュレーションでは、目標を ${TARGET} ページに固定している`,
-    rules: [{ rule: "flush-target" }],
+    text: "ダーティーページ率から、I/O 容量に掛ける割合を求める",
+    note: `フラッシュリストは ${flush.length} 個、LRU リストは ${lru.length} 個、フリーリストは ${free.length} 個なので、ダーティーページ率は ${flush.length} × 100 ÷ (${lru.length} + ${free.length} + 1) = ${rounded(rate)}%。${
+      isLow
+        ? `下限の ${DIRTY_LOW}% 未満なので、ダーティーページ率による割合は 0`
+        : `下限の ${DIRTY_LOW}% 以上なので、ダーティーページ率による割合は ${rounded(rate)} × 100 ÷ ${DIRTY_HIGH + 1} の小数点以下を切り捨てた ${ratio}`
+    }。このシミュレーションは redo ログの量による割合を 0 として扱うので、割合は ${ratio} になる`,
+    rules: [
+      { rule: "dirty-page-rate" },
+      { rule: "dirty-ratio", part: isLow ? "cases.1" : "otherwise" },
+      { rule: "flush-ratio" },
+    ],
     focus: { parts: ["flush"] },
   });
-  const targets = trace.pool.flush.slice(-TARGET).reverse();
+  const byRatio = Math.floor((IO_CAPACITY * ratio) / 100);
+  const pages = Math.min(Math.floor(byRatio / 3), IO_CAPACITY_MAX);
+  trace.show({
+    path: steps("target"),
+    note: `I/O 容量 ${IO_CAPACITY} × 割合 ${ratio} ÷ 100 は、小数点以下を切り捨てて ${byRatio}。このシミュレーションは平均の書き出し速度と LSN による見積もりを 0 として扱うので、目標のページ数は (${byRatio} + 0 + 0) ÷ 3 の小数点以下を切り捨てた ${pages}。I/O 容量の上限の ${IO_CAPACITY_MAX} 以下なので、そのまま使う`,
+    rules: [{ rule: "target-inputs" }, { rule: "flush-target" }, { rule: "flush-target-cap" }],
+    focus: { parts: ["flush"] },
+  });
+  return pages;
+}
+
+/** A round with work of the server: the tail of the LRU list, then the tail of the flush list. */
+function activeRound(trace: Trace): number {
+  trace.show({ path: steps("is-active:yes"), note: "前の周より後に、ページの読み込みか変更があった" });
+  const fromLru = cleanLruTail(trace);
+  const target = targetOf(trace);
+  const targets = target === 0 ? [] : trace.pool.flush.slice(-target).reverse();
   trace.show({
     path: steps("flush-list"),
     note:
       targets.length === 0
-        ? "フラッシュリストは空なので、書き出すページは無い"
+        ? "目標が 0 ページなので、フラッシュリストからは書き出さない"
         : `最初の変更の LSN が一番古い側から、${targets.length} ページを書き出す`,
     focus: { blocks: targets, parts: ["flush"] },
-    result: targets.length + count === 0 ? "書き出したページは無い" : undefined,
   });
-  for (const id of targets) {
-    writePage(trace, id, "flush", count > 0);
-    count += 1;
-  }
+  writeFromFlushList(trace, targets, fromLru);
+  return fromLru + targets.length;
+}
+
+/** A round without work of the server: the tail of the flush list alone, up to the I/O capacity. */
+function idleRound(trace: Trace): number {
+  trace.show({
+    path: steps("is-active:no"),
+    note: "前の周より後に、ページの読み込みも変更も無かった。このシミュレーションは、この周をサーバーに処理がない周として扱う。LRU リストの末尾は見ず、目標のページ数も計算しない",
+    rules: [{ rule: "idle-flush" }],
+  });
+  const limit = Math.floor((IO_CAPACITY * IDLE_PERCENT) / 100);
+  const targets = trace.pool.flush.slice(-limit).reverse();
+  trace.show({
+    path: steps("idle-flush"),
+    note: `I/O 容量 ${IO_CAPACITY} × 遊んでいるときの割合 ${IDLE_PERCENT} ÷ 100 = ${limit} ページまで書き出せる。${
+      targets.length === 0
+        ? "フラッシュリストは空なので、書き出すページは無い"
+        : `フラッシュリストには ${trace.pool.flush.length} ページあるので、最初の変更の LSN が一番古い側から ${targets.length} ページを書き出す`
+    }`,
+    rules: [{ rule: "idle-flush" }, { rule: "cleaner-config", part: "rows.遊んでいるときの書き出しの割合" }],
+    focus: { blocks: targets, parts: ["flush"] },
+  });
+  writeFromFlushList(trace, targets, 0);
+  return targets.length;
+}
+
+/** One round of the page cleaner, which depends on whether a thread asked for a page since the round before. */
+export function cleanerRound(trace: Trace): void {
+  const { isActive } = trace.pool;
+  trace.pool = { ...trace.pool, clock: trace.pool.clock + 1, isActive: false };
+  trace.show({
+    path: steps("wait"),
+    note: `時計が ${trace.pool.clock} 秒になる`,
+    rules: [{ rule: "cleaner-interval" }],
+  });
+  const count = isActive ? activeRound(trace) : idleRound(trace);
   const last = trace.frames.at(-1);
-  if (last !== undefined && count > 0) last.result = `${count} ページを書き出した`;
+  if (last !== undefined) last.result = count === 0 ? "書き出したページは無い" : `${count} ページを書き出した`;
 }

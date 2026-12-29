@@ -29,6 +29,12 @@ const TITLES: Record<string, string> = {
   restore: "起動時の読み戻し",
   "dump-file": "ダンプのファイル",
   "dump-write-order": "ダンプのファイルを書く順",
+  "record-after-redo-copy": "LSN を記録する時点",
+  "idle-flush": "サーバーに処理がない周の書き出し",
+  "target-inputs": "目標のページ数を決める値",
+  "dirty-ratio": "ダーティーページ率による割合",
+  "flush-target-cap": "目標のページ数の上限",
+  "dblwr-single-slots": "単一ページ用の枠",
 };
 
 export function ruleTitle(id: string): string {

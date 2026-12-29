@@ -85,7 +85,7 @@ describe("CLEANER", () => {
 
     // THEN
     expect(CLEANER).toBe(elements["buffer.pageCleaner"].name);
-    expect(writing).toEqual(["handle-lru", "flush-list"]);
+    expect(writing).toEqual(["handle-lru", "flush-list", "idle-flush"]);
     expect(copying).toHaveLength(1);
   });
 });

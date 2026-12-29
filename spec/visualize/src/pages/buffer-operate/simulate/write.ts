@@ -1,11 +1,16 @@
 import { visits } from "../../operate/simulate/trace";
 import { blockOf, evict, type Pool, setBlock } from "../pool";
+import { BATCH_PAGES } from "../scale";
 import type { Trace } from "./trace";
 
 const WRITE = "write-page";
+const BATCH = "batch-write";
 const SINGLE = "single-page-flush";
 
 type Written = { page: number; lsn: number };
+
+/** The blocks whose pages the page cleaner has stacked for one write to a doublewrite file. */
+export type Batch = { from: "lru" | "flush"; ids: number[] };
 
 function written(pool: Pool, id: number): Written {
   const { page, newestLsn } = blockOf(pool, id);
@@ -15,7 +20,7 @@ function written(pool: Pool, id: number): Written {
 
 const latched = (pool: Pool, id: number): Pool => setBlock(pool, id, { latch: "SX", io: "write" });
 const synced = (pool: Pool, lsn: number): Pool => ({ ...pool, redoSynced: Math.max(pool.redoSynced, lsn) });
-const copied = (pool: Pool, copy: Written): Pool => ({ ...pool, copy });
+const copied = (pool: Pool, copies: readonly Written[]): Pool => ({ ...pool, copies });
 const stored = (pool: Pool, { page, lsn }: Written): Pool => ({ ...pool, disk: { ...pool.disk, [page]: lsn } });
 const cleaned = (pool: Pool, id: number): Pool => ({
   ...setBlock(pool, id, { latch: undefined, io: "none", oldestLsn: undefined }),
@@ -27,73 +32,101 @@ const redoNote = (lsn: number): string =>
   `redo ログを LSN ${lsn} までディスクに書く。ディスク上のページが redo ログより先に進まないようにするため`;
 const COPY_NOTE = "データファイルへの書き込みが途中で止まっても、この写しからページを直せる";
 
-/** Writes the page of a dirty block as the page cleaner does, from the tail of the LRU list or of the flush list. */
-export function writePage(trace: Trace, id: number, from: "lru" | "flush", isBrief: boolean): void {
-  const page = written(trace.pool, id);
-  const last = from === "lru" ? ["is-lru:yes", "to-free"] : ["is-lru:no"];
-  const leave = (pool: Pool): Pool => (from === "lru" ? evict(pool, id, "free") : pool);
-  if (isBrief) {
-    trace.pool = leave(cleaned(stored(copied(synced(trace.pool, page.lsn), page), page), id));
+/** Writes the pages of the batch to the doublewrite file and then to the data file, and empties the batch. */
+function writeBatch(trace: Trace, batch: Batch): void {
+  const ids = [...batch.ids];
+  const pages = ids.map((id) => written(trace.pool, id));
+  const numbers = pages.map(({ page }) => page);
+  const list = numbers.join("、");
+  const isLru = batch.from === "lru";
+  batch.ids = [];
+  trace.pool = copied(trace.pool, pages);
+  trace.show({
+    path: [...visits(WRITE, "write-copy"), ...visits(BATCH, "is-full:yes", "write-copies")],
+    note: `${
+      ids.length === BATCH_PAGES
+        ? `バッチが ${BATCH_PAGES} ページで満杯になった`
+        : "この書き出しで積むページはもう無く、書き出しの区切りが来た"
+    }ので、ページ ${list} の写しを、${isLru ? "LRU の末尾" : "フラッシュリスト"}からの書き出し用のファイルへ 1 度に書く。${COPY_NOTE}`,
+    rules: [{ rule: "dblwr-files", part: isLru ? "rows.番号が奇数のファイル" : "rows.番号が偶数のファイル" }],
+    focus: { blocks: ids, parts: ["doublewrite"] },
+  });
+  trace.pool = pages.reduce(stored, trace.pool);
+  trace.show({
+    path: [...visits(WRITE, "write-data"), ...visits(BATCH, "is-direct:yes", "write-pages")],
+    note: `このシミュレーションは O_DIRECT が使える環境を動かすので、二重書き込みファイルを同期せずに進む。データファイルのページ ${list} が、ブロックと同じ内容になる`,
+    focus: { blocks: ids, pages: numbers },
+  });
+  trace.pool = ids.reduce(cleaned, trace.pool);
+  trace.show({
+    path: visits(WRITE, "clean"),
+    note: `ページ ${list} は、ディスクと同じ内容になった。ブロックの SX ラッチも解放する`,
+    rules: [{ rule: "clean-after-write" }],
+    focus: { blocks: ids, parts: ["flush"] },
+  });
+  if (!isLru) {
     trace.show({
-      path: visits(WRITE, "sync-redo", "write-copy", "write-data", "clean", ...last),
-      text: `ページ ${page.page} も同じ手順で書き出す`,
-      note:
-        from === "lru"
-          ? `ブロック ${id} はクリーンになり、フリーリストへ戻る`
-          : `ブロック ${id} はクリーンになり、LRU リストに残る`,
-      focus: { blocks: [id], pages: [page.page], parts: ["redo", "doublewrite"] },
+      path: visits(WRITE, "is-lru:no"),
+      note: `フラッシュリストからの書き出しなので、ブロック ${ids.join("、")} は LRU リストに残る`,
+      focus: { blocks: ids },
     });
     return;
   }
-  trace.pool = latched(trace.pool, id);
+  trace.pool = ids.reduce((pool, id) => evict(pool, id, "free"), trace.pool);
   trace.show({
-    text: "ブロックの SX ラッチを取り、I/O の状態を書き出し中にする",
-    note: SX_NOTE,
-    rules: [{ rule: "flush-latch" }],
-    focus: { blocks: [id] },
+    path: visits(WRITE, "is-lru:yes", "to-free"),
+    note: `ブロック ${ids.join("、")} からページ ${list} を外し、ページテーブルからも削除する`,
+    rules: [{ rule: "free-removes-from-table" }],
+    focus: { blocks: ids, parts: ["free", "table"] },
   });
-  trace.pool = synced(trace.pool, page.lsn);
-  trace.show({
-    path: visits(WRITE, "sync-redo"),
-    note: redoNote(page.lsn),
-    rules: [{ rule: "wal-before-page" }],
-    focus: { blocks: [id], parts: ["redo"] },
-  });
-  trace.pool = copied(trace.pool, page);
-  trace.show({
-    path: visits(WRITE, "write-copy"),
-    note: COPY_NOTE,
-    rules: [{ rule: "all-through-doublewrite" }],
-    focus: { blocks: [id], parts: ["doublewrite"] },
-  });
-  trace.pool = stored(trace.pool, page);
-  trace.show({
-    path: visits(WRITE, "write-data"),
-    note: `データファイルのページ ${page.page} が、LSN ${page.lsn} までの変更を含む内容になる`,
-    focus: { blocks: [id], pages: [page.page] },
-  });
-  trace.pool = cleaned(trace.pool, id);
-  trace.show({
-    path: visits(WRITE, "clean"),
-    note: `ブロック ${id} のページ ${page.page} は、ディスクと同じ内容になった`,
-    rules: [{ rule: "clean-after-write" }],
-    focus: { blocks: [id], parts: ["flush"] },
-  });
-  trace.pool = leave(trace.pool);
-  trace.show(
-    from === "lru"
-      ? {
-          path: visits(WRITE, ...last),
-          note: `ブロック ${id} からページ ${page.page} を外し、ページテーブルからも削除する`,
-          rules: [{ rule: "free-removes-from-table" }],
-          focus: { blocks: [id], parts: ["free", "table"] },
-        }
-      : {
-          path: visits(WRITE, ...last),
-          note: `フラッシュリストからの書き出しなので、ブロック ${id} は LRU リストに残る`,
-          focus: { blocks: [id] },
-        },
-  );
+}
+
+/** Stacks the page of a dirty block on the batch as the page cleaner does, and writes the batch once it is full. */
+export function stackPage(trace: Trace, batch: Batch, id: number, isBrief: boolean): void {
+  const page = written(trace.pool, id);
+  // Whether the batch is full is known only with the next page, or at the end of the write
+  const stack = visits(BATCH, ...(batch.ids.length === 0 ? [] : ["is-full:no"]), "stack");
+  const redo = batch.ids.length === 0 ? visits(WRITE, "sync-redo") : [];
+  batch.ids = [...batch.ids, id];
+  const stacked = `バッチには、ページ ${batch.ids.map((one) => blockOf(trace.pool, one).page).join("、")} がある。二重書き込みファイルにもデータファイルにも、まだ書かない`;
+  if (isBrief) {
+    trace.pool = synced(latched(trace.pool, id), page.lsn);
+    trace.show({
+      path: [...redo, ...stack],
+      text: `ページ ${page.page} も SX ラッチを取り、redo ログを同期して、バッチに積む`,
+      note: stacked,
+      focus: { blocks: batch.ids, parts: ["redo"] },
+    });
+  } else {
+    trace.pool = latched(trace.pool, id);
+    trace.show({
+      text: "ブロックの SX ラッチを取り、I/O の状態を書き出し中にする",
+      note: SX_NOTE,
+      rules: [{ rule: "flush-latch" }],
+      focus: { blocks: [id] },
+    });
+    trace.pool = synced(trace.pool, page.lsn);
+    trace.show({
+      path: redo,
+      text: "redo ログを同期する",
+      note: redoNote(page.lsn),
+      rules: [{ rule: "wal-before-page" }],
+      focus: { blocks: [id], parts: ["redo"] },
+    });
+    trace.show({
+      path: stack,
+      text: `ページ ${page.page} をメモリ上のバッチに積む`,
+      note: stacked,
+      rules: [{ rule: "all-through-doublewrite" }],
+      focus: { blocks: batch.ids },
+    });
+  }
+  if (batch.ids.length === BATCH_PAGES) writeBatch(trace, batch);
+}
+
+/** Writes the pages left on the batch, at the end of a write from the tail of the LRU list or of the flush list. */
+export function endBatch(trace: Trace, batch: Batch): void {
+  if (batch.ids.length > 0) writeBatch(trace, batch);
 }
 
 /** Writes the page of a dirty block as the thread that waits for a free block does, and frees the block. */
@@ -106,10 +139,11 @@ export function flushSinglePage(trace: Trace, id: number): void {
     rules: [{ rule: "flush-latch" }, { rule: "wal-before-page" }],
     focus: { blocks: [id], parts: ["redo"] },
   });
-  trace.pool = copied(trace.pool, page);
+  trace.pool = copied(trace.pool, [page]);
   trace.show({
     path: visits(SINGLE, "write-copy"),
-    note: COPY_NOTE,
+    note: `LRU の末尾からの書き出し用のファイルにある、単一ページ用の枠へ書く。${COPY_NOTE}`,
+    rules: [{ rule: "dblwr-single-slots" }],
     focus: { blocks: [id], parts: ["doublewrite"] },
   });
   trace.pool = stored(trace.pool, page);
