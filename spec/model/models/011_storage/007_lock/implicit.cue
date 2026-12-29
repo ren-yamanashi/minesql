@@ -1,0 +1,95 @@
+package model
+
+rules: {
+	"implicit-clustered": {
+		of:    "lock.implicitLock"
+		shape: "reaction"
+		on:    "クラスタ化インデックスのレコードの暗黙のロックを判定する"
+		when:  "レコードが持つトランザクション ID が進行中のトランザクション"
+		then:  "そのトランザクションが排他のレコードロックを持つと扱う"
+		links: [
+			{to: "responsibilities.implicit-lock", as: "refines"},
+			{to: "elements.lock.rowLock", part: "kinds.レコードロック"},
+		]
+		source: {section: "暗黙のロック", lines: [113, 114]}
+	}
+	"implicit-secondary": {
+		of:         "lock.implicitLock"
+		shape:      "ordered-trial"
+		on:         "セカンダリインデックスのレコードの暗黙のロックを判定する"
+		cases:      [{when: "ページの最大のトランザクション ID が、進行中のトランザクションの最小の ID より小さい", then: "暗黙のロックはない"}]
+		otherwise:  "クラスタ化インデックスのレコードを引いて判定する"
+		quantities: [{part: "cases.1", subject: "ページの最大のトランザクション ID", op: "<", value: "進行中のトランザクションの最小の ID"}]
+		links: [
+			{to: "responsibilities.implicit-lock", as: "refines"},
+			{to: "rules.implicit-clustered", from: "otherwise"},
+		]
+		source: {section: "暗黙のロック", lines: [115, 116, 117]}
+	}
+	"convert-implicit": {
+		of:    "lock.implicitLock"
+		shape: "reaction"
+		on:    "ロック読み取り、更新・削除の探索、制約の検査 (一意なインデックスの重複の検査、外部キーの検査) が行ロックを要求する"
+		then:  "行ロックを要求する前に、そのレコードの暗黙のロックを通常の行ロックに変える"
+		actor: "ロック読み取り、更新・削除の探索、制約の検査 (一意なインデックスの重複の検査、外部キーの検査)"
+		notes: [
+			"変えた行ロックは、持ち主のトランザクションの付与済みのレコードロックになる",
+			"要求したのが暗黙のロックの持ち主でも変える",
+		]
+		examples: [{
+			title: "暗黙のロックを通常の行ロックに変える"
+			given: "T1 が r を挿入して進行中で、r のトランザクション ID は T1"
+			steps: [
+				"T2 が `SELECT ... FOR UPDATE` で r を読む",
+				"T2 は r のトランザクション ID から、T1 が進行中だと知る",
+				"T2 は、T1 の付与済みの X のレコードロックを r に作る",
+			]
+			result: "T2 は r に X の行ロックを要求し、衝突するので T1 を待つ"
+		}]
+		links: [
+			{to: "elements.lock.rowLock"},
+			{to: "elements.lock.rowLock", part: "kinds.レコードロック", from: "notes.1"},
+			{to: "rules.implicit-clustered"},
+			{to: "rules.implicit-secondary"},
+			{to: "rules.read-lock-kind", from: "on"},
+			{to: "rules.locks-by-statement", part: "rows.`SELECT ... FOR SHARE`", from: "on"},
+			{to: "rules.locks-by-statement", part: "rows.`SELECT ... FOR UPDATE`", from: "on"},
+			{to: "rules.locks-by-statement", part: "rows.`UPDATE` / `DELETE` の探索", from: "on"},
+			{to: "rules.duplicate-check", from: "on"},
+			{to: "rules.foreign-key-check", from: "on"},
+			{to: "flows.request-row-lock", as: "precedes"},
+		]
+		source: {section: "暗黙のロック", lines: [118, 120, 121, 124, 125, 126, 127, 128, 129]}
+	}
+	"convert-implicit-clustered-modify": {
+		of:    "lock.implicitLock"
+		shape: "reaction"
+		on:    "クラスタ化インデックスのレコードを変更する"
+		then:  "行ロックを要求する前に、そのレコードの暗黙のロックを通常の行ロックに変える"
+		links: [
+			{to: "rules.convert-implicit", as: "refines"},
+			{to: "flows.request-row-lock", as: "precedes"},
+		]
+		source: {section: "暗黙のロック", lines: [119]}
+	}
+	"convert-implicit-not-secondary": {
+		of:    "lock.implicitLock"
+		shape: "reaction"
+		on:    "セカンダリインデックスのレコードの変更と、挿入の前に次のレコードのロックを見る検査"
+		then:  "暗黙のロックを通常の行ロックに変えない"
+		links: [
+			{to: "rules.convert-implicit", as: "refines"},
+			{to: "flows.insert", part: "steps.look-next", from: "on"},
+			{to: "flows.insert", part: "steps.has-gap-lock", from: "on"},
+		]
+		source: {section: "暗黙のロック", lines: [122]}
+	}
+	"convert-implicit-partial-rollback": {
+		of:     "lock.implicitLock"
+		shape:  "reaction"
+		on:     "REPEATABLE READ で、トランザクションの一部だけを戻す"
+		then:   "変更を取り消すレコードの暗黙のロックを通常の行ロックに変える"
+		links:  [{to: "rules.convert-implicit"}]
+		source: {section: "暗黙のロック", lines: [123]}
+	}
+}
