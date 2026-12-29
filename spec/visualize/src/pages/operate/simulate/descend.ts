@@ -43,14 +43,15 @@ export function releaseAll(trace: Trace, focus?: Focus, path?: Visit[]): void {
   });
 }
 
-/** Takes the latch of a node on the way down, with the one of its parent still held. */
-function latchNode(trace: Trace, id: string, leaf: LeafLatch, path: Visit[], parent?: string): void {
+/** Takes the latch of a node on the way down, with the ones of the nodes above it still held. */
+function latchNode(trace: Trace, id: string, leaf: LeafLatch, path: Visit[], above: string[] = []): void {
   const node = findNode(trace.tree, id);
   const isLeaf = node.level === 0;
   const mode = isLeaf ? leaf.mode : "S";
   const isWrite = mode === "X";
-  const name = parent === undefined ? "ルートノード" : isLeaf ? "リーフノード" : "子ノード";
-  const held = parent === undefined ? "" : `親の${pageText(findNode(trace.tree, parent))} のラッチは、まだ持っている。`;
+  const name = above.length === 0 ? "ルートノード" : isLeaf ? "リーフノード" : "子ノード";
+  const pagesAbove = above.map((one) => pageText(findNode(trace.tree, one))).join("、");
+  const held = above.length === 0 ? "" : `通ってきた${pagesAbove} のラッチは、まだ持っている。`;
   const { left } = neighbours(trace.tree, id);
   if (isLeaf && leaf.takesLeft && left !== undefined) {
     trace.take(left.id, mode);
@@ -69,7 +70,7 @@ function latchNode(trace: Trace, id: string, leaf: LeafLatch, path: Visit[], par
       ? `${held}${pageText(node)} を書き換えるので X で取る。持っている間、ほかの操作は${pageText(node)} を読むことも書き換えることもできない`
       : `${held}${pageText(node)} を読むだけなので S で取る。ほかの操作も、同時に${pageText(node)} を読める`,
     changeMode: isWrite ? "optimistic" : undefined,
-    focus: { nodes: [id], via: parent === undefined ? undefined : [id] },
+    focus: { nodes: [id], via: above.length === 0 ? undefined : [id] },
   });
 }
 
@@ -90,7 +91,7 @@ export function choiceOf(
   };
 }
 
-/** Goes down the route to the leaf, and holds the latch of the tree and the one of the leaf when it gets there. */
+/** Goes down the route to the leaf, and holds the latches of the tree and of every node on the route when it gets there. */
 export function descend(trace: Trace, route: string[], key: number, mode: keyof typeof IN_LEAF, leaf: LeafLatch): void {
   releaseAll(trace);
   trace.take(TREE, "S");
@@ -110,22 +111,20 @@ export function descend(trace: Trace, route: string[], key: number, mode: keyof 
       rules: [rule],
       focus,
     });
-    latchNode(trace, child, leaf, visits("search", "is-leaf:no", "is-pessimistic:no", "child-latch"), id);
-    trace.release(id);
-    trace.show({
-      path: visits("search", "parent-release", "descend"),
-      text: `親の${pageText(node)} のページラッチを解放し、子ノードへ降りる`,
-      focus: { nodes: [child], via: [child] },
-    });
+    const path = visits("search", "is-leaf:no", "is-pessimistic:no", "child-latch", "descend");
+    latchNode(trace, child, leaf, path, route.slice(0, at + 1));
   });
 }
 
-/** Releases the latch of the tree, which an operation on a single leaf does once its cursor is placed. */
+/** Releases the latches of the tree and of the branch nodes, which an operation on a single leaf does once its cursor
+ * is placed. */
 export function releaseTree(trace: Trace, focus: Focus): void {
-  trace.release(TREE);
+  const pages = trace.latches.filter(({ on }) => on !== TREE).map(({ on }) => findNode(trace.tree, on));
+  const branches = pages.filter(({ level }) => level > 0);
+  trace.release(TREE, ...branches.map(({ id }) => id));
   trace.show({
-    path: visits("search", "keeps-structure:no", "release-tree-latch", "hold-leaf-latch"),
-    text: "B+Tree レベルのラッチを解放する",
+    path: visits("search", "keeps-structure:no", "release-tree-latch", "release-branch-latches", "hold-leaf-latch"),
+    text: `B+Tree レベルのラッチ${branches.length === 0 ? "" : "と、通ったブランチノードのページラッチ"}を解放する`,
     note: "ここから先は、リーフノードのページラッチだけを持つ",
     focus,
   });

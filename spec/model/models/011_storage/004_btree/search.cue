@@ -87,21 +87,14 @@ flows: {
 			}
 			"child-latch": {
 				kind:    "action"
-				text:    "子ノードのページラッチを取る"
-				latches: [{on: "子ノード"}]
-				next:    "parent-release"
+				text:    "親のページラッチを持ったまま、子ノードのページラッチを取る"
+				latches: [{action: "hold", on: "親"}, {on: "子ノード"}]
+				next:    "descend"
 				links: [
 					{to: "relations.record-child"},
 					{to: "rules.latch-by-operation"},
 					{to: "rules.latch-order"},
 				]
-			}
-			"parent-release": {
-				kind:    "action"
-				text:    "親のページラッチを解放する"
-				latches: [{action: "release", on: "親"}]
-				next:    "descend"
-				links:   [{to: "rules.latch-by-operation"}]
 			}
 			"descend": {
 				kind:  "action"
@@ -125,9 +118,19 @@ flows: {
 				kind:    "action"
 				text:    "B+Tree レベルのラッチを解放する"
 				latches: [{action: "release", on: "B+Tree レベル"}]
-				next:    "hold-leaf-latch"
+				next:    "release-branch-latches"
 				links: [
 					{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+					{to: "rules.latch-by-operation"},
+				]
+			}
+			"release-branch-latches": {
+				kind:    "action"
+				text:    "通ったブランチノードのページラッチを解放する"
+				latches: [{action: "release", on: "通ったブランチノード"}]
+				next:    "hold-leaf-latch"
+				links: [
+					{to: "elements.btree.node", part: "kinds.ブランチノード"},
 					{to: "rules.latch-by-operation"},
 				]
 			}
@@ -340,16 +343,16 @@ rules: {
 		keys:   ["操作"]
 		values: ["B+Tree レベルのラッチ", "ページラッチ"]
 		rows: [
-			{key: ["検索と走査"], value: ["S で取り、リーフノードに着いたら解放する", "降りる途中のノードを S で持ち替え、リーフノードを S"]},
-			{key: ["リーフノードだけの挿入・削除 (楽観モード)"], value: ["S で取り、リーフノードに着いたら解放する", "降りる途中のノードを S で持ち替え、リーフノードを X"]},
+			{key: ["検索と走査"], value: ["S で取り、リーフノードのページラッチを取ったら解放する", "降りる途中のノードを S で取ってリーフノードのページラッチを取るまで持ち、リーフノードを S"]},
+			{key: ["リーフノードだけの挿入・削除 (楽観モード)"], value: ["S で取り、リーフノードのページラッチを取ったら解放する", "降りる途中のノードを S で取ってリーフノードのページラッチを取るまで持ち、リーフノードを X"]},
 			{key: ["分割やマージを伴う挿入・削除 (悲観モード)"], value: ["SX で取り、操作の間持ち続ける", "通るブランチノードを X、リーフノードと左右の兄弟ノードを X"]},
 		]
 		latches: [
-			{part: "rows.検索と走査", on: "B+Tree レベル", mode: "S", until: "リーフノードに着いたら解放する"},
-			{part: "rows.検索と走査", on: "降りる途中のノード", mode: "S", until: "持ち替え"},
+			{part: "rows.検索と走査", on: "B+Tree レベル", mode: "S", until: "リーフノードのページラッチを取ったら解放する"},
+			{part: "rows.検索と走査", on: "降りる途中のノード", mode: "S", until: "リーフノードのページラッチを取るまで持つ"},
 			{part: "rows.検索と走査", on: "リーフノード", mode: "S"},
-			{part: "rows.リーフノードだけの挿入・削除 (楽観モード)", on: "B+Tree レベル", mode: "S", until: "リーフノードに着いたら解放する"},
-			{part: "rows.リーフノードだけの挿入・削除 (楽観モード)", on: "降りる途中のノード", mode: "S", until: "持ち替え"},
+			{part: "rows.リーフノードだけの挿入・削除 (楽観モード)", on: "B+Tree レベル", mode: "S", until: "リーフノードのページラッチを取ったら解放する"},
+			{part: "rows.リーフノードだけの挿入・削除 (楽観モード)", on: "降りる途中のノード", mode: "S", until: "リーフノードのページラッチを取るまで持つ"},
 			{part: "rows.リーフノードだけの挿入・削除 (楽観モード)", on: "リーフノード", mode: "X"},
 			{part: "rows.分割やマージを伴う挿入・削除 (悲観モード)", on: "B+Tree レベル", mode: "SX", until: "操作の間持ち続ける"},
 			{part: "rows.分割やマージを伴う挿入・削除 (悲観モード)", on: "通るブランチノード", mode: "X"},
@@ -430,6 +433,6 @@ rules: {
 		differsFromMySQL: true
 		refs:             [{kind: "sdr", target: "SDR-0034"}]
 		links:            [{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"}]
-		source:           {section: "ラッチの取り方", lines: [594]}
+		source:           {section: "ラッチの取り方", lines: [595]}
 	}
 }

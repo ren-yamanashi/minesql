@@ -9,7 +9,7 @@ export const latchOrder: Answer = {
       when: "何も変えない (検索と走査)",
       then: "上から下へ S で取る",
       figure: <LatchedTree tree="S" root="S" branch="S" leaves={[undefined, "S", undefined]} />,
-      effect: "下のノードに移ったら、上のラッチは解放する",
+      effect: "リーフノードのラッチを取ったら、ツリー全体と上のノードのラッチを解放する",
       details: [{ rule: "latch-by-operation", part: "rows.検索と走査" }],
     },
     {
@@ -17,7 +17,7 @@ export const latchOrder: Answer = {
       when: "リーフノードだけ (楽観モード)",
       then: "リーフノードだけを X で取る",
       figure: <LatchedTree tree="S" root="S" branch="S" leaves={[undefined, "X", undefined]} />,
-      effect: "下のノードに移ったら、上のラッチは解放する",
+      effect: "リーフノードのラッチを取ったら、ツリー全体と上のノードのラッチを解放する",
       details: [{ rule: "latch-by-operation", part: "rows.リーフノードだけの挿入・削除 (楽観モード)" }],
     },
     {
@@ -29,7 +29,7 @@ export const latchOrder: Answer = {
       details: [
         { rule: "latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)" },
         { rule: "pessimistic-branch-latch" },
-        { rule: "cursor-holds" },
+        { rule: "return-to-parent" },
       ],
       simulation: "85 を挿入してルートノードまで分割",
     },

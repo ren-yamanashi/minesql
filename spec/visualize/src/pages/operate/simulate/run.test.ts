@@ -365,7 +365,7 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
     });
   },
 
-  "takes the page latches from the root down, and lets go of the parent after it has the child": ({
+  "takes the page latches from the root down, and lets go of the branch nodes with the tree after it has the leaf": ({
     before,
     operation,
     frames,
@@ -375,14 +375,21 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
     if (isBackward(operation) || operation.kind === "estimate") return;
     const isInOrder = ({ latches }: Frame, at: number): boolean => {
       const held = frames[at - 1]?.latches ?? [];
-      const isPessimistic = latches.some(({ on, mode }) => on === TREE && mode === "SX");
+      // The last frame of a split or a merge releases all latches at once, some of them on new nodes
+      const isPessimistic = [...held, ...latches].some(({ on, mode }) => on === TREE && mode === "SX");
       if (isPessimistic) return true;
       const pages = latches.filter(({ on }) => on !== TREE);
       const taken = pages.filter((latch) => !held.includes(latch));
-      if (pages.length > 2 || taken.length > 1) return false;
+      const isOnBranch = ({ on }: { on: string }) => on !== TREE && findNode(before, on).level > 0;
+      const isOnLeaf = ({ on }: { on: string }) => on !== TREE && findNode(before, on).level === 0;
+      if (latches.filter(isOnLeaf).length > 2 || taken.length > 1) return false;
+      const isTreeHeld = latches.some(({ on }) => on === TREE);
+      if (!isTreeHeld && latches.some(isOnBranch)) return false;
+      const isBranchReleased = held.some((latch) => isOnBranch(latch) && !latches.includes(latch));
+      if (isBranchReleased && (isTreeHeld || !held.some(isOnLeaf))) return false;
       return taken.every(({ on, mode }) => {
         if (findNode(before, on).level > 0 && mode !== "S") return false;
-        const from = held.find((latch) => latch.on !== TREE);
+        const from = held.findLast((latch) => latch.on !== TREE);
         if (from === undefined) return on === before.root;
         const parent = findNode(before, from.on);
         return parent.next === on || parent.records.some(({ child }) => child === on);

@@ -223,19 +223,12 @@ elements: {
 		role:     "operation"
 		summary:  "1 つの操作の間だけ存在する、ノード上のレコードの位置"
 		lifetime: "1 つの操作の間"
-		attributes: {
-			"ノードの経路": {
-				summary: "ノードの分割やマージをする操作で持つ、ルートノードから降りてきたノードの経路"
-				when:    "ノードの分割やマージをする操作"
-			}
-		}
 		links: [
 			{to: "elements.btree.node"},
 			{to: "elements.btree.node.record"},
-			{to: "terms.pessimistic"},
-			{to: "relations.index-root"},
+			{to: "rules.cursor-holds"},
 		]
-		source: {section: "構成要素", lines: [62, 63, 74]}
+		source: {section: "構成要素", lines: [62, 74]}
 	}
 	"btree.persistentCursor": {
 		name:     "永続カーソル"
@@ -621,17 +614,17 @@ relations: {
 
 references: {
 	"refman-index-types": {
-		source: {section: "参考資料", lines: [618]}
+		source: {section: "参考資料", lines: [619]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.1 クラスタインデックスとセカンダリインデックス"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-index-types.html"
 	}
 	"refman-physical-structure": {
-		source: {section: "参考資料", lines: [619]}
+		source: {section: "参考資料", lines: [620]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.2 InnoDB インデックスの物理構造"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-physical-structure.html"
 	}
 	"refman-row-format": {
-		source: {section: "参考資料", lines: [620]}
+		source: {section: "参考資料", lines: [621]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.10 InnoDB の行フォーマット"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-row-format.html"
 	}
@@ -639,7 +632,7 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [92, 98, 104, 228, 235, 303, 311, 322, 336, 361, 378]
+		lines:  [92, 98, 104, 228, 235, 303, 311, 322, 336, 361, 378, 594]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"mysql-only": {
@@ -647,7 +640,7 @@ excluded: {
 		reason: "MineSQL が従わない MySQL の仕様 (NULL ビットマップの長さ、行 ID、ページ外格納)。MineSQL の仕様は rules の no-null-bitmap、no-row-id、no-off-page が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [99, 100, 229, 230, 231, 304, 305, 306, 307, 323, 324, 379, 380, 432, 613, 614]
+		lines:  [99, 100, 229, 230, 231, 304, 305, 306, 307, 323, 324, 379, 380, 432, 595, 614, 615]
 		part:   "行の括弧にある、MySQL との違いと MySQL と同じことの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあるか同じかは、行を引く項目の differsFromMySQL が持つ"
 	}

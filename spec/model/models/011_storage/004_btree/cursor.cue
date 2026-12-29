@@ -29,20 +29,32 @@ rules: {
 		values: ["カーソルが持つもの"]
 		rows: [
 			{key: ["楽観モード (リーフノードだけを変える操作)"], value: ["リーフノード上の位置だけ"]},
-			{key: ["悲観モード (ノードの分割やマージをする操作)"], value: ["リーフノード上の位置と、ルートノードからリーフノードまで降りた経路"]},
+			{key: ["悲観モード (ノードの分割やマージをする操作)"], value: ["リーフノード上の位置だけ"], notes: ["ルートノードから降りてきたノードの経路は持たない"]},
 		]
-		reasons: [{part: "rows.悲観モード (ノードの分割やマージをする操作)", kind: "use", text: "分割やマージで親ブランチノードへ戻るときに使う"}]
 		links: [
 			{to: "terms.optimistic"},
 			{to: "terms.pessimistic"},
-			{to: "elements.btree.cursor", part: "attributes.ノードの経路"},
 			{to: "relations.index-root"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
+		]
+		source: [{section: "構成要素", lines: [63]}, {section: "カーソル", lines: [337, 338]}]
+	}
+	"return-to-parent": {
+		of:         "btree.cursor"
+		shape:      "reaction"
+		on:         "分割やマージで親ブランチノードへ戻る"
+		then:       "子ノードの先頭のレコードのキーで、ルートノードから子ノードの 1 つ上のレベルまで探し直す"
+		quantities: [{part: "then", subject: "子ノードのレベルから、探し直しで着くレベルまでの差", op: "+", value: 1}]
+		links: [
+			{to: "rules.cursor-holds"},
+			{to: "terms.pessimistic"},
+			{to: "relations.index-root"},
+			{to: "relations.record-child"},
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "flows.insert", part: "steps.parent-key"},
 			{to: "rules.merge-relink"},
 		]
-		source: {section: "カーソル", lines: [337, 338, 339]}
+		source: {section: "カーソル", lines: [339]}
 	}
 	"search-mode": {
 		of:     "btree.cursor"

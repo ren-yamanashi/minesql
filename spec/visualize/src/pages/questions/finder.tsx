@@ -37,7 +37,7 @@ export function Finder({ children }: { children: ReactNode }) {
         type="search"
         value={query}
         onChange={(event) => change(event.target.value)}
-        placeholder="語や数で規則を探す (例: 8126、照合順序)"
+        placeholder="語や数で規則を探す (例: 8125、照合順序)"
         aria-label="語や数で規則を探す"
       />
       {query.trim() === "" ? children : <Results found={findRules(query)} />}

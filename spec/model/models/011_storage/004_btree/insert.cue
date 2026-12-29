@@ -529,9 +529,9 @@ rules: {
 		of:        "btree.node.record"
 		shape:     "invariant"
 		statement: "1 レコードが分割後の 2 つのノードのどちらかに必ず入る"
-		reasons:   [{kind: "because", text: "1 レコードがノード容量の半分以下"}]
+		reasons:   [{kind: "because", text: "1 レコードがノード容量の半分より小さい"}]
 		quantities: [
-			{part: "reasons.1", subject: "1 レコード", op: "<=", value: "ノード容量の半分"},
+			{part: "reasons.1", subject: "1 レコード", op: "<", value: "ノード容量の半分"},
 			{part: "statement", subject: "分割後のノード", value: 2, unit: "つ"},
 		]
 		links:  [{to: "rules.record-max"}]
