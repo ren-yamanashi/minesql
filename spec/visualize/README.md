@@ -4,19 +4,20 @@
 
 It reads the model of one module, which the header chooses. The address names the module by the directory of its model (e.g. `?module=011_storage/003_buffer`), and without one the module is the B+Tree. Each page answers one question about the module, which its link in the navigation shows on hover. The page `model` is the exception: it draws the models of all the modules as one picture, whatever the header chooses.
 
-| Page               | Module      | What it draws                                                                                                         |
-| ------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------- |
-| `overview`         | B+Tree      | the named parts of a tree, then of one of its nodes, then the bytes of a part                                         |
-| `operate`          | B+Tree      | a tree the reader operates, and the steps each operation takes through it                                             |
-| `rules`            | B+Tree      | the rules of an element, each drawn by its shape                                                                      |
-| `questions`        | B+Tree      | what a reader wants to know, each answered with a picture, and a search of the rules                                  |
-| `layouts`          | B+Tree      | the bytes of a page, opened field by field, with the lowest band as a table                                           |
-| `terms`            | B+Tree      | the terms and the items that use them                                                                                 |
-| `buffer-overview`  | buffer pool | the pool between its user and the files on disk, then its lists, then a block, and the parts of the doublewrite files |
-| `buffer-operate`   | buffer pool | a small pool the reader operates, and the steps each operation takes through it                                       |
-| `buffer-questions` | buffer pool | what a reader wants to know about the rules the two pages above do not show, each answered with a picture             |
-| `redo-overview`    | redo log    | the way of a change from memory to the files on disk, then a mini-transaction, the log buffer, a file and the threads |
-| `model`            | every one   | the modules, then the elements of each as class diagrams, one inside another                                          |
+| Page                  | Module      | What it draws                                                                                                                   |
+| --------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `overview`            | B+Tree      | the named parts of a tree, then of one of its nodes, then the bytes of a part                                                   |
+| `operate`             | B+Tree      | a tree the reader operates, and the steps each operation takes through it                                                       |
+| `rules`               | B+Tree      | the rules of an element, each drawn by its shape                                                                                |
+| `questions`           | B+Tree      | what a reader wants to know, each answered with a picture, and a search of the rules                                            |
+| `layouts`             | B+Tree      | the bytes of a page, opened field by field, with the lowest band as a table                                                     |
+| `terms`               | B+Tree      | the terms and the items that use them                                                                                           |
+| `buffer-overview`     | buffer pool | the pool between its user and the files on disk, then its lists, then a block, and the parts of the doublewrite files           |
+| `buffer-operate`      | buffer pool | a small pool the reader operates, and the steps each operation takes through it                                                 |
+| `buffer-questions`    | buffer pool | what a reader wants to know about the rules the two pages above do not show, each answered with a picture                       |
+| `redo-overview`       | redo log    | the way of a change from memory to the files on disk, then a mini-transaction, the log buffer, a file and the threads           |
+| `redo-commit-operate` | redo log    | the redo log of three transactions that the reader operates, from a change to the return of the commit, and what a crash leaves |
+| `model`               | every one   | the modules, then the elements of each as class diagrams, one inside another                                                    |
 
 ## Run
 
@@ -43,6 +44,7 @@ A directory `src/pages/<name>/` with `meta.ts` (the title, the question, the ord
 - `src/map/` moves and zooms a picture for the pages whose picture is larger than the window
 - `operate` is an exception: the model holds its rules as sentences, so `src/pages/operate/simulate/` (the tree) and `src/pages/operate/node/` (inside one node) carry them out by hand, and tests check that the steps follow the flows of the model
 - `buffer-operate` is the same exception for the buffer pool: `src/pages/buffer-operate/simulate/` carries out the rules on a pool of ten blocks, with the numbers of the rules made smaller in `scale.ts`, and shares the player and the list of steps of `operate`
+- `redo-commit-operate` is the same exception for the redo log: `src/pages/redo-commit-operate/simulate/` carries out the rules from a change to the return of the commit, and `scale.ts` lists what it leaves out
 - `overview` and `layouts` are exceptions as well: they name the few fields and layouts of a page that they draw in a way of their own
 - `redo-overview` is an exception too: `src/pages/redo-overview/figures/` holds each picture as data, and one component draws them all
 - What the model does not hold and a page needs to draw goes in a data file of the page, apart from the code, with a test that it covers every item of the model

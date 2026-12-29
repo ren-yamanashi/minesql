@@ -61,6 +61,13 @@ gates:
       - "spec/visualize/src/pages/operate/node/node-run.test.ts"
       - "spec/visualize/src/pages/operate/testing/**"
 
+  property-review-011-storage-005-redo:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/005_redo/**"
+      - "spec/visualize/src/pages/redo-commit-operate/simulate/run.test.ts"
+
   coverage-review-011-storage-003-buffer:
     hash: files
     state_dir: spec/model/reviewed

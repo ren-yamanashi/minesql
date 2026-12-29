@@ -1,0 +1,140 @@
+.redo-log {
+  --redo-seen: #a9cdf7;
+  padding: 0 12px 4px;
+}
+
+.redo-log svg {
+  display: block;
+  width: 100%;
+}
+
+.redo-log text {
+  fill: var(--text);
+  font-size: 11.5px;
+}
+
+.redo-log .redo-name {
+  fill: var(--accent);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.redo-log .redo-note {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.redo-log .is-by-1 {
+  --by: #2f6fbf;
+  --by-surface: #dfebfa;
+}
+
+.redo-log .is-by-2 {
+  --by: #14776a;
+  --by-surface: #d9f0ea;
+}
+
+.redo-log .is-by-3 {
+  --by: #a8570a;
+  --by-surface: #fdebd3;
+}
+
+.redo-card rect {
+  fill: var(--by-surface);
+  stroke: var(--by);
+}
+
+.redo-card.is-idle rect {
+  fill: var(--surface);
+  stroke-dasharray: 4 3;
+}
+
+.redo-card.is-focused rect {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.redo-log .redo-card-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.redo-list,
+.redo-band {
+  fill: none;
+}
+
+.redo-list.is-focused,
+.redo-strip.is-focused .redo-band {
+  fill: color-mix(in srgb, var(--redo-seen) 28%, var(--surface));
+}
+
+.redo-chip rect {
+  fill: #fff1df;
+  stroke: var(--warn);
+}
+
+.redo-chip text,
+.redo-records text {
+  text-anchor: middle;
+}
+
+.redo-block rect {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.redo-block .is-edge {
+  fill: var(--outside);
+  stroke: none;
+}
+
+.redo-records rect {
+  fill: var(--by-surface);
+  stroke: var(--by);
+}
+
+.redo-records.is-gap rect {
+  fill: var(--surface);
+  stroke-dasharray: 4 3;
+}
+
+.redo-log .redo-records text {
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.redo-mark {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.redo-log .redo-mark-text {
+  font-weight: 700;
+}
+
+.redo-mark-text.is-right {
+  text-anchor: end;
+}
+
+.redo-chip.is-lost,
+.redo-strip.is-lost :is(.redo-block, .redo-records, .redo-mark, .redo-mark-text) {
+  opacity: 0.25;
+}
+
+.redo-log .is-lost .redo-note,
+.redo-log .redo-note.is-lost {
+  fill: var(--warn);
+  font-weight: 700;
+}
+
+.redo-log-lsn {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.redo-log-lsn strong {
+  color: var(--text);
+}
