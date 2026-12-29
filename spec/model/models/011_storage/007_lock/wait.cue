@@ -1,0 +1,356 @@
+package model
+
+rules: {
+	"enqueue-waiting": {
+		of:    "lock.waitQueue"
+		shape: "reaction"
+		on:    "ロックを付与できない"
+		then:  "待っている印を付けて待機キューに入れる"
+		links: [
+			{to: "responsibilities.lock-wait", as: "refines"},
+			{to: "elements.lock.rowLock", part: "attributes.待っているかの印"},
+			{to: "flows.request-row-lock", part: "steps.create-waiting"},
+		]
+		source: {section: "待機キューと待ちスロット", lines: [143]}
+	}
+	"latch-before-wait": {
+		of:        "lock.waitSlot"
+		shape:     "invariant"
+		statement: "待つスレッドは、ページのラッチを解放してから待ちスロットに入って止まる"
+		sequence:  ["ページのラッチを解放する", "待ちスロットに入って止まる"]
+		actor:     "待つスレッド"
+		latches:   [{part: "statement", action: "release", on: "ページ", at: "待ちスロットに入る前"}]
+		links:     [{to: "flows.wait-and-detect", part: "steps.enter-slot"}]
+		source:    {section: "待機キューと待ちスロット", lines: [144]}
+	}
+	"wait-slot-count": {
+		of:         "lock.waitSlot"
+		shape:      "invariant"
+		statement:  "待ちスロットの数は、サーバーのスレッド数の上限と同じ"
+		quantities: [{part: "statement", subject: "待ちスロットの数", value: "サーバーのスレッド数の上限"}]
+		source:     {section: "待機キューと待ちスロット", lines: [145]}
+	}
+	"timeout-rollback": {
+		of:        "lock.waitSlot"
+		shape:     "ordered-trial"
+		on:        "待ちが上限を越える"
+		cases:     [{when: "トランザクション全体を戻す設定にしている", then: "トランザクション全体を戻す"}]
+		otherwise: "ロックを待っていたステートメントだけを戻す"
+		links: [
+			{to: "responsibilities.lock-wait", as: "refines"},
+			{to: "elements.lock.waitSlot", part: "attributes.待ちの上限"},
+			{to: "rules.lock-config", part: "rows.上限を越えたときにトランザクション全体を戻すか"},
+			{to: "flows.wait-and-detect", part: "steps.cut"},
+		]
+		source: [
+			{section: "待機キューと待ちスロット", lines: [147, 148]},
+			{section: "ロック待ちとデッドロックの検出", lines: [350]},
+		]
+	}
+	"lock-config": {
+		of:     "lock"
+		shape:  "lookup"
+		name:   "サーバーの設定ファイルの値で持つロックの値"
+		keys:   ["値"]
+		values: ["既定"]
+		rows: [
+			{key: ["待ちの上限"], value: ["50 秒"]},
+			{key: ["上限を越えたときにトランザクション全体を戻すか"], value: ["ステートメントだけを戻す"]},
+			{key: ["デッドロックの検出を切るか"], value: ["検出する"]},
+			{key: ["デッドロックの内容をエラーログに出すか"], value: ["出さない"]},
+		]
+		quantities: [{part: "rows.待ちの上限", subject: "待ちの上限の既定", value: 50, unit: "秒"}]
+		links: [
+			{to: "elements.lock.waitSlot", part: "attributes.待ちの上限", from: "rows.待ちの上限"},
+			{to: "rules.timeout-rollback", from: "rows.上限を越えたときにトランザクション全体を戻すか"},
+			{to: "rules.detection-off", from: "rows.デッドロックの検出を切るか"},
+		]
+		source: [
+			{section: "待機キューと待ちスロット", lines: [146, 148, 150, 151, 152]},
+			{section: "バックグラウンドスレッド", lines: [166, 168, 170, 171]},
+		]
+		differsFromMySQL: ["name"]
+	}
+	"thread-interval": {
+		of:         "lock.backgroundThread"
+		shape:      "invariant"
+		statement:  "バックグラウンドスレッドは 1 秒ごとに 1 周する"
+		actor:      "バックグラウンドスレッド"
+		quantities: [{part: "statement", subject: "1 周の間隔", value: 1, unit: "秒"}]
+		source:     {section: "バックグラウンドスレッド", lines: [157]}
+	}
+	"wake-thread": {
+		of:        "lock.backgroundThread"
+		shape:     "reaction"
+		on:        "新しい待ちの関係ができる"
+		then:      "待ち始めたスレッドがバックグラウンドスレッドを起こす"
+		actor:     "待ち始めたスレッド"
+		recipient: "バックグラウンドスレッド"
+		links: [
+			{to: "rules.thread-interval", as: "refines"},
+			{to: "flows.wait-and-detect", part: "steps.wake"},
+		]
+		source: {section: "バックグラウンドスレッド", lines: [158]}
+	}
+	"round-order": {
+		of:        "lock.backgroundThread"
+		shape:     "invariant"
+		on:        "バックグラウンドスレッドの 1 周"
+		statement: "待ちスロットを見て、上限を越えた待ちを打ち切り、続けて、待っているトランザクションのスナップショットを取り、デッドロックの検出と重みの計算をする"
+		sequence: [
+			"待ちスロットを見て、上限を越えた待ちを打ち切る",
+			"待っているトランザクションのスナップショットを取る",
+			"デッドロックの検出と重みの計算をする",
+		]
+		actor: "バックグラウンドスレッド"
+		links: [
+			{to: "elements.lock.waitSlot"},
+			{to: "rules.timeout-rollback"},
+			{to: "terms.snapshot"},
+			{to: "flows.find-cycle"},
+			{to: "rules.weight"},
+		]
+		source: {section: "バックグラウンドスレッド", lines: [159, 160]}
+	}
+	"no-edge-outside-snapshot": {
+		of:     "lock.backgroundThread"
+		shape:  "reaction"
+		on:     "待ちのグラフに、待ちの相手への辺を引く"
+		when:   "待ちの相手がスナップショットにいない"
+		then:   "辺を引かない"
+		links:  [{to: "terms.wait-graph", as: "refines"}, {to: "terms.wait-target"}, {to: "terms.snapshot"}]
+		source: {section: "バックグラウンドスレッド", lines: [163, 164]}
+	}
+	"one-outgoing-edge": {
+		of:        "lock.backgroundThread"
+		shape:     "invariant"
+		on:        "待ちのグラフ"
+		statement: "どの節点からも出る辺は 1 本以下になる"
+		bounds:    {max: 1, unit: "本"}
+		links:     [{to: "terms.wait-graph"}, {to: "terms.wait-target"}]
+		source:    {section: "バックグラウンドスレッド", lines: [165]}
+	}
+	"detection-off": {
+		of:    "lock.backgroundThread"
+		shape: "reaction"
+		on:    "デッドロックの検出を切る"
+		then:  "デッドロックは待ちの上限で解ける"
+		links: [
+			{to: "rules.lock-config", part: "rows.デッドロックの検出を切るか"},
+			{to: "rules.timeout-rollback"},
+		]
+		source: {section: "バックグラウンドスレッド", lines: [166, 167]}
+	}
+	"confirm-candidate": {
+		of:        "lock.backgroundThread"
+		shape:     "decision-table"
+		on:        "輪の候補をデッドロックとして扱う前"
+		hitPolicy: "first"
+		conditions: [
+			"候補のトランザクションが、スナップショットを取ったときの待ちスロットにまだいる",
+			"候補のトランザクションが、まだロックを待っている",
+		]
+		rows: [
+			{when: ["yes", "yes"], then: "デッドロックとして扱う"},
+			{when: ["no", "any"], then: "誤検出として何もしない"},
+			{when: ["any", "no"], then: "誤検出として何もしない"},
+		]
+		actor: "バックグラウンドスレッド"
+		links: [
+			{to: "flows.find-cycle", part: "steps.candidate", as: "follows"},
+			{to: "rules.same-slot", from: "conditions.1"},
+			{to: "terms.snapshot", from: "conditions.1"},
+			{to: "rules.victim"},
+		]
+		source: {section: "ロック待ちとデッドロックの検出", lines: [342, 343, 345, 346]}
+	}
+	"same-slot": {
+		of:    "lock.waitSlot"
+		shape: "reaction"
+		on:    "候補のトランザクションが、スナップショットを取ったときの待ちスロットにまだいるかを確かめる"
+		when:  "待ちスロットの予約番号が変わっていない"
+		then:  "同じトランザクションがいるとみなす"
+		links: [
+			{to: "rules.confirm-candidate", part: "conditions.1", as: "refines"},
+			{to: "elements.lock.waitSlot", part: "attributes.予約番号"},
+		]
+		source: {section: "ロック待ちとデッドロックの検出", lines: [343, 344]}
+	}
+	"victim": {
+		of:         "lock.backgroundThread"
+		shape:      "invariant"
+		statement:  "犠牲者は、輪の中で変更した行の数と持っている行ロックの数の和が最も小さいトランザクション"
+		exceptions: [{when: "和が同じ", statement: "最後に待ち始めて輪を閉じたトランザクションを選ぶ"}]
+		links: [
+			{to: "responsibilities.deadlock-detection", as: "refines"},
+			{to: "rules.confirm-candidate", as: "follows"},
+			{to: "flows.wait-and-detect", part: "steps.mark-victim"},
+			{to: "rules.victim-rollback"},
+			{to: "rules.victim-weight"},
+		]
+		source: {section: "ロック待ちとデッドロックの検出", lines: [347, 348]}
+	}
+	"victim-rollback": {
+		of:        "lock.backgroundThread"
+		shape:     "invariant"
+		statement: "犠牲者のトランザクションは、トランザクション全体を戻す"
+		actor:     "犠牲者のトランザクション"
+		links: [
+			{to: "rules.victim"},
+			{to: "responsibilities.deadlock-detection", as: "refines"},
+		]
+		source: {section: "ロック待ちとデッドロックの検出", lines: [349]}
+	}
+}
+
+flows: {
+	"wait-and-detect": {
+		of:   "lock.backgroundThread"
+		name: "ロック待ちとデッドロックの検出"
+		steps: {
+			"enqueue": {
+				kind:      "action"
+				text:      "待っている行ロックを入れる"
+				actor:     "待つトランザクション"
+				recipient: "待機キュー"
+				next:      "enter-slot"
+				links: [
+					{to: "elements.lock.waitQueue"},
+					{to: "rules.enqueue-waiting"},
+				]
+			}
+			"enter-slot": {
+				kind:    "action"
+				text:    "ページのラッチを解放し、待ちスロットに入る"
+				actor:   "待つトランザクション"
+				latches: [{action: "release", on: "ページ"}]
+				next:    "wake"
+				links: [
+					{to: "elements.lock.waitSlot"},
+					{to: "rules.latch-before-wait"},
+				]
+			}
+			"wake": {
+				kind:      "action"
+				text:      "バックグラウンドスレッドを起こす"
+				actor:     "待つトランザクション"
+				recipient: "バックグラウンドスレッド"
+				next:      "snapshot"
+				links:     [{to: "rules.wake-thread"}]
+			}
+			"snapshot": {
+				kind:  "action"
+				text:  "待ちのスナップショットを取り、輪を探す"
+				actor: "バックグラウンドスレッド"
+				next:  "has-cycle"
+				links: [
+					{to: "terms.snapshot"},
+					{to: "flows.find-cycle"},
+				]
+			}
+			"has-cycle": {
+				kind:     "decision"
+				question: "輪があるか"
+				yes:      "mark-victim"
+				no:       "is-over-limit"
+				links:    [{to: "rules.confirm-candidate"}]
+			}
+			"mark-victim": {
+				kind:      "action"
+				text:      "輪の中の最も軽いトランザクションに戻す印を付ける"
+				actor:     "バックグラウンドスレッド"
+				recipient: "待つトランザクション"
+				links: [
+					{to: "rules.victim"},
+					{to: "rules.victim-rollback"},
+				]
+			}
+			"is-over-limit": {
+				kind:     "decision"
+				question: "上限を越えたか"
+				yes:      "cut"
+				links:    [{to: "elements.lock.waitSlot", part: "attributes.待ちの上限"}]
+			}
+			"cut": {
+				kind:      "action"
+				text:      "待ちを打ち切る"
+				actor:     "バックグラウンドスレッド"
+				recipient: "待つトランザクション"
+				links:     [{to: "rules.timeout-rollback"}]
+			}
+		}
+		links: [
+			{to: "responsibilities.lock-wait", as: "refines"},
+			{to: "responsibilities.deadlock-detection", as: "refines"},
+		]
+		source: {section: "ロック待ちとデッドロックの検出", lines: [322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332]}
+	}
+	"find-cycle": {
+		of:   "lock.backgroundThread"
+		name: "待ちのグラフの輪の探索"
+		on:   "バックグラウンドスレッドが、待ちのグラフの輪を探す"
+		steps: {
+			"pick": {
+				kind:       "action"
+				text:       "色を付けていない節点を 1 つ選び、新しい色を決める"
+				next:       "follow"
+				quantities: [{subject: "選ぶ節点", value: 1, unit: "つ"}]
+			}
+			"follow": {
+				kind: "action"
+				text: "その節点から出る辺を辿り、色のない節点に今の色を付けていく"
+				next: "is-current-color"
+			}
+			"is-current-color": {
+				kind:     "decision"
+				question: "今の色の節点に戻ったか"
+				yes:      "candidate"
+				no:       "is-end"
+			}
+			"candidate": {
+				kind:  "action"
+				text:  "そこから辺を一周した節点の並びを輪の候補とする"
+				next:  "is-left"
+				links: [{to: "rules.confirm-candidate"}]
+			}
+			"is-end": {
+				kind:     "decision"
+				question: "前の色の節点に達したか、出る辺のない節点に達したか"
+				yes:      "end-walk"
+				no:       "follow"
+			}
+			"end-walk": {
+				kind: "action"
+				text: "その辿りを終える"
+				next: "is-left"
+			}
+			"is-left": {
+				kind:     "decision"
+				question: "色を付けていない節点が残っているか"
+				yes:      "pick"
+			}
+		}
+		actor: "バックグラウンドスレッド"
+		examples: [{
+			title: "輪のある待ちのグラフ"
+			given: "A は B を、B は C を、C は A を、D は A を待つ。和は A = 10、B = 3、C = 3 で、最後に待ち始めたのは C"
+			steps: [
+				"A から辿ると A → B → C → A と今の色の A に戻り、A、B、C を輪の候補とする",
+				"D から辿ると前の色の A に達し、D の辿りを終える",
+				"候補を確かめた後、和の最も小さい B と C のうち、最後に待ち始めた C を犠牲者にする",
+				"C の重みを 0 とし、残りを C の次の A から始まる道 A → B として足し上げ直す",
+				{subject: "重み(A)", expression: "1 + 重み(D)", equals: 2},
+				{subject: "重み(B)", expression: "1 + 重み(A)", equals: 3},
+			]
+			result: "犠牲者は C で、重み(A) = 2、重み(B) = 3"
+		}]
+		links: [
+			{to: "responsibilities.deadlock-detection", as: "refines"},
+			{to: "terms.wait-graph"},
+			{to: "flows.wait-and-detect", part: "steps.snapshot", as: "refines"},
+			{to: "rules.victim"},
+			{to: "rules.victim-weight"},
+		]
+		source: {section: "ロック待ちとデッドロックの検出", lines: [336, 337, 338, 339, 340, 341, 351, 352, 353, 354, 355, 356, 357, 358, 359]}
+	}
+}

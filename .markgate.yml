@@ -14,6 +14,12 @@ gates:
     include:
       - "spec/docs/011_storage/004_btree/btree.md"
 
+  mysql-review-011-storage-007-lock:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/docs/011_storage/007_lock/lock.md"
+
   property-review-011-storage-003-buffer:
     hash: files
     state_dir: spec/model/reviewed
@@ -29,6 +35,12 @@ gates:
       - "spec/visualize/src/pages/operate/simulate/run.test.ts"
       - "spec/visualize/src/pages/operate/node/node-run.test.ts"
       - "spec/visualize/src/pages/operate/testing/**"
+
+  property-review-011-storage-007-lock:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/007_lock/**"
 
   coverage-review-011-storage-003-buffer:
     hash: files
