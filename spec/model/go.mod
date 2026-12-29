@@ -3,6 +3,11 @@ module github.com/ren-yamanashi/minesql/spec/model
 go 1.27.4
 
 require (
+	github.com/ikawaha/kagome-dict/uni v1.2.7
+	github.com/ikawaha/kagome/v2 v2.11.1
+)
+
+require (
 	cuelabs.dev/go/oci/ociregistry v0.0.0-20261026160121-545c0455168d // indirect
 	cuelang.org/go v0.18.1 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.10.0 // indirect
@@ -12,6 +17,7 @@ require (
 	github.com/go-to-k/markgate v0.4.5 // indirect
 	github.com/goccy/go-yaml v1.19.3-0.20260407131736-edee2f91616c // indirect
 	github.com/google/uuid v1.6.0 // indirect
+	github.com/ikawaha/kagome-dict v1.1.8 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/mitchellh/go-wordwrap v1.0.1 // indirect
 	github.com/opencontainers/go-digest v1.0.1-0.20261015205711-63db54280247 // indirect

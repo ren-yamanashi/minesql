@@ -8,6 +8,7 @@ export default defineConfig({
           "go tool cue fmt --check --files .",
           "go tool cue vet -c ./models/...",
           "go run ./cmd/spec-model check",
+          "go run ./cmd/page-texts check",
         ],
         cache: false,
       },
