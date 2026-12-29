@@ -72,15 +72,21 @@ describe("graphAt", () => {
   });
 
   it("leads from the box of another module to the diagram of that module, if it has a model", () => {
+    // GIVEN: a module whose diagram has the box of the transaction, which has no model
+    const undo = "011_storage/006_undo";
+
     // WHEN
-    const { boxes } = graphAt(boxIdOf(BUFFER));
+    const [{ boxes }, { boxes: others }] = [BUFFER, undo].map((module) => graphAt(boxIdOf(module)));
 
     // THEN
     const leadOf = (element: string) => boxes.find(({ id }) => id === inModule(BUFFER, element))?.leads;
     expect(leadOf("btree")).toBe(boxIdOf(BTREE));
-    expect(leadOf("tablespace")).toBeUndefined();
+    expect(leadOf("tablespace")).toBe(boxIdOf("011_storage/002_page"));
     expect(leadOf("miniTransaction")).toBeUndefined();
     expect(leadOf("buffer")).toBeUndefined();
+    const withoutModel = others.find(({ id }) => id === inModule(undo, "transaction"));
+    expect(withoutModel?.look).toBe("outside");
+    expect(withoutModel?.leads).toBeUndefined();
   });
 });
 
