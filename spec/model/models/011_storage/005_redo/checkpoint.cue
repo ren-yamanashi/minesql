@@ -26,8 +26,10 @@ rules: {
 			{part: "notes.3", subject: "書くチェックポイントの LSN", op: "<=", value: "動的メタデータをディクショナリの控えに書き終えた位置"},
 			{part: "exceptions.2", subject: "候補", value: "候補 − 512 + 12"},
 		]
+		refs: [{kind: "module", target: "011_storage/003_buffer"}]
 		links: [
 			{to: "elements.redo.threads.checkpointer"},
+			{to: "elements.pageCleaner", from: "notes.4"},
 			{to: "elements.flushList"},
 			{to: "terms.order-window"},
 			{to: "rules.flush-order-window", part: "notes.1"},
