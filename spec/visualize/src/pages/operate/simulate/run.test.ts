@@ -347,16 +347,31 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
     );
   },
 
-  "verifies the leaf on the left once a backward scan holds the latches of two leaves, and finds it the left sibling":
+  "goes on after the latches of two leaves only with an unchanged page whose left sibling is the leaf it read, and otherwise releases both and searches again":
     ({ frames }) => {
-      const verifies = ({ rules = [] }: Frame) => rules.some(({ rule }) => rule === "scan-backward-recheck-left");
+      const isAt = ({ path }: Frame, name: string) =>
+        path.some(({ flow, step }) => flow === "scan-backward" && step === name);
+      const verifies = ({ rules = [], path }: Frame) =>
+        path.length === 0 && rules.some(({ rule }) => rule === "scan-backward-recheck-left");
+      let read: string | undefined;
       frames.forEach((frame, at) => {
-        const held = levelOf(frame.tree, 0).filter(({ id }) => frame.latches.some(({ on }) => on === id));
-        const isLatched = frame.path.some(({ flow, step }) => flow === "scan-backward" && step === "latch-current");
-        if (isLatched && held.length === 2) expectEqual(verifies(frames[at + 1]), true);
-        if (!verifies(frame)) return;
-        expectEqual(held.length, 2);
-        expectEqual(held[0].next, held[1].id);
+        const { saved, tree } = frame;
+        const leaves = levelOf(tree, 0);
+        const leftOf = (id: string) => leaves.find(({ next }) => next === id)?.id;
+        if (saved === undefined) return;
+        if (isAt(frame, "read-left")) read = leftOf(saved.node);
+        if (!isAt(frame, "latch-current")) return;
+        const latched = [saved.node, ...(read === undefined ? [] : [read])];
+        const there = latched.filter((id) => leaves.some((leaf) => leaf.id === id));
+        expectEqual(new Set(frame.latches.map(({ on }) => on)), new Set(there));
+        const isSame = leaves.find(({ id }) => id === saved.node)?.modified === saved.modified;
+        const isSibling = isSame && leftOf(saved.node) === read;
+        const hasJudged = verifies(frames[at + 1]);
+        expectEqual(hasJudged, isSame && !(isSibling && read === undefined));
+        const next = frames[hasJudged ? at + 2 : at + 1];
+        expectEqual(passes(next, "return-cursor"), isSibling);
+        expectEqual(passes(next, "search-again"), !isSibling);
+        if (!isSibling) expectEqual(next.latches, []);
       });
     },
 
@@ -385,7 +400,7 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
       const { saved } = frame;
       if (!isAt(frame, "commit") || saved === undefined) return;
       const later = frames.slice(at + 1);
-      const end = later.findIndex((one) => isAt(one, "search-again") || isAt(one, "latch-current"));
+      const end = later.findIndex((one) => isAt(one, "search-again") || isAt(one, "read-left"));
       const { tree } = later[end];
       const now = tree.nodes.find(({ id, level }) => id === saved.node && level === 0)?.modified;
       expectEqual(isAt(later[end], "search-again"), now !== saved.modified);
@@ -1045,6 +1060,20 @@ describe("run", () => {
     expect(frames.at(-1)?.output).toEqual([3, 2]);
   });
 
+  it("reads the records of a leaf that comes between the two leaves before a backward scan latches them", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, inserts(...tens(11), 55));
+    const interrupt: Operation = { kind: "insert", key: 65 };
+
+    // WHEN
+    const frames = run(tree, { kind: "scan", key: 90, isBackward: true, interrupt, isLate: true });
+
+    // THEN
+    expect(leavesOf(tree)).toContainEqual([50, 55, 60, 70]);
+    expect(leavesOf(treeAfter(tree, [interrupt])).length).toBe(leavesOf(tree).length + 1);
+    expect(frames.at(-1)?.output).toEqual([90, 80, 70, 65, 60, 55, 50, 40, 30, 20, 10]);
+  });
+
   it("leaves the tree as it was when the new key of an update is taken", () => {
     // GIVEN
     const tree = treeAfter(emptyTree, FULL_LEAF);
@@ -1071,6 +1100,7 @@ describe("run", () => {
           holdsAll(stepOf(tree, { kind: "scan", key }));
           holdsAll(stepOf(tree, { kind: "scan", key, isBackward: true }));
           holdsAll(stepOf(tree, { kind: "scan", key, isBackward: true, interrupt: operation }));
+          holdsAll(stepOf(tree, { kind: "scan", key, isBackward: true, interrupt: operation, isLate: true }));
           // The keys of a tree are spread evenly, so a range from a key on gets each number of pages
           holdsAll(stepOf(tree, { kind: "estimate", key, to: MAX_KEY }));
           if ("key" in operation && operation.key >= key)
@@ -1101,6 +1131,7 @@ describe("run", () => {
           { kind: "scan", key },
           { kind: "scan", key, isBackward: true },
           { kind: "scan", key, isBackward: true, interrupt: { kind: "purge" } },
+          { kind: "scan", key, isBackward: true, interrupt: { kind: "purge" }, isLate: true },
           { kind: "estimate", key: 1, to: key },
           { kind: "estimate", key, to: count },
         ]),
@@ -1165,6 +1196,7 @@ describe("run", () => {
           { kind: "search", key },
           { kind: "scan", key },
           { kind: "scan", key: MAX_KEY, isBackward: true, interrupt: operation },
+          { kind: "scan", key: MAX_KEY, isBackward: true, interrupt: operation, isLate: true },
           { kind: "estimate", key: 1, to: key },
         ];
         const step = stepOf(tree, operation);
@@ -1177,13 +1209,10 @@ describe("run", () => {
 
     // THEN
     // A restore cannot take the latch of the saved block at once only while another operation holds it, and in the
-    // simulation the other operation has ended before a scan restores its position. For the same reason the modify count
-    // is still the saved one when a restore compares it, after the scan has compared it to read the page on the left. An
-    // update keeps the latch of the tree to the end only while an INPLACE rebuild of the table is going on, which the
-    // simulation does not have
+    // simulation the other operation has ended before a scan restores its position. An update keeps the latch of the tree
+    // to the end only while an INPLACE rebuild of the table is going on, which the simulation does not have
     expect(expected.filter((step) => !passed.has(step))).toEqual([
       "restore-position.latch-saved-block:no",
-      "restore-position.compare-modify-count:no",
       "update.release-condition:no",
     ]);
   }, 60_000);
@@ -1200,7 +1229,8 @@ describe("run", () => {
       return operations.flatMap((operation) => {
         const { frames, after } = stepOf(tree, operation);
         const scan: Operation = { kind: "scan", key: MAX_KEY, isBackward: true, interrupt: operation };
-        const scanned = isScanned ? missingEdges(run(tree, scan)) : [];
+        const scans = isScanned ? [scan, { ...scan, isLate: true }] : [];
+        const scanned = scans.flatMap((one) => missingEdges(run(tree, one)));
         tree = after;
         return [...missingEdges(frames), ...scanned];
       });

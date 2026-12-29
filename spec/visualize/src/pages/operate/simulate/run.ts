@@ -13,8 +13,9 @@ import { updateKey, updateValue } from "./update";
 
 export type Operation =
   | { kind: "search" | "delete"; key: number }
-  /** `interrupt` is what another operation does the first time a backward scan holds no latch. */
-  | { kind: "scan"; key: number; isBackward?: boolean; interrupt?: Operation }
+  /** `interrupt` is what another operation does the first time a backward scan holds no latch. With `isLate`, it does so
+   * only after the scan has read the page number of the leaf on the left. */
+  | { kind: "scan"; key: number; isBackward?: boolean; interrupt?: Operation; isLate?: boolean }
   /** An insert without a size is of one cell, and an update without one keeps the size of the record. */
   | { kind: "insert" | "update"; key: number; size?: number }
   /** `to` is the new key of a rekey, and the upper end of the range of an estimate. */
@@ -55,8 +56,12 @@ function perform(trace: Trace, operation: Operation): string {
     case "delete":
       return markDeleted(trace, key) ? `${key} を削除した` : `${key} のレコードは無いので、何も削除していない`;
     case "scan": {
-      const { isBackward = false, interrupt } = operation;
-      const other = interrupt && { by: interrupt, apply: (tree: Tree) => treeAfter(tree, [interrupt]) };
+      const { isBackward = false, interrupt, isLate = false } = operation;
+      const other = interrupt && {
+        by: interrupt,
+        at: isLate ? ("read-left" as const) : ("commit" as const),
+        apply: (tree: Tree) => treeAfter(tree, [interrupt]),
+      };
       const keys = isBackward ? scanBackward(trace, key, other) : scan(trace, key);
       return keys.length === 0
         ? `${key} ${isBackward ? "以下" : "以上"}のレコードは無い`

@@ -79,6 +79,11 @@ export const examples: readonly Example[] = [
     operation: { kind: "scan", key: 5, isBackward: true, interrupt: { kind: "purge" } },
   },
   {
+    title: "小さい方への走査で、左のリーフノードのラッチを取る前に、そのノードが分割される",
+    tree: startTree,
+    operation: { kind: "scan", key: 90, isBackward: true, interrupt: { kind: "insert", key: 65 }, isLate: true },
+  },
+  {
     title: "15 から 155 の行数を、途中から見積もる",
     tree: treeAfter(emptyTree, inserts(...tens(16))),
     operation: { kind: "estimate", key: 15, to: 155 },
