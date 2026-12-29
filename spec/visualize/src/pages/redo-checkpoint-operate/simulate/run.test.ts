@@ -63,6 +63,32 @@ describe("run", () => {
     expect(last(frames).checkpoint).toEqual({ lsn: FIRST + 40 * MIB, at: 5, block: 3 });
   });
 
+  it("keeps the candidate calculated while the flush list was empty, when a change after it makes the list longer", () => {
+    // GIVEN a round of the page cleaner that finds the flush list empty, and a change after it
+    const emptied = after(startSpace(), ["change", ...times(3, "cleaner")]);
+    const space = after(emptied, ["change", ...times(6, "checkpointer")]);
+
+    // WHEN
+    const frames = run(space, "checkpointer");
+
+    // THEN the tail is the LSN of the first change after it, and 2 MiB before the tail is smaller
+    expect(dirtyPages(emptied)).toBe(0);
+    expect(space.tail).toBe(FIRST + 8 * MIB);
+    expect(last(frames).candidate).toBe(FIRST + 8 * MIB);
+  });
+
+  it("counts the work of the server from the last round that waited a second, not from a round that was woken", () => {
+    // GIVEN a round that a waiting thread woke, after which nothing changes
+    const woken = after(startSpace(), [...times(11, "change"), "checkpointer"]);
+
+    // WHEN
+    const [first, second] = [run(woken, "checkpointer"), run(after(woken, ["checkpointer"]), "checkpointer")];
+
+    // THEN the round after it still finds the changes before it, and the next one finds none
+    expect(stepsOf(first)).toEqual(["start"]);
+    expect(stepsOf(second)).toContain("compute-candidate");
+  });
+
   it("makes the 11th change wait when no page is written, and wakes the checkpointer", () => {
     // GIVEN
     const space = after(startSpace(), times(10, "change"));
@@ -285,12 +311,17 @@ describe("run, from any state", () => {
     });
   });
 
-  it("never moves the checkpoint back, nor past 2 MiB before the tail of the flush list", async () => {
-    await checkEach((before, _, frames) => {
-      const { checkpoint, tail } = last(frames);
+  it("never moves the candidate or the checkpoint back, nor past the tail of the flush list", async () => {
+    await checkEach((before, one, frames) => {
+      const { checkpoint, candidate, tail } = last(frames);
+      expect(candidate).toBeGreaterThanOrEqual(before.candidate);
       expect(checkpoint.lsn).toBeGreaterThanOrEqual(before.checkpoint.lsn);
-      if (checkpoint.lsn === before.checkpoint.lsn || dirtyPages(before) === 0) return;
-      expect(checkpoint.lsn).toBe(tail - 2 * MIB);
+      expect(checkpoint.lsn).toBeLessThanOrEqual(candidate);
+      expect(candidate).toBeLessThanOrEqual(tail);
+      const isCalculated = one === "cleaner" || stepsOf(frames).includes("compute-candidate");
+      const byTail = dirtyPages(before) === 0 ? before.lsn : before.tail - 2 * MIB;
+      expect(candidate).toBe(isCalculated ? Math.max(byTail, before.candidate) : before.candidate);
+      if (checkpoint.lsn > before.checkpoint.lsn) expect(checkpoint.lsn).toBe(candidate);
     });
   });
 
@@ -326,7 +357,7 @@ describe("run, from any state", () => {
       const { isWoken, seen } = before.checkpointer;
       const now = before.clock + (isWoken ? 0 : 1);
       expect(last(frames).clock).toBe(now);
-      expect(last(frames).checkpointer.isWoken).toBe(false);
+      expect(last(frames).checkpointer).toEqual({ seen: isWoken ? seen : before.lsn, isWoken: false });
       const isChecked = isWoken || seen === before.lsn || now - before.checkpoint.at >= 7;
       expect(stepsOf(frames).includes("compute-candidate")).toBe(isChecked);
     });

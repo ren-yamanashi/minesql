@@ -31,10 +31,12 @@ export type Space = {
   /** The LSN of the first change of the block at the tail of the flush list, or the current LSN when the list is empty. */
   tail: number;
   checkpoint: Checkpoint;
+  /** The largest candidate for the checkpoint that a thread has calculated, which the next one is never under. */
+  candidate: number;
   /** The numbers of the oldest file and of the one being written, and how many spare files follow it. */
   files: { oldest: number; current: number; spares: number };
   cleaner: Cleaner;
-  /** The LSN at the last round of the checkpointer, and whether a thread that waits for the free space woke it. */
+  /** The LSN at the last round of the checkpointer that waited a second, and whether a waiting thread woke it. */
   checkpointer: { seen: number; isWoken: boolean };
 };
 
@@ -43,6 +45,7 @@ export const startSpace = (): Space => ({
   lsn: FIRST_LSN,
   tail: FIRST_LSN,
   checkpoint: { lsn: FIRST_LSN, at: 0, block: 1 },
+  candidate: FIRST_LSN,
   files: { oldest: 0, current: 0, spares: FILES - 1 },
   cleaner: {
     lsn: FIRST_LSN,
@@ -66,9 +69,12 @@ export const freeLimit = ({ checkpoint }: Space): number => checkpoint.lsn + FRE
 export const isWaiting = (space: Space): boolean => space.lsn > freeLimit(space);
 
 export function candidateOf(space: Space): number {
-  const { lsn, tail, checkpoint } = space;
-  return dirtyPages(space) === 0 ? lsn : Math.max(tail - WINDOW, checkpoint.lsn);
+  const { lsn, tail, candidate } = space;
+  return Math.max(dirtyPages(space) === 0 ? lsn : tail - WINDOW, candidate);
 }
+
+/** The space after a thread calculated the candidate. */
+export const withCandidate = (space: Space): Space => ({ ...space, candidate: candidateOf(space) });
 
 /** The distance that the bound of the synchronous flush limits. */
 export const gapOf = (space: Space): number => space.lsn + MARGIN - candidateOf(space);
