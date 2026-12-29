@@ -29,3 +29,17 @@ gates:
       - "spec/visualize/src/pages/operate/simulate/run.test.ts"
       - "spec/visualize/src/pages/operate/node/node-run.test.ts"
       - "spec/visualize/src/pages/operate/testing/**"
+
+  coverage-review-011-storage-003-buffer:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/003_buffer/**"
+      - "spec/visualize/coverage/011_storage/003_buffer.json"
+
+  coverage-review-011-storage-004-btree:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/004_btree/**"
+      - "spec/visualize/coverage/011_storage/004_btree.json"

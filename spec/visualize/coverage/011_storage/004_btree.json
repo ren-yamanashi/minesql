@@ -1,0 +1,812 @@
+{
+  "elements.btree": {
+    "pages": ["overview"]
+  },
+  "elements.btree.index": {
+    "pages": ["overview"]
+  },
+  "elements.btree.node": {
+    "pages": ["overview", "operate"]
+  },
+  "elements.btree.node.fileHeader": {
+    "pages": ["overview"]
+  },
+  "elements.btree.node.pageHeader": {
+    "pages": ["overview", "operate"]
+  },
+  "elements.btree.node.pageDirectory": {
+    "pages": ["overview", "operate"]
+  },
+  "elements.btree.node.pageDirectory.slot": {
+    "pages": ["overview", "operate"]
+  },
+  "elements.btree.node.freeList": {
+    "pages": ["overview", "operate"]
+  },
+  "elements.btree.node.recordArea": {
+    "pages": ["overview", "operate"]
+  },
+  "elements.btree.node.freeSpace": {
+    "pages": ["overview"]
+  },
+  "elements.btree.node.trailer": {
+    "pages": ["overview"]
+  },
+  "elements.btree.node.record": {
+    "pages": ["overview", "operate"]
+  },
+  "elements.btree.cursor": {
+    "pages": ["operate"]
+  },
+  "elements.btree.persistentCursor": {
+    "pages": ["operate"]
+  },
+  "elements.btree.persistentCursor.savedPosition": {
+    "pages": ["operate"]
+  },
+  "elements.miniTransaction": {
+    "pages": ["operate"]
+  },
+  "elements.dictionary": {
+    "pages": ["overview"]
+  },
+  "elements.openTable": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "elements.purge": {
+    "pages": ["operate", "questions"]
+  },
+  "elements.ddl": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "elements.statistics": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "elements.optimizer": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "elements.tablespace": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "elements.buffer": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "elements.lock": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "elements.undo": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "relations.index-root": {
+    "pages": ["overview"]
+  },
+  "relations.node-siblings": {
+    "pages": ["overview"]
+  },
+  "relations.node-records": {
+    "pages": ["overview"]
+  },
+  "relations.record-child": {
+    "pages": ["overview"]
+  },
+  "relations.record-next": {
+    "pages": ["overview"]
+  },
+  "relations.slot-owned-records": {
+    "pages": ["overview"]
+  },
+  "relations.slot-owner": {
+    "pages": ["overview"]
+  },
+  "relations.page-header-slots": {
+    "pages": ["overview"]
+  },
+  "relations.page-header-record-count": {
+    "pages": ["overview"]
+  },
+  "relations.page-header-last-insert": {
+    "pages": ["overview"]
+  },
+  "relations.page-header-free-list-head": {
+    "pages": ["overview"]
+  },
+  "relations.page-header-free-list-size": {
+    "pages": ["overview"]
+  },
+  "relations.free-list-records": {
+    "pages": ["overview"]
+  },
+  "relations.record-area-records": {
+    "pages": ["overview"]
+  },
+  "relations.cursor-record": {
+    "pages": ["operate"]
+  },
+  "relations.persistent-cursor": {
+    "pages": ["operate"]
+  },
+  "relations.btree-tablespace": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "relations.btree-buffer": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "relations.saved-position-buffer": {
+    "pages": ["operate"]
+  },
+  "relations.persistent-cursor-mini-transaction": {
+    "pages": ["operate"]
+  },
+  "relations.btree-mini-transaction": {
+    "pages": ["operate"]
+  },
+  "relations.open-table-cursor": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "relations.open-table-persistent": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "relations.purge-cursor": {
+    "pages": ["operate", "questions"]
+  },
+  "relations.ddl-index": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "relations.statistics-node": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "relations.dictionary-index": {
+    "pages": ["overview"]
+  },
+  "relations.optimizer-index": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "responsibilities.create-free": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "responsibilities.search": {
+    "pages": ["operate"]
+  },
+  "responsibilities.scan": {
+    "pages": ["operate"]
+  },
+  "responsibilities.insert": {
+    "pages": ["operate"]
+  },
+  "responsibilities.update": {
+    "pages": ["operate"]
+  },
+  "responsibilities.delete": {
+    "pages": ["operate"]
+  },
+  "responsibilities.row-version": {
+    "pages": ["questions"]
+  },
+  "responsibilities.latch": {
+    "pages": ["operate", "questions"]
+  },
+  "responsibilities.statistics": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "responsibilities.estimate-rows": {
+    "pages": ["operate", "questions"]
+  },
+  "responsibilities.no-row-lock": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "responsibilities.no-mvcc": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "responsibilities.no-off-page": {
+    "pages": ["questions"]
+  },
+  "responsibilities.no-adaptive-hash": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "responsibilities.no-hidden-clustered-index": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "responsibilities.no-fulltext-spatial": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "terms.owner": {
+    "pages": ["overview", "operate"]
+  },
+  "terms.reorganize": {
+    "pages": ["operate"]
+  },
+  "terms.record-origin": {
+    "pages": ["overview"]
+  },
+  "terms.min-record": {
+    "pages": ["overview", "operate"]
+  },
+  "terms.optimistic": {
+    "pages": ["operate", "questions"]
+  },
+  "terms.pessimistic": {
+    "pages": ["operate", "questions"]
+  },
+  "terms.page-modify-count": {
+    "pages": ["operate", "questions"]
+  },
+  "terms.early-split": {
+    "pages": ["operate"]
+  },
+  "terms.right-direction": {
+    "pages": ["operate"]
+  },
+  "terms.left-direction": {
+    "pages": ["operate"]
+  },
+  "terms.optimistic-update": {
+    "pages": ["operate"]
+  },
+  "terms.pessimistic-update": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "terms.underflow": {
+    "pages": ["operate"]
+  },
+  "terms.position-in-page": {
+    "pages": ["operate"]
+  },
+  "flows.delete": {
+    "pages": ["operate"]
+  },
+  "flows.estimate-rows": {
+    "pages": ["operate"]
+  },
+  "flows.insert": {
+    "pages": ["operate"]
+  },
+  "flows.node-insert": {
+    "pages": ["operate"]
+  },
+  "flows.node-delete": {
+    "pages": ["operate"]
+  },
+  "flows.restore-position": {
+    "pages": ["operate"]
+  },
+  "flows.search": {
+    "pages": ["operate"]
+  },
+  "flows.move-to-next-leaf": {
+    "pages": ["operate"]
+  },
+  "flows.scan-backward": {
+    "pages": ["operate"]
+  },
+  "flows.update": {
+    "pages": ["operate"]
+  },
+  "rationales.clustered-is-table": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rationales.secondary-lookup": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rationales.two-modes": {
+    "pages": ["operate"]
+  },
+  "rationales.directory-binary-search": {
+    "pages": ["overview"]
+  },
+  "rationales.slot-owned-range": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rationales.sequential-insert-fill": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rationales.delete-mark-and-purge": {
+    "pages": ["questions"]
+  },
+  "rationales.root-fixed": {
+    "pages": ["overview"]
+  },
+  "rationales.record-within-half": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rationales.primary-key-required": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rationales.no-off-page": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rules.clustered-is-table": {
+    "pages": ["overview"]
+  },
+  "rules.delete-mark-clustered": {
+    "pages": ["questions"]
+  },
+  "rules.in-node-search": {
+    "pages": ["questions"]
+  },
+  "rules.insert-equal-key": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.insert-equal-key-delete-marked": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.insert-equal-key-secondary": {
+    "pages": ["questions"]
+  },
+  "rules.duplicate-key": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.insert-to-right-sibling": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.insert-to-right-sibling-done": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.key-compare": {
+    "pages": ["questions"]
+  },
+  "rules.column-compare": {
+    "pages": ["questions"]
+  },
+  "rules.latch-order": {
+    "pages": ["questions"]
+  },
+  "rules.latch-order-same-level": {
+    "pages": ["questions"]
+  },
+  "rules.length-size": {
+    "pages": ["questions"]
+  },
+  "rules.purge-unchanged-only": {
+    "pages": ["questions"]
+  },
+  "rules.range-end-mode": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.range-no-end": {
+    "pages": ["questions"]
+  },
+  "rules.count-between": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.add-lower-end": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.add-upper-end": {
+    "pages": ["questions"]
+  },
+  "rules.add-same-record": {
+    "pages": ["questions"]
+  },
+  "rules.estimate-upper-limit": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.estimate-formula": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.estimate-retry": {
+    "pages": ["questions"]
+  },
+  "rules.estimate-retry-limit": {
+    "pages": ["questions"]
+  },
+  "rules.row-version-max": {
+    "pages": ["questions"]
+  },
+  "rules.row-version-over": {
+    "pages": ["questions"]
+  },
+  "rules.origin-is-pointed": {
+    "pages": ["questions"]
+  },
+  "rules.next-offset": {
+    "pages": ["questions"]
+  },
+  "rules.next-offset-write": {
+    "pages": ["questions"]
+  },
+  "rules.next-offset-read": {
+    "pages": ["questions"]
+  },
+  "rules.length-entry": {
+    "pages": ["questions"]
+  },
+  "rules.column-value": {
+    "pages": ["questions"]
+  },
+  "rules.row-version-write": {
+    "pages": ["questions"]
+  },
+  "rules.row-version-none": {
+    "pages": ["overview"]
+  },
+  "rules.row-version-read": {
+    "pages": ["questions"]
+  },
+  "rules.physical-order": {
+    "pages": ["questions"]
+  },
+  "rules.definition-position": {
+    "pages": ["questions"]
+  },
+  "rules.added-column-position": {
+    "pages": ["questions"]
+  },
+  "rules.read-old-version": {
+    "pages": ["questions"]
+  },
+  "rules.read-dropped-column": {
+    "pages": ["questions"]
+  },
+  "rules.save-before-release": {
+    "pages": ["questions"]
+  },
+  "rules.restore-next-mtr": {
+    "pages": ["questions"]
+  },
+  "rules.cursor-holds": {
+    "pages": ["questions"]
+  },
+  "rules.scan-backward-latch-left-first": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.scan-forward": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.latch-by-operation": {
+    "pages": ["questions"]
+  },
+  "rules.search-mode": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.insert-position": {
+    "pages": ["questions"]
+  },
+  "rules.insert-link": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.branch-search-mode": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.save-position": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.save-key-and-page": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.page-modify-count": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.scan-backward-reads-moved": {
+    "pages": ["questions"]
+  },
+  "rules.restore-search-mode": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.restore-result": {
+    "pages": ["questions"]
+  },
+  "rules.save-empty-tree": {
+    "pages": ["questions"]
+  },
+  "rules.restore-empty-tree": {
+    "pages": ["questions"]
+  },
+  "rules.save-per-row": {
+    "pages": ["questions"]
+  },
+  "rules.restore-before-next-row": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rules.save-on-lock-wait": {
+    "pages": ["questions"]
+  },
+  "rules.secondary-has-primary-key": {
+    "pages": ["questions"]
+  },
+  "rules.root-page-fixed": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.raise-height": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.slot-owned-count": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.slot-split": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.slot-balance": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.slot-owner": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.owned-count": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.owned-count-on-insert": {
+    "pages": ["questions"]
+  },
+  "rules.last-insert": {
+    "pages": ["operate"]
+  },
+  "rules.insert-direction": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.last-insert-set": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.last-insert-copied": {
+    "pages": ["operate"]
+  },
+  "rules.last-insert-reset": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.insert-hint": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.free-list-push": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.insert-space": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.insert-space-from-free-list": {
+    "pages": ["questions"]
+  },
+  "rules.heap-number-from-free-list": {
+    "pages": ["questions"]
+  },
+  "rules.insert-space-from-heap": {
+    "pages": ["questions"]
+  },
+  "rules.heap-number-from-heap": {
+    "pages": ["questions"]
+  },
+  "rules.record-count-on-insert": {
+    "pages": ["operate"]
+  },
+  "rules.max-trx-id-on-insert": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rules.max-trx-id-timing": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rules.recreate-keeps": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.max-trx-id-on-recreate": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rules.reorganize": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.record-max": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rules.record-max-fixed": {
+    "pages": ["questions"]
+  },
+  "rules.merge-threshold-fixed": {
+    "pages": ["questions"]
+  },
+  "rules.record-too-long": {
+    "pages": ["questions"]
+  },
+  "rules.heap-number": {
+    "pages": ["questions"]
+  },
+  "rules.max-trx-id": {
+    "pages": ["overview"]
+  },
+  "rules.root-segment-headers": {
+    "pages": ["overview"]
+  },
+  "rules.infimum-supremum-header": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rules.slot-offset": {
+    "pages": ["questions"]
+  },
+  "rules.slot-ends": {
+    "pages": ["questions"]
+  },
+  "rules.empty-free-space": {
+    "pages": ["questions"]
+  },
+  "rules.fits-as-is": {
+    "pages": ["questions"]
+  },
+  "rules.fits-after-reorganize": {
+    "pages": ["questions"]
+  },
+  "rules.data-size": {
+    "pages": ["questions"]
+  },
+  "rules.directory-reserve": {
+    "pages": ["questions"]
+  },
+  "rules.insert-switch-to-pessimistic": {
+    "pages": ["questions"]
+  },
+  "rules.insert-early-split-also": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rules.split-direction": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.split-middle": {
+    "pages": ["questions"]
+  },
+  "rules.split-raised": {
+    "pages": ["operate"]
+  },
+  "rules.split-right-position": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.split-left-position": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.split-single-record": {
+    "pages": ["questions"]
+  },
+  "rules.split-retry": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.new-node-page": {
+    "pages": ["questions"]
+  },
+  "rules.insert-after-split": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.early-split": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.early-split-before-raise": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rules.split-propagate": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.split-reach-root": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.split-always-fits": {
+    "pages": ["questions"]
+  },
+  "rules.sx-compatibility": {
+    "pages": ["questions"]
+  },
+  "rules.pessimistic-branch-latch": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.no-tree-x-latch": {
+    "pages": ["questions"]
+  },
+  "rules.unique-key-columns": {
+    "pages": ["questions"]
+  },
+  "rules.segment-per-level": {
+    "pages": ["overview"]
+  },
+  "rules.clustered-key-is-primary-key": {
+    "pages": ["questions"]
+  },
+  "rules.search-from-root": {
+    "pages": ["questions"]
+  },
+  "rules.update-primary-key": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.update-secondary-key": {
+    "pages": ["questions"]
+  },
+  "rules.optimistic-delete": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.merge-needs-fit": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.merge-relink": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.underflow": {
+    "pages": ["questions"]
+  },
+  "rules.merge-threshold": {
+    "pages": ["questions"]
+  },
+  "rules.try-merge": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.can-merge": {
+    "pages": ["questions"]
+  },
+  "rules.merge-reorganize-sibling": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.merge-left": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.merge-right": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.no-redistribute": {
+    "pages": ["questions"]
+  },
+  "rules.update-switch-to-pessimistic": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.optimistic-update": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.optimistic-update-reorganize": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.update-keeps-structure": {
+    "pages": ["questions"]
+  },
+  "rules.varbinary-compare": {
+    "pages": ["questions"]
+  },
+  "rules.min-record-is-smallest": {
+    "pages": ["questions"]
+  },
+  "rules.binary-search-carry": {
+    "pages": ["questions"]
+  },
+  "rules.collation-only": {
+    "pages": ["questions"]
+  },
+  "rules.collation-compare": {
+    "pages": ["questions"]
+  },
+  "rules.collation-first-difference": {
+    "pages": ["questions"]
+  },
+  "rules.collation-ignore-case-accent": {
+    "pages": ["questions"]
+  },
+  "rules.collation-no-pad": {
+    "pages": ["questions"]
+  },
+  "rules.version-info": {
+    "pages": ["questions"]
+  },
+  "rules.added-version": {
+    "pages": ["questions"]
+  },
+  "rules.no-row-id": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "rules.no-null-bitmap": {
+    "pages": ["questions"]
+  },
+  "rules.no-off-page": {
+    "pages": ["questions"]
+  },
+  "rules.no-instant-add-flag": {
+    "reason": "No page that chooses its items shows it"
+  },
+  "layouts.clustered-record": {
+    "pages": ["overview"]
+  },
+  "layouts.page": {
+    "pages": ["overview"]
+  },
+  "layouts.page-header": {
+    "pages": ["overview"]
+  },
+  "layouts.secondary-record": {
+    "pages": ["overview"]
+  },
+  "layouts.before-origin": {
+    "pages": ["overview"]
+  },
+  "layouts.length-two-bytes": {
+    "pages": ["overview"]
+  },
+  "layouts.record-header": {
+    "pages": ["overview"]
+  }
+}

@@ -20,7 +20,7 @@ A step from one form to the next can lose a statement or change what a statement
 | model → simulation    | The simulation does something that the model does not state                | Example-based tests and property-based tests     |
 | model → simulation    | A property states something else than the model, or a rule has no property | Reviews by an AI agent                           |
 | model → class diagram | An item of the model, or a field of an item, is not drawn                  | Tests over every item of the model               |
-| model → pages         | A rule of the model is shown on no page                                    | Coverage of the model by the pages (planned)     |
+| model → pages         | An item of the model is shown on no page                                   | Coverage of the model by the pages               |
 
 ## Static check of the model
 
@@ -40,13 +40,14 @@ A step from one form to the next can lose a statement or change what a statement
 | `verify-spec-against-mysql` | Each changed sentence of the specification with the code of MySQL that does what the sentence states                     | The specification puts a block into the LRU list after the page is read from disk, and MySQL puts the block into the LRU list before the read        |
 | `verify-model`              | Each changed item of the model with the lines of the specification that the item cites                                   | The specification promotes a block of the Old Sublist only when 1 second has passed since the first access to the block, and an item leaves this out |
 | `verify-properties`         | Each changed property of the property-based tests with the rules of the model, and each changed rule with the properties | The model gains the rule that every dirty page is in the flush list, and no property checks the rule                                                 |
+| `verify-coverage`           | Each changed row of the table of the pages that show the items of the model with the pages that the row names            | A row says that the simulation shows the rule that a block with a Pin is not evicted, and no step of the simulation names the rule                   |
 
 - No tool runs a review, so the agent that wrote a change can merge the change without asking for the review. [markgate](https://github.com/go-to-k/markgate) records a hash of the files of a review when the review ends, and `vp run check:review` fails when the hash of the current files has no record
 - A review costs the time of an AI agent, so the record is asked for as rarely as the guarantee allows
   - `vp run check:review` is the last step of CI, so a missing record blocks only the merge. `vp run check`, the tests and the lint do not need the record
   - The reviewing agent reviews once for a pull request, when the change is finished, and not for each commit
   - The reviewing agent reads only what changed since the last record. The commit that made the record gives the changed lines
-  - Each review has its own files (`.markgate.yml`), so a change of other files asks for no review. A change of a page asks for none, and a change of the specification of a module asks for `verify-spec-against-mysql` and `verify-model`
+  - Each review has its own files (`.markgate.yml`), so a change of other files asks for no review. A change of a page asks for none, a change of the specification of a module asks for `verify-spec-against-mysql` and `verify-model`, and a change of the model of a module asks for `verify-model`, `verify-properties` and `verify-coverage`
 - The record verifies that a review was done on exactly the current files. The record does not verify that the reviewing agent found every difference
 - The first records of `verify-spec-against-mysql` and `verify-properties` were made on 2026-12-28 without a review, as the point that the later records start from. The two reviews cover what changes after that day, and the sentences of the specification and the properties written before that day are not reviewed by the two skills
 
@@ -81,6 +82,7 @@ A step from one form to the next can lose a statement or change what a statement
   - what MySQL does not expose (e.g. the order of two steps inside one operation), which is compared by reading the source of MySQL
   - an item or a part that carries the mark, since no server behaves as it states
   - what matches MySQL inside a marked part, since the mark names a field or a row and nothing smaller (e.g. that several rw-locks guard the page table, in the rule that fixes their number at 16)
+  - what an item without the mark states that holds in MySQL only while a marked difference is not used (e.g. that a block is held until the server stops, which holds in MySQL unless the buffer pool is resized)
 
 ## Tests over every item of the model
 
@@ -96,13 +98,17 @@ A step from one form to the next can lose a statement or change what a statement
   - that a person can read the diagram
   - that a value is shown at the place of its field, since a test finds a text anywhere in the details
 
-## Coverage of the model by the pages (planned)
+## Coverage of the model by the pages
 
-- A script counts the items of the model whose IDs the code of the pages names (e.g. the rules that a step of the simulation names)
-- An AI agent fills a table with one row for each item of the model: the page that shows the item, or the reason no page shows it
-- `vp run check` fails when an item has no row. markgate records a hash of the model and the table when the agent finishes, so a change of the model is blocked until an AI agent reads the table again
+- A table for each module (`spec/visualize/coverage/`) has one row for each item of the model, except the references and the lines left out: the pages that show the item, or the reason no page shows it
+- A row names only the pages that choose the items they show (e.g. the overview, the simulation, the questions). A page that lists every item of a collection (e.g. the model) is named in no row, so an item that only such a page shows has a row with a reason
+- `vp run check` fails when an item has no row, when a row is of an item that the model does not have, and when a row names a page that a row cannot name
+- The author of a change to the model fills the rows of the changed items. A script lists the pages whose code writes the ID of an item (e.g. the rules that a step of the simulation names), as a hint for the rows
+- An AI agent other than the author reviews the changed rows as the skill `verify-coverage` describes. markgate records a hash of the model and the table when the review ends, so a change of the model or of the table is blocked until an AI agent reads the changed rows again
 - Example: the model gains a rule about the doublewrite buffer, and `vp run check` fails until the table says where the rule is shown or why no page shows the rule
-- The table does not verify that a page shows the item correctly. The agent that fills the table judges that
+- The table does not verify
+  - that a page shows the item correctly. The agent that reviews the row judges that
+  - that a page still shows an item after the page changes, since a change of a page asks for no review. The next review of the row finds it
 
 ## Model checking (planned)
 

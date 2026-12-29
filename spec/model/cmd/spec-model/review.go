@@ -24,6 +24,7 @@ var scopedReviews = []struct {
 }{
 	{prefix: "mysql-review-", skill: "verify-spec-against-mysql"},
 	{prefix: "property-review-", skill: "verify-properties"},
+	{prefix: "coverage-review-", skill: "verify-coverage"},
 }
 
 var notKeyCharacter = regexp.MustCompile(`[^a-z0-9]+`)
