@@ -95,6 +95,76 @@ func TestHasCoverageTable(t *testing.T) {
 	})
 }
 
+func TestHasSimulation(t *testing.T) {
+	t.Run("モジュールを名指しするページに simulate があれば true を返す", func(t *testing.T) {
+		// GIVEN
+		root := t.TempDir()
+		writeSiteFile(t, root, "model/model.ts", `export const BTREE = "011_storage/004_btree";`)
+		writeSiteFile(t, root, "pages/operate/meta.ts", "module: BTREE,")
+		writeSiteFile(t, root, "pages/operate/simulate/run.ts", "")
+
+		// WHEN
+		has, err := hasSimulation("models", root, filepath.Join("models", "011_storage", "004_btree"))
+
+		// THEN
+		if err != nil {
+			t.Fatalf("hasSimulation: %v", err)
+		}
+		if !has {
+			t.Error("has = false, want true")
+		}
+	})
+
+	t.Run("simulate を持つページが別のモジュールを名指ししていれば false を返す", func(t *testing.T) {
+		// GIVEN
+		root := t.TempDir()
+		writeSiteFile(t, root, "model/model.ts", "export const BTREE = \"011_storage/004_btree\";\nexport const REDO = \"011_storage/005_redo\";")
+		writeSiteFile(t, root, "pages/operate/meta.ts", "module: BTREE,")
+		writeSiteFile(t, root, "pages/operate/simulate/run.ts", "")
+		writeSiteFile(t, root, "pages/redo-overview/meta.ts", "module: REDO,")
+
+		// WHEN
+		has, err := hasSimulation("models", root, filepath.Join("models", "011_storage", "005_redo"))
+
+		// THEN
+		if err != nil {
+			t.Fatalf("hasSimulation: %v", err)
+		}
+		if has {
+			t.Error("has = true, want false")
+		}
+	})
+
+	t.Run("サイトがモジュールを宣言していなければ false を返す", func(t *testing.T) {
+		// GIVEN
+		root := t.TempDir()
+		writeSiteFile(t, root, "model/model.ts", `export const BTREE = "011_storage/004_btree";`)
+
+		// WHEN
+		has, err := hasSimulation("models", root, filepath.Join("models", "011_storage", "007_lock"))
+
+		// THEN
+		if err != nil {
+			t.Fatalf("hasSimulation: %v", err)
+		}
+		if has {
+			t.Error("has = true, want false")
+		}
+	})
+}
+
+// writeSiteFile は、root の下のサイトのソースの name に text を書く
+func writeSiteFile(t *testing.T, root, name, text string) {
+	t.Helper()
+	file := filepath.Join(root, "spec", "visualize", "src", filepath.FromSlash(name))
+	if err := os.MkdirAll(filepath.Dir(file), 0o750); err != nil {
+		t.Fatalf("MkdirAll: %v", err)
+	}
+	if err := os.WriteFile(file, []byte(text), 0o600); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+}
+
 func TestScopedArgs(t *testing.T) {
 	t.Run("対象のファイルを渡さず、hash を files に決めて呼ぶ", func(t *testing.T) {
 		// GIVEN
