@@ -21,6 +21,8 @@ A step from one form to the next can lose a statement or change what a statement
 | model → simulation    | A property states something else than the model, or a rule has no property | Reviews by an AI agent                           |
 | model → class diagram | An item of the model, or a field of an item, is not drawn                  | Tests over every item of the model               |
 | model → pages         | An item of the model is shown on no page                                   | Coverage of the model by the pages               |
+| model → pages         | A text on a page calls one thing by two words                              | Check of the texts on the pages (planned)        |
+| model → pages         | A sentence on a page does not say what its verb acts on                    | Check of the texts on the pages (planned)        |
 
 ## Static check of the model
 
@@ -110,6 +112,28 @@ A step from one form to the next can lose a statement or change what a statement
 - The table does not verify
   - that a page shows the item correctly. The agent that reviews the row judges that
   - that a page still shows an item after the page changes, since a change of a page asks for no review. The next review of the row finds it
+
+## Check of the texts on the pages (planned)
+
+- The check covers the Japanese texts that a page shows: the sentences of the items of the model, and the texts written in the code of the pages. A script writes the texts to one list with the module of each text, and `vp run check` fails when the list differs from the texts
+- The glossary (`spec/docs/glossary.md`) gives the word to use for a thing and the words not to use for it, and names the modules whose texts the words apply to. `vp run check` fails when a text of one of these modules has a word not to use
+  - Example: the glossary tells to write LSN in the texts of the redo log and of the buffer pool, and a text of the buffer pool writes ログシーケンス番号
+  - The tool does not look for the word in the texts of the other modules. Example: the glossary tells not to write レベル for the severity of an error in the texts of the protocol, and a text of the B+Tree writes レベル for a level of the tree
+  - The tool does not look for a word not to use inside the word to use (e.g. リカバリ inside クラッシュリカバリ)
+  - The glossary marks a word not to use that the texts of the same modules also need as an ordinary word, and the tool does not look for a marked word. Example: the glossary tells not to write 固定 for a Pin, and a text of the buffer pool says that the number of the rw-locks is fixed at 16 (16 で固定)
+- No tool judges whether two words name the same thing, or whether a sentence says enough, so an AI agent other than the author of a change reviews the changed texts as a skill describes. The reviewing agent reports
+  - a word that names the same thing as another word of the texts or of the glossary. Example: the pages call a rule of the model both 規則 and 決まり
+  - a use of a marked word for the thing that the glossary tells not to use the word for
+  - a sentence that does not say what its verb acts on, or what acts. Example: a sentence says that the root page number does not change and ends with ディクショナリの定義が持つ, and a reader asks what the definition holds
+- Two scripts give the reviewing agent the places to read first, and the reviewing agent judges each place
+  - One script lists the words that the changed texts use and no earlier text uses, beside the words that the texts already use
+    - The script splits a text into words with kagome, a morphological analyzer, and the UniDic dictionary, since a split by the kind of the characters misses a word written in kanji and hiragana (e.g. 決まり)
+  - The other script lists the clauses that end with a verb that takes an object and that have no object. Such a clause can be right (e.g. a cell of a table that says 書く, whose object is the heading of the column)
+- When two words name the same thing, the author of the change keeps one word and adds the other word to the glossary as a word not to use. From then on `vp run check` finds the word, and no review is needed to find it again
+- markgate records a hash of the list of the texts when the review ends. A change of the code of a page that changes no text asks for no review, a change of a text asks for this review, and the reviewing agent reads only the texts that changed since the last record
+- The check does not verify
+  - that the reviewing agent found every pair of words and every such sentence
+  - that a reader finds a sentence easy to read, which a person judges
 
 ## Model checking (planned)
 
