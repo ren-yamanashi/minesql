@@ -6,7 +6,7 @@ rules: {
 		shape:     "invariant"
 		statement: "ダブルライトバッファはデータディレクトリの専用のファイルで、システムテーブルスペースの外にある"
 		links:     [{to: "rules.dblwr-config", part: "rows.ファイルのディレクトリ"}]
-		source:    {section: "ダブルライトバッファ", lines: [267]}
+		source:    {section: "ダブルライトバッファ", lines: [273]}
 	}
 	"dblwr-file-names": {
 		of:         "buffer.doublewrite.file"
@@ -18,7 +18,7 @@ rules: {
 			{to: "rules.dblwr-config", part: "rows.ファイルの数"},
 			{to: "responsibilities.no-instances", from: "statement"},
 		]
-		source: {section: "ダブルライトバッファ", lines: [268, 269]}
+		source: {section: "ダブルライトバッファ", lines: [274, 275]}
 	}
 	"dblwr-files": {
 		of:     "buffer.doublewrite.file"
@@ -35,7 +35,7 @@ rules: {
 			{to: "elements.buffer.doublewrite.file", part: "kinds.LRU の末尾からの書き出し用", from: "rows.番号が奇数のファイル"},
 			{to: "rules.dblwr-file-names", part: "notes.1"},
 		]
-		source: {section: "ダブルライトバッファ", lines: [270]}
+		source: {section: "ダブルライトバッファ", lines: [276]}
 	}
 	"dblwr-segments": {
 		of:         "buffer.doublewrite.file"
@@ -51,7 +51,7 @@ rules: {
 			{to: "elements.buffer.doublewrite", part: "attributes.まとめ書き用の区画"},
 			{to: "responsibilities.no-instances", from: "expression"},
 		]
-		source: {section: "ダブルライトバッファ", lines: [271, 272]}
+		source: {section: "ダブルライトバッファ", lines: [277, 278]}
 	}
 	"dblwr-segment-pages": {
 		of:         "buffer.doublewrite.file"
@@ -62,7 +62,7 @@ rules: {
 			{to: "elements.buffer.doublewrite", part: "attributes.まとめ書き用の区画"},
 			{to: "rules.dblwr-config", part: "rows.区画のページ数"},
 		]
-		source: {section: "ダブルライトバッファ", lines: [273]}
+		source: {section: "ダブルライトバッファ", lines: [279]}
 	}
 	"dblwr-single-slots": {
 		of:         "buffer.doublewrite.file"
@@ -74,7 +74,7 @@ rules: {
 			{to: "elements.buffer.doublewrite.file", part: "kinds.LRU の末尾からの書き出し用"},
 			{to: "flows.single-page-flush"},
 		]
-		source: {section: "ダブルライトバッファ", lines: [274]}
+		source: {section: "ダブルライトバッファ", lines: [280]}
 	}
 	"dblwr-file-size": {
 		of:     "buffer.doublewrite.file"
@@ -112,7 +112,7 @@ rules: {
 			{to: "elements.buffer.doublewrite.file", part: "kinds.フラッシュリストからの書き出し用", from: "rows.フラッシュリスト用"},
 			{to: "elements.buffer.doublewrite.file", part: "kinds.LRU の末尾からの書き出し用", from: "rows.LRU 用"},
 		]
-		source: {section: "ダブルライトバッファ", lines: [275, 276, 277, 278, 279, 280]}
+		source: {section: "ダブルライトバッファ", lines: [281, 282, 283, 284, 285, 286]}
 	}
 	"dblwr-reuse": {
 		of:     "buffer.doublewrite"
@@ -131,7 +131,7 @@ rules: {
 			{to: "elements.buffer.doublewrite", part: "attributes.単一ページ用の区画", from: "rows.単一ページ用の枠"},
 			{to: "rules.sync-after-write"},
 		]
-		source: {section: "ダブルライトバッファ", lines: [285, 289]}
+		source: {section: "ダブルライトバッファ", lines: [291, 295]}
 	}
 	"recover-from-copy": {
 		of:     "buffer.doublewrite.file"
@@ -141,14 +141,14 @@ rules: {
 		actor:  "ストレージエンジン"
 		refs:   [{kind: "module", target: "011_storage/010_recovery"}]
 		links:  [{to: "elements.recovery"}]
-		source: {section: "ダブルライトバッファ", lines: [290]}
+		source: {section: "ダブルライトバッファ", lines: [296]}
 	}
 	"dblwr-always-on": {
 		of:               "buffer.doublewrite"
 		shape:            "invariant"
 		statement:        "ダブルライトバッファは常に有効で、検出だけのモードは持たない"
 		links:            [{to: "responsibilities.doublewrite"}]
-		source:           {section: "ダブルライトバッファ", lines: [292]}
+		source:           {section: "ダブルライトバッファ", lines: [298]}
 		differsFromMySQL: true
 	}
 	"dblwr-config": {
@@ -166,7 +166,7 @@ rules: {
 			{part: "rows.区画のページ数", subject: "区画のページ数の既定", value: 128, unit: "ページ"},
 			{part: "rows.ファイルの数", subject: "ファイルの数の既定", value: 2, unit: "つ"},
 		]
-		source:           {section: "ダブルライトバッファ", lines: [293, 294]}
+		source:           {section: "ダブルライトバッファ", lines: [299, 300]}
 		differsFromMySQL: ["name"]
 	}
 }
@@ -213,7 +213,7 @@ flows: {
 				links: [{to: "elements.tablespace"}]
 			}
 		}
-		source: {section: "ダブルライトバッファ", lines: [281, 282, 283, 284]}
+		source: {section: "ダブルライトバッファ", lines: [287, 288, 289, 290]}
 	}
 	"single-page-flush": {
 		of:   "buffer.doublewrite"
@@ -250,6 +250,6 @@ flows: {
 				links: [{to: "elements.tablespace"}]
 			}
 		}
-		source: {section: "ダブルライトバッファ", lines: [286, 287, 288]}
+		source: {section: "ダブルライトバッファ", lines: [292, 293, 294]}
 	}
 }

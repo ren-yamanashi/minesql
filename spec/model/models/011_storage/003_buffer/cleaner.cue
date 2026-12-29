@@ -13,12 +13,14 @@ rules: {
 	"cleaner-wake": {
 		of:    "buffer.pageCleaner"
 		shape: "reaction"
-		on:    "空きブロックを取るスレッドの要求がある"
+		on:    "空きブロックを取るスレッドの要求か、チェックポイントのスレッドの同期の書き出しの要求がある"
+		refs:  [{kind: "module", target: "011_storage/005_redo"}]
 		then:  "待たずに次の 1 周を始める"
 		links: [
 			{to: "rules.cleaner-interval", as: "refines"},
 			{to: "flows.cleaner-round", part: "steps.wait", as: "refines"},
 			{to: "rules.wake-cleaner"},
+			{to: "elements.redo", from: "on"},
 		]
 		source: {section: "ページクリーナー", lines: [184]}
 	}
@@ -187,13 +189,18 @@ rules: {
 		on:    "redo ログの容量が尽きそうなとき"
 		when:  "チェックポインターが要求する"
 		then:  "どの周でも、上限を無視して書き出す"
+		notes: ["ページクリーナーは周ごとに、チェックポイントのスレッドが要求する LSN を同じ式で計算し、チェックポイントの LSN の候補より大きい間は、周の間で待たずにこの書き出し (同期フラッシュ) を続ける"]
+		refs:  [{kind: "module", target: "011_storage/005_redo"}]
 		links: [
 			{to: "rules.flush-target-cap", as: "refines"},
+			{to: "rules.cleaner-interval", as: "refines"},
+			{to: "flows.cleaner-round", part: "steps.wait", as: "refines"},
+			{to: "flows.cleaner-round", part: "steps.is-active"},
 			{to: "rules.cleaner-config", part: "rows.同期フラッシュで上限を無視するか"},
 			{to: "rules.sync-flush-target"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナー", lines: [205]}
+		source: {section: "ページクリーナー", lines: [205, 206]}
 	}
 	"idle-flush": {
 		of:         "buffer.pageCleaner"
@@ -209,8 +216,8 @@ rules: {
 			{to: "rules.cleaner-config", part: "rows.遊んでいるときの書き出しの割合"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [206]},
-			{section: "目標のページ数の計算", lines: [252]},
+			{section: "ページクリーナー", lines: [207]},
+			{section: "目標のページ数の計算", lines: [258]},
 		]
 	}
 	"wal-before-page": {
@@ -225,7 +232,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.最新の変更の LSN"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナー", lines: [207]}
+		source: {section: "ページクリーナー", lines: [208]}
 	}
 	"all-through-doublewrite": {
 		of:        "buffer.pageCleaner"
@@ -236,7 +243,7 @@ rules: {
 			{to: "elements.buffer.doublewrite"},
 			{to: "flows.write-page", part: "steps.write-copy"},
 		]
-		source: {section: "ページクリーナー", lines: [208]}
+		source: {section: "ページクリーナー", lines: [209]}
 	}
 	"flush-at-shutdown": {
 		of:         "buffer.pageCleaner"
@@ -251,14 +258,14 @@ rules: {
 			{to: "terms.dirty-page"},
 		]
 		refs:   [{kind: "module", target: "011_storage/010_recovery"}]
-		source: {section: "ページクリーナー", lines: [209, 210]}
+		source: {section: "ページクリーナー", lines: [210, 211]}
 	}
 	"cleaner-threads": {
 		of:               "buffer.pageCleaner"
 		shape:            "invariant"
 		statement:        "ページクリーナーのスレッドは 1 つ"
 		quantities:       [{part: "statement", subject: "ページクリーナーのスレッドの数", value: 1}]
-		source:           {section: "ページクリーナー", lines: [212]}
+		source:           {section: "ページクリーナー", lines: [213]}
 		differsFromMySQL: true
 	}
 	"cleaner-config": {
@@ -288,8 +295,8 @@ rules: {
 			{part: "rows.遊んでいるときの書き出しの割合", subject: "遊んでいるときの書き出しの割合の既定", value: 100, unit: "%"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [213, 214, 215, 216, 217]},
-			{section: "目標のページ数の計算", lines: [230, 231]},
+			{section: "ページクリーナー", lines: [214, 215, 216, 217, 218]},
+			{section: "目標のページ数の計算", lines: [231, 232]},
 		]
 		differsFromMySQL: ["name"]
 	}
@@ -302,7 +309,7 @@ rules: {
 			{to: "rules.flush-target"},
 			{to: "elements.redo"},
 		]
-		source:           {section: "ページクリーナー", lines: [218]}
+		source:           {section: "ページクリーナー", lines: [219]}
 		differsFromMySQL: true
 	}
 	"flush-latch": {
@@ -318,7 +325,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
 			{to: "flows.write-page", as: "precedes"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [419, 420]}
+		source: {section: "ページクリーナーの 1 周", lines: [425, 426]}
 	}
 	"flush-latch-wait": {
 		of:     "buffer.block"
@@ -353,7 +360,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.Pin"},
 			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [421, 422, 423, 424]}
+		source: {section: "ページクリーナーの 1 周", lines: [427, 428, 429, 430]}
 	}
 	"stay-in-lru-if-pinned": {
 		of:    "buffer.lruList"
@@ -369,7 +376,7 @@ rules: {
 			{to: "elements.buffer.freeList", from: "then.1"},
 			{to: "elements.buffer.lruList", from: "then.2"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [430]}
+		source: {section: "ページクリーナーの 1 周", lines: [436]}
 	}
 	"checkpoint-advance": {
 		of:    "buffer.flushList"
@@ -382,7 +389,7 @@ rules: {
 			{to: "rules.checkpoint-from-tail"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [431]}
+		source: {section: "ページクリーナーの 1 周", lines: [437]}
 	}
 }
 
@@ -390,23 +397,23 @@ flows: {
 	"cleaner-round": {
 		of:      "buffer.pageCleaner"
 		name:    "ページクリーナーの 1 周"
-		trigger: ["前の 1 秒ごとの周から 1 秒たつ", "空きブロックを待つスレッドの要求を受ける"]
+		trigger: ["前の 1 秒ごとの周から 1 秒たつ", "空きブロックを待つスレッドの要求を受ける", "チェックポイントのスレッドの、同期の書き出しの要求を受ける", "同期フラッシュの周が終わる"]
 		steps: {
 			"wait": {
 				kind:       "action"
-				text:       "前の 1 秒ごとの周から 1 秒たつまで待つ、または空きブロックを待つスレッドの要求を受ける"
+				text:       "前の 1 秒ごとの周から 1 秒たつまで待つ、または空きブロックを待つスレッドかチェックポイントのスレッドの要求を受ける。前の周が同期フラッシュなら待たない"
 				next:       "is-active"
 				quantities: [{subject: "待つ時間", value: 1, unit: "秒"}]
 			}
 			"is-active": {
 				kind:     "decision"
-				question: "サーバーに処理があるか"
+				question: "サーバーに処理があるか、同期フラッシュの周か"
 				yes:      "is-timed"
 				no:       "is-idle-timed"
 			}
 			"is-timed": {
 				kind:     "decision"
-				question: "前の 1 秒ごとの周から 1 秒たったか"
+				question: "前の 1 秒ごとの周から 1 秒たったか、同期フラッシュの周か"
 				yes:      "target"
 				no:       "no-target"
 			}
@@ -471,7 +478,7 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416]}
+		source: {section: "ページクリーナーの 1 周", lines: [410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422]}
 	}
 	"write-page": {
 		of:   "buffer.pageCleaner"
@@ -529,6 +536,6 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [425, 426, 427, 428, 429]}
+		source: {section: "ページクリーナーの 1 周", lines: [431, 432, 433, 434, 435]}
 	}
 }

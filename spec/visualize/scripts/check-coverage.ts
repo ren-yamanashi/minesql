@@ -100,6 +100,8 @@ export const readModules = (): string[] =>
 
 function check(): number {
   let failed = 0;
+  // A page of one module can show an item of another, as that of the checkpoint shows the rules of the page cleaner
+  const nameable = readModules().flatMap((module) => Object.keys(readPages(module)));
   for (const module of readModules()) {
     const codeOf = readPages(module);
     const table = join(tables, `${module}.json`);
@@ -109,7 +111,7 @@ function check(): number {
     }
     const items = itemsOf(readJson(join(generated, `${module}.json`)));
     const rows: Rows = existsSync(table) ? readJson(table) : {};
-    const problems = problemsOf(items, rows, Object.keys(codeOf));
+    const problems = problemsOf(items, rows, nameable);
     const named = items.filter((item) => pagesNaming(item, codeOf).length > 0).length;
     console.log(`${module}: ${items.length} items, ${named} with an ID that the code of a page writes`);
     for (const problem of problems) console.error(`${relative(join(here, ".."), table)}: ${problem}`);

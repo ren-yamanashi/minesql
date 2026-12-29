@@ -1,0 +1,103 @@
+.space {
+  --space-seen: #a9cdf7;
+  padding: 0 12px 4px;
+}
+
+.space svg {
+  display: block;
+  width: 100%;
+}
+
+.space text {
+  fill: var(--text);
+  font-size: 11.5px;
+}
+
+.space .space-name {
+  fill: var(--accent);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.space .space-note {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.space .is-right {
+  text-anchor: end;
+}
+
+.space .is-middle {
+  text-anchor: middle;
+}
+
+.space-card rect {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.space-card.is-urgent rect {
+  fill: #fff1df;
+  stroke: var(--warn);
+}
+
+.space-card.is-focused rect {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.space .space-card-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.space-band {
+  fill: none;
+}
+
+.space-band.is-focused {
+  fill: color-mix(in srgb, var(--space-seen) 28%, var(--surface));
+}
+
+.space-free {
+  fill: var(--surface);
+  stroke: #2f6fbf;
+  stroke-dasharray: 4 3;
+}
+
+.space-used,
+.space-file.is-needed {
+  fill: #dfebfa;
+  stroke: #2f6fbf;
+}
+
+.space-dirty {
+  fill: #fff1df;
+  stroke: var(--warn);
+}
+
+.space-file.is-old {
+  fill: var(--outside);
+  stroke: var(--line);
+}
+
+.space-file.is-spare {
+  fill: var(--surface);
+  stroke: #2f6fbf;
+  stroke-dasharray: 3 2;
+}
+
+.space-mark path {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.space-mark.is-main text {
+  font-weight: 700;
+}
+
+.space-mark.is-bound path {
+  stroke: var(--warn);
+  stroke-width: 1.5;
+}

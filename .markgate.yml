@@ -51,6 +51,7 @@ gates:
     include:
       - "spec/model/models/011_storage/003_buffer/**"
       - "spec/visualize/src/pages/buffer-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/redo-checkpoint-operate/simulate/run.test.ts"
 
   property-review-011-storage-004-btree:
     hash: files
@@ -67,6 +68,7 @@ gates:
     include:
       - "spec/model/models/011_storage/005_redo/**"
       - "spec/visualize/src/pages/redo-commit-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/redo-checkpoint-operate/simulate/run.test.ts"
 
   coverage-review-011-storage-003-buffer:
     hash: files

@@ -1,0 +1,19 @@
+.space-operate-legend .is-used::before {
+  border: 1px solid #2f6fbf;
+  background: #dfebfa;
+}
+
+.space-operate-legend .is-free::before {
+  border: 1px dashed #2f6fbf;
+  background: var(--surface);
+}
+
+.space-operate-legend .is-dirty::before {
+  border: 1px solid var(--warn);
+  background: #fff1df;
+}
+
+.space-operate-legend .is-old::before {
+  border: 1px solid var(--line);
+  background: var(--outside);
+}

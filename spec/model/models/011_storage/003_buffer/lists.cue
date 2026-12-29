@@ -267,7 +267,7 @@ rules: {
 		]
 		source: [
 			{section: "フラッシュリスト", lines: [164]},
-			{section: "ページクリーナーの 1 周", lines: [428]},
+			{section: "ページクリーナーの 1 周", lines: [434]},
 		]
 	}
 	"checkpoint-from-tail": {

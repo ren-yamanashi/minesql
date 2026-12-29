@@ -109,7 +109,7 @@ A step from one form to the next can lose a statement or change what a statement
 ## Coverage of the model by the pages
 
 - A table for each module (`spec/visualize/coverage/`) has one row for each item of the model, except the references and the lines left out: the pages that show the item, or the reason no page shows it
-- A row names only the pages that choose the items they show (e.g. the overview, the simulation, the questions). A page that lists every item of a collection (e.g. the model) is named in no row, so an item that only such a page shows has a row with a reason
+- A row names only the pages that choose the items they show (e.g. the overview, the simulation, the questions), of the module or of another (e.g. the simulation of the checkpoint of the redo log shows rules of the buffer pool). A page that lists every item of a collection (e.g. the model) is named in no row, so an item that only such a page shows has a row with a reason
 - A reason states a fact that the review can check against the pages or the model, and tells an item that a page says it leaves out (`Left out: `) from an item that no page shows yet (`Not shown yet: `)
 - A module needs its table from its first page that a row can name. A module without such a page has no table, and `verify-coverage` is not asked for it, since each row would give the same reason and the review would have nothing to check
 - `vp run check` fails when an item has no row, when a row is of an item that the model does not have, and when a row names a page that a row cannot name
