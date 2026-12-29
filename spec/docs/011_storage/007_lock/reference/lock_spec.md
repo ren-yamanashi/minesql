@@ -121,8 +121,8 @@
 
 - 待つ前にカーソルの位置を保存して mini-transaction をコミットし、待ちの後に戻して読み直す: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5924-L5960)
 - READ COMMITTED で同じレコードに戻れなければ、新しく取った行ロックの控えを消す: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5962-L5981)
-- カーソルの位置の保存 (キーのコピーとページの変更の回数): [btr0pcur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0pcur.cc#L42)
-- カーソルの位置の復元 (変更の回数が同じなら楽観的に、違えばキー以下を探し直す): [btr0pcur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0pcur.cc#L147-L294)
+- カーソルの位置の保存 (キーのコピーとページの変更回数): [btr0pcur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0pcur.cc#L42)
+- カーソルの位置の復元 (ページの変更回数が同じなら楽観的に、違えばキー以下を探し直す): [btr0pcur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0pcur.cc#L147-L294)
 
 ### ロックの解放と付与
 

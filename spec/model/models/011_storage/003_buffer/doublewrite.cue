@@ -40,11 +40,11 @@ rules: {
 	"dblwr-segments": {
 		of:         "buffer.doublewrite.file"
 		shape:      "formula"
-		name:       "まとめ書きの区画の数"
+		name:       "まとめ書き用の区画の数"
 		expression: "max(バッファプールインスタンスの数 × 2, 4)"
-		notes:      ["まとめ書きの区画は 4 つで、各ファイルに 2 つずつ置く"]
+		notes:      ["まとめ書き用の区画は 4 つで、各ファイルに 2 つずつ置く"]
 		quantities: [
-			{part: "notes.1", subject: "まとめ書きの区画の数", value: 4, unit: "つ"},
+			{part: "notes.1", subject: "まとめ書き用の区画の数", value: 4, unit: "つ"},
 			{part: "notes.1", subject: "各ファイルの区画の数", value: 2, unit: "つ"},
 		]
 		links: [
@@ -121,13 +121,13 @@ rules: {
 		keys:   ["場所"]
 		values: ["次に使う時点"]
 		rows: [
-			{key: ["まとめ書きの区画"], value: ["バッチの全ページをデータファイルへ書き終え、データファイルを同期した後に、次のバッチに使う"]},
+			{key: ["まとめ書き用の区画"], value: ["バッチの全ページをデータファイルへ書き終え、データファイルを同期した後に、次のバッチに使う"]},
 			{key: ["単一ページ用の区画"], value: ["データファイルを同期した後に、書いた場所を次のページに使う"]},
 		]
 		links: [
-			{to: "flows.batch-write", part: "steps.write-pages", from: "rows.まとめ書きの区画", as: "follows"},
+			{to: "flows.batch-write", part: "steps.write-pages", from: "rows.まとめ書き用の区画", as: "follows"},
 			{to: "flows.single-page-flush", part: "steps.write-page", from: "rows.単一ページ用の区画", as: "follows"},
-			{to: "elements.buffer.doublewrite", part: "attributes.まとめ書き用の区画", from: "rows.まとめ書きの区画"},
+			{to: "elements.buffer.doublewrite", part: "attributes.まとめ書き用の区画", from: "rows.まとめ書き用の区画"},
 			{to: "elements.buffer.doublewrite", part: "attributes.単一ページ用の区画", from: "rows.単一ページ用の区画"},
 			{to: "rules.sync-after-write"},
 		]

@@ -168,7 +168,7 @@ describe("runInNode", () => {
     const after = pageAfter(page, [{ kind: "delete", key: 10 }]);
 
     // THEN
-    expect(after).toEqual({ ...emptyPage, modified: 1 });
+    expect(after).toEqual({ ...emptyPage, modified: 2 });
   });
 
   it.each([

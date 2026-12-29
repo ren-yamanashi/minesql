@@ -519,7 +519,7 @@ rules: {
 	"pessimistic-branch-latch": {
 		of:        "btree.node"
 		shape:     "invariant"
-		statement: "悲観モードで通るブランチノードは、降りる間はページラッチを取らず、リーフノードのレベルに着いてから X で取る"
+		statement: "悲観モードで通るブランチノードは、降りる間はページラッチを取らず、降りる先のリーフノードを選んだ後、リーフノードのページを読む前に X で取る"
 		exceptions: [{
 			when:      "降りる途中で、下のレベルの分割やマージが及ばないと分かったブランチノードより上のノード"
 			statement: "ページラッチを取らない"
@@ -528,7 +528,7 @@ rules: {
 			statement: "SX 以上で取る"
 		}]
 		latches: [
-			{part: "statement", on: "通るブランチノード", mode: "X", at: "リーフノードのレベルに着いてから"},
+			{part: "statement", on: "通るブランチノード", mode: "X", at: "降りる先のリーフノードを選んだ後、リーフノードのページを読む前"},
 			{part: "exceptions.2", on: "ルートノード", mode: "SX", orStronger: true},
 		]
 		reasons: [{part: "exceptions.2", kind: "purpose", text: "segment のヘッダーを書く"}]

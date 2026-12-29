@@ -53,7 +53,7 @@
     "rules.dblwr-file-size": "49b39ef698893b6a083f50af568fbb9f5e6a1e593356643aa0324f5e690db88d",
     "rules.dblwr-files": "fb97c914868c85a639cb77d8ca86d175b759d0dce87669ade07aedcbca8ddead",
     "rules.dblwr-segment-pages": "a3ad296fefbae7b6562dce94ebe4e2110cea1d66cacd5aca5fab6ecdd4f08f74",
-    "rules.dblwr-segments": "2af685c3a8a2b54ab55bdcea15b4f1175abb651b046d3d3641f6a4d01b3206cc",
+    "rules.dblwr-segments": "b7ced89a8e08642ee19a090cdd076e311f9d827bd1f814b03631bc934785c00c",
     "rules.dblwr-single-slots": "4fe6e4c0bf2ddfe4ec33b63a8ba21399f498d40fc33ea28ac10efbede49017a2",
     "rules.dirty-page-rate": "4f9645f07a787f276590f8c202aefd4d56517da5b62eeb81fe657d73803ba5fc",
     "rules.dirty-ratio": "c4d0c2d78c76b1070a5ddf5389f2ac7f536366476808b0e2608efe36c82368bc",
@@ -114,6 +114,6 @@
     "rules.wal-before-page": "8b0230a9ebc8bcac7b8c09173e8fd3c8a5903fbd41e86390c0412873ce1e27c5"
   },
   "retried": {
-    "rules.flush-target rules.flush-target-cap rules.flush-ratio": "14 周のうち 13 周で一致。例: 割合 116、平均 109、見積もり 195 → 計算 140、実際 139"
+    "rules.flush-target rules.flush-target-cap rules.flush-ratio": "13 周のうち 12 周で一致。例: 割合 116、平均 109、見積もり 195 → 計算 140、実際 139"
   }
 }

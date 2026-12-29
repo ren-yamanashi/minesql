@@ -20,8 +20,8 @@ describe("files", () => {
   it("has the two files of the model, each with its parts in the order of its pages and with its size", () => {
     // GIVEN
     const segments = [
-      { name: "まとめ書きの区画", from: 0, pages: 128 },
-      { name: "まとめ書きの区画", from: 128, pages: 128 },
+      { name: "まとめ書き用の区画", from: 0, pages: 128 },
+      { name: "まとめ書き用の区画", from: 128, pages: 128 },
     ];
 
     // THEN

@@ -27,7 +27,7 @@ const ROOT_PAGE = 4;
 export const emptyTree: Tree = {
   root: nodeId(ROOT_PAGE),
   capacity: CAPACITY,
-  nodes: [{ id: nodeId(ROOT_PAGE), page: ROOT_PAGE, level: 0, records: [], ...PACKED, modified: 0 }],
+  nodes: [{ id: nodeId(ROOT_PAGE), page: ROOT_PAGE, level: 0, records: [], ...PACKED, modified: 1 }],
 };
 
 const duplicate = (key: number): string => `重複のエラー (${key} のレコードが既にある)`;

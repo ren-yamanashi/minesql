@@ -86,7 +86,7 @@ export function choosePage(tree: Tree, wanted: number): number {
 export function addNode(tree: Tree, page: number, beside: string, side: "left" | "right"): Tree {
   const { level } = findNode(tree, beside);
   const at = tree.nodes.findIndex((node) => node.id === beside) + (side === "right" ? 1 : 0);
-  const added: TreeNode = { id: nodeId(page), page, level, records: [], ...PACKED, modified: 0 };
+  const added: TreeNode = { id: nodeId(page), page, level, records: [], ...PACKED, modified: 1 };
   return { ...tree, nodes: [...tree.nodes.slice(0, at), added, ...tree.nodes.slice(at)] };
 }
 
