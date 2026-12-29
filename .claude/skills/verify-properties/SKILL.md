@@ -12,6 +12,7 @@ A property-based test verifies that the simulation keeps a property after any se
 
 ## Who reviews, and when
 
+- A module without a simulation has no property to review, and `vp run check:review` asks for no record of this review for it. The change that adds the simulation (a page of the module with a directory `simulate`) adds the gate of this review in `.markgate.yml`
 - An AI agent other than the agent that wrote the change reviews. If you wrote the change, start another agent and give it this skill
 - Review once for a pull request, when the change to the model and the tests is finished. Do not review for each commit or push: `vp run check:review` blocks only the merge, and the other checks do not need the record
 

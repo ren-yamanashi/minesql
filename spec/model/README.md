@@ -49,6 +49,8 @@ The checks find a line of the specification that no item cites. They do not find
 
 A module without a table in `spec/visualize/coverage/` is not asked for the record of `verify-coverage`. A module has its table from its first page that a row of the table can name.
 
+A module without a simulation is not asked for the record of `verify-properties`. A module has a simulation when a page of the module in `spec/visualize/src/pages/` has a directory `simulate`.
+
 The sheet that `verify-model` reads comes from `go run ./cmd/spec-model review sheet models/<module>`. It lists each item of the model below the lines of the specification the item cites, then the items that cite no line, and then the lines the model leaves out.
 
 - When several agents share the review, write one sheet per agent by naming its sections after the module (e.g. `review sheet models/<module> 検索 カーソル`). The sheet holds the items whose first cited line is in the sections and the left-out lines of the sections, and ends with the string fields of the items they name outside the sheet. It does not hold the items that cite no line, so review those in the sheet of the whole module
