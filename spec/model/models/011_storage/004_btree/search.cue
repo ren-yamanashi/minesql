@@ -520,7 +520,8 @@ rules: {
 			{to: "rules.no-off-page"},
 			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
 		]
-		source: {section: "ラッチの取り方", lines: [610]}
+		source:           {section: "ラッチの取り方", lines: [610]}
+		differsFromMySQL: true
 	}
 	"no-tree-x-latch": {
 		of:               "btree.index"
