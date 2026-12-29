@@ -5,6 +5,8 @@
 - `schema.cue`: the shape every model follows
 - `models/`: one directory per module
 - `cmd/spec-model`: the checks and the commands of the review below
+- `mysql-compare/`: the comparisons of the items with a running MySQL server, one directory per module
+- `tla/`: the descriptions in TLA+ of the rules whose result depends on the order of the threads, one directory per module
 
 ## Checks
 
@@ -15,6 +17,22 @@
 - an item names (in `links`) an item, or a part of an item, that the model does not have
 - an item, followed through the items it details (`refines` in `links`), leads back to itself
 - a field put on a sentence of an item (`quantities`, `reasons`, `latches`, `examples`) names (in `part`) a sentence that the item does not have, or a link does so in `from`, or the mark of what differs from MySQL (`differsFromMySQL`) names a part that the item does not have
+- for a module that has a directory in `mysql-compare/`, an item that is not marked as a whole with `differsFromMySQL` is named by no comparison and has no reason in `uncompared.json`, or a comparison or a reason names what the model does not have
+- a description in `tla/` names an item, or a part of an item, that the model does not have
+
+## Comparison with MySQL
+
+`vp run compare:mysql <module>` (e.g. `011_storage/003_buffer`) runs the comparisons of a module with a MySQL server in a new container, and needs Docker and Python 3. When all of them match, it writes `compared.json` and the record of markgate, which are committed with the change. With names after the module (e.g. `lru dump`), it runs only those comparisons and records nothing.
+
+- A comparison is a function in a `check_*.py` of the module. It passes the IDs of the items to `add`, each as a string literal in double quotes, because `vp run check` finds the IDs by reading the scripts. A part follows the ID after `#` (e.g. `"rules.lru-scan-action#rows.クリーンなブロック"`)
+- `vp run check:review` fails when an item that a comparison names, or a script, changed after the last run
+
+## Model checking
+
+`vp run check:tla` runs the model checker TLC on every `.cfg` in `tla/`, and needs Docker and Python 3. The first run downloads TLC into `tla/data/`, which is not committed.
+
+- A `.cfg` is for the `.tla` whose name comes before the first `-` (e.g. `BackwardScan-without-count.cfg` for `BackwardScan.tla`)
+- When the first line of a `.cfg` is `\* Expect: <a message of TLC>`, the run fails unless TLC prints the message. Otherwise it fails when TLC finds an error
 
 ## Reviews
 
@@ -28,6 +46,8 @@ The checks find a line of the specification that no item cites. They do not find
 | The specification against the source of MySQL                | `verify-spec-against-mysql` | the specification of the module (`.markgate.yml`)                                     |
 | The properties of the tests against the model                | `verify-properties`         | the model of the module and the tests of its properties (`.markgate.yml`)             |
 | The table of the pages that show the items against the pages | `verify-coverage`           | the model of the module and its table in `spec/visualize/coverage/` (`.markgate.yml`) |
+
+A module without a table in `spec/visualize/coverage/` is not asked for the record of `verify-coverage`. A module has its table from its first page that a row of the table can name.
 
 The sheet that `verify-model` reads comes from `go run ./cmd/spec-model review sheet models/<module>`. It lists each item of the model below the lines of the specification the item cites, then the items that cite no line, and then the lines the model leaves out.
 

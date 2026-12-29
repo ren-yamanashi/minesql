@@ -700,7 +700,7 @@ rules: {
 		]
 		source: [
 			{section: "ノード", lines: [209]},
-			{section: "削除マークと物理削除", lines: [520]},
+			{section: "削除マークと物理削除", lines: [521]},
 		]
 	}
 	"directory-reserve": {

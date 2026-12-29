@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { itemsOf, pagesNaming, problemsOf } from "./check-coverage";
+import { itemsOf, needsCheck, pagesNaming, problemsOf } from "./check-coverage";
 
 describe("itemsOf", () => {
   it("names every item of the collections that a page shows", () => {
@@ -70,6 +70,30 @@ describe("problemsOf", () => {
       "rules.unknown-field has the unknown field page",
       "rules.no-row has no pages and no reason",
     ]);
+  });
+});
+
+describe("needsCheck", () => {
+  it("checks a module that has a page that a row can name, with or without a table", () => {
+    // GIVEN
+    const pages = ["operate"];
+
+    // WHEN
+    const checked = [needsCheck(pages, false), needsCheck(pages, true)];
+
+    // THEN
+    expect(checked).toEqual([true, true]);
+  });
+
+  it("checks a module without such a page only when it has a table", () => {
+    // GIVEN
+    const pages: string[] = [];
+
+    // WHEN
+    const checked = [needsCheck(pages, false), needsCheck(pages, true)];
+
+    // THEN
+    expect(checked).toEqual([false, true]);
   });
 });
 

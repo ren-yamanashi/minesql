@@ -13,6 +13,7 @@ Module: $ARGUMENTS (if empty, each module that `vp run check:review` reports und
 ## The table
 
 - The table of a module is `spec/visualize/coverage/<module>.json`. It has one row for each item of the model, except the references and the lines left out, under the name of the item (e.g. `rules.evictable`)
+- A module needs its table from its first page that a row can name. A module without such a page has no table, and `vp run check:review` asks for no record of this review for it. The change that adds the first such page adds the table and its gate in `.markgate.yml`
 - A row has either `pages`, one or more pages that show the item, or `reason`, why no page shows it. A row need not name every page that shows the item
 - A page shows an item when a reader of the page can read what the item states: the text of the item, or a figure, a step or a sentence of the page that states the same
   - A page that states a part of the item shows the item when the part is what the item is about (e.g. what an element is, without each of its attributes)

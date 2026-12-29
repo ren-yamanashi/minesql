@@ -288,7 +288,7 @@ flows: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [401, 402, 403, 404, 405]}
+		source: {section: "検索", lines: [401, 402, 403, 405, 406]}
 	}
 }
 
@@ -333,6 +333,22 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
 		source: {section: "検索", lines: [401]}
+	}
+	"scan-backward-recheck-left": {
+		of:      "btree.persistentCursor"
+		shape:   "reaction"
+		on:      "前へ進む走査で、左のリーフノード、手元のリーフノードの順にページラッチを取る"
+		when:    "左のリーフノードが手元のリーフノードの左の兄弟ノードでなくなっている"
+		then:    ["両方のラッチを解放する", "控えたキーで探し直す"]
+		reasons: [{kind: "because", text: "左のリーフノードのページ番号を読んでからラッチを取るまでの間に、左のリーフノードが分割やマージされることがある"}]
+		latches: [{part: "then.1", action: "release", on: "左のリーフノードと手元のリーフノード"}]
+		links: [
+			{to: "flows.scan-backward", part: "steps.latch-current", as: "refines"},
+			{to: "flows.restore-position", part: "steps.search-again"},
+			{to: "relations.node-siblings"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+		]
+		source: {section: "検索", lines: [404]}
 	}
 	"scan-forward": {
 		of:    "btree.cursor"
@@ -387,7 +403,7 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "relations.node-siblings"},
 		]
-		source: {section: "ラッチの取り方", lines: [589, 590, 591]}
+		source: {section: "ラッチの取り方", lines: [590, 591, 592]}
 	}
 	"sx-compatibility": {
 		of:     "btree.index"
@@ -408,7 +424,7 @@ rules: {
 			{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)"},
 			{to: "rules.latch-by-operation", part: "rows.リーフノードだけの挿入・削除 (楽観モード)"},
 		]
-		source: {section: "ラッチの取り方", lines: [593, 594]}
+		source: {section: "ラッチの取り方", lines: [594, 595]}
 	}
 	"pessimistic-branch-latch": {
 		of:        "btree.node"
@@ -438,7 +454,7 @@ rules: {
 			{to: "rules.split-propagate"},
 			{to: "rules.merge-relink"},
 		]
-		source: {section: "ラッチの取り方", lines: [595, 596, 597]}
+		source: {section: "ラッチの取り方", lines: [596, 597, 598]}
 	}
 	"tree-latch-release": {
 		of:     "btree.index"
@@ -474,7 +490,7 @@ rules: {
 			{to: "flows.update", part: "steps.try-merge", from: "rows.悲観的な更新で、新しいレコードがノードに入った", as: "follows"},
 			{to: "flows.update", part: "steps.merge-condition", from: "rows.悲観的な更新で、新しいレコードがノードに入った", as: "follows"},
 		]
-		source: {section: "ラッチの取り方", lines: [598, 599, 601, 602]}
+		source: {section: "ラッチの取り方", lines: [599, 600, 602, 603]}
 	}
 	"tree-latch-release-retry": {
 		of:      "btree.index"
@@ -488,7 +504,7 @@ rules: {
 			{to: "rules.split-retry"},
 			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
 		]
-		source: {section: "ラッチの取り方", lines: [599, 600]}
+		source: {section: "ラッチの取り方", lines: [600, 601]}
 	}
 	"tree-latch-keep": {
 		of:     "btree.index"
@@ -513,7 +529,7 @@ rules: {
 			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
 			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 		]
-		source: {section: "ラッチの取り方", lines: [603, 604, 605]}
+		source: {section: "ラッチの取り方", lines: [604, 605, 606]}
 	}
 	"page-latch-kept": {
 		of:        "btree.node"
@@ -531,7 +547,7 @@ rules: {
 			{to: "relations.index-root"},
 			{to: "rules.root-segment-headers"},
 		]
-		source: {section: "ラッチの取り方", lines: [606, 607]}
+		source: {section: "ラッチの取り方", lines: [607, 608]}
 	}
 	"no-tree-latch-keep-by-page-kind": {
 		of:        "btree.index"
@@ -543,7 +559,7 @@ rules: {
 			{to: "rules.no-off-page"},
 			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
 		]
-		source:           {section: "ラッチの取り方", lines: [610]}
+		source:           {section: "ラッチの取り方", lines: [611]}
 		differsFromMySQL: true
 	}
 	"no-tree-x-latch": {
@@ -553,6 +569,6 @@ rules: {
 		differsFromMySQL: true
 		refs:             [{kind: "sdr", target: "SDR-0034"}]
 		links:            [{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"}]
-		source:           {section: "ラッチの取り方", lines: [609]}
+		source:           {section: "ラッチの取り方", lines: [610]}
 	}
 }

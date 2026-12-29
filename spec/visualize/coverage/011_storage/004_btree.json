@@ -452,6 +452,9 @@
   "rules.scan-backward-latch-left-first": {
     "pages": ["operate", "questions"]
   },
+  "rules.scan-backward-recheck-left": {
+    "reason": "Not shown yet: another operation changes the tree in the simulation only while the scan holds no latch, and the scan reads the left sibling node and takes the two latches in one go after that. No page shows a split or a merge between the read and the latch"
+  },
   "rules.scan-forward": {
     "pages": ["operate", "questions"]
   },

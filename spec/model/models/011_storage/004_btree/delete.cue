@@ -179,7 +179,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.delete", as: "refines"}]
-		source: {section: "削除マークと物理削除", lines: list.Range(494, 508, 1)}
+		source: {section: "削除マークと物理削除", lines: list.Range(495, 509, 1)}
 	}
 }
 
@@ -198,7 +198,7 @@ rules: {
 			{to: "layouts.clustered-record", part: "fields.トランザクション ID"},
 			{to: "layouts.clustered-record", part: "fields.ロールバックポインタ"},
 		]
-		source: {section: "削除マークと物理削除", lines: [510]}
+		source: {section: "削除マークと物理削除", lines: [511]}
 	}
 	"purge-unchanged-only": {
 		of:    "btree.node.record"
@@ -217,7 +217,7 @@ rules: {
 			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 			{to: "layouts.record-header", part: "fields.情報ビット"},
 		]
-		source: {section: "削除マークと物理削除", lines: [511]}
+		source: {section: "削除マークと物理削除", lines: [512]}
 	}
 	"update-primary-key": {
 		of:    "btree.node.record"
@@ -230,7 +230,7 @@ rules: {
 			{to: "layouts.record-header", part: "fields.情報ビット"},
 			{to: "flows.insert"},
 		]
-		source: [{section: "更新", lines: [480]}, {section: "削除マークと物理削除", lines: [512]}]
+		source: [{section: "更新", lines: [481]}, {section: "削除マークと物理削除", lines: [513]}]
 	}
 	"update-secondary-key": {
 		of:    "btree.node.record"
@@ -242,7 +242,7 @@ rules: {
 			{to: "elements.btree.index", part: "kinds.セカンダリインデックス"},
 			{to: "layouts.secondary-record", part: "fields.キーのカラム"},
 		]
-		source: {section: "削除マークと物理削除", lines: [512, 513]}
+		source: {section: "削除マークと物理削除", lines: [513, 514]}
 	}
 	"optimistic-delete": {
 		of:    "btree.node"
@@ -260,7 +260,7 @@ rules: {
 			{to: "terms.underflow", from: "cases.2"},
 			{to: "relations.node-siblings", from: "cases.2"},
 		]
-		source: {section: "削除マークと物理削除", lines: [514, 515, 516]}
+		source: {section: "削除マークと物理削除", lines: [515, 516, 517]}
 	}
 	"merge-needs-fit": {
 		of:    "btree.node"
@@ -276,7 +276,7 @@ rules: {
 			{to: "rules.merge-reorganize-sibling"},
 			{to: "terms.reorganize"},
 		]
-		source: {section: "削除マークと物理削除", lines: [517]}
+		source: {section: "削除マークと物理削除", lines: [518]}
 	}
 	"merge-relink": {
 		of:    "btree.node"
@@ -294,7 +294,7 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "relations.node-siblings"},
 		]
-		source: {section: "削除マークと物理削除", lines: [518]}
+		source: {section: "削除マークと物理削除", lines: [519]}
 	}
 	"underflow": {
 		of:         "btree.node"
@@ -306,7 +306,7 @@ rules: {
 			{to: "rules.data-size"},
 			{to: "rules.merge-threshold"},
 		]
-		source: {section: "削除マークと物理削除", lines: [519]}
+		source: {section: "削除マークと物理削除", lines: [520]}
 	}
 	"merge-threshold": {
 		of:         "btree.node"
@@ -314,7 +314,7 @@ rules: {
 		name:       "マージの閾値"
 		expression: "ページサイズ × 50 / 100"
 		quantities: [{subject: "マージの閾値", value: 8192, unit: "バイト", given: "16 KB のページ"}]
-		source:     {section: "削除マークと物理削除", lines: [521]}
+		source:     {section: "削除マークと物理削除", lines: [522]}
 	}
 	"try-merge": {
 		of:        "btree.node"
@@ -345,7 +345,7 @@ rules: {
 			{to: "rules.data-size"},
 			{to: "elements.btree.node.record"},
 		]
-		source: {section: "削除マークと物理削除", lines: [522, 523, 524]}
+		source: {section: "削除マークと物理削除", lines: [523, 524, 525]}
 	}
 	"can-merge": {
 		of:         "btree.node"
@@ -380,7 +380,7 @@ rules: {
 			{to: "terms.underflow"},
 			{to: "rules.merge-threshold"},
 		]
-		source: {section: "削除マークと物理削除", lines: [525, 526, 527, 532, 533, 534, 535, 536]}
+		source: {section: "削除マークと物理削除", lines: [526, 527, 528, 533, 534, 535, 536, 537]}
 	}
 	"merge-reorganize-sibling": {
 		of:    "btree.node"
@@ -394,7 +394,7 @@ rules: {
 			{to: "elements.btree.node.freeSpace"},
 			{to: "terms.reorganize"},
 		]
-		source: {section: "削除マークと物理削除", lines: [528]}
+		source: {section: "削除マークと物理削除", lines: [529]}
 	}
 	"merge-left": {
 		of:    "btree.node"
@@ -412,7 +412,7 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 		]
-		source: {section: "削除マークと物理削除", lines: [529]}
+		source: {section: "削除マークと物理削除", lines: [530]}
 	}
 	"merge-right": {
 		of:    "btree.node"
@@ -431,7 +431,7 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 		]
-		source: {section: "削除マークと物理削除", lines: [530, 531]}
+		source: {section: "削除マークと物理削除", lines: [531, 532]}
 	}
 	"no-redistribute": {
 		of:        "btree.node"
@@ -441,6 +441,6 @@ rules: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node.record"},
 		]
-		source: {section: "削除マークと物理削除", lines: [537]}
+		source: {section: "削除マークと物理削除", lines: [538]}
 	}
 }

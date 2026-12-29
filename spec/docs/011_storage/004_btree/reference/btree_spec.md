@@ -153,6 +153,7 @@
   - ラッチを解放した後に、リーフノードの中を探す: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L1252-L1258)
   - 前へ進む走査で左のリーフノードへ移る (保存、コミット、左と手元のラッチで復元): [btr_pcur_t::move_backward_from_page](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0pcur.cc#L360-L413)
   - 左のリーフノード、手元のリーフノードの順にラッチを取る: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L296-L322)
+  - 2 つのラッチを取ったあと、左のリーフノードが左の兄弟ノードのままかを確かめ、違えば両方のラッチを解放する: [btr_cur_optimistic_latch_leaves](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L356-L402)
 - 挿入と分割
   - 楽観的挿入: [btr_cur_optimistic_insert](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L2661) (説明は [btr0cur.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0cur.h#L234-L240))
   - 悲観的挿入: [btr_cur_pessimistic_insert](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L2929) (説明は [btr0cur.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0cur.h#L260-L264))

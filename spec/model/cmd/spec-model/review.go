@@ -3,6 +3,8 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io/fs"
+	"os"
 	"os/exec"
 	"path"
 	"path/filepath"
@@ -16,6 +18,12 @@ const reviewedDir = "reviewed"
 // modelReview は、モデルを仕様書と読み比べるレビューの記録に付けるキーの頭
 const modelReview = "model-review-"
 
+// coverageReview は、ページがモデルを覆う表をページと読み比べるレビューの記録に付けるキーの頭
+const coverageReview = "coverage-review-"
+
+// coverageTables は、ページがモデルを覆う表を置くディレクトリ (リポジトリの直下からのパス)
+const coverageTables = "spec/visualize/coverage"
+
 // scopedReviews は、モデルのレビューのほかに、モジュールごとに記録するレビュー
 // 記録の対象にするファイルは、リポジトリの直下の .markgate.yml がキーごとに持つ
 var scopedReviews = []struct {
@@ -24,7 +32,20 @@ var scopedReviews = []struct {
 }{
 	{prefix: "mysql-review-", skill: "verify-spec-against-mysql"},
 	{prefix: "property-review-", skill: "verify-properties"},
-	{prefix: "coverage-review-", skill: "verify-coverage"},
+	{prefix: coverageReview, skill: "verify-coverage"},
+}
+
+// hasCoverageTable は、dir のモジュールがページがモデルを覆う表を持つかを返す
+func hasCoverageTable(models, root, dir string) (bool, error) {
+	rel, err := filepath.Rel(models, dir)
+	if err != nil {
+		return false, fmt.Errorf("find table of %s: %w", dir, err)
+	}
+	_, err = os.Stat(filepath.Join(root, coverageTables, rel+".json"))
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	}
+	return err == nil, err
 }
 
 var notKeyCharacter = regexp.MustCompile(`[^a-z0-9]+`)
@@ -78,7 +99,7 @@ func packagePath(root string) (string, error) {
 	return filepath.ToSlash(rel), nil
 }
 
-// verifyReviews は、レビューの対象のファイルが最後のレビューの後に変わったモジュールを、レビューごとに返す
+// verifyReviews は、レビューの対象のファイルが最後のレビューの後に変わったモジュールと、MySQL と比べ直していないモジュールを返す
 func verifyReviews(models, root string) ([]string, error) {
 	dirs, err := moduleDirs(models)
 	if err != nil {
@@ -110,19 +131,32 @@ func verifyReviews(models, root string) ([]string, error) {
 		if !fresh {
 			stale = append(stale, fmt.Sprintf("%s: no review is recorded for the current state of the model and %s; follow the skill verify-model, then run: go run ./cmd/spec-model review set %s", dir, mod.model.file, dir))
 		}
-		scoped, err := verifyScopedReviews(models, dir)
+		scoped, err := verifyScopedReviews(models, root, dir)
 		if err != nil {
 			return nil, err
 		}
 		stale = append(stale, scoped...)
+		uncompared, err := verifyComparison(models, dir, mod.model.root)
+		if err != nil {
+			return nil, err
+		}
+		stale = append(stale, uncompared...)
 	}
 	return stale, nil
 }
 
 // verifyScopedReviews は、dir のモジュールの scopedReviews のうち、対象のファイルが最後のレビューの後に変わったものを返す
-func verifyScopedReviews(models, dir string) ([]string, error) {
+// ページがモデルを覆う表を持たないモジュールには、表のレビューの記録を求めない
+func verifyScopedReviews(models, root, dir string) ([]string, error) {
+	hasTable, err := hasCoverageTable(models, root, dir)
+	if err != nil {
+		return nil, err
+	}
 	var stale []string
 	for _, review := range scopedReviews {
+		if review.prefix == coverageReview && !hasTable {
+			continue
+		}
 		key, err := reviewKey(review.prefix, models, dir)
 		if err != nil {
 			return nil, err

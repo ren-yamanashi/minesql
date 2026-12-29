@@ -12,3 +12,4 @@ coverage.*
 memo.md
 __legacy/
 node_modules/
+__pycache__/
