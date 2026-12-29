@@ -5,6 +5,7 @@
 - `schema.cue`: the shape every model follows
 - `models/`: one directory per module
 - `cmd/spec-model`: the checks and the commands of the review below
+- `cmd/page-texts`: the check of the texts of the pages against the glossary, and the lists that the review of the texts reads first
 - `mysql-compare/`: the comparisons of the items with a running MySQL server, one directory per module
 - `tla/`: the descriptions in TLA+ of the rules whose result depends on the order of the threads, one directory per module
 
@@ -19,6 +20,7 @@
 - a field put on a sentence of an item (`quantities`, `reasons`, `latches`, `examples`) names (in `part`) a sentence that the item does not have, or a link does so in `from`, or the mark of what differs from MySQL (`differsFromMySQL`) names a part that the item does not have
 - for a module that has a directory in `mysql-compare/`, an item that is not marked as a whole with `differsFromMySQL` is named by no comparison and has no reason in `uncompared.json`, or a comparison or a reason names what the model does not have
 - a description in `tla/` names an item, or a part of an item, that the model does not have
+- a text of the pages (`spec/visualize/texts.json`) has a word that the glossary (`spec/docs/glossary.md`) tells not to use
 
 ## Comparison with MySQL
 
@@ -46,6 +48,7 @@ The checks find a line of the specification that no item cites. They do not find
 | The specification against the source of MySQL                | `verify-spec-against-mysql` | the specification of the module (`.markgate.yml`)                                     |
 | The properties of the tests against the model                | `verify-properties`         | the model of the module and the tests of its properties (`.markgate.yml`)             |
 | The table of the pages that show the items against the pages | `verify-coverage`           | the model of the module and its table in `spec/visualize/coverage/` (`.markgate.yml`) |
+| The texts of the pages against one another and the glossary  | `verify-page-texts`         | the texts of every module in `spec/visualize/texts.json` (`.markgate.yml`)            |
 
 A module without a table in `spec/visualize/coverage/` is not asked for the record of `verify-coverage`. A module has its table from its first page that a row of the table can name.
 

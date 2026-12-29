@@ -26,6 +26,10 @@ vp dev               # http://localhost:5310
 
 `vp run check` and `vp run test` export the models first.
 
+## List of the texts
+
+`texts.json` lists the Japanese texts that a page shows, and `vp run check` fails when it differs from the models and the code. After a change of a text, `vp run write-texts` writes it again. [docs/verification.md](../../docs/verification.md) says what the list is for.
+
 ## Arrange the class diagrams
 
 Under `vp dev`, the button 配置を直す of the page `model` lets the reader drag the boxes and the lines, and each change is written to `src/pages/model/classes/arrangement.json`, which is the arrangement that everyone sees. The file names a diagram by the element whose inside it shows, with the module before it (e.g. `011_storage/004_btree:btree.node`), and the diagram of the modules is `whole`. A diagram that is not in the file is placed automatically. After a change of the model, a test fails if the file lacks a box or a line of a diagram in it, or has one too many: arrange that diagram again.

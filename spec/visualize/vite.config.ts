@@ -12,8 +12,17 @@ export default defineConfig({
         command: "node scripts/export-model.ts",
         cache: false,
       },
+      "write-texts": {
+        command: ["node scripts/export-model.ts", "node scripts/page-texts.ts write"],
+        cache: false,
+      },
       check: {
-        command: ["node scripts/export-model.ts", "node scripts/check-coverage.ts", "tsc --noEmit"],
+        command: [
+          "node scripts/export-model.ts",
+          "node scripts/check-coverage.ts",
+          "node scripts/page-texts.ts",
+          "tsc --noEmit",
+        ],
         cache: false,
       },
       test: {

@@ -71,7 +71,7 @@ const readJson = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 const LISTING_PAGES = ["layouts", "model", "rules", "terms"];
 
 /** The module that the meta of a page names by a constant of src/model/model.ts, like `module: BTREE`. */
-function moduleOf(page: string): string | undefined {
+export function moduleOf(page: string): string | undefined {
   const constant = /\bmodule: (\w+)/.exec(readFileSync(join(pagesDir, page, "meta.ts"), "utf8"))?.[1];
   if (constant === undefined) return undefined;
   const declared = new RegExp(`export const ${constant} = "([^"]+)"`);
@@ -92,7 +92,7 @@ function readPages(module: string): Record<string, string> {
 }
 
 /** The modules that have a model, as "011_storage/004_btree". */
-const readModules = (): string[] =>
+export const readModules = (): string[] =>
   readdirSync(generated, { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".json") && file.includes("/"))
     .map((file) => file.replace(/\.json$/, ""))
