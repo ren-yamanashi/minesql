@@ -27,6 +27,7 @@ export const examples: readonly Example[] = [
     log: from(change(1), reserve(2), change(3), commit(3)),
     operation: write,
   },
+  { title: "フラッシュリストに入る順が前後する", log: from(reserve(1), change(2)), operation: { kind: "copy", by: 1 } },
   { title: "サーバーだけがクラッシュする", log: spread, operation: { kind: "crash", what: "server" } },
   { title: "OS ごとクラッシュする", log: spread, operation: { kind: "crash", what: "os" } },
 ];

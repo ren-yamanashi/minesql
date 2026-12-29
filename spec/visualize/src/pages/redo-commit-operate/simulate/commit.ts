@@ -39,6 +39,6 @@ export function commit(trace: Trace, id: TransactionId): void {
     note: `${eventOf(end)} 番の待ちのイベントで眠る。書き込みのスレッドと同期のスレッドが進むと、起こされる`,
     rules: [{ rule: "wait-event-index" }, { rule: "sleep-time" }],
     focus: { transactions: [id] },
-    result: `トランザクション ${id} は、LSN ${end} までの同期を待っている。コミットはまだ返っていない`,
+    result: `トランザクション ${id} は、LSN ${end} までの同期を待っている。コミットの完了はまだ返していない`,
   });
 }

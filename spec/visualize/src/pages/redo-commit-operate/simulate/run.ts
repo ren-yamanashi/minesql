@@ -45,12 +45,14 @@ export function canRun(log: Log, operation: Operation): boolean {
 function fateOf(log: Log, what: Crash, { id, state, commitLsn = 0 }: Transaction): string | undefined {
   const name = `トランザクション ${id}`;
   if (state === "idle") return undefined;
-  if (state === "committed") return `${name} は、コミットが返っていて、必ず残る`;
+  if (state === "committed") return `${name} は、コミットの完了を返しているので、必ず残る`;
   if (state !== "waiting") return `${name} の進行中の変更は、コミットしていないので取り消される`;
-  if (commitLsn <= survivingLsn(log, what)) return `${name} は、コミットが返る前でも、記録が残るのでコミット済みになる`;
+  if (commitLsn <= survivingLsn(log, what))
+    return `${name} は、コミットの mini-transaction の redo ログが残るので、完了を返す前でもコミット済みになる`;
   // The OS may have written a part of its buffer to the disk by itself
-  if (commitLsn <= log.written) return `${name} は、コミットの記録が同期の前なので、残るとは限らない`;
-  return `${name} は、コミットの記録が失われるので取り消される`;
+  if (commitLsn <= log.written)
+    return `${name} は、コミットの mini-transaction の redo ログが同期の前なので、残るとは限らない`;
+  return `${name} は、コミットの mini-transaction の redo ログが失われるので取り消される`;
 }
 
 function crash(trace: Trace, what: Crash): void {

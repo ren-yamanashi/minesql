@@ -12,7 +12,6 @@ import {
   setTransaction,
   startOf,
 } from "../log";
-import { spansOf } from "../place";
 import { BYTES, type TransactionId } from "../scale";
 import type { Trace } from "./trace";
 
@@ -34,17 +33,17 @@ export function reserveChange(trace: Trace, id: TransactionId): void {
   trace.log = setTransaction(reserve(trace.log, id, "change"), id, { state: "copying" });
   const mtr = trace.log.mtrs.at(-1) as Mtr;
   const isFirst = trace.log.mtrs.length === 1;
-  const isSplit = spansOf(mtr).length > 1;
-  const split = "。ログブロックの境界をまたぐので、LSN はヘッダーとチェックサムの 16 バイトの分も進む";
+  const isPastBlock = endOf(mtr) - startOf(mtr) > BYTES.change;
+  const past = "。ログブロックのデータ部の終わりに届くので、LSN はチェックサムとヘッダーの 16 バイトの分も進む";
   trace.show({
     path: steps("reserve"),
-    note: `${BYTES.change} バイトの領域を予約する。開始 LSN は ${startOf(mtr)}、終了 LSN は ${endOf(mtr)}。redo ログの先頭からのデータのバイト数は ${mtr.data.from} から ${mtr.data.to} に進む${isSplit ? split : ""}`,
+    note: `${BYTES.change} バイトの領域を予約する。開始 LSN は ${startOf(mtr)}、終了 LSN は ${endOf(mtr)}。redo ログの先頭からのデータのバイト数は ${mtr.data.from} から ${mtr.data.to} に進む${isPastBlock ? past : ""}`,
     rules: [
       { rule: "reserve-on-commit" },
       { rule: "reserve-by-data-bytes" },
       { rule: "lsn-from-data-bytes" },
       ...(isFirst ? [{ rule: "initial-lsn" }] : []),
-      ...(isSplit ? [{ rule: "lsn-in-data-part" }] : []),
+      ...(isPastBlock ? [{ rule: "lsn-in-data-part" }] : []),
     ],
     focus: { ...focus, parts: ["log-buffer"] },
   });

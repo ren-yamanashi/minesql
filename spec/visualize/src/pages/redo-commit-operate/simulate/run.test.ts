@@ -3,10 +3,10 @@ import { describe, expect, it } from "vite-plus/test";
 import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { BLOCK, DATA, HEADER } from "../../redo-overview/figures/lsn";
 import { examples } from "../examples";
-import { copiedLsn, currentLsn, endOf, type Log, startLog, startOf, transactionOf } from "../log";
+import { copiedLsn, currentLsn, endOf, type Log, pageOf, startLog, startOf, transactionOf } from "../log";
 import { redoFlows, redoRules } from "../model-text";
 import { ruleTitle } from "../rule-title";
-import { type TransactionId, TRANSACTIONS } from "../scale";
+import { BYTES, type TransactionId, TRANSACTIONS } from "../scale";
 import { after, canRun, type Operation, run } from "./run";
 import type { Frame } from "./trace";
 
@@ -131,10 +131,11 @@ describe("run", () => {
     const results = [server, os].map(({ log, operation }) => run(log, operation).at(-1)?.result);
 
     // THEN
-    expect(results[0]).toContain("トランザクション 2 は、コミットが返る前でも、記録が残るのでコミット済みになる");
-    expect(results[1]).toContain("トランザクション 2 は、コミットの記録が同期の前なので、残るとは限らない");
+    const redo = "トランザクション 2 は、コミットの mini-transaction の redo ログが";
+    expect(results[0]).toContain(`${redo}残るので、完了を返す前でもコミット済みになる`);
+    expect(results[1]).toContain(`${redo}同期の前なので、残るとは限らない`);
     for (const result of results) {
-      expect(result).toContain("トランザクション 1 は、コミットが返っていて、必ず残る");
+      expect(result).toContain("トランザクション 1 は、コミットの完了を返しているので、必ず残る");
       expect(result).toContain("トランザクション 3 の進行中の変更は、コミットしていないので取り消される");
     }
   });
@@ -147,7 +148,7 @@ describe("run", () => {
     const results = (["server", "os"] as const).map((what) => run(log, { kind: "crash", what }).at(-1)?.result);
 
     // THEN
-    const canceled = "トランザクション 1 は、コミットの記録が失われるので取り消される";
+    const canceled = "トランザクション 1 は、コミットの mini-transaction の redo ログが失われるので取り消される";
     expect(results).toEqual([canceled, canceled]);
   });
 
@@ -195,6 +196,9 @@ function countedLsn(bytes: number): number {
   }
   return lsn;
 }
+
+/** The wait event of an LSN, as the rule of the model calculates it. */
+const eventAt = (lsn: number): number => Math.floor((lsn - 1) / 512) % 2048;
 
 describe("run, on any redo log", () => {
   it("gives the mini-transactions ranges without a gap, whose LSN counts the headers and the checksums", async () => {
@@ -269,6 +273,82 @@ describe("run, on any redo log", () => {
         }
         earlier = log;
       }
+    });
+  });
+
+  it("holds the latch of a page from its change until the page is in the flush list, and leaves it only to a stopped transaction", async () => {
+    await checkEach((_, one, frames) => {
+      if (one.kind === "change" || one.kind === "reserve" || one.kind === "copy") {
+        const holding = frames.filter(({ path }) => path.every(({ step }) => step !== "release"));
+        expect(holding.map(({ log }) => transactionOf(log, one.by).latched)).toEqual(
+          holding.map(() => pageOf(one.by, "change")),
+        );
+      }
+      for (const { state, latched } of last(frames).transactions)
+        expect(latched !== undefined).toBe(state === "copying");
+    });
+  });
+
+  it("reserves a range at the step that reserves and not while it collects, and copies no record to it yet", async () => {
+    await checkEach((before, { kind }, frames) => {
+      if (kind !== "change" && kind !== "reserve") return;
+      const [modify, reserved] = frames;
+      expect(stepsOf([modify, reserved])).toEqual(["modify", "reserve"]);
+      expect(modify.log.mtrs).toEqual(before.mtrs);
+      expect(reserved.log.mtrs.slice(0, -1)).toEqual(before.mtrs);
+      expect(reserved.log.mtrs.at(-1)?.isCopied).toBe(false);
+    });
+  });
+
+  it("says that the LSN passes a header and a checksum when, and only when, it moves by more than the bytes reserved", async () => {
+    await checkEach((before, { kind }, frames) => {
+      if (kind !== "change" && kind !== "reserve") return;
+      const isPast = currentLsn(last(frames)) - currentLsn(before) > BYTES.change;
+      expect(rulesOf(frames).includes("lsn-in-data-part")).toBe(isPast);
+    });
+  });
+
+  it("wakes the threads on the events that the synchronization passed, by the flusher when it is one event", async () => {
+    await checkEach((before, { kind }, frames) => {
+      if (kind !== "flush" || before.synced === before.written) return;
+      const [first, final] = [eventAt(before.synced + 1), eventAt(before.written)];
+      const waiting = before.transactions.filter(({ state }) => state === "waiting");
+      const passed = waiting.filter(({ commitLsn = 0 }) => eventAt(commitLsn) >= first && eventAt(commitLsn) <= final);
+      const [, notice] = frames;
+      expect(notice.focus?.transactions).toEqual(passed.map(({ id }) => id));
+      expect(notice.note).toContain(first === final ? `${first} 番の` : `${first} 番から ${final} 番までの`);
+      expect(notice.text?.startsWith("同期のスレッドが")).toBe(first === final);
+      expect(rulesOf([notice]).includes("notify-by-flusher")).toBe(first === final);
+      expect(rulesOf([notice]).includes("notify-up-to-synced")).toBe(first !== final);
+    });
+  });
+
+  it("sleeps on the event of the LSN that the commit waits for", async () => {
+    await checkEach((_, one, frames) => {
+      if (one.kind !== "commit") return;
+      const { commitLsn = 0 } = transactionOf(last(frames), one.by);
+      expect(frames.at(-1)?.note).toContain(`${eventAt(commitLsn)} 番の待ちのイベントで眠る`);
+    });
+  });
+
+  it("starts nothing of a transaction that waits for its commit", async () => {
+    await checkEach((_, __, frames) => {
+      const log = last(frames);
+      const waiting = log.transactions.filter(({ state }) => state === "waiting");
+      const started = waiting.flatMap(({ id }) => [change(id), reserve(id), copy(id), commit(id)]);
+      expect(started.filter((one) => canRun(log, one))).toEqual([]);
+    });
+  });
+
+  it("calls it a group commit only when two commits or more return, and an order that differs only when a larger LSN is ahead", async () => {
+    await checkEach((before, _, frames) => {
+      const committed = (log: Log) => log.transactions.filter(({ state }) => state === "committed").map(({ id }) => id);
+      const returned = committed(last(frames)).filter((id) => !committed(before).includes(id));
+      expect(rulesOf(frames).includes("group-commit")).toBe(returned.length > 1);
+      const { flush: list } = last(frames);
+      const isAdded = list.length > before.flush.length;
+      const differs = isAdded && before.flush.some(({ lsn }) => lsn > list[0].lsn);
+      expect(rulesOf(frames).includes("flush-order-window")).toBe(differs);
     });
   });
 

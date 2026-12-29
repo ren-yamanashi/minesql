@@ -69,7 +69,7 @@
     "pages": ["redo-overview"]
   },
   "elements.masterThread": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the values of the configuration file"
+    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
   },
   "relations.file-header": {
     "pages": ["redo-overview"]
@@ -513,19 +513,19 @@
     "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
   },
   "rules.write-wait": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the values of the configuration file"
+    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
   },
   "rules.spin-limit": {
     "pages": ["redo-commit-operate"]
   },
   "rules.sync-time-average": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the values of the configuration file"
+    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
   },
   "rules.cpu-usage-interval": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the values of the configuration file"
+    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
   },
   "rules.cpu-usage": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the values of the configuration file"
+    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
   },
   "rules.wait-event-index": {
     "pages": ["redo-commit-operate"]
@@ -537,7 +537,7 @@
     "pages": ["redo-commit-operate"]
   },
   "rules.wait-config": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the values of the configuration file"
+    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
   },
   "rules.writer-capacity": {
     "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"

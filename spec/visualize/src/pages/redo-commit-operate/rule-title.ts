@@ -7,7 +7,7 @@ const TITLES: Record<string, string> = {
   "reserve-by-data-bytes": "予約する領域の大きさ",
   "initial-lsn": "最初の LSN",
   "lsn-in-data-part": "LSN が指すバイト",
-  "copy-on-commit": "予約した後の順",
+  "copy-on-commit": "写すことと、フラッシュリストに入れることの順",
   "concurrent-copy": "ログバッファへ並行して写す",
   "flush-order-window": "フラッシュリストに入れる順の前後",
   "release-after-copy": "ラッチを解放する時点",

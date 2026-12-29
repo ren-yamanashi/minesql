@@ -67,8 +67,8 @@ function notify(trace: Trace, first: number, last: number): void {
   const events = isOne ? `${first} 番の待ちのイベント` : `${first} 番から ${last} 番までの待ちのイベント`;
   const isLast = woken.length === 0;
   trace.show({
-    text: `${who}が、待っているスレッドを起こす`,
-    note: `同期が済んだ LSN の進みは、${events}に${isOne ? "収まる" : "またがる"}。${isLast ? "このイベントで眠っているスレッドはいない" : `${namesOf(woken)} が起きる`}`,
+    text: `${who}が、同期が済んだことを知らせる`,
+    note: `同期が済んだ LSN の進みは、${events}に${isOne ? "収まる" : "またがる"}。${isLast ? `${isOne ? "この" : "これらの"}イベントで眠っているスレッドはいない` : `${namesOf(woken)} が起きる`}`,
     rules: [{ rule: "woken-by-notifier" }, { rule: isOne ? "notify-by-flusher" : "notify-up-to-synced" }],
     focus: { transactions: woken.map(({ id }) => id) },
     result: isLast ? `同期が済んだ LSN が ${synced} になった` : undefined,
@@ -80,7 +80,7 @@ function notify(trace: Trace, first: number, last: number): void {
       note: `待っている LSN に、同期が済んだ LSN の ${synced} がまだ届いていない`,
       rules: [{ rule: "sleep-time" }],
       focus: { transactions: early.map(({ id }) => id) },
-      result: done.length === 0 ? `同期が済んだ LSN が ${synced} になった。返ったコミットは無い` : undefined,
+      result: done.length === 0 ? `同期が済んだ LSN が ${synced} になった。完了を返したコミットは無い` : undefined,
     });
   }
   if (done.length === 0) return;
@@ -88,10 +88,10 @@ function notify(trace: Trace, first: number, last: number): void {
   const isGroup = done.length > 1;
   trace.show({
     path: visits("commit-wait", "sleep"),
-    text: `${namesOf(done)} のコミットが返る`,
+    text: `${namesOf(done)} が、コミットの完了を返す`,
     note: `同期が済んだ LSN の ${synced} が、待っている LSN に届いた${isGroup ? `。${done.length} つのコミットが、1 回の同期で済んだ` : ""}`,
     rules: [{ rule: "commit-waits-sync" }, ...(isGroup ? [{ rule: "group-commit" }] : [])],
     focus: { transactions: done.map(({ id }) => id) },
-    result: `${namesOf(done)} のコミットが返った`,
+    result: `${namesOf(done)} が、コミットの完了を返した`,
   });
 }

@@ -15,7 +15,7 @@ function stateText({ state, latched, commitLsn }: Transaction): string {
     case "waiting":
       return `LSN ${commitLsn} までの同期を待っている`;
     case "committed":
-      return `コミットが返った (LSN ${commitLsn})`;
+      return `コミットの完了を返した (LSN ${commitLsn})`;
   }
 }
 
