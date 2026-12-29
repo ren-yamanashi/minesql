@@ -315,7 +315,7 @@
     "pages": ["buffer-operate"]
   },
   "rules.large-scan": {
-    "reason": "No page that chooses its items shows it"
+    "pages": ["buffer-questions"]
   },
   "rules.evict-from-tail": {
     "pages": ["buffer-overview"]
@@ -372,6 +372,12 @@
     "reason": "No page that chooses its items shows it"
   },
   "rules.round-order": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.large-scan-reads": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.flush-at-shutdown": {
     "pages": ["buffer-operate"]
   },
   "rules.woken-round": {
