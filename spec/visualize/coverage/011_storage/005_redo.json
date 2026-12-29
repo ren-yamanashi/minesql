@@ -69,7 +69,7 @@
     "pages": ["redo-overview"]
   },
   "elements.masterThread": {
-    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
   },
   "relations.file-header": {
     "pages": ["redo-overview"]
@@ -171,10 +171,10 @@
     "pages": ["redo-overview"]
   },
   "responsibilities.no-encryption-archive": {
-    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
+    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "responsibilities.no-disable-statement": {
-    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
+    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "responsibilities.no-apply": {
     "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
@@ -192,7 +192,7 @@
     "pages": ["redo-overview"]
   },
   "terms.spin": {
-    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
   },
   "rationales.changed-part-by-type": {
     "reason": "Not shown yet: the overview says that a record has only the changed part of a page, without the reason that this keeps the redo log small"
@@ -213,19 +213,19 @@
     "reason": "Not shown yet: the overview shows that a file is used again, without the reason that this keeps the files within the capacity"
   },
   "rationales.default-configuration": {
-    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
+    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "flows.checkpointer-round": {
     "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
   },
   "flows.commit-wait": {
-    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
   },
   "flows.mini-transaction-commit": {
     "pages": ["redo-overview"]
   },
   "rules.always-background-threads": {
-    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
+    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "rules.body-by-type": {
     "pages": ["redo-overview"]
@@ -321,7 +321,7 @@
     "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
   },
   "rules.no-legacy-types": {
-    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
+    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "rules.no-transaction-id": {
     "reason": "Not shown yet: the overview draws a record as its type, its page and its body, without saying that it has no transaction ID"
@@ -408,7 +408,7 @@
     "pages": ["redo-overview"]
   },
   "rules.commit-always-syncs": {
-    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
+    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "rules.write-ahead-padding": {
     "reason": "Not shown yet: the overview shows the range that the log writer writes next, without the padding of the write"
@@ -441,7 +441,7 @@
     "pages": ["redo-overview"]
   },
   "rules.no-length-top-bit": {
-    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
+    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "rules.write-ahead-config": {
     "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
@@ -450,7 +450,7 @@
     "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
   },
   "rules.no-disabled-flags": {
-    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
+    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "rules.write-checkpoint": {
     "pages": ["redo-overview"]
@@ -513,31 +513,31 @@
     "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
   },
   "rules.write-wait": {
-    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
   },
   "rules.spin-limit": {
-    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
   },
   "rules.sync-time-average": {
-    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
   },
   "rules.cpu-usage-interval": {
-    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
   },
   "rules.cpu-usage": {
-    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
   },
   "rules.wait-event-index": {
-    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
   },
   "rules.notify-up-to-synced": {
     "pages": ["redo-overview"]
   },
   "rules.sleep-time": {
-    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
   },
   "rules.wait-config": {
-    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
   },
   "rules.writer-capacity": {
     "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
