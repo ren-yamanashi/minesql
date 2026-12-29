@@ -12,7 +12,7 @@ rules: {
 			{to: "elements.redo.threads.writeNotifier"},
 			{to: "elements.redo.threads.flushNotifier"},
 		]
-		source:           {section: "バックグラウンドスレッド", lines: [388]}
+		source:           {section: "バックグラウンドスレッド", lines: [386, 388]}
 		differsFromMySQL: true
 	}
 	"commit-waits-sync": {
@@ -33,6 +33,8 @@ rules: {
 		of:        "redo.threads.flushNotifier"
 		shape:     "invariant"
 		statement: "待っているスレッドは、同期の通知のスレッドに起こされる"
+		actor:     "同期の通知のスレッド"
+		recipient: "待っているスレッド"
 		links: [
 			{to: "rules.commit-waits-sync", as: "follows"},
 			{to: "rules.notify-up-to-synced"},
@@ -56,7 +58,7 @@ rules: {
 		shape:            "invariant"
 		statement:        "コミットのたびに書いて同期する形に固定し、設定は持たない"
 		links:            [{to: "rules.commit-waits-sync", as: "refines"}]
-		source:           {section: "トランザクションのコミット", lines: [421]}
+		source:           {section: "トランザクションのコミット", lines: [419, 421]}
 		differsFromMySQL: true
 	}
 	"write-wait": {
@@ -136,17 +138,18 @@ rules: {
 		source: {section: "コミットするスレッドの待ち方", lines: [432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 457, 458, 459, 460]}
 	}
 	"sync-time-average": {
-		of:        "redo.threads.flusher"
-		shape:     "invariant"
-		on:        "同期の待ち"
-		statement: "同期にかかる平均の時間が `innodb_log_wait_for_flush_spin_hwm` (既定 400 マイクロ秒) 以上なら、上限回数を 0 にする"
+		of:    "redo.threads.flusher"
+		shape: "reaction"
+		on:    "同期の待ち"
+		when:  "同期にかかる平均の時間が `innodb_log_wait_for_flush_spin_hwm` (既定 400 マイクロ秒) 以上"
+		then:  "上限回数を 0 にする"
 		notes: [
 			"同期にかかる平均の時間は、同期のスレッドが測る",
 			"30 回の同期か 30 秒 (`innodb_flushing_avg_loops`、既定 30) ごとに、その間の同期にかかった時間の平均にする",
 		]
 		quantities: [
-			{part: "statement", subject: "同期にかかる平均の時間", op: ">=", value: 400, unit: "マイクロ秒", given: "既定"},
-			{part: "statement", subject: "上限回数", value: 0},
+			{part: "when", subject: "同期にかかる平均の時間", op: ">=", value: 400, unit: "マイクロ秒", given: "既定"},
+			{part: "then", subject: "上限回数", value: 0},
 			{part: "notes.2", subject: "平均を取る同期の回数", value: 30, unit: "回", given: "既定"},
 			{part: "notes.2", subject: "平均を取る時間", value: 30, unit: "秒", given: "既定"},
 		]
@@ -198,6 +201,7 @@ rules: {
 			{to: "flows.commit-wait", part: "steps.sleep"},
 			{to: "rules.notify-up-to-synced"},
 			{to: "rules.wait-config"},
+			{to: "rules.write-wait", from: "notes.2"},
 		]
 		source: {section: "コミットするスレッドの待ち方", lines: [449, 450, 451]}
 	}
@@ -244,7 +248,7 @@ rules: {
 			{to: "rules.wait-event-index", as: "refines"},
 		]
 		source:           {section: "コミットするスレッドの待ち方", lines: [462, 463]}
-		differsFromMySQL: true
+		differsFromMySQL: ["statement"]
 	}
 }
 
@@ -275,15 +279,21 @@ flows: {
 				kind:  "action"
 				text:  "上限回数まで、同期が済んだ LSN を確かめながら CPU を手放さずに繰り返す (スピン)"
 				actor: "コミットするスレッド"
-				next:  "sleep"
+				next:  "reached"
 				links: [
 					{to: "terms.spin"},
 					{to: "elements.redo.logBuffer", part: "attributes.同期が済んだ LSN"},
 				]
 			}
+			// 仕様書は、届かない方の先だけを述べる
+			"reached": {
+				kind:     "decision"
+				question: "同期が済んだ LSN が自分の終了 LSN に届いたか"
+				no:       "sleep"
+			}
 			"sleep": {
 				kind:  "action"
-				text:  "届かなければ、待ちのイベントで眠り、起きるたびに同期が済んだ LSN を確かめる"
+				text:  "待ちのイベントで眠り、起きるたびに同期が済んだ LSN を確かめる"
 				actor: "コミットするスレッド"
 				links: [
 					{to: "rules.wait-event-index"},

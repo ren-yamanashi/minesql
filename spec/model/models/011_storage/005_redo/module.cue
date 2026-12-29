@@ -261,7 +261,10 @@ elements: {
 			{to: "rules.undo-first"},
 			{to: "responsibilities.no-incomplete-transaction"},
 		]
-		source: {section: "構成要素", lines: [61]}
+		source: [
+			{section: "構成要素", lines: [61]},
+			{section: "redo ログレコード", lines: [177]},
+		]
 	}
 	"buffer": {
 		name:     "バッファプール"
@@ -506,8 +509,24 @@ excluded: {
 		reason: "図の種類を宣言する行で、節点も矢印も書かない"
 	}
 	"mysql-only": {
-		lines:  [102, 295, 386, 419, 464, 538]
-		reason: "MineSQL が従わない MySQL の仕様 (持たない型、動かしながらの容量の変更、書き込みと同期のスレッドを止める設定、コミットで同期しない設定、待ち方の設定をシステム変数で持つこと、スレッドの数に足す値)。MineSQL の仕様は rules の no-legacy-types、capacity-config、always-background-threads、commit-always-syncs、wait-config、margin-thread-count が持つ"
+		lines:  [102, 295, 464]
+		reason: "MineSQL が従わない MySQL の仕様 (持たない型、動かしながらの容量の変更、待ち方の設定をシステム変数で持つこと)。MineSQL の仕様は rules の no-legacy-types、capacity-config、wait-config が持つ"
+	}
+	// 次の 3 つの行は、MineSQL も従う部分を rules が引くので、従わない部分だけを外す
+	"mysql-only-stop-threads": {
+		lines:  [386]
+		part:   "設定で書き込みと同期の 4 本を止めると、コミットするスレッドが自分で書いて同期すること"
+		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の always-background-threads が持つ"
+	}
+	"mysql-only-commit-modes": {
+		lines:  [419]
+		part:   "書くだけにする設定と、何もしない設定も選べること"
+		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の commit-always-syncs が持つ"
+	}
+	"mysql-only-thread-concurrency": {
+		lines:  [538]
+		part:   "`innodb_thread_concurrency` の値を足すことと、その既定"
+		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の margin-thread-count が持つ"
 	}
 	"mysql-only-note": {
 		lines:  [81]

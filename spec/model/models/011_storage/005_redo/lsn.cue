@@ -17,7 +17,6 @@ rules: {
 		of:         "redo.lsn"
 		shape:      "formula"
 		name:       "LSN"
-		on:         "redo ログの先頭からのデータのバイト数 d を、次の式で LSN に直す"
 		expression: "floor(d / 496) × 512 + (d mod 496) + 12"
 		terms: [
 			{term: "d", meaning: "redo ログの先頭からのデータのバイト数"},

@@ -64,7 +64,7 @@ layouts: {
 			{name: "フィールドの数", at: {order: 3}, size: 2, unit: "byte", meaning: "インデックスのフィールドの数 (行バージョンがあれば、削除したカラムを含めた数)"},
 			{name: "INSTANT ADD の前のフィールドの数", at: {order: 4}, size: 2, unit: "byte", meaning: "8.0.29 より前の INSTANT ADD で使う欄", when: "フラグの 0x04 が立つとき"},
 			{name: "ユニークなフィールドの数", at: {order: 5}, size: 2, unit: "byte", meaning: "下の規則で決まる数"},
-			{name: "フィールドごとの長さ", at: {order: 6}, size: "2 × フィールドの数", unit: "byte", meaning: "下の規則で決まる値"},
+			{name: "フィールドごとの長さ", at: {order: 6}, size: "2 × フィールドの数", unit: "byte", meaning: "下の規則で決まる値", flags: {"0x8000": "NOT NULL のフィールド"}},
 			{name: "行バージョンの情報", at: {order: 7}, size: "可変", unit: "byte", when: "フラグの 0x02 が立つとき"},
 		]
 		links: [
@@ -73,7 +73,7 @@ layouts: {
 			{to: "rules.field-length"},
 			{to: "layouts.row-version-info"},
 		]
-		source: {section: "redo ログレコード", lines: [186, 190, 191, 192, 193, 194, 195, 196]}
+		source: {section: "redo ログレコード", lines: [186, 190, 191, 192, 193, 194, 195, 196, 201]}
 	}
 	"row-version-info": {
 		of:   "redo.record"
@@ -109,16 +109,15 @@ layouts: {
 			{name: "ロールバックポインタ", at: {order: 2}, size: 7, unit: "byte", meaning: "書くロールバックポインタ"},
 			{name: "トランザクション ID", at: {order: 3}, size: "上位を可変長", unit: "byte", meaning: "書くトランザクション ID"},
 		]
-		notes:      ["セカンダリインデックスのその場での更新では、3 つの欄にすべて 0 を書く"]
-		quantities: [{part: "notes.1", subject: "セカンダリインデックスのその場での更新で 3 つの欄に書く値", value: 0}]
 		links: [
 			{to: "rules.record-types", part: "rows.クラスタ化インデックスの削除マーク"},
 			{to: "rules.record-types", part: "rows.その場での更新"},
 			{to: "rules.apply-system-columns"},
+			{to: "rules.secondary-update-system-columns"},
 			{to: "rules.compressed-integer"},
 			{to: "rules.integer-64-high-compressed"},
 		]
-		source: {section: "redo ログレコード", lines: [208, 212, 213, 214, 215]}
+		source: {section: "redo ログレコード", lines: [208, 212, 213, 214]}
 	}
 	"insert-body": {
 		of:   "redo.record"

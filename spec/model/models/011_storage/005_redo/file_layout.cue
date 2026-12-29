@@ -31,7 +31,7 @@ layouts: {
 		name: "ファイルヘッダーのブロック 0 の欄"
 		base: "ファイルの先頭"
 		fields: [
-			{name: "形式", at: 0, size: 4, unit: "byte", meaning: "redo ログの形式の値 (8.0.30 以降の形は 6)"},
+			{name: "形式", at: 0, size: 4, unit: "byte", meaning: "redo ログの形式の値", values: {"6": "8.0.30 以降の形"}},
 			{name: "ログの UUID", at: 4, size: 4, unit: "byte", meaning: "データディレクトリを作ったときに決める値 (別のデータディレクトリのファイルが混ざったことを起動時に見つけるため)"},
 			{name: "最初の LSN", at: 8, size: 8, unit: "byte", meaning: "このファイルが受け持つ最初の LSN (512 の倍数)"},
 			{name: "作成者", at: 16, size: 32, unit: "byte", meaning: "ファイルを作ったサーバーの名前と版の文字列 (31 バイトまで、残りは 0)"},
@@ -56,7 +56,6 @@ layouts: {
 			{to: "elements.redo.logFile.fileHeader", part: "attributes.形式の識別子", from: "fields.形式"},
 			{to: "rules.file-lsn-range", from: "fields.最初の LSN"},
 			{to: "rules.no-disabled-flags", from: "fields.フラグ"},
-			{to: "rules.use-spare-file", from: "fields.フラグ"},
 		]
 		source: {section: "redo ログファイル", lines: [317, 321, 322, 323, 324, 325, 326, 328, 332, 333, 334, 335]}
 	}
@@ -83,15 +82,17 @@ layouts: {
 		base: "ログブロックの先頭"
 		fields: [
 			{name: "ブロック番号", at: 0, size: 4, unit: "byte", meaning: "1 + (ログブロックの先頭の LSN / 512 mod 2^30)"},
-			{name: "データの長さ", at: 4, size: 2, unit: "byte", meaning: "ヘッダーを含めて書いたバイト数 (満ちたログブロックは 512)"},
-			{name: "最初の mini-transaction の位置", at: 6, size: 2, unit: "byte", meaning: "このログブロックで最初に始まる mini-transaction の redo ログレコードの位置 (なければ 0)"},
+			{name: "データの長さ", at: 4, size: 2, unit: "byte", meaning: "ヘッダーを含めて書いたバイト数", values: {"512": "満ちたログブロック"}},
+			{name: "最初の mini-transaction の位置", at: 6, size: 2, unit: "byte", meaning: "このログブロックで最初に始まる mini-transaction の redo ログレコードの位置", values: {"0": "このログブロックで最初に始まる mini-transaction の redo ログレコードがない"}},
 			{name: "エポック番号", at: 8, size: 4, unit: "byte", meaning: "1 + (ログブロックの先頭の LSN / 512 / 2^30)"},
 			{name: "データ部", at: 12, size: 496, unit: "byte", meaning: "redo ログレコードのバイト"},
 			{name: "チェックサム", at: 508, size: 4, unit: "byte", meaning: "ログブロックの先頭から 508 バイトの CRC-32C"},
 		]
-		notes: [
-			"割り算は小数を切り捨てる",
-			"ブロック番号の最上位ビット (0x80000000) と、データの長さの最上位ビット (0x8000) は立てない",
+		notes: ["ブロック番号の最上位ビット (0x80000000) と、データの長さの最上位ビット (0x8000) は立てない"]
+		// 割り算の小数を切り捨てることは、割り算を持つ 2 つの欄の rounding で持つ
+		quantities: [
+			{part: "fields.ブロック番号", subject: "ログブロックの先頭の LSN / 512", value: "ログブロックの先頭の LSN / 512", rounding: "floor"},
+			{part: "fields.エポック番号", subject: "ログブロックの先頭の LSN / 512 / 2^30", value: "ログブロックの先頭の LSN / 512 / 2^30", rounding: "floor"},
 		]
 		examples: [{
 			title: "数値の例"

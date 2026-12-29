@@ -2,10 +2,12 @@ package model
 
 rules: {
 	"free-check-wait": {
-		of:        "redo.logFile"
-		shape:     "invariant"
-		statement: "新しい変更を始めるスレッドは、今の LSN が空きの限界を超えていたら、チェックポイントが進むまで待つ"
-		actor:     "新しい変更を始めるスレッド"
+		of:    "redo.logFile"
+		shape: "reaction"
+		// 行は、条件のほかに場面を述べないので、条件を on に持つ
+		on:    "今の LSN が空きの限界を超えていた"
+		then:  "チェックポイントが進むまで待つ"
+		actor: "新しい変更を始めるスレッド"
 		links: [
 			{to: "responsibilities.free-space", as: "refines"},
 			{to: "rules.free-check-before-start"},
@@ -15,37 +17,18 @@ rules: {
 		source: {section: "空きの確認とチェックポイント", lines: [480]}
 	}
 	"capacity-bounds": {
-		of:     "redo.logFile"
-		shape:  "lookup"
-		name:   "redo ログの容量から決める境"
-		keys:   ["値"]
-		values: ["式"]
-		rows: [
-			{key: ["ファイルの大きさ"], value: ["容量 / 32 をページサイズの倍数に切り捨てた値"]},
-			{
-				key:   ["論理容量"]
-				value: ["容量 × 30 / 32 − (31 × 2048 + 131072)"]
-				notes: [
-					"30 / 32: 32 本のうち 2 本分を、次のファイルを作れるように空けておく",
-					"31 × 2048: 使う 31 本のファイルヘッダーの大きさ",
-					"131072: redo ログレコードを書かずに残す余白 (64 KiB の 2 倍)",
-				]
-			},
-			{
-				key:   ["書き込みのスレッドの容量"]
-				value: ["論理容量 − 先に次のファイルを作る余白 (512 の倍数に切り捨てる)"]
-				notes: ["先に次のファイルを作る余白 = ファイルの大きさの 10% を 512 の倍数に切り上げた値"]
-			},
-			{
-				key:   ["ほかのスレッドの容量"]
-				value: ["書き込みのスレッドの容量 × 0.95 (512 の倍数に切り捨てる)"]
-				notes: ["残りの 5% は、書き込みのスレッドだけが使える"]
-			},
-			{key: ["同期の書き出しの境"], value: ["ほかのスレッドの容量 × 15 / 16 (512 の倍数に切り捨てる)"]},
-			{key: ["積極的なチェックポイントの境"], value: ["ほかのスレッドの容量 − ほかのスレッドの容量 / 32 (512 の倍数に切り捨てる)"]},
-			{key: ["書き出しを速め始める境"], value: ["ほかのスレッドの容量 − ほかのスレッドの容量 / 8 (512 の倍数に切り捨てる)"]},
+		of:        "redo.logFile"
+		shape:     "invariant"
+		statement: "ストレージエンジンは、redo ログの容量から次の順に境を決める (割り算と掛け算の端数は切り捨てる)"
+		sequence: [
+			"ファイルの大きさ",
+			"論理容量",
+			"書き込みのスレッドの容量",
+			"ほかのスレッドの容量",
+			"同期の書き出しの境",
+			"積極的なチェックポイントの境",
+			"書き出しを速め始める境",
 		]
-		notes: ["ストレージエンジンは、redo ログの容量から次の順に境を決める (割り算と掛け算の端数は切り捨てる)"]
 		actor: "ストレージエンジン"
 		examples: [{
 			title: "数値の例: 容量 100 MiB の境"
@@ -71,19 +54,121 @@ rules: {
 		}]
 		links: [
 			{to: "rules.capacity-config"},
-			{to: "rules.file-size", from: "rows.ファイルの大きさ"},
-			{to: "rules.file-place", from: "rows.論理容量"},
-			{to: "layouts.file-header", from: "rows.論理容量"},
-			{to: "elements.redo.threads.writer", from: "rows.書き込みのスレッドの容量"},
-			{to: "rules.request-sync-flush", from: "rows.同期の書き出しの境"},
-			{to: "rules.checkpoint-write-condition", part: "conditions.4", from: "rows.積極的なチェックポイントの境"},
-			{to: "rules.age-limit", from: "rows.書き出しを速め始める境"},
+			{to: "rules.bound-file-size"},
+			{to: "rules.logical-capacity"},
+			{to: "rules.writer-capacity"},
+			{to: "rules.others-capacity"},
+			{to: "rules.sync-flush-bound"},
+			{to: "rules.aggressive-checkpoint-bound"},
+			{to: "rules.adaptive-flush-bound"},
 			{to: "rules.concurrency-margin", from: "examples.1"},
 			{to: "rules.free-check-margin", from: "examples.1"},
 			{to: "rules.free-check-capacity", from: "examples.1"},
 			{to: "rules.free-check-wait", from: "examples.1"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536]}
+		source: {section: "空きの確認とチェックポイント", lines: [481, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536]}
+	}
+	// 切り捨てと切り上げの向きは rounding が持ち、どの数の倍数に丸めるかは、持つ欄がないので式の文で持つ
+	"bound-file-size": {
+		of:         "redo.logFile"
+		shape:      "formula"
+		name:       "ファイルの大きさ"
+		expression: "容量 / 32 をページサイズの倍数に切り捨てた値"
+		rounding:   "floor"
+		links: [
+			{to: "rules.capacity-bounds", as: "refines"},
+			{to: "rules.file-size"},
+		]
+		source: {section: "空きの確認とチェックポイント", lines: [482]}
+	}
+	"logical-capacity": {
+		of:         "redo.logFile"
+		shape:      "formula"
+		name:       "論理容量"
+		expression: "容量 × 30 / 32 − (31 × 2048 + 131072)"
+		terms: [
+			{term: "30 / 32", meaning: "32 本のうち 2 本分を、次のファイルを作れるように空けておく"},
+			{term: "31 × 2048", meaning: "使う 31 本のファイルヘッダーの大きさ"},
+			{term: "131072", meaning: "redo ログレコードを書かずに残す余白 (64 KiB の 2 倍)"},
+		]
+		quantities: [{part: "terms.3", subject: "redo ログレコードを書かずに残す余白", value: "64 KiB の 2 倍"}]
+		links: [
+			{to: "rules.capacity-bounds", as: "refines"},
+			{to: "rules.bound-file-size", as: "follows"},
+			{to: "rules.file-place", from: "terms.1"},
+			{to: "layouts.file-header", from: "terms.2"},
+		]
+		source: {section: "空きの確認とチェックポイント", lines: [483, 484, 485, 486]}
+	}
+	"writer-capacity": {
+		of:         "redo.logFile"
+		shape:      "formula"
+		name:       "書き込みのスレッドの容量"
+		expression: "論理容量 − 先に次のファイルを作る余白 (512 の倍数に切り捨てる)"
+		rounding:   "floor"
+		terms:      [{term: "先に次のファイルを作る余白", meaning: "ファイルの大きさの 10% を 512 の倍数に切り上げた値"}]
+		quantities: [{part: "terms.1", subject: "先に次のファイルを作る余白", value: "ファイルの大きさの 10%", rounding: "ceil"}]
+		links: [
+			{to: "rules.capacity-bounds", as: "refines"},
+			{to: "rules.logical-capacity", as: "follows"},
+			{to: "rules.bound-file-size", from: "terms.1"},
+			{to: "elements.redo.threads.writer"},
+		]
+		source: {section: "空きの確認とチェックポイント", lines: [487, 488]}
+	}
+	"others-capacity": {
+		of:         "redo.logFile"
+		shape:      "formula"
+		name:       "ほかのスレッドの容量"
+		expression: "書き込みのスレッドの容量 × 0.95 (512 の倍数に切り捨てる)"
+		rounding:   "floor"
+		notes:      ["残りの 5% は、書き込みのスレッドだけが使える"]
+		quantities: [{part: "notes.1", subject: "書き込みのスレッドだけが使える容量", value: 5, unit: "%"}]
+		links: [
+			{to: "rules.capacity-bounds", as: "refines"},
+			{to: "rules.writer-capacity", as: "follows"},
+			{to: "elements.redo.threads.writer", from: "notes.1"},
+		]
+		source: {section: "空きの確認とチェックポイント", lines: [489, 490]}
+	}
+	"sync-flush-bound": {
+		of:         "redo.logFile"
+		shape:      "formula"
+		name:       "同期の書き出しの境"
+		expression: "ほかのスレッドの容量 × 15 / 16 (512 の倍数に切り捨てる)"
+		rounding:   "floor"
+		links: [
+			{to: "rules.capacity-bounds", as: "refines"},
+			{to: "rules.others-capacity", as: "follows"},
+			{to: "rules.request-sync-flush"},
+		]
+		source: {section: "空きの確認とチェックポイント", lines: [491]}
+	}
+	"aggressive-checkpoint-bound": {
+		of:         "redo.logFile"
+		shape:      "formula"
+		name:       "積極的なチェックポイントの境"
+		expression: "ほかのスレッドの容量 − ほかのスレッドの容量 / 32 (512 の倍数に切り捨てる)"
+		rounding:   "floor"
+		links: [
+			{to: "rules.capacity-bounds", as: "refines"},
+			{to: "rules.sync-flush-bound", as: "follows"},
+			{to: "rules.checkpoint-write-condition", part: "conditions.4"},
+		]
+		source: {section: "空きの確認とチェックポイント", lines: [492]}
+	}
+	"adaptive-flush-bound": {
+		of:         "redo.logFile"
+		shape:      "formula"
+		name:       "書き出しを速め始める境"
+		expression: "ほかのスレッドの容量 − ほかのスレッドの容量 / 8 (512 の倍数に切り捨てる)"
+		rounding:   "floor"
+		links: [
+			{to: "rules.capacity-bounds", as: "refines"},
+			{to: "rules.aggressive-checkpoint-bound", as: "follows"},
+			{to: "rules.age-limit"},
+		]
+		source: {section: "空きの確認とチェックポイント", lines: [493]}
 	}
 	"free-check-margin": {
 		of:         "redo.logFile"
@@ -113,13 +198,17 @@ rules: {
 			"ほかのスレッドの容量 × 5% は、512 の倍数に切り捨てる",
 			"和の上限は、ほかのスレッドの容量の 55% を 512 の倍数に切り捨て、データのバイト数に直した値",
 		]
+		quantities: [
+			{part: "notes.1", subject: "ほかのスレッドの容量 × 5%", value: "ほかのスレッドの容量 × 5%", rounding: "floor"},
+			{part: "notes.2", subject: "和", op: "<=", value: "ほかのスレッドの容量の 55%", rounding: "floor"},
+		]
 		links: [
 			{to: "rules.free-check-margin", as: "refines"},
-			{to: "rules.capacity-bounds", part: "rows.ほかのスレッドの容量"},
+			{to: "rules.others-capacity"},
 			{to: "rules.margin-thread-count", from: "terms.2"},
 			{to: "terms.data-bytes", from: "notes.2"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [496, 497, 498, 499, 500]}
+		source: {section: "空きの確認とチェックポイント", lines: [496, 497, 498, 499, 500, 538]}
 	}
 	"margin-thread-count": {
 		of:               "redo.logFile"
@@ -137,7 +226,7 @@ rules: {
 		expression: "ほかのスレッドの容量 − 空きの確認の余白 (512 の倍数に切り捨てる)"
 		rounding:   "floor"
 		links: [
-			{to: "rules.capacity-bounds", part: "rows.ほかのスレッドの容量"},
+			{to: "rules.others-capacity"},
 			{to: "rules.free-check-margin"},
 		]
 		source: {section: "空きの確認とチェックポイント", lines: [502]}
@@ -171,7 +260,7 @@ rules: {
 		links: [
 			{to: "elements.pageCleaner"},
 			{to: "elements.buffer"},
-			{to: "rules.capacity-bounds", part: "rows.ほかのスレッドの容量", from: "rows.C"},
+			{to: "rules.others-capacity", from: "rows.C"},
 			{to: "rules.free-check-margin", from: "rows.M"},
 		]
 		source: {section: "空きの確認とチェックポイント", lines: [504, 505, 506]}
@@ -185,7 +274,7 @@ rules: {
 		refs:       [{kind: "module", target: "011_storage/003_buffer"}]
 		links: [
 			{to: "rules.cleaner-inputs", as: "refines"},
-			{to: "rules.capacity-bounds", part: "rows.書き出しを速め始める境"},
+			{to: "rules.adaptive-flush-bound"},
 		]
 		source: {section: "空きの確認とチェックポイント", lines: [507]}
 	}

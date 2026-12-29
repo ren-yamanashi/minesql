@@ -14,6 +14,10 @@ rules: {
 			"候補は、同期が済んだ LSN を超えない",
 			"候補は、動的メタデータをディクショナリの控えに書き終えた位置も超えない",
 		]
+		quantities: [
+			{part: "notes.1", subject: "候補", op: "<=", value: "同期が済んだ LSN"},
+			{part: "notes.2", subject: "候補", op: "<=", value: "動的メタデータをディクショナリの控えに書き終えた位置"},
+		]
 		links: [
 			{to: "elements.redo.threads.checkpointer"},
 			{to: "elements.flushList"},
@@ -77,28 +81,52 @@ rules: {
 		source: {section: "チェックポイントの LSN", lines: [375]}
 	}
 	"request-sync-flush": {
-		of:        "redo.threads.checkpointer"
-		shape:     "invariant"
-		statement: "チェックポイントのスレッドは、次の差が同期の書き出しの境を超えたら、同期の書き出しを要求する"
+		of:    "redo.threads.checkpointer"
+		shape: "reaction"
+		// 行は、条件のほかに場面を述べないので、条件を on に持つ
+		on:        "次の差が同期の書き出しの境を超えた"
+		then:      "同期の書き出しを要求する"
 		actor:     "チェックポイントのスレッド"
 		recipient: "バッファプール"
-		terms: [
-			{term: "差", meaning: "今の LSN + 空きの確認の余白 − チェックポイントの LSN の候補"},
-			{term: "要求する LSN", meaning: "今の LSN + 空きの確認の余白 − 同期の書き出しの境"},
-		]
-		notes: ["要求する LSN には、フラッシュリストへの追加の前後を許す幅を足す"]
-		refs:  [{kind: "module", target: "011_storage/003_buffer"}]
+		refs:      [{kind: "module", target: "011_storage/003_buffer"}]
 		links: [
 			{to: "responsibilities.free-space", as: "refines"},
 			{to: "flows.checkpointer-round", part: "steps.low-space", as: "refines"},
 			{to: "flows.checkpointer-round", part: "steps.request-sync-flush", as: "refines"},
 			{to: "elements.buffer"},
-			{to: "rules.capacity-bounds", part: "rows.同期の書き出しの境"},
+			{to: "rules.sync-flush-gap"},
+			{to: "rules.sync-flush-bound"},
+			{to: "rules.sync-flush-request-lsn"},
+		]
+		source: {section: "空きの確認とチェックポイント", lines: [509]}
+	}
+	"sync-flush-gap": {
+		of:         "redo.threads.checkpointer"
+		shape:      "formula"
+		name:       "差"
+		expression: "今の LSN + 空きの確認の余白 − チェックポイントの LSN の候補"
+		links: [
+			{to: "rules.request-sync-flush", as: "refines"},
 			{to: "rules.free-check-margin"},
-			{to: "rules.checkpoint-candidate", from: "terms.1"},
+			{to: "rules.checkpoint-candidate"},
+		]
+		source: {section: "空きの確認とチェックポイント", lines: [510]}
+	}
+	"sync-flush-request-lsn": {
+		of:         "redo.threads.checkpointer"
+		shape:      "formula"
+		name:       "要求する LSN"
+		expression: "今の LSN + 空きの確認の余白 − 同期の書き出しの境"
+		notes:      ["要求する LSN には、フラッシュリストへの追加の前後を許す幅を足す"]
+		quantities: [{part: "notes.1", subject: "要求する LSN", op: "+", value: "フラッシュリストへの追加の前後を許す幅"}]
+		refs:       [{kind: "module", target: "011_storage/003_buffer"}]
+		links: [
+			{to: "rules.request-sync-flush", as: "refines"},
+			{to: "rules.free-check-margin"},
+			{to: "rules.sync-flush-bound"},
 			{to: "terms.order-window", from: "notes.1"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [509, 510, 511, 512]}
+		source: {section: "空きの確認とチェックポイント", lines: [511, 512]}
 	}
 	"checkpoint-write-condition": {
 		of:        "redo.threads.checkpointer"
@@ -125,7 +153,7 @@ rules: {
 			{to: "rules.checkpoint-candidate", from: "conditions.1"},
 			{to: "rules.file-lsn-range", from: "conditions.3"},
 			{to: "rules.checkpoint-distance", from: "conditions.4"},
-			{to: "rules.capacity-bounds", part: "rows.積極的なチェックポイントの境", from: "conditions.4"},
+			{to: "rules.aggressive-checkpoint-bound", from: "conditions.4"},
 		]
 		source: {section: "空きの確認とチェックポイント", lines: [513, 514, 515, 516, 517]}
 	}

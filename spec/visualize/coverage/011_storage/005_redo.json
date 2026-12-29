@@ -257,28 +257,10 @@
   "rules.capacity-bounds": {
     "reason": "The module has no page yet"
   },
-  "rules.free-check-margin": {
+  "rules.bound-file-size": {
     "reason": "The module has no page yet"
   },
-  "rules.concurrency-margin": {
-    "reason": "The module has no page yet"
-  },
-  "rules.margin-thread-count": {
-    "reason": "The module has no page yet"
-  },
-  "rules.free-check-capacity": {
-    "reason": "The module has no page yet"
-  },
-  "rules.free-check-limit": {
-    "reason": "The module has no page yet"
-  },
-  "rules.cleaner-inputs": {
-    "reason": "The module has no page yet"
-  },
-  "rules.age-limit": {
-    "reason": "The module has no page yet"
-  },
-  "rules.age-floor-base": {
+  "rules.logical-capacity": {
     "reason": "The module has no page yet"
   },
   "rules.recycle-oldest-file": {
@@ -360,6 +342,9 @@
     "reason": "The module has no page yet"
   },
   "rules.apply-system-columns": {
+    "reason": "The module has no page yet"
+  },
+  "rules.secondary-update-system-columns": {
     "reason": "The module has no page yet"
   },
   "rules.undo-first": {
@@ -455,6 +440,12 @@
   "rules.request-sync-flush": {
     "reason": "The module has no page yet"
   },
+  "rules.sync-flush-gap": {
+    "reason": "The module has no page yet"
+  },
+  "rules.sync-flush-request-lsn": {
+    "reason": "The module has no page yet"
+  },
   "rules.checkpoint-write-condition": {
     "reason": "The module has no page yet"
   },
@@ -504,6 +495,45 @@
     "reason": "The module has no page yet"
   },
   "rules.wait-config": {
+    "reason": "The module has no page yet"
+  },
+  "rules.writer-capacity": {
+    "reason": "The module has no page yet"
+  },
+  "rules.others-capacity": {
+    "reason": "The module has no page yet"
+  },
+  "rules.sync-flush-bound": {
+    "reason": "The module has no page yet"
+  },
+  "rules.aggressive-checkpoint-bound": {
+    "reason": "The module has no page yet"
+  },
+  "rules.adaptive-flush-bound": {
+    "reason": "The module has no page yet"
+  },
+  "rules.free-check-margin": {
+    "reason": "The module has no page yet"
+  },
+  "rules.concurrency-margin": {
+    "reason": "The module has no page yet"
+  },
+  "rules.margin-thread-count": {
+    "reason": "The module has no page yet"
+  },
+  "rules.free-check-capacity": {
+    "reason": "The module has no page yet"
+  },
+  "rules.free-check-limit": {
+    "reason": "The module has no page yet"
+  },
+  "rules.cleaner-inputs": {
+    "reason": "The module has no page yet"
+  },
+  "rules.age-limit": {
+    "reason": "The module has no page yet"
+  },
+  "rules.age-floor-base": {
     "reason": "The module has no page yet"
   },
   "layouts.file-header": {

@@ -56,7 +56,6 @@ rules: {
 		links: [
 			{to: "rules.recycle-oldest-file", as: "follows"},
 			{to: "rules.rename-from-spare"},
-			{to: "layouts.file-header-block-0", part: "fields.フラグ"},
 		]
 		source: {section: "redo ログファイル", lines: [294]}
 	}
@@ -151,7 +150,7 @@ rules: {
 		rounding:   "floor"
 		links: [
 			{to: "rules.capacity-default", as: "refines"},
-			{to: "rules.capacity-bounds", part: "rows.ファイルの大きさ"},
+			{to: "rules.bound-file-size"},
 		]
 		source: {section: "redo ログファイル", lines: [312]}
 	}
@@ -222,10 +221,11 @@ rules: {
 	"checksum-config": {
 		of:               "redo.logFile.logBlock"
 		shape:            "invariant"
-		statement:        "ログブロックのチェックサムを計算するかは、サーバーの設定ファイルの値で持ち、既定は計算する"
+		statement:        "ログブロックのチェックサムを計算するかは、サーバーの設定ファイルの値で持つ"
+		notes:            ["既定は計算する"]
 		links:            [{to: "rules.checksum-disabled", as: "refines"}]
 		source:           {section: "redo ログファイル", lines: [361]}
-		differsFromMySQL: true
+		differsFromMySQL: ["statement"]
 	}
 	"no-disabled-flags": {
 		of:        "redo.logFile.fileHeader"

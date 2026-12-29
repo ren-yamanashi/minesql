@@ -68,22 +68,25 @@ rules: {
 		name:   "可変長の整数 (32 ビット)"
 		keys:   ["値の範囲"]
 		values: ["バイト数", "先頭のバイトの上位ビット", "残りのビットに入れる値"]
+		// バイトをビッグエンディアンで並べることは、どの行にも当たるので、すべての行の byteOrder で持つ
 		rows: [
-			{key: ["0x0〜0x7F"], value: ["1", "0", "値 (7 ビット)"]},
+			{key: ["0x0〜0x7F"], value: ["1", "0", "値 (7 ビット)"], byteOrder: "big"},
 			{
-				key:   ["0x80〜0x3FFF"]
-				value: ["2", "10", "値 (14 ビット)"]
+				key:       ["0x80〜0x3FFF"]
+				value:     ["2", "10", "値 (14 ビット)"]
+				byteOrder: "big"
 				examples: [{
 					title:  "数値の例"
 					given:  "300 (0x12C)"
 					result: "2 バイトの形で、0x812C を 0x81、0x2C の順に書く"
 				}]
 			},
-			{key: ["0x4000〜0x1FFFFF"], value: ["3", "110", "値 (21 ビット)"]},
-			{key: ["0x200000〜0xFFFFFFF"], value: ["4", "1110", "値 (28 ビット)"]},
+			{key: ["0x4000〜0x1FFFFF"], value: ["3", "110", "値 (21 ビット)"], byteOrder: "big"},
+			{key: ["0x200000〜0xFFFFFFF"], value: ["4", "1110", "値 (28 ビット)"], byteOrder: "big"},
 			{
-				key:   ["0xFFFFFC00〜0xFFFFFFFF"]
-				value: ["2", "111110", "値の下位 10 ビット"]
+				key:       ["0xFFFFFC00〜0xFFFFFFFF"]
+				value:     ["2", "111110", "値の下位 10 ビット"]
+				byteOrder: "big"
 				examples: [{
 					title:  "数値の例"
 					given:  "0xFFFFFFF0"
@@ -91,14 +94,11 @@ rules: {
 					result: ["2 バイトの形で書く", "0xFB、0xF0 の順に書く"]
 				}]
 			},
-			{key: ["0xFFFE0000〜0xFFFFFBFF"], value: ["3", "1111110", "値の下位 17 ビット"]},
-			{key: ["0xFF000000〜0xFFFDFFFF"], value: ["4", "11111110", "値の下位 24 ビット"]},
-			{key: ["上のどれにも当たらない値"], value: ["5", "11110000", "続く 4 バイトに値 (32 ビット)"]},
+			{key: ["0xFFFE0000〜0xFFFFFBFF"], value: ["3", "1111110", "値の下位 17 ビット"], byteOrder: "big"},
+			{key: ["0xFF000000〜0xFFFDFFFF"], value: ["4", "11111110", "値の下位 24 ビット"], byteOrder: "big"},
+			{key: ["上のどれにも当たらない値"], value: ["5", "11110000", "続く 4 バイトに値 (32 ビット)"], byteOrder: "big"},
 		]
-		notes: [
-			"先頭のバイトの上位ビットで長さを表す",
-			"バイトはビッグエンディアンで並べる",
-		]
+		notes: ["先頭のバイトの上位ビットで長さを表す"]
 		links: [
 			{to: "layouts.record-head", part: "fields.テーブルスペース ID"},
 			{to: "layouts.record-head", part: "fields.ページ番号"},
@@ -256,7 +256,7 @@ rules: {
 	"type-effects": {
 		of:     "redo.record"
 		shape:  "lookup"
-		name:   "型ごとの、適用したときの動作"
+		name:   "型ごとの動作"
 		keys:   ["型"]
 		values: ["動作"]
 		rows: [
@@ -306,16 +306,27 @@ rules: {
 	"apply-system-columns": {
 		of:    "redo.record"
 		shape: "reaction"
-		// フラグの欄を持つ型は 2 つあり、適用でこのビットを見るのは 2 つともなので、links は 2 つの型を指す
-		on:   "適用"
-		when: "フラグのビット 0x04 が立っていない"
-		then: "システムカラムの値もレコードに書く"
+		on:    "クラスタ化インデックスの削除マークとその場での更新"
+		when:  "フラグのビット 0x04 が立っていない"
+		then:  "適用でシステムカラムの値もレコードに書く"
 		links: [
 			{to: "rules.record-types", part: "rows.クラスタ化インデックスの削除マーク"},
 			{to: "rules.record-types", part: "rows.その場での更新"},
 			{to: "layouts.system-columns"},
 		]
 		source: {section: "redo ログレコード", lines: [179]}
+	}
+	"secondary-update-system-columns": {
+		of:         "redo.record"
+		shape:      "invariant"
+		on:         "セカンダリインデックスのその場での更新"
+		statement:  "3 つの欄にすべて 0 を書く"
+		quantities: [{part: "statement", subject: "システムカラムの値の 3 つの欄", value: 0}]
+		links: [
+			{to: "layouts.system-columns", as: "refines"},
+			{to: "rules.record-types", part: "rows.その場での更新"},
+		]
+		source: {section: "redo ログレコード", lines: [215]}
 	}
 	"unique-field-count": {
 		of:     "redo.record"
@@ -341,20 +352,19 @@ rules: {
 			{key: ["最大長が 255 バイト以下の可変長のフィールド"], value: ["0"]},
 			{key: ["最大長が 255 バイトを超える可変長のフィールド"], value: ["0x7FFF"]},
 		]
-		notes: ["NOT NULL のフィールドは、値に 0x8000 を OR する"]
 		quantities: [
 			{part: "rows.最大長が 255 バイト以下の可変長のフィールド", subject: "フィールドの最大長", op: "<=", value: 255, unit: "バイト"},
 			{part: "rows.最大長が 255 バイトを超える可変長のフィールド", subject: "フィールドの最大長", op: ">", value: 255, unit: "バイト"},
 		]
 		links:  [{to: "layouts.index-info", part: "fields.フィールドごとの長さ", as: "refines"}]
-		source: {section: "redo ログレコード", lines: [199, 200, 201]}
+		source: {section: "redo ログレコード", lines: [199, 200]}
 	}
 	"insert-compare": {
 		of:        "redo.record"
 		shape:     "invariant"
+		on:        "2 つのレコードの可変部分の長さと行バージョンが同じとき"
 		statement: "ストレージエンジンは、挿入したレコードとカーソルのレコードを可変部分の先頭から 1 バイトずつ比べる"
 		actor:     "ストレージエンジン"
-		notes:     ["比べるのは、2 つのレコードの可変部分の長さと行バージョンが同じときだけ"]
 		links: [
 			{to: "layouts.insert-body", part: "fields.一致した長さ"},
 			{to: "rules.insert-compare-mismatch"},

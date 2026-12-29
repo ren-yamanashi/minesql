@@ -256,6 +256,7 @@ rationales: {
 			{to: "rules.wait-config"},
 			{to: "rules.always-background-threads"},
 			{to: "rules.commit-always-syncs"},
+			{to: "rules.margin-thread-count"},
 			{to: "responsibilities.no-encryption-archive", from: "notes.1"},
 			{to: "rules.no-legacy-types", from: "notes.1"},
 			{to: "rules.log-mode", part: "rows.redo を書かずにフラッシュリストだけに入れる形", from: "notes.1"},
