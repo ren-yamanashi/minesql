@@ -31,6 +31,8 @@ const TITLES: Record<string, string> = {
   "dump-write-order": "ダンプのファイルを書く順",
   "record-after-redo-copy": "LSN を記録する時点",
   "idle-flush": "サーバーに処理がない周の書き出し",
+  "woken-round": "要求で始めた周の書き出し",
+  "target-before-scan": "目標のページ数を決める時点",
   "target-inputs": "目標のページ数を決める値",
   "dirty-ratio": "ダーティーページ率による割合",
   "flush-target-cap": "目標のページ数の上限",

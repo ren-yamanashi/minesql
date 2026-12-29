@@ -92,8 +92,8 @@ function stepsOf(keys: readonly number[]): Step[] {
 }
 
 describe("runInNode", () => {
-  it.each(Object.entries(PROPERTIES))("%s, after any series of changes", (_, holds) => {
-    fc.assert(
+  it.each(Object.entries(PROPERTIES))("%s, after any series of changes", async (_, holds) => {
+    await fc.assert(
       // GIVEN
       fc.property(series, (keys) => {
         // WHEN

@@ -1,7 +1,8 @@
 import { BlockView } from "./block-view";
 import { BLOCK, HEIGHT, placeBlocks, readyPlace, ROW, ROWS, WIDTH } from "./place";
 import type { Pool } from "./pool";
-import { Files, FlushList, FreeList, LruList, type NameProps, type NameView, PageTable } from "./pool-rows";
+import { Files } from "./pool-files";
+import { FlushList, FreeList, LruList, type NameProps, type NameView, PageTable } from "./pool-rows";
 import type { Focus, Part } from "./simulate/trace";
 import "./pool-view.css";
 

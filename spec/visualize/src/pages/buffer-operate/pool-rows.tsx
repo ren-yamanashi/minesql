@@ -1,17 +1,17 @@
 import type { ReactNode } from "react";
-import { BLOCK, CELL, CHIP, pageX, placeFlush, readyPlace, ROW, ROWS, type Span, sublistsOf, WIDTH } from "./place";
-import { blockOf, type Dump, DUMP_FILE, type Pool, SPACE } from "./pool";
+import { BLOCK, CELL, CHIP, pageX, placeFlush, readyPlace, ROW, ROWS, type Span, sublistsOf } from "./place";
+import { blockOf, type Pool } from "./pool";
 import { OLD_MIN_LENGTH, PAGES } from "./scale";
 import type { Focus } from "./simulate/trace";
 
 export type NameProps = { name: string; x: number; y: number; isCentered?: boolean };
 export type NameView = (props: NameProps) => ReactNode;
 
-const pages = Array.from({ length: PAGES }, (_, at) => at + 1);
+export const pages = Array.from({ length: PAGES }, (_, at) => at + 1);
 
 type CellProps = { page: number; y: number; text: string; classes: (string | false)[] };
 
-function PageCell({ page, y, text, classes }: CellProps) {
+export function PageCell({ page, y, text, classes }: CellProps) {
   const middle = pageX(page) + CELL.width / 2;
   return (
     <g className={["pool-cell", ...classes].filter(Boolean).join(" ")}>
@@ -26,7 +26,7 @@ function PageCell({ page, y, text, classes }: CellProps) {
   );
 }
 
-type RowProps = { pool: Pool; focus: Focus; Name: NameView };
+export type RowProps = { pool: Pool; focus: Focus; Name: NameView };
 
 export function PageTable({ pool, focus, Name }: RowProps) {
   return (
@@ -151,88 +151,6 @@ export function FlushList({ pool, focus, Name }: RowProps) {
           </g>
         );
       })}
-    </g>
-  );
-}
-
-const FILE = { height: 46, gap: 16 };
-const FILE_WIDTH = (ROW.width - 2 * FILE.gap) / 3;
-
-function dumpText(dump: Dump | undefined): string {
-  if (dump === undefined) return "まだ無い";
-  const lines = dump.pages.map((page) => `${SPACE},${page}`).join(" ");
-  return `${DUMP_FILE}${dump.isIncomplete ? ".incomplete" : ""}: ${lines === "" ? "1 行も無い" : lines}`;
-}
-
-type FileProps = { name: string; x: number; text: string; isFocused: boolean; Name: NameView };
-
-function FileBox({ name, x, text, isFocused, Name }: FileProps) {
-  return (
-    <g className={`pool-file${isFocused ? " is-focused" : ""}`}>
-      <rect x={x} y={ROWS.files} width={FILE_WIDTH} height={FILE.height} rx="4" />
-      <Name name={name} x={x + 10} y={ROWS.files + 18} />
-      <text className="pool-file-text" x={x + 10} y={ROWS.files + 36}>
-        {text}
-      </text>
-    </g>
-  );
-}
-
-/** The files on disk: the redo log, the doublewrite file, the dump file and the pages of the data file. */
-export function Files({ pool, focus, Name }: RowProps) {
-  const { copies } = pool;
-  return (
-    <g>
-      <rect
-        className="pool-disk"
-        x="0"
-        y={ROWS.files - 22}
-        width={WIDTH}
-        height={ROWS.data + CELL.height + 26 - ROWS.files}
-      />
-      <text className="pool-note" x="6" y={ROWS.files - 6}>
-        ここから下はディスク
-      </text>
-      <FileBox
-        name="redo ログ"
-        x={ROW.x}
-        text={`記録した LSN ${pool.lsn}、ディスクに書いた LSN ${pool.redoSynced}`}
-        isFocused={focus.parts?.includes("redo") ?? false}
-        Name={Name}
-      />
-      <FileBox
-        name="二重書き込みファイル"
-        x={ROW.x + FILE_WIDTH + FILE.gap}
-        text={
-          copies === undefined ? "写しは無い" : `最後に書いた写し: ページ ${copies.map(({ page }) => page).join("、")}`
-        }
-        isFocused={focus.parts?.includes("doublewrite") ?? false}
-        Name={Name}
-      />
-      <FileBox
-        name="ダンプのファイル"
-        x={ROW.x + 2 * (FILE_WIDTH + FILE.gap)}
-        text={dumpText(pool.dump)}
-        isFocused={focus.parts?.includes("dump") ?? false}
-        Name={Name}
-      />
-      <Name name="データファイル" x={6} y={ROWS.data + 17} />
-      <text className="pool-note" x="6" y={ROWS.data + 33}>
-        書かれた変更の LSN
-      </text>
-      {pages.map((page) => (
-        <PageCell
-          key={page}
-          page={page}
-          y={ROWS.data}
-          text={pool.disk[page] === undefined ? "–" : `LSN ${pool.disk[page]}`}
-          classes={[
-            pool.disk[page] === undefined && "is-empty",
-            focus.wanted === page && "is-wanted",
-            (focus.pages?.includes(page) ?? false) && "is-focused",
-          ]}
-        />
-      ))}
     </g>
   );
 }

@@ -1,5 +1,5 @@
 import { visits } from "../../operate/simulate/trace";
-import { blockOf, evict, type Pool, setBlock } from "../pool";
+import { blockOf, type CopyFile, evict, type Pool, setBlock } from "../pool";
 import { BATCH_PAGES } from "../scale";
 import type { Trace } from "./trace";
 
@@ -10,7 +10,7 @@ const SINGLE = "single-page-flush";
 type Written = { page: number; lsn: number };
 
 /** The blocks whose pages the page cleaner has stacked for one write to a doublewrite file. */
-export type Batch = { from: "lru" | "flush"; ids: number[] };
+export type Batch = { from: CopyFile; ids: number[] };
 
 function written(pool: Pool, id: number): Written {
   const { page, newestLsn } = blockOf(pool, id);
@@ -20,7 +20,10 @@ function written(pool: Pool, id: number): Written {
 
 const latched = (pool: Pool, id: number): Pool => setBlock(pool, id, { latch: "SX", io: "write" });
 const synced = (pool: Pool, lsn: number): Pool => ({ ...pool, redoSynced: Math.max(pool.redoSynced, lsn) });
-const copied = (pool: Pool, copies: readonly Written[]): Pool => ({ ...pool, copies });
+const copied = (pool: Pool, file: CopyFile, copies: readonly Written[]): Pool => ({
+  ...pool,
+  copies: { ...pool.copies, [file]: copies },
+});
 const stored = (pool: Pool, { page, lsn }: Written): Pool => ({ ...pool, disk: { ...pool.disk, [page]: lsn } });
 const cleaned = (pool: Pool, id: number): Pool => ({
   ...setBlock(pool, id, { latch: undefined, io: "none", oldestLsn: undefined }),
@@ -40,7 +43,7 @@ function writeBatch(trace: Trace, batch: Batch): void {
   const list = numbers.join("、");
   const isLru = batch.from === "lru";
   batch.ids = [];
-  trace.pool = copied(trace.pool, pages);
+  trace.pool = copied(trace.pool, batch.from, pages);
   trace.show({
     path: [...visits(WRITE, "write-copy"), ...visits(BATCH, "is-full:yes", "write-copies")],
     note: `${
@@ -49,7 +52,7 @@ function writeBatch(trace: Trace, batch: Batch): void {
         : "この書き出しで積むページはもう無く、書き出しの区切りが来た"
     }ので、ページ ${list} の写しを、${isLru ? "LRU の末尾" : "フラッシュリスト"}からの書き出し用のファイルへ 1 度に書く。${COPY_NOTE}`,
     rules: [{ rule: "dblwr-files", part: isLru ? "rows.番号が奇数のファイル" : "rows.番号が偶数のファイル" }],
-    focus: { blocks: ids, parts: ["doublewrite"] },
+    focus: { blocks: ids, parts: [`doublewrite-${batch.from}`] },
   });
   trace.pool = pages.reduce(stored, trace.pool);
   trace.show({
@@ -139,12 +142,12 @@ export function flushSinglePage(trace: Trace, id: number): void {
     rules: [{ rule: "flush-latch" }, { rule: "wal-before-page" }],
     focus: { blocks: [id], parts: ["redo"] },
   });
-  trace.pool = copied(trace.pool, [page]);
+  trace.pool = copied(trace.pool, "lru", [page]);
   trace.show({
     path: visits(SINGLE, "write-copy"),
     note: `LRU の末尾からの書き出し用のファイルにある、単一ページ用の枠へ書く。${COPY_NOTE}`,
     rules: [{ rule: "dblwr-single-slots" }],
-    focus: { blocks: [id], parts: ["doublewrite"] },
+    focus: { blocks: [id], parts: ["doublewrite-lru"] },
   });
   trace.pool = stored(trace.pool, page);
   trace.show({

@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { bufferFlows, bufferRules } from "../model-text";
-import { blockOf, isDirty, isOld, midpointOf, type Pool, startPool } from "../pool";
+import { blockOf, type Copy, isDirty, isOld, midpointOf, type Pool, startPool } from "../pool";
 import { ruleTitle } from "../rule-title";
 import {
   AHEAD_UNIT,
@@ -43,6 +43,9 @@ function wrongMidpointNotesIn(pool: Pool, frames: readonly Frame[]): string[] {
 }
 
 const wait: Operation = { kind: "wait" };
+
+/** The steps of a round of the page cleaner with work of the server, a second after the round before. */
+const ROUND = ["wait", "is-active:yes", "is-timed:yes", "target", "scan-lru", "handle-lru", "flush-list"];
 
 /** An order to read pages in without a read-ahead: the last page of a unit comes before the others of the unit. */
 const APART = [4, 1, 2, 3, 8, 5, 6, 7, 12, 9, 10, 11, 16, 13];
@@ -170,6 +173,8 @@ describe("run", () => {
     expect(last(frames).disk[tail]).toBe(blockOf(pool, pool.table[tail]).newestLsn);
     expect(last(frames).redoSynced).toBeGreaterThanOrEqual(last(frames).disk[tail]);
     expect(last(frames).flush).toHaveLength(FULL.old.length - 1);
+    expect(last(frames).copies?.lru?.map(({ page }) => page)).toEqual([tail]);
+    expect(last(frames).copies?.flush).toBeUndefined();
   });
 
   it("promotes a block of the Old Sublist a second after its first access, once an eviction has happened", () => {
@@ -253,6 +258,23 @@ describe("run", () => {
     expect(frames.at(-1)?.result).toBe("3 ページを書き出した");
   });
 
+  it("decides the pages to write from the flush list before it looks at the tail of the LRU list", () => {
+    // GIVEN
+    const tail = FULL.old.slice(-3);
+    const pool = after(full, modifies(1, 2, 3, tail[1]));
+
+    // WHEN
+    const frames = run(pool, { kind: "clean" });
+
+    // THEN
+    const round = stepsOf(frames).filter((step) => ROUND.includes(step));
+    expect(round).toEqual(ROUND);
+    const decided = frames.find(({ path }) => path.some(({ step }) => step === "target")) as Frame;
+    expect(decided.pool.flush).toEqual(pool.flush);
+    expect(decided.pool.free).toEqual(pool.free);
+    expect(rulesOf(frames)).toEqual(expect.arrayContaining(["woken-round", "target-before-scan"]));
+  });
+
   it("takes the pages to write from the flush list from the rate of dirty pages, with no share under its lower limit", () => {
     // GIVEN
     const few = after(full, modifies(1));
@@ -282,8 +304,12 @@ describe("run", () => {
 
     // THEN
     const writes = frames.filter(({ path }) => path.some(({ step }) => step === "write-copies"));
-    expect(writes.map(({ pool: written }) => written.copies?.map(({ page }) => page))).toEqual([[1, 2, 3, 5], [6]]);
-    expect(writes[0].pool.copies).toHaveLength(BATCH_PAGES);
+    expect(writes.map(({ pool: written }) => written.copies?.flush?.map(({ page }) => page))).toEqual([
+      [1, 2, 3, 5],
+      [6],
+    ]);
+    expect(writes[0].pool.copies?.flush).toHaveLength(BATCH_PAGES);
+    expect(last(frames).copies?.lru).toBeUndefined();
     expect(writes[0].pool.disk[1]).toBeUndefined();
     expect(stepsOf(frames).filter((step) => step === "is-full:no")).toHaveLength(BATCH_PAGES - 1);
     expect(Object.keys(last(frames).disk).map(Number)).toEqual([1, 2, 3, 5, 6]);
@@ -299,7 +325,9 @@ describe("run", () => {
 
     // THEN
     const writes = frames.filter(({ path }) => path.some(({ step }) => step === "write-copies"));
-    expect(writes.map(({ pool: written }) => written.copies?.map(({ page }) => page))).toEqual([[tail[1]], [1, 2]]);
+    const pagesOf = (copies: readonly Copy[] | undefined) => copies?.map(({ page }) => page);
+    expect(writes.map(({ pool: written }) => pagesOf(written.copies?.lru))).toEqual([[tail[1]], [tail[1]]]);
+    expect(writes.map(({ pool: written }) => pagesOf(written.copies?.flush))).toEqual([undefined, [1, 2]]);
     expect(writes.map((frame) => partOf([frame], "dblwr-files"))).toEqual([
       "rows.番号が奇数のファイル",
       "rows.番号が偶数のファイル",
@@ -317,7 +345,7 @@ describe("run", () => {
 
     // THEN
     expect(pool.flush.length).toBeGreaterThan(0);
-    expect(stepsOf(frames).slice(0, 3)).toEqual(["wait", "is-active:no", "idle-flush"]);
+    expect(stepsOf(frames).slice(0, 4)).toEqual(["wait", "is-active:no", "is-idle-timed:yes", "idle-flush"]);
     expect(stepsOf(frames)).not.toContain("scan-lru");
     expect(stepsOf(frames)).not.toContain("target");
     expect(last(frames).flush).toEqual([]);
@@ -579,7 +607,7 @@ function uncopiedIn(pool: Pool, frames: readonly Frame[]): number[] {
   return frames.flatMap(({ pool: written }, at) => {
     const { disk } = at === 0 ? pool : frames[at - 1].pool;
     const pages = Object.keys(written.disk).map(Number);
-    const copies = written.copies ?? [];
+    const copies = Object.values(written.copies ?? {}).flat();
     return pages
       .filter((page) => written.disk[page] !== disk[page])
       .filter((page) => !copies.some((copy) => copy.page === page && copy.lsn === written.disk[page]));
@@ -603,7 +631,8 @@ describe("run, on any pool", () => {
           expect(missingEdgesIn(bufferFlows, frames)).toEqual([]);
           // The shutdown writes its batches in one step, which leaves the copies of the last batch alone
           if (operation.kind !== "restart") expect(uncopiedIn(before, frames)).toEqual([]);
-          expect(frames.filter(({ pool: shown }) => (shown.copies?.length ?? 0) > BATCH_PAGES)).toEqual([]);
+          const batches = frames.flatMap(({ pool: shown }) => Object.values(shown.copies ?? {}));
+          expect(batches.filter((copies) => copies.length > BATCH_PAGES)).toEqual([]);
           const refs = frames.flatMap(({ rules = [] }) => rules);
           expect(refs.filter((ref) => !isInRules(bufferRules, ref) || ruleTitle(ref.rule) === "")).toEqual([]);
         }

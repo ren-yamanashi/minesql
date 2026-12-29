@@ -21,7 +21,7 @@ function flushAll(trace: Trace): void {
   trace.show({
     text: "終了するときに、ダーティーページをすべてディスクへ書き出す",
     note: `ページ ${pages.join("、")} を、redo ログ、二重書き込みファイル、データファイルの順に書く。このシミュレーションでは 1 ステップにまとめる`,
-    focus: { blocks: dirty, pages, parts: ["redo", "doublewrite", "flush"] },
+    focus: { blocks: dirty, pages, parts: ["redo", "doublewrite-flush", "flush"] },
   });
 }
 

@@ -19,6 +19,8 @@ export type Block = {
 };
 
 export type Copy = { page: number; lsn: number };
+/** The doublewrite file of a write: of the writes from the tail of the LRU list, or of those from the flush list. */
+export type CopyFile = "lru" | "flush";
 
 /** The file of the page IDs written at shutdown, which has another name until it is written whole. */
 export type Dump = { pages: readonly number[]; isIncomplete: boolean };
@@ -38,8 +40,8 @@ export type Pool = {
   table: Readonly<Record<number, number>>;
   /** The LSN of each page in the data file, for the pages written since the start. */
   disk: Readonly<Record<number, number>>;
-  /** The copies that the doublewrite files got last, in one write. */
-  copies?: readonly Copy[];
+  /** The copies that each doublewrite file got last, in one write. */
+  copies?: Readonly<Partial<Record<CopyFile, readonly Copy[]>>>;
   dump?: Dump;
   lsn: number;
   /** The LSN up to which the redo log is on disk. */
