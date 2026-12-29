@@ -177,7 +177,7 @@
     "reason": "Not shown yet: the overview and the simulation show that a block of the Old Sublist is promoted only 1 second or more after its first access, without the reason that this keeps out the successive reads of a scan"
   },
   "rationales.flush-list-order": {
-    "pages": ["buffer-questions", "redo-checkpoint-operate"]
+    "reason": "Not shown yet: the question about the order of the flush list shows the order and the width of 2 MiB, and the simulation of the checkpoint shows that the tail decides the candidate, without saying that this is the reason for the order"
   },
   "rationales.redo-before-page": {
     "pages": ["buffer-operate"]
