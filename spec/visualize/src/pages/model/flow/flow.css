@@ -112,6 +112,21 @@
   border-radius: 6px;
 }
 
+.flow-close {
+  float: right;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.flow-close:hover {
+  background: var(--surface-muted);
+}
+
 .flow-details > p {
   margin: 4px 0 8px;
 }

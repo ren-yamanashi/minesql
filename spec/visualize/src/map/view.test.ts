@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { between, fit, meets, visible, within, zoomAt } from "./view";
+import { between, fit, meets, visible, wheelFactor, within, zoomAt } from "./view";
 
 const port = { width: 1000, height: 500 };
 
@@ -31,6 +31,48 @@ describe("zoomAt", () => {
 
     // THEN
     expect(zoomed.scale).toBe(10);
+  });
+});
+
+describe("wheelFactor", () => {
+  const wheel = { deltaY: -100, deltaMode: 0, ctrlKey: false, metaKey: false };
+
+  it("zooms in for a wheel turned up, with no key asked for", () => {
+    // WHEN
+    const factor = wheelFactor(wheel, false);
+
+    // THEN
+    expect(factor).toBeGreaterThan(1);
+  });
+
+  it("leaves the wheel to scroll where a key is asked for and none is held", () => {
+    // WHEN
+    const factor = wheelFactor(wheel, true);
+
+    // THEN
+    expect(factor).toBeUndefined();
+  });
+
+  it.each([
+    { name: "the control key", held: { ctrlKey: true } },
+    { name: "the command key", held: { metaKey: true } },
+  ])("zooms with $name held where a key is asked for", ({ held }) => {
+    // WHEN
+    const factor = wheelFactor({ ...wheel, ...held }, true);
+
+    // THEN
+    expect(factor).toBeGreaterThan(1);
+  });
+
+  it("counts a wheel that reports lines as 16 pixels a line", () => {
+    // WHEN
+    const [lines, pixels] = [
+      wheelFactor({ ...wheel, deltaY: 2, deltaMode: 1 }, false),
+      wheelFactor({ ...wheel, deltaY: 32 }, false),
+    ];
+
+    // THEN
+    expect(lines).toBe(pixels);
   });
 });
 

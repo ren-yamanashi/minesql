@@ -1,5 +1,5 @@
 import { type MouseEvent, type PointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { between, type Box, type Size, type View, within, zoomAt } from "./view";
+import { between, type Box, type Size, type View, wheelFactor, within, zoomAt } from "./view";
 
 const FLIGHT = 500;
 /** How far the pointer moves, in pixels, before a press is a drag and no longer a click. */
@@ -14,10 +14,12 @@ type Options = {
   /** The view of the place that the address names. It must stay the same function while the place does. */
   targetOf: (port: Size) => View;
   limitsOf: (view: View, port: Size) => [number, number];
+  /** For a picture inside what scrolls: the wheel zooms only with the control or the command key. */
+  wheelNeedsKey?: boolean;
 };
 
 /** The view of a picture that the reader moves and zooms freely, and that flies to the place the address names. */
-export function useMap({ world, targetOf, limitsOf }: Options) {
+export function useMap({ world, targetOf, limitsOf, wheelNeedsKey = false }: Options) {
   const ref = useRef<HTMLDivElement>(null);
   const [port, setPort] = useState<Size>();
   const [view, setView] = useState<View>();
@@ -80,17 +82,16 @@ export function useMap({ world, targetOf, limitsOf }: Options) {
     const element = ref.current;
     if (element === null) return;
     const onWheel = (event: WheelEvent) => {
+      const factor = wheelFactor(event, wheelNeedsKey);
+      if (factor === undefined) return;
       event.preventDefault();
       const { left, top, width, height } = element.getBoundingClientRect();
-      const pixels = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 16 : event.deltaY;
-      // The browser reports a pinch as a wheel with the control key, in much smaller steps
-      const factor = Math.exp(-pixels * (event.ctrlKey ? 0.01 : 0.002));
       zoom(factor, { x: event.clientX - left - width / 2, y: event.clientY - top - height / 2 });
     };
     // React listens to wheels passively, which would let the page scroll as well
     element.addEventListener("wheel", onWheel, { passive: false });
     return () => element.removeEventListener("wheel", onWheel);
-  }, [zoom]);
+  }, [zoom, wheelNeedsKey]);
 
   const handlers = {
     onPointerDown: ({ button, clientX, clientY }: PointerEvent) => {

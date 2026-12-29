@@ -82,7 +82,8 @@ function Window({ flow, name, chosen, onChoose }: WindowProps) {
     (_: View, port: Size): [number, number] => [Math.min(fit(world, port).scale, LEAST_READABLE), MOST_SCALE],
     [world],
   );
-  const { ref, port, view, zoom, flyBack, handlers } = useMap({ world, targetOf, limitsOf });
+  // The chart is in the panel of the item, which a wheel over the chart must still scroll
+  const { ref, port, view, zoom, flyBack, handlers } = useMap({ world, targetOf, limitsOf, wheelNeedsKey: true });
   const seen = port && view && visible(view, port);
   // The height of the window is a whole number of pixels, so the two scales differ a little even where all is shown
   const opensWhole = port !== undefined && wholeView(world, port).scale > 0.98 * openingScale(world, port.width);
@@ -152,11 +153,11 @@ export function FlowChart({ entry }: { entry: Entry }) {
       <Suspense fallback={<div className="flow-window" />}>
         <Window flow={flow} name={entry.name} chosen={step} onChoose={setStep} />
       </Suspense>
-      {step === undefined ? (
-        <p className="flow-hint">ステップを右クリックすると、そのステップの欄がここに出る</p>
-      ) : (
-        <StepDetails entry={entry} id={step} />
-      )}
+      <p className="flow-hint">
+        ⌘ か Ctrl
+        を押しながらホイールを回すと、図を拡大、縮小できる。ステップを右クリックすると、そのステップの欄が下に出る
+      </p>
+      {step !== undefined && <StepDetails entry={entry} id={step} onClose={() => setStep(undefined)} />}
     </section>
   );
 }

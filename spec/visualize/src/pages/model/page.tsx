@@ -137,13 +137,24 @@ function RelationsPanel({ relations }: { relations: Entry[] }) {
 }
 
 export default function ModelPage() {
-  const { params } = useRoute();
+  const route = useRoute();
+  const { params } = route;
   // A line that stands for several relations names them all, with commas between them
   const shown = (params.get("item") ?? "").split(",").flatMap((address) => entryOf(address) ?? []);
   // The relations of one line can be of several models, so only an item alone says which model the reader is in
   const entry = shown.length === 1 ? shown[0] : undefined;
   const place = partsOf(params.get("in") ?? "").module;
   const module = Object.hasOwn(models, place) ? place : entry?.module;
+  const closed = shown.length === 0 ? undefined : hrefWith(route, { item: undefined });
+  useEffect(() => {
+    if (closed === undefined) return;
+    const onKey = (event: KeyboardEvent) => {
+      // In a field, the key is for what the reader types there
+      if (event.key === "Escape" && !(event.target instanceof HTMLInputElement)) window.location.hash = closed;
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [closed]);
   return (
     <div
       className={`model-page ${shown.length === 0 ? "" : "has-item"} ${entry?.collection === "flows" ? "has-flow" : ""}`}
