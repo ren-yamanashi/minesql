@@ -4,6 +4,7 @@ import time
 
 import mysql_server as m
 import pool as p
+from check_flush_target import target
 from flush_metrics import IO, IO_MAX, Load, age, collect, limits, pct_lsn, raise_age, sample
 from report import add
 
@@ -69,12 +70,17 @@ def check_sync(s):
         "(`buffer_flush_sync`、`buffer_flush_sync_total_pages`) を 6 秒数える。`innodb_flush_sync` を OFF にした場合と比べる",
         f"ON では 1 秒あたり {IO_MAX} ページを超えて書き出す。OFF では同期フラッシュが 0 回",
         f"ON では {count} 回で {pages} ページ、OFF では {seen['OFF'][0]} 回", pages > 6 * IO_MAX and seen["OFF"][0] == 0)
-    good = [r["requested"] == max(min(r["by_age"], IO_MAX * 2), IO) for r in busy]
+    synced = [r for r in busy if r["requested"] == max(min(r["by_age"], IO_MAX * 2), IO)]
+    # 回数が増えたあとに読むので、同期フラッシュの直後にある通常の周が書き換えた値のこともある
+    steady = [r for r in busy if r not in synced and r["requested"] == target(r)]
+    other = [r for r in busy if r not in synced and r not in steady]
+    shown = (other or synced)[-1:]
     add(["rules.sync-flush-target#then", "rules.sync-flush-target#notes.2"],
-        "同期フラッシュの回数が増えている間の `n_to_flush_requested` と `n_to_flush_by_age` を読む",
+        "同期フラッシュの回数が増えている間の `n_to_flush_requested` と `n_to_flush_by_age` を読む。直後の通常の周の値は、通常の周の目標 (`rules.flush-target`) の計算で見分ける",
         f"目標 = max(min(見積もり, 上限 × 2 = {IO_MAX * 2}), I/O 容量 {IO})",
-        f"{len(good)} 回読んだうち {sum(good)} 回で一致" + (f"。例: 見積もり {busy[-1]['by_age']}、目標 {busy[-1]['requested']}" if busy else ""),
-        len(good) > 0 and all(good))
+        f"{len(busy)} 回読んだうち {len(synced)} 回で一致、{len(steady)} 回は通常の周の値、{len(other)} 回はどちらとも違う"
+        + "".join(f"。例: 見積もり {r['by_age']}、目標 {r['requested']}" for r in shown),
+        not other and len(synced) > len(steady))
 
 
 def check_page_target(s):

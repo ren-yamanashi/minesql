@@ -61,7 +61,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [35, 36, 37, 38, 39, 40, 41, 42, 58]},
-			{section: "ブロック", lines: [87, 88, 89, 96]},
+			{section: "ブロック", lines: [87, 88, 89, 98]},
 		]
 	}
 	"buffer.pageCount": {
@@ -186,7 +186,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [52]},
-			{section: "ダブルライトバッファ", lines: [257, 269]},
+			{section: "ダブルライトバッファ", lines: [270, 282]},
 		]
 	}
 	"buffer.doublewrite.batch": {
@@ -234,14 +234,15 @@ elements: {
 	"miniTransaction": {
 		name:     "mini-transaction"
 		boundary: true
-		summary:  "ブロックのラッチを取得してページを変え、終わりにラッチを解放する"
+		summary:  "ブロックのラッチを取得してページを変え、変えたページのラッチを終わりに解放する"
 		links: [
 			{to: "rules.latch-mode"},
+			{to: "rules.latch-release"},
 			{to: "flows.modify-page"},
 		]
 		source: [
-			{section: "ブロック", lines: [92, 93]},
-			{section: "ページの変更", lines: [377]},
+			{section: "ブロック", lines: [93, 95]},
+			{section: "ページの変更", lines: [396]},
 		]
 	}
 	"recovery": {
@@ -250,7 +251,7 @@ elements: {
 		summary:  "データファイルのページのチェックサムを照合し、合わなければコピーで直す"
 		refs:     [{kind: "module", target: "011_storage/010_recovery"}]
 		links:    [{to: "rules.recover-from-copy"}]
-		source:   {section: "ダブルライトバッファ", lines: [275]}
+		source:   {section: "ダブルライトバッファ", lines: [290]}
 	}
 }
 
@@ -265,7 +266,7 @@ relations: {
 		to:     "buffer.doublewrite.file"
 		label:  "バッチを書く"
 		links:  [{to: "flows.batch-write", part: "steps.write-copies"}]
-		source: {section: "ダブルライトバッファ", lines: [269]}
+		source: {section: "ダブルライトバッファ", lines: [282]}
 	}
 	"count-block": {from: "buffer.pageCount", kind: "uses", to: "buffer.block", label: "ページの出入りで数える", source: {section: "構成要素", lines: [67]}}
 	"free-block": {
@@ -344,7 +345,7 @@ relations: {
 			{to: "elements.buffer.block", part: "attributes.ページの変更回数"},
 			{to: "rules.saved-position-valid"},
 		]
-		source: {section: "ブロック", lines: [104]}
+		source: {section: "ブロック", lines: [106]}
 	}
 	"optimizer-count": {
 		from:   "optimizer"
@@ -368,7 +369,7 @@ relations: {
 		to:     "redo"
 		label:  "ページを書く前に redo ログをディスクに書く"
 		links:  [{to: "rules.wal-before-page"}]
-		source: {section: "ページクリーナー", lines: [194]}
+		source: {section: "ページクリーナー", lines: [207]}
 	}
 	"doublewrite-tablespace": {
 		from:  "buffer.doublewrite"
@@ -388,8 +389,8 @@ relations: {
 		label: "ラッチを取得してページを変える"
 		links: [{to: "flows.modify-page"}]
 		source: [
-			{section: "ブロック", lines: [92, 93]},
-			{section: "ページの変更", lines: [377]},
+			{section: "ブロック", lines: [93, 95]},
+			{section: "ページの変更", lines: [396]},
 		]
 	}
 	"recovery-doublewrite": {
@@ -398,28 +399,28 @@ relations: {
 		to:     "buffer.doublewrite.file"
 		label:  "チェックサムが合わないページをコピーで直す"
 		links:  [{to: "rules.recover-from-copy"}]
-		source: {section: "ダブルライトバッファ", lines: [275]}
+		source: {section: "ダブルライトバッファ", lines: [290]}
 	}
 }
 
 references: {
 	"refman-buffer-pool": {
-		source: {section: "参考資料", lines: [484]}
+		source: {section: "参考資料", lines: [506]}
 		title:  "MySQL 8.4 Reference Manual: 17.5.1 Buffer Pool"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool.html"
 	}
 	"refman-doublewrite-buffer": {
-		source: {section: "参考資料", lines: [485]}
+		source: {section: "参考資料", lines: [507]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.4 Doublewrite Buffer"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-doublewrite-buffer.html"
 	}
 	"refman-read-ahead": {
-		source: {section: "参考資料", lines: [486]}
+		source: {section: "参考資料", lines: [508]}
 		title:  "MySQL 8.4 Reference Manual: 17.8.3.4 Configuring InnoDB Buffer Pool Prefetching (Read-Ahead)"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-performance-read_ahead.html"
 	}
 	"refman-flushing": {
-		source: {section: "参考資料", lines: [487]}
+		source: {section: "参考資料", lines: [509]}
 		title:  "MySQL 8.4 Reference Manual: 17.8.3.5 Configuring Buffer Pool Flushing"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool-flushing.html"
 	}
@@ -427,29 +428,29 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [83, 108, 117, 150, 155, 166, 170, 175, 198, 209, 253, 276, 283, 293, 431, 447]
+		lines:  [83, 111, 120, 153, 158, 170, 177, 182, 211, 222, 266, 291, 298, 308, 453, 469]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"section-pointer": {
-		lines:  [191]
+		lines:  [204]
 		reason: "計算を書いた節を案内する行。計算は rules の flush-target ほかが持つ"
 	}
 	"mysql-only": {
-		lines:  [110, 292, 446]
+		lines:  [113, 307, 468]
 		reason: "MineSQL が従わない MySQL の仕様 (大きさを変えるときのブロックの移動、システム変数での変更、動かしながらのダンプと復元)。MineSQL の仕様は rules の size-from-config、io-config、no-online-dump が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [109, 111, 112, 113, 151, 171, 199, 200, 201, 205, 277, 278, 294, 448, 449, 479]
+		lines:  [112, 114, 115, 116, 154, 178, 212, 213, 214, 218, 292, 293, 309, 470, 471, 501]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}
 	"mysql-same-notes": {
-		lines:  [279]
+		lines:  [294]
 		part:   "行の「MySQL と同じく」の句"
 		reason: "MySQL と同じであることは、行を引く項目の differsFromMySQL が、行の述べる部分を挙げないことが持つ"
 	}
 	"mysql-only-note": {
-		lines:  [437]
+		lines:  [459]
 		part:   "行の括弧にある、名前をシステム変数で変えられること"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の dump-config が持つ"
 	}

@@ -305,6 +305,9 @@
   "rules.latch-mode": {
     "pages": ["buffer-operate"]
   },
+  "rules.latch-release": {
+    "pages": ["buffer-operate"]
+  },
   "rules.promote-old": {
     "pages": ["buffer-operate"]
   },
@@ -347,6 +350,9 @@
   "rules.modify-count-increment": {
     "pages": ["buffer-questions"]
   },
+  "rules.dblwr-reuse": {
+    "reason": "Not shown yet: the simulation shows only that the next write replaces the copies in the doublewrite file, and has no step that waits for the sync of the data file before it"
+  },
   "rules.recover-from-copy": {
     "pages": ["buffer-overview"]
   },
@@ -373,6 +379,12 @@
   },
   "rules.round-order": {
     "pages": ["buffer-operate"]
+  },
+  "rules.request-pages": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.request-pages-by-lsn": {
+    "reason": "Not shown yet: the simulation takes the ratio from the amount of the redo log as 0, which is never over 30, so its page cleaner asks for the pages by the formula of the other rounds alone"
   },
   "rules.large-scan-reads": {
     "pages": ["buffer-questions"]
@@ -455,6 +467,9 @@
   "rules.tail-near-oldest": {
     "pages": ["buffer-questions"]
   },
+  "rules.flush-order-wait": {
+    "reason": "Not shown yet: the question about the order of the flush list shows the width of 2 MiB and where the tail is, without the wait of a mini-transaction before it adds its blocks"
+  },
   "rules.clean-after-write": {
     "pages": ["buffer-operate"]
   },
@@ -470,6 +485,12 @@
   "rules.page-table-locks": {
     "pages": ["buffer-questions"]
   },
+  "rules.page-table-pin": {
+    "reason": "Not shown yet: the simulation runs one operation at a time and draws no rw lock of the page table, and the question about the mutexes shows only the number of the rw locks"
+  },
+  "rules.evict-recheck": {
+    "reason": "Not shown yet: the simulation runs one operation at a time and draws no rw lock of the page table, and the question about the mutexes shows only the number of the rw locks"
+  },
   "rules.target-inputs": {
     "pages": ["buffer-operate"]
   },
@@ -481,6 +502,18 @@
   },
   "rules.wake-cleaner": {
     "pages": ["buffer-questions"]
+  },
+  "rules.lookup-before-register": {
+    "reason": "Not shown yet: the simulation runs one operation at a time, so no other thread registers the same page while a thread takes a free block"
+  },
+  "rules.registered-meanwhile": {
+    "reason": "Not shown yet: the simulation runs one operation at a time, so no other thread registers the same page while a thread takes a free block"
+  },
+  "rules.read-latch": {
+    "reason": "Not shown yet: the simulation runs one operation at a time and draws a read by the I/O state of the block alone, so no thread finds a block that is being read"
+  },
+  "rules.wait-for-read": {
+    "reason": "Not shown yet: the simulation runs one operation at a time and draws a read by the I/O state of the block alone, so no thread finds a block that is being read"
   },
   "rules.free-block-attempts": {
     "pages": ["buffer-operate"]
@@ -522,7 +555,10 @@
     "pages": ["buffer-operate"]
   },
   "rules.flush-latch-wait": {
-    "pages": ["buffer-questions"]
+    "pages": ["buffer-operate", "buffer-questions"]
+  },
+  "rules.stay-in-lru-if-pinned": {
+    "reason": "Not shown yet: the simulation runs one operation at a time, so the pin of a block does not grow while the block is written"
   },
   "rules.checkpoint-advance": {
     "reason": "Not shown yet: no page has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"

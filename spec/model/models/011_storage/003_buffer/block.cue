@@ -20,7 +20,7 @@ rules: {
 		]
 		source: [
 			{section: "構成要素", lines: [36]},
-			{section: "ブロック", lines: [112]},
+			{section: "ブロック", lines: [115]},
 		]
 		differsFromMySQL: ["otherwise"]
 	}
@@ -76,7 +76,7 @@ rules: {
 		]
 		source: [
 			{section: "ブロック", lines: [86, 90]},
-			{section: "フリーリストと LRU リスト", lines: [149]},
+			{section: "フリーリストと LRU リスト", lines: [152]},
 		]
 	}
 	"io-fixed": {
@@ -98,17 +98,48 @@ rules: {
 		values: ["ラッチ"]
 		rows: [
 			{key: ["ページを読むスレッド"], value: ["S"]},
-			{key: ["ページを変えるスレッド"], value: ["X"]},
+			{key: ["ページを変えるスレッド"], value: ["X か SX"]},
 		]
 		latches: [
-			{part: "rows.ページを読むスレッド", on: "ブロック", mode: "S", until: "mini-transaction の終わりに解放する"},
-			{part: "rows.ページを変えるスレッド", on: "ブロック", mode: "X", until: "mini-transaction の終わりに解放する"},
+			{part: "rows.ページを読むスレッド", on: "ブロック", mode: "S"},
+			{part: "rows.ページを変えるスレッド", on: "ブロック", mode: "X"},
+			{part: "rows.ページを変えるスレッド", on: "テーブルスペースがページの割り当てに使うページのブロック", mode: "SX"},
+			{part: "rows.ページを変えるスレッド", on: "ファイル上のリストに node を足すときと、ファイル上のリストから node を外すときの、隣の node を置くページのブロック", mode: "SX"},
+		]
+		examples: [
+			{part: "rows.ページを変えるスレッド", given: "FSP ヘッダーを置く先頭のページ", result: "SX ラッチで変える"},
+			{part: "rows.ページを変えるスレッド", given: "History List に node を足すときと、History List から node を外すときの、隣の node を置くページ", result: "SX ラッチで変える"},
 		]
 		links: [
 			{to: "elements.buffer.block", part: "attributes.ラッチ"},
-			{to: "elements.miniTransaction"},
+			{to: "elements.tablespace", from: "rows.ページを変えるスレッド"},
+			{to: "rules.latch-release"},
 		]
 		source: {section: "ブロック", lines: [91, 92]}
+	}
+	"latch-release": {
+		of:         "buffer.block"
+		shape:      "decision-table"
+		on:         "mini-transaction がブロックのラッチを解放する"
+		hitPolicy:  "unique"
+		conditions: ["mini-transaction がページを変えた"]
+		rows: [
+			{when: ["yes"], then: "ラッチを mini-transaction の終わりに解放する"},
+			{when: ["no"], then: "ラッチを mini-transaction の途中でも解放できる"},
+		]
+		actor: "mini-transaction"
+		latches: [
+			{part: "rows.1", action: "release", on: "ブロック", at: "mini-transaction の終わり"},
+			{part: "rows.2", action: "release", on: "ブロック", at: "mini-transaction の途中でも"},
+		]
+		examples: [{part: "rows.2", given: "B+Tree の検索が通ったブランチノードのラッチ", result: "mini-transaction の途中で解放できる"}]
+		links: [
+			{to: "rules.latch-mode", as: "refines"},
+			{to: "elements.buffer.block", part: "attributes.ラッチ"},
+			{to: "elements.miniTransaction"},
+			{to: "elements.btree", from: "examples.1"},
+		]
+		source: {section: "ブロック", lines: [93, 94]}
 	}
 	"record-lsn": {
 		of:    "buffer.block"
@@ -121,7 +152,7 @@ rules: {
 			{to: "elements.miniTransaction"},
 			{to: "elements.buffer.block", part: "attributes.最新の変更の LSN"},
 		]
-		source: {section: "ブロック", lines: [93]}
+		source: {section: "ブロック", lines: [95]}
 	}
 	"first-modification": {
 		of:    "buffer.block"
@@ -138,7 +169,7 @@ rules: {
 			{to: "rules.first-modification-lsn"},
 			{to: "rules.flush-list-head"},
 		]
-		source: {section: "ブロック", lines: [93, 94]}
+		source: {section: "ブロック", lines: [95, 96]}
 	}
 	"record-after-redo-copy": {
 		of:        "buffer.block"
@@ -152,16 +183,24 @@ rules: {
 			{to: "elements.miniTransaction"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ブロック", lines: [95]}
+		source: {section: "ブロック", lines: [97]}
 	}
 	"modify-count-init": {
-		of:         "buffer.block"
-		shape:      "reaction"
-		on:         "ブロックを初期化する"
-		then:       "ページの変更回数を 0 にする"
-		quantities: [{part: "then", subject: "ページの変更回数", value: 0}]
-		links:      [{to: "elements.buffer.block", part: "attributes.ページの変更回数"}]
-		source:     {section: "ブロック", lines: [97]}
+		of:     "buffer.block"
+		shape:  "lookup"
+		name:   "ページの変更回数を 0 にする場面"
+		keys:   ["場面"]
+		values: ["ページの変更回数"]
+		rows: [
+			{key: ["起動時にブロックを確保するとき"], value: ["0 にする"]},
+			{key: ["ブロックに別のページを置くとき"], value: ["0 に戻さない"]},
+		]
+		quantities: [{part: "rows.起動時にブロックを確保するとき", subject: "ページの変更回数", value: 0}]
+		links: [
+			{to: "elements.buffer.block", part: "attributes.ページの変更回数"},
+			{to: "rules.one-page-per-block", from: "rows.起動時にブロックを確保するとき"},
+		]
+		source: {section: "ブロック", lines: [99]}
 	}
 	"modify-count-increment": {
 		of:     "buffer.block"
@@ -193,23 +232,32 @@ rules: {
 			{to: "elements.btree"},
 			{to: "rules.free-removes-from-table"},
 		]
-		source:           {section: "ブロック", lines: [98, 99, 100, 101, 102, 103, 113]}
+		source:           {section: "ブロック", lines: [100, 101, 102, 103, 104, 105, 116]}
 		differsFromMySQL: ["rows.B+Tree の右の兄弟ノードへのマージ", "rows.B+Tree の右の兄弟ノードの先頭への挿入"]
 	}
 	"saved-position-valid": {
-		of:         "buffer.block"
-		shape:      "decision-table"
-		hitPolicy:  "unique"
-		conditions: ["控えた値と今の値が同じ"]
-		rows:       [{when: ["yes"], then: "控えたレコードの位置をそのまま使う"}]
+		of:        "buffer.block"
+		shape:     "decision-table"
+		hitPolicy: "first"
+		conditions: [
+			"ブロックのラッチがすぐに取れない",
+			"ノードの分割やマージをする操作で位置を復元する",
+			"控えた値と今の値が同じ",
+		]
+		rows: [
+			{when: ["yes", "any", "any"], then: "値を比べずに、控えたキーで探し直す"},
+			{when: ["any", "yes", "any"], then: "値を比べずに、控えたキーで探し直す"},
+			{when: ["no", "no", "yes"], then: "控えたレコードの位置をそのまま使う"},
+		]
 		actor:      "永続カーソル (B+Tree)"
-		quantities: [{part: "conditions.1", subject: "控えた値", value: "今の値"}]
+		quantities: [{part: "conditions.3", subject: "控えた値", value: "今の値"}]
 		links: [
 			{to: "elements.buffer.block", part: "attributes.ページの変更回数"},
+			{to: "elements.buffer.block", part: "attributes.ラッチ", from: "conditions.1"},
 			{to: "elements.btree"},
 			{to: "rules.modify-count-increment"},
 		]
-		source: {section: "ブロック", lines: [104]}
+		source: {section: "ブロック", lines: [106, 107]}
 	}
 	"mutex-order": {
 		of:        "buffer"
@@ -224,7 +272,7 @@ rules: {
 			{to: "elements.buffer.freeList"},
 			{to: "elements.buffer.flushList"},
 		]
-		source: {section: "ブロック", lines: [105, 106]}
+		source: {section: "ブロック", lines: [108, 109]}
 	}
 	"free-removes-from-table": {
 		of:    "buffer.block"
@@ -237,7 +285,7 @@ rules: {
 			{to: "elements.buffer.pageTable"},
 			{to: "rules.page-table-entries"},
 		]
-		source: {section: "ブロック", lines: [107]}
+		source: {section: "ブロック", lines: [110]}
 	}
 	"size-from-config": {
 		of:        "buffer"
@@ -247,7 +295,7 @@ rules: {
 			{to: "responsibilities.allocate"},
 			{to: "responsibilities.no-resize"},
 		]
-		source:           {section: "ブロック", lines: [109]}
+		source:           {section: "ブロック", lines: [112]}
 		differsFromMySQL: true
 	}
 	"block-count": {
@@ -259,7 +307,7 @@ rules: {
 			{to: "elements.buffer.block"},
 			{to: "rules.size-from-config"},
 		]
-		source:           {section: "ブロック", lines: [111]}
+		source:           {section: "ブロック", lines: [114]}
 		differsFromMySQL: true
 	}
 }
@@ -270,11 +318,14 @@ flows: {
 		name: "ページの変更"
 		steps: {
 			"latch": {
-				kind:    "action"
-				text:    "ブロックの X ラッチを取得する"
-				actor:   "mini-transaction"
-				latches: [{on: "ブロック", mode: "X"}]
-				next:    "change"
+				kind:  "action"
+				text:  "ブロックの X ラッチか SX ラッチを取得する"
+				actor: "mini-transaction"
+				latches: [
+					{on: "ブロック", mode: "X"},
+					{on: "ブロック", mode: "SX"},
+				]
+				next: "change"
 				links: [
 					{to: "rules.latch-mode", part: "rows.ページを変えるスレッド"},
 					{to: "elements.miniTransaction"},
@@ -323,6 +374,6 @@ flows: {
 			}
 		}
 		refs:   [{kind: "module", target: "011_storage/005_redo"}]
-		source: {section: "ページの変更", lines: [377, 378, 379]}
+		source: {section: "ページの変更", lines: [396, 397, 398]}
 	}
 }

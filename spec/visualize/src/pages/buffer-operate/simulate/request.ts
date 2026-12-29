@@ -197,11 +197,15 @@ export function request(trace: Trace, page: number, mode: "S" | "X"): number {
 
 /** Gives the block back at the end of the mini-transaction. */
 export function release(trace: Trace, id: number, result: string): void {
-  trace.pool = setBlock(trace.pool, id, { pins: blockOf(trace.pool, id).pins - 1, latch: undefined });
+  const { pins, latch } = blockOf(trace.pool, id);
+  const isChanged = latch === "X";
+  trace.pool = setBlock(trace.pool, id, { pins: pins - 1, latch: undefined });
   trace.show({
     text: "使い終えて、ラッチを解放し、Pin を減らす",
-    note: "ラッチは mini-transaction の終わりに解放する",
-    rules: [{ rule: "pin" }],
+    note: isChanged
+      ? "mini-transaction が変えたページのラッチは、mini-transaction の終わりに解放する"
+      : "mini-transaction が変えていないページのラッチは、mini-transaction の途中でも解放できる。このシミュレーションは、ページを読み終えた時点で解放する",
+    rules: [{ rule: "pin" }, { rule: "latch-release", part: isChanged ? "rows.1" : "rows.2" }],
     focus: { blocks: [id] },
     result,
   });

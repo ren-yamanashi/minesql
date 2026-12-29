@@ -42,19 +42,22 @@ function BlockCount() {
 }
 
 const SLOTS = 8;
+// The prime that MySQL picks from 8192 × 2 + 100, by a search for one away from the powers of 2 that this page leaves out
+const TABLE_SIZE = 17393;
 
 function PageTableSize() {
   return (
-    <Picture width={320} height={150} label="ページテーブルの大きさは、ブロックの数の 2 倍になる">
+    <Picture width={320} height={150} label="ページテーブルの大きさは、ブロックの数の 2 倍より大きい素数になる">
       <Label x={LEFT} y={14} text={`ブロック ${BLOCKS} 個`} anchor="start" />
       {Array.from({ length: SLOTS / 2 }, (_, at) => (
-        <Box key={at} x={LEFT + at * 72} y={22} width={64} height={30} kind="memory" />
+        <Box key={at} x={LEFT + at * 64} y={22} width={56} height={30} kind="memory" />
       ))}
-      <Label x={LEFT} y={84} text={`ページテーブルの大きさ ${BLOCKS * 2}`} anchor="start" />
+      <Label x={LEFT} y={84} text={`ページテーブルの大きさ ${TABLE_SIZE}`} anchor="start" />
       {Array.from({ length: SLOTS }, (_, at) => (
-        <Box key={at} x={LEFT + at * 36} y={92} width={28} height={24} />
+        <Box key={at} x={LEFT + at * 32} y={92} width={24} height={24} />
       ))}
-      <Label x={160} y={140} text={`${BLOCKS} × 2 = ${BLOCKS * 2}`} isStrong />
+      <Label x={LEFT + SLOTS * 32 + 12} y={108} text="…" />
+      <Label x={160} y={140} text={`${BLOCKS} × 2 = ${BLOCKS * 2} より大きい素数 ${TABLE_SIZE}`} isStrong />
     </Picture>
   );
 }
@@ -81,7 +84,7 @@ export const blockCount: Answer = {
     {
       id: "table",
       when: "ページテーブルの大きさ",
-      then: "ブロックの数の 2 倍",
+      then: "ブロックの数の 2 倍より大きい素数",
       figure: <PageTableSize />,
       effect: "ページテーブルは、ページ ID からブロックを引く表",
       details: [{ rule: "page-table-size" }],

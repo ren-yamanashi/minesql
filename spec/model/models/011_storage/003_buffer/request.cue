@@ -22,7 +22,10 @@ flows: {
 				question: "ページテーブルにあるか"
 				yes:      "pin-latch"
 				no:       "has-free"
-				links:    [{to: "elements.buffer.pageTable"}]
+				links: [
+					{to: "elements.buffer.pageTable"},
+					{to: "rules.page-table-pin"},
+				]
 			}
 			"has-free": {
 				kind:     "decision"
@@ -52,13 +55,17 @@ flows: {
 				links: [
 					{to: "elements.buffer.pageTable"},
 					{to: "terms.midpoint"},
+					{to: "rules.lookup-before-register"},
 				]
 			}
 			"read": {
-				kind:  "action"
-				text:  "ディスクから読み込み、チェックサムを照合する"
-				next:  "pin-latch"
-				links: [{to: "elements.tablespace"}]
+				kind: "action"
+				text: "ディスクから読み込み、チェックサムを照合する"
+				next: "pin-latch"
+				links: [
+					{to: "elements.tablespace"},
+					{to: "rules.read-latch"},
+				]
 			}
 			"pin-latch": {
 				kind:    "action"
@@ -103,7 +110,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.provide-page", as: "refines"}]
-		source: {section: "ページの要求", lines: [303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318]}
+		source: {section: "ページの要求", lines: [318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333]}
 	}
 	"read-ahead": {
 		of:      "buffer"
@@ -195,7 +202,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.read-ahead", as: "refines"}]
-		source: {section: "線形先読み", lines: [335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351]}
+		source: {section: "線形先読み", lines: [354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370]}
 	}
 }
 
@@ -215,7 +222,7 @@ rules: {
 			{to: "flows.single-page-flush"},
 			{to: "rules.free-block-attempts"},
 		]
-		source: {section: "ページの要求", lines: [321, 322]}
+		source: {section: "ページの要求", lines: [336, 337]}
 	}
 	"wake-cleaner": {
 		of:        "buffer.pageCleaner"
@@ -229,7 +236,68 @@ rules: {
 			{to: "flows.request-page", part: "steps.flush-one"},
 			{to: "rules.free-block-attempts", part: "notes.1"},
 		]
-		source: {section: "ページの要求", lines: [323]}
+		source: {section: "ページの要求", lines: [338]}
+	}
+	"lookup-before-register": {
+		of:        "buffer.pageTable"
+		shape:     "invariant"
+		statement: "空きブロックを取ったスレッドは、ページテーブルに登録する前に、ページテーブルを引き直す"
+		sequence:  ["空きブロックを取る", "ページテーブルを引き直す", "ページテーブルに登録する"]
+		actor:     "空きブロックを取ったスレッド"
+		links: [
+			{to: "flows.request-page", part: "steps.insert-midpoint", as: "precedes"},
+			{to: "rules.page-table-entries", part: "rows.ページを読み込む前"},
+			{to: "rules.free-block-order"},
+			{to: "rules.registered-meanwhile"},
+		]
+		source: {section: "ページの要求", lines: [339]}
+	}
+	"registered-meanwhile": {
+		of:    "buffer.pageTable"
+		shape: "reaction"
+		on:    "空きブロックを取ったスレッドが、ページテーブルを引き直す"
+		when:  "空きブロックを取る間に別のスレッドが同じページを登録していた"
+		then:  ["取ったブロックをフリーリストへ戻す", "登録済みのブロックを使う"]
+		actor: "空きブロックを取ったスレッド"
+		links: [
+			{to: "rules.lookup-before-register", as: "refines"},
+			{to: "elements.buffer.freeList", from: "then.1"},
+			{to: "flows.request-page", part: "steps.pin-latch", from: "then.2"},
+		]
+		source: {section: "ページの要求", lines: [340]}
+	}
+	"read-latch": {
+		of:        "buffer.block"
+		shape:     "invariant"
+		statement: "ページを読み込むスレッドは、読み込みの間、ブロックの X ラッチを持ち、読み終えると解放する"
+		actor:     "ページを読み込むスレッド"
+		latches: [
+			{part: "statement", action: "hold", on: "ブロック", mode: "X", until: "読み終えるまで"},
+			{part: "statement", action: "release", on: "ブロック", mode: "X", at: "読み終えたとき"},
+		]
+		links: [
+			{to: "flows.request-page", part: "steps.read"},
+			{to: "elements.buffer.block", part: "attributes.ラッチ"},
+			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
+			{to: "rules.wait-for-read"},
+		]
+		source: {section: "ページの要求", lines: [341]}
+	}
+	"wait-for-read": {
+		of:      "buffer.block"
+		shape:   "reaction"
+		on:      "スレッドが、読み込み中のブロックをページテーブルで見つけた"
+		then:    ["Pin を増やす", "ブロックのラッチを取れるまで待つ"]
+		actor:   "読み込み中のブロックをページテーブルで見つけたスレッド"
+		latches: [{part: "then.2", on: "ブロック"}]
+		links: [
+			{to: "rules.read-latch", as: "refines"},
+			{to: "rules.pin", from: "then.1"},
+			{to: "rules.page-table-pin", from: "then.1"},
+			{to: "rules.latch-mode", from: "then.2"},
+			{to: "flows.request-page", part: "steps.pin-latch"},
+		]
+		source: {section: "ページの要求", lines: [342]}
 	}
 	"free-block-attempts": {
 		of:     "buffer"
@@ -259,7 +327,7 @@ rules: {
 			{to: "rules.wake-cleaner", from: "rows.3 回目以降"},
 			{to: "rules.free-removes-from-table", from: "notes.1"},
 		]
-		source: {section: "ページの要求", lines: [324, 325, 326, 327, 328, 329]}
+		source: {section: "ページの要求", lines: [343, 344, 345, 346, 347, 348]}
 	}
 	"read-ahead-trigger": {
 		of:    "buffer"
@@ -274,7 +342,7 @@ rules: {
 			{to: "rules.read-ahead-unit"},
 			{to: "rules.read-ahead-misses"},
 		]
-		source: {section: "線形先読み", lines: [354]}
+		source: {section: "線形先読み", lines: [373]}
 	}
 	"read-ahead-unit": {
 		of:         "buffer"
@@ -284,7 +352,7 @@ rules: {
 		notes:      ["上限は 64 ページ"]
 		quantities: [{part: "notes.1", subject: "先読みの単位", op: "<=", value: 64, unit: "ページ"}]
 		links:      [{to: "rules.block-count"}]
-		source:     {section: "線形先読み", lines: [355]}
+		source:     {section: "線形先読み", lines: [374]}
 	}
 	"read-ahead-misses": {
 		of:        "buffer"
@@ -306,7 +374,7 @@ rules: {
 			{to: "rules.read-ahead-trigger", as: "refines"},
 			{to: "elements.buffer.block", part: "attributes.最初にアクセスした時刻"},
 		]
-		source: {section: "線形先読み", lines: [358, 359, 360, 361]}
+		source: {section: "線形先読み", lines: [377, 378, 379, 380]}
 	}
 	"read-ahead-threshold": {
 		of:    "buffer"
@@ -325,7 +393,7 @@ rules: {
 			{to: "rules.read-ahead-misses"},
 			{to: "rules.read-ahead-unit", from: "notes.1"},
 		]
-		source: {section: "線形先読み", lines: [358, 362, 363]}
+		source: {section: "線形先読み", lines: [377, 381, 382]}
 	}
 	"read-ahead-range": {
 		of:     "buffer"
@@ -354,7 +422,7 @@ rules: {
 			{to: "rules.read-ahead-unit"},
 			{to: "elements.tablespace"},
 		]
-		source: {section: "線形先読み", lines: [364, 365, 366, 370, 371, 372, 373]}
+		source: {section: "線形先読み", lines: [383, 384, 385, 389, 390, 391, 392]}
 	}
 	"read-ahead-skip": {
 		of:        "buffer"
@@ -382,6 +450,6 @@ rules: {
 			{to: "rules.block-count", from: "conditions.3"},
 		]
 		refs:   [{kind: "module", target: "011_storage/002_page"}]
-		source: {section: "線形先読み", lines: [354, 356, 357, 367, 368, 369]}
+		source: {section: "線形先読み", lines: [373, 375, 376, 386, 387, 388]}
 	}
 }

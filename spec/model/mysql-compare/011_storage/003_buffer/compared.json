@@ -5,14 +5,14 @@
     "elements.buffer.doublewrite.file": "5179008fe54873f64bb06c2cda610947d64c99a8914524c95c5ac74c3ee38cc9",
     "elements.buffer.pageCount": "c8c92f93f810e970a23f7ca02184b412ccee43613b02a71b2e17285d4855add4",
     "flows.batch-write": "209667091cd7a2855376b9d0218c314243843e24e4909ce3ad5d0ec2cdba4757",
-    "flows.cleaner-round": "fc074b6c60b92550d02aef6e11afae6e6ef161a683eb99c83162ec3694e3c37f",
+    "flows.cleaner-round": "6998de66a25f56cd5d99363223dae9cebb516c94b6a48c487d579a11f90a4732",
     "flows.dump-at-shutdown": "facc49c6fc9a8ed29a7ac04946424fa723acd85fbede9ecb827dc76dc0cecfda",
-    "flows.modify-page": "32b6fbbfa5c28d1f38d8819843e8419058c9b5baf7243b6f399b1ca1ed99269a",
+    "flows.modify-page": "8d2c96238ac8baba133bc827650baa35debd3d812aa6be0d4cfd9bc05a8c7f17",
     "flows.read-ahead": "15818f826811ebdb08c9f3a00e087efd41de8fe9c4cb37487874962517f12b58",
-    "flows.request-page": "c0681bced9651992dc0ff5ac9c69919de0beb4ec699d9e7dadfda31c44635c22",
+    "flows.request-page": "24c4931c85edb6005181192075fff694a0062bceaf32cf808949cd9965a30f27",
     "flows.restore-at-startup": "582c59c85a49833e83bac2e9a3cf010f792da2eaf9b5353fa541689d1ea1fd57",
     "flows.single-page-flush": "3ecc77fd34980e833e0fe5e18ab4a1f78d31b4ce1d6dcdcdcf4057179ddb8a0d",
-    "flows.write-page": "16d3011e214af232bc01d60475b25b6f4388da3406b87fe9862b66e10f792a98",
+    "flows.write-page": "f2bd3f03867cae00887d99372c5668d9238df260cc11499b4816bc03a71b7254",
     "rationales.copy-first": "87544db77ac656465dffb06a3b77874a369dd22a51e20f38b3f98ea6103fbe68",
     "rationales.fixed-configuration": "263c38cc20757a3801600352c23f549fc9bd9955e215e015012e7401ec49bedb",
     "rationales.midpoint-insert": "6d2ed33161d3b213a51b6e3ff8f0f275986c304b85f60265084d7fc76044056d",
@@ -42,7 +42,7 @@
     "rules.block-count": "10a14baae46db30759e1bb85240415cba79f92b15abee4348c2b6072433ce36b",
     "rules.block-state": "fcfa8fe0b5080c97a46ffd969ebe875f054abcb1facee4c0fd32795462f1b5a0",
     "rules.checkpoint-from-tail": "0ee249b33a054633ab9c52a62ddf657ca8a5d38b63398c767d26df99843b91ee",
-    "rules.clean-after-write": "d894e86a1ab6a2a460818d349f9e184900a22d9db0403ce7177cf90adb8c2f27",
+    "rules.clean-after-write": "d360fcb8b29180b240e961089e3eb0dff33898db834da35ba419f2d4dc1b8481",
     "rules.cleaner-config": "3f7e00d8d1a13fa1bdb6409550fafe9c91f1d836aade97932f09265b67ada945",
     "rules.cleaner-interval": "c6d9cd8023b892dbb56dd5ab00ae78330c3eb14d98b10c95284a69ec09d26857",
     "rules.cleaner-threads": "8c81a8f56d6a1ab0fb1736fbe0a8d84ed21d54633909ab9438ac4248a61491b3",
@@ -103,7 +103,7 @@
     "rules.record-lsn": "c59ceb605de80ca4d6868103d3376a2df353af77dae6216251d67a569ff41502",
     "rules.recover-from-copy": "6713c5466b2490edc73aa32e94689466c12cf845dd871b951c6dd10925101649",
     "rules.redo-age-floor": "ae327e4122fbaea932ecb9d87671c491212105fe30bc8544a2a162bf8ae785da",
-    "rules.redo-ratio": "963a00a78f1870adb86fbdcd20e13dce662fcd185293082791c7de480029e90d",
+    "rules.redo-ratio": "9776a8aab103513df07a1bd04aa04f752e7dc75b62b2b906317cd1a1f9ade356",
     "rules.redo-ratio-zero": "ff84d97eeeae5a9278b1936c86302af91ebff3bbd4095208c7e358cf39942d25",
     "rules.restore": "6c67a8aaab63a27ddbfec3151ba0191448b52b56db99eebbb2b625d010fcf70e",
     "rules.size-from-config": "645ef0e49eec37e4c616ffa4d4e9987294e4b40f11c8fc19b55e0e225273d015",
@@ -114,7 +114,6 @@
     "rules.wal-before-page": "8b0230a9ebc8bcac7b8c09173e8fd3c8a5903fbd41e86390c0412873ce1e27c5"
   },
   "retried": {
-    "rules.redo-ratio": "14 周のうち 13 周で一致。例: 年齢 48829530 から計算 141〜137、実際 150",
     "elements.buffer.block#attributes.I/O の状態": "IO_NONE、IO_READ"
   }
 }

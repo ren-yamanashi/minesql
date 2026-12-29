@@ -31,12 +31,30 @@ function SavedPosition({ isChanged }: { isChanged: boolean }) {
   );
 }
 
+/** From saving a position to using it, when the cursor does not compare the modify count of the page. */
+function SearchAgain({ when }: { when: string }) {
+  return (
+    <Picture width={500} height={136} label={`${when}ときは、ページの変更回数を比べずに、控えたキーで探し直す`}>
+      <Label x={10} y={16} text={ruleOf("saved-position-valid")?.actor ?? ""} anchor="start" isMuted />
+      <Box x={10} y={28} width={140} height={52} lines={["位置を控える", `ページの変更回数 ${SAVED}`]} />
+      <Flow d="M150 54 H337" text="変更回数を増やす操作は無い" x={244} y={46} />
+      <Box x={340} y={28} width={150} height={52} lines={["控えたキーで探し直す"]} isMarked />
+      <Label x={250} y={100} text={when} />
+      <Label x={250} y={120} text={`控えた値 ${SAVED} と今の値 ${SAVED} は比べない`} isStrong />
+    </Picture>
+  );
+}
+
+const LATCH_BUSY = "ブロックのラッチがすぐに取れない";
+const RESTRUCTURE = "ノードの分割やマージをする操作で位置を復元する";
+const NOT_COMPARED = "変更回数が増えていなくても、控えたレコードの位置は使わない";
+
 export const savedPosition: Answer = {
-  ask: "位置を控えてから使うまでの間に、そのページの変更回数は増えたか",
+  ask: "ページの変更回数を比べるときか。比べるなら、位置を控えてから使うまでの間に、変更回数は増えたか",
   cases: [
     {
       id: "same",
-      when: "増えていない",
+      when: "比べるときで、増えていない",
       then: "控えたレコードの位置を、そのまま使う",
       figure: <SavedPosition isChanged={false} />,
       effect: "控えた値と今の値が同じ",
@@ -44,11 +62,27 @@ export const savedPosition: Answer = {
     },
     {
       id: "changed",
-      when: "増えた",
+      when: "比べるときで、増えた",
       then: "控えた値と今の値が合わなくなる",
       figure: <SavedPosition isChanged />,
       effect: "控えたレコードの位置は、古くなっているかもしれない",
       details: [{ rule: "modify-count-increment" }],
+    },
+    {
+      id: "latch-busy",
+      when: LATCH_BUSY,
+      then: "値を比べずに、控えたキーで探し直す",
+      figure: <SearchAgain when={LATCH_BUSY} />,
+      effect: NOT_COMPARED,
+      details: [{ rule: "saved-position-valid" }],
+    },
+    {
+      id: "restructure",
+      when: "ノードの分割やマージをする操作",
+      then: "値を比べずに、控えたキーで探し直す",
+      figure: <SearchAgain when={RESTRUCTURE} />,
+      effect: NOT_COMPARED,
+      details: [{ rule: "saved-position-valid" }],
     },
   ],
   common: ["modify-count-init"],

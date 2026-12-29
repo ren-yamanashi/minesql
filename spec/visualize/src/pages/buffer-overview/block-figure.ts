@@ -18,7 +18,7 @@ export const LATCHES: Choice[] = [
   { name: "なし" },
   { name: "S", note: "ページを読むスレッド" },
   { name: "X", note: "ページを変えるスレッド" },
-  { name: "SX", note: "ページを書き出すスレッド" },
+  { name: "SX", note: "書き出すスレッドと、変えるスレッド" },
 ];
 
 /** A point of an axis: how far along the axis it stands, its value, the attribute it is, and what the value decides. */

@@ -55,6 +55,8 @@ export type Pool = {
   isActive: boolean;
   /** Whether a thread without a free block has woken the page cleaner since its last round. */
   isWoken?: boolean;
+  /** The LSN at the last round that decided a target, which is unset until the first such round after a start. */
+  targetLsn?: number;
 };
 
 const emptyBlock = (id: number): Block => ({ id, pins: 0, io: "none", evictionsAtHead: 0 });

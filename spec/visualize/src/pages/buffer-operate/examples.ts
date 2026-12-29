@@ -17,6 +17,8 @@ const APART = [4, 1, 2, 3, 8, 5, 6, 7, 12, 9, 10, 11, 16, 13];
 const full = after(startPool(), reads(...APART));
 const tailOf = (pool: Pool, count: number): number[] =>
   pool.lru.slice(-count).map((id) => pool.blocks.find((block) => block.id === id)?.page as number);
+/** The full pool whose page cleaner has decided a target once, so that its next target comes from the dirty pages. */
+const settled = after(startPool(), [...reads(APART[0]), { kind: "clean" }, ...reads(...APART.slice(1))]);
 
 const evicted = after(full, reads(14));
 /** Pages of the New Sublist of the full pool. */
@@ -55,19 +57,30 @@ export const examples: readonly Example[] = [
   {
     title: "ページクリーナーが 1 周する",
     // Dirty pages in both sublists: one within the depth from the tail, the others for the flush list
-    pool: after(full, modifies(1, 2, 3, tailOf(full, 2)[0])),
+    pool: after(settled, modifies(1, 2, 3, tailOf(settled, 2)[0])),
     operation: { kind: "clean" },
   },
   {
     title: "ダーティーページが多いときに、ページクリーナーが 1 周する",
     // Enough dirty pages for a target over the pages a batch holds
+    pool: after(settled, modifies(...MANY)),
+    operation: { kind: "clean" },
+  },
+  {
+    title: "起動後、最初に目標のページ数を決める周で、ページクリーナーが 1 周する",
     pool: after(full, modifies(...MANY)),
+    operation: { kind: "clean" },
+  },
+  {
+    title: "ページの変更が無く、読み込みだけがあった後に、ページクリーナーが 1 周する",
+    // The round before leaves dirty pages, and the read after it does not move the LSN
+    pool: after(settled, [...modifies(...MANY), { kind: "clean" }, ...reads(1)]),
     operation: { kind: "clean" },
   },
   {
     title: "サーバーに処理がないときに、ページクリーナーが 1 周する",
     // The round before leaves dirty pages, and no request comes after it
-    pool: after(full, [...modifies(...MANY), { kind: "clean" }]),
+    pool: after(settled, [...modifies(...MANY), { kind: "clean" }]),
     operation: { kind: "clean" },
   },
   {
