@@ -141,6 +141,7 @@ describe("run", () => {
     expect(last(frames).table[tail]).toBeUndefined();
     expect(last(frames).table[ABSENT]).toBe(full.lru.at(-1));
     expect(last(frames).evictions).toBe(1);
+    expect(last(frames).isWoken).toBeUndefined();
   });
 
   it("passes a dirty block at the tail for a clean one within the scan", () => {
@@ -169,6 +170,8 @@ describe("run", () => {
       expect.arrayContaining(["scan-clean:no", "flush-one", "write-copy", "is-direct:yes", "write-page"]),
     );
     expect(missingEdgesIn(bufferFlows, frames)).toEqual([]);
+    expect(rulesOf(frames)).toContain("wake-cleaner");
+    expect(last(frames).isWoken).toBe(true);
     expect(last(frames).table[tail]).toBeUndefined();
     expect(last(frames).disk[tail]).toBe(blockOf(pool, pool.table[tail]).newestLsn);
     expect(last(frames).redoSynced).toBeGreaterThanOrEqual(last(frames).disk[tail]);
@@ -272,7 +275,8 @@ describe("run", () => {
     const decided = frames.find(({ path }) => path.some(({ step }) => step === "target")) as Frame;
     expect(decided.pool.flush).toEqual(pool.flush);
     expect(decided.pool.free).toEqual(pool.free);
-    expect(rulesOf(frames)).toEqual(expect.arrayContaining(["woken-round", "target-before-scan"]));
+    expect(rulesOf(frames)).toContain("target-before-scan");
+    expect(rulesOf(frames)).not.toContain("woken-round");
   });
 
   it("takes the pages to write from the flush list from the rate of dirty pages, with no share under its lower limit", () => {
@@ -351,6 +355,73 @@ describe("run", () => {
     expect(last(frames).flush).toEqual([]);
     expect(last(frames).lru).toEqual(pool.lru);
     expect(stepsOf(again)).toContain("is-active:yes");
+  });
+
+  it("frees the tail of the LRU list and leaves the flush list in a round that a thread without a free block woke", () => {
+    // GIVEN
+    const tail = FULL.old.slice(-3);
+    const dirty = after(full, modifies(...tail, 1, 2, 3));
+    const pool = after(dirty, reads(ABSENT));
+
+    // WHEN
+    const frames = run(pool, { kind: "wake" });
+    const next = run(last(frames), { kind: "clean" });
+
+    // THEN
+    const cleaned = last(frames);
+    expect([dirty.isWoken, pool.isWoken, cleaned.isWoken]).toEqual([undefined, true, false]);
+    expect(stepsOf(frames).slice(0, 5)).toEqual(["wait", "is-active:yes", "is-timed:no", "no-target", "scan-lru"]);
+    expect(stepsOf(frames)).not.toContain("target");
+    expect(rulesOf(frames)).toEqual(expect.arrayContaining(["cleaner-wake", "woken-round"]));
+    expect(cleaned.clock).toBe(pool.clock);
+    expect(cleaned.free.length).toBeGreaterThan(pool.free.length);
+    expect(pagesOf(cleaned, cleaned.flush)).toEqual(
+      pagesOf(pool, pool.flush).filter((page) => !tail.includes(page as number)),
+    );
+    expect(cleaned.copies?.flush).toEqual(pool.copies?.flush);
+    expect(stepsOf(next).slice(0, 3)).toEqual(["wait", "is-active:yes", "is-timed:yes"]);
+  });
+
+  it("forgets that a thread woke the page cleaner in the round a second after the one before", () => {
+    // GIVEN
+    const pool = after(full, [...modifies(...FULL.old.slice(-3)), ...reads(ABSENT)]);
+
+    // WHEN
+    const cleaned = last(run(pool, { kind: "clean" }));
+
+    // THEN
+    expect([pool.isWoken, cleaned.isWoken]).toEqual([true, false]);
+  });
+
+  it("leaves the pool as it is when no thread woke the page cleaner", () => {
+    // GIVEN
+    const pool = after(full, modifies(1, 2, 3));
+
+    // WHEN
+    const frames = run(pool, { kind: "wake" });
+
+    // THEN
+    expect(stepsOf(frames)).toEqual([]);
+    expect(rulesOf(frames)).toEqual([]);
+    expect(last(frames)).toEqual(pool);
+    expect(frames.at(-1)?.result).toBe("書き出したページは無い");
+  });
+
+  it("wakes the page cleaner when a read-ahead writes a page by itself to get a block", () => {
+    // GIVEN the page 12 is read ahead, and the dirty pages fill the tail of the LRU list
+    const ahead = after(startPool(), reads(...upTo(11)));
+    const tail = (pagesOf(ahead, ahead.lru.slice(-5)) as number[]).filter((page) => page !== 12);
+    const pool = after(ahead, modifies(...tail));
+
+    // WHEN
+    const frames = run(pool, { kind: "read", page: 12 });
+
+    // THEN
+    expect(pool.isWoken).toBeUndefined();
+    expect(stepsOf(frames)).toEqual(expect.arrayContaining(["in-table:yes", "read-unit", "write-copy"]));
+    expect(stepsOf(frames)).not.toContain("flush-one");
+    expect(rulesOf(frames)).toContain("wake-cleaner");
+    expect(last(frames).isWoken).toBe(true);
   });
 
   it("frees nothing from the LRU list when the free list is long enough", () => {
@@ -573,6 +644,7 @@ const operations = fc.array(
       arbitrary: fc.record({ kind: fc.constant("modify" as const), page: fc.integer({ min: 1, max: PAGES }) }),
     },
     { weight: 1, arbitrary: fc.constant({ kind: "clean" as const }) },
+    { weight: 1, arbitrary: fc.constant({ kind: "wake" as const }) },
     { weight: 1, arbitrary: fc.constant({ kind: "wait" as const }) },
     { weight: 1, arbitrary: fc.constant({ kind: "restart" as const }) },
   ),

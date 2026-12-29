@@ -63,9 +63,11 @@ function takeBlock(trace: Trace): number {
     focus: { scanned: tail },
   });
   const [dirty] = tail;
+  trace.pool = { ...trace.pool, isWoken: true };
   trace.show({
     path: steps("flush-one"),
-    note: `一番末尾のブロック ${dirty} のページ ${blockOf(trace.pool, dirty).page} を、ページを要求したスレッドが自分で書き出す`,
+    note: `一番末尾のブロック ${dirty} のページ ${blockOf(trace.pool, dirty).page} を、ページを要求したスレッドが自分で書き出す。その前に、ページクリーナーも起こす`,
+    rules: [{ rule: "wake-cleaner" }],
     focus: { blocks: [dirty] },
   });
   flushSinglePage(trace, dirty);

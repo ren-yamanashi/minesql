@@ -49,8 +49,10 @@ export type Pool = {
   /** Seconds. */
   clock: number;
   evictions: number;
-  /** Whether a thread asked for a page since the last round of the page cleaner. */
+  /** Whether a thread asked for a page since the last round that the page cleaner started a second after another. */
   isActive: boolean;
+  /** Whether a thread without a free block has woken the page cleaner since its last round. */
+  isWoken?: boolean;
 };
 
 const emptyBlock = (id: number): Block => ({ id, pins: 0, io: "none", evictionsAtHead: 0 });

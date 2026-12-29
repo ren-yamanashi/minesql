@@ -95,14 +95,24 @@ function targetOf(trace: Trace): number {
 const TIMED = "前の 1 秒ごとの周から 1 秒たって始めた周なので、";
 
 /** A round with work of the server: the pages to write, the tail of the LRU list, then the tail of the flush list. */
-function activeRound(trace: Trace): number {
-  trace.show({ path: steps("is-active:yes"), note: "前の周より後に、ページの読み込みか変更があった" });
-  trace.show({
-    path: steps("is-timed:yes"),
-    note: `${TIMED}LRU リストの末尾を見る前に、目標のページ数を決める`,
-    rules: [{ rule: "woken-round" }, { rule: "target-before-scan" }],
-  });
-  const target = targetOf(trace);
+function activeRound(trace: Trace, isTimed: boolean): number {
+  trace.show({ path: steps("is-active:yes"), note: "前の 1 秒ごとの周より後に、ページの読み込みか変更があった" });
+  let target = 0;
+  if (isTimed) {
+    trace.show({
+      path: steps("is-timed:yes"),
+      note: `${TIMED}LRU リストの末尾を見る前に、目標のページ数を決める`,
+      rules: [{ rule: "target-before-scan" }],
+    });
+    target = targetOf(trace);
+  } else {
+    trace.show({ path: steps("is-timed:no"), note: "起こされて始めた周で、前の 1 秒ごとの周から 1 秒たっていない" });
+    trace.show({
+      path: steps("no-target"),
+      note: "目標のページ数を計算しない。この周は、フラッシュリストからは書き出さない",
+      rules: [{ rule: "woken-round" }],
+    });
+  }
   const fromLru = cleanLruTail(trace);
   const targets = target === 0 ? [] : trace.pool.flush.slice(-target).reverse();
   trace.show({
@@ -121,7 +131,7 @@ function activeRound(trace: Trace): number {
 function idleRound(trace: Trace): number {
   trace.show({
     path: steps("is-active:no"),
-    note: "前の周より後に、ページの読み込みも変更も無かった。このシミュレーションは、この周をサーバーに処理がない周として扱う。LRU リストの末尾は見ず、目標のページ数も計算しない",
+    note: "前の 1 秒ごとの周より後に、ページの読み込みも変更も無かった。このシミュレーションは、この周をサーバーに処理がない周として扱う。LRU リストの末尾は見ず、目標のページ数も計算しない",
     rules: [{ rule: "idle-flush" }],
   });
   trace.show({
@@ -145,16 +155,27 @@ function idleRound(trace: Trace): number {
   return targets.length;
 }
 
-/** One round of the page cleaner, which depends on whether a thread asked for a page since the round before. */
-export function cleanerRound(trace: Trace): void {
+/** One round of the page cleaner: a second after the round before, or sooner when a thread without a free block woke it. */
+export function cleanerRound(trace: Trace, isTimed: boolean): void {
   const { isActive } = trace.pool;
-  trace.pool = { ...trace.pool, clock: trace.pool.clock + 1, isActive: false };
-  trace.show({
-    path: steps("wait"),
-    note: `時計が ${trace.pool.clock} 秒になる`,
-    rules: [{ rule: "cleaner-interval" }],
-  });
-  const count = isActive ? activeRound(trace) : idleRound(trace);
+  if (isTimed) {
+    trace.pool = { ...trace.pool, clock: trace.pool.clock + 1, isActive: false, isWoken: false };
+    trace.show({
+      path: steps("wait"),
+      note: `時計が ${trace.pool.clock} 秒になる`,
+      rules: [{ rule: "cleaner-interval" }],
+    });
+  } else {
+    // Only a round a second after the one before starts to count the work of the server anew
+    trace.pool = { ...trace.pool, isWoken: false };
+    trace.show({
+      path: steps("wait"),
+      note: "空きブロックを待つスレッドに起こされたので、前の 1 秒ごとの周から 1 秒たつ前に、次の 1 周を始める。時計は進まない",
+      rules: [{ rule: "cleaner-wake" }],
+    });
+  }
+  // A thread that wakes the page cleaner asked for a page, so a woken round has work of the server
+  const count = isActive || !isTimed ? activeRound(trace, isTimed) : idleRound(trace);
   const last = trace.frames.at(-1);
   if (last !== undefined) last.result = count === 0 ? "書き出したページは無い" : `${count} ページを書き出した`;
 }

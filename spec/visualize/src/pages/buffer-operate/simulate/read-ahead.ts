@@ -123,6 +123,13 @@ function takeBlock(trace: Trace): { id: number; from: string } {
   const dirty = tail.find((id) => blockOf(trace.pool, id).pins === 0 && blockOf(trace.pool, id).io === "none");
   if (dirty === undefined) throw new Error("no block to read ahead into");
   const { page } = blockOf(trace.pool, dirty);
+  trace.pool = { ...trace.pool, isWoken: true };
+  trace.show({
+    text: "LRU の末尾のダーティーページ 1 つを書き出して、先読みするページを読み込むブロックを空ける",
+    note: `フリーリストは空で、LRU リストの末尾にクリーンなブロックも無い。ブロック ${dirty} のページ ${page} を書き出す前に、ページクリーナーも起こす`,
+    rules: [{ rule: "wake-cleaner" }],
+    focus: { blocks: [dirty] },
+  });
   flushSinglePage(trace, dirty);
   trace.pool = takeFree(trace.pool);
   return { id: dirty, from: `書き出して空けたブロック ${dirty} (ページ ${page} が入っていた) を取り出す` };

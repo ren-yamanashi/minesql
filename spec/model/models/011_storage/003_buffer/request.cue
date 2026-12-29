@@ -197,13 +197,13 @@ rules: {
 		of:        "buffer.pageCleaner"
 		shape:     "reaction"
 		on:        "スレッドが空きブロックを待つ"
-		then:      "ページクリーナーも起こす"
+		then:      "どの回でも、単一ページフラッシュの前にページクリーナーも起こす"
 		actor:     "空きブロックを待つスレッド"
 		recipient: "ページクリーナー"
 		links: [
 			{to: "flows.cleaner-round", part: "steps.wait"},
-			{to: "rules.free-block-order", part: "exceptions.1"},
-			{to: "rules.free-block-attempts", part: "rows.3 回目以降"},
+			{to: "flows.request-page", part: "steps.flush-one"},
+			{to: "rules.free-block-attempts", part: "notes.1"},
 		]
 		source: {section: "ページの要求", lines: [310]}
 	}
