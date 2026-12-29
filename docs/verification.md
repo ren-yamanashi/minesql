@@ -127,10 +127,10 @@ A step from one form to the next can lose a statement or change what a statement
   - a sentence that does not say what its verb acts on, or what acts. Example: a sentence says that the root page number does not change and ends with ディクショナリの定義が持つ, and a reader asks what the definition holds
 - Two scripts give the reviewing agent the places to read first, and the reviewing agent judges each place
   - One script lists the words that the changed texts use and no earlier text uses, beside the words that the texts already use
+    - The script splits a text into words with kagome, a morphological analyzer, and the UniDic dictionary, since a split by the kind of the characters misses a word written in kanji and hiragana (e.g. 決まり)
   - The other script lists the clauses that end with a verb that takes an object and that have no object. Such a clause can be right (e.g. a cell of a table that says 書く, whose object is the heading of the column)
 - When two words name the same thing, the author of the change keeps one word and adds the other word to the glossary as a word not to use. From then on `vp run check` finds the word, and no review is needed to find it again
 - markgate records a hash of the list of the texts when the review ends. A change of the code of a page that changes no text asks for no review, a change of a text asks for this review, and the reviewing agent reads only the texts that changed since the last record
-- Which tool splits a text into words is not decided
 - The check does not verify
   - that the reviewing agent found every pair of words and every such sentence
   - that a reader finds a sentence easy to read, which a person judges
