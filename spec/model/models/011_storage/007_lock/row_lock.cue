@@ -30,13 +30,13 @@ rules: {
 		of:     "lock.rowLock"
 		shape:  "lookup"
 		name:   "種類ごとの衝突の規則"
-		keys:   ["ロック"]
-		values: ["衝突"]
+		keys:   ["種類"]
+		values: ["衝突の規則"]
 		rows: [
-			{key: ["挿入意図のないギャップロック"], value: ["何とも衝突しない"]},
+			{key: ["挿入意図のないギャップロックの要求"], value: ["何も待たない"]},
 			{key: ["レコードロックとネクストキーロック"], value: ["ギャップロックと衝突しない"]},
-			{key: ["挿入意図ロック"], value: ["他のトランザクションのギャップロックとネクストキーロックと衝突する"]},
-			{key: ["どのロック"], value: ["挿入意図ロックとは衝突しない"]},
+			{key: ["挿入意図ロックの要求"], value: ["他のトランザクションが持つギャップロックとネクストキーロックを待つ"]},
+			{key: ["どの要求"], value: ["挿入意図ロックを待たない"]},
 		]
 		links: [
 			{to: "elements.lock.rowLock", part: "kinds"},
@@ -128,7 +128,7 @@ rules: {
 		of:    "lock.rowLock"
 		shape: "reaction"
 		on:    "待っている X のロックを追い越した"
-		then:  "暗黙のロックで足りる場面でも行ロックを作る"
+		then:  "暗黙のロックで足りる場面でも行ロックを作るか足す"
 		links: [
 			{to: "rules.overtake-waiting-x", as: "follows"},
 			{to: "rules.implicit-suffices", as: "refines"},
@@ -136,7 +136,7 @@ rules: {
 		]
 		source: [
 			{section: "行ロック", lines: [103]},
-			{section: "行ロックの要求", lines: [242]},
+			{section: "行ロックの要求", lines: [250]},
 		]
 	}
 	"no-table-lock": {

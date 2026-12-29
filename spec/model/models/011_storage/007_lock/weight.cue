@@ -32,7 +32,7 @@ rules: {
 			{to: "rules.boost-value"},
 			{to: "flows.grant"},
 		]
-		source: {section: "重み", lines: [176, 179, 180, 181, 182, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202]}
+		source: {section: "重み", lines: [183, 186, 187, 188, 189, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210]}
 	}
 	"initial-weight": {
 		of:         "lock.weight"
@@ -47,7 +47,7 @@ rules: {
 			{to: "rules.long-waiting", from: "cases.1"},
 			{to: "rules.boost-value", from: "cases.1"},
 		]
-		source: {section: "重み", lines: [177, 183]}
+		source: {section: "重み", lines: [184, 190]}
 	}
 	"long-waiting": {
 		of:        "lock.weight"
@@ -55,17 +55,17 @@ rules: {
 		statement: "T が長く待っているとは、`予約番号(T) + 2n < 予約の総数` が成り立つこと"
 		terms: [
 			{term: "n", meaning: "スナップショットの中の、待っているトランザクションの数"},
-			{term: "予約番号(T)", meaning: "T が待ちスロットに入ったときの、予約の総数の値"},
+			{term: "予約番号(T)", meaning: "T が待ちスロットに入ったときの、T 自身を数える前の予約の総数の値"},
 			{term: "予約の総数", meaning: "待ちスロットに入った回数の通算で、スナップショットを取る直前の値"},
 		]
-		notes:      ["T が待つ間に 2n を超えるトランザクションが待ちに入れば、成り立つ"]
+		notes:      ["T が待つ間に 2n 以上のトランザクションが待ちに入れば、成り立つ"]
 		quantities: [{part: "statement", subject: "予約番号(T) + 2n", op: "<", value: "予約の総数"}]
 		links: [
 			{to: "rules.initial-weight", as: "refines"},
 			{to: "elements.lock.waitSlot", part: "attributes.予約番号"},
 			{to: "terms.snapshot"},
 		]
-		source: {section: "重み", lines: [184, 185, 186, 187, 188]}
+		source: {section: "重み", lines: [191, 192, 193, 194, 195]}
 	}
 	"boost-value": {
 		of:         "lock.weight"
@@ -78,7 +78,7 @@ rules: {
 			{to: "rules.initial-weight", as: "refines"},
 			{to: "rules.long-waiting", part: "terms.1"},
 		]
-		source: {section: "重み", lines: [189, 190]}
+		source: {section: "重み", lines: [196, 197]}
 	}
 	"publish-weight": {
 		of:        "lock.weight"
@@ -89,17 +89,17 @@ rules: {
 			{to: "rules.weight"},
 			{to: "flows.grant"},
 		]
-		source: {section: "重み", lines: [178]}
+		source: {section: "重み", lines: [185]}
 	}
 	"cycle-weight-unpublished": {
 		of:        "lock.weight"
 		shape:     "invariant"
-		statement: "待ちの輪に入ったトランザクションの重みは、この周回では公開しない"
+		statement: "待ちの輪に入ったトランザクションの重みは、足し上げの直後には公開しない"
 		links: [
 			{to: "rules.publish-weight", as: "refines"},
 			{to: "flows.find-cycle"},
 		]
-		source: {section: "重み", lines: [191]}
+		source: {section: "重み", lines: [198]}
 	}
 	"victim-weight": {
 		of:    "lock.weight"
@@ -107,15 +107,28 @@ rules: {
 		on:    "犠牲者を選んだ"
 		then: [
 			"犠牲者の重みを 0 とする",
-			"輪を犠牲者の次から始まる道とみなして足し上げ直す",
+			"輪を犠牲者の次から始まる道とみなして足し上げ直して公開する",
 		]
 		quantities: [{part: "then.1", subject: "犠牲者の重み", value: 0}]
 		links: [
 			{to: "rules.victim", as: "follows"},
 			{to: "rules.weight"},
 			{to: "rules.cycle-weight-unpublished"},
+			{to: "rules.publish-weight"},
 		]
-		source: {section: "重み", lines: [192]}
+		source: {section: "重み", lines: [199]}
+	}
+	"cycle-weight-unpublished-round": {
+		of:        "lock.weight"
+		shape:     "invariant"
+		on:        "デッドロックの検出を切っているときと、輪の候補が誤検出だったとき"
+		statement: "待ちの輪に入ったトランザクションの重みは、この周回では公開しない"
+		links: [
+			{to: "rules.cycle-weight-unpublished", as: "refines"},
+			{to: "rules.detection-off", from: "on"},
+			{to: "rules.confirm-candidate", from: "on"},
+		]
+		source: {section: "重み", lines: [200]}
 	}
 	"auto-inc-mutex-only": {
 		of:        "lock.autoIncMutex"
@@ -126,7 +139,7 @@ rules: {
 			{to: "responsibilities.auto-increment-mutex", as: "refines"},
 			{to: "rules.auto-inc-mode-fixed", from: "on"},
 		]
-		source: {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [211]}
+		source: {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [219]}
 	}
 	"auto-inc-mutex-scope": {
 		of:         "lock.autoIncMutex"
@@ -134,7 +147,7 @@ rules: {
 		statement:  "ミューテックスはテーブルごとに 1 つあり、カウンタから値を予約する間だけ持つ"
 		quantities: [{part: "statement", subject: "テーブルごとのミューテックスの数", value: 1, unit: "つ"}]
 		links:      [{to: "responsibilities.auto-increment-mutex", as: "refines"}]
-		source:     {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [213]}
+		source:     {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [221]}
 	}
 	"auto-inc-explicit-value": {
 		of:     "lock.autoIncMutex"
@@ -142,7 +155,7 @@ rules: {
 		on:     "明示した値でカウンタを進める"
 		then:   "カウンタから値を予約するときと同じミューテックスを持つ"
 		links:  [{to: "rules.auto-inc-mutex-scope", as: "refines"}]
-		source: {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [214]}
+		source: {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [222]}
 	}
 	"auto-inc-split-reservation": {
 		of:      "lock.autoIncMutex"
@@ -154,7 +167,7 @@ rules: {
 			{to: "rules.auto-inc-mutex-scope"},
 			{to: "rules.auto-inc-mode-fixed", from: "on"},
 		]
-		source: {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [215, 216]}
+		source: {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [223, 224]}
 	}
 	"auto-inc-mode-fixed": {
 		of:         "lock.autoIncMutex"
@@ -166,7 +179,7 @@ rules: {
 			{to: "rules.auto-inc-mutex-only"},
 			{to: "responsibilities.no-table-lock", from: "notes.1"},
 		]
-		source:           {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [218, 219]}
+		source:           {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [226, 227]}
 		differsFromMySQL: true
 	}
 }

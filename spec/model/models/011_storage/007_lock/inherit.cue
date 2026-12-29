@@ -11,30 +11,36 @@ rules: {
 			{to: "elements.lock.rowLock", part: "attributes.ビットマップ"},
 			{to: "elements.btree"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [130]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [134]}
 	}
 	"replace-via-infimum": {
 		of:    "lock.rowLock"
 		shape: "reaction"
-		on:    "レコードが更新で大きくなり、削除と挿入で置き換わる"
+		on:    "更新がレコードを削除と挿入で置き換える"
 		then:  "行ロックを下端レコードに一時的に置いて戻す"
+		examples: [{
+			part:   "on"
+			given:  "フィールドの長さが変わる更新"
+			result: "レコードを削除と挿入で置き換える"
+		}]
 		links: [
 			{to: "responsibilities.move-lock", as: "refines"},
 			{to: "elements.btree"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [131]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [135]}
 	}
 	"inherit-on-insert": {
 		of:    "lock.rowLock"
 		shape: "reaction"
 		on:    "レコードを挿入する"
 		then:  "挿入したレコードが次のレコードの行ロックをギャップロックとして受け継ぐ"
+		notes: ["分離レベルによらず受け継ぐ"]
 		links: [
 			{to: "elements.lock.rowLock", part: "kinds.ギャップロック"},
 			{to: "rules.inherit-on-insert-kinds"},
 			{to: "elements.btree"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [132]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [136, 138]}
 	}
 	"inherit-on-insert-kinds": {
 		of:     "lock.rowLock"
@@ -53,7 +59,7 @@ rules: {
 			{to: "rules.inherit-on-insert", as: "refines"},
 			{to: "elements.lock.rowLock", part: "kinds"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [133]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [137]}
 	}
 	"inherit-on-remove": {
 		of:    "lock.rowLock"
@@ -66,7 +72,7 @@ rules: {
 			{to: "rules.inherit-on-remove-kinds"},
 			{to: "elements.btree"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [134]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [139]}
 	}
 	"inherit-on-remove-kinds": {
 		of:     "lock.rowLock"
@@ -77,34 +83,37 @@ rules: {
 		values: ["受け継ぎ方"]
 		rows: [
 			{key: ["挿入意図ロック"], value: ["受け継がない"]},
-			{key: ["待っているロック"], value: ["付与済みのギャップロックとして受け継ぐ"]},
+			{key: ["挿入意図ロックを除く待っているロック"], value: ["付与済みのギャップロックとして受け継ぐ"]},
 		]
 		links: [
 			{to: "rules.inherit-on-remove", as: "refines"},
 			{to: "elements.lock.rowLock", part: "kinds.挿入意図ロック", from: "rows.挿入意図ロック"},
-			{to: "elements.lock.rowLock", part: "attributes.待っているかの印", from: "rows.待っているロック"},
+			{to: "elements.lock.rowLock", part: "attributes.待っているかの印", from: "rows.挿入意図ロックを除く待っているロック"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [135, 136]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [140, 141]}
 	}
 	"read-committed-inherit": {
 		of:        "lock.rowLock"
 		shape:     "invariant"
-		on:        "READ COMMITTED"
-		statement: "制約の検査のロックだけをステートメントの終わりまで受け継ぐ"
+		on:        "READ COMMITTED で、レコードが削除やパージで外れるとき"
+		statement: "印の付いたトランザクションの行ロックだけを受け継ぐ"
+		notes:     ["印がある間は、制約の検査のものでない行ロックも受け継ぐ"]
 		links: [
-			{to: "rules.inherit-on-insert", as: "refines"},
 			{to: "rules.inherit-on-remove", as: "refines"},
 			{to: "rules.constraint-check-mark"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [137]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [142, 144]}
 	}
 	"constraint-check-mark": {
 		of:        "lock.rowLock"
 		shape:     "invariant"
-		on:        "READ COMMITTED"
-		statement: "制約の検査のロックを取ったトランザクションに印を付け、ステートメントの終わりで消す"
-		sequence:  ["制約の検査のロックを取ったトランザクションに印を付ける", "ステートメントの終わりで印を消す"]
-		links:     [{to: "rules.read-committed-inherit", as: "refines"}]
-		source:    {section: "ロックの付け替えとギャップロックの継承", lines: [137, 138]}
+		statement: "印は、分離レベルによらず、制約の検査のロックを要求したトランザクションに付け、ステートメントの終わりで消す"
+		sequence:  ["制約の検査のロックを要求したトランザクションに印を付ける", "ステートメントの終わりで印を消す"]
+		links: [
+			{to: "rules.read-committed-inherit", as: "refines"},
+			{to: "rules.duplicate-check"},
+			{to: "rules.foreign-key-check"},
+		]
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [143]}
 	}
 }

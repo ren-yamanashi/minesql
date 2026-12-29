@@ -49,7 +49,6 @@ responsibilities: {
 		text: "そのレコードの行ロックを次のレコードに移す"
 		links: [
 			{to: "rules.inherit-on-remove"},
-			{to: "rules.inherit-on-insert"},
 			{to: "elements.btree"},
 		]
 		source: {section: "担うこと", lines: [17]}
@@ -171,14 +170,14 @@ terms: {
 		of:         "lock.implicitLock"
 		name:       "暗黙のロックで足りる要求"
 		definition: "レコードを変更する前の検査で、変更でトランザクション ID が書かれる場合の要求"
-		source:     {section: "行ロックの要求", lines: [241]}
+		source:     {section: "行ロックの要求", lines: [249]}
 	}
 	"wait-target": {
 		of:         "lock.backgroundThread"
 		name:       "待ちの相手"
 		definition: "待っているトランザクションが 1 つだけ記録する、待たされている原因のトランザクション"
 		quantities: [{part: "definition", subject: "記録する待ちの相手", value: 1, unit: "つ"}]
-		source:     {section: "バックグラウンドスレッド", lines: [161]}
+		source:     {section: "バックグラウンドスレッド", lines: [168]}
 	}
 	"snapshot": {
 		of:         "lock.backgroundThread"
@@ -189,7 +188,7 @@ terms: {
 			{to: "elements.lock.waitSlot", part: "attributes.予約番号"},
 			{to: "terms.wait-target"},
 		]
-		source: {section: "バックグラウンドスレッド", lines: [162]}
+		source: {section: "バックグラウンドスレッド", lines: [169]}
 	}
 	"wait-graph": {
 		of:         "lock.backgroundThread"
@@ -201,7 +200,7 @@ terms: {
 			{to: "rules.no-edge-outside-snapshot"},
 			{to: "rules.one-outgoing-edge"},
 		]
-		source: {section: "バックグラウンドスレッド", lines: [163]}
+		source: {section: "バックグラウンドスレッド", lines: [170]}
 	}
 }
 
@@ -214,16 +213,21 @@ rationales: {
 			{to: "rules.lock-per-page"},
 			{to: "elements.lock.rowLock", part: "attributes.ビットマップ"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [403]}
+		source: {section: "MySQL の設計の要点", lines: [426]}
 	}
 	"implicit-first": {
 		of:    "lock.implicitLock"
-		claim: "挿入・更新したレコードには暗黙のロックを使い、他のトランザクションが触るときだけ行ロックを作る"
+		claim: "挿入・更新したレコードには暗黙のロックを使い、行ロックが要る場面まで行ロックを作らない"
+		examples: [{
+			part:   "claim"
+			given:  "そのレコードへのロックの要求"
+			result: "行ロックが要る場面"
+		}]
 		links: [
 			{to: "rules.modified-implicit"},
 			{to: "rules.convert-implicit"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [404]}
+		source: {section: "MySQL の設計の要点", lines: [427]}
 	}
 	"next-key-stops-insert": {
 		of:      "lock.rowLock"
@@ -234,7 +238,7 @@ rationales: {
 			{to: "rules.read-lock-kind"},
 			{to: "flows.insert"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [405, 406]}
+		source: {section: "MySQL の設計の要点", lines: [428, 429]}
 	}
 	"keep-gap-lock": {
 		of:    "lock.rowLock"
@@ -243,7 +247,7 @@ rationales: {
 			{to: "rules.inherit-on-remove"},
 			{to: "responsibilities.inherit-gap-lock"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [407]}
+		source: {section: "MySQL の設計の要点", lines: [430]}
 	}
 	"insert-intention-concurrent": {
 		of:      "lock.rowLock"
@@ -251,9 +255,9 @@ rationales: {
 		reasons: [{kind: "consequence", text: "同じギャップの別の位置への挿入は並行して進む"}]
 		links: [
 			{to: "elements.lock.rowLock", part: "kinds.挿入意図ロック"},
-			{to: "rules.kind-conflict", part: "rows.どのロック"},
+			{to: "rules.kind-conflict", part: "rows.どの要求"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [408]}
+		source: {section: "MySQL の設計の要点", lines: [431]}
 	}
 	"detect-in-background": {
 		of:    "lock.backgroundThread"
@@ -262,17 +266,17 @@ rationales: {
 			{to: "responsibilities.deadlock-detection"},
 			{to: "flows.wait-and-detect"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [409]}
+		source: {section: "MySQL の設計の要点", lines: [432]}
 	}
 	"grant-heavy-first": {
 		of:      "lock.weight"
 		claim:   "多くのトランザクションを待たせているトランザクションに先に付与する"
-		because: ["待ちの総量を減らすため"]
+		reasons: [{kind: "consequence", text: "待ちの総量を減らす"}]
 		links: [
 			{to: "rules.weight"},
 			{to: "flows.grant"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [410]}
+		source: {section: "MySQL の設計の要点", lines: [433]}
 	}
 	"same-as-innodb": {
 		of:    "lock"
@@ -288,7 +292,7 @@ rationales: {
 			{to: "responsibilities.no-skip-locked-nowait", from: "notes.2"},
 			{to: "rules.auto-inc-mode-fixed", from: "notes.2"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [414, 415, 416]}
+		source:           {section: "MineSQL の設計の要点", lines: [437, 438, 439]}
 		differsFromMySQL: ["notes.1", "notes.2"]
 	}
 }

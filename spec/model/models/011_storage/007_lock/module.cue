@@ -105,7 +105,7 @@ elements: {
 		attributes: {
 			"待ち始めた時刻": {}
 			"待ちの上限":   {}
-			"予約番号": summary: "待ちスロットに入ったときの、予約の総数の値"
+			"予約番号": summary: "待ちスロットに入ったときの、自身を数える前の予約の総数の値"
 		}
 		links: [
 			{to: "rules.latch-before-wait"},
@@ -116,7 +116,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [43, 55]},
-			{section: "重み", lines: [186]},
+			{section: "重み", lines: [193]},
 		]
 	}
 	"lock.weight": {
@@ -195,14 +195,14 @@ elements: {
 		boundary: true
 		summary:  "AUTO_INCREMENT のカウンタの値の決め方と保ち方"
 		refs:     [{kind: "module", target: "011_storage/001_boundary"}]
-		source:   {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [220]}
+		source:   {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [228]}
 	}
 	"recovery": {
 		name:     "クラッシュリカバリ"
 		boundary: true
 		summary:  "AUTO_INCREMENT のカウンタの値の決め方と保ち方"
 		refs:     [{kind: "module", target: "011_storage/010_recovery"}]
-		source:   {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [220]}
+		source:   {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [228]}
 	}
 }
 
@@ -226,7 +226,7 @@ relations: {
 		from:   "lock.implicitLock"
 		kind:   "uses"
 		to:     "lock.rowLock"
-		label:  "他のトランザクションが触ると変わる"
+		label:  "ロックが要求されると変わる"
 		links:  [{to: "rules.convert-implicit"}]
 		source: {section: "構成要素", lines: [61]}
 	}
@@ -285,22 +285,22 @@ relations: {
 
 references: {
 	"refman-ja-innodb-locking": {
-		source: {section: "参考資料", lines: [420]}
+		source: {section: "参考資料", lines: [443]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.7.1 InnoDB ロック"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-locking.html"
 	}
 	"refman-ja-innodb-deadlocks": {
-		source: {section: "参考資料", lines: [421]}
+		source: {section: "参考資料", lines: [444]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.7.5 InnoDB のデッドロック"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-deadlocks.html"
 	}
 	"refman-innodb-locking": {
-		source: {section: "参考資料", lines: [422]}
+		source: {section: "参考資料", lines: [445]}
 		title:  "MySQL 8.4 Reference Manual: 17.7.1 InnoDB Locking"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html"
 	}
 	"refman-innodb-deadlocks": {
-		source: {section: "参考資料", lines: [423]}
+		source: {section: "参考資料", lines: [446]}
 		title:  "MySQL 8.4 Reference Manual: 17.7.5 Deadlocks in InnoDB"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html"
 	}
@@ -308,28 +308,33 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [72, 104, 112, 129, 142, 149, 156, 169, 175, 206, 217]
+		lines:  [72, 104, 112, 133, 148, 155, 162, 176, 182, 214, 225]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"diagram-kind": {
-		lines:  [321]
+		lines:  [340]
 		reason: "図の種類を述べる行。図の中身は flows の wait-and-detect が持つ"
 	}
 	"section-pointer": {
-		lines:  [287]
+		lines:  [304]
 		reason: "種類の選び方の例外を書いた節を案内する行。例外は rules の read-lock-kind、duplicate-check-locks、foreign-key-check-locks が持つ"
 	}
 	"mysql-only": {
-		lines:  [81, 207, 208, 209, 210, 212, 308, 309]
+		lines:  [81, 215, 216, 217, 218, 220, 326, 327]
 		reason: "MineSQL が従わない MySQL の仕様 (テーブルロック、AUTO_INCREMENT の採番のロックのモードをシステム変数で選ぶことと 0 と 1 のモード、重複を許すステートメントで重複の検査に取る排他のロック)。MineSQL の仕様は rules の no-table-lock、auto-inc-mode-fixed、duplicate-check-shared が持つ"
 	}
+	"mysql-only-victim": {
+		lines:  [369, 370]
+		part:   "括弧の外の、MySQL の動きを述べる文"
+		reason: "MineSQL が従わない MySQL の仕様 (犠牲者を選ぶ和に入れるテーブルロックの数、トランザクションに対応しないテーブルを変更したトランザクションを重いものとして扱うこと)。MineSQL の仕様は rules の victim が持つ"
+	}
 	"mysql-only-session-variable": {
-		lines:  [146]
+		lines:  [152]
 		part:   "待ちの上限をセッションごとのシステム変数で持つこと"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の lock-config が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [105, 150, 151, 170, 218]
+		lines:  [105, 156, 157, 177, 226]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}

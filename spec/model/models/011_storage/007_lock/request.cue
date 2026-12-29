@@ -29,6 +29,7 @@ flows: {
 				links: [
 					{to: "elements.lock.rowLock", part: "attributes.ビットマップ"},
 					{to: "rules.set-bit-condition"},
+					{to: "rules.implicit-suffices"},
 				]
 			}
 			"has-stronger-lock": {
@@ -90,7 +91,7 @@ flows: {
 			{to: "responsibilities.row-lock", as: "refines"},
 			{to: "elements.lock.rowLock"},
 		]
-		source: {section: "行ロックの要求", lines: [228, 229, 230, 231, 232, 233, 234, 235, 236, 237]}
+		source: {section: "行ロックの要求", lines: [236, 237, 238, 239, 240, 241, 242, 243, 244, 245]}
 	}
 }
 
@@ -98,15 +99,16 @@ rules: {
 	"implicit-suffices": {
 		of:    "lock.implicitLock"
 		shape: "reaction"
-		on:    "行ロックを作る・足す"
+		on:    "行ロックを作る・足すときと、ビットを立てるとき"
 		when:  "暗黙のロックで足りる要求"
-		then:  "行ロックを作らない"
+		then:  "何もしない"
 		links: [
 			{to: "terms.implicit-sufficient", from: "when"},
 			{to: "flows.request-row-lock", part: "steps.create"},
 			{to: "flows.request-row-lock", part: "steps.add"},
+			{to: "flows.request-row-lock", part: "steps.set-bit"},
 		]
-		source: {section: "行ロックの要求", lines: [240]}
+		source: {section: "行ロックの要求", lines: [248]}
 	}
 	"set-bit-condition": {
 		of:        "lock.rowLock"
@@ -116,7 +118,7 @@ rules: {
 			{to: "flows.request-row-lock", part: "steps.set-bit", as: "refines"},
 			{to: "elements.lock.rowLock", part: "attributes.ビットマップ"},
 		]
-		source: {section: "行ロックの要求", lines: [243]}
+		source: {section: "行ロックの要求", lines: [251]}
 	}
 	"stronger-lock-search": {
 		of:        "lock.waitQueue"
@@ -126,7 +128,7 @@ rules: {
 			{to: "flows.request-row-lock", part: "steps.has-stronger-lock", as: "refines"},
 			{to: "rules.stronger-lock-stop"},
 		]
-		source: {section: "行ロックの要求", lines: [244]}
+		source: {section: "行ロックの要求", lines: [252]}
 	}
 	"stronger-lock-stop": {
 		of:      "lock.waitQueue"
@@ -135,7 +137,7 @@ rules: {
 		then:    "見るのを止める"
 		reasons: [{kind: "because", text: "付与済みのロックは待っているロックより前に並ぶ"}]
 		links:   [{to: "rules.stronger-lock-search", as: "refines"}]
-		source:  {section: "行ロックの要求", lines: [245]}
+		source:  {section: "行ロックの要求", lines: [253]}
 	}
 	"stronger-lock-match": {
 		of:        "lock.rowLock"
@@ -147,7 +149,7 @@ rules: {
 			{to: "rules.mode-strength"},
 			{to: "elements.lock.rowLock", part: "kinds.挿入意図ロック"},
 		]
-		source: {section: "行ロックの要求", lines: [246]}
+		source: {section: "行ロックの要求", lines: [254]}
 	}
 	"stronger-lock-kinds": {
 		of:     "lock.rowLock"
@@ -165,7 +167,7 @@ rules: {
 			{to: "rules.stronger-lock-search", as: "refines"},
 			{to: "elements.lock.rowLock", part: "kinds"},
 		]
-		source: {section: "行ロックの要求", lines: [247, 248, 249]}
+		source: {section: "行ロックの要求", lines: [255, 256, 257]}
 	}
 	"stronger-lock-supremum": {
 		of:    "lock.rowLock"
@@ -176,7 +178,7 @@ rules: {
 			{to: "rules.stronger-lock-kinds", as: "refines"},
 			{to: "terms.supremum-record"},
 		]
-		source: {section: "行ロックの要求", lines: [250]}
+		source: {section: "行ロックの要求", lines: [258]}
 	}
 	"next-key-record-first": {
 		of:        "lock.rowLock"
@@ -187,7 +189,7 @@ rules: {
 			{to: "flows.request-row-lock", part: "steps.is-next-key-with-record-lock", as: "refines"},
 			{to: "rules.next-key-add-gap"},
 		]
-		source: {section: "行ロックの要求", lines: [251]}
+		source: {section: "行ロックの要求", lines: [259]}
 	}
 	"next-key-add-gap": {
 		of:    "lock.rowLock"
@@ -195,22 +197,24 @@ rules: {
 		on:    "ネクストキーロックを要求する"
 		when:  "持っているのがレコードロック"
 		then:  "ギャップロックを足して要求を満たす"
+		notes: ["モードが要求と同じか強いギャップロックかネクストキーロックを既に持っていれば足さない"]
 		links: [
 			{to: "rules.next-key-record-first", as: "refines"},
 			{to: "flows.request-row-lock", part: "steps.add-gap-lock"},
+			{to: "rules.mode-strength", from: "notes.1"},
 		]
-		source: {section: "行ロックの要求", lines: [252]}
+		source: {section: "行ロックの要求", lines: [260, 261]}
 	}
 	"add-gap-no-wait": {
 		of:        "lock.rowLock"
 		shape:     "invariant"
 		statement: "ギャップロックを足すときに待たない"
-		reasons:   [{kind: "because", text: "ギャップロックは何とも衝突しない"}]
+		reasons:   [{kind: "because", text: "ギャップロックの要求は何も待たない"}]
 		links: [
 			{to: "rules.next-key-add-gap", as: "refines"},
-			{to: "rules.kind-conflict", part: "rows.挿入意図のないギャップロック"},
+			{to: "rules.kind-conflict", part: "rows.挿入意図のないギャップロックの要求"},
 		]
-		source: {section: "行ロックの要求", lines: [253]}
+		source: {section: "行ロックの要求", lines: [262]}
 	}
 	"conflict-check": {
 		of:        "lock.waitQueue"
@@ -221,7 +225,7 @@ rules: {
 			{to: "terms.wait-target"},
 			{to: "rules.wait-by-kind"},
 		]
-		source: {section: "行ロックの要求", lines: [254]}
+		source: {section: "行ロックの要求", lines: [263]}
 	}
 	"conflict-counts-waiting": {
 		of:        "lock.waitQueue"
@@ -232,7 +236,7 @@ rules: {
 			{to: "rules.conflict-check", as: "refines"},
 			{to: "rules.overtake-waiting-x"},
 		]
-		source: {section: "行ロックの要求", lines: [255]}
+		source: {section: "行ロックの要求", lines: [264]}
 	}
 	"return-lock-wait": {
 		of:        "lock.table"
@@ -244,6 +248,6 @@ rules: {
 			{to: "flows.request-row-lock", part: "steps.create-waiting", as: "follows"},
 			{to: "flows.wait-and-detect"},
 		]
-		source: {section: "行ロックの要求", lines: [256]}
+		source: {section: "行ロックの要求", lines: [265]}
 	}
 }
