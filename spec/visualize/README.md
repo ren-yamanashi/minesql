@@ -4,17 +4,18 @@
 
 It reads the model of one module, which the header chooses. The address names the module by the directory of its model (e.g. `?module=011_storage/003_buffer`), and without one the module is the B+Tree. Each page answers one question about the module, which its link in the navigation shows on hover. The page `model` is the exception: it draws the models of all the modules as one picture, whatever the header chooses.
 
-| Page              | Module      | What it draws                                                                                                         |
-| ----------------- | ----------- | --------------------------------------------------------------------------------------------------------------------- |
-| `overview`        | B+Tree      | the named parts of a tree, then of one of its nodes, then the bytes of a part                                         |
-| `operate`         | B+Tree      | a tree the reader operates, and the steps each operation takes through it                                             |
-| `rules`           | B+Tree      | the rules of an element, each drawn by its shape                                                                      |
-| `questions`       | B+Tree      | what a reader wants to know, each answered with a picture, and a search of the rules                                  |
-| `layouts`         | B+Tree      | the bytes of a page, opened field by field, with the lowest band as a table                                           |
-| `terms`           | B+Tree      | the terms and the items that use them                                                                                 |
-| `buffer-overview` | buffer pool | the pool between its user and the files on disk, then its lists, then a block, and the parts of the doublewrite files |
-| `buffer-operate`  | buffer pool | a small pool the reader operates, and the steps each operation takes through it                                       |
-| `model`           | every one   | the modules, then the elements of each as class diagrams, one inside another                                          |
+| Page               | Module      | What it draws                                                                                                         |
+| ------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| `overview`         | B+Tree      | the named parts of a tree, then of one of its nodes, then the bytes of a part                                         |
+| `operate`          | B+Tree      | a tree the reader operates, and the steps each operation takes through it                                             |
+| `rules`            | B+Tree      | the rules of an element, each drawn by its shape                                                                      |
+| `questions`        | B+Tree      | what a reader wants to know, each answered with a picture, and a search of the rules                                  |
+| `layouts`          | B+Tree      | the bytes of a page, opened field by field, with the lowest band as a table                                           |
+| `terms`            | B+Tree      | the terms and the items that use them                                                                                 |
+| `buffer-overview`  | buffer pool | the pool between its user and the files on disk, then its lists, then a block, and the parts of the doublewrite files |
+| `buffer-operate`   | buffer pool | a small pool the reader operates, and the steps each operation takes through it                                       |
+| `buffer-questions` | buffer pool | what a reader wants to know about the rules the two pages above do not show, each answered with a picture             |
+| `model`            | every one   | the modules, then the elements of each as class diagrams, one inside another                                          |
 
 ## Run
 

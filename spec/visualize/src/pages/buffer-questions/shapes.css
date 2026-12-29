@@ -1,0 +1,114 @@
+.buffer-qa,
+.buffer-qa-values {
+  --struck: #b3261e;
+}
+
+.buffer-qa {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 6px 0;
+}
+
+.buffer-qa marker path {
+  fill: var(--outside);
+}
+
+.buffer-qa-box rect {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.buffer-qa-box text,
+.buffer-qa .buffer-qa-label {
+  fill: var(--text);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.buffer-qa-box.is-memory rect {
+  fill: #dfebfa;
+  stroke: var(--inside);
+}
+
+.buffer-qa-box.is-disk rect {
+  fill: var(--surface-muted);
+  stroke: var(--outside);
+}
+
+.buffer-qa-box.is-thread rect {
+  stroke: var(--text-muted);
+}
+
+.buffer-qa-box.is-dirty rect {
+  fill: #fff1df;
+  stroke: var(--warn);
+}
+
+.buffer-qa-box.is-marked rect {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.buffer-qa-box.is-off rect {
+  fill: none;
+  stroke: var(--outside);
+  stroke-dasharray: 4 3;
+}
+
+.buffer-qa-box.is-off text,
+.buffer-qa .buffer-qa-label.is-muted {
+  fill: var(--text-muted);
+}
+
+.buffer-qa .buffer-qa-label.is-start {
+  text-anchor: start;
+}
+
+.buffer-qa .buffer-qa-label.is-end {
+  text-anchor: end;
+}
+
+.buffer-qa .buffer-qa-label.is-strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.buffer-qa-flow path,
+.buffer-qa-stroke {
+  fill: none;
+  stroke: var(--outside);
+  stroke-width: 1.5;
+}
+
+.buffer-qa-stroke.is-marked {
+  stroke: var(--accent);
+}
+
+.buffer-qa-flow.is-struck path {
+  stroke: var(--struck);
+  stroke-dasharray: 5 4;
+}
+
+.buffer-qa-flow.is-struck .buffer-qa-label {
+  fill: var(--struck);
+}
+
+/* A table of values in the card of a case, which is narrower than the tables of the rules */
+.buffer-qa-values {
+  margin: 6px 0;
+  font-size: 12px;
+}
+
+.buffer-qa-values.rules-table :is(th, td) {
+  padding: 3px 8px;
+}
+
+.buffer-qa-values .buffer-qa-item {
+  background: var(--surface-muted);
+}
+
+.buffer-qa-values .is-absent {
+  color: var(--struck);
+  font-weight: 700;
+}
