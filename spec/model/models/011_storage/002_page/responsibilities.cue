@@ -61,6 +61,7 @@ responsibilities: {
 			{to: "elements.fsp.extent"},
 			{to: "rules.extent-lists"},
 			{to: "rules.refill-free-list", from: "cases.1"},
+			{to: "rules.fill-extends-file", from: "cases.1"},
 			{to: "rules.extend-ibd", from: "cases.1"},
 		]
 		source: {section: "担うこと", lines: [17]}
@@ -147,21 +148,21 @@ terms: {
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.フリーリミット"},
 			{to: "rules.fill"},
 		]
-		source: {section: "extent と空きの管理", lines: [211]}
+		source: {section: "extent と空きの管理", lines: [212]}
 	}
 	"address": {
 		of:         "fsp.list"
 		name:       "アドレス"
 		definition: "ページ内の位置"
 		links:      [{to: "layouts.address"}]
-		source:     {section: "extent と空きの管理", lines: [217]}
+		source:     {section: "extent と空きの管理", lines: [219]}
 	}
 	"hint": {
 		of:         "fsp.segment"
 		name:       "ヒント"
 		definition: "望むページ番号"
 		links:      [{to: "rules.page-request"}]
-		source:     {section: "segment", lines: [297]}
+		source:     {section: "segment", lines: [300]}
 	}
 }
 
@@ -178,7 +179,7 @@ rationales: {
 			{to: "rationales.frag-for-small"},
 			{to: "rationales.leaf-branch-segments"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [497]}
+		source: {section: "MySQL の設計の要点", lines: [507]}
 	}
 	"extent-locality": {
 		of:    "fsp.extent"
@@ -191,7 +192,7 @@ rationales: {
 			{to: "rationales.space-units", as: "refines"},
 			{to: "elements.fsp.segment"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [498, 499]}
+		source: {section: "MySQL の設計の要点", lines: [508, 509]}
 	}
 	"frag-for-small": {
 		of:    "fsp.segment"
@@ -201,7 +202,7 @@ rationales: {
 			{to: "rules.frag-sharing"},
 			{to: "rules.allocate-page", part: "cases.6"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [500]}
+		source: {section: "MySQL の設計の要点", lines: [510]}
 	}
 	"leaf-branch-segments": {
 		of:      "fsp.segment"
@@ -212,18 +213,18 @@ rationales: {
 			{to: "relations.btree-segments"},
 			{to: "elements.btree"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [501, 502]}
+		source: {section: "MySQL の設計の要点", lines: [511, 512]}
 	}
 	"lazy-descriptors": {
 		of:      "fsp.tablespace.descriptorPage"
 		claim:   "記述子ページを一定間隔に置き、フリーリミットで初期化を遅らせる"
-		reasons: [{kind: "consequence", text: "ファイルの大きさに上限がなく、作成時の書き込みが少ない"}]
+		reasons: [{kind: "consequence", text: "作成時にファイルの大きさを決めずに済み、作成時の書き込みが少ない"}]
 		links: [
 			{to: "rules.descriptor-page-interval"},
 			{to: "terms.free-limit"},
 			{to: "rules.fill"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [503, 504]}
+		source: {section: "MySQL の設計の要点", lines: [513, 514]}
 	}
 	"torn-page-detection": {
 		of:      "fsp.page"
@@ -234,7 +235,7 @@ rationales: {
 			{to: "layouts.page-trailer", part: "fields.Page LSN の下位"},
 			{to: "rules.checksum"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [505, 506]}
+		source: {section: "MySQL の設計の要点", lines: [515, 516]}
 	}
 	"page-type-first": {
 		of:      "fsp.page.header"
@@ -244,7 +245,7 @@ rationales: {
 			{to: "layouts.page-header", part: "fields.ページ型"},
 			{to: "rules.page-types"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [507]}
+		source: {section: "MySQL の設計の要点", lines: [517]}
 	}
 	"fewer-kinds": {
 		of:      "fsp"
@@ -257,7 +258,7 @@ rationales: {
 			{to: "responsibilities.no-temporary-tablespace"},
 			{to: "responsibilities.no-optional-pages"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [511, 512]}
+		source:           {section: "MineSQL の設計の要点", lines: [521, 522]}
 		differsFromMySQL: ["claim"]
 	}
 	"pack-fixed-pages": {
@@ -268,7 +269,7 @@ rationales: {
 			{to: "rules.leading-pages"},
 			{to: "rules.system-fixed-pages"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [513, 514]}
+		source:           {section: "MineSQL の設計の要点", lines: [523, 524]}
 		differsFromMySQL: true
 	}
 }

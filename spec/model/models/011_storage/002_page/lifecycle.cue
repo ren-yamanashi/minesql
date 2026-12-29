@@ -54,7 +54,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.discover", as: "refines"}]
-		source: {section: "起動時のファイルの発見", lines: [367, 368, 369, 370, 371, 372]}
+		source: {section: "起動時のファイルの発見", lines: [372, 373, 374, 375, 376, 377]}
 	}
 	"create-tablespace": {
 		of:      "fsp.tablespace"
@@ -63,7 +63,7 @@ flows: {
 		steps: {
 			"assign-id": {
 				kind:  "action"
-				text:  "ディクショナリヘッダーの最大 ID を 1 進め、新しいテーブルスペース ID にする"
+				text:  "新しいテーブルスペース ID を振り、ディクショナリヘッダーの最大値に書く"
 				actor: "ストレージエンジン"
 				next:  "create-file"
 				links: [
@@ -73,7 +73,8 @@ flows: {
 			}
 			"create-file": {
 				kind:  "action"
-				text:  "初期のページ数でファイルを作り、戻せない操作として DDL ログに記録する"
+				text:  "ファイルの削除を DDL ログに記録してから、初期のページ数でファイルを作る"
+				notes: ["同じパスのファイルが既にあれば、DDL ログに記録する前に、テーブルの作成をエラーにする"]
 				actor: "ストレージエンジン"
 				next:  "init-header"
 				links: [
@@ -84,14 +85,13 @@ flows: {
 			}
 			"init-header": {
 				kind:  "action"
-				text:  "先頭のページに FSP ヘッダーと extent 記述子を書き、最初の inode ページを初期化する"
+				text:  "先頭のページに FSP ヘッダーと extent 記述子を書く"
 				actor: "ストレージエンジン"
 				next:  "create-segments"
 				links: [
 					{to: "rules.leading-pages"},
 					{to: "layouts.fsp-header"},
 					{to: "elements.fsp.extent.descriptor"},
-					{to: "elements.fsp.tablespace.inodePage"},
 				]
 			}
 			"create-segments": {
@@ -118,8 +118,9 @@ flows: {
 		]
 		source: [
 			{section: "テーブルスペース", lines: [103, 104]},
-			{section: "テーブルごとのテーブルスペースの作成と削除", lines: [380, 381, 382, 383, 384, 385]},
+			{section: "テーブルごとのテーブルスペースの作成と削除", lines: [385, 386, 387, 388, 389, 390, 391]},
 		]
+		differsFromMySQL: ["steps"]
 	}
 }
 
@@ -140,7 +141,7 @@ rules: {
 			{to: "flows.discover-files", part: "steps.validate", as: "refines"},
 			{to: "elements.dictionary"},
 		]
-		source: {section: "起動時のファイルの発見", lines: [372, 373, 374]}
+		source: {section: "起動時のファイルの発見", lines: [377, 378, 379]}
 	}
 	"validate-skip": {
 		of:        "fsp.tablespace"
@@ -152,14 +153,15 @@ rules: {
 			{to: "rules.validate-config"},
 			{to: "elements.fsp.tablespace", part: "kinds.undo テーブルスペース"},
 		]
-		source: {section: "起動時のファイルの発見", lines: [375]}
+		source:           {section: "起動時のファイルの発見", lines: [380]}
+		differsFromMySQL: true
 	}
 	"validate-config": {
 		of:               "fsp.tablespace"
 		shape:            "invariant"
 		statement:        "照らし合わせるかはサーバーの設定ファイルの値で持ち、既定は照らし合わせる"
 		links:            [{to: "rules.validate-paths"}]
-		source:           {section: "起動時のファイルの発見", lines: [376]}
+		source:           {section: "起動時のファイルの発見", lines: [381]}
 		differsFromMySQL: true
 	}
 	"delete-tablespace": {
@@ -173,6 +175,6 @@ rules: {
 			{to: "elements.ddl"},
 			{to: "elements.ddlLog"},
 		]
-		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [386]}
+		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [392]}
 	}
 }

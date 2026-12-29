@@ -4,13 +4,13 @@ rules: {
 	"flush-lsn-use": {
 		of:        "fsp.page.header"
 		shape:     "invariant"
-		statement: "フラッシュ LSN はシステムテーブルスペースの先頭のページだけが使い、正常終了時の LSN を記録する"
+		statement: "フラッシュ LSN の欄は、システムテーブルスペースの先頭のページでは正常終了時の LSN を記録する"
 		links: [
 			{to: "layouts.page-header", part: "fields.フラッシュ LSN"},
 			{to: "elements.fsp.tablespace", part: "kinds.システムテーブルスペース"},
 			{to: "rules.flush-lsn-write"},
 		]
-		source: {section: "ページ", lines: [309]}
+		source: {section: "ページ", lines: [311]}
 	}
 	"flush-lsn-write": {
 		of:        "fsp.page.header"
@@ -22,7 +22,7 @@ rules: {
 			{to: "layouts.page-header", part: "fields.フラッシュ LSN"},
 			{to: "elements.buffer"},
 		]
-		source: {section: "ページ", lines: [342]}
+		source: {section: "ページ", lines: [346]}
 	}
 	"write-page": {
 		of:    "fsp.page"
@@ -38,7 +38,7 @@ rules: {
 			{to: "layouts.page-header", part: "fields.チェックサム"},
 			{to: "layouts.page-trailer", part: "fields.チェックサム"},
 		]
-		source: {section: "ページ", lines: [311, 312]}
+		source: {section: "ページ", lines: [314, 315]}
 	}
 	"verify-checksum": {
 		of:    "fsp.page"
@@ -51,7 +51,7 @@ rules: {
 			{to: "responsibilities.common-format", part: "cases.2", as: "refines"},
 			{to: "rules.checksum"},
 		]
-		source: {section: "ページ", lines: [313]}
+		source: {section: "ページ", lines: [316]}
 	}
 	"checksum": {
 		of:         "fsp.page"
@@ -70,14 +70,14 @@ rules: {
 			{to: "layouts.page-header", part: "fields.テーブルスペース ID", from: "notes.1"},
 			{to: "layouts.page-trailer", from: "notes.1"},
 		]
-		source: {section: "ページ", lines: [314, 343, 344, 345, 346]}
+		source: {section: "ページ", lines: [317, 347, 348, 349, 350]}
 	}
 	"checksum-fixed": {
 		of:               "fsp.page"
 		shape:            "invariant"
 		statement:        "チェックサムは crc32 で固定"
 		links:            [{to: "rules.checksum"}]
-		source:           {section: "ページ", lines: [356]}
+		source:           {section: "ページ", lines: [361]}
 		differsFromMySQL: true
 	}
 	"no-page-number": {
@@ -89,7 +89,7 @@ rules: {
 			{to: "layouts.page-header", part: "fields.次のページ番号"},
 			{to: "layouts.address", part: "fields.ページ番号"},
 		]
-		source: {section: "ページ", lines: [315]}
+		source: {section: "ページ", lines: [318]}
 	}
 	"page-size": {
 		of:         "fsp.page"
@@ -101,7 +101,7 @@ rules: {
 			{to: "rules.descriptor-page-interval"},
 			{to: "layouts.fsp-flags", part: "fields.PAGE_SSIZE"},
 		]
-		source:           {section: "ページ", lines: [355]}
+		source:           {section: "ページ", lines: [360]}
 		differsFromMySQL: true
 	}
 	"page-types": {
@@ -131,7 +131,7 @@ rules: {
 			{to: "rules.undo-fixed-page", from: "rows.ロールバックセグメントの一覧"},
 			{to: "responsibilities.no-optional-pages", from: "otherwise"},
 		]
-		source:           {section: "ページ", lines: [316, 317, 318, 319, 347, 348, 349, 350, 357, 358, 359, 360, 361]}
+		source:           {section: "ページ", lines: [319, 320, 321, 322, 351, 352, 353, 354, 362, 363, 364, 365, 366]}
 		differsFromMySQL: ["otherwise"]
 	}
 }
@@ -150,7 +150,7 @@ layouts: {
 			{to: "layouts.page-header", from: "fields.ヘッダー"},
 			{to: "layouts.page-trailer", from: "fields.トレーラー"},
 		]
-		source: {section: "ページ", lines: [306, 310, 334]}
+		source: {section: "ページ", lines: [308, 313, 338]}
 	}
 	"page-header": {
 		of:   "fsp.page.header"
@@ -163,7 +163,7 @@ layouts: {
 			{name: "次のページ番号", at: 12, size: 4, unit: "byte", meaning: "同じレベルの次のページ (先頭のページではテーブルスペース形式のバージョン)"},
 			{name: "Page LSN", at: 16, size: 8, unit: "byte", meaning: "ページを最後に変えた mini-transaction の終了 LSN"},
 			{name: "ページ型", at: 24, size: 2, unit: "byte", meaning: "ページ型の値"},
-			{name: "フラッシュ LSN", at: 26, size: 8, unit: "byte", meaning: "システムテーブルスペースの先頭のページだけが使う (ほかのページは 0)"},
+			{name: "フラッシュ LSN", at: 26, size: 8, unit: "byte", meaning: "システムテーブルスペースの先頭のページでは、正常終了時の LSN"},
 			{name: "テーブルスペース ID", at: 34, size: 4, unit: "byte", meaning: "このページがあるテーブルスペースの ID"},
 		]
 		links: [
@@ -177,7 +177,7 @@ layouts: {
 			{to: "rules.page-types", from: "fields.ページ型"},
 			{to: "rules.flush-lsn-use", from: "fields.フラッシュ LSN"},
 		]
-		source: {section: "ページ", lines: [321, 325, 326, 327, 328, 329, 330, 331, 332]}
+		source: {section: "ページ", lines: [325, 329, 330, 331, 332, 333, 334, 335, 336]}
 	}
 	"page-trailer": {
 		of:   "fsp.page.trailer"
@@ -192,6 +192,6 @@ layouts: {
 			{to: "layouts.page-header", part: "fields.チェックサム", from: "fields.チェックサム"},
 			{to: "layouts.page-header", part: "fields.Page LSN", from: "fields.Page LSN の下位"},
 		]
-		source: {section: "ページ", lines: [335, 339, 340]}
+		source: {section: "ページ", lines: [339, 343, 344]}
 	}
 }

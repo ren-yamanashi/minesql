@@ -22,10 +22,10 @@ flows: {
 			}
 			"is-short": {
 				kind:       "decision"
-				question:   "空き extent の数が、残しておく数 + 要る数 以下か"
+				question:   "通常と undo で、空き extent の数が、残しておく数 + 要る数 以下か"
 				yes:        "extend"
 				no:         "is-over"
-				quantities: [{subject: "空き extent の数", op: "<=", value: "残しておく数 + 要る数"}]
+				quantities: [{subject: "空き extent の数", op: "<=", value: "残しておく数 + 要る数", given: "通常と undo"}]
 			}
 			"is-over": {
 				kind:       "decision"
@@ -69,16 +69,16 @@ flows: {
 				{subject: "空き extent の数", expression: "5 + 0", equals: 5},
 				{subject: "残しておく数", expression: "2 + 100 × 2 / 200", equals: 3},
 				{expression: "5 ≤ 3 + 3", concludes: "ファイルを伸ばす"},
-				{subject: "同じ状態で片付けの操作の、残しておく数", equals: 0},
-				{expression: "5 > 0 + 3", concludes: "伸ばさずに予約できる"},
+				"同じ状態で片付けの操作なら、残しておく数を確かめない",
+				{expression: "0 + 3 ≤ 5", concludes: "予約済みの数が 0 なら、伸ばさずに予約できる"},
 			]
-			result: ["通常の操作は、ファイルを伸ばす", "片付けの操作は、伸ばさずに予約できる"]
+			result: ["通常の操作は、ファイルを伸ばす", "片付けの操作は、予約済みの数が 0 なら、伸ばさずに予約できる"]
 		}]
 		links: [
 			{to: "rules.reserve-extents", as: "refines"},
 			{to: "rules.reserve-small"},
 		]
-		source: {section: "extent の予約", lines: [449, 453, 457, 458, 459, 460, 463, 464, 465, 466, 467]}
+		source: {section: "extent の予約", lines: [457, 462, 466, 467, 468, 469, 472, 473, 474, 475, 476]}
 	}
 }
 
@@ -97,7 +97,8 @@ rules: {
 			{to: "rules.reserve-before-split"},
 			{to: "elements.btree"},
 		]
-		source: {section: "extent の予約", lines: [445, 446, 448]}
+		source:           {section: "extent の予約", lines: [453, 454, 456]}
+		differsFromMySQL: ["notes.1"]
 	}
 	"reserve-kinds": {
 		of:     "fsp.tablespace"
@@ -108,14 +109,15 @@ rules: {
 		rows: [
 			{key: ["通常"], value: ["B+Tree への挿入", "2 + (ページ数 / 64) × 2 / 200"], notes: ["2 extent とテーブルスペースの 1%"]},
 			{key: ["undo"], value: ["undo ログのページ", "1 + (ページ数 / 64) / 200"], notes: ["1 extent とテーブルスペースの 0.5%"]},
-			{key: ["片付け"], value: ["パージなどのレコードの削除", "0"]},
+			{key: ["片付け"], value: ["パージなどのレコードの削除", "残しておく数を持たない"]},
 		]
 		links: [
 			{to: "flows.reserve-extents", part: "steps.decide-keep", as: "refines"},
 			{to: "elements.fsp.tablespace", part: "attributes.ページ数"},
 			{to: "rules.extent-size"},
 		]
-		source: {section: "extent の予約", lines: [447, 453, 454, 455, 456]}
+		source:           {section: "extent の予約", lines: [454, 455, 462, 463, 464, 465]}
+		differsFromMySQL: ["rows"]
 	}
 	"free-extent-count": {
 		of:         "fsp.tablespace"
@@ -124,17 +126,19 @@ rules: {
 		expression: "FREE リストの extent の数 + フリーリミットより先の extent の数"
 		terms: [{
 			term:    "フリーリミットより先の extent の数"
-			meaning: "(ページ数 − フリーリミット) / 64 から 1 を引き、さらにその値 / 256 を引いた値"
+			meaning: "(ページ数 − フリーリミット) / 64 を元にする"
 		}]
-		reasons: [{part: "terms.1", kind: "purpose", text: "1 と値 / 256 を引くのは、記述子ページを含む extent が FREE にならない分を見込むため"}]
+		notes:      ["この値が 0 より大きければ、1 を引き、引いた後の値 / 256 をさらに引く"]
+		quantities: [{part: "notes.1", subject: "(ページ数 − フリーリミット) / 64", op: ">", value: 0}]
+		reasons:    [{part: "notes.1", kind: "purpose", text: "1 と値 / 256 を引くのは、記述子ページを含む extent が FREE にならない分を見込むため"}]
 		links: [
 			{to: "flows.reserve-extents", part: "steps.estimate", as: "refines"},
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.FREE リスト"},
 			{to: "terms.free-limit"},
 			{to: "layouts.fsp-header", part: "fields.ページ数"},
-			{to: "rules.fill", part: "exceptions.1", from: "terms.1"},
+			{to: "rules.fill", part: "exceptions.1", from: "notes.1"},
 		]
-		source: {section: "extent の予約", lines: [450, 451, 452]}
+		source: {section: "extent の予約", lines: [458, 459, 460, 461]}
 	}
 	"reserve-small": {
 		of:    "fsp.tablespace"
@@ -151,9 +155,8 @@ rules: {
 		links: [
 			{to: "flows.reserve-extents", as: "refines"},
 			{to: "rules.reserve-before-split", part: "exceptions.1"},
-			{to: "rules.extend-ibd", from: "notes.1"},
 		]
-		source: {section: "extent の予約", lines: [461, 462]}
+		source: {section: "extent の予約", lines: [470, 471]}
 	}
 	"tablespace-latch": {
 		of:        "fsp.tablespace"
@@ -181,6 +184,6 @@ rules: {
 			{to: "elements.fsp.tablespace.inodePage", from: "notes.3"},
 			{to: "elements.fsp.tablespace.descriptorPage", from: "notes.3"},
 		]
-		source: {section: "ラッチ", lines: [471, 472, 473, 474]}
+		source: {section: "ラッチ", lines: [480, 481, 482, 483]}
 	}
 }

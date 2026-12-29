@@ -2,19 +2,17 @@ package model
 
 rules: {
 	"extend-ibd": {
-		of:    "fsp.tablespace"
-		shape: "ordered-trial"
-		on:    "テーブルごとと共有のテーブルスペースのファイルを伸ばす"
-		cases: [
-			{when: "1 extent 未満", then: "ファイルを 1 extent まで伸ばす"},
-			{when: "32 MiB 未満", then: "ファイルを 1 extent ずつ伸ばす"},
-		]
-		otherwise: "ファイルを 4 extent ずつ伸ばす"
+		of:        "fsp.tablespace"
+		shape:     "ordered-trial"
+		on:        "テーブルごとと共有のテーブルスペースのファイルを伸ばす"
+		cases:     [{when: "32 MiB 未満", then: "1 回の伸長でファイルを 1 extent 伸ばす"}]
+		otherwise: "1 回の伸長でファイルを 4 extent 伸ばす"
+		notes:     ["1 extent 未満なら、先に 1 extent まで伸ばし、同じ伸長の中で続けて 1 extent 伸ばす"]
 		quantities: [
-			{part: "cases.1", subject: "テーブルスペースの大きさ", op: "<", value: 1, unit: "extent"},
-			{part: "cases.2", subject: "テーブルスペースの大きさ", op: "<", value: 32, unit: "MiB"},
-			{part: "cases.2", subject: "伸ばす幅", value: 1, unit: "extent"},
+			{part: "cases.1", subject: "テーブルスペースの大きさ", op: "<", value: 32, unit: "MiB"},
+			{part: "cases.1", subject: "伸ばす幅", value: 1, unit: "extent"},
 			{part: "otherwise", subject: "伸ばす幅", value: 4, unit: "extent"},
+			{part: "notes.1", subject: "テーブルスペースの大きさ", op: "<", value: 1, unit: "extent"},
 		]
 		links: [
 			{to: "responsibilities.free-space", part: "cases.1", as: "refines"},
@@ -23,7 +21,7 @@ rules: {
 			{to: "rules.extent-size"},
 			{to: "rules.extend-config"},
 		]
-		source: {section: "ファイルの伸長", lines: [478, 479]}
+		source: {section: "ファイルの伸長", lines: [487, 488]}
 	}
 	"extend-system": {
 		of:         "fsp.tablespace"
@@ -36,19 +34,20 @@ rules: {
 			{to: "elements.fsp.tablespace", part: "kinds.システムテーブルスペース"},
 			{to: "rules.extend-config"},
 		]
-		source: {section: "ファイルの伸長", lines: [480]}
+		source: {section: "ファイルの伸長", lines: [489]}
 	}
 	"extend-undo": {
 		of:        "fsp.tablespace"
 		shape:     "invariant"
 		on:        "undo テーブルスペースのファイルを伸ばす"
-		statement: "undo テーブルスペースは、上の規則で決まる幅と undo 用の幅の大きい方で伸ばす"
+		statement: "undo テーブルスペースは、テーブルごとのテーブルスペースと同じ規則で決まる幅と、undo 用の幅の大きい方で伸ばす"
 		links: [
 			{to: "responsibilities.free-space", part: "cases.1", as: "refines"},
 			{to: "elements.fsp.tablespace", part: "kinds.undo テーブルスペース"},
+			{to: "rules.extend-ibd"},
 			{to: "rules.undo-extend-width"},
 		]
-		source: {section: "ファイルの伸長", lines: [481]}
+		source: {section: "ファイルの伸長", lines: [490]}
 	}
 	"undo-extend-width": {
 		of:     "fsp.tablespace"
@@ -74,15 +73,15 @@ rules: {
 		]
 		examples: [{
 			title: "数値の例"
-			given: "50 ミリ秒ごとに 3 回続けて伸ばした undo テーブルスペース"
+			given: "50 ミリ秒ごとに 3 回続けて伸ばした undo テーブルスペース。1 回目は、前に伸ばしてから 100 ミリ秒以上たっている"
 			steps: [
-				"undo 用の幅は 16 MiB から 32 MiB、64 MiB、128 MiB と増える",
-				"3 回目は 128 MiB 伸ばす",
+				"undo 用の幅は、1 回目が 16 MiB、2 回目が 32 MiB、3 回目が 64 MiB",
+				"3 回目は 64 MiB 伸ばす",
 			]
-			result: "次に 1 秒たってから伸ばすと、幅は 64 MiB に戻る"
+			result: "次に 1 秒たってから伸ばすと、幅は 32 MiB に戻る"
 		}]
 		links:  [{to: "rules.extend-undo", as: "refines"}]
-		source: {section: "ファイルの伸長", lines: [482, 483, 484, 485, 486, 487, 488]}
+		source: {section: "ファイルの伸長", lines: [491, 492, 493, 494, 495, 496, 497, 498]}
 	}
 	"extend-allocate": {
 		of:        "fsp.tablespace"
@@ -90,7 +89,7 @@ rules: {
 		statement: "ストレージエンジンは、伸ばす分の領域をそのときにファイルへ物理的に確保する"
 		actor:     "ストレージエンジン"
 		links:     [{to: "rules.extend-zero-fill"}]
-		source:    {section: "ファイルの伸長", lines: [489]}
+		source:    {section: "ファイルの伸長", lines: [499]}
 	}
 	"extend-zero-fill": {
 		of:        "fsp.tablespace"
@@ -105,7 +104,7 @@ rules: {
 			{to: "rules.extend-allocate", as: "follows"},
 			{to: "rules.zero-fill-config"},
 		]
-		source: {section: "ファイルの伸長", lines: [490]}
+		source: {section: "ファイルの伸長", lines: [500]}
 	}
 	"extend-size-round": {
 		of:         "fsp.tablespace.fspHeader"
@@ -116,7 +115,7 @@ rules: {
 			{to: "layouts.fsp-header", part: "fields.ページ数"},
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.ページ数"},
 		]
-		source: {section: "ファイルの伸長", lines: [491]}
+		source: {section: "ファイルの伸長", lines: [501]}
 	}
 	"extend-config": {
 		of:        "fsp.tablespace"
@@ -127,7 +126,7 @@ rules: {
 			{to: "rules.extend-system"},
 			{to: "rules.undo-extend-width"},
 		]
-		source:           {section: "ファイルの伸長", lines: [492]}
+		source:           {section: "ファイルの伸長", lines: [502]}
 		differsFromMySQL: true
 	}
 	"zero-fill-config": {
@@ -135,7 +134,7 @@ rules: {
 		shape:            "invariant"
 		statement:        "確保した領域にゼロを書くかはサーバーの設定ファイルの値で持ち、既定は書く"
 		links:            [{to: "rules.extend-zero-fill"}]
-		source:           {section: "ファイルの伸長", lines: [493]}
+		source:           {section: "ファイルの伸長", lines: [503]}
 		differsFromMySQL: true
 	}
 }

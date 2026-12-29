@@ -20,11 +20,18 @@ flows: {
 				kind:  "action"
 				text:  "FSP ヘッダーの segment ID を振り、1 進める"
 				actor: "ストレージエンジン"
-				next:  "allocate-first"
+				next:  "has-header-page"
 				links: [
 					{to: "layouts.fsp-header", part: "fields.次の segment ID"},
 					{to: "rules.unused-inode"},
 				]
+			}
+			"has-header-page": {
+				kind:     "decision"
+				question: "segment header を置くページの指定があるか"
+				yes:      "write-header"
+				no:       "allocate-first"
+				links:    [{to: "rules.leaf-segment-no-page"}]
 			}
 			"allocate-first": {
 				kind:  "action"
@@ -56,7 +63,7 @@ flows: {
 				]
 			}
 		}
-		source: {section: "segment", lines: [266, 267, 268, 269, 270]}
+		source: {section: "segment", lines: [268, 269, 270, 271, 273]}
 	}
 }
 
@@ -71,7 +78,7 @@ rules: {
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.満杯の inode ページのリスト"},
 			{to: "layouts.inode-page", part: "fields.inode ページのリストの node"},
 		]
-		source: {section: "segment", lines: [262]}
+		source: {section: "segment", lines: [264]}
 	}
 	"inode-page-refill": {
 		of:         "fsp.tablespace.inodePage"
@@ -87,7 +94,7 @@ rules: {
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.空きのある inode ページのリスト"},
 			{to: "rules.frag-extent-source"},
 		]
-		source: {section: "segment", lines: [263, 264]}
+		source: {section: "segment", lines: [265, 266]}
 	}
 	"unused-inode": {
 		of:        "fsp.segment.inode"
@@ -101,7 +108,7 @@ rules: {
 			{to: "layouts.inode", part: "fields.segment ID"},
 			{to: "elements.fsp.segment.inode", part: "attributes.segment ID"},
 		]
-		source: {section: "segment", lines: [265]}
+		source: {section: "segment", lines: [267]}
 	}
 	"btree-segment-headers": {
 		of:         "fsp.segment.header"
@@ -116,7 +123,21 @@ rules: {
 			{to: "elements.btree"},
 			{to: "layouts.segment-header"},
 		]
-		source: {section: "segment", lines: [271]}
+		source: {section: "segment", lines: [274]}
+	}
+	"leaf-segment-no-page": {
+		of:        "fsp.segment"
+		shape:     "invariant"
+		statement: "B+Tree のリーフの segment は、ページを割り当てない"
+		reasons:   [{kind: "because", text: "ルートページを指定して作る"}]
+		refs:      [{kind: "module", target: "011_storage/004_btree"}]
+		links: [
+			{to: "flows.create-segment", part: "steps.has-header-page", as: "refines"},
+			{to: "relations.btree-segments"},
+			{to: "elements.btree"},
+			{to: "rules.btree-segment-headers"},
+		]
+		source: {section: "segment", lines: [272]}
 	}
 	"inodes-per-page": {
 		of:         "fsp.tablespace.inodePage"
@@ -130,7 +151,7 @@ rules: {
 			{to: "layouts.inode"},
 			{to: "relations.inode-page-inodes"},
 		]
-		source: {section: "segment", lines: [293]}
+		source: {section: "segment", lines: [296]}
 	}
 	"reserved-pages": {
 		of:         "fsp.segment"
@@ -144,7 +165,7 @@ rules: {
 			{to: "layouts.inode", part: "fields.FULL リスト"},
 			{to: "rules.extent-size"},
 		]
-		source: {section: "segment", lines: [294, 295]}
+		source: {section: "segment", lines: [297, 298]}
 	}
 	"used-pages": {
 		of:         "fsp.segment"
@@ -157,7 +178,7 @@ rules: {
 			{to: "layouts.inode", part: "fields.NOT_FULL の使用中ページ数"},
 			{to: "rules.extent-size"},
 		]
-		source: {section: "segment", lines: [294, 296]}
+		source: {section: "segment", lines: [297, 299]}
 	}
 	"page-request": {
 		of:        "fsp.segment"
@@ -171,22 +192,7 @@ rules: {
 			{to: "terms.hint"},
 			{to: "rules.allocate-page", from: "notes.1"},
 		]
-		source: {section: "segment", lines: [297, 298]}
-	}
-	"extent-prefetch": {
-		of:        "fsp.segment"
-		shape:     "invariant"
-		statement: "大きな segment (予約が 40 extent 以上) には、FREE リストから最大 4 extent を先取りして確保する"
-		quantities: [
-			{part: "statement", subject: "大きな segment の予約", op: ">=", value: 40, unit: "extent"},
-			{part: "statement", subject: "先取りして確保する extent の数", op: "<=", value: 4, unit: "extent"},
-		]
-		links: [
-			{to: "rules.reserved-pages"},
-			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.FREE リスト"},
-			{to: "rules.prefetch-after-hint-extent"},
-		]
-		source: {section: "segment", lines: [299]}
+		source: {section: "segment", lines: [300, 301]}
 	}
 	"reserve-before-split": {
 		of:        "fsp.segment"
@@ -202,7 +208,7 @@ rules: {
 			{to: "flows.reserve-extents"},
 			{to: "rules.reserve-small", from: "exceptions.1"},
 		]
-		source: {section: "segment", lines: [300, 301]}
+		source: {section: "segment", lines: [302, 303]}
 	}
 }
 
@@ -222,7 +228,7 @@ layouts: {
 			{to: "elements.fsp.segment.inode"},
 			{to: "elements.fsp.tablespace.inodePage", from: "fields.ページ番号"},
 		]
-		source: {section: "segment", lines: [272, 276, 277, 278]}
+		source: {section: "segment", lines: [275, 279, 280, 281]}
 	}
 	"inode": {
 		of:   "fsp.segment.inode"
@@ -248,7 +254,7 @@ layouts: {
 			{to: "layouts.base-node"},
 			{to: "rules.unused-inode", from: "fields.segment ID"},
 		]
-		source: {section: "segment", lines: [280, 284, 285, 286, 287, 288, 289, 290]}
+		source: {section: "segment", lines: [283, 287, 288, 289, 290, 291, 292, 293]}
 	}
 	"inode-page": {
 		of:   "fsp.tablespace.inodePage"
@@ -264,6 +270,6 @@ layouts: {
 			{to: "layouts.inode", from: "fields.inode の配列"},
 			{to: "rules.inodes-per-page", from: "fields.inode の配列"},
 		]
-		source: {section: "segment", lines: [292, 293]}
+		source: {section: "segment", lines: [295, 296]}
 	}
 }

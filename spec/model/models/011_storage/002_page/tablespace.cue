@@ -34,7 +34,7 @@ rules: {
 			{to: "rules.directory-config"},
 			{to: "rules.undo-count", from: "rows.undo テーブルスペース"},
 		]
-		source:           {section: "テーブルスペース", lines: [75, 76, 77, 78, 79, 190]}
+		source:           {section: "テーブルスペース", lines: [75, 76, 77, 78, 79, 191]}
 		differsFromMySQL: ["rows.共有テーブルスペース"]
 	}
 	"default-directories": {
@@ -52,7 +52,7 @@ rules: {
 			{to: "rules.file-place"},
 			{to: "flows.discover-files", part: "steps.scan"},
 		]
-		source:           {section: "テーブルスペース", lines: [191]}
+		source:           {section: "テーブルスペース", lines: [192]}
 		differsFromMySQL: true
 	}
 	"new-space-id": {
@@ -92,7 +92,8 @@ rules: {
 			{to: "rules.undo-space-ids"},
 			{to: "rules.temp-id-range-unused"},
 		]
-		source: {section: "テーブルスペース", lines: [86]}
+		source:           {section: "テーブルスペース", lines: [86]}
+		differsFromMySQL: ["statement"]
 	}
 	"temp-id-range-unused": {
 		of:        "fsp.tablespace"
@@ -102,7 +103,7 @@ rules: {
 			{to: "rules.reserved-ids", part: "rows.その下の 400000 個"},
 			{to: "responsibilities.no-temporary-tablespace"},
 		]
-		source:           {section: "テーブルスペース", lines: [186]}
+		source:           {section: "テーブルスペース", lines: [187]}
 		differsFromMySQL: true
 	}
 	"first-page-versions": {
@@ -128,7 +129,7 @@ rules: {
 			{to: "elements.fsp.tablespace.inodePage"},
 			{to: "rationales.pack-fixed-pages"},
 		]
-		source:           {section: "テーブルスペース", lines: [93, 94, 179]}
+		source:           {section: "テーブルスペース", lines: [93, 94, 180]}
 		differsFromMySQL: true
 	}
 	"descriptor-page-interval": {
@@ -177,7 +178,7 @@ rules: {
 			{to: "rules.leading-pages", from: "notes.1"},
 			{to: "rationales.pack-fixed-pages"},
 		]
-		source:           {section: "テーブルスペース", lines: [97, 99, 101, 178, 180, 181]}
+		source:           {section: "テーブルスペース", lines: [97, 99, 101, 179, 181, 182]}
 		differsFromMySQL: true
 	}
 	"undo-fixed-page": {
@@ -220,7 +221,7 @@ rules: {
 			{to: "rules.leading-pages"},
 			{to: "elements.fsp.tablespace", part: "kinds.テーブルごとのテーブルスペース"},
 		]
-		source:           {section: "テーブルスペース", lines: [188]}
+		source:           {section: "テーブルスペース", lines: [189]}
 		differsFromMySQL: true
 	}
 	"space-id-size": {
@@ -281,7 +282,7 @@ rules: {
 		statement:        "undo テーブルスペースは 2 つで固定"
 		quantities:       [{part: "statement", subject: "undo テーブルスペースの数", value: 2, unit: "つ"}]
 		links:            [{to: "elements.fsp.tablespace", part: "kinds.undo テーブルスペース"}]
-		source:           {section: "テーブルスペース", lines: [189]}
+		source:           {section: "テーブルスペース", lines: [190]}
 		differsFromMySQL: true
 	}
 	"undo-id-number": {
@@ -302,7 +303,7 @@ rules: {
 			steps: [
 				{subject: "最初の ID", expression: "0xFFFFFFF0 − 2", equals: "0xFFFFFFEE"},
 				{subject: "1 回切り捨てた次の ID", expression: "0xFFFFFFEE − 127", equals: "0xFFFFFF6F"},
-				{subject: "0xFFFFFFEF − 0xFFFFFF6F", equals: 128},
+				{expression: "0xFFFFFFEF − 0xFFFFFF6F", equals: 128},
 				{subject: "0xFFFFFF6F の番号", expression: "128 mod 127 + 1", equals: 2},
 			]
 			result: "0xFFFFFF6F の番号は 2"
@@ -351,7 +352,7 @@ rules: {
 		statement:        "ディクショナリヘッダーの行 ID の欄は 0 のままにする"
 		quantities:       [{part: "statement", subject: "行 ID の欄", value: 0}]
 		links:            [{to: "layouts.dictionary-header", part: "fields.行 ID"}]
-		source:           {section: "テーブルスペース", lines: [187]}
+		source:           {section: "テーブルスペース", lines: [188]}
 		differsFromMySQL: true
 	}
 	"sdi-flag-unset": {
@@ -362,7 +363,7 @@ rules: {
 			{to: "layouts.fsp-flags", part: "fields.SDI"},
 			{to: "rules.flags-by-kind"},
 		]
-		source:           {section: "テーブルスペース", lines: [182]}
+		source:           {section: "テーブルスペース", lines: [183]}
 		differsFromMySQL: true
 	}
 	"flags-by-kind": {
@@ -384,7 +385,7 @@ rules: {
 			{to: "layouts.fsp-flags", part: "fields.POST_ANTELOPE", from: "rows.テーブルごとのテーブルスペース (DYNAMIC)"},
 			{to: "layouts.fsp-flags", part: "fields.ATOMIC_BLOBS", from: "rows.テーブルごとのテーブルスペース (DYNAMIC)"},
 		]
-		source:           {section: "テーブルスペース", lines: [172, 173, 174, 175, 183, 184, 185]}
+		source:           {section: "テーブルスペース", lines: [173, 174, 175, 176, 184, 185, 186]}
 		differsFromMySQL: ["rows.システムテーブルスペースと共有テーブルスペース", "rows.テーブルごとのテーブルスペース (DYNAMIC)"]
 	}
 }
@@ -400,7 +401,8 @@ layouts: {
 			{name: "インデックス ID", at: 54, size: 8, unit: "byte", meaning: "最後に振ったインデックス ID"},
 			{name: "最大のテーブルスペース ID", at: 62, size: 4, unit: "byte", meaning: "最後に振ったテーブルスペース ID"},
 			{name: "未使用", at: 66, size: 4, unit: "byte", meaning: "0 を書く"},
-			{name: "旧形式の欄", at: 70, size: 24, unit: "byte", meaning: "旧形式のディクショナリが使った欄 (新しく作るときは書かない)"},
+			{name: "旧形式の欄", at: 70, size: 20, unit: "byte", meaning: "旧形式のディクショナリが使った欄 (新しく作るときは書かない)"},
+			{name: "未使用", at: 90, size: 4, unit: "byte", meaning: "書かない"},
 			{name: "segment header", element: "fsp.segment.header", at: 94, size: 10, unit: "byte", meaning: "ディクショナリヘッダーのページを持つ segment"},
 		]
 		links: [
@@ -410,7 +412,7 @@ layouts: {
 			{to: "rules.new-space-id"},
 			{to: "layouts.segment-header"},
 		]
-		source:           {section: "テーブルスペース", lines: [129, 133, 134, 135, 136, 137, 138, 139, 187]}
+		source:           {section: "テーブルスペース", lines: [129, 133, 134, 135, 136, 137, 138, 139, 140, 188]}
 		differsFromMySQL: ["fields.行 ID"]
 	}
 	"fsp-header": {
@@ -439,7 +441,7 @@ layouts: {
 			{to: "rules.extent-lists"},
 			{to: "rules.inode-page-lists"},
 		]
-		source: {section: "テーブルスペース", lines: [141, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156]}
+		source: {section: "テーブルスペース", lines: [142, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157]}
 	}
 	"fsp-flags": {
 		of:   "fsp.tablespace.fspHeader"
@@ -461,6 +463,6 @@ layouts: {
 			{to: "rules.flags-by-kind"},
 			{to: "rules.sdi-flag-unset"},
 		]
-		source: {section: "テーブルスペース", lines: [91, 158, 162, 163, 164, 165, 166, 167, 168, 169, 170, 182]}
+		source: {section: "テーブルスペース", lines: [91, 159, 163, 164, 165, 166, 167, 168, 169, 170, 171, 183]}
 	}
 }

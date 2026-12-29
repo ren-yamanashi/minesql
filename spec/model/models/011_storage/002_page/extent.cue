@@ -13,7 +13,7 @@ rules: {
 			{to: "relations.extent-pages"},
 			{to: "rules.page-size"},
 		]
-		source: {section: "extent と空きの管理", lines: [196]}
+		source: {section: "extent と空きの管理", lines: [197]}
 	}
 	"extent-lists": {
 		of:     "fsp.extent"
@@ -33,7 +33,7 @@ rules: {
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.FULL_FRAG リスト", from: "rows.全ページが使用中の extent"},
 			{to: "elements.fsp.list"},
 		]
-		source: {section: "extent と空きの管理", lines: [199, 200, 201]}
+		source: {section: "extent と空きの管理", lines: [200, 201, 202]}
 	}
 	"extent-transitions": {
 		of:     "fsp.extent.descriptor"
@@ -57,12 +57,15 @@ rules: {
 			{to: "layouts.extent-descriptor", part: "fields.状態"},
 			{to: "rules.fill", from: "rows.fill で extent 記述子を初期化する"},
 			{to: "rules.frag-extent-source", from: "rows.frag ページを払い出すために FREE リストから取る"},
+			{to: "rules.allocate-page", part: "cases.6", from: "rows.全ページが使用中になる"},
+			{to: "rules.free-page", from: "rows.解放で空きが生まれる"},
+			{to: "rules.allocate-page", from: "rows.segment が専有する"},
 			{to: "rules.free-return-extent", from: "rows.全ページが空きに戻る"},
 			{to: "rules.free-return-extent", from: "rows.segment が返却する"},
 			{to: "rules.free-return-extent", from: "rows.貸し出しの返却"},
 			{to: "rules.lend-search", from: "rows.記述子ページを含む extent を segment に貸す"},
 		]
-		source: {section: "extent と空きの管理", lines: [202, 203, 204, 205, 206, 207, 208, 209, 210]}
+		source: {section: "extent と空きの管理", lines: [203, 204, 205, 206, 207, 208, 209, 210, 211]}
 	}
 	"fill": {
 		of:        "fsp.extent.descriptor"
@@ -83,22 +86,32 @@ rules: {
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.FREE_FRAG リスト", from: "exceptions.1"},
 			{to: "elements.fsp.tablespace.descriptorPage", from: "exceptions.1"},
 		]
-		source:           {section: "extent と空きの管理", lines: [211, 212, 213, 251]}
+		source:           {section: "extent と空きの管理", lines: [212, 213, 214, 253]}
 		differsFromMySQL: ["exceptions.1"]
 	}
 	"fill-extends-file": {
 		of:    "fsp.extent.descriptor"
 		shape: "reaction"
-		on:    "fill"
-		when:  "フリーリミットがファイルの大きさに達している"
-		then:  ["ファイルを伸ばす", "fill を続ける"]
-		actor: "ストレージエンジン"
+		on:    "fill の最初"
+		when:  "ファイルのページ数がフリーリミット + 4 extent より小さい"
+		then:  "ファイルを伸ばす"
+		notes: [
+			"伸ばせなくても、ファイルに収まる extent を FREE リストへ追加する",
+			"システムテーブルスペース以外のテーブルスペースを作るときの fill では伸ばさない",
+		]
+		actor:      "ストレージエンジン"
+		quantities: [{part: "when", subject: "ファイルのページ数", op: "<", value: "フリーリミット + 4 extent"}]
 		links: [
 			{to: "rules.fill", as: "refines"},
 			{to: "terms.free-limit"},
+			{to: "layouts.fsp-header", part: "fields.ページ数"},
 			{to: "rules.extend-ibd"},
+			{to: "rules.extend-system"},
+			{to: "rules.extend-undo"},
+			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.FREE リスト", from: "notes.1"},
+			{to: "elements.fsp.tablespace", part: "kinds.システムテーブルスペース", from: "notes.2"},
 		]
-		source: {section: "extent と空きの管理", lines: [214]}
+		source: {section: "extent と空きの管理", lines: [215, 216]}
 	}
 	"bitmap-bit-position": {
 		of:     "fsp.extent.descriptor"
@@ -114,7 +127,7 @@ rules: {
 			{to: "layouts.extent-bitmap"},
 			{to: "layouts.extent-descriptor", part: "fields.ビットマップ"},
 		]
-		source: {section: "extent と空きの管理", lines: [236]}
+		source: {section: "extent と空きの管理", lines: [238]}
 	}
 	"descriptor-init": {
 		of:     "fsp.extent.descriptor"
@@ -135,7 +148,7 @@ rules: {
 			{to: "layouts.extent-bitmap", from: "rows.ビットマップ"},
 			{to: "rules.fill"},
 		]
-		source: {section: "extent と空きの管理", lines: [237, 238, 239]}
+		source: {section: "extent と空きの管理", lines: [239, 240, 241]}
 	}
 	"descriptor-position": {
 		of:     "fsp.tablespace.descriptorPage"
@@ -169,7 +182,7 @@ rules: {
 			{to: "layouts.extent-descriptor", from: "rows.記述子の位置"},
 			{to: "layouts.extent-bitmap", from: "examples.1"},
 		]
-		source: {section: "extent と空きの管理", lines: [241, 242, 243, 244, 245, 246, 247, 248, 249]}
+		source: {section: "extent と空きの管理", lines: [243, 244, 245, 246, 247, 248, 249, 250, 251]}
 	}
 }
 
@@ -184,7 +197,7 @@ layouts: {
 		]
 		quantities: [{subject: "アドレスの大きさ", value: 6, unit: "バイト"}]
 		links:      [{to: "terms.address"}]
-		source:     {section: "extent と空きの管理", lines: [217, 218]}
+		source:     {section: "extent と空きの管理", lines: [219, 220]}
 	}
 	"base-node": {
 		of:   "fsp.list"
@@ -200,7 +213,7 @@ layouts: {
 			{to: "elements.fsp.list", part: "attributes.base node"},
 			{to: "layouts.address"},
 		]
-		source: {section: "extent と空きの管理", lines: [219]}
+		source: {section: "extent と空きの管理", lines: [221]}
 	}
 	"list-node": {
 		of:   "fsp.list"
@@ -215,7 +228,7 @@ layouts: {
 			{to: "elements.fsp.list", part: "attributes.node"},
 			{to: "layouts.address"},
 		]
-		source: {section: "extent と空きの管理", lines: [220]}
+		source: {section: "extent と空きの管理", lines: [222]}
 	}
 	"extent-descriptor": {
 		of:   "fsp.extent.descriptor"
@@ -251,7 +264,7 @@ layouts: {
 			{to: "layouts.extent-bitmap"},
 			{to: "rules.extent-transitions"},
 		]
-		source: {section: "extent と空きの管理", lines: [221, 225, 226, 227, 228, 230, 231, 232]}
+		source: {section: "extent と空きの管理", lines: [223, 227, 228, 229, 230, 232, 233, 234]}
 	}
 	"extent-bitmap": {
 		of:    "fsp.extent.descriptor"
@@ -260,15 +273,16 @@ layouts: {
 		given: "extent の i 番目のページ"
 		fields: [
 			{name: "free bit", at: "2i ビット目", size: 1, unit: "bit", values: {"1": "空き"}},
-			{name: "clean bit", at: "2i + 1 ビット目", size: 1, unit: "bit", meaning: "使わない (初期化で 1 を書いたまま)"},
+			{name: "clean bit", at: "2i + 1 ビット目", size: 1, unit: "bit", meaning: "使わない (初期化と解放で 1 を書き、0 は書かない)"},
 		]
 		links: [
 			{to: "layouts.extent-descriptor", part: "fields.ビットマップ", as: "refines"},
 			{to: "elements.fsp.extent.descriptor", part: "attributes.ページごとの free bit"},
 			{to: "rules.bitmap-bit-position"},
 			{to: "rules.descriptor-init", part: "rows.ビットマップ"},
+			{to: "rules.free-page", from: "fields.clean bit"},
 		]
-		source: {section: "extent と空きの管理", lines: [233, 234, 235]}
+		source: {section: "extent と空きの管理", lines: [235, 236, 237]}
 	}
 	"descriptor-page": {
 		of:   "fsp.tablespace.descriptorPage"
@@ -283,6 +297,6 @@ layouts: {
 			{to: "rules.descriptor-position"},
 			{to: "rules.later-descriptor-pages"},
 		]
-		source: {section: "extent と空きの管理", lines: [240]}
+		source: {section: "extent と空きの管理", lines: [242]}
 	}
 }
