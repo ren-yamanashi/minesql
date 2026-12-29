@@ -1,5 +1,8 @@
+import { doublewriteTexts } from "./doublewrite-files";
+
 /** What each part with a name on the page is, which the page shows for the mark beside the name. */
 export const partTexts: Record<string, string> = {
+  ...doublewriteTexts,
   バッファプール: "ディスク上のページをメモリに置き、ページの読み書きをメモリ上で行う",
   "B+Tree":
     "ページ ID でページを要求する。バッファプールは、ブロックの Pin を増やし、ラッチを取得してから、ページを返す",

@@ -25,6 +25,7 @@ const places: string[][] = [
   ...LISTS.map((list) => ["pool", list]),
   ...pool.lru.map((id) => ["pool", "lru", blockName(id)]),
   ...pool.free.map((id) => ["pool", "free", blockName(id)]),
+  ["doublewrite"],
 ];
 
 describe("pool", () => {
@@ -99,6 +100,7 @@ describe("panelAt", () => {
     { place: ["pool", "none"], reached: ["pool"] },
     { place: ["pool", "flush", "block-3"], reached: ["pool", "flush"] },
     { place: ["pool", "lru", "block-99"], reached: ["pool", "lru"] },
+    { place: ["doublewrite", "lru"], reached: ["doublewrite"] },
   ])("stops at $reached for $place", ({ place, reached }) => {
     // WHEN
     const panel = panelAt(place);
@@ -193,6 +195,7 @@ describe("titleOf", () => {
     { place: ["pool", "free"], expected: "フリーリスト" },
     { place: ["pool", "flush"], expected: "フラッシュリスト" },
     { place: ["pool", "lru", "block-3"], expected: "ブロック 3" },
+    { place: ["doublewrite"], expected: "二重書き込みファイル" },
   ])("names $place $expected", ({ place, expected }) => {
     // WHEN
     const title = titleOf(place);

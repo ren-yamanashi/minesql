@@ -1,11 +1,13 @@
 import { memo } from "react";
 import { BlockLevel } from "./block-level";
-import { type At, blockOfName, LISTS, type ListName, titleOf } from "./levels";
+import { DoublewriteLevel } from "./doublewrite-level";
+import { type At, blockOfName, DOUBLEWRITE, LISTS, type ListName, titleOf } from "./levels";
 import { ListLevel } from "./list-level";
 import { PoolLevel } from "./pool-level";
 
 function Content({ place }: At) {
-  const [, list, last = ""] = place;
+  const [root, list, last = ""] = place;
+  if (root === DOUBLEWRITE) return <DoublewriteLevel />;
   const block = blockOfName(last);
   if (block !== undefined) return <BlockLevel id={block} />;
   return LISTS.includes(list as ListName) ? <ListLevel list={list as ListName} /> : <PoolLevel />;

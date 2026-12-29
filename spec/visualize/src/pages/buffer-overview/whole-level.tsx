@@ -3,15 +3,16 @@ import { useRoute } from "../../route/route";
 import { Part } from "../overview/part";
 import { Arrowhead, ARROW } from "./arrowhead";
 import { HintedName } from "./hinted-name";
-import { placeHref, POOL, POOL_BOX, size } from "./levels";
+import { DOUBLEWRITE, DOUBLEWRITE_BOX, DOUBLEWRITE_TITLE, placeHref, POOL, POOL_BOX, size } from "./levels";
 
 const USER = { x: 400, y: 30, width: 200, height: 56 };
 const DISK = { x: 60, y: 420, width: 880, height: 120 };
-const FILE = { y: 462, width: 240, height: 56 };
+const FILE = { y: DOUBLEWRITE_BOX.y, width: DOUBLEWRITE_BOX.width, height: DOUBLEWRITE_BOX.height };
 
-const FILES = [
+/** The files on disk, with the place that the box of a file opens. */
+const FILES: { name: string; x: number; place?: string[] }[] = [
   { name: "redo ログ", x: 90 },
-  { name: "二重書き込みファイル", x: 380 },
+  { name: DOUBLEWRITE_TITLE, x: DOUBLEWRITE_BOX.x, place: [DOUBLEWRITE] },
   { name: "データファイル", x: 670 },
 ];
 
@@ -75,9 +76,15 @@ export const WholeLevel = memo(function WholeLevel() {
           </g>
         );
       })}
-      {FILES.map(({ name, x }) => (
+      {FILES.map(({ name, x, place }) => (
         <g key={name}>
-          <rect className="buffer-whole-box" x={x} {...FILE} rx="6" />
+          {place === undefined ? (
+            <rect className="buffer-whole-box" x={x} {...FILE} rx="6" />
+          ) : (
+            <a href={placeHref(route, place)} aria-label={`${name}の中`}>
+              <rect className="buffer-whole-box is-open" x={x} {...FILE} rx="6" />
+            </a>
+          )}
           <HintedName name={name} x={x + FILE.width / 2} y={FILE.y + FILE.height / 2 + 6} isCentered />
         </g>
       ))}

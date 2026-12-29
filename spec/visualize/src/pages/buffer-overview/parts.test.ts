@@ -2,7 +2,8 @@ import { describe, expect, it } from "vite-plus/test";
 import { BUFFER, models } from "../../model/model";
 import { attributesOf } from "../buffer-operate/block-detail";
 import { startPool } from "../buffer-operate/pool";
-import { LIST_TITLES, LISTS } from "./levels";
+import { DIRECTORY_NAME, files, SEGMENT, SLOTS } from "./doublewrite-files";
+import { DOUBLEWRITE_TITLE, LIST_TITLES, LISTS } from "./levels";
 import { partTexts } from "./parts";
 
 describe("partTexts", () => {
@@ -16,6 +17,11 @@ describe("partTexts", () => {
       "Old Sublist",
       "midpoint",
       ...LISTS.map((list) => LIST_TITLES[list]),
+      DOUBLEWRITE_TITLE,
+      DIRECTORY_NAME,
+      SEGMENT,
+      SLOTS,
+      ...files.map(({ name }) => name),
     ];
 
     // THEN

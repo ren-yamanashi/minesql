@@ -43,6 +43,18 @@
   stroke: var(--outside);
 }
 
+.buffer-whole-box.is-open {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.buffer-whole-box.is-open:hover,
+a:focus-visible > .buffer-whole-box.is-open {
+  fill: color-mix(in srgb, var(--accent) 22%, var(--surface));
+}
+
 .buffer-whole-disk {
   fill: color-mix(in srgb, var(--outside) 10%, transparent);
   stroke: var(--outside);
