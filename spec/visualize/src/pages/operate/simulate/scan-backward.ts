@@ -2,19 +2,13 @@ import { findNode, type Tree, type TreeNode, type TreeRecord } from "../tree";
 import { descend, IN_LEAF, pageText, PLACE } from "./descend";
 import { neighbours, rank } from "./edit";
 import { FROM_LEFT } from "./merge";
-import { routeTo, routeToFirst } from "./search";
-import { type Focus, type SavedPosition, type Trace, visits } from "./trace";
+import type { Operation } from "./run";
+import { cursorAt, onRecordOrInfimum, readBackward, startBackward } from "./scan";
+import { routeToFirst } from "./search";
+import { type SavedPosition, type Trace, visits } from "./trace";
 
-/** What another operation does while the scan holds no latch. */
-type Interrupt = { by: { kind: string }; apply: (tree: Tree) => Tree };
-
-const cursorAt = (node: TreeNode, index: number): Focus => ({
-  nodes: [node.id],
-  position: { node: node.id, index, label: "カーソル" },
-});
-
-const onRecordOrInfimum = (node: TreeNode, record?: TreeRecord): Focus =>
-  record === undefined ? cursorAt(node, 0) : { nodes: [node.id], records: { node: node.id, keys: [record.key] } };
+/** What another operation does while the scan holds no latch, and the step of the flow after which it does so. */
+type Interrupt = { by: Operation; at: "commit" | "read-left"; apply: (tree: Tree) => Tree };
 
 function save(trace: Trace, node: TreeNode): SavedPosition {
   const { id, page, records, modified } = node;
@@ -35,31 +29,65 @@ function save(trace: Trace, node: TreeNode): SavedPosition {
   return saved;
 }
 
-/** Takes the latch of the leaf on the left, and then the one of the saved leaf again. */
-function latchAgain(trace: Trace, node: TreeNode): void {
-  const { left } = neighbours(trace.tree, node.id);
-  if (left !== undefined) {
-    trace.take(left.id, "S");
-    trace.show({
-      path: visits("scan-backward", "latch-left"),
-      text: `左のリーフノードの${pageText(left)} のページラッチを S で取る`,
-      rules: [{ rule: "scan-backward-latch-left-first" }],
-      focus: { nodes: [left.id] },
-    });
-  }
-  trace.take(node.id, "S");
+const leafOf = (tree: Tree, id: string): TreeNode | undefined =>
+  tree.nodes.find((node) => node.id === id && node.level === 0);
+
+/** Takes the latch of a leaf that another operation may have freed, which leaves nothing in the picture to latch. */
+function latchLeaf(trace: Trace, { node, step, text }: { node: TreeNode; step: string; text: string }): void {
+  const isThere = leafOf(trace.tree, node.id) !== undefined;
+  if (isThere) trace.take(node.id, "S");
   trace.show({
-    path: visits("scan-backward", "latch-current"),
-    text: `手元のリーフノードの${pageText(node)} のページラッチを S で取る`,
-    focus: { nodes: [node.id] },
+    path: visits("scan-backward", step),
+    text: `${text}の${pageText(node)} のページラッチを S で取る`,
+    note: isThere ? undefined : `${pageText(node)} は、もうリーフノードとして使われていないので、図には出ていない`,
+    rules: step === "latch-left" ? [{ rule: "scan-backward-latch-left-first" }] : undefined,
+    focus: isThere ? { nodes: [node.id] } : undefined,
   });
-  if (left === undefined) return;
+}
+
+/** Latches the leaf on the left as it was read, and then the saved leaf. Tells whether the position still holds. */
+function latchAgain(trace: Trace, node: TreeNode, left?: TreeNode): boolean {
+  if (left !== undefined) latchLeaf(trace, { node: left, step: "latch-left", text: "左のリーフノード" });
+  latchLeaf(trace, { node, step: "latch-current", text: "手元のリーフノード" });
+  const both = [node.id, ...(left === undefined ? [] : [left.id])];
+  if (leafOf(trace.tree, node.id)?.modified !== node.modified) {
+    trace.release(...both);
+    trace.show({
+      path: [
+        ...visits("scan-backward", "restore"),
+        ...visits("restore-position", "is-pessimistic:no", "latch-saved-block:yes"),
+        ...visits("restore-position", "compare-modify-count:no", "search-again"),
+      ],
+      text: "両方のラッチを解放し、控えたキーで探し直す",
+      note: `左のリーフノードのページ番号を読んだあとに、${pageText(node)} の変更回数が控えた値から変わった。控えた位置には戻せない`,
+      rules: [{ rule: "restore-search-mode", part: "rows.レコードの前" }],
+    });
+    return false;
+  }
+  const now = neighbours(trace.tree, node.id).left;
+  const isSibling = now?.id === left?.id;
+  if (left === undefined && isSibling) return true;
+  const name = left === undefined ? "左のリーフノード" : pageText(left);
   trace.show({
     text: "左のリーフノードが、手元のリーフノードの左の兄弟ノードのままかを確かめる",
-    note: `${pageText(left)} は、今も${pageText(node)} の左の兄弟ノード。この画面では、左のリーフノードのページ番号を読んでからラッチを取るまでの間に、別の操作は割り込まない`,
+    note: isSibling
+      ? `${name} は、今も${pageText(node)} の左の兄弟ノード`
+      : `${name} は、もう${pageText(node)} の左の兄弟ノードではない${now === undefined ? "" : ` (今の左の兄弟ノードは${pageText(now)})`}`,
     rules: [{ rule: "scan-backward-recheck-left" }],
-    focus: { nodes: [left.id, node.id] },
+    focus: { nodes: [...(now === undefined ? [] : [now.id]), node.id] },
   });
+  if (isSibling) return true;
+  trace.release(...both);
+  trace.show({
+    path: [...visits("scan-backward", "restore"), ...visits("restore-position", "search-again")],
+    text: "両方のラッチを解放し、控えたキーで探し直す",
+    note:
+      left !== undefined && leafOf(trace.tree, left.id) === undefined
+        ? `${name} は使われていないので、そこへは移れない`
+        : `このまま${name} へ移ると、間に入ったリーフノードのレコードを読み飛ばすことがある`,
+    rules: [{ rule: "scan-backward-recheck-left" }, { rule: "restore-search-mode", part: "rows.レコードの前" }],
+  });
+  return false;
 }
 
 /** Returns the leaf to read on, or nothing at the start of the whole tree. No `record` stands for the infimum. */
@@ -113,8 +141,9 @@ function searchAgain(trace: Trace, before: number): string | undefined {
 }
 
 /** Puts the cursor back by the saved block when its modify count is the saved one, and by the key otherwise. */
-function restore(trace: Trace, { node: id, page: number, before, modified }: SavedPosition): string | undefined {
-  const node = trace.tree.nodes.find((one) => one.id === id && one.level === 0);
+function restore(trace: Trace, saved: SavedPosition, letIn: (at: Interrupt["at"]) => void): string | undefined {
+  const { node: id, page: number, before, modified } = saved;
+  const node = leafOf(trace.tree, id);
   const page = `ページ ${number}`;
   if (node !== undefined) {
     trace.take(id, "S");
@@ -134,7 +163,8 @@ function restore(trace: Trace, { node: id, page: number, before, modified }: Sav
       note: `${page} の変更回数は、控えたときのまま。${left === undefined ? "左の兄弟ノードは無くなっている" : `左の兄弟ノードは${pageText(left)}`}。ラッチは左から右の順に取るので、${page} のラッチを取り直す`,
       focus: { nodes: [id] },
     });
-    latchAgain(trace, node);
+    letIn("read-left");
+    if (!latchAgain(trace, node, left)) return searchAgain(trace, before);
     trace.show({
       path: [
         // A scan splits and merges no node, and no latch makes the simulation wait
@@ -167,83 +197,35 @@ function restore(trace: Trace, { node: id, page: number, before, modified }: Sav
   return searchAgain(trace, before);
 }
 
-/** Goes down to the leaf where the scan starts, and returns it. */
-function start(trace: Trace, from: number): string {
-  const route = routeTo(trace.tree, from);
-  descend(trace, route, from, "LE", { mode: "S" });
-  const node = findNode(trace.tree, route[route.length - 1]);
-  const first = node.records.findLast(({ key }) => rank(key) <= from);
-  trace.show({
-    path: PLACE,
-    text: `${pageText(node)} の中で、走査を始める位置を探す`,
-    note: `${IN_LEAF.LE}。${
-      first === undefined
-        ? `${from} 以下のキーが無いので、下端レコードにカーソルを置く`
-        : `${from} 以下のキーのうち、一番大きい ${first.key} にカーソルを置く`
-    }`,
-    rules: [{ rule: "search-mode", part: "rows.LE" }],
-    focus: onRecordOrInfimum(node, first),
-  });
-  return node.id;
-}
-
-/** Reads the records from the last one on. The first one gets a frame of its own, to show the way to the next. */
-function readLeaf(trace: Trace, node: TreeNode, read: TreeRecord[], isEnd: boolean): void {
-  const returned = (records: TreeRecord[]): number[] =>
-    records.flatMap(({ key, deleted }) => (deleted === undefined && key !== "min" ? [key] : []));
-  const before = trace.output ?? [];
-  const [first, second] = read;
-  const isParted = second !== undefined;
-  if (isParted) {
-    trace.output = [...before, ...returned([first])];
-    trace.show({
-      path: visits("scan-backward", "reach-infimum:no"),
-      text: "カーソルを前のレコードへ戻す",
-      note: `${pageText(node)} の ${first.key} を読む${first.deleted === undefined ? "" : " (削除マークが付いているので返さない)"}。戻した先は ${second.key} のレコードで、下端レコードではないので、続けて読む`,
-      focus: { nodes: [node.id], records: { node: node.id, keys: [second.key] } },
-    });
-  }
-  const rest = isParted ? read.slice(1) : read;
-  const skipped = rest.filter(({ deleted }) => deleted !== undefined).map(({ key }) => key);
-  const count =
-    rest.length === 0
-      ? "には、読むレコードが無い"
-      : `の${isParted ? "残りの" : ""} ${rest.length} 件を、大きい方から読む`;
-  const marked = skipped.length === 0 ? "" : `。削除マークの付いた ${skipped.join("、")} は返さない`;
-  trace.output = [...before, ...returned(read)];
-  trace.show({
-    path: isEnd ? [] : visits("scan-backward", "reach-infimum:yes"),
-    text: "カーソルを前のレコードへ順に戻し、下端レコードに達する",
-    note: `${pageText(node)} ${count}${marked}${isEnd ? "。左の兄弟ノードが無いので、走査はここで終わる" : ""}`,
-    focus: { nodes: [node.id], records: { node: node.id, keys: rest.map(({ key }) => key) } },
-  });
-}
-
 /** Returns the keys of the records from the key on down, without the ones with a delete mark. */
 export function scanBackward(trace: Trace, from: number, interrupt?: Interrupt): readonly number[] {
   trace.output = [];
   let waiting = interrupt;
+  const letIn = (at: Interrupt["at"]): void => {
+    if (waiting?.at !== at) return;
+    const { by, apply } = waiting;
+    waiting = undefined;
+    trace.tree = apply(trace.tree);
+    const change = by.kind === "insert" ? `${by.key} を挿入する` : "ツリーを変える";
+    trace.show({
+      isByOther: true,
+      text: by.kind === "purge" ? "パージが、レコードをツリーから消す" : change,
+      note: "走査はラッチを 1 つも持っていないので、別の操作がこの間に割り込める",
+    });
+  };
   let before = Number.POSITIVE_INFINITY;
-  let leaf: string | undefined = start(trace, from);
+  let leaf: string | undefined = startBackward(trace, from);
   while (leaf !== undefined) {
     const node = findNode(trace.tree, leaf);
     const read = node.records.filter(({ key }) => rank(key) <= from && rank(key) < before).reverse();
     const isEnd = neighbours(trace.tree, leaf).left === undefined;
-    readLeaf(trace, node, read, isEnd);
+    readBackward(trace, node, read, isEnd);
     if (isEnd) return trace.output;
 
     const saved = save(trace, node);
     before = saved.before;
-    if (waiting !== undefined) {
-      trace.tree = waiting.apply(trace.tree);
-      trace.show({
-        isByOther: true,
-        text: waiting.by.kind === "purge" ? "パージが、レコードをツリーから消す" : "ツリーを変える",
-        note: "走査はラッチを 1 つも持っていないので、別の操作がこの間に割り込める",
-      });
-      waiting = undefined;
-    }
-    leaf = restore(trace, saved);
+    letIn("commit");
+    leaf = restore(trace, saved, letIn);
     trace.saved = undefined;
   }
   return trace.output;
