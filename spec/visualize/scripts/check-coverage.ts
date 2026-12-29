@@ -1,5 +1,6 @@
 // Checks the tables under coverage/ (docs/verification.md, "Coverage of the model by the pages").
 // The table of a module has a row for every item of its model: the pages that show the item, or the reason none does.
+// A module needs its table from its first page that a row can name.
 // With `names <module>`, lists the pages whose code writes the ID of each item instead.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -42,6 +43,9 @@ export function problemsOf(items: string[], rows: Rows, pages: string[]): string
   });
   return [...missing, ...stale, ...wrong];
 }
+
+/** Whether the module is checked: it has a page that a row can name, or it has a table already. */
+export const needsCheck = (pages: string[], hasTable: boolean): boolean => pages.length > 0 || hasTable;
 
 /**
  * The pages whose code writes the ID of the item.
@@ -98,8 +102,12 @@ function check(): number {
   let failed = 0;
   for (const module of readModules()) {
     const codeOf = readPages(module);
-    const items = itemsOf(readJson(join(generated, `${module}.json`)));
     const table = join(tables, `${module}.json`);
+    if (!needsCheck(Object.keys(codeOf), existsSync(table))) {
+      console.log(`${module}: no page that a row can name yet, so no table`);
+      continue;
+    }
+    const items = itemsOf(readJson(join(generated, `${module}.json`)));
     const rows: Rows = existsSync(table) ? readJson(table) : {};
     const problems = problemsOf(items, rows, Object.keys(codeOf));
     const named = items.filter((item) => pagesNaming(item, codeOf).length > 0).length;
