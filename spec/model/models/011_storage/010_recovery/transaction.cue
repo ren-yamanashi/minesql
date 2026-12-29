@@ -28,8 +28,13 @@ rules: {
 			{to: "rules.restore-from-undo", as: "refines"},
 			{to: "elements.recovery.restoredTransaction", part: "attributes.進行中かコミット済みか"},
 			{to: "elements.undo"},
+			{to: "responsibilities.no-xa-restore", from: "otherwise"},
 		]
-		source: {section: "未完了のトランザクションの復元", lines: [165]}
+		source: [
+			{section: "未完了のトランザクションの復元", lines: [165]},
+			{section: "担わないこと", lines: [29]},
+		]
+		differsFromMySQL: ["otherwise"]
 	}
 	"copy-dictionary-flag": {
 		of:        "recovery.restoredTransaction"
@@ -46,13 +51,22 @@ rules: {
 		of:        "recovery.restoredTransaction"
 		shape:     "invariant"
 		statement: "作り直したトランザクションは、ID から引く表に入れる"
-		notes:     ["進行中のものは、読み書きのトランザクションの ID の配列にも入れる"]
+		refs:      [{kind: "module", target: "011_storage/008_transaction"}]
+		links:     [{to: "elements.transaction"}]
+		source:    {section: "未完了のトランザクションの復元", lines: [167]}
+	}
+	"register-active-ids": {
+		of:        "recovery.restoredTransaction"
+		shape:     "invariant"
+		on:        "進行中のもの"
+		statement: "読み書きのトランザクションの ID の配列にも入れる"
 		refs:      [{kind: "module", target: "011_storage/008_transaction"}]
 		links: [
+			{to: "rules.register-restored", as: "refines"},
+			{to: "elements.recovery.restoredTransaction", part: "attributes.進行中かコミット済みか"},
 			{to: "elements.transaction"},
-			{to: "elements.recovery.restoredTransaction", part: "attributes.進行中かコミット済みか", from: "notes.1"},
 		]
-		source: {section: "未完了のトランザクションの復元", lines: [167, 168]}
+		source: {section: "未完了のトランザクションの復元", lines: [168]}
 	}
 	"implicit-lock": {
 		of:        "recovery.restoredTransaction"
@@ -100,7 +114,6 @@ rules: {
 		of:        "recovery.rollbackThread"
 		shape:     "invariant"
 		statement: "バックグラウンドのスレッドは、戻すテーブルごとに共有のメタデータロックを取る"
-		notes:     ["取り終えてから、起動の手順を先に進ませる"]
 		sequence:  ["戻すテーブルごとに共有のメタデータロックを取る", "起動の手順を先に進ませる"]
 		actor:     "バックグラウンドのスレッド"
 		links: [

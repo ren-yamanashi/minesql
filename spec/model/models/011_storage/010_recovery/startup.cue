@@ -81,7 +81,6 @@ flows: {
 				next:  "return"
 				links: [
 					{to: "rules.restore-from-undo"},
-					{to: "rules.undo-truncate-on-open"},
 					{to: "rules.init-purge"},
 					{to: "elements.recovery.restoredTransaction"},
 					{to: "elements.undo"},
@@ -166,15 +165,12 @@ rules: {
 		source: {section: "起動", lines: [246]}
 	}
 	"undo-truncate-on-open": {
-		of:    "recovery"
-		shape: "reaction"
-		on:    "undo テーブルスペースを開く"
-		then:  "切り捨ての途中のものはやり直す"
-		refs:  [{kind: "module", target: "011_storage/006_undo"}]
-		links: [
-			{to: "flows.startup", part: "steps.restore"},
-			{to: "elements.undo"},
-		]
+		of:     "recovery"
+		shape:  "reaction"
+		on:     "undo テーブルスペースを開く"
+		then:   "切り捨ての途中のものはやり直す"
+		refs:   [{kind: "module", target: "011_storage/006_undo"}]
+		links:  [{to: "elements.undo"}]
 		source: {section: "起動", lines: [247]}
 	}
 	"init-purge": {
@@ -207,7 +203,6 @@ rules: {
 		of:        "recovery"
 		shape:     "invariant"
 		statement: "DDL ログの再生は、リカバリ後の処理の最初に行う"
-		notes:     ["ディクショナリを変更していたトランザクションを戻した後で、バックグラウンドでのロールバックとパージを始める前"]
 		sequence:  ["ディクショナリを変更していたトランザクションを戻す", "DDL ログを再生する", "バックグラウンドでのロールバックとパージを始める"]
 		refs:      [{kind: "module", target: "011_storage/009_ddl"}]
 		links: [

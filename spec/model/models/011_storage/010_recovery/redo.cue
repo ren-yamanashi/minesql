@@ -172,7 +172,6 @@ rules: {
 		keys:   ["操作"]
 		values: ["処理"]
 		rows: [
-			{key: ["作成"], value: ["発見したファイルの名前が記録の名前と同じなら、そのテーブルスペースを開く"]},
 			{key: ["削除"], value: ["そのテーブルスペースを削除済みとして控え、発見したファイルの一覧から外す"]},
 			{key: ["伸長"], value: ["ファイルを記録の大きさまで伸ばす"]},
 			{key: ["名前の変更"], value: ["形式を確かめるだけで、ファイルには触れない"]},
@@ -182,7 +181,20 @@ rules: {
 			{to: "rules.missing-tablespace-record", part: "rows.1", from: "rows.削除"},
 			{to: "elements.page"},
 		]
-		source: {section: "redo ログの適用", lines: [115, 116, 117, 118]}
+		source: {section: "redo ログの適用", lines: [116, 117, 118]}
+	}
+	"file-operation-create": {
+		of:    "recovery.redoHash"
+		shape: "reaction"
+		on:    "作成"
+		when:  "発見したファイルの名前が記録の名前と同じ"
+		then:  "そのテーブルスペースを開く"
+		links: [
+			{to: "rules.file-operations-at-parse", as: "refines"},
+			{to: "rules.file-operations"},
+			{to: "elements.page"},
+		]
+		source: {section: "redo ログの適用", lines: [115]}
 	}
 	"file-operations-before-checkpoint": {
 		of:        "recovery.redoHash"
@@ -257,23 +269,22 @@ rules: {
 		source: {section: "redo ログの適用", lines: [124, 125]}
 	}
 	"missing-tablespaces-stop": {
-		of:    "recovery"
-		shape: "reaction"
-		on:    "redo ログを適用し終えた"
-		when:  "見つからないテーブルスペースが残っている"
-		then:  "起動を止める"
-		notes: [
-			"undo テーブルスペースは、切り捨ての途中のことがあるので除く",
-			"リカバリを強制する段階が 1 以上なら、起動を止めない",
+		of:        "recovery"
+		shape:     "invariant"
+		on:        "redo ログを適用し終えた"
+		statement: "見つからないテーブルスペースが残っていれば、起動を止める"
+		exceptions: [
+			{when: "undo テーブルスペース", statement: "除く"},
+			{when: "リカバリを強制する段階が 1 以上", statement: "起動を止めない"},
 		]
-		reasons:    [{part: "notes.1", kind: "because", text: "切り捨ての途中のことがある"}]
-		quantities: [{part: "notes.2", subject: "リカバリを強制する段階", op: ">=", value: 1}]
+		reasons:    [{part: "exceptions.1", kind: "because", text: "切り捨ての途中のことがある"}]
+		quantities: [{part: "exceptions.2", subject: "リカバリを強制する段階", op: ">=", value: 1}]
 		links: [
 			{to: "rules.missing-tablespace-record", part: "rows.2"},
-			{to: "rules.undo-truncate-on-open", from: "notes.1"},
-			{to: "elements.undo", from: "notes.1"},
-			{to: "elements.recovery.forceLevel", from: "notes.2"},
-			{to: "rules.force-level-effects", from: "notes.2"},
+			{to: "rules.undo-truncate-on-open", from: "exceptions.1"},
+			{to: "elements.undo", from: "exceptions.1"},
+			{to: "elements.recovery.forceLevel", from: "exceptions.2"},
+			{to: "rules.force-level-effects", from: "exceptions.2"},
 		]
 		source: {section: "redo ログの適用", lines: [126, 127, 128]}
 	}

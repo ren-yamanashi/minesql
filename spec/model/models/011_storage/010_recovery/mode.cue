@@ -95,6 +95,7 @@ rules: {
 	"read-only-no-purge": {
 		of:        "recovery"
 		shape:     "invariant"
+		on:        "読み取り専用のとき"
 		statement: "パージを動かさず、定期的なチェックポイントも書かない"
 		links: [
 			{to: "rules.read-only-startup", as: "refines"},

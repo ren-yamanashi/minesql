@@ -162,8 +162,6 @@ elements: {
 	"purge": {
 		name:     "パージ"
 		boundary: true
-		summary:  "残っていた位置から続く"
-		reasons:  [{part: "summary", kind: "because", text: "History List はファイル上にある"}]
 		refs:     [{kind: "module", target: "011_storage/006_undo"}]
 		links: [
 			{to: "rules.init-purge"},
@@ -304,11 +302,12 @@ relations: {
 	"server-dictionary-recovery": {
 		from:  "server"
 		kind:  "uses"
-		to:    "recovery.restoredTransaction"
+		to:    "recovery"
 		label: "ディクショナリのリカバリを指示する"
 		links: [
 			{to: "flows.startup", part: "steps.instruct-dictionary-recovery"},
 			{to: "rules.rollback-dictionary-first"},
+			{to: "elements.recovery.restoredTransaction", part: "attributes.ディクショナリを変更していたかの印"},
 		]
 		source: [
 			{section: "起動", lines: [239]},
@@ -318,11 +317,12 @@ relations: {
 	"server-post-recovery": {
 		from:  "server"
 		kind:  "uses"
-		to:    "recovery.rollbackThread"
+		to:    "recovery"
 		label: "リカバリ後の処理を指示する"
 		links: [
 			{to: "flows.startup", part: "steps.instruct-post-recovery"},
 			{to: "rules.rollback-rest-background"},
+			{to: "elements.recovery.rollbackThread"},
 		]
 		source: [
 			{section: "起動", lines: [241]},

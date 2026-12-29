@@ -148,10 +148,12 @@ flows: {
 				links: [{to: "elements.buffer"}]
 			}
 			"is-setting-0-or-1": {
-				kind:     "decision"
-				question: "正常終了の設定が 0 か 1 か"
-				yes:      "checkpoint"
-				no:       "redo-only"
+				kind:       "decision"
+				question:   "正常終了の設定が 0 か 1 か"
+				yes:        "checkpoint"
+				no:         "redo-only"
+				quantities: [{subject: "正常終了の設定", op: "<=", value: 1}]
+				links:      [{to: "rules.shutdown-by-setting"}]
 			}
 			"checkpoint": {
 				kind:  "action"

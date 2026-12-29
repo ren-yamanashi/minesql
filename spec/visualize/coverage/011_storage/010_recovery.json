@@ -242,6 +242,9 @@
   "rules.file-operations": {
     "reason": "The module has no page yet"
   },
+  "rules.file-operation-create": {
+    "reason": "The module has no page yet"
+  },
   "rules.file-operations-before-checkpoint": {
     "reason": "The module has no page yet"
   },
@@ -270,6 +273,9 @@
     "reason": "The module has no page yet"
   },
   "rules.register-restored": {
+    "reason": "The module has no page yet"
+  },
+  "rules.register-active-ids": {
     "reason": "The module has no page yet"
   },
   "rules.implicit-lock": {

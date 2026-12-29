@@ -47,13 +47,16 @@ rules: {
 		shape:  "lookup"
 		name:   "AUTO_INCREMENT のカウンタを保つ 3 か所"
 		keys:   ["場所"]
-		values: ["書くとき"]
+		values: ["書くとき", "書くもの"]
 		rows: [
-			{key: ["redo ログ"], value: ["挿入・更新で書いた値が、テーブルの保った最大値を超えたら、その値を動的メタデータとして書く"]},
-			{key: ["控え"], value: ["チェックポイントのたびに、変わった動的メタデータをテーブルごとの行に書く"]},
-			{key: ["テーブルの定義のエンジン固有の情報"], value: ["DDL のときに、その時点の値を書く"]},
+			{key: ["redo ログ"], value: ["挿入・更新で書いた値が、テーブルの保った最大値を超えたら", "その値を動的メタデータとして書く"]},
+			{key: ["控え"], value: ["チェックポイントのたびに", "変わった動的メタデータをテーブルごとの行に書く"]},
+			{key: ["テーブルの定義のエンジン固有の情報"], value: ["DDL のときに", "その時点の値を書く"]},
 		]
-		quantities: [{part: "name", subject: "AUTO_INCREMENT のカウンタを保つ場所", value: 3, unit: "か所"}]
+		quantities: [
+			{part: "name", subject: "AUTO_INCREMENT のカウンタを保つ場所", value: 3, unit: "か所"},
+			{part: "rows.redo ログ", subject: "挿入・更新で書いた値", op: ">", value: "テーブルの保った最大値"},
+		]
 		links: [
 			{to: "elements.recovery.metadata", part: "attributes.AUTO_INCREMENT のカウンタ"},
 			{to: "terms.dynamic-metadata", from: "rows.redo ログ"},

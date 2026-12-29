@@ -100,8 +100,10 @@ responsibilities: {
 		links: [
 			{to: "flows.shutdown"},
 			{to: "rules.shutdown-by-setting"},
+			{to: "elements.recovery.rollbackThread"},
 			{to: "elements.purge"},
 			{to: "elements.buffer"},
+			{to: "elements.redo"},
 		]
 		source: {section: "担うこと", lines: [24, 25]}
 	}
