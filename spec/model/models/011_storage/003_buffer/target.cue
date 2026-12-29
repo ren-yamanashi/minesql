@@ -38,7 +38,7 @@ rules: {
 		]
 		source: [
 			{section: "ページクリーナー", lines: [200]},
-			{section: "目標のページ数の計算", lines: [224, 225, 226, 227, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265]},
+			{section: "目標のページ数の計算", lines: [224, 225, 226, 227, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268]},
 		]
 	}
 	"flush-target-cap": {
@@ -227,12 +227,20 @@ rules: {
 		on:         "平均を取る周の数 (既定 30) の周ごと"
 		name:       "2 つの平均 (書き出し速度と LSN) の更新"
 		expression: "(前の平均 + その間の 1 秒あたりの量) / 2"
-		quantities: [{part: "on", subject: "平均を取る周の数の既定", value: 30}]
+		notes: [
+			"前の更新から 1 秒たっていなければ、1 秒たったものとして計算する",
+			"サーバーに処理がない周で書き出したページは、書き出し速度に数えない",
+		]
+		quantities: [
+			{part: "on", subject: "平均を取る周の数の既定", value: 30},
+			{part: "notes.1", subject: "前の更新からの時間", op: ">=", value: 1, unit: "秒"},
+		]
 		links: [
 			{to: "elements.buffer.pageCleaner", part: "attributes.直前の周の書き出し速度の平均"},
 			{to: "rules.cleaner-config", part: "rows.平均を取る周の数"},
+			{to: "rules.idle-flush", from: "notes.2"},
 		]
-		source: {section: "目標のページ数の計算", lines: [249, 250]}
+		source: {section: "目標のページ数の計算", lines: [249, 250, 251, 252]}
 	}
 	"sync-flush-target": {
 		of:    "buffer.pageCleaner"
@@ -243,12 +251,14 @@ rules: {
 			"数える範囲は、チェックポイントのスレッドが要求する LSN + 1 秒あたりの LSN の平均 × 3 まで",
 			"目標は I/O 容量を下回らない",
 			"数えるブロックは I/O 容量の上限 × 4 で打ち切り、数えた値を 3 で割らない",
+			"数えた値が I/O 容量の上限 × 2 を超えれば、I/O 容量の上限 × 2 にする",
 			"最初の変更の LSN が数える範囲の終わり以上のブロックに達したら、目標のページ数に届かなくても書き出しを止める",
 		]
 		quantities: [
 			{part: "notes.1", subject: "数える範囲の終わり", value: "チェックポイントのスレッドが要求する LSN + 1 秒あたりの LSN の平均 × 3"},
 			{part: "notes.2", subject: "目標のページ数", op: ">=", value: "I/O 容量"},
 			{part: "notes.3", subject: "数えるブロックの数", op: "<=", value: "I/O 容量の上限 × 4"},
+			{part: "notes.4", subject: "目標のページ数", op: "<=", value: "I/O 容量の上限 × 2"},
 		]
 		refs: [{kind: "module", target: "011_storage/005_redo"}]
 		links: [
@@ -257,8 +267,9 @@ rules: {
 			{to: "rules.average-update", from: "notes.1"},
 			{to: "rules.cleaner-config", part: "rows.I/O 容量"},
 			{to: "rules.cleaner-config", part: "rows.I/O 容量の上限", from: "notes.3"},
-			{to: "elements.buffer.block", part: "attributes.最初の変更の LSN", from: "notes.4"},
+			{to: "rules.cleaner-config", part: "rows.I/O 容量の上限", from: "notes.4"},
+			{to: "elements.buffer.block", part: "attributes.最初の変更の LSN", from: "notes.5"},
 		]
-		source: {section: "目標のページ数の計算", lines: [251, 252, 253, 254]}
+		source: {section: "目標のページ数の計算", lines: [253, 254, 255, 256, 257]}
 	}
 }

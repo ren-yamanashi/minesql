@@ -24,6 +24,7 @@ const TITLES: Record<string, string> = {
   "write-checkpoint": "チェックポイントを書く場所",
   "alternate-checkpoint-blocks": "チェックポイントのブロックを交互に使う",
   "cleaner-interval": "ページクリーナーの周期",
+  "cleaner-wake": "起こされたページクリーナー",
   "round-order": "ページクリーナーの 1 周の順",
   "target-before-scan": "目標のページ数を決める時点",
   "target-inputs": "目標のページ数を決める値",

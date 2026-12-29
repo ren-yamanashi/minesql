@@ -15,8 +15,11 @@ export type Cleaner = {
   lsnRate: number;
   /** Whether its last round was one of the sync flush. */
   isSyncing: boolean;
-  /** The LSN at its last round that waited a second, from which a newer one is work of the server. */
+  /** Whether the checkpointer requested a sync flush after its last round, which starts the next one at once. */
+  isWoken: boolean;
+  /** The LSN and the clock at its last round a second after the one before. A newer LSN is work of the server. */
   seen: number;
+  timedAt: number;
 };
 
 export type Checkpoint = { lsn: number; at: number; block: 1 | 3 };
@@ -41,7 +44,17 @@ export const startSpace = (): Space => ({
   tail: FIRST_LSN,
   checkpoint: { lsn: FIRST_LSN, at: 0, block: 1 },
   files: { oldest: 0, current: 0, spares: FILES - 1 },
-  cleaner: { lsn: FIRST_LSN, at: 0, pages: 0, pageRate: 0, lsnRate: 0, isSyncing: false, seen: FIRST_LSN },
+  cleaner: {
+    lsn: FIRST_LSN,
+    at: 0,
+    pages: 0,
+    pageRate: 0,
+    lsnRate: 0,
+    isSyncing: false,
+    isWoken: false,
+    seen: FIRST_LSN,
+    timedAt: 0,
+  },
   checkpointer: { seen: FIRST_LSN, isWoken: false },
 });
 

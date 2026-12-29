@@ -1,7 +1,7 @@
 import type { RuleRef } from "../../operate/model-text";
 import { visits } from "../../operate/simulate/trace";
 import { AGE_FLOOR, SYNC } from "../bounds";
-import { BY_LSN_OVER, IDLE_PERCENT, IO_CAPACITY, IO_CAPACITY_MAX, STEP } from "../scale";
+import { BLOCKS, BY_LSN_OVER, IDLE_PERCENT, IO_CAPACITY, IO_CAPACITY_MAX, STEP } from "../scale";
 import { type Cleaner, dirtyPages, gapOf, mib, requestedLsn } from "../space";
 import { ageOf, averagesOf, countBefore, dirtyRate, syncTargetOf, type Target, targetOf } from "./target";
 import type { Trace } from "./trace";
@@ -39,12 +39,15 @@ function write(trace: Trace, pages: number, why: string, rules: RuleRef[] = []):
 function updateAverages(trace: Trace): void {
   const { pages, pageRate, lsnRate } = trace.space.cleaner;
   const next = averagesOf(trace.space);
-  const seconds = Math.max(trace.space.clock - trace.space.cleaner.at, 1);
+  const since = trace.space.clock - trace.space.cleaner.at;
+  const seconds = Math.max(since, 1);
   const lsn = trace.space.lsn - trace.space.cleaner.lsn;
   setCleaner(trace, { ...next, lsn: trace.space.lsn, at: trace.space.clock, pages: 0 });
   trace.show({
     text: "書き出し速度と LSN の、2 つの平均を更新する",
-    note: `前の更新から ${seconds} 秒の間に、${pages} ページを書き出し、LSN は ${lsn} 進んだ。書き出し速度の平均は (${pages} ÷ ${seconds} + ${pageRate}) ÷ 2 = ${next.pageRate}、LSN の平均は (${lsnRate} + ${lsn} ÷ ${seconds}) ÷ 2 = ${next.lsnRate} (どちらも小数点以下を切り捨てる)`,
+    note: `前に目標のページ数を決めた周で書き出したのは ${pages} ページで、LSN は前の更新から ${lsn} 進んだ。前の更新から${
+      since < 1 ? " 1 秒たっていないので、1 秒たったものとして計算する" : `は ${since} 秒たっている`
+    }。書き出し速度の平均は (${pages} ÷ ${seconds} + ${pageRate}) ÷ 2 = ${next.pageRate}、LSN の平均は (${lsnRate} + ${lsn} ÷ ${seconds}) ÷ 2 = ${next.lsnRate} (どちらも小数点以下を切り捨てる)`,
     rules: [{ rule: "average-update" }],
     focus: ["cleaner"],
   });
@@ -57,7 +60,7 @@ function showRatios(trace: Trace, { ratio }: Target): void {
     text: "redo ログの量とダーティーページ率から、I/O 容量に掛ける割合を求める",
     note: `年齢は、今の LSN ${trace.space.lsn} − フラッシュリストの末尾の LSN ${trace.space.tail} = ${age}。年齢の下限 ${AGE_FLOOR} ${
       isLow ? "未満なので、redo ログの量による割合は 0" : `以上なので、redo ログの量による割合は式から ${ratio.redo}`
-    }。ダーティーページ率は ${dirtyRate(trace.space).toFixed(1)}% で、ダーティーページ率による割合は ${ratio.dirty}。大きい方の ${Math.max(ratio.redo, ratio.dirty)} を使う`,
+    }。ダーティーページ率は、${BLOCKS} ブロックのうち ${dirtyPages(trace.space)} ページで ${dirtyRate(trace.space).toFixed(1)}%。ダーティーページ率による割合は ${ratio.dirty}。大きい方の ${Math.max(ratio.redo, ratio.dirty)} を使う`,
     rules: [
       isLow ? { rule: "redo-ratio-zero", part: "rows.1" } : { rule: "redo-ratio" },
       { rule: "redo-age-floor" },
@@ -102,7 +105,7 @@ function decideSyncTarget(trace: Trace, requested: number): { target: Target; li
   const target = syncTargetOf(trace.space, limit);
   trace.show({
     path: steps("target"),
-    note: `同期フラッシュの周なので、LSN による見積もりだけで決める。数える範囲は、要求する LSN ${requested} + 更新前の LSN の平均 ${lsnRate} × 3 = ${limit} まで。${target.counted} ページあるので、目標は ${target.pages} ページ (I/O 容量 ${IO_CAPACITY} を下回らない)`,
+    note: `同期フラッシュの周なので、LSN による見積もりだけで決める。数える範囲は、要求する LSN ${requested} + 更新前の LSN の平均 ${lsnRate} × 3 = ${limit} まで。${target.counted} ページあるので、目標は ${target.pages} ページ (I/O 容量 ${IO_CAPACITY} を下回らず、I/O 容量の上限 ${IO_CAPACITY_MAX} × 2 を超えない)`,
     rules: [{ rule: "sync-flush-target" }, { rule: "sync-flush" }],
     focus: ["cleaner", "lsn"],
   });
@@ -171,24 +174,38 @@ function idleRound(trace: Trace, why: string): void {
   write(trace, Math.min(limit, dirtyPages(trace.space)), "");
 }
 
-/** One round of the page cleaner: a second after the round before, or at once when that was one of the sync flush. */
-export function cleanerRound(trace: Trace): void {
-  const { cleaner, lsn } = trace.space;
-  const isTimed = !cleaner.isSyncing;
-  const isBusy = !isTimed || lsn !== cleaner.seen;
-  trace.space = { ...trace.space, clock: trace.space.clock + (isTimed ? 1 : 0) };
+/** Starts the round, and gives whether a second passed since the last round that began so. */
+function start(trace: Trace): boolean {
+  const { cleaner, clock } = trace.space;
+  const isAtOnce = cleaner.isSyncing || cleaner.isWoken;
+  const since = clock - cleaner.timedAt;
+  const isTimed = !isAtOnce || since >= 1;
+  trace.space = { ...trace.space, clock: clock + (isAtOnce ? 0 : 1) };
+  const why = cleaner.isSyncing
+    ? "前の周が同期フラッシュだった"
+    : "チェックポイントのスレッドが同期の書き出しを要求した";
   trace.show({
     path: steps("wait"),
-    note: isTimed
-      ? `1 秒待って周を始める。時計は ${trace.space.clock} 秒になる`
-      : "前の周が同期フラッシュだったので、待たずに次の周を始める。時計は進まない",
-    rules: [{ rule: isTimed ? "cleaner-interval" : "sync-flush" }],
+    note: isAtOnce
+      ? `${why}ので、待たずに周を始める。時計は進まない。前の 1 秒ごとの周からは ${since} 秒たっている`
+      : `1 秒待って周を始める。時計は ${trace.space.clock} 秒になる`,
+    rules: [{ rule: cleaner.isSyncing ? "sync-flush" : cleaner.isWoken ? "cleaner-wake" : "cleaner-interval" }],
     focus: ["cleaner"],
   });
+  return isTimed;
+}
+
+/** One round of the page cleaner: after a wait of a second, or at once after a round or a request of the sync flush. */
+export function cleanerRound(trace: Trace): void {
+  const { cleaner, lsn } = trace.space;
+  const isChanged = lsn !== cleaner.seen;
+  const isTimed = start(trace);
+  const isBusy = !isTimed || isChanged;
   const requested = requestedLsn(trace.space);
   const isSync = requested !== undefined;
   // Only a round a second after the one before starts to look for the work of the server anew
-  setCleaner(trace, { isSyncing: isSync, seen: isTimed ? lsn : cleaner.seen });
+  if (isTimed) setCleaner(trace, { seen: lsn, timedAt: trace.space.clock });
+  setCleaner(trace, { isSyncing: isSync, isWoken: false });
   const gap = `チェックポイントのスレッドと同じ式で求めた差 ${gapOf(trace.space)} は、同期の書き出しの境 ${SYNC} を${isSync ? "超えている" : "超えていない"}`;
   if (!isBusy && !isSync) {
     idleRound(trace, `${gap}ので、同期フラッシュの周ではない。`);
@@ -198,7 +215,7 @@ export function cleanerRound(trace: Trace): void {
     path: steps("is-active:yes"),
     note: isSync
       ? `${gap}ので、同期フラッシュを行う。要求する LSN は ${requested}`
-      : `${gap}ので、同期フラッシュの周ではない。${isTimed ? "前の 1 秒ごとの周より後に、変更があった" : "前の 1 秒ごとの周で、サーバーに処理があった"}`,
+      : `${gap}ので、同期フラッシュの周ではない。${isChanged ? "前の 1 秒ごとの周より後に、変更があった" : "前の 1 秒ごとの周で、サーバーに処理があった"}`,
     rules: [{ rule: "sync-flush-gap" }, { rule: "sync-flush-bound" }, ...(isSync ? [{ rule: "sync-flush" }] : [])],
     focus: ["cleaner", "lsn"],
   });

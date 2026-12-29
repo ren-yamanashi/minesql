@@ -13,12 +13,14 @@ rules: {
 	"cleaner-wake": {
 		of:    "buffer.pageCleaner"
 		shape: "reaction"
-		on:    "空きブロックを取るスレッドの要求がある"
+		on:    "空きブロックを取るスレッドの要求か、チェックポイントのスレッドの同期の書き出しの要求がある"
+		refs:  [{kind: "module", target: "011_storage/005_redo"}]
 		then:  "待たずに次の 1 周を始める"
 		links: [
 			{to: "rules.cleaner-interval", as: "refines"},
 			{to: "flows.cleaner-round", part: "steps.wait", as: "refines"},
 			{to: "rules.wake-cleaner"},
+			{to: "elements.redo", from: "on"},
 		]
 		source: {section: "ページクリーナー", lines: [184]}
 	}
@@ -191,6 +193,9 @@ rules: {
 		refs:  [{kind: "module", target: "011_storage/005_redo"}]
 		links: [
 			{to: "rules.flush-target-cap", as: "refines"},
+			{to: "rules.cleaner-interval", as: "refines"},
+			{to: "flows.cleaner-round", part: "steps.wait", as: "refines"},
+			{to: "flows.cleaner-round", part: "steps.is-active"},
 			{to: "rules.cleaner-config", part: "rows.同期フラッシュで上限を無視するか"},
 			{to: "rules.sync-flush-target"},
 			{to: "elements.redo"},
@@ -212,7 +217,7 @@ rules: {
 		]
 		source: [
 			{section: "ページクリーナー", lines: [207]},
-			{section: "目標のページ数の計算", lines: [255]},
+			{section: "目標のページ数の計算", lines: [258]},
 		]
 	}
 	"wal-before-page": {
@@ -320,7 +325,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
 			{to: "flows.write-page", as: "precedes"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [422, 423]}
+		source: {section: "ページクリーナーの 1 周", lines: [425, 426]}
 	}
 	"flush-latch-wait": {
 		of:     "buffer.block"
@@ -355,7 +360,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.Pin"},
 			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [424, 425, 426, 427]}
+		source: {section: "ページクリーナーの 1 周", lines: [427, 428, 429, 430]}
 	}
 	"stay-in-lru-if-pinned": {
 		of:    "buffer.lruList"
@@ -371,7 +376,7 @@ rules: {
 			{to: "elements.buffer.freeList", from: "then.1"},
 			{to: "elements.buffer.lruList", from: "then.2"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [433]}
+		source: {section: "ページクリーナーの 1 周", lines: [436]}
 	}
 	"checkpoint-advance": {
 		of:    "buffer.flushList"
@@ -384,7 +389,7 @@ rules: {
 			{to: "rules.checkpoint-from-tail"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [434]}
+		source: {section: "ページクリーナーの 1 周", lines: [437]}
 	}
 }
 
@@ -392,11 +397,11 @@ flows: {
 	"cleaner-round": {
 		of:      "buffer.pageCleaner"
 		name:    "ページクリーナーの 1 周"
-		trigger: ["前の 1 秒ごとの周から 1 秒たつ", "空きブロックを待つスレッドの要求を受ける", "同期フラッシュの周が終わる"]
+		trigger: ["前の 1 秒ごとの周から 1 秒たつ", "空きブロックを待つスレッドの要求を受ける", "チェックポイントのスレッドの、同期の書き出しの要求を受ける", "同期フラッシュの周が終わる"]
 		steps: {
 			"wait": {
 				kind:       "action"
-				text:       "前の 1 秒ごとの周から 1 秒たつまで待つ、または空きブロックを待つスレッドの要求を受ける。前の周が同期フラッシュなら待たない"
+				text:       "前の 1 秒ごとの周から 1 秒たつまで待つ、または空きブロックを待つスレッドかチェックポイントのスレッドの要求を受ける。前の周が同期フラッシュなら待たない"
 				next:       "is-active"
 				quantities: [{subject: "待つ時間", value: 1, unit: "秒"}]
 			}
@@ -473,7 +478,7 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419]}
+		source: {section: "ページクリーナーの 1 周", lines: [410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422]}
 	}
 	"write-page": {
 		of:   "buffer.pageCleaner"
@@ -531,6 +536,6 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [428, 429, 430, 431, 432]}
+		source: {section: "ページクリーナーの 1 周", lines: [431, 432, 433, 434, 435]}
 	}
 }

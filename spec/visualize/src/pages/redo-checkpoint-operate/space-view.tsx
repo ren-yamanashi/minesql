@@ -125,9 +125,15 @@ export function SpaceView({ space, focus = [] }: { space: Space; focus?: readonl
         <Card
           at={1}
           name="ページクリーナー"
-          state={cleaner.isSyncing ? "同期フラッシュを行っている" : "1 秒ごとに 1 周する"}
+          state={
+            cleaner.isSyncing
+              ? "同期フラッシュを行っている"
+              : cleaner.isWoken
+                ? "起こされた。すぐに次の周を始める"
+                : "1 秒ごとに 1 周する"
+          }
           isFocused={focus.includes("cleaner")}
-          isUrgent={cleaner.isSyncing}
+          isUrgent={cleaner.isSyncing || cleaner.isWoken}
         />
         <Card
           at={2}
@@ -165,7 +171,10 @@ export function SpaceView({ space, focus = [] }: { space: Space; focus?: readonl
           y={BARS.redo}
           isAbove={false}
           marks={[
-            ["今の LSN がここに届くと、すぐにチェックポイントを書く", checkpoint.lsn + AGGRESSIVE - MARGIN],
+            [
+              "チェックポイントの LSN の候補が進んでいて、今の LSN がここに届くと、すぐに書く",
+              checkpoint.lsn + AGGRESSIVE - MARGIN,
+            ],
             ["空きの限界", limit],
           ]}
         />

@@ -105,7 +105,7 @@
     "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
   },
   "relations.redo-flush": {
-    "reason": "Not shown yet: no page of the buffer pool has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
+    "pages": ["redo-checkpoint-operate"]
   },
   "relations.cleaner-redo": {
     "pages": ["buffer-overview"]
@@ -168,7 +168,7 @@
     "pages": ["buffer-overview", "buffer-operate"]
   },
   "terms.age": {
-    "reason": "Left out: the simulation takes the ratio from the amount of the redo log as 0, and says so at the step that computes the ratio, so it computes no age"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rationales.midpoint-insert": {
     "pages": ["buffer-operate"]
@@ -177,7 +177,7 @@
     "reason": "Not shown yet: the overview and the simulation show that a block of the Old Sublist is promoted only 1 second or more after its first access, without the reason that this keeps out the successive reads of a scan"
   },
   "rationales.flush-list-order": {
-    "reason": "Not shown yet: the question about the order of the flush list shows the width of 2 MiB and the reason for the width, without the reason that the tail of the list decides the checkpoint"
+    "pages": ["buffer-questions", "redo-checkpoint-operate"]
   },
   "rationales.redo-before-page": {
     "pages": ["buffer-operate"]
@@ -474,7 +474,7 @@
     "pages": ["buffer-operate"]
   },
   "rules.checkpoint-from-tail": {
-    "reason": "Not shown yet: no page of the buffer pool has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
+    "pages": ["redo-checkpoint-operate"]
   },
   "rules.page-table-entries": {
     "pages": ["buffer-operate"]

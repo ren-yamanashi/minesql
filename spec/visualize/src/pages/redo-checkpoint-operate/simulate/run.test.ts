@@ -22,6 +22,12 @@ const MIB = 1024 * 1024;
 const [SYNC, AGGRESSIVE, MARGIN, FREE_CHECK] = [87086592, 89989632, 5474908, 87417344];
 const FILE_LSN = 3276800 - 2048;
 
+/** The number that the first note to match the pattern says. */
+function numberIn(frames: readonly Frame[], pattern: RegExp): number | undefined {
+  const found = frames.map(({ note = "" }) => pattern.exec(note)?.[1]).find((one) => one !== undefined);
+  return found === undefined ? undefined : Number(found);
+}
+
 /** The rounds of the page cleaner until one is not of the sync flush. */
 function roundsUntilCalm(space: Space): { rounds: number; space: Space } {
   let now = space;
@@ -81,7 +87,7 @@ describe("run", () => {
     const notes = frames.map(({ note }) => note).join("\n");
     expect(notes).toContain("LSN の平均は (0 + 41943040 ÷ 1) ÷ 2 = 20971520");
     expect(notes).toContain("redo ログの量による割合は式から 109");
-    expect(notes).toContain("ダーティーページ率は 31.2% で、ダーティーページ率による割合は 34");
+    expect(notes).toContain("8192 ブロックのうち 2560 ページで 31.2%。ダーティーページ率による割合は 34");
     expect(notes).toContain("(1000 × 109 ÷ 100 + 0 + 853) ÷ 3 = 647 ページ");
     expect(dirtyPages(space) - dirtyPages(last(frames))).toBe(648);
   });
@@ -124,8 +130,21 @@ describe("run", () => {
     const notesOf = (frames: readonly Frame[]) => frames.map(({ note }) => note).join("\n");
     expect(notesOf(first)).toContain("267 ページあるので、目標は 1000 ページ");
     expect(notesOf(second)).toContain("5069 ページあるので、目標は 4000 ページ");
+    expect(notesOf(second)).toContain("前の更新から 1 秒たっていないので、1 秒たったものとして計算する");
     expect(dirtyPages(few) - dirtyPages(last(first))).toBe(267);
     expect(dirtyPages(many) - dirtyPages(last(second))).toBe(4001);
+  });
+
+  it("keeps the target of a round without the sync flush under the limit of the I/O capacity", () => {
+    // GIVEN a round of the sync flush that wrote 4001 pages, which raises the average, and then much redo log
+    const flushed = [...times(10, "change"), "cleaner", "change", "cleaner", "cleaner", "checkpointer"] as const;
+    const space = after(startSpace(), [...flushed, ...times(7, "change")]);
+
+    // WHEN
+    const notes = run(space, "cleaner").map(({ note }) => note);
+
+    // THEN the formula gives 2099 pages
+    expect(notes.join("\n")).toContain("(1000 × 268 ÷ 100 + 2067 + 1550) ÷ 3 = 2000 ページ");
   });
 
   it("takes a change between the rounds of the sync flush as work of the server, and sets no target while the LSN is still", () => {
@@ -187,6 +206,22 @@ describe("run", () => {
     expect(last(frames).clock).toBe(synced.clock);
     expect(stepsOf(frames)).toContain("no-target");
     expect(last(frames).tail).toBe(synced.tail);
+  });
+
+  it("starts the round that the checkpointer requested at once, and takes the next one as timed when a second passed", () => {
+    // GIVEN the round of the sync flush that the checkpointer requested, and three rounds of the checkpointer after it
+    const requested = after(startSpace(), [...times(11, "change"), "checkpointer"]);
+    const later = after(requested, ["cleaner", ...times(3, "checkpointer")]);
+
+    // WHEN
+    const [woken, timed] = [run(requested, "cleaner"), run(later, "cleaner")];
+
+    // THEN
+    expect(rulesOf(woken)).toContain("cleaner-wake");
+    expect(last(woken).clock).toBe(requested.clock);
+    expect(later.clock).toBeGreaterThan(requested.clock);
+    expect(last(timed).clock).toBe(later.clock);
+    expect(stepsOf(timed)).not.toContain("no-target");
   });
 
   it("writes the pages of a server without work by the I/O capacity", () => {
@@ -342,10 +377,51 @@ describe("run, from any state", () => {
     });
   });
 
-  it("starts a round of the page cleaner a second later, or at once after a round of the sync flush", async () => {
+  it("starts a round of the page cleaner a second later, or at once after a round or a request of the sync flush", async () => {
+    await checkEach((before, one, frames) => {
+      const { isSyncing, isWoken } = before.cleaner;
+      if (one !== "cleaner") {
+        const isRequested = stepsOf(frames).includes("request-sync-flush");
+        expect(last(frames).cleaner.isWoken).toBe(isWoken || isRequested);
+        return;
+      }
+      expect(last(frames).clock - before.clock).toBe(isSyncing || isWoken ? 0 : 1);
+      expect(last(frames).cleaner.isWoken).toBe(false);
+    });
+  });
+
+  it("decides no target only in a round that began less than a second after the last timed one, and is no sync flush", async () => {
     await checkEach((before, one, frames) => {
       if (one !== "cleaner") return;
-      expect(last(frames).clock - before.clock).toBe(before.cleaner.isSyncing ? 0 : 1);
+      const { clock, cleaner } = last(frames);
+      const isTimed = clock - before.cleaner.timedAt >= 1;
+      expect(stepsOf(frames).includes("no-target")).toBe(!isTimed && !cleaner.isSyncing);
+      expect(cleaner.timedAt).toBe(isTimed ? clock : before.cleaner.timedAt);
+      if (!stepsOf(frames).includes("is-active:no")) return;
+      expect([isTimed, before.lsn]).toEqual([true, before.cleaner.seen]);
+    });
+  });
+
+  it("keeps the target within the bounds of the I/O capacity, and writes the pages asked for unless the limit or the list ends first", async () => {
+    await checkEach((before, one, frames) => {
+      if (one !== "cleaner") return;
+      const { tail, lsn, cleaner } = last(frames);
+      const written = (tail - before.tail) / PAGE;
+      if (stepsOf(frames).includes("idle-flush")) {
+        expect(written).toBe(Math.min(1000, dirtyPages(before)));
+        return;
+      }
+      const target = numberIn(frames, /(?:目標は|÷ 3 =) (\d+) ページ \(I\/O/);
+      if (target === undefined) {
+        expect(written).toBe(0);
+        return;
+      }
+      expect(target).toBeLessThanOrEqual(cleaner.isSyncing ? 4000 : 2000);
+      if (cleaner.isSyncing) expect(target).toBeGreaterThanOrEqual(1000);
+      const asked = numberIn(frames, /(\d+) ページになる$/) ?? 0;
+      expect(asked).toBeGreaterThanOrEqual(target === 0 ? 0 : target + 1);
+      const limit = cleaner.isSyncing ? before.lsn + MARGIN - SYNC + 2 * MIB + before.cleaner.lsnRate * 3 : lsn;
+      if (tail < limit && tail < lsn) expect(written).toBe(asked);
     });
   });
 

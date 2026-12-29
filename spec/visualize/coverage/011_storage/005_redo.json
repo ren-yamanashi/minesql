@@ -276,7 +276,7 @@
     "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.persist-metadata-on-checkpoint": {
-    "reason": "Left out: the simulation of the checkpoint takes the redo log of the dynamic metadata as 0, and says so"
+    "reason": "Left out: the simulation of the checkpoint leaves out the write of the dynamic metadata to the buffer table of the dictionary, and says so"
   },
   "rules.recycle-oldest-file": {
     "pages": ["redo-checkpoint-operate"]

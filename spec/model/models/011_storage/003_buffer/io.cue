@@ -49,7 +49,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", as: "refines"}]
-		source: {section: "ダンプと復元", lines: [440, 441, 442, 443, 444]}
+		source: {section: "ダンプと復元", lines: [443, 444, 445, 446, 447]}
 	}
 	"restore-at-startup": {
 		of:      "buffer.lruList"
@@ -126,7 +126,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", part: "cases.1", as: "refines"}]
-		source: {section: "ダンプと復元", lines: [445, 446, 447, 448, 449, 450, 451, 452, 453]}
+		source: {section: "ダンプと復元", lines: [448, 449, 450, 451, 452, 453, 454, 455, 456]}
 	}
 }
 
@@ -140,7 +140,7 @@ rules: {
 			{to: "elements.tablespace"},
 			{to: "elements.buffer.doublewrite.file"},
 		]
-		source: {section: "ファイルの読み書き", lines: [302, 303]}
+		source: {section: "ファイルの読み書き", lines: [305, 306]}
 	}
 	"sync-after-write": {
 		of:        "buffer"
@@ -151,20 +151,20 @@ rules: {
 			{to: "rules.open-direct"},
 			{to: "elements.tablespace"},
 		]
-		source: {section: "ファイルの読み書き", lines: [304]}
+		source: {section: "ファイルの読み書き", lines: [307]}
 	}
 	"sync-method": {
 		of:        "buffer"
 		shape:     "invariant"
 		statement: "同期には、メタデータの一部を省く同期 (fdatasync) を使う (既定)"
 		links:     [{to: "rules.sync-after-write"}]
-		source:    {section: "ファイルの読み書き", lines: [305]}
+		source:    {section: "ファイルの読み書き", lines: [308]}
 	}
 	"async-io": {
 		of:        "buffer"
 		shape:     "invariant"
 		statement: "読み書きは非同期 I/O で出し、専用のスレッドが完了を受け取る"
-		source:    {section: "ファイルの読み書き", lines: [306]}
+		source:    {section: "ファイルの読み書き", lines: [309]}
 	}
 	"async-io-by-os": {
 		of:     "buffer"
@@ -177,7 +177,7 @@ rules: {
 			{key: ["ほかの OS"], value: ["ストレージエンジンが自分のスレッドで非同期に見せる"]},
 		]
 		links:  [{to: "rules.async-io", as: "refines"}]
-		source: {section: "ファイルの読み書き", lines: [307]}
+		source: {section: "ファイルの読み書き", lines: [310]}
 	}
 	"io-threads": {
 		of:     "buffer"
@@ -195,7 +195,7 @@ rules: {
 			{part: "rows.書き込みのスレッド", subject: "書き込みのスレッドの数", value: 4},
 		]
 		links:  [{to: "rules.async-io", as: "refines"}]
-		source: {section: "ファイルの読み書き", lines: [308, 309]}
+		source: {section: "ファイルの読み書き", lines: [311, 312]}
 	}
 	"io-config": {
 		of:        "buffer"
@@ -212,7 +212,7 @@ rules: {
 			{to: "rules.async-io", from: "notes.1"},
 			{to: "rules.io-threads", from: "notes.1"},
 		]
-		source:           {section: "ファイルの読み書き", lines: [312, 313]}
+		source:           {section: "ファイルの読み書き", lines: [315, 316]}
 		differsFromMySQL: ["statement"]
 	}
 	"dump": {
@@ -236,7 +236,7 @@ rules: {
 			{to: "terms.page-id"},
 		]
 		refs:   [{kind: "module", target: "011_storage/010_recovery"}]
-		source: {section: "ダンプと復元", lines: [457, 458, 470]}
+		source: {section: "ダンプと復元", lines: [460, 461, 473]}
 	}
 	"restore": {
 		of:    "buffer.lruList"
@@ -258,7 +258,7 @@ rules: {
 			{to: "terms.page-id"},
 			{to: "rules.block-count", from: "notes.5"},
 		]
-		source: {section: "ダンプと復元", lines: [459, 460, 465, 466, 467, 468, 469]}
+		source: {section: "ダンプと復元", lines: [462, 463, 468, 469, 470, 471, 472]}
 	}
 	"dump-enabled": {
 		of:        "buffer.lruList"
@@ -268,7 +268,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.restore", as: "refines"},
 		]
-		source: {section: "ダンプと復元", lines: [461]}
+		source: {section: "ダンプと復元", lines: [464]}
 	}
 	"dump-file": {
 		of:         "buffer.lruList"
@@ -282,7 +282,7 @@ rules: {
 			result: "`4294967294,15`"
 		}]
 		links:  [{to: "terms.page-id"}]
-		source: {section: "ダンプと復元", lines: [462, 463]}
+		source: {section: "ダンプと復元", lines: [465, 466]}
 	}
 	"dump-write-order": {
 		of:        "buffer.lruList"
@@ -293,7 +293,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file"},
 		]
-		source: {section: "ダンプと復元", lines: [464]}
+		source: {section: "ダンプと復元", lines: [467]}
 	}
 	"dump-config": {
 		of:        "buffer.lruList"
@@ -303,14 +303,14 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file", as: "refines"},
 		]
-		source:           {section: "ダンプと復元", lines: [473]}
+		source:           {section: "ダンプと復元", lines: [476]}
 		differsFromMySQL: true
 	}
 	"no-online-dump": {
 		of:               "buffer.lruList"
 		shape:            "invariant"
 		statement:        "動かしながらの書き出しと読み戻しは持たない"
-		source:           {section: "ダンプと復元", lines: [474]}
+		source:           {section: "ダンプと復元", lines: [477]}
 		differsFromMySQL: true
 	}
 }
