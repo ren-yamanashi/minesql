@@ -26,7 +26,7 @@ function Records({ mtr, y, first }: { mtr: Mtr; y: number; first: number }) {
             )}
             {span === widest && width >= WIDE && (
               <text x={x + width / 2} y={y + 35}>
-                {mtr.isCopied ? KINDS[mtr.kind] : "コピーする前"}
+                {mtr.isCopied ? KINDS[mtr.kind] : "コピー前"}
               </text>
             )}
           </g>

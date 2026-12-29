@@ -179,9 +179,8 @@ rationales: {
 		of:         "btree.node"
 		on:         "クラスタ化インデックスのリーフノードで、順方向の挿入が続く"
 		claim:      "再編成すれば入る量がページサイズの 1/16 の近くまで減ってから、次のノードへ移る"
-		because:    ["挿入位置で分割する"]
 		quantities: [{part: "claim", subject: "再編成すれば入る量", op: "~", value: "ページサイズの 1/16"}]
-		links:      [{to: "rules.split-direction"}]
+		links:      [{to: "rules.early-split"}, {to: "rules.split-direction"}]
 		source:     {section: "MySQL の設計の要点", lines: [649]}
 	}
 	"delete-mark-and-purge": {

@@ -28,7 +28,7 @@ function flushAll(trace: Trace): void {
 
 function countNote(length: number, scaled: number): string {
   if (length === 0) return "LRU リストにブロックが無いので、書くページは無い";
-  const product = `LRU リストは ${length} 個で、書き出しの割合は ${DUMP_PERCENT}%。${length} × ${DUMP_PERCENT} ÷ 100 の小数点以下を切り捨てると ${scaled}`;
+  const product = `LRU リストは ${length} 個で、ページ ID の書き出しの割合は ${DUMP_PERCENT}%。${length} × ${DUMP_PERCENT} ÷ 100 の小数点以下を切り捨てると ${scaled}`;
   return scaled === 0 ? `${product} になるので、1 ページを書く` : `${product} なので、${scaled} ページを書く`;
 }
 

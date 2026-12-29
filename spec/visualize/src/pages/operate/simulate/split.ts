@@ -117,7 +117,7 @@ function writeAfterSplit(trace: Trace, id: string, record: TreeRecord, frame: Fr
     trace.show({
       level,
       text: "ノードを詰め直す (再編成)",
-      note: `${pageText(node)} の空きは、レコードを移した跡なので、そのままでは ${size} マスのレコードが入らない。残ったレコードを書き直して、空きを 1 つにまとめる`,
+      note: `${pageText(node)} の空きは、レコードを移して空いた領域なので、そのままでは ${size} マスのレコードが入らない。残ったレコードを書き直して、空きを 1 つにまとめる`,
       rules: [{ rule: "insert-space", part: "otherwise" }],
       focus,
     });

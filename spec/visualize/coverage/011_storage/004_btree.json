@@ -69,7 +69,7 @@
     "pages": ["operate"]
   },
   "elements.buffer": {
-    "reason": "Not shown yet: the pages name the buffer pool once, in a row of the rule of the operations that raise the modify count of a page (taking a page out of the buffer pool adds one). No page shows the B+Tree reading or writing a page through the buffer pool"
+    "reason": "Not shown yet: no page names the buffer pool. The rule of the operations that raise the modify count of a page has a row about taking a block out of the page table, and says no more about the pool. No page shows the B+Tree reading or writing a page through the buffer pool"
   },
   "elements.lock": {
     "reason": "Not shown yet: the pages mention a lock only beside their own subject: the simulation says that a latch is not the lock that a transaction holds until it ends, the overview says where the gap lock after the last row is put, and a question shows the rule that saves the position on a lock wait. None says that row locks and the arbitration of lock waits are outside the B+Tree"
@@ -129,7 +129,7 @@
     "pages": ["operate"]
   },
   "relations.btree-buffer": {
-    "reason": "Not shown yet: the pages name the buffer pool once, in a row of the rule of the operations that raise the modify count of a page (taking a page out of the buffer pool adds one). No page shows the B+Tree reading or writing a page through the buffer pool"
+    "reason": "Not shown yet: no page names the buffer pool. The rule of the operations that raise the modify count of a page has a row about taking a block out of the page table, and says no more about the pool. No page shows the B+Tree reading or writing a page through the buffer pool"
   },
   "relations.saved-position-buffer": {
     "pages": ["operate"]
@@ -297,7 +297,7 @@
     "reason": "Not shown yet: the overview, the simulation and the question about the records of a slot state that a slot owns 4 to 8 records, without the purpose (to keep both the update of the directory and the linear search short)"
   },
   "rationales.sequential-insert-fill": {
-    "reason": "Not shown yet: the question about the split point says that a split at the place of the new record leaves the left node full, and the early split of the simulation leaves room in a leaf node. No page states that the usage of a node comes close to 15/16 of its capacity under inserts in the order of the keys"
+    "reason": "Not shown yet: the question about the split point says that a split at the place of the new record leaves the left node full, and the early split of the simulation leaves room in a leaf node. No page states that a leaf node of a clustered index fills until the space after a reorganization comes close to 1/16 of the page size under inserts in the order of the keys"
   },
   "rationales.delete-mark-and-purge": {
     "pages": ["questions"]
@@ -306,7 +306,7 @@
     "pages": ["overview"]
   },
   "rationales.record-within-half": {
-    "reason": "Not shown yet: the question about the split point shows the rule that a record always fits one of the two nodes after a split, without the reason that a record is smaller than half of the capacity of a node. The questions render no reason of a rule"
+    "reason": "Not shown yet: the question about the split point shows the rule that a record always fits one of the two nodes after a split, without the reason that a record is smaller than half of the free space of an empty node. The questions render no reason of a rule"
   },
   "rationales.primary-key-required": {
     "reason": "Not shown yet: the overview and the question about a record of the same key show that the key of a clustered index is the primary key. No page gives the reason that a primary key is required, or says that a record has no field of a row ID"

@@ -50,7 +50,7 @@ function Children({ rule, trail, context }: Props) {
   if (children.length === 0) return null;
   return (
     <section className="rules-children">
-      <h4>詳しい規則 {children.length} 件 (この規則の場合の 1 つ、例外、細目)</h4>
+      <h4>詳しい規則 {children.length} 件 (この規則の場合の 1 つ、例外、この規則を詳しくする規則)</h4>
       {children.map((child) => (
         <RuleItem key={child.id} rule={child} trail={trail} context={context} />
       ))}
