@@ -99,7 +99,7 @@ func packagePath(root string) (string, error) {
 	return filepath.ToSlash(rel), nil
 }
 
-// verifyReviews は、レビューの対象のファイルが最後のレビューの後に変わったモジュールを、レビューごとに返す
+// verifyReviews は、レビューの対象のファイルが最後のレビューの後に変わったモジュールと、MySQL と比べ直していないモジュールを返す
 func verifyReviews(models, root string) ([]string, error) {
 	dirs, err := moduleDirs(models)
 	if err != nil {
@@ -136,6 +136,11 @@ func verifyReviews(models, root string) ([]string, error) {
 			return nil, err
 		}
 		stale = append(stale, scoped...)
+		uncompared, err := verifyComparison(models, dir, mod.model.root)
+		if err != nil {
+			return nil, err
+		}
+		stale = append(stale, uncompared...)
 	}
 	return stale, nil
 }

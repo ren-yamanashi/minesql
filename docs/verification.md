@@ -10,19 +10,19 @@ MineSQL keeps its specification in three forms, and each form is made from the f
 
 A step from one form to the next can lose a statement or change what a statement means. Each technique below checks one step. This document says what each technique verifies and what it does not.
 
-| Step                  | What can go wrong                                                          | Technique                                        |
-| --------------------- | -------------------------------------------------------------------------- | ------------------------------------------------ |
-| MySQL → specification | A rule differs from MySQL, and the specification does not say so           | Comparison with a running MySQL server (planned) |
-| MySQL → specification | A sentence states something else than the source of MySQL does             | Reviews by an AI agent                           |
-| specification         | The rules together allow a state that breaks a property                    | Model checking (planned)                         |
-| specification → model | A line of the specification is in no item of the model                     | Static check of the model                        |
-| specification → model | An item of the model states something else than the line it cites          | Reviews by an AI agent                           |
-| model → simulation    | The simulation does something that the model does not state                | Example-based tests and property-based tests     |
-| model → simulation    | A property states something else than the model, or a rule has no property | Reviews by an AI agent                           |
-| model → class diagram | An item of the model, or a field of an item, is not drawn                  | Tests over every item of the model               |
-| model → pages         | An item of the model is shown on no page                                   | Coverage of the model by the pages               |
-| model → pages         | A text on a page calls one thing by two words                              | Check of the texts on the pages (planned)        |
-| model → pages         | A sentence on a page does not say what its verb acts on                    | Check of the texts on the pages (planned)        |
+| Step                  | What can go wrong                                                          | Technique                                    |
+| --------------------- | -------------------------------------------------------------------------- | -------------------------------------------- |
+| MySQL → specification | A rule differs from MySQL, and the specification does not say so           | Comparison with a running MySQL server       |
+| MySQL → specification | A sentence states something else than the source of MySQL does             | Reviews by an AI agent                       |
+| specification         | The rules together allow a state that breaks a property                    | Model checking (planned)                     |
+| specification → model | A line of the specification is in no item of the model                     | Static check of the model                    |
+| specification → model | An item of the model states something else than the line it cites          | Reviews by an AI agent                       |
+| model → simulation    | The simulation does something that the model does not state                | Example-based tests and property-based tests |
+| model → simulation    | A property states something else than the model, or a rule has no property | Reviews by an AI agent                       |
+| model → class diagram | An item of the model, or a field of an item, is not drawn                  | Tests over every item of the model           |
+| model → pages         | An item of the model is shown on no page                                   | Coverage of the model by the pages           |
+| model → pages         | A text on a page calls one thing by two words                              | Check of the texts on the pages (planned)    |
+| model → pages         | A sentence on a page does not say what its verb acts on                    | Check of the texts on the pages (planned)    |
 
 ## Static check of the model
 
@@ -72,15 +72,19 @@ A step from one form to the next can lose a statement or change what a statement
   - that the value a step computes (e.g. the position of the midpoint of the LRU list) is the value the rule states
   - the orders in which threads interleave, other than the points where the simulation lets one operation interrupt another
 
-## Comparison with a running MySQL server (planned)
+## Comparison with a running MySQL server
 
 - The model marks what differs from MySQL. An item carries the mark `differsFromMySQL` for the whole item, or for the parts of the item that the mark names (e.g. the two rows about the right sibling node, in the rule that lists the operations that increment the modify clock of a page). An item without the mark, and a part that the mark does not name, is taken to match MySQL
-- The mark is in the model, and `vp run check` fails when the mark names a part that the item does not have. The tests below are planned
-- For each item or part without the mark, a test gives the same operations to a MySQL server, reads the state that MySQL exposes, and compares the state with what the item states. The test names the item by its ID
-- Example: after a test reads the pages of one read-ahead area in ascending order, the increase of the status variable `Innodb_buffer_pool_read_ahead` equals the number of pages that the read-ahead rule states
-- `vp run check` fails when an item or a part without the mark is named by no test
-- The tests need a MySQL server, so a developer runs them. markgate records a hash of the model and the tests when the tests pass, so that a change made without running the tests again is blocked
+- A comparison gives operations to a MySQL server, reads the state that MySQL exposes, and compares the state with what an item states. The comparison names the item by its ID, or a part of the item by the ID and the part. The comparisons of a module are scripts in `spec/model/mysql-compare/`
+- Example: after a comparison reads the pages of one read-ahead area in ascending order, the increase of the status variable `Innodb_buffer_pool_read_ahead` equals the number of pages that the read-ahead rule states
+- An item without a comparison has a row with a reason in a table beside the scripts (`uncompared.json`). A reason tells an item that was compared by reading the source of MySQL (`Read in the source of MySQL: `, followed by the place in the source) from an item that is not compared yet (`Not compared yet: `)
+- For a module that has comparisons, `vp run check` fails when an item that is not marked as a whole is named by no comparison and has no reason, and when a comparison or a reason names an item or a part that the model does not have. Only the buffer pool has comparisons, and the check passes over the other modules
+- The comparisons need a MySQL server, so a developer runs them (`vp run compare:mysql <module>` in `spec/model`), and CI does not. The command starts a MySQL server in a new container, runs every comparison of the module, and removes the container
+- When every comparison matches, the command records a hash of each item that a comparison names (`compared.json`), and markgate records a hash of the scripts. `vp run check:review` fails when one of the hashes differs from the current one, so a change of an item that no comparison names, and a change of only the lines that an item cites, ask for no run
+- Two comparisons read a state that lasts for a moment (the pages that the page cleaner is asked to write, and the I/O state of a block). When one of the two does not match, the command runs it once more, takes the second result, and keeps the first observation in `compared.json`
 - The comparison does not verify
+  - everything that a named item states. An item counts as compared when a comparison names the item or one part of it, and no check finds the sentences that the comparison leaves out
+  - an item that has a reason instead of a comparison
   - what MySQL does not expose (e.g. the order of two steps inside one operation), which is compared by reading the source of MySQL
   - an item or a part that carries the mark, since no server behaves as it states
   - what matches MySQL inside a marked part, since the mark names a field or a row and nothing smaller (e.g. that several rw-locks guard the page table, in the rule that fixes their number at 16)
