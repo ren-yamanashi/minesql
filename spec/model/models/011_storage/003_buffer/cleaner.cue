@@ -22,6 +22,34 @@ rules: {
 		]
 		source: {section: "ページクリーナー", lines: [168]}
 	}
+	"woken-round": {
+		of:        "buffer.pageCleaner"
+		shape:     "invariant"
+		on:        "前の 1 秒ごとの周から 1 秒たつ前に、空きブロックを取るスレッドの要求で始めた周"
+		statement: "ページクリーナーはフラッシュリストから書き出さない"
+		actor:     "ページクリーナー"
+		links: [
+			{to: "rules.cleaner-wake", as: "refines"},
+			{to: "flows.cleaner-round", part: "steps.no-target"},
+			{to: "flows.cleaner-round", part: "steps.is-idle-timed"},
+			{to: "elements.buffer.flushList"},
+		]
+		source: {section: "ページクリーナー", lines: [169]}
+	}
+	"target-before-scan": {
+		of:        "buffer.pageCleaner"
+		shape:     "invariant"
+		on:        "サーバーに処理がある周"
+		statement: "ページクリーナーは目標のページ数を、LRU リストの末尾を見る前に決める"
+		sequence:  ["目標のページ数を決める", "LRU リストの末尾から一定の深さまでブロックを見る"]
+		actor:     "ページクリーナー"
+		links: [
+			{to: "rules.round-order", as: "refines"},
+			{to: "flows.cleaner-round", part: "steps.target"},
+			{to: "rules.flush-target"},
+		]
+		source: {section: "ページクリーナー", lines: [170, 175]}
+	}
 	"round-order": {
 		of:        "buffer.pageCleaner"
 		shape:     "invariant"
@@ -35,7 +63,7 @@ rules: {
 			{to: "elements.buffer.lruList"},
 			{to: "elements.buffer.flushList"},
 		]
-		source: {section: "ページクリーナー", lines: [169, 173]}
+		source: {section: "ページクリーナー", lines: [170, 174]}
 	}
 	"lru-scan-action": {
 		of:     "buffer.pageCleaner"
@@ -56,7 +84,7 @@ rules: {
 			{to: "elements.buffer.freeList", from: "rows.クリーンなブロック"},
 			{to: "rules.free-removes-from-table", from: "rows.クリーンなブロック"},
 		]
-		source: {section: "ページクリーナー", lines: [169, 170]}
+		source: {section: "ページクリーナー", lines: [170, 171]}
 	}
 	"lru-scan-depth": {
 		of:         "buffer.pageCleaner"
@@ -68,7 +96,7 @@ rules: {
 			{to: "flows.cleaner-round", part: "steps.scan-lru", as: "refines"},
 			{to: "elements.buffer.lruList"},
 		]
-		source: {section: "ページクリーナー", lines: [171]}
+		source: {section: "ページクリーナー", lines: [172]}
 	}
 	"lru-scan-stop": {
 		of:         "buffer.pageCleaner"
@@ -90,7 +118,7 @@ rules: {
 			{to: "elements.buffer.freeList"},
 			{to: "elements.buffer.lruList"},
 		]
-		source: {section: "ページクリーナー", lines: [169, 172]}
+		source: {section: "ページクリーナー", lines: [170, 173]}
 	}
 	"target-inputs": {
 		of:        "buffer.pageCleaner"
@@ -105,21 +133,21 @@ rules: {
 			{to: "rules.redo-ratio"},
 			{to: "terms.age"},
 		]
-		source: {section: "ページクリーナー", lines: [174]}
+		source: {section: "ページクリーナー", lines: [176]}
 	}
 	"sync-flush": {
 		of:    "buffer.pageCleaner"
 		shape: "reaction"
 		on:    "redo ログの容量が尽きそうなとき"
 		when:  "チェックポインターが要求する"
-		then:  "上限を無視して書き出す"
+		then:  "どの周でも、上限を無視して書き出す"
 		links: [
 			{to: "rules.flush-target-cap", as: "refines"},
 			{to: "rules.cleaner-config", part: "rows.同期フラッシュで上限を無視するか"},
 			{to: "rules.sync-flush-target"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナー", lines: [181]}
+		source: {section: "ページクリーナー", lines: [183]}
 	}
 	"idle-flush": {
 		of:         "buffer.pageCleaner"
@@ -135,8 +163,8 @@ rules: {
 			{to: "rules.cleaner-config", part: "rows.遊んでいるときの書き出しの割合"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [182]},
-			{section: "目標のページ数の計算", lines: [226]},
+			{section: "ページクリーナー", lines: [184]},
+			{section: "目標のページ数の計算", lines: [228]},
 		]
 	}
 	"wal-before-page": {
@@ -151,7 +179,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.最新の変更の LSN"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナー", lines: [183]}
+		source: {section: "ページクリーナー", lines: [185]}
 	}
 	"all-through-doublewrite": {
 		of:        "buffer.pageCleaner"
@@ -162,14 +190,14 @@ rules: {
 			{to: "elements.buffer.doublewrite"},
 			{to: "flows.write-page", part: "steps.write-copy"},
 		]
-		source: {section: "ページクリーナー", lines: [184]}
+		source: {section: "ページクリーナー", lines: [186]}
 	}
 	"cleaner-threads": {
 		of:         "buffer.pageCleaner"
 		shape:      "invariant"
 		statement:  "ページクリーナーのスレッドは 1 つ"
 		quantities: [{part: "statement", subject: "ページクリーナーのスレッドの数", value: 1}]
-		source:     {section: "ページクリーナー", lines: [186]}
+		source:     {section: "ページクリーナー", lines: [188]}
 	}
 	"cleaner-config": {
 		of:     "buffer.pageCleaner"
@@ -198,8 +226,8 @@ rules: {
 			{part: "rows.遊んでいるときの書き出しの割合", subject: "遊んでいるときの書き出しの割合の既定", value: 100, unit: "%"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [187, 188, 189, 190, 191]},
-			{section: "目標のページ数の計算", lines: [204, 205]},
+			{section: "ページクリーナー", lines: [189, 190, 191, 192, 193]},
+			{section: "目標のページ数の計算", lines: [206, 207]},
 		]
 	}
 	"no-page-count-target": {
@@ -211,7 +239,7 @@ rules: {
 			{to: "rules.flush-target"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナー", lines: [192]}
+		source: {section: "ページクリーナー", lines: [194]}
 	}
 	"flush-latch": {
 		of:        "buffer.block"
@@ -226,7 +254,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
 			{to: "flows.write-page", as: "precedes"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [373, 374]}
+		source: {section: "ページクリーナーの 1 周", lines: [380, 381]}
 	}
 	"flush-latch-wait": {
 		of:     "buffer.block"
@@ -248,7 +276,7 @@ rules: {
 			{to: "flows.single-page-flush", from: "rows.LRU の末尾からの書き出しと単一ページフラッシュ"},
 			{to: "elements.buffer.block", part: "attributes.Pin"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [375, 376, 377]}
+		source: {section: "ページクリーナーの 1 周", lines: [382, 383, 384]}
 	}
 	"checkpoint-advance": {
 		of:    "buffer.flushList"
@@ -261,7 +289,7 @@ rules: {
 			{to: "rules.checkpoint-from-tail"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [382]}
+		source: {section: "ページクリーナーの 1 周", lines: [389]}
 	}
 }
 
@@ -269,19 +297,37 @@ flows: {
 	"cleaner-round": {
 		of:      "buffer.pageCleaner"
 		name:    "ページクリーナーの 1 周"
-		trigger: ["1 秒待つ", "空きブロックを待つスレッドの要求を受ける"]
+		trigger: ["前の 1 秒ごとの周から 1 秒たつ", "空きブロックを待つスレッドの要求を受ける"]
 		steps: {
 			"wait": {
 				kind:       "action"
-				text:       "1 秒待つ、または空きブロックを待つスレッドの要求を受ける"
+				text:       "前の 1 秒ごとの周から 1 秒たつまで待つ、または空きブロックを待つスレッドの要求を受ける"
 				next:       "is-active"
 				quantities: [{subject: "待つ時間", value: 1, unit: "秒"}]
 			}
 			"is-active": {
 				kind:     "decision"
 				question: "サーバーに処理があるか"
-				yes:      "scan-lru"
-				no:       "idle-flush"
+				yes:      "is-timed"
+				no:       "is-idle-timed"
+			}
+			"is-timed": {
+				kind:     "decision"
+				question: "前の 1 秒ごとの周から 1 秒たったか"
+				yes:      "target"
+				no:       "no-target"
+			}
+			"target": {
+				kind:  "action"
+				text:  "ダーティーページ率と redo ログの量から目標のページ数を決める"
+				next:  "scan-lru"
+				links: [{to: "rules.flush-target"}]
+			}
+			"no-target": {
+				kind:  "action"
+				text:  "目標のページ数を 0 にする"
+				next:  "scan-lru"
+				links: [{to: "rules.woken-round"}]
 			}
 			"scan-lru": {
 				kind:  "action"
@@ -292,18 +338,19 @@ flows: {
 			"handle-lru": {
 				kind: "action"
 				text: "ダーティーなブロックを書き出し、クリーンなブロックをフリーリストへ戻す"
-				next: "target"
+				next: "flush-list"
 				links: [
 					{to: "flows.write-page"},
 					{to: "elements.buffer.freeList"},
 					{to: "rules.free-removes-from-table"},
 				]
 			}
-			"target": {
-				kind:  "action"
-				text:  "ダーティーページ率と redo ログの量から目標のページ数を決める"
-				next:  "flush-list"
-				links: [{to: "rules.flush-target"}]
+			"is-idle-timed": {
+				kind:     "decision"
+				question: "前の 1 秒ごとの周から 1 秒たったか"
+				yes:      "idle-flush"
+				no:       "wait"
+				links:    [{to: "rules.woken-round"}]
 			}
 			"flush-list": {
 				kind: "action"
@@ -325,7 +372,7 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [363, 364, 365, 366, 367, 368, 369, 370]}
+		source: {section: "ページクリーナーの 1 周", lines: [365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377]}
 	}
 	"write-page": {
 		of:   "buffer.pageCleaner"
@@ -371,6 +418,6 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [378, 379, 380, 381]}
+		source: {section: "ページクリーナーの 1 周", lines: [385, 386, 387, 388]}
 	}
 }

@@ -6,13 +6,13 @@ const SLOT = 68;
 /** The left end and the width of what the rows hold, after the names of the rows. */
 export const ROW = { x: 124, width: BLOCKS * SLOT };
 export const WIDTH = ROW.x + ROW.width;
-export const HEIGHT = 560;
+export const HEIGHT = 576;
 export const BLOCK = { width: 62, height: 78 };
 export const CELL = { width: ROW.width / PAGES, height: 40 };
 export const CHIP = { width: BLOCK.width, height: 40 };
 
 /** The tops of the rows of the picture. */
-export const ROWS = { table: 22, lru: 128, free: 246, flush: 362, files: 448, data: 516 };
+export const ROWS = { table: 22, lru: 128, free: 246, flush: 362, files: 448, data: 532 };
 
 export type Point = { x: number; y: number };
 

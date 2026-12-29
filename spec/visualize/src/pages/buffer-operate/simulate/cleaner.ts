@@ -92,11 +92,18 @@ function targetOf(trace: Trace): number {
   return pages;
 }
 
-/** A round with work of the server: the tail of the LRU list, then the tail of the flush list. */
+const TIMED = "前の 1 秒ごとの周から 1 秒たって始めた周なので、";
+
+/** A round with work of the server: the pages to write, the tail of the LRU list, then the tail of the flush list. */
 function activeRound(trace: Trace): number {
   trace.show({ path: steps("is-active:yes"), note: "前の周より後に、ページの読み込みか変更があった" });
-  const fromLru = cleanLruTail(trace);
+  trace.show({
+    path: steps("is-timed:yes"),
+    note: `${TIMED}LRU リストの末尾を見る前に、目標のページ数を決める`,
+    rules: [{ rule: "woken-round" }, { rule: "target-before-scan" }],
+  });
   const target = targetOf(trace);
+  const fromLru = cleanLruTail(trace);
   const targets = target === 0 ? [] : trace.pool.flush.slice(-target).reverse();
   trace.show({
     path: steps("flush-list"),
@@ -116,6 +123,11 @@ function idleRound(trace: Trace): number {
     path: steps("is-active:no"),
     note: "前の周より後に、ページの読み込みも変更も無かった。このシミュレーションは、この周をサーバーに処理がない周として扱う。LRU リストの末尾は見ず、目標のページ数も計算しない",
     rules: [{ rule: "idle-flush" }],
+  });
+  trace.show({
+    path: steps("is-idle-timed:yes"),
+    note: `${TIMED}フラッシュリストから書き出す`,
+    rules: [{ rule: "woken-round" }],
   });
   const limit = Math.floor((IO_CAPACITY * IDLE_PERCENT) / 100);
   const targets = trace.pool.flush.slice(-limit).reverse();

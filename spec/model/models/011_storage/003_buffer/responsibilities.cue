@@ -190,8 +190,8 @@ terms: {
 		reasons:    [{kind: "use", text: "redo ログの量"}]
 		links:      [{to: "elements.buffer.block", part: "attributes.最初の変更の LSN"}]
 		source: [
-			{section: "ページクリーナー", lines: [175]},
-			{section: "目標のページ数の計算", lines: [209]},
+			{section: "ページクリーナー", lines: [177]},
+			{section: "目標のページ数の計算", lines: [211]},
 		]
 	}
 }
@@ -206,7 +206,7 @@ rationales: {
 			{to: "terms.midpoint"},
 			{to: "elements.buffer.lruList.newSublist"},
 		]
-		source: {section: "midpoint 挿入と昇格までの猶予", lines: [417]}
+		source: {section: "midpoint 挿入と昇格までの猶予", lines: [424]}
 	}
 	"promote-delay": {
 		of:         "buffer.lruList"
@@ -217,7 +217,7 @@ rationales: {
 			{to: "rules.promote-old"},
 			{to: "elements.buffer.lruList.oldSublist"},
 		]
-		source: {section: "midpoint 挿入と昇格までの猶予", lines: [418]}
+		source: {section: "midpoint 挿入と昇格までの猶予", lines: [425]}
 	}
 	"flush-list-order": {
 		of:         "buffer.flushList"
@@ -232,14 +232,14 @@ rationales: {
 			{to: "rules.checkpoint-advance"},
 			{to: "elements.buffer.pageCleaner"},
 		]
-		source: {section: "フラッシュリストとチェックポイント", lines: [422, 423, 424, 425]}
+		source: {section: "フラッシュリストとチェックポイント", lines: [429, 430, 431, 432]}
 	}
 	"redo-before-page": {
 		of:      "buffer.pageCleaner"
 		claim:   "ページを書く前に redo ログを書く"
 		because: ["ディスク上のページが redo ログより先に進まないようにするため"]
 		links:   [{to: "rules.wal-before-page"}]
-		source:  {section: "フラッシュリストとチェックポイント", lines: [426]}
+		source:  {section: "フラッシュリストとチェックポイント", lines: [433]}
 	}
 	"two-inputs": {
 		of:      "buffer.pageCleaner"
@@ -251,14 +251,14 @@ rationales: {
 			{to: "rules.dirty-ratio"},
 			{to: "rules.redo-ratio"},
 		]
-		source: {section: "書き出し量の調整", lines: [430, 431]}
+		source: {section: "書き出し量の調整", lines: [437, 438]}
 	}
 	"smoothing": {
 		of:      "buffer.pageCleaner"
 		claim:   "平均の速度とならす"
 		because: ["書き出しの量が周ごとに大きく変わり、I/O が一時に集中するのを防ぐため"]
 		links:   [{to: "rules.flush-target"}]
-		source:  {section: "書き出し量の調整", lines: [432]}
+		source:  {section: "書き出し量の調整", lines: [439]}
 	}
 	"copy-first": {
 		of:    "buffer.doublewrite"
@@ -271,7 +271,7 @@ rationales: {
 			{to: "responsibilities.doublewrite"},
 			{to: "rules.recover-from-copy"},
 		]
-		source: {section: "二重書き込み", lines: [436, 437]}
+		source: {section: "二重書き込み", lines: [443, 444]}
 	}
 	"fixed-configuration": {
 		of:    "buffer"
@@ -291,6 +291,6 @@ rationales: {
 			{to: "rules.io-config"},
 			{to: "rules.dump-config"},
 		]
-		source: {section: "MineSQL の設計の要点", lines: [441, 442]}
+		source: {section: "MineSQL の設計の要点", lines: [448, 449]}
 	}
 }
