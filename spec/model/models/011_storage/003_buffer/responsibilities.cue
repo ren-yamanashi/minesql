@@ -57,8 +57,8 @@ responsibilities: {
 	"doublewrite": {
 		of:   "buffer"
 		does: true
-		name: "二重書き込み"
-		text: "ページをデータファイルへ書く前に、ページの写しを二重書き込みバッファのファイルへ書く"
+		name: "ダブルライト"
+		text: "ページをデータファイルへ書く前に、ページの写しをダブルライトバッファのファイルへ書く"
 		links: [
 			{to: "elements.buffer.doublewrite"},
 			{to: "elements.buffer.doublewrite.file"},
@@ -276,7 +276,7 @@ rationales: {
 			{to: "responsibilities.doublewrite"},
 			{to: "rules.recover-from-copy"},
 		]
-		source: {section: "二重書き込み", lines: [474, 475]}
+		source: {section: "ダブルライト", lines: [474, 475]}
 	}
 	"fixed-configuration": {
 		of:    "buffer"

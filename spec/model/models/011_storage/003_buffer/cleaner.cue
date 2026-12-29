@@ -184,7 +184,7 @@ rules: {
 	"all-through-doublewrite": {
 		of:        "buffer.pageCleaner"
 		shape:     "invariant"
-		statement: "ページクリーナーは、全ての書き出しを二重書き込みバッファに通す"
+		statement: "ページクリーナーは、全ての書き出しをダブルライトバッファに通す"
 		actor:     "ページクリーナー"
 		links: [
 			{to: "elements.buffer.doublewrite"},
@@ -284,7 +284,7 @@ rules: {
 			{
 				key:   ["フラッシュリストからの書き出し"]
 				value: ["SX ラッチが取れるまで待つ"]
-				notes: ["すぐに取れなければ、二重書き込みのバッチに積んだページを書き出してから待つ"]
+				notes: ["すぐに取れなければ、ダブルライトのバッチに積んだページを書き出してから待つ"]
 			},
 			{key: ["LRU の末尾からの書き出しと単一ページフラッシュ"], value: ["Pin 中のブロックと SX ラッチが取れないブロックを飛ばす"]},
 		]
@@ -405,7 +405,7 @@ flows: {
 			}
 			"write-copy": {
 				kind:  "action"
-				text:  "写しを二重書き込みファイルへ書く"
+				text:  "写しをダブルライトファイルへ書く"
 				next:  "write-data"
 				links: [{to: "elements.buffer.doublewrite.file"}]
 			}

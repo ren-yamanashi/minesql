@@ -57,7 +57,7 @@ function writeBatch(trace: Trace, batch: Batch): void {
   trace.pool = pages.reduce(stored, trace.pool);
   trace.show({
     path: [...visits(WRITE, "write-data"), ...visits(BATCH, "is-direct:yes", "write-pages")],
-    note: `このシミュレーションは O_DIRECT が使える環境を動かすので、二重書き込みファイルを同期せずに進む。データファイルのページ ${list} が、ブロックと同じ内容になる`,
+    note: `このシミュレーションは O_DIRECT が使える環境を動かすので、ダブルライトファイルを同期せずに進む。データファイルのページ ${list} が、ブロックと同じ内容になる`,
     focus: { blocks: ids, pages: numbers },
   });
   trace.pool = ids.reduce(cleaned, trace.pool);
@@ -91,7 +91,7 @@ export function stackPage(trace: Trace, batch: Batch, id: number, isBrief: boole
   const stack = visits(BATCH, ...(batch.ids.length === 0 ? [] : ["is-full:no"]), "stack");
   const redo = batch.ids.length === 0 ? visits(WRITE, "sync-redo") : [];
   batch.ids = [...batch.ids, id];
-  const stacked = `バッチには、ページ ${batch.ids.map((one) => blockOf(trace.pool, one).page).join("、")} がある。二重書き込みファイルにもデータファイルにも、まだ書かない`;
+  const stacked = `バッチには、ページ ${batch.ids.map((one) => blockOf(trace.pool, one).page).join("、")} がある。ダブルライトファイルにもデータファイルにも、まだ書かない`;
   if (isBrief) {
     trace.pool = synced(latched(trace.pool, id), page.lsn);
     trace.show({

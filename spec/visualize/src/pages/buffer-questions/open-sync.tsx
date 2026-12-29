@@ -53,7 +53,7 @@ export const openSync: Answer = {
       when: "O_DIRECT が使えない",
       then: "通常の形で開き、書き込みのあとに同期する",
       figure: <OpenSync isDirect={false} />,
-      effect: "二重書き込みファイルも、書き込みのあとに同期する",
+      effect: "ダブルライトファイルも、書き込みのあとに同期する",
       details: [{ rule: "open-direct" }],
     },
   ],

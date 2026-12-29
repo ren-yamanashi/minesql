@@ -128,7 +128,7 @@ export const LIST_TITLES: Record<ListName, string> = {
   flush: "フラッシュリスト",
 };
 
-export const DOUBLEWRITE_TITLE = "二重書き込みファイル";
+export const DOUBLEWRITE_TITLE = "ダブルライトファイル";
 
 /** The name of the box that the place ends in. */
 export function titleOf(place: readonly string[]): string {

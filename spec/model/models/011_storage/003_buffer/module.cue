@@ -154,7 +154,7 @@ elements: {
 		source: {section: "構成要素", lines: [50, 51, 64]}
 	}
 	"buffer.doublewrite": {
-		name:    "二重書き込みバッファ"
+		name:    "ダブルライトバッファ"
 		parent:  "buffer"
 		summary: "ページの写しを書く専用のファイルと、メモリ上のまとめ書きのバッチ"
 		attributes: {
@@ -171,7 +171,7 @@ elements: {
 		source: {section: "構成要素", lines: [52, 53, 65]}
 	}
 	"buffer.doublewrite.file": {
-		name:    "二重書き込みファイル"
+		name:    "ダブルライトファイル"
 		parent:  "buffer.doublewrite"
 		summary: "ページの写しを書く専用のファイル"
 		kinds: {
@@ -186,7 +186,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [52]},
-			{section: "二重書き込みバッファ", lines: [257, 269]},
+			{section: "ダブルライトバッファ", lines: [257, 269]},
 		]
 	}
 	"buffer.doublewrite.batch": {
@@ -250,7 +250,7 @@ elements: {
 		summary:  "データファイルのページのチェックサムを照合し、合わなければ写しで直す"
 		refs:     [{kind: "module", target: "011_storage/010_recovery"}]
 		links:    [{to: "rules.recover-from-copy"}]
-		source:   {section: "二重書き込みバッファ", lines: [275]}
+		source:   {section: "ダブルライトバッファ", lines: [275]}
 	}
 }
 
@@ -265,7 +265,7 @@ relations: {
 		to:     "buffer.doublewrite.file"
 		label:  "バッチを書く"
 		links:  [{to: "flows.batch-write", part: "steps.write-copies"}]
-		source: {section: "二重書き込みバッファ", lines: [269]}
+		source: {section: "ダブルライトバッファ", lines: [269]}
 	}
 	"count-block": {from: "buffer.pageCount", kind: "uses", to: "buffer.block", label: "ページの出入りで数える", source: {section: "構成要素", lines: [67]}}
 	"free-block": {
@@ -398,7 +398,7 @@ relations: {
 		to:     "buffer.doublewrite.file"
 		label:  "チェックサムが合わないページを写しで直す"
 		links:  [{to: "rules.recover-from-copy"}]
-		source: {section: "二重書き込みバッファ", lines: [275]}
+		source: {section: "ダブルライトバッファ", lines: [275]}
 	}
 }
 

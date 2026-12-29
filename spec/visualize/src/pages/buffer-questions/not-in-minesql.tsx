@@ -45,10 +45,10 @@ export const notInMinesql: Answer = {
     },
     {
       id: "doublewrite",
-      when: "二重書き込みバッファ",
+      when: "ダブルライトバッファ",
       then: "常に有効で、モードを選べない",
       figure: <Versus differences={doublewrite} />,
-      effect: "ページクリーナーは、すべての書き出しを二重書き込みバッファに通す",
+      effect: "ページクリーナーは、すべての書き出しをダブルライトバッファに通す",
       details: [{ rule: "dblwr-always-on" }],
     },
     {

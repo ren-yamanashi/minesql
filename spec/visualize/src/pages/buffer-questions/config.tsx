@@ -77,7 +77,7 @@ export const config: Answer = {
     },
     {
       id: "doublewrite",
-      when: "二重書き込みバッファ",
+      when: "ダブルライトバッファ",
       then: "ファイルの置き方の値を持つ",
       figure: <ValueTable rule="dblwr-config" />,
       effect: "写しを書く専用のファイルの数、置き場所、大きさが決まる",

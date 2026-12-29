@@ -64,7 +64,7 @@ export function Files({ pool, focus, Name }: RowProps) {
       {copyFiles.map((file, at) => (
         <FileBox
           key={file}
-          name="二重書き込みファイル"
+          name="ダブルライトファイル"
           at={at + 1}
           lines={[USES[file], copyText(pool.copies?.[file])]}
           isFocused={focus.parts?.includes(`doublewrite-${file}`) ?? false}
