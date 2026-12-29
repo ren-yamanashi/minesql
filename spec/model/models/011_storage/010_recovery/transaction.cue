@@ -13,7 +13,7 @@ rules: {
 			{to: "flows.startup", part: "steps.restore"},
 			{to: "elements.undo"},
 		]
-		source: {section: "未完了のトランザクションの復元", lines: [163, 164]}
+		source: {section: "未完了のトランザクションの復元", lines: [164, 165]}
 	}
 	"restored-state": {
 		of:        "recovery.restoredTransaction"
@@ -29,12 +29,24 @@ rules: {
 			{to: "elements.recovery.restoredTransaction", part: "attributes.進行中かコミット済みか"},
 			{to: "elements.undo"},
 			{to: "responsibilities.no-xa-restore", from: "otherwise"},
+			{to: "rules.no-prepared-restore", from: "otherwise"},
 		]
 		source: [
-			{section: "未完了のトランザクションの復元", lines: [165]},
+			{section: "未完了のトランザクションの復元", lines: [166]},
 			{section: "担わないこと", lines: [29]},
 		]
 		differsFromMySQL: ["otherwise"]
+	}
+	"no-prepared-restore": {
+		of:        "recovery.restoredTransaction"
+		shape:     "invariant"
+		statement: "準備済みのトランザクションは作らない"
+		links: [
+			{to: "rules.restored-state", as: "refines"},
+			{to: "responsibilities.no-xa-restore"},
+		]
+		source:           {section: "未完了のトランザクションの復元", lines: [176]}
+		differsFromMySQL: true
 	}
 	"copy-dictionary-flag": {
 		of:        "recovery.restoredTransaction"
@@ -45,7 +57,7 @@ rules: {
 			{to: "elements.recovery.restoredTransaction", part: "attributes.ディクショナリを変更していたかの印"},
 			{to: "elements.undo"},
 		]
-		source: {section: "未完了のトランザクションの復元", lines: [166]}
+		source: {section: "未完了のトランザクションの復元", lines: [168]}
 	}
 	"register-restored": {
 		of:        "recovery.restoredTransaction"
@@ -53,7 +65,7 @@ rules: {
 		statement: "作り直したトランザクションは、ID から引く表に入れる"
 		refs:      [{kind: "module", target: "011_storage/008_transaction"}]
 		links:     [{to: "elements.transaction"}]
-		source:    {section: "未完了のトランザクションの復元", lines: [167]}
+		source:    {section: "未完了のトランザクションの復元", lines: [169]}
 	}
 	"register-active-ids": {
 		of:        "recovery.restoredTransaction"
@@ -66,7 +78,7 @@ rules: {
 			{to: "elements.recovery.restoredTransaction", part: "attributes.進行中かコミット済みか"},
 			{to: "elements.transaction"},
 		]
-		source: {section: "未完了のトランザクションの復元", lines: [168]}
+		source: {section: "未完了のトランザクションの復元", lines: [170]}
 	}
 	"implicit-lock": {
 		of:        "recovery.restoredTransaction"
@@ -75,7 +87,7 @@ rules: {
 		notes:     ["行ロックは作り直さない"]
 		refs:      [{kind: "module", target: "011_storage/007_lock"}]
 		links:     [{to: "rationales.implicit-lock-only"}]
-		source:    {section: "未完了のトランザクションの復元", lines: [169, 170]}
+		source:    {section: "未完了のトランザクションの復元", lines: [171, 172]}
 	}
 	"no-table-lock-restore": {
 		of:               "recovery.restoredTransaction"
@@ -83,7 +95,7 @@ rules: {
 		statement:        "テーブルへの意図排他ロックは取り直さない"
 		refs:             [{kind: "module", target: "011_storage/007_lock"}]
 		links:            [{to: "rules.implicit-lock"}]
-		source:           {section: "未完了のトランザクションの復元", lines: [174]}
+		source:           {section: "未完了のトランザクションの復元", lines: [177]}
 		differsFromMySQL: true
 	}
 	"rollback-dictionary-first": {
@@ -96,19 +108,37 @@ rules: {
 			{to: "flows.startup", part: "steps.rollback-dictionary"},
 			{to: "elements.recovery.restoredTransaction", part: "attributes.ディクショナリを変更していたかの印"},
 		]
-		source: {section: "戻す順序", lines: [254]}
+		source: {section: "戻す順序", lines: [257]}
+	}
+	"cleanup-committed": {
+		of:        "recovery.restoredTransaction"
+		shape:     "invariant"
+		statement: "コミット済みとして復元したトランザクションの後始末も、このときに起動の手順のスレッドが行う"
+		actor:     "起動の手順のスレッド"
+		links: [
+			{to: "rules.rollback-dictionary-first", as: "refines"},
+			{to: "flows.startup", part: "steps.rollback-dictionary"},
+			{to: "elements.recovery.restoredTransaction", part: "attributes.進行中かコミット済みか"},
+			{to: "rules.restored-state", part: "otherwise"},
+		]
+		source: {section: "戻す順序", lines: [258]}
 	}
 	"rollback-rest-background": {
-		of:        "recovery.rollbackThread"
-		shape:     "invariant"
-		statement: "残りのトランザクションは、リカバリ後の処理で始めるバックグラウンドのスレッドが戻す"
-		actor:     "バックグラウンドのスレッド"
+		of:         "recovery.rollbackThread"
+		shape:      "invariant"
+		statement:  "残りのトランザクションは、リカバリ後の処理で始めるバックグラウンドのスレッドが戻す"
+		exceptions: [{when: "リカバリを強制する段階が 2 以上か、読み取り専用の起動", statement: "バックグラウンドのスレッドを始めない"}]
+		actor:      "バックグラウンドのスレッド"
+		quantities: [{part: "exceptions.1", subject: "リカバリを強制する段階", op: ">=", value: 2}]
 		links: [
 			{to: "responsibilities.rollback-order", as: "refines"},
 			{to: "flows.startup", part: "steps.start-background"},
 			{to: "elements.recovery.restoredTransaction"},
+			{to: "elements.recovery.forceLevel", from: "exceptions.1"},
+			{to: "rules.force-level-effects", part: "rows.2", from: "exceptions.1"},
+			{to: "rules.read-only-startup", from: "exceptions.1"},
 		]
-		source: {section: "戻す順序", lines: [255]}
+		source: {section: "戻す順序", lines: [259, 260]}
 	}
 	"metadata-lock-before-continue": {
 		of:        "recovery.rollbackThread"
@@ -120,25 +150,20 @@ rules: {
 			{to: "rules.rollback-rest-background", as: "refines"},
 			{to: "flows.startup", part: "steps.start-background"},
 		]
-		source: {section: "戻す順序", lines: [256, 257]}
+		source: {section: "戻す順序", lines: [261, 262]}
 	}
-	"rollback-by-state": {
-		of:     "recovery.rollbackThread"
-		shape:  "lookup"
-		name:   "バックグラウンドのスレッドが戻すトランザクションの扱い"
-		keys:   ["トランザクション"]
-		values: ["扱い"]
-		rows: [
-			{key: ["コミット済みのもの"], value: ["後始末だけをする"]},
-			{key: ["進行中のもの"], value: ["undo ログで全体を戻す"]},
-		]
+	"rollback-active-whole": {
+		of:        "recovery.rollbackThread"
+		shape:     "invariant"
+		on:        "進行中のもの"
+		statement: "undo ログで全体を戻す"
 		links: [
 			{to: "rules.rollback-rest-background", as: "refines"},
 			{to: "elements.recovery.restoredTransaction", part: "attributes.進行中かコミット済みか"},
 			{to: "rules.restored-state"},
-			{to: "elements.undo", from: "rows.進行中のもの"},
+			{to: "elements.undo"},
 		]
-		source: {section: "戻す順序", lines: [258]}
+		source: {section: "戻す順序", lines: [263]}
 	}
 	"rollback-as-usual": {
 		of:        "recovery.rollbackThread"
@@ -146,17 +171,17 @@ rules: {
 		statement: "戻す処理は通常のロールバックと同じで、最後にコミットと同じ手順で終える"
 		refs:      [{kind: "module", target: "011_storage/008_transaction"}]
 		links: [
-			{to: "rules.rollback-by-state", part: "rows.進行中のもの", as: "refines"},
+			{to: "rules.rollback-active-whole", as: "refines"},
 			{to: "elements.transaction"},
 		]
-		source: {section: "戻す順序", lines: [259]}
+		source: {section: "戻す順序", lines: [264]}
 	}
 	"rollback-stops-at-shutdown": {
 		of:         "recovery.rollbackThread"
 		shape:      "reaction"
 		on:         "終了の処理が始まった"
 		when:       "正常終了の設定が 0 でない"
-		then:       "バックグラウンドのスレッドは止まる"
+		then:       "バックグラウンドのスレッドは、戻している途中のトランザクションを戻し終えた時点で止まる"
 		notes:      ["戻しきれなかった分は、次の起動で戻す"]
 		actor:      "バックグラウンドのスレッド"
 		quantities: [{part: "when", subject: "正常終了の設定", op: "!=", value: 0}]
@@ -165,6 +190,6 @@ rules: {
 			{to: "rules.shutdown-by-setting"},
 			{to: "rules.next-startup-by-setting", from: "notes.1"},
 		]
-		source: {section: "戻す順序", lines: [260, 261]}
+		source: {section: "戻す順序", lines: [265, 266]}
 	}
 }

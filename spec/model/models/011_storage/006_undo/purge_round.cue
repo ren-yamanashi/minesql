@@ -96,7 +96,7 @@ flows: {
 			{to: "flows.purge-round", part: "steps.remove", as: "refines"},
 			{to: "elements.undo.log.record", part: "kinds.削除マーク"},
 		]
-		source: {section: "パージ", lines: [419, 420, 421]}
+		source: {section: "パージ", lines: [421, 422, 423]}
 	}
 }
 
@@ -200,14 +200,20 @@ rules: {
 	"records-to-purge": {
 		of:        "undo.purge.coordinator"
 		shape:     "invariant"
-		statement: "undo ログの中では、パージの処理が要る undo ログレコードだけをワーカーに配る"
-		recipient: "ワーカー"
+		on:        "同じページの次の undo ログレコードへ進む"
+		statement: "パージの処理が要らない undo ログレコードを飛ばす"
+		actor:     "コーディネーター"
+		exceptions: [{
+			when:      "undo ログの最初の undo ログレコードと、次のページの最初の undo ログレコード"
+			statement: "処理が要るかを確かめずに配る"
+		}]
 		links: [
 			{to: "flows.purge-round", part: "steps.distribute", as: "refines"},
 			{to: "rules.needs-purge"},
-			{to: "elements.undo.purge.worker"},
+			{to: "elements.undo.log.page"},
+			{to: "rules.worker-does-nothing", from: "exceptions.1"},
 		]
-		source: {section: "パージ", lines: [417]}
+		source: {section: "パージ", lines: [417, 419]}
 	}
 	"needs-purge": {
 		of:        "undo.log.record"
@@ -236,6 +242,19 @@ rules: {
 		]
 		source: {section: "パージ", lines: [418]}
 	}
+	"worker-does-nothing": {
+		of:    "undo.purge.worker"
+		shape: "reaction"
+		on:    "配られた undo ログレコードにパージの処理が要らない"
+		then:  "何もしない"
+		actor: "ワーカー"
+		links: [
+			{to: "flows.purge-round", part: "steps.remove", as: "refines"},
+			{to: "rules.needs-purge"},
+			{to: "rules.records-to-purge", part: "exceptions.1"},
+		]
+		source: {section: "パージ", lines: [420]}
+	}
 	"purge-update": {
 		of:    "undo.purge.worker"
 		shape: "reaction"
@@ -251,7 +270,7 @@ rules: {
 			{to: "rules.secondary-removable", from: "then.1"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "パージ", lines: [422, 423, 424]}
+		source: {section: "パージ", lines: [424, 425, 426]}
 	}
 	"clustered-removable": {
 		of:    "undo.purge.worker"
@@ -269,7 +288,7 @@ rules: {
 			{to: "terms.rollback-pointer"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "パージ", lines: [425, 426]}
+		source: {section: "パージ", lines: [427, 428]}
 	}
 	"secondary-removable": {
 		of:        "undo.purge.worker"
@@ -296,6 +315,6 @@ rules: {
 			{to: "elements.undo.purge.coordinator", part: "attributes.パージ用の Read View", from: "conditions.2"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "パージ", lines: [427, 428, 429, 430, 431]}
+		source: {section: "パージ", lines: [429, 430, 431, 432, 433]}
 	}
 }

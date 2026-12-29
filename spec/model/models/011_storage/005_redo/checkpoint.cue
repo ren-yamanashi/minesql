@@ -5,18 +5,26 @@ rules: {
 		of:        "redo.checkpointLsn"
 		shape:     "invariant"
 		statement: "チェックポイントのスレッドは、フラッシュリストの末尾のブロックの最初の変更の LSN から前後を許す幅を引いた値を候補にする"
+		sequence:  ["フラッシュリストへの追加が済んだ変更の LSN を読む", "フラッシュリストの末尾を読む"]
 		actor:     "チェックポイントのスレッド"
 		exceptions: [{
 			when:      "フラッシュリストが空"
 			statement: "フラッシュリストへの追加が済んだ変更の LSN を候補にする"
+		}, {
+			when:      "候補が 512 の倍数"
+			statement: "1 つ前のログブロックのデータ部の先頭 (候補 − 512 + 12) にする"
 		}]
+		bounds: {min: "前回のチェックポイントの LSN"}
 		notes: [
+			"候補は、フラッシュリストへの追加が済んだ変更の LSN を超えない",
 			"候補は、同期が済んだ LSN を超えない",
 			"候補は、動的メタデータをディクショナリの控えに書き終えた位置も超えない",
 		]
 		quantities: [
-			{part: "notes.1", subject: "候補", op: "<=", value: "同期が済んだ LSN"},
-			{part: "notes.2", subject: "候補", op: "<=", value: "動的メタデータをディクショナリの控えに書き終えた位置"},
+			{part: "notes.1", subject: "候補", op: "<=", value: "フラッシュリストへの追加が済んだ変更の LSN"},
+			{part: "notes.2", subject: "候補", op: "<=", value: "同期が済んだ LSN"},
+			{part: "notes.3", subject: "候補", op: "<=", value: "動的メタデータをディクショナリの控えに書き終えた位置"},
+			{part: "exceptions.2", subject: "候補", value: "候補 − 512 + 12"},
 		]
 		links: [
 			{to: "elements.redo.threads.checkpointer"},
@@ -24,16 +32,32 @@ rules: {
 			{to: "terms.order-window"},
 			{to: "rules.flush-order-window", part: "notes.1"},
 			{to: "flows.checkpointer-round", part: "steps.compute-candidate", as: "refines"},
-			{to: "elements.redo.logBuffer", part: "attributes.同期が済んだ LSN", from: "notes.1"},
-			{to: "rules.dynamic-metadata-records", from: "notes.2"},
+			{to: "elements.redo.logBuffer", part: "attributes.同期が済んだ LSN", from: "notes.2"},
+			{to: "rules.dynamic-metadata-records", from: "notes.3"},
+			{to: "rules.persist-metadata-on-checkpoint", from: "notes.3"},
+			{to: "elements.redo.logFile.logBlock", part: "attributes.データ部", from: "exceptions.2"},
 		]
-		source: {section: "チェックポイントの LSN", lines: [367, 368, 369, 370]}
+		source: {section: "チェックポイントの LSN", lines: [377, 378, 379, 380, 381, 382, 383, 384]}
+	}
+	"persist-metadata-on-checkpoint": {
+		of:    "redo.threads.checkpointer"
+		shape: "reaction"
+		on:    "チェックポイントを書くと決めた"
+		then:  "動的メタデータをディクショナリの控えに書く"
+		actor: "チェックポイントのスレッド"
+		links: [
+			{to: "rules.checkpoint-write-condition", as: "follows"},
+			{to: "rules.checkpoint-candidate", part: "notes.3"},
+			{to: "rules.free-check-margin", part: "terms.1"},
+			{to: "rules.dynamic-metadata-records"},
+		]
+		source: {section: "チェックポイントの LSN", lines: [385]}
 	}
 	"write-checkpoint": {
 		of:        "redo.checkpointLsn"
 		shape:     "invariant"
-		statement: "チェックポイントのスレッドは、チェックポイントの LSN を受け持つファイルのファイルヘッダーに書き、同期する"
-		sequence:  ["チェックポイントの LSN を受け持つファイルのファイルヘッダーに書く", "同期する"]
+		statement: "チェックポイントのスレッドは、データファイルを同期してから、チェックポイントの LSN を受け持つファイルのファイルヘッダーに書き、同期する"
+		sequence:  ["データファイルを同期する", "チェックポイントの LSN を受け持つファイルのファイルヘッダーに書く", "同期する"]
 		actor:     "チェックポイントのスレッド"
 		links: [
 			{to: "responsibilities.checkpoint", as: "refines"},
@@ -42,7 +66,7 @@ rules: {
 			{to: "flows.checkpointer-round", part: "steps.write", as: "refines"},
 			{to: "rules.file-lsn-range"},
 		]
-		source: {section: "チェックポイントの LSN", lines: [371]}
+		source: {section: "チェックポイントの LSN", lines: [386]}
 	}
 	"alternate-checkpoint-blocks": {
 		of:        "redo.logFile.fileHeader"
@@ -53,7 +77,7 @@ rules: {
 			{to: "layouts.file-header", part: "fields.チェックポイントの欄"},
 			{to: "layouts.checkpoint-block"},
 		]
-		source: {section: "チェックポイントの LSN", lines: [372]}
+		source: {section: "チェックポイントの LSN", lines: [387]}
 	}
 	"align-checkpoint-blocks": {
 		of:    "redo.logFile.fileHeader"
@@ -66,29 +90,59 @@ rules: {
 			{to: "rules.alternate-checkpoint-blocks", from: "notes.1"},
 			{to: "elements.recovery"},
 		]
-		source: {section: "チェックポイントの LSN", lines: [373, 374]}
+		source: {section: "チェックポイントの LSN", lines: [388, 389]}
 	}
 	"checkpointer-interval": {
-		of:        "redo.threads.checkpointer"
-		shape:     "invariant"
-		statement: "チェックポイントのスレッドは 1 秒ごとに 1 周し、サーバーが忙しいときは間隔を 7 倍に伸ばす"
-		actor:     "チェックポイントのスレッド"
-		quantities: [
-			{part: "statement", subject: "1 周の間隔", value: 1, unit: "秒"},
-			{part: "statement", subject: "1 周の間隔", op: "*", value: 7, given: "サーバーが忙しいとき"},
+		of:         "redo.threads.checkpointer"
+		shape:      "invariant"
+		statement:  "チェックポイントのスレッドは、1 秒 (既定) 待つか起こされるたびに 1 周する"
+		actor:      "チェックポイントのスレッド"
+		quantities: [{part: "statement", subject: "待つ時間の既定", value: 1, unit: "秒"}]
+		links: [
+			{to: "flows.checkpointer-round"},
+			{to: "rules.checkpointer-round-check"},
 		]
-		links:  [{to: "flows.checkpointer-round"}]
-		source: {section: "チェックポイントの LSN", lines: [375]}
+		source: {section: "チェックポイントの LSN", lines: [390]}
+	}
+	"checkpointer-round-check": {
+		of:        "redo.threads.checkpointer"
+		shape:     "decision-table"
+		on:        "チェックポイントのスレッドが、その周で同期の書き出しとチェックポイントを確かめるかを決める"
+		hitPolicy: "first"
+		conditions: [
+			"起こされた周",
+			"前回より大きい LSN でのチェックポイントを要求されている周",
+			"待ちが時間切れで終わり、その間にサーバーの活動があった周",
+			"前回のチェックポイントから 7 秒 (待つ時間の 7 倍) たった",
+		]
+		// 仕様書は、時間切れで終わった周のうち、サーバーの活動があって 7 秒たっていない周だけを述べる
+		rows: [
+			{when: ["yes", "any", "any", "any"], then: "確かめる"},
+			{when: ["any", "yes", "any", "any"], then: "確かめる"},
+			{when: ["any", "any", "yes", "no"], then: "同期の書き出しもチェックポイントも確かめない"},
+		]
+		actor:      "チェックポイントのスレッド"
+		quantities: [{part: "conditions.4", subject: "前回のチェックポイントからの時間", op: ">=", value: 7, unit: "秒", given: "待つ時間の 7 倍"}]
+		links: [
+			{to: "rules.checkpointer-interval", as: "refines"},
+			{to: "flows.checkpointer-round"},
+			{to: "rules.request-sync-flush"},
+			{to: "rules.checkpoint-write-condition"},
+			{to: "rules.checkpoint-write-condition", part: "conditions.5", from: "conditions.2"},
+		]
+		source: {section: "チェックポイントの LSN", lines: [391, 392]}
 	}
 	"request-sync-flush": {
 		of:    "redo.threads.checkpointer"
 		shape: "reaction"
 		// 行は、条件のほかに場面を述べないので、条件を on に持つ
-		on:        "次の差が同期の書き出しの境を超えた"
-		then:      "同期の書き出しを要求する"
-		actor:     "チェックポイントのスレッド"
-		recipient: "バッファプール"
-		refs:      [{kind: "module", target: "011_storage/003_buffer"}]
+		on:         "次の順に決めた要求する LSN が、チェックポイントの LSN の候補より大きい"
+		then:       "同期の書き出しを要求する"
+		notes:      ["要求するときは、要求する LSN にフラッシュリストへの追加の前後を許す幅を足す"]
+		actor:      "チェックポイントのスレッド"
+		recipient:  "バッファプール"
+		quantities: [{part: "notes.1", subject: "要求する LSN", op: "+", value: "フラッシュリストへの追加の前後を許す幅"}]
+		refs:       [{kind: "module", target: "011_storage/003_buffer"}]
 		links: [
 			{to: "responsibilities.free-space", as: "refines"},
 			{to: "flows.checkpointer-round", part: "steps.low-space", as: "refines"},
@@ -97,8 +151,12 @@ rules: {
 			{to: "rules.sync-flush-gap"},
 			{to: "rules.sync-flush-bound"},
 			{to: "rules.sync-flush-request-lsn"},
+			{to: "rules.sync-flush-lsn-requested-checkpoint"},
+			{to: "rules.sync-flush-lsn-limit"},
+			{to: "rules.checkpoint-candidate"},
+			{to: "terms.order-window", from: "notes.1"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [509]}
+		source: {section: "空きの確認とチェックポイント", lines: [529, 534]}
 	}
 	"sync-flush-gap": {
 		of:         "redo.threads.checkpointer"
@@ -110,23 +168,51 @@ rules: {
 			{to: "rules.free-check-margin"},
 			{to: "rules.checkpoint-candidate"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [510]}
+		source: {section: "空きの確認とチェックポイント", lines: [530]}
 	}
 	"sync-flush-request-lsn": {
-		of:         "redo.threads.checkpointer"
-		shape:      "formula"
-		name:       "要求する LSN"
-		expression: "今の LSN + 空きの確認の余白 − 同期の書き出しの境"
-		notes:      ["要求する LSN には、フラッシュリストへの追加の前後を許す幅を足す"]
-		quantities: [{part: "notes.1", subject: "要求する LSN", op: "+", value: "フラッシュリストへの追加の前後を許す幅"}]
-		refs:       [{kind: "module", target: "011_storage/003_buffer"}]
+		of:    "redo.threads.checkpointer"
+		shape: "ordered-trial"
+		on:    "要求する LSN を決める"
+		cases: [{
+			when: "差が同期の書き出しの境を超えている"
+			then: "要求する LSN = 今の LSN + 空きの確認の余白 − 同期の書き出しの境"
+		}]
+		otherwise: "候補のまま"
+		refs:      [{kind: "module", target: "011_storage/003_buffer"}]
 		links: [
 			{to: "rules.request-sync-flush", as: "refines"},
-			{to: "rules.free-check-margin"},
-			{to: "rules.sync-flush-bound"},
-			{to: "terms.order-window", from: "notes.1"},
+			{to: "rules.sync-flush-gap", as: "follows"},
+			{to: "rules.free-check-margin", from: "cases.1"},
+			{to: "rules.sync-flush-bound", from: "cases.1"},
+			{to: "rules.checkpoint-candidate", from: "otherwise"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [511, 512]}
+		source: {section: "空きの確認とチェックポイント", lines: [531]}
+	}
+	"sync-flush-lsn-requested-checkpoint": {
+		of:    "redo.threads.checkpointer"
+		shape: "reaction"
+		on:    "要求する LSN を決める"
+		when:  "チェックポイントを要求されている LSN の方が大きい"
+		then:  "その LSN にする"
+		links: [
+			{to: "rules.request-sync-flush", as: "refines"},
+			{to: "rules.sync-flush-request-lsn", as: "follows"},
+			{to: "rules.checkpoint-write-condition", part: "conditions.5"},
+		]
+		source: {section: "空きの確認とチェックポイント", lines: [532]}
+	}
+	"sync-flush-lsn-limit": {
+		of:    "redo.threads.checkpointer"
+		shape: "reaction"
+		on:    "要求する LSN を決める"
+		when:  "今の LSN を超えた"
+		then:  "今の LSN にする"
+		links: [
+			{to: "rules.request-sync-flush", as: "refines"},
+			{to: "rules.sync-flush-lsn-requested-checkpoint", as: "follows"},
+		]
+		source: {section: "空きの確認とチェックポイント", lines: [533]}
 	}
 	"checkpoint-write-condition": {
 		of:        "redo.threads.checkpointer"
@@ -155,7 +241,7 @@ rules: {
 			{to: "rules.checkpoint-distance", from: "conditions.4"},
 			{to: "rules.aggressive-checkpoint-bound", from: "conditions.4"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [513, 514, 515, 516, 517]}
+		source: {section: "空きの確認とチェックポイント", lines: [535, 536, 537, 538, 539]}
 	}
 	"checkpoint-distance": {
 		of:         "redo.checkpointLsn"
@@ -166,34 +252,58 @@ rules: {
 			{to: "rules.free-check-margin"},
 			{to: "rules.checkpoint-write-condition", part: "conditions.4"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [518]}
+		source: {section: "空きの確認とチェックポイント", lines: [540]}
 	}
-	"spare-after-checkpoint": {
+	"wake-file-manager": {
+		of:        "redo.threads.checkpointer"
+		shape:     "reaction"
+		on:        "チェックポイントが次のファイルへ進む"
+		then:      "チェックポイントのスレッドがファイルの管理のスレッドを起こす"
+		actor:     "チェックポイントのスレッド"
+		recipient: "ファイルの管理のスレッド"
+		links: [
+			{to: "elements.redo.threads.fileManager"},
+			{to: "elements.redo.checkpointLsn"},
+			{to: "rules.consume-previous-file"},
+		]
+		source: {section: "空きの確認とチェックポイント", lines: [563]}
+	}
+	"consume-previous-file": {
 		of:    "redo.threads.fileManager"
 		shape: "reaction"
 		on:    "チェックポイントが次のファイルへ進む"
-		then:  "ファイルの管理のスレッドが前のファイルを予備のファイルにする"
+		when:  "redo ログファイルの条件に当たる"
+		then:  "前のファイルを使い終えたファイルにする"
 		actor: "ファイルの管理のスレッド"
 		links: [
-			{to: "rules.recycle-oldest-file", as: "refines"},
-			{to: "rules.rename-to-spare"},
-			{to: "elements.redo.checkpointLsn"},
+			{to: "rules.wake-file-manager", as: "follows"},
+			{to: "rules.recycle-oldest-file", from: "when"},
+			{to: "rules.consumed-file-to-spare"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [541]}
+		source: {section: "空きの確認とチェックポイント", lines: [564]}
 	}
 	"recovery-reads-newer": {
-		of:         "redo.checkpointLsn"
-		shape:      "invariant"
-		statement:  "クラッシュリカバリは、2 つのチェックポイントの欄のうち新しい方を選ぶ"
+		of:        "redo.checkpointLsn"
+		shape:     "invariant"
+		statement: "クラッシュリカバリは、すべての redo ログファイルのチェックポイントの欄のうち、チェックポイントの LSN が最も大きい欄を選ぶ"
+		exceptions: [{
+			when:      "チェックサムが合わない欄"
+			statement: "使わない"
+		}, {
+			when:      "チェックポイントの LSN が 0 か、そのファイルが受け持つ範囲にない欄"
+			statement: "使わない"
+		}]
 		notes:      ["その欄のチェックポイントの LSN から redo ログを読む"]
 		actor:      "クラッシュリカバリ"
-		quantities: [{part: "statement", subject: "チェックポイントの欄の数", value: 2, unit: "つ"}]
+		quantities: [{part: "exceptions.2", subject: "チェックポイントの LSN", value: 0}]
 		links: [
 			{to: "elements.recovery"},
 			{to: "layouts.checkpoint-block"},
 			{to: "elements.redo.logFile", from: "notes.1"},
+			{to: "layouts.checkpoint-block", part: "fields.チェックサム", from: "exceptions.1"},
+			{to: "rules.file-lsn-range", from: "exceptions.2"},
 		]
-		source: {section: "クラッシュリカバリとの接点", lines: [545, 546]}
+		source: {section: "クラッシュリカバリとの接点", lines: [568, 569, 570]}
 	}
 	"apply-by-page-lsn": {
 		of:         "redo.record"
@@ -206,7 +316,7 @@ rules: {
 			{to: "elements.recovery"},
 			{to: "rules.newest-modification-lsn", part: "notes.1"},
 		]
-		source: {section: "クラッシュリカバリとの接点", lines: [547]}
+		source: {section: "クラッシュリカバリとの接点", lines: [571]}
 	}
 }
 
@@ -255,7 +365,7 @@ flows: {
 			}
 			"write": {
 				kind: "action"
-				text: "候補を受け持つファイルのファイルヘッダーに書き、同期する"
+				text: "データファイルを同期してから、候補を受け持つファイルのファイルヘッダーに書き、同期する"
 				next: "wait"
 				links: [
 					{to: "rules.write-checkpoint"},
@@ -272,6 +382,6 @@ flows: {
 			{to: "responsibilities.checkpoint", as: "refines"},
 			{to: "responsibilities.free-space"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [470, 471, 472, 473, 474, 475, 476, 477]}
+		source: {section: "空きの確認とチェックポイント", lines: [489, 490, 491, 492, 493, 494, 495, 496]}
 	}
 }

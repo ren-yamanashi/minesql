@@ -24,7 +24,7 @@ layouts: {
 			{to: "elements.redo.logFile.fileHeader", part: "attributes.形式の識別子"},
 			{to: "elements.redo.logFile.fileHeader", part: "attributes.チェックポイントの欄"},
 		]
-		source: {section: "redo ログファイル", lines: [296, 297, 298, 299]}
+		source: {section: "redo ログファイル", lines: [302, 303, 304, 305]}
 	}
 	"file-header-block-0": {
 		of:   "redo.logFile.fileHeader"
@@ -57,7 +57,7 @@ layouts: {
 			{to: "rules.file-lsn-range", from: "fields.最初の LSN"},
 			{to: "rules.no-disabled-flags", from: "fields.フラグ"},
 		]
-		source: {section: "redo ログファイル", lines: [317, 321, 322, 323, 324, 325, 326, 328, 332, 333, 334, 335]}
+		source: {section: "redo ログファイル", lines: [325, 329, 330, 331, 332, 333, 334, 336, 340, 341, 342, 343]}
 	}
 	"checkpoint-block": {
 		of:   "redo.logFile.fileHeader"
@@ -74,7 +74,7 @@ layouts: {
 			{to: "rules.write-checkpoint"},
 			{to: "rules.alternate-checkpoint-blocks"},
 		]
-		source: {section: "redo ログファイル", lines: [337, 338, 339]}
+		source: {section: "redo ログファイル", lines: [345, 346, 347]}
 	}
 	"log-block": {
 		of:   "redo.logFile.logBlock"
@@ -88,7 +88,7 @@ layouts: {
 			{name: "データ部", at: 12, size: 496, unit: "byte", meaning: "redo ログレコードのバイト"},
 			{name: "チェックサム", at: 508, size: 4, unit: "byte", meaning: "ログブロックの先頭から 508 バイトの CRC-32C"},
 		]
-		notes: ["ブロック番号の最上位ビット (0x80000000) と、データの長さの最上位ビット (0x8000) は立てない"]
+		notes: ["ブロック番号の最上位ビット (0x80000000) は立てない"]
 		// 割り算の小数を切り捨てることは、割り算を持つ 2 つの欄の rounding で持つ
 		quantities: [
 			{part: "fields.ブロック番号", subject: "ログブロックの先頭の LSN / 512", value: "ログブロックの先頭の LSN / 512", rounding: "floor"},
@@ -110,7 +110,8 @@ layouts: {
 			{to: "elements.redo.logFile.logBlock", part: "attributes.チェックサム", from: "fields.チェックサム"},
 			{to: "elements.redo.record", from: "fields.データ部"},
 			{to: "rules.checksum-disabled", from: "fields.チェックサム"},
+			{to: "rules.no-length-top-bit", from: "fields.データの長さ"},
 		]
-		source: {section: "redo ログファイル", lines: [340, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353]}
+		source: {section: "redo ログファイル", lines: [348, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361]}
 	}
 }

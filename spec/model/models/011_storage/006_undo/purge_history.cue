@@ -10,7 +10,7 @@ rules: {
 			{to: "terms.purge-position"},
 			{to: "elements.undo.historyList"},
 		]
-		source: {section: "パージ", lines: [432]}
+		source: {section: "パージ", lines: [434]}
 	}
 	"position-limit": {
 		of:         "undo.purge"
@@ -23,7 +23,7 @@ rules: {
 			{to: "elements.undo.readView", part: "attributes.パージのためのトランザクション番号の下限"},
 			{to: "elements.undo.purge.coordinator", part: "attributes.パージ用の Read View"},
 		]
-		source: {section: "パージ", lines: [434]}
+		source: {section: "パージ", lines: [436]}
 	}
 	"truncate-history": {
 		of:     "undo.historyList"
@@ -51,7 +51,7 @@ rules: {
 			{to: "rules.pages-to-free", from: "rows.位置と等しい"},
 			{to: "rules.free-page", from: "rows.位置と等しい"},
 		]
-		source: {section: "パージ", lines: [435, 436, 441, 445]}
+		source: {section: "パージ", lines: [437, 438, 443, 447]}
 	}
 	"free-segment": {
 		of:        "undo.historyList"
@@ -73,7 +73,7 @@ rules: {
 			{to: "layouts.segment-header", part: "fields.最後の undo ログヘッダー", from: "conditions.2"},
 			{to: "rules.reuse-update-log", from: "conditions.2"},
 		]
-		source: {section: "パージ", lines: [437, 438, 439, 440]}
+		source: {section: "パージ", lines: [439, 440, 441, 442]}
 	}
 	"pages-to-free": {
 		of:         "undo.log.page"
@@ -85,7 +85,7 @@ rules: {
 			{to: "terms.purge-position"},
 			{to: "rules.record-number"},
 		]
-		source: {section: "パージ", lines: [442]}
+		source: {section: "パージ", lines: [444]}
 	}
 	"free-page": {
 		of:     "undo.log.page"
@@ -103,7 +103,7 @@ rules: {
 			{to: "rules.first-record-advance", from: "rows.先頭ページ"},
 			{to: "rules.log-end", from: "rows.先頭ページ"},
 		]
-		source: {section: "パージ", lines: [443]}
+		source: {section: "パージ", lines: [445]}
 	}
 	"log-end": {
 		of:    "undo.log"
@@ -119,6 +119,6 @@ rules: {
 			{to: "layouts.log-header", part: "fields.次の undo ログヘッダー"},
 			{to: "layouts.undo-page-header", part: "fields.空きの位置"},
 		]
-		source: {section: "パージ", lines: [444]}
+		source: {section: "パージ", lines: [446]}
 	}
 }

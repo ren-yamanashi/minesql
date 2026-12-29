@@ -109,6 +109,7 @@ flows: {
 				next:  "instruct-post-recovery"
 				links: [
 					{to: "rules.rollback-dictionary-first"},
+					{to: "rules.cleanup-committed"},
 					{to: "rules.checkpoint-after-dictionary-recovery"},
 					{to: "elements.recovery.restoredTransaction", part: "attributes.ディクショナリを変更していたかの印"},
 				]
@@ -145,7 +146,7 @@ flows: {
 				]
 			}
 		}
-		source: {section: "起動", lines: [229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243]}
+		source: {section: "起動", lines: [232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246]}
 	}
 }
 
@@ -162,7 +163,7 @@ rules: {
 			{to: "flows.startup", part: "steps.open-system"},
 			{to: "elements.page"},
 		]
-		source: {section: "起動", lines: [246]}
+		source: {section: "起動", lines: [249]}
 	}
 	"undo-truncate-on-open": {
 		of:     "recovery"
@@ -171,7 +172,7 @@ rules: {
 		then:   "切り捨ての途中のものはやり直す"
 		refs:   [{kind: "module", target: "011_storage/006_undo"}]
 		links:  [{to: "elements.undo"}]
-		source: {section: "起動", lines: [247]}
+		source: {section: "起動", lines: [250]}
 	}
 	"init-purge": {
 		of:    "recovery"
@@ -185,7 +186,7 @@ rules: {
 			{to: "rules.purge-start", from: "notes.1"},
 			{to: "elements.purge"},
 		]
-		source: {section: "起動", lines: [248, 249]}
+		source: {section: "起動", lines: [251, 252]}
 	}
 	"checkpoint-after-dictionary-recovery": {
 		of:        "recovery"
@@ -197,7 +198,7 @@ rules: {
 			{to: "flows.startup", part: "steps.rollback-dictionary", as: "follows"},
 			{to: "elements.redo"},
 		]
-		source: {section: "起動", lines: [250]}
+		source: {section: "起動", lines: [253]}
 	}
 	"replay-ddl-first": {
 		of:        "recovery"
@@ -212,21 +213,27 @@ rules: {
 			{to: "flows.startup", part: "steps.start-background", as: "precedes"},
 			{to: "elements.ddl"},
 		]
-		source: {section: "DDL ログの再生とパージの再開", lines: [265, 266]}
+		source: {section: "DDL ログの再生とパージの再開", lines: [270, 271]}
 	}
 	"purge-start": {
-		of:        "recovery"
-		shape:     "invariant"
-		statement: "パージのスレッドは、DDL ログの再生とバックグラウンドでのロールバックの開始の後に始める"
-		sequence:  ["DDL ログの再生とバックグラウンドでのロールバックの開始", "パージのスレッドを始める"]
-		refs:      [{kind: "module", target: "011_storage/006_undo"}]
+		of:         "recovery"
+		shape:      "invariant"
+		statement:  "パージのスレッドは、DDL ログの再生とバックグラウンドでのロールバックの開始の後に始める"
+		sequence:   ["DDL ログの再生とバックグラウンドでのロールバックの開始", "パージのスレッドを始める"]
+		exceptions: [{when: "リカバリを強制する段階が 2 以上か、読み取り専用の起動", statement: "パージのスレッドを始めない"}]
+		quantities: [{part: "exceptions.1", subject: "リカバリを強制する段階", op: ">=", value: 2}]
+		refs:       [{kind: "module", target: "011_storage/006_undo"}]
 		links: [
 			{to: "responsibilities.resume-order", as: "refines"},
 			{to: "flows.startup", part: "steps.start-background"},
 			{to: "elements.purge"},
 			{to: "elements.recovery.rollbackThread"},
+			{to: "elements.recovery.forceLevel", from: "exceptions.1"},
+			{to: "rules.force-level-effects", part: "rows.2", from: "exceptions.1"},
+			{to: "rules.read-only-startup", from: "exceptions.1"},
+			{to: "rules.read-only-no-purge", from: "exceptions.1"},
 		]
-		source: {section: "DDL ログの再生とパージの再開", lines: [267]}
+		source: {section: "DDL ログの再生とパージの再開", lines: [272, 275]}
 	}
 	"purge-continues": {
 		of:        "recovery"
@@ -239,19 +246,24 @@ rules: {
 			{to: "rules.next-startup-by-setting"},
 			{to: "elements.purge"},
 		]
-		source: {section: "DDL ログの再生とパージの再開", lines: [268]}
+		source: {section: "DDL ログの再生とパージの再開", lines: [273]}
 	}
 	"buffer-restore-after-ddl": {
-		of:        "recovery"
-		shape:     "invariant"
-		statement: "バッファプールの読み戻しも、DDL ログの再生の後に始める"
-		sequence:  ["DDL ログの再生", "バッファプールの読み戻しを始める"]
-		refs:      [{kind: "module", target: "011_storage/003_buffer"}]
+		of:         "recovery"
+		shape:      "invariant"
+		statement:  "バッファプールの読み戻しも、DDL ログの再生の後に始める"
+		sequence:   ["DDL ログの再生", "バッファプールの読み戻しを始める"]
+		exceptions: [{when: "リカバリを強制する段階が 2 以上か、読み取り専用の起動", statement: "バッファプールの読み戻しを始めない"}]
+		quantities: [{part: "exceptions.1", subject: "リカバリを強制する段階", op: ">=", value: 2}]
+		refs:       [{kind: "module", target: "011_storage/003_buffer"}]
 		links: [
 			{to: "rules.replay-ddl-first"},
 			{to: "flows.startup", part: "steps.replay-ddl", as: "follows"},
 			{to: "elements.buffer"},
+			{to: "elements.recovery.forceLevel", from: "exceptions.1"},
+			{to: "rules.force-level-effects", part: "rows.2", from: "exceptions.1"},
+			{to: "rules.read-only-startup", from: "exceptions.1"},
 		]
-		source: {section: "DDL ログの再生とパージの再開", lines: [269]}
+		source: {section: "DDL ログの再生とパージの再開", lines: [274, 275]}
 	}
 }

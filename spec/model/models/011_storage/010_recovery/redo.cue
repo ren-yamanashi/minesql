@@ -14,11 +14,10 @@ rules: {
 		source: {section: "redo ログの適用", lines: [91]}
 	}
 	"checkpoint-lsn-choice": {
-		of:         "recovery.redoHash"
-		shape:      "invariant"
-		statement:  "チェックポイントの LSN は、ファイルヘッダーの 2 つのチェックポイントの欄から選ぶ"
-		notes:      ["正しく読めて LSN の大きい方の欄を使う"]
-		quantities: [{part: "statement", subject: "チェックポイントの欄の数", value: 2, unit: "つ"}]
+		of:        "recovery.redoHash"
+		shape:     "invariant"
+		statement: "チェックポイントの LSN は、すべての redo ログファイルのファイルヘッダーのチェックポイントの欄から選ぶ"
+		notes:     ["正しく読めて LSN の最も大きい欄を使う"]
 		links: [
 			{to: "rules.read-from-checkpoint", as: "refines"},
 			{to: "rules.checkpoint-field-unusable", from: "notes.1"},
@@ -31,10 +30,11 @@ rules: {
 		shape:      "decision-table"
 		on:         "チェックポイントの欄を選ぶ"
 		hitPolicy:  "first"
-		conditions: ["チェックサムが合わない欄", "LSN が 0 の欄"]
+		conditions: ["チェックサムが合わない欄", "LSN が 0 の欄", "LSN がそのファイルが受け持つ範囲にない欄"]
 		rows: [
-			{when: ["yes", "any"], then: "使わない"},
-			{when: ["any", "yes"], then: "使わない"},
+			{when: ["yes", "any", "any"], then: "使わない"},
+			{when: ["any", "yes", "any"], then: "使わない"},
+			{when: ["any", "any", "yes"], then: "使わない"},
 		]
 		quantities: [{part: "conditions.2", subject: "欄の LSN", value: 0}]
 		links: [
@@ -51,18 +51,25 @@ rules: {
 		conditions: [
 			"ブロックの番号が、読んでいる LSN から計算した番号と違う",
 			"ブロックのチェックサムが合わない",
-			"ブロックのエポック番号が、それまでに読んだブロックのエポック番号と合わない",
+			"ブロックのエポック番号が、直前に読んだブロックのエポック番号と同じでも 1 つ大きい値でもない",
+			"ブロックのデータの長さが、ブロックの大きさより小さい",
 		]
 		rows: [
-			{when: ["yes", "any", "any"], then: "そこで redo ログが終わったとみなす"},
-			{when: ["any", "yes", "any"], then: "そこで redo ログが終わったとみなす"},
-			{when: ["any", "any", "yes"], then: "そこで redo ログが終わったとみなす"},
+			{when: ["yes", "any", "any", "any"], then: "そこで redo ログが終わったとみなす"},
+			{when: ["any", "yes", "any", "any"], then: "そこで redo ログが終わったとみなす"},
+			{when: ["any", "any", "yes", "any"], then: "そこで redo ログが終わったとみなす"},
+			{when: ["any", "any", "any", "yes"], then: ["そのブロックまでを読む", "redo ログが終わったとみなす"]},
+		]
+		quantities: [
+			{part: "conditions.3", subject: "ブロックのエポック番号", op: "!=", value: "直前に読んだブロックのエポック番号"},
+			{part: "conditions.3", subject: "ブロックのエポック番号", op: "!=", value: "直前に読んだブロックのエポック番号 + 1"},
+			{part: "conditions.4", subject: "ブロックのデータの長さ", op: "<", value: "ブロックの大きさ"},
 		]
 		links: [
 			{to: "rules.read-from-checkpoint", as: "refines"},
 			{to: "elements.redo"},
 		]
-		source: {section: "redo ログの適用", lines: [95, 96, 97, 98]}
+		source: {section: "redo ログの適用", lines: [95, 96, 97, 98, 99]}
 	}
 	"parse-start": {
 		of:        "recovery.redoHash"
@@ -73,14 +80,14 @@ rules: {
 			{to: "rules.read-from-checkpoint", as: "refines"},
 			{to: "elements.redo"},
 		]
-		source: {section: "redo ログの適用", lines: [99, 100]}
+		source: {section: "redo ログの適用", lines: [100, 101]}
 	}
 	"mini-transaction-end-mark": {
 		of:        "recovery.redoHash"
 		shape:     "invariant"
 		statement: "複数の redo ログレコードからなる mini-transaction は、終わりの印のレコードで区切る"
 		links:     [{to: "elements.redo"}]
-		source:    {section: "redo ログの適用", lines: [101]}
+		source:    {section: "redo ログの適用", lines: [102]}
 	}
 	"complete-mini-transaction-only": {
 		of:     "recovery.redoHash"
@@ -98,7 +105,7 @@ rules: {
 			{to: "rules.redo-end", from: "rows.終わりの印まで読めずに redo ログが終わった"},
 			{to: "rules.collect-by-page", from: "rows.終わりの印まで読めた"},
 		]
-		source: {section: "redo ログの適用", lines: [102, 103]}
+		source: {section: "redo ログの適用", lines: [103, 104]}
 	}
 	"collect-by-page": {
 		of:        "recovery.redoHash"
@@ -108,7 +115,7 @@ rules: {
 			{to: "rationales.collect-then-apply"},
 			{to: "elements.redo"},
 		]
-		source: {section: "redo ログの適用", lines: [104]}
+		source: {section: "redo ログの適用", lines: [105]}
 	}
 	"hash-limit": {
 		of:         "recovery.redoHash"
@@ -131,7 +138,7 @@ rules: {
 			{to: "rules.hash-reserve"},
 			{to: "elements.buffer"},
 		]
-		source: {section: "redo ログの適用", lines: [105, 108, 110, 111, 112, 113]}
+		source: {section: "redo ログの適用", lines: [106, 109, 111, 112, 113, 114]}
 	}
 	"hash-reserve": {
 		of:         "recovery.redoHash"
@@ -145,7 +152,7 @@ rules: {
 			{to: "rules.hash-limit", as: "refines"},
 			{to: "elements.buffer"},
 		]
-		source: {section: "redo ログの適用", lines: [106, 109]}
+		source: {section: "redo ログの適用", lines: [107, 110]}
 	}
 	"hash-full": {
 		of:    "recovery.redoHash"
@@ -156,14 +163,14 @@ rules: {
 			{to: "rules.hash-limit"},
 			{to: "rules.apply-per-tablespace", from: "then.2"},
 		]
-		source: {section: "redo ログの適用", lines: [107]}
+		source: {section: "redo ログの適用", lines: [108]}
 	}
 	"file-operations-at-parse": {
 		of:        "recovery.redoHash"
 		shape:     "invariant"
 		statement: "ファイルの操作の redo ログレコードは、ページへの適用を待たず、解析の時点で処理する"
 		links:     [{to: "elements.redo"}]
-		source:    {section: "redo ログの適用", lines: [114]}
+		source:    {section: "redo ログの適用", lines: [115]}
 	}
 	"file-operations": {
 		of:     "recovery.redoHash"
@@ -181,7 +188,7 @@ rules: {
 			{to: "rules.missing-tablespace-record", part: "rows.1", from: "rows.削除"},
 			{to: "elements.page"},
 		]
-		source: {section: "redo ログの適用", lines: [116, 117, 118]}
+		source: {section: "redo ログの適用", lines: [117, 118, 119]}
 	}
 	"file-operation-create": {
 		of:    "recovery.redoHash"
@@ -194,7 +201,7 @@ rules: {
 			{to: "rules.file-operations"},
 			{to: "elements.page"},
 		]
-		source: {section: "redo ログの適用", lines: [115]}
+		source: {section: "redo ログの適用", lines: [116]}
 	}
 	"file-operations-before-checkpoint": {
 		of:        "recovery.redoHash"
@@ -205,7 +212,7 @@ rules: {
 			{to: "rules.file-operations", as: "refines"},
 			{to: "rules.read-from-checkpoint"},
 		]
-		source: {section: "redo ログの適用", lines: [119]}
+		source: {section: "redo ログの適用", lines: [120]}
 	}
 	"apply-per-tablespace": {
 		of:        "recovery.redoHash"
@@ -219,7 +226,7 @@ rules: {
 			{to: "elements.page"},
 			{to: "elements.redo", from: "notes.1"},
 		]
-		source: {section: "redo ログの適用", lines: [120, 133]}
+		source: {section: "redo ログの適用", lines: [121, 134]}
 	}
 	"applied-page-dirty": {
 		of:        "recovery.redoHash"
@@ -230,7 +237,7 @@ rules: {
 			{to: "rules.apply-per-tablespace", as: "refines"},
 			{to: "elements.buffer"},
 		]
-		source: {section: "redo ログの適用", lines: [121]}
+		source: {section: "redo ログの適用", lines: [122]}
 	}
 	"apply-on-read": {
 		of:        "recovery.redoHash"
@@ -240,7 +247,7 @@ rules: {
 			{to: "rules.apply-per-tablespace", as: "refines"},
 			{to: "elements.page"},
 		]
-		source: {section: "redo ログの適用", lines: [122]}
+		source: {section: "redo ログの適用", lines: [123]}
 	}
 	"skip-missing-tablespace": {
 		of:        "recovery.redoHash"
@@ -250,7 +257,7 @@ rules: {
 			{to: "rules.apply-per-tablespace", as: "refines"},
 			{to: "elements.page"},
 		]
-		source: {section: "redo ログの適用", lines: [123]}
+		source: {section: "redo ログの適用", lines: [124]}
 	}
 	"missing-tablespace-record": {
 		of:         "recovery.redoHash"
@@ -266,7 +273,7 @@ rules: {
 			{to: "rules.skip-missing-tablespace", as: "refines"},
 			{to: "rules.file-operations", part: "rows.削除", from: "conditions.1"},
 		]
-		source: {section: "redo ログの適用", lines: [124, 125]}
+		source: {section: "redo ログの適用", lines: [125, 126]}
 	}
 	"missing-tablespaces-stop": {
 		of:        "recovery"
@@ -286,30 +293,34 @@ rules: {
 			{to: "elements.recovery.forceLevel", from: "exceptions.2"},
 			{to: "rules.force-level-effects", from: "exceptions.2"},
 		]
-		source: {section: "redo ログの適用", lines: [126, 127, 128]}
+		source: {section: "redo ログの適用", lines: [127, 128, 129]}
 	}
 	"flush-after-apply": {
-		of:    "recovery"
-		shape: "reaction"
-		on:    "適用を終えた"
-		then:  "ダーティーページをすべて書き出す"
-		refs:  [{kind: "module", target: "011_storage/003_buffer"}]
+		of:         "recovery"
+		shape:      "reaction"
+		on:         "適用を終えた"
+		when:       "リカバリを強制する段階が 0 で読み取り専用の起動でない"
+		then:       "ダーティーページをすべて書き出す"
+		quantities: [{part: "when", subject: "リカバリを強制する段階", value: 0}]
+		refs:       [{kind: "module", target: "011_storage/003_buffer"}]
 		links: [
 			{to: "flows.startup", part: "steps.flush-save"},
 			{to: "rules.applied-page-dirty"},
 			{to: "elements.buffer"},
+			{to: "elements.recovery.forceLevel", from: "when"},
+			{to: "rules.read-only-startup", from: "when"},
 		]
-		source: {section: "redo ログの適用", lines: [129]}
+		source: {section: "redo ログの適用", lines: [130]}
 	}
 	"resume-redo-writes": {
 		of:        "recovery"
 		shape:     "invariant"
-		statement: "redo ログを読み終えた位置から、redo ログの書き込みを再開する"
+		statement: "終わりまで読めた最後の mini-transaction の終わりの位置から、redo ログの書き込みを再開する"
 		refs:      [{kind: "module", target: "011_storage/005_redo"}]
 		links: [
-			{to: "rules.redo-end"},
+			{to: "rules.complete-mini-transaction-only", part: "rows.終わりの印まで読めた"},
 			{to: "elements.redo"},
 		]
-		source: {section: "redo ログの適用", lines: [130]}
+		source: {section: "redo ログの適用", lines: [131]}
 	}
 }

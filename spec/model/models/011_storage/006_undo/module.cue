@@ -165,11 +165,12 @@ elements: {
 		summary: "Consistent Read で見える変更の範囲を決める記録"
 		attributes: {
 			"見えない下限": summary:  "作った時点で次に振るトランザクション ID"
-			"必ず見える上限": summary: "作った時点で進行中だったトランザクション ID の最小値"
+			"必ず見える上限": summary: "作った時点で進行中だった読み書きトランザクションの ID の最小値で、進行中のものがなければ、見えない下限と同じ値"
 			"作ったトランザクションの ID":                  {}
 			"作った時点で進行中だった読み書きトランザクションの ID の一覧": {}
 			"パージのためのトランザクション番号の下限":             {}
 		}
+		quantities: [{part: "attributes.必ず見える上限", subject: "必ず見える上限", value: "見えない下限", given: "進行中のものがない"}]
 		links: [
 			{to: "flows.consistent-read"},
 			{to: "rules.visibility"},
@@ -465,22 +466,22 @@ relations: {
 
 references: {
 	"refman-multi-versioning-ja": {
-		source: {section: "参考資料", lines: [468]}
+		source: {section: "参考資料", lines: [470]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.3 InnoDB マルチバージョン"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-multi-versioning.html"
 	}
 	"refman-undo-logs-ja": {
-		source: {section: "参考資料", lines: [469]}
+		source: {section: "参考資料", lines: [471]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.6 undo ログ"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-undo-logs.html"
 	}
 	"refman-undo-tablespaces": {
-		source: {section: "参考資料", lines: [470]}
+		source: {section: "参考資料", lines: [472]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3.4 Undo Tablespaces"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-undo-tablespaces.html"
 	}
 	"refman-multi-versioning": {
-		source: {section: "参考資料", lines: [471]}
+		source: {section: "参考資料", lines: [473]}
 		title:  "MySQL 8.4 Reference Manual: 17.3 InnoDB Multi-Versioning"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-multi-versioning.html"
 	}
@@ -499,8 +500,13 @@ excluded: {
 		lines:  [80, 111, 287]
 		reason: "MineSQL が従わない MySQL の仕様 (システムテーブルスペースと一時テーブルスペースのロールバックセグメント、XA と GTID のための undo ログヘッダーの欄、指定して切り捨てるステートメント)。MineSQL の仕様は rules の segments-only-in-undo-tablespace、no-xa、no-explicit-truncate が持つ"
 	}
+	"mysql-only-prepared-states": {
+		lines:  [125]
+		part:   "行の「XA の準備済み 5 から 7」の句"
+		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の no-xa が持つ"
+	}
 	"mysql-difference-notes": {
-		lines:  [95, 96, 97, 150, 151, 216, 272, 289, 290, 463]
+		lines:  [95, 96, 97, 150, 151, 216, 272, 289, 290, 465]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}

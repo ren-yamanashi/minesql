@@ -85,13 +85,15 @@ rules: {
 		values: ["使う場面"]
 		rows: [
 			{key: ["すべて記録する形"], value: ["既定"]},
-			{key: ["記録しない形"], value: ["クラッシュリカバリで redo ログレコードを適用するときに使う"]},
+			{key: ["記録しない形"], value: ["クラッシュリカバリで redo ログレコードを適用するときと、再編成と先頭からの削除で個々のレコードの操作を記録しないときに使う"]},
 			{key: ["短い挿入の形"], value: ["末尾のレコードのコピーで、挿入を短く記録するときに使う"]},
 			{key: ["redo を書かずにフラッシュリストだけに入れる形"], value: ["インデックスの一括ロードにだけ使う"]},
 		]
 		quantities: [{part: "name", subject: "ログのモードの数", value: 4, unit: "つ"}]
 		links: [
 			{to: "elements.recovery", from: "rows.記録しない形"},
+			{to: "rules.record-types", part: "rows.再編成", from: "rows.記録しない形"},
+			{to: "rules.record-types", part: "rows.先頭からの削除", from: "rows.記録しない形"},
 			{to: "rules.record-types", part: "rows.末尾のレコードのコピー", from: "rows.短い挿入の形"},
 			{to: "layouts.insert-body", from: "rows.短い挿入の形"},
 			{to: "elements.flushList", from: "rows.redo を書かずにフラッシュリストだけに入れる形"},
@@ -126,7 +128,7 @@ rules: {
 			{to: "elements.buffer"},
 			{to: "rules.reserve-on-commit"},
 		]
-		source: {section: "mini-transaction のコミット", lines: [408, 409]}
+		source: {section: "mini-transaction のコミット", lines: [427, 428]}
 	}
 	"undo-first": {
 		of:        "redo.miniTransaction"
@@ -138,7 +140,7 @@ rules: {
 			{to: "elements.undo"},
 			{to: "elements.redo.lsn"},
 		]
-		source: {section: "mini-transaction のコミット", lines: [410, 411]}
+		source: {section: "mini-transaction のコミット", lines: [429, 430]}
 	}
 }
 
@@ -188,6 +190,7 @@ flows: {
 					{to: "elements.flushList"},
 					{to: "rules.copy-on-commit"},
 					{to: "rules.flush-order-window"},
+					{to: "rules.wait-flush-order-window"},
 				]
 			}
 			"release": {
@@ -211,6 +214,6 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.mini-transaction", part: "cases.1", as: "refines"}]
-		source: {section: "mini-transaction のコミット", lines: [396, 397, 398, 399, 400, 401, 402, 403, 404, 405]}
+		source: {section: "mini-transaction のコミット", lines: [415, 416, 417, 418, 419, 420, 421, 422, 423, 424]}
 	}
 }

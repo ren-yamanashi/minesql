@@ -12,8 +12,25 @@ rules: {
 			{to: "elements.redo.threads.writeNotifier"},
 			{to: "elements.redo.threads.flushNotifier"},
 		]
-		source:           {section: "バックグラウンドスレッド", lines: [386, 388]}
+		source:           {section: "バックグラウンドスレッド", lines: [405, 407]}
 		differsFromMySQL: true
+	}
+	"notify-by-self": {
+		of:    "redo.threads"
+		shape: "reaction"
+		// 行は、条件のほかに場面を述べないので、条件を on に持つ
+		on:        "進みが 1 つの待ちのイベントに収まる"
+		then:      "書き込みのスレッドと同期のスレッドが自分で知らせる"
+		actor:     "書き込みのスレッドと同期のスレッド"
+		recipient: "待っているスレッド"
+		links: [
+			{to: "elements.redo.threads.writeNotifier", as: "refines"},
+			{to: "elements.redo.threads.flushNotifier", as: "refines"},
+			{to: "elements.redo.threads.writer"},
+			{to: "elements.redo.threads.flusher"},
+			{to: "rules.wait-event-index"},
+		]
+		source: {section: "バックグラウンドスレッド", lines: [400, 402]}
 	}
 	"commit-waits-sync": {
 		of:        "redo.logBuffer"
@@ -27,20 +44,22 @@ rules: {
 			{to: "elements.redo.logBuffer", part: "attributes.同期が済んだ LSN"},
 			{to: "flows.commit-wait"},
 		]
-		source: {section: "トランザクションのコミット", lines: [415]}
+		source: {section: "トランザクションのコミット", lines: [434]}
 	}
 	"woken-by-notifier": {
 		of:        "redo.threads.flushNotifier"
 		shape:     "invariant"
-		statement: "待っているスレッドは、同期の通知のスレッドに起こされる"
-		actor:     "同期の通知のスレッド"
+		statement: "待っているスレッドは、同期のスレッドか同期の通知のスレッドに起こされる"
+		actor:     "同期のスレッドか同期の通知のスレッド"
 		recipient: "待っているスレッド"
 		links: [
 			{to: "rules.commit-waits-sync", as: "follows"},
 			{to: "rules.notify-up-to-synced"},
 			{to: "flows.commit-wait", part: "steps.sleep"},
+			{to: "elements.redo.threads.flusher"},
+			{to: "rules.notify-by-self"},
 		]
-		source: {section: "トランザクションのコミット", lines: [416]}
+		source: {section: "トランザクションのコミット", lines: [435]}
 	}
 	"group-commit": {
 		of:        "redo.logBuffer"
@@ -51,14 +70,14 @@ rules: {
 			{to: "rules.commit-waits-sync"},
 			{to: "elements.redo.threads.flusher"},
 		]
-		source: {section: "トランザクションのコミット", lines: [417]}
+		source: {section: "トランザクションのコミット", lines: [436]}
 	}
 	"commit-always-syncs": {
 		of:               "redo.logBuffer"
 		shape:            "invariant"
 		statement:        "コミットのたびに書いて同期する形に固定し、設定は持たない"
 		links:            [{to: "rules.commit-waits-sync", as: "refines"}]
-		source:           {section: "トランザクションのコミット", lines: [419, 421]}
+		source:           {section: "トランザクションのコミット", lines: [438, 440]}
 		differsFromMySQL: true
 	}
 	"write-wait": {
@@ -72,7 +91,7 @@ rules: {
 			{to: "rules.spin-limit", from: "notes.1"},
 			{to: "rules.sleep-time", from: "notes.1"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [430, 431]}
+		source: {section: "コミットするスレッドの待ち方", lines: [449, 450]}
 	}
 	"spin-limit": {
 		of:        "redo.logBuffer"
@@ -85,7 +104,7 @@ rules: {
 			"`使用率(全コア) ≥ 上限 / 2`",
 		]
 		terms: [
-			{term: "S", meaning: "スピンの回数の設定 (`innodb_log_wait_for_flush_spin_delay`、既定 25000 回)"},
+			{term: "S", meaning: "スピンの回数の設定 (既定 25000 回)"},
 			{term: "下限", meaning: "`innodb_log_spin_cpu_abs_lwm` (既定 80、1 コアに対する %)"},
 			{term: "上限", meaning: "`innodb_log_spin_cpu_pct_hwm` (既定 50、全コアに対する %)"},
 			{term: "使用率(1 コア)", meaning: "サーバーのプロセスが使った CPU 時間を、経過時間に対する % で表した値"},
@@ -135,7 +154,7 @@ rules: {
 			{to: "rules.sync-time-average"},
 			{to: "rules.wait-config"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 457, 458, 459, 460]}
+		source: {section: "コミットするスレッドの待ち方", lines: [451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 476, 477, 478, 479]}
 	}
 	"sync-time-average": {
 		of:    "redo.threads.flusher"
@@ -158,7 +177,7 @@ rules: {
 			{to: "elements.redo.threads.flusher", from: "notes.1"},
 			{to: "rules.wait-config"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [443, 444, 445]}
+		source: {section: "コミットするスレッドの待ち方", lines: [462, 463, 464]}
 	}
 	"cpu-usage-interval": {
 		of:        "redo.logBuffer"
@@ -174,7 +193,7 @@ rules: {
 			{to: "elements.masterThread"},
 			{to: "rules.cpu-usage"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [446, 447]}
+		source: {section: "コミットするスレッドの待ち方", lines: [465, 466]}
 	}
 	"cpu-usage": {
 		of:         "redo.logBuffer"
@@ -185,7 +204,7 @@ rules: {
 			{to: "rules.cpu-usage-interval", as: "refines"},
 			{to: "rules.spin-limit", part: "terms.4"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [448]}
+		source: {section: "コミットするスレッドの待ち方", lines: [467]}
 	}
 	"wait-event-index": {
 		of:         "redo.logBuffer"
@@ -194,7 +213,7 @@ rules: {
 		expression: "((LSN − 1) / 512) mod イベントの数"
 		notes: [
 			"待ちのイベントは、LSN で分けた配列で持つ",
-			"イベントの数は `innodb_log_flush_events` (書き込みの待ちは `innodb_log_write_events`、既定はどちらも 2048)",
+			"イベントの数の既定は、同期の待ちと書き込みの待ちのどちらも 2048",
 		]
 		quantities: [{part: "notes.2", subject: "イベントの数の既定", value: 2048}]
 		links: [
@@ -203,7 +222,7 @@ rules: {
 			{to: "rules.wait-config"},
 			{to: "rules.write-wait", from: "notes.2"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [449, 450, 451]}
+		source: {section: "コミットするスレッドの待ち方", lines: [468, 469, 470]}
 	}
 	"notify-up-to-synced": {
 		of:        "redo.threads.flushNotifier"
@@ -215,12 +234,12 @@ rules: {
 			{to: "rules.wait-event-index"},
 			{to: "elements.redo.logBuffer", part: "attributes.同期が済んだ LSN"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [452, 453]}
+		source: {section: "コミットするスレッドの待ち方", lines: [471, 472]}
 	}
 	"sleep-time": {
 		of:        "redo.logBuffer"
 		shape:     "invariant"
-		statement: "イベントで眠る時間は、`innodb_log_wait_for_flush_timeout` (既定 1000 マイクロ秒) から始める"
+		statement: "イベントで眠る時間は、設定の値 (既定 1000 マイクロ秒) から始める"
 		notes: [
 			"4 回眠るたびに 2 倍にし、100 ミリ秒を上限にする",
 			"時間がたつか起こされると、同期が済んだ LSN を確かめ直す",
@@ -234,7 +253,7 @@ rules: {
 			{to: "flows.commit-wait", part: "steps.sleep", as: "refines"},
 			{to: "rules.wait-config"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [454, 455, 456]}
+		source: {section: "コミットするスレッドの待ち方", lines: [473, 474, 475]}
 	}
 	"wait-config": {
 		of:        "redo.logBuffer"
@@ -247,7 +266,7 @@ rules: {
 			{to: "rules.sleep-time", as: "refines"},
 			{to: "rules.wait-event-index", as: "refines"},
 		]
-		source:           {section: "コミットするスレッドの待ち方", lines: [462, 463]}
+		source:           {section: "コミットするスレッドの待ち方", lines: [481, 482]}
 		differsFromMySQL: ["statement"]
 	}
 }
@@ -260,13 +279,25 @@ flows: {
 		steps: {
 			"wake": {
 				kind:  "action"
-				text:  "書き込みのスレッドと同期のスレッドを起こす"
+				text:  "同期のスレッドを起こす"
+				actor: "コミットするスレッド"
+				next:  "written"
+				links: [{to: "elements.redo.threads.flusher"}]
+			}
+			// 仕様書は、届いていない方の動作だけを述べる。どちらの先も、番号の順で次の手順に進む
+			"written": {
+				kind:     "decision"
+				question: "書き込みが済んだ LSN が自分の終了 LSN に届いているか"
+				yes:      "decide-limit"
+				no:       "wake-writer"
+				links:    [{to: "elements.redo.logBuffer", part: "attributes.書き込みが済んだ LSN"}]
+			}
+			"wake-writer": {
+				kind:  "action"
+				text:  "書き込みのスレッドも起こす"
 				actor: "コミットするスレッド"
 				next:  "decide-limit"
-				links: [
-					{to: "elements.redo.threads.writer"},
-					{to: "elements.redo.threads.flusher"},
-				]
+				links: [{to: "elements.redo.threads.writer"}]
 			}
 			"decide-limit": {
 				kind:  "action"
@@ -306,6 +337,6 @@ flows: {
 			{to: "rules.commit-waits-sync", as: "refines"},
 			{to: "elements.transactionCommit"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [425, 426, 427, 428, 429]}
+		source: {section: "コミットするスレッドの待ち方", lines: [444, 445, 446, 447, 448]}
 	}
 }

@@ -55,15 +55,12 @@ rules: {
 		source: {section: "ロールバックセグメントと undo スロット", lines: [78]}
 	}
 	"assign-segment": {
-		of:    "undo.rollbackSegment"
-		shape: "reaction"
-		on:    "トランザクションの最初の書き込み"
-		then:  "ロールバックセグメントを順番に選んで割り当てる"
-		actor: "ストレージエンジン"
-		links: [
-			{to: "responsibilities.allocate", as: "refines"},
-			{to: "elements.transaction"},
-		]
+		of:     "undo.rollbackSegment"
+		shape:  "reaction"
+		on:     "トランザクションを読み書きに切り替える"
+		then:   "ロールバックセグメントを順番に選んで割り当てる"
+		actor:  "ストレージエンジン"
+		links:  [{to: "elements.transaction"}]
 		source: {section: "ロールバックセグメントと undo スロット", lines: [79]}
 	}
 	"commit-page-count": {

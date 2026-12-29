@@ -82,7 +82,7 @@ rules: {
 		of:         "undo.log.header"
 		shape:      "reaction"
 		on:         "コミット"
-		when:       "削除マークもキーを変える更新もしていない"
+		when:       "削除マークも、キーを変える更新も、ページ外のカラムを変える更新もしていない"
 		then:       "0 に直す"
 		quantities: [{part: "then", subject: "削除マークを含むかの印", value: 0}]
 		links: [
@@ -91,6 +91,8 @@ rules: {
 			{to: "rules.skip-log-without-delete-mark"},
 			{to: "elements.undo.log.record", part: "kinds.削除マーク", from: "when"},
 			{to: "rules.update-info", part: "rows.1", from: "when"},
+			{to: "rules.off-page-flag", from: "when"},
+			{to: "rules.no-off-page-flag", from: "when"},
 		]
 		source: {section: "undo ログ", lines: [145]}
 	}

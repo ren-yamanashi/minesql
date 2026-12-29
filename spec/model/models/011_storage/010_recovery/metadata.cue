@@ -13,7 +13,7 @@ rules: {
 			{to: "terms.dynamic-metadata"},
 			{to: "elements.redo"},
 		]
-		source: {section: "動的メタデータの控え", lines: [139]}
+		source: {section: "動的メタデータの控え", lines: [140]}
 	}
 	"hold-checkpoint": {
 		of:        "recovery.metadata"
@@ -25,21 +25,21 @@ rules: {
 			{to: "rules.write-back-metadata", as: "refines"},
 			{to: "elements.redo"},
 		]
-		source: {section: "動的メタデータの控え", lines: [140]}
+		source: {section: "動的メタデータの控え", lines: [141]}
 	}
 	"metadata-table": {
 		of:        "recovery.metadata"
 		shape:     "invariant"
 		statement: "控えのテーブルは隠しテーブルで、ストレージエンジンが定義する"
 		links:     [{to: "rules.metadata-schema"}]
-		source:    {section: "動的メタデータの控え", lines: [141]}
+		source:    {section: "動的メタデータの控え", lines: [142]}
 	}
 	"metadata-schema": {
 		of:               "recovery.metadata"
 		shape:            "invariant"
 		statement:        "控えのテーブルは minesql スキーマに置く"
 		links:            [{to: "rules.metadata-table", as: "refines"}]
-		source:           {section: "動的メタデータの控え", lines: [158]}
+		source:           {section: "動的メタデータの控え", lines: [159]}
 		differsFromMySQL: true
 	}
 	"auto-increment-places": {
@@ -63,7 +63,7 @@ rules: {
 			{to: "elements.redo", from: "rows.redo ログ"},
 			{to: "elements.ddl", from: "rows.テーブルの定義のエンジン固有の情報"},
 		]
-		source: {section: "動的メタデータの控え", lines: [142, 143, 144, 145]}
+		source: {section: "動的メタデータの控え", lines: [143, 144, 145, 146]}
 	}
 	"redo-before-row": {
 		of:        "recovery.metadata"
@@ -75,18 +75,19 @@ rules: {
 			{to: "rules.auto-increment-places", part: "rows.redo ログ", as: "refines"},
 			{to: "elements.redo"},
 		]
-		source: {section: "動的メタデータの控え", lines: [146, 147]}
+		source: {section: "動的メタデータの控え", lines: [147, 148]}
 	}
 	"table-version": {
 		of:         "recovery.metadata"
 		shape:      "invariant"
-		statement:  "テーブルのバージョンは DDL のたびに 1 進み、古いバージョンの控えの値は使わない"
+		statement:  "テーブルのバージョンは、DDL がテーブルの定義に AUTO_INCREMENT のカウンタの値を書き直すたびに 1 進み、古いバージョンの控えの値は使わない"
 		quantities: [{part: "statement", subject: "テーブルのバージョン", op: "+", value: 1}]
 		links: [
 			{to: "flows.open-table-counter", part: "steps.is-buffered-newer"},
+			{to: "rules.auto-increment-places", part: "rows.テーブルの定義のエンジン固有の情報"},
 			{to: "elements.ddl"},
 		]
-		source: {section: "動的メタデータの控え", lines: [152]}
+		source: {section: "動的メタデータの控え", lines: [153]}
 	}
 }
 
@@ -141,6 +142,6 @@ flows: {
 			{to: "elements.recovery.metadata", part: "attributes.AUTO_INCREMENT のカウンタ"},
 			{to: "rules.write-back-metadata"},
 		]
-		source: {section: "動的メタデータの控え", lines: [148, 149, 150, 151, 153, 154, 155, 156]}
+		source: {section: "動的メタデータの控え", lines: [149, 150, 151, 152, 154, 155, 156, 157]}
 	}
 }

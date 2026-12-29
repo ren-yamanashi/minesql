@@ -44,15 +44,32 @@ rules: {
 			{to: "flows.mini-transaction-commit", part: "steps.add-to-flush-list"},
 			{to: "rules.checkpoint-candidate", from: "notes.1"},
 			{to: "elements.redo.checkpointLsn", from: "notes.1"},
+			{to: "rules.wait-flush-order-window"},
 		]
-		source: {section: "ログバッファ", lines: [282, 283]}
+		source: {section: "ログバッファ", lines: [282, 284]}
+	}
+	"wait-flush-order-window": {
+		of:         "redo.miniTransaction"
+		shape:      "invariant"
+		statement:  "mini-transaction は、開始 LSN が「フラッシュリストへの追加が済んだ変更の LSN + 幅」より小さくなるまで待ってから、ブロックをフラッシュリストに入れる"
+		sequence:   ["開始 LSN が「フラッシュリストへの追加が済んだ変更の LSN + 幅」より小さくなるまで待つ", "ブロックをフラッシュリストに入れる"]
+		actor:      "mini-transaction"
+		quantities: [{part: "statement", subject: "開始 LSN", op: "<", value: "フラッシュリストへの追加が済んだ変更の LSN + 幅"}]
+		links: [
+			{to: "rules.flush-order-window", as: "refines"},
+			{to: "terms.order-window"},
+			{to: "elements.flushList"},
+			{to: "rules.copy-on-commit"},
+			{to: "flows.mini-transaction-commit", part: "steps.add-to-flush-list", as: "refines"},
+		]
+		source: {section: "ログバッファ", lines: [283]}
 	}
 	"buffer-size-config": {
 		of:               "redo.logBuffer"
 		shape:            "invariant"
 		statement:        "ログバッファの大きさは、サーバーの設定ファイルの値で持つ"
 		links:            [{to: "rules.buffer-size-default", as: "refines"}]
-		source:           {section: "ログバッファ", lines: [285]}
+		source:           {section: "ログバッファ", lines: [286]}
 		differsFromMySQL: true
 	}
 }

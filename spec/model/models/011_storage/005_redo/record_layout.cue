@@ -157,6 +157,7 @@ layouts: {
 		links: [
 			{to: "rules.record-types", part: "rows.その場での更新"},
 			{to: "rules.compressed-integer"},
+			{to: "rules.update-null-field"},
 		]
 		source: {section: "redo ログレコード", lines: [235, 239, 240, 241, 242, 243]}
 	}

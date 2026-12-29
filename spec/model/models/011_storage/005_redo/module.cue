@@ -175,7 +175,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [43]},
-			{section: "バックグラウンドスレッド", lines: [380]},
+			{section: "バックグラウンドスレッド", lines: [397]},
 		]
 	}
 	"redo.threads.flusher": {
@@ -185,34 +185,38 @@ elements: {
 		links:   [{to: "rules.sync-time-average"}]
 		source: [
 			{section: "構成要素", lines: [43]},
-			{section: "バックグラウンドスレッド", lines: [381]},
+			{section: "バックグラウンドスレッド", lines: [398]},
 		]
 	}
 	"redo.threads.writeNotifier": {
 		name:    "書き込みの通知のスレッド"
 		parent:  "redo.threads"
-		summary: "書き込みが済んだ LSN が進んだことを、待っているスレッドに知らせる"
+		summary: "書き込みが済んだ LSN の進みが複数の待ちのイベントにまたがるときに、待っているスレッドに知らせる"
 		links: [
 			{to: "elements.redo.logBuffer", part: "attributes.書き込みが済んだ LSN"},
 			{to: "rules.write-wait"},
+			{to: "rules.wait-event-index"},
+			{to: "rules.notify-by-self"},
 		]
 		source: [
 			{section: "構成要素", lines: [43]},
-			{section: "バックグラウンドスレッド", lines: [382]},
+			{section: "バックグラウンドスレッド", lines: [399]},
 		]
 	}
 	"redo.threads.flushNotifier": {
 		name:    "同期の通知のスレッド"
 		parent:  "redo.threads"
-		summary: "同期が済んだ LSN が進んだことを、待っているスレッドに知らせる"
+		summary: "同期が済んだ LSN の進みが複数の待ちのイベントにまたがるときに、待っているスレッドに知らせる"
 		links: [
 			{to: "elements.redo.logBuffer", part: "attributes.同期が済んだ LSN"},
 			{to: "rules.woken-by-notifier"},
 			{to: "rules.notify-up-to-synced"},
+			{to: "rules.wait-event-index"},
+			{to: "rules.notify-by-self"},
 		]
 		source: [
 			{section: "構成要素", lines: [43]},
-			{section: "バックグラウンドスレッド", lines: [383]},
+			{section: "バックグラウンドスレッド", lines: [401]},
 		]
 	}
 	"redo.threads.checkpointer": {
@@ -226,7 +230,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [43]},
-			{section: "バックグラウンドスレッド", lines: [384]},
+			{section: "バックグラウンドスレッド", lines: [403]},
 		]
 	}
 	"redo.threads.fileManager": {
@@ -236,11 +240,12 @@ elements: {
 		links: [
 			{to: "elements.redo.logFile"},
 			{to: "rules.recycle-oldest-file"},
-			{to: "rules.spare-after-checkpoint"},
+			{to: "rules.wake-file-manager"},
+			{to: "rules.consume-previous-file"},
 		]
 		source: [
 			{section: "構成要素", lines: [43]},
-			{section: "バックグラウンドスレッド", lines: [385]},
+			{section: "バックグラウンドスレッド", lines: [404]},
 		]
 	}
 	"btree": {
@@ -289,14 +294,14 @@ elements: {
 			{to: "rules.flush-order-window"},
 			{to: "rules.checkpoint-candidate"},
 		]
-		source: {section: "mini-transaction のコミット", lines: [398, 403]}
+		source: {section: "mini-transaction のコミット", lines: [417, 422]}
 	}
 	"pageCleaner": {
 		name:     "ページクリーナー"
 		boundary: true
 		summary:  "書き出しの目標に 2 つの値を使う"
 		links:    [{to: "rules.cleaner-inputs"}]
-		source:   {section: "空きの確認とチェックポイント", lines: [504]}
+		source:   {section: "空きの確認とチェックポイント", lines: [524]}
 	}
 	"transactionCommit": {
 		name:     "トランザクションのコミット"
@@ -327,7 +332,7 @@ elements: {
 		boundary: true
 		summary:  "1 周するたびに CPU の使用率を測り直す"
 		links:    [{to: "rules.cpu-usage-interval"}]
-		source:   {section: "コミットするスレッドの待ち方", lines: [446]}
+		source:   {section: "コミットするスレッドの待ち方", lines: [465]}
 	}
 }
 
@@ -442,7 +447,7 @@ relations: {
 		to:     "flushList"
 		label:  "変えたページを開始 LSN と一緒に入れる"
 		links:  [{to: "flows.mini-transaction-commit", part: "steps.add-to-flush-list"}]
-		source: {section: "mini-transaction のコミット", lines: [403]}
+		source: {section: "mini-transaction のコミット", lines: [422]}
 	}
 	"checkpointer-flush-list": {
 		from:   "redo.threads.checkpointer"
@@ -450,7 +455,7 @@ relations: {
 		to:     "flushList"
 		label:  "末尾のブロックの最初の変更の LSN から候補を決める"
 		links:  [{to: "rules.checkpoint-candidate"}]
-		source: {section: "チェックポイントの LSN", lines: [367]}
+		source: {section: "チェックポイントの LSN", lines: [377]}
 	}
 	"checkpointer-buffer": {
 		from:  "redo.threads.checkpointer"
@@ -461,7 +466,7 @@ relations: {
 			{to: "flows.checkpointer-round", part: "steps.request-sync-flush"},
 			{to: "rules.request-sync-flush"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [471]}
+		source: {section: "空きの確認とチェックポイント", lines: [490]}
 	}
 	"cleaner-redo": {
 		from:   "pageCleaner"
@@ -469,7 +474,7 @@ relations: {
 		to:     "redo"
 		label:  "書き出しの目標に 2 つの値を使う"
 		links:  [{to: "rules.cleaner-inputs"}]
-		source: {section: "空きの確認とチェックポイント", lines: [504]}
+		source: {section: "空きの確認とチェックポイント", lines: [524]}
 	}
 	"notifier-commit": {
 		from:   "redo.threads.flushNotifier"
@@ -477,23 +482,31 @@ relations: {
 		to:     "transactionCommit"
 		label:  "待っているスレッドを起こす"
 		links:  [{to: "rules.woken-by-notifier"}]
-		source: {section: "トランザクションのコミット", lines: [416]}
+		source: {section: "トランザクションのコミット", lines: [435]}
+	}
+	"flusher-commit": {
+		from:   "redo.threads.flusher"
+		kind:   "uses"
+		to:     "transactionCommit"
+		label:  "待っているスレッドを起こす"
+		links:  [{to: "rules.woken-by-notifier"}]
+		source: {section: "トランザクションのコミット", lines: [435]}
 	}
 }
 
 references: {
 	"refman-redo-log-ja": {
-		source: {section: "参考資料", lines: [572]}
+		source: {section: "参考資料", lines: [596]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.5 redo ログ"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-redo-log.html"
 	}
 	"refman-redo-log": {
-		source: {section: "参考資料", lines: [573]}
+		source: {section: "参考資料", lines: [597]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.5 Redo Log"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-redo-log.html"
 	}
 	"refman-file-space": {
-		source: {section: "参考資料", lines: [574]}
+		source: {section: "参考資料", lines: [598]}
 		title:  "MySQL 8.4 Reference Manual: 17.11.2 File Space Management"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-file-space.html"
 	}
@@ -501,40 +514,45 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [69, 84, 89, 252, 257, 278, 284, 289, 357, 366, 379, 387, 418, 420, 461, 537, 539]
+		lines:  [69, 84, 89, 252, 257, 278, 285, 290, 365, 376, 396, 406, 437, 439, 480, 559, 561]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"diagram-kind": {
-		lines:  [395]
+		lines:  [414]
 		reason: "図の種類を宣言する行で、節点も矢印も書かない"
 	}
 	"mysql-only": {
-		lines:  [102, 295, 464]
-		reason: "MineSQL が従わない MySQL の仕様 (持たない型、動かしながらの容量の変更、待ち方の設定をシステム変数で持つこと)。MineSQL の仕様は rules の no-legacy-types、capacity-config、wait-config が持つ"
+		lines:  [102, 301, 483]
+		reason: "MineSQL が従わない MySQL の仕様 (持たない型、動かしながらの容量の変更、待ち方の設定をシステム変数か固定の値で持つこと)。MineSQL の仕様は rules の no-legacy-types、capacity-config、wait-config が持つ"
 	}
 	// 次の 3 つの行は、MineSQL も従う部分を rules が引くので、従わない部分だけを外す
 	"mysql-only-stop-threads": {
-		lines:  [386]
+		lines:  [405]
 		part:   "設定で書き込みと同期の 4 本を止めると、コミットするスレッドが自分で書いて同期すること"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の always-background-threads が持つ"
 	}
 	"mysql-only-commit-modes": {
-		lines:  [419]
+		lines:  [438]
 		part:   "書くだけにする設定と、何もしない設定も選べること"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の commit-always-syncs が持つ"
 	}
 	"mysql-only-thread-concurrency": {
-		lines:  [538]
+		lines:  [560]
 		part:   "`innodb_thread_concurrency` の値を足すことと、その既定"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の margin-thread-count が持つ"
 	}
 	"mysql-only-note": {
 		lines:  [81]
-		part:   "行の括弧にある、一時テーブルスペースのページに使うこと"
+		part:   "行の括弧にある、一時テーブルスペースのページと、redo ログを止めている間の変更に使うこと"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の log-mode が持つ"
 	}
+	"mysql-only-log-directory": {
+		lines:  [291]
+		part:   "`innodb_log_group_home_dir` (既定はデータディレクトリ) で、ファイルを置くディレクトリを決めること"
+		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の file-directory が持つ"
+	}
 	"mysql-difference-notes": {
-		lines:  [85, 253, 285, 358, 359, 360, 361, 362, 388, 421, 540, 567]
+		lines:  [85, 253, 286, 366, 367, 368, 369, 370, 371, 372, 407, 440, 562, 591]
 		part:   "行の括弧にある、MySQL との違いと MySQL と同じことの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあるか同じかは、行を引く項目の differsFromMySQL が持つ"
 	}

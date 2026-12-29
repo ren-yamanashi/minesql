@@ -28,11 +28,13 @@ flows: {
 			}
 			"log-start": {
 				kind:  "action"
-				phase: "中の undo ログがすべてパージされたら"
+				phase: "そのロールバックセグメントを使うトランザクションがなくなり、中の undo ログがすべてパージされたら"
 				text:  "切り捨ての開始を専用のファイルに記録する"
 				actor: "ストレージエンジン"
 				next:  "recreate"
 				links: [
+					{to: "elements.undo.rollbackSegment"},
+					{to: "elements.transaction"},
 					{to: "elements.undo.purge"},
 					{to: "rules.redo-truncate"},
 				]
@@ -49,7 +51,7 @@ flows: {
 			}
 			"finish": {
 				kind:  "action"
-				text:  "切り捨ての終わりを記録してから、印を外す"
+				text:  "印を外してから、切り捨ての終わりを記録する"
 				links: [{to: "rules.redo-truncate"}]
 			}
 		}
@@ -101,12 +103,16 @@ rules: {
 		source: {section: "undo テーブルスペースの切り捨て", lines: [283]}
 	}
 	"recreate-size": {
-		of:         "undo"
-		shape:      "reaction"
-		on:         "ファイルを作り直す"
-		when:       "短い間に何度も伸びていた"
-		then:       "今の大きさの 1/4 で作り直す"
-		quantities: [{part: "then", subject: "作り直すファイルの大きさ", value: "今の大きさの 1/4"}]
+		of:    "undo"
+		shape: "reaction"
+		on:    "ファイルを作り直す"
+		when:  "ファイルを 1 回に伸ばす量が初期の大きさを超えていて、最後に伸ばしてから 1 秒たっていない"
+		then:  "今の大きさの 1/4 で作り直す"
+		quantities: [
+			{part: "when", subject: "ファイルを 1 回に伸ばす量", op: ">", value: "初期の大きさ"},
+			{part: "when", subject: "最後に伸ばしてからの時間", op: "<", value: 1, unit: "秒"},
+			{part: "then", subject: "作り直すファイルの大きさ", value: "今の大きさの 1/4"},
+		]
 		links: [
 			{to: "flows.truncate", part: "steps.recreate", as: "refines"},
 			{to: "elements.undoTablespace"},

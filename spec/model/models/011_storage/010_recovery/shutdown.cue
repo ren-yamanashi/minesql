@@ -8,7 +8,7 @@ rules: {
 		bounds:     {min: 0, max: 2}
 		quantities: [{part: "statement", subject: "正常終了の設定の既定", value: 1}]
 		links:      [{to: "rules.recovery-config", part: "rows.正常終了の設定"}]
-		source:     {section: "正常終了", lines: [206]}
+		source:     {section: "正常終了", lines: [209]}
 	}
 	"shutdown-by-setting": {
 		of:     "recovery"
@@ -28,7 +28,7 @@ rules: {
 			{to: "elements.recovery.rollbackThread"},
 			{to: "elements.purge"},
 		]
-		source: {section: "正常終了", lines: [207, 208, 209]}
+		source: {section: "正常終了", lines: [210, 211, 212]}
 	}
 	"recovery-after-setting-2": {
 		of:         "recovery"
@@ -40,7 +40,7 @@ rules: {
 			{to: "rules.next-startup-by-setting", part: "rows.2"},
 			{to: "rules.recovery-needed"},
 		]
-		source: {section: "正常終了", lines: [210]}
+		source: {section: "正常終了", lines: [213]}
 	}
 	"next-startup-by-setting": {
 		of:     "recovery"
@@ -59,7 +59,7 @@ rules: {
 			{to: "elements.recovery.rollbackThread"},
 			{to: "elements.purge"},
 		]
-		source: {section: "正常終了", lines: [212, 216, 217, 218]}
+		source: {section: "正常終了", lines: [215, 219, 220, 221]}
 	}
 	"no-change-buffer-merge-at-shutdown": {
 		of:               "recovery"
@@ -67,7 +67,7 @@ rules: {
 		statement:        "0 で変更バッファのマージはしない"
 		quantities:       [{part: "statement", subject: "正常終了の設定", value: 0}]
 		links:            [{to: "responsibilities.no-change-buffer-merge"}]
-		source:           {section: "正常終了", lines: [221]}
+		source:           {section: "正常終了", lines: [224]}
 		differsFromMySQL: true
 	}
 }
@@ -180,6 +180,6 @@ flows: {
 			{to: "responsibilities.shutdown", as: "refines"},
 			{to: "rules.shutdown-by-setting"},
 		]
-		source: {section: "正常終了", lines: [273, 274, 275, 276, 277, 278, 279, 280, 281]}
+		source: {section: "正常終了", lines: [279, 280, 281, 282, 283, 284, 285, 286, 287]}
 	}
 }

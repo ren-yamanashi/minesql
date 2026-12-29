@@ -202,7 +202,7 @@ rules: {
 			{key: ["ファイルの削除"], value: ["35", "パスの長さ (2)、パス"]},
 			{key: ["ファイルの伸長"], value: ["65", "伸ばし始めるファイル内の位置 (8)、伸ばす大きさ (8)"]},
 			{key: ["インデックスの一括ロードの印"], value: ["61", "インデックス ID (8)"]},
-			{key: ["動的メタデータ"], value: ["62", "種類ごとの記録の並び"]},
+			{key: ["動的メタデータ"], value: ["62", "種類の値 (1)、その種類の記録"]},
 			{key: ["区切り"], value: ["31", "なし"]},
 			{key: ["詰め物"], value: ["32", "なし"]},
 			{key: ["レコードの挿入"], value: ["67", "インデックスの情報、挿入の中身"]},
@@ -349,15 +349,12 @@ rules: {
 		values: ["値"]
 		rows: [
 			{key: ["固定長のフィールド"], value: ["その長さ"]},
-			{key: ["最大長が 255 バイト以下の可変長のフィールド"], value: ["0"]},
-			{key: ["最大長が 255 バイトを超える可変長のフィールド"], value: ["0x7FFF"]},
+			{key: ["最大長が 255 バイトを超えるか、BLOB、TEXT、JSON、空間のデータ型の可変長のフィールド"], value: ["0x7FFF"]},
+			{key: ["それ以外の可変長のフィールド"], value: ["0"]},
 		]
-		quantities: [
-			{part: "rows.最大長が 255 バイト以下の可変長のフィールド", subject: "フィールドの最大長", op: "<=", value: 255, unit: "バイト"},
-			{part: "rows.最大長が 255 バイトを超える可変長のフィールド", subject: "フィールドの最大長", op: ">", value: 255, unit: "バイト"},
-		]
-		links:  [{to: "layouts.index-info", part: "fields.フィールドごとの長さ", as: "refines"}]
-		source: {section: "redo ログレコード", lines: [199, 200]}
+		quantities: [{part: "rows.最大長が 255 バイトを超えるか、BLOB、TEXT、JSON、空間のデータ型の可変長のフィールド", subject: "フィールドの最大長", op: ">", value: 255, unit: "バイト"}]
+		links:      [{to: "layouts.index-info", part: "fields.フィールドごとの長さ", as: "refines"}]
+		source:     {section: "redo ログレコード", lines: [199, 200]}
 	}
 	"insert-compare": {
 		of:        "redo.record"
@@ -414,11 +411,27 @@ rules: {
 		shape:     "invariant"
 		on:        "短い挿入の形"
 		statement: "直前に挿入したレコードをカーソルのレコードにする"
+		exceptions: [{
+			when:      "1 件目"
+			statement: "下端レコードをカーソルのレコードにする"
+		}]
 		links: [
 			{to: "rules.log-mode", part: "rows.短い挿入の形"},
 			{to: "layouts.insert-body", part: "fields.カーソルのレコードの位置"},
 		]
 		source: {section: "redo ログレコード", lines: [233]}
+	}
+	"update-null-field": {
+		of:         "redo.record"
+		shape:      "invariant"
+		on:         "NULL にするフィールド"
+		statement:  "長さに 0xFFFFFFFF を書き、値を置かない"
+		quantities: [{part: "statement", subject: "長さ", value: "0xFFFFFFFF"}]
+		links: [
+			{to: "layouts.update-body", part: "fields.長さ", as: "refines"},
+			{to: "layouts.update-body", part: "fields.値", as: "refines"},
+		]
+		source: {section: "redo ログレコード", lines: [244]}
 	}
 	"dynamic-metadata-records": {
 		of:     "redo.record"
@@ -427,19 +440,16 @@ rules: {
 		keys:   ["種類"]
 		values: ["値", "種類の値の後ろに続く中身"]
 		rows: [
-			{
-				key:   ["インデックスの破損の印"]
-				value: ["1", "インデックスの数 (1)、インデックスごとにテーブルスペース ID (4) とインデックス ID (8)"]
-				notes: ["破損したインデックスがなければ、インデックスの破損の印の記録は置かない"]
-			},
+			{key: ["インデックスの破損の印"], value: ["1", "インデックスの数 (1)、インデックスごとにテーブルスペース ID (4) とインデックス ID (8)"]},
 			{key: ["AUTO_INCREMENT のカウンタ"], value: ["2", "カウンタの値 (0xFF で区切る)"]},
 		]
-		notes: ["種類ごとに次の形で並ぶ (種類の値の順)"]
+		notes:      ["動的メタデータの redo ログレコードは、1 つに 1 種類の記録だけを持つ"]
+		quantities: [{part: "notes.1", subject: "redo ログレコード 1 つが持つ記録の種類の数", value: 1, unit: "種類"}]
 		links: [
 			{to: "rules.record-types", part: "rows.動的メタデータ", as: "refines"},
 			{to: "layouts.dynamic-metadata-head"},
 			{to: "rules.integer-64-separated", from: "rows.AUTO_INCREMENT のカウンタ"},
 		]
-		source: {section: "redo ログレコード", lines: [245, 249, 250, 251]}
+		source: {section: "redo ログレコード", lines: [246, 250, 251]}
 	}
 }

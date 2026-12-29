@@ -50,7 +50,8 @@ elements: {
 			{to: "rules.restore-from-undo"},
 			{to: "rules.restored-state"},
 			{to: "rules.copy-dictionary-flag"},
-			{to: "rules.rollback-by-state"},
+			{to: "rules.cleanup-committed"},
+			{to: "rules.rollback-active-whole"},
 		]
 		source: {section: "構成要素", lines: [39, 40, 50]}
 	}
@@ -168,7 +169,7 @@ elements: {
 			{to: "rules.purge-start"},
 			{to: "rules.purge-continues"},
 		]
-		source: {section: "DDL ログの再生とパージの再開", lines: [267, 268]}
+		source: {section: "DDL ログの再生とパージの再開", lines: [272, 273]}
 	}
 	"server": {
 		name:     "サーバー"
@@ -178,7 +179,7 @@ elements: {
 		links:    [{to: "flows.startup"}]
 		source: [
 			{section: "クラッシュリカバリ", lines: [11]},
-			{section: "起動", lines: [229]},
+			{section: "起動", lines: [232]},
 		]
 	}
 }
@@ -223,7 +224,7 @@ relations: {
 		label: "進行中のものを戻す"
 		links: [
 			{to: "elements.recovery.restoredTransaction", part: "attributes.進行中かコミット済みか"},
-			{to: "rules.rollback-by-state", part: "rows.進行中のもの"},
+			{to: "rules.rollback-active-whole"},
 		]
 		source: {section: "構成要素", lines: [59]}
 	}
@@ -240,7 +241,7 @@ relations: {
 		kind:   "uses"
 		to:     "recovery.rollbackThread"
 		label:  "省く処理を決める"
-		links:  [{to: "rules.force-level-effects", part: "rows.3"}]
+		links:  [{to: "rules.force-level-effects", part: "rows.2"}]
 		source: {section: "構成要素", lines: [61]}
 	}
 	"recovery-doublewrite": {
@@ -257,7 +258,7 @@ relations: {
 		to:     "buffer"
 		label:  "適用したページが、ダーティーページとしてフラッシュリストに入る"
 		links:  [{to: "rules.applied-page-dirty"}]
-		source: {section: "redo ログの適用", lines: [121]}
+		source: {section: "redo ログの適用", lines: [122]}
 	}
 	"recovery-page-cleaner": {
 		from:   "recovery"
@@ -265,7 +266,7 @@ relations: {
 		to:     "buffer"
 		label:  "ページクリーナーが、ダーティーページをすべて書き出して止まる"
 		links:  [{to: "flows.shutdown", part: "steps.flush-all"}]
-		source: {section: "正常終了", lines: [277]}
+		source: {section: "正常終了", lines: [283]}
 	}
 	"transaction-table": {
 		from:   "recovery.restoredTransaction"
@@ -273,7 +274,7 @@ relations: {
 		to:     "transaction"
 		label:  "ID から引く表に入れる"
 		links:  [{to: "rules.register-restored"}]
-		source: {section: "未完了のトランザクションの復元", lines: [167]}
+		source: {section: "未完了のトランザクションの復元", lines: [169]}
 	}
 	"recovery-ddl": {
 		from:   "recovery"
@@ -281,7 +282,7 @@ relations: {
 		to:     "ddl"
 		label:  "DDL ログを再生する"
 		links:  [{to: "rules.replay-ddl-first"}, {to: "flows.startup", part: "steps.replay-ddl"}]
-		source: {section: "DDL ログの再生とパージの再開", lines: [265]}
+		source: {section: "DDL ログの再生とパージの再開", lines: [270]}
 	}
 	"recovery-purge": {
 		from:   "recovery"
@@ -289,7 +290,7 @@ relations: {
 		to:     "purge"
 		label:  "DDL ログの再生とバックグラウンドでのロールバックの開始の後に始める"
 		links:  [{to: "rules.purge-start"}, {to: "flows.startup", part: "steps.start-background"}]
-		source: {section: "DDL ログの再生とパージの再開", lines: [267]}
+		source: {section: "DDL ログの再生とパージの再開", lines: [272]}
 	}
 	"server-start": {
 		from:   "server"
@@ -297,7 +298,7 @@ relations: {
 		to:     "recovery"
 		label:  "起動する"
 		links:  [{to: "flows.startup", part: "steps.start"}]
-		source: {section: "起動", lines: [231]}
+		source: {section: "起動", lines: [234]}
 	}
 	"server-dictionary-recovery": {
 		from:  "server"
@@ -310,8 +311,8 @@ relations: {
 			{to: "elements.recovery.restoredTransaction", part: "attributes.ディクショナリを変更していたかの印"},
 		]
 		source: [
-			{section: "起動", lines: [239]},
-			{section: "戻す順序", lines: [254]},
+			{section: "起動", lines: [242]},
+			{section: "戻す順序", lines: [257]},
 		]
 	}
 	"server-post-recovery": {
@@ -325,20 +326,20 @@ relations: {
 			{to: "elements.recovery.rollbackThread"},
 		]
 		source: [
-			{section: "起動", lines: [241]},
-			{section: "戻す順序", lines: [255]},
+			{section: "起動", lines: [244]},
+			{section: "戻す順序", lines: [259]},
 		]
 	}
 }
 
 references: {
 	"refman-recovery": {
-		source: {section: "参考資料", lines: [301]}
+		source: {section: "参考資料", lines: [307]}
 		title:  "MySQL 8.4 Reference Manual: 17.18.2 InnoDB Recovery"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-recovery.html"
 	}
 	"refman-forcing-recovery": {
-		source: {section: "参考資料", lines: [302]}
+		source: {section: "参考資料", lines: [308]}
 		title:  "MySQL 8.4 Reference Manual: 17.20.3 Forcing InnoDB Recovery"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/forcing-innodb-recovery.html"
 	}
@@ -346,33 +347,38 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [66, 73, 78, 85, 90, 131, 137, 157, 162, 173, 178, 189, 195, 200, 205, 219]
+		lines:  [66, 73, 78, 85, 90, 132, 138, 158, 163, 175, 181, 192, 198, 203, 208, 222]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"no-difference": {
-		lines:  [74, 132]
+		lines:  [74, 133]
 		reason: "MineSQL 特有の仕様が無いことを述べる行。違いが無いことは、節の行を引く項目が differsFromMySQL を持たないことが持つ"
 	}
 	"diagram-kind": {
-		lines:  [228]
+		lines:  [231]
 		reason: "図の種類を述べる行。図の中身は flows の startup が持つ"
 	}
 	"mysql-only": {
-		lines:  [84, 171, 172, 184, 211]
-		reason: "MineSQL が従わない MySQL の仕様 (ダブルライトバッファを無効にしたときの扱い、テーブルへの意図排他ロックの取り直し、変更バッファの操作を止める段階、変更バッファのマージ)。MineSQL の仕様は rules の always-repair、no-table-lock-restore、force-level-effects、no-change-buffer-merge-at-shutdown が持つ"
+		lines:  [84, 167, 173, 174, 187, 214]
+		reason: "MineSQL が従わない MySQL の仕様 (ダブルライトバッファを無効にしたときの扱い、XA の準備済みのトランザクションを進行中として作る段階、テーブルへの意図排他ロックの取り直し、変更バッファの操作を止める段階、変更バッファのマージ)。MineSQL の仕様は rules の always-repair、no-prepared-restore、no-table-lock-restore、force-level-effects、no-change-buffer-merge-at-shutdown が持つ"
+	}
+	"mysql-only-prepared": {
+		lines:  [166, 170]
+		part:   "行の「XA の準備済みなら準備済み、」の句と「と準備済みのもの」の句"
+		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の no-prepared-restore が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [86, 158, 174, 190, 191, 201, 220, 221]
+		lines:  [86, 159, 176, 177, 193, 194, 204, 223, 224]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}
 	"mysql-only-system-variable": {
-		lines:  [179, 196, 206]
+		lines:  [182, 199, 209]
 		part:   "行の「システム変数で」の句"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の recovery-config が持つ"
 	}
 	"mysql-only-schema": {
-		lines:  [141]
+		lines:  [142]
 		part:   "行の「mysql スキーマの」の句"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の metadata-schema が持つ"
 	}

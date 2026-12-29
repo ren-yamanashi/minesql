@@ -6,7 +6,7 @@ responsibilities: {
 		does:  true
 		name:  "undo ログの割り当て"
 		text:  "トランザクションの最初の書き込みで、undo ログを割り当てる"
-		notes: ["割り当てでは、ロールバックセグメントと undo スロットを選ぶ"]
+		notes: ["割り当てでは、トランザクションのロールバックセグメントから undo スロットを選ぶ"]
 		links: [
 			{to: "elements.undo.log"},
 			{to: "elements.undo.rollbackSegment"},
@@ -193,7 +193,7 @@ terms: {
 			{to: "rules.record-number"},
 			{to: "rules.truncate-at-position"},
 		]
-		source: {section: "パージ", lines: [433]}
+		source: {section: "パージ", lines: [435]}
 	}
 }
 
@@ -210,7 +210,7 @@ rationales: {
 			{to: "rules.log-state-at-end"},
 			{to: "elements.undo.purge"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [449, 450, 451]}
+		source: {section: "MySQL の設計の要点", lines: [451, 452, 453]}
 	}
 	"keep-small-log": {
 		of:    "undo.log"
@@ -219,7 +219,7 @@ rationales: {
 			{to: "rules.log-state-at-end"},
 			{to: "rules.allocate-log"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [452]}
+		source: {section: "MySQL の設計の要点", lines: [454]}
 	}
 	"history-in-commit-order": {
 		of:      "undo.historyList"
@@ -230,7 +230,7 @@ rationales: {
 			{to: "terms.transaction-number"},
 			{to: "rules.purge-order"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [453, 454]}
+		source: {section: "MySQL の設計の要点", lines: [455, 456]}
 	}
 	"secondary-without-pointer": {
 		of:      "undo.readView"
@@ -243,7 +243,7 @@ rationales: {
 			{to: "terms.rollback-pointer"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [455, 456]}
+		source: {section: "MySQL の設計の要点", lines: [457, 458]}
 	}
 	"two-undo-tablespaces": {
 		of:         "undo"
@@ -255,7 +255,7 @@ rationales: {
 			{to: "rules.others-during-truncate"},
 			{to: "flows.truncate"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [457, 458]}
+		source: {section: "MySQL の設計の要点", lines: [459, 460]}
 	}
 	"fixed-configuration": {
 		of:    "undo"
@@ -275,7 +275,7 @@ rationales: {
 			{to: "rules.no-xa", from: "notes.2"},
 			{to: "rules.no-off-page-flag", from: "notes.2"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [462, 463, 464]}
+		source:           {section: "MineSQL の設計の要点", lines: [464, 465, 466]}
 		differsFromMySQL: ["notes.1", "notes.2"]
 	}
 }

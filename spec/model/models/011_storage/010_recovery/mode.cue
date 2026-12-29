@@ -8,7 +8,7 @@ rules: {
 		bounds:     {min: 0, max: 6}
 		quantities: [{part: "statement", subject: "リカバリを強制する段階の既定", value: 0}]
 		links:      [{to: "rules.recovery-config", part: "rows.リカバリを強制する段階"}]
-		source:     {section: "リカバリの強制的な実行", lines: [179]}
+		source:     {section: "リカバリの強制的な実行", lines: [182]}
 	}
 	"force-level-effects": {
 		of:     "recovery.forceLevel"
@@ -18,8 +18,8 @@ rules: {
 		values: ["処理"]
 		rows: [
 			{key: ["1"], value: ["破損したページを見つけても、サーバーを動かし続ける"]},
-			{key: ["2"], value: ["マスタースレッドとパージを動かさない"]},
-			{key: ["3"], value: ["復元したトランザクションを戻さない"]},
+			{key: ["2"], value: ["マスタースレッドとパージを動かさず、バックグラウンドでのロールバックとバッファプールの読み戻しも始めない"]},
+			{key: ["3"], value: ["ディクショナリを変更していたトランザクションも戻さず、コミット済みのものの後始末もしない"]},
 			{key: ["4"], value: ["3 に加えてテーブルへの書き込みを禁じる"]},
 			{key: ["5"], value: ["undo ログを見ず、未完了のトランザクションもコミット済みとして扱う"]},
 			{key: ["6"], value: ["redo ログを適用しない"]},
@@ -28,7 +28,13 @@ rules: {
 		links: [
 			{to: "rules.force-level", as: "refines"},
 			{to: "elements.purge", from: "rows.2"},
-			{to: "elements.recovery.rollbackThread", from: "rows.3"},
+			{to: "elements.recovery.rollbackThread", from: "rows.2"},
+			{to: "elements.buffer", from: "rows.2"},
+			{to: "rules.rollback-rest-background", part: "exceptions.1", from: "rows.2"},
+			{to: "rules.purge-start", part: "exceptions.1", from: "rows.2"},
+			{to: "rules.buffer-restore-after-ddl", part: "exceptions.1", from: "rows.2"},
+			{to: "rules.rollback-dictionary-first", from: "rows.3"},
+			{to: "rules.cleanup-committed", from: "rows.3"},
 			{to: "elements.recovery.restoredTransaction", from: "rows.3"},
 			{to: "rules.force-level-limits", part: "rows.4 以上", from: "rows.4"},
 			{to: "rules.restored-state", from: "rows.5"},
@@ -36,7 +42,7 @@ rules: {
 			{to: "elements.recovery.redoHash", from: "rows.6"},
 			{to: "elements.redo", from: "rows.6"},
 		]
-		source:           {section: "リカバリの強制的な実行", lines: [180, 181, 182, 183, 185, 186, 191]}
+		source:           {section: "リカバリの強制的な実行", lines: [183, 184, 185, 186, 188, 189, 194]}
 		differsFromMySQL: ["rows.4"]
 	}
 	"force-level-limits": {
@@ -61,14 +67,14 @@ rules: {
 			{to: "elements.ddl", from: "rows.1 以上"},
 			{to: "rules.read-only-startup", from: "rows.6"},
 		]
-		source: {section: "リカバリの強制的な実行", lines: [187, 188]}
+		source: {section: "リカバリの強制的な実行", lines: [190, 191]}
 	}
 	"read-only-startup": {
 		of:        "recovery"
 		shape:     "invariant"
 		statement: "読み取り専用の起動は起動時だけ指定でき、既定は無効"
 		links:     [{to: "rules.recovery-config", part: "rows.読み取り専用の起動"}]
-		source:    {section: "読み取り専用の起動", lines: [196]}
+		source:    {section: "読み取り専用の起動", lines: [199]}
 	}
 	"read-only-stops-on-recovery": {
 		of:    "recovery"
@@ -81,7 +87,7 @@ rules: {
 			{to: "rules.read-only-startup", as: "refines"},
 			{to: "rules.recovery-needed"},
 		]
-		source: {section: "読み取り専用の起動", lines: [197]}
+		source: {section: "読み取り専用の起動", lines: [200]}
 	}
 	"read-only-write-error": {
 		of:        "recovery"
@@ -90,7 +96,7 @@ rules: {
 		statement: "ストレージエンジンはテーブルへの書き込みをエラーにする"
 		actor:     "ストレージエンジン"
 		links:     [{to: "rules.read-only-startup", as: "refines"}]
-		source:    {section: "読み取り専用の起動", lines: [198]}
+		source:    {section: "読み取り専用の起動", lines: [201]}
 	}
 	"read-only-no-purge": {
 		of:        "recovery"
@@ -102,7 +108,7 @@ rules: {
 			{to: "elements.purge"},
 			{to: "rules.checkpoint-after-dictionary-recovery"},
 		]
-		source: {section: "読み取り専用の起動", lines: [199]}
+		source: {section: "読み取り専用の起動", lines: [202]}
 	}
 	"recovery-config": {
 		of:     "recovery"
@@ -126,9 +132,9 @@ rules: {
 			{to: "rules.shutdown-setting", from: "rows.正常終了の設定"},
 		]
 		source: [
-			{section: "リカバリの強制的な実行", lines: [190]},
-			{section: "読み取り専用の起動", lines: [201]},
-			{section: "正常終了", lines: [220]},
+			{section: "リカバリの強制的な実行", lines: [193]},
+			{section: "読み取り専用の起動", lines: [204]},
+			{section: "正常終了", lines: [223]},
 		]
 		differsFromMySQL: ["name"]
 	}

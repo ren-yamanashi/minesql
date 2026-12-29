@@ -4,13 +4,14 @@ rules: {
 	"file-place": {
 		of:         "redo.logFile"
 		shape:      "invariant"
-		statement:  "ファイルはデータディレクトリの `#innodb_redo` に置き、予備のファイルを含めて 32 本に保つ"
+		statement:  "ファイルは `#innodb_redo` に置き、予備のファイルを含めて 32 本に保つ"
 		quantities: [{part: "statement", subject: "予備のファイルを含めたファイルの数", value: 32, unit: "本"}]
 		links: [
 			{to: "rules.file-name"},
 			{to: "rules.recycle-oldest-file"},
+			{to: "rules.file-directory"},
 		]
-		source: {section: "redo ログファイル", lines: [290]}
+		source: {section: "redo ログファイル", lines: [291]}
 	}
 	"capacity-default": {
 		of:        "redo.logFile"
@@ -21,7 +22,7 @@ rules: {
 			{part: "statement", subject: "1 本の大きさ", value: "容量の 1/32"},
 		]
 		links:  [{to: "rules.file-size"}]
-		source: {section: "redo ログファイル", lines: [291]}
+		source: {section: "redo ログファイル", lines: [292]}
 	}
 	"file-lsn-range": {
 		of:        "redo.logFile"
@@ -32,20 +33,54 @@ rules: {
 			{to: "layouts.file-header-block-0", part: "fields.最初の LSN"},
 			{to: "rules.file-offset"},
 		]
-		source: {section: "redo ログファイル", lines: [292]}
+		source: {section: "redo ログファイル", lines: [293]}
 	}
 	"recycle-oldest-file": {
 		of:        "redo.logFile"
-		shape:     "invariant"
-		statement: "チェックポイントより前の部分だけになった最古のファイルは、名前を変えて予備のファイルにする"
+		shape:     "decision-table"
+		on:        "ファイルの管理のスレッドが、チェックポイントより前の部分だけになった最古のファイルを使い終えたファイルにするかを決める"
+		hitPolicy: "first"
+		conditions: [
+			"予備のファイルが 1 本もない",
+			"書き込みのスレッドが次のファイルを作れず、使い終えたファイルを要求した",
+			"容量を小さくしている途中",
+			"今あるファイルと予備のファイルの大きさの合計が、容量より小さい",
+		]
+		rows: [
+			{when: ["yes", "any", "any", "any"], then: "使い終えたファイルにする"},
+			{when: ["any", "yes", "any", "any"], then: "使い終えたファイルにする"},
+			{when: ["any", "any", "yes", "any"], then: "使い終えたファイルにする"},
+			{when: ["any", "any", "any", "yes"], then: "使い終えたファイルにする"},
+		]
+		actor:      "ファイルの管理のスレッド"
+		quantities: [{part: "conditions.1", subject: "予備のファイルの数", value: 0, unit: "本"}]
 		links: [
 			{to: "responsibilities.manage-files", as: "refines"},
 			{to: "elements.redo.checkpointLsn"},
 			{to: "elements.redo.threads.fileManager"},
-			{to: "rules.rename-to-spare"},
-			{to: "rules.spare-after-checkpoint"},
+			{to: "rules.consumed-file-to-spare"},
+			{to: "rules.consume-previous-file"},
+			{to: "elements.redo.threads.writer", from: "conditions.2"},
+			{to: "rules.capacity-default", from: "conditions.4"},
 		]
-		source: {section: "redo ログファイル", lines: [293]}
+		source: {section: "redo ログファイル", lines: [294, 295, 296, 297, 298]}
+	}
+	"consumed-file-to-spare": {
+		of:    "redo.logFile"
+		shape: "ordered-trial"
+		on:    "使い終えたファイル"
+		cases: [{
+			when: "本数と容量が許す"
+			then: "名前を変えて予備のファイルにする"
+		}]
+		otherwise: "削除する"
+		links: [
+			{to: "rules.recycle-oldest-file", as: "follows"},
+			{to: "rules.rename-to-spare", from: "cases.1"},
+			{to: "rules.file-place", from: "cases.1"},
+			{to: "rules.capacity-default", from: "cases.1"},
+		]
+		source: {section: "redo ログファイル", lines: [299]}
 	}
 	"use-spare-file": {
 		of:    "redo.threads.writer"
@@ -54,10 +89,10 @@ rules: {
 		then:  "予備のファイルを次のファイルとして使う"
 		actor: "書き込みのスレッド"
 		links: [
-			{to: "rules.recycle-oldest-file", as: "follows"},
+			{to: "rules.consumed-file-to-spare", as: "follows"},
 			{to: "rules.rename-from-spare"},
 		]
-		source: {section: "redo ログファイル", lines: [294]}
+		source: {section: "redo ログファイル", lines: [300]}
 	}
 	"log-block-size": {
 		of:        "redo.logFile.logBlock"
@@ -83,17 +118,31 @@ rules: {
 			{to: "layouts.log-block", part: "fields.エポック番号", from: "notes.1"},
 			{to: "layouts.log-block", part: "fields.最初の mini-transaction の位置", from: "notes.2"},
 		]
-		source: {section: "redo ログファイル", lines: [300, 301, 302]}
+		source: {section: "redo ログファイル", lines: [306, 307, 308]}
 	}
 	"write-ahead-padding": {
-		of:         "redo.threads.writer"
-		shape:      "invariant"
-		statement:  "書き込みのスレッドは、ブロックの途中までを書くとき、8192 バイト (既定) の区切りまで埋めて書く"
-		actor:      "書き込みのスレッド"
-		reasons:    [{kind: "purpose", text: "ファイルシステムが書き込みの前に既存の内容を読むのを防ぐ"}]
-		quantities: [{part: "statement", subject: "書き込みを埋める区切りの大きさの既定", value: 8192, unit: "バイト"}]
-		links:      [{to: "elements.redo.logFile.logBlock"}]
-		source:     {section: "redo ログファイル", lines: [303, 304]}
+		of:        "redo.threads.writer"
+		shape:     "decision-table"
+		on:        "書き込みのスレッドが、ブロックの途中までを書くとき"
+		hitPolicy: "unique"
+		conditions: [
+			"8192 バイト (既定) の区切りへ初めて書く",
+			"すでに埋めて書いた区切りの中",
+		]
+		rows: [
+			{when: ["yes", "no"], then: "その区切りまで埋めて書く"},
+			{when: ["no", "yes"], then: "ログブロックの終わりまでを 0 で埋めて書く"},
+		]
+		notes:   ["埋める範囲は、ファイルの末尾を超えない"]
+		actor:   "書き込みのスレッド"
+		reasons: [{part: "rows.1", kind: "purpose", text: "ファイルシステムが書き込みの前に既存の内容を読むのを防ぐ"}]
+		quantities: [
+			{part: "conditions.1", subject: "書き込みを埋める区切りの大きさの既定", value: 8192, unit: "バイト"},
+			{part: "rows.2", subject: "ログブロックの終わりまでを埋める値", value: 0},
+			{part: "notes.1", subject: "埋める範囲", op: "<=", value: "ファイルの末尾"},
+		]
+		links:  [{to: "elements.redo.logFile.logBlock"}]
+		source: {section: "redo ログファイル", lines: [309, 310, 311, 312]}
 	}
 	"file-name": {
 		of:        "redo.logFile"
@@ -114,7 +163,7 @@ rules: {
 			{to: "rules.rename-to-spare"},
 			{to: "rules.rename-from-spare"},
 		]
-		source: {section: "redo ログファイル", lines: [305, 306, 307, 308]}
+		source: {section: "redo ログファイル", lines: [313, 314, 315, 316]}
 	}
 	"rename-to-spare": {
 		of:    "redo.logFile"
@@ -127,9 +176,9 @@ rules: {
 		}]
 		links: [
 			{to: "rules.file-name", as: "refines"},
-			{to: "rules.recycle-oldest-file", as: "refines"},
+			{to: "rules.consumed-file-to-spare", part: "cases.1", as: "refines"},
 		]
-		source: {section: "redo ログファイル", lines: [309, 310]}
+		source: {section: "redo ログファイル", lines: [317, 318]}
 	}
 	"rename-from-spare": {
 		of:    "redo.logFile"
@@ -140,7 +189,7 @@ rules: {
 			{to: "rules.file-name", as: "refines"},
 			{to: "rules.use-spare-file", as: "refines"},
 		]
-		source: {section: "redo ログファイル", lines: [311]}
+		source: {section: "redo ログファイル", lines: [319]}
 	}
 	"file-size": {
 		of:         "redo.logFile"
@@ -152,7 +201,7 @@ rules: {
 			{to: "rules.capacity-default", as: "refines"},
 			{to: "rules.bound-file-size"},
 		]
-		source: {section: "redo ログファイル", lines: [312]}
+		source: {section: "redo ログファイル", lines: [320]}
 	}
 	"file-offset": {
 		of:         "redo.logFile"
@@ -171,7 +220,7 @@ rules: {
 			{to: "layouts.file-header", from: "terms.1"},
 			{to: "layouts.file-header-block-0", part: "fields.最初の LSN"},
 		]
-		source: {section: "redo ログファイル", lines: [313, 314, 315, 316]}
+		source: {section: "redo ログファイル", lines: [321, 322, 323, 324]}
 	}
 	"checksum-disabled": {
 		of:         "redo.logFile.logBlock"
@@ -186,7 +235,15 @@ rules: {
 			{to: "layouts.checkpoint-block", part: "fields.チェックサム", from: "notes.1"},
 			{to: "rules.checksum-config"},
 		]
-		source: {section: "redo ログファイル", lines: [355, 356]}
+		source: {section: "redo ログファイル", lines: [363, 364]}
+	}
+	"file-directory": {
+		of:               "redo.logFile"
+		shape:            "invariant"
+		statement:        "ファイルはデータディレクトリの `#innodb_redo` に置く"
+		links:            [{to: "rules.file-place", as: "refines"}]
+		source:           {section: "redo ログファイル", lines: [366]}
+		differsFromMySQL: true
 	}
 	"capacity-config": {
 		of:        "redo.logFile"
@@ -196,7 +253,7 @@ rules: {
 			{to: "rules.capacity-default", as: "refines"},
 			{to: "rules.capacity-bounds"},
 		]
-		source:           {section: "redo ログファイル", lines: [358]}
+		source:           {section: "redo ログファイル", lines: [367]}
 		differsFromMySQL: true
 	}
 	"no-encryption-block": {
@@ -207,7 +264,18 @@ rules: {
 			{to: "layouts.file-header", part: "fields.暗号化の情報", as: "refines"},
 			{to: "responsibilities.no-encryption-archive"},
 		]
-		source:           {section: "redo ログファイル", lines: [359]}
+		source:           {section: "redo ログファイル", lines: [368]}
+		differsFromMySQL: true
+	}
+	"no-length-top-bit": {
+		of:        "redo.logFile.logBlock"
+		shape:     "invariant"
+		statement: "ログブロックのデータの長さの最上位ビット (0x8000) は立てない"
+		links: [
+			{to: "layouts.log-block", part: "fields.データの長さ", as: "refines"},
+			{to: "responsibilities.no-encryption-archive"},
+		]
+		source:           {section: "redo ログファイル", lines: [369]}
 		differsFromMySQL: true
 	}
 	"write-ahead-config": {
@@ -215,7 +283,7 @@ rules: {
 		shape:            "invariant"
 		statement:        "書き込みを埋める区切りの大きさは、サーバーの設定ファイルの値で持つ"
 		links:            [{to: "rules.write-ahead-padding", as: "refines"}]
-		source:           {section: "redo ログファイル", lines: [360]}
+		source:           {section: "redo ログファイル", lines: [370]}
 		differsFromMySQL: true
 	}
 	"checksum-config": {
@@ -224,7 +292,7 @@ rules: {
 		statement:        "ログブロックのチェックサムを計算するかは、サーバーの設定ファイルの値で持つ"
 		notes:            ["既定は計算する"]
 		links:            [{to: "rules.checksum-disabled", as: "refines"}]
-		source:           {section: "redo ログファイル", lines: [361]}
+		source:           {section: "redo ログファイル", lines: [371]}
 		differsFromMySQL: ["statement"]
 	}
 	"no-disabled-flags": {
@@ -235,7 +303,7 @@ rules: {
 			{to: "layouts.file-header-block-0", part: "fields.フラグ", as: "refines"},
 			{to: "responsibilities.no-disable-statement"},
 		]
-		source:           {section: "redo ログファイル", lines: [362]}
+		source:           {section: "redo ログファイル", lines: [372]}
 		differsFromMySQL: true
 	}
 }
