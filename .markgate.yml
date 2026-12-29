@@ -2,6 +2,12 @@
 # `spec-model review verify` names one gate of each kind for every module under spec/model/models,
 # so a new module needs its gates here. A module needs its coverage-review gate once it has a table in spec/visualize/coverage.
 gates:
+  mysql-review-011-storage-002-page:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/docs/011_storage/002_page/tablespace_page.md"
+
   mysql-review-011-storage-003-buffer:
     hash: files
     state_dir: spec/model/reviewed
@@ -13,6 +19,12 @@ gates:
     state_dir: spec/model/reviewed
     include:
       - "spec/docs/011_storage/004_btree/btree.md"
+
+  property-review-011-storage-002-page:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/002_page/**"
 
   property-review-011-storage-003-buffer:
     hash: files
