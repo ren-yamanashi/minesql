@@ -1,0 +1,617 @@
+{
+  "elements.redo": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.miniTransaction": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.record": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.lsn": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.logBuffer": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.logFile": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.logFile.fileHeader": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.logFile.logBlock": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.checkpointLsn": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.threads": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.threads.writer": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.threads.flusher": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.threads.writeNotifier": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.threads.flushNotifier": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.threads.checkpointer": {
+    "pages": ["redo-overview"]
+  },
+  "elements.redo.threads.fileManager": {
+    "pages": ["redo-overview"]
+  },
+  "elements.btree": {
+    "pages": ["redo-overview"]
+  },
+  "elements.undo": {
+    "pages": ["redo-overview"]
+  },
+  "elements.buffer": {
+    "reason": "Not shown yet: the overview draws the flush list of the buffer pool, and not the pool"
+  },
+  "elements.flushList": {
+    "pages": ["redo-overview"]
+  },
+  "elements.pageCleaner": {
+    "reason": "Not shown yet: the overview draws no page cleaner. What it takes from the redo log belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "elements.transactionCommit": {
+    "pages": ["redo-overview"]
+  },
+  "elements.recovery": {
+    "pages": ["redo-overview"]
+  },
+  "elements.masterThread": {
+    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+  },
+  "relations.file-header": {
+    "pages": ["redo-overview"]
+  },
+  "relations.file-block": {
+    "pages": ["redo-overview"]
+  },
+  "relations.threads-writer": {
+    "pages": ["redo-overview"]
+  },
+  "relations.threads-flusher": {
+    "pages": ["redo-overview"]
+  },
+  "relations.threads-write-notify": {
+    "pages": ["redo-overview"]
+  },
+  "relations.threads-flush-notify": {
+    "pages": ["redo-overview"]
+  },
+  "relations.threads-checkpointer": {
+    "pages": ["redo-overview"]
+  },
+  "relations.threads-file-manager": {
+    "pages": ["redo-overview"]
+  },
+  "relations.mini-transaction-records": {
+    "pages": ["redo-overview"]
+  },
+  "relations.records-buffer": {
+    "pages": ["redo-overview"]
+  },
+  "relations.threads-buffer": {
+    "pages": ["redo-overview"]
+  },
+  "relations.threads-file": {
+    "pages": ["redo-overview"]
+  },
+  "relations.buffer-file": {
+    "pages": ["redo-overview"]
+  },
+  "relations.checkpoint-header": {
+    "pages": ["redo-overview"]
+  },
+  "relations.btree-mini-transaction": {
+    "pages": ["redo-overview"]
+  },
+  "relations.undo-mini-transaction": {
+    "pages": ["redo-overview"]
+  },
+  "relations.buffer-checkpoint": {
+    "pages": ["redo-overview"]
+  },
+  "relations.commit-buffer": {
+    "pages": ["redo-overview"]
+  },
+  "relations.recovery-file": {
+    "pages": ["redo-overview"]
+  },
+  "relations.mini-transaction-flush-list": {
+    "pages": ["redo-overview"]
+  },
+  "relations.checkpointer-flush-list": {
+    "pages": ["redo-overview"]
+  },
+  "relations.checkpointer-buffer": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "relations.cleaner-redo": {
+    "reason": "Not shown yet: the overview draws no page cleaner. What it takes from the redo log belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "relations.notifier-commit": {
+    "pages": ["redo-overview"]
+  },
+  "relations.flusher-commit": {
+    "pages": ["redo-overview"]
+  },
+  "responsibilities.mini-transaction": {
+    "pages": ["redo-overview"]
+  },
+  "responsibilities.record-format": {
+    "pages": ["redo-overview"]
+  },
+  "responsibilities.assign-lsn": {
+    "pages": ["redo-overview"]
+  },
+  "responsibilities.write-sync": {
+    "pages": ["redo-overview"]
+  },
+  "responsibilities.durable-commit": {
+    "pages": ["redo-overview"]
+  },
+  "responsibilities.checkpoint": {
+    "pages": ["redo-overview"]
+  },
+  "responsibilities.free-space": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "responsibilities.manage-files": {
+    "pages": ["redo-overview"]
+  },
+  "responsibilities.no-encryption-archive": {
+    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+  },
+  "responsibilities.no-disable-statement": {
+    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+  },
+  "responsibilities.no-apply": {
+    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+  },
+  "responsibilities.no-incomplete-transaction": {
+    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+  },
+  "terms.data-bytes": {
+    "pages": ["redo-overview"]
+  },
+  "terms.order-window": {
+    "reason": "Not shown yet: the overview shows that mini-transactions copy at the same time, without the width of 2 MiB for the order of the flush list"
+  },
+  "terms.group-commit": {
+    "pages": ["redo-overview"]
+  },
+  "terms.spin": {
+    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+  },
+  "rationales.changed-part-by-type": {
+    "reason": "Not shown yet: the overview says that a record has only the changed part of a page, without the reason that this keeps the redo log small"
+  },
+  "rationales.write-ahead-logging": {
+    "reason": "Not shown yet: the overview shows that a page is written after the sync of the redo log, without the reason for the order"
+  },
+  "rationales.background-write-sync": {
+    "pages": ["redo-overview"]
+  },
+  "rationales.concurrent-buffer-copy": {
+    "reason": "Not shown yet: the overview shows that mini-transactions copy at the same time, without the width of 2 MiB for the order of the flush list"
+  },
+  "rationales.two-checkpoint-blocks": {
+    "pages": ["redo-overview"]
+  },
+  "rationales.reuse-files": {
+    "reason": "Not shown yet: the overview shows that a file is used again, without the reason that this keeps the files within the capacity"
+  },
+  "rationales.default-configuration": {
+    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+  },
+  "flows.checkpointer-round": {
+    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "flows.commit-wait": {
+    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+  },
+  "flows.mini-transaction-commit": {
+    "pages": ["redo-overview"]
+  },
+  "rules.always-background-threads": {
+    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+  },
+  "rules.body-by-type": {
+    "pages": ["redo-overview"]
+  },
+  "rules.buffer-size-default": {
+    "pages": ["redo-overview"]
+  },
+  "rules.checkpoint-candidate": {
+    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.checkpoint-read-order": {
+    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.collect-records": {
+    "pages": ["redo-overview"]
+  },
+  "rules.concurrent-copy": {
+    "pages": ["redo-overview"]
+  },
+  "rules.file-place": {
+    "pages": ["redo-overview"]
+  },
+  "rules.capacity-default": {
+    "pages": ["redo-overview"]
+  },
+  "rules.file-lsn-range": {
+    "pages": ["redo-overview"]
+  },
+  "rules.free-check-wait": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.capacity-bounds": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.bound-file-size": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.logical-capacity": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.notify-by-writer": {
+    "pages": ["redo-overview"]
+  },
+  "rules.notify-by-flusher": {
+    "pages": ["redo-overview"]
+  },
+  "rules.commit-waits-sync": {
+    "pages": ["redo-overview"]
+  },
+  "rules.persist-metadata-on-checkpoint": {
+    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.recycle-oldest-file": {
+    "reason": "Not shown yet: the overview shows that the oldest file becomes a spare file under a new name, without the conditions for it"
+  },
+  "rules.consumed-file-to-spare": {
+    "reason": "Not shown yet: the overview shows that the oldest file becomes a spare file under a new name, without the conditions for it"
+  },
+  "rules.reserve-by-data-bytes": {
+    "pages": ["redo-overview"]
+  },
+  "rules.lsn-from-data-bytes": {
+    "pages": ["redo-overview"]
+  },
+  "rules.lsn-in-data-part": {
+    "reason": "Not shown yet: the overview shows the formula of the LSN and one example, without the statement that every LSN is in the data of a log block"
+  },
+  "rules.initial-lsn": {
+    "reason": "Not shown yet: the overview takes 8204 as the start of an example, without saying that it is the first LSN of a data directory"
+  },
+  "rules.reserve-on-commit": {
+    "pages": ["redo-overview"]
+  },
+  "rules.copy-on-commit": {
+    "pages": ["redo-overview"]
+  },
+  "rules.release-after-copy": {
+    "pages": ["redo-overview"]
+  },
+  "rules.record-count-mark": {
+    "pages": ["redo-overview"]
+  },
+  "rules.log-mode": {
+    "reason": "Not shown yet: the overview shows a mini-transaction that records every change, which is the default mode"
+  },
+  "rules.free-check-before-start": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.newest-modification-lsn": {
+    "reason": "Not shown yet: the overview says that a page is written after the redo log up to its newest change, without saying that this LSN is the end LSN of the mini-transaction"
+  },
+  "rules.type-groups": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.no-legacy-types": {
+    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+  },
+  "rules.no-transaction-id": {
+    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+  },
+  "rules.compressed-integer": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.integer-64-forms": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.integer-64-high-compressed": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.integer-64-separated": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.type-only-records": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.file-operation-page-number": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.record-types": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.record-positions": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.path-terminator": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.type-effects": {
+    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+  },
+  "rules.clustered-delete-mark-values": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.apply-system-columns": {
+    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+  },
+  "rules.secondary-update-system-columns": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.undo-first": {
+    "pages": ["redo-overview"]
+  },
+  "rules.unique-field-count": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.field-length": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.insert-compare": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.insert-compare-mismatch": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.insert-end-length": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.insert-mark": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.short-insert-cursor": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.update-null-field": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.dynamic-metadata-records": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "rules.use-spare-file": {
+    "reason": "Not shown yet: the overview draws a spare file after the file being written, without the moment when it becomes the next file"
+  },
+  "rules.log-block-size": {
+    "pages": ["redo-overview"]
+  },
+  "rules.woken-by-notifier": {
+    "pages": ["redo-overview"]
+  },
+  "rules.group-commit": {
+    "pages": ["redo-overview"]
+  },
+  "rules.commit-always-syncs": {
+    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+  },
+  "rules.write-ahead-padding": {
+    "reason": "Not shown yet: the overview shows the range that the log writer writes next, without the padding of the write"
+  },
+  "rules.file-name": {
+    "pages": ["redo-overview"]
+  },
+  "rules.rename-to-spare": {
+    "pages": ["redo-overview"]
+  },
+  "rules.rename-from-spare": {
+    "reason": "Not shown yet: the overview draws a spare file after the file being written, without the moment when it becomes the next file"
+  },
+  "rules.file-size": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.file-offset": {
+    "pages": ["redo-overview"]
+  },
+  "rules.checksum-disabled": {
+    "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
+  },
+  "rules.file-directory": {
+    "pages": ["redo-overview"]
+  },
+  "rules.capacity-config": {
+    "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
+  },
+  "rules.no-encryption-block": {
+    "pages": ["redo-overview"]
+  },
+  "rules.no-length-top-bit": {
+    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+  },
+  "rules.write-ahead-config": {
+    "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
+  },
+  "rules.checksum-config": {
+    "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
+  },
+  "rules.no-disabled-flags": {
+    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+  },
+  "rules.write-checkpoint": {
+    "pages": ["redo-overview"]
+  },
+  "rules.alternate-checkpoint-blocks": {
+    "pages": ["redo-overview"]
+  },
+  "rules.align-checkpoint-blocks": {
+    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+  },
+  "rules.checkpointer-interval": {
+    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.checkpointer-round-check": {
+    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.request-sync-flush": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.sync-flush-gap": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.sync-flush-request-lsn": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.sync-flush-lsn-requested-checkpoint": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.sync-flush-lsn-limit": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.checkpoint-write-condition": {
+    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.checkpoint-distance": {
+    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.wake-file-manager": {
+    "pages": ["redo-overview"]
+  },
+  "rules.consume-previous-file": {
+    "reason": "Not shown yet: the overview shows that the oldest file becomes a spare file under a new name, without the conditions for it"
+  },
+  "rules.recovery-reads-newer": {
+    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+  },
+  "rules.apply-by-page-lsn": {
+    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+  },
+  "rules.write-contiguous": {
+    "pages": ["redo-overview"]
+  },
+  "rules.flush-order-window": {
+    "reason": "Not shown yet: the overview shows that mini-transactions copy at the same time, without the width of 2 MiB for the order of the flush list"
+  },
+  "rules.wait-flush-order-window": {
+    "reason": "Not shown yet: the overview shows that mini-transactions copy at the same time, without the width of 2 MiB for the order of the flush list"
+  },
+  "rules.buffer-size-config": {
+    "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
+  },
+  "rules.write-wait": {
+    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+  },
+  "rules.spin-limit": {
+    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+  },
+  "rules.sync-time-average": {
+    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+  },
+  "rules.cpu-usage-interval": {
+    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+  },
+  "rules.cpu-usage": {
+    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+  },
+  "rules.wait-event-index": {
+    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+  },
+  "rules.notify-up-to-synced": {
+    "pages": ["redo-overview"]
+  },
+  "rules.sleep-time": {
+    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+  },
+  "rules.wait-config": {
+    "reason": "Not shown yet: the overview shows only that a thread waits for its LSN and is woken up. How it waits (the spin, the events, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+  },
+  "rules.writer-capacity": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.others-capacity": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.sync-flush-bound": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.aggressive-checkpoint-bound": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.adaptive-flush-bound": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.free-check-margin": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.concurrency-margin": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.margin-thread-count": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.free-check-capacity": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.free-check-limit": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.free-check-limit-zero": {
+    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.cleaner-inputs": {
+    "reason": "Not shown yet: the overview draws no page cleaner. What it takes from the redo log belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.age-limit": {
+    "reason": "Not shown yet: the overview draws no page cleaner. What it takes from the redo log belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "rules.age-floor-base": {
+    "reason": "Not shown yet: the overview draws no page cleaner. What it takes from the redo log belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+  },
+  "layouts.file-header": {
+    "pages": ["redo-overview"]
+  },
+  "layouts.file-header-block-0": {
+    "reason": "Not shown yet: the overview draws what each block of the file header is for. The bytes inside a block belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "layouts.checkpoint-block": {
+    "reason": "Not shown yet: the overview draws what each block of the file header is for. The bytes inside a block belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "layouts.log-block": {
+    "pages": ["redo-overview"]
+  },
+  "layouts.record-head": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "layouts.dynamic-metadata-head": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "layouts.index-info": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "layouts.row-version-info": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "layouts.system-columns": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "layouts.insert-body": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  },
+  "layouts.update-body": {
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+  }
+}

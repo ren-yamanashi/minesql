@@ -105,7 +105,7 @@
     "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
   },
   "relations.redo-flush": {
-    "reason": "Not shown yet: no page has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
+    "reason": "Not shown yet: no page of the buffer pool has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
   },
   "relations.cleaner-redo": {
     "pages": ["buffer-overview"]
@@ -474,7 +474,7 @@
     "pages": ["buffer-operate"]
   },
   "rules.checkpoint-from-tail": {
-    "reason": "Not shown yet: no page has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
+    "reason": "Not shown yet: no page of the buffer pool has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
   },
   "rules.page-table-entries": {
     "pages": ["buffer-operate"]
@@ -561,6 +561,6 @@
     "reason": "Not shown yet: the simulation runs one operation at a time, so the pin of a block does not grow while the block is written"
   },
   "rules.checkpoint-advance": {
-    "reason": "Not shown yet: no page has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
+    "reason": "Not shown yet: no page of the buffer pool has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
   }
 }
