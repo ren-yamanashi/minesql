@@ -115,10 +115,12 @@ A step from one form to the next can lose a statement or change what a statement
 
 ## Check of the texts on the pages (planned)
 
-- The check covers the Japanese texts that a page shows: the sentences of the items of the model, and the texts written in the code of the pages. A script writes the texts to one list, and `vp run check` fails when the list differs from the texts
-- The glossary (`spec/docs/glossary.md`) gives the word to use for a thing and the words not to use for it. `vp run check` fails when a text of the list has a word not to use
-  - Example: the glossary tells to write デフォルトスキーマ, and a text writes 既定スキーマ
-  - The glossary marks a word not to use that is also the word for another thing, and the tool does not look for a marked word (e.g. the glossary tells not to write レベル for the severity of an error, and レベル is the word for a level of a B+Tree)
+- The check covers the Japanese texts that a page shows: the sentences of the items of the model, and the texts written in the code of the pages. A script writes the texts to one list with the module of each text, and `vp run check` fails when the list differs from the texts
+- The glossary (`spec/docs/glossary.md`) gives the word to use for a thing and the words not to use for it, and names the modules whose texts the words apply to. `vp run check` fails when a text of one of these modules has a word not to use
+  - Example: the glossary tells to write LSN in the texts of the redo log and of the buffer pool, and a text of the buffer pool writes ログシーケンス番号
+  - The tool does not look for the word in the texts of the other modules. Example: the glossary tells not to write レベル for the severity of an error in the texts of the protocol, and a text of the B+Tree writes レベル for a level of the tree
+  - The tool does not look for a word not to use inside the word to use (e.g. リカバリ inside クラッシュリカバリ)
+  - The glossary marks a word not to use that the texts of the same modules also need as an ordinary word, and the tool does not look for a marked word. Example: the glossary tells not to write 固定 for a Pin, and a text of the buffer pool says that the number of the rw-locks is fixed at 16 (16 で固定)
 - No tool judges whether two words name the same thing, or whether a sentence says enough, so an AI agent other than the author of a change reviews the changed texts as a skill describes. The reviewing agent reports
   - a word that names the same thing as another word of the texts or of the glossary. Example: the pages call a rule of the model both 規則 and 決まり
   - a use of a marked word for the thing that the glossary tells not to use the word for
