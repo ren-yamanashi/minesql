@@ -22,7 +22,10 @@ flows: {
 				question: "ページテーブルにあるか"
 				yes:      "pin-latch"
 				no:       "has-free"
-				links:    [{to: "elements.buffer.pageTable"}]
+				links: [
+					{to: "elements.buffer.pageTable"},
+					{to: "rules.page-table-pin"},
+				]
 			}
 			"has-free": {
 				kind:     "decision"
@@ -52,13 +55,17 @@ flows: {
 				links: [
 					{to: "elements.buffer.pageTable"},
 					{to: "terms.midpoint"},
+					{to: "rules.lookup-before-register"},
 				]
 			}
 			"read": {
-				kind:  "action"
-				text:  "ディスクから読み込み、チェックサムを照合する"
-				next:  "pin-latch"
-				links: [{to: "elements.tablespace"}]
+				kind: "action"
+				text: "ディスクから読み込み、チェックサムを照合する"
+				next: "pin-latch"
+				links: [
+					{to: "elements.tablespace"},
+					{to: "rules.read-latch"},
+				]
 			}
 			"pin-latch": {
 				kind:    "action"

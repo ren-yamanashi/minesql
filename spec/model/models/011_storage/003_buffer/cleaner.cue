@@ -411,10 +411,13 @@ flows: {
 				no:       "no-target"
 			}
 			"target": {
-				kind:  "action"
-				text:  "ダーティーページ率と redo ログの量から目標のページ数を決める"
-				next:  "scan-lru"
-				links: [{to: "rules.flush-target"}]
+				kind: "action"
+				text: "ダーティーページ率と redo ログの量から目標のページ数を決める"
+				next: "scan-lru"
+				links: [
+					{to: "rules.flush-target"},
+					{to: "rules.target-inputs"},
+				]
 			}
 			"no-target": {
 				kind:  "action"
@@ -522,6 +525,7 @@ flows: {
 				links: [
 					{to: "elements.buffer.freeList"},
 					{to: "rules.free-removes-from-table"},
+					{to: "rules.stay-in-lru-if-pinned"},
 				]
 			}
 		}

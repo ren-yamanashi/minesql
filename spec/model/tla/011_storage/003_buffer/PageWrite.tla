@@ -2,6 +2,7 @@
 \* The page of one block is written while a mini-transaction changes it, and the block is reused for another page.
 \* A quoted name (e.g. "rules.pin") is the item of the model of the buffer pool that a definition describes.
 \* The redo log and the doublewrite files are left out, because no crash happens here.
+\* The X latch that a thread holds while it reads a page into the block is left out, because the read is one step.
 EXTENDS Integers
 
 CONSTANTS
@@ -100,6 +101,7 @@ Clean(w) ==
     /\ pc' = [pc EXCEPT ![w] = IF CleanBeforeRelease THEN "release" ELSE "idle"]
     /\ UNCHANGED <<page, mem, pin, latch, disk, newest, changes, mtr, copy>>
 
+\* "rules.clean-after-write": the SX latch is released after the block is clean and out of the flush list
 Release(w) ==
     /\ pc[w] = "release"
     /\ latch' = "none"

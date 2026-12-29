@@ -104,8 +104,12 @@ rules: {
 			{part: "rows.ページを読むスレッド", on: "ブロック", mode: "S"},
 			{part: "rows.ページを変えるスレッド", on: "ブロック", mode: "X"},
 			{part: "rows.ページを変えるスレッド", on: "テーブルスペースがページの割り当てに使うページのブロック", mode: "SX"},
+			{part: "rows.ページを変えるスレッド", on: "ファイル上のリストに node を足すときの、隣の node を置くページのブロック", mode: "SX"},
 		]
-		examples: [{part: "rows.ページを変えるスレッド", given: "FSP ヘッダーを置く先頭のページ", result: "SX ラッチで変える"}]
+		examples: [
+			{part: "rows.ページを変えるスレッド", given: "FSP ヘッダーを置く先頭のページ", result: "SX ラッチで変える"},
+			{part: "rows.ページを変えるスレッド", given: "History List に node を足すときの、隣の node を置くページ", result: "SX ラッチで変える"},
+		]
 		links: [
 			{to: "elements.buffer.block", part: "attributes.ラッチ"},
 			{to: "elements.tablespace", from: "rows.ページを変えるスレッド"},

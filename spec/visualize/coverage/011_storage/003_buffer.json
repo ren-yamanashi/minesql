@@ -351,7 +351,7 @@
     "pages": ["buffer-questions"]
   },
   "rules.dblwr-reuse": {
-    "reason": "Not shown yet: the simulation writes one batch or one page at a time and syncs no data file, so it uses no segment and no slot a second time"
+    "reason": "Not shown yet: the simulation shows only that the next write replaces the copies in the doublewrite file, and has no step that waits for the sync of the data file before it"
   },
   "rules.recover-from-copy": {
     "pages": ["buffer-overview"]

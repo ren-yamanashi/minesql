@@ -77,7 +77,7 @@
 
 ### ページテーブル (InnoDB の page hash)
 
-- 大きさはブロック数の 2 倍で、rw ロックの配列で守る: [buf0buf.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0buf.cc#L1366-L1373)、[buf0buf.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/buf0buf.h#L2360-L2363)
+- 大きさはブロック数の 2 倍より大きい素数で、rw ロックの配列で守る: [buf0buf.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0buf.cc#L1366-L1373)、[buf0buf.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/buf0buf.h#L2360-L2363)
 - rw ロックの数 16 (変えるシステム変数はデバッグ用のビルドだけ): [srv0srv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/srv/srv0srv.cc#L446)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22538-L22544)
 
 ### ページクリーナー

@@ -849,6 +849,17 @@ function latchProblemsIn(pool: Pool, frames: readonly Frame[]): string[] {
   });
 }
 
+/** The steps that release the X latch of a block before the block has the LSN of the change and is in the flush list. */
+function earlyReleasesIn(pool: Pool, frames: readonly Frame[]): string[] {
+  return frames.flatMap(({ pool: shown }, at) => {
+    const before = at === 0 ? pool : frames[at - 1].pool;
+    return shown.blocks
+      .filter(({ id, latch }) => blockOf(before, id).latch === "X" && latch !== "X")
+      .filter(({ id, newestLsn }) => newestLsn !== shown.lsn || !shown.flush.includes(id))
+      .map(({ id }) => `step ${at}: the X latch of the block ${id} is released before the change is recorded`);
+  });
+}
+
 /** The pages that a step wrote to the data file without a copy of the same LSN in the doublewrite files. */
 function uncopiedIn(pool: Pool, frames: readonly Frame[]): number[] {
   return frames.flatMap(({ pool: written }, at) => {
@@ -934,6 +945,24 @@ describe("run, on any pool", () => {
 
           // THEN
           expect(latchProblemsIn(before, frames)).toEqual([]);
+        }
+      }),
+    );
+  });
+
+  it("releases the X latch of a changed block only once the block has the LSN of the change and is in the flush list", async () => {
+    await fc.assert(
+      fc.property(operations, (list) => {
+        let pool = startPool();
+        // GIVEN a change of a clean page and one of a dirty page before the operations
+        for (const operation of [...modifies(1, 1), ...list]) {
+          // WHEN
+          const frames = run(pool, operation);
+          const before = pool;
+          pool = last(frames);
+
+          // THEN
+          expect(earlyReleasesIn(before, frames)).toEqual([]);
         }
       }),
     );
