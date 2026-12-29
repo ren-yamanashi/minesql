@@ -82,12 +82,17 @@ A step from one form to the next can lose a statement or change what a statement
 
 ## Tests over every item of the model
 
-- The tests verify that the class diagrams draw the whole model. The tests name no item and no field, so a test fails when the model or the schema gains something that the diagrams do not draw
+- The tests verify that the class diagrams draw the whole model. The tests name no item and, with the one exception below, no field, so a test fails when the model or the schema gains something that the diagrams do not draw
   - Every element, every kind of an element and every relation is drawn in the diagram of some level
-  - (planned) The details that open from a box or a line contain every value of the fields of the item
-  - (planned) Every other item (e.g. a rule, a flow) opens from the details of some box or line
+  - The details of an item contain every value of the fields of the item, at any depth
+  - Every item that names another item, or that another item names (e.g. a rule, a flow), opens from a box, from a line, or from the details that open from one of the two
 - Example: a field is added to the schema for the rules, and the details of a rule do not show the field. The test fails without a change of the test
-- The tests do not verify that a person can read the diagram
+- The tests do not look in the diagrams for two kinds of items, and the second kind is the one place where a test names a field
+  - An item that names no item and that no item names (e.g. a reference, a line left out of the model). It opens only from the list of the items beside the diagram
+  - An element outside the module that no relation names (e.g. the locks in the model of the B+Tree, which a responsibility names). It opens from the details of an item that names it
+- The tests do not verify
+  - that a person can read the diagram
+  - that a value is shown at the place of its field, since a test finds a text anywhere in the details
 
 ## Coverage of the model by the pages (planned)
 
