@@ -1,5 +1,5 @@
 import { findNode, type Key, type Tree, type TreeNode, type TreeRecord } from "../tree";
-import { descend, IN_LEAF, type LeafLatch, moveToNext, pageText, releaseTree } from "./descend";
+import { descend, IN_LEAF, type LeafLatch, moveToNext, pageText, PLACE } from "./descend";
 import { rank } from "./edit";
 import { type Focus, type Trace, visits } from "./trace";
 
@@ -47,9 +47,6 @@ function placeOfFirst(tree: Tree, key: number): FirstPlace {
   return { route, reached, leaf, record: leaf.records[0] };
 }
 
-/** The steps of a search that look for the place in the leaf. */
-const PLACE = visits("search", "binary-search", "linear", "is-leaf:yes", "place");
-
 /** Goes down to the leaf and finds where to insert the key. */
 export function locate(trace: Trace, key: number): Place {
   const route = routeTo(trace.tree, key);
@@ -73,7 +70,6 @@ export function locate(trace: Trace, key: number): Place {
     rules: [{ rule: "search-mode", part: "rows.LE" }],
     focus,
   });
-  releaseTree(trace, focus);
   return { leaf: leaf.id, cursor };
 }
 
@@ -90,7 +86,6 @@ export function reach(trace: Trace, key: number, path?: LeafLatch["path"]): void
     rules: [{ rule: "search-mode", part: "rows.LE" }],
     focus,
   });
-  releaseTree(trace, focus);
 }
 
 function matchNote(key: number, record: TreeRecord): string {
@@ -118,7 +113,6 @@ export function find(trace: Trace, key: number, latch: LeafLatch): { leaf: strin
     rules: [{ rule: "search-mode", part: "rows.GE" }],
     focus,
   });
-  releaseTree(trace, focus);
   if (hasMoved && record !== undefined)
     moveToNext(trace, reached.id, leaf.id, latch.mode, {
       note: `先頭の ${keyText(record.key)} にカーソルを置く。${matchNote(key, record)}`,

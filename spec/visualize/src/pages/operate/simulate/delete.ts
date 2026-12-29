@@ -2,7 +2,7 @@ import { findNode, sizeOf, type Tree } from "../tree";
 import { changeRecord, levelOf, neighbours, removeRecord } from "./edit";
 import { isUnderflow, mergeIfNeeded } from "./merge";
 import { pageText } from "./descend";
-import { descendPessimistic } from "./pessimistic";
+import { descendPessimistic, releaseTreeEarly } from "./pessimistic";
 import { freeNode } from "./pointer";
 import { find, reach } from "./search";
 import { CAPACITY, usedIn } from "./space";
@@ -101,5 +101,6 @@ export function purge(trace: Trace): number | undefined {
       path: visits("delete", "is-empty:yes", "free-node"),
       note: `${pageText(node)} を指す境界キーも、親から消える`,
     });
+  releaseTreeEarly(trace, "delete", { row: "レコードの削除", note: "ツリーの形を変える処理は、ここまでで済んでいる" });
   return key;
 }

@@ -2,7 +2,7 @@ import { findNode, sizeOf, type Tree, type TreeNode, type TreeRecord } from "../
 import { pageText } from "./descend";
 import { addRecord, changeRecord, removeRecord, reorganize, setLastInsert } from "./edit";
 import { isUnderflow, mergeIfNeeded, shouldMerge } from "./merge";
-import { descendPessimistic } from "./pessimistic";
+import { descendPessimistic, releaseTreeEarly } from "./pessimistic";
 import { CAPACITY, fitsAsIs, fitsHole, roomIn, usedIn } from "./space";
 import { splitAndInsert, takesSplit } from "./split";
 import { type Trace, visits } from "./trace";
@@ -146,4 +146,8 @@ function replacePessimistic(trace: Trace, leaf: string, record: NewRecord): void
     focus: { nodes: [leaf] },
   });
   if (merges) mergeIfNeeded(trace, leaf);
+  releaseTreeEarly(trace, "update", {
+    row: "悲観的な更新で、新しいレコードがノードに入った",
+    note: `ツリーの形を変える処理は、${merges ? "ここまでで済んでいる" : "もう無い"}`,
+  });
 }

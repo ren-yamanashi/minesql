@@ -29,20 +29,33 @@ rules: {
 		values: ["カーソルが持つもの"]
 		rows: [
 			{key: ["楽観モード (リーフノードだけを変える操作)"], value: ["リーフノード上の位置だけ"]},
-			{key: ["悲観モード (ノードの分割やマージをする操作)"], value: ["リーフノード上の位置と、ルートノードからリーフノードまで降りた経路"]},
+			{key: ["悲観モード (ノードの分割やマージをする操作)"], value: ["リーフノード上の位置だけ"], notes: ["ルートノードから降りてきたノードの経路は持たない"]},
 		]
-		reasons: [{part: "rows.悲観モード (ノードの分割やマージをする操作)", kind: "use", text: "分割やマージで親ブランチノードへ戻るときに使う"}]
 		links: [
 			{to: "terms.optimistic"},
 			{to: "terms.pessimistic"},
-			{to: "elements.btree.cursor", part: "attributes.ノードの経路"},
 			{to: "relations.index-root"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
+		]
+		source: [{section: "構成要素", lines: [63]}, {section: "カーソル", lines: [337, 338]}]
+	}
+	"return-to-parent": {
+		of:         "btree.cursor"
+		shape:      "reaction"
+		on:         "分割やマージで親ブランチノードへ戻る"
+		then:       "子ノードの先頭のレコードのキーで、ルートノードから子ノードの 1 つ上のレベルまで探し直す"
+		quantities: [{part: "then", subject: "子ノードのレベル", op: "+", value: 1}]
+		links: [
+			{to: "rules.cursor-holds"},
+			{to: "flows.search"},
+			{to: "terms.pessimistic"},
+			{to: "relations.index-root"},
+			{to: "relations.record-child"},
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "flows.insert", part: "steps.parent-key"},
 			{to: "rules.merge-relink"},
 		]
-		source: {section: "カーソル", lines: [337, 338, 339]}
+		source: {section: "カーソル", lines: [339]}
 	}
 	"search-mode": {
 		of:     "btree.cursor"
@@ -130,6 +143,7 @@ rules: {
 			{to: "rules.search-mode", as: "refines"},
 			{to: "flows.search", part: "steps.binary-search", as: "refines"},
 			{to: "flows.search", part: "steps.linear", as: "refines"},
+			{to: "flows.search", part: "steps.search-in-leaf", as: "refines"},
 			{to: "rules.key-compare", part: "exceptions.1"},
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
@@ -281,13 +295,12 @@ rules: {
 		]
 		source: {section: "永続カーソル", lines: [375]}
 	}
-	"save-per-row": {
-		of:         "btree.persistentCursor"
-		shape:      "reaction"
-		on:         "行を読む操作が 1 行を返す"
-		then:       ["位置を保存する", "mini-transaction をコミットする"]
-		actor:      "行を読む操作"
-		quantities: [{part: "on", subject: "返す行", value: 1, unit: "行"}]
+	"save-per-read-call": {
+		of:    "btree.persistentCursor"
+		shape: "reaction"
+		on:    "行を読む操作が、B+Tree を読む呼び出しを終える"
+		then:  ["位置を保存する", "mini-transaction をコミットする"]
+		actor: "行を読む操作"
 		links: [
 			{to: "rules.save-before-release", as: "refines"},
 			{to: "elements.openTable"},
@@ -297,15 +310,29 @@ rules: {
 		]
 		source: {section: "永続カーソル", lines: [376]}
 	}
-	"restore-before-next-row": {
+	"no-save-on-unique-read": {
 		of:    "btree.persistentCursor"
 		shape: "reaction"
-		on:    "次の行の前"
+		on:    "行を読む操作が、B+Tree を読む呼び出しを終える"
+		when:  "クラスタ化インデックスを一意の条件で探す、ロックを取らない読み取り"
+		then:  "位置を保存しない"
+		actor: "行を読む操作"
+		links: [
+			{to: "rules.save-per-read-call", as: "refines"},
+			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
+			{to: "elements.lock"},
+		]
+		source: {section: "永続カーソル", lines: [376]}
+	}
+	"restore-before-next-read-call": {
+		of:    "btree.persistentCursor"
+		shape: "reaction"
+		on:    "B+Tree を読む次の呼び出しの前"
 		then:  "復元する"
 		actor: "行を読む操作"
 		links: [
 			{to: "rules.restore-next-mtr", as: "refines"},
-			{to: "rules.save-per-row", as: "follows"},
+			{to: "rules.save-per-read-call", as: "follows"},
 			{to: "elements.openTable"},
 			{to: "flows.restore-position"},
 		]

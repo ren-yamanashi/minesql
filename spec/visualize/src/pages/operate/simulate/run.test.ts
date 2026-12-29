@@ -355,17 +355,66 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
       const changed = tree.nodes
         .filter((node) => JSON.stringify(node) !== JSON.stringify(old.nodes.find(({ id }) => id === node.id)))
         .map(({ id }) => id);
-      const isOneLeaf = changed.length === 1 && tree.nodes.length === old.nodes.length;
-      // A change of one leaf in the optimistic mode takes its latch in a frame before
+      const isInLeaves =
+        tree.nodes.length === old.nodes.length &&
+        changed.every((id) => {
+          const [now, then] = [findNode(tree, id), findNode(old, id)];
+          return now.level === 0 && then.level === 0 && now.next === then.next;
+        });
+      // A change of the records of leaves without the latch of the tree takes the page latches in a frame before
       const held = frames[at - 1]?.latches ?? [];
       const treeMode = held.find(({ on }) => on === TREE)?.mode;
-      if (!isOneLeaf) expect(treeMode).toBe("SX");
+      if (!isInLeaves) expect(treeMode).toBe("SX");
       const pages = treeMode === "SX" ? latches : held;
       for (const id of changed) expect(pages).toContainEqual({ on: id, mode: "X" });
     });
   },
 
-  "takes the page latches from the root down, and lets go of the parent after it has the child": ({
+  "lets go of the tree before the end of a split or a merge as the specification says, and of no page latch": ({
+    frames,
+  }) => {
+    const isTreeHeld = (at: number) => frames[at]?.latches.some(({ on, mode }) => on === TREE && mode === "SX");
+    const early = frames.flatMap(({ latches }, at) =>
+      isTreeHeld(at - 1) && !isTreeHeld(at) && latches.length > 0 ? [at] : [],
+    );
+    const isPessimistic = frames.some((_, at) => isTreeHeld(at));
+    const isInSibling = frames.some(({ level, rules = [] }) =>
+      rules.some(({ rule }) => level === 0 && rule === "insert-to-right-sibling-done"),
+    );
+    expectEqual(early.length, isPessimistic && !isInSibling ? 1 : 0);
+    if (early.length === 0) return;
+
+    const [at] = early;
+    const kept = frames[at].latches;
+    expectEqual(
+      kept,
+      frames[at - 1].latches.filter(({ on }) => on !== TREE),
+    );
+    const { tree } = frames[at];
+    expectEqual(
+      kept.some(({ on }) => on === tree.root),
+      true,
+    );
+    const end = frames.findIndex(({ latches }, one) => one > at && latches.length === 0);
+    for (const { latches } of frames.slice(at, end)) expectEqual(latches, kept);
+
+    const splits = frames.flatMap((frame, one) => (frame.level === 0 && passes(frame, "create-node") ? [one] : []));
+    const lastSplit = splits.at(-1);
+    if (lastSplit === undefined) {
+      // The merge is over, and nothing is left to change
+      expectEqual(frames.at(-1)?.tree, tree);
+      return;
+    }
+    // The new record fits after this split, and not after one before it
+    expect(lastSplit).toBeLessThan(at);
+    expectEqual(passes(frames[at + 1], "split"), true);
+    expectEqual(
+      frames.slice(at).some(({ rules = [] }) => rules.some(({ rule }) => rule === "split-retry")),
+      false,
+    );
+  },
+
+  "takes the page latches from the root down, and lets go of the branch nodes with the tree after it has the leaf": ({
     before,
     operation,
     frames,
@@ -373,16 +422,26 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
     // A backward scan also latches the leaf on the left, which another property looks at, and an estimate reads
     // the pages between the ends of the range one by one
     if (isBackward(operation) || operation.kind === "estimate") return;
+    // A split or a merge goes on without the latch of the tree, and ends with the release of all latches at once
+    let isPessimistic = false;
     const isInOrder = ({ latches }: Frame, at: number): boolean => {
       const held = frames[at - 1]?.latches ?? [];
-      const isPessimistic = latches.some(({ on, mode }) => on === TREE && mode === "SX");
+      const isTreeSX = latches.some(({ on, mode }) => on === TREE && mode === "SX");
+      isPessimistic = isTreeSX || (isPessimistic && held.length > 0);
       if (isPessimistic) return true;
       const pages = latches.filter(({ on }) => on !== TREE);
       const taken = pages.filter((latch) => !held.includes(latch));
-      if (pages.length > 2 || taken.length > 1) return false;
+      const isOnBranch = ({ on }: { on: string }) => on !== TREE && findNode(before, on).level > 0;
+      const isOnLeaf = ({ on }: { on: string }) => on !== TREE && findNode(before, on).level === 0;
+      if (latches.filter(isOnLeaf).length > 2 || taken.length > 1) return false;
+      const isTreeHeld = latches.some(({ on }) => on === TREE);
+      if (!isTreeHeld && latches.some(isOnBranch)) return false;
+      const isBranchReleased = held.some((latch) => isOnBranch(latch) && !latches.includes(latch));
+      if (isBranchReleased && (isTreeHeld || !held.some(isOnLeaf))) return false;
+      if (isTreeHeld && held.some(isOnLeaf)) return false;
       return taken.every(({ on, mode }) => {
         if (findNode(before, on).level > 0 && mode !== "S") return false;
-        const from = held.find((latch) => latch.on !== TREE);
+        const from = held.findLast((latch) => latch.on !== TREE);
         if (from === undefined) return on === before.root;
         const parent = findNode(before, from.on);
         return parent.next === on || parent.records.some(({ child }) => child === on);
@@ -435,7 +494,9 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
       if (passes(frame, "split")) {
         const nodes = levelOf(tree, level);
         const { records, lastInsert } = findNode(tree, id);
-        const rest = nodes.find((node) => old.nodes.some((one) => one.id === node.id && one.records !== node.records));
+        const rest = nodes.find((node) =>
+          old.nodes.some((one) => one.id === node.id && node.id !== id && one.records !== node.records),
+        );
         if (records.length === 0 || rest === undefined) return;
         const isRight = nodes.findIndex((node) => node.id === id) > nodes.indexOf(rest);
         const direction = records.length > 1 ? "右" : "方向なし";
@@ -511,7 +572,7 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
       if (!passes(frame, "split-position")) return;
       const id = frame.focus?.cut?.node ?? "";
       const { records, lastInsert } = findNode(frame.tree, id);
-      const split = frames.slice(at).find((one) => one.level === frame.level && passes(one, "link"));
+      const split = frames.slice(at).find((one) => one.level === frame.level && passes(one, "split"));
       const nodes = levelOf(split?.tree ?? frame.tree, frame.level);
       const isOld = (one: string) => frame.tree.nodes.some((node) => node.id === one);
       const added = nodes.findIndex((node) => !isOld(node.id));
@@ -592,8 +653,12 @@ function holdsAll(step: Step): void {
 const EDGES_NOT_IN_MODEL = [
   // The insert of a new key can shrink a record with a delete mark, and its update merges as a delete does
   "delete: mark-secondary -> should-merge",
+  // The model tries the siblings in two steps, and a merge into the left one leaves out the right one
+  "delete: merge-left -> release-condition",
   // One operation can take pointers out of two branch nodes of a level, and each one starts the flow over
   "delete: merge-left -> should-merge",
+  "delete: merge-right -> should-merge",
+  "delete: shrink-root -> should-merge",
   // The model has the early split as a rule (early-split), whose rows lead to the pessimistic mode
   "insert: fits -> release",
   "insert: fits-after-reorganize -> release",
@@ -602,7 +667,7 @@ const EDGES_NOT_IN_MODEL = [
   // The insert of a key with a delete mark goes on as an update, which splits as an insert does
   "insert: leaf-latch -> is-root",
   // The model has the second split as a rule (split-retry) and not as a step of the flow
-  "insert: parent-key -> split-position",
+  "insert: split -> split-position",
   // The leaf the position is restored to can be the first one, which has no leaf on the left to release
   "scan-backward: at-infimum -> reach-infimum",
   // Another operation can merge the leaf on the left away while the scan holds no latch
@@ -1039,7 +1104,9 @@ describe("run", () => {
     }
 
     // THEN
-    expect(expected.filter((step) => !passed.has(step))).toEqual([]);
+    // An update keeps the latch of the tree to the end only while an INPLACE rebuild of the table is going on, which the
+    // simulation does not have
+    expect(expected.filter((step) => !passed.has(step))).toEqual(["update.release-condition:no"]);
   }, 60_000);
 
   it("passes each edge that the model does not have", async () => {

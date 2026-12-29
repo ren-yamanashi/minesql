@@ -64,7 +64,7 @@ export const resume: Answer = {
   common: [
     "save-before-release",
     "restore-next-mtr",
-    "save-per-row",
+    "save-per-read-call",
     "save-on-lock-wait",
     "save-position",
     "restore-result",

@@ -18,13 +18,15 @@ import {
 import { FROM_LEFT } from "./merge";
 import { replaceSeparator } from "./pointer";
 import { pageText } from "./descend";
+import { releaseTreeEarly } from "./pessimistic";
 import { cursorOf, keyText, routeTo } from "./search";
-import { fitsAsIs, roomIn } from "./space";
-import { splitPointBySize, splitPointOf } from "./split-point";
+import { CAPACITY, fitsAsIs, roomIn } from "./space";
+import { type SplitPoint, splitPointBySize, splitPointOf } from "./split-point";
 import { type FrameInput, type Trace, visits } from "./trace";
 
 /** A split below can be followed by a second one, and each of them adds a pointer. */
 const POINTERS_OF_SPLIT = 2;
+const KEEP_IN_RIGHT_SIBLING = "rows.新しいレコードを右の兄弟ノードの先頭に挿入し、分割せずに終える";
 
 /** Whether a branch node takes the pointers from the splits below it without a split of its own. */
 export const takesSplit = (node: TreeNode): boolean => roomIn(node) >= POINTERS_OF_SPLIT;
@@ -81,7 +83,12 @@ function tryRightSibling(trace: Trace, id: string, record: TreeRecord, isRetry: 
   trace.show({
     ...shown,
     note: `${keyText(record.key)} は末尾に入るレコードで、右の兄弟ノードの${pageText(right)} に空きがあるので、分割せずに入る。${pageText(right)} の変更回数も 1 増やす`,
-    rules: [{ rule: "insert-to-right-sibling" }, { rule: "insert-to-right-sibling-done" }, FROM_LEFT],
+    rules: [
+      { rule: "insert-to-right-sibling" },
+      { rule: "insert-to-right-sibling-done" },
+      FROM_LEFT,
+      ...(level === 0 ? [{ rule: "tree-latch-keep", part: KEEP_IN_RIGHT_SIBLING }] : []),
+    ],
     focus: { nodes: [right.id] },
   });
   replaceSeparator(trace, right.id, record.key);
@@ -119,6 +126,44 @@ function writeAfterSplit(trace: Trace, id: string, record: TreeRecord, frame: Fr
   trace.show({ ...frame, level, path: visits("insert", "write-after-split"), focus });
 }
 
+/** The records that go to the new node, and the ones that stay. */
+function splitRecords({ records }: TreeNode, { side, cut }: SplitPoint): { moved: TreeRecord[]; kept: TreeRecord[] } {
+  const [left, right] = [records.slice(0, cut), records.slice(cut)];
+  return side === "right" ? { moved: right, kept: left } : { moved: left, kept: right };
+}
+
+type Halves = {
+  id: string;
+  added: string;
+  /** The node that the new record goes into. */
+  half: string;
+  records: { moved: TreeRecord[]; kept: TreeRecord[] };
+  record: TreeRecord;
+};
+
+/** Moves the records to the new node. Between leaves that then take the new record, the tree is let go of before. */
+function moveHalf(trace: Trace, { id, added, half, records: { moved, kept }, record }: Halves): void {
+  const { level } = findNode(trace.tree, id);
+  const cells = (half === added ? moved : kept).reduce((sum, one) => sum + sizeOf(one), sizeOf(record));
+  const isReleased = level === 0 && cells <= CAPACITY;
+  if (isReleased)
+    releaseTreeEarly(trace, "insert", {
+      row: "リーフノードの分割で、分割後のノードに新しいレコードが入る",
+      note: `${keyText(record.key)} は、レコードを移した後の${pageText(findNode(trace.tree, half))} に入る (合わせて ${cells} マス)。親とのつなぎ直しは済んでいて、残りの変更は 2 つのリーフノードの中だけで済む`,
+      focus: { nodes: [id, added] },
+    });
+  const keys = moved.map(({ key }) => key);
+  trace.tree = moveRecords(trace.tree, id, added, keys);
+  const isKept = level === 0 && !isReleased;
+  trace.show({
+    level,
+    path: visits("insert", ...(isReleased ? [] : ["release-condition:no"]), "split"),
+    note: `${keys.length === 0 ? "移すレコードは無い" : `${keys.map(keyText).join("、")} を移す`}${isKept ? `。移した後の${pageText(findNode(trace.tree, half))} に ${keyText(record.key)} は入らないので、B+Tree レベルのラッチは持ったまま進める` : ""}`,
+    rules: isKept ? [{ rule: "tree-latch-release-retry" }] : undefined,
+    focus: { nodes: [added] },
+  });
+}
+
 /**
  * Splits the full node, and its ancestors when they are full too, and writes the record.
  * `isRetry` is for a node that a split has just left too small for the record.
@@ -149,20 +194,14 @@ export function splitAndInsert(trace: Trace, target: string, record: TreeRecord,
   const page = choosePage(trace.tree, node.page + (point.side === "right" ? 1 : -1));
   const added = nodeId(page);
   const keys = node.records.map((one) => one.key);
-  const moved = point.side === "right" ? keys.slice(point.cut) : keys.slice(0, point.cut);
-  trace.tree = moveRecords(addNode(trace.tree, page, id, point.side), id, added, moved);
+  trace.tree = addNode(trace.tree, page, id, point.side);
   trace.show({
     level,
-    path: visits("insert", "split"),
-    note:
-      moved.length === 0
-        ? `新しいページ ${page} を作る。移すレコードは無い`
-        : `新しいページ ${page} を作り、${moved.map(keyText).join("、")} を移す`,
+    path: visits("insert", "create-node"),
+    note: `新しいページ ${page} を、${pageText(node)} の${point.side === "right" ? "右" : "左"}に作る。レコードは、まだ移さない`,
     focus: { nodes: [added] },
   });
-  trace.tree = link(trace.tree, level);
   const [low, high] = point.side === "right" ? [id, added] : [added, id];
-  trace.show({ level, path: visits("insert", "link"), focus: { nodes: [low, high] } });
 
   const boundary = point.leadsRight ? record.key : keys[point.cut];
   // The pointer to the split node has the smaller key of the two, so it has to lead to the lower half
@@ -174,9 +213,13 @@ export function splitAndInsert(trace: Trace, target: string, record: TreeRecord,
     { key: boundary, child: high },
     { level, path: visits("insert", "parent-key"), note: `境界キーは、右のノードの先頭になる ${keyText(boundary)}` },
   );
+  trace.tree = link(trace.tree, level);
+  trace.show({ level, path: visits("insert", "link"), focus: { nodes: [low, high] } });
 
   const goesLeft = !point.leadsRight && rank(record.key) < rank(boundary);
-  writeAfterSplit(trace, goesLeft ? low : high, record, {
+  const half = goesLeft ? low : high;
+  moveHalf(trace, { id, added, half, records: splitRecords(node, point), record });
+  writeAfterSplit(trace, half, record, {
     note: goesLeft
       ? `${keyText(record.key)} は、右のノードの先頭の ${keyText(boundary)} より小さいので、左のノードに挿入する`
       : `${keyText(record.key)} は右のノードに挿入する`,

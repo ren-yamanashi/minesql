@@ -1,8 +1,8 @@
 import { findNode, type TreeNode } from "../tree";
 import { neighbours } from "./edit";
-import { choiceOf, IN_LEAF, pageText, releaseAll } from "./descend";
+import { choiceOf, IN_LEAF, pageText, PLACE, releaseAll } from "./descend";
 import { cursorOf, keyText, routeTo } from "./search";
-import { type Trace, TREE, type Visit, visits } from "./trace";
+import { type Focus, type Trace, TREE, type Visit, visits } from "./trace";
 
 const changeMode = "pessimistic";
 
@@ -55,7 +55,7 @@ function descendUnlatched(trace: Trace, route: string[], key: number, again?: Vi
   route.slice(0, -1).forEach((id, at) => {
     const { note, rule, focus } = choiceOf(trace, { id, child: route[at + 1] }, key, "LE");
     trace.show({
-      path: visits("search", "binary-search", "linear", "is-leaf:no", "is-pessimistic:yes", "descend-unlatched"),
+      path: visits("search", "is-leaf:no", "binary-search", "linear", "is-pessimistic:yes", "descend-unlatched"),
       text: `${pageText(findNode(trace.tree, id))} から降りる先の子ノードを選び、ページラッチを取らずに降りる`,
       note,
       rules: [rule],
@@ -73,9 +73,9 @@ function place(trace: Trace, leaf: TreeNode, key: number): void {
       ? `${key} 以下のキーが無いので、下端レコードにカーソルを置く`
       : `${key} 以下のキーのうち、一番大きい ${keyText(found.key)} にカーソルを置く`;
   trace.show({
-    path: visits("search", "binary-search", "linear", "is-leaf:yes", "place", "keeps-structure:yes"),
+    path: [...visits("search", "is-leaf:yes", "keeps-structure:yes"), ...PLACE],
     text: `${pageText(leaf)} の中で、${key} の位置を探す`,
-    note: `${IN_LEAF.LE}。${where}。悲観モードでは、B+Tree レベルのラッチを解放せずに持ち続ける`,
+    note: `${IN_LEAF.LE}。${where}。悲観モードでは、B+Tree レベルのラッチをまだ解放しない`,
     rules: [{ rule: "search-mode", part: "rows.LE" }],
     changeMode,
     focus: {
@@ -83,6 +83,22 @@ function place(trace: Trace, leaf: TreeNode, key: number): void {
       records: found === undefined ? undefined : { node: leaf.id, keys: [found.key] },
       position: found === undefined ? { node: leaf.id, index: 0, label: "カーソル" } : undefined,
     },
+  });
+}
+
+/** Releases the latch of the tree before the end of the operation, which keeps its page latches. */
+export function releaseTreeEarly(
+  trace: Trace,
+  flow: keyof typeof STEPS,
+  { row, note, focus }: { row: string; note: string; focus?: Focus },
+): void {
+  trace.release(TREE);
+  trace.show({
+    path: visits(flow, "release-condition:yes", "release-tree-latch"),
+    text: "B+Tree レベルのラッチを、操作の途中で解放する",
+    note: `${note}。待っているほかの分割やマージは、ここから始められる。ページラッチは、操作の終わりまで持つ`,
+    rules: [{ rule: "tree-latch-release", part: `rows.${row}` }, { rule: "page-latch-kept" }],
+    focus,
   });
 }
 
@@ -103,7 +119,7 @@ export function descendPessimistic(
   trace.take(TREE, "SX");
   trace.show({
     path: [...visits("search", "changes-structure:yes", "tree-latch-sx"), ...visits(flow, "tree-latch")],
-    note: "分割やマージは複数のノードを書き換えるので、ツリー全体のラッチを SX で取り、操作の間持ち続ける。SX どうしは同時に持てないので、分割やマージをする操作は 1 つずつ進む",
+    note: "分割やマージは複数のノードを書き換えるので、ツリー全体のラッチを SX で取る。解放するのは、残りの変更がリーフノードの中だけで済むと分かったときか、操作の終わり。SX どうしは同時に持てないので、分割やマージをする操作は 1 つずつ進む",
     changeMode,
   });
   descendUnlatched(trace, route, key, steps.again);

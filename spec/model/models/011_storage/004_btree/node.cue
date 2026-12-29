@@ -486,7 +486,7 @@ rules: {
 		of:         "btree.node.record"
 		shape:      "formula"
 		name:       "1 レコードの上限"
-		expression: "空のノードの空き容量の半分"
+		expression: "空のノードの空き容量の半分 − 1 バイト"
 		reasons:    [{kind: "consequence", text: "1 ノードに必ず 2 レコード以上入る"}]
 		quantities: [{part: "reasons.1", subject: "1 ノードに入るレコード数", op: ">=", value: 2}]
 		links: [
@@ -498,8 +498,8 @@ rules: {
 	"record-max-fixed": {
 		of:               "btree.node.record"
 		shape:            "invariant"
-		statement:        "1 レコードの上限は 8126 バイトで固定"
-		bounds:           {max: 8126, unit: "バイト"}
+		statement:        "1 レコードの上限は 8125 バイトで固定"
+		bounds:           {max: 8125, unit: "バイト"}
 		links:            [{to: "rules.record-max", as: "refines"}]
 		source:           {section: "ノード", lines: [229]}
 		differsFromMySQL: true
@@ -633,7 +633,8 @@ rules: {
 			given: "16 KB のページ"
 			steps: [
 				{expression: "16384 − 120 − 8 − 4", equals: 16252},
-				{subject: "1 レコードの上限", expression: "16252 の半分", equals: 8126},
+				{subject: "空き容量の半分", expression: "16252 / 2", equals: 8126},
+				{subject: "1 レコードの上限", expression: "8126 − 1", equals: 8125},
 			]
 			result: "16252 バイト"
 		}]
@@ -699,7 +700,7 @@ rules: {
 		]
 		source: [
 			{section: "ノード", lines: [209]},
-			{section: "削除マークと物理削除", lines: [517]},
+			{section: "削除マークと物理削除", lines: [521]},
 		]
 	}
 	"directory-reserve": {

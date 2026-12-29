@@ -306,7 +306,7 @@
     "pages": ["overview"]
   },
   "rationales.record-within-half": {
-    "reason": "Not shown yet: the question about the split point shows the rule that a record always fits one of the two nodes after a split, without the reason that a record is at most half of the capacity of a node. The questions render no reason of a rule"
+    "reason": "Not shown yet: the question about the split point shows the rule that a record always fits one of the two nodes after a split, without the reason that a record is smaller than half of the capacity of a node. The questions render no reason of a rule"
   },
   "rationales.primary-key-required": {
     "reason": "Not shown yet: the overview and the question about a record of the same key show that the key of a clustered index is the primary key. No page gives the reason that a primary key is required, or says that a record has no field of a row ID"
@@ -444,6 +444,9 @@
     "pages": ["questions"]
   },
   "rules.cursor-holds": {
+    "reason": "Not shown yet: the question about the order of the latches shows the rule that a split or a merge searches again from the root node to return to the parent, without saying what the cursor holds (only the position on the leaf node, in both modes)"
+  },
+  "rules.return-to-parent": {
     "pages": ["questions"]
   },
   "rules.scan-backward-latch-left-first": {
@@ -494,11 +497,14 @@
   "rules.restore-empty-tree": {
     "pages": ["questions"]
   },
-  "rules.save-per-row": {
+  "rules.save-per-read-call": {
     "pages": ["questions"]
   },
-  "rules.restore-before-next-row": {
-    "reason": "Not shown yet: the question about resuming a scan lists the rules that the position is saved when an operation that reads rows returns a row and restored in the next mini-transaction, without this rule. The scans of the simulation save the position only when a backward scan reaches the infimum of a node, not for each row"
+  "rules.no-save-on-unique-read": {
+    "reason": "Not shown yet: the question about resuming a scan shows the rule that the position is saved when a call that reads the B+Tree ends, without the case that saves nothing (a read without a lock that searches the clustered index by a unique condition)"
+  },
+  "rules.restore-before-next-read-call": {
+    "reason": "Not shown yet: the question about resuming a scan lists the rules that the position is saved when a call that reads the B+Tree ends and restored in the next mini-transaction, without this rule. The scans of the simulation save the position only when a backward scan reaches the infimum of a node, not at the end of each call"
   },
   "rules.save-on-lock-wait": {
     "pages": ["questions"]
@@ -585,7 +591,7 @@
     "pages": ["operate", "questions"]
   },
   "rules.record-max": {
-    "reason": "Not shown yet: the question about the bytes of a value shows the fixed limit of 8126 bytes, and the question about a record that does not fit shows the formula of the free space of an empty node. No page says that the limit is half of that free space, or that a node therefore holds two records or more"
+    "reason": "Not shown yet: the question about the bytes of a value shows the fixed limit of 8125 bytes, and the question about a record that does not fit shows the formula of the free space of an empty node. No page says that the limit is half of that free space less one byte, or that a node therefore holds two records or more"
   },
   "rules.record-max-fixed": {
     "pages": ["questions"]
@@ -682,6 +688,21 @@
   },
   "rules.pessimistic-branch-latch": {
     "pages": ["operate", "questions"]
+  },
+  "rules.tree-latch-release": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.tree-latch-release-retry": {
+    "pages": ["operate"]
+  },
+  "rules.tree-latch-keep": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.page-latch-kept": {
+    "pages": ["operate", "questions"]
+  },
+  "rules.no-tree-latch-keep-by-page-kind": {
+    "reason": "Not shown yet: the question about the order of the latches lists the conditions on which a split or a merge keeps the latch of the tree, without saying that MineSQL has no such condition for compressed pages, internal temporary tables, and columns stored off the page"
   },
   "rules.no-tree-x-latch": {
     "pages": ["questions"]
