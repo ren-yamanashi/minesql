@@ -67,7 +67,7 @@ rules: {
 				{subject: "空きの確認の余白", expression: "10693 × 512 + 80 + 12", equals: "5474908 (5303808 を LSN の式で直す)"},
 				{subject: "空きの確認の容量", expression: "92892672 − 5474908", equals: "87417764 → 87417344"},
 			]
-			result: "新しい変更を始めるスレッドは、今の LSN がチェックポイントの LSN より 87417344 (約 83.4 MiB) 以上進むと待つ"
+			result: "新しい変更を始めるスレッドは、今の LSN がチェックポイントの LSN より 87417344 (約 83.4 MiB) を超えて進むと待つ"
 		}]
 		links: [
 			{to: "rules.capacity-config"},
