@@ -1,6 +1,15 @@
 import { visits } from "../../operate/simulate/trace";
 import { blockOf, evict, isDirty } from "../pool";
-import { CLEANER_DEPTH, DIRTY_HIGH, DIRTY_LOW, IDLE_PERCENT, IO_CAPACITY, IO_CAPACITY_MAX, LRU_MIN } from "../scale";
+import {
+  AVERAGE_ROUNDS,
+  CLEANER_DEPTH,
+  DIRTY_HIGH,
+  DIRTY_LOW,
+  IDLE_PERCENT,
+  IO_CAPACITY,
+  IO_CAPACITY_MAX,
+  LRU_MIN,
+} from "../scale";
 import type { Trace } from "./trace";
 import { type Batch, endBatch, stackPage } from "./write";
 
@@ -92,6 +101,44 @@ function targetOf(trace: Trace): number {
   return pages;
 }
 
+/** Decides the pages to write from the flush list, which are none in the first such round and without a newer LSN. */
+function decideTarget(trace: Trace): number {
+  const { lsn, targetLsn } = trace.pool;
+  trace.pool = { ...trace.pool, targetLsn: lsn };
+  if (targetLsn !== undefined && targetLsn !== lsn) return targetOf(trace);
+  const isFirst = targetLsn === undefined;
+  trace.show({
+    path: steps("target"),
+    text: "目標のページ数を 0 にする",
+    note: isFirst
+      ? "ストレージエンジンの起動後、最初に目標のページ数を決める周なので、ダーティーページ率と redo ログの量からは計算しない"
+      : `フラッシュリストへの追加が済んだ変更の LSN は ${lsn} で、前に目標のページ数を決めた周から進んでいない。このシミュレーションは平均を取る周の数を ${AVERAGE_ROUNDS} として扱うので、LSN を比べる相手の周 (2 つの平均を前に更新した周。まだ更新していなければ、最初に目標のページ数を決めた周) は、前に目標のページ数を決めた周になる。同期フラッシュは、このシミュレーションでは起きない`,
+    rules: [{ rule: "target-inputs", part: isFirst ? "exceptions.1" : "exceptions.2" }],
+    focus: { parts: ["flush"] },
+  });
+  return 0;
+}
+
+/** The blocks at the tail of the flush list that a target of one page or more asks the only instance to write. */
+function askedOf(trace: Trace, target: number): number[] {
+  const targets = target === 0 ? [] : trace.pool.flush.slice(-(target + 1)).reverse();
+  const { length } = trace.pool.flush;
+  trace.show({
+    path: steps("flush-list"),
+    note:
+      target === 0
+        ? "目標が 0 ページなので、フラッシュリストからは書き出さない"
+        : `目標は ${target} ページで 1 以上なので、フラッシュリストから書き出す。バッファプールインスタンスは 1 つなので、頼むページ数は ${target} ÷ 1 + 1 = ${target + 1}。${
+            length === 0
+              ? "フラッシュリストは空なので、書き出すページは無い"
+              : `フラッシュリストには ${length} ページあるので、最初の変更の LSN が一番古い側から ${targets.length} ページを書き出す`
+          }`,
+    rules: [{ rule: "round-order" }, ...(target === 0 ? [] : [{ rule: "request-pages" }])],
+    focus: { blocks: targets, parts: ["flush"] },
+  });
+  return targets;
+}
+
 const TIMED = "前の 1 秒ごとの周から 1 秒たって始めた周なので、";
 
 /** A round with work of the server: the pages to write, the tail of the LRU list, then the tail of the flush list. */
@@ -104,7 +151,7 @@ function activeRound(trace: Trace, isTimed: boolean): number {
       note: `${TIMED}LRU リストの末尾を見る前に、目標のページ数を決める`,
       rules: [{ rule: "target-before-scan" }],
     });
-    target = targetOf(trace);
+    target = decideTarget(trace);
   } else {
     trace.show({ path: steps("is-timed:no"), note: "起こされて始めた周で、前の 1 秒ごとの周から 1 秒たっていない" });
     trace.show({
@@ -114,15 +161,7 @@ function activeRound(trace: Trace, isTimed: boolean): number {
     });
   }
   const fromLru = cleanLruTail(trace);
-  const targets = target === 0 ? [] : trace.pool.flush.slice(-target).reverse();
-  trace.show({
-    path: steps("flush-list"),
-    note:
-      targets.length === 0
-        ? "目標が 0 ページなので、フラッシュリストからは書き出さない"
-        : `最初の変更の LSN が一番古い側から、${targets.length} ページを書き出す`,
-    focus: { blocks: targets, parts: ["flush"] },
-  });
+  const targets = askedOf(trace, target);
   writeFromFlushList(trace, targets, fromLru);
   return fromLru + targets.length;
 }

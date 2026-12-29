@@ -8,6 +8,7 @@ const TITLES: Record<string, string> = {
   "move-new": "New Sublist のブロックを先頭へ動かす条件",
   "promote-old": "Old Sublist のブロックを昇格させる条件",
   pin: "Pin",
+  "latch-release": "ラッチを解放する時点",
   "read-ahead-trigger": "線形先読みを判定するきっかけ",
   "read-ahead-misses": "先読みの単位の中の外れ",
   "read-ahead-threshold": "外れの数で先読みをやめる条件",

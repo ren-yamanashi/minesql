@@ -26,6 +26,8 @@ export const DIRTY_LOW = 10;
 export const DIRTY_HIGH = 90;
 /** The percent of the I/O capacity that the page cleaner writes in a round without work of the server. */
 export const IDLE_PERCENT = 100;
+/** The rounds that decide a target after which the page cleaner updates its two averages (30 in MySQL by default). */
+export const AVERAGE_ROUNDS = 1;
 /** The pages that a batch of the doublewrite buffer holds (128 in MySQL by default). */
 export const BATCH_PAGES = 4;
 
@@ -59,6 +61,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
     real: "redo ログの量と直前までの周から求める",
     here: "0 として扱う",
   },
+  { name: "平均を取る周の数", real: "30", here: `${AVERAGE_ROUNDS}` },
   { name: "まとめ書きのバッチに積めるページ数", real: "128", here: `${BATCH_PAGES}` },
   { name: "先読みの単位", real: "64 ページ (ブロックが 8192 個のとき)", here: `${AHEAD_UNIT} ページ` },
   { name: "先読みで許す外れの数", real: "8 (閾値が既定の 56 のとき)", here: `${AHEAD_MISSES}` },

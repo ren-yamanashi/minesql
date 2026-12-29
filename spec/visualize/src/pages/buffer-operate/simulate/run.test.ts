@@ -54,6 +54,8 @@ const APART = [4, 1, 2, 3, 8, 5, 6, 7, 12, 9, 10, 11, 16, 13];
 /** A full pool without an eviction yet. The pages read seventh and later went right after the head of the Old Sublist, as the test below checks. */
 const full = after(startPool(), reads(...APART));
 const FULL = { new: [5, 8, 3, 2, 1, 6, 7, 9, 11], old: [16, 13, 10, 12, 4] };
+/** The full pool with the same LRU list, after the first round of the page cleaner that decides the pages to write. */
+const settled = after(startPool(), [...reads(APART[0]), { kind: "clean" }, ...reads(...APART.slice(1))]);
 /** The pages that the full pool does not have, neither of which is at an end of its unit. */
 const [ABSENT, OTHER_ABSENT] = [14, 15];
 
@@ -249,20 +251,21 @@ describe("run", () => {
   it("frees the tail of the LRU list and writes the oldest pages of the flush list in a round of the page cleaner", () => {
     // GIVEN
     const tail = FULL.old.slice(-3);
-    const pool = after(full, modifies(1, 2, 3, tail[1]));
+    const pool = after(settled, modifies(1, 2, 3, tail[1]));
 
     // WHEN
     const frames = run(pool, { kind: "clean" });
 
     // THEN
     const cleaned = last(frames);
+    expect(pagesOf(settled, settled.lru)).toEqual([...FULL.new, ...FULL.old]);
     expect(pagesOf(cleaned, cleaned.free)).toEqual([undefined, undefined, undefined]);
     expect(tail.map((page) => cleaned.table[page])).toEqual([undefined, undefined, undefined]);
-    expect(pagesOf(cleaned, cleaned.flush)).toEqual([3]);
-    expect(Object.keys(cleaned.disk).map(Number)).toEqual([1, 2, tail[1]]);
+    expect(pagesOf(cleaned, cleaned.flush)).toEqual([]);
+    expect(Object.keys(cleaned.disk).map(Number)).toEqual([1, 2, 3, tail[1]]);
     expect(isDirty(blockOf(cleaned, cleaned.table[1]))).toBe(false);
     expect(cleaned.clock).toBe(pool.clock + 1);
-    expect(frames.at(-1)?.result).toBe("3 ページを書き出した");
+    expect(frames.at(-1)?.result).toBe("4 ページを書き出した");
   });
 
   it("decides the pages to write from the flush list before it looks at the tail of the LRU list", () => {
@@ -285,27 +288,128 @@ describe("run", () => {
 
   it("takes the pages to write from the flush list from the rate of dirty pages, with no share under its lower limit", () => {
     // GIVEN
-    const few = after(full, modifies(1));
-    const some = after(full, modifies(1, 2, 3));
-    const many = after(full, modifies(1, 2, 3, 5, 6, 7, 8, 9));
+    const few = after(settled, modifies(1));
+    const some = after(settled, modifies(1, 2, 3));
+    const many = after(settled, modifies(1, 2, 3, 5, 6, 7, 8, 9));
 
     // WHEN
     const [fewFrames, someFrames, manyFrames] = [few, some, many].map((pool) => run(pool, { kind: "clean" }));
 
     // THEN
-    // 1 of 15 is under 10%. 3 of 15 are 20%, for 21% of the capacity of 30: 6 / 3. 8 of 15 are 53.3%, for 58%: 17 / 3
+    // 1 of 15 is under 10%. 3 of 15 are 20%, for 21% of the capacity of 30: 6 / 3. 8 of 15 are 53.3%, for 58%: 17 / 3.
+    // A target of 1 or more asks the only instance for one page more
     expect(pagesOf(last(fewFrames), last(fewFrames).flush)).toEqual([1]);
-    expect(pagesOf(last(someFrames), last(someFrames).flush)).toEqual([3]);
-    expect(pagesOf(last(manyFrames), last(manyFrames).flush)).toEqual([9, 8, 7]);
+    expect(pagesOf(last(someFrames), last(someFrames).flush)).toEqual([]);
+    expect(pagesOf(last(manyFrames), last(manyFrames).flush)).toEqual([9, 8]);
+    expect(rulesOf(fewFrames)).not.toContain("request-pages");
+    expect(rulesOf(manyFrames)).toContain("request-pages");
     expect(rulesOf(someFrames)).toEqual(expect.arrayContaining(["dirty-page-rate", "dirty-ratio", "flush-target"]));
     expect(partOf(fewFrames, "dirty-ratio")).toBe("cases.1");
     expect(partOf(someFrames, "dirty-ratio")).toBe("otherwise");
     expect(fewFrames.at(-1)?.result).toBe("書き出したページは無い");
   });
 
-  it("writes the copies of a batch in one write, when the batch is full and at the end of the pages to write", () => {
+  it("writes nothing from the flush list in the first round after a start that decides the pages to write", () => {
     // GIVEN
     const pool = after(full, modifies(1, 2, 3, 5, 6, 7, 8, 9));
+    const restarted = after(settled, [{ kind: "restart" }, ...modifies(1, 2, 3, 5, 6, 7, 8, 9)]);
+
+    // WHEN
+    const [frames, afterRestart] = [pool, restarted].map((one) => run(one, { kind: "clean" }));
+    const next = run(after(last(frames), modifies(1)), { kind: "clean" });
+
+    // THEN
+    expect([pool.targetLsn, restarted.targetLsn]).toEqual([undefined, undefined]);
+    for (const first of [frames, afterRestart]) {
+      expect(stepsOf(first).filter((step) => ROUND.includes(step))).toEqual(ROUND);
+      expect(partOf(first, "target-inputs")).toBe("exceptions.1");
+      expect(rulesOf(first)).not.toContain("flush-target");
+      expect(rulesOf(first)).not.toContain("request-pages");
+    }
+    expect(last(frames).flush).toEqual(pool.flush);
+    expect(last(frames).targetLsn).toBe(pool.lsn);
+    expect(rulesOf(next)).toContain("flush-target");
+  });
+
+  it("writes nothing from the flush list in a round without a change of a page since the round that decided the pages to write before", () => {
+    // GIVEN the round before leaves dirty pages, and a read makes work of the server without moving the LSN
+    const pool = after(settled, [...modifies(1, 2, 3, 5, 6, 7, 8, 9), { kind: "clean" }, ...reads(1)]);
+
+    // WHEN
+    const frames = run(pool, { kind: "clean" });
+    const next = run(after(last(frames), modifies(1)), { kind: "clean" });
+
+    // THEN
+    expect(pool.flush.length).toBeGreaterThan(0);
+    expect(pool.targetLsn).toBe(pool.lsn);
+    expect(stepsOf(frames).filter((step) => ROUND.includes(step))).toEqual(ROUND);
+    expect(partOf(frames, "target-inputs")).toBe("exceptions.2");
+    expect(rulesOf(frames)).not.toContain("flush-target");
+    expect(last(frames).flush).toEqual(pool.flush);
+    expect(rulesOf(next)).toContain("flush-target");
+    expect(last(next).flush).toEqual([]);
+  });
+
+  it("takes the SX latch before it marks the block as being written from the tail of the LRU list, and after from the flush list", () => {
+    // GIVEN
+    const [, tail] = FULL.old.slice(-3);
+    const fromLru = after(settled, modifies(tail));
+    const fromFlushList = after(settled, modifies(1, 2, 3));
+
+    // WHEN
+    const [lruFrames, flushFrames] = [fromLru, fromFlushList].map((pool) => run(pool, { kind: "clean" }));
+
+    // THEN
+    const statesOf = (frames: readonly Frame[], pool: Pool, page: number) =>
+      frames.map((frame) => blockOf(frame.pool, pool.table[page])).map(({ latch, io }) => `${latch ?? "-"} ${io}`);
+    const changesOf = (states: string[]) => states.filter((state, at) => state !== states[at - 1]);
+    expect(changesOf(statesOf(lruFrames, fromLru, tail))).toEqual([
+      "- none",
+      "SX none",
+      "SX write",
+      "SX none",
+      "- none",
+    ]);
+    expect(changesOf(statesOf(flushFrames, fromFlushList, 1))).toEqual([
+      "- none",
+      "- write",
+      "SX write",
+      "SX none",
+      "- none",
+    ]);
+    expect(partOf(lruFrames, "flush-latch-wait")).toBe("rows.LRU の末尾からの書き出しと単一ページフラッシュ");
+    expect(partOf(flushFrames, "flush-latch-wait")).toBe("rows.フラッシュリストからの書き出し");
+  });
+
+  it("releases the SX latch of a written block after the block is clean and out of the flush list", () => {
+    // GIVEN a pool for a write from the flush list, and one for a write by the thread that asks for a page
+    const fromFlushList = after(settled, modifies(1, 2, 3));
+    const single = after(full, modifies(...FULL.old));
+
+    // WHEN
+    const cleanerFrames = run(fromFlushList, { kind: "clean" });
+    const singleFrames = run(single, { kind: "read", page: ABSENT });
+
+    // THEN
+    const steps = stepsOf(cleanerFrames);
+    expect(steps.slice(steps.indexOf("clean"), steps.indexOf("clean") + 3)).toEqual([
+      "clean",
+      "release-latch",
+      "is-lru:no",
+    ]);
+    const cleaned = cleanerFrames.find(({ path }) => path.some(({ step }) => step === "clean")) as Frame;
+    const block = blockOf(cleaned.pool, fromFlushList.table[1]);
+    expect([block.latch, block.io, isDirty(block)]).toEqual(["SX", "none", false]);
+    expect(cleaned.pool.flush).not.toContain(block.id);
+    expect(latchProblemsIn(fromFlushList, cleanerFrames)).toEqual([]);
+    expect(latchProblemsIn(single, singleFrames)).toEqual([]);
+    expect(rulesOf(singleFrames)).toContain("clean-after-write");
+    expect(partOf(singleFrames.toReversed(), "clean-after-write")).toBe("then.3");
+  });
+
+  it("writes the copies of a batch in one write, when the batch is full and at the end of the pages to write", () => {
+    // GIVEN 6 of 15 are 40%, for 43% of the capacity of 30: 12 / 3, and one page more
+    const pool = after(settled, modifies(1, 2, 3, 5, 6, 7));
 
     // WHEN
     const frames = run(pool, { kind: "clean" });
@@ -326,7 +430,7 @@ describe("run", () => {
   it("writes the copies of the pages from the tail of the LRU list and of those from the flush list to the files for each", () => {
     // GIVEN
     const tail = FULL.old.slice(-3);
-    const pool = after(full, modifies(1, 2, 3, tail[1]));
+    const pool = after(settled, modifies(1, 2, 3, tail[1]));
 
     // WHEN
     const frames = run(pool, { kind: "clean" });
@@ -335,7 +439,7 @@ describe("run", () => {
     const writes = frames.filter(({ path }) => path.some(({ step }) => step === "write-copies"));
     const pagesOf = (copies: readonly Copy[] | undefined) => copies?.map(({ page }) => page);
     expect(writes.map(({ pool: written }) => pagesOf(written.copies?.lru))).toEqual([[tail[1]], [tail[1]]]);
-    expect(writes.map(({ pool: written }) => pagesOf(written.copies?.flush))).toEqual([undefined, [1, 2]]);
+    expect(writes.map(({ pool: written }) => pagesOf(written.copies?.flush))).toEqual([undefined, [1, 2, 3]]);
     expect(writes.map((frame) => partOf([frame], "dblwr-files"))).toEqual([
       "rows.番号が奇数のファイル",
       "rows.番号が偶数のファイル",
@@ -720,6 +824,31 @@ function problemsOf(pool: Pool): string[] {
   return problems;
 }
 
+/**
+ * The steps that break the order of the SX latch of a block that is written: taken before the block is marked as being
+ * written, or after that in a write from the flush list, and released only once the block is clean and out of the flush list.
+ */
+function latchProblemsIn(pool: Pool, frames: readonly Frame[]): string[] {
+  const isOfFlushList = ({ path }: Frame) =>
+    path.some(({ flow, step }) => flow === "cleaner-round" && (step === "flush-list" || step === "idle-flush"));
+  const start = frames.findIndex(isOfFlushList);
+  return frames.flatMap(({ pool: shown }, at) => {
+    const before = at === 0 ? pool : frames[at - 1].pool;
+    const isFromFlushList = start !== -1 && at >= start;
+    return shown.blocks.flatMap((block) => {
+      const was = blockOf(before, block.id);
+      const problems: string[] = [];
+      if (was.latch === "SX" && block.latch !== "SX" && (isDirty(was) || before.flush.includes(block.id)))
+        problems.push(`step ${at}: the SX latch of the block ${block.id} is released before the block is clean`);
+      if (!isFromFlushList && block.io === "write" && block.latch !== "SX")
+        problems.push(`step ${at}: the block ${block.id} is marked as being written before it has the SX latch`);
+      if (isFromFlushList && block.latch === "SX" && block.io !== "write" && isDirty(block))
+        problems.push(`step ${at}: the block ${block.id} has the SX latch before it is marked as being written`);
+      return problems;
+    });
+  });
+}
+
 /** The pages that a step wrote to the data file without a copy of the same LSN in the doublewrite files. */
 function uncopiedIn(pool: Pool, frames: readonly Frame[]): number[] {
   return frames.flatMap(({ pool: written }, at) => {
@@ -760,6 +889,51 @@ describe("run, on any pool", () => {
 
           // THEN
           expect(frames.map((frame) => taggedIn(frame.pool))).toEqual(untouchedAheadIn(ahead, frames));
+        }
+      }),
+    );
+  });
+
+  it("writes no page from the flush list in a round that is the first after a start to decide the pages to write, or that finds the LSN where the round before left it", async () => {
+    await fc.assert(
+      fc.property(operations, (list) => {
+        let pool = startPool();
+        let decidedAt: number | undefined;
+        // GIVEN dirty pages enough for a target of 1 page or more, and a round of each of the two kinds, before the operations
+        const rounds: Operation[] = [{ kind: "clean" }, ...reads(1), { kind: "clean" }];
+        for (const operation of [...modifies(1, 2, 3, 5, 6, 7, 8, 9), ...rounds, ...list]) {
+          // WHEN
+          const frames = run(pool, operation);
+          const before = pool;
+          pool = last(frames);
+
+          // THEN
+          if (operation.kind === "restart") decidedAt = undefined;
+          if (operation.kind !== "clean" || !before.isActive) continue;
+          const hasNoTarget = decidedAt === undefined || decidedAt === before.lsn;
+          decidedAt = before.lsn;
+          const start = frames.findIndex(({ path }) => path.some(({ step }) => step === "flush-list"));
+          const written = stepsOf(frames.slice(start)).filter((step) => step === "write-data");
+          if (hasNoTarget) expect(written).toEqual([]);
+          expect(pool.targetLsn).toBe(decidedAt);
+        }
+      }),
+    );
+  });
+
+  it("takes the SX latch of a written block in the order of its write, and releases it only from a clean block", async () => {
+    await fc.assert(
+      fc.property(operations, (list) => {
+        let pool = startPool();
+        // GIVEN dirty pages before the operations, for a round of the page cleaner to write from the flush list
+        for (const operation of [...modifies(1, 2, 3), ...list]) {
+          // WHEN
+          const frames = run(pool, operation);
+          const before = pool;
+          pool = last(frames);
+
+          // THEN
+          expect(latchProblemsIn(before, frames)).toEqual([]);
         }
       }),
     );

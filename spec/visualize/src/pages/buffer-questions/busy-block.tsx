@@ -4,10 +4,14 @@ import { Box, DirtyBlock, Flow, Label, Picture } from "./shapes";
 
 function WaitForLatch() {
   return (
-    <Picture width={320} height={150} label="フラッシュリストからの書き出しは、SX ラッチが取れるまで待つ">
+    <Picture
+      width={320}
+      height={150}
+      label="フラッシュリストからの書き出しは、I/O の状態を書き出し中にしてから、SX ラッチが取れるまで待つ"
+    >
       <Box x={6} y={40} width={110} height={40} lines={["ページクリーナー"]} kind="thread" />
       <Flow d="M116 60 H225" text="SX ラッチを待つ" x={171} y={52} />
-      <DirtyBlock id={3} page={7} x={230} y={20} held={{ latch: "X" }} />
+      <DirtyBlock id={3} page={7} x={230} y={20} held={{ latch: "X", io: "write" }} />
       <Label x={314} y={138} text="ほかのスレッドが X ラッチを持つブロック" anchor="end" isMuted />
     </Picture>
   );
@@ -54,9 +58,9 @@ export const busyBlock: Answer = {
     {
       id: "flush-list",
       when: "フラッシュリストからの書き出し",
-      then: "SX ラッチが取れるまで待つ",
+      then: "I/O の状態を書き出し中にしてから、SX ラッチが取れるまで待つ",
       figure: <WaitForLatch />,
-      effect: "すぐに取れなければ、積んであるページを先に書き出す",
+      effect: "すぐに取れなければ、ダブルライトのバッチに積んだページを先に書き出す",
       details: [{ rule: "flush-latch-wait", part: "rows.フラッシュリストからの書き出し" }],
     },
     {
@@ -64,7 +68,8 @@ export const busyBlock: Answer = {
       when: "LRU の末尾からの書き出し",
       then: "使われているブロックを飛ばす",
       figure: <SkipBusy />,
-      effect: "単一ページフラッシュも、同じように飛ばす",
+      effect:
+        "書き出すブロックは、SX ラッチを取ってから I/O の状態を書き出し中にする。単一ページフラッシュも、同じように飛ばす",
       details: [{ rule: "flush-latch-wait", part: "rows.LRU の末尾からの書き出しと単一ページフラッシュ" }],
     },
     {

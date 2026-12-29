@@ -191,12 +191,16 @@ terms: {
 	"age": {
 		of:         "buffer.flushList"
 		name:       "年齢"
-		definition: "今の LSN とフラッシュリストの最古の最初の変更の LSN の差"
+		definition: "フラッシュリストへの追加が済んだ変更の LSN と、フラッシュリストの末尾のブロックの最初の変更の LSN の差"
 		reasons:    [{kind: "use", text: "redo ログの量"}]
-		links:      [{to: "elements.buffer.block", part: "attributes.最初の変更の LSN"}]
+		quantities: [{part: "definition", subject: "年齢", value: 0, given: "差が負になるとき"}]
+		links: [
+			{to: "elements.buffer.block", part: "attributes.最初の変更の LSN"},
+			{to: "rules.record-after-redo-copy"},
+		]
 		source: [
-			{section: "ページクリーナー", lines: [186]},
-			{section: "目標のページ数の計算", lines: [222]},
+			{section: "ページクリーナー", lines: [196]},
+			{section: "目標のページ数の計算", lines: [235]},
 		]
 	}
 }
@@ -211,7 +215,7 @@ rationales: {
 			{to: "terms.midpoint"},
 			{to: "elements.buffer.lruList.newSublist"},
 		]
-		source: {section: "midpoint 挿入と昇格までの猶予", lines: [455]}
+		source: {section: "midpoint 挿入と昇格までの猶予", lines: [477]}
 	}
 	"promote-delay": {
 		of:         "buffer.lruList"
@@ -222,7 +226,7 @@ rationales: {
 			{to: "rules.promote-old"},
 			{to: "elements.buffer.lruList.oldSublist"},
 		]
-		source: {section: "midpoint 挿入と昇格までの猶予", lines: [456]}
+		source: {section: "midpoint 挿入と昇格までの猶予", lines: [478]}
 	}
 	"flush-list-order": {
 		of:         "buffer.flushList"
@@ -237,14 +241,14 @@ rationales: {
 			{to: "rules.checkpoint-advance"},
 			{to: "elements.buffer.pageCleaner"},
 		]
-		source: {section: "フラッシュリストとチェックポイント", lines: [460, 461, 462, 463]}
+		source: {section: "フラッシュリストとチェックポイント", lines: [482, 483, 484, 485]}
 	}
 	"redo-before-page": {
 		of:      "buffer.pageCleaner"
 		claim:   "ページを書く前に redo ログを書く"
 		because: ["ディスク上のページが redo ログより先に進まないようにするため"]
 		links:   [{to: "rules.wal-before-page"}]
-		source:  {section: "フラッシュリストとチェックポイント", lines: [464]}
+		source:  {section: "フラッシュリストとチェックポイント", lines: [486]}
 	}
 	"two-inputs": {
 		of:      "buffer.pageCleaner"
@@ -256,14 +260,14 @@ rationales: {
 			{to: "rules.dirty-ratio"},
 			{to: "rules.redo-ratio"},
 		]
-		source: {section: "書き出し量の調整", lines: [468, 469]}
+		source: {section: "書き出し量の調整", lines: [490, 491]}
 	}
 	"smoothing": {
 		of:      "buffer.pageCleaner"
 		claim:   "平均の速度とならす"
 		because: ["書き出しの量が周ごとに大きく変わり、I/O が一時に集中するのを防ぐため"]
 		links:   [{to: "rules.flush-target"}]
-		source:  {section: "書き出し量の調整", lines: [470]}
+		source:  {section: "書き出し量の調整", lines: [492]}
 	}
 	"copy-first": {
 		of:    "buffer.doublewrite"
@@ -276,7 +280,7 @@ rationales: {
 			{to: "responsibilities.doublewrite"},
 			{to: "rules.recover-from-copy"},
 		]
-		source: {section: "ダブルライト", lines: [474, 475]}
+		source: {section: "ダブルライト", lines: [496, 497]}
 	}
 	"fixed-configuration": {
 		of:    "buffer"
@@ -296,7 +300,7 @@ rationales: {
 			{to: "rules.io-config"},
 			{to: "rules.dump-config"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [479, 480]}
+		source:           {section: "MineSQL の設計の要点", lines: [501, 502]}
 		differsFromMySQL: true
 	}
 }

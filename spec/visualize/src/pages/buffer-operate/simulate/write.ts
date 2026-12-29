@@ -1,3 +1,4 @@
+import type { RuleRef } from "../../operate/model-text";
 import { visits } from "../../operate/simulate/trace";
 import { blockOf, type CopyFile, evict, type Pool, setBlock } from "../pool";
 import { BATCH_PAGES } from "../scale";
@@ -18,7 +19,8 @@ function written(pool: Pool, id: number): Written {
   return { page, lsn: newestLsn };
 }
 
-const latched = (pool: Pool, id: number): Pool => setBlock(pool, id, { latch: "SX", io: "write" });
+const latched = (pool: Pool, id: number): Pool => setBlock(pool, id, { latch: "SX" });
+const writing = (pool: Pool, id: number): Pool => setBlock(pool, id, { io: "write" });
 const synced = (pool: Pool, lsn: number): Pool => ({ ...pool, redoSynced: Math.max(pool.redoSynced, lsn) });
 const copied = (pool: Pool, file: CopyFile, copies: readonly Written[]): Pool => ({
   ...pool,
@@ -26,11 +28,15 @@ const copied = (pool: Pool, file: CopyFile, copies: readonly Written[]): Pool =>
 });
 const stored = (pool: Pool, { page, lsn }: Written): Pool => ({ ...pool, disk: { ...pool.disk, [page]: lsn } });
 const cleaned = (pool: Pool, id: number): Pool => ({
-  ...setBlock(pool, id, { latch: undefined, io: "none", oldestLsn: undefined }),
+  ...setBlock(pool, id, { io: "none", oldestLsn: undefined }),
   flush: pool.flush.filter((one) => one !== id),
 });
+const unlatched = (pool: Pool, id: number): Pool => setBlock(pool, id, { latch: undefined });
 
 const SX_NOTE = "SX ラッチは S ラッチと両立するので、書き出しの間もほかのスレッドはページを読める";
+const FROM_LRU = "rows.LRU の末尾からの書き出しと単一ページフラッシュ";
+const FROM_FLUSH = "rows.フラッシュリストからの書き出し";
+const RELEASE: RuleRef = { rule: "clean-after-write", part: "then.3" };
 const redoNote = (lsn: number): string =>
   `redo ログを LSN ${lsn} までディスクに書く。ディスク上のページが redo ログより先に進まないようにするため`;
 const COPY_NOTE = "データファイルへの書き込みが途中で止まっても、このコピーからページを直せる";
@@ -63,9 +69,16 @@ function writeBatch(trace: Trace, batch: Batch): void {
   trace.pool = ids.reduce(cleaned, trace.pool);
   trace.show({
     path: visits(WRITE, "clean"),
-    note: `ページ ${list} は、ディスクと同じ内容になった。ブロックの SX ラッチも解放する`,
+    note: `ページ ${list} は、ディスクと同じ内容になった。I/O の状態は「なし」に戻る`,
     rules: [{ rule: "clean-after-write" }],
     focus: { blocks: ids, parts: ["flush"] },
+  });
+  trace.pool = ids.reduce(unlatched, trace.pool);
+  trace.show({
+    path: visits(WRITE, "release-latch"),
+    note: "SX ラッチは、クリーン化してフラッシュリストから除外した後に解放する",
+    rules: [RELEASE],
+    focus: { blocks: ids },
   });
   if (!isLru) {
     trace.show({
@@ -92,22 +105,37 @@ export function stackPage(trace: Trace, batch: Batch, id: number, isBrief: boole
   const redo = batch.ids.length === 0 ? visits(WRITE, "sync-redo") : [];
   batch.ids = [...batch.ids, id];
   const stacked = `バッチには、ページ ${batch.ids.map((one) => blockOf(trace.pool, one).page).join("、")} がある。ダブルライトファイルにもデータファイルにも、まだ書かない`;
+  const isLru = batch.from === "lru";
   if (isBrief) {
-    trace.pool = synced(latched(trace.pool, id), page.lsn);
+    trace.pool = synced(writing(latched(trace.pool, id), id), page.lsn);
     trace.show({
       path: [...redo, ...stack],
-      text: `ページ ${page.page} も SX ラッチを取り、redo ログを同期して、バッチに積む`,
+      text: isLru
+        ? `ページ ${page.page} も SX ラッチを取ってから I/O の状態を書き出し中にし、redo ログを同期して、バッチに積む`
+        : `ページ ${page.page} も I/O の状態を書き出し中にしてから SX ラッチを取り、redo ログを同期して、バッチに積む`,
       note: stacked,
       focus: { blocks: batch.ids, parts: ["redo"] },
     });
   } else {
-    trace.pool = latched(trace.pool, id);
-    trace.show({
-      text: "ブロックの SX ラッチを取り、I/O の状態を書き出し中にする",
+    const latch = {
+      change: latched,
+      text: "ブロックの SX ラッチを取る",
       note: SX_NOTE,
       rules: [{ rule: "flush-latch" }],
-      focus: { blocks: [id] },
-    });
+    };
+    const io = {
+      change: writing,
+      text: "ブロックの I/O の状態を書き出し中にする",
+      note: isLru
+        ? "LRU の末尾からの書き出しでは、SX ラッチを取ってから I/O の状態を変える。Pin 中のブロックと SX ラッチが取れないブロックは、飛ばす"
+        : "フラッシュリストからの書き出しでは、SX ラッチを取る前に I/O の状態を変える。SX ラッチがすぐに取れなければ、ダブルライトのバッチに積んだページを書き出してから、取れるまで待つ",
+      rules: [{ rule: "flush-latch-wait", part: isLru ? FROM_LRU : FROM_FLUSH }],
+    };
+    // Only a write from the flush list marks the block as being written before it has the latch
+    for (const { change, ...frame } of isLru ? [latch, io] : [io, latch]) {
+      trace.pool = change(trace.pool, id);
+      trace.show({ ...frame, focus: { blocks: [id] } });
+    }
     trace.pool = synced(trace.pool, page.lsn);
     trace.show({
       path: redo,
@@ -135,11 +163,18 @@ export function endBatch(trace: Trace, batch: Batch): void {
 /** Writes the page of a dirty block as the thread that waits for a free block does, and frees the block. */
 export function flushSinglePage(trace: Trace, id: number): void {
   const page = written(trace.pool, id);
-  trace.pool = synced(latched(trace.pool, id), page.lsn);
+  trace.pool = latched(trace.pool, id);
   trace.show({
-    text: "ブロックの SX ラッチを取り、redo ログをページの最新の変更の LSN までディスクに書く",
+    text: "ブロックの SX ラッチを取る",
+    note: `単一ページフラッシュでは、SX ラッチを取ってから I/O の状態を書き出し中にする。${SX_NOTE}`,
+    rules: [{ rule: "flush-latch" }, { rule: "flush-latch-wait", part: FROM_LRU }],
+    focus: { blocks: [id] },
+  });
+  trace.pool = synced(writing(trace.pool, id), page.lsn);
+  trace.show({
+    text: "I/O の状態を書き出し中にし、redo ログをページの最新の変更の LSN までディスクに書く",
     note: redoNote(page.lsn),
-    rules: [{ rule: "flush-latch" }, { rule: "wal-before-page" }],
+    rules: [{ rule: "wal-before-page" }],
     focus: { blocks: [id], parts: ["redo"] },
   });
   trace.pool = copied(trace.pool, "lru", [page]);
@@ -155,11 +190,18 @@ export function flushSinglePage(trace: Trace, id: number): void {
     note: `データファイルのページ ${page.page} が、LSN ${page.lsn} までの変更を含む内容になる`,
     focus: { blocks: [id], pages: [page.page] },
   });
-  trace.pool = evict(cleaned(trace.pool, id), id, "free");
+  trace.pool = cleaned(trace.pool, id);
   trace.show({
-    text: "ブロックをクリーン化してフラッシュリストから除外し、フリーリストへ戻す",
-    note: `ブロック ${id} からページ ${page.page} を外し、ページテーブルからも削除する`,
-    rules: [{ rule: "clean-after-write" }, { rule: "free-removes-from-table" }],
-    focus: { blocks: [id], parts: ["free", "table", "flush"] },
+    text: "ブロックをクリーン化し、フラッシュリストから除外する",
+    note: `ページ ${page.page} は、ディスクと同じ内容になった。I/O の状態は「なし」に戻る`,
+    rules: [{ rule: "clean-after-write" }],
+    focus: { blocks: [id], parts: ["flush"] },
+  });
+  trace.pool = evict(unlatched(trace.pool, id), id, "free");
+  trace.show({
+    text: "ブロックの SX ラッチを解放し、フリーリストへ戻す",
+    note: `SX ラッチは、クリーン化してフラッシュリストから除外した後に解放する。続けて、ブロック ${id} からページ ${page.page} を外し、ページテーブルからも削除する`,
+    rules: [RELEASE, { rule: "free-removes-from-table" }],
+    focus: { blocks: [id], parts: ["free", "table"] },
   });
 }
