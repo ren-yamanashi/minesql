@@ -3,16 +3,16 @@
     "pages": ["redo-overview"]
   },
   "elements.redo.miniTransaction": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "elements.redo.record": {
     "pages": ["redo-overview"]
   },
   "elements.redo.lsn": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "elements.redo.logBuffer": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "elements.redo.logFile": {
     "pages": ["redo-overview"]
@@ -30,16 +30,16 @@
     "pages": ["redo-overview"]
   },
   "elements.redo.threads.writer": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "elements.redo.threads.flusher": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "elements.redo.threads.writeNotifier": {
     "pages": ["redo-overview"]
   },
   "elements.redo.threads.flushNotifier": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "elements.redo.threads.checkpointer": {
     "pages": ["redo-overview"]
@@ -57,19 +57,19 @@
     "reason": "Not shown yet: the overview draws the flush list of the buffer pool, and not the pool"
   },
   "elements.flushList": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "elements.pageCleaner": {
     "reason": "Not shown yet: the overview draws no page cleaner. What it takes from the redo log belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
   },
   "elements.transactionCommit": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "elements.recovery": {
     "pages": ["redo-overview"]
   },
   "elements.masterThread": {
-    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the values of the configuration file"
   },
   "relations.file-header": {
     "pages": ["redo-overview"]
@@ -183,16 +183,16 @@
     "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
   },
   "terms.data-bytes": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "terms.order-window": {
-    "reason": "Not shown yet: the overview shows that mini-transactions copy at the same time, without the width of 2 MiB for the order of the flush list"
+    "pages": ["redo-commit-operate"]
   },
   "terms.group-commit": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "terms.spin": {
-    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "pages": ["redo-commit-operate"]
   },
   "rationales.changed-part-by-type": {
     "reason": "Not shown yet: the overview says that a record has only the changed part of a page, without the reason that this keeps the redo log small"
@@ -219,13 +219,13 @@
     "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
   },
   "flows.commit-wait": {
-    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "pages": ["redo-commit-operate"]
   },
   "flows.mini-transaction-commit": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.always-background-threads": {
-    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["redo-commit-operate"]
   },
   "rules.body-by-type": {
     "pages": ["redo-overview"]
@@ -240,10 +240,10 @@
     "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
   },
   "rules.collect-records": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.concurrent-copy": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.file-place": {
     "pages": ["redo-overview"]
@@ -270,10 +270,10 @@
     "pages": ["redo-overview"]
   },
   "rules.notify-by-flusher": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.commit-waits-sync": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.persist-metadata-on-checkpoint": {
     "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
@@ -285,25 +285,25 @@
     "reason": "Not shown yet: the overview shows that the oldest file becomes a spare file under a new name, without the conditions for it"
   },
   "rules.reserve-by-data-bytes": {
-    "reason": "Not shown yet: the overview shows that a mini-transaction reserves a range and that the LSN comes from the bytes of data, without saying that the range is reserved by the bytes of data"
+    "pages": ["redo-commit-operate"]
   },
   "rules.lsn-from-data-bytes": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.lsn-in-data-part": {
-    "reason": "Not shown yet: the overview shows the formula of the LSN and one example, without the statement that every LSN is in the data of a log block"
+    "pages": ["redo-commit-operate"]
   },
   "rules.initial-lsn": {
-    "reason": "Not shown yet: the overview takes 8204 as the start of an example, without saying that it is the first LSN of a data directory"
+    "pages": ["redo-commit-operate"]
   },
   "rules.reserve-on-commit": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.copy-on-commit": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.release-after-copy": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.record-count-mark": {
     "pages": ["redo-overview"]
@@ -402,13 +402,13 @@
     "pages": ["redo-overview"]
   },
   "rules.woken-by-notifier": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.group-commit": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.commit-always-syncs": {
-    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["redo-commit-operate"]
   },
   "rules.write-ahead-padding": {
     "reason": "Not shown yet: the overview shows the range that the log writer writes next, without the padding of the write"
@@ -501,43 +501,43 @@
     "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
   },
   "rules.write-contiguous": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.flush-order-window": {
-    "reason": "Not shown yet: the overview shows that mini-transactions copy at the same time, without the width of 2 MiB for the order of the flush list"
+    "pages": ["redo-commit-operate"]
   },
   "rules.wait-flush-order-window": {
-    "reason": "Not shown yet: the overview shows that mini-transactions copy at the same time, without the width of 2 MiB for the order of the flush list"
+    "reason": "Not shown yet: the simulation of the commit shows that the order of the flush list differs within 2 MiB, and no mini-transaction of it goes so far that it waits"
   },
   "rules.buffer-size-config": {
     "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
   },
   "rules.write-wait": {
-    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the values of the configuration file"
   },
   "rules.spin-limit": {
-    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "pages": ["redo-commit-operate"]
   },
   "rules.sync-time-average": {
-    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the values of the configuration file"
   },
   "rules.cpu-usage-interval": {
-    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the values of the configuration file"
   },
   "rules.cpu-usage": {
-    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the values of the configuration file"
   },
   "rules.wait-event-index": {
-    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "pages": ["redo-commit-operate"]
   },
   "rules.notify-up-to-synced": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.sleep-time": {
-    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "pages": ["redo-commit-operate"]
   },
   "rules.wait-config": {
-    "reason": "Not shown yet: the overview shows only that a thread sleeps on an event chosen by its LSN and is woken up. The rest of how it waits (the spin, the formula of the event, the time of a sleep) belongs to a page of questions, which the redo log does not have"
+    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the values of the configuration file"
   },
   "rules.writer-capacity": {
     "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"

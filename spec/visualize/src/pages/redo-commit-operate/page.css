@@ -1,0 +1,15 @@
+.redo-operate-legend .is-copied::before {
+  border: 1px solid #2f6fbf;
+  background: #dfebfa;
+}
+
+.redo-operate-legend .is-gap::before {
+  border: 1px dashed #2f6fbf;
+  background: var(--surface);
+}
+
+.redo-operate-legend .is-edge::before {
+  width: 6px;
+  border: 0;
+  background: var(--outside);
+}
