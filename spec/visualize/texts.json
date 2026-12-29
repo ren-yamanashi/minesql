@@ -1,4 +1,1725 @@
 {
+  "011_storage/002_page:elements.fsp": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "テーブルスペースとページ",
+      "ストレージエンジンがデータを置くファイル (テーブルスペース) と、その中を区切る固定長の単位 (ページ)"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.tablespace": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "テーブルスペース",
+      "データファイル 1 つに対応する",
+      "システムテーブルスペース",
+      "共有テーブルスペース",
+      "ディクショナリ用",
+      "テーブルごとのテーブルスペース",
+      "undo テーブルスペース",
+      "種類",
+      "ページ数",
+      "フラグ",
+      "共有かどうか",
+      "対応するデータファイルの数",
+      "つ"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.tablespace.fspHeader": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "FSP ヘッダー",
+      "先頭のページに置く",
+      "テーブルスペース ID",
+      "ページ数",
+      "フリーリミット",
+      "フラグ",
+      "FREE_FRAG リストの使用中ページ数",
+      "FREE リスト",
+      "FREE_FRAG リスト",
+      "FULL_FRAG リスト",
+      "次に振る segment ID",
+      "空きのある inode ページのリスト",
+      "満杯の inode ページのリスト"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.tablespace.descriptorPage": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "記述子ページ",
+      "extent 記述子が並ぶページで、一定のページ数ごとに置く"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.tablespace.inodePage": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "inode ページ",
+      "inode を並べるページで、segment に属さない"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.tablespace.dictionaryHeader": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ディクショナリヘッダー",
+      "テーブル ID、インデックス ID、テーブルスペース ID の最後に振った値を持つ",
+      "テーブル ID",
+      "インデックス ID",
+      "テーブルスペース ID"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.extent": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "連続するページのまとまりで、テーブルスペースが空きを管理する単位"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.extent.descriptor": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "extent 記述子",
+      "所属する segment の ID",
+      "リストをつなぐ node",
+      "状態",
+      "未初期化",
+      "segment が専有",
+      "記述子ページを含み segment に貸し出し",
+      "ページごとの free bit"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.list": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "リスト",
+      "ページ内の位置で node をつないだ双方向リスト",
+      "両端を指す。FSP ヘッダーか inode に置く",
+      "各 extent の node は extent 記述子に置く"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.segment": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "テーブルスペースの中でまとまって伸びる領域で、テーブルスペースの中の「ファイル」に当たる"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.segment.inode": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "segment の管理情報",
+      "NOT_FULL リストの使用中ページ数",
+      "専有する extent のリスト",
+      "FREE / NOT_FULL / FULL リストの base node",
+      "frag ページの配列",
+      "最大 32",
+      "frag ページの数"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.segment.header": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "テーブルスペース ID、inode のページ番号と位置"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.page": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページ",
+      "固定長の読み書きの単位"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.page.header": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ヘッダー",
+      "チェックサム",
+      "ページ番号",
+      "前のページ番号",
+      "次のページ番号",
+      "最後に変えた LSN",
+      "ページ型",
+      "フラッシュ LSN",
+      "テーブルスペース ID",
+      "ヘッダーの大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_page:elements.fsp.page.trailer": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "トレーラー",
+      "チェックサム",
+      "Page LSN の下位 4 バイト",
+      "トレーラーの大きさ",
+      "バイト",
+      "Page LSN の下位の大きさ"
+    ]
+  },
+  "011_storage/002_page:elements.btree": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページを要求し、解放する。ページの中のレコードの配置を定める"
+    ]
+  },
+  "011_storage/002_page:elements.buffer": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "バッファプール",
+      "ページを読み書きする。メモリ上でのページの出し入れを定める"
+    ]
+  },
+  "011_storage/002_page:elements.ddl": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "DDL の SQL コマンド",
+      "テーブルスペースを作る、消す"
+    ]
+  },
+  "011_storage/002_page:elements.ddlLog": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "DDL ログ",
+      "ファイルの削除を記録する"
+    ]
+  },
+  "011_storage/002_page:elements.dictionary": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ディクショナリ",
+      "テーブルスペースのパスを持つ"
+    ]
+  },
+  "011_storage/002_page:elements.miniTransaction": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "終わりまでテーブルスペースのラッチを持つ"
+    ]
+  },
+  "011_storage/002_page:relations.tablespace-fsp-header": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "先頭のページに置く"
+    ]
+  },
+  "011_storage/002_page:relations.tablespace-extents": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "空きをリストで持つ"
+    ]
+  },
+  "011_storage/002_page:relations.tablespace-segments": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ID を振る"
+    ]
+  },
+  "011_storage/002_page:relations.tablespace-descriptor-pages": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "一定のページ数ごとに置く"
+    ]
+  },
+  "011_storage/002_page:relations.descriptor-page-descriptors": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "並べる"
+    ]
+  },
+  "011_storage/002_page:relations.descriptor-segment": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "所属する segment の ID を持つ"
+    ]
+  },
+  "011_storage/002_page:relations.extent-pages": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "連続するページを束ねる",
+      "64 (16 KB のページ)"
+    ]
+  },
+  "011_storage/002_page:relations.segment-inode": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "管理情報として持つ"
+    ]
+  },
+  "011_storage/002_page:relations.segment-extents": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "専有する"
+    ]
+  },
+  "011_storage/002_page:relations.segment-pages": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "frag ページとして持つ",
+      "最大 32"
+    ]
+  },
+  "011_storage/002_page:relations.segment-header-inode": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "inode のページ番号と位置を持つ"
+    ]
+  },
+  "011_storage/002_page:relations.inode-page-inodes": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "並べる"
+    ]
+  },
+  "011_storage/002_page:relations.fsp-header-inode-pages": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "2 つのリスト (空きあり、満杯) でつなぐ"
+    ]
+  },
+  "011_storage/002_page:relations.btree-segment-request": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページを要求し、解放する"
+    ]
+  },
+  "011_storage/002_page:relations.btree-segments": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "1 本の B+Tree が、ブランチ (ルートを含む) 用とリーフ用を 1 つずつ持つ"
+    ]
+  },
+  "011_storage/002_page:relations.buffer-page": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "読み書きする"
+    ]
+  },
+  "011_storage/002_page:relations.ddl-tablespace": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "作る、消す"
+    ]
+  },
+  "011_storage/002_page:relations.tablespace-ddl-log": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ファイルの削除を記録する"
+    ]
+  },
+  "011_storage/002_page:relations.dictionary-tablespace": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "テーブルスペースのパスを持つ"
+    ]
+  },
+  "011_storage/002_page:relations.mini-transaction-tablespace": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "終わりまでラッチを持つ"
+    ]
+  },
+  "011_storage/002_page:responsibilities.create-delete": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "テーブルスペースの作成と削除",
+      "DDL の要求で、テーブルごとのテーブルスペースのファイルを作り、消す",
+      "起動時",
+      "システムテーブルスペース、共有テーブルスペース、undo テーブルスペースを作る (初回) か開く"
+    ]
+  },
+  "011_storage/002_page:responsibilities.discover": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ファイルの発見",
+      "起動時にディレクトリを走査し、テーブルスペース ID とファイルの対応を作る"
+    ]
+  },
+  "011_storage/002_page:responsibilities.assign-id": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "テーブルスペース ID の採番",
+      "新しいテーブルスペースに ID を振る",
+      "振った最大の ID はシステムテーブルスペースに永続化する"
+    ]
+  },
+  "011_storage/002_page:responsibilities.allocate-free": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページの割り当てと解放",
+      "segment の要求でページを払い出し、要らなくなったページを空きに戻す"
+    ]
+  },
+  "011_storage/002_page:responsibilities.free-space": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "空きの管理",
+      "テーブルスペースの中の空きを extent の単位で管理する",
+      "空きが足りなくなった",
+      "ファイルを伸ばす"
+    ]
+  },
+  "011_storage/002_page:responsibilities.common-format": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページの共通の形式",
+      "どのページにも共通のヘッダーとトレーラーを置く",
+      "ページを書くとき",
+      "チェックサムを計算する",
+      "チェックサムを書く",
+      "ページを読むとき",
+      "チェックサムを照合する"
+    ]
+  },
+  "011_storage/002_page:responsibilities.no-temporary-tablespace": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "一時テーブルスペース",
+      "持たない"
+    ]
+  },
+  "011_storage/002_page:responsibilities.no-tablespace-statements": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "`CREATE TABLESPACE` などテーブルスペースを操作するステートメント",
+      "持たない"
+    ]
+  },
+  "011_storage/002_page:responsibilities.no-optional-pages": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "圧縮、暗号化、SDI、ページ外格納、変更バッファのためのページ",
+      "持たない"
+    ]
+  },
+  "011_storage/002_page:responsibilities.no-record-layout": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページの中のレコードの配置",
+      "B+Tree の文書に書く"
+    ]
+  },
+  "011_storage/002_page:responsibilities.no-page-io": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページのメモリ上の出し入れと書き出し",
+      "バッファプールの文書に書く"
+    ]
+  },
+  "011_storage/002_page:terms.free-limit": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "フリーリミット",
+      "extent 記述子を初期化した範囲の端"
+    ]
+  },
+  "011_storage/002_page:terms.address": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "アドレス",
+      "ページ内の位置"
+    ]
+  },
+  "011_storage/002_page:terms.hint": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ヒント",
+      "望むページ番号"
+    ]
+  },
+  "011_storage/002_page:rationales.space-units": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "領域はテーブルスペース、extent、segment、ページの単位で管理する"
+    ]
+  },
+  "011_storage/002_page:rationales.extent-locality": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "extent の単位で割り当てる",
+      "同じ segment のページがディスク上で近くに並ぶ",
+      "順に読むときの I/O が少ない"
+    ]
+  },
+  "011_storage/002_page:rationales.frag-for-small": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "小さな segment には frag ページを割り当て、1 extent を占めさせない"
+    ]
+  },
+  "011_storage/002_page:rationales.leaf-branch-segments": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "B+Tree のリーフとブランチを別の segment にする",
+      "リーフを順に走査するときにブランチのページが間に入らない"
+    ]
+  },
+  "011_storage/002_page:rationales.lazy-descriptors": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "記述子ページを一定間隔に置き、フリーリミットで初期化を遅らせる",
+      "作成時にファイルの大きさを決めずに済み、作成時の書き込みが少ない"
+    ]
+  },
+  "011_storage/002_page:rationales.torn-page-detection": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ヘッダーとトレーラーの Page LSN を比べ、書き込みが途中で止まったページを見つける",
+      "チェックサムと合わせて、ダブルライトバッファのリカバリで正しいコピーを選ぶ"
+    ]
+  },
+  "011_storage/002_page:rationales.page-type-first": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページの先頭にページ型を持つ",
+      "ファイルだけからページの用途が分かる"
+    ]
+  },
+  "011_storage/002_page:rationales.fewer-kinds": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "持たない部品 (一時テーブル、変更バッファ、SDI、ページ外格納、圧縮、暗号化) の分だけ、テーブルスペースの種類とページ型を減らす",
+      "残す欄の形式は InnoDB と同じにする",
+      "後から部品を足すときに欄を足すだけで済むようにする"
+    ]
+  },
+  "011_storage/002_page:rationales.pack-fixed-pages": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "持たない部品のページは置かず、固定ページの番号を詰める",
+      "後から部品を足すときは、そのページを末尾側の新しい固定番号に置く"
+    ]
+  },
+  "011_storage/002_page:flows.create-segment": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "segment の作成",
+      "segment を作るとき",
+      "inode を確保する",
+      "ストレージエンジン",
+      "FSP ヘッダーの segment ID を振り、1 進める",
+      "segment header を置くページの指定があるか",
+      "最初のページを割り当てる",
+      "最初のページを割り当てられたか",
+      "確保した inode を未使用に戻す",
+      "segment header (テーブルスペース ID、inode のページ番号と位置) を segment を使う構造のページに書く"
+    ]
+  },
+  "011_storage/002_page:flows.discover-files": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "起動時のファイルの発見",
+      "起動の最初",
+      "データディレクトリ、データのホームディレクトリ、走査に足すディレクトリ、undo のディレクトリを走査する",
+      "ストレージエンジン",
+      "見つけた `.ibd` のファイルと undo のファイルの先頭のページから、テーブルスペース ID を読む",
+      "テーブルスペース ID とファイルのパスの対応を作る",
+      "対応は、テーブルスペースを開くときに使う",
+      "同じテーブルスペース ID のファイルが 2 つ以上あるか",
+      "同じテーブルスペース ID のファイルの数",
+      "つ",
+      "起動を止める",
+      "ディクショナリが持つテーブルスペースのパスを、発見したファイルと照らし合わせる"
+    ]
+  },
+  "011_storage/002_page:flows.create-tablespace": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "テーブルごとのテーブルスペースの作成",
+      "テーブルの作成の要求",
+      "新しいテーブルスペース ID を振り、ディクショナリヘッダーの最大値に書く",
+      "ストレージエンジン",
+      "ファイルの削除を DDL ログに記録してから、初期のページ数でファイルを作る",
+      "同じパスのファイルが既にあれば、DDL ログに記録する前に、テーブルの作成をエラーにする",
+      "先頭のページに FSP ヘッダーと extent 記述子を書く",
+      "各インデックスのブランチとリーフの segment を作り、ルートページを割り当てる",
+      "ルートページ番号をテーブルの定義に書き戻す"
+    ]
+  },
+  "011_storage/002_page:flows.reserve-extents": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "extent の予約",
+      "複数のページを使う操作を始める前",
+      "テーブルスペースの空き extent の数を見積もる",
+      "ストレージエンジン",
+      "操作の種類ごとに残しておく extent の数を決める",
+      "通常と undo で、空き extent の数が、残しておく数 + 要る数 以下か",
+      "空き extent の数",
+      "残しておく数 + 要る数",
+      "通常と undo",
+      "予約済みの数 + 要る数 が空き extent の数を超えるか",
+      "予約済みの数 + 要る数",
+      "予約済みの数に要る数を足す",
+      "ファイルを伸ばす",
+      "伸ばしたあとは、始めから確かめ直す",
+      "ファイルを伸ばせたか",
+      "予約は失敗し、操作はテーブルスペースの満杯のエラーになる",
+      "数値の例",
+      "100 MiB (6400 ページ) のテーブルスペースで、通常の操作が 3 extent を予約する。FREE リストに 5 extent あり、フリーリミットはファイルの端 (6400)",
+      "残しておく数",
+      "同じ状態で片付けの操作なら、残しておく数を確かめない",
+      "予約済みの数が 0 なら、伸ばさずに予約できる",
+      "通常の操作は、ファイルを伸ばす",
+      "片付けの操作は、予約済みの数が 0 なら、伸ばさずに予約できる"
+    ]
+  },
+  "011_storage/002_page:rules.allocate-page": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "segment がページを要求する",
+      "ヒントのページが segment の専有する extent にあり空き",
+      "ヒントのページを払い出す",
+      "ヒントの extent が FREE で、予約の余裕の条件を満たす",
+      "その extent を専有する",
+      "専有した extent から、ヒントのページを払い出す",
+      "方向の指定があり、予約の余裕の条件を満たす",
+      "空き extent を 1 つ専有する",
+      "ヒントの extent を segment が専有していて満杯でない",
+      "その extent から、ヒントの位置以降の最初の空きページを払い出す",
+      "使用ページ数が予約ページ数より少ない",
+      "NOT_FULL リストの先頭の extent の最初の空きページを払い出す",
+      "使用ページ数が 32 未満",
+      "frag ページを 1 つ払い出す",
+      "払い出した frag ページを inode の配列に書く",
+      "extent を 1 つ専有する",
+      "先頭のページを払い出す",
+      "ストレージエンジン",
+      "数値の例",
+      "10 extent を専有し、600 ページを使っている segment が、方向「上へ」でページを要求する。frag ページは 32、ヒントのページは満杯の extent にある",
+      "予約ページ数",
+      "使用ページ数",
+      "予約ページ数 − 使用ページ数",
+      "予約ページ数 × 予約の割合 / 100",
+      "72 は 84 より小さい",
+      "予約の余裕の条件を満たす",
+      "3 の場合に当たる",
+      "空き extent を 1 つ専有して先頭のページを払い出す",
+      "最初に当てはまった場合のページを払い出す",
+      "4 の場合でヒントの位置以降に空きページがなければ、extent の先頭から探す",
+      "5 の場合で NOT_FULL リストが空なら、FREE リストの先頭の extent を使う",
+      "7 の場合で貸し出しの extent なら、最初の空きページを払い出す",
+      "専有する空き extent の数",
+      "つ",
+      "払い出す frag ページの数",
+      "専有する extent の数"
+    ]
+  },
+  "011_storage/002_page:rules.extend-ibd": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "テーブルごとと共有のテーブルスペースのファイルを伸ばす",
+      "32 MiB 未満",
+      "1 回の伸長でファイルを 1 extent 伸ばす",
+      "1 回の伸長でファイルを 4 extent 伸ばす",
+      "1 extent 未満なら、先に 1 extent まで伸ばし、同じ伸長の中で続けて 1 extent 伸ばす",
+      "テーブルスペースの大きさ",
+      "伸ばす幅"
+    ]
+  },
+  "011_storage/002_page:rules.extend-system": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "システムテーブルスペースのファイルを伸ばす",
+      "システムテーブルスペースは一定量 (既定 64 MiB) ずつ伸ばす",
+      "伸ばす一定量の既定"
+    ]
+  },
+  "011_storage/002_page:rules.extend-undo": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "undo テーブルスペースのファイルを伸ばす",
+      "undo テーブルスペースは、テーブルごとのテーブルスペースと同じ規則で決まる幅と、undo 用の幅の大きい方で伸ばす"
+    ]
+  },
+  "011_storage/002_page:rules.extent-size": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "extent は連続するページのまとまりで、16 KB のページでは 64 ページ (1 MiB)",
+      "extent のページ数",
+      "ページ",
+      "16 KB のページ",
+      "extent の大きさ"
+    ]
+  },
+  "011_storage/002_page:rules.extent-lists": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "extent が並ぶテーブルスペースのリスト",
+      "リスト",
+      "FREE の extent",
+      "テーブルスペースの FREE リスト",
+      "frag ページを払い出す extent",
+      "FREE_FRAG リスト",
+      "全ページが使用中の extent",
+      "FULL_FRAG リスト"
+    ]
+  },
+  "011_storage/002_page:rules.extent-transitions": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "extent の状態の遷移",
+      "きっかけ",
+      "遷移前の状態",
+      "遷移後の状態",
+      "fill で extent 記述子を初期化する",
+      "未初期化",
+      "frag ページを払い出すために FREE リストから取る",
+      "全ページが使用中になる",
+      "解放で空きが生まれる",
+      "全ページが空きに戻る",
+      "segment が専有する",
+      "専有",
+      "segment が返却する",
+      "記述子ページを含む extent を segment に貸す",
+      "貸し出し",
+      "貸し出しの返却"
+    ]
+  },
+  "011_storage/002_page:rules.file-per-table": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "テーブルごとのテーブルスペースは既定で有効で、ストレージエンジンはテーブルの作成のたびにファイルを 1 つ作る",
+      "ストレージエンジン",
+      "テーブルの作成のたびに作るファイルの数",
+      "つ"
+    ]
+  },
+  "011_storage/002_page:rules.file-place": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ファイルの置き場所",
+      "種類",
+      "置き場所",
+      "システムテーブルスペース",
+      "データのホームディレクトリの `ibdata1`",
+      "共有テーブルスペース",
+      "データディレクトリの `minesql.ibd`",
+      "テーブルごとのテーブルスペース",
+      "データディレクトリの `<スキーマ名>/<テーブル名>.ibd`",
+      "undo テーブルスペース",
+      "undo のディレクトリの `undo_001` と `undo_002`"
+    ]
+  },
+  "011_storage/002_page:rules.default-directories": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "データのホームディレクトリと undo のディレクトリは、既定ではデータディレクトリと同じ"
+    ]
+  },
+  "011_storage/002_page:rules.directory-config": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "置き場所のディレクトリと、起動時の走査に足すディレクトリは、サーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/002_page:rules.fill": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ストレージエンジンがフリーリミット (extent 記述子を初期化した範囲の端) から順に extent 記述子を初期化する",
+      "ストレージエンジン",
+      "記述子ページを含む extent",
+      "記述子ページだけを使用中にして FREE_FRAG リストへ登録する",
+      "一度に数 extent を FREE リストへ追加し、フリーリミットを進める"
+    ]
+  },
+  "011_storage/002_page:rules.fill-extends-file": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "fill の最初",
+      "ファイルのページ数がフリーリミット + 4 extent より小さい",
+      "ファイルを伸ばす",
+      "ストレージエンジン",
+      "伸ばせなくても、ファイルに収まる extent を FREE リストへ追加する",
+      "システムテーブルスペース以外のテーブルスペースを作るときの fill では伸ばさない",
+      "ファイルのページ数",
+      "フリーリミット + 4 extent"
+    ]
+  },
+  "011_storage/002_page:rules.bitmap-bit-position": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ビットマップのビットの位置",
+      "求めるもの",
+      "式",
+      "バイトの番号",
+      "ビットの番号 / 8",
+      "バイトの中の位置",
+      "ビットの番号 mod 8",
+      "下位から数える"
+    ]
+  },
+  "011_storage/002_page:rules.descriptor-init": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "extent 記述子を初期化する値",
+      "欄",
+      "値",
+      "状態",
+      "「なし」",
+      "ビットマップ",
+      "全ビットを 1 にする",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.descriptor-position": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページ番号 p の extent 記述子の位置",
+      "求めるもの",
+      "式",
+      "記述子ページのページ番号",
+      "配列の中の番号",
+      "記述子の位置",
+      "150 + 40 × 配列の中の番号",
+      "数値の例",
+      "ページ番号 20000 の extent 記述子",
+      "記述子ページ",
+      "56 (切り捨て)",
+      "位置",
+      "2390 バイト目",
+      "ページ番号 20000 が extent の何番目のページか",
+      "そのページの free bit",
+      "ビットマップの 64 ビット目",
+      "extent 記述子は、記述子ページ 16384 の 2390 バイト目にある",
+      "ページ番号 20000 の free bit は、ビットマップの 64 ビット目",
+      "p はページ番号"
+    ]
+  },
+  "011_storage/002_page:rules.flush-lsn-use": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "フラッシュ LSN の欄は、システムテーブルスペースの先頭のページでは正常終了時の LSN を記録する"
+    ]
+  },
+  "011_storage/002_page:rules.flush-lsn-write": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "フラッシュ LSN は、ストレージエンジンが正常終了の最後にバッファプールを通さずに直接書く",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.hint-replace": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "segment がページを要求する",
+      "ヒントのページの extent 記述子がない (ファイルの外かフリーリミットより先)",
+      "ヒントを 0 に置き換える",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.direction-page": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "方向の指定があり、予約の余裕の条件を満たす場合",
+      "方向ごとに払い出すページ",
+      "方向",
+      "払い出すページ",
+      "下へ",
+      "専有した extent の末尾のページ",
+      "上へ",
+      "専有した extent の先頭のページ",
+      "貸し出しの extent なら最初の空きページ",
+      "ストレージエンジン",
+      "segment の FREE リストに extent があれば、それを使う",
+      "専有できる extent がなければ次の場合へ進む"
+    ]
+  },
+  "011_storage/002_page:rules.inode-page-lists": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "inode ページは segment に属さず、FSP ヘッダーの 2 つのリスト (空きあり、満杯) でつなぐ",
+      "inode ページをつなぐリストの数",
+      "つ"
+    ]
+  },
+  "011_storage/002_page:rules.inode-page-refill": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "inode を確保する",
+      "空きのある inode ページがない",
+      "frag ページを 1 つ確保する",
+      "確保したページを inode ページにして空きありのリストへ追加する",
+      "ストレージエンジン",
+      "確保する frag ページの数",
+      "つ"
+    ]
+  },
+  "011_storage/002_page:rules.new-space-id": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "新しいテーブルスペースの ID",
+      "max(ディクショナリヘッダーの最大値, メモリ上の最大値) + 1",
+      "ストレージエンジン",
+      "最大値はディクショナリヘッダーに永続化する"
+    ]
+  },
+  "011_storage/002_page:rules.reserve-extents": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "複数のページを使う操作 (e.g. B+Tree の分割) は、始める前に要る extent の数を予約する",
+      "予約は、操作の種類 (通常、undo、片付け) と要る extent の数を指定して行う",
+      "操作が終わると、ストレージエンジンは予約した数を戻す"
+    ]
+  },
+  "011_storage/002_page:rules.reserve-kinds": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "操作の種類ごとの使いみちと残しておく extent の数",
+      "操作の種類",
+      "使いみち",
+      "残しておく extent の数",
+      "通常",
+      "B+Tree への挿入",
+      "2 + (ページ数 / 64) × 2 / 200",
+      "2 extent とテーブルスペースの 1%",
+      "undo ログのページ",
+      "1 + (ページ数 / 64) / 200",
+      "1 extent とテーブルスペースの 0.5%",
+      "片付け",
+      "パージなどのレコードの削除",
+      "残しておく数を持たない"
+    ]
+  },
+  "011_storage/002_page:rules.free-extent-count": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "空き extent の数",
+      "FREE リストの extent の数 + フリーリミットより先の extent の数",
+      "フリーリミットより先の extent の数",
+      "(ページ数 − フリーリミット) / 64 を元にする",
+      "この値が 0 より大きければ、1 を引き、引いた後の値 / 256 をさらに引く",
+      "(ページ数 − フリーリミット) / 64",
+      "1 と値 / 256 を引くのは、記述子ページを含む extent が FREE にならない分を見込むため"
+    ]
+  },
+  "011_storage/002_page:rules.reserve-margin": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "予約の余裕の条件を確かめる",
+      "予約ページ数 − 使用ページ数 < 予約ページ数 × 予約の割合 / 100",
+      "使用ページ数 ≥ 32",
+      "予約の余裕の条件を満たす",
+      "予約ページ数 − 使用ページ数",
+      "予約ページ数 × 予約の割合 / 100",
+      "使用ページ数"
+    ]
+  },
+  "011_storage/002_page:rules.reserve-factor": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "予約の割合は innodb_segment_reserve_factor で、既定は 12.5、範囲は 0.03〜40",
+      "予約の割合の既定"
+    ]
+  },
+  "011_storage/002_page:rules.reserve-factor-config": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "予約の割合をサーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/002_page:rules.frag-extent-source": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "frag ページを払い出す",
+      "FREE_FRAG リストが空",
+      "FREE リストから extent を 1 つ取る",
+      "取った extent を FREE_FRAG へ遷移させる",
+      "そこから frag ページを払い出す",
+      "ストレージエンジン",
+      "FREE リストから取る extent の数",
+      "つ"
+    ]
+  },
+  "011_storage/002_page:rules.lend-search": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "segment の FREE リストが空なら、ストレージエンジンは新しい extent を専有する前に、FREE_FRAG リストの末尾の extent が貸せるかを確かめる",
+      "2 の場合 (ヒントの extent の専有)",
+      "確かめない",
+      "ストレージエンジン",
+      "貸した extent は、専有した extent と同じく segment のリストで扱う"
+    ]
+  },
+  "011_storage/002_page:rules.lendable-extent": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "貸せるのは、記述子ページを含み、記述子ページ以外が全て空きの extent"
+    ]
+  },
+  "011_storage/002_page:rules.refill-free-list": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "FREE リストから extent を取る",
+      "FREE リストが空",
+      "fill で extent 記述子を初期化して FREE リストを補う",
+      "ストレージエンジン",
+      "fill の後も FREE リストが空なら、3 の場合は次の場合へ進み、6 と 7 の場合は割り当てがエラーになる"
+    ]
+  },
+  "011_storage/002_page:rules.frag-sharing": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "frag ページでは複数の segment が同じ extent を分け合う",
+      "小さな segment でも 1 extent を占めずに済む"
+    ]
+  },
+  "011_storage/002_page:rules.free-page": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "segment のページを解放する",
+      "extent 記述子の free bit を戻す",
+      "ストレージエンジン",
+      "解放するページの中身には書かず、空きかどうかは extent 記述子だけが持つ"
+    ]
+  },
+  "011_storage/002_page:rules.free-check": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "解放の前に free bit を確かめる",
+      "既に空き",
+      "エラーを記録する",
+      "サーバーを止める",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.free-return-extent": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "segment のページを解放する",
+      "解放したページの extent の返却",
+      "解放するページ",
+      "動作",
+      "frag ページ",
+      "inode の配列から外し、その extent の全ページが空けば FREE リストへ返却する",
+      "専有する extent のページ",
+      "その extent の全ページが空けば FREE リストへ返却する",
+      "貸し出した extent のページ",
+      "記述子ページ以外が全て空けば FREE_FRAG リストへ返却する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.free-btree-order": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "B+Tree を消すとき",
+      "ストレージエンジンがリーフの segment、次にブランチの segment を解放する",
+      "リーフの segment",
+      "ブランチの segment",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.free-segment-step": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "segment を解放する",
+      "1 回の操作で 1 extent か frag ページ 1 つを解放し、全部空になったら inode を未使用に戻す",
+      "1 回の操作で解放する extent の数",
+      "1 回の操作で解放する frag ページの数",
+      "つ"
+    ]
+  },
+  "011_storage/002_page:rules.free-segment-done": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "segment を解放する",
+      "segment header のページが使用中で、inode が既に未使用",
+      "segment を解放済みとみなして終える"
+    ]
+  },
+  "011_storage/002_page:rules.free-segment-header-free": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "segment を解放する",
+      "segment header のページが空き",
+      "サーバーを止める"
+    ]
+  },
+  "011_storage/002_page:rules.free-inode-page": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "inode を未使用に戻す",
+      "inode ページの全ての inode が未使用に戻る",
+      "その inode ページも解放する"
+    ]
+  },
+  "011_storage/002_page:rules.reserve-small": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "extent の予約",
+      "テーブルスペースが 64 ページ未満で要るページ数が 32 未満",
+      "extent ではなくページ数で確かめる",
+      "先頭の extent の使用中のページ数 + 要るページ数 がページ数を超えれば、その分だけファイルを伸ばす",
+      "テーブルスペースのページ数",
+      "ページ",
+      "要るページ数",
+      "先頭の extent の使用中のページ数 + 要るページ数",
+      "ページ数"
+    ]
+  },
+  "011_storage/002_page:rules.space-id-exhausted": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "新しいテーブルスペースの ID を振る",
+      "振った ID が予約の範囲に入る",
+      "ID を振れずにテーブルの作成をエラーにする",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.reserved-id-users": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "redo ログと undo テーブルスペースの ID は予約した範囲から取る"
+    ]
+  },
+  "011_storage/002_page:rules.tablespace-latch": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ストレージエンジンは、空きを変える操作の入口でテーブルスペースのラッチを排他で取る",
+      "ストレージエンジン",
+      "テーブルスペース",
+      "空きを変える操作の入口",
+      "mini-transaction の終わり",
+      "FSP ヘッダー、inode ページ、記述子ページ",
+      "テーブルスペースのラッチの下",
+      "対象の操作は、ページの割り当てと解放、segment の作成と解放、extent の予約",
+      "ラッチは mini-transaction の終わりまで持ち、同じテーブルスペースへの空きの操作を直列にする",
+      "FSP ヘッダー、inode ページ、記述子ページのラッチはその下で取る"
+    ]
+  },
+  "011_storage/002_page:rules.temp-id-range-unused": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "一時テーブルスペースの ID の範囲は予約だけを残し、使わない"
+    ]
+  },
+  "011_storage/002_page:rules.first-page-versions": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "先頭のページだけは、前後のページ番号の欄にサーバーのバージョンとテーブルスペース形式のバージョンを書く"
+    ]
+  },
+  "011_storage/002_page:rules.leading-pages": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "どのテーブルスペースも先頭に、FSP ヘッダーと extent 記述子のページ、最初の inode ページを置く",
+      "FSP ヘッダーと extent 記述子のページ",
+      "最初の inode ページ",
+      "変更バッファのビットマップページは置かず、記述子ページの直後に最初の inode ページを置く"
+    ]
+  },
+  "011_storage/002_page:rules.descriptor-page-interval": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "記述子ページは、ページサイズと同じ数のページごと (16 KB では 16384 ページごと) に繰り返す",
+      "記述子ページの間隔",
+      "ページ",
+      "16 KB のページ"
+    ]
+  },
+  "011_storage/002_page:rules.later-descriptor-pages": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "2 枚目以降の記述子ページ",
+      "FSP ヘッダーの領域を空けたままにし、extent 記述子はその後ろに並ぶ"
+    ]
+  },
+  "011_storage/002_page:rules.system-fixed-pages": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "システムテーブルスペース",
+      "システムテーブルスペースが固定のページ番号に持つページ",
+      "ページ",
+      "ページ番号",
+      "トランザクションシステムのページ",
+      "ディクショナリヘッダー",
+      "ほかのページは置かない",
+      "固定ページは inode ページの直後に詰める"
+    ]
+  },
+  "011_storage/002_page:rules.undo-extend-width": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "undo テーブルスペースのファイルを伸ばすたび",
+      "undo 用の幅の変え方",
+      "前に伸ばしてからの時間",
+      "幅の変え方",
+      "100 ミリ秒未満",
+      "幅を 2 倍にする",
+      "16 × 16 MiB = 256 MiB に達したら増やさない",
+      "100 ミリ秒以上",
+      "幅が 16 MiB より大きければ、幅を半分にする",
+      "16 MiB より小さくしない",
+      "数値の例",
+      "50 ミリ秒ごとに 3 回続けて伸ばした undo テーブルスペース。1 回目は、前に伸ばしてから 100 ミリ秒以上たっている",
+      "undo 用の幅は、1 回目が 16 MiB、2 回目が 32 MiB、3 回目が 64 MiB",
+      "3 回目は 64 MiB 伸ばす",
+      "次に 1 秒たってから伸ばすと、幅は 32 MiB に戻る",
+      "undo 用の幅の初期値は 16 MiB (1024 ページ)",
+      "undo 用の幅の初期値",
+      "ページ",
+      "ミリ秒",
+      "undo 用の幅"
+    ]
+  },
+  "011_storage/002_page:rules.extend-allocate": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ストレージエンジンは、伸ばす分の領域をそのときにファイルへ物理的に確保する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.extend-zero-fill": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "確保した領域にはゼロを書く",
+      "一括ロードの間",
+      "ゼロを書かない",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.extend-size-round": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "伸ばした後の FSP ヘッダーのページ数は、1 MiB の倍数に切り捨てた値にする",
+      "伸ばした後の FSP ヘッダーのページ数",
+      "1 MiB の倍数"
+    ]
+  },
+  "011_storage/002_page:rules.extend-config": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "伸ばす幅はサーバーの設定ファイルの値で持ち、既定は上の値にする"
+    ]
+  },
+  "011_storage/002_page:rules.undo-fixed-page": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "undo テーブルスペース",
+      "各 undo テーブルスペースは、ロールバックセグメントの一覧のページを固定のページ番号に持つ"
+    ]
+  },
+  "011_storage/002_page:rules.initial-size": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "初期の大きさ",
+      "種類",
+      "大きさ",
+      "システムテーブルスペース",
+      "undo テーブルスペース"
+    ]
+  },
+  "011_storage/002_page:rules.initial-file-pages": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "テーブルごとのテーブルスペースの作成直後",
+      "ファイルは、先頭のページ群と各インデックスのルートページだけ"
+    ]
+  },
+  "011_storage/002_page:rules.space-id-size": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "テーブルスペース ID は 4 バイトで、上の端に範囲を予約する",
+      "テーブルスペース ID の大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_page:rules.reserved-ids": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "予約したテーブルスペース ID の範囲",
+      "用途",
+      "0xFFFFFFF0 以上",
+      "redo ログと特別な ID",
+      "ディクショナリ用の共有テーブルスペース",
+      "一時テーブルスペース",
+      "無効",
+      "0xFFFFFFF0 − 127 × 400000 から 0xFFFFFFEF まで",
+      "undo テーブルスペース",
+      "その下の 400000 個"
+    ]
+  },
+  "011_storage/002_page:rules.undo-space-ids": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "undo テーブルスペース",
+      "undo テーブルスペースは、番号 (1〜127) ごとに 400000 個の ID を持つ",
+      "切り捨てで作り直すたびに、ストレージエンジンは同じ番号の次の ID を使う",
+      "番号ごとの ID の数",
+      "個"
+    ]
+  },
+  "011_storage/002_page:rules.undo-count": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "undo テーブルスペースは 2 つで固定",
+      "undo テーブルスペースの数",
+      "つ"
+    ]
+  },
+  "011_storage/002_page:rules.undo-id-number": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "undo テーブルスペース",
+      "undo テーブルスペースの ID と番号の対応",
+      "求めるもの",
+      "式",
+      "番号 n の最初の ID",
+      "次の ID",
+      "今の ID − 127",
+      "400000 個を使い切ったら最初の ID に戻る",
+      "ID から番号",
+      "数値の例",
+      "番号 2 の undo テーブルスペース",
+      "最初の ID",
+      "1 回切り捨てた次の ID",
+      "0xFFFFFF6F の番号",
+      "0xFFFFFF6F の番号は 2"
+    ]
+  },
+  "011_storage/002_page:rules.dict-header-ids": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ストレージエンジンは、テーブル ID とインデックス ID を、欄の値に 1 を足して振り、欄に書く",
+      "欄の値に 1 を足して振る",
+      "欄に書く",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.dict-header-initial": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ディクショナリヘッダーの ID の初期値",
+      "初期値",
+      "テーブル ID",
+      "1〜1024 はディクショナリのテーブルに使う",
+      "インデックス ID",
+      "テーブルスペース ID"
+    ]
+  },
+  "011_storage/002_page:rules.row-id-zero": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ディクショナリヘッダーの行 ID の欄は 0 のままにする",
+      "行 ID の欄"
+    ]
+  },
+  "011_storage/002_page:rules.sdi-flag-unset": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "フラグの SDI のビットは立てない"
+    ]
+  },
+  "011_storage/002_page:rules.flags-by-kind": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "種類ごとのフラグの値",
+      "種類",
+      "立てるビット",
+      "値",
+      "システムテーブルスペースと共有テーブルスペース",
+      "テーブルごとのテーブルスペース (DYNAMIC)",
+      "undo テーブルスペース",
+      "どのビットも立てない"
+    ]
+  },
+  "011_storage/002_page:rules.unused-inode": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "未使用の inode は segment ID を 0 にして表し、segment ID は 1 から振る",
+      "未使用の inode の segment ID"
+    ]
+  },
+  "011_storage/002_page:rules.btree-segment-headers": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ルートページのページヘッダーに 2 つの segment header を置く",
+      "ルートページのページヘッダーに置く segment header の数",
+      "つ"
+    ]
+  },
+  "011_storage/002_page:rules.leaf-segment-no-page": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "B+Tree のリーフの segment は、ページを割り当てない",
+      "ルートページを指定して作る"
+    ]
+  },
+  "011_storage/002_page:rules.inodes-per-page": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "1 枚の inode ページに入る inode の数",
+      "個"
+    ]
+  },
+  "011_storage/002_page:rules.reserved-pages": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "予約ページ数",
+      "frag ページ数 + 64 × (FREE、NOT_FULL、FULL のリストの extent 数の合計)"
+    ]
+  },
+  "011_storage/002_page:rules.used-pages": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "使用ページ数",
+      "frag ページ数 + 64 × FULL の extent 数 + NOT_FULL の使用中の数"
+    ]
+  },
+  "011_storage/002_page:rules.page-request": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページを要求する B+Tree は、ヒント (望むページ番号) と方向 (上へ、下へ、指定なし) を渡す",
+      "ストレージエンジンは、処理の流れの「ページの割り当て」の 7 つの場合を順に試す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.reserve-before-split": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ストレージエンジンは、B+Tree の分割などの前に必要な extent を予約する",
+      "1 extent 未満の小さなテーブルスペース",
+      "ページ数の空きだけを確かめる",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.validate-paths": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ディクショナリが持つテーブルスペースのパスを、発見したファイルと照らし合わせる",
+      "照らし合わせの結果とストレージエンジンの動作",
+      "結果",
+      "動作",
+      "発見したファイルの場所が違う",
+      "ディクショナリのパスを発見した場所に直す",
+      "テーブルスペースを発見できなかった",
+      "ディクショナリのパスで開く",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.validate-skip": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "照らし合わせを止める設定",
+      "クラッシュリカバリの要らない起動で undo テーブルスペースだけを照らし合わせる"
+    ]
+  },
+  "011_storage/002_page:rules.validate-config": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "照らし合わせるかはサーバーの設定ファイルの値で持ち、既定は照らし合わせる"
+    ]
+  },
+  "011_storage/002_page:rules.delete-tablespace": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "テーブルの削除",
+      "ファイルの削除を DDL ログに記録する",
+      "コミットの後の再生でファイルを消す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.write-page": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページを書くとき",
+      "ヘッダーとトレーラーに Page LSN を書く",
+      "チェックサムを計算する",
+      "チェックサムをヘッダーとトレーラーの両方に書く",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.verify-checksum": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページを読むときにチェックサムを照合する",
+      "不一致",
+      "ページを破損として扱う",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_page:rules.checksum": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "チェックサム",
+      "crc32 で、ヘッダーの一部とボディそれぞれの CRC32 の XOR",
+      "CRC-32C (4〜25 バイト目) XOR CRC-32C (38 バイト目〜末尾の 8 バイトの手前)",
+      "ビットを逆順にした多項式 0x82F63B78 の CRC32 (CPU の crc32 命令と同じ)",
+      "チェックサム、フラッシュ LSN、テーブルスペース ID、トレーラーの欄は計算に入れない"
+    ]
+  },
+  "011_storage/002_page:rules.checksum-fixed": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "チェックサムは crc32 で固定"
+    ]
+  },
+  "011_storage/002_page:rules.no-page-number": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページ番号の「なし」は全ビットが 1 の値で表す"
+    ]
+  },
+  "011_storage/002_page:rules.page-size": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページサイズは 16 KB で固定",
+      "ページサイズ"
+    ]
+  },
+  "011_storage/002_page:rules.page-types": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページ型の値",
+      "ページ型",
+      "値",
+      "割り当て済みで未使用",
+      "undo ログ",
+      "segment header 用",
+      "トランザクションシステム",
+      "FSP ヘッダー",
+      "extent 記述子",
+      "ロールバックセグメントの一覧",
+      "インデックス",
+      "ほかのページ型は持たない"
+    ]
+  },
+  "011_storage/002_page:rules.zero-fill-config": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "確保した領域にゼロを書くかはサーバーの設定ファイルの値で持ち、既定は書く"
+    ]
+  },
+  "011_storage/002_page:layouts.address": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "アドレス",
+      "アドレスの先頭",
+      "ページ番号",
+      "全ビットが 1",
+      "アドレスの「なし」",
+      "ページ内のオフセット",
+      "アドレスの大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_page:layouts.base-node": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "base node の先頭",
+      "長さ",
+      "先頭のアドレス",
+      "末尾のアドレス",
+      "base node の大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_page:layouts.dictionary-header": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ディクショナリヘッダーの欄",
+      "ページの先頭",
+      "行 ID",
+      "0 のままにする",
+      "テーブル ID",
+      "最後に振ったテーブル ID",
+      "インデックス ID",
+      "最後に振ったインデックス ID",
+      "最大のテーブルスペース ID",
+      "最後に振ったテーブルスペース ID",
+      "未使用",
+      "0 を書く",
+      "旧形式の欄",
+      "旧形式のディクショナリが使った欄 (新しく作るときは書かない)",
+      "書かない",
+      "ディクショナリヘッダーのページを持つ segment"
+    ]
+  },
+  "011_storage/002_page:layouts.fsp-header": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "FSP ヘッダーの欄",
+      "ページの先頭",
+      "テーブルスペース ID",
+      "このテーブルスペースの ID",
+      "未使用",
+      "0 を書く",
+      "ページ数",
+      "ファイルのページ数",
+      "フリーリミット",
+      "extent 記述子を初期化した範囲の端のページ番号",
+      "フラグ",
+      "フラグのビット",
+      "frag の使用中ページ数",
+      "FREE_FRAG の extent で使用中のページ数",
+      "FREE リスト",
+      "FREE_FRAG リスト",
+      "FULL_FRAG リスト",
+      "次の segment ID",
+      "次に振る segment ID",
+      "満杯の inode ページのリスト",
+      "空きのある inode ページのリスト"
+    ]
+  },
+  "011_storage/002_page:layouts.fsp-flags": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "フラグのビット",
+      "フラグのビット 0",
+      "COMPACT 以降のレコード形式",
+      "圧縮ページの大きさ",
+      "圧縮なし",
+      "DYNAMIC か COMPRESSED のレコード形式",
+      "ページサイズ",
+      "DATA DIRECTORY を指定して作った",
+      "共有テーブルスペース",
+      "一時テーブルスペース",
+      "暗号化している",
+      "SDI のインデックスを持つ"
+    ]
+  },
+  "011_storage/002_page:layouts.list-node": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "node の先頭",
+      "前のアドレス",
+      "次のアドレス",
+      "node の大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_page:layouts.extent-descriptor": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "extent 記述子の欄",
+      "extent 記述子の先頭",
+      "専有する segment の ID",
+      "専有していない",
+      "リストの node",
+      "同じリストの前後の extent 記述子のアドレス",
+      "状態",
+      "状態の値",
+      "未初期化",
+      "専有",
+      "貸し出し",
+      "ビットマップ",
+      "ページごとに 2 ビット (64 ページで 128 ビット)",
+      "extent 記述子の大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_page:layouts.extent-bitmap": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ビットマップのビット",
+      "ビットマップの先頭",
+      "extent の i 番目のページ",
+      "2i ビット目",
+      "空き",
+      "2i + 1 ビット目",
+      "使わない (初期化と解放で 1 を書き、0 は書かない)"
+    ]
+  },
+  "011_storage/002_page:layouts.descriptor-page": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "記述子ページの配置",
+      "ページの先頭",
+      "extent 記述子の配列",
+      "1 枚に 256 個並べる",
+      "1 枚の記述子ページに並べる extent 記述子の数",
+      "個"
+    ]
+  },
+  "011_storage/002_page:layouts.page": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ページの配置",
+      "ページの先頭",
+      "ヘッダー",
+      "本体",
+      "末尾の 8 バイトの手前",
+      "トレーラー",
+      "末尾の 8 バイト"
+    ]
+  },
+  "011_storage/002_page:layouts.page-header": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "ヘッダーの欄",
+      "ページの先頭",
+      "チェックサム",
+      "crc32 の値",
+      "ページ番号",
+      "テーブルスペースの中のページ番号",
+      "前のページ番号",
+      "同じレベルの前のページ (先頭のページではサーバーのバージョン)",
+      "次のページ番号",
+      "同じレベルの次のページ (先頭のページではテーブルスペース形式のバージョン)",
+      "ページを最後に変えた mini-transaction の終了 LSN",
+      "ページ型",
+      "ページ型の値",
+      "フラッシュ LSN",
+      "システムテーブルスペースの先頭のページでは、正常終了時の LSN",
+      "テーブルスペース ID",
+      "このページがあるテーブルスペースの ID"
+    ]
+  },
+  "011_storage/002_page:layouts.page-trailer": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "トレーラーの欄",
+      "ページの末尾",
+      "チェックサム",
+      "ヘッダーのチェックサムと同じ値",
+      "Page LSN の下位",
+      "ヘッダーの Page LSN の下位 4 バイト"
+    ]
+  },
+  "011_storage/002_page:layouts.segment-header": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "segment header の欄",
+      "segment header の先頭",
+      "テーブルスペース ID",
+      "inode があるテーブルスペースの ID",
+      "ページ番号",
+      "inode があるページの番号",
+      "オフセット",
+      "inode のページ内の位置",
+      "segment header の大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_page:layouts.inode": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "inode の欄",
+      "inode の先頭",
+      "segment の ID",
+      "未使用の inode",
+      "NOT_FULL の使用中ページ数",
+      "NOT_FULL の extent で使用中のページ数",
+      "FREE リスト",
+      "全ページが空きの専有 extent の base node",
+      "NOT_FULL リスト",
+      "一部が使用中の専有 extent の base node",
+      "FULL リスト",
+      "全ページが使用中の専有 extent の base node",
+      "マジックナンバー",
+      "frag ページの配列",
+      "4 バイトのページ番号が 32 個",
+      "全ビット 1",
+      "空き",
+      "inode の大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_page:layouts.inode-page": {
+    "module": "011_storage/002_page",
+    "texts": [
+      "inode ページの配置",
+      "ページの先頭",
+      "inode ページのリストの node",
+      "inode の配列",
+      "1 枚に 85 個入る"
+    ]
+  },
   "011_storage/003_buffer:elements.buffer": {
     "module": "011_storage/003_buffer",
     "texts": [
@@ -1863,7 +3584,7 @@
       "前",
       "後",
       "そのレコードのキーの写し",
-      "ページ",
+      "ページを置くブロック",
       "ページの変更回数"
     ]
   },
@@ -2031,7 +3752,7 @@
   "011_storage/004_btree:relations.saved-position-buffer": {
     "module": "011_storage/004_btree",
     "texts": [
-      "ページの変更回数を控える"
+      "ページを置くブロックと、そのブロックのページの変更回数を控える"
     ]
   },
   "011_storage/004_btree:relations.persistent-cursor-mini-transaction": {
@@ -2263,7 +3984,7 @@
     "module": "011_storage/004_btree",
     "texts": [
       "ページの変更回数",
-      "バッファプールがページごとに持つ数"
+      "バッファプールがブロックごとに持つ数"
     ]
   },
   "011_storage/004_btree:terms.early-split": {
@@ -2475,9 +4196,10 @@
     "module": "011_storage/004_btree",
     "texts": [
       "位置を復元する",
-      "控えたページのラッチを取る",
-      "控えたページ",
-      "ページの変更回数が控えた値と同じか",
+      "ノードの分割やマージをする操作 (悲観モード) で復元するか",
+      "控えたブロックの、位置を戻すためのラッチが、待たずにすぐに取れるか",
+      "控えたブロック",
+      "控えたブロックのページの変更回数が控えた値と同じか",
       "控えた位置にカーソルを戻す",
       "控えたキーで B+Tree をルートノードから探し直す"
     ]
@@ -2525,8 +4247,14 @@
       "下端レコードに達したか",
       "永続カーソルで位置を保存する",
       "mini-transaction をコミットする",
-      "次の mini-transaction で、左のリーフノードのページラッチを取る",
+      "次の mini-transaction で、控えたブロックの S ラッチを取る",
+      "すぐに取れなければ、待って取る",
       "次の mini-transaction",
+      "控えたブロック",
+      "控えたブロックのページの変更回数が控えた値と同じか",
+      "S ラッチを解放し、控えたキーで B+Tree をルートノードから探し直す",
+      "左のリーフノードのページ番号を読み、S ラッチを解放する",
+      "左のリーフノードのページラッチを取る",
       "左のリーフノード",
       "手元のリーフノードのページラッチを取る",
       "手元のリーフノード",
@@ -2709,6 +4437,13 @@
       "重複のエラーにする"
     ]
   },
+  "011_storage/004_btree:rules.insert-equal-key-recheck": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入で、悲観モードへ切り替えてルートノードから探し直した",
+      "等しいレコードがあるかを判定し直す"
+    ]
+  },
   "011_storage/004_btree:rules.insert-to-right-sibling": {
     "module": "011_storage/004_btree",
     "texts": [
@@ -2795,6 +4530,15 @@
       "削除マークの後に変更されていない",
       "消す",
       "消さない"
+    ]
+  },
+  "011_storage/004_btree:rules.purge-recheck-after-switch": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "パージが、楽観モードで消せずに悲観モードへ切り替える",
+      "ラッチを取り直した後に、消すかを判定し直す",
+      "パージ",
+      "ラッチ"
     ]
   },
   "011_storage/004_btree:rules.range-end-mode": {
@@ -3130,6 +4874,27 @@
       "左のリーフノード"
     ]
   },
+  "011_storage/004_btree:rules.scan-backward-read-left": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "前へ進む走査で、次の mini-transaction が左のリーフノードのページラッチを取る前",
+      "控えたブロックの S ラッチを、すぐに取れなければ待って取る",
+      "左のリーフノードのページ番号を読む",
+      "S ラッチを解放する",
+      "控えたブロック"
+    ]
+  },
+  "011_storage/004_btree:rules.scan-backward-count-changed": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "前へ進む走査で、左のリーフノードのページ番号を読むために、控えたブロックの S ラッチを取った",
+      "ページの変更回数が控えた値と違う",
+      "左のリーフノードのページラッチは取らない",
+      "控えたキーで探し直す",
+      "ページの変更回数",
+      "控えた値"
+    ]
+  },
   "011_storage/004_btree:rules.scan-backward-recheck-left": {
     "module": "011_storage/004_btree",
     "texts": [
@@ -3256,7 +5021,16 @@
     "texts": [
       "位置を保存する",
       "そのレコードの位置を一意に決めるカラムの値を写す",
-      "ページとページの変更回数を控える"
+      "ページを置くブロックと、そのブロックのページの変更回数を控える"
+    ]
+  },
+  "011_storage/004_btree:rules.saved-block-count-after-reread": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページが別のブロックに読み直されている",
+      "控えたブロックのページの変更回数は、控えた値より増えている",
+      "控えたブロックのページの変更回数",
+      "控えた値"
     ]
   },
   "011_storage/004_btree:rules.page-modify-count": {
@@ -3993,6 +5767,77 @@
       "通るブランチノード",
       "リーフノードの段に着いてから",
       "segment のヘッダーを書く"
+    ]
+  },
+  "011_storage/004_btree:rules.branch-unreached-pointer-size": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モードで、降りる途中のブランチノードに下の段の分割やマージが及ぶかを判定する",
+      "判定に使うノードポインタの大きさは、たどるノードポインタの実際の大きさではなく、カラムの最大の長さから計算した最大の大きさ"
+    ]
+  },
+  "011_storage/004_btree:rules.branch-unreached-delete-only": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モードで、レコードを消すだけの操作 (e.g. パージの物理削除) が、降りる途中のブランチノードに下の段の分割やマージが及ぶかを判定する",
+      "ノードポインタを 1 つ消しても、ブランチノードのデータ量がマージの閾値を下回らない",
+      "そのレベルに他のノードがある",
+      "下の段の分割やマージが及ばないと判定する",
+      "消すノードポインタの数",
+      "つ",
+      "ノードポインタを 1 つ消した後の、ブランチノードのデータ量",
+      "マージの閾値"
+    ]
+  },
+  "011_storage/004_btree:rules.branch-unreached-insert-update": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モードで、挿入と更新が、降りる途中のブランチノードに下の段の分割やマージが及ぶかを判定する",
+      "ブランチノードのレコード数が、見積もった数の 2 倍より多い",
+      "たどるノードポインタが、ブランチノードの先頭にない",
+      "たどるノードポインタが、兄弟ノードがある側の下端レコードか上端レコードから、見積もった数より離れている",
+      "見積もった数のノードポインタを消しても、ブランチノードのデータ量がマージの閾値を下回らない",
+      "そのレベルに他のノードがある",
+      "再編成した後のブランチノードの空きが、ノードポインタ 2 つ分以上ある",
+      "再編成した後のブランチノードの空きが、ノードポインタ 1 つ分にページサイズの 1/32 を足した大きさ以上ある",
+      "見積もった数",
+      "消えうるノードポインタの数の見積もり。2^(レベル − 1) で、レベルが 7 を超えれば 64",
+      "再編成した後のブランチノードの空き",
+      "再編成すれば入る量の式で、予約の数を レコード数 + 2 にした値",
+      "下の段の分割やマージが及ばないと判定する",
+      "2^(レベル − 1)",
+      "レベルが 7 を超える",
+      "ブランチノードのレコード数",
+      "見積もった数 × 2",
+      "予約の数",
+      "レコード数 + 2",
+      "たどるノードポインタの、兄弟ノードがある側の下端レコードか上端レコードからの距離",
+      "見積もった数のノードポインタを消した後の、ブランチノードのデータ量",
+      "マージの閾値",
+      "ノードポインタ 2 つ分",
+      "ノードポインタ 1 つ分 + ページサイズの 1/32"
+    ]
+  },
+  "011_storage/004_btree:rules.branch-kept-same-key": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モードで、ユニークでないインデックスを挿入と更新の判定で降りる操作 (降り直すときの、レコードを消すだけの操作を含む) が、降りる途中のブランチノードでノードポインタをたどる",
+      "探すキーが、その段で探した位置の前後どちらかのノードポインタのキーと全カラムで一致する",
+      "たどるノードポインタが、ブランチノードの先頭か末尾にある",
+      "たどるノードポインタのキーが、ブランチノードの先頭か末尾のノードポインタのキーと全カラムで一致する",
+      "その段から下では、上のノードを外さない"
+    ]
+  },
+  "011_storage/004_btree:rules.delete-only-descend-again": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モードで、レコードを消すだけの操作が、降りる途中のブランチノードでノードポインタをたどる",
+      "たどるノードポインタが、ブランチノードの先頭にある",
+      "左の兄弟ノードがある",
+      "たどるノードポインタが、ブランチノードの末尾にある",
+      "右の兄弟ノードがある",
+      "通ったブランチノードをすべて外す",
+      "挿入と更新の判定でルートノードから降り直す"
     ]
   },
   "011_storage/004_btree:rules.tree-latch-release": {
@@ -8139,6 +9984,1362 @@
       "7 バイトは 01 00 00 00 05 00 84 の順"
     ]
   },
+  "011_storage/007_lock:elements.lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロック",
+      "トランザクションどうしの書き込みの衝突を、インデックスのレコードへの行ロックで直列化する"
+    ]
+  },
+  "011_storage/007_lock:elements.lock.table": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロックテーブル",
+      "行ロックを、ページ ID をキーにしたハッシュで持つ表",
+      "ラッチ",
+      "ページ ID ごとに 512 の区画に分けて持つ",
+      "ラッチの区画の数"
+    ]
+  },
+  "011_storage/007_lock:elements.lock.rowLock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "行ロック",
+      "1 つのトランザクションが 1 つのページに持つロックを表すオブジェクト",
+      "レコードロック",
+      "ギャップロック",
+      "ネクストキーロック",
+      "挿入意図ロック",
+      "ページ ID",
+      "ビットマップ",
+      "位置は、ページ内のレコードの通し番号に対応する",
+      "モード",
+      "種類",
+      "待っているかの印",
+      "1 つの行ロックを持つトランザクション",
+      "つ",
+      "1 つの行ロックが表すページ",
+      "行ロックの種類の数"
+    ]
+  },
+  "011_storage/007_lock:elements.lock.implicitLock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "暗黙のロック",
+      "レコードのトランザクション ID が表すロックで、ロックテーブルには載らない"
+    ]
+  },
+  "011_storage/007_lock:elements.lock.waitQueue": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待機キュー",
+      "同じレコードの行ロックを、付与済みと待っているものを合わせて並べたもの"
+    ]
+  },
+  "011_storage/007_lock:elements.lock.waitSlot": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待ちスロット",
+      "ロックを待つスレッドの登録先",
+      "待ち始めた時刻",
+      "待ちの上限",
+      "予約番号",
+      "待ちスロットに入ったときの、自身を数える前の予約の総数の値"
+    ]
+  },
+  "011_storage/007_lock:elements.lock.weight": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "重み",
+      "待っているトランザクションごとの付与の優先度を表す値"
+    ]
+  },
+  "011_storage/007_lock:elements.lock.backgroundThread": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "バックグラウンドスレッド",
+      "待ちの上限の確認、デッドロックの検出、重みの計算をする 1 本",
+      "バックグラウンドスレッドの数",
+      "本"
+    ]
+  },
+  "011_storage/007_lock:elements.lock.autoIncMutex": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "AUTO_INCREMENT のカウンタのミューテックス",
+      "テーブルごとに 1 つあり、カウンタの読み書きを直列化する",
+      "テーブルごとのミューテックスの数",
+      "つ"
+    ]
+  },
+  "011_storage/007_lock:elements.rowAccess": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "行の読み書き",
+      "ロックを要求する"
+    ]
+  },
+  "011_storage/007_lock:elements.btree": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "B+Tree のページを守るラッチを定める。B+Tree の分割、マージ、削除、パージで、ロックの付け替えと継承を要求する"
+    ]
+  },
+  "011_storage/007_lock:elements.transaction": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "トランザクションの終わり",
+      "ロックを解放する"
+    ]
+  },
+  "011_storage/007_lock:elements.dictionary": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "データディクショナリ",
+      "テーブルの定義を守るロック (メタデータロック)"
+    ]
+  },
+  "011_storage/007_lock:elements.boundary": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ストレージエンジンの境界",
+      "AUTO_INCREMENT のカウンタの値の決め方と保ち方"
+    ]
+  },
+  "011_storage/007_lock:elements.recovery": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "クラッシュリカバリ",
+      "AUTO_INCREMENT のカウンタの値の決め方と保ち方"
+    ]
+  },
+  "011_storage/007_lock:relations.table-row-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ページ ID で引く"
+    ]
+  },
+  "011_storage/007_lock:relations.row-lock-queue": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "同じレコードの分が並ぶ"
+    ]
+  },
+  "011_storage/007_lock:relations.implicit-row-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロックが要求されると変わる"
+    ]
+  },
+  "011_storage/007_lock:relations.thread-slot": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "上限を越えた待ちを打ち切る"
+    ]
+  },
+  "011_storage/007_lock:relations.thread-weight": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "計算して公開する"
+    ]
+  },
+  "011_storage/007_lock:relations.weight-queue": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "付与の順序を決める"
+    ]
+  },
+  "011_storage/007_lock:relations.row-access-table": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロックを要求する"
+    ]
+  },
+  "011_storage/007_lock:relations.btree-table": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロックの付け替えと継承を要求する"
+    ]
+  },
+  "011_storage/007_lock:relations.transaction-table": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロックを解放する"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.row-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "行ロック",
+      "インデックスのレコードとギャップに、共有 (S) か排他 (X) のロックを取る",
+      "種類はレコードロック、ギャップロック、ネクストキーロック、挿入意図ロックの 4 つ",
+      "行ロックの種類の数",
+      "つ"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.implicit-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "暗黙のロック",
+      "自分が挿入・更新したレコードには、ロックを作らずに排他のロックを持つものとして扱う"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.move-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロックの付け替え",
+      "レコードがページの中や間で動くとき",
+      "そのレコードの行ロックを移す"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.inherit-gap-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ギャップロックの継承",
+      "レコードがインデックスから外れるとき",
+      "そのレコードの行ロックを次のレコードに移す"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.lock-wait": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロック待ち",
+      "付与できないロックを待機キューで待たせ、上限の時間で打ち切る"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.deadlock-detection": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "デッドロックの検出",
+      "待ちの輪を見つけ、輪の中の 1 つのトランザクションを戻させる",
+      "戻させるトランザクション",
+      "つ"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.grant-order": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "付与の順序",
+      "ロックが解放されたとき",
+      "待っているロックを重みの順に付与する"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.release": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "解放",
+      "トランザクションの終わりに、そのトランザクションの行ロックをまとめて解放する",
+      "READ COMMITTED で、レコードが WHERE に合わなかった",
+      "その行ロックを、サーバーの指示でその場で解放する"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.auto-increment-mutex": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "AUTO_INCREMENT の採番の排他",
+      "テーブルごとのミューテックスで、カウンタの読み書きを直列化する"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.no-table-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "テーブルロック (意図共有、意図排他、共有、排他、AUTO-INC)",
+      "持たない"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.no-spatial-index-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "空間インデックスのロック",
+      "持たない"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.no-skip-locked-nowait": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "`SKIP LOCKED` と `NOWAIT`",
+      "持たない"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.no-data-locks": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロックの一覧の参照 (`data_locks`)",
+      "持たない"
+    ]
+  },
+  "011_storage/007_lock:responsibilities.no-high-priority": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "高優先度のトランザクションの調停",
+      "持たない"
+    ]
+  },
+  "011_storage/007_lock:terms.supremum-record": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "上端レコード",
+      "レコードのリストの終わりに置く、行を持たないレコード"
+    ]
+  },
+  "011_storage/007_lock:terms.implicit-sufficient": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "暗黙のロックで足りる要求",
+      "レコードを変更する前の検査で、変更でトランザクション ID が書かれる場合の要求"
+    ]
+  },
+  "011_storage/007_lock:terms.wait-target": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待ちの相手",
+      "待っているトランザクションが 1 つだけ記録する、待たされている原因のトランザクション",
+      "記録する待ちの相手",
+      "つ"
+    ]
+  },
+  "011_storage/007_lock:terms.snapshot": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "スナップショット",
+      "使用中の待ちスロットごとの、トランザクション、待ちの相手、予約番号の組"
+    ]
+  },
+  "011_storage/007_lock:terms.wait-graph": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待ちのグラフ",
+      "スナップショットのトランザクションを節点とし、待ちの相手へ辺を引いたもの"
+    ]
+  },
+  "011_storage/007_lock:rationales.bitmap-per-page": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "行ロックをページごとのビットマップで持つ",
+      "同じページの多くのレコードのロックが 1 つのオブジェクトで済む"
+    ]
+  },
+  "011_storage/007_lock:rationales.implicit-first": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "挿入・更新したレコードには暗黙のロックを使い、行ロックが要る場面まで行ロックを作らない",
+      "そのレコードへのロックの要求",
+      "行ロックが要る場面"
+    ]
+  },
+  "011_storage/007_lock:rationales.next-key-stops-insert": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ネクストキーロックで、ロック読み取りで読んだ範囲への挿入を止める",
+      "同じロック読み取りを繰り返しても、行が増えない"
+    ]
+  },
+  "011_storage/007_lock:rationales.keep-gap-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "レコードが消えてもギャップロックを次のレコードに残し、守っていた範囲を保つ"
+    ]
+  },
+  "011_storage/007_lock:rationales.insert-intention-concurrent": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "挿入意図ロックどうしは衝突しない",
+      "同じギャップの別の位置への挿入は並行して進む"
+    ]
+  },
+  "011_storage/007_lock:rationales.detect-in-background": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "デッドロックの検出をバックグラウンドスレッドに分け、ロックを要求するスレッドの経路で待ちの関係を辿らない"
+    ]
+  },
+  "011_storage/007_lock:rationales.grant-heavy-first": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "多くのトランザクションを待たせているトランザクションに先に付与する",
+      "待ちの総量を減らす"
+    ]
+  },
+  "011_storage/007_lock:rationales.same-as-innodb": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "行ロックの仕組みは InnoDB 8.4 の既定の構成と同じにする",
+      "MySQL がシステム変数で変えられる値は、サーバーの設定ファイルの値で持つ",
+      "持たない機能 (テーブルロック、READ UNCOMMITTED と SERIALIZABLE、空間インデックス、`SKIP LOCKED`) の分だけ、モードと設定を減らす"
+    ]
+  },
+  "011_storage/007_lock:flows.insert": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "挿入",
+      "挿入する位置の次のレコードを見る",
+      "他のトランザクションのギャップロックかネクストキーロックがあるか",
+      "行ロックを作らずに挿入する",
+      "待っている挿入意図ロックを作って待つ",
+      "付与されたら挿入する",
+      "挿入したレコードは暗黙のロックで守られる"
+    ]
+  },
+  "011_storage/007_lock:flows.request-row-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "行ロックの要求",
+      "そのページに行ロックがあるか",
+      "行ロックを作る",
+      "ページの行ロックが、自分の同じモードと種類のもの 1 つだけか",
+      "ページにある、自分の同じモードと種類の行ロック",
+      "つ",
+      "その行ロックのビットを立てる",
+      "自分が十分に強いロックを持つか",
+      "何もしない",
+      "ネクストキーロックの要求で、自分がレコードロックを持つか",
+      "ギャップロックだけを足す",
+      "他のトランザクションの衝突するロックがあるか",
+      "待っている行ロックを作り、待ちの相手を記録する",
+      "行ロックを足す"
+    ]
+  },
+  "011_storage/007_lock:flows.resume-after-wait": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロック待ちの後の再開",
+      "読み取りの途中で待つとき",
+      "待つ前にカーソルの位置を保存する",
+      "保存するのは、レコードのキーの写しと、そのページの変更の回数",
+      "mini-transaction をコミットし、ページのラッチを解放してから待つ",
+      "ページ",
+      "待つ前",
+      "待ちが終わって付与されたら、カーソルの位置を戻す",
+      "新しい mini-transaction",
+      "ページのラッチをすぐに取れて、ページの変更の回数が同じか",
+      "保存した位置にそのまま戻す",
+      "保存したキー以下のレコードのうち、キーが一番大きいものを B+Tree で探し直す",
+      "同じキーのレコードが無く、昇順の走査なら、その次のレコードへ進める",
+      "戻したレコードで、行ロックの要求からやり直す"
+    ]
+  },
+  "011_storage/007_lock:flows.grant": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロックの付与",
+      "解放したロックがあったレコードごと",
+      "待機キューから、待ちの相手が解放したトランザクションである待っているロックを集める",
+      "デッドロックの犠牲者のロックは除く",
+      "重みが 1 より大きいものを重みの大きい順に並べ、同じ重みは待機キューの順にする",
+      "重みの大きい順に並べるロックの重み",
+      "その後ろに、重みが 1 以下のものを待機キューの順に並べる",
+      "待機キューの順に並べるロックの重み",
+      "並べた順に、付与済みのロック (この手順で付与したものを含む) と衝突するか",
+      "付与し、そのロックを待機キューの先頭へ移す",
+      "衝突した付与済みのロックの持ち主を新しい待ちの相手にする",
+      "重みの違う 3 つの待っているロックへの付与",
+      "T1 がレコード r に X のレコードロックを持つ。r の待機キューに、T2 (S、重み 1)、T3 (X、重み 5)、T4 (S、重み 3) の順に並ぶ。3 つとも T1 を待ち、T3 は別のレコードで 4 つのトランザクションを待たせている",
+      "T1 がコミットし、r の行ロックを解放する",
+      "順 1: T3 (X、重み 5) は、比べる付与済みのロックがなく、付与する",
+      "順 2: T4 (S、重み 3) は、T3 の X と比べて衝突し、待ちの相手を T3 にする",
+      "順 3: T2 (S、重み 1) は、T3 の X と比べて衝突し、待ちの相手を T3 にする",
+      "T3 に付与し、T4 と T2 は待ちの相手を T3 にする"
+    ]
+  },
+  "011_storage/007_lock:flows.wait-and-detect": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロック待ちとデッドロックの検出",
+      "待っている行ロックを入れる",
+      "待つトランザクション",
+      "待機キュー",
+      "ページのラッチを解放し、待ちスロットに入る",
+      "ページ",
+      "バックグラウンドスレッドを起こす",
+      "バックグラウンドスレッド",
+      "待ちのスナップショットを取り、輪を探す",
+      "輪があるか",
+      "輪の中の最も軽いトランザクションに戻す印を付ける",
+      "上限を越えたか",
+      "待ちを打ち切る"
+    ]
+  },
+  "011_storage/007_lock:flows.find-cycle": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待ちのグラフの輪の探索",
+      "バックグラウンドスレッドが、待ちのグラフの輪を探す",
+      "色を付けていない節点を 1 つ選び、新しい色を決める",
+      "選ぶ節点",
+      "つ",
+      "その節点から出る辺を辿り、色のない節点に今の色を付けていく",
+      "今の色の節点に戻ったか",
+      "そこから辺を一周した節点の並びを輪の候補とする",
+      "前の色の節点に達したか、出る辺のない節点に達したか",
+      "その辿りを終える",
+      "色を付けていない節点が残っているか",
+      "バックグラウンドスレッド",
+      "輪のある待ちのグラフ",
+      "A は B を、B は C を、C は A を、D は A を待つ。和は A = 10、B = 3、C = 3 で、最後に待ち始めたのは C",
+      "A から辿ると A → B → C → A と今の色の A に戻り、A、B、C を輪の候補とする",
+      "D から辿ると前の色の A に達し、D の辿りを終える",
+      "候補を確かめた後、和の最も小さい B と C のうち、並び (A、B、C) の後ろの C を犠牲者にする",
+      "C の重みを 0 とし、残りを C の次の A から始まる道 A → B として足し上げ直す",
+      "重み(A)",
+      "1 + 重み(D)",
+      "重み(B)",
+      "1 + 重み(A)",
+      "犠牲者は C で、重み(A) = 2、重み(B) = 3"
+    ]
+  },
+  "011_storage/007_lock:rules.enqueue-waiting": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロックを付与できない",
+      "待っている印を付けて待機キューに入れる"
+    ]
+  },
+  "011_storage/007_lock:rules.implicit-clustered": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "クラスタ化インデックスのレコードの暗黙のロックを判定する",
+      "レコードが持つトランザクション ID が進行中のトランザクション",
+      "そのトランザクションが排他のレコードロックを持つと扱う"
+    ]
+  },
+  "011_storage/007_lock:rules.implicit-secondary": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "セカンダリインデックスのレコードの暗黙のロックを判定する",
+      "ページの最大のトランザクション ID が、進行中のトランザクションの最小の ID より小さい",
+      "暗黙のロックはない",
+      "クラスタ化インデックスのレコードを引いて判定する",
+      "ページの最大のトランザクション ID",
+      "進行中のトランザクションの最小の ID"
+    ]
+  },
+  "011_storage/007_lock:rules.convert-implicit": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ロック読み取り、更新・削除の探索、制約の検査 (一意なインデックスの重複の検査、外部キーの検査) が行ロックを要求する",
+      "行ロックを要求する前に、そのレコードの暗黙のロックを通常の行ロックに変える",
+      "ロック読み取り、更新・削除の探索、制約の検査 (一意なインデックスの重複の検査、外部キーの検査)",
+      "暗黙のロックを通常の行ロックに変える",
+      "T1 が r を挿入して進行中で、r のトランザクション ID は T1",
+      "T2 が `SELECT ... FOR UPDATE` で r を読む",
+      "T2 は r のトランザクション ID から、T1 が進行中だと知る",
+      "T2 は、T1 の付与済みの X のレコードロックを r に作る",
+      "T2 は r に X の行ロックを要求し、衝突するので T1 を待つ",
+      "変えた行ロックは、持ち主のトランザクションの付与済みのレコードロックになる",
+      "要求したのが暗黙のロックの持ち主でも変える"
+    ]
+  },
+  "011_storage/007_lock:rules.convert-implicit-clustered-modify": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "クラスタ化インデックスのレコードを変更する",
+      "行ロックを要求する前に、そのレコードの暗黙のロックを通常の行ロックに変える"
+    ]
+  },
+  "011_storage/007_lock:rules.convert-implicit-not-secondary": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "セカンダリインデックスのレコードの変更と、挿入の前に次のレコードのロックを見る検査",
+      "暗黙のロックを通常の行ロックに変えない"
+    ]
+  },
+  "011_storage/007_lock:rules.convert-implicit-partial-rollback": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "REPEATABLE READ で、トランザクションの一部だけを戻す",
+      "変更を取り消すレコードの暗黙のロックを通常の行ロックに変える"
+    ]
+  },
+  "011_storage/007_lock:rules.implicit-suffices": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "行ロックを作る・足すときと、ビットを立てるとき",
+      "暗黙のロックで足りる要求",
+      "何もしない"
+    ]
+  },
+  "011_storage/007_lock:rules.latch-before-wait": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待つスレッドは、ページのラッチを解放してから待ちスロットに入って止まる",
+      "ページのラッチを解放する",
+      "待ちスロットに入って止まる",
+      "待つスレッド",
+      "ページ",
+      "待ちスロットに入る前"
+    ]
+  },
+  "011_storage/007_lock:rules.mode-compatibility": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "行ロックのモードの両立",
+      "要求",
+      "保持",
+      "両立",
+      "両立する",
+      "衝突する"
+    ]
+  },
+  "011_storage/007_lock:rules.mode-strength": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "強さは X が S より強く、同じモードは同じ強さとする"
+    ]
+  },
+  "011_storage/007_lock:rules.kind-conflict": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "種類ごとの衝突の規則",
+      "種類",
+      "衝突の規則",
+      "挿入意図のないギャップロックの要求",
+      "何も待たない",
+      "レコードロックとネクストキーロック",
+      "ギャップロックと衝突しない",
+      "挿入意図ロックの要求",
+      "他のトランザクションが持つギャップロックとネクストキーロックを待つ",
+      "どの要求",
+      "挿入意図ロックを待たない"
+    ]
+  },
+  "011_storage/007_lock:rules.move-bits": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ページの分割、マージ、再編成でレコードが動く",
+      "そのレコードの行ロックのビットを移動先に移す"
+    ]
+  },
+  "011_storage/007_lock:rules.read-lock-mode": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "サーバーは、ストレージエンジンに取る行ロックのモード (S か X) を渡す",
+      "サーバー",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/007_lock:rules.read-lock-kind": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ストレージエンジンが、レコードごとに取る行ロックの種類を選ぶ",
+      "レコードごとに選ぶ行ロックの種類",
+      "場合",
+      "ロックを取るレコード",
+      "種類",
+      "一意なキーの等値検索で、削除マークのないレコードが見つかった",
+      "見つかったレコード",
+      "レコードロック",
+      "クラスタ化インデックスの「以上」の検索で、最初のレコードが検索キーと完全に一致した",
+      "最初のレコード",
+      "等値検索でキーが一致しないレコードで止まった",
+      "キーが一致しないレコード",
+      "ギャップロック",
+      "クラスタ化インデックスを昇順に読む範囲の走査で、範囲の終わりを越えたレコードで止まった",
+      "範囲の終わりを越えたレコード",
+      "範囲の終わりと同じキーのレコードを既に読んでいれば、ロックを取らずに止まる",
+      "セカンダリインデックスの範囲の走査で、範囲の終わりを越えた最初のレコードに達した",
+      "範囲の終わりを越えた最初のレコード",
+      "ネクストキーロック",
+      "降順の走査を始める",
+      "最初に位置づけたレコードの次のレコード",
+      "走査がページの上端レコードに達するたび",
+      "上端レコード",
+      "行を返さずに 100 レコード以上を読み進めた呼び出しでは、直前のレコードが範囲の終わりを越えていれば、取らずに止まる",
+      "読んだレコードにネクストキーロック",
+      "ストレージエンジン",
+      "行を返さずに読み進めたレコードの数",
+      "レコード"
+    ]
+  },
+  "011_storage/007_lock:rules.read-clustered-record-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "セカンダリインデックスからクラスタ化インデックスのレコードを引く",
+      "引いたクラスタ化インデックスのレコードに、レコードロックを取る"
+    ]
+  },
+  "011_storage/007_lock:rules.read-committed-record-only": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "どのレコードにもレコードロックだけを取り、上端レコードには取らない"
+    ]
+  },
+  "011_storage/007_lock:rules.rc-release-unmatched": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "READ COMMITTED で、サーバーが WHERE に合わないと判定する",
+      "ストレージエンジンは、そのレコードに新しく取った行ロックをその場で解放する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/007_lock:rules.rc-update-no-wait": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "READ COMMITTED で、UPDATE がクラスタ化インデックスを走査する",
+      "ほかのトランザクションがロックしているレコードを待たない",
+      "ストレージエンジンは、そのレコードの最後にコミットされた版を返す",
+      "一意なキーの等値検索では待つ",
+      "コミットされた版が無ければ、ストレージエンジンは次のレコードへ進む"
+    ]
+  },
+  "011_storage/007_lock:rules.rc-update-recheck": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "READ COMMITTED で、ストレージエンジンが、ほかのトランザクションがロックしているレコードの最後にコミットされた版を返した",
+      "その版が WHERE に合う",
+      "サーバーは同じレコードをロックを取って読み直す",
+      "サーバーはロックを待たずに次のレコードへ進む",
+      "サーバー"
+    ]
+  },
+  "011_storage/007_lock:rules.consistent-read-no-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "Consistent Read は行ロックを取らず、Read View で行の版を選ぶ"
+    ]
+  },
+  "011_storage/007_lock:rules.locks-by-statement": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ステートメントごとに取るロック",
+      "ステートメント",
+      "取らない",
+      "読んだレコードに S のネクストキーロック",
+      "読んだレコードに S のレコードロック",
+      "読んだレコードに X のネクストキーロック",
+      "読んだレコードに X のレコードロック",
+      "`UPDATE` / `DELETE` の探索",
+      "次のレコードとの衝突を見て、待つときだけ挿入意図ロック",
+      "一意なインデックスの重複の検査",
+      "一致したレコードに S のロック",
+      "外部キーの検査",
+      "検査する相手のレコードに S のロック",
+      "検査する相手のレコードに S のレコードロック"
+    ]
+  },
+  "011_storage/007_lock:rules.modified-implicit": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "変更・挿入したレコードは、どのステートメントでも暗黙のロックで守る"
+    ]
+  },
+  "011_storage/007_lock:rules.duplicate-check": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "一意なインデックスに挿入する",
+      "挿入の前に重複を検査する"
+    ]
+  },
+  "011_storage/007_lock:rules.duplicate-check-locks": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "一意なインデックスの重複の検査",
+      "重複の検査で取るロック",
+      "インデックス",
+      "レコード",
+      "取るロック",
+      "クラスタ化インデックス",
+      "キーが一致したレコード",
+      "共有のレコードロック",
+      "セカンダリインデックス",
+      "共有のネクストキーロック",
+      "キーが一致したレコードの次のレコード",
+      "共有のギャップロック",
+      "達した上端レコード"
+    ]
+  },
+  "011_storage/007_lock:rules.duplicate-check-shared": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "重複の検査では常に共有のロックを取る",
+      "MineSQL は `INSERT ... ON DUPLICATE KEY UPDATE` と `REPLACE` を持たない"
+    ]
+  },
+  "011_storage/007_lock:rules.duplicate-check-read-committed": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "重複の検査は、READ COMMITTED でも同じロックを取る"
+    ]
+  },
+  "011_storage/007_lock:rules.foreign-key-check": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "外部キーの検査では、検査する相手のインデックスのレコードに共有のロックを取る"
+    ]
+  },
+  "011_storage/007_lock:rules.foreign-key-check-target": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "外部キーの検査",
+      "外部キーの検査で検査する相手",
+      "場合",
+      "相手",
+      "子の行の挿入と更新",
+      "親のインデックス",
+      "親の行の削除と更新",
+      "子のインデックス"
+    ]
+  },
+  "011_storage/007_lock:rules.foreign-key-check-locks": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "外部キーの検査",
+      "外部キーの検査で取るロック",
+      "場合",
+      "取るロック",
+      "一致したレコードがあり、削除マークつきでない",
+      "一致したレコードにレコードロック",
+      "一致したレコードが削除マークつき",
+      "一致したレコードにネクストキーロック",
+      "一致するレコードがない",
+      "探した位置にギャップロック",
+      "上端レコードに達した",
+      "上端レコードにネクストキーロック"
+    ]
+  },
+  "011_storage/007_lock:rules.foreign-key-check-read-committed": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "READ COMMITTED での外部キーの検査",
+      "一致したレコードにだけレコードロックを取り、ギャップと上端レコードにはロックを取らない"
+    ]
+  },
+  "011_storage/007_lock:rules.replace-via-infimum": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "更新がレコードを削除と挿入で置き換える",
+      "行ロックを下端レコードに一時的に置いて戻す",
+      "フィールドの長さが変わる更新",
+      "レコードを削除と挿入で置き換える"
+    ]
+  },
+  "011_storage/007_lock:rules.inherit-on-insert": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "レコードを挿入する",
+      "挿入したレコードが次のレコードの行ロックをギャップロックとして受け継ぐ",
+      "分離レベルによらず受け継ぐ"
+    ]
+  },
+  "011_storage/007_lock:rules.inherit-on-insert-kinds": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "挿入したレコードが次のレコードの行ロックを受け継ぐ",
+      "挿入で受け継ぐ行ロックの種類",
+      "次のレコードの行ロックの種類",
+      "受け継ぐか",
+      "ギャップロック",
+      "受け継ぐ",
+      "ネクストキーロック",
+      "挿入意図ロック",
+      "受け継がない"
+    ]
+  },
+  "011_storage/007_lock:rules.inherit-on-remove": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "レコードが削除やパージでインデックスから外れる",
+      "次のレコードがその行ロックをギャップロックとして受け継ぐ"
+    ]
+  },
+  "011_storage/007_lock:rules.inherit-on-remove-kinds": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "次のレコードが、インデックスから外れるレコードの行ロックを受け継ぐ",
+      "インデックスから外れるレコードの行ロックの受け継ぎ方",
+      "外れるレコードの行ロック",
+      "受け継ぎ方",
+      "挿入意図ロック",
+      "受け継がない",
+      "挿入意図ロックを除く待っているロック",
+      "付与済みのギャップロックとして受け継ぐ"
+    ]
+  },
+  "011_storage/007_lock:rules.read-committed-inherit": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "READ COMMITTED で、レコードが削除やパージで外れるとき",
+      "印の付いたトランザクションの行ロックだけを受け継ぐ",
+      "印がある間は、制約の検査のものでない行ロックも受け継ぐ"
+    ]
+  },
+  "011_storage/007_lock:rules.constraint-check-mark": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "印は、分離レベルによらず、制約の検査のロックを要求したトランザクションに付け、ステートメントの終わりで消す",
+      "制約の検査のロックを要求したトランザクションに印を付ける",
+      "ステートメントの終わりで印を消す"
+    ]
+  },
+  "011_storage/007_lock:rules.set-bit-condition": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ビットを立てる経路は、ビットマップにそのレコードの位置がある場合に限る"
+    ]
+  },
+  "011_storage/007_lock:rules.stronger-lock-search": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "自分が十分に強いロックを持つかは、同じレコードの待機キューを先頭から見て決める"
+    ]
+  },
+  "011_storage/007_lock:rules.stronger-lock-stop": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "自分が十分に強いロックを持つかを決めるために待機キューを先頭から見て、最初の待っているロックに達する",
+      "見るのを止める",
+      "付与済みのロックは待っているロックより前に並ぶ"
+    ]
+  },
+  "011_storage/007_lock:rules.stronger-lock-match": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "自分が十分に強いロックを持つかを決める",
+      "挿入意図ロックでなく、モードが要求と同じか強いロックを探す"
+    ]
+  },
+  "011_storage/007_lock:rules.stronger-lock-kinds": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "自分が十分に強いロックを持つかを決める",
+      "持っているロックの種類が満たす要求",
+      "持っているロックの種類",
+      "満たす要求",
+      "ネクストキーロック",
+      "どの種類の要求も満たす",
+      "レコードロック",
+      "レコードロックの要求だけを満たす",
+      "ギャップロック",
+      "ギャップロックの要求だけを満たす"
+    ]
+  },
+  "011_storage/007_lock:rules.stronger-lock-supremum": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "上端レコードで、自分が十分に強いロックを持つかを決める",
+      "種類を問わない"
+    ]
+  },
+  "011_storage/007_lock:rules.next-key-record-first": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ネクストキーロックの要求",
+      "レコードの分を満たすロックを持つかを先に見る"
+    ]
+  },
+  "011_storage/007_lock:rules.next-key-add-gap": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ネクストキーロックを要求する",
+      "持っているのがレコードロック",
+      "ギャップロックを足して要求を満たす",
+      "モードが要求と同じか強いギャップロックかネクストキーロックを既に持っていれば足さない"
+    ]
+  },
+  "011_storage/007_lock:rules.add-gap-no-wait": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ギャップロックを足すときに待たない",
+      "ギャップロックの要求は何も待たない"
+    ]
+  },
+  "011_storage/007_lock:rules.conflict-check": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "衝突の検査は、同じレコードの待機キューを先頭から見て、最初に待つ必要のあるロックを待ちの相手にする"
+    ]
+  },
+  "011_storage/007_lock:rules.conflict-counts-waiting": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "衝突の検査",
+      "待っているロックも、衝突の相手として数える"
+    ]
+  },
+  "011_storage/007_lock:rules.return-lock-wait": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待っている行ロックを作った",
+      "ロック待ちとして要求元に返す",
+      "要求元"
+    ]
+  },
+  "011_storage/007_lock:rules.supremum-gap-only": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "上端レコードの行ロックは、ギャップだけを守るものとして扱う"
+    ]
+  },
+  "011_storage/007_lock:rules.lock-per-page": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "1 つの行ロックが、同じページの複数のレコードのロックを表す",
+      "同じページの複数のレコードのロックを表す行ロック",
+      "つ"
+    ]
+  },
+  "011_storage/007_lock:rules.same-transaction-no-conflict": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "同じトランザクションの行ロックどうしは、モードによらず衝突しない"
+    ]
+  },
+  "011_storage/007_lock:rules.wait-by-kind": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "他のトランザクションの行ロックとモードが衝突するとき",
+      "行ロックの種類ごとに待つか",
+      "要求",
+      "保持",
+      "待つか",
+      "レコードロック",
+      "待つ",
+      "ギャップロック",
+      "待たない",
+      "ネクストキーロック",
+      "挿入意図ロック"
+    ]
+  },
+  "011_storage/007_lock:rules.supremum-request": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "上端レコードへ行ロックを要求する",
+      "要求が挿入意図ロックでない",
+      "何も待たない"
+    ]
+  },
+  "011_storage/007_lock:rules.overtake-waiting-x": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "X のレコードロックかネクストキーロックを要求する",
+      "待っている X のロックを止めている付与済みのロックを、要求するトランザクションが持つ",
+      "待っている X のロックを追い越せる"
+    ]
+  },
+  "011_storage/007_lock:rules.overtake-creates-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待っている X のロックを追い越した",
+      "暗黙のロックで足りる場面でも行ロックを作るか足す"
+    ]
+  },
+  "011_storage/007_lock:rules.no-table-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "テーブルロックは持たない",
+      "MineSQL は `LOCK TABLES` とバイナリログを持たない",
+      "`AUTO_INCREMENT` の採番は、AUTO-INC のロックを取らない形に固定する",
+      "テーブル全体を変える操作は、メタデータロックで直列化する"
+    ]
+  },
+  "011_storage/007_lock:rules.wait-error": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待ちがタイムアウトかデッドロックで終わる",
+      "ストレージエンジンはエラーを返す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/007_lock:rules.rc-forget-new-lock": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "READ COMMITTED で、ロック待ちの後に同じレコードに戻れなかった",
+      "新しく取った行ロックの控えを消す",
+      "その後でサーバーが WHERE に合わないと判定しても、行ロックを解放しない"
+    ]
+  },
+  "011_storage/007_lock:rules.release-at-end": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "トランザクションの終わり",
+      "そのトランザクションの行ロックをすべて解放する"
+    ]
+  },
+  "011_storage/007_lock:rules.grant-on-release": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "行ロックを解放した",
+      "解放したレコードの待機キューで、待っているロックを重みの大きい順に付与できるか確かめる"
+    ]
+  },
+  "011_storage/007_lock:rules.grant-only-blocked": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "付与を試すのは、解放したトランザクションが待たせていたロックだけ"
+    ]
+  },
+  "011_storage/007_lock:rules.grant-compare-granted-only": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "付与済みのロックと衝突するかを確かめる",
+      "待っているロックとは比べない"
+    ]
+  },
+  "011_storage/007_lock:rules.grant-compare-order": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "付与済みのロックと衝突するかを確かめる",
+      "比べる順は、もとから付与済みのものを古い順、次にこの手順で付与したものを付与した順とする",
+      "もとから付与済みのものを古い順に比べる",
+      "この手順で付与したものを付与した順に比べる"
+    ]
+  },
+  "011_storage/007_lock:rules.wait-slot-count": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待ちスロットの数は 102400 で、設定では変わらない",
+      "待ちスロットの数"
+    ]
+  },
+  "011_storage/007_lock:rules.timeout-rollback": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待ちが上限を越える",
+      "トランザクション全体を戻す設定にしている",
+      "トランザクション全体を戻す",
+      "ロックを待っていたステートメントだけを戻す"
+    ]
+  },
+  "011_storage/007_lock:rules.lock-config": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "サーバーの設定ファイルの値で持つロックの値",
+      "値",
+      "既定",
+      "待ちの上限",
+      "50 秒",
+      "上限を越えたときにトランザクション全体を戻すか",
+      "ステートメントだけを戻す",
+      "デッドロックの検出を切るか",
+      "検出する",
+      "デッドロックの内容をエラーログに出すか",
+      "出さない",
+      "待ちの上限の既定",
+      "秒"
+    ]
+  },
+  "011_storage/007_lock:rules.thread-interval": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "バックグラウンドスレッドは 1 秒ごとに 1 周する",
+      "バックグラウンドスレッド",
+      "1 周の間隔",
+      "秒"
+    ]
+  },
+  "011_storage/007_lock:rules.wake-thread": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "新しい待ちの関係ができる",
+      "待ち始めたスレッドがバックグラウンドスレッドを起こす",
+      "待ち始めたスレッド",
+      "バックグラウンドスレッド"
+    ]
+  },
+  "011_storage/007_lock:rules.wake-thread-on-grant": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "付与の手順で待ちの相手が変わった",
+      "ロックを解放したスレッドがバックグラウンドスレッドを起こす",
+      "ロックを解放したスレッド",
+      "バックグラウンドスレッド"
+    ]
+  },
+  "011_storage/007_lock:rules.round-order": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "バックグラウンドスレッドの 1 周",
+      "前に確かめてから 1 秒以上たっていれば、待ちスロットを見て、上限を越えた待ちを打ち切る。続けて、どの周でも、待っているトランザクションのスナップショットを取り、デッドロックの検出と重みの計算をする",
+      "前に確かめてから 1 秒以上たっていれば、待ちスロットを見て、上限を越えた待ちを打ち切る",
+      "どの周でも、待っているトランザクションのスナップショットを取る",
+      "デッドロックの検出と重みの計算をする",
+      "バックグラウンドスレッド",
+      "前に確かめてからたった時間",
+      "秒"
+    ]
+  },
+  "011_storage/007_lock:rules.no-edge-outside-snapshot": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待ちのグラフに、待ちの相手への辺を引く",
+      "待ちの相手がスナップショットにいない",
+      "辺を引かない"
+    ]
+  },
+  "011_storage/007_lock:rules.one-outgoing-edge": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待ちのグラフ",
+      "どの節点からも出る辺は 1 本以下になる",
+      "本"
+    ]
+  },
+  "011_storage/007_lock:rules.detection-off": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "デッドロックの検出を切る",
+      "デッドロックは待ちの上限で解ける"
+    ]
+  },
+  "011_storage/007_lock:rules.confirm-candidate": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "輪の候補をデッドロックとして扱う前",
+      "候補のトランザクションが、スナップショットを取ったときの待ちスロットにまだいる",
+      "候補のトランザクションが、まだロックを待っている",
+      "デッドロックとして扱う",
+      "誤検出として何もしない",
+      "バックグラウンドスレッド"
+    ]
+  },
+  "011_storage/007_lock:rules.same-slot": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "候補のトランザクションが、スナップショットを取ったときの待ちスロットにまだいるかを確かめる",
+      "待ちスロットの予約番号が変わっていない",
+      "同じトランザクションがいるとみなす"
+    ]
+  },
+  "011_storage/007_lock:rules.victim": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "犠牲者は、輪の中で変更した行の数と持っている行ロックの数の和が最も小さいトランザクション",
+      "和が同じ",
+      "輪の並びで後ろのものを選ぶ",
+      "輪は、最後に待ち始めたトランザクションの待ちの相手を先頭に、待ちの相手の順に並べる",
+      "MineSQL はテーブルロックを持たない",
+      "MineSQL のストレージエンジンは 1 つで、トランザクションに対応しないテーブルを持たない",
+      "MineSQL のストレージエンジンの数",
+      "つ"
+    ]
+  },
+  "011_storage/007_lock:rules.victim-rollback": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "犠牲者のトランザクションは、トランザクション全体を戻す",
+      "犠牲者のトランザクション"
+    ]
+  },
+  "011_storage/007_lock:rules.weight": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "重み(T)",
+      "自分の初めの重みと、自分を待っているトランザクションの重みの合計",
+      "初めの重み(T) + Σ 重み(U)",
+      "待っているトランザクション",
+      "T を直接待っているトランザクション (待ちのグラフで T に入る辺の元)",
+      "輪のない待ちのグラフの重み",
+      "待っているトランザクションは A、B、C、D の 4 つ (n = 4)。A は待ちのグラフの外のトランザクションを待つ。B と C は A を待ち、D は B を待つ。長く待っているのは D だけ",
+      "引き上げ値",
+      "初めの重みは A = 1、B = 1、C = 1、D = 4",
+      "重み(D)",
+      "重み(C)",
+      "重み(B)",
+      "1 + 重み(D)",
+      "重み(A)",
+      "1 + 重み(B) + 重み(C)",
+      "重み(A) = 7、重み(B) = 5、重み(C) = 1、重み(D) = 4",
+      "待ちのグラフの葉から順に足し上げる"
+    ]
+  },
+  "011_storage/007_lock:rules.initial-weight": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "初めの重み(T) を決める",
+      "T が長く待っている",
+      "引き上げ値",
+      "長く待っていないトランザクションの初めの重み",
+      "長く待っているトランザクションが後回しにされ続けないようにする"
+    ]
+  },
+  "011_storage/007_lock:rules.long-waiting": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "T が長く待っているとは、`予約番号(T) + 2n < 予約の総数` が成り立つこと",
+      "スナップショットの中の、待っているトランザクションの数",
+      "予約番号(T)",
+      "T が待ちスロットに入ったときの、T 自身を数える前の予約の総数の値",
+      "予約の総数",
+      "待ちスロットに入った回数の通算で、スナップショットを取る直前の値",
+      "T が待つ間に 2n 以上のトランザクションが待ちに入れば、成り立つ",
+      "予約番号(T) + 2n"
+    ]
+  },
+  "011_storage/007_lock:rules.boost-value": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "引き上げ値",
+      "足し上げた重みを収める符号付き整数の幅",
+      "ビット",
+      "足し上げた重みが 32 ビットの符号付き整数に収まるように抑える"
+    ]
+  },
+  "011_storage/007_lock:rules.publish-weight": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "バックグラウンドスレッドが重みを計算して公開し、ロックの付与で使う",
+      "バックグラウンドスレッド"
+    ]
+  },
+  "011_storage/007_lock:rules.cycle-weight-unpublished": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "待ちの輪に入ったトランザクションの重みは、足し上げの直後には公開しない"
+    ]
+  },
+  "011_storage/007_lock:rules.victim-weight": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "犠牲者を選んだ",
+      "犠牲者の重みを 0 とする",
+      "輪を犠牲者の次から始まる道とみなして足し上げ直して公開する",
+      "犠牲者の重み"
+    ]
+  },
+  "011_storage/007_lock:rules.cycle-weight-unpublished-round": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "デッドロックの検出を切っているときと、輪の候補が誤検出だったとき",
+      "待ちの輪に入ったトランザクションの重みは、この周回では公開しない"
+    ]
+  },
+  "011_storage/007_lock:rules.auto-inc-mutex-only": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "AUTO_INCREMENT の採番のロックのモードが 2",
+      "どの挿入も、AUTO-INC のテーブルロックを取らず、ミューテックスだけを取る"
+    ]
+  },
+  "011_storage/007_lock:rules.auto-inc-mutex-scope": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "ミューテックスはテーブルごとに 1 つあり、カウンタから値を予約する間だけ持つ",
+      "テーブルごとのミューテックスの数",
+      "つ"
+    ]
+  },
+  "011_storage/007_lock:rules.auto-inc-explicit-value": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "明示した値でカウンタを進める",
+      "カウンタから値を予約するときと同じミューテックスを持つ"
+    ]
+  },
+  "011_storage/007_lock:rules.auto-inc-split-reservation": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "AUTO_INCREMENT の採番のロックのモードが 2 で、行数の分からない挿入をする",
+      "値の予約を何回かに分けて行う",
+      "同時に挿入する他のステートメントと、値が交互に並ぶことがある"
+    ]
+  },
+  "011_storage/007_lock:rules.auto-inc-mode-fixed": {
+    "module": "011_storage/007_lock",
+    "texts": [
+      "AUTO_INCREMENT の採番のロックのモードは 2 に固定し、設定を持たない",
+      "MineSQL は AUTO-INC のテーブルロックを持たない",
+      "AUTO_INCREMENT の採番のロックのモード"
+    ]
+  },
   "011_storage/010_recovery:elements.recovery": {
     "module": "011_storage/010_recovery",
     "texts": [
@@ -10163,7 +13364,7 @@
       "下のページ型の値",
       "インデックス",
       "フラッシュ LSN",
-      "システムテーブルスペースの先頭のページだけが使う (ほかのページは 0)",
+      "システムテーブルスペースの先頭のページでは、正常終了時の LSN",
       "テーブルスペース ID",
       "このページがあるテーブルスペースの ID",
       "トレーラー",
@@ -10662,6 +13863,7 @@
       "主キーの重複",
       "同じキーのレコードがあるときの挿入",
       "削除マークの付いたレコードの再利用",
+      "悲観モードで探し直した後の判定",
       "最後の挿入位置の記録",
       "最後の挿入位置のリセット",
       "レコードを移した後の最後の挿入位置",
@@ -10697,6 +13899,9 @@
       "マージ先の再編成",
       "2 回目の分割の位置",
       "前へ進む走査でラッチを取る順",
+      "左のリーフノードのページ番号の読み方",
+      "ページの変更回数が違うときの探し直し",
+      "左の兄弟ノードでなくなっていたときの探し直し",
       "位置の控え方",
       "ページの変更回数",
       "探し直すときの検索のモード",
@@ -10725,7 +13930,8 @@
       "レコードのキー",
       "レコードとの関係",
       "前",
-      "ページ",
+      "ブロック",
+      "ページ {…} を置くブロック",
       "ページの変更回数",
       "(ページは解放された)",
       "(今は {…})"
@@ -10850,6 +14056,8 @@
       "直前",
       "{…}。このまま楽観モードで挿入する",
       "{…} の空きは、ノードを再編成 (レコードを詰め直すこと) しても {…} マスなので、{…} マスのレコードが入らない。悲観モードに切り替えて分割する",
+      "等しいレコードがあるかを判定し直す",
+      "ルートノードから探し直したので、カーソルのレコードのキーを {…} ともう一度比べる。等しいレコードは無いので、挿入を続ける",
       "次に使う跡が {…} マスなので、{…} マスのレコードをそこに書ける",
       "{…} には、まだ使っていない空きが {…} マスあり、{…} マスのレコードが入る",
       "{…} の空きは合わせて {…} マスあるが、消した跡で分かれていて、{…} マスのレコードはそのままでは入らない。ノードを再編成 (レコードを詰め直すこと) すれば入るので、分割はしない",
@@ -10941,11 +14149,13 @@
     "module": "011_storage/004_btree",
     "texts": [
       "カーソル",
-      "カーソルは下端レコードにあるので、「次のレコードの {…} の前」と控える。あわせて、{…} と、その変更回数を控える",
+      "カーソルは下端レコードにあるので、「次のレコードの {…} の前」と控える。あわせて、{…} を置くブロックと、そのブロックのページの変更回数を控える",
       "rows.下端レコード",
       "{…} のラッチを、いったん解放する。持ったまま左のリーフノードのラッチを取ると、左から右の順に取るほかの操作と互いに待ち合い、どちらも進めなくなる (デッドロック) ことがある",
-      "次の mini-transaction で、左のリーフノードの{…} のページラッチを S で取る",
+      "左のリーフノードの{…} のページラッチを S で取る",
       "手元のリーフノードの{…} のページラッチを S で取る",
+      "左のリーフノードが、手元のリーフノードの左の兄弟ノードのままかを確かめる",
+      "{…} は、今も{…} の左の兄弟ノード。この画面では、左のリーフノードのページ番号を読んでからラッチを取るまでの間に、別の操作は割り込まない",
       "{…} の走査を続ける",
       "左の{…} のページラッチを解放する",
       "復元した位置は下端レコードではないので、左へは移らず、{…} の {…} から走査を続ける",
@@ -10953,20 +14163,23 @@
       "{…} の下端レコードが、ツリーの先頭になっている",
       "{…} のページラッチを解放し、左の{…} へ移る",
       "復元した位置は下端レコードなので、{…} の末尾のレコードの後ろにある上端レコードにカーソルを置く",
-      "取ったページラッチを解放する",
-      "控えたページは使わず、ルートノードから降り直すため",
       "{…} の中で、{…} の前の位置を探す",
       "{…} より小さいキーが無いので、下端レコードにカーソルを置く",
       "{…} より小さいキーのうち、一番大きい {…} にカーソルを置く",
       "ページ {…}",
-      "{…} の変更回数は、控えたときのまま。{…} から消えたレコードも、左から移ってきたレコードも無いので、下端レコードにそのまま戻す",
+      "次の mini-transaction で、控えたブロックにある{…} のページラッチを S で取る",
+      "左のリーフノードのページ番号を読み、{…} のページラッチを解放する",
+      "{…} の変更回数は、控えたときのまま。{…}。ラッチは左から右の順に取るので、{…} のラッチを取り直す",
+      "左の兄弟ノードは無くなっている",
+      "左の兄弟ノードは{…}",
+      "控えたブロックのページの変更回数は、控えたときのまま。{…} から消えたレコードも、左から移ってきたレコードも無いので、下端レコードにそのまま戻す",
       "{…} は、もうリーフノードとして使われていない",
-      "{…} の変更回数は、控えたときより増えている{…}",
+      "控えたブロックのページの変更回数は、控えたときより増えている{…}",
       "({…} の前にレコードが増えた)",
       "rows.ページを解放する",
       "rows.レコードを消す",
       "控えた位置には戻せないので、控えたキーで探し直す",
-      "{…}。「{…} の前」と控えたので、検索のモード L で {…} を探す",
+      "{…}。控えたブロックのラッチを解放し、左のリーフノードのラッチは取らない。「{…} の前」と控えたので、検索のモード L で {…} を探す",
       "rows.レコードの前",
       "{…} の中で、走査を始める位置を探す",
       "{…} 以下のキーが無いので、下端レコードにカーソルを置く",
@@ -11608,7 +14821,7 @@
     "texts": [
       "控えたもの",
       "ページの変更回数",
-      "走査を再開するとき、控えたページは変わっているか",
+      "走査を再開するとき、控えたブロックのページは変わっているか",
       "変わっていない",
       "控えた位置に戻る",
       "キー 30",

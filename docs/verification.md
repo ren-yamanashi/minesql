@@ -53,6 +53,7 @@ A step from one form to the next can lose a statement or change what a statement
   - Each review has its own files (`.markgate.yml`), so a change of other files asks for no review. A change of a page asks for a review (`verify-page-texts`) only when it changes a text, a change of the specification of a module asks for `verify-spec-against-mysql` and `verify-model`, and a change of the model of a module asks for `verify-model`, `verify-properties`, `verify-coverage` and, when it changes a text, `verify-page-texts`
 - The record verifies that a review was done on exactly the current files. The record does not verify that the reviewing agent found every difference
 - The first records of `verify-spec-against-mysql` and `verify-properties` were made on 2026-12-28 without a review, as the point that the later records start from. The two reviews cover what changes after that day, and the sentences of the specification and the properties written before that day are not reviewed by the two skills
+- The first record of `verify-page-texts` was made on 2026-12-29 in the same way. An AI agent had read the texts of the buffer pool, of the B+Tree and of the code of the pages, and its findings were not fixed yet. No agent had read the texts of the tablespace and the page, the redo log, the undo log, the lock and the crash recovery
 
 ## Example-based tests
 
