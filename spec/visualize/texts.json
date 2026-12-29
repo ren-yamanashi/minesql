@@ -4515,6 +4515,4698 @@
       "次のレコードの起点までの相対値"
     ]
   },
+  "011_storage/005_redo:elements.redo": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "redo ログ",
+      "ページの変更を、ページをディスクへ書く前に記録しておく先行書き込みのログ"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.miniTransaction": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ページを変える 1 つの操作の単位で、ロールバックの概念を持たない",
+      "取ったラッチの一覧",
+      "変えたページの一覧",
+      "溜めた redo ログレコード"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.record": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "redo ログレコード",
+      "ページ 1 つへの 1 つの操作の記録",
+      "型",
+      "テーブルスペース ID",
+      "ページ番号",
+      "型ごとの中身",
+      "記録するページ",
+      "つ",
+      "記録する操作"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.lsn": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "redo ログの先頭からのバイトの位置で、ログブロックのヘッダーとトレーラーを含めて数える"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.logBuffer": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ログバッファ",
+      "mini-transaction が redo ログレコードを書くメモリの領域",
+      "書き込みが済んだ LSN",
+      "同期が済んだ LSN"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.logFile": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "redo ログファイル",
+      "redo ログを持つファイルの並び"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.logFile.fileHeader": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルヘッダー",
+      "形式の識別子と、2 つのチェックポイントの欄を持つ",
+      "形式の識別子",
+      "チェックポイントの欄",
+      "チェックポイントの欄の数",
+      "つ"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.logFile.logBlock": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ログブロック",
+      "ファイルを 512 バイトに区切った単位",
+      "ヘッダー",
+      "データ部",
+      "チェックサム",
+      "ログブロックの大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.checkpointLsn": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントの LSN",
+      "その LSN より前の変更が、すべてディスクのページに書き込み済みであることを示す位置"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.threads": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "バックグラウンドスレッド",
+      "書き込み、同期、書き込みの通知、同期の通知、チェックポイント、ファイルの管理の 6 本",
+      "バックグラウンドスレッドの数",
+      "本"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.threads.writer": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き込みのスレッド",
+      "ログバッファから OS のバッファへ書く"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.threads.flusher": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "同期のスレッド",
+      "OS のバッファからディスクへ同期する"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.threads.writeNotifier": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き込みの通知のスレッド",
+      "書き込みが済んだ LSN の進みが複数の待ちのイベントにまたがるときに、待っているスレッドに知らせる"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.threads.flushNotifier": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "同期の通知のスレッド",
+      "同期が済んだ LSN の進みが複数の待ちのイベントにまたがるときに、待っているスレッドに知らせる"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.threads.checkpointer": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントのスレッド",
+      "チェックポイントの LSN を決めて書く"
+    ]
+  },
+  "011_storage/005_redo:elements.redo.threads.fileManager": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルの管理のスレッド",
+      "予備のファイルを用意し、最古のファイルを使い直す"
+    ]
+  },
+  "011_storage/005_redo:elements.btree": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ページを変える"
+    ]
+  },
+  "011_storage/005_redo:elements.undo": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "undo ログ",
+      "ページを変える"
+    ]
+  },
+  "011_storage/005_redo:elements.buffer": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "バッファプール",
+      "ダーティーページの書き出し"
+    ]
+  },
+  "011_storage/005_redo:elements.flushList": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "フラッシュリスト",
+      "mini-transaction が、変えたページを開始 LSN と一緒に入れる"
+    ]
+  },
+  "011_storage/005_redo:elements.pageCleaner": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ページクリーナー",
+      "書き出しの目標に 2 つの値を使う"
+    ]
+  },
+  "011_storage/005_redo:elements.transactionCommit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "トランザクションのコミット",
+      "LSN までの同期を待つ"
+    ]
+  },
+  "011_storage/005_redo:elements.recovery": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "クラッシュリカバリ",
+      "redo ログを使ったページへの適用"
+    ]
+  },
+  "011_storage/005_redo:elements.masterThread": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "マスタースレッド",
+      "1 周するたびに CPU の使用率を測り直す"
+    ]
+  },
+  "011_storage/005_redo:relations.file-block": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "512 バイトに区切る"
+    ]
+  },
+  "011_storage/005_redo:relations.mini-transaction-records": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "溜めてコミットで書く"
+    ]
+  },
+  "011_storage/005_redo:relations.records-buffer": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "LSN の順に並ぶ"
+    ]
+  },
+  "011_storage/005_redo:relations.threads-buffer": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き込みと同期をする"
+    ]
+  },
+  "011_storage/005_redo:relations.threads-file": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルを作り、使い直す"
+    ]
+  },
+  "011_storage/005_redo:relations.buffer-file": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ログブロックとして書かれる"
+    ]
+  },
+  "011_storage/005_redo:relations.checkpoint-header": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルヘッダーに記録される"
+    ]
+  },
+  "011_storage/005_redo:relations.btree-mini-transaction": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ページを変える"
+    ]
+  },
+  "011_storage/005_redo:relations.undo-mini-transaction": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ページを変える"
+    ]
+  },
+  "011_storage/005_redo:relations.buffer-checkpoint": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "フラッシュリストの末尾の LSN を渡す"
+    ]
+  },
+  "011_storage/005_redo:relations.commit-buffer": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "LSN までの同期を待つ"
+    ]
+  },
+  "011_storage/005_redo:relations.recovery-file": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントの LSN から読む"
+    ]
+  },
+  "011_storage/005_redo:relations.mini-transaction-flush-list": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "変えたページを開始 LSN と一緒に入れる"
+    ]
+  },
+  "011_storage/005_redo:relations.checkpointer-flush-list": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "末尾のブロックの最初の変更の LSN から候補を決める"
+    ]
+  },
+  "011_storage/005_redo:relations.checkpointer-buffer": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ページの同期の書き出しを要求する"
+    ]
+  },
+  "011_storage/005_redo:relations.cleaner-redo": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き出しの目標に 2 つの値を使う"
+    ]
+  },
+  "011_storage/005_redo:relations.notifier-commit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "待っているスレッドを起こす"
+    ]
+  },
+  "011_storage/005_redo:relations.flusher-commit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "待っているスレッドを起こす"
+    ]
+  },
+  "011_storage/005_redo:responsibilities.mini-transaction": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ページのラッチと redo ログレコードを 1 つの単位にまとめる",
+      "コミット",
+      "溜めた redo ログレコードをログバッファへ書く"
+    ]
+  },
+  "011_storage/005_redo:responsibilities.record-format": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "redo ログレコードの形式",
+      "ページの変わった部分を、操作の型ごとの形式で表す"
+    ]
+  },
+  "011_storage/005_redo:responsibilities.assign-lsn": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "LSN の採番",
+      "redo ログに書いたバイトの位置を LSN として振り、変更の順序を表す"
+    ]
+  },
+  "011_storage/005_redo:responsibilities.write-sync": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き込みと同期",
+      "ログバッファの redo ログレコードを redo ログファイルへ書き、ディスクへ同期する"
+    ]
+  },
+  "011_storage/005_redo:responsibilities.durable-commit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "コミットの永続化",
+      "トランザクションのコミット",
+      "そのコミットの LSN まで redo ログを同期してから完了を返す"
+    ]
+  },
+  "011_storage/005_redo:responsibilities.checkpoint": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイント",
+      "ディスクへ書き終えた変更の位置をチェックポイントの LSN として redo ログファイルに記録する"
+    ]
+  },
+  "011_storage/005_redo:responsibilities.free-space": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "空きの管理",
+      "redo ログファイルの空きが足りないとき",
+      "ページの書き出しを要求し、新しい変更を待たせる"
+    ]
+  },
+  "011_storage/005_redo:responsibilities.manage-files": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "redo ログファイルの管理",
+      "ファイルを作り、チェックポイントより前の部分だけになったファイルを使い直す"
+    ]
+  },
+  "011_storage/005_redo:responsibilities.no-encryption-archive": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "redo ログの暗号化とアーカイブ",
+      "持たない"
+    ]
+  },
+  "011_storage/005_redo:responsibilities.no-disable-statement": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "redo ログを止めるステートメント (`ALTER INSTANCE DISABLE INNODB REDO_LOG`)",
+      "持たない",
+      "文法にない"
+    ]
+  },
+  "011_storage/005_redo:responsibilities.no-apply": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "redo ログレコードをページに適用する手順"
+    ]
+  },
+  "011_storage/005_redo:responsibilities.no-incomplete-transaction": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "未完了のトランザクションの判定",
+      "undo ログから復元する",
+      "redo ログには、コミットとロールバックの記録を書かない"
+    ]
+  },
+  "011_storage/005_redo:terms.data-bytes": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "データのバイト数",
+      "ログブロックのヘッダーとトレーラーを数えないバイト数"
+    ]
+  },
+  "011_storage/005_redo:terms.order-window": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "前後を許す幅",
+      "フラッシュリストへの追加の順序が前後してよい 2 MiB の幅"
+    ]
+  },
+  "011_storage/005_redo:terms.group-commit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "グループコミット",
+      "他のトランザクションの分とまとめて 1 回で同期されること"
+    ]
+  },
+  "011_storage/005_redo:terms.spin": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "スピン",
+      "同期が済んだ LSN を確かめながら CPU を手放さずに繰り返すこと"
+    ]
+  },
+  "011_storage/005_redo:rationales.changed-part-by-type": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "変わった部分だけを操作の型ごとに書く",
+      "レコードの挿入は、挿入の型の redo ログレコード 1 つで表す",
+      "レコードの挿入を表す redo ログレコード",
+      "つ",
+      "1 つの変更の redo ログが小さい"
+    ]
+  },
+  "011_storage/005_redo:rationales.write-ahead-logging": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ページを書く前に、そのページの最新の変更までの redo ログを同期する (Write-Ahead Logging)",
+      "そのページの最新の変更までの redo ログを同期する",
+      "ページを書く",
+      "ディスク上のページが redo ログより先に進まないので、redo ログからページを最新に戻せる"
+    ]
+  },
+  "011_storage/005_redo:rationales.background-write-sync": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き込みと同期をバックグラウンドスレッドに分け、コミットするスレッドは通知を待つだけにする",
+      "複数のコミットを 1 回の同期で済ませられる"
+    ]
+  },
+  "011_storage/005_redo:rationales.concurrent-buffer-copy": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "複数の mini-transaction がログバッファへ並行して写す",
+      "フラッシュリストへの追加の順序も、一定の幅の中で前後させる",
+      "mini-transaction は、ログバッファへの書き込みで順番を待たない"
+    ]
+  },
+  "011_storage/005_redo:rationales.two-checkpoint-blocks": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントの欄を 2 つ持って交互に書く",
+      "チェックポイントの欄の数",
+      "つ",
+      "書き込みが途中で止まっても、もう一方の欄が残る"
+    ]
+  },
+  "011_storage/005_redo:rationales.reuse-files": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルを使い直す",
+      "redo ログの容量を超えてファイルが増えない"
+    ]
+  },
+  "011_storage/005_redo:rationales.default-configuration": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "redo ログの仕組みは InnoDB 8.4 の既定の構成と同じにし、変えられるのは設定ファイルの値だけにする",
+      "持たない部品 (暗号化、アーカイブ、圧縮ページ、空間インデックス、SDI、変更バッファ、一時テーブルスペース) の分だけ、型を減らす"
+    ]
+  },
+  "011_storage/005_redo:flows.checkpointer-round": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "空きの確認とチェックポイント",
+      "チェックポイントのスレッドが 1 周を始める",
+      "チェックポイントのスレッド",
+      "redo ログファイルの空きが足りないか",
+      "バッファプールに、ページの同期の書き出しを要求する",
+      "バッファプール",
+      "チェックポイントの LSN の候補を計算する",
+      "チェックポイントを書く条件に当たるか",
+      "データファイルを同期してから、候補を受け持つファイルのファイルヘッダーに書き、同期する",
+      "次の周を待つ"
+    ]
+  },
+  "011_storage/005_redo:flows.commit-wait": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "コミットするスレッドの待ち方",
+      "コミットするスレッドは、同期が済んだ LSN が自分の終了 LSN に届くまで、次の順に待つ",
+      "同期のスレッドを起こす",
+      "コミットするスレッド",
+      "書き込みが済んだ LSN が自分の終了 LSN に届いているか",
+      "書き込みのスレッドも起こす",
+      "スピンの上限回数を決める (下の式)",
+      "上限回数まで、同期が済んだ LSN を確かめながら CPU を手放さずに繰り返す (スピン)",
+      "同期が済んだ LSN が自分の終了 LSN に届いたか",
+      "待ちのイベントで眠り、起きるたびに同期が済んだ LSN を確かめる"
+    ]
+  },
+  "011_storage/005_redo:flows.mini-transaction-commit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "mini-transaction のコミット",
+      "ラッチを取り、ページを変え、redo ログレコードを溜める",
+      "ページ",
+      "長さ分の領域を予約し、開始 LSN と終了 LSN を得る",
+      "ログバッファ",
+      "redo ログレコードを写す",
+      "変えたページを開始 LSN と一緒に入れる",
+      "フラッシュリスト",
+      "ラッチを解放する",
+      "写し終えた位置までをファイルへ書き、同期する",
+      "書き込みと同期のスレッド"
+    ]
+  },
+  "011_storage/005_redo:rules.always-background-threads": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き込みと同期は常に 4 本のバックグラウンドスレッドで行い、止める設定は持たない",
+      "書き込みと同期のバックグラウンドスレッドの数",
+      "本"
+    ]
+  },
+  "011_storage/005_redo:rules.body-by-type": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "型ごとに中身の形式が決まり、ページの変わった部分だけを持つ"
+    ]
+  },
+  "011_storage/005_redo:rules.buffer-size-default": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ログバッファの大きさの既定は 64 MiB",
+      "ログバッファの大きさの既定"
+    ]
+  },
+  "011_storage/005_redo:rules.checkpoint-candidate": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントのスレッドは、フラッシュリストの末尾のブロックの最初の変更の LSN から前後を許す幅を引いた値を候補にする",
+      "チェックポイントのスレッド",
+      "前回のチェックポイントの LSN",
+      "フラッシュリストが空",
+      "フラッシュリストへの追加が済んだ変更の LSN を候補にする",
+      "候補が 512 の倍数",
+      "1 つ前のログブロックのデータ部の先頭 (候補 − 512 + 12) にする",
+      "候補は、フラッシュリストへの追加が済んだ変更の LSN を超えない",
+      "候補は、同期が済んだ LSN を超えない",
+      "候補は、動的メタデータをディクショナリの控えに書き終えた位置も超えない",
+      "候補",
+      "フラッシュリストへの追加が済んだ変更の LSN",
+      "同期が済んだ LSN",
+      "動的メタデータをディクショナリの控えに書き終えた位置",
+      "候補 − 512 + 12"
+    ]
+  },
+  "011_storage/005_redo:rules.checkpoint-read-order": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントのスレッドは、フラッシュリストへの追加が済んだ変更の LSN を読んでから、フラッシュリストの末尾を読む",
+      "フラッシュリストへの追加が済んだ変更の LSN を読む",
+      "フラッシュリストの末尾を読む",
+      "チェックポイントのスレッド"
+    ]
+  },
+  "011_storage/005_redo:rules.collect-records": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "mini-transaction は、ページのラッチを取ってページを変え、変更ごとに redo ログレコードを溜める",
+      "ページのラッチを取る",
+      "ページを変える",
+      "変更ごとに redo ログレコードを溜める",
+      "ページ"
+    ]
+  },
+  "011_storage/005_redo:rules.concurrent-copy": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "複数の mini-transaction は、予約した領域へ並行して redo ログレコードを写す"
+    ]
+  },
+  "011_storage/005_redo:rules.file-place": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルは `#innodb_redo` に置き、予備のファイルを含めて 32 本に保つ",
+      "予備のファイルを含めたファイルの数",
+      "本"
+    ]
+  },
+  "011_storage/005_redo:rules.capacity-default": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "合計の容量の既定は 100 MiB で、1 本の大きさは容量の 1/32",
+      "合計の容量の既定",
+      "1 本の大きさ",
+      "容量の 1/32"
+    ]
+  },
+  "011_storage/005_redo:rules.file-lsn-range": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルは LSN の順に並び、それぞれが受け持つ LSN の範囲を持つ"
+    ]
+  },
+  "011_storage/005_redo:rules.free-check-wait": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "今の LSN が空きの限界を超えていた",
+      "チェックポイントが進むまで待つ",
+      "新しい変更を始めるスレッド"
+    ]
+  },
+  "011_storage/005_redo:rules.capacity-bounds": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ストレージエンジンは、redo ログの容量から次の順に境を決める (割り算と掛け算の端数は切り捨てる)",
+      "ファイルの大きさ",
+      "論理容量",
+      "書き込みのスレッドの容量",
+      "ほかのスレッドの容量",
+      "同期の書き出しの境",
+      "積極的なチェックポイントの境",
+      "書き出しを速め始める境",
+      "ストレージエンジン",
+      "数値の例: 容量 100 MiB の境",
+      "容量 104857600 バイト、ページサイズ 16 KiB、動的メタデータの余白 0",
+      "3276800 (16384 の倍数なのでそのまま)",
+      "先に次のファイルを作る余白",
+      "512 の倍数に切り捨てて 87086592",
+      "512 の倍数に切り捨てて 89989632",
+      "並行して書く分の余白",
+      "5303808 (データのバイト数)",
+      "4644352 は、92892672 × 5% = 4644633 を 512 の倍数に切り捨てた値",
+      "空きの確認の余白",
+      "5474908 (5303808 を LSN の式で直す)",
+      "空きの確認の容量",
+      "新しい変更を始めるスレッドは、今の LSN がチェックポイントの LSN より 87417344 (約 83.4 MiB) を超えて進むと待つ"
+    ]
+  },
+  "011_storage/005_redo:rules.bound-file-size": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルの大きさ",
+      "容量 / 32 をページサイズの倍数に切り捨てた値"
+    ]
+  },
+  "011_storage/005_redo:rules.logical-capacity": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "論理容量",
+      "容量 × 30 / 32 − (31 × 2048 + 131072)",
+      "32 本のうち 2 本分を、次のファイルを作れるように空けておく",
+      "使う 31 本のファイルヘッダーの大きさ",
+      "redo ログレコードを書かずに残す余白 (64 KiB の 2 倍)",
+      "redo ログレコードを書かずに残す余白",
+      "64 KiB の 2 倍"
+    ]
+  },
+  "011_storage/005_redo:rules.notify-by-writer": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "進みが 1 つの待ちのイベントに収まる",
+      "書き込みのスレッドが自分で知らせる",
+      "書き込みのスレッド",
+      "待っているスレッド"
+    ]
+  },
+  "011_storage/005_redo:rules.notify-by-flusher": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "進みが 1 つの待ちのイベントに収まる",
+      "同期のスレッドが自分で知らせる",
+      "同期のスレッド",
+      "待っているスレッド"
+    ]
+  },
+  "011_storage/005_redo:rules.commit-waits-sync": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "トランザクションのコミットは、そのコミットの終了 LSN までの同期を要求して待つ",
+      "そのコミットの終了 LSN までの同期を要求する",
+      "待つ",
+      "トランザクションのコミット"
+    ]
+  },
+  "011_storage/005_redo:rules.persist-metadata-on-checkpoint": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントを書くと決めた",
+      "動的メタデータをディクショナリの控えに書く",
+      "チェックポイントのスレッド"
+    ]
+  },
+  "011_storage/005_redo:rules.recycle-oldest-file": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルの管理のスレッドが、チェックポイントより前の部分だけになった最古のファイルを使い終えたファイルにするかを決める",
+      "予備のファイルが 1 本もない",
+      "書き込みのスレッドが次のファイルを作れず、使い終えたファイルを要求した",
+      "容量を小さくしている途中",
+      "今あるファイルと予備のファイルの大きさの合計が、容量より小さい",
+      "使い終えたファイルにする",
+      "ファイルの管理のスレッド",
+      "予備のファイルの数",
+      "本"
+    ]
+  },
+  "011_storage/005_redo:rules.consumed-file-to-spare": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "使い終えたファイル",
+      "本数と容量が許す",
+      "名前を変えて予備のファイルにする",
+      "削除する"
+    ]
+  },
+  "011_storage/005_redo:rules.reserve-by-data-bytes": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "mini-transaction は、データのバイト数でログバッファの領域を予約する"
+    ]
+  },
+  "011_storage/005_redo:rules.lsn-from-data-bytes": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "redo ログの先頭からのデータのバイト数",
+      "ログブロックのデータ部の大きさ",
+      "ログブロックの大きさ",
+      "ログブロックのヘッダーの大きさ",
+      "数値の例: 最初の LSN から、600 バイトの mini-transaction を書く",
+      "開始 LSN は 8204 で、そのときのデータのバイト数は 16 × 496 = 7936",
+      "終わりのデータのバイト数",
+      "終了 LSN",
+      "600 バイトのうち、496 バイトは LSN 8192 のログブロックに入る",
+      "残りの 104 バイトは次のログブロックに入る"
+    ]
+  },
+  "011_storage/005_redo:rules.lsn-in-data-part": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "直した LSN は、必ずどれかのログブロックのデータ部のバイトを指す"
+    ]
+  },
+  "011_storage/005_redo:rules.initial-lsn": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "データディレクトリを作ったとき",
+      "最初の LSN は 8204 (= 16 × 512 + 12)",
+      "最初のファイルが受け持つ範囲は、LSN 8192 (= 16 × 512) から始まる",
+      "最初の LSN",
+      "最初のファイルが受け持つ範囲の始まりの LSN"
+    ]
+  },
+  "011_storage/005_redo:rules.reserve-on-commit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "コミット",
+      "溜めた redo ログレコードの長さ分の領域をログバッファに予約する",
+      "開始 LSN と終了 LSN を得る"
+    ]
+  },
+  "011_storage/005_redo:rules.copy-on-commit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "続けて redo ログレコードをログバッファへ写し、変えたページをフラッシュリストに入れる",
+      "redo ログレコードをログバッファへ写す",
+      "変えたページをフラッシュリストに入れる"
+    ]
+  },
+  "011_storage/005_redo:rules.release-after-copy": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ラッチの解放は、ログバッファへの書き込みとフラッシュリストへの追加の後に行う",
+      "ログバッファへの書き込みとフラッシュリストへの追加",
+      "ラッチの解放",
+      "ページ"
+    ]
+  },
+  "011_storage/005_redo:rules.record-count-mark": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "mini-transaction が溜めた redo ログレコードの数ごとの印",
+      "redo ログレコードの数",
+      "印",
+      "1 つ",
+      "その型の値に「1 つだけ」の印のビットを立てる",
+      "2 つ以上",
+      "並びの終わりに区切りの redo ログレコードを置く",
+      "印のビットは 0x80 で、区切りの型の値は 31",
+      "「1 つだけ」の印のビット",
+      "区切りの型の値"
+    ]
+  },
+  "011_storage/005_redo:rules.log-mode": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ログのモード",
+      "モード",
+      "使う場面",
+      "すべて記録する形",
+      "既定",
+      "記録しない形",
+      "クラッシュリカバリで redo ログレコードを適用するときと、再編成と先頭からの削除で個々のレコードの操作を記録しないときに使う",
+      "短い挿入の形",
+      "末尾のレコードのコピーで、挿入を短く記録するときに使う",
+      "redo を書かずにフラッシュリストだけに入れる形",
+      "インデックスの一括ロードにだけ使う",
+      "ログのモードの数",
+      "つ"
+    ]
+  },
+  "011_storage/005_redo:rules.free-check-before-start": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ページを変える操作",
+      "mini-transaction を始める前に redo ログファイルの空きを確かめる",
+      "redo ログファイルの空きを確かめる",
+      "mini-transaction を始める",
+      "足りない",
+      "ページのラッチを持っていないこの時点で空くまで待つ"
+    ]
+  },
+  "011_storage/005_redo:rules.newest-modification-lsn": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ブロックの最新の変更の LSN は、ページを変えた mini-transaction の終了 LSN になる",
+      "ページを書くときに、この LSN が Page LSN としてページに書かれる"
+    ]
+  },
+  "011_storage/005_redo:rules.type-groups": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "型の種類",
+      "種類",
+      "型",
+      "ページ内の書き込み",
+      "1 / 2 / 4 / 8 バイトの書き込み、任意の長さの書き込み",
+      "インデックスページの操作",
+      "レコードの挿入、クラスタ化インデックスの削除マーク、レコードの削除、その場での更新",
+      "分割とマージのための操作",
+      "末尾のレコードのコピー、先頭からの削除、末尾の削除、再編成",
+      "undo ページの操作",
+      "undo ログレコードの挿入、末尾の消去、ページの初期化、ヘッダーの作成と再利用",
+      "動的メタデータ",
+      "インデックスの破損の印と AUTO_INCREMENT のカウンタ",
+      "セカンダリインデックスの削除マーク、最小レコードの印、ページの作成、ページの初期化",
+      "ファイルの作成、名前の変更、削除、伸長",
+      "区切りと、今のファイルを早く埋めて次のファイルへ進めるための詰め物",
+      "インデックスの一括ロードの印 (バックアップのための記録で、クラッシュリカバリでは読み飛ばす)",
+      "今のファイルを早く埋めて次のファイルへ進める",
+      "バックアップのための記録"
+    ]
+  },
+  "011_storage/005_redo:rules.no-legacy-types": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "8.0.27 以前の形、圧縮ページ、空間インデックス、SDI、変更バッファ、テスト用の型は持たない"
+    ]
+  },
+  "011_storage/005_redo:rules.no-transaction-id": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "トランザクション ID は先頭に持たない"
+    ]
+  },
+  "011_storage/005_redo:rules.compressed-integer": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "可変長の整数 (32 ビット)",
+      "値の範囲",
+      "バイト数",
+      "先頭のバイトの上位ビット",
+      "残りのビットに入れる値",
+      "値 (7 ビット)",
+      "値 (14 ビット)",
+      "数値の例",
+      "2 バイトの形で、0x812C を 0x81、0x2C の順に書く",
+      "値 (21 ビット)",
+      "値 (28 ビット)",
+      "値の下位 10 ビット",
+      "下位 10 ビットの 0x3F0 に 0xF800 を OR する",
+      "2 バイトの形で書く",
+      "0xFB、0xF0 の順に書く",
+      "値の下位 17 ビット",
+      "値の下位 24 ビット",
+      "上のどれにも当たらない値",
+      "続く 4 バイトに値 (32 ビット)",
+      "先頭のバイトの上位ビットで長さを表す"
+    ]
+  },
+  "011_storage/005_redo:rules.integer-64-forms": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "64 ビットの値は、次の 2 つの形のどちらかで詰める",
+      "下の表では括弧の中の名前で書く",
+      "64 ビットの値を詰める形の数",
+      "つ"
+    ]
+  },
+  "011_storage/005_redo:rules.integer-64-high-compressed": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "上位を可変長",
+      "上位 32 ビットを可変長の整数で書き、下位 32 ビットを 4 バイトで書く (5〜9 バイト)",
+      "上位 32 ビットを可変長の整数で書く",
+      "下位 32 ビットを 4 バイトで書く",
+      "バイト"
+    ]
+  },
+  "011_storage/005_redo:rules.integer-64-separated": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "0xFF で区切る",
+      "上位 32 ビットが 0",
+      "下位 32 ビットを可変長の整数で書く (1〜5 バイト)",
+      "0xFF、上位、下位の順に書く (上位と下位は可変長の整数)",
+      "上位 32 ビット",
+      "書くバイト数",
+      "バイト"
+    ]
+  },
+  "011_storage/005_redo:rules.type-only-records": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "区切りの型と詰め物の型は、型の 1 バイトだけで、先頭の残りの欄も中身も持たない",
+      "区切りの型と詰め物の型の redo ログレコードの大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/005_redo:rules.file-operation-page-number": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルの操作の型は、ページ番号の欄に 0 を書く",
+      "ファイルの操作の型のページ番号の欄"
+    ]
+  },
+  "011_storage/005_redo:rules.record-types": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "DYNAMIC のテーブルで書く型の値と、先頭の後ろに続く中身",
+      "型",
+      "値",
+      "先頭の後ろに続く中身 (括弧はバイト数)",
+      "1 バイトの書き込み",
+      "ページ内の位置 (2)、値 (可変長)",
+      "2 バイトの書き込み",
+      "4 バイトの書き込み",
+      "8 バイトの書き込み",
+      "ページ内の位置 (2)、値 (上位を可変長)",
+      "任意の長さの書き込み",
+      "ページ内の位置 (2)、長さ (2)、データ",
+      "セカンダリインデックスの削除マーク",
+      "印の値 (1)、レコードの位置 (2)",
+      "最小レコードの印",
+      "レコードの位置 (2)",
+      "ページの作成",
+      "なし",
+      "ページの初期化",
+      "undo ログレコードの挿入",
+      "長さ (2)、undo ログレコードの中身",
+      "undo ページの末尾の消去",
+      "undo ページの初期化",
+      "undo ログの種類 (可変長)",
+      "undo ログヘッダーの再利用",
+      "トランザクション ID (上位を可変長)",
+      "undo ログヘッダーの作成",
+      "ファイルの作成",
+      "フラグ (4)、パスの長さ (2)、パス",
+      "ファイルの名前の変更",
+      "古いパスの長さ (2)、古いパス、新しいパスの長さ (2)、新しいパス",
+      "ファイルの削除",
+      "パスの長さ (2)、パス",
+      "ファイルの伸長",
+      "伸ばし始めるファイル内の位置 (8)、伸ばす大きさ (8)",
+      "インデックスの一括ロードの印",
+      "インデックス ID (8)",
+      "動的メタデータ",
+      "種類の値 (1)、その種類の記録",
+      "区切り",
+      "詰め物",
+      "レコードの挿入",
+      "インデックスの情報、挿入の中身",
+      "クラスタ化インデックスの削除マーク",
+      "インデックスの情報、フラグ (1)、印の値 (1)、システムカラムの値、レコードの位置 (2)",
+      "レコードの削除",
+      "インデックスの情報、レコードの位置 (2)",
+      "その場での更新",
+      "インデックスの情報、フラグ (1)、システムカラムの値、レコードの位置 (2)、更新の中身",
+      "末尾のレコードのコピー",
+      "インデックスの情報、続く長さ (4)、短い挿入の中身の並び",
+      "再編成",
+      "インデックスの情報",
+      "末尾の削除",
+      "先頭からの削除",
+      "undo ページの初期化と undo ログヘッダーの作成・再利用の手順は undo ログに書く"
+    ]
+  },
+  "011_storage/005_redo:rules.record-positions": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ページ内の位置とレコードの位置は、ページの先頭からのオフセット",
+      "レコードの位置は、レコードヘッダーの直後を指す"
+    ]
+  },
+  "011_storage/005_redo:rules.path-terminator": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "パスは末尾に 0 のバイトを付けて書き、パスの長さもその 1 バイトを含める",
+      "パスの長さに含める末尾のバイト",
+      "バイト"
+    ]
+  },
+  "011_storage/005_redo:rules.type-effects": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "型ごとの動作",
+      "型",
+      "動作",
+      "undo ログレコードの挿入",
+      "undo ページの空きの位置に 3 つを書き、空きの位置を進める",
+      "書くのは、次のレコードの位置 (2)、中身、このレコードの先頭の位置 (2) の順",
+      "undo ページの末尾の消去",
+      "空きの位置からページの末尾の 8 バイトの手前までを 0xFF で埋める",
+      "末尾の削除",
+      "そのレコードから上端レコードの手前までのレコードを消す",
+      "先頭からの削除",
+      "下端レコードの次から、そのレコードの手前までのレコードを消す",
+      "末尾のレコードのコピー",
+      "新しく作ったページへ短い挿入の中身を順に適用する",
+      "続く長さは、短い挿入の中身の並びのバイト数",
+      "再編成",
+      "ページのレコードを詰め直す",
+      "undo ページの空きの位置に書くもの",
+      "つ",
+      "埋めずに残すページの末尾",
+      "バイト"
+    ]
+  },
+  "011_storage/005_redo:rules.clustered-delete-mark-values": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "クラスタ化インデックスの削除マーク",
+      "フラグに 0、印の値に 1 を書く",
+      "フラグ",
+      "印の値"
+    ]
+  },
+  "011_storage/005_redo:rules.apply-system-columns": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "クラスタ化インデックスの削除マークとその場での更新",
+      "フラグのビット 0x04 が立っていない",
+      "適用でシステムカラムの値もレコードに書く"
+    ]
+  },
+  "011_storage/005_redo:rules.secondary-update-system-columns": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "セカンダリインデックスのその場での更新",
+      "3 つの欄にすべて 0 を書く",
+      "システムカラムの値の 3 つの欄"
+    ]
+  },
+  "011_storage/005_redo:rules.undo-first": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "undo ログとデータページを変える操作",
+      "undo ログの mini-transaction を先にコミットする",
+      "undo ログの mini-transaction をコミットする",
+      "データページの mini-transaction をコミットする",
+      "undo ログの redo ログレコードが、データページの redo ログレコードより前の LSN に並ぶ"
+    ]
+  },
+  "011_storage/005_redo:rules.unique-field-count": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ユニークなフィールドの数",
+      "インデックス",
+      "数",
+      "クラスタ化インデックス",
+      "主キーのフィールドの数",
+      "セカンダリインデックス",
+      "そのインデックスのフィールドの数 (付け足した主キーのフィールドを含む)"
+    ]
+  },
+  "011_storage/005_redo:rules.field-length": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "フィールドごとの長さ",
+      "フィールド",
+      "値",
+      "固定長のフィールド",
+      "その長さ",
+      "最大長が 255 バイトを超えるか、BLOB、TEXT、JSON、空間のデータ型の可変長のフィールド",
+      "それ以外の可変長のフィールド",
+      "フィールドの最大長",
+      "バイト"
+    ]
+  },
+  "011_storage/005_redo:rules.insert-compare": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "2 つのレコードの可変部分の長さと行バージョンが同じとき",
+      "ストレージエンジンは、挿入したレコードとカーソルのレコードを可変部分の先頭から 1 バイトずつ比べる",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/005_redo:rules.insert-compare-mismatch": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "挿入したレコードとカーソルのレコードを比べていて、違うバイトに当たった",
+      "レコードヘッダーの中",
+      "レコードヘッダーの直後まで飛ばして比べ続ける",
+      "そこで止める"
+    ]
+  },
+  "011_storage/005_redo:rules.insert-end-length": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "末尾の長さ",
+      "挿入したレコードの長さ − 一致した長さ"
+    ]
+  },
+  "011_storage/005_redo:rules.insert-mark": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "挿入の中身の印を決める",
+      "情報ビット、可変部分の長さ、レコードの長さ、行バージョンのどれかが違う",
+      "印を 1 にする",
+      "印"
+    ]
+  },
+  "011_storage/005_redo:rules.short-insert-cursor": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "短い挿入の形",
+      "直前に挿入したレコードをカーソルのレコードにする",
+      "1 件目",
+      "下端レコードをカーソルのレコードにする"
+    ]
+  },
+  "011_storage/005_redo:rules.update-null-field": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "NULL にするフィールド",
+      "長さに 0xFFFFFFFF を書き、値を置かない",
+      "長さ"
+    ]
+  },
+  "011_storage/005_redo:rules.dynamic-metadata-records": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "動的メタデータの記録",
+      "種類",
+      "値",
+      "種類の値の後ろに続く中身",
+      "インデックスの破損の印",
+      "インデックスの数 (1)、インデックスごとにテーブルスペース ID (4) とインデックス ID (8)",
+      "AUTO_INCREMENT のカウンタ",
+      "カウンタの値 (0xFF で区切る)",
+      "動的メタデータの redo ログレコードは、1 つに 1 種類の記録だけを持つ",
+      "redo ログレコード 1 つが持つ記録の種類の数"
+    ]
+  },
+  "011_storage/005_redo:rules.use-spare-file": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "今のファイルが満ちた",
+      "予備のファイルを次のファイルとして使う",
+      "書き込みのスレッド"
+    ]
+  },
+  "011_storage/005_redo:rules.log-block-size": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ログブロックは 512 バイトで、ヘッダー 12 バイト、データ部 496 バイト、チェックサム 4 バイト",
+      "ヘッダーは、ブロック番号、データの長さ、エポック番号を持つ",
+      "ヘッダーは、そのブロックで最初に始まる mini-transaction の redo ログレコードの位置も持つ",
+      "ログブロックの大きさ",
+      "バイト",
+      "ヘッダーの大きさ",
+      "データ部の大きさ",
+      "チェックサムの大きさ"
+    ]
+  },
+  "011_storage/005_redo:rules.woken-by-notifier": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "待っているスレッドは、同期のスレッドか同期の通知のスレッドに起こされる",
+      "同期のスレッドか同期の通知のスレッド",
+      "待っているスレッド"
+    ]
+  },
+  "011_storage/005_redo:rules.group-commit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "他のトランザクションの分とまとめて 1 回で同期されることがある (グループコミット)"
+    ]
+  },
+  "011_storage/005_redo:rules.commit-always-syncs": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "コミットのたびに書いて同期する形に固定し、設定は持たない"
+    ]
+  },
+  "011_storage/005_redo:rules.write-ahead-padding": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き込みのスレッドが、redo ログファイルへ書くとき",
+      "すでに埋めて書いた範囲の外から書き始める",
+      "書く分が次の 8192 バイト (既定) の区切りまでに収まる",
+      "すでに埋めて書いた範囲の中で、ブロックの途中までを書く",
+      "その区切りまで埋めて書く",
+      "ログブロックの終わりまでを 0 で埋めて書く",
+      "書き込みのスレッド",
+      "埋める範囲は、ファイルの末尾を超えない",
+      "書き込みを埋める区切りの大きさの既定",
+      "バイト",
+      "ログブロックの終わりまでを埋める値",
+      "埋める範囲",
+      "ファイルの末尾",
+      "ファイルシステムが書き込みの前に既存の内容を読むのを防ぐ"
+    ]
+  },
+  "011_storage/005_redo:rules.file-name": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルの名前は `#ib_redo` に番号を付けたもので、予備のファイルは名前の末尾に `_tmp` を付ける",
+      "番号は、データディレクトリを作ったときの最初のファイルが 0 で、次のファイルは 1 つ前のファイルの番号に 1 を足す",
+      "予備のファイルは、今のファイルの後に続く番号を名前に持つ",
+      "データディレクトリを作ったときの最初のファイルの番号",
+      "次のファイルの番号",
+      "1 つ前のファイルの番号"
+    ]
+  },
+  "011_storage/005_redo:rules.rename-to-spare": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "最古のファイルを予備のファイルにするとき",
+      "名前に `_tmp` を付ける",
+      "まだ使っていない次の番号に変える",
+      "今のファイルが `#ib_redo14` で予備のファイルがほかにない",
+      "`#ib_redo10` は `#ib_redo10_tmp` を経て `#ib_redo15_tmp` になる"
+    ]
+  },
+  "011_storage/005_redo:rules.rename-from-spare": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "予備のファイルを次のファイルとして使うとき",
+      "名前から `_tmp` を外す"
+    ]
+  },
+  "011_storage/005_redo:rules.file-size": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "1 本の大きさ",
+      "容量の 1/32 をページサイズの倍数に切り捨てた値"
+    ]
+  },
+  "011_storage/005_redo:rules.file-offset": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "LSN を受け持つファイルの中の位置",
+      "2048 + (LSN − そのファイルが受け持つ最初の LSN)",
+      "ファイルヘッダーの大きさ",
+      "数値の例",
+      "最初のファイル (受け持つ最初の LSN は 8192) で、LSN 8820",
+      "位置",
+      "2676 バイト目"
+    ]
+  },
+  "011_storage/005_redo:rules.checksum-disabled": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックサムを計算しない設定",
+      "ログブロックのチェックサムの欄に 0xDEADBEEF を書く",
+      "ファイルヘッダーのブロックには、設定によらず CRC-32C を書く",
+      "ログブロックのチェックサムの欄"
+    ]
+  },
+  "011_storage/005_redo:rules.file-directory": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルはデータディレクトリの `#innodb_redo` に置く"
+    ]
+  },
+  "011_storage/005_redo:rules.capacity-config": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "容量はサーバーの設定ファイルの値で持ち、起動後は変えない"
+    ]
+  },
+  "011_storage/005_redo:rules.no-encryption-block": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルヘッダーの暗号化の情報のブロックは使わない"
+    ]
+  },
+  "011_storage/005_redo:rules.no-length-top-bit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ログブロックのデータの長さの最上位ビット (0x8000) は立てない"
+    ]
+  },
+  "011_storage/005_redo:rules.write-ahead-config": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き込みを埋める区切りの大きさは、サーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/005_redo:rules.checksum-config": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ログブロックのチェックサムを計算するかは、サーバーの設定ファイルの値で持つ",
+      "既定は計算する"
+    ]
+  },
+  "011_storage/005_redo:rules.no-disabled-flags": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルヘッダーのフラグの 0x1 と 0x2 は立てない"
+    ]
+  },
+  "011_storage/005_redo:rules.write-checkpoint": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントのスレッドは、データファイルを同期してから、チェックポイントの LSN を受け持つファイルのファイルヘッダーに書き、同期する",
+      "データファイルを同期する",
+      "チェックポイントの LSN を受け持つファイルのファイルヘッダーに書く",
+      "同期する",
+      "チェックポイントのスレッド"
+    ]
+  },
+  "011_storage/005_redo:rules.alternate-checkpoint-blocks": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書く欄は、ブロック 1 とブロック 3 を 1 回ごとに入れ替える"
+    ]
+  },
+  "011_storage/005_redo:rules.align-checkpoint-blocks": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "クラッシュリカバリの後",
+      "選んだ欄でない方の欄に同じチェックポイントの LSN を書く",
+      "2 つの欄を揃えた後も、1 回ごとの入れ替えを続ける"
+    ]
+  },
+  "011_storage/005_redo:rules.checkpointer-interval": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントのスレッドは、1 秒 (既定) 待つか起こされるたびに 1 周する",
+      "要求されているチェックポイントをまだ書けていない",
+      "待たずに次の周に入る",
+      "チェックポイントのスレッド",
+      "待つ時間の既定",
+      "秒"
+    ]
+  },
+  "011_storage/005_redo:rules.checkpointer-round-check": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントのスレッドが、その周で同期の書き出しとチェックポイントを確かめるかを決める",
+      "起こされた周",
+      "前回より大きい LSN でのチェックポイントを要求されている周",
+      "待ちが時間切れで終わり、その間にサーバーの活動があった周",
+      "前回のチェックポイントから 7 秒 (待つ時間の 7 倍) たった",
+      "確かめる",
+      "同期の書き出しもチェックポイントも確かめない",
+      "チェックポイントのスレッド",
+      "前回のチェックポイントからの時間",
+      "秒",
+      "待つ時間の 7 倍"
+    ]
+  },
+  "011_storage/005_redo:rules.request-sync-flush": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "次の順に決めた要求する LSN が、チェックポイントの LSN の候補より大きい",
+      "同期の書き出しを要求する",
+      "チェックポイントのスレッド",
+      "要求するときは、要求する LSN にフラッシュリストへの追加の前後を許す幅を足す",
+      "要求する LSN",
+      "フラッシュリストへの追加の前後を許す幅",
+      "バッファプール"
+    ]
+  },
+  "011_storage/005_redo:rules.sync-flush-gap": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "差",
+      "今の LSN + 空きの確認の余白 − チェックポイントの LSN の候補"
+    ]
+  },
+  "011_storage/005_redo:rules.sync-flush-request-lsn": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "要求する LSN を決める",
+      "差が同期の書き出しの境を超えている",
+      "要求する LSN = 今の LSN + 空きの確認の余白 − 同期の書き出しの境",
+      "候補のまま"
+    ]
+  },
+  "011_storage/005_redo:rules.sync-flush-lsn-requested-checkpoint": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "要求する LSN を決める",
+      "チェックポイントを要求されている LSN の方が大きい",
+      "その LSN にする"
+    ]
+  },
+  "011_storage/005_redo:rules.sync-flush-lsn-limit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "要求する LSN を決める",
+      "今の LSN を超えた",
+      "今の LSN にする"
+    ]
+  },
+  "011_storage/005_redo:rules.checkpoint-write-condition": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントのスレッドが、チェックポイントを書くかを決める",
+      "候補が前回のチェックポイントの LSN より大きい",
+      "前回のチェックポイントから 1 秒 (既定) 以上たった",
+      "候補が、前回のチェックポイントの LSN を受け持つファイルの範囲を超えた",
+      "前回のチェックポイントからの距離が、積極的なチェックポイントの境以上になった",
+      "前回より大きい LSN でのチェックポイントを要求されていて、候補がその LSN 以上になった",
+      "書く",
+      "チェックポイントのスレッド",
+      "前回のチェックポイントからの時間",
+      "秒",
+      "既定"
+    ]
+  },
+  "011_storage/005_redo:rules.checkpoint-distance": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "前回のチェックポイントからの距離",
+      "今の LSN + 空きの確認の余白 − 前回のチェックポイントの LSN"
+    ]
+  },
+  "011_storage/005_redo:rules.wake-file-manager": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントが次のファイルへ進む",
+      "チェックポイントのスレッドがファイルの管理のスレッドを起こす",
+      "チェックポイントのスレッド",
+      "ファイルの管理のスレッド"
+    ]
+  },
+  "011_storage/005_redo:rules.consume-previous-file": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントが次のファイルへ進む",
+      "redo ログファイルの条件に当たる",
+      "前のファイルを使い終えたファイルにする",
+      "ファイルの管理のスレッド"
+    ]
+  },
+  "011_storage/005_redo:rules.recovery-reads-newer": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "クラッシュリカバリは、すべての redo ログファイルのチェックポイントの欄のうち、チェックポイントの LSN が最も大きい欄を選ぶ",
+      "チェックサムが合わない欄",
+      "使わない",
+      "チェックポイントの LSN が 0 の欄",
+      "ファイルごとに選んだ、チェックポイントの LSN の大きい方の欄の LSN が、そのファイルの受け持つ範囲にない",
+      "そのファイルの欄は使わない",
+      "クラッシュリカバリ",
+      "その欄のチェックポイントの LSN から redo ログを読む",
+      "チェックポイントの LSN"
+    ]
+  },
+  "011_storage/005_redo:rules.apply-by-page-lsn": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "redo ログレコードをページに適用するかを決める",
+      "redo ログレコードの開始 LSN がページの Page LSN 以上",
+      "そのレコードをページに適用する"
+    ]
+  },
+  "011_storage/005_redo:rules.write-contiguous": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き込みのスレッドは、隙間なく写し終えた位置までをファイルへ書く",
+      "書き込みのスレッド"
+    ]
+  },
+  "011_storage/005_redo:rules.flush-order-window": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "フラッシュリストへの追加の順序は、2 MiB の幅 (前後を許す幅) の中で前後してよい",
+      "チェックポイントの LSN は、この幅の分だけ手前に取る",
+      "前後を許す幅"
+    ]
+  },
+  "011_storage/005_redo:rules.wait-flush-order-window": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "mini-transaction は、開始 LSN が「フラッシュリストへの追加が済んだ変更の LSN + 幅」より小さくなるまで待ってから、ブロックをフラッシュリストに入れる",
+      "開始 LSN が「フラッシュリストへの追加が済んだ変更の LSN + 幅」より小さくなるまで待つ",
+      "ブロックをフラッシュリストに入れる",
+      "開始 LSN",
+      "フラッシュリストへの追加が済んだ変更の LSN + 幅"
+    ]
+  },
+  "011_storage/005_redo:rules.buffer-size-config": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ログバッファの大きさは、サーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/005_redo:rules.write-wait": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き込みだけを待つ場面 (同期を要求しない書き込み) も同じ手順で、書き込みが済んだ LSN を確かめる",
+      "書き込みの待ちは、スピンの回数と眠る時間に、同期の待ちとは別の設定を使う"
+    ]
+  },
+  "011_storage/005_redo:rules.spin-limit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "スピンの上限回数を決める",
+      "`使用率(1 コア) < 下限`",
+      "`使用率(全コア) ≥ 上限`",
+      "`使用率(全コア) ≥ 上限 / 2`",
+      "スピンの回数の設定 (既定 25000 回)",
+      "下限",
+      "`innodb_log_spin_cpu_abs_lwm` (既定 80、1 コアに対する %)",
+      "上限",
+      "`innodb_log_spin_cpu_pct_hwm` (既定 50、全コアに対する %)",
+      "使用率(1 コア)",
+      "サーバーのプロセスが使った CPU 時間を、経過時間に対する % で表した値",
+      "使用率(全コア)",
+      "使用率(1 コア) を、使える CPU のコアの数で割った値",
+      "`上限回数 = 0`",
+      "`上限回数 = S`",
+      "`上限回数 = S + S × 9 × (上限 / 2 − 使用率(全コア)) / (上限 / 2)`",
+      "使える CPU のコアが 16 で、上限が既定の 50 のとき、使用率(1 コア) が 400 (4 コア分)",
+      "上限回数は 25000",
+      "使える CPU のコアが 16 で、上限が既定の 50 のとき、使用率(1 コア) が 160",
+      "使用率(全コア) は 10",
+      "上限回数",
+      "上限回数は 160000",
+      "使える CPU のコアが 16 で、上限が既定の 50 のとき、使用率(1 コア) が 50",
+      "下限の 80 より小さい",
+      "上限回数は 0 (すぐに眠る)",
+      "スピンの上限回数は、CPU の使用率で決める",
+      "スピンの回数の設定の既定",
+      "回",
+      "下限の既定",
+      "1 コアに対する",
+      "上限の既定",
+      "全コアに対する",
+      "スピンしても得がないのでスピンしない",
+      "CPU がほとんど使われていないとき",
+      "ほかのスレッドの CPU を奪わないようにスピンしない",
+      "CPU が混んでいるとき"
+    ]
+  },
+  "011_storage/005_redo:rules.sync-time-average": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "同期の待ち",
+      "同期にかかる平均の時間が `innodb_log_wait_for_flush_spin_hwm` (既定 400 マイクロ秒) 以上",
+      "上限回数を 0 にする",
+      "同期にかかる平均の時間は、同期のスレッドが測る",
+      "30 回の同期か 30 秒 (`innodb_flushing_avg_loops`、既定 30) ごとに、その間の同期にかかった時間の平均にする",
+      "同期にかかる平均の時間",
+      "マイクロ秒",
+      "既定",
+      "上限回数",
+      "平均を取る同期の回数",
+      "回",
+      "平均を取る時間",
+      "秒"
+    ]
+  },
+  "011_storage/005_redo:rules.cpu-usage-interval": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "CPU の使用率は、マスタースレッドが 1 周するたびに測り直す",
+      "マスタースレッド",
+      "前回から 100 ミリ秒たっていなければ",
+      "測らない",
+      "前回からの時間",
+      "ミリ秒"
+    ]
+  },
+  "011_storage/005_redo:rules.cpu-usage": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "使用率(1 コア)",
+      "前回からのプロセスのユーザー CPU 時間 × 100 / 前回からの経過時間"
+    ]
+  },
+  "011_storage/005_redo:rules.wait-event-index": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "イベントの番号",
+      "((LSN − 1) / 512) mod イベントの数",
+      "待ちのイベントは、LSN で分けた配列で持つ",
+      "イベントの数の既定は、同期の待ちと書き込みの待ちのどちらも 2048",
+      "イベントの数の既定"
+    ]
+  },
+  "011_storage/005_redo:rules.notify-up-to-synced": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "同期の通知のスレッドは、同期が済んだ LSN までのイベントだけを起こす",
+      "同期の通知のスレッド",
+      "それより後ろの LSN を待つスレッドは、眠ったままになる"
+    ]
+  },
+  "011_storage/005_redo:rules.sleep-time": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "イベントで眠る時間は、設定の値 (既定 1000 マイクロ秒) から始める",
+      "ミリ秒",
+      "4 回眠るたびに 2 倍にし、100 ミリ秒を上限にする",
+      "時間がたつか起こされると、同期が済んだ LSN を確かめ直す",
+      "イベントで眠る時間の始まりの既定",
+      "マイクロ秒",
+      "イベントで眠る時間",
+      "4 回眠るたび"
+    ]
+  },
+  "011_storage/005_redo:rules.wait-config": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "上の設定 (スピンの回数、CPU の使用率の下限と上限、同期の時間の上限、眠る時間、イベントの数、平均を取る回数) は、設定ファイルの値で持つ",
+      "既定は MySQL と同じ"
+    ]
+  },
+  "011_storage/005_redo:rules.writer-capacity": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き込みのスレッドの容量",
+      "論理容量 − 先に次のファイルを作る余白 (512 の倍数に切り捨てる)",
+      "先に次のファイルを作る余白",
+      "ファイルの大きさの 10% を 512 の倍数に切り上げた値",
+      "ファイルの大きさの 10%"
+    ]
+  },
+  "011_storage/005_redo:rules.others-capacity": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ほかのスレッドの容量",
+      "書き込みのスレッドの容量 × 0.95 (512 の倍数に切り捨てる)",
+      "残りの 5% は、書き込みのスレッドだけが使える",
+      "書き込みのスレッドだけが使える容量"
+    ]
+  },
+  "011_storage/005_redo:rules.sync-flush-bound": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "同期の書き出しの境",
+      "ほかのスレッドの容量 × 15 / 16 (512 の倍数に切り捨てる)"
+    ]
+  },
+  "011_storage/005_redo:rules.aggressive-checkpoint-bound": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "積極的なチェックポイントの境",
+      "ほかのスレッドの容量 − ほかのスレッドの容量 / 32 (512 の倍数に切り捨てる)"
+    ]
+  },
+  "011_storage/005_redo:rules.adaptive-flush-bound": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き出しを速め始める境",
+      "ほかのスレッドの容量 − ほかのスレッドの容量 / 8 (512 の倍数に切り捨てる)"
+    ]
+  },
+  "011_storage/005_redo:rules.free-check-margin": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "空きの確認の余白",
+      "スレッドが並行して書く分の余白 + 動的メタデータの余白",
+      "動的メタデータの余白",
+      "次のチェックポイントでディクショナリの控えに書く動的メタデータの redo ログの大きさ",
+      "2 つの和をデータのバイト数とみなし、LSN の式で直した値を使う"
+    ]
+  },
+  "011_storage/005_redo:rules.concurrency-margin": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "スレッドが並行して書く分の余白",
+      "4 × ページサイズ × 10 + 4096 + ほかのスレッドの容量 × 5%",
+      "4 × ページサイズ",
+      "1 つのスレッドが、空きの確認から次の空きの確認までに書ける redo ログの上限",
+      "redo ログを書くバックグラウンドスレッドの数の上限",
+      "ほかのスレッドの容量 × 5% は、512 の倍数に切り捨てる",
+      "和の上限は、ほかのスレッドの容量の 55% を 512 の倍数に切り捨て、データのバイト数に直した値",
+      "ほかのスレッドの容量 × 5%",
+      "和",
+      "ほかのスレッドの容量の 55%"
+    ]
+  },
+  "011_storage/005_redo:rules.margin-thread-count": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "並行して書く分の余白のスレッドの数は 10 に固定する",
+      "並行して書く分の余白のスレッドの数"
+    ]
+  },
+  "011_storage/005_redo:rules.free-check-capacity": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "空きの確認の容量",
+      "ほかのスレッドの容量 − 空きの確認の余白 (512 の倍数に切り捨てる)"
+    ]
+  },
+  "011_storage/005_redo:rules.free-check-limit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "空きの限界",
+      "前回のチェックポイントの LSN + 空きの確認の容量"
+    ]
+  },
+  "011_storage/005_redo:rules.free-check-limit-zero": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "書き込みのスレッドが残りの 5% を使っている間",
+      "空きの限界を 0 にする",
+      "空きの限界",
+      "新しい変更を始めるスレッドはすべて待つ"
+    ]
+  },
+  "011_storage/005_redo:rules.cleaner-inputs": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ページクリーナーが書き出しの目標に使う 2 つの値 (バッファプールの式の C と M)",
+      "値",
+      "意味",
+      "ほかのスレッドの容量 (チェックポイントからの年齢に使える容量)",
+      "空きの確認の余白",
+      "ページクリーナー"
+    ]
+  },
+  "011_storage/005_redo:rules.age-limit": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "年齢の上限",
+      "書き出しを速め始める境 − M (512 の倍数に切り捨てる、C × 7 / 8 − M にあたる)"
+    ]
+  },
+  "011_storage/005_redo:rules.age-floor-base": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "下限の基準",
+      "C − M (512 の倍数に切り捨てる、空きの確認の容量と同じ)"
+    ]
+  },
+  "011_storage/005_redo:layouts.file-header": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルヘッダーの内訳",
+      "ファイルヘッダーの先頭",
+      "ブロック 0",
+      "形式の識別子、ログの UUID、ファイルが受け持つ最初の LSN、作成者、フラグ",
+      "チェックポイントの欄",
+      "ブロック 1 と 3",
+      "交互に書く",
+      "暗号化の情報",
+      "ブロック 2",
+      "ファイルヘッダーは 4 ブロック (2048 バイト)",
+      "ファイルヘッダーのブロックの数",
+      "ブロック",
+      "ファイルヘッダーの大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/005_redo:layouts.file-header-block-0": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ファイルヘッダーのブロック 0 の欄",
+      "ファイルの先頭",
+      "形式",
+      "redo ログの形式の値",
+      "8.0.30 以降の形",
+      "ログの UUID",
+      "データディレクトリを作ったときに決める値 (別のデータディレクトリのファイルが混ざったことを起動時に見つけるため)",
+      "最初の LSN",
+      "このファイルが受け持つ最初の LSN (512 の倍数)",
+      "作成者",
+      "ファイルを作ったサーバーの名前と版の文字列 (31 バイトまで、残りは 0)",
+      "フラグ",
+      "下の表のビット",
+      "redo ログを止めている",
+      "redo ログを止めたまま変更したので、クラッシュリカバリできない",
+      "データディレクトリの初期化が終わっていない",
+      "このファイルは満ちていて、もう書かない",
+      "チェックサム",
+      "ブロックの先頭から 508 バイトの CRC-32C",
+      "別のデータディレクトリのファイルが混ざったことを起動時に見つける"
+    ]
+  },
+  "011_storage/005_redo:layouts.checkpoint-block": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "チェックポイントの欄 (ブロック 1 と 3)",
+      "ブロックの先頭",
+      "チェックポイントの LSN",
+      "チェックサム",
+      "ブロックの先頭から 508 バイトの CRC-32C",
+      "ほかのバイトは 0"
+    ]
+  },
+  "011_storage/005_redo:layouts.log-block": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "ログブロックの欄",
+      "ログブロックの先頭",
+      "ブロック番号",
+      "1 + (ログブロックの先頭の LSN / 512 mod 2^30)",
+      "データの長さ",
+      "ヘッダーを含めて書いたバイト数",
+      "満ちたログブロック",
+      "最初の mini-transaction の位置",
+      "このログブロックで最初に始まる mini-transaction の redo ログレコードの位置",
+      "このログブロックで最初に始まる mini-transaction の redo ログレコードがない",
+      "エポック番号",
+      "1 + (ログブロックの先頭の LSN / 512 / 2^30)",
+      "データ部",
+      "redo ログレコードのバイト",
+      "チェックサム",
+      "ログブロックの先頭から 508 バイトの CRC-32C",
+      "数値の例",
+      "先頭の LSN が 8192 のログブロック",
+      "ブロック番号は 17、エポック番号は 1",
+      "ブロック番号の最上位ビット (0x80000000) は立てない",
+      "ログブロックの先頭の LSN / 512",
+      "ログブロックの先頭の LSN / 512 / 2^30"
+    ]
+  },
+  "011_storage/005_redo:layouts.record-head": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "redo ログレコードの先頭の欄",
+      "redo ログレコードの先頭",
+      "型",
+      "型の値",
+      "redo ログレコードが 1 つだけの mini-transaction",
+      "テーブルスペース ID",
+      "可変長",
+      "変えたページのテーブルスペース ID",
+      "ページ番号",
+      "変えたページのページ番号",
+      "ID とページ番号は可変長に詰めて 3〜11 バイトになる",
+      "大きさはバイト数で、可変長は 32 ビットの可変長の整数",
+      "先頭の大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/005_redo:layouts.dynamic-metadata-head": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "動的メタデータの型の先頭",
+      "redo ログレコードの先頭",
+      "型",
+      "テーブル ID",
+      "64 ビットの値で、0xFF で区切る形で書く",
+      "版"
+    ]
+  },
+  "011_storage/005_redo:layouts.index-info": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "インデックスの情報 (8.0.30 以降の形)",
+      "インデックスの情報の先頭",
+      "形式の版",
+      "フラグ",
+      "COMPACT 以降のレコード形式",
+      "行バージョンあり",
+      "8.0.29 より前の INSTANT ADD のカラムあり",
+      "フィールドの数",
+      "インデックスのフィールドの数 (行バージョンがあれば、削除したカラムを含めた数)",
+      "INSTANT ADD の前のフィールドの数",
+      "8.0.29 より前の INSTANT ADD で使う欄",
+      "フラグの 0x04 が立つとき",
+      "ユニークなフィールドの数",
+      "下の規則で決まる数",
+      "フィールドごとの長さ",
+      "2 × フィールドの数",
+      "下の規則で決まる値",
+      "NOT NULL のフィールド",
+      "行バージョンの情報",
+      "可変",
+      "フラグの 0x02 が立つとき"
+    ]
+  },
+  "011_storage/005_redo:layouts.row-version-info": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "行バージョンの情報",
+      "行バージョンの情報の先頭",
+      "フィールドの数",
+      "論理的な位置",
+      "フィールドごと",
+      "物理的な位置",
+      "追加したカラム",
+      "削除したカラム",
+      "追加した行バージョン",
+      "削除した行バージョン",
+      "追加・削除したカラムと、位置の変わったカラムのフィールドを並べる"
+    ]
+  },
+  "011_storage/005_redo:layouts.system-columns": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "システムカラムの値",
+      "システムカラムの値の先頭",
+      "トランザクション ID の位置",
+      "可変長",
+      "クラスタ化インデックスの中のトランザクション ID のフィールドの位置",
+      "ロールバックポインタ",
+      "書くロールバックポインタ",
+      "トランザクション ID",
+      "上位を可変長",
+      "書くトランザクション ID"
+    ]
+  },
+  "011_storage/005_redo:layouts.insert-body": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "挿入の中身",
+      "挿入の中身の先頭",
+      "カーソルのレコードの位置",
+      "挿入する位置の直前のレコード",
+      "短い挿入の形でない",
+      "末尾の長さと印",
+      "可変長",
+      "2 × 末尾の長さ に、下の 3 つの欄を置くなら 1 を足した値",
+      "情報ビット",
+      "挿入したレコードの情報ビットと種類",
+      "印が 1 のとき",
+      "原点までの長さ",
+      "挿入したレコードの可変部分とレコードヘッダーの長さ",
+      "一致した長さ",
+      "カーソルのレコードと一致した先頭のバイト数",
+      "末尾",
+      "末尾の長さ",
+      "挿入したレコードの、一致した長さより後ろのバイト"
+    ]
+  },
+  "011_storage/005_redo:layouts.update-body": {
+    "module": "011_storage/005_redo",
+    "texts": [
+      "更新の中身",
+      "更新の中身の先頭",
+      "情報ビット",
+      "更新後のレコードの情報ビット",
+      "フィールドの数",
+      "可変長",
+      "続くフィールドの数",
+      "フィールドの番号",
+      "インデックスの中のフィールドの位置",
+      "フィールドごと",
+      "長さ",
+      "新しい値の長さ",
+      "値",
+      "新しい値"
+    ]
+  },
+  "011_storage/006_undo:elements.undo": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログと MVCC",
+      "行の変更前の版を undo ログに残し、ロールバックと Consistent Read で古い版を使う"
+    ]
+  },
+  "011_storage/006_undo:elements.undo.rollbackSegment": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ロールバックセグメント",
+      "undo テーブルスペースの中で undo ログを束ねる単位"
+    ]
+  },
+  "011_storage/006_undo:elements.undo.rollbackSegment.header": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ヘッダー",
+      "History List の base node",
+      "ページ数",
+      "undo スロットの配列"
+    ]
+  },
+  "011_storage/006_undo:elements.undo.rollbackSegment.slot": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo スロット",
+      "ロールバックセグメントの中で、1 つの undo ログの先頭ページを指す枠",
+      "undo スロットが指す undo ログの数"
+    ]
+  },
+  "011_storage/006_undo:elements.undo.log": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログ",
+      "1 つのトランザクションの変更前の値を並べたもの",
+      "挿入 undo ログ",
+      "挿入の取り消しを記録し、ロールバックでだけ使う",
+      "更新 undo ログ",
+      "更新と削除マークの取り消しを記録し、Consistent Read でも使う",
+      "状態",
+      "進行中",
+      "取っておく",
+      "解放する",
+      "パージを待つ",
+      "undo ログを持つトランザクションの数"
+    ]
+  },
+  "011_storage/006_undo:elements.undo.log.header": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログヘッダー",
+      "トランザクション ID",
+      "トランザクション番号",
+      "削除マークを含むかの印",
+      "History List の node"
+    ]
+  },
+  "011_storage/006_undo:elements.undo.log.page": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ページ",
+      "undo ログを置くページ",
+      "ログの種類",
+      "ページヘッダーに持つ",
+      "空きの位置"
+    ]
+  },
+  "011_storage/006_undo:elements.undo.log.record": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログレコード",
+      "行 1 つへの 1 つの変更の、変更前の値の記録",
+      "挿入",
+      "既存の行の更新",
+      "削除マークつきの行の更新",
+      "削除マーク",
+      "undo ログレコードが記録する行の数",
+      "undo ログレコードが記録する変更の数",
+      "種類の数",
+      "つ"
+    ]
+  },
+  "011_storage/006_undo:elements.undo.historyList": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "コミット済みでまだパージしていない更新 undo ログを、コミットの順につないだリスト"
+    ]
+  },
+  "011_storage/006_undo:elements.undo.readView": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "Consistent Read で見える変更の範囲を決める記録",
+      "見えない下限",
+      "作った時点で次に振るトランザクション ID",
+      "必ず見える上限",
+      "下の ID の一覧の最小値で、一覧が空なら、見えない下限と同じ値",
+      "作ったトランザクションの ID",
+      "作った時点で進行中だった読み書きトランザクションの ID の一覧",
+      "パージのためのトランザクション番号の下限",
+      "一覧が空"
+    ]
+  },
+  "011_storage/006_undo:elements.undo.purge": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "パージ",
+      "コーディネーターのスレッドとワーカーのスレッドで、古い版を消すバックグラウンド処理"
+    ]
+  },
+  "011_storage/006_undo:elements.undo.purge.coordinator": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "コーディネーターのスレッド",
+      "パージ用の Read View",
+      "最も古い Read View を写したもの",
+      "優先度付きの列",
+      "ロールバックセグメントをトランザクション番号の小さい順に取り出す"
+    ]
+  },
+  "011_storage/006_undo:elements.undo.purge.worker": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ワーカーのスレッド"
+    ]
+  },
+  "011_storage/006_undo:elements.btree": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "レコードを変え、トランザクション ID とロールバックポインタを書く"
+    ]
+  },
+  "011_storage/006_undo:elements.btreeRecord": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "B+Tree のレコード",
+      "ロールバックポインタで undo ログレコードを指す"
+    ]
+  },
+  "011_storage/006_undo:elements.transaction": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "トランザクション",
+      "トランザクションの開始と終わり。最初の Consistent Read で Read View を作る"
+    ]
+  },
+  "011_storage/006_undo:elements.redo": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "redo ログ",
+      "undo ログの変更の記録"
+    ]
+  },
+  "011_storage/006_undo:elements.tablespace": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "テーブルスペースとページ",
+      "undo ログのページの形式と割り当て"
+    ]
+  },
+  "011_storage/006_undo:elements.undoTablespace": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo テーブルスペース",
+      "ロールバックセグメントを持つ"
+    ]
+  },
+  "011_storage/006_undo:elements.lock": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ロック",
+      "行ロック"
+    ]
+  },
+  "011_storage/006_undo:relations.segment-slots": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "スロットを持つ",
+      "ページサイズの 1/16 (16 KB では 1024)"
+    ]
+  },
+  "011_storage/006_undo:relations.slot-log": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "先頭ページを指す"
+    ]
+  },
+  "011_storage/006_undo:relations.segment-logs": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログを束ねる"
+    ]
+  },
+  "011_storage/006_undo:relations.log-records": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "レコードを並べる"
+    ]
+  },
+  "011_storage/006_undo:relations.segment-history": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "base node を持つ"
+    ]
+  },
+  "011_storage/006_undo:relations.history-logs": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "更新 undo ログをつなぐ"
+    ]
+  },
+  "011_storage/006_undo:relations.purge-history": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "古い順に読む"
+    ]
+  },
+  "011_storage/006_undo:relations.purge-view": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "最も古いものを写す"
+    ]
+  },
+  "011_storage/006_undo:relations.coordinator-worker": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログレコードを配る"
+    ]
+  },
+  "011_storage/006_undo:relations.record-pointer": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ロールバックポインタで指す"
+    ]
+  },
+  "011_storage/006_undo:relations.transaction-view": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "最初の Consistent Read で作る"
+    ]
+  },
+  "011_storage/006_undo:relations.transaction-logs": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "挿入 undo ログと更新 undo ログを別々に持つ"
+    ]
+  },
+  "011_storage/006_undo:relations.tablespace-segments": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ロールバックセグメントを持つ",
+      "既定は上限と同じ 128"
+    ]
+  },
+  "011_storage/006_undo:relations.undo-tablespace": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログのページの形式と割り当て"
+    ]
+  },
+  "011_storage/006_undo:relations.log-redo": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ページの変更を記録する"
+    ]
+  },
+  "011_storage/006_undo:relations.log-mini-transaction": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "専用の mini-transaction で書き込む"
+    ]
+  },
+  "011_storage/006_undo:relations.btree-log": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "変更前の値を undo ログレコードとして書く"
+    ]
+  },
+  "011_storage/006_undo:relations.worker-btree-record": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "削除マークつきのレコードと、要らなくなったセカンダリインデックスのレコードを消す"
+    ]
+  },
+  "011_storage/006_undo:responsibilities.allocate": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログの割り当て",
+      "トランザクションの最初の書き込みで、undo ログを割り当てる",
+      "割り当てでは、トランザクションのロールバックセグメントから undo スロットを選ぶ"
+    ]
+  },
+  "011_storage/006_undo:responsibilities.write-record": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログレコードの書き込み",
+      "行を変える前に、変更前の値を undo ログレコードとして書く",
+      "undo ログレコードの位置を、ロールバックポインタとしてレコードに書く"
+    ]
+  },
+  "011_storage/006_undo:responsibilities.rollback": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ロールバック",
+      "undo ログレコードを新しい順に読み、行を変更前の値に戻す",
+      "トランザクション全体と、ステートメントの開始時点までの両方を戻す"
+    ]
+  },
+  "011_storage/006_undo:responsibilities.create-read-view": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "Read View の作成",
+      "Consistent Read のために Read View を作る"
+    ]
+  },
+  "011_storage/006_undo:responsibilities.visibility": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "可視性の判定と古い版の作成",
+      "レコードの版が Read View から見えるかを判定する",
+      "見えない",
+      "undo ログレコードから 1 つ前の版を作る"
+    ]
+  },
+  "011_storage/006_undo:responsibilities.history-list": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "History List の管理",
+      "コミットした更新 undo ログを History List に入れる"
+    ]
+  },
+  "011_storage/006_undo:responsibilities.purge": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "パージ",
+      "どの Read View からも見えなくなった古い版と削除マークつきのレコードを消し、undo ログを解放する"
+    ]
+  },
+  "011_storage/006_undo:responsibilities.truncate": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo テーブルスペースの切り捨て",
+      "上限を超えた undo テーブルスペースを初期の大きさに戻す"
+    ]
+  },
+  "011_storage/006_undo:responsibilities.no-temporary-undo": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "一時テーブルのための redo を書かない undo ログ",
+      "持たない",
+      "一時テーブルを持たない"
+    ]
+  },
+  "011_storage/006_undo:responsibilities.no-xa-gtid-fields": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "XA と GTID のための undo ログヘッダーの欄",
+      "持たない",
+      "XA とバイナリログを持たない"
+    ]
+  },
+  "011_storage/006_undo:responsibilities.no-encryption": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログの暗号化",
+      "持たない"
+    ]
+  },
+  "011_storage/006_undo:responsibilities.no-undo-tablespace-statements": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo テーブルスペースを作る・消す・指定して切り捨てるステートメント",
+      "持たない"
+    ]
+  },
+  "011_storage/006_undo:terms.rollback-pointer": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ロールバックポインタ",
+      "クラスタ化インデックスのレコードが持つ、最新の undo ログレコードの位置"
+    ]
+  },
+  "011_storage/006_undo:terms.transaction-number": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "トランザクション番号",
+      "トランザクション ID と同じカウンタからコミットの直前に取る値で、コミットの順を表す"
+    ]
+  },
+  "011_storage/006_undo:terms.no-read-view-sees": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "戻した版を見る Read View がない",
+      "戻した版のトランザクション ID が、パージ用の Read View から見える"
+    ]
+  },
+  "011_storage/006_undo:terms.purge-position": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "パージが処理を済ませた位置",
+      "トランザクション番号と undo ログレコードの番号の組"
+    ]
+  },
+  "011_storage/006_undo:rationales.separate-insert-update": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "挿入と更新で undo ログを分ける",
+      "挿入した行の古い版を見る Read View はないので、挿入 undo ログはコミットですぐ解放できる",
+      "パージが読むのは更新 undo ログだけになる"
+    ]
+  },
+  "011_storage/006_undo:rationales.keep-small-log": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "小さな undo ログは解放せずに取っておき、次のトランザクションが使う"
+    ]
+  },
+  "011_storage/006_undo:rationales.history-in-commit-order": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "History List をコミットの順に並べ、トランザクション番号で比べる",
+      "パージは History List の古い側から順に消せる"
+    ]
+  },
+  "011_storage/006_undo:rationales.secondary-without-pointer": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "セカンダリインデックスにロールバックポインタを持たせず、ページの最大のトランザクション ID で判定する",
+      "多くのレコードはクラスタ化インデックスを引き直さずに見えると決まる"
+    ]
+  },
+  "011_storage/006_undo:rationales.two-undo-tablespaces": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo テーブルスペースを 2 つ以上持ち、一方を切り捨てる間はもう一方を使う",
+      "undo テーブルスペースの数",
+      "つ",
+      "切り捨ての間も書き込みを止めない"
+    ]
+  },
+  "011_storage/006_undo:rationales.fixed-configuration": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログと MVCC の仕組みは、InnoDB 8.4 の既定の構成と同じにする",
+      "変えられるのは設定ファイルの値だけ",
+      "持たない部品 (一時テーブル、XA、バイナリログ、ページ外格納、暗号化) の分だけ、undo ログの欄と状態を減らす"
+    ]
+  },
+  "011_storage/006_undo:flows.consistent-read": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "クラスタ化インデックスのレコードを読む",
+      "トランザクション ID が Read View から見えるか",
+      "その版を返す",
+      "ロールバックポインタから undo ログレコードを読み、1 つ前の版を作る",
+      "1 つ前の版があるか",
+      "行はなかったものとして扱う"
+    ]
+  },
+  "011_storage/006_undo:flows.modify-row": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "行の変更",
+      "最初の書き込みか",
+      "undo ログを割り当てる",
+      "undo ログ",
+      "変更前の値を undo ログレコードとして書く (専用の mini-transaction)",
+      "undo ページの変更を記録し、mini-transaction をコミットする",
+      "redo ログ",
+      "ロールバックポインタを返す",
+      "レコードを変え、トランザクション ID とロールバックポインタを書く"
+    ]
+  },
+  "011_storage/006_undo:flows.create-log": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "新しい undo ログを作るときの手順",
+      "ロールバックセグメントの空きの undo スロットを選ぶ",
+      "新しい segment を作り、その最初のページを先頭ページにする",
+      "先頭ページの undo ページのヘッダーを初期化し、空きの位置を 86 にする",
+      "空きの位置",
+      "undo ログの segment のヘッダーを初期化し、ページのリストに先頭ページを入れる",
+      "undo スロットに先頭ページのページ番号を書く",
+      "86 バイト目に undo ログヘッダーを作る",
+      "undo ログヘッダーの位置",
+      "バイト目"
+    ]
+  },
+  "011_storage/006_undo:flows.purge-round": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "パージ",
+      "最も古い Read View を写し、パージ用の Read View を作る",
+      "History List の古い側から undo ログレコードを集める",
+      "集めた undo ログレコードをワーカーに配る",
+      "削除マークつきのレコードと、要らないセカンダリインデックスのレコードを消す",
+      "History List から外す回か",
+      "処理の済んだ undo ログを外して解放し、切り捨てる undo テーブルスペースを探す"
+    ]
+  },
+  "011_storage/006_undo:flows.purge-delete-mark": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "削除マークの undo ログレコードの処理",
+      "セカンダリインデックスごとに、undo ログレコードが残したキーのカラムの値からレコードを作り、消せるなら消す",
+      "クラスタ化インデックスのレコードを、消せるなら消す"
+    ]
+  },
+  "011_storage/006_undo:flows.rollback": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ロールバック",
+      "挿入 undo ログと更新 undo ログを 1 つの並びとみなす",
+      "ストレージエンジン",
+      "その並びから、新しい undo ログレコードから順に取り出す",
+      "取り出したレコードで、行を変更前の値に戻す"
+    ]
+  },
+  "011_storage/006_undo:flows.truncate": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo テーブルスペースの切り捨て",
+      "History List から外すとき",
+      "上限を超えた undo テーブルスペースを探す",
+      "ストレージエンジン",
+      "見つけた undo テーブルスペースに印を付け、新しいトランザクションに割り当てない",
+      "その undo テーブルスペースのロールバックセグメントを使うトランザクションがなくなり、中の undo ログがすべてパージされたら",
+      "切り捨ての開始を専用のファイルに記録する",
+      "古いファイルを消し、新しいテーブルスペース ID で初期の大きさ (16 MiB) のファイルを作り直す",
+      "初期の大きさ",
+      "印を外してから、切り捨ての終わりを記録する"
+    ]
+  },
+  "011_storage/006_undo:rules.history-list-form": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "History List は、ファイル上の双方向リスト",
+      "ロールバックセグメントのヘッダーの base node と、undo ログヘッダーの node をつなぐ"
+    ]
+  },
+  "011_storage/006_undo:rules.history-order": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "コミットの順に並び、パージは古い側から読む"
+    ]
+  },
+  "011_storage/006_undo:rules.history-durable": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "History List の変更は redo ログに記録される",
+      "クラッシュの後もそのまま残る"
+    ]
+  },
+  "011_storage/006_undo:rules.insert-has-no-previous": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "挿入の undo ログレコードに達したときは、1 つ前の版がない"
+    ]
+  },
+  "011_storage/006_undo:rules.log-by-operation": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "操作ごとの、undo ログレコードを書く undo ログ",
+      "操作",
+      "書く undo ログ",
+      "挿入",
+      "挿入 undo ログ",
+      "更新と削除マーク",
+      "更新 undo ログ"
+    ]
+  },
+  "011_storage/006_undo:rules.purge-limit": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "トランザクション番号がパージ用の Read View の下限以上の undo ログには進まない",
+      "進まない undo ログのトランザクション番号",
+      "パージ用の Read View の下限"
+    ]
+  },
+  "011_storage/006_undo:rules.purge-view": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "コーディネーターのスレッドは、最も古い Read View を写した、パージ用の Read View を作る",
+      "コーディネーターのスレッド"
+    ]
+  },
+  "011_storage/006_undo:rules.collect": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "コーディネーターは History List から undo ログレコードを集め、ワーカーのスレッドに配る",
+      "History List から undo ログレコードを集める",
+      "ワーカーのスレッドに配る",
+      "コーディネーター",
+      "ワーカーのスレッド"
+    ]
+  },
+  "011_storage/006_undo:rules.batch-size": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "1 回に集める量は undo ページ 300 枚 (既定)",
+      "1 回に集める量の既定",
+      "枚"
+    ]
+  },
+  "011_storage/006_undo:rules.collect-below-limit": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "集めるのは、トランザクション番号がパージ用の Read View の下限より小さい undo ログだけ",
+      "集める undo ログのトランザクション番号",
+      "パージ用の Read View の下限"
+    ]
+  },
+  "011_storage/006_undo:rules.secondary-first": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "1 件の undo ログレコードは、セカンダリインデックスを先に戻し、クラスタ化インデックスを後で戻す",
+      "セカンダリインデックスを戻す",
+      "クラスタ化インデックスを戻す"
+    ]
+  },
+  "011_storage/006_undo:rules.secondary-needed": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "セカンダリインデックスのレコードを消すかは、古い版がそのレコードを要るかを undo ログレコードの内容から判定する"
+    ]
+  },
+  "011_storage/006_undo:rules.purge-order": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "パージは、全ロールバックセグメントの undo ログを、トランザクション番号の小さい順に読む",
+      "パージ"
+    ]
+  },
+  "011_storage/006_undo:rules.enqueue-on-commit": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "コミット",
+      "パージがそのロールバックセグメントで読む undo ログを持っていない",
+      "更新 undo ログを入れたロールバックセグメントを列に入れる"
+    ]
+  },
+  "011_storage/006_undo:rules.read-oldest": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "コーディネーターは、列の先頭のロールバックセグメントの History List から最も古い undo ログを読む",
+      "コーディネーター"
+    ]
+  },
+  "011_storage/006_undo:rules.requeue": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "その undo ログを読み終えた",
+      "History List に次の undo ログがない",
+      "ロールバックセグメントを列に戻さない",
+      "ロールバックセグメントを列に戻す",
+      "戻すときの順位は、同じ History List で次に古い undo ログのトランザクション番号"
+    ]
+  },
+  "011_storage/006_undo:rules.secondary-no-transaction-id": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "セカンダリインデックスのレコードはトランザクション ID を 1 件ごとには持たない"
+    ]
+  },
+  "011_storage/006_undo:rules.secondary-no-undo-record": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "セカンダリインデックスは undo ログレコードを持たない"
+    ]
+  },
+  "011_storage/006_undo:rules.restore-value-source": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "戻す値は、クラスタ化インデックスの今の行と undo ログレコードから作る"
+    ]
+  },
+  "011_storage/006_undo:rules.rollback-actions": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログレコードの種類ごとの戻し方",
+      "undo ログレコードの種類",
+      "セカンダリインデックス",
+      "クラスタ化インデックス",
+      "挿入",
+      "今の行から作ったレコードを消す",
+      "レコードを消す",
+      "既存の行の更新",
+      "キーのフィールドが変わったインデックスで、今の行のレコードを消すか削除マークを付け、変える前の行のレコードの削除マークを外す",
+      "変える前の値に戻す",
+      "削除マーク",
+      "今の行から作ったレコードの削除マークを外す",
+      "削除マークを外した値に戻す",
+      "削除マークつきの行の更新",
+      "今の行から作ったレコードを消すか削除マークを付ける",
+      "削除マークの付いた変える前の値に戻す"
+    ]
+  },
+  "011_storage/006_undo:rules.insert-missing-old-secondary": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "変える前の行のレコードの削除マークを外す",
+      "変える前の行のレコードがない",
+      "挿入する"
+    ]
+  },
+  "011_storage/006_undo:rules.insert-missing-secondary": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "今の行から作ったレコードの削除マークを外す",
+      "今の行から作ったレコードがない",
+      "挿入する"
+    ]
+  },
+  "011_storage/006_undo:rules.remove-restored-delete-marked": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "削除マークの付いた変える前の値に戻した",
+      "戻した版を見る Read View がない",
+      "レコードを消す"
+    ]
+  },
+  "011_storage/006_undo:rules.no-secondary-rollback": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "更新の情報に 1 が立つ既存の行の更新",
+      "セカンダリインデックスを戻さない"
+    ]
+  },
+  "011_storage/006_undo:rules.secondary-mark-or-remove": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "セカンダリインデックスのレコードを消すか削除マークを付けるかを決める",
+      "古い版のどれかがそのレコードを要る",
+      "削除マークを付ける",
+      "消す"
+    ]
+  },
+  "011_storage/006_undo:rules.secondary-visibility": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ストレージエンジンは、ページが持つ最大のトランザクション ID を Read View に当てる",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/006_undo:rules.secondary-lookup-clustered": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ページが持つ最大のトランザクション ID を Read View に当てる",
+      "見えると決まらない",
+      "主キーでクラスタ化インデックスを引き直し、上の手順で版を選ぶ"
+    ]
+  },
+  "011_storage/006_undo:rules.previous-version-from-copy": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "1 つ前の版は、今の版の写しに undo ログレコードの値を当てて作る"
+    ]
+  },
+  "011_storage/006_undo:rules.previous-version": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログレコードの種類ごとの 1 つ前の版",
+      "undo ログレコードの種類",
+      "1 つ前の版",
+      "挿入",
+      "ない",
+      "行はなかったものとして扱う",
+      "既存の行の更新",
+      "更新したフィールドを変える前の値に戻した版",
+      "削除マークつきの行の更新",
+      "更新したフィールドを変える前の値に戻し、削除マークの付いた版",
+      "削除マーク",
+      "フィールドは変えず、削除マークを外した版"
+    ]
+  },
+  "011_storage/006_undo:rules.restore-system-columns": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "どの種類でも、トランザクション ID、ロールバックポインタ、情報ビットを undo ログレコードが持つ変える前の値に戻す"
+    ]
+  },
+  "011_storage/006_undo:rules.insert-pointer-ends": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "1 つ前の版を作る",
+      "ロールバックポインタが挿入 undo ログを指している",
+      "undo ログレコードを読まずに 1 つ前の版はないと決める"
+    ]
+  },
+  "011_storage/006_undo:rules.segments-per-tablespace": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo テーブルスペースごとに、ロールバックセグメントを持つ (既定は上限と同じ 128)",
+      "undo テーブルスペースごとのロールバックセグメントの数の既定"
+    ]
+  },
+  "011_storage/006_undo:rules.skip-log-without-delete-mark": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログを読む",
+      "削除マークを含むかの印が 0",
+      "undo ログレコードを読まずに次の undo ログへ進む",
+      "削除マークを含むかの印"
+    ]
+  },
+  "011_storage/006_undo:rules.records-to-purge": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "同じページの次の undo ログレコードへ進む",
+      "パージの処理が要らない undo ログレコードを飛ばす",
+      "コーディネーター",
+      "undo ログの最初の undo ログレコードと、次のページの最初の undo ログレコード",
+      "処理が要るかを確かめずに配る"
+    ]
+  },
+  "011_storage/006_undo:rules.needs-purge": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログレコードにパージの処理が要るかを決める",
+      "削除マーク",
+      "更新の情報に 1 が立たない既存の行の更新",
+      "ページ外のカラムを変えた更新",
+      "処理が要る"
+    ]
+  },
+  "011_storage/006_undo:rules.slots-per-segment": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "1 つのロールバックセグメントが持つ undo スロットの数",
+      "ページサイズの 1/16",
+      "16 KB のページ"
+    ]
+  },
+  "011_storage/006_undo:rules.slots-per-transaction": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "1 つのトランザクションは挿入用と更新用でスロットを 2 つまで使う",
+      "つ"
+    ]
+  },
+  "011_storage/006_undo:rules.no-free-slot": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "選んだロールバックセグメントに空きのスロットがない",
+      "エラーを返す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/006_undo:rules.assign-segment": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "トランザクションを読み書きに切り替える",
+      "ロールバックセグメントを順番に選んで割り当てる",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/006_undo:rules.commit-page-count": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "コミット",
+      "History List に入れた更新 undo ログのページ数を、ヘッダーのページ数の欄に足す",
+      "undo スロットを空きに戻す"
+    ]
+  },
+  "011_storage/006_undo:rules.commit-kept-log": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "コミット",
+      "取っておく更新 undo ログ",
+      "ページ数を足さない",
+      "undo スロットも空きに戻さない"
+    ]
+  },
+  "011_storage/006_undo:rules.statement-rollback": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ステートメントだけを戻す",
+      "ステートメントの開始時点の位置までで止める"
+    ]
+  },
+  "011_storage/006_undo:rules.rollback-cleanup": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "トランザクション全体を戻した",
+      "undo ログをトランザクションの終わりの規則で後始末する"
+    ]
+  },
+  "011_storage/006_undo:rules.table-id-mismatch": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "1 つ前の版を作る",
+      "undo ログレコードのテーブル ID がテーブルの ID と違う (テーブルを作り直した後)",
+      "1 つ前の版はないとする"
+    ]
+  },
+  "011_storage/006_undo:rules.skip-delete-marked": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "版を選んだ",
+      "選んだ版に削除マークが付いている",
+      "その行を返さない",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/006_undo:rules.compare-with-secondary": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "セカンダリインデックスから引き直したとき",
+      "1 つ前の版まで戻った",
+      "セカンダリインデックスのレコードに削除マークが付いている",
+      "選んだ版をセカンダリインデックスのレコードと比べる"
+    ]
+  },
+  "011_storage/006_undo:rules.compare-fields": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "比べるのは、セカンダリインデックスのフィールドごとの値で、照合順序に従って比べる"
+    ]
+  },
+  "011_storage/006_undo:rules.secondary-mismatch": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "選んだ版をセカンダリインデックスのレコードと比べる",
+      "違っている",
+      "そのセカンダリインデックスのレコードからは行を返さない"
+    ]
+  },
+  "011_storage/006_undo:rules.truncate-at-position": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "History List から外す処理は、パージが処理を済ませた位置で切る"
+    ]
+  },
+  "011_storage/006_undo:rules.position-limit": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "位置のトランザクション番号は、パージ用の Read View のトランザクション番号の下限を超えない",
+      "位置のトランザクション番号",
+      "パージ用の Read View のトランザクション番号の下限"
+    ]
+  },
+  "011_storage/006_undo:rules.truncate-default": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "切り捨ては既定で有効で、大きさの上限は 1 GiB",
+      "undo テーブルスペースの大きさの上限"
+    ]
+  },
+  "011_storage/006_undo:rules.others-during-truncate": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "印を付けている間",
+      "その間、新しいトランザクションはほかの undo テーブルスペースを使う"
+    ]
+  },
+  "011_storage/006_undo:rules.new-tablespace-id": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "新しいテーブルスペース ID は、同じ番号の次の ID にする",
+      "ID と番号の式は テーブルスペースとページ に書く"
+    ]
+  },
+  "011_storage/006_undo:rules.recreate-size": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ファイルを作り直す",
+      "ファイルを 1 回に伸ばす量が初期の大きさを超えていて、最後に伸ばしてから 1 秒たっていない",
+      "今の大きさの 1/4 で作り直す",
+      "ファイルを 1 回に伸ばす量",
+      "初期の大きさ",
+      "最後に伸ばしてからの時間",
+      "秒",
+      "作り直すファイルの大きさ",
+      "今の大きさの 1/4"
+    ]
+  },
+  "011_storage/006_undo:rules.redo-truncate": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "起動時",
+      "開始の記録だけが残っている",
+      "切り捨てをやり直す"
+    ]
+  },
+  "011_storage/006_undo:rules.truncate-config": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "上限と、切り捨てを有効にするかは、サーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/006_undo:rules.no-explicit-truncate": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "指定して切り捨てるステートメントは持たない"
+    ]
+  },
+  "011_storage/006_undo:rules.truncate-history": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ストレージエンジンは、ロールバックセグメントごとに History List の古い側から undo ログを見る",
+      "History List から外す処理",
+      "undo ログのトランザクション番号",
+      "処理",
+      "位置より小さい",
+      "History List から外す",
+      "位置と等しい",
+      "ページを先頭から空ける",
+      "位置より大きい",
+      "止める",
+      "ストレージエンジン",
+      "位置"
+    ]
+  },
+  "011_storage/006_undo:rules.free-segment": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "History List から外す undo ログを、segment ごと解放するかを決める",
+      "その segment の状態が「パージを待つ」",
+      "そのヘッダーが、ページの最後の undo ログヘッダー",
+      "segment ごと解放する",
+      "History List から外すだけにする"
+    ]
+  },
+  "011_storage/006_undo:rules.pages-to-free": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "空けるのは、位置の番号より小さい undo ログレコードだけを持つページ",
+      "ページが持つ undo ログレコードの番号",
+      "位置の番号"
+    ]
+  },
+  "011_storage/006_undo:rules.free-page": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ページの空け方",
+      "ページ",
+      "空け方",
+      "先頭ページ",
+      "最初のレコードの位置をログの末尾まで進めて空ける",
+      "ほかのページ",
+      "解放する"
+    ]
+  },
+  "011_storage/006_undo:rules.log-end": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ログの末尾を決める",
+      "同じページに次の undo ログヘッダーがある",
+      "その位置",
+      "空きの位置"
+    ]
+  },
+  "011_storage/006_undo:rules.two-logs": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "1 つのトランザクションは、挿入 undo ログと更新 undo ログを別々に持つ"
+    ]
+  },
+  "011_storage/006_undo:rules.log-state-at-end": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "トランザクションの終わりに、undo ログの状態を決める",
+      "1 ページに収まる",
+      "使用量がページの 3/4 未満",
+      "挿入 undo ログ",
+      "次のトランザクションのために取っておく",
+      "解放する",
+      "パージを待つ",
+      "ストレージエンジン",
+      "undo ログが使うページの数",
+      "ページ",
+      "使用量",
+      "ページの 3/4"
+    ]
+  },
+  "011_storage/006_undo:rules.to-history-on-commit": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "コミット",
+      "更新 undo ログを History List の先頭に入れる"
+    ]
+  },
+  "011_storage/006_undo:rules.own-mini-transaction": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログへの書き込みは専用の mini-transaction で行い、データのページを変える前にコミットする",
+      "undo ログへの書き込みの mini-transaction をコミットする",
+      "データのページを変える"
+    ]
+  },
+  "011_storage/006_undo:rules.delete-mark-flag-init": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログヘッダーを作る",
+      "削除マークを含むかの印に 1 を書く",
+      "削除マークを含むかの印"
+    ]
+  },
+  "011_storage/006_undo:rules.delete-mark-flag-clear": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "コミット",
+      "削除マークも、キーを変える更新も、ページ外のカラムを変える更新もしていない",
+      "0 に直す",
+      "削除マークを含むかの印"
+    ]
+  },
+  "011_storage/006_undo:rules.first-record-advance": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "パージがログの先頭のページを空ける",
+      "最初のレコードの位置が進む",
+      "パージ"
+    ]
+  },
+  "011_storage/006_undo:rules.first-header-position": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "最初の undo ログヘッダーは、先頭ページの 86 バイト目に置く",
+      "最初の undo ログヘッダーの位置",
+      "バイト目"
+    ]
+  },
+  "011_storage/006_undo:rules.no-xa": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログの状態に XA の準備済みを持たず、ヘッダーに XA と GTID の欄を持たない"
+    ]
+  },
+  "011_storage/006_undo:rules.first-record-position": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "先頭ページの最初の undo ログレコードは 132 (= 86 + 46) バイト目から置く",
+      "先頭ページの最初の undo ログレコードの位置",
+      "バイト目"
+    ]
+  },
+  "011_storage/006_undo:rules.undo-redo-before-data": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログの redo ログレコードは、データのページの redo ログレコードより前の LSN に並ぶ",
+      "undo ログの redo ログレコード",
+      "データのページの redo ログレコード"
+    ]
+  },
+  "011_storage/006_undo:rules.allocate-log": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログを割り当てる",
+      "取っておいた同じ種類の undo ログがある",
+      "それを使う",
+      "新しい undo ログを作る",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/006_undo:rules.reuse-insert-log": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "取っておいた挿入 undo ログを使う",
+      "86 バイト目の undo ログヘッダーを上書きする",
+      "ページにあったレコードは捨てる",
+      "undo ログヘッダーの位置",
+      "バイト目"
+    ]
+  },
+  "011_storage/006_undo:rules.reuse-update-log": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "取っておいた更新 undo ログを使う",
+      "先頭ページの空きの位置に新しい undo ログヘッダーを足す",
+      "前のヘッダーの「次の undo ログヘッダー」を、新しいヘッダーに向ける",
+      "segment のヘッダーの「最後の undo ログヘッダー」も、新しいヘッダーに向ける",
+      "前の undo ログは、History List につながったまま同じページに残る"
+    ]
+  },
+  "011_storage/006_undo:rules.header-created": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログヘッダーを作った",
+      "最新のログの開始位置と空きの位置を、ヘッダーの直後に進める",
+      "segment のヘッダーの状態は進行中にする"
+    ]
+  },
+  "011_storage/006_undo:rules.add-page": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログレコードが今のページに入らない",
+      "ページを 1 枚足して書き直す",
+      "ストレージエンジン",
+      "足すページの数",
+      "枚"
+    ]
+  },
+  "011_storage/006_undo:rules.fill-before-add": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ページを足す前",
+      "入らなかったページの空きの位置から末尾の 8 バイトの手前までを 0xFF で埋める",
+      "埋めずに残す末尾のバイト数",
+      "バイト"
+    ]
+  },
+  "011_storage/006_undo:rules.added-page": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "足すページは同じ segment から取り、undo ページのヘッダーを初期化してページのリストの末尾に入れる"
+    ]
+  },
+  "011_storage/006_undo:rules.add-page-limit": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ページを足す",
+      "ロールバックセグメントの使うページ数が大きさの上限に達している",
+      "ページを足せずにエラーになる"
+    ]
+  },
+  "011_storage/006_undo:rules.record-too-large": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "空のページにも入らない undo ログレコード",
+      "足したページを解放してエラーになる"
+    ]
+  },
+  "011_storage/006_undo:rules.undo-tablespace-count": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo テーブルスペースは 2 つで固定",
+      "undo テーブルスペースの数",
+      "つ"
+    ]
+  },
+  "011_storage/006_undo:rules.segments-only-in-undo-tablespace": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ロールバックセグメントは undo テーブルスペースにだけ置く"
+    ]
+  },
+  "011_storage/006_undo:rules.segment-config": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "サーバーの設定ファイルの値で持つロールバックセグメントの値",
+      "値",
+      "既定",
+      "ロールバックセグメントの数",
+      "ロールバックセグメントの数の既定"
+    ]
+  },
+  "011_storage/006_undo:rules.update-holds-old-values": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "更新の undo ログレコードは、変えたカラムの変更前の値を持つ"
+    ]
+  },
+  "011_storage/006_undo:rules.record-system-columns": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "クラスタ化インデックスのレコードは、トランザクション ID (6 バイト) とロールバックポインタ (7 バイト) を持つ",
+      "トランザクション ID の大きさ",
+      "バイト",
+      "ロールバックポインタの大きさ"
+    ]
+  },
+  "011_storage/006_undo:rules.off-page-flag": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログレコードは、ページ外のカラムを変えたかの印も持つ"
+    ]
+  },
+  "011_storage/006_undo:rules.record-number": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログレコードの番号は、トランザクションごとに 0 から振る",
+      "最初の undo ログレコードの番号"
+    ]
+  },
+  "011_storage/006_undo:rules.record-number-increment": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログレコードを 1 件書く",
+      "番号に 1 を足す",
+      "undo ログレコードの番号"
+    ]
+  },
+  "011_storage/006_undo:rules.number-packing": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "数値の詰め方 (可変長、上位を可変長、0xFF で区切る) は redo ログと同じ"
+    ]
+  },
+  "011_storage/006_undo:rules.update-info": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "更新の情報",
+      "ビット",
+      "意味",
+      "どのインデックスのキーのカラムも変えない",
+      "どのカラムの長さも変えない",
+      "更新の情報は 2 つのビットの和",
+      "更新の情報のビットの数",
+      "つ"
+    ]
+  },
+  "011_storage/006_undo:rules.field-position": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "フィールドとカラムの位置は、クラスタ化インデックスの中のフィールドの位置にする",
+      "行バージョンのあるテーブル",
+      "物理的な位置にする"
+    ]
+  },
+  "011_storage/006_undo:rules.keep-key-columns": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "キーのカラムを残すかを決める",
+      "削除マーク",
+      "更新の情報に 1 が立たない更新",
+      "キーのカラムを残す"
+    ]
+  },
+  "011_storage/006_undo:rules.no-off-page-flag": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ページ外のカラムを変えたかの印は常に立てない"
+    ]
+  },
+  "011_storage/006_undo:rules.visibility": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "可視性の判定は、レコードのトランザクション ID に次の順で当てる",
+      "必ず見える上限より小さいか、自分の ID",
+      "見えない下限以上",
+      "一覧が空",
+      "一覧を二分探索し、含まれていない",
+      "見える",
+      "見えない",
+      "レコードのトランザクション ID",
+      "必ず見える上限",
+      "作ったトランザクションの ID",
+      "見えない下限",
+      "見えない下限 105、必ず見える上限 100、一覧 [100, 103] の Read View",
+      "99 は見える",
+      "100 は見えない",
+      "101 は見える",
+      "103 は見えない",
+      "105 は見えない",
+      "上限より小さい",
+      "一覧にある",
+      "下限より小さく、一覧にない",
+      "下限以上"
+    ]
+  },
+  "011_storage/006_undo:rules.creator-not-in-list": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "作ったトランザクションの ID は、一覧に入れない"
+    ]
+  },
+  "011_storage/006_undo:rules.view-creation": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "Read View を作る時点",
+      "分離レベル",
+      "作る時点",
+      "最初の Consistent Read で Read View を作る",
+      "以後の Consistent Read も、同じ Read View を使う",
+      "ステートメントの最初の Consistent Read で Read View を作る"
+    ]
+  },
+  "011_storage/006_undo:rules.close-view-at-statement-end": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ステートメントの終わり",
+      "`BEGIN` の中",
+      "Read View を閉じる"
+    ]
+  },
+  "011_storage/006_undo:rules.consistent-snapshot": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "開始と同時に Read View を作る",
+      "作らない"
+    ]
+  },
+  "011_storage/006_undo:rules.worker-does-nothing": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "配られた undo ログレコードにパージの処理が要らない",
+      "何もしない",
+      "ワーカー"
+    ]
+  },
+  "011_storage/006_undo:rules.purge-update": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "既存の行の更新の undo ログレコードの処理",
+      "キーのフィールドが変わったセカンダリインデックスごとに、変える前の値からレコードを作り、消せるなら消す",
+      "クラスタ化インデックスのレコードは消さない"
+    ]
+  },
+  "011_storage/006_undo:rules.clustered-removable": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "クラスタ化インデックスのレコードを消せるかを決める",
+      "そのロールバックポインタがこの undo ログレコードを指している",
+      "消せる",
+      "消さない",
+      "後で別のトランザクションがレコードを変えた"
+    ]
+  },
+  "011_storage/006_undo:rules.secondary-removable": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "セカンダリインデックスのレコードを消せるかを決める",
+      "クラスタ化インデックスの今の版 (削除マークがないとき) が、そのレコードと照合順序で等しい",
+      "undo ログから作れる古い版のうち削除マークのないもの (トランザクション ID がパージ用の Read View から見える版に達するまで) のどれかが、そのレコードと照合順序で等しい",
+      "消せる",
+      "比べるのは、その版の値から作ったセカンダリインデックスのレコード",
+      "消すセカンダリインデックスのレコードには、削除マークが付いている"
+    ]
+  },
+  "011_storage/006_undo:rules.worker-removes": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ワーカーは、削除マークつきのレコードと、要らなくなったセカンダリインデックスのレコードを消す",
+      "ワーカー"
+    ]
+  },
+  "011_storage/006_undo:rules.truncate-interval": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "パージの 128 回 (既定) ごとに、ストレージエンジンは undo ログを History List から外す",
+      "ストレージエンジン",
+      "外すのは処理の済んだ undo ログで、外したものは解放する",
+      "History List から外す間隔の既定",
+      "回"
+    ]
+  },
+  "011_storage/006_undo:rules.purge-threads": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "スレッドの数は、コーディネーターを含めて 1〜32"
+    ]
+  },
+  "011_storage/006_undo:rules.purge-threads-default": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "スレッドの数の既定",
+      "既定",
+      "16 以下",
+      "それより多い",
+      "CPU の数"
+    ]
+  },
+  "011_storage/006_undo:rules.single-thread": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "スレッドが 1 本のとき",
+      "コーディネーターが自分でレコードを消す",
+      "コーディネーター",
+      "スレッドの数",
+      "本"
+    ]
+  },
+  "011_storage/006_undo:rules.adjust-threads": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "コーディネーターは、1 回ごとに使うスレッドの数を History List の長さで増減する",
+      "History List が前の回より長くなっている",
+      "前の回からサーバーに処理がある",
+      "設定の数を上限に 1 本増やす",
+      "1 本を下限に 1 本減らす",
+      "コーディネーター",
+      "使うスレッドの数",
+      "本",
+      "設定の数"
+    ]
+  },
+  "011_storage/006_undo:rules.purge-config": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "スレッドの数、1 回に集める量、History List から外す間隔は、サーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/006_undo:layouts.insert-record": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "挿入の undo ログレコードの欄",
+      "undo ログレコードの先頭",
+      "次のレコードの位置",
+      "同じページの次の undo ログレコードの先頭の位置",
+      "型",
+      "挿入",
+      "undo ログレコードの番号",
+      "0xFF で区切る",
+      "テーブル ID",
+      "行を挿入したテーブル",
+      "主キーのカラムの長さ",
+      "可変長",
+      "主キーのカラムごとに置く",
+      "主キーのカラムの値",
+      "長さ",
+      "このレコードの先頭の位置",
+      "このレコードの「次のレコードの位置」の欄の位置"
+    ]
+  },
+  "011_storage/006_undo:layouts.rollback-segment-header": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ロールバックセグメントのヘッダーの欄",
+      "ヘッダーのページの先頭",
+      "16 KB のページ",
+      "大きさの上限",
+      "ロールバックセグメントが使えるページ数の上限",
+      "書く値",
+      "History List のページ数",
+      "History List につないだ undo ログが使うページの数",
+      "base node (長さの欄は History List の undo ログの数)",
+      "ヘッダーのページを持つ segment",
+      "undo スロット",
+      "各 undo ログの先頭ページのページ番号",
+      "空き",
+      "最大のトランザクション番号",
+      "History List に入れた最大のトランザクション番号",
+      "作ったとき"
+    ]
+  },
+  "011_storage/006_undo:layouts.undo-page-header": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "どの undo ページでも",
+      "undo ページのヘッダーの欄",
+      "ページの先頭",
+      "種類",
+      "undo ログの種類",
+      "挿入",
+      "更新",
+      "最新のログの開始位置",
+      "このページで最新の undo ログのレコードが始まる位置",
+      "空きの位置",
+      "このページの最初の空きのバイトの位置",
+      "ページのリストの node",
+      "undo ログのページをつなぐリストの node"
+    ]
+  },
+  "011_storage/006_undo:layouts.segment-header": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログの先頭ページ",
+      "undo ログの segment のヘッダーの欄",
+      "ページの先頭",
+      "状態",
+      "進行中",
+      "取っておく",
+      "解放する",
+      "パージを待つ",
+      "最後の undo ログヘッダー",
+      "このページの最後の undo ログヘッダーの位置",
+      "なし",
+      "undo ログが使う segment",
+      "ページのリスト",
+      "base node (undo ログのページのリスト)"
+    ]
+  },
+  "011_storage/006_undo:layouts.log-header": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログヘッダーの欄",
+      "ヘッダーの先頭",
+      "トランザクション ID",
+      "undo ログを持つトランザクションの ID",
+      "トランザクション番号",
+      "History List に入れるときに書く",
+      "削除マークを含むかの印",
+      "パージで処理する undo ログレコードを含みうる",
+      "最初のレコードの位置",
+      "このログの最初の undo ログレコードの位置",
+      "フラグ",
+      "XA と GTID の欄があるかの印",
+      "DDL の印",
+      "DDL のトランザクション",
+      "テーブル ID",
+      "古い形式の欄 (使わない)",
+      "次の undo ログヘッダー",
+      "同じページの次のヘッダーの位置",
+      "なし",
+      "前の undo ログヘッダー",
+      "同じページの前のヘッダーの位置",
+      "History List の node",
+      "History List につなぐ node",
+      "undo ログヘッダーの大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/006_undo:layouts.update-record": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "更新と削除マークの undo ログレコードの欄",
+      "undo ログレコードの先頭",
+      "次のレコードの位置",
+      "同じページの次の undo ログレコードの先頭の位置",
+      "型",
+      "種類 (12〜14) に、更新の情報 × 16 と 0x40 を OR した値",
+      "種類",
+      "下位 4",
+      "挿入",
+      "既存の行の更新",
+      "削除マークつきの行の更新",
+      "削除マーク",
+      "付加の印を置く",
+      "ページ外のカラムを変えたかの印",
+      "付加の印",
+      "型に 0x40 が立つとき",
+      "値",
+      "undo ログレコードの番号",
+      "0xFF で区切る",
+      "テーブル ID",
+      "行を変えたテーブル",
+      "情報ビット",
+      "変える前のレコードの情報ビット",
+      "トランザクション ID",
+      "上位を可変長",
+      "変える前のレコードのトランザクション ID",
+      "ロールバックポインタ",
+      "変える前のレコードのロールバックポインタ",
+      "主キーのカラムの長さと値",
+      "可変",
+      "挿入の undo ログレコードと同じ並び",
+      "更新したフィールドの数",
+      "可変長",
+      "削除マークでないとき",
+      "フィールドの位置、長さ、変える前の値",
+      "更新したフィールドごとに置く",
+      "キーのカラムの部分の長さ",
+      "下の部分のバイト数 (この 2 バイトを含む)",
+      "キーのカラムを残すとき",
+      "カラムの位置、長さ、変える前の値",
+      "どれかのインデックスのキーに含まれるカラムごとに置く",
+      "このレコードの先頭の位置",
+      "このレコードの「次のレコードの位置」の欄の位置"
+    ]
+  },
+  "011_storage/006_undo:layouts.rollback-pointer": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "ロールバックポインタの 56 ビット",
+      "挿入 undo ログかの印",
+      "挿入 undo ログ",
+      "undo テーブルスペースの番号",
+      "ページ番号",
+      "undo ログレコードのページ番号",
+      "ページ内の位置",
+      "undo ログレコードのページ内の位置 (「次のレコードの位置」の欄の位置)",
+      "ロールバックポインタの大きさ",
+      "バイト",
+      "番号 1 の undo テーブルスペースの、ページ 5、位置 132 の更新 undo ログレコード",
+      "値",
+      "7 バイトは 01 00 00 00 05 00 84 の順"
+    ]
+  },
+  "011_storage/010_recovery:elements.recovery": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "クラッシュリカバリ",
+      "ストレージエンジンの起動、クラッシュリカバリ、正常終了"
+    ]
+  },
+  "011_storage/010_recovery:elements.recovery.redoHash": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "redo ログレコードのハッシュ",
+      "読んだ redo ログレコードを、ページごとに集めたもの",
+      "クラッシュリカバリの間だけある",
+      "上限の大きさ"
+    ]
+  },
+  "011_storage/010_recovery:elements.recovery.restoredTransaction": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "復元したトランザクション",
+      "undo ログから作り直したトランザクション",
+      "進行中かコミット済みか",
+      "進行中",
+      "コミット済み",
+      "ディクショナリを変更していたかの印"
+    ]
+  },
+  "011_storage/010_recovery:elements.recovery.rollbackThread": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "バックグラウンドでのロールバックのスレッド",
+      "復元した進行中のトランザクションを戻すスレッド"
+    ]
+  },
+  "011_storage/010_recovery:elements.recovery.metadata": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "動的メタデータの控え",
+      "minesql スキーマの隠しテーブル",
+      "インデックスの破損の印",
+      "AUTO_INCREMENT のカウンタ"
+    ]
+  },
+  "011_storage/010_recovery:elements.recovery.forceLevel": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "リカバリを強制する段階",
+      "起動時に、クラッシュリカバリの処理のどこまでを省くかを表す値 (0〜6)"
+    ]
+  },
+  "011_storage/010_recovery:elements.redo": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "redo ログ",
+      "redo ログレコードの形式とチェックポイント"
+    ]
+  },
+  "011_storage/010_recovery:elements.page": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ページ",
+      "テーブルスペースのファイルの発見と、ページ"
+    ]
+  },
+  "011_storage/010_recovery:elements.undo": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "undo ログ",
+      "undo ログの状態"
+    ]
+  },
+  "011_storage/010_recovery:elements.buffer": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "バッファプール",
+      "ダブルライトファイルへの書き込み"
+    ]
+  },
+  "011_storage/010_recovery:elements.transaction": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "トランザクション",
+      "起動時のトランザクション ID のカウンタ"
+    ]
+  },
+  "011_storage/010_recovery:elements.ddl": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "DDL ログの中身"
+    ]
+  },
+  "011_storage/010_recovery:elements.purge": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "パージ"
+    ]
+  },
+  "011_storage/010_recovery:elements.server": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "サーバー",
+      "サーバーとの起動の順序"
+    ]
+  },
+  "011_storage/010_recovery:relations.redo-hash": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "チェックポイントから読んで集める"
+    ]
+  },
+  "011_storage/010_recovery:relations.hash-page": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ページに適用する"
+    ]
+  },
+  "011_storage/010_recovery:relations.hash-metadata": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "動的メタデータを書く"
+    ]
+  },
+  "011_storage/010_recovery:relations.undo-transaction": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "状態から作り直す"
+    ]
+  },
+  "011_storage/010_recovery:relations.rollback-transaction": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "進行中のものを戻す"
+    ]
+  },
+  "011_storage/010_recovery:relations.force-hash": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "省く処理を決める"
+    ]
+  },
+  "011_storage/010_recovery:relations.force-rollback": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "省く処理を決める"
+    ]
+  },
+  "011_storage/010_recovery:relations.recovery-doublewrite": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "破損したページをダブルライトファイルのコピーで直す"
+    ]
+  },
+  "011_storage/010_recovery:relations.hash-flush-list": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "適用したページが、ダーティーページとしてフラッシュリストに入る"
+    ]
+  },
+  "011_storage/010_recovery:relations.recovery-page-cleaner": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ページクリーナーが、ダーティーページをすべて書き出して止まる"
+    ]
+  },
+  "011_storage/010_recovery:relations.transaction-table": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ID から引く表に入れる"
+    ]
+  },
+  "011_storage/010_recovery:relations.recovery-ddl": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "DDL ログを再生する"
+    ]
+  },
+  "011_storage/010_recovery:relations.recovery-purge": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "DDL ログの再生とバックグラウンドでのロールバックの開始の後に始める"
+    ]
+  },
+  "011_storage/010_recovery:relations.server-start": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "起動する"
+    ]
+  },
+  "011_storage/010_recovery:relations.server-dictionary-recovery": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ディクショナリのリカバリを指示する"
+    ]
+  },
+  "011_storage/010_recovery:relations.server-post-recovery": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "リカバリ後の処理を指示する"
+    ]
+  },
+  "011_storage/010_recovery:responsibilities.judge": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "判定",
+      "起動のたびに redo ログを読み、クラッシュリカバリが要るかを判定する"
+    ]
+  },
+  "011_storage/010_recovery:responsibilities.repair": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ページの修復",
+      "クラッシュリカバリが要るとき",
+      "破損したページをダブルライトファイルのコピーで直す"
+    ]
+  },
+  "011_storage/010_recovery:responsibilities.apply-redo": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "redo ログの適用",
+      "チェックポイントより後の redo ログレコードをページに適用する"
+    ]
+  },
+  "011_storage/010_recovery:responsibilities.write-back-metadata": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "動的メタデータの書き戻し",
+      "redo ログから集めた動的メタデータを、ディクショナリの控えに書く"
+    ]
+  },
+  "011_storage/010_recovery:responsibilities.restore-transactions": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "トランザクションの復元",
+      "undo ログから、未完了のトランザクションとコミット済みのトランザクションを作り直す"
+    ]
+  },
+  "011_storage/010_recovery:responsibilities.rollback-order": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "戻す順序",
+      "ディクショナリを変更していたトランザクションを先に戻し、残りをバックグラウンドスレッドで戻す"
+    ]
+  },
+  "011_storage/010_recovery:responsibilities.resume-order": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "再開の順序",
+      "DDL ログを再生してから、バックグラウンドでのロールバックとパージを始める"
+    ]
+  },
+  "011_storage/010_recovery:responsibilities.shutdown": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "正常終了",
+      "バックグラウンドでのロールバックとパージを止め、ページを書き出す",
+      "終わりに、チェックポイントとフラッシュ LSN を書く"
+    ]
+  },
+  "011_storage/010_recovery:responsibilities.no-xa-restore": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "XA の準備済みのトランザクションの復元",
+      "持たない",
+      "XA とバイナリログを持たない"
+    ]
+  },
+  "011_storage/010_recovery:responsibilities.no-change-buffer-merge": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "変更バッファのマージ",
+      "持たない",
+      "変更バッファを持たない"
+    ]
+  },
+  "011_storage/010_recovery:responsibilities.no-temporary-tablespace": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "一時テーブルスペースの作り直し",
+      "持たない",
+      "一時テーブルスペースを持たない"
+    ]
+  },
+  "011_storage/010_recovery:responsibilities.no-encryption-clone-upgrade": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "暗号化の再開、clone、アップグレード",
+      "持たない"
+    ]
+  },
+  "011_storage/010_recovery:responsibilities.no-debug-crash-point": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "デバッグ用の、起動の途中でサーバーを止める設定",
+      "持たない"
+    ]
+  },
+  "011_storage/010_recovery:terms.dynamic-metadata": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "動的メタデータ",
+      "redo ログに記録した、インデックスの破損の印と AUTO_INCREMENT のカウンタ"
+    ]
+  },
+  "011_storage/010_recovery:rationales.always-read-redo": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "正常終了の後も起動のたびに redo ログを読み、フラッシュ LSN との比較でクラッシュリカバリの要否を決める"
+    ]
+  },
+  "011_storage/010_recovery:rationales.repair-before-redo": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "書き込みが途中で止まったページをダブルライトファイルのコピーで直してから、redo ログを適用する",
+      "書き込みが途中で止まったページをダブルライトファイルのコピーで直す",
+      "redo ログを適用する"
+    ]
+  },
+  "011_storage/010_recovery:rationales.collect-then-apply": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "redo ログレコードをページごとに集めてから適用し、同じページを何度も読まない",
+      "redo ログレコードをページごとに集める",
+      "適用する"
+    ]
+  },
+  "011_storage/010_recovery:rationales.implicit-lock-only": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "未完了のトランザクションの行ロックを作り直さず、トランザクション ID による暗黙のロックで守る"
+    ]
+  },
+  "011_storage/010_recovery:rationales.dictionary-first": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ディクショナリを変更していたトランザクションだけを先に戻し、残りはバックグラウンドで戻す",
+      "起動の手順は、バックグラウンドでのロールバックの終わりを待たずに進む"
+    ]
+  },
+  "011_storage/010_recovery:rationales.staged-skip": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "クラッシュリカバリの処理を段階的に省く設定を持つ",
+      "データファイルが破損したときにデータを読み出せるよう"
+    ]
+  },
+  "011_storage/010_recovery:rationales.same-as-innodb": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "起動とクラッシュリカバリの仕組みは InnoDB 8.4 と同じにする",
+      "MySQL がシステム変数で変えられる値は、サーバーの設定ファイルの値で持つ",
+      "持たない部品 (XA、変更バッファ、一時テーブルスペース、テーブルロック、暗号化) の分だけ、処理を減らす"
+    ]
+  },
+  "011_storage/010_recovery:flows.open-table-counter": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "テーブルを開くときのカウンタの次の値",
+      "テーブルを開く",
+      "カウンタの次の値",
+      "テーブルの定義のエンジン固有の情報の値を、保った最大値とする",
+      "控えの行のバージョンがテーブルのバージョンと同じで、値が保った最大値より大きいか",
+      "控えの行のバージョン",
+      "テーブルのバージョン",
+      "控えの行の値",
+      "保った最大値",
+      "その値を保った最大値とする",
+      "次に振る値を、保った最大値 + 1 とする",
+      "次に振る値",
+      "保った最大値 + 1",
+      "クラッシュの後に開いたテーブルのカウンタ",
+      "定義の値は 10 で、その後の挿入で 15 までを振り、redo ログに 15 を書いてクラッシュした",
+      "クラッシュリカバリが、redo ログの 15 を控えに書く",
+      "テーブルを開くと、保った最大値は 15 になる",
+      "次に振る値は 16 になる"
+    ]
+  },
+  "011_storage/010_recovery:flows.shutdown": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "正常終了",
+      "正常終了の設定が 0 か",
+      "正常終了の設定",
+      "バックグラウンドでのロールバックを、終わるまで待つ",
+      "バックグラウンドでのロールバックを止める",
+      "統計のバックグラウンドスレッドを止め、マスタースレッドがディクショナリを使う処理を終えるのを待つ",
+      "History List が空になるまでパージする",
+      "パージを止める",
+      "正常終了の設定が 2 か",
+      "ページクリーナーが、ダーティーページをすべて書き出して止まる",
+      "ページクリーナー",
+      "書き出さない",
+      "正常終了の設定が 0 か 1 か",
+      "今の LSN にチェックポイントを書く",
+      "その LSN をフラッシュ LSN として書く",
+      "redo ログを書き出すだけで、フラッシュ LSN を書かない"
+    ]
+  },
+  "011_storage/010_recovery:flows.startup": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "起動",
+      "起動する",
+      "サーバー",
+      "ストレージエンジン",
+      "テーブルスペースのファイルを発見する",
+      "システムテーブルスペースを開き、フラッシュ LSN を読む",
+      "redo ログを読み、クラッシュリカバリが要るかを判定する",
+      "クラッシュリカバリが要るか",
+      "コピーでページを直し、redo ログを適用する",
+      "ダーティーページを書き出し、動的メタデータを控えに書く",
+      "undo ログからトランザクションを復元する",
+      "ディクショナリテーブルを開ける状態で戻る",
+      "ディクショナリのリカバリを指示する",
+      "ディクショナリを変更していたトランザクションを戻す",
+      "リカバリ後の処理を指示する",
+      "DDL ログを再生する",
+      "バックグラウンドでのロールバックを始め、パージを始める"
+    ]
+  },
+  "011_storage/010_recovery:rules.discover-before-open": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ストレージエンジンは、テーブルスペースのファイルを発見してから、システムテーブルスペースを開く",
+      "テーブルスペースのファイルを発見する",
+      "システムテーブルスペースを開く",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/010_recovery:rules.force-level": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "リカバリを強制する段階は起動時だけ指定でき、0〜6 で既定は 0",
+      "リカバリを強制する段階の既定"
+    ]
+  },
+  "011_storage/010_recovery:rules.force-level-effects": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "リカバリを強制する段階ごとの処理",
+      "段階",
+      "処理",
+      "破損したページを見つけても、サーバーを動かし続ける",
+      "マスタースレッドとパージを動かさず、バックグラウンドでのロールバックとバッファプールの読み戻しも始めない",
+      "ディクショナリを変更していたトランザクションも戻さず、コミット済みのものの後始末もしない",
+      "3 に加えてテーブルへの書き込みを禁じる",
+      "undo ログを見ず、未完了のトランザクションもコミット済みとして扱う",
+      "redo ログを適用しない",
+      "上の段階は、下の段階の処理をすべて含む"
+    ]
+  },
+  "011_storage/010_recovery:rules.force-level-limits": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "リカバリを強制する段階の範囲ごとの制限",
+      "段階",
+      "制限",
+      "1 以上",
+      "ディクショナリを読み取り専用にし、DDL ログを再生しない",
+      "4 以上",
+      "テーブルへの書き込みを禁じる",
+      "読み取り専用の起動にする",
+      "リカバリを強制する段階"
+    ]
+  },
+  "011_storage/010_recovery:rules.read-from-checkpoint": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ストレージエンジンは、チェックポイントの LSN から redo ログを読む",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/010_recovery:rules.checkpoint-lsn-choice": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "チェックポイントの LSN は、すべての redo ログファイルのファイルヘッダーのチェックポイントの欄から選ぶ",
+      "正しく読めて LSN の最も大きい欄を使う"
+    ]
+  },
+  "011_storage/010_recovery:rules.checkpoint-field-unusable": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "チェックポイントの欄を選ぶ",
+      "チェックサムが合わない欄",
+      "LSN が 0 の欄",
+      "使わない",
+      "欄の LSN"
+    ]
+  },
+  "011_storage/010_recovery:rules.checkpoint-file-range": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ファイルごとに LSN の大きい方の欄を選ぶ",
+      "選んだ欄の LSN がそのファイルの受け持つ範囲にない",
+      "そのファイルの欄は使わない"
+    ]
+  },
+  "011_storage/010_recovery:rules.read-only-startup": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "読み取り専用の起動は起動時だけ指定でき、既定は無効"
+    ]
+  },
+  "011_storage/010_recovery:rules.read-only-stops-on-recovery": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "読み取り専用で起動する",
+      "クラッシュリカバリが要る",
+      "起動を止める",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/010_recovery:rules.read-only-write-error": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "読み取り専用のとき",
+      "ストレージエンジンはテーブルへの書き込みをエラーにする",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/010_recovery:rules.read-only-no-purge": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "読み取り専用のとき",
+      "パージを動かさず、定期的なチェックポイントも書かない"
+    ]
+  },
+  "011_storage/010_recovery:rules.read-redo-every-startup": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ストレージエンジンは、正常に終了した後でも、起動のたびに redo ログを読む",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/010_recovery:rules.recovery-config": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "サーバーの設定ファイルの値で持つ値",
+      "値",
+      "既定",
+      "リカバリを強制する段階",
+      "読み取り専用の起動",
+      "無効",
+      "正常終了の設定",
+      "リカバリを強制する段階の既定",
+      "正常終了の設定の既定"
+    ]
+  },
+  "011_storage/010_recovery:rules.recovery-needed": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "クラッシュリカバリが要るかを判定する",
+      "チェックポイントの LSN が、システムテーブルスペースの先頭のページのフラッシュ LSN と違う",
+      "チェックポイントの LSN より後に、redo ログレコードがある",
+      "クラッシュリカバリが要ると判定する",
+      "チェックポイントの LSN",
+      "システムテーブルスペースの先頭のページのフラッシュ LSN"
+    ]
+  },
+  "011_storage/010_recovery:rules.prepare-on-needed": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "クラッシュリカバリが要ると判定した",
+      "ダブルライトファイルのコピーでページを直す準備をする",
+      "クラッシュリカバリの間にダーティーページを書き出すスレッドを始める"
+    ]
+  },
+  "011_storage/010_recovery:rules.load-copies": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "起動時",
+      "ダブルライトファイルのページをメモリに読む"
+    ]
+  },
+  "011_storage/010_recovery:rules.compare-on-open": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "テーブルスペースを開く",
+      "クラッシュリカバリが要る",
+      "そのページをコピーと比べる",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/010_recovery:rules.redo-end": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "redo ログのブロックを順に読む",
+      "ブロックの番号が、読んでいる LSN から計算した番号と違う",
+      "ブロックのチェックサムが合わない",
+      "ブロックのエポック番号が、直前に読んだブロックのエポック番号と同じでも 1 つ大きい値でもない",
+      "ブロックのデータの長さが、ブロックの大きさより小さい",
+      "そこで redo ログが終わったとみなす",
+      "そのブロックまでを読む",
+      "redo ログが終わったとみなす",
+      "ブロックのエポック番号",
+      "直前に読んだブロックのエポック番号",
+      "直前に読んだブロックのエポック番号 + 1",
+      "ブロックのデータの長さ",
+      "ブロックの大きさ"
+    ]
+  },
+  "011_storage/010_recovery:rules.parse-start": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "解析は、最初に見つけた、mini-transaction の先頭の redo ログレコードの位置から始める",
+      "その位置は、ブロックのヘッダーの、最初の mini-transaction の開始位置の欄から求める"
+    ]
+  },
+  "011_storage/010_recovery:rules.mini-transaction-end-mark": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "複数の redo ログレコードからなる mini-transaction は、終わりの印のレコードで区切る"
+    ]
+  },
+  "011_storage/010_recovery:rules.complete-mini-transaction-only": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "複数の redo ログレコードからなる mini-transaction",
+      "終わりの印まで読めたかによる mini-transaction の扱い",
+      "扱い",
+      "終わりの印まで読めた",
+      "その redo ログレコードをハッシュに入れる",
+      "終わりの印まで読めずに redo ログが終わった",
+      "適用しない"
+    ]
+  },
+  "011_storage/010_recovery:rules.collect-by-page": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "読んだ redo ログレコードは、ページごとのハッシュに集める"
+    ]
+  },
+  "011_storage/010_recovery:rules.hash-limit": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ハッシュの大きさの上限 (バイト)",
+      "ページの大きさ × (バッファプールのページ数 − 空けておく分)",
+      "バッファプールが 128 MiB でページの大きさが 16 KiB",
+      "バッファプールのページ数",
+      "空けておく分",
+      "上限",
+      "130023424 バイト (124 MiB)",
+      "上限は 130023424 バイト (124 MiB)",
+      "ハッシュの大きさの上限は、バッファプールのページ数から空けておく分を引いた量"
+    ]
+  },
+  "011_storage/010_recovery:rules.hash-reserve": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "空けておく分",
+      "min(バッファプールのページ数 / 2, 256)",
+      "空けておく分は、ページ数の半分と 256 ページの小さい方 (1 インスタンスのとき)",
+      "ページ",
+      "1 インスタンス"
+    ]
+  },
+  "011_storage/010_recovery:rules.hash-full": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ハッシュの大きさが上限を超えた",
+      "読むのを止める",
+      "集めた分をいったんページに適用する"
+    ]
+  },
+  "011_storage/010_recovery:rules.file-operations-at-parse": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ファイルの操作の redo ログレコードは、ページへの適用を待たず、解析の時点で処理する"
+    ]
+  },
+  "011_storage/010_recovery:rules.file-operations": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ファイルの操作の redo ログレコードの、解析の時点の処理",
+      "操作",
+      "処理",
+      "削除",
+      "そのテーブルスペースを削除済みとして控え、発見したファイルの一覧から外す",
+      "伸長",
+      "ファイルを記録の大きさまで伸ばす",
+      "名前の変更",
+      "形式を確かめるだけで、ファイルには触れない"
+    ]
+  },
+  "011_storage/010_recovery:rules.file-operation-create": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "作成",
+      "発見したファイルの名前が記録の名前と同じ",
+      "そのテーブルスペースを開く"
+    ]
+  },
+  "011_storage/010_recovery:rules.file-operations-before-checkpoint": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "チェックポイントより前の位置の記録",
+      "形式を確かめるだけにする"
+    ]
+  },
+  "011_storage/010_recovery:rules.apply-per-tablespace": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "適用はテーブルスペースごとに開いて、ページごとに行う",
+      "適用するかどうかの規則 (開始 LSN と Page LSN の比較) は redo ログが定める"
+    ]
+  },
+  "011_storage/010_recovery:rules.applied-page-dirty": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "適用したページは、ダーティーページとしてフラッシュリストに入る"
+    ]
+  },
+  "011_storage/010_recovery:rules.apply-on-read": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "適用の途中で別の理由で読んだページにも、読み込みの終わりに適用する"
+    ]
+  },
+  "011_storage/010_recovery:rules.repair-from-copy": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "テーブルスペースのページをコピーと比べる",
+      "データファイルのページがチェックサムの合わない破損したページ",
+      "データファイルのページが全部 0",
+      "コピーが正しい",
+      "コピーが破損している",
+      "正しいコピーを元の位置に書く",
+      "起動を止める"
+    ]
+  },
+  "011_storage/010_recovery:rules.always-repair": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ダブルライトバッファは常に有効で、コピーで直す処理を常に行う"
+    ]
+  },
+  "011_storage/010_recovery:rules.restore-from-undo": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ストレージエンジンは、挿入 undo ログと更新 undo ログからトランザクションを作り直す",
+      "ストレージエンジン",
+      "ロールバックセグメントを 1 つずつ見て作り直す"
+    ]
+  },
+  "011_storage/010_recovery:rules.restored-state": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "undo ログの状態から決まる、作り直すトランザクション",
+      "undo ログの状態",
+      "作り直すトランザクション",
+      "進行中として作る",
+      "コミット済みとして作る"
+    ]
+  },
+  "011_storage/010_recovery:rules.no-prepared-restore": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "準備済みのトランザクションは作らない"
+    ]
+  },
+  "011_storage/010_recovery:rules.copy-dictionary-flag": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ディクショナリを変更していたかの印も、undo ログから写す"
+    ]
+  },
+  "011_storage/010_recovery:rules.register-restored": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "作り直したトランザクションは、ID から引く表に入れる"
+    ]
+  },
+  "011_storage/010_recovery:rules.register-active-ids": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "進行中のもの",
+      "読み書きのトランザクションの ID の配列にも入れる"
+    ]
+  },
+  "011_storage/010_recovery:rules.implicit-lock": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "作り直したトランザクションが変えたレコードは、暗黙のロックで守られる",
+      "行ロックは作り直さない"
+    ]
+  },
+  "011_storage/010_recovery:rules.no-table-lock-restore": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "テーブルへの意図排他ロックは取り直さない"
+    ]
+  },
+  "011_storage/010_recovery:rules.rollback-dictionary-first": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "ディクショナリを変更していたトランザクションは、ディクショナリのリカバリの中で、起動の手順のスレッドが戻す",
+      "起動の手順のスレッド"
+    ]
+  },
+  "011_storage/010_recovery:rules.cleanup-committed": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "コミット済みとして復元したトランザクションの後始末も、このときに起動の手順のスレッドが行う",
+      "起動の手順のスレッド"
+    ]
+  },
+  "011_storage/010_recovery:rules.rollback-rest-background": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "残りのトランザクションは、リカバリ後の処理で始めるバックグラウンドのスレッドが戻す",
+      "リカバリを強制する段階が 2 以上か、読み取り専用の起動",
+      "バックグラウンドのスレッドを始めない",
+      "バックグラウンドのスレッド",
+      "リカバリを強制する段階"
+    ]
+  },
+  "011_storage/010_recovery:rules.metadata-lock-before-continue": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "バックグラウンドのスレッドは、戻すテーブルごとに共有のメタデータロックを取り、取り終えてから、起動の手順を先に進ませる",
+      "戻すテーブルごとに共有のメタデータロックを取る",
+      "起動の手順を先に進ませる",
+      "バックグラウンドのスレッド"
+    ]
+  },
+  "011_storage/010_recovery:rules.rollback-active-whole": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "進行中のもの",
+      "undo ログで全体を戻す"
+    ]
+  },
+  "011_storage/010_recovery:rules.rollback-as-usual": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "戻す処理は通常のロールバックと同じで、最後にコミットと同じ手順で終える"
+    ]
+  },
+  "011_storage/010_recovery:rules.rollback-stops-at-shutdown": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "終了の処理が始まった",
+      "正常終了の設定が 0 でない",
+      "バックグラウンドのスレッドは、戻している途中のトランザクションを戻し終えた時点で止まる",
+      "バックグラウンドのスレッド",
+      "戻しきれなかった分は、次の起動で戻す",
+      "正常終了の設定"
+    ]
+  },
+  "011_storage/010_recovery:rules.shutdown-setting": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "正常終了の設定は、値は 0 から 2 で既定は 1",
+      "正常終了の設定の既定"
+    ]
+  },
+  "011_storage/010_recovery:rules.shutdown-by-setting": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "正常終了の設定ごとの終わり方",
+      "設定",
+      "終わり方",
+      "バックグラウンドでのロールバックが終わるのを待ち、History List が空になるまでパージしてから終わる",
+      "バックグラウンドでのロールバックとパージを止め、ページを書き出し、チェックポイントとフラッシュ LSN を書く",
+      "redo ログを書き出すだけで、ページもフラッシュ LSN も書かない"
+    ]
+  },
+  "011_storage/010_recovery:rules.recovery-after-setting-2": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "2 で終わった後の起動は、クラッシュリカバリになる",
+      "正常終了の設定"
+    ]
+  },
+  "011_storage/010_recovery:rules.next-startup-by-setting": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "設定ごとの次の起動",
+      "設定",
+      "redo ログの適用",
+      "バックグラウンドでのロールバック",
+      "パージ",
+      "要らない",
+      "戻すものはない",
+      "History List は空から始める",
+      "戻しきれなかったトランザクションを戻す",
+      "History List の残りから続ける",
+      "要る"
+    ]
+  },
+  "011_storage/010_recovery:rules.no-change-buffer-merge-at-shutdown": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "0 で変更バッファのマージはしない",
+      "正常終了の設定"
+    ]
+  },
+  "011_storage/010_recovery:rules.skip-missing-tablespace": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "テーブルスペースが見つからないときの redo ログレコードは、適用せずに読み飛ばす"
+    ]
+  },
+  "011_storage/010_recovery:rules.missing-tablespace-record": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "テーブルスペースが見つからないときの redo ログレコードを読み飛ばす",
+      "redo ログにそのテーブルスペースの削除の記録がある",
+      "読み飛ばすだけで済ませる",
+      "見つからないテーブルスペースとして控える"
+    ]
+  },
+  "011_storage/010_recovery:rules.missing-tablespaces-stop": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "redo ログを適用し終えた",
+      "見つからないテーブルスペースが残っていれば、起動を止める",
+      "undo テーブルスペース",
+      "除く",
+      "リカバリを強制する段階が 1 以上",
+      "起動を止めない",
+      "リカバリを強制する段階",
+      "切り捨ての途中のことがある"
+    ]
+  },
+  "011_storage/010_recovery:rules.flush-after-apply": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "適用を終えた",
+      "リカバリを強制する段階が 0 で読み取り専用の起動でない",
+      "ダーティーページをすべて書き出す",
+      "リカバリを強制する段階"
+    ]
+  },
+  "011_storage/010_recovery:rules.resume-redo-writes": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "終わりまで読めた最後の mini-transaction の終わりの位置から、redo ログの書き込みを再開する"
+    ]
+  },
+  "011_storage/010_recovery:rules.undo-truncate-on-open": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "undo テーブルスペースを開く",
+      "切り捨ての途中のものはやり直す"
+    ]
+  },
+  "011_storage/010_recovery:rules.init-purge": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "復元の後",
+      "パージの仕組みを History List の残りで初期化する",
+      "パージのスレッドは、まだ始めない"
+    ]
+  },
+  "011_storage/010_recovery:rules.checkpoint-after-dictionary-recovery": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "定期的なチェックポイントは、ディクショナリのリカバリの後に許す",
+      "ディクショナリのリカバリ",
+      "定期的なチェックポイントを許す"
+    ]
+  },
+  "011_storage/010_recovery:rules.replay-ddl-first": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "DDL ログの再生は、リカバリ後の処理の最初に行う",
+      "ディクショナリを変更していたトランザクションを戻す",
+      "DDL ログを再生する",
+      "バックグラウンドでのロールバックとパージを始める"
+    ]
+  },
+  "011_storage/010_recovery:rules.purge-start": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "パージのスレッドは、DDL ログの再生とバックグラウンドでのロールバックの開始の後に始める",
+      "DDL ログの再生とバックグラウンドでのロールバックの開始",
+      "パージのスレッドを始める",
+      "リカバリを強制する段階が 2 以上か、読み取り専用の起動",
+      "パージのスレッドを始めない",
+      "リカバリを強制する段階"
+    ]
+  },
+  "011_storage/010_recovery:rules.purge-continues": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "パージは残っていた位置から続く",
+      "History List はファイル上にある"
+    ]
+  },
+  "011_storage/010_recovery:rules.buffer-restore-after-ddl": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "バッファプールの読み戻しも、DDL ログの再生の後に始める",
+      "DDL ログの再生",
+      "バッファプールの読み戻しを始める",
+      "リカバリを強制する段階が 2 以上か、読み取り専用の起動",
+      "バッファプールの読み戻しを始めない",
+      "リカバリを強制する段階"
+    ]
+  },
+  "011_storage/010_recovery:rules.write-back-metadata": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "クラッシュリカバリの最後",
+      "集めた動的メタデータを控えのテーブルに書く",
+      "redo ログを同期する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/010_recovery:rules.hold-checkpoint": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "それまでチェックポイントを止めておき、書き終えたら許す",
+      "チェックポイントを止めておく",
+      "書き終える",
+      "チェックポイントを許す"
+    ]
+  },
+  "011_storage/010_recovery:rules.metadata-table": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "控えのテーブルは隠しテーブルで、ストレージエンジンが定義する"
+    ]
+  },
+  "011_storage/010_recovery:rules.metadata-schema": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "控えのテーブルは minesql スキーマに置く"
+    ]
+  },
+  "011_storage/010_recovery:rules.auto-increment-places": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "AUTO_INCREMENT のカウンタを保つ 3 か所",
+      "場所",
+      "書くとき",
+      "書くもの",
+      "redo ログ",
+      "挿入・更新で書いた値が、テーブルの保った最大値を超えたら",
+      "その値を動的メタデータとして書く",
+      "控え",
+      "チェックポイントのたびに",
+      "変わった動的メタデータをテーブルごとの行に書く",
+      "テーブルの定義のエンジン固有の情報",
+      "DDL のときに",
+      "その時点の値を書く",
+      "AUTO_INCREMENT のカウンタを保つ場所",
+      "か所",
+      "挿入・更新で書いた値",
+      "テーブルの保った最大値"
+    ]
+  },
+  "011_storage/010_recovery:rules.redo-before-row": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "redo ログへの書き込みは、行の書き込みより先に行う",
+      "redo ログへの書き込み",
+      "行の書き込み",
+      "後で行の書き込みが失敗しても、ロールバックしても、保った最大値とカウンタは戻さない"
+    ]
+  },
+  "011_storage/010_recovery:rules.table-version": {
+    "module": "011_storage/010_recovery",
+    "texts": [
+      "テーブルのバージョンは、DDL がテーブルの定義に AUTO_INCREMENT のカウンタの値を書き直すたびに 1 進み、古いバージョンの控えの値は使わない",
+      "テーブルのバージョン"
+    ]
+  },
   "src/pages/buffer-operate/block-detail.tsx": {
     "module": "011_storage/003_buffer",
     "texts": [

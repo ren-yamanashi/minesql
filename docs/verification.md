@@ -127,7 +127,7 @@ A step from one form to the next can lose a statement or change what a statement
   - Example: the glossary tells to write LSN in the texts of the redo log and of the buffer pool, and a text of the buffer pool writes ログシーケンス番号
   - The tool does not look for the word in the texts of the other modules. Example: the glossary tells not to write レベル for the severity of an error in the texts of the protocol, and a text of the B+Tree writes レベル for a level of the tree
   - A text in the code that every module uses (e.g. the header) has no module, and only the words that apply to every module are looked for in it
-  - The tool does not look for a word not to use inside the word to use (e.g. リカバリ inside クラッシュリカバリ)
+  - The tool does not look for a word not to use inside the word to use (e.g. ログレコード inside redo ログレコード)
   - The glossary marks a word not to use that the texts of the same modules also need as an ordinary word, and the tool does not look for a marked word. Example: the glossary tells not to write 固定 for a Pin, and a text of the buffer pool says that the number of the rw-locks is fixed at 16 (16 で固定)
 - No tool judges whether two words name the same thing, or whether a sentence says enough, so an AI agent other than the author of a change reviews the changed texts as the skill `verify-page-texts` describes. The reviewing agent reports
   - a word that names the same thing as another word of the texts or of the glossary. Example: the pages call a rule of the model both 規則 and 決まり
