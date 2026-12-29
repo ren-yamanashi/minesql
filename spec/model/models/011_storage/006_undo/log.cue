@@ -89,6 +89,8 @@ rules: {
 			{to: "rules.delete-mark-flag-init", as: "refines"},
 			{to: "layouts.log-header", part: "fields.削除マークを含むかの印"},
 			{to: "rules.skip-log-without-delete-mark"},
+			{to: "elements.undo.log.record", part: "kinds.削除マーク", from: "when"},
+			{to: "rules.update-info", part: "rows.1", from: "when"},
 		]
 		source: {section: "undo ログ", lines: [145]}
 	}

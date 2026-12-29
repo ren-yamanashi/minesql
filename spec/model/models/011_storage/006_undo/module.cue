@@ -85,7 +85,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [39, 40, 55]},
-			{section: "undo ログ", lines: [103, 104, 125]},
+			{section: "undo ログ", lines: [103, 104, 125, 150]},
 		]
 		differsFromMySQL: ["attributes.状態"]
 	}

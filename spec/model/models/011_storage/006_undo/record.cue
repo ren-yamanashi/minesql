@@ -8,6 +8,7 @@ rules: {
 		links: [
 			{to: "layouts.update-record", part: "fields.フィールドの位置、長さ、変える前の値"},
 			{to: "elements.undo.log.record", part: "kinds.既存の行の更新"},
+			{to: "elements.undo.log.record", part: "kinds.削除マークつきの行の更新"},
 		]
 		source: {section: "undo ログレコード", lines: [157]}
 	}

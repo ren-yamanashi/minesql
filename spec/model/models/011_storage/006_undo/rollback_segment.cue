@@ -2,13 +2,11 @@ package model
 
 rules: {
 	"segments-per-tablespace": {
-		of:        "undo.rollbackSegment"
-		shape:     "invariant"
-		statement: "undo テーブルスペースごとに、ロールバックセグメントを持つ (既定は上限と同じ 128)"
-		quantities: [
-			{part: "statement", subject: "undo テーブルスペースごとのロールバックセグメントの数の既定", value: 128},
-			{part: "statement", subject: "undo テーブルスペースごとのロールバックセグメントの数の上限", value: 128},
-		]
+		of:         "undo.rollbackSegment"
+		shape:      "invariant"
+		statement:  "undo テーブルスペースごとに、ロールバックセグメントを持つ (既定は上限と同じ 128)"
+		bounds:     {max: 128}
+		quantities: [{part: "statement", subject: "undo テーブルスペースごとのロールバックセグメントの数の既定", value: 128}]
 		links: [
 			{to: "elements.undoTablespace"},
 			{to: "rules.segment-config", part: "rows.ロールバックセグメントの数"},

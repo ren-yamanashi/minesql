@@ -178,7 +178,7 @@ terms: {
 		name:       "戻した版を見る Read View がない"
 		definition: "戻した版のトランザクション ID が、パージ用の Read View から見える"
 		links: [
-			{to: "rules.rollback-actions", part: "rows.削除マークつきの行の更新"},
+			{to: "rules.remove-restored-delete-marked", part: "when"},
 			{to: "elements.undo.purge.coordinator", part: "attributes.パージ用の Read View"},
 			{to: "rules.visibility"},
 		]

@@ -111,15 +111,27 @@ rules: {
 			{
 				key:   ["READ COMMITTED"]
 				value: ["ステートメントの最初の Consistent Read で Read View を作る"]
-				notes: ["`BEGIN` の中では、ステートメントの終わりに Read View を閉じる"]
 			},
 		]
 		links: [
 			{to: "responsibilities.create-read-view", as: "refines"},
 			{to: "elements.transaction"},
 			{to: "flows.consistent-read"},
+			{to: "rules.close-view-at-statement-end", from: "rows.READ COMMITTED"},
 		]
-		source: {section: "Read View", lines: [247, 248, 249, 250]}
+		source: {section: "Read View", lines: [247, 248, 249]}
+	}
+	"close-view-at-statement-end": {
+		of:    "undo.readView"
+		shape: "reaction"
+		on:    "ステートメントの終わり"
+		when:  "`BEGIN` の中"
+		then:  "Read View を閉じる"
+		links: [
+			{to: "rules.view-creation", part: "rows.READ COMMITTED", as: "refines"},
+			{to: "elements.transaction"},
+		]
+		source: {section: "Read View", lines: [250]}
 	}
 	"consistent-snapshot": {
 		of:        "undo.readView"

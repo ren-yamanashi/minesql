@@ -13,7 +13,6 @@ flows: {
 				links: [
 					{to: "elements.undo.log", part: "kinds.挿入 undo ログ"},
 					{to: "elements.undo.log", part: "kinds.更新 undo ログ"},
-					{to: "rules.record-number"},
 				]
 			}
 			"take": {
@@ -81,9 +80,9 @@ rules: {
 		values: ["セカンダリインデックス", "クラスタ化インデックス"]
 		rows: [
 			{key: ["挿入"], value: ["今の行から作ったレコードを消す", "レコードを消す"]},
-			{key: ["既存の行の更新"], value: ["キーのフィールドが変わったインデックスで、今の行のレコードを消すか削除マークを付け、変える前の行のレコードの削除マークを外す (なければ挿入する)", "変える前の値に戻す"]},
-			{key: ["削除マーク"], value: ["今の行から作ったレコードの削除マークを外す (なければ挿入する)", "削除マークを外した値に戻す"]},
-			{key: ["削除マークつきの行の更新"], value: ["今の行から作ったレコードを消すか削除マークを付ける", "削除マークの付いた変える前の値に戻し、戻した版を見る Read View がなければレコードを消す"]},
+			{key: ["既存の行の更新"], value: ["キーのフィールドが変わったインデックスで、今の行のレコードを消すか削除マークを付け、変える前の行のレコードの削除マークを外す", "変える前の値に戻す"]},
+			{key: ["削除マーク"], value: ["今の行から作ったレコードの削除マークを外す", "削除マークを外した値に戻す"]},
+			{key: ["削除マークつきの行の更新"], value: ["今の行から作ったレコードを消すか削除マークを付ける", "削除マークの付いた変える前の値に戻す"]},
 		]
 		refs: [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
@@ -94,10 +93,52 @@ rules: {
 			{to: "elements.undo.log.record", part: "kinds.削除マークつきの行の更新", from: "rows.削除マークつきの行の更新"},
 			{to: "rules.secondary-mark-or-remove", from: "rows.既存の行の更新"},
 			{to: "rules.secondary-mark-or-remove", from: "rows.削除マークつきの行の更新"},
-			{to: "terms.no-read-view-sees", from: "rows.削除マークつきの行の更新"},
+			{to: "rules.insert-missing-old-secondary", from: "rows.既存の行の更新"},
+			{to: "rules.insert-missing-secondary", from: "rows.削除マーク"},
+			{to: "rules.remove-restored-delete-marked", from: "rows.削除マークつきの行の更新"},
 			{to: "elements.btreeRecord"},
 		]
 		source: {section: "ロールバック", lines: [381, 382, 383, 384]}
+	}
+	"insert-missing-old-secondary": {
+		of:    "undo.log.record"
+		shape: "reaction"
+		on:    "変える前の行のレコードの削除マークを外す"
+		when:  "変える前の行のレコードがない"
+		then:  "挿入する"
+		refs:  [{kind: "module", target: "011_storage/004_btree"}]
+		links: [
+			{to: "rules.rollback-actions", part: "rows.既存の行の更新", as: "refines"},
+			{to: "elements.btreeRecord"},
+		]
+		source: {section: "ロールバック", lines: [382]}
+	}
+	"insert-missing-secondary": {
+		of:    "undo.log.record"
+		shape: "reaction"
+		on:    "今の行から作ったレコードの削除マークを外す"
+		when:  "今の行から作ったレコードがない"
+		then:  "挿入する"
+		refs:  [{kind: "module", target: "011_storage/004_btree"}]
+		links: [
+			{to: "rules.rollback-actions", part: "rows.削除マーク", as: "refines"},
+			{to: "elements.btreeRecord"},
+		]
+		source: {section: "ロールバック", lines: [383]}
+	}
+	"remove-restored-delete-marked": {
+		of:    "undo.log.record"
+		shape: "reaction"
+		on:    "削除マークの付いた変える前の値に戻した"
+		when:  "戻した版を見る Read View がない"
+		then:  "レコードを消す"
+		refs:  [{kind: "module", target: "011_storage/004_btree"}]
+		links: [
+			{to: "rules.rollback-actions", part: "rows.削除マークつきの行の更新", as: "refines"},
+			{to: "terms.no-read-view-sees", from: "when"},
+			{to: "elements.btreeRecord"},
+		]
+		source: {section: "ロールバック", lines: [384]}
 	}
 	"no-secondary-rollback": {
 		of:    "undo.log.record"

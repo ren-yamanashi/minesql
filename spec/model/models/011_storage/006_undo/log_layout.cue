@@ -42,7 +42,8 @@ layouts: {
 			{to: "elements.undo.log.header"},
 			{to: "layouts.undo-page-header", part: "fields.ページのリストの node"},
 		]
-		source: {section: "undo ログ", lines: [121, 125, 126, 127, 128]}
+		source:           {section: "undo ログ", lines: [121, 125, 126, 127, 128, 150]}
+		differsFromMySQL: ["fields.状態"]
 	}
 	"log-header": {
 		of:   "undo.log.header"

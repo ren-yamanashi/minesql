@@ -102,9 +102,10 @@ flows: {
 
 rules: {
 	"purge-limit": {
-		of:        "undo.purge"
-		shape:     "invariant"
-		statement: "トランザクション番号がパージ用の Read View の下限以上の undo ログには進まない"
+		of:         "undo.purge"
+		shape:      "invariant"
+		statement:  "トランザクション番号がパージ用の Read View の下限以上の undo ログには進まない"
+		quantities: [{part: "statement", subject: "進まない undo ログのトランザクション番号", op: ">=", value: "パージ用の Read View の下限"}]
 		links: [
 			{to: "flows.purge-round", part: "steps.collect", as: "refines"},
 			{to: "elements.undo.purge.coordinator", part: "attributes.パージ用の Read View"},

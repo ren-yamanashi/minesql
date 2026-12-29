@@ -275,6 +275,15 @@
   "rules.rollback-actions": {
     "reason": "The module has no page yet"
   },
+  "rules.insert-missing-old-secondary": {
+    "reason": "The module has no page yet"
+  },
+  "rules.insert-missing-secondary": {
+    "reason": "The module has no page yet"
+  },
+  "rules.remove-restored-delete-marked": {
+    "reason": "The module has no page yet"
+  },
   "rules.no-secondary-rollback": {
     "reason": "The module has no page yet"
   },
@@ -504,6 +513,9 @@
     "reason": "The module has no page yet"
   },
   "rules.view-creation": {
+    "reason": "The module has no page yet"
+  },
+  "rules.close-view-at-statement-end": {
     "reason": "The module has no page yet"
   },
   "rules.consistent-snapshot": {

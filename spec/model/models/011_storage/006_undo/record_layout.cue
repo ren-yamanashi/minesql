@@ -43,7 +43,10 @@ layouts: {
 					"13": "削除マークつきの行の更新"
 					"14": "削除マーク"
 				}
-				flags: "0x80": "ページ外のカラムを変えたかの印"
+				flags: {
+					"0x40": "付加の印を置く"
+					"0x80": "ページ外のカラムを変えたかの印"
+				}
 			},
 			{name: "付加の印", at: {order: 3}, size: 1, unit: "byte", when: "型に 0x40 が立つとき", parts: [{name: "値", value: 0}]},
 			{name: "undo ログレコードの番号", at: {order: 4}, size: "0xFF で区切る", unit: "byte"},
@@ -52,8 +55,8 @@ layouts: {
 			{name: "トランザクション ID", at: {order: 7}, size: "上位を可変長", unit: "byte", meaning: "変える前のレコードのトランザクション ID"},
 			{name: "ロールバックポインタ", at: {order: 8}, size: "上位を可変長", unit: "byte", meaning: "変える前のレコードのロールバックポインタ"},
 			{name: "主キーのカラムの長さと値", at: {order: 9}, size: "可変", unit: "byte", meaning: "挿入の undo ログレコードと同じ並び"},
-			{name: "更新したフィールドの数", at: {order: 10}, size: "可変長", unit: "byte", meaning: "削除マークでは置かない"},
-			{name: "フィールドの位置、長さ、変える前の値", at: {order: 11}, size: "可変", unit: "byte", meaning: "更新したフィールドごとに置く (削除マークでは置かない)"},
+			{name: "更新したフィールドの数", at: {order: 10}, size: "可変長", unit: "byte", when: "削除マークでないとき"},
+			{name: "フィールドの位置、長さ、変える前の値", at: {order: 11}, size: "可変", unit: "byte", when: "削除マークでないとき", meaning: "更新したフィールドごとに置く"},
 			{name: "キーのカラムの部分の長さ", at: {order: 12}, size: 2, unit: "byte", when: "キーのカラムを残すとき", meaning: "下の部分のバイト数 (この 2 バイトを含む)"},
 			{name: "カラムの位置、長さ、変える前の値", at: {order: 13}, size: "可変", unit: "byte", when: "キーのカラムを残すとき", meaning: "どれかのインデックスのキーに含まれるカラムごとに置く"},
 			{name: "このレコードの先頭の位置", at: {order: 14}, size: 2, unit: "byte", meaning: "このレコードの「次のレコードの位置」の欄の位置"},
@@ -62,6 +65,8 @@ layouts: {
 			{to: "elements.undo.log.record", part: "kinds.既存の行の更新"},
 			{to: "elements.undo.log.record", part: "kinds.削除マークつきの行の更新"},
 			{to: "elements.undo.log.record", part: "kinds.削除マーク"},
+			{to: "elements.undo.log.record", part: "kinds.削除マーク", from: "fields.更新したフィールドの数"},
+			{to: "elements.undo.log.record", part: "kinds.削除マーク", from: "fields.フィールドの位置、長さ、変える前の値"},
 			{to: "rules.update-info"},
 			{to: "rules.off-page-flag"},
 			{to: "rules.record-number"},
@@ -80,7 +85,7 @@ layouts: {
 		base:      "ロールバックポインタの 56 ビット"
 		byteOrder: "big"
 		fields: [
-			{name: "挿入 undo ログかの印", at: {bits: "55"}, size: 1, unit: "bit", meaning: "挿入 undo ログなら 1"},
+			{name: "挿入 undo ログかの印", at: {bits: "55"}, size: 1, unit: "bit", values: {"1": "挿入 undo ログ"}},
 			{name: "undo テーブルスペースの番号", at: {bits: "48〜54"}, size: 7, unit: "bit"},
 			{name: "ページ番号", at: {bits: "16〜47"}, size: 32, unit: "bit", meaning: "undo ログレコードのページ番号"},
 			{name: "ページ内の位置", at: {bits: "0〜15"}, size: 16, unit: "bit", meaning: "undo ログレコードのページ内の位置 (「次のレコードの位置」の欄の位置)"},
