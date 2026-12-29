@@ -71,6 +71,12 @@ export const examples: readonly Example[] = [
     operation: { kind: "clean" },
   },
   {
+    title: "空きブロックを待つスレッドに起こされて、ページクリーナーが 1 周する",
+    // The read finds the tail dirty, writes a page by itself, and wakes the page cleaner
+    pool: after(full, [...modifies(...tailOf(full, 3), 1), { kind: "read", page: 14 }]),
+    operation: { kind: "wake" },
+  },
+  {
     title: "ページを 8 つ読んだ後に、終了して起動する",
     pool: after(startPool(), reads(...APART.slice(0, 8))),
     operation: { kind: "restart" },

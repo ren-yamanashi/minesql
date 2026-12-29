@@ -36,6 +36,8 @@ export function PoolView({ pool, focus = {}, Name = PlainName }: Props) {
         <dd>{pool.clock} 秒</dd>
         <dt>追い出した回数</dt>
         <dd>{pool.evictions}</dd>
+        <dt>ページクリーナーへの要求</dt>
+        <dd>{pool.isWoken ? "あり" : "なし"}</dd>
       </dl>
       <svg className="pool-picture" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="バッファプールの状態">
         {BANDS.map(({ part, y, height }) => (

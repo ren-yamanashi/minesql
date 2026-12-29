@@ -6,13 +6,15 @@ import type { Operation } from "./simulate/run";
 
 type Props = {
   pageInput: string;
+  /** Whether a thread without a free block has woken the page cleaner. */
+  isWoken: boolean;
   onPageInput: (text: string) => void;
   onRun: (operation: Operation) => void;
   onReset: (pool: Pool) => void;
   onExample: (example: Example) => void;
 };
 
-export function Controls({ pageInput, onPageInput, onRun, onReset, onExample }: Props) {
+export function Controls({ pageInput, isWoken, onPageInput, onRun, onReset, onExample }: Props) {
   const page = pageOf(pageInput);
   return (
     <div className="operate-controls">
@@ -36,6 +38,14 @@ export function Controls({ pageInput, onPageInput, onRun, onReset, onExample }: 
         <span className="operate-divider" />
         <button type="button" onClick={() => onRun({ kind: "clean" })}>
           ページクリーナーを 1 周させる
+        </button>
+        <button
+          type="button"
+          disabled={!isWoken}
+          title={isWoken ? undefined : "空きブロックを待つスレッドがページクリーナーを起こした後に押せる"}
+          onClick={() => onRun({ kind: "wake" })}
+        >
+          起こされたページクリーナーを 1 周させる
         </button>
         <button type="button" onClick={() => onRun({ kind: "wait" })}>
           1 秒待つ

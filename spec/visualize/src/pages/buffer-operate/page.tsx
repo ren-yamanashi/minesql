@@ -40,6 +40,7 @@ function Operate({ named }: { named: string | null }) {
     <div className="operate">
       <Controls
         pageInput={pageInput}
+        isWoken={latest.isWoken ?? false}
         onPageInput={setPageInput}
         onRun={(operation) => start(latest, operation)}
         onReset={(next) => player.play(next, "", [])}

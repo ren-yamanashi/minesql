@@ -10,6 +10,7 @@ export type Operation =
   | { kind: "read"; page: number }
   | { kind: "modify"; page: number }
   | { kind: "clean" }
+  | { kind: "wake" }
   | { kind: "wait" }
   | { kind: "restart" };
 
@@ -22,6 +23,8 @@ export function operationText(operation: Operation): string {
       return `ページ ${operation.page} を変更する`;
     case "clean":
       return "ページクリーナーが 1 周する";
+    case "wake":
+      return "起こされたページクリーナーが 1 周する";
     case "wait":
       return "1 秒待つ";
     case "restart":
@@ -46,7 +49,16 @@ export function run(pool: Pool, operation: Operation): Frame[] {
       break;
     }
     case "clean":
-      cleanerRound(trace);
+      cleanerRound(trace, true);
+      break;
+    case "wake":
+      if (pool.isWoken) cleanerRound(trace, false);
+      else
+        trace.show({
+          text: "ページクリーナーは待ち続ける",
+          note: "ページクリーナーを起こしたスレッドがいないので、前の 1 秒ごとの周から 1 秒たつまで待つ",
+          result: "書き出したページは無い",
+        });
       break;
     case "wait":
       trace.pool = { ...pool, clock: pool.clock + 1 };
