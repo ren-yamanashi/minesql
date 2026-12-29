@@ -24,6 +24,9 @@ const propertyReview = "property-review-"
 // coverageReview は、ページがモデルを覆う表をページと読み比べるレビューの記録に付けるキーの頭
 const coverageReview = "coverage-review-"
 
+// textReview は、ページが見せる文のレビューの記録に付けるキー。文の一覧は 1 つなので、モジュールごとに分けない
+const textReview = "text-review"
+
 // coverageTables は、ページがモデルを覆う表を置くディレクトリ (リポジトリの直下からのパス)
 const coverageTables = "spec/visualize/coverage"
 
@@ -176,6 +179,13 @@ func verifyReviews(models, root string) ([]string, error) {
 			return nil, err
 		}
 		stale = append(stale, uncompared...)
+	}
+	fresh, err := runMarkgateVerify(scopedArgs("verify", textReview))
+	if err != nil {
+		return nil, err
+	}
+	if !fresh {
+		stale = append(stale, fmt.Sprintf("no review is recorded under %s for the current texts of the pages; follow the skill verify-page-texts, then run: %s", textReview, "go "+strings.Join(scopedArgs("set", textReview), " ")))
 	}
 	return stale, nil
 }

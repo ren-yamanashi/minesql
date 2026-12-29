@@ -21,8 +21,8 @@ A step from one form to the next can lose a statement or change what a statement
 | model → simulation    | A property states something else than the model, or a rule has no property | Reviews by an AI agent                       |
 | model → class diagram | An item of the model, or a field of an item, is not drawn                  | Tests over every item of the model           |
 | model → pages         | An item of the model is shown on no page                                   | Coverage of the model by the pages           |
-| model → pages         | A text on a page calls one thing by two words                              | Check of the texts on the pages (planned)    |
-| model → pages         | A sentence on a page does not say what its verb acts on                    | Check of the texts on the pages (planned)    |
+| model → pages         | A text on a page calls one thing by two words                              | Check of the texts on the pages              |
+| model → pages         | A sentence on a page does not say what its verb acts on                    | Check of the texts on the pages              |
 
 ## Static check of the model
 
@@ -43,13 +43,14 @@ A step from one form to the next can lose a statement or change what a statement
 | `verify-model`              | Each changed item of the model with the lines of the specification that the item cites                                   | The specification promotes a block of the Old Sublist only when 1 second has passed since the first access to the block, and an item leaves this out |
 | `verify-properties`         | Each changed property of the property-based tests with the rules of the model, and each changed rule with the properties | The model gains the rule that every dirty page is in the flush list, and no property checks the rule                                                 |
 | `verify-coverage`           | Each changed row of the table of the pages that show the items of the model with the pages that the row names            | A row says that the simulation shows the rule that a block with a Pin is not evicted, and no step of the simulation names the rule                   |
+| `verify-page-texts`         | Each changed text of the pages with the other texts and with the glossary                                                | The pages call a rule of the model both 規則 and 決まり                                                                                              |
 
 - No tool runs a review, so the agent that wrote a change can merge the change without asking for the review. [markgate](https://github.com/go-to-k/markgate) records a hash of the files of a review when the review ends, and `vp run check:review` fails when the hash of the current files has no record
 - A review costs the time of an AI agent, so the record is asked for as rarely as the guarantee allows
   - `vp run check:review` is the last step of CI, so a missing record blocks only the merge. `vp run check`, the tests and the lint do not need the record
   - The reviewing agent reviews once for a pull request, when the change is finished, and not for each commit
   - The reviewing agent reads only what changed since the last record. The commit that made the record gives the changed lines
-  - Each review has its own files (`.markgate.yml`), so a change of other files asks for no review. A change of a page asks for none, a change of the specification of a module asks for `verify-spec-against-mysql` and `verify-model`, and a change of the model of a module asks for `verify-model`, `verify-properties` and `verify-coverage`
+  - Each review has its own files (`.markgate.yml`), so a change of other files asks for no review. A change of a page asks for a review (`verify-page-texts`) only when it changes a text, a change of the specification of a module asks for `verify-spec-against-mysql` and `verify-model`, and a change of the model of a module asks for `verify-model`, `verify-properties`, `verify-coverage` and, when it changes a text, `verify-page-texts`
 - The record verifies that a review was done on exactly the current files. The record does not verify that the reviewing agent found every difference
 - The first records of `verify-spec-against-mysql` and `verify-properties` were made on 2026-12-28 without a review, as the point that the later records start from. The two reviews cover what changes after that day, and the sentences of the specification and the properties written before that day are not reviewed by the two skills
 
@@ -119,15 +120,16 @@ A step from one form to the next can lose a statement or change what a statement
   - that a page shows the item correctly. The agent that reviews the row judges that
   - that a page still shows an item after the page changes, since a change of a page asks for no review. The next review of the row finds it
 
-## Check of the texts on the pages (planned)
+## Check of the texts on the pages
 
-- The check covers the Japanese texts that a page shows: the sentences of the items of the model, and the texts written in the code of the pages. A script writes the texts to one list with the module of each text, and `vp run check` fails when the list differs from the texts
+- The check covers the Japanese texts that a page shows: the sentences of the items of the model, and the texts written in the code of the pages. A script writes the texts to one list (`spec/visualize/texts.json`) with the module of each text, and `vp run check` fails when the list differs from the texts
 - The glossary (`spec/docs/glossary.md`) gives the word to use for a thing and the words not to use for it, and names the modules whose texts the words apply to. `vp run check` fails when a text of one of these modules has a word not to use
   - Example: the glossary tells to write LSN in the texts of the redo log and of the buffer pool, and a text of the buffer pool writes ログシーケンス番号
   - The tool does not look for the word in the texts of the other modules. Example: the glossary tells not to write レベル for the severity of an error in the texts of the protocol, and a text of the B+Tree writes レベル for a level of the tree
-  - The tool does not look for a word not to use inside the word to use (e.g. リカバリ inside クラッシュリカバリ)
+  - A text in the code that every module uses (e.g. the header) has no module, and only the words that apply to every module are looked for in it
+  - The tool does not look for a word not to use inside the word to use (e.g. ログレコード inside redo ログレコード)
   - The glossary marks a word not to use that the texts of the same modules also need as an ordinary word, and the tool does not look for a marked word. Example: the glossary tells not to write 固定 for a Pin, and a text of the buffer pool says that the number of the rw-locks is fixed at 16 (16 で固定)
-- No tool judges whether two words name the same thing, or whether a sentence says enough, so an AI agent other than the author of a change reviews the changed texts as a skill describes. The reviewing agent reports
+- No tool judges whether two words name the same thing, or whether a sentence says enough, so an AI agent other than the author of a change reviews the changed texts as the skill `verify-page-texts` describes. The reviewing agent reports
   - a word that names the same thing as another word of the texts or of the glossary. Example: the pages call a rule of the model both 規則 and 決まり
   - a use of a marked word for the thing that the glossary tells not to use the word for
   - a sentence that does not say what its verb acts on, or what acts. Example: a sentence says that the root page number does not change and ends with ディクショナリの定義が持つ, and a reader asks what the definition holds
@@ -135,6 +137,7 @@ A step from one form to the next can lose a statement or change what a statement
   - One script lists the words that the changed texts use and no earlier text uses, beside the words that the texts already use
     - The script splits a text into words with kagome, a morphological analyzer, and the UniDic dictionary, since a split by the kind of the characters misses a word written in kanji and hiragana (e.g. 決まり)
   - The other script lists the clauses that end with a verb that takes an object and that have no object. Such a clause can be right (e.g. a cell of a table that says 書く, whose object is the heading of the column)
+    - UniDic does not say whether a verb takes an object, so the script takes a verb as one that does when を comes right before the verb in some text of the list. The script misses a verb that no text uses so
 - When two words name the same thing, the author of the change keeps one word and adds the other word to the glossary as a word not to use. From then on `vp run check` finds the word, and no review is needed to find it again
 - markgate records a hash of the list of the texts when the review ends. A change of the code of a page that changes no text asks for no review, a change of a text asks for this review, and the reviewing agent reads only the texts that changed since the last record
 - The check does not verify
