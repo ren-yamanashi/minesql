@@ -14,29 +14,32 @@ rules: {
 		source: {section: "undo ログ", lines: [102]}
 	}
 	"log-state-at-end": {
-		of:     "undo.log"
-		shape:  "lookup"
-		on:     "トランザクションの終わりに、undo ログの状態を決める"
-		name:   "トランザクションの終わりの undo ログの状態"
-		keys:   ["undo ログ"]
-		values: ["状態"]
+		of:        "undo.log"
+		shape:     "decision-table"
+		on:        "トランザクションの終わりに、undo ログの状態を決める"
+		hitPolicy: "first"
+		conditions: [
+			"1 ページに収まる",
+			"使用量がページの 3/4 未満",
+			"挿入 undo ログ",
+		]
 		rows: [
-			{key: ["1 ページに収まり、使用量がページの 3/4 未満の undo ログ"], value: ["次のトランザクションのために取っておく"]},
-			{key: ["それ以外の挿入 undo ログ"], value: ["解放する"]},
-			{key: ["それ以外の更新 undo ログ"], value: ["パージを待つ"]},
+			{when: ["yes", "yes", "any"], then: "次のトランザクションのために取っておく"},
+			{when: ["any", "any", "yes"], then: "解放する"},
+			{when: ["any", "any", "no"], then: "パージを待つ"},
 		]
 		actor: "ストレージエンジン"
 		quantities: [
-			{part: "rows.1 ページに収まり、使用量がページの 3/4 未満の undo ログ", subject: "undo ログが使うページの数", value: 1, unit: "ページ"},
-			{part: "rows.1 ページに収まり、使用量がページの 3/4 未満の undo ログ", subject: "使用量", op: "<", value: "ページの 3/4"},
+			{part: "conditions.1", subject: "undo ログが使うページの数", value: 1, unit: "ページ"},
+			{part: "conditions.2", subject: "使用量", op: "<", value: "ページの 3/4"},
 		]
 		links: [
 			{to: "elements.undo.log", part: "attributes.状態"},
 			{to: "layouts.segment-header", part: "fields.状態"},
-			{to: "rules.allocate-log", from: "rows.1 ページに収まり、使用量がページの 3/4 未満の undo ログ"},
-			{to: "elements.undo.log", part: "kinds.挿入 undo ログ", from: "rows.それ以外の挿入 undo ログ"},
-			{to: "elements.undo.log", part: "kinds.更新 undo ログ", from: "rows.それ以外の更新 undo ログ"},
-			{to: "flows.purge-round", from: "rows.それ以外の更新 undo ログ"},
+			{to: "rules.allocate-log", from: "rows.1"},
+			{to: "elements.undo.log", part: "kinds.挿入 undo ログ", from: "rows.2"},
+			{to: "elements.undo.log", part: "kinds.更新 undo ログ", from: "rows.3"},
+			{to: "flows.purge-round", from: "rows.3"},
 		]
 		source: {section: "undo ログ", lines: [105, 106, 107, 108]}
 	}

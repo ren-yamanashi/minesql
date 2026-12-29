@@ -8,7 +8,7 @@ rules: {
 		bounds:     {min: 0, max: 2}
 		quantities: [{part: "statement", subject: "正常終了の設定の既定", value: 1}]
 		links:      [{to: "rules.recovery-config", part: "rows.正常終了の設定"}]
-		source:     {section: "正常終了", lines: [209]}
+		source:     {section: "正常終了", lines: [210]}
 	}
 	"shutdown-by-setting": {
 		of:     "recovery"
@@ -28,7 +28,7 @@ rules: {
 			{to: "elements.recovery.rollbackThread"},
 			{to: "elements.purge"},
 		]
-		source: {section: "正常終了", lines: [210, 211, 212]}
+		source: {section: "正常終了", lines: [211, 212, 213]}
 	}
 	"recovery-after-setting-2": {
 		of:         "recovery"
@@ -40,7 +40,7 @@ rules: {
 			{to: "rules.next-startup-by-setting", part: "rows.2"},
 			{to: "rules.recovery-needed"},
 		]
-		source: {section: "正常終了", lines: [213]}
+		source: {section: "正常終了", lines: [214]}
 	}
 	"next-startup-by-setting": {
 		of:     "recovery"
@@ -59,15 +59,18 @@ rules: {
 			{to: "elements.recovery.rollbackThread"},
 			{to: "elements.purge"},
 		]
-		source: {section: "正常終了", lines: [215, 219, 220, 221]}
+		source: {section: "正常終了", lines: [216, 220, 221, 222]}
 	}
 	"no-change-buffer-merge-at-shutdown": {
-		of:               "recovery"
-		shape:            "invariant"
-		statement:        "0 で変更バッファのマージはしない"
-		quantities:       [{part: "statement", subject: "正常終了の設定", value: 0}]
-		links:            [{to: "responsibilities.no-change-buffer-merge"}]
-		source:           {section: "正常終了", lines: [224]}
+		of:         "recovery"
+		shape:      "invariant"
+		statement:  "0 で変更バッファのマージはしない"
+		quantities: [{part: "statement", subject: "正常終了の設定", value: 0}]
+		links: [
+			{to: "responsibilities.no-change-buffer-merge"},
+			{to: "rules.shutdown-by-setting", part: "rows.0", as: "refines"},
+		]
+		source:           {section: "正常終了", lines: [225]}
 		differsFromMySQL: true
 	}
 }
@@ -180,6 +183,6 @@ flows: {
 			{to: "responsibilities.shutdown", as: "refines"},
 			{to: "rules.shutdown-by-setting"},
 		]
-		source: {section: "正常終了", lines: [279, 280, 281, 282, 283, 284, 285, 286, 287]}
+		source: {section: "正常終了", lines: [280, 281, 282, 283, 284, 285, 286, 287, 288]}
 	}
 }

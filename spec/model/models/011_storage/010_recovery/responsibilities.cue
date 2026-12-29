@@ -164,7 +164,7 @@ terms: {
 			{to: "elements.recovery.metadata", part: "attributes.AUTO_INCREMENT のカウンタ"},
 			{to: "elements.redo"},
 		]
-		source: {section: "動的メタデータの控え", lines: [139]}
+		source: {section: "動的メタデータの控え", lines: [140]}
 	}
 }
 
@@ -176,7 +176,7 @@ rationales: {
 			{to: "rules.read-redo-every-startup"},
 			{to: "rules.recovery-needed"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [291]}
+		source: {section: "MySQL の設計の要点", lines: [292]}
 	}
 	"repair-before-redo": {
 		of:       "recovery"
@@ -187,7 +187,7 @@ rationales: {
 			{to: "flows.startup", part: "steps.repair-apply"},
 			{to: "elements.buffer"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [292]}
+		source: {section: "MySQL の設計の要点", lines: [293]}
 	}
 	"collect-then-apply": {
 		of:       "recovery.redoHash"
@@ -197,13 +197,13 @@ rationales: {
 			{to: "rules.collect-by-page"},
 			{to: "rules.apply-per-tablespace"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [293]}
+		source: {section: "MySQL の設計の要点", lines: [294]}
 	}
 	"implicit-lock-only": {
 		of:     "recovery.restoredTransaction"
 		claim:  "未完了のトランザクションの行ロックを作り直さず、トランザクション ID による暗黙のロックで守る"
 		links:  [{to: "rules.implicit-lock"}]
-		source: {section: "MySQL の設計の要点", lines: [294]}
+		source: {section: "MySQL の設計の要点", lines: [295]}
 	}
 	"dictionary-first": {
 		of:    "recovery.restoredTransaction"
@@ -214,7 +214,7 @@ rationales: {
 			{to: "rules.rollback-rest-background"},
 			{to: "elements.recovery.rollbackThread"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [295, 296]}
+		source: {section: "MySQL の設計の要点", lines: [296, 297]}
 	}
 	"staged-skip": {
 		of:      "recovery.forceLevel"
@@ -224,7 +224,7 @@ rationales: {
 			{to: "rules.force-level"},
 			{to: "rules.force-level-effects"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [297]}
+		source: {section: "MySQL の設計の要点", lines: [298]}
 	}
 	"same-as-innodb": {
 		of:    "recovery"
@@ -241,7 +241,7 @@ rationales: {
 			{to: "rules.no-table-lock-restore", from: "notes.2"},
 			{to: "responsibilities.no-encryption-clone-upgrade", from: "notes.2"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [301, 302, 303]}
+		source:           {section: "MineSQL の設計の要点", lines: [302, 303, 304]}
 		differsFromMySQL: ["notes.1", "notes.2"]
 	}
 }

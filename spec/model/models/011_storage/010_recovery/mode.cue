@@ -8,7 +8,7 @@ rules: {
 		bounds:     {min: 0, max: 6}
 		quantities: [{part: "statement", subject: "リカバリを強制する段階の既定", value: 0}]
 		links:      [{to: "rules.recovery-config", part: "rows.リカバリを強制する段階"}]
-		source:     {section: "リカバリの強制的な実行", lines: [182]}
+		source:     {section: "リカバリの強制的な実行", lines: [183]}
 	}
 	"force-level-effects": {
 		of:     "recovery.forceLevel"
@@ -42,7 +42,7 @@ rules: {
 			{to: "elements.recovery.redoHash", from: "rows.6"},
 			{to: "elements.redo", from: "rows.6"},
 		]
-		source:           {section: "リカバリの強制的な実行", lines: [183, 184, 185, 186, 188, 189, 194]}
+		source:           {section: "リカバリの強制的な実行", lines: [184, 185, 186, 187, 189, 190, 195]}
 		differsFromMySQL: ["rows.4"]
 	}
 	"force-level-limits": {
@@ -67,14 +67,14 @@ rules: {
 			{to: "elements.ddl", from: "rows.1 以上"},
 			{to: "rules.read-only-startup", from: "rows.6"},
 		]
-		source: {section: "リカバリの強制的な実行", lines: [190, 191]}
+		source: {section: "リカバリの強制的な実行", lines: [191, 192]}
 	}
 	"read-only-startup": {
 		of:        "recovery"
 		shape:     "invariant"
 		statement: "読み取り専用の起動は起動時だけ指定でき、既定は無効"
 		links:     [{to: "rules.recovery-config", part: "rows.読み取り専用の起動"}]
-		source:    {section: "読み取り専用の起動", lines: [199]}
+		source:    {section: "読み取り専用の起動", lines: [200]}
 	}
 	"read-only-stops-on-recovery": {
 		of:    "recovery"
@@ -87,7 +87,7 @@ rules: {
 			{to: "rules.read-only-startup", as: "refines"},
 			{to: "rules.recovery-needed"},
 		]
-		source: {section: "読み取り専用の起動", lines: [200]}
+		source: {section: "読み取り専用の起動", lines: [201]}
 	}
 	"read-only-write-error": {
 		of:        "recovery"
@@ -96,7 +96,7 @@ rules: {
 		statement: "ストレージエンジンはテーブルへの書き込みをエラーにする"
 		actor:     "ストレージエンジン"
 		links:     [{to: "rules.read-only-startup", as: "refines"}]
-		source:    {section: "読み取り専用の起動", lines: [201]}
+		source:    {section: "読み取り専用の起動", lines: [202]}
 	}
 	"read-only-no-purge": {
 		of:        "recovery"
@@ -108,7 +108,7 @@ rules: {
 			{to: "elements.purge"},
 			{to: "rules.checkpoint-after-dictionary-recovery"},
 		]
-		source: {section: "読み取り専用の起動", lines: [202]}
+		source: {section: "読み取り専用の起動", lines: [203]}
 	}
 	"recovery-config": {
 		of:     "recovery"
@@ -132,9 +132,9 @@ rules: {
 			{to: "rules.shutdown-setting", from: "rows.正常終了の設定"},
 		]
 		source: [
-			{section: "リカバリの強制的な実行", lines: [193]},
-			{section: "読み取り専用の起動", lines: [204]},
-			{section: "正常終了", lines: [223]},
+			{section: "リカバリの強制的な実行", lines: [194]},
+			{section: "読み取り専用の起動", lines: [205]},
+			{section: "正常終了", lines: [224]},
 		]
 		differsFromMySQL: ["name"]
 	}

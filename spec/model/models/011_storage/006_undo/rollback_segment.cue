@@ -92,7 +92,7 @@ rules: {
 		]
 		links: [
 			{to: "rules.commit-page-count", as: "refines"},
-			{to: "rules.log-state-at-end", part: "rows.1 ページに収まり、使用量がページの 3/4 未満の undo ログ"},
+			{to: "rules.log-state-at-end", part: "rows.1"},
 		]
 		source: {section: "ロールバックセグメントと undo スロット", lines: [93]}
 	}

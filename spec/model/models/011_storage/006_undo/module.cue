@@ -165,12 +165,12 @@ elements: {
 		summary: "Consistent Read で見える変更の範囲を決める記録"
 		attributes: {
 			"見えない下限": summary:  "作った時点で次に振るトランザクション ID"
-			"必ず見える上限": summary: "作った時点で進行中だった読み書きトランザクションの ID の最小値で、進行中のものがなければ、見えない下限と同じ値"
+			"必ず見える上限": summary: "下の ID の一覧の最小値で、一覧が空なら、見えない下限と同じ値"
 			"作ったトランザクションの ID":                  {}
 			"作った時点で進行中だった読み書きトランザクションの ID の一覧": {}
 			"パージのためのトランザクション番号の下限":             {}
 		}
-		quantities: [{part: "attributes.必ず見える上限", subject: "必ず見える上限", value: "見えない下限", given: "進行中のものがない"}]
+		quantities: [{part: "attributes.必ず見える上限", subject: "必ず見える上限", value: "見えない下限", given: "一覧が空"}]
 		links: [
 			{to: "flows.consistent-read"},
 			{to: "rules.visibility"},
@@ -332,6 +332,13 @@ relations: {
 		count:  1
 		links:  [{to: "layouts.rollback-segment-header", part: "fields.undo スロット"}]
 		source: {section: "構成要素", lines: [38, 62]}
+	}
+	"segment-logs": {
+		from:   "undo.rollbackSegment"
+		kind:   "aggregates"
+		to:     "undo.log"
+		label:  "undo ログを束ねる"
+		source: {section: "構成要素", lines: [35]}
 	}
 	"log-header":  {from: "undo.log", kind: "composes", to: "undo.log.header", source: {section: "構成要素", lines: [41]}}
 	"log-page":    {from: "undo.log", kind: "composes", to: "undo.log.page", source: {section: "構成要素", lines: [43]}}

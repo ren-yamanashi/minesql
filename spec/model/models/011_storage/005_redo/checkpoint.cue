@@ -5,7 +5,6 @@ rules: {
 		of:        "redo.checkpointLsn"
 		shape:     "invariant"
 		statement: "チェックポイントのスレッドは、フラッシュリストの末尾のブロックの最初の変更の LSN から前後を許す幅を引いた値を候補にする"
-		sequence:  ["フラッシュリストへの追加が済んだ変更の LSN を読む", "フラッシュリストの末尾を読む"]
 		actor:     "チェックポイントのスレッド"
 		exceptions: [{
 			when:      "フラッシュリストが空"
@@ -37,7 +36,20 @@ rules: {
 			{to: "rules.persist-metadata-on-checkpoint", from: "notes.3"},
 			{to: "elements.redo.logFile.logBlock", part: "attributes.データ部", from: "exceptions.2"},
 		]
-		source: {section: "チェックポイントの LSN", lines: [377, 378, 379, 380, 381, 382, 383, 384]}
+		source: {section: "チェックポイントの LSN", lines: [377, 379, 380, 381, 382, 383, 384]}
+	}
+	"checkpoint-read-order": {
+		of:        "redo.checkpointLsn"
+		shape:     "invariant"
+		statement: "チェックポイントのスレッドは、フラッシュリストへの追加が済んだ変更の LSN を読んでから、フラッシュリストの末尾を読む"
+		sequence:  ["フラッシュリストへの追加が済んだ変更の LSN を読む", "フラッシュリストの末尾を読む"]
+		actor:     "チェックポイントのスレッド"
+		links: [
+			{to: "rules.checkpoint-candidate", as: "refines"},
+			{to: "elements.redo.threads.checkpointer"},
+			{to: "elements.flushList"},
+		]
+		source: {section: "チェックポイントの LSN", lines: [378]}
 	}
 	"persist-metadata-on-checkpoint": {
 		of:    "redo.threads.checkpointer"
@@ -93,16 +105,21 @@ rules: {
 		source: {section: "チェックポイントの LSN", lines: [388, 389]}
 	}
 	"checkpointer-interval": {
-		of:         "redo.threads.checkpointer"
-		shape:      "invariant"
-		statement:  "チェックポイントのスレッドは、1 秒 (既定) 待つか起こされるたびに 1 周する"
+		of:        "redo.threads.checkpointer"
+		shape:     "invariant"
+		statement: "チェックポイントのスレッドは、1 秒 (既定) 待つか起こされるたびに 1 周する"
+		exceptions: [{
+			when:      "要求されているチェックポイントをまだ書けていない"
+			statement: "待たずに次の周に入る"
+		}]
 		actor:      "チェックポイントのスレッド"
 		quantities: [{part: "statement", subject: "待つ時間の既定", value: 1, unit: "秒"}]
 		links: [
 			{to: "flows.checkpointer-round"},
 			{to: "rules.checkpointer-round-check"},
+			{to: "rules.checkpointer-round-check", part: "conditions.2", from: "exceptions.1"},
 		]
-		source: {section: "チェックポイントの LSN", lines: [390]}
+		source: {section: "チェックポイントの LSN", lines: [390, 391]}
 	}
 	"checkpointer-round-check": {
 		of:        "redo.threads.checkpointer"
@@ -130,7 +147,7 @@ rules: {
 			{to: "rules.checkpoint-write-condition"},
 			{to: "rules.checkpoint-write-condition", part: "conditions.5", from: "conditions.2"},
 		]
-		source: {section: "チェックポイントの LSN", lines: [391, 392]}
+		source: {section: "チェックポイントの LSN", lines: [392, 393]}
 	}
 	"request-sync-flush": {
 		of:    "redo.threads.checkpointer"
@@ -156,7 +173,7 @@ rules: {
 			{to: "rules.checkpoint-candidate"},
 			{to: "terms.order-window", from: "notes.1"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [529, 534]}
+		source: {section: "空きの確認とチェックポイント", lines: [530, 535]}
 	}
 	"sync-flush-gap": {
 		of:         "redo.threads.checkpointer"
@@ -168,7 +185,7 @@ rules: {
 			{to: "rules.free-check-margin"},
 			{to: "rules.checkpoint-candidate"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [530]}
+		source: {section: "空きの確認とチェックポイント", lines: [531]}
 	}
 	"sync-flush-request-lsn": {
 		of:    "redo.threads.checkpointer"
@@ -187,7 +204,7 @@ rules: {
 			{to: "rules.sync-flush-bound", from: "cases.1"},
 			{to: "rules.checkpoint-candidate", from: "otherwise"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [531]}
+		source: {section: "空きの確認とチェックポイント", lines: [532]}
 	}
 	"sync-flush-lsn-requested-checkpoint": {
 		of:    "redo.threads.checkpointer"
@@ -200,7 +217,7 @@ rules: {
 			{to: "rules.sync-flush-request-lsn", as: "follows"},
 			{to: "rules.checkpoint-write-condition", part: "conditions.5"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [532]}
+		source: {section: "空きの確認とチェックポイント", lines: [533]}
 	}
 	"sync-flush-lsn-limit": {
 		of:    "redo.threads.checkpointer"
@@ -212,7 +229,7 @@ rules: {
 			{to: "rules.request-sync-flush", as: "refines"},
 			{to: "rules.sync-flush-lsn-requested-checkpoint", as: "follows"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [533]}
+		source: {section: "空きの確認とチェックポイント", lines: [534]}
 	}
 	"checkpoint-write-condition": {
 		of:        "redo.threads.checkpointer"
@@ -241,7 +258,7 @@ rules: {
 			{to: "rules.checkpoint-distance", from: "conditions.4"},
 			{to: "rules.aggressive-checkpoint-bound", from: "conditions.4"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [535, 536, 537, 538, 539]}
+		source: {section: "空きの確認とチェックポイント", lines: [536, 537, 538, 539, 540]}
 	}
 	"checkpoint-distance": {
 		of:         "redo.checkpointLsn"
@@ -252,7 +269,7 @@ rules: {
 			{to: "rules.free-check-margin"},
 			{to: "rules.checkpoint-write-condition", part: "conditions.4"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [540]}
+		source: {section: "空きの確認とチェックポイント", lines: [541]}
 	}
 	"wake-file-manager": {
 		of:        "redo.threads.checkpointer"
@@ -266,7 +283,7 @@ rules: {
 			{to: "elements.redo.checkpointLsn"},
 			{to: "rules.consume-previous-file"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [563]}
+		source: {section: "空きの確認とチェックポイント", lines: [564]}
 	}
 	"consume-previous-file": {
 		of:    "redo.threads.fileManager"
@@ -280,7 +297,7 @@ rules: {
 			{to: "rules.recycle-oldest-file", from: "when"},
 			{to: "rules.consumed-file-to-spare"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [564]}
+		source: {section: "空きの確認とチェックポイント", lines: [565]}
 	}
 	"recovery-reads-newer": {
 		of:        "redo.checkpointLsn"
@@ -290,8 +307,11 @@ rules: {
 			when:      "チェックサムが合わない欄"
 			statement: "使わない"
 		}, {
-			when:      "チェックポイントの LSN が 0 か、そのファイルが受け持つ範囲にない欄"
+			when:      "チェックポイントの LSN が 0 の欄"
 			statement: "使わない"
+		}, {
+			when:      "ファイルごとに選んだ、チェックポイントの LSN の大きい方の欄の LSN が、そのファイルの受け持つ範囲にない"
+			statement: "そのファイルの欄は使わない"
 		}]
 		notes:      ["その欄のチェックポイントの LSN から redo ログを読む"]
 		actor:      "クラッシュリカバリ"
@@ -301,9 +321,9 @@ rules: {
 			{to: "layouts.checkpoint-block"},
 			{to: "elements.redo.logFile", from: "notes.1"},
 			{to: "layouts.checkpoint-block", part: "fields.チェックサム", from: "exceptions.1"},
-			{to: "rules.file-lsn-range", from: "exceptions.2"},
+			{to: "rules.file-lsn-range", from: "exceptions.3"},
 		]
-		source: {section: "クラッシュリカバリとの接点", lines: [568, 569, 570]}
+		source: {section: "クラッシュリカバリとの接点", lines: [569, 570, 571, 572]}
 	}
 	"apply-by-page-lsn": {
 		of:         "redo.record"
@@ -316,7 +336,7 @@ rules: {
 			{to: "elements.recovery"},
 			{to: "rules.newest-modification-lsn", part: "notes.1"},
 		]
-		source: {section: "クラッシュリカバリとの接点", lines: [571]}
+		source: {section: "クラッシュリカバリとの接点", lines: [573]}
 	}
 }
 
@@ -382,6 +402,6 @@ flows: {
 			{to: "responsibilities.checkpoint", as: "refines"},
 			{to: "responsibilities.free-space"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [489, 490, 491, 492, 493, 494, 495, 496]}
+		source: {section: "空きの確認とチェックポイント", lines: [490, 491, 492, 493, 494, 495, 496, 497]}
 	}
 }

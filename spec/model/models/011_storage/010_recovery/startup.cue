@@ -146,7 +146,7 @@ flows: {
 				]
 			}
 		}
-		source: {section: "起動", lines: [232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246]}
+		source: {section: "起動", lines: [233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247]}
 	}
 }
 
@@ -163,7 +163,7 @@ rules: {
 			{to: "flows.startup", part: "steps.open-system"},
 			{to: "elements.page"},
 		]
-		source: {section: "起動", lines: [249]}
+		source: {section: "起動", lines: [250]}
 	}
 	"undo-truncate-on-open": {
 		of:     "recovery"
@@ -172,7 +172,7 @@ rules: {
 		then:   "切り捨ての途中のものはやり直す"
 		refs:   [{kind: "module", target: "011_storage/006_undo"}]
 		links:  [{to: "elements.undo"}]
-		source: {section: "起動", lines: [250]}
+		source: {section: "起動", lines: [251]}
 	}
 	"init-purge": {
 		of:    "recovery"
@@ -186,7 +186,7 @@ rules: {
 			{to: "rules.purge-start", from: "notes.1"},
 			{to: "elements.purge"},
 		]
-		source: {section: "起動", lines: [251, 252]}
+		source: {section: "起動", lines: [252, 253]}
 	}
 	"checkpoint-after-dictionary-recovery": {
 		of:        "recovery"
@@ -198,7 +198,7 @@ rules: {
 			{to: "flows.startup", part: "steps.rollback-dictionary", as: "follows"},
 			{to: "elements.redo"},
 		]
-		source: {section: "起動", lines: [253]}
+		source: {section: "起動", lines: [254]}
 	}
 	"replay-ddl-first": {
 		of:        "recovery"
@@ -213,7 +213,7 @@ rules: {
 			{to: "flows.startup", part: "steps.start-background", as: "precedes"},
 			{to: "elements.ddl"},
 		]
-		source: {section: "DDL ログの再生とパージの再開", lines: [270, 271]}
+		source: {section: "DDL ログの再生とパージの再開", lines: [271, 272]}
 	}
 	"purge-start": {
 		of:         "recovery"
@@ -226,6 +226,7 @@ rules: {
 		links: [
 			{to: "responsibilities.resume-order", as: "refines"},
 			{to: "flows.startup", part: "steps.start-background"},
+			{to: "flows.startup", part: "steps.replay-ddl", as: "follows"},
 			{to: "elements.purge"},
 			{to: "elements.recovery.rollbackThread"},
 			{to: "elements.recovery.forceLevel", from: "exceptions.1"},
@@ -233,7 +234,7 @@ rules: {
 			{to: "rules.read-only-startup", from: "exceptions.1"},
 			{to: "rules.read-only-no-purge", from: "exceptions.1"},
 		]
-		source: {section: "DDL ログの再生とパージの再開", lines: [272, 275]}
+		source: {section: "DDL ログの再生とパージの再開", lines: [273, 276]}
 	}
 	"purge-continues": {
 		of:        "recovery"
@@ -246,7 +247,7 @@ rules: {
 			{to: "rules.next-startup-by-setting"},
 			{to: "elements.purge"},
 		]
-		source: {section: "DDL ログの再生とパージの再開", lines: [273]}
+		source: {section: "DDL ログの再生とパージの再開", lines: [274]}
 	}
 	"buffer-restore-after-ddl": {
 		of:         "recovery"
@@ -264,6 +265,6 @@ rules: {
 			{to: "rules.force-level-effects", part: "rows.2", from: "exceptions.1"},
 			{to: "rules.read-only-startup", from: "exceptions.1"},
 		]
-		source: {section: "DDL ログの再生とパージの再開", lines: [274, 275]}
+		source: {section: "DDL ログの再生とパージの再開", lines: [275, 276]}
 	}
 }

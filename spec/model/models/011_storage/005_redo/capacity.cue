@@ -14,7 +14,7 @@ rules: {
 			{to: "rules.free-check-limit"},
 			{to: "elements.redo.checkpointLsn"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [499]}
+		source: {section: "空きの確認とチェックポイント", lines: [500]}
 	}
 	"capacity-bounds": {
 		of:        "redo.logFile"
@@ -66,7 +66,7 @@ rules: {
 			{to: "rules.free-check-capacity", from: "examples.1"},
 			{to: "rules.free-check-wait", from: "examples.1"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [500, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558]}
+		source: {section: "空きの確認とチェックポイント", lines: [501, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559]}
 	}
 	// 切り捨てと切り上げの向きは rounding が持ち、どの数の倍数に丸めるかは、持つ欄がないので式の文で持つ
 	"bound-file-size": {
@@ -79,7 +79,7 @@ rules: {
 			{to: "rules.capacity-bounds", as: "refines"},
 			{to: "rules.file-size"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [501]}
+		source: {section: "空きの確認とチェックポイント", lines: [502]}
 	}
 	"logical-capacity": {
 		of:         "redo.logFile"
@@ -98,7 +98,7 @@ rules: {
 			{to: "rules.file-place", from: "terms.1"},
 			{to: "layouts.file-header", from: "terms.2"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [502, 503, 504, 505]}
+		source: {section: "空きの確認とチェックポイント", lines: [503, 504, 505, 506]}
 	}
 	"writer-capacity": {
 		of:         "redo.logFile"
@@ -114,7 +114,7 @@ rules: {
 			{to: "rules.bound-file-size", from: "terms.1"},
 			{to: "elements.redo.threads.writer"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [506, 507]}
+		source: {section: "空きの確認とチェックポイント", lines: [507, 508]}
 	}
 	"others-capacity": {
 		of:         "redo.logFile"
@@ -129,7 +129,7 @@ rules: {
 			{to: "rules.writer-capacity", as: "follows"},
 			{to: "elements.redo.threads.writer", from: "notes.1"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [508, 509]}
+		source: {section: "空きの確認とチェックポイント", lines: [509, 510]}
 	}
 	"sync-flush-bound": {
 		of:         "redo.logFile"
@@ -142,7 +142,7 @@ rules: {
 			{to: "rules.others-capacity", as: "follows"},
 			{to: "rules.request-sync-flush"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [510]}
+		source: {section: "空きの確認とチェックポイント", lines: [511]}
 	}
 	"aggressive-checkpoint-bound": {
 		of:         "redo.logFile"
@@ -155,7 +155,7 @@ rules: {
 			{to: "rules.sync-flush-bound", as: "follows"},
 			{to: "rules.checkpoint-write-condition", part: "conditions.4"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [511]}
+		source: {section: "空きの確認とチェックポイント", lines: [512]}
 	}
 	"adaptive-flush-bound": {
 		of:         "redo.logFile"
@@ -168,7 +168,7 @@ rules: {
 			{to: "rules.aggressive-checkpoint-bound", as: "follows"},
 			{to: "rules.age-limit"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [512]}
+		source: {section: "空きの確認とチェックポイント", lines: [513]}
 	}
 	"free-check-margin": {
 		of:         "redo.logFile"
@@ -183,7 +183,7 @@ rules: {
 			{to: "terms.data-bytes", from: "notes.1"},
 			{to: "rules.dynamic-metadata-records", from: "terms.1"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [513, 514, 520]}
+		source: {section: "空きの確認とチェックポイント", lines: [514, 515, 521]}
 	}
 	"concurrency-margin": {
 		of:         "redo.logFile"
@@ -208,7 +208,7 @@ rules: {
 			{to: "rules.margin-thread-count", from: "terms.2"},
 			{to: "terms.data-bytes", from: "notes.2"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [515, 516, 517, 518, 519, 560]}
+		source: {section: "空きの確認とチェックポイント", lines: [516, 517, 518, 519, 520, 561]}
 	}
 	"margin-thread-count": {
 		of:               "redo.logFile"
@@ -216,7 +216,7 @@ rules: {
 		statement:        "並行して書く分の余白のスレッドの数は 10 に固定する"
 		quantities:       [{part: "statement", subject: "並行して書く分の余白のスレッドの数", value: 10}]
 		links:            [{to: "rules.concurrency-margin", part: "terms.2", as: "refines"}]
-		source:           {section: "空きの確認とチェックポイント", lines: [562]}
+		source:           {section: "空きの確認とチェックポイント", lines: [563]}
 		differsFromMySQL: true
 	}
 	"free-check-capacity": {
@@ -229,7 +229,7 @@ rules: {
 			{to: "rules.others-capacity"},
 			{to: "rules.free-check-margin"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [521]}
+		source: {section: "空きの確認とチェックポイント", lines: [522]}
 	}
 	"free-check-limit": {
 		of:         "redo.logFile"
@@ -242,7 +242,7 @@ rules: {
 			{to: "rules.free-check-wait"},
 			{to: "rules.free-check-limit-zero"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [522]}
+		source: {section: "空きの確認とチェックポイント", lines: [523]}
 	}
 	"free-check-limit-zero": {
 		of:         "redo.logFile"
@@ -257,7 +257,7 @@ rules: {
 			{to: "rules.free-check-wait"},
 			{to: "elements.redo.threads.writer"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [523]}
+		source: {section: "空きの確認とチェックポイント", lines: [524]}
 	}
 	// バッファプールのモデルの、redo ログの量から書き出しの目標を決める規則は、ここから下の 3 つの規則の値を使う
 	// モデルをまたいで項目を指す形はないので、モジュールを指す
@@ -279,7 +279,7 @@ rules: {
 			{to: "rules.others-capacity", from: "rows.C"},
 			{to: "rules.free-check-margin", from: "rows.M"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [524, 525, 526]}
+		source: {section: "空きの確認とチェックポイント", lines: [525, 526, 527]}
 	}
 	"age-limit": {
 		of:         "redo"
@@ -292,7 +292,7 @@ rules: {
 			{to: "rules.cleaner-inputs", as: "refines"},
 			{to: "rules.adaptive-flush-bound"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [527]}
+		source: {section: "空きの確認とチェックポイント", lines: [528]}
 	}
 	"age-floor-base": {
 		of:         "redo"
@@ -305,6 +305,6 @@ rules: {
 			{to: "rules.cleaner-inputs", as: "refines"},
 			{to: "rules.free-check-capacity"},
 		]
-		source: {section: "空きの確認とチェックポイント", lines: [528]}
+		source: {section: "空きの確認とチェックポイント", lines: [529]}
 	}
 }

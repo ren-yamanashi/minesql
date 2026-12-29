@@ -89,7 +89,7 @@ rules: {
 		then:  "予備のファイルを次のファイルとして使う"
 		actor: "書き込みのスレッド"
 		links: [
-			{to: "rules.consumed-file-to-spare", as: "follows"},
+			{to: "rules.consumed-file-to-spare"},
 			{to: "rules.rename-from-spare"},
 		]
 		source: {section: "redo ログファイル", lines: [300]}
@@ -123,21 +123,22 @@ rules: {
 	"write-ahead-padding": {
 		of:        "redo.threads.writer"
 		shape:     "decision-table"
-		on:        "書き込みのスレッドが、ブロックの途中までを書くとき"
+		on:        "書き込みのスレッドが、redo ログファイルへ書くとき"
 		hitPolicy: "unique"
 		conditions: [
-			"8192 バイト (既定) の区切りへ初めて書く",
-			"すでに埋めて書いた区切りの中",
+			"すでに埋めて書いた範囲の外から書き始める",
+			"書く分が次の 8192 バイト (既定) の区切りまでに収まる",
+			"すでに埋めて書いた範囲の中で、ブロックの途中までを書く",
 		]
 		rows: [
-			{when: ["yes", "no"], then: "その区切りまで埋めて書く"},
-			{when: ["no", "yes"], then: "ログブロックの終わりまでを 0 で埋めて書く"},
+			{when: ["yes", "yes", "no"], then: "その区切りまで埋めて書く"},
+			{when: ["no", "any", "yes"], then: "ログブロックの終わりまでを 0 で埋めて書く"},
 		]
 		notes:   ["埋める範囲は、ファイルの末尾を超えない"]
 		actor:   "書き込みのスレッド"
 		reasons: [{part: "rows.1", kind: "purpose", text: "ファイルシステムが書き込みの前に既存の内容を読むのを防ぐ"}]
 		quantities: [
-			{part: "conditions.1", subject: "書き込みを埋める区切りの大きさの既定", value: 8192, unit: "バイト"},
+			{part: "conditions.2", subject: "書き込みを埋める区切りの大きさの既定", value: 8192, unit: "バイト"},
 			{part: "rows.2", subject: "ログブロックの終わりまでを埋める値", value: 0},
 			{part: "notes.1", subject: "埋める範囲", op: "<=", value: "ファイルの末尾"},
 		]

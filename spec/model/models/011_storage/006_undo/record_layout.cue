@@ -9,7 +9,7 @@ layouts: {
 		base: "undo ログレコードの先頭"
 		fields: [
 			{name: "次のレコードの位置", at: {order: 1}, size: 2, unit: "byte", meaning: "同じページの次の undo ログレコードの先頭の位置"},
-			{name: "型", at: {order: 2}, size: 1, unit: "byte", parts: [{name: "値", value: 11}]},
+			{name: "型", at: {order: 2}, size: 1, unit: "byte", values: {"11": "挿入"}},
 			{name: "undo ログレコードの番号", at: {order: 3}, size: "0xFF で区切る", unit: "byte"},
 			{name: "テーブル ID", at: {order: 4}, size: "0xFF で区切る", unit: "byte", meaning: "行を挿入したテーブル"},
 			{name: "主キーのカラムの長さ", at: {order: 5}, size: "可変長", unit: "byte", meaning: "主キーのカラムごとに置く"},

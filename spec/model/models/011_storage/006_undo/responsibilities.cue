@@ -240,6 +240,7 @@ rationales: {
 		links: [
 			{to: "rules.secondary-no-transaction-id"},
 			{to: "rules.secondary-visibility"},
+			{to: "rules.secondary-lookup-clustered"},
 			{to: "terms.rollback-pointer"},
 			{to: "elements.btreeRecord"},
 		]

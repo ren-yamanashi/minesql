@@ -7,15 +7,21 @@ flows: {
 		of:   "undo"
 		name: "行の変更"
 		steps: {
+			"is-first-write": {
+				kind:     "decision"
+				question: "最初の書き込みか"
+				yes:      "allocate"
+				no:       "write-record"
+			}
 			"allocate": {
 				kind:      "action"
-				text:      "最初の書き込みなら undo ログを割り当てる"
+				text:      "undo ログを割り当てる"
 				actor:     "B+Tree"
 				recipient: "undo ログ"
 				next:      "write-record"
 				links: [
 					{to: "elements.btree"},
-					{to: "rules.assign-segment"},
+					{to: "responsibilities.allocate"},
 					{to: "rules.allocate-log"},
 				]
 			}
@@ -184,7 +190,7 @@ rules: {
 		actor:     "ストレージエンジン"
 		links: [
 			{to: "responsibilities.allocate", as: "refines"},
-			{to: "rules.log-state-at-end", part: "rows.1 ページに収まり、使用量がページの 3/4 未満の undo ログ", from: "cases.1"},
+			{to: "rules.log-state-at-end", part: "rows.1", from: "cases.1"},
 			{to: "rules.reuse-insert-log", from: "cases.1"},
 			{to: "rules.reuse-update-log", from: "cases.1"},
 			{to: "flows.create-log", from: "otherwise"},

@@ -91,20 +91,29 @@ rules: {
 		of:        "undo.readView"
 		shape:     "invariant"
 		statement: "ストレージエンジンは、ページが持つ最大のトランザクション ID を Read View に当てる"
-		exceptions: [{
-			when:      "見えると決まらない"
-			statement: "主キーでクラスタ化インデックスを引き直し、上の手順で版を選ぶ"
-		}]
-		actor: "ストレージエンジン"
-		refs:  [{kind: "module", target: "011_storage/004_btree"}]
+		actor:     "ストレージエンジン"
+		refs:      [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
 			{to: "rules.secondary-no-transaction-id", as: "refines"},
 			{to: "rules.visibility"},
-			{to: "flows.consistent-read", from: "exceptions.1"},
-			{to: "rules.compare-with-secondary", from: "exceptions.1"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "Consistent Read", lines: [349, 350]}
+		source: {section: "Consistent Read", lines: [349]}
+	}
+	"secondary-lookup-clustered": {
+		of:    "undo.readView"
+		shape: "reaction"
+		on:    "ページが持つ最大のトランザクション ID を Read View に当てる"
+		when:  "見えると決まらない"
+		then:  "主キーでクラスタ化インデックスを引き直し、上の手順で版を選ぶ"
+		refs:  [{kind: "module", target: "011_storage/004_btree"}]
+		links: [
+			{to: "rules.secondary-visibility", as: "follows"},
+			{to: "flows.consistent-read"},
+			{to: "rules.compare-with-secondary"},
+			{to: "elements.btreeRecord"},
+		]
+		source: {section: "Consistent Read", lines: [350]}
 	}
 	"previous-version-from-copy": {
 		of:        "undo.log.record"
@@ -208,7 +217,7 @@ rules: {
 		]
 		refs: [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
-			{to: "rules.secondary-visibility", part: "exceptions.1", as: "refines"},
+			{to: "rules.secondary-lookup-clustered", as: "refines"},
 			{to: "flows.consistent-read", part: "steps.previous", from: "conditions.1"},
 			{to: "elements.btreeRecord"},
 		]

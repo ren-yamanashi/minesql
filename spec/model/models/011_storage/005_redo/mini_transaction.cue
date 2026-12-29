@@ -128,19 +128,20 @@ rules: {
 			{to: "elements.buffer"},
 			{to: "rules.reserve-on-commit"},
 		]
-		source: {section: "mini-transaction のコミット", lines: [427, 428]}
+		source: {section: "mini-transaction のコミット", lines: [428, 429]}
 	}
 	"undo-first": {
 		of:        "redo.miniTransaction"
 		shape:     "invariant"
 		on:        "undo ログとデータページを変える操作"
 		statement: "undo ログの mini-transaction を先にコミットする"
+		sequence:  ["undo ログの mini-transaction をコミットする", "データページの mini-transaction をコミットする"]
 		reasons:   [{kind: "consequence", text: "undo ログの redo ログレコードが、データページの redo ログレコードより前の LSN に並ぶ"}]
 		links: [
 			{to: "elements.undo"},
 			{to: "elements.redo.lsn"},
 		]
-		source: {section: "mini-transaction のコミット", lines: [429, 430]}
+		source: {section: "mini-transaction のコミット", lines: [430, 431]}
 	}
 }
 
@@ -214,6 +215,6 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.mini-transaction", part: "cases.1", as: "refines"}]
-		source: {section: "mini-transaction のコミット", lines: [415, 416, 417, 418, 419, 420, 421, 422, 423, 424]}
+		source: {section: "mini-transaction のコミット", lines: [416, 417, 418, 419, 420, 421, 422, 423, 424, 425]}
 	}
 }

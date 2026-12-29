@@ -5,6 +5,7 @@ import "list"
 layouts: {
 	"undo-page-header": {
 		of:   "undo.log.page"
+		on:   "どの undo ページでも"
 		name: "undo ページのヘッダーの欄"
 		base: "ページの先頭"
 		fields: [
@@ -13,7 +14,6 @@ layouts: {
 			{name: "空きの位置", at: 42, size: 2, unit: "byte", meaning: "このページの最初の空きのバイトの位置"},
 			{name: "ページのリストの node", at: 44, size: 12, unit: "byte", meaning: "undo ログのページをつなぐリストの node"},
 		]
-		notes: ["undo ページのヘッダーは、どの undo ページでも持つ"]
 		links: [
 			{to: "elements.undo.log.page", part: "attributes.ログの種類"},
 			{to: "elements.undo.log.page", part: "attributes.空きの位置"},
@@ -26,6 +26,7 @@ layouts: {
 	}
 	"segment-header": {
 		of:   "undo.log.page"
+		on:   "undo ログの先頭ページ"
 		name: "undo ログの segment のヘッダーの欄"
 		base: "ページの先頭"
 		fields: [
@@ -34,7 +35,6 @@ layouts: {
 			{name: "segment header", at: 60, size: 10, unit: "byte", meaning: "undo ログが使う segment"},
 			{name: "ページのリスト", at: 70, size: 16, unit: "byte", meaning: "base node (undo ログのページのリスト)"},
 		]
-		notes: ["undo ログの先頭ページは、続けて undo ログの segment のヘッダーを持つ"]
 		links: [
 			{to: "layouts.undo-page-header", as: "follows"},
 			{to: "elements.undo.log", part: "attributes.状態"},
@@ -68,7 +68,8 @@ layouts: {
 			{to: "elements.undo.log.header", part: "attributes.削除マークを含むかの印"},
 			{to: "elements.undo.log.header", part: "attributes.History List の node"},
 			{to: "terms.transaction-number"},
-			{to: "rules.records-to-purge"},
+			{to: "rules.needs-purge", from: "fields.削除マークを含むかの印"},
+			{to: "rules.to-history-on-commit", from: "fields.トランザクション番号"},
 			{to: "elements.undo.log.record"},
 			{to: "rules.no-xa"},
 			{to: "rules.history-list-form"},

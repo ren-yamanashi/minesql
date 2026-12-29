@@ -13,7 +13,7 @@ rules: {
 			{to: "flows.startup", part: "steps.restore"},
 			{to: "elements.undo"},
 		]
-		source: {section: "未完了のトランザクションの復元", lines: [164, 165]}
+		source: {section: "未完了のトランザクションの復元", lines: [165, 166]}
 	}
 	"restored-state": {
 		of:        "recovery.restoredTransaction"
@@ -32,7 +32,7 @@ rules: {
 			{to: "rules.no-prepared-restore", from: "otherwise"},
 		]
 		source: [
-			{section: "未完了のトランザクションの復元", lines: [166]},
+			{section: "未完了のトランザクションの復元", lines: [167]},
 			{section: "担わないこと", lines: [29]},
 		]
 		differsFromMySQL: ["otherwise"]
@@ -45,7 +45,7 @@ rules: {
 			{to: "rules.restored-state", as: "refines"},
 			{to: "responsibilities.no-xa-restore"},
 		]
-		source:           {section: "未完了のトランザクションの復元", lines: [176]}
+		source:           {section: "未完了のトランザクションの復元", lines: [177]}
 		differsFromMySQL: true
 	}
 	"copy-dictionary-flag": {
@@ -57,7 +57,7 @@ rules: {
 			{to: "elements.recovery.restoredTransaction", part: "attributes.ディクショナリを変更していたかの印"},
 			{to: "elements.undo"},
 		]
-		source: {section: "未完了のトランザクションの復元", lines: [168]}
+		source: {section: "未完了のトランザクションの復元", lines: [169]}
 	}
 	"register-restored": {
 		of:        "recovery.restoredTransaction"
@@ -65,7 +65,7 @@ rules: {
 		statement: "作り直したトランザクションは、ID から引く表に入れる"
 		refs:      [{kind: "module", target: "011_storage/008_transaction"}]
 		links:     [{to: "elements.transaction"}]
-		source:    {section: "未完了のトランザクションの復元", lines: [169]}
+		source:    {section: "未完了のトランザクションの復元", lines: [170]}
 	}
 	"register-active-ids": {
 		of:        "recovery.restoredTransaction"
@@ -78,7 +78,7 @@ rules: {
 			{to: "elements.recovery.restoredTransaction", part: "attributes.進行中かコミット済みか"},
 			{to: "elements.transaction"},
 		]
-		source: {section: "未完了のトランザクションの復元", lines: [170]}
+		source: {section: "未完了のトランザクションの復元", lines: [171]}
 	}
 	"implicit-lock": {
 		of:        "recovery.restoredTransaction"
@@ -87,7 +87,7 @@ rules: {
 		notes:     ["行ロックは作り直さない"]
 		refs:      [{kind: "module", target: "011_storage/007_lock"}]
 		links:     [{to: "rationales.implicit-lock-only"}]
-		source:    {section: "未完了のトランザクションの復元", lines: [171, 172]}
+		source:    {section: "未完了のトランザクションの復元", lines: [172, 173]}
 	}
 	"no-table-lock-restore": {
 		of:               "recovery.restoredTransaction"
@@ -95,7 +95,7 @@ rules: {
 		statement:        "テーブルへの意図排他ロックは取り直さない"
 		refs:             [{kind: "module", target: "011_storage/007_lock"}]
 		links:            [{to: "rules.implicit-lock"}]
-		source:           {section: "未完了のトランザクションの復元", lines: [177]}
+		source:           {section: "未完了のトランザクションの復元", lines: [178]}
 		differsFromMySQL: true
 	}
 	"rollback-dictionary-first": {
@@ -108,7 +108,7 @@ rules: {
 			{to: "flows.startup", part: "steps.rollback-dictionary"},
 			{to: "elements.recovery.restoredTransaction", part: "attributes.ディクショナリを変更していたかの印"},
 		]
-		source: {section: "戻す順序", lines: [257]}
+		source: {section: "戻す順序", lines: [258]}
 	}
 	"cleanup-committed": {
 		of:        "recovery.restoredTransaction"
@@ -121,7 +121,7 @@ rules: {
 			{to: "elements.recovery.restoredTransaction", part: "attributes.進行中かコミット済みか"},
 			{to: "rules.restored-state", part: "otherwise"},
 		]
-		source: {section: "戻す順序", lines: [258]}
+		source: {section: "戻す順序", lines: [259]}
 	}
 	"rollback-rest-background": {
 		of:         "recovery.rollbackThread"
@@ -134,23 +134,25 @@ rules: {
 			{to: "responsibilities.rollback-order", as: "refines"},
 			{to: "flows.startup", part: "steps.start-background"},
 			{to: "elements.recovery.restoredTransaction"},
+			{to: "rules.rollback-dictionary-first"},
+			{to: "elements.recovery.restoredTransaction", part: "attributes.ディクショナリを変更していたかの印"},
 			{to: "elements.recovery.forceLevel", from: "exceptions.1"},
 			{to: "rules.force-level-effects", part: "rows.2", from: "exceptions.1"},
 			{to: "rules.read-only-startup", from: "exceptions.1"},
 		]
-		source: {section: "戻す順序", lines: [259, 260]}
+		source: {section: "戻す順序", lines: [260, 261]}
 	}
 	"metadata-lock-before-continue": {
 		of:        "recovery.rollbackThread"
 		shape:     "invariant"
-		statement: "バックグラウンドのスレッドは、戻すテーブルごとに共有のメタデータロックを取る"
+		statement: "バックグラウンドのスレッドは、戻すテーブルごとに共有のメタデータロックを取り、取り終えてから、起動の手順を先に進ませる"
 		sequence:  ["戻すテーブルごとに共有のメタデータロックを取る", "起動の手順を先に進ませる"]
 		actor:     "バックグラウンドのスレッド"
 		links: [
 			{to: "rules.rollback-rest-background", as: "refines"},
 			{to: "flows.startup", part: "steps.start-background"},
 		]
-		source: {section: "戻す順序", lines: [261, 262]}
+		source: {section: "戻す順序", lines: [262, 263]}
 	}
 	"rollback-active-whole": {
 		of:        "recovery.rollbackThread"
@@ -163,7 +165,7 @@ rules: {
 			{to: "rules.restored-state"},
 			{to: "elements.undo"},
 		]
-		source: {section: "戻す順序", lines: [263]}
+		source: {section: "戻す順序", lines: [264]}
 	}
 	"rollback-as-usual": {
 		of:        "recovery.rollbackThread"
@@ -174,7 +176,7 @@ rules: {
 			{to: "rules.rollback-active-whole", as: "refines"},
 			{to: "elements.transaction"},
 		]
-		source: {section: "戻す順序", lines: [264]}
+		source: {section: "戻す順序", lines: [265]}
 	}
 	"rollback-stops-at-shutdown": {
 		of:         "recovery.rollbackThread"
@@ -190,6 +192,6 @@ rules: {
 			{to: "rules.shutdown-by-setting"},
 			{to: "rules.next-startup-by-setting", from: "notes.1"},
 		]
-		source: {section: "戻す順序", lines: [265, 266]}
+		source: {section: "戻す順序", lines: [266, 267]}
 	}
 }

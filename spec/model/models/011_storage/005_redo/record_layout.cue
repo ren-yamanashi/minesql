@@ -6,7 +6,7 @@ layouts: {
 		name: "redo ログレコードの先頭の欄"
 		base: "redo ログレコードの先頭"
 		fields: [
-			{name: "型", at: {order: 1}, size: 1, unit: "byte", meaning: "型の値 (redo ログレコードが 1 つだけの mini-transaction では 0x80 を OR する)"},
+			{name: "型", at: {order: 1}, size: 1, unit: "byte", meaning: "型の値", flags: {"0x80": "redo ログレコードが 1 つだけの mini-transaction"}},
 			{name: "テーブルスペース ID", at: {order: 2}, size: "可変長", unit: "byte", meaning: "変えたページのテーブルスペース ID"},
 			{name: "ページ番号", at: {order: 3}, size: "可変長", unit: "byte", meaning: "変えたページのページ番号"},
 		]
