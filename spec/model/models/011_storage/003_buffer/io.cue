@@ -9,7 +9,18 @@ flows: {
 			"shutdown": {
 				kind: "action"
 				text: "ストレージエンジンが終了する"
-				next: "count"
+				next: "is-setting-2"
+			}
+			"is-setting-2": {
+				kind:     "decision"
+				question: "正常終了の設定が 2 か"
+				yes:      "no-dump"
+				no:       "count"
+				links:    [{to: "rules.dump", part: "notes.2"}]
+			}
+			"no-dump": {
+				kind: "action"
+				text: "ページ ID を書かない"
 			}
 			"count": {
 				kind: "action"
@@ -38,7 +49,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", as: "refines"}]
-		source: {section: "ダンプと復元", lines: [395, 396, 397]}
+		source: {section: "ダンプと復元", lines: [415, 416, 417, 418, 419]}
 	}
 	"restore-at-startup": {
 		of:      "buffer.lruList"
@@ -48,15 +59,30 @@ flows: {
 			"startup": {
 				kind: "action"
 				text: "ストレージエンジンが起動する"
-				next: "read-file"
+				next: "can-open-file"
+			}
+			"can-open-file": {
+				kind:     "decision"
+				question: "バックグラウンドスレッドがファイルを開けるか"
+				yes:      "read-file"
+				no:       "no-restore"
+				links: [
+					{to: "rules.restore", part: "notes.3"},
+					{to: "rules.dump-file"},
+				]
+			}
+			"no-restore": {
+				kind: "action"
+				text: "読み戻さない"
 			}
 			"read-file": {
 				kind:  "action"
-				text:  "バックグラウンドスレッドが、ファイルのページ ID を読む"
+				text:  "バックグラウンドスレッドが、ファイルの先頭から上限の数までのページ ID を読む"
 				actor: "バックグラウンドスレッド"
 				next:  "sort"
 				links: [
 					{to: "rules.restore"},
+					{to: "rules.restore", part: "notes.4"},
 					{to: "rules.dump-file"},
 				]
 			}
@@ -69,11 +95,21 @@ flows: {
 			"is-space-open": {
 				kind:     "decision"
 				question: "ページ ID ごとに、そのページのテーブルスペースを開けるか"
-				yes:      "read-page"
+				yes:      "is-in-pool"
 				no:       "skip-page"
 				links: [
 					{to: "rules.restore", part: "notes.1"},
 					{to: "elements.tablespace"},
+				]
+			}
+			"is-in-pool": {
+				kind:     "decision"
+				question: "そのページはすでにバッファプールにあるか"
+				yes:      "skip-page"
+				no:       "read-page"
+				links: [
+					{to: "rules.restore", part: "notes.2"},
+					{to: "elements.buffer.pageTable"},
 				]
 			}
 			"read-page": {
@@ -90,7 +126,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", part: "cases.1", as: "refines"}]
-		source: {section: "ダンプと復元", lines: [398, 399, 400, 401, 402]}
+		source: {section: "ダンプと復元", lines: [420, 421, 422, 423, 424, 425, 426, 427, 428]}
 	}
 }
 
@@ -104,7 +140,7 @@ rules: {
 			{to: "elements.tablespace"},
 			{to: "elements.buffer.doublewrite.file"},
 		]
-		source: {section: "ファイルの読み書き", lines: [273, 274]}
+		source: {section: "ファイルの読み書き", lines: [284, 285]}
 	}
 	"sync-after-write": {
 		of:        "buffer"
@@ -115,20 +151,20 @@ rules: {
 			{to: "rules.open-direct"},
 			{to: "elements.tablespace"},
 		]
-		source: {section: "ファイルの読み書き", lines: [275]}
+		source: {section: "ファイルの読み書き", lines: [286]}
 	}
 	"sync-method": {
 		of:        "buffer"
 		shape:     "invariant"
 		statement: "同期には、メタデータの一部を省く同期 (fdatasync) を使う (既定)"
 		links:     [{to: "rules.sync-after-write"}]
-		source:    {section: "ファイルの読み書き", lines: [276]}
+		source:    {section: "ファイルの読み書き", lines: [287]}
 	}
 	"async-io": {
 		of:        "buffer"
 		shape:     "invariant"
 		statement: "読み書きは非同期 I/O で出し、専用のスレッドが完了を受け取る"
-		source:    {section: "ファイルの読み書き", lines: [277]}
+		source:    {section: "ファイルの読み書き", lines: [288]}
 	}
 	"async-io-by-os": {
 		of:     "buffer"
@@ -141,7 +177,7 @@ rules: {
 			{key: ["ほかの OS"], value: ["ストレージエンジンが自分のスレッドで非同期に見せる"]},
 		]
 		links:  [{to: "rules.async-io", as: "refines"}]
-		source: {section: "ファイルの読み書き", lines: [278]}
+		source: {section: "ファイルの読み書き", lines: [289]}
 	}
 	"io-threads": {
 		of:     "buffer"
@@ -159,7 +195,7 @@ rules: {
 			{part: "rows.書き込みのスレッド", subject: "書き込みのスレッドの数", value: 4},
 		]
 		links:  [{to: "rules.async-io", as: "refines"}]
-		source: {section: "ファイルの読み書き", lines: [279, 280]}
+		source: {section: "ファイルの読み書き", lines: [290, 291]}
 	}
 	"io-config": {
 		of:        "buffer"
@@ -176,7 +212,7 @@ rules: {
 			{to: "rules.async-io", from: "notes.1"},
 			{to: "rules.io-threads", from: "notes.1"},
 		]
-		source: {section: "ファイルの読み書き", lines: [283, 284]}
+		source: {section: "ファイルの読み書き", lines: [294, 295]}
 	}
 	"dump": {
 		of:    "buffer.lruList"
@@ -184,17 +220,22 @@ rules: {
 		on:    "終了時"
 		then:  "LRU リストの先頭から一定の割合 (既定 25%) のブロックのページ ID をファイルへ書く"
 		actor: "ストレージエンジン"
-		notes: ["書き出しの割合を掛けた数が 0 になれば、1 ページを書く"]
+		notes: [
+			"書き出しの割合を掛けた数が 0 になれば、1 ページを書く",
+			"正常終了の設定が 2 なら、ストレージエンジンはページ ID を書かない",
+		]
 		quantities: [
 			{part: "then", subject: "書き出す割合の既定", value: 25, unit: "%"},
 			{part: "notes.1", subject: "書くページ", value: 1, unit: "ページ", given: "書き出しの割合を掛けた数が 0"},
+			{part: "notes.2", subject: "正常終了の設定", value: 2},
 		]
 		links: [
 			{to: "responsibilities.dump-restore", as: "refines"},
 			{to: "rules.dump-file"},
 			{to: "terms.page-id"},
 		]
-		source: {section: "ダンプと復元", lines: [406, 414]}
+		refs:   [{kind: "module", target: "011_storage/010_recovery"}]
+		source: {section: "ダンプと復元", lines: [432, 433, 445]}
 	}
 	"restore": {
 		of:    "buffer.lruList"
@@ -202,13 +243,21 @@ rules: {
 		on:    "起動時"
 		then:  ["そのファイルのページ ID を読む", "ページ ID をテーブルスペース ID、ページ番号の順に並べ替える", "ページをディスクから読み込んで LRU リストに戻す"]
 		actor: "バックグラウンドスレッド"
-		notes: ["開けないテーブルスペースのページは読み飛ばす"]
+		notes: [
+			"開けないテーブルスペースのページは読み飛ばす",
+			"すでにバッファプールにあるページも読み飛ばす",
+			"バックグラウンドスレッドは、ファイルを開けなければ読み戻さない",
+			"読み戻しで読むページ ID は、ファイルの先頭から上限の数までで、残りは読まない",
+			"上限は、バッファプールの大きさ / ページサイズ × バッファプールインスタンスの数",
+		]
+		quantities: [{part: "notes.5", subject: "読むページ ID の数の上限", value: "バッファプールの大きさ / ページサイズ × バッファプールインスタンスの数"}]
 		links: [
 			{to: "responsibilities.dump-restore", part: "cases.1", as: "refines"},
 			{to: "rules.dump-file"},
 			{to: "terms.page-id"},
+			{to: "rules.block-count", from: "notes.5"},
 		]
-		source: {section: "ダンプと復元", lines: [407, 412, 413]}
+		source: {section: "ダンプと復元", lines: [434, 435, 440, 441, 442, 443, 444]}
 	}
 	"dump-enabled": {
 		of:        "buffer.lruList"
@@ -218,7 +267,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.restore", as: "refines"},
 		]
-		source: {section: "ダンプと復元", lines: [408]}
+		source: {section: "ダンプと復元", lines: [436]}
 	}
 	"dump-file": {
 		of:         "buffer.lruList"
@@ -232,7 +281,7 @@ rules: {
 			result: "`4294967294,15`"
 		}]
 		links:  [{to: "terms.page-id"}]
-		source: {section: "ダンプと復元", lines: [409, 410]}
+		source: {section: "ダンプと復元", lines: [437, 438]}
 	}
 	"dump-write-order": {
 		of:        "buffer.lruList"
@@ -243,7 +292,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file"},
 		]
-		source: {section: "ダンプと復元", lines: [411]}
+		source: {section: "ダンプと復元", lines: [439]}
 	}
 	"dump-config": {
 		of:        "buffer.lruList"
@@ -253,12 +302,12 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file", as: "refines"},
 		]
-		source: {section: "ダンプと復元", lines: [417]}
+		source: {section: "ダンプと復元", lines: [448]}
 	}
 	"no-online-dump": {
 		of:        "buffer.lruList"
 		shape:     "invariant"
 		statement: "動かしながらの書き出しと読み戻しは持たない"
-		source:    {section: "ダンプと復元", lines: [418]}
+		source:    {section: "ダンプと復元", lines: [449]}
 	}
 }

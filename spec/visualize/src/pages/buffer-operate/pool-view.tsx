@@ -1,6 +1,6 @@
 import { BlockView } from "./block-view";
 import { BLOCK, HEIGHT, placeBlocks, readyPlace, ROW, ROWS, WIDTH } from "./place";
-import type { Pool } from "./pool";
+import { isUntouchedAhead, type Pool } from "./pool";
 import { Files } from "./pool-files";
 import { FlushList, FreeList, LruList, type NameProps, type NameView, PageTable } from "./pool-rows";
 import type { Focus, Part } from "./simulate/trace";
@@ -11,6 +11,9 @@ export const PlainName = ({ name, x, y, isCentered = false }: NameProps) => (
     {name}
   </text>
 );
+
+/** The tag of a block that the read-ahead read a page into and no thread has accessed yet. */
+export const AHEAD_TAG = "先読み";
 
 const BANDS: { part: Part; y: number; height: number }[] = [
   { part: "table", y: ROWS.table - 6, height: 52 },
@@ -66,6 +69,7 @@ export function PoolView({ pool, focus = {}, Name = PlainName }: Props) {
             isReady={pool.ready === block.id}
             isFocused={focus.blocks?.includes(block.id) ?? false}
             isScanned={focus.scanned?.includes(block.id) ?? false}
+            tag={isUntouchedAhead(block) ? AHEAD_TAG : undefined}
           />
         ))}
       </svg>

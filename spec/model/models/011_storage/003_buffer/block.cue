@@ -20,7 +20,7 @@ rules: {
 		]
 		source: [
 			{section: "構成要素", lines: [36]},
-			{section: "ブロック", lines: [111]},
+			{section: "ブロック", lines: [112]},
 		]
 	}
 	"one-page-per-block": {
@@ -35,7 +35,7 @@ rules: {
 			{to: "responsibilities.allocate", as: "refines"},
 			{to: "rules.size-from-config"},
 		]
-		source: {section: "ブロック", lines: [83]}
+		source: {section: "ブロック", lines: [84]}
 	}
 	"pin": {
 		of:        "buffer.block"
@@ -47,7 +47,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.Pin"},
 			{to: "flows.request-page", part: "steps.pin-latch"},
 		]
-		source: {section: "ブロック", lines: [84]}
+		source: {section: "ブロック", lines: [85]}
 	}
 	"evictable": {
 		of:        "buffer.block"
@@ -74,8 +74,8 @@ rules: {
 			{to: "terms.dirty-page"},
 		]
 		source: [
-			{section: "ブロック", lines: [85, 89]},
-			{section: "フリーリストと LRU リスト", lines: [140]},
+			{section: "ブロック", lines: [86, 90]},
+			{section: "フリーリストと LRU リスト", lines: [149]},
 		]
 	}
 	"io-fixed": {
@@ -87,7 +87,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
 			{to: "elements.buffer.flushList"},
 		]
-		source: {section: "ブロック", lines: [88]}
+		source: {section: "ブロック", lines: [89]}
 	}
 	"latch-mode": {
 		of:     "buffer.block"
@@ -107,7 +107,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.ラッチ"},
 			{to: "elements.miniTransaction"},
 		]
-		source: {section: "ブロック", lines: [90, 91]}
+		source: {section: "ブロック", lines: [91, 92]}
 	}
 	"record-lsn": {
 		of:    "buffer.block"
@@ -120,7 +120,7 @@ rules: {
 			{to: "elements.miniTransaction"},
 			{to: "elements.buffer.block", part: "attributes.最新の変更の LSN"},
 		]
-		source: {section: "ブロック", lines: [92]}
+		source: {section: "ブロック", lines: [93]}
 	}
 	"first-modification": {
 		of:    "buffer.block"
@@ -137,7 +137,7 @@ rules: {
 			{to: "rules.first-modification-lsn"},
 			{to: "rules.flush-list-head"},
 		]
-		source: {section: "ブロック", lines: [92, 93]}
+		source: {section: "ブロック", lines: [93, 94]}
 	}
 	"record-after-redo-copy": {
 		of:        "buffer.block"
@@ -151,7 +151,7 @@ rules: {
 			{to: "elements.miniTransaction"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ブロック", lines: [94]}
+		source: {section: "ブロック", lines: [95]}
 	}
 	"modify-count-init": {
 		of:         "buffer.block"
@@ -160,7 +160,7 @@ rules: {
 		then:       "ページの変更回数を 0 にする"
 		quantities: [{part: "then", subject: "ページの変更回数", value: 0}]
 		links:      [{to: "elements.buffer.block", part: "attributes.ページの変更回数"}]
-		source:     {section: "ブロック", lines: [96]}
+		source:     {section: "ブロック", lines: [97]}
 	}
 	"modify-count-increment": {
 		of:     "buffer.block"
@@ -192,7 +192,7 @@ rules: {
 			{to: "elements.btree"},
 			{to: "rules.free-removes-from-table"},
 		]
-		source: {section: "ブロック", lines: [97, 98, 99, 100, 101, 102, 112]}
+		source: {section: "ブロック", lines: [98, 99, 100, 101, 102, 103, 113]}
 	}
 	"saved-position-valid": {
 		of:         "buffer.block"
@@ -207,7 +207,7 @@ rules: {
 			{to: "elements.btree"},
 			{to: "rules.modify-count-increment"},
 		]
-		source: {section: "ブロック", lines: [103]}
+		source: {section: "ブロック", lines: [104]}
 	}
 	"mutex-order": {
 		of:        "buffer"
@@ -222,7 +222,7 @@ rules: {
 			{to: "elements.buffer.freeList"},
 			{to: "elements.buffer.flushList"},
 		]
-		source: {section: "ブロック", lines: [104, 105]}
+		source: {section: "ブロック", lines: [105, 106]}
 	}
 	"free-removes-from-table": {
 		of:    "buffer.block"
@@ -235,7 +235,7 @@ rules: {
 			{to: "elements.buffer.pageTable"},
 			{to: "rules.page-table-entries"},
 		]
-		source: {section: "ブロック", lines: [106]}
+		source: {section: "ブロック", lines: [107]}
 	}
 	"size-from-config": {
 		of:        "buffer"
@@ -245,7 +245,7 @@ rules: {
 			{to: "responsibilities.allocate"},
 			{to: "responsibilities.no-resize"},
 		]
-		source: {section: "ブロック", lines: [108]}
+		source: {section: "ブロック", lines: [109]}
 	}
 	"block-count": {
 		of:         "buffer"
@@ -256,7 +256,7 @@ rules: {
 			{to: "elements.buffer.block"},
 			{to: "rules.size-from-config"},
 		]
-		source: {section: "ブロック", lines: [110]}
+		source: {section: "ブロック", lines: [111]}
 	}
 }
 
@@ -319,6 +319,6 @@ flows: {
 			}
 		}
 		refs:   [{kind: "module", target: "011_storage/005_redo"}]
-		source: {section: "ページの変更", lines: [357, 358, 359]}
+		source: {section: "ページの変更", lines: [377, 378, 379]}
 	}
 }

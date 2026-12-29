@@ -63,11 +63,21 @@ flows: {
 			"pin-latch": {
 				kind:    "action"
 				text:    "ブロックの Pin を増やし、ラッチを取得する"
-				next:    "is-old"
+				next:    "is-evicted"
 				latches: [{on: "ブロック"}]
 				links: [
 					{to: "elements.buffer.block", part: "attributes.Pin"},
 					{to: "elements.buffer.block", part: "attributes.ラッチ"},
+				]
+			}
+			"is-evicted": {
+				kind:     "decision"
+				question: "追い出しが 1 度でも起きたか"
+				yes:      "is-old"
+				no:       "return"
+				links: [
+					{to: "rules.promote-old", part: "rows.1"},
+					{to: "elements.buffer.lruList", part: "attributes.追い出した回数"},
 				]
 			}
 			"is-old": {
@@ -93,7 +103,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.provide-page", as: "refines"}]
-		source: {section: "ページの要求", lines: [292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305]}
+		source: {section: "ページの要求", lines: [303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318]}
 	}
 	"read-ahead": {
 		of:      "buffer"
@@ -112,12 +122,26 @@ flows: {
 			"is-border": {
 				kind:     "decision"
 				question: "そのページは先読みの単位の先頭か末尾か"
-				yes:      "is-pending"
+				yes:      "is-trx-sys"
 				no:       "skip"
 				links: [
 					{to: "rules.read-ahead-trigger"},
 					{to: "rules.read-ahead-unit"},
 				]
+			}
+			"is-trx-sys": {
+				kind:     "decision"
+				question: "そのページはトランザクションシステムのページか"
+				yes:      "skip"
+				no:       "is-unit-outside"
+				links:    [{to: "rules.read-ahead-skip", part: "conditions.4"}]
+			}
+			"is-unit-outside": {
+				kind:     "decision"
+				question: "そのページを含む単位がファイルの外にはみ出すか"
+				yes:      "skip"
+				no:       "is-pending"
+				links:    [{to: "rules.read-ahead-skip", part: "conditions.5"}]
 			}
 			"is-pending": {
 				kind:     "decision"
@@ -128,7 +152,7 @@ flows: {
 			}
 			"is-missed": {
 				kind:     "decision"
-				question: "単位の中の外れの数が 64 − 閾値を超えているか"
+				question: "単位の中の外れの数が、許す数を超えているか"
 				yes:      "skip"
 				no:       "is-linked"
 				links: [
@@ -171,7 +195,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.read-ahead", as: "refines"}]
-		source: {section: "線形先読み", lines: [322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334]}
+		source: {section: "線形先読み", lines: [335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351]}
 	}
 }
 
@@ -191,7 +215,7 @@ rules: {
 			{to: "flows.single-page-flush"},
 			{to: "rules.free-block-attempts"},
 		]
-		source: {section: "ページの要求", lines: [308, 309]}
+		source: {section: "ページの要求", lines: [321, 322]}
 	}
 	"wake-cleaner": {
 		of:        "buffer.pageCleaner"
@@ -205,7 +229,7 @@ rules: {
 			{to: "flows.request-page", part: "steps.flush-one"},
 			{to: "rules.free-block-attempts", part: "notes.1"},
 		]
-		source: {section: "ページの要求", lines: [310]}
+		source: {section: "ページの要求", lines: [323]}
 	}
 	"free-block-attempts": {
 		of:     "buffer"
@@ -220,7 +244,7 @@ rules: {
 				notes: ["1 回目の走査で見つからなければ、ほかのスレッドの 1 回目の走査も止める (次のまとめ書きで戻す)"]
 			},
 			{key: ["2 回目"], value: ["LRU リスト全体を走査する"]},
-			{key: ["3 回目以降"], value: ["2 回目と同じことを、10 ミリ秒待ってから行う"]},
+			{key: ["3 回目以降"], value: ["LRU リスト全体を走査し、見つからなければ、ページクリーナーを起こした後に 10 ミリ秒待つ"]},
 		]
 		notes: ["どの回も、走査で見つからなければ、LRU の末尾のダーティーページ 1 つを書き出してフリーリストへ戻し、次の回へ進む"]
 		quantities: [
@@ -232,24 +256,25 @@ rules: {
 			{to: "rules.free-block-order", as: "refines"},
 			{to: "flows.single-page-flush"},
 			{to: "flows.batch-write", from: "rows.1 回目"},
+			{to: "rules.wake-cleaner", from: "rows.3 回目以降"},
 			{to: "rules.free-removes-from-table", from: "notes.1"},
 		]
-		source: {section: "ページの要求", lines: [311, 312, 313, 314, 315, 316]}
+		source: {section: "ページの要求", lines: [324, 325, 326, 327, 328, 329]}
 	}
 	"read-ahead-trigger": {
 		of:    "buffer"
 		shape: "reaction"
-		on:    "ページを読み込む"
-		when:  "読み込みが初めてのアクセスで、そのページが先読みの単位の先頭か末尾"
+		on:    "ページを要求する"
+		when:  "ブロックへの最初のアクセスで、そのブロックのページが先読みの単位の先頭か末尾"
 		then:  "線形先読みを判定する"
 		actor: "ストレージエンジン"
 		links: [
 			{to: "responsibilities.read-ahead", as: "refines"},
-			{to: "flows.request-page", part: "steps.read", as: "follows"},
+			{to: "flows.request-page", as: "follows"},
 			{to: "rules.read-ahead-unit"},
 			{to: "rules.read-ahead-misses"},
 		]
-		source: {section: "線形先読み", lines: [337]}
+		source: {section: "線形先読み", lines: [354]}
 	}
 	"read-ahead-unit": {
 		of:         "buffer"
@@ -259,7 +284,7 @@ rules: {
 		notes:      ["上限は 64 ページ"]
 		quantities: [{part: "notes.1", subject: "先読みの単位", op: "<=", value: 64, unit: "ページ"}]
 		links:      [{to: "rules.block-count"}]
-		source:     {section: "線形先読み", lines: [338]}
+		source:     {section: "線形先読み", lines: [355]}
 	}
 	"read-ahead-misses": {
 		of:        "buffer"
@@ -281,7 +306,7 @@ rules: {
 			{to: "rules.read-ahead-trigger", as: "refines"},
 			{to: "elements.buffer.block", part: "attributes.最初にアクセスした時刻"},
 		]
-		source: {section: "線形先読み", lines: [339, 340, 341, 342]}
+		source: {section: "線形先読み", lines: [358, 359, 360, 361]}
 	}
 	"read-ahead-threshold": {
 		of:    "buffer"
@@ -289,13 +314,18 @@ rules: {
 		on:    "外れの数を数えた"
 		when:  "外れの数が 64 − 閾値 (既定 56 なので 8) を超えた"
 		then:  "先読みしない"
+		notes: ["先読みの単位が 64 − 閾値 より小さければ、許す数は先読みの単位"]
 		quantities: [
 			{part: "when", subject: "外れの数", op: ">", value: "64 − 閾値"},
 			{part: "when", subject: "閾値の既定", value: 56},
 			{part: "when", subject: "外れの数", op: ">", value: 8, given: "閾値が既定の 56"},
+			{part: "notes.1", subject: "許す数", value: "先読みの単位", given: "先読みの単位が 64 − 閾値 より小さい"},
 		]
-		links:  [{to: "rules.read-ahead-misses"}]
-		source: {section: "線形先読み", lines: [339, 343]}
+		links: [
+			{to: "rules.read-ahead-misses"},
+			{to: "rules.read-ahead-unit", from: "notes.1"},
+		]
+		source: {section: "線形先読み", lines: [358, 362, 363]}
 	}
 	"read-ahead-range": {
 		of:     "buffer"
@@ -324,7 +354,7 @@ rules: {
 			{to: "rules.read-ahead-unit"},
 			{to: "elements.tablespace"},
 		]
-		source: {section: "線形先読み", lines: [344, 345, 346, 350, 351, 352, 353]}
+		source: {section: "線形先読み", lines: [364, 365, 366, 370, 371, 372, 373]}
 	}
 	"read-ahead-skip": {
 		of:        "buffer"
@@ -335,11 +365,15 @@ rules: {
 			"前後のページ番号が単位の先頭か末尾でない",
 			"読み込む単位がファイルの外にはみ出す",
 			"未完了の読み込みがブロック数の半分を超えている",
+			"そのページがトランザクションシステムのページ",
+			"そのページを含む単位がファイルの外にはみ出す",
 		]
 		rows: [
-			{when: ["yes", "any", "any"], then: "先読みしない"},
-			{when: ["any", "yes", "any"], then: "先読みしない"},
-			{when: ["any", "any", "yes"], then: "先読みしない"},
+			{when: ["yes", "any", "any", "any", "any"], then: "先読みしない"},
+			{when: ["any", "yes", "any", "any", "any"], then: "先読みしない"},
+			{when: ["any", "any", "yes", "any", "any"], then: "先読みしない"},
+			{when: ["any", "any", "any", "yes", "any"], then: "先読みしない"},
+			{when: ["any", "any", "any", "any", "yes"], then: "先読みしない"},
 		]
 		quantities: [{part: "conditions.3", subject: "未完了の読み込み", op: ">", value: "ブロック数 / 2"}]
 		links: [
@@ -347,6 +381,7 @@ rules: {
 			{to: "rules.read-ahead-range", from: "conditions.1", as: "refines"},
 			{to: "rules.block-count", from: "conditions.3"},
 		]
-		source: {section: "線形先読み", lines: [337, 347, 348, 349]}
+		refs:   [{kind: "module", target: "011_storage/002_page"}]
+		source: {section: "線形先読み", lines: [354, 356, 357, 367, 368, 369]}
 	}
 }

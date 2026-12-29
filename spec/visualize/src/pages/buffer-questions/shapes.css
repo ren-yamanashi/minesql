@@ -104,6 +104,17 @@
   padding: 3px 8px;
 }
 
+/* A table to know before the question, in the middle of the page like the question below it */
+.buffer-qa-lead {
+  width: fit-content;
+  margin: 0 auto 16px;
+}
+
+.buffer-qa-lead p {
+  margin: 0;
+  font-weight: 700;
+}
+
 .buffer-qa-values .buffer-qa-item {
   background: var(--surface-muted);
 }

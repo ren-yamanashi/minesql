@@ -1,6 +1,9 @@
 import { BLOCK, type Point } from "./place";
 import { type Block, isDirty } from "./pool";
 
+/** Over the top edge of the block, since a block in use has a text on every line inside and its latch below. */
+const TAG = { width: 38, height: 13, y: -9 };
+
 /** What the block is doing or holding, in the words of the picture. */
 export function statusOf(block: Block, isReady: boolean): string {
   if (block.io === "read") return "読み込み中";
@@ -15,9 +18,11 @@ type Props = {
   isReady: boolean;
   isFocused: boolean;
   isScanned: boolean;
+  /** A short word about the block that its texts do not say, for a picture that has room over the block. */
+  tag?: string;
 };
 
-export function BlockView({ block, place, isReady, isFocused, isScanned }: Props) {
+export function BlockView({ block, place, isReady, isFocused, isScanned, tag }: Props) {
   const classes = [
     "pool-block",
     block.page === undefined && "is-empty",
@@ -42,6 +47,14 @@ export function BlockView({ block, place, isReady, isFocused, isScanned }: Props
         <text className="pool-block-pin" x={middle} y="70">
           Pin {block.pins}
         </text>
+      )}
+      {tag !== undefined && (
+        <g className="pool-tag">
+          <rect x={middle - TAG.width / 2} y={TAG.y} width={TAG.width} height={TAG.height} rx="6.5" />
+          <text x={middle} y={TAG.y + 10}>
+            {tag}
+          </text>
+        </g>
       )}
       {block.latch !== undefined && (
         <g className={`pool-latch is-${block.latch.toLowerCase()}`}>

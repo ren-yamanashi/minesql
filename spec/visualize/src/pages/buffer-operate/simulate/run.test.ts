@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { bufferFlows, bufferRules } from "../model-text";
-import { blockOf, type Copy, isDirty, isOld, midpointOf, type Pool, startPool } from "../pool";
+import { blockOf, type Copy, isDirty, isOld, isUntouchedAhead, midpointOf, type Pool, startPool } from "../pool";
 import { ruleTitle } from "../rule-title";
 import {
   AHEAD_UNIT,
@@ -30,6 +30,8 @@ const rulesOf = (frames: readonly Frame[]): string[] =>
 const partOf = (frames: readonly Frame[], id: string): string | undefined =>
   frames.flatMap(({ rules = [] }) => rules).find(({ rule }) => rule === id)?.part;
 const last = (frames: readonly Frame[]): Pool => frames.at(-1)?.pool as Pool;
+/** The blocks that the picture tags as read ahead. */
+const taggedIn = (pool: Pool): number[] => pool.blocks.filter(isUntouchedAhead).map(({ id }) => id);
 
 /** The notes of the blocks read into past the midpoint that say the midpoint moved when it did not, or do not say so when it did. */
 function wrongMidpointNotesIn(pool: Pool, frames: readonly Frame[]): string[] {
@@ -71,7 +73,7 @@ describe("run", () => {
       "insert-midpoint",
       "read",
       "pin-latch",
-      "is-old:no",
+      "is-evicted:no",
       "first-access",
       "is-border:no",
       "skip",
@@ -196,6 +198,8 @@ describe("run", () => {
     expect(stepsOf(late)).toContain("promote");
     expect(blockOf(last(late), last(late).lru[0]).page).toBe(ABSENT);
     expect(stepsOf(before)).not.toContain("promote");
+    expect(stepsOf(before)).toContain("is-evicted:no");
+    expect(partOf(before, "promote-old")).toBe("rows.1");
   });
 
   it("moves a block of the New Sublist to the head only after enough evictions", () => {
@@ -449,7 +453,15 @@ describe("run, at the first access to a page", () => {
     // THEN
     const read = last(frames);
     expect(stepsOf(frames)).toEqual(
-      expect.arrayContaining(["first-access", "is-border:yes", "is-pending:no", "is-missed:no", ...AHEAD]),
+      expect.arrayContaining([
+        "first-access",
+        "is-border:yes",
+        "is-trx-sys:no",
+        "is-unit-outside:no",
+        "is-pending:no",
+        "is-missed:no",
+        ...AHEAD,
+      ]),
     );
     expect(stepsOf(frames).filter((step) => step === "read-unit")).toHaveLength(AHEAD_UNIT);
     const ahead = [5, 6, 7, 8].map((page) => blockOf(read, read.table[page]));
@@ -485,6 +497,20 @@ describe("run, at the first access to a page", () => {
     expect(stepsOf(again)).not.toContain("first-access");
     expect(stepsOf(first)).toEqual(expect.arrayContaining(["in-table:yes", "first-access", ...AHEAD]));
     expect([9, 10, 11, 12].map((page) => last(first).table[page])).not.toContain(undefined);
+  });
+
+  it("tags the blocks of the pages read ahead, each until the first access to it", () => {
+    // GIVEN
+    const pool = after(startPool(), reads(1, 2, 3));
+
+    // WHEN
+    const ahead = last(run(pool, { kind: "read", page: 4 }));
+    const accessed = last(run(ahead, { kind: "read", page: 6 }));
+
+    // THEN
+    expect(taggedIn(pool)).toEqual([]);
+    expect(pagesOf(ahead, taggedIn(ahead))).toEqual([5, 6, 7, 8]);
+    expect(pagesOf(accessed, taggedIn(accessed))).toEqual([5, 7, 8]);
   });
 
   it("reads ahead with one miss in the unit, and not with two", () => {
@@ -542,7 +568,7 @@ describe("run, at the first access to a page", () => {
 
 describe("run, of a restart", () => {
   const restart: Operation = { kind: "restart" };
-  const DUMPED = ["shutdown", "count", "write-incomplete", "rename"];
+  const DUMPED = ["shutdown", "is-setting-2:no", "count", "write-incomplete", "rename"];
 
   it("writes the page IDs of a quarter of the LRU list from its head, and reads those pages back in their order", () => {
     // GIVEN
@@ -557,11 +583,14 @@ describe("run, of a restart", () => {
     expect(stepsOf(frames)).toEqual([
       ...DUMPED,
       "startup",
+      "can-open-file:yes",
       "read-file",
       "sort",
       "is-space-open:yes",
+      "is-in-pool:no",
       "read-page",
       "is-space-open:yes",
+      "is-in-pool:no",
       "read-page",
     ]);
     expect(restarted.dump).toEqual({ pages: [5, 8], isIncomplete: false });
@@ -588,7 +617,7 @@ describe("run, of a restart", () => {
     const frames = run(startPool(), restart);
 
     // THEN
-    expect(stepsOf(frames)).toEqual([...DUMPED, "startup", "read-file"]);
+    expect(stepsOf(frames)).toEqual([...DUMPED, "startup", "can-open-file:yes", "read-file"]);
     expect(last(frames).dump).toEqual({ pages: [], isIncomplete: false });
     expect(last(frames).lru).toEqual([]);
     expect(frames.at(-1)?.result).toBe("読み戻すページは無かった");
@@ -608,9 +637,11 @@ describe("run, of a restart", () => {
     const pool = after(startPool(), [...modifies(1, 2), wait]);
 
     // WHEN
-    const restarted = last(run(pool, restart));
+    const frames = run(pool, restart);
 
     // THEN
+    const restarted = last(frames);
+    expect(rulesOf(frames.slice(0, 1))).toEqual(["flush-at-shutdown"]);
     expect(restarted.disk).toEqual({ 1: blockOf(pool, pool.table[1]).newestLsn, 2: pool.lsn });
     expect(restarted.redoSynced).toBe(pool.lsn);
     expect(restarted.lsn).toBe(pool.lsn);
@@ -630,6 +661,21 @@ describe("run, of a restart", () => {
     expect(restarted.evictions).toBe(0);
     expect(restarted.blocks.filter(({ accessedAt }) => accessedAt !== undefined)).toEqual([]);
     expect(restarted.blocks.filter(({ page }) => page !== undefined)).toHaveLength(3);
+  });
+
+  it("does not tag the blocks of the pages read back as read ahead, though no thread has accessed them", () => {
+    // GIVEN the pages at the head of the LRU list were read ahead
+    const pool = after(startPool(), reads(1, 2, 3, 4));
+    const dumped = pagesOf(pool, pool.lru.slice(0, 2));
+
+    // WHEN
+    const restarted = last(run(pool, restart));
+
+    // THEN
+    expect(pagesOf(pool, taggedIn(pool))).toEqual(expect.arrayContaining(dumped));
+    expect(pagesOf(restarted, restarted.lru).toSorted()).toEqual(dumped.toSorted());
+    expect(restarted.blocks.filter(({ accessedAt }) => accessedAt !== undefined)).toEqual([]);
+    expect(taggedIn(restarted)).toEqual([]);
   });
 });
 
@@ -686,7 +732,39 @@ function uncopiedIn(pool: Pool, frames: readonly Frame[]): number[] {
   });
 }
 
+/**
+ * The blocks that each frame is to tag: those a step of the read-ahead read a page into, while they have that page
+ * and no time of a first access. `ahead` has the page of each such block, from the operations before as well.
+ */
+function untouchedAheadIn(ahead: Map<number, number | undefined>, frames: readonly Frame[]): number[][] {
+  return frames.map(({ pool, path, focus }) => {
+    const isRead = path.some(({ flow, step }) => flow === "read-ahead" && step === "read-unit");
+    if (isRead) for (const id of focus?.blocks ?? []) ahead.set(id, blockOf(pool, id).page);
+    for (const [id, page] of ahead) if (blockOf(pool, id).page !== page) ahead.delete(id);
+    const untouched = [...ahead.keys()].filter((id) => blockOf(pool, id).accessedAt === undefined);
+    return untouched.toSorted((one, other) => one - other);
+  });
+}
+
 describe("run, on any pool", () => {
+  it("tags a block only while the read-ahead has read its page in and no thread has accessed it", async () => {
+    await fc.assert(
+      fc.property(operations, (list) => {
+        let pool = startPool();
+        const ahead = new Map<number, number | undefined>();
+        // GIVEN pages read ahead before the operations, which seldom read a unit in order by themselves
+        for (const operation of [...reads(1, 2, 3, 4), ...list]) {
+          // WHEN
+          const frames = run(pool, operation);
+          pool = last(frames);
+
+          // THEN
+          expect(frames.map((frame) => taggedIn(frame.pool))).toEqual(untouchedAheadIn(ahead, frames));
+        }
+      }),
+    );
+  });
+
   it("keeps the shape of the pool, follows the flows of the model, and names rules the model has", async () => {
     await fc.assert(
       fc.property(operations, (list) => {

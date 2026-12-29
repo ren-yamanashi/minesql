@@ -1,6 +1,6 @@
 import { visits } from "../../operate/simulate/trace";
 import { blockOf, DUMP_FILE, insertRead, setBlock, SPACE, startPool, takeFree } from "../pool";
-import { DUMP_PERCENT, OLD_MIN_LENGTH } from "../scale";
+import { BLOCKS, DUMP_PERCENT, OLD_MIN_LENGTH } from "../scale";
 import { Trace } from "./trace";
 import { type Batch, endBatch, stackPage } from "./write";
 
@@ -21,6 +21,7 @@ function flushAll(trace: Trace): void {
   trace.show({
     text: "終了するときに、ダーティーページをすべてディスクへ書き出す",
     note: `ページ ${pages.join("、")} を、redo ログ、二重書き込みファイル、データファイルの順に書く。このシミュレーションでは 1 ステップにまとめる`,
+    rules: [{ rule: "flush-at-shutdown" }],
     focus: { blocks: dirty, pages, parts: ["redo", "doublewrite-flush", "flush"] },
   });
 }
@@ -38,8 +39,8 @@ function dump(trace: Trace): void {
   const ids = lru.slice(0, lru.length === 0 ? 0 : Math.max(scaled, 1));
   const pages = ids.map((id) => blockOf(trace.pool, id).page as number);
   trace.show({
-    path: visits(DUMP, "shutdown", "count"),
-    note: countNote(lru.length, scaled),
+    path: visits(DUMP, "shutdown", "is-setting-2:no", "count"),
+    note: `このシミュレーションの正常終了の設定は、既定の 1。${countNote(lru.length, scaled)}`,
     rules: [{ rule: "dump" }],
     focus: { blocks: ids, parts: ["lru"] },
   });
@@ -75,7 +76,7 @@ function restore(trace: Trace): void {
   const pages = file?.pages ?? [];
   if (pages.length === 0) {
     trace.show({
-      path: visits(RESTORE, "read-file"),
+      path: visits(RESTORE, "can-open-file:yes", "read-file"),
       note: `${DUMP_FILE} にページ ID が無いので、読み戻すページは無い`,
       focus: { parts: ["dump"] },
       result: "読み戻すページは無かった",
@@ -83,9 +84,9 @@ function restore(trace: Trace): void {
     return;
   }
   trace.show({
-    path: visits(RESTORE, "read-file"),
-    note: `${DUMP_FILE} から、ページ ${pages.join("、")} のページ ID を読む`,
-    rules: [{ rule: "restore" }, { rule: "dump-file" }],
+    path: visits(RESTORE, "can-open-file:yes", "read-file"),
+    note: `${DUMP_FILE} から、ページ ${pages.join("、")} のページ ID を読む。ページ ID は ${pages.length} 個で、上限 (このシミュレーションではブロックの数の ${BLOCKS}) を超えない`,
+    rules: [{ rule: "restore", part: "notes.4" }, { rule: "dump-file" }],
     focus: { parts: ["dump"] },
   });
   const sorted = pages.toSorted((one, other) => one - other);
@@ -102,9 +103,9 @@ function restore(trace: Trace): void {
     trace.pool = setBlock(insertRead(takeFree(trace.pool), page), id, { newestLsn: disk[page] });
     read.push(id);
     trace.show({
-      path: visits(RESTORE, "is-space-open:yes", "read-page"),
+      path: visits(RESTORE, "is-space-open:yes", "is-in-pool:no", "read-page"),
       text: `ページ ${page} をディスクから読み込んで LRU リストに戻す`,
-      note: `このシミュレーションのテーブルスペースは 1 つで、いつでも開ける。フリーリストの先頭のブロック ${id} を取り出し、${isShort ? "LRU リストの先頭" : "Old Sublist の先頭のブロックの直後"}に入れ、ページテーブルに登録する。要求されたページではないので、最初にアクセスした時刻は記録しない`,
+      note: `このシミュレーションのテーブルスペースは 1 つで、いつでも開ける。ページ ${page} は、まだバッファプールに無い。フリーリストの先頭のブロック ${id} を取り出し、${isShort ? "LRU リストの先頭" : "Old Sublist の先頭のブロックの直後"}に入れ、ページテーブルに登録する。要求されたページではないので、最初にアクセスした時刻は記録しない`,
       rules: [
         isShort
           ? { rule: "no-midpoint-while-short" }

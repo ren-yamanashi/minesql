@@ -109,8 +109,17 @@ function touch(trace: Trace, id: number): void {
   const { clock, evictions } = trace.pool;
   if (accessedAt === undefined) trace.pool = setBlock(trace.pool, id, { accessedAt: clock });
   const focus = { blocks: [id] };
+  if (evictions === 0) {
+    trace.show({
+      path: steps("is-evicted:no"),
+      note: "追い出しがまだ 1 度も起きていないので、ブロックを LRU リストの中で動かさない",
+      rules: isOld(trace.pool, id) ? [{ rule: "promote-old", part: "rows.1" }] : undefined,
+      focus,
+    });
+    return;
+  }
   if (!isOld(trace.pool, id)) {
-    trace.show({ path: steps("is-old:no"), note: "Old Sublist のブロックではない", focus });
+    trace.show({ path: steps("is-evicted:yes", "is-old:no"), note: "Old Sublist のブロックではない", focus });
     const since = evictions - evictionsAtHead;
     if (since < MOVE_AFTER || trace.pool.lru[0] === id) return;
     trace.pool = moveToHead(trace.pool, id);
@@ -123,22 +132,20 @@ function touch(trace: Trace, id: number): void {
     return;
   }
   const waited = accessedAt === undefined ? 0 : clock - accessedAt;
-  if (evictions === 0 || waited < OLD_SECONDS) {
+  if (waited < OLD_SECONDS) {
     trace.show({
-      path: steps("is-old:no"),
+      path: steps("is-evicted:yes", "is-old:no"),
       note:
-        evictions === 0
-          ? "追い出しがまだ 1 度も起きていないので、昇格させない"
-          : accessedAt === undefined
-            ? "今が最初のアクセスなので、時刻を記録するだけで昇格させない"
-            : `最初のアクセスから ${waited} 秒しかたっていないので、昇格させない`,
-      rules: [{ rule: "promote-old", part: evictions === 0 ? "rows.1" : "rows.3" }],
+        accessedAt === undefined
+          ? "今が最初のアクセスなので、時刻を記録するだけで昇格させない"
+          : `最初のアクセスから ${waited} 秒しかたっていないので、昇格させない`,
+      rules: [{ rule: "promote-old", part: "rows.3" }],
       focus,
     });
     return;
   }
   trace.show({
-    path: steps("is-old:yes"),
+    path: steps("is-evicted:yes", "is-old:yes"),
     note: `最初のアクセス (${accessedAt} 秒) から ${waited} 秒たっている`,
     rules: [{ rule: "promote-old", part: "rows.2" }],
     focus,

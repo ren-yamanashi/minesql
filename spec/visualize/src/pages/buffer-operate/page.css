@@ -27,6 +27,21 @@
   background: var(--surface-muted);
 }
 
+/* The tag itself, as the blocks have it, in place of a box of the color of a block */
+.buffer-operate-legend .is-ahead::before {
+  width: auto;
+  height: auto;
+  padding: 0 6px;
+  border: 1px solid var(--text-muted);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  content: attr(data-tag);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+
 details.operate-explanation summary {
   cursor: pointer;
   font-weight: 700;

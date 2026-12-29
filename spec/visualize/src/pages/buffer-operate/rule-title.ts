@@ -25,6 +25,7 @@ const TITLES: Record<string, string> = {
   "round-order": "1 周の順",
   "lru-scan-depth": "LRU リストの末尾から見る深さ",
   "lru-scan-stop": "末尾から見るのを止める条件",
+  "flush-at-shutdown": "終了時のダーティーページの書き出し",
   dump: "終了時の書き出し",
   restore: "起動時の読み戻し",
   "dump-file": "ダンプのファイル",

@@ -4,11 +4,13 @@ import {
   evict,
   insertRead,
   isOld,
+  isUntouchedAhead,
   midpointOf,
   moveToHead,
   oldLengthOf,
   type Pool,
   readMovesMidpoint,
+  setBlock,
   startPool,
   takeFree,
 } from "./pool";
@@ -120,6 +122,34 @@ describe("moveToHead", () => {
     // THEN
     expect(moved.lru[0]).toBe(promoted);
     expect(isOld(moved, lastNew)).toBe(true);
+  });
+});
+
+describe("isUntouchedAhead", () => {
+  it("holds for a block that the read-ahead read a page into, until the first access to the block", () => {
+    // GIVEN
+    const [block] = insertRead(takeFree(startPool()), 1).blocks;
+    const ahead = { ...block, isReadAhead: true };
+
+    // WHEN
+    const answers = [block, ahead, { ...ahead, accessedAt: 0 }].map(isUntouchedAhead);
+
+    // THEN
+    expect(answers).toEqual([false, true, false]);
+  });
+
+  it("does not hold for the block after its page is evicted", () => {
+    // GIVEN
+    const read = insertRead(takeFree(startPool()), 1);
+    const [id] = read.lru;
+    const pool = setBlock(read, id, { isReadAhead: true });
+
+    // WHEN
+    const evicted = evict(pool, id, "free");
+
+    // THEN
+    expect(isUntouchedAhead(blockOf(pool, id))).toBe(true);
+    expect(isUntouchedAhead(blockOf(evicted, id))).toBe(false);
   });
 });
 
