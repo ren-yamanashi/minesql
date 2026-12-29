@@ -1,0 +1,530 @@
+{
+  "elements.buffer": {
+    "pages": ["buffer-overview"]
+  },
+  "elements.buffer.block": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "elements.buffer.pageCount": {
+    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
+  },
+  "elements.buffer.freeList": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "elements.buffer.lruList": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "elements.buffer.lruList.newSublist": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "elements.buffer.lruList.oldSublist": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "elements.buffer.flushList": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "elements.buffer.pageTable": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "elements.buffer.pageCleaner": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "elements.buffer.doublewrite": {
+    "pages": ["buffer-overview"]
+  },
+  "elements.buffer.doublewrite.file": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "elements.buffer.doublewrite.batch": {
+    "pages": ["buffer-operate"]
+  },
+  "elements.btree": {
+    "pages": ["buffer-overview"]
+  },
+  "elements.optimizer": {
+    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
+  },
+  "elements.redo": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "elements.tablespace": {
+    "pages": ["buffer-overview"]
+  },
+  "elements.miniTransaction": {
+    "pages": ["buffer-operate"]
+  },
+  "elements.recovery": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.lru-sublists-new": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.lru-sublists-old": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.doublewrite-file": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.doublewrite-batch": {
+    "pages": ["buffer-operate"]
+  },
+  "relations.batch-file": {
+    "pages": ["buffer-operate"]
+  },
+  "relations.count-block": {
+    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
+  },
+  "relations.free-block": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.lru-block": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.flush-block": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.table-block": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.cleaner-lru": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.cleaner-flush": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.cleaner-doublewrite": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.btree-page-table": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.btree-modify-count": {
+    "pages": ["buffer-questions"]
+  },
+  "relations.optimizer-count": {
+    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
+  },
+  "relations.redo-flush": {
+    "reason": "Not shown yet: no page has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
+  },
+  "relations.cleaner-redo": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.doublewrite-tablespace": {
+    "pages": ["buffer-overview"]
+  },
+  "relations.mini-transaction-block": {
+    "pages": ["buffer-operate"]
+  },
+  "relations.recovery-doublewrite": {
+    "pages": ["buffer-overview"]
+  },
+  "responsibilities.provide-page": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "responsibilities.evict": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "responsibilities.flush": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "responsibilities.doublewrite": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "responsibilities.read-ahead": {
+    "pages": ["buffer-operate"]
+  },
+  "responsibilities.allocate": {
+    "pages": ["buffer-questions"]
+  },
+  "responsibilities.dump-restore": {
+    "pages": ["buffer-operate"]
+  },
+  "responsibilities.page-count": {
+    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
+  },
+  "responsibilities.no-instances": {
+    "reason": "Not shown yet: the question about what MineSQL lacks of MySQL has cases for the dump, the target by the number of pages, the modes of the doublewrite buffer and the threads of the page cleaner, and none for this"
+  },
+  "responsibilities.no-resize": {
+    "pages": ["buffer-questions"]
+  },
+  "responsibilities.no-adaptive-hash-change-buffer-random-read-ahead": {
+    "reason": "Not shown yet: the question about what MineSQL lacks of MySQL has cases for the dump, the target by the number of pages, the modes of the doublewrite buffer and the threads of the page cleaner, and none for this"
+  },
+  "responsibilities.no-compressed-page": {
+    "reason": "Not shown yet: the question about what MineSQL lacks of MySQL has cases for the dump, the target by the number of pages, the modes of the doublewrite buffer and the threads of the page cleaner, and none for this"
+  },
+  "responsibilities.no-neighbor-flush": {
+    "reason": "Not shown yet: the question about what MineSQL lacks of MySQL has cases for the dump, the target by the number of pages, the modes of the doublewrite buffer and the threads of the page cleaner, and none for this"
+  },
+  "terms.page-id": {
+    "pages": ["buffer-overview"]
+  },
+  "terms.dirty-page": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "terms.midpoint": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "terms.age": {
+    "reason": "Left out: the simulation takes the ratio from the amount of the redo log as 0, and says so at the step that computes the ratio, so it computes no age"
+  },
+  "rationales.midpoint-insert": {
+    "pages": ["buffer-operate"]
+  },
+  "rationales.promote-delay": {
+    "reason": "Not shown yet: the overview and the simulation show that a block of the Old Sublist is promoted only 1 second or more after its first access, without the reason that this keeps out the successive reads of a scan"
+  },
+  "rationales.flush-list-order": {
+    "reason": "Not shown yet: the question about the order of the flush list shows the width of 2 MiB and the reason for the width, without the reason that the tail of the list decides the checkpoint"
+  },
+  "rationales.redo-before-page": {
+    "pages": ["buffer-operate"]
+  },
+  "rationales.two-inputs": {
+    "reason": "Not shown yet: the simulation shows that the page cleaner decides the target from the ratio of dirty pages and the amount of the redo log, without the reason for using both"
+  },
+  "rationales.smoothing": {
+    "reason": "Left out: the simulation takes the average speed of writing as 0, and says so at the step that computes the target. That step shows the formula of the target, which adds the average speed and divides by 3, without the reason for the averaging"
+  },
+  "rationales.copy-first": {
+    "pages": ["buffer-overview"]
+  },
+  "rationales.fixed-configuration": {
+    "reason": "Not shown yet: the question about the values of the configuration file shows the values that can change, without saying that the rest is fixed to the default configuration of InnoDB (128 MiB, 1 instance, the parts enabled by default)"
+  },
+  "flows.batch-write": {
+    "pages": ["buffer-operate"]
+  },
+  "flows.cleaner-round": {
+    "pages": ["buffer-operate"]
+  },
+  "flows.dump-at-shutdown": {
+    "pages": ["buffer-operate"]
+  },
+  "flows.modify-page": {
+    "pages": ["buffer-operate"]
+  },
+  "flows.request-page": {
+    "pages": ["buffer-operate"]
+  },
+  "flows.read-ahead": {
+    "pages": ["buffer-operate"]
+  },
+  "flows.restore-at-startup": {
+    "pages": ["buffer-operate"]
+  },
+  "flows.single-page-flush": {
+    "pages": ["buffer-operate"]
+  },
+  "flows.write-page": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.block-state": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.cleaner-interval": {
+    "pages": ["buffer-operate", "buffer-questions"]
+  },
+  "rules.cleaner-wake": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.dblwr-place": {
+    "pages": ["buffer-overview"]
+  },
+  "rules.dblwr-file-names": {
+    "pages": ["buffer-overview"]
+  },
+  "rules.dblwr-files": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "rules.dblwr-segments": {
+    "pages": ["buffer-overview"]
+  },
+  "rules.dblwr-segment-pages": {
+    "pages": ["buffer-overview"]
+  },
+  "rules.dblwr-single-slots": {
+    "pages": ["buffer-overview", "buffer-operate"]
+  },
+  "rules.dblwr-file-size": {
+    "pages": ["buffer-overview"]
+  },
+  "rules.flush-target": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.flush-target-cap": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.flush-ratio": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.dirty-page-rate": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.dirty-ratio": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.free-block-order": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.initial-free": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.lru-insert-position": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.old-length-target": {
+    "pages": ["buffer-overview"]
+  },
+  "rules.move-midpoint": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.new-sublist-least": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.no-midpoint-while-short": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.one-page-per-block": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.open-direct": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.pin": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.evictable": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.io-fixed": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.latch-mode": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.promote-old": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.evictions-since-move": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.move-new": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.large-scan": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.evict-from-tail": {
+    "pages": ["buffer-overview"]
+  },
+  "rules.lru-config": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.first-modification-lsn": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.flush-list-head": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.flush-order-window": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.record-lsn": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.first-modification": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.record-after-redo-copy": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.modify-count-init": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.modify-count-increment": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.recover-from-copy": {
+    "pages": ["buffer-overview"]
+  },
+  "rules.dblwr-always-on": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.dblwr-config": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.redo-ratio": {
+    "reason": "Left out: the simulation takes the ratio from the amount of the redo log as 0, and says so at the step that computes the ratio, so it computes no age"
+  },
+  "rules.redo-ratio-zero": {
+    "reason": "Left out: the simulation takes the ratio from the amount of the redo log as 0, and says so at the step that computes the ratio, so it computes no age"
+  },
+  "rules.redo-age-floor": {
+    "reason": "Left out: the simulation takes the ratio from the amount of the redo log as 0, and says so at the step that computes the ratio, so it computes no age"
+  },
+  "rules.lsn-estimate": {
+    "reason": "Left out: the simulation takes the average speed of writing and the estimate by the LSN as 0, and says so at the step that computes the target"
+  },
+  "rules.average-update": {
+    "reason": "Left out: the simulation takes the average speed of writing and the estimate by the LSN as 0, and says so at the step that computes the target"
+  },
+  "rules.round-order": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.large-scan-reads": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.flush-at-shutdown": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.woken-round": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.target-before-scan": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.lru-scan-action": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.lru-scan-depth": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.lru-scan-stop": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.saved-position-valid": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.mutex-order": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.free-removes-from-table": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.size-from-config": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.block-count": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.sync-after-write": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.sync-flush-target": {
+    "reason": "Not shown yet: the simulation has no checkpointer, so nothing asks its page cleaner for a synchronous flush"
+  },
+  "rules.sync-method": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.async-io": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.async-io-by-os": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.io-threads": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.io-config": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.dump": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.restore": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.dump-enabled": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.dump-file": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.dump-write-order": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.dump-config": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.no-online-dump": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.tail-near-oldest": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.clean-after-write": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.checkpoint-from-tail": {
+    "reason": "Not shown yet: no page has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
+  },
+  "rules.page-table-entries": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.page-table-size": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.page-table-locks": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.target-inputs": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.sync-flush": {
+    "reason": "Not shown yet: the simulation has no checkpointer, so nothing asks its page cleaner for a synchronous flush"
+  },
+  "rules.idle-flush": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.wake-cleaner": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.free-block-attempts": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.read-ahead-trigger": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.read-ahead-unit": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.read-ahead-misses": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.read-ahead-threshold": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.read-ahead-range": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.read-ahead-skip": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.wal-before-page": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.all-through-doublewrite": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.cleaner-threads": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.cleaner-config": {
+    "pages": ["buffer-operate", "buffer-questions"]
+  },
+  "rules.no-page-count-target": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.flush-latch": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.flush-latch-wait": {
+    "pages": ["buffer-questions"]
+  },
+  "rules.checkpoint-advance": {
+    "reason": "Not shown yet: no page has the checkpointer of the redo log. The overview says only that the LSN of the first change decides the LSN of the checkpoint"
+  }
+}

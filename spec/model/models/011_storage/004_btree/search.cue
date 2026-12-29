@@ -424,11 +424,12 @@ rules: {
 		source: {section: "ラッチの取り方", lines: [591, 592, 593]}
 	}
 	"no-tree-x-latch": {
-		of:        "btree.index"
-		shape:     "invariant"
-		statement: "B+Tree レベルのラッチを X で取る場面は持たない"
-		refs:      [{kind: "sdr", target: "SDR-0034"}]
-		links:     [{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"}]
-		source:    {section: "ラッチの取り方", lines: [594]}
+		of:               "btree.index"
+		shape:            "invariant"
+		statement:        "B+Tree レベルのラッチを X で取る場面は持たない"
+		differsFromMySQL: true
+		refs:             [{kind: "sdr", target: "SDR-0034"}]
+		links:            [{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"}]
+		source:           {section: "ラッチの取り方", lines: [594]}
 	}
 }

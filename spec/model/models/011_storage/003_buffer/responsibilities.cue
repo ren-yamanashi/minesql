@@ -119,43 +119,48 @@ responsibilities: {
 		source: {section: "担うこと", lines: [23]}
 	}
 	"no-instances": {
-		of:         "buffer"
-		does:       false
-		name:       "複数のバッファプールインスタンスへの分割"
-		text:       "持たない"
-		quantities: [{subject: "バッファプールインスタンスの数", value: 1}]
-		source:     {section: "担わないこと", lines: [27]}
+		of:               "buffer"
+		does:             false
+		name:             "複数のバッファプールインスタンスへの分割"
+		text:             "持たない"
+		differsFromMySQL: true
+		quantities:       [{subject: "バッファプールインスタンスの数", value: 1}]
+		source:           {section: "担わないこと", lines: [27]}
 	}
 	"no-resize": {
-		of:     "buffer"
-		does:   false
-		name:   "動かしながらの大きさの変更"
-		text:   "持たない"
-		links:  [{to: "rules.size-from-config"}]
-		source: {section: "担わないこと", lines: [28]}
+		of:               "buffer"
+		does:             false
+		name:             "動かしながらの大きさの変更"
+		text:             "持たない"
+		differsFromMySQL: true
+		links:            [{to: "rules.size-from-config"}]
+		source:           {section: "担わないこと", lines: [28]}
 	}
 	"no-adaptive-hash-change-buffer-random-read-ahead": {
-		of:     "buffer"
-		does:   false
-		name:   "適応型ハッシュインデックス、変更バッファ、ランダム先読み"
-		text:   "持たない"
-		source: {section: "担わないこと", lines: [29]}
+		of:               "buffer"
+		does:             false
+		name:             "適応型ハッシュインデックス、変更バッファ、ランダム先読み"
+		text:             "持たない"
+		differsFromMySQL: true
+		source:           {section: "担わないこと", lines: [29]}
 	}
 	"no-compressed-page": {
-		of:     "buffer"
-		does:   false
-		name:   "圧縮ページ"
-		text:   "持たない"
-		source: {section: "担わないこと", lines: [30]}
+		of:               "buffer"
+		does:             false
+		name:             "圧縮ページ"
+		text:             "持たない"
+		differsFromMySQL: true
+		source:           {section: "担わないこと", lines: [30]}
 	}
 	"no-neighbor-flush": {
-		of:     "buffer"
-		does:   false
-		name:   "隣接ページの同時フラッシュ"
-		text:   "持たない"
-		notes:  ["InnoDB の既定で無効"]
-		links:  [{to: "rationales.fixed-configuration", part: "notes.1", from: "notes.1"}]
-		source: {section: "担わないこと", lines: [31]}
+		of:               "buffer"
+		does:             false
+		name:             "隣接ページの同時フラッシュ"
+		text:             "持たない"
+		differsFromMySQL: ["text"]
+		notes:            ["InnoDB の既定で無効"]
+		links:            [{to: "rationales.fixed-configuration", part: "notes.1", from: "notes.1"}]
+		source:           {section: "担わないこと", lines: [31]}
 	}
 }
 
@@ -291,6 +296,7 @@ rationales: {
 			{to: "rules.io-config"},
 			{to: "rules.dump-config"},
 		]
-		source: {section: "MineSQL の設計の要点", lines: [479, 480]}
+		source:           {section: "MineSQL の設計の要点", lines: [479, 480]}
+		differsFromMySQL: true
 	}
 }

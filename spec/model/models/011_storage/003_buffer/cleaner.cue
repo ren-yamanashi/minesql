@@ -208,11 +208,12 @@ rules: {
 		source: {section: "ページクリーナー", lines: [196, 197]}
 	}
 	"cleaner-threads": {
-		of:         "buffer.pageCleaner"
-		shape:      "invariant"
-		statement:  "ページクリーナーのスレッドは 1 つ"
-		quantities: [{part: "statement", subject: "ページクリーナーのスレッドの数", value: 1}]
-		source:     {section: "ページクリーナー", lines: [199]}
+		of:               "buffer.pageCleaner"
+		shape:            "invariant"
+		statement:        "ページクリーナーのスレッドは 1 つ"
+		quantities:       [{part: "statement", subject: "ページクリーナーのスレッドの数", value: 1}]
+		source:           {section: "ページクリーナー", lines: [199]}
+		differsFromMySQL: true
 	}
 	"cleaner-config": {
 		of:     "buffer.pageCleaner"
@@ -244,6 +245,7 @@ rules: {
 			{section: "ページクリーナー", lines: [200, 201, 202, 203, 204]},
 			{section: "目標のページ数の計算", lines: [217, 218]},
 		]
+		differsFromMySQL: ["name"]
 	}
 	"no-page-count-target": {
 		of:        "buffer.pageCleaner"
@@ -254,7 +256,8 @@ rules: {
 			{to: "rules.flush-target"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナー", lines: [205]}
+		source:           {section: "ページクリーナー", lines: [205]}
+		differsFromMySQL: true
 	}
 	"flush-latch": {
 		of:        "buffer.block"

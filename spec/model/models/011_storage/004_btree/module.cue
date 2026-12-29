@@ -640,7 +640,7 @@ references: {
 excluded: {
 	"origin-headings": {
 		lines:  [92, 98, 104, 228, 235, 303, 311, 322, 336, 361, 378]
-		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別はモデルに持たない"
+		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"mysql-only": {
 		lines:  [240, 241, 244]
@@ -649,6 +649,6 @@ excluded: {
 	"mysql-difference-notes": {
 		lines:  [99, 100, 229, 230, 231, 304, 305, 306, 307, 323, 324, 379, 380, 432, 613, 614]
 		part:   "行の括弧にある、MySQL との違いと MySQL と同じことの注記"
-		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
+		reason: "MySQL との違いの中身は、モデルに持たない。違いがあるか同じかは、行を引く項目の differsFromMySQL が持つ"
 	}
 }

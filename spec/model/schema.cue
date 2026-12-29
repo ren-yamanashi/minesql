@@ -92,6 +92,10 @@ _annotated: {
 	target: string
 }
 
+// MySQL と違うことの印。true は項目の全体が違うこと、並びは項目の中の違う部分 (名指しの part と同じ指し方)
+// 印の無い項目と、並びに無い部分は、MySQL と同じ
+#DiffersFromMySQL: true | [string, ...string]
+
 // 構成要素に付く項目に共通の欄。on は項目を当てる場面
 _item: {
 	of: string
@@ -99,12 +103,13 @@ _item: {
 		_ofIsElement: error("unknown element: \(of)")
 	}
 	_annotated
-	on?:       string
-	source:    #Sources
-	notes?:    [...string]
-	examples?: [...#Example]
-	refs?:     [...#Ref]
-	links?:    [...#Link]
+	on?:               string
+	source:            #Sources
+	notes?:            [...string]
+	examples?:         [...#Example]
+	refs?:             [...#Ref]
+	links?:            [...#Link]
+	differsFromMySQL?: #DiffersFromMySQL
 }
 
 // 構成要素の種類と属性。note は名前に添えた補足、values は取りうる値、when は持つ条件
@@ -132,9 +137,10 @@ _item: {
 	lifetime?: string
 	kinds?: [string]:      #Property
 	attributes?: [string]: #Property
-	source?: #Sources
-	refs?:   [...#Ref]
-	links?:  [...#Link]
+	source?:           #Sources
+	refs?:             [...#Ref]
+	links?:            [...#Link]
+	differsFromMySQL?: #DiffersFromMySQL
 }
 
 // 構成要素の間の関係。kind は関係の種類で、次の順に当て、最初に当てはまるものにする
@@ -154,9 +160,10 @@ _item: {
 	}
 	label?: string
 	// from の 1 つに対する to の個数
-	count?: number | string
-	source: #Sources
-	links?: [...#Link]
+	count?:            number | string
+	source:            #Sources
+	links?:            [...#Link]
+	differsFromMySQL?: #DiffersFromMySQL
 }
 
 // name は「名前: 説明」の名前。cases は説明の中の条件と場合分け

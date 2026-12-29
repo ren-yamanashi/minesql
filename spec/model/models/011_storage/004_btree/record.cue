@@ -356,18 +356,20 @@ rules: {
 		source: {section: "レコード", lines: [297]}
 	}
 	"no-row-id": {
-		of:        "btree.node.record"
-		shape:     "invariant"
-		statement: "行 ID の欄を持たない"
-		source:    {section: "レコード", lines: [304]}
+		of:               "btree.node.record"
+		shape:            "invariant"
+		statement:        "行 ID の欄を持たない"
+		source:           {section: "レコード", lines: [304]}
+		differsFromMySQL: true
 	}
 	"no-null-bitmap": {
-		of:         "btree.node.record"
-		shape:      "invariant"
-		statement:  "NULL ビットマップは常に 0 バイト"
-		quantities: [{subject: "NULL ビットマップの大きさ", value: 0, unit: "バイト"}]
-		links:      [{to: "layouts.before-origin", part: "fields.NULL ビットマップ", as: "refines"}]
-		source:     {section: "レコード", lines: [305]}
+		of:               "btree.node.record"
+		shape:            "invariant"
+		statement:        "NULL ビットマップは常に 0 バイト"
+		quantities:       [{subject: "NULL ビットマップの大きさ", value: 0, unit: "バイト"}]
+		links:            [{to: "layouts.before-origin", part: "fields.NULL ビットマップ", as: "refines"}]
+		source:           {section: "レコード", lines: [305]}
+		differsFromMySQL: true
 	}
 	"no-off-page": {
 		of:         "btree.node.record"
@@ -379,14 +381,16 @@ rules: {
 			{to: "layouts.length-two-bytes", part: "fields.0x40"},
 			{to: "responsibilities.no-off-page"},
 		]
-		source: {section: "レコード", lines: [306]}
+		source:           {section: "レコード", lines: [306]}
+		differsFromMySQL: true
 	}
 	"no-instant-add-flag": {
-		of:        "btree.node.record"
-		shape:     "invariant"
-		statement: "8.0.29 より前の INSTANT ADD の印は使わない"
-		links:     [{to: "layouts.record-header", part: "fields.情報ビット", as: "refines"}]
-		source:    {section: "レコード", lines: [307]}
+		of:               "btree.node.record"
+		shape:            "invariant"
+		statement:        "8.0.29 より前の INSTANT ADD の印は使わない"
+		links:            [{to: "layouts.record-header", part: "fields.情報ビット", as: "refines"}]
+		source:           {section: "レコード", lines: [307]}
+		differsFromMySQL: true
 	}
 }
 
@@ -448,6 +452,7 @@ layouts: {
 			{section: "構成要素", lines: [57]},
 			{section: "レコード", lines: [247, 248, 249, 285, 286, 305]},
 		]
+		differsFromMySQL: ["fields.NULL ビットマップ"]
 	}
 	"length-two-bytes": {
 		of:   "btree.node.record"

@@ -19,10 +19,11 @@ elements: {
 		source: {section: "バッファプール", lines: [3]}
 	}
 	"buffer.block": {
-		name:     "ブロック"
-		parent:   "buffer"
-		summary:  "ページ 1 枚分のメモリの枠"
-		lifetime: "起動時にバッファプールの大きさ分を確保し、終了まで持つ"
+		name:             "ブロック"
+		parent:           "buffer"
+		summary:          "ページ 1 枚分のメモリの枠"
+		lifetime:         "起動時にバッファプールの大きさ分を確保し、終了まで持つ"
+		differsFromMySQL: ["attributes.状態"]
 		attributes: {
 			"状態": values: ["空", "使う準備ができた", "ページが入っている"]
 			"入っているページの ID": {}
@@ -427,7 +428,7 @@ references: {
 excluded: {
 	"origin-headings": {
 		lines:  [83, 108, 117, 150, 155, 166, 170, 175, 198, 209, 253, 276, 283, 293, 431, 447]
-		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別はモデルに持たない"
+		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"section-pointer": {
 		lines:  [191]
@@ -440,12 +441,12 @@ excluded: {
 	"mysql-difference-notes": {
 		lines:  [109, 111, 112, 113, 151, 171, 199, 200, 201, 205, 277, 278, 294, 448, 449, 479]
 		part:   "行の括弧にある MySQL との違いの注記"
-		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
+		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}
 	"mysql-same-notes": {
 		lines:  [279]
 		part:   "行の「MySQL と同じく」の句"
-		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
+		reason: "MySQL と同じであることは、行を引く項目の differsFromMySQL が、行の述べる部分を挙げないことが持つ"
 	}
 	"mysql-only-note": {
 		lines:  [437]

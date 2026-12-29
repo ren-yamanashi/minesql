@@ -125,11 +125,12 @@ rules: {
 		source: {section: "二重書き込みバッファ", lines: [275]}
 	}
 	"dblwr-always-on": {
-		of:        "buffer.doublewrite"
-		shape:     "invariant"
-		statement: "二重書き込みバッファは常に有効で、検出だけのモードは持たない"
-		links:     [{to: "responsibilities.doublewrite"}]
-		source:    {section: "二重書き込みバッファ", lines: [277]}
+		of:               "buffer.doublewrite"
+		shape:            "invariant"
+		statement:        "二重書き込みバッファは常に有効で、検出だけのモードは持たない"
+		links:            [{to: "responsibilities.doublewrite"}]
+		source:           {section: "二重書き込みバッファ", lines: [277]}
+		differsFromMySQL: true
 	}
 	"dblwr-config": {
 		of:     "buffer.doublewrite"
@@ -146,7 +147,8 @@ rules: {
 			{part: "rows.区画のページ数", subject: "区画のページ数の既定", value: 128, unit: "ページ"},
 			{part: "rows.ファイルの数", subject: "ファイルの数の既定", value: 2, unit: "つ"},
 		]
-		source: {section: "二重書き込みバッファ", lines: [278, 279]}
+		source:           {section: "二重書き込みバッファ", lines: [278, 279]}
+		differsFromMySQL: ["name"]
 	}
 }
 

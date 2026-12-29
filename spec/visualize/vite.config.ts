@@ -13,7 +13,7 @@ export default defineConfig({
         cache: false,
       },
       check: {
-        command: ["node scripts/export-model.ts", "tsc --noEmit"],
+        command: ["node scripts/export-model.ts", "node scripts/check-coverage.ts", "tsc --noEmit"],
         cache: false,
       },
       test: {

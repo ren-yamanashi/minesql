@@ -31,5 +31,6 @@ Run the commands in `spec/model`.
    - something the cited lines refer to that another item holds (e.g. the rule that a step of a flow applies), which the item does not name
    - a statement that `schema.cue` has no field for, so that it can only be held as a sentence
    - a line in `excluded` that the reason does not hold for
+   - a mark of what differs from MySQL (`differsFromMySQL`) that does not hold: an item without the mark though a line of the specification states that MySQL does otherwise, an item with the mark though neither a line of the specification nor the source of MySQL shows a difference, or a mark that names another part than the one that differs
 4. The author of the change fixes the model for each finding, adding the field to `schema.cue` first when it has none. Review the items that the fix changed
 5. When the review ends with no finding, record it with `go run ./cmd/spec-model review set models/<module>`, and commit the record together with the specification and the model that were reviewed

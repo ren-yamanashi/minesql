@@ -88,7 +88,7 @@ function CloseLink() {
   );
 }
 
-function EntryPanel({ entry }: { entry: Entry }) {
+export function EntryPanel({ entry }: { entry: Entry }) {
   return (
     <aside className="model-item" aria-label="項目の詳細">
       <header>

@@ -496,20 +496,22 @@ rules: {
 		source: {section: "ノード", lines: [162]}
 	}
 	"record-max-fixed": {
-		of:        "btree.node.record"
-		shape:     "invariant"
-		statement: "1 レコードの上限は 8126 バイトで固定"
-		bounds:    {max: 8126, unit: "バイト"}
-		links:     [{to: "rules.record-max", as: "refines"}]
-		source:    {section: "ノード", lines: [229]}
+		of:               "btree.node.record"
+		shape:            "invariant"
+		statement:        "1 レコードの上限は 8126 バイトで固定"
+		bounds:           {max: 8126, unit: "バイト"}
+		links:            [{to: "rules.record-max", as: "refines"}]
+		source:           {section: "ノード", lines: [229]}
+		differsFromMySQL: true
 	}
 	"merge-threshold-fixed": {
-		of:         "btree.node"
-		shape:      "invariant"
-		statement:  "マージの閾値はノード容量の 50% で固定"
-		quantities: [{subject: "マージの閾値の、ノード容量に対する割合", value: 50, unit: "%"}]
-		links:      [{to: "rules.merge-threshold", as: "refines"}]
-		source:     {section: "ノード", lines: [230]}
+		of:               "btree.node"
+		shape:            "invariant"
+		statement:        "マージの閾値はノード容量の 50% で固定"
+		quantities:       [{subject: "マージの閾値の、ノード容量に対する割合", value: 50, unit: "%"}]
+		links:            [{to: "rules.merge-threshold", as: "refines"}]
+		source:           {section: "ノード", lines: [230]}
+		differsFromMySQL: true
 	}
 	"record-too-long": {
 		of:    "btree.node.record"
@@ -521,7 +523,8 @@ rules: {
 			{to: "rules.record-max-fixed"},
 			{to: "elements.ddl"},
 		]
-		source: {section: "ノード", lines: [231]}
+		source:           {section: "ノード", lines: [231]}
+		differsFromMySQL: true
 	}
 	"heap-number": {
 		of:     "btree.node.record"
