@@ -6,6 +6,7 @@
 - `models/`: one directory per module
 - `cmd/spec-model`: the checks and the commands of the review below
 - `mysql-compare/`: the comparisons of the items with a running MySQL server, one directory per module
+- `tla/`: the descriptions in TLA+ of the rules whose result depends on the order of the threads, one directory per module
 
 ## Checks
 
@@ -17,6 +18,7 @@
 - an item, followed through the items it details (`refines` in `links`), leads back to itself
 - a field put on a sentence of an item (`quantities`, `reasons`, `latches`, `examples`) names (in `part`) a sentence that the item does not have, or a link does so in `from`, or the mark of what differs from MySQL (`differsFromMySQL`) names a part that the item does not have
 - for a module that has a directory in `mysql-compare/`, an item that is not marked as a whole with `differsFromMySQL` is named by no comparison and has no reason in `uncompared.json`, or a comparison or a reason names what the model does not have
+- a description in `tla/` names an item, or a part of an item, that the model does not have
 
 ## Comparison with MySQL
 
@@ -24,6 +26,13 @@
 
 - A comparison is a function in a `check_*.py` of the module. It passes the IDs of the items to `add`, each as a string literal in double quotes, because `vp run check` finds the IDs by reading the scripts. A part follows the ID after `#` (e.g. `"rules.lru-scan-action#rows.クリーンなブロック"`)
 - `vp run check:review` fails when an item that a comparison names, or a script, changed after the last run
+
+## Model checking
+
+`vp run check:tla` runs the model checker TLC on every `.cfg` in `tla/`, and needs Docker and Python 3. The first run downloads TLC into `tla/data/`, which is not committed.
+
+- A `.cfg` is for the `.tla` whose name comes before the first `-` (e.g. `BackwardScan-without-count.cfg` for `BackwardScan.tla`)
+- When the first line of a `.cfg` is `\* Expect: <a message of TLC>`, the run fails unless TLC prints the message. Otherwise it fails when TLC finds an error
 
 ## Reviews
 

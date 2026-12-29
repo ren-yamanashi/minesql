@@ -160,14 +160,14 @@ func TestStaleItems(t *testing.T) {
 	})
 }
 
-func TestComparisonDir(t *testing.T) {
-	t.Run("モデルのディレクトリと同じ並びで、比較のディレクトリの下のパスを返す", func(t *testing.T) {
+func TestModuleDirIn(t *testing.T) {
+	t.Run("モデルのディレクトリと同じ並びで、渡したディレクトリの下のパスを返す", func(t *testing.T) {
 		// WHEN
-		got, err := comparisonDir("models", filepath.Join("models", "a", "b"))
+		got, err := moduleDirIn("mysql-compare", "models", filepath.Join("models", "a", "b"))
 
 		// THEN
 		if want := filepath.Join("mysql-compare", "a", "b"); err != nil || got != want {
-			t.Errorf("comparisonDir = %q, %v, want %q", got, err, want)
+			t.Errorf("moduleDirIn = %q, %v, want %q", got, err, want)
 		}
 	})
 }

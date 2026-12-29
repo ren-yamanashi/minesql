@@ -273,7 +273,7 @@ flows: {
 			{to: "relations.node-siblings"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
-		source: {section: "検索", lines: [401, 402, 403, 404, 405]}
+		source: {section: "検索", lines: [401, 402, 403, 405, 406]}
 	}
 }
 
@@ -318,6 +318,22 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 		]
 		source: {section: "検索", lines: [401]}
+	}
+	"scan-backward-recheck-left": {
+		of:      "btree.persistentCursor"
+		shape:   "reaction"
+		on:      "前へ進む走査で、左のリーフノード、手元のリーフノードの順にページラッチを取る"
+		when:    "左のリーフノードが手元のリーフノードの左の兄弟ノードでなくなっている"
+		then:    ["両方のラッチを解放する", "控えたキーで探し直す"]
+		reasons: [{kind: "because", text: "左のリーフノードのページ番号を読んでからラッチを取るまでの間に、左のリーフノードが分割やマージされることがある"}]
+		latches: [{part: "then.1", action: "release", on: "左のリーフノードと手元のリーフノード"}]
+		links: [
+			{to: "flows.scan-backward", part: "steps.latch-current", as: "refines"},
+			{to: "flows.restore-position", part: "steps.search-again"},
+			{to: "relations.node-siblings"},
+			{to: "elements.btree.node", part: "kinds.リーフノード"},
+		]
+		source: {section: "検索", lines: [404]}
 	}
 	"scan-forward": {
 		of:    "btree.cursor"
@@ -370,7 +386,7 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "relations.node-siblings"},
 		]
-		source: {section: "ラッチの取り方", lines: [585, 586, 587]}
+		source: {section: "ラッチの取り方", lines: [586, 587, 588]}
 	}
 	"sx-compatibility": {
 		of:     "btree.index"
@@ -391,7 +407,7 @@ rules: {
 			{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)"},
 			{to: "rules.latch-by-operation", part: "rows.リーフノードだけの挿入・削除 (楽観モード)"},
 		]
-		source: {section: "ラッチの取り方", lines: [589, 590]}
+		source: {section: "ラッチの取り方", lines: [590, 591]}
 	}
 	"pessimistic-branch-latch": {
 		of:        "btree.node"
@@ -421,7 +437,7 @@ rules: {
 			{to: "rules.split-propagate"},
 			{to: "rules.merge-relink"},
 		]
-		source: {section: "ラッチの取り方", lines: [591, 592, 593]}
+		source: {section: "ラッチの取り方", lines: [592, 593, 594]}
 	}
 	"no-tree-x-latch": {
 		of:               "btree.index"
@@ -430,6 +446,6 @@ rules: {
 		differsFromMySQL: true
 		refs:             [{kind: "sdr", target: "SDR-0034"}]
 		links:            [{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"}]
-		source:           {section: "ラッチの取り方", lines: [594]}
+		source:           {section: "ラッチの取り方", lines: [595]}
 	}
 }

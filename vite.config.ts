@@ -29,6 +29,10 @@ export default defineConfig({
         command: ["vp fmt --check", `vp run ${packages} check`],
         cache: false,
       },
+      "check:tla": {
+        command: "vp run --filter ./spec/model check:tla",
+        cache: false,
+      },
       "check:review": {
         command: "vp run --filter ./spec/model check:review",
         cache: false,
