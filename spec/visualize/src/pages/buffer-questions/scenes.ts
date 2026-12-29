@@ -26,7 +26,10 @@ export const scenes: readonly Scene[] = [
   },
   {
     title: "B+Tree から見たブロック",
-    questions: [{ id: "saved-position", text: "控えたレコードの位置は後でそのまま使える？" }],
+    questions: [
+      { id: "saved-position", text: "控えたレコードの位置は後でそのまま使える？" },
+      { id: "large-scan", text: "大きな走査で読むページは、LRU リストの中で動く？" },
+    ],
   },
   {
     title: "MySQL との違い",

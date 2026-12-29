@@ -4,6 +4,7 @@ import { busyBlock } from "./busy-block";
 import { config } from "./config";
 import { flushOrder } from "./flush-order";
 import { ioCompletion } from "./io-completion";
+import { largeScan } from "./large-scan";
 import { mutexOrder } from "./mutex-order";
 import { notInMinesql } from "./not-in-minesql";
 import { openSync } from "./open-sync";
@@ -21,5 +22,6 @@ export const answers: Readonly<Record<string, Answer>> = {
   "open-sync": openSync,
   "io-completion": ioCompletion,
   "saved-position": savedPosition,
+  "large-scan": largeScan,
   "not-in-minesql": notInMinesql,
 };

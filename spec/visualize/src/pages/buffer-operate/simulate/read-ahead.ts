@@ -71,6 +71,12 @@ function judge(trace: Trace, page: number, id: number): Unit | undefined {
     rules: trigger,
     focus,
   });
+  trace.show({
+    path: steps("is-trx-sys:no", "is-unit-outside:no"),
+    note: `このシミュレーションのデータファイルにトランザクションシステムのページは無い。単位 ${nameOf(unit)} は、データファイルのページ 1〜${PAGES} からはみ出さない`,
+    rules: [{ rule: "read-ahead-skip" }],
+    focus,
+  });
   const misses = missesOf(trace.pool, unit, isTail ? 1 : -1);
   const isMissed = misses.length > AHEAD_MISSES;
   trace.show({
@@ -152,7 +158,7 @@ function readUnit(trace: Trace, unit: Unit, wanted: number): void {
     const { id, from } = takeBlock(trace);
     const isShort = trace.pool.lru.length < OLD_MIN_LENGTH;
     const moved = readMovesMidpoint(trace.pool) ? MIDPOINT_MOVED : "";
-    trace.pool = setBlock(insertRead(trace.pool, page), id, { io: "read" });
+    trace.pool = setBlock(insertRead(trace.pool, page), id, { io: "read", isReadAhead: true });
     read.push(id);
     trace.show({
       path: steps("read-unit"),

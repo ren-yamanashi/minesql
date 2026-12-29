@@ -37,8 +37,8 @@ rules: {
 			{to: "rules.flush-target-cap", from: "examples.1"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [181]},
-			{section: "目標のページ数の計算", lines: [199, 200, 201, 202, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238]},
+			{section: "ページクリーナー", lines: [190]},
+			{section: "目標のページ数の計算", lines: [210, 211, 212, 213, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249]},
 		]
 	}
 	"flush-target-cap": {
@@ -51,8 +51,8 @@ rules: {
 			{to: "rules.cleaner-config", part: "rows.I/O 容量の上限"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [181]},
-			{section: "目標のページ数の計算", lines: [203]},
+			{section: "ページクリーナー", lines: [190]},
+			{section: "目標のページ数の計算", lines: [214]},
 		]
 	}
 	"flush-ratio": {
@@ -66,8 +66,8 @@ rules: {
 			{to: "rules.redo-ratio"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [178]},
-			{section: "目標のページ数の計算", lines: [200]},
+			{section: "ページクリーナー", lines: [187]},
+			{section: "目標のページ数の計算", lines: [211]},
 		]
 	}
 	"dirty-page-rate": {
@@ -80,7 +80,7 @@ rules: {
 			{to: "elements.buffer.lruList"},
 			{to: "elements.buffer.freeList"},
 		]
-		source: {section: "目標のページ数の計算", lines: [205]}
+		source: {section: "目標のページ数の計算", lines: [216]}
 	}
 	"dirty-ratio": {
 		of:    "buffer.pageCleaner"
@@ -107,8 +107,8 @@ rules: {
 			{to: "rules.cleaner-config", part: "rows.ダーティーページ率の下限"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [179]},
-			{section: "目標のページ数の計算", lines: [204, 206, 207, 208]},
+			{section: "ページクリーナー", lines: [188]},
+			{section: "目標のページ数の計算", lines: [215, 217, 218, 219]},
 		]
 	}
 	"redo-ratio": {
@@ -140,8 +140,8 @@ rules: {
 			{to: "rules.cleaner-config", part: "rows.I/O 容量の上限"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [180]},
-			{section: "目標のページ数の計算", lines: [209, 210, 211, 212, 213, 214, 215]},
+			{section: "ページクリーナー", lines: [189]},
+			{section: "目標のページ数の計算", lines: [220, 221, 222, 223, 224, 225, 226]},
 		]
 	}
 	"redo-ratio-zero": {
@@ -173,8 +173,8 @@ rules: {
 			{to: "rules.cleaner-config", part: "rows.適応型フラッシュを使うか", from: "conditions.2"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [180]},
-			{section: "目標のページ数の計算", lines: [216, 220]},
+			{section: "ページクリーナー", lines: [189]},
+			{section: "目標のページ数の計算", lines: [227, 231]},
 		]
 	}
 	"redo-age-floor": {
@@ -191,7 +191,7 @@ rules: {
 			{to: "rules.redo-ratio", part: "terms.3"},
 			{to: "rules.redo-ratio", part: "terms.4"},
 		]
-		source: {section: "目標のページ数の計算", lines: [216, 217, 218, 219]}
+		source: {section: "目標のページ数の計算", lines: [227, 228, 229, 230]}
 	}
 	"lsn-estimate": {
 		of:         "buffer.pageCleaner"
@@ -218,7 +218,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.最初の変更の LSN", from: "terms.1"},
 			{to: "rules.cleaner-config", part: "rows.I/O 容量の上限"},
 		]
-		source: {section: "目標のページ数の計算", lines: [221, 222, 223]}
+		source: {section: "目標のページ数の計算", lines: [232, 233, 234]}
 	}
 	"average-update": {
 		of:         "buffer.pageCleaner"
@@ -231,7 +231,7 @@ rules: {
 			{to: "elements.buffer.pageCleaner", part: "attributes.直前の周の書き出し速度の平均"},
 			{to: "rules.cleaner-config", part: "rows.平均を取る周の数"},
 		]
-		source: {section: "目標のページ数の計算", lines: [224, 225]}
+		source: {section: "目標のページ数の計算", lines: [235, 236]}
 	}
 	"sync-flush-target": {
 		of:    "buffer.pageCleaner"
@@ -248,6 +248,6 @@ rules: {
 			{to: "rules.lsn-estimate"},
 			{to: "rules.cleaner-config", part: "rows.I/O 容量"},
 		]
-		source: {section: "目標のページ数の計算", lines: [226, 227]}
+		source: {section: "目標のページ数の計算", lines: [237, 238]}
 	}
 }

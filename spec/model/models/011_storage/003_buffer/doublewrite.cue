@@ -6,7 +6,7 @@ rules: {
 		shape:     "invariant"
 		statement: "二重書き込みバッファはデータディレクトリの専用のファイルで、システムテーブルスペースの外にある"
 		links:     [{to: "rules.dblwr-config", part: "rows.ファイルのディレクトリ"}]
-		source:    {section: "二重書き込みバッファ", lines: [243]}
+		source:    {section: "二重書き込みバッファ", lines: [254]}
 	}
 	"dblwr-file-names": {
 		of:         "buffer.doublewrite.file"
@@ -18,7 +18,7 @@ rules: {
 			{to: "rules.dblwr-config", part: "rows.ファイルの数"},
 			{to: "responsibilities.no-instances", from: "statement"},
 		]
-		source: {section: "二重書き込みバッファ", lines: [244, 245]}
+		source: {section: "二重書き込みバッファ", lines: [255, 256]}
 	}
 	"dblwr-files": {
 		of:     "buffer.doublewrite.file"
@@ -35,7 +35,7 @@ rules: {
 			{to: "elements.buffer.doublewrite.file", part: "kinds.LRU の末尾からの書き出し用", from: "rows.番号が奇数のファイル"},
 			{to: "rules.dblwr-file-names", part: "notes.1"},
 		]
-		source: {section: "二重書き込みバッファ", lines: [246]}
+		source: {section: "二重書き込みバッファ", lines: [257]}
 	}
 	"dblwr-segments": {
 		of:         "buffer.doublewrite.file"
@@ -51,7 +51,7 @@ rules: {
 			{to: "elements.buffer.doublewrite", part: "attributes.まとめ書き用の区画"},
 			{to: "responsibilities.no-instances", from: "expression"},
 		]
-		source: {section: "二重書き込みバッファ", lines: [247, 248]}
+		source: {section: "二重書き込みバッファ", lines: [258, 259]}
 	}
 	"dblwr-segment-pages": {
 		of:         "buffer.doublewrite.file"
@@ -62,7 +62,7 @@ rules: {
 			{to: "elements.buffer.doublewrite", part: "attributes.まとめ書き用の区画"},
 			{to: "rules.dblwr-config", part: "rows.区画のページ数"},
 		]
-		source: {section: "二重書き込みバッファ", lines: [249]}
+		source: {section: "二重書き込みバッファ", lines: [260]}
 	}
 	"dblwr-single-slots": {
 		of:         "buffer.doublewrite.file"
@@ -74,7 +74,7 @@ rules: {
 			{to: "elements.buffer.doublewrite.file", part: "kinds.LRU の末尾からの書き出し用"},
 			{to: "flows.single-page-flush"},
 		]
-		source: {section: "二重書き込みバッファ", lines: [250]}
+		source: {section: "二重書き込みバッファ", lines: [261]}
 	}
 	"dblwr-file-size": {
 		of:     "buffer.doublewrite.file"
@@ -112,7 +112,7 @@ rules: {
 			{to: "elements.buffer.doublewrite.file", part: "kinds.フラッシュリストからの書き出し用", from: "rows.フラッシュリスト用"},
 			{to: "elements.buffer.doublewrite.file", part: "kinds.LRU の末尾からの書き出し用", from: "rows.LRU 用"},
 		]
-		source: {section: "二重書き込みバッファ", lines: [251, 252, 253, 254, 255, 256]}
+		source: {section: "二重書き込みバッファ", lines: [262, 263, 264, 265, 266, 267]}
 	}
 	"recover-from-copy": {
 		of:     "buffer.doublewrite.file"
@@ -122,14 +122,14 @@ rules: {
 		actor:  "ストレージエンジン"
 		refs:   [{kind: "module", target: "011_storage/010_recovery"}]
 		links:  [{to: "elements.recovery"}]
-		source: {section: "二重書き込みバッファ", lines: [264]}
+		source: {section: "二重書き込みバッファ", lines: [275]}
 	}
 	"dblwr-always-on": {
 		of:        "buffer.doublewrite"
 		shape:     "invariant"
 		statement: "二重書き込みバッファは常に有効で、検出だけのモードは持たない"
 		links:     [{to: "responsibilities.doublewrite"}]
-		source:    {section: "二重書き込みバッファ", lines: [266]}
+		source:    {section: "二重書き込みバッファ", lines: [277]}
 	}
 	"dblwr-config": {
 		of:     "buffer.doublewrite"
@@ -146,7 +146,7 @@ rules: {
 			{part: "rows.区画のページ数", subject: "区画のページ数の既定", value: 128, unit: "ページ"},
 			{part: "rows.ファイルの数", subject: "ファイルの数の既定", value: 2, unit: "つ"},
 		]
-		source: {section: "二重書き込みバッファ", lines: [267, 268]}
+		source: {section: "二重書き込みバッファ", lines: [278, 279]}
 	}
 }
 
@@ -192,7 +192,7 @@ flows: {
 				links: [{to: "elements.tablespace"}]
 			}
 		}
-		source: {section: "二重書き込みバッファ", lines: [257, 258, 259, 260]}
+		source: {section: "二重書き込みバッファ", lines: [268, 269, 270, 271]}
 	}
 	"single-page-flush": {
 		of:   "buffer.doublewrite"
@@ -229,6 +229,6 @@ flows: {
 				links: [{to: "elements.tablespace"}]
 			}
 		}
-		source: {section: "二重書き込みバッファ", lines: [261, 262, 263]}
+		source: {section: "二重書き込みバッファ", lines: [272, 273, 274]}
 	}
 }

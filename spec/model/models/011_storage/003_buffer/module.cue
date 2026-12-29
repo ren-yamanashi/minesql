@@ -59,8 +59,8 @@ elements: {
 			{to: "rules.saved-position-valid"},
 		]
 		source: [
-			{section: "構成要素", lines: [35, 36, 37, 38, 39, 40, 41, 57]},
-			{section: "ブロック", lines: [86, 87, 88, 95]},
+			{section: "構成要素", lines: [35, 36, 37, 38, 39, 40, 41, 42, 58]},
+			{section: "ブロック", lines: [87, 88, 89, 96]},
 		]
 	}
 	"buffer.pageCount": {
@@ -68,7 +68,7 @@ elements: {
 		parent:  "buffer"
 		summary: "バッファプールにあるリーフページの数を、インデックス ID ごとに数えた値"
 		links:   [{to: "responsibilities.page-count"}]
-		source:  {section: "構成要素", lines: [42, 58]}
+		source:  {section: "構成要素", lines: [43, 59]}
 	}
 	"buffer.freeList": {
 		name:    "フリーリスト"
@@ -78,7 +78,7 @@ elements: {
 			{to: "elements.buffer.block"},
 			{to: "rules.initial-free"},
 		]
-		source: {section: "構成要素", lines: [43, 59]}
+		source: {section: "構成要素", lines: [44, 60]}
 	}
 	"buffer.lruList": {
 		name:    "LRU リスト"
@@ -97,14 +97,14 @@ elements: {
 			{to: "rules.promote-old", part: "conditions.1"},
 			{to: "rules.evictions-since-move"},
 		]
-		source: {section: "構成要素", lines: [44, 45, 46, 60]}
+		source: {section: "構成要素", lines: [45, 46, 47, 61]}
 	}
 	"buffer.lruList.newSublist": {
 		name:    "New Sublist"
 		parent:  "buffer.lruList"
 		summary: "LRU リストの先頭側"
 		links:   [{to: "rules.move-new"}]
-		source:  {section: "構成要素", lines: [45]}
+		source:  {section: "構成要素", lines: [46]}
 	}
 	"buffer.lruList.oldSublist": {
 		name:    "Old Sublist"
@@ -114,7 +114,7 @@ elements: {
 			{to: "rules.old-length-target"},
 			{to: "rules.promote-old"},
 		]
-		source: {section: "構成要素", lines: [45]}
+		source: {section: "構成要素", lines: [46]}
 	}
 	"buffer.flushList": {
 		name:    "フラッシュリスト"
@@ -125,7 +125,7 @@ elements: {
 			{to: "elements.buffer.block", part: "attributes.最初の変更の LSN"},
 			{to: "rules.flush-order-window"},
 		]
-		source: {section: "構成要素", lines: [47, 61]}
+		source: {section: "構成要素", lines: [48, 62]}
 	}
 	"buffer.pageTable": {
 		name:    "ページテーブル"
@@ -136,7 +136,7 @@ elements: {
 			{to: "elements.buffer.block"},
 			{to: "rules.page-table-entries"},
 		]
-		source: {section: "構成要素", lines: [48, 62]}
+		source: {section: "構成要素", lines: [49, 63]}
 	}
 	"buffer.pageCleaner": {
 		name:    "ページクリーナー"
@@ -150,7 +150,7 @@ elements: {
 			{to: "flows.cleaner-round"},
 			{to: "rules.flush-target", part: "terms.2"},
 		]
-		source: {section: "構成要素", lines: [49, 50, 63]}
+		source: {section: "構成要素", lines: [50, 51, 64]}
 	}
 	"buffer.doublewrite": {
 		name:    "二重書き込みバッファ"
@@ -167,7 +167,7 @@ elements: {
 			{to: "rules.dblwr-segments"},
 			{to: "rules.dblwr-single-slots"},
 		]
-		source: {section: "構成要素", lines: [51, 52, 64]}
+		source: {section: "構成要素", lines: [52, 53, 65]}
 	}
 	"buffer.doublewrite.file": {
 		name:    "二重書き込みファイル"
@@ -184,8 +184,8 @@ elements: {
 			{to: "rules.dblwr-single-slots"},
 		]
 		source: [
-			{section: "構成要素", lines: [51]},
-			{section: "二重書き込みバッファ", lines: [246, 258]},
+			{section: "構成要素", lines: [52]},
+			{section: "二重書き込みバッファ", lines: [257, 269]},
 		]
 	}
 	"buffer.doublewrite.batch": {
@@ -193,7 +193,7 @@ elements: {
 		parent:  "buffer.doublewrite"
 		summary: "メモリ上のまとめ書きのバッチ"
 		links:   [{to: "flows.batch-write"}]
-		source:  {section: "構成要素", lines: [51]}
+		source:  {section: "構成要素", lines: [52]}
 	}
 	"btree": {
 		name:     "B+Tree"
@@ -201,14 +201,14 @@ elements: {
 		summary:  "ページ ID でページを要求する"
 		refs:     [{kind: "module", target: "011_storage/004_btree"}]
 		links:    [{to: "flows.request-page"}]
-		source:   {section: "構成要素", lines: [74]}
+		source:   {section: "構成要素", lines: [75]}
 	}
 	"optimizer": {
 		name:     "オプティマイザ"
 		boundary: true
 		summary:  "インデックスのページ数を読む"
 		links:    [{to: "elements.buffer.pageCount"}]
-		source:   {section: "構成要素", lines: [75]}
+		source:   {section: "構成要素", lines: [76]}
 	}
 	"redo": {
 		name:     "redo ログ"
@@ -217,7 +217,7 @@ elements: {
 		refs:     [{kind: "module", target: "011_storage/005_redo"}]
 		source: [
 			{section: "バッファプール", lines: [5]},
-			{section: "構成要素", lines: [76]},
+			{section: "構成要素", lines: [77]},
 		]
 	}
 	"tablespace": {
@@ -227,7 +227,7 @@ elements: {
 		refs:     [{kind: "module", target: "011_storage/002_page"}]
 		source: [
 			{section: "バッファプール", lines: [5]},
-			{section: "構成要素", lines: [77]},
+			{section: "構成要素", lines: [78]},
 		]
 	}
 	"miniTransaction": {
@@ -239,8 +239,8 @@ elements: {
 			{to: "flows.modify-page"},
 		]
 		source: [
-			{section: "ブロック", lines: [91, 92]},
-			{section: "ページの変更", lines: [357]},
+			{section: "ブロック", lines: [92, 93]},
+			{section: "ページの変更", lines: [377]},
 		]
 	}
 	"recovery": {
@@ -249,31 +249,31 @@ elements: {
 		summary:  "データファイルのページのチェックサムを照合し、合わなければ写しで直す"
 		refs:     [{kind: "module", target: "011_storage/010_recovery"}]
 		links:    [{to: "rules.recover-from-copy"}]
-		source:   {section: "二重書き込みバッファ", lines: [264]}
+		source:   {section: "二重書き込みバッファ", lines: [275]}
 	}
 }
 
 relations: {
-	"lru-sublists-new":  {from: "buffer.lruList", kind: "composes", to: "buffer.lruList.newSublist", label: "先頭側として持つ", source: {section: "構成要素", lines: [45]}}
-	"lru-sublists-old":  {from: "buffer.lruList", kind: "composes", to: "buffer.lruList.oldSublist", label: "末尾側として持つ", source: {section: "構成要素", lines: [45]}}
-	"doublewrite-file":  {from: "buffer.doublewrite", kind: "composes", to: "buffer.doublewrite.file", source: {section: "構成要素", lines: [51]}}
-	"doublewrite-batch": {from: "buffer.doublewrite", kind: "composes", to: "buffer.doublewrite.batch", source: {section: "構成要素", lines: [51]}}
+	"lru-sublists-new":  {from: "buffer.lruList", kind: "composes", to: "buffer.lruList.newSublist", label: "先頭側として持つ", source: {section: "構成要素", lines: [46]}}
+	"lru-sublists-old":  {from: "buffer.lruList", kind: "composes", to: "buffer.lruList.oldSublist", label: "末尾側として持つ", source: {section: "構成要素", lines: [46]}}
+	"doublewrite-file":  {from: "buffer.doublewrite", kind: "composes", to: "buffer.doublewrite.file", source: {section: "構成要素", lines: [52]}}
+	"doublewrite-batch": {from: "buffer.doublewrite", kind: "composes", to: "buffer.doublewrite.batch", source: {section: "構成要素", lines: [52]}}
 	"batch-file": {
 		from:   "buffer.doublewrite.batch"
 		kind:   "uses"
 		to:     "buffer.doublewrite.file"
 		label:  "バッチを書く"
 		links:  [{to: "flows.batch-write", part: "steps.write-copies"}]
-		source: {section: "二重書き込みバッファ", lines: [258]}
+		source: {section: "二重書き込みバッファ", lines: [269]}
 	}
-	"count-block": {from: "buffer.pageCount", kind: "uses", to: "buffer.block", label: "ページの出入りで数える", source: {section: "構成要素", lines: [66]}}
+	"count-block": {from: "buffer.pageCount", kind: "uses", to: "buffer.block", label: "ページの出入りで数える", source: {section: "構成要素", lines: [67]}}
 	"free-block": {
 		from:   "buffer.freeList"
 		kind:   "aggregates"
 		to:     "buffer.block"
 		label:  "空のブロックを並べる"
 		links:  [{to: "rules.block-state", part: "rows.空"}]
-		source: {section: "構成要素", lines: [67]}
+		source: {section: "構成要素", lines: [68]}
 	}
 	"lru-block": {
 		from:   "buffer.lruList"
@@ -281,7 +281,7 @@ relations: {
 		to:     "buffer.block"
 		label:  "ページが入ったブロックを並べる"
 		links:  [{to: "rules.block-state", part: "rows.ページが入っている"}]
-		source: {section: "構成要素", lines: [68]}
+		source: {section: "構成要素", lines: [69]}
 	}
 	"flush-block": {
 		from:  "buffer.flushList"
@@ -292,7 +292,7 @@ relations: {
 			{to: "terms.dirty-page"},
 			{to: "rules.first-modification"},
 		]
-		source: {section: "構成要素", lines: [69]}
+		source: {section: "構成要素", lines: [70]}
 	}
 	"table-block": {
 		from:   "buffer.pageTable"
@@ -300,7 +300,7 @@ relations: {
 		to:     "buffer.block"
 		label:  "ページ ID から引く"
 		links:  [{to: "terms.page-id"}]
-		source: {section: "構成要素", lines: [70]}
+		source: {section: "構成要素", lines: [71]}
 	}
 	"cleaner-lru": {
 		from:   "buffer.pageCleaner"
@@ -308,7 +308,7 @@ relations: {
 		to:     "buffer.lruList"
 		label:  "末尾から書き出す"
 		links:  [{to: "flows.cleaner-round", part: "steps.scan-lru"}]
-		source: {section: "構成要素", lines: [71]}
+		source: {section: "構成要素", lines: [72]}
 	}
 	"cleaner-flush": {
 		from:   "buffer.pageCleaner"
@@ -316,7 +316,7 @@ relations: {
 		to:     "buffer.flushList"
 		label:  "末尾から書き出す"
 		links:  [{to: "flows.cleaner-round", part: "steps.flush-list"}]
-		source: {section: "構成要素", lines: [72]}
+		source: {section: "構成要素", lines: [73]}
 	}
 	"cleaner-doublewrite": {
 		from:   "buffer.pageCleaner"
@@ -324,7 +324,7 @@ relations: {
 		to:     "buffer.doublewrite"
 		label:  "写しを通す"
 		links:  [{to: "rules.all-through-doublewrite"}]
-		source: {section: "構成要素", lines: [73]}
+		source: {section: "構成要素", lines: [74]}
 	}
 	"btree-page-table": {
 		from:   "btree"
@@ -332,7 +332,7 @@ relations: {
 		to:     "buffer.pageTable"
 		label:  "ページ ID でページを要求する"
 		links:  [{to: "flows.request-page"}]
-		source: {section: "構成要素", lines: [74]}
+		source: {section: "構成要素", lines: [75]}
 	}
 	"btree-modify-count": {
 		from:  "btree"
@@ -343,7 +343,7 @@ relations: {
 			{to: "elements.buffer.block", part: "attributes.ページの変更回数"},
 			{to: "rules.saved-position-valid"},
 		]
-		source: {section: "ブロック", lines: [103]}
+		source: {section: "ブロック", lines: [104]}
 	}
 	"optimizer-count": {
 		from:   "optimizer"
@@ -351,7 +351,7 @@ relations: {
 		to:     "buffer.pageCount"
 		label:  "インデックスのページ数を読む"
 		links:  [{to: "responsibilities.page-count"}]
-		source: {section: "構成要素", lines: [75]}
+		source: {section: "構成要素", lines: [76]}
 	}
 	"redo-flush": {
 		from:   "redo"
@@ -359,7 +359,7 @@ relations: {
 		to:     "buffer.flushList"
 		label:  "末尾の LSN をチェックポイントに使う"
 		links:  [{to: "rules.checkpoint-from-tail"}]
-		source: {section: "構成要素", lines: [76]}
+		source: {section: "構成要素", lines: [77]}
 	}
 	"cleaner-redo": {
 		from:   "buffer.pageCleaner"
@@ -367,7 +367,7 @@ relations: {
 		to:     "redo"
 		label:  "ページを書く前に redo ログをディスクに書く"
 		links:  [{to: "rules.wal-before-page"}]
-		source: {section: "ページクリーナー", lines: [185]}
+		source: {section: "ページクリーナー", lines: [194]}
 	}
 	"doublewrite-tablespace": {
 		from:  "buffer.doublewrite"
@@ -378,7 +378,7 @@ relations: {
 			{to: "flows.batch-write"},
 			{to: "flows.single-page-flush"},
 		]
-		source: {section: "構成要素", lines: [77]}
+		source: {section: "構成要素", lines: [78]}
 	}
 	"mini-transaction-block": {
 		from:  "miniTransaction"
@@ -387,8 +387,8 @@ relations: {
 		label: "ラッチを取得してページを変える"
 		links: [{to: "flows.modify-page"}]
 		source: [
-			{section: "ブロック", lines: [91, 92]},
-			{section: "ページの変更", lines: [357]},
+			{section: "ブロック", lines: [92, 93]},
+			{section: "ページの変更", lines: [377]},
 		]
 	}
 	"recovery-doublewrite": {
@@ -397,28 +397,28 @@ relations: {
 		to:     "buffer.doublewrite.file"
 		label:  "チェックサムが合わないページを写しで直す"
 		links:  [{to: "rules.recover-from-copy"}]
-		source: {section: "二重書き込みバッファ", lines: [264]}
+		source: {section: "二重書き込みバッファ", lines: [275]}
 	}
 }
 
 references: {
 	"refman-buffer-pool": {
-		source: {section: "参考資料", lines: [453]}
+		source: {section: "参考資料", lines: [484]}
 		title:  "MySQL 8.4 Reference Manual: 17.5.1 Buffer Pool"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool.html"
 	}
 	"refman-doublewrite-buffer": {
-		source: {section: "参考資料", lines: [454]}
+		source: {section: "参考資料", lines: [485]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.4 Doublewrite Buffer"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-doublewrite-buffer.html"
 	}
 	"refman-read-ahead": {
-		source: {section: "参考資料", lines: [455]}
+		source: {section: "参考資料", lines: [486]}
 		title:  "MySQL 8.4 Reference Manual: 17.8.3.4 Configuring InnoDB Buffer Pool Prefetching (Read-Ahead)"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-performance-read_ahead.html"
 	}
 	"refman-flushing": {
-		source: {section: "参考資料", lines: [456]}
+		source: {section: "参考資料", lines: [487]}
 		title:  "MySQL 8.4 Reference Manual: 17.8.3.5 Configuring Buffer Pool Flushing"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-buffer-pool-flushing.html"
 	}
@@ -426,29 +426,29 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [82, 107, 116, 141, 146, 157, 161, 166, 187, 198, 242, 265, 272, 282, 405, 416]
+		lines:  [83, 108, 117, 150, 155, 166, 170, 175, 198, 209, 253, 276, 283, 293, 431, 447]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別はモデルに持たない"
 	}
 	"section-pointer": {
-		lines:  [182]
+		lines:  [191]
 		reason: "計算を書いた節を案内する行。計算は rules の flush-target ほかが持つ"
 	}
 	"mysql-only": {
-		lines:  [109, 281, 415]
+		lines:  [110, 292, 446]
 		reason: "MineSQL が従わない MySQL の仕様 (大きさを変えるときのブロックの移動、システム変数での変更、動かしながらのダンプと復元)。MineSQL の仕様は rules の size-from-config、io-config、no-online-dump が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [108, 110, 111, 112, 142, 162, 188, 189, 190, 194, 266, 267, 283, 417, 418, 448]
+		lines:  [109, 111, 112, 113, 151, 171, 199, 200, 201, 205, 277, 278, 294, 448, 449, 479]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
 	}
 	"mysql-same-notes": {
-		lines:  [268]
+		lines:  [279]
 		part:   "行の「MySQL と同じく」の句"
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かの区別を、モデルに持たない"
 	}
 	"mysql-only-note": {
-		lines:  [409]
+		lines:  [437]
 		part:   "行の括弧にある、名前をシステム変数で変えられること"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の dump-config が持つ"
 	}

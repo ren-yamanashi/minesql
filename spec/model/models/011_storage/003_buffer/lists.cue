@@ -11,7 +11,7 @@ rules: {
 			{key: ["バッファプールを作った時点"], value: ["全ブロックがある"]},
 		]
 		links:  [{to: "rules.block-state", part: "rows.空"}]
-		source: {section: "フリーリストと LRU リスト", lines: [117]}
+		source: {section: "フリーリストと LRU リスト", lines: [118]}
 	}
 	"lru-insert-position": {
 		of:     "buffer.lruList"
@@ -29,7 +29,7 @@ rules: {
 			{to: "terms.midpoint"},
 			{to: "elements.buffer.lruList.oldSublist"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [118, 119]}
+		source: {section: "フリーリストと LRU リスト", lines: [119, 120]}
 	}
 	"old-length-target": {
 		of:         "buffer.lruList.oldSublist"
@@ -43,7 +43,7 @@ rules: {
 			{part: "terms.1", subject: "1024 分率の割合", value: "37 × 1024 / 100", rounding: "floor"},
 			{part: "terms.1", subject: "1024 分率の割合", value: 378},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [120, 121, 122]}
+		source: {section: "フリーリストと LRU リスト", lines: [121, 122, 123]}
 	}
 	"move-midpoint": {
 		of:         "buffer.lruList"
@@ -56,7 +56,7 @@ rules: {
 			{to: "rules.old-length-target"},
 			{to: "elements.buffer.lruList", part: "attributes.境目"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [120]}
+		source: {section: "フリーリストと LRU リスト", lines: [121]}
 	}
 	"new-sublist-least": {
 		of:        "buffer.lruList.newSublist"
@@ -65,7 +65,7 @@ rules: {
 		statement: "New Sublist には少なくとも 5 ブロックを残す"
 		bounds:    {min: 5, unit: "ブロック"}
 		links:     [{to: "rules.move-midpoint", as: "refines"}]
-		source:    {section: "フリーリストと LRU リスト", lines: [123]}
+		source:    {section: "フリーリストと LRU リスト", lines: [124]}
 	}
 	"no-midpoint-while-short": {
 		of:         "buffer.lruList"
@@ -77,7 +77,7 @@ rules: {
 			{to: "rules.lru-insert-position", as: "refines"},
 			{to: "elements.buffer.lruList", part: "attributes.境目"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [124]}
+		source: {section: "フリーリストと LRU リスト", lines: [125]}
 	}
 	"promote-old": {
 		of:        "buffer.lruList.oldSublist"
@@ -109,7 +109,7 @@ rules: {
 			{to: "elements.buffer.lruList", part: "attributes.追い出した回数"},
 			{to: "elements.buffer.lruList.newSublist"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [125, 126, 127, 128]}
+		source: {section: "フリーリストと LRU リスト", lines: [126, 127, 128, 129]}
 	}
 	"evictions-since-move": {
 		of:         "buffer.lruList"
@@ -118,7 +118,7 @@ rules: {
 		meaning:    "ブロックを前に先頭へ動かしてからの追い出しの数"
 		expression: "今の追い出しの回数 − そのブロックを先頭へ動かしたときの追い出しの回数"
 		links:      [{to: "elements.buffer.lruList", part: "attributes.追い出した回数"}]
-		source:     {section: "フリーリストと LRU リスト", lines: [129, 130]}
+		source:     {section: "フリーリストと LRU リスト", lines: [130, 131]}
 	}
 	"move-new": {
 		of:         "buffer.lruList.newSublist"
@@ -145,16 +145,38 @@ rules: {
 			{to: "rules.old-length-target", part: "terms.1"},
 			{to: "rules.block-count"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [129, 131, 132, 133, 134, 135, 136, 137]}
+		source: {section: "フリーリストと LRU リスト", lines: [130, 132, 133, 134, 135, 136, 137, 138]}
 	}
 	"large-scan": {
 		of:        "buffer.lruList"
 		shape:     "invariant"
-		on:        "大きな走査の一部として読むページ"
-		statement: "New Sublist へ昇格させない"
+		on:        "「大きな走査の一部」という指定を付けて要求されたページのブロック"
+		statement: "LRU リストの中で動かさない"
 		actor:     "ストレージエンジン"
-		links:     [{to: "rules.promote-old"}]
-		source:    {section: "フリーリストと LRU リスト", lines: [138]}
+		notes:     ["Old Sublist のブロックを昇格させず、New Sublist のブロックを先頭へ動かさない"]
+		reasons:   [{kind: "purpose", text: "そのページがもう 1 度アクセスされなければ、早く追い出せるようにする"}]
+		links: [
+			{to: "rules.promote-old", as: "refines"},
+			{to: "rules.move-new", as: "refines"},
+			{to: "rules.large-scan-reads"},
+		]
+		source: {section: "フリーリストと LRU リスト", lines: [140, 141, 142]}
+	}
+	"large-scan-reads": {
+		of:     "buffer.lruList"
+		shape:  "lookup"
+		name:   "「大きな走査の一部」という指定を付ける読み取り"
+		keys:   ["読み取り"]
+		values: ["指定"]
+		rows: [
+			{key: ["インデックスの構築で、クラスタ化インデックスを読む走査"], value: ["付ける"]},
+			{key: ["ヒストグラムのサンプリングで、ルートページからリーフページの 1 つ上の段までのページを読む読み取り"], value: ["付ける"], notes: ["B+Tree がリーフページ 1 つだけなら、そのページを指定を付けて要求する"]},
+			{key: ["ヒストグラムのサンプリングで、選んだリーフページを読む読み取り"], value: ["付けない"]},
+		]
+		actor:  "ページを要求する側"
+		notes:  ["ページを要求する側は、要求に「大きな走査の一部」という指定を付けられる"]
+		refs:   [{kind: "module", target: "011_storage/009_ddl"}, {kind: "module", target: "009_optimizer"}]
+		source: {section: "フリーリストと LRU リスト", lines: [139, 143, 144, 145, 146, 147]}
 	}
 	"evict-from-tail": {
 		of:        "buffer.lruList"
@@ -162,7 +184,7 @@ rules: {
 		statement: "追い出すブロックを LRU リストの末尾から選ぶ"
 		actor:     "ストレージエンジン"
 		links:     [{to: "responsibilities.evict", as: "refines"}]
-		source:    {section: "フリーリストと LRU リスト", lines: [139]}
+		source:    {section: "フリーリストと LRU リスト", lines: [148]}
 	}
 	"lru-config": {
 		of:        "buffer.lruList"
@@ -173,7 +195,7 @@ rules: {
 			{to: "rules.promote-old", as: "refines"},
 			{to: "rules.lru-scan-depth", as: "refines"},
 		]
-		source: {section: "フリーリストと LRU リスト", lines: [142]}
+		source: {section: "フリーリストと LRU リスト", lines: [151]}
 	}
 	"first-modification-lsn": {
 		of:        "buffer.block"
@@ -183,7 +205,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.最初の変更の LSN"},
 			{to: "elements.miniTransaction"},
 		]
-		source: {section: "フラッシュリスト", lines: [147]}
+		source: {section: "フラッシュリスト", lines: [156]}
 	}
 	"flush-list-head": {
 		of:     "buffer.flushList"
@@ -191,7 +213,7 @@ rules: {
 		on:     "mini-transaction がページを最初にダーティーにした"
 		then:   "そのブロックをフラッシュリストの先頭に入れる"
 		links:  [{to: "rules.first-modification", part: "then.2", as: "refines"}]
-		source: {section: "フラッシュリスト", lines: [147, 148]}
+		source: {section: "フラッシュリスト", lines: [156, 157]}
 	}
 	"flush-order-window": {
 		of:        "buffer.flushList"
@@ -201,7 +223,7 @@ rules: {
 		reasons:   [{kind: "because", text: "複数の mini-transaction が並行してブロックを入れる"}]
 		refs:      [{kind: "module", target: "011_storage/005_redo"}]
 		links:     [{to: "elements.miniTransaction"}]
-		source:    {section: "フラッシュリスト", lines: [149]}
+		source:    {section: "フラッシュリスト", lines: [158]}
 	}
 	"tail-near-oldest": {
 		of:        "buffer.flushList"
@@ -212,7 +234,7 @@ rules: {
 			{to: "rules.flush-order-window", as: "refines"},
 			{to: "elements.buffer.block", part: "attributes.最初の変更の LSN"},
 		]
-		source: {section: "フラッシュリスト", lines: [150]}
+		source: {section: "フラッシュリスト", lines: [159]}
 	}
 	"clean-after-write": {
 		of:     "buffer.flushList"
@@ -221,7 +243,7 @@ rules: {
 		then:   ["ブロックをクリーン化する", "フラッシュリストから除外する"]
 		actor:  "ストレージエンジン"
 		links:  [{to: "flows.write-page", part: "steps.clean"}]
-		source: {section: "フラッシュリスト", lines: [151]}
+		source: {section: "フラッシュリスト", lines: [160]}
 	}
 	"checkpoint-from-tail": {
 		of:        "buffer.flushList"
@@ -235,7 +257,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.最初の変更の LSN"},
 			{to: "rules.flush-order-window"},
 		]
-		source: {section: "フラッシュリスト", lines: [152, 153]}
+		source: {section: "フラッシュリスト", lines: [161, 162]}
 	}
 	"page-table-entries": {
 		of:     "buffer.pageTable"
@@ -253,7 +275,7 @@ rules: {
 			{to: "terms.page-id"},
 			{to: "elements.buffer.block"},
 		]
-		source: {section: "ページテーブル", lines: [158]}
+		source: {section: "ページテーブル", lines: [167]}
 	}
 	"page-table-size": {
 		of:         "buffer.pageTable"
@@ -261,13 +283,13 @@ rules: {
 		name:       "ページテーブルの大きさ"
 		expression: "ブロック数 × 2"
 		links:      [{to: "rules.block-count"}]
-		source:     {section: "ページテーブル", lines: [159]}
+		source:     {section: "ページテーブル", lines: [168]}
 	}
 	"page-table-locks": {
 		of:         "buffer.pageTable"
 		shape:      "invariant"
 		statement:  "複数の rw ロックで区切って守り、rw ロックの数は 16 で固定"
 		quantities: [{part: "statement", subject: "rw ロックの数", value: 16}]
-		source:     {section: "ページテーブル", lines: [159, 160, 162]}
+		source:     {section: "ページテーブル", lines: [168, 169, 171]}
 	}
 }

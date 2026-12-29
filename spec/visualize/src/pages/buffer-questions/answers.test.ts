@@ -34,6 +34,8 @@ const ASKED = [
   "modify-count-init",
   "modify-count-increment",
   "saved-position-valid",
+  "large-scan",
+  "large-scan-reads",
   "no-online-dump",
   "no-page-count-target",
   "dblwr-always-on",

@@ -11,6 +11,8 @@ export type Block = {
   io: Io;
   /** The clock at the first access. */
   accessedAt?: number;
+  /** Whether the read-ahead read the page in, and not a thread that asked for the page. */
+  isReadAhead?: boolean;
   newestLsn?: number;
   /** The LSN of the first modification, while the page is dirty. */
   oldestLsn?: number;
@@ -102,6 +104,9 @@ export const readMovesMidpoint = (pool: Pool): boolean =>
   pool.lru.length >= OLD_MIN_LENGTH && oldLengthOf(pool.lru.length + 1) === oldLengthOf(pool.lru.length);
 
 export const isDirty = (block: Block): boolean => block.oldestLsn !== undefined;
+
+/** Whether the read-ahead read the page of the block in and no thread has accessed the block since. */
+export const isUntouchedAhead = (block: Block): boolean => block.isReadAhead === true && block.accessedAt === undefined;
 
 /** Whether the block can give its place to another page as it is. */
 export const isEvictable = (block: Block): boolean => block.pins === 0 && block.io === "none" && !isDirty(block);

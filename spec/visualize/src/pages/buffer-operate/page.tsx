@@ -7,7 +7,7 @@ import { type Example, examples, startingPool } from "./examples";
 import { Explanations, Scaled } from "./explanation";
 import { bufferFlows } from "./model-text";
 import { blockOf, type Pool } from "./pool";
-import { PoolView } from "./pool-view";
+import { AHEAD_TAG, PoolView } from "./pool-view";
 import { type Operation, operationText, run } from "./simulate/run";
 import type { Frame } from "./simulate/trace";
 import "../operate/page.css";
@@ -73,6 +73,9 @@ function Operate({ named }: { named: string | null }) {
           <li className="is-scanned">LRU リストの末尾から走査したブロック</li>
           <li className="is-dirty">ダーティーページのブロック (ディスクより新しい)</li>
           <li className="is-empty">ページが入っていないブロック</li>
+          <li className="is-ahead" data-tag={AHEAD_TAG}>
+            先読みで読み込まれて、まだアクセスされていないブロック
+          </li>
         </ul>
       </Player>
     </div>
