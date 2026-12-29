@@ -104,7 +104,7 @@ rules: {
 	"purge-limit": {
 		of:        "undo.purge"
 		shape:     "invariant"
-		statement: "パージ用の Read View の下限より新しいトランザクション番号の undo ログには進まない"
+		statement: "トランザクション番号がパージ用の Read View の下限以上の undo ログには進まない"
 		links: [
 			{to: "flows.purge-round", part: "steps.collect", as: "refines"},
 			{to: "elements.undo.purge.coordinator", part: "attributes.パージ用の Read View"},

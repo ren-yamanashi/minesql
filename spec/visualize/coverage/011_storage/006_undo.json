@@ -1,0 +1,554 @@
+{
+  "elements.undo": {
+    "reason": "The module has no page yet"
+  },
+  "elements.undo.rollbackSegment": {
+    "reason": "The module has no page yet"
+  },
+  "elements.undo.rollbackSegment.header": {
+    "reason": "The module has no page yet"
+  },
+  "elements.undo.rollbackSegment.slot": {
+    "reason": "The module has no page yet"
+  },
+  "elements.undo.log": {
+    "reason": "The module has no page yet"
+  },
+  "elements.undo.log.header": {
+    "reason": "The module has no page yet"
+  },
+  "elements.undo.log.page": {
+    "reason": "The module has no page yet"
+  },
+  "elements.undo.log.record": {
+    "reason": "The module has no page yet"
+  },
+  "elements.undo.historyList": {
+    "reason": "The module has no page yet"
+  },
+  "elements.undo.readView": {
+    "reason": "The module has no page yet"
+  },
+  "elements.undo.purge": {
+    "reason": "The module has no page yet"
+  },
+  "elements.undo.purge.coordinator": {
+    "reason": "The module has no page yet"
+  },
+  "elements.undo.purge.worker": {
+    "reason": "The module has no page yet"
+  },
+  "elements.btree": {
+    "reason": "The module has no page yet"
+  },
+  "elements.btreeRecord": {
+    "reason": "The module has no page yet"
+  },
+  "elements.transaction": {
+    "reason": "The module has no page yet"
+  },
+  "elements.redo": {
+    "reason": "The module has no page yet"
+  },
+  "elements.tablespace": {
+    "reason": "The module has no page yet"
+  },
+  "elements.undoTablespace": {
+    "reason": "The module has no page yet"
+  },
+  "elements.lock": {
+    "reason": "The module has no page yet"
+  },
+  "elements.miniTransaction": {
+    "reason": "The module has no page yet"
+  },
+  "relations.segment-header": {
+    "reason": "The module has no page yet"
+  },
+  "relations.segment-slots": {
+    "reason": "The module has no page yet"
+  },
+  "relations.slot-log": {
+    "reason": "The module has no page yet"
+  },
+  "relations.log-header": {
+    "reason": "The module has no page yet"
+  },
+  "relations.log-page": {
+    "reason": "The module has no page yet"
+  },
+  "relations.log-records": {
+    "reason": "The module has no page yet"
+  },
+  "relations.segment-history": {
+    "reason": "The module has no page yet"
+  },
+  "relations.history-logs": {
+    "reason": "The module has no page yet"
+  },
+  "relations.purge-history": {
+    "reason": "The module has no page yet"
+  },
+  "relations.purge-view": {
+    "reason": "The module has no page yet"
+  },
+  "relations.purge-coordinator": {
+    "reason": "The module has no page yet"
+  },
+  "relations.purge-worker": {
+    "reason": "The module has no page yet"
+  },
+  "relations.coordinator-worker": {
+    "reason": "The module has no page yet"
+  },
+  "relations.record-pointer": {
+    "reason": "The module has no page yet"
+  },
+  "relations.transaction-view": {
+    "reason": "The module has no page yet"
+  },
+  "relations.transaction-logs": {
+    "reason": "The module has no page yet"
+  },
+  "relations.tablespace-segments": {
+    "reason": "The module has no page yet"
+  },
+  "relations.undo-tablespace": {
+    "reason": "The module has no page yet"
+  },
+  "relations.log-redo": {
+    "reason": "The module has no page yet"
+  },
+  "relations.log-mini-transaction": {
+    "reason": "The module has no page yet"
+  },
+  "relations.btree-log": {
+    "reason": "The module has no page yet"
+  },
+  "relations.worker-btree-record": {
+    "reason": "The module has no page yet"
+  },
+  "responsibilities.allocate": {
+    "reason": "The module has no page yet"
+  },
+  "responsibilities.write-record": {
+    "reason": "The module has no page yet"
+  },
+  "responsibilities.rollback": {
+    "reason": "The module has no page yet"
+  },
+  "responsibilities.create-read-view": {
+    "reason": "The module has no page yet"
+  },
+  "responsibilities.visibility": {
+    "reason": "The module has no page yet"
+  },
+  "responsibilities.history-list": {
+    "reason": "The module has no page yet"
+  },
+  "responsibilities.purge": {
+    "reason": "The module has no page yet"
+  },
+  "responsibilities.truncate": {
+    "reason": "The module has no page yet"
+  },
+  "responsibilities.no-temporary-undo": {
+    "reason": "The module has no page yet"
+  },
+  "responsibilities.no-xa-gtid-fields": {
+    "reason": "The module has no page yet"
+  },
+  "responsibilities.no-encryption": {
+    "reason": "The module has no page yet"
+  },
+  "responsibilities.no-undo-tablespace-statements": {
+    "reason": "The module has no page yet"
+  },
+  "terms.rollback-pointer": {
+    "reason": "The module has no page yet"
+  },
+  "terms.transaction-number": {
+    "reason": "The module has no page yet"
+  },
+  "terms.no-read-view-sees": {
+    "reason": "The module has no page yet"
+  },
+  "terms.purge-position": {
+    "reason": "The module has no page yet"
+  },
+  "rationales.separate-insert-update": {
+    "reason": "The module has no page yet"
+  },
+  "rationales.keep-small-log": {
+    "reason": "The module has no page yet"
+  },
+  "rationales.history-in-commit-order": {
+    "reason": "The module has no page yet"
+  },
+  "rationales.secondary-without-pointer": {
+    "reason": "The module has no page yet"
+  },
+  "rationales.two-undo-tablespaces": {
+    "reason": "The module has no page yet"
+  },
+  "rationales.fixed-configuration": {
+    "reason": "The module has no page yet"
+  },
+  "flows.consistent-read": {
+    "reason": "The module has no page yet"
+  },
+  "flows.modify-row": {
+    "reason": "The module has no page yet"
+  },
+  "flows.create-log": {
+    "reason": "The module has no page yet"
+  },
+  "flows.purge-round": {
+    "reason": "The module has no page yet"
+  },
+  "flows.purge-delete-mark": {
+    "reason": "The module has no page yet"
+  },
+  "flows.rollback": {
+    "reason": "The module has no page yet"
+  },
+  "flows.truncate": {
+    "reason": "The module has no page yet"
+  },
+  "rules.history-list-form": {
+    "reason": "The module has no page yet"
+  },
+  "rules.history-order": {
+    "reason": "The module has no page yet"
+  },
+  "rules.history-durable": {
+    "reason": "The module has no page yet"
+  },
+  "rules.insert-has-no-previous": {
+    "reason": "The module has no page yet"
+  },
+  "rules.log-by-operation": {
+    "reason": "The module has no page yet"
+  },
+  "rules.purge-limit": {
+    "reason": "The module has no page yet"
+  },
+  "rules.purge-view": {
+    "reason": "The module has no page yet"
+  },
+  "rules.collect": {
+    "reason": "The module has no page yet"
+  },
+  "rules.batch-size": {
+    "reason": "The module has no page yet"
+  },
+  "rules.collect-below-limit": {
+    "reason": "The module has no page yet"
+  },
+  "rules.secondary-first": {
+    "reason": "The module has no page yet"
+  },
+  "rules.secondary-needed": {
+    "reason": "The module has no page yet"
+  },
+  "rules.purge-order": {
+    "reason": "The module has no page yet"
+  },
+  "rules.enqueue-on-commit": {
+    "reason": "The module has no page yet"
+  },
+  "rules.read-oldest": {
+    "reason": "The module has no page yet"
+  },
+  "rules.requeue": {
+    "reason": "The module has no page yet"
+  },
+  "rules.secondary-no-transaction-id": {
+    "reason": "The module has no page yet"
+  },
+  "rules.secondary-no-undo-record": {
+    "reason": "The module has no page yet"
+  },
+  "rules.restore-value-source": {
+    "reason": "The module has no page yet"
+  },
+  "rules.rollback-actions": {
+    "reason": "The module has no page yet"
+  },
+  "rules.no-secondary-rollback": {
+    "reason": "The module has no page yet"
+  },
+  "rules.secondary-mark-or-remove": {
+    "reason": "The module has no page yet"
+  },
+  "rules.secondary-visibility": {
+    "reason": "The module has no page yet"
+  },
+  "rules.previous-version-from-copy": {
+    "reason": "The module has no page yet"
+  },
+  "rules.previous-version": {
+    "reason": "The module has no page yet"
+  },
+  "rules.restore-system-columns": {
+    "reason": "The module has no page yet"
+  },
+  "rules.insert-pointer-ends": {
+    "reason": "The module has no page yet"
+  },
+  "rules.segments-per-tablespace": {
+    "reason": "The module has no page yet"
+  },
+  "rules.skip-log-without-delete-mark": {
+    "reason": "The module has no page yet"
+  },
+  "rules.records-to-purge": {
+    "reason": "The module has no page yet"
+  },
+  "rules.needs-purge": {
+    "reason": "The module has no page yet"
+  },
+  "rules.purge-update": {
+    "reason": "The module has no page yet"
+  },
+  "rules.clustered-removable": {
+    "reason": "The module has no page yet"
+  },
+  "rules.secondary-removable": {
+    "reason": "The module has no page yet"
+  },
+  "rules.slots-per-segment": {
+    "reason": "The module has no page yet"
+  },
+  "rules.slots-per-transaction": {
+    "reason": "The module has no page yet"
+  },
+  "rules.no-free-slot": {
+    "reason": "The module has no page yet"
+  },
+  "rules.assign-segment": {
+    "reason": "The module has no page yet"
+  },
+  "rules.commit-page-count": {
+    "reason": "The module has no page yet"
+  },
+  "rules.commit-kept-log": {
+    "reason": "The module has no page yet"
+  },
+  "rules.statement-rollback": {
+    "reason": "The module has no page yet"
+  },
+  "rules.rollback-cleanup": {
+    "reason": "The module has no page yet"
+  },
+  "rules.table-id-mismatch": {
+    "reason": "The module has no page yet"
+  },
+  "rules.skip-delete-marked": {
+    "reason": "The module has no page yet"
+  },
+  "rules.compare-with-secondary": {
+    "reason": "The module has no page yet"
+  },
+  "rules.compare-fields": {
+    "reason": "The module has no page yet"
+  },
+  "rules.secondary-mismatch": {
+    "reason": "The module has no page yet"
+  },
+  "rules.truncate-at-position": {
+    "reason": "The module has no page yet"
+  },
+  "rules.position-limit": {
+    "reason": "The module has no page yet"
+  },
+  "rules.truncate-default": {
+    "reason": "The module has no page yet"
+  },
+  "rules.others-during-truncate": {
+    "reason": "The module has no page yet"
+  },
+  "rules.new-tablespace-id": {
+    "reason": "The module has no page yet"
+  },
+  "rules.recreate-size": {
+    "reason": "The module has no page yet"
+  },
+  "rules.redo-truncate": {
+    "reason": "The module has no page yet"
+  },
+  "rules.truncate-config": {
+    "reason": "The module has no page yet"
+  },
+  "rules.no-explicit-truncate": {
+    "reason": "The module has no page yet"
+  },
+  "rules.truncate-history": {
+    "reason": "The module has no page yet"
+  },
+  "rules.free-segment": {
+    "reason": "The module has no page yet"
+  },
+  "rules.pages-to-free": {
+    "reason": "The module has no page yet"
+  },
+  "rules.free-page": {
+    "reason": "The module has no page yet"
+  },
+  "rules.log-end": {
+    "reason": "The module has no page yet"
+  },
+  "rules.two-logs": {
+    "reason": "The module has no page yet"
+  },
+  "rules.log-state-at-end": {
+    "reason": "The module has no page yet"
+  },
+  "rules.to-history-on-commit": {
+    "reason": "The module has no page yet"
+  },
+  "rules.own-mini-transaction": {
+    "reason": "The module has no page yet"
+  },
+  "rules.delete-mark-flag-init": {
+    "reason": "The module has no page yet"
+  },
+  "rules.delete-mark-flag-clear": {
+    "reason": "The module has no page yet"
+  },
+  "rules.first-record-advance": {
+    "reason": "The module has no page yet"
+  },
+  "rules.first-header-position": {
+    "reason": "The module has no page yet"
+  },
+  "rules.no-xa": {
+    "reason": "The module has no page yet"
+  },
+  "rules.first-record-position": {
+    "reason": "The module has no page yet"
+  },
+  "rules.undo-redo-before-data": {
+    "reason": "The module has no page yet"
+  },
+  "rules.allocate-log": {
+    "reason": "The module has no page yet"
+  },
+  "rules.reuse-insert-log": {
+    "reason": "The module has no page yet"
+  },
+  "rules.reuse-update-log": {
+    "reason": "The module has no page yet"
+  },
+  "rules.header-created": {
+    "reason": "The module has no page yet"
+  },
+  "rules.add-page": {
+    "reason": "The module has no page yet"
+  },
+  "rules.fill-before-add": {
+    "reason": "The module has no page yet"
+  },
+  "rules.added-page": {
+    "reason": "The module has no page yet"
+  },
+  "rules.add-page-limit": {
+    "reason": "The module has no page yet"
+  },
+  "rules.record-too-large": {
+    "reason": "The module has no page yet"
+  },
+  "rules.undo-tablespace-count": {
+    "reason": "The module has no page yet"
+  },
+  "rules.segments-only-in-undo-tablespace": {
+    "reason": "The module has no page yet"
+  },
+  "rules.segment-config": {
+    "reason": "The module has no page yet"
+  },
+  "rules.update-holds-old-values": {
+    "reason": "The module has no page yet"
+  },
+  "rules.record-system-columns": {
+    "reason": "The module has no page yet"
+  },
+  "rules.off-page-flag": {
+    "reason": "The module has no page yet"
+  },
+  "rules.record-number": {
+    "reason": "The module has no page yet"
+  },
+  "rules.record-number-increment": {
+    "reason": "The module has no page yet"
+  },
+  "rules.number-packing": {
+    "reason": "The module has no page yet"
+  },
+  "rules.update-info": {
+    "reason": "The module has no page yet"
+  },
+  "rules.field-position": {
+    "reason": "The module has no page yet"
+  },
+  "rules.keep-key-columns": {
+    "reason": "The module has no page yet"
+  },
+  "rules.no-off-page-flag": {
+    "reason": "The module has no page yet"
+  },
+  "rules.visibility": {
+    "reason": "The module has no page yet"
+  },
+  "rules.creator-not-in-list": {
+    "reason": "The module has no page yet"
+  },
+  "rules.view-creation": {
+    "reason": "The module has no page yet"
+  },
+  "rules.consistent-snapshot": {
+    "reason": "The module has no page yet"
+  },
+  "rules.worker-removes": {
+    "reason": "The module has no page yet"
+  },
+  "rules.truncate-interval": {
+    "reason": "The module has no page yet"
+  },
+  "rules.purge-threads": {
+    "reason": "The module has no page yet"
+  },
+  "rules.purge-threads-default": {
+    "reason": "The module has no page yet"
+  },
+  "rules.single-thread": {
+    "reason": "The module has no page yet"
+  },
+  "rules.adjust-threads": {
+    "reason": "The module has no page yet"
+  },
+  "rules.purge-config": {
+    "reason": "The module has no page yet"
+  },
+  "layouts.insert-record": {
+    "reason": "The module has no page yet"
+  },
+  "layouts.rollback-segment-header": {
+    "reason": "The module has no page yet"
+  },
+  "layouts.undo-page-header": {
+    "reason": "The module has no page yet"
+  },
+  "layouts.segment-header": {
+    "reason": "The module has no page yet"
+  },
+  "layouts.log-header": {
+    "reason": "The module has no page yet"
+  },
+  "layouts.update-record": {
+    "reason": "The module has no page yet"
+  },
+  "layouts.rollback-pointer": {
+    "reason": "The module has no page yet"
+  }
+}
