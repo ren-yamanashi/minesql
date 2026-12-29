@@ -171,10 +171,10 @@
     "pages": ["redo-overview"]
   },
   "responsibilities.no-encryption-archive": {
-    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
   },
   "responsibilities.no-disable-statement": {
-    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
   },
   "responsibilities.no-apply": {
     "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
@@ -204,7 +204,7 @@
     "pages": ["redo-overview"]
   },
   "rationales.concurrent-buffer-copy": {
-    "reason": "Not shown yet: the overview shows that mini-transactions copy at the same time, without the width of 2 MiB for the order of the flush list"
+    "reason": "Not shown yet: the overview shows that mini-transactions copy at the same time, without the reason that none waits for its turn"
   },
   "rationales.two-checkpoint-blocks": {
     "pages": ["redo-overview"]
@@ -213,7 +213,7 @@
     "reason": "Not shown yet: the overview shows that a file is used again, without the reason that this keeps the files within the capacity"
   },
   "rationales.default-configuration": {
-    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
   },
   "flows.checkpointer-round": {
     "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
@@ -225,7 +225,7 @@
     "pages": ["redo-overview"]
   },
   "rules.always-background-threads": {
-    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
   },
   "rules.body-by-type": {
     "pages": ["redo-overview"]
@@ -285,7 +285,7 @@
     "reason": "Not shown yet: the overview shows that the oldest file becomes a spare file under a new name, without the conditions for it"
   },
   "rules.reserve-by-data-bytes": {
-    "pages": ["redo-overview"]
+    "reason": "Not shown yet: the overview shows that a mini-transaction reserves a range and that the LSN comes from the bytes of data, without saying that the range is reserved by the bytes of data"
   },
   "rules.lsn-from-data-bytes": {
     "pages": ["redo-overview"]
@@ -321,10 +321,10 @@
     "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
   },
   "rules.no-legacy-types": {
-    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
   },
   "rules.no-transaction-id": {
-    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+    "reason": "Not shown yet: the overview draws a record as its type, its page and its body, without saying that it has no transaction ID"
   },
   "rules.compressed-integer": {
     "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
@@ -408,7 +408,7 @@
     "pages": ["redo-overview"]
   },
   "rules.commit-always-syncs": {
-    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
   },
   "rules.write-ahead-padding": {
     "reason": "Not shown yet: the overview shows the range that the log writer writes next, without the padding of the write"
@@ -423,7 +423,7 @@
     "reason": "Not shown yet: the overview draws a spare file after the file being written, without the moment when it becomes the next file"
   },
   "rules.file-size": {
-    "reason": "Not shown yet: the overview draws no amount of free space. It belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "reason": "Not shown yet: the overview shows the number of the files and the total capacity, without the formula of the size of one file"
   },
   "rules.file-offset": {
     "pages": ["redo-overview"]
@@ -441,7 +441,7 @@
     "pages": ["redo-overview"]
   },
   "rules.no-length-top-bit": {
-    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
   },
   "rules.write-ahead-config": {
     "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
@@ -450,7 +450,7 @@
     "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
   },
   "rules.no-disabled-flags": {
-    "reason": "Not shown yet: the overview draws only the parts that MineSQL has, and does not say what it lacks of MySQL"
+    "reason": "Not shown yet: the overview does not say that MineSQL lacks this part or this setting of MySQL"
   },
   "rules.write-checkpoint": {
     "pages": ["redo-overview"]
@@ -462,7 +462,7 @@
     "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
   },
   "rules.checkpointer-interval": {
-    "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"
+    "pages": ["redo-overview"]
   },
   "rules.checkpointer-round-check": {
     "reason": "Not shown yet: the overview shows that the LSN of the tail of the flush list decides the checkpoint, and that the checkpointer writes it. When and how it decides belongs to a simulation of the checkpoint and the free space, which the redo log does not have"

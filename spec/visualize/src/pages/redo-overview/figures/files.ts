@@ -16,7 +16,7 @@ export const filesFigure: Figure = {
   label: "redo ログファイルの並びと、チェックポイントの LSN",
   boxes: [
     { x: 20, y: 290, width: 1080, height: 210, name: "#innodb_redo", kind: "area" },
-    fileAt(0, "#ib_redo10", ["チェックポイント", "より前だけ"]),
+    fileAt(0, "#ib_redo10", ["チェックポイント", "より前の部分だけ"]),
     { x: xOf(1), ...FILE, name: "#ib_redo11", opens: "file" },
     fileAt(2, "#ib_redo12", []),
     fileAt(3, "#ib_redo13", []),
@@ -40,7 +40,7 @@ export const filesFigure: Figure = {
     { x: 834, y: 240, text: "ログブロックを書く" },
     { x: 1090, y: 314, text: "右のファイルほど LSN が大きい", anchor: "end" },
     { x: 292, y: 480, text: "チェックポイントの LSN がある", anchor: "middle", isStrong: true },
-    { x: 836, y: 608, text: "名前を変えて、予備のファイルにする", anchor: "middle" },
+    { x: 672, y: 640, text: "名前を #ib_redo15_tmp に変えて、予備のファイルにする" },
     { x: 20, y: 700, text: "この図ではファイルの数を減らしている。既定では、予備を含めて 32 本、合計 100 MiB" },
   ],
 };
