@@ -300,16 +300,27 @@ rules: {
 		shape: "reaction"
 		on:    "行を読む操作が、B+Tree を読む呼び出しを終える"
 		then:  ["位置を保存する", "mini-transaction をコミットする"]
-		notes: ["クラスタ化インデックスを一意の条件で探す、ロックを取らない読み取りでは、位置を保存しない"]
 		actor: "行を読む操作"
 		links: [
 			{to: "rules.save-before-release", as: "refines"},
-			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
-			{to: "elements.lock"},
 			{to: "elements.openTable"},
 			{to: "rules.save-position"},
 			{to: "rules.save-key-and-page"},
 			{to: "elements.miniTransaction"},
+		]
+		source: {section: "永続カーソル", lines: [376]}
+	}
+	"no-save-on-unique-read": {
+		of:    "btree.persistentCursor"
+		shape: "reaction"
+		on:    "行を読む操作が、B+Tree を読む呼び出しを終える"
+		when:  "クラスタ化インデックスを一意の条件で探す、ロックを取らない読み取り"
+		then:  "位置を保存しない"
+		actor: "行を読む操作"
+		links: [
+			{to: "rules.save-per-read-call", as: "refines"},
+			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
+			{to: "elements.lock"},
 		]
 		source: {section: "永続カーソル", lines: [376]}
 	}

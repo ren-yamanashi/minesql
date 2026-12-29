@@ -497,6 +497,9 @@
   "rules.save-per-read-call": {
     "pages": ["questions"]
   },
+  "rules.no-save-on-unique-read": {
+    "reason": "Not shown yet: the question about resuming a scan shows the rule that the position is saved when a call that reads the B+Tree ends, without the case that saves nothing (a read without a lock that searches the clustered index by a unique condition)"
+  },
   "rules.restore-before-next-read-call": {
     "reason": "Not shown yet: the question about resuming a scan lists the rules that the position is saved when a call that reads the B+Tree ends and restored in the next mini-transaction, without this rule. The scans of the simulation save the position only when a backward scan reaches the infimum of a node, not at the end of each call"
   },
