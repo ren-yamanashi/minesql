@@ -223,19 +223,12 @@ elements: {
 		role:     "operation"
 		summary:  "1 つの操作の間だけ存在する、ノード上のレコードの位置"
 		lifetime: "1 つの操作の間"
-		attributes: {
-			"ノードの経路": {
-				summary: "ノードの分割やマージをする操作で持つ、ルートノードから降りてきたノードの経路"
-				when:    "ノードの分割やマージをする操作"
-			}
-		}
 		links: [
 			{to: "elements.btree.node"},
 			{to: "elements.btree.node.record"},
-			{to: "terms.pessimistic"},
-			{to: "relations.index-root"},
+			{to: "rules.cursor-holds"},
 		]
-		source: {section: "構成要素", lines: [62, 63, 74]}
+		source: {section: "構成要素", lines: [62, 74]}
 	}
 	"btree.persistentCursor": {
 		name:     "永続カーソル"
@@ -314,7 +307,7 @@ elements: {
 			{to: "flows.estimate-rows"},
 			{to: "elements.btree.index"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [537]}
+		source: {section: "区間の行数の見積もり", lines: [542]}
 	}
 	"tablespace": {
 		name:     "テーブルスペースとページ"
@@ -498,8 +491,8 @@ relations: {
 		source: [
 			{section: "B+Tree", lines: [5]},
 			{section: "担うこと", lines: [11, 12]},
-			{section: "挿入と分割", lines: [416, 444]},
-			{section: "削除マークと物理削除", lines: [498]},
+			{section: "挿入と分割", lines: [417, 447]},
+			{section: "削除マークと物理削除", lines: [502]},
 		]
 	}
 	"btree-buffer": {
@@ -549,7 +542,7 @@ relations: {
 		]
 		source: [
 			{section: "検索", lines: [401, 402]},
-			{section: "更新", lines: [469]},
+			{section: "更新", lines: [472]},
 		]
 	}
 	"open-table-cursor": {from: "openTable", kind: "uses", to: "btree.cursor", label: "行の読み書きに使う", source: {section: "構成要素", lines: [83]}}
@@ -559,8 +552,8 @@ relations: {
 		to:    "btree.persistentCursor"
 		label: "行を読む操作で、位置を保存し復元する"
 		links: [
-			{to: "rules.save-per-row"},
-			{to: "rules.restore-before-next-row"},
+			{to: "rules.save-per-read-call"},
+			{to: "rules.restore-before-next-read-call"},
 			{to: "rules.save-on-lock-wait"},
 		]
 		source: [
@@ -615,23 +608,23 @@ relations: {
 		to:     "btree.index"
 		label:  "区間の行数の見積もりを要求する"
 		links:  [{to: "flows.estimate-rows"}]
-		source: {section: "区間の行数の見積もり", lines: [537]}
+		source: {section: "区間の行数の見積もり", lines: [542]}
 	}
 }
 
 references: {
 	"refman-index-types": {
-		source: {section: "参考資料", lines: [618]}
+		source: {section: "参考資料", lines: [635]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.1 クラスタインデックスとセカンダリインデックス"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-index-types.html"
 	}
 	"refman-physical-structure": {
-		source: {section: "参考資料", lines: [619]}
+		source: {section: "参考資料", lines: [636]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.2 InnoDB インデックスの物理構造"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-physical-structure.html"
 	}
 	"refman-row-format": {
-		source: {section: "参考資料", lines: [620]}
+		source: {section: "参考資料", lines: [637]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.10 InnoDB の行フォーマット"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-row-format.html"
 	}
@@ -639,7 +632,7 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [92, 98, 104, 228, 235, 303, 311, 322, 336, 361, 378]
+		lines:  [92, 98, 104, 228, 235, 303, 311, 322, 336, 361, 378, 609]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"mysql-only": {
@@ -647,7 +640,7 @@ excluded: {
 		reason: "MineSQL が従わない MySQL の仕様 (NULL ビットマップの長さ、行 ID、ページ外格納)。MineSQL の仕様は rules の no-null-bitmap、no-row-id、no-off-page が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [99, 100, 229, 230, 231, 304, 305, 306, 307, 323, 324, 379, 380, 432, 613, 614]
+		lines:  [99, 100, 229, 230, 231, 304, 305, 306, 307, 323, 324, 379, 380, 435, 610, 611, 630, 631]
 		part:   "行の括弧にある、MySQL との違いと MySQL と同じことの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあるか同じかは、行を引く項目の differsFromMySQL が持つ"
 	}

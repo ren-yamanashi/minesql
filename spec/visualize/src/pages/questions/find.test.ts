@@ -6,7 +6,7 @@ const idsOf = (query: string): string[] => findRules(query).map(({ rule }) => ru
 describe("findRules", () => {
   it("規則に出てくる数で見つける", () => {
     // WHEN
-    const found = idsOf("8126");
+    const found = idsOf("8125");
 
     // THEN
     expect(found).toContain("record-max-fixed");

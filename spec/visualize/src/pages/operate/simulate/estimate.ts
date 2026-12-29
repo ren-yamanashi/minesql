@@ -1,6 +1,6 @@
 import type { RuleRef } from "../model-text";
 import { findNode, type Key, type TreeNode } from "../tree";
-import { descend, IN_LEAF, pageText, releaseAll, releaseTree } from "./descend";
+import { descend, IN_LEAF, pageText, PLACE, releaseAll } from "./descend";
 import { levelOf, rank } from "./edit";
 import { routeTo, routeToFirst } from "./search";
 import { type Focus, type Trace, visits } from "./trace";
@@ -42,13 +42,12 @@ function goDown(trace: Trace, key: number, mode: "GE" | "G"): Place[] {
     bounds: [{ node: node.id, index: position - 1, label: mode === "GE" ? "下限" : "上限" }],
   };
   trace.show({
-    path: visits("search", "binary-search", "linear", "is-leaf:yes", "place"),
+    path: PLACE,
     text: `${pageText(node)} の中で、区間の${mode === "GE" ? "下限" : "上限"}の位置を探す`,
     note: `${IN_LEAF[mode]}。${record ? `${record.key} にカーソルを置く` : `${key} ${mode === "GE" ? "以上の" : "より大きい"}キーが無いので、上端レコードにカーソルを置く`}。先頭のレコードを 1 番目と数えると、位置は ${position}`,
     rules: [{ rule: "search-mode", part: `rows.${mode}` }],
     focus,
   });
-  releaseTree(trace, focus);
   releaseAll(trace, focus);
   return places;
 }

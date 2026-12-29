@@ -79,3 +79,13 @@ gates:
     include:
       - "spec/model/models/011_storage/004_btree/**"
       - "spec/visualize/coverage/011_storage/004_btree.json"
+
+  # The scripts and the result of the last comparison with a MySQL server. compared.json holds a hash of each item that was
+  # compared, which `spec-model review verify` checks against the model, so a change of the other items asks for no comparison
+  mysql-compare-011-storage-003-buffer:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/mysql-compare/*.py"
+      - "spec/model/mysql-compare/011_storage/003_buffer/*.py"
+      - "spec/model/mysql-compare/011_storage/003_buffer/compared.json"

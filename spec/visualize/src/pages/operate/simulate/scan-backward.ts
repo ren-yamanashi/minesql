@@ -1,5 +1,5 @@
 import { findNode, type Tree, type TreeNode, type TreeRecord } from "../tree";
-import { descend, IN_LEAF, pageText, releaseTree } from "./descend";
+import { descend, IN_LEAF, pageText, PLACE } from "./descend";
 import { neighbours, rank } from "./edit";
 import { FROM_LEFT } from "./merge";
 import { routeTo, routeToFirst } from "./search";
@@ -97,7 +97,7 @@ function searchAgain(trace: Trace, before: number): string | undefined {
   const record = node.records.findLast(({ key }) => rank(key) < before);
   const focus = onRecordOrInfimum(node, record);
   trace.show({
-    path: visits("search", "binary-search", "linear", "is-leaf:yes", "place"),
+    path: PLACE,
     text: `${pageText(node)} の中で、${before} の前の位置を探す`,
     note: `${IN_LEAF.L}。${
       record === undefined
@@ -107,7 +107,6 @@ function searchAgain(trace: Trace, before: number): string | undefined {
     rules: [{ rule: "search-mode", part: "rows.L" }],
     focus,
   });
-  releaseTree(trace, focus);
   return settle(trace, node, record);
 }
 
@@ -157,7 +156,7 @@ function start(trace: Trace, from: number): string {
   const first = node.records.findLast(({ key }) => rank(key) <= from);
   const focus = onRecordOrInfimum(node, first);
   trace.show({
-    path: visits("search", "binary-search", "linear", "is-leaf:yes", "place"),
+    path: PLACE,
     text: `${pageText(node)} の中で、走査を始める位置を探す`,
     note: `${IN_LEAF.LE}。${
       first === undefined
@@ -167,7 +166,6 @@ function start(trace: Trace, from: number): string {
     rules: [{ rule: "search-mode", part: "rows.LE" }],
     focus,
   });
-  releaseTree(trace, focus);
   return node.id;
 }
 

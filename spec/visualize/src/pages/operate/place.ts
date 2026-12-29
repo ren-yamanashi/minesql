@@ -38,11 +38,18 @@ export function placeTree(tree: Tree, frame: Frame): Scene {
   const xs = new Map(leaves.map((id, at) => [id, start + at * pitch]));
   const middle = (frame.width - frame.nodeWidth) / 2;
   for (let level = 1; level <= topOf(tree); level += 1) {
-    for (const node of tree.nodes.filter((one) => one.level === level)) {
+    const nodes = tree.nodes.filter((one) => one.level === level);
+    for (const node of nodes) {
       const children = node.records.flatMap(({ child }) => (child === undefined ? [] : [xs.get(child) ?? middle]));
-      // A root that has just been raised has no child yet
-      xs.set(node.id, children.length === 0 ? middle : (Math.min(...children) + Math.max(...children)) / 2);
+      if (children.length > 0) xs.set(node.id, (Math.min(...children) + Math.max(...children)) / 2);
     }
+    // The new node of a split has no child until the records move, and stands beside its neighbour until then. A root
+    // that has just been raised has no child yet either
+    nodes.forEach((node, at) => {
+      if (xs.has(node.id)) return;
+      const [left, right] = [nodes[at - 1], nodes[at + 1]].map((one) => one && xs.get(one.id));
+      xs.set(node.id, left !== undefined ? left + pitch : right !== undefined ? right - pitch : middle);
+    });
   }
   const nodes = new Map<string, Placed>();
   const records = new Map<string, Placed>();
