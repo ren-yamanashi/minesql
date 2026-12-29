@@ -374,6 +374,12 @@
   "rules.round-order": {
     "pages": ["buffer-operate"]
   },
+  "rules.woken-round": {
+    "pages": ["buffer-operate"]
+  },
+  "rules.target-before-scan": {
+    "pages": ["buffer-operate"]
+  },
   "rules.lru-scan-action": {
     "pages": ["buffer-operate"]
   },
