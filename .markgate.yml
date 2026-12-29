@@ -3,6 +3,12 @@
 # so a new module needs its gates here. A module needs its coverage-review gate once it has a table in spec/visualize/coverage,
 # and its property-review gate once it has a simulation (a page under spec/visualize/src/pages with a directory simulate).
 gates:
+  mysql-review-011-storage-002-page:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/docs/011_storage/002_page/tablespace_page.md"
+
   mysql-review-011-storage-003-buffer:
     hash: files
     state_dir: spec/model/reviewed

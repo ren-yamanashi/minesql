@@ -48,7 +48,7 @@ export const commonLayouts: Record<string, CommonLayout> = {
         at: 26,
         size: 8,
         unit: "byte",
-        meaning: "システムテーブルスペースの先頭のページだけが使う (ほかのページは 0)",
+        meaning: "システムテーブルスペースの先頭のページでは、正常終了時の LSN",
       },
       {
         name: "テーブルスペース ID",
