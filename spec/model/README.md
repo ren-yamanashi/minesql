@@ -29,6 +29,8 @@ The checks find a line of the specification that no item cites. They do not find
 | The properties of the tests against the model                | `verify-properties`         | the model of the module and the tests of its properties (`.markgate.yml`)             |
 | The table of the pages that show the items against the pages | `verify-coverage`           | the model of the module and its table in `spec/visualize/coverage/` (`.markgate.yml`) |
 
+A module without a table in `spec/visualize/coverage/` is not asked for the record of `verify-coverage`. A module has its table from its first page that a row of the table can name.
+
 The sheet that `verify-model` reads comes from `go run ./cmd/spec-model review sheet models/<module>`. It lists each item of the model below the lines of the specification the item cites, then the items that cite no line, and then the lines the model leaves out.
 
 - When several agents share the review, write one sheet per agent by naming its sections after the module (e.g. `review sheet models/<module> 検索 カーソル`). The sheet holds the items whose first cited line is in the sections and the left-out lines of the sections, and ends with the string fields of the items they name outside the sheet. It does not hold the items that cite no line, so review those in the sheet of the whole module

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
@@ -49,6 +50,47 @@ func TestReviewKey(t *testing.T) {
 		// THEN
 		if err == nil {
 			t.Error("reviewKey returned no error")
+		}
+	})
+}
+
+func TestHasCoverageTable(t *testing.T) {
+	t.Run("モジュールの表のファイルがあれば true を返す", func(t *testing.T) {
+		// GIVEN
+		root := t.TempDir()
+		tables := filepath.Join(root, "spec", "visualize", "coverage", "011_storage")
+		if err := os.MkdirAll(tables, 0o750); err != nil {
+			t.Fatalf("MkdirAll: %v", err)
+		}
+		if err := os.WriteFile(filepath.Join(tables, "004_btree.json"), []byte("{}"), 0o600); err != nil {
+			t.Fatalf("WriteFile: %v", err)
+		}
+
+		// WHEN
+		has, err := hasCoverageTable("models", root, filepath.Join("models", "011_storage", "004_btree"))
+
+		// THEN
+		if err != nil {
+			t.Fatalf("hasCoverageTable: %v", err)
+		}
+		if !has {
+			t.Error("has = false, want true")
+		}
+	})
+
+	t.Run("モジュールの表のファイルが無ければ false を返す", func(t *testing.T) {
+		// GIVEN
+		root := t.TempDir()
+
+		// WHEN
+		has, err := hasCoverageTable("models", root, filepath.Join("models", "011_storage", "005_redo"))
+
+		// THEN
+		if err != nil {
+			t.Fatalf("hasCoverageTable: %v", err)
+		}
+		if has {
+			t.Error("has = true, want false")
 		}
 	})
 }
