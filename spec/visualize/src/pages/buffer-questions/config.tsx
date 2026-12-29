@@ -80,7 +80,7 @@ export const config: Answer = {
       when: "ダブルライトバッファ",
       then: "ファイルの置き方の値を持つ",
       figure: <ValueTable rule="dblwr-config" />,
-      effect: "写しを書く専用のファイルの数、置き場所、大きさが決まる",
+      effect: "コピーを書く専用のファイルの数、置き場所、大きさが決まる",
       details: [{ rule: "dblwr-config" }],
     },
     {

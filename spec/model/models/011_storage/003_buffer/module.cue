@@ -156,7 +156,7 @@ elements: {
 	"buffer.doublewrite": {
 		name:    "ダブルライトバッファ"
 		parent:  "buffer"
-		summary: "ページの写しを書く専用のファイルと、メモリ上のまとめ書きのバッチ"
+		summary: "ページのコピーを書く専用のファイルと、メモリ上のまとめ書きのバッチ"
 		attributes: {
 			"まとめ書き用の区画": summary: "LRU の末尾からの書き出し用と、フラッシュリストからの書き出し用"
 			"単一ページ用の区画": {}
@@ -173,7 +173,7 @@ elements: {
 	"buffer.doublewrite.file": {
 		name:    "ダブルライトファイル"
 		parent:  "buffer.doublewrite"
-		summary: "ページの写しを書く専用のファイル"
+		summary: "ページのコピーを書く専用のファイル"
 		kinds: {
 			"フラッシュリストからの書き出し用": summary: "番号が偶数のファイル"
 			"LRU の末尾からの書き出し用": summary:  "番号が奇数のファイル"
@@ -247,7 +247,7 @@ elements: {
 	"recovery": {
 		name:     "起動とクラッシュリカバリ"
 		boundary: true
-		summary:  "データファイルのページのチェックサムを照合し、合わなければ写しで直す"
+		summary:  "データファイルのページのチェックサムを照合し、合わなければコピーで直す"
 		refs:     [{kind: "module", target: "011_storage/010_recovery"}]
 		links:    [{to: "rules.recover-from-copy"}]
 		source:   {section: "ダブルライトバッファ", lines: [275]}
@@ -323,7 +323,7 @@ relations: {
 		from:   "buffer.pageCleaner"
 		kind:   "uses"
 		to:     "buffer.doublewrite"
-		label:  "写しを通す"
+		label:  "コピーを通す"
 		links:  [{to: "rules.all-through-doublewrite"}]
 		source: {section: "構成要素", lines: [74]}
 	}
@@ -374,7 +374,7 @@ relations: {
 		from:  "buffer.doublewrite"
 		kind:  "uses"
 		to:    "tablespace"
-		label: "写しを書いてからページを書く"
+		label: "コピーを書いてからページを書く"
 		links: [
 			{to: "flows.batch-write"},
 			{to: "flows.single-page-flush"},
@@ -396,7 +396,7 @@ relations: {
 		from:   "recovery"
 		kind:   "uses"
 		to:     "buffer.doublewrite.file"
-		label:  "チェックサムが合わないページを写しで直す"
+		label:  "チェックサムが合わないページをコピーで直す"
 		links:  [{to: "rules.recover-from-copy"}]
 		source: {section: "ダブルライトバッファ", lines: [275]}
 	}

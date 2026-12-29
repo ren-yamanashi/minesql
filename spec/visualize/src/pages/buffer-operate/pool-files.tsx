@@ -12,7 +12,7 @@ const USES: Record<CopyFile, string> = {
 };
 
 function copyText(copies: readonly Copy[] | undefined): string {
-  return copies === undefined ? "写しは無い" : `ページ ${copies.map(({ page }) => page).join("、")} の写し`;
+  return copies === undefined ? "コピーは無い" : `ページ ${copies.map(({ page }) => page).join("、")} のコピー`;
 }
 
 function dumpLines(dump: Dump | undefined): string[] {

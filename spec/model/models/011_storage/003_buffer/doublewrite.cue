@@ -118,7 +118,7 @@ rules: {
 		of:     "buffer.doublewrite.file"
 		shape:  "reaction"
 		on:     "クラッシュリカバリ"
-		then:   ["データファイルのページのチェックサムを照合する", "合わなければ写しで直す"]
+		then:   ["データファイルのページのチェックサムを照合する", "合わなければコピーで直す"]
 		actor:  "ストレージエンジン"
 		refs:   [{kind: "module", target: "011_storage/010_recovery"}]
 		links:  [{to: "elements.recovery"}]

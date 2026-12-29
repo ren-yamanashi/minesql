@@ -19,7 +19,7 @@ const FILES: { name: string; x: number; place?: string[] }[] = [
 /** What the pool does to each file, with the order of the writes of one page, and where the text stands to stay clear of the other lines. */
 const FLOWS = [
   { file: 0, text: "① 変更の記録を書く", anchor: "end", near: 0.3, shift: -24, aside: 0, isRead: false },
-  { file: 1, text: "② ページの写しを書く", anchor: "end", near: 0.48, shift: -10, aside: 0, isRead: false },
+  { file: 1, text: "② ページのコピーを書く", anchor: "end", near: 0.48, shift: -10, aside: 0, isRead: false },
   { file: 2, text: "③ ページを書く", anchor: "end", near: 0.3, shift: -12, aside: 0, isRead: false },
   { file: 2, text: "ページを読み込む", anchor: "start", near: 0.3, shift: 14, aside: 36, isRead: true },
 ] as const;

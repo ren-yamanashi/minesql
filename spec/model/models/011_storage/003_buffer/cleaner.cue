@@ -405,7 +405,7 @@ flows: {
 			}
 			"write-copy": {
 				kind:  "action"
-				text:  "写しをダブルライトファイルへ書く"
+				text:  "コピーをダブルライトファイルへ書く"
 				next:  "write-data"
 				links: [{to: "elements.buffer.doublewrite.file"}]
 			}

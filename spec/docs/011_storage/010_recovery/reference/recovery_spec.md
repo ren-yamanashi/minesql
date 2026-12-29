@@ -11,16 +11,16 @@
 - 正常に終了した後でも、起動のたびにリカバリの手順を通る: [srv0start.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/srv/srv0start.cc#L1954)
 - チェックポイントの LSN とフラッシュ LSN が違えば要る: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L3916)
 - チェックポイントの LSN より後に redo ログレコードがあれば要る: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L3506)
-- 要るときに写しで直し、ダーティーページを書き出すスレッドを始める: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L3814-L3833)
+- 要るときにコピーで直し、ダーティーページを書き出すスレッドを始める: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L3814-L3833)
 
-### ダブルライトファイルの写しでのページの修復
+### ダブルライトファイルのコピーでのページの修復
 
 - 起動時にダブルライトファイルのページを読む: [fsp0sysspace.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0sysspace.cc#L529)
-- テーブルスペースを開くたびに写しで直す: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L1166)、[fil0fil.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fil/fil0fil.cc#L9916)
-- データファイルのページが破損していれば写しを使う: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3071)
+- テーブルスペースを開くたびにコピーで直す: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L1166)、[fil0fil.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fil/fil0fil.cc#L9916)
+- データファイルのページが破損していればコピーを使う: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3071)
   - 両方が破損していれば起動を止める: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3096)
-  - データファイルのページが全部 0 で、写しが正しければ写しを使う: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3106)
-- 写しを元の位置に書く: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3137)
+  - データファイルのページが全部 0 で、コピーが正しければコピーを使う: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3106)
+- コピーを元の位置に書く: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3137)
 - ダブルライトバッファが無効なら直さない: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3168)
 
 ### redo ログの適用
