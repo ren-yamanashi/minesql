@@ -26,6 +26,12 @@ gates:
     include:
       - "spec/docs/011_storage/006_undo/undo_log.md"
 
+  mysql-review-011-storage-010-recovery:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/docs/011_storage/010_recovery/recovery.md"
+
   property-review-011-storage-003-buffer:
     hash: files
     state_dir: spec/model/reviewed
@@ -54,6 +60,12 @@ gates:
     include:
       - "spec/model/models/011_storage/006_undo/**"
 
+  property-review-011-storage-010-recovery:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/010_recovery/**"
+
   coverage-review-011-storage-003-buffer:
     hash: files
     state_dir: spec/model/reviewed
@@ -81,3 +93,10 @@ gates:
     include:
       - "spec/model/models/011_storage/006_undo/**"
       - "spec/visualize/coverage/011_storage/006_undo.json"
+
+  coverage-review-011-storage-010-recovery:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/010_recovery/**"
+      - "spec/visualize/coverage/011_storage/010_recovery.json"
