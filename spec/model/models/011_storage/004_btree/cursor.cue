@@ -383,7 +383,7 @@ flows: {
 			}
 			"latch-saved-block": {
 				kind:     "decision"
-				question: "控えたブロックのラッチが、待たずにすぐに取れるか"
+				question: "控えたブロックの、位置を戻すためのラッチが、待たずにすぐに取れるか"
 				latches:  [{on: "控えたブロック"}]
 				yes:      "compare-modify-count"
 				no:       "search-again"

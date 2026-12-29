@@ -307,7 +307,7 @@ elements: {
 			{to: "flows.estimate-rows"},
 			{to: "elements.btree.index"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [548]}
+		source: {section: "区間の行数の見積もり", lines: [550]}
 	}
 	"tablespace": {
 		name:     "テーブルスペースとページ"
@@ -491,8 +491,8 @@ relations: {
 		source: [
 			{section: "B+Tree", lines: [5]},
 			{section: "担うこと", lines: [11, 12]},
-			{section: "挿入と分割", lines: [420, 451]},
-			{section: "削除マークと物理削除", lines: [506]},
+			{section: "挿入と分割", lines: [422, 453]},
+			{section: "削除マークと物理削除", lines: [508]},
 		]
 	}
 	"btree-buffer": {
@@ -543,7 +543,7 @@ relations: {
 		]
 		source: [
 			{section: "検索", lines: [404, 405]},
-			{section: "更新", lines: [476]},
+			{section: "更新", lines: [478]},
 		]
 	}
 	"open-table-cursor": {from: "openTable", kind: "uses", to: "btree.cursor", label: "行の読み書きに使う", source: {section: "構成要素", lines: [83]}}
@@ -609,23 +609,23 @@ relations: {
 		to:     "btree.index"
 		label:  "区間の行数の見積もりを要求する"
 		links:  [{to: "flows.estimate-rows"}]
-		source: {section: "区間の行数の見積もり", lines: [548]}
+		source: {section: "区間の行数の見積もり", lines: [550]}
 	}
 }
 
 references: {
 	"refman-index-types": {
-		source: {section: "参考資料", lines: [659]}
+		source: {section: "参考資料", lines: [662]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.1 クラスタインデックスとセカンダリインデックス"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-index-types.html"
 	}
 	"refman-physical-structure": {
-		source: {section: "参考資料", lines: [660]}
+		source: {section: "参考資料", lines: [663]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.2 InnoDB インデックスの物理構造"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-physical-structure.html"
 	}
 	"refman-row-format": {
-		source: {section: "参考資料", lines: [661]}
+		source: {section: "参考資料", lines: [664]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.10 InnoDB の行フォーマット"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-row-format.html"
 	}
@@ -633,7 +633,7 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [92, 98, 104, 228, 235, 303, 311, 322, 336, 361, 381, 633]
+		lines:  [92, 98, 104, 228, 235, 303, 311, 322, 336, 361, 381, 636]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"mysql-only": {
@@ -641,7 +641,7 @@ excluded: {
 		reason: "MineSQL が従わない MySQL の仕様 (NULL ビットマップの長さ、行 ID、ページ外格納)。MineSQL の仕様は rules の no-null-bitmap、no-row-id、no-off-page が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [99, 100, 229, 230, 231, 304, 305, 306, 307, 323, 324, 382, 383, 439, 634, 635, 654, 655]
+		lines:  [99, 100, 229, 230, 231, 304, 305, 306, 307, 323, 324, 382, 383, 441, 637, 638, 657, 658]
 		part:   "行の括弧にある、MySQL との違いと MySQL と同じことの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあるか同じかは、行を引く項目の differsFromMySQL が持つ"
 	}

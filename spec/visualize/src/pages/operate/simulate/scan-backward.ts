@@ -42,7 +42,7 @@ function latchAgain(trace: Trace, node: TreeNode): void {
     trace.take(left.id, "S");
     trace.show({
       path: visits("scan-backward", "latch-left"),
-      text: `次の mini-transaction で、左のリーフノードの${pageText(left)} のページラッチを S で取る`,
+      text: `左のリーフノードの${pageText(left)} のページラッチを S で取る`,
       rules: [{ rule: "scan-backward-latch-left-first" }],
       focus: { nodes: [left.id] },
     });
@@ -94,15 +94,10 @@ function settle(trace: Trace, node: TreeNode, record?: TreeRecord): string | und
 }
 
 function searchAgain(trace: Trace, before: number): string | undefined {
-  if (trace.latches.length > 0) {
-    trace.release(...trace.latches.map(({ on }) => on));
-    trace.show({ text: "取ったページラッチを解放する", note: "控えたブロックは使わず、ルートノードから降り直すため" });
-  }
   const route = routeToFirst(trace.tree, before);
   descend(trace, route, before, "L", { mode: "S", takesLeft: true });
   const node = findNode(trace.tree, route[route.length - 1]);
   const record = node.records.findLast(({ key }) => rank(key) < before);
-  const focus = onRecordOrInfimum(node, record);
   trace.show({
     path: PLACE,
     text: `${pageText(node)} の中で、${before} の前の位置を探す`,
@@ -112,24 +107,40 @@ function searchAgain(trace: Trace, before: number): string | undefined {
         : `${before} より小さいキーのうち、一番大きい ${record.key} にカーソルを置く`
     }`,
     rules: [{ rule: "search-mode", part: "rows.L" }],
-    focus,
+    focus: onRecordOrInfimum(node, record),
   });
   return settle(trace, node, record);
 }
-
-/** The steps of the restore up to the comparison. A scan splits and merges no node, and no latch makes the simulation wait. */
-const COMPARE = ["is-pessimistic:no", "latch-saved-block:yes"];
 
 /** Puts the cursor back by the saved block when its modify count is the saved one, and by the key otherwise. */
 function restore(trace: Trace, { node: id, page: number, before, modified }: SavedPosition): string | undefined {
   const node = trace.tree.nodes.find((one) => one.id === id && one.level === 0);
   const page = `ページ ${number}`;
-  if (node !== undefined) latchAgain(trace, node);
+  if (node !== undefined) {
+    trace.take(id, "S");
+    trace.show({
+      path: visits("scan-backward", "latch-saved"),
+      text: `次の mini-transaction で、控えたブロックにある${page} のページラッチを S で取る`,
+      rules: [{ rule: "scan-backward-read-left" }],
+      focus: { nodes: [id] },
+    });
+    trace.release(id);
+  }
   if (node?.modified === modified) {
+    const { left } = neighbours(trace.tree, id);
+    trace.show({
+      path: visits("scan-backward", "count-unchanged:yes", "read-left"),
+      text: `左のリーフノードのページ番号を読み、${page} のページラッチを解放する`,
+      note: `${page} の変更回数は、控えたときのまま。${left === undefined ? "左の兄弟ノードは無くなっている" : `左の兄弟ノードは${pageText(left)}`}。ラッチは左から右の順に取るので、${page} のラッチを取り直す`,
+      focus: { nodes: [id] },
+    });
+    latchAgain(trace, node);
     trace.show({
       path: [
+        // A scan splits and merges no node, and no latch makes the simulation wait
         ...visits("scan-backward", "restore"),
-        ...visits("restore-position", ...COMPARE, "compare-modify-count:yes", "return-cursor"),
+        ...visits("restore-position", "is-pessimistic:no", "latch-saved-block:yes"),
+        ...visits("restore-position", "compare-modify-count:yes", "return-cursor"),
       ],
       note: `控えたブロックのページの変更回数は、控えたときのまま。${page} から消えたレコードも、左から移ってきたレコードも無いので、下端レコードにそのまま戻す`,
       focus: cursorAt(node, 0),
@@ -143,13 +154,11 @@ function restore(trace: Trace, { node: id, page: number, before, modified }: Sav
       : `控えたブロックのページの変更回数は、控えたときより増えている${isFromLeft ? ` (${before} の前にレコードが増えた)` : ""}`;
   const cause = node === undefined ? "rows.ページを解放する" : "rows.レコードを消す";
   trace.show({
-    path: [
-      ...visits("scan-backward", "restore"),
-      ...visits("restore-position", ...COMPARE, "compare-modify-count:no", "search-again"),
-    ],
+    path: visits("scan-backward", ...(node ? [] : ["latch-saved"]), "count-unchanged:no", "search-again"),
     text: "控えた位置には戻せないので、控えたキーで探し直す",
-    note: `${reason}。「${before} の前」と控えたので、検索のモード L で ${before} を探す`,
+    note: `${reason}。控えたブロックのラッチを解放し、左のリーフノードのラッチは取らない。「${before} の前」と控えたので、検索のモード L で ${before} を探す`,
     rules: [
+      { rule: "scan-backward-count-changed" },
       isFromLeft ? FROM_LEFT : { rule: "page-modify-count", part: cause },
       { rule: "restore-search-mode", part: "rows.レコードの前" },
     ],
@@ -164,7 +173,6 @@ function start(trace: Trace, from: number): string {
   descend(trace, route, from, "LE", { mode: "S" });
   const node = findNode(trace.tree, route[route.length - 1]);
   const first = node.records.findLast(({ key }) => rank(key) <= from);
-  const focus = onRecordOrInfimum(node, first);
   trace.show({
     path: PLACE,
     text: `${pageText(node)} の中で、走査を始める位置を探す`,
@@ -174,7 +182,7 @@ function start(trace: Trace, from: number): string {
         : `${from} 以下のキーのうち、一番大きい ${first.key} にカーソルを置く`
     }`,
     rules: [{ rule: "search-mode", part: "rows.LE" }],
-    focus,
+    focus: onRecordOrInfimum(node, first),
   });
   return node.id;
 }

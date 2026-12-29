@@ -458,6 +458,12 @@
   "rules.scan-backward-latch-left-first": {
     "pages": ["operate", "questions"]
   },
+  "rules.scan-backward-read-left": {
+    "pages": ["operate"]
+  },
+  "rules.scan-backward-count-changed": {
+    "pages": ["operate"]
+  },
   "rules.scan-backward-recheck-left": {
     "pages": ["operate"]
   },
@@ -697,6 +703,9 @@
   },
   "rules.pessimistic-branch-latch": {
     "pages": ["operate", "questions"]
+  },
+  "rules.branch-unreached-pointer-size": {
+    "reason": "Not shown yet: the simulation counts every node pointer of a branch node as one cell, and does not calculate a largest size from the lengths of the columns"
   },
   "rules.branch-unreached-delete-only": {
     "reason": "Not shown yet: the simulation of a purge leaves out the nodes above a branch node that keeps half of its cells or more without one pointer, and the step names the rule of the latches (pessimistic-branch-latch) and not these conditions"

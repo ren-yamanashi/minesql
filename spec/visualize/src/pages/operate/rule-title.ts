@@ -41,6 +41,8 @@ const TITLES: Record<string, string> = {
   "merge-reorganize-sibling": "マージ先の再編成",
   "split-retry": "2 回目の分割の位置",
   "scan-backward-latch-left-first": "前へ進む走査でラッチを取る順",
+  "scan-backward-read-left": "左のリーフノードのページ番号の読み方",
+  "scan-backward-count-changed": "ページの変更回数が違うときの探し直し",
   "scan-backward-recheck-left": "左の兄弟ノードでなくなっていたときの探し直し",
   "save-position": "位置の控え方",
   "page-modify-count": "ページの変更回数",

@@ -360,6 +360,51 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
       });
     },
 
+  "searches again without the latch of the leaf on the left when the modify count of the saved page has changed": ({
+    frames,
+  }) => {
+    const isAt = ({ path }: Frame, name: string) =>
+      path.some(({ flow, step }) => flow === "scan-backward" && step === name);
+    frames.forEach((frame, at) => {
+      const { saved } = frame;
+      if (!isAt(frame, "commit") || saved === undefined) return;
+      const later = frames.slice(at + 1);
+      const end = later.findIndex((one) => isAt(one, "search-again") || isAt(one, "latch-current"));
+      const { tree } = later[end];
+      const now = tree.nodes.find(({ id, level }) => id === saved.node && level === 0)?.modified;
+      expectEqual(isAt(later[end], "search-again"), now !== saved.modified);
+      if (now === saved.modified) return;
+      const latches = later.slice(0, end + 1).flatMap((one) => one.latches);
+      expectEqual(
+        latches.filter(({ on, mode }) => on !== saved.node || mode !== "S"),
+        [],
+      );
+      expectEqual(later[end].latches, []);
+    });
+  },
+
+  "judges once more that no record has the key, after an insert searches again to split and before it reserves extents":
+    ({ operation, frames }) => {
+      const isAt = ({ path }: Frame, name: string) => path.some(({ flow, step }) => flow === "insert" && step === name);
+      const placesOf = (holds: (frame: Frame) => boolean) => frames.flatMap((frame, at) => (holds(frame) ? [at] : []));
+      const judges = placesOf(({ rules = [] }) => rules.some(({ rule }) => rule === "insert-equal-key-recheck"));
+      const again = placesOf((frame) => isAt(frame, "pessimistic"));
+      expectEqual(judges.length, again.length);
+      if (again.length === 0) return;
+      expectEqual(again.length, 1);
+      const placed = frames.findIndex((frame, at) => at > again[0] && passes(frame, "place"));
+      const reserved = frames.findIndex((frame) => isAt(frame, "reserve-extent"));
+      expectEqual(placed > again[0] && judges[0] > placed && reserved > judges[0], true);
+      const { tree } = frames[judges[0]];
+      const leaf = findNode(tree, frames[placed].focus?.nodes?.[0] ?? "");
+      const key = operation.kind === "rekey" ? operation.to : "key" in operation ? operation.key : undefined;
+      expectEqual(leaf.level, 0);
+      expectEqual(
+        leaf.records.some((record) => record.key === key),
+        false,
+      );
+    },
+
   "holds the X latch of each node it changes, and SX on the tree to split or merge": ({ before, frames }) => {
     frames.forEach(({ tree, latches, isByOther }, at) => {
       const old = at === 0 ? before : frames[at - 1].tree;
@@ -684,9 +729,7 @@ const EDGES_NOT_IN_MODEL = [
   // The leaf the position is restored to can be the first one, which has no leaf on the left to release
   "scan-backward: at-infimum -> reach-infimum",
   // Another operation can merge the leaf on the left away while the scan holds no latch
-  "scan-backward: commit -> latch-current",
-  // Another operation can free the saved page while the scan holds no latch
-  "scan-backward: commit -> restore",
+  "scan-backward: read-left -> latch-current",
 ];
 
 /** The tree without what does not steer an operation: the names of the nodes, the pages and the values. */
@@ -1118,10 +1161,13 @@ describe("run", () => {
 
     // THEN
     // A restore cannot take the latch of the saved block at once only while another operation holds it, and in the
-    // simulation the other operation has ended before a scan restores its position. An update keeps the latch of the tree
-    // to the end only while an INPLACE rebuild of the table is going on, which the simulation does not have
+    // simulation the other operation has ended before a scan restores its position. For the same reason the modify count
+    // is still the saved one when a restore compares it, after the scan has compared it to read the page on the left. An
+    // update keeps the latch of the tree to the end only while an INPLACE rebuild of the table is going on, which the
+    // simulation does not have
     expect(expected.filter((step) => !passed.has(step))).toEqual([
       "restore-position.latch-saved-block:no",
+      "restore-position.compare-modify-count:no",
       "update.release-condition:no",
     ]);
   }, 60_000);
