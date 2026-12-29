@@ -438,6 +438,7 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
       if (!isTreeHeld && latches.some(isOnBranch)) return false;
       const isBranchReleased = held.some((latch) => isOnBranch(latch) && !latches.includes(latch));
       if (isBranchReleased && (isTreeHeld || !held.some(isOnLeaf))) return false;
+      if (isTreeHeld && held.some(isOnLeaf)) return false;
       return taken.every(({ on, mode }) => {
         if (findNode(before, on).level > 0 && mode !== "S") return false;
         const from = held.findLast((latch) => latch.on !== TREE);

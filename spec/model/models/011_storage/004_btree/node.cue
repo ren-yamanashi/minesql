@@ -633,7 +633,8 @@ rules: {
 			given: "16 KB のページ"
 			steps: [
 				{expression: "16384 − 120 − 8 − 4", equals: 16252},
-				{subject: "1 レコードの上限", expression: "16252 の半分 − 1", equals: 8125},
+				{subject: "空き容量の半分", expression: "16252 / 2", equals: 8126},
+				{subject: "1 レコードの上限", expression: "8126 − 1", equals: 8125},
 			]
 			result: "16252 バイト"
 		}]

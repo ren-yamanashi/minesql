@@ -378,6 +378,8 @@ rules: {
 			{to: "flows.scan-backward"},
 			{to: "flows.insert"},
 			{to: "flows.delete"},
+			{to: "rules.tree-latch-release", from: "rows.分割やマージを伴う挿入・削除 (悲観モード)"},
+			{to: "rules.tree-latch-keep", from: "rows.分割やマージを伴う挿入・削除 (悲観モード)"},
 			{to: "terms.optimistic"},
 			{to: "terms.pessimistic"},
 			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
@@ -447,8 +449,13 @@ rules: {
 		values: ["解放する時点"]
 		rows: [
 			{key: ["リーフノードの分割で、分割後のノードに新しいレコードが入る"], value: ["レコードを移す前"]},
-			{key: ["レコードの削除"], value: ["マージを試みた後か、空になったリーフノードを解放した後"]},
+			{key: ["レコードの削除"], value: ["マージを試みた後か、マージを試みないと決めた後か、空になったリーフノードを解放した後"]},
 			{key: ["悲観的な更新で、新しいレコードがノードに入った"], value: ["マージを試みた後か、マージを試みないと決めた後"]},
+		]
+		latches: [
+			{part: "rows.リーフノードの分割で、分割後のノードに新しいレコードが入る", action: "release", on: "B+Tree レベル", at: "レコードを移す前"},
+			{part: "rows.レコードの削除", action: "release", on: "B+Tree レベル", at: "マージを試みた後か、マージを試みないと決めた後か、空になったリーフノードを解放した後"},
+			{part: "rows.悲観的な更新で、新しいレコードがノードに入った", action: "release", on: "B+Tree レベル", at: "マージを試みた後か、マージを試みないと決めた後"},
 		]
 		links: [
 			{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)", as: "refines"},
@@ -459,15 +466,23 @@ rules: {
 			{to: "flows.insert", part: "steps.release-condition"},
 			{to: "flows.delete", part: "steps.release-condition"},
 			{to: "flows.update", part: "steps.release-condition"},
+			{to: "flows.insert", part: "steps.split", from: "rows.リーフノードの分割で、分割後のノードに新しいレコードが入る", as: "precedes"},
+			{to: "flows.delete", part: "steps.merge-left", from: "rows.レコードの削除", as: "follows"},
+			{to: "flows.delete", part: "steps.merge-right", from: "rows.レコードの削除", as: "follows"},
+			{to: "flows.delete", part: "steps.should-merge", from: "rows.レコードの削除", as: "follows"},
+			{to: "flows.delete", part: "steps.free-node", from: "rows.レコードの削除", as: "follows"},
+			{to: "flows.update", part: "steps.try-merge", from: "rows.悲観的な更新で、新しいレコードがノードに入った", as: "follows"},
+			{to: "flows.update", part: "steps.merge-condition", from: "rows.悲観的な更新で、新しいレコードがノードに入った", as: "follows"},
 		]
 		source: {section: "ラッチの取り方", lines: [598, 599, 601, 602]}
 	}
 	"tree-latch-release-retry": {
-		of:    "btree.index"
-		shape: "reaction"
-		on:    "リーフノードの分割"
-		when:  "分割後のノードに新しいレコードが入らない"
-		then:  ["B+Tree レベルのラッチを持ったまま再試行する", "2 回目の分割で同じ条件に当てる"]
+		of:      "btree.index"
+		shape:   "reaction"
+		on:      "リーフノードの分割"
+		when:    "分割後のノードに新しいレコードが入らない"
+		then:    ["B+Tree レベルのラッチを持ったまま再試行する", "2 回目の分割で同じ条件に当てる"]
+		latches: [{part: "then.1", action: "hold", on: "B+Tree レベル"}]
 		links: [
 			{to: "rules.tree-latch-release", as: "refines"},
 			{to: "rules.split-retry"},
@@ -486,6 +501,10 @@ rules: {
 			{key: ["新しいレコードを右の兄弟ノードの先頭に挿入し、分割せずに終える"], value: ["操作の終わりまで持つ"]},
 			{key: ["INPLACE でテーブルを作り直す間に、作り直す前のクラスタ化インデックスを変える"], value: ["操作の終わりまで持つ"]},
 		]
+		latches: [
+			{part: "rows.新しいレコードを右の兄弟ノードの先頭に挿入し、分割せずに終える", action: "hold", on: "B+Tree レベル", until: "操作の終わり"},
+			{part: "rows.INPLACE でテーブルを作り直す間に、作り直す前のクラスタ化インデックスを変える", action: "hold", on: "B+Tree レベル", until: "操作の終わり"},
+		]
 		links: [
 			{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)", as: "refines"},
 			{to: "rules.tree-latch-release"},
@@ -501,7 +520,11 @@ rules: {
 		shape:     "invariant"
 		statement: "B+Tree レベルのラッチを途中で解放しても、ページラッチは操作の終わりまで持つ"
 		notes:     ["ルートノードのページラッチも解放しない"]
-		reasons:   [{part: "notes.1", kind: "because", text: "segment のヘッダーを持つページを変えていることが多い"}]
+		latches: [
+			{part: "statement", action: "hold", on: "ページ", until: "操作の終わり"},
+			{part: "notes.1", action: "hold", on: "ルートノード"},
+		]
+		reasons: [{part: "notes.1", kind: "because", text: "segment のヘッダーを持つページを変えていることが多い"}]
 		links: [
 			{to: "rules.tree-latch-release"},
 			{to: "rules.pessimistic-branch-latch"},

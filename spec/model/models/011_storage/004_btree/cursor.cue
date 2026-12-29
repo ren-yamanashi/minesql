@@ -44,9 +44,10 @@ rules: {
 		shape:      "reaction"
 		on:         "分割やマージで親ブランチノードへ戻る"
 		then:       "子ノードの先頭のレコードのキーで、ルートノードから子ノードの 1 つ上のレベルまで探し直す"
-		quantities: [{part: "then", subject: "子ノードのレベルから、探し直しで着くレベルまでの差", op: "+", value: 1}]
+		quantities: [{part: "then", subject: "子ノードのレベル", op: "+", value: 1}]
 		links: [
 			{to: "rules.cursor-holds"},
+			{to: "flows.search"},
 			{to: "terms.pessimistic"},
 			{to: "relations.index-root"},
 			{to: "relations.record-child"},
@@ -142,6 +143,7 @@ rules: {
 			{to: "rules.search-mode", as: "refines"},
 			{to: "flows.search", part: "steps.binary-search", as: "refines"},
 			{to: "flows.search", part: "steps.linear", as: "refines"},
+			{to: "flows.search", part: "steps.search-in-leaf", as: "refines"},
 			{to: "rules.key-compare", part: "exceptions.1"},
 			{to: "elements.btree.node", part: "kinds.ブランチノード"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
@@ -298,9 +300,12 @@ rules: {
 		shape: "reaction"
 		on:    "行を読む操作が、B+Tree を読む呼び出しを終える"
 		then:  ["位置を保存する", "mini-transaction をコミットする"]
+		notes: ["クラスタ化インデックスを一意の条件で探す、ロックを取らない読み取りでは、位置を保存しない"]
 		actor: "行を読む操作"
 		links: [
 			{to: "rules.save-before-release", as: "refines"},
+			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
+			{to: "elements.lock"},
 			{to: "elements.openTable"},
 			{to: "rules.save-position"},
 			{to: "rules.save-key-and-page"},

@@ -26,6 +26,7 @@ import { type FrameInput, type Trace, visits } from "./trace";
 
 /** A split below can be followed by a second one, and each of them adds a pointer. */
 const POINTERS_OF_SPLIT = 2;
+const KEEP_IN_RIGHT_SIBLING = "rows.新しいレコードを右の兄弟ノードの先頭に挿入し、分割せずに終える";
 
 /** Whether a branch node takes the pointers from the splits below it without a split of its own. */
 export const takesSplit = (node: TreeNode): boolean => roomIn(node) >= POINTERS_OF_SPLIT;
@@ -86,7 +87,7 @@ function tryRightSibling(trace: Trace, id: string, record: TreeRecord, isRetry: 
       { rule: "insert-to-right-sibling" },
       { rule: "insert-to-right-sibling-done" },
       FROM_LEFT,
-      ...(level === 0 ? [{ rule: "tree-latch-keep", part: "rows.1" }] : []),
+      ...(level === 0 ? [{ rule: "tree-latch-keep", part: KEEP_IN_RIGHT_SIBLING }] : []),
     ],
     focus: { nodes: [right.id] },
   });

@@ -20,7 +20,7 @@ const CHANGE_MODES = [
     mode: "optimistic",
     name: "楽観モード",
     changes: "リーフノードだけ",
-    latches: "B+Tree レベルを S (リーフノードに着いたら解放する)、リーフノードを X",
+    latches: "B+Tree レベルを S (リーフノードのページラッチを取ったら解放する)、リーフノードを X",
   },
   {
     mode: "pessimistic",
