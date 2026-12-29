@@ -180,7 +180,7 @@ export function flushSinglePage(trace: Trace, id: number): void {
   trace.pool = copied(trace.pool, "lru", [page]);
   trace.show({
     path: visits(SINGLE, "write-copy"),
-    note: `LRU の末尾からの書き出し用のファイルにある、単一ページ用の枠へ書く。${COPY_NOTE}`,
+    note: `LRU の末尾からの書き出し用のファイルにある、単一ページ用の区画へ書く。${COPY_NOTE}`,
     rules: [{ rule: "dblwr-single-slots" }],
     focus: { blocks: [id], parts: ["doublewrite-lru"] },
   });

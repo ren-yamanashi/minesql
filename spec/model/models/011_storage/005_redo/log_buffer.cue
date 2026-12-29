@@ -11,7 +11,7 @@ rules: {
 	"concurrent-copy": {
 		of:        "redo.logBuffer"
 		shape:     "invariant"
-		statement: "複数の mini-transaction は、予約した領域へ並行して redo ログレコードを写す"
+		statement: "複数の mini-transaction は、予約した領域へ並行して redo ログレコードをコピーする"
 		actor:     "mini-transaction"
 		links: [
 			{to: "rules.reserve-on-commit"},
@@ -23,7 +23,7 @@ rules: {
 	"write-contiguous": {
 		of:        "redo.threads.writer"
 		shape:     "invariant"
-		statement: "書き込みのスレッドは、隙間なく写し終えた位置までをファイルへ書く"
+		statement: "書き込みのスレッドは、隙間なくコピーし終えた位置までをファイルへ書く"
 		actor:     "書き込みのスレッド"
 		links: [
 			{to: "rules.concurrent-copy", as: "follows"},

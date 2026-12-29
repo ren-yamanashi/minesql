@@ -7,8 +7,8 @@ const LRU_VALUES = [
   "① Old Sublist の割合",
   "② 昇格までの時間",
   "③ 末尾を走査するブロック数",
-  "④ 書き出す割合",
-  "⑤ ファイルの名前",
+  "④ ページ ID の書き出しの割合",
+  "⑤ ページ ID のファイルの名前",
 ];
 
 const BAR = { y: 56, height: 30, left: 10, midpoint: 160, right: 240 };
@@ -17,7 +17,7 @@ function LruConfig() {
   const bottom = BAR.y + BAR.height;
   return (
     <Picture width={250} height={236} label="LRU リストの値が、リストのどこに効くか">
-      <Box x={10} y={6} width={120} height={26} lines={["ダンプのファイル ⑤"]} kind="disk" />
+      <Box x={10} y={6} width={150} height={26} lines={["ページ ID のファイル ⑤"]} kind="disk" />
       <Bracket from={BAR.left} to={80} y={46} />
       <Flow d="M45 46 V35" text="④" x={54} y={45} anchor="start" />
       <Bracket from={BAR.midpoint} to={BAR.right} y={46} />
@@ -62,9 +62,9 @@ export const config: Answer = {
     {
       id: "lru",
       when: "LRU リスト",
-      then: "並べ方とダンプの値を持つ",
+      then: "並べ方と、ページ ID の書き出しの値を持つ",
       figure: <LruConfig />,
-      effect: "境目、昇格、末尾の走査、ダンプの規則が、この値を使う",
+      effect: "境目、昇格、末尾の走査、ページ ID の書き出しの規則が、この値を使う",
       details: [{ rule: "lru-config" }, { rule: "dump-config" }],
     },
     {

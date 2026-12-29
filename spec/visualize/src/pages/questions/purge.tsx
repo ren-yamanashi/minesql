@@ -23,7 +23,7 @@ export const purge: Answer = {
           <Nodes nodes={[{ cells: "10 _ 30" }]} />
         </>
       ),
-      effect: "空いた領域は、後の挿入で使い直せる",
+      effect: "削除で空いた領域は、後の挿入で使い直せる",
       details: [
         { rule: "purge-unchanged-only", part: "cases.1" },
         { rule: "free-list-push" },

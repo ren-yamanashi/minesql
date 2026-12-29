@@ -24,7 +24,7 @@ rules: {
 	"root-page-fixed": {
 		of:        "btree.index"
 		shape:     "invariant"
-		statement: "ルートノードのページ番号は B+Tree の生存中は不変で、ディクショナリのインデックスの定義が、このページ番号を持つ"
+		statement: "ルートノードのページ番号は B+Tree の生存中は不変で、データディクショナリのインデックスの定義が、このページ番号を持つ"
 		links: [
 			{to: "elements.btree.index", part: "attributes.ルートノードのページ番号"},
 			{to: "elements.dictionary"},
@@ -68,9 +68,9 @@ rules: {
 		keys:   ["ノード"]
 		values: ["確保する segment"]
 		rows: [
-			{key: ["リーフノード"], value: ["リーフ用の segment"]},
-			{key: ["ブランチノード"], value: ["ブランチ用の segment"]},
-			{key: ["ルートノード"], value: ["ブランチ用の segment"], notes: ["ルートノードは、リーフノードである間もブランチ用の segment のページを使う"]},
+			{key: ["リーフノード"], value: ["リーフノード用の segment"]},
+			{key: ["ブランチノード"], value: ["ブランチノード用の segment"]},
+			{key: ["ルートノード"], value: ["ブランチノード用の segment"], notes: ["ルートノードは、リーフノードである間もブランチノード用の segment のページを使う"]},
 		]
 		links: [
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
@@ -140,7 +140,7 @@ rationales: {
 			{to: "terms.optimistic"},
 			{to: "terms.pessimistic"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
-			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+			{to: "elements.btree.index", part: "attributes.ツリーラッチ"},
 			{to: "rules.insert-switch-to-pessimistic"},
 			{to: "rules.update-switch-to-pessimistic"},
 			{to: "rules.optimistic-delete"},
@@ -177,11 +177,10 @@ rationales: {
 	}
 	"sequential-insert-fill": {
 		of:         "btree.node"
-		on:         "順方向の挿入"
-		claim:      "ノードの使用量がノード容量の 15/16 に近づく"
-		because:    ["挿入位置で分割する"]
-		quantities: [{part: "claim", subject: "ノードの使用量", op: "~", value: "ノード容量の 15/16"}]
-		links:      [{to: "rules.split-direction"}]
+		on:         "クラスタ化インデックスのリーフノードで、順方向の挿入が続く"
+		claim:      "再編成すれば入る量がページサイズの 1/16 の近くまで減ってから、次のノードへ移る"
+		quantities: [{part: "claim", subject: "再編成すれば入る量", op: "~", value: "ページサイズの 1/16"}]
+		links:      [{to: "rules.early-split"}, {to: "rules.split-direction"}]
 		source:     {section: "MySQL の設計の要点", lines: [649]}
 	}
 	"delete-mark-and-purge": {
@@ -197,7 +196,7 @@ rationales: {
 	}
 	"root-fixed": {
 		of:      "btree.index"
-		claim:   "ツリーの高さが変わってもディクショナリの定義を書き換えない"
+		claim:   "ツリーの高さが変わってもデータディクショナリの定義を書き換えない"
 		because: ["ルートノードのページ番号を固定する"]
 		links: [
 			{to: "rules.root-page-fixed"},
@@ -210,8 +209,8 @@ rationales: {
 	"record-within-half": {
 		of:         "btree.node.record"
 		claim:      "分割後のどちらかのノードに必ず入り、分割が常に成功する"
-		because:    ["1 レコードをノード容量の半分より小さくする"]
-		quantities: [{part: "because.1", subject: "1 レコードの大きさ", op: "<", value: "ノード容量の半分"}]
+		because:    ["1 レコードを空のノードの空き容量の半分より小さくする"]
+		quantities: [{part: "because.1", subject: "1 レコードの大きさ", op: "<", value: "空のノードの空き容量の半分"}]
 		links: [
 			{to: "rules.record-max"},
 			{to: "rules.split-always-fits"},

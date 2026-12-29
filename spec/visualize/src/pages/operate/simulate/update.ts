@@ -29,7 +29,7 @@ export function updateKey(trace: Trace, key: number, to: number): "changed" | "m
   reach(trace, key);
   trace.tree = before;
   trace.show({
-    text: `更新を取り消し、${key} に立てた削除マークを外す`,
+    text: `更新を取り消し、${key} に付けた削除マークを外す`,
     note: "挿入が重複のエラーになったので、ツリーを更新の前の状態に戻す",
   });
   return "duplicate";

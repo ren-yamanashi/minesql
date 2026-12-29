@@ -20,8 +20,8 @@ describe("files", () => {
   it("has the two files of the model, each with its parts in the order of its pages and with its size", () => {
     // GIVEN
     const segments = [
-      { name: "まとめ書きの区画", from: 0, pages: 128 },
-      { name: "まとめ書きの区画", from: 128, pages: 128 },
+      { name: "まとめ書き用の区画", from: 0, pages: 128 },
+      { name: "まとめ書き用の区画", from: 128, pages: 128 },
     ];
 
     // THEN
@@ -42,7 +42,7 @@ describe("files", () => {
         name: "#ib_16384_1.dblwr",
         kind: "LRU の末尾からの書き出し用",
         write: "LRU の末尾からの書き出し",
-        regions: [...segments, { name: "単一ページ用の枠", from: 256, pages: 512 }],
+        regions: [...segments, { name: "単一ページ用の区画", from: 256, pages: 512 }],
         size: {
           formula: "(区画のページ数 × 2 + 512) × ページサイズ",
           given: "既定の値",

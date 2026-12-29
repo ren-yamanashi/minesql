@@ -167,7 +167,7 @@ function idleRound(trace: Trace, why: string): void {
   const limit = Math.floor((IO_CAPACITY * IDLE_PERCENT) / 100);
   trace.show({
     path: steps("is-idle-timed:yes", "idle-flush"),
-    note: `目標の計算をせず、I/O 容量 ${IO_CAPACITY} × 遊んでいるときの割合 ${IDLE_PERCENT} ÷ 100 = ${limit} ページまで書き出す。フラッシュリストには ${dirtyPages(trace.space)} ページある`,
+    note: `目標の計算をせず、I/O 容量 ${IO_CAPACITY} × サーバーに処理がないときの書き出しの割合 ${IDLE_PERCENT} ÷ 100 = ${limit} ページまで書き出す。フラッシュリストには ${dirtyPages(trace.space)} ページある`,
     rules: [{ rule: "idle-flush" }],
     focus: ["cleaner"],
   });

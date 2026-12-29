@@ -38,6 +38,7 @@ function problemsOf(tree: Tree): string[] {
     if (cellsOf(node.records) + removed > tree.capacity) problems.push(`${id} has too many records`);
     if (node.lost < 0 || node.holes.some((hole) => hole <= 0)) problems.push(`${id} has a place without a size`);
     if (keys.length === 0 && id !== tree.root) problems.push(`${id} is empty`);
+    if (node.modified < 1) problems.push(`${id} does not count that its page was created`);
     if (node.lastInsert !== undefined && !keys.includes(rank(node.lastInsert.key)))
       problems.push(`${id} does not have its last insert`);
     node.records.forEach(({ child }, at) => {

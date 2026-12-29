@@ -8,7 +8,7 @@
 
 ### mini-transaction
 
-- コミットの順序 (予約、写す、フラッシュリストへの追加、予約を閉じる、ラッチの解放): [mtr0mtr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/mtr/mtr0mtr.cc#L839-L878)
+- コミットの順序 (予約、コピーする、フラッシュリストへの追加、予約を閉じる、ラッチの解放): [mtr0mtr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/mtr/mtr0mtr.cc#L839-L878)
 - redo ログレコードが 1 つなら型に印のビットを立て、2 つ以上なら区切りを足す: [mtr0mtr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/mtr/mtr0mtr.cc#L757-L803)
 - 1 つだけの印のビット 0x80 と区切りの型 31: [mtr0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/mtr0types.h#L67)、[mtr0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/mtr0types.h#L150)
 - ログのモード 4 つ: [mtr0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/mtr0types.h#L42-L60)

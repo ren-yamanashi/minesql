@@ -106,7 +106,7 @@ function releaseTree(trace: Trace, leaf: string): void {
       "release-branch-latches",
       "hold-leaf-latch",
     ),
-    text: `B+Tree レベルのラッチ${branches.length === 0 ? "" : "と、通ったブランチノードのページラッチ"}を解放する`,
+    text: `ツリーラッチ${branches.length === 0 ? "" : "と、通ったブランチノードのページラッチ"}を解放する`,
     note: "ここから先は、リーフノードのページラッチだけを持つ",
     focus: { nodes: [leaf] },
   });

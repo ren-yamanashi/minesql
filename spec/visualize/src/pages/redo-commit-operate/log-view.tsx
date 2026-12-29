@@ -9,7 +9,7 @@ function stateText({ state, latched, commitLsn }: Transaction): string {
     case "idle":
       return "まだ何も変更していない";
     case "copying":
-      return `${latched} の X ラッチを持ち、まだ写していない`;
+      return `${latched} の X ラッチを持ち、まだコピーしていない`;
     case "active":
       return latched === undefined ? "変更した。まだコミットしていない" : `${latched} の X ラッチを持つ`;
     case "waiting":
@@ -86,7 +86,7 @@ export function LogView({ log, focus = {} }: { log: Log; focus?: Focus }) {
           place="サーバーのメモリ"
           log={log}
           upTo={copiedLsn(log)}
-          mark="隙間なく写し終えた位置"
+          mark="隙間なくコピーし終えた位置"
           isFocused={isOn("log-buffer")}
           isLost={isLost}
         />

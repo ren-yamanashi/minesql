@@ -4,7 +4,7 @@ import { type Connection, type Neighbor, neighborsOf } from "./connections";
 
 const kindNames: Record<string, string> = {
   uses: "使う",
-  refines: "細目を定める",
+  refines: "詳しくする",
   follows: "後に行う",
   precedes: "前に行う",
   next: "進み先を変える",

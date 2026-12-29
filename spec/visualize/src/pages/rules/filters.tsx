@@ -74,7 +74,7 @@ export function Range({ scope }: { scope: Scope }) {
         {element === undefined ? "すべての構成要素の" : `「${elementName(element)}」の`}
         {form === undefined ? "規則" : `「${formInfo(form).name}」の規則 (${formInfo(form).question})`}
       </strong>{" "}
-      {matched.length} 件のうち、粗い規則 {roots.length} 件を並べている。
+      {matched.length} 件のうち、詳しい規則を除いた {roots.length} 件を並べている。
       {rest > 0 && `残りの ${rest} 件は、もとになる規則を開くと「詳しい規則」に出る`}
     </p>
   );

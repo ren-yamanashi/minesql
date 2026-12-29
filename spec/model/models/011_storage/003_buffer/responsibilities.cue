@@ -95,7 +95,7 @@ responsibilities: {
 	"dump-restore": {
 		of:    "buffer"
 		does:  true
-		name:  "ダンプと復元"
+		name:  "ページ ID の書き出しと読み戻し"
 		text:  "終了時に LRU リストの先頭側のページ ID をファイルへ書き出す"
 		cases: [{when: "起動時", then: ["そのファイルを読む", "ページをバッファプールに読み込む"]}]
 		links: [
@@ -199,8 +199,8 @@ terms: {
 			{to: "rules.record-after-redo-copy"},
 		]
 		source: [
-			{section: "ページクリーナー", lines: [196]},
-			{section: "目標のページ数の計算", lines: [236]},
+			{section: "ページクリーナー", lines: [197]},
+			{section: "目標のページ数の計算", lines: [237]},
 		]
 	}
 }
@@ -215,7 +215,7 @@ rationales: {
 			{to: "terms.midpoint"},
 			{to: "elements.buffer.lruList.newSublist"},
 		]
-		source: {section: "midpoint 挿入と昇格までの猶予", lines: [483]}
+		source: {section: "midpoint 挿入と昇格までの猶予", lines: [484]}
 	}
 	"promote-delay": {
 		of:         "buffer.lruList"
@@ -226,12 +226,12 @@ rationales: {
 			{to: "rules.promote-old"},
 			{to: "elements.buffer.lruList.oldSublist"},
 		]
-		source: {section: "midpoint 挿入と昇格までの猶予", lines: [484]}
+		source: {section: "midpoint 挿入と昇格までの猶予", lines: [485]}
 	}
 	"flush-list-order": {
 		of:         "buffer.flushList"
 		claim:      "フラッシュリストを最初の変更の LSN のおおよその順に持つ"
-		because:    ["末尾のブロックの LSN から、チェックポイントの位置を決めるため"]
+		because:    ["末尾のブロックの LSN から、チェックポイントの LSN を決めるため"]
 		notes:      ["複数のスレッドは任意の順にブロックを入れ、前後の幅は 2 MiB までにする"]
 		reasons:    [{kind: "consequence", text: "ページクリーナーが末尾から書き出すほど、チェックポイントが進んで redo ログを再利用できる"}]
 		quantities: [{part: "notes.1", subject: "前後の幅", op: "<=", value: 2, unit: "MiB"}]
@@ -241,14 +241,14 @@ rationales: {
 			{to: "rules.checkpoint-advance"},
 			{to: "elements.buffer.pageCleaner"},
 		]
-		source: {section: "フラッシュリストとチェックポイント", lines: [488, 489, 490, 491]}
+		source: {section: "フラッシュリストとチェックポイント", lines: [489, 490, 491, 492]}
 	}
 	"redo-before-page": {
 		of:      "buffer.pageCleaner"
 		claim:   "ページを書く前に redo ログを書く"
 		because: ["ディスク上のページが redo ログより先に進まないようにするため"]
 		links:   [{to: "rules.wal-before-page"}]
-		source:  {section: "フラッシュリストとチェックポイント", lines: [492]}
+		source:  {section: "フラッシュリストとチェックポイント", lines: [493]}
 	}
 	"two-inputs": {
 		of:      "buffer.pageCleaner"
@@ -260,14 +260,14 @@ rationales: {
 			{to: "rules.dirty-ratio"},
 			{to: "rules.redo-ratio"},
 		]
-		source: {section: "書き出し量の調整", lines: [496, 497]}
+		source: {section: "書き出し量の調整", lines: [497, 498]}
 	}
 	"smoothing": {
 		of:      "buffer.pageCleaner"
-		claim:   "平均の速度とならす"
+		claim:   "目標のページ数を、平均の書き出し速度とならす"
 		because: ["書き出しの量が周ごとに大きく変わり、I/O が一時に集中するのを防ぐため"]
 		links:   [{to: "rules.flush-target"}]
-		source:  {section: "書き出し量の調整", lines: [498]}
+		source:  {section: "書き出し量の調整", lines: [499]}
 	}
 	"copy-first": {
 		of:    "buffer.doublewrite"
@@ -280,7 +280,7 @@ rationales: {
 			{to: "responsibilities.doublewrite"},
 			{to: "rules.recover-from-copy"},
 		]
-		source: {section: "ダブルライト", lines: [502, 503]}
+		source: {section: "ダブルライト", lines: [503, 504]}
 	}
 	"fixed-configuration": {
 		of:    "buffer"
@@ -300,7 +300,7 @@ rationales: {
 			{to: "rules.io-config"},
 			{to: "rules.dump-config"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [507, 508]}
+		source:           {section: "MineSQL の設計の要点", lines: [508, 509]}
 		differsFromMySQL: true
 	}
 }

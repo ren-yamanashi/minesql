@@ -62,7 +62,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
     here: "0 として扱う。redo ログの「シミュレーション (チェックポイント)」では、この 3 つも計算する",
   },
   { name: "平均を取る周の数", real: "30", here: `${AVERAGE_ROUNDS}` },
-  { name: "まとめ書きのバッチに積めるページ数", real: "128", here: `${BATCH_PAGES}` },
+  { name: "ダブルライトのバッチに積めるページ数", real: "128", here: `${BATCH_PAGES}` },
   { name: "先読みの単位", real: "64 ページ (ブロックが 8192 個のとき)", here: `${AHEAD_UNIT} ページ` },
   { name: "先読みで許す外れの数", real: "8 (閾値が既定の 56 のとき)", here: `${AHEAD_MISSES}` },
 ];

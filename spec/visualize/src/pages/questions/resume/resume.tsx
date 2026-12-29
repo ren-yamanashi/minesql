@@ -9,7 +9,7 @@ function Resumed({ saved, count, nodes }: Props) {
   return (
     <div className="resume">
       <dl>
-        <dt>控えたもの</dt>
+        <dt>保存したもの</dt>
         <dd>{saved}</dd>
         {count !== undefined && (
           <>
@@ -27,12 +27,12 @@ function Resumed({ saved, count, nodes }: Props) {
 }
 
 export const resume: Answer = {
-  ask: "走査を再開するとき、控えたブロックのページは変わっているか",
+  ask: "走査を再開するとき、保存したブロックのページは変わっているか",
   cases: [
     {
       id: "same",
       when: "変わっていない",
-      then: "控えた位置に戻る",
+      then: "保存した位置に戻る",
       figure: <Resumed saved="キー 30" count={{ saved: 3, now: 3 }} nodes={[{ cells: "10 20 +30 40" }]} />,
       effect: "ルートノードから探さずに済む",
       details: [{ rule: "page-modify-count" }],
@@ -40,7 +40,7 @@ export const resume: Answer = {
     {
       id: "changed",
       when: "変わった",
-      then: "控えたキーで探し直す",
+      then: "保存したキーで探し直す",
       figure: (
         <Resumed
           saved="キー 30"
@@ -50,11 +50,11 @@ export const resume: Answer = {
       ),
       effect: "レコードが別のノードへ移っていても見つかる",
       details: [{ rule: "restore-search-mode" }, { rule: "save-key-and-page" }, { rule: "scan-backward-reads-moved" }],
-      simulation: "小さい方への走査の途中で、左のリーフノードがマージされる",
+      simulation: "逆順の走査 (小さい方へ) の途中で、左のリーフノードがマージされる",
     },
     {
       id: "empty",
-      when: "控えたとき、ツリーが空だった",
+      when: "保存したとき、ツリーが空だった",
       then: "ツリーの端から始める",
       figure: <Resumed saved="キー無し" nodes={[{ cells: "10 20 _ _", label: "左端か右端から" }]} />,
       effect: "探し直すキーが無い",

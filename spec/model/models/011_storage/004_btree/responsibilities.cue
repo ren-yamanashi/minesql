@@ -52,7 +52,7 @@ responsibilities: {
 		does:  true
 		name:  "挿入"
 		text:  "レコードをリーフノードに書く"
-		cases: [{when: "満杯", then: "分割して親ブランチノードに境界キーを足す"}]
+		cases: [{when: "満杯", then: "分割して親ブランチノードにノードポインタを足す"}]
 		links: [
 			{to: "flows.insert"},
 			{to: "elements.btree.node.record"},
@@ -78,12 +78,12 @@ responsibilities: {
 		of:   "btree"
 		does: true
 		name: "削除マークと物理削除"
-		text: "レコードに削除マークを立て、削除マークつきのレコードを消す"
+		text: "レコードに削除マークを付け、削除マークつきのレコードを消す"
 		cases: [
-			{when: "削除", then: "レコードに削除マークを立てる"},
+			{when: "削除", then: "レコードに削除マークを付ける"},
 			{when: "パージの要求", then: "削除マークつきのレコードを消す"},
 			{when: "アンダーフローしたノード", then: "兄弟ノードとマージする"},
-			{when: "1 ノードしか残らないレベル", then: "ルートを縮退させる"},
+			{when: "1 ノードしか残らないレベル", then: "ルートノードを縮退させる"},
 		]
 		quantities: [{part: "cases.4", subject: "そのレベルに残るノードの数", value: 1}]
 		links: [
@@ -116,9 +116,9 @@ responsibilities: {
 		of:   "btree"
 		does: true
 		name: "ラッチ"
-		text: "同じ B+Tree への並行する操作を、B+Tree レベルのラッチとページラッチで調停する"
+		text: "同じ B+Tree への並行する操作を、ツリーラッチとページラッチで調停する"
 		links: [
-			{to: "elements.btree.index", part: "attributes.B+Tree レベルのラッチ"},
+			{to: "elements.btree.index", part: "attributes.ツリーラッチ"},
 			{to: "rules.latch-by-operation"},
 		]
 		source: {section: "担うこと", lines: [20]}

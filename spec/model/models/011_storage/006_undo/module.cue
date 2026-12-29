@@ -199,7 +199,7 @@ elements: {
 		name:   "コーディネーターのスレッド"
 		parent: "undo.purge"
 		attributes: {
-			"パージ用の Read View": summary: "最も古い Read View を写したもの"
+			"パージ用の Read View": summary: "最も古い Read View をコピーしたもの"
 			"優先度付きの列": summary:         "ロールバックセグメントをトランザクション番号の小さい順に取り出す"
 		}
 		links: [
@@ -377,7 +377,7 @@ relations: {
 		from:   "undo.purge"
 		kind:   "uses"
 		to:     "undo.readView"
-		label:  "最も古いものを写す"
+		label:  "最も古いものをコピーする"
 		links:  [{to: "rules.purge-view"}]
 		source: {section: "構成要素", lines: [67]}
 	}

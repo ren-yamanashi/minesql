@@ -83,7 +83,7 @@ function Pointed({ page, hrefOf, arrow }: { page: NodePage; hrefOf: HrefOf; arro
             kind="is-removed"
           >
             <text className="is-middle" x={BOX.width / 2} y={BOX.height / 2 + 5}>
-              消した跡
+              削除で空き
             </text>
           </Part>
           <path className="overview-line" d={line(x + width - 20, 194, columnOf(chain.length))} markerEnd={arrow} />
@@ -174,7 +174,7 @@ function Slots({ page, arrow }: { page: NodePage; arrow: string }) {
                 スロット {at}
               </text>
               <text className="is-middle" x={middle} y={BOX.height / 2 + 16}>
-                {slot.owned} 個を受け持つ{at > 0 && ` (1〜${MOST_OWNED} 個)`}
+                {slot.owned} 個を所有する{at > 0 && ` (1〜${MOST_OWNED} 個)`}
               </text>
             </Part>
             <path

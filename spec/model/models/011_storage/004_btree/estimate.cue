@@ -10,7 +10,7 @@ flows: {
 		steps: {
 			"descend": {
 				kind: "action"
-				text: "ルートノードから下限と上限までそれぞれ降り、段ごとに通ったページとページ内の位置を控える"
+				text: "ルートノードから下限と上限までそれぞれ降り、レベルごとに通ったページとページ内の位置を控える"
 				next: "count"
 				links: [
 					{to: "relations.index-root"},
@@ -20,7 +20,7 @@ flows: {
 			}
 			"count": {
 				kind: "action"
-				text: "段をルートノードから順に比べ、2 つの道が分かれた段から下で、間のレコード数を数える"
+				text: "レベルをルートノードから順に比べ、2 つの道が分かれたレベルから下で、間のレコード数を数える"
 				next: "read-10-pages"
 				links: [
 					{to: "relations.index-root"},
@@ -45,7 +45,7 @@ flows: {
 			}
 			"add-ends": {
 				kind: "action"
-				text: "リーフノードの段まで正確に数えたときは、区間の端のレコードを足す"
+				text: "リーフノードのレベルまで正確に数えたときは、区間の端のレコードを足す"
 				next: "at-least-one"
 				links: [
 					{to: "elements.btree.node", part: "kinds.リーフノード"},
@@ -87,9 +87,9 @@ flows: {
 			title: "例 2"
 			given: "高さ 2 の B+Tree で、ルートノードでの下限の位置が 3、上限の位置が 50、テーブルの行数が 100000 のとき"
 			steps: [
-				{subject: "ルートノードの段の間のレコード数", expression: "50 − 3 − 1", equals: 46},
-				"リーフノードの段ではページを読んで数える",
-				"リーフノードの段で、下限のページの右側が 40、上限のページの左側が 14 レコードだった",
+				{subject: "ルートノードのレベルの間のレコード数", expression: "50 − 3 − 1", equals: 46},
+				"リーフノードのレベルではページを読んで数える",
+				"リーフノードのレベルで、下限のページの右側が 40、上限のページの左側が 14 レコードだった",
 				"下限のページの次から読んだ 9 ページには、900 レコードがあった",
 				{subject: "切り替える値", expression: "46 × (40 + 14 + 900) / 10", equals: 4388},
 			]
@@ -167,30 +167,30 @@ rules: {
 	"count-between": {
 		of:    "btree.node"
 		shape: "ordered-trial"
-		on:    "段をルートノードから順に比べ、2 つの道が分かれた段から下で、間のレコード数を数える"
+		on:    "レベルをルートノードから順に比べ、2 つの道が分かれたレベルから下で、間のレコード数を数える"
 		cases: [{
 			when: "下限の位置が上限の位置以上"
 			then: ["0 にする", "区間の端も数えない"]
 		}, {
-			when: "同じページで位置だけが違う段"
+			when: "同じページで位置だけが違うレベル"
 			then: "上限の位置 − 下限の位置 − 1"
 		}, {
-			when: "1 つ上の段で間に 0 レコード (隣り合う 2 つのページ) で、下限の位置がそのページのレコード数以上で、上限の位置が 1 以下"
-			then: "0 のまま次の段へ進む"
+			when: "1 つ上のレベルで間に 0 レコード (隣り合う 2 つのページ) で、下限の位置がそのページのレコード数以上で、上限の位置が 1 以下"
+			then: "0 のまま次のレベルへ進む"
 		}, {
-			when: "1 つ上の段で間に 0 レコード (隣り合う 2 つのページ)"
+			when: "1 つ上のレベルで間に 0 レコード (隣り合う 2 つのページ)"
 			then: "下限のページの右側と、上限のページの左側のレコード数の和"
 		}]
 		quantities: [
 			{part: "cases.1", subject: "下限の位置", op: ">=", value: "上限の位置"},
 			{part: "cases.1", subject: "間のレコード数", value: 0},
 			{part: "cases.2", subject: "間のレコード数", value: "上限の位置 − 下限の位置 − 1"},
-			{part: "cases.3", subject: "1 つ上の段の間のレコード数", value: 0},
+			{part: "cases.3", subject: "1 つ上のレベルの間のレコード数", value: 0},
 			{part: "cases.3", subject: "下限の位置", op: ">=", value: "そのページのレコード数"},
 			{part: "cases.3", subject: "上限の位置", op: "<=", value: 1},
-			{part: "cases.4", subject: "1 つ上の段の間のレコード数", value: 0},
+			{part: "cases.4", subject: "1 つ上のレベルの間のレコード数", value: 0},
 		]
-		otherwise: "それより下の段では、下限のページから右へ、上限のページに着くまでページを読み、間のレコード数を数える"
+		otherwise: "それより下のレベルでは、下限のページから右へ、上限のページに着くまでページを読み、間のレコード数を数える"
 		links: [
 			{to: "flows.estimate-rows", part: "steps.count", as: "refines"},
 			{to: "relations.index-root"},
@@ -204,7 +204,7 @@ rules: {
 	"add-lower-end": {
 		of:         "btree.index"
 		shape:      "reaction"
-		on:         "リーフノードの段まで正確に数えたとき、区間の端のレコードを足す"
+		on:         "リーフノードのレベルまで正確に数えたとき、区間の端のレコードを足す"
 		when:       "下限のカーソルが上端レコードにない"
 		then:       "1 を足す"
 		quantities: [{part: "then", subject: "足す数", value: 1}]
@@ -220,7 +220,7 @@ rules: {
 	"add-upper-end": {
 		of:        "btree.index"
 		shape:     "decision-table"
-		on:        "リーフノードの段まで正確に数えたとき、区間の端のレコードを足す"
+		on:        "リーフノードのレベルまで正確に数えたとき、区間の端のレコードを足す"
 		hitPolicy: "first"
 		conditions: [
 			"上限のカーソルが、LE で探して一致した",
@@ -248,7 +248,7 @@ rules: {
 	"add-same-record": {
 		of:         "btree.index"
 		shape:      "reaction"
-		on:         "リーフノードの段まで正確に数えたとき、区間の端のレコードを足す"
+		on:         "リーフノードのレベルまで正確に数えたとき、区間の端のレコードを足す"
 		when:       "下限と上限のカーソルが同じレコードにあり、両方を足す"
 		then:       "1 にする"
 		quantities: [{part: "then", subject: "足す数", value: 1}]
@@ -279,10 +279,10 @@ rules: {
 		of:         "btree.index"
 		shape:      "formula"
 		name:       "見積もりに切り替えたときの行数"
-		expression: "上の段の行数 × 数えたレコード数 / 読んだページ数"
+		expression: "上のレベルの行数 × 数えたレコード数 / 読んだページ数"
 		rounding:   "floor"
 		terms: [
-			{term: "上の段の行数", meaning: "1 つ上の段の間のレコード数で、この段の間のページ数とみなす"},
+			{term: "上のレベルの行数", meaning: "1 つ上のレベルの間のレコード数で、このレベルの間のページ数とみなす"},
 			{term: "数えたレコード数", meaning: "下限のページの右側、上限のページの左側、読んだページのレコード数の和"},
 		]
 		links: [
@@ -296,7 +296,7 @@ rules: {
 		of:         "btree.index"
 		shape:      "reaction"
 		on:         "2 回の降下の間に B+Tree が変わった"
-		when:       "道が分かれた段でページが違う"
+		when:       "道が分かれたレベルでページが違う"
 		quantities: [{part: "on", subject: "降下", value: 2, unit: "回"}]
 		then:       "初めから降下をやり直す"
 		links: [

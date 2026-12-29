@@ -36,7 +36,7 @@ export function HeapLevel({ node }: { node: TreeNode }) {
             kind={record === undefined ? "is-removed" : "is-record"}
           >
             <text className="is-middle" x={STEP / 2} y={HEIGHT / 2 + 5}>
-              {record === undefined ? "消した跡" : keyText(record.key)}
+              {record === undefined ? "削除で空いた領域" : keyText(record.key)}
             </text>
           </Part>
         );

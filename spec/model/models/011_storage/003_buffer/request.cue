@@ -110,7 +110,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.provide-page", as: "refines"}]
-		source: {section: "ページの要求", lines: [324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339]}
+		source: {section: "ページの要求", lines: [325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340]}
 	}
 	"read-ahead": {
 		of:      "buffer"
@@ -202,7 +202,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.read-ahead", as: "refines"}]
-		source: {section: "線形先読み", lines: [360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376]}
+		source: {section: "線形先読み", lines: [361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377]}
 	}
 }
 
@@ -222,7 +222,7 @@ rules: {
 			{to: "flows.single-page-flush"},
 			{to: "rules.free-block-attempts"},
 		]
-		source: {section: "ページの要求", lines: [342, 343]}
+		source: {section: "ページの要求", lines: [343, 344]}
 	}
 	"wake-cleaner": {
 		of:        "buffer.pageCleaner"
@@ -236,7 +236,7 @@ rules: {
 			{to: "flows.request-page", part: "steps.flush-one"},
 			{to: "rules.free-block-attempts", part: "notes.1"},
 		]
-		source: {section: "ページの要求", lines: [344]}
+		source: {section: "ページの要求", lines: [345]}
 	}
 	"lookup-before-register": {
 		of:        "buffer.pageTable"
@@ -250,7 +250,7 @@ rules: {
 			{to: "rules.free-block-order"},
 			{to: "rules.registered-meanwhile"},
 		]
-		source: {section: "ページの要求", lines: [345]}
+		source: {section: "ページの要求", lines: [346]}
 	}
 	"registered-meanwhile": {
 		of:    "buffer.pageTable"
@@ -264,7 +264,7 @@ rules: {
 			{to: "elements.buffer.freeList", from: "then.1"},
 			{to: "flows.request-page", part: "steps.pin-latch", from: "then.2"},
 		]
-		source: {section: "ページの要求", lines: [346]}
+		source: {section: "ページの要求", lines: [347]}
 	}
 	"read-latch": {
 		of:        "buffer.block"
@@ -281,7 +281,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
 			{to: "rules.wait-for-read"},
 		]
-		source: {section: "ページの要求", lines: [347]}
+		source: {section: "ページの要求", lines: [348]}
 	}
 	"wait-for-read": {
 		of:      "buffer.block"
@@ -297,7 +297,7 @@ rules: {
 			{to: "rules.latch-mode", from: "then.2"},
 			{to: "flows.request-page", part: "steps.pin-latch"},
 		]
-		source: {section: "ページの要求", lines: [348]}
+		source: {section: "ページの要求", lines: [349]}
 	}
 	"free-block-attempts": {
 		of:     "buffer"
@@ -309,7 +309,7 @@ rules: {
 			{
 				key:   ["1 回目"]
 				value: ["フリーリストを見て、なければ LRU の末尾から 100 ブロックを走査してクリーンなブロックを探す"]
-				notes: ["1 回目の走査で見つからなければ、ほかのスレッドの 1 回目の走査も止める (次のまとめ書きで戻す)"]
+				notes: ["1 回目の走査で見つからなければ、ほかのスレッドの 1 回目の走査も止める (ページクリーナーのまとめ書きが 1 回終わると、再び走査する)"]
 			},
 			{key: ["2 回目"], value: ["LRU リスト全体を走査する"]},
 			{key: ["3 回目以降"], value: ["LRU リスト全体を走査し、見つからなければ、ページクリーナーを起こした後に 10 ミリ秒待つ"]},
@@ -327,7 +327,7 @@ rules: {
 			{to: "rules.wake-cleaner", from: "rows.3 回目以降"},
 			{to: "rules.free-removes-from-table", from: "notes.1"},
 		]
-		source: {section: "ページの要求", lines: [349, 350, 351, 352, 353, 354]}
+		source: {section: "ページの要求", lines: [350, 351, 352, 353, 354, 355]}
 	}
 	"read-ahead-trigger": {
 		of:    "buffer"
@@ -342,7 +342,7 @@ rules: {
 			{to: "rules.read-ahead-unit"},
 			{to: "rules.read-ahead-misses"},
 		]
-		source: {section: "線形先読み", lines: [379]}
+		source: {section: "線形先読み", lines: [380]}
 	}
 	"read-ahead-unit": {
 		of:         "buffer"
@@ -352,7 +352,7 @@ rules: {
 		notes:      ["上限は 64 ページ"]
 		quantities: [{part: "notes.1", subject: "先読みの単位", op: "<=", value: 64, unit: "ページ"}]
 		links:      [{to: "rules.block-count"}]
-		source:     {section: "線形先読み", lines: [380]}
+		source:     {section: "線形先読み", lines: [381]}
 	}
 	"read-ahead-misses": {
 		of:        "buffer"
@@ -374,7 +374,7 @@ rules: {
 			{to: "rules.read-ahead-trigger", as: "refines"},
 			{to: "elements.buffer.block", part: "attributes.最初にアクセスした時刻"},
 		]
-		source: {section: "線形先読み", lines: [383, 384, 385, 386]}
+		source: {section: "線形先読み", lines: [384, 385, 386, 387]}
 	}
 	"read-ahead-threshold": {
 		of:    "buffer"
@@ -393,7 +393,7 @@ rules: {
 			{to: "rules.read-ahead-misses"},
 			{to: "rules.read-ahead-unit", from: "notes.1"},
 		]
-		source: {section: "線形先読み", lines: [383, 387, 388]}
+		source: {section: "線形先読み", lines: [384, 388, 389]}
 	}
 	"read-ahead-range": {
 		of:     "buffer"
@@ -422,7 +422,7 @@ rules: {
 			{to: "rules.read-ahead-unit"},
 			{to: "elements.tablespace"},
 		]
-		source: {section: "線形先読み", lines: [389, 390, 391, 395, 396, 397, 398]}
+		source: {section: "線形先読み", lines: [390, 391, 392, 396, 397, 398, 399]}
 	}
 	"read-ahead-skip": {
 		of:        "buffer"
@@ -450,6 +450,6 @@ rules: {
 			{to: "rules.block-count", from: "conditions.3"},
 		]
 		refs:   [{kind: "module", target: "011_storage/002_page"}]
-		source: {section: "線形先読み", lines: [379, 381, 382, 392, 393, 394]}
+		source: {section: "線形先読み", lines: [380, 382, 383, 393, 394, 395]}
 	}
 }

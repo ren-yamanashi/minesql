@@ -11,8 +11,8 @@ export function replaceSeparator(trace: Trace, id: string, key: Key): void {
   const father = parentOf(trace.tree, id);
   const frame = {
     level,
-    text: "親ブランチノードから、このノードを指す境界キーを消す",
-    note: `境界キー ${keyText(father.key)} を消す`,
+    text: "親ブランチノードから、このノードを指すノードポインタを消す",
+    note: `境界キーが ${keyText(father.key)} のノードポインタを消す`,
     focus: { nodes: [father.node, id] },
   };
   removePointer(trace, father.node, father.key, frame, true);
@@ -20,7 +20,11 @@ export function replaceSeparator(trace: Trace, id: string, key: Key): void {
     trace,
     level,
     { key, child: id },
-    { level, text: "新しい先頭のキーで、境界キーを挿入し直す", note: `新しい境界キーは ${keyText(key)}` },
+    {
+      level,
+      text: "新しい先頭のキーで、ノードポインタを挿入し直す",
+      note: `新しいノードポインタの境界キーは ${keyText(key)}`,
+    },
   );
 }
 

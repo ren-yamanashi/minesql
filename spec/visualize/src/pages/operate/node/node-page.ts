@@ -40,7 +40,7 @@ export const emptyPage: NodePage = {
   count: 0,
   direction: "none",
   sameDirection: 0,
-  modified: 0,
+  modified: 1,
 };
 
 export const nameText = (name: RecordName): string =>

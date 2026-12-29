@@ -479,7 +479,7 @@ relations: {
 		from:  "btree"
 		kind:  "references"
 		to:    "fsp.segment"
-		label: "1 本の B+Tree が、ブランチ (ルートを含む) 用とリーフ用を 1 つずつ持つ"
+		label: "1 本の B+Tree が、ブランチノード用 (ルートノードを含む) とリーフノード用を 1 つずつ持つ"
 		count: 2
 		links: [{to: "rules.btree-segment-headers"}]
 		source: [

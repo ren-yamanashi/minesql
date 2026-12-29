@@ -128,7 +128,7 @@ rules: {
 	"leaf-segment-no-page": {
 		of:        "fsp.segment"
 		shape:     "invariant"
-		statement: "B+Tree のリーフの segment は、ページを割り当てない"
+		statement: "B+Tree のリーフノード用の segment は、ページを割り当てない"
 		reasons:   [{kind: "because", text: "ルートページを指定して作る"}]
 		refs:      [{kind: "module", target: "011_storage/004_btree"}]
 		links: [

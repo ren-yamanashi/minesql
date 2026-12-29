@@ -117,7 +117,7 @@ function writeAfterSplit(trace: Trace, id: string, record: TreeRecord, frame: Fr
     trace.show({
       level,
       text: "ノードを詰め直す (再編成)",
-      note: `${pageText(node)} の空きは、レコードを移した跡なので、そのままでは ${size} マスのレコードが入らない。残ったレコードを書き直して、空きを 1 つにまとめる`,
+      note: `${pageText(node)} の空きは、レコードを移して空いた領域なので、そのままでは ${size} マスのレコードが入らない。残ったレコードを書き直して、空きを 1 つにまとめる`,
       rules: [{ rule: "insert-space", part: "otherwise" }],
       focus,
     });
@@ -158,7 +158,7 @@ function moveHalf(trace: Trace, { id, added, half, records: { moved, kept }, rec
   trace.show({
     level,
     path: visits("insert", ...(isReleased ? [] : ["release-condition:no"]), "split"),
-    note: `${keys.length === 0 ? "移すレコードは無い" : `${keys.map(keyText).join("、")} を移す`}${isKept ? `。移した後の${pageText(findNode(trace.tree, half))} に ${keyText(record.key)} は入らないので、B+Tree レベルのラッチは持ったまま進める` : ""}`,
+    note: `${keys.length === 0 ? "移すレコードは無い" : `${keys.map(keyText).join("、")} を移す`}${isKept ? `。移した後の${pageText(findNode(trace.tree, half))} に ${keyText(record.key)} は入らないので、ツリーラッチは持ったまま進める` : ""}`,
     rules: isKept ? [{ rule: "tree-latch-release-retry" }] : undefined,
     focus: { nodes: [added] },
   });

@@ -27,10 +27,10 @@ const TITLES: Record<string, string> = {
   "lru-scan-depth": "LRU リストの末尾から見る深さ",
   "lru-scan-stop": "末尾から見るのを止める条件",
   "flush-at-shutdown": "終了時のダーティーページの書き出し",
-  dump: "終了時の書き出し",
-  restore: "起動時の読み戻し",
-  "dump-file": "ダンプのファイル",
-  "dump-write-order": "ダンプのファイルを書く順",
+  dump: "終了時のページ ID の書き出し",
+  restore: "起動時のページ ID の読み戻し",
+  "dump-file": "ページ ID のファイル",
+  "dump-write-order": "ページ ID のファイルを書く順",
   "record-after-redo-copy": "LSN を記録する時点",
   "idle-flush": "サーバーに処理がない周の書き出し",
   "woken-round": "起こされて始めた周の書き出し",
@@ -40,7 +40,7 @@ const TITLES: Record<string, string> = {
   "target-inputs": "目標のページ数を決める値",
   "dirty-ratio": "ダーティーページ率による割合",
   "flush-target-cap": "目標のページ数の上限",
-  "dblwr-single-slots": "単一ページ用の枠",
+  "dblwr-single-slots": "単一ページ用の区画",
 };
 
 export function ruleTitle(id: string): string {

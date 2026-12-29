@@ -46,7 +46,7 @@ export const wholeFigure: Figure = {
   ],
   texts: [
     { x: 175, y: 88, text: "① ページを変え、redo ログレコードを溜める" },
-    { x: 350, y: 150, text: "② コミットで写す", anchor: "middle" },
+    { x: 350, y: 150, text: "② コミットでコピーする", anchor: "middle" },
     { x: 175, y: 221, text: "③ 変えたページを入れる" },
     { x: 520, y: 332, text: "④ 書き込む", anchor: "end" },
     { x: 520, y: 440, text: "⑤ 同期する", anchor: "end" },

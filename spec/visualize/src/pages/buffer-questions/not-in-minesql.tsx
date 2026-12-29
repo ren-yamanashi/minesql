@@ -29,7 +29,7 @@ export const notInMinesql: Answer = {
   cases: [
     {
       id: "dump",
-      when: "ダンプと復元",
+      when: "ページ ID の書き出しと読み戻し",
       then: "動かしながらの書き出しと読み戻しを持たない",
       figure: <Versus differences={dump} />,
       effect: "終了時の書き出しと起動時の読み戻しは、既定で有効",

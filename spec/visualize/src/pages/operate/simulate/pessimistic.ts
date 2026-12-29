@@ -79,7 +79,7 @@ function place(trace: Trace, leaf: TreeNode, key: number): void {
   trace.show({
     path: [...visits("search", "is-leaf:yes", "keeps-structure:yes"), ...PLACE],
     text: `${pageText(leaf)} の中で、${key} の位置を探す`,
-    note: `${IN_LEAF.LE}。${where}。悲観モードでは、B+Tree レベルのラッチをまだ解放しない`,
+    note: `${IN_LEAF.LE}。${where}。悲観モードでは、ツリーラッチをまだ解放しない`,
     rules: [{ rule: "search-mode", part: "rows.LE" }],
     changeMode,
     focus: {
@@ -99,7 +99,7 @@ export function releaseTreeEarly(
   trace.release(TREE);
   trace.show({
     path: visits(flow, "release-condition:yes", "release-tree-latch"),
-    text: "B+Tree レベルのラッチを、操作の途中で解放する",
+    text: "ツリーラッチを、操作の途中で解放する",
     note: `${note}。待っているほかの分割やマージは、ここから始められる。ページラッチは、操作の終わりまで持つ`,
     rules: [{ rule: "tree-latch-release", part: `rows.${row}` }, { rule: "page-latch-kept" }],
     focus,
@@ -123,7 +123,7 @@ export function descendPessimistic(
   trace.take(TREE, "SX");
   trace.show({
     path: [...visits("search", "changes-structure:yes", "tree-latch-sx"), ...visits(flow, "tree-latch")],
-    note: "分割やマージは複数のノードを書き換えるので、ツリー全体のラッチを SX で取る。解放するのは、残りの変更がリーフノードの中だけで済むと分かったときか、操作の終わり。SX どうしは同時に持てないので、分割やマージをする操作は 1 つずつ進む",
+    note: "分割やマージは複数のノードを書き換えるので、ツリーラッチを SX で取る。解放するのは、残りの変更がリーフノードの中だけで済むと分かったときか、操作の終わり。SX どうしは同時に持てないので、分割やマージをする操作は 1 つずつ進む",
     changeMode,
   });
   descendUnlatched(trace, route, key, steps.again);

@@ -96,7 +96,7 @@ flows: {
 			}
 			"create-segments": {
 				kind:  "action"
-				text:  "各インデックスのブランチとリーフの segment を作り、ルートページを割り当てる"
+				text:  "各インデックスのブランチノード用とリーフノード用の segment を作り、ルートページを割り当てる"
 				actor: "ストレージエンジン"
 				next:  "write-root"
 				links: [

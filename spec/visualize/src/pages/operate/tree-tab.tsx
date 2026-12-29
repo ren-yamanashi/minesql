@@ -68,8 +68,8 @@ export function TreeTab({ player }: { player: PlayerState<Tree, Frame> }) {
           <li className="is-read">選んだレコード、読んだレコード</li>
           <li className="is-changed">このステップで変わったもの</li>
           <li className="is-hole">
-            レコードが消えた跡。左から 1
-            つずつ使い、ほかの空きとは合わせて使えない。跡より小さいレコードを書くと「余り」が残る
+            「跡」は、削除で空いた領域。左から 1
+            つずつ使い、ほかの空きとは合わせて使えない。「跡」より小さいレコードを書くと「余り」が残る
           </li>
         </ul>
       </Player>

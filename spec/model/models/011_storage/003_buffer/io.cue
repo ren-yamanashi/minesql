@@ -3,7 +3,7 @@ package model
 flows: {
 	"dump-at-shutdown": {
 		of:      "buffer.lruList"
-		name:    "終了時の書き出し"
+		name:    "終了時のページ ID の書き出し"
 		trigger: "ストレージエンジンが終了する"
 		steps: {
 			"shutdown": {
@@ -24,7 +24,7 @@ flows: {
 			}
 			"count": {
 				kind: "action"
-				text: "LRU リストの長さに書き出しの割合を掛けて、書くページの数を決める (0 になれば 1 ページ)"
+				text: "LRU リストの長さにページ ID の書き出しの割合を掛けて、書くページの数を決める (0 になれば 1 ページ)"
 				next: "write-incomplete"
 				links: [
 					{to: "rules.dump"},
@@ -49,11 +49,11 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", as: "refines"}]
-		source: {section: "ダンプと復元", lines: [443, 444, 445, 446, 447]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [444, 445, 446, 447, 448]}
 	}
 	"restore-at-startup": {
 		of:      "buffer.lruList"
-		name:    "起動時の読み戻し"
+		name:    "起動時のページ ID の読み戻し"
 		trigger: "ストレージエンジンが起動する"
 		steps: {
 			"startup": {
@@ -126,7 +126,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", part: "cases.1", as: "refines"}]
-		source: {section: "ダンプと復元", lines: [448, 449, 450, 451, 452, 453, 454, 455, 456]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [449, 450, 451, 452, 453, 454, 455, 456, 457]}
 	}
 }
 
@@ -140,7 +140,7 @@ rules: {
 			{to: "elements.tablespace"},
 			{to: "elements.buffer.doublewrite.file"},
 		]
-		source: {section: "ファイルの読み書き", lines: [305, 306]}
+		source: {section: "ファイルの読み書き", lines: [306, 307]}
 	}
 	"sync-after-write": {
 		of:        "buffer"
@@ -151,20 +151,20 @@ rules: {
 			{to: "rules.open-direct"},
 			{to: "elements.tablespace"},
 		]
-		source: {section: "ファイルの読み書き", lines: [307]}
+		source: {section: "ファイルの読み書き", lines: [308]}
 	}
 	"sync-method": {
 		of:        "buffer"
 		shape:     "invariant"
 		statement: "同期には、メタデータの一部を省く同期 (fdatasync) を使う (既定)"
 		links:     [{to: "rules.sync-after-write"}]
-		source:    {section: "ファイルの読み書き", lines: [308]}
+		source:    {section: "ファイルの読み書き", lines: [309]}
 	}
 	"async-io": {
 		of:        "buffer"
 		shape:     "invariant"
 		statement: "読み書きは非同期 I/O で出し、専用のスレッドが完了を受け取る"
-		source:    {section: "ファイルの読み書き", lines: [309]}
+		source:    {section: "ファイルの読み書き", lines: [310]}
 	}
 	"async-io-by-os": {
 		of:     "buffer"
@@ -177,7 +177,7 @@ rules: {
 			{key: ["ほかの OS"], value: ["ストレージエンジンが自分のスレッドで非同期に見せる"]},
 		]
 		links:  [{to: "rules.async-io", as: "refines"}]
-		source: {section: "ファイルの読み書き", lines: [310]}
+		source: {section: "ファイルの読み書き", lines: [311]}
 	}
 	"io-threads": {
 		of:     "buffer"
@@ -195,12 +195,12 @@ rules: {
 			{part: "rows.書き込みのスレッド", subject: "書き込みのスレッドの数", value: 4},
 		]
 		links:  [{to: "rules.async-io", as: "refines"}]
-		source: {section: "ファイルの読み書き", lines: [311, 312]}
+		source: {section: "ファイルの読み書き", lines: [312, 313]}
 	}
 	"io-config": {
 		of:        "buffer"
 		shape:     "invariant"
-		statement: "開き方、同期の方法、非同期 I/O を使うか、スレッドの数は、サーバーの設定ファイルの値で持つ"
+		statement: "ファイルの開き方と同期の方法、非同期 I/O を使うか、読み書きのスレッドの数は、サーバーの設定ファイルの値で持つ"
 		notes:     ["既定は MySQL と同じ"]
 		links: [
 			{to: "rules.open-direct", as: "refines"},
@@ -212,7 +212,7 @@ rules: {
 			{to: "rules.async-io", from: "notes.1"},
 			{to: "rules.io-threads", from: "notes.1"},
 		]
-		source:           {section: "ファイルの読み書き", lines: [315, 316]}
+		source:           {section: "ファイルの読み書き", lines: [316, 317]}
 		differsFromMySQL: ["statement"]
 	}
 	"dump": {
@@ -222,12 +222,12 @@ rules: {
 		then:  "LRU リストの先頭から一定の割合 (既定 25%) のブロックのページ ID をファイルへ書く"
 		actor: "ストレージエンジン"
 		notes: [
-			"書き出しの割合を掛けた数が 0 になれば、1 ページを書く",
+			"ページ ID の書き出しの割合を掛けた数が 0 になれば、1 ページを書く",
 			"正常終了の設定が 2 なら、ストレージエンジンはページ ID を書かない",
 		]
 		quantities: [
-			{part: "then", subject: "書き出す割合の既定", value: 25, unit: "%"},
-			{part: "notes.1", subject: "書くページ", value: 1, unit: "ページ", given: "書き出しの割合を掛けた数が 0"},
+			{part: "then", subject: "ページ ID の書き出しの割合の既定", value: 25, unit: "%"},
+			{part: "notes.1", subject: "書くページ", value: 1, unit: "ページ", given: "ページ ID の書き出しの割合を掛けた数が 0"},
 			{part: "notes.2", subject: "正常終了の設定", value: 2},
 		]
 		links: [
@@ -236,13 +236,13 @@ rules: {
 			{to: "terms.page-id"},
 		]
 		refs:   [{kind: "module", target: "011_storage/010_recovery"}]
-		source: {section: "ダンプと復元", lines: [460, 461, 473]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [461, 462, 474]}
 	}
 	"restore": {
 		of:    "buffer.lruList"
 		shape: "reaction"
 		on:    "起動時"
-		then:  ["そのファイルのページ ID を読む", "ページ ID をテーブルスペース ID、ページ番号の順に並べ替える", "ページをディスクから読み込んで LRU リストに戻す"]
+		then:  ["終了時に書いたファイルからページ ID を読む", "ページ ID をテーブルスペース ID、ページ番号の順に並べ替える", "ページをディスクから読み込んで LRU リストに戻す"]
 		actor: "バックグラウンドスレッド"
 		notes: [
 			"開けないテーブルスペースのページは読み飛ばす",
@@ -258,22 +258,22 @@ rules: {
 			{to: "terms.page-id"},
 			{to: "rules.block-count", from: "notes.5"},
 		]
-		source: {section: "ダンプと復元", lines: [462, 463, 468, 469, 470, 471, 472]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [463, 464, 469, 470, 471, 472, 473]}
 	}
 	"dump-enabled": {
 		of:        "buffer.lruList"
 		shape:     "invariant"
-		statement: "終了時の書き出しと起動時の読み戻しは既定で有効"
+		statement: "終了時のページ ID の書き出しと、起動時の読み戻しは、既定で有効"
 		links: [
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.restore", as: "refines"},
 		]
-		source: {section: "ダンプと復元", lines: [464]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [465]}
 	}
 	"dump-file": {
 		of:         "buffer.lruList"
 		shape:      "invariant"
-		statement:  "ファイルはデータディレクトリの `ib_buffer_pool`"
+		statement:  "ページ ID のファイルは、データディレクトリの `ib_buffer_pool`"
 		notes:      ["1 行に 1 ページで、テーブルスペース ID とページ番号をカンマで区切って 10 進で書く"]
 		quantities: [{part: "notes.1", subject: "1 行に書くページ", value: 1, unit: "ページ"}]
 		examples: [{
@@ -282,35 +282,35 @@ rules: {
 			result: "`4294967294,15`"
 		}]
 		links:  [{to: "terms.page-id"}]
-		source: {section: "ダンプと復元", lines: [465, 466]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [466, 467]}
 	}
 	"dump-write-order": {
 		of:        "buffer.lruList"
 		shape:     "invariant"
-		statement: "書き出しは、名前に `.incomplete` を付けたファイルに書いてから、元の名前に変える"
+		statement: "ページ ID の書き出しでは、名前に `.incomplete` を付けたファイルに書いてから、元の名前に変える"
 		sequence:  ["名前に `.incomplete` を付けたファイルに書く", "元の名前に変える"]
 		links: [
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file"},
 		]
-		source: {section: "ダンプと復元", lines: [467]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [468]}
 	}
 	"dump-config": {
 		of:        "buffer.lruList"
 		shape:     "invariant"
-		statement: "書き出す割合とファイルの名前はサーバーの設定ファイルの値で持つ"
+		statement: "ページ ID の書き出しの割合と、ページ ID のファイルの名前はサーバーの設定ファイルの値で持つ"
 		links: [
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file", as: "refines"},
 		]
-		source:           {section: "ダンプと復元", lines: [476]}
+		source:           {section: "ページ ID の書き出しと読み戻し", lines: [477]}
 		differsFromMySQL: true
 	}
 	"no-online-dump": {
 		of:               "buffer.lruList"
 		shape:            "invariant"
-		statement:        "動かしながらの書き出しと読み戻しは持たない"
-		source:           {section: "ダンプと復元", lines: [477]}
+		statement:        "動かしながらのページ ID の書き出しと読み戻しは持たない"
+		source:           {section: "ページ ID の書き出しと読み戻し", lines: [478]}
 		differsFromMySQL: true
 	}
 }

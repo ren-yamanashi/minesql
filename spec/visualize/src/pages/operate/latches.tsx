@@ -12,7 +12,7 @@ type Props = {
 };
 
 const NODE_TAG = 72;
-const TREE_TAG = 184;
+const TREE_TAG = 112;
 const TAG_HEIGHT = 20;
 
 function Tag({
@@ -35,7 +35,7 @@ function Tag({
         {/* The animation sets a transform of its own, which would replace the one that places the tag */}
         <g className="operate-latch-tag">
           <rect width={width} height={TAG_HEIGHT} rx="4" />
-          <text x={width / 2} y={TAG_HEIGHT / 2}>{`${isTree ? "B+Tree レベルの" : ""}ラッチ (${mode})`}</text>
+          <text x={width / 2} y={TAG_HEIGHT / 2}>{`${isTree ? "ツリー" : ""}ラッチ (${mode})`}</text>
         </g>
       </g>
     </g>

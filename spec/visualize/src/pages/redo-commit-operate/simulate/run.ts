@@ -14,9 +14,9 @@ export function operationText(operation: Operation): string {
     case "change":
       return `トランザクション ${operation.by} がページを変更する`;
     case "reserve":
-      return `トランザクション ${operation.by} がページを変更し、写す前で止まる`;
+      return `トランザクション ${operation.by} がページを変更し、コピーする前で止まる`;
     case "copy":
-      return `トランザクション ${operation.by} が続きを写す`;
+      return `トランザクション ${operation.by} が続きをコピーする`;
     case "commit":
       return `トランザクション ${operation.by} がコミットする`;
     case "write":

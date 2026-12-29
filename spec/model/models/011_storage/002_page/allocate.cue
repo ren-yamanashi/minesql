@@ -275,8 +275,8 @@ rules: {
 		of:        "fsp.segment"
 		shape:     "invariant"
 		on:        "B+Tree を消すとき"
-		statement: "ストレージエンジンがリーフの segment、次にブランチの segment を解放する"
-		sequence:  ["リーフの segment", "ブランチの segment"]
+		statement: "ストレージエンジンがリーフノード用の segment、次にブランチノード用の segment を解放する"
+		sequence:  ["リーフノード用の segment", "ブランチノード用の segment"]
 		actor:     "ストレージエンジン"
 		links: [
 			{to: "elements.btree"},

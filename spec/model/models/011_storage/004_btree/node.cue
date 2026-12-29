@@ -195,13 +195,13 @@ rules: {
 	"last-insert-copied": {
 		of:    "btree.node.pageHeader"
 		shape: "ordered-trial"
-		on:    "分割、マージ、再編成でレコードを書き写したとき、書き写した先のノードの最後の挿入位置と方向を決める"
+		on:    "分割、マージ、再編成でレコードをコピーしたとき、コピーした先のノードの最後の挿入位置と方向を決める"
 		cases: [{
 			when: "空のノードへ、末尾までのレコードを移した"
 			then: ["最後の挿入位置を 0 にする", "方向なしにする", "同じ方向の挿入数を 0 にする"]
 		}]
 		otherwise: "レコードを前から 1 件ずつ挿入したときと同じに更新する"
-		reasons:   [{part: "otherwise", kind: "consequence", text: "最後に書き写したレコードが最後の挿入位置になる"}]
+		reasons:   [{part: "otherwise", kind: "consequence", text: "最後にコピーしたレコードが最後の挿入位置になる"}]
 		quantities: [
 			{part: "cases.1", subject: "最後の挿入位置", value: 0},
 			{part: "cases.1", subject: "同じ方向の挿入数", value: 0},
@@ -433,7 +433,7 @@ rules: {
 		of:    "btree.node"
 		shape: "reaction"
 		on:    "レコードが 1 つだけのノードでの削除で、ノードを空の状態に作り直す"
-		then:  "ファイルヘッダー、レベル、インデックス ID、リーフ用とブランチ用の segment ヘッダーは、作り直す前の値のまま残す"
+		then:  "ファイルヘッダー、レベル、インデックス ID、リーフノード用とブランチノード用の segment ヘッダーは、作り直す前の値のまま残す"
 		links: [
 			{to: "flows.node-delete", part: "steps.recreate", as: "refines"},
 			{to: "elements.btree.node.fileHeader"},
@@ -442,8 +442,8 @@ rules: {
 			{to: "elements.btree.node.pageHeader", part: "attributes.インデックス ID"},
 			{to: "layouts.page-header", part: "fields.レベル"},
 			{to: "layouts.page-header", part: "fields.インデックス ID"},
-			{to: "layouts.page-header", part: "fields.リーフ用の segment ヘッダー"},
-			{to: "layouts.page-header", part: "fields.ブランチ用の segment ヘッダー"},
+			{to: "layouts.page-header", part: "fields.リーフノード用の segment ヘッダー"},
+			{to: "layouts.page-header", part: "fields.ブランチノード用の segment ヘッダー"},
 		]
 		source: {section: "ノード", lines: [157, 158]}
 	}
@@ -471,11 +471,11 @@ rules: {
 			when: "再編成しても入らない"
 			then: "詰め直さない"
 		}, {
-			when: "空き容量がノード容量の 1/32 を下回る"
+			when: "再編成すれば入る量がページサイズの 1/32 を下回る"
 			then: "詰め直さない"
 		}]
 		otherwise:  "ノードを詰め直す (再編成)"
-		quantities: [{part: "cases.2", subject: "空き容量", op: "<", value: "ノード容量の 1/32"}]
+		quantities: [{part: "cases.2", subject: "再編成すれば入る量", op: "<", value: "ページサイズの 1/32"}]
 		links: [
 			{to: "terms.reorganize", as: "refines"},
 			{to: "rules.fits-after-reorganize"},
@@ -507,8 +507,8 @@ rules: {
 	"merge-threshold-fixed": {
 		of:               "btree.node"
 		shape:            "invariant"
-		statement:        "マージの閾値はノード容量の 50% で固定"
-		quantities:       [{subject: "マージの閾値の、ノード容量に対する割合", value: 50, unit: "%"}]
+		statement:        "マージの閾値はページサイズの 50% で固定"
+		quantities:       [{subject: "マージの閾値の、ページサイズに対する割合", value: 50, unit: "%"}]
 		links:            [{to: "rules.merge-threshold", as: "refines"}]
 		source:           {section: "ノード", lines: [230]}
 		differsFromMySQL: true
@@ -573,8 +573,8 @@ rules: {
 			{to: "relations.index-root"},
 			{to: "elements.btree.index", part: "attributes.リーフノード用の segment"},
 			{to: "elements.btree.index", part: "attributes.ブランチノード用の segment"},
-			{to: "layouts.page-header", part: "fields.リーフ用の segment ヘッダー"},
-			{to: "layouts.page-header", part: "fields.ブランチ用の segment ヘッダー"},
+			{to: "layouts.page-header", part: "fields.リーフノード用の segment ヘッダー"},
+			{to: "layouts.page-header", part: "fields.ブランチノード用の segment ヘッダー"},
 		]
 		source: {section: "構成要素", lines: [49]}
 	}

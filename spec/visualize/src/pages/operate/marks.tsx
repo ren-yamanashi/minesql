@@ -9,7 +9,7 @@ function savedMark(tree: Tree, { before }: SavedPosition): Mark[] {
   return tree.nodes.flatMap((node): Mark[] => {
     const index = node.records.findIndex(({ key }) => key === before);
     if (node.level > 0 || index < 0) return [];
-    return [{ kind: "saved", node: node.id, cells: cellsBefore(node, index), label: `控えた位置 (${before} の前)` }];
+    return [{ kind: "saved", node: node.id, cells: cellsBefore(node, index), label: `保存した位置 (${before} の前)` }];
   });
 }
 

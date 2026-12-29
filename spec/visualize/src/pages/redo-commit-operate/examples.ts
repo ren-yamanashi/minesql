@@ -15,7 +15,7 @@ const from = (...operations: Operation[]): Log => after(startLog(), operations);
 const spread = from(change(1), commit(1), write, flush, change(2), commit(2), write, change(3));
 
 export const examples: readonly Example[] = [
-  { title: "変更の redo ログを、ログバッファに写す", log: startLog(), operation: change(1) },
+  { title: "変更の redo ログを、ログバッファにコピーする", log: startLog(), operation: change(1) },
   { title: "コミットして、同期を待つ", log: from(change(1)), operation: commit(1) },
   {
     title: "2 つのコミットを 1 回で同期する (グループコミット)",
@@ -23,7 +23,7 @@ export const examples: readonly Example[] = [
     operation: flush,
   },
   {
-    title: "写していない隙間の手前までを書く",
+    title: "コピーしていない隙間の手前までを書く",
     log: from(change(1), reserve(2), change(3), commit(3)),
     operation: write,
   },

@@ -179,12 +179,12 @@ export function Annotations({ rule }: { rule: Rule }) {
         </Field>
       )}
       {refined.length > 0 && (
-        <Field label="詳しくした元">
+        <Field label="もとになる項目">
           <References references={refined} />
         </Field>
       )}
       {refiners.length > 0 && (
-        <Field label="この規則を詳しくした項目">
+        <Field label="この規則を詳しくする項目">
           <References references={refiners} />
         </Field>
       )}

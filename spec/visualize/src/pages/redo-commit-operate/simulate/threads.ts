@@ -12,11 +12,11 @@ export function write(trace: Trace): void {
   const { written } = trace.log;
   const copied = copiedLsn(trace.log);
   const hasGap = copied < currentLsn(trace.log);
-  const gap = `LSN ${copied} からの領域がまだ写されていないので、その後ろは写し終えていても書かない`;
+  const gap = `LSN ${copied} からの領域がまだコピーされていないので、その後ろはコピーし終えていても書かない`;
   if (copied === written) {
     trace.show({
       text: "書き込みのスレッドには、書く分が無い",
-      note: hasGap ? gap : "写し終えた redo ログレコードは、すべて書き込みが済んでいる",
+      note: hasGap ? gap : "コピーし終えた redo ログレコードは、すべて書き込みが済んでいる",
       rules: [{ rule: "write-contiguous" }],
       focus: { parts: ["log-buffer"] },
       result: `書き込みが済んだ LSN は ${written} のまま`,

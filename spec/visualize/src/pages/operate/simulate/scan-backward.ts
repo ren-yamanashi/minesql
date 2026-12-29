@@ -16,7 +16,7 @@ function save(trace: Trace, node: TreeNode): SavedPosition {
   trace.saved = saved;
   trace.show({
     path: visits("scan-backward", "save"),
-    note: `カーソルは下端レコードにあるので、「次のレコードの ${saved.before} の前」と控える。あわせて、${pageText(node)} を置くブロックと、そのブロックのページの変更回数を控える`,
+    note: `カーソルは下端レコードにあるので、「次のレコードの ${saved.before} の前」と保存する。あわせて、${pageText(node)} を置くブロックと、そのブロックのページの変更回数を保存する`,
     rules: [{ rule: "save-position", part: "rows.下端レコード" }, { rule: "save-key-and-page" }],
     focus: cursorAt(node, 0),
   });
@@ -58,8 +58,8 @@ function latchAgain(trace: Trace, node: TreeNode, left?: TreeNode): boolean {
         ...visits("restore-position", "is-pessimistic:no", "latch-saved-block:yes"),
         ...visits("restore-position", "compare-modify-count:no", "search-again"),
       ],
-      text: "両方のラッチを解放し、控えたキーで探し直す",
-      note: `左のリーフノードのページ番号を読んだあとに、${pageText(node)} の変更回数が控えた値から変わった。控えた位置には戻せない`,
+      text: "両方のラッチを解放し、保存したキーで探し直す",
+      note: `左のリーフノードのページ番号を読んだあとに、${pageText(node)} の変更回数が保存した値から変わった。保存した位置には戻せない`,
       rules: [{ rule: "restore-search-mode", part: "rows.レコードの前" }],
     });
     return false;
@@ -80,7 +80,7 @@ function latchAgain(trace: Trace, node: TreeNode, left?: TreeNode): boolean {
   trace.release(...both);
   trace.show({
     path: [...visits("scan-backward", "restore"), ...visits("restore-position", "search-again")],
-    text: "両方のラッチを解放し、控えたキーで探し直す",
+    text: "両方のラッチを解放し、保存したキーで探し直す",
     note:
       left !== undefined && leafOf(trace.tree, left.id) === undefined
         ? `${name} は使われていないので、そこへは移れない`
@@ -149,7 +149,7 @@ function restore(trace: Trace, saved: SavedPosition, letIn: (at: Interrupt["at"]
     trace.take(id, "S");
     trace.show({
       path: visits("scan-backward", "latch-saved"),
-      text: `次の mini-transaction で、控えたブロックにある${page} のページラッチを S で取る`,
+      text: `次の mini-transaction で、保存したブロックにある${page} のページラッチを S で取る`,
       rules: [{ rule: "scan-backward-read-left" }],
       focus: { nodes: [id] },
     });
@@ -160,7 +160,7 @@ function restore(trace: Trace, saved: SavedPosition, letIn: (at: Interrupt["at"]
     trace.show({
       path: visits("scan-backward", "count-unchanged:yes", "read-left"),
       text: `左のリーフノードのページ番号を読み、${page} のページラッチを解放する`,
-      note: `${page} の変更回数は、控えたときのまま。${left === undefined ? "左の兄弟ノードは無くなっている" : `左の兄弟ノードは${pageText(left)}`}。ラッチは左から右の順に取るので、${page} のラッチを取り直す`,
+      note: `${page} の変更回数は、保存したときのまま。${left === undefined ? "左の兄弟ノードは無くなっている" : `左の兄弟ノードは${pageText(left)}`}。ラッチは左から右の順に取るので、${page} のラッチを取り直す`,
       focus: { nodes: [id] },
     });
     letIn("read-left");
@@ -172,7 +172,7 @@ function restore(trace: Trace, saved: SavedPosition, letIn: (at: Interrupt["at"]
         ...visits("restore-position", "is-pessimistic:no", "latch-saved-block:yes"),
         ...visits("restore-position", "compare-modify-count:yes", "return-cursor"),
       ],
-      note: `控えたブロックのページの変更回数は、控えたときのまま。${page} から消えたレコードも、左から移ってきたレコードも無いので、下端レコードにそのまま戻す`,
+      note: `保存したブロックのページの変更回数は、保存したときのまま。${page} から消えたレコードも、左から移ってきたレコードも無いので、下端レコードにそのまま戻す`,
       focus: cursorAt(node, 0),
     });
     return settle(trace, node);
@@ -181,12 +181,12 @@ function restore(trace: Trace, saved: SavedPosition, letIn: (at: Interrupt["at"]
   const reason =
     node === undefined
       ? `${page} は、もうリーフノードとして使われていない`
-      : `控えたブロックのページの変更回数は、控えたときより増えている${isFromLeft ? ` (${before} の前にレコードが増えた)` : ""}`;
+      : `保存したブロックのページの変更回数は、保存したときより増えている${isFromLeft ? ` (${before} の前にレコードが増えた)` : ""}`;
   const cause = node === undefined ? "rows.ページを解放する" : "rows.レコードを消す";
   trace.show({
     path: visits("scan-backward", ...(node ? [] : ["latch-saved"]), "count-unchanged:no", "search-again"),
-    text: "控えた位置には戻せないので、控えたキーで探し直す",
-    note: `${reason}。控えたブロックのラッチを解放し、左のリーフノードのラッチは取らない。「${before} の前」と控えたので、検索のモード L で ${before} を探す`,
+    text: "保存した位置には戻せないので、保存したキーで探し直す",
+    note: `${reason}。保存したブロックのラッチを解放し、左のリーフノードのラッチは取らない。「${before} の前」と保存したので、検索のモード L で ${before} を探す`,
     rules: [
       { rule: "scan-backward-count-changed" },
       isFromLeft ? FROM_LEFT : { rule: "page-modify-count", part: cause },

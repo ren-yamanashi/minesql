@@ -20,7 +20,7 @@ rules: {
 		]
 		source: [
 			{section: "構成要素", lines: [36]},
-			{section: "ブロック", lines: [115]},
+			{section: "ブロック", lines: [116]},
 		]
 		differsFromMySQL: ["otherwise"]
 	}
@@ -76,7 +76,7 @@ rules: {
 		]
 		source: [
 			{section: "ブロック", lines: [86, 90]},
-			{section: "フリーリストと LRU リスト", lines: [152]},
+			{section: "フリーリストと LRU リスト", lines: [153]},
 		]
 	}
 	"io-fixed": {
@@ -159,7 +159,7 @@ rules: {
 		shape: "reaction"
 		on:    "mini-transaction がページを変える"
 		when:  "変更の前にダーティーでない"
-		then:  ["その LSN を最初の変更の LSN として記録する", "フラッシュリストに入れる"]
+		then:  ["mini-transaction の開始 LSN を、最初の変更の LSN として記録する", "フラッシュリストに入れる"]
 		actor: "ストレージエンジン"
 		links: [
 			{to: "rules.record-lsn", as: "refines"},
@@ -174,8 +174,8 @@ rules: {
 	"record-after-redo-copy": {
 		of:        "buffer.block"
 		shape:     "invariant"
-		statement: "記録とフラッシュリストへの追加は、mini-transaction のコミットで redo ログレコードを写した後に行う"
-		sequence:  ["mini-transaction のコミットで redo ログレコードを写す", "記録し、フラッシュリストへ追加する"]
+		statement: "LSN の記録とフラッシュリストへの追加は、mini-transaction のコミットで redo ログレコードをコピーした後に行う"
+		sequence:  ["mini-transaction のコミットで redo ログレコードをコピーする", "LSN を記録し、フラッシュリストへ追加する"]
 		links: [
 			{to: "rules.record-lsn", as: "refines"},
 			{to: "rules.first-modification", as: "refines"},
@@ -211,7 +211,8 @@ rules: {
 		values: ["ページの変更回数"]
 		rows: [
 			{key: ["レコードを消す"], value: ["1 増やす"]},
-			{key: ["ページを作る (再編成を含む)"], value: ["1 増やす"]},
+			{key: ["ページを新しく作る"], value: ["1 増やす"]},
+			{key: ["ページを作り直す (再編成を含む)"], value: ["1 増やす"]},
 			{key: ["ページを解放する"], value: ["1 増やす"]},
 			{key: ["ブロックをページテーブルから外す"], value: ["1 増やす"]},
 			{key: ["B+Tree の右の兄弟ノードへのマージ"], value: ["右の兄弟ノードのページで 1 増やす"]},
@@ -220,7 +221,8 @@ rules: {
 		actor: "ストレージエンジン"
 		quantities: [
 			{part: "rows.レコードを消す", subject: "ページの変更回数", op: "+", value: 1},
-			{part: "rows.ページを作る (再編成を含む)", subject: "ページの変更回数", op: "+", value: 1},
+			{part: "rows.ページを新しく作る", subject: "ページの変更回数", op: "+", value: 1},
+			{part: "rows.ページを作り直す (再編成を含む)", subject: "ページの変更回数", op: "+", value: 1},
 			{part: "rows.ページを解放する", subject: "ページの変更回数", op: "+", value: 1},
 			{part: "rows.ブロックをページテーブルから外す", subject: "ページの変更回数", op: "+", value: 1},
 			{part: "rows.B+Tree の右の兄弟ノードへのマージ", subject: "右の兄弟ノードのページの変更回数", op: "+", value: 1},
@@ -232,7 +234,7 @@ rules: {
 			{to: "elements.btree"},
 			{to: "rules.free-removes-from-table"},
 		]
-		source:           {section: "ブロック", lines: [100, 101, 102, 103, 104, 105, 116]}
+		source:           {section: "ブロック", lines: [100, 101, 102, 103, 104, 105, 106, 117]}
 		differsFromMySQL: ["rows.B+Tree の右の兄弟ノードへのマージ", "rows.B+Tree の右の兄弟ノードの先頭への挿入"]
 	}
 	"saved-position-valid": {
@@ -242,22 +244,22 @@ rules: {
 		conditions: [
 			"ブロックのラッチがすぐに取れない",
 			"ノードの分割やマージをする操作で位置を復元する",
-			"控えた値と今の値が同じ",
+			"保存したページの変更回数が今と同じ",
 		]
 		rows: [
-			{when: ["yes", "any", "any"], then: "値を比べずに、控えたキーで探し直す"},
-			{when: ["any", "yes", "any"], then: "値を比べずに、控えたキーで探し直す"},
-			{when: ["no", "no", "yes"], then: "控えたレコードの位置をそのまま使う"},
+			{when: ["yes", "any", "any"], then: "値を比べずに、保存したキーで探し直す"},
+			{when: ["any", "yes", "any"], then: "値を比べずに、保存したキーで探し直す"},
+			{when: ["no", "no", "yes"], then: "保存したレコードの位置をそのまま使う"},
 		]
 		actor:      "永続カーソル (B+Tree)"
-		quantities: [{part: "conditions.3", subject: "控えた値", value: "今の値"}]
+		quantities: [{part: "conditions.3", subject: "保存したページの変更回数", value: "今のページの変更回数"}]
 		links: [
 			{to: "elements.buffer.block", part: "attributes.ページの変更回数"},
 			{to: "elements.buffer.block", part: "attributes.ラッチ", from: "conditions.1"},
 			{to: "elements.btree"},
 			{to: "rules.modify-count-increment"},
 		]
-		source: {section: "ブロック", lines: [106, 107]}
+		source: {section: "ブロック", lines: [107, 108]}
 	}
 	"mutex-order": {
 		of:        "buffer"
@@ -272,7 +274,7 @@ rules: {
 			{to: "elements.buffer.freeList"},
 			{to: "elements.buffer.flushList"},
 		]
-		source: {section: "ブロック", lines: [108, 109]}
+		source: {section: "ブロック", lines: [109, 110]}
 	}
 	"free-removes-from-table": {
 		of:    "buffer.block"
@@ -285,7 +287,7 @@ rules: {
 			{to: "elements.buffer.pageTable"},
 			{to: "rules.page-table-entries"},
 		]
-		source: {section: "ブロック", lines: [110]}
+		source: {section: "ブロック", lines: [111]}
 	}
 	"size-from-config": {
 		of:        "buffer"
@@ -295,7 +297,7 @@ rules: {
 			{to: "responsibilities.allocate"},
 			{to: "responsibilities.no-resize"},
 		]
-		source:           {section: "ブロック", lines: [112]}
+		source:           {section: "ブロック", lines: [113]}
 		differsFromMySQL: true
 	}
 	"block-count": {
@@ -307,7 +309,7 @@ rules: {
 			{to: "elements.buffer.block"},
 			{to: "rules.size-from-config"},
 		]
-		source:           {section: "ブロック", lines: [114]}
+		source:           {section: "ブロック", lines: [115]}
 		differsFromMySQL: true
 	}
 }
@@ -374,6 +376,6 @@ flows: {
 			}
 		}
 		refs:   [{kind: "module", target: "011_storage/005_redo"}]
-		source: {section: "ページの変更", lines: [402, 403, 404]}
+		source: {section: "ページの変更", lines: [403, 404, 405]}
 	}
 }

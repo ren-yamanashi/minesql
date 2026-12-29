@@ -69,17 +69,17 @@ export const examples: readonly Example[] = [
     operation: { kind: "update", key: 50, size: 1 },
   },
   {
-    title: "小さい方への走査の途中で、別の操作が 60 を消す",
+    title: "逆順の走査 (小さい方へ) の途中で、別の操作が 60 を消す",
     tree: treeAfter(startTree, [{ kind: "delete", key: 60 }]),
     operation: { kind: "scan", key: 70, isBackward: true, interrupt: { kind: "purge" } },
   },
   {
-    title: "小さい方への走査の途中で、左のリーフノードがマージされる",
+    title: "逆順の走査 (小さい方へ) の途中で、左のリーフノードがマージされる",
     tree: treeAfter(emptyTree, [...inserts(1, 3), { kind: "delete", key: 1 }, ...inserts(4, 2, 5)]),
     operation: { kind: "scan", key: 5, isBackward: true, interrupt: { kind: "purge" } },
   },
   {
-    title: "小さい方への走査で、左のリーフノードのラッチを取る前に、そのノードが分割される",
+    title: "逆順の走査 (小さい方へ) で、左のリーフノードのラッチを取る前に、そのノードが分割される",
     tree: startTree,
     operation: { kind: "scan", key: 90, isBackward: true, interrupt: { kind: "insert", key: 65 }, isLate: true },
   },
