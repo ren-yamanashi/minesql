@@ -128,7 +128,7 @@ responsibilities: {
 		links: [{to: "elements.recovery"}]
 		source: [
 			{section: "担わないこと", lines: [26]},
-			{section: "クラッシュリカバリとの接点", lines: [574]},
+			{section: "クラッシュリカバリとの接点", lines: [575]},
 		]
 	}
 	"no-incomplete-transaction": {
@@ -169,14 +169,14 @@ terms: {
 		name:       "グループコミット"
 		definition: "他のトランザクションの分とまとめて 1 回で同期されること"
 		links:      [{to: "rules.group-commit"}]
-		source:     {section: "トランザクションのコミット", lines: [437]}
+		source:     {section: "トランザクションのコミット", lines: [438]}
 	}
 	"spin": {
 		of:         "redo.logBuffer"
 		name:       "スピン"
 		definition: "同期が済んだ LSN を確かめながら CPU を手放さずに繰り返すこと"
 		links:      [{to: "flows.commit-wait", part: "steps.spin"}]
-		source:     {section: "コミットするスレッドの待ち方", lines: [448]}
+		source:     {section: "コミットするスレッドの待ち方", lines: [449]}
 	}
 }
 
@@ -191,7 +191,7 @@ rationales: {
 			{to: "rules.body-by-type"},
 			{to: "rules.record-types", part: "rows.レコードの挿入", from: "notes.1"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [578, 579]}
+		source: {section: "MySQL の設計の要点", lines: [579, 580]}
 	}
 	"write-ahead-logging": {
 		of:       "redo"
@@ -202,7 +202,7 @@ rationales: {
 			{to: "elements.buffer"},
 			{to: "rules.newest-modification-lsn"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [580, 581]}
+		source: {section: "MySQL の設計の要点", lines: [581, 582]}
 	}
 	"background-write-sync": {
 		of:      "redo.threads"
@@ -214,7 +214,7 @@ rationales: {
 			{to: "flows.commit-wait"},
 			{to: "terms.group-commit"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [582, 583]}
+		source: {section: "MySQL の設計の要点", lines: [583, 584]}
 	}
 	"concurrent-buffer-copy": {
 		of:      "redo.logBuffer"
@@ -225,7 +225,7 @@ rationales: {
 			{to: "rules.concurrent-copy"},
 			{to: "rules.flush-order-window", from: "notes.1"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [584, 585, 586]}
+		source: {section: "MySQL の設計の要点", lines: [585, 586, 587]}
 	}
 	"two-checkpoint-blocks": {
 		of:         "redo.logFile.fileHeader"
@@ -236,14 +236,14 @@ rationales: {
 			{to: "rules.alternate-checkpoint-blocks"},
 			{to: "layouts.checkpoint-block"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [587, 588]}
+		source: {section: "MySQL の設計の要点", lines: [588, 589]}
 	}
 	"reuse-files": {
 		of:      "redo.logFile"
 		claim:   "ファイルを使い直す"
 		reasons: [{kind: "consequence", text: "redo ログの容量を超えてファイルが増えない"}]
 		links:   [{to: "rules.recycle-oldest-file"}]
-		source:  {section: "MySQL の設計の要点", lines: [589]}
+		source:  {section: "MySQL の設計の要点", lines: [590]}
 	}
 	"default-configuration": {
 		of:    "redo"
@@ -262,7 +262,7 @@ rationales: {
 			{to: "rules.no-legacy-types", from: "notes.1"},
 			{to: "rules.log-mode", part: "rows.redo を書かずにフラッシュリストだけに入れる形", from: "notes.1"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [593, 594]}
+		source:           {section: "MineSQL の設計の要点", lines: [594, 595]}
 		differsFromMySQL: true
 	}
 }

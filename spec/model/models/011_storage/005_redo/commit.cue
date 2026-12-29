@@ -12,7 +12,7 @@ rules: {
 			{to: "elements.redo.threads.writeNotifier"},
 			{to: "elements.redo.threads.flushNotifier"},
 		]
-		source:           {section: "バックグラウンドスレッド", lines: [406, 408]}
+		source:           {section: "バックグラウンドスレッド", lines: [407, 409]}
 		differsFromMySQL: true
 	}
 	"notify-by-writer": {
@@ -29,7 +29,7 @@ rules: {
 			{to: "elements.redo.threads.writer"},
 			{to: "rules.wait-event-index"},
 		]
-		source: {section: "バックグラウンドスレッド", lines: [401]}
+		source: {section: "バックグラウンドスレッド", lines: [402]}
 	}
 	"notify-by-flusher": {
 		of:    "redo.threads.flusher"
@@ -45,7 +45,7 @@ rules: {
 			{to: "elements.redo.threads.flusher"},
 			{to: "rules.wait-event-index"},
 		]
-		source: {section: "バックグラウンドスレッド", lines: [403]}
+		source: {section: "バックグラウンドスレッド", lines: [404]}
 	}
 	"commit-waits-sync": {
 		of:        "redo.logBuffer"
@@ -59,7 +59,7 @@ rules: {
 			{to: "elements.redo.logBuffer", part: "attributes.同期が済んだ LSN"},
 			{to: "flows.commit-wait"},
 		]
-		source: {section: "トランザクションのコミット", lines: [435]}
+		source: {section: "トランザクションのコミット", lines: [436]}
 	}
 	"woken-by-notifier": {
 		of:        "redo.threads.flushNotifier"
@@ -74,7 +74,7 @@ rules: {
 			{to: "elements.redo.threads.flusher"},
 			{to: "rules.notify-by-flusher"},
 		]
-		source: {section: "トランザクションのコミット", lines: [436]}
+		source: {section: "トランザクションのコミット", lines: [437]}
 	}
 	"group-commit": {
 		of:        "redo.logBuffer"
@@ -85,14 +85,14 @@ rules: {
 			{to: "rules.commit-waits-sync"},
 			{to: "elements.redo.threads.flusher"},
 		]
-		source: {section: "トランザクションのコミット", lines: [437]}
+		source: {section: "トランザクションのコミット", lines: [438]}
 	}
 	"commit-always-syncs": {
 		of:               "redo.logBuffer"
 		shape:            "invariant"
 		statement:        "コミットのたびに書いて同期する形に固定し、設定は持たない"
 		links:            [{to: "rules.commit-waits-sync", as: "refines"}]
-		source:           {section: "トランザクションのコミット", lines: [439, 441]}
+		source:           {section: "トランザクションのコミット", lines: [440, 442]}
 		differsFromMySQL: true
 	}
 	"write-wait": {
@@ -106,7 +106,7 @@ rules: {
 			{to: "rules.spin-limit", from: "notes.1"},
 			{to: "rules.sleep-time", from: "notes.1"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [450, 451]}
+		source: {section: "コミットするスレッドの待ち方", lines: [451, 452]}
 	}
 	"spin-limit": {
 		of:        "redo.logBuffer"
@@ -169,7 +169,7 @@ rules: {
 			{to: "rules.sync-time-average"},
 			{to: "rules.wait-config"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 477, 478, 479, 480]}
+		source: {section: "コミットするスレッドの待ち方", lines: [453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 478, 479, 480, 481]}
 	}
 	"sync-time-average": {
 		of:    "redo.threads.flusher"
@@ -192,7 +192,7 @@ rules: {
 			{to: "elements.redo.threads.flusher", from: "notes.1"},
 			{to: "rules.wait-config"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [463, 464, 465]}
+		source: {section: "コミットするスレッドの待ち方", lines: [464, 465, 466]}
 	}
 	"cpu-usage-interval": {
 		of:        "redo.logBuffer"
@@ -208,7 +208,7 @@ rules: {
 			{to: "elements.masterThread"},
 			{to: "rules.cpu-usage"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [466, 467]}
+		source: {section: "コミットするスレッドの待ち方", lines: [467, 468]}
 	}
 	"cpu-usage": {
 		of:         "redo.logBuffer"
@@ -219,7 +219,7 @@ rules: {
 			{to: "rules.cpu-usage-interval", as: "refines"},
 			{to: "rules.spin-limit", part: "terms.4"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [468]}
+		source: {section: "コミットするスレッドの待ち方", lines: [469]}
 	}
 	"wait-event-index": {
 		of:         "redo.logBuffer"
@@ -237,7 +237,7 @@ rules: {
 			{to: "rules.wait-config"},
 			{to: "rules.write-wait", from: "notes.2"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [469, 470, 471]}
+		source: {section: "コミットするスレッドの待ち方", lines: [470, 471, 472]}
 	}
 	"notify-up-to-synced": {
 		of:        "redo.threads.flushNotifier"
@@ -249,7 +249,7 @@ rules: {
 			{to: "rules.wait-event-index"},
 			{to: "elements.redo.logBuffer", part: "attributes.同期が済んだ LSN"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [472, 473]}
+		source: {section: "コミットするスレッドの待ち方", lines: [473, 474]}
 	}
 	"sleep-time": {
 		of:        "redo.logBuffer"
@@ -268,7 +268,7 @@ rules: {
 			{to: "flows.commit-wait", part: "steps.sleep", as: "refines"},
 			{to: "rules.wait-config"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [474, 475, 476]}
+		source: {section: "コミットするスレッドの待ち方", lines: [475, 476, 477]}
 	}
 	"wait-config": {
 		of:        "redo.logBuffer"
@@ -281,7 +281,7 @@ rules: {
 			{to: "rules.sleep-time", as: "refines"},
 			{to: "rules.wait-event-index", as: "refines"},
 		]
-		source:           {section: "コミットするスレッドの待ち方", lines: [482, 483]}
+		source:           {section: "コミットするスレッドの待ち方", lines: [483, 484]}
 		differsFromMySQL: ["statement"]
 	}
 }
@@ -352,6 +352,6 @@ flows: {
 			{to: "rules.commit-waits-sync", as: "refines"},
 			{to: "elements.transactionCommit"},
 		]
-		source: {section: "コミットするスレッドの待ち方", lines: [445, 446, 447, 448, 449]}
+		source: {section: "コミットするスレッドの待ち方", lines: [446, 447, 448, 449, 450]}
 	}
 }
