@@ -180,6 +180,7 @@ elements: {
 		name:     "トランザクションの終わり"
 		boundary: true
 		summary:  "ロックを解放する"
+		refs:     [{kind: "module", target: "011_storage/008_transaction"}]
 		links:    [{to: "rules.release-at-end"}]
 		source:   {section: "構成要素", lines: [67]}
 	}
