@@ -4,11 +4,11 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"testing"
 
 	"github.com/ren-yamanashi/minesql/spec/model/mysql-compare/report"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestParse(t *testing.T) {
@@ -17,26 +17,35 @@ func TestParse(t *testing.T) {
 		name, m, chosen, err := parse([]string{"011_storage/003_buffer", "lru", "dump"})
 
 		// THEN
-		if err != nil || name != "011_storage/003_buffer" || m.checks == nil || !reflect.DeepEqual(chosen, []string{"lru", "dump"}) {
-			t.Errorf("parse = %q, %v, %v, %v, want the module and lru and dump", name, m, chosen, err)
-		}
+		assert.NoError(t, err)
+		assert.Equal(t, "011_storage/003_buffer", name)
+		assert.NotEmpty(t, m.checks)
+		assert.Equal(t, []string{"lru", "dump"}, chosen)
 	})
 
-	for name, args := range map[string][]string{
-		"引数が無ければ、誤りにする":         nil,
-		"比較の無いモジュールなら、誤りにする":    {"011_storage/none"},
-		"モジュールに無い比較の名前なら、誤りにする": {"011_storage/003_buffer", "none"},
-	} {
-		t.Run(name, func(t *testing.T) {
-			// WHEN
-			_, _, _, err := parse(args)
+	t.Run("引数が無ければ、誤りにする", func(t *testing.T) {
+		// WHEN
+		_, _, _, err := parse(nil)
 
-			// THEN
-			if err == nil {
-				t.Error("parse returned no error")
-			}
-		})
-	}
+		// THEN
+		assert.ErrorContains(t, err, "usage")
+	})
+
+	t.Run("比較の無いモジュールなら、誤りにする", func(t *testing.T) {
+		// WHEN
+		_, _, _, err := parse([]string{"011_storage/none"})
+
+		// THEN
+		assert.ErrorContains(t, err, "011_storage/none has no comparison with MySQL")
+	})
+
+	t.Run("モジュールに無い比較の名前なら、誤りにする", func(t *testing.T) {
+		// WHEN
+		_, _, _, err := parse([]string{"011_storage/003_buffer", "none"})
+
+		// THEN
+		assert.ErrorContains(t, err, "has no comparison none")
+	})
 }
 
 func TestPrintSummary(t *testing.T) {
@@ -51,51 +60,42 @@ func TestPrintSummary(t *testing.T) {
 		missed := printSummary(&out, r)
 
 		// THEN
-		want := "一致 1、不一致 1、動かし直した比較 0\n不一致: rules.b\n    決まる値: 1\n    観測: 2\n"
-		if missed != 1 || out.String() != want {
-			t.Errorf("printSummary = %d, %q, want 1, %q", missed, out.String(), want)
-		}
+		assert.Equal(t, 1, missed)
+		assert.Equal(t, "一致 1、不一致 1、動かし直した比較 0\n不一致: rules.b\n    決まる値: 1\n    観測: 2\n", out.String())
 	})
 }
 
 func TestSourceDigest(t *testing.T) {
-	// GIVEN
-	root := t.TempDir()
-	write := func(t *testing.T, file, text string) string {
-		t.Helper()
-		path := filepath.Join(root, file)
-		if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
-			t.Fatalf("make directory: %v", err)
-		}
-		if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
-			t.Fatalf("write: %v", err)
-		}
-		digest, err := sourceDigest(root, "m")
-		if err != nil {
-			t.Fatalf("sourceDigest: %v", err)
-		}
-		return digest
-	}
-	base := write(t, "mysql-compare/m/check_a.go", "a")
-
 	t.Run("テストのファイルを足しても変わらない", func(t *testing.T) {
+		// GIVEN
+		root := t.TempDir()
+		write(t, root, "mysql-compare/m/check_a.go")
+		before, err := sourceDigest(root, "m")
+		assert.NoError(t, err)
+		write(t, root, "mysql-compare/m/check_a_test.go")
+
 		// WHEN
-		got := write(t, "mysql-compare/m/check_a_test.go", "a")
+		got, err := sourceDigest(root, "m")
 
 		// THEN
-		if got != base {
-			t.Errorf("sourceDigest = %s, want %s", got, base)
-		}
+		assert.NoError(t, err)
+		assert.Equal(t, before, got)
 	})
 
 	t.Run("共通の処理が変わると変わる", func(t *testing.T) {
+		// GIVEN
+		root := t.TempDir()
+		write(t, root, "mysql-compare/m/check_a.go")
+		before, err := sourceDigest(root, "m")
+		assert.NoError(t, err)
+		write(t, root, "mysql-compare/mysql/server.go")
+
 		// WHEN
-		got := write(t, "mysql-compare/mysql/server.go", "b")
+		got, err := sourceDigest(root, "m")
 
 		// THEN
-		if got == base {
-			t.Error("sourceDigest did not change")
-		}
+		assert.NoError(t, err)
+		assert.NotEqual(t, before, got)
 	})
 }
 
@@ -110,7 +110,8 @@ func TestComparedText(t *testing.T) {
 		got, err := comparedText(r, map[string]string{"rules.a": "h", "rules.b": "i"})
 
 		// THEN
-		want := `{
+		assert.NoError(t, err)
+		assert.Equal(t, `{
   "image": "mysql:8.4.7",
   "items": {
     "rules.a": "h"
@@ -119,10 +120,7 @@ func TestComparedText(t *testing.T) {
     "rules.a#rows.1": "0 < 1"
   }
 }
-`
-		if err != nil || string(got) != want {
-			t.Errorf("comparedText = %s, %v, want %s", got, err, want)
-		}
+`, string(got))
 	})
 
 	t.Run("モデルに無い項目を比べていれば、誤りにする", func(t *testing.T) {
@@ -134,8 +132,14 @@ func TestComparedText(t *testing.T) {
 		_, err := comparedText(r, nil)
 
 		// THEN
-		if err == nil || !strings.Contains(err.Error(), "rules.gone") {
-			t.Errorf("err = %v, want one with rules.gone", err)
-		}
+		assert.ErrorContains(t, err, "rules.gone")
 	})
+}
+
+// write は、root の下に file を作り、ファイルの名前を中身として書く
+func write(t *testing.T, root, file string) {
+	t.Helper()
+	path := filepath.Join(root, file)
+	assert.NoError(t, os.MkdirAll(filepath.Dir(path), 0o750))
+	assert.NoError(t, os.WriteFile(path, []byte(file), 0o600))
 }

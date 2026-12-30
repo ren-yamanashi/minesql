@@ -3,8 +3,9 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"reflect"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestFindCfgs(t *testing.T) {
@@ -13,21 +14,16 @@ func TestFindCfgs(t *testing.T) {
 		dir := t.TempDir()
 		for _, name := range []string{"b/B.cfg", "a/A-without.cfg", "a/A.tla"} {
 			path := filepath.Join(dir, name)
-			if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
-				t.Fatalf("make directory: %v", err)
-			}
-			if err := os.WriteFile(path, nil, 0o600); err != nil {
-				t.Fatalf("write: %v", err)
-			}
+			assert.NoError(t, os.MkdirAll(filepath.Dir(path), 0o750))
+			assert.NoError(t, os.WriteFile(path, nil, 0o600))
 		}
 
 		// WHEN
 		got, err := findCfgs(dir)
 
 		// THEN
-		if want := []string{filepath.Join(dir, "a/A-without.cfg"), filepath.Join(dir, "b/B.cfg")}; err != nil || !reflect.DeepEqual(got, want) {
-			t.Errorf("findCfgs = %v, %v, want %v", got, err, want)
-		}
+		assert.NoError(t, err)
+		assert.Equal(t, []string{filepath.Join(dir, "a/A-without.cfg"), filepath.Join(dir, "b/B.cfg")}, got)
 	})
 
 	t.Run(".cfg が 1 つも無ければ、誤りにする", func(t *testing.T) {
@@ -35,9 +31,7 @@ func TestFindCfgs(t *testing.T) {
 		_, err := findCfgs(t.TempDir())
 
 		// THEN
-		if err == nil {
-			t.Error("findCfgs returned no error")
-		}
+		assert.Error(t, err)
 	})
 }
 
@@ -47,37 +41,42 @@ func TestIsExpectedJar(t *testing.T) {
 		got := isExpectedJar([]byte("other"))
 
 		// THEN
-		if got {
-			t.Error("isExpectedJar = true, want false")
-		}
+		assert.False(t, got)
 	})
 }
 
 func TestExpectedMessage(t *testing.T) {
-	for name, tt := range map[string]struct{ cfg, want string }{
-		"1 行目が Expect なら、その文を返す":    {"\\* Expect: Invariant A is violated.\nSPECIFICATION Spec\n", "Invariant A is violated."},
-		"Expect が無ければ、違反が無いときの文を返す": {"SPECIFICATION Spec\n\\* Expect: x\n", noError},
-	} {
-		t.Run(name, func(t *testing.T) {
-			// WHEN
-			got := expectedMessage(tt.cfg)
+	t.Run("1 行目が Expect なら、その文を返す", func(t *testing.T) {
+		// WHEN
+		got := expectedMessage("\\* Expect: Invariant A is violated.\nSPECIFICATION Spec\n")
 
-			// THEN
-			if got != tt.want {
-				t.Errorf("expectedMessage = %q, want %q", got, tt.want)
-			}
-		})
-	}
+		// THEN
+		assert.Equal(t, "Invariant A is violated.", got)
+	})
+
+	t.Run("1 行目が Expect でなければ、違反が無いときの文を返す", func(t *testing.T) {
+		// WHEN
+		got := expectedMessage("SPECIFICATION Spec\n\\* Expect: x\n")
+
+		// THEN
+		assert.Equal(t, noError, got)
+	})
 }
 
 func TestModuleOf(t *testing.T) {
 	t.Run("最初の - より前を返す", func(t *testing.T) {
 		// WHEN
-		plain, variant := moduleOf("BackwardScan.cfg"), moduleOf("BackwardScan-without-count.cfg")
+		got := moduleOf("BackwardScan-without-count.cfg")
 
 		// THEN
-		if plain != "BackwardScan" || variant != "BackwardScan" {
-			t.Errorf("moduleOf = %q, %q, want BackwardScan", plain, variant)
-		}
+		assert.Equal(t, "BackwardScan", got)
+	})
+
+	t.Run("- が無ければ、拡張子を除いて返す", func(t *testing.T) {
+		// WHEN
+		got := moduleOf("BackwardScan.cfg")
+
+		// THEN
+		assert.Equal(t, "BackwardScan", got)
 	})
 }

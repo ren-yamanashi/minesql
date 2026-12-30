@@ -1,40 +1,34 @@
 package buffer
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
 
 func TestTarget(t *testing.T) {
-	metrics := func(pctDirty, pctLSN, pageRate, byAge int) sample {
-		return sample{roundMetrics: roundMetrics{pctDirty: pctDirty, pctLSN: pctLSN, pageRate: pageRate, byAge: byAge}}
-	}
-
 	t.Run("大きい方の割合、平均、上限の 2 倍までの見積もりを平均する", func(t *testing.T) {
 		// WHEN
-		got := target(metrics(20, 50, 10, 1000))
+		got := target(sample{roundMetrics: roundMetrics{pctDirty: 20, pctLSN: 50, pageRate: 10, byAge: 1000}})
 
 		// THEN
-		if got != (50+10+400)/3 {
-			t.Errorf("target = %d, want %d", got, (50+10+400)/3)
-		}
+		assert.Equal(t, (50+10+400)/3, got)
 	})
 
 	t.Run("割合によるページ数は、浮動小数の計算の端数を切り捨てる", func(t *testing.T) {
 		// WHEN
-		got := target(metrics(0, 114, 100, 71))
+		got := target(sample{roundMetrics: roundMetrics{pctLSN: 114, pageRate: 100, byAge: 71}})
 
 		// THEN
-		if got != (113+100+71)/3 {
-			t.Errorf("target = %d, want %d", got, (113+100+71)/3)
-		}
+		assert.Equal(t, (113+100+71)/3, got)
 	})
 
 	t.Run("I/O 容量の上限を超えない", func(t *testing.T) {
 		// WHEN
-		got := target(metrics(100, 0, 900, 0))
+		got := target(sample{roundMetrics: roundMetrics{pctDirty: 100, pageRate: 900}})
 
 		// THEN
-		if got != ioCapacityMax {
-			t.Errorf("target = %d, want %d", got, ioCapacityMax)
-		}
+		assert.Equal(t, ioCapacityMax, got)
 	})
 }
 
@@ -45,9 +39,7 @@ func TestBetween(t *testing.T) {
 			got := between(value, 5, 3)
 
 			// THEN
-			if got != want {
-				t.Errorf("between(%d, 5, 3) = %v, want %v", value, got, want)
-			}
+			assert.Equal(t, want, got, "value = %d", value)
 		}
 	})
 }
@@ -55,11 +47,17 @@ func TestBetween(t *testing.T) {
 func TestAgedPages(t *testing.T) {
 	t.Run("最も古い変更から、3 周で進む LSN までのページを数える", func(t *testing.T) {
 		// WHEN
-		got, none := agedPages(sample{oldest: []int{10, 40, 41}}, 10), agedPages(sample{}, 10)
+		got := agedPages(sample{oldest: []int{10, 40, 41}}, 10)
 
 		// THEN
-		if got != 2 || none != 0 {
-			t.Errorf("agedPages = %d, %d, want 2, 0", got, none)
-		}
+		assert.Equal(t, 2, got)
+	})
+
+	t.Run("ダーティーページが無ければ 0 を返す", func(t *testing.T) {
+		// WHEN
+		got := agedPages(sample{}, 10)
+
+		// THEN
+		assert.Equal(t, 0, got)
 	})
 }

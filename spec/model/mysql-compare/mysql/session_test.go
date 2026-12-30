@@ -2,11 +2,36 @@ package mysql
 
 import (
 	"bufio"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
 )
+
+func TestReceive(t *testing.T) {
+	t.Run("MySQL のエラーで止まる", func(t *testing.T) {
+		// GIVEN
+		s := sessionWith("ERROR 1064 (42000) at line 1: x\n@@end@@\n")
+
+		// WHEN
+		err := Try(func() { s.Receive(false) })
+
+		// THEN
+		assert.ErrorContains(t, err, "ERROR 1064")
+	})
+
+	t.Run("エラーを許すときは、行として返す", func(t *testing.T) {
+		// GIVEN
+		s := sessionWith("ERROR 1064 (42000) at line 1: x\n@@end@@\n")
+
+		// WHEN
+		rows := s.Receive(true)
+
+		// THEN
+		assert.Equal(t, [][]string{{"ERROR 1064 (42000) at line 1: x"}}, rows)
+	})
+}
 
 func TestReadRows(t *testing.T) {
 	t.Run("終わりの行までの行を、タブで分けて返し、続きは残す", func(t *testing.T) {
@@ -18,12 +43,10 @@ func TestReadRows(t *testing.T) {
 		second, err2 := readRows(from)
 
 		// THEN
-		if want := [][]string{{"1", "a"}, {"2", "b"}}; err1 != nil || !reflect.DeepEqual(first, want) {
-			t.Errorf("first = %v, %v, want %v", first, err1, want)
-		}
-		if want := [][]string{{"3"}}; err2 != nil || !reflect.DeepEqual(second, want) {
-			t.Errorf("second = %v, %v, want %v", second, err2, want)
-		}
+		assert.NoError(t, err1)
+		assert.Equal(t, [][]string{{"1", "a"}, {"2", "b"}}, first)
+		assert.NoError(t, err2)
+		assert.Equal(t, [][]string{{"3"}}, second)
 	})
 
 	t.Run("終わりの行の前に切れると、そこまでの行と誤りを返す", func(t *testing.T) {
@@ -31,51 +54,26 @@ func TestReadRows(t *testing.T) {
 		rows, err := readRows(bufio.NewReader(strings.NewReader("1\nERROR 2013")))
 
 		// THEN
-		if want := [][]string{{"1"}, {"ERROR 2013"}}; err == nil || !reflect.DeepEqual(rows, want) {
-			t.Errorf("readRows = %v, %v, want %v and an error", rows, err, want)
-		}
-	})
-}
-
-func TestSession_Receive(t *testing.T) {
-	received := func(allowError bool) ([][]string, error) {
-		s := &Session{stdout: bufio.NewReader(strings.NewReader("ERROR 1064 (42000) at line 1: x\n@@end@@\n"))}
-		var rows [][]string
-		err := Try(func() { rows = s.Receive(allowError) })
-		return rows, err
-	}
-
-	t.Run("MySQL のエラーで止まる", func(t *testing.T) {
-		// WHEN
-		_, err := received(false)
-
-		// THEN
-		if err == nil || !strings.HasPrefix(err.Error(), "ERROR 1064") {
-			t.Errorf("err = %v, want ERROR 1064", err)
-		}
-	})
-
-	t.Run("エラーを許すときは、行として返す", func(t *testing.T) {
-		// WHEN
-		rows, err := received(true)
-
-		// THEN
-		if err != nil || len(rows) != 1 {
-			t.Errorf("Receive = %v, %v, want one row", rows, err)
-		}
+		assert.Error(t, err)
+		assert.Equal(t, [][]string{{"1"}, {"ERROR 2013"}}, rows)
 	})
 }
 
 func TestAtoi(t *testing.T) {
-	t.Run("前後の空白を除いて読み、数でなければ止まる", func(t *testing.T) {
+	t.Run("前後の空白を除いて読む", func(t *testing.T) {
 		// WHEN
 		got := Atoi("12\n")
+
+		// THEN
+		assert.Equal(t, 12, got)
+	})
+
+	t.Run("数でなければ止まる", func(t *testing.T) {
+		// WHEN
 		err := Try(func() { Atoi("NULL") })
 
 		// THEN
-		if got != 12 || err == nil {
-			t.Errorf("Atoi = %d, err = %v, want 12 and an error", got, err)
-		}
+		assert.Error(t, err)
 	})
 }
 
@@ -90,9 +88,8 @@ func TestWaitUntil(t *testing.T) {
 		})
 
 		// THEN
-		if err != nil || calls != 3 {
-			t.Errorf("calls = %d, err = %v, want 3 and nil", calls, err)
-		}
+		assert.NoError(t, err)
+		assert.Equal(t, 3, calls)
 	})
 
 	t.Run("時間を過ぎると、待っていたものを述べて止まる", func(t *testing.T) {
@@ -100,8 +97,11 @@ func TestWaitUntil(t *testing.T) {
 		err := Try(func() { WaitUntil("the end", time.Millisecond, time.Millisecond, func() bool { return false }) })
 
 		// THEN
-		if err == nil || !strings.Contains(err.Error(), "the end") {
-			t.Errorf("err = %v, want one with the end", err)
-		}
+		assert.ErrorContains(t, err, "the end")
 	})
+}
+
+// sessionWith は、output を返す接続を返す
+func sessionWith(output string) *Session {
+	return &Session{stdout: bufio.NewReader(strings.NewReader(output))}
 }

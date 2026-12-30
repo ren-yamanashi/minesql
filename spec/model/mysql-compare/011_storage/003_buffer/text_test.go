@@ -1,6 +1,10 @@
 package buffer
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
 
 func TestJoin(t *testing.T) {
 	t.Run("読点でつなぐ", func(t *testing.T) {
@@ -8,33 +12,43 @@ func TestJoin(t *testing.T) {
 		got := join([]string{"a", "b"}, quoted)
 
 		// THEN
-		if want := "`a`、`b`"; got != want {
-			t.Errorf("join = %q, want %q", got, want)
-		}
+		assert.Equal(t, "`a`、`b`", got)
 	})
 }
 
 func TestClip(t *testing.T) {
-	t.Run("文字の数で切り、足りなければそのまま返す", func(t *testing.T) {
+	t.Run("文字の数で切る", func(t *testing.T) {
 		// WHEN
-		cut, whole := clip("あいう", 2), clip("あ", 2)
+		got := clip("あいう", 2)
 
 		// THEN
-		if cut != "あい" || whole != "あ" {
-			t.Errorf("clip = %q, %q, want あい, あ", cut, whole)
-		}
+		assert.Equal(t, "あい", got)
+	})
+
+	t.Run("文字の数が足りなければ、そのまま返す", func(t *testing.T) {
+		// WHEN
+		got := clip("あ", 2)
+
+		// THEN
+		assert.Equal(t, "あ", got)
 	})
 }
 
 func TestBefore(t *testing.T) {
-	t.Run("最初の印より前を返し、印が無ければ全体を返す", func(t *testing.T) {
+	t.Run("最初の印より前を返す", func(t *testing.T) {
 		// WHEN
-		cut, whole := before("done at 1 at 2", " at "), before("done", " at ")
+		got := before("done at 1 at 2", " at ")
 
 		// THEN
-		if cut != "done" || whole != "done" {
-			t.Errorf("before = %q, %q, want done", cut, whole)
-		}
+		assert.Equal(t, "done", got)
+	})
+
+	t.Run("印が無ければ全体を返す", func(t *testing.T) {
+		// WHEN
+		got := before("done", " at ")
+
+		// THEN
+		assert.Equal(t, "done", got)
 	})
 }
 
@@ -44,8 +58,7 @@ func TestLetter(t *testing.T) {
 		last, next := letter(25), letter(26)
 
 		// THEN
-		if last != "z" || next != "a" {
-			t.Errorf("letter = %q, %q, want z, a", last, next)
-		}
+		assert.Equal(t, "z", last)
+		assert.Equal(t, "a", next)
 	})
 }

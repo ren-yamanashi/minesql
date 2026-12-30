@@ -2,47 +2,55 @@ package buffer
 
 import (
 	"encoding/binary"
-	"reflect"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestCopiesFirst(t *testing.T) {
 	copied := event{op: "write", file: listFile, bytes: 2 * pageSize, start: 0, end: 10}
-	page := func(file string, start int) event {
-		return event{op: "write", file: file, bytes: pageSize, start: start, end: start + 1}
-	}
 
 	t.Run("どのページの前にも写しが書き終わっていれば、成り立つことと、ページの数を返す", func(t *testing.T) {
 		// WHEN
-		ok, pages := copiesFirst([]event{copied, page(bigFile, 10), page("undo_001", 12), {op: "sync", file: bigFile, start: 13}})
+		ok, pages := copiesFirst([]event{copied, pageWrite(bigFile, 10), pageWrite("undo_001", 12), {op: "sync", file: bigFile, start: 13}})
 
 		// THEN
-		if !ok || pages != 2 {
-			t.Errorf("copiesFirst = %v, %d, want true, 2", ok, pages)
-		}
+		assert.True(t, ok)
+		assert.Equal(t, 2, pages)
 	})
 
-	t.Run("写しの数よりページが多いか、写しの途中でページを書けば、成り立たない", func(t *testing.T) {
+	t.Run("写しの数よりページが多ければ、成り立たない", func(t *testing.T) {
 		// WHEN
-		more, _ := copiesFirst([]event{copied, page(bigFile, 10), page(bigFile, 12), page(bigFile, 14)})
-		early, _ := copiesFirst([]event{copied, page(bigFile, 9)})
+		ok, _ := copiesFirst([]event{copied, pageWrite(bigFile, 10), pageWrite(bigFile, 12), pageWrite(bigFile, 14)})
 
 		// THEN
-		if more || early {
-			t.Errorf("copiesFirst = %v, %v, want false, false", more, early)
-		}
+		assert.False(t, ok)
+	})
+
+	t.Run("写しの途中でページを書けば、成り立たない", func(t *testing.T) {
+		// WHEN
+		ok, _ := copiesFirst([]event{copied, pageWrite(bigFile, 9)})
+
+		// THEN
+		assert.False(t, ok)
 	})
 }
 
 func TestShownTime(t *testing.T) {
 	t.Run("ピコ秒の時刻を、base からのミリ秒で返す", func(t *testing.T) {
 		// WHEN
-		got, none := shownTime(&event{start: 3e9, end: 45e8}, 1e9), shownTime(nil, 0)
+		got := shownTime(&event{start: 3e9, end: 45e8}, 1e9)
 
 		// THEN
-		if got != "2.00〜3.50 ミリ秒" || none != "なし" {
-			t.Errorf("shownTime = %q, %q", got, none)
-		}
+		assert.Equal(t, "2.00〜3.50 ミリ秒", got)
+	})
+
+	t.Run("読み書きが無ければ「なし」を返す", func(t *testing.T) {
+		// WHEN
+		got := shownTime(nil, 0)
+
+		// THEN
+		assert.Equal(t, "なし", got)
 	})
 }
 
@@ -57,10 +65,7 @@ func TestParseSlots(t *testing.T) {
 		got := parseSlots(raw)
 
 		// THEN
-		want := []slot{{no: 0, raw: raw[:pageSize]}, {no: 1, space: 5, page: 7, raw: raw[pageSize:]}}
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("parseSlots returned %d slots, want slots 0 and 1 (space 5, page 7)", len(got))
-		}
+		assert.Equal(t, []slot{{no: 0, raw: raw[:pageSize]}, {no: 1, space: 5, page: 7, raw: raw[pageSize:]}}, got)
 	})
 }
 
@@ -76,8 +81,11 @@ func TestParseOpenFiles(t *testing.T) {
 		got := parseOpenFiles(links, flags, 0o40000)
 
 		// THEN
-		if want := []openFile{{"/data/a.ibd", true}, {"/data/b.ibd", false}}; !reflect.DeepEqual(got, want) {
-			t.Errorf("parseOpenFiles = %+v, want %+v", got, want)
-		}
+		assert.Equal(t, []openFile{{"/data/a.ibd", true}, {"/data/b.ibd", false}}, got)
 	})
+}
+
+// pageWrite は、start に始まる、file への 1 ページの書き込みを返す
+func pageWrite(file string, start int) event {
+	return event{op: "write", file: file, bytes: pageSize, start: start, end: start + 1}
 }

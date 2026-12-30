@@ -1,9 +1,10 @@
 package buffer
 
 import (
-	"reflect"
 	"slices"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestStraightUnits(t *testing.T) {
@@ -19,9 +20,7 @@ func TestStraightUnits(t *testing.T) {
 		got := x.straightUnits(4)
 
 		// THEN
-		if want := []int{8, 12}; !reflect.DeepEqual(got, want) {
-			t.Errorf("straightUnits = %v, want %v", got, want)
-		}
+		assert.Equal(t, []int{8, 12}, got)
 	})
 }
 
@@ -31,10 +30,7 @@ func TestSkipping(t *testing.T) {
 		got := skipping(64, 2)
 
 		// THEN
-		want := slices.Concat(span(64, 68), span(69, 73), span(74, 128))
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("skipping = %v, want %v", got, want)
-		}
+		assert.Equal(t, slices.Concat(span(64, 68), span(69, 73), span(74, 128)), got)
 	})
 }
 
@@ -44,9 +40,6 @@ func TestSwapping(t *testing.T) {
 		got := swapping(64, 2)
 
 		// THEN
-		want := slices.Concat(span(64, 68), []int{69, 68}, span(70, 73), []int{74, 73}, span(75, 128))
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("swapping = %v, want %v", got, want)
-		}
+		assert.Equal(t, slices.Concat(span(64, 68), []int{69, 68}, span(70, 73), []int{74, 73}, span(75, 128)), got)
 	})
 }

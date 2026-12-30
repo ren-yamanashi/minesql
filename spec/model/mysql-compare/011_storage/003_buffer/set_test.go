@@ -1,9 +1,9 @@
 package buffer
 
 import (
-	"maps"
-	"slices"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestSorted(t *testing.T) {
@@ -12,13 +12,11 @@ func TestSorted(t *testing.T) {
 		got := sorted(set[int]{3: true, 1: true, 2: true})
 
 		// THEN
-		if want := []int{1, 2, 3}; !slices.Equal(got, want) {
-			t.Errorf("sorted = %v, want %v", got, want)
-		}
+		assert.Equal(t, []int{1, 2, 3}, got)
 	})
 }
 
-func TestSet_Common(t *testing.T) {
+func TestCommon(t *testing.T) {
 	t.Run("両方にあるものだけを返す", func(t *testing.T) {
 		// GIVEN
 		a, b := setOf([]int{1, 2, 3}, same), setOf([]int{2, 3, 4}, same)
@@ -27,13 +25,11 @@ func TestSet_Common(t *testing.T) {
 		got := a.common(b)
 
 		// THEN
-		if want := setOf([]int{2, 3}, same); !maps.Equal(got, want) {
-			t.Errorf("common = %v, want %v", got, want)
-		}
+		assert.Equal(t, set[int]{2: true, 3: true}, got)
 	})
 }
 
-func TestSet_Without(t *testing.T) {
+func TestWithout(t *testing.T) {
 	t.Run("相手に無いものだけを返す", func(t *testing.T) {
 		// GIVEN
 		a, b := setOf([]int{1, 2, 3}, same), setOf([]int{2, 3, 4}, same)
@@ -42,8 +38,6 @@ func TestSet_Without(t *testing.T) {
 		got := a.without(b)
 
 		// THEN
-		if want := setOf([]int{1}, same); !maps.Equal(got, want) {
-			t.Errorf("without = %v, want %v", got, want)
-		}
+		assert.Equal(t, set[int]{1: true}, got)
 	})
 }
