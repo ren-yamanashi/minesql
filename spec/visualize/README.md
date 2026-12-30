@@ -22,6 +22,7 @@ It reads the model of one module, which the header chooses. The address names th
 | `redo-overview`           | redo log       | the way of a change from memory to the files on disk, then a mini-transaction, the log buffer, a file and the threads                                |
 | `redo-commit-operate`     | redo log       | the redo log of three transactions that the reader operates, from a change to the return of the commit, and what a crash leaves                      |
 | `redo-checkpoint-operate` | redo log       | the free space of the redo log files that the reader uses up and frees, by the rounds of the page cleaner and the checkpointer                       |
+| `redo-layouts`            | redo log       | the bytes of a redo log file, from its blocks down to the body of a record, with the rules that each band needs                                      |
 | `redo-questions`          | redo log       | what a reader wants to know about when a page can be written, what of a commit is in the redo log, and how the redo log is written                   |
 | `undo-overview`           | undo log       | where the value before a change goes, then a rollback segment, an undo log, its records, a rollback and the end                                      |
 | `undo-operate`            | undo log       | the rows and the undo logs of two transactions that the reader operates, from a change to a rollback or a commit                                     |
@@ -72,6 +73,7 @@ A directory `src/pages/<name>/` with `meta.ts` (the title, the question, the ord
 - `redo-overview` is an exception too: `src/pages/redo-overview/figures/` holds each picture as data, and one component draws them all
 - `tablespace-overview` is the same exception for the tablespace: it has pictures of its own in `src/pages/tablespace-overview/figures/`, and takes the component and the checks of the pictures from `redo-overview`
 - `tablespace-layouts` chooses in `levels.ts` which layouts of the tablespace it draws and what each field opens, and takes the component from `layouts`
+- `redo-layouts` does the same for the redo log in `levels.ts` and `bands.ts`, and chooses in `rule-groups.ts` the rules below the bands
 - `recovery-overview` is the same exception for the crash recovery: it has pictures of its own in `src/pages/recovery-overview/figures/`, and takes the component and the checks of the pictures from `redo-overview`
 - `undo-overview` is the same exception for the undo log, with its pictures in `src/pages/undo-overview/figures/`
 - `undo-operate` is the same exception as `redo-commit-operate` for the undo log: `src/pages/undo-operate/simulate/` carries out the changes, the rollbacks and the commit, and `scale.ts` lists what it leaves out. It takes rules from the models of the transaction and the B+Tree as well

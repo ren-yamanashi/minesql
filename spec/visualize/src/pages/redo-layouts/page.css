@@ -1,0 +1,6 @@
+/* The notes of a record are long, and would squeeze its title and the choice of its type into two lines */
+.redo-layouts .layouts-head {
+  flex-wrap: wrap;
+  column-gap: 16px;
+  row-gap: 0;
+}

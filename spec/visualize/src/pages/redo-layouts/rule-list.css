@@ -1,0 +1,25 @@
+.redo-layouts-rules {
+  padding: 0 24px 40px;
+}
+
+.redo-layouts-rules h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.redo-layouts-rules h3 {
+  margin: 20px 0 10px;
+  font-size: 14px;
+}
+
+.redo-layouts-rule {
+  margin-bottom: 14px;
+}
+
+.redo-layouts-rule p {
+  margin: 0;
+}
+
+.redo-layouts-rule .questions-rule {
+  margin-bottom: 0;
+}
