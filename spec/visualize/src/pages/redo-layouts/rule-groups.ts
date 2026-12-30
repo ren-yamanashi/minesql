@@ -1,5 +1,8 @@
-/** Rules of the model, by their ids. Without a title, the group is the only one of its layout. */
-export type RuleGroup = { title?: string; rules: { id: string; part?: string }[] };
+/**
+ * Rules of the model, by their ids. Without a title, the group is the only one of its layout.
+ * `layouts` are the ones without a band, which the group says in words.
+ */
+export type RuleGroup = { title?: string; layouts?: string[]; rules: { id: string; part?: string }[] };
 
 const all = (...ids: string[]): RuleGroup["rules"] => ids.map((id) => ({ id }));
 
@@ -23,6 +26,7 @@ export const ruleGroups: Record<string, RuleGroup[] | undefined> = {
     { title: "型ごとの中身", rules: all("type-groups", "record-types", "dynamic-metadata-records") },
     {
       title: "一部の型だけに当てはまる規則",
+      layouts: ["dynamic-metadata-head"],
       rules: all("type-only-records", "file-operation-page-number", "path-terminator", "clustered-delete-mark-values"),
     },
   ],

@@ -46,15 +46,18 @@ export const BLOCK_SIZE = HEADER_SIZE / quantityOf("file-header", "ファイル�
 
 /** The model places the fields of the file header by the numbers of their blocks, and one of them is in two blocks. */
 function fileFields(): Field[] {
-  const blocks = model.layouts["file-header"].fields.flatMap((field) =>
-    [...String(field.at).matchAll(/\d+/g)].map(([block]): Field => ({
+  const blocks = model.layouts["file-header"].fields.flatMap((field) => {
+    const numbers = [...String(field.at).matchAll(/\d+/g)];
+    const meaning = field.meaning ?? explained("file-header", field.name);
+    return numbers.map(([block]): Field => ({
       ...field,
       name: field.name === `ブロック ${block}` ? field.name : `${field.name} (ブロック ${block})`,
       at: Number(block) * BLOCK_SIZE,
       size: BLOCK_SIZE,
-      meaning: field.meaning ?? explained("file-header", field.name),
-    })),
-  );
+      // What the field says of its blocks together needs their numbers once each block has a row of its own
+      meaning: numbers.length === 1 ? meaning : `${String(field.at)} に${meaning}`,
+    }));
+  });
   const rest: Field = {
     name: LOG_BLOCKS,
     at: HEADER_SIZE,

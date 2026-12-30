@@ -597,7 +597,7 @@
     "pages": ["redo-layouts"]
   },
   "layouts.dynamic-metadata-head": {
-    "reason": "Not shown yet: the byte layouts draw the usual head of a record, and list what follows the head of a record of the dynamic metadata, without saying that this head has a table ID and a version in place of the page"
+    "pages": ["redo-layouts"]
   },
   "layouts.index-info": {
     "pages": ["redo-layouts"]

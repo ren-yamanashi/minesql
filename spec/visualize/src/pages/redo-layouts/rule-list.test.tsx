@@ -46,6 +46,15 @@ describe("RuleList", () => {
     expect(text).toContain("undo ページの初期化と undo ログヘッダーの作成・再利用の手順は undo ログに書く");
   });
 
+  it("図の無い配置の、欄の順と書き方を文で出す", () => {
+    // WHEN
+    const text = textOf("record-head");
+
+    // THEN
+    expect(text).toContain("動的メタデータの型の先頭 → 型、テーブル ID、版の順に並ぶ");
+    expect(text).toContain("版: 64 ビットの値で、0xFF で区切る形で書く");
+  });
+
   it("規則の要らない段には、何も出さない", () => {
     // WHEN
     const text = textOf("checkpoint-block");

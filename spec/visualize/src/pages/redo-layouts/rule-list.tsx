@@ -1,3 +1,6 @@
+import { inModule, models, REDO } from "../../model/model";
+import { href } from "../../route/route";
+import type { Layout } from "../layouts/layout-model";
 import { remarksOf } from "../questions/rule-lines";
 import { RuleText } from "../questions/rule-text";
 import "../questions/questions.css";
@@ -30,6 +33,21 @@ function OneRule({ id, part }: { id: string; part?: string }) {
   return <RuleText id={id} part={part} rules={places.rules} />;
 }
 
+function LayoutInWords({ id }: { id: string }) {
+  const { name, fields } = (models[REDO].layouts as unknown as Record<string, Layout>)[id];
+  return (
+    <>
+      <p>
+        {name} → {fields.map((field) => field.name).join("、")}の順に並ぶ
+      </p>
+      {fields.map(
+        (field) => field.meaning !== undefined && <p key={field.name}>{`${field.name}: ${field.meaning}`}</p>,
+      )}
+      <a href={href("model", { item: inModule(REDO, `layouts.${id}`) })}>もとの配置</a>
+    </>
+  );
+}
+
 /** The rules that a reader of a layout needs beside its fields. */
 export function RuleList({ layout }: { layout: string }) {
   const groups = ruleGroups[layout];
@@ -37,9 +55,14 @@ export function RuleList({ layout }: { layout: string }) {
   return (
     <section className="redo-layouts-rules">
       <h2>細かい規則</h2>
-      {groups.map(({ title, rules }) => (
+      {groups.map(({ title, layouts = [], rules }) => (
         <section key={title ?? ""}>
           {title !== undefined && <h3>{title}</h3>}
+          {layouts.map((id) => (
+            <div key={id} className="redo-layouts-rule">
+              <LayoutInWords id={id} />
+            </div>
+          ))}
           {rules.map(({ id, part }) => (
             <div key={id} className="redo-layouts-rule">
               <OneRule id={id} part={part} />

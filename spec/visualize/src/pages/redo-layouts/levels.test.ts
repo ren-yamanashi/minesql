@@ -74,6 +74,17 @@ describe("levelsOf", () => {
     ]);
   });
 
+  it("says in the row of each block for a checkpoint which blocks take turns", () => {
+    // WHEN
+    const { cells } = lowestOf({});
+
+    // THEN
+    const meanings = cells
+      .filter(({ name }) => name.startsWith("チェックポイントの欄"))
+      .map(({ field }) => field?.meaning);
+    expect(meanings).toEqual(["ブロック 1 と 3 に交互に書く", "ブロック 1 と 3 に交互に書く"]);
+  });
+
   it.each([
     [undefined, ["インデックスの情報", "挿入の中身"]],
     ["unknown", ["インデックスの情報", "挿入の中身"]],
