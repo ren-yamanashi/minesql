@@ -19,7 +19,7 @@ function ReactionFigure({ rule }: { rule: Reaction }) {
   return (
     <div className="rules-flow">
       <div className="rules-box">
-        <span className="rules-box-label">いつ</span>
+        <span className="rules-box-label">場面</span>
         {rule.on}
       </div>
       {rule.when !== undefined && (
@@ -33,7 +33,7 @@ function ReactionFigure({ rule }: { rule: Reaction }) {
       )}
       <span className="rules-arrow" role="img" aria-label="ならば" />
       <div className="rules-box rules-box-result">
-        <span className="rules-box-label">起きること</span>
+        <span className="rules-box-label">結果</span>
         <Outcome result={rule.then} />
       </div>
     </div>

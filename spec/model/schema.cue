@@ -15,7 +15,7 @@ _elementIDs: [for id, _ in elements {id}]
 
 // ほかの項目の名指し。to は項目の位置 (e.g. "rules.search-mode")、part は項目の中の部分 (e.g. "steps.descend"、"kinds.リーフノード"、"rows.LE"、"cases.1"、"otherwise")
 // as は名指しの種類。uses は指す先の内容を使う、refines は指す先の場合の 1 つ・例外・細目を定める、follows は指す先の後に行う、precedes は指す先の前に行う、
-// next は結果が流れの進み先を指す先の手順に変える。from は名指しが自分の項目のどの部分から出ているか (part と同じ指し方)
+// next は結果が流れの進み先を指す先のステップに変える。from は名指しが自分の項目のどの部分から出ているか (part と同じ指し方)
 #Link: {
 	to:    string
 	part?: string
@@ -151,7 +151,7 @@ _item: {
 	inMySQL?:          [...#InMySQL]
 }
 
-// 構成要素の間の関係。kind は関係の種類で、次の順に当て、最初に当てはまるものにする
+// 構成要素の間の関連。kind は関連の種類で、次の順に当て、最初に当てはまるものにする
 //   - composes: to を自分の部分として持つ (位置で指していても、部分ならこれにする)
 //   - aggregates: 別の構成要素のページにある to を束ねる
 //   - references: to の位置か、to のルートノードの位置を持つ
@@ -213,7 +213,7 @@ _item: {
 		_annotated
 		kind:  "action" | "decision"
 		mode?: "optimistic" | "pessimistic"
-		// 手順を行う時点 (e.g. "次の mini-transaction")
+		// ステップを行う時点 (e.g. "次の mini-transaction")
 		phase?: string
 		links?: [...#Link]
 		if kind == "action" {

@@ -38,9 +38,9 @@ export function operationText(operation: Operation): string {
     case "undo-statement":
       return `${by} の今のステートメントだけを戻す`;
     case "commit":
-      return `${by} のコミットを 1 段進める`;
+      return `${by} のコミットを 1 ステップ進める`;
     case "rollback":
-      return `${by} のトランザクション全体のロールバックを 1 段進める`;
+      return `${by} のトランザクション全体のロールバックを 1 ステップ進める`;
   }
 }
 
@@ -100,7 +100,7 @@ function endStatement(trace: Trace, name: Name): void {
     rules: [{ rule: "commit-instruction" }, { rule: "commit-at-statement-end" }],
     focus: { names: [name], endings: [name] },
   });
-  trace.end(`${name} のコミットを、1 段ずつ進められる`);
+  trace.end(`${name} のコミットを、1 ステップずつ進められる`);
 }
 
 /** Undoes the statement that has not ended, which is the whole transaction outside a BEGIN. */
@@ -117,7 +117,7 @@ function undoStatement(trace: Trace, name: Name): void {
     rules: [{ rule: "rollback-instruction" }, { rule: "statement-rollback-outside-begin" }],
     focus: { names: [name], endings: [name] },
   });
-  trace.end(`${name} のロールバックを、1 段ずつ進められる`);
+  trace.end(`${name} のロールバックを、1 ステップずつ進められる`);
 }
 
 export function run(server: Server, operation: Operation): Frame[] {
