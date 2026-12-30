@@ -8,7 +8,7 @@ MineSQL is a relational database written in Go from scratch, modeled on MySQL (I
 
 ## MySQL source
 
-The MySQL source is a local checkout of mysql-server 8.4.7 (commit `aa461240270d809bcac336483b886b3d1789d4d9`), which the permalinks in `spec/docs/` point at. Its location differs by machine; with ghq it is `$(ghq root)/github.com/ren-yamanashi/mysql-server`, and InnoDB is under `storage/innobase/`. If a local MySQL server is available, you may connect to it to check costs or get an optimizer trace (on the maintainer's machine: `mysql -u root -proot -h 127.0.0.1 -P3311`, MySQL 8.0.39).
+The MySQL source is a local checkout of mysql-server 8.4.7 (commit `aa461240270d809bcac336483b886b3d1789d4d9`), which the permalinks in `spec/docs/` point at. Its location differs by machine; with ghq it is `$(ghq root)/github.com/ren-yamanashi/mysql-server`, and InnoDB is under `storage/innobase/`. Before reading it, confirm that the checkout is at that commit (`git rev-parse HEAD`), and if it is not, check out the tag `mysql-8.4.7`. If a local MySQL server is available, you may connect to it to check costs or get an optimizer trace (on the maintainer's machine: `mysql -u root -proot -h 127.0.0.1 -P3311`, MySQL 8.0.39).
 
 Read the source with Read / grep before writing how MySQL or InnoDB does something, since a design decision is only as sound as the comparison behind it. If you could not check, say it is a guess and do not cite line numbers or function names.
 
