@@ -171,7 +171,6 @@ rules: {
 		on:     "undo テーブルスペースを開く"
 		then:   "切り捨ての途中のものはやり直す"
 		refs:   [{kind: "module", target: "011_storage/007_mvcc"}]
-		links:  [{to: "elements.purge"}]
 		source: {section: "起動", lines: [251]}
 	}
 	"init-purge": {

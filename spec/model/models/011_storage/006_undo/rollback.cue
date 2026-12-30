@@ -163,7 +163,6 @@ rules: {
 		refs:      [{kind: "module", target: "011_storage/007_mvcc"}, {kind: "module", target: "011_storage/004_btree"}]
 		links: [
 			{to: "rules.rollback-actions", as: "refines"},
-			{to: "elements.purge"},
 			{to: "elements.btreeRecord"},
 		]
 		source: {section: "ロールバック", lines: [276]}

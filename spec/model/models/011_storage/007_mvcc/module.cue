@@ -113,14 +113,13 @@ elements: {
 	"undoLog": {
 		name:     "undo ログ"
 		boundary: true
-		summary:  "1 つのトランザクションの変更前の値を並べたもの"
 		refs:     [{kind: "module", target: "011_storage/006_undo"}]
 		source:   {section: "MVCC", lines: [5]}
 	}
 	"undoLogRecord": {
 		name:     "undo ログレコード"
 		boundary: true
-		summary:  "行 1 つへの 1 つの変更の、変更前の値の記録"
+		summary:  "B+Tree のレコードがロールバックポインタで指す"
 		refs:     [{kind: "module", target: "011_storage/006_undo"}]
 		source: [
 			{section: "MVCC", lines: [5]},
@@ -130,7 +129,7 @@ elements: {
 	"historyList": {
 		name:     "History List"
 		boundary: true
-		summary:  "コミット済みでまだパージしていない更新 undo ログを、コミットの順につないだリスト"
+		summary:  "パージが古い順に読む"
 		refs:     [{kind: "module", target: "011_storage/006_undo"}]
 		source: [
 			{section: "MVCC", lines: [5]},
@@ -140,7 +139,7 @@ elements: {
 	"rollbackSegment": {
 		name:     "ロールバックセグメント"
 		boundary: true
-		summary:  "undo テーブルスペースの中で undo ログを束ねる単位"
+		summary:  "パージの優先度付きの列に並ぶ"
 		refs:     [{kind: "module", target: "011_storage/006_undo"}]
 		source:   {section: "パージ", lines: [157]}
 	}

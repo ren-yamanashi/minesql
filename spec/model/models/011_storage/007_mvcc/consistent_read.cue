@@ -119,7 +119,9 @@ rules: {
 		of:        "mvcc"
 		shape:     "invariant"
 		statement: "1 つ前の版は、今の版のコピーに undo ログレコードの値を当てて作る"
+		refs:      [{kind: "module", target: "011_storage/006_undo"}]
 		links: [
+			{to: "elements.undoLogRecord"},
 			{to: "flows.consistent-read", part: "steps.previous", as: "refines"},
 			{to: "rules.previous-version"},
 		]

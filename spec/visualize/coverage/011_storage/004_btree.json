@@ -75,7 +75,7 @@
     "reason": "Not shown yet: the pages mention a lock only beside their own subject: the simulation says that a latch is not the lock that a transaction holds until it ends, the overview says where the gap lock after the last row is put, and a question shows the rule that saves the position on a lock wait. None says that row locks and the arbitration of lock waits are outside the B+Tree"
   },
   "elements.undo": {
-    "reason": "Left out: the simulation shows the changes of the tree alone, so no step shows an undo log being written"
+    "reason": "Not shown yet: no step of the simulation shows an undo log being written, and no page says that it leaves this out"
   },
   "elements.mvcc": {
     "reason": "Left out: the simulation says, at the step where the purge selects a record, that it goes on with the record as one that no Read View sees. So no step shows a Read View choosing a version"
@@ -198,7 +198,7 @@
     "reason": "Not shown yet: the pages mention a lock only beside their own subject: the simulation says that a latch is not the lock that a transaction holds until it ends, the overview says where the gap lock after the last row is put, and a question shows the rule that saves the position on a lock wait. None says that row locks and the arbitration of lock waits are outside the B+Tree"
   },
   "responsibilities.no-mvcc": {
-    "reason": "Left out: the simulation says, at the step where the purge selects a record, that it goes on with the record as one that no Read View sees. So no step shows a Read View choosing a version or an undo log being written"
+    "reason": "Not shown yet: no step of the simulation shows an undo log being written, and no page says that it leaves this out. The simulation leaves out only the choice of a version by a Read View: at the step where the purge selects a record, it says that it goes on with the record as one that no Read View sees"
   },
   "responsibilities.no-off-page": {
     "pages": ["questions"]

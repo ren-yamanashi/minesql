@@ -8645,17 +8645,11 @@
       "トランザクションの開始と終わり"
     ]
   },
-  "011_storage/006_undo:elements.readView": {
-    "module": "011_storage/006_undo",
-    "texts": [
-      "Consistent Read で見える変更の範囲を決める"
-    ]
-  },
   "011_storage/006_undo:elements.purge": {
     "module": "011_storage/006_undo",
     "texts": [
       "パージ",
-      "History List を古い順に読み、undo ログを解放する"
+      "History List を古い順に読む"
     ]
   },
   "011_storage/006_undo:elements.redo": {
@@ -9613,28 +9607,27 @@
   "011_storage/007_mvcc:elements.undoLog": {
     "module": "011_storage/007_mvcc",
     "texts": [
-      "undo ログ",
-      "1 つのトランザクションの変更前の値を並べたもの"
+      "undo ログ"
     ]
   },
   "011_storage/007_mvcc:elements.undoLogRecord": {
     "module": "011_storage/007_mvcc",
     "texts": [
       "undo ログレコード",
-      "行 1 つへの 1 つの変更の、変更前の値の記録"
+      "B+Tree のレコードがロールバックポインタで指す"
     ]
   },
   "011_storage/007_mvcc:elements.historyList": {
     "module": "011_storage/007_mvcc",
     "texts": [
-      "コミット済みでまだパージしていない更新 undo ログを、コミットの順につないだリスト"
+      "パージが古い順に読む"
     ]
   },
   "011_storage/007_mvcc:elements.rollbackSegment": {
     "module": "011_storage/007_mvcc",
     "texts": [
       "ロールバックセグメント",
-      "undo テーブルスペースの中で undo ログを束ねる単位"
+      "パージの優先度付きの列に並ぶ"
     ]
   },
   "011_storage/007_mvcc:elements.tablespace": {

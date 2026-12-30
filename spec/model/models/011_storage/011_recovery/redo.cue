@@ -302,7 +302,6 @@ rules: {
 		links: [
 			{to: "rules.missing-tablespace-record", part: "rows.2"},
 			{to: "rules.undo-truncate-on-open", from: "exceptions.1"},
-			{to: "elements.undo", from: "exceptions.1"},
 			{to: "elements.recovery.forceLevel", from: "exceptions.2"},
 			{to: "rules.force-level-effects", from: "exceptions.2"},
 		]

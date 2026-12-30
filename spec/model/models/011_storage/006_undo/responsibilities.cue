@@ -120,7 +120,7 @@ terms: {
 		source: {section: "undo ログ", lines: [100]}
 	}
 	"no-read-view-sees": {
-		of:         "readView"
+		of:         "undo"
 		name:       "戻した版を見る Read View がない"
 		definition: "戻した版のトランザクション ID が、パージ用の Read View から見える"
 		refs:       [{kind: "module", target: "011_storage/007_mvcc"}]

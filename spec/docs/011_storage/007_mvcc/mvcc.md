@@ -2,7 +2,7 @@
 
 - 行の古い版を undo ログから作り、Read View から見える版を Consistent Read で返す部分の仕様
 - Read View による可視性の判定、パージ、undo テーブルスペースの切り捨てをここで定める
-- undo ログと undo ログレコードの形式、History List の形、ロールバックは [undo ログ](../006_undo/README.md) に書く
+- undo ログと undo ログレコードの形式、トランザクション番号、History List の形、ロールバックは [undo ログ](../006_undo/README.md) に書く
 - トランザクションの開始と終わりは [トランザクション](../009_transaction/README.md) に書く
 
 ## 責務

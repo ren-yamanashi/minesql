@@ -36,7 +36,7 @@ flows: {
 				links: [
 					{to: "elements.btree.node.record"},
 					{to: "elements.purge"},
-					{to: "elements.undo"},
+					{to: "elements.mvcc"},
 				]
 			}
 			"leaf-only": {

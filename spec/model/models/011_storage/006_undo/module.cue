@@ -187,7 +187,6 @@ elements: {
 	"readView": {
 		name:     "Read View"
 		boundary: true
-		summary:  "Consistent Read で見える変更の範囲を決める"
 		refs:     [{kind: "module", target: "011_storage/007_mvcc"}]
 		source: [
 			{section: "undo ログ", lines: [8]},
@@ -197,7 +196,7 @@ elements: {
 	"purge": {
 		name:     "パージ"
 		boundary: true
-		summary:  "History List を古い順に読み、undo ログを解放する"
+		summary:  "History List を古い順に読む"
 		refs:     [{kind: "module", target: "011_storage/007_mvcc"}]
 		source: [
 			{section: "undo ログ", lines: [8]},

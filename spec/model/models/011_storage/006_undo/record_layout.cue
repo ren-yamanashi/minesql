@@ -97,7 +97,6 @@ layouts: {
 			steps:  [{subject: "値", expression: "1 × 2^48 + 5 × 2^16 + 132", equals: "0x0001000000050084"}]
 			result: "7 バイトは 01 00 00 00 05 00 84 の順"
 		}]
-		refs: [{kind: "module", target: "011_storage/007_mvcc"}]
 		links: [
 			{to: "terms.rollback-pointer", as: "refines"},
 			{to: "elements.undo.log", part: "kinds.挿入 undo ログ"},
@@ -105,7 +104,6 @@ layouts: {
 			{to: "elements.undo.log.page"},
 			{to: "layouts.insert-record", part: "fields.次のレコードの位置"},
 			{to: "layouts.update-record", part: "fields.次のレコードの位置"},
-			{to: "elements.readView"},
 		]
 		source: {section: "undo ログレコード", lines: [150, 194, 198, 199, 200, 201, 203, 204, 205]}
 	}
