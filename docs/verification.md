@@ -20,6 +20,7 @@ A step from one form to the next can lose a statement or change what a statement
 | model → TLA+          | A definition in TLA+ does something else than the item it names            | Reviews by an AI agent                       |
 | model → simulation    | The simulation does something that the model does not state                | Example-based tests and property-based tests |
 | model → simulation    | A property states something else than the model, or a rule has no property | Reviews by an AI agent                       |
+| model → simulation    | No test fails when the code of the simulation is wrong                     | Breaking the code of the simulations         |
 | model → class diagram | An item of the model, or a field of an item, is not drawn                  | Tests over every item of the model           |
 | model → pages         | An item of the model is shown on no page                                   | Coverage of the model by the pages           |
 | model → pages         | A text on a page calls one thing by two words                              | Check of the texts on the pages              |
@@ -51,7 +52,7 @@ A step from one form to the next can lose a statement or change what a statement
   - `vp run check:review` is the last step of CI, so a missing record blocks only the merge. `vp run check`, the tests and the lint do not need the record
   - The reviewing agent reviews once for a pull request, when the change is finished, and not for each commit
   - The reviewing agent reads only what changed since the last record. The commit that made the record gives the changed lines
-  - Each review has its own files (`.markgate.yml`), so a change of other files asks for no review. A change of a page asks for a review only when it changes a text (`verify-page-texts`) or the property-based tests of the page (`verify-properties`), a change of the table of a module (`spec/visualize/coverage/`) asks for `verify-coverage`, a change of the specification of a module asks for `verify-spec-against-mysql` and `verify-model`, a change of the TLA+ descriptions of a module (`spec/model/tla/`) asks for `verify-model`, and a change of the model of a module asks for `verify-model`, `verify-properties`, `verify-coverage` and, when it changes a text, `verify-page-texts`
+  - Each review has its own files (`.markgate.yml`), so a change of other files asks for no review. A change of a page asks for a review only when it changes a text (`verify-page-texts`) or the simulation of the page or its property-based tests (`verify-properties`), a change of the table of a module (`spec/visualize/coverage/`) asks for `verify-coverage`, a change of the specification of a module asks for `verify-spec-against-mysql` and `verify-model`, a change of the TLA+ descriptions of a module (`spec/model/tla/`) asks for `verify-model`, and a change of the model of a module asks for `verify-model`, `verify-properties`, `verify-coverage` and, when it changes a text, `verify-page-texts`
 - The record verifies that a review was done on exactly the current files. The record does not verify that the reviewing agent found every difference
 - The first records of `verify-spec-against-mysql` and `verify-properties` were made without a review, as the point that the later records start from. The two reviews cover what changes after the first record of a module, and the sentences of the specification and the properties written before it are not reviewed by the two skills
 
@@ -76,6 +77,20 @@ A step from one form to the next can lose a statement or change what a statement
   - that a property is right, or that the properties are enough
   - that the value a step computes (e.g. the position of the midpoint of the LRU list) is the value the rule states, when no test calculates the value from the rule
   - the orders in which threads interleave, other than the points where the simulation lets one operation interrupt another
+
+## Breaking the code of the simulations
+
+- `spec/visualize/scripts/break-simulation.ts` changes the code of a simulation in one place (e.g. makes a condition always true, turns `<` into `<=`, or leaves out a statement), runs the tests of the page, and goes on to the next place. A break after which every test still passes shows a behavior that no test checks
+- Example: the condition by which the page cleaner skips a block with a Pin is made always false. When every test still passes, no test checks that the page cleaner skips such a block
+- The reviewing agent of `verify-properties` runs the script once for a pull request, on the lines that changed since the last record. Each break that no test finds gets a test, or a reason in the report of the review why it needs none
+- CI does not run the script, and a break that no test finds does not fail a check, since some breaks change nothing that a rule states
+- The script does not break a text that only the reader sees, the part of the picture that a step points at, or a condition that calls nothing and only throws an error
+- The property-based tests draw other sequences in each run, so a break that only a rare sequence finds can be in the list of one run and not in that of the next
+- The script does not find
+  - a rule that the simulation leaves out, since there is no code to break. The tests that calculate the expected result from the rule find it
+  - a line that was only removed
+  - a line written before the script joined the review and not changed since, unless the script is run from an earlier commit
+  - for the B+Tree, whether the tests on every small tree would find the break, since they take minutes for each break and the script leaves them out
 
 ## Comparison with a running MySQL server
 
