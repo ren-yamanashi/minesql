@@ -727,6 +727,7 @@
       "ストレージエンジン",
       "伸ばせなくても、ファイルに収まる extent を FREE リストへ追加する",
       "システムテーブルスペース以外のテーブルスペースを作るときの fill では伸ばさない",
+      "テーブルスペースを作るときの fill では、最初の extent だけを、ファイルに収まらなくても初期化する",
       "ファイルのページ数",
       "フリーリミット + 4 extent"
     ]
@@ -857,6 +858,17 @@
       "操作が終わると、ストレージエンジンは予約した数を戻す"
     ]
   },
+  "011_storage/002_tablespace:rules.reserve-by-single": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment を作るか、ページを 1 つ要求する",
+      "操作が extent を予約していない",
+      "その処理の間だけ 2 extent を予約する",
+      "ストレージエンジン",
+      "予約の種類は通常で、undo テーブルスペースに segment を作るときだけ undo にする",
+      "予約する extent の数"
+    ]
+  },
   "011_storage/002_tablespace:rules.reserve-kinds": {
     "module": "011_storage/002_tablespace",
     "texts": [
@@ -926,6 +938,49 @@
       "つ"
     ]
   },
+  "011_storage/002_tablespace:rules.frag-page-choice": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "frag ページを払い出す",
+      "ヒントの extent が FREE_FRAG",
+      "ヒントの位置以降の最初の空きページにする",
+      "FREE_FRAG リストの先頭の extent の最初の空きページにする",
+      "ヒントの位置以降に空きページがなければ、extent の先頭から探す"
+    ]
+  },
+  "011_storage/002_tablespace:rules.allocate-outside-file": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページを払い出す",
+      "払い出すページがファイルの外",
+      "そのページまでファイルを伸ばす",
+      "ストレージエンジン",
+      "ファイルの外になるのは、1 extent に満たないテーブルスペースの最初の extent のページ",
+      "伸ばせなければ、割り当てはエラーになる"
+    ]
+  },
+  "011_storage/002_tablespace:rules.reserve-small": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "extent の予約",
+      "テーブルスペースが 64 ページ未満で要るページ数が 32 未満",
+      "extent ではなくページ数で確かめる",
+      "先頭の extent の使用中のページ数 + 要るページ数 がページ数を超えれば、その分だけファイルを伸ばす",
+      "テーブルスペースのページ数",
+      "ページ",
+      "要るページ数",
+      "先頭の extent の使用中のページ数 + 要るページ数",
+      "ページ数"
+    ]
+  },
+  "011_storage/002_tablespace:rules.segment-free-list-empty": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "割り当てが終わった時点",
+      "segment の FREE リストに extent は残らない",
+      "専有した extent からは、同じ割り当ての中でページを払い出す"
+    ]
+  },
   "011_storage/002_tablespace:rules.lend-search": {
     "module": "011_storage/002_tablespace",
     "texts": [
@@ -933,7 +988,8 @@
       "2 の場合 (ヒントの extent の専有)",
       "確かめない",
       "ストレージエンジン",
-      "貸した extent は、専有した extent と同じく segment のリストで扱う"
+      "貸した extent は、専有した extent と同じく segment のリストで扱う",
+      "貸した時点で NOT_FULL リストの末尾に入れ、記述子ページも NOT_FULL の使用中ページ数に数える"
     ]
   },
   "011_storage/002_tablespace:rules.lendable-extent": {
@@ -1036,20 +1092,6 @@
       "inode を未使用に戻す",
       "inode ページの全ての inode が未使用に戻る",
       "その inode ページも解放する"
-    ]
-  },
-  "011_storage/002_tablespace:rules.reserve-small": {
-    "module": "011_storage/002_tablespace",
-    "texts": [
-      "extent の予約",
-      "テーブルスペースが 64 ページ未満で要るページ数が 32 未満",
-      "extent ではなくページ数で確かめる",
-      "先頭の extent の使用中のページ数 + 要るページ数 がページ数を超えれば、その分だけファイルを伸ばす",
-      "テーブルスペースのページ数",
-      "ページ",
-      "要るページ数",
-      "先頭の extent の使用中のページ数 + 要るページ数",
-      "ページ数"
     ]
   },
   "011_storage/002_tablespace:rules.space-id-exhausted": {
@@ -1177,6 +1219,8 @@
     "module": "011_storage/002_tablespace",
     "texts": [
       "伸ばした後の FSP ヘッダーのページ数は、1 MiB の倍数に切り捨てた値にする",
+      "1 extent 未満をページの単位で伸ばしたとき",
+      "切り捨てない",
       "伸ばした後の FSP ヘッダーのページ数",
       "1 MiB の倍数"
     ]

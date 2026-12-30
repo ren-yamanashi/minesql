@@ -10,7 +10,7 @@ rules: {
 			{to: "elements.fsp.tablespace", part: "kinds.システムテーブルスペース"},
 			{to: "rules.flush-lsn-write"},
 		]
-		source: {section: "ページ", lines: [311]}
+		source: {section: "ページ", lines: [312]}
 	}
 	"flush-lsn-write": {
 		of:        "fsp.page.header"
@@ -22,7 +22,7 @@ rules: {
 			{to: "layouts.page-header", part: "fields.フラッシュ LSN"},
 			{to: "elements.buffer"},
 		]
-		source: {section: "ページ", lines: [346]}
+		source: {section: "ページ", lines: [347]}
 	}
 	"write-page": {
 		of:    "fsp.page"
@@ -38,7 +38,7 @@ rules: {
 			{to: "layouts.page-header", part: "fields.チェックサム"},
 			{to: "layouts.page-trailer", part: "fields.チェックサム"},
 		]
-		source: {section: "ページ", lines: [314, 315]}
+		source: {section: "ページ", lines: [315, 316]}
 	}
 	"verify-checksum": {
 		of:    "fsp.page"
@@ -51,7 +51,7 @@ rules: {
 			{to: "responsibilities.common-format", part: "cases.2", as: "refines"},
 			{to: "rules.checksum"},
 		]
-		source: {section: "ページ", lines: [316]}
+		source: {section: "ページ", lines: [317]}
 	}
 	"checksum": {
 		of:         "fsp.page"
@@ -70,14 +70,14 @@ rules: {
 			{to: "layouts.page-header", part: "fields.テーブルスペース ID", from: "notes.1"},
 			{to: "layouts.page-trailer", from: "notes.1"},
 		]
-		source: {section: "ページ", lines: [317, 347, 348, 349, 350]}
+		source: {section: "ページ", lines: [318, 348, 349, 350, 351]}
 	}
 	"checksum-fixed": {
 		of:               "fsp.page"
 		shape:            "invariant"
 		statement:        "チェックサムは crc32 で固定"
 		links:            [{to: "rules.checksum"}]
-		source:           {section: "ページ", lines: [361]}
+		source:           {section: "ページ", lines: [362]}
 		differsFromMySQL: true
 	}
 	"no-page-number": {
@@ -89,7 +89,7 @@ rules: {
 			{to: "layouts.page-header", part: "fields.次のページ番号"},
 			{to: "layouts.address", part: "fields.ページ番号"},
 		]
-		source: {section: "ページ", lines: [318]}
+		source: {section: "ページ", lines: [319]}
 	}
 	"page-size": {
 		of:         "fsp.page"
@@ -101,7 +101,7 @@ rules: {
 			{to: "rules.descriptor-page-interval"},
 			{to: "layouts.fsp-flags", part: "fields.PAGE_SSIZE"},
 		]
-		source:           {section: "ページ", lines: [360]}
+		source:           {section: "ページ", lines: [361]}
 		differsFromMySQL: true
 	}
 	"page-types": {
@@ -131,7 +131,7 @@ rules: {
 			{to: "rules.undo-fixed-page", from: "rows.ロールバックセグメントの一覧"},
 			{to: "responsibilities.no-optional-pages", from: "otherwise"},
 		]
-		source:           {section: "ページ", lines: [319, 320, 321, 322, 351, 352, 353, 354, 362, 363, 364, 365, 366]}
+		source:           {section: "ページ", lines: [320, 321, 322, 323, 352, 353, 354, 355, 363, 364, 365, 366, 367]}
 		differsFromMySQL: ["otherwise"]
 	}
 }
@@ -150,7 +150,7 @@ layouts: {
 			{to: "layouts.page-header", from: "fields.ヘッダー"},
 			{to: "layouts.page-trailer", from: "fields.トレーラー"},
 		]
-		source: {section: "ページ", lines: [308, 313, 338]}
+		source: {section: "ページ", lines: [309, 314, 339]}
 	}
 	"page-header": {
 		of:   "fsp.page.header"
@@ -177,7 +177,7 @@ layouts: {
 			{to: "rules.page-types", from: "fields.ページ型"},
 			{to: "rules.flush-lsn-use", from: "fields.フラッシュ LSN"},
 		]
-		source: {section: "ページ", lines: [325, 329, 330, 331, 332, 333, 334, 335, 336]}
+		source: {section: "ページ", lines: [326, 330, 331, 332, 333, 334, 335, 336, 337]}
 	}
 	"page-trailer": {
 		of:   "fsp.page.trailer"
@@ -192,6 +192,6 @@ layouts: {
 			{to: "layouts.page-header", part: "fields.チェックサム", from: "fields.チェックサム"},
 			{to: "layouts.page-header", part: "fields.Page LSN", from: "fields.Page LSN の下位"},
 		]
-		source: {section: "ページ", lines: [339, 343, 344]}
+		source: {section: "ページ", lines: [340, 344, 345]}
 	}
 }

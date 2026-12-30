@@ -155,14 +155,14 @@ terms: {
 		name:       "アドレス"
 		definition: "ページ内の位置"
 		links:      [{to: "layouts.address"}]
-		source:     {section: "extent と空きの管理", lines: [219]}
+		source:     {section: "extent と空きの管理", lines: [220]}
 	}
 	"hint": {
 		of:         "fsp.segment"
 		name:       "ヒント"
 		definition: "望むページ番号"
 		links:      [{to: "rules.page-request"}]
-		source:     {section: "segment", lines: [300]}
+		source:     {section: "segment", lines: [301]}
 	}
 }
 
@@ -179,7 +179,7 @@ rationales: {
 			{to: "rationales.frag-for-small"},
 			{to: "rationales.leaf-branch-segments"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [507]}
+		source: {section: "MySQL の設計の要点", lines: [518]}
 	}
 	"extent-locality": {
 		of:    "fsp.extent"
@@ -192,7 +192,7 @@ rationales: {
 			{to: "rationales.space-units", as: "refines"},
 			{to: "elements.fsp.segment"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [508, 509]}
+		source: {section: "MySQL の設計の要点", lines: [519, 520]}
 	}
 	"frag-for-small": {
 		of:    "fsp.segment"
@@ -202,7 +202,7 @@ rationales: {
 			{to: "rules.frag-sharing"},
 			{to: "rules.allocate-page", part: "cases.6"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [510]}
+		source: {section: "MySQL の設計の要点", lines: [521]}
 	}
 	"leaf-branch-segments": {
 		of:      "fsp.segment"
@@ -213,7 +213,7 @@ rationales: {
 			{to: "relations.btree-segments"},
 			{to: "elements.btree"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [511, 512]}
+		source: {section: "MySQL の設計の要点", lines: [522, 523]}
 	}
 	"lazy-descriptors": {
 		of:      "fsp.tablespace.descriptorPage"
@@ -224,7 +224,7 @@ rationales: {
 			{to: "terms.free-limit"},
 			{to: "rules.fill"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [513, 514]}
+		source: {section: "MySQL の設計の要点", lines: [524, 525]}
 	}
 	"torn-page-detection": {
 		of:      "fsp.page"
@@ -235,7 +235,7 @@ rationales: {
 			{to: "layouts.page-trailer", part: "fields.Page LSN の下位"},
 			{to: "rules.checksum"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [515, 516]}
+		source: {section: "MySQL の設計の要点", lines: [526, 527]}
 	}
 	"page-type-first": {
 		of:      "fsp.page.header"
@@ -245,7 +245,7 @@ rationales: {
 			{to: "layouts.page-header", part: "fields.ページ型"},
 			{to: "rules.page-types"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [517]}
+		source: {section: "MySQL の設計の要点", lines: [528]}
 	}
 	"fewer-kinds": {
 		of:      "fsp"
@@ -258,7 +258,7 @@ rationales: {
 			{to: "responsibilities.no-temporary-tablespace"},
 			{to: "responsibilities.no-optional-pages"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [521, 522]}
+		source:           {section: "MineSQL の設計の要点", lines: [532, 533]}
 		differsFromMySQL: ["claim"]
 	}
 	"pack-fixed-pages": {
@@ -269,7 +269,7 @@ rationales: {
 			{to: "rules.leading-pages"},
 			{to: "rules.system-fixed-pages"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [523, 524]}
+		source:           {section: "MineSQL の設計の要点", lines: [534, 535]}
 		differsFromMySQL: true
 	}
 }
