@@ -14,11 +14,15 @@
 `vp run check` fails when
 
 - a model does not follow `schema.cue`
+- a file of CUE is not in the format that `cue fmt` writes
 - a list item, a table row or a diagram line of the specification of a module is cited by no item of the model and is not listed in `excluded`
+- an item cites a line of the specification that is not a list item, a table row or a diagram line, or names (in `section`) a heading other than the one that the line is under
+- an entry of `excluded` lists a line that is not a list item, a table row or a diagram line, lists a whole line that an item cites, or lists a part (`part`) of a line that no item cites
 - an item names (in `links`) an item, or a part of an item, that the model does not have
 - an item, followed through the items it details (`refines` in `links`), leads back to itself
 - a field put on a sentence of an item (`quantities`, `reasons`, `latches`, `examples`) names (in `part`) a sentence that the item does not have, or a link does so in `from`, or the mark of what differs from MySQL (`differsFromMySQL`) names a part that the item does not have
 - for a module that has a directory in `mysql-compare/`, an item that is not marked as a whole with `differsFromMySQL` is named by no comparison and has no reason in `uncompared.json`, or a comparison or a reason names what the model does not have
+- for such a module, an item that has a reason in `uncompared.json` is named by a comparison or is marked as a whole with `differsFromMySQL`, or a reason does not start with `Read in the source of MySQL: ` or `Not compared yet: `, or says nothing after it
 - a description in `tla/` names an item, or a part of an item, that the model does not have
 - a text of the pages (`spec/visualize/texts.json`) has a word that the glossary (`spec/docs/glossary.md`) tells not to use
 

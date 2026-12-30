@@ -8,7 +8,7 @@ MineSQL is a relational database written in Go from scratch, modeled on MySQL (I
 
 ## MySQL source
 
-The MySQL source is a local checkout of mysql-server 8.4.7 (commit `aa461240270d809bcac336483b886b3d1789d4d9`), which the permalinks in `spec/docs/` point at. Its location differs by machine; with ghq it is `$(ghq root)/github.com/ren-yamanashi/mysql-server`, and InnoDB is under `storage/innobase/`. If a local MySQL server is available, you may connect to it to check costs or get an optimizer trace (on the maintainer's machine: `mysql -u root -proot -h 127.0.0.1 -P3311`, MySQL 8.0.39).
+The MySQL source is a local checkout of mysql-server 8.4.7 (commit `aa461240270d809bcac336483b886b3d1789d4d9`), which the permalinks in `spec/docs/` point at. Its location differs by machine; with ghq it is `$(ghq root)/github.com/ren-yamanashi/mysql-server`, and InnoDB is under `storage/innobase/`. Before reading it, confirm that the checkout is at that commit (`git rev-parse HEAD`), and if it is not, check out the tag `mysql-8.4.7`. If a local MySQL server is available, you may connect to it to check costs or get an optimizer trace (on the maintainer's machine: `mysql -u root -proot -h 127.0.0.1 -P3311`, MySQL 8.0.39).
 
 Read the source with Read / grep before writing how MySQL or InnoDB does something, since a design decision is only as sound as the comparison behind it. If you could not check, say it is a guess and do not cite line numbers or function names.
 
@@ -42,7 +42,7 @@ Verify in detail by default. Back each claim of a report with the actual code, i
 ```sh
 vp run test                 # tests of spec-model and spec-visualize (at the root)
 vp run lint                 # golangci-lint (at the root)
-vp run check                # format check and the checks of spec-model (at the root)
+vp run check                # format check and the checks of spec-model and spec-visualize (at the root)
 vp run check:review         # fails when the files of a review changed after its last record (at the root)
 vp run test:v -run TestXxx  # one test, verbose (in server)
 vp run test:cov             # coverage with an HTML report (in server)
