@@ -49,7 +49,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", as: "refines"}]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [451, 452, 453, 454, 455]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [455, 456, 457, 458, 459]}
 	}
 	"restore-at-startup": {
 		of:      "buffer.lruList"
@@ -136,7 +136,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", part: "cases.1", as: "refines"}]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470]}
 	}
 }
 
@@ -246,7 +246,7 @@ rules: {
 			{to: "terms.page-id"},
 		]
 		refs:   [{kind: "module", target: "011_storage/011_recovery"}]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [470, 471, 488]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [474, 475, 492]}
 	}
 	"restore": {
 		of:    "buffer.lruList"
@@ -269,7 +269,7 @@ rules: {
 			{to: "terms.page-id"},
 			{to: "rules.block-count", from: "notes.5"},
 		]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [472, 473, 474, 479, 480, 481, 482, 483]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [476, 477, 478, 483, 484, 485, 486, 487]}
 	}
 	"restore-pace": {
 		of:    "buffer.lruList"
@@ -291,7 +291,7 @@ rules: {
 			{to: "rules.restore", as: "refines"},
 			{to: "rules.cleaner-config", part: "rows.I/O 容量"},
 		]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [484, 485, 486, 487]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [488, 489, 490, 491]}
 	}
 	"dump-enabled": {
 		of:        "buffer.lruList"
@@ -301,7 +301,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.restore", as: "refines"},
 		]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [475]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [479]}
 	}
 	"dump-file": {
 		of:         "buffer.lruList"
@@ -315,7 +315,7 @@ rules: {
 			result: "`4294967294,15`"
 		}]
 		links:  [{to: "terms.page-id"}]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [476, 477]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [480, 481]}
 	}
 	"dump-write-order": {
 		of:        "buffer.lruList"
@@ -326,7 +326,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file"},
 		]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [478]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [482]}
 	}
 	"dump-config": {
 		of:        "buffer.lruList"
@@ -336,14 +336,14 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file", as: "refines"},
 		]
-		source:           {section: "ページ ID の書き出しと読み戻し", lines: [491]}
+		source:           {section: "ページ ID の書き出しと読み戻し", lines: [495]}
 		differsFromMySQL: true
 	}
 	"no-online-dump": {
 		of:               "buffer.lruList"
 		shape:            "invariant"
 		statement:        "動かしながらのページ ID の書き出しと読み戻しは持たない"
-		source:           {section: "ページ ID の書き出しと読み戻し", lines: [492]}
+		source:           {section: "ページ ID の書き出しと読み戻し", lines: [496]}
 		differsFromMySQL: true
 		inMySQL:          [{text: "システム変数の SET で要求できる"}]
 	}

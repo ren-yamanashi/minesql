@@ -332,6 +332,21 @@ rules: {
 		]
 		source: {section: "ページクリーナーの 1 周", lines: [433, 434]}
 	}
+	"flush-choice-mutex": {
+		of:        "buffer.block"
+		shape:     "invariant"
+		on:        "書き出すブロックを選ぶ"
+		statement: "ブロックを書き出すと決める判定の前にブロックのミューテックスを取り、I/O の状態を書き出し中にするまで持ち続ける"
+		actor:     "ストレージエンジン"
+		latches:   [{part: "statement", action: "hold", on: "ブロックのミューテックス", at: "ブロックを書き出すと決める判定の前", until: "I/O の状態を書き出し中にするまで"}]
+		reasons:   [{kind: "purpose", text: "この判定から I/O の状態を変えるまでの間に、ほかのスレッドが同じブロックを書き出しに選ぶことを防ぐ"}]
+		links: [
+			{to: "rules.flush-latch", as: "refines"},
+			{to: "rules.mutex-order"},
+			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
+		]
+		source: {section: "ページクリーナーの 1 周", lines: [435, 436]}
+	}
 	"flush-latch-wait": {
 		of:     "buffer.block"
 		shape:  "lookup"
@@ -365,7 +380,7 @@ rules: {
 			{to: "elements.buffer.block", part: "attributes.Pin"},
 			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [435, 436, 437, 438]}
+		source: {section: "ページクリーナーの 1 周", lines: [437, 438, 439, 440]}
 	}
 	"stay-in-lru-if-pinned": {
 		of:    "buffer.lruList"
@@ -381,7 +396,7 @@ rules: {
 			{to: "elements.buffer.freeList", from: "then.1"},
 			{to: "elements.buffer.lruList", from: "then.2"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [444]}
+		source: {section: "ページクリーナーの 1 周", lines: [448]}
 	}
 	"checkpoint-advance": {
 		of:    "buffer.flushList"
@@ -394,7 +409,7 @@ rules: {
 			{to: "rules.checkpoint-from-tail"},
 			{to: "elements.redo"},
 		]
-		source: {section: "ページクリーナーの 1 周", lines: [445]}
+		source: {section: "ページクリーナーの 1 周", lines: [449]}
 	}
 }
 
@@ -541,6 +556,6 @@ flows: {
 				]
 			}
 		}
-		source: {section: "ページクリーナーの 1 周", lines: [439, 440, 441, 442, 443]}
+		source: {section: "ページクリーナーの 1 周", lines: [441, 442, 443, 446, 447]}
 	}
 }

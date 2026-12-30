@@ -21,6 +21,7 @@ const TITLES: Record<string, string> = {
   "wal-before-page": "ページより先に redo ログを書く",
   "all-through-doublewrite": "ダブルライトバッファを通す書き出し",
   "clean-after-write": "書き出しが終わったブロック",
+  "io-state-after-write": "書き出しが終わったブロックの I/O の状態",
   "free-removes-from-table": "フリーリストへ戻すブロック",
   "cleaner-interval": "ページクリーナーの周期",
   "round-order": "1 周の順",
