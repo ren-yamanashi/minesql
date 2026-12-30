@@ -540,10 +540,10 @@
     "pages": ["buffer-operate"]
   },
   "rules.wal-before-page": {
-    "pages": ["buffer-operate"]
+    "pages": ["buffer-operate", "recovery-operate"]
   },
   "rules.all-through-doublewrite": {
-    "pages": ["buffer-operate"]
+    "pages": ["buffer-operate", "recovery-operate"]
   },
   "rules.cleaner-threads": {
     "pages": ["buffer-questions"]

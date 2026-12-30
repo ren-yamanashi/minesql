@@ -1,0 +1,575 @@
+import * as fc from "fast-check";
+import { describe, expect, it } from "vite-plus/test";
+import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
+import { examples } from "../examples";
+import { flows, rules } from "../model-text";
+import { ruleTitle } from "../rule-title";
+import { FIRST_LSN, type TransactionId, TRANSACTIONS } from "../scale";
+import {
+  type Body,
+  currentLsn,
+  dirtyPages,
+  type Disk,
+  endOf,
+  historyOf,
+  inState,
+  type LogRecord,
+  type Memory,
+  type Page,
+  type PageId,
+  PAGES,
+  ROWS,
+  type RowId,
+  rowOf,
+  type Server,
+  startServer,
+  syncedLsn,
+  transactionOf,
+  undoOf,
+} from "../server";
+import { after, canRun, type Operation, run } from "./run";
+import type { Frame } from "./trace";
+
+const change = (by: TransactionId, row: RowId): Operation => ({ kind: "change", by, row });
+const commit = (by: TransactionId): Operation => ({ kind: "commit", by });
+const write = (page: PageId): Operation => ({ kind: "write", page });
+const sync: Operation = { kind: "sync", upTo: "all" };
+const syncOne: Operation = { kind: "sync", upTo: "one" };
+const checkpoint: Operation = { kind: "checkpoint" };
+const crash: Operation = { kind: "crash" };
+const start: Operation = { kind: "start" };
+const rollback: Operation = { kind: "rollback" };
+
+const last = (frames: readonly Frame[]): Server => frames.at(-1)?.server as Server;
+const memoryOf = ({ memory }: Server): Memory => memory as Memory;
+const valuesOf = (server: Server): number[] => ROWS.map((row) => rowOf(server, row).value);
+const statesOf = (server: Server): string[] => memoryOf(server).transactions.map(({ state }) => state);
+const rulesOf = (frames: readonly Frame[]): string[] =>
+  frames.flatMap(({ rules: shown = [] }) => shown.map(({ rule }) => rule));
+const passes = (frames: readonly Frame[], step: string, answer?: string): boolean =>
+  frames.some(({ path }) => path.some((visit) => visit.step === step && visit.answer === answer));
+
+describe("run", () => {
+  it("行の変更は、undo ページの変更を先に記録し、データファイルのページを変えない", () => {
+    // WHEN
+    const server = last(run(startServer(), change(1, "a")));
+
+    // THEN
+    expect(memoryOf(server).log.map(({ page }) => page)).toEqual(["undo1", "page4"]);
+    expect(valuesOf(server)).toEqual([101, 20, 30, 40]);
+    expect(server.disk).toEqual(startServer().disk);
+  });
+
+  it("コミットは、2 つの redo ログレコードと区切りを書き、最後まで同期されると完了を返す", () => {
+    // GIVEN
+    const waiting = after(startServer(), [change(1, "a"), sync, commit(1)]);
+
+    // WHEN
+    const [middle, whole] = [
+      [syncOne, syncOne],
+      [syncOne, syncOne, syncOne],
+    ].map((list) => after(waiting, list));
+
+    // THEN
+    expect(memoryOf(waiting).log.map(({ page }) => page)).toEqual(["undo1", "header", undefined]);
+    expect([statesOf(middle)[0], statesOf(whole)[0]]).toEqual(["waiting", "committed"]);
+  });
+
+  it("ほかのトランザクションが変えて、まだ終わっていない行は変えられない", () => {
+    // GIVEN
+    const active = after(startServer(), [change(1, "a"), sync]);
+    const restored = after(active, [crash, start]);
+
+    // WHEN
+    const canChange = [active, restored, after(active, [commit(1)]), after(restored, [rollback])].map((server) =>
+      canRun(server, change(2, "a")),
+    );
+
+    // THEN
+    expect(canChange).toEqual([false, false, true, true]);
+  });
+
+  it("クラッシュの後は、起動だけができる", () => {
+    // WHEN
+    const crashed = after(startServer(), [change(1, "a"), crash]);
+
+    // THEN
+    expect(crashed.memory).toBeUndefined();
+    expect(run(crashed, change(1, "b"))).toEqual([]);
+    expect(canRun(crashed, start)).toBe(true);
+  });
+
+  it("チェックポイントは、ダーティーページの最初の変更の手前まで進み、ダーティーページが無ければ今の LSN まで進む", () => {
+    // GIVEN ページ 4 だけがダーティーページとして残る
+    const server = after(startServer(), [change(1, "a"), write("undo1")]);
+
+    // WHEN
+    const [behind, whole] = [[checkpoint], [write("page4"), checkpoint]].map((list) => after(server, list));
+
+    // THEN
+    expect([behind.disk.checkpoint, whole.disk.checkpoint]).toEqual([FIRST_LSN + 10, FIRST_LSN + 20]);
+  });
+
+  const outcomes: Record<string, { values: number[]; states: string[]; shows: string[] }> = {
+    "コミットした変更は残り、していない変更は消える": {
+      values: [101, 20, 201, 40],
+      states: ["ended", "restored", "idle"],
+      shows: ["apply-by-page-lsn", "restored-state"],
+    },
+    コミットの同期の前にクラッシュした: {
+      values: [101, 20, 30, 40],
+      states: ["restored", "idle", "idle"],
+      shows: ["implicit-lock"],
+    },
+    コミットを区切りまで読めない: {
+      values: [101, 20, 30, 40],
+      states: ["restored", "idle", "idle"],
+      shows: ["complete-mini-transaction-only"],
+    },
+    データファイルに先に届いた変更を戻す: {
+      values: [10, 20, 30, 40],
+      states: ["rolled-back", "idle", "idle"],
+      shows: ["rollback-active-whole", "rollback-as-usual"],
+    },
+    もうページに入っている変更を適用しない: {
+      values: [103, 102, 30, 40],
+      states: ["ended", "idle", "idle"],
+      shows: ["apply-by-page-lsn"],
+    },
+    破損したページをコピーで直す: {
+      values: [101, 102, 30, 40],
+      states: ["ended", "idle", "idle"],
+      shows: ["repair-from-copy"],
+    },
+    "正常終了 (設定 1) の後に起動する": {
+      values: [101, 20, 201, 40],
+      states: ["ended", "restored", "idle"],
+      shows: ["recovery-needed", "rollback-rest-background"],
+    },
+    "正常終了 (設定 2) の後に起動する": {
+      values: [101, 20, 30, 40],
+      states: ["ended", "idle", "idle"],
+      shows: ["collect-by-page"],
+    },
+  };
+
+  it.each(Object.entries(outcomes))("例「%s」が、題名のとおりの状態を残す", (title, { values, states, shows }) => {
+    // GIVEN
+    const example = examples.find((one) => one.title === title) as (typeof examples)[number];
+
+    // WHEN
+    const frames = run(example.server, example.operation);
+
+    // THEN
+    expect(valuesOf(last(frames))).toEqual(values);
+    expect(statesOf(last(frames))).toEqual(states);
+    expect(rulesOf(frames)).toEqual(expect.arrayContaining(shows));
+  });
+
+  it("正常終了の設定 0 は、復元したトランザクションを戻し、History List を空にして、全部のページを書き出す", () => {
+    // GIVEN
+    const { server, operation } = examples[8];
+
+    // WHEN
+    const stopped = last(run(server, operation));
+    const started = run(stopped, start);
+
+    // THEN
+    expect(statesOf(server)[1]).toBe("restored");
+    expect(valuesOf(stopped)).toEqual([101, 20, 30, 40]);
+    expect(historyOf(stopped)).toEqual([]);
+    expect(passes(started, "is-needed", "no")).toBe(true);
+    expect(statesOf(last(started))).toEqual(["ended", "ended", "idle"]);
+  });
+
+  it("undo ログだけがディスクに届いた変更は、行を戻さずに飛ばす", () => {
+    // GIVEN undo ログレコードは同期され、行の変更は同期の前に失われる
+    const server = after(startServer(), [change(1, "a"), syncOne, crash, start]);
+
+    // WHEN
+    const frames = run(server, rollback);
+
+    // THEN
+    expect(frames[0].text).toContain("飛ばす");
+    expect(valuesOf(last(frames))).toEqual([10, 20, 30, 40]);
+    expect(statesOf(last(frames))[0]).toBe("rolled-back");
+  });
+
+  it("最後の結果に、残った変更と戻した変更をトランザクションごとに出す", () => {
+    // GIVEN トランザクション 1 はコミットし、2 は進行中で、3 は何も同期していない
+    const server = after(startServer(), [change(1, "a"), commit(1), change(2, "c"), sync, change(3, "d"), crash]);
+
+    // WHEN
+    const started = run(server, start);
+    const rolledBack = run(last(started), rollback);
+
+    // THEN
+    expect(started.at(-1)?.result).toBe(
+      "トランザクション 1 の変更は残った (a = 101)。トランザクション 2 の変更は、これから戻す。トランザクション 3 の変更は、redo ログがディスクに届いていなかったので消えた",
+    );
+    expect(rolledBack.at(-1)?.result).toContain("トランザクション 2 の変更は、コミットしていなかったので戻した");
+  });
+});
+
+const by = fc.constantFrom(...TRANSACTIONS);
+const row = fc.constantFrom(...ROWS);
+const page = fc.constantFrom(...PAGES);
+const operation: fc.Arbitrary<Operation> = fc.oneof(
+  { weight: 12, arbitrary: fc.record({ kind: fc.constant("change"), by, row }) },
+  { weight: 6, arbitrary: fc.record({ kind: fc.constant("commit"), by }) },
+  { weight: 2, arbitrary: fc.constant(sync) },
+  { weight: 12, arbitrary: fc.constant(syncOne) },
+  { weight: 5, arbitrary: fc.record({ kind: fc.constant("write"), page }) },
+  { weight: 2, arbitrary: fc.constant(checkpoint) },
+  { weight: 3, arbitrary: fc.constant(crash) },
+  { weight: 2, arbitrary: fc.record({ kind: fc.constant("crash-in-write"), page }) },
+  { weight: 2, arbitrary: fc.record({ kind: fc.constant("shutdown"), setting: fc.constantFrom(0, 1, 2) }) },
+  { weight: 6, arbitrary: fc.constant(start) },
+  { weight: 2, arbitrary: fc.constant(rollback) },
+);
+// By the default size the lists have 10 operations at most, too few to stop again with a transaction left to roll back
+const operations = fc.array(operation, { maxLength: 40, size: "max" });
+
+type Check = (before: Server, one: Operation, frames: Frame[]) => void;
+
+/** Runs the check on each operation that the state before it allows, and then starts the server and rolls back the rest. */
+function checkList(list: readonly Operation[], check: Check): void {
+  let server = startServer();
+  const step = (one: Operation) => {
+    if (!canRun(server, one)) return;
+    const frames = run(server, one);
+    check(server, one, frames);
+    server = last(frames);
+  };
+  list.forEach(step);
+  for (const one of [start, rollback, rollback, rollback]) step(one);
+}
+
+/** Each list gets a check of its own, since a check can remember what it has seen of the list. */
+async function checkEach(makeCheck: () => Check): Promise<void> {
+  await fc.assert(
+    fc.property(operations, (list) => checkList(list, makeCheck())),
+    { numRuns: 1000 },
+  );
+}
+
+type Changed = { by: TransactionId; row: RowId; value: number };
+
+/** What the rows should be, kept as nothing but the changes in their order and the LSN at the end of each commit. */
+class Expected {
+  private changes: Changed[] = [];
+  private readonly commits = new Map<TransactionId, number>();
+  readonly returned = new Set<TransactionId>();
+
+  record(before: Server, one: Operation, frames: readonly Frame[]): void {
+    const server = last(frames);
+    for (const frame of frames)
+      for (const id of frame.server.memory === undefined ? [] : inState(frame.server.memory, "committed"))
+        this.returned.add(id);
+    if (one.kind === "change") {
+      const nth = this.changes.filter((change) => change.by === one.by).length + 1;
+      this.changes.push({ by: one.by, row: one.row, value: one.by * 100 + nth });
+    }
+    if (one.kind === "commit") this.commits.set(one.by, currentLsn(server.disk, memoryOf(server)));
+    if (before.memory === undefined || server.memory !== undefined) return;
+    const synced = syncedLsn(server.disk);
+    for (const [id, lsn] of this.commits) if (lsn > synced) this.commits.delete(id);
+    this.changes = this.changes.filter((change) => this.commits.has(change.by));
+  }
+
+  survives(id: TransactionId): boolean {
+    return this.commits.has(id);
+  }
+
+  values(): number[] {
+    return ROWS.map((name, at) => this.changes.findLast((one) => one.row === name)?.value ?? (at + 1) * 10);
+  }
+}
+
+/** The records up to the last one that ends a mini-transaction. */
+const completeOf = (records: readonly LogRecord[]): LogRecord[] =>
+  records.slice(0, records.findLastIndex(({ isAlone, page: on }) => isAlone || on === undefined) + 1);
+
+/** The body of a page after all the changes that the records have for it, from the first state of the page. */
+function rebuilt(id: PageId, records: readonly LogRecord[]): Body {
+  const first = startServer().disk.pages[id].body;
+  const changes = records.flatMap((record) => (record.page === id && record.change ? [record.change] : []));
+  if (first.kind === "data") {
+    const rows = changes.flatMap((one) => (one.kind === "row" ? [[one.row, one.to]] : []));
+    return { ...first, rows: { ...first.rows, ...Object.fromEntries(rows) } };
+  }
+  if (first.kind === "header")
+    return { ...first, history: changes.flatMap((one) => (one.kind === "history" ? [one.to] : [])).at(-1) ?? [] };
+  const undone = changes.flatMap((one) => (one.kind === "undo-record" ? [one.record] : []));
+  if (changes.length === 0) return first;
+  return { ...first, state: changes.at(-1)?.kind === "undo-end" ? "kept" : "active", records: undone };
+}
+
+const frameOf = (frames: readonly Frame[], rule: string): Frame | undefined =>
+  frames.find((frame) => rulesOf([frame]).includes(rule));
+
+/** The end LSN of the mini-transaction that the record is in. */
+const mtrEndOf = (records: readonly LogRecord[], record: LogRecord): number =>
+  endOf(
+    records.slice(records.indexOf(record)).find(({ isAlone, page: on }) => isAlone || on === undefined) as LogRecord,
+  );
+
+/** The disk as a startup reads its pages, after the repair. */
+const repairedDisk = (frames: readonly Frame[]): Disk => frameOf(frames, "read-from-checkpoint")?.server.disk as Disk;
+
+describe("run, どの操作の列でも", () => {
+  it("進行中のものが残っていなければ、行は、コミットが残ったトランザクションの変更だけを順に当てた値になる", async () => {
+    await checkEach(() => {
+      const expected = new Expected();
+      return (before, one, frames) => {
+        expected.record(before, one, frames);
+        const server = last(frames);
+        const isStopped = server.memory === undefined;
+        for (const id of isStopped ? expected.returned : []) expect(expected.survives(id)).toBe(true);
+        if (isStopped || inState(memoryOf(server), "restored").length > 0) return;
+        expect(valuesOf(server)).toEqual(expected.values());
+      };
+    });
+  });
+
+  it("クラッシュリカバリが要るのは、2 つの LSN が違うか、チェックポイントより後にレコードがあるときだけになる", async () => {
+    await checkEach(() => ({ disk }, { kind }, frames) => {
+      if (kind !== "start") return;
+      const isNeeded = disk.checkpoint !== disk.flushLsn || syncedLsn(disk) > disk.checkpoint;
+      expect(passes(frames, "is-needed", "yes")).toBe(isNeeded);
+      expect(passes(frames, "repair-apply")).toBe(isNeeded);
+      expect(passes(frames, "is-needed", "no")).toBe(!isNeeded);
+    });
+  });
+
+  it("正常終了の設定 0 と 1 の後は適用が要らず、2 の後は、チェックポイントより後にレコードがあれば要る", async () => {
+    await checkEach(() => ({ disk, stop }, { kind }, frames) => {
+      if (kind !== "start" || typeof stop?.how !== "number") return;
+      const isRecovered = passes(frames, "repair-apply");
+      if (stop.how !== 2) expect(isRecovered).toBe(false);
+      else if (syncedLsn(disk) > disk.checkpoint) expect(isRecovered).toBe(true);
+    });
+  });
+
+  it("正常終了の設定 0 と 1 はページと 2 つの LSN を最後まで書き、2 はページにもフラッシュ LSN にも触れない", async () => {
+    await checkEach(() => (before, one, frames) => {
+      if (one.kind !== "shutdown") return;
+      const { disk } = last(frames);
+      if (one.setting === 2) {
+        const { pages, flushLsn, checkpoint: lsn, copies } = before.disk;
+        expect(disk).toMatchObject({ pages, flushLsn, checkpoint: lsn, copies });
+        return;
+      }
+      expect([disk.checkpoint, disk.flushLsn]).toEqual([syncedLsn(disk), syncedLsn(disk)]);
+      for (const id of PAGES) expect(disk.pages[id].body).toEqual(rebuilt(id, disk.redo));
+    });
+  });
+
+  it("修復は、破損したページだけをコピーの中身に変え、破損したページを残さない", async () => {
+    await checkEach(() => ({ disk }, { kind }, frames) => {
+      if (kind !== "start" || !passes(frames, "repair-apply")) return;
+      for (const id of PAGES) {
+        const { isTorn, ...content }: Page & { isTorn: boolean } = repairedDisk(frames).pages[id];
+        const { isTorn: wasTorn, ...old } = disk.pages[id];
+        expect(isTorn).toBe(false);
+        expect(content).toEqual(wasTorn ? disk.copies.find((copy) => copy.page === id)?.content : old);
+      }
+    });
+  });
+
+  it("ハッシュに入るのは、チェックポイント以後の、最後まで読めた mini-transaction のレコードの全部になる", async () => {
+    await checkEach(() => ({ disk }, { kind }, frames) => {
+      if (kind !== "start" || !passes(frames, "repair-apply")) return;
+      const complete = completeOf(disk.redo);
+      const wanted = complete.filter((one) => one.start >= disk.checkpoint && one.page !== undefined);
+      const { hash = [] } = memoryOf(frameOf(frames, "collect-by-page")?.server as Server);
+      expect(hash.map(({ record }) => record)).toEqual(wanted);
+      expect(last(frames).disk.redo).toEqual(complete);
+      expect(rulesOf(frames).includes("complete-mini-transaction-only")).toBe(complete.length < disk.redo.length);
+    });
+  });
+
+  it("適用するのは、開始 LSN がデータファイルのページの Page LSN 以上のレコードの全部になる", async () => {
+    await checkEach(() => (_, { kind }, frames) => {
+      if (kind !== "start" || !passes(frames, "repair-apply")) return;
+      const { pages } = repairedDisk(frames);
+      const { redo } = last(frames).disk;
+      const judged = frames.findLast(({ server }) => server.memory?.hash !== undefined)?.server;
+      for (const { record, page: on, fate } of memoryOf(judged as Server).hash ?? [])
+        expect(fate).toBe(record.start >= pages[on].lsn ? "applied" : "skipped");
+      for (const id of PAGES) {
+        const applied = redo.filter((one) => one.page === id && one.start >= pages[id].lsn);
+        const newest = applied.at(-1);
+        const lsn = newest === undefined ? pages[id].lsn : mtrEndOf(redo, newest);
+        const buffered = memoryOf(judged as Server).pages[id];
+        if (applied.length > 0) expect(buffered?.lsn).toBe(lsn);
+      }
+    });
+  });
+
+  it("起動の後のデータファイルのページは、最後まで読めた redo ログを最初から当てたページと同じになり、ダーティーページは無い", async () => {
+    await checkEach(() => (_, { kind }, frames) => {
+      if (kind !== "start") return;
+      const { disk, memory } = last(frames);
+      for (const id of PAGES) expect(disk.pages[id].body).toEqual(rebuilt(id, disk.redo));
+      expect(dirtyPages(memory as Memory)).toEqual([]);
+      expect(memory?.hash).toBeUndefined();
+    });
+  });
+
+  it("適用したページは、書き出すまでダーティーページになり、最初に適用したレコードの LSN を持つ", async () => {
+    await checkEach(() => (_, { kind }, frames) => {
+      if (kind !== "start") return;
+      const applied = frames.filter((frame) => rulesOf([frame]).includes("apply-by-page-lsn")).at(-1);
+      if (applied === undefined) return;
+      const { hash = [], pages } = memoryOf(applied.server);
+      for (const id of PAGES) {
+        const first = hash.find((entry) => entry.page === id && entry.fate === "applied");
+        expect(pages[id]?.firstLsn).toBe(first?.record.start);
+      }
+    });
+  });
+
+  it("復元するのは、ディスクの redo ログで変更があり、終わっていないトランザクションの全部になる", async () => {
+    await checkEach(() => ({ disk }, { kind }, frames) => {
+      if (kind !== "start") return;
+      const complete = completeOf(disk.redo);
+      const has = (id: TransactionId, kindOf: string) =>
+        complete.some((record) => record.page === `undo${id}` && record.change?.kind === kindOf);
+      expect(statesOf(last(frames))).toEqual(
+        TRANSACTIONS.map((id) => (has(id, "undo-end") ? "ended" : has(id, "undo-record") ? "restored" : "idle")),
+      );
+    });
+  });
+
+  it("進行中のトランザクションが変えた行は、復元したものも含めて、終わるまでほかのトランザクションが変えられない", async () => {
+    await checkEach(() => (_, __, frames) => {
+      const server = last(frames);
+      if (server.memory === undefined) return;
+      for (const name of ROWS) {
+        const holder = rowOf(server, name).by;
+        if (holder === undefined) continue;
+        const { state } = transactionOf(server.memory, holder);
+        if (state !== "active" && state !== "restored") continue;
+        const others = TRANSACTIONS.filter((id) => id !== holder);
+        expect(others.filter((id) => canRun(server, change(id, name)))).toEqual([]);
+      }
+    });
+  });
+
+  it("バックグラウンドのロールバックは、復元したトランザクションを、番号の大きい方から 1 つだけ終える", async () => {
+    await checkEach(() => (before, { kind }, frames) => {
+      if (kind !== "rollback") return;
+      const restored = inState(memoryOf(before), "restored");
+      const server = last(frames);
+      const id = restored.at(-1) as TransactionId;
+      expect(inState(memoryOf(server), "restored")).toEqual(restored.slice(0, -1));
+      expect(undoOf(server, id).state).toBe("kept");
+      expect(historyOf(server)).toEqual([id, ...historyOf(before)]);
+      expect(ROWS.filter((name) => rowOf(server, name).by === id)).toEqual([]);
+    });
+  });
+
+  it("正常終了の設定 0 は ACTIVE の undo ログも History List の中身も残さず、1 と 2 は復元したものを戻さずに残す", async () => {
+    await checkEach(() => (before, one, frames) => {
+      if (one.kind !== "shutdown") return;
+      const active = (server: Server) => TRANSACTIONS.filter((id) => undoOf(server, id).state === "active");
+      const restored = inState(memoryOf(before), "restored");
+      const server = one.setting === 2 ? last(run(last(frames), start)) : last(frames);
+      expect(active(server)).toEqual(one.setting === 0 ? [] : restored);
+      if (one.setting === 0) expect(historyOf(server)).toEqual([]);
+      else expect(historyOf(server)).toEqual(expect.arrayContaining([...historyOf(before)]));
+    });
+  });
+
+  it("どのステップでも、データファイルのページの Page LSN は同期が済んだ LSN を超えず、チェックポイントより前の変更はページに入っている", async () => {
+    await checkEach(() => (_, __, frames) => {
+      for (const { server } of frames) {
+        const { pages, redo, checkpoint: lsn } = server.disk;
+        for (const id of PAGES) {
+          expect(pages[id].lsn).toBeLessThanOrEqual(syncedLsn(server.disk));
+          const old = redo.findLast((record) => record.page === id && record.start < lsn);
+          if (old !== undefined) expect(pages[id].lsn).toBeGreaterThan(old.start);
+        }
+        expect(lsn).toBeLessThanOrEqual(syncedLsn(server.disk));
+      }
+    });
+  });
+
+  it("データファイルに書くページは、どのステップでも、先にダブルライトファイルに同じコピーがある", async () => {
+    await checkEach(() => (before, _, frames) => {
+      let earlier = before;
+      for (const { server } of frames) {
+        for (const id of PAGES) {
+          if (server.disk.pages[id] === earlier.disk.pages[id]) continue;
+          const copy = earlier.disk.copies.find((one) => one.page === id)?.content;
+          expect(copy?.lsn).toBe(server.disk.pages[id].lsn);
+          if (!server.disk.pages[id].isTorn) expect(copy?.body).toEqual(server.disk.pages[id].body);
+        }
+        earlier = server;
+      }
+    });
+  });
+
+  it("コミットは、終わりの LSN まで同期されたとき、かつそのときだけ完了を返す", async () => {
+    await checkEach(() => (_, __, frames) => {
+      for (const { server } of frames) {
+        if (server.memory === undefined) continue;
+        for (const { id, state } of server.memory.transactions) {
+          if (state !== "waiting" && state !== "committed") continue;
+          const all = [...server.disk.redo, ...server.memory.log];
+          const end = all.find(({ page: on, change: one }) => on === `undo${id}` && one?.kind === "undo-end");
+          expect(state === "committed").toBe(mtrEndOf(all, end as LogRecord) <= syncedLsn(server.disk));
+        }
+      }
+    });
+  });
+
+  it("モデルの流れの辺に沿い、モデルにある規則だけを出し、結果は最後のステップにだけ出す", async () => {
+    await checkEach(() => (_, __, frames) => {
+      expect(missingEdgesIn(flows, frames)).toEqual([]);
+      const refs = frames.flatMap(({ rules: shown = [] }) => shown);
+      expect(refs.filter((ref) => !isInRules(rules, ref) || ruleTitle(ref.rule) === "")).toEqual([]);
+      expect(frames.map(({ result }) => result !== undefined)).toEqual(
+        frames.map((_frame, at) => at === frames.length - 1),
+      );
+    });
+  });
+
+  it("確かめたい場面が、どれも 1 回以上出る", async () => {
+    // GIVEN 同じ列を毎回作る種
+    const seen = new Map<string, number>();
+    const count = (scene: string, isSeen: boolean) => seen.set(scene, (seen.get(scene) ?? 0) + (isSeen ? 1 : 0));
+
+    // WHEN
+    for (const list of await fc.sample(operations, { numRuns: 1000, seed: 1 })) {
+      let starts = 0;
+      checkList(list, (before, one, frames) => {
+        const server = last(frames);
+        const states = server.memory === undefined ? [] : statesOf(server);
+        for (const how of ["crash", "torn", 0, 1, 2])
+          count(`止め方 ${how}`, server.memory === undefined && server.stop?.how === how);
+        starts += one.kind === "start" ? 1 : 0;
+        count("2 回目の起動", one.kind === "start" && starts > 1);
+        count("破損の修復", rulesOf(frames).includes("repair-from-copy"));
+        const hashes = frames.flatMap((frame) => frame.server.memory?.hash ?? []);
+        count(
+          "適用しないレコード",
+          hashes.some(({ fate }) => fate === "skipped"),
+        );
+        count("捨てた mini-transaction", rulesOf(frames).includes("complete-mini-transaction-only"));
+        count("2 つ以上の復元", one.kind === "start" && states.filter((state) => state === "restored").length > 1);
+        const isLeft = before.memory !== undefined && inState(before.memory, "restored").length > 0;
+        count("ロールバックを残した正常終了", one.kind === "shutdown" && one.setting !== 0 && isLeft);
+        count(
+          "飛ばした undo ログレコード",
+          frames.some(({ text }) => text?.includes("飛ばす") ?? false),
+        );
+      });
+    }
+
+    // THEN
+    expect([...seen].filter(([, times]) => times === 0)).toEqual([]);
+    expect(seen.size).toBe(12);
+  });
+});

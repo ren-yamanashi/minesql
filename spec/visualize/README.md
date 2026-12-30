@@ -19,6 +19,7 @@ It reads the model of one module, which the header chooses. The address names th
 | `redo-commit-operate`     | redo log       | the redo log of three transactions that the reader operates, from a change to the return of the commit, and what a crash leaves |
 | `redo-checkpoint-operate` | redo log       | the free space of the redo log files that the reader uses up and frees, by the rounds of the page cleaner and the checkpointer  |
 | `recovery-overview`       | crash recovery | the steps of a startup between what they read and what they repair on the disk, then the inside of each step and of a shutdown  |
+| `recovery-operate`        | crash recovery | a small server that the reader operates and stops, and the steps by which a startup recovers its pages and transactions         |
 | `model`                   | every one      | the modules, then the elements of each as class diagrams, one inside another                                                    |
 
 ## Run
@@ -51,6 +52,7 @@ A directory `src/pages/<name>/` with `meta.ts` (the title, the question, the ord
 - `overview` and `layouts` are exceptions as well: they name the few fields and layouts of a page that they draw in a way of their own
 - `redo-overview` is an exception too: `src/pages/redo-overview/figures/` holds each picture as data, and one component draws them all
 - `recovery-overview` is the same exception for the crash recovery: it has pictures of its own in `src/pages/recovery-overview/figures/`, and takes the component and the checks of the pictures from `redo-overview`
+- `recovery-operate` is the same exception as `redo-commit-operate` for the crash recovery: `src/pages/recovery-operate/simulate/` carries out the changes, the ways to stop the server and the startup, which takes nothing but what is on the disk, and `scale.ts` lists what it leaves out. It takes rules from the models of the redo log, the undo log and the buffer pool as well
 - What the model does not hold and a page needs to draw goes in a data file of the page, apart from the code, with a test that it covers every item of the model
 
 ## Links

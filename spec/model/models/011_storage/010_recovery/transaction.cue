@@ -5,7 +5,7 @@ rules: {
 		of:        "recovery.restoredTransaction"
 		shape:     "invariant"
 		statement: "ストレージエンジンは、挿入 undo ログと更新 undo ログからトランザクションを作り直す"
-		notes:     ["ロールバックセグメントを 1 つずつ見て作り直す"]
+		notes:     ["ロールバックセグメントを 1 つずつ、undo スロットが指す undo ログを見て作り直す"]
 		actor:     "ストレージエンジン"
 		refs:      [{kind: "module", target: "011_storage/006_undo"}]
 		links: [
@@ -16,26 +16,28 @@ rules: {
 		source: {section: "未完了のトランザクションの復元", lines: [165, 166]}
 	}
 	"restored-state": {
-		of:        "recovery.restoredTransaction"
-		shape:     "lookup"
-		name:      "undo ログの状態から決まる、作り直すトランザクション"
-		keys:      ["undo ログの状態"]
-		values:    ["作り直すトランザクション"]
-		rows:      [{key: ["ACTIVE"], value: ["進行中として作る"]}]
-		otherwise: "コミット済みとして作る"
-		refs:      [{kind: "module", target: "011_storage/006_undo"}]
+		of:     "recovery.restoredTransaction"
+		shape:  "lookup"
+		name:   "undo ログの状態から決まる、作り直すトランザクション"
+		keys:   ["undo ログの状態"]
+		values: ["作り直すトランザクション"]
+		rows: [
+			{key: ["ACTIVE"], value: ["進行中として作る"]},
+			{key: ["解放する"], value: ["コミット済みとして作る"]},
+			{key: ["取っておく"], value: ["作らない"]},
+		]
+		refs: [{kind: "module", target: "011_storage/006_undo"}]
 		links: [
 			{to: "rules.restore-from-undo", as: "refines"},
 			{to: "elements.recovery.restoredTransaction", part: "attributes.進行中かコミット済みか"},
 			{to: "elements.undo"},
-			{to: "responsibilities.no-xa-restore", from: "otherwise"},
-			{to: "rules.no-prepared-restore", from: "otherwise"},
+			{to: "responsibilities.no-xa-restore"},
+			{to: "rules.no-prepared-restore"},
 		]
 		source: [
 			{section: "未完了のトランザクションの復元", lines: [167]},
 			{section: "担わないこと", lines: [29]},
 		]
-		differsFromMySQL: ["otherwise"]
 	}
 	"no-prepared-restore": {
 		of:        "recovery.restoredTransaction"
@@ -119,7 +121,7 @@ rules: {
 			{to: "rules.rollback-dictionary-first", as: "refines"},
 			{to: "flows.startup", part: "steps.rollback-dictionary"},
 			{to: "elements.recovery.restoredTransaction", part: "attributes.進行中かコミット済みか"},
-			{to: "rules.restored-state", part: "otherwise"},
+			{to: "rules.restored-state", part: "rows.2"},
 		]
 		source: {section: "戻す順序", lines: [259]}
 	}

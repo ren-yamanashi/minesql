@@ -1,0 +1,19 @@
+.recovery-operate-legend .is-by::before {
+  border: 1px solid #2f6fbf;
+  background: #dfebfa;
+}
+
+.recovery-operate-legend .is-dirty::before {
+  border: 3px solid var(--warn);
+  background: var(--surface);
+}
+
+.recovery-operate-legend .is-torn::before {
+  border: 1px solid #b3261e;
+  background: repeating-linear-gradient(45deg, #b3261e 0 2px, transparent 2px 5px);
+}
+
+.recovery-operate-legend .is-skipped::before {
+  border: 1px dashed var(--outside);
+  background: var(--surface);
+}

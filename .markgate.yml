@@ -69,6 +69,14 @@ gates:
       - "spec/model/models/011_storage/005_redo/**"
       - "spec/visualize/src/pages/redo-commit-operate/simulate/run.test.ts"
       - "spec/visualize/src/pages/redo-checkpoint-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/recovery-operate/simulate/run.test.ts"
+
+  property-review-011-storage-010-recovery:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/010_recovery/**"
+      - "spec/visualize/src/pages/recovery-operate/simulate/run.test.ts"
 
   coverage-review-011-storage-003-buffer:
     hash: files
