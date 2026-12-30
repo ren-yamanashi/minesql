@@ -58,8 +58,8 @@ function restore(trace: Trace): void {
     path: visits("startup", "restore"),
     note:
       restored.length === 0
-        ? "状態が ACTIVE の undo ログは無いので、作り直すトランザクションは無い"
-        : `undo ログの状態が ACTIVE の${namesOf(restored)} を、進行中として作り直す。変えた行は、ほかのトランザクションから守られる`,
+        ? "状態が「進行中」の undo ログは無いので、作り直すトランザクションは無い"
+        : `undo ログの状態が「進行中」の${namesOf(restored)} を、進行中として作り直す。変えた行は、ほかのトランザクションから守られる`,
     rules: ["restore-from-undo", "restored-state", ...(restored.length === 0 ? [] : ["implicit-lock"])],
     focus: { pages: undoPages, transactions: restored },
   });

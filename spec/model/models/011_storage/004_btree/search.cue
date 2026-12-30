@@ -531,7 +531,7 @@ rules: {
 			{part: "statement", on: "通るブランチノード", mode: "X", at: "降りる先のリーフノードを選んだ後、リーフノードのページを読む前"},
 			{part: "exceptions.2", on: "ルートノード", mode: "SX", orStronger: true},
 		]
-		reasons: [{part: "exceptions.2", text: "segment のヘッダーを持つため"}]
+		reasons: [{part: "exceptions.2", text: "segment header を持つため"}]
 		links: [
 			{to: "rules.latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)", as: "refines"},
 			{to: "terms.pessimistic"},
@@ -539,8 +539,8 @@ rules: {
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "relations.index-root"},
 			{to: "rules.root-segment-headers"},
-			{to: "layouts.page-header", part: "fields.リーフノード用の segment ヘッダー"},
-			{to: "layouts.page-header", part: "fields.ブランチノード用の segment ヘッダー"},
+			{to: "layouts.page-header", part: "fields.リーフノード用の segment header"},
+			{to: "layouts.page-header", part: "fields.ブランチノード用の segment header"},
 			{to: "rules.split-propagate"},
 			{to: "rules.merge-relink"},
 		]
@@ -772,7 +772,7 @@ rules: {
 			{part: "statement", action: "hold", on: "ページ", until: "操作の終わり"},
 			{part: "notes.1", action: "hold", on: "ルートノード"},
 		]
-		reasons: [{part: "notes.1", kind: "because", text: "segment のヘッダーを持つページを変えていることが多い"}]
+		reasons: [{part: "notes.1", kind: "because", text: "segment header を持つページを変えていることが多い"}]
 		links: [
 			{to: "rules.tree-latch-release"},
 			{to: "rules.pessimistic-branch-latch"},

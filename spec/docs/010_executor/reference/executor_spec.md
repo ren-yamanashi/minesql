@@ -126,7 +126,7 @@
 - 積 (行の位置の順で合わせ、主キーの範囲走査は絞り込みにだけ使う): [rowid_ordered_retrieval.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/rowid_ordered_retrieval.h#L44-L61)
 - 和 (行の位置の順に合わせ、行をクラスタ化インデックスから読む): [rowid_ordered_retrieval.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/rowid_ordered_retrieval.h#L157-L168)
 
-#### インデックスコンディションプッシュダウン
+#### インデックス条件プッシュダウン
 
 - 既定で有効: [sys_vars.cc の OPTIMIZER_SWITCH_DEFAULT](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L200-L216)
 - 逆順の読み取りでは渡さない: [sql_select.cc の push_index_cond](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L2964-L2965)

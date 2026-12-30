@@ -10,7 +10,7 @@ export const shortNames: Record<PageId, string> = {
   header: "ヘッダー",
 };
 
-const stateNames: Record<UndoState, string> = { unused: "undo ログは無い", active: "ACTIVE", kept: "取っておく" };
+const stateNames: Record<UndoState, string> = { unused: "undo ログは無い", active: "進行中", kept: "取っておく" };
 
 const PAD = 8;
 const INSIDE = COLUMN.width - PAD * 2;

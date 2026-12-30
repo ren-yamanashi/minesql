@@ -498,7 +498,7 @@ describe("run, どの操作の列でも", () => {
     });
   });
 
-  it("正常終了の設定 0 は ACTIVE の undo ログも History List の中身も残さず、1 と 2 は復元したものを戻さずに残す", async () => {
+  it("正常終了の設定 0 は「進行中」の undo ログも History List の中身も残さず、1 と 2 は復元したものを戻さずに残す", async () => {
     await checkEach(() => (before, one, frames) => {
       if (one.kind !== "shutdown") return;
       const active = (server: Server) => TRANSACTIONS.filter((id) => undoOf(server, id).state === "active");

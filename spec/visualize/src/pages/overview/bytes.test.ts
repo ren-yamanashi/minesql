@@ -104,7 +104,7 @@ describe("bytesOf", () => {
     const record = bytesOf({ kind: "record", name: "70" }, leaf).cells;
 
     // THEN
-    expect(header.find(({ name }) => name === "リーフノード用の segment ヘッダー")?.text).toContain(
+    expect(header.find(({ name }) => name === "リーフノード用の segment header")?.text).toContain(
       "使うとき: ルートノード",
     );
     expect(record.find(({ name }) => name === "行バージョン")?.text).toContain("あるとき: 行バージョンのあるテーブル");

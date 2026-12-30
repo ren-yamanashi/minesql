@@ -2000,7 +2000,7 @@
     "module": "011_storage/004_btree",
     "texts": [
       "レコードが 1 つだけのノードでの削除で、ノードを空の状態に作り直す",
-      "ファイルヘッダー、レベル、インデックス ID、リーフノード用とブランチノード用の segment ヘッダーは、作り直す前の値のまま残す"
+      "ファイルヘッダー、レベル、インデックス ID、リーフノード用とブランチノード用の segment header は、作り直す前の値のまま残す"
     ]
   },
   "011_storage/004_btree:rules.max-trx-id-on-recreate": {
@@ -2081,8 +2081,8 @@
   "011_storage/004_btree:rules.root-segment-headers": {
     "module": "011_storage/004_btree",
     "texts": [
-      "ルートノードだけが、2 つの segment のヘッダーをページヘッダーに持つ",
-      "ルートノードがページヘッダーに持つ segment のヘッダーの数",
+      "ルートノードだけが、2 つの segment header をページヘッダーに持つ",
+      "ルートノードがページヘッダーに持つ segment header の数",
       "つ"
     ]
   },
@@ -2385,7 +2385,7 @@
       "SX 以上で取る",
       "通るブランチノード",
       "降りる先のリーフノードを選んだ後、リーフノードのページを読む前",
-      "segment のヘッダーを持つため"
+      "segment header を持つため"
     ]
   },
   "011_storage/004_btree:rules.branch-unreached-pointer-size": {
@@ -2507,7 +2507,7 @@
       "操作の終わり",
       "ルートノード",
       "ルートノードのページラッチも解放しない",
-      "segment のヘッダーを持つページを変えていることが多い"
+      "segment header を持つページを変えていることが多い"
     ]
   },
   "011_storage/004_btree:rules.no-tree-latch-keep-by-page-kind": {
@@ -2906,9 +2906,9 @@
       "リーフノード",
       "インデックス ID",
       "このノードを持つインデックスの ID",
-      "リーフノード用の segment ヘッダー",
+      "リーフノード用の segment header",
       "ルートノード",
-      "ブランチノード用の segment ヘッダー"
+      "ブランチノード用の segment header"
     ]
   },
   "011_storage/004_btree:layouts.secondary-record": {

@@ -175,7 +175,7 @@ rules: {
 		shape:      "formula"
 		name:       "空きの確認の余白"
 		expression: "スレッドが並行して書く分の余白 + 動的メタデータの余白"
-		terms:      [{term: "動的メタデータの余白", meaning: "次のチェックポイントでディクショナリの控えに書く動的メタデータの redo ログの大きさ"}]
+		terms:      [{term: "動的メタデータの余白", meaning: "次のチェックポイントで控えに書く動的メタデータの redo ログの大きさ"}]
 		notes:      ["2 つの和をデータのバイト数とみなし、LSN の式で直した値を使う"]
 		links: [
 			{to: "rules.concurrency-margin"},

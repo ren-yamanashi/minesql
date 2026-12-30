@@ -44,7 +44,7 @@ responsibilities: {
 		of:   "recovery.metadata"
 		does: true
 		name: "動的メタデータの書き戻し"
-		text: "redo ログから集めた動的メタデータを、ディクショナリの控えに書く"
+		text: "redo ログから集めた動的メタデータを、控えに書く"
 		links: [
 			{to: "terms.dynamic-metadata"},
 			{to: "rules.write-back-metadata"},

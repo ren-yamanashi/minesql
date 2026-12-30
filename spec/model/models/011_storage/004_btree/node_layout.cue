@@ -83,8 +83,8 @@ layouts: {
 			{name: "最大のトランザクション ID", at: 56, size: 8, unit: "byte", when: "セカンダリインデックスのリーフノード"},
 			{name: "レベル", at: 64, size: 2, unit: "byte", values: {"0": "リーフノード"}},
 			{name: "インデックス ID", at: 66, size: 8, unit: "byte", meaning: "このノードを持つインデックスの ID"},
-			{name: "リーフノード用の segment ヘッダー", at: 74, size: 10, unit: "byte", when: "ルートノード"},
-			{name: "ブランチノード用の segment ヘッダー", at: 84, size: 10, unit: "byte", when: "ルートノード"},
+			{name: "リーフノード用の segment header", at: 74, size: 10, unit: "byte", when: "ルートノード"},
+			{name: "ブランチノード用の segment header", at: 84, size: 10, unit: "byte", when: "ルートノード"},
 		]
 		links: [
 			{to: "elements.btree.node.pageHeader", part: "attributes.ページディレクトリのスロット数"},
