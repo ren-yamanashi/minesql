@@ -34,7 +34,7 @@ layouts: {
 			{name: "形式", at: 0, size: 4, unit: "byte", meaning: "redo ログの形式の値", values: {"6": "8.0.30 以降の形"}},
 			{name: "ログの UUID", at: 4, size: 4, unit: "byte", meaning: "データディレクトリを作ったときに決める値 (別のデータディレクトリのファイルが混ざったことを起動時に見つけるため)"},
 			{name: "最初の LSN", at: 8, size: 8, unit: "byte", meaning: "このファイルが受け持つ最初の LSN (512 の倍数)"},
-			{name: "作成者", at: 16, size: 32, unit: "byte", meaning: "ファイルを作ったサーバーの名前と版の文字列 (31 バイトまで、残りは 0)"},
+			{name: "作成者", at: 16, size: 32, unit: "byte", meaning: "ファイルを作ったサーバーの名前とバージョンの文字列 (31 バイトまで、残りは 0)"},
 			{
 				name:    "フラグ"
 				at:      48

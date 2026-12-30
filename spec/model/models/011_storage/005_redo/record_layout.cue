@@ -35,7 +35,7 @@ layouts: {
 		fields: [
 			{name: "型", at: {order: 1}, unit: "byte"},
 			{name: "テーブル ID", at: {order: 2}, unit: "byte", meaning: "64 ビットの値で、0xFF で区切る形で書く"},
-			{name: "版", at: {order: 3}, unit: "byte", meaning: "64 ビットの値で、0xFF で区切る形で書く"},
+			{name: "バージョン", at: {order: 3}, unit: "byte", meaning: "64 ビットの値で、0xFF で区切る形で書く"},
 		]
 		links: [
 			{to: "layouts.record-head", as: "refines"},
@@ -49,7 +49,7 @@ layouts: {
 		name: "インデックスの情報 (8.0.30 以降の形)"
 		base: "インデックスの情報の先頭"
 		fields: [
-			{name: "形式の版", at: {order: 1}, size: 1, unit: "byte", meaning: "1"},
+			{name: "形式のバージョン", at: {order: 1}, size: 1, unit: "byte", meaning: "1"},
 			{
 				name: "フラグ"
 				at:   {order: 2}
