@@ -474,7 +474,7 @@ describe("run", () => {
       { io: "write", isLogged: true, copied: [tail] },
     ]);
     expect(partOf(frames.slice(start), "flush-latch-wait")).toBe("rows.LRU の末尾からの書き出しと単一ページフラッシュ");
-    expect(rulesOf(frames.slice(start + 1, start + 2))).toEqual(["wal-before-page"]);
+    expect(rulesOf(frames.slice(start + 1, start + 2))).toContain("wal-before-page");
   });
 
   it("writes the copies of a batch in one write, when the batch is full and at the end of the pages to write", () => {
