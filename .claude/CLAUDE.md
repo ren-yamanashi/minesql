@@ -2,7 +2,7 @@
 
 MineSQL is a relational database written in Go from scratch, modeled on MySQL (InnoDB), to understand how an RDB works inside. It is for learning and research, not for production use.
 
-- `server` is a reference implementation that does not match the specification and will be removed.
+- `server` is a reference implementation that does not match the specification and will be removed. `vp run test` and `vp run lint` at the root, and CI through them, leave it out. When the implementation of the server starts, add `--filter ./server` to `packages` in `vite.config.ts` again, so that both run for it.
 - `__legacy/` is kept out of git and holds code that is no longer maintained, such as the spec-viz experiment. Do not read it or base new work on it.
 - Files of one session (task documents, one-off output, scratch code) go in `.claude/<session-id>/<name>/`, which is not committed. Use it instead of `/tmp`. For tasks with design decisions, follow skill: task-workflow.
 
@@ -40,7 +40,7 @@ Verify in detail by default. Back each claim of a report with the actual code, i
 ## Commands
 
 ```sh
-vp run test                 # tests of all packages (at the root)
+vp run test                 # tests of spec-model and spec-visualize (at the root)
 vp run lint                 # golangci-lint (at the root)
 vp run check                # format check and the checks of spec-model (at the root)
 vp run check:review         # fails when the files of a review changed after its last record (at the root)
