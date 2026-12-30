@@ -31,7 +31,7 @@ const rowsOf = ({ rows }: Server): [RowId, Row][] =>
 const by = fc.constantFrom(...SESSIONS);
 const row = fc.constantFrom(...ROWS);
 const value = fc.integer({ min: 0, max: 5 });
-const operations = fc.array(
+const anyOperations = fc.array(
   fc.oneof(
     { weight: 6, arbitrary: fc.record({ by, kind: fc.constant("insert" as const), row, value }) },
     { weight: 12, arbitrary: fc.record({ by, kind: fc.constant("update" as const), row, value }) },
@@ -43,6 +43,13 @@ const operations = fc.array(
   ),
   { maxLength: 80, size: "max" },
 );
+// From the start alone, hardly any list has an undo log of insertions that is too large to keep
+const operations = fc
+  .tuple(fc.constantFrom(0, 0, 3, 5), anyOperations)
+  .map(([count, list]): Operation[] => [
+    ...ROWS.slice(3, 3 + count).map((id): Operation => ({ by: "A", kind: "insert", row: id, value: 1 })),
+    ...list,
+  ]);
 
 type Played = {
   before: Server;
@@ -89,7 +96,57 @@ const everyOperation = async (check: (played: Played) => void): Promise<void> =>
     { numRuns: 1000 },
   );
 
+const has = (rule: string) => (played: Played) => rulesOf(played.frames).includes(rule);
+const SCENES: Record<string, (played: Played) => boolean> = {
+  "an undo log gets a second page": has("add-page"),
+  "a rollback frees the second page": ({ before, operation, now }) => {
+    if (operation.kind !== "rollback-statement") return false;
+    const count = (server: Server) => logsOf(server).reduce((sum, { pages }) => sum + pages.length, 0);
+    return count(now) < count(before) && logsOf(now).length === logsOf(before).length;
+  },
+  "a small undo log is kept": has("log-state-at-end/rows.1"),
+  "a large undo log of insertions is freed": has("log-state-at-end/rows.2"),
+  "a large undo log of updates waits for the purge": has("log-state-at-end/rows.3"),
+  "a kept undo log of insertions is used again": has("reuse-insert-log"),
+  "a kept undo log of updates is used again": has("reuse-update-log"),
+  "a row is inserted over a delete mark": has("log-of-insert-over-delete-marked"),
+  "a rollback puts the delete mark back": has("rollback-actions/rows.削除マークつきの行の更新"),
+  "a rollback takes a delete mark off": has("rollback-actions/rows.削除マーク"),
+  "a rollback removes an inserted row": has("rollback-actions/rows.挿入"),
+  "a statement is undone after another one of the transaction": ({ before, operation }) =>
+    operation.kind === "rollback-statement" && (before.sessions[operation.by]?.savepoint ?? 0) > 0,
+  "a transaction is undone over two statements": ({ before, operation }) => {
+    const session = operation.kind === "rollback" ? before.sessions[operation.by] : undefined;
+    return session !== undefined && session.savepoint > 0 && session.next > session.savepoint;
+  },
+  "a transaction with both undo logs ends": ({ before, operation }) =>
+    operation.kind === "commit" && Object.keys(before.sessions[operation.by]?.slots ?? {}).length === 2,
+  "another transaction is in progress when one ends": ({ before, operation }) =>
+    operation.kind === "commit" && Object.values(before.sessions).filter((one) => one !== undefined).length === 2,
+  "a history list has undo logs already when one is added": ({ before, now }) =>
+    SEGMENTS.some((id) => {
+      const [old, added] = [before.segments[id].history.length, now.segments[id].history.length];
+      return old > 0 && added > old;
+    }),
+};
+
 describe("run", () => {
+  it("reaches every scene in the lists of one run of a property", async () => {
+    // GIVEN the same lists every time
+    const lists = await fc.sample(operations, { numRuns: 1000, seed: 1 });
+
+    // WHEN
+    const seen = new Set<string>();
+    for (const list of lists) {
+      for (const played of play(list)) {
+        for (const [name, isIn] of Object.entries(SCENES)) if (isIn(played)) seen.add(name);
+      }
+    }
+
+    // THEN
+    expect(Object.keys(SCENES).filter((name) => !seen.has(name))).toEqual([]);
+  });
+
   it("writes what the row was before it changes the row", () => {
     // GIVEN
     const server = startServer();

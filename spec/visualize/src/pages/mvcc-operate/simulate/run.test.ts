@@ -36,15 +36,15 @@ const value = fc.integer({ min: 0, max: 5 });
 const operations = fc.array(
   fc.oneof(
     {
-      weight: 5,
+      weight: 10,
       arbitrary: fc.record({ by, kind: fc.constant("begin" as const), level: fc.constantFrom(...LEVELS) }),
     },
-    { weight: 4, arbitrary: fc.record({ by, kind: fc.constant("read" as const), row }) },
-    { weight: 4, arbitrary: fc.record({ by, kind: fc.constant("insert" as const), row, value }) },
+    { weight: 8, arbitrary: fc.record({ by, kind: fc.constant("read" as const), row }) },
+    { weight: 6, arbitrary: fc.record({ by, kind: fc.constant("insert" as const), row, value }) },
     { weight: 5, arbitrary: fc.record({ by, kind: fc.constant("update" as const), row, value }) },
-    { weight: 4, arbitrary: fc.record({ by, kind: fc.constant("delete" as const), row }) },
+    { weight: 6, arbitrary: fc.record({ by, kind: fc.constant("delete" as const), row }) },
     { weight: 3, arbitrary: fc.record({ by, kind: fc.constant("commit" as const) }) },
-    { weight: 2, arbitrary: fc.record({ by, kind: fc.constant("rollback" as const) }) },
+    { weight: 4, arbitrary: fc.record({ by, kind: fc.constant("rollback" as const) }) },
     { weight: 3, arbitrary: fc.constant(purge) },
   ),
   { maxLength: 80, size: "max" },
@@ -80,7 +80,62 @@ const everyOperation = async (check: (played: Played) => void): Promise<void> =>
     { numRuns: 1000 },
   );
 
+const has = (rule: string) => (played: Played) => rulesOf(played.frames).includes(rule);
+/** A rollback compares by the rule of the visibility too. */
+const hasRead = (rule: string) => (played: Played) => played.operation.kind === "read" && has(rule)(played);
+const openViews = ({ sessions }: Server): number => SESSIONS.filter((one) => sessions[one]?.view !== undefined).length;
+const SCENES: Record<string, (played: Played) => boolean> = {
+  "a read goes back over a transaction that was in progress": hasRead("visibility"),
+  "a read goes back over a transaction that started after the Read View": hasRead("visibility/rows.2"),
+  "a read sees a transaction that ended before an older one did": hasRead("visibility/rows.4"),
+  "a read finds no version of a row that was inserted later": has("insert-has-no-previous"),
+  "a read goes back over an update": has("previous-version/rows.既存の行の更新"),
+  "a read goes back over a delete mark": has("previous-version/rows.削除マーク"),
+  "a read goes back over an insertion on a delete mark": has("previous-version/rows.削除マークつきの行の更新"),
+  "a read skips a row with a delete mark": has("skip-delete-marked"),
+  "a Read View is made before the first change of its transaction": has("rewrite-view-creator"),
+  "a read in READ COMMITTED comes after the end of a transaction": ({ operation, before, expectedBefore }) => {
+    if (operation.kind !== "read" || before.sessions[operation.by]?.level !== "READ COMMITTED") return false;
+    return expectedBefore.ended.size > 1;
+  },
+  "two Read Views are open": ({ now }) => openViews(now) > 1,
+  "the purge stops at the limit": has("purge-limit"),
+  "the purge has the next undo log of a segment to read": has("requeue/otherwise"),
+  "the purge reads nothing, as a Read View is open": ({ operation, before, now }) =>
+    operation.kind === "purge" &&
+    openViews(before) > 0 &&
+    historyOf(before).length > 0 &&
+    historyOf(now).length === historyOf(before).length,
+  "the purge copies a Read View of a transaction with an ID": has("purge-view-creator"),
+  "the purge skips an undo log without a delete mark": has("skip-log-without-delete-mark"),
+  "the purge removes a row": has("clustered-removable/cases.1"),
+  "the purge leaves a row that was inserted again": has("clustered-removable/otherwise"),
+  "a worker of the purge has nothing to do": has("worker-does-nothing"),
+  // The step that removes the row has this rule alone, and the one that compares has the visibility beside it
+  "a rollback removes a row put back to a delete mark": ({ frames }) =>
+    frames.some(({ rules: refs = [] }) => refs.length === 1 && refs[0].rule === "remove-restored-delete-marked"),
+  "a rollback keeps a row put back to a delete mark": ({ operation, before, now }) =>
+    operation.kind === "rollback" &&
+    ROWS.some((id) => now.rows[id]?.isDeleted && before.rows[id]?.by === before.sessions[operation.by]?.id),
+};
+
 describe("run", () => {
+  it("reaches every scene in the lists of one run of a property", async () => {
+    // GIVEN the same lists every time
+    const lists = await fc.sample(operations, { numRuns: 1000, seed: 1 });
+
+    // WHEN
+    const seen = new Set<string>();
+    for (const list of lists) {
+      for (const played of play(list)) {
+        for (const [name, isIn] of Object.entries(SCENES)) if (isIn(played)) seen.add(name);
+      }
+    }
+
+    // THEN
+    expect(Object.keys(SCENES).filter((name) => !seen.has(name))).toEqual([]);
+  });
+
   it("goes back over the versions that a Read View does not see", () => {
     // GIVEN
     const server = after(startServer(), [
