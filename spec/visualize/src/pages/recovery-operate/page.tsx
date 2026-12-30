@@ -6,7 +6,7 @@ import { Explanations, Scaled } from "./explanation";
 import { flows } from "./model-text";
 import { type Server, startServer } from "./server";
 import { ServerView } from "./server-view";
-import { type Operation, operationText, run } from "./simulate/run";
+import { type Operation, operationText, run, runAll } from "./simulate/run";
 import type { Frame } from "./simulate/trace";
 import "../operate/page.css";
 import "./page.css";
@@ -17,18 +17,20 @@ export default function RecoveryOperatePage() {
   return <Operate key={named} named={named} />;
 }
 
-const playedOf = (server: Server, operation: Operation) => ({
+const playedOf = ({ server, operations, name }: Example) => ({
   before: server,
-  title: operationText(operation),
-  frames: run(server, operation),
+  title: name ?? operationText(operations[0]),
+  frames: runAll(server, operations),
 });
 
 function Operate({ named }: { named: string | null }) {
   const example = examples.find(({ title }) => title === named);
-  const player = usePlayer<Server, Frame>(startServer(), () => example && playedOf(example.server, example.operation));
+  const player = usePlayer<Server, Frame>(startServer(), () => example && playedOf(example));
   const { before, frames, frame } = player;
-  const start = (server: Server, operation: Operation) =>
-    player.play(server, operationText(operation), run(server, operation));
+  const showExample = (one: Example) => {
+    const { before: server, title, frames: shown } = playedOf(one);
+    player.play(server, title, shown);
+  };
   // An operation takes the server that the one before leaves, even when the reader has not reached its last step
   const latest = frames.at(-1)?.server ?? before;
 
@@ -36,9 +38,9 @@ function Operate({ named }: { named: string | null }) {
     <div className="operate">
       <Controls
         server={latest}
-        onRun={(operation) => start(latest, operation)}
+        onRun={(operation: Operation) => player.play(latest, operationText(operation), run(latest, operation))}
         onReset={(next) => player.play(next, "", [])}
-        onExample={({ server, operation }: Example) => start(server, operation)}
+        onExample={showExample}
       />
       <Player
         flows={flows}

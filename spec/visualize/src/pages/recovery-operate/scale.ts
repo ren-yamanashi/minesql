@@ -15,7 +15,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "ページ、行、トランザクションの数",
     real: "上限は、もっと大きい",
-    here: `データのページは 2 枚、行は 4 つ、トランザクションは ${TRANSACTIONS.length} つ。1 つのトランザクションの変更は ${CHANGES} 回まで`,
+    here: `データページは 2 枚、行は 4 つ、トランザクションは ${TRANSACTIONS.length} つ。1 つのトランザクションの変更は ${CHANGES} 回まで`,
   },
   {
     name: "トランザクション ID",
@@ -38,9 +38,19 @@ export const scaled: { name: string; real: string; here: string }[] = [
     here: "省く。クラッシュで残るのは、同期が済んだ分だけになる",
   },
   {
+    name: "コミットが待つ同期",
+    real: "コミットは、redo ログの同期を要求して待つ",
+    here: "コミットは待つだけで、同期は別のボタンで進める",
+  },
+  {
     name: "undo ログの割り当て",
     real: "undo スロットと undo ログのヘッダーの変更も、redo ログに記録する",
     here: "最初の undo ログレコードを書く redo ログレコードに含める",
+  },
+  {
+    name: "「取っておく」undo ログ",
+    real: "次のトランザクションが使い直す",
+    here: "省く。トランザクションごとに、別の undo ページを使う",
   },
   {
     name: "戻し終えた undo ログレコード",
@@ -79,8 +89,8 @@ export const scaled: { name: string; real: string; here: string }[] = [
   },
   {
     name: "ディクショナリを変更していたトランザクションと、DDL ログ",
-    real: "バックグラウンドでのロールバックより先に、戻す、再生する",
-    here: "省く。その段を、該当するものが無いものとして通る",
+    real: "バックグラウンドでのロールバックより先に、トランザクションを戻し、DDL ログを再生する",
+    here: "省く。そのステップを、該当するものが無いものとして通る",
   },
   {
     name: "動的メタデータ",

@@ -138,10 +138,10 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "rationales.collect-then-apply": {
-    "pages": ["recovery-overview", "recovery-operate"]
+    "pages": ["recovery-overview"]
   },
   "rationales.implicit-lock-only": {
-    "pages": ["recovery-overview", "recovery-operate"]
+    "pages": ["recovery-overview"]
   },
   "rationales.dictionary-first": {
     "pages": ["recovery-overview"]
@@ -312,7 +312,7 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "rules.shutdown-setting": {
-    "pages": ["recovery-overview", "recovery-operate"]
+    "pages": ["recovery-overview"]
   },
   "rules.shutdown-by-setting": {
     "pages": ["recovery-overview", "recovery-operate"]

@@ -2,6 +2,7 @@ import { visits } from "../../operate/simulate/trace";
 import {
   currentLsn,
   dirtyPages,
+  filePageThen,
   historyOf,
   inState,
   type PageId,
@@ -39,7 +40,7 @@ export function crashInWrite(trace: Trace, page: PageId): string {
     note: "ページの前の部分だけが新しくなり、チェックサムが合わない破損したページになる。メモリにあったものは消える",
     focus: { files: [page] },
   });
-  return `データファイルの${page === "header" ? "" : " "}${pageThen(page, "は")}破損した。ダブルライトファイルには、正しいコピーがある`;
+  return `${filePageThen(page, "は")}破損した。ダブルライトファイルには、正しいコピーがある`;
 }
 
 /** Closes the connections, which rolls back their transactions. */

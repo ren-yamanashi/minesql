@@ -14,7 +14,8 @@ import type { Trace } from "./trace";
 
 /** Writes the right copy over each torn page. */
 export function repair(trace: Trace): void {
-  const { pages, copies } = trace.disk;
+  const { pages } = trace.disk;
+  const { copies = [] } = trace.memory;
   const torn = copies.filter(({ page }) => pages[page].isTorn);
   trace.show({
     text: "データファイルのページを、コピーと比べる",
@@ -85,7 +86,7 @@ function applyTo(trace: Trace, id: PageId): void {
   const judged = hash.map((entry): HashEntry => {
     const { record, page, end } = entry;
     if (page !== id || record.change === undefined) return entry;
-    if (record.start < lsn) return { ...entry, fate: "skipped" };
+    if (record.start < from) return { ...entry, fate: "skipped" };
     body = applyChange(body, record.change);
     lsn = end;
     firstLsn ??= record.start;
@@ -95,8 +96,8 @@ function applyTo(trace: Trace, id: PageId): void {
   const count = (fate: HashEntry["fate"]) => judged.filter((one) => one.page === id && one.fate === fate).length;
   const [applied, skipped] = [count("applied"), count("skipped")];
   const notes = [
-    ...(applied === 0 ? [] : [`開始 LSN が Page LSN 以上の ${applied} つを適用する`]),
-    ...(skipped === 0 ? [] : [`開始 LSN が Page LSN より小さい ${skipped} つは、もうページに入っているので適用しない`]),
+    ...(applied === 0 ? [] : [`開始 LSN が Page LSN 以上の ${applied} 個を適用する`]),
+    ...(skipped === 0 ? [] : [`開始 LSN が Page LSN より小さい ${skipped} 個は、もうページに入っているので適用しない`]),
   ];
   trace.show({
     text:

@@ -86,6 +86,9 @@ const pageNames: Record<PageId, string> = {
 export const pageName = (id: PageId): string => pageNames[id];
 /** The name before a word in Japanese. Only a name that ends in a number has a space after it. */
 export const pageThen = (id: PageId, word: string): string => `${pageName(id)}${id === "header" ? "" : " "}${word}`;
+/** The same with the file it is in. Only a name that starts in English has a space before it. */
+export const filePageThen = (id: PageId, word: string): string =>
+  `データファイルの${pageName(id).startsWith("undo") ? " " : ""}${pageThen(id, word)}`;
 
 export const endOf = ({ start }: LogRecord): number => start + RECORD;
 const lastLsn = (records: readonly LogRecord[], none: number): number => {

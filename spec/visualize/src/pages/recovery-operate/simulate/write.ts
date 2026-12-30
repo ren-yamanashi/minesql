@@ -5,6 +5,7 @@ import {
   dirtyPages,
   type Disk,
   type DiskPage,
+  filePageThen,
   type Memory,
   type Page,
   type PageId,
@@ -67,7 +68,7 @@ export function writePages(trace: Trace, pages: readonly PageId[], path?: Visit[
 
 export function writePage(trace: Trace, page: PageId): string {
   writePages(trace, [page]);
-  return `データファイルの${page === "header" ? "" : " "}${pageThen(page, "は")}、Page LSN ${trace.disk.pages[page].lsn} になった`;
+  return `${filePageThen(page, "は")}、Page LSN ${trace.disk.pages[page].lsn} になった`;
 }
 
 /** What the page holds when its write stops halfway. Only its first row is the new one. */

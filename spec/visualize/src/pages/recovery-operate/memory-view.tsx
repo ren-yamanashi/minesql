@@ -1,4 +1,4 @@
-import { longText, Records, shortText } from "./log-strip";
+import { longText, Omitted, Records, shortText } from "./log-strip";
 import { PageCell } from "./page-cells";
 import { CARD_HEIGHT, COLUMN, columnOf, LEFT, MEMORY, ROW_TOPS, STRIP_HEIGHT, type Strip, WIDTH } from "./place";
 import {
@@ -19,7 +19,7 @@ const stateNames: Record<TransactionState, string> = {
   committed: "コミット済み",
   restored: "進行中 (復元した)",
   "rolled-back": "戻し終えた",
-  ended: "作り直さない",
+  ended: "終わっている (作り直さない)",
 };
 
 function Card({ transaction: { id, state }, isFocused }: { transaction: Transaction; isFocused: boolean }) {
@@ -34,7 +34,7 @@ function Card({ transaction: { id, state }, isFocused }: { transaction: Transact
       <text className="recovery-page-name" x={x + 8} y={y + 19}>
         トランザクション {id}
       </text>
-      <text x={x + 8} y={y + 36}>
+      <text className="recovery-small" x={x + 8} y={y + 36}>
         {stateNames[state]}
       </text>
     </g>
@@ -143,6 +143,7 @@ function LogBuffer({ memory, strip, isFocused }: { memory: Memory; strip: Strip;
         </text>
       )}
       <Records strip={strip} records={strip.buffered} y={y} />
+      <Omitted count={strip.left.buffered} y={y} />
     </g>
   );
 }

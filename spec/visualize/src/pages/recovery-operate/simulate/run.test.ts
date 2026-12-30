@@ -27,7 +27,7 @@ import {
   transactionOf,
   undoOf,
 } from "../server";
-import { after, canRun, type Operation, run } from "./run";
+import { after, canRun, type Operation, run, runAll } from "./run";
 import type { Frame } from "./trace";
 
 const change = (by: TransactionId, row: RowId): Operation => ({ kind: "change", by, row });
@@ -112,9 +112,9 @@ describe("run", () => {
 
   const outcomes: Record<string, { values: number[]; states: string[]; shows: string[] }> = {
     "コミットした変更は残り、していない変更は消える": {
-      values: [101, 20, 201, 40],
-      states: ["ended", "restored", "idle"],
-      shows: ["apply-by-page-lsn", "restored-state"],
+      values: [101, 20, 30, 40],
+      states: ["ended", "rolled-back", "idle"],
+      shows: ["apply-by-page-lsn", "restored-state", "rollback-as-usual"],
     },
     コミットの同期の前にクラッシュした: {
       values: [101, 20, 30, 40],
@@ -158,20 +158,21 @@ describe("run", () => {
     const example = examples.find((one) => one.title === title) as (typeof examples)[number];
 
     // WHEN
-    const frames = run(example.server, example.operation);
+    const frames = runAll(example.server, example.operations);
 
     // THEN
     expect(valuesOf(last(frames))).toEqual(values);
     expect(statesOf(last(frames))).toEqual(states);
     expect(rulesOf(frames)).toEqual(expect.arrayContaining(shows));
+    expect(frames.findIndex(({ result }) => result !== undefined)).toBe(frames.length - 1);
   });
 
   it("正常終了の設定 0 は、復元したトランザクションを戻し、History List を空にして、全部のページを書き出す", () => {
     // GIVEN
-    const { server, operation } = examples[8];
+    const { server, operations: shutdown } = examples[8];
 
     // WHEN
-    const stopped = last(run(server, operation));
+    const stopped = last(runAll(server, shutdown));
     const started = run(stopped, start);
 
     // THEN
@@ -205,9 +206,10 @@ describe("run", () => {
 
     // THEN
     expect(started.at(-1)?.result).toBe(
-      "トランザクション 1 の変更は残った (a = 101)。トランザクション 2 の変更は、これから戻す。トランザクション 3 の変更は、redo ログがディスクに届いていなかったので消えた",
+      "トランザクション 1 の変更は残った (a = 101)。トランザクション 2 の変更は、これから戻す。トランザクション 3 の変更は、redo ログがディスクに届いていなかったので消えた。次に「バックグラウンドで 1 つ戻す」を押すと戻る",
     );
-    expect(rolledBack.at(-1)?.result).toContain("トランザクション 2 の変更は、コミットしていなかったので戻した");
+    expect(rolledBack.at(-1)?.result).toContain("トランザクション 2 の変更は、コミットが済んでいなかったので戻した");
+    expect(rolledBack.at(-1)?.result).not.toContain("次に");
   });
 });
 
@@ -374,6 +376,16 @@ describe("run, どの操作の列でも", () => {
         expect(isTorn).toBe(false);
         expect(content).toEqual(wasTorn ? disk.copies.find((copy) => copy.page === id)?.content : old);
       }
+      const repairs = frames.filter((frame) => rulesOf([frame]).includes("repair-from-copy"));
+      expect(repairs.flatMap(({ focus }) => focus?.files ?? [])).toEqual(PAGES.filter((id) => disk.pages[id].isTorn));
+    });
+  });
+
+  it("起動の最初のステップで、ダブルライトファイルにあるコピーの全部がメモリに入る", async () => {
+    await checkEach(() => ({ disk }, { kind }, frames) => {
+      if (kind !== "start") return;
+      expect(rulesOf([frames[0]])).toEqual(["load-copies"]);
+      expect(memoryOf(frames[0].server).copies).toEqual(disk.copies);
     });
   });
 
@@ -467,6 +479,22 @@ describe("run, どの操作の列でも", () => {
       expect(undoOf(server, id).state).toBe("kept");
       expect(historyOf(server)).toEqual([id, ...historyOf(before)]);
       expect(ROWS.filter((name) => rowOf(server, name).by === id)).toEqual([]);
+    });
+  });
+
+  it("トランザクションを終える変更は、コミットでもロールバックでも、undo ログと History List と区切りの 1 つの mini-transaction になる", async () => {
+    await checkEach(() => (_, { kind }, frames) => {
+      // A crash can cut the mini-transaction in the middle
+      if (kind === "crash" || kind === "crash-in-write") return;
+      const { disk, memory } = last(frames);
+      const all = [...disk.redo, ...(memory?.log ?? [])];
+      for (const [at, { by: id, change: one }] of all.entries()) {
+        if (one?.kind !== "undo-end") continue;
+        const group = all.slice(at, at + 3);
+        expect(group.map((record) => record.by)).toEqual([id, id, id]);
+        expect(group.map((record) => record.change?.kind)).toEqual(["undo-end", "history", undefined]);
+        expect(group.map(({ isAlone }) => isAlone)).toEqual([false, false, false]);
+      }
     });
   });
 

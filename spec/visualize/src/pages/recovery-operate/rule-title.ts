@@ -3,7 +3,7 @@ import { ruleOf } from "./model-text";
 /** Short names of the rules this page shows that the model gives no name, having only their sentences. */
 const TITLES: Record<string, string> = {
   "own-mini-transaction": "undo ログへの書き込みの mini-transaction",
-  "undo-redo-before-data": "undo ログとデータのページの redo ログレコードの順",
+  "undo-redo-before-data": "undo ログとデータページの redo ログレコードの順",
   "copy-on-commit": "redo ログレコードのコピーと、フラッシュリストに入れることの順",
   "to-history-on-commit": "コミットした undo ログの行き先",
   "mini-transaction-end-mark": "mini-transaction の終わりの区切り",

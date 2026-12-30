@@ -31,14 +31,24 @@ export const CARD_HEIGHT = 46;
 export const SHOWN = 16;
 export const CELL = 61;
 
-export type Strip = { synced: readonly LogRecord[]; buffered: readonly LogRecord[]; first: number };
+/** The records from the LSN `first`, with the numbers of the older ones that are left out. */
+export type Strip = {
+  synced: readonly LogRecord[];
+  buffered: readonly LogRecord[];
+  first: number;
+  left: { synced: number; buffered: number };
+};
 
 export function stripOf({ disk, memory }: Server): Strip {
   const end = memory === undefined ? syncedLsn(disk) : currentLsn(disk, memory);
-  const all = [...disk.redo, ...(memory?.log ?? [])];
+  const { redo } = disk;
+  const log = memory?.log ?? [];
+  const all = [...redo, ...log];
   const first = all.at(-SHOWN)?.start ?? all[0]?.start ?? end;
   const isShown = ({ start }: LogRecord) => start >= first;
-  return { synced: disk.redo.filter(isShown), buffered: (memory?.log ?? []).filter(isShown), first };
+  const [synced, buffered] = [redo.filter(isShown), log.filter(isShown)];
+  const left = { synced: redo.length - synced.length, buffered: log.length - buffered.length };
+  return { synced, buffered, first, left };
 }
 
 /** Where the LSN is on the strip of the redo log, which the log buffer shares. */

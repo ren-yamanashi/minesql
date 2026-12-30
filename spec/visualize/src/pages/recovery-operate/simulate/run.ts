@@ -101,21 +101,23 @@ function fatesOf({ transactions }: Stop, server: Server): Fate[] {
   });
 }
 
-/** Says what remains and what is gone, with the values that the changes left in the rows. */
+/** The name of the button that carries out the rollback. */
+export const ROLLBACK_NAME = "バックグラウンドで 1 つ戻す";
+
+/** Says what remains and what is gone, with the values that the changes left in the rows, and how to go on. */
 export function fateText(server: Server): string {
   const { fates = [], memory } = server;
+  const isLeft = (id: TransactionId) => memory !== undefined && transactionOf(memory, id).state === "restored";
   const texts = fates.map(({ id, is }) => {
     const name = `トランザクション ${id} の変更は`;
     if (is === "lost") return `${name}、redo ログがディスクに届いていなかったので消えた`;
-    if (is === "undone") {
-      const isLeft = memory !== undefined && transactionOf(memory, id).state === "restored";
-      return isLeft ? `${name}、これから戻す` : `${name}、コミットしていなかったので戻した`;
-    }
+    if (is === "undone") return isLeft(id) ? `${name}、これから戻す` : `${name}、コミットが済んでいなかったので戻した`;
     const rows = ROWS.filter((row) => rowOf(server, row).by === id).map(
       (row) => `${row} = ${rowOf(server, row).value}`,
     );
     return `${name}残った${rows.length === 0 ? "" : ` (${rows.join("、")})`}`;
   });
+  if (fates.some(({ id }) => isLeft(id))) texts.push(`次に「${ROLLBACK_NAME}」を押すと戻る`);
   return texts.length === 0 ? "止まる前のとおりの行が見える" : texts.join("。");
 }
 
@@ -163,6 +165,13 @@ export function run(server: Server, operation: Operation): Frame[] {
   else result = carryOut(trace, operation);
   const { frames } = trace;
   return frames.map((frame, at) => (at === frames.length - 1 ? { ...frame, server: trace.server, result } : frame));
+}
+
+/** The frames of the operations in a row, of which only the last frame has a result. */
+export function runAll(server: Server, operations: readonly Operation[]): Frame[] {
+  const frames: Frame[] = [];
+  for (const operation of operations) frames.push(...run(frames.at(-1)?.server ?? server, operation));
+  return frames.map((frame, at) => (at === frames.length - 1 ? frame : { ...frame, result: undefined }));
 }
 
 /** The server that a list of operations leaves. */

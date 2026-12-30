@@ -36,7 +36,7 @@ function judge(trace: Trace): boolean {
   const records =
     after === 0
       ? "チェックポイントより後の redo ログレコードは無い"
-      : `チェックポイントより後に、redo ログレコードが ${after} つある`;
+      : `チェックポイントより後に、redo ログレコードが ${after} 個ある`;
   trace.show({
     path: visits("startup", `is-needed:${isNeeded ? "yes" : "no"}`),
     text: isNeeded ? "クラッシュリカバリが要ると判定する" : "クラッシュリカバリは要らないと判定する",
@@ -113,7 +113,7 @@ export function startUp(disk: Disk): Trace {
       restored.length === 0
         ? "戻すトランザクションは無い"
         : `${namesOf(restored)} は、接続を受け付けた後もバックグラウンドで戻す`
-    }。${history === 0 ? "History List は空" : `パージは、History List に残っている ${history} つから続く`}`,
+    }。${history === 0 ? "History List は空" : `パージは、History List に残っている ${history} 個の undo ログから続く`}`,
     rules: ["rollback-rest-background", "purge-start"],
     focus: { pages: ["header"], transactions: restored },
   });

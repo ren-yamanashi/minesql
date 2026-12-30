@@ -2,7 +2,7 @@ import { useState } from "react";
 import { type Example, examples } from "./examples";
 import { type TransactionId, TRANSACTIONS } from "./scale";
 import { dirtyPages, pageName, type PageId, type RowId, ROWS, type Server, type Setting, startServer } from "./server";
-import { canRun, type Operation } from "./simulate/run";
+import { canRun, type Operation, ROLLBACK_NAME } from "./simulate/run";
 
 type Props = {
   server: Server;
@@ -81,7 +81,7 @@ export function Controls({ server, onRun, onReset, onExample }: Props) {
         {button("正常終了", { kind: "shutdown", setting })}
         <span className="operate-divider" />
         {button("起動する", { kind: "start" })}
-        {button("バックグラウンドで 1 つ戻す", { kind: "rollback" })}
+        {button(ROLLBACK_NAME, { kind: "rollback" })}
       </div>
       <div className="operate-row is-quiet">
         例で見る:

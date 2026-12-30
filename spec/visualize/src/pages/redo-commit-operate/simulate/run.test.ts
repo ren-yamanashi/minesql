@@ -206,7 +206,8 @@ const operation: fc.Arbitrary<Operation> = fc.oneof(
   { weight: 6, arbitrary: fc.record({ kind: fc.constantFrom("change", "reserve", "copy", "commit"), by }) },
   { weight: 4, arbitrary: fc.constantFrom(write, flush) },
 );
-const operations = fc.array(operation, { maxLength: 30 });
+// By the default size the lists have 10 operations at most
+const operations = fc.array(operation, { maxLength: 30, size: "max" });
 
 /** Runs the property on each operation that the state before it allows. */
 async function checkEach(property: (before: Log, one: Operation, frames: Frame[]) => void): Promise<void> {

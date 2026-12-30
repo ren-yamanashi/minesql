@@ -59,6 +59,16 @@ export function Records({ strip, records, y }: CellsProps) {
   });
 }
 
+/** Says at the left end of the strip how many older records it leaves out. */
+export function Omitted({ count, y }: { count: number; y: number }) {
+  if (count === 0) return null;
+  return (
+    <text className="recovery-small is-right" x={LEFT - 10} y={y + STRIP_HEIGHT + 11}>
+      ← 古い {count} 個は省略
+    </text>
+  );
+}
+
 type MarkProps = { x: number; y: number; text: string; isAbove: boolean };
 
 function Mark({ x, y, text, isAbove }: MarkProps) {
@@ -81,6 +91,7 @@ export function RedoStrip({ strip, checkpoint, synced, focused }: Props) {
   const y = ROW_TOPS.redo;
   const isOut = checkpoint < strip.first;
   const x = isOut ? LEFT : xOfLsn(strip, checkpoint);
+  const isSyncedOut = synced < strip.first;
   return (
     <g className="recovery-strip">
       {focused.redo && (
@@ -95,11 +106,17 @@ export function RedoStrip({ strip, checkpoint, synced, focused }: Props) {
       )}
       <line className="recovery-base" x1={LEFT} x2={WIDTH - 6} y1={y + STRIP_HEIGHT} y2={y + STRIP_HEIGHT} />
       <Records strip={strip} records={strip.synced} y={y} />
+      <Omitted count={strip.left.synced} y={y} />
       <g className={focused.checkpoint ? "is-focused" : undefined}>
         <Mark x={x} y={y} text={`${isOut ? "← " : ""}チェックポイントの LSN ${checkpoint}`} isAbove />
       </g>
       <g className={focused.redo ? "is-focused" : undefined}>
-        <Mark x={xOfLsn(strip, synced)} y={y} text={`同期が済んだ LSN ${synced}`} isAbove={false} />
+        <Mark
+          x={isSyncedOut ? LEFT : xOfLsn(strip, synced)}
+          y={y}
+          text={`${isSyncedOut ? "← " : ""}同期が済んだ LSN ${synced}`}
+          isAbove={false}
+        />
       </g>
     </g>
   );
