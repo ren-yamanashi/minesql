@@ -12,16 +12,16 @@
     "pages": ["undo-overview", "undo-operate"]
   },
   "elements.undo.log": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "elements.undo.log.header": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "elements.undo.log.page": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "elements.undo.log.record": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "elements.undo.historyList": {
     "pages": ["undo-overview", "undo-operate"]
@@ -30,13 +30,13 @@
     "reason": "Not shown yet: the simulation shows the steps of a change of a row, without naming the B+Tree that takes them"
   },
   "elements.btreeRecord": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "elements.transaction": {
     "pages": ["undo-overview", "undo-operate"]
   },
   "elements.readView": {
-    "reason": "Not shown yet: both pages name the Read View, without what it is"
+    "reason": "Not shown yet: the pages name the Read View, without what it is"
   },
   "elements.purge": {
     "reason": "Left out: the simulation says that it leaves the purge out, and the overview says only that the purge removes the undo logs"
@@ -69,13 +69,13 @@
     "pages": ["undo-overview", "undo-operate"]
   },
   "relations.log-header": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "relations.log-page": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "relations.log-records": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "relations.segment-history": {
     "pages": ["undo-overview", "undo-operate"]
@@ -108,13 +108,13 @@
     "reason": "Not shown yet: the simulation shows the steps of a change of a row, without naming the B+Tree that takes them"
   },
   "responsibilities.allocate": {
-    "pages": ["undo-operate"]
+    "pages": ["undo-operate", "undo-questions"]
   },
   "responsibilities.write-record": {
     "pages": ["undo-overview", "undo-operate"]
   },
   "responsibilities.rollback": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "responsibilities.history-list": {
     "pages": ["undo-overview", "undo-operate"]
@@ -144,10 +144,10 @@
     "pages": ["undo-overview"]
   },
   "rationales.keep-small-log": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "rationales.history-in-commit-order": {
-    "reason": "Not shown yet: both pages show the list in the order of the transaction numbers, without the reason that the purge can remove from the old end"
+    "reason": "Not shown yet: the overview and the simulation show the list in the order of the transaction numbers, without the reason that the purge can remove from the old end"
   },
   "rationales.fixed-configuration": {
     "reason": "Not shown yet: the pages give the values of the default configuration, without the statement that they are those of InnoDB"
@@ -171,25 +171,25 @@
     "pages": ["undo-overview"]
   },
   "rules.restore-value-source": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "rules.rollback-actions": {
-    "pages": ["undo-operate"]
+    "pages": ["undo-operate", "undo-questions"]
   },
   "rules.insert-missing-old-secondary": {
-    "reason": "Left out: the simulation says that the table has the clustered index alone"
+    "reason": "Left out: the simulation says that the table has the clustered index alone, and the questions show only what happens to the record made from the current row"
   },
   "rules.insert-missing-secondary": {
-    "reason": "Left out: the simulation says that the table has the clustered index alone"
+    "reason": "Left out: the simulation says that the table has the clustered index alone, and the questions show only what happens to the record made from the current row"
   },
   "rules.remove-restored-delete-marked": {
     "pages": ["undo-operate"]
   },
   "rules.no-secondary-rollback": {
-    "reason": "Left out: the simulation says that the table has the clustered index alone"
+    "pages": ["undo-questions"]
   },
   "rules.secondary-mark-or-remove": {
-    "reason": "Left out: the simulation says that the table has the clustered index alone"
+    "pages": ["undo-questions"]
   },
   "rules.segments-per-tablespace": {
     "pages": ["undo-overview"]
@@ -234,7 +234,7 @@
     "pages": ["undo-overview", "undo-operate"]
   },
   "rules.log-state-at-end": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "rules.rollback-ends-as-commit": {
     "pages": ["undo-operate"]
@@ -255,7 +255,7 @@
     "reason": "Left out: the simulation says that it leaves the purge out"
   },
   "rules.first-header-position": {
-    "pages": ["undo-operate"]
+    "pages": ["undo-operate", "undo-questions"]
   },
   "rules.no-xa": {
     "reason": "Not shown yet: the overview names the states of an undo log and the main fields of its header, without those that MySQL has for XA and GTID"
@@ -267,16 +267,16 @@
     "pages": ["undo-overview", "undo-operate"]
   },
   "rules.allocate-log": {
-    "pages": ["undo-operate"]
+    "pages": ["undo-operate", "undo-questions"]
   },
   "rules.reuse-insert-log": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "rules.reuse-update-log": {
-    "pages": ["undo-overview", "undo-operate"]
+    "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "rules.header-created": {
-    "pages": ["undo-operate"]
+    "pages": ["undo-operate", "undo-questions"]
   },
   "rules.add-page": {
     "pages": ["undo-overview", "undo-operate"]

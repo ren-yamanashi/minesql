@@ -3,19 +3,19 @@
     "pages": ["mvcc-overview", "mvcc-operate"]
   },
   "elements.mvcc.readView": {
-    "pages": ["mvcc-overview", "mvcc-operate"]
+    "pages": ["mvcc-overview", "mvcc-operate", "mvcc-questions"]
   },
   "elements.mvcc.purge": {
-    "pages": ["mvcc-overview", "mvcc-operate"]
+    "pages": ["mvcc-overview", "mvcc-operate", "mvcc-questions"]
   },
   "elements.mvcc.purge.coordinator": {
     "pages": ["mvcc-overview"]
   },
   "elements.mvcc.purge.worker": {
-    "pages": ["mvcc-overview", "mvcc-operate"]
+    "pages": ["mvcc-overview", "mvcc-operate", "mvcc-questions"]
   },
   "elements.btreeRecord": {
-    "pages": ["mvcc-overview", "mvcc-operate"]
+    "pages": ["mvcc-overview", "mvcc-operate", "mvcc-questions"]
   },
   "elements.transaction": {
     "pages": ["mvcc-overview", "mvcc-operate"]
@@ -24,7 +24,7 @@
     "pages": ["mvcc-overview", "mvcc-operate"]
   },
   "elements.undoLogRecord": {
-    "pages": ["mvcc-overview", "mvcc-operate"]
+    "pages": ["mvcc-overview", "mvcc-operate", "mvcc-questions"]
   },
   "elements.historyList": {
     "pages": ["mvcc-overview", "mvcc-operate"]
@@ -57,19 +57,19 @@
     "pages": ["mvcc-overview", "mvcc-operate"]
   },
   "relations.transaction-view": {
-    "pages": ["mvcc-overview", "mvcc-operate"]
+    "pages": ["mvcc-overview", "mvcc-operate", "mvcc-questions"]
   },
   "relations.worker-btree-record": {
-    "pages": ["mvcc-overview", "mvcc-operate"]
+    "pages": ["mvcc-overview", "mvcc-operate", "mvcc-questions"]
   },
   "responsibilities.create-read-view": {
-    "pages": ["mvcc-overview", "mvcc-operate"]
+    "pages": ["mvcc-overview", "mvcc-operate", "mvcc-questions"]
   },
   "responsibilities.visibility": {
-    "pages": ["mvcc-overview", "mvcc-operate"]
+    "pages": ["mvcc-overview", "mvcc-operate", "mvcc-questions"]
   },
   "responsibilities.purge": {
-    "pages": ["mvcc-overview", "mvcc-operate"]
+    "pages": ["mvcc-overview", "mvcc-operate", "mvcc-questions"]
   },
   "responsibilities.truncate": {
     "pages": ["mvcc-overview"]
@@ -81,7 +81,7 @@
     "pages": ["mvcc-overview"]
   },
   "rationales.secondary-without-pointer": {
-    "reason": "Not shown yet: the overview shows the two ways of a read from a secondary index, without how often each is taken"
+    "pages": ["mvcc-questions"]
   },
   "rationales.two-undo-tablespaces": {
     "pages": ["mvcc-overview"]
@@ -114,7 +114,7 @@
     "pages": ["mvcc-overview", "mvcc-operate"]
   },
   "rules.secondary-needed": {
-    "reason": "Not shown yet: the overview says when the purge removes a record of a secondary index, without that it decides from the undo log record"
+    "pages": ["mvcc-questions"]
   },
   "rules.purge-order": {
     "pages": ["mvcc-overview", "mvcc-operate"]
@@ -129,13 +129,13 @@
     "pages": ["mvcc-operate"]
   },
   "rules.secondary-no-transaction-id": {
-    "pages": ["mvcc-overview"]
+    "pages": ["mvcc-overview", "mvcc-questions"]
   },
   "rules.secondary-visibility": {
-    "pages": ["mvcc-overview"]
+    "pages": ["mvcc-overview", "mvcc-questions"]
   },
   "rules.secondary-lookup-clustered": {
-    "pages": ["mvcc-overview"]
+    "pages": ["mvcc-overview", "mvcc-questions"]
   },
   "rules.previous-version-from-copy": {
     "pages": ["mvcc-operate"]
@@ -165,13 +165,13 @@
     "pages": ["mvcc-overview", "mvcc-operate"]
   },
   "rules.compare-with-secondary": {
-    "reason": "Not shown yet: the overview says when a read goes from a secondary index to the clustered index, without the comparison after it"
+    "pages": ["mvcc-questions"]
   },
   "rules.compare-fields": {
-    "reason": "Not shown yet: the overview says when a read goes from a secondary index to the clustered index, without the comparison after it"
+    "pages": ["mvcc-questions"]
   },
   "rules.secondary-mismatch": {
-    "reason": "Not shown yet: the overview says when a read goes from a secondary index to the clustered index, without the comparison after it"
+    "pages": ["mvcc-questions"]
   },
   "rules.truncate-at-position": {
     "pages": ["mvcc-overview", "mvcc-operate"]
@@ -225,28 +225,28 @@
     "pages": ["mvcc-overview", "mvcc-operate"]
   },
   "rules.view-creation": {
-    "pages": ["mvcc-overview", "mvcc-operate"]
+    "pages": ["mvcc-overview", "mvcc-operate", "mvcc-questions"]
   },
   "rules.close-view-at-statement-end": {
     "pages": ["mvcc-operate"]
   },
   "rules.consistent-snapshot": {
-    "pages": ["mvcc-operate"]
+    "pages": ["mvcc-operate", "mvcc-questions"]
   },
   "rules.worker-does-nothing": {
     "pages": ["mvcc-operate"]
   },
   "rules.purge-update": {
-    "reason": "Left out: the simulation says that the table has the clustered index alone"
+    "pages": ["mvcc-questions"]
   },
   "rules.clustered-removable": {
     "pages": ["mvcc-overview", "mvcc-operate"]
   },
   "rules.secondary-removable": {
-    "pages": ["mvcc-overview"]
+    "pages": ["mvcc-overview", "mvcc-questions"]
   },
   "rules.worker-removes": {
-    "pages": ["mvcc-overview", "mvcc-operate"]
+    "pages": ["mvcc-overview", "mvcc-operate", "mvcc-questions"]
   },
   "rules.truncate-interval": {
     "pages": ["mvcc-overview", "mvcc-operate"]
@@ -273,7 +273,7 @@
     "pages": ["mvcc-overview", "mvcc-operate"]
   },
   "flows.purge-delete-mark": {
-    "reason": "Left out: the simulation says that the table has the clustered index alone, and shows the last of the two steps"
+    "reason": "Left out: the simulation says that the table has the clustered index alone, and shows the last of the two steps. The questions show when a record of a secondary index can be removed, for an update and not for a delete mark"
   },
   "flows.truncate": {
     "pages": ["mvcc-overview"]
