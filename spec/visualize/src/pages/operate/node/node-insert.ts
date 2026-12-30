@@ -10,19 +10,18 @@ import {
   type RecordName,
   slotOf,
   startSlotOf,
+  triesLastInsert,
   withLink,
   withSlot,
 } from "./node-page";
 import type { NodeTrace } from "./node-trace";
 
 export const MOST_OWNED = 8;
-/** InnoDB takes more than this many inserts in a row to the right as a sign that the next one goes there too. */
-const FEW_IN_A_ROW = 3;
 
 function findPlace(trace: NodeTrace, key: number): RecordName {
   const { page } = trace;
   const cursor = cursorOf(page, key);
-  const isHinted = page.direction === "right" && page.sameDirection > FEW_IN_A_ROW && page.lastInsert !== undefined;
+  const isHinted = triesLastInsert(page);
   if (isHinted && cursor === page.lastInsert) {
     trace.show({
       text: `最後の挿入位置の隣を試し、${key} を挿入する位置を見つける`,
