@@ -39,6 +39,7 @@ It reads the model of one module, which the header chooses. The address names th
 | `ddl-overview`            | DDL            | what an ALTER TABLE writes and where, then the three ways, the DDL log, the stages of INPLACE and the build of an index                              |
 | `ddl-log-operate`         | DDL            | the files, the B+Trees and the records of the DDL log, over the steps of CREATE TABLE, DROP TABLE and RENAME TABLE, their ends and crashes           |
 | `ddl-inplace-operate`     | DDL            | the rows, the row log and the entries of an index that is being made, while two transactions of the reader change the rows                           |
+| `ddl-questions`           | DDL            | what a reader wants to know about the way that an ALTER TABLE takes, the DML and the reads around INPLACE, and the bulk load                         |
 | `recovery-overview`       | crash recovery | the steps of a startup between what they read and what they repair on the disk, then the inside of each step and of a shutdown                       |
 | `recovery-operate`        | crash recovery | a small server that the reader operates and stops, and the steps by which a startup recovers its pages and transactions                              |
 | `recovery-questions`      | crash recovery | what a reader wants to know about the settings of a startup, how the redo log is read, the files of the tablespaces and AUTO_INCREMENT after a crash |
