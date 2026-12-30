@@ -66,13 +66,14 @@ rules: {
 		cases: [
 			{when: "`ALGORITHM=INPLACE` を指定した", then: "INSTANT にせず、INPLACE でテーブルを作り直す"},
 			{when: "方式の指定がなく、テーブルが空", then: "INSTANT にせず、INPLACE でテーブルを作り直す"},
-			{when: "カラムの数が上限を超える", then: "INSTANT にせず、INPLACE でテーブルを作り直す"},
+			{when: "変更後のカラムの数 (INSTANT で消したカラムを含む) が、上限の 1017 を超える", then: "INSTANT にせず、INPLACE でテーブルを作り直す"},
 			{when: "行バージョンが上限に達している", then: "INSTANT にせず、INPLACE でテーブルを作り直す"},
 			{when: "行の最大の大きさが上限を超えうる", then: "INSTANT にせず、INPLACE でテーブルを作り直す"},
 		]
-		otherwise: "INSTANT で行う"
-		reasons:   [{part: "cases.2", text: "行バージョンを進めないため"}]
-		refs:      [{kind: "module", target: "011_storage/004_btree"}]
+		otherwise:  "INSTANT で行う"
+		quantities: [{part: "cases.3", subject: "変更後のカラムの数 (INSTANT で消したカラムを含む)", op: ">", value: 1017}]
+		reasons:    [{part: "cases.2", text: "行バージョンを進めないため"}]
+		refs:       [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
 			{to: "rules.alter-method", part: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`", as: "refines"},
 			{to: "rules.instant-error"},
@@ -82,10 +83,11 @@ rules: {
 		source: {section: "方式の判定", lines: [185, 186, 187, 188, 189, 190]}
 	}
 	"instant-error": {
-		of:        "ddl"
-		shape:     "invariant"
-		on:        "`ALGORITHM=INSTANT` を指定した `ADD COLUMN` / `DROP COLUMN`"
-		statement: "カラムの数が上限を超えるとき、行バージョンが上限に達しているとき、行の最大の大きさが上限を超えうるときは、エラーにする"
+		of:         "ddl"
+		shape:      "invariant"
+		on:         "`ALGORITHM=INSTANT` を指定した `ADD COLUMN` / `DROP COLUMN`"
+		statement:  "変更後のカラムの数 (INSTANT で消したカラムを含む) が上限の 1017 を超えるとき、行バージョンが上限に達しているとき、行の最大の大きさが上限を超えうるときは、エラーにする"
+		quantities: [{part: "statement", subject: "変更後のカラムの数 (INSTANT で消したカラムを含む)", op: ">", value: 1017}]
 		links: [
 			{to: "rules.instant-fallback", part: "cases.3"},
 			{to: "rules.instant-fallback", part: "cases.4"},

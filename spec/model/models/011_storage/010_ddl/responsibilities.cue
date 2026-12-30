@@ -121,14 +121,14 @@ rationales: {
 			{to: "rules.write-by-operation", from: "notes.1"},
 			{to: "elements.ddl.transaction"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [364, 365]}
+		source: {section: "MySQL の設計の要点", lines: [366, 367]}
 	}
 	"instant-without-rewrite": {
 		of:      "ddl"
 		claim:   "INSTANT は行を書き換えない"
 		reasons: [{kind: "consequence", text: "テーブルの大きさによらず、定義の変更だけで終わる"}]
 		links:   [{to: "rules.instant-definition"}]
-		source:  {section: "MySQL の設計の要点", lines: [366]}
+		source:  {section: "MySQL の設計の要点", lines: [368]}
 	}
 	"row-log-keeps-dml": {
 		of:      "ddl.rowLog"
@@ -139,18 +139,18 @@ rationales: {
 			{to: "rules.row-log-of-rebuild"},
 			{to: "rules.apply-row-log"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [367]}
+		source: {section: "MySQL の設計の要点", lines: [369]}
 	}
 	"sort-then-load": {
 		of:       "ddl"
 		claim:    "インデックスの構築はエントリーを並べ替えてから、リーフノードから順にページを埋める"
 		sequence: ["エントリーを並べ替える", "リーフノードから順にページを埋める"]
-		notes:    ["一括ロードは redo ログを書かず、終わりにページを書き出す"]
+		notes:    ["一括ロードはページの中身を redo ログに書かず、終わりにページを書き出す"]
 		links: [
 			{to: "flows.build-index"},
 			{to: "rules.bulk-load-no-redo", from: "notes.1"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [368, 369]}
+		source: {section: "MySQL の設計の要点", lines: [370, 371]}
 	}
 	"same-as-innodb": {
 		of:    "ddl"
@@ -167,7 +167,7 @@ rationales: {
 			{to: "responsibilities.no-special-ddl", from: "notes.2"},
 			{to: "rules.record-kinds", from: "notes.2"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [373, 374, 375]}
+		source:           {section: "MineSQL の設計の要点", lines: [375, 376, 377]}
 		differsFromMySQL: ["notes.1", "notes.2"]
 	}
 }

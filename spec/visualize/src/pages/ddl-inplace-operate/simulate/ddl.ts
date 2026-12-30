@@ -76,7 +76,7 @@ function flush(trace: Trace): string {
   trace.set({ next: "apply" });
   trace.show({
     path: visits("build-index", "flush-pages"),
-    note: "一括ロードは redo ログを書いていないので、ページを書き出して残す",
+    note: "一括ロードはページの中身を redo ログに書いていないので、ページを書き出して残す",
     rules: [{ rule: "flush-before-apply" }],
   });
   trace.show({

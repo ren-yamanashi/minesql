@@ -163,7 +163,7 @@ elements: {
 			{to: "rules.row-log-records"},
 			{to: "layouts.row-log-record"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [247, 251, 252, 253, 254, 255]}
+		source: {section: "INPLACE と行ログ", lines: [248, 252, 253, 254, 255, 256]}
 	}
 	"ddl.buildFile": {
 		name:    "インデックスの構築の一時ファイル"
@@ -201,7 +201,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [54, 55]},
-			{section: "INPLACE", lines: [338]},
+			{section: "INPLACE", lines: [340]},
 		]
 	}
 	"dml": {
@@ -216,7 +216,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [51]},
-			{section: "INPLACE", lines: [340]},
+			{section: "INPLACE", lines: [342]},
 		]
 	}
 	"dictionary": {
@@ -230,7 +230,7 @@ elements: {
 		]
 		source: [
 			{section: "DDL", lines: [5]},
-			{section: "INPLACE", lines: [360]},
+			{section: "INPLACE", lines: [362]},
 		]
 	}
 	"page": {
@@ -270,7 +270,7 @@ elements: {
 	"redo": {
 		name:     "redo ログ"
 		boundary: true
-		summary:  "DDL のトランザクションのコミットで同期する。一括ロードは書かず、終わりに一括ロードの印を書く"
+		summary:  "DDL のトランザクションのコミットで同期する。一括ロードは、ページの中身を書かず、ページの割り当てを書き、終わりに一括ロードの印を書く"
 		refs:     [{kind: "module", target: "011_storage/005_redo"}]
 		links: [
 			{to: "rules.transaction-sync"},
@@ -279,7 +279,7 @@ elements: {
 		]
 		source: [
 			{section: "DDL のトランザクション", lines: [163]},
-			{section: "インデックスの構築", lines: [285, 287]},
+			{section: "インデックスの構築", lines: [286, 287, 289]},
 		]
 	}
 	"buffer": {
@@ -291,7 +291,7 @@ elements: {
 			{to: "rules.bulk-load-no-redo"},
 			{to: "rules.flush-before-apply"},
 		]
-		source: {section: "インデックスの構築", lines: [285]}
+		source: {section: "インデックスの構築", lines: [286]}
 	}
 	"undo": {
 		name:     "undo ログ"
@@ -299,7 +299,7 @@ elements: {
 		summary:  "印の付いた中間テーブルへの挿入では書かない"
 		refs:     [{kind: "module", target: "011_storage/006_undo"}]
 		links:    [{to: "rules.copy-insert"}]
-		source:   {section: "COPY の中間テーブル", lines: [310]}
+		source:   {section: "COPY の中間テーブル", lines: [312]}
 	}
 	"lock": {
 		name:     "行ロック"
@@ -307,7 +307,7 @@ elements: {
 		summary:  "印の付いた中間テーブルへの挿入では取らない"
 		refs:     [{kind: "module", target: "011_storage/008_lock"}]
 		links:    [{to: "rules.copy-insert"}]
-		source:   {section: "COPY の中間テーブル", lines: [310]}
+		source:   {section: "COPY の中間テーブル", lines: [312]}
 	}
 }
 
@@ -405,12 +405,12 @@ relations: {
 
 references: {
 	"refman-ja-online-ddl": {
-		source: {section: "参考資料", lines: [379]}
+		source: {section: "参考資料", lines: [381]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.12 InnoDB とオンライン DDL"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-online-ddl.html"
 	}
 	"refman-online-ddl": {
-		source: {section: "参考資料", lines: [380]}
+		source: {section: "参考資料", lines: [382]}
 		title:  "MySQL 8.4 Reference Manual: 17.12 InnoDB and Online DDL"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl.html"
 	}
@@ -418,15 +418,15 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [60, 154, 161, 167, 194, 203, 211, 272, 277, 302, 308]
+		lines:  [60, 154, 161, 167, 194, 203, 211, 273, 278, 304, 310]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"diagram-kind": {
-		lines:  [337]
+		lines:  [339]
 		reason: "図の種類を述べる行。図の中身は flows の inplace が持つ"
 	}
 	"diagram-engine": {
-		lines:  [339]
+		lines:  [341]
 		reason: "図の参加者のうち、この仕様書の対象のストレージエンジンを述べる行。flows の inplace の手順の actor が持つ"
 	}
 	"mysql-only": {
@@ -452,7 +452,7 @@ excluded: {
 		reason: "MineSQL が従わない MySQL の仕様 (strict モードでないときと、UNIQUE キーが主キーに昇格しているときの方式)。MineSQL の仕様は rules の not-null-change が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [155, 156, 157, 195, 197, 273, 303]
+		lines:  [155, 156, 157, 195, 197, 274, 305]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}

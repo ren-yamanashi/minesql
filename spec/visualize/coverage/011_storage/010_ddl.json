@@ -54,7 +54,7 @@
     "pages": ["ddl-overview", "ddl-inplace-operate"]
   },
   "elements.buffer": {
-    "reason": "Not shown yet: the simulation of INPLACE shows the rule that the bulk load puts its pages into the flush list alone, without saying that the buffer pool holds this list"
+    "pages": ["ddl-questions"]
   },
   "elements.undo": {
     "pages": ["ddl-overview"]
@@ -99,7 +99,7 @@
     "pages": ["ddl-log-operate"]
   },
   "responsibilities.decide-method": {
-    "reason": "Not shown yet: the overview shows the three ways of an ALTER TABLE with some of the changes of each, without saying that the storage engine answers the server which one a change can take"
+    "reason": "Not shown yet: the overview and the questions show which way each change of an ALTER TABLE takes, without saying that the storage engine answers the server which one it can take"
   },
   "responsibilities.instant": {
     "pages": ["ddl-overview"]
@@ -156,7 +156,7 @@
     "pages": ["ddl-log-operate"]
   },
   "rules.alter-method": {
-    "reason": "Not shown yet: the overview names some of the changes beside each way, without DROP PRIMARY KEY, DROP FOREIGN KEY, the longer VARCHAR and the exceptions of the other rows"
+    "pages": ["ddl-questions"]
   },
   "rules.build-threads": {
     "reason": "Left out: the simulation of INPLACE says that it does the scan, the sort and the bulk load in one step each, without threads that run at the same time"
@@ -168,19 +168,19 @@
     "pages": ["ddl-overview", "ddl-inplace-operate"]
   },
   "rules.inplace-ddl-log": {
-    "reason": "Not shown yet: the overview says that the commit stage records the B+Trees of the dropped indexes, without the record of a rebuilt table. The simulation of INPLACE says that its DDL has nothing to record"
+    "pages": ["ddl-questions"]
   },
   "rules.keep-scan-order": {
     "pages": ["ddl-overview"]
   },
   "rules.bulk-load-no-redo": {
-    "pages": ["ddl-inplace-operate"]
+    "pages": ["ddl-inplace-operate", "ddl-questions"]
   },
   "rules.fill-factor": {
-    "reason": "Not shown yet: the overview says that a setting gives the share of a page to fill and that it is 100 by default, without its range"
+    "pages": ["ddl-questions"]
   },
   "rules.next-page": {
-    "reason": "Left out: the simulation of INPLACE says that it does not draw where a page ends"
+    "pages": ["ddl-questions"]
   },
   "rules.one-row-log": {
     "pages": ["ddl-overview", "ddl-inplace-operate"]
@@ -189,16 +189,16 @@
     "pages": ["ddl-inplace-operate"]
   },
   "rules.prepare-ddl-log": {
-    "pages": ["ddl-overview", "ddl-inplace-operate"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-questions"]
   },
   "rules.commit-rebuild": {
-    "reason": "Not shown yet: the overview shows that the tables are swapped before the old one is dropped, without the record about the dynamic metadata that comes first"
+    "pages": ["ddl-questions"]
   },
   "rules.index-states": {
-    "pages": ["ddl-inplace-operate"]
+    "pages": ["ddl-inplace-operate", "ddl-questions"]
   },
   "rules.reserved-space": {
-    "reason": "Not shown yet: the overview says that a page of the clustered index keeps 1/16 free with the default share, without the formula"
+    "pages": ["ddl-questions"]
   },
   "rules.build-defaults": {
     "reason": "Not shown yet: the overview and the simulation of INPLACE show the steps of the build, without its memory and the number of its threads"
@@ -207,13 +207,13 @@
     "reason": "Not shown yet: the overview and the simulation of INPLACE show what the temporary file of the build holds, not where it is"
   },
   "rules.build-config": {
-    "reason": "Not shown yet: the overview says that a setting gives the share of a page to fill, without where the settings are kept"
+    "pages": ["ddl-questions"]
   },
   "rules.row-log-of-index": {
     "pages": ["ddl-overview", "ddl-inplace-operate"]
   },
   "rules.row-log-of-rebuild": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-questions"]
   },
   "rules.set-copy-mark": {
     "pages": ["ddl-overview"]
@@ -228,7 +228,7 @@
     "pages": ["ddl-inplace-operate"]
   },
   "rules.row-log-limit": {
-    "pages": ["ddl-overview", "ddl-inplace-operate"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-questions"]
   },
   "rules.row-log-config": {
     "reason": "Left out: the simulation of INPLACE says that it fixes the size of a block and the limit of the file, which the configuration file gives"
@@ -237,7 +237,7 @@
     "pages": ["ddl-inplace-operate"]
   },
   "rules.flush-before-apply": {
-    "pages": ["ddl-overview", "ddl-inplace-operate"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-questions"]
   },
   "rules.row-log-records": {
     "pages": ["ddl-inplace-operate"]
@@ -246,40 +246,40 @@
     "reason": "Left out: the simulation of INPLACE says that it does not rebuild the table, and this rule is about a record of a rebuild"
   },
   "rules.usable-index": {
-    "reason": "Left out: the simulation of INPLACE says that it leaves reading out"
+    "pages": ["ddl-questions"]
   },
   "rules.unusable-index-error": {
-    "reason": "Left out: the simulation of INPLACE says that it leaves reading out"
+    "pages": ["ddl-questions"]
   },
   "rules.varchar-length": {
-    "reason": "Not shown yet: the overview names only the change of a type by MODIFY COLUMN, not that of the length of a VARCHAR"
+    "pages": ["ddl-questions"]
   },
   "rules.instant-fallback": {
-    "reason": "Not shown yet: the overview says that ADD COLUMN and DROP COLUMN rebuild the table when it is empty or has too many columns, and names no other case"
+    "pages": ["ddl-questions"]
   },
   "rules.instant-error": {
-    "reason": "Not shown yet: the overview says when ADD COLUMN and DROP COLUMN rebuild the table, without what happens when the statement asks for INSTANT"
+    "pages": ["ddl-questions"]
   },
   "rules.rename-referenced-column": {
-    "reason": "Not shown yet: the overview names RENAME COLUMN as a change of INSTANT, without the case of a column that a foreign key refers to"
+    "pages": ["ddl-questions"]
   },
   "rules.instant-whole-statement": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-questions"]
   },
   "rules.not-null-change": {
-    "reason": "Not shown yet: the overview names the change of allowing NULL as one that rebuilds the table, without the difference from MySQL"
+    "pages": ["ddl-questions"]
   },
   "rules.add-foreign-key": {
-    "reason": "Not shown yet: the overview names ADD FOREIGN KEY as a change of COPY, without the reason or the difference from MySQL"
+    "pages": ["ddl-questions"]
   },
   "rules.drop-primary-key": {
-    "reason": "Not shown yet: the overview names ADD PRIMARY KEY alone, not DROP PRIMARY KEY"
+    "pages": ["ddl-questions"]
   },
   "rules.instant-definition": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-questions"]
   },
   "rules.bump-row-version": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-questions"]
   },
   "rules.keep-default": {
     "pages": ["ddl-overview"]
@@ -315,7 +315,7 @@
     "pages": ["ddl-log-operate", "ddl-inplace-operate"]
   },
   "rules.replay-free-tree": {
-    "pages": ["ddl-log-operate", "ddl-inplace-operate"]
+    "pages": ["ddl-log-operate", "ddl-inplace-operate", "ddl-questions"]
   },
   "rules.replay-missing-tablespace": {
     "reason": "Left out: the simulation of the DDL log says that no record finds its tablespace missing"
@@ -339,7 +339,7 @@
     "reason": "Left out: the simulation of the DDL log says that no replay fails"
   },
   "rules.replay-at-startup": {
-    "pages": ["ddl-overview", "ddl-log-operate"]
+    "pages": ["ddl-overview", "ddl-log-operate", "ddl-questions"]
   },
   "rules.replay-one-by-one": {
     "pages": ["ddl-overview", "ddl-log-operate", "ddl-inplace-operate"]

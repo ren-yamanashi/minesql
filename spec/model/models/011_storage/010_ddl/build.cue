@@ -76,7 +76,7 @@ flows: {
 			{to: "rules.build-threads"},
 			{to: "rules.flush-before-apply"},
 		]
-		source: {section: "インデックスの構築", lines: [278, 279, 280, 281, 283, 286, 287, 288]}
+		source: {section: "インデックスの構築", lines: [279, 280, 281, 282, 284, 288, 289, 290]}
 	}
 }
 
@@ -95,7 +95,7 @@ rules: {
 			{to: "rules.build-defaults"},
 			{to: "rules.keep-scan-order", from: "exceptions.1"},
 		]
-		source: {section: "インデックスの構築", lines: [282, 284]}
+		source: {section: "インデックスの構築", lines: [283, 285]}
 	}
 	"keep-scan-order": {
 		of:         "ddl"
@@ -111,20 +111,21 @@ rules: {
 			{to: "elements.ddl.buildFile"},
 			{to: "elements.btree"},
 		]
-		source: {section: "インデックスの構築", lines: [283, 284]}
+		source: {section: "インデックスの構築", lines: [284, 285]}
 	}
 	"bulk-load-no-redo": {
-		of:        "ddl"
-		shape:     "invariant"
-		on:        "一括ロード"
-		statement: "redo ログを書かず、ページをフラッシュリストにだけ入れる"
+		of:         "ddl"
+		shape:      "invariant"
+		on:         "一括ロード"
+		statement:  "ページの中身を redo ログに書かず、ページをフラッシュリストにだけ入れる"
+		exceptions: [{when: "ページの割り当て", statement: "別の mini-transaction で redo ログに書く"}]
 		links: [
 			{to: "flows.build-index", part: "steps.bulk-load"},
 			{to: "flows.build-index", part: "steps.flush-pages"},
 			{to: "elements.redo"},
 			{to: "elements.buffer"},
 		]
-		source: {section: "インデックスの構築", lines: [285]}
+		source: {section: "インデックスの構築", lines: [286, 287]}
 	}
 	"fill-factor": {
 		of:        "ddl"
@@ -142,7 +143,7 @@ rules: {
 			{to: "rules.reserved-space"},
 			{to: "rules.build-config"},
 		]
-		source: {section: "インデックスの構築", lines: [289, 290]}
+		source: {section: "インデックスの構築", lines: [291, 292]}
 	}
 	"next-page": {
 		of:    "ddl"
@@ -164,7 +165,7 @@ rules: {
 			{to: "rules.reserved-space", from: "cases.3"},
 			{to: "elements.btree", from: "notes.1"},
 		]
-		source: {section: "インデックスの構築", lines: [291, 292, 293]}
+		source: {section: "インデックスの構築", lines: [293, 294, 295]}
 	}
 	"reserved-space": {
 		of:         "ddl"
@@ -200,7 +201,7 @@ rules: {
 			{to: "rules.fill-factor"},
 			{to: "rules.next-page", part: "cases.3"},
 		]
-		source: {section: "インデックスの構築", lines: [294, 295, 296, 297, 298, 299]}
+		source: {section: "インデックスの構築", lines: [296, 297, 298, 299, 300, 301]}
 	}
 	"build-defaults": {
 		of:     "ddl"
@@ -217,14 +218,14 @@ rules: {
 			{part: "rows.構築のスレッドの数", subject: "構築のスレッドの数の既定", value: 4},
 		]
 		links:  [{to: "rules.build-config"}]
-		source: {section: "インデックスの構築", lines: [300]}
+		source: {section: "インデックスの構築", lines: [302]}
 	}
 	"build-file-directory": {
 		of:        "ddl.buildFile"
 		shape:     "invariant"
 		statement: "一時ファイルは、設定で指定したディレクトリか、サーバーの一時ディレクトリに置く"
 		links:     [{to: "rules.build-config"}]
-		source:    {section: "インデックスの構築", lines: [301]}
+		source:    {section: "インデックスの構築", lines: [303]}
 	}
 	"build-config": {
 		of:        "ddl"
@@ -236,7 +237,7 @@ rules: {
 			{to: "rules.build-threads"},
 			{to: "rules.build-file-directory"},
 		]
-		source:           {section: "インデックスの構築", lines: [303, 304]}
+		source:           {section: "インデックスの構築", lines: [305, 306]}
 		differsFromMySQL: true
 	}
 	"set-copy-mark": {
@@ -250,7 +251,7 @@ rules: {
 			{to: "elements.server"},
 			{to: "rules.copy-insert", as: "precedes"},
 		]
-		source: {section: "COPY の中間テーブル", lines: [309]}
+		source: {section: "COPY の中間テーブル", lines: [311]}
 	}
 	"copy-insert": {
 		of:        "ddl.copyMark"
@@ -262,7 +263,7 @@ rules: {
 			{to: "elements.undo"},
 			{to: "elements.lock"},
 		]
-		source: {section: "COPY の中間テーブル", lines: [310]}
+		source: {section: "COPY の中間テーブル", lines: [312]}
 	}
 	"clear-copy-mark": {
 		of:        "ddl.copyMark"
@@ -275,6 +276,6 @@ rules: {
 			{to: "elements.server"},
 			{to: "rules.copy-insert", as: "follows"},
 		]
-		source: {section: "COPY の中間テーブル", lines: [311]}
+		source: {section: "COPY の中間テーブル", lines: [313]}
 	}
 }
