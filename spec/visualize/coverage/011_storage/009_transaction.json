@@ -39,7 +39,7 @@
     "pages": ["transaction-overview", "transaction-operate"]
   },
   "elements.recovery": {
-    "reason": "Left out: the simulation says that it leaves out the crash and the startup, and the overview shows of a startup the counter alone"
+    "reason": "Left out: the simulation says that it leaves out the crash and the startup, and the overview and the questions show of a startup the counter alone"
   },
   "elements.ddl": {
     "reason": "Left out: the simulation says that it leaves out the transactions of a DDL, and has those that begin with a read, an update or an insertion of a row alone"
@@ -102,7 +102,7 @@
     "reason": "Not shown yet: the pages show what a transaction of MineSQL does, without the functions of MySQL that it lacks"
   },
   "rationales.start-read-only": {
-    "reason": "Not shown yet: the pages show that a transaction that only reads gets no ID and stays out of the list, without that the Read Views of the others are smaller for it"
+    "pages": ["transaction-questions"]
   },
   "rationales.commit-by-undo-state": {
     "reason": "Not shown yet: the pages show that a commit rewrites the state of the undo log, without that the redo log holds no record of a commit"
@@ -129,16 +129,16 @@
     "pages": ["transaction-overview", "transaction-operate"]
   },
   "rules.commit-point": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.durable-commit": {
     "pages": ["transaction-overview", "transaction-operate"]
   },
   "rules.one-counter": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.id-timing": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.number-timing": {
     "pages": ["transaction-overview", "transaction-operate"]
@@ -159,7 +159,7 @@
     "pages": ["transaction-overview", "transaction-operate"]
   },
   "rules.commit-at-statement-end": {
-    "pages": ["transaction-operate"]
+    "pages": ["transaction-operate", "transaction-questions"]
   },
   "rules.close-view-at-statement-end": {
     "reason": "Left out: the simulation says that it has REPEATABLE READ alone, where the Read View stays open up to the end of the transaction"
@@ -183,25 +183,25 @@
     "pages": ["transaction-overview", "transaction-operate"]
   },
   "rules.begin-does-not-start": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.begin-commits-previous": {
-    "pages": ["transaction-overview"]
+    "pages": ["transaction-overview", "transaction-questions"]
   },
   "rules.start-on-first-use": {
-    "pages": ["transaction-operate"]
+    "pages": ["transaction-operate", "transaction-questions"]
   },
   "rules.consistent-snapshot": {
     "reason": "Left out: the simulation says that it leaves out the statement, and makes a Read View at the first read without a lock"
   },
   "rules.start-read-only": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.start-read-write": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.read-only-not-in-list": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.autocommit-non-locking-read": {
     "pages": ["transaction-overview", "transaction-operate"]
@@ -213,7 +213,7 @@
     "pages": ["transaction-overview", "transaction-operate"]
   },
   "rules.switch-steps": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.rewrite-view-creator": {
     "pages": ["transaction-overview", "transaction-operate"]
@@ -228,13 +228,13 @@
     "pages": ["transaction-operate"]
   },
   "rules.whole-rollback-bound": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.whole-rollback-end": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.whole-rollback-sync": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.statement-rollback-keeps-locks": {
     "pages": ["transaction-overview", "transaction-operate"]
@@ -249,7 +249,7 @@
     "pages": ["transaction-overview", "transaction-operate"]
   },
   "rules.rollback-on-disconnect": {
-    "pages": ["transaction-overview"]
+    "pages": ["transaction-overview", "transaction-questions"]
   },
   "rules.rollback-range": {
     "pages": ["transaction-overview"]
@@ -258,13 +258,13 @@
     "pages": ["transaction-overview"]
   },
   "rules.write-counter": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.counter-at-startup": {
-    "pages": ["transaction-overview"]
+    "pages": ["transaction-overview", "transaction-questions"]
   },
   "rules.write-back-at-startup": {
-    "pages": ["transaction-overview"]
+    "pages": ["transaction-overview", "transaction-questions"]
   },
   "rules.system-page-position": {
     "pages": ["transaction-overview"]

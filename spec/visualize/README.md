@@ -30,8 +30,10 @@ It reads the model of one module, which the header chooses. The address names th
 | `mvcc-questions`          | MVCC           | what a reader wants to know about the start with a Read View and about the read and the purge of a secondary index                   |
 | `lock-overview`           | Lock           | where a request for a row lock goes, then the kinds, the statements, the lock table, the wait queue and the waits                    |
 | `lock-operate`            | Lock           | the row locks on the records, the wait queue and the graph of the waits, over the statements of four transactions of the reader      |
+| `lock-questions`          | Lock           | what a reader wants to know about who waits, which locks a statement takes, and why MineSQL has no lock on a table                   |
 | `transaction-overview`    | transaction    | a transaction from its start to its end, then the start, the counter, the list, the savepoint, the commit and the rollback           |
 | `transaction-operate`     | transaction    | the IDs, the numbers, the list and the Read Views, over the statements and the steps of the commits of three transactions            |
+| `transaction-questions`   | transaction    | what a reader wants to know about when a transaction starts and gets its ID, a lost connection and a startup                         |
 | `recovery-overview`       | crash recovery | the steps of a startup between what they read and what they repair on the disk, then the inside of each step and of a shutdown       |
 | `recovery-operate`        | crash recovery | a small server that the reader operates and stops, and the steps by which a startup recovers its pages and transactions              |
 | `model`                   | every one      | the modules, then the elements of each as class diagrams, one inside another                                                         |
