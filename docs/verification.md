@@ -81,13 +81,14 @@ A step from one form to the next can lose a statement or change what a statement
 ## Breaking the code of the simulations
 
 - `spec/visualize/scripts/break-simulation.ts` changes the code of a simulation in one place (e.g. makes a condition always true, turns `<` into `<=`, or leaves out a statement), runs the tests of the page, and goes on to the next place. A break after which every test still passes shows a behavior that no test checks
-- Example: the step that sets the I/O state of a block and writes the redo log, in the single page flush of the buffer pool, can be left out, and no test fails
+- Example: the condition by which the page cleaner skips a block with a Pin is made always false. When every test still passes, no test checks that the page cleaner skips such a block
 - The reviewing agent of `verify-properties` runs the script once for a pull request, on the lines that changed since the last record. Each break that no test finds gets a test, or a reason in the report of the review why it needs none
 - CI does not run the script, and a break that no test finds does not fail a check, since some breaks change nothing that a rule states
 - The script does not break a text that only the reader sees, the part of the picture that a step points at, or a condition that only throws an error
 - The script does not find
   - a rule that the simulation leaves out, since there is no code to break. The tests that calculate the expected result from the rule find it
   - a line that was only removed
+  - a line written before the script joined the review and not changed since, unless the script is run from an earlier commit
   - for the B+Tree, whether the tests on every small tree would find the break, since they take minutes for each break and the script leaves them out
 
 ## Comparison with a running MySQL server
