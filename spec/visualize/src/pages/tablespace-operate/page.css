@@ -1,0 +1,24 @@
+.tablespace-operate-legend .is-leaf::before {
+  border: 1px solid #2f6fbf;
+  background: #dfebfa;
+}
+
+.tablespace-operate-legend .is-branch::before {
+  border: 1px solid var(--warn);
+  background: #fff1df;
+}
+
+.tablespace-operate-legend .is-management::before {
+  border: 1px solid var(--text-muted);
+  background: var(--outside);
+}
+
+.tablespace-operate-legend .is-free::before {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.tablespace-operate-legend .is-unready::before {
+  border: 1px dashed var(--line);
+  background: var(--surface-muted);
+}

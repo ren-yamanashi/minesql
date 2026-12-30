@@ -147,15 +147,15 @@ rules: {
 		shape:      "reaction"
 		on:         "frag ページを払い出す"
 		when:       "FREE_FRAG リストが空"
-		then:       ["FREE リストから extent を 1 つ取る", "取った extent を FREE_FRAG へ遷移させる", "そこから frag ページを払い出す"]
+		then:       ["FREE リストから、ヒントの extent を取る (FREE でなければ、リストの先頭の extent を取る)", "取った extent を FREE_FRAG へ遷移させる", "その extent の先頭のページを払い出す"]
 		actor:      "ストレージエンジン"
-		quantities: [{part: "then.1", subject: "FREE リストから取る extent の数", value: 1, unit: "つ"}]
 		links: [
 			{to: "rules.allocate-page", part: "cases.6", as: "refines"},
 			{to: "rules.extent-transitions", part: "rows.frag ページを払い出すために FREE リストから取る"},
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.FREE_FRAG リスト"},
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.FREE リスト"},
 			{to: "rules.refill-free-list"},
+			{to: "terms.hint", from: "then.1"},
 		]
 		source: {section: "ページの割り当て", lines: [430, 431]}
 	}

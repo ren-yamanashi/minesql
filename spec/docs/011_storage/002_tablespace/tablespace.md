@@ -427,8 +427,8 @@ flowchart LR
   - 672 − 600 = 72 は、672 × 12.5 / 100 = 84 より小さい
   - 600 ≥ 32 も満たすので、予約の余裕の条件を満たす
   - 3 の場合に当たり、空き extent を 1 つ専有して先頭のページを払い出す
-- FREE_FRAG リストが空なら、ストレージエンジンは FREE リストから extent を 1 つ取る
-  - 取った extent を FREE_FRAG へ遷移させ、そこから frag ページを払い出す
+- FREE_FRAG リストが空なら、ストレージエンジンは FREE リストから、ヒントの extent を取る (FREE でなければ、リストの先頭の extent を取る)
+  - 取った extent を FREE_FRAG へ遷移させ、その extent の先頭のページを払い出す
 - frag ページは、ヒントの extent が FREE_FRAG なら、ヒントの位置以降の最初の空きページにする
   - ヒントの位置以降に空きページがなければ、extent の先頭から探す
   - ヒントの extent が FREE_FRAG でなければ、FREE_FRAG リストの先頭の extent の最初の空きページにする
