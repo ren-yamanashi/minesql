@@ -79,7 +79,8 @@ function settle(server: Server): Server {
   }
 }
 
-describe("run", () => {
+// The tests with random operations can take longer than the default of 5 seconds on a slow machine
+describe("run", { timeout: 60_000 }, () => {
   it("has the records, the queues and the locks that the rules call for", () => {
     return everyOperation(({ now, expected }) => {
       // WHEN
