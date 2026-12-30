@@ -70,9 +70,12 @@ export function framePadding(box: Box, width: number): { top: number; side: numb
   return { top: HEAD_HEIGHT + 24, side: Math.max(24, Math.ceil((headWidth(box) - width) / 2)), bottom: 24 };
 }
 
+/** The width of the link, a space and five letters at 12px, with the 10 that a line keeps away from it. */
+const DETAIL_CLEAR = 78;
+
 /** Where the name of a frame is drawn, with the link beside it. */
 function nameRect({ box, x, y }: PlacedBox): Rect {
-  const width = widthOf(box.name, NAME_SIZE) + (box.look === "frame" ? DETAIL_WIDTH : 0);
+  const width = widthOf(box.name, NAME_SIZE) + (box.look === "frame" ? DETAIL_CLEAR : 0);
   return { x: x + FRAME_LEFT, y, width, height: HEAD_HEIGHT };
 }
 
