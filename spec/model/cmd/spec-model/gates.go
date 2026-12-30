@@ -9,6 +9,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"strings"
 )
 
 // mysqlReview は、仕様書を MySQL のソースと読み比べるレビューの記録に付けるキーの頭
@@ -79,6 +80,42 @@ func scopedGates(models, root, pkg, dir, specFile string) ([]gate, error) {
 		}
 	}
 	return gates, nil
+}
+
+// findGate は、scopedGates が返すレビューと sharedTexts から、key のものを返す
+// specFile は、モジュールのディレクトリから、仕様書のパスを返す
+func findGate(models, root, pkg, key string, specFile func(dir string) (string, error)) (gate, error) {
+	if key == sharedTexts.key {
+		return sharedTexts, nil
+	}
+	dirs, err := moduleDirs(models)
+	if err != nil {
+		return gate{}, err
+	}
+	for _, dir := range dirs {
+		// キーはモジュールの名前で終わるので、ほかのモジュールの仕様書のパスは求めない
+		name, err := reviewKey("-", models, dir)
+		if err != nil {
+			return gate{}, err
+		}
+		if !strings.HasSuffix(key, name) {
+			continue
+		}
+		file, err := specFile(dir)
+		if err != nil {
+			return gate{}, err
+		}
+		gates, err := scopedGates(models, root, pkg, dir, file)
+		if err != nil {
+			return gate{}, err
+		}
+		for _, g := range gates {
+			if g.key == key {
+				return g, nil
+			}
+		}
+	}
+	return gate{}, fmt.Errorf("no module has the review %s", key)
 }
 
 // readPropertyFiles は、rel のモジュールの性質のレビューの対象にする、モデルのほかのファイルを返す

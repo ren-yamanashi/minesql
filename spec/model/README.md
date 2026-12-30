@@ -64,7 +64,7 @@ A module without a simulation is not asked for the record of `verify-properties`
 `spec-model` works out the files of a review from the path of the module, so a new module needs no setting. The files of `verify-properties` are the exception: `spec/visualize/property-files/<module>.json` lists them, since what a simulation loads does not follow from the path.
 
 - The list names the simulations of the module, every file outside the directory `simulate` that they load, and the tests that hold the properties, so a change that adds such a file adds it to the list
-- `operate/simulate/trace.ts`, which every simulation loads for the names of the steps of a flow, is only in the list of the B+Tree. In every list, each change of it would ask for the review of every module
+- Two files are only in the list of the B+Tree: `operate/simulate/trace.ts`, which every simulation loads for the names of the steps of a flow, and `operate/testing/model-checks.ts`, which the tests of the other modules use. In every list, each change of them would ask for the review of every module
 
 The sheet that `verify-model` reads comes from `go run ./cmd/spec-model review sheet models/<module>`. It lists each item of the model below the lines of the specification the item cites, then the items that cite no line, and then the lines the model leaves out.
 

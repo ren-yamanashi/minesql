@@ -22,7 +22,7 @@ Run the commands in `spec/model`.
 
 1. Find what changed since the last recorded review
    - `vp run check:review` prints the key and the files of the review of the module (the model of the module, the code of its simulations and the tests that hold its properties), and the record is `reviewed/<key>.json`
-   - `git log -1 --format=%H -- <record>` gives the commit that made the record, and `git diff <commit> -- <files of the review>` gives the changed rules, the changed code and the changed properties
+   - `git log -1 --format=%H -- <record>` gives the commit that made the record, and `git -C ../.. diff <commit> -- <files of the review>` gives the changed rules, the changed code and the changed properties. The printed paths start at the root of the repository, so without `-C ../..` the diff is empty
    - A module with no record is reviewed as a whole
    - When the diff changes no rule, no code of a simulation and no property (e.g. only a note of a flow), go to step 6
 2. For each changed property, name the rules of the model that the property states, and report each of these with the file and the line of the test

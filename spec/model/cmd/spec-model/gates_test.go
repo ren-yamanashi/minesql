@@ -68,6 +68,45 @@ func TestScopedGates(t *testing.T) {
 	})
 }
 
+func TestFindGate(t *testing.T) {
+	models := t.TempDir()
+	for _, module := range []string{"003_buffer", "004_btree"} {
+		require.NoError(t, os.MkdirAll(filepath.Join(models, "011_storage", module), 0o750))
+		require.NoError(t, os.WriteFile(filepath.Join(models, "011_storage", module, "module.cue"), nil, 0o600))
+	}
+	root := t.TempDir()
+	writeSiteFile(t, root, "model/model.ts", "")
+	specFile := func(dir string) (string, error) { return filepath.Base(dir) + ".md", nil }
+
+	t.Run("キーのモジュールの、キーのレビューを返す", func(t *testing.T) {
+		// WHEN
+		g, err := findGate(models, root, "spec/model", "mysql-review-011-storage-004-btree", specFile)
+
+		// THEN
+		want := gate{key: "mysql-review-011-storage-004-btree", skill: "verify-spec-against-mysql", include: []string{"004_btree.md"}}
+		require.NoError(t, err)
+		assert.Equal(t, want, g)
+	})
+
+	t.Run("shared のキーには、どのモジュールにも属さない文のレビューを返す", func(t *testing.T) {
+		// WHEN
+		g, err := findGate(models, root, "spec/model", "text-review-shared", specFile)
+
+		// THEN
+		want := gate{key: "text-review-shared", skill: "verify-page-texts", include: []string{"spec/visualize/texts/shared.json"}}
+		require.NoError(t, err)
+		assert.Equal(t, want, g)
+	})
+
+	t.Run("モジュールが持たないレビューのキーは、誤りにする", func(t *testing.T) {
+		// WHEN
+		_, err := findGate(models, root, "spec/model", "coverage-review-011-storage-004-btree", specFile)
+
+		// THEN
+		assert.ErrorContains(t, err, "no module has the review coverage-review-011-storage-004-btree")
+	})
+}
+
 func TestGateMarkgateArgs(t *testing.T) {
 	t.Run("対象のファイルを 1 つずつ渡し、記録の置き場をパッケージの下にする", func(t *testing.T) {
 		// GIVEN

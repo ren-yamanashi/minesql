@@ -41,11 +41,14 @@ func writeNewWords(root, ref string, out io.Writer) error {
 	return writeLines(out, append(lines, usedWords(there)...))
 }
 
-// placesAt は、commit でのすべての一覧の文を返す
+// placesAt は、commit でのすべての一覧の文を返す。一覧が無い commit は、どの語も新しい語に見えるので誤りにする
 func placesAt(root, commit string) ([]place, error) {
 	files, err := git(root, "ls-tree", "-r", "--name-only", commit, "--", listsDir)
 	if err != nil {
 		return nil, err
+	}
+	if files == "" {
+		return nil, fmt.Errorf("%s has no list in %s", commit, listsDir)
 	}
 	var places []place
 	for _, file := range strings.Fields(files) {

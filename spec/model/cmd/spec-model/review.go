@@ -176,43 +176,20 @@ func setReview(models, root, dir string) error {
 	return runMarkgateSet(markgateArgs("set", key, pkg, dir, described, mod.model.file))
 }
 
-// setScopedReview は、scopedGates が返すレビューと sharedTexts のうち key のものを、対象のファイルの今の状態で記録する
+// setScopedReview は、key のレビューの対象のファイルの今の状態を、レビュー済みとして記録する
 func setScopedReview(models, root, key string) error {
-	dirs, err := moduleDirs(models)
-	if err != nil {
-		return err
-	}
 	pkg, err := packagePath(root)
 	if err != nil {
 		return err
 	}
-	if key == sharedTexts.key {
-		return runMarkgateSet(sharedTexts.markgateArgs("set", pkg))
-	}
-	for _, dir := range dirs {
-		// キーはモジュールの名前で終わるので、ほかのモジュールのモデルは読まない
-		name, err := reviewKey("-", models, dir)
-		if err != nil {
-			return err
-		}
-		if !strings.HasSuffix(key, name) {
-			continue
-		}
+	g, err := findGate(models, root, pkg, key, func(dir string) (string, error) {
 		mod, err := loadModule(dir, root)
-		if err != nil {
-			return err
-		}
-		gates, err := scopedGates(models, root, pkg, dir, mod.model.file)
-		if err != nil {
-			return err
-		}
-		for _, g := range gates {
-			if g.key == key {
-				return runMarkgateSet(g.markgateArgs("set", pkg))
-			}
-		}
+		return mod.model.file, err
+	})
+	if err != nil {
+		return err
 	}
-	return fmt.Errorf("no module has the review %s", key)
+	return runMarkgateSet(g.markgateArgs("set", pkg))
 }
 
 func runMarkgateSet(args []string) error {

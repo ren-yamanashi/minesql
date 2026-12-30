@@ -37,7 +37,7 @@ Run the commands in `spec/model`.
 
 1. Find what changed since the last recorded review
    - `vp run check:review` prints the key and the files of the review of the module (the model of the module and its table), and the record is `reviewed/<key>.json`
-   - `git log -1 --format=%H -- <record>` gives the commit that made the record, and `git diff <commit> -- <files of the review>` gives the changed items and the changed rows
+   - `git log -1 --format=%H -- <record>` gives the commit that made the record, and `git -C ../.. diff <commit> -- <files of the review>` gives the changed items and the changed rows. The printed paths start at the root of the repository, so without `-C ../..` the diff is empty
    - A module with no record is reviewed as a whole
    - When the diff changes no row and nothing that an item states (e.g. only the lines that an item cites), go to step 4
 2. For each changed row, and for the row of each item whose statement changed, read the code of the pages (`spec/visualize/src/pages/<page>/`) and report each of these with the name of the item

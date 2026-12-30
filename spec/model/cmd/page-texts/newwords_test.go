@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -52,6 +54,24 @@ func TestWriteNewWords(t *testing.T) {
 		// THEN
 		assert.NoError(t, err)
 		assert.Equal(t, "nothing to compare: this branch has 1 new words, and other has 0\n", out.String())
+	})
+
+	t.Run("分かれた時点に文の一覧が無ければ、誤りにする", func(t *testing.T) {
+		// GIVEN
+		root, write, commit := repository(t, `{"a": {"texts": ["ページを読む"]}}`)
+		require.NoError(t, os.RemoveAll(filepath.Join(root, listsDir)))
+		write("texts.json", "{}")
+		commit()
+		_, err := git(root, "branch", "other")
+		require.NoError(t, err)
+		write(listFile, `{"a": {"texts": ["ページを読む"]}}`)
+		commit()
+
+		// WHEN
+		_, err = run([]string{"new-words", "other"}, root, &strings.Builder{})
+
+		// THEN
+		assert.ErrorContains(t, err, "has no list in "+listsDir)
 	})
 
 	t.Run("無いブランチは、誤りにする", func(t *testing.T) {
