@@ -1,0 +1,56 @@
+.lock-graph {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.lock-graph rect {
+  fill: var(--by-surface);
+  stroke: var(--by);
+  stroke-width: 1.5;
+}
+
+.lock-graph .is-empty rect {
+  fill: none;
+  stroke: var(--line);
+  stroke-dasharray: 5 4;
+}
+
+.lock-graph .is-focused rect {
+  stroke: var(--warn);
+  stroke-width: 3;
+}
+
+.lock-graph text {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+.lock-graph .is-empty text {
+  fill: var(--text-muted);
+}
+
+.lock-graph .is-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.lock-graph .is-color {
+  font-weight: 700;
+}
+
+.lock-graph .lock-edge {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+}
+
+.lock-graph path.is-cycle {
+  stroke: var(--warn);
+  stroke-width: 3;
+}
+
+.lock-graph marker .is-cycle {
+  fill: var(--warn);
+  stroke: none;
+}

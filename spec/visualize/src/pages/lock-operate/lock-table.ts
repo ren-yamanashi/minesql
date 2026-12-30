@@ -1,0 +1,105 @@
+import type { RuleRef } from "../operate/model-text";
+import type { Name } from "./scale";
+import { implicitOwner, type Kind, type Mode, queueOf, type RowLock, type Server, SUPREMUM } from "./server";
+
+export type Request = { owner: Name; mode: Mode; kind: Kind };
+
+/** The order of the rows and of the columns of the table that says which kinds wait. */
+const KINDS: readonly Kind[] = ["record", "gap", "next-key", "insert-intention"];
+const MODES: readonly Mode[] = ["S", "X"];
+
+const isCompatible = (one: Mode, other: Mode): boolean => one === "S" && other === "S";
+
+export const isAsStrong = (held: Mode, asked: Mode): boolean => held === "X" || asked === "S";
+
+/** Whether the request has to wait for the lock on the same record. */
+export function mustWait(request: Request, held: Omit<Request, "owner"> & { owner: Name }, key: number): boolean {
+  if (request.owner === held.owner || isCompatible(request.mode, held.mode)) return false;
+  if (held.kind === "insert-intention") return false;
+  if (request.kind === "insert-intention") return held.kind !== "record";
+  return key !== SUPREMUM && request.kind !== "gap" && held.kind !== "gap";
+}
+
+/** The rows of the rules that say whether the request waits for the lock. */
+export function reasonsOf(request: Request, held: RowLock, key: number): RuleRef[] {
+  if (request.owner === held.owner) return [{ rule: "same-transaction-no-conflict" }];
+  if (key === SUPREMUM && request.kind !== "insert-intention") return [{ rule: "supremum-request" }];
+  const mode = MODES.indexOf(request.mode) * MODES.length + MODES.indexOf(held.mode) + 1;
+  const compatibility = { rule: "mode-compatibility", part: `rows.${mode}` };
+  if (isCompatible(request.mode, held.mode)) return [compatibility];
+  const kind = KINDS.indexOf(request.kind) * KINDS.length + KINDS.indexOf(held.kind) + 1;
+  return [compatibility, { rule: "wait-by-kind", part: `rows.${kind}` }];
+}
+
+export function uniqueRules(refs: readonly RuleRef[]): RuleRef[] {
+  return refs.filter(
+    ({ rule, part }, at) => refs.findIndex((other) => other.rule === rule && other.part === part) === at,
+  );
+}
+
+const isSameLock = ({ owner, mode, kind }: Request, lock: RowLock): boolean =>
+  !lock.isWaiting && lock.owner === owner && lock.mode === mode && lock.kind === kind;
+
+/** Sets the bit of the record in the lock that the transaction has of the kind on the page, or makes the lock. */
+export function addLock(server: Server, request: Request, key: number): Server {
+  const same = server.locks.find((lock) => isSameLock(request, lock));
+  if (same?.keys.includes(key)) return server;
+  if (same !== undefined) {
+    const locks = server.locks.map((lock) => (lock === same ? { ...lock, keys: [...lock.keys, key] } : lock));
+    return { ...server, locks };
+  }
+  const { owner, mode, kind } = request;
+  const lock: RowLock = { no: server.nextLock, owner, mode, kind, isWaiting: false, keys: [key] };
+  return { ...server, nextLock: server.nextLock + 1, locks: [lock, ...server.locks] };
+}
+
+/** Puts the lock at the end of the wait queue with the mark that it waits. */
+export function enqueue(server: Server, { owner, mode, kind }: Request, key: number): Server {
+  const lock: RowLock = { no: server.nextLock, owner, mode, kind, isWaiting: true, keys: [key] };
+  return { ...server, nextLock: server.nextLock + 1, locks: [...server.locks, lock] };
+}
+
+/** Clears the bits of the records in the locks that `isMeant` holds for. A lock without a bit is gone. */
+export function clearBits(server: Server, keys: readonly number[], isMeant: (lock: RowLock) => boolean): Server {
+  const locks = server.locks
+    .map((lock) => (isMeant(lock) ? { ...lock, keys: lock.keys.filter((key) => !keys.includes(key)) } : lock))
+    .filter((lock) => lock.keys.length > 0);
+  return { ...server, locks };
+}
+
+/** The first lock of the queue that the request waits for, and the waiting locks before it that it overtakes. */
+export function conflictOf(server: Server, request: Request, key: number): { with?: RowLock; overtaken: RowLock[] } {
+  const queue = queueOf(server, key);
+  const own = queue.filter((lock) => lock.owner === request.owner && !lock.isWaiting);
+  const overtaken: RowLock[] = [];
+  for (const lock of queue) {
+    if (!mustWait(request, lock, key)) continue;
+    const isBlockedByOwn = lock.isWaiting && own.some((held) => mustWait(lock, held, key));
+    const canOvertake =
+      isBlockedByOwn && lock.mode === "X" && request.mode === "X" && request.kind !== "insert-intention";
+    if (!canOvertake) return { with: lock, overtaken };
+    overtaken.push(lock);
+  }
+  return { overtaken };
+}
+
+/** Why the request waits for none of the locks that it does not wait for. */
+export const freeReasons = (server: Server, request: Request, key: number): RuleRef[] =>
+  queueOf(server, key)
+    .filter((lock) => !mustWait(request, lock, key))
+    .flatMap((lock) => reasonsOf(request, lock, key));
+
+/** Whether the lock alone gives what is asked for on the record. */
+export function gives(held: Kind, asked: Kind, key: number): boolean {
+  if (held === "insert-intention") return false;
+  return key === SUPREMUM || held === "next-key" || held === asked;
+}
+
+/** The transaction whose implicit lock on the record is in no lock of the lock table. */
+export function onlyImplicitOwner(server: Server, key: number): Name | undefined {
+  const owner = implicitOwner(server, key);
+  const has = queueOf(server, key).some(
+    (lock) => lock.owner === owner && !lock.isWaiting && lock.mode === "X" && gives(lock.kind, "record", key),
+  );
+  return has ? undefined : owner;
+}
