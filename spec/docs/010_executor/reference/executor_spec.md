@@ -53,6 +53,18 @@
 - VARCHAR は長さ (1 か 2 バイト) と値: [field.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/field.h#L3530-L3536)、[field.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/field.h#L3594-L3595)
 - ストレージエンジンが行バッファを埋め、行バッファの行を受け取る: [handler.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/handler.h#L4894-L4904)、[handler.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/handler.h#L4925-L4934)
 
+### レコードバッファ
+
+- 大きさの下限 (4 KiB)、上限 (128 KiB)、見積もりの行数に掛ける割合: [sql_executor.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_executor.cc#L128-L164)
+- 1 行の大きさ: [sql_executor.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_executor.cc#L636-L674)
+- 作る条件と溜められる行数: [sql_executor.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_executor.cc#L690-L757)
+- 見積もりの行数は、条件での絞り込みを掛ける前の値: [sql_executor.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_executor.cc#L1927-L1936)、[sql_executor.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_executor.cc#L3857-L3860)
+- 渡すイテレータ: [インデックスの走査](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/iterators/basic_row_iterators.cc#L78-L92)、[全件走査](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/iterators/basic_row_iterators.cc#L251-L268)、[等値検索](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/iterators/ref_row_iterators.cc#L336-L353)、[範囲走査 (昇順)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/index_range_scan.cc#L204-L257)、[範囲走査 (逆順)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/reverse_index_range_scan.cc#L94-L106)
+- 行ごとの範囲の再選択は、初期化のたびにイテレータを作り直す: [ref_row_iterators.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/iterators/ref_row_iterators.cc#L534-L584)
+- ソートして和を取るインデックスマージ: [index_merge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/index_merge.cc#L103-L238)
+- 和と積のインデックスマージは、開いたテーブルをもう 1 つ作って読む: [rowid_ordered_retrieval.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/rowid_ordered_retrieval.cc#L80-L150)、[元の開いたテーブルを使う走査](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/rowid_ordered_retrieval_plan.cc#L850-L858)
+- MRR は、元の開いたテーブルを位置で読み直す状態にする: [handler.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/handler.cc#L6767-L6776)
+
 ### 結合バッファ
 
 - ビルド側は新しく結合する内部表、プローブ側はそれまでの結合の結果: [sql_executor.cc の CreateHashJoinAccessPath の呼び出し](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_executor.cc#L2715-L2717)、[引数の並び (build_path、probe_path)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_executor.cc#L2050-L2054)

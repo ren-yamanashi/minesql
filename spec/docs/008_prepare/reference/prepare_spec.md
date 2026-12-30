@@ -12,6 +12,8 @@
   - [sql_cmd.h の Sql_cmd::prepare (既定は何もしない)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_cmd.h#L120)
   - [sql_select.cc の Sql_cmd_dml::prepare (権限の事前検査 → テーブルを開く → 名前解決 → 解決済みの印)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L490)
   - [Sql_cmd_dml::execute (未プリペアならプリペア → テーブルをロック → 本体を実行)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L676)
+- 行を変えるテーブルを開いた後、外部キーの検査で読むテーブルに共有のメタデータロックを取る
+  - [行を変えるテーブルを開いた後に、外部キーの相手のテーブルを対象に加える](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_base.cc#L6281-L6328)、[INSERT と UPDATE では親、UPDATE と DELETE では子](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_base.cc#L4503-L4585)、[メタデータロックを取る (検査だけの相手は開かない)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_base.cc#L4723-L4757)
 - 開いたテーブルは、共有の定義からヒストグラムの組を受け取る
   - [共有の定義を作るときにカラムの統計を読む](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_base.cc#L643-L699)、[開いたテーブルが組を受け取る](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.cc#L3199-L3204)
 - CREATE TABLE のプリペアは権限の事前検査と `CREATE TABLE ... SELECT` の SELECT 部分だけで、定義の検証は実行が行う
