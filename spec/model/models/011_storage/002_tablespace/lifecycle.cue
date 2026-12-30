@@ -117,7 +117,7 @@ rules: {
 	"open-by-found-path": {
 		of:               "fsp.tablespace"
 		shape:            "invariant"
-		statement:        "テーブルスペースは、起動時の走査で作ったテーブルスペース ID とパスの対応が持つパスだけで開く"
+		statement:        "システムテーブルスペース以外のテーブルスペースは、起動時の走査で作ったテーブルスペース ID とパスの対応が持つパスだけで開く"
 		actor:            "ストレージエンジン"
 		links:            [{to: "flows.discover-files", part: "steps.map", as: "refines"}]
 		source:           {section: "起動時のファイルの発見", lines: [381]}

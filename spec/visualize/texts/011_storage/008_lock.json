@@ -97,7 +97,7 @@
   "011_storage/008_lock:elements.btree": {
     "module": "011_storage/008_lock",
     "texts": [
-      "B+Tree のページを守るラッチを定める。B+Tree の分割、マージ、物理削除で、ロックの付け替えと継承を要求する"
+      "B+Tree のページを守るラッチを定める。B+Tree の挿入、分割、マージ、物理削除で、ロックの付け替えと継承を要求する"
     ]
   },
   "011_storage/008_lock:elements.transaction": {

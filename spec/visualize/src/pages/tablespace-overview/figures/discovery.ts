@@ -3,7 +3,7 @@ import type { Figure, FigureBox } from "../../redo-overview/figure";
 const FOUND = { x: 440, width: 260, height: 60 };
 
 const files: FigureBox[] = [
-  ["ibdata1", "ID 0"],
+  ["undo_001", "ID 0xFFFFFFEF"],
   ["minesql.ibd", "ID 0xFFFFFFFE"],
   ["shop/a.ibd", "ID 5"],
 ].map((lines, at) => ({ ...FOUND, y: 120 + at * 80, lines, kind: "outside" }));
@@ -32,7 +32,7 @@ export const discoveryFigure: Figure = {
     { x: 789, y: 198, text: "先頭のページ", anchor: "middle" },
     { x: 789, y: 218, text: "の ID を読む", anchor: "middle" },
     { x: 580, y: 440, text: "同じ ID のファイルが 2 つ以上ある" },
-    { x: 970, y: 310, text: "テーブルスペースは、", anchor: "middle" },
+    { x: 970, y: 310, text: "システムテーブルスペース以外は、", anchor: "middle" },
     { x: 970, y: 330, text: "この対応が持つパスだけで開く", anchor: "middle" },
   ],
 };
