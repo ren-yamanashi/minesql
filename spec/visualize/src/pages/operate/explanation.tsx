@@ -74,7 +74,7 @@ function ChangeModeExplanation({ mode: current }: { mode: string }) {
           ))}
         </tbody>
       </table>
-      <p className="operate-applies">色の付いた行が、このステップのモード</p>
+      <p className="operate-applies">色の付いた行が、この時点のモード</p>
     </section>
   );
 }
@@ -97,7 +97,7 @@ function RuleExplanation({ rule: ref }: { rule: RuleRef }) {
     <section className="operate-explanation" data-applies={place}>
       <h3>{ruleTitle(ref.rule)}</h3>
       <Figure rule={withUses(rule)} />
-      {place !== undefined && <p className="operate-applies">色の付いた行が、このステップに当てはまる</p>}
+      {place !== undefined && <p className="operate-applies">色の付いた行が、この時点に当てはまる</p>}
       {ref.rule === "branch-search-mode" && ref.part === "rows.GE" && (
         <p className="operate-reason">
           <strong>等しいキーがあっても選ばない理由</strong>:
@@ -139,7 +139,7 @@ function LatchExplanation({ modes }: { modes: string[] }) {
           ))}
         </tbody>
       </table>
-      {modes.length > 0 && <p className="operate-applies">色の付いた行が、このステップで取る種類</p>}
+      {modes.length > 0 && <p className="operate-applies">色の付いた行が、この時点で取る種類</p>}
     </section>
   );
 }

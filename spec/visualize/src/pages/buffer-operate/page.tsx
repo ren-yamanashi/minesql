@@ -58,7 +58,7 @@ function Operate({ named }: { named: string | null }) {
       >
         <PoolView pool={pool} focus={frame?.focus} />
         {looked === undefined ? (
-          <p className="buffer-operate-detail">ブロックを見るステップでは、ここにブロックの中が出る</p>
+          <p className="buffer-operate-detail">ブロックを見る時点では、ここにブロックの中が出る</p>
         ) : (
           <BlockDetail block={blockOf(pool, looked)} isReady={pool.ready === looked} />
         )}
@@ -69,7 +69,7 @@ function Operate({ named }: { named: string | null }) {
           </p>
         )}
         <ul className="operate-legend buffer-operate-legend">
-          <li className="is-focused">このステップで見ているブロック</li>
+          <li className="is-focused">この時点で見ているブロック</li>
           <li className="is-scanned">LRU リストの末尾から走査したブロック</li>
           <li className="is-dirty">ダーティーページのブロック (ディスクより新しい)</li>
           <li className="is-empty">ページが入っていないブロック</li>

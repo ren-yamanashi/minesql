@@ -1827,7 +1827,7 @@
   "src/pages/tablespace-operate/explanation.tsx": {
     "module": "011_storage/002_tablespace",
     "texts": [
-      "色の付いた行が、このステップに当てはまる",
+      "色の付いた行が、この時点に当てはまる",
       "このシミュレーションが、仕様から省いている点と変えている値",
       "項目",
       "仕様",

@@ -24,7 +24,7 @@ function RuleExplanation({ id, places }: { id: string; places: string[] }) {
     <section className="operate-explanation lock-explanation" data-rows={places.join(" ")}>
       <h3>{ruleTitle(id)}</h3>
       <Figure rule={rule} />
-      {places.length > 0 && <p className="operate-applies">色の付いた行が、このステップに当てはまる</p>}
+      {places.length > 0 && <p className="operate-applies">色の付いた行が、この時点に当てはまる</p>}
     </section>
   );
 }

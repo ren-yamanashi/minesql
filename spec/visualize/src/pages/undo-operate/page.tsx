@@ -67,7 +67,7 @@ function Operate({ named }: { named: string | null }) {
           <li className="is-by-B">セッション B のトランザクション</li>
           <li className="is-ended">終わったトランザクション</li>
           <li className="is-current">今のステートメントが書いた undo ログレコード</li>
-          <li className="is-focused">このステップで見る場所</li>
+          <li className="is-focused">この時点で見る場所</li>
           <li className="is-note">薄いマスは、戻し終えて、まだ切り捨てていない undo ログレコード</li>
           <li className="is-note">「前」は変更前の値。取り消し線は、削除マークが付いている値</li>
           <li className="is-note">

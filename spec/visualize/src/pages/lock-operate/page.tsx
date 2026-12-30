@@ -73,7 +73,7 @@ function Operate({ named }: { named: string | null }) {
           <li className="is-waiting">待っている行ロック</li>
           <li className="is-implicit is-by-T1">暗黙のロック (色は、その ID のトランザクション)</li>
           <li className="is-chosen">待機キューを示しているレコード</li>
-          <li className="is-focused">このステップで見る場所</li>
+          <li className="is-focused">この時点で見る場所</li>
           <li className="is-cycle">待ちの輪</li>
           <li className="is-note">
             行ロックは、1 つを 1 行に描く。帯は、レコードかその左のギャップのうち、守る範囲に付く

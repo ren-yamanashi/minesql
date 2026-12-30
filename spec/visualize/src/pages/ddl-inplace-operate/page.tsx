@@ -64,7 +64,7 @@ function Operate({ named }: { named: string | null }) {
           </p>
         )}
         <ul className="operate-legend ddl-inplace-legend">
-          <li className="is-focused">このステップで見る場所</li>
+          <li className="is-focused">この時点で見る場所</li>
           <li className="is-t1">T1 と、T1 が変えた行</li>
           <li className="is-t2">T2 と、T2 が変えた行</li>
           <li className="is-insert">行ログの挿入の記録</li>
