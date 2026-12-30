@@ -159,8 +159,8 @@ const SCENES: Record<string, (played: Played) => boolean> = {
 };
 
 describe("run", () => {
-  it("reaches in the random lists every scene that the properties are about", async () => {
-    // GIVEN the same lists in every run
+  it("reaches every scene in the lists of one run of a property", async () => {
+    // GIVEN the same lists every time
     const lists = await fc.sample(steps, { numRuns: 1000, seed: 1 });
 
     // WHEN

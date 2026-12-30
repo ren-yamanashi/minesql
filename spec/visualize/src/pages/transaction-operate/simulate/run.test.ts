@@ -51,8 +51,40 @@ const hasDone = ({ transactions }: Server, name: Name, step: string): boolean =>
   return ending?.steps.slice(0, ending.done).some((one) => one === step) ?? false;
 };
 
+const SCENES: Record<string, string> = {
+  "a switch to read-write by a search for FOR UPDATE": "switch-by-operation/rows.1",
+  "a switch to read-write by a search for an update": "switch-by-operation/rows.2",
+  "a switch to read-write by an insertion": "switch-by-operation/rows.3",
+  "a read for FOR SHARE, which does not switch": "switch-by-operation/rows.4",
+  "a switch to read-write after the Read View was made": "rewrite-view-creator",
+  "a commit of a transaction that only read": "commit-without-write-order/rows.1",
+  "a commit of a transaction that switched and wrote nothing": "commit-without-write-order/rows.2",
+  "a commit of a read by autocommit": "commit-without-write-order/rows.3",
+  "a commit of a transaction that wrote": "commit-point",
+  "an implicit lock that another transaction makes explicit": "convert-implicit",
+  "a statement that is undone in a transaction": "statement-rollback-keeps-locks",
+  "a statement that is undone outside of BEGIN": "statement-rollback-outside-begin",
+  "a rollback of a transaction that wrote": "whole-rollback-bound",
+};
+
 describe("run", () => {
-  it("has the counter and the lists that the rules call for", () => {
+  it("reaches every scene in the lists of one run of a property", async () => {
+    // GIVEN the same lists every time
+    const lists = await fc.sample(moves, { numRuns: 1000, seed: 1 });
+
+    // WHEN
+    const passed = new Set<string>();
+    for (const list of lists) {
+      play(list, ({ frames }) => {
+        for (const shown of rulesOf(frames)) for (const rule of shown.split(" ")) passed.add(rule);
+      });
+    }
+
+    // THEN
+    expect(Object.keys(SCENES).filter((scene) => !passed.has(SCENES[scene]))).toEqual([]);
+  });
+
+  it("has the counterand the lists that the rules call for", () => {
     return everyOperation(({ now, expected }) => {
       // THEN
       expect([now.counter, now.page, now.numberLimit]).toEqual([expected.counter, expected.page, expected.limit]);
