@@ -55,7 +55,7 @@ layouts: {
 			{name: "削除マークを含むかの印", at: 16, size: 2, unit: "byte", values: {"1": "パージで処理する undo ログレコードを含みうる"}},
 			{name: "最初のレコードの位置", at: 18, size: 2, unit: "byte", meaning: "このログの最初の undo ログレコードの位置"},
 			{name: "フラグ", at: 20, size: 1, unit: "byte", meaning: "XA と GTID の欄があるかの印"},
-			{name: "DDL の印", at: 21, size: 1, unit: "byte", values: {"1": "DDL のトランザクション"}},
+			{name: "ディクショナリを変更したかの印", at: 21, size: 1, unit: "byte", values: {"1": "ディクショナリを変更するトランザクション (e.g. DDL)"}},
 			{name: "テーブル ID", at: 22, size: 8, unit: "byte", meaning: "古い形式の欄 (使わない)"},
 			{name: "次の undo ログヘッダー", at: 30, size: 2, unit: "byte", meaning: "同じページの次のヘッダーの位置", values: {"0": "なし"}},
 			{name: "前の undo ログヘッダー", at: 32, size: 2, unit: "byte", meaning: "同じページの前のヘッダーの位置", values: {"0": "なし"}},

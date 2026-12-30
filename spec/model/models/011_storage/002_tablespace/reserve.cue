@@ -78,7 +78,7 @@ flows: {
 			{to: "rules.reserve-extents", as: "refines"},
 			{to: "rules.reserve-small"},
 		]
-		source: {section: "extent の予約", lines: [471, 476, 480, 481, 482, 483, 486, 487, 488, 489, 490]}
+		source: {section: "extent の予約", lines: [467, 472, 476, 477, 478, 479, 482, 483, 484, 485, 486]}
 	}
 }
 
@@ -97,7 +97,7 @@ rules: {
 			{to: "rules.reserve-before-split"},
 			{to: "elements.btree"},
 		]
-		source:           {section: "extent の予約", lines: [465, 466, 468]}
+		source:           {section: "extent の予約", lines: [461, 462, 464]}
 		differsFromMySQL: ["notes.1"]
 	}
 	"reserve-by-single": {
@@ -120,7 +120,7 @@ rules: {
 			{to: "rules.reserve-small", from: "notes.2"},
 			{to: "rules.allocate-page"},
 		]
-		source: {section: "extent の予約", lines: [469, 470]}
+		source: {section: "extent の予約", lines: [465, 466]}
 	}
 	"reserve-kinds": {
 		of:     "fsp.tablespace"
@@ -138,7 +138,7 @@ rules: {
 			{to: "elements.fsp.tablespace", part: "attributes.ページ数"},
 			{to: "rules.extent-size"},
 		]
-		source:           {section: "extent の予約", lines: [466, 467, 476, 477, 478, 479]}
+		source:           {section: "extent の予約", lines: [462, 463, 472, 473, 474, 475]}
 		differsFromMySQL: ["rows"]
 	}
 	"free-extent-count": {
@@ -160,7 +160,7 @@ rules: {
 			{to: "layouts.fsp-header", part: "fields.ページ数"},
 			{to: "rules.fill", part: "exceptions.1", from: "notes.1"},
 		]
-		source: {section: "extent の予約", lines: [472, 473, 474, 475]}
+		source: {section: "extent の予約", lines: [468, 469, 470, 471]}
 	}
 	"reserve-small": {
 		of:    "fsp.tablespace"
@@ -178,7 +178,7 @@ rules: {
 			{to: "flows.reserve-extents", as: "refines"},
 			{to: "rules.reserve-before-split", part: "exceptions.1"},
 		]
-		source: {section: "extent の予約", lines: [484, 485]}
+		source: {section: "extent の予約", lines: [480, 481]}
 	}
 	"tablespace-latch": {
 		of:        "fsp.tablespace"
@@ -206,6 +206,6 @@ rules: {
 			{to: "elements.fsp.tablespace.inodePage", from: "notes.3"},
 			{to: "elements.fsp.tablespace.descriptorPage", from: "notes.3"},
 		]
-		source: {section: "ラッチ", lines: [494, 495, 496, 497]}
+		source: {section: "ラッチ", lines: [490, 491, 492, 493]}
 	}
 }

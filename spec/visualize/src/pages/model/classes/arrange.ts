@@ -72,7 +72,9 @@ function endOn(point: Point, before: Rect, after: Rect): Point {
 
 /** Keeps the line on its two boxes and its turns where they are, as far as that goes. */
 function follow(placed: PlacedLine, before: Placed, after: Placed): PlacedLine {
-  const { points, line } = placed;
+  const { line } = placed;
+  // A point where the line does not turn cannot follow both ends, and would take one of them off its box
+  const points = tidy(placed.points);
   const last = points[points.length - 1];
   const [from, to] = [boxIn(before, line.from), boxIn(before, line.to)];
   const start = endOn(points[0], from, boxIn(after, line.from));

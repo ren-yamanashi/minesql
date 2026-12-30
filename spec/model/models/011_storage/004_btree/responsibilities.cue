@@ -78,10 +78,10 @@ responsibilities: {
 		of:   "btree"
 		does: true
 		name: "削除マークと物理削除"
-		text: "レコードに削除マークを付け、削除マークつきのレコードを消す"
+		text: "レコードに削除マークを付け、パージかロールバックの要求でレコードを消す"
 		cases: [
 			{when: "削除", then: "レコードに削除マークを付ける"},
-			{when: "パージの要求", then: "削除マークつきのレコードを消す"},
+			{when: "パージかロールバックの要求", then: "レコードを消す"},
 			{when: "アンダーフローしたノード", then: "兄弟ノードとマージする"},
 			{when: "1 ノードしか残らないレベル", then: "ルートノードを縮退させる"},
 		]
@@ -91,6 +91,7 @@ responsibilities: {
 			{to: "elements.btree.node.record"},
 			{to: "layouts.record-header", part: "fields.情報ビット"},
 			{to: "elements.purge"},
+			{to: "elements.rollback"},
 			{to: "elements.btree.node"},
 			{to: "relations.index-root"},
 			{to: "terms.underflow"},
@@ -213,13 +214,13 @@ terms: {
 		name:       "所有者"
 		definition: "スロットが所有するレコードのうち最後のレコード"
 		links:      [{to: "elements.btree.node.record"}]
-		source:     {section: "ノード", lines: [109]}
+		source:     {section: "ノード", lines: [110]}
 	}
 	"reorganize": {
 		of:         "btree.node"
 		name:       "再編成"
 		definition: "ノードを詰め直すこと"
-		source:     {section: "ノード", lines: [160]}
+		source:     {section: "ノード", lines: [162]}
 	}
 	"record-origin": {
 		of:         "btree.node.record"
@@ -229,7 +230,7 @@ terms: {
 			{to: "elements.btree.node.record", part: "attributes.レコードヘッダー"},
 			{to: "layouts.record-header"},
 		]
-		source: {section: "レコード", lines: [245]}
+		source: {section: "レコード", lines: [247]}
 	}
 	"min-record": {
 		of:         "btree.node.record"
@@ -239,26 +240,26 @@ terms: {
 			{to: "layouts.record-header", part: "fields.情報ビット"},
 			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 		]
-		source: [{section: "レコード", lines: [237, 258]}, {section: "キーの比較", lines: [320]}]
+		source: [{section: "レコード", lines: [239, 260]}, {section: "キーの比較", lines: [322]}]
 	}
 	"optimistic": {
 		of:         "btree"
 		name:       "楽観モード"
 		definition: "リーフノードだけを変える操作"
 		links:      [{to: "elements.btree.node", part: "kinds.リーフノード"}]
-		source:     {section: "カーソル", lines: [337]}
+		source:     {section: "カーソル", lines: [339]}
 	}
 	"pessimistic": {
 		of:         "btree"
 		name:       "悲観モード"
 		definition: "ノードの分割やマージをする操作"
-		source:     {section: "カーソル", lines: [338]}
+		source:     {section: "カーソル", lines: [340]}
 	}
 	"page-modify-count": {
 		of:         "buffer"
 		name:       "ページの変更回数"
 		definition: "バッファプールがブロックごとに持つ数"
-		source:     {section: "永続カーソル", lines: [367]}
+		source:     {section: "永続カーソル", lines: [369]}
 	}
 	"early-split": {
 		of:         "btree.node"
@@ -269,7 +270,7 @@ terms: {
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "rules.early-split"},
 		]
-		source: {section: "挿入と分割", lines: [459]}
+		source: {section: "挿入と分割", lines: [461]}
 	}
 	"right-direction": {
 		of:         "btree.node"
@@ -279,7 +280,7 @@ terms: {
 			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 		]
-		source: {section: "挿入と分割", lines: [442]}
+		source: {section: "挿入と分割", lines: [444]}
 	}
 	"left-direction": {
 		of:         "btree.node"
@@ -289,19 +290,19 @@ terms: {
 			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.最後の挿入位置"},
 		]
-		source: {section: "挿入と分割", lines: [445]}
+		source: {section: "挿入と分割", lines: [447]}
 	}
 	"optimistic-update": {
 		of:         "btree.node.record"
 		name:       "楽観的な更新"
 		definition: "古いレコードを消し、同じ位置に新しいレコードを挿入すること"
-		source:     {section: "更新", lines: [477]}
+		source:     {section: "更新", lines: [479]}
 	}
 	"pessimistic-update": {
 		of:         "btree.node.record"
 		name:       "悲観的な更新"
 		definition: "古いレコードを消し、新しいレコードを挿入すること"
-		source:     {section: "更新", lines: [479]}
+		source:     {section: "更新", lines: [481]}
 	}
 	"underflow": {
 		of:         "btree.node"
@@ -311,7 +312,7 @@ terms: {
 			{to: "rules.data-size"},
 			{to: "rules.merge-threshold"},
 		]
-		source: {section: "削除マークと物理削除", lines: [528]}
+		source: {section: "削除マークと物理削除", lines: [531]}
 	}
 	"position-in-page": {
 		of:         "btree.node"
@@ -325,6 +326,6 @@ terms: {
 			{to: "elements.btree.node.record"},
 			{to: "elements.btree.node.record", part: "kinds.下端レコード"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [564]}
+		source: {section: "区間の行数の見積もり", lines: [567]}
 	}
 }

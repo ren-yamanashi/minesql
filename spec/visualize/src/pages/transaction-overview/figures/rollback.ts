@@ -11,12 +11,13 @@ const rows = [
   { name: "状態", whole: ["同期の後に、未開始に戻る"], statement: ["進行中のまま"] },
 ];
 
-const ERROR = { y: 548, width: 240, height: 74 };
+const ERROR = { y: 548, width: 200, height: 74 };
 const errors = [
   ["デッドロック", "トランザクション全体"],
   ["ロック待ちのタイムアウト", "既定ではステートメントだけ"],
   ["重複キーの違反", "ステートメントだけ"],
   ["外部キーの違反", "ステートメントだけ"],
+  ["使えないインデックス", "ステートメントだけ"],
 ];
 
 /** The two rollbacks side by side, and which of them each error causes. */
@@ -27,7 +28,7 @@ export const rollbackFigure: Figure = {
       { x: 200, y: yOf(at), width: 420, height: HEIGHT, lines: whole },
       { x: 660, y: yOf(at), width: 420, height: HEIGHT, lines: statement },
     ]),
-    ...errors.map((lines, at) => ({ ...ERROR, x: 40 + at * 266, lines })),
+    ...errors.map((lines, at) => ({ ...ERROR, x: 40 + at * 210, lines })),
   ],
   lines: [],
   texts: [

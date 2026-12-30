@@ -56,6 +56,9 @@
   "elements.purge": {
     "pages": ["operate", "questions"]
   },
+  "elements.rollback": {
+    "reason": "Not shown yet: the simulation and the questions remove a record only by the purge, and no page of the B+Tree shows a rollback"
+  },
   "elements.ddl": {
     "reason": "Not shown yet: the questions name DDL statements only as the occasion of rules about a record (ADD COLUMN in the question about a record of an old version, CREATE TABLE in the question about the bytes of a value). No page shows DDL creating, freeing or building an index"
   },
@@ -151,6 +154,9 @@
   },
   "relations.purge-cursor": {
     "pages": ["operate", "questions"]
+  },
+  "relations.rollback-cursor": {
+    "reason": "Not shown yet: the simulation and the questions remove a record only by the purge, and no page of the B+Tree shows a rollback"
   },
   "relations.ddl-index": {
     "reason": "Not shown yet: the questions name DDL statements only as the occasion of rules about a record (ADD COLUMN in the question about a record of an old version, CREATE TABLE in the question about the bytes of a value). No page shows DDL creating, freeing or building an index"
@@ -361,6 +367,9 @@
   },
   "rules.length-size": {
     "pages": ["questions"]
+  },
+  "rules.rollback-delete": {
+    "reason": "Not shown yet: the simulation and the questions remove a record only by the purge, and no page of the B+Tree shows a rollback"
   },
   "rules.purge-unchanged-only": {
     "pages": ["questions"]
@@ -598,6 +607,9 @@
   },
   "rules.max-trx-id-timing": {
     "reason": "Left out: the simulation says that its screen has one tree, so that nothing changes at the step of a secondary index, and this rule holds only for an insert into a leaf node of a secondary index. The overview shows the field of the largest transaction ID and the node that uses it, not when its value changes"
+  },
+  "rules.max-trx-id-on-delete-mark": {
+    "reason": "Left out: the simulation says that its screen has one tree, so that nothing changes at the step of a secondary index, and this rule holds only for a delete mark in a leaf node of a secondary index. The overview shows the field of the largest transaction ID and the node that uses it, not when its value changes"
   },
   "rules.recreate-keeps": {
     "pages": ["operate", "questions"]

@@ -6,7 +6,7 @@ rules: {
 		shape:     "invariant"
 		statement: "クラスタ化インデックスは主キーの順に行の全カラムを持ち、テーブル本体そのもの"
 		links:     [{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"}]
-		source:    {section: "インデックス", lines: [93]}
+		source:    {section: "インデックス", lines: [94]}
 	}
 	"secondary-has-primary-key": {
 		of:        "btree.index"
@@ -19,7 +19,7 @@ rules: {
 			{to: "elements.btree.node.record"},
 			{to: "layouts.secondary-record"},
 		]
-		source: {section: "インデックス", lines: [94]}
+		source: {section: "インデックス", lines: [95]}
 	}
 	"root-page-fixed": {
 		of:        "btree.index"
@@ -29,7 +29,7 @@ rules: {
 			{to: "elements.btree.index", part: "attributes.ルートノードのページ番号"},
 			{to: "elements.dictionary"},
 		]
-		source: {section: "インデックス", lines: [95]}
+		source: {section: "インデックス", lines: [96]}
 	}
 	"raise-height": {
 		of:    "btree.index"
@@ -41,7 +41,7 @@ rules: {
 			{to: "elements.btree.node"},
 			{to: "elements.btree.node.record", part: "kinds.ノードポインタ"},
 		]
-		source: {section: "インデックス", lines: [96]}
+		source: {section: "インデックス", lines: [97]}
 	}
 	"unique-key-columns": {
 		of:     "btree.index"
@@ -79,7 +79,7 @@ rules: {
 			{to: "elements.btree.index", part: "attributes.リーフノード用の segment"},
 			{to: "elements.btree.index", part: "attributes.ブランチノード用の segment"},
 		]
-		source: {section: "インデックス", lines: [97]}
+		source: {section: "インデックス", lines: [98]}
 	}
 	"clustered-key-is-primary-key": {
 		of:        "btree.index"
@@ -89,7 +89,7 @@ rules: {
 			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 			{to: "elements.btree.index", part: "attributes.キーのカラムの並び"},
 		]
-		source:           {section: "インデックス", lines: [99]}
+		source:           {section: "インデックス", lines: [100]}
 		differsFromMySQL: true
 	}
 	"search-from-root": {
@@ -100,7 +100,7 @@ rules: {
 			{to: "flows.search"},
 			{to: "relations.index-root"},
 		]
-		source:           {section: "インデックス", lines: [100]}
+		source:           {section: "インデックス", lines: [101]}
 		differsFromMySQL: true
 	}
 }
@@ -114,7 +114,7 @@ rationales: {
 			{to: "rules.clustered-is-table"},
 			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [642]}
+		source: {section: "MySQL の設計の要点", lines: [645]}
 	}
 	"secondary-lookup": {
 		of:      "btree.index"
@@ -125,7 +125,7 @@ rationales: {
 			{to: "elements.btree.index", part: "kinds.セカンダリインデックス"},
 			{to: "elements.btree.index", part: "kinds.クラスタ化インデックス"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [643]}
+		source: {section: "MySQL の設計の要点", lines: [646]}
 	}
 	"two-modes": {
 		of:       "btree"
@@ -146,7 +146,7 @@ rationales: {
 			{to: "rules.optimistic-delete"},
 			{to: "rules.sx-compatibility", part: "rows.SX"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [644, 645, 646]}
+		source: {section: "MySQL の設計の要点", lines: [647, 648, 649]}
 	}
 	"directory-binary-search": {
 		of:    "btree.node.pageDirectory"
@@ -156,7 +156,7 @@ rationales: {
 			{to: "elements.btree.node.pageDirectory.slot"},
 			{to: "rules.in-node-search"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [647]}
+		source: {section: "MySQL の設計の要点", lines: [650]}
 	}
 	"slot-owned-range": {
 		of:      "btree.node.pageDirectory.slot"
@@ -173,7 +173,7 @@ rationales: {
 			{to: "rules.slot-split"},
 			{to: "rules.slot-balance"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [648]}
+		source: {section: "MySQL の設計の要点", lines: [651]}
 	}
 	"sequential-insert-fill": {
 		of:         "btree.node"
@@ -181,7 +181,7 @@ rationales: {
 		claim:      "再編成すれば入る量がページサイズの 1/16 の近くまで減ってから、次のノードへ移る"
 		quantities: [{part: "claim", subject: "再編成すれば入る量", op: "~", value: "ページサイズの 1/16"}]
 		links:      [{to: "rules.early-split"}, {to: "rules.split-direction"}]
-		source:     {section: "MySQL の設計の要点", lines: [649]}
+		source:     {section: "MySQL の設計の要点", lines: [652]}
 	}
 	"delete-mark-and-purge": {
 		of:      "btree.node.record"
@@ -192,7 +192,7 @@ rationales: {
 			{to: "layouts.record-header", part: "fields.情報ビット"},
 			{to: "elements.purge"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [650, 651]}
+		source: {section: "MySQL の設計の要点", lines: [653, 654]}
 	}
 	"root-fixed": {
 		of:      "btree.index"
@@ -204,7 +204,7 @@ rationales: {
 			{to: "elements.dictionary"},
 			{to: "rules.raise-height"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [652]}
+		source: {section: "MySQL の設計の要点", lines: [655]}
 	}
 	"record-within-half": {
 		of:         "btree.node.record"
@@ -216,7 +216,7 @@ rationales: {
 			{to: "rules.split-always-fits"},
 			{to: "elements.btree.node"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [653]}
+		source: {section: "MySQL の設計の要点", lines: [656]}
 	}
 	"primary-key-required": {
 		of:      "btree.node.record"
@@ -228,7 +228,7 @@ rationales: {
 			{to: "elements.btree.index", part: "attributes.レコードの位置を一意に決めるキーのカラム数"},
 			{to: "rules.clustered-key-is-primary-key"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [657]}
+		source:           {section: "MineSQL の設計の要点", lines: [660]}
 		differsFromMySQL: true
 	}
 	"no-off-page": {
@@ -243,7 +243,7 @@ rationales: {
 			{to: "elements.undo"},
 			{to: "elements.purge"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [658]}
+		source:           {section: "MineSQL の設計の要点", lines: [661]}
 		differsFromMySQL: true
 	}
 }

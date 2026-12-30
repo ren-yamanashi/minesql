@@ -448,8 +448,8 @@ excluded: {
 		reason: "UNIQUE キーが主キーに昇格する場合の方式。MineSQL は主キーを必須にするので起きない"
 	}
 	"mysql-only-not-null": {
-		lines:  [179]
-		reason: "MineSQL が従わない MySQL の仕様 (strict モードでないときと、UNIQUE キーが主キーに昇格しているときの方式)。MineSQL の仕様は rules の not-null-change が持つ"
+		lines:  [178, 179]
+		reason: "MineSQL が従わない MySQL の仕様 (NULL を許すかどうかだけを変える変更の方式)。MineSQL の仕様は rules の no-nullability-change が持つ"
 	}
 	"mysql-difference-notes": {
 		lines:  [155, 156, 157, 195, 197, 274, 305]

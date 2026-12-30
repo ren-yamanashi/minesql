@@ -217,7 +217,7 @@ elements: {
 	"tablespace": {
 		name:     "テーブルスペース"
 		boundary: true
-		summary:  "undo ログのページの形式と割り当て"
+		summary:  "undo ログが使う segment とページの割り当て"
 		refs:     [{kind: "module", target: "011_storage/002_tablespace"}]
 		source:   {section: "undo ログ", lines: [6]}
 	}
@@ -348,7 +348,7 @@ relations: {
 		from:   "undo"
 		kind:   "uses"
 		to:     "tablespace"
-		label:  "undo ログのページの形式と割り当て"
+		label:  "undo ログが使う segment とページの割り当て"
 		source: {section: "undo ログ", lines: [6]}
 	}
 	"log-redo": {

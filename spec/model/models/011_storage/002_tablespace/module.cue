@@ -320,21 +320,14 @@ elements: {
 			{to: "flows.create-tablespace", part: "steps.create-file"},
 			{to: "rules.delete-tablespace"},
 		]
-		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [391, 396]}
-	}
-	"dictionary": {
-		name:     "ディクショナリ"
-		boundary: true
-		summary:  "テーブルスペースのパスを持つ"
-		links:    [{to: "rules.validate-paths"}]
-		source:   {section: "起動時のファイルの発見", lines: [381]}
+		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [387, 392]}
 	}
 	"miniTransaction": {
 		name:     "mini-transaction"
 		boundary: true
 		summary:  "終わりまでテーブルスペースのラッチを持つ"
 		links:    [{to: "rules.tablespace-latch"}]
-		source:   {section: "ラッチ", lines: [496]}
+		source:   {section: "ラッチ", lines: [492]}
 	}
 }
 
@@ -509,15 +502,7 @@ relations: {
 			{to: "flows.create-tablespace", part: "steps.create-file"},
 			{to: "rules.delete-tablespace"},
 		]
-		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [391, 396]}
-	}
-	"dictionary-tablespace": {
-		from:   "dictionary"
-		kind:   "references"
-		to:     "fsp.tablespace"
-		label:  "テーブルスペースのパスを持つ"
-		links:  [{to: "rules.validate-paths"}]
-		source: {section: "起動時のファイルの発見", lines: [381]}
+		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [387, 392]}
 	}
 	"mini-transaction-tablespace": {
 		from:   "miniTransaction"
@@ -525,33 +510,33 @@ relations: {
 		to:     "fsp.tablespace"
 		label:  "終わりまでラッチを持つ"
 		links:  [{to: "rules.tablespace-latch"}]
-		source: {section: "ラッチ", lines: [496]}
+		source: {section: "ラッチ", lines: [492]}
 	}
 }
 
 references: {
 	"refman-tablespaces": {
-		source: {section: "参考資料", lines: [542]}
+		source: {section: "参考資料", lines: [538]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3 Tablespaces"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-tablespace.html"
 	}
 	"refman-system-tablespace": {
-		source: {section: "参考資料", lines: [543]}
+		source: {section: "参考資料", lines: [539]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3.1 The System Tablespace"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-system-tablespace.html"
 	}
 	"refman-file-per-table": {
-		source: {section: "参考資料", lines: [544]}
+		source: {section: "参考資料", lines: [540]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3.2 File-Per-Table Tablespaces"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-file-per-table-tablespaces.html"
 	}
 	"refman-undo-tablespaces": {
-		source: {section: "参考資料", lines: [545]}
+		source: {section: "参考資料", lines: [541]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3.4 Undo Tablespaces"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-undo-tablespaces.html"
 	}
 	"refman-file-space": {
-		source: {section: "参考資料", lines: [546]}
+		source: {section: "参考資料", lines: [542]}
 		title:  "MySQL 8.4 Reference Manual: 17.11.2 File Space Management"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-file-space.html"
 	}
@@ -572,7 +557,7 @@ excluded: {
 		reason: "MineSQL の仕様は rules の file-place、temp-id-range-unused、leading-pages、initial-file-pages、row-id-zero、flags-by-kind、fill、checksum-fixed、page-types が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [179, 181, 184, 185, 186, 187, 188, 189, 190, 193, 194, 256, 365, 366, 370, 384, 385, 423, 440, 442, 456, 466, 516, 517, 537]
+		lines:  [179, 181, 184, 185, 186, 187, 188, 189, 190, 193, 194, 256, 365, 366, 370, 381, 419, 436, 438, 452, 462, 512, 513, 533]
 		part:   "行にある、MySQL との違いと MySQL と同じことの注記"
 		reason: "MySQL との違いの中身は、画面に出す違いのもの (項目の inMySQL) だけをモデルに持つ。違いがあるか同じかは、行を引く項目の differsFromMySQL が持つ"
 	}

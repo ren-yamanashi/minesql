@@ -104,7 +104,7 @@ responsibilities: {
 		of:               "ddl"
 		does:             false
 		name:             "テーブルを置くテーブルスペースの選択"
-		text:             "持たず、テーブルは常にテーブルごとのテーブルスペースに置く"
+		text:             "持たず、ユーザーが作成したテーブルは常にテーブルごとのテーブルスペースに置く"
 		links:            [{to: "elements.page"}]
 		source:           {section: "担わないこと", lines: [27]}
 		differsFromMySQL: true

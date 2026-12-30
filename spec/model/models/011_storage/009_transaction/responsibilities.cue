@@ -22,7 +22,7 @@ responsibilities: {
 		of:    "transaction.trx"
 		does:  true
 		name:  "読み書きへの切り替え"
-		on:    "書き込みの前"
+		on:    "排他の行ロックを取る前"
 		text:  "トランザクションを読み書きのトランザクションに切り替える"
 		notes: ["切り替えで、トランザクション ID を払い出す"]
 		links: [
@@ -31,7 +31,8 @@ responsibilities: {
 			{to: "rules.switch-steps"},
 			{to: "rules.id-timing", from: "notes.1"},
 		]
-		source: {section: "担うこと", lines: [18, 19]}
+		source:           {section: "担うこと", lines: [18, 19]}
+		differsFromMySQL: true
 	}
 	"persist-counter": {
 		of:      "transaction.idCounter"

@@ -64,7 +64,7 @@ rules: {
 	"inherit-on-remove": {
 		of:    "lock.rowLock"
 		shape: "reaction"
-		on:    "レコードが削除、パージ、挿入のロールバックでインデックスから外れる"
+		on:    "レコードがパージかロールバックで消されてインデックスから外れる"
 		then:  "次のレコードがその行ロックをギャップロックとして受け継ぐ"
 		links: [
 			{to: "responsibilities.inherit-gap-lock", as: "refines"},
