@@ -36,7 +36,7 @@ rules: {
 		statement: "セーブポイントはステートメントの開始時点のものだけ"
 		reasons: [
 			{text: "MineSQL は `INSERT IGNORE` と `ON DUPLICATE KEY UPDATE` を持たないので、書き込みのエラーの後は必ずステートメント以上を戻す"},
-			{text: "1 行だけ戻す段があっても結果が変わらない"},
+			{text: "1 行だけを戻す処理があっても結果が変わらない"},
 		]
 		links: [
 			{to: "responsibilities.no-named-savepoint"},

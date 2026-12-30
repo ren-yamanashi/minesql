@@ -50,7 +50,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "START TRANSACTION WITH CONSISTENT SNAPSHOT",
     real: "ストレージエンジンがトランザクションを始め、同時に Read View を作る",
-    here: "省く。Read View は、ロックなしの最初の読み取りで作る",
+    here: "省く。Read View は、最初の Consistent Read で作る",
   },
   {
     name: "DDL のトランザクションと、ストレージエンジンが内部で始めるトランザクション",

@@ -7,7 +7,7 @@ export function begin(trace: Trace, by: SessionId, level: Level): void {
   trace.set({ sessions: { ...trace.server.sessions, [by]: { level, id: 0, next: 0, locked: [] } } });
   trace.show({
     text: `セッション ${by} で、${level} のトランザクションを始める`,
-    note: `ID は最初の変更で払い出す。Read View は、${level === "REPEATABLE READ" ? "" : "ステートメントごとに"}最初の読み取りで作る`,
+    note: `ID は最初の変更で払い出す。Read View は、${level === "REPEATABLE READ" ? "" : "ステートメントごとに"}最初の Consistent Read で作る`,
     rules: [{ rule: "view-creation", part: `rows.${level}` }],
     focus: { sessions: [by] },
   });

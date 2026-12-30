@@ -456,7 +456,7 @@ describe("run", () => {
     const older = "previous-version/rows.既存の行の更新 previous-version-from-copy restore-system-columns";
     const cleaning = "truncate-at-position position-limit truncate-history/rows.位置より小さい";
     const expected = {
-      "最初の読み取りで Read View を作る": [
+      "最初の Consistent Read で Read View を作る": [
         "view-creation/rows.REPEATABLE READ copy-ids",
         "visibility",
         older,

@@ -42,7 +42,7 @@ export const snapshotStart: Answer = {
       figure: <Timeline start={["BEGIN"]} viewAt="select" label="BEGIN では、最初の SELECT で Read View を作る" />,
       effect: "最初の SELECT より前のコミットは見える",
       details: [{ rule: "view-creation", part: "rows.REPEATABLE READ" }],
-      simulation: "最初の読み取りで Read View を作る",
+      simulation: "最初の Consistent Read で Read View を作る",
     },
     {
       id: "repeatable-read",
