@@ -16,7 +16,7 @@ export const statementText = (statement: Statement): string =>
 export function operationText(operation: Operation): string {
   if (operation.kind === "begin") return `${statementText(operation.statement)} を始める`;
   return {
-    advance: "DDL を 1 段進める",
+    advance: "DDL を 1 ステップ進める",
     commit: "DDL をコミットする",
     "roll back": "DDL をロールバックする",
     replay: "記録を 1 件再生する",
@@ -81,7 +81,7 @@ function advance(trace: Trace): string {
   steps[ddl.done](trace);
   trace.setLast({ ddl: { ...ddl, done: ddl.done + 1 } });
   const rest = steps.length - ddl.done - 1;
-  return rest === 0 ? "ストレージエンジンの操作が終わり、コミットできる" : `残りは ${rest} 段`;
+  return rest === 0 ? "ストレージエンジンの操作が終わり、コミットできる" : `残りは ${rest} ステップ`;
 }
 
 /** What the operation does, up to what it leaves. */

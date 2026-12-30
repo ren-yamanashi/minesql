@@ -69,8 +69,8 @@ function Operate({ named }: { named: string | null }) {
           <li className="is-deleted">
             DDL のトランザクションが消した記録 (薄い文字と取り消し線)。ロールバックすると、元に戻る
           </li>
-          <li className="is-done">終えた段</li>
-          <li className="is-rest">まだの段、止まっているサーバーのメモリ</li>
+          <li className="is-done">終えたステップ</li>
+          <li className="is-rest">まだのステップ、止まっているサーバーのメモリ</li>
           <li className="is-note">名前の後の括弧の中は、テーブル ID</li>
         </ul>
       </Player>

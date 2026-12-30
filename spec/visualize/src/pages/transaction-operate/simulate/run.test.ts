@@ -867,7 +867,7 @@ describe("run", () => {
     const results = frames.flatMap(({ result = [] }) => result);
 
     // THEN
-    expect(results.slice(0, 1)).toEqual(["T1 のロールバックは、9 段のうち 1 段まで進んだ"]);
+    expect(results.slice(0, 1)).toEqual(["T1 のロールバックは、9 ステップのうち 1 ステップまで進んだ"]);
     expect(results.at(-1)).toBe("T1 のロールバックが終わった");
   });
 

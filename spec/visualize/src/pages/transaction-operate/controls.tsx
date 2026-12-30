@@ -39,8 +39,8 @@ function OperationRows({ server, onRun }: Pick<Props, "server" | "onRun">) {
         </label>
         {button({ by, kind: "begin" }, "BEGIN")}
         <span className="operate-divider" />
-        {button({ by, kind: "commit" }, "コミットを 1 段進める")}
-        {button({ by, kind: "rollback" }, "全体のロールバックを 1 段進める")}
+        {button({ by, kind: "commit" }, "コミットを 1 ステップ進める")}
+        {button({ by, kind: "rollback" }, "全体のロールバックを 1 ステップ進める")}
       </div>
       <div className="operate-row">
         <label>
