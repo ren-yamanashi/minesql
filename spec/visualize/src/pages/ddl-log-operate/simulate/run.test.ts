@@ -1,0 +1,436 @@
+import * as fc from "fast-check";
+import { describe, expect, it } from "vite-plus/test";
+import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
+import { examples } from "../examples";
+import { flows, rules } from "../model-text";
+import { ruleTitle } from "../rule-title";
+import { emptyServer, type Server, startServer, type Statement } from "../server";
+import { everyOperation, moves, play } from "../testing/play";
+import { after, canRun, type Operation, run, runAll } from "./run";
+import type { Frame } from "./trace";
+
+/** The rules of each step, in the order in which the step shows them. */
+const rulesOf = (frames: readonly Frame[]): string[] =>
+  frames.map(({ rules: shown = [] }) =>
+    shown.map(({ rule, part }) => (part === undefined ? rule : `${rule}/${part}`)).join(" "),
+  );
+
+const [advance, commit, rollBack, replay]: Operation[] = [
+  { kind: "advance" },
+  { kind: "commit" },
+  { kind: "roll back" },
+  { kind: "replay" },
+];
+const [crash, start]: Operation[] = [{ kind: "crash" }, { kind: "start" }];
+const begin = (statement: Statement): Operation => ({ kind: "begin", statement });
+const times = (count: number, operation: Operation): Operation[] => Array.from({ length: count }, () => operation);
+const create: Statement = { kind: "create", name: "u" };
+const drop: Statement = { kind: "drop", name: "t" };
+const rename: Statement = { kind: "rename", name: "t", to: "v" };
+
+/** The tables of the server, in the form of those that the rules call for. */
+const tablesOf = ({ files, formats, metadata }: Server) => {
+  const ids = new Set([...files.map(({ space }) => space), ...formats.map(({ table }) => table), ...metadata]);
+  return [...ids]
+    .toSorted((one, other) => one - other)
+    .map((id) => {
+      const file = files.find(({ space }) => space === id);
+      return {
+        id,
+        file: file?.name,
+        trees: file?.trees.length ?? 0,
+        format: formats.find(({ table }) => table === id)?.name,
+        hasMetadata: metadata.includes(id),
+      };
+    });
+};
+
+const everyReplay = (server: Server): Server => {
+  let now = server;
+  while (canRun(now, replay)) now = after(now, [replay]);
+  return now;
+};
+/** What stays after a crash, without the counters. */
+const onDisk = ({ files, definitions, metadata, log }: Server) => ({ files, definitions, metadata, log });
+
+const SCENES: Record<string, string> = {
+  "a tree that the replay frees": "replay-free-tree",
+  "a file that the replay renames back": "record-contents/rows.3",
+  "a row of the backup that the replay removes": "record-contents/rows.4",
+  "an internal format that the replay renames back": "record-contents/rows.5",
+  "an internal format that the replay discards": "record-contents/rows.6",
+  "a record on an internal format at the startup": "replay-format-at-startup",
+  "a DDL that the startup rolls back": "rollback-dictionary-first",
+  "a table that a rollback takes away": "create-rollback",
+  "a deletion after a commit": "drop-table.delete-file",
+  "a deletion that is rolled back": "drop-table.is-committed:no",
+};
+
+// The tests with random operations can take longer than the default of 5 seconds on a slow machine
+describe("run", { timeout: 60_000 }, () => {
+  it("reaches every scene in the lists of one run of a property", async () => {
+    // GIVEN the same lists every time
+    const lists = await fc.sample(moves, { numRuns: 1000, seed: 1 });
+
+    // WHEN
+    const passed = new Set<string>();
+    for (const list of lists) {
+      play(list, ({ frames }) => {
+        for (const shown of rulesOf(frames)) for (const rule of shown.split(" ")) passed.add(rule);
+        for (const { flow, step, answer } of frames.flatMap(({ path }) => path))
+          passed.add(`${flow}.${step}${answer ? `:${answer}` : ""}`);
+      });
+    }
+
+    // THEN
+    expect(Object.keys(SCENES).filter((scene) => !passed.has(SCENES[scene]))).toEqual([]);
+  });
+
+  it("has the files, the internal formats and the backup that the rules call for", () => {
+    return everyOperation(({ now, expected }) => {
+      // WHEN
+      const tables = tablesOf(now);
+
+      // THEN
+      const called = [...expected.tables]
+        .toSorted(([one], [other]) => one - other)
+        .map(([id, { file, ...table }]) => ({ id, ...table, file: file && `${file}.ibd` }))
+        .filter(({ file, format, hasMetadata }) => file !== undefined || format !== undefined || hasMetadata);
+      expect(tables).toEqual(called);
+      expect(now.definitions.map(({ table, name }) => [table, name]).toSorted()).toEqual(
+        [...expected.names].toSorted(),
+      );
+    });
+  });
+
+  it("has the records in the DDL log that the rules call for", () => {
+    return everyOperation(({ now, expected }) => {
+      // GIVEN the records of a DDL that has not ended, which its transaction inserted or deleted
+      const pending = expected.doing?.statement.kind === "drop" ? "inserted" : "deleted";
+      const own = (expected.doing?.records ?? []).map(({ id, kind }) => ({ id, kind, pending }));
+
+      // WHEN
+      const log = now.log.map(({ id, kind, pending: by }) => ({ id, kind, pending: by }));
+
+      // THEN
+      expect(log).toEqual([...expected.left.map(({ id, kind }) => ({ id, kind, pending: undefined })), ...own]);
+      expect(now.nextRecord).toBe(expected.nextRecord);
+    });
+  });
+
+  it("leaves the files as the committed definitions say once no DDL is in progress", () => {
+    return everyOperation(({ now }) => {
+      // GIVEN
+      if (now.phase !== "idle") return;
+
+      // WHEN
+      const files = now.files.map(({ space, name, trees }) => [space, name, trees.length]).toSorted();
+
+      // THEN
+      expect(files).toEqual(now.definitions.map(({ table, name }) => [table, `${name}.ibd`, 2]).toSorted());
+      expect(now.log).toEqual([]);
+    });
+  });
+
+  it("replays the newest record and removes that one alone", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind !== "replay") return;
+      const newest = Math.max(...before.log.map(({ id }) => id));
+
+      // THEN
+      expect(now.log).toEqual(before.log.filter(({ id }) => id !== newest));
+    });
+  });
+
+  it("ends the same when a crash comes between the replay of a record and its removal", () => {
+    return everyOperation(({ before, operation }) => {
+      // GIVEN
+      if (operation.kind !== "replay") return;
+
+      // WHEN
+      const crashed = everyReplay(after(before, [{ kind: "replay and crash" }, start]));
+
+      // THEN
+      expect(onDisk(crashed)).toEqual(onDisk(everyReplay(before)));
+    });
+  });
+
+  it("leaves the disk as it is at a crash, and nothing in the memory", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind !== "crash") return;
+
+      // THEN
+      expect(onDisk(now)).toEqual(onDisk(before));
+      expect(now.formats).toEqual([]);
+    });
+  });
+
+  it("rolls back at the startup the DDL that a crash cut, and no other", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind !== "start") return;
+
+      // THEN
+      expect(now.definitions).toEqual(before.definitions);
+      expect(now.log).toEqual(
+        before.log.filter(({ pending }) => pending !== "inserted").map((record) => ({ ...record, pending: undefined })),
+      );
+    });
+  });
+
+  it("shows only what the model has, and the result at the last step alone", () => {
+    return everyOperation(({ frames }) => {
+      // WHEN
+      const shown = frames.flatMap(({ rules: own = [] }) => own);
+
+      // THEN
+      expect(missingEdgesIn(flows, frames)).toEqual([]);
+      expect(shown.filter((ref) => !isInRules(rules, ref))).toEqual([]);
+      expect(shown.map(({ rule }) => ruleTitle(rule))).not.toContain("");
+      expect(frames.map(({ result }) => result !== undefined)).toEqual(frames.map((_, at) => at === frames.length - 1));
+      // A step shows the figure of a rule once
+      for (const { rules: own = [] } of frames) expect(new Set(own.map(({ rule }) => rule)).size).toBe(own.length);
+    });
+  });
+
+  it.each<[string, Server, Operation]>([
+    ["creates a table whose name is taken", startServer(), begin({ kind: "create", name: "t" })],
+    ["drops a table that is not there", startServer(), begin({ kind: "drop", name: "u" })],
+    ["renames a table that is not there", startServer(), begin({ kind: "rename", name: "u", to: "v" })],
+    ["renames a table to a name that is taken", startServer(), begin({ kind: "rename", name: "t", to: "t" })],
+    ["starts another DDL while one is in progress", after(startServer(), [begin(create)]), begin(drop)],
+    ["goes on without a DDL", startServer(), advance],
+    ["goes past the last step", after(startServer(), [begin(drop), advance, advance]), advance],
+    ["commits before the last step", after(startServer(), [begin(create), advance]), commit],
+    ["rolls back without a DDL", startServer(), rollBack],
+    ["replays without a record", startServer(), replay],
+    ["crashes when it has stopped", after(startServer(), [crash]), crash],
+    ["starts while it runs", startServer(), start],
+  ])("does nothing for an operation that %s", (_, server, operation) => {
+    // WHEN
+    const frames = run(server, operation);
+
+    // THEN
+    expect(canRun(server, operation)).toBe(false);
+    expect(frames).toEqual([]);
+  });
+
+  describe("examples", () => {
+    const of = (title: string): Frame[] => {
+      const example = examples.find((one) => one.title === title);
+      if (example === undefined) throw new Error(`no example ${title}`);
+      return runAll(example.server, example.operations);
+    };
+    /** The IDs and the kinds of the records that a step replays, by the order of the steps. */
+    const replayed = (frames: readonly Frame[]): string[] =>
+      frames.flatMap(({ text, focus, server }) =>
+        text?.endsWith("を再生する")
+          ? server.log.filter(({ id }) => id === focus?.records?.[0]).map(({ id, kind }) => `${id} ${kind}`)
+          : [],
+      );
+
+    it("runs every operation of every example", () => {
+      for (const { server, operations } of examples)
+        operations.reduce((now, operation) => {
+          // THEN
+          expect(canRun(now, operation)).toBe(true);
+          return after(now, [operation]);
+        }, server);
+    });
+
+    it("undoes a CREATE TABLE that failed, from the newest of the 4 records", () => {
+      // WHEN
+      const frames = of("CREATE TABLE が失敗した");
+
+      // THEN
+      expect(replayed(frames)).toEqual(["4 B+Tree の解放", "3 B+Tree の解放", "2 内部形式の破棄", "1 ファイルの削除"]);
+      expect(frames.at(-1)?.server).toEqual({ ...emptyServer(), nextRecord: 5, nextTable: 2, nextIndex: 3 });
+    });
+
+    it("carries out a DROP TABLE that is committed, from the newest of the 2 records", () => {
+      // WHEN
+      const frames = of("DROP TABLE がコミットした");
+
+      // THEN
+      expect(replayed(frames)).toEqual(["6 ファイルの削除", "5 動的メタデータの控えの削除"]);
+      expect(onDisk(frames.at(-1)?.server ?? startServer())).toEqual(onDisk(emptyServer()));
+    });
+
+    it("gives a table its name back when a RENAME TABLE is rolled back", () => {
+      // WHEN
+      const frames = of("RENAME TABLE をロールバックする");
+
+      // THEN
+      expect(replayed(frames)).toEqual(["6 内部形式の名前の変更", "5 ファイルの名前の変更"]);
+      expect(frames.at(-1)?.server).toEqual({ ...startServer(), nextRecord: 7 });
+    });
+
+    it("clears a CREATE TABLE that a crash cut, without the internal format", () => {
+      // WHEN
+      const frames = of("CREATE TABLE の途中のクラッシュを、起動時に片付ける");
+
+      // THEN
+      expect(replayed(frames)).toEqual(["3 B+Tree の解放", "2 内部形式の破棄", "1 ファイルの削除"]);
+      expect(rulesOf(frames)).toEqual([
+        "",
+        "rollback-dictionary-first write-by-operation/rows.2",
+        "replay-ddl-first replay-at-startup",
+        "replay-order record-contents/rows.1 replay-free-tree",
+        "replay-one-by-one",
+        "replay-order replay-format-at-startup",
+        "replay-one-by-one",
+        "record-contents/rows.2",
+        "replay-one-by-one",
+        "",
+      ]);
+      expect(onDisk(frames.at(-1)?.server ?? startServer())).toEqual(onDisk(emptyServer()));
+    });
+
+    it("goes on at the startup with a DROP TABLE that was committed before a crash", () => {
+      // WHEN
+      const frames = of("DROP TABLE のコミットの直後にクラッシュする");
+
+      // THEN
+      expect(replayed(frames)).toEqual(["6 ファイルの削除", "5 動的メタデータの控えの削除"]);
+      expect(onDisk(frames.at(-1)?.server ?? startServer())).toEqual(onDisk(emptyServer()));
+    });
+
+    it("replays a record again when a crash came before its removal", () => {
+      // WHEN
+      const frames = of("再生の途中でクラッシュし、同じ記録を 2 度再生する");
+
+      // THEN
+      expect(replayed(frames)).toEqual([
+        "4 B+Tree の解放",
+        "3 B+Tree の解放",
+        "3 B+Tree の解放",
+        "2 内部形式の破棄",
+        "1 ファイルの削除",
+      ]);
+      expect(onDisk(frames.at(-1)?.server ?? startServer())).toEqual(onDisk(emptyServer()));
+    });
+  });
+
+  it("shows at each step of a CREATE TABLE and its rollback the rules that the step follows", () => {
+    // WHEN
+    const frames = runAll(startServer(), [begin(create), ...times(5, advance), rollBack, ...times(4, replay)]);
+
+    // THEN
+    const write = "write-by-operation/rows.2 kinds-by-operation/rows.2 record-id";
+    expect(rulesOf(frames)).toEqual([
+      "transaction-start",
+      write,
+      "write-by-operation/rows.2",
+      "",
+      "",
+      `${write} discard-name`,
+      "write-by-operation/rows.2",
+      "",
+      write,
+      "write-by-operation/rows.2",
+      "",
+      write,
+      "write-by-operation/rows.2",
+      "write-by-operation/rows.2",
+      "replay-after-commit create-rollback",
+      "replay-order record-contents/rows.1 replay-free-tree",
+      "replay-one-by-one",
+      "replay-order record-contents/rows.1 replay-free-tree",
+      "replay-one-by-one",
+      "replay-order record-contents/rows.6",
+      "replay-one-by-one",
+      "record-contents/rows.2",
+      "replay-one-by-one",
+    ]);
+  });
+
+  it("shows at each step of a DROP TABLE and its commit the rules that the step follows", () => {
+    // WHEN
+    const frames = runAll(startServer(), [begin(drop), advance, advance, commit, replay, replay]);
+
+    // THEN
+    const write = "write-by-operation/rows.1 kinds-by-operation/rows.1 record-id";
+    expect(rulesOf(frames)).toEqual([
+      "transaction-start",
+      "",
+      write,
+      write,
+      "transaction-sync write-by-operation/rows.1",
+      "replay-after-commit",
+      "replay-order record-contents/rows.2",
+      "replay-one-by-one",
+      "record-contents/rows.4",
+      "replay-one-by-one",
+    ]);
+  });
+
+  it("writes the new name and the old one into the records of a RENAME TABLE", () => {
+    // WHEN
+    const frames = runAll(startServer(), [begin(rename), ...times(4, advance), commit]);
+
+    // THEN
+    const write = "write-by-operation/rows.2 kinds-by-operation/rows.2 record-id rename-names";
+    expect(frames.at(-3)?.server.log).toMatchObject([
+      { kind: "ファイルの名前の変更", space: 1, oldPath: "v.ibd", newPath: "t.ibd" },
+      { kind: "内部形式の名前の変更", table: 1, oldPath: "v", newPath: "t" },
+    ]);
+    expect(rulesOf(frames)).toEqual([
+      "transaction-start",
+      write,
+      "write-by-operation/rows.2",
+      "",
+      write,
+      "write-by-operation/rows.2",
+      "",
+      "transaction-sync write-by-operation/rows.2",
+      "replay-after-commit",
+    ]);
+  });
+
+  it("shows no way of writing a record for a DDL that wrote none", () => {
+    // WHEN
+    const [rolledBack, asked] = runAll(after(startServer(), [begin(create)]), [rollBack]);
+    const [, started] = runAll(after(startServer(), [begin(drop)]), [crash, start]);
+
+    // THEN
+    expect(rulesOf([rolledBack, asked, started])).toEqual(["", "replay-after-commit", "rollback-dictionary-first"]);
+  });
+
+  it("shows no rolled back DDL at a startup without one", () => {
+    // WHEN
+    const frames = runAll(startServer(), [crash, start]);
+
+    // THEN
+    expect(rulesOf(frames)).toEqual(["", "", "replay-ddl-first replay-at-startup", ""]);
+  });
+
+  it("names the file, the internal format and the table in the records of a CREATE TABLE and a DROP TABLE", () => {
+    // WHEN
+    const created = after(startServer(), [begin(create), ...times(3, advance)]);
+    const dropped = after(startServer(), [begin(drop), ...times(2, advance)]);
+
+    // THEN
+    expect(created.log).toMatchObject([
+      { kind: "ファイルの削除", space: 2, oldPath: "u.ibd" },
+      { kind: "内部形式の破棄", table: 2, newPath: "u" },
+    ]);
+    expect(dropped.log).toMatchObject([
+      { kind: "動的メタデータの控えの削除", table: 1 },
+      { kind: "ファイルの削除", space: 1, oldPath: "t.ibd" },
+    ]);
+  });
+
+  it("names the tree, the page and the index of each B+Tree in its record", () => {
+    // WHEN
+    const { log, files } = after(startServer(), [begin(create), ...times(5, advance)]);
+
+    // THEN
+    expect(
+      log.filter(({ kind }) => kind === "B+Tree の解放").map(({ space, page, index }) => [space, page, index]),
+    ).toEqual(
+      files.filter(({ space }) => space === 2).flatMap(({ trees }) => trees.map(({ root, index }) => [2, root, index])),
+    );
+  });
+});

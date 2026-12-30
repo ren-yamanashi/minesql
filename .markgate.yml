@@ -128,6 +128,16 @@ gates:
       - "spec/visualize/src/pages/transaction-operate/simulate/run.test.ts"
       - "spec/visualize/src/pages/transaction-operate/testing/**"
 
+  property-review-011-storage-010-ddl:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/010_ddl/**"
+      - "spec/visualize/src/pages/ddl-log-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/ddl-log-operate/testing/**"
+      - "spec/visualize/src/pages/ddl-inplace-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/ddl-inplace-operate/testing/**"
+
   property-review-011-storage-011-recovery:
     hash: files
     state_dir: spec/model/reviewed
@@ -190,6 +200,13 @@ gates:
     include:
       - "spec/model/models/011_storage/009_transaction/**"
       - "spec/visualize/coverage/011_storage/009_transaction.json"
+
+  coverage-review-011-storage-010-ddl:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/010_ddl/**"
+      - "spec/visualize/coverage/011_storage/010_ddl.json"
 
   coverage-review-011-storage-011-recovery:
     hash: files

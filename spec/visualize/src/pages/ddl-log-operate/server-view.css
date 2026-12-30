@@ -1,0 +1,191 @@
+.ddl-log-server {
+  padding: 6px 12px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.ddl-log-server :is(h3, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ddl-log-server h3 {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.ddl-log-server small {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.ddl-log-server :is(.ddl-log-none, .is-none) {
+  color: var(--text-muted);
+}
+
+.ddl-log-zone {
+  position: relative;
+  padding: 8px 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.ddl-log-zone.is-memory {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  gap: 16px;
+  min-height: 112px;
+  margin-top: 8px;
+  background: var(--surface);
+}
+
+.ddl-log-zone.is-stopped {
+  border: 1px dashed var(--outside);
+}
+
+.ddl-log-server .ddl-log-zone-name {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ddl-log-server .is-memory .ddl-log-zone-name {
+  top: auto;
+  bottom: 6px;
+}
+
+.ddl-log-files {
+  min-height: 98px;
+}
+
+.ddl-log-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ddl-log-card {
+  min-width: 270px;
+  min-height: 70px;
+  padding: 4px 10px;
+  border: 1.5px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.ddl-log-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.ddl-log-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 27px;
+}
+
+.ddl-log-items li:not(.is-none) {
+  padding: 1px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.ddl-log-table {
+  min-height: 160px;
+  margin-top: 8px;
+}
+
+.ddl-log-table table {
+  width: 100%;
+  margin-top: 4px;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+.ddl-log-table :is(th, td) {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.ddl-log-table th {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.ddl-log-table tr.is-inserted td {
+  background: #fff1df;
+}
+
+.ddl-log-table tr.is-deleted td {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.ddl-log-table tr.is-deleted td:not(:last-child) {
+  text-decoration: line-through;
+}
+
+.ddl-log-progress ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 4px;
+}
+
+.ddl-log-progress li {
+  padding: 1px 8px;
+  border: 1px dashed var(--outside);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.ddl-log-progress li.is-done {
+  border: 1px solid var(--accent);
+  background: #dfebfa;
+  color: var(--text);
+}
+
+.ddl-log-server .is-focused {
+  outline: 3px solid var(--warn);
+  outline-offset: -1px;
+}
+
+.ddl-log-legend .is-inserted::before {
+  border: 1px solid var(--line);
+  background: #fff1df;
+}
+
+.ddl-log-legend .is-deleted::before {
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+}
+
+.ddl-log-legend .is-focused::before {
+  border: 3px solid var(--warn);
+}
+
+.ddl-log-legend .is-done::before {
+  border: 1px solid var(--accent);
+  background: #dfebfa;
+}
+
+.ddl-log-legend .is-rest::before {
+  border: 1px dashed var(--outside);
+}
+
+.ddl-log-legend .is-note::before {
+  display: none;
+}
