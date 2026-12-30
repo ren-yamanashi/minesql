@@ -50,12 +50,15 @@ func readComparison(dir string, root map[string]any) (c comparison, found bool, 
 	if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
 		return comparison{}, false, nil
 	}
-	scripts, err := filepath.Glob(filepath.Join(dir, "check_*.py"))
+	scripts, err := filepath.Glob(filepath.Join(dir, "check_*.go"))
 	if err != nil {
 		return comparison{}, false, fmt.Errorf("list comparisons: %w", err)
 	}
 	c.named = map[string][]string{}
 	for _, script := range scripts {
+		if strings.HasSuffix(script, "_test.go") {
+			continue
+		}
 		text, err := os.ReadFile(script) //nolint:gosec // dir は mysql-compare の下のパス
 		if err != nil {
 			return comparison{}, false, fmt.Errorf("read comparison: %w", err)
@@ -194,7 +197,7 @@ func verifyComparison(models, dir string, root map[string]any) ([]string, error)
 	if err != nil || !found {
 		return nil, err
 	}
-	again := fmt.Sprintf("run: python3 %s/compare.py %s", comparisonsDir, strings.TrimPrefix(filepath.ToSlash(at), comparisonsDir+"/"))
+	again := fmt.Sprintf("run: go run ./cmd/compare-mysql %s", strings.TrimPrefix(filepath.ToSlash(at), comparisonsDir+"/"))
 	digests, err := itemDigests(root)
 	if err != nil {
 		return nil, err

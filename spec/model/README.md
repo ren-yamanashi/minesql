@@ -6,6 +6,8 @@
 - `models/`: one directory per module
 - `cmd/spec-model`: the checks and the commands of the review below
 - `cmd/page-texts`: the check of the texts of the pages against the glossary, and the lists that the review of the texts reads first
+- `cmd/compare-mysql`: the command that runs the comparisons in `mysql-compare/`
+- `cmd/check-tla`: the command that runs the model checker on `tla/`
 - `mysql-compare/`: the comparisons of the items with a running MySQL server, one directory per module
 - `tla/`: the descriptions in TLA+ of the rules whose result depends on the order of the threads, one directory per module
 
@@ -28,14 +30,14 @@
 
 ## Comparison with MySQL
 
-`vp run compare:mysql <module>` (e.g. `011_storage/003_buffer`) runs the comparisons of a module with a MySQL server in a new container, and needs Docker and Python 3. When all of them match, it writes `compared.json` and the record of markgate, which are committed with the change. With names after the module (e.g. `lru dump`), it runs only those comparisons and records nothing.
+`vp run compare:mysql <module>` (e.g. `011_storage/003_buffer`) runs the comparisons of a module with a MySQL server in a new container, and needs Docker. When all of them match, it writes `compared.json` and the record of markgate, which are committed with the change. With names after the module (e.g. `lru dump`), it runs only those comparisons and records nothing.
 
-- A comparison is a function in a `check_*.py` of the module. It passes the IDs of the items to `add`, each as a string literal in double quotes, because `vp run check` finds the IDs by reading the scripts. A part follows the ID after `#` (e.g. `"rules.lru-scan-action#rows.クリーンなブロック"`)
+- A comparison is a function in a `check_*.go` of the module. It passes the IDs of the items to `Add`, each as a string literal in double quotes, because `vp run check` finds the IDs by reading the scripts. A part follows the ID after `#` (e.g. `"rules.lru-scan-action#rows.クリーンなブロック"`)
 - `vp run check:review` fails when an item that a comparison names, or a script, changed after the last run
 
 ## Model checking
 
-`vp run check:tla` runs the model checker TLC on every `.cfg` in `tla/`, and needs Docker and Python 3. The first run downloads TLC into `tla/data/`, which is not committed.
+`vp run check:tla` runs the model checker TLC on every `.cfg` in `tla/`, and needs Docker. The first run downloads TLC into `tla/data/`, which is not committed.
 
 - A `.cfg` is for the `.tla` whose name comes before the first `-` (e.g. `BackwardScan-without-count.cfg` for `BackwardScan.tla`)
 - When the first line of a `.cfg` is `\* Expect: <a message of TLC>`, the run fails unless TLC prints the message. Otherwise it fails when TLC finds an error

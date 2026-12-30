@@ -125,6 +125,10 @@ gates:
     hash: files
     state_dir: spec/model/reviewed
     include:
-      - "spec/model/mysql-compare/*.py"
-      - "spec/model/mysql-compare/011_storage/003_buffer/*.py"
+      - "spec/model/cmd/compare-mysql/*.go"
+      - "spec/model/mysql-compare/mysql/*.go"
+      - "spec/model/mysql-compare/report/*.go"
+      - "spec/model/mysql-compare/011_storage/003_buffer/*.go"
       - "spec/model/mysql-compare/011_storage/003_buffer/compared.json"
+    exclude:
+      - "**/*_test.go"
