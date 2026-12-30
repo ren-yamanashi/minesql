@@ -21,7 +21,7 @@ flows: {
 			}
 			"restore": {
 				kind:  "action"
-				text:  "待ちが終わって付与されたら、カーソルの位置を戻す"
+				text:  "待ちがエラーにならずに終わったら、カーソルの位置を戻す"
 				phase: "新しい mini-transaction"
 				next:  "is-same-count"
 			}
@@ -54,7 +54,7 @@ flows: {
 			{to: "rules.wait-error"},
 			{to: "rules.rc-forget-new-lock"},
 		]
-		source: {section: "ロック待ちの後の再開", lines: [385, 386, 387, 388, 389, 390, 391, 392]}
+		source: {section: "ロック待ちの後の再開", lines: [394, 395, 396, 397, 398, 399, 400, 401]}
 	}
 	"grant": {
 		of:   "lock.waitQueue"
@@ -121,7 +121,7 @@ flows: {
 			{to: "responsibilities.grant-order", as: "refines"},
 			{to: "rules.grant-on-release", as: "refines"},
 		]
-		source: {section: "ロックの解放と付与", lines: [402, 403, 404, 405, 406, 407, 409, 410, 412, 413, 414, 415, 416, 420, 421, 422]}
+		source: {section: "ロックの解放と付与", lines: [412, 413, 414, 415, 416, 417, 419, 420, 422, 423, 424, 425, 426, 430, 431, 432]}
 	}
 }
 
@@ -136,7 +136,7 @@ rules: {
 			{to: "rules.timeout-rollback"},
 			{to: "rules.victim-rollback"},
 		]
-		source: {section: "ロック待ちの後の再開", lines: [393]}
+		source: {section: "ロック待ちの後の再開", lines: [402]}
 	}
 	"rc-forget-new-lock": {
 		of:      "lock.rowLock"
@@ -148,7 +148,7 @@ rules: {
 			{to: "flows.resume-after-wait", part: "steps.search-again", as: "follows"},
 			{to: "rules.rc-release-unmatched", as: "refines"},
 		]
-		source: {section: "ロック待ちの後の再開", lines: [394, 395]}
+		source: {section: "ロック待ちの後の再開", lines: [403, 404]}
 	}
 	"release-at-end": {
 		of:    "lock.table"
@@ -160,7 +160,7 @@ rules: {
 			{to: "elements.transaction"},
 			{to: "rules.grant-on-release", as: "precedes"},
 		]
-		source: {section: "ロックの解放と付与", lines: [399]}
+		source: {section: "ロックの解放と付与", lines: [408]}
 	}
 	"grant-on-release": {
 		of:    "lock.waitQueue"
@@ -172,7 +172,7 @@ rules: {
 			{to: "rules.weight"},
 			{to: "flows.grant"},
 		]
-		source: {section: "ロックの解放と付与", lines: [400]}
+		source: {section: "ロックの解放と付与", lines: [409]}
 	}
 	"grant-only-blocked": {
 		of:        "lock.waitQueue"
@@ -182,7 +182,19 @@ rules: {
 			{to: "rules.grant-on-release", as: "refines"},
 			{to: "flows.grant", part: "steps.collect"},
 		]
-		source: {section: "ロックの解放と付与", lines: [401]}
+		source: {section: "ロックの解放と付与", lines: [410]}
+	}
+	"grant-on-cancel": {
+		of:    "lock.waitQueue"
+		shape: "reaction"
+		on:    "待ちを打ち切るときか犠牲者を選んだときに、待っている行ロックを待機キューから外した"
+		then:  "行ロックを解放したときと同じ手順で付与を試す"
+		links: [
+			{to: "responsibilities.grant-order", as: "refines"},
+			{to: "rules.grant-on-release"},
+			{to: "flows.grant"},
+		]
+		source: {section: "ロックの解放と付与", lines: [411]}
 	}
 	"grant-compare-granted-only": {
 		of:        "lock.waitQueue"
@@ -190,7 +202,7 @@ rules: {
 		on:        "付与済みのロックと衝突するかを確かめる"
 		statement: "待っているロックとは比べない"
 		links:     [{to: "flows.grant", part: "steps.has-conflict", as: "refines"}]
-		source:    {section: "ロックの解放と付与", lines: [408]}
+		source:    {section: "ロックの解放と付与", lines: [418]}
 	}
 	"grant-compare-order": {
 		of:        "lock.waitQueue"
@@ -202,6 +214,6 @@ rules: {
 			"この手順で付与したものを付与した順に比べる",
 		]
 		links:  [{to: "flows.grant", part: "steps.has-conflict", as: "refines"}]
-		source: {section: "ロックの解放と付与", lines: [411]}
+		source: {section: "ロックの解放と付与", lines: [421]}
 	}
 }
