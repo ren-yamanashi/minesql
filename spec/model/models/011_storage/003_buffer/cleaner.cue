@@ -270,7 +270,7 @@ rules: {
 		quantities:       [{part: "statement", subject: "ページクリーナーのスレッドの数", value: 1}]
 		source:           {section: "ページクリーナー", lines: [215]}
 		differsFromMySQL: true
-		inMySQL:          [{text: "バッファプールインスタンスの数と同じ"}]
+		inMySQL:          [{text: "既定はバッファプールインスタンスの数と同じで、それより少なくも設定できる"}]
 	}
 	"cleaner-config": {
 		of:     "buffer.pageCleaner"

@@ -22,7 +22,7 @@ const systemPages: Difference[] = [
     mysql: inMySQLOf(fixedPages, `rows.${page}`),
     minesql: place,
   })),
-  { item: "ほかのページ", mysql: inMySQLOf(fixedPages, "otherwise"), minesql: "置かない", isAbsent: true },
+  { item: "ほかの固定ページ", mysql: inMySQLOf(fixedPages, "otherwise"), minesql: "置かない", isAbsent: true },
 ];
 
 export const unlikeMysql: Answer = {
@@ -31,7 +31,7 @@ export const unlikeMysql: Answer = {
     {
       id: "created",
       when: "テーブルのファイルを作るときの大きさ",
-      then: "MySQL の 7 ページに対して、5 ページで作る",
+      then: "MySQL より少ない 5 ページで作る",
       figure: <Versus differences={[stated("作った直後のファイル", "initial-file-pages")]} />,
       effect: "変更バッファと SDI を持たないので、そのためのページを使用中にしない",
       details: [{ rule: "initial-file-pages" }],
@@ -47,7 +47,7 @@ export const unlikeMysql: Answer = {
     {
       id: "system",
       when: "システムテーブルスペースに置くページ",
-      then: "2 つのページだけを、番号を詰めて置く",
+      then: "先頭のページ群の後ろに、2 つのページだけを詰めて置く",
       figure: <Versus differences={systemPages} />,
       effect: "持たない部品のページは置かず、番号も空けない",
       details: [{ rule: "system-fixed-pages" }, { rule: "leading-pages" }],

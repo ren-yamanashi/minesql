@@ -147,13 +147,13 @@
     "pages": ["tablespace-overview"]
   },
   "responsibilities.no-temporary-tablespace": {
-    "reason": "Not shown yet: the pages draw the parts that MineSQL has, without saying which parts, statements or settings of MySQL it lacks"
+    "reason": "Not shown yet: the questions compare with MySQL the size of a file when it is created, the number of undo tablespaces, the pages of the system tablespace and the page size, not the temporary tablespaces"
   },
   "responsibilities.no-tablespace-statements": {
-    "reason": "Not shown yet: the pages draw the parts that MineSQL has, without saying which parts, statements or settings of MySQL it lacks"
+    "pages": ["tablespace-questions"]
   },
   "responsibilities.no-optional-pages": {
-    "reason": "Not shown yet: the pages draw the parts that MineSQL has, without saying which parts, statements or settings of MySQL it lacks"
+    "reason": "Not shown yet: the questions compare with MySQL the size of a file when it is created, the number of undo tablespaces, the pages of the system tablespace and the page size, and of the pages that MineSQL leaves out they name only those of the change buffer and the SDI"
   },
   "responsibilities.no-record-layout": {
     "reason": "Not shown yet: the overview draws the body of a page and the buffer pool beside the files, without saying that the specification of another module defines them"
@@ -192,10 +192,10 @@
     "reason": "Not shown yet: the overview says that the header holds the page type and that the type decides the body, without the reason for the field or the values"
   },
   "rationales.fewer-kinds": {
-    "reason": "Not shown yet: the pages draw the parts that MineSQL has, without saying which parts, statements or settings of MySQL it lacks"
+    "reason": "Not shown yet: the questions compare with MySQL the size of a file when it is created, the number of undo tablespaces, the pages of the system tablespace and the page size, not the kinds of tablespaces"
   },
   "rationales.pack-fixed-pages": {
-    "reason": "Not shown yet: the pages draw the parts that MineSQL has, without saying which parts, statements or settings of MySQL it lacks"
+    "pages": ["tablespace-questions"]
   },
   "flows.create-segment": {
     "reason": "Not shown yet: the overview draws the making of the segments and the root page of an index as one step, without the steps inside it"
@@ -480,7 +480,7 @@
     "pages": ["tablespace-questions"]
   },
   "rules.checksum-fixed": {
-    "reason": "Not shown yet: the pages draw the parts that MineSQL has, without saying which parts, statements or settings of MySQL it lacks"
+    "reason": "Not shown yet: the questions compare with MySQL the size of a file when it is created, the number of undo tablespaces, the pages of the system tablespace and the page size, not the algorithm of the checksum"
   },
   "rules.no-page-number": {
     "reason": "Not shown yet: no page shows the value of a page number that points at no page"

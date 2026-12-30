@@ -180,7 +180,7 @@ rules: {
 		]
 		source:           {section: "テーブルスペース", lines: [97, 99, 101, 180, 182, 183]}
 		differsFromMySQL: true
-		inMySQL:          [{part: "rows.トランザクションシステムのページ", text: "page 5"}, {part: "rows.ディクショナリヘッダー", text: "page 7"}, {part: "otherwise", text: "変更バッファのヘッダーと B+Tree、最初のロールバックセグメントも置き、その分の番号を空ける"}]
+		inMySQL:          [{part: "rows.トランザクションシステムのページ", text: "page 5"}, {part: "rows.ディクショナリヘッダー", text: "page 7"}, {part: "otherwise", text: "変更バッファのヘッダーと B+Tree、最初のロールバックセグメントも、固定の番号に置く"}]
 	}
 	"undo-fixed-page": {
 		of:        "fsp.tablespace"
