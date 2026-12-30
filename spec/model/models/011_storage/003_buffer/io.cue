@@ -345,5 +345,6 @@ rules: {
 		statement:        "動かしながらのページ ID の書き出しと読み戻しは持たない"
 		source:           {section: "ページ ID の書き出しと読み戻し", lines: [492]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "システム変数の SET で要求できる"}]
 	}
 }

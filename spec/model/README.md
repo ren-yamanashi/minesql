@@ -22,7 +22,8 @@
 - an entry of `excluded` lists a line that is not a list item, a table row or a diagram line, lists a whole line that an item cites, or lists a part (`part`) of a line that no item cites
 - an item names (in `links`) an item, or a part of an item, that the model does not have
 - an item, followed through the items it details (`refines` in `links`), leads back to itself
-- a field put on a sentence of an item (`quantities`, `reasons`, `latches`, `examples`) names (in `part`) a sentence that the item does not have, or a link does so in `from`, or the mark of what differs from MySQL (`differsFromMySQL`) names a part that the item does not have
+- a field put on a sentence of an item (`quantities`, `reasons`, `latches`, `examples`, `inMySQL`) names (in `part`) a sentence that the item does not have, or a link does so in `from`, or the mark of what differs from MySQL (`differsFromMySQL`) names a part that the item does not have
+- an item says what MySQL does (`inMySQL`) without the mark `differsFromMySQL` on the item, or on the part that it says it about
 - for a module that has a directory in `mysql-compare/`, an item that is not marked as a whole with `differsFromMySQL` is named by no comparison and has no reason in `uncompared.json`, or a comparison or a reason names what the model does not have
 - for such a module, an item that has a reason in `uncompared.json` is named by a comparison or is marked as a whole with `differsFromMySQL`, or a reason does not start with `Read in the source of MySQL: ` or `Not compared yet: `, or says nothing after it
 - a description in `tla/` names an item, or a part of an item, that the model does not have

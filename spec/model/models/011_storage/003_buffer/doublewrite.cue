@@ -150,6 +150,7 @@ rules: {
 		links:            [{to: "responsibilities.doublewrite"}]
 		source:           {section: "ダブルライトバッファ", lines: [300]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "無効、有効、検出だけ、検出と修復の 4 つから選べる"}]
 	}
 	"dblwr-config": {
 		of:     "buffer.doublewrite"

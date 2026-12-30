@@ -440,9 +440,9 @@ excluded: {
 		reason: "MineSQL が従わない MySQL の仕様 (大きさを変えるときのブロックの移動、システム変数での変更、動かしながらのページ ID の書き出しと読み戻し)。MineSQL の仕様は rules の size-from-config、io-config、no-online-dump が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [113, 115, 116, 117, 155, 179, 215, 216, 217, 221, 300, 301, 317, 491, 492, 522]
+		lines:  [113, 115, 116, 117, 155, 179, 216, 217, 301, 317, 491, 522]
 		part:   "行の括弧にある MySQL との違いの注記"
-		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
+		reason: "MySQL との違いの中身は、画面に出す違いのもの (項目の inMySQL) だけをモデルに持つ。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}
 	"mysql-same-notes": {
 		lines:  [302]
