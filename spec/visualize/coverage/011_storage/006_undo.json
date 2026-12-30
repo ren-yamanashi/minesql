@@ -1,0 +1,365 @@
+{
+  "elements.undo": {
+    "pages": ["undo-overview"]
+  },
+  "elements.undo.rollbackSegment": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "elements.undo.rollbackSegment.header": {
+    "pages": ["undo-overview"]
+  },
+  "elements.undo.rollbackSegment.slot": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "elements.undo.log": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "elements.undo.log.header": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "elements.undo.log.page": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "elements.undo.log.record": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "elements.undo.historyList": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "elements.btree": {
+    "reason": "Not shown yet: the simulation shows the steps of a change of a row, without naming the B+Tree that takes them"
+  },
+  "elements.btreeRecord": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "elements.transaction": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "elements.readView": {
+    "reason": "Not shown yet: both pages name the Read View, without what it is"
+  },
+  "elements.purge": {
+    "reason": "Left out: the simulation says that it leaves the purge out, and the overview says only that the purge removes the undo logs"
+  },
+  "elements.redo": {
+    "pages": ["undo-overview"]
+  },
+  "elements.tablespace": {
+    "pages": ["undo-operate"]
+  },
+  "elements.undoTablespace": {
+    "pages": ["undo-overview"]
+  },
+  "elements.lock": {
+    "pages": ["undo-operate"]
+  },
+  "elements.miniTransaction": {
+    "pages": ["undo-operate"]
+  },
+  "relations.segment-header": {
+    "pages": ["undo-overview"]
+  },
+  "relations.segment-slots": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "relations.slot-log": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "relations.segment-logs": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "relations.log-header": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "relations.log-page": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "relations.log-records": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "relations.segment-history": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "relations.history-logs": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "relations.purge-history": {
+    "reason": "Left out: the simulation says that it leaves the purge out, and the overview does not say in which order the purge reads the list"
+  },
+  "relations.record-pointer": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "relations.transaction-logs": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "relations.tablespace-segments": {
+    "pages": ["undo-overview"]
+  },
+  "relations.undo-tablespace": {
+    "pages": ["undo-operate"]
+  },
+  "relations.log-redo": {
+    "pages": ["undo-overview"]
+  },
+  "relations.log-mini-transaction": {
+    "pages": ["undo-operate"]
+  },
+  "relations.btree-log": {
+    "reason": "Not shown yet: the simulation shows the steps of a change of a row, without naming the B+Tree that takes them"
+  },
+  "responsibilities.allocate": {
+    "pages": ["undo-operate"]
+  },
+  "responsibilities.write-record": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "responsibilities.rollback": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "responsibilities.history-list": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "responsibilities.no-temporary-undo": {
+    "reason": "Not shown yet: the pages show what the undo log does, without temporary tables, which it does not support"
+  },
+  "responsibilities.no-xa-gtid-fields": {
+    "reason": "Not shown yet: the overview names the main fields of the header of an undo log, without those that MySQL has for XA and GTID"
+  },
+  "responsibilities.no-encryption": {
+    "reason": "Not shown yet: the pages show what the undo log does, without the encryption, which it does not support"
+  },
+  "responsibilities.no-undo-tablespace-statements": {
+    "reason": "Not shown yet: the overview says that there are always two undo tablespaces, without the statements that MySQL has to add one"
+  },
+  "terms.rollback-pointer": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "terms.transaction-number": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "terms.no-read-view-sees": {
+    "reason": "Not shown yet: the simulation shows the rule that uses the condition, without how the Read View of the purge decides it"
+  },
+  "rationales.separate-insert-update": {
+    "pages": ["undo-overview"]
+  },
+  "rationales.keep-small-log": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rationales.history-in-commit-order": {
+    "reason": "Not shown yet: both pages show the list in the order of the transaction numbers, without the reason that the purge can remove from the old end"
+  },
+  "rationales.fixed-configuration": {
+    "reason": "Not shown yet: the pages give the values of the default configuration, without the statement that they are those of InnoDB"
+  },
+  "rules.history-list-form": {
+    "pages": ["undo-overview"]
+  },
+  "rules.history-order": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.history-durable": {
+    "reason": "Not shown yet: the overview says that the changes of undo pages go to the redo log, without the History List after a crash"
+  },
+  "rules.log-by-operation": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.secondary-first": {
+    "pages": ["undo-overview"]
+  },
+  "rules.secondary-no-undo-record": {
+    "pages": ["undo-overview"]
+  },
+  "rules.restore-value-source": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.rollback-actions": {
+    "pages": ["undo-operate"]
+  },
+  "rules.insert-missing-old-secondary": {
+    "reason": "Left out: the simulation says that the table has the clustered index alone"
+  },
+  "rules.insert-missing-secondary": {
+    "reason": "Left out: the simulation says that the table has the clustered index alone"
+  },
+  "rules.remove-restored-delete-marked": {
+    "pages": ["undo-operate"]
+  },
+  "rules.no-secondary-rollback": {
+    "reason": "Left out: the simulation says that the table has the clustered index alone"
+  },
+  "rules.secondary-mark-or-remove": {
+    "reason": "Left out: the simulation says that the table has the clustered index alone"
+  },
+  "rules.segments-per-tablespace": {
+    "pages": ["undo-overview"]
+  },
+  "rules.slots-per-segment": {
+    "reason": "Not shown yet: the overview draws 1024 slots, without the expression that gives the number from the size of a page"
+  },
+  "rules.slots-per-transaction": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.no-free-slot": {
+    "reason": "Left out: the simulation says that its rollback segments never run out of slots"
+  },
+  "rules.assign-segment": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.commit-page-count": {
+    "pages": ["undo-operate"]
+  },
+  "rules.commit-kept-log": {
+    "pages": ["undo-operate"]
+  },
+  "rules.log-of-insert-over-delete-marked": {
+    "pages": ["undo-operate"]
+  },
+  "rules.truncate-undone-records": {
+    "pages": ["undo-operate"]
+  },
+  "rules.free-emptied-page": {
+    "pages": ["undo-operate"]
+  },
+  "rules.record-number-after-rollback": {
+    "pages": ["undo-operate"]
+  },
+  "rules.statement-rollback": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.rollback-cleanup": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.two-logs": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.log-state-at-end": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.rollback-ends-as-commit": {
+    "pages": ["undo-operate"]
+  },
+  "rules.to-history-on-commit": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.own-mini-transaction": {
+    "pages": ["undo-operate"]
+  },
+  "rules.delete-mark-flag-init": {
+    "reason": "Left out: the simulation says that it leaves out the mark for a delete mark in the header of an undo log"
+  },
+  "rules.delete-mark-flag-clear": {
+    "reason": "Left out: the simulation says that it leaves out the mark for a delete mark in the header of an undo log"
+  },
+  "rules.first-record-advance": {
+    "reason": "Left out: the simulation says that it leaves the purge out"
+  },
+  "rules.first-header-position": {
+    "pages": ["undo-operate"]
+  },
+  "rules.no-xa": {
+    "reason": "Not shown yet: the overview names the states of an undo log and the main fields of its header, without those that MySQL has for XA and GTID"
+  },
+  "rules.first-record-position": {
+    "reason": "Not shown yet: the overview draws the headers of an undo page as boxes, without the offsets of their fields"
+  },
+  "rules.undo-redo-before-data": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.allocate-log": {
+    "pages": ["undo-operate"]
+  },
+  "rules.reuse-insert-log": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.reuse-update-log": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.header-created": {
+    "pages": ["undo-operate"]
+  },
+  "rules.add-page": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.fill-before-add": {
+    "reason": "Left out: the simulation says that its pages have no room left to fill"
+  },
+  "rules.added-page": {
+    "pages": ["undo-operate"]
+  },
+  "rules.add-page-limit": {
+    "reason": "Left out: the simulation says that one undo log has two pages at most, and offers no change after that"
+  },
+  "rules.record-too-large": {
+    "reason": "Left out: the simulation says that every undo log record takes one cell of a page"
+  },
+  "rules.undo-tablespace-count": {
+    "pages": ["undo-overview"]
+  },
+  "rules.segments-only-in-undo-tablespace": {
+    "reason": "Not shown yet: the overview draws the rollback segments in the undo tablespaces, without saying that no other tablespace has one"
+  },
+  "rules.segment-config": {
+    "reason": "Not shown yet: the overview gives the default number of rollback segments, without the configuration file"
+  },
+  "rules.update-holds-old-values": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "rules.record-system-columns": {
+    "pages": ["undo-operate"]
+  },
+  "rules.off-page-flag": {
+    "reason": "Not shown yet: the overview says what each kind of an undo log record holds, without the encoding of the fields"
+  },
+  "rules.record-number": {
+    "pages": ["undo-operate"]
+  },
+  "rules.record-number-increment": {
+    "pages": ["undo-operate"]
+  },
+  "rules.number-packing": {
+    "reason": "Not shown yet: the overview says what each kind of an undo log record holds, without the encoding of the fields"
+  },
+  "rules.update-info": {
+    "reason": "Not shown yet: the overview says what each kind of an undo log record holds, without the encoding of the fields"
+  },
+  "rules.field-position": {
+    "reason": "Not shown yet: the overview says what each kind of an undo log record holds, without the encoding of the fields"
+  },
+  "rules.keep-key-columns": {
+    "reason": "Not shown yet: the overview says that the record of a delete mark holds the columns of the keys, without the updates that keep them"
+  },
+  "rules.no-off-page-flag": {
+    "reason": "Not shown yet: the overview says what each kind of an undo log record holds, without the encoding of the fields"
+  },
+  "flows.modify-row": {
+    "pages": ["undo-operate"]
+  },
+  "flows.create-log": {
+    "pages": ["undo-operate"]
+  },
+  "flows.rollback": {
+    "pages": ["undo-overview", "undo-operate"]
+  },
+  "layouts.rollback-segment-header": {
+    "reason": "Not shown yet: the overview draws the slots and the base node of the header, without the offsets and the sizes"
+  },
+  "layouts.undo-page-header": {
+    "reason": "Not shown yet: the overview draws the headers of an undo page as boxes, without the offsets of their fields"
+  },
+  "layouts.segment-header": {
+    "reason": "Not shown yet: the overview draws the headers of an undo page as boxes, without the offsets of their fields"
+  },
+  "layouts.log-header": {
+    "reason": "Not shown yet: the overview names the main fields of the header, without the offsets and the sizes"
+  },
+  "layouts.insert-record": {
+    "reason": "Not shown yet: the overview says what each kind of an undo log record holds, without the encoding of the fields"
+  },
+  "layouts.update-record": {
+    "reason": "Not shown yet: the overview says what each kind of an undo log record holds, without the encoding of the fields"
+  },
+  "layouts.rollback-pointer": {
+    "reason": "Not shown yet: the simulation shows the tablespace, the page and the cell of a rollback pointer, without its bits"
+  }
+}

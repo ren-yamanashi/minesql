@@ -10,7 +10,7 @@ rules: {
 			{to: "elements.undo.log.record", part: "kinds.既存の行の更新"},
 			{to: "elements.undo.log.record", part: "kinds.削除マークつきの行の更新"},
 		]
-		source: {section: "undo ログレコード", lines: [148]}
+		source: {section: "undo ログレコード", lines: [149]}
 	}
 	"record-system-columns": {
 		of:        "btreeRecord"
@@ -26,7 +26,7 @@ rules: {
 			{to: "terms.rollback-pointer"},
 			{to: "layouts.rollback-pointer"},
 		]
-		source: {section: "undo ログレコード", lines: [149]}
+		source: {section: "undo ログレコード", lines: [150]}
 	}
 	"off-page-flag": {
 		of:        "undo.log.record"
@@ -36,7 +36,7 @@ rules: {
 			{to: "layouts.update-record", part: "fields.型"},
 			{to: "rules.no-off-page-flag"},
 		]
-		source: {section: "undo ログレコード", lines: [151]}
+		source: {section: "undo ログレコード", lines: [152]}
 	}
 	"record-number": {
 		of:         "undo.log.record"
@@ -48,7 +48,7 @@ rules: {
 			{to: "layouts.update-record", part: "fields.undo ログレコードの番号"},
 			{to: "elements.transaction"},
 		]
-		source: {section: "undo ログレコード", lines: [152]}
+		source: {section: "undo ログレコード", lines: [153]}
 	}
 	"record-number-increment": {
 		of:         "undo.log.record"
@@ -57,7 +57,7 @@ rules: {
 		then:       "番号に 1 を足す"
 		quantities: [{part: "then", subject: "undo ログレコードの番号", op: "+", value: 1}]
 		links:      [{to: "rules.record-number", as: "refines"}]
-		source:     {section: "undo ログレコード", lines: [153]}
+		source:     {section: "undo ログレコード", lines: [154]}
 	}
 	"number-packing": {
 		of:        "undo.log.record"
@@ -69,7 +69,7 @@ rules: {
 			{to: "layouts.insert-record"},
 			{to: "layouts.update-record"},
 		]
-		source: {section: "undo ログレコード", lines: [154]}
+		source: {section: "undo ログレコード", lines: [155]}
 	}
 	"update-info": {
 		of:     "undo.log.record"
@@ -84,7 +84,7 @@ rules: {
 		notes:      ["更新の情報は 2 つのビットの和"]
 		quantities: [{part: "notes.1", subject: "更新の情報のビットの数", value: 2, unit: "つ"}]
 		links:      [{to: "layouts.update-record", part: "fields.型", as: "refines"}]
-		source:     {section: "undo ログレコード", lines: [186, 187, 188]}
+		source:     {section: "undo ログレコード", lines: [187, 188, 189]}
 	}
 	"field-position": {
 		of:        "undo.log.record"
@@ -100,7 +100,7 @@ rules: {
 			{to: "layouts.update-record", part: "fields.カラムの位置、長さ、変える前の値", as: "refines"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "undo ログレコード", lines: [190, 191]}
+		source: {section: "undo ログレコード", lines: [191, 192]}
 	}
 	"keep-key-columns": {
 		of:        "undo.log.record"
@@ -121,7 +121,7 @@ rules: {
 			{to: "elements.undo.log.record", part: "kinds.削除マーク", from: "conditions.1"},
 			{to: "rules.update-info", part: "rows.1", from: "conditions.2"},
 		]
-		source: {section: "undo ログレコード", lines: [192]}
+		source: {section: "undo ログレコード", lines: [193]}
 	}
 	"no-off-page-flag": {
 		of:        "undo.log.record"
@@ -131,7 +131,7 @@ rules: {
 			{to: "rules.off-page-flag", as: "refines"},
 			{to: "layouts.update-record", part: "fields.型"},
 		]
-		source:           {section: "undo ログレコード", lines: [207]}
+		source:           {section: "undo ログレコード", lines: [208]}
 		differsFromMySQL: true
 	}
 }

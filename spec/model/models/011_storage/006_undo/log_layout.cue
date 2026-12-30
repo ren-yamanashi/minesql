@@ -22,7 +22,7 @@ layouts: {
 			{to: "layouts.segment-header", part: "fields.ページのリスト"},
 			{to: "rules.header-created"},
 		]
-		source: {section: "undo ログ", lines: [103, 107, 108, 109, 110]}
+		source: {section: "undo ログ", lines: [104, 108, 109, 110, 111]}
 	}
 	"segment-header": {
 		of:   "undo.log.page"
@@ -42,7 +42,7 @@ layouts: {
 			{to: "elements.undo.log.header"},
 			{to: "layouts.undo-page-header", part: "fields.ページのリストの node"},
 		]
-		source:           {section: "undo ログ", lines: [112, 116, 117, 118, 119, 141]}
+		source:           {section: "undo ログ", lines: [113, 117, 118, 119, 120, 142]}
 		differsFromMySQL: ["fields.状態"]
 	}
 	"log-header": {
@@ -75,6 +75,6 @@ layouts: {
 			{to: "rules.no-xa"},
 			{to: "rules.history-list-form"},
 		]
-		source: {section: "undo ログ", lines: list.Concat([[121], list.Range(125, 135, 1)])}
+		source: {section: "undo ログ", lines: list.Concat([[122], list.Range(126, 136, 1)])}
 	}
 }
