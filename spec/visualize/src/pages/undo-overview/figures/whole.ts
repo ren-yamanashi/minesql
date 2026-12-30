@@ -1,0 +1,55 @@
+import type { Figure } from "../../redo-overview/figure";
+
+/** Where the value before a change goes, between the transaction with its row on the left and its uses on the right. */
+export const wholeFigure: Figure = {
+  label: "行を 1 つ変えたときに、変更前の値が残る場所と、それを使う処理",
+  boxes: [
+    { x: 20, y: 86, width: 200, height: 70, name: "トランザクション", kind: "outside" },
+    {
+      x: 20,
+      y: 366,
+      width: 200,
+      height: 90,
+      name: "B+Tree のレコード",
+      lines: ["トランザクション ID", "ロールバックポインタ"],
+      kind: "outside",
+    },
+    { x: 330, y: 40, width: 360, height: 450, name: "undo テーブルスペース", kind: "area" },
+    {
+      x: 350,
+      y: 86,
+      width: 320,
+      height: 70,
+      name: "ロールバックセグメント",
+      lines: ["undo スロットと History List"],
+      opens: "segment",
+    },
+    { x: 350, y: 226, width: 320, height: 70, name: "undo ログ", lines: ["挿入用と更新用に分ける"], opens: "log" },
+    { x: 350, y: 376, width: 320, height: 70, name: "undo ログレコード", lines: ["変更前の値"], opens: "record" },
+    { x: 780, y: 86, width: 205, height: 70, name: "トランザクションの終わり", opens: "end" },
+    { x: 780, y: 226, width: 205, height: 70, name: "redo ログ", kind: "outside" },
+    { x: 780, y: 376, width: 205, height: 70, name: "ロールバック", opens: "rollback" },
+  ],
+  lines: [
+    { path: "M220 121 H347" },
+    { path: "M120 156 V363" },
+    { path: "M220 411 H347" },
+    { path: "M510 156 V223" },
+    { path: "M510 296 V373" },
+    { path: "M780 121 H673" },
+    { path: "M670 261 H777" },
+    { path: "M670 411 H777" },
+    { path: "M882 446 V526 H120 V459" },
+  ],
+  texts: [
+    { x: 275, y: 112, text: "1 つ使う", anchor: "middle" },
+    { x: 132, y: 256, text: "行を変える" },
+    { x: 275, y: 402, text: "指す", anchor: "middle" },
+    { x: 522, y: 194, text: "先頭ページを指す" },
+    { x: 522, y: 340, text: "並べる" },
+    { x: 735, y: 112, text: "片付ける", anchor: "middle" },
+    { x: 735, y: 252, text: "記録する", anchor: "middle" },
+    { x: 735, y: 402, text: "読む", anchor: "middle" },
+    { x: 500, y: 517, text: "行を変更前の値に戻す", anchor: "middle" },
+  ],
+};
