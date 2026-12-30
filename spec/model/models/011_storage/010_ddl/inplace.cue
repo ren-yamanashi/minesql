@@ -157,7 +157,7 @@ flows: {
 			{to: "responsibilities.inplace", as: "refines"},
 			{to: "rules.inplace-phases"},
 		]
-		source: {section: "INPLACE", lines: list.Concat([[332, 334], list.Range(335, 346, 1), [354]])}
+		source: {section: "INPLACE", lines: list.Concat([[338, 340], list.Range(341, 352, 1), [360]])}
 	}
 }
 
