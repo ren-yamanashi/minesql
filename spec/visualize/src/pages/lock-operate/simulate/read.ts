@@ -103,7 +103,9 @@ function searchKey(trace: Trace, scan: Scan, wanted: number, at: number): Read |
     return [];
   }
   if (scan.isCommitted) {
-    scan.stop(key, `キー ${wanted} のレコードは無い`, [{ rule: "read-committed-record-only" }]);
+    scan.stop(key, `キー ${wanted} のレコードは無い`, [
+      key === SUPREMUM ? { rule: "read-committed-record-only" } : { rule: "read-lock-kind", part: "rows.4" },
+    ]);
   } else if (key === SUPREMUM) {
     scan.lock(key, "next-key", "rows.8");
   } else {

@@ -458,6 +458,16 @@ describe("run", () => {
         ],
         ["T1 X record: 20"],
       ],
+      "a key that no record has, in READ COMMITTED": [
+        [begin("T1", "READ COMMITTED"), read("T1", "X", 25)],
+        ["read-lock-kind/rows.4"],
+        [],
+      ],
+      "a key past the last record, in READ COMMITTED": [
+        [begin("T1", "READ COMMITTED"), read("T1", "X", 45)],
+        ["read-committed-record-only"],
+        [],
+      ],
       "a row marked as deleted, in READ COMMITTED": [
         [...deleted(20), begin("T1", "READ COMMITTED"), read("T1", "X", 20)],
         [`${readsInCommitted} queue-place`, "rc-release-delete-marked"],
