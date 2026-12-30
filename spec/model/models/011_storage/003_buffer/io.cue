@@ -49,7 +49,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", as: "refines"}]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [444, 445, 446, 447, 448]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [451, 452, 453, 454, 455]}
 	}
 	"restore-at-startup": {
 		of:      "buffer.lruList"
@@ -64,10 +64,20 @@ flows: {
 			"can-open-file": {
 				kind:     "decision"
 				question: "バックグラウンドスレッドがファイルを開けるか"
-				yes:      "read-file"
+				yes:      "is-file-readable"
 				no:       "no-restore"
 				links: [
 					{to: "rules.restore", part: "notes.3"},
+					{to: "rules.dump-file"},
+				]
+			}
+			"is-file-readable": {
+				kind:     "decision"
+				question: "ファイルのどの行からもページ ID を読み取れるか"
+				yes:      "read-file"
+				no:       "no-restore"
+				links: [
+					{to: "rules.restore", part: "notes.6"},
 					{to: "rules.dump-file"},
 				]
 			}
@@ -126,7 +136,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.dump-restore", part: "cases.1", as: "refines"}]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [449, 450, 451, 452, 453, 454, 455, 456, 457]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466]}
 	}
 }
 
@@ -140,7 +150,7 @@ rules: {
 			{to: "elements.tablespace"},
 			{to: "elements.buffer.doublewrite.file"},
 		]
-		source: {section: "ファイルの読み書き", lines: [306, 307]}
+		source: {section: "ファイルの読み書き", lines: [307, 308]}
 	}
 	"sync-after-write": {
 		of:        "buffer"
@@ -151,20 +161,20 @@ rules: {
 			{to: "rules.open-direct"},
 			{to: "elements.tablespace"},
 		]
-		source: {section: "ファイルの読み書き", lines: [308]}
+		source: {section: "ファイルの読み書き", lines: [309]}
 	}
 	"sync-method": {
 		of:        "buffer"
 		shape:     "invariant"
 		statement: "同期には、メタデータの一部を省く同期 (fdatasync) を使う (既定)"
 		links:     [{to: "rules.sync-after-write"}]
-		source:    {section: "ファイルの読み書き", lines: [309]}
+		source:    {section: "ファイルの読み書き", lines: [310]}
 	}
 	"async-io": {
 		of:        "buffer"
 		shape:     "invariant"
 		statement: "読み書きは非同期 I/O で出し、専用のスレッドが完了を受け取る"
-		source:    {section: "ファイルの読み書き", lines: [310]}
+		source:    {section: "ファイルの読み書き", lines: [311]}
 	}
 	"async-io-by-os": {
 		of:     "buffer"
@@ -177,7 +187,7 @@ rules: {
 			{key: ["ほかの OS"], value: ["ストレージエンジンが自分のスレッドで非同期に見せる"]},
 		]
 		links:  [{to: "rules.async-io", as: "refines"}]
-		source: {section: "ファイルの読み書き", lines: [311]}
+		source: {section: "ファイルの読み書き", lines: [312]}
 	}
 	"io-threads": {
 		of:     "buffer"
@@ -195,7 +205,7 @@ rules: {
 			{part: "rows.書き込みのスレッド", subject: "書き込みのスレッドの数", value: 4},
 		]
 		links:  [{to: "rules.async-io", as: "refines"}]
-		source: {section: "ファイルの読み書き", lines: [312, 313]}
+		source: {section: "ファイルの読み書き", lines: [313, 314]}
 	}
 	"io-config": {
 		of:        "buffer"
@@ -212,7 +222,7 @@ rules: {
 			{to: "rules.async-io", from: "notes.1"},
 			{to: "rules.io-threads", from: "notes.1"},
 		]
-		source:           {section: "ファイルの読み書き", lines: [316, 317]}
+		source:           {section: "ファイルの読み書き", lines: [317, 318]}
 		differsFromMySQL: ["statement"]
 	}
 	"dump": {
@@ -236,7 +246,7 @@ rules: {
 			{to: "terms.page-id"},
 		]
 		refs:   [{kind: "module", target: "011_storage/010_recovery"}]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [461, 462, 474]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [470, 471, 488]}
 	}
 	"restore": {
 		of:    "buffer.lruList"
@@ -250,6 +260,7 @@ rules: {
 			"バックグラウンドスレッドは、ファイルを開けなければ読み戻さない",
 			"読み戻しで読むページ ID は、ファイルの先頭から上限の数までで、残りは読まない",
 			"上限は、バッファプールの大きさ / ページサイズ × バッファプールインスタンスの数",
+			"ファイルにページ ID を読み取れない行が 1 つでもあれば、1 ページも読み戻さない",
 		]
 		quantities: [{part: "notes.5", subject: "読むページ ID の数の上限", value: "バッファプールの大きさ / ページサイズ × バッファプールインスタンスの数"}]
 		links: [
@@ -258,7 +269,29 @@ rules: {
 			{to: "terms.page-id"},
 			{to: "rules.block-count", from: "notes.5"},
 		]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [463, 464, 469, 470, 471, 472, 473]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [472, 473, 474, 479, 480, 481, 482, 483]}
+	}
+	"restore-pace": {
+		of:    "buffer.lruList"
+		shape: "reaction"
+		on:    "読み戻しで、I/O 容量と同じ数のページ ID を処理するたびに、サーバーにほかの処理があったかを確かめる"
+		when:  "2 回目からの確かめで、前に時刻を控えた後にほかの処理があった"
+		then:  ["控えた時刻から 1 秒たつまで待つ", "時刻を控え直す"]
+		actor: "バックグラウンドスレッド"
+		notes: [
+			"1 回目は、待たずに時刻を控える",
+			"ほかの処理がなければ、待たず、時刻も控え直さない",
+			"読み飛ばしたページ ID も、処理した数に入れる",
+		]
+		quantities: [
+			{part: "on", subject: "1 回確かめるまでに処理するページ ID", value: "I/O 容量", unit: "個"},
+			{part: "then.1", subject: "控えた時刻からの時間", op: ">=", value: 1, unit: "秒"},
+		]
+		links: [
+			{to: "rules.restore", as: "refines"},
+			{to: "rules.cleaner-config", part: "rows.I/O 容量"},
+		]
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [484, 485, 486, 487]}
 	}
 	"dump-enabled": {
 		of:        "buffer.lruList"
@@ -268,7 +301,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.restore", as: "refines"},
 		]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [465]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [475]}
 	}
 	"dump-file": {
 		of:         "buffer.lruList"
@@ -282,7 +315,7 @@ rules: {
 			result: "`4294967294,15`"
 		}]
 		links:  [{to: "terms.page-id"}]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [466, 467]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [476, 477]}
 	}
 	"dump-write-order": {
 		of:        "buffer.lruList"
@@ -293,7 +326,7 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file"},
 		]
-		source: {section: "ページ ID の書き出しと読み戻し", lines: [468]}
+		source: {section: "ページ ID の書き出しと読み戻し", lines: [478]}
 	}
 	"dump-config": {
 		of:        "buffer.lruList"
@@ -303,14 +336,14 @@ rules: {
 			{to: "rules.dump", as: "refines"},
 			{to: "rules.dump-file", as: "refines"},
 		]
-		source:           {section: "ページ ID の書き出しと読み戻し", lines: [477]}
+		source:           {section: "ページ ID の書き出しと読み戻し", lines: [491]}
 		differsFromMySQL: true
 	}
 	"no-online-dump": {
 		of:               "buffer.lruList"
 		shape:            "invariant"
 		statement:        "動かしながらのページ ID の書き出しと読み戻しは持たない"
-		source:           {section: "ページ ID の書き出しと読み戻し", lines: [478]}
+		source:           {section: "ページ ID の書き出しと読み戻し", lines: [492]}
 		differsFromMySQL: true
 	}
 }

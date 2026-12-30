@@ -1,6 +1,7 @@
 """LRU リストのページ ID の書き出しと読み戻しを比べる。"""
 
 import re
+import threading
 import time
 from collections import Counter
 
@@ -121,6 +122,56 @@ def check_load(leaves):
     add(["rules.restore#notes.1", "flows.restore-at-startup#steps.is-space-open"], "同じファイルに、存在しないテーブルスペース 4000000 の行を混ぜる",
         "エラーにならず、残りの 160 ページを読む", f"{len(order)} ページを読み、状態は「{state(s, 'load').split(' at ')[0]}」",
         len(order) == 160 and "completed" in state(s, "load"))
+    absent = [(big, x.page) for x in leaves[9100:9150]]
+    lines = [f"{a},{b}" for a, b in absent] + ["broken"]
+    m.shell(f"printf '%s\\n' {' '.join(lines)} > {m.DATADIR}/cmp_broken_ids")
+    s.q("set global innodb_buffer_pool_filename='cmp_broken_ids'")
+    request(s, "load", "Error parsing")
+    read = {(b.space, b.page) for b in p.lru(s)} & set(absent)
+    add(["rules.restore#notes.6", "flows.restore-at-startup#steps.is-file-readable"],
+        "バッファプールに無い 50 ページの ID の後ろに、ページ ID ではない行を 1 つ書いたファイルを置き、`innodb_buffer_pool_load_now` で読み戻す",
+        "1 ページも読まない", f"{len(read)} ページを読み、状態は「{state(s, 'load').split(' ')[0]}」", not read)
+    s.close()
+
+
+def check_pace(leaves):
+    """I/O 容量を 100 にして 500 ページを読むと、100 ページごとに 5 回確かめ、1 回目は時刻を控えるだけになる。"""
+    s = m.restart(innodb_io_capacity=100, innodb_read_ahead_threshold=0)
+    p.wait_clean(s)
+    big = p.space_id(s, "big")
+
+    def load(first):
+        lines = [f"{big},{x.page}" for x in leaves[first:first + 500]]
+        m.shell(f"printf '%s\\n' {' '.join(lines)} > {m.DATADIR}/cmp_pace_ids")
+        s.q("set global innodb_buffer_pool_filename='cmp_pace_ids'")
+        before = state(s, "load")
+        time.sleep(1.1)
+        started = time.time()
+        s.q("set global innodb_buffer_pool_load_now=ON")
+        m.wait_until(lambda: state(s, "load") != before and "completed" in state(s, "load"), 60, 0.02)
+        return time.time() - started
+
+    alone = load(9000)
+    other, stop = m.Session(), threading.Event()
+
+    def update():
+        while not stop.is_set():
+            # 値が変わらない更新は、ほかの処理に数えられない
+            other.q("update cmp.small set v=if(v like 'a%', repeat('b', 4900), repeat('a', 4900)) where id=2")
+
+    # 100 ページは数ミリ秒で読み終わるので、状態を調べる合間の更新では、確かめる時点までに 1 件も済まないことがある
+    updater = threading.Thread(target=update)
+    updater.start()
+    try:
+        busy = load(10000)
+    finally:
+        stop.set()
+        updater.join()
+    add("rules.restore-pace",
+        "`innodb_io_capacity` を 100 にして、500 ページを `innodb_buffer_pool_load_now` で読み戻す時間を、別の接続で更新を続ける場合と何もしない場合で測る",
+        "更新を続けると、100 ページごとの 5 回の確かめのうち 2 回目からの 4 回で 1 秒ずつ待ち、4 秒以上 5 秒未満かかる。何もしなければ 1 秒未満",
+        f"更新を続けると {busy:.1f} 秒、何もしなければ {alone:.1f} 秒", 4 <= busy < 5 and alone < 1)
+    other.close()
     s.close()
 
 
@@ -157,4 +208,5 @@ def run():
     check_dump_now(s)
     check_shutdown_and_startup(s, leaves)
     check_load(leaves)
+    check_pace(leaves)
     check_one_page()

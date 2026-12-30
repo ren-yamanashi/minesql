@@ -57,7 +57,7 @@ function judge(trace: Trace, page: number, id: number): Unit | undefined {
   const trigger: RuleRef[] = [{ rule: "read-ahead-trigger" }, { rule: "read-ahead-unit" }];
   if (page !== unit.low && page !== unit.high) {
     trace.show({
-      path: steps("first-access", "is-border:no", "skip"),
+      path: steps("first-access", "is-before-rollback:no", "is-border:no", "skip"),
       note: `ブロック ${id} への最初のアクセスだが、ページ ${page} は先読みの単位 ${nameOf(unit)} の先頭でも末尾でもないので、線形先読みを判定しない`,
       rules: trigger,
       focus,
@@ -66,14 +66,14 @@ function judge(trace: Trace, page: number, id: number): Unit | undefined {
   }
   const isTail = page === unit.high;
   trace.show({
-    path: steps("first-access", "is-border:yes"),
+    path: steps("first-access", "is-before-rollback:no", "is-border:yes"),
     note: `ブロック ${id} への最初のアクセスで、ページ ${page} は先読みの単位 ${nameOf(unit)} の${isTail ? "末尾" : "先頭"}なので、線形先読みを判定する`,
     rules: trigger,
     focus,
   });
   trace.show({
-    path: steps("is-trx-sys:no", "is-unit-outside:no"),
-    note: `このシミュレーションのデータファイルにトランザクションシステムのページは無い。単位 ${nameOf(unit)} は、データファイルのページ 1〜${PAGES} からはみ出さない`,
+    path: steps("is-trx-sys:no", "is-space-open:yes", "is-unit-outside:no"),
+    note: `ストレージエンジンの起動は済んでいる。このシミュレーションのデータファイルにトランザクションシステムのページは無く、テーブルスペースはいつでも開ける。単位 ${nameOf(unit)} は、データファイルのページ 1〜${PAGES} からはみ出さない`,
     rules: [{ rule: "read-ahead-skip" }],
     focus,
   });
