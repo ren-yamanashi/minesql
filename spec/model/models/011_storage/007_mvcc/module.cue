@@ -29,7 +29,7 @@ elements: {
 			"必ず見える上限": summary: "下の ID の一覧の最小値で、一覧が空なら、見えない下限と同じ値"
 			"作ったトランザクションの ID":                  {}
 			"作った時点で進行中だった読み書きトランザクションの ID の一覧": {}
-			"パージのためのトランザクション番号の下限":             {}
+			"パージのためのトランザクション番号の下限": summary: "トランザクションが持つ番号の一覧の最小の番号で、一覧が空なら、空になった時点で次に払い出す番号"
 		}
 		quantities: [{part: "attributes.必ず見える上限", subject: "必ず見える上限", value: "見えない下限", given: "一覧が空"}]
 		links: [
@@ -74,7 +74,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [25]},
-			{section: "パージ", lines: [70, 157]},
+			{section: "パージ", lines: [70, 160]},
 		]
 	}
 	"mvcc.purge.worker": {
@@ -141,14 +141,14 @@ elements: {
 		boundary: true
 		summary:  "パージの優先度付きの列に並ぶ"
 		refs:     [{kind: "module", target: "011_storage/006_undo"}]
-		source:   {section: "パージ", lines: [157]}
+		source:   {section: "パージ", lines: [160]}
 	}
 	"tablespace": {
 		name:     "テーブルスペース"
 		boundary: true
 		summary:  "テーブルスペース ID と番号の式を定める"
 		refs:     [{kind: "module", target: "011_storage/002_tablespace"}]
-		source:   {section: "undo テーブルスペースの切り捨て", lines: [95]}
+		source:   {section: "undo テーブルスペースの切り捨て", lines: [98]}
 	}
 	"undoTablespace": {
 		name:     "undo テーブルスペース"
@@ -159,7 +159,7 @@ elements: {
 			{to: "elements.rollbackSegment"},
 			{to: "flows.truncate"},
 		]
-		source: {section: "undo テーブルスペースの切り捨て", lines: [90, 93]}
+		source: {section: "undo テーブルスペースの切り捨て", lines: [92, 96]}
 	}
 }
 
@@ -188,7 +188,7 @@ relations: {
 		to:     "mvcc.purge.worker"
 		label:  "undo ログレコードを配る"
 		links:  [{to: "rules.collect"}]
-		source: {section: "パージ", lines: [71]}
+		source: {section: "パージ", lines: [73]}
 	}
 	"record-pointer": {
 		from:  "btreeRecord"
@@ -214,23 +214,23 @@ relations: {
 		to:     "btreeRecord"
 		label:  "削除マークつきのレコードと、要らなくなったセカンダリインデックスのレコードを消す"
 		links:  [{to: "rules.worker-removes"}]
-		source: {section: "パージ", lines: [74]}
+		source: {section: "パージ", lines: [76]}
 	}
 }
 
 references: {
 	"refman-multi-versioning-ja": {
-		source: {section: "参考資料", lines: [211]}
+		source: {section: "参考資料", lines: [214]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.3 InnoDB マルチバージョン"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-multi-versioning.html"
 	}
 	"refman-undo-tablespaces": {
-		source: {section: "参考資料", lines: [212]}
+		source: {section: "参考資料", lines: [215]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3.4 Undo Tablespaces"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-undo-tablespaces.html"
 	}
 	"refman-multi-versioning": {
-		source: {section: "参考資料", lines: [213]}
+		source: {section: "参考資料", lines: [216]}
 		title:  "MySQL 8.4 Reference Manual: 17.3 InnoDB Multi-Versioning"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-multi-versioning.html"
 	}
@@ -238,15 +238,15 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [41, 69, 83, 88, 100]
+		lines:  [41, 69, 85, 90, 103]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"mysql-only": {
-		lines:  [99]
+		lines:  [102]
 		reason: "MineSQL が従わない MySQL の仕様 (指定して切り捨てるステートメント)。MineSQL の仕様は rules の no-explicit-truncate が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [84, 101, 102, 207]
+		lines:  [86, 104, 105, 210]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}

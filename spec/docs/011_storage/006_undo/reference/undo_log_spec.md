@@ -37,6 +37,7 @@
 - undo ログヘッダーを作るときの値 (削除マークを含むかの印 1 など): [trx0undo.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0undo.cc#L496-L555)
 - コミットで削除マークを含むかの印を 0 に直す: [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L383-L386)
 - 削除マークを含むかの印を立てる条件 (削除マーク、キーを変える更新): [trx0rec.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0rec.cc#L1500-L1505)
+  - 削除マークつきのレコードを更新する挿入は、キーが変わらない印を渡さないので、印を立てる: [row0ins.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0ins.cc#L358-L383)
 - MySQL は XA の欄 (140 バイト) を常に足す: [trx0undo.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0undo.cc#L773-L818)、[trx0undo.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0undo.h#L576-L584)
 - undo ログヘッダーの XA と GTID の欄: [trx0undo.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0undo.h#L576-L612)
 - トランザクション番号は、トランザクション ID と同じカウンタからコミットの直前に取る: [trx0trx.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0trx.h#L729-L734)、[trx0trx.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0trx.cc#L1470-L1476)

@@ -100,7 +100,7 @@ rules: {
 		of:         "undo.log.header"
 		shape:      "reaction"
 		on:         "コミット"
-		when:       "削除マークも、キーを変える更新も、ページ外のカラムを変える更新もしていない"
+		when:       "削除マークも、キーを変える更新も、ページ外のカラムを変える更新も、削除マークつきのレコードと主キーが等しい行の挿入もしていない"
 		then:       "0 に直す"
 		quantities: [{part: "then", subject: "削除マークを含むかの印", value: 0}]
 		refs:       [{kind: "module", target: "011_storage/007_mvcc"}]
@@ -112,6 +112,7 @@ rules: {
 			{to: "rules.update-info", part: "rows.1", from: "when"},
 			{to: "rules.off-page-flag", from: "when"},
 			{to: "rules.no-off-page-flag", from: "when"},
+			{to: "rules.log-of-insert-over-delete-marked", from: "when"},
 		]
 		source: {section: "undo ログ", lines: [137]}
 	}
