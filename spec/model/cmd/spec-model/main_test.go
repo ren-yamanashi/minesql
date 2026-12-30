@@ -3,6 +3,9 @@ package main
 import (
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestCheckModule(t *testing.T) {
@@ -18,9 +21,7 @@ func TestCheckModule(t *testing.T) {
 				}
 			}
 		}`))
-		if err != nil {
-			t.Fatalf("readModel: %v", err)
-		}
+		require.NoError(t, err)
 
 		// WHEN
 		got := checkModule("models/m", module{model: m, text: "# 題\n\n- 引用されない行\n"})
@@ -33,9 +34,7 @@ func TestCheckModule(t *testing.T) {
 			"models/m: rules.a refines itself, directly or through other items",
 			"models/m: rules.a puts quantities on cases.1, which the item does not have",
 		} {
-			if !strings.Contains(all, want) {
-				t.Errorf("checkModule = %v, want one with %q", got, want)
-			}
+			assert.Contains(t, all, want)
 		}
 	})
 }
@@ -46,8 +45,6 @@ func TestLoadModule(t *testing.T) {
 		_, err := loadModule("missing", ".")
 
 		// THEN
-		if err == nil || !strings.Contains(err.Error(), "missing") {
-			t.Errorf("err = %v, want the reason with the path", err)
-		}
+		assert.ErrorContains(t, err, "missing")
 	})
 }

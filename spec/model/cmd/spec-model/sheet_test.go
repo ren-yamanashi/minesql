@@ -3,6 +3,9 @@ package main
 import (
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestSheet(t *testing.T) {
@@ -33,9 +36,7 @@ func TestSheet(t *testing.T) {
 		got, err := sheet(text, m, nil)
 
 		// THEN
-		if err != nil {
-			t.Fatalf("sheet: %v", err)
-		}
+		require.NoError(t, err)
 		want := strings.Join([]string{
 			"# docs/m.md",
 			"",
@@ -57,9 +58,7 @@ func TestSheet(t *testing.T) {
 			"}",
 			"",
 		}, "\n")
-		if got != want {
-			t.Errorf("sheet =\n%s\nwant\n%s", got, want)
-		}
+		assert.Equal(t, want, got)
 	})
 
 	t.Run("複数の節を出どころにする項目を、節を並べた 1 つの見出しと、行番号の順の行で書く", func(t *testing.T) {
@@ -77,9 +76,7 @@ func TestSheet(t *testing.T) {
 		got, err := sheet(text, m, nil)
 
 		// THEN
-		if err != nil {
-			t.Fatalf("sheet: %v", err)
-		}
+		require.NoError(t, err)
 		want := strings.Join([]string{
 			"# docs/m.md",
 			"",
@@ -93,9 +90,7 @@ func TestSheet(t *testing.T) {
 			"}",
 			"",
 		}, "\n")
-		if got != want {
-			t.Errorf("sheet =\n%s\nwant\n%s", got, want)
-		}
+		assert.Equal(t, want, got)
 	})
 
 	t.Run("出どころを持たない項目を、行を指していないと分かる見出しで書く", func(t *testing.T) {
@@ -110,9 +105,7 @@ func TestSheet(t *testing.T) {
 		got, err := sheet(text, m, nil)
 
 		// THEN
-		if err != nil {
-			t.Fatalf("sheet: %v", err)
-		}
+		require.NoError(t, err)
 		want := strings.Join([]string{
 			"# docs/m.md",
 			"",
@@ -123,9 +116,7 @@ func TestSheet(t *testing.T) {
 			"}",
 			"",
 		}, "\n")
-		if got != want {
-			t.Errorf("sheet =\n%s\nwant\n%s", got, want)
-		}
+		assert.Equal(t, want, got)
 	})
 
 	t.Run("入れない行を、理由と入れない部分を添えて最後に書く", func(t *testing.T) {
@@ -142,9 +133,7 @@ func TestSheet(t *testing.T) {
 		got, err := sheet(text, m, nil)
 
 		// THEN
-		if err != nil {
-			t.Fatalf("sheet: %v", err)
-		}
+		require.NoError(t, err)
 		want := strings.Join([]string{
 			"# docs/m.md",
 			"",
@@ -162,9 +151,7 @@ func TestSheet(t *testing.T) {
 			"5: - 入れない行",
 			"",
 		}, "\n")
-		if got != want {
-			t.Errorf("sheet =\n%s\nwant\n%s", got, want)
-		}
+		assert.Equal(t, want, got)
 	})
 
 	t.Run("項目の中身の記号を、別の書き方に置き換えずに書く", func(t *testing.T) {
@@ -179,12 +166,8 @@ func TestSheet(t *testing.T) {
 		got, err := sheet(text, m, nil)
 
 		// THEN
-		if err != nil {
-			t.Fatalf("sheet: %v", err)
-		}
-		if !strings.Contains(got, `"statement": "<a> の行"`) {
-			t.Errorf("sheet =\n%s\nwant it to keep <a> as written", got)
-		}
+		require.NoError(t, err)
+		assert.Contains(t, got, `"statement": "<a> の行"`)
 	})
 
 	t.Run("節を渡すと、最も上の行がその節にある項目と、その節の入れない行だけを書き、紙に無い名指しの先を文字列の欄だけで並べる", func(t *testing.T) {
@@ -233,9 +216,7 @@ func TestSheet(t *testing.T) {
 		got, err := sheet(sectioned, m, []string{"後の節"})
 
 		// THEN
-		if err != nil {
-			t.Fatalf("sheet: %v", err)
-		}
+		require.NoError(t, err)
 		want := strings.Join([]string{
 			"# docs/m.md",
 			"",
@@ -267,9 +248,7 @@ func TestSheet(t *testing.T) {
 			`- rules.c: {"statement":"二つ目と四つ目"}`,
 			"",
 		}, "\n")
-		if got != want {
-			t.Errorf("sheet =\n%s\nwant\n%s", got, want)
-		}
+		assert.Equal(t, want, got)
 	})
 
 	t.Run("仕様書に無い節を渡すと、エラーを返す", func(t *testing.T) {
@@ -280,8 +259,6 @@ func TestSheet(t *testing.T) {
 		_, err := sheet(text, m, []string{"無い節"})
 
 		// THEN
-		if err == nil || !strings.Contains(err.Error(), `"無い節"`) {
-			t.Errorf("sheet error = %v, want an error naming the section", err)
-		}
+		assert.ErrorContains(t, err, `"無い節"`)
 	})
 }
