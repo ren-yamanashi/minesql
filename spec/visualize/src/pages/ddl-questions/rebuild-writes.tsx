@@ -19,14 +19,7 @@ function During() {
         isMarked
       />
       <Box x={190} y={100} width={150} height={44} lines={["行ログ"]} kind="memory" isMarked />
-      <Box
-        x={190}
-        y={208}
-        width={260}
-        height={50}
-        lines={["新しいテーブル", "名前は、t とは別の名前"]}
-        kind="disk"
-      />
+      <Box x={190} y={208} width={260} height={50} lines={["新しいテーブル", "名前は、t とは別の名前"]} kind="disk" />
       <Flow d="M70 100 V38 H187" text="挿入・更新・削除" x={76} y={30} anchor="start" />
       <Flow d="M130 122 H187" text="同じ変更" x={157} y={114} />
       <Flow d="M265 144 V205" text="記録を適用する" x={257} y={180} anchor="end" />
