@@ -76,7 +76,7 @@ function restore(trace: Trace): void {
   const pages = file?.pages ?? [];
   if (pages.length === 0) {
     trace.show({
-      path: visits(RESTORE, "can-open-file:yes", "read-file"),
+      path: visits(RESTORE, "can-open-file:yes", "is-file-readable:yes", "read-file"),
       note: `${DUMP_FILE} にページ ID が無いので、読み戻すページは無い`,
       focus: { parts: ["dump"] },
       result: "読み戻すページは無かった",
@@ -84,7 +84,7 @@ function restore(trace: Trace): void {
     return;
   }
   trace.show({
-    path: visits(RESTORE, "can-open-file:yes", "read-file"),
+    path: visits(RESTORE, "can-open-file:yes", "is-file-readable:yes", "read-file"),
     note: `${DUMP_FILE} から、ページ ${pages.join("、")} のページ ID を読む。ページ ID は ${pages.length} 個で、上限 (このシミュレーションではブロックの数の ${BLOCKS}) を超えない`,
     rules: [{ rule: "restore", part: "notes.4" }, { rule: "dump-file" }],
     focus: { parts: ["dump"] },

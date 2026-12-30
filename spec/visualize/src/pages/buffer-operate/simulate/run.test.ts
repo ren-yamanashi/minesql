@@ -77,6 +77,7 @@ describe("run", () => {
       "pin-latch",
       "is-evicted:no",
       "first-access",
+      "is-before-rollback:no",
       "is-border:no",
       "skip",
       "return",
@@ -559,8 +560,10 @@ describe("run, at the first access to a page", () => {
     expect(stepsOf(frames)).toEqual(
       expect.arrayContaining([
         "first-access",
+        "is-before-rollback:no",
         "is-border:yes",
         "is-trx-sys:no",
+        "is-space-open:yes",
         "is-unit-outside:no",
         "is-pending:no",
         "is-missed:no",
@@ -688,6 +691,7 @@ describe("run, of a restart", () => {
       ...DUMPED,
       "startup",
       "can-open-file:yes",
+      "is-file-readable:yes",
       "read-file",
       "sort",
       "is-space-open:yes",
@@ -721,7 +725,7 @@ describe("run, of a restart", () => {
     const frames = run(startPool(), restart);
 
     // THEN
-    expect(stepsOf(frames)).toEqual([...DUMPED, "startup", "can-open-file:yes", "read-file"]);
+    expect(stepsOf(frames)).toEqual([...DUMPED, "startup", "can-open-file:yes", "is-file-readable:yes", "read-file"]);
     expect(last(frames).dump).toEqual({ pages: [], isIncomplete: false });
     expect(last(frames).lru).toEqual([]);
     expect(frames.at(-1)?.result).toBe("読み戻すページは無かった");
