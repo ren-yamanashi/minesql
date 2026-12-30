@@ -66,12 +66,14 @@ const STEPS: Record<"insert" | "delete" | "update", { release?: Visit[]; again?:
 /** The end of the branch node at which its pointer to the child stands, when the node has a sibling on that side. */
 function sharedEndOf(tree: Tree, id: string, child: string): { rule: RuleRef; text: string } | undefined {
   const { left, right } = neighbours(tree, id);
-  const { records } = findNode(tree, id);
+  const node = findNode(tree, id);
+  const { records } = node;
+  const page = pageText(node);
   const rule = "delete-only-descend-again";
   if (left !== undefined && records[0].child === child)
-    return { rule: { rule, part: "rows.1" }, text: "先頭にあり、左にも兄弟ノードがある" };
+    return { rule: { rule, part: "rows.1" }, text: `${page} の先頭にあり、${page} には左の兄弟ノードがある` };
   if (right !== undefined && records.at(-1)?.child === child)
-    return { rule: { rule, part: "rows.2" }, text: "末尾にあり、右にも兄弟ノードがある" };
+    return { rule: { rule, part: "rows.2" }, text: `${page} の末尾にあり、${page} には右の兄弟ノードがある` };
   return undefined;
 }
 
@@ -96,8 +98,8 @@ function descendUnlatched(
     const end = onlyRemoves ? sharedEndOf(trace.tree, id, route[at + 1]) : undefined;
     if (end !== undefined) {
       trace.show({
-        text: "挿入と同じ判定で、ルートノードから降り直す",
-        note: `${note}。このノードポインタは${pageText(findNode(trace.tree, id))} の${end.text}。レコードを消すだけの操作でも、境界キーが変わって上のレベルにノードポインタを挿入することがあるので、挿入も起きるものとして、ラッチを取る範囲を決め直す`,
+        text: "挿入と更新の判定で、ルートノードから降り直す",
+        note: `${note}。このノードポインタは${end.text}。レコードを消すだけの操作でも、境界キーが変わって上のレベルにノードポインタを挿入することがあるので、挿入も起きるものとして、ページラッチを取るブランチノードを決め直す`,
         rules: [end.rule],
         changeMode,
         focus,

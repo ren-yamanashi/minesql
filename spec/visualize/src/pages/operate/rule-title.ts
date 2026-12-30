@@ -28,7 +28,7 @@ const TITLES: Record<string, string> = {
   "merge-needs-fit": "マージできない条件",
   "pessimistic-branch-latch": "悲観モードでブランチノードに取るラッチ",
   "branch-unreached-insert-update": "挿入と更新で、分割やマージが及ばないブランチノード",
-  "branch-unreached-delete-only": "レコードを消すだけの操作で、マージが及ばないブランチノード",
+  "branch-unreached-delete-only": "レコードを消すだけの操作で、分割やマージが及ばないブランチノード",
   "delete-only-descend-again": "ルートノードから降り直す条件",
   "tree-latch-release": "ツリーラッチを途中で解放する条件",
   "tree-latch-release-retry": "2 回目の分割までのツリーラッチ",

@@ -294,6 +294,49 @@ describe("run", () => {
     expect(frames.at(-1)?.output).toEqual([130, 110, 100, 90, 80, 70, 60, 50, 40, 30, 20, 10]);
   });
 
+  it.each<{ name: string; operations: Operation[]; interrupt: Operation; part: string }>([
+    {
+      name: "a reorganization",
+      operations: [
+        ...inserts(8, 10),
+        { kind: "delete", key: 10 },
+        { kind: "insert", key: 20, size: 2 },
+        { kind: "purge" },
+      ],
+      interrupt: { kind: "insert", key: 15, size: 2 },
+      part: "rows.ページを作り直す (再編成を含む)",
+    },
+    {
+      name: "a split",
+      operations: [
+        ...inserts(2, 1),
+        { kind: "insert", key: 12, size: 2 },
+        { kind: "delete", key: 2 },
+        ...inserts(8),
+        { kind: "purge" },
+      ],
+      interrupt: { kind: "insert", key: 4, size: 2 },
+      part: "rows.レコードを消す",
+    },
+  ])(
+    "names $name of the saved page and no move from the left when an insert puts a record before its first one",
+    (example) => {
+      // GIVEN
+      const { operations, interrupt, part } = example;
+      const tree = treeAfter(emptyTree, operations);
+
+      // WHEN
+      const step = stepOf(tree, { kind: "scan", key: 20, isBackward: true, interrupt });
+
+      // THEN
+      holdsAll(step);
+      const frame = step.frames.find(({ rules = [] }) =>
+        rules.some(({ rule }) => rule === "scan-backward-count-changed"),
+      );
+      expect(frame?.rules).toContainEqual({ rule: "page-modify-count", part });
+    },
+  );
+
   it("keeps the saved position from before a backward scan lets go of its latches until it has restored it", () => {
     // GIVEN
     const tree = treeAfter(emptyTree, inserts(10, 20, 30, 40, 50));

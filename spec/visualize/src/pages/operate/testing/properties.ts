@@ -786,6 +786,13 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
     const latchings = frames.flatMap((frame, at) =>
       frame.path.length === 0 && isRule(frame, "pessimistic-branch-latch") ? [at] : [],
     );
+    const hasTreeLatch = (frame?: Frame) =>
+      frame?.latches.some(({ on, mode }) => on === TREE && mode === "SX") ?? false;
+    const starts = frames.filter(
+      (frame, at) =>
+        hasTreeLatch(frame) && !hasTreeLatch(frames[at - 1]) && findNode(frame.tree, frame.tree.root).level > 0,
+    );
+    expectEqual(latchings.length, starts.length);
     latchings.forEach((at, nth) => {
       const { tree, latches } = frames[at];
       const start = nth === 0 ? 0 : latchings[nth - 1] + 1;
@@ -852,7 +859,8 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
       if (saved === undefined || !rules.some(({ rule }) => rule === "scan-backward-count-changed")) continue;
       if (interrupted === undefined) throw new Error("no operation that changes the page");
       // The changes of the page in the frames of the other operation, which tell a removal from a reorganization
-      const trees = [before, ...run(before, interrupted).map((frame) => frame.tree)];
+      const others = run(before, interrupted);
+      const trees = [before, ...others.map((frame) => frame.tree)];
       const pageIn = (one: Tree) => one.nodes.find(({ id, level }) => id === saved.node && level === 0);
       const hasRemoved = trees.some((one, at) => {
         const [now, old] = [pageIn(one), pageIn(trees[at - 1] ?? one)];
@@ -864,8 +872,12 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
       });
       const node = pageIn(tree);
       let reason = hasRemoved ? "rows.レコードを消す" : "rows.ページを作り直す (再編成を含む)";
-      if (node?.records.some(({ key }) => rank(key) < saved.before))
-        reason = "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)";
+      const fromLeft = "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)";
+      const takesFromLeft = others.some(({ rules: named = [] }, at) => {
+        const [now, old] = [pageIn(trees[at + 1]), pageIn(trees[at])];
+        return named.some(({ part }) => part === fromLeft) && (now?.records.length ?? 0) > (old?.records.length ?? 0);
+      });
+      if (takesFromLeft) reason = fromLeft;
       if (node === undefined) reason = "rows.ページを解放する";
       expectEqual(
         rules.filter(({ rule }) => rule === "page-modify-count").map(({ part }) => part),
