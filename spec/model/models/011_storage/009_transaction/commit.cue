@@ -197,6 +197,7 @@ rules: {
 			{when: ["no", "yes"], then: ["Read View を閉じる", "未開始に戻る"]},
 		]
 		reasons: [{part: "rows.3", text: "行ロックを持たないので"}]
+		notes:   ["`autocommit` のロックを取らない読み取りは、コミット済みにならない"]
 		links: [
 			{to: "rules.commit-without-write", as: "refines"},
 			{to: "rules.switch-by-operation", from: "conditions.1"},
@@ -206,6 +207,7 @@ rules: {
 			{to: "elements.lock"},
 			{to: "elements.transaction.trx", part: "attributes.状態"},
 			{to: "rules.reuse"},
+			{to: "rules.committed-state"},
 		]
 		source: {section: "コミット", lines: [194, 195, 196]}
 	}

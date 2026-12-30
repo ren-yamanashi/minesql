@@ -155,6 +155,7 @@ export function releaseLocks(trace: Trace, { name, ending, rules }: StepInput): 
     note: hasLocks ? [committed, waited].filter((one) => one !== undefined).join("。") : committed,
     rules: [
       ...rules,
+      ...(isReadOnly ? [{ rule: "committed-state" }] : []),
       ...(hasLocks ? [{ rule: "release-after-committed" }] : []),
       ...(granted.length > 0 && ending.row === undefined ? [{ rule: "sync-after-release" }] : []),
     ],

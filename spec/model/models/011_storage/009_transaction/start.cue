@@ -17,7 +17,7 @@ rules: {
 	"committed-state": {
 		of:        "transaction.trx"
 		shape:     "invariant"
-		statement: "コミット済みは、ID の配列から外してから未開始に戻るまでの短い間の状態"
+		statement: "コミット済みは、コミットの途中から未開始に戻るまでの短い間の状態で、ID を持つトランザクションは ID の配列から外した後になる"
 		links: [
 			{to: "rules.states", as: "refines"},
 			{to: "elements.transaction.trx", part: "attributes.状態"},

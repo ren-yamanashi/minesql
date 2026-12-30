@@ -42,7 +42,7 @@ rules: {
 		shape:      "reaction"
 		on:         "トランザクション ID かトランザクション番号を払い出す"
 		when:       "払い出した値が 256 の倍数"
-		then:       "カウンタの値をトランザクションシステムのページに書く"
+		then:       "カウンタの値 (次に払い出す値) をトランザクションシステムのページに書く"
 		notes:      ["書き込みは専用の mini-transaction で行う"]
 		quantities: [{part: "when", subject: "カウンタの値を書く間隔", value: 256}]
 		links: [
@@ -144,7 +144,7 @@ rules: {
 	"smallest-number": {
 		of:        "transaction.activeList.numbers"
 		shape:     "invariant"
-		statement: "番号の一覧の最小の番号は、Read View が持つパージのためのトランザクション番号の下限になる"
+		statement: "番号の一覧の最小の番号 (一覧が空なら、空になった時点で次に払い出す番号) は、Read View が持つパージのためのトランザクション番号の下限になる"
 		links: [
 			{to: "elements.readView"},
 			{to: "elements.transaction.trx", part: "attributes.トランザクション番号"},

@@ -341,7 +341,7 @@ describe("run", () => {
     expect(Object.fromEntries(shown)).toEqual({
       "読むだけのトランザクションは ID を得ない": [
         "start-on-first-use start-read-only read-only-not-in-list",
-        "copy-ids",
+        "copy-ids smallest-number",
         "",
         "commit-instruction record-savepoint statement-savepoint-only",
       ],
@@ -395,7 +395,7 @@ describe("run", () => {
         [read("T1", 1), end("T1"), ...commit("T1", 2)],
         [
           "start-on-first-use start-read-only autocommit-non-locking-read read-only-not-in-list",
-          "copy-ids",
+          "copy-ids smallest-number",
           "",
           "commit-instruction commit-at-statement-end",
           `commit-without-write ${order}/rows.3`,
@@ -411,7 +411,7 @@ describe("run", () => {
           "switch-by-operation/rows.4",
           "",
           "commit-instruction record-savepoint statement-savepoint-only",
-          `commit-without-write ${order}/rows.1 release-after-committed`,
+          `commit-without-write ${order}/rows.1 committed-state release-after-committed`,
           `${order}/rows.1`,
           `${order}/rows.1 reuse`,
         ],
@@ -419,7 +419,7 @@ describe("run", () => {
       "a commit of a transaction that only had a Read View": [
         [begin("T1"), read("T1", 1), end("T1")],
         commit("T1", 3),
-        [`commit-without-write ${order}/rows.1`, `${order}/rows.1`, `${order}/rows.1 reuse`],
+        [`commit-without-write ${order}/rows.1 committed-state`, `${order}/rows.1`, `${order}/rows.1 reuse`],
       ],
       "an exclusive lock without a change": [
         [begin("T1")],
@@ -483,7 +483,12 @@ describe("run", () => {
       "the rollback of a transaction without a change": [
         [begin("T1"), read("T1", 1)],
         rollBack("T1", 4),
-        ["", `whole-rollback-end commit-without-write ${order}/rows.1`, `${order}/rows.1`, `${order}/rows.1 reuse`],
+        [
+          "",
+          `whole-rollback-end commit-without-write ${order}/rows.1 committed-state`,
+          `${order}/rows.1`,
+          `${order}/rows.1 reuse`,
+        ],
       ],
     };
 

@@ -18,7 +18,7 @@ function openView(trace: Trace, name: Name): ReadView {
   trace.show({
     text: "Read View を作る",
     note: `ID の配列 [${ids.join(", ")}] をコピーする。番号の下限は、${limit}`,
-    rules: [{ rule: "copy-ids" }, ...(numbers.length > 0 ? [{ rule: "smallest-number" }] : [])],
+    rules: [{ rule: "copy-ids" }, { rule: "smallest-number" }],
     focus: { views: [name], parts: ["ids", "numbers"] },
   });
   return made;
