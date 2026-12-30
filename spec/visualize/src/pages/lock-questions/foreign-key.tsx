@@ -45,8 +45,9 @@ function Check({ child, found, isDeleted = false, from, to, lock, result, label 
 export const foreignKey: Answer = {
   lead: (
     <p>
-      子の行を挿入する前に、親の主キー id のインデックスで親の行を探す。図は REPEATABLE READ。READ COMMITTED
-      では、一致したレコードにだけ S のレコードロックを取る
+      子の行を挿入する前に、親の主キー id のインデックスで親の行を探す。図は REPEATABLE READ
+      で、削除マークはコミット済みの削除が付けたもの。READ COMMITTED では、一致したレコードにだけ S
+      のレコードロックを取る
     </p>
   ),
   ask: "親のインデックスに、一致するレコードがあるか。それは削除マークつきか",
@@ -85,7 +86,8 @@ export const foreignKey: Answer = {
           label="削除マークつきの親のレコードと、その前のギャップに、共有のネクストキーロックを取る"
         />
       ),
-      effect: "検査は次のレコードへ進む。ほかのトランザクションは、20 の前のギャップに挿入できない",
+      effect:
+        "検査は次のレコードへ進み、そこに S のギャップロックを取る。一致するレコードが無いので、子の行の挿入はエラーになる",
       details: [
         { rule: "foreign-key-check-locks", part: "rows.一致したレコードが削除マークつき" },
         { rule: "foreign-key-check-continue" },

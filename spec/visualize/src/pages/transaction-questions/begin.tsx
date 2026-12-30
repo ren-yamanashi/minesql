@@ -7,7 +7,7 @@ export const begin: Answer = {
   lead: (
     <p>
       ストレージエンジンのトランザクションは、ステートメントが最初にテーブルを読み書きするときに始まる。
-      <code>START TRANSACTION</code> でも同じ
+      <code>START TRANSACTION</code> でも同じ。<code>WITH CONSISTENT SNAPSHOT</code> を付けたときは、その時点で始まる
     </p>
   ),
   ask: "BEGIN の後に、テーブルを読み書きしたか。最初の操作は何か",

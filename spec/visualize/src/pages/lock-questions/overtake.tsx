@@ -61,7 +61,7 @@ export const overtake: Answer = {
     },
     {
       id: "other",
-      when: "ほかのトランザクションが要求する",
+      when: "ほかのトランザクションが、衝突する要求をする",
       then: "待っているロックの後で待つ",
       figure: (
         <Queue
@@ -76,7 +76,7 @@ export const overtake: Answer = {
     },
     {
       id: "insert",
-      when: "止めているトランザクションが、直前に挿入する",
+      when: "止めているトランザクションが、20 の前に挿入する",
       then: "追い越せずに待つ",
       figure: (
         <Queue

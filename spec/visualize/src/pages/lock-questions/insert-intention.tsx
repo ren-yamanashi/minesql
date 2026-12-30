@@ -99,7 +99,7 @@ export const insertIntention: Answer = {
       then: "どちらも、守っているトランザクションを待つ",
       figure: <Guarded />,
       effect:
-        "T3 は REPEATABLE READ で 10 以上 15 未満を昇順に読み、範囲の終わりを越えた 20 にギャップロックを取っている",
+        "T3 は REPEATABLE READ で 10 以上 15 未満を FOR UPDATE で昇順に読み、範囲の終わりを越えた 20 にギャップロックを取っている",
       details: [
         { rule: "wait-by-kind", part: "rows.挿入意図ロック、ギャップロック" },
         {

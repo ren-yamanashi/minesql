@@ -83,14 +83,15 @@ export const implicitSecondary: Answer = {
       figure: (
         <Check
           newestOnPage={12}
-          reason="進行中の ID 12 が変えたのは、ほかのカラムだけ"
+          reason="この行で ID 12 が変えたのは、ほかのカラムだけ"
           result="暗黙のロックは無い"
           label="進行中の ID 12 は値 20 のレコードを変えていないので、暗黙のロックは無い"
         >
           <LookUp id={12} />
         </Check>
       ),
-      effect: "変えたかは、クラスタ化インデックスのレコードの古い版を undo ログから作って調べる",
+      effect:
+        "ページの 12 は、ID 12 が同じページのほかのレコードを変えたため。変えたかは、クラスタ化インデックスのレコードの古い版を undo ログから作って調べる",
       details: [{ rule: "implicit-secondary-look-up", part: "otherwise" }],
     },
     {

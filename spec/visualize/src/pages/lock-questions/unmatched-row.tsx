@@ -102,9 +102,9 @@ export const unmatchedRow: Answer = {
     {
       id: "released",
       when: "ロックしていない",
-      then: "合わないと分かった時点で外す",
+      then: "合わないと分かった時点で解放する",
       figure: <Released />,
-      effect: "外すのは、このステートメントが新しく取った行ロック",
+      effect: "解放するのは、このステートメントが新しく取った行ロック",
       details: [{ rule: "rc-release-unmatched" }, { rule: "rc-release-delete-marked" }],
     },
     {

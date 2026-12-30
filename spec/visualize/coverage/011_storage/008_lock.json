@@ -150,7 +150,7 @@
     "pages": ["lock-overview"]
   },
   "rationales.same-as-innodb": {
-    "reason": "Not shown yet: the pages give the default values and the rules, without saying that they are those of the default configuration of InnoDB or what MineSQL leaves out of it"
+    "reason": "Not shown yet: the questions say that MineSQL has no table lock, but no page says that the default values and the rules are those of the default configuration of InnoDB, or names the other functions that MineSQL leaves out"
   },
   "flows.insert": {
     "pages": ["lock-operate"]
