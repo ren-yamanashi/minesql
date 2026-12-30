@@ -336,9 +336,10 @@ rules: {
 		of:        "buffer.block"
 		shape:     "invariant"
 		on:        "書き出すブロックを選ぶ"
-		statement: "書き出せるブロックかを判定する前にブロックのミューテックスを取り、I/O の状態を書き出し中にするまで持ち続ける"
+		statement: "ブロックを書き出すと決める判定の前にブロックのミューテックスを取り、I/O の状態を書き出し中にするまで持ち続ける"
 		actor:     "ストレージエンジン"
-		reasons:   [{kind: "purpose", text: "判定してから I/O の状態を変えるまでの間に、ほかのスレッドが同じブロックを書き出しに選ぶことを防ぐ"}]
+		latches:   [{part: "statement", action: "hold", on: "ブロックのミューテックス", at: "ブロックを書き出すと決める判定の前", until: "I/O の状態を書き出し中にするまで"}]
+		reasons:   [{kind: "purpose", text: "この判定から I/O の状態を変えるまでの間に、ほかのスレッドが同じブロックを書き出しに選ぶことを防ぐ"}]
 		links: [
 			{to: "rules.flush-latch", as: "refines"},
 			{to: "rules.mutex-order"},
