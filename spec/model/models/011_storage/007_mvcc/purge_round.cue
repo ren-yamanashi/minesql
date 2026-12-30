@@ -67,7 +67,7 @@ flows: {
 		}
 		refs:   [{kind: "module", target: "011_storage/006_undo"}]
 		links:  [{to: "responsibilities.purge", as: "refines"}]
-		source: {section: "パージ", lines: list.Range(145, 152, 1)}
+		source: {section: "パージ", lines: list.Range(148, 155, 1)}
 	}
 	"purge-delete-mark": {
 		of:   "mvcc.purge.worker"
@@ -97,7 +97,7 @@ flows: {
 			{to: "flows.purge-round", part: "steps.remove", as: "refines"},
 			{to: "elements.undoLogRecord"},
 		]
-		source: {section: "パージ", lines: [169, 170, 171]}
+		source: {section: "パージ", lines: [172, 173, 174]}
 	}
 }
 
@@ -115,7 +115,7 @@ rules: {
 			{to: "elements.undoLog"},
 			{to: "rules.collect-below-limit"},
 		]
-		source: {section: "パージ", lines: [154]}
+		source: {section: "パージ", lines: [157]}
 	}
 	"secondary-needed": {
 		of:        "mvcc.purge"
@@ -127,7 +127,7 @@ rules: {
 			{to: "rules.secondary-removable"},
 			{to: "elements.undoLogRecord"},
 		]
-		source: {section: "パージ", lines: [155]}
+		source: {section: "パージ", lines: [158]}
 	}
 	"purge-order": {
 		of:        "mvcc.purge"
@@ -141,7 +141,7 @@ rules: {
 			{to: "elements.undoLog"},
 			{to: "elements.mvcc.purge.coordinator", part: "attributes.優先度付きの列"},
 		]
-		source: {section: "パージ", lines: [156]}
+		source: {section: "パージ", lines: [159]}
 	}
 	"enqueue-on-commit": {
 		of:    "mvcc.purge.coordinator"
@@ -157,7 +157,7 @@ rules: {
 			{to: "elements.rollbackSegment"},
 			{to: "elements.historyList"},
 		]
-		source: {section: "パージ", lines: [158, 159]}
+		source: {section: "パージ", lines: [161, 162]}
 	}
 	"read-oldest": {
 		of:        "mvcc.purge.coordinator"
@@ -170,7 +170,7 @@ rules: {
 			{to: "elements.mvcc.purge.coordinator", part: "attributes.優先度付きの列"},
 			{to: "elements.historyList"},
 		]
-		source: {section: "パージ", lines: [160]}
+		source: {section: "パージ", lines: [163]}
 	}
 	"requeue": {
 		of:    "mvcc.purge.coordinator"
@@ -189,7 +189,7 @@ rules: {
 			{to: "elements.mvcc.purge.coordinator", part: "attributes.優先度付きの列"},
 			{to: "elements.undoLog", from: "notes.1"},
 		]
-		source: {section: "パージ", lines: [161, 162, 163]}
+		source: {section: "パージ", lines: [164, 165, 166]}
 	}
 	"skip-log-without-delete-mark": {
 		of:         "mvcc.purge"
@@ -202,7 +202,7 @@ rules: {
 		links: [
 			{to: "elements.undoLog"},
 		]
-		source: {section: "パージ", lines: [164]}
+		source: {section: "パージ", lines: [167]}
 	}
 	"records-to-purge": {
 		of:        "mvcc.purge.coordinator"
@@ -221,7 +221,7 @@ rules: {
 			{to: "elements.undoLog"},
 			{to: "rules.worker-does-nothing", from: "exceptions.1"},
 		]
-		source: {section: "パージ", lines: [165, 167]}
+		source: {section: "パージ", lines: [168, 170]}
 	}
 	"needs-purge": {
 		of:        "mvcc.purge"
@@ -247,7 +247,7 @@ rules: {
 			{to: "rules.purge-update", from: "conditions.2"},
 			{to: "elements.undoLogRecord", from: "conditions.3"},
 		]
-		source: {section: "パージ", lines: [166]}
+		source: {section: "パージ", lines: [169]}
 	}
 	"worker-does-nothing": {
 		of:    "mvcc.purge.worker"
@@ -260,7 +260,7 @@ rules: {
 			{to: "rules.needs-purge"},
 			{to: "rules.records-to-purge", part: "exceptions.1"},
 		]
-		source: {section: "パージ", lines: [168]}
+		source: {section: "パージ", lines: [171]}
 	}
 	"purge-update": {
 		of:    "mvcc.purge.worker"
@@ -277,7 +277,7 @@ rules: {
 			{to: "rules.secondary-removable", from: "then.1"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "パージ", lines: [172, 173, 174]}
+		source: {section: "パージ", lines: [175, 176, 177]}
 	}
 	"clustered-removable": {
 		of:    "mvcc.purge.worker"
@@ -295,7 +295,7 @@ rules: {
 			{to: "elements.undoLogRecord"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "パージ", lines: [175, 176]}
+		source: {section: "パージ", lines: [178, 179]}
 	}
 	"secondary-removable": {
 		of:        "mvcc.purge.worker"
@@ -322,6 +322,6 @@ rules: {
 			{to: "elements.mvcc.purge.coordinator", part: "attributes.パージ用の Read View", from: "conditions.2"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "パージ", lines: [177, 178, 179, 180, 181]}
+		source: {section: "パージ", lines: [180, 181, 182, 183, 184]}
 	}
 }

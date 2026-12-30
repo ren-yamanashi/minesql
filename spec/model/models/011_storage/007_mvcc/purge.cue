@@ -5,13 +5,19 @@ rules: {
 		of:        "mvcc.purge.coordinator"
 		shape:     "invariant"
 		statement: "コーディネーターのスレッドは、最も古い Read View をコピーした、パージ用の Read View を作る"
-		actor:     "コーディネーターのスレッド"
+		notes: [
+			"コピーでは、コピー元を作ったトランザクションの ID も、ID の一覧に入れる",
+			"開いている Read View がなければ、その時点の Read View を作る",
+		]
+		actor: "コーディネーターのスレッド"
 		links: [
 			{to: "elements.mvcc.purge.coordinator", part: "attributes.パージ用の Read View"},
 			{to: "elements.mvcc.readView"},
+			{to: "elements.mvcc.readView", part: "attributes.作ったトランザクションの ID", from: "notes.1"},
+			{to: "elements.mvcc.readView", part: "attributes.作った時点で進行中だった読み書きトランザクションの ID の一覧", from: "notes.1"},
 			{to: "flows.purge-round", part: "steps.copy-view"},
 		]
-		source: {section: "パージ", lines: [70]}
+		source: {section: "パージ", lines: [70, 71, 72]}
 	}
 	"collect": {
 		of:        "mvcc.purge.coordinator"
@@ -28,7 +34,7 @@ rules: {
 			{to: "flows.purge-round", part: "steps.collect"},
 			{to: "flows.purge-round", part: "steps.distribute"},
 		]
-		source: {section: "パージ", lines: [71]}
+		source: {section: "パージ", lines: [73]}
 	}
 	"batch-size": {
 		of:         "mvcc.purge.coordinator"
@@ -41,7 +47,7 @@ rules: {
 			{to: "elements.undoLog"},
 			{to: "rules.purge-config"},
 		]
-		source: {section: "パージ", lines: [72]}
+		source: {section: "パージ", lines: [74]}
 	}
 	"collect-below-limit": {
 		of:         "mvcc.purge.coordinator"
@@ -56,7 +62,7 @@ rules: {
 			{to: "elements.mvcc.purge.coordinator", part: "attributes.パージ用の Read View"},
 			{to: "rules.purge-limit"},
 		]
-		source: {section: "パージ", lines: [73]}
+		source: {section: "パージ", lines: [75]}
 	}
 	"worker-removes": {
 		of:        "mvcc.purge.worker"
@@ -70,7 +76,7 @@ rules: {
 			{to: "flows.purge-delete-mark"},
 			{to: "rules.purge-update"},
 		]
-		source: {section: "パージ", lines: [74]}
+		source: {section: "パージ", lines: [76]}
 	}
 	"truncate-interval": {
 		of:         "mvcc.purge"
@@ -87,7 +93,7 @@ rules: {
 			{to: "rules.truncate-history"},
 			{to: "rules.purge-config"},
 		]
-		source: {section: "パージ", lines: [75, 76]}
+		source: {section: "パージ", lines: [77, 78]}
 	}
 	"purge-threads": {
 		of:        "mvcc.purge"
@@ -99,7 +105,7 @@ rules: {
 			{to: "elements.mvcc.purge.worker"},
 			{to: "rules.purge-config"},
 		]
-		source: {section: "パージ", lines: [77]}
+		source: {section: "パージ", lines: [79]}
 	}
 	"purge-threads-default": {
 		of:     "mvcc.purge"
@@ -118,7 +124,7 @@ rules: {
 			{part: "rows.それより多い", subject: "スレッドの数の既定", value: 4},
 		]
 		links:  [{to: "rules.purge-threads", as: "refines"}]
-		source: {section: "パージ", lines: [78]}
+		source: {section: "パージ", lines: [80]}
 	}
 	"single-thread": {
 		of:         "mvcc.purge.coordinator"
@@ -131,7 +137,7 @@ rules: {
 			{to: "rules.purge-threads", as: "refines"},
 			{to: "rules.worker-removes"},
 		]
-		source: {section: "パージ", lines: [79]}
+		source: {section: "パージ", lines: [81]}
 	}
 	"adjust-threads": {
 		of:        "mvcc.purge.coordinator"
@@ -158,7 +164,7 @@ rules: {
 			{to: "rules.purge-threads", as: "refines"},
 			{to: "elements.historyList"},
 		]
-		source: {section: "パージ", lines: [80, 81, 82]}
+		source: {section: "パージ", lines: [82, 83, 84]}
 	}
 	"purge-config": {
 		of:        "mvcc.purge"
@@ -169,7 +175,7 @@ rules: {
 			{to: "rules.batch-size", as: "refines"},
 			{to: "rules.truncate-interval", as: "refines"},
 		]
-		source:           {section: "パージ", lines: [84]}
+		source:           {section: "パージ", lines: [86]}
 		differsFromMySQL: true
 	}
 }

@@ -14,6 +14,7 @@ flows: {
 				links: [
 					{to: "elements.undoTablespace"},
 					{to: "rules.truncate-default"},
+					{to: "rules.find-truncate"},
 					{to: "flows.purge-round", part: "steps.truncate-history"},
 				]
 			}
@@ -60,7 +61,7 @@ flows: {
 			{to: "responsibilities.truncate", as: "refines"},
 			{to: "elements.undoTablespace"},
 		]
-		source: {section: "undo テーブルスペースの切り捨て", lines: [90, 91, 93, 94, 97]}
+		source: {section: "undo テーブルスペースの切り捨て", lines: [92, 94, 96, 97, 100]}
 	}
 }
 
@@ -75,7 +76,21 @@ rules: {
 			{to: "flows.truncate", part: "steps.find"},
 			{to: "rules.truncate-config"},
 		]
-		source: {section: "undo テーブルスペースの切り捨て", lines: [89]}
+		source: {section: "undo テーブルスペースの切り捨て", lines: [91]}
+	}
+	"find-truncate": {
+		of:        "mvcc"
+		shape:     "invariant"
+		statement: "探すのは、有効な undo テーブルスペースが 2 つ以上あり、前に探してから 1 秒以上たっているとき"
+		quantities: [
+			{part: "statement", subject: "有効な undo テーブルスペースの数", op: ">=", value: 2},
+			{part: "statement", subject: "前に探してからの時間", op: ">=", value: 1, unit: "秒"},
+		]
+		links: [
+			{to: "flows.truncate", part: "steps.find", as: "refines"},
+			{to: "elements.undoTablespace"},
+		]
+		source: {section: "undo テーブルスペースの切り捨て", lines: [93]}
 	}
 	"others-during-truncate": {
 		of:        "mvcc"
@@ -87,7 +102,7 @@ rules: {
 			{to: "elements.undoTablespace"},
 			{to: "elements.transaction"},
 		]
-		source: {section: "undo テーブルスペースの切り捨て", lines: [92]}
+		source: {section: "undo テーブルスペースの切り捨て", lines: [95]}
 	}
 	"new-tablespace-id": {
 		of:        "mvcc"
@@ -100,7 +115,7 @@ rules: {
 			{to: "elements.undoTablespace"},
 			{to: "elements.tablespace", from: "notes.1"},
 		]
-		source: {section: "undo テーブルスペースの切り捨て", lines: [95]}
+		source: {section: "undo テーブルスペースの切り捨て", lines: [98]}
 	}
 	"recreate-size": {
 		of:    "mvcc"
@@ -117,7 +132,7 @@ rules: {
 			{to: "flows.truncate", part: "steps.recreate", as: "refines"},
 			{to: "elements.undoTablespace"},
 		]
-		source: {section: "undo テーブルスペースの切り捨て", lines: [96]}
+		source: {section: "undo テーブルスペースの切り捨て", lines: [99]}
 	}
 	"redo-truncate": {
 		of:    "mvcc"
@@ -130,7 +145,7 @@ rules: {
 			{to: "flows.truncate", part: "steps.finish"},
 			{to: "elements.undoTablespace"},
 		]
-		source: {section: "undo テーブルスペースの切り捨て", lines: [98]}
+		source: {section: "undo テーブルスペースの切り捨て", lines: [101]}
 	}
 	"truncate-config": {
 		of:        "mvcc"
@@ -140,7 +155,7 @@ rules: {
 			{to: "rules.truncate-default", as: "refines"},
 			{to: "elements.undoTablespace"},
 		]
-		source:           {section: "undo テーブルスペースの切り捨て", lines: [101]}
+		source:           {section: "undo テーブルスペースの切り捨て", lines: [104]}
 		differsFromMySQL: true
 	}
 	"no-explicit-truncate": {
@@ -151,7 +166,7 @@ rules: {
 			{to: "responsibilities.no-truncate-statement"},
 			{to: "flows.truncate"},
 		]
-		source:           {section: "undo テーブルスペースの切り捨て", lines: [102]}
+		source:           {section: "undo テーブルスペースの切り捨て", lines: [105]}
 		differsFromMySQL: true
 	}
 }

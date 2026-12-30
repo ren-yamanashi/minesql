@@ -176,6 +176,9 @@
   "rules.truncate-default": {
     "pages": ["mvcc-overview"]
   },
+  "rules.find-truncate": {
+    "pages": ["mvcc-overview"]
+  },
   "rules.others-during-truncate": {
     "pages": ["mvcc-overview"]
   },
