@@ -92,7 +92,7 @@ const drop = (statement: Statement): Step[] => [
   (trace) => {
     const { table } = trace.ddl;
     trace.set({ formats: trace.server.formats.filter((one) => one.table !== table) });
-    trace.show({ text: "テーブルの内部形式を捨てる", note: "定義とファイルは、まだ残っている" });
+    trace.show({ path: visits("drop-table", "discard-format"), note: "定義とファイルは、まだ残っている" });
     recordDeletion(trace, { kind: "動的メタデータの控えの削除", table }, "record-metadata-deletion");
   },
   (trace) =>

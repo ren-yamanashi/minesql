@@ -48,13 +48,19 @@ flows: {
 			{to: "responsibilities.create-drop", as: "refines"},
 			{to: "rules.create-rollback"},
 		]
-		source: {section: "テーブルの作成", lines: [312, 313, 314]}
+		source: {section: "テーブルの作成", lines: [317, 318, 319]}
 	}
 	"drop-table": {
 		of:      "ddl"
 		name:    "テーブルの削除"
 		trigger: "テーブルを消す"
 		steps: {
+			"discard-format": {
+				kind:  "action"
+				text:  "テーブルの内部形式を破棄する"
+				actor: "ストレージエンジン"
+				next:  "record-metadata-deletion"
+			}
 			"record-metadata-deletion": {
 				kind:  "action"
 				text:  "テーブルの動的メタデータの控えの削除を、コミットしたら行う操作として記録する"
@@ -91,7 +97,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.create-drop", as: "refines"}]
-		source: {section: "テーブルの削除", lines: [319, 320, 321]}
+		source: {section: "テーブルの削除", lines: [324, 325, 326, 327]}
 	}
 	"rename-table": {
 		of:      "ddl"
@@ -132,7 +138,7 @@ flows: {
 				actor: "ストレージエンジン"
 			}
 		}
-		source: {section: "テーブルの名前の変更", lines: [325, 326]}
+		source: {section: "テーブルの名前の変更", lines: [331, 332]}
 	}
 }
 
@@ -148,6 +154,6 @@ rules: {
 			{to: "rules.record-contents"},
 			{to: "rules.replay-after-commit"},
 		]
-		source: {section: "テーブルの作成", lines: [315]}
+		source: {section: "テーブルの作成", lines: [320]}
 	}
 }

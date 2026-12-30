@@ -73,7 +73,7 @@ function undo(trace: Trace, { key, before }: Change, by: number): void {
   putRow(trace, key, before);
   trace.show({
     text: "クラスタ化インデックスの行を、変更の前に戻す",
-    note: before === undefined ? `id ${key} の行を消す` : `id ${key} の行を、c ${before.value} の版に戻す`,
+    note: before === undefined ? `id ${key} の行を消す` : `id ${key} の行を、c ${before.value} のバージョンに戻す`,
     focus: { keys: [key] },
   });
   writeEntries(trace, now, before, by, true);

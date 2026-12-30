@@ -10,7 +10,7 @@ flows: {
 		steps: {
 			"instruct-prepare": {
 				kind:      "action"
-				text:      "準備の段を指示する"
+				text:      "排他のメタデータロックの下で、準備の段を指示する"
 				actor:     "サーバー"
 				recipient: "ストレージエンジン"
 				next:      "is-rebuild"
@@ -187,7 +187,7 @@ rules: {
 			{to: "elements.ddl.log.record", part: "kinds.B+Tree の解放", from: "rows.テーブルを作り直さずに、インデックスを消した"},
 			{to: "elements.ddl.log.record", part: "kinds.動的メタデータの控えの削除", from: "rows.テーブルを作り直した"},
 		]
-		source: {section: "INPLACE", lines: [349, 351]}
+		source: {section: "INPLACE", lines: [355, 357]}
 	}
 	"prepare-ddl-log": {
 		of:        "ddl.log"
@@ -200,7 +200,7 @@ rules: {
 			{to: "flows.create-table"},
 			{to: "rules.write-by-operation", part: "rows.ロールバックしたら取り消す操作 (作成の類)", as: "refines"},
 		]
-		source: {section: "INPLACE", lines: [348]}
+		source: {section: "INPLACE", lines: [354]}
 	}
 	"commit-rebuild": {
 		of:        "ddl"
@@ -221,7 +221,7 @@ rules: {
 			{to: "flows.rename-table", from: "notes.1"},
 			{to: "flows.drop-table"},
 		]
-		source: {section: "INPLACE", lines: [350, 351, 352, 353]}
+		source: {section: "INPLACE", lines: [356, 357, 358, 359]}
 	}
 	"index-states": {
 		of:     "ddl.index"
@@ -237,7 +237,7 @@ rules: {
 		]
 		quantities: [{subject: "インデックスの作成の状態の数", value: 4, unit: "つ"}]
 		links:      [{to: "elements.ddl.index", part: "attributes.作成の状態"}]
-		source:     {section: "INPLACE と行ログ", lines: [225, 226, 227, 228, 229]}
+		source:     {section: "INPLACE と行ログ", lines: [228, 229, 230, 231, 232]}
 	}
 	"usable-index": {
 		of:        "ddl.index"
@@ -262,7 +262,7 @@ rules: {
 			{to: "rules.index-states"},
 			{to: "rules.unusable-index-error", from: "rows.2"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [230, 231, 232, 233, 234]}
+		source: {section: "INPLACE と行ログ", lines: [233, 234, 235, 236, 237]}
 	}
 	"unusable-index-error": {
 		of:         "ddl.index"
@@ -280,7 +280,7 @@ rules: {
 			{to: "rules.usable-index"},
 			{to: "elements.ddl.index", part: "attributes.破損の印", from: "conditions.1"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [235, 236, 237]}
+		source: {section: "INPLACE と行ログ", lines: [238, 239, 240]}
 	}
 	"write-by-index-state": {
 		of:     "ddl.index"
@@ -291,7 +291,7 @@ rules: {
 		values: ["書き先"]
 		rows: [
 			{key: ["完了"], value: ["B+Tree に書く"]},
-			{key: ["作成中"], value: ["B+Tree に書かず、そのインデックスの行ログに書く"]},
+			{key: ["作成中"], value: ["B+Tree に書かず、そのインデックスの行ログに書く"], notes: ["行ログが上限に達した後なら、何も書かない"]},
 			{key: ["中止"], value: ["何も書かない"]},
 			{key: ["中止して削除済み"], value: ["何も書かない"]},
 		]
@@ -301,8 +301,9 @@ rules: {
 			{to: "elements.ddl.index", part: "attributes.作成の状態"},
 			{to: "elements.btree", from: "rows.完了"},
 			{to: "rules.row-log-of-index", from: "rows.作成中"},
+			{to: "rules.row-log-limit", from: "rows.作成中"},
 			{to: "elements.dml"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [238, 239, 240, 241]}
+		source: {section: "INPLACE と行ログ", lines: [241, 242, 243, 244, 245]}
 	}
 }

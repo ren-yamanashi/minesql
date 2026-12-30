@@ -58,6 +58,7 @@ function writeToRowLog(trace: Trace, { kind, entry, by }: EntryChange, rule: Rul
     trace.show({
       text: "作るインデックスへの変更を、どこにも書かない",
       note: "行ログが上限に達したので、このインデックスは完成しない",
+      rules: [rule, { rule: "row-log-limit" }],
     });
     return;
   }
