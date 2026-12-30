@@ -247,17 +247,19 @@ rules: {
 		source: {section: "ノード", lines: [185]}
 	}
 	"insert-hint": {
-		of:    "btree.node"
-		shape: "reaction"
-		on:    "ノード内の検索"
-		when:  "リーフノードで右方向の挿入が続いている"
-		then:  "二分探索の前に最後の挿入位置の隣を試す"
+		of:         "btree.node"
+		shape:      "reaction"
+		on:         "ノード内の検索"
+		when:       "リーフノードで右方向の挿入が続き、同じ方向の挿入数が 3 を超えている"
+		then:       "二分探索の前に最後の挿入位置の隣を試す"
+		quantities: [{part: "when", subject: "同じ方向の挿入数", op: ">", value: 3}]
 		links: [
 			{to: "rules.in-node-search", as: "refines"},
 			{to: "rules.in-node-search", part: "sequence.1", as: "precedes"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "terms.right-direction"},
 			{to: "layouts.page-header", part: "fields.挿入の方向"},
+			{to: "layouts.page-header", part: "fields.同じ方向の挿入数"},
 			{to: "layouts.page-header", part: "fields.最後の挿入位置"},
 		]
 		source: {section: "ノード", lines: [129]}
