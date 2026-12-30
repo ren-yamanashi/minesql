@@ -63,7 +63,7 @@ export const autoIncrement: Answer = {
   lead: (
     <p>
       動的メタデータ (redo ログに記録した、インデックスの破損の印と AUTO_INCREMENT のカウンタ)
-      は、控えのテーブルにも書く。テーブルを開くときは、テーブルの定義の値と、バージョンが同じ控えの値の、大きい方を保った最大値とする。次に振る値は、保った最大値
+      は、控えのテーブルにも書く。テーブルを開くときは、テーブルの定義の値と、メタデータのバージョンが同じ控えの値の、大きい方を保った最大値とする。次に振る値は、保った最大値
       + 1。図では、定義に 10 (バージョン 1) があるテーブルで、INSERT が 15 まで振ってコミットした。図の ALTER TABLE
       は、インデックスを足す
     </p>
@@ -111,12 +111,12 @@ export const autoIncrement: Answer = {
         <Places
           buffered={{ value: 15, version: 1 }}
           definition={{ value: 15, version: 3 }}
-          label="ALTER TABLE が定義に 15 を書いてバージョンを 3 に進めたので、控えの値は使わない"
+          label="ALTER TABLE が定義に 15 を書いてメタデータのバージョンを 3 に進めたので、控えの値は使わない"
         />
       ),
-      effect: "ALTER TABLE が、準備とコミットで 1 回ずつ定義の値を書き直して、バージョンを 3 に進めた",
+      effect: "ALTER TABLE が、準備とコミットで 1 回ずつ定義の値を書き直して、メタデータのバージョンを 3 に進めた",
       details: [
-        { rule: "table-version" },
+        { rule: "metadata-version" },
         { rule: "auto-increment-places", part: "rows.テーブルの定義のエンジン固有の情報" },
       ],
     },

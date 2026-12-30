@@ -77,11 +77,11 @@ rules: {
 		]
 		source: {section: "動的メタデータの控え", lines: [148, 149]}
 	}
-	"table-version": {
+	"metadata-version": {
 		of:         "recovery.metadata"
 		shape:      "invariant"
-		statement:  "テーブルのバージョンは、DDL がテーブルの定義に AUTO_INCREMENT のカウンタの値を書き直すたびに 1 進み、古いバージョンの控えの値は使わない"
-		quantities: [{part: "statement", subject: "テーブルのバージョン", op: "+", value: 1}]
+		statement:  "メタデータのバージョンは、DDL がテーブルの定義に AUTO_INCREMENT のカウンタの値を書き直すたびに 1 進み、古いバージョンの控えの値は使わない"
+		quantities: [{part: "statement", subject: "メタデータのバージョン", op: "+", value: 1}]
 		links: [
 			{to: "flows.open-table-counter", part: "steps.is-buffered-newer"},
 			{to: "rules.auto-increment-places", part: "rows.テーブルの定義のエンジン固有の情報"},
@@ -106,16 +106,16 @@ flows: {
 			}
 			"is-buffered-newer": {
 				kind:     "decision"
-				question: "控えの行のバージョンがテーブルのバージョンと同じで、値が保った最大値より大きいか"
+				question: "控えの行のメタデータのバージョンが、テーブルの定義のメタデータのバージョンと同じで、値が保った最大値より大きいか"
 				yes:      "from-buffered"
 				no:       "next-value"
 				quantities: [
-					{subject: "控えの行のバージョン", value: "テーブルのバージョン"},
+					{subject: "控えの行のメタデータのバージョン", value: "テーブルの定義のメタデータのバージョン"},
 					{subject: "控えの行の値", op: ">", value: "保った最大値"},
 				]
 				links: [
 					{to: "rules.auto-increment-places", part: "rows.控え"},
-					{to: "rules.table-version"},
+					{to: "rules.metadata-version"},
 				]
 			}
 			"from-buffered": {

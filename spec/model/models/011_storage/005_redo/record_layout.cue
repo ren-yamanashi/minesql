@@ -35,7 +35,7 @@ layouts: {
 		fields: [
 			{name: "型", at: {order: 1}, unit: "byte"},
 			{name: "テーブル ID", at: {order: 2}, unit: "byte", meaning: "64 ビットの値で、0xFF で区切る形で書く"},
-			{name: "バージョン", at: {order: 3}, unit: "byte", meaning: "64 ビットの値で、0xFF で区切る形で書く"},
+			{name: "メタデータのバージョン", at: {order: 3}, unit: "byte", meaning: "64 ビットの値で、0xFF で区切る形で書く"},
 		]
 		links: [
 			{to: "layouts.record-head", as: "refines"},
