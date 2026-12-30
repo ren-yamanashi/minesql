@@ -188,7 +188,7 @@ flowchart LR
 
 - MySQL での仕様
   - トランザクションは内部セッションごとに 1 つあり、コミットかロールバックまで複数のステートメントをまたいで続く
-  - Consistent Read (ロックを取らない読み取り) では、ストレージエンジンが Read View に従って行の版を選ぶ
+  - Consistent Read (ロックを取らない読み取り) では、ストレージエンジンが Read View に従って行のバージョンを選ぶ
     - REPEATABLE READ では、ストレージエンジンはトランザクションの最初の読み取りで Read View を作る
     - 以後の読み取りは同じ Read View を使う
     - READ COMMITTED では、ストレージエンジンはステートメントごとに Read View を作り直す

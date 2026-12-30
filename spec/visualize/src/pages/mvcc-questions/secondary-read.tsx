@@ -4,7 +4,7 @@ import type { Answer } from "../questions/answer";
 
 type Props = { newestOnPage: number; reason: string; result: string; label: string; children: ReactNode };
 
-const CLUSTERED = { x: 196, width: 134, height: 42 };
+const CLUSTERED = { x: 178, width: 156, height: 42 };
 
 /** The page of a secondary index with the record that is read, and `children` as what is done in the clustered index. */
 function Read({ newestOnPage, reason, result, label, children }: Props) {
@@ -40,12 +40,12 @@ function LookedUp() {
   return (
     <Read
       newestOnPage={12}
-      reason="12 では決まらないが、今の版の ID 9 は見える"
-      result="今の版を返す"
-      label="主キーでクラスタ化インデックスを引き直し、今の版の ID を Read View に当てる"
+      reason="12 では決まらないが、今のバージョンの ID 9 は見える"
+      result="今のバージョンを返す"
+      label="主キーでクラスタ化インデックスを引き直し、今のバージョンの ID を Read View に当てる"
     >
-      <Flow d="M146 125 H193" />
-      <Box {...CLUSTERED} y={104} lines={["今の版 (ID 9)", "主キー 1、値 20"]} kind="memory" />
+      <Flow d="M146 125 H175" />
+      <Box {...CLUSTERED} y={104} lines={["今のバージョン (ID 9)", "主キー 1、値 20"]} kind="memory" />
     </Read>
   );
 }
@@ -54,15 +54,15 @@ function Compared() {
   return (
     <Read
       newestOnPage={12}
-      reason="1 つ前の版の値 10 は、レコードの値 20 と違う"
+      reason="1 つ前のバージョンの値 10 は、レコードの値 20 と違う"
       result="このレコードからは行を返さない"
-      label="引き直した後に 1 つ前の版まで戻り、その版をセカンダリインデックスのレコードと比べる"
+      label="引き直した後に 1 つ前のバージョンまで戻り、そのバージョンをセカンダリインデックスのレコードと比べる"
     >
-      <Flow d="M146 125 H176 V91 H193" />
-      <Box {...CLUSTERED} y={70} lines={["今の版 (ID 12)", "主キー 1、値 20"]} kind="off" />
-      <Flow d="M263 112 V149" text="見えない" x={272} y={134} anchor="start" />
-      <Box {...CLUSTERED} y={152} lines={["1 つ前の版 (ID 9)", "主キー 1、値 10"]} kind="memory" />
-      <Flow d="M196 182 H83 V149" text="比べる" x={140} y={200} />
+      <Flow d="M146 125 H164 V91 H175" />
+      <Box {...CLUSTERED} y={70} lines={["今のバージョン (ID 12)", "主キー 1、値 20"]} kind="off" />
+      <Flow d="M256 112 V149" text="見えない" x={265} y={134} anchor="start" />
+      <Box {...CLUSTERED} y={152} lines={["1 つ前のバージョン (ID 9)", "主キー 1、値 10"]} kind="memory" />
+      <Flow d="M178 182 H83 V149" text="比べる" x={130} y={200} />
     </Read>
   );
 }
@@ -74,7 +74,7 @@ export const secondaryRead: Answer = {
       ID を、Read View の必ず見える上限と比べる。図の ID はトランザクション ID
     </p>
   ),
-  ask: "ページの最大の ID だけで、見えると決まるか。決まらないなら、どの版が見えるか",
+  ask: "ページの最大の ID だけで、見えると決まるか。決まらないなら、どのバージョンが見えるか",
   cases: [
     {
       id: "seen",
@@ -86,18 +86,18 @@ export const secondaryRead: Answer = {
     },
     {
       id: "looked-up",
-      when: "決まらず、今の版が見える",
-      then: "主キーで引き直し、今の版を返す",
+      when: "決まらず、今のバージョンが見える",
+      then: "主キーで引き直し、今のバージョンを返す",
       figure: <LookedUp />,
       effect: "ID 12 が変えたのは、同じページのほかのレコード",
       details: [{ rule: "secondary-lookup-clustered" }],
     },
     {
       id: "compared",
-      when: "決まらず、1 つ前の版まで戻る",
-      then: "選んだ版を、レコードと比べる",
+      when: "決まらず、1 つ前のバージョンまで戻る",
+      then: "選んだバージョンを、レコードと比べる",
       figure: <Compared />,
-      effect: "等しければ、選んだ版を返す",
+      effect: "等しければ、選んだバージョンを返す",
       details: [{ rule: "compare-with-secondary" }, { rule: "compare-fields" }, { rule: "secondary-mismatch" }],
     },
   ],

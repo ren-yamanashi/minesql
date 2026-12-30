@@ -6,14 +6,14 @@ const COLUMNS = [40, 400, 760];
 
 /** The way from the newest version to the one that is seen, its end without one, and the way from a secondary index. */
 export const readFigure: Figure = {
-  label: "Consistent Read が、見える版を選ぶ手順",
+  label: "Consistent Read が、見えるバージョンを選ぶ手順",
   boxes: [
     { ...VERSION, x: 40, y: 124, name: "B+Tree のレコード", lines: ["値 12、トランザクション ID 12"], kind: "outside" },
-    { ...VERSION, x: 400, y: 124, lines: ["1 つ前の版", "値 11、トランザクション ID 10"], kind: "full" },
-    { ...VERSION, x: 760, y: 124, lines: ["2 つ前の版", "値 10、トランザクション ID 9"], kind: "full" },
-    ...COLUMNS.map((x, at) => ({ ...JUDGED, x, lines: [at < 2 ? "見えない" : "見えるので、この版を返す"] })),
+    { ...VERSION, x: 400, y: 124, lines: ["1 つ前のバージョン", "値 11、トランザクション ID 10"], kind: "full" },
+    { ...VERSION, x: 760, y: 124, lines: ["2 つ前のバージョン", "値 10、トランザクション ID 9"], kind: "full" },
+    ...COLUMNS.map((x, at) => ({ ...JUDGED, x, lines: [at < 2 ? "見えない" : "見えるので、このバージョンを返す"] })),
     { ...VERSION, x: 40, y: 372, name: "B+Tree のレコード", lines: ["値 40、トランザクション ID 12"], kind: "outside" },
-    { ...VERSION, x: 400, y: 372, name: "挿入 undo ログ", lines: ["1 つ前の版は無い"], kind: "outside" },
+    { ...VERSION, x: 400, y: 372, name: "挿入 undo ログ", lines: ["1 つ前のバージョンは無い"], kind: "outside" },
     { ...VERSION, x: 760, y: 372, lines: ["行はなかったものとして扱う"] },
     {
       x: 40,
@@ -31,7 +31,7 @@ export const readFigure: Figure = {
       width: 380,
       height: 64,
       name: "クラスタ化インデックス",
-      lines: ["主キーで引き直し、上の手順で版を選ぶ"],
+      lines: ["主キーで引き直し、上の手順でバージョンを選ぶ"],
       kind: "outside",
     },
   ],
@@ -54,8 +54,8 @@ export const readFigure: Figure = {
     { x: 162, y: 216, text: "判定する" },
     { x: 522, y: 216, text: "判定する" },
     { x: 882, y: 216, text: "判定する" },
-    { x: 40, y: 306, text: "選んだ版に削除マークが付いていれば、行を返さない" },
-    { x: 40, y: 352, text: "見えない版のロールバックポインタが、挿入 undo ログを指すとき", isStrong: true },
+    { x: 40, y: 306, text: "選んだバージョンに削除マークが付いていれば、行を返さない" },
+    { x: 40, y: 352, text: "見えないバージョンのロールバックポインタが、挿入 undo ログを指すとき", isStrong: true },
     { x: 329, y: 394, text: "指す", anchor: "middle" },
     { x: 40, y: 496, text: "セカンダリインデックスから読むとき", isStrong: true },
     { x: 462, y: 526, text: "見えると決まる" },

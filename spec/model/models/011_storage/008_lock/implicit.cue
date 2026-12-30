@@ -35,7 +35,7 @@ rules: {
 			{when: "進行中のトランザクションが、セカンダリインデックスのレコードを挿入したか、その削除マークを変えた", then: "そのトランザクションが排他のレコードロックを持つと扱う"},
 		]
 		otherwise: "暗黙のロックはない"
-		notes:     ["挿入したか、削除マークを変えたかは、引いたレコードの古い版を undo ログから作って調べる"]
+		notes:     ["挿入したか、削除マークを変えたかは、引いたレコードの古いバージョンを undo ログから作って調べる"]
 		links: [
 			{to: "rules.implicit-secondary", part: "otherwise", as: "refines"},
 			{to: "elements.lock.rowLock", part: "kinds.レコードロック", from: "cases.2"},

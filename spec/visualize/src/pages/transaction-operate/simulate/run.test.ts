@@ -224,7 +224,7 @@ describe("run", () => {
       const { result } = frames.at(-1)!;
 
       // THEN
-      expect(result).toBe(`行 ${statement.row} の値は ${value} (ID ${writer} が書いた版)`);
+      expect(result).toBe(`行 ${statement.row} の値は ${value} (ID ${writer} が書いたバージョン)`);
     });
   });
 
@@ -233,15 +233,15 @@ describe("run", () => {
     const cases: Record<string, [Operation[], string]> = {
       "its own change after the Read View was made": [
         [begin("T1"), read("T1", 1), end("T1"), change("T1", "update", 1), end("T1")],
-        "行 1 の値は 11 (ID 254 が書いた版)",
+        "行 1 の値は 11 (ID 254 が書いたバージョン)",
       ],
       "a change of a transaction that got its ID after the Read View was made": [
         [begin("T1"), read("T1", 1), end("T1"), change("T2", "update", 1), end("T2"), ...commit("T2", 8)],
-        "行 1 の値は 10 (ID 253 が書いた版)",
+        "行 1 の値は 10 (ID 253 が書いたバージョン)",
       ],
       "a change of a transaction that was in the array when the Read View was made": [
         [begin("T2"), change("T2", "update", 1), begin("T1")],
-        "行 1 の値は 10 (ID 253 が書いた版)",
+        "行 1 の値は 10 (ID 253 が書いたバージョン)",
       ],
     };
 
@@ -393,7 +393,7 @@ describe("run", () => {
         [],
       ],
       ["途中で読み書きに切り替わる", "T1 が行 1 を更新した。ステートメントは、まだ終わっていない", [254], []],
-      ["一覧から外す順の途中で Read View を作る", "行 1 の値は 11 (ID 254 が書いた版)", [], [255]],
+      ["一覧から外す順の途中で Read View を作る", "行 1 の値は 11 (ID 254 が書いたバージョン)", [], [255]],
       [
         "同期の前に、待っていたトランザクションが進む",
         "T2 が行 1 を更新した。ステートメントは、まだ終わっていない",
@@ -590,17 +590,17 @@ describe("run", () => {
       ],
       "a read of the newest version": [
         [begin("T1"), read("T1", 1)],
-        ["行 1 の、Read View から見える版を読む", "最も新しい版が見える"],
+        ["行 1 の、Read View から見えるバージョンを読む", "最も新しいバージョンが見える"],
       ],
       "a read of an older version": [
         [...updated("T2", 1), begin("T1"), read("T1", 1)],
-        ["行 1 の、Read View から見える版を読む", "ID 254 の変更は見えないので、前の版を読む"],
+        ["行 1 の、Read View から見えるバージョンを読む", "ID 254 の変更は見えないので、前のバージョンを読む"],
       ],
       "a second read of an older version": [
         [begin("T1"), read("T1", 1), end("T1"), ...updated("T2", 1), read("T1", 1)],
         [
-          "行 1 の、Read View から見える版を読む",
-          "前に作った Read View を使う。ID 254 の変更は見えないので、前の版を読む",
+          "行 1 の、Read View から見えるバージョンを読む",
+          "前に作った Read View を使う。ID 254 の変更は見えないので、前のバージョンを読む",
         ],
       ],
       "an undo log of updates": [
@@ -692,7 +692,7 @@ describe("run", () => {
         [...inserted, ...commit("T1", 6)],
         [
           "挿入 undo ログを解放するか、次のトランザクションのために取っておく",
-          "挿入した行の前の版を読む Read View は無いので、パージを待たない",
+          "挿入した行の前のバージョンを読む Read View は無いので、パージを待たない",
         ],
       ],
       "no undo log of insertions": [

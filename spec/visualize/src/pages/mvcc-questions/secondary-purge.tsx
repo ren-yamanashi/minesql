@@ -28,34 +28,51 @@ export const secondaryPurge: Answer = {
       のレコード。ID はトランザクション ID で、パージ用の Read View からは、ID 10 までの変更が見える
     </p>
   ),
-  ask: "レコードと等しい版が残っているか",
+  ask: "レコードと等しいバージョンが残っているか",
   cases: [
     {
       id: "current",
-      when: "今の版が等しい",
+      when: "今のバージョンが等しい",
       then: "消せない",
       figure: (
-        <Purged newest={20} second={30} result="今の版のために残す" label="今の版が、レコードと同じ値 20 を持つ" />
+        <Purged
+          newest={20}
+          second={30}
+          result="今のバージョンのために残す"
+          label="今のバージョンが、レコードと同じ値 20 を持つ"
+        />
       ),
       effect: "後の更新が、値を 20 に戻している",
       details: [{ rule: "secondary-removable" }],
     },
     {
       id: "old",
-      when: "古い版が等しい",
+      when: "古いバージョンが等しい",
       then: "消せない",
       figure: (
-        <Purged newest={30} second={20} result="古い版のために残す" label="1 つ前の版が、レコードと同じ値 20 を持つ" />
+        <Purged
+          newest={30}
+          second={20}
+          result="古いバージョンのために残す"
+          label="1 つ前のバージョンが、レコードと同じ値 20 を持つ"
+        />
       ),
-      effect: "古い版を読む Read View が、残っているかもしれない",
+      effect: "古いバージョンを読む Read View が、残っているかもしれない",
       details: [{ rule: "secondary-needed" }, { rule: "secondary-removable" }],
     },
     {
       id: "none",
-      when: "どの版も等しくない",
+      when: "どのバージョンも等しくない",
       then: "消せる",
-      figure: <Purged newest={40} second={30} result="レコードを消す" label="残っている版は、どれも値 20 を持たない" />,
-      effect: "ID 8 の版は、どの Read View も読まない",
+      figure: (
+        <Purged
+          newest={40}
+          second={30}
+          result="レコードを消す"
+          label="残っているバージョンは、どれも値 20 を持たない"
+        />
+      ),
+      effect: "ID 8 のバージョンは、どの Read View も読まない",
       details: [{ rule: "secondary-removable" }, { rule: "worker-removes" }],
     },
   ],

@@ -32,7 +32,7 @@ function goBack(trace: Trace, by: SessionId, row: RowId, version: Version, at: n
   if (version.pointer.kind === "insert") {
     trace.show({
       path: visits("consistent-read", "previous", "has-previous:no", "absent"),
-      note: "ロールバックポインタが、挿入 undo ログを指している。undo ログレコードを読まずに、1 つ前の版は無いと決まる",
+      note: "ロールバックポインタが、挿入 undo ログを指している。undo ログレコードを読まずに、1 つ前のバージョンは無いと決まる",
       rules: [{ rule: "insert-pointer-ends" }, { rule: "insert-has-no-previous" }],
       focus: { versions: [{ row, at }], views: [by] },
     });
@@ -43,8 +43,8 @@ function goBack(trace: Trace, by: SessionId, row: RowId, version: Version, at: n
   const previous = previousOf(version, record.old);
   trace.show({
     path: visits("consistent-read", "previous", "has-previous:yes"),
-    text: "undo ログレコードから、1 つ前の版を作る",
-    note: `トランザクション ${version.by} の undo ログの、番号 ${record.no} を読む。種類は「${recordText[record.kind]}」。1 つ前の版は、値 ${previous.value} で、トランザクション ID は ${previous.by}`,
+    text: "undo ログレコードから、1 つ前のバージョンを作る",
+    note: `トランザクション ${version.by} の undo ログの、番号 ${record.no} を読む。種類は「${recordText[record.kind]}」。1 つ前のバージョンは、値 ${previous.value} で、トランザクション ID は ${previous.by}`,
     rules: [
       { rule: "previous-version", part: `rows.${recordText[record.kind]}` },
       { rule: "previous-version-from-copy" },
@@ -66,7 +66,7 @@ function choose(trace: Trace, by: SessionId, row: RowId, view: ReadView): Versio
     const { isVisible, part, why } = judge(view, version.by);
     trace.show({
       path: visits("consistent-read", ...(at === 0 ? ["read"] : []), `is-visible:${isVisible ? "yes" : "no"}`),
-      text: `トランザクション ${version.by} が書いた版が、見えるかを判定する`,
+      text: `トランザクション ${version.by} が書いたバージョンが、見えるかを判定する`,
       note: `${isVisible ? "見える" : "見えない"}。${version.by} は、${why}`,
       rules: [{ rule: "visibility", part }],
       focus: { versions: [{ row, at }], views: [by] },
@@ -75,8 +75,8 @@ function choose(trace: Trace, by: SessionId, row: RowId, view: ReadView): Versio
       trace.show({
         path: visits("consistent-read", "return"),
         text: version.isDeleted
-          ? "選んだ版に削除マークが付いているので、行を返さない"
-          : `値 ${version.value} の版を返す`,
+          ? "選んだバージョンに削除マークが付いているので、行を返さない"
+          : `値 ${version.value} のバージョンを返す`,
         rules: version.isDeleted ? [{ rule: "skip-delete-marked" }] : [],
         focus: { versions: [{ row, at }] },
       });

@@ -186,7 +186,7 @@ rationales: {
 	"delete-mark-and-purge": {
 		of:      "btree.node.record"
 		claim:   "削除をその場の物理削除にせず、削除マークとパージに分ける"
-		because: ["古い版を読むトランザクションがいる間はレコードを残し、見えなくなってからパージが消す"]
+		because: ["行の変更前のバージョンを読むトランザクションがいる間はレコードを残し、見えなくなってからパージが消す"]
 		links: [
 			{to: "flows.delete"},
 			{to: "layouts.record-header", part: "fields.情報ビット"},
