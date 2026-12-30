@@ -148,7 +148,7 @@ rules: {
 		]
 		source: [
 			{section: "行ロック", lines: [104]},
-			{section: "行ロックの要求", lines: [257]},
+			{section: "行ロックの要求", lines: [261]},
 		]
 	}
 	"no-table-lock": {

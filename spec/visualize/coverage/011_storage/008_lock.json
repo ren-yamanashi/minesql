@@ -174,7 +174,10 @@
     "pages": ["lock-operate"]
   },
   "rules.implicit-clustered": {
-    "pages": ["lock-operate", "lock-questions"]
+    "pages": ["lock-operate"]
+  },
+  "rules.implicit-secondary-look-up": {
+    "pages": ["lock-questions"]
   },
   "rules.implicit-secondary": {
     "pages": ["lock-questions"]
@@ -276,6 +279,9 @@
     "pages": ["lock-questions"]
   },
   "rules.foreign-key-check-locks": {
+    "pages": ["lock-questions"]
+  },
+  "rules.foreign-key-check-continue": {
     "pages": ["lock-questions"]
   },
   "rules.foreign-key-check-read-committed": {

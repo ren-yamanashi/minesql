@@ -85,8 +85,11 @@ export const foreignKey: Answer = {
           label="削除マークつきの親のレコードと、その前のギャップに、共有のネクストキーロックを取る"
         />
       ),
-      effect: "ほかのトランザクションは、20 の前のギャップに挿入できない",
-      details: [{ rule: "foreign-key-check-locks", part: "rows.一致したレコードが削除マークつき" }],
+      effect: "検査は次のレコードへ進む。ほかのトランザクションは、20 の前のギャップに挿入できない",
+      details: [
+        { rule: "foreign-key-check-locks", part: "rows.一致したレコードが削除マークつき" },
+        { rule: "foreign-key-check-continue" },
+      ],
     },
     {
       id: "missing",

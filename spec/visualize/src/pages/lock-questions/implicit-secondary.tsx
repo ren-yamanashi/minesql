@@ -40,7 +40,7 @@ export const implicitSecondary: Answer = {
       を持たないので、ページが持つ最大のトランザクション ID から調べる。図の ID はトランザクション ID
     </p>
   ),
-  ask: "ページの最大の ID は、進行中の最小の ID より小さいか。小さくないなら、引いたレコードの ID は進行中か",
+  ask: "ページの最大の ID は、進行中の最小の ID より小さいか。小さくないなら、引いたレコードの ID は進行中で、そのトランザクションがこのレコードを変えたか",
   cases: [
     {
       id: "none",
@@ -61,24 +61,41 @@ export const implicitSecondary: Answer = {
     },
     {
       id: "active",
-      when: "小さくなく、引いたレコードの ID が進行中",
+      when: "引いたレコードの ID が進行中で、このレコードを変えた",
       then: "その ID のトランザクションが持つ",
       figure: (
         <Check
           newestOnPage={12}
           reason="このレコードを挿入した ID 12 は進行中"
           result="ID 12 が X のレコードロックを持つと扱う"
-          label="クラスタ化インデックスのレコードの ID 12 が進行中なので、ID 12 が暗黙のロックを持つ"
+          label="進行中の ID 12 がこのレコードを挿入したので、ID 12 が暗黙のロックを持つ"
         >
           <LookUp id={12} />
         </Check>
       ),
       effect: "行ロックを要求するほかのトランザクションは、暗黙のロックを通常の行ロックに変えてから待つ",
-      details: [{ rule: "implicit-secondary", part: "otherwise" }, { rule: "convert-implicit" }],
+      details: [{ rule: "implicit-secondary-look-up", part: "cases.2" }, { rule: "convert-implicit" }],
+    },
+    {
+      id: "unchanged",
+      when: "引いたレコードの ID が進行中だが、このレコードは変えていない",
+      then: "暗黙のロックは無い",
+      figure: (
+        <Check
+          newestOnPage={12}
+          reason="進行中の ID 12 が変えたのは、ほかのカラムだけ"
+          result="暗黙のロックは無い"
+          label="進行中の ID 12 は値 20 のレコードを変えていないので、暗黙のロックは無い"
+        >
+          <LookUp id={12} />
+        </Check>
+      ),
+      effect: "変えたかは、クラスタ化インデックスのレコードの古い版を undo ログから作って調べる",
+      details: [{ rule: "implicit-secondary-look-up", part: "otherwise" }],
     },
     {
       id: "ended",
-      when: "小さくなく、引いたレコードの ID が進行中でない",
+      when: "引いたレコードの ID が進行中でない",
       then: "暗黙のロックは無い",
       figure: (
         <Check
@@ -91,7 +108,10 @@ export const implicitSecondary: Answer = {
         </Check>
       ),
       effect: "ID 12 が変えたのは、同じページのほかのレコード",
-      details: [{ rule: "implicit-secondary", part: "otherwise" }, { rule: "implicit-clustered" }],
+      details: [
+        { rule: "implicit-secondary", part: "otherwise" },
+        { rule: "implicit-secondary-look-up", part: "cases.1" },
+      ],
     },
   ],
   common: ["modified-implicit", "convert-implicit-not-secondary"],

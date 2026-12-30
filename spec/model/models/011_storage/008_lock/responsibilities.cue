@@ -170,14 +170,14 @@ terms: {
 		of:         "lock.implicitLock"
 		name:       "暗黙のロックで足りる要求"
 		definition: "レコードを変更する前の検査で、変更でトランザクション ID が書かれる場合の要求"
-		source:     {section: "行ロックの要求", lines: [256]}
+		source:     {section: "行ロックの要求", lines: [260]}
 	}
 	"wait-target": {
 		of:         "lock.backgroundThread"
 		name:       "待ちの相手"
 		definition: "待っているトランザクションが 1 つだけ記録する、待たされている原因のトランザクション"
 		quantities: [{part: "definition", subject: "記録する待ちの相手", value: 1, unit: "つ"}]
-		source:     {section: "バックグラウンドスレッド", lines: [174]}
+		source:     {section: "バックグラウンドスレッド", lines: [178]}
 	}
 	"snapshot": {
 		of:         "lock.backgroundThread"
@@ -188,7 +188,7 @@ terms: {
 			{to: "elements.lock.waitSlot", part: "attributes.予約番号"},
 			{to: "terms.wait-target"},
 		]
-		source: {section: "バックグラウンドスレッド", lines: [175]}
+		source: {section: "バックグラウンドスレッド", lines: [179]}
 	}
 	"wait-graph": {
 		of:         "lock.backgroundThread"
@@ -200,7 +200,7 @@ terms: {
 			{to: "rules.no-edge-outside-snapshot"},
 			{to: "rules.one-outgoing-edge"},
 		]
-		source: {section: "バックグラウンドスレッド", lines: [176]}
+		source: {section: "バックグラウンドスレッド", lines: [180]}
 	}
 }
 
@@ -213,7 +213,7 @@ rationales: {
 			{to: "rules.lock-per-page"},
 			{to: "elements.lock.rowLock", part: "attributes.ビットマップ"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [443]}
+		source: {section: "MySQL の設計の要点", lines: [448]}
 	}
 	"implicit-first": {
 		of:    "lock.implicitLock"
@@ -227,7 +227,7 @@ rationales: {
 			{to: "rules.modified-implicit"},
 			{to: "rules.convert-implicit"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [444]}
+		source: {section: "MySQL の設計の要点", lines: [449]}
 	}
 	"next-key-stops-insert": {
 		of:      "lock.rowLock"
@@ -238,7 +238,7 @@ rationales: {
 			{to: "rules.read-lock-kind"},
 			{to: "flows.insert"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [445, 446]}
+		source: {section: "MySQL の設計の要点", lines: [450, 451]}
 	}
 	"keep-gap-lock": {
 		of:    "lock.rowLock"
@@ -247,7 +247,7 @@ rationales: {
 			{to: "rules.inherit-on-remove"},
 			{to: "responsibilities.inherit-gap-lock"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [447]}
+		source: {section: "MySQL の設計の要点", lines: [452]}
 	}
 	"insert-intention-concurrent": {
 		of:      "lock.rowLock"
@@ -257,7 +257,7 @@ rationales: {
 			{to: "elements.lock.rowLock", part: "kinds.挿入意図ロック"},
 			{to: "rules.kind-conflict", part: "rows.どの要求"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [448]}
+		source: {section: "MySQL の設計の要点", lines: [453]}
 	}
 	"detect-in-background": {
 		of:    "lock.backgroundThread"
@@ -266,7 +266,7 @@ rationales: {
 			{to: "responsibilities.deadlock-detection"},
 			{to: "flows.wait-and-detect"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [449]}
+		source: {section: "MySQL の設計の要点", lines: [454]}
 	}
 	"grant-heavy-first": {
 		of:      "lock.weight"
@@ -276,7 +276,7 @@ rationales: {
 			{to: "rules.weight"},
 			{to: "flows.grant"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [450]}
+		source: {section: "MySQL の設計の要点", lines: [455]}
 	}
 	"same-as-innodb": {
 		of:    "lock"
@@ -292,7 +292,7 @@ rationales: {
 			{to: "responsibilities.no-skip-locked-nowait", from: "notes.2"},
 			{to: "rules.auto-inc-mode-fixed", from: "notes.2"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [454, 455, 456]}
+		source:           {section: "MineSQL の設計の要点", lines: [459, 460, 461]}
 		differsFromMySQL: ["notes.1", "notes.2"]
 	}
 }

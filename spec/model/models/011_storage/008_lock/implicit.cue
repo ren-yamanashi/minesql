@@ -22,9 +22,25 @@ rules: {
 		quantities: [{part: "cases.1", subject: "ページの最大のトランザクション ID", op: "<", value: "進行中のトランザクションの最小の ID"}]
 		links: [
 			{to: "responsibilities.implicit-lock", as: "refines"},
-			{to: "rules.implicit-clustered", from: "otherwise"},
+			{to: "rules.implicit-secondary-look-up", from: "otherwise"},
 		]
 		source: {section: "暗黙のロック", lines: [116, 117, 118]}
+	}
+	"implicit-secondary-look-up": {
+		of:    "lock.implicitLock"
+		shape: "ordered-trial"
+		on:    "クラスタ化インデックスのレコードを引いて、セカンダリインデックスのレコードの暗黙のロックを判定する"
+		cases: [
+			{when: "引いたレコードのトランザクション ID が、進行中のトランザクションでない", then: "暗黙のロックはない"},
+			{when: "進行中のトランザクションが、セカンダリインデックスのレコードを挿入したか、その削除マークを変えた", then: "そのトランザクションが排他のレコードロックを持つと扱う"},
+		]
+		otherwise: "暗黙のロックはない"
+		notes:     ["挿入したか、削除マークを変えたかは、引いたレコードの古い版を undo ログから作って調べる"]
+		links: [
+			{to: "rules.implicit-secondary", part: "otherwise", as: "refines"},
+			{to: "elements.lock.rowLock", part: "kinds.レコードロック", from: "cases.2"},
+		]
+		source: {section: "暗黙のロック", lines: [119, 120, 121, 122]}
 	}
 	"convert-implicit": {
 		of:    "lock.implicitLock"
@@ -59,7 +75,7 @@ rules: {
 			{to: "rules.foreign-key-check", from: "on"},
 			{to: "flows.request-row-lock", as: "precedes"},
 		]
-		source: {section: "暗黙のロック", lines: [119, 121, 122, 126, 127, 128, 129, 130, 131]}
+		source: {section: "暗黙のロック", lines: [123, 125, 126, 130, 131, 132, 133, 134, 135]}
 	}
 	"convert-implicit-held": {
 		of:    "lock.implicitLock"
@@ -73,7 +89,7 @@ rules: {
 			{to: "rules.stronger-lock-kinds", from: "when"},
 			{to: "rules.mode-strength", from: "when"},
 		]
-		source: {section: "暗黙のロック", lines: [123]}
+		source: {section: "暗黙のロック", lines: [127]}
 	}
 	"convert-implicit-clustered-modify": {
 		of:    "lock.implicitLock"
@@ -84,7 +100,7 @@ rules: {
 			{to: "rules.convert-implicit", as: "refines"},
 			{to: "flows.request-row-lock", as: "precedes"},
 		]
-		source: {section: "暗黙のロック", lines: [120]}
+		source: {section: "暗黙のロック", lines: [124]}
 	}
 	"convert-implicit-not-secondary": {
 		of:    "lock.implicitLock"
@@ -96,7 +112,7 @@ rules: {
 			{to: "flows.insert", part: "steps.look-next", from: "on"},
 			{to: "flows.insert", part: "steps.has-gap-lock", from: "on"},
 		]
-		source: {section: "暗黙のロック", lines: [124]}
+		source: {section: "暗黙のロック", lines: [128]}
 	}
 	"convert-implicit-partial-rollback": {
 		of:     "lock.implicitLock"
@@ -104,6 +120,6 @@ rules: {
 		on:     "REPEATABLE READ で、トランザクションの一部だけを戻す"
 		then:   "変更を取り消すレコードの暗黙のロックを通常の行ロックに変える"
 		links:  [{to: "rules.convert-implicit"}]
-		source: {section: "暗黙のロック", lines: [125]}
+		source: {section: "暗黙のロック", lines: [129]}
 	}
 }
