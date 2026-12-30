@@ -23,7 +23,7 @@ export const alterMethod: Answer = {
   lead: (
     <p>
       図は、1 つの ALTER TABLE で 1 種類の変更だけをし、方式を ALGORITHM
-      で指定しない場合。テーブルには行がある。太い枠の箱は、書き換えるか、新しく作るもの
+      で指定しない場合。テーブルには行がある。太枠の箱は、書き換えるか、新しく作るもの
     </p>
   ),
   ask: "ALTER TABLE で、何を変えるか",
