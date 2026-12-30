@@ -267,8 +267,23 @@ rules: {
 		]
 		source: [
 			{section: "フラッシュリスト", lines: [165]},
-			{section: "ページクリーナーの 1 周", lines: [442]},
+			{section: "ページクリーナーの 1 周", lines: [446]},
 		]
+	}
+	"io-state-after-write": {
+		of:    "buffer.block"
+		shape: "reaction"
+		on:    "書き出しが終わったブロックをフラッシュリストから除外した"
+		then:  "I/O の状態をなしに戻す"
+		actor: "ストレージエンジン"
+		notes: ["クリーン化から I/O の状態をなしに戻すまで、ブロックのミューテックスを持ち続ける"]
+		links: [
+			{to: "rules.clean-after-write", part: "then.2", as: "follows"},
+			{to: "flows.write-page", part: "steps.clean", as: "refines"},
+			{to: "rules.mutex-order", from: "notes.1"},
+			{to: "elements.buffer.block", part: "attributes.I/O の状態"},
+		]
+		source: {section: "ページクリーナーの 1 周", lines: [444, 445]}
 	}
 	"checkpoint-from-tail": {
 		of:        "buffer.flushList"

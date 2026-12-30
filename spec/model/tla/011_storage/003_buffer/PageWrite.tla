@@ -4,7 +4,6 @@
 \* The redo log and the doublewrite files are left out, because no crash happens here.
 \* The X latch that a thread holds while it reads a page into the block is left out, because the read is one step.
 \* A write from the tail of the LRU list is left out, because it takes the latch as a single page flush does.
-\* No item states what MySQL does under the mutex of the block, which two definitions take as one step (ChooseSingle, Clean).
 EXTENDS Integers
 
 CONSTANTS
@@ -64,6 +63,7 @@ Commit ==
 \* The writers
 
 \* "rules.flush-latch-wait": a write from the flush list waits for the SX latch
+\* "rules.flush-choice-mutex": the test of the block and the change of the I/O state are one step
 ChooseFromList ==
     /\ pc["list"] = "idle" /\ dirty /\ ~writing
     /\ writing' = StateBeforeWait
@@ -78,7 +78,7 @@ LatchAfterWait ==
     /\ UNCHANGED <<page, mem, dirty, pin, disk, newest, changes, mtr, copy>>
 
 \* "rules.flush-latch-wait": a single page flush skips a fixed block and a block whose SX latch is not free
-\* MySQL holds the mutex of the block from the test of the block until the I/O state is set, so no other thread chooses the block in between
+\* "rules.flush-choice-mutex": the test of the block and the change of the I/O state are one step
 ChooseSingle ==
     /\ pc["single"] = "idle" /\ dirty /\ ~writing /\ pin = 0 /\ latch = "none"
     /\ latch' = "single" /\ writing' = TRUE
@@ -100,7 +100,7 @@ WriteFile(w) ==
     /\ UNCHANGED <<page, mem, dirty, writing, pin, latch, newest, changes, mtr, copy>>
 
 \* "rules.clean-after-write"
-\* No item states when the I/O state goes back. MySQL sets it back right after the block leaves the flush list, under the mutex of the block
+\* "rules.io-state-after-write": the I/O state goes back in the same step
 Clean(w) ==
     /\ pc[w] = "clean"
     /\ dirty' = FALSE /\ writing' = FALSE

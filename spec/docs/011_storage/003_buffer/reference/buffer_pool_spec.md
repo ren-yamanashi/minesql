@@ -105,6 +105,8 @@
 - 全ての書き出しをダブルライトバッファに通す: [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L1252)
 - 終了時はフラッシュリストが空になるまで書き出し、正常終了の設定が 2 か、起動に失敗して終了するなら書き出さない: [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L3412-L3418)、[buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L3505-L3524)
 - 書き出しの前の SX ラッチと I/O の状態 (フラッシュリストからは待ち、LRU と単一ページは取れなければ飛ばす): [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L1300-L1368)
+- 書き出せるブロックかの判定から I/O の状態を書き出し中にするまで、ブロックのミューテックスを持ち続ける: [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L1558-L1590)、[buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L2143-L2167)、[buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L1322-L1353)
+- 書き出しが終わったブロックをフラッシュリストから除外し、I/O の状態をなしに戻してから SX ラッチを解放するまで、ブロックのミューテックスを持ち続ける: [buf0flu.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0flu.cc#L913-L932)、[buf0buf.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0buf.cc#L6003-L6061)
 
 ### ダブルライトバッファ
 

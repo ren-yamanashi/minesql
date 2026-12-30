@@ -476,6 +476,9 @@
   "rules.clean-after-write": {
     "pages": ["buffer-operate"]
   },
+  "rules.io-state-after-write": {
+    "pages": ["buffer-operate"]
+  },
   "rules.checkpoint-from-tail": {
     "pages": ["redo-checkpoint-operate"]
   },
@@ -556,6 +559,9 @@
   },
   "rules.flush-latch": {
     "pages": ["buffer-operate"]
+  },
+  "rules.flush-choice-mutex": {
+    "reason": "Not shown yet: the simulation runs one operation at a time, so no other thread can choose the block between the test of the block and the change of its I/O state"
   },
   "rules.flush-latch-wait": {
     "pages": ["buffer-operate", "buffer-questions"]
