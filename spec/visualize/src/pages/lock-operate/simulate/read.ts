@@ -25,6 +25,8 @@ class Scan {
     private readonly trace: Trace,
     private readonly owner: Name,
     private readonly statement: Search,
+    /** The record whose lock the statement waited for, when it goes on after the wait. */
+    private readonly waitedFor?: number,
   ) {}
 
   get isCommitted(): boolean {
@@ -41,23 +43,34 @@ class Scan {
     const chosen: RuleRef[] = this.isCommitted
       ? [{ rule: "read-committed-record-only" }, statement]
       : [{ rule: "read-lock-kind", part }, ...(part === "otherwise" ? [statement] : [])];
-    const because = [...(this.isFirst ? [{ rule: "read-lock-mode" }] : []), ...chosen];
+    const held = key === SUPREMUM ? [] : convertImplicit(this.trace, key);
+    const because = [...held, ...(this.isFirst ? [{ rule: "read-lock-mode" }] : []), ...chosen];
     this.isFirst = false;
-    if (key !== SUPREMUM) convertImplicit(this.trace, key);
     return requestLock(this.trace, { request: this.request(this.isCommitted ? "record" : kind), key, because });
   }
 
-  /** Gives back the lock of a record that is not returned, if this search has taken it. */
+  /** Gives back the lock of a record that is not returned, if this search has taken it without a wait. */
   release(key: number, answer: Answer, rule: string): void {
-    if (answer !== "taken") return;
     const request = this.request("record");
+    const reason =
+      rule === "rc-release-unmatched"
+        ? "範囲の終わりを越えているので、WHERE に合わない"
+        : "削除マークつきなので、サーバーに返さない";
+    if (answer !== "taken") {
+      // A lock that is there and was not waited for is from an earlier statement
+      if (key !== this.waitedFor) return;
+      this.trace.show({
+        text: `${keyText(key)} の ${lockName(request)}を、解放せずに残す`,
+        note: `${reason}。待ってから得た行ロックなので、その場では解放しない`,
+        rules: [{ rule: "rc-keep-waited" }],
+        focus: { keys: [key], names: [this.owner] },
+      });
+      return;
+    }
     giveBack(this.trace, request, key);
     this.trace.show({
       text: `${keyText(key)} の ${lockName(request)}を、その場で解放する`,
-      note:
-        rule === "rc-release-unmatched"
-          ? "範囲の終わりを越えているので、WHERE に合わない"
-          : "削除マークつきなので、サーバーに返さない",
+      note: reason,
       rules: [{ rule }],
       focus: { keys: [key], names: [this.owner] },
     });
@@ -142,7 +155,7 @@ export function search(
   statement: Search,
   start?: { at: number; returned: readonly number[] },
 ): Read {
-  const scan = new Scan(trace, owner, statement);
+  const scan = new Scan(trace, owner, statement, start?.at);
   const from = statement.kind === "read" ? statement.from : statement.key;
   const to = statement.kind === "read" ? statement.to : statement.key;
   const { at, returned } = start ?? { at: from, returned: [] };

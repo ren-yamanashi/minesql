@@ -1,6 +1,6 @@
 import type { RuleRef } from "../../operate/model-text";
 import { visits } from "../../operate/simulate/trace";
-import { clearBits, mustWait, reasonsOf } from "../lock-table";
+import { clearBit, mustWait, reasonsOf } from "../lock-table";
 import type { Name } from "../scale";
 import { keyText, locksOf, lockName, queueOf, type RowLock } from "../server";
 import type { Trace } from "./trace";
@@ -81,10 +81,13 @@ export function grantOn(trace: Trace, key: number, released: Name, rule = "grant
 /** Releases the row locks of a transaction that has ended, from the one it made last. */
 export function releaseAll(trace: Trace, name: Name): void {
   for (const lock of locksOf(trace.server, name).toSorted((one, other) => other.no - one.no)) {
-    trace.server = clearBits(trace.server, lock.keys, ({ no }) => no === lock.no);
+    trace.server = { ...trace.server, locks: trace.server.locks.filter(({ no }) => no !== lock.no) };
     trace.show({
       text: `${name} の ${lockName(lock)}を解放する`,
-      note: `${lock.keys.map(keyText).join("、")} のロックを、待機キューから外す`,
+      note:
+        lock.keys.length === 0
+          ? "ビットがすべて下りた行ロックなので、待機キューから外すレコードは無い"
+          : `${lock.keys.map(keyText).join("、")} のロックを、待機キューから外す`,
       rules: [{ rule: "release-at-end" }],
       focus: { keys: lock.keys, names: [name] },
     });
@@ -96,7 +99,7 @@ export function releaseAll(trace: Trace, name: Name): void {
 export function cancelWait(trace: Trace, name: Name): number {
   const { wait } = trace.of(name);
   if (wait === undefined) throw new Error(`${name} does not wait`);
-  trace.server = clearBits(trace.server, [wait.key], ({ owner, isWaiting }) => owner === name && isWaiting);
+  trace.server = clearBit(trace.server, wait.key, ({ owner, isWaiting }) => owner === name && isWaiting);
   trace.set(name, { wait: undefined });
   return wait.key;
 }

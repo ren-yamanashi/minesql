@@ -4,7 +4,7 @@ import { conflictOf, enqueue, freeReasons, onlyImplicitOwner, type Request } fro
 import type { Name } from "../scale";
 import { keyText, type LeafRecord, lockName, locksOf, nextOf, recordOf, type Statement } from "../server";
 import { inheritOnInsert } from "./inherit";
-import { convertImplicit, requestLock } from "./request";
+import { convertImplicit, heldImplicit, requestLock } from "./request";
 import type { Trace } from "./trace";
 import { blockedReasons, heldText, pause, startWait } from "./wait";
 
@@ -26,7 +26,8 @@ function write(trace: Trace, owner: Name, record: LeafRecord): void {
  */
 function checkChange(trace: Trace, owner: Name, key: number): boolean {
   const request: Request = { owner, mode: "X", kind: "record" };
-  return requestLock(trace, { request, key, isImplicitEnough: true }) !== "waiting";
+  const because = heldImplicit(trace.server, key);
+  return requestLock(trace, { request, key, isImplicitEnough: true, because }) !== "waiting";
 }
 
 /** Changes a record that the search has found and locked. */
@@ -45,9 +46,10 @@ export function changeFound(trace: Trace, owner: Name, { kind, key }: Change): v
 /** Asks for the shared lock on the record of the same key. */
 function checkDuplicate(trace: Trace, owner: Name, key: number): "waiting" | "duplicate" | "free" {
   trace.set(owner, { isChecking: true });
-  convertImplicit(trace, key);
+  const held = convertImplicit(trace, key);
   const isCommitted = trace.of(owner).level === "READ COMMITTED";
   const because: RuleRef[] = [
+    ...held,
     { rule: "duplicate-check" },
     { rule: "duplicate-check-locks", part: "rows.1" },
     { rule: "duplicate-check-shared" },

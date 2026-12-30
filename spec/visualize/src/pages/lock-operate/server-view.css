@@ -130,6 +130,15 @@
   white-space: nowrap;
 }
 
+.lock-bitless {
+  z-index: 1;
+  justify-self: start;
+  padding: 0 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
 .lock-band.is-waiting {
   border-style: dashed;
   background: var(--surface);

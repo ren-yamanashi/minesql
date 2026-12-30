@@ -40,15 +40,23 @@ export function uniqueRules(refs: readonly RuleRef[]): RuleRef[] {
 const isSameLock = ({ owner, mode, kind }: Request, lock: RowLock): boolean =>
   !lock.isWaiting && lock.owner === owner && lock.mode === mode && lock.kind === kind;
 
-/** Sets the bit of the record in the lock that the transaction has of the kind on the page, or makes the lock. */
-export function addLock(server: Server, request: Request, key: number): Server {
-  const same = server.locks.find((lock) => isSameLock(request, lock));
+/**
+ * Sets the bit of the record in the lock that the transaction has of the kind on the page, or makes the lock. The end of
+ * the page has a next-key lock in place of a gap lock.
+ */
+export function addLock(server: Server, { owner, mode, kind: asked }: Request, key: number): Server {
+  const kind = key === SUPREMUM && asked === "gap" ? "next-key" : asked;
+  const at = server.locks.findIndex((lock) => isSameLock({ owner, mode, kind }, lock));
+  const same = server.locks[at];
   if (same?.keys.includes(key)) return server;
   if (same !== undefined) {
-    const locks = server.locks.map((lock) => (lock === same ? { ...lock, keys: [...lock.keys, key] } : lock));
-    return { ...server, locks };
+    const before = server.locks.slice(0, at);
+    const after = server.locks.slice(at + 1);
+    const joined = { ...same, keys: [...same.keys, key] };
+    // A lock whose wait was cut can stand behind waiting locks, and a granted one has to come before them
+    const isBehind = before.some(({ isWaiting }) => isWaiting);
+    return { ...server, locks: isBehind ? [joined, ...before, ...after] : [...before, joined, ...after] };
   }
-  const { owner, mode, kind } = request;
   const lock: RowLock = { no: server.nextLock, owner, mode, kind, isWaiting: false, keys: [key] };
   return { ...server, nextLock: server.nextLock + 1, locks: [lock, ...server.locks] };
 }
@@ -59,11 +67,13 @@ export function enqueue(server: Server, { owner, mode, kind }: Request, key: num
   return { ...server, nextLock: server.nextLock + 1, locks: [...server.locks, lock] };
 }
 
-/** Clears the bits of the records in the locks that `isMeant` holds for. A lock without a bit is gone. */
-export function clearBits(server: Server, keys: readonly number[], isMeant: (lock: RowLock) => boolean): Server {
-  const locks = server.locks
-    .map((lock) => (isMeant(lock) ? { ...lock, keys: lock.keys.filter((key) => !keys.includes(key)) } : lock))
-    .filter((lock) => lock.keys.length > 0);
+/** Clears the bit of the record in the locks that `isMeant` holds for. A lock without a bit stays, and does not wait. */
+export function clearBit(server: Server, key: number, isMeant: (lock: RowLock) => boolean): Server {
+  const locks = server.locks.map((lock) => {
+    if (!isMeant(lock) || !lock.keys.includes(key)) return lock;
+    const keys = lock.keys.filter((one) => one !== key);
+    return { ...lock, keys, isWaiting: lock.isWaiting && keys.length > 0 };
+  });
   return { ...server, locks };
 }
 

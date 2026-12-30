@@ -1,7 +1,7 @@
 import type { RuleRef } from "../../operate/model-text";
-import { addLock, clearBits } from "../lock-table";
+import { addLock, clearBit } from "../lock-table";
 import type { Name } from "../scale";
-import { keyText, type Kind, nextOf, queueOf, type RowLock } from "../server";
+import { keyText, type Kind, nextOf, queueOf, type RowLock, SUPREMUM } from "../server";
 import type { Trace } from "./trace";
 
 /** The rows of the rule that says which locks of the next record an inserted record inherits. */
@@ -22,7 +22,7 @@ export function inheritOnInsert(trace: Trace, key: number): Inherited {
   const next = nextOf(trace.server, key);
   const locks = queueOf(trace.server, next);
   const inherited = locks.filter(({ kind }) => kind === "gap" || kind === "next-key");
-  for (const { owner, mode } of inherited.toReversed()) {
+  for (const { owner, mode } of inherited) {
     trace.server = addLock(trace.server, { owner, mode, kind: "gap" }, key);
   }
   if (inherited.length === 0) return { notes: [], rules: [] };
@@ -44,13 +44,13 @@ export function removeRecord(trace: Trace, key: number): Inherited & { ended: Na
     return transaction?.level === "REPEATABLE READ" || transaction?.isChecking === true;
   };
   const inherited = locks.filter((lock) => lock.kind !== "insert-intention" && isKept(lock));
-  for (const { owner, mode } of inherited.toReversed()) {
+  for (const { owner, mode } of inherited) {
     trace.server = addLock(trace.server, { owner, mode, kind: "gap" }, next);
   }
   const ended = locks.filter(({ isWaiting }) => isWaiting).map(({ owner }) => owner);
   for (const name of ended) trace.set(name, { wait: undefined });
   trace.server = {
-    ...clearBits(trace.server, [key], () => true),
+    ...clearBit(trace.server, key, () => true),
     records: trace.server.records.filter((record) => record.key !== key),
     modified: trace.server.modified + 1,
   };
@@ -64,12 +64,17 @@ export function removeRecord(trace: Trace, key: number): Inherited & { ended: Na
     notes: [
       ...(inherited.length === 0
         ? []
-        : [`${ownersText(inherited)} の行ロックは、${keyText(next)} がギャップロックとして受け継ぐ`]),
+        : [
+            next === SUPREMUM
+              ? `${ownersText(inherited)} の行ロックは、${keyText(next)} がギャップロックとして受け継ぎ、ネクストキーロックとして持つ`
+              : `${ownersText(inherited)} の行ロックは、${keyText(next)} がギャップロックとして受け継ぐ`,
+          ]),
       ...(lost.length === 0 ? [] : [`READ COMMITTED の ${ownersText(lost)} の行ロックは、受け継がない`]),
       ...(ended.length === 0 ? [] : [`${ended.join("、")} の待ちは、エラーにならずに終わる`]),
     ],
     rules: [
       ...(inherited.length === 0 ? [] : [{ rule: "inherit-on-remove" }]),
+      ...(inherited.length === 0 || next !== SUPREMUM ? [] : [{ rule: "supremum-next-key" }]),
       ...has(({ kind }) => kind === "insert-intention", { rule: "inherit-on-remove-kinds", part: "rows.1" }),
       ...(inherited.some(({ isWaiting }) => isWaiting) ? [{ rule: "inherit-on-remove-kinds", part: "rows.2" }] : []),
       ...has((lock) => lock.kind !== "insert-intention" && isCommitted(lock), { rule: "read-committed-inherit" }),

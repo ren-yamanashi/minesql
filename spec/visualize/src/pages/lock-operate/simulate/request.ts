@@ -2,7 +2,7 @@ import type { RuleRef } from "../../operate/model-text";
 import { type Visit, visits } from "../../operate/simulate/trace";
 import {
   addLock,
-  clearBits,
+  clearBit,
   conflictOf,
   enqueue,
   freeReasons,
@@ -11,7 +11,7 @@ import {
   onlyImplicitOwner,
   type Request,
 } from "../lock-table";
-import { keyText, type Kind, lockName, queueOf, type RowLock, type Server, SUPREMUM } from "../server";
+import { implicitOwner, keyText, type Kind, lockName, queueOf, type RowLock, type Server, SUPREMUM } from "../server";
 import type { Trace } from "./trace";
 import { blockedReasons, heldText, startWait } from "./wait";
 
@@ -20,10 +20,19 @@ const numbersOf = (server: Server, { owner }: Pick<Request, "owner">, key: numbe
     .filter((lock) => lock.owner === owner)
     .map(({ no }) => no);
 
-/** Turns the implicit lock on the record into a lock of its owner, unless the owner has such a lock already. */
-export function convertImplicit(trace: Trace, key: number): void {
+/** The rule by which an implicit lock on the record needs no lock, since its owner has one that is strong enough. */
+export const heldImplicit = (server: Server, key: number): RuleRef[] =>
+  implicitOwner(server, key) !== undefined && onlyImplicitOwner(server, key) === undefined
+    ? [{ rule: "convert-implicit-held" }]
+    : [];
+
+/**
+ * Turns the implicit lock on the record into a lock of its owner. Gives the rule for the request that comes next, if the
+ * owner has such a lock already.
+ */
+export function convertImplicit(trace: Trace, key: number): RuleRef[] {
   const owner = onlyImplicitOwner(trace.server, key);
-  if (owner === undefined) return;
+  if (owner === undefined) return heldImplicit(trace.server, key);
   trace.server = addLock(trace.server, { owner, mode: "X", kind: "record" }, key);
   trace.show({
     text: `${keyText(key)} の暗黙のロックを、通常の行ロックに変える`,
@@ -31,6 +40,7 @@ export function convertImplicit(trace: Trace, key: number): void {
     rules: [{ rule: "implicit-clustered" }, { rule: "convert-implicit" }],
     focus: { keys: [key], locks: numbersOf(trace.server, { owner }, key), names: [owner] },
   });
+  return [];
 }
 
 /** The order of the rows of the rule that says which requests a held lock gives. */
@@ -145,5 +155,5 @@ export function requestLock(trace: Trace, { request, key, isImplicitEnough = fal
 export function giveBack(trace: Trace, request: Request, key: number): void {
   const isMeant = ({ owner, mode, kind }: RowLock): boolean =>
     owner === request.owner && mode === request.mode && kind === request.kind;
-  trace.server = clearBits(trace.server, [key], isMeant);
+  trace.server = clearBit(trace.server, key, isMeant);
 }

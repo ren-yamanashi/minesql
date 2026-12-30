@@ -81,6 +81,9 @@ function Operate({ named }: { named: string | null }) {
           <li className="is-note">
             上端は、レコードのリストの終わりに置く、行を持たないレコード。上端の行ロックは、ギャップだけを守る
           </li>
+          <li className="is-note">
+            ビットがすべて下りた行ロックは、どのレコードも守らないが、帯の無い行として残り、和にも数える
+          </li>
           <li className="is-note">取り消し線は、削除マーク</li>
           <li className="is-note">枠が破線のトランザクションは、始まっていないか、終わっている</li>
           <li className="is-note">「和」は、犠牲者を選ぶときに比べる、undo ログレコードの数と行ロックの数の和</li>

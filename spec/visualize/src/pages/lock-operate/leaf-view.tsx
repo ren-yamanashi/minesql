@@ -62,6 +62,11 @@ function Lane({ lock, keys, row, isFocused }: { lock: RowLock; keys: number[]; r
       >
         {lock.owner} {lock.mode} {KIND_NAMES[lock.kind]}
       </span>
+      {lock.keys.length === 0 && (
+        <span className="lock-bitless" style={{ gridRow: row, gridColumn: "2 / -1" }}>
+          ビットがすべて下りていて、どのレコードも守っていない
+        </span>
+      )}
       {lock.keys.map((key) => (
         <span
           key={key}

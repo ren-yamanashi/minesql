@@ -45,7 +45,7 @@ export class ByRules {
     return NAMES.find((name) => this.transactions.get(name)?.id === this.records.get(key)?.by);
   }
 
-  /** By `convert-implicit` and `convert-implicit-clustered-modify`. */
+  /** By `convert-implicit`, `convert-implicit-held` and `convert-implicit-clustered-modify`. */
   private convert(key: number): void {
     const owner = this.implicitOwner(key);
     if (owner === undefined || this.locks.hasExplicitX(owner, key)) return;
@@ -84,9 +84,8 @@ export class ByRules {
       if (answer === undefined) return undefined;
       if (!isPast && !isDeleted) read.push(key);
       else if (!isRepeatable && answer === "set") {
-        this.locks.drop(
-          (lock) => lock.owner === owner && lock.key === key && lock.mode === mode && lock.kind === "record",
-        );
+        // By `rc-keep-waited`, a lock from a wait stays, which the search after the wait finds already there
+        this.locks.clear(key, (lock) => lock.owner === owner && lock.mode === mode && lock.kind === "record");
       }
       if (isPast || from === to || (key === to && isRepeatable)) return read;
     }
@@ -117,7 +116,7 @@ export class ByRules {
     // An insertion that does not wait leaves no lock
     if (this.ask(asked, statement, [], true) === undefined) return;
     this.write(owner, key, false);
-    for (const lock of this.locks.queueOf(next).reverse()) {
+    for (const lock of this.locks.queueOf(next)) {
       if (lock.kind !== "gap" && lock.kind !== "next-key") continue;
       this.locks.add({ owner: lock.owner, key, mode: lock.mode, kind: "gap" });
     }
@@ -138,20 +137,20 @@ export class ByRules {
   private remove(key: number): void {
     this.records.delete(key);
     const next = this.from(key);
-    for (const { owner, mode, kind } of this.locks.queueOf(key).reverse()) {
+    for (const { owner, mode, kind } of this.locks.queueOf(key)) {
       const { isRepeatable, isMarked } = this.of(owner);
       if (kind !== "insert-intention" && (isRepeatable || isMarked)) {
         this.locks.add({ owner, key: next, mode, kind: "gap" });
       }
     }
     for (const one of this.transactions.values()) if (one.waits?.key === key) one.waits = undefined;
-    this.locks.drop((lock) => lock.key === key);
+    this.locks.clear(key);
   }
 
   /** By the flow of the grant: who waited for the transaction is tried from the heaviest. */
   private grant(key: number, from: Name): void {
     const weightOf = (name: Name): number => Math.max(1, this.of(name).weight);
-    const waiting = this.locks.queueOf(key).filter(({ granted }) => granted === undefined);
+    const waiting = this.locks.queueOf(key).filter(({ isWaiting }) => isWaiting);
     const names = waiting.map(({ owner }) => owner).filter((name) => this.of(name).waits!.target === from);
     for (const name of names.sort((one, other) => weightOf(other) - weightOf(one))) {
       const target = this.locks.tryGrant(name, key);
@@ -163,9 +162,9 @@ export class ByRules {
   /** By `release-at-end`, from the lock that was made last. */
   private end(name: Name): void {
     this.transactions.delete(name);
-    for (const group of this.locks.groupsOf(name).reverse()) {
-      this.locks.drop((lock) => lock.group === group[0].group);
-      for (const { key } of group) this.grant(key, name);
+    for (const lock of this.locks.ofOwner(name).reverse()) {
+      this.locks.release(lock);
+      for (const key of lock.keys) this.grant(key, name);
     }
   }
 
@@ -180,14 +179,14 @@ export class ByRules {
   /** By `cancel-waiting`. */
   private cancel(name: Name): void {
     const { key } = this.of(name).waits!;
-    this.locks.drop((lock) => lock.owner === name && lock.granted === undefined);
+    this.locks.clear(key, (lock) => lock.owner === name && lock.isWaiting);
     this.of(name).waits = undefined;
     this.grant(key, name);
   }
 
-  /** By `victim`: the undo log records not undone and the locks, the waiting one among them. */
+  /** By `victim`: the undo log records not undone and the locks, the waiting one and those without a record too. */
   private sumOf(name: Name): number {
-    return this.of(name).changes.length + this.locks.groupsOf(name).length;
+    return this.of(name).changes.length + this.locks.ofOwner(name).length;
   }
 
   /** The transactions that wait in a cycle, as the state stands. */

@@ -182,6 +182,9 @@
   "rules.convert-implicit": {
     "pages": ["lock-overview", "lock-operate"]
   },
+  "rules.convert-implicit-held": {
+    "pages": ["lock-operate"]
+  },
   "rules.convert-implicit-clustered-modify": {
     "pages": ["lock-operate"]
   },
@@ -228,6 +231,9 @@
     "pages": ["lock-operate"]
   },
   "rules.rc-release-delete-marked": {
+    "pages": ["lock-operate"]
+  },
+  "rules.rc-keep-waited": {
     "pages": ["lock-operate"]
   },
   "rules.rc-update-no-wait": {
@@ -321,6 +327,9 @@
     "pages": ["lock-operate"]
   },
   "rules.supremum-gap-only": {
+    "pages": ["lock-operate"]
+  },
+  "rules.supremum-next-key": {
     "pages": ["lock-operate"]
   },
   "rules.lock-per-page": {

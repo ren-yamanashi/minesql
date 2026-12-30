@@ -151,7 +151,7 @@ describe("run", () => {
         if (wait === undefined) continue;
         const queue = queueOf(now, wait.key);
         const ahead = queue.slice(0, queue.indexOf(lock));
-        const stopping = ahead.filter((held) => hasToWait({ ...lock, key: wait.key }, { ...held, key: wait.key }));
+        const stopping = ahead.filter((held) => hasToWait({ ...lock, key: wait.key }, held));
         expect(lock.keys).toEqual([wait.key]);
         expect(stopping.map(({ owner }) => owner)).toContain(wait.target);
       }
@@ -321,13 +321,24 @@ describe("run", () => {
       [
         "同じキーの挿入がデッドロックになる",
         "T3、T2 の待ちが輪になった。バックグラウンドスレッドを 1 周させると見つかる",
-        ["T2 S gap: 30", "T2 X insert-intention waiting: 30", "T3 S gap: 30", "T3 X insert-intention waiting: 30"],
+        [
+          "T2 S gap: 30",
+          "T2 S record: ",
+          "T2 X insert-intention waiting: 30",
+          "T3 S gap: 30",
+          "T3 S record: ",
+          "T3 X insert-intention waiting: 30",
+        ],
       ],
-      ["待ちの上限を越えても、行ロックは残る", "上限を越えた待ちを打ち切った", ["T1 X record: 20", "T2 X record: 10"]],
+      [
+        "待ちの上限を越えても、行ロックは残る",
+        "上限を越えた待ちを打ち切った",
+        ["T1 X record: 20", "T2 X record: ", "T2 X record: 10"],
+      ],
       [
         "レコードが消えても、ギャップを守り続ける",
         "T3 は待っている。待ちの相手は T2",
-        ["T2 X gap: 30", "T3 X insert-intention waiting: 30"],
+        ["T2 X gap: 30", "T2 X next-key: ", "T3 X insert-intention waiting: 30"],
       ],
     ]);
   });
@@ -367,6 +378,8 @@ describe("run", () => {
         "cancel-waiting",
         "wait-error victim-rollback",
         "implicit-clustered",
+        // The lock whose wait has ended, and then the one on the record
+        "release-at-end",
         "release-at-end",
         "grant-on-release",
         "",
@@ -374,6 +387,8 @@ describe("run", () => {
       同じキーの挿入がデッドロックになる: [
         "inherit-on-remove inherit-on-remove-kinds/rows.2 wait-ends-on-remove",
         "implicit-clustered",
+        // The gap lock that the next record has inherited, and then the lock of the record that is gone
+        "release-at-end",
         "release-at-end",
         "insert-retry",
         waitsForGap("mode-compatibility/rows.3"),
@@ -416,7 +431,12 @@ describe("run", () => {
       "a row marked as deleted, in READ COMMITTED": [
         [...deleted(20), begin("T1", "READ COMMITTED"), read("T1", "X", 20)],
         [readsInCommitted, "rc-release-delete-marked"],
-        [],
+        ["T1 X record: "],
+      ],
+      "a lock taken again after its record was released": [
+        [...deleted(20), begin("T1", "READ COMMITTED"), read("T1", "X", 20), read("T1", "X", 30)],
+        [`${readsInCommitted} lock-per-page`],
+        ["T1 X record: 30"],
       ],
       "a lock granted after a wait, in READ COMMITTED": [
         [
@@ -427,8 +447,42 @@ describe("run", () => {
           commit("T2"),
           goOn("T1"),
         ],
-        ["", `${readsInCommitted} ${had} stronger-lock-kinds/rows.2`],
+        ["", `${readsInCommitted} ${had} stronger-lock-kinds/rows.2`, "rc-keep-waited"],
         ["T1 X record: 20", "T1 X record: 30"],
+      ],
+      "a row that was marked as deleted during the wait, in READ COMMITTED": [
+        [
+          begin("T1"),
+          begin("T2", "READ COMMITTED"),
+          change("T1", "delete", 20),
+          read("T2", "X", 20),
+          commit("T1"),
+          goOn("T2"),
+        ],
+        ["", `${readsInCommitted} lock-per-page`, "rc-keep-waited"],
+        ["T2 X record: 20"],
+      ],
+      "a lock of an earlier statement past the range, in READ COMMITTED": [
+        [begin("T1", "READ COMMITTED"), read("T1", "X", 30), read("T1", "X", 15, 25)],
+        [`${readsInCommitted} lock-per-page`, "read-committed-record-only locks-by-statement/rows.3 lock-per-page"],
+        ["T1 X record: 30 20"],
+      ],
+      "a request for a row whose changer has a lock on it": [
+        [begin("T1"), begin("T2"), change("T1", "update", 20), read("T2", "X", 20)],
+        [
+          "convert-implicit-held read-lock-mode read-lock-kind/rows.1 conflict-check mode-compatibility/rows.4 wait-by-kind/rows.1 enqueue-waiting return-lock-wait",
+          ...enters,
+        ],
+        ["T1 X record: 20", "T2 X record waiting: 20"],
+      ],
+      "a second change of a row": [
+        [begin("T1"), change("T1", "update", 20), change("T1", "update", 20)],
+        [
+          "convert-implicit-held read-lock-mode read-lock-kind/rows.1 lock-per-page",
+          "convert-implicit-held lock-per-page implicit-suffices",
+          "modified-implicit",
+        ],
+        ["T1 X record: 20"],
       ],
       "a waiting lock that the own lock stops": [
         [begin("T1"), begin("T2"), read("T1", "S", 10), read("T2", "X", 10), read("T1", "X", 10)],
@@ -484,7 +538,7 @@ describe("run", () => {
           "thread-interval round-order",
           "",
         ],
-        ["T1 S record: 10", "T3 S record: 10"],
+        ["T1 S record: 10", "T2 X record: ", "T3 S record: 10"],
       ],
       "a removal under a lock of READ COMMITTED": [
         [
@@ -496,7 +550,12 @@ describe("run", () => {
           purge(20),
         ],
         ["inherit-on-remove read-committed-inherit wait-ends-on-remove"],
-        ["T2 X gap: 30"],
+        ["T1 X record: ", "T2 X gap: 30", "T2 X next-key: "],
+      ],
+      "a removal before the end of the page": [
+        [...deleted(40), begin("T1"), read("T1", "X", 40), purge(40)],
+        ["inherit-on-remove supremum-next-key"],
+        ["T1 X next-key: Infinity"],
       ],
       "a removal under the check of a duplicate, in READ COMMITTED": [
         [
@@ -509,7 +568,7 @@ describe("run", () => {
           purge(20),
         ],
         ["inherit-on-remove read-committed-inherit constraint-check-mark"],
-        ["T1 S gap: 30"],
+        ["T1 S gap: 30", "T1 S record: "],
       ],
       "an insertion into a gap that it protects itself": [
         [begin("T1"), read("T1", "X", 25), change("T1", "insert", 25)],
@@ -589,6 +648,39 @@ describe("run", () => {
       "和は、輪の並びの順に T2 = 3、T1 = 4",
     ]);
     expect(Object.keys(frames.at(-1)!.server.transactions)).toEqual(["T1"]);
+  });
+
+  it("counts a lock without a record for the sum of the victim", () => {
+    // GIVEN
+    // T2 has released the only record of its shared lock
+    const released = [...deleted(40), begin("T1"), begin("T2", "READ COMMITTED"), read("T2", "S", 40)];
+    const changes = [change("T1", "update", 10), change("T2", "update", 20)];
+    const list = [...released, ...changes, change("T1", "update", 20), change("T2", "update", 10), round];
+
+    // WHEN
+    const frames = lastOf(list);
+
+    // THEN
+    // Both have one change, a lock on a record and one that waits. Without the shared lock, T2 would be the last of two
+    expect(frames.flatMap(({ note = "" }) => (note.startsWith("和は") ? [note] : []))).toEqual([
+      "和は、輪の並びの順に T1 = 3、T2 = 4",
+    ]);
+    expect(Object.keys(frames.at(-1)!.server.transactions)).toEqual(["T2"]);
+  });
+
+  it("puts a lock whose wait has ended before the waiting ones when it is taken again", () => {
+    // GIVEN
+    // T3 waits for the record that T1 has inserted, after T2 has begun to wait for T3, and the record goes away
+    const waits = [begin("T1"), begin("T2"), begin("T3"), change("T1", "insert", 25), read("T3", "S", 10)];
+    const ended = [...waits, read("T2", "X", 10), read("T3", "X", 25), rollBack("T1"), goOn("T3")];
+
+    // WHEN
+    const [before, now] = [ended, [...ended, read("T3", "X", 10)]].map((list) => after(startServer(), list));
+
+    // THEN
+    expect(before.locks.filter(({ keys }) => keys.length === 0).map(textOf)).toEqual(["T3 X record"]);
+    expect(queueOf(now, 10).map(textOf)).toEqual(["T3 X record", "T3 S record", "T2 X record waiting"]);
+    expect(now.locks.length).toBe(before.locks.length);
   });
 
   it("raises the weight of a transaction once more than twice as many as wait have begun to wait after it", () => {

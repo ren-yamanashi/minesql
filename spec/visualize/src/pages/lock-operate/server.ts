@@ -19,7 +19,7 @@ export const SUPREMUM = Number.POSITIVE_INFINITY;
 /** A record of the leaf node with the ID of the transaction that changed it last. */
 export type LeafRecord = { key: number; by: number; isDeleted: boolean };
 
-/** One lock of a transaction on the page, with the records whose bits are set. */
+/** One lock of a transaction on the page, with the records whose bits are set, which can be none. */
 export type RowLock = {
   no: number;
   owner: Name;
