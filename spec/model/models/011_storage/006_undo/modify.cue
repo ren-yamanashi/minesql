@@ -198,7 +198,7 @@ rules: {
 		shape: "ordered-trial"
 		on:    "undo ログを割り当てる"
 		cases: [{
-			when: "取っておいた同じ種類の undo ログがある"
+			when: "割り当てられたロールバックセグメントに、取っておいた同じ種類の undo ログがある"
 			then: "それを使う"
 		}]
 		otherwise: "新しい undo ログを作る"

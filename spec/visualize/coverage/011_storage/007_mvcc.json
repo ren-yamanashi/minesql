@@ -134,6 +134,9 @@
   "rules.secondary-visibility": {
     "pages": ["mvcc-overview", "mvcc-questions"]
   },
+  "rules.secondary-delete-marked": {
+    "pages": ["mvcc-questions"]
+  },
   "rules.secondary-lookup-clustered": {
     "pages": ["mvcc-overview", "mvcc-questions"]
   },

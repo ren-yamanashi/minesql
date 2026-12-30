@@ -71,7 +71,7 @@ export const secondaryRead: Answer = {
   lead: (
     <p>
       セカンダリインデックスのレコードは、トランザクション ID を持たない。代わりに、ページが持つ最大のトランザクション
-      ID を Read View に当てる。図の ID はトランザクション ID
+      ID を、Read View の必ず見える上限と比べる。図の ID はトランザクション ID
     </p>
   ),
   ask: "ページの最大の ID だけで、見えると決まるか。決まらないなら、どの版が見えるか",
@@ -81,8 +81,8 @@ export const secondaryRead: Answer = {
       when: "ページの最大の ID で決まる",
       then: "引き直さずに、見えると決める",
       figure: <Seen />,
-      effect: "多くのレコードは、この場合に当てはまる",
-      details: [{ rule: "secondary-visibility" }],
+      effect: "同じページのほかのレコードも、すべて見えると決まる",
+      details: [{ rule: "secondary-visibility" }, { rule: "secondary-delete-marked" }],
     },
     {
       id: "looked-up",

@@ -77,7 +77,7 @@ terms: {
 			{to: "elements.undoLogRecord"},
 			{to: "rules.truncate-at-position"},
 		]
-		source: {section: "パージ", lines: [186]}
+		source: {section: "パージ", lines: [187]}
 	}
 }
 
@@ -94,7 +94,7 @@ rationales: {
 			{to: "elements.undoLogRecord"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [202, 203]}
+		source: {section: "MySQL の設計の要点", lines: [203, 204]}
 	}
 	"two-undo-tablespaces": {
 		of:         "mvcc"
@@ -106,7 +106,7 @@ rationales: {
 			{to: "rules.others-during-truncate"},
 			{to: "flows.truncate"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [204, 205]}
+		source: {section: "MySQL の設計の要点", lines: [205, 206]}
 	}
 	"fixed-configuration": {
 		of:    "mvcc"
@@ -117,7 +117,7 @@ rationales: {
 			{to: "rules.truncate-config", from: "notes.1"},
 			{to: "responsibilities.no-truncate-statement", from: "notes.1"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [209, 210]}
+		source:           {section: "MineSQL の設計の要点", lines: [210, 211]}
 		differsFromMySQL: ["notes.1"]
 	}
 }

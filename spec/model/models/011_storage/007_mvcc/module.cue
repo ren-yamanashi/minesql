@@ -74,7 +74,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [25]},
-			{section: "パージ", lines: [70, 160]},
+			{section: "パージ", lines: [70, 161]},
 		]
 	}
 	"mvcc.purge.worker": {
@@ -141,7 +141,7 @@ elements: {
 		boundary: true
 		summary:  "パージの優先度付きの列に並ぶ"
 		refs:     [{kind: "module", target: "011_storage/006_undo"}]
-		source:   {section: "パージ", lines: [160]}
+		source:   {section: "パージ", lines: [161]}
 	}
 	"tablespace": {
 		name:     "テーブルスペース"
@@ -220,17 +220,17 @@ relations: {
 
 references: {
 	"refman-multi-versioning-ja": {
-		source: {section: "参考資料", lines: [214]}
+		source: {section: "参考資料", lines: [215]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.3 InnoDB マルチバージョン"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-multi-versioning.html"
 	}
 	"refman-undo-tablespaces": {
-		source: {section: "参考資料", lines: [215]}
+		source: {section: "参考資料", lines: [216]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3.4 Undo Tablespaces"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-undo-tablespaces.html"
 	}
 	"refman-multi-versioning": {
-		source: {section: "参考資料", lines: [216]}
+		source: {section: "参考資料", lines: [217]}
 		title:  "MySQL 8.4 Reference Manual: 17.3 InnoDB Multi-Versioning"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-multi-versioning.html"
 	}
@@ -246,7 +246,7 @@ excluded: {
 		reason: "MineSQL が従わない MySQL の仕様 (指定して切り捨てるステートメント)。MineSQL の仕様は rules の no-explicit-truncate が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [86, 104, 105, 210]
+		lines:  [86, 104, 105, 211]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}
