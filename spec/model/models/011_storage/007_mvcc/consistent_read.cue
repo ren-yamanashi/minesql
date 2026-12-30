@@ -88,23 +88,39 @@ rules: {
 		source: {section: "Consistent Read", lines: [122]}
 	}
 	"secondary-visibility": {
-		of:        "mvcc.readView"
-		shape:     "invariant"
-		statement: "ストレージエンジンは、ページが持つ最大のトランザクション ID を Read View に当てる"
-		actor:     "ストレージエンジン"
-		refs:      [{kind: "module", target: "011_storage/004_btree"}]
+		of:         "mvcc.readView"
+		shape:      "reaction"
+		on:         "セカンダリインデックスのレコードを読む"
+		when:       "ページが持つ最大のトランザクション ID が Read View の必ず見える上限より小さい"
+		then:       "そのレコードは見えると決まる"
+		quantities: [{part: "when", subject: "ページが持つ最大のトランザクション ID", op: "<", value: "必ず見える上限"}]
+		refs:       [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
 			{to: "rules.secondary-no-transaction-id", as: "refines"},
-			{to: "rules.visibility"},
+			{to: "elements.mvcc.readView", part: "attributes.必ず見える上限", from: "when"},
+			{to: "rules.secondary-delete-marked"},
 			{to: "elements.btreeRecord"},
 		]
 		source: {section: "Consistent Read", lines: [123]}
 	}
+	"secondary-delete-marked": {
+		of:    "mvcc.readView"
+		shape: "reaction"
+		on:    "セカンダリインデックスのレコードが見えると決まった"
+		when:  "そのレコードに削除マークが付いている"
+		then:  "クラスタ化インデックスを引き直さずに、行を返さない"
+		refs:  [{kind: "module", target: "011_storage/004_btree"}]
+		links: [
+			{to: "rules.secondary-visibility", as: "follows"},
+			{to: "elements.btreeRecord"},
+		]
+		source: {section: "Consistent Read", lines: [124]}
+	}
 	"secondary-lookup-clustered": {
 		of:    "mvcc.readView"
 		shape: "reaction"
-		on:    "ページが持つ最大のトランザクション ID を Read View に当てる"
-		when:  "見えると決まらない"
+		on:    "セカンダリインデックスのレコードを読む"
+		when:  "ページが持つ最大のトランザクション ID では、見えると決まらない"
 		then:  "主キーでクラスタ化インデックスを引き直し、上の手順で版を選ぶ"
 		refs:  [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
@@ -113,7 +129,7 @@ rules: {
 			{to: "rules.compare-with-secondary"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "Consistent Read", lines: [124]}
+		source: {section: "Consistent Read", lines: [125]}
 	}
 	"previous-version-from-copy": {
 		of:        "mvcc"
@@ -125,7 +141,7 @@ rules: {
 			{to: "flows.consistent-read", part: "steps.previous", as: "refines"},
 			{to: "rules.previous-version"},
 		]
-		source: {section: "Consistent Read", lines: [125]}
+		source: {section: "Consistent Read", lines: [126]}
 	}
 	"previous-version": {
 		of:     "mvcc"
@@ -150,7 +166,7 @@ rules: {
 			{to: "flows.consistent-read", part: "steps.absent", from: "rows.挿入"},
 			{to: "elements.undoLogRecord"},
 		]
-		source: {section: "Consistent Read", lines: [129, 130, 131, 132]}
+		source: {section: "Consistent Read", lines: [130, 131, 132, 133]}
 	}
 	"restore-system-columns": {
 		of:        "mvcc"
@@ -161,7 +177,7 @@ rules: {
 			{to: "rules.previous-version", as: "refines"},
 			{to: "elements.undoLogRecord"},
 		]
-		source: {section: "Consistent Read", lines: [133]}
+		source: {section: "Consistent Read", lines: [134]}
 	}
 	"insert-pointer-ends": {
 		of:    "mvcc"
@@ -176,7 +192,7 @@ rules: {
 			{to: "elements.undoLog"},
 			{to: "flows.consistent-read", part: "steps.has-previous"},
 		]
-		source: {section: "Consistent Read", lines: [134]}
+		source: {section: "Consistent Read", lines: [135]}
 	}
 	"table-id-mismatch": {
 		of:    "mvcc"
@@ -190,7 +206,7 @@ rules: {
 			{to: "elements.undoLogRecord"},
 			{to: "flows.consistent-read", part: "steps.has-previous"},
 		]
-		source: {section: "Consistent Read", lines: [135]}
+		source: {section: "Consistent Read", lines: [136]}
 	}
 	"skip-delete-marked": {
 		of:    "mvcc.readView"
@@ -204,7 +220,7 @@ rules: {
 			{to: "flows.consistent-read", part: "steps.return", as: "refines"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "Consistent Read", lines: [137]}
+		source: {section: "Consistent Read", lines: [138]}
 	}
 	"compare-with-secondary": {
 		of:        "mvcc.readView"
@@ -225,14 +241,14 @@ rules: {
 			{to: "flows.consistent-read", part: "steps.previous", from: "conditions.1"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "Consistent Read", lines: [138, 139, 140]}
+		source: {section: "Consistent Read", lines: [139, 140, 141]}
 	}
 	"compare-fields": {
 		of:        "mvcc.readView"
 		shape:     "invariant"
 		statement: "比べるのは、セカンダリインデックスのフィールドごとの値で、照合順序に従って比べる"
 		links:     [{to: "rules.compare-with-secondary", as: "refines"}]
-		source:    {section: "Consistent Read", lines: [141]}
+		source:    {section: "Consistent Read", lines: [142]}
 	}
 	"secondary-mismatch": {
 		of:    "mvcc.readView"
@@ -244,6 +260,6 @@ rules: {
 			{to: "rules.compare-fields", as: "refines"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "Consistent Read", lines: [142]}
+		source: {section: "Consistent Read", lines: [143]}
 	}
 }

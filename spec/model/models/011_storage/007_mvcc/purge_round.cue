@@ -67,7 +67,7 @@ flows: {
 		}
 		refs:   [{kind: "module", target: "011_storage/006_undo"}]
 		links:  [{to: "responsibilities.purge", as: "refines"}]
-		source: {section: "パージ", lines: list.Range(148, 155, 1)}
+		source: {section: "パージ", lines: list.Range(149, 156, 1)}
 	}
 	"purge-delete-mark": {
 		of:   "mvcc.purge.worker"
@@ -97,7 +97,7 @@ flows: {
 			{to: "flows.purge-round", part: "steps.remove", as: "refines"},
 			{to: "elements.undoLogRecord"},
 		]
-		source: {section: "パージ", lines: [172, 173, 174]}
+		source: {section: "パージ", lines: [173, 174, 175]}
 	}
 }
 
@@ -115,7 +115,7 @@ rules: {
 			{to: "elements.undoLog"},
 			{to: "rules.collect-below-limit"},
 		]
-		source: {section: "パージ", lines: [157]}
+		source: {section: "パージ", lines: [158]}
 	}
 	"secondary-needed": {
 		of:        "mvcc.purge"
@@ -127,7 +127,7 @@ rules: {
 			{to: "rules.secondary-removable"},
 			{to: "elements.undoLogRecord"},
 		]
-		source: {section: "パージ", lines: [158]}
+		source: {section: "パージ", lines: [159]}
 	}
 	"purge-order": {
 		of:        "mvcc.purge"
@@ -141,7 +141,7 @@ rules: {
 			{to: "elements.undoLog"},
 			{to: "elements.mvcc.purge.coordinator", part: "attributes.優先度付きの列"},
 		]
-		source: {section: "パージ", lines: [159]}
+		source: {section: "パージ", lines: [160]}
 	}
 	"enqueue-on-commit": {
 		of:    "mvcc.purge.coordinator"
@@ -157,7 +157,7 @@ rules: {
 			{to: "elements.rollbackSegment"},
 			{to: "elements.historyList"},
 		]
-		source: {section: "パージ", lines: [161, 162]}
+		source: {section: "パージ", lines: [162, 163]}
 	}
 	"read-oldest": {
 		of:        "mvcc.purge.coordinator"
@@ -170,7 +170,7 @@ rules: {
 			{to: "elements.mvcc.purge.coordinator", part: "attributes.優先度付きの列"},
 			{to: "elements.historyList"},
 		]
-		source: {section: "パージ", lines: [163]}
+		source: {section: "パージ", lines: [164]}
 	}
 	"requeue": {
 		of:    "mvcc.purge.coordinator"
@@ -189,7 +189,7 @@ rules: {
 			{to: "elements.mvcc.purge.coordinator", part: "attributes.優先度付きの列"},
 			{to: "elements.undoLog", from: "notes.1"},
 		]
-		source: {section: "パージ", lines: [164, 165, 166]}
+		source: {section: "パージ", lines: [165, 166, 167]}
 	}
 	"skip-log-without-delete-mark": {
 		of:         "mvcc.purge"
@@ -202,7 +202,7 @@ rules: {
 		links: [
 			{to: "elements.undoLog"},
 		]
-		source: {section: "パージ", lines: [167]}
+		source: {section: "パージ", lines: [168]}
 	}
 	"records-to-purge": {
 		of:        "mvcc.purge.coordinator"
@@ -221,7 +221,7 @@ rules: {
 			{to: "elements.undoLog"},
 			{to: "rules.worker-does-nothing", from: "exceptions.1"},
 		]
-		source: {section: "パージ", lines: [168, 170]}
+		source: {section: "パージ", lines: [169, 171]}
 	}
 	"needs-purge": {
 		of:        "mvcc.purge"
@@ -247,7 +247,7 @@ rules: {
 			{to: "rules.purge-update", from: "conditions.2"},
 			{to: "elements.undoLogRecord", from: "conditions.3"},
 		]
-		source: {section: "パージ", lines: [169]}
+		source: {section: "パージ", lines: [170]}
 	}
 	"worker-does-nothing": {
 		of:    "mvcc.purge.worker"
@@ -260,7 +260,7 @@ rules: {
 			{to: "rules.needs-purge"},
 			{to: "rules.records-to-purge", part: "exceptions.1"},
 		]
-		source: {section: "パージ", lines: [171]}
+		source: {section: "パージ", lines: [172]}
 	}
 	"purge-update": {
 		of:    "mvcc.purge.worker"
@@ -277,7 +277,7 @@ rules: {
 			{to: "rules.secondary-removable", from: "then.1"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "パージ", lines: [175, 176, 177]}
+		source: {section: "パージ", lines: [176, 177, 178]}
 	}
 	"clustered-removable": {
 		of:    "mvcc.purge.worker"
@@ -295,7 +295,7 @@ rules: {
 			{to: "elements.undoLogRecord"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "パージ", lines: [178, 179]}
+		source: {section: "パージ", lines: [179, 180]}
 	}
 	"secondary-removable": {
 		of:        "mvcc.purge.worker"
@@ -304,7 +304,7 @@ rules: {
 		hitPolicy: "unique"
 		conditions: [
 			"クラスタ化インデックスの今の版 (削除マークがないとき) が、そのレコードと照合順序で等しい",
-			"undo ログから作れる古い版のうち削除マークのないもの (トランザクション ID がパージ用の Read View から見える版に達するまで) のどれかが、そのレコードと照合順序で等しい",
+			"undo ログから作れる古い版のうち削除マークのないもの (今の版から順に戻り、トランザクション ID がパージ用の Read View から見える版に達したら、それより古い版は比べない) のどれかが、そのレコードと照合順序で等しい",
 		]
 		rows: [
 			{when: ["no", "no"], then: "消せる"},
@@ -322,6 +322,6 @@ rules: {
 			{to: "elements.mvcc.purge.coordinator", part: "attributes.パージ用の Read View", from: "conditions.2"},
 			{to: "elements.btreeRecord"},
 		]
-		source: {section: "パージ", lines: [180, 181, 182, 183, 184]}
+		source: {section: "パージ", lines: [181, 182, 183, 184, 185]}
 	}
 }

@@ -11,7 +11,7 @@ rules: {
 			{to: "terms.purge-position"},
 			{to: "elements.historyList"},
 		]
-		source: {section: "パージ", lines: [185]}
+		source: {section: "パージ", lines: [186]}
 	}
 	"position-limit": {
 		of:         "mvcc.purge"
@@ -24,7 +24,7 @@ rules: {
 			{to: "elements.mvcc.readView", part: "attributes.パージのためのトランザクション番号の下限"},
 			{to: "elements.mvcc.purge.coordinator", part: "attributes.パージ用の Read View"},
 		]
-		source: {section: "パージ", lines: [187]}
+		source: {section: "パージ", lines: [188]}
 	}
 	"truncate-history": {
 		of:     "mvcc.purge"
@@ -53,7 +53,7 @@ rules: {
 			{to: "rules.pages-to-free", from: "rows.位置と等しい"},
 			{to: "rules.free-page", from: "rows.位置と等しい"},
 		]
-		source: {section: "パージ", lines: [188, 189, 194, 198]}
+		source: {section: "パージ", lines: [189, 190, 195, 199]}
 	}
 	"free-segment": {
 		of:        "mvcc.purge"
@@ -74,7 +74,7 @@ rules: {
 			{to: "elements.undoLog", from: "conditions.1"},
 			{to: "elements.undoLog", from: "conditions.2"},
 		]
-		source: {section: "パージ", lines: [190, 191, 192, 193]}
+		source: {section: "パージ", lines: [191, 192, 193, 194]}
 	}
 	"pages-to-free": {
 		of:         "mvcc.purge"
@@ -87,7 +87,7 @@ rules: {
 			{to: "terms.purge-position"},
 			{to: "elements.undoLogRecord"},
 		]
-		source: {section: "パージ", lines: [195]}
+		source: {section: "パージ", lines: [196]}
 	}
 	"free-page": {
 		of:     "mvcc.purge"
@@ -105,7 +105,7 @@ rules: {
 			{to: "elements.undoLog", from: "rows.先頭ページ"},
 			{to: "rules.log-end", from: "rows.先頭ページ"},
 		]
-		source: {section: "パージ", lines: [196]}
+		source: {section: "パージ", lines: [197]}
 	}
 	"log-end": {
 		of:    "mvcc.purge"
@@ -121,6 +121,6 @@ rules: {
 			{to: "rules.free-page", part: "rows.先頭ページ", as: "refines"},
 			{to: "elements.undoLog"},
 		]
-		source: {section: "パージ", lines: [197]}
+		source: {section: "パージ", lines: [198]}
 	}
 }

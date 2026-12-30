@@ -198,13 +198,15 @@ rules: {
 		shape: "ordered-trial"
 		on:    "undo ログを割り当てる"
 		cases: [{
-			when: "取っておいた同じ種類の undo ログがある"
+			when: "割り当てられたロールバックセグメントに、取っておいた同じ種類の undo ログがある"
 			then: "それを使う"
 		}]
 		otherwise: "新しい undo ログを作る"
 		actor:     "ストレージエンジン"
 		links: [
 			{to: "responsibilities.allocate", as: "refines"},
+			{to: "rules.assign-segment", from: "cases.1"},
+			{to: "elements.undo.rollbackSegment", from: "cases.1"},
 			{to: "rules.log-state-at-end", part: "rows.1", from: "cases.1"},
 			{to: "rules.reuse-insert-log", from: "cases.1"},
 			{to: "rules.reuse-update-log", from: "cases.1"},

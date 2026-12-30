@@ -24,8 +24,10 @@ It reads the model of one module, which the header chooses. The address names th
 | `redo-checkpoint-operate` | redo log       | the free space of the redo log files that the reader uses up and frees, by the rounds of the page cleaner and the checkpointer       |
 | `undo-overview`           | undo log       | where the value before a change goes, then a rollback segment, an undo log, its records, a rollback and the end                      |
 | `undo-operate`            | undo log       | the rows and the undo logs of two transactions that the reader operates, from a change to a rollback or a commit                     |
+| `undo-questions`          | undo log       | what a reader wants to know about the undo log that the next transaction uses and the rollback of a secondary index                  |
 | `mvcc-overview`           | MVCC           | what reads and removes the versions of a row, then a Read View, a read, the purge, its cleaning and the truncation                   |
 | `mvcc-operate`            | MVCC           | the versions of the rows, the Read Views and the History Lists, over the reads, changes and purges of the reader                     |
+| `mvcc-questions`          | MVCC           | what a reader wants to know about the start with a Read View and about the read and the purge of a secondary index                   |
 | `lock-overview`           | Lock           | where a request for a row lock goes, then the kinds, the statements, the lock table, the wait queue and the waits                    |
 | `lock-operate`            | Lock           | the row locks on the records, the wait queue and the graph of the waits, over the statements of four transactions of the reader      |
 | `transaction-overview`    | transaction    | a transaction from its start to its end, then the start, the counter, the list, the savepoint, the commit and the rollback           |
