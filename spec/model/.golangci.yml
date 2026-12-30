@@ -6,6 +6,7 @@ linters:
     - errcheck
     - errname
     - errorlint
+    - forbidigo
     - gocritic
     - gosec
     - govet
@@ -17,6 +18,13 @@ linters:
     - unconvert
     - unparam
     - unused
+  settings:
+    forbidigo:
+      # Matches by the type, so that a t of another name is found and the methods of assert and require are not
+      analyze-types: true
+      forbid:
+        - pattern: ^testing\.\w+\.(Error|Errorf|Fail|FailNow|Fatal|Fatalf)$
+          msg: use assert or require of github.com/stretchr/testify
 formatters:
   enable:
     # see: https://golangci-lint.run/docs/formatters/configuration/

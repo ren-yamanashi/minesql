@@ -1,8 +1,9 @@
 package main
 
 import (
-	"reflect"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestTransitiveVerbs(t *testing.T) {
@@ -14,9 +15,7 @@ func TestTransitiveVerbs(t *testing.T) {
 		got := transitiveVerbs(splitter(t), places)
 
 		// THEN
-		if want := map[string]bool{"解放する": true, "持つ": true}; !reflect.DeepEqual(got, want) {
-			t.Errorf("transitiveVerbs = %v, want %v", got, want)
-		}
+		assert.Equal(t, map[string]bool{"解放する": true, "持つ": true}, got)
 	})
 }
 
@@ -43,9 +42,7 @@ func TestClausesWithoutObject(t *testing.T) {
 			got := clausesWithoutObject(split(c.text), transitive)
 
 			// THEN
-			if !reflect.DeepEqual(got, c.want) {
-				t.Errorf("clausesWithoutObject = %v, want %v", got, c.want)
-			}
+			assert.Equal(t, c.want, got)
 		})
 	}
 }

@@ -3,8 +3,10 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"reflect"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // repository は、文の一覧と記録を置いた git のリポジトリを作る
@@ -13,18 +15,13 @@ func repository(t *testing.T, texts string) (root string, write func(file, text 
 	root = t.TempDir()
 	write = func(file, text string) {
 		t.Helper()
-		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, file)), 0o750); err != nil {
-			t.Fatalf("make directory: %v", err)
-		}
-		if err := os.WriteFile(filepath.Join(root, file), []byte(text), 0o600); err != nil {
-			t.Fatalf("write: %v", err)
-		}
+		require.NoError(t, os.MkdirAll(filepath.Dir(filepath.Join(root, file)), 0o750))
+		require.NoError(t, os.WriteFile(filepath.Join(root, file), []byte(text), 0o600))
 	}
 	run := func(args ...string) {
 		t.Helper()
-		if _, err := git(root, args...); err != nil {
-			t.Fatal(err)
-		}
+		_, err := git(root, args...)
+		require.NoError(t, err)
 	}
 	commit = func() {
 		t.Helper()
@@ -43,9 +40,8 @@ func TestReadPlaces(t *testing.T) {
 
 		// THEN
 		want := []place{{At: "a", Module: "m", Texts: []string{"あ"}}, {At: "b", Texts: []string{"い"}}}
-		if err != nil || !reflect.DeepEqual(got, want) {
-			t.Errorf("readPlaces = %+v, %v, want %+v", got, err, want)
-		}
+		assert.NoError(t, err)
+		assert.Equal(t, want, got)
 	})
 }
 
@@ -63,9 +59,8 @@ func TestReviewedPlaces(t *testing.T) {
 
 		// THEN
 		want := []place{{At: "a", Texts: []string{"前"}}}
-		if err != nil || !reflect.DeepEqual(got, want) {
-			t.Errorf("reviewedPlaces = %+v, %v, want %+v", got, err, want)
-		}
+		assert.NoError(t, err)
+		assert.Equal(t, want, got)
 	})
 
 	t.Run("記録が無ければ、何も返さない", func(t *testing.T) {
@@ -77,9 +72,8 @@ func TestReviewedPlaces(t *testing.T) {
 		got, err := reviewedPlaces(root)
 
 		// THEN
-		if err != nil || len(got) != 0 {
-			t.Errorf("reviewedPlaces = %+v, %v, want none", got, err)
-		}
+		assert.NoError(t, err)
+		assert.Empty(t, got)
 	})
 }
 
@@ -95,8 +89,7 @@ func TestChangedPlaces(t *testing.T) {
 		// THEN
 		wantChanged := []place{{At: "a", Texts: []string{"う"}}, {At: "b", Texts: []string{"あ"}}}
 		wantKept := []place{{At: "a", Texts: []string{"い"}}}
-		if !reflect.DeepEqual(changed, wantChanged) || !reflect.DeepEqual(kept, wantKept) {
-			t.Errorf("changedPlaces = %+v, %+v, want %+v, %+v", changed, kept, wantChanged, wantKept)
-		}
+		assert.Equal(t, wantChanged, changed)
+		assert.Equal(t, wantKept, kept)
 	})
 }
