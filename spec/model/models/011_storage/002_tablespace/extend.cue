@@ -21,7 +21,7 @@ rules: {
 			{to: "rules.extent-size"},
 			{to: "rules.extend-config"},
 		]
-		source: {section: "ファイルの伸長", lines: [501, 502]}
+		source: {section: "ファイルの伸長", lines: [497, 498]}
 	}
 	"extend-system": {
 		of:         "fsp.tablespace"
@@ -34,7 +34,7 @@ rules: {
 			{to: "elements.fsp.tablespace", part: "kinds.システムテーブルスペース"},
 			{to: "rules.extend-config"},
 		]
-		source: {section: "ファイルの伸長", lines: [503]}
+		source: {section: "ファイルの伸長", lines: [499]}
 	}
 	"extend-undo": {
 		of:        "fsp.tablespace"
@@ -47,7 +47,7 @@ rules: {
 			{to: "rules.extend-ibd"},
 			{to: "rules.undo-extend-width"},
 		]
-		source: {section: "ファイルの伸長", lines: [504]}
+		source: {section: "ファイルの伸長", lines: [500]}
 	}
 	"undo-extend-width": {
 		of:     "fsp.tablespace"
@@ -81,7 +81,7 @@ rules: {
 			result: "次に 1 秒たってから伸ばすと、幅は 32 MiB に戻る"
 		}]
 		links:  [{to: "rules.extend-undo", as: "refines"}]
-		source: {section: "ファイルの伸長", lines: [505, 506, 507, 508, 509, 510, 511, 512]}
+		source: {section: "ファイルの伸長", lines: [501, 502, 503, 504, 505, 506, 507, 508]}
 	}
 	"extend-allocate": {
 		of:        "fsp.tablespace"
@@ -89,7 +89,7 @@ rules: {
 		statement: "ストレージエンジンは、伸ばす分の領域をそのときにファイルへ物理的に確保する"
 		actor:     "ストレージエンジン"
 		links:     [{to: "rules.extend-zero-fill"}]
-		source:    {section: "ファイルの伸長", lines: [513]}
+		source:    {section: "ファイルの伸長", lines: [509]}
 	}
 	"extend-zero-fill": {
 		of:        "fsp.tablespace"
@@ -104,7 +104,7 @@ rules: {
 			{to: "rules.extend-allocate", as: "follows"},
 			{to: "rules.zero-fill-config"},
 		]
-		source: {section: "ファイルの伸長", lines: [514]}
+		source: {section: "ファイルの伸長", lines: [510]}
 	}
 	"extend-size-round": {
 		of:         "fsp.tablespace.fspHeader"
@@ -117,7 +117,7 @@ rules: {
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.ページ数"},
 			{to: "rules.allocate-outside-file", from: "exceptions.1"},
 		]
-		source: {section: "ファイルの伸長", lines: [515]}
+		source: {section: "ファイルの伸長", lines: [511]}
 	}
 	"extend-config": {
 		of:        "fsp.tablespace"
@@ -128,7 +128,7 @@ rules: {
 			{to: "rules.extend-system"},
 			{to: "rules.undo-extend-width"},
 		]
-		source:           {section: "ファイルの伸長", lines: [516]}
+		source:           {section: "ファイルの伸長", lines: [512]}
 		differsFromMySQL: true
 	}
 	"zero-fill-config": {
@@ -136,7 +136,7 @@ rules: {
 		shape:            "invariant"
 		statement:        "確保した領域にゼロを書くかはサーバーの設定ファイルの値で持ち、既定は書く"
 		links:            [{to: "rules.extend-zero-fill"}]
-		source:           {section: "ファイルの伸長", lines: [517]}
+		source:           {section: "ファイルの伸長", lines: [513]}
 		differsFromMySQL: true
 	}
 }

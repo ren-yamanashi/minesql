@@ -22,7 +22,7 @@ responsibilities: {
 		of:    "transaction.trx"
 		does:  true
 		name:  "読み書きへの切り替え"
-		on:    "書き込みの前"
+		on:    "排他の行ロックを取る前"
 		text:  "トランザクションを読み書きのトランザクションに切り替える"
 		notes: ["切り替えで、トランザクション ID を払い出す"]
 		links: [

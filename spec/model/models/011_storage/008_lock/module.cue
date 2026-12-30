@@ -165,7 +165,7 @@ elements: {
 	"btree": {
 		name:     "B+Tree"
 		boundary: true
-		summary:  "B+Tree のページを守るラッチを定める。B+Tree の分割、マージ、削除、パージで、ロックの付け替えと継承を要求する"
+		summary:  "B+Tree のページを守るラッチを定める。B+Tree の分割、マージ、物理削除で、ロックの付け替えと継承を要求する"
 		refs:     [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
 			{to: "responsibilities.move-lock"},

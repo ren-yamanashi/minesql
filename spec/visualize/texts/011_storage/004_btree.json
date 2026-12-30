@@ -188,6 +188,13 @@
       "削除マークつきのレコードを消す要求"
     ]
   },
+  "011_storage/004_btree:elements.rollback": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ロールバック",
+      "レコードを消す要求"
+    ]
+  },
   "011_storage/004_btree:elements.ddl": {
     "module": "011_storage/004_btree",
     "texts": [
@@ -371,6 +378,12 @@
       "削除マークつきのレコードを消す"
     ]
   },
+  "011_storage/004_btree:relations.rollback-cursor": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードを消す"
+    ]
+  },
   "011_storage/004_btree:relations.ddl-index": {
     "module": "011_storage/004_btree",
     "texts": [
@@ -442,11 +455,11 @@
     "module": "011_storage/004_btree",
     "texts": [
       "削除マークと物理削除",
-      "レコードに削除マークを付け、削除マークつきのレコードを消す",
+      "レコードに削除マークを付け、パージかロールバックの要求でレコードを消す",
       "削除",
       "レコードに削除マークを付ける",
-      "パージの要求",
-      "削除マークつきのレコードを消す",
+      "パージかロールバックの要求",
+      "レコードを消す",
       "アンダーフローしたノード",
       "兄弟ノードとマージする",
       "1 ノードしか残らないレベル",
@@ -715,7 +728,7 @@
       "ルートノードから探し直す",
       "リーフノードと左右の兄弟ノードを X で取る",
       "左右の兄弟ノード",
-      "新しいノードに使う空きページを予約する",
+      "新しいノードに要る extent を予約する",
       "ルートノードか",
       "ルートノードの中身を新しいノードへ移す",
       "ルートノードにノードポインタを置く",
@@ -1107,25 +1120,6 @@
       "utf8mb4 の VARCHAR(n) の最大長は 4 × n バイトなので、VARCHAR(64) 以上で 2 バイトになりうる"
     ]
   },
-  "011_storage/004_btree:rules.purge-unchanged-only": {
-    "module": "011_storage/004_btree",
-    "texts": [
-      "パージが、クラスタ化インデックスのレコードを消すかを決める",
-      "パージ",
-      "削除マークの後に変更されていない",
-      "消す",
-      "消さない"
-    ]
-  },
-  "011_storage/004_btree:rules.purge-recheck-after-switch": {
-    "module": "011_storage/004_btree",
-    "texts": [
-      "パージが、楽観モードで消せずに悲観モードへ切り替える",
-      "ラッチを取り直した後に、消すかを判定し直す",
-      "パージ",
-      "ラッチ"
-    ]
-  },
   "011_storage/004_btree:rules.range-end-mode": {
     "module": "011_storage/004_btree",
     "texts": [
@@ -1240,6 +1234,33 @@
       "降下",
       "回",
       "返す値"
+    ]
+  },
+  "011_storage/004_btree:rules.rollback-delete": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ロールバックでレコードを消す",
+      "パージと同じ手順で物理削除する",
+      "ロールバック"
+    ]
+  },
+  "011_storage/004_btree:rules.purge-unchanged-only": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "パージが、クラスタ化インデックスのレコードを消すかを決める",
+      "パージ",
+      "削除マークの後に変更されていない",
+      "消す",
+      "消さない"
+    ]
+  },
+  "011_storage/004_btree:rules.purge-recheck-after-switch": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "パージが、楽観モードで消せずに悲観モードへ切り替える",
+      "ラッチを取り直した後に、消すかを判定し直す",
+      "パージ",
+      "ラッチ"
     ]
   },
   "011_storage/004_btree:rules.row-version-max": {
@@ -1965,6 +1986,16 @@
       "分割してレコードを書いた後"
     ]
   },
+  "011_storage/004_btree:rules.max-trx-id-on-delete-mark": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "セカンダリインデックスのリーフノードのレコードの削除マークを変える",
+      "変えるトランザクションの ID が、ノードの最大のトランザクション ID より大きい",
+      "削除マークを変える前に、ノードの最大のトランザクション ID を、変えるトランザクションの ID にする",
+      "変えるトランザクションの ID",
+      "ノードの最大のトランザクション ID"
+    ]
+  },
   "011_storage/004_btree:rules.recreate-keeps": {
     "module": "011_storage/004_btree",
     "texts": [
@@ -2018,6 +2049,7 @@
   "011_storage/004_btree:rules.record-too-long": {
     "module": "011_storage/004_btree",
     "texts": [
+      "`CREATE TABLE` か、テーブルを作り直す `ALTER TABLE`",
       "レコードが上限を超える定義",
       "エラーにする"
     ]
@@ -2353,7 +2385,7 @@
       "SX 以上で取る",
       "通るブランチノード",
       "降りる先のリーフノードを選んだ後、リーフノードのページを読む前",
-      "segment のヘッダーを書く"
+      "segment のヘッダーを持つため"
     ]
   },
   "011_storage/004_btree:rules.branch-unreached-pointer-size": {

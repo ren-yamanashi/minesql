@@ -56,9 +56,6 @@
   "elements.ddlLog": {
     "pages": ["tablespace-overview"]
   },
-  "elements.dictionary": {
-    "pages": ["tablespace-overview"]
-  },
   "elements.miniTransaction": {
     "reason": "Left out: the simulation says that it leaves out the latch of the tablespace, since it runs one operation at a time"
   },
@@ -120,9 +117,6 @@
     "pages": ["tablespace-overview"]
   },
   "relations.tablespace-ddl-log": {
-    "pages": ["tablespace-overview"]
-  },
-  "relations.dictionary-tablespace": {
     "pages": ["tablespace-overview"]
   },
   "relations.mini-transaction-tablespace": {
@@ -458,14 +452,8 @@
   "rules.reserve-before-split": {
     "pages": ["tablespace-operate", "tablespace-questions"]
   },
-  "rules.validate-paths": {
+  "rules.open-by-found-path": {
     "pages": ["tablespace-overview"]
-  },
-  "rules.validate-skip": {
-    "reason": "Not shown yet: no page shows a value as a value of the configuration file"
-  },
-  "rules.validate-config": {
-    "reason": "Not shown yet: no page shows a value as a value of the configuration file"
   },
   "rules.delete-tablespace": {
     "pages": ["tablespace-overview"]

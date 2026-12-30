@@ -76,11 +76,11 @@ export const alterMethod: Answer = {
     },
     {
       id: "rebuild",
-      when: "主キーか、NULL を許すかを変える",
+      when: "主キーを変える",
       then: "INPLACE で、テーブルを作り直す",
       figure: (
         <Method
-          changes={["DROP PRIMARY KEY と", "ADD PRIMARY KEY を同時に指定", "MODIFY COLUMN (NULL を許すか)"]}
+          changes={["DROP PRIMARY KEY と", "ADD PRIMARY KEY を同時に指定"]}
           rows="元のテーブルの行を読む"
           how="ストレージエンジンが入れる"
           made={["新しいテーブル", "すべての行が入る"]}
@@ -92,11 +92,6 @@ export const alterMethod: Answer = {
         { rule: "alter-method", part: "rows.`ADD PRIMARY KEY`" },
         { rule: "alter-method", part: "rows.`DROP PRIMARY KEY`" },
         { rule: "drop-primary-key" },
-        {
-          rule: "alter-method",
-          part: "rows.`MODIFY COLUMN` で NULL を許すかどうかだけを変える変更",
-        },
-        { rule: "not-null-change", figure: <p>理由: MineSQL は strict モードに固定するため</p> },
       ],
       next: "rebuild-writes",
     },
@@ -124,5 +119,5 @@ export const alterMethod: Answer = {
       ],
     },
   ],
-  common: ["instant-whole-statement"],
+  common: ["instant-whole-statement", "no-nullability-change"],
 };

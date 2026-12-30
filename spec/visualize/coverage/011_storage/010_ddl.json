@@ -266,7 +266,7 @@
   "rules.instant-whole-statement": {
     "pages": ["ddl-overview", "ddl-questions"]
   },
-  "rules.not-null-change": {
+  "rules.no-nullability-change": {
     "pages": ["ddl-questions"]
   },
   "rules.add-foreign-key": {

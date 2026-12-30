@@ -126,7 +126,7 @@
     "module": "011_storage/006_undo",
     "texts": [
       "テーブルスペース",
-      "undo ログのページの形式と割り当て"
+      "undo ログが使う segment とページの割り当て"
     ]
   },
   "011_storage/006_undo:elements.undoTablespace": {
@@ -208,7 +208,7 @@
   "011_storage/006_undo:relations.undo-tablespace": {
     "module": "011_storage/006_undo",
     "texts": [
-      "undo ログのページの形式と割り当て"
+      "undo ログが使う segment とページの割り当て"
     ]
   },
   "011_storage/006_undo:relations.log-redo": {
@@ -968,8 +968,8 @@
       "このログの最初の undo ログレコードの位置",
       "フラグ",
       "XA と GTID の欄があるかの印",
-      "DDL の印",
-      "DDL のトランザクション",
+      "ディクショナリを変更したかの印",
+      "ディクショナリを変更するトランザクション (e.g. DDL)",
       "テーブル ID",
       "古い形式の欄 (使わない)",
       "次の undo ログヘッダー",

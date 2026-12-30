@@ -29,32 +29,21 @@ flows: {
 				notes: ["対応は、テーブルスペースを開くときに使う"]
 				actor: "ストレージエンジン"
 				next:  "is-duplicate"
+				links: [{to: "rules.open-by-found-path"}]
 			}
 			"is-duplicate": {
 				kind:       "decision"
 				question:   "同じテーブルスペース ID のファイルが 2 つ以上あるか"
 				yes:        "stop"
-				no:         "validate"
 				quantities: [{subject: "同じテーブルスペース ID のファイルの数", op: ">=", value: 2, unit: "つ"}]
 			}
 			"stop": {
 				kind: "action"
 				text: "起動を止める"
 			}
-			"validate": {
-				kind:  "action"
-				text:  "ディクショナリが持つテーブルスペースのパスを、発見したファイルと照らし合わせる"
-				actor: "ストレージエンジン"
-				links: [
-					{to: "elements.dictionary"},
-					{to: "rules.validate-paths"},
-					{to: "rules.validate-skip"},
-					{to: "rules.validate-config"},
-				]
-			}
 		}
 		links:  [{to: "responsibilities.discover", as: "refines"}]
-		source: {section: "起動時のファイルの発見", lines: [376, 377, 378, 379, 380, 381]}
+		source: {section: "起動時のファイルの発見", lines: [376, 377, 378, 379, 380]}
 	}
 	"create-tablespace": {
 		of:      "fsp.tablespace"
@@ -118,50 +107,20 @@ flows: {
 		]
 		source: [
 			{section: "テーブルスペース", lines: [103, 104]},
-			{section: "テーブルごとのテーブルスペースの作成と削除", lines: [389, 390, 391, 392, 393, 394, 395]},
+			{section: "テーブルごとのテーブルスペースの作成と削除", lines: [385, 386, 387, 388, 389, 390, 391]},
 		]
 		differsFromMySQL: ["steps"]
 	}
 }
 
 rules: {
-	"validate-paths": {
-		of:     "fsp.tablespace"
-		shape:  "lookup"
-		on:     "ディクショナリが持つテーブルスペースのパスを、発見したファイルと照らし合わせる"
-		name:   "照らし合わせの結果とストレージエンジンの動作"
-		keys:   ["結果"]
-		values: ["動作"]
-		rows: [
-			{key: ["発見したファイルの場所が違う"], value: ["ディクショナリのパスを発見した場所に直す"]},
-			{key: ["テーブルスペースを発見できなかった"], value: ["ディクショナリのパスで開く"]},
-		]
-		actor: "ストレージエンジン"
-		links: [
-			{to: "flows.discover-files", part: "steps.validate", as: "refines"},
-			{to: "elements.dictionary"},
-		]
-		source: {section: "起動時のファイルの発見", lines: [381, 382, 383]}
-	}
-	"validate-skip": {
-		of:        "fsp.tablespace"
-		shape:     "invariant"
-		on:        "照らし合わせを止める設定"
-		statement: "クラッシュリカバリの要らない起動で undo テーブルスペースだけを照らし合わせる"
-		links: [
-			{to: "rules.validate-paths", as: "refines"},
-			{to: "rules.validate-config"},
-			{to: "elements.fsp.tablespace", part: "kinds.undo テーブルスペース"},
-		]
-		source:           {section: "起動時のファイルの発見", lines: [384]}
-		differsFromMySQL: true
-	}
-	"validate-config": {
+	"open-by-found-path": {
 		of:               "fsp.tablespace"
 		shape:            "invariant"
-		statement:        "照らし合わせるかはサーバーの設定ファイルの値で持ち、既定は照らし合わせる"
-		links:            [{to: "rules.validate-paths"}]
-		source:           {section: "起動時のファイルの発見", lines: [385]}
+		statement:        "テーブルスペースは、起動時の走査で作ったテーブルスペース ID とパスの対応が持つパスだけで開く"
+		actor:            "ストレージエンジン"
+		links:            [{to: "flows.discover-files", part: "steps.map", as: "refines"}]
+		source:           {section: "起動時のファイルの発見", lines: [381]}
 		differsFromMySQL: true
 	}
 	"delete-tablespace": {
@@ -175,6 +134,6 @@ rules: {
 			{to: "elements.ddl"},
 			{to: "elements.ddlLog"},
 		]
-		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [396]}
+		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [392]}
 	}
 }

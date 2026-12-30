@@ -179,13 +179,6 @@
       "ファイルの削除を記録する"
     ]
   },
-  "011_storage/002_tablespace:elements.dictionary": {
-    "module": "011_storage/002_tablespace",
-    "texts": [
-      "ディクショナリ",
-      "テーブルスペースのパスを持つ"
-    ]
-  },
   "011_storage/002_tablespace:elements.miniTransaction": {
     "module": "011_storage/002_tablespace",
     "texts": [
@@ -300,12 +293,6 @@
     "module": "011_storage/002_tablespace",
     "texts": [
       "ファイルの削除を記録する"
-    ]
-  },
-  "011_storage/002_tablespace:relations.dictionary-tablespace": {
-    "module": "011_storage/002_tablespace",
-    "texts": [
-      "テーブルスペースのパスを持つ"
     ]
   },
   "011_storage/002_tablespace:relations.mini-transaction-tablespace": {
@@ -513,8 +500,7 @@
       "同じテーブルスペース ID のファイルが 2 つ以上あるか",
       "同じテーブルスペース ID のファイルの数",
       "つ",
-      "起動を止める",
-      "ディクショナリが持つテーブルスペースのパスを、発見したファイルと照らし合わせる"
+      "起動を止める"
     ]
   },
   "011_storage/002_tablespace:flows.create-tablespace": {
@@ -849,6 +835,22 @@
       "max(ディクショナリヘッダーの最大値, メモリ上の最大値) + 1",
       "ストレージエンジン",
       "最大値はディクショナリヘッダーに永続化する"
+    ]
+  },
+  "011_storage/002_tablespace:rules.open-by-found-path": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルスペースは、起動時の走査で作ったテーブルスペース ID とパスの対応が持つパスだけで開く",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.delete-tablespace": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルの削除",
+      "ファイルの削除を DDL ログに記録する",
+      "コミットの後の再生でファイルを消す",
+      "ストレージエンジン"
     ]
   },
   "011_storage/002_tablespace:rules.reserve-extents": {
@@ -1433,42 +1435,6 @@
       "ストレージエンジンは、B+Tree の分割などの前に必要な extent を予約する",
       "1 extent 未満の小さなテーブルスペース",
       "ページ数の空きだけを確かめる",
-      "ストレージエンジン"
-    ]
-  },
-  "011_storage/002_tablespace:rules.validate-paths": {
-    "module": "011_storage/002_tablespace",
-    "texts": [
-      "ディクショナリが持つテーブルスペースのパスを、発見したファイルと照らし合わせる",
-      "照らし合わせの結果とストレージエンジンの動作",
-      "結果",
-      "動作",
-      "発見したファイルの場所が違う",
-      "ディクショナリのパスを発見した場所に直す",
-      "テーブルスペースを発見できなかった",
-      "ディクショナリのパスで開く",
-      "ストレージエンジン"
-    ]
-  },
-  "011_storage/002_tablespace:rules.validate-skip": {
-    "module": "011_storage/002_tablespace",
-    "texts": [
-      "照らし合わせを止める設定",
-      "クラッシュリカバリの要らない起動で undo テーブルスペースだけを照らし合わせる"
-    ]
-  },
-  "011_storage/002_tablespace:rules.validate-config": {
-    "module": "011_storage/002_tablespace",
-    "texts": [
-      "照らし合わせるかはサーバーの設定ファイルの値で持ち、既定は照らし合わせる"
-    ]
-  },
-  "011_storage/002_tablespace:rules.delete-tablespace": {
-    "module": "011_storage/002_tablespace",
-    "texts": [
-      "テーブルの削除",
-      "ファイルの削除を DDL ログに記録する",
-      "コミットの後の再生でファイルを消す",
       "ストレージエンジン"
     ]
   },
@@ -2169,15 +2135,13 @@
       "走査に足すディレクトリ",
       "見つけたファイル",
       "ID とパスの対応",
-      "ディクショナリのパス",
       "起動を止める",
       "走査する",
       "先頭のページ",
       "の ID を読む",
       "同じ ID のファイルが 2 つ以上ある",
-      "場所が違えば、",
-      "見つけた場所に直す",
-      "ファイルが見つからないテーブルスペースは、ディクショナリのパスで開く"
+      "テーブルスペースは、",
+      "この対応が持つパスだけで開く"
     ]
   },
   "src/pages/tablespace-overview/figures/extent.ts": {
@@ -2498,8 +2462,6 @@
       "先頭のページに、テーブルスペース ID を持つ",
       "ID とパスの対応",
       "テーブルスペースを開くときに、ID からファイルを探すために使う",
-      "ディクショナリのパス",
-      "ディクショナリが、テーブルスペースごとに持つファイルのパス",
       "起動を止める",
       "どちらのファイルを使うかを決められないので、起動しない"
     ]

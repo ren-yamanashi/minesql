@@ -91,7 +91,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [42]},
-			{section: "ノード", lines: [167]},
+			{section: "ノード", lines: [169]},
 		]
 	}
 	"btree.node.pageHeader": {
@@ -119,7 +119,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [43, 44, 45, 46, 47]},
-			{section: "ノード", lines: [118]},
+			{section: "ノード", lines: [119]},
 		]
 	}
 	"btree.node.pageDirectory": {
@@ -158,7 +158,7 @@ elements: {
 			{to: "elements.btree.node.record"},
 			{to: "layouts.page", part: "fields.レコードの領域"},
 		]
-		source: {section: "ノード", lines: [171]}
+		source: {section: "ノード", lines: [173]}
 	}
 	"btree.node.freeSpace": {
 		name:    "空き領域"
@@ -171,7 +171,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [54]},
-			{section: "ノード", lines: [172]},
+			{section: "ノード", lines: [174]},
 		]
 	}
 	"btree.node.trailer": {
@@ -179,7 +179,7 @@ elements: {
 		parent:  "btree.node"
 		summary: "どのページにもある共通のトレーラー"
 		links:   [{to: "layouts.page", part: "fields.トレーラー"}]
-		source:  {section: "ノード", lines: [174]}
+		source:  {section: "ノード", lines: [176]}
 	}
 	"btree.node.record": {
 		name:    "レコード"
@@ -266,7 +266,7 @@ elements: {
 		name:     "データディクショナリ"
 		boundary: true
 		links:    [{to: "elements.btree.index", part: "attributes.ルートノードのページ番号"}]
-		source:   {section: "インデックス", lines: [95]}
+		source:   {section: "インデックス", lines: [96]}
 	}
 	"openTable": {name: "開いたテーブル", boundary: true, summary: "行の読み書き", source: {section: "構成要素", lines: [83]}}
 	"purge": {
@@ -279,6 +279,14 @@ elements: {
 		]
 		source: [{section: "構成要素", lines: [85]}, {section: "担うこと", lines: [17]}]
 	}
+	"rollback": {
+		name:     "ロールバック"
+		boundary: true
+		summary:  "レコードを消す要求"
+		refs:     [{kind: "module", target: "011_storage/006_undo"}]
+		links:    [{to: "elements.btree.node.record"}]
+		source:   [{section: "構成要素", lines: [86]}, {section: "担うこと", lines: [17]}]
+	}
 	"ddl": {
 		name:     "DDL"
 		boundary: true
@@ -288,7 +296,7 @@ elements: {
 			{to: "responsibilities.create-free"},
 			{to: "elements.btree.index"},
 		]
-		source: {section: "構成要素", lines: [86]}
+		source: {section: "構成要素", lines: [87]}
 	}
 	"statistics": {
 		name:     "統計の計算"
@@ -298,7 +306,7 @@ elements: {
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "elements.btree.index"},
 		]
-		source: [{section: "構成要素", lines: [87]}, {section: "担うこと", lines: [21]}]
+		source: [{section: "構成要素", lines: [88]}, {section: "担うこと", lines: [21]}]
 	}
 	"optimizer": {
 		name:     "オプティマイザ"
@@ -308,7 +316,7 @@ elements: {
 			{to: "flows.estimate-rows"},
 			{to: "elements.btree.index"},
 		]
-		source: {section: "区間の行数の見積もり", lines: [550]}
+		source: {section: "区間の行数の見積もり", lines: [553]}
 	}
 	"tablespace": {
 		name:     "テーブルスペース"
@@ -357,8 +365,8 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [52]},
-			{section: "ノード", lines: [197]},
-			{section: "レコード", lines: [246, 257, 265]},
+			{section: "ノード", lines: [199]},
+			{section: "レコード", lines: [248, 259, 267]},
 		]
 	}
 	"slot-owned-records": {
@@ -368,7 +376,7 @@ relations: {
 		label:  "所有する"
 		count:  "4〜8 (先頭のスロットは 1、末尾のスロットは 1〜8)"
 		links:  [{to: "rules.slot-owned-count"}]
-		source: {section: "ノード", lines: [106, 112, 113]}
+		source: {section: "ノード", lines: [107, 113, 114]}
 	}
 	"slot-owner": {
 		from:  "btree.node.pageDirectory.slot"
@@ -383,8 +391,8 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [53]},
-			{section: "ノード", lines: [109]},
-			{section: "レコード", lines: [246]},
+			{section: "ノード", lines: [110]},
+			{section: "レコード", lines: [248]},
 		]
 	}
 	"page-header-slots": {
@@ -398,7 +406,7 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [44]},
-			{section: "ノード", lines: [180]},
+			{section: "ノード", lines: [182]},
 		]
 	}
 	"page-header-record-count": {
@@ -414,7 +422,7 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [44]},
-			{section: "ノード", lines: [182, 188]},
+			{section: "ノード", lines: [184, 190]},
 		]
 	}
 	"page-header-last-insert": {
@@ -433,8 +441,8 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [46]},
-			{section: "ノード", lines: [119, 185]},
-			{section: "レコード", lines: [246]},
+			{section: "ノード", lines: [120, 187]},
+			{section: "レコード", lines: [248]},
 		]
 	}
 	"page-header-free-list-head": {
@@ -448,7 +456,7 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [45]},
-			{section: "ノード", lines: [183]},
+			{section: "ノード", lines: [185]},
 		]
 	}
 	"page-header-free-list-size": {
@@ -462,7 +470,7 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [45]},
-			{section: "ノード", lines: [184]},
+			{section: "ノード", lines: [186]},
 		]
 	}
 	"free-list-records": {
@@ -473,10 +481,10 @@ relations: {
 		links: [{to: "rules.free-list-push"}]
 		source: [
 			{section: "構成要素", lines: [54]},
-			{section: "ノード", lines: [130]},
+			{section: "ノード", lines: [131]},
 		]
 	}
-	"record-area-records": {from: "btree.node.recordArea", kind: "aggregates", to: "btree.node.record", label: "下端レコードと上端レコード以外を、確保した順に積む", source: {section: "ノード", lines: [169, 170, 171]}}
+	"record-area-records": {from: "btree.node.recordArea", kind: "aggregates", to: "btree.node.record", label: "下端レコードと上端レコード以外を、確保した順に積む", source: {section: "ノード", lines: [171, 172, 173]}}
 	"cursor-record":       {from: "btree.cursor", kind: "references", to: "btree.node.record", source: {section: "構成要素", lines: [81]}}
 	"persistent-cursor":   {from: "btree.persistentCursor", kind: "composes", to: "btree.cursor", count: 1, source: {section: "構成要素", lines: [65, 82]}}
 	"btree-tablespace": {
@@ -493,8 +501,8 @@ relations: {
 		source: [
 			{section: "B+Tree", lines: [5]},
 			{section: "担うこと", lines: [11, 12]},
-			{section: "挿入と分割", lines: [422, 453]},
-			{section: "削除マークと物理削除", lines: [508]},
+			{section: "挿入と分割", lines: [424, 455]},
+			{section: "削除マークと物理削除", lines: [510]},
 		]
 	}
 	"btree-buffer": {
@@ -517,7 +525,7 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [66]},
-			{section: "永続カーソル", lines: [366, 367]},
+			{section: "永続カーソル", lines: [368, 369]},
 		]
 	}
 	"persistent-cursor-mini-transaction": {
@@ -544,8 +552,8 @@ relations: {
 			{to: "flows.update", part: "steps.commit"},
 		]
 		source: [
-			{section: "検索", lines: [404, 405]},
-			{section: "更新", lines: [478]},
+			{section: "検索", lines: [406, 407]},
+			{section: "更新", lines: [480]},
 		]
 	}
 	"open-table-cursor": {from: "openTable", kind: "uses", to: "btree.cursor", label: "行の読み書きに使う", source: {section: "構成要素", lines: [83]}}
@@ -561,7 +569,7 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [83, 84]},
-			{section: "永続カーソル", lines: [379, 380]},
+			{section: "永続カーソル", lines: [381, 382]},
 		]
 	}
 	"purge-cursor": {
@@ -575,13 +583,24 @@ relations: {
 			{section: "構成要素", lines: [85]},
 		]
 	}
+	"rollback-cursor": {
+		from:  "rollback"
+		kind:  "uses"
+		to:    "btree.cursor"
+		label: "レコードを消す"
+		links: [{to: "responsibilities.delete", part: "cases.2"}]
+		source: [
+			{section: "担うこと", lines: [17]},
+			{section: "構成要素", lines: [86]},
+		]
+	}
 	"ddl-index": {
 		from:   "ddl"
 		kind:   "uses"
 		to:     "btree.index"
 		label:  "作成・解放・構築する"
 		links:  [{to: "responsibilities.create-free"}]
-		source: {section: "構成要素", lines: [86]}
+		source: {section: "構成要素", lines: [87]}
 	}
 	"statistics-node": {
 		from:  "statistics"
@@ -594,7 +613,7 @@ relations: {
 		]
 		source: [
 			{section: "担うこと", lines: [21]},
-			{section: "構成要素", lines: [87]},
+			{section: "構成要素", lines: [88]},
 		]
 	}
 	"dictionary-index": {
@@ -603,7 +622,7 @@ relations: {
 		to:     "btree.index"
 		label:  "定義がルートノードのページ番号を持つ"
 		links:  [{to: "elements.btree.index", part: "attributes.ルートノードのページ番号"}]
-		source: {section: "インデックス", lines: [95]}
+		source: {section: "インデックス", lines: [96]}
 	}
 	"optimizer-index": {
 		from:   "optimizer"
@@ -611,23 +630,23 @@ relations: {
 		to:     "btree.index"
 		label:  "区間の行数の見積もりを要求する"
 		links:  [{to: "flows.estimate-rows"}]
-		source: {section: "区間の行数の見積もり", lines: [550]}
+		source: {section: "区間の行数の見積もり", lines: [553]}
 	}
 }
 
 references: {
 	"refman-index-types": {
-		source: {section: "参考資料", lines: [662]}
+		source: {section: "参考資料", lines: [665]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.1 クラスタインデックスとセカンダリインデックス"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-index-types.html"
 	}
 	"refman-physical-structure": {
-		source: {section: "参考資料", lines: [663]}
+		source: {section: "参考資料", lines: [666]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.2.2 InnoDB インデックスの物理構造"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-physical-structure.html"
 	}
 	"refman-row-format": {
-		source: {section: "参考資料", lines: [664]}
+		source: {section: "参考資料", lines: [667]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.10 InnoDB の行フォーマット"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-row-format.html"
 	}
@@ -635,15 +654,15 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [92, 98, 104, 228, 235, 303, 311, 322, 336, 361, 381, 636]
+		lines:  [93, 99, 105, 230, 237, 305, 313, 324, 338, 363, 383, 639]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"mysql-only": {
-		lines:  [240, 241, 244]
+		lines:  [242, 243, 246]
 		reason: "MineSQL が従わない MySQL の仕様 (NULL ビットマップの長さ、行 ID、ページ外格納)。MineSQL の仕様は rules の no-null-bitmap、no-row-id、no-off-page が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [99, 100, 229, 230, 231, 304, 305, 306, 307, 323, 324, 382, 383, 441, 637, 638, 657, 658]
+		lines:  [100, 101, 231, 232, 233, 306, 307, 308, 309, 325, 326, 384, 385, 443, 640, 641, 660, 661]
 		part:   "行の括弧にある、MySQL との違いと MySQL と同じことの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあるか同じかは、行を引く項目の differsFromMySQL が持つ"
 	}

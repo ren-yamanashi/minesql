@@ -1,7 +1,7 @@
 # エラーの一覧
 
-- サーバーがクライアントに返す `Error` の番号、SQLSTATE、メッセージの一覧
-- 各層の仕様書は、場面とエラー名だけを書き、番号とメッセージはこの一覧を参照する
+- サーバーがクライアントに返す `Error` と警告の番号、SQLSTATE、メッセージの一覧
+- 各層の仕様書は、場面と、エラーか警告の名前だけを書き、番号とメッセージはこの一覧を参照する
 - 同じ場面には、どの層で起きても同じエラーを返す
 
 ## エラーの形
@@ -14,7 +14,9 @@
 - 深刻度の意味は [communication_flow.md](../001_protocol/communication_flow.md#メッセージのやり取りの規則) のとおり
   - `ERROR` は、実行中のシーケンスを中断し、セッションを続ける
   - `FATAL` は、セッションを閉じ、サーバーは接続を閉じる
-- エラー名 (`ER_` で始まる名前) は番号を指す名前で、通信路には流れない
+- エラー名 (`ER_` か `WARN_` で始まる名前) は番号を指す名前で、通信路には流れない
+- 警告は、`Error` でなく警告の Notice で送り、番号とメッセージだけを持つ ([communication_flow.md](../001_protocol/communication_flow.md#メッセージのやり取りの規則))
+  - 警告をエラーに格上げしたときは、同じ番号の `Error` を返す
 
 ### SQLSTATE の決まり方
 
@@ -153,17 +155,32 @@ X Plugin が作るエラーで、SQLSTATE はすべて `HY000`
 | `CREATE SCHEMA` のスキーマが既にある | `ER_DB_CREATE_EXISTS`   | 1007 | `HY000`  | `Can't create database '%-.192s'; database exists`      |
 | `DROP SCHEMA` のスキーマが存在しない | `ER_DB_DROP_EXISTS`     | 1008 | `HY000`  | `Can't drop database '%-.192s'; database doesn't exist` |
 
+### 式の評価
+
+| 場面                                                                                                          | エラー名                   | 番号 | SQLSTATE | メッセージの書式                              |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------- | ---- | -------- | --------------------------------------------- |
+| `LIKE` の `ESCAPE` の値が 2 文字以上                                                                          | `ER_WRONG_ARGUMENTS`       | 1210 | `HY000`  | `Incorrect arguments to %s`                   |
+| 0 で除算した                                                                                                  | `ER_DIVISION_BY_ZERO`      | 1365 | `22012`  | `Division by 0`                               |
+| 数値として読めない文字を含む文字列か、値が 8 バイトに収まらない 16 進数・2 進数のリテラルを、数値として使った | `ER_TRUNCATED_WRONG_VALUE` | 1292 | `22007`  | `Truncated incorrect %-.64s value: '%-.128s'` |
+
+- 1210 の `%s` には `ESCAPE` が入る
+- 1292 は、SELECT では警告で返し、INSERT / UPDATE / DELETE では `Error` で返す ([型の規則](../008_prepare/type_rules.md#文字列と数値の変換))
+  - 1 つ目の `%s` には、文字列なら `DOUBLE`、16 進数・2 進数のリテラルなら `BINARY` が入る
+  - 例: `SELECT '12abc' + 0` は `Truncated incorrect DOUBLE value: '12abc'` になる
+
 ### 書き込みの値と制約
 
-| 場面                                                 | エラー名                             | 番号 | SQLSTATE | メッセージの書式                                                             |
-| ---------------------------------------------------- | ------------------------------------ | ---- | -------- | ---------------------------------------------------------------------------- |
-| 主キーまたはユニークインデックスの値が重複する       | `ER_DUP_ENTRY`                       | 1062 | `23000`  | `Duplicate entry '%-.64s' for key '%-.385s'`                                 |
-| `VARCHAR(n)` のカラムに n 文字を超える文字列を入れた | `ER_DATA_TOO_LONG`                   | 1406 | `22001`  | `Data too long for column '%s' at row %ld`                                   |
-| `INT` のカラムに範囲外の整数を入れた                 | `ER_WARN_DATA_OUT_OF_RANGE`          | 1264 | `22003`  | `Out of range value for column '%s' at row %ld`                              |
-| `INT` のカラムに整数として読めない文字列を入れた     | `ER_TRUNCATED_WRONG_VALUE_FOR_FIELD` | 1366 | `HY000`  | `Incorrect %-.32s value: '%-.128s' for column '%.192s' at row %ld`           |
-| `INSERT` の値の個数がカラムの個数と違う              | `ER_WRONG_VALUE_COUNT_ON_ROW`        | 1136 | `21S01`  | `Column count doesn't match value count at row %ld`                          |
-| 子のテーブルから参照されている親の行を更新・削除した | `ER_ROW_IS_REFERENCED_2`             | 1451 | `23000`  | `Cannot delete or update a parent row: a foreign key constraint fails%.192s` |
-| 子のテーブルに、親のテーブルにない値を入れた         | `ER_NO_REFERENCED_ROW_2`             | 1452 | `23000`  | `Cannot add or update a child row: a foreign key constraint fails%.192s`     |
+| 場面                                                                                 | エラー名                             | 番号 | SQLSTATE | メッセージの書式                                                             |
+| ------------------------------------------------------------------------------------ | ------------------------------------ | ---- | -------- | ---------------------------------------------------------------------------- |
+| 主キーまたはユニークインデックスの値が重複する                                       | `ER_DUP_ENTRY`                       | 1062 | `23000`  | `Duplicate entry '%-.64s' for key '%-.385s'`                                 |
+| `VARCHAR(n)` のカラムに n 文字、`VARBINARY(n)` のカラムに n バイトを超える値を入れた | `ER_DATA_TOO_LONG`                   | 1406 | `22001`  | `Data too long for column '%s' at row %ld`                                   |
+| `INT` のカラムに範囲外の整数を入れた                                                 | `ER_WARN_DATA_OUT_OF_RANGE`          | 1264 | `22003`  | `Out of range value for column '%s' at row %ld`                              |
+| `INT` のカラムに整数として読めない文字列を入れた                                     | `ER_TRUNCATED_WRONG_VALUE_FOR_FIELD` | 1366 | `HY000`  | `Incorrect %-.32s value: '%-.128s' for column '%.192s' at row %ld`           |
+| `INT` のカラムに、先頭だけを整数として読める文字列を入れた                           | `WARN_DATA_TRUNCATED`                | 1265 | `01000`  | `Data truncated for column '%s' at row %ld`                                  |
+| `INSERT` で、既定値のないカラムの値を省いた                                          | `ER_NO_DEFAULT_FOR_FIELD`            | 1364 | `HY000`  | `Field '%-.192s' doesn't have a default value`                               |
+| `INSERT` の値の個数がカラムの個数と違う                                              | `ER_WRONG_VALUE_COUNT_ON_ROW`        | 1136 | `21S01`  | `Column count doesn't match value count at row %ld`                          |
+| 子のテーブルから参照されている親の行を更新・削除した                                 | `ER_ROW_IS_REFERENCED_2`             | 1451 | `23000`  | `Cannot delete or update a parent row: a foreign key constraint fails%.192s` |
+| 子のテーブルに、親のテーブルにない値を入れた                                         | `ER_NO_REFERENCED_ROW_2`             | 1452 | `23000`  | `Cannot add or update a child row: a foreign key constraint fails%.192s`     |
 
 - 1062 の番号は `ER_DUP_ENTRY` のものだが、書式は `ER_DUP_ENTRY_WITH_KEY_NAME` (1586) のものを使う
   - 1 つ目の `%s` には重複した値が、2 つ目の `%s` には「テーブル名.インデックス名」が入る
@@ -186,6 +203,15 @@ Cannot add or update a child row: a foreign key constraint fails (`db1`.`c`, CON
 | ------------------------------------------------------------ | ---------------------- | ---- | -------- | -------------------------------------------------------------------- |
 | ロックの待ちが上限の時間を超えた                             | `ER_LOCK_WAIT_TIMEOUT` | 1205 | `HY000`  | `Lock wait timeout exceeded; try restarting transaction`             |
 | デッドロックを検出し、このトランザクションをロールバックした | `ER_LOCK_DEADLOCK`     | 1213 | `40001`  | `Deadlock found when trying to get lock; try restarting transaction` |
+
+### 使えないインデックス
+
+| 場面                                                | エラー名               | 番号 | SQLSTATE | メッセージの書式                                         |
+| --------------------------------------------------- | ---------------------- | ---- | -------- | -------------------------------------------------------- |
+| 作成より古い Read View で、そのインデックスを読んだ | `ER_TABLE_DEF_CHANGED` | 1412 | `HY000`  | `Table definition has changed, please retry transaction` |
+| 破損の印のあるインデックスを読んだ                  | `ER_INDEX_CORRUPT`     | 1712 | `HY000`  | `Index %s is corrupted`                                  |
+
+- 1712 の `%s` には、インデックスの名前が入る
 
 ### ヒストグラム
 

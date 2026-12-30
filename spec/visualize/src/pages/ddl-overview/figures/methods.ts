@@ -55,7 +55,7 @@ export const methodsFigure: Figure = {
     { x: OLD, y: INSTANT + 86, text: "追加より前の行を読むときは、定義に控えた既定値を値にする" },
     { x: 40, y: KEPT + 86, text: "ADD INDEX、ADD UNIQUE、DROP INDEX" },
     { x: OLD, y: KEPT + 86, text: "DROP INDEX では、作らずに、そのインデックスの B+Tree を解放する" },
-    { x: 40, y: REBUILT + 86, text: "ADD PRIMARY KEY、NULL を許すかどうかの変更" },
+    { x: 40, y: REBUILT + 86, text: "ADD PRIMARY KEY (DROP PRIMARY KEY と同時に指定)" },
     { x: 40, y: COPIED + 86, text: "MODIFY COLUMN による型の変更、ADD FOREIGN KEY" },
     { x: OLD, y: COPIED + 86, text: "サーバーがコピーの前に印を付けさせ、挿入で undo ログと行ロックを省く" },
     { x: 40, y: 690, text: "1 つの ALTER TABLE に INSTANT でできない変更が 1 つでもあれば、全体を INSTANT にしない" },

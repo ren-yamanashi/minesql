@@ -17,7 +17,6 @@ rules: {
 			{key: ["`DROP PRIMARY KEY`"], value: ["`ADD PRIMARY KEY` と同時に指定すれば、INPLACE でテーブルを作り直す"]},
 			{key: ["`MODIFY COLUMN` による型の変更"], value: ["COPY"]},
 			{key: ["`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更"], value: ["INPLACE で、定義の長さだけを書き換える"]},
-			{key: ["`MODIFY COLUMN` で NULL を許すかどうかだけを変える変更"], value: ["INPLACE で、テーブルを作り直す"]},
 			{key: ["`ADD FOREIGN KEY`"], value: ["COPY で、既存の行を検査する"]},
 			{key: ["`DROP FOREIGN KEY`"], value: ["INPLACE で、テーブルを作り直さない"]},
 		]
@@ -26,7 +25,7 @@ rules: {
 			{to: "rules.instant-fallback", from: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`"},
 			{to: "rules.rename-referenced-column", from: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`"},
 			{to: "rules.drop-primary-key", from: "rows.`DROP PRIMARY KEY`"},
-			{to: "rules.not-null-change", from: "rows.`MODIFY COLUMN` で NULL を許すかどうかだけを変える変更"},
+			{to: "rules.no-nullability-change"},
 			{to: "rules.instant-whole-statement"},
 			{to: "rules.varchar-length", from: "rows.`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更"},
 			{to: "rules.add-foreign-key", from: "rows.`ADD FOREIGN KEY`"},
@@ -34,8 +33,8 @@ rules: {
 			{to: "flows.inplace"},
 			{to: "rules.set-copy-mark"},
 		]
-		source:           {section: "方式の判定", lines: list.Concat([[168, 169, 170, 172], list.Range(174, 179, 1), [180, 181]])}
-		differsFromMySQL: ["rows.`MODIFY COLUMN` で NULL を許すかどうかだけを変える変更", "rows.`ADD FOREIGN KEY`"]
+		source:           {section: "方式の判定", lines: list.Concat([[168, 169, 170, 172], list.Range(174, 178, 1), [180, 181]])}
+		differsFromMySQL: ["rows.`ADD FOREIGN KEY`"]
 	}
 	"varchar-length": {
 		of:        "ddl"
@@ -116,13 +115,12 @@ rules: {
 		]
 		source: {section: "方式の判定", lines: [193]}
 	}
-	"not-null-change": {
+	"no-nullability-change": {
 		of:               "ddl"
 		shape:            "invariant"
-		on:               "NULL を許さない定義にする変更"
-		statement:        "常に INPLACE でテーブルを作り直す"
-		reasons:          [{text: "MineSQL は strict モードに固定するため"}]
-		links:            [{to: "rules.alter-method", part: "rows.`MODIFY COLUMN` で NULL を許すかどうかだけを変える変更", as: "refines"}]
+		statement:        "NULL を許すかどうかだけを変える変更は持たない"
+		reasons:          [{text: "NULL を持たないため"}]
+		links:            [{to: "rules.alter-method"}]
 		source:           {section: "方式の判定", lines: [199]}
 		differsFromMySQL: true
 	}
