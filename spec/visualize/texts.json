@@ -11545,6 +11545,793 @@
       "AUTO_INCREMENT の採番のロックのモード"
     ]
   },
+  "011_storage/008_transaction:elements.transaction": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクションの仕組み",
+      "ストレージエンジンのトランザクションの開始、コミット、ロールバック"
+    ]
+  },
+  "011_storage/008_transaction:elements.transaction.trx": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクション",
+      "内部セッションごとに 1 つあり、終わると次のトランザクションに使い直す",
+      "状態",
+      "未開始",
+      "進行中",
+      "コミット済み",
+      "トランザクション ID",
+      "トランザクション番号",
+      "分離レベル",
+      "ステートメントが最初にテーブルを使うときにサーバーから受け取る",
+      "読み取り専用かの印",
+      "`autocommit` のロックを取らない読み取りかの印",
+      "割り当てた undo ログ",
+      "行ロックの一覧",
+      "ステートメントの開始時点のセーブポイント",
+      "内部セッションごとのトランザクションの数",
+      "つ"
+    ]
+  },
+  "011_storage/008_transaction:elements.transaction.idCounter": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ID のカウンタ",
+      "トランザクション ID とトランザクション番号を、1 つの通し番号から払い出すカウンタ",
+      "通し番号",
+      "つ"
+    ]
+  },
+  "011_storage/008_transaction:elements.transaction.activeList": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "進行中の読み書きのトランザクションの一覧",
+      "ID の配列、ID から引く表、番号の一覧の 3 つからなる",
+      "一覧を作るものの数",
+      "つ"
+    ]
+  },
+  "011_storage/008_transaction:elements.transaction.activeList.ids": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ID の配列",
+      "読み書きのトランザクションの ID を並べたもの"
+    ]
+  },
+  "011_storage/008_transaction:elements.transaction.activeList.table": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ID から引く表",
+      "読み書きのトランザクションを ID で引く表"
+    ]
+  },
+  "011_storage/008_transaction:elements.transaction.activeList.numbers": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "番号の一覧",
+      "トランザクション番号を取ったトランザクションを、番号の順に並べたもの"
+    ]
+  },
+  "011_storage/008_transaction:elements.transaction.savepoint": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "セーブポイント",
+      "戻す先を表す、undo ログレコードの番号 1 つ",
+      "セーブポイントが持つ undo ログレコードの番号",
+      "つ"
+    ]
+  },
+  "011_storage/008_transaction:elements.internalSession": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "内部セッション",
+      "コミットとロールバックを指示する"
+    ]
+  },
+  "011_storage/008_transaction:elements.undo": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "undo ログ",
+      "undo ログと、undo ログの状態の書き換えを定める"
+    ]
+  },
+  "011_storage/008_transaction:elements.readView": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "作るときに ID の配列と、番号の一覧の最小の番号をコピーする"
+    ]
+  },
+  "011_storage/008_transaction:elements.lock": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "行ロック",
+      "行ロックを定める"
+    ]
+  },
+  "011_storage/008_transaction:elements.redo": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "redo ログ",
+      "redo ログの同期を定める"
+    ]
+  },
+  "011_storage/008_transaction:elements.recovery": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "クラッシュリカバリ",
+      "起動時の未完了のトランザクションの復元を定める"
+    ]
+  },
+  "011_storage/008_transaction:elements.ddl": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "DDL のトランザクションを定める"
+    ]
+  },
+  "011_storage/008_transaction:elements.executor": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "エグゼキュータ",
+      "どのエラーでどこまで戻すかを定める"
+    ]
+  },
+  "011_storage/008_transaction:elements.systemPage": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクションシステムのページ",
+      "ID のカウンタの値を書き出す先"
+    ]
+  },
+  "011_storage/008_transaction:relations.trx-counter": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "読み書きになるときとコミットで払い出しを受ける"
+    ]
+  },
+  "011_storage/008_transaction:relations.trx-list": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "読み書きになるときに入り、コミットで外れる"
+    ]
+  },
+  "011_storage/008_transaction:relations.trx-savepoint": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "持つ"
+    ]
+  },
+  "011_storage/008_transaction:relations.counter-system-page": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "256 ごとに書き出す"
+    ]
+  },
+  "011_storage/008_transaction:relations.read-view-list": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "作るときに ID の配列と、番号の一覧の最小の番号をコピーする"
+    ]
+  },
+  "011_storage/008_transaction:relations.session-trx": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "コミットとロールバックを指示する"
+    ]
+  },
+  "011_storage/008_transaction:responsibilities.start": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "開始",
+      "ステートメントが最初にテーブルを使うとき",
+      "トランザクションを始める",
+      "最初の操作が挿入",
+      "読み書きとして始める",
+      "最初の操作が読み取り",
+      "読み取り専用として始める"
+    ]
+  },
+  "011_storage/008_transaction:responsibilities.switch-to-read-write": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "読み書きへの切り替え",
+      "書き込みの前",
+      "トランザクションを読み書きのトランザクションに切り替える",
+      "切り替えで、トランザクション ID を払い出す"
+    ]
+  },
+  "011_storage/008_transaction:responsibilities.persist-counter": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ID のカウンタの永続化",
+      "トランザクション ID とトランザクション番号のカウンタを書き出す",
+      "再起動の後も、払い出した値を払い出し直さない"
+    ]
+  },
+  "011_storage/008_transaction:responsibilities.manage-list": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "進行中の読み書きのトランザクションの一覧の管理",
+      "トランザクションを、読み書きになるときに一覧に入れ、コミットで外す"
+    ]
+  },
+  "011_storage/008_transaction:responsibilities.commit": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "コミット",
+      "undo ログの状態を書き換えてコミットを記録し、行ロックを解放し、redo ログを同期する"
+    ]
+  },
+  "011_storage/008_transaction:responsibilities.rollback": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ロールバック",
+      "トランザクション全体か、ステートメントの開始時点まで、undo ログで変更を戻す"
+    ]
+  },
+  "011_storage/008_transaction:responsibilities.no-two-phase-commit": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "2 相コミットと XA の準備済みの状態",
+      "持たない",
+      "バイナリログと XA を持たないため"
+    ]
+  },
+  "011_storage/008_transaction:responsibilities.no-named-savepoint": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "名前付きのセーブポイント (`SAVEPOINT`、`ROLLBACK TO SAVEPOINT`、`RELEASE SAVEPOINT`)",
+      "持たない"
+    ]
+  },
+  "011_storage/008_transaction:responsibilities.no-access-mode": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "持たない"
+    ]
+  },
+  "011_storage/008_transaction:responsibilities.no-high-priority": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "高優先度のトランザクションと、ほかのトランザクションの非同期のロールバック",
+      "持たない",
+      "レプリケーションを持たないため"
+    ]
+  },
+  "011_storage/008_transaction:responsibilities.no-commit-concurrency": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "コミットを同時に行うトランザクションの数の制限",
+      "持たない",
+      "InnoDB 8.4 の既定で働かないため"
+    ]
+  },
+  "011_storage/008_transaction:rationales.start-read-only": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "読むだけのトランザクションには ID を払い出さない",
+      "読むだけのトランザクションは一覧に入らず、ほかのトランザクションの Read View を大きくしない"
+    ]
+  },
+  "011_storage/008_transaction:rationales.commit-by-undo-state": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "コミットを undo ログの状態の書き換えで表す",
+      "redo ログにコミットの記録を書かない"
+    ]
+  },
+  "011_storage/008_transaction:rationales.release-before-sync": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "行ロックを解放してから redo ログを同期する",
+      "行ロックを解放する",
+      "redo ログを同期する",
+      "待っていたトランザクションは同期を待たない",
+      "複数のトランザクションの同期を 1 回にまとめやすい"
+    ]
+  },
+  "011_storage/008_transaction:rationales.write-counter-sparsely": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ID のカウンタを 256 ごとに書き出し、払い出すたびのページの書き込みを避ける",
+      "ID のカウンタを書き出す間隔",
+      "起動時に余裕を足すので、書き出していない分の ID を払い出し直さない"
+    ]
+  },
+  "011_storage/008_transaction:rationales.distinguish-by-lower-bound": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "全体のロールバックとステートメントのロールバックを、undo ログレコードの番号の下限だけで区別する"
+    ]
+  },
+  "011_storage/008_transaction:rationales.same-as-innodb": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクションの仕組みは InnoDB 8.4 と同じにする",
+      "持たない機能 (2 相コミット、XA、名前付きのセーブポイント、テーブルロック) の分だけ、状態とセーブポイントを減らす"
+    ]
+  },
+  "011_storage/008_transaction:flows.commit": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "書き込んだトランザクションのコミット",
+      "mini-transaction で undo ログの状態を書き換え、更新 undo ログを History List に入れる",
+      "トランザクション",
+      "undo ログ",
+      "mini-transaction をコミットする",
+      "一覧から外し、Read View を閉じ、状態をコミット済みにする",
+      "一覧",
+      "行ロックをすべて解放する",
+      "行ロック",
+      "挿入 undo ログを解放するか、次のトランザクションのために取っておく",
+      "状態を未開始に戻す",
+      "コミットの LSN まで redo ログを同期する",
+      "redo ログ"
+    ]
+  },
+  "011_storage/008_transaction:rules.commit-instruction": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "内部セッションは、トランザクション全体のコミットとステートメントの終わりを、同じ指示で知らせる",
+      "内部セッション",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_transaction:rules.number-before-state": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "更新 undo ログを持つトランザクションのコミット",
+      "更新 undo ログの状態を書き換える前にトランザクション番号を取る",
+      "トランザクション番号を取る",
+      "更新 undo ログの状態を書き換える"
+    ]
+  },
+  "011_storage/008_transaction:rules.commit-point": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "mini-transaction をコミットした時点で、ファイル上の構造でのコミットが成り立つ"
+    ]
+  },
+  "011_storage/008_transaction:rules.durable-commit": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "redo ログがディスクに届いた時点で、コミットは永続になる"
+    ]
+  },
+  "011_storage/008_transaction:rules.one-counter": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクション ID とトランザクション番号は、1 つのカウンタから払い出す",
+      "トランザクション ID とトランザクション番号を払い出すカウンタの数",
+      "つ"
+    ]
+  },
+  "011_storage/008_transaction:rules.id-timing": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクションが読み書きになる",
+      "トランザクション ID を払い出す"
+    ]
+  },
+  "011_storage/008_transaction:rules.number-timing": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "コミット",
+      "トランザクション番号を払い出す"
+    ]
+  },
+  "011_storage/008_transaction:rules.same-rollback": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクション全体のロールバックと、ステートメントの開始時点までのロールバックは、同じ処理で行う"
+    ]
+  },
+  "011_storage/008_transaction:rules.rollback-order": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "undo ログレコードを新しい順に、セーブポイントの番号まで戻す"
+    ]
+  },
+  "011_storage/008_transaction:rules.savepoint-lower-bound": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "セーブポイントは、そこまで戻すときの undo ログレコードの番号の下限を持つ"
+    ]
+  },
+  "011_storage/008_transaction:rules.record-savepoint": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ステートメントの終わり",
+      "`BEGIN` の中",
+      "今の undo ログレコードの番号を、次のステートメントの開始時点のセーブポイントにする",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_transaction:rules.statement-savepoint-only": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "セーブポイントはステートメントの開始時点のものだけ",
+      "MineSQL は `INSERT IGNORE` と `ON DUPLICATE KEY UPDATE` を持たないので、書き込みのエラーの後は必ずステートメント以上を戻す",
+      "1 行だけ戻す段があっても結果が変わらない"
+    ]
+  },
+  "011_storage/008_transaction:rules.commit-at-statement-end": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ステートメントの終わり",
+      "`BEGIN` の外",
+      "トランザクションをコミットする",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_transaction:rules.close-view-at-statement-end": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ステートメントの終わり",
+      "`BEGIN` の中で READ COMMITTED",
+      "Read View を閉じる",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_transaction:rules.clear-inherit-mark": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ステートメントの終わり",
+      "制約の検査のロックを受け継ぐ印を消す",
+      "ストレージエンジン",
+      "印は READ COMMITTED でだけ付く"
+    ]
+  },
+  "011_storage/008_transaction:rules.reset-auto-increment-count": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ステートメントの終わり",
+      "そのステートメントで AUTO_INCREMENT のために予約した行の数を 0 に戻す",
+      "AUTO_INCREMENT のために予約した行の数",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_transaction:rules.states": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "状態は未開始、進行中、コミット済みの 3 つ",
+      "トランザクションの状態の数",
+      "つ"
+    ]
+  },
+  "011_storage/008_transaction:rules.committed-state": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "コミット済みは、一覧から外してから未開始に戻るまでの短い間の状態"
+    ]
+  },
+  "011_storage/008_transaction:rules.release-after-committed": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "行ロックは、コミット済みにした後に解放する",
+      "コミット済みにする",
+      "行ロックを解放する"
+    ]
+  },
+  "011_storage/008_transaction:rules.reuse": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクションは内部セッションごとに 1 つで、未開始に戻ると ID を 0 にして使い直す",
+      "内部セッションごとのトランザクションの数",
+      "つ",
+      "未開始に戻ったトランザクションの ID"
+    ]
+  },
+  "011_storage/008_transaction:rules.begin-does-not-start": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "`BEGIN` / `START TRANSACTION` は、ストレージエンジンのトランザクションを始めない"
+    ]
+  },
+  "011_storage/008_transaction:rules.begin-commits-previous": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "進行中のトランザクションがある",
+      "`BEGIN` の前に、進行中のトランザクションをコミットする"
+    ]
+  },
+  "011_storage/008_transaction:rules.start-on-first-use": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ステートメントが最初にテーブルを読み書きする",
+      "ストレージエンジンがトランザクションを始める",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_transaction:rules.consistent-snapshot": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ストレージエンジンがトランザクションを始め、同時に Read View を作る",
+      "Read View を作らない",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_transaction:rules.start-read-only": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "最初の操作が読み取りなら、トランザクションは読み取り専用として始まり、トランザクション ID は 0 のまま",
+      "読み取り専用のトランザクションのトランザクション ID"
+    ]
+  },
+  "011_storage/008_transaction:rules.start-read-write": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクションを始める",
+      "最初の操作が挿入",
+      "読み書きとして始める",
+      "トランザクション ID を払い出す",
+      "一覧に追加する",
+      "DDL のトランザクションと、ストレージエンジンが内部で始めるトランザクションも同じ"
+    ]
+  },
+  "011_storage/008_transaction:rules.read-only-not-in-list": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "読み取り専用のトランザクションは、進行中の読み書きのトランザクションの一覧に入らない"
+    ]
+  },
+  "011_storage/008_transaction:rules.autocommit-non-locking-read": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "`BEGIN` の外でロックを取らない SELECT",
+      "`autocommit` のロックを取らない読み取りとして扱う",
+      "このトランザクションは読み取り専用に固定し、読み書きに切り替えない"
+    ]
+  },
+  "011_storage/008_transaction:rules.switch-by-operation": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "操作ごとの、読み書きへの切り替え",
+      "操作",
+      "切り替わるか",
+      "`FOR UPDATE` の対象の探索",
+      "切り替わる",
+      "UPDATE / DELETE の対象の探索",
+      "挿入・更新・削除を始めるとき",
+      "切り替わらず、ID 0 のまま共有の行ロックを持つ",
+      "切り替わらないトランザクションの ID",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_transaction:rules.switch-before-row-lock": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "排他の行ロックを取る前に切り替える",
+      "読み書きに切り替える",
+      "排他の行ロックを取る",
+      "MineSQL はテーブルロックを持たない"
+    ]
+  },
+  "011_storage/008_transaction:rules.switch-steps": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "読み書きへの切り替え",
+      "ロールバックセグメントを割り当てる",
+      "トランザクション ID を払い出す",
+      "進行中の読み書きのトランザクションの一覧に入れる"
+    ]
+  },
+  "011_storage/008_transaction:rules.rewrite-view-creator": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "読み書きへの切り替え",
+      "切り替えの前に作った Read View がある",
+      "Read View の作成者の ID を新しい ID に書き換える",
+      "自分の変更が、自分の Read View から見えるようにするため"
+    ]
+  },
+  "011_storage/008_transaction:rules.sync-after-release": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "redo ログの同期は、行ロックを解放した後に行う",
+      "行ロックを解放する",
+      "redo ログを同期する",
+      "ロックを待っていたトランザクションは、同期を待たずに進める"
+    ]
+  },
+  "011_storage/008_transaction:rules.commit-without-write": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "書き込んでいないトランザクションのコミットは、mini-transaction も redo ログも使わない"
+    ]
+  },
+  "011_storage/008_transaction:rules.commit-without-write-order": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "書き込んでいないトランザクションのコミット",
+      "`FOR UPDATE` などで読み書きに切り替わっている",
+      "`autocommit` のロックを取らない読み取り",
+      "行ロックを解放する",
+      "Read View を閉じる",
+      "未開始に戻る",
+      "一覧から外す",
+      "行ロックを持たないので"
+    ]
+  },
+  "011_storage/008_transaction:rules.whole-rollback-bound": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクション全体のロールバック",
+      "番号の下限は 0",
+      "トランザクション全体のロールバックでの undo ログレコードの番号の下限"
+    ]
+  },
+  "011_storage/008_transaction:rules.whole-rollback-end": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクション全体のロールバック",
+      "undo ログを戻した後に、コミットと同じ手順で終える",
+      "undo ログを戻す",
+      "コミットと同じ手順で終える",
+      "一覧から外し、行ロックを解放する"
+    ]
+  },
+  "011_storage/008_transaction:rules.whole-rollback-sync": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクション全体のロールバック",
+      "コミットと違い、redo ログを同期してから状態を未開始に戻す",
+      "redo ログを同期する",
+      "状態を未開始に戻す"
+    ]
+  },
+  "011_storage/008_transaction:rules.statement-rollback-keeps-locks": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ステートメントの開始時点までのロールバックは、行ロックを解放しない"
+    ]
+  },
+  "011_storage/008_transaction:rules.convert-implicit": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "REPEATABLE READ での、ステートメントの開始時点までのロールバック",
+      "戻すレコードの暗黙のロックを、戻す前に通常の行ロックに変える",
+      "戻すレコードの暗黙のロックを通常の行ロックに変える",
+      "レコードを戻す",
+      "戻したレコードを、ほかのトランザクションがトランザクションの終わりまで変えられないようにするため"
+    ]
+  },
+  "011_storage/008_transaction:rules.rollback-instruction": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "内部セッションは、トランザクション全体のロールバックとステートメントのロールバックを、同じ指示で知らせる",
+      "内部セッション",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_transaction:rules.statement-rollback-outside-begin": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "`BEGIN` の外",
+      "ステートメントのロールバックがトランザクション全体のロールバックになる"
+    ]
+  },
+  "011_storage/008_transaction:rules.rollback-on-disconnect": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "接続が切れる",
+      "進行中のトランザクションがある",
+      "進行中のトランザクションを全体で戻す"
+    ]
+  },
+  "011_storage/008_transaction:rules.rollback-range": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "エラーで戻す範囲",
+      "エラー",
+      "戻す範囲",
+      "デッドロック",
+      "トランザクション全体",
+      "ストレージエンジンが戻し、内部セッションに知らせる",
+      "ロック待ちのタイムアウト",
+      "既定ではステートメントだけ",
+      "重複キーの違反",
+      "ステートメントだけ",
+      "外部キーの違反"
+    ]
+  },
+  "011_storage/008_transaction:rules.timeout-rollback-config": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ロック待ちのタイムアウト",
+      "全体を戻すかはサーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/008_transaction:rules.write-counter": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクション ID かトランザクション番号を払い出す",
+      "払い出した値が 256 の倍数",
+      "カウンタの値をトランザクションシステムのページに書く",
+      "書き込みは専用の mini-transaction で行う",
+      "カウンタの値を書く間隔"
+    ]
+  },
+  "011_storage/008_transaction:rules.counter-at-startup": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "起動時",
+      "カウンタの始まりの値",
+      "次に払い出す値",
+      "ページに書いた値 + 2 × 256",
+      "ページに書いた値",
+      "ストレージエンジンが、トランザクションシステムのページから読むカウンタの値",
+      "ページに書いた値に足す量",
+      "ID と番号は別々のスレッドが並行して払い出せるので、足す量を 2 倍にする",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_transaction:rules.write-back-at-startup": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "起動時",
+      "2 × 256 を足した値は、最初に払い出す前にトランザクションシステムのページへ書き戻す",
+      "2 × 256 を足した値をページへ書き戻す",
+      "払い出しを始める",
+      "ページに書いた値に足す量",
+      "クラッシュと起動を繰り返しても、払い出す値が重ならないようにするため",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_transaction:rules.system-page-position": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクションシステムのページは、システムテーブルスペースの決まったページ番号に置く"
+    ]
+  },
+  "011_storage/008_transaction:rules.ids-sorted": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ID の配列は、ID の小さい順に並ぶ"
+    ]
+  },
+  "011_storage/008_transaction:rules.copy-ids": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "Read View を作る",
+      "ID の配列をコピーする"
+    ]
+  },
+  "011_storage/008_transaction:rules.table-partitions": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "ID から引く表は、ID でいくつかの区画に分けて持つ"
+    ]
+  },
+  "011_storage/008_transaction:rules.table-lookup": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "暗黙のロックを持つかを判定する",
+      "ID から引く表を引く"
+    ]
+  },
+  "011_storage/008_transaction:rules.smallest-number": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "番号の一覧の最小の番号は、Read View が持つパージのためのトランザクション番号の下限になる"
+    ]
+  },
+  "011_storage/008_transaction:rules.stay-in-numbers": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "トランザクション番号を取ったトランザクションは、ID の配列と ID から引く表から外れるまで、番号の一覧に残る"
+    ]
+  },
+  "011_storage/008_transaction:rules.leave-order": {
+    "module": "011_storage/008_transaction",
+    "texts": [
+      "コミット",
+      "ID の配列から外した後に、番号の一覧から外す",
+      "ID の配列から外す",
+      "番号の一覧から外す",
+      "逆の順だと、まだ見えない変更の undo ログをパージが消せてしまう"
+    ]
+  },
   "011_storage/010_recovery:elements.recovery": {
     "module": "011_storage/010_recovery",
     "texts": [
