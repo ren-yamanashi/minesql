@@ -10,7 +10,7 @@ const files: FigureBox[] = [
   { name: "テーブルごとのテーブルスペース", lines: ["テーブル B のファイル"] },
   { name: "共有テーブルスペース", lines: ["minesql.ibd"] },
   { name: "undo テーブルスペース", lines: ["2 つのファイル"], opens: "undo" },
-  { name: "システムテーブルスペース", lines: ["ibdata1"], opens: "system" },
+  { name: "システムテーブルスペース", lines: ["ibdata1 (ID 0)"], opens: "system" },
 ].map((file, at) => ({ x: 350, y: yOf(at), width: 320, height: HEIGHT, ...file }));
 
 const stored: FigureBox[] = [
