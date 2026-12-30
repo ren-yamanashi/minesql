@@ -20,7 +20,7 @@ const deletedAndInserted = [...whole("B", remove("B", 2)), begin("C"), insert("C
 
 export const examples: readonly Example[] = [
   {
-    title: "最初の読み取りで Read View を作る",
+    title: "最初の Consistent Read で Read View を作る",
     server: from(begin("B"), update("B", 1, 11), ...whole("C", update("C", 2, 21)), begin("A")),
     operation: read("A", 1),
   },

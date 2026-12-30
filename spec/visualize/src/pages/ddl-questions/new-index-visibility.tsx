@@ -32,9 +32,9 @@ function Timeline({ first, reading, judged, isUsable, label }: Props) {
 export const newIndexVisibility: Answer = {
   lead: (
     <p>
-      トランザクション A は、DDL より前に始まり、DDL の後にテーブル t を読む。分離レベルは REPEATABLE READ
-      で、最初の読み取りで作った Read View を最後まで使う。インデックスは、作った DDL のトランザクションの ID を持つ。A
-      は DDL の前に t を使っておらず、DDL の間に t の行を変えたトランザクションも無い
+      トランザクション A は、DDL より前に始まり、DDL の後にテーブル t を読む。分離レベルは REPEATABLE READ で、最初の
+      Consistent Read で作った Read View を最後まで使う。インデックスは、作った DDL のトランザクションの ID を持つ。A は
+      DDL の前に t を使っておらず、DDL の間に t の行を変えたトランザクションも無い
     </p>
   ),
   ask: "トランザクション A は、いつ Read View を作ったか",
