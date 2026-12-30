@@ -11,7 +11,7 @@ rules: {
 			{to: "elements.undo.log", part: "kinds.更新 undo ログ"},
 			{to: "rules.log-by-operation"},
 		]
-		source: {section: "undo ログ", lines: [102]}
+		source: {section: "undo ログ", lines: [92]}
 	}
 	"log-state-at-end": {
 		of:        "undo.log"
@@ -33,15 +33,16 @@ rules: {
 			{part: "conditions.1", subject: "undo ログが使うページの数", value: 1, unit: "ページ"},
 			{part: "conditions.2", subject: "使用量", op: "<", value: "ページの 3/4"},
 		]
+		refs: [{kind: "module", target: "011_storage/007_mvcc"}]
 		links: [
 			{to: "elements.undo.log", part: "attributes.状態"},
 			{to: "layouts.segment-header", part: "fields.状態"},
 			{to: "rules.allocate-log", from: "rows.1"},
 			{to: "elements.undo.log", part: "kinds.挿入 undo ログ", from: "rows.2"},
 			{to: "elements.undo.log", part: "kinds.更新 undo ログ", from: "rows.3"},
-			{to: "flows.purge-round", from: "rows.3"},
+			{to: "elements.purge", from: "rows.3"},
 		]
-		source: {section: "undo ログ", lines: [105, 106, 107, 108]}
+		source: {section: "undo ログ", lines: [95, 96, 97, 98]}
 	}
 	"to-history-on-commit": {
 		of:    "undo.historyList"
@@ -54,7 +55,7 @@ rules: {
 			{to: "layouts.log-header", part: "fields.History List の node"},
 			{to: "rules.history-order"},
 		]
-		source: {section: "undo ログ", lines: [109]}
+		source: {section: "undo ログ", lines: [99]}
 	}
 	"own-mini-transaction": {
 		of:        "undo.log"
@@ -67,7 +68,7 @@ rules: {
 			{to: "flows.modify-row", part: "steps.log-redo"},
 			{to: "rules.undo-redo-before-data"},
 		]
-		source: {section: "undo ログ", lines: [110]}
+		source: {section: "undo ログ", lines: [101]}
 	}
 	"delete-mark-flag-init": {
 		of:         "undo.log.header"
@@ -79,7 +80,7 @@ rules: {
 			{to: "layouts.log-header", part: "fields.削除マークを含むかの印", as: "refines"},
 			{to: "elements.undo.log.header", part: "attributes.削除マークを含むかの印"},
 		]
-		source: {section: "undo ログ", lines: [144]}
+		source: {section: "undo ログ", lines: [135]}
 	}
 	"delete-mark-flag-clear": {
 		of:         "undo.log.header"
@@ -88,16 +89,17 @@ rules: {
 		when:       "削除マークも、キーを変える更新も、ページ外のカラムを変える更新もしていない"
 		then:       "0 に直す"
 		quantities: [{part: "then", subject: "削除マークを含むかの印", value: 0}]
+		refs:       [{kind: "module", target: "011_storage/007_mvcc"}]
 		links: [
 			{to: "rules.delete-mark-flag-init", as: "refines"},
 			{to: "layouts.log-header", part: "fields.削除マークを含むかの印"},
-			{to: "rules.skip-log-without-delete-mark"},
+			{to: "elements.purge"},
 			{to: "elements.undo.log.record", part: "kinds.削除マーク", from: "when"},
 			{to: "rules.update-info", part: "rows.1", from: "when"},
 			{to: "rules.off-page-flag", from: "when"},
 			{to: "rules.no-off-page-flag", from: "when"},
 		]
-		source: {section: "undo ログ", lines: [145]}
+		source: {section: "undo ログ", lines: [136]}
 	}
 	"first-record-advance": {
 		of:    "undo.log.header"
@@ -105,11 +107,12 @@ rules: {
 		on:    "パージがログの先頭のページを空ける"
 		then:  "最初のレコードの位置が進む"
 		actor: "パージ"
+		refs:  [{kind: "module", target: "011_storage/007_mvcc"}]
 		links: [
 			{to: "layouts.log-header", part: "fields.最初のレコードの位置", as: "refines"},
-			{to: "rules.free-page", part: "rows.先頭ページ"},
+			{to: "elements.purge"},
 		]
-		source: {section: "undo ログ", lines: [146]}
+		source: {section: "undo ログ", lines: [137]}
 	}
 	"first-header-position": {
 		of:         "undo.log.header"
@@ -120,7 +123,7 @@ rules: {
 			{to: "layouts.segment-header"},
 			{to: "flows.create-log", part: "steps.create-header"},
 		]
-		source: {section: "undo ログ", lines: [148]}
+		source: {section: "undo ログ", lines: [139]}
 	}
 	"no-xa": {
 		of:        "undo.log"
@@ -132,7 +135,7 @@ rules: {
 			{to: "layouts.log-header"},
 			{to: "responsibilities.no-xa-gtid-fields"},
 		]
-		source:           {section: "undo ログ", lines: [150]}
+		source:           {section: "undo ログ", lines: [141]}
 		differsFromMySQL: true
 	}
 	"first-record-position": {
@@ -149,7 +152,7 @@ rules: {
 			{to: "rules.no-xa"},
 			{to: "rules.header-created"},
 		]
-		source:           {section: "undo ログ", lines: [151]}
+		source:           {section: "undo ログ", lines: [142]}
 		differsFromMySQL: true
 	}
 }

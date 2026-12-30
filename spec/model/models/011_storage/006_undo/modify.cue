@@ -82,7 +82,7 @@ flows: {
 			{to: "elements.btree"},
 			{to: "elements.redo"},
 		]
-		source: {section: "行の変更", lines: list.Range(298, 306, 1)}
+		source: {section: "行の変更", lines: list.Range(223, 231, 1)}
 	}
 	"create-log": {
 		of:   "undo.log"
@@ -142,7 +142,7 @@ flows: {
 			{to: "responsibilities.allocate", as: "refines"},
 			{to: "rules.allocate-log", part: "otherwise"},
 		]
-		source: {section: "undo ログの割り当てとページの追加", lines: list.Range(314, 321, 1)}
+		source: {section: "undo ログの割り当てとページの追加", lines: list.Range(239, 246, 1)}
 	}
 }
 
@@ -163,7 +163,7 @@ rules: {
 			{to: "elements.undo.log", part: "kinds.更新 undo ログ", from: "rows.更新と削除マーク"},
 			{to: "rules.two-logs"},
 		]
-		source: {section: "行の変更", lines: [308]}
+		source: {section: "行の変更", lines: [233]}
 	}
 	"undo-redo-before-data": {
 		of:        "undo.log"
@@ -176,7 +176,7 @@ rules: {
 			{to: "elements.redo"},
 			{to: "rules.own-mini-transaction"},
 		]
-		source: {section: "行の変更", lines: [309]}
+		source: {section: "行の変更", lines: [234]}
 	}
 	"allocate-log": {
 		of:    "undo.log"
@@ -195,7 +195,7 @@ rules: {
 			{to: "rules.reuse-update-log", from: "cases.1"},
 			{to: "flows.create-log", from: "otherwise"},
 		]
-		source: {section: "undo ログの割り当てとページの追加", lines: [313]}
+		source: {section: "undo ログの割り当てとページの追加", lines: [238]}
 	}
 	"reuse-insert-log": {
 		of:    "undo.log"
@@ -212,7 +212,7 @@ rules: {
 			{to: "rules.first-header-position"},
 			{to: "rules.header-created"},
 		]
-		source: {section: "undo ログの割り当てとページの追加", lines: [321, 322]}
+		source: {section: "undo ログの割り当てとページの追加", lines: [246, 247]}
 	}
 	"reuse-update-log": {
 		of:    "undo.log"
@@ -233,7 +233,7 @@ rules: {
 			{to: "elements.undo.historyList", from: "notes.1"},
 			{to: "rules.header-created"},
 		]
-		source: {section: "undo ログの割り当てとページの追加", lines: [323, 324, 325, 326]}
+		source: {section: "undo ログの割り当てとページの追加", lines: [248, 249, 250, 251]}
 	}
 	"header-created": {
 		of:    "undo.log.header"
@@ -250,7 +250,7 @@ rules: {
 			{to: "elements.undo.log", part: "attributes.状態", from: "then.2"},
 			{to: "rules.first-record-position"},
 		]
-		source: {section: "undo ログの割り当てとページの追加", lines: [327, 328]}
+		source: {section: "undo ログの割り当てとページの追加", lines: [252, 253]}
 	}
 	"add-page": {
 		of:         "undo.log.page"
@@ -263,7 +263,7 @@ rules: {
 			{to: "flows.modify-row", part: "steps.write-record", as: "refines"},
 			{to: "elements.undo.log.record"},
 		]
-		source: {section: "undo ログの割り当てとページの追加", lines: [329]}
+		source: {section: "undo ログの割り当てとページの追加", lines: [254]}
 	}
 	"fill-before-add": {
 		of:         "undo.log.page"
@@ -275,7 +275,7 @@ rules: {
 			{to: "rules.add-page", as: "precedes"},
 			{to: "layouts.undo-page-header", part: "fields.空きの位置"},
 		]
-		source: {section: "undo ログの割り当てとページの追加", lines: [330]}
+		source: {section: "undo ログの割り当てとページの追加", lines: [255]}
 	}
 	"added-page": {
 		of:        "undo.log.page"
@@ -287,7 +287,7 @@ rules: {
 			{to: "layouts.segment-header", part: "fields.ページのリスト"},
 			{to: "layouts.undo-page-header", part: "fields.ページのリストの node"},
 		]
-		source: {section: "undo ログの割り当てとページの追加", lines: [331]}
+		source: {section: "undo ログの割り当てとページの追加", lines: [256]}
 	}
 	"add-page-limit": {
 		of:    "undo.rollbackSegment"
@@ -299,7 +299,7 @@ rules: {
 			{to: "rules.add-page", as: "refines"},
 			{to: "layouts.rollback-segment-header", part: "fields.大きさの上限"},
 		]
-		source: {section: "undo ログの割り当てとページの追加", lines: [332]}
+		source: {section: "undo ログの割り当てとページの追加", lines: [257]}
 	}
 	"record-too-large": {
 		of:     "undo.log.record"
@@ -307,6 +307,6 @@ rules: {
 		on:     "空のページにも入らない undo ログレコード"
 		then:   "足したページを解放してエラーになる"
 		links:  [{to: "rules.add-page", as: "refines"}]
-		source: {section: "undo ログの割り当てとページの追加", lines: [333]}
+		source: {section: "undo ログの割り当てとページの追加", lines: [258]}
 	}
 }

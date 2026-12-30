@@ -3,11 +3,11 @@
 # so a new module needs its gates here, and the gate text-review, which all the modules share. A module needs its coverage-review gate once it has a table in spec/visualize/coverage,
 # and its property-review gate once it has a simulation (a page under spec/visualize/src/pages with a directory simulate).
 gates:
-  mysql-review-011-storage-002-page:
+  mysql-review-011-storage-002-tablespace:
     hash: files
     state_dir: spec/model/reviewed
     include:
-      - "spec/docs/011_storage/002_page/tablespace_page.md"
+      - "spec/docs/011_storage/002_tablespace/tablespace.md"
 
   mysql-review-011-storage-003-buffer:
     hash: files
@@ -33,23 +33,29 @@ gates:
     include:
       - "spec/docs/011_storage/006_undo/undo_log.md"
 
-  mysql-review-011-storage-007-lock:
+  mysql-review-011-storage-007-mvcc:
     hash: files
     state_dir: spec/model/reviewed
     include:
-      - "spec/docs/011_storage/007_lock/lock.md"
+      - "spec/docs/011_storage/007_mvcc/mvcc.md"
 
-  mysql-review-011-storage-008-transaction:
+  mysql-review-011-storage-008-lock:
     hash: files
     state_dir: spec/model/reviewed
     include:
-      - "spec/docs/011_storage/008_transaction/transaction.md"
+      - "spec/docs/011_storage/008_lock/lock.md"
 
-  mysql-review-011-storage-010-recovery:
+  mysql-review-011-storage-009-transaction:
     hash: files
     state_dir: spec/model/reviewed
     include:
-      - "spec/docs/011_storage/010_recovery/recovery.md"
+      - "spec/docs/011_storage/009_transaction/transaction.md"
+
+  mysql-review-011-storage-011-recovery:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/docs/011_storage/011_recovery/recovery.md"
 
   property-review-011-storage-003-buffer:
     hash: files
@@ -77,11 +83,11 @@ gates:
       - "spec/visualize/src/pages/redo-checkpoint-operate/simulate/run.test.ts"
       - "spec/visualize/src/pages/recovery-operate/simulate/run.test.ts"
 
-  property-review-011-storage-010-recovery:
+  property-review-011-storage-011-recovery:
     hash: files
     state_dir: spec/model/reviewed
     include:
-      - "spec/model/models/011_storage/010_recovery/**"
+      - "spec/model/models/011_storage/011_recovery/**"
       - "spec/visualize/src/pages/recovery-operate/simulate/run.test.ts"
 
   coverage-review-011-storage-003-buffer:
@@ -105,12 +111,12 @@ gates:
       - "spec/model/models/011_storage/005_redo/**"
       - "spec/visualize/coverage/011_storage/005_redo.json"
 
-  coverage-review-011-storage-010-recovery:
+  coverage-review-011-storage-011-recovery:
     hash: files
     state_dir: spec/model/reviewed
     include:
-      - "spec/model/models/011_storage/010_recovery/**"
-      - "spec/visualize/coverage/011_storage/010_recovery.json"
+      - "spec/model/models/011_storage/011_recovery/**"
+      - "spec/visualize/coverage/011_storage/011_recovery.json"
 
   # The texts of every module in one list, so the review of the texts has one gate
   text-review:

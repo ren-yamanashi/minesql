@@ -11,7 +11,7 @@ rules: {
 			{to: "elements.undoTablespace"},
 			{to: "rules.segment-config", part: "rows.ロールバックセグメントの数"},
 		]
-		source: {section: "ロールバックセグメントと undo スロット", lines: [75]}
+		source: {section: "ロールバックセグメントと undo スロット", lines: [65]}
 	}
 	"slots-per-segment": {
 		of:         "undo.rollbackSegment.slot"
@@ -26,7 +26,7 @@ rules: {
 			{to: "elements.undo.rollbackSegment"},
 			{to: "layouts.rollback-segment-header", part: "fields.undo スロット"},
 		]
-		source: {section: "ロールバックセグメントと undo スロット", lines: [76]}
+		source: {section: "ロールバックセグメントと undo スロット", lines: [66]}
 	}
 	"slots-per-transaction": {
 		of:        "undo.rollbackSegment.slot"
@@ -39,7 +39,7 @@ rules: {
 			{to: "elements.undo.log", part: "kinds.挿入 undo ログ"},
 			{to: "elements.undo.log", part: "kinds.更新 undo ログ"},
 		]
-		source: {section: "ロールバックセグメントと undo スロット", lines: [77]}
+		source: {section: "ロールバックセグメントと undo スロット", lines: [67]}
 	}
 	"no-free-slot": {
 		of:    "undo.rollbackSegment.slot"
@@ -52,7 +52,7 @@ rules: {
 			{to: "rules.assign-segment"},
 			{to: "flows.create-log", part: "steps.choose-slot"},
 		]
-		source: {section: "ロールバックセグメントと undo スロット", lines: [78]}
+		source: {section: "ロールバックセグメントと undo スロット", lines: [68]}
 	}
 	"assign-segment": {
 		of:     "undo.rollbackSegment"
@@ -61,7 +61,7 @@ rules: {
 		then:   "ロールバックセグメントを順番に選んで割り当てる"
 		actor:  "ストレージエンジン"
 		links:  [{to: "elements.transaction"}]
-		source: {section: "ロールバックセグメントと undo スロット", lines: [79]}
+		source: {section: "ロールバックセグメントと undo スロット", lines: [69]}
 	}
 	"commit-page-count": {
 		of:    "undo.rollbackSegment.header"
@@ -79,7 +79,7 @@ rules: {
 			{to: "elements.undo.rollbackSegment.slot"},
 			{to: "rules.to-history-on-commit"},
 		]
-		source: {section: "ロールバックセグメントと undo スロット", lines: [91, 92]}
+		source: {section: "ロールバックセグメントと undo スロット", lines: [81, 82]}
 	}
 	"commit-kept-log": {
 		of:    "undo.rollbackSegment.header"
@@ -94,7 +94,7 @@ rules: {
 			{to: "rules.commit-page-count", as: "refines"},
 			{to: "rules.log-state-at-end", part: "rows.1"},
 		]
-		source: {section: "ロールバックセグメントと undo スロット", lines: [93]}
+		source: {section: "ロールバックセグメントと undo スロット", lines: [83]}
 	}
 	"undo-tablespace-count": {
 		of:               "undo"
@@ -102,7 +102,7 @@ rules: {
 		statement:        "undo テーブルスペースは 2 つで固定"
 		quantities:       [{part: "statement", subject: "undo テーブルスペースの数", value: 2, unit: "つ"}]
 		links:            [{to: "elements.undoTablespace"}]
-		source:           {section: "ロールバックセグメントと undo スロット", lines: [95]}
+		source:           {section: "ロールバックセグメントと undo スロット", lines: [85]}
 		differsFromMySQL: true
 	}
 	"segments-only-in-undo-tablespace": {
@@ -113,7 +113,7 @@ rules: {
 			{to: "elements.undoTablespace"},
 			{to: "responsibilities.no-temporary-undo"},
 		]
-		source:           {section: "ロールバックセグメントと undo スロット", lines: [96]}
+		source:           {section: "ロールバックセグメントと undo スロット", lines: [86]}
 		differsFromMySQL: true
 	}
 	"segment-config": {
@@ -127,7 +127,7 @@ rules: {
 		]
 		quantities:       [{part: "rows.ロールバックセグメントの数", subject: "ロールバックセグメントの数の既定", value: 128}]
 		links:            [{to: "rules.segments-per-tablespace", as: "refines"}]
-		source:           {section: "ロールバックセグメントと undo スロット", lines: [97]}
+		source:           {section: "ロールバックセグメントと undo スロット", lines: [87]}
 		differsFromMySQL: ["name"]
 	}
 }
@@ -155,6 +155,6 @@ layouts: {
 			{to: "rules.add-page-limit"},
 			{to: "terms.transaction-number"},
 		]
-		source: {section: "ロールバックセグメントと undo スロット", lines: [81, 85, 86, 87, 88, 89, 90]}
+		source: {section: "ロールバックセグメントと undo スロット", lines: [71, 75, 76, 77, 78, 79, 80]}
 	}
 }

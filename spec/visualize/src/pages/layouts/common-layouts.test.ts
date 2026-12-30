@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import specification from "../../../../docs/011_storage/002_page/tablespace_page.md?raw";
+import specification from "../../../../docs/011_storage/002_tablespace/tablespace.md?raw";
 import { commonLayouts } from "./common-layouts";
 import { layoutModel } from "./layout-model";
 

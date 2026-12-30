@@ -1,24 +1,21 @@
 package model
 
-import "list"
-
 module: {
-	name:    "undo ログと MVCC"
+	name:    "undo ログ"
 	file:    "spec/docs/011_storage/006_undo/undo_log.md"
-	summary: "行の変更前の版を undo ログに残し、ロールバックと Consistent Read で古い版を使う。undo ログの割り当てと undo ログレコードの形式、Read View による可視性の判定、パージ、undo テーブルスペースの切り捨てを定める"
-	source:  {section: "undo ログと MVCC", lines: [3, 4, 5]}
+	summary: "行の変更前の版を undo ログに残し、ロールバックで行を変更前の値に戻す。undo ログの割り当てと undo ログレコードの形式、History List の形と、コミットした undo ログを History List に入れる処理を定める"
+	source:  {section: "undo ログ", lines: [3, 4, 5]}
 }
 
 elements: {
 	"undo": {
-		name:    "undo ログと MVCC"
-		summary: "行の変更前の版を undo ログに残し、ロールバックと Consistent Read で古い版を使う"
+		name:    "undo ログ"
+		summary: "行の変更前の版を undo ログに残し、ロールバックで行を変更前の値に戻す"
 		links: [
 			{to: "elements.undo.log"},
 			{to: "flows.rollback"},
-			{to: "flows.consistent-read"},
 		]
-		source: {section: "undo ログと MVCC", lines: [3]}
+		source: {section: "undo ログ", lines: [3]}
 	}
 	"undo.rollbackSegment": {
 		name:    "ロールバックセグメント"
@@ -30,7 +27,7 @@ elements: {
 			{to: "elements.undo.rollbackSegment.header"},
 			{to: "rules.segments-per-tablespace"},
 		]
-		source: {section: "構成要素", lines: [35, 53]}
+		source: {section: "構成要素", lines: [31, 47]}
 	}
 	"undo.rollbackSegment.header": {
 		name:   "ヘッダー"
@@ -45,7 +42,7 @@ elements: {
 			{to: "elements.undo.historyList"},
 			{to: "elements.undo.rollbackSegment.slot"},
 		]
-		source: {section: "構成要素", lines: [36, 37]}
+		source: {section: "構成要素", lines: [32, 33]}
 	}
 	"undo.rollbackSegment.slot": {
 		name:       "undo スロット"
@@ -57,7 +54,7 @@ elements: {
 			{to: "layouts.rollback-segment-header", part: "fields.undo スロット"},
 			{to: "rules.slots-per-segment"},
 		]
-		source: {section: "構成要素", lines: [38, 54]}
+		source: {section: "構成要素", lines: [34, 48]}
 	}
 	"undo.log": {
 		name:    "undo ログ"
@@ -81,11 +78,11 @@ elements: {
 			{to: "layouts.segment-header", part: "fields.状態"},
 			{to: "rules.no-xa"},
 			{to: "flows.rollback"},
-			{to: "flows.consistent-read"},
+			{to: "elements.readView"},
 		]
 		source: [
-			{section: "構成要素", lines: [39, 40, 55]},
-			{section: "undo ログ", lines: [103, 104, 125, 150]},
+			{section: "構成要素", lines: [35, 36, 49]},
+			{section: "undo ログ", lines: [93, 94, 116, 141]},
 		]
 		differsFromMySQL: ["attributes.状態"]
 	}
@@ -103,7 +100,7 @@ elements: {
 			{to: "terms.transaction-number"},
 			{to: "elements.undo.historyList"},
 		]
-		source: {section: "構成要素", lines: [41, 42]}
+		source: {section: "構成要素", lines: [37, 38]}
 	}
 	"undo.log.page": {
 		name:    "undo ページ"
@@ -119,7 +116,7 @@ elements: {
 			{to: "layouts.undo-page-header", part: "fields.空きの位置"},
 			{to: "layouts.segment-header"},
 		]
-		source: {section: "構成要素", lines: [43]}
+		source: {section: "構成要素", lines: [39]}
 	}
 	"undo.log.record": {
 		name:    "undo ログレコード"
@@ -143,8 +140,8 @@ elements: {
 			{to: "terms.rollback-pointer"},
 		]
 		source: [
-			{section: "構成要素", lines: [44, 56]},
-			{section: "undo ログレコード", lines: [156]},
+			{section: "構成要素", lines: [40, 50]},
+			{section: "undo ログレコード", lines: [147]},
 		]
 	}
 	"undo.historyList": {
@@ -157,73 +154,7 @@ elements: {
 			{to: "rules.history-order"},
 			{to: "rules.to-history-on-commit"},
 		]
-		source: {section: "構成要素", lines: [46, 57]}
-	}
-	"undo.readView": {
-		name:    "Read View"
-		parent:  "undo"
-		summary: "Consistent Read で見える変更の範囲を決める記録"
-		attributes: {
-			"見えない下限": summary:  "作った時点で次に払い出すトランザクション ID"
-			"必ず見える上限": summary: "下の ID の一覧の最小値で、一覧が空なら、見えない下限と同じ値"
-			"作ったトランザクションの ID":                  {}
-			"作った時点で進行中だった読み書きトランザクションの ID の一覧": {}
-			"パージのためのトランザクション番号の下限":             {}
-		}
-		quantities: [{part: "attributes.必ず見える上限", subject: "必ず見える上限", value: "見えない下限", given: "一覧が空"}]
-		links: [
-			{to: "flows.consistent-read"},
-			{to: "rules.visibility"},
-			{to: "rules.creator-not-in-list"},
-			{to: "rules.view-creation"},
-			{to: "terms.transaction-number"},
-		]
-		source: [
-			{section: "構成要素", lines: [47, 58]},
-			{section: "Read View", lines: list.Range(229, 235, 1)},
-		]
-	}
-	"undo.purge": {
-		name:    "パージ"
-		parent:  "undo"
-		summary: "コーディネーターのスレッドとワーカーのスレッドで、古い版を消すバックグラウンド処理"
-		links: [
-			{to: "elements.undo.purge.coordinator"},
-			{to: "elements.undo.purge.worker"},
-			{to: "flows.purge-round"},
-			{to: "responsibilities.purge"},
-		]
-		source: {section: "構成要素", lines: [48, 59]}
-	}
-	"undo.purge.coordinator": {
-		name:   "コーディネーターのスレッド"
-		parent: "undo.purge"
-		attributes: {
-			"パージ用の Read View": summary: "最も古い Read View をコピーしたもの"
-			"優先度付きの列": summary:         "ロールバックセグメントをトランザクション番号の小さい順に取り出す"
-		}
-		links: [
-			{to: "elements.undo.readView"},
-			{to: "elements.undo.rollbackSegment"},
-			{to: "terms.transaction-number"},
-			{to: "rules.purge-view"},
-			{to: "rules.enqueue-on-commit"},
-			{to: "rules.read-oldest"},
-			{to: "rules.requeue"},
-		]
-		source: [
-			{section: "構成要素", lines: [48]},
-			{section: "パージ", lines: [258, 409]},
-		]
-	}
-	"undo.purge.worker": {
-		name:   "ワーカーのスレッド"
-		parent: "undo.purge"
-		links: [
-			{to: "rules.collect"},
-			{to: "rules.worker-removes"},
-		]
-		source: {section: "構成要素", lines: [48]}
+		source: {section: "構成要素", lines: [42, 51]}
 	}
 	"btree": {
 		name:     "B+Tree"
@@ -231,7 +162,7 @@ elements: {
 		summary:  "レコードを変え、トランザクション ID とロールバックポインタを書く"
 		refs:     [{kind: "module", target: "011_storage/004_btree"}]
 		links:    [{to: "flows.modify-row"}]
-		source:   {section: "行の変更", lines: [298, 305]}
+		source:   {section: "行の変更", lines: [223, 230]}
 	}
 	"btreeRecord": {
 		name:     "B+Tree のレコード"
@@ -243,20 +174,34 @@ elements: {
 			{to: "elements.undo.log.record"},
 			{to: "rules.record-system-columns"},
 		]
-		source: {section: "構成要素", lines: [68]}
+		source: {section: "構成要素", lines: [59]}
 	}
 	"transaction": {
 		name:     "トランザクション"
 		boundary: true
-		summary:  "トランザクションの開始と終わり。最初の Consistent Read で Read View を作る"
-		refs:     [{kind: "module", target: "011_storage/008_transaction"}]
-		links: [
-			{to: "elements.undo.readView"},
-			{to: "rules.view-creation"},
-		]
+		summary:  "トランザクションの開始と終わり"
+		refs:     [{kind: "module", target: "011_storage/009_transaction"}]
+		links:    [{to: "rules.two-logs"}]
+		source:   {section: "undo ログ", lines: [7]}
+	}
+	"readView": {
+		name:     "Read View"
+		boundary: true
+		summary:  "Consistent Read で見える変更の範囲を決める"
+		refs:     [{kind: "module", target: "011_storage/007_mvcc"}]
 		source: [
-			{section: "undo ログと MVCC", lines: [7]},
-			{section: "構成要素", lines: [69]},
+			{section: "undo ログ", lines: [8]},
+			{section: "ロールバック", lines: [278]},
+		]
+	}
+	"purge": {
+		name:     "パージ"
+		boundary: true
+		summary:  "History List を古い順に読み、undo ログを解放する"
+		refs:     [{kind: "module", target: "011_storage/007_mvcc"}]
+		source: [
+			{section: "undo ログ", lines: [8]},
+			{section: "構成要素", lines: [58]},
 		]
 	}
 	"redo": {
@@ -266,49 +211,48 @@ elements: {
 		refs:     [{kind: "module", target: "011_storage/005_redo"}]
 		links:    [{to: "flows.modify-row", part: "steps.log-redo"}]
 		source: [
-			{section: "undo ログと MVCC", lines: [6]},
-			{section: "行の変更", lines: [300]},
+			{section: "undo ログ", lines: [6]},
+			{section: "行の変更", lines: [225]},
 		]
 	}
 	"tablespace": {
-		name:     "テーブルスペースとページ"
+		name:     "テーブルスペース"
 		boundary: true
 		summary:  "undo ログのページの形式と割り当て"
-		refs:     [{kind: "module", target: "011_storage/002_page"}]
-		source:   {section: "undo ログと MVCC", lines: [6]}
+		refs:     [{kind: "module", target: "011_storage/002_tablespace"}]
+		source:   {section: "undo ログ", lines: [6]}
 	}
 	"undoTablespace": {
 		name:     "undo テーブルスペース"
 		boundary: true
 		summary:  "ロールバックセグメントを持つ"
-		refs:     [{kind: "module", target: "011_storage/002_page"}]
+		refs:     [{kind: "module", target: "011_storage/002_tablespace"}]
 		links: [
 			{to: "elements.undo.rollbackSegment"},
 			{to: "rules.undo-tablespace-count"},
-			{to: "flows.truncate"},
 		]
 		source: [
-			{section: "構成要素", lines: [35]},
-			{section: "ロールバックセグメントと undo スロット", lines: [75]},
+			{section: "構成要素", lines: [31]},
+			{section: "ロールバックセグメントと undo スロット", lines: [65]},
 		]
 	}
 	"lock": {
 		name:     "ロック"
 		boundary: true
 		summary:  "行ロック"
-		refs:     [{kind: "module", target: "011_storage/007_lock"}]
-		source:   {section: "undo ログと MVCC", lines: [7]}
+		refs:     [{kind: "module", target: "011_storage/008_lock"}]
+		source:   {section: "undo ログ", lines: [7]}
 	}
 	"miniTransaction": {
 		name:     "mini-transaction"
 		boundary: true
 		links:    [{to: "rules.own-mini-transaction"}]
-		source:   {section: "undo ログ", lines: [110]}
+		source:   {section: "undo ログ", lines: [101]}
 	}
 }
 
 relations: {
-	"segment-header": {from: "undo.rollbackSegment", kind: "composes", to: "undo.rollbackSegment.header", source: {section: "構成要素", lines: [36]}}
+	"segment-header": {from: "undo.rollbackSegment", kind: "composes", to: "undo.rollbackSegment.header", source: {section: "構成要素", lines: [32]}}
 	"segment-slots": {
 		from:  "undo.rollbackSegment"
 		kind:  "composes"
@@ -320,8 +264,8 @@ relations: {
 			{to: "elements.undo.rollbackSegment.header", part: "attributes.undo スロットの配列"},
 		]
 		source: [
-			{section: "構成要素", lines: [61]},
-			{section: "ロールバックセグメントと undo スロット", lines: [76]},
+			{section: "構成要素", lines: [53]},
+			{section: "ロールバックセグメントと undo スロット", lines: [66]},
 		]
 	}
 	"slot-log": {
@@ -331,18 +275,18 @@ relations: {
 		label:  "先頭ページを指す"
 		count:  1
 		links:  [{to: "layouts.rollback-segment-header", part: "fields.undo スロット"}]
-		source: {section: "構成要素", lines: [38, 62]}
+		source: {section: "構成要素", lines: [34, 54]}
 	}
 	"segment-logs": {
 		from:   "undo.rollbackSegment"
 		kind:   "aggregates"
 		to:     "undo.log"
 		label:  "undo ログを束ねる"
-		source: {section: "構成要素", lines: [35]}
+		source: {section: "構成要素", lines: [31]}
 	}
-	"log-header":  {from: "undo.log", kind: "composes", to: "undo.log.header", source: {section: "構成要素", lines: [41]}}
-	"log-page":    {from: "undo.log", kind: "composes", to: "undo.log.page", source: {section: "構成要素", lines: [43]}}
-	"log-records": {from: "undo.log", kind: "composes", to: "undo.log.record", label: "レコードを並べる", source: {section: "構成要素", lines: [63]}}
+	"log-header":  {from: "undo.log", kind: "composes", to: "undo.log.header", source: {section: "構成要素", lines: [37]}}
+	"log-page":    {from: "undo.log", kind: "composes", to: "undo.log.page", source: {section: "構成要素", lines: [39]}}
+	"log-records": {from: "undo.log", kind: "composes", to: "undo.log.record", label: "レコードを並べる", source: {section: "構成要素", lines: [55]}}
 	"segment-history": {
 		from:  "undo.rollbackSegment"
 		kind:  "composes"
@@ -352,7 +296,7 @@ relations: {
 			{to: "elements.undo.rollbackSegment.header", part: "attributes.History List の base node"},
 			{to: "layouts.rollback-segment-header", part: "fields.History List"},
 		]
-		source: {section: "構成要素", lines: [36, 64]}
+		source: {section: "構成要素", lines: [32, 56]}
 	}
 	"history-logs": {
 		from:  "undo.historyList"
@@ -363,33 +307,15 @@ relations: {
 			{to: "elements.undo.log", part: "kinds.更新 undo ログ"},
 			{to: "layouts.log-header", part: "fields.History List の node"},
 		]
-		source: {section: "構成要素", lines: [65]}
+		source: {section: "構成要素", lines: [57]}
 	}
 	"purge-history": {
-		from:   "undo.purge"
+		from:   "purge"
 		kind:   "uses"
 		to:     "undo.historyList"
 		label:  "古い順に読む"
-		links:  [{to: "flows.purge-round", part: "steps.collect"}]
-		source: {section: "構成要素", lines: [66]}
-	}
-	"purge-view": {
-		from:   "undo.purge"
-		kind:   "uses"
-		to:     "undo.readView"
-		label:  "最も古いものをコピーする"
-		links:  [{to: "rules.purge-view"}]
-		source: {section: "構成要素", lines: [67]}
-	}
-	"purge-coordinator": {from: "undo.purge", kind: "composes", to: "undo.purge.coordinator", source: {section: "構成要素", lines: [48]}}
-	"purge-worker":      {from: "undo.purge", kind: "composes", to: "undo.purge.worker", source: {section: "構成要素", lines: [48]}}
-	"coordinator-worker": {
-		from:   "undo.purge.coordinator"
-		kind:   "uses"
-		to:     "undo.purge.worker"
-		label:  "undo ログレコードを配る"
-		links:  [{to: "rules.collect"}]
-		source: {section: "パージ", lines: [259]}
+		links:  [{to: "rules.history-order"}]
+		source: {section: "構成要素", lines: [58]}
 	}
 	"record-pointer": {
 		from:  "btreeRecord"
@@ -400,15 +326,7 @@ relations: {
 			{to: "terms.rollback-pointer"},
 			{to: "layouts.rollback-pointer"},
 		]
-		source: {section: "構成要素", lines: [45, 68]}
-	}
-	"transaction-view": {
-		from:   "transaction"
-		kind:   "uses"
-		to:     "undo.readView"
-		label:  "最初の Consistent Read で作る"
-		links:  [{to: "rules.view-creation"}]
-		source: {section: "構成要素", lines: [69]}
+		source: {section: "構成要素", lines: [41, 59]}
 	}
 	"transaction-logs": {
 		from:   "transaction"
@@ -416,7 +334,7 @@ relations: {
 		to:     "undo.log"
 		label:  "挿入 undo ログと更新 undo ログを別々に持つ"
 		links:  [{to: "rules.two-logs"}]
-		source: {section: "undo ログ", lines: [102]}
+		source: {section: "undo ログ", lines: [92]}
 	}
 	"tablespace-segments": {
 		from:   "undoTablespace"
@@ -425,14 +343,14 @@ relations: {
 		label:  "ロールバックセグメントを持つ"
 		count:  "既定は上限と同じ 128"
 		links:  [{to: "rules.segments-per-tablespace"}]
-		source: {section: "ロールバックセグメントと undo スロット", lines: [75]}
+		source: {section: "ロールバックセグメントと undo スロット", lines: [65]}
 	}
 	"undo-tablespace": {
 		from:   "undo"
 		kind:   "uses"
 		to:     "tablespace"
 		label:  "undo ログのページの形式と割り当て"
-		source: {section: "undo ログと MVCC", lines: [6]}
+		source: {section: "undo ログ", lines: [6]}
 	}
 	"log-redo": {
 		from:   "undo.log"
@@ -440,7 +358,7 @@ relations: {
 		to:     "redo"
 		label:  "undo ページの変更を記録する"
 		links:  [{to: "flows.modify-row", part: "steps.log-redo"}]
-		source: {section: "行の変更", lines: [303]}
+		source: {section: "行の変更", lines: [228]}
 	}
 	"log-mini-transaction": {
 		from:   "undo.log"
@@ -448,7 +366,7 @@ relations: {
 		to:     "miniTransaction"
 		label:  "専用の mini-transaction で書き込む"
 		links:  [{to: "rules.own-mini-transaction"}]
-		source: {section: "undo ログ", lines: [110]}
+		source: {section: "undo ログ", lines: [101]}
 	}
 	"btree-log": {
 		from:  "btree"
@@ -459,61 +377,43 @@ relations: {
 			{to: "flows.modify-row", part: "steps.allocate"},
 			{to: "flows.modify-row", part: "steps.write-record"},
 		]
-		source: {section: "行の変更", lines: [301, 302]}
-	}
-	"worker-btree-record": {
-		from:   "undo.purge.worker"
-		kind:   "uses"
-		to:     "btreeRecord"
-		label:  "削除マークつきのレコードと、要らなくなったセカンダリインデックスのレコードを消す"
-		links:  [{to: "rules.worker-removes"}]
-		source: {section: "パージ", lines: [262]}
+		source: {section: "行の変更", lines: [226, 227]}
 	}
 }
 
 references: {
-	"refman-multi-versioning-ja": {
-		source: {section: "参考資料", lines: [470]}
-		title:  "MySQL 8.0 リファレンスマニュアル: 15.3 InnoDB マルチバージョン"
-		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-multi-versioning.html"
-	}
 	"refman-undo-logs-ja": {
-		source: {section: "参考資料", lines: [471]}
+		source: {section: "参考資料", lines: [300]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.6 undo ログ"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-undo-logs.html"
 	}
 	"refman-undo-tablespaces": {
-		source: {section: "参考資料", lines: [472]}
+		source: {section: "参考資料", lines: [301]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3.4 Undo Tablespaces"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-undo-tablespaces.html"
-	}
-	"refman-multi-versioning": {
-		source: {section: "参考資料", lines: [473]}
-		title:  "MySQL 8.4 Reference Manual: 17.3 InnoDB Multi-Versioning"
-		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-multi-versioning.html"
 	}
 }
 
 excluded: {
 	"origin-headings": {
-		lines:  [74, 94, 101, 149, 155, 215, 220, 228, 257, 271, 276, 288]
+		lines:  [64, 84, 91, 140, 146, 206, 211]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"diagram-declaration": {
-		lines:  [297]
+		lines:  [222]
 		reason: "図の種類を宣言する行で、節点も矢印も書かない。図の中身は flows の modify-row が持つ"
 	}
 	"mysql-only": {
-		lines:  [80, 111, 287]
-		reason: "MineSQL が従わない MySQL の仕様 (システムテーブルスペースと一時テーブルスペースのロールバックセグメント、XA と GTID のための undo ログヘッダーの欄、指定して切り捨てるステートメント)。MineSQL の仕様は rules の segments-only-in-undo-tablespace、no-xa、no-explicit-truncate が持つ"
+		lines:  [70, 102]
+		reason: "MineSQL が従わない MySQL の仕様 (システムテーブルスペースと一時テーブルスペースのロールバックセグメント、XA と GTID のための undo ログヘッダーの欄)。MineSQL の仕様は rules の segments-only-in-undo-tablespace、no-xa が持つ"
 	}
 	"mysql-only-prepared-states": {
-		lines:  [125]
+		lines:  [116]
 		part:   "行の「XA の準備済み 5 から 7」の句"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の no-xa が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [95, 96, 97, 150, 151, 216, 272, 289, 290, 465]
+		lines:  [85, 86, 87, 141, 142, 207, 295]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}

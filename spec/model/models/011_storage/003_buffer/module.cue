@@ -225,7 +225,7 @@ elements: {
 		name:     "テーブルスペースのファイル"
 		boundary: true
 		summary:  "ページの形式と、テーブルスペースのファイル"
-		refs:     [{kind: "module", target: "011_storage/002_page"}]
+		refs:     [{kind: "module", target: "011_storage/002_tablespace"}]
 		source: [
 			{section: "バッファプール", lines: [5]},
 			{section: "構成要素", lines: [78]},
@@ -249,7 +249,7 @@ elements: {
 		name:     "クラッシュリカバリ"
 		boundary: true
 		summary:  "データファイルのページのチェックサムを照合し、合わなければコピーで直す"
-		refs:     [{kind: "module", target: "011_storage/010_recovery"}]
+		refs:     [{kind: "module", target: "011_storage/011_recovery"}]
 		links:    [{to: "rules.recover-from-copy"}]
 		source:   {section: "ダブルライトバッファ", lines: [298]}
 	}

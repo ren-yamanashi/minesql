@@ -307,7 +307,7 @@ elements: {
 		name:     "トランザクションのコミット"
 		boundary: true
 		summary:  "LSN までの同期を待つ"
-		refs:     [{kind: "module", target: "011_storage/008_transaction"}]
+		refs:     [{kind: "module", target: "011_storage/009_transaction"}]
 		links: [
 			{to: "rules.commit-waits-sync"},
 			{to: "flows.commit-wait"},
@@ -318,7 +318,7 @@ elements: {
 		name:     "クラッシュリカバリ"
 		boundary: true
 		summary:  "redo ログを使ったページへの適用"
-		refs:     [{kind: "module", target: "011_storage/010_recovery"}]
+		refs:     [{kind: "module", target: "011_storage/011_recovery"}]
 		links: [
 			{to: "rules.recovery-reads-newer"},
 			{to: "rules.apply-by-page-lsn"},

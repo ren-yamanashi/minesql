@@ -470,7 +470,7 @@ rules: {
 			{to: "rules.read-ahead-range", from: "conditions.1", as: "refines"},
 			{to: "rules.block-count", from: "conditions.3"},
 		]
-		refs:   [{kind: "module", target: "011_storage/002_page"}, {kind: "module", target: "011_storage/010_recovery"}]
+		refs:   [{kind: "module", target: "011_storage/002_tablespace"}, {kind: "module", target: "011_storage/011_recovery"}]
 		source: {section: "線形先読み", lines: [385, 387, 388, 389, 390, 400, 401, 402]}
 	}
 }

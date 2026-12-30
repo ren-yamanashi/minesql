@@ -141,7 +141,7 @@ func TestHasSimulation(t *testing.T) {
 		writeSiteFile(t, root, "model/model.ts", `export const BTREE = "011_storage/004_btree";`)
 
 		// WHEN
-		has, err := hasSimulation("models", root, filepath.Join("models", "011_storage", "007_lock"))
+		has, err := hasSimulation("models", root, filepath.Join("models", "011_storage", "008_lock"))
 
 		// THEN
 		if err != nil {

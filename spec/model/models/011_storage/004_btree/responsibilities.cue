@@ -152,7 +152,7 @@ responsibilities: {
 		of:     "btree"
 		does:   false
 		text:   "行ロックと、ロック待ちの調停"
-		refs:   [{kind: "module", target: "011_storage/007_lock"}]
+		refs:   [{kind: "module", target: "011_storage/008_lock"}]
 		links:  [{to: "elements.lock"}]
 		source: {section: "担わないこと", lines: [26]}
 	}
@@ -160,8 +160,8 @@ responsibilities: {
 		of:     "btree"
 		does:   false
 		text:   "Read View による版の選択と、undo ログの書き込み"
-		refs:   [{kind: "module", target: "011_storage/006_undo"}]
-		links:  [{to: "elements.undo"}]
+		refs:   [{kind: "module", target: "011_storage/007_mvcc"}, {kind: "module", target: "011_storage/006_undo"}]
+		links:  [{to: "elements.mvcc"}, {to: "elements.undo"}]
 		source: {section: "担わないこと", lines: [27]}
 	}
 	"no-off-page": {
