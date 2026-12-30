@@ -1,0 +1,20 @@
+/* The tables of the locks have more rows than the ones that the shared style colors, and a step can take several */
+.lock-explanation[data-rows~="1"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(1),
+.lock-explanation[data-rows~="2"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(2),
+.lock-explanation[data-rows~="3"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(3),
+.lock-explanation[data-rows~="4"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(4),
+.lock-explanation[data-rows~="5"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(5),
+.lock-explanation[data-rows~="6"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(6),
+.lock-explanation[data-rows~="7"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(7),
+.lock-explanation[data-rows~="8"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(8),
+.lock-explanation[data-rows~="9"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(9),
+.lock-explanation[data-rows~="10"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(10),
+.lock-explanation[data-rows~="11"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(11),
+.lock-explanation[data-rows~="12"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(12),
+.lock-explanation[data-rows~="13"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(13),
+.lock-explanation[data-rows~="14"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(14),
+.lock-explanation[data-rows~="15"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(15),
+.lock-explanation[data-rows~="16"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(16),
+.lock-explanation[data-rows~="otherwise"] :is(.rules-trial-otherwise, .rules-table > tbody > tr:last-child) {
+  background: color-mix(in srgb, var(--operate-read) 45%, var(--surface));
+}

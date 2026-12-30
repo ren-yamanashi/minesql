@@ -14,7 +14,7 @@ rules: {
 			{key: ["X", "X"], value: ["衝突する"]},
 		]
 		links:  [{to: "elements.lock.rowLock", part: "attributes.モード"}]
-		source: {section: "行ロック", lines: [73, 82, 86, 87]}
+		source: {section: "行ロック", lines: [73, 83, 87, 88]}
 	}
 	"mode-strength": {
 		of:        "lock.rowLock"
@@ -24,7 +24,7 @@ rules: {
 			{to: "elements.lock.rowLock", part: "attributes.モード"},
 			{to: "rules.stronger-lock-match"},
 		]
-		source: {section: "行ロック", lines: [82, 88]}
+		source: {section: "行ロック", lines: [83, 89]}
 	}
 	"kind-conflict": {
 		of:     "lock.rowLock"
@@ -51,20 +51,32 @@ rules: {
 		links:     [{to: "terms.supremum-record"}]
 		source:    {section: "行ロック", lines: [79]}
 	}
+	"supremum-next-key": {
+		of:        "lock.rowLock"
+		shape:     "invariant"
+		statement: "上端レコードがギャップロックとして受け継ぐ行ロックも、ネクストキーロックとして持つ"
+		links: [
+			{to: "rules.supremum-gap-only"},
+			{to: "rules.inherit-on-remove"},
+			{to: "terms.supremum-record"},
+			{to: "elements.lock.rowLock", part: "kinds.ネクストキーロック"},
+		]
+		source: {section: "行ロック", lines: [80]}
+	}
 	"lock-per-page": {
 		of:         "lock.rowLock"
 		shape:      "invariant"
 		statement:  "1 つの行ロックが、同じページの複数のレコードのロックを表す"
 		quantities: [{part: "statement", subject: "同じページの複数のレコードのロックを表す行ロック", value: 1, unit: "つ"}]
 		links:      [{to: "elements.lock.rowLock", part: "attributes.ビットマップ"}]
-		source:     {section: "行ロック", lines: [80]}
+		source:     {section: "行ロック", lines: [81]}
 	}
 	"same-transaction-no-conflict": {
 		of:        "lock.rowLock"
 		shape:     "invariant"
 		statement: "同じトランザクションの行ロックどうしは、モードによらず衝突しない"
 		links:     [{to: "rules.mode-compatibility", as: "refines"}]
-		source:    {section: "行ロック", lines: [90]}
+		source:    {section: "行ロック", lines: [91]}
 	}
 	"wait-by-kind": {
 		of:     "lock.rowLock"
@@ -96,7 +108,7 @@ rules: {
 			{to: "elements.lock.rowLock", part: "kinds"},
 			{to: "flows.request-row-lock", part: "steps.has-conflict"},
 		]
-		source: {section: "行ロック", lines: [91, 95, 96, 97, 98]}
+		source: {section: "行ロック", lines: [92, 96, 97, 98, 99]}
 	}
 	"supremum-request": {
 		of:    "lock.rowLock"
@@ -109,7 +121,7 @@ rules: {
 			{to: "terms.supremum-record"},
 			{to: "rules.supremum-gap-only"},
 		]
-		source: {section: "行ロック", lines: [99]}
+		source: {section: "行ロック", lines: [100]}
 	}
 	"overtake-waiting-x": {
 		of:    "lock.rowLock"
@@ -122,7 +134,7 @@ rules: {
 			{to: "rules.conflict-check"},
 			{to: "elements.lock.rowLock", part: "attributes.待っているかの印"},
 		]
-		source: {section: "行ロック", lines: [101, 102]}
+		source: {section: "行ロック", lines: [102, 103]}
 	}
 	"overtake-creates-lock": {
 		of:    "lock.rowLock"
@@ -135,8 +147,8 @@ rules: {
 			{to: "terms.implicit-sufficient"},
 		]
 		source: [
-			{section: "行ロック", lines: [103]},
-			{section: "行ロックの要求", lines: [252]},
+			{section: "行ロック", lines: [104]},
+			{section: "行ロックの要求", lines: [257]},
 		]
 	}
 	"no-table-lock": {
@@ -153,7 +165,7 @@ rules: {
 			{to: "rules.auto-inc-mode-fixed", from: "notes.2"},
 			{to: "elements.dictionary", from: "notes.3"},
 		]
-		source:           {section: "行ロック", lines: [105, 106, 107, 108]}
+		source:           {section: "行ロック", lines: [106, 107, 108, 109]}
 		differsFromMySQL: true
 	}
 }

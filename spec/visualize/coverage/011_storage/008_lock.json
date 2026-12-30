@@ -1,0 +1,485 @@
+{
+  "elements.lock": {
+    "pages": ["lock-overview"]
+  },
+  "elements.lock.table": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "elements.lock.rowLock": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "elements.lock.implicitLock": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "elements.lock.waitQueue": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "elements.lock.waitSlot": {
+    "pages": ["lock-overview"]
+  },
+  "elements.lock.weight": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "elements.lock.backgroundThread": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "elements.lock.autoIncMutex": {
+    "pages": ["lock-operate"]
+  },
+  "elements.rowAccess": {
+    "reason": "Not shown yet: the pages draw the transaction and its statement as what asks for a lock, without naming the reading and writing of rows as the part of the engine that does"
+  },
+  "elements.btree": {
+    "pages": ["lock-overview"]
+  },
+  "elements.transaction": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "elements.dictionary": {
+    "reason": "Not shown yet: the pages draw the locks on the records of one table, without the lock that protects the definition of the table"
+  },
+  "elements.boundary": {
+    "reason": "Left out: the simulation says that it leaves out AUTO_INCREMENT, and names only the mutex of each table that serializes the counter"
+  },
+  "elements.recovery": {
+    "reason": "Left out: the simulation says that it leaves out AUTO_INCREMENT, and names only the mutex of each table that serializes the counter"
+  },
+  "relations.table-row-lock": {
+    "pages": ["lock-overview"]
+  },
+  "relations.row-lock-queue": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "relations.implicit-row-lock": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "relations.thread-slot": {
+    "pages": ["lock-overview"]
+  },
+  "relations.thread-weight": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "relations.weight-queue": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "relations.row-access-table": {
+    "reason": "Not shown yet: the pages draw the transaction and its statement as what asks for a lock, without naming the reading and writing of rows as the part of the engine that does"
+  },
+  "relations.btree-table": {
+    "pages": ["lock-overview"]
+  },
+  "relations.transaction-table": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "responsibilities.row-lock": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "responsibilities.implicit-lock": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "responsibilities.move-lock": {
+    "pages": ["lock-overview"]
+  },
+  "responsibilities.inherit-gap-lock": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "responsibilities.lock-wait": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "responsibilities.deadlock-detection": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "responsibilities.grant-order": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "responsibilities.release": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "responsibilities.auto-increment-mutex": {
+    "pages": ["lock-operate"]
+  },
+  "responsibilities.no-table-lock": {
+    "reason": "Not shown yet: the overview and the simulation draw the row locks that MineSQL has, without saying which locks or statements of MySQL it lacks"
+  },
+  "responsibilities.no-spatial-index-lock": {
+    "reason": "Not shown yet: the overview and the simulation draw the row locks that MineSQL has, without saying which locks or statements of MySQL it lacks"
+  },
+  "responsibilities.no-skip-locked-nowait": {
+    "reason": "Not shown yet: the overview and the simulation draw the row locks that MineSQL has, without saying which locks or statements of MySQL it lacks"
+  },
+  "responsibilities.no-data-locks": {
+    "reason": "Not shown yet: the overview and the simulation draw the row locks that MineSQL has, without saying which locks or statements of MySQL it lacks"
+  },
+  "responsibilities.no-high-priority": {
+    "reason": "Not shown yet: the overview and the simulation draw the row locks that MineSQL has, without saying which locks or statements of MySQL it lacks"
+  },
+  "terms.supremum-record": {
+    "pages": ["lock-operate"]
+  },
+  "terms.implicit-sufficient": {
+    "pages": ["lock-operate"]
+  },
+  "terms.wait-target": {
+    "pages": ["lock-operate"]
+  },
+  "terms.snapshot": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "terms.wait-graph": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rationales.bitmap-per-page": {
+    "pages": ["lock-overview"]
+  },
+  "rationales.implicit-first": {
+    "pages": ["lock-overview"]
+  },
+  "rationales.next-key-stops-insert": {
+    "pages": ["lock-overview"]
+  },
+  "rationales.keep-gap-lock": {
+    "pages": ["lock-overview"]
+  },
+  "rationales.insert-intention-concurrent": {
+    "pages": ["lock-overview"]
+  },
+  "rationales.detect-in-background": {
+    "pages": ["lock-overview"]
+  },
+  "rationales.grant-heavy-first": {
+    "pages": ["lock-overview"]
+  },
+  "rationales.same-as-innodb": {
+    "reason": "Not shown yet: the pages give the default values and the rules, without saying that they are those of the default configuration of InnoDB or what MineSQL leaves out of it"
+  },
+  "flows.insert": {
+    "pages": ["lock-operate"]
+  },
+  "flows.request-row-lock": {
+    "pages": ["lock-operate"]
+  },
+  "flows.resume-after-wait": {
+    "pages": ["lock-operate"]
+  },
+  "flows.grant": {
+    "pages": ["lock-operate"]
+  },
+  "flows.wait-and-detect": {
+    "pages": ["lock-operate"]
+  },
+  "flows.find-cycle": {
+    "pages": ["lock-operate"]
+  },
+  "rules.enqueue-waiting": {
+    "pages": ["lock-operate"]
+  },
+  "rules.implicit-clustered": {
+    "pages": ["lock-operate"]
+  },
+  "rules.implicit-secondary": {
+    "reason": "Left out: the simulation says that the table has the clustered index alone"
+  },
+  "rules.convert-implicit": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.convert-implicit-held": {
+    "pages": ["lock-operate"]
+  },
+  "rules.convert-implicit-clustered-modify": {
+    "pages": ["lock-operate"]
+  },
+  "rules.convert-implicit-not-secondary": {
+    "pages": ["lock-operate"]
+  },
+  "rules.convert-implicit-partial-rollback": {
+    "pages": ["lock-operate"]
+  },
+  "rules.implicit-suffices": {
+    "pages": ["lock-operate"]
+  },
+  "rules.mode-compatibility": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.mode-strength": {
+    "reason": "Not shown yet: the simulation shows the rule that looks for a lock whose mode is the same as the request or stronger, without saying that X is stronger than S"
+  },
+  "rules.kind-conflict": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.move-bits": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.queue-place": {
+    "pages": ["lock-operate"]
+  },
+  "rules.queue-place-reused": {
+    "pages": ["lock-operate"]
+  },
+  "rules.latch-before-wait": {
+    "pages": ["lock-operate"]
+  },
+  "rules.read-lock-mode": {
+    "pages": ["lock-operate"]
+  },
+  "rules.read-lock-kind": {
+    "pages": ["lock-operate"]
+  },
+  "rules.insert-retry": {
+    "pages": ["lock-operate"]
+  },
+  "rules.read-clustered-record-lock": {
+    "reason": "Left out: the simulation says that the table has the clustered index alone"
+  },
+  "rules.read-committed-record-only": {
+    "pages": ["lock-operate"]
+  },
+  "rules.rc-release-unmatched": {
+    "pages": ["lock-operate"]
+  },
+  "rules.rc-release-delete-marked": {
+    "pages": ["lock-operate"]
+  },
+  "rules.rc-keep-waited": {
+    "pages": ["lock-operate"]
+  },
+  "rules.rc-update-no-wait": {
+    "reason": "Left out: the simulation says that an UPDATE names one key, a search by a unique key, and waits for a locked record"
+  },
+  "rules.rc-update-recheck": {
+    "reason": "Left out: the simulation says that an UPDATE names one key, a search by a unique key, and waits for a locked record"
+  },
+  "rules.consistent-read-no-lock": {
+    "pages": ["lock-operate"]
+  },
+  "rules.locks-by-statement": {
+    "pages": ["lock-operate"]
+  },
+  "rules.modified-implicit": {
+    "pages": ["lock-operate"]
+  },
+  "rules.duplicate-check": {
+    "pages": ["lock-operate"]
+  },
+  "rules.duplicate-check-locks": {
+    "pages": ["lock-operate"]
+  },
+  "rules.duplicate-check-shared": {
+    "pages": ["lock-operate"]
+  },
+  "rules.duplicate-check-read-committed": {
+    "pages": ["lock-operate"]
+  },
+  "rules.foreign-key-check": {
+    "pages": ["lock-operate"]
+  },
+  "rules.foreign-key-check-target": {
+    "reason": "Left out: the simulation says that the table has no foreign key"
+  },
+  "rules.foreign-key-check-locks": {
+    "reason": "Left out: the simulation says that the table has no foreign key"
+  },
+  "rules.foreign-key-check-read-committed": {
+    "reason": "Left out: the simulation says that the table has no foreign key"
+  },
+  "rules.replace-via-infimum": {
+    "pages": ["lock-operate"]
+  },
+  "rules.inherit-on-insert": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.inherit-on-insert-kinds": {
+    "pages": ["lock-operate"]
+  },
+  "rules.inherit-on-remove": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.inherit-on-remove-kinds": {
+    "pages": ["lock-operate"]
+  },
+  "rules.inherit-order": {
+    "pages": ["lock-operate"]
+  },
+  "rules.set-bit-condition": {
+    "pages": ["lock-operate"]
+  },
+  "rules.stronger-lock-search": {
+    "pages": ["lock-operate"]
+  },
+  "rules.stronger-lock-stop": {
+    "reason": "Not shown yet: the simulation shows that the wait queue is read from its head to find a lock that is strong enough, without the waiting lock at which the reading stops"
+  },
+  "rules.stronger-lock-match": {
+    "pages": ["lock-operate"]
+  },
+  "rules.stronger-lock-kinds": {
+    "pages": ["lock-operate"]
+  },
+  "rules.stronger-lock-supremum": {
+    "pages": ["lock-operate"]
+  },
+  "rules.next-key-record-first": {
+    "pages": ["lock-operate"]
+  },
+  "rules.next-key-add-gap": {
+    "pages": ["lock-operate"]
+  },
+  "rules.add-gap-no-wait": {
+    "pages": ["lock-operate"]
+  },
+  "rules.conflict-check": {
+    "pages": ["lock-operate"]
+  },
+  "rules.conflict-counts-waiting": {
+    "pages": ["lock-operate"]
+  },
+  "rules.return-lock-wait": {
+    "pages": ["lock-operate"]
+  },
+  "rules.supremum-gap-only": {
+    "pages": ["lock-operate"]
+  },
+  "rules.supremum-next-key": {
+    "pages": ["lock-operate"]
+  },
+  "rules.lock-per-page": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.same-transaction-no-conflict": {
+    "pages": ["lock-operate"]
+  },
+  "rules.wait-by-kind": {
+    "pages": ["lock-operate"]
+  },
+  "rules.supremum-request": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.overtake-waiting-x": {
+    "pages": ["lock-operate"]
+  },
+  "rules.overtake-creates-lock": {
+    "pages": ["lock-operate"]
+  },
+  "rules.no-table-lock": {
+    "reason": "Not shown yet: the overview and the simulation draw the row locks that MineSQL has, without saying which locks or statements of MySQL it lacks"
+  },
+  "rules.wait-ends-on-remove": {
+    "pages": ["lock-operate"]
+  },
+  "rules.read-committed-inherit": {
+    "pages": ["lock-operate"]
+  },
+  "rules.constraint-check-mark": {
+    "pages": ["lock-operate"]
+  },
+  "rules.wait-error": {
+    "pages": ["lock-operate"]
+  },
+  "rules.rc-forget-new-lock": {
+    "pages": ["lock-operate"]
+  },
+  "rules.release-at-end": {
+    "pages": ["lock-operate"]
+  },
+  "rules.grant-on-release": {
+    "pages": ["lock-operate"]
+  },
+  "rules.grant-only-blocked": {
+    "pages": ["lock-operate"]
+  },
+  "rules.grant-on-cancel": {
+    "pages": ["lock-operate"]
+  },
+  "rules.grant-compare-granted-only": {
+    "pages": ["lock-operate"]
+  },
+  "rules.grant-compare-order": {
+    "pages": ["lock-operate"]
+  },
+  "rules.wait-slot-count": {
+    "pages": ["lock-operate"]
+  },
+  "rules.timeout-rollback": {
+    "pages": ["lock-operate"]
+  },
+  "rules.lock-config": {
+    "pages": ["lock-operate"]
+  },
+  "rules.thread-interval": {
+    "pages": ["lock-operate"]
+  },
+  "rules.wake-thread": {
+    "pages": ["lock-operate"]
+  },
+  "rules.wake-thread-on-grant": {
+    "pages": ["lock-operate"]
+  },
+  "rules.round-order": {
+    "pages": ["lock-operate"]
+  },
+  "rules.no-edge-outside-snapshot": {
+    "pages": ["lock-operate"]
+  },
+  "rules.one-outgoing-edge": {
+    "pages": ["lock-operate"]
+  },
+  "rules.detection-off": {
+    "reason": "Left out: the simulation says that it takes the default values alone, with which deadlocks are detected"
+  },
+  "rules.confirm-candidate": {
+    "pages": ["lock-operate"]
+  },
+  "rules.same-slot": {
+    "pages": ["lock-operate"]
+  },
+  "rules.victim": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.victim-rollback": {
+    "pages": ["lock-operate"]
+  },
+  "rules.cancel-waiting": {
+    "pages": ["lock-operate"]
+  },
+  "rules.weight": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.initial-weight": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.long-waiting": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.boost-value": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.publish-weight": {
+    "pages": ["lock-operate"]
+  },
+  "rules.weight-before-publish": {
+    "pages": ["lock-operate"]
+  },
+  "rules.cycle-weight-unpublished": {
+    "pages": ["lock-operate"]
+  },
+  "rules.victim-weight": {
+    "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.cycle-weight-unpublished-round": {
+    "reason": "Left out: the simulation says that it detects deadlocks and that no candidate of a cycle is a false detection, so no round leaves the weights of a cycle unpublished"
+  },
+  "rules.auto-inc-mutex-only": {
+    "reason": "Left out: the simulation says that it leaves out AUTO_INCREMENT, and names only the mutex of each table that serializes the counter"
+  },
+  "rules.auto-inc-mutex-scope": {
+    "reason": "Left out: the simulation says that it leaves out AUTO_INCREMENT, and names only the mutex of each table that serializes the counter"
+  },
+  "rules.auto-inc-explicit-value": {
+    "reason": "Left out: the simulation says that it leaves out AUTO_INCREMENT, and names only the mutex of each table that serializes the counter"
+  },
+  "rules.auto-inc-split-reservation": {
+    "reason": "Left out: the simulation says that it leaves out AUTO_INCREMENT, and names only the mutex of each table that serializes the counter"
+  },
+  "rules.auto-inc-mode-fixed": {
+    "reason": "Left out: the simulation says that it leaves out AUTO_INCREMENT, and names only the mutex of each table that serializes the counter"
+  }
+}

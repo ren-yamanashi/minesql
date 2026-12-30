@@ -11,7 +11,7 @@ rules: {
 			{to: "elements.lock.rowLock", part: "attributes.ビットマップ"},
 			{to: "elements.btree"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [134]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [136]}
 	}
 	"replace-via-infimum": {
 		of:    "lock.rowLock"
@@ -27,7 +27,7 @@ rules: {
 			{to: "responsibilities.move-lock", as: "refines"},
 			{to: "elements.btree"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [135]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [137]}
 	}
 	"inherit-on-insert": {
 		of:    "lock.rowLock"
@@ -40,7 +40,7 @@ rules: {
 			{to: "rules.inherit-on-insert-kinds"},
 			{to: "elements.btree"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [136, 138]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [138, 140]}
 	}
 	"inherit-on-insert-kinds": {
 		of:     "lock.rowLock"
@@ -59,7 +59,7 @@ rules: {
 			{to: "rules.inherit-on-insert", as: "refines"},
 			{to: "elements.lock.rowLock", part: "kinds"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [137]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [139]}
 	}
 	"inherit-on-remove": {
 		of:    "lock.rowLock"
@@ -72,7 +72,7 @@ rules: {
 			{to: "rules.inherit-on-remove-kinds"},
 			{to: "elements.btree"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [139]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [141]}
 	}
 	"inherit-on-remove-kinds": {
 		of:     "lock.rowLock"
@@ -90,7 +90,19 @@ rules: {
 			{to: "elements.lock.rowLock", part: "kinds.挿入意図ロック", from: "rows.挿入意図ロック"},
 			{to: "elements.lock.rowLock", part: "attributes.待っているかの印", from: "rows.挿入意図ロックを除く待っているロック"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [140, 141]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [142, 143]}
+	}
+	"inherit-order": {
+		of:        "lock.waitQueue"
+		shape:     "invariant"
+		on:        "受け継ぐ行ロックが複数あるとき"
+		statement: "元のレコードの待機キューの先頭のものから順に受け継ぐ"
+		links: [
+			{to: "rules.inherit-on-insert"},
+			{to: "rules.inherit-on-remove"},
+			{to: "rules.queue-place"},
+		]
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [148]}
 	}
 	"wait-ends-on-remove": {
 		of:    "lock.waitQueue"
@@ -103,7 +115,7 @@ rules: {
 			{to: "flows.resume-after-wait"},
 			{to: "rules.insert-retry"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [142]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [144]}
 	}
 	"read-committed-inherit": {
 		of:        "lock.rowLock"
@@ -115,7 +127,7 @@ rules: {
 			{to: "rules.inherit-on-remove", as: "refines"},
 			{to: "rules.constraint-check-mark"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [143, 145]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [145, 147]}
 	}
 	"constraint-check-mark": {
 		of:        "lock.rowLock"
@@ -127,6 +139,6 @@ rules: {
 			{to: "rules.duplicate-check"},
 			{to: "rules.foreign-key-check"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [144]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [146]}
 	}
 }

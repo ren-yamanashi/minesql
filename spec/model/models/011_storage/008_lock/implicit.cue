@@ -11,7 +11,7 @@ rules: {
 			{to: "responsibilities.implicit-lock", as: "refines"},
 			{to: "elements.lock.rowLock", part: "kinds.レコードロック"},
 		]
-		source: {section: "暗黙のロック", lines: [113, 114]}
+		source: {section: "暗黙のロック", lines: [114, 115]}
 	}
 	"implicit-secondary": {
 		of:         "lock.implicitLock"
@@ -24,7 +24,7 @@ rules: {
 			{to: "responsibilities.implicit-lock", as: "refines"},
 			{to: "rules.implicit-clustered", from: "otherwise"},
 		]
-		source: {section: "暗黙のロック", lines: [115, 116, 117]}
+		source: {section: "暗黙のロック", lines: [116, 117, 118]}
 	}
 	"convert-implicit": {
 		of:    "lock.implicitLock"
@@ -59,7 +59,21 @@ rules: {
 			{to: "rules.foreign-key-check", from: "on"},
 			{to: "flows.request-row-lock", as: "precedes"},
 		]
-		source: {section: "暗黙のロック", lines: [118, 120, 121, 124, 125, 126, 127, 128, 129]}
+		source: {section: "暗黙のロック", lines: [119, 121, 122, 126, 127, 128, 129, 130, 131]}
+	}
+	"convert-implicit-held": {
+		of:    "lock.implicitLock"
+		shape: "reaction"
+		on:    "レコードの暗黙のロックを通常の行ロックに変える"
+		when:  "持ち主が、そのレコードに X のレコードロックかそれより強い行ロックを既に持っている"
+		then:  "行ロックを足さない"
+		links: [
+			{to: "rules.convert-implicit", as: "refines"},
+			{to: "elements.lock.rowLock", part: "kinds.レコードロック", from: "when"},
+			{to: "rules.stronger-lock-kinds", from: "when"},
+			{to: "rules.mode-strength", from: "when"},
+		]
+		source: {section: "暗黙のロック", lines: [123]}
 	}
 	"convert-implicit-clustered-modify": {
 		of:    "lock.implicitLock"
@@ -70,7 +84,7 @@ rules: {
 			{to: "rules.convert-implicit", as: "refines"},
 			{to: "flows.request-row-lock", as: "precedes"},
 		]
-		source: {section: "暗黙のロック", lines: [119]}
+		source: {section: "暗黙のロック", lines: [120]}
 	}
 	"convert-implicit-not-secondary": {
 		of:    "lock.implicitLock"
@@ -82,7 +96,7 @@ rules: {
 			{to: "flows.insert", part: "steps.look-next", from: "on"},
 			{to: "flows.insert", part: "steps.has-gap-lock", from: "on"},
 		]
-		source: {section: "暗黙のロック", lines: [122]}
+		source: {section: "暗黙のロック", lines: [124]}
 	}
 	"convert-implicit-partial-rollback": {
 		of:     "lock.implicitLock"
@@ -90,6 +104,6 @@ rules: {
 		on:     "REPEATABLE READ で、トランザクションの一部だけを戻す"
 		then:   "変更を取り消すレコードの暗黙のロックを通常の行ロックに変える"
 		links:  [{to: "rules.convert-implicit"}]
-		source: {section: "暗黙のロック", lines: [123]}
+		source: {section: "暗黙のロック", lines: [125]}
 	}
 }

@@ -19,6 +19,7 @@
 - 同じトランザクションのロックとは衝突せず、モードが両立すれば衝突しない: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L563-L566)
 - 種類ごとの待つかの規則 (supremum とギャップロックは挿入意図でなければ待たない、挿入意図ロックは誰も待たない): [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L579-L616)
 - 待っている X を追い越す規則: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L618-L640)
+- 上端レコードの行ロックは、ギャップの印を外して持つ: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L1548-L1560)
 
 ### 暗黙のロック
 
@@ -26,6 +27,7 @@
 - セカンダリインデックスはページの最大のトランザクション ID で先に判定する: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L1001-L1021)
 - 通常の行ロック (排他のレコードロック) への変換: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L5284-L5293)
 - 暗黙のロックを通常の行ロックに変える例の手順 (進行中のトランザクションの付与済みの X のレコードロックを作る): [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L5284-L5293)
+- 持ち主が十分に強い行ロックを持っていれば、暗黙のロックを変えるときに足さない: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L5284-L5291)
 
 ### ロックの付け替えとギャップロックの継承
 
@@ -35,12 +37,15 @@
 - 挿入したレコードが次のレコードのロックを受け継ぐ: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L3163-L3184)、[lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L2514-L2532)
 - 外れるレコードの行ロックを次のレコードが受け継ぐ: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L3189)
 - 挿入意図ロックを除き、待っているロックも付与済みとして受け継ぐ: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L2454-L2510)
+- 受け継ぐときに元の待機キューを先頭から読む: [外れるとき](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L2499-L2508)、[挿入するとき](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L2524-L2532)
 - 外れるレコードの行ロックを待っていたトランザクションの待ちを終える: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L3189-L3213)、[lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L2034-L2048)
 - READ COMMITTED で制約の検査のロックを受け継ぐ印: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L2444-L2452)、[trx0trx.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0trx.h#L558)
 - ギャップロックを省く分離レベル (READ UNCOMMITTED、READ COMMITTED): [trx0trx.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0trx.h#L1113-L1119)
 
 ### 待機キューと待ちスロット
 
+- 待っている行ロックは末尾に、付与済みの行ロックは先頭に入れる: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L1204-L1228)
+- ビットがすべて下りた行ロックを使い直すときに先頭へ移す: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L1562-L1607)
 - 付与できないロックを待っているロックとして作る: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L5190-L5200)
 - 待つスレッドはページのラッチを解放してから止まる: [row0mysql.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0mysql.cc#L706-L711)
 - 待ちスロットの数はサーバーのスレッド数の上限と同じ: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L309-L318)
@@ -94,8 +99,9 @@
 - 削除マークつきのレコードで、READ COMMITTED では行ロックを解放し、クラスタ化インデックスの一意なキーの等値検索では止まる: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5398-L5423)
 - supremum のネクストキーロック: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5021-L5029)
 - セカンダリインデックスから引いたクラスタ化インデックスのレコードのレコードロック: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L3264-L3276)
-- READ COMMITTED ではギャップを守らず、supremum にもロックを取らない: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L4308)、[row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5021)
+- READ COMMITTED ではギャップを守らず、等値検索でキーが一致しないレコード、逆順の走査を始めるときの次のレコード、supremum にはロックを取らない: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5144-L5148)、[row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L4906-L4917)、[row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L4308)、[row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5021)
 - WHERE に合わなかったレコードの行ロックの解放: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L10254-L10265)、[trx0trx.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0trx.h#L1131)、[sql_update.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_update.cc#L885-L888)
+- READ COMMITTED で、待ってから得た行ロックを解放しない: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5288-L5296)
 - UPDATE の semi-consistent read: [row0sel.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0sel.cc#L5237-L5281)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L10281-L10290)、[handler.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/handler.h#L5867-L5890)
 
 ### ステートメントごとに取るロック
@@ -117,6 +123,7 @@
 - 待ちのスナップショットと待ちの関係: [lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L562-L578)、[lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L1265)
 - 犠牲者の選び方 (重さ、同じなら輪を閉じた方): [lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L917)、[lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L948-L952)、[lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L776-L784)
 - 重さ (戻していない undo ログレコードの数と、待っているものを含む行ロックの数の和): [trx0trx.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0trx.h#L1248-L1254)
+- ビットがすべて下りた行ロックが、トランザクションの行ロックの一覧に残る: [待ちを取り消すとき](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L2034-L2050)、[付け替えるとき](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L1583-L1596)
 - 犠牲者に戻す印を付ける: [lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L690-L699)
 - 待ちを打ち切るときと犠牲者を選んだときに、待っている行ロックを外して付与を試す: [lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L495-L497)、[lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L701)、[lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L5831-L5845)
 - 探索の手順 (色を付けて辿り、今の色に戻れば輪の候補、前の色で終える): [lock0wait.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0wait.cc#L1265-L1315)
