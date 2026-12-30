@@ -98,6 +98,12 @@
   "rules.purge-view": {
     "pages": ["mvcc-overview", "mvcc-operate"]
   },
+  "rules.purge-view-creator": {
+    "pages": ["mvcc-operate"]
+  },
+  "rules.purge-view-without-open-view": {
+    "pages": ["mvcc-operate"]
+  },
   "rules.collect": {
     "pages": ["mvcc-overview", "mvcc-operate"]
   },

@@ -139,7 +139,7 @@ function rollBack(state: Expected, by: SessionId): Expected {
   return end({ ...state, rows }, by);
 }
 
-/** By `purge-view`, `purge-limit` and `clustered-removable`. */
+/** By `purge-view`, `purge-view-without-open-view`, `purge-limit` and `clustered-removable`. */
 function purge(state: Expected): Expected {
   const [oldest] = state.open;
   const purged = (oldest === undefined ? undefined : state.sessions.get(oldest)?.snapshot) ?? snapshotOf(state);

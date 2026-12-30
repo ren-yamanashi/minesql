@@ -22,7 +22,10 @@ function copyOldestView(trace: Trace): void {
     path: visits("purge-round", "copy-view"),
     text: "パージ用の Read View を作る",
     note: `${source}。トランザクション番号の下限は ${purgeView.numberLimit} になる`,
-    rules: [{ rule: "purge-view" }],
+    rules:
+      view === undefined
+        ? [{ rule: "purge-view-without-open-view" }]
+        : [{ rule: "purge-view" }, ...(view.creator === 0 ? [] : [{ rule: "purge-view-creator" }])],
     focus: { views: oldest === undefined ? ["purge"] : [oldest, "purge"] },
   });
 }

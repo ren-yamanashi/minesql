@@ -22,6 +22,8 @@ const TITLES: Record<string, string> = {
   "whole-rollback-end": "全体を戻したトランザクションの終え方",
   "remove-restored-delete-marked": "削除マークつきに戻したレコードの扱い",
   "purge-view": "パージ用の Read View",
+  "purge-view-creator": "コピー元を作ったトランザクションの ID",
+  "purge-view-without-open-view": "開いている Read View が無いときのパージ",
   "purge-order": "パージが undo ログを読む順",
   "records-to-purge": "ワーカーに配る undo ログレコード",
   "skip-log-without-delete-mark": "削除マークを含まない undo ログ",

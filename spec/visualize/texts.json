@@ -9905,9 +9905,21 @@
     "module": "011_storage/007_mvcc",
     "texts": [
       "コーディネーターのスレッドは、最も古い Read View をコピーした、パージ用の Read View を作る",
-      "コーディネーターのスレッド",
-      "コピーでは、コピー元を作ったトランザクションの ID も、ID の一覧に入れる",
-      "開いている Read View がなければ、その時点の Read View を作る"
+      "コーディネーターのスレッド"
+    ]
+  },
+  "011_storage/007_mvcc:rules.purge-view-creator": {
+    "module": "011_storage/007_mvcc",
+    "texts": [
+      "コピーでは、コピー元を作ったトランザクションの ID も、ID の一覧に入れる"
+    ]
+  },
+  "011_storage/007_mvcc:rules.purge-view-without-open-view": {
+    "module": "011_storage/007_mvcc",
+    "texts": [
+      "パージ用の Read View を作る",
+      "開いている Read View がない",
+      "その時点の Read View を作る"
     ]
   },
   "011_storage/007_mvcc:rules.collect": {
@@ -16067,6 +16079,8 @@
       "全体を戻したトランザクションの終え方",
       "削除マークつきに戻したレコードの扱い",
       "パージ用の Read View",
+      "コピー元を作ったトランザクションの ID",
+      "開いている Read View が無いときのパージ",
       "パージが undo ログを読む順",
       "ワーカーに配る undo ログレコード",
       "削除マークを含まない undo ログ",

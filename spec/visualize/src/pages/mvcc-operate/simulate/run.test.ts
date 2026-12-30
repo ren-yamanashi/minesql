@@ -161,6 +161,17 @@ describe("run", () => {
     expect(purgeView).toEqual({ creator: 0, visibleBelow: 10, hiddenFrom: 11, active: [10], numberLimit: 11 });
   });
 
+  it("shows for the Read View of the purge the rules of the case that it is in", () => {
+    // GIVEN
+    const lists = [[], [begin("A"), read("A", 1)], [begin("A"), update("A", 1, 11), read("A", 1)]];
+
+    // WHEN
+    const shown = lists.map((list) => rulesOf(run(after(startServer(), list), purge).slice(0, 1)));
+
+    // THEN
+    expect(shown).toEqual([["purge-view-without-open-view"], ["purge-view"], ["purge-view", "purge-view-creator"]]);
+  });
+
   it("returns what was committed when the Read View was made, under the own changes", () => {
     return everyOperation(({ operation, frames, expectedBefore }) => {
       // GIVEN
