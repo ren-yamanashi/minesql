@@ -14,8 +14,8 @@ describe("graphAt", () => {
     expect(opening.map(({ id }) => id).sort()).toEqual(Object.keys(models).map(boxIdOf).sort());
     expect(opening.map(({ look }) => look)).toEqual(opening.map(() => "element"));
     expect(boxes).toContainEqual({
-      id: "011_storage/009_ddl",
-      name: "DDL",
+      id: "011_storage/001_boundary",
+      name: "サーバーから見たストレージエンジン",
       look: "outside",
       opens: false,
     });
@@ -72,7 +72,7 @@ describe("graphAt", () => {
   });
 
   it("leads from the box of another module to the diagram of that module, if it has a model", () => {
-    // GIVEN: a module whose diagram has the box of the DDL, which has no model
+    // GIVEN: a module whose diagram has the box of the server, whose module has no model
     const recovery = "011_storage/010_recovery";
 
     // WHEN
@@ -84,7 +84,7 @@ describe("graphAt", () => {
     expect(leadOf("tablespace")).toBe(boxIdOf("011_storage/002_page"));
     expect(leadOf("miniTransaction")).toBeUndefined();
     expect(leadOf("buffer")).toBeUndefined();
-    const withoutModel = others.find(({ id }) => id === inModule(recovery, "ddl"));
+    const withoutModel = others.find(({ id }) => id === inModule(recovery, "server"));
     expect(withoutModel?.look).toBe("outside");
     expect(withoutModel?.leads).toBeUndefined();
   });

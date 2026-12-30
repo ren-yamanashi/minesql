@@ -45,6 +45,12 @@ gates:
     include:
       - "spec/docs/011_storage/008_transaction/transaction.md"
 
+  mysql-review-011-storage-009-ddl:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/docs/011_storage/009_ddl/ddl.md"
+
   mysql-review-011-storage-010-recovery:
     hash: files
     state_dir: spec/model/reviewed

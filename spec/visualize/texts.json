@@ -12334,6 +12334,1132 @@
       "逆の順だと、まだ見えない変更の undo ログをパージが消せてしまう"
     ]
   },
+  "011_storage/009_ddl:elements.ddl": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "DDL の仕組み",
+      "ストレージエンジンがテーブル本体を作り、変え、消す部分"
+    ]
+  },
+  "011_storage/009_ddl:elements.ddl.log": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "DDL ログ",
+      "minesql スキーマの隠しテーブルで、戻せない操作の記録を 1 行に 1 件持つ",
+      "1 行に持つ記録の数",
+      "件"
+    ]
+  },
+  "011_storage/009_ddl:elements.ddl.log.record": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "DDL ログの記録",
+      "戻せない操作 1 件の記録。どの欄を使うかは種類で決まる",
+      "B+Tree の解放",
+      "ファイルの削除",
+      "ファイルの名前の変更",
+      "動的メタデータの控えの削除",
+      "内部形式の名前の変更",
+      "保持しているテーブルの内部形式の名前の変更",
+      "内部形式の破棄",
+      "保持しているテーブルの内部形式の破棄",
+      "記録の ID (AUTO_INCREMENT)",
+      "記録を書いた DDL のスレッドの ID",
+      "記録の種類",
+      "テーブルスペース ID",
+      "B+Tree のルートのページ番号",
+      "インデックス ID",
+      "テーブル ID",
+      "種類ごとに決まるパスか名前"
+    ]
+  },
+  "011_storage/009_ddl:elements.ddl.transaction": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "DDL のトランザクション",
+      "DDL を行うトランザクション。DDL ログの記録の挿入か削除を、DDL のコミットかロールバックで確定する"
+    ]
+  },
+  "011_storage/009_ddl:elements.ddl.index": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "インデックス",
+      "作成の状態を持ち、状態で DML と読み取りの扱いが変わる",
+      "作成の状態",
+      "完了",
+      "作成中",
+      "中止",
+      "中止して削除済み",
+      "破損の印",
+      "作ったトランザクションの ID"
+    ]
+  },
+  "011_storage/009_ddl:elements.ddl.rowLog": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行ログ",
+      "INPLACE の間に他のトランザクションが行った変更の記録"
+    ]
+  },
+  "011_storage/009_ddl:elements.ddl.rowLog.block": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "メモリのブロック",
+      "行ログの記録を溜めるメモリ"
+    ]
+  },
+  "011_storage/009_ddl:elements.ddl.rowLog.file": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行ログの一時ファイル",
+      "メモリのブロックから溢れた分を書くファイル"
+    ]
+  },
+  "011_storage/009_ddl:elements.ddl.rowLog.record": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行ログの記録",
+      "他のトランザクションが行った 1 つの変更の記録",
+      "挿入 (作り直し)",
+      "更新 (作り直し)",
+      "削除 (作り直し)",
+      "挿入 (インデックスの作成)",
+      "削除 (インデックスの作成)"
+    ]
+  },
+  "011_storage/009_ddl:elements.ddl.buildFile": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "インデックスの構築の一時ファイル",
+      "走査で集めたエントリーを、並べ替えのために書くファイル"
+    ]
+  },
+  "011_storage/009_ddl:elements.ddl.copyMark": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "中間テーブルの印",
+      "COPY の中間テーブルへの挿入で、undo ログと行ロックを省くことを表す"
+    ]
+  },
+  "011_storage/009_ddl:elements.server": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "サーバー",
+      "DDL の SQL コマンド。DDL ログの再生、INPLACE の段、中間テーブルの印を指示する"
+    ]
+  },
+  "011_storage/009_ddl:elements.dml": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "DML のトランザクション",
+      "INPLACE の間の変更を行ログに書く"
+    ]
+  },
+  "011_storage/009_ddl:elements.dictionary": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "データディクショナリ",
+      "定義の保存、メタデータロック、原子的な DDL の段を定める"
+    ]
+  },
+  "011_storage/009_ddl:elements.page": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "テーブルスペースとページ",
+      "テーブルスペースのファイルの作成と削除を定める"
+    ]
+  },
+  "011_storage/009_ddl:elements.btree": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "インデックスのエントリーと行ログの変更を入れる先。レコードのバージョンと、古いバージョンのレコードの読み方を定める"
+    ]
+  },
+  "011_storage/009_ddl:elements.recovery": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "クラッシュリカバリ",
+      "起動時の DDL ログの再生の順序を定める"
+    ]
+  },
+  "011_storage/009_ddl:elements.redo": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "redo ログ",
+      "DDL のトランザクションのコミットで同期する。一括ロードは書かず、終わりに一括ロードの印を書く"
+    ]
+  },
+  "011_storage/009_ddl:elements.buffer": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "バッファプール",
+      "一括ロードのページを入れるフラッシュリストを持つ"
+    ]
+  },
+  "011_storage/009_ddl:elements.undo": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "undo ログ",
+      "印の付いた中間テーブルへの挿入では書かない"
+    ]
+  },
+  "011_storage/009_ddl:elements.lock": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行ロック",
+      "印の付いた中間テーブルへの挿入では取らない"
+    ]
+  },
+  "011_storage/009_ddl:relations.log-record": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "1 行に 1 件持つ"
+    ]
+  },
+  "011_storage/009_ddl:relations.transaction-record": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "挿入するか、消す"
+    ]
+  },
+  "011_storage/009_ddl:relations.index-row-log": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "作るインデックスごとに持つ"
+    ]
+  },
+  "011_storage/009_ddl:relations.row-log-block": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "持つ"
+    ]
+  },
+  "011_storage/009_ddl:relations.row-log-file": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "持つ"
+    ]
+  },
+  "011_storage/009_ddl:relations.dml-row-log": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "INPLACE の間の変更を書く"
+    ]
+  },
+  "011_storage/009_ddl:relations.build-file-btree": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "並べ替えたエントリーを一括ロードする"
+    ]
+  },
+  "011_storage/009_ddl:relations.row-log-btree": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "構築の後に適用する"
+    ]
+  },
+  "011_storage/009_ddl:relations.server-log": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "コミットの後に再生を指示する"
+    ]
+  },
+  "011_storage/009_ddl:relations.server-copy-mark": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "COPY の前に印を付ける"
+    ]
+  },
+  "011_storage/009_ddl:relations.recovery-log": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "起動時に再生する"
+    ]
+  },
+  "011_storage/009_ddl:responsibilities.create-drop": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "テーブルの作成と削除",
+      "テーブルごとのテーブルスペースと、インデックスの B+Tree を作り、消す"
+    ]
+  },
+  "011_storage/009_ddl:responsibilities.decide-method": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "方式の判定",
+      "`ALTER TABLE` の変更ごとに、INSTANT、INPLACE、COPY のどれでできるかを答える",
+      "サーバー"
+    ]
+  },
+  "011_storage/009_ddl:responsibilities.instant": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行を書き換えず、定義を変えて行バージョンを進めるだけで終える"
+    ]
+  },
+  "011_storage/009_ddl:responsibilities.inplace": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "元のテーブルの中でインデックスを作るか、テーブルを作り直す",
+      "その間に他のトランザクションが行った変更を行ログに記録し、最後に適用する"
+    ]
+  },
+  "011_storage/009_ddl:responsibilities.copy-insert": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "COPY の中間テーブルへの挿入",
+      "undo ログと行ロックを省いて、サーバーがコピーする行を受け取る"
+    ]
+  },
+  "011_storage/009_ddl:responsibilities.build-index": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "インデックスの構築",
+      "クラスタ化インデックスを走査してエントリーを並べ替え、一括ロードで B+Tree に挿入する"
+    ]
+  },
+  "011_storage/009_ddl:responsibilities.log": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "DDL ログ",
+      "トランザクションで戻せない操作を DDL ログに記録し、DDL の後と起動時に再生する"
+    ]
+  },
+  "011_storage/009_ddl:responsibilities.no-encryption-log": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "暗号化の変更の DDL ログ",
+      "持たない",
+      "暗号化を持たないため"
+    ]
+  },
+  "011_storage/009_ddl:responsibilities.no-special-ddl": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "全文インデックス、空間インデックス、パーティション、仮想カラムの DDL",
+      "持たない",
+      "文法に含めないため"
+    ]
+  },
+  "011_storage/009_ddl:responsibilities.no-tablespace-choice": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "テーブルを置くテーブルスペースの選択",
+      "持たず、テーブルは常にテーブルごとのテーブルスペースに置く"
+    ]
+  },
+  "011_storage/009_ddl:rationales.log-in-table": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "戻せない操作を、DDL ログというテーブルに書く",
+      "記録の追加と削除をトランザクションで確定できる",
+      "削除の類はコミットに合わせて行い、作成の類はロールバックに合わせて取り消せる"
+    ]
+  },
+  "011_storage/009_ddl:rationales.instant-without-rewrite": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "INSTANT は行を書き換えない",
+      "テーブルの大きさによらず、定義の変更だけで終わる"
+    ]
+  },
+  "011_storage/009_ddl:rationales.row-log-keeps-dml": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "INPLACE は他のトランザクションの変更を行ログに逃がす",
+      "構築の間も読み書きを止めない"
+    ]
+  },
+  "011_storage/009_ddl:rationales.sort-then-load": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "インデックスの構築はエントリーを並べ替えてから、リーフノードから順にページを埋める",
+      "エントリーを並べ替える",
+      "リーフノードから順にページを埋める",
+      "一括ロードは redo ログを書かず、終わりにページを書き出す"
+    ]
+  },
+  "011_storage/009_ddl:rationales.same-as-innodb": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "DDL の仕組みは InnoDB 8.4 と同じにする",
+      "MySQL がシステム変数で変えられる値は、サーバーの設定ファイルの値で持つ",
+      "持たない機能 (暗号化、全文インデックス、空間インデックス、パーティション、仮想カラム) の分だけ、DDL ログの種類と経路を減らす"
+    ]
+  },
+  "011_storage/009_ddl:flows.build-index": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "インデックスの構築",
+      "作るインデックス",
+      "テーブルの作り直しで作るクラスタ化インデックスで、主キーの順が変わらないか",
+      "クラスタ化インデックスを走査した順に、一括ロードで B+Tree に挿入する",
+      "クラスタ化インデックスを読み、インデックスのエントリーを集めて一時ファイルに書く",
+      "一時ファイルのエントリーを、マージしながら並べ替える",
+      "並んだ順に一括ロードで B+Tree に挿入する",
+      "一括ロードは、リーフノードから順に上のレベルを組み立てる",
+      "作ったページをまとめて書き出す",
+      "ストレージエンジン",
+      "一括ロードの印を redo ログに書く",
+      "redo ログ"
+    ]
+  },
+  "011_storage/009_ddl:flows.create-table": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "テーブルの作成",
+      "テーブルを作る",
+      "ファイルの削除を、ロールバックしたら取り消す操作として記録する",
+      "ストレージエンジン",
+      "テーブルスペースのファイルを作る",
+      "テーブルの内部形式を組み立て、内部形式の破棄を、ロールバックしたら取り消す操作として記録する",
+      "インデックスごとに B+Tree を作り、B+Tree の解放を、ロールバックしたら取り消す操作として記録する"
+    ]
+  },
+  "011_storage/009_ddl:flows.drop-table": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "テーブルの削除",
+      "テーブルを消す",
+      "テーブルの動的メタデータの控えの削除を、コミットしたら行う操作として記録する",
+      "ストレージエンジン",
+      "ファイルの削除を、コミットしたら行う操作として記録する",
+      "DDL がコミットしたか",
+      "再生でファイルを消す"
+    ]
+  },
+  "011_storage/009_ddl:flows.inplace": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "INPLACE の準備、本体、コミットの段",
+      "INPLACE で行う `ALTER TABLE`",
+      "準備の段を指示する",
+      "サーバー",
+      "ストレージエンジン",
+      "テーブルを作り直すか",
+      "準備の段",
+      "新しいテーブルを別の名前で作る",
+      "作るインデックスの B+Tree を作る",
+      "行ログを割り当てる",
+      "本体の段を指示する",
+      "インデックスを構築する、またはテーブルを作り直す",
+      "本体の段",
+      "変更を行ログに書く",
+      "DML のトランザクション",
+      "行ログを適用する",
+      "排他のメタデータロックの下で、コミットの段を指示する",
+      "残りの行ログを適用する",
+      "コミットの段",
+      "DDL のトランザクションで、コミットしたら行う操作を DDL ログに記録する",
+      "テーブルを作り直したか",
+      "新旧のテーブルの名前を入れ替える",
+      "古いテーブルを削除する"
+    ]
+  },
+  "011_storage/009_ddl:flows.rename-table": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "テーブルの名前の変更",
+      "テーブルの名前を変える",
+      "ファイルの名前を元に戻す変更を、ロールバックしたら取り消す操作として記録する",
+      "ストレージエンジン",
+      "ファイルの名前を変える",
+      "内部形式の名前を元に戻す変更を、ロールバックしたら取り消す操作として記録する",
+      "内部形式の名前を変える"
+    ]
+  },
+  "011_storage/009_ddl:rules.alter-method": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "`ALTER TABLE` の変更の種類ごとの方式",
+      "変更の種類",
+      "方式",
+      "INPLACE で、テーブルを作り直さない",
+      "INPLACE で、テーブルを作り直す",
+      "`ADD PRIMARY KEY` と同時に指定すれば、INPLACE でテーブルを作り直す",
+      "`MODIFY COLUMN` による型の変更",
+      "`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更",
+      "INPLACE で、定義の長さだけを書き換える",
+      "`MODIFY COLUMN` で NULL を許すかどうかだけを変える変更",
+      "COPY で、既存の行を検査する"
+    ]
+  },
+  "011_storage/009_ddl:rules.build-threads": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "インデックスの構築",
+      "走査と構築は、複数のスレッドで並行して行う",
+      "テーブルの作り直しで、主キーの順が変わらない",
+      "走査は 1 つのスレッドで行う"
+    ]
+  },
+  "011_storage/009_ddl:rules.create-rollback": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "テーブルを作る DDL のロールバック",
+      "残った記録の再生でファイルと B+Tree を消し、内部形式を破棄する"
+    ]
+  },
+  "011_storage/009_ddl:rules.inplace-phases": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "INPLACE でのストレージエンジンの段は、準備、本体、コミットの 3 つ",
+      "準備",
+      "本体",
+      "コミット",
+      "ストレージエンジンの段の数",
+      "つ"
+    ]
+  },
+  "011_storage/009_ddl:rules.inplace-ddl-log": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "INPLACE のコミットの段",
+      "コミットの段で DDL ログに書く記録",
+      "行った変更",
+      "書く記録",
+      "インデックスを消す",
+      "消すインデックスごとに、B+Tree の解放",
+      "テーブルを作り直した",
+      "古いテーブルの動的メタデータの控えの削除"
+    ]
+  },
+  "011_storage/009_ddl:rules.keep-scan-order": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "テーブルの作り直しで、クラスタ化インデックスを作る",
+      "主キーの順が変わらない (e.g. 主キーの定義を変えない)",
+      "クラスタ化インデックスのエントリーを一時ファイルに書かず、走査した順に一括ロードで挿入する",
+      "このときの走査は 1 つのスレッドで行う",
+      "走査のスレッドの数",
+      "つ",
+      "順序を保つため"
+    ]
+  },
+  "011_storage/009_ddl:rules.bulk-load-no-redo": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "一括ロード",
+      "redo ログを書かず、ページをフラッシュリストにだけ入れる"
+    ]
+  },
+  "011_storage/009_ddl:rules.fill-factor": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "一括ロード",
+      "ページを埋める割合は設定で決まり、既定は 100%",
+      "設定できる範囲は 10〜100",
+      "ページを埋める割合の既定",
+      "ページを埋める割合"
+    ]
+  },
+  "011_storage/009_ddl:rules.next-page": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "一括ロードで、次のレコードをページに挿入する",
+      "空きが足りない",
+      "次のページに移る",
+      "ページにレコードが 2 件そろっていない",
+      "今のページに挿入する",
+      "レコードを挿入した後の空きが、空けておく量を下回る",
+      "挿入した後の空きは、レコードの大きさと、ページディレクトリのスロットが増える分を引いて求める",
+      "ページのレコードの数",
+      "件",
+      "レコードを挿入した後の空き",
+      "空けておく量"
+    ]
+  },
+  "011_storage/009_ddl:rules.one-row-log": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行ログは、作るインデックスごとに 1 つか、作り直すテーブルに 1 つ持つ",
+      "作るインデックスか、作り直すテーブルごとの行ログの数",
+      "つ"
+    ]
+  },
+  "011_storage/009_ddl:rules.allocate-row-log": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "INPLACE の準備の段",
+      "作るインデックスと作り直すテーブルに行ログを割り当てる",
+      "ストレージエンジン",
+      "他のトランザクションの書き込みを止めて行うときは、割り当てない"
+    ]
+  },
+  "011_storage/009_ddl:rules.prepare-ddl-log": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "INPLACE の準備の段",
+      "作るテーブルと B+Tree は、テーブルの作成と同じように、ロールバックしたら取り消す操作を DDL ログに記録する"
+    ]
+  },
+  "011_storage/009_ddl:rules.commit-rebuild": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "テーブルを作り直したときの、INPLACE のコミットの段",
+      "古いテーブルの控えの削除の記録、新旧のテーブルの名前の入れ替え、古いテーブルの削除の順に処理する",
+      "古いテーブルの動的メタデータの控えの削除を記録する",
+      "古いテーブルを別の名前に変える",
+      "新しいテーブルを元の名前に変える",
+      "古いテーブルを、テーブルの削除の流れで削除する",
+      "名前の変更ごとに DDL ログに記録する"
+    ]
+  },
+  "011_storage/009_ddl:rules.index-states": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "インデックスの作成の状態",
+      "状態",
+      "意味",
+      "完了",
+      "読み書きに使える",
+      "作成中",
+      "INPLACE で作っている途中",
+      "中止",
+      "作成を中止し、使う側がいなくなったら消す",
+      "中止して削除済み",
+      "定義と B+Tree からは消し、内部形式からまだ消していない",
+      "インデックスの作成の状態の数",
+      "つ"
+    ]
+  },
+  "011_storage/009_ddl:rules.reserved-space": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "一括ロード",
+      "空けておく量",
+      "ページの大きさ × (100 − 割合) / 100",
+      "割合",
+      "ページを埋める割合",
+      "ページの大きさが 16 KiB で、割合 100 のクラスタ化インデックス",
+      "1024 バイトを空ける",
+      "ページの大きさが 16 KiB で、割合 100 のセカンダリインデックス",
+      "0 バイトを空ける",
+      "ページの大きさが 16 KiB で、割合 80",
+      "3276 バイトを空ける (小数を切り捨てる)",
+      "割合が 100 でクラスタ化インデックスのときだけは、`ページの大きさ / 16` とする",
+      "ページの大きさ / 16",
+      "割合が 100 のクラスタ化インデックス"
+    ]
+  },
+  "011_storage/009_ddl:rules.build-defaults": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "インデックスの構築の設定の既定",
+      "設定",
+      "既定",
+      "構築に使うメモリの大きさ",
+      "構築のスレッドの数",
+      "構築に使うメモリの大きさの既定",
+      "構築のスレッドの数の既定"
+    ]
+  },
+  "011_storage/009_ddl:rules.build-file-directory": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "一時ファイルは、設定で指定したディレクトリか、サーバーの一時ディレクトリに置く"
+    ]
+  },
+  "011_storage/009_ddl:rules.build-config": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "ページを埋める割合、構築に使うメモリの大きさとスレッドの数、走査のスレッドの数、一時ファイルのディレクトリは、サーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/009_ddl:rules.row-log-of-index": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "インデックスを作る間",
+      "DML は作るインデックスへの変更を B+Tree に入れず、行ログに書く"
+    ]
+  },
+  "011_storage/009_ddl:rules.row-log-of-rebuild": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "テーブルを作り直す間",
+      "DML は、クラスタ化インデックスへの挿入・更新・削除を元のクラスタ化インデックスの B+Tree に書き、同じ変更を行ログにも書く",
+      "ロールバックで戻した変更も、行ログに書く"
+    ]
+  },
+  "011_storage/009_ddl:rules.set-copy-mark": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "COPY で行をコピーする前",
+      "中間テーブルに印を付けるよう知らせる",
+      "サーバー",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/009_ddl:rules.copy-insert": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "印の付いた中間テーブルへの挿入",
+      "undo ログを書かず、行ロックを取らない"
+    ]
+  },
+  "011_storage/009_ddl:rules.clear-copy-mark": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行をコピーし終える",
+      "印を外すよう知らせる",
+      "サーバー",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/009_ddl:rules.spill-row-log": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行ログのメモリのブロックがいっぱいになる",
+      "メモリのブロックを一時ファイルに書く"
+    ]
+  },
+  "011_storage/009_ddl:rules.row-log-limit": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行ログの一時ファイルの大きさが上限に達する",
+      "DDL は失敗する",
+      "上限の既定は 128 MiB",
+      "行ログの一時ファイルの大きさの上限の既定"
+    ]
+  },
+  "011_storage/009_ddl:rules.row-log-config": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行ログの大きさの上限と、メモリのブロックの大きさは、サーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/009_ddl:rules.apply-row-log": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行ログを適用する時点",
+      "行う変更",
+      "適用する時点",
+      "インデックスの作成",
+      "構築の後に適用する",
+      "テーブルの作り直し",
+      "本体の段で適用し、コミットの段で残りを適用してから新旧のテーブルを入れ替える"
+    ]
+  },
+  "011_storage/009_ddl:rules.flush-before-apply": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行ログの適用の前に、作ったインデックスのダーティーページを書き出す",
+      "作ったインデックスのダーティーページを書き出す",
+      "行ログを適用する"
+    ]
+  },
+  "011_storage/009_ddl:rules.row-log-records": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行ログの記録の種類と中身",
+      "記録",
+      "書く場面",
+      "中身",
+      "挿入 (作り直し)",
+      "挿入と、削除のロールバック",
+      "挿入した行のレコード",
+      "更新 (作り直し)",
+      "更新と、更新のロールバック",
+      "更新後の行のレコード、条件つきで更新前の行の主キー、トランザクション ID、ロールバックポインタ",
+      "削除 (作り直し)",
+      "削除マークと、挿入のロールバック",
+      "新しい定義での主キー、トランザクション ID、ロールバックポインタ",
+      "挿入 (インデックスの作成)",
+      "エントリーの挿入",
+      "挿入したトランザクションの ID、エントリー",
+      "削除 (インデックスの作成)",
+      "エントリーの削除",
+      "エントリー"
+    ]
+  },
+  "011_storage/009_ddl:rules.old-primary-key": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "更新 (作り直し) の記録",
+      "更新前の行の主キーを持つのは、作り直しで主キーの定義が変わるときだけで、新しい定義で書く"
+    ]
+  },
+  "011_storage/009_ddl:rules.usable-index": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "読み取りにインデックスを使えるかの判定",
+      "セカンダリインデックスなら、作成の状態が完了である",
+      "破損の印が付いていない",
+      "インデックスを作ったトランザクションの ID が、読むトランザクションの Read View から見える",
+      "使える",
+      "使えない",
+      "Read View がないか、ID が 0 なら見えるとみなす"
+    ]
+  },
+  "011_storage/009_ddl:rules.unusable-index-error": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "使えないインデックスで読もうとする",
+      "破損の印がある",
+      "インデックスが破損しているエラーを返す",
+      "テーブルの定義が変わったエラーを返す",
+      "ストレージエンジン",
+      "テーブルの定義が変わったエラーは、古い Read View では読めないことを表す"
+    ]
+  },
+  "011_storage/009_ddl:rules.varchar-length": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "`MODIFY COLUMN` による VARCHAR の長さの変更",
+      "最大のバイト数を縮める",
+      "最大のバイト数が 255 バイト以下から 256 バイト以上に変わる",
+      "INPLACE にしない",
+      "INPLACE で、定義の長さだけを書き換える",
+      "変更前の最大のバイト数",
+      "バイト",
+      "変更後の最大のバイト数",
+      "長さを表すバイト数が変わるため"
+    ]
+  },
+  "011_storage/009_ddl:rules.instant-fallback": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "`ALGORITHM=INPLACE` を指定した",
+      "INSTANT にせず、INPLACE でテーブルを作り直す",
+      "方式の指定がなく、テーブルが空",
+      "カラムの数が上限を超える",
+      "行バージョンが上限に達している",
+      "行の最大の大きさが上限を超えうる",
+      "INSTANT で行う",
+      "行バージョンを進めないため"
+    ]
+  },
+  "011_storage/009_ddl:rules.instant-error": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "`ALGORITHM=INSTANT` を指定した `ADD COLUMN` / `DROP COLUMN`",
+      "カラムの数が上限を超えるとき、行バージョンが上限に達しているとき、行の最大の大きさが上限を超えうるときは、エラーにする"
+    ]
+  },
+  "011_storage/009_ddl:rules.rename-referenced-column": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "`RENAME COLUMN` だけの変更",
+      "そのカラムを他のテーブルの外部キーが参照している",
+      "INSTANT にせず、INPLACE で行う"
+    ]
+  },
+  "011_storage/009_ddl:rules.instant-whole-statement": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "1 つの `ALTER TABLE`",
+      "INSTANT でできない変更が 1 つでもあれば、全体を INSTANT にしない",
+      "INSTANT でできない変更の数",
+      "つ"
+    ]
+  },
+  "011_storage/009_ddl:rules.not-null-change": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "NULL を許さない定義にする変更",
+      "常に INPLACE でテーブルを作り直す",
+      "MineSQL は strict モードに固定するため"
+    ]
+  },
+  "011_storage/009_ddl:rules.add-foreign-key": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "`ADD FOREIGN KEY` は常に COPY で行う",
+      "MineSQL は外部キーの検査を無効にする設定を持たない"
+    ]
+  },
+  "011_storage/009_ddl:rules.drop-primary-key": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "`ADD PRIMARY KEY` を同時に指定する",
+      "エラーにする",
+      "INPLACE でテーブルを作り直す"
+    ]
+  },
+  "011_storage/009_ddl:rules.bump-row-version": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行を書き換えず、定義を変え、テーブルの行バージョンを 1 つ進める",
+      "テーブルの行バージョン"
+    ]
+  },
+  "011_storage/009_ddl:rules.keep-default": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "INSTANT の `ADD COLUMN`",
+      "追加したカラムの既定値を定義に控える"
+    ]
+  },
+  "011_storage/009_ddl:rules.read-old-record": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "カラムの追加より前のバージョンのレコードを読む",
+      "控えた既定値を、追加したカラムの値にする"
+    ]
+  },
+  "011_storage/009_ddl:rules.write-by-index-state": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "DML がセカンダリインデックスに書く前",
+      "インデックスの状態ごとの、DML の書き先",
+      "状態",
+      "書き先",
+      "完了",
+      "B+Tree に書く",
+      "作成中",
+      "B+Tree に書かず、そのインデックスの行ログに書く",
+      "中止",
+      "何も書かない",
+      "中止して削除済み"
+    ]
+  },
+  "011_storage/009_ddl:rules.write-by-operation": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "記録する操作ごとの、記録の書き方",
+      "記録する操作",
+      "記録の書き方",
+      "DDL がコミットしたとき",
+      "DDL がロールバックしたとき",
+      "コミットしたら行う操作 (削除の類)",
+      "DDL のトランザクションで記録を挿入する",
+      "記録が残り、再生で記録した操作を実行する",
+      "記録ごと消え、操作は行わない",
+      "ロールバックしたら取り消す操作 (作成の類)",
+      "別のトランザクションで記録を挿入してすぐにコミットし、DDL のトランザクションがその記録を消す",
+      "記録が消える",
+      "記録が残って再生で取り消す",
+      "CREATE TABLE が失敗した場合の DDL ログ",
+      "テーブル t は主キーとセカンダリインデックスを 1 つずつ持つ",
+      "作成の途中で、別のトランザクションが記録 1 (t のファイルの削除) を挿入してコミットする",
+      "別のトランザクションが記録 2 (t の内部形式の破棄) を挿入してコミットする",
+      "別のトランザクションが記録 3 (主キーの B+Tree の解放) を挿入してコミットする",
+      "別のトランザクションが記録 4 (セカンダリインデックスの B+Tree の解放) を挿入してコミットする",
+      "DDL のトランザクションは、記録 1〜4 を消す",
+      "DDL がロールバックすると、記録 1〜4 を消した変更も戻り、4 件が残る",
+      "サーバーの再生の指示で、4、3、2、1 の順に再生し、1 件ごとに記録を消す",
+      "DDL がコミットしていれば、4 件は消えていて、再生するものはない",
+      "DROP TABLE がコミットした場合の DDL ログ",
+      "DDL のトランザクションが、記録 5 (動的メタデータの控えの削除) と記録 6 (ファイルの削除) を挿入する",
+      "コミットで 2 件が残り、サーバーの再生の指示で 6、5 の順に再生する",
+      "DDL がロールバックしていれば、2 件は挿入ごと戻り、再生するものはない"
+    ]
+  },
+  "011_storage/009_ddl:rules.kinds-by-operation": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "操作ごとに書く記録の種類",
+      "操作",
+      "挿入するトランザクション",
+      "当たる種類",
+      "削除の操作",
+      "DDL のトランザクション",
+      "B+Tree の解放、ファイルの削除、動的メタデータの控えの削除",
+      "作成と名前の変更の操作",
+      "別のトランザクションで挿入してすぐにコミットする",
+      "B+Tree の解放、ファイルの削除、ファイルの名前の変更、内部形式の名前の変更、内部形式の破棄"
+    ]
+  },
+  "011_storage/009_ddl:rules.skip-incomplete-index": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "削除の操作",
+      "作成の状態が完了でないインデックスは、B+Tree の解放を記録しない",
+      "前の DDL の後の再生で解放しているため"
+    ]
+  },
+  "011_storage/009_ddl:rules.record-kinds": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "記録の種類は、暗号化の 2 つを除いた 6 つ",
+      "記録の種類の数",
+      "つ"
+    ]
+  },
+  "011_storage/009_ddl:rules.log-schema": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "DDL ログの隠しテーブルは minesql スキーマに置く"
+    ]
+  },
+  "011_storage/009_ddl:rules.log-keys": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "主キーは記録の ID で、スレッドの ID にセカンダリインデックスを持つ"
+    ]
+  },
+  "011_storage/009_ddl:rules.record-id": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "記録の ID",
+      "DDL ログの隠しテーブルの AUTO_INCREMENT のカウンタ + 1",
+      "カウンタの読み書きは、テーブルのミューテックスを持って行う",
+      "カウンタは、ほかのテーブルの AUTO_INCREMENT と同じ仕組みで保ち、再起動の後も続きから振る",
+      "AUTO_INCREMENT のカウンタを進める量"
+    ]
+  },
+  "011_storage/009_ddl:rules.record-contents": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "種類ごとの記録の中身と再生",
+      "種類",
+      "使う欄",
+      "再生で行うこと",
+      "B+Tree の解放",
+      "インデックス ID が合えば B+Tree を解放する",
+      "ファイルの削除",
+      "ファイルを消す",
+      "ファイルの名前の変更",
+      "ファイルの名前を new_file_path に戻す",
+      "動的メタデータの控えの削除",
+      "控えからテーブルの行を消す",
+      "内部形式の名前の変更",
+      "内部形式の名前を new_file_path に戻す",
+      "内部形式の破棄",
+      "内部形式を破棄する"
+    ]
+  },
+  "011_storage/009_ddl:rules.replay-free-tree": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "B+Tree の解放の再生",
+      "ルートのページのインデックス ID が合う",
+      "B+Tree のページをすべて解放する"
+    ]
+  },
+  "011_storage/009_ddl:rules.replay-missing-tablespace": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "B+Tree の解放かファイルの名前の変更の再生",
+      "テーブルスペースが見つからない",
+      "何もしない"
+    ]
+  },
+  "011_storage/009_ddl:rules.rename-names": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "ファイルの名前の変更と、内部形式の名前の変更の記録",
+      "old_file_path に変更後の名前、new_file_path に変更前の名前を入れる",
+      "再生で、名前を変更前に戻す"
+    ]
+  },
+  "011_storage/009_ddl:rules.discard-name": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "内部形式の破棄の記録",
+      "new_file_path にテーブルの名前を入れる"
+    ]
+  },
+  "011_storage/009_ddl:rules.replay-format-at-startup": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "起動時の再生",
+      "内部形式の名前の変更と破棄は、何もしない"
+    ]
+  },
+  "011_storage/009_ddl:rules.replay-order": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "記録は、記録の ID の大きい順 (新しい順) に再生する",
+      "新しい記録ほど ID が大きいので、再生は操作の逆の順になる"
+    ]
+  },
+  "011_storage/009_ddl:rules.replay-after-commit": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "DDL のコミットの後",
+      "ストレージエンジンに再生を指示する",
+      "サーバー",
+      "このときは、その DDL を行ったスレッドの記録だけを再生する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/009_ddl:rules.replay-failure": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "DDL のコミットの後の再生",
+      "再生の失敗は、ステートメントを失敗にしない"
+    ]
+  },
+  "011_storage/009_ddl:rules.replay-at-startup": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "起動時",
+      "残っているすべての記録を再生する"
+    ]
+  },
+  "011_storage/009_ddl:rules.replay-one-by-one": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "再生",
+      "記録を 1 件再生するたびに、別のトランザクションでその記録を消してコミットする",
+      "記録を 1 件再生する",
+      "別のトランザクションでその記録を消してコミットする",
+      "まとめて再生してから消すと、途中で止まった後の再生で操作を繰り返してしまう",
+      "作り直したテーブルを戻すとき",
+      "まとめて再生してから消す",
+      "新しいファイルを消す",
+      "控えたファイルの名前を元に戻す",
+      "両方を終えて記録が残ったまま止まる",
+      "次の再生で元に戻したファイルを消してしまう",
+      "記録 1 件の再生は、繰り返しても結果が変わらない"
+    ]
+  },
+  "011_storage/009_ddl:rules.print-replay": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "再生",
+      "再生の中身をエラーログに出すかは、サーバーの設定ファイルの値で持つ",
+      "既定は出さない"
+    ]
+  },
+  "011_storage/009_ddl:rules.transaction-start": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "DDL のトランザクションは、読み取り専用で始めず、開始したときにトランザクション ID を払い出す"
+    ]
+  },
+  "011_storage/009_ddl:rules.transaction-sync": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "DDL のトランザクションのコミット",
+      "redo ログの同期の設定によらず、redo ログを同期する"
+    ]
+  },
+  "011_storage/009_ddl:layouts.row-log-record": {
+    "module": "011_storage/009_ddl",
+    "texts": [
+      "行ログの記録の欄",
+      "行ログの記録の先頭",
+      "種類",
+      "挿入 (作り直し)",
+      "更新 (作り直し)",
+      "削除 (作り直し)",
+      "挿入 (インデックスの作成)",
+      "削除 (インデックスの作成)",
+      "トランザクション ID",
+      "挿入 (インデックスの作成) のとき",
+      "主キーの長さの部分の大きさ",
+      "主キーの長さの配列と NULL ビットマップを合わせた部分の大きさ",
+      "削除 (作り直し) のときと、主キーの定義が変わるときの更新 (作り直し) のとき",
+      "主キー",
+      "可変",
+      "記録の種類ごとの中身の主キー、トランザクション ID、ロールバックポインタを直列化したもの",
+      "長さの部分の大きさ",
+      "0x80 未満は 1、以上は 2",
+      "レコードの長さの配列と NULL ビットマップを合わせた部分の大きさ",
+      "削除 (作り直し) でないとき",
+      "2 バイトで書いている",
+      "レコード",
+      "長さの配列と NULL ビットマップの後に、カラムの値を並べたもの",
+      "作り直しの削除は、主キーの欄で記録を終える",
+      "INSTANT でカラムを追加か削除したテーブルの作り直しでは、レコードの長さの部分に情報ビットの 1 バイトも入れる",
+      "INSTANT でカラムを追加か削除したテーブルの作り直しで、レコードが行バージョンを持つなら、レコードの長さの部分に行バージョンの 1 バイトも入れる",
+      "情報ビットの大きさ",
+      "バイト",
+      "行バージョンの大きさ"
+    ]
+  },
   "011_storage/010_recovery:elements.recovery": {
     "module": "011_storage/010_recovery",
     "texts": [

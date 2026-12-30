@@ -283,6 +283,7 @@ elements: {
 		name:     "DDL"
 		boundary: true
 		summary:  "作成・解放・インデックスの構築"
+		refs:     [{kind: "module", target: "011_storage/009_ddl"}]
 		links: [
 			{to: "responsibilities.create-free"},
 			{to: "elements.btree.index"},
