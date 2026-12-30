@@ -49,13 +49,13 @@ The checks find a line of the specification that no item cites. They do not find
 
 `vp run check:review` fails when, for a module, the files of a review changed after the last record of the review. CI runs it as its last step, so it blocks a merge and not the work before the merge.
 
-| Review                                                       | Skill                       | Files of the review                                                                   |
-| ------------------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------- |
-| The model against the specification                          | `verify-model`              | the specification and the model of the module                                         |
-| The specification against the source of MySQL                | `verify-spec-against-mysql` | the specification of the module (`.markgate.yml`)                                     |
-| The properties of the tests against the model                | `verify-properties`         | the model of the module and the tests of its properties (`.markgate.yml`)             |
-| The table of the pages that show the items against the pages | `verify-coverage`           | the model of the module and its table in `spec/visualize/coverage/` (`.markgate.yml`) |
-| The texts of the pages against one another and the glossary  | `verify-page-texts`         | the texts of every module in `spec/visualize/texts.json` (`.markgate.yml`)            |
+| Review                                                        | Skill                       | Files of the review                                                                   |
+| ------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------- |
+| The model against the specification and the TLA+ descriptions | `verify-model`              | the specification, the model and the TLA+ descriptions (`tla/`) of the module         |
+| The specification against the source of MySQL                 | `verify-spec-against-mysql` | the specification of the module (`.markgate.yml`)                                     |
+| The properties of the tests against the model                 | `verify-properties`         | the model of the module and the tests of its properties (`.markgate.yml`)             |
+| The table of the pages that show the items against the pages  | `verify-coverage`           | the model of the module and its table in `spec/visualize/coverage/` (`.markgate.yml`) |
+| The texts of the pages against one another and the glossary   | `verify-page-texts`         | the texts of every module in `spec/visualize/texts.json` (`.markgate.yml`)            |
 
 A module without a table in `spec/visualize/coverage/` is not asked for the record of `verify-coverage`. A module has its table from its first page that a row of the table can name.
 

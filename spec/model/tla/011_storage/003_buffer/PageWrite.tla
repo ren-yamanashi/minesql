@@ -3,6 +3,8 @@
 \* A quoted name (e.g. "rules.pin") is the item of the model of the buffer pool that a definition describes.
 \* The redo log and the doublewrite files are left out, because no crash happens here.
 \* The X latch that a thread holds while it reads a page into the block is left out, because the read is one step.
+\* A write from the tail of the LRU list is left out, because it takes the latch as a single page flush does.
+\* No item states what MySQL does under the mutex of the block, which two definitions take as one step (ChooseSingle, Clean).
 EXTENDS Integers
 
 CONSTANTS
@@ -45,6 +47,7 @@ LatchX ==
     /\ latch' = "mtr" /\ mtr' = "latched"
     /\ UNCHANGED <<page, mem, dirty, writing, pin, disk, newest, changes, pc, copy>>
 
+\* "flows.modify-page#steps.change"
 ChangePage ==
     /\ mtr = "latched"
     /\ mem' = mem + 1 /\ newest' = [newest EXCEPT ![page] = mem + 1]
@@ -75,6 +78,7 @@ LatchAfterWait ==
     /\ UNCHANGED <<page, mem, dirty, pin, disk, newest, changes, mtr, copy>>
 
 \* "rules.flush-latch-wait": a single page flush skips a fixed block and a block whose SX latch is not free
+\* MySQL holds the mutex of the block from the test of the block until the I/O state is set, so no other thread chooses the block in between
 ChooseSingle ==
     /\ pc["single"] = "idle" /\ dirty /\ ~writing /\ pin = 0 /\ latch = "none"
     /\ latch' = "single" /\ writing' = TRUE
@@ -88,6 +92,7 @@ CopyPage(w) ==
     /\ pc' = [pc EXCEPT ![w] = "write"]
     /\ UNCHANGED <<page, mem, dirty, writing, pin, latch, disk, newest, changes, mtr>>
 
+\* "flows.write-page#steps.write-data"
 WriteFile(w) ==
     /\ pc[w] = "write"
     /\ disk' = [disk EXCEPT ![copy[w].page] = copy[w].version]
@@ -95,6 +100,7 @@ WriteFile(w) ==
     /\ UNCHANGED <<page, mem, dirty, writing, pin, latch, newest, changes, mtr, copy>>
 
 \* "rules.clean-after-write"
+\* No item states when the I/O state goes back. MySQL sets it back right after the block leaves the flush list, under the mutex of the block
 Clean(w) ==
     /\ pc[w] = "clean"
     /\ dirty' = FALSE /\ writing' = FALSE
@@ -117,6 +123,7 @@ Evict ==
     /\ page' = NoPage
     /\ UNCHANGED <<mem, dirty, writing, pin, latch, disk, newest, changes, mtr, pc, copy>>
 
+\* "flows.request-page#steps.read"
 Read(p) ==
     /\ page = NoPage
     /\ page' = p /\ mem' = disk[p]
@@ -144,6 +151,6 @@ NoChangeIsLost ==
         \/ disk[p] = newest[p]
         \/ page = p /\ mem = newest[p] /\ (dirty \/ mtr = "changed")
 
-\* A writer that has the latch writes the page for which it chose the block, which is still dirty.
+\* While a writer that has the latch copies and writes the page, the block holds a page and is still dirty.
 WritesOnlyDirtyPage == \A w \in Writers : pc[w] \in {"copy", "write"} => page # NoPage /\ dirty
 =============================================================================

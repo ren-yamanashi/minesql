@@ -53,12 +53,14 @@ Finish == pc' = "done" /\ UNCHANGED <<pos, left, seen>>
 
 ReturnMaxOf(S) == IF S = {} THEN Finish ELSE Return(Max(S))
 
-Unchanged(q) == q.page \in InUse /\ count[q.page] = q.count
+\* "flows.restore-position#steps.compare-modify-count"
+Unchanged(q) == count[q.page] = q.count
 
 Begin == pc = "begin" /\ ReturnMaxOf(AllKeys) /\ UNCHANGED writerVars
 
 \* "flows.restore-position", "rules.restore-search-mode#rows.レコードの上": a stored position on a record is used as it is, or the stored key is searched with LE
 \* No record is deleted, so LE always finds the record of the stored key
+\* The search when the latch of the stored block is not free at once is left out: with an unchanged modify count, it finds the same record in the same page
 RestoreOnRecord ==
     /\ pc = "restore" /\ pos.rel = "on"
     /\ LET page == IF Unchanged(pos) THEN pos.page ELSE PageOf(pos.key)
@@ -119,13 +121,14 @@ MergeLeft(i) ==
        /\ order' = Without(order, i)
 
 \* "rules.split-direction", "rules.page-modify-count#rows.レコードを消す": moving the records to a new node on either side removes them from the node
+\* "rules.page-modify-count#rows.ページを新しく作る": making the page of the new node increments its modify count
 \* Any record but the first can be the first one of the right node, which covers every split that moves records
 Split(i, q, k, isNewOnLeft) ==
     /\ Change /\ q \notin InUse
     /\ LET p == order[i] moved == {x \in recs[p] : IF isNewOnLeft THEN x < k ELSE x >= k} IN
        /\ k \in recs[p] /\ moved # {} /\ moved # recs[p]
        /\ recs' = [recs EXCEPT ![p] = @ \ moved, ![q] = moved]
-       /\ count' = [count EXCEPT ![p] = @ + 1]
+       /\ count' = [count EXCEPT ![p] = @ + 1, ![q] = @ + 1]
        /\ order' = InsertAfter(order, IF isNewOnLeft THEN i - 1 ELSE i, q)
 
 Write == \E i \in DOMAIN order :
