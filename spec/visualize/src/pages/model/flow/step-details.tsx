@@ -2,21 +2,9 @@ import { latchText } from "../../rules/latch";
 import type { Latch, Quantity } from "../../rules/model";
 import { type Neighbor, neighborsOf } from "../connections";
 import { addressOf, type Entry, type Item } from "../entries";
+import { fieldName, valueName } from "../names";
 import { Row } from "../neighbors";
 import { Value } from "../value";
-
-/** The fields of a step by the names that the page of the rules gives the same fields. */
-const NAMES: Record<string, string> = {
-  actor: "行うもの",
-  recipient: "受け取るもの",
-  mode: "モード",
-  phase: "行う時点",
-  latches: "ラッチの操作",
-  quantities: "数量",
-  notes: "注記",
-};
-
-const MODES: Record<string, string> = { optimistic: "楽観モード", pessimistic: "悲観モード" };
 
 const OPERATORS: Record<string, string> = { "!=": "≠", ">=": "≥", "<=": "≤", "~": "≈", "-": "−", "*": "×", "/": "÷" };
 
@@ -26,7 +14,7 @@ const quantityText = ({ subject, op, value, unit, given }: Quantity): string =>
 
 /** The value of a field as a reader takes it in: the name of a mode, and a sentence for each latch and each quantity. */
 function readable(name: string, value: unknown): unknown {
-  if (name === "mode") return MODES[String(value)] ?? value;
+  if (name === "mode") return valueName(name, value) ?? value;
   if (name === "latches") return (value as Latch[]).map(latchText);
   if (name === "quantities") return (value as Quantity[]).map(quantityText);
   return value;
@@ -49,7 +37,7 @@ function linkedFrom(entry: Entry, id: string): Neighbor[] {
 export function StepDetails({ entry, id, onClose }: { entry: Entry; id: string; onClose: () => void }) {
   const steps = entry.item.steps as Record<string, Item>;
   const { kind: _kind, text, question, next: _next, yes: _yes, no: _no, ...fields } = steps[id];
-  const named = Object.entries(fields).map(([name, value]) => [NAMES[name] ?? name, readable(name, value)]);
+  const named = Object.entries(fields).map(([name, value]) => [fieldName(name) ?? name, readable(name, value)]);
   const linked = linkedFrom(entry, id);
   return (
     <section className="flow-details" aria-label="ステップの欄">

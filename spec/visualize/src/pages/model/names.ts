@@ -1,0 +1,177 @@
+const COLLECTIONS: Record<string, string> = {
+  elements: "構成要素",
+  relations: "関連",
+  responsibilities: "責務",
+  terms: "語句",
+  rationales: "主張と理由",
+  flows: "流れ",
+  rules: "規則",
+  layouts: "配置",
+  references: "参考資料",
+  excluded: "モデルに入れない行",
+};
+
+const FIELDS: Record<string, string> = {
+  of: "属する構成要素",
+  on: "場面",
+  notes: "注記",
+  examples: "例",
+  refs: "参照",
+  differsFromMySQL: "MySQL と違う部分",
+  inMySQL: "MySQL の動作",
+  quantities: "数量",
+  reasons: "理由など",
+  latches: "ラッチの操作",
+  actor: "行うもの",
+  recipient: "受け取るもの",
+  part: "項目の中の部分",
+  subject: "何の量か",
+  op: "値との関係",
+  value: "値",
+  unit: "単位",
+  rounding: "丸め",
+  given: "前提",
+  kind: "種類",
+  text: "文",
+  when: "条件",
+  action: "操作",
+  mode: "モード",
+  orStronger: "より強い種類でもよいか",
+  at: "位置",
+  until: "終わる位置",
+  title: "題名",
+  steps: "ステップ",
+  expression: "式",
+  equals: "式の値",
+  concludes: "結論",
+  result: "結果",
+  target: "対象",
+  name: "名前",
+  parent: "親",
+  boundary: "モジュールの外にあるか",
+  role: "役割",
+  summary: "概要",
+  lifetime: "存在する期間",
+  kinds: "種類",
+  attributes: "属性",
+  note: "補足",
+  from: "起点",
+  to: "終点",
+  label: "ラベル",
+  count: "個数",
+  does: "行うか",
+  cases: "場合分け",
+  then: "結果",
+  definition: "定義",
+  claim: "主張",
+  because: "理由",
+  sequence: "順序",
+  trigger: "きっかけ",
+  yields: "求めるもの",
+  phase: "行う時点",
+  next: "次のステップ",
+  question: "問い",
+  yes: "はいの先",
+  no: "いいえの先",
+  shape: "形",
+  statement: "文",
+  terms: "式の項",
+  term: "項",
+  meaning: "意味",
+  bounds: "範囲",
+  min: "下限",
+  max: "上限",
+  exceptions: "例外",
+  hitPolicy: "行の選び方",
+  conditions: "条件",
+  rows: "行",
+  otherwise: "どれにも当てはまらないとき",
+  keys: "引く値の見出し",
+  key: "引く値",
+  values: "対応する値の見出し",
+  byteOrder: "バイトの並び",
+  base: "起点",
+  direction: "並ぶ向き",
+  fields: "欄",
+  element: "置く構成要素",
+  size: "長さ",
+  grows: "伸びる向き",
+  parts: "内訳",
+  flags: "印と意味",
+  offset: "バイトの位置",
+  offsets: "各バイトの位置",
+  bits: "ビットの範囲",
+  order: "順番",
+  after: "直前の欄",
+  before: "直後の欄",
+  url: "URL",
+  lines: "仕様書の行",
+  reason: "理由",
+};
+
+/** The fields that mean another thing in the value of the field that holds them. */
+const FIELDS_IN: Record<string, Record<string, string>> = {
+  latches: { on: "対象", mode: "種類", at: "取る時点", until: "持つ期間" },
+  examples: { steps: "計算" },
+  refs: { target: "参照先" },
+  rows: { when: "条件ごとの答え", value: "対応する値" },
+  kinds: { values: "取りうる値", when: "あるとき" },
+  attributes: { values: "取りうる値", when: "あるとき" },
+  fields: { values: "値と意味" },
+};
+
+/** The words that the schema lists for a field. */
+const VALUES: Record<string, Record<string, string>> = {
+  kind: {
+    because: "理由",
+    purpose: "目的",
+    use: "用途",
+    consequence: "帰結",
+    module: "モジュール",
+    sdr: "決定の記録",
+    composes: "自分の部分として持つ",
+    aggregates: "束ねる",
+    references: "位置を持つ (指す)",
+    uses: "使う",
+    action: "動作",
+    decision: "分岐",
+  },
+  action: { acquire: "取る", release: "解放する", hold: "持ち続ける" },
+  mode: { optimistic: "楽観モード", pessimistic: "悲観モード" },
+  byteOrder: { big: "ビッグエンディアン", little: "リトルエンディアン" },
+  direction: { forward: "後ろへ並ぶ", backward: "先頭方向へ並ぶ" },
+  grows: { forward: "後ろへ伸びる", backward: "前へ伸びる" },
+  hitPolicy: { first: "上の行から順に見て、最初に当てはまった行を採る", unique: "当てはまる行は 1 つに決まる" },
+  rounding: { floor: "切り捨てる", ceil: "切り上げる", round: "四捨五入する" },
+  role: { operation: "操作で使うもの" },
+  shape: {
+    invariant: "不変条件",
+    reaction: "反応",
+    "ordered-trial": "上から順に試す",
+    "decision-table": "判定表",
+    formula: "式",
+    lookup: "対応表",
+  },
+  unit: { byte: "バイト", bit: "ビット" },
+  when: { yes: "はい", no: "いいえ", any: "どちらでもよい" },
+  differsFromMySQL: { true: "項目の全体" },
+};
+
+const TRUTHS: Record<string, string> = { true: "はい", false: "いいえ" };
+
+/** The fields whose value has the model's own names for its parts, like the steps of a flow by their ids. */
+const KEYED = ["steps", "kinds", "attributes", "values", "flags"];
+
+export const collectionName = (collection: string): string | undefined => COLLECTIONS[collection];
+
+/** The name of a field in Japanese. `holder` is the field whose value has it, and none for a field of the item itself. */
+export const fieldName = (name: string, holder?: string): string | undefined =>
+  FIELDS_IN[holder ?? ""]?.[name] ?? FIELDS[name];
+
+/** The word in Japanese for a value that the schema lists for the field, and for a truth value. */
+export function valueName(field: string | undefined, value: unknown): string | undefined {
+  const listed = VALUES[field ?? ""]?.[String(value)];
+  return listed ?? (typeof value === "boolean" ? TRUTHS[String(value)] : undefined);
+}
+
+export const isKeyed = (field: string | undefined): boolean => field !== undefined && KEYED.includes(field);

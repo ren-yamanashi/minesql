@@ -1,6 +1,7 @@
 import { hrefWith, useRoute } from "../../route/route";
 import { addressOf, type Entry } from "./entries";
 import { type Connection, type Neighbor, neighborsOf } from "./connections";
+import { Named } from "./value";
 
 const kindNames: Record<string, string> = {
   uses: "使う",
@@ -16,8 +17,10 @@ const kindNames: Record<string, string> = {
 
 function Label({ connection: { kind, at, part } }: { connection: Connection }) {
   return (
-    <span className="model-kind" title={kindNames[kind]}>
-      <b>{kind}</b>
+    <span className="model-kind">
+      <b>
+        <Named name={kindNames[kind]} word={kind} />
+      </b>
       {at !== undefined && <span>{at}</span>}
       {part !== undefined && <span>→ {part}</span>}
     </span>

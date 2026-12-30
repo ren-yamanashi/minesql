@@ -39,6 +39,13 @@
   font-weight: 400;
 }
 
+/* The word of the model beside its name in Japanese */
+.model-word {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
 .model-entries {
   padding: 12px;
   overflow-y: auto;

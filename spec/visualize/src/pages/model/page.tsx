@@ -5,9 +5,10 @@ import { ClassDiagram } from "./classes/diagram";
 import { boxIdOf } from "./classes/whole";
 import { addressOf, type Entry, entryOf, groupsOf } from "./entries";
 import { FlowChart } from "./flow/chart-view";
+import { collectionName } from "./names";
 import { Neighbors } from "./neighbors";
 import { SourceLines } from "./source-lines";
-import { Value } from "./value";
+import { Named, Value } from "./value";
 import "./model.css";
 
 /** The modules that have a model, for the reader who is in none of them. */
@@ -59,7 +60,7 @@ function EntryList({ module, current }: { module: string; current?: Entry }) {
           open={query !== "" || collection === current?.collection}
         >
           <summary>
-            {collection} <span>{found.length}</span>
+            <Named name={collectionName(collection)} word={collection} /> <span>{found.length}</span>
           </summary>
           <ul>
             {found.map((entry) => (
