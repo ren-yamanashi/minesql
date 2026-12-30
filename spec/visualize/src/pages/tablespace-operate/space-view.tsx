@@ -6,7 +6,7 @@ import { SegmentPanel, SpacePanel } from "./space-panels";
 import "./space-view.css";
 
 const LIST_TEXT = { free: "FREE", notFull: "NOT_FULL", full: "FULL", freeFrag: "FREE_FRAG", fullFrag: "FULL_FRAG" };
-const SEGMENT_TEXT = { leaf: "リーフ用の", branch: "ブランチ用の" };
+const SEGMENT_TEXT = { leaf: "リーフノード用の", branch: "ブランチノード用の" };
 
 /** The list that the extent is in, or why it is in none. */
 function whereIs(space: Space, extent: number): string {

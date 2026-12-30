@@ -41,6 +41,12 @@ function PageOnDisk({ trailer, body, isMatching, label }: PageProps) {
 }
 
 export const tornPage: Answer = {
+  lead: (
+    <p>
+      ページを読むときは、Page LSN とチェックサムを照合する。クラッシュリカバリは、この 2
+      つを合わせて、ダブルライトバッファのコピーから正しいものを選ぶ
+    </p>
+  ),
   ask: "ページを読んだとき、何が一致しないか",
   cases: [
     {

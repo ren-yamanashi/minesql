@@ -18,8 +18,8 @@ import {
   usedIn,
   usedPages,
 } from "../space";
+import { countFree, countKept, expectedPage, expectedRow, knownHint } from "../testing/by-rules";
 import type { Request } from "./allocate";
-import { keptExtents } from "./reserve";
 import { after, canRun, freeablePages, type Operation, run } from "./run";
 import type { Frame } from "./trace";
 
@@ -52,6 +52,8 @@ const rulesOf = (frames: readonly Frame[]): string[] =>
   frames.flatMap(({ rules: refs = [] }) =>
     refs.map(({ rule, part }) => (part === undefined ? rule : `${rule}/${part}`)),
   );
+const partOf = (frames: readonly Frame[], id: string): string | undefined =>
+  frames.flatMap(({ rules: refs = [] }) => refs).find(({ rule }) => rule === id)?.part;
 
 /** Operations by numbers, so that the page to free is one that the segments have at that time. */
 const steps = fc.array(
@@ -140,13 +142,79 @@ describe("run", () => {
       { kind: "free", page: 8 },
       { kind: "disk", isFull: true },
     ]);
-    const hinted = last(run({ ...freed, lists: { ...freed.lists, freeFrag: [] } }, allocate(20, "none", "branch")));
+    const hinted = last(run({ ...freed, lists: { ...freed.lists, freeFrag: [] } }, allocate(28, "none", "branch")));
 
     // THEN
     expect(space.lists).toEqual({ free: [], freeFrag: [], fullFrag: [0] });
     expect(newPages(space, first)).toEqual([8]);
     expect(first.lists.freeFrag).toEqual([4, 1]);
-    expect(newPages(freed, hinted)).toEqual([16]);
+    expect(newPages(freed, hinted)).toEqual([24]);
+  });
+
+  it("adds 4 extents to the FREE list in a fill, besides the extent of a descriptor page", () => {
+    // GIVEN
+    const space = after(startSpace(), times(FRAG_LIMIT, allocate(0)));
+
+    // WHEN the segment owns the first of them
+    const now = last(run(space, allocate(0)));
+
+    // THEN
+    expect(ownedBy(now, "leaf")).toEqual([1]);
+    expect(now.lists).toEqual({ free: [2, 3, 5], freeFrag: [0, 4], fullFrag: [] });
+  });
+
+  it("lends no extent that is not at the tail of the FREE_FRAG list", () => {
+    // GIVEN the extent 4 with only its descriptor page used is before the extent 1 in the list
+    const requests = [...times(FRAG_LIMIT, allocate(0)), ...times(2, allocate(0, "none", "branch"))];
+    const space = after(startSpace(), requests);
+
+    // WHEN
+    const now = last(run(space, allocate(0)));
+
+    // THEN
+    expect(space.lists.freeFrag).toEqual([4, 1]);
+    expect(newPages(space, now)).toEqual([16]);
+  });
+
+  it("owns no other extent when the unused pages are just the percent of the margin", () => {
+    // GIVEN a segment that reserves the 8 pages of an extent and uses 7 of them
+    const grown = after(startSpace(), times(FRAG_LIMIT + EXTENT - 1, allocate(0)));
+    const space = after(
+      grown,
+      fragsOf(grown.segments.leaf!).map((page) => ({ kind: "free", page })),
+    );
+
+    // WHEN the hint is in a FREE extent
+    const now = last(run(space, allocate(16)));
+
+    // THEN
+    expect(space.lists.free).toContain(2);
+    expect(newPages(space, now)).toEqual([15]);
+  });
+
+  it("extends the file as far as the page that is outside of it", () => {
+    // GIVEN a reserved operation has used the pages that it made sure of
+    const requests = times(2, allocate(0));
+    const space = after(startSpace(), [{ kind: "reserve", as: "normal", extents: 1 }, ...requests]);
+
+    // WHEN
+    const now = last(run(space, allocate(0)));
+
+    // THEN
+    expect([space.size, now.size]).toEqual([5, 6]);
+    expect(newPages(space, now)).toEqual([5]);
+  });
+
+  it("replaces a hint outside the file even when it is before the limit", () => {
+    // GIVEN a file of 5 pages, whose limit is 8
+    const space = startSpace();
+
+    // WHEN
+    const [outside, inside] = [6, 4].map((hint) => run(space, allocate(hint)));
+
+    // THEN
+    expect([outside, inside].map((frames) => newPages(space, last(frames)))).toEqual([[3], [4]]);
+    expect([outside, inside].map((frames) => rulesOf(frames).includes("hint-replace"))).toEqual([true, false]);
   });
 
   it("extends a file smaller than an extent only as far as the pages need", () => {
@@ -398,12 +466,60 @@ describe("run", () => {
       if (operation.kind !== "reserve" || before.size < EXTENT || now.reserved === undefined) return;
 
       // WHEN
-      const free = freeExtents(now);
+      const free = countFree(now);
 
       // THEN
       expect(now.reserved).toBe(operation.extents);
       expect(now.reserved).toBeLessThanOrEqual(free);
-      if (operation.as === "normal") expect(free).toBeGreaterThan(keptExtents(now.size, "normal") + operation.extents);
+      if (operation.as === "normal") expect(free).toBeGreaterThan(countKept(now.size, "normal") + operation.extents);
+    });
+  });
+
+  it("reserves 2 extents as a normal operation for a request that nobody reserved for", () => {
+    return everyOperation(({ before, operation, frames, now }) => {
+      // GIVEN a file from which the extents are counted
+      if (operation.kind !== "allocate" || before.size < EXTENT || before.reserved !== undefined) return;
+
+      // WHEN
+      const held = frames.map(({ space }) => space.reserved ?? 0);
+      const isShort = countFree(before) <= countKept(before.size, "normal") + 2;
+
+      // THEN
+      if (newPages(before, now).length > 0) expect(Math.max(...held)).toBe(2);
+      if (before.isDiskFull && isShort) expect(newPages(before, now)).toEqual([]);
+    });
+  });
+
+  it("gives the page that the rules choose, and shows the case that they choose it by", () => {
+    return everyOperation(({ before, operation, frames, now }) => {
+      // GIVEN
+      if (operation.kind !== "allocate") return;
+      const tried = frames.filter(({ rules: refs = [] }) => refs.some(({ rule }) => rule === "allocate-page"));
+      if (tried.length === 0) return;
+      const hint = knownHint(tried[0].space, operation.hint);
+
+      // WHEN
+      const expected = tried.map(({ space }, at) => expectedPage(space, { ...operation, hint }, at > 0));
+
+      // THEN
+      expect(tried.map((frame) => partOf([frame], "allocate-page"))).toEqual(expected.map(({ part }) => part));
+      const [got] = newPages(before, now);
+      if (got === undefined) return;
+      expect(got).toBe(expected.at(-1)?.page);
+      expect(partOf(frames, "frag-page-choice")).toBe(expected.at(-1)?.fragPart);
+    });
+  });
+
+  it("shows the row of the page that it frees", () => {
+    return everyOperation(({ before, operation, frames }) => {
+      // GIVEN
+      if (operation.kind !== "free") return;
+
+      // WHEN
+      const row = partOf(frames, "free-return-extent");
+
+      // THEN
+      expect(row).toBe(expectedRow(before, operation.page));
     });
   });
 
@@ -455,6 +571,9 @@ describe("run", () => {
           (name) => ownedBy(space, name).length + Math.max(fragsOf(space.segments[name]!).length, 1),
         );
         expect(frames).toHaveLength(counts[0] + counts[1]);
+        // The segment of the branch nodes is left as it is until the one of the leaf nodes is freed
+        const withLeaf = frames.filter((frame) => frame.space.segments.leaf !== undefined);
+        for (const frame of withLeaf) expect(frame.space.segments.branch).toEqual(space.segments.branch);
       }),
       { numRuns: 1000 },
     );

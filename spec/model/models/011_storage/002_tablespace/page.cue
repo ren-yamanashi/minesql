@@ -60,7 +60,7 @@ rules: {
 		of:         "fsp.page"
 		shape:      "formula"
 		name:       "チェックサム"
-		meaning:    "crc32 で、ヘッダーの一部とボディそれぞれの CRC32 の XOR"
+		meaning:    "crc32 で、ヘッダーの一部と本体それぞれの CRC32 の XOR"
 		expression: "CRC-32C (4〜25 バイト目) XOR CRC-32C (38 バイト目〜末尾の 8 バイトの手前)"
 		terms:      [{term: "CRC-32C", meaning: "ビットを逆順にした多項式 0x82F63B78 の CRC32 (CPU の crc32 命令と同じ)"}]
 		notes:      ["チェックサム、フラッシュ LSN、テーブルスペース ID、トレーラーの欄は計算に入れない"]

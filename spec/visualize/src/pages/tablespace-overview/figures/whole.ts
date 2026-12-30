@@ -16,7 +16,7 @@ const files: FigureBox[] = [
 const stored: FigureBox[] = [
   { lines: ["テーブル A"] },
   { lines: ["テーブル B"] },
-  { name: "システムテーブル" },
+  { name: "ディクショナリテーブル" },
   { name: "undo ログ" },
 ].map((from, at) => ({ x: 30, y: yOf(at), width: 180, height: HEIGHT, kind: "outside", ...from }));
 

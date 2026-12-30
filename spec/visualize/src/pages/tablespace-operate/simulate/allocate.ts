@@ -59,7 +59,11 @@ function showCase(trace: Trace, { segment: name, hint }: Request, at: number): v
   trace.show({
     text: `${at} の場合に当てはまる`,
     note: `${CASES[at - 1]}。${margin}。予約の余裕の条件を${mayOwnMore(trace.space, segment) ? "満たす" : "満たさない"}`,
-    rules: [{ rule: "allocate-page", part: at === 7 ? "otherwise" : `cases.${at}` }, { rule: "reserve-margin" }],
+    rules: [
+      { rule: "allocate-page", part: at === 7 ? "otherwise" : `cases.${at}` },
+      { rule: "reserve-margin" },
+      { rule: "reserved-pages" },
+    ],
     focus: { segment: name, pages: [hint] },
   });
 }
@@ -180,7 +184,8 @@ function takeByCase(trace: Trace, request: Request, isThirdTried = false): numbe
     return takeOwned(trace, name, (extent + 1) * EXTENT - 1, "方向が下へなので、専有した extent の末尾のページを使う");
   }
   const first = freePageFrom(trace.space, extent) as number;
-  return takeOwned(trace, name, first, `専有した extent の、最初の空きページを使う`);
+  const how = hasDescriptorPage(extent) ? "借りた" : "専有した";
+  return takeOwned(trace, name, first, `${how} extent の、最初の空きページを使う`);
 }
 
 /** Gives a page to the segment, after reserving extents for the time of the request when no operation has reserved any. */

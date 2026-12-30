@@ -32,7 +32,7 @@ export const discoveryFigure: Figure = {
     { x: 368, y: 220, text: "走査する", anchor: "middle" },
     { x: 789, y: 198, text: "先頭のページ", anchor: "middle" },
     { x: 789, y: 218, text: "の ID を読む", anchor: "middle" },
-    { x: 580, y: 440, text: "同じ ID のファイルが 2 つある" },
+    { x: 580, y: 440, text: "同じ ID のファイルが 2 つ以上ある" },
     { x: 960, y: 420, text: "場所が違えば、", anchor: "end" },
     { x: 960, y: 440, text: "見つけた場所に直す", anchor: "end" },
     { x: 40, y: 660, text: "ファイルが見つからないテーブルスペースは、ディクショナリのパスで開く" },

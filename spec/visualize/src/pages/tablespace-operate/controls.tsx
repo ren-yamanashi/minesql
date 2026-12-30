@@ -75,7 +75,7 @@ function AllocateRow({ space, onRun }: RowProps) {
         onChoose={setSegment}
       />
       <label>
-        ヒントのページ
+        ヒント (望むページの番号)
         <input
           type="number"
           min={0}

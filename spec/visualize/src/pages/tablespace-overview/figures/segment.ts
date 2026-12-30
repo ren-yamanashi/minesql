@@ -24,8 +24,8 @@ export const segmentFigure: Figure = {
     { x: 580, y: 100, width: 388, height: 106, name: "ほかの segment と分け合う extent", kind: "area" },
     ...shared,
     { x: 580, y: 230, width: 188, height: 50, lines: ["一部が使用中の extent"], kind: "full" },
-    { x: 580, y: 300, width: 188, height: 50, lines: ["使い切った extent"], kind: "full" },
-    { x: 790, y: 300, width: 188, height: 50, lines: ["使い切った extent"], kind: "full" },
+    { x: 580, y: 300, width: 188, height: 50, lines: ["全ページが使用中の extent"], kind: "full" },
+    { x: 790, y: 300, width: 188, height: 50, lines: ["全ページが使用中の extent"], kind: "full" },
     { x: 40, y: 500, width: 300, height: 100, name: "ブランチノード用の inode", lines: ["同じ欄を持つ"] },
   ],
   lines: [
