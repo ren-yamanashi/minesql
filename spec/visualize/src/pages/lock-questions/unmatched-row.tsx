@@ -42,7 +42,7 @@ function Scan({ versions, steps, result, label }: Props) {
 function Released() {
   return (
     <Scan
-      versions={[["最後にコミットされた版", "在庫 5"]]}
+      versions={[["最後にコミットされたバージョン", "在庫 5"]]}
       steps={[
         { lines: ["X のレコードロックを取る"] },
         { lines: ["在庫 = 0 に合わない"] },
@@ -59,14 +59,14 @@ function Skipped() {
     <Scan
       versions={[
         ["T2 の変更、進行中", "在庫 0"],
-        ["コミットされた版", "在庫 5"],
+        ["コミットされたバージョン", "在庫 5"],
       ]}
       steps={[
         { lines: ["在庫 5 は、在庫 = 0 に合わない"] },
         { lines: ["ロックを待たずに、次のレコードへ進む"], isMarked: true },
       ]}
       result="T1 は、id 2 に行ロックを持たない"
-      label="T2 がロックしている行は、最後にコミットされた版が WHERE に合わなければ、待たずに飛ばす"
+      label="T2 がロックしている行は、最後にコミットされたバージョンが WHERE に合わなければ、待たずに飛ばす"
     />
   );
 }
@@ -76,7 +76,7 @@ function Kept() {
     <Scan
       versions={[
         ["T2 の変更、進行中", "在庫 5"],
-        ["コミットされた版", "在庫 0"],
+        ["コミットされたバージョン", "在庫 0"],
       ]}
       steps={[
         { lines: ["在庫 0 は、在庫 = 0 に合う"] },
@@ -97,7 +97,7 @@ export const unmatchedRow: Answer = {
       はロックされている行を待つ
     </p>
   ),
-  ask: "その行を、ほかのトランザクションがロックしているか。最後にコミットされた版は WHERE に合うか",
+  ask: "その行を、ほかのトランザクションがロックしているか。最後にコミットされたバージョンは WHERE に合うか",
   cases: [
     {
       id: "released",
@@ -109,15 +109,15 @@ export const unmatchedRow: Answer = {
     },
     {
       id: "skipped",
-      when: "ロックしていて、コミットされた版が合わない",
+      when: "ロックしていて、そのバージョンが合わない",
       then: "待たずに、次のレコードへ進む",
       figure: <Skipped />,
-      effect: "コミットされた版が無い行も、待たずに飛ばす",
+      effect: "コミットされたバージョンが無い行も、待たずに飛ばす",
       details: [{ rule: "rc-update-no-wait" }, { rule: "rc-update-recheck", part: "otherwise" }],
     },
     {
       id: "kept",
-      when: "ロックしていて、コミットされた版が合う",
+      when: "ロックしていて、そのバージョンが合う",
       then: "待って得た行ロックは、合わなくても残る",
       figure: <Kept />,
       effect: "解放するのは、T1 のトランザクションの終わり",

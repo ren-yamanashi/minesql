@@ -34,7 +34,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   },
   {
     name: "ロックを取らない SELECT",
-    real: "Consistent Read は行ロックを取らず、Read View で行の版を選ぶ",
+    real: "Consistent Read は行ロックを取らず、Read View で行のバージョンを選ぶ",
     here: "省く。読む操作は、FOR SHARE と FOR UPDATE だけ",
   },
   {
@@ -79,7 +79,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   },
   {
     name: "ロールバック",
-    real: "undo ログレコードを新しい順に 1 件ずつ読み、行を戻す。削除マークつきに戻したレコードは、戻した版を見る Read View が無ければ消す",
+    real: "undo ログレコードを新しい順に 1 件ずつ読み、行を戻す。削除マークつきに戻したレコードは、戻したバージョンを見る Read View が無ければ消す",
     here: "行を戻す処理は 1 ステップ。削除マークつきに戻したレコードは、残したままにする",
   },
   {

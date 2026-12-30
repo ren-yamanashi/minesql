@@ -16,9 +16,9 @@ responsibilities: {
 	"visibility": {
 		of:    "mvcc"
 		does:  true
-		name:  "可視性の判定と古い版の作成"
-		text:  "レコードの版が Read View から見えるかを判定する"
-		cases: [{when: "見えない", then: "undo ログレコードから 1 つ前の版を作る"}]
+		name:  "可視性の判定と古いバージョンの作成"
+		text:  "レコードのバージョンが Read View から見えるかを判定する"
+		cases: [{when: "見えない", then: "undo ログレコードから 1 つ前のバージョンを作る"}]
 		links: [
 			{to: "elements.mvcc.readView"},
 			{to: "rules.visibility"},
@@ -31,7 +31,7 @@ responsibilities: {
 		of:   "mvcc"
 		does: true
 		name: "パージ"
-		text: "どの Read View からも見えなくなった古い版と削除マークつきのレコードを消し、undo ログを解放する"
+		text: "どの Read View からも見えなくなった古いバージョンと削除マークつきのレコードを消し、undo ログを解放する"
 		links: [
 			{to: "elements.mvcc.purge"},
 			{to: "flows.purge-round"},

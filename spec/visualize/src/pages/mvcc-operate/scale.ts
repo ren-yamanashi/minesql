@@ -49,7 +49,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   },
   {
     name: "テーブルを作り直した後の undo ログレコード",
-    real: "テーブル ID が違えば、1 つ前の版は無いとする",
+    real: "テーブル ID が違えば、1 つ前のバージョンは無いとする",
     here: "省く。テーブルは作り直さない",
   },
   {
