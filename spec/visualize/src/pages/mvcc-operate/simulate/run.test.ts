@@ -315,16 +315,16 @@ describe("run", () => {
   });
 
   it("changes a row after the step that writes its undo log record", () => {
-    return everyOperation(({ operation, frames }) => {
+    return everyOperation(({ operation, frames, before }) => {
       // GIVEN
       if (operation.kind !== "insert" && operation.kind !== "update" && operation.kind !== "delete") return;
-      const pointer = frames.at(-1)?.server.rows[operation.row]?.pointer;
+      const old = before.rows[operation.row];
 
       // WHEN
-      const at = frames.findIndex(({ server }) => server.rows[operation.row]?.pointer === pointer);
+      const at = frames.findIndex(({ server }) => server.rows[operation.row] !== old);
 
       // THEN
-      const earlier = frames[at - 1]?.server;
+      const [earlier, pointer] = [frames[at - 1]?.server, frames[at]?.server.rows[operation.row]?.pointer];
       expect(earlier && pointer && recordAt(earlier, pointer)).toBeDefined();
     });
   });
@@ -464,6 +464,7 @@ describe("run", () => {
     const deleted = [begin("B"), remove("B", 2), commit("B")];
     const first = [...deleted, begin("C"), begin("A"), update("A", 1, 11), commit("A")];
     const lists: [Operation[], Operation][] = [
+      [[], begin("A")],
       [[], begin("A", "READ COMMITTED")],
       [[begin("A")], insert("A", 4, 40)],
       [[begin("A"), read("A", 1)], update("A", 1, 11)],
@@ -487,6 +488,7 @@ describe("run", () => {
     const changed = ["log-by-operation/rows.更新と削除マーク", "record-system-columns"];
     const overDeleted = "log-by-operation/rows.更新と削除マーク log-of-insert-over-delete-marked";
     expect(shown).toEqual([
+      ["view-creation/rows.REPEATABLE READ"],
       ["view-creation/rows.READ COMMITTED"],
       ["switch-steps", "log-by-operation/rows.挿入", "record-system-columns"],
       ["switch-steps rewrite-view-creator", ...changed],
