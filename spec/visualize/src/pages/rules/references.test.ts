@@ -79,7 +79,7 @@ describe("refinersOf", () => {
 
     // THEN
     expect(refiners.map(({ kind, title, note }) => ({ kind, title, note }))).toEqual([
-      { kind: "流れ", title: "ノードの中の挿入", note: "この規則の「起きること」" },
+      { kind: "流れ", title: "ノードの中の挿入", note: "この規則の「結果」" },
     ]);
   });
 

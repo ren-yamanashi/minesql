@@ -44,7 +44,7 @@ function OperationRows({ server, onRun }: Pick<Props, "server" | "onRun">) {
         {statements.map((statement) => button({ kind: "begin", statement }, statementText(statement)))}
       </div>
       <div className="operate-row">
-        {button({ kind: "advance" }, "DDL を 1 段進める")}
+        {button({ kind: "advance" }, "DDL を 1 ステップ進める")}
         {button({ kind: "commit" }, "コミットする")}
         {button({ kind: "roll back" }, "ロールバックする")}
         <span className="operate-divider" />
