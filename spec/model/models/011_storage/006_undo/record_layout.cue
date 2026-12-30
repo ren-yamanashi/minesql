@@ -22,7 +22,7 @@ layouts: {
 			{to: "rules.number-packing"},
 			{to: "layouts.update-record", part: "fields.型"},
 		]
-		source: {section: "undo ログレコード", lines: list.Concat([[155], list.Range(159, 166, 1)])}
+		source: {section: "undo ログレコード", lines: list.Concat([[156], list.Range(160, 167, 1)])}
 	}
 	"update-record": {
 		of:   "undo.log.record"
@@ -77,7 +77,7 @@ layouts: {
 			{to: "rules.field-position"},
 			{to: "terms.rollback-pointer"},
 		]
-		source: {section: "undo ログレコード", lines: list.Concat([[167], list.Range(171, 186, 1), [189]])}
+		source: {section: "undo ログレコード", lines: list.Concat([[168], list.Range(172, 187, 1), [190]])}
 	}
 	"rollback-pointer": {
 		of:        "undo.log.record"
@@ -105,6 +105,6 @@ layouts: {
 			{to: "layouts.insert-record", part: "fields.次のレコードの位置"},
 			{to: "layouts.update-record", part: "fields.次のレコードの位置"},
 		]
-		source: {section: "undo ログレコード", lines: [150, 194, 198, 199, 200, 201, 203, 204, 205]}
+		source: {section: "undo ログレコード", lines: [151, 195, 199, 200, 201, 202, 204, 205, 206]}
 	}
 }

@@ -1,0 +1,190 @@
+.undo-server,
+.undo-operate-legend {
+  --by: var(--text-muted);
+  --by-surface: var(--surface-muted);
+}
+
+:is(.undo-server, .undo-operate-legend) .is-by-A {
+  --by: #2f6fbf;
+  --by-surface: #dfebfa;
+}
+
+:is(.undo-server, .undo-operate-legend) .is-by-B {
+  --by: #14776a;
+  --by-surface: #d9f0ea;
+}
+
+.undo-server {
+  padding: 6px 12px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.undo-server :is(h3, h4, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.undo-server h3 {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.undo-server h4 {
+  font-size: 12px;
+}
+
+.undo-server :is(small, .undo-note) {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.undo-rows {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.undo-row {
+  min-height: 100px;
+  padding: 3px 6px;
+  border: 1px solid var(--by);
+  border-radius: 6px;
+  background: var(--by-surface);
+}
+
+.undo-server :is(.undo-row, .undo-session).is-empty {
+  border: 1px dashed var(--line);
+  background: none;
+  color: var(--text-muted);
+}
+
+.undo-server .undo-value {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.undo-server .is-unread {
+  color: var(--outside);
+}
+
+.undo-server .undo-deleted {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.undo-server .undo-sessions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin: 8px 0;
+}
+
+.undo-session {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  min-height: 44px;
+  padding: 3px 8px;
+  border: 1px solid var(--by);
+  border-radius: 6px;
+  background: var(--by-surface);
+}
+
+.undo-session strong {
+  width: 100%;
+}
+
+.undo-segments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.undo-segment {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.undo-slot {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  padding: 4px;
+  border: 1px solid transparent;
+  border-top-color: var(--line);
+}
+
+.undo-history {
+  padding: 4px;
+  border: 1px solid transparent;
+  border-top-color: var(--text-muted);
+}
+
+.undo-waiting {
+  padding: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.undo-page ol {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.undo-cell {
+  display: flex;
+  flex-direction: column;
+  min-height: 62px;
+  padding: 2px 0;
+  border: 1px solid var(--by);
+  background: var(--by-surface);
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.undo-cell.is-header {
+  border-width: 1px 1px 1px 4px;
+}
+
+.undo-cell.is-free {
+  border: 1px dashed var(--line);
+  background: none;
+}
+
+.undo-cell.is-current {
+  background: #fff1df;
+}
+
+.undo-cell.is-undone {
+  background: none;
+  opacity: 0.5;
+}
+
+:is(.undo-row, .undo-session, .undo-slot, .undo-history, .undo-cell).is-focused {
+  border-radius: 4px;
+  outline: 3px solid var(--warn);
+  outline-offset: -2px;
+}
+
+.undo-operate-legend li:is(.is-by-A, .is-by-B, .is-ended)::before {
+  border: 1px solid var(--by);
+  background: var(--by-surface);
+}
+
+.undo-operate-legend .is-note::before {
+  display: none;
+}
+
+.undo-operate-legend .is-current::before {
+  border: 1px solid var(--text-muted);
+  background: #fff1df;
+}
+
+.undo-operate-legend .is-focused::before {
+  border: 3px solid var(--warn);
+}

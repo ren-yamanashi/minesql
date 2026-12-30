@@ -60,6 +60,11 @@
 - base node と undo ログヘッダーの node をつなぐ、ファイル上の双方向リスト: [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L365)、[trx0undo.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0undo.h#L559)
   - リストの変更は、コミットの mini-transaction の中で行う: [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L315-L366)
 
+### 行の変更
+
+- 削除マークつきのレコードと主キーが等しい行の挿入は、そのレコードを更新する: [row0ins.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0ins.cc#L2544-L2561)、[row0ins.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0ins.cc#L311-L385)
+  - 削除マークつきの行の更新の undo ログレコードを書く: [trx0rec.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0rec.cc#L1219-L1231)
+
 ### undo ログの割り当てとページの追加
 
 - 取っておいた undo ログを使うか、新しく作る: [trx0undo.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0undo.cc#L1608-L1660)、[trx0undo.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0undo.cc#L1549-L1597)
@@ -74,6 +79,10 @@
 - トランザクション全体と位置を指定したロールバックは同じ経路: [trx0roll.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0roll.cc#L142)
 - ステートメントの開始時点の位置を渡す: [trx0roll.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0roll.cc#L284-L314)
 - 挿入 undo ログと更新 undo ログのうち新しい方から取り出し、指定の位置で止める: [trx0roll.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0roll.cc#L920-L975)
+- 戻し終えた undo ログレコードを切り捨てる時点: [trx0roll.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0roll.cc#L942-L968)
+  - 末尾からの切り捨てと、空になったページの解放: [trx0undo.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0undo.cc#L1082-L1171)
+  - 次の番号を、戻したレコードの番号にする: [trx0roll.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0roll.cc#L1003-L1003)
+- 全体のロールバックの終わりに、コミットの処理を呼ぶ: [trx0roll.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0roll.cc#L1100-L1108)
 
 ### ロールバックの種類ごとの戻し方
 
