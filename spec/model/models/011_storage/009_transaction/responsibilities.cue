@@ -145,7 +145,7 @@ rationales: {
 			{to: "rules.id-timing"},
 			{to: "elements.readView"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [227, 228]}
+		source: {section: "MySQL の設計の要点", lines: [228, 229]}
 	}
 	"commit-by-undo-state": {
 		of:      "transaction.trx"
@@ -157,7 +157,7 @@ rationales: {
 			{to: "elements.undo"},
 			{to: "elements.redo"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [229]}
+		source: {section: "MySQL の設計の要点", lines: [230]}
 	}
 	"release-before-sync": {
 		of:       "transaction.trx"
@@ -172,7 +172,7 @@ rationales: {
 			{to: "elements.redo"},
 			{to: "elements.lock"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [230, 231]}
+		source: {section: "MySQL の設計の要点", lines: [231, 232]}
 	}
 	"write-counter-sparsely": {
 		of:         "transaction.idCounter"
@@ -183,7 +183,7 @@ rationales: {
 			{to: "rules.write-counter"},
 			{to: "rules.counter-at-startup"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [232, 233]}
+		source: {section: "MySQL の設計の要点", lines: [233, 234]}
 	}
 	"distinguish-by-lower-bound": {
 		of:    "transaction.savepoint"
@@ -193,7 +193,7 @@ rationales: {
 			{to: "rules.whole-rollback-bound"},
 			{to: "rules.savepoint-lower-bound"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [234]}
+		source: {section: "MySQL の設計の要点", lines: [235]}
 	}
 	"same-as-innodb": {
 		of:    "transaction"
@@ -206,7 +206,7 @@ rationales: {
 			{to: "rules.statement-savepoint-only", from: "notes.1"},
 			{to: "rules.switch-before-row-lock", from: "notes.1"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [238, 239]}
+		source:           {section: "MineSQL の設計の要点", lines: [239, 240]}
 		differsFromMySQL: ["notes.1"]
 	}
 }

@@ -32,7 +32,7 @@ rules: {
 			{to: "rules.boost-value"},
 			{to: "flows.grant"},
 		]
-		source: {section: "重み", lines: [183, 186, 187, 188, 189, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210]}
+		source: {section: "重み", lines: [184, 188, 189, 190, 191, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212]}
 	}
 	"initial-weight": {
 		of:         "lock.weight"
@@ -47,7 +47,7 @@ rules: {
 			{to: "rules.long-waiting", from: "cases.1"},
 			{to: "rules.boost-value", from: "cases.1"},
 		]
-		source: {section: "重み", lines: [184, 190]}
+		source: {section: "重み", lines: [185, 192]}
 	}
 	"long-waiting": {
 		of:        "lock.weight"
@@ -65,7 +65,7 @@ rules: {
 			{to: "elements.lock.waitSlot", part: "attributes.予約番号"},
 			{to: "terms.snapshot"},
 		]
-		source: {section: "重み", lines: [191, 192, 193, 194, 195]}
+		source: {section: "重み", lines: [193, 194, 195, 196, 197]}
 	}
 	"boost-value": {
 		of:         "lock.weight"
@@ -78,7 +78,7 @@ rules: {
 			{to: "rules.initial-weight", as: "refines"},
 			{to: "rules.long-waiting", part: "terms.1"},
 		]
-		source: {section: "重み", lines: [196, 197]}
+		source: {section: "重み", lines: [198, 199]}
 	}
 	"publish-weight": {
 		of:        "lock.weight"
@@ -89,7 +89,18 @@ rules: {
 			{to: "rules.weight"},
 			{to: "flows.grant"},
 		]
-		source: {section: "重み", lines: [185]}
+		source: {section: "重み", lines: [186]}
+	}
+	"weight-before-publish": {
+		of:         "lock.weight"
+		shape:      "invariant"
+		statement:  "トランザクションの開始時の重みは 0 で、公開するまでは前の値のまま変わらない"
+		quantities: [{part: "statement", subject: "トランザクションの開始時の重み", value: 0}]
+		links: [
+			{to: "rules.publish-weight", as: "refines"},
+			{to: "flows.grant", part: "steps.sort-light"},
+		]
+		source: {section: "重み", lines: [187]}
 	}
 	"cycle-weight-unpublished": {
 		of:        "lock.weight"
@@ -99,7 +110,7 @@ rules: {
 			{to: "rules.publish-weight", as: "refines"},
 			{to: "flows.find-cycle"},
 		]
-		source: {section: "重み", lines: [198]}
+		source: {section: "重み", lines: [200]}
 	}
 	"victim-weight": {
 		of:    "lock.weight"
@@ -116,7 +127,7 @@ rules: {
 			{to: "rules.cycle-weight-unpublished"},
 			{to: "rules.publish-weight"},
 		]
-		source: {section: "重み", lines: [199]}
+		source: {section: "重み", lines: [201]}
 	}
 	"cycle-weight-unpublished-round": {
 		of:        "lock.weight"
@@ -128,7 +139,7 @@ rules: {
 			{to: "rules.detection-off", from: "on"},
 			{to: "rules.confirm-candidate", from: "on"},
 		]
-		source: {section: "重み", lines: [200]}
+		source: {section: "重み", lines: [202]}
 	}
 	"auto-inc-mutex-only": {
 		of:        "lock.autoIncMutex"
@@ -139,7 +150,7 @@ rules: {
 			{to: "responsibilities.auto-increment-mutex", as: "refines"},
 			{to: "rules.auto-inc-mode-fixed", from: "on"},
 		]
-		source: {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [219]}
+		source: {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [221]}
 	}
 	"auto-inc-mutex-scope": {
 		of:         "lock.autoIncMutex"
@@ -147,7 +158,7 @@ rules: {
 		statement:  "ミューテックスはテーブルごとに 1 つあり、カウンタから値を予約する間だけ持つ"
 		quantities: [{part: "statement", subject: "テーブルごとのミューテックスの数", value: 1, unit: "つ"}]
 		links:      [{to: "responsibilities.auto-increment-mutex", as: "refines"}]
-		source:     {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [221]}
+		source:     {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [223]}
 	}
 	"auto-inc-explicit-value": {
 		of:     "lock.autoIncMutex"
@@ -155,7 +166,7 @@ rules: {
 		on:     "明示した値でカウンタを進める"
 		then:   "カウンタから値を予約するときと同じミューテックスを持つ"
 		links:  [{to: "rules.auto-inc-mutex-scope", as: "refines"}]
-		source: {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [222]}
+		source: {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [224]}
 	}
 	"auto-inc-split-reservation": {
 		of:      "lock.autoIncMutex"
@@ -167,7 +178,7 @@ rules: {
 			{to: "rules.auto-inc-mutex-scope"},
 			{to: "rules.auto-inc-mode-fixed", from: "on"},
 		]
-		source: {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [223, 224]}
+		source: {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [225, 226]}
 	}
 	"auto-inc-mode-fixed": {
 		of:         "lock.autoIncMutex"
@@ -179,7 +190,7 @@ rules: {
 			{to: "rules.auto-inc-mutex-only"},
 			{to: "responsibilities.no-table-lock", from: "notes.1"},
 		]
-		source:           {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [226, 227]}
+		source:           {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [228, 229]}
 		differsFromMySQL: true
 	}
 }

@@ -101,7 +101,7 @@ flows: {
 			{to: "rules.commit-instruction"},
 			{to: "rules.commit-without-write"},
 		]
-		source: {section: "コミット", lines: [168, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184]}
+		source: {section: "コミット", lines: [169, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185]}
 	}
 }
 
@@ -119,7 +119,7 @@ rules: {
 			{to: "rules.close-view-at-statement-end"},
 			{to: "flows.commit"},
 		]
-		source: {section: "コミット", lines: [164]}
+		source: {section: "コミット", lines: [165]}
 	}
 	"number-before-state": {
 		of:        "transaction.trx"
@@ -135,7 +135,7 @@ rules: {
 			{to: "elements.transaction.activeList.numbers"},
 			{to: "elements.undo"},
 		]
-		source: {section: "コミット", lines: [187]}
+		source: {section: "コミット", lines: [188]}
 	}
 	"commit-point": {
 		of:        "transaction.trx"
@@ -145,7 +145,7 @@ rules: {
 			{to: "flows.commit", part: "steps.commit-mini-transaction"},
 			{to: "elements.undo"},
 		]
-		source: {section: "コミット", lines: [188]}
+		source: {section: "コミット", lines: [189]}
 	}
 	"durable-commit": {
 		of:        "transaction.trx"
@@ -156,7 +156,7 @@ rules: {
 			{to: "flows.commit", part: "steps.sync-redo"},
 			{to: "elements.redo"},
 		]
-		source: {section: "コミット", lines: [189]}
+		source: {section: "コミット", lines: [190]}
 	}
 	"sync-after-release": {
 		of:        "transaction.trx"
@@ -170,7 +170,7 @@ rules: {
 			{to: "elements.lock"},
 			{to: "elements.redo"},
 		]
-		source: {section: "コミット", lines: [190, 191]}
+		source: {section: "コミット", lines: [191, 192]}
 	}
 	"commit-without-write": {
 		of:        "transaction.trx"
@@ -180,7 +180,7 @@ rules: {
 			{to: "rules.commit-without-write-order"},
 			{to: "elements.redo"},
 		]
-		source: {section: "コミット", lines: [192]}
+		source: {section: "コミット", lines: [193]}
 	}
 	"commit-without-write-order": {
 		of:        "transaction.trx"
@@ -207,6 +207,6 @@ rules: {
 			{to: "elements.transaction.trx", part: "attributes.状態"},
 			{to: "rules.reuse"},
 		]
-		source: {section: "コミット", lines: [193, 194, 195]}
+		source: {section: "コミット", lines: [194, 195, 196]}
 	}
 }
