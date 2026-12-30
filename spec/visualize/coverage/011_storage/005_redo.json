@@ -6,13 +6,13 @@
     "pages": ["redo-overview", "redo-commit-operate"]
   },
   "elements.redo.record": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "recovery-operate"]
   },
   "elements.redo.lsn": {
-    "pages": ["redo-overview", "redo-commit-operate", "redo-checkpoint-operate"]
+    "pages": ["redo-overview", "redo-commit-operate", "redo-checkpoint-operate", "recovery-operate"]
   },
   "elements.redo.logBuffer": {
-    "pages": ["redo-overview", "redo-commit-operate"]
+    "pages": ["redo-overview", "redo-commit-operate", "recovery-operate"]
   },
   "elements.redo.logFile": {
     "pages": ["redo-overview"]
@@ -24,7 +24,7 @@
     "pages": ["redo-overview"]
   },
   "elements.redo.checkpointLsn": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "recovery-operate"]
   },
   "elements.redo.threads": {
     "pages": ["redo-overview"]
@@ -66,7 +66,7 @@
     "pages": ["redo-overview", "redo-commit-operate"]
   },
   "elements.recovery": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "recovery-operate"]
   },
   "elements.masterThread": {
     "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
@@ -177,10 +177,10 @@
     "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "responsibilities.no-apply": {
-    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+    "reason": "Not shown yet: the pages of the crash recovery show the crash recovery that applies the redo log records, without saying that the redo log itself does not"
   },
   "responsibilities.no-incomplete-transaction": {
-    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+    "reason": "Not shown yet: the pages of the crash recovery show the transactions that are restored from the undo log, without saying that the redo log holds no record of a commit"
   },
   "terms.data-bytes": {
     "pages": ["redo-overview", "redo-commit-operate"]
@@ -234,7 +234,7 @@
     "pages": ["redo-overview"]
   },
   "rules.checkpoint-candidate": {
-    "pages": ["redo-checkpoint-operate"]
+    "pages": ["redo-checkpoint-operate", "recovery-operate"]
   },
   "rules.checkpoint-read-order": {
     "pages": ["redo-checkpoint-operate"]
@@ -273,7 +273,7 @@
     "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.commit-waits-sync": {
-    "pages": ["redo-overview", "redo-commit-operate"]
+    "pages": ["redo-overview", "redo-commit-operate", "recovery-operate"]
   },
   "rules.persist-metadata-on-checkpoint": {
     "reason": "Left out: the simulation of the checkpoint leaves out the write of the dynamic metadata to the buffer table of the dictionary, and says so"
@@ -354,13 +354,13 @@
     "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
   },
   "rules.type-effects": {
-    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+    "reason": "Not shown yet: the pages of the crash recovery draw the row or the undo log that an applied redo log record changes, without the types of the records"
   },
   "rules.clustered-delete-mark-values": {
     "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
   },
   "rules.apply-system-columns": {
-    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+    "reason": "Not shown yet: the pages of the crash recovery draw the value of a row that an applied redo log record changes, without the system columns"
   },
   "rules.secondary-update-system-columns": {
     "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
@@ -459,7 +459,7 @@
     "pages": ["redo-overview", "redo-checkpoint-operate"]
   },
   "rules.align-checkpoint-blocks": {
-    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+    "reason": "Not shown yet: the pages of the crash recovery draw one LSN of the checkpoint, without the two fields of the file header that hold it"
   },
   "rules.checkpointer-interval": {
     "pages": ["redo-overview", "redo-checkpoint-operate"]
@@ -495,10 +495,10 @@
     "pages": ["redo-checkpoint-operate"]
   },
   "rules.recovery-reads-newer": {
-    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+    "reason": "Not shown yet: the pages of the crash recovery draw one LSN of the checkpoint, without how it is chosen among the fields of the files"
   },
   "rules.apply-by-page-lsn": {
-    "reason": "Not shown yet: what the crash recovery does with the redo log belongs to the pages of the crash recovery, which has none"
+    "pages": ["recovery-operate"]
   },
   "rules.write-contiguous": {
     "pages": ["redo-overview", "redo-commit-operate"]
