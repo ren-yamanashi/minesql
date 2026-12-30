@@ -33,7 +33,7 @@ function findRecord(trace: NodeTrace, key: number): void {
   trace.show({
     path: visits("search", "binary-search", "linear"),
     text: `${key} を探す`,
-    note: `${isHinted ? "最後の挿入位置の隣には無いので、二分探索する。" : ""}所有者のキーが ${key} 以下の最後のスロットは、スロット ${slot}。${owner === key ? `その所有者が ${key}` : `その所有者の${inSentence(owner)}から順に辿ると、${key} が見つかる`}`,
+    note: `${isHinted ? `${key} は最後に挿入したレコードではないので、二分探索する。` : ""}所有者のキーが ${key} 以下の最後のスロットは、スロット ${slot}。${owner === key ? `その所有者が ${key}` : `その所有者の${inSentence(owner)}から順に辿ると、${key} が見つかる`}`,
     focus: { cursor: key, slots: [slot], read: chain.slice(chain.indexOf(owner), chain.indexOf(key) + 1) },
   });
 }

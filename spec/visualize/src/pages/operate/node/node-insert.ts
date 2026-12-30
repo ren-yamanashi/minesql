@@ -37,7 +37,7 @@ function findPlace(trace: NodeTrace, key: number): RecordName {
   trace.show({
     path: visits("search", "binary-search", "linear"),
     text: `${key} を挿入する位置を探す`,
-    note: `${isHinted ? "最後の挿入位置の隣には入らないので、二分探索する。" : ""}所有者のキーが ${key} 以下の最後のスロットは、スロット ${slot}。その所有者の${inSentence(owner)}から順に辿り、${key} 以下で最も大きい${inSentence(cursor)}にカーソルを置く`,
+    note: `${isHinted ? "最後に挿入したレコードの直後には入らないので、二分探索する。" : ""}所有者のキーが ${key} 以下の最後のスロットは、スロット ${slot}。その所有者の${inSentence(owner)}から順に辿り、${key} 以下で最も大きい${inSentence(cursor)}にカーソルを置く`,
     focus: { cursor, slots: [slot], read: chain.slice(chain.indexOf(owner), chain.indexOf(cursor) + 1) },
   });
   return cursor;
