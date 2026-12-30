@@ -81,7 +81,7 @@
     "pages": ["mvcc-overview"]
   },
   "rationales.secondary-without-pointer": {
-    "pages": ["mvcc-questions"]
+    "reason": "Not shown yet: the questions show when the largest transaction ID of a page settles a read, without the rollback pointer that the index does not have and without how often the ID settles it"
   },
   "rationales.two-undo-tablespaces": {
     "pages": ["mvcc-overview"]

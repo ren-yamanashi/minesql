@@ -108,7 +108,7 @@
     "reason": "Not shown yet: the simulation shows the steps of a change of a row, without naming the B+Tree that takes them"
   },
   "responsibilities.allocate": {
-    "pages": ["undo-operate", "undo-questions"]
+    "pages": ["undo-operate"]
   },
   "responsibilities.write-record": {
     "pages": ["undo-overview", "undo-operate"]
@@ -177,10 +177,10 @@
     "pages": ["undo-operate", "undo-questions"]
   },
   "rules.insert-missing-old-secondary": {
-    "reason": "Left out: the simulation says that the table has the clustered index alone, and the questions show only what happens to the record made from the current row"
+    "reason": "Left out: the simulation says that the table has the clustered index alone, and the questions show that a rollback takes the delete mark off the record of the row before the change, without that it inserts the record when it is missing"
   },
   "rules.insert-missing-secondary": {
-    "reason": "Left out: the simulation says that the table has the clustered index alone, and the questions show only what happens to the record made from the current row"
+    "reason": "Left out: the simulation says that the table has the clustered index alone, and the questions show that a rollback takes the delete mark off the record made from the current row, without that it inserts the record when it is missing"
   },
   "rules.remove-restored-delete-marked": {
     "pages": ["undo-operate"]

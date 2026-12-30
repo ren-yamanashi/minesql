@@ -205,6 +205,8 @@ rules: {
 		actor:     "ストレージエンジン"
 		links: [
 			{to: "responsibilities.allocate", as: "refines"},
+			{to: "rules.assign-segment", from: "cases.1"},
+			{to: "elements.undo.rollbackSegment", from: "cases.1"},
 			{to: "rules.log-state-at-end", part: "rows.1", from: "cases.1"},
 			{to: "rules.reuse-insert-log", from: "cases.1"},
 			{to: "rules.reuse-update-log", from: "cases.1"},
