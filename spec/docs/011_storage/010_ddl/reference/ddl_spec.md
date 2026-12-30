@@ -18,7 +18,7 @@
   - 控えの削除の再生: [log0ddl.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L1840-L1847)
 - 記録の ID の大きい順に再生する: [log0ddl.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L644-L647)
 - DDL の後はそのスレッドの記録だけを再生し、起動時はすべてを再生する: [log0ddl.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L1941-L1976)、[log0ddl.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L1978-L1990)
-- サーバーはコミットの後に再生を指示し、失敗でステートメントを失敗にしない: [handler.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/handler.h#L2286-L2293)、[sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L3815-L3817)
+- サーバーはコミットかロールバックの後に再生を指示し、失敗でステートメントを失敗にしない: [handler.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/handler.h#L2281-L2292)、[sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L3815-L3817)、[sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L3851-L3860)
 - 再生の中身をエラーログに出す設定 (既定は出さない): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L23327-L23330)
 - 隠しテーブルの欄と、主キー (id) とスレッドの ID のインデックス: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L13260-L13276)
 - 記録の ID は AUTO_INCREMENT のカウンタをミューテックスの下で 1 進めた値: [log0ddl.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L841-L851)
@@ -51,11 +51,14 @@
 - VARCHAR の長さの変更が INPLACE にならない条件: [field.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/field.cc#L153-L183)
   - 定義の長さだけを書き換える: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L6557-L6565)
 - `ADD COLUMN` / `DROP COLUMN` が INPLACE に回る条件と、`ALGORITHM=INSTANT` のときのエラー: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L1040-L1097)
+- 主キーに昇格する UNIQUE キーの追加と、昇格した UNIQUE キーの削除を、主キーの追加と削除として扱う: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L12695-L12748)
+  - 主キーの削除だけなら INPLACE にしない: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L1119-L1127)
 - 外部キーが参照するカラムの名前の変更は INSTANT にしない: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L777-L806)
 
 ### INSTANT
 
-- 行バージョンを 1 つ進める: [dict0inst.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0inst.cc#L252-L258)
+- `ADD COLUMN` と `DROP COLUMN` では、行バージョンを 1 つ進める: [dict0inst.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0inst.cc#L252-L258)
+- `RENAME COLUMN` では、行バージョンを進めない: [dict0inst.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0inst.cc#L206-L218)
 - 追加したカラムの既定値を定義に控える: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L4229-L4231)、[dict0dd.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dd.cc#L2396-L2411)
 
 ### INPLACE と行ログ
@@ -89,6 +92,7 @@
 - 構築に使うメモリの大きさとスレッドの数: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L6362-L6370)
 - 一括ロードは redo ログを書かない: [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L317-L318)
 - 一括ロードの印を redo ログに書く: [ddl0builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0builder.cc#L1931)
+  - 書き込みを止めて行うときは、テーブルを作り直した場合だけ書く: [ddl0builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0builder.cc#L2070-L2085)、[ddl0ctx.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0ctx.cc#L377-L386)
 - ページを埋める割合 (既定 100): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22703-L22705)
 - 一時ファイルのディレクトリ、走査のスレッドの数、構築のメモリの大きさとスレッドの数の変数: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L1099-L1122)
 - ディレクトリの指定がなければサーバーの一時ディレクトリに置く: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L1986-L1990)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L2461-L2465)
@@ -122,5 +126,5 @@
 
 ### INPLACE
 
-- 消すインデックスの B+Tree の解放の記録: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L7259-L7263)
+- テーブルを作り直さないときの、消すインデックスの B+Tree の解放の記録: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L7259-L7263)
 - 作り直したときの古いテーブルの控えの削除の記録: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L7614-L7620)
