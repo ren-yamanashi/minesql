@@ -54,7 +54,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.discover", as: "refines"}]
-		source: {section: "起動時のファイルの発見", lines: [372, 373, 374, 375, 376, 377]}
+		source: {section: "起動時のファイルの発見", lines: [376, 377, 378, 379, 380, 381]}
 	}
 	"create-tablespace": {
 		of:      "fsp.tablespace"
@@ -118,7 +118,7 @@ flows: {
 		]
 		source: [
 			{section: "テーブルスペース", lines: [103, 104]},
-			{section: "テーブルごとのテーブルスペースの作成と削除", lines: [385, 386, 387, 388, 389, 390, 391]},
+			{section: "テーブルごとのテーブルスペースの作成と削除", lines: [389, 390, 391, 392, 393, 394, 395]},
 		]
 		differsFromMySQL: ["steps"]
 	}
@@ -141,7 +141,7 @@ rules: {
 			{to: "flows.discover-files", part: "steps.validate", as: "refines"},
 			{to: "elements.dictionary"},
 		]
-		source: {section: "起動時のファイルの発見", lines: [377, 378, 379]}
+		source: {section: "起動時のファイルの発見", lines: [381, 382, 383]}
 	}
 	"validate-skip": {
 		of:        "fsp.tablespace"
@@ -153,7 +153,7 @@ rules: {
 			{to: "rules.validate-config"},
 			{to: "elements.fsp.tablespace", part: "kinds.undo テーブルスペース"},
 		]
-		source:           {section: "起動時のファイルの発見", lines: [380]}
+		source:           {section: "起動時のファイルの発見", lines: [384]}
 		differsFromMySQL: true
 	}
 	"validate-config": {
@@ -161,7 +161,7 @@ rules: {
 		shape:            "invariant"
 		statement:        "照らし合わせるかはサーバーの設定ファイルの値で持ち、既定は照らし合わせる"
 		links:            [{to: "rules.validate-paths"}]
-		source:           {section: "起動時のファイルの発見", lines: [381]}
+		source:           {section: "起動時のファイルの発見", lines: [385]}
 		differsFromMySQL: true
 	}
 	"delete-tablespace": {
@@ -175,6 +175,6 @@ rules: {
 			{to: "elements.ddl"},
 			{to: "elements.ddlLog"},
 		]
-		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [392]}
+		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [396]}
 	}
 }

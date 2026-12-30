@@ -46,7 +46,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [33, 34, 49]},
-			{section: "テーブルスペース", lines: [67, 68, 69, 70, 71, 178]},
+			{section: "テーブルスペース", lines: [67, 68, 69, 70, 71, 179]},
 		]
 		refs:             [{kind: "sdr", target: "SDR-0031"}]
 		differsFromMySQL: ["kinds"]
@@ -101,7 +101,7 @@ elements: {
 			{to: "rules.inode-page-lists"},
 			{to: "layouts.inode-page"},
 		]
-		source: {section: "segment", lines: [264, 296]}
+		source: {section: "segment", lines: [267, 299]}
 	}
 	"fsp.tablespace.dictionaryHeader": {
 		name:    "ディクショナリヘッダー"
@@ -118,7 +118,7 @@ elements: {
 			{to: "rules.new-space-id"},
 			{to: "rules.dict-header-ids"},
 		]
-		source: {section: "テーブルスペース", lines: [122]}
+		source: {section: "テーブルスペース", lines: [123]}
 	}
 	"fsp.extent": {
 		name:    "extent"
@@ -149,13 +149,13 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [37]},
-			{section: "extent と空きの管理", lines: [198, 199]},
+			{section: "extent と空きの管理", lines: [200, 201]},
 		]
 	}
 	"fsp.list": {
 		name:    "リスト"
 		parent:  "fsp"
-		summary: "ページ内の位置で node をつないだ双方向リスト"
+		summary: "アドレスで node をつないだ双方向リスト"
 		attributes: {
 			"base node": summary: "両端を指す。FSP ヘッダーか inode に置く"
 			"node": summary:      "各 extent の node は extent 記述子に置く"
@@ -168,7 +168,7 @@ elements: {
 			{to: "elements.fsp.segment.inode"},
 			{to: "elements.fsp.extent.descriptor"},
 		]
-		source: {section: "extent と空きの管理", lines: [217, 218]}
+		source: {section: "extent と空きの管理", lines: [220, 221]}
 	}
 	"fsp.segment": {
 		name:    "segment"
@@ -181,7 +181,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [39, 51]},
-			{section: "segment", lines: [258]},
+			{section: "segment", lines: [261]},
 		]
 	}
 	"fsp.segment.inode": {
@@ -203,7 +203,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [41]},
-			{section: "segment", lines: [260, 261, 262, 263]},
+			{section: "segment", lines: [263, 264, 265, 266]},
 		]
 	}
 	"fsp.segment.header": {
@@ -216,7 +216,7 @@ elements: {
 			{to: "flows.create-segment", part: "steps.write-header"},
 			{to: "rules.btree-segment-headers"},
 		]
-		source: {section: "segment", lines: [273]}
+		source: {section: "segment", lines: [276]}
 	}
 	"fsp.page": {
 		name:    "ページ"
@@ -253,7 +253,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [43]},
-			{section: "ページ", lines: [308, 309, 310]},
+			{section: "ページ", lines: [311, 312, 313]},
 		]
 	}
 	"fsp.page.trailer": {
@@ -273,7 +273,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [44]},
-			{section: "ページ", lines: [313]},
+			{section: "ページ", lines: [316]},
 		]
 	}
 	"btree": {
@@ -320,21 +320,21 @@ elements: {
 			{to: "flows.create-tablespace", part: "steps.create-file"},
 			{to: "rules.delete-tablespace"},
 		]
-		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [387, 392]}
+		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [391, 396]}
 	}
 	"dictionary": {
 		name:     "ディクショナリ"
 		boundary: true
 		summary:  "テーブルスペースのパスを持つ"
 		links:    [{to: "rules.validate-paths"}]
-		source:   {section: "起動時のファイルの発見", lines: [377]}
+		source:   {section: "起動時のファイルの発見", lines: [381]}
 	}
 	"miniTransaction": {
 		name:     "mini-transaction"
 		boundary: true
 		summary:  "終わりまでテーブルスペースのラッチを持つ"
 		links:    [{to: "rules.tablespace-latch"}]
-		source:   {section: "ラッチ", lines: [482]}
+		source:   {section: "ラッチ", lines: [496]}
 	}
 }
 
@@ -379,7 +379,7 @@ relations: {
 		links: [{to: "layouts.descriptor-page"}]
 		source: [
 			{section: "構成要素", lines: [38]},
-			{section: "extent と空きの管理", lines: [242]},
+			{section: "extent と空きの管理", lines: [245]},
 		]
 	}
 	"descriptor-segment": {
@@ -390,7 +390,7 @@ relations: {
 		links: [{to: "layouts.extent-descriptor", part: "fields.segment ID"}]
 		source: [
 			{section: "構成要素", lines: [37]},
-			{section: "extent と空きの管理", lines: [198]},
+			{section: "extent と空きの管理", lines: [200]},
 		]
 	}
 	"extent-pages": {
@@ -402,7 +402,7 @@ relations: {
 		links: [{to: "rules.extent-size"}]
 		source: [
 			{section: "構成要素", lines: [58]},
-			{section: "extent と空きの管理", lines: [197]},
+			{section: "extent と空きの管理", lines: [199]},
 		]
 	}
 	"segment-inode": {from: "fsp.segment", kind: "composes", to: "fsp.segment.inode", label: "管理情報として持つ", count: 1, source: {section: "構成要素", lines: [41]}}
@@ -429,7 +429,7 @@ relations: {
 		]
 		source: [
 			{section: "構成要素", lines: [57]},
-			{section: "segment", lines: [263]},
+			{section: "segment", lines: [266]},
 		]
 	}
 	"segment-header-inode": {
@@ -439,7 +439,7 @@ relations: {
 		label:  "inode のページ番号と位置を持つ"
 		count:  1
 		links:  [{to: "layouts.segment-header"}]
-		source: {section: "segment", lines: [273]}
+		source: {section: "segment", lines: [276]}
 	}
 	"inode-page-inodes": {
 		from:   "fsp.tablespace.inodePage"
@@ -448,7 +448,7 @@ relations: {
 		label:  "並べる"
 		count:  85
 		links:  [{to: "rules.inodes-per-page"}]
-		source: {section: "segment", lines: [296]}
+		source: {section: "segment", lines: [299]}
 	}
 	"fsp-header-inode-pages": {
 		from:  "fsp.tablespace.fspHeader"
@@ -458,7 +458,7 @@ relations: {
 		links: [{to: "rules.inode-page-lists"}]
 		source: [
 			{section: "テーブルスペース", lines: [90]},
-			{section: "segment", lines: [264]},
+			{section: "segment", lines: [267]},
 		]
 	}
 	"page-header":  {from: "fsp.page", kind: "composes", to: "fsp.page.header", count: 1, source: {section: "構成要素", lines: [43]}}
@@ -484,7 +484,7 @@ relations: {
 		links: [{to: "rules.btree-segment-headers"}]
 		source: [
 			{section: "構成要素", lines: [40]},
-			{section: "segment", lines: [259]},
+			{section: "segment", lines: [262]},
 		]
 	}
 	"buffer-page": {from: "buffer", kind: "uses", to: "fsp.page", label: "読み書きする", source: {section: "構成要素", lines: [60]}}
@@ -509,7 +509,7 @@ relations: {
 			{to: "flows.create-tablespace", part: "steps.create-file"},
 			{to: "rules.delete-tablespace"},
 		]
-		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [387, 392]}
+		source: {section: "テーブルごとのテーブルスペースの作成と削除", lines: [391, 396]}
 	}
 	"dictionary-tablespace": {
 		from:   "dictionary"
@@ -517,7 +517,7 @@ relations: {
 		to:     "fsp.tablespace"
 		label:  "テーブルスペースのパスを持つ"
 		links:  [{to: "rules.validate-paths"}]
-		source: {section: "起動時のファイルの発見", lines: [377]}
+		source: {section: "起動時のファイルの発見", lines: [381]}
 	}
 	"mini-transaction-tablespace": {
 		from:   "miniTransaction"
@@ -525,33 +525,33 @@ relations: {
 		to:     "fsp.tablespace"
 		label:  "終わりまでラッチを持つ"
 		links:  [{to: "rules.tablespace-latch"}]
-		source: {section: "ラッチ", lines: [482]}
+		source: {section: "ラッチ", lines: [496]}
 	}
 }
 
 references: {
 	"refman-tablespaces": {
-		source: {section: "参考資料", lines: [528]}
+		source: {section: "参考資料", lines: [542]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3 Tablespaces"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-tablespace.html"
 	}
 	"refman-system-tablespace": {
-		source: {section: "参考資料", lines: [529]}
+		source: {section: "参考資料", lines: [543]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3.1 The System Tablespace"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-system-tablespace.html"
 	}
 	"refman-file-per-table": {
-		source: {section: "参考資料", lines: [530]}
+		source: {section: "参考資料", lines: [544]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3.2 File-Per-Table Tablespaces"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-file-per-table-tablespaces.html"
 	}
 	"refman-undo-tablespaces": {
-		source: {section: "参考資料", lines: [531]}
+		source: {section: "参考資料", lines: [545]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3.4 Undo Tablespaces"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-undo-tablespaces.html"
 	}
 	"refman-file-space": {
-		source: {section: "参考資料", lines: [532]}
+		source: {section: "参考資料", lines: [546]}
 		title:  "MySQL 8.4 Reference Manual: 17.11.2 File Space Management"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-file-space.html"
 	}
@@ -559,20 +559,20 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [66, 177, 196, 252, 257, 307, 359]
+		lines:  [66, 178, 198, 255, 260, 310, 363]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"mysql-only": {
-		lines:  [72, 73, 81, 98, 100, 106, 126, 127, 128, 312, 323, 324, 355, 356, 357, 358]
+		lines:  [72, 73, 81, 98, 100, 106, 127, 128, 129, 315, 327, 328, 359, 360, 361, 362]
 		reason: "MineSQL が従わない MySQL の仕様 (一時テーブルスペースと一般テーブルスペース、ディレクトリのシステム変数での指定、変更バッファと最初のロールバックセグメントの固定ページ、テーブルごとのテーブルスペースの 7 ページ、行 ID の採番、MineSQL が持たないページ型、MineSQL が持たないページでのフラッシュ LSN の欄の使いみち)。MineSQL の仕様は elements の fsp.tablespace の kinds と、rules の directory-config、system-fixed-pages、initial-file-pages、row-id-zero、page-types が持つ"
 	}
 	"mysql-only-parts": {
-		lines:  [77, 86, 94, 95, 104, 133, 174, 175, 214, 317, 322, 354]
+		lines:  [77, 86, 94, 95, 104, 134, 175, 176, 216, 321, 326, 358]
 		part:   "行のうち、MineSQL が従わない MySQL の仕様 (`mysql.ibd` の名前、一時テーブルスペースの ID を予約した範囲から取ること、変更バッファのビットマップページ、SDI のインデックスの作成、行 ID の欄の意味、SDI のビットを含むフラグの値、チェックサムが既定であること、空間インデックスと SDI のページ型)"
 		reason: "MineSQL の仕様は rules の file-place、temp-id-range-unused、leading-pages、initial-file-pages、row-id-zero、flags-by-kind、fill、checksum-fixed、page-types が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [178, 179, 180, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 253, 360, 361, 362, 366, 380, 381, 419, 429, 444, 454, 502, 503, 523]
+		lines:  [179, 180, 181, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 256, 364, 365, 366, 370, 384, 385, 423, 440, 442, 456, 466, 516, 517, 537]
 		part:   "行にある、MySQL との違いと MySQL と同じことの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあるか同じかは、行を引く項目の differsFromMySQL が持つ"
 	}

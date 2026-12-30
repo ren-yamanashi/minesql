@@ -1,0 +1,542 @@
+{
+  "elements.fsp": {
+    "pages": ["tablespace-overview"]
+  },
+  "elements.fsp.tablespace": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "elements.fsp.tablespace.fspHeader": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "elements.fsp.tablespace.descriptorPage": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "elements.fsp.tablespace.inodePage": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "elements.fsp.tablespace.dictionaryHeader": {
+    "pages": ["tablespace-overview"]
+  },
+  "elements.fsp.extent": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "elements.fsp.extent.descriptor": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "elements.fsp.list": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "elements.fsp.segment": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "elements.fsp.segment.inode": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "elements.fsp.segment.header": {
+    "reason": "Not shown yet: only the page of the byte layouts draws a segment header. The overview and the simulation start from the inodes of a B+Tree, without how its root page leads to them"
+  },
+  "elements.fsp.page": {
+    "pages": ["tablespace-overview"]
+  },
+  "elements.fsp.page.header": {
+    "pages": ["tablespace-overview"]
+  },
+  "elements.fsp.page.trailer": {
+    "pages": ["tablespace-overview"]
+  },
+  "elements.btree": {
+    "pages": ["tablespace-operate"]
+  },
+  "elements.buffer": {
+    "pages": ["tablespace-overview"]
+  },
+  "elements.ddl": {
+    "pages": ["tablespace-overview"]
+  },
+  "elements.ddlLog": {
+    "pages": ["tablespace-overview"]
+  },
+  "elements.dictionary": {
+    "pages": ["tablespace-overview"]
+  },
+  "elements.miniTransaction": {
+    "reason": "Left out: the simulation says that it leaves out the latch of the tablespace, since it runs one operation at a time"
+  },
+  "relations.tablespace-fsp-header": {
+    "pages": ["tablespace-overview"]
+  },
+  "relations.tablespace-extents": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "relations.tablespace-segments": {
+    "pages": ["tablespace-overview"]
+  },
+  "relations.tablespace-descriptor-pages": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "relations.descriptor-page-descriptors": {
+    "pages": ["tablespace-overview"]
+  },
+  "relations.descriptor-segment": {
+    "pages": ["tablespace-overview"]
+  },
+  "relations.extent-pages": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "relations.segment-inode": {
+    "pages": ["tablespace-overview"]
+  },
+  "relations.segment-extents": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "relations.segment-pages": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "relations.segment-header-inode": {
+    "reason": "Not shown yet: only the page of the byte layouts draws a segment header. The overview and the simulation start from the inodes of a B+Tree, without how its root page leads to them"
+  },
+  "relations.inode-page-inodes": {
+    "pages": ["tablespace-overview"]
+  },
+  "relations.fsp-header-inode-pages": {
+    "reason": "Not shown yet: the overview says that an inode page holds 85 inodes, and the simulation has two inodes in one page. No page shows the lists of the inode pages or a second one"
+  },
+  "relations.page-header": {
+    "pages": ["tablespace-overview"]
+  },
+  "relations.page-trailer": {
+    "pages": ["tablespace-overview"]
+  },
+  "relations.btree-segment-request": {
+    "pages": ["tablespace-operate"]
+  },
+  "relations.btree-segments": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "relations.buffer-page": {
+    "pages": ["tablespace-overview"]
+  },
+  "relations.ddl-tablespace": {
+    "pages": ["tablespace-overview"]
+  },
+  "relations.tablespace-ddl-log": {
+    "pages": ["tablespace-overview"]
+  },
+  "relations.dictionary-tablespace": {
+    "pages": ["tablespace-overview"]
+  },
+  "relations.mini-transaction-tablespace": {
+    "reason": "Left out: the simulation says that it leaves out the latch of the tablespace, since it runs one operation at a time"
+  },
+  "responsibilities.create-delete": {
+    "pages": ["tablespace-overview"]
+  },
+  "responsibilities.discover": {
+    "pages": ["tablespace-overview"]
+  },
+  "responsibilities.assign-id": {
+    "pages": ["tablespace-overview"]
+  },
+  "responsibilities.allocate-free": {
+    "pages": ["tablespace-operate"]
+  },
+  "responsibilities.free-space": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "responsibilities.common-format": {
+    "pages": ["tablespace-overview"]
+  },
+  "responsibilities.no-temporary-tablespace": {
+    "reason": "Not shown yet: the pages draw the parts that MineSQL has, without saying which parts, statements or settings of MySQL it lacks"
+  },
+  "responsibilities.no-tablespace-statements": {
+    "reason": "Not shown yet: the pages draw the parts that MineSQL has, without saying which parts, statements or settings of MySQL it lacks"
+  },
+  "responsibilities.no-optional-pages": {
+    "reason": "Not shown yet: the pages draw the parts that MineSQL has, without saying which parts, statements or settings of MySQL it lacks"
+  },
+  "responsibilities.no-record-layout": {
+    "reason": "Not shown yet: the overview draws the body of a page and the buffer pool beside the files, without saying that the specification of another module defines them"
+  },
+  "responsibilities.no-page-io": {
+    "reason": "Not shown yet: the overview draws the body of a page and the buffer pool beside the files, without saying that the specification of another module defines them"
+  },
+  "terms.free-limit": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "terms.address": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "terms.hint": {
+    "pages": ["tablespace-operate"]
+  },
+  "rationales.space-units": {
+    "pages": ["tablespace-overview"]
+  },
+  "rationales.extent-locality": {
+    "pages": ["tablespace-overview", "tablespace-questions"]
+  },
+  "rationales.frag-for-small": {
+    "pages": ["tablespace-overview", "tablespace-questions"]
+  },
+  "rationales.leaf-branch-segments": {
+    "reason": "Not shown yet: the overview says that a B+Tree has a segment for the leaf nodes and one for the branch nodes, without the reason (no page of a branch node lies between the leaf nodes of a scan)"
+  },
+  "rationales.lazy-descriptors": {
+    "pages": ["tablespace-overview"]
+  },
+  "rationales.torn-page-detection": {
+    "pages": ["tablespace-questions"]
+  },
+  "rationales.page-type-first": {
+    "reason": "Not shown yet: the overview says that the header holds the page type and that the type decides the body, without the reason for the field or the values"
+  },
+  "rationales.fewer-kinds": {
+    "reason": "Not shown yet: the pages draw the parts that MineSQL has, without saying which parts, statements or settings of MySQL it lacks"
+  },
+  "rationales.pack-fixed-pages": {
+    "reason": "Not shown yet: the pages draw the parts that MineSQL has, without saying which parts, statements or settings of MySQL it lacks"
+  },
+  "flows.create-segment": {
+    "reason": "Not shown yet: the overview draws the making of the segments and the root page of an index as one step, without the steps inside it"
+  },
+  "flows.discover-files": {
+    "pages": ["tablespace-overview"]
+  },
+  "flows.create-tablespace": {
+    "pages": ["tablespace-overview"]
+  },
+  "flows.reserve-extents": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.allocate-page": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.extend-ibd": {
+    "pages": ["tablespace-operate", "tablespace-questions"]
+  },
+  "rules.extend-system": {
+    "reason": "Not shown yet: the questions show how a tablespace of a table and an undo tablespace grow. No page shows how the system tablespace grows"
+  },
+  "rules.extend-undo": {
+    "pages": ["tablespace-questions"]
+  },
+  "rules.extent-size": {
+    "pages": ["tablespace-overview", "tablespace-questions"]
+  },
+  "rules.extent-lists": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "rules.extent-transitions": {
+    "pages": ["tablespace-overview", "tablespace-operate"]
+  },
+  "rules.file-per-table": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.file-place": {
+    "reason": "Not shown yet: the overview draws the names of the files and the directories that a startup scans, without which directory holds which file"
+  },
+  "rules.default-directories": {
+    "reason": "Not shown yet: the overview draws the names of the files and the directories that a startup scans, without which directory holds which file"
+  },
+  "rules.directory-config": {
+    "reason": "Not shown yet: no page shows a value as a value of the configuration file"
+  },
+  "rules.fill": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.fill-extends-file": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.bitmap-bit-position": {
+    "reason": "Not shown yet: the overview draws the bytes of a descriptor page only as 256 descriptors of 40 bytes, without how the descriptor or the bit of a page is found"
+  },
+  "rules.descriptor-init": {
+    "reason": "Not shown yet: the simulation initializes the descriptors of extents and shows the lists that the extents enter, without the value of each field"
+  },
+  "rules.descriptor-position": {
+    "reason": "Not shown yet: the overview draws the bytes of a descriptor page only as 256 descriptors of 40 bytes, without how the descriptor or the bit of a page is found"
+  },
+  "rules.flush-lsn-use": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.flush-lsn-write": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.hint-replace": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.direction-page": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.inode-page-lists": {
+    "reason": "Not shown yet: the overview says that an inode page holds 85 inodes, and the simulation has two inodes in one page. No page shows the lists of the inode pages or a second one"
+  },
+  "rules.inode-page-refill": {
+    "reason": "Not shown yet: the overview says that an inode page holds 85 inodes, and the simulation has two inodes in one page. No page shows the lists of the inode pages or a second one"
+  },
+  "rules.new-space-id": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.reserve-extents": {
+    "pages": ["tablespace-operate", "tablespace-questions"]
+  },
+  "rules.reserve-by-single": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.reserve-kinds": {
+    "pages": ["tablespace-operate", "tablespace-questions"]
+  },
+  "rules.free-extent-count": {
+    "pages": ["tablespace-operate", "tablespace-questions"]
+  },
+  "rules.reserve-margin": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.reserve-factor": {
+    "reason": "Not shown yet: the simulation calculates with 12.5 percent and shows the condition that uses it, without the name of the setting or its range"
+  },
+  "rules.reserve-factor-config": {
+    "reason": "Not shown yet: no page shows a value as a value of the configuration file"
+  },
+  "rules.frag-extent-source": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.frag-page-choice": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.allocate-outside-file": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.reserve-small": {
+    "pages": ["tablespace-operate", "tablespace-questions"]
+  },
+  "rules.segment-free-list-empty": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.lend-search": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.lendable-extent": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.refill-free-list": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.frag-sharing": {
+    "pages": ["tablespace-overview", "tablespace-operate", "tablespace-questions"]
+  },
+  "rules.free-page": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.free-check": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.free-return-extent": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.free-btree-order": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.free-segment-step": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.free-segment-done": {
+    "reason": "Not shown yet: the simulation frees the two segments of a B+Tree until their inodes are unused, and starts no freeing of a segment that is freed already"
+  },
+  "rules.free-segment-header-free": {
+    "reason": "Not shown yet: the simulation frees the two segments of a B+Tree until their inodes are unused, and starts no freeing of a segment that is freed already"
+  },
+  "rules.free-inode-page": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.space-id-exhausted": {
+    "reason": "Not shown yet: the overview draws the ID in the files that a startup finds, without the ranges of the IDs or how the ID of an undo tablespace is calculated"
+  },
+  "rules.reserved-id-users": {
+    "reason": "Not shown yet: the overview draws the ID in the files that a startup finds, without the ranges of the IDs or how the ID of an undo tablespace is calculated"
+  },
+  "rules.tablespace-latch": {
+    "reason": "Left out: the simulation says that it leaves out the latch of the tablespace, since it runs one operation at a time"
+  },
+  "rules.temp-id-range-unused": {
+    "reason": "Not shown yet: the overview draws the ID in the files that a startup finds, without the ranges of the IDs or how the ID of an undo tablespace is calculated"
+  },
+  "rules.first-page-versions": {
+    "reason": "Not shown yet: the overview draws the previous and the next page number in the header of every page, without what the first page has there"
+  },
+  "rules.leading-pages": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.descriptor-page-interval": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.later-descriptor-pages": {
+    "reason": "Not shown yet: the simulation marks the later descriptor pages, without what is inside them"
+  },
+  "rules.system-fixed-pages": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.undo-extend-width": {
+    "pages": ["tablespace-overview", "tablespace-questions"]
+  },
+  "rules.extend-allocate": {
+    "pages": ["tablespace-questions"]
+  },
+  "rules.extend-zero-fill": {
+    "pages": ["tablespace-questions"]
+  },
+  "rules.extend-size-round": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.extend-config": {
+    "reason": "Not shown yet: no page shows a value as a value of the configuration file"
+  },
+  "rules.undo-fixed-page": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.initial-size": {
+    "reason": "Not shown yet: the question about a small table shows the size that the file of a table starts with. No page shows that of the system tablespace or of an undo tablespace"
+  },
+  "rules.initial-file-pages": {
+    "pages": ["tablespace-questions"]
+  },
+  "rules.system-space-id": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.space-id-size": {
+    "reason": "Not shown yet: the overview draws the ID in the files that a startup finds, without the ranges of the IDs or how the ID of an undo tablespace is calculated"
+  },
+  "rules.reserved-ids": {
+    "reason": "Not shown yet: the overview draws the ID in the files that a startup finds, without the ranges of the IDs or how the ID of an undo tablespace is calculated"
+  },
+  "rules.undo-space-ids": {
+    "reason": "Not shown yet: the overview draws the ID in the files that a startup finds, without the ranges of the IDs or how the ID of an undo tablespace is calculated"
+  },
+  "rules.undo-count": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.undo-id-number": {
+    "reason": "Not shown yet: the overview draws the ID in the files that a startup finds, without the ranges of the IDs or how the ID of an undo tablespace is calculated"
+  },
+  "rules.dict-header-ids": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.dict-header-initial": {
+    "reason": "Not shown yet: the overview says that the dictionary header holds the last IDs, without the values that they start from or the field of the row ID"
+  },
+  "rules.row-id-zero": {
+    "reason": "Not shown yet: the overview says that the dictionary header holds the last IDs, without the values that they start from or the field of the row ID"
+  },
+  "rules.sdi-flag-unset": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the flags, bit by bit, without which kind of tablespace sets which of them"
+  },
+  "rules.flags-by-kind": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the flags, bit by bit, without which kind of tablespace sets which of them"
+  },
+  "rules.unused-inode": {
+    "reason": "Not shown yet: the simulation writes that an inode is unused, without the segment ID 0 that marks it"
+  },
+  "rules.btree-segment-headers": {
+    "reason": "Not shown yet: only the page of the byte layouts draws a segment header. The overview and the simulation start from the inodes of a B+Tree, without how its root page leads to them"
+  },
+  "rules.leaf-segment-no-page": {
+    "reason": "Not shown yet: the overview draws the making of the segments and the root page of an index as one step, without the steps inside it"
+  },
+  "rules.inodes-per-page": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.reserved-pages": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.used-pages": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.page-request": {
+    "pages": ["tablespace-operate"]
+  },
+  "rules.reserve-before-split": {
+    "pages": ["tablespace-operate", "tablespace-questions"]
+  },
+  "rules.validate-paths": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.validate-skip": {
+    "reason": "Not shown yet: no page shows a value as a value of the configuration file"
+  },
+  "rules.validate-config": {
+    "reason": "Not shown yet: no page shows a value as a value of the configuration file"
+  },
+  "rules.delete-tablespace": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.write-page": {
+    "pages": ["tablespace-overview", "tablespace-questions"]
+  },
+  "rules.verify-checksum": {
+    "pages": ["tablespace-overview", "tablespace-questions"]
+  },
+  "rules.checksum": {
+    "pages": ["tablespace-questions"]
+  },
+  "rules.checksum-fixed": {
+    "reason": "Not shown yet: the pages draw the parts that MineSQL has, without saying which parts, statements or settings of MySQL it lacks"
+  },
+  "rules.no-page-number": {
+    "reason": "Not shown yet: no page shows the value of a page number that points at no page"
+  },
+  "rules.page-size": {
+    "pages": ["tablespace-overview"]
+  },
+  "rules.page-types": {
+    "reason": "Not shown yet: the overview says that the header holds the page type and that the type decides the body, without the reason for the field or the values"
+  },
+  "rules.zero-fill-config": {
+    "reason": "Not shown yet: no page shows a value as a value of the configuration file"
+  },
+  "layouts.address": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "layouts.base-node": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "layouts.dictionary-header": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "layouts.fsp-header": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "layouts.fsp-flags": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "layouts.list-node": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "layouts.extent-descriptor": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "layouts.extent-bitmap": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "layouts.descriptor-page": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "layouts.page": {
+    "pages": ["tablespace-overview"]
+  },
+  "layouts.page-header": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "layouts.page-trailer": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "layouts.segment-header": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "layouts.inode": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  },
+  "layouts.inode-page": {
+    "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"
+  }
+}

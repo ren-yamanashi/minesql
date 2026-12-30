@@ -69,7 +69,7 @@ const readJson = (file: string) => JSON.parse(readFileSync(file, "utf8"));
  * The pages that list every item of a collection without choosing among them.
  * A row names none of them, since a row with one would say nothing about the item.
  */
-const LISTING_PAGES = ["layouts", "model", "rules", "terms"];
+const LISTING_PAGES = ["layouts", "model", "rules", "tablespace-layouts", "terms"];
 
 /** The module that the meta of a page names by a constant of src/model/model.ts, like `module: BTREE`. */
 export function moduleOf(page: string): string | undefined {

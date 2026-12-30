@@ -40,16 +40,18 @@ export function FieldTable({ level, pointed, onPoint }: Props) {
         <tr>
           <th>欄</th>
           <th>
-            {level.cells.some(({ start }) => start !== undefined) ? `位置 (${level.base}からのバイト数)` : "位置"}
+            {level.cells.some(({ start }) => start !== undefined)
+              ? `位置 (${level.base}${/\d$/.test(level.base) ? " " : ""}からの${level.unit === "bit" ? "ビット数" : "バイト数"})`
+              : "位置"}
           </th>
           <th>長さ</th>
           <th>意味</th>
         </tr>
       </thead>
       <tbody>
-        {level.cells.map((cell) => (
+        {level.cells.map((cell, at) => (
           <tr
-            key={cell.name}
+            key={`${at} ${cell.name}`}
             className={cell.name === pointed || cell.isSelected ? "is-pointed" : undefined}
             onPointerEnter={() => onPoint(cell.name)}
             onPointerLeave={() => onPoint(undefined)}

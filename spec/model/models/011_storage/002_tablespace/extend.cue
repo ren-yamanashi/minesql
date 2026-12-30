@@ -21,7 +21,7 @@ rules: {
 			{to: "rules.extent-size"},
 			{to: "rules.extend-config"},
 		]
-		source: {section: "ファイルの伸長", lines: [487, 488]}
+		source: {section: "ファイルの伸長", lines: [501, 502]}
 	}
 	"extend-system": {
 		of:         "fsp.tablespace"
@@ -34,7 +34,7 @@ rules: {
 			{to: "elements.fsp.tablespace", part: "kinds.システムテーブルスペース"},
 			{to: "rules.extend-config"},
 		]
-		source: {section: "ファイルの伸長", lines: [489]}
+		source: {section: "ファイルの伸長", lines: [503]}
 	}
 	"extend-undo": {
 		of:        "fsp.tablespace"
@@ -47,7 +47,7 @@ rules: {
 			{to: "rules.extend-ibd"},
 			{to: "rules.undo-extend-width"},
 		]
-		source: {section: "ファイルの伸長", lines: [490]}
+		source: {section: "ファイルの伸長", lines: [504]}
 	}
 	"undo-extend-width": {
 		of:     "fsp.tablespace"
@@ -81,7 +81,7 @@ rules: {
 			result: "次に 1 秒たってから伸ばすと、幅は 32 MiB に戻る"
 		}]
 		links:  [{to: "rules.extend-undo", as: "refines"}]
-		source: {section: "ファイルの伸長", lines: [491, 492, 493, 494, 495, 496, 497, 498]}
+		source: {section: "ファイルの伸長", lines: [505, 506, 507, 508, 509, 510, 511, 512]}
 	}
 	"extend-allocate": {
 		of:        "fsp.tablespace"
@@ -89,7 +89,7 @@ rules: {
 		statement: "ストレージエンジンは、伸ばす分の領域をそのときにファイルへ物理的に確保する"
 		actor:     "ストレージエンジン"
 		links:     [{to: "rules.extend-zero-fill"}]
-		source:    {section: "ファイルの伸長", lines: [499]}
+		source:    {section: "ファイルの伸長", lines: [513]}
 	}
 	"extend-zero-fill": {
 		of:        "fsp.tablespace"
@@ -104,18 +104,20 @@ rules: {
 			{to: "rules.extend-allocate", as: "follows"},
 			{to: "rules.zero-fill-config"},
 		]
-		source: {section: "ファイルの伸長", lines: [500]}
+		source: {section: "ファイルの伸長", lines: [514]}
 	}
 	"extend-size-round": {
 		of:         "fsp.tablespace.fspHeader"
 		shape:      "invariant"
 		statement:  "伸ばした後の FSP ヘッダーのページ数は、1 MiB の倍数に切り捨てた値にする"
+		exceptions: [{when: "1 extent 未満をページの単位で伸ばしたとき", statement: "切り捨てない"}]
 		quantities: [{part: "statement", subject: "伸ばした後の FSP ヘッダーのページ数", value: "1 MiB の倍数", rounding: "floor"}]
 		links: [
 			{to: "layouts.fsp-header", part: "fields.ページ数"},
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.ページ数"},
+			{to: "rules.allocate-outside-file", from: "exceptions.1"},
 		]
-		source: {section: "ファイルの伸長", lines: [501]}
+		source: {section: "ファイルの伸長", lines: [515]}
 	}
 	"extend-config": {
 		of:        "fsp.tablespace"
@@ -126,7 +128,7 @@ rules: {
 			{to: "rules.extend-system"},
 			{to: "rules.undo-extend-width"},
 		]
-		source:           {section: "ファイルの伸長", lines: [502]}
+		source:           {section: "ファイルの伸長", lines: [516]}
 		differsFromMySQL: true
 	}
 	"zero-fill-config": {
@@ -134,7 +136,7 @@ rules: {
 		shape:            "invariant"
 		statement:        "確保した領域にゼロを書くかはサーバーの設定ファイルの値で持ち、既定は書く"
 		links:            [{to: "rules.extend-zero-fill"}]
-		source:           {section: "ファイルの伸長", lines: [503]}
+		source:           {section: "ファイルの伸長", lines: [517]}
 		differsFromMySQL: true
 	}
 }

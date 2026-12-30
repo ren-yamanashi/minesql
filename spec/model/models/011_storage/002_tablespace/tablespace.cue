@@ -34,7 +34,7 @@ rules: {
 			{to: "rules.directory-config"},
 			{to: "rules.undo-count", from: "rows.undo テーブルスペース"},
 		]
-		source:           {section: "テーブルスペース", lines: [75, 76, 77, 78, 79, 191]}
+		source:           {section: "テーブルスペース", lines: [75, 76, 77, 78, 79, 193]}
 		differsFromMySQL: ["rows.共有テーブルスペース"]
 	}
 	"default-directories": {
@@ -52,7 +52,7 @@ rules: {
 			{to: "rules.file-place"},
 			{to: "flows.discover-files", part: "steps.scan"},
 		]
-		source:           {section: "テーブルスペース", lines: [192]}
+		source:           {section: "テーブルスペース", lines: [194]}
 		differsFromMySQL: true
 	}
 	"new-space-id": {
@@ -103,7 +103,7 @@ rules: {
 			{to: "rules.reserved-ids", part: "rows.その下の 400000 個"},
 			{to: "responsibilities.no-temporary-tablespace"},
 		]
-		source:           {section: "テーブルスペース", lines: [187]}
+		source:           {section: "テーブルスペース", lines: [189]}
 		differsFromMySQL: true
 	}
 	"first-page-versions": {
@@ -129,7 +129,7 @@ rules: {
 			{to: "elements.fsp.tablespace.inodePage"},
 			{to: "rationales.pack-fixed-pages"},
 		]
-		source:           {section: "テーブルスペース", lines: [93, 94, 180]}
+		source:           {section: "テーブルスペース", lines: [93, 94, 181]}
 		differsFromMySQL: true
 	}
 	"descriptor-page-interval": {
@@ -178,16 +178,22 @@ rules: {
 			{to: "rules.leading-pages", from: "notes.1"},
 			{to: "rationales.pack-fixed-pages"},
 		]
-		source:           {section: "テーブルスペース", lines: [97, 99, 101, 179, 181, 182]}
+		source:           {section: "テーブルスペース", lines: [97, 99, 101, 180, 182, 183]}
 		differsFromMySQL: true
 	}
 	"undo-fixed-page": {
 		of:        "fsp.tablespace"
 		shape:     "invariant"
 		on:        "undo テーブルスペース"
-		statement: "各 undo テーブルスペースは、ロールバックセグメントの一覧のページを固定のページ番号に持つ"
-		links:     [{to: "elements.fsp.tablespace", part: "kinds.undo テーブルスペース"}]
-		source:    {section: "テーブルスペース", lines: [102]}
+		statement: "各 undo テーブルスペースは、ロールバックセグメントの一覧のページを、inode ページの直後の page 2 に持つ"
+		refs:      [{kind: "sdr", target: "SDR-0035"}]
+		links: [
+			{to: "elements.fsp.tablespace", part: "kinds.undo テーブルスペース"},
+			{to: "rules.leading-pages"},
+			{to: "rationales.pack-fixed-pages"},
+		]
+		source:           {section: "テーブルスペース", lines: [102, 184]}
+		differsFromMySQL: true
 	}
 	"initial-size": {
 		of:     "fsp.tablespace"
@@ -211,18 +217,29 @@ rules: {
 		source: {section: "テーブルスペース", lines: [105]}
 	}
 	"initial-file-pages": {
-		of:        "fsp.tablespace"
-		shape:     "invariant"
-		on:        "テーブルごとのテーブルスペースの作成直後"
-		statement: "ファイルは、先頭のページ群と各インデックスのルートページだけ"
-		refs:      [{kind: "sdr", target: "SDR-0017"}]
+		of:         "fsp.tablespace"
+		shape:      "invariant"
+		on:         "テーブルごとのテーブルスペースの作成直後"
+		statement:  "ファイルは 5 ページで作り、使用中のページは、先頭のページ群と各インデックスのルートページだけ"
+		quantities: [{part: "statement", subject: "ファイルを作るときの大きさ", value: 5, unit: "ページ"}]
+		refs:       [{kind: "sdr", target: "SDR-0017"}, {kind: "sdr", target: "SDR-0035"}]
 		links: [
 			{to: "flows.create-tablespace"},
 			{to: "rules.leading-pages"},
 			{to: "elements.fsp.tablespace", part: "kinds.テーブルごとのテーブルスペース"},
 		]
-		source:           {section: "テーブルスペース", lines: [189]}
+		source:           {section: "テーブルスペース", lines: [191]}
 		differsFromMySQL: true
+	}
+	"system-space-id": {
+		of:        "fsp.tablespace"
+		shape:     "invariant"
+		statement: "システムテーブルスペースの ID は 0"
+		links: [
+			{to: "elements.fsp.tablespace", part: "kinds.システムテーブルスペース"},
+			{to: "elements.fsp.tablespace", part: "attributes.ID"},
+		]
+		source: {section: "テーブルスペース", lines: [107]}
 	}
 	"space-id-size": {
 		of:         "fsp.tablespace"
@@ -233,7 +250,7 @@ rules: {
 			{to: "elements.fsp.tablespace", part: "attributes.ID"},
 			{to: "rules.reserved-ids"},
 		]
-		source: {section: "テーブルスペース", lines: [107]}
+		source: {section: "テーブルスペース", lines: [108]}
 	}
 	"reserved-ids": {
 		of:     "fsp.tablespace"
@@ -257,7 +274,7 @@ rules: {
 			{to: "rules.temp-id-range-unused", from: "rows.0xFFFFFFFD"},
 			{to: "rules.temp-id-range-unused", from: "rows.その下の 400000 個"},
 		]
-		source: {section: "テーブルスペース", lines: [107, 108, 109, 110, 111]}
+		source: {section: "テーブルスペース", lines: [108, 109, 110, 111, 112]}
 	}
 	"undo-space-ids": {
 		of:        "fsp.tablespace"
@@ -274,7 +291,7 @@ rules: {
 			{to: "rules.undo-id-number", part: "rows.次の ID", from: "notes.1"},
 			{to: "rules.undo-count"},
 		]
-		source: {section: "テーブルスペース", lines: [112, 113]}
+		source: {section: "テーブルスペース", lines: [113, 114]}
 	}
 	"undo-count": {
 		of:               "fsp.tablespace"
@@ -282,7 +299,7 @@ rules: {
 		statement:        "undo テーブルスペースは 2 つで固定"
 		quantities:       [{part: "statement", subject: "undo テーブルスペースの数", value: 2, unit: "つ"}]
 		links:            [{to: "elements.fsp.tablespace", part: "kinds.undo テーブルスペース"}]
-		source:           {section: "テーブルスペース", lines: [190]}
+		source:           {section: "テーブルスペース", lines: [192]}
 		differsFromMySQL: true
 	}
 	"undo-id-number": {
@@ -312,7 +329,7 @@ rules: {
 			{to: "rules.undo-space-ids"},
 			{to: "rules.reserved-ids", part: "rows.0xFFFFFFF0 − 127 × 400000 から 0xFFFFFFEF まで"},
 		]
-		source: {section: "テーブルスペース", lines: [114, 115, 116, 117, 118, 119, 120, 121]}
+		source: {section: "テーブルスペース", lines: [115, 116, 117, 118, 119, 120, 121, 122]}
 	}
 	"dict-header-ids": {
 		of:        "fsp.tablespace.dictionaryHeader"
@@ -326,7 +343,7 @@ rules: {
 			{to: "layouts.dictionary-header", part: "fields.テーブル ID"},
 			{to: "layouts.dictionary-header", part: "fields.インデックス ID"},
 		]
-		source: {section: "テーブルスペース", lines: [123]}
+		source: {section: "テーブルスペース", lines: [124]}
 	}
 	"dict-header-initial": {
 		of:     "fsp.tablespace.dictionaryHeader"
@@ -344,7 +361,7 @@ rules: {
 			{to: "layouts.dictionary-header", part: "fields.インデックス ID", from: "rows.インデックス ID"},
 			{to: "layouts.dictionary-header", part: "fields.最大のテーブルスペース ID", from: "rows.テーブルスペース ID"},
 		]
-		source: {section: "テーブルスペース", lines: [124, 125]}
+		source: {section: "テーブルスペース", lines: [125, 126]}
 	}
 	"row-id-zero": {
 		of:               "fsp.tablespace.dictionaryHeader"
@@ -352,7 +369,7 @@ rules: {
 		statement:        "ディクショナリヘッダーの行 ID の欄は 0 のままにする"
 		quantities:       [{part: "statement", subject: "行 ID の欄", value: 0}]
 		links:            [{to: "layouts.dictionary-header", part: "fields.行 ID"}]
-		source:           {section: "テーブルスペース", lines: [188]}
+		source:           {section: "テーブルスペース", lines: [190]}
 		differsFromMySQL: true
 	}
 	"sdi-flag-unset": {
@@ -363,7 +380,7 @@ rules: {
 			{to: "layouts.fsp-flags", part: "fields.SDI"},
 			{to: "rules.flags-by-kind"},
 		]
-		source:           {section: "テーブルスペース", lines: [183]}
+		source:           {section: "テーブルスペース", lines: [185]}
 		differsFromMySQL: true
 	}
 	"flags-by-kind": {
@@ -385,7 +402,7 @@ rules: {
 			{to: "layouts.fsp-flags", part: "fields.POST_ANTELOPE", from: "rows.テーブルごとのテーブルスペース (DYNAMIC)"},
 			{to: "layouts.fsp-flags", part: "fields.ATOMIC_BLOBS", from: "rows.テーブルごとのテーブルスペース (DYNAMIC)"},
 		]
-		source:           {section: "テーブルスペース", lines: [173, 174, 175, 176, 184, 185, 186]}
+		source:           {section: "テーブルスペース", lines: [174, 175, 176, 177, 186, 187, 188]}
 		differsFromMySQL: ["rows.システムテーブルスペースと共有テーブルスペース", "rows.テーブルごとのテーブルスペース (DYNAMIC)"]
 	}
 }
@@ -412,7 +429,7 @@ layouts: {
 			{to: "rules.new-space-id"},
 			{to: "layouts.segment-header"},
 		]
-		source:           {section: "テーブルスペース", lines: [129, 133, 134, 135, 136, 137, 138, 139, 140, 188]}
+		source:           {section: "テーブルスペース", lines: [130, 134, 135, 136, 137, 138, 139, 140, 141, 190]}
 		differsFromMySQL: ["fields.行 ID"]
 	}
 	"fsp-header": {
@@ -441,7 +458,7 @@ layouts: {
 			{to: "rules.extent-lists"},
 			{to: "rules.inode-page-lists"},
 		]
-		source: {section: "テーブルスペース", lines: [142, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157]}
+		source: {section: "テーブルスペース", lines: [143, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158]}
 	}
 	"fsp-flags": {
 		of:   "fsp.tablespace.fspHeader"
@@ -463,6 +480,6 @@ layouts: {
 			{to: "rules.flags-by-kind"},
 			{to: "rules.sdi-flag-unset"},
 		]
-		source: {section: "テーブルスペース", lines: [91, 159, 163, 164, 165, 166, 167, 168, 169, 170, 171, 183]}
+		source: {section: "テーブルスペース", lines: [91, 160, 164, 165, 166, 167, 168, 169, 170, 171, 172, 185]}
 	}
 }
