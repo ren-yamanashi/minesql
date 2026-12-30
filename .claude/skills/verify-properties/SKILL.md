@@ -28,6 +28,7 @@ Run the commands in `spec/model`.
 2. For each changed property, name the rules of the model that the property states, and report each of these with the file and the line of the test
    - a property that states something no rule states, or the opposite of a rule
    - a property that cannot fail: the generated operations never reach the state that the property is about (e.g. a property of an eviction, with a buffer pool that never becomes full)
+     - To find it, break the code of the simulation that the property is about (e.g. leave out one latch), run the tests of the property, and restore the code. A property that still passes is a finding
 3. For each changed rule, name the properties that check the rule, and report a rule that no property checks though one could
    - A rule can be checked as an invariant when the rule states what holds in every state (e.g. that every dirty page is in the flush list)
    - A rule can be checked against a simple implementation when the rule states the result of an operation (e.g. the records of a B+Tree against an ordered map)
