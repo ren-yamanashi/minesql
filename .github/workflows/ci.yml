@@ -12,6 +12,40 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # The slow test files are named, and every other file, a new one too, is in the last entry
+  test-visualize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        files:
+          - src/pages/operate/simulate/
+          - every-tree-1 every-tree-2
+          - every-tree-3 every-tree-4
+          - --exclude "src/pages/operate/simulate/**" --exclude "**/every-tree-*"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        with:
+          cache: true
+          run-install: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.work
+          # The same files as in the other job, so that both use one cache
+          cache-dependency-path: |
+            server/go.sum
+            spec/model/go.sum
+      - run: vp install --frozen-lockfile
+      - run: vp run --filter ./spec/visualize export-model
+      - run: vp test run ${{ matrix.files }}
+        working-directory: spec/visualize
+
   check-test-lint:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -39,7 +73,7 @@ jobs:
           install-only: true
       - run: vp install --frozen-lockfile
       - run: vp run check
-      - run: vp run test
+      - run: vp run test:except-visualize
       - run: vp run lint
       - run: vp run check:tla
       # Last, so that a branch whose reviews are not recorded yet still gets the results of the steps above
