@@ -274,6 +274,8 @@ describe("run", () => {
     // THEN
     holdsAll(step);
     expect(step.frames.at(-1)?.result).toBe("約 1 行");
+    // A limit of zero would give one row too, but only by the rule that an estimate has one row at least
+    expect(step.frames.some((frame) => passes(frame, "return-one"))).toBe(false);
     expect(step.frames.flatMap(({ rules = [] }) => rules)).toContainEqual({
       rule: "estimate-upper-limit",
       part: "cases.1",

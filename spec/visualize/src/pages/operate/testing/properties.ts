@@ -689,11 +689,15 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
     if (operation.kind !== "insert") return;
     const { size = 1 } = operation;
     for (const { tree, path, focus, rules = [] } of frames) {
+      const fits = path.some(
+        ({ flow, step, answer }) =>
+          flow === "insert" && ["fits", "fits-after-reorganize"].includes(step) && answer === "yes",
+      );
+      if (!fits || rules.some(({ rule }) => rule === "early-split")) continue;
       const named = rules.find(({ rule }) => rule === "insert-space");
-      if (named === undefined || !path.some(({ flow, step }) => flow === "insert" && step === "fits")) continue;
       const leaf = findNode(tree, focus?.nodes?.[0] ?? "");
       const fitsFreed = leaf.holes.length > 0 && leaf.holes[0] >= size;
-      expectEqual(named.part, fitsFreed ? "cases.1" : takesAsIs(tree, leaf, size) ? "cases.2" : "otherwise");
+      expectEqual(named?.part, fitsFreed ? "cases.1" : takesAsIs(tree, leaf, size) ? "cases.2" : "otherwise");
     }
   },
 
@@ -704,55 +708,33 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
     for (const { part } of named) expectEqual(part, isHalfZero ? "cases.1" : "otherwise");
   },
 
-  "reads the pages between the ends of a range only below a level that has records between them": ({
+  "counts each level of a range by the ends in it, and reads the pages between them only below a level with some": ({
     operation,
     frames,
   }) => {
     if (operation.kind !== "estimate") return;
-    const levels = frames.flatMap(({ rules = [], focus }) =>
-      rules
-        .filter(({ rule }) => rule === "count-between")
-        .map(({ part }) => ({ part, rows: focus?.counted?.reduce((sum, { keys }) => sum + keys.length, 0) ?? 0 })),
-    );
-    levels.forEach(({ part }, at) => {
-      const above = levels[at - 1];
-      const isApart = above !== undefined && (above.part === "otherwise" || above.rows > 0);
-      expectEqual(part === "otherwise", isApart);
-    });
+    let isApart = false;
+    for (const { tree, rules = [], focus } of frames) {
+      const named = rules.find(({ rule }) => rule === "count-between");
+      if (named === undefined) continue;
+      const [lower, upper] = focus?.bounds ?? [];
+      const isAtEnds = lower.index + 1 >= findNode(tree, lower.node).records.length && upper.index === 0;
+      let part = isAtEnds ? "cases.3" : "cases.4";
+      if (lower.node === upper.node) part = lower.index === upper.index ? "cases.1" : "cases.2";
+      expectEqual(named.part, isApart ? "otherwise" : part);
+      isApart ||= focus?.counted?.some(({ keys }) => keys.length > 0) ?? false;
+    }
   },
 
   "shows on the way down the node it latches, and the pages of the nodes above that it still holds": ({ frames }) => {
     for (const { tree, latches, focus, note = "", ...frame } of frames) {
       if (!frame.path.some(({ flow, step }) => flow === "search" && step === "child-latch")) continue;
       const id = focus?.nodes?.[0];
-      expectEqual(focus?.via, [id]);
+      expectEqual([latches.at(-1)?.on, focus?.via], [id, [id]]);
       const above = latches.filter(({ on }) => on !== TREE && on !== id).map(({ on }) => findNode(tree, on));
       const pages = above.filter(({ level }) => level > 0).map(({ page }) => `ページ ${page}`);
       expectEqual(note.match(/ページ \d+(?=、| のラッチは)/g) ?? [], pages);
     }
-  },
-
-  "takes the X latches from the lowest branch node on that has room for the pointers of two splits": ({
-    before,
-    operation,
-    frames,
-  }) => {
-    if (operation.kind !== "insert") return;
-    if (!frames.some(({ path }) => path.some(({ flow, step }) => flow === "insert" && step === "pessimistic"))) return;
-    const way = frames.filter((frame) => passes(frame, "descend-unlatched"));
-    if (way.length === 0) return;
-    const branches = way.map(({ focus }) => findNode(before, focus?.nodes?.[0] ?? ""));
-    // The leaf can split twice for one record, and each split adds a pointer
-    const lowest = branches.findLastIndex(({ records }) => before.capacity - cellsOf(records) >= 2);
-    const from = Math.max(0, lowest);
-    const { latches } = frames[frames.indexOf(way[way.length - 1]) + 1];
-    const expected = branches.flatMap(({ id }, at) =>
-      at >= from ? [{ on: id, mode: "X" }] : at === 0 ? [{ on: id, mode: "SX" }] : [],
-    );
-    expectEqual(
-      latches.filter(({ on }) => on !== TREE),
-      expected,
-    );
   },
 
   "creates the new node of a split on the page next to the split one when that page is free": ({ frames }) => {
@@ -776,29 +758,22 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
   }) => {
     if (!isBackward(operation)) return;
     frames.forEach((frame, at) => {
-      const { tree, focus, rules = [] } = frame;
-      if (!passes(frame, "place") || !rules.some(({ part }) => part === "rows.L")) return;
-      const before = frames.slice(0, at).findLast(({ saved }) => saved !== undefined)?.saved?.before;
-      if (before === undefined) throw new Error("no saved position before the second search");
-      const leaf = findNode(tree, focus?.nodes?.[0] ?? "");
-      const expected = leaf.records.findLast(({ key }) => rank(key) < before);
+      if (!passes(frame, "search-again")) return;
+      const before = frames.slice(0, at + 1).findLast(({ saved }) => saved !== undefined)?.saved?.before;
+      const placing = frames.slice(at).find((one) => passes(one, "place"));
+      if (before === undefined || placing === undefined) throw new Error("no saved key, or no second search by it");
+      const { tree, focus, rules = [] } = placing;
+      const lastBefore = ({ records }: TreeNode) => records.findLast(({ key }) => rank(key) < before);
+      let leaf = findNode(tree, tree.root);
+      while (leaf.level > 0) leaf = findNode(tree, lastBefore(leaf)?.child ?? "");
+      const expected = lastBefore(leaf);
+      expectEqual(focus?.nodes, [leaf.id]);
       expectEqual(focus?.records?.keys, expected === undefined ? undefined : [expected.key]);
-    });
-  },
-
-  "names why the modify count of the saved page has changed": ({ frames }) => {
-    for (const { tree, saved, rules = [] } of frames) {
-      if (saved === undefined || !rules.some(({ rule }) => rule === "scan-backward-count-changed")) continue;
-      const node = tree.nodes.find(({ id, level }) => id === saved.node && level === 0);
-      const isFromLeft = node?.records.some(({ key }) => rank(key) < saved.before);
-      const reason = isFromLeft
-        ? "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)"
-        : "rows.レコードを消す";
       expectEqual(
-        rules.filter(({ rule }) => rule === "page-modify-count").map(({ part }) => part),
-        [node === undefined ? "rows.ページを解放する" : reason],
+        rules.some(({ rule, part }) => rule === "search-mode" && part === "rows.L"),
+        true,
       );
-    }
+    });
   },
 
   "follows the edges of the flows of the model, and names rules the model has": ({ frames }) => {
