@@ -70,7 +70,7 @@ function writeBatch(trace: Trace, batch: Batch): void {
   trace.show({
     path: visits(WRITE, "clean"),
     note: `ページ ${list} は、ディスクと同じ内容になった。I/O の状態は「なし」に戻る`,
-    rules: [{ rule: "clean-after-write" }],
+    rules: [{ rule: "clean-after-write" }, { rule: "io-state-after-write" }],
     focus: { blocks: ids, parts: ["flush"] },
   });
   trace.pool = ids.reduce(unlatched, trace.pool);
@@ -194,7 +194,7 @@ export function flushSinglePage(trace: Trace, id: number): void {
   trace.show({
     text: "ブロックをクリーン化し、フラッシュリストから除外する",
     note: `ページ ${page.page} は、ディスクと同じ内容になった。I/O の状態は「なし」に戻る`,
-    rules: [{ rule: "clean-after-write" }],
+    rules: [{ rule: "clean-after-write" }, { rule: "io-state-after-write" }],
     focus: { blocks: [id], parts: ["flush"] },
   });
   trace.pool = evict(unlatched(trace.pool, id), id, "free");

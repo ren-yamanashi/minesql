@@ -838,6 +838,7 @@ function problemsOf(pool: Pool): string[] {
 /**
  * The steps that break the order of the SX latch of a block that is written: taken before the block is marked as being
  * written, or after that in a write from the flush list, and released only once the block is clean and out of the flush list.
+ * The mark goes away in the step that takes the block out of the flush list.
  */
 function latchProblemsIn(pool: Pool, frames: readonly Frame[]): string[] {
   const isOfFlushList = ({ path }: Frame) =>
@@ -855,6 +856,8 @@ function latchProblemsIn(pool: Pool, frames: readonly Frame[]): string[] {
         problems.push(`step ${at}: the block ${block.id} is marked as being written before it has the SX latch`);
       if (isFromFlushList && block.latch === "SX" && block.io !== "write" && isDirty(block))
         problems.push(`step ${at}: the block ${block.id} has the SX latch before it is marked as being written`);
+      if (block.io === "write" && !shown.flush.includes(block.id))
+        problems.push(`step ${at}: the block ${block.id} is out of the flush list but still marked as being written`);
       return problems;
     });
   });

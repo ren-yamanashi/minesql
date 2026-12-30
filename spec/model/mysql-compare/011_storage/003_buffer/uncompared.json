@@ -71,6 +71,8 @@
   "rules.target-inputs": "Not compared yet: no comparison is written",
   "rules.flush-at-shutdown": "Read in the source of MySQL: storage/innobase/buf/buf0flu.cc:3412, 3439, 3494 (buf_flush_page_coordinator_thread)",
   "rules.flush-latch": "Not compared yet: performance_schema has no instrument for the latch of a block, so neither its mode nor the time it is held can be read",
+  "rules.flush-choice-mutex": "Read in the source of MySQL: storage/innobase/buf/buf0flu.cc:1272 (buf_flush_page), storage/innobase/buf/buf0flu.cc:1559 (buf_flush_try_neighbors), storage/innobase/buf/buf0flu.cc:2145 (buf_flush_single_page_from_LRU)",
+  "rules.io-state-after-write": "Read in the source of MySQL: storage/innobase/buf/buf0flu.cc:913 (buf_flush_write_complete), storage/innobase/buf/buf0buf.cc:5792 (buf_page_io_complete)",
   "rules.flush-latch-wait": "Read in the source of MySQL: storage/innobase/buf/buf0flu.cc:1272 (buf_flush_page)",
   "rules.checkpoint-advance": "Read in the source of MySQL: storage/innobase/log/log0chkp.cc:180 (log_compute_available_for_checkpoint_lsn), storage/innobase/log/log0chkp.cc:443 (log_checkpoint), storage/innobase/log/log0chkp.cc:788 (log_should_checkpoint), storage/innobase/log/log0chkp.cc:915 (log_checkpointer)"
 }
