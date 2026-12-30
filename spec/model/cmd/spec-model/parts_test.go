@@ -2,9 +2,10 @@ package main
 
 import (
 	"encoding/json"
-	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 const annotatedModel = `{
@@ -24,9 +25,7 @@ func annotatedRoot(t *testing.T, item, row, step string) map[string]any {
 	t.Helper()
 	replacer := strings.NewReplacer("%ITEM%", item, "%ROW%", row, "%STEP%", step)
 	var root map[string]any
-	if err := json.Unmarshal([]byte(replacer.Replace(annotatedModel)), &root); err != nil {
-		t.Fatalf("parse: %v", err)
-	}
+	assert.NoError(t, json.Unmarshal([]byte(replacer.Replace(annotatedModel)), &root))
 	return root
 }
 
@@ -43,9 +42,7 @@ func TestCheckParts(t *testing.T) {
 		got := checkParts(root)
 
 		// THEN
-		if len(got) != 0 {
-			t.Errorf("checkParts = %v, want none", got)
-		}
+		assert.Empty(t, got)
 	})
 
 	t.Run("part の指す先が無ければ、項目と、欄の名前と、part を返す", func(t *testing.T) {
@@ -67,9 +64,7 @@ func TestCheckParts(t *testing.T) {
 			"rules.r puts quantities on notes.2, which the item does not have",
 			"rules.r puts quantities on then, which the item does not have",
 		}
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("checkParts = %v, want %v", got, want)
-		}
+		assert.Equal(t, want, got)
 	})
 
 	t.Run("名指しの from の指す先が無ければ、項目と、欄の名前と、from を返す", func(t *testing.T) {
@@ -86,10 +81,7 @@ func TestCheckParts(t *testing.T) {
 		got := checkParts(root)
 
 		// THEN
-		want := []string{"rules.r puts links on exceptions.1, which the item does not have"}
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("checkParts = %v, want %v", got, want)
-		}
+		assert.Equal(t, []string{"rules.r puts links on exceptions.1, which the item does not have"}, got)
 	})
 
 	t.Run("MySQL と違う部分の並びの指す先が無ければ、項目と、指す先を返し、項目の全体の印は返さない", func(t *testing.T) {
@@ -107,9 +99,6 @@ func TestCheckParts(t *testing.T) {
 		got := checkParts(root)
 
 		// THEN
-		want := []string{"rules.r marks rows.GE as different from MySQL, which the item does not have"}
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("checkParts = %v, want %v", got, want)
-		}
+		assert.Equal(t, []string{"rules.r marks rows.GE as different from MySQL, which the item does not have"}, got)
 	})
 }

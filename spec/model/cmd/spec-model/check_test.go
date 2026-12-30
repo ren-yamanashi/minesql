@@ -1,8 +1,9 @@
 package main
 
 import (
-	"reflect"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestReadModel(t *testing.T) {
@@ -22,9 +23,7 @@ func TestReadModel(t *testing.T) {
 		m, err := readModel(data)
 
 		// THEN
-		if err != nil {
-			t.Fatalf("readModel: %v", err)
-		}
+		assert.NoError(t, err)
 		wantSources := []source{
 			{item: "flows.f", section: "節", lines: []int{5}},
 			{item: "module", section: "題", lines: []int{1}},
@@ -34,15 +33,9 @@ func TestReadModel(t *testing.T) {
 			{id: "part", lines: []int{3}, partial: true, part: "p", reason: "y"},
 			{id: "whole", lines: []int{6}, partial: false, reason: "x"},
 		}
-		if m.file != "docs/m.md" {
-			t.Errorf("file = %q, want %q", m.file, "docs/m.md")
-		}
-		if !reflect.DeepEqual(m.sources, wantSources) {
-			t.Errorf("sources = %+v, want %+v", m.sources, wantSources)
-		}
-		if !reflect.DeepEqual(m.excluded, wantExcluded) {
-			t.Errorf("excluded = %+v, want %+v", m.excluded, wantExcluded)
-		}
+		assert.Equal(t, "docs/m.md", m.file)
+		assert.Equal(t, wantSources, m.sources)
+		assert.Equal(t, wantExcluded, m.excluded)
 	})
 
 	t.Run("項目の中身を項目の位置から引けるようにし、出どころを持たない項目の位置を集める", func(t *testing.T) {
@@ -57,19 +50,13 @@ func TestReadModel(t *testing.T) {
 		m, err := readModel(data)
 
 		// THEN
-		if err != nil {
-			t.Fatalf("readModel: %v", err)
-		}
+		assert.NoError(t, err)
 		want := map[string]map[string]any{
 			"rules.r": {"of": "e", "source": map[string]any{"section": "節", "lines": []any{float64(3)}}},
 			"terms.t": {"name": "語"},
 		}
-		if !reflect.DeepEqual(m.items, want) {
-			t.Errorf("items = %+v, want %+v", m.items, want)
-		}
-		if wantUnsourced := []string{"terms.t"}; !reflect.DeepEqual(m.unsourced, wantUnsourced) {
-			t.Errorf("unsourced = %v, want %v", m.unsourced, wantUnsourced)
-		}
+		assert.Equal(t, want, m.items)
+		assert.Equal(t, []string{"terms.t"}, m.unsourced)
 	})
 
 	t.Run("節ごとの出どころの並びを、節ごとの出どころとして読む", func(t *testing.T) {
@@ -86,16 +73,12 @@ func TestReadModel(t *testing.T) {
 		m, err := readModel(data)
 
 		// THEN
-		if err != nil {
-			t.Fatalf("readModel: %v", err)
-		}
+		assert.NoError(t, err)
 		want := []source{
 			{item: "rules.r", section: "節 1", lines: []int{3}},
 			{item: "rules.r", section: "節 2", lines: []int{8, 9}},
 		}
-		if !reflect.DeepEqual(m.sources, want) {
-			t.Errorf("sources = %+v, want %+v", m.sources, want)
-		}
+		assert.Equal(t, want, m.sources)
 	})
 
 	t.Run("module.file が無ければ誤りにする", func(t *testing.T) {
@@ -106,9 +89,7 @@ func TestReadModel(t *testing.T) {
 		_, err := readModel(data)
 
 		// THEN
-		if err == nil {
-			t.Error("readModel returned no error")
-		}
+		assert.Error(t, err)
 	})
 }
 
@@ -135,9 +116,7 @@ func TestCheck(t *testing.T) {
 		problems := check(s, m)
 
 		// THEN
-		if len(problems) != 0 {
-			t.Errorf("problems = %v, want none", problems)
-		}
+		assert.Empty(t, problems)
 	})
 
 	t.Run("どの項目の出どころにも入れない行の一覧にも無い行を返す", func(t *testing.T) {
@@ -148,10 +127,7 @@ func TestCheck(t *testing.T) {
 		problems := check(s, m)
 
 		// THEN
-		want := []string{"3: no item cites the line and excluded does not list it"}
-		if !reflect.DeepEqual(problems, want) {
-			t.Errorf("problems = %v, want %v", problems, want)
-		}
+		assert.Equal(t, []string{"3: no item cites the line and excluded does not list it"}, problems)
 	})
 
 	t.Run("出どころの節が行の上の見出しと違う項目と、確かめる行ではない行を指す項目を返す", func(t *testing.T) {
@@ -169,9 +145,7 @@ func TestCheck(t *testing.T) {
 			`3: rules.a says section "節", but the line is under "次の節"`,
 			"9: rules.b cites a line that is not a list item, a table row or a diagram line",
 		}
-		if !reflect.DeepEqual(problems, want) {
-			t.Errorf("problems = %v, want %v", problems, want)
-		}
+		assert.Equal(t, want, problems)
 	})
 
 	t.Run("入れない行を項目が指しているときと、一部を入れない行をどの項目も指していないときを返す", func(t *testing.T) {
@@ -198,8 +172,6 @@ func TestCheck(t *testing.T) {
 			"3: no item cites the line and excluded does not list it",
 			"8: excluded.blank lists a line that is not a list item, a table row or a diagram line",
 		}
-		if !reflect.DeepEqual(problems, want) {
-			t.Errorf("problems = %v, want %v", problems, want)
-		}
+		assert.Equal(t, want, problems)
 	})
 }

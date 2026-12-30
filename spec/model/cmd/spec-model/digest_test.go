@@ -1,14 +1,16 @@
 package main
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
 
 func TestItemDigests(t *testing.T) {
 	digest := func(t *testing.T, item map[string]any) string {
 		t.Helper()
 		digests, err := itemDigests(map[string]any{"rules": map[string]any{"r": item}})
-		if err != nil {
-			t.Fatalf("itemDigests: %v", err)
-		}
+		assert.NoError(t, err)
 		return digests["rules.r"]
 	}
 
@@ -21,9 +23,7 @@ func TestItemDigests(t *testing.T) {
 		first, second := digest(t, before), digest(t, after)
 
 		// THEN
-		if first == second {
-			t.Errorf("both digests are %s", first)
-		}
+		assert.NotEqual(t, first, second)
 	})
 
 	t.Run("出どころの行と名指しだけが変わっても、ハッシュは変わらない", func(t *testing.T) {
@@ -35,8 +35,6 @@ func TestItemDigests(t *testing.T) {
 		first, second := digest(t, before), digest(t, after)
 
 		// THEN
-		if first != second {
-			t.Errorf("digests are %s and %s, want the same", first, second)
-		}
+		assert.Equal(t, first, second)
 	})
 }

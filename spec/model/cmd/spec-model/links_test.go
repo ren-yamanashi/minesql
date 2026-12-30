@@ -2,9 +2,10 @@ package main
 
 import (
 	"encoding/json"
-	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 const linkedModel = `{
@@ -21,9 +22,7 @@ func linkedRoot(t *testing.T, links string) map[string]any {
 	t.Helper()
 	var root map[string]any
 	data := []byte(strings.Replace(linkedModel, "%s", links, 1))
-	if err := json.Unmarshal(data, &root); err != nil {
-		t.Fatalf("parse: %v", err)
-	}
+	assert.NoError(t, json.Unmarshal(data, &root))
 	return root
 }
 
@@ -44,9 +43,7 @@ func TestCheckRefinements(t *testing.T) {
 			"rules.a refines itself, directly or through other items",
 			"rules.b refines itself, directly or through other items",
 		}
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("checkRefinements = %v, want %v", got, want)
-		}
+		assert.Equal(t, want, got)
 	})
 
 	t.Run("項目の一部だけの細目と、細目でない名指しは数えない", func(t *testing.T) {
@@ -60,9 +57,7 @@ func TestCheckRefinements(t *testing.T) {
 		got := checkRefinements(root)
 
 		// THEN
-		if len(got) != 0 {
-			t.Errorf("checkRefinements = %v, want none", got)
-		}
+		assert.Empty(t, got)
 	})
 }
 
@@ -84,9 +79,7 @@ func TestCheckLinks(t *testing.T) {
 		got := checkLinks(root)
 
 		// THEN
-		if len(got) != 0 {
-			t.Errorf("checkLinks = %v, want none", got)
-		}
+		assert.Empty(t, got)
 	})
 
 	t.Run("指す先の項目がモデルに無ければ、名指しした項目と指す先を返す", func(t *testing.T) {
@@ -101,9 +94,7 @@ func TestCheckLinks(t *testing.T) {
 			"flows.f names nowhere, which is not an item of the model",
 			"flows.f names rules.missing, which is not an item of the model",
 		}
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("checkLinks = %v, want %v", got, want)
-		}
+		assert.Equal(t, want, got)
 	})
 
 	t.Run("指す先の項目に部分が無ければ、名指しした項目と部分を返す", func(t *testing.T) {
@@ -127,8 +118,6 @@ func TestCheckLinks(t *testing.T) {
 			"flows.f names rows.GE of rules.table, which the item does not have",
 			"flows.f names steps.s of rules.table, which the item does not have",
 		}
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("checkLinks = %v, want %v", got, want)
-		}
+		assert.Equal(t, want, got)
 	})
 }

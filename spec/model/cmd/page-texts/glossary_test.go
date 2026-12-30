@@ -1,9 +1,9 @@
 package main
 
 import (
-	"reflect"
-	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 const glossaryHead = `| 採用する語 | 使わない言い換え | 当てはめるモジュール | 機械が探さない言い換え | 意味 |
@@ -25,9 +25,8 @@ func TestReadGlossary(t *testing.T) {
 			modules:    []string{"001_protocol", "011_storage/003_buffer"},
 			unsearched: []string{"実行"},
 		}}
-		if err != nil || !reflect.DeepEqual(got, want) {
-			t.Errorf("readGlossary = %+v, %v, want %+v", got, err, want)
-		}
+		assert.NoError(t, err)
+		assert.Equal(t, want, got)
 	})
 
 	t.Run("要る列が表に無ければ、誤りにする", func(t *testing.T) {
@@ -35,9 +34,7 @@ func TestReadGlossary(t *testing.T) {
 		_, err := readGlossary("| 採用する語 | 使わない言い換え |\n| --- | --- |\n")
 
 		// THEN
-		if err == nil || !strings.Contains(err.Error(), modulesColumn) {
-			t.Errorf("readGlossary error = %v, want one that names %s", err, modulesColumn)
-		}
+		assert.ErrorContains(t, err, modulesColumn)
 	})
 
 	t.Run("セルの数が列の数と違う行は、誤りにする", func(t *testing.T) {
@@ -45,9 +42,7 @@ func TestReadGlossary(t *testing.T) {
 		_, err := readGlossary(glossaryHead + "| Pin | 固定 |\n")
 
 		// THEN
-		if err == nil || !strings.Contains(err.Error(), "Pin") {
-			t.Errorf("readGlossary error = %v, want one that names the row", err)
-		}
+		assert.ErrorContains(t, err, "Pin")
 	})
 }
 
@@ -64,9 +59,7 @@ func TestCheckGlossary(t *testing.T) {
 			"the row of Pin names the module 003_buffer, which spec/docs does not have",
 			"the row of Pin marks 留め, which is not a word that the row tells not to use",
 		}
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("checkGlossary = %v, want %v", got, want)
-		}
+		assert.Equal(t, want, got)
 	})
 }
 
@@ -99,9 +92,7 @@ func TestCheckTexts(t *testing.T) {
 			got := checkTexts(c.terms, c.places)
 
 			// THEN
-			if len(got) != c.found {
-				t.Errorf("checkTexts = %v, want %d problems", got, c.found)
-			}
+			assert.Len(t, got, c.found)
 		})
 	}
 }
