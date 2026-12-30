@@ -166,7 +166,7 @@
   - [HISTOGRAM_MAX_COMPARE_LENGTH](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/histograms/value_map.h#L59-L63)、[Value_map<String>::add_values](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/histograms/value_map.cc#L104-L135)、[String の比較 (sortcmp)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/histograms/value_map.cc#L61)
 - 1 つのカラムだけの一意のインデックスのカラムと、mysql スキーマのテーブルには作らない
   - [covered_by_single_part_index](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/histograms/histogram.cc#L981-L995)、[resolve_histogram_fields](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/histograms/histogram.cc#L1284-L1291)、[find_histogram (mysql スキーマ)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/histograms/histogram.cc#L2112-L2113)
-- 開いたテーブルは、共有の定義からヒストグラムの組を受け取り、作り直したら次に開いたテーブルから読む
+- 開いたテーブルは、共有の定義からヒストグラムの組を受け取り、作り直したらその後に新しく作られた開いたテーブルから読む
   - [open_table_from_share](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.cc#L3199-L3204)、[TABLE::find_histogram](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.cc#L7907)、[handle_histogram_command_inner (開き直しの印)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_admin.cc#L1816-L1820)
   - [共有の定義を作るときにカラムの統計を読んでコピーを置く](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_base.cc#L643-L699)
 - サンプリングの割合 (メモリの上限、1 行の大きさ、テーブルの行数)
