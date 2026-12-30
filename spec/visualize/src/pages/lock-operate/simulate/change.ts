@@ -1,6 +1,6 @@
 import type { RuleRef } from "../../operate/model-text";
 import { visits } from "../../operate/simulate/trace";
-import { conflictOf, enqueue, freeReasons, onlyImplicitOwner, type Request } from "../lock-table";
+import { conflictOf, enqueue, freeReasons, onlyImplicitOwner, placeRules, type Request } from "../lock-table";
 import type { Name } from "../scale";
 import { keyText, type LeafRecord, lockName, locksOf, nextOf, recordOf, type Statement } from "../server";
 import { inheritOnInsert } from "./inherit";
@@ -95,7 +95,12 @@ function checkGap(trace: Trace, owner: Name, position: number): boolean {
     path: [...visits("insert", "look-next", "has-gap-lock:yes", "wait"), ...visits("wait-and-detect", "enqueue")],
     text: `${owner} が、${keyText(key)} に、待っている ${lockName(request)}を作る`,
     note: `次のレコードの ${heldText(blocker)}が、ギャップを守っている。待ちの相手は ${blocker.owner}`,
-    rules: [...because, { rule: "kind-conflict", part: "rows.3" }, ...blockedReasons(request, blocker, key)],
+    rules: [
+      ...because,
+      { rule: "kind-conflict", part: "rows.3" },
+      ...blockedReasons(request, blocker, key),
+      ...placeRules(server, trace.server),
+    ],
     focus: { keys: [key], locks: waiting.map(({ no }) => no), names: [owner, blocker.owner] },
   });
   startWait(trace, owner, key, blocker.owner);

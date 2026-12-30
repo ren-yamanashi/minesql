@@ -67,6 +67,15 @@ export function enqueue(server: Server, { owner, mode, kind }: Request, key: num
   return { ...server, nextLock: server.nextLock + 1, locks: [...server.locks, lock] };
 }
 
+/** Why the locks stand where they do in the wait queue, if one was made or moved between the two states. */
+export function placeRules(before: Server, after: Server): RuleRef[] {
+  const kept = after.locks.filter(({ no }) => no < before.nextLock);
+  return [
+    ...(after.nextLock > before.nextLock ? [{ rule: "queue-place" }] : []),
+    ...(kept.some(({ no }, at) => no !== before.locks[at].no) ? [{ rule: "queue-place-reused" }] : []),
+  ];
+}
+
 /** Clears the bit of the record in the locks that `isMeant` holds for. A lock without a bit stays, and does not wait. */
 export function clearBit(server: Server, key: number, isMeant: (lock: RowLock) => boolean): Server {
   const locks = server.locks.map((lock) => {

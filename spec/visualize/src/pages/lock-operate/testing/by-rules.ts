@@ -116,6 +116,7 @@ export class ByRules {
     // An insertion that does not wait leaves no lock
     if (this.ask(asked, statement, [], true) === undefined) return;
     this.write(owner, key, false);
+    // By `inherit-order`, from the head of the queue
     for (const lock of this.locks.queueOf(next)) {
       if (lock.kind !== "gap" && lock.kind !== "next-key") continue;
       this.locks.add({ owner: lock.owner, key, mode: lock.mode, kind: "gap" });
@@ -133,7 +134,10 @@ export class ByRules {
     this.write(owner, statement.key, statement.kind === "delete");
   }
 
-  /** By `inherit-on-remove`, `inherit-on-remove-kinds`, `read-committed-inherit` and `wait-ends-on-remove`. */
+  /**
+   * By `inherit-on-remove`, `inherit-on-remove-kinds`, `inherit-order`, `read-committed-inherit` and
+   * `wait-ends-on-remove`.
+   */
   private remove(key: number): void {
     this.records.delete(key);
     const next = this.from(key);

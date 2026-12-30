@@ -9,6 +9,7 @@ import {
   gives,
   isAsStrong,
   onlyImplicitOwner,
+  placeRules,
   type Request,
 } from "../lock-table";
 import { implicitOwner, keyText, type Kind, lockName, queueOf, type RowLock, type Server, SUPREMUM } from "../server";
@@ -33,11 +34,12 @@ export const heldImplicit = (server: Server, key: number): RuleRef[] =>
 export function convertImplicit(trace: Trace, key: number): RuleRef[] {
   const owner = onlyImplicitOwner(trace.server, key);
   if (owner === undefined) return heldImplicit(trace.server, key);
-  trace.server = addLock(trace.server, { owner, mode: "X", kind: "record" }, key);
+  const before = trace.server;
+  trace.server = addLock(before, { owner, mode: "X", kind: "record" }, key);
   trace.show({
     text: `${keyText(key)} の暗黙のロックを、通常の行ロックに変える`,
     note: `トランザクション ID ${trace.of(owner).id} は、進行中の ${owner} のもの。${owner} の付与済みの X のレコードロックになる`,
-    rules: [{ rule: "implicit-clustered" }, { rule: "convert-implicit" }],
+    rules: [{ rule: "implicit-clustered" }, { rule: "convert-implicit" }, ...placeRules(before, trace.server)],
     focus: { keys: [key], locks: numbersOf(trace.server, { owner }, key), names: [owner] },
   });
   return [];
@@ -79,7 +81,7 @@ export function requestLock(trace: Trace, { request, key, isImplicitEnough = fal
       path,
       text: `${owner} が、${keyText(key)} に ${name}を要求する`,
       note,
-      rules: [...because, ...rules],
+      rules: [...because, ...rules, ...placeRules(server, trace.server)],
       focus: { keys: [key], locks: numbersOf(trace.server, request, key), names: [owner] },
     });
   const take = (path: Visit[], note: string, rules: RuleRef[]): Answer => {

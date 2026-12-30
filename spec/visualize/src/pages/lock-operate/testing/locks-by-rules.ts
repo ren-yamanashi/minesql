@@ -53,7 +53,7 @@ export class LocksByRules {
     return this.held.toSorted((one, other) => one.place - other.place);
   }
 
-  /** The locks on the record from the head: a granted one goes to the head, and a waiting one to the end. */
+  /** The locks on the record from the head. */
   queueOf(key: number): Held[] {
     return this.inOrder().filter(({ keys }) => keys.has(key));
   }
@@ -69,8 +69,8 @@ export class LocksByRules {
 
   /**
    * By `lock-per-page`, the record joins the first lock of the same mode and kind, one that has no record left too. By
-   * `supremum-next-key`, the end of the page has no gap lock. A lock whose wait was cut may stand behind waiting ones,
-   * from where it goes to the head like any lock that is granted.
+   * `supremum-next-key`, the end of the page has no gap lock. By `queue-place`, a new lock that is granted goes to the
+   * head, and by `queue-place-reused`, so does one without a record that a waiting lock stands before.
    */
   add({ owner, key, mode, kind: asked }: Asked): void {
     const kind = key === END && asked === "gap" ? "next-key" : asked;
@@ -84,10 +84,12 @@ export class LocksByRules {
       this.held.push({ owner, mode, kind, keys: new Set([key]), made: this.time, place: -this.time, isWaiting: false });
       return;
     }
+    const isBehind = all.some(({ isWaiting, place }) => isWaiting && place < same.place);
+    if (same.keys.size === 0 && isBehind) same.place = -this.time;
     same.keys.add(key);
-    if (all.some(({ isWaiting, place }) => isWaiting && place < same.place)) same.place = -this.time;
   }
 
+  /** By `enqueue-waiting` and `queue-place`, a lock that waits goes to the end. */
   private wait({ owner, key, mode, kind }: Asked): void {
     this.time += 1;
     this.held.push({ owner, mode, kind, keys: new Set([key]), made: this.time, place: this.time, isWaiting: true });

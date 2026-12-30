@@ -197,9 +197,6 @@
   "rules.implicit-suffices": {
     "pages": ["lock-operate"]
   },
-  "rules.latch-before-wait": {
-    "pages": ["lock-operate"]
-  },
   "rules.mode-compatibility": {
     "pages": ["lock-overview", "lock-operate"]
   },
@@ -211,6 +208,15 @@
   },
   "rules.move-bits": {
     "pages": ["lock-overview", "lock-operate"]
+  },
+  "rules.queue-place": {
+    "pages": ["lock-operate"]
+  },
+  "rules.queue-place-reused": {
+    "pages": ["lock-operate"]
+  },
+  "rules.latch-before-wait": {
+    "pages": ["lock-operate"]
   },
   "rules.read-lock-mode": {
     "pages": ["lock-operate"]
@@ -288,6 +294,9 @@
     "pages": ["lock-overview", "lock-operate"]
   },
   "rules.inherit-on-remove-kinds": {
+    "pages": ["lock-operate"]
+  },
+  "rules.inherit-order": {
     "pages": ["lock-operate"]
   },
   "rules.set-bit-condition": {
