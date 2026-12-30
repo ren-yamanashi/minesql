@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { isFrameLike } from "./graph";
-import type { Placed, PlacedBox } from "./layout";
+import { framesUnderLines, goesThrough, type Placed, type PlacedBox } from "./layout";
 import { draw, layOut } from "./sheets";
 import { graphAt } from "./whole";
 
@@ -53,6 +53,23 @@ describe.each(levels)("place: %s", (_, placed) => {
 
     // THEN
     expect(loose).toEqual([]);
+  });
+
+  it("draws no line over the name of a frame, nor through a box that the line does not join", () => {
+    // GIVEN
+    const boxes = placed.boxes.filter(({ box }) => !isFrameLike(box));
+
+    // WHEN
+    const underLines = framesUnderLines(placed);
+    const crossed = placed.lines.flatMap(({ line, points }) =>
+      boxes
+        .filter((one) => one.box.id !== line.from && one.box.id !== line.to && goesThrough(points, one))
+        .map(({ box }) => [line.id, box.id]),
+    );
+
+    // THEN
+    expect(underLines).toEqual([]);
+    expect(crossed).toEqual([]);
   });
 
   it("puts a whole above its parts, and an element above its kinds", () => {

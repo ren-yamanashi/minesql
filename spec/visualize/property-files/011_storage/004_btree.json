@@ -1,0 +1,6 @@
+[
+  "spec/visualize/src/pages/operate/simulate/**",
+  "spec/visualize/src/pages/operate/tree.ts",
+  "spec/visualize/src/pages/operate/node/node-*.ts",
+  "spec/visualize/src/pages/operate/testing/**"
+]

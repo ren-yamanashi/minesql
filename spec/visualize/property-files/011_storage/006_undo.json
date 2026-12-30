@@ -1,0 +1,5 @@
+[
+  "spec/visualize/src/pages/undo-operate/simulate/**",
+  "spec/visualize/src/pages/undo-operate/server.ts",
+  "spec/visualize/src/pages/undo-operate/scale.ts"
+]

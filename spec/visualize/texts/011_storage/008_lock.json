@@ -1,0 +1,2579 @@
+{
+  "011_storage/008_lock:elements.lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロック",
+      "トランザクションどうしの書き込みの衝突を、インデックスのレコードへの行ロックで直列化する"
+    ]
+  },
+  "011_storage/008_lock:elements.lock.table": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロックテーブル",
+      "行ロックを、ページ ID をキーにしたハッシュで持つ表",
+      "ラッチ",
+      "ページ ID ごとに 512 の区画に分けて持つ",
+      "ラッチの区画の数"
+    ]
+  },
+  "011_storage/008_lock:elements.lock.rowLock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "行ロック",
+      "1 つのトランザクションが 1 つのページに持つロックを表すオブジェクト",
+      "レコードロック",
+      "ギャップロック",
+      "ネクストキーロック",
+      "挿入意図ロック",
+      "ページ ID",
+      "ビットマップ",
+      "位置は、ページ内のレコードの通し番号に対応する",
+      "モード",
+      "種類",
+      "待っているかの印",
+      "1 つの行ロックを持つトランザクション",
+      "つ",
+      "1 つの行ロックが表すページ",
+      "行ロックの種類の数"
+    ]
+  },
+  "011_storage/008_lock:elements.lock.implicitLock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "暗黙のロック",
+      "レコードのトランザクション ID が表すロックで、ロックテーブルには載らない"
+    ]
+  },
+  "011_storage/008_lock:elements.lock.waitQueue": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待機キュー",
+      "同じレコードの行ロックを、付与済みと待っているものを合わせて並べたもの"
+    ]
+  },
+  "011_storage/008_lock:elements.lock.waitSlot": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待ちスロット",
+      "ロックを待つスレッドの登録先",
+      "待ち始めた時刻",
+      "待ちの上限",
+      "予約番号",
+      "待ちスロットに入ったときの、自身を数える前の予約の総数の値"
+    ]
+  },
+  "011_storage/008_lock:elements.lock.weight": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "重み",
+      "待っているトランザクションごとの付与の優先度を表す値"
+    ]
+  },
+  "011_storage/008_lock:elements.lock.backgroundThread": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "バックグラウンドスレッド",
+      "待ちの上限の確認、デッドロックの検出、重みの計算をする 1 本",
+      "バックグラウンドスレッドの数",
+      "本"
+    ]
+  },
+  "011_storage/008_lock:elements.lock.autoIncMutex": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "AUTO_INCREMENT のカウンタのミューテックス",
+      "テーブルごとに 1 つあり、カウンタの読み書きを直列化する",
+      "テーブルごとのミューテックスの数",
+      "つ"
+    ]
+  },
+  "011_storage/008_lock:elements.rowAccess": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "行の読み書き",
+      "ロックを要求する"
+    ]
+  },
+  "011_storage/008_lock:elements.btree": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "B+Tree のページを守るラッチを定める。B+Tree の分割、マージ、削除、パージで、ロックの付け替えと継承を要求する"
+    ]
+  },
+  "011_storage/008_lock:elements.transaction": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "トランザクションの終わり",
+      "ロックを解放する"
+    ]
+  },
+  "011_storage/008_lock:elements.dictionary": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "データディクショナリ",
+      "テーブルの定義を守るロック (メタデータロック)"
+    ]
+  },
+  "011_storage/008_lock:elements.boundary": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ストレージエンジンの境界",
+      "AUTO_INCREMENT のカウンタの値の決め方と保ち方"
+    ]
+  },
+  "011_storage/008_lock:elements.recovery": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "クラッシュリカバリ",
+      "AUTO_INCREMENT のカウンタの値の決め方と保ち方"
+    ]
+  },
+  "011_storage/008_lock:relations.table-row-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ページ ID で引く"
+    ]
+  },
+  "011_storage/008_lock:relations.row-lock-queue": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "同じレコードの分が並ぶ"
+    ]
+  },
+  "011_storage/008_lock:relations.implicit-row-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロックが要求されると変わる"
+    ]
+  },
+  "011_storage/008_lock:relations.thread-slot": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "上限を越えた待ちを打ち切る"
+    ]
+  },
+  "011_storage/008_lock:relations.thread-weight": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "計算して公開する"
+    ]
+  },
+  "011_storage/008_lock:relations.weight-queue": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "付与の順序を決める"
+    ]
+  },
+  "011_storage/008_lock:relations.row-access-table": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロックを要求する"
+    ]
+  },
+  "011_storage/008_lock:relations.btree-table": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロックの付け替えと継承を要求する"
+    ]
+  },
+  "011_storage/008_lock:relations.transaction-table": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロックを解放する"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.row-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "行ロック",
+      "インデックスのレコードとギャップに、共有 (S) か排他 (X) のロックを取る",
+      "種類はレコードロック、ギャップロック、ネクストキーロック、挿入意図ロックの 4 つ",
+      "行ロックの種類の数",
+      "つ"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.implicit-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "暗黙のロック",
+      "自分が挿入・更新したレコードには、ロックを作らずに排他のロックを持つものとして扱う"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.move-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロックの付け替え",
+      "レコードがページの中や間で動くとき",
+      "そのレコードの行ロックを移す"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.inherit-gap-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ギャップロックの継承",
+      "レコードがインデックスから外れるとき",
+      "そのレコードの行ロックを次のレコードに移す"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.lock-wait": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロック待ち",
+      "付与できないロックを待機キューで待たせ、上限の時間で打ち切る"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.deadlock-detection": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "デッドロックの検出",
+      "待ちの輪を見つけ、輪の中の 1 つのトランザクションを戻させる",
+      "戻させるトランザクション",
+      "つ"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.grant-order": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "付与の順序",
+      "ロックが解放されたとき",
+      "待っているロックを重みの順に付与する"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.release": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "解放",
+      "トランザクションの終わりに、そのトランザクションの行ロックをまとめて解放する",
+      "READ COMMITTED で、レコードが WHERE に合わなかった",
+      "その行ロックを、サーバーの指示でその場で解放する"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.auto-increment-mutex": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "AUTO_INCREMENT の採番の排他",
+      "テーブルごとのミューテックスで、カウンタの読み書きを直列化する"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.no-table-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "テーブルロック (意図共有、意図排他、共有、排他、AUTO-INC)",
+      "持たない"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.no-spatial-index-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "空間インデックスのロック",
+      "持たない"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.no-skip-locked-nowait": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "`SKIP LOCKED` と `NOWAIT`",
+      "持たない"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.no-data-locks": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロックの一覧の参照 (`data_locks`)",
+      "持たない"
+    ]
+  },
+  "011_storage/008_lock:responsibilities.no-high-priority": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "高優先度のトランザクションの調停",
+      "持たない"
+    ]
+  },
+  "011_storage/008_lock:terms.supremum-record": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "上端レコード",
+      "レコードのリストの終わりに置く、行を持たないレコード"
+    ]
+  },
+  "011_storage/008_lock:terms.implicit-sufficient": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "暗黙のロックで足りる要求",
+      "レコードを変更する前の検査で、変更でトランザクション ID が書かれる場合の要求"
+    ]
+  },
+  "011_storage/008_lock:terms.wait-target": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待ちの相手",
+      "待っているトランザクションが 1 つだけ記録する、待たされている原因のトランザクション",
+      "記録する待ちの相手",
+      "つ"
+    ]
+  },
+  "011_storage/008_lock:terms.snapshot": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "スナップショット",
+      "使用中の待ちスロットごとの、トランザクション、待ちの相手、予約番号の組"
+    ]
+  },
+  "011_storage/008_lock:terms.wait-graph": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待ちのグラフ",
+      "スナップショットのトランザクションを節点とし、待ちの相手へ辺を引いたもの"
+    ]
+  },
+  "011_storage/008_lock:rationales.bitmap-per-page": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "行ロックをページごとのビットマップで持つ",
+      "同じページの多くのレコードのロックが 1 つのオブジェクトで済む"
+    ]
+  },
+  "011_storage/008_lock:rationales.implicit-first": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "挿入・更新したレコードには暗黙のロックを使い、行ロックが要る場面まで行ロックを作らない",
+      "そのレコードへのロックの要求",
+      "行ロックが要る場面"
+    ]
+  },
+  "011_storage/008_lock:rationales.next-key-stops-insert": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ネクストキーロックで、ロック読み取りで読んだ範囲への挿入を止める",
+      "同じロック読み取りを繰り返しても、行が増えない"
+    ]
+  },
+  "011_storage/008_lock:rationales.keep-gap-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "レコードが消えてもギャップロックを次のレコードに残し、守っていた範囲を保つ"
+    ]
+  },
+  "011_storage/008_lock:rationales.insert-intention-concurrent": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "挿入意図ロックどうしは衝突しない",
+      "同じギャップの別の位置への挿入は並行して進む"
+    ]
+  },
+  "011_storage/008_lock:rationales.detect-in-background": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "デッドロックの検出をバックグラウンドスレッドに分け、ロックを要求するスレッドの経路で待ちの関係を辿らない"
+    ]
+  },
+  "011_storage/008_lock:rationales.grant-heavy-first": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "多くのトランザクションを待たせているトランザクションに先に付与する",
+      "待ちの総量を減らす"
+    ]
+  },
+  "011_storage/008_lock:rationales.same-as-innodb": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "行ロックの仕組みは InnoDB 8.4 の既定の構成と同じにする",
+      "MySQL がシステム変数で変えられる値は、サーバーの設定ファイルの値で持つ",
+      "持たない機能 (テーブルロック、READ UNCOMMITTED と SERIALIZABLE、空間インデックス、`SKIP LOCKED`) の分だけ、モードと設定を減らす"
+    ]
+  },
+  "011_storage/008_lock:flows.insert": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "挿入",
+      "挿入する位置の次のレコードを見る",
+      "他のトランザクションのギャップロックかネクストキーロックがあるか",
+      "行ロックを作らずに挿入する",
+      "待っている挿入意図ロックを作って待つ",
+      "挿入したレコードは暗黙のロックで守られる"
+    ]
+  },
+  "011_storage/008_lock:flows.request-row-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "行ロックの要求",
+      "そのページに行ロックがあるか",
+      "行ロックを作る",
+      "ページの行ロックが、自分の同じモードと種類のもの 1 つだけか",
+      "ページにある、自分の同じモードと種類の行ロック",
+      "つ",
+      "その行ロックのビットを立てる",
+      "自分が十分に強いロックを持つか",
+      "何もしない",
+      "ネクストキーロックの要求で、自分がレコードロックを持つか",
+      "ギャップロックだけを足す",
+      "他のトランザクションの衝突するロックがあるか",
+      "待っている行ロックを作り、待ちの相手を記録する",
+      "行ロックを足す"
+    ]
+  },
+  "011_storage/008_lock:flows.resume-after-wait": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロック待ちの後の再開",
+      "読み取りの途中で待つとき",
+      "待つ前にカーソルの位置を保存する",
+      "保存するのは、レコードのキーのコピーと、そのページの変更回数",
+      "mini-transaction をコミットし、ページのラッチを解放してから待つ",
+      "ページ",
+      "待つ前",
+      "待ちがエラーにならずに終わったら、カーソルの位置を戻す",
+      "新しい mini-transaction",
+      "ページのラッチをすぐに取れて、ページの変更回数が同じか",
+      "保存した位置にそのまま戻す",
+      "保存したキー以下のレコードのうち、キーが一番大きいものを B+Tree で探し直す",
+      "同じキーのレコードが無く、昇順の走査なら、その次のレコードへ進める",
+      "戻したレコードで、行ロックの要求からやり直す"
+    ]
+  },
+  "011_storage/008_lock:flows.grant": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロックの付与",
+      "解放したロックがあったレコードごと",
+      "待機キューから、待ちの相手が解放したトランザクションである待っているロックを集める",
+      "デッドロックの犠牲者のロックは除く",
+      "重みが 1 より大きいものを重みの大きい順に並べ、同じ重みは待機キューの順にする",
+      "重みの大きい順に並べるロックの重み",
+      "その後ろに、重みが 1 以下のものを待機キューの順に並べる",
+      "待機キューの順に並べるロックの重み",
+      "並べた順に、付与済みのロック (この手順で付与したものを含む) と衝突するか",
+      "付与し、そのロックを待機キューの先頭へ移す",
+      "衝突した付与済みのロックの持ち主を新しい待ちの相手にする",
+      "重みの違う 3 つの待っているロックへの付与",
+      "T1 がレコード r に X のレコードロックを持つ。r の待機キューに、T2 (S、重み 1)、T3 (X、重み 5)、T4 (S、重み 3) の順に並ぶ。3 つとも T1 を待ち、T3 は別のレコードで 4 つのトランザクションを待たせている",
+      "T1 がコミットし、r の行ロックを解放する",
+      "順 1: T3 (X、重み 5) は、比べる付与済みのロックがなく、付与する",
+      "順 2: T4 (S、重み 3) は、T3 の X と比べて衝突し、待ちの相手を T3 にする",
+      "順 3: T2 (S、重み 1) は、T3 の X と比べて衝突し、待ちの相手を T3 にする",
+      "T3 に付与し、T4 と T2 は待ちの相手を T3 にする"
+    ]
+  },
+  "011_storage/008_lock:flows.wait-and-detect": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロック待ちとデッドロックの検出",
+      "待っている行ロックを入れる",
+      "待つトランザクション",
+      "待機キュー",
+      "ページのラッチを解放し、待ちスロットに入る",
+      "ページ",
+      "バックグラウンドスレッドを起こす",
+      "バックグラウンドスレッド",
+      "上限を越えたか",
+      "待ちを打ち切る",
+      "待ちのスナップショットを取り、輪を探す",
+      "輪があるか",
+      "輪の中の最も軽いトランザクションに戻す印を付ける"
+    ]
+  },
+  "011_storage/008_lock:flows.find-cycle": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待ちのグラフの輪の探索",
+      "バックグラウンドスレッドが、待ちのグラフの輪を探す",
+      "色を付けていない節点を 1 つ選び、新しい色を決める",
+      "選ぶ節点",
+      "つ",
+      "その節点から出る辺を辿り、色のない節点に今の色を付けていく",
+      "今の色の節点に戻ったか",
+      "そこから辺を一周した節点の並びを輪の候補とする",
+      "前の色の節点に達したか、出る辺のない節点に達したか",
+      "その辿りを終える",
+      "色を付けていない節点が残っているか",
+      "バックグラウンドスレッド",
+      "輪のある待ちのグラフ",
+      "A は B を、B は C を、C は A を、D は A を待つ。和は A = 10、B = 3、C = 3 で、最後に待ち始めたのは C",
+      "A から辿ると A → B → C → A と今の色の A に戻り、A、B、C を輪の候補とする",
+      "D から辿ると前の色の A に達し、D の辿りを終える",
+      "候補を確かめた後、和の最も小さい B と C のうち、並び (A、B、C) の後ろの C を犠牲者にする",
+      "C の重みを 0 とし、残りを C の次の A から始まる道 A → B として足し上げ直す",
+      "重み(A)",
+      "1 + 重み(D)",
+      "重み(B)",
+      "1 + 重み(A)",
+      "犠牲者は C で、重み(A) = 2、重み(B) = 3"
+    ]
+  },
+  "011_storage/008_lock:rules.enqueue-waiting": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロックを付与できない",
+      "待っている印を付けて待機キューに入れる"
+    ]
+  },
+  "011_storage/008_lock:rules.implicit-clustered": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "クラスタ化インデックスのレコードの暗黙のロックを判定する",
+      "レコードが持つトランザクション ID が進行中のトランザクション",
+      "そのトランザクションが排他のレコードロックを持つと扱う"
+    ]
+  },
+  "011_storage/008_lock:rules.implicit-secondary": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "セカンダリインデックスのレコードの暗黙のロックを判定する",
+      "ページの最大のトランザクション ID が、進行中のトランザクションの最小の ID より小さい",
+      "暗黙のロックはない",
+      "クラスタ化インデックスのレコードを引いて判定する",
+      "ページの最大のトランザクション ID",
+      "進行中のトランザクションの最小の ID"
+    ]
+  },
+  "011_storage/008_lock:rules.implicit-secondary-look-up": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "クラスタ化インデックスのレコードを引いて、セカンダリインデックスのレコードの暗黙のロックを判定する",
+      "引いたレコードのトランザクション ID が、進行中のトランザクションでない",
+      "暗黙のロックはない",
+      "進行中のトランザクションが、セカンダリインデックスのレコードを挿入したか、その削除マークを変えた",
+      "そのトランザクションが排他のレコードロックを持つと扱う",
+      "挿入したか、削除マークを変えたかは、引いたレコードの古いバージョンを undo ログから作って調べる"
+    ]
+  },
+  "011_storage/008_lock:rules.convert-implicit": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロック読み取り、更新・削除の探索、制約の検査 (一意なインデックスの重複の検査、外部キーの検査) が行ロックを要求する",
+      "行ロックを要求する前に、そのレコードの暗黙のロックを通常の行ロックに変える",
+      "ロック読み取り、更新・削除の探索、制約の検査 (一意なインデックスの重複の検査、外部キーの検査)",
+      "暗黙のロックを通常の行ロックに変える",
+      "T1 が r を挿入して進行中で、r のトランザクション ID は T1",
+      "T2 が `SELECT ... FOR UPDATE` で r を読む",
+      "T2 は r のトランザクション ID から、T1 が進行中だと知る",
+      "T2 は、T1 の付与済みの X のレコードロックを r に作る",
+      "T2 は r に X の行ロックを要求し、衝突するので T1 を待つ",
+      "変えた行ロックは、持ち主のトランザクションの付与済みのレコードロックになる",
+      "要求したのが暗黙のロックの持ち主でも変える"
+    ]
+  },
+  "011_storage/008_lock:rules.convert-implicit-held": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "レコードの暗黙のロックを通常の行ロックに変える",
+      "持ち主が、そのレコードに X のレコードロックかそれより強い行ロックを既に持っている",
+      "行ロックを足さない"
+    ]
+  },
+  "011_storage/008_lock:rules.convert-implicit-clustered-modify": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "クラスタ化インデックスのレコードを変更する",
+      "行ロックを要求する前に、そのレコードの暗黙のロックを通常の行ロックに変える"
+    ]
+  },
+  "011_storage/008_lock:rules.convert-implicit-not-secondary": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "セカンダリインデックスのレコードの変更と、挿入の前に次のレコードのロックを見る検査",
+      "暗黙のロックを通常の行ロックに変えない"
+    ]
+  },
+  "011_storage/008_lock:rules.convert-implicit-partial-rollback": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "REPEATABLE READ で、トランザクションの一部だけを戻す",
+      "変更を取り消すレコードの暗黙のロックを通常の行ロックに変える"
+    ]
+  },
+  "011_storage/008_lock:rules.implicit-suffices": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "行ロックを作る・足すときと、ビットを立てるとき",
+      "暗黙のロックで足りる要求",
+      "何もしない"
+    ]
+  },
+  "011_storage/008_lock:rules.mode-compatibility": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "行ロックのモードの両立",
+      "要求",
+      "保持",
+      "両立",
+      "両立する",
+      "衝突する"
+    ]
+  },
+  "011_storage/008_lock:rules.mode-strength": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "強さは X が S より強く、同じモードは同じ強さとする"
+    ]
+  },
+  "011_storage/008_lock:rules.kind-conflict": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "種類ごとの衝突の規則",
+      "種類",
+      "衝突の規則",
+      "挿入意図のないギャップロックの要求",
+      "何も待たない",
+      "レコードロックとネクストキーロック",
+      "ギャップロックと衝突しない",
+      "挿入意図ロックの要求",
+      "他のトランザクションが持つギャップロックとネクストキーロックを待つ",
+      "どの要求",
+      "挿入意図ロックを待たない"
+    ]
+  },
+  "011_storage/008_lock:rules.move-bits": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ページの分割、マージ、再編成でレコードが動く",
+      "そのレコードの行ロックのビットを移動先に移す"
+    ]
+  },
+  "011_storage/008_lock:rules.queue-place": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "新しく作る行ロックは、付与済みなら待機キューの先頭に、待っているものなら末尾に入れる"
+    ]
+  },
+  "011_storage/008_lock:rules.queue-place-reused": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ビットがすべて下りた行ロックに、またビットを立てる",
+      "同じページの行ロックの並びで、その行ロックの前に待っているロックがある",
+      "待機キューの先頭へ移す"
+    ]
+  },
+  "011_storage/008_lock:rules.latch-before-wait": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待つスレッドは、ページのラッチを解放してから待ちスロットに入って止まる",
+      "ページのラッチを解放する",
+      "待ちスロットに入って止まる",
+      "待つスレッド",
+      "ページ",
+      "待ちスロットに入る前"
+    ]
+  },
+  "011_storage/008_lock:rules.read-lock-mode": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "サーバーは、ストレージエンジンに取る行ロックのモード (S か X) を渡す",
+      "サーバー",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_lock:rules.read-lock-kind": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ストレージエンジンが、レコードごとに取る行ロックの種類を選ぶ",
+      "レコードごとに選ぶ行ロックの種類",
+      "場合",
+      "ロックを取るレコード",
+      "種類",
+      "一意なキーの等値検索で、削除マークのないレコードが見つかった",
+      "見つかったレコード",
+      "レコードロック",
+      "クラスタ化インデックスの一意なキーの等値検索で、削除マークつきのレコードが見つかった",
+      "ネクストキーロック",
+      "そのレコードで止まり、次のレコードにはロックを取らない",
+      "クラスタ化インデックスの「以上」の検索で、最初のレコードが検索キーと完全に一致した",
+      "最初のレコード",
+      "等値検索でキーが一致しないレコードで止まった",
+      "キーが一致しないレコード",
+      "ギャップロック",
+      "READ COMMITTED では、ロックを取らない",
+      "クラスタ化インデックスを昇順に読む範囲の走査で、範囲の終わりを越えたレコードで止まった",
+      "範囲の終わりを越えたレコード",
+      "READ COMMITTED 以外では、範囲の終わりと同じキーのレコードを既に読んでいれば、ロックを取らずに止まる",
+      "セカンダリインデックスの範囲の走査で、範囲の終わりを越えた最初のレコードに達した",
+      "範囲の終わりを越えた最初のレコード",
+      "逆順の走査を始める",
+      "最初に位置づけたレコードの次のレコード",
+      "走査がページの上端レコードに達するたび",
+      "上端レコード",
+      "行を返さずに 100 レコード以上を読み進めた呼び出しでは、直前のレコードが範囲の終わりを越えていれば、取らずに止まる",
+      "読んだレコードにネクストキーロック",
+      "ストレージエンジン",
+      "行を返さずに読み進めたレコードの数",
+      "レコード"
+    ]
+  },
+  "011_storage/008_lock:rules.insert-retry": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "挿入の待ちがエラーにならずに終わる",
+      "待っていたインデックスへの挿入を、位置を探すところからやり直す",
+      "付与されてから挿入するまでの間に、ほかのトランザクションが同じギャップを守るロックを取れるので、次のレコードを見直す"
+    ]
+  },
+  "011_storage/008_lock:rules.read-clustered-record-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "セカンダリインデックスからクラスタ化インデックスのレコードを引く",
+      "引いたクラスタ化インデックスのレコードに、レコードロックを取る"
+    ]
+  },
+  "011_storage/008_lock:rules.read-committed-record-only": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "どのレコードにもレコードロックだけを取り、上端レコードには取らない"
+    ]
+  },
+  "011_storage/008_lock:rules.rc-release-unmatched": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "READ COMMITTED で、サーバーが WHERE に合わないと判定する",
+      "ストレージエンジンは、そのレコードに新しく取った行ロックをその場で解放する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_lock:rules.rc-release-delete-marked": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "READ COMMITTED で、削除マークつきのレコードに新しく行ロックを取った",
+      "その行ロックを、レコードをサーバーに返さずに解放する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_lock:rules.rc-keep-waited": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "READ COMMITTED で、待ってから行ロックを得た",
+      "その行ロックを、その場では解放しない",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_lock:rules.rc-update-no-wait": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "READ COMMITTED で、UPDATE がクラスタ化インデックスを走査する",
+      "ほかのトランザクションがロックしているレコードを待たない",
+      "ストレージエンジンは、そのレコードの最後にコミットされたバージョンを返す",
+      "一意なキーの等値検索では待つ",
+      "コミットされたバージョンが無ければ、ストレージエンジンは次のレコードへ進む"
+    ]
+  },
+  "011_storage/008_lock:rules.rc-update-recheck": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "READ COMMITTED で、ストレージエンジンが、ほかのトランザクションがロックしているレコードの最後にコミットされたバージョンを返した",
+      "そのバージョンが WHERE に合う",
+      "サーバーは同じレコードをロックを取って読み直す",
+      "サーバーはロックを待たずに次のレコードへ進む",
+      "サーバー"
+    ]
+  },
+  "011_storage/008_lock:rules.consistent-read-no-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "Consistent Read は行ロックを取らず、Read View で行のバージョンを選ぶ"
+    ]
+  },
+  "011_storage/008_lock:rules.locks-by-statement": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ステートメントごとに取るロック",
+      "ステートメント",
+      "取らない",
+      "読んだレコードに S のネクストキーロック",
+      "読んだレコードに S のレコードロック",
+      "読んだレコードに X のネクストキーロック",
+      "読んだレコードに X のレコードロック",
+      "`UPDATE` / `DELETE` の探索",
+      "次のレコードとの衝突を見て、待つときだけ挿入意図ロック",
+      "一意なインデックスの重複の検査",
+      "一致したレコードに S のロック",
+      "外部キーの検査",
+      "検査する相手のレコードに S のロック",
+      "検査する相手のレコードに S のレコードロック"
+    ]
+  },
+  "011_storage/008_lock:rules.modified-implicit": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "変更・挿入したレコードは、どのステートメントでも暗黙のロックで守る"
+    ]
+  },
+  "011_storage/008_lock:rules.duplicate-check": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "一意なインデックスに挿入する",
+      "挿入の前に重複を検査する"
+    ]
+  },
+  "011_storage/008_lock:rules.duplicate-check-locks": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "一意なインデックスの重複の検査",
+      "重複の検査で取るロック",
+      "インデックス",
+      "レコード",
+      "取るロック",
+      "クラスタ化インデックス",
+      "キーが一致したレコード",
+      "共有のレコードロック",
+      "セカンダリインデックス",
+      "共有のネクストキーロック",
+      "キーが一致したレコードの次のレコード",
+      "共有のギャップロック",
+      "達した上端レコード"
+    ]
+  },
+  "011_storage/008_lock:rules.duplicate-check-shared": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "重複の検査では常に共有のロックを取る",
+      "MineSQL は `INSERT ... ON DUPLICATE KEY UPDATE` と `REPLACE` を持たない"
+    ]
+  },
+  "011_storage/008_lock:rules.duplicate-check-read-committed": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "重複の検査は、READ COMMITTED でも同じロックを取る"
+    ]
+  },
+  "011_storage/008_lock:rules.foreign-key-check": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "外部キーの検査では、検査する相手のインデックスのレコードに共有のロックを取る"
+    ]
+  },
+  "011_storage/008_lock:rules.foreign-key-check-target": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "外部キーの検査",
+      "外部キーの検査で検査する相手",
+      "場合",
+      "相手",
+      "子の行の挿入と更新",
+      "親のインデックス",
+      "親の行の削除と更新",
+      "子のインデックス"
+    ]
+  },
+  "011_storage/008_lock:rules.foreign-key-check-locks": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "外部キーの検査",
+      "外部キーの検査で取るロック",
+      "場合",
+      "取るロック",
+      "一致したレコードがあり、削除マークつきでない",
+      "一致したレコードにレコードロック",
+      "一致したレコードが削除マークつき",
+      "一致したレコードにネクストキーロック",
+      "一致するレコードがない",
+      "探した位置にギャップロック",
+      "上端レコードに達した",
+      "上端レコードにネクストキーロック"
+    ]
+  },
+  "011_storage/008_lock:rules.foreign-key-check-continue": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "外部キーの検査",
+      "一致したレコードが削除マークつき",
+      "次のレコードへ進んで検査を続ける"
+    ]
+  },
+  "011_storage/008_lock:rules.foreign-key-check-read-committed": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "READ COMMITTED での外部キーの検査",
+      "一致したレコードにだけレコードロックを取り、ギャップと上端レコードにはロックを取らない"
+    ]
+  },
+  "011_storage/008_lock:rules.replace-via-infimum": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "更新がレコードを削除と挿入で置き換える",
+      "行ロックを下端レコードに一時的に置いて戻す",
+      "フィールドの長さが変わる更新",
+      "レコードを削除と挿入で置き換える"
+    ]
+  },
+  "011_storage/008_lock:rules.inherit-on-insert": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "レコードを挿入する",
+      "挿入したレコードが次のレコードの行ロックをギャップロックとして受け継ぐ",
+      "分離レベルによらず受け継ぐ"
+    ]
+  },
+  "011_storage/008_lock:rules.inherit-on-insert-kinds": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "挿入したレコードが次のレコードの行ロックを受け継ぐ",
+      "挿入で受け継ぐ行ロックの種類",
+      "次のレコードの行ロックの種類",
+      "受け継ぐか",
+      "ギャップロック",
+      "受け継ぐ",
+      "ネクストキーロック",
+      "挿入意図ロック",
+      "受け継がない"
+    ]
+  },
+  "011_storage/008_lock:rules.inherit-on-remove": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "レコードが削除、パージ、挿入のロールバックでインデックスから外れる",
+      "次のレコードがその行ロックをギャップロックとして受け継ぐ"
+    ]
+  },
+  "011_storage/008_lock:rules.inherit-on-remove-kinds": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "次のレコードが、インデックスから外れるレコードの行ロックを受け継ぐ",
+      "インデックスから外れるレコードの行ロックの受け継ぎ方",
+      "外れるレコードの行ロック",
+      "受け継ぎ方",
+      "挿入意図ロック",
+      "受け継がない",
+      "挿入意図ロックを除く待っているロック",
+      "付与済みのギャップロックとして受け継ぐ"
+    ]
+  },
+  "011_storage/008_lock:rules.inherit-order": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "受け継ぐ行ロックが複数あるとき",
+      "元のレコードの待機キューの先頭のものから順に受け継ぐ"
+    ]
+  },
+  "011_storage/008_lock:rules.set-bit-condition": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ビットを立てる経路は、ビットマップにそのレコードの位置がある場合に限る"
+    ]
+  },
+  "011_storage/008_lock:rules.stronger-lock-search": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "自分が十分に強いロックを持つかは、同じレコードの待機キューを先頭から見て決める"
+    ]
+  },
+  "011_storage/008_lock:rules.stronger-lock-stop": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "自分が十分に強いロックを持つかを決めるために待機キューを先頭から見て、最初の待っているロックに達する",
+      "見るのを止める",
+      "付与済みのロックは待っているロックより前に並ぶ"
+    ]
+  },
+  "011_storage/008_lock:rules.stronger-lock-match": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "自分が十分に強いロックを持つかを決める",
+      "挿入意図ロックでなく、モードが要求と同じか強いロックを探す"
+    ]
+  },
+  "011_storage/008_lock:rules.stronger-lock-kinds": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "自分が十分に強いロックを持つかを決める",
+      "持っているロックの種類が満たす要求",
+      "持っているロックの種類",
+      "満たす要求",
+      "ネクストキーロック",
+      "どの種類の要求も満たす",
+      "レコードロック",
+      "レコードロックの要求だけを満たす",
+      "ギャップロック",
+      "ギャップロックの要求だけを満たす"
+    ]
+  },
+  "011_storage/008_lock:rules.stronger-lock-supremum": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "上端レコードで、自分が十分に強いロックを持つかを決める",
+      "種類を問わない"
+    ]
+  },
+  "011_storage/008_lock:rules.next-key-record-first": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ネクストキーロックの要求",
+      "レコードの分を満たすロックを持つかを先に見る"
+    ]
+  },
+  "011_storage/008_lock:rules.next-key-add-gap": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ネクストキーロックを要求する",
+      "持っているのがレコードロック",
+      "ギャップロックを足して要求を満たす",
+      "モードが要求と同じか強いギャップロックかネクストキーロックを既に持っていれば足さない"
+    ]
+  },
+  "011_storage/008_lock:rules.add-gap-no-wait": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ギャップロックを足すときに待たない",
+      "ギャップロックの要求は何も待たない"
+    ]
+  },
+  "011_storage/008_lock:rules.conflict-check": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "衝突の検査は、同じレコードの待機キューを先頭から見て、最初に待つ必要のあるロックを待ちの相手にする"
+    ]
+  },
+  "011_storage/008_lock:rules.conflict-counts-waiting": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "衝突の検査",
+      "待っているロックも、衝突の相手として数える"
+    ]
+  },
+  "011_storage/008_lock:rules.return-lock-wait": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待っている行ロックを作った",
+      "ロック待ちとして要求元に返す",
+      "要求元"
+    ]
+  },
+  "011_storage/008_lock:rules.supremum-gap-only": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "上端レコードの行ロックは、ギャップだけを守るものとして扱う"
+    ]
+  },
+  "011_storage/008_lock:rules.supremum-next-key": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "上端レコードがギャップロックとして受け継ぐ行ロックも、ネクストキーロックとして持つ"
+    ]
+  },
+  "011_storage/008_lock:rules.lock-per-page": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "1 つの行ロックが、同じページの複数のレコードのロックを表す",
+      "同じページの複数のレコードのロックを表す行ロック",
+      "つ"
+    ]
+  },
+  "011_storage/008_lock:rules.same-transaction-no-conflict": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "同じトランザクションの行ロックどうしは、モードによらず衝突しない"
+    ]
+  },
+  "011_storage/008_lock:rules.wait-by-kind": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "他のトランザクションの行ロックとモードが衝突するとき",
+      "行ロックの種類ごとに待つか",
+      "要求",
+      "保持",
+      "待つか",
+      "レコードロック",
+      "待つ",
+      "ギャップロック",
+      "待たない",
+      "ネクストキーロック",
+      "挿入意図ロック"
+    ]
+  },
+  "011_storage/008_lock:rules.supremum-request": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "上端レコードへ行ロックを要求する",
+      "要求が挿入意図ロックでない",
+      "何も待たない"
+    ]
+  },
+  "011_storage/008_lock:rules.overtake-waiting-x": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "X のレコードロックかネクストキーロックを要求する",
+      "待っている X のロックを止めている付与済みのロックを、要求するトランザクションが持つ",
+      "待っている X のロックを追い越せる"
+    ]
+  },
+  "011_storage/008_lock:rules.overtake-creates-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待っている X のロックを追い越した",
+      "暗黙のロックで足りる場面でも行ロックを作るか足す"
+    ]
+  },
+  "011_storage/008_lock:rules.no-table-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "テーブルロックは持たない",
+      "MineSQL は `LOCK TABLES` とバイナリログを持たない",
+      "`AUTO_INCREMENT` の採番は、AUTO-INC のロックを取らない形に固定する",
+      "テーブル全体を変える操作は、メタデータロックで直列化する"
+    ]
+  },
+  "011_storage/008_lock:rules.wait-ends-on-remove": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ほかのトランザクションが行ロックを待っているレコードが、インデックスから外れる",
+      "待っていたトランザクションは、エラーにならずに待ちを終え、読み取りか挿入の、待ちの後の手順に進む",
+      "待っていたトランザクション"
+    ]
+  },
+  "011_storage/008_lock:rules.read-committed-inherit": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "READ COMMITTED で、レコードがインデックスから外れるとき",
+      "印の付いたトランザクションの行ロックだけを受け継ぐ",
+      "印がある間は、制約の検査のものでない行ロックも受け継ぐ"
+    ]
+  },
+  "011_storage/008_lock:rules.constraint-check-mark": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "印は、分離レベルによらず、制約の検査のロックを要求したトランザクションに付け、ステートメントの終わりで消す",
+      "制約の検査のロックを要求したトランザクションに印を付ける",
+      "ステートメントの終わりで印を消す"
+    ]
+  },
+  "011_storage/008_lock:rules.wait-error": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待ちがタイムアウトかデッドロックで終わる",
+      "ストレージエンジンはエラーを返す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/008_lock:rules.rc-forget-new-lock": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "READ COMMITTED で、ロック待ちの後に同じレコードに戻れなかった",
+      "新しく取った行ロックの控えを消す",
+      "その後でサーバーが WHERE に合わないと判定しても、行ロックを解放しない"
+    ]
+  },
+  "011_storage/008_lock:rules.release-at-end": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "トランザクションの終わり",
+      "そのトランザクションの行ロックをすべて解放する"
+    ]
+  },
+  "011_storage/008_lock:rules.grant-on-release": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "行ロックを解放した",
+      "解放したレコードの待機キューで、待っているロックを重みの大きい順に付与できるか確かめる"
+    ]
+  },
+  "011_storage/008_lock:rules.grant-only-blocked": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "付与を試すのは、解放したトランザクションが待たせていたロックだけ"
+    ]
+  },
+  "011_storage/008_lock:rules.grant-on-cancel": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待ちを打ち切るときか犠牲者を選んだときに、待っている行ロックを待機キューから外した",
+      "行ロックを解放したときと同じ手順で付与を試す"
+    ]
+  },
+  "011_storage/008_lock:rules.grant-compare-granted-only": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "付与済みのロックと衝突するかを確かめる",
+      "待っているロックとは比べない"
+    ]
+  },
+  "011_storage/008_lock:rules.grant-compare-order": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "付与済みのロックと衝突するかを確かめる",
+      "比べる順は、もとから付与済みのものを古い順、次にこの手順で付与したものを付与した順とする",
+      "もとから付与済みのものを古い順に比べる",
+      "この手順で付与したものを付与した順に比べる"
+    ]
+  },
+  "011_storage/008_lock:rules.wait-slot-count": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待ちスロットの数は 102400 で、設定では変わらない",
+      "待ちスロットの数"
+    ]
+  },
+  "011_storage/008_lock:rules.timeout-rollback": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待ちが上限を越える",
+      "トランザクション全体を戻す設定にしている",
+      "トランザクション全体を戻す",
+      "ロックを待っていたステートメントだけを戻す"
+    ]
+  },
+  "011_storage/008_lock:rules.lock-config": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "サーバーの設定ファイルの値で持つロックの値",
+      "値",
+      "既定",
+      "待ちの上限",
+      "50 秒",
+      "上限を越えたときにトランザクション全体を戻すか",
+      "ステートメントだけを戻す",
+      "デッドロックの検出を切るか",
+      "検出する",
+      "デッドロックの内容をエラーログに出すか",
+      "出さない",
+      "待ちの上限の既定",
+      "秒"
+    ]
+  },
+  "011_storage/008_lock:rules.thread-interval": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "バックグラウンドスレッドは 1 秒ごとに 1 周する",
+      "バックグラウンドスレッド",
+      "1 周の間隔",
+      "秒"
+    ]
+  },
+  "011_storage/008_lock:rules.wake-thread": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "新しい待ちの関係ができる",
+      "待ち始めたスレッドがバックグラウンドスレッドを起こす",
+      "待ち始めたスレッド",
+      "バックグラウンドスレッド"
+    ]
+  },
+  "011_storage/008_lock:rules.wake-thread-on-grant": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "付与の手順で待ちの相手が変わった",
+      "ロックを解放したスレッドがバックグラウンドスレッドを起こす",
+      "ロックを解放したスレッド",
+      "バックグラウンドスレッド"
+    ]
+  },
+  "011_storage/008_lock:rules.round-order": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "バックグラウンドスレッドの 1 周",
+      "前に確かめてから 1 秒以上たっていれば、待ちスロットを見て、上限を越えた待ちを打ち切る。続けて、どの周でも、待っているトランザクションのスナップショットを取り、デッドロックの検出と重みの計算をする",
+      "前に確かめてから 1 秒以上たっていれば、待ちスロットを見て、上限を越えた待ちを打ち切る",
+      "どの周でも、待っているトランザクションのスナップショットを取る",
+      "デッドロックの検出と重みの計算をする",
+      "バックグラウンドスレッド",
+      "前に確かめてからたった時間",
+      "秒"
+    ]
+  },
+  "011_storage/008_lock:rules.no-edge-outside-snapshot": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待ちのグラフに、待ちの相手への辺を引く",
+      "待ちの相手がスナップショットにいない",
+      "辺を引かない"
+    ]
+  },
+  "011_storage/008_lock:rules.one-outgoing-edge": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待ちのグラフ",
+      "どの節点からも出る辺は 1 本以下になる",
+      "本"
+    ]
+  },
+  "011_storage/008_lock:rules.detection-off": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "デッドロックの検出を切る",
+      "デッドロックは待ちの上限で解ける"
+    ]
+  },
+  "011_storage/008_lock:rules.confirm-candidate": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "輪の候補をデッドロックとして扱う前",
+      "候補のトランザクションが、スナップショットを取ったときの待ちスロットにまだいる",
+      "候補のトランザクションが、まだロックを待っている",
+      "デッドロックとして扱う",
+      "誤検出として何もしない",
+      "バックグラウンドスレッド"
+    ]
+  },
+  "011_storage/008_lock:rules.same-slot": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "候補のトランザクションが、スナップショットを取ったときの待ちスロットにまだいるかを確かめる",
+      "待ちスロットの予約番号が変わっていない",
+      "同じトランザクションがいるとみなす"
+    ]
+  },
+  "011_storage/008_lock:rules.victim": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "犠牲者は、輪の中で、戻していない undo ログレコードの数と行ロックの数の和が最も小さいトランザクション",
+      "和が同じ",
+      "輪の並びで後ろのものを選ぶ",
+      "行ロックの数には、待っているものも入れる",
+      "輪は、最後に待ち始めたトランザクションの待ちの相手を先頭に、待ちの相手の順に並べる",
+      "MineSQL はテーブルロックを持たない",
+      "MineSQL のストレージエンジンは 1 つで、トランザクションに対応しないテーブルを持たない",
+      "行ロックの数には、ビットがすべて下りた行ロックも入れる",
+      "MineSQL のストレージエンジンの数",
+      "つ"
+    ]
+  },
+  "011_storage/008_lock:rules.victim-rollback": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "犠牲者のトランザクションは、トランザクション全体を戻す",
+      "犠牲者のトランザクション"
+    ]
+  },
+  "011_storage/008_lock:rules.cancel-waiting": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待ちを打ち切るときと、犠牲者を選んだとき",
+      "待っている行ロックを待機キューから外す",
+      "外した行ロックが待たせていたロックに付与を試す",
+      "バックグラウンドスレッド"
+    ]
+  },
+  "011_storage/008_lock:rules.weight": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "重み(T)",
+      "自分の初めの重みと、自分を待っているトランザクションの重みの合計",
+      "初めの重み(T) + Σ 重み(U)",
+      "待っているトランザクション",
+      "T を直接待っているトランザクション (待ちのグラフで T に入る辺の元)",
+      "輪のない待ちのグラフの重み",
+      "待っているトランザクションは A、B、C、D の 4 つ (n = 4)。A は待ちのグラフの外のトランザクションを待つ。B と C は A を待ち、D は B を待つ。長く待っているのは D だけ",
+      "引き上げ値",
+      "初めの重みは A = 1、B = 1、C = 1、D = 4",
+      "重み(D)",
+      "重み(C)",
+      "重み(B)",
+      "1 + 重み(D)",
+      "重み(A)",
+      "1 + 重み(B) + 重み(C)",
+      "重み(A) = 7、重み(B) = 5、重み(C) = 1、重み(D) = 4",
+      "待ちのグラフの葉から順に足し上げる"
+    ]
+  },
+  "011_storage/008_lock:rules.initial-weight": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "初めの重み(T) を決める",
+      "T が長く待っている",
+      "引き上げ値",
+      "長く待っていないトランザクションの初めの重み",
+      "長く待っているトランザクションが後回しにされ続けないようにする"
+    ]
+  },
+  "011_storage/008_lock:rules.long-waiting": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "T が長く待っているとは、`予約番号(T) + 2n < 予約の総数` が成り立つこと",
+      "スナップショットの中の、待っているトランザクションの数",
+      "予約番号(T)",
+      "T が待ちスロットに入ったときの、T 自身を数える前の予約の総数の値",
+      "予約の総数",
+      "待ちスロットに入った回数の通算で、スナップショットを取る直前の値",
+      "T が待つ間に 2n 以上のトランザクションが待ちに入れば、成り立つ",
+      "予約番号(T) + 2n"
+    ]
+  },
+  "011_storage/008_lock:rules.boost-value": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "引き上げ値",
+      "足し上げた重みを収める符号付き整数の幅",
+      "ビット",
+      "足し上げた重みが 32 ビットの符号付き整数に収まるように抑える"
+    ]
+  },
+  "011_storage/008_lock:rules.publish-weight": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "バックグラウンドスレッドが重みを計算して公開し、ロックの付与で使う",
+      "バックグラウンドスレッド"
+    ]
+  },
+  "011_storage/008_lock:rules.weight-before-publish": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "トランザクションの開始時の重みは 0 で、公開するまでは前の値のまま変わらない",
+      "トランザクションの開始時の重み"
+    ]
+  },
+  "011_storage/008_lock:rules.cycle-weight-unpublished": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待ちの輪に入ったトランザクションの重みは、足し上げの直後には公開しない"
+    ]
+  },
+  "011_storage/008_lock:rules.victim-weight": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "犠牲者を選んだ",
+      "犠牲者の重みを 0 とする",
+      "輪を犠牲者の次から始まる道とみなして足し上げ直して公開する",
+      "犠牲者の重み"
+    ]
+  },
+  "011_storage/008_lock:rules.cycle-weight-unpublished-round": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "デッドロックの検出を切っているときと、輪の候補が誤検出だったとき",
+      "待ちの輪に入ったトランザクションの重みは、この周回では公開しない"
+    ]
+  },
+  "011_storage/008_lock:rules.auto-inc-mutex-only": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "AUTO_INCREMENT の採番のロックのモードが 2",
+      "どの挿入も、AUTO-INC のテーブルロックを取らず、ミューテックスだけを取る"
+    ]
+  },
+  "011_storage/008_lock:rules.auto-inc-mutex-scope": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ミューテックスはテーブルごとに 1 つあり、カウンタから値を予約する間だけ持つ",
+      "テーブルごとのミューテックスの数",
+      "つ"
+    ]
+  },
+  "011_storage/008_lock:rules.auto-inc-explicit-value": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "明示した値でカウンタを進める",
+      "カウンタから値を予約するときと同じミューテックスを持つ"
+    ]
+  },
+  "011_storage/008_lock:rules.auto-inc-split-reservation": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "AUTO_INCREMENT の採番のロックのモードが 2 で、行数の分からない挿入をする",
+      "値の予約を何回かに分けて行う",
+      "同時に挿入する他のステートメントと、値が交互に並ぶことがある"
+    ]
+  },
+  "011_storage/008_lock:rules.auto-inc-mode-fixed": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "AUTO_INCREMENT の採番のロックのモードは 2 に固定し、設定を持たない",
+      "MineSQL は AUTO-INC のテーブルロックを持たない",
+      "AUTO_INCREMENT の採番のロックのモード"
+    ]
+  },
+  "src/pages/lock-operate/controls.tsx": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "操作するトランザクション",
+      "分離レベル",
+      "始める",
+      "続きを進める",
+      "トランザクション全体を戻す",
+      "コミットする",
+      "まで {…}",
+      "キーの範囲",
+      "から",
+      "読み方",
+      "範囲を読む",
+      "キー",
+      "1 件を {…} で読む",
+      "更新する",
+      "削除する",
+      "挿入する",
+      "パージで消す",
+      "バックグラウンドスレッドを 1 周させる",
+      "待ちの上限まで時刻を進める",
+      "例で見る: {…} 最初の状態に戻す"
+    ]
+  },
+  "src/pages/lock-operate/examples.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "範囲の読み取りが挿入を待たせる",
+      "暗黙のロックを通常の行ロックに変える",
+      "後から待ったトランザクションに先に付与する",
+      "2 つの更新がデッドロックになる",
+      "同じキーの挿入がデッドロックになる",
+      "待ちの上限を越えても、行ロックは残る",
+      "レコードが消えても、ギャップを守り続ける"
+    ]
+  },
+  "src/pages/lock-operate/explanation.tsx": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "色の付いた行が、このステップに当てはまる",
+      "このシミュレーションが、仕様から省いている点と変えている値",
+      "項目",
+      "仕様",
+      "このシミュレーション"
+    ]
+  },
+  "src/pages/lock-operate/graph-view.tsx": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "{…} 秒待っている。重み {…}",
+      "待ちが終わり、続きを進める前",
+      "待ちスロットに入る前",
+      "待っていない",
+      "トランザクションは無い",
+      "undo ログレコード {…} 件",
+      "行ロック {…} つ。和は {…}",
+      "色 {…}",
+      "待ちのグラフ 矢印は、待っているトランザクションから待ちの相手へ引く。時刻 {…} 秒、予約の総数 {…}",
+      "待ちのグラフ"
+    ]
+  },
+  "src/pages/lock-operate/leaf-view.tsx": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "上端",
+      "ビットがすべて下りていて、どのレコードも守っていない",
+      "待ち",
+      "リーフノードのレコードと、行ロック レコードを押すと、その待機キューを下に示す",
+      "レコード",
+      "ロックテーブルに、行ロックは無い",
+      "{…} の待機キュー",
+      "左が先頭",
+      "待ちスロットに入る前",
+      "待ちの相手 {…}",
+      "待っている。重み {…}、{…}",
+      "付与済み",
+      "行ロックは無い"
+    ]
+  },
+  "src/pages/lock-operate/meta.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "シミュレーション",
+      "どのロックがどの範囲を守って何を待たせるか。解放の後に誰が先に付与され、デッドロックでは誰が戻されるか"
+    ]
+  },
+  "src/pages/lock-operate/page.tsx": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "例「{…}」の操作をする",
+      "結果",
+      "まだ終わっていない",
+      "{…} の行ロック (付与済み)",
+      "待っている行ロック",
+      "暗黙のロック (色は、その ID のトランザクション)",
+      "待機キューを示しているレコード",
+      "このステップで見る場所",
+      "待ちの輪",
+      "行ロックは、1 つを 1 行に描く。帯は、レコードかその左のギャップのうち、守る範囲に付く",
+      "上端は、レコードのリストの終わりに置く、行を持たないレコード。上端の行ロックは、ギャップだけを守る",
+      "ビットがすべて下りた行ロックは、どのレコードも守らないが、帯の無い行として残り、和にも数える",
+      "取り消し線は、削除マーク",
+      "枠が破線のトランザクションは、始まっていないか、終わっている",
+      "「和」は、犠牲者を選ぶときに比べる、undo ログレコードの数と行ロックの数の和",
+      "「色」は、輪を探すときに付けた色の番号"
+    ]
+  },
+  "src/pages/lock-operate/rule-title.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "クラスタ化インデックスの暗黙のロック",
+      "行ロックを要求する前の、暗黙のロックの扱い",
+      "暗黙のロックの持ち主が、十分に強い行ロックを持つとき",
+      "暗黙のロックを通常の行ロックに変えない場面",
+      "暗黙のロックで足りる要求",
+      "変更・挿入したレコードを守るロック",
+      "1 つの行ロックが表す範囲",
+      "同じトランザクションの行ロックどうし",
+      "上端レコードへの要求",
+      "上端レコードが受け継ぐ行ロックの種類",
+      "自分が十分に強いロックを持つかの決め方",
+      "十分に強いロックの条件",
+      "上端レコードでの、十分に強いロック",
+      "ネクストキーロックの要求で、先に見るロック",
+      "レコードロックを持っているときの、ネクストキーロックの要求",
+      "ギャップロックを足すとき",
+      "衝突の検査",
+      "衝突の検査での、待っているロックの扱い",
+      "待っている X のロックの追い越し",
+      "追い越したときに作る行ロック",
+      "付与できないロックの行き先",
+      "新しく作る行ロックを入れる位置",
+      "ビットがすべて下りた行ロックを使い直すときの位置",
+      "待っている行ロックを作った後",
+      "待つ前のページのラッチ",
+      "バックグラウンドスレッドを起こすとき",
+      "付与の手順で、バックグラウンドスレッドを起こすとき",
+      "行ロックのモードを決める側",
+      "READ COMMITTED で取る行ロック",
+      "READ COMMITTED で、WHERE に合わない行の行ロック",
+      "READ COMMITTED で、削除マークつきのレコードの行ロック",
+      "READ COMMITTED で、待ってから得た行ロック",
+      "READ COMMITTED で、同じレコードに戻れなかったとき",
+      "重複の検査をする時点",
+      "重複の検査で取るロックのモード",
+      "READ COMMITTED での重複の検査",
+      "制約の検査をしたトランザクションに付ける印",
+      "挿入の待ちが終わった後",
+      "挿入したレコードが受け継ぐ行ロック",
+      "インデックスから外れるレコードの行ロック",
+      "行ロックを受け継ぐ順",
+      "READ COMMITTED での、行ロックの受け継ぎ",
+      "インデックスから外れるレコードを待っていたトランザクション",
+      "トランザクションの終わりの行ロック",
+      "行ロックを解放した後",
+      "待っている行ロックを待機キューから外した後",
+      "付与を試すロック",
+      "付与のときに比べるロック",
+      "付与のときに比べる順",
+      "待ちがタイムアウトかデッドロックで終わるとき",
+      "待ちの上限を越えたときに戻す範囲",
+      "待っている行ロックを待機キューから外すとき",
+      "バックグラウンドスレッドが 1 周する間隔",
+      "バックグラウンドスレッドの 1 周の順",
+      "スナップショットにいないトランザクションへの辺",
+      "待ちのグラフの、1 つの節点から出る辺の数",
+      "輪の候補の確かめ方",
+      "候補のトランザクションが、待ちスロットにまだいるかの確かめ方",
+      "犠牲者の選び方",
+      "犠牲者のトランザクションが戻す範囲",
+      "初めの重み",
+      "長く待っているトランザクションの条件",
+      "重みの公開",
+      "公開されるまでの重み",
+      "輪に入ったトランザクションの重みを公開しない時点",
+      "犠牲者を選んだ後の、輪の中の重み"
+    ]
+  },
+  "src/pages/lock-operate/scale.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ページの数と、ロックの付け替え",
+      "ページの分割、マージ、再編成でレコードが動くと、行ロックのビットを移動先に移す。レコードを削除と挿入で置き換える更新は、行ロックを下端レコードに一時的に置いて戻す",
+      "リーフノードは 1 枚で、レコードは {…} 件まで。分割もマージもせず、更新はレコードを置き換えない",
+      "キーと、他のカラム",
+      "主キーは、どの型の値でもよい",
+      "主キーは 1 から {…} までの整数。他のカラムの値は描かない",
+      "セカンダリインデックスと、外部キー",
+      "セカンダリインデックスのレコードにもロックを取る。外部キーの検査でも、共有のロックを取る",
+      "省く。テーブルはクラスタ化インデックスだけを持ち、外部キーを持たない",
+      "ロックを取らない SELECT",
+      "Consistent Read は行ロックを取らず、Read View で行のバージョンを選ぶ",
+      "省く。読む操作は、FOR SHARE と FOR UPDATE だけ",
+      "範囲を読む向き",
+      "逆順の走査を始めるときは、最初に位置づけたレコードの次のレコードに、ギャップロックを取る",
+      "昇順の走査だけ",
+      "WHERE に合わない行",
+      "READ COMMITTED では、サーバーが WHERE に合わないと判定した行の、新しく取った行ロックを解放する",
+      "条件は、キーの範囲だけ。合わないと判定するのは、範囲の終わりを越えたレコードだけ",
+      "上端レコードにロックを取らずに止まる場合",
+      "行を返さずに 100 レコード以上を読み進めた呼び出しでは、直前のレコードが範囲の終わりを越えていれば、上端レコードにロックを取らない",
+      "省く。レコードは {…} 件までなので、起きない",
+      "更新と削除",
+      "WHERE の条件に合う、いくつの行でも変えられる。READ COMMITTED の UPDATE は、クラスタ化インデックスを走査するとき、ロックされたレコードを待たない",
+      "キーを 1 つ指定する、一意なキーの等値検索だけ。ロックされたレコードを待つ",
+      "変更するレコードの暗黙のロック",
+      "クラスタ化インデックスのレコードを変更するときにも、行ロックを要求する前に、暗黙のロックを通常の行ロックに変える",
+      "探索か重複の検査で既に変えているので、レコードを変更するステップでは変えない",
+      "ステートメントだけを戻すとき",
+      "ステートメントが途中まで変えた行を戻す。REPEATABLE READ では、変更を取り消すレコードの暗黙のロックを、通常の行ロックに変える",
+      "どのステートメントも、行を変える前にだけ待つ。待ちを打ち切ったときに、戻す行は無い",
+      "トランザクション ID",
+      "読み書きのトランザクションになるときに割り当てる。FOR SHARE で読むだけなら、割り当てない",
+      "トランザクションを始めたときに割り当てる",
+      "undo ログ、redo ログと、コミットの手順",
+      "コミットは、undo ログの状態を書き換えてコミットを記録し、行ロックを解放し、redo ログを同期する",
+      "行ロックの解放だけを見せる。undo ログレコードは、数だけを数える",
+      "ロールバック",
+      "undo ログレコードを新しい順に 1 件ずつ読み、行を戻す。削除マークつきに戻したレコードは、戻したバージョンを見る Read View が無ければ消す",
+      "行を戻す処理は 1 ステップ。削除マークつきに戻したレコードは、残したままにする",
+      "パージ",
+      "削除マークつきのレコードを、どの Read View からも見えなくなった後に消す",
+      "Read View を見ない。削除したトランザクションが終わっていれば、ボタンで消せる",
+      "ロックテーブルとビットマップ",
+      "行ロックを、ページ ID をキーにしたハッシュで持つ。ラッチは 512 の区画に分けて持つ。ビットを立てるのは、ビットマップにそのレコードの位置がある場合だけ",
+      "ページは 1 枚なので、ページ ID で引かない。ラッチは描かない。ビットマップには、どのレコードの位置もある",
+      "ページのラッチと mini-transaction",
+      "待つ前にページのラッチを解放し、待ちの後に、新しい mini-transaction で取る。すぐに取れなければ、保存したキーで探し直す",
+      "文だけで示す。待ちの後は、いつもすぐに取れる",
+      "待ちスロット",
+      "数は 102400 で、設定では変わらない。待ち始めた時刻と待ちの上限を持つ",
+      "描かない。待ち始めてからの秒数を、待ちのグラフに示す。上限を越えたかは、待ち始めた順に確かめる",
+      "バックグラウンドスレッドが動くとき",
+      "1 秒ごとに 1 周する。新しい待ちの関係ができたときと、付与の手順で待ちの相手が変わったときにも、起こされて動く",
+      "ボタンを押したときだけ、1 周する。時刻も、1 周するたびに 1 秒進む",
+      "輪の候補を確かめるとき",
+      "スナップショットの後に、候補のトランザクションが待ちを終えていれば、誤検出として何もしない",
+      "1 周の間にほかのトランザクションは進まないので、誤検出は起きない",
+      "輪を探し始める順",
+      "色を付けていない節点を 1 つ選ぶ。選ぶ順は、仕様で決めていない",
+      "T1 から T4 の順に選ぶ",
+      "犠牲者を戻す処理",
+      "バックグラウンドスレッドは、戻す印を付けて待ちを終わらせる。行を戻すのは、犠牲者のトランザクション",
+      "バックグラウンドスレッドの 1 周に続けて、犠牲者を戻すところまで進む",
+      "待ちが終わったトランザクション",
+      "待ちが終わると、ステートメントの続きに進む",
+      "「続きを進める」を押すまで止まっている。その間に、ほかのトランザクションを操作できる",
+      "サーバーの設定ファイルの値",
+      "待ちの上限、上限を越えたときにトランザクション全体を戻すか、デッドロックの検出を切るか、デッドロックの内容をエラーログに出すかを変えられる",
+      "既定の値だけ。上限は {…} 秒で、越えたらステートメントだけを戻す。デッドロックを検出し、エラーログには出さない",
+      "テーブルごとのミューテックスで、カウンタの読み書きを直列化する",
+      "省く。挿入する行の主キーは、いつも指定する"
+    ]
+  },
+  "src/pages/lock-operate/server.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "レコードロック",
+      "ギャップロック",
+      "ネクストキーロック",
+      "挿入意図ロック",
+      "上端レコード",
+      "レコード {…}",
+      "{…} の{…}"
+    ]
+  },
+  "src/pages/lock-operate/simulate/change.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "{…} が、{…} {…}",
+      "に削除マークを付ける",
+      "を更新する",
+      "レコードのトランザクション ID が {…} になり、暗黙のロックで守られる",
+      "{…} の挿入を、重複のエラーで終える",
+      "削除マークのない、同じキー {…} のレコードがある。{…} の行ロックは残る",
+      "{…} が挿入する位置の、次のレコードを見る",
+      "{…} が次のレコードで、挿入を待たせるロックは無い",
+      "{…} が、{…} に、待っている {…}を作る",
+      "次のレコードの {…}が、ギャップを守っている。待ちの相手は {…}",
+      "{…} の挿入は、重複のエラーになった",
+      "{…} が、{…} の削除マークを外す",
+      "挿入の代わりに、同じキーのレコードを変える。トランザクション ID が {…} になり、暗黙のロックで守られる",
+      "{…} が、{…} を挿入した",
+      "{…} が、{…} を挿入する",
+      "行ロックは作らない。レコードのトランザクション ID {…} が、暗黙のロックになる"
+    ]
+  },
+  "src/pages/lock-operate/simulate/finish.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "トランザクション ID {…} は、進行中でなくなる",
+      "トランザクション ID {…} は、進行中でなくなる。{…} の暗黙のロックも無くなる",
+      "{…} をコミットする",
+      "{…} の行ロックは、すべて解放された",
+      "{…} を消す",
+      "{…} が変えた行を、すべて変更前に戻す",
+      "{…} のロールバックを終える",
+      "{…} の行は変更前に戻り、行ロックはすべて解放された",
+      "{…} を、パージで消す",
+      "{…} に、行ロックは無かった",
+      "{…} が、インデックスから外れた"
+    ]
+  },
+  "src/pages/lock-operate/simulate/grant.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "{…} の {…}に、{…} で付与を試す",
+      "{…}と衝突する。待ちの相手を {…} に変え、バックグラウンドスレッドを起こす",
+      "{…}と衝突する。待ちの相手は {…} のまま",
+      "付与する。{…} の待ちは終わる",
+      "{…} (重み {…})",
+      "{…} で {…} を待つロックを、付与を試す順に並べる",
+      "{…} の {…}を解放する",
+      "ビットがすべて下りた行ロックなので、待機キューから外すレコードは無い",
+      "{…} のロックを、待機キューから外す"
+    ]
+  },
+  "src/pages/lock-operate/simulate/inherit.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "{…} にある {…} の行ロックを、ギャップロックとして受け継ぐ",
+      "{…} の行ロックは、{…} がギャップロックとして受け継ぎ、ネクストキーロックとして持つ",
+      "{…} の行ロックは、{…} がギャップロックとして受け継ぐ",
+      "READ COMMITTED の {…} の行ロックは、受け継がない",
+      "{…} の待ちは、エラーにならずに終わる"
+    ]
+  },
+  "src/pages/lock-operate/simulate/read.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "範囲の終わりを越えているので、WHERE に合わない",
+      "削除マークつきなので、サーバーに返さない",
+      "{…} の {…}を、解放せずに残す",
+      "{…}。待ってから得た行ロックなので、その場では解放しない",
+      "{…} の {…}を、その場で解放する",
+      "{…} に、ロックを取らずに止まる",
+      "キー {…} のレコードは無い",
+      "ページの終わりに達した",
+      "範囲の終わりと同じキー {…} のレコードを、既に読んでいる"
+    ]
+  },
+  "src/pages/lock-operate/simulate/request.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "{…} の暗黙のロックを、通常の行ロックに変える",
+      "トランザクション ID {…} は、進行中の {…} のもの。{…} の付与済みの X のレコードロックになる",
+      "変更で書くトランザクション ID が暗黙のロックになるので、行ロックは作らない",
+      "{…} が、{…} に {…}を要求する",
+      "ページに行ロックは無いので、衝突を確かめずに作る",
+      "{…} のビットは、既に立っている",
+      "既にある 1 つの行ロックに、{…} のビットを立てる",
+      "{…} は、{…} に {…}を既に持っている",
+      "レコードの分は、既に持つレコードロックで足りる。{…}も持っているので、足さない",
+      "レコードの分は、既に持つレコードロックで足りる。{…} のギャップロックだけを足す",
+      "{…}と衝突する。待ちの相手は {…}",
+      "{…} に、待つ必要のあるロックは無い",
+      "{…} が待たせている、{…}を追い越す"
+    ]
+  },
+  "src/pages/lock-operate/simulate/round.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "{…} の待ちを打ち切る",
+      "{…} 秒待ち、上限の {…} 秒を越えた。{…} はステートメントだけを戻し、付与済みの行ロックを持ち続ける",
+      "{…} は輪に入っているので、まだ公開しない",
+      "公開する重みは、{…}",
+      "重みを、待ちのグラフの葉から順に足し上げる",
+      "{…} は、スナップショットを取ったときの待ちスロットにいて、まだロックを待っている",
+      "。和が同じなので、並びで後ろの {…} を選ぶ",
+      "{…} を犠牲者に選び、戻す印を付ける",
+      "和は、輪の並びの順に {…}{…}",
+      "輪の中の重みを足し上げ直して、公開する",
+      "犠牲者の {…} を 0 とし、{…} の順に足し上げる。{…}",
+      "{…} の待っている行ロックを、待機キューから外す",
+      "待っているトランザクションのスナップショットを取る",
+      "待っているトランザクションは無い",
+      "{…} は {…} を待つ",
+      "デッドロックは無い",
+      "上限を越えた待ちを打ち切った",
+      "待ちは残り、重みだけが新しくなった",
+      "{…} を犠牲者にして、トランザクション全体を戻した"
+    ]
+  },
+  "src/pages/lock-operate/simulate/run.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "レコード {…} を更新する",
+      "レコード {…} を削除する",
+      "レコード {…} を挿入する",
+      "レコード {…}",
+      "{…} から {…} までの範囲",
+      "{…} を {…} で読む",
+      "{…} が、{…} で始める",
+      "{…} が、{…}",
+      "{…} が、待ちの終わったステートメントの続きを進める",
+      "{…} をコミットする",
+      "{…} のトランザクション全体を戻す",
+      "バックグラウンドスレッドを 1 周させる",
+      "待ちの上限まで時刻を進める",
+      "レコード {…} をパージで消す",
+      "{…} のトランザクションを始める",
+      "トランザクション ID は {…}、分離レベルは {…}",
+      "{…} は、行ロックをまだ持たない",
+      "時刻を {…} 秒進める",
+      "最も長い待ちは {…} 秒で、上限の {…} 秒をまだ越えていない",
+      "次にバックグラウンドスレッドを 1 周させると、上限を越えた待ちが見つかる"
+    ]
+  },
+  "src/pages/lock-operate/simulate/snapshot.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "{…} から {…} へ、待ちのグラフの辺を辿る",
+      "{…} に、色 {…} を付ける",
+      "{…} から {…} へ辿ると、今の色の節点に戻る",
+      "{…} を、輪の候補とする",
+      "{…} から出る辺は無いので、辿りを終える",
+      "{…} から {…} へ辿ると、前の色の節点に達するので、辿りを終える",
+      "待ちの相手の {…} は、スナップショットにいない"
+    ]
+  },
+  "src/pages/lock-operate/simulate/statement.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "{…} が読んだ行は無い",
+      "{…} が、{…} を読んだ",
+      "{…} が変える行は無い",
+      "{…} が、{…} を{…}した",
+      "更新",
+      "削除",
+      "ページの変更回数は、保存した {…} と{…}",
+      "同じ",
+      "違う {…}",
+      "{…} のカーソルの位置を戻し、{…} からやり直す",
+      "{…}。{…} はもう無いので、次のレコードへ進める",
+      "{…} の挿入を、位置を探すところからやり直す",
+      "{…} を挿入する位置を、探し直す"
+    ]
+  },
+  "src/pages/lock-operate/simulate/wait.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "{…} の{…}{…}",
+      "待っている",
+      "{…} のカーソルの位置を保存し、ページのラッチを解放する",
+      "{…} のキーのコピーと、ページの変更回数 {…} を保存する",
+      "{…} が、待ちスロットに入って止まる",
+      "待ちの相手は {…}、予約番号は {…}。新しい待ちの関係ができたので、バックグラウンドスレッドを起こす",
+      "{…} は待っている。待ちの相手は {…}",
+      "{…} の待ちが輪になった。バックグラウンドスレッドを 1 周させると見つかる"
+    ]
+  },
+  "src/pages/lock-overview/figures/deadlock.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待ちのグラフの輪を見つけ、犠牲者を選ぶ様子",
+      "色 1",
+      "色 2",
+      "それぞれが、スナップショットのときの待ちスロットにまだいる",
+      "それぞれが、まだロックを待っている",
+      "和 10",
+      "和 3",
+      "犠牲者",
+      "C (和 3)",
+      "重み 1",
+      "重み 2",
+      "重み 3",
+      "重み 0",
+      "1. 輪を探す",
+      "矢印は、待ちの相手を指す",
+      "A から辿ると、色 1 の A に戻るので、輪の候補になる",
+      "D から辿ると、前の色の A に達するので、輪ではない",
+      "2. 候補を確かめる",
+      "どちらかが違えば、誤検出として何もしない",
+      "3. 和が最も小さい犠牲者を選ぶ",
+      "和は、戻していない undo ログレコードの数と、行ロックの数",
+      "最後に待ち始めた C の、待ちの相手の A を先頭に並べる",
+      "B と C は和が同じなので、後ろの C を選ぶ",
+      "C は、トランザクション全体を戻す",
+      "4. 残りの重みを足し上げ直す",
+      "犠牲者を 0 とし、その次の A から順に足す",
+      "重み (A) = 1 + 重み (D) = 2",
+      "重み (B) = 1 + 重み (A) = 3"
+    ]
+  },
+  "src/pages/lock-overview/figures/implicit.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "キー 25",
+      "トランザクション ID 101 (T1)",
+      "暗黙のロックが、ほかのトランザクションの要求で通常の行ロックに変わる様子",
+      "T1 が挿入したレコード",
+      "ロックテーブル",
+      "このレコードの行ロックは無い",
+      "T2 の要求",
+      "FOR UPDATE で読む",
+      "T1 のレコードロック",
+      "X、付与済み",
+      "T2 のレコードロック",
+      "X、待っている",
+      "T1 が挿入した後",
+      "1. トランザクション ID を見て、T1 が進行中だと知る",
+      "2. T1 の代わりに、T1 の行ロックを作る",
+      "3. 自分の要求",
+      "T2 が要求した後",
+      "T2 は T1 を待つ",
+      "行ロックを作るのは、行ロックが要る場面になってからなので、ほかのトランザクションが触れないレコードには作らずに済む",
+      "T1 が自分の挿入したレコードを FOR UPDATE で読むときも、同じように行ロックに変える"
+    ]
+  },
+  "src/pages/lock-overview/figures/kinds.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "レコードロック",
+      "ギャップロック",
+      "ネクストキーロック",
+      "挿入意図ロック",
+      "レコードを守る",
+      "ギャップを守る",
+      "レコードと、その前のギャップを守る",
+      "ギャップへの挿入を待つ",
+      "行ロックの 4 つの種類が守る範囲と、重なったときに待つか",
+      "レコード 10",
+      "ギャップ",
+      "レコード 20",
+      "レコード 30",
+      "要求 (行)、相手の行ロック (列)",
+      "待つ",
+      "待たない",
+      "レコード 20 への行ロックが守る範囲",
+      "ほかのトランザクションの行ロックと重なったときに待つか",
+      "S と S は両立するので、待たない。どちらかが X のときは、種類の組で決まる",
+      "上端レコードへの要求は、挿入意図ロックでなければ、何も待たない"
+    ]
+  },
+  "src/pages/lock-overview/figures/move.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "レコードが動く、増える、消えるときに、行ロックが移る先",
+      "ページの分割",
+      "レコードが動く",
+      "元のページ",
+      "移した先のページ",
+      "レコードの挿入",
+      "キー 22 を挿入する",
+      "インデックスから外れる",
+      "キー 20 が外れる",
+      "変わる前",
+      "変わった後",
+      "30 に行ロックがある",
+      "30 の行ロックのビットを、移した先のページの行ロックに移す",
+      "30 にネクストキーロックがある",
+      "受け継ぐ",
+      "30 の前のギャップが、2 つに分かれる",
+      "22 が、30 の行ロックをギャップロックとして受け継ぐ",
+      "受け継ぐのは、ギャップロックとネクストキーロックだけ",
+      "20 にネクストキーロックがある",
+      "20 と 30 の前のギャップが、1 つになる",
+      "30 が、20 の行ロックをギャップロックとして受け継ぐ",
+      "挿入意図ロックは受け継がない",
+      "レコードが消えても、次のレコードがギャップロックを受け継ぐので、守っていた範囲が保たれる",
+      "READ COMMITTED では、レコードが外れるときに、制約の検査の印が付いたトランザクションの行ロックだけを受け継ぐ"
+    ]
+  },
+  "src/pages/lock-overview/figures/queue.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "T1 がコミットした後に、待っているロックを重みの大きい順に付与する様子",
+      "T1 の X",
+      "付与済み",
+      "T2 の S",
+      "T1 を待つ、重み 1",
+      "T3 の X",
+      "T1 を待つ、重み 5",
+      "T4 の S",
+      "T1 を待つ、重み 3",
+      "1. T3 (重み 5)",
+      "衝突しないので付与する",
+      "2. T4 (重み 3)",
+      "T3 と衝突し、T3 を待つ",
+      "3. T2 (重み 1)",
+      "T3 を待つ",
+      "コミットの前の、レコード r の待機キュー",
+      "付与済みのロックの後ろに、待っているロックが、待ち始めた順に並ぶ",
+      "T1 がコミットして、行ロックを解放する",
+      "T1 を待っていたロックを重みの大きい順に取り出し、付与済みのロックとだけ比べる",
+      "待機キューの先頭へ移す",
+      "コミットの後の待機キュー",
+      "T3 は、別のレコードで 4 つのトランザクションを待たせているので、重みが大きい",
+      "多くのトランザクションを待たせている T3 を先に進めると、待ちの総量が減る"
+    ]
+  },
+  "src/pages/lock-overview/figures/statements.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "レコード 10",
+      "ギャップ",
+      "レコード 20",
+      "レコード 30",
+      "一意なキーの等値検索",
+      "範囲の走査",
+      "挿入",
+      "キー 20 を読む",
+      "キー 15 から 25 までを読む",
+      "キー 22 を挿入する",
+      "同じステートメントが、分離レベルごとに取る行ロック",
+      "レコードロック",
+      "ネクストキーロック",
+      "ギャップロック",
+      "待つときの挿入意図ロック",
+      "すぐ解放",
+      "範囲の走査は、読んだレコードの前のギャップも守るので、同じロック読み取りを繰り返しても行が増えない",
+      "レコードロックだけを取るので、読んだ範囲への挿入は止まらない。WHERE に合わないレコード 30 のロックは、すぐに解放する",
+      "どちらの分離レベルでも、挿入は、ギャップを守るほかのトランザクションがいなければ、行ロックを作らない",
+      "挿入したレコードは、暗黙のロックで守られる"
+    ]
+  },
+  "src/pages/lock-overview/figures/table.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロックテーブルから行ロックを引き、ビットマップがページのレコードを指す様子",
+      "ハッシュ",
+      "ページ ID 7",
+      "ページ ID 9",
+      "ページ ID 12",
+      "行ロック",
+      "トランザクション T1",
+      "モードは X",
+      "種類はネクストキーロック",
+      "付与済み (待っている印なし)",
+      "ビットマップ",
+      "ほかの行ロック",
+      "トランザクション T2",
+      "モードは S",
+      "種類はギャップロック",
+      "ページ",
+      "引く",
+      "次",
+      "1 のビットに対応するレコードに、ロックがある",
+      "1 つの行ロックが、同じページの複数のレコードのロックを表す。ここでは、レコード 20 と 30 のロックを 1 つで表す",
+      "ビットマップの位置は、ページ内のレコードの通し番号に対応する",
+      "トランザクション、モード、種類のどれかが違えば、別の行ロックになる"
+    ]
+  },
+  "src/pages/lock-overview/figures/thread.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "バックグラウンドスレッドが 1 周ですること",
+      "前の周から 1 秒たつ",
+      "新しい待ちの関係ができる",
+      "付与で待ちの相手が変わる",
+      "待ちスロット",
+      "上限の 50 秒を越えた待ちを探す",
+      "スナップショット",
+      "待っているトランザクションを集める",
+      "デッドロックの検出",
+      "待ちの輪を探す",
+      "重み",
+      "待ちの相手へ、順に足し上げる",
+      "待ちを打ち切る",
+      "犠牲者に戻す印を付ける",
+      "公開して、付与で使う",
+      "1 周を始めるきっかけ",
+      "1 周ですること",
+      "あれば",
+      "待ちスロットは、前に確かめてから 1 秒以上たっているときだけ見る。残りの 3 つは、どの周でもする",
+      "ロックを要求するスレッドは、待ちの関係を辿らない。辿るのは、このスレッドだけになる"
+    ]
+  },
+  "src/pages/lock-overview/figures/weight.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "重みを、待ちのグラフの葉から順に足し上げる様子",
+      "D (長く待っている)",
+      "初めの重み 4 → 重み 4",
+      "1 + 4 → 重み 5",
+      "初めの重み 1 → 重み 1",
+      "1 + 5 + 1 → 重み 7",
+      "グラフの外の",
+      "トランザクション",
+      "予約番号 + 2n < 予約の総数 なら",
+      "長く待っている",
+      "初めの重みは、長く待っていれば引き上げ値",
+      "それ以外は 1",
+      "重み (T) = 初めの重み (T) + T を直接待っているトランザクションの重みの合計",
+      "矢印は、待ちの相手を指す。待っているトランザクションは 4 つ (n = 4)",
+      "破線の先はスナップショットにいないので、辺を引かない",
+      "長く待っているトランザクションの引き上げ",
+      "引き上げ値 = min(n, ⌊10^9 / n⌋)。n = 4 では 4",
+      "予約番号は、待ちスロットに入る直前の予約の総数。待つ間に 2n 以上が待ちに入れば、予約番号 + 2n < 予約の総数 が成り立つ",
+      "引き上げるのは、長く待っているトランザクションが後回しにされ続けないようにするため"
+    ]
+  },
+  "src/pages/lock-overview/figures/whole.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "2 つのトランザクションが同じレコードをロックしようとしたときに、要求がたどる先",
+      "リーフノードのレコードとギャップ",
+      "暗黙のロック",
+      "変えたレコードを守る",
+      "行ロックの種類",
+      "レコードかギャップか",
+      "ステートメントが取るロック",
+      "読む・変える・挿入する",
+      "トランザクションの終わり",
+      "行ロックを持つ",
+      "同じレコードで待つ",
+      "ロックテーブル",
+      "ページ ID で引く",
+      "待機キュー",
+      "T1 は付与済み",
+      "T2 は待っている",
+      "付け替えと受け継ぎ",
+      "重み",
+      "バックグラウンドスレッド",
+      "待ちスロット",
+      "解放する",
+      "要求する",
+      "要求されると、行ロックに変わる",
+      "選ぶ",
+      "並べる",
+      "付与の順",
+      "計算する",
+      "上限を越えた待ちを打ち切る",
+      "T2 のスレッドは、ここに入って止まる",
+      "行ロックを移す"
+    ]
+  },
+  "src/pages/lock-overview/levels.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "全体",
+      "行ロックの種類",
+      "ステートメントが取るロック",
+      "ロックテーブル",
+      "暗黙のロック",
+      "待機キュー",
+      "バックグラウンドスレッド",
+      "デッドロックの検出",
+      "重み",
+      "付け替えと受け継ぎ"
+    ]
+  },
+  "src/pages/lock-overview/meta.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "概要",
+      "2 つのトランザクションが同じレコードをロックしようとすると、後の要求はどこで待ち、だれが付与するか"
+    ]
+  },
+  "src/pages/lock-overview/parts.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "先に行ロックを付与されたトランザクション",
+      "T1 と同じレコードに、T1 の行ロックと衝突する行ロックを要求したトランザクション",
+      "トランザクションの終わり",
+      "コミットか、トランザクション全体のロールバック。トランザクションの行ロックをすべて解放する",
+      "ページの分割、レコードの挿入、レコードがインデックスから外れるときに、行ロックの付け替えと受け継ぎを要求する",
+      "リーフノードのレコードとギャップ",
+      "行ロックが守る対象。リーフノードの、レコードとレコードの間をギャップと呼ぶ",
+      "行ロックの種類",
+      "レコードを守るか、その前のギャップを守るかの違い。4 つある",
+      "ステートメントが取るロック",
+      "ステートメントと分離レベルから、レコードごとに種類を選ぶ",
+      "暗黙のロック",
+      "挿入・更新したレコードを、行ロックを作らずに、トランザクション ID で守る仕組み",
+      "ロックテーブル",
+      "行ロックを、ページ ID をキーにしたハッシュで持つ表",
+      "待機キュー",
+      "同じレコードの行ロックを、付与済みと待っているものを合わせて並べたもの",
+      "待ちスロット",
+      "ロックを待つスレッドの登録先。待ち始めた時刻と待ちの上限を持つ",
+      "バックグラウンドスレッド",
+      "待ちの上限の確認、デッドロックの検出、重みの計算をする 1 本のスレッド",
+      "重み",
+      "待っているトランザクションごとの、付与の優先度を表す値。大きいものから付与を試す",
+      "付け替えと受け継ぎ",
+      "レコードが動く、増える、消えるときに、行ロックを移すことと、隣のレコードがギャップロックとして受け継ぐこと",
+      "レコードロック",
+      "レコードだけを守る行ロック",
+      "ギャップロック",
+      "レコードの前のギャップだけを守る行ロック。ギャップへの挿入を待たせる",
+      "ネクストキーロック",
+      "レコードと、その前のギャップの両方を守る行ロック",
+      "挿入意図ロック",
+      "ギャップへの挿入を待つ行ロック。挿入意図ロックどうしは衝突しないので、同じギャップの別の位置への挿入は並行して進む",
+      "一意なキーの等値検索",
+      "主キーのような一意なキーを、等しい条件で探す読み方",
+      "範囲の走査",
+      "範囲に入るレコードを、キーの順に読む読み方",
+      "挿入",
+      "入れる位置の次のレコードを見て、ギャップが守られていれば待つ",
+      "ハッシュ",
+      "ページ ID から、そのページの行ロックの並びを引く表",
+      "行ロック",
+      "1 つのトランザクションが 1 つのページに持つロックを表すオブジェクト",
+      "ビットマップ",
+      "行ロックが、ページのどのレコードのものかを表すビットの並び",
+      "ほかの行ロック",
+      "同じページにある、別のトランザクションの行ロック",
+      "ページ",
+      "行ロックのページ ID が指すリーフノード",
+      "T1 が挿入したレコード",
+      "トランザクション ID が、進行中の T1 のものになっているレコード",
+      "T2 の要求",
+      "FOR UPDATE で読むために、X のレコードロックを要求する",
+      "T1 のレコードロック",
+      "T1 の代わりに T2 のスレッドが作る、付与済みの行ロック",
+      "T2 のレコードロック",
+      "T1 の行ロックと衝突するので、待っている印を付けて待機キューに入る",
+      "T1 の X",
+      "T1 の、排他のレコードロック",
+      "T2 の S",
+      "T2 の、共有のレコードロック",
+      "T3 の X",
+      "T3 の、排他のレコードロック",
+      "T4 の S",
+      "T4 の、共有のレコードロック",
+      "スナップショット",
+      "使用中の待ちスロットごとの、トランザクション、待ちの相手、予約番号の組を集めたもの",
+      "デッドロックの検出",
+      "待ちの相手を順に辿り、元に戻る輪を見つけること",
+      "犠牲者",
+      "輪を解くために、トランザクション全体を戻すトランザクション",
+      "ページの分割",
+      "ページに入らなくなったレコードを、2 つのページに分ける操作",
+      "元のページ",
+      "分割の前から、レコードがあるページ",
+      "移した先のページ",
+      "分割で、レコードの一部が動いた先のページ",
+      "レコードの挿入",
+      "新しいレコードが、ギャップを 2 つに分ける操作",
+      "インデックスから外れる",
+      "削除、パージ、挿入のロールバックで、レコードが無くなること"
+    ]
+  },
+  "src/pages/lock-questions/auto-increment.tsx": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "{…} が {…} を予約する",
+      "{…} から {…}",
+      "予約した順",
+      "AUTO_INCREMENT の値",
+      "どの挿入も、カウンタから値を予約する間だけテーブルのミューテックスを持つ。図では、T1 と T2 が 1 つずつ INSERT を実行し、どちらも 3 行を同じテーブルに挿入する",
+      "挿入する行の数が、始める前に分かるか",
+      "分かる (e.g. INSERT ... VALUES)",
+      "全部の行の値を 1 回で予約する",
+      "T1 の値は、1 から 3 の続き番号",
+      "T1 が 1 から 3 を、T2 が 4 から 6 を、それぞれ 1 回で予約する",
+      "予約は 1 つずつ進むので、間にほかのステートメントの値は入らない",
+      "分からない (e.g. INSERT ... SELECT)",
+      "値を何回かに分けて予約する",
+      "T1 の値は 1、3、4 で、間に T2 の値が入る",
+      "T1 と T2 が交互に予約するので、値も交互に並ぶ",
+      "同時に挿入するほかのステートメントが、予約と予約の間に値を予約できる"
+    ]
+  },
+  "src/pages/lock-questions/foreign-key.tsx": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "T1: 親の id が {…} の子の行を挿入",
+      "{…} を探す",
+      "親のインデックス",
+      "子の行を挿入する前に、親の主キー id のインデックスで親の行を探す。図は REPEATABLE READ で、削除マークはコミット済みの削除が付けたもの。READ COMMITTED では、一致したレコードにだけ S のレコードロックを取る",
+      "親のインデックスに、一致するレコードがあるか。それは削除マークつきか",
+      "削除マークの無いレコードがある",
+      "そのレコードに S のレコードロックを取る",
+      "S のレコードロック",
+      "20 の前のギャップは守らない",
+      "一致した親のレコードに、共有のレコードロックだけを取る",
+      "T1 が終わるまで、ほかのトランザクションはこの親の行を変えられない",
+      "rows.一致したレコードがあり、削除マークつきでない",
+      "削除マークつきのレコードがある",
+      "そのレコードに S のネクストキーロックを取る",
+      "削除マーク",
+      "S のネクストキーロック",
+      "20 の前のギャップも守る",
+      "削除マークつきの親のレコードと、その前のギャップに、共有のネクストキーロックを取る",
+      "検査は次のレコードへ進み、そこに S のギャップロックを取る。一致するレコードが無いので、子の行の挿入はエラーになる",
+      "rows.一致したレコードが削除マークつき",
+      "無い",
+      "探した位置に S のギャップロックを取る",
+      "S のギャップロック",
+      "子の行の挿入はエラーになる",
+      "一致する親のレコードが無いので、探した位置のギャップに共有のギャップロックを取る",
+      "T1 が終わるまで、ほかのトランザクションは親の行 15 を挿入できない",
+      "rows.一致するレコードがない",
+      "rows.上端レコードに達した"
+    ]
+  },
+  "src/pages/lock-questions/implicit-secondary.tsx": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "進行中のトランザクション: ID 10 と ID 12",
+      "セカンダリインデックス",
+      "ページの最大の ID {…}",
+      "値 20",
+      "主キー 1",
+      "クラスタ化インデックス",
+      "挿入や変更をしたトランザクションは、行ロックを作らなくても、そのレコードに X のレコードロックを持つと扱われる。これが暗黙のロック。セカンダリインデックスのレコードはトランザクション ID を持たないので、ページが持つ最大のトランザクション ID から調べる。図の ID はトランザクション ID",
+      "ページの最大の ID は、進行中の最小の ID より小さいか。小さくないなら、クラスタ化インデックスから引いた ID は進行中で、そのトランザクションがこのセカンダリインデックスのレコードを変えたか",
+      "ページの最大の ID の方が小さい",
+      "暗黙のロックは無い",
+      "8 は、進行中の最小の ID 10 より小さい",
+      "ページの最大の ID が進行中の最小の ID より小さいので、クラスタ化インデックスを引かない",
+      "引かない",
+      "同じページのほかのレコードにも、暗黙のロックは無い",
+      "引いた ID が進行中で、これを変えた",
+      "そのトランザクションが持つ",
+      "このレコードを挿入した ID 12 は進行中",
+      "ID 12 が X のレコードロックを持つと扱う",
+      "進行中の ID 12 がこのレコードを挿入したので、ID 12 が暗黙のロックを持つ",
+      "行ロックを要求するほかのトランザクションは、暗黙のロックを通常の行ロックに変えてから待つ",
+      "進行中だが、これを変えていない",
+      "この行で ID 12 が変えたのは、ほかのカラムだけ",
+      "進行中の ID 12 は値 20 のレコードを変えていないので、暗黙のロックは無い",
+      "ページの 12 は、ID 12 が同じページのほかのレコードを変えたため。値 20 のレコードを変えたかは、クラスタ化インデックスのレコードの古いバージョンを undo ログから作って調べる",
+      "引いた ID が進行中でない",
+      "このレコードを挿入した ID 8 は終わっている",
+      "クラスタ化インデックスのレコードの ID 8 が終わっているので、暗黙のロックは無い",
+      "ID 12 が変えたのは、同じページのほかのレコード"
+    ]
+  },
+  "src/pages/lock-questions/insert-intention.tsx": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "T1: 13 を挿入",
+      "進む",
+      "T2: 17 を挿入",
+      "挿入意図ロックを作らない",
+      "ギャップを守るロックが無いので、T1 も T2 も待たずに挿入する",
+      "T3 を待つ",
+      "T1 と T2 は、互いには待たない",
+      "T3 のギャップロックがあるので、T1 も T2 も挿入意図ロックで T3 を待つ",
+      "T3 のギャップロック",
+      "T1: 15 を挿入",
+      "まだ進行中",
+      "T2: 15 を挿入",
+      "T1 を待つ",
+      "待つのは、挿入より前の重複の検査",
+      "T1 が挿入した 15 に T1 の排他のレコードロックがあるので、T2 は重複の検査で待つ",
+      "T1 の X のレコードロック",
+      "挿入するトランザクションは、次のレコードのロックを見て、待つときだけ挿入意図ロックを作る。図は主キー 10 と 20 の間への挿入",
+      "ほかのトランザクションが、そのギャップを守っているか。挿入するキーは同じか",
+      "ギャップを守るロックが無い",
+      "どちらも待たずに挿入する",
+      "同じギャップの別の位置への挿入は、並行して進む",
+      "rows.挿入意図ロック、挿入意図ロック",
+      "ほかのトランザクションが守っている",
+      "どちらも、守っているトランザクションを待つ",
+      "T3 は REPEATABLE READ で 10 以上 15 未満を FOR UPDATE で昇順に読み、範囲の終わりを越えた 20 にギャップロックを取っている",
+      "rows.挿入意図ロック、ギャップロック",
+      "rows.クラスタ化インデックスを昇順に読む範囲の走査で、範囲の終わりを越えたレコードで止まった",
+      "一意なインデックスに同じキーを挿入する",
+      "後の挿入は、先の挿入を待つ",
+      "T2 は 15 に S のレコードロックを要求し、T1 の X と衝突する",
+      "rows.クラスタ化インデックス、キーが一致したレコード",
+      "同じキーの挿入がデッドロックになる"
+    ]
+  },
+  "src/pages/lock-questions/intention-lock.tsx": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "行ロックの前に取るもの",
+      "テーブルの意図ロック",
+      "何も取らない",
+      "2 つのトランザクションが別の行を変える",
+      "意図ロックどうしは両立する",
+      "互いに待たない",
+      "同じ行を変える",
+      "行ロックで待つ",
+      "autocommit が無効なら、テーブル全体の S か X のロックを取る",
+      "持たない",
+      "インデックスの追加など、テーブル全体を変える操作",
+      "メタデータロックのほかに、テーブル全体の S か X のロックを取る",
+      "メタデータロックで直列化する",
+      "MySQL は、行ロックの前にテーブルへ意図ロックを取る。意図ロックと衝突するのは、テーブル全体の S か X のロックなので、それを使う操作が無ければ意図ロックも要らない",
+      "何をロックする操作か",
+      "行を変える",
+      "行ロックだけで足りる",
+      "待つかどうかは、MySQL でも行ロックで決まる",
+      "ステートメントで、テーブル全体をロックする",
+      "そのステートメントを持たない",
+      "意図ロックと衝突する相手が無い",
+      "テーブル全体を変える",
+      "この操作のためにも、テーブルロックは要らない"
+    ]
+  },
+  "src/pages/lock-questions/meta.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "ロックについて知りたいことは何か"
+    ]
+  },
+  "src/pages/lock-questions/overtake.tsx": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "付与する",
+      "{…} を待つ",
+      "レコード 20 の待機キュー",
+      "T1: S のレコードロック",
+      "付与済み",
+      "T2: X のネクストキーロック",
+      "T1 を待つ",
+      "新しい要求",
+      "図では、T1 がレコード 20 に S のレコードロックを持ち、T2 は T1 を待っている。ここで見るのは、T2 が待っている間に来た要求が待つかどうか。待っているロックに付与する順は、重みで決まる",
+      "待っているロックを止めているのは、要求するトランザクションか。何を要求するか",
+      "止めているトランザクションが、X を要求する",
+      "待っているロックを追い越す",
+      "T1: X のレコードロックを要求",
+      "T1 は、T2 を待たない",
+      "T2 を止めているのは T1 なので、T1 の X の要求は T2 を追い越す",
+      "付与済みのロックとは衝突しないので、すぐに得る",
+      "ほかのトランザクションが、衝突する要求をする",
+      "待っているロックの後で待つ",
+      "T3: S のレコードロックを要求",
+      "T1 の S とは両立するが、T2 の X と衝突する",
+      "T3 の S の要求は、待っている T2 の X と衝突するので待つ",
+      "付与済みのロックと両立しても、追い越せない",
+      "止めているトランザクションが、20 の前に挿入する",
+      "追い越せずに待つ",
+      "T1: 15 の挿入で、挿入意図ロックを要求",
+      "T1 と T2 が、互いに待つ",
+      "T1 の挿入意図ロックは、待っている T2 のネクストキーロックを待ち、デッドロックになる",
+      "追い越せるのは、X のレコードロックかネクストキーロックの要求だけなので、デッドロックになる",
+      "rows.挿入意図ロック、ネクストキーロック"
+    ]
+  },
+  "src/pages/lock-questions/resume-after-wait.tsx": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "変更回数 {…}",
+      "待つ前",
+      "待った後",
+      "昇順の走査が、レコード 20 の行ロックを待つ。待つ前に、レコードのキーとページの変更回数を保存し、ページのラッチを解放する。待ちがエラーで終わったときは、カーソルを戻さない。太枠はカーソルの位置",
+      "ページの変更回数は、保存したときと同じか。違うなら、同じキーのレコードがあるか",
+      "同じ",
+      "保存した位置にそのまま戻る",
+      "そのまま戻る",
+      "20 の行ロックを、もう一度要求する",
+      "ページが変わっていないので、保存した位置に戻る",
+      "ページのラッチをすぐに取れなければ、変更回数が違うときと同じように探し直す",
+      "違い、同じキーのレコードがある",
+      "キーで探し直し、同じレコードに戻る",
+      "20 を探す",
+      "ほかのレコードがページから消えて変更回数が変わったので、キー 20 を探し直す",
+      "別のページに移っていても見つかる",
+      "違い、同じキーのレコードが無い",
+      "次のレコードに進む",
+      "20 が無い",
+      "30 の行ロックを要求する",
+      "20 が消えているので、探し直して着いた 10 の次の 30 に進む",
+      "逆順の走査なら、探し直して着いた 10 で続ける"
+    ]
+  },
+  "src/pages/lock-questions/scenes.ts": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "待つかどうか",
+      "同じギャップへの挿入どうしは待つ？",
+      "待っているロックを追い越せる？",
+      "ロックを待った後、走査はどこから続ける？",
+      "どのロックを取るか",
+      "READ COMMITTED で、WHERE に合わない行のロックは残る？",
+      "セカンダリインデックスでは、暗黙のロックをどう見つける？",
+      "外部キーの検査は、どのロックを取る？",
+      "テーブルのロック",
+      "MineSQL が意図ロックを持たなくてよいのはなぜ？",
+      "1 つの INSERT の AUTO_INCREMENT の値が、続き番号にならないのはなぜ？"
+    ]
+  },
+  "src/pages/lock-questions/unmatched-row.tsx": {
+    "module": "011_storage/008_lock",
+    "texts": [
+      "id 2 の行",
+      "最後にコミットされたバージョン",
+      "在庫 5",
+      "X のレコードロックを取る",
+      "在庫 = 0 に合わない",
+      "X のレコードロックを解放する",
+      "ほかのトランザクションは、id 2 を変えられる",
+      "待たずに取った行ロックを、WHERE に合わないと分かった時点で解放する",
+      "T2 の変更、進行中",
+      "在庫 0",
+      "コミットされたバージョン",
+      "在庫 5 は、在庫 = 0 に合わない",
+      "ロックを待たずに、次のレコードへ進む",
+      "T1 は、id 2 に行ロックを持たない",
+      "T2 がロックしている行は、最後にコミットされたバージョンが WHERE に合わなければ、待たずに飛ばす",
+      "在庫 0 は、在庫 = 0 に合う",
+      "ロックを取って読み直す",
+      "T2 のコミットまで待つ",
+      "在庫 5 は合わないが、解放しない",
+      "id 2 の行ロックは残る",
+      "WHERE に合った行を読み直すために T2 を待ち、待って得た行ロックは、合わなくなっても解放しない",
+      "READ COMMITTED の T1 が、UPDATE ... WHERE 在庫 = 0 でクラスタ化インデックスを走査する。在庫にインデックスは無い。一意なキーの等値検索では、T1 はロックされている行を待つ",
+      "その行を、ほかのトランザクションがロックしているか。最後にコミットされたバージョンは WHERE に合うか",
+      "ロックしていない",
+      "合わないと分かった時点で解放する",
+      "解放するのは、このステートメントが新しく取った行ロック",
+      "ロックしていて、そのバージョンが合わない",
+      "待たずに、次のレコードへ進む",
+      "コミットされたバージョンが無い行も、待たずに飛ばす",
+      "ロックしていて、そのバージョンが合う",
+      "待って得た行ロックは、合わなくても残る",
+      "解放するのは、T1 のトランザクションの終わり"
+    ]
+  }
+}

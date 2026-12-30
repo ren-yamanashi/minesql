@@ -12,7 +12,7 @@ A property-based test verifies that the simulation keeps a property after any se
 
 ## Who reviews, and when
 
-- A module without a simulation has no property to review, and `vp run check:review` asks for no record of this review for it. The change that adds the simulation (a page of the module with a directory `simulate`) adds the gate of this review in `.markgate.yml`
+- A module without a simulation has no property to review, and `vp run check:review` asks for no record of this review for it. The change that adds the simulation (a page of the module with a directory `simulate`) adds the list of the files of this review, `spec/visualize/property-files/<module>.json`
 - An AI agent other than the agent that wrote the change reviews. If you wrote the change, start another agent and give it this skill
 - Review once for a pull request, when the change to the model, the simulation and the tests is finished. Do not review for each commit or push: `vp run check:review` blocks only the merge, and the other checks do not need the record
 
@@ -21,8 +21,8 @@ A property-based test verifies that the simulation keeps a property after any se
 Run the commands in `spec/model`.
 
 1. Find what changed since the last recorded review
-   - `vp run check:review` prints the key of the review of the module, and the record is `reviewed/<key>.json`. `go tool markgate verify <key> --hash files --explain` lists the files of the review: the model of the module, the code of its simulations and the tests that hold its properties
-   - `git log -1 --format=%H -- <record>` gives the commit that made the record, and `git diff <commit> -- <files of the review>` gives the changed rules, the changed code and the changed properties
+   - `vp run check:review` prints the key and the files of the review of the module (the model of the module, the code of its simulations and the tests that hold its properties), and the record is `reviewed/<key>.json`
+   - `git log -1 --format=%H -- <record>` gives the commit that made the record, and `git -C ../.. diff <commit> -- <files of the review>` gives the changed rules, the changed code and the changed properties. The printed paths start at the root of the repository, so without `-C ../..` the diff is empty
    - A module with no record is reviewed as a whole
    - When the diff changes no rule, no code of a simulation and no property (e.g. only a note of a flow), go to step 6
 2. For each changed property, name the rules of the model that the property states, and report each of these with the file and the line of the test
@@ -37,4 +37,4 @@ Run the commands in `spec/model`.
    - The script changes no file. It prints `not found` for each break after which every test still passes. For each of these breaks, report the test that is missing, or say why none is needed: the break changes nothing that a rule states (e.g. only a text or a color), or gives the same result as the code
    - Run the script once for a pull request, and once more on the lines that a fix changed. Its time grows with the changed lines: a break takes about 1 second in the buffer pool, and longer in the B+Tree and the tablespace, whose tests are longer
 5. The author of the change fixes the tests, the simulation or the model for each finding. Review the rules, the code and the properties that the fix changed
-6. When the review ends with no finding, record it with the command that `vp run check:review` prints (`go tool markgate set <key> --hash files`), and commit the record together with the model, the code and the tests that were reviewed
+6. When the review ends with no finding, record it with the command that `vp run check:review` prints (`go run ./cmd/spec-model review set <key>`), and commit the record together with the model, the code and the tests that were reviewed

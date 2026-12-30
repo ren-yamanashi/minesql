@@ -8,6 +8,19 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestRun(t *testing.T) {
+	t.Run("review set にキーを渡すと、ディレクトリではなくキーとして扱う", func(t *testing.T) {
+		// GIVEN
+		models := t.TempDir()
+
+		// WHEN
+		_, err := run([]string{"review", "set", "property-review-none"}, models, "../..")
+
+		// THEN
+		assert.ErrorContains(t, err, "no module has the review property-review-none")
+	})
+}
+
 func TestCheckModule(t *testing.T) {
 	t.Run("行・名指し・細目・文に添える欄の問題を、すべて返す", func(t *testing.T) {
 		// GIVEN

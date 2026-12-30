@@ -3,7 +3,7 @@ import { BTREE, inModule } from "../../../model/model";
 import { type Arrangement, arranged, bounded, type Grab, moved, savedOf } from "./arrange";
 import kept from "./arrangement.json";
 import { isFrameLike } from "./graph";
-import { leastSize, type Placed, type PlacedBox, type Point } from "./layout";
+import { framesUnderLines, goesThrough, leastSize, type Placed, type PlacedBox, type Point } from "./layout";
 import { isOnEdge } from "./route";
 import { draw, drawingIn, keyOf } from "./sheets";
 import { graphAt } from "./whole";
@@ -156,5 +156,27 @@ describe("arrangement.json", () => {
       ]),
     );
     expect(loose).toEqual([]);
+  });
+
+  it("draws no line over the name of a frame, nor through a box that the line does not join", () => {
+    // GIVEN
+    const diagrams = Object.entries(kept as Arrangement).map(([key, saved]) =>
+      arranged(drawingIn(drawing, key === keyOf(undefined) ? undefined : key).placed, saved),
+    );
+
+    // WHEN
+    const underLines = diagrams.flatMap(framesUnderLines);
+    const crossed = diagrams.flatMap(({ boxes, lines }) =>
+      lines.flatMap(({ line, points }) =>
+        boxes
+          .filter((one) => !isFrameLike(one.box) && one.box.id !== line.from && one.box.id !== line.to)
+          .filter((one) => goesThrough(points, one))
+          .map(({ box }) => [line.id, box.id]),
+      ),
+    );
+
+    // THEN
+    expect(underLines).toEqual([]);
+    expect(crossed).toEqual([]);
   });
 });

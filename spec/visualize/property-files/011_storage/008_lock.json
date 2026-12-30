@@ -1,0 +1,7 @@
+[
+  "spec/visualize/src/pages/lock-operate/simulate/**",
+  "spec/visualize/src/pages/lock-operate/server.ts",
+  "spec/visualize/src/pages/lock-operate/lock-table.ts",
+  "spec/visualize/src/pages/lock-operate/scale.ts",
+  "spec/visualize/src/pages/lock-operate/testing/**"
+]

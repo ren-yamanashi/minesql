@@ -30,3 +30,16 @@ export function wholeView(world: Box, port: Size): View {
   const view = fit(world, port);
   return { ...view, scale: Math.min(1, view.scale) };
 }
+
+/** The share of the height of the window by which the chart goes on, so that the reader finds the last steps again. */
+const STEP_DOWN = 0.8;
+
+/** The view of the part further down the chart, no further than its bottom. */
+export function lowerView(world: Box, port: Size, view: View): View {
+  const height = port.height / view.scale;
+  return { ...view, y: Math.min(world.y + world.height - height / 2, view.y + STEP_DOWN * height) };
+}
+
+/** How many of the boxes reach below the part of the chart in the window. */
+export const countBelow = (boxes: Box[], seen: Box): number =>
+  boxes.filter(({ y, height }) => y + height > seen.y + seen.height).length;

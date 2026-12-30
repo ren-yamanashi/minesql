@@ -1,0 +1,6 @@
+[
+  "spec/visualize/src/pages/transaction-operate/simulate/**",
+  "spec/visualize/src/pages/transaction-operate/server.ts",
+  "spec/visualize/src/pages/transaction-operate/scale.ts",
+  "spec/visualize/src/pages/transaction-operate/testing/**"
+]

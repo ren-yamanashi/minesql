@@ -1,0 +1,7 @@
+[
+  "spec/visualize/src/pages/mvcc-operate/simulate/**",
+  "spec/visualize/src/pages/mvcc-operate/server.ts",
+  "spec/visualize/src/pages/mvcc-operate/read-view.ts",
+  "spec/visualize/src/pages/mvcc-operate/scale.ts",
+  "spec/visualize/src/pages/mvcc-operate/testing/**"
+]

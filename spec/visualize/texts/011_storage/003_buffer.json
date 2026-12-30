@@ -1,0 +1,2865 @@
+{
+  "011_storage/003_buffer:elements.buffer": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "バッファプール",
+      "ディスク上のページをメモリに置き、ページの読み書きをメモリ上で行う"
+    ]
+  },
+  "011_storage/003_buffer:elements.buffer.block": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロック",
+      "ページ 1 枚分のメモリの枠",
+      "起動時にバッファプールの大きさ分を確保し、終了まで持つ",
+      "状態",
+      "空",
+      "使う準備ができた",
+      "ページが入っている",
+      "入っているページの ID",
+      "参照カウント",
+      "そのブロックを使っているスレッドの数",
+      "ラッチ",
+      "ブロックごとの rw ロック",
+      "最初にアクセスした時刻",
+      "最新の変更の LSN",
+      "最初の変更の LSN",
+      "ダーティーなとき",
+      "I/O の状態",
+      "なし",
+      "読み込み中",
+      "書き出し中",
+      "固定",
+      "ページの変更回数",
+      "ブロックに置くページ",
+      "枚",
+      "I/O の状態の数",
+      "つ"
+    ]
+  },
+  "011_storage/003_buffer:elements.buffer.pageCount": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "インデックスごとのページ数",
+      "バッファプールにあるリーフページの数を、インデックス ID ごとに数えた値"
+    ]
+  },
+  "011_storage/003_buffer:elements.buffer.freeList": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "フリーリスト",
+      "ページが入っていないブロックの並び"
+    ]
+  },
+  "011_storage/003_buffer:elements.buffer.lruList": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "LRU リスト",
+      "ページが入っているブロックを、使われた順に並べたリスト",
+      "境目",
+      "追い出した回数",
+      "追い出しが 1 度でも起きたかと、ブロックを先頭へ動かしてから何回追い出したかの判定"
+    ]
+  },
+  "011_storage/003_buffer:elements.buffer.lruList.newSublist": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "LRU リストの先頭側"
+    ]
+  },
+  "011_storage/003_buffer:elements.buffer.lruList.oldSublist": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "LRU リストの末尾側"
+    ]
+  },
+  "011_storage/003_buffer:elements.buffer.flushList": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "フラッシュリスト",
+      "ダーティーページのブロックを、最初の変更の LSN のおおよその順に並べたリスト (先頭が新しく、末尾が古い)"
+    ]
+  },
+  "011_storage/003_buffer:elements.buffer.pageTable": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページテーブル",
+      "ページ ID からブロックを引く表 (どのページがバッファプールに入っているかの対応)"
+    ]
+  },
+  "011_storage/003_buffer:elements.buffer.pageCleaner": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページクリーナー",
+      "ダーティーページをバックグラウンドで書き出すスレッド",
+      "直前の周の書き出し速度の平均"
+    ]
+  },
+  "011_storage/003_buffer:elements.buffer.doublewrite": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダブルライトバッファ",
+      "ページのコピーを書く専用のファイルと、メモリ上のダブルライトのバッチ",
+      "まとめ書き用の区画",
+      "LRU の末尾からの書き出し用と、フラッシュリストからの書き出し用",
+      "単一ページ用の区画"
+    ]
+  },
+  "011_storage/003_buffer:elements.buffer.doublewrite.file": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダブルライトファイル",
+      "ページのコピーを書く専用のファイル",
+      "フラッシュリストからの書き出し用",
+      "番号が偶数のファイル",
+      "LRU の末尾からの書き出し用",
+      "番号が奇数のファイル"
+    ]
+  },
+  "011_storage/003_buffer:elements.buffer.doublewrite.batch": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダブルライトのバッチ",
+      "メモリ上のダブルライトのバッチ"
+    ]
+  },
+  "011_storage/003_buffer:elements.btree": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ ID でページを要求する"
+    ]
+  },
+  "011_storage/003_buffer:elements.optimizer": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "オプティマイザ",
+      "インデックスのページ数を読む"
+    ]
+  },
+  "011_storage/003_buffer:elements.redo": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "redo ログ",
+      "redo ログの書き込みとチェックポイントの記録"
+    ]
+  },
+  "011_storage/003_buffer:elements.tablespace": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "テーブルスペースのファイル",
+      "ページの形式と、テーブルスペースのファイル"
+    ]
+  },
+  "011_storage/003_buffer:elements.miniTransaction": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロックのラッチを取得してページを変え、変えたページのラッチを終わりに解放する"
+    ]
+  },
+  "011_storage/003_buffer:elements.recovery": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "クラッシュリカバリ",
+      "データファイルのページのチェックサムを照合し、合わなければコピーで直す"
+    ]
+  },
+  "011_storage/003_buffer:relations.lru-sublists-new": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "先頭側として持つ"
+    ]
+  },
+  "011_storage/003_buffer:relations.lru-sublists-old": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "末尾側として持つ"
+    ]
+  },
+  "011_storage/003_buffer:relations.batch-file": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "バッチを書く"
+    ]
+  },
+  "011_storage/003_buffer:relations.count-block": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページの出入りで数える"
+    ]
+  },
+  "011_storage/003_buffer:relations.free-block": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "空きブロックを並べる"
+    ]
+  },
+  "011_storage/003_buffer:relations.lru-block": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページが入ったブロックを並べる"
+    ]
+  },
+  "011_storage/003_buffer:relations.flush-block": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダーティーページのブロックを並べる"
+    ]
+  },
+  "011_storage/003_buffer:relations.table-block": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ ID から引く"
+    ]
+  },
+  "011_storage/003_buffer:relations.cleaner-lru": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "末尾から書き出す"
+    ]
+  },
+  "011_storage/003_buffer:relations.cleaner-flush": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "末尾から書き出す"
+    ]
+  },
+  "011_storage/003_buffer:relations.cleaner-doublewrite": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "コピーを通す"
+    ]
+  },
+  "011_storage/003_buffer:relations.btree-page-table": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ ID でページを要求する"
+    ]
+  },
+  "011_storage/003_buffer:relations.btree-modify-count": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "永続カーソルがページの変更回数を保存する"
+    ]
+  },
+  "011_storage/003_buffer:relations.optimizer-count": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "インデックスのページ数を読む"
+    ]
+  },
+  "011_storage/003_buffer:relations.redo-flush": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "末尾の LSN をチェックポイントに使う"
+    ]
+  },
+  "011_storage/003_buffer:relations.cleaner-redo": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページを書く前に redo ログをディスクに書く"
+    ]
+  },
+  "011_storage/003_buffer:relations.doublewrite-tablespace": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "コピーを書いてからページを書く"
+    ]
+  },
+  "011_storage/003_buffer:relations.mini-transaction-block": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ラッチを取得してページを変える"
+    ]
+  },
+  "011_storage/003_buffer:relations.recovery-doublewrite": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "チェックサムが合わないページをコピーで直す"
+    ]
+  },
+  "011_storage/003_buffer:responsibilities.provide-page": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページの提供",
+      "B+Tree などの要求に応じて、ページ ID (テーブルスペース ID とページ番号) のページをブロックに置き、ラッチを取得して返す",
+      "バッファプールにある",
+      "そのブロックを返す",
+      "バッファプールにない",
+      "ディスクから読み込む",
+      "ページを読み込んだ",
+      "チェックサムを照合する",
+      "チェックサムが合わない",
+      "読み込みをやり直す",
+      "100 回やり直しても合わない",
+      "サーバーを止める",
+      "ブロック",
+      "読み込みをやり直す回数",
+      "回",
+      "要求元"
+    ]
+  },
+  "011_storage/003_buffer:responsibilities.evict": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "追い出し",
+      "バッファプールが埋まったとき",
+      "長く使われていないページのブロックを空けて次の読み込みに使う"
+    ]
+  },
+  "011_storage/003_buffer:responsibilities.flush": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダーティーページの書き出し (フラッシュ)",
+      "変更されたページをディスクへ書き、チェックポイントを進められる状態にする",
+      "ページを書く前に、そのページの最新の変更までの redo ログをディスクに書く"
+    ]
+  },
+  "011_storage/003_buffer:responsibilities.doublewrite": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダブルライト",
+      "ページをデータファイルへ書く前に、ページのコピーをダブルライトバッファのファイルへ書く"
+    ]
+  },
+  "011_storage/003_buffer:responsibilities.read-ahead": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "線形先読み",
+      "順にアクセスされているページの隣の範囲 (先読みの単位) を、要求の前にバックグラウンドで読み込む"
+    ]
+  },
+  "011_storage/003_buffer:responsibilities.allocate": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "起動時の確保",
+      "設定ファイルの大きさでブロックを確保し、終了まで持つ"
+    ]
+  },
+  "011_storage/003_buffer:responsibilities.dump-restore": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ ID の書き出しと読み戻し",
+      "終了時に LRU リストの先頭側のページ ID をファイルへ書き出す",
+      "起動時",
+      "そのファイルを読む",
+      "ページをバッファプールに読み込む"
+    ]
+  },
+  "011_storage/003_buffer:responsibilities.page-count": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "バッファプール上のページ数の提供",
+      "インデックスごとにバッファプールにあるリーフページの数を数え、オプティマイザの要求で返す",
+      "オプティマイザ"
+    ]
+  },
+  "011_storage/003_buffer:responsibilities.no-instances": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "複数のバッファプールインスタンスへの分割",
+      "持たない",
+      "バッファプールインスタンスの数"
+    ]
+  },
+  "011_storage/003_buffer:responsibilities.no-resize": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "動かしながらの大きさの変更",
+      "持たない"
+    ]
+  },
+  "011_storage/003_buffer:responsibilities.no-adaptive-hash-change-buffer-random-read-ahead": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "適応型ハッシュインデックス、変更バッファ、ランダム先読み",
+      "持たない"
+    ]
+  },
+  "011_storage/003_buffer:responsibilities.no-compressed-page": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "圧縮ページ",
+      "持たない"
+    ]
+  },
+  "011_storage/003_buffer:responsibilities.no-neighbor-flush": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "隣接ページの同時フラッシュ",
+      "持たない",
+      "InnoDB の既定で無効"
+    ]
+  },
+  "011_storage/003_buffer:terms.page-id": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ ID",
+      "テーブルスペース ID とページ番号"
+    ]
+  },
+  "011_storage/003_buffer:terms.dirty-page": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダーティーページ",
+      "変更されたページ"
+    ]
+  },
+  "011_storage/003_buffer:terms.midpoint": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "New Sublist と Old Sublist の境目"
+    ]
+  },
+  "011_storage/003_buffer:terms.age": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "年齢",
+      "フラッシュリストへの追加が済んだ変更の LSN と、フラッシュリストの末尾のブロックの最初の変更の LSN の差",
+      "差が負になるとき",
+      "redo ログの量"
+    ]
+  },
+  "011_storage/003_buffer:rationales.midpoint-insert": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "読み込むページのブロックを Old Sublist の先頭のブロックの直後に配置する",
+      "全件走査が New Sublist のページを追い出さないようにするため"
+    ]
+  },
+  "011_storage/003_buffer:rationales.promote-delay": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "Old Sublist のページを 1 秒以内の再アクセスで昇格させない",
+      "走査による続けての読み取りを除くため",
+      "再アクセスまでの時間",
+      "秒"
+    ]
+  },
+  "011_storage/003_buffer:rationales.flush-list-order": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "フラッシュリストを最初の変更の LSN のおおよその順に持つ",
+      "末尾のブロックの LSN から、チェックポイントの LSN を決めるため",
+      "複数のスレッドは任意の順にブロックを入れ、前後の幅は 2 MiB までにする",
+      "前後の幅",
+      "ページクリーナーが末尾から書き出すほど、チェックポイントが進んで redo ログを再利用できる"
+    ]
+  },
+  "011_storage/003_buffer:rationales.redo-before-page": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページを書く前に redo ログを書く",
+      "ディスク上のページが redo ログより先に進まないようにするため"
+    ]
+  },
+  "011_storage/003_buffer:rationales.two-inputs": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページクリーナーはダーティーページ率と redo ログの量の両方を見る",
+      "ダーティーページがバッファプールを埋める前にも、redo ログの容量が尽きる前にも書き出すため"
+    ]
+  },
+  "011_storage/003_buffer:rationales.smoothing": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "目標のページ数を、平均の書き出し速度とならす",
+      "書き出しの量が周ごとに大きく変わり、I/O が一時に集中するのを防ぐため"
+    ]
+  },
+  "011_storage/003_buffer:rationales.copy-first": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "コピーを先に書く",
+      "ページがファイルシステムのブロックより大きいので、書き込みが途中で止まるとページの一部だけが書かれる",
+      "クラッシュリカバリで書き込みが途中で止まったページをコピーから直せる"
+    ]
+  },
+  "011_storage/003_buffer:rationales.fixed-configuration": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "InnoDB の既定の構成 (128 MiB、1 インスタンス、既定で有効な部品) を固定した形にし、変えられるのは設定ファイルの値だけにする",
+      "持つ部品は、InnoDB 8.4 の既定で有効なものに限る",
+      "バッファプールの大きさ",
+      "バッファプールインスタンスの数"
+    ]
+  },
+  "011_storage/003_buffer:flows.batch-write": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "まとめ書き",
+      "ページをメモリ上のバッチに積む",
+      "ページクリーナー",
+      "バッチが満杯になるか、書き出しの区切りが来たか",
+      "バッチをダブルライトファイルへ書く",
+      "O_DIRECT が使える環境か",
+      "ダブルライトファイルを同期する",
+      "バッチの各ページをデータファイルへ書く"
+    ]
+  },
+  "011_storage/003_buffer:flows.cleaner-round": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページクリーナーの 1 周",
+      "前の 1 秒ごとの周から 1 秒たつ",
+      "空きブロックを待つスレッドの要求を受ける",
+      "チェックポイントのスレッドの、同期フラッシュの要求を受ける",
+      "同期フラッシュの周が終わる",
+      "前の 1 秒ごとの周から 1 秒たつまで待つ、または空きブロックを待つスレッドかチェックポイントのスレッドの要求を受ける。前の周が同期フラッシュなら待たない",
+      "待つ時間",
+      "秒",
+      "サーバーに処理があるか、同期フラッシュの周か",
+      "前の 1 秒ごとの周から 1 秒たったか、同期フラッシュの周か",
+      "ダーティーページ率と redo ログの量から目標のページ数を決める",
+      "目標のページ数を 0 にする",
+      "LRU の末尾から一定の深さまで見る",
+      "ダーティーなブロックを書き出し、クリーンなブロックをフリーリストへ戻す",
+      "前の 1 秒ごとの周から 1 秒たったか",
+      "目標のページ数が 1 以上なら、フラッシュリストの末尾から書き出す",
+      "目標のページ数",
+      "フラッシュリストの末尾から、I/O 容量 × サーバーに処理がないときの書き出しの割合 / 100 のページを書き出す"
+    ]
+  },
+  "011_storage/003_buffer:flows.dump-at-shutdown": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "終了時のページ ID の書き出し",
+      "ストレージエンジンが終了する",
+      "正常終了の設定が 2 か",
+      "ページ ID を書かない",
+      "LRU リストの長さにページ ID の書き出しの割合を掛けて、書くページの数を決める (0 になれば 1 ページ)",
+      "LRU リストの先頭からその数のブロックのページ ID を、名前に .incomplete を付けたファイルに書く",
+      "ファイルを元の名前に変える"
+    ]
+  },
+  "011_storage/003_buffer:flows.modify-page": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページの変更",
+      "ブロックの X ラッチか SX ラッチを取得する",
+      "ブロック",
+      "ページを変える",
+      "変更を redo ログに記録する",
+      "ブロックの最新の変更の LSN を更新する",
+      "ストレージエンジン",
+      "最初の変更か",
+      "最初の変更の LSN を記録し、ブロックをフラッシュリストの先頭に入れる"
+    ]
+  },
+  "011_storage/003_buffer:flows.request-page": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページの要求",
+      "B+Tree がページ ID でページを要求する",
+      "ページ",
+      "ページテーブルにあるか",
+      "フリーリストにブロックがあるか",
+      "LRU の末尾の走査でクリーンなブロックが見つかるか",
+      "LRU の末尾のダーティーページ 1 つを書き出して空ける",
+      "書き出すダーティーページ",
+      "つ",
+      "ページテーブルに登録し、Old Sublist の先頭のブロックの直後に配置する",
+      "ディスクから読み込み、チェックサムを照合する",
+      "ブロックの Pin を増やし、ラッチを取得する",
+      "ブロック",
+      "追い出しが 1 度でも起きたか",
+      "Old Sublist にあり、最初のアクセスから 1 秒以上か",
+      "最初のアクセスからの時間",
+      "秒",
+      "New Sublist の先頭に昇格させる",
+      "ページを返す"
+    ]
+  },
+  "011_storage/003_buffer:flows.read-ahead": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "線形先読み",
+      "ページの要求が、ブロックへの最初のアクセスになる",
+      "起動の途中で、ロールバックセグメントの準備が済む前か",
+      "そのページは先読みの単位の先頭か末尾か",
+      "そのページはトランザクションシステムのページか",
+      "そのページのテーブルスペースを開けるか",
+      "そのページを含む単位がファイルの外にはみ出すか",
+      "未完了の読み込みがブロック数の半分を超えているか",
+      "単位の中の外れの数が、許す数を超えているか",
+      "末尾のページなら前のページ番号が自分 − 1、先頭のページなら次のページ番号が自分 + 1 か",
+      "その先のページ番号 (末尾のページなら次、先頭のページなら前) は、単位の先頭か末尾か",
+      "読み込む単位がファイルの外にはみ出すか",
+      "その先のページ番号を含む単位を、バックグラウンドで読み込む",
+      "先読みしない"
+    ]
+  },
+  "011_storage/003_buffer:flows.restore-at-startup": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "起動時のページ ID の読み戻し",
+      "ストレージエンジンが起動する",
+      "バックグラウンドスレッドがファイルを開けるか",
+      "ファイルのどの行からもページ ID を読み取れるか",
+      "読み戻さない",
+      "バックグラウンドスレッドが、ファイルの先頭から上限の数までのページ ID を読む",
+      "バックグラウンドスレッド",
+      "ページ ID をテーブルスペース ID、ページ番号の順に並べ替える",
+      "ページ ID ごとに、そのページのテーブルスペースを開けるか",
+      "そのページはすでにバッファプールにあるか",
+      "ページをディスクから読み込んで LRU リストに戻す",
+      "そのページを読み飛ばす"
+    ]
+  },
+  "011_storage/003_buffer:flows.single-page-flush": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "単一ページフラッシュ",
+      "ページをダブルライトファイルへ書く",
+      "空きブロックを要求したスレッド",
+      "O_DIRECT が使える環境か",
+      "ダブルライトファイルを同期する",
+      "ページをデータファイルへ書く"
+    ]
+  },
+  "011_storage/003_buffer:flows.write-page": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "1 ページの書き出し",
+      "redo ログを同期する",
+      "ページクリーナー",
+      "コピーをダブルライトファイルへ書く",
+      "ページをデータファイルへ書く",
+      "ブロックをクリーン化し、フラッシュリストから除外する",
+      "ストレージエンジン",
+      "ブロックの SX ラッチを解放する",
+      "ブロック",
+      "LRU の末尾からの書き出しか",
+      "ブロックをフリーリストへ戻す"
+    ]
+  },
+  "011_storage/003_buffer:rules.block-state": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロックの状態",
+      "状態",
+      "ブロックのある場所",
+      "空",
+      "フリーリストにある",
+      "使う準備ができた",
+      "フリーリストから取り出した直後",
+      "ページが入っている",
+      "LRU リストにある",
+      "ほかの状態は持たない"
+    ]
+  },
+  "011_storage/003_buffer:rules.cleaner-interval": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページクリーナーはバックグラウンドスレッドで、1 秒ごとに 1 周する",
+      "ページクリーナー",
+      "ページクリーナーの周期",
+      "秒"
+    ]
+  },
+  "011_storage/003_buffer:rules.cleaner-wake": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "空きブロックを取るスレッドの要求か、チェックポイントのスレッドの同期フラッシュの要求がある",
+      "待たずに次の 1 周を始める"
+    ]
+  },
+  "011_storage/003_buffer:rules.dblwr-place": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダブルライトバッファはデータディレクトリの専用のファイルで、システムテーブルスペースの外にある"
+    ]
+  },
+  "011_storage/003_buffer:rules.dblwr-file-names": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "1 インスタンスの既定では、ファイルは `#ib_16384_0.dblwr` と `#ib_16384_1.dblwr` の 2 つ",
+      "名前の数字は、ページサイズとファイルの番号",
+      "ファイルの数",
+      "つ",
+      "1 インスタンスの既定"
+    ]
+  },
+  "011_storage/003_buffer:rules.dblwr-files": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダブルライトファイルの用途",
+      "ファイル",
+      "用途",
+      "番号が偶数のファイル",
+      "フラッシュリストからの書き出し用",
+      "番号が奇数のファイル",
+      "LRU の末尾からの書き出し用"
+    ]
+  },
+  "011_storage/003_buffer:rules.dblwr-segments": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "まとめ書き用の区画の数",
+      "max(バッファプールインスタンスの数 × 2, 4)",
+      "まとめ書き用の区画は 4 つで、各ファイルに 2 つずつ置く",
+      "つ",
+      "各ファイルの区画の数"
+    ]
+  },
+  "011_storage/003_buffer:rules.dblwr-segment-pages": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "1 つの区画は innodb_doublewrite_pages (既定 128) ページ",
+      "1 つの区画のページ数の既定",
+      "ページ"
+    ]
+  },
+  "011_storage/003_buffer:rules.dblwr-single-slots": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "LRU 用のファイルは、まとめ書き用の区画の後ろに、単一ページ用の区画を 512 ページ分持つ",
+      "単一ページ用の区画",
+      "ページ"
+    ]
+  },
+  "011_storage/003_buffer:rules.dblwr-file-size": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダブルライトファイルの大きさ",
+      "ファイル",
+      "大きさの式",
+      "フラッシュリスト用",
+      "区画のページ数 × 2 × ページサイズ",
+      "既定の値",
+      "フラッシュリスト用は 4 MiB",
+      "LRU 用",
+      "(区画のページ数 × 2 + 512) × ページサイズ",
+      "LRU 用は 12 MiB"
+    ]
+  },
+  "011_storage/003_buffer:rules.dblwr-reuse": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダブルライトファイルの区画を次に使う時点",
+      "場所",
+      "次に使う時点",
+      "まとめ書き用の区画",
+      "バッチの全ページをデータファイルへ書き終え、データファイルを同期した後に、次のバッチに使う",
+      "単一ページ用の区画",
+      "データファイルを同期した後に、書いた場所を次のページに使う"
+    ]
+  },
+  "011_storage/003_buffer:rules.flush-target": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "目標のページ数",
+      "(I/O 容量 × 割合 / 100 + 平均の書き出し速度 + LSN による見積もり) / 3",
+      "割合",
+      "ダーティーページ率による割合と redo ログの量による割合の大きい方",
+      "平均の書き出し速度",
+      "直前までの周で 1 秒あたりに書き出したページ数の平均",
+      "LSN による見積もり",
+      "フラッシュリストの末尾から、次の LSN までのブロックの数",
+      "数値の例",
+      "I/O 容量 10000、上限 20000、ダーティーページ率 45%、年齢 35 MiB、C = 80 MiB、M = 0、平均の書き出し速度 3000、LSN による見積もり 1500",
+      "ダーティーページ率による割合",
+      "49 (切り捨て)",
+      "下限",
+      "年齢 35 MiB は下限以上",
+      "redo ログの量による割合",
+      "94 (切り捨て)",
+      "49 と 94 の大きい方",
+      "I/O 容量 × 割合 / 100",
+      "I/O 容量 × 94 / 100",
+      "目標のページ数は 4633 で、上限 20000 以下なのでそのまま",
+      "直前までの周の平均の書き出し速度との平均を取る"
+    ]
+  },
+  "011_storage/003_buffer:rules.flush-target-cap": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "目標のページ数が I/O 容量の上限を超えれば、上限にする",
+      "I/O 容量の上限"
+    ]
+  },
+  "011_storage/003_buffer:rules.flush-ratio": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "割合",
+      "I/O 容量に掛ける割合",
+      "max(ダーティーページ率による割合, redo ログの量による割合)"
+    ]
+  },
+  "011_storage/003_buffer:rules.dirty-page-rate": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダーティーページ率",
+      "フラッシュリストの長さ × 100 / (LRU リストの長さ + フリーリストの長さ + 1)"
+    ]
+  },
+  "011_storage/003_buffer:rules.dirty-ratio": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダーティーページ率による割合を求める",
+      "ダーティーページ率が下限 (innodb_max_dirty_pages_pct_lwm、既定 10) 未満",
+      "下限を 0 にした設定で、ダーティーページ率が上限以上",
+      "下限を 0 にした設定で、それ以外",
+      "ダーティーページ率 × 100 / (上限 + 1)",
+      "上限は innodb_max_dirty_pages_pct (既定 90)",
+      "ダーティーページ率",
+      "下限",
+      "下限の既定",
+      "上限",
+      "上限の既定"
+    ]
+  },
+  "011_storage/003_buffer:rules.free-block-order": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ストレージエンジンは、空きブロックをフリーリスト、LRU の末尾の走査、単一ページフラッシュの順に取る",
+      "フリーリスト",
+      "LRU の末尾の走査",
+      "単一ページフラッシュ",
+      "3 段で取れない",
+      "ストレージエンジンは LRU リスト全体を走査し、以後は待ちを入れて繰り返す",
+      "ストレージエンジン",
+      "空きブロックを取る段",
+      "段"
+    ]
+  },
+  "011_storage/003_buffer:rules.initial-free": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "フリーリストにあるブロック",
+      "場面",
+      "フリーリスト",
+      "バッファプールを作った時点",
+      "全ブロックがある"
+    ]
+  },
+  "011_storage/003_buffer:rules.lru-insert-position": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロックを LRU リストに配置する位置",
+      "ページ",
+      "配置する位置",
+      "ディスクから読み込むページ",
+      "Old Sublist の先頭のブロックの直後",
+      "読み込む前に配置する",
+      "ファイルにまだない、新しく作るページ",
+      "LRU リストの先頭",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/003_buffer:rules.old-length-target": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "Old Sublist の長さの目標",
+      "LRU リスト全体の 37%",
+      "LRU リストの長さ × 378 / 1024",
+      "37% を 1024 分率で持った割合で、37 × 1024 / 100 の切り捨て",
+      "LRU リスト全体に対する割合",
+      "1024 分率の割合"
+    ]
+  },
+  "011_storage/003_buffer:rules.move-midpoint": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "Old Sublist の長さが目標からずれる",
+      "ずれが 20 ブロックを超えた",
+      "境目を動かす",
+      "ずれ",
+      "ブロック"
+    ]
+  },
+  "011_storage/003_buffer:rules.new-sublist-least": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "境目を動かす",
+      "New Sublist には少なくとも 5 ブロックを残す",
+      "ブロック"
+    ]
+  },
+  "011_storage/003_buffer:rules.no-midpoint-while-short": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "LRU リストが 512 ブロックに達するまで",
+      "境目を置かない",
+      "全部を先頭に足す",
+      "LRU リストの長さ",
+      "ブロック"
+    ]
+  },
+  "011_storage/003_buffer:rules.one-page-per-block": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "起動時にバッファプールの大きさ分のブロックを確保し、ページ 1 枚を 1 つのブロックに置く",
+      "ストレージエンジン",
+      "1 つのブロックに置くページ",
+      "枚"
+    ]
+  },
+  "011_storage/003_buffer:rules.open-direct": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "データファイルとダブルライトファイルは、OS のキャッシュを通さない形 (O_DIRECT) で開く",
+      "O_DIRECT が使えない環境",
+      "通常の形で開いて書き込みのあとに同期する"
+    ]
+  },
+  "011_storage/003_buffer:rules.pin": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページを使うスレッドはブロックの Pin を増やし、使い終えたら減らす",
+      "Pin を増やす",
+      "ページを使い終える",
+      "Pin を減らす",
+      "ページを使うスレッド"
+    ]
+  },
+  "011_storage/003_buffer:rules.evictable": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "追い出すブロックを選ぶ",
+      "Pin が 1 以上 (使用中)",
+      "I/O の状態がなしでない",
+      "ダーティー",
+      "追い出し対象から除外する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/003_buffer:rules.io-fixed": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "I/O の状態が固定のブロック",
+      "フラッシュリストからの除外とブロックの移動を禁じる"
+    ]
+  },
+  "011_storage/003_buffer:rules.latch-mode": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページを使うスレッドが取るブロックのラッチ",
+      "スレッド",
+      "ラッチ",
+      "ページを読むスレッド",
+      "ページを変えるスレッド",
+      "X か SX",
+      "ブロック",
+      "テーブルスペースがページの割り当てに使うページのブロック",
+      "ファイル上のリストに node を足すときと、ファイル上のリストから node を外すときの、隣の node を置くページのブロック",
+      "FSP ヘッダーを置く先頭のページ",
+      "SX ラッチで変える",
+      "History List に node を足すときと、History List から node を外すときの、隣の node を置くページ"
+    ]
+  },
+  "011_storage/003_buffer:rules.latch-release": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "mini-transaction がブロックのラッチを解放する",
+      "mini-transaction がページを変えた",
+      "ラッチを mini-transaction の終わりに解放する",
+      "ラッチを mini-transaction の途中でも解放できる",
+      "ブロック",
+      "mini-transaction の終わり",
+      "mini-transaction の途中でも",
+      "B+Tree の検索が通ったブランチノードのラッチ",
+      "mini-transaction の途中で解放できる"
+    ]
+  },
+  "011_storage/003_buffer:rules.promote-old": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "Old Sublist のブロックにアクセスがあり、最初のアクセスからの時間を見る",
+      "追い出しが 1 度も起きていない",
+      "最初のアクセスから 1 秒以上たっている",
+      "昇格させない",
+      "そのブロックを New Sublist の先頭に昇格させる",
+      "ストレージエンジン",
+      "追い出しの回数",
+      "最初のアクセスからの時間",
+      "秒",
+      "読み込んだページが、まだ全部メモリに入っている",
+      "全件走査で 1 度だけ読むページが、New Sublist のページを追い出さないようにする"
+    ]
+  },
+  "011_storage/003_buffer:rules.evictions-since-move": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "追い出しの数",
+      "ブロックを前に先頭へ動かしてからの追い出しの数",
+      "今の追い出しの回数 − そのブロックを先頭へ動かしたときの追い出しの回数"
+    ]
+  },
+  "011_storage/003_buffer:rules.move-new": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "New Sublist のブロックにアクセスがある",
+      "追い出しの数 ≥ バッファプールのブロック数 × (1024 − 378) / (1024 × 4)",
+      "追い出しの数",
+      "前に先頭へ動かしてからの追い出しの数",
+      "そのブロックを先頭へ動かす",
+      "ストレージエンジン",
+      "128 MiB のバッファプール",
+      "ブロック数",
+      "右辺",
+      "New Sublist のブロックは、先頭へ動かしてから 1292 回の追い出しが起きるまでは動かない",
+      "右辺は LRU リストの長さではなく、バッファプールのブロック数から決まる",
+      "バッファプールのブロック数 × (1024 − 378) / (1024 × 4)"
+    ]
+  },
+  "011_storage/003_buffer:rules.large-scan": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "「大きな走査の一部」という指定を付けて要求されたページのブロック",
+      "LRU リストの中で動かさない",
+      "ストレージエンジン",
+      "Old Sublist のブロックを昇格させず、New Sublist のブロックを先頭へ動かさない",
+      "そのページがもう 1 度アクセスされなければ、早く追い出せるようにする"
+    ]
+  },
+  "011_storage/003_buffer:rules.large-scan-reads": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "「大きな走査の一部」という指定を付ける読み取り",
+      "読み取り",
+      "指定",
+      "インデックスの構築で、クラスタ化インデックスを読む走査",
+      "付ける",
+      "ヒストグラムのサンプリングで、ルートページからリーフページの 1 つ上のレベルまでのページを読む読み取り",
+      "B+Tree がリーフページ 1 つだけなら、そのページを指定を付けて要求する",
+      "ヒストグラムのサンプリングで、選んだリーフページを読む読み取り",
+      "付けない",
+      "ページを要求する側",
+      "ページを要求する側は、要求に「大きな走査の一部」という指定を付けられる"
+    ]
+  },
+  "011_storage/003_buffer:rules.evict-from-tail": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "追い出すブロックを LRU リストの末尾から選ぶ",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/003_buffer:rules.lru-config": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "Old Sublist の割合、昇格までの時間、末尾を走査するブロック数は、サーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/003_buffer:rules.first-modification-lsn": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページを最初にダーティーにした mini-transaction の開始 LSN が、最初の変更の LSN になる"
+    ]
+  },
+  "011_storage/003_buffer:rules.flush-list-head": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "mini-transaction がページを最初にダーティーにした",
+      "そのブロックをフラッシュリストの先頭に入れる"
+    ]
+  },
+  "011_storage/003_buffer:rules.flush-order-window": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "並びは 2 MiB の幅の中で前後してよい",
+      "複数の mini-transaction が並行してブロックを入れる"
+    ]
+  },
+  "011_storage/003_buffer:rules.record-lsn": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "mini-transaction がページを変える",
+      "そのブロックに最新の変更の LSN を記録する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/003_buffer:rules.first-modification": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "mini-transaction がページを変える",
+      "変更の前にダーティーでない",
+      "mini-transaction の開始 LSN を、最初の変更の LSN として記録する",
+      "フラッシュリストに入れる",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/003_buffer:rules.record-after-redo-copy": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "LSN の記録とフラッシュリストへの追加は、mini-transaction のコミットで redo ログレコードをコピーした後に行う",
+      "mini-transaction のコミットで redo ログレコードをコピーする",
+      "LSN を記録し、フラッシュリストへ追加する"
+    ]
+  },
+  "011_storage/003_buffer:rules.modify-count-init": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページの変更回数を 0 にする場面",
+      "場面",
+      "ページの変更回数",
+      "起動時にブロックを確保するとき",
+      "0 にする",
+      "ブロックに別のページを置くとき",
+      "0 に戻さない"
+    ]
+  },
+  "011_storage/003_buffer:rules.modify-count-increment": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページのレコードを指す位置が古くなりうる操作",
+      "ページの変更回数を増やす操作",
+      "操作",
+      "ページの変更回数",
+      "レコードを消す",
+      "1 増やす",
+      "ページを新しく作る",
+      "ページを作り直す (再編成を含む)",
+      "ページを解放する",
+      "ブロックをページテーブルから外す",
+      "B+Tree の右の兄弟ノードへのマージ",
+      "右の兄弟ノードのページで 1 増やす",
+      "B+Tree の右の兄弟ノードの先頭への挿入",
+      "ストレージエンジン",
+      "右の兄弟ノードのページの変更回数"
+    ]
+  },
+  "011_storage/003_buffer:rules.recover-from-copy": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "クラッシュリカバリ",
+      "データファイルのページのチェックサムを照合する",
+      "合わなければコピーで直す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/003_buffer:rules.dblwr-always-on": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ダブルライトバッファは常に有効で、検出だけのモードは持たない",
+      "無効、有効、検出だけ、検出と修復の 4 つから選べる"
+    ]
+  },
+  "011_storage/003_buffer:rules.dblwr-config": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "サーバーの設定ファイルの値で持つダブルライトバッファの値",
+      "値",
+      "既定",
+      "区画のページ数",
+      "128 ページ",
+      "ファイルの数",
+      "2 つ",
+      "ファイルのディレクトリ",
+      "データディレクトリ",
+      "区画のページ数の既定",
+      "ページ",
+      "ファイルの数の既定",
+      "つ"
+    ]
+  },
+  "011_storage/003_buffer:rules.redo-ratio": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "redo ログの量による割合",
+      "(I/O 容量の上限 / I/O 容量) × f × √f / 7.5",
+      "年齢 × 100 / (C × 7 / 8 − M)",
+      "年齢",
+      "フラッシュリストへの追加が済んだ変更の LSN − フラッシュリストの末尾のブロックの最初の変更の LSN",
+      "redo ログのうち、チェックポイントからの年齢に使える容量",
+      "並行する mini-transaction などのために空けておく余裕",
+      "I/O 容量の上限 / I/O 容量",
+      "整数の割り算 (既定では 20000 / 10000 = 2)",
+      "下限以上は、比の 1.5 乗に比例する",
+      "C と M は redo ログの容量から決まる",
+      "比の指数",
+      "差が負になるとき",
+      "既定の I/O 容量 10000 と上限 20000"
+    ]
+  },
+  "011_storage/003_buffer:rules.redo-ratio-zero": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "redo ログの量による割合を求める",
+      "年齢が下限未満",
+      "適応型フラッシュを使わない設定",
+      "年齢が C × 7 / 8 − M 未満",
+      "redo ログの量による割合は 0",
+      "年齢",
+      "下限"
+    ]
+  },
+  "011_storage/003_buffer:rules.redo-age-floor": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "年齢の下限",
+      "チェックポイントの LSN から空きの限界までの幅",
+      "innodb_adaptive_flushing_lwm の既定は 10",
+      "innodb_adaptive_flushing_lwm の既定"
+    ]
+  },
+  "011_storage/003_buffer:rules.lsn-estimate": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "LSN による見積もり",
+      "数えたブロックの数 / 3",
+      "数える範囲",
+      "最古の最初の変更の LSN + 1 秒あたりの LSN の平均 × 3 まで",
+      "数えたブロックの数",
+      "I/O 容量の上限 × 12 で打ち切る",
+      "1 未満なら 1",
+      "割った値が I/O 容量の上限 × 2 を超えれば、I/O 容量の上限 × 2 にする",
+      "数える範囲の LSN の幅",
+      "1 秒あたりの LSN の平均 × 3",
+      "数えるブロックの数",
+      "I/O 容量の上限 × 12",
+      "I/O 容量の上限 × 2"
+    ]
+  },
+  "011_storage/003_buffer:rules.average-update": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "平均を取る周の数 (既定 30) の周ごと",
+      "2 つの平均 (書き出し速度と LSN) の更新",
+      "(前の平均 + その間の 1 秒あたりの量) / 2",
+      "前の更新から 1 秒たっていなければ、1 秒たったものとして計算する",
+      "サーバーに処理がない周で書き出したページは、書き出し速度に数えない",
+      "平均を取る周の数の既定",
+      "前の更新からの時間",
+      "秒"
+    ]
+  },
+  "011_storage/003_buffer:rules.saved-position-valid": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロックのラッチがすぐに取れない",
+      "ノードの分割やマージをする操作で位置を復元する",
+      "保存したページの変更回数が今と同じ",
+      "値を比べずに、保存したキーで探し直す",
+      "保存したレコードの位置をそのまま使う",
+      "永続カーソル (B+Tree)",
+      "保存したページの変更回数",
+      "今のページの変更回数"
+    ]
+  },
+  "011_storage/003_buffer:rules.mutex-order": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "バッファプールを守るミューテックスとロックを次の順に取る (逆の順には取らない)",
+      "LRU リスト",
+      "ページテーブル",
+      "ブロック",
+      "フリーリスト",
+      "フラッシュリスト",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/003_buffer:rules.free-removes-from-table": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロックをフリーリストへ戻す",
+      "ページテーブルから削除する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/003_buffer:rules.size-from-config": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "バッファプールの大きさはサーバーの設定ファイルの値で持ち、起動後は変えない"
+    ]
+  },
+  "011_storage/003_buffer:rules.block-count": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロック数",
+      "バッファプールの大きさ / ページサイズ"
+    ]
+  },
+  "011_storage/003_buffer:rules.sync-after-write": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "O_DIRECT で開いても、データファイルは書き込みのあとに同期する",
+      "書き込み",
+      "同期"
+    ]
+  },
+  "011_storage/003_buffer:rules.sync-flush-target": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "同期フラッシュの間",
+      "目標のページ数を LSN による見積もりだけにする",
+      "数える範囲は、チェックポイントのスレッドが要求する LSN + 1 秒あたりの LSN の平均 × 3 まで",
+      "目標は I/O 容量を下回らない",
+      "数えるブロックは I/O 容量の上限 × 4 で打ち切り、数えた値を 3 で割らない",
+      "数えた値が I/O 容量の上限 × 2 を超えれば、I/O 容量の上限 × 2 にする",
+      "最初の変更の LSN が数える範囲の終わり以上のブロックに達したら、目標のページ数に届かなくても書き出しを止める",
+      "数える範囲の終わり",
+      "チェックポイントのスレッドが要求する LSN + 1 秒あたりの LSN の平均 × 3",
+      "目標のページ数",
+      "I/O 容量",
+      "数えるブロックの数",
+      "I/O 容量の上限 × 4",
+      "I/O 容量の上限 × 2"
+    ]
+  },
+  "011_storage/003_buffer:rules.sync-method": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "同期には、メタデータの一部を省く同期 (fdatasync) を使う (既定)"
+    ]
+  },
+  "011_storage/003_buffer:rules.async-io": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "読み書きは非同期 I/O で出し、専用のスレッドが完了を受け取る"
+    ]
+  },
+  "011_storage/003_buffer:rules.async-io-by-os": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "非同期 I/O の出し方",
+      "出し方",
+      "OS の非同期 I/O を使う",
+      "ほかの OS",
+      "ストレージエンジンが自分のスレッドで非同期に見せる"
+    ]
+  },
+  "011_storage/003_buffer:rules.io-threads": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "完了を受け取るスレッドの数",
+      "スレッド",
+      "数",
+      "読み込みのスレッド",
+      "CPU の数の半分を 4〜64 に収めた値",
+      "書き込みのスレッド",
+      "読み込みのスレッドの数",
+      "書き込みのスレッドの数"
+    ]
+  },
+  "011_storage/003_buffer:rules.io-config": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ファイルの開き方と同期の方法、非同期 I/O を使うか、読み書きのスレッドの数は、サーバーの設定ファイルの値で持つ",
+      "既定は MySQL と同じ"
+    ]
+  },
+  "011_storage/003_buffer:rules.dump": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "終了時",
+      "LRU リストの先頭から一定の割合 (既定 25%) のブロックのページ ID をファイルへ書く",
+      "ストレージエンジン",
+      "ページ ID の書き出しの割合を掛けた数が 0 になれば、1 ページを書く",
+      "正常終了の設定が 2 なら、ストレージエンジンはページ ID を書かない",
+      "ページ ID の書き出しの割合の既定",
+      "書くページ",
+      "ページ",
+      "ページ ID の書き出しの割合を掛けた数が 0",
+      "正常終了の設定"
+    ]
+  },
+  "011_storage/003_buffer:rules.restore": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "起動時",
+      "終了時に書いたファイルからページ ID を読む",
+      "ページ ID をテーブルスペース ID、ページ番号の順に並べ替える",
+      "ページをディスクから読み込んで LRU リストに戻す",
+      "バックグラウンドスレッド",
+      "開けないテーブルスペースのページは読み飛ばす",
+      "すでにバッファプールにあるページも読み飛ばす",
+      "バックグラウンドスレッドは、ファイルを開けなければ読み戻さない",
+      "読み戻しで読むページ ID は、ファイルの先頭から上限の数までで、残りは読まない",
+      "上限は、バッファプールの大きさ / ページサイズ × バッファプールインスタンスの数",
+      "ファイルにページ ID を読み取れない行が 1 つでもあれば、1 ページも読み戻さない",
+      "読むページ ID の数の上限",
+      "バッファプールの大きさ / ページサイズ × バッファプールインスタンスの数"
+    ]
+  },
+  "011_storage/003_buffer:rules.restore-pace": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "読み戻しで、I/O 容量と同じ数のページ ID を処理するたびに、サーバーにほかの処理があったかを確かめる",
+      "2 回目からの確かめで、前に時刻を控えた後にほかの処理があった",
+      "控えた時刻から 1 秒たつまで待つ",
+      "時刻を控え直す",
+      "バックグラウンドスレッド",
+      "1 回目は、待たずに時刻を控える",
+      "ほかの処理がなければ、待たず、時刻も控え直さない",
+      "読み飛ばしたページ ID も、処理した数に入れる",
+      "1 回確かめるまでに処理するページ ID",
+      "I/O 容量",
+      "個",
+      "控えた時刻からの時間",
+      "秒"
+    ]
+  },
+  "011_storage/003_buffer:rules.dump-enabled": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "終了時のページ ID の書き出しと、起動時の読み戻しは、既定で有効"
+    ]
+  },
+  "011_storage/003_buffer:rules.dump-file": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ ID のファイルは、データディレクトリの `ib_buffer_pool`",
+      "テーブルスペース ID が 4294967294、ページ番号が 15 のページ",
+      "1 行に 1 ページで、テーブルスペース ID とページ番号をカンマで区切って 10 進で書く",
+      "1 行に書くページ",
+      "ページ"
+    ]
+  },
+  "011_storage/003_buffer:rules.dump-write-order": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ ID の書き出しでは、名前に `.incomplete` を付けたファイルに書いてから、元の名前に変える",
+      "名前に `.incomplete` を付けたファイルに書く",
+      "元の名前に変える"
+    ]
+  },
+  "011_storage/003_buffer:rules.dump-config": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ ID の書き出しの割合と、ページ ID のファイルの名前はサーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/003_buffer:rules.no-online-dump": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "動かしながらのページ ID の書き出しと読み戻しは持たない",
+      "システム変数の SET で要求できる"
+    ]
+  },
+  "011_storage/003_buffer:rules.tail-near-oldest": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "末尾のブロックの最初の変更の LSN は、リスト全体の最小から 2 MiB 以内にある",
+      "リスト全体の最小 + 2 MiB"
+    ]
+  },
+  "011_storage/003_buffer:rules.flush-order-wait": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "mini-transaction は、開始 LSN が「フラッシュリストへの追加が済んだ変更の LSN + 2 MiB」より小さくなるまで待ってから、ブロックを入れる",
+      "開始 LSN が「フラッシュリストへの追加が済んだ変更の LSN + 2 MiB」より小さくなるまで待つ",
+      "ブロックを入れる",
+      "ブロックを入れる mini-transaction の開始 LSN",
+      "フラッシュリストへの追加が済んだ変更の LSN + 2 MiB"
+    ]
+  },
+  "011_storage/003_buffer:rules.clean-after-write": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロックの書き出しが終わった",
+      "ブロックをクリーン化する",
+      "フラッシュリストから除外する",
+      "ブロックの SX ラッチを解放する",
+      "ストレージエンジン",
+      "ブロック",
+      "クリーン化してフラッシュリストから除外した後"
+    ]
+  },
+  "011_storage/003_buffer:rules.io-state-after-write": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "書き出しが終わったブロックをフラッシュリストから除外した",
+      "I/O の状態をなしに戻す",
+      "ストレージエンジン",
+      "ブロックのミューテックス",
+      "ブロックをクリーン化する前",
+      "I/O の状態をなしに戻すまで"
+    ]
+  },
+  "011_storage/003_buffer:rules.checkpoint-from-tail": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "フラッシュリストの末尾のブロックの最初の変更の LSN からチェックポイントの LSN を決める",
+      "チェックポインター",
+      "決め方 (前後を許す幅を引くこと、ダーティーページがないときの値) は redo ログが定める"
+    ]
+  },
+  "011_storage/003_buffer:rules.page-table-entries": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページテーブルの登録と削除",
+      "場面",
+      "ページテーブルの操作",
+      "ページを読み込む前",
+      "登録する",
+      "追い出すとき",
+      "削除する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/003_buffer:rules.page-table-size": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページテーブルの大きさは、ブロック数の 2 倍より大きい素数",
+      "素数",
+      "ブロック数の 2 倍に 100 を足した値をもとに、2 の累乗から離して選ぶ",
+      "ページテーブルの大きさ",
+      "ブロック数 × 2",
+      "素数を選ぶもとの値",
+      "ブロック数 × 2 + 100"
+    ]
+  },
+  "011_storage/003_buffer:rules.page-table-locks": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページテーブルを複数の rw ロックで区切って守り、rw ロックの数は 16 で固定",
+      "rw ロックの数"
+    ]
+  },
+  "011_storage/003_buffer:rules.page-table-pin": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページテーブルを引くスレッドは、rw ロックを S で持ったまま、見つけたブロックの Pin を増やす",
+      "ページテーブルを引くスレッド",
+      "ページテーブルの rw ロック",
+      "見つけたブロックの Pin を増やすまで"
+    ]
+  },
+  "011_storage/003_buffer:rules.evict-recheck": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロックを追い出すスレッドは、rw ロックを X で取ってから、ブロックを追い出せるか (Pin が 0 で、I/O の状態がなしで、クリーン) を判定し直す",
+      "rw ロックを X で取る",
+      "ブロックを追い出せるかを判定し直す",
+      "ブロックを追い出すスレッド",
+      "ページテーブルの rw ロック",
+      "ブロックを追い出せるかを判定し直す前",
+      "追い出せるブロックの Pin"
+    ]
+  },
+  "011_storage/003_buffer:rules.wake-cleaner": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "スレッドが空きブロックを待つ",
+      "どの回でも、単一ページフラッシュの前にページクリーナーも起こす",
+      "空きブロックを待つスレッド",
+      "ページクリーナー"
+    ]
+  },
+  "011_storage/003_buffer:rules.lookup-before-register": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "空きブロックを取ったスレッドは、ページテーブルに登録する前に、ページテーブルを引き直す",
+      "空きブロックを取る",
+      "ページテーブルを引き直す",
+      "ページテーブルに登録する",
+      "空きブロックを取ったスレッド"
+    ]
+  },
+  "011_storage/003_buffer:rules.registered-meanwhile": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "空きブロックを取ったスレッドが、ページテーブルを引き直す",
+      "空きブロックを取る間に別のスレッドが同じページを登録していた",
+      "取ったブロックをフリーリストへ戻す",
+      "登録済みのブロックを使う",
+      "空きブロックを取ったスレッド"
+    ]
+  },
+  "011_storage/003_buffer:rules.read-latch": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページを読み込むスレッドは、読み込みの間、ブロックの X ラッチを持ち、読み終えると解放する",
+      "ページを読み込むスレッド",
+      "ブロック",
+      "読み終えるまで",
+      "読み終えたとき"
+    ]
+  },
+  "011_storage/003_buffer:rules.wait-for-read": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "スレッドが、読み込み中のブロックをページテーブルで見つけた",
+      "Pin を増やす",
+      "ブロックのラッチを取れるまで待つ",
+      "読み込み中のブロックをページテーブルで見つけたスレッド",
+      "ブロック"
+    ]
+  },
+  "011_storage/003_buffer:rules.free-block-attempts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "空きブロックを取る試み",
+      "回",
+      "試み",
+      "1 回目",
+      "フリーリストを見て、なければ LRU の末尾から 100 ブロックを走査してクリーンなブロックを探す",
+      "1 回目の走査で見つからなければ、ほかのスレッドの 1 回目の走査も止める (ページクリーナーのまとめ書きが 1 回終わると、再び走査する)",
+      "2 回目",
+      "LRU リスト全体を走査する",
+      "3 回目以降",
+      "LRU リスト全体を走査し、見つからなければ、ページクリーナーを起こした後に 10 ミリ秒待つ",
+      "どの回も、走査で見つからなければ、LRU の末尾のダーティーページ 1 つを書き出してフリーリストへ戻し、次の回へ進む",
+      "走査するブロック",
+      "ブロック",
+      "待つ時間",
+      "ミリ秒",
+      "書き出すダーティーページ",
+      "つ"
+    ]
+  },
+  "011_storage/003_buffer:rules.read-ahead-trigger": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページを要求する",
+      "ブロックへの最初のアクセスで、そのブロックのページが先読みの単位の先頭か末尾",
+      "線形先読みを判定する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/003_buffer:rules.read-ahead-unit": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "先読みの単位",
+      "ブロック数の 1/32 を 2 のべき乗に丸めた値",
+      "上限は 64 ページ",
+      "ページ"
+    ]
+  },
+  "011_storage/003_buffer:rules.read-ahead-misses": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "単位の中の各ページについて、外れの数を数える",
+      "バッファプールにない",
+      "まだアクセスがない",
+      "最初のアクセス時刻が、前のページより逆の向きに並んでいる",
+      "向き",
+      "末尾のページなら昇順、先頭のページなら降順",
+      "外れ"
+    ]
+  },
+  "011_storage/003_buffer:rules.read-ahead-threshold": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "外れの数を数えた",
+      "外れの数が 64 − 閾値 (既定 56 なので 8) を超えた",
+      "先読みしない",
+      "先読みの単位が 64 − 閾値 より小さければ、許す数は先読みの単位",
+      "外れの数",
+      "64 − 閾値",
+      "閾値の既定",
+      "閾値が既定の 56",
+      "許す数",
+      "先読みの単位",
+      "先読みの単位が 64 − 閾値 より小さい"
+    ]
+  },
+  "011_storage/003_buffer:rules.read-ahead-range": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "外れが許す数以内で、そのページのヘッダーの前後のページ番号から読み込む範囲を決める",
+      "先読みで読み込む範囲",
+      "初めてアクセスされたページ",
+      "ヘッダーのページ番号",
+      "読み込む範囲",
+      "末尾のページ",
+      "前のページ番号が自分 − 1",
+      "次のページ番号を含む単位",
+      "先頭のページ",
+      "次のページ番号が自分 + 1",
+      "前のページ番号を含む単位",
+      "128 MiB のバッファプールで、ページ番号 127 が初めてアクセスされた",
+      "128 MiB のバッファプールで、ページ番号 127 が初めてアクセスされた。64〜127 の外れが 8 以下で、ページ 127 の前のページ番号が 126 だとする",
+      "ブロック数の 1/32",
+      "先読みの単位",
+      "256 を上限で抑える",
+      "127 は単位 64〜127 の末尾",
+      "ページ 127 の次のページ番号が 128 なら、128〜191 を読み込む"
+    ]
+  },
+  "011_storage/003_buffer:rules.read-ahead-skip": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "線形先読みを判定する",
+      "前後のページ番号が単位の先頭か末尾でない",
+      "読み込む単位がファイルの外にはみ出す",
+      "未完了の読み込みがブロック数の半分を超えている",
+      "そのページがトランザクションシステムのページ",
+      "そのページを含む単位がファイルの外にはみ出す",
+      "起動の途中で、ロールバックセグメントの準備が済む前",
+      "そのページのテーブルスペースを開けない",
+      "先読みしない",
+      "未完了の読み込み",
+      "ブロック数 / 2"
+    ]
+  },
+  "011_storage/003_buffer:rules.woken-round": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "前の 1 秒ごとの周から 1 秒たつ前に、空きブロックを取るスレッドの要求で始めた周",
+      "ページクリーナーはフラッシュリストから書き出さない",
+      "ページクリーナー"
+    ]
+  },
+  "011_storage/003_buffer:rules.target-before-scan": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "サーバーに処理がある周",
+      "ページクリーナーは目標のページ数を、LRU リストの末尾を見る前に決める",
+      "目標のページ数を決める",
+      "LRU リストの末尾から一定の深さまでブロックを見る",
+      "ページクリーナー"
+    ]
+  },
+  "011_storage/003_buffer:rules.round-order": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "サーバーに処理がある周",
+      "まず LRU リストの末尾から一定の深さまでブロックを見て、続けて、目標のページ数が 1 以上なら、フラッシュリストの末尾 (最古) から書き出す",
+      "LRU リストの末尾から一定の深さまでブロックを見る",
+      "目標のページ数が 1 以上なら、フラッシュリストの末尾 (最古) から書き出す",
+      "目標のページ数"
+    ]
+  },
+  "011_storage/003_buffer:rules.request-pages": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "フラッシュリストの末尾 (最古) から書き出す",
+      "バッファプールインスタンス 1 つに頼むページ数",
+      "目標のページ数 / インスタンスの数 + 1"
+    ]
+  },
+  "011_storage/003_buffer:rules.request-pages-by-lsn": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "redo ログの量による割合が 30 を超える周",
+      "バッファプールインスタンス 1 つに頼むページ数",
+      "(そのインスタンスの LSN による見積もり + 1) × 目標のページ数 / LSN による見積もりの合計 + 1",
+      "そのインスタンスの LSN による見積もり",
+      "I/O 容量の上限 × 2 で抑える前の値",
+      "LSN による見積もりの合計",
+      "redo ログの量による割合"
+    ]
+  },
+  "011_storage/003_buffer:rules.lru-scan-action": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "LRU リストの末尾から一定の深さまでブロックを見る",
+      "LRU リストの末尾で見たブロックの扱い",
+      "ブロック",
+      "扱い",
+      "ダーティーなブロック",
+      "書き出す",
+      "クリーンなブロック",
+      "フリーリストへ戻す"
+    ]
+  },
+  "011_storage/003_buffer:rules.lru-scan-depth": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "深さの既定は 1024 ブロックで、LRU リストの長さを超えない",
+      "LRU リストの長さ",
+      "ブロック",
+      "深さの既定"
+    ]
+  },
+  "011_storage/003_buffer:rules.lru-scan-stop": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "LRU リストの末尾からブロックを見ている",
+      "フリーリストの長さが深さに達した",
+      "LRU リストが 256 ブロック以下になった",
+      "止める",
+      "フリーリストの長さ",
+      "深さ",
+      "LRU リストの長さ",
+      "ブロック"
+    ]
+  },
+  "011_storage/003_buffer:rules.target-inputs": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページクリーナーは目標のページ数を、ダーティーページ率と redo ログの量から決める",
+      "ストレージエンジンの起動後、最初に目標のページ数を決める周",
+      "目標のページ数を 0 にする",
+      "2 つの平均を前に更新した周 (まだ更新していなければ、最初に目標のページ数を決めた周) から、フラッシュリストへの追加が済んだ変更の LSN が進んでおらず、同期フラッシュでもない周",
+      "ページクリーナー",
+      "目標のページ数"
+    ]
+  },
+  "011_storage/003_buffer:rules.sync-flush": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "redo ログの容量が尽きそうなとき",
+      "チェックポインターが、ダーティーページの書き出しを要求する",
+      "どの周でも、上限を無視して書き出す",
+      "ページクリーナーは周ごとに、チェックポイントのスレッドが要求する LSN を同じ式で計算し、チェックポイントの LSN の候補より大きい間は、周の間で待たずにこの書き出し (同期フラッシュ) を続ける"
+    ]
+  },
+  "011_storage/003_buffer:rules.idle-flush": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "サーバーに処理がない周",
+      "目標の計算をしない",
+      "I/O 容量 × サーバーに処理がないときの書き出しの割合 / 100 のページを書き出す",
+      "サーバーに処理がないときは、I/O 容量いっぱいまで書き出す",
+      "書き出すページ数",
+      "I/O 容量 × サーバーに処理がないときの書き出しの割合 / 100",
+      "ページ"
+    ]
+  },
+  "011_storage/003_buffer:rules.wal-before-page": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページクリーナーは、ページを書く前にそのページの最新の変更の LSN まで redo ログをディスクに書く",
+      "そのページの最新の変更の LSN まで redo ログをディスクに書く",
+      "ページを書く",
+      "ページクリーナー"
+    ]
+  },
+  "011_storage/003_buffer:rules.all-through-doublewrite": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページクリーナーは、全ての書き出しをダブルライトバッファに通す",
+      "ページクリーナー"
+    ]
+  },
+  "011_storage/003_buffer:rules.flush-at-shutdown": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ストレージエンジンが終了するとき",
+      "フラッシュリストが空になるまでダーティーページを書き出す",
+      "止まる",
+      "ページクリーナー",
+      "正常終了の設定が 2 なら、ページクリーナーは書き出さずに止まる",
+      "ストレージエンジンが起動に失敗して終了するときも、ページクリーナーは書き出さずに止まる",
+      "正常終了の設定"
+    ]
+  },
+  "011_storage/003_buffer:rules.cleaner-threads": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページクリーナーのスレッドは 1 つ",
+      "ページクリーナーのスレッドの数",
+      "既定はバッファプールインスタンスの数と同じで、それより少なくも設定できる"
+    ]
+  },
+  "011_storage/003_buffer:rules.cleaner-config": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "サーバーの設定ファイルの値で持つページクリーナーの値",
+      "値",
+      "既定",
+      "I/O 容量",
+      "I/O 容量の上限",
+      "I/O 容量の 2 倍",
+      "ダーティーページ率の上限",
+      "ダーティーページ率の下限",
+      "適応型フラッシュを使うか",
+      "使う",
+      "redo ログの量の下限",
+      "平均を取る周の数",
+      "サーバーに処理がないときの書き出しの割合",
+      "同期フラッシュで上限を無視するか",
+      "無視する",
+      "I/O 容量の既定",
+      "I/O 容量の上限の既定",
+      "I/O 容量 × 2",
+      "ダーティーページ率の上限の既定",
+      "ダーティーページ率の下限の既定",
+      "redo ログの量の下限の既定",
+      "平均を取る周の数の既定",
+      "サーバーに処理がないときの書き出しの割合の既定"
+    ]
+  },
+  "011_storage/003_buffer:rules.no-page-count-target": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ数による目標は使わない",
+      "redo ログ全体を止める操作を持たない",
+      "redo ログを止めたときだけ使う"
+    ]
+  },
+  "011_storage/003_buffer:rules.flush-latch": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロックを書き出す前",
+      "ストレージエンジンはブロックの SX ラッチを取り、I/O の状態を書き出し中にする",
+      "ストレージエンジン",
+      "ブロック",
+      "SX ラッチは S ラッチと両立するので、書き出しの間もほかのスレッドはページを読める"
+    ]
+  },
+  "011_storage/003_buffer:rules.flush-choice-mutex": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "書き出すブロックを選ぶ",
+      "ブロックを書き出すと決める判定の前にブロックのミューテックスを取り、I/O の状態を書き出し中にするまで持ち続ける",
+      "ストレージエンジン",
+      "ブロックのミューテックス",
+      "ブロックを書き出すと決める判定の前",
+      "I/O の状態を書き出し中にするまで",
+      "この判定から I/O の状態を変えるまでの間に、ほかのスレッドが同じブロックを書き出しに選ぶことを防ぐ"
+    ]
+  },
+  "011_storage/003_buffer:rules.flush-latch-wait": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "SX ラッチを取る順と、SX ラッチが取れないブロックの扱い",
+      "書き出し",
+      "順",
+      "SX ラッチが取れないブロックの扱い",
+      "LRU の末尾からの書き出しと単一ページフラッシュ",
+      "SX ラッチを取ってから、I/O の状態を書き出し中にする",
+      "Pin 中のブロックと SX ラッチが取れないブロックは飛ばす",
+      "フラッシュリストからの書き出し",
+      "I/O の状態を書き出し中にしてから、SX ラッチを取る",
+      "SX ラッチがすぐに取れなければ、ダブルライトのバッチに積んだページを書き出してから、取れるまで待つ",
+      "ブロック",
+      "I/O の状態を書き出し中にする前",
+      "I/O の状態を書き出し中にした後"
+    ]
+  },
+  "011_storage/003_buffer:rules.stay-in-lru-if-pinned": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "LRU の末尾からの書き出しが終わった",
+      "書き出しの間にブロックの Pin が増えた",
+      "ブロックをフリーリストへ戻さない",
+      "LRU リストに残す"
+    ]
+  },
+  "011_storage/003_buffer:rules.checkpoint-advance": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "フラッシュリストの末尾が進む",
+      "チェックポインターがチェックポイントの LSN を進める",
+      "チェックポインター"
+    ]
+  },
+  "src/pages/buffer-operate/block-detail.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "なし",
+      "読み込み中",
+      "書き出し中",
+      "ページが入っている",
+      "使う準備ができた",
+      "空",
+      "状態",
+      "入っているページの ID",
+      "ページ {…}",
+      "ラッチ",
+      "I/O の状態",
+      "最初にアクセスした時刻",
+      "{…} 秒",
+      "最新の変更の LSN",
+      "最初の変更の LSN",
+      "– (クリーン)",
+      "ブロック {…} の中{…}",
+      "ブロック"
+    ]
+  },
+  "src/pages/buffer-operate/block-view.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "読み込み中",
+      "書き出し中",
+      "読み込み先",
+      "ダーティー",
+      "クリーン",
+      "ブロック {…}",
+      "空",
+      "ページ {…}",
+      "ラッチ ({…})"
+    ]
+  },
+  "src/pages/buffer-operate/controls.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ (1〜{…})",
+      "読む",
+      "変更する",
+      "ページクリーナーを 1 周させる",
+      "起こされたページクリーナーを 1 周させる",
+      "空きブロックを待つスレッドがページクリーナーを起こした後に押せる",
+      "1 秒待つ",
+      "終了して起動する",
+      "例で見る: {…}",
+      "バッファプールを作り直す: 起動直後 (どのブロックも空) ページ 1〜4 を読み、ページ 3 を変更した後"
+    ]
+  },
+  "src/pages/buffer-operate/examples.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "起動直後にページ 1 を読む",
+      "境目のある LRU リストにページ 7 を読み込む",
+      "ページ 1、2、3 に続けてページ 4 を読む (線形先読み)",
+      "ページ 8、7、6 に続けてページ 5 を読む (降順の線形先読み)",
+      "バッファプールにあるページ 4 を変更する",
+      "空きブロックが無いときにページ 14 を読む",
+      "LRU リストの末尾がどれもダーティーなときにページ 14 を読む",
+      "Old Sublist のページ 14 を 1 秒後にもう 1 度読む",
+      "ページクリーナーが 1 周する",
+      "ダーティーページが多いときに、ページクリーナーが 1 周する",
+      "起動後、最初に目標のページ数を決める周で、ページクリーナーが 1 周する",
+      "ページの変更が無く、読み込みだけがあった後に、ページクリーナーが 1 周する",
+      "サーバーに処理がないときに、ページクリーナーが 1 周する",
+      "空きブロックを待つスレッドに起こされて、ページクリーナーが 1 周する",
+      "ページを 8 つ読んだ後に、終了して起動する",
+      "ページを 1 つだけ読んだ後に、終了して起動する"
+    ]
+  },
+  "src/pages/buffer-operate/explanation.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "色の付いた行が、このステップに当てはまる",
+      "このシミュレーションが、規則より小さくしている値",
+      "ブロックを 1 つずつ描けるように、数を小さくしている。下の規則の図は、仕様のままの値で書いてある",
+      "値",
+      "仕様",
+      "このシミュレーション"
+    ]
+  },
+  "src/pages/buffer-operate/meta.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "シミュレーション",
+      "ページを読む・変更する・書き出すと、バッファプールの中で何がどの順に起き、ブロックはどのリストへ動くか"
+    ]
+  },
+  "src/pages/buffer-operate/page.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロックを見るステップでは、ここにブロックの中が出る",
+      "結果",
+      "まだ終わっていない",
+      "このステップで見ているブロック",
+      "LRU リストの末尾から走査したブロック",
+      "ダーティーページのブロック (ディスクより新しい)",
+      "ページが入っていないブロック",
+      "先読みで読み込まれて、まだアクセスされていないブロック"
+    ]
+  },
+  "src/pages/buffer-operate/pool-files.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "LRU の末尾からの書き出し用",
+      "フラッシュリストからの書き出し用",
+      "コピーは無い",
+      "ページ {…} のコピー",
+      "まだ無い",
+      "1 行も無い",
+      "ここから下はディスク",
+      "redo ログ",
+      "記録した LSN {…}",
+      "ディスクに書いた LSN {…}",
+      "ダブルライトファイル",
+      "ページ ID のファイル",
+      "データファイル"
+    ]
+  },
+  "src/pages/buffer-operate/pool-rows.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ {…}",
+      "ページテーブル",
+      "ページ ID → ブロック",
+      "ブロック {…}",
+      "LRU リスト",
+      "左が先頭、右が末尾",
+      "ブロックが {…} 個になるまで、境目 (midpoint) は無い",
+      "フリーリスト",
+      "左が先頭",
+      "空きブロックは無い",
+      "フラッシュリスト",
+      "左が先頭 (新しい)",
+      "ダーティーページは無い"
+    ]
+  },
+  "src/pages/buffer-operate/pool-view.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "先読み",
+      "時計",
+      "{…} 秒",
+      "追い出した回数",
+      "ページクリーナーへの要求",
+      "あり",
+      "なし",
+      "バッファプールの状態"
+    ]
+  },
+  "src/pages/buffer-operate/rule-title.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "空きブロックを取る順",
+      "追い出せないブロック",
+      "LRU リストが短い間の配置",
+      "New Sublist のブロックを先頭へ動かす条件",
+      "Old Sublist のブロックを昇格させる条件",
+      "ラッチを解放する時点",
+      "線形先読みを判定するきっかけ",
+      "先読みの単位の中の外れ",
+      "外れの数で先読みをやめる条件",
+      "先読みしない条件",
+      "最新の変更の LSN の記録",
+      "最初の変更",
+      "最初の変更の LSN",
+      "フラッシュリストに入れる位置",
+      "書き出すブロックのラッチ",
+      "ページより先に redo ログを書く",
+      "ダブルライトバッファを通す書き出し",
+      "書き出しが終わったブロック",
+      "書き出しが終わったブロックの I/O の状態",
+      "フリーリストへ戻すブロック",
+      "ページクリーナーの周期",
+      "1 周の順",
+      "LRU リストの末尾から見る深さ",
+      "末尾から見るのを止める条件",
+      "終了時のダーティーページの書き出し",
+      "終了時のページ ID の書き出し",
+      "起動時のページ ID の読み戻し",
+      "ページ ID のファイル",
+      "ページ ID のファイルを書く順",
+      "LSN を記録する時点",
+      "サーバーに処理がない周の書き出し",
+      "起こされて始めた周の書き出し",
+      "起こされたページクリーナー",
+      "ページクリーナーを起こすスレッド",
+      "目標のページ数を決める時点",
+      "目標のページ数を決める値",
+      "ダーティーページ率による割合",
+      "目標のページ数の上限",
+      "単一ページ用の区画"
+    ]
+  },
+  "src/pages/buffer-operate/scale.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロックの数",
+      "境目 (midpoint) を置き始める LRU リストの長さ",
+      "境目を動かす、Old Sublist の長さの目標からのずれ",
+      "20 を超えたら",
+      "ずれたらすぐ",
+      "New Sublist に残すブロックの数",
+      "空きブロックを探して LRU の末尾から走査する数 (1 回目)",
+      "ページクリーナーが LRU の末尾から見る深さ",
+      "ページクリーナーが末尾から見るのを止める LRU リストの長さ",
+      "256 以下",
+      "{…} 以下",
+      "I/O 容量",
+      "目標のページ数の式の、redo ログの量による割合、平均の書き出し速度、LSN による見積もり",
+      "redo ログの量と直前までの周から求める",
+      "0 として扱う。redo ログの「シミュレーション (チェックポイント)」では、この 3 つも計算する",
+      "平均を取る周の数",
+      "ダブルライトのバッチに積めるページ数",
+      "先読みの単位",
+      "64 ページ (ブロックが 8192 個のとき)",
+      "{…} ページ",
+      "先読みで許す外れの数",
+      "8 (閾値が既定の 56 のとき)"
+    ]
+  },
+  "src/pages/buffer-operate/simulate/cleaner.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "末尾の {…} 個を見る",
+      "フリーリストが {…} 個になるか、LRU リストが {…} 個以下になるまで、末尾から順に空ける。書き出すブロックは、書き終えるまでフリーリストに数えない",
+      "フリーリストにもう {…} 個あるので、LRU リストからは何も空けない",
+      "LRU リストが {…} 個以下なので、何も空けない",
+      "クリーンなブロック {…} をフリーリストへ戻す",
+      "ページ {…} はディスクと同じ内容なので、書かずにブロックから外す。ページテーブルからも削除する",
+      "rows.クリーンなブロック",
+      "ダーティーページ率から、I/O 容量に掛ける割合を求める",
+      "フラッシュリストは {…} 個、LRU リストは {…} 個、フリーリストは {…} 個なので、ダーティーページ率は {…} × 100 ÷ ({…} + {…} + 1) = {…}%。{…}。このシミュレーションは redo ログの量による割合を 0 として扱うので、割合は {…} になる",
+      "下限の {…}% 未満なので、ダーティーページ率による割合は 0",
+      "下限の {…}% 以上なので、ダーティーページ率による割合は {…} × 100 ÷ {…} の小数点以下を切り捨てた {…}",
+      "I/O 容量 {…} × 割合 {…} ÷ 100 は、小数点以下を切り捨てて {…}。このシミュレーションは平均の書き出し速度と LSN による見積もりを 0 として扱うので、目標のページ数は ({…} + 0 + 0) ÷ 3 の小数点以下を切り捨てた {…}。I/O 容量の上限の {…} 以下なので、そのまま使う",
+      "目標のページ数を 0 にする",
+      "ストレージエンジンの起動後、最初に目標のページ数を決める周なので、ダーティーページ率と redo ログの量からは計算しない",
+      "フラッシュリストへの追加が済んだ変更の LSN は {…} で、前に目標のページ数を決めた周から進んでいない。このシミュレーションは平均を取る周の数を {…} として扱うので、LSN を比べる相手の周 (2 つの平均を前に更新した周。まだ更新していなければ、最初に目標のページ数を決めた周) は、前に目標のページ数を決めた周になる。同期フラッシュは、このシミュレーションでは起きない",
+      "目標が 0 ページなので、フラッシュリストからは書き出さない",
+      "目標は {…} ページで 1 以上なので、フラッシュリストから書き出す。バッファプールインスタンスは 1 つなので、頼むページ数は {…} ÷ 1 + 1 = {…}。{…}",
+      "フラッシュリストは空なので、書き出すページは無い",
+      "フラッシュリストには {…} ページあるので、最初の変更の LSN が一番古い側から {…} ページを書き出す",
+      "前の 1 秒ごとの周から 1 秒たって始めた周なので、",
+      "前の 1 秒ごとの周より後に、ページの読み込みか変更があった",
+      "{…}LRU リストの末尾を見る前に、目標のページ数を決める",
+      "起こされて始めた周で、前の 1 秒ごとの周から 1 秒たっていない",
+      "目標のページ数を計算しない。この周は、フラッシュリストからは書き出さない",
+      "前の 1 秒ごとの周より後に、ページの読み込みも変更も無かった。このシミュレーションは、この周をサーバーに処理がない周として扱う。LRU リストの末尾は見ず、目標のページ数も計算しない",
+      "{…}フラッシュリストから書き出す",
+      "I/O 容量 {…} × サーバーに処理がないときの書き出しの割合 {…} ÷ 100 = {…} ページまで書き出せる。{…}",
+      "rows.サーバーに処理がないときの書き出しの割合",
+      "時計が {…} 秒になる",
+      "空きブロックを待つスレッドに起こされたので、前の 1 秒ごとの周から 1 秒たつ前に、次の 1 周を始める。時計は進まない",
+      "書き出したページは無い",
+      "{…} ページを書き出した"
+    ]
+  },
+  "src/pages/buffer-operate/simulate/modify.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロック {…} の上でページ {…} を書き換える。データファイルにはまだ書かない",
+      "redo ログの LSN が {…} から {…} に進む。最新の変更の LSN の記録とフラッシュリストへの追加は、この後に行う",
+      "ブロック {…} の最新の変更の LSN は {…} になる",
+      "すでにダーティーなので、最初の変更の LSN ({…}) とフラッシュリストの中の位置は変わらない",
+      "最初の変更の LSN は、この mini-transaction の開始 LSN の {…} になる。ブロックはダーティーになる"
+    ]
+  },
+  "src/pages/buffer-operate/simulate/read-ahead.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "バッファプールに無い",
+      "まだアクセスが無い",
+      "最初のアクセスの時刻が向きと逆",
+      "単位 {…} のどのページもバッファプールにあり、ページ番号の{…}にアクセスされているので、外れは 0 個",
+      "昇順",
+      "降順",
+      "ページ {…} ({…})",
+      "許す {…} 個を超える",
+      "許す {…} 個以内",
+      "単位 {…} のうち、{…} が外れ。外れは {…} 個で、{…}",
+      "ブロック {…} への最初のアクセスだが、ページ {…} は先読みの単位 {…} の先頭でも末尾でもないので、線形先読みを判定しない",
+      "ブロック {…} への最初のアクセスで、ページ {…} は先読みの単位 {…} の{…}なので、線形先読みを判定する",
+      "末尾",
+      "先頭",
+      "ストレージエンジンの起動は済んでいる。このシミュレーションのデータファイルにトランザクションシステムのページは無く、テーブルスペースはいつでも開ける。単位 {…} は、データファイルのページ 1〜{…} からはみ出さない",
+      "{…}。このシミュレーションでは読み込みが操作の中で終わるので、未完了の読み込みは無い",
+      "ページ {…} の前のページ番号は {…} (自分 − 1) なので、次のページ番号 {…} を含む単位",
+      "ページ {…} の次のページ番号は {…} (自分 + 1) なので、前のページ番号 {…} を含む単位",
+      "{…}が読み込む範囲になるが、データファイルのページは 1〜{…} なので、はみ出す",
+      "{…} {…} を読み込む。単位 {…} は、データファイルのページ 1〜{…} からはみ出さない。このシミュレーションでは、どのページもページ番号の順につながっている",
+      "rows.末尾のページ",
+      "rows.先頭のページ",
+      "フリーリストの先頭のブロック {…} を取り出す",
+      "フリーリストは空なので、LRU リストの末尾からクリーンなブロック {…} (ページ {…}) を追い出す",
+      "LRU の末尾のダーティーページ 1 つを書き出して、先読みするページを読み込むブロックを空ける",
+      "フリーリストは空で、LRU リストの末尾にクリーンなブロックも無い。ブロック {…} のページ {…} を書き出す前に、ページクリーナーも起こす",
+      "書き出して空けたブロック {…} (ページ {…} が入っていた) を取り出す",
+      "単位 {…} のページは、どれもバッファプールにある",
+      "読み込むページは無い",
+      "ページ {…} をバックグラウンドで読み込む",
+      "{…}。{…}に入れ、ページテーブルに登録する。{…}要求されたページではないので、Pin は増やさず、最初にアクセスした時刻も記録しない",
+      "LRU リストの先頭",
+      "Old Sublist の先頭のブロックの直後",
+      "rows.ディスクから読み込むページ",
+      "rows.ページを読み込む前",
+      "バックグラウンドの読み込みが終わる",
+      "ページ {…} が、要求される前にバッファプールに入った"
+    ]
+  },
+  "src/pages/buffer-operate/simulate/request.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "フリーリストの先頭のブロック {…} を取り出す。ブロックの状態は「使う準備ができた」になる",
+      "rows.使う準備ができた",
+      "フリーリストは空なので、LRU リストの末尾から、追い出せるブロックを探す",
+      "ブロック {…} のページ {…} はクリーンで、使用中でもないので追い出す。ページテーブルから削除し、ブロックを空ける",
+      "rows.1 回目",
+      "rows.追い出すとき",
+      "末尾の {…} 個はどれもダーティーで、ディスクに書くまで追い出せない",
+      "一番末尾のブロック {…} のページ {…} を、ページを要求したスレッドが自分で書き出す。その前に、ページクリーナーも起こす",
+      "LRU リストが {…} 個に達するまでは境目が無いので、先頭に足す。読み終えるまで、I/O の状態は「読み込み中」",
+      "Old Sublist の先頭のブロックの直後に入れる。{…}全件走査で 1 度だけ読むページが、New Sublist のページを追い出さないようにするため。読み終えるまで、I/O の状態は「読み込み中」",
+      "rows.ディスクから読み込むページ",
+      "rows.ページを読み込む前",
+      "ブロック {…} に、データファイルのページ {…} を読み込む",
+      "追い出しがまだ 1 度も起きていないので、ブロックを LRU リストの中で動かさない",
+      "Old Sublist のブロックではない",
+      "New Sublist のブロックを先頭へ動かす",
+      "このブロックを前に先頭へ動かしてから、{…} 回の追い出しが起きている",
+      "今が最初のアクセスなので、時刻を記録するだけで昇格させない",
+      "最初のアクセスから {…} 秒しかたっていないので、昇格させない",
+      "最初のアクセス ({…} 秒) から {…} 秒たっている",
+      "LRU リストの長さは変わらないので、New Sublist の末尾のブロックが Old Sublist に入る",
+      "B+Tree がページ {…} を要求する",
+      "ページ {…} はバッファプールに無いので、ディスクから読み込む。まず、読み込む先のブロックを取る",
+      "ページ {…} はブロック {…} に入っているので、ディスクは読まない",
+      "ブロックの Pin を増やし、X ラッチを取得する",
+      "ブロックの Pin を増やし、S ラッチを取得する",
+      "Pin が 1 以上の間、このブロックは追い出されない",
+      "rows.ページを変えるスレッド",
+      "rows.ページを読むスレッド",
+      "使い終えて、ラッチを解放し、Pin を減らす",
+      "mini-transaction が変えたページのラッチは、mini-transaction の終わりに解放する",
+      "mini-transaction が変えていないページのラッチは、mini-transaction の途中でも解放できる。このシミュレーションは、ページを読み終えた時点で解放する"
+    ]
+  },
+  "src/pages/buffer-operate/simulate/restart.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "終了するときに、ダーティーページをすべてディスクへ書き出す",
+      "ページ {…} を、redo ログ、ダブルライトファイル、データファイルの順に書く。このシミュレーションでは 1 ステップにまとめる",
+      "LRU リストにブロックが無いので、書くページは無い",
+      "LRU リストは {…} 個で、ページ ID の書き出しの割合は {…}%。{…} × {…} ÷ 100 の小数点以下を切り捨てると {…}",
+      "{…} になるので、1 ページを書く",
+      "{…} なので、{…} ページを書く",
+      "このシミュレーションの正常終了の設定は、既定の 1。{…}",
+      "{…} は、1 行も無いファイルになる",
+      "LRU リストの先頭から順に、ページ {…} のページ ID を {…} に 1 行ずつ書く。1 行は、テーブルスペース ID (このシミュレーションでは {…}) とページ番号をカンマで区切る",
+      "{…} の名前を {…} に変える",
+      "メモリ上のバッファプールは終了で無くなり、起動時に確保したブロックは、どれもフリーリストにある。ディスクのファイルは残っている",
+      "rows.バッファプールを作った時点",
+      "{…} にページ ID が無いので、読み戻すページは無い",
+      "読み戻すページは無かった",
+      "{…} から、ページ {…} のページ ID を読む。ページ ID は {…} 個で、上限 (このシミュレーションではブロックの数の {…}) を超えない",
+      "テーブルスペース ID はどれも {…} なので、ページ番号の小さい順に、ページ {…} と並ぶ",
+      "ページ {…} をディスクから読み込んで LRU リストに戻す",
+      "このシミュレーションのテーブルスペースは 1 つで、いつでも開ける。ページ {…} は、まだバッファプールに無い。フリーリストの先頭のブロック {…} を取り出し、{…}に入れ、ページテーブルに登録する。要求されたページではないので、最初にアクセスした時刻は記録しない",
+      "LRU リストの先頭",
+      "Old Sublist の先頭のブロックの直後",
+      "rows.ディスクから読み込むページ",
+      "rows.ページを読み込む前",
+      "読み戻しが終わる",
+      "終了前に LRU リストの先頭側にあったページ {…} が、要求される前にバッファプールに戻った。並べ替えた順に読み込むので、LRU リストの中の順は終了前と同じとは限らない",
+      "ページ {…} を読み戻した"
+    ]
+  },
+  "src/pages/buffer-operate/simulate/run.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ {…} を読む",
+      "ページ {…} を変更する",
+      "ページクリーナーが 1 周する",
+      "起こされたページクリーナーが 1 周する",
+      "1 秒待つ",
+      "終了して起動する",
+      "ブロック {…} のページ {…} を読んだ",
+      "ブロック {…} のページ {…} を変更した",
+      "ページクリーナーは待ち続ける",
+      "ページクリーナーを起こしたスレッドがいないので、前の 1 秒ごとの周から 1 秒たつまで待つ",
+      "書き出したページは無い",
+      "時計が {…} 秒になる。Old Sublist のブロックは、最初のアクセスから {…} 秒以上たつと、次のアクセスで昇格できる (追い出しが 1 度でも起きた後だけ)",
+      "時計が {…} 秒になった"
+    ]
+  },
+  "src/pages/buffer-operate/simulate/trace.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "LRU リストが長くなって境目が末尾側へ 1 つ動いたので、このブロックが Old Sublist の先頭になる。"
+    ]
+  },
+  "src/pages/buffer-operate/simulate/write.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "SX ラッチは S ラッチと両立するので、書き出しの間もほかのスレッドはページを読める",
+      "rows.LRU の末尾からの書き出しと単一ページフラッシュ",
+      "rows.フラッシュリストからの書き出し",
+      "redo ログを LSN {…} までディスクに書く。ディスク上のページが redo ログより先に進まないようにするため",
+      "データファイルへの書き込みが途中で止まっても、このコピーからページを直せる",
+      "{…}ので、ページ {…} のコピーを、{…}からの書き出し用のファイルへ 1 度に書く。{…}",
+      "バッチが {…} ページで満杯になった",
+      "この書き出しで積むページはもう無く、書き出しの区切りが来た",
+      "LRU の末尾",
+      "フラッシュリスト",
+      "rows.番号が奇数のファイル",
+      "rows.番号が偶数のファイル",
+      "このシミュレーションは O_DIRECT が使える環境を動かすので、ダブルライトファイルを同期せずに進む。データファイルのページ {…} が、ブロックと同じ内容になる",
+      "ページ {…} は、ディスクと同じ内容になった。I/O の状態は「なし」に戻る",
+      "SX ラッチは、クリーン化してフラッシュリストから除外した後に解放する",
+      "フラッシュリストからの書き出しなので、ブロック {…} は LRU リストに残る",
+      "ブロック {…} からページ {…} を外し、ページテーブルからも削除する",
+      "バッチには、ページ {…} がある。ダブルライトファイルにもデータファイルにも、まだ書かない",
+      "ページ {…} も SX ラッチを取ってから I/O の状態を書き出し中にし、redo ログを同期して、バッチに積む",
+      "ページ {…} も I/O の状態を書き出し中にしてから SX ラッチを取り、redo ログを同期して、バッチに積む",
+      "ブロックの SX ラッチを取る",
+      "ブロックの I/O の状態を書き出し中にする",
+      "LRU の末尾からの書き出しでは、SX ラッチを取ってから I/O の状態を変える。Pin 中のブロックと SX ラッチが取れないブロックは、飛ばす",
+      "フラッシュリストからの書き出しでは、SX ラッチを取る前に I/O の状態を変える。SX ラッチがすぐに取れなければ、ダブルライトのバッチに積んだページを書き出してから、取れるまで待つ",
+      "redo ログを同期する",
+      "ページ {…} をメモリ上のバッチに積む",
+      "単一ページフラッシュでは、SX ラッチを取ってから I/O の状態を書き出し中にする。{…}",
+      "I/O の状態を書き出し中にし、redo ログをページの最新の変更の LSN までディスクに書く",
+      "LRU の末尾からの書き出し用のファイルにある、単一ページ用の区画へ書く。{…}",
+      "データファイルのページ {…} が、LSN {…} までの変更を含む内容になる",
+      "ブロックをクリーン化し、フラッシュリストから除外する",
+      "ブロックの SX ラッチを解放し、フリーリストへ戻す",
+      "SX ラッチは、クリーン化してフラッシュリストから除外した後に解放する。続けて、ブロック {…} からページ {…} を外し、ページテーブルからも削除する"
+    ]
+  },
+  "src/pages/buffer-overview/block-figure.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "空",
+      "フリーリストにある",
+      "使う準備ができた",
+      "フリーリストから取り出した直後",
+      "ページが入っている",
+      "LRU リストにある",
+      "なし",
+      "読み込み中",
+      "書き出し中",
+      "固定",
+      "ページを読むスレッド",
+      "ページを変えるスレッド",
+      "書き出すスレッドと、変えるスレッド",
+      "最新の変更の LSN",
+      "書き出す前に、redo ログをここまでディスクに書く",
+      "最初の変更の LSN",
+      "フラッシュリストの順は、この値で決まる",
+      "データファイルに書いていない変更",
+      "{…} 秒",
+      "これ以後のアクセスで、Old Sublist から昇格する (追い出しが 1 度でも起きた後だけ)"
+    ]
+  },
+  "src/pages/buffer-overview/block-level.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "入っているページの ID{…}",
+      "入っているページの ID",
+      "ページ 1 枚分のメモリの枠",
+      "状態",
+      "I/O の状態",
+      "ラッチ",
+      "最初にアクセスした時刻",
+      "最初の変更の LSN",
+      "最新の変更の LSN",
+      "変更の LSN"
+    ]
+  },
+  "src/pages/buffer-overview/doublewrite-files.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ファイルのディレクトリ",
+      "の数",
+      "番号が偶数のファイル",
+      "番号が奇数のファイル",
+      "各ファイルの区画の数",
+      "1 つの区画のページ数の既定",
+      "用",
+      "{…}は、{…}"
+    ]
+  },
+  "src/pages/buffer-overview/doublewrite-level.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "{…} ページ",
+      "ダブルライトファイルの構成"
+    ]
+  },
+  "src/pages/buffer-overview/levels.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページテーブル",
+      "LRU リスト",
+      "フリーリスト",
+      "フラッシュリスト",
+      "ダブルライトファイル",
+      "バッファプール",
+      "ブロック {…}"
+    ]
+  },
+  "src/pages/buffer-overview/list-flows.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ {…} を要求",
+      "ある: ブロック {…} のページを返す",
+      "無い: ディスクから読み込む",
+      "空きブロックが無いとき、",
+      "末尾から追い出す",
+      "ディスクから読み込むページのブロックは、Old Sublist の先頭のブロックの直後に入る",
+      "最初のアクセスから {…} 秒以上たってアクセスされると、先頭へ昇格する",
+      "(追い出しが 1 度でも起きた後だけ)",
+      "ページを読み込むときに、先頭のブロックを取る",
+      "ページを追い出して空いたブロックは、先頭に戻る",
+      "クリーンなページが変更されてダーティーになると、先頭に入る",
+      "ページクリーナーが、末尾 (ダーティーになったのが一番古いブロック) から",
+      "ディスクへ書き出す"
+    ]
+  },
+  "src/pages/buffer-overview/list-level.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ブロック {…} の中"
+    ]
+  },
+  "src/pages/buffer-overview/meta.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "概要",
+      "バッファプールは何でできているか。ブロックと、ブロックをつなぐリストと、ディスクのファイルを見る"
+    ]
+  },
+  "src/pages/buffer-overview/page.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "全体"
+    ]
+  },
+  "src/pages/buffer-overview/parts.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "バッファプール",
+      "ディスク上のページをメモリに置き、ページの読み書きをメモリ上で行う",
+      "ページ ID でページを要求する。バッファプールは、ブロックの Pin を増やし、ラッチを取得してから、ページを返す",
+      "ページクリーナー",
+      "ダーティーページをバックグラウンドで書き出すスレッド。1 秒ごとに 1 周する。サーバーに処理がある周では、LRU リストの末尾を見て、クリーンなブロックはフリーリストへ戻し、ダーティーなブロックはディスクへ書き出す。続けて、フラッシュリストの末尾からディスクへ書き出す",
+      "ページテーブル",
+      "ページ ID からブロックを引く表。ページの要求を受けると、まずここを見て、そのページがバッファプールにあるかを調べる",
+      "ブロック",
+      "ページ 1 枚分のメモリの枠。ページが入っていないブロックはフリーリストに、入っているブロックは LRU リストにある",
+      "LRU リスト",
+      "ページが入っているブロックを、使われた順に並べたリスト。空きブロックが無いときは、末尾のブロックからページを追い出す",
+      "LRU リストの先頭側。Old Sublist から昇格したブロックが、先頭に入る",
+      "LRU リストの末尾側。最初のアクセスから 1 秒以上たってアクセスされたブロックは、New Sublist の先頭へ昇格する。追い出しが 1 度も起きていないうちは、昇格させない",
+      "New Sublist と Old Sublist の境目。ディスクから読み込むページのブロックは、Old Sublist の先頭のブロックの直後に入る。Old Sublist の長さは、LRU リストの長さ × 378 / 1024 を目標にする",
+      "フリーリスト",
+      "ページが入っていないブロックの並び。ページを読み込むブロックは、ここから取る",
+      "フラッシュリスト",
+      "ダーティーページ (変更されたページ) のブロックを、ダーティーになった順に並べたリスト。先頭が最近ダーティーになったブロックで、末尾がダーティーになったのが一番古いブロック。ページクリーナーは、末尾からディスクへ書き出す",
+      "redo ログ",
+      "ページへの変更の記録。LSN は、redo ログの先頭からのバイト位置で、変更の順序を表す。ページをデータファイルへ書く前に、そのページの最新の変更の LSN まで、redo ログをディスクに書く",
+      "ダブルライトファイル",
+      "ダブルライトバッファのファイルで、ページのコピーを書く専用のファイル。コピーを書いてから、ページをデータファイルへ書く。データファイルへの書き込みが途中で止まったページは、クラッシュリカバリでコピーから直す",
+      "データファイル",
+      "テーブルスペースのファイル。ページをここから読み込み、ここへ書き出す",
+      "ページ ID のファイル",
+      "終了時に、LRU リストの先頭側のブロックのページ ID を書くファイル。起動時に、このファイルのページをディスクから読み込んで LRU リストに戻す",
+      "状態",
+      "空 (フリーリストにある)、使う準備ができた (フリーリストから取り出した直後)、ページが入っている (LRU リストにある) のどれか",
+      "入っているページの ID",
+      "テーブルスペース ID とページ番号。この図では、ページ番号だけを書いている",
+      "そのブロックを使っているスレッドの数。1 以上の間、ブロックは追い出されない",
+      "ラッチ",
+      "ブロックごとの rw ロック。ページを読むスレッドは S、変えるスレッドは X (ページの割り当てに使うページなどでは SX)、書き出すスレッドは SX を取る",
+      "I/O の状態",
+      "なし、読み込み中、書き出し中、固定のどれか。なしでない間、ブロックは追い出されない",
+      "最初にアクセスした時刻",
+      "Old Sublist のブロックを昇格させるかを、この時刻からの時間で決める",
+      "最新の変更の LSN",
+      "LSN は、redo ログの先頭からのバイト位置で、変更の順序を表す。ページを書き出す前に、redo ログをこの LSN までディスクに書く",
+      "最初の変更の LSN",
+      "クリーンなページが変更されてダーティーになったときの LSN。その後の変更では変わらない。フラッシュリストの順と、チェックポイントの LSN は、この値で決まる"
+    ]
+  },
+  "src/pages/buffer-overview/pool-figure.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "読み込む",
+      "追い出す",
+      "空きブロックを作る",
+      "末尾からディスクへ書き出す"
+    ]
+  },
+  "src/pages/buffer-overview/pool-level.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページ ID → ブロック",
+      "左が先頭、右が末尾",
+      "左上が先頭",
+      "バッファプール",
+      "バッファプールの中",
+      "{…}の中",
+      "ページクリーナー",
+      "1 秒ごと",
+      "ページ {…}",
+      "ブロック {…}",
+      "空",
+      "ダーティー",
+      "ページテーブルが引くブロック",
+      "同じブロック (ダーティーページのブロックは、フラッシュリストにも並ぶ)",
+      "ダーティーページ (変更されたページ) のブロック",
+      "ページが入っていないブロック"
+    ]
+  },
+  "src/pages/buffer-overview/whole-level.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "redo ログ",
+      "データファイル",
+      "① 変更の記録を書く",
+      "② ページのコピーを書く",
+      "③ ページを書く",
+      "ページを読み込む",
+      "バッファプールと、その周り",
+      "ページ ID でページを要求する",
+      "ページを返す",
+      "メモリ",
+      "バッファプール",
+      "ディスク",
+      "{…}の中",
+      "① ② ③ は、ページを 1 枚書き出すときの順"
+    ]
+  },
+  "src/pages/buffer-questions/block-count.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "設定ファイルの値が、起動時にバッファプールの大きさになる",
+      "設定ファイル",
+      "起動時に確保する",
+      "バッファプール (メモリ)",
+      "大きさ = 設定ファイルの値",
+      "バッファプールの大きさをページサイズで割った数が、ブロックの数になる",
+      "バッファプールの大きさ {…}",
+      "ブロック 1 つはページサイズ {…}",
+      "{…} / {…} = {…} 個",
+      "ページテーブルの大きさは、ブロックの数の 2 倍より大きい素数になる",
+      "ブロック {…} 個",
+      "ページテーブルの大きさ {…}",
+      "{…} × 2 = {…} より大きい素数 {…}",
+      "バッファプールの大きさから、何が決まるか",
+      "大きさそのもの",
+      "設定ファイルの値で決まる",
+      "起動後は、大きさを変えない",
+      "ブロックの数",
+      "大きさをページサイズで割った数",
+      "ページ 1 枚を、1 つのブロックに置く",
+      "ページテーブルの大きさ",
+      "ブロックの数の 2 倍より大きい素数",
+      "ページテーブルは、ページ ID からブロックを引く表"
+    ]
+  },
+  "src/pages/buffer-questions/busy-block.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "フラッシュリストからの書き出しは、I/O の状態を書き出し中にしてから、SX ラッチが取れるまで待つ",
+      "ページクリーナー",
+      "SX ラッチを待つ",
+      "ほかのスレッドが X ラッチを持つブロック",
+      "書き出す",
+      "飛ばす",
+      "LRU の末尾からの書き出しは、使われているブロックを飛ばす",
+      "LRU リストの末尾 (右が末尾)",
+      "末尾から見る",
+      "I/O の状態が固定のブロックは、フラッシュリストから外さず、移さない",
+      "I/O の状態が固定のブロック",
+      "✕ フラッシュリストから外す",
+      "✕ ブロックを移す",
+      "どこから書き出すブロックか。そのブロックは、どんな状態か",
+      "フラッシュリストからの書き出し",
+      "I/O の状態を書き出し中にしてから、SX ラッチが取れるまで待つ",
+      "すぐに取れなければ、ダブルライトのバッチに積んだページを先に書き出す",
+      "rows.フラッシュリストからの書き出し",
+      "LRU の末尾からの書き出し",
+      "使われているブロックを飛ばす",
+      "書き出すブロックは、SX ラッチを取ってから I/O の状態を書き出し中にする。単一ページフラッシュも、同じように飛ばす",
+      "rows.LRU の末尾からの書き出しと単一ページフラッシュ",
+      "フラッシュリストから外さず、移さない",
+      "I/O の状態は、なし、読み込み中、書き出し中、固定のどれか"
+    ]
+  },
+  "src/pages/buffer-questions/config.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "① Old Sublist の割合",
+      "② 昇格までの時間",
+      "③ 末尾を走査するブロック数",
+      "④ ページ ID の書き出しの割合",
+      "⑤ ページ ID のファイルの名前",
+      "LRU リストの値が、リストのどこに効くか",
+      "ページ ID のファイル ⑤",
+      "LRU リスト (左が先頭、右が末尾)",
+      "読み書きの値が、読み書きの出し方とファイルのどちらに効くか",
+      "バッファプール",
+      "① 非同期 I/O を使うか",
+      "② スレッドの数",
+      "ファイル",
+      "③ 開き方",
+      "④ 同期の方法",
+      "どの部分の値を変えたいか",
+      "LRU リスト",
+      "並べ方と、ページ ID の書き出しの値を持つ",
+      "境目、昇格、末尾の走査、ページ ID の書き出しの規則が、この値を使う",
+      "ページクリーナー",
+      "書き出す量を決める値を持つ",
+      "目標のページ数の計算が、この値を使う",
+      "ダブルライトバッファ",
+      "ファイルの置き方の値を持つ",
+      "コピーを書く専用のファイルの数、置き場所、大きさが決まる",
+      "ファイルの読み書き",
+      "読み書きの出し方と、ファイルの扱いの値を持つ",
+      "どの値も、既定は MySQL と同じ"
+    ]
+  },
+  "src/pages/buffer-questions/flush-order.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "フラッシュリストの並びと、最初の変更の LSN の順",
+      "フラッシュリスト (左が先頭、右が末尾)",
+      "ブロック {…}",
+      "前後する幅は {…} 以内",
+      "末尾は、リスト全体の最小から {…} 以内",
+      "横の軸は、最初の変更の LSN (左ほど大きく、右ほど小さい)",
+      "リストのどこを見るか",
+      "並び全体",
+      "決まった幅の中で、前後してよい",
+      "{…}ため",
+      "末尾のブロック",
+      "リスト全体の最小の近くにある",
+      "末尾のブロックが、最小の LSN を持つとは限らない"
+    ]
+  },
+  "src/pages/buffer-questions/io-completion.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "読み書きを出すスレッド",
+      "専用のスレッド",
+      "Linux では、OS が読み書きを進め、専用のスレッドが完了を受け取る",
+      "要求",
+      "OS の非同期 I/O",
+      "読み書き",
+      "ディスク",
+      "完了",
+      "ほかの OS では、専用のスレッドが読み書きをして、完了も受け取る",
+      "OS は何か",
+      "OS の非同期 I/O を使う",
+      "専用のスレッドは、完了を受け取る",
+      "ほかの OS",
+      "ストレージエンジンが、自分のスレッドで非同期に見せる",
+      "専用のスレッドが、読み書きもする",
+      "rows.ほかの OS"
+    ]
+  },
+  "src/pages/buffer-questions/large-scan.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "昇格させる",
+      "先頭へ動かす",
+      "要求されたページのブロックが、LRU リストの中で動くか",
+      "LRU リスト (左が先頭、右が末尾)",
+      "条件を満たせば、{…}",
+      "要求",
+      "要求: {…}",
+      "指定を付けずに要求されたページのブロック",
+      "ページの要求に、「大きな走査の一部」という指定が付いているか",
+      "指定が付いている",
+      "{…}ため",
+      "指定が付いていない",
+      "アクセスがあると、ブロックを動かすかを判定する",
+      "Old Sublist のブロックは昇格、New Sublist のブロックは先頭への移動を判定する"
+    ]
+  },
+  "src/pages/buffer-questions/meta.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "バッファプールについて知りたいことは何か"
+    ]
+  },
+  "src/pages/buffer-questions/mutex-order.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ミューテックスとロックを取る順",
+      "✕ 逆の順には取らない",
+      "rw ロックの数",
+      "ページテーブルを区切って守る rw ロック",
+      "rw ロック {…} 個",
+      "ページテーブル (ページ ID → ブロック)",
+      "取るのは、何を守るミューテックスやロックか",
+      "リストやブロックを、続けていくつか",
+      "決まった順に取る",
+      "どのスレッドも、同じ順に取る",
+      "ページテーブル",
+      "区切りごとの rw ロックを取る",
+      "rw ロックの数は、変えられない"
+    ]
+  },
+  "src/pages/buffer-questions/not-in-minesql.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "持つ",
+      "終了時の書き出しと、起動時の読み戻し",
+      "動かしながらの書き出しと読み戻し",
+      "持たない",
+      "ページ数による目標",
+      "使わない",
+      "モード",
+      "常に有効",
+      "スレッドの数",
+      "{…} つ",
+      "ページクリーナーのスレッドの数",
+      "バッファプールの、どの部分についてか",
+      "ページ ID の書き出しと読み戻し",
+      "動かしながらの書き出しと読み戻しを持たない",
+      "終了時の書き出しと起動時の読み戻しは、既定で有効",
+      "書き出す目標のページ数",
+      "ページ数による目標を使わない",
+      "{…}ため",
+      "ダブルライトバッファ",
+      "常に有効で、モードを選べない",
+      "ページクリーナーは、すべての書き出しをダブルライトバッファに通す",
+      "ページクリーナーのスレッド",
+      "スレッドは 1 つだけ",
+      "設定ファイルで変えられる値に、スレッドの数は無い"
+    ]
+  },
+  "src/pages/buffer-questions/open-sync.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "ページをデータファイルへ書き込み、そのあと同期する道筋",
+      "バッファプール",
+      "OS のキャッシュ",
+      "(通さない)",
+      "データファイル",
+      "OS のキャッシュを通さない形 (O_DIRECT) が、その環境で使えるか",
+      "O_DIRECT が使える",
+      "OS のキャッシュを通さずに書き、そのあと同期する",
+      "ページを OS のキャッシュに置かない",
+      "O_DIRECT が使えない",
+      "通常の形で開き、書き込みのあとに同期する",
+      "ダブルライトファイルも、書き込みのあとに同期する"
+    ]
+  },
+  "src/pages/buffer-questions/saved-position.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "位置を保存してから使うまでの、ページの変更回数",
+      "位置を保存する",
+      "ページの変更回数 {…}",
+      "変更回数を増やす操作は無い",
+      "位置を使う",
+      "今の変更回数 {…}",
+      "保存した値 {…} {…} 今の値 {…}",
+      "{…}ときは、ページの変更回数を比べずに、保存したキーで探し直す",
+      "保存したキーで探し直す",
+      "保存した値 {…} と今の値 {…} は比べない",
+      "ブロックのラッチがすぐに取れない",
+      "ノードの分割やマージをする操作で位置を復元する",
+      "変更回数が増えていなくても、保存したレコードの位置は使わない",
+      "ページの変更回数を比べるときか。比べるなら、位置を保存してから使うまでの間に、変更回数は増えたか",
+      "比べるときで、増えていない",
+      "保存したレコードの位置を、そのまま使う",
+      "保存した値と今の値が同じ",
+      "比べるときで、増えた",
+      "保存した値と今の値が合わなくなる",
+      "保存したレコードの位置は、古くなっているかもしれない",
+      "値を比べずに、保存したキーで探し直す",
+      "ノードの分割やマージをする操作"
+    ]
+  },
+  "src/pages/buffer-questions/scenes.ts": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "大きさと設定",
+      "ブロックはいくつある？",
+      "設定ファイルで変えられる値は？",
+      "同時に動くスレッド",
+      "ミューテックスとロックはどの順に取る？",
+      "フラッシュリストは LSN の順に正確に並んでいる？",
+      "書き出すブロックをほかのスレッドが使っていたら？",
+      "空きブロックを待つスレッドは何をする？",
+      "ディスクとの読み書き",
+      "ファイルはどう開き、いつ同期する？",
+      "読み書きの完了は誰が受け取る？",
+      "B+Tree から見たブロック",
+      "保存したレコードの位置は後でそのまま使える？",
+      "大きな走査で読むページは、LRU リストの中で動く？",
+      "MySQL との違い",
+      "MySQL にあって MineSQL が持たないものは？"
+    ]
+  },
+  "src/pages/buffer-questions/wait-free.tsx": {
+    "module": "011_storage/003_buffer",
+    "texts": [
+      "空きブロックを待つスレッドが、ページクリーナーを起こす",
+      "空きブロックを待つスレッド",
+      "起こす",
+      "ページクリーナー",
+      "1 周",
+      "ページクリーナーの周期",
+      "要求があると、ページクリーナーは待ちを切り上げて次の 1 周を始める",
+      "要求が無い",
+      "{…} {…}待つ",
+      "要求がある",
+      "空きブロックを取るスレッドの要求",
+      "時間",
+      "空きブロックが無いとき、だれが何をするか",
+      "ページクリーナーも起こす",
+      "ページクリーナーは、LRU リストの末尾から空きブロックを作る",
+      "待たずに、次の 1 周を始める",
+      "要求が無ければ、決まった間隔で 1 周する"
+    ]
+  }
+}
