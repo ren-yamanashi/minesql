@@ -20884,7 +20884,7 @@
   "src/pages/redo-layouts/rule-list.tsx": {
     "module": "011_storage/005_redo",
     "texts": [
-      "バイトはビッグエンディアンで並べる",
+      "もとの規則",
       "細かい規則"
     ]
   },

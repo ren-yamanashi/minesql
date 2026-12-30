@@ -4,3 +4,8 @@
   column-gap: 16px;
   row-gap: 0;
 }
+
+/* At the size of the other pages, "transaction" does not fit in a field of 2 bytes and breaks inside the word */
+.redo-layouts .layouts-cell strong {
+  font-size: 12px;
+}

@@ -30,10 +30,20 @@ describe("RuleList", () => {
     const text = textOf("record-head");
 
     // THEN
-    expect(text).toContain("バイトはビッグエンディアンで並べる");
+    expect(text).toContain("バイトの並び: ビッグエンディアン");
     expect(text).toContain("300 (0x12C) → 2 バイトの形で、0x812C を 0x81、0x2C の順に書く");
     expect(text).toContain("下位 10 ビットの 0x3F0 に 0xF800 を OR する");
     expect(text).toContain("0xFB、0xF0 の順に書く");
+  });
+
+  it("型の一覧を、列の見出しを 1 回だけ書いた表で出し、注記も出す", () => {
+    // WHEN
+    const text = textOf("record-head");
+
+    // THEN
+    expect(text.split("先頭の後ろに続く中身 (括弧はバイト数)")).toHaveLength(2);
+    expect(text).toContain("末尾のレコードのコピー71インデックスの情報、続く長さ (4)、短い挿入の中身の並び");
+    expect(text).toContain("undo ページの初期化と undo ログヘッダーの作成・再利用の手順は undo ログに書く");
   });
 
   it("規則の要らない段には、何も出さない", () => {

@@ -20,6 +20,10 @@
   margin: 0;
 }
 
+.redo-layouts-rule a {
+  font-size: 12px;
+}
+
 .redo-layouts-rule .questions-rule {
   margin-bottom: 0;
 }
