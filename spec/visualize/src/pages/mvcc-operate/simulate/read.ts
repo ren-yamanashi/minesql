@@ -94,7 +94,7 @@ export function readRow(trace: Trace, by: SessionId, row: RowId): void {
     trace.closeView(by);
     trace.show({
       text: `ステートメントの終わりに、セッション ${by} の Read View を閉じる`,
-      note: "次の読み取りでは、その時点の Read View を新しく作る",
+      note: "次の Consistent Read では、その時点の Read View を新しく作る",
       rules: [{ rule: "close-view-at-statement-end" }],
       focus: { sessions: [by] },
     });

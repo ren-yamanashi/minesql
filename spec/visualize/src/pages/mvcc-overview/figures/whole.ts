@@ -61,7 +61,8 @@ export const wholeFigure: Figure = {
     { path: "M835 510 V540 H16 V280 H37" },
   ],
   texts: [
-    { x: 695, y: 76, text: "最初の Consistent Read で作る", anchor: "middle" },
+    { x: 695, y: 56, text: "最初の", anchor: "middle" },
+    { x: 695, y: 76, text: "Consistent Read で作る", anchor: "middle" },
     { x: 326, y: 76, text: "判定に使う", anchor: "middle" },
     { x: 162, y: 184, text: "新しいバージョンから順に見る" },
     { x: 305, y: 272, text: "指す", anchor: "middle" },
