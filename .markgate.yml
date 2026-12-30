@@ -2,6 +2,7 @@
 # `spec-model review verify` names one gate of each kind for every module under spec/model/models,
 # so a new module needs its gates here, and the gate text-review, which all the modules share. A module needs its coverage-review gate once it has a table in spec/visualize/coverage,
 # and its property-review gate once it has a simulation (a page under spec/visualize/src/pages with a directory simulate).
+# The property-review gate names every file that the simulation loads, so a new file next to the directory simulate is added here.
 gates:
   mysql-review-011-storage-002-tablespace:
     hash: files
@@ -68,7 +69,9 @@ gates:
     state_dir: spec/model/reviewed
     include:
       - "spec/model/models/011_storage/002_tablespace/**"
-      - "spec/visualize/src/pages/tablespace-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/tablespace-operate/simulate/**"
+      - "spec/visualize/src/pages/tablespace-operate/space.ts"
+      - "spec/visualize/src/pages/tablespace-operate/scale.ts"
       - "spec/visualize/src/pages/tablespace-operate/testing/**"
 
   property-review-011-storage-003-buffer:
@@ -76,16 +79,23 @@ gates:
     state_dir: spec/model/reviewed
     include:
       - "spec/model/models/011_storage/003_buffer/**"
-      - "spec/visualize/src/pages/buffer-operate/simulate/run.test.ts"
-      - "spec/visualize/src/pages/redo-checkpoint-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/buffer-operate/simulate/**"
+      - "spec/visualize/src/pages/buffer-operate/pool.ts"
+      - "spec/visualize/src/pages/buffer-operate/scale.ts"
+      - "spec/visualize/src/pages/redo-checkpoint-operate/simulate/**"
+      - "spec/visualize/src/pages/redo-checkpoint-operate/space.ts"
+      - "spec/visualize/src/pages/redo-checkpoint-operate/bounds.ts"
+      - "spec/visualize/src/pages/redo-checkpoint-operate/scale.ts"
+      - "spec/visualize/src/pages/redo-overview/figures/lsn.ts"
 
   property-review-011-storage-004-btree:
     hash: files
     state_dir: spec/model/reviewed
     include:
       - "spec/model/models/011_storage/004_btree/**"
-      - "spec/visualize/src/pages/operate/simulate/run.test.ts"
-      - "spec/visualize/src/pages/operate/node/node-run.test.ts"
+      - "spec/visualize/src/pages/operate/simulate/**"
+      - "spec/visualize/src/pages/operate/tree.ts"
+      - "spec/visualize/src/pages/operate/node/node-*.ts"
       - "spec/visualize/src/pages/operate/testing/**"
 
   property-review-011-storage-005-redo:
@@ -93,23 +103,36 @@ gates:
     state_dir: spec/model/reviewed
     include:
       - "spec/model/models/011_storage/005_redo/**"
-      - "spec/visualize/src/pages/redo-commit-operate/simulate/run.test.ts"
-      - "spec/visualize/src/pages/redo-checkpoint-operate/simulate/run.test.ts"
-      - "spec/visualize/src/pages/recovery-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/redo-commit-operate/simulate/**"
+      - "spec/visualize/src/pages/redo-commit-operate/log.ts"
+      - "spec/visualize/src/pages/redo-commit-operate/scale.ts"
+      - "spec/visualize/src/pages/redo-checkpoint-operate/simulate/**"
+      - "spec/visualize/src/pages/redo-checkpoint-operate/space.ts"
+      - "spec/visualize/src/pages/redo-checkpoint-operate/bounds.ts"
+      - "spec/visualize/src/pages/redo-checkpoint-operate/scale.ts"
+      - "spec/visualize/src/pages/recovery-operate/simulate/**"
+      - "spec/visualize/src/pages/recovery-operate/server.ts"
+      - "spec/visualize/src/pages/recovery-operate/scale.ts"
+      - "spec/visualize/src/pages/redo-overview/figures/lsn.ts"
 
   property-review-011-storage-006-undo:
     hash: files
     state_dir: spec/model/reviewed
     include:
       - "spec/model/models/011_storage/006_undo/**"
-      - "spec/visualize/src/pages/undo-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/undo-operate/simulate/**"
+      - "spec/visualize/src/pages/undo-operate/server.ts"
+      - "spec/visualize/src/pages/undo-operate/scale.ts"
 
   property-review-011-storage-007-mvcc:
     hash: files
     state_dir: spec/model/reviewed
     include:
       - "spec/model/models/011_storage/007_mvcc/**"
-      - "spec/visualize/src/pages/mvcc-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/mvcc-operate/simulate/**"
+      - "spec/visualize/src/pages/mvcc-operate/server.ts"
+      - "spec/visualize/src/pages/mvcc-operate/read-view.ts"
+      - "spec/visualize/src/pages/mvcc-operate/scale.ts"
       - "spec/visualize/src/pages/mvcc-operate/testing/**"
 
   property-review-011-storage-008-lock:
@@ -117,7 +140,10 @@ gates:
     state_dir: spec/model/reviewed
     include:
       - "spec/model/models/011_storage/008_lock/**"
-      - "spec/visualize/src/pages/lock-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/lock-operate/simulate/**"
+      - "spec/visualize/src/pages/lock-operate/server.ts"
+      - "spec/visualize/src/pages/lock-operate/lock-table.ts"
+      - "spec/visualize/src/pages/lock-operate/scale.ts"
       - "spec/visualize/src/pages/lock-operate/testing/**"
 
   property-review-011-storage-009-transaction:
@@ -125,7 +151,9 @@ gates:
     state_dir: spec/model/reviewed
     include:
       - "spec/model/models/011_storage/009_transaction/**"
-      - "spec/visualize/src/pages/transaction-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/transaction-operate/simulate/**"
+      - "spec/visualize/src/pages/transaction-operate/server.ts"
+      - "spec/visualize/src/pages/transaction-operate/scale.ts"
       - "spec/visualize/src/pages/transaction-operate/testing/**"
 
   property-review-011-storage-011-recovery:
@@ -133,7 +161,9 @@ gates:
     state_dir: spec/model/reviewed
     include:
       - "spec/model/models/011_storage/011_recovery/**"
-      - "spec/visualize/src/pages/recovery-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/recovery-operate/simulate/**"
+      - "spec/visualize/src/pages/recovery-operate/server.ts"
+      - "spec/visualize/src/pages/recovery-operate/scale.ts"
 
   coverage-review-011-storage-002-tablespace:
     hash: files
