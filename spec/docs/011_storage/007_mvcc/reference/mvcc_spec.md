@@ -10,6 +10,7 @@
 
 - Read View が持つもの: [read0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/read0types.h#L282-L303)
 - 下限と上限の決め方: [read0read.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/read/read0read.cc#L450-L465)
+- 番号の一覧の最小の番号と、一覧が空になったときの値: [trx0trx.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0trx.cc#L1484-L1507)
 - 可視性の判定の順序: [read0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/read0types.h#L163-L184)
 - 作ったトランザクションの ID を一覧から除く: [read0read.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/read/read0read.cc#L376-L390)
 - 最初の Consistent Read で作り、以後も同じ Read View を使う: [trx0trx.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0trx.cc#L2316-L2334)
@@ -19,7 +20,8 @@
 ### パージ
 
 - パージの 1 回の流れ (Read View をコピーする、集める、配る、自分の分を処理する、History List から外す): [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L2388-L2470)
-  - 最も古い Read View をコピーする: [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L2406)、[read0read.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/read/read0read.cc#L627)
+  - 最も古い Read View をコピーする: [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L2406)、[read0read.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/read/read0read.cc#L627-L642)
+  - 作ったトランザクションの ID を一覧に入れ、作ったトランザクションの ID を消す: [read0read.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/read/read0read.cc#L577-L619)
   - コーディネーターは n-1 個をワーカーに配り、1 個を自分で処理する: [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L2420-L2433)
 - 集める範囲の比較 (トランザクション番号と Read View の下限): [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L1893)、[trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L2213)
 - undo ログレコードを集めてワーカーに分ける: [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L2235)
@@ -50,6 +52,8 @@
 - 切り捨ての有効・無効と、大きさの上限 (既定 1 GiB): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L23099-L23102)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L23111-L23114)
 - 切り捨てる undo テーブルスペースに印を付ける: [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L1213)
   - 指定して非活性にした undo テーブルスペースを先に選ぶ: [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L1243)
+  - 探す条件: [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L1240-L1278)
+  - 切り捨てた時点から 1 秒を数え直す: [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L1494)
 - 印の付いた undo テーブルスペースのロールバックセグメントを割り当てない: [trx0trx.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0trx.cc#L1175-L1183)
 - 切り捨ての開始と終わりの記録: [trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L937)、[trx0purge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0purge.cc#L988)
 - 新しいテーブルスペース ID と、作り直す大きさ: [trx0undo.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0undo.cc#L2048-L2066)

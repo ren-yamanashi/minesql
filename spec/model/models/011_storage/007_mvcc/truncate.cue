@@ -79,12 +79,14 @@ rules: {
 		source: {section: "undo テーブルスペースの切り捨て", lines: [91]}
 	}
 	"find-truncate": {
-		of:        "mvcc"
-		shape:     "invariant"
-		statement: "探すのは、有効な undo テーブルスペースが 2 つ以上あり、前に探してから 1 秒以上たっているとき"
+		of:    "mvcc"
+		shape: "reaction"
+		on:    "History List から外す"
+		when:  "有効な undo テーブルスペースが 2 つ以上あり、前に探したときと前に切り捨てたときのどちらからも 1 秒以上たっている"
+		then:  "上限を超えた undo テーブルスペースを探す"
 		quantities: [
-			{part: "statement", subject: "有効な undo テーブルスペースの数", op: ">=", value: 2},
-			{part: "statement", subject: "前に探してからの時間", op: ">=", value: 1, unit: "秒"},
+			{part: "when", subject: "有効な undo テーブルスペースの数", op: ">=", value: 2},
+			{part: "when", subject: "前に探したときと前に切り捨てたときの、遅い方からの時間", op: ">=", value: 1, unit: "秒"},
 		]
 		links: [
 			{to: "flows.truncate", part: "steps.find", as: "refines"},

@@ -16,7 +16,7 @@ rules: {
 	"purge-view-creator": {
 		of:        "mvcc.purge.coordinator"
 		shape:     "invariant"
-		statement: "コピーでは、コピー元を作ったトランザクションの ID も、ID の一覧に入れる"
+		statement: "コピーでは、コピー元を作ったトランザクションの ID も ID の一覧に入れ、パージ用の Read View は作ったトランザクションの ID を持たない"
 		links: [
 			{to: "rules.purge-view", as: "refines"},
 			{to: "rules.creator-not-in-list"},
