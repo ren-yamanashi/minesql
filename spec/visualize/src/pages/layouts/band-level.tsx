@@ -43,7 +43,7 @@ export function BandLevel({ level, width, pointed, onPoint }: Props) {
       <header className="layouts-head">
         <h2>{level.title}</h2>
         {level.choices.length > 0 && (
-          <nav aria-label="インデックスの種類">
+          <nav aria-label="種類">
             {level.choices.map(({ name, href, isCurrent }) => (
               <a key={name} href={href} aria-current={isCurrent ? "true" : undefined}>
                 {name}
@@ -57,7 +57,7 @@ export function BandLevel({ level, width, pointed, onPoint }: Props) {
       <div className="layouts-cells">
         {cells.map((cell, at) => (
           <div
-            key={cell.name}
+            key={`${at} ${cell.name}`}
             className={[
               "layouts-cell",
               cell.bits === undefined ? "is-variable" : "",
@@ -70,7 +70,9 @@ export function BandLevel({ level, width, pointed, onPoint }: Props) {
             onPointerLeave={() => onPoint?.(undefined)}
           >
             <span className={`layouts-offset${at === before ? " is-origin" : ""}`}>
-              {at === before ? "起点" : cell.start !== undefined && offsetText(cell.start)}
+              {at === before
+                ? "起点"
+                : cell.start !== undefined && (level.unit === "bit" ? cell.start : offsetText(cell.start))}
             </span>
             <a href={cell.href} aria-expanded={cell.inside === undefined ? undefined : cell.inside === "open"}>
               <strong>{cell.name}</strong>

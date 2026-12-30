@@ -23,6 +23,8 @@ export type Level = {
   title: string;
   /** What the positions count from. */
   base: string;
+  /** Set when the positions count bits and not bytes. */
+  unit?: "bit";
   cells: LevelCell[];
   /** How many cells stand before the base, when the band goes on both sides of it. */
   origin?: number;

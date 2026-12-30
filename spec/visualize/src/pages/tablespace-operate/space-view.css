@@ -1,0 +1,136 @@
+.tablespace {
+  --tablespace-seen: #a9cdf7;
+  padding: 0 12px 4px;
+}
+
+.tablespace svg {
+  display: block;
+  width: 100%;
+}
+
+.tablespace text {
+  fill: var(--text);
+  font-size: 11.5px;
+}
+
+.tablespace .tablespace-name {
+  fill: var(--accent);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.tablespace .tablespace-note {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.tablespace .is-middle {
+  text-anchor: middle;
+}
+
+.tablespace .is-right {
+  text-anchor: end;
+}
+
+.tablespace .tablespace-mark {
+  font-size: 9px;
+}
+
+.tablespace .tablespace-seen {
+  fill: var(--warn);
+  font-weight: 700;
+}
+
+.tablespace-band {
+  fill: color-mix(in srgb, var(--tablespace-seen) 40%, var(--surface));
+}
+
+.tablespace-page.is-free rect {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.tablespace-page.is-management rect {
+  fill: var(--outside);
+  stroke: var(--text-muted);
+}
+
+.tablespace-page.is-leaf rect,
+.tablespace-panel.is-leaf {
+  fill: #dfebfa;
+  stroke: #2f6fbf;
+}
+
+.tablespace-page.is-branch rect,
+.tablespace-panel.is-branch {
+  fill: #fff1df;
+  stroke: var(--warn);
+}
+
+.tablespace-page.is-unready rect {
+  fill: var(--surface-muted);
+  stroke: var(--line);
+  stroke-dasharray: 3 2;
+}
+
+.tablespace-page.is-unready text {
+  fill: var(--text-muted);
+}
+
+.tablespace-page.is-outside rect {
+  fill: none;
+  stroke: none;
+}
+
+.tablespace-page.is-focused rect {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.tablespace-panel {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.tablespace-panel.is-focused {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.tablespace-chip rect {
+  fill: var(--surface);
+  stroke: var(--text-muted);
+}
+
+.tablespace-chip.is-empty rect {
+  fill: none;
+  stroke-dasharray: 2 2;
+}
+
+.tablespace-chip.is-focused rect {
+  fill: var(--tablespace-seen);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.tablespace-line path {
+  fill: none;
+  stroke-width: 2;
+}
+
+.tablespace-line.is-limit path {
+  stroke: var(--accent);
+  stroke-dasharray: 6 3;
+}
+
+.tablespace-line.is-size path {
+  stroke: var(--text);
+}
+
+.tablespace-line.is-focused path {
+  stroke-width: 4;
+}
+
+.tablespace-line.is-focused text {
+  font-weight: 700;
+}
