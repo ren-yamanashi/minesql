@@ -81,8 +81,8 @@ export function ServerView({ server, focus = {} }: { server: Server; focus?: Foc
           <RowsView server={server} />
         </div>
         <section>
-          <h3>終わりの段</h3>
-          {endings.length === 0 && <p className="trx-none">コミットかロールバックを始めると、段がここに並ぶ</p>}
+          <h3>終わりのステップ</h3>
+          {endings.length === 0 && <p className="trx-none">コミットかロールバックを始めると、ステップがここに並ぶ</p>}
           {endings.map(({ name, ending }) => (
             <EndingView key={name} name={name} ending={ending} isFocused={focus.endings?.includes(name) ?? false} />
           ))}

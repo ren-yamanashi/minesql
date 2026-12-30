@@ -19,14 +19,14 @@ const kinds: Record<string, { name: string }> = {
   terms: { name: "語句" },
   layouts: { name: "配置" },
   rules: { name: "規則" },
-  relations: { name: "関係" },
+  relations: { name: "関連" },
   responsibilities: { name: "責務" },
 };
 
 const orders: Record<string, string> = {
   follows: "この項目の後に行う",
   precedes: "この項目の前に行う",
-  next: "この手順へ進み先を変える",
+  next: "このステップへ進み先を変える",
 };
 
 function titleOfItem(section: string, key: string, item: Item): string {

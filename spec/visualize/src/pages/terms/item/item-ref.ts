@@ -13,7 +13,7 @@ export const kindNames: Record<ItemKind, string> = {
   rules: "規則",
   layouts: "配置",
   elements: "構成要素",
-  relations: "関係",
+  relations: "関連",
   terms: "語句",
   responsibilities: "責務",
 };

@@ -82,6 +82,6 @@ export function advanceEnd(trace: Trace, name: Name, kind: Ending["kind"]): void
   trace.end(
     now.done === steps.length
       ? `${name} の${called}が終わった`
-      : `${name} の${called}は、${steps.length} 段のうち ${now.done} 段まで進んだ`,
+      : `${name} の${called}は、${steps.length} ステップのうち ${now.done} ステップまで進んだ`,
   );
 }

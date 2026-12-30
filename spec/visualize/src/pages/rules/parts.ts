@@ -1,22 +1,22 @@
 const NUMBERED: Record<string, string> = {
-  cases: "順番",
+  cases: "場合",
   conditions: "条件",
   exceptions: "例外",
   examples: "例",
-  reasons: "理由",
+  reasons: "理由など",
   notes: "注記",
   rows: "行",
-  sequence: "順",
+  sequence: "順序",
   steps: "計算",
   terms: "項",
-  then: "起きること",
+  then: "結果",
   result: "結果",
 };
 
 const WHOLE: Record<string, string> = {
-  on: "いつ",
+  on: "場面",
   when: "条件",
-  then: "起きること",
+  then: "結果",
   statement: "文",
   otherwise: "どれにも当てはまらないとき",
   result: "結果",
