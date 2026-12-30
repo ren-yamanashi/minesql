@@ -337,6 +337,22 @@ describe("run", () => {
     },
   );
 
+  it("names a reorganization of the saved page when an update of a key only marks the old record as deleted", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, [...inserts(39, 1), { kind: "insert", key: 37, size: 2 }, ...inserts(2)]);
+    const interrupt: Operation = { kind: "rekey", key: 37, to: 38 };
+
+    // WHEN
+    const step = stepOf(tree, { kind: "scan", key: 37, isBackward: true, interrupt });
+
+    // THEN
+    holdsAll(step);
+    const frame = step.frames.find(({ rules = [] }) =>
+      rules.some(({ rule }) => rule === "scan-backward-count-changed"),
+    );
+    expect(frame?.rules).toContainEqual({ rule: "page-modify-count", part: "rows.ページを作り直す (再編成を含む)" });
+  });
+
   it("keeps the saved position from before a backward scan lets go of its latches until it has restored it", () => {
     // GIVEN
     const tree = treeAfter(emptyTree, inserts(10, 20, 30, 40, 50));

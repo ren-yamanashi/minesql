@@ -1,4 +1,4 @@
-import { findNode, type Tree, type TreeNode, type TreeRecord } from "../tree";
+import { findNode, sizeOf, type Tree, type TreeNode, type TreeRecord } from "../tree";
 import { descend, IN_LEAF, pageText, PLACE } from "./descend";
 import { neighbours, parentOf, rank } from "./edit";
 import { FROM_LEFT } from "./merge";
@@ -183,8 +183,9 @@ function restore(
   }
   // An insert into the range of the leaf itself can also put a key before its first one, but not below its boundary key
   const isFromLeft = node !== undefined && node.records.some(({ key }) => rank(key) < boundary);
-  // An update that replaces a record removes the old one first, so the same record is still there only when none left
-  const keepsAll = node !== undefined && records.every((record) => node.records.includes(record));
+  // An update removes the old record only when the size changes, and a delete mark leaves the record in the page
+  const isThere = (old: TreeRecord) => node?.records.some((now) => now.key === old.key && sizeOf(now) === sizeOf(old));
+  const keepsAll = node !== undefined && records.every(isThere);
   const change = isFromLeft ? ` (${before} の前にレコードが増えた)` : keepsAll ? " (ページを再編成した)" : "";
   const reason =
     node === undefined
