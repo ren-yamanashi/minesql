@@ -37,7 +37,8 @@ function undo(trace: Trace, placed: PlacedRecord): void {
       (kind === "update-deleted" ? "。このシミュレーションでは、戻したレコードを消さずに残す" : ""),
     rules: [
       { rule: "rollback-actions", part: `rows.${recordText[kind]}` },
-      { rule: kind === "update-deleted" ? "remove-restored-delete-marked" : "restore-value-source" },
+      ...(to === undefined ? [] : [{ rule: "restore-value-source" }]),
+      ...(kind === "update-deleted" ? [{ rule: "remove-restored-delete-marked" }] : []),
     ],
     focus: { rows: [row], records: [pointer], sessions: [trace.session] },
   });
@@ -49,7 +50,7 @@ function undoTo(trace: Trace, limit: number, isWhole: boolean): void {
   if (records.length === 0) return;
   trace.show({
     path: visits("rollback", "merge"),
-    note: `番号の大きい方から、番号 ${limit} まで戻す。${isWhole ? "全体を戻すときの下限は 0" : `${limit} は、ステートメントの開始時点に記録した番号`}`,
+    note: `番号の大きい方から、番号 ${limit} まで戻す。${isWhole ? "トランザクション全体を戻すときの下限は 0" : `${limit} は、ステートメントの開始時点に記録した番号`}`,
     rules: [{ rule: "rollback-order" }, { rule: isWhole ? "whole-rollback-bound" : "statement-rollback" }],
     focus: { records: records.map(({ pointer }) => pointer), sessions: [trace.session] },
   });

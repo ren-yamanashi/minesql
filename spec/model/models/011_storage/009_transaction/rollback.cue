@@ -10,7 +10,7 @@ rules: {
 			{to: "rules.rollback-order"},
 			{to: "elements.transaction.trx", part: "attributes.ステートメントの開始時点のセーブポイント"},
 		]
-		source: {section: "ロールバック", lines: [200]}
+		source: {section: "ロールバック", lines: [201]}
 	}
 	"rollback-order": {
 		of:        "transaction.trx"
@@ -22,7 +22,7 @@ rules: {
 			{to: "rules.savepoint-lower-bound"},
 			{to: "elements.undo"},
 		]
-		source: {section: "ロールバック", lines: [201]}
+		source: {section: "ロールバック", lines: [202]}
 	}
 	"whole-rollback-bound": {
 		of:         "transaction.trx"
@@ -34,7 +34,7 @@ rules: {
 			{to: "rules.rollback-order", as: "refines"},
 			{to: "rules.savepoint-lower-bound"},
 		]
-		source: {section: "ロールバック", lines: [202]}
+		source: {section: "ロールバック", lines: [203]}
 	}
 	"whole-rollback-end": {
 		of:        "transaction.trx"
@@ -52,7 +52,7 @@ rules: {
 			{to: "elements.undo"},
 			{to: "elements.lock", from: "notes.1"},
 		]
-		source: {section: "ロールバック", lines: [203, 204]}
+		source: {section: "ロールバック", lines: [204, 205]}
 	}
 	"whole-rollback-sync": {
 		of:        "transaction.trx"
@@ -67,7 +67,7 @@ rules: {
 			{to: "elements.redo"},
 			{to: "elements.transaction.trx", part: "attributes.状態"},
 		]
-		source: {section: "ロールバック", lines: [205]}
+		source: {section: "ロールバック", lines: [206]}
 	}
 	"statement-rollback-keeps-locks": {
 		of:        "transaction.trx"
@@ -78,7 +78,7 @@ rules: {
 			{to: "elements.lock"},
 			{to: "elements.transaction.trx", part: "attributes.行ロックの一覧"},
 		]
-		source: {section: "ロールバック", lines: [206]}
+		source: {section: "ロールバック", lines: [207]}
 	}
 	"convert-implicit": {
 		of:        "transaction.trx"
@@ -93,7 +93,7 @@ rules: {
 			{to: "elements.transaction.trx", part: "attributes.分離レベル"},
 			{to: "elements.lock"},
 		]
-		source: {section: "ロールバック", lines: [207, 208]}
+		source: {section: "ロールバック", lines: [208, 209]}
 	}
 	"rollback-instruction": {
 		of:        "transaction.trx"
@@ -106,7 +106,7 @@ rules: {
 			{to: "rules.same-rollback"},
 			{to: "rules.statement-rollback-outside-begin"},
 		]
-		source: {section: "ロールバック", lines: [209]}
+		source: {section: "ロールバック", lines: [210]}
 	}
 	"statement-rollback-outside-begin": {
 		of:        "transaction.trx"
@@ -118,7 +118,7 @@ rules: {
 			{to: "rules.whole-rollback-bound"},
 			{to: "rules.whole-rollback-end"},
 		]
-		source: {section: "ロールバック", lines: [210]}
+		source: {section: "ロールバック", lines: [211]}
 	}
 	"rollback-on-disconnect": {
 		of:    "transaction.trx"
@@ -131,7 +131,7 @@ rules: {
 			{to: "rules.whole-rollback-bound"},
 			{to: "rules.whole-rollback-end"},
 		]
-		source: {section: "ロールバック", lines: [211]}
+		source: {section: "ロールバック", lines: [212]}
 	}
 	"rollback-range": {
 		of:     "transaction.trx"
@@ -156,7 +156,7 @@ rules: {
 			{to: "rules.statement-rollback-keeps-locks"},
 			{to: "elements.executor"},
 		]
-		source: {section: "ロールバック", lines: [212, 213, 214, 216]}
+		source: {section: "ロールバック", lines: [213, 214, 215, 217]}
 	}
 	"timeout-rollback-config": {
 		of:        "transaction.trx"
@@ -168,7 +168,7 @@ rules: {
 			{to: "rules.rollback-range", part: "rows.ロック待ちのタイムアウト", as: "refines"},
 			{to: "elements.lock"},
 		]
-		source:           {section: "ロールバック", lines: [215]}
+		source:           {section: "ロールバック", lines: [216]}
 		differsFromMySQL: true
 	}
 }

@@ -129,7 +129,7 @@ terms: {
 			{to: "elements.purge"},
 			{to: "elements.readView"},
 		]
-		source: {section: "ロールバック", lines: [278, 279]}
+		source: {section: "ロールバック", lines: [279, 280]}
 	}
 }
 
@@ -147,7 +147,7 @@ rationales: {
 			{to: "rules.log-state-at-end"},
 			{to: "elements.purge"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [290, 291, 292]}
+		source: {section: "MySQL の設計の要点", lines: [291, 292, 293]}
 	}
 	"keep-small-log": {
 		of:    "undo.log"
@@ -156,7 +156,7 @@ rationales: {
 			{to: "rules.log-state-at-end"},
 			{to: "rules.allocate-log"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [293]}
+		source: {section: "MySQL の設計の要点", lines: [294]}
 	}
 	"history-in-commit-order": {
 		of:      "undo.historyList"
@@ -168,7 +168,7 @@ rationales: {
 			{to: "terms.transaction-number"},
 			{to: "elements.purge"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [294, 295]}
+		source: {section: "MySQL の設計の要点", lines: [295, 296]}
 	}
 	"fixed-configuration": {
 		of:    "undo"
@@ -186,7 +186,7 @@ rationales: {
 			{to: "rules.no-xa", from: "notes.2"},
 			{to: "rules.no-off-page-flag", from: "notes.2"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [299, 300, 301]}
+		source:           {section: "MineSQL の設計の要点", lines: [300, 301, 302]}
 		differsFromMySQL: ["notes.1", "notes.2"]
 	}
 }

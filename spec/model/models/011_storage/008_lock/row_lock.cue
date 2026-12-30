@@ -136,7 +136,7 @@ rules: {
 		]
 		source: [
 			{section: "行ロック", lines: [103]},
-			{section: "行ロックの要求", lines: [250]},
+			{section: "行ロックの要求", lines: [252]},
 		]
 	}
 	"no-table-lock": {

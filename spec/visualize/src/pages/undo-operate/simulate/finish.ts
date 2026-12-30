@@ -93,7 +93,7 @@ export function finish(trace: Trace, isRollback: boolean): void {
       path: insert === undefined ? path : [],
       text: `トランザクション番号 ${number} を取る`,
       note: "トランザクション ID と同じカウンタから取る。番号は、コミットの順を表す",
-      rules: [{ rule: "number-before-state" }],
+      rules: [{ rule: "number-before-state" }, ...(isRollback ? [{ rule: "rollback-ends-as-commit" }] : [])],
       focus: { sessions: [trace.session] },
     });
     const ended = setStateAtEnd(trace, "update", update, [], insert === undefined ? isRolledBack : []);

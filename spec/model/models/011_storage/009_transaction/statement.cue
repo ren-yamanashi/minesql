@@ -9,7 +9,7 @@ rules: {
 			{to: "rules.rollback-order"},
 			{to: "elements.undo"},
 		]
-		source: {section: "セーブポイント", lines: [141]}
+		source: {section: "セーブポイント", lines: [142]}
 	}
 	"record-savepoint": {
 		of:    "transaction.savepoint"
@@ -25,9 +25,9 @@ rules: {
 			{to: "elements.undo"},
 		]
 		source: [
-			{section: "セーブポイント", lines: [142, 143]},
-			{section: "ステートメントの終わり", lines: [155, 157]},
-			{section: "コミット", lines: [166]},
+			{section: "セーブポイント", lines: [143, 144]},
+			{section: "ステートメントの終わり", lines: [156, 158]},
+			{section: "コミット", lines: [167]},
 		]
 	}
 	"statement-savepoint-only": {
@@ -43,7 +43,7 @@ rules: {
 			{to: "rules.record-savepoint"},
 			{to: "rules.rollback-range"},
 		]
-		source:           {section: "セーブポイント", lines: [147, 148, 149]}
+		source:           {section: "セーブポイント", lines: [148, 149, 150]}
 		differsFromMySQL: true
 	}
 	"commit-at-statement-end": {
@@ -59,8 +59,8 @@ rules: {
 			{to: "rules.commit-without-write"},
 		]
 		source: [
-			{section: "ステートメントの終わり", lines: [155, 156]},
-			{section: "コミット", lines: [165]},
+			{section: "ステートメントの終わり", lines: [156, 157]},
+			{section: "コミット", lines: [166]},
 		]
 	}
 	"close-view-at-statement-end": {
@@ -76,8 +76,8 @@ rules: {
 			{to: "elements.transaction.trx", part: "attributes.分離レベル", from: "when"},
 		]
 		source: [
-			{section: "ステートメントの終わり", lines: [155, 158]},
-			{section: "コミット", lines: [167]},
+			{section: "ステートメントの終わり", lines: [156, 159]},
+			{section: "コミット", lines: [168]},
 		]
 	}
 	"clear-inherit-mark": {
@@ -92,7 +92,7 @@ rules: {
 			{to: "elements.lock"},
 			{to: "elements.transaction.trx", part: "attributes.分離レベル", from: "notes.1"},
 		]
-		source: {section: "ステートメントの終わり", lines: [155, 159]}
+		source: {section: "ステートメントの終わり", lines: [156, 160]}
 	}
 	"reset-auto-increment-count": {
 		of:         "transaction.trx"
@@ -101,6 +101,6 @@ rules: {
 		then:       "そのステートメントで AUTO_INCREMENT のために予約した行の数を 0 に戻す"
 		quantities: [{part: "then", subject: "AUTO_INCREMENT のために予約した行の数", value: 0}]
 		actor:      "ストレージエンジン"
-		source:     {section: "ステートメントの終わり", lines: [155, 160]}
+		source:     {section: "ステートメントの終わり", lines: [156, 161]}
 	}
 }

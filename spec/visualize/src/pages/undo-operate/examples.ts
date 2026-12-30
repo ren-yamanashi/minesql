@@ -20,7 +20,7 @@ const long = Array.from({ length: 8 }, (_, at) => update("A", 3, 31 + at));
 export const examples: readonly Example[] = [
   { title: "行を更新する", server: startServer(), operation: update("A", 1, 11) },
   {
-    title: "全体を戻す",
+    title: "トランザクション全体を戻す",
     server: from(...mixed, update("B", 3, 33)),
     operation: { by: "A", kind: "rollback" },
   },

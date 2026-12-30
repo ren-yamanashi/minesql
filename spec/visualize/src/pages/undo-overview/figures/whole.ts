@@ -47,7 +47,7 @@ export const wholeFigure: Figure = {
     { x: 275, y: 402, text: "指す", anchor: "middle" },
     { x: 522, y: 194, text: "先頭ページを指す" },
     { x: 522, y: 340, text: "並べる" },
-    { x: 735, y: 112, text: "片付ける", anchor: "middle" },
+    { x: 735, y: 112, text: "後始末する", anchor: "middle" },
     { x: 735, y: 252, text: "記録する", anchor: "middle" },
     { x: 735, y: 402, text: "読む", anchor: "middle" },
     { x: 500, y: 517, text: "行を変更前の値に戻す", anchor: "middle" },

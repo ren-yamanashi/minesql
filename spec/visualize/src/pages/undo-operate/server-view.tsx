@@ -37,7 +37,7 @@ function SessionCard({ name, transaction, isFocused }: SessionProps) {
         <>
           <span>トランザクション ID {transaction.id}</span>
           <span>ステートメントの開始時点 {transaction.savepoint}</span>
-          <span>次の番号 {transaction.next}</span>
+          <span>次の undo ログレコードの番号 {transaction.next}</span>
         </>
       )}
     </li>
