@@ -8,7 +8,7 @@ export type FigureBox = Box & {
   lines?: readonly string[];
   /**
    * An area holds other boxes, and has its name at the top left.
-   * Outside is what the redo log does not own, full is a part with bytes in it, and free is one without.
+   * Outside is what the module of the page does not own, full is a part with bytes in it, and free is one without.
    */
   kind?: "area" | "outside" | "full" | "free";
   /** The name of the place that the box opens, inside the place of the picture. */

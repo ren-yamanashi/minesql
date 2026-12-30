@@ -12,6 +12,7 @@ export const btreeModel: ModuleModel = btree;
 export const BTREE = "011_storage/004_btree";
 export const BUFFER = "011_storage/003_buffer";
 export const REDO = "011_storage/005_redo";
+export const RECOVERY = "011_storage/010_recovery";
 
 const files = import.meta.glob<ModuleModel>("../.generated/*/*.json", { eager: true, import: "default" });
 

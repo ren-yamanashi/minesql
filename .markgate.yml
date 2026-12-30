@@ -97,6 +97,13 @@ gates:
       - "spec/model/models/011_storage/005_redo/**"
       - "spec/visualize/coverage/011_storage/005_redo.json"
 
+  coverage-review-011-storage-010-recovery:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/010_recovery/**"
+      - "spec/visualize/coverage/011_storage/010_recovery.json"
+
   # The texts of every module in one list, so the review of the texts has one gate
   text-review:
     hash: files

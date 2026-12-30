@@ -20,6 +20,7 @@
 - データファイルのページが破損していればコピーを使う: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3071)
   - 両方が破損していれば起動を止める: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3096)
   - データファイルのページが全部 0 で、コピーが正しければコピーを使う: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3106)
+  - データファイルのページが全部 0 で、コピーが破損していれば何もしない: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3109-L3112)
 - コピーを元の位置に書く: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3137)
 - ダブルライトバッファが無効なら直さない: [buf0dblwr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0dblwr.cc#L3168)
 
@@ -37,7 +38,7 @@
 - 2 つのチェックポイントの欄のうち、正しく読めて LSN の大きい方を使う (LSN が 0 の欄は使わない): [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L945-L977)
 - ブロックの番号、チェックサム、エポック番号のどれかが合わなければ redo ログの終わりとみなす: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L3405-L3443)
 - 最初の mini-transaction の開始位置から解析を始める: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L3451-L3455)
-- 終わりの印まで読めない mini-transaction はハッシュに入れない: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L3083-L3111)
+- 区切りまで読めない mini-transaction はハッシュに入れない: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L3083-L3111)
 - ハッシュの上限 (ページ数の半分と 256 × インスタンス数の小さい方を空ける): [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L3748-L3757)
 - ファイルの操作の redo ログレコードは解析の時点で処理する: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L1590-L1615)
 - 作成 (名前が同じなら開く): [fil0fil.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fil/fil0fil.cc#L10299-L10372)、削除 (削除済みとして控え、一覧から外す): [fil0fil.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fil/fil0fil.cc#L10601-L10659)、名前の変更 (形式を確かめるだけ): [fil0fil.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fil/fil0fil.cc#L10374-L10424)、伸長: [fil0fil.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fil/fil0fil.cc#L10426-L10591)
