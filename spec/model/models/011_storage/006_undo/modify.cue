@@ -238,7 +238,7 @@ rules: {
 		then: [
 			"先頭ページの空きの位置に新しい undo ログヘッダーを足す",
 			"前のヘッダーの「次の undo ログヘッダー」を、新しいヘッダーに向ける",
-			"segment のヘッダーの「最後の undo ログヘッダー」も、新しいヘッダーに向ける",
+			"undo ログの segment のヘッダーの「最後の undo ログヘッダー」も、新しいヘッダーに向ける",
 		]
 		notes: ["前の undo ログは、History List につながったまま同じページに残る"]
 		links: [
@@ -258,7 +258,7 @@ rules: {
 		on:    "undo ログヘッダーを作った"
 		then: [
 			"最新のログの開始位置と空きの位置を、ヘッダーの直後に進める",
-			"segment のヘッダーの状態は進行中にする",
+			"undo ログの segment のヘッダーの状態は進行中にする",
 		]
 		links: [
 			{to: "layouts.undo-page-header", part: "fields.最新のログの開始位置", from: "then.1"},

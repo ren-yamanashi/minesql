@@ -187,7 +187,7 @@ rules: {
 		of:    "buffer.pageCleaner"
 		shape: "reaction"
 		on:    "redo ログの容量が尽きそうなとき"
-		when:  "チェックポインターが、ダーティーページの書き出しを要求する"
+		when:  "チェックポイントのスレッドが、ダーティーページの書き出しを要求する"
 		then:  "どの周でも、上限を無視して書き出す"
 		notes: ["ページクリーナーは周ごとに、チェックポイントのスレッドが要求する LSN を同じ式で計算し、チェックポイントの LSN の候補より大きい間は、周の間で待たずにこの書き出し (同期フラッシュ) を続ける"]
 		refs:  [{kind: "module", target: "011_storage/005_redo"}]
@@ -402,8 +402,8 @@ rules: {
 		of:    "buffer.flushList"
 		shape: "reaction"
 		on:    "フラッシュリストの末尾が進む"
-		then:  "チェックポインターがチェックポイントの LSN を進める"
-		actor: "チェックポインター"
+		then:  "チェックポイントのスレッドがチェックポイントの LSN を進める"
+		actor: "チェックポイントのスレッド"
 		refs:  [{kind: "module", target: "011_storage/005_redo"}]
 		links: [
 			{to: "rules.checkpoint-from-tail"},

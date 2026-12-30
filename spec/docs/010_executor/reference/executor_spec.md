@@ -86,7 +86,7 @@
 ### ロック読み取り
 
 - `FOR UPDATE` / `FOR SHARE` はテーブルロックの種類として渡る: [parse_tree_nodes.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_nodes.h#L753-L764)、[thr_lock.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/include/thr_lock.h#L62-L92)
-- InnoDB が受け取り、読み取りの行ロックの種類 (なし / 共有 / 排他) を決める: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L18977-L18981)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L18992-L19030)
+- InnoDB が受け取り、読み取りの行ロックのモード (なし / 共有 / 排他) を決める: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L18977-L18981)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L18992-L19030)
 
 ### エラーと戻す単位
 
@@ -126,7 +126,7 @@
 - 積 (行の位置の順で合わせ、主キーの範囲走査は絞り込みにだけ使う): [rowid_ordered_retrieval.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/rowid_ordered_retrieval.h#L44-L61)
 - 和 (行の位置の順に合わせ、行をクラスタ化インデックスから読む): [rowid_ordered_retrieval.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/rowid_ordered_retrieval.h#L157-L168)
 
-#### インデックスコンディションプッシュダウン
+#### インデックス条件プッシュダウン
 
 - 既定で有効: [sys_vars.cc の OPTIMIZER_SWITCH_DEFAULT](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L200-L216)
 - 逆順の読み取りでは渡さない: [sql_select.cc の push_index_cond](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L2964-L2965)

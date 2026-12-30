@@ -289,7 +289,7 @@ rules: {
 		of:        "buffer.flushList"
 		shape:     "invariant"
 		statement: "フラッシュリストの末尾のブロックの最初の変更の LSN からチェックポイントの LSN を決める"
-		actor:     "チェックポインター"
+		actor:     "チェックポイントのスレッド"
 		notes:     ["決め方 (前後を許す幅を引くこと、ダーティーページがないときの値) は redo ログが定める"]
 		refs:      [{kind: "module", target: "011_storage/005_redo"}]
 		links: [

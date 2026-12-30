@@ -114,7 +114,7 @@
 - 候補の計算 (フラッシュリスト、追加が済んだ LSN、同期が済んだ LSN、前回のチェックポイントの LSN): [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L195-L266)
 - 候補を、前に計算した候補より小さくしない: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L269-L297)
 - フラッシュリストの最古の LSN から前後を許す幅を引く: [buf0buf.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/buf/buf0buf.cc#L484-L507)
-- ディクショナリの控えによる上限: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L314-L333)
+- 動的メタデータの控えによる上限: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L314-L333)
 - チェックポイントの LSN を受け持つファイルのヘッダーに書いて同期する: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L336-L392)
 - ブロック 1 と 3 を入れ替えて書く: [log0chkp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0chkp.cc#L414-L425)
 - クラッシュリカバリの後に、もう一方の欄へ同じ LSN を書く: [log0recv.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0recv.cc#L3994-L4005)

@@ -34,7 +34,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
     here: `1 ページは ${PAGE_CELLS} マス。undo ログヘッダーと undo ログレコードは、どれも 1 マス。使用量の 3/4 は ${FULL_CELLS} マス。埋める空きは残らない`,
   },
   {
-    name: "undo ページのヘッダーと、segment のヘッダー",
+    name: "undo ページのヘッダーと、undo ログの segment のヘッダー",
     real: "先頭ページの 86 バイト目より前にある。使用量に含める",
     here: "描かず、使用量に含めない",
   },

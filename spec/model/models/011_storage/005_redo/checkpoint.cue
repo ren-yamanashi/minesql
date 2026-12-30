@@ -17,16 +17,16 @@ rules: {
 		notes: [
 			"候補は、フラッシュリストへの追加が済んだ変更の LSN を超えない",
 			"候補は、同期が済んだ LSN を超えない",
-			"書くチェックポイントの LSN は、動的メタデータをディクショナリの控えに書き終えた位置も超えない",
+			"書くチェックポイントの LSN は、動的メタデータを控えのテーブルに書き終えた位置も超えない",
 			"前に計算した候補には、ページクリーナーが同期フラッシュの要否を確かめるときに計算した候補も含む",
 		]
 		quantities: [
 			{part: "notes.1", subject: "候補", op: "<=", value: "フラッシュリストへの追加が済んだ変更の LSN"},
 			{part: "notes.2", subject: "候補", op: "<=", value: "同期が済んだ LSN"},
-			{part: "notes.3", subject: "書くチェックポイントの LSN", op: "<=", value: "動的メタデータをディクショナリの控えに書き終えた位置"},
+			{part: "notes.3", subject: "書くチェックポイントの LSN", op: "<=", value: "動的メタデータを控えのテーブルに書き終えた位置"},
 			{part: "exceptions.2", subject: "候補", value: "候補 − 512 + 12"},
 		]
-		refs: [{kind: "module", target: "011_storage/003_buffer"}]
+		refs: [{kind: "module", target: "011_storage/003_buffer"}, {kind: "module", target: "011_storage/011_recovery"}]
 		links: [
 			{to: "elements.redo.threads.checkpointer"},
 			{to: "elements.pageCleaner", from: "notes.4"},
@@ -58,7 +58,7 @@ rules: {
 		of:    "redo.threads.checkpointer"
 		shape: "reaction"
 		on:    "チェックポイントを書くと決めた"
-		then:  "動的メタデータをディクショナリの控えに書く"
+		then:  "動的メタデータを控えのテーブルに書く"
 		actor: "チェックポイントのスレッド"
 		links: [
 			{to: "rules.checkpoint-write-condition", as: "follows"},

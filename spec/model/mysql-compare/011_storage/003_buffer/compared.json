@@ -41,7 +41,7 @@
     "rules.average-update": "525150e8b41465528aefb4522397597e0b31457922c9478109425cbbf4e13d4b",
     "rules.block-count": "10a14baae46db30759e1bb85240415cba79f92b15abee4348c2b6072433ce36b",
     "rules.block-state": "fcfa8fe0b5080c97a46ffd969ebe875f054abcb1facee4c0fd32795462f1b5a0",
-    "rules.checkpoint-from-tail": "0ee249b33a054633ab9c52a62ddf657ca8a5d38b63398c767d26df99843b91ee",
+    "rules.checkpoint-from-tail": "11d376ff559b60c1884ebb707ba2020979531364f7ef7f1b3765d59184949f3a",
     "rules.clean-after-write": "d360fcb8b29180b240e961089e3eb0dff33898db834da35ba419f2d4dc1b8481",
     "rules.cleaner-config": "e5f207c0c2610aaa8ec302307649456eea6bbeed163c6a37681533b2a53bc1d5",
     "rules.cleaner-interval": "c8348157473073cced9ec7487fb0e23d6289a3af7f943017fd09874a531a224d",
@@ -109,7 +109,7 @@
     "rules.restore-pace": "b65866a8a6e06453b2316f2fc7177874999a12c165f8afe0a5fc80e8029d7c67",
     "rules.size-from-config": "645ef0e49eec37e4c616ffa4d4e9987294e4b40f11c8fc19b55e0e225273d015",
     "rules.sync-after-write": "676db1805c50bb50c4c407e421b2d531a48d38dc52f4c94614bc1c72e26fcb10",
-    "rules.sync-flush": "84cba99e839143d2163fa15a6f2186524aeffe7d30f9ef6577064f0265026d3a",
+    "rules.sync-flush": "80551defdb27931a0dc9d21c12c5e1a11be67d4a67841a9e62c82a6278840852",
     "rules.sync-flush-target": "dae8ea1b8bc53f93206ac41d9dfb3399aa86ba2adbb3b765d1ca2d139349f088",
     "rules.sync-method": "b6c051b79bd9491bbca14fb20ee0d72b45555710f402ad2be039030f4e04dce0",
     "rules.wal-before-page": "8b0230a9ebc8bcac7b8c09173e8fd3c8a5903fbd41e86390c0412873ce1e27c5"

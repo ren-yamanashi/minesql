@@ -455,7 +455,7 @@ rules: {
 		of:    "btree.node"
 		shape: "reaction"
 		on:    "レコードが 1 つだけのノードでの削除で、ノードを空の状態に作り直す"
-		then:  "ファイルヘッダー、レベル、インデックス ID、リーフノード用とブランチノード用の segment ヘッダーは、作り直す前の値のまま残す"
+		then:  "ファイルヘッダー、レベル、インデックス ID、リーフノード用とブランチノード用の segment header は、作り直す前の値のまま残す"
 		links: [
 			{to: "flows.node-delete", part: "steps.recreate", as: "refines"},
 			{to: "elements.btree.node.fileHeader"},
@@ -464,8 +464,8 @@ rules: {
 			{to: "elements.btree.node.pageHeader", part: "attributes.インデックス ID"},
 			{to: "layouts.page-header", part: "fields.レベル"},
 			{to: "layouts.page-header", part: "fields.インデックス ID"},
-			{to: "layouts.page-header", part: "fields.リーフノード用の segment ヘッダー"},
-			{to: "layouts.page-header", part: "fields.ブランチノード用の segment ヘッダー"},
+			{to: "layouts.page-header", part: "fields.リーフノード用の segment header"},
+			{to: "layouts.page-header", part: "fields.ブランチノード用の segment header"},
 		]
 		source: {section: "ノード", lines: [159, 160]}
 	}
@@ -589,14 +589,14 @@ rules: {
 	"root-segment-headers": {
 		of:         "btree.node.pageHeader"
 		shape:      "invariant"
-		statement:  "ルートノードだけが、2 つの segment のヘッダーをページヘッダーに持つ"
-		quantities: [{subject: "ルートノードがページヘッダーに持つ segment のヘッダーの数", value: 2, unit: "つ"}]
+		statement:  "ルートノードだけが、2 つの segment header をページヘッダーに持つ"
+		quantities: [{subject: "ルートノードがページヘッダーに持つ segment header の数", value: 2, unit: "つ"}]
 		links: [
 			{to: "relations.index-root"},
 			{to: "elements.btree.index", part: "attributes.リーフノード用の segment"},
 			{to: "elements.btree.index", part: "attributes.ブランチノード用の segment"},
-			{to: "layouts.page-header", part: "fields.リーフノード用の segment ヘッダー"},
-			{to: "layouts.page-header", part: "fields.ブランチノード用の segment ヘッダー"},
+			{to: "layouts.page-header", part: "fields.リーフノード用の segment header"},
+			{to: "layouts.page-header", part: "fields.ブランチノード用の segment header"},
 		]
 		source: {section: "構成要素", lines: [49]}
 	}

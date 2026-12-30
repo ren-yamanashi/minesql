@@ -4,9 +4,9 @@ const HEIGHT = 64;
 const FLAG = "ディクショナリを変更していた";
 
 const rows = [
-  { y: 210, state: ["ACTIVE", FLAG], restored: ["進行中", FLAG], fate: ["1 番目に、変更をすべて戻す"] },
+  { y: 210, state: ["進行中", FLAG], restored: ["進行中", FLAG], fate: ["1 番目に、変更をすべて戻す"] },
   { y: 310, state: ["解放する"], restored: ["コミット済み"], fate: ["1 番目と同じときに、後始末をする"] },
-  { y: 476, state: ["ACTIVE"], restored: ["進行中"], fate: ["2 番目に、変更をすべて戻す"] },
+  { y: 476, state: ["進行中"], restored: ["進行中"], fate: ["2 番目に、変更をすべて戻す"] },
 ];
 
 /** The transactions made again from the undo logs, and the thread and the order in which each is rolled back. */
