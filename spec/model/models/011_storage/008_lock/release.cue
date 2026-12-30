@@ -187,7 +187,7 @@ rules: {
 	"grant-on-cancel": {
 		of:    "lock.waitQueue"
 		shape: "reaction"
-		on:    "待っている行ロックを待機キューから外した"
+		on:    "待ちを打ち切るときか犠牲者を選んだときに、待っている行ロックを待機キューから外した"
 		then:  "行ロックを解放したときと同じ手順で付与を試す"
 		links: [
 			{to: "responsibilities.grant-order", as: "refines"},

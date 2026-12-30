@@ -250,7 +250,7 @@ relations: {
 		from:  "transaction.trx"
 		kind:  "uses"
 		to:    "transaction.idCounter"
-		label: "読み書きになるときとコミットで払い出しを受ける"
+		label: "読み書きになるときと、更新 undo ログを持つときのコミットで払い出しを受ける"
 		links: [
 			{to: "rules.id-timing"},
 			{to: "rules.number-timing"},

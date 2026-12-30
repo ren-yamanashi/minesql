@@ -96,12 +96,12 @@ rules: {
 		of:    "lock.waitQueue"
 		shape: "reaction"
 		on:    "ほかのトランザクションが行ロックを待っているレコードが、インデックスから外れる"
-		then:  "待っていたトランザクションは、待ちを終え、行ロックの要求からやり直す"
+		then:  "待っていたトランザクションは、エラーにならずに待ちを終え、読み取りか挿入の、待ちの後の手順に進む"
 		actor: "待っていたトランザクション"
 		links: [
 			{to: "rules.inherit-on-remove", from: "on"},
 			{to: "flows.resume-after-wait"},
-			{to: "flows.request-row-lock"},
+			{to: "rules.insert-retry"},
 		]
 		source: {section: "ロックの付け替えとギャップロックの継承", lines: [142]}
 	}
