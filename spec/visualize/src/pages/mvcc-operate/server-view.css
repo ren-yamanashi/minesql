@@ -1,0 +1,217 @@
+.mvcc-server,
+.mvcc-operate-legend {
+  --by: var(--text-muted);
+  --by-surface: var(--surface-muted);
+}
+
+:is(.mvcc-server, .mvcc-operate-legend) .is-by-A {
+  --by: #2f6fbf;
+  --by-surface: #dfebfa;
+}
+
+:is(.mvcc-server, .mvcc-operate-legend) .is-by-B {
+  --by: #14776a;
+  --by-surface: #d9f0ea;
+}
+
+:is(.mvcc-server, .mvcc-operate-legend) .is-by-C {
+  --by: #8a4fa8;
+  --by-surface: #f1e4f7;
+}
+
+/* A version of a transaction that ended can have the tag of a session inside */
+:is(.mvcc-server, .mvcc-operate-legend) .is-ended {
+  --by: var(--text-muted);
+  --by-surface: var(--surface-muted);
+}
+
+.mvcc-server {
+  padding: 6px 12px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.mvcc-server :is(h3, h4, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mvcc-server h3 {
+  margin-top: 10px;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.mvcc-server h4 {
+  font-size: 12px;
+}
+
+.mvcc-server :is(small, .mvcc-note) {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.mvcc-sessions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mvcc-sessions li {
+  padding: 3px 8px;
+  border: 1px solid var(--by);
+  border-radius: 6px;
+  background: var(--by-surface);
+}
+
+.mvcc-sessions li.is-empty {
+  border: 1px dashed var(--line);
+  background: none;
+  color: var(--text-muted);
+}
+
+.mvcc-sessions strong {
+  margin-right: 10px;
+}
+
+.mvcc-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  min-height: 56px;
+  padding: 3px 0;
+  border-top: 1px solid var(--line);
+}
+
+.mvcc-row ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mvcc-version {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 84px;
+  max-width: 168px;
+  min-height: 30px;
+  padding: 3px 8px;
+  border: 2px solid var(--by);
+  border-radius: 6px;
+  background: var(--by-surface);
+}
+
+.mvcc-version.is-old {
+  border-width: 1px;
+  border-style: dashed;
+}
+
+.mvcc-version b {
+  font-size: 15px;
+}
+
+.mvcc-version em {
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--by);
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.mvcc-arrow {
+  color: var(--text-muted);
+}
+
+.mvcc-view {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  padding: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.mvcc-view ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.mvcc-view ol li {
+  width: 28px;
+  text-align: center;
+}
+
+.mvcc-view p {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  gap: 0 14px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.mvcc-view .is-seen,
+.mvcc-operate-legend .is-seen::before {
+  border: 1px solid var(--accent);
+  background: var(--surface);
+}
+
+.mvcc-view .is-hidden,
+.mvcc-operate-legend .is-hidden::before {
+  border: 1px solid var(--line);
+  background: repeating-linear-gradient(135deg, var(--surface-muted) 0 4px, var(--line) 4px 5px);
+}
+
+.mvcc-segments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.mvcc-segments > section {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.mvcc-server .mvcc-history {
+  margin-top: 6px;
+  border-top: 1px solid var(--text-muted);
+}
+
+.mvcc-log {
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--by);
+  border-radius: 4px;
+  background: var(--by-surface);
+}
+
+.mvcc-log :is(strong, span) {
+  margin-right: 10px;
+}
+
+:is(.mvcc-sessions li, .mvcc-version, .mvcc-view, .mvcc-log).is-focused {
+  border-radius: 4px;
+  outline: 3px solid var(--warn);
+  outline-offset: -1px;
+}
+
+.mvcc-operate-legend li:is(.is-by-A, .is-by-B, .is-by-C, .is-ended)::before {
+  border: 1px solid var(--by);
+  background: var(--by-surface);
+}
+
+.mvcc-operate-legend .is-note::before {
+  display: none;
+}
+
+.mvcc-operate-legend .is-focused::before {
+  border: 3px solid var(--warn);
+}

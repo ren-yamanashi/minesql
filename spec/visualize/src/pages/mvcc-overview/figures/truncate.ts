@@ -1,0 +1,54 @@
+import type { Figure, FigureBox } from "../../redo-overview/figure";
+
+const STEP = { width: 200, height: 64 };
+const COLUMNS = [130, 380, 630, 880];
+const ROW = { truncated: 150, other: 300, file: 450 };
+
+const stepAt = (y: number, column: number, lines: string[], kind?: FigureBox["kind"]): FigureBox => ({
+  ...STEP,
+  x: COLUMNS[column],
+  y,
+  lines,
+  kind,
+});
+
+/** The steps of the undo tablespace to truncate over what the other one does meanwhile, from left to right. */
+export const truncateFigure: Figure = {
+  label: "1 つの undo テーブルスペースを切り捨てる間、もう一方を使う様子",
+  boxes: [
+    stepAt(ROW.truncated, 0, ["上限 1 GiB を超えたので、", "印を付ける"], "full"),
+    stepAt(ROW.truncated, 1, ["空になるのを待つ"], "full"),
+    stepAt(ROW.truncated, 2, ["古いファイルを消し、", "16 MiB で作り直す"], "full"),
+    stepAt(ROW.truncated, 3, ["印を外す"], "full"),
+    stepAt(ROW.other, 0, ["使う"]),
+    {
+      ...STEP,
+      x: COLUMNS[1],
+      y: ROW.other,
+      width: 450,
+      lines: ["新しいトランザクションは、すべてこちらを使う"],
+    },
+    stepAt(ROW.other, 3, ["使う"]),
+    { ...STEP, x: 455, y: ROW.file, name: "切り捨ての記録", lines: ["開始を書く"] },
+    stepAt(ROW.file, 3, ["終わりを書く"]),
+  ],
+  lines: [
+    ...COLUMNS.slice(1).map((x) => ({ path: `M${x - 50} ${ROW.truncated + 32} H${x - 3}` })),
+    { path: `M330 ${ROW.other + 32} H377` },
+    { path: `M830 ${ROW.other + 32} H877` },
+    { path: `M655 ${ROW.file + 32} H877` },
+  ],
+  texts: [
+    { x: 40, y: ROW.truncated + 36, text: "undo_001" },
+    { x: 40, y: ROW.other + 36, text: "undo_002" },
+    { x: 40, y: ROW.file + 36, text: "専用のファイル" },
+    { x: 40, y: 110, text: "undo_001 を切り捨てるとき", isStrong: true },
+    { x: 380, y: 236, text: "使うトランザクションが無くなり、中の undo ログがすべてパージされるまで" },
+    { x: 380, y: 258, text: "新しいトランザクションには割り当てない" },
+    { x: 455, y: 536, text: "空になった後、ファイルを消す前" },
+    { x: 1080, y: 536, text: "印を外した後", anchor: "end" },
+    { x: 40, y: 610, text: "2 つあるので、切り捨ての間も書き込みを止めない", isStrong: true },
+    { x: 40, y: 634, text: "起動時に開始の記録だけが残っていれば、切り捨てをやり直す" },
+    { x: 40, y: 658, text: "切り捨てる undo テーブルスペースは、undo ログを History List から外すときに探す" },
+  ],
+};

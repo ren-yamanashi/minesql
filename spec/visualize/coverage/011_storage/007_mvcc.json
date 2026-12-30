@@ -1,0 +1,272 @@
+{
+  "elements.mvcc": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "elements.mvcc.readView": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "elements.mvcc.purge": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "elements.mvcc.purge.coordinator": {
+    "pages": ["mvcc-overview"]
+  },
+  "elements.mvcc.purge.worker": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "elements.btreeRecord": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "elements.transaction": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "elements.undoLog": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "elements.undoLogRecord": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "elements.historyList": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "elements.rollbackSegment": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "elements.tablespace": {
+    "reason": "Not shown yet: the overview draws the undo tablespaces, without the module that makes their files"
+  },
+  "elements.undoTablespace": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "relations.purge-history": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "relations.purge-view": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "relations.purge-coordinator": {
+    "pages": ["mvcc-overview"]
+  },
+  "relations.purge-worker": {
+    "pages": ["mvcc-overview"]
+  },
+  "relations.coordinator-worker": {
+    "pages": ["mvcc-overview"]
+  },
+  "relations.record-pointer": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "relations.transaction-view": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "relations.worker-btree-record": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "responsibilities.create-read-view": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "responsibilities.visibility": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "responsibilities.purge": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "responsibilities.truncate": {
+    "pages": ["mvcc-overview"]
+  },
+  "responsibilities.no-truncate-statement": {
+    "reason": "Not shown yet: the overview shows the truncation that the purge does, without the statement of MySQL for it"
+  },
+  "terms.purge-position": {
+    "pages": ["mvcc-overview"]
+  },
+  "rationales.secondary-without-pointer": {
+    "reason": "Not shown yet: the overview shows the two ways of a read from a secondary index, without how often each is taken"
+  },
+  "rationales.two-undo-tablespaces": {
+    "pages": ["mvcc-overview"]
+  },
+  "rationales.fixed-configuration": {
+    "reason": "Not shown yet: the pages give the values of the default configuration, without the statement that they are those of InnoDB"
+  },
+  "rules.insert-has-no-previous": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.purge-limit": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.purge-view": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.collect": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.batch-size": {
+    "reason": "Left out: the simulation says that one round reads every undo log that it may"
+  },
+  "rules.collect-below-limit": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.secondary-needed": {
+    "reason": "Not shown yet: the overview says when the purge removes a record of a secondary index, without that it decides from the undo log record"
+  },
+  "rules.purge-order": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.enqueue-on-commit": {
+    "pages": ["mvcc-operate"]
+  },
+  "rules.read-oldest": {
+    "reason": "Not shown yet: the pages show the order of the undo logs over the rollback segments, without the queue that gives it"
+  },
+  "rules.requeue": {
+    "pages": ["mvcc-operate"]
+  },
+  "rules.secondary-no-transaction-id": {
+    "pages": ["mvcc-overview"]
+  },
+  "rules.secondary-visibility": {
+    "pages": ["mvcc-overview"]
+  },
+  "rules.secondary-lookup-clustered": {
+    "pages": ["mvcc-overview"]
+  },
+  "rules.previous-version-from-copy": {
+    "pages": ["mvcc-operate"]
+  },
+  "rules.previous-version": {
+    "pages": ["mvcc-operate"]
+  },
+  "rules.restore-system-columns": {
+    "pages": ["mvcc-operate"]
+  },
+  "rules.insert-pointer-ends": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.skip-log-without-delete-mark": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.records-to-purge": {
+    "pages": ["mvcc-operate"]
+  },
+  "rules.needs-purge": {
+    "pages": ["mvcc-operate"]
+  },
+  "rules.table-id-mismatch": {
+    "reason": "Left out: the simulation says that its table is never made again"
+  },
+  "rules.skip-delete-marked": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.compare-with-secondary": {
+    "reason": "Not shown yet: the overview says when a read goes from a secondary index to the clustered index, without the comparison after it"
+  },
+  "rules.compare-fields": {
+    "reason": "Not shown yet: the overview says when a read goes from a secondary index to the clustered index, without the comparison after it"
+  },
+  "rules.secondary-mismatch": {
+    "reason": "Not shown yet: the overview says when a read goes from a secondary index to the clustered index, without the comparison after it"
+  },
+  "rules.truncate-at-position": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.position-limit": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.truncate-default": {
+    "pages": ["mvcc-overview"]
+  },
+  "rules.others-during-truncate": {
+    "pages": ["mvcc-overview"]
+  },
+  "rules.new-tablespace-id": {
+    "reason": "Not shown yet: the overview says that the file is made again with 16 MiB, without the exception and the new ID"
+  },
+  "rules.recreate-size": {
+    "reason": "Not shown yet: the overview says that the file is made again with 16 MiB, without the exception and the new ID"
+  },
+  "rules.redo-truncate": {
+    "pages": ["mvcc-overview"]
+  },
+  "rules.truncate-config": {
+    "reason": "Not shown yet: the pages give the default values, without the configuration file that holds them"
+  },
+  "rules.no-explicit-truncate": {
+    "reason": "Not shown yet: the overview shows the truncation that the purge does, without the statement of MySQL for it"
+  },
+  "rules.truncate-history": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.free-segment": {
+    "pages": ["mvcc-overview"]
+  },
+  "rules.pages-to-free": {
+    "pages": ["mvcc-overview"]
+  },
+  "rules.free-page": {
+    "pages": ["mvcc-overview"]
+  },
+  "rules.log-end": {
+    "reason": "Not shown yet: the overview says that the first page is emptied up to the end of the undo log, without where that is"
+  },
+  "rules.visibility": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.creator-not-in-list": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.view-creation": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.close-view-at-statement-end": {
+    "pages": ["mvcc-operate"]
+  },
+  "rules.consistent-snapshot": {
+    "reason": "Left out: the simulation says that it leaves out the statement that makes a Read View at the start"
+  },
+  "rules.worker-does-nothing": {
+    "pages": ["mvcc-operate"]
+  },
+  "rules.purge-update": {
+    "reason": "Left out: the simulation says that the table has the clustered index alone"
+  },
+  "rules.clustered-removable": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.secondary-removable": {
+    "pages": ["mvcc-overview"]
+  },
+  "rules.worker-removes": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.truncate-interval": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "rules.purge-threads": {
+    "reason": "Left out: the simulation says that it does not deal with the number of the threads"
+  },
+  "rules.purge-threads-default": {
+    "reason": "Not shown yet: the overview draws the coordinator and the workers, without how many there are"
+  },
+  "rules.single-thread": {
+    "pages": ["mvcc-overview"]
+  },
+  "rules.adjust-threads": {
+    "reason": "Not shown yet: the overview draws the coordinator and the workers, without how many there are"
+  },
+  "rules.purge-config": {
+    "reason": "Not shown yet: the pages give the default values, without the configuration file that holds them"
+  },
+  "flows.consistent-read": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "flows.purge-round": {
+    "pages": ["mvcc-overview", "mvcc-operate"]
+  },
+  "flows.purge-delete-mark": {
+    "reason": "Left out: the simulation says that the table has the clustered index alone, and shows the last of the two steps"
+  },
+  "flows.truncate": {
+    "pages": ["mvcc-overview"]
+  }
+}

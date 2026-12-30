@@ -104,6 +104,14 @@ gates:
       - "spec/model/models/011_storage/006_undo/**"
       - "spec/visualize/src/pages/undo-operate/simulate/run.test.ts"
 
+  property-review-011-storage-007-mvcc:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/007_mvcc/**"
+      - "spec/visualize/src/pages/mvcc-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/mvcc-operate/testing/**"
+
   property-review-011-storage-011-recovery:
     hash: files
     state_dir: spec/model/reviewed
@@ -145,6 +153,13 @@ gates:
     include:
       - "spec/model/models/011_storage/006_undo/**"
       - "spec/visualize/coverage/011_storage/006_undo.json"
+
+  coverage-review-011-storage-007-mvcc:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/007_mvcc/**"
+      - "spec/visualize/coverage/011_storage/007_mvcc.json"
 
   coverage-review-011-storage-011-recovery:
     hash: files

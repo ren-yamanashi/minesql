@@ -14,6 +14,7 @@ export const TABLESPACE = "011_storage/002_tablespace";
 export const BUFFER = "011_storage/003_buffer";
 export const REDO = "011_storage/005_redo";
 export const UNDO = "011_storage/006_undo";
+export const MVCC = "011_storage/007_mvcc";
 export const RECOVERY = "011_storage/011_recovery";
 
 const files = import.meta.glob<ModuleModel>("../.generated/*/*.json", { eager: true, import: "default" });

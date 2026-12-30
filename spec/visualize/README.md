@@ -24,6 +24,8 @@ It reads the model of one module, which the header chooses. The address names th
 | `redo-checkpoint-operate` | redo log       | the free space of the redo log files that the reader uses up and frees, by the rounds of the page cleaner and the checkpointer       |
 | `undo-overview`           | undo log       | where the value before a change goes, then a rollback segment, an undo log, its records, a rollback and the end                      |
 | `undo-operate`            | undo log       | the rows and the undo logs of two transactions that the reader operates, from a change to a rollback or a commit                     |
+| `mvcc-overview`           | MVCC           | what reads and removes the versions of a row, then a Read View, a read, the purge, its cleaning and the truncation                   |
+| `mvcc-operate`            | MVCC           | the versions of the rows, the Read Views and the History Lists, over the reads, changes and purges of the reader                     |
 | `recovery-overview`       | crash recovery | the steps of a startup between what they read and what they repair on the disk, then the inside of each step and of a shutdown       |
 | `recovery-operate`        | crash recovery | a small server that the reader operates and stops, and the steps by which a startup recovers its pages and transactions              |
 | `model`                   | every one      | the modules, then the elements of each as class diagrams, one inside another                                                         |
@@ -63,6 +65,8 @@ A directory `src/pages/<name>/` with `meta.ts` (the title, the question, the ord
 - `recovery-overview` is the same exception for the crash recovery: it has pictures of its own in `src/pages/recovery-overview/figures/`, and takes the component and the checks of the pictures from `redo-overview`
 - `undo-overview` is the same exception for the undo log, with its pictures in `src/pages/undo-overview/figures/`
 - `undo-operate` is the same exception as `redo-commit-operate` for the undo log: `src/pages/undo-operate/simulate/` carries out the changes, the rollbacks and the commit, and `scale.ts` lists what it leaves out. It takes rules from the models of the transaction and the B+Tree as well
+- `mvcc-overview` is the same exception for MVCC, with its pictures in `src/pages/mvcc-overview/figures/`
+- `mvcc-operate` is the same exception as `redo-commit-operate` for MVCC: `src/pages/mvcc-operate/simulate/` carries out the reads, the changes and the purge, `scale.ts` lists what it leaves out, and `testing/by-rules.ts` writes out from the rules what the tests expect. It takes rules from the models of the transaction and the undo log as well
 - `recovery-operate` is the same exception as `redo-commit-operate` for the crash recovery: `src/pages/recovery-operate/simulate/` carries out the changes, the ways to stop the server and the startup, which takes nothing but what is on the disk, and `scale.ts` lists what it leaves out. It takes rules from the models of the redo log, the undo log and the buffer pool as well
 - What the model does not hold and a page needs to draw goes in a data file of the page, apart from the code, with a test that it covers every item of the model
 
