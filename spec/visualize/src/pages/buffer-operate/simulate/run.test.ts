@@ -5,10 +5,15 @@ import { bufferFlows, bufferRules } from "../model-text";
 import { blockOf, type Copy, isDirty, isOld, isUntouchedAhead, midpointOf, type Pool, startPool } from "../pool";
 import { ruleTitle } from "../rule-title";
 import {
+  AHEAD_MISSES,
   AHEAD_UNIT,
   BATCH_PAGES,
   BLOCKS,
+  CLEANER_DEPTH,
   FIRST_LSN,
+  IO_CAPACITY,
+  IO_CAPACITY_MAX,
+  LRU_MIN,
   LSN_STEP,
   MOVE_AFTER,
   NEW_MIN,
@@ -790,19 +795,21 @@ describe("run, of a restart", () => {
 const operations = fc.array(
   fc.oneof(
     {
-      weight: 4,
+      weight: 16,
       arbitrary: fc.record({ kind: fc.constant("read" as const), page: fc.integer({ min: 1, max: PAGES }) }),
     },
     {
-      weight: 4,
+      weight: 16,
       arbitrary: fc.record({ kind: fc.constant("modify" as const), page: fc.integer({ min: 1, max: PAGES }) }),
     },
-    { weight: 1, arbitrary: fc.constant({ kind: "clean" as const }) },
-    { weight: 1, arbitrary: fc.constant({ kind: "wake" as const }) },
-    { weight: 1, arbitrary: fc.constant({ kind: "wait" as const }) },
+    { weight: 4, arbitrary: fc.constant({ kind: "clean" as const }) },
+    { weight: 4, arbitrary: fc.constant({ kind: "wake" as const }) },
+    { weight: 4, arbitrary: fc.constant({ kind: "wait" as const }) },
+    // A restart empties the pool, so with more of them the pool seldom fills up
     { weight: 1, arbitrary: fc.constant({ kind: "restart" as const }) },
   ),
-  { maxLength: 60 },
+  // By the default size the lists have 10 operations at most
+  { maxLength: 60, size: "max" },
 );
 
 /** What breaks the shape of a buffer pool between two operations, or nothing. */
@@ -890,7 +897,153 @@ function untouchedAheadIn(ahead: Map<number, number | undefined>, frames: readon
   });
 }
 
+/** The pages that the rules have a round with a target of `flush-target` ask for, from the lengths of the lists before it. */
+function askedByRules({ flush, lru, free }: Pool): number {
+  const rate = (flush.length * 100) / (lru.length + free.length + 1);
+  // The 10% and the 90% of the rule itself, which the simulation does not make smaller
+  const ratio = rate < 10 ? 0 : Math.floor((rate * 100) / (90 + 1));
+  // The simulation takes the average speed and the estimate from the LSN as 0, so no target gets to the cap
+  const target = Math.min(Math.floor(Math.floor((IO_CAPACITY * ratio) / 100) / 3), IO_CAPACITY_MAX);
+  return target === 0 ? 0 : target + 1;
+}
+
+/** The LRU list that the rules of its tail leave after a round, in which a block that is written counts as free only later. */
+function keptByRules(pool: Pool): number[] {
+  const taken: number[] = [];
+  let freed = 0;
+  for (const id of pool.lru.slice(-CLEANER_DEPTH).toReversed()) {
+    // With 14 blocks, the free list always gets to its length before the LRU list gets down to its own
+    if (pool.free.length + freed >= CLEANER_DEPTH || pool.lru.length - freed <= LRU_MIN) break;
+    taken.push(id);
+    if (!pool.flush.includes(id)) freed += 1;
+  }
+  return pool.lru.filter((id) => !taken.includes(id));
+}
+
+/** The pages that the rules of the linear read-ahead read for the first access to the page, in the pool that judges it. */
+function aheadByRules(pool: Pool, page: number): number[] {
+  const unitOf = (one: number) =>
+    upTo(PAGES).filter((other) => Math.ceil(other / AHEAD_UNIT) === Math.ceil(one / AHEAD_UNIT));
+  const unit = unitOf(page);
+  const isTail = page === unit.at(-1);
+  if (!isTail && page !== unit[0]) return [];
+  const times = unit.map((one) => pool.blocks.find((block) => block.page === one)?.accessedAt);
+  const known = times.filter((time) => time !== undefined);
+  const reversed = known.filter((time, at) => at > 0 && (isTail ? time < known[at - 1] : time > known[at - 1]));
+  if (times.length - known.length + reversed.length > AHEAD_MISSES) return [];
+  return unitOf(isTail ? page + 1 : page - 1).filter((one) => !pool.blocks.some((block) => block.page === one));
+}
+
+/** The scenes that the random operations are to reach, by a step or a case of a rule that only the scene has. */
+const SCENES: Record<string, string> = {
+  "an eviction of a clean block": "request-page.scan-clean:yes",
+  "a single page flush": "single-page-flush.write-page",
+  "a round that a thread woke": "cleaner-round.is-timed:no",
+  "a round without work of the server": "cleaner-round.idle-flush",
+  "a write from the tail of the LRU list": "write-page.to-free",
+  "a clean block that a round frees": "lru-scan-action rows.クリーンなブロック",
+  "the first round after a start": "target-inputs exceptions.1",
+  "a round without a newer LSN": "target-inputs exceptions.2",
+  "a rate of dirty pages under the least": "dirty-ratio cases.1",
+  "a target of 1 page or more": "request-pages",
+  "a promotion from the Old Sublist": "request-page.promote",
+  "a move within the New Sublist": "move-new rows.1",
+  "a miss without a block": "read-ahead-misses rows.1",
+  "a miss without an access": "read-ahead-misses rows.2",
+  "a miss in the other direction": "read-ahead-misses rows.3",
+  "a read-ahead of the unit after": "read-ahead-range rows.末尾のページ",
+  "a read-ahead of the unit before": "read-ahead-range rows.先頭のページ",
+  "a unit outside the data file": "read-ahead.is-outside:yes",
+};
+
 describe("run, on any pool", () => {
+  it("reaches every scene in the lists of one run of a property", async () => {
+    // GIVEN the same lists every time
+    const lists = await fc.sample(operations, { numRuns: 100, seed: 1 });
+
+    // WHEN
+    const passed = new Set<string>();
+    for (const list of lists) {
+      let pool = startPool();
+      for (const operation of list) {
+        const frames = run(pool, operation);
+        pool = last(frames);
+        for (const { path, rules = [] } of frames) {
+          for (const { flow, step, answer } of path) passed.add(`${flow}.${step}${answer ? `:${answer}` : ""}`);
+          for (const { rule, part } of rules) passed.add(part === undefined ? rule : `${rule} ${part}`);
+        }
+      }
+    }
+
+    // THEN
+    expect(Object.keys(SCENES).filter((scene) => !passed.has(SCENES[scene]))).toEqual([]);
+  });
+
+  it("writes as many pages from the flush list as the rules of the target ask for", async () => {
+    await fc.assert(
+      fc.property(operations, (list) => {
+        let pool = startPool();
+        let decidedAt: number | undefined;
+        for (const operation of list) {
+          // WHEN
+          const frames = run(pool, operation);
+          const before = pool;
+          pool = last(frames);
+
+          // THEN
+          if (operation.kind === "restart") decidedAt = undefined;
+          if (operation.kind !== "clean" || !before.isActive) continue;
+          const hasTarget = decidedAt !== undefined && decidedAt !== before.lsn;
+          decidedAt = before.lsn;
+          const left = frames.find(({ path }) => path.some(({ step }) => step === "flush-list"))?.pool.flush ?? [];
+          expect(pool.flush).toEqual(left.slice(0, Math.max(0, left.length - (hasTarget ? askedByRules(before) : 0))));
+        }
+      }),
+    );
+  });
+
+  it("frees as many blocks from the tail of the LRU list as its rules say in a round with work of the server", async () => {
+    await fc.assert(
+      fc.property(operations, (list) => {
+        let pool = startPool();
+        for (const operation of list) {
+          // WHEN
+          const frames = run(pool, operation);
+          const before = pool;
+          pool = last(frames);
+
+          // THEN
+          if (stepsOf(frames).includes("scan-lru")) expect(pool.lru).toEqual(keptByRules(before));
+        }
+      }),
+    );
+  });
+
+  it("reads ahead the pages that the rules of the linear read-ahead name, and no others", async () => {
+    await fc.assert(
+      fc.property(operations, (list) => {
+        let pool = startPool();
+        for (const operation of list) {
+          // WHEN
+          const frames = run(pool, operation);
+          const before = pool;
+          pool = last(frames);
+
+          // THEN
+          if (operation.kind !== "read" && operation.kind !== "modify") continue;
+          const isFirst = before.blocks.find(({ page }) => page === operation.page)?.accessedAt === undefined;
+          const start = frames.findIndex(({ path }) => path.some(({ flow }) => flow === "read-ahead"));
+          expect(start !== -1).toBe(isFirst);
+          const read = frames.slice(start).flatMap(({ path, focus }) => {
+            const isUnit = path.some(({ flow, step }) => flow === "read-ahead" && step === "read-unit");
+            return isUnit && focus?.blocks !== undefined ? (focus.pages ?? []) : [];
+          });
+          expect(isFirst ? read : []).toEqual(isFirst ? aheadByRules(frames[start].pool, operation.page) : []);
+        }
+      }),
+    );
+  });
+
   it("tags a block only while the read-ahead has read its page in and no thread has accessed it", async () => {
     await fc.assert(
       fc.property(operations, (list) => {

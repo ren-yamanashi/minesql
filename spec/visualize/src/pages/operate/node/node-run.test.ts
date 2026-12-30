@@ -39,6 +39,16 @@ function problemsOf(page: NodePage): string[] {
   return problems;
 }
 
+/** More inserts in a row than this make a search try next to the last insert (PAGE_N_DIRECTION in page0cur.cc). */
+const FEW_IN_A_ROW = 3;
+
+/** Whether the inserts went on to the right for long enough that a search tries next to the last one, which a delete forgets. */
+const triesHint = ({ direction, sameDirection, lastInsert }: NodePage): boolean =>
+  direction === "right" && sameDirection > FEW_IN_A_ROW && lastInsert !== undefined;
+
+const namesHint = (frames: readonly NodeFrame[]): boolean =>
+  frames.some(({ rules = [] }) => rules.some(({ rule }) => rule === "insert-hint"));
+
 type Step = { before: NodePage; operation: NodeOperation; frames: NodeFrame[]; after: NodePage };
 
 /** What holds for each operation on each page. */
@@ -63,6 +73,13 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
     expect(place).toBe(before.free[0] ?? before.allocated + 2);
   },
 
+  "finds the place next to the last insert when, and only when, the inserts go on to the right and the key belongs there":
+    ({ before, operation: { kind, key }, frames }) => {
+      if (kind !== "insert") return;
+      const previous = keysOf(before).findLast((one) => one < key);
+      expect(namesHint(frames)).toBe(triesHint(before) && previous === before.lastInsert);
+    },
+
   "counts up the changes of the page for a delete only": ({ before, operation, after }) => {
     expect(after.modified - before.modified).toBe(operation.kind === "delete" ? 1 : 0);
   },
@@ -74,8 +91,20 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
   },
 };
 
-/** An insert or a delete for each key, whichever the page can take. */
-const series = fc.array(fc.integer({ min: 1, max: 14 }), { minLength: 1, maxLength: 60 });
+const KEYS = 20;
+const anyKey = fc.integer({ min: 1, max: KEYS });
+
+/**
+ * An insert or a delete for each key, whichever the page can take. The first keys ascend, since keys in any order seldom
+ * go on to the right. With fewer keys, or by the default size of about 10 keys at most, the lists seldom split or join a
+ * slot that has another slot after its neighbor.
+ */
+const series = fc
+  .tuple(
+    fc.uniqueArray(anyKey, { maxLength: KEYS, size: "max" }),
+    fc.array(anyKey, { minLength: 1, maxLength: 60, size: "max" }),
+  )
+  .map(([first, rest]) => [...first.toSorted((one, other) => one - other), ...rest]);
 
 function stepsOf(keys: readonly number[]): Step[] {
   let page = emptyPage;
@@ -220,6 +249,69 @@ describe("runInNode", () => {
     // THEN
     expect(expected.length).toBeGreaterThan(0);
     expect(expected.filter((step) => !passed.has(step))).toEqual([]);
+  });
+
+  it("splits and joins slots that have another slot after them in the lists of one run of a property", async () => {
+    // GIVEN the same lists every time
+    const samples = await fc.sample(series, { seed: 1, numRuns: 300 });
+    const ownersOf = ({ slots }: NodePage) => slots.map(({ owner }) => owner);
+
+    // WHEN
+    const steps = samples.flatMap(stepsOf).map(({ before, after }) => [ownersOf(before), ownersOf(after)]);
+    const splits = steps.filter(
+      ([before, after]) =>
+        after.length > before.length && after.findIndex((owner) => !before.includes(owner)) < before.length - 1,
+    );
+    const joins = steps.filter(
+      ([before, after]) =>
+        after.length < before.length && before.findIndex((owner) => !after.includes(owner)) < before.length - 2,
+    );
+
+    // THEN
+    expect(splits.length).toBeGreaterThan(0);
+    expect(joins.length).toBeGreaterThan(0);
+  });
+
+  it("goes on to the right, with a key next to the last insert and with one elsewhere, in the lists of one run of a property", async () => {
+    // GIVEN the same lists every time
+    const samples = await fc.sample(series, { seed: 1, numRuns: 300 });
+
+    // WHEN
+    const inserts = samples
+      .flatMap(stepsOf)
+      .filter(({ before, operation }) => operation.kind === "insert" && triesHint(before));
+    const found = inserts.filter(({ frames }) => namesHint(frames));
+
+    // THEN
+    expect(found.length).toBeGreaterThan(0);
+    expect(inserts.length - found.length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    { name: "3 inserts in a row to the right", keys: [1, 2, 3, 4], isTried: false },
+    { name: "4 inserts in a row to the right", keys: [1, 2, 3, 4, 5], isTried: true },
+  ])("tries next to the last insert or not after $name", ({ keys, isTried }) => {
+    // GIVEN
+    const page = pageAfter(emptyPage, insertAll(...keys));
+
+    // WHEN
+    const frames = runInNode(page, { kind: "insert", key: 10 });
+
+    // THEN
+    expect(page.sameDirection).toBe(keys.length - 1);
+    expect(namesHint(frames)).toBe(isTried);
+  });
+
+  it("does not try next to the last insert after a delete, which leaves the page without one", () => {
+    // GIVEN
+    const page = pageAfter(emptyPage, [...insertAll(1, 2, 3, 4, 5), { kind: "delete", key: 1 }]);
+
+    // WHEN
+    const frames = runInNode(page, { kind: "insert", key: 1 });
+
+    // THEN
+    expect(page).toMatchObject({ direction: "right", sameDirection: 4 });
+    expect(namesHint(frames)).toBe(false);
   });
 
   it("ends the example of the last slot by leaving it with 3 records", () => {
