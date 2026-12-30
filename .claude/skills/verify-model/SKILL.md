@@ -13,7 +13,7 @@ Module: $ARGUMENTS (if empty, each module that `vp run check:review` reports)
 ## Who reviews, and when
 
 - An AI agent other than the agent that wrote the change reviews. If you wrote the change, start another agent and give it this skill
-- Review once for a pull request, when the change to the specification and the model is finished. Do not review for each commit or push: `vp run check:review` blocks only the merge, and the other checks do not need the record
+- Review once for a pull request, when the change to the specification, the model and the TLA+ descriptions is finished. Do not review for each commit or push: `vp run check:review` blocks only the merge, and the other checks do not need the record
 
 ## Steps
 

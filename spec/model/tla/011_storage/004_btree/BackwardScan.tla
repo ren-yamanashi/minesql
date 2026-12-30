@@ -53,12 +53,14 @@ Finish == pc' = "done" /\ UNCHANGED <<pos, left, seen>>
 
 ReturnMaxOf(S) == IF S = {} THEN Finish ELSE Return(Max(S))
 
-Unchanged(q) == q.page \in InUse /\ count[q.page] = q.count
+\* "flows.restore-position#steps.compare-modify-count"
+Unchanged(q) == count[q.page] = q.count
 
 Begin == pc = "begin" /\ ReturnMaxOf(AllKeys) /\ UNCHANGED writerVars
 
 \* "flows.restore-position", "rules.restore-search-mode#rows.レコードの上": a stored position on a record is used as it is, or the stored key is searched with LE
 \* No record is deleted, so LE always finds the record of the stored key
+\* The search when the latch of the stored block is not free at once is left out: with an unchanged modify count, it finds the same record in the same page
 RestoreOnRecord ==
     /\ pc = "restore" /\ pos.rel = "on"
     /\ LET page == IF Unchanged(pos) THEN pos.page ELSE PageOf(pos.key)
