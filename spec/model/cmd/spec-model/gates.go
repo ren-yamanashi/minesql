@@ -33,6 +33,15 @@ type gate struct {
 	include []string // リポジトリの直下からのパスか glob
 }
 
+// textReview は、ページが見せる文のレビューの記録に付けるキーの頭
+const textReview = "text-review-"
+
+// textLists は、ページが見せる文の一覧を置くディレクトリ (リポジトリの直下からのパス)
+const textLists = "spec/visualize/texts"
+
+// sharedTexts は、どのモジュールにも属さないファイルの文のレビュー
+var sharedTexts = gate{key: textReview + "shared", skill: "verify-page-texts", include: []string{textLists + "/shared.json"}}
+
 // scopedGates は、dir のモジュールの、モデルのレビューのほかのレビューを返す
 // ページがモデルを覆う表を持たないモジュールには表のレビューを、シミュレーションを持たないモジュールには性質のレビューを入れない
 func scopedGates(models, root, pkg, dir, specFile string) ([]gate, error) {
@@ -41,7 +50,10 @@ func scopedGates(models, root, pkg, dir, specFile string) ([]gate, error) {
 		return nil, fmt.Errorf("find the reviews of %s: %w", dir, err)
 	}
 	model := path.Join(pkg, filepath.ToSlash(dir), "**")
-	gates := []gate{{key: mysqlReview, skill: "verify-spec-against-mysql", include: []string{specFile}}}
+	gates := []gate{
+		{key: mysqlReview, skill: "verify-spec-against-mysql", include: []string{specFile}},
+		{key: textReview, skill: "verify-page-texts", include: []string{path.Join(textLists, filepath.ToSlash(rel)+".json")}},
+	}
 	simulated, err := hasSimulation(models, root, dir)
 	if err != nil {
 		return nil, err

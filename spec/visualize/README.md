@@ -53,9 +53,9 @@ vp dev               # http://localhost:5310
 
 `vp run check` and `vp run test` export the models first.
 
-## List of the texts
+## Lists of the texts
 
-`texts.json` lists the Japanese texts that a page shows, and `vp run check` fails when it differs from the models and the code. After a change of a text, `vp run write-texts` writes it again. [docs/verification.md](../../docs/verification.md) says what the list is for.
+`texts/` lists the Japanese texts that a page shows, in one file for each module and in `shared.json` for the files that every module uses. `vp run check` fails when a list differs from the models and the code. After a change of a text, `vp run write-texts` writes the lists again. [docs/verification.md](../../docs/verification.md) says what the lists are for.
 
 ## Arrange the class diagrams
 

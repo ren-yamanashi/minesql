@@ -6,7 +6,7 @@ const packages = "--filter './spec/*'";
 export default defineConfig({
   fmt: {
     printWidth: 120,
-    ignorePatterns: ["__legacy/**", "pnpm-lock.yaml", "**/dist/**", "**/.generated/**", "spec/visualize/texts.json"],
+    ignorePatterns: ["__legacy/**", "pnpm-lock.yaml", "**/dist/**", "**/.generated/**", "spec/visualize/texts/**"],
   },
   run: {
     tasks: {

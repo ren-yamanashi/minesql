@@ -16,9 +16,6 @@ const reviewedDir = "reviewed"
 // modelReview は、モデルを仕様書と読み比べるレビューの記録に付けるキーの頭
 const modelReview = "model-review-"
 
-// textReview は、ページが見せる文のレビューの記録に付けるキー。文の一覧は 1 つなので、モジュールごとに分けない
-const textReview = "text-review"
-
 var notKeyCharacter = regexp.MustCompile(`[^a-z0-9]+`)
 
 // reviewKey は、モジュールのレビュー済みの記録に付けるキーを返す
@@ -111,27 +108,32 @@ func verifyReviews(models, root string) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		for _, g := range gates {
-			fresh, err := runMarkgateVerify(g.markgateArgs("verify", pkg))
-			if err != nil {
-				return nil, fmt.Errorf("%s: %w", dir, err)
-			}
-			if !fresh {
-				stale = append(stale, fmt.Sprintf("%s: no review is recorded under %s for the current state of %s; follow the skill %s, then run: go run ./cmd/spec-model review set %s", dir, g.key, strings.Join(g.include, ", "), g.skill, g.key))
-			}
+		scoped, err := verifyGates(gates, pkg)
+		if err != nil {
+			return nil, err
 		}
+		stale = append(stale, scoped...)
 		uncompared, err := verifyComparison(models, dir, mod.model.root)
 		if err != nil {
 			return nil, err
 		}
 		stale = append(stale, uncompared...)
 	}
-	fresh, err := runMarkgateVerify(scopedArgs("verify", textReview))
-	if err != nil {
-		return nil, err
-	}
-	if !fresh {
-		stale = append(stale, fmt.Sprintf("no review is recorded under %s for the current texts of the pages; follow the skill verify-page-texts, then run: %s", textReview, "go "+strings.Join(scopedArgs("set", textReview), " ")))
+	shared, err := verifyGates([]gate{sharedTexts}, pkg)
+	return append(stale, shared...), err
+}
+
+// verifyGates は、gates のうち、対象のファイルが最後のレビューの後に変わったものを返す
+func verifyGates(gates []gate, pkg string) ([]string, error) {
+	var stale []string
+	for _, g := range gates {
+		fresh, err := runMarkgateVerify(g.markgateArgs("verify", pkg))
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", g.key, err)
+		}
+		if !fresh {
+			stale = append(stale, fmt.Sprintf("no review is recorded under %s for the current state of %s; follow the skill %s, then run: go run ./cmd/spec-model review set %s", g.key, strings.Join(g.include, ", "), g.skill, g.key))
+		}
 	}
 	return stale, nil
 }
@@ -174,7 +176,7 @@ func setReview(models, root, dir string) error {
 	return runMarkgateSet(markgateArgs("set", key, pkg, dir, described, mod.model.file))
 }
 
-// setScopedReview は、scopedGates が返すレビューのうち key のものを、対象のファイルの今の状態で記録する
+// setScopedReview は、scopedGates が返すレビューと sharedTexts のうち key のものを、対象のファイルの今の状態で記録する
 func setScopedReview(models, root, key string) error {
 	dirs, err := moduleDirs(models)
 	if err != nil {
@@ -183,6 +185,9 @@ func setScopedReview(models, root, key string) error {
 	pkg, err := packagePath(root)
 	if err != nil {
 		return err
+	}
+	if key == sharedTexts.key {
+		return runMarkgateSet(sharedTexts.markgateArgs("set", pkg))
 	}
 	for _, dir := range dirs {
 		// キーはモジュールの名前で終わるので、ほかのモジュールのモデルは読まない

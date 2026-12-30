@@ -1,0 +1,2642 @@
+{
+  "011_storage/002_tablespace:elements.fsp": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルスペース",
+      "ストレージエンジンがデータを置くファイル (テーブルスペース) と、その中を区切る固定長の単位 (ページ)"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.tablespace": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルスペース",
+      "データファイル 1 つに対応する",
+      "システムテーブルスペース",
+      "共有テーブルスペース",
+      "ディクショナリ用",
+      "テーブルごとのテーブルスペース",
+      "undo テーブルスペース",
+      "種類",
+      "ページ数",
+      "フラグ",
+      "共有かどうか",
+      "対応するデータファイルの数",
+      "つ"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.tablespace.fspHeader": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "FSP ヘッダー",
+      "先頭のページに置く",
+      "テーブルスペース ID",
+      "ページ数",
+      "フリーリミット",
+      "フラグ",
+      "FREE_FRAG リストの使用中ページ数",
+      "FREE リスト",
+      "FREE_FRAG リスト",
+      "FULL_FRAG リスト",
+      "次に振る segment ID",
+      "空きのある inode ページのリスト",
+      "満杯の inode ページのリスト"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.tablespace.descriptorPage": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "記述子ページ",
+      "extent 記述子が並ぶページで、一定のページ数ごとに置く"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.tablespace.inodePage": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "inode ページ",
+      "inode を並べるページで、segment に属さない"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.tablespace.dictionaryHeader": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ディクショナリヘッダー",
+      "テーブル ID、インデックス ID、テーブルスペース ID の最後に振った値を持つ",
+      "テーブル ID",
+      "インデックス ID",
+      "テーブルスペース ID"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.extent": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "連続するページのまとまりで、テーブルスペースが空きを管理する単位"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.extent.descriptor": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "extent 記述子",
+      "所属する segment の ID",
+      "リストをつなぐ node",
+      "状態",
+      "未初期化",
+      "segment が専有",
+      "記述子ページを含み segment に貸し出し",
+      "ページごとの free bit"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.list": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "リスト",
+      "アドレスで node をつないだ双方向リスト",
+      "両端を指す。FSP ヘッダーか inode に置く",
+      "各 extent の node は extent 記述子に置く"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.segment": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルスペースの中でまとまって伸びる領域で、テーブルスペースの中の「ファイル」に当たる"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.segment.inode": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment の管理情報",
+      "NOT_FULL リストの使用中ページ数",
+      "専有する extent のリスト",
+      "FREE / NOT_FULL / FULL リストの base node",
+      "frag ページの配列",
+      "最大 32",
+      "frag ページの数"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.segment.header": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルスペース ID、inode のページ番号と位置"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.page": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページ",
+      "固定長の読み書きの単位"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.page.header": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ヘッダー",
+      "チェックサム",
+      "ページ番号",
+      "前のページ番号",
+      "次のページ番号",
+      "最後に変えた LSN",
+      "ページ型",
+      "フラッシュ LSN",
+      "テーブルスペース ID",
+      "ヘッダーの大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_tablespace:elements.fsp.page.trailer": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "トレーラー",
+      "チェックサム",
+      "Page LSN の下位 4 バイト",
+      "トレーラーの大きさ",
+      "バイト",
+      "Page LSN の下位の大きさ"
+    ]
+  },
+  "011_storage/002_tablespace:elements.btree": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページを要求し、解放する。ページの中のレコードの配置を定める"
+    ]
+  },
+  "011_storage/002_tablespace:elements.buffer": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "バッファプール",
+      "ページを読み書きする。メモリ上でのページの出し入れを定める"
+    ]
+  },
+  "011_storage/002_tablespace:elements.ddl": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "DDL の SQL コマンド",
+      "テーブルスペースを作る、消す"
+    ]
+  },
+  "011_storage/002_tablespace:elements.ddlLog": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "DDL ログ",
+      "ファイルの削除を記録する"
+    ]
+  },
+  "011_storage/002_tablespace:elements.dictionary": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ディクショナリ",
+      "テーブルスペースのパスを持つ"
+    ]
+  },
+  "011_storage/002_tablespace:elements.miniTransaction": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "終わりまでテーブルスペースのラッチを持つ"
+    ]
+  },
+  "011_storage/002_tablespace:relations.tablespace-fsp-header": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "先頭のページに置く"
+    ]
+  },
+  "011_storage/002_tablespace:relations.tablespace-extents": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "空きをリストで持つ"
+    ]
+  },
+  "011_storage/002_tablespace:relations.tablespace-segments": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ID を振る"
+    ]
+  },
+  "011_storage/002_tablespace:relations.tablespace-descriptor-pages": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "一定のページ数ごとに置く"
+    ]
+  },
+  "011_storage/002_tablespace:relations.descriptor-page-descriptors": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "並べる"
+    ]
+  },
+  "011_storage/002_tablespace:relations.descriptor-segment": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "所属する segment の ID を持つ"
+    ]
+  },
+  "011_storage/002_tablespace:relations.extent-pages": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "連続するページを束ねる",
+      "64 (16 KB のページ)"
+    ]
+  },
+  "011_storage/002_tablespace:relations.segment-inode": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "管理情報として持つ"
+    ]
+  },
+  "011_storage/002_tablespace:relations.segment-extents": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "専有する"
+    ]
+  },
+  "011_storage/002_tablespace:relations.segment-pages": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "frag ページとして持つ",
+      "最大 32"
+    ]
+  },
+  "011_storage/002_tablespace:relations.segment-header-inode": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "inode のページ番号と位置を持つ"
+    ]
+  },
+  "011_storage/002_tablespace:relations.inode-page-inodes": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "並べる"
+    ]
+  },
+  "011_storage/002_tablespace:relations.fsp-header-inode-pages": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "2 つのリスト (空きあり、満杯) でつなぐ"
+    ]
+  },
+  "011_storage/002_tablespace:relations.btree-segment-request": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページを要求し、解放する"
+    ]
+  },
+  "011_storage/002_tablespace:relations.btree-segments": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "1 本の B+Tree が、ブランチノード用 (ルートノードを含む) とリーフノード用を 1 つずつ持つ"
+    ]
+  },
+  "011_storage/002_tablespace:relations.buffer-page": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "読み書きする"
+    ]
+  },
+  "011_storage/002_tablespace:relations.ddl-tablespace": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "作る、消す"
+    ]
+  },
+  "011_storage/002_tablespace:relations.tablespace-ddl-log": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ファイルの削除を記録する"
+    ]
+  },
+  "011_storage/002_tablespace:relations.dictionary-tablespace": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルスペースのパスを持つ"
+    ]
+  },
+  "011_storage/002_tablespace:relations.mini-transaction-tablespace": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "終わりまでラッチを持つ"
+    ]
+  },
+  "011_storage/002_tablespace:responsibilities.create-delete": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルスペースの作成と削除",
+      "DDL の要求で、テーブルごとのテーブルスペースのファイルを作り、消す",
+      "起動時",
+      "システムテーブルスペース、共有テーブルスペース、undo テーブルスペースを作る (初回) か開く"
+    ]
+  },
+  "011_storage/002_tablespace:responsibilities.discover": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ファイルの発見",
+      "起動時にディレクトリを走査し、テーブルスペース ID とファイルの対応を作る"
+    ]
+  },
+  "011_storage/002_tablespace:responsibilities.assign-id": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルスペース ID の採番",
+      "新しいテーブルスペースに ID を振る",
+      "振った最大の ID はシステムテーブルスペースに永続化する"
+    ]
+  },
+  "011_storage/002_tablespace:responsibilities.allocate-free": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページの割り当てと解放",
+      "segment の要求でページを払い出し、要らなくなったページを空きに戻す"
+    ]
+  },
+  "011_storage/002_tablespace:responsibilities.free-space": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "空きの管理",
+      "テーブルスペースの中の空きを extent の単位で管理する",
+      "空きが足りなくなった",
+      "ファイルを伸ばす"
+    ]
+  },
+  "011_storage/002_tablespace:responsibilities.common-format": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページの共通の形式",
+      "どのページにも共通のヘッダーとトレーラーを置く",
+      "ページを書くとき",
+      "チェックサムを計算する",
+      "チェックサムを書く",
+      "ページを読むとき",
+      "チェックサムを照合する"
+    ]
+  },
+  "011_storage/002_tablespace:responsibilities.no-temporary-tablespace": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "一時テーブルスペース",
+      "持たない"
+    ]
+  },
+  "011_storage/002_tablespace:responsibilities.no-tablespace-statements": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "`CREATE TABLESPACE` などテーブルスペースを操作するステートメント",
+      "持たない"
+    ]
+  },
+  "011_storage/002_tablespace:responsibilities.no-optional-pages": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "圧縮、暗号化、SDI、ページ外格納、変更バッファのためのページ",
+      "持たない"
+    ]
+  },
+  "011_storage/002_tablespace:responsibilities.no-record-layout": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページの中のレコードの配置",
+      "B+Tree の文書に書く"
+    ]
+  },
+  "011_storage/002_tablespace:responsibilities.no-page-io": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページのメモリ上の出し入れと書き出し",
+      "バッファプールの文書に書く"
+    ]
+  },
+  "011_storage/002_tablespace:terms.free-limit": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "フリーリミット",
+      "extent 記述子を初期化した範囲の端"
+    ]
+  },
+  "011_storage/002_tablespace:terms.address": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "アドレス",
+      "ファイルの中の位置"
+    ]
+  },
+  "011_storage/002_tablespace:terms.hint": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ヒント",
+      "望むページ番号"
+    ]
+  },
+  "011_storage/002_tablespace:rationales.space-units": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "領域はテーブルスペース、extent、segment、ページの単位で管理する"
+    ]
+  },
+  "011_storage/002_tablespace:rationales.extent-locality": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "extent の単位で割り当てる",
+      "同じ segment のページがディスク上で近くに並ぶ",
+      "順に読むときの I/O が少ない"
+    ]
+  },
+  "011_storage/002_tablespace:rationales.frag-for-small": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "小さな segment には frag ページを割り当て、1 extent を占めさせない"
+    ]
+  },
+  "011_storage/002_tablespace:rationales.leaf-branch-segments": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "B+Tree のリーフとブランチを別の segment にする",
+      "リーフを順に走査するときにブランチのページが間に入らない"
+    ]
+  },
+  "011_storage/002_tablespace:rationales.lazy-descriptors": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "記述子ページを一定間隔に置き、フリーリミットで初期化を遅らせる",
+      "作成時にファイルの大きさを決めずに済み、作成時の書き込みが少ない"
+    ]
+  },
+  "011_storage/002_tablespace:rationales.torn-page-detection": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ヘッダーとトレーラーの Page LSN を比べ、書き込みが途中で止まったページを見つける",
+      "チェックサムと合わせて、ダブルライトバッファのリカバリで正しいコピーを選ぶ"
+    ]
+  },
+  "011_storage/002_tablespace:rationales.page-type-first": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページの先頭にページ型を持つ",
+      "ファイルだけからページの用途が分かる"
+    ]
+  },
+  "011_storage/002_tablespace:rationales.fewer-kinds": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "持たない部品 (一時テーブル、変更バッファ、SDI、ページ外格納、圧縮、暗号化) の分だけ、テーブルスペースの種類とページ型を減らす",
+      "残す欄の形式は InnoDB と同じにする",
+      "後から部品を足すときに欄を足すだけで済むようにする"
+    ]
+  },
+  "011_storage/002_tablespace:rationales.pack-fixed-pages": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "持たない部品のページは置かず、固定ページの番号を詰める",
+      "後から部品を足すときは、そのページを末尾側の新しい固定番号に置く"
+    ]
+  },
+  "011_storage/002_tablespace:flows.create-segment": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment の作成",
+      "segment を作るとき",
+      "inode を確保する",
+      "ストレージエンジン",
+      "FSP ヘッダーの segment ID を振り、1 進める",
+      "segment header を置くページの指定があるか",
+      "最初のページを割り当てる",
+      "最初のページを割り当てられたか",
+      "確保した inode を未使用に戻す",
+      "segment header (テーブルスペース ID、inode のページ番号と位置) を segment を使う構造のページに書く"
+    ]
+  },
+  "011_storage/002_tablespace:flows.discover-files": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "起動時のファイルの発見",
+      "起動の最初",
+      "データディレクトリ、データのホームディレクトリ、走査に足すディレクトリ、undo のディレクトリを走査する",
+      "ストレージエンジン",
+      "見つけた `.ibd` のファイルと undo のファイルの先頭のページから、テーブルスペース ID を読む",
+      "テーブルスペース ID とファイルのパスの対応を作る",
+      "対応は、テーブルスペースを開くときに使う",
+      "同じテーブルスペース ID のファイルが 2 つ以上あるか",
+      "同じテーブルスペース ID のファイルの数",
+      "つ",
+      "起動を止める",
+      "ディクショナリが持つテーブルスペースのパスを、発見したファイルと照らし合わせる"
+    ]
+  },
+  "011_storage/002_tablespace:flows.create-tablespace": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルごとのテーブルスペースの作成",
+      "テーブルの作成の要求",
+      "新しいテーブルスペース ID を振り、ディクショナリヘッダーの最大値に書く",
+      "ストレージエンジン",
+      "ファイルの削除を DDL ログに記録してから、初期のページ数でファイルを作る",
+      "同じパスのファイルが既にあれば、DDL ログに記録する前に、テーブルの作成をエラーにする",
+      "先頭のページに FSP ヘッダーと extent 記述子を書く",
+      "各インデックスのブランチノード用とリーフノード用の segment を作り、ルートページを割り当てる",
+      "ルートページ番号をテーブルの定義に書き戻す"
+    ]
+  },
+  "011_storage/002_tablespace:flows.reserve-extents": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "extent の予約",
+      "複数のページを使う操作を始める前",
+      "テーブルスペースの空き extent の数を見積もる",
+      "ストレージエンジン",
+      "操作の種類ごとに残しておく extent の数を決める",
+      "通常と undo で、空き extent の数が、残しておく数 + 要る数 以下か",
+      "空き extent の数",
+      "残しておく数 + 要る数",
+      "通常と undo",
+      "予約済みの数 + 要る数 が空き extent の数を超えるか",
+      "予約済みの数 + 要る数",
+      "予約済みの数に要る数を足す",
+      "ファイルを伸ばす",
+      "伸ばしたあとは、始めから確かめ直す",
+      "ファイルを伸ばせたか",
+      "予約は失敗し、操作はテーブルスペースの満杯のエラーになる",
+      "数値の例",
+      "100 MiB (6400 ページ) のテーブルスペースで、通常の操作が 3 extent を予約する。FREE リストに 5 extent あり、フリーリミットはファイルの端 (6400)",
+      "残しておく数",
+      "同じ状態で片付けの操作なら、残しておく数を確かめない",
+      "予約済みの数が 0 なら、伸ばさずに予約できる",
+      "通常の操作は、ファイルを伸ばす",
+      "片付けの操作は、予約済みの数が 0 なら、伸ばさずに予約できる"
+    ]
+  },
+  "011_storage/002_tablespace:rules.allocate-page": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment がページを要求する",
+      "ヒントのページが segment の専有する extent にあり空き",
+      "ヒントのページを払い出す",
+      "ヒントの extent が FREE で、予約の余裕の条件を満たす",
+      "その extent を専有する",
+      "専有した extent から、ヒントのページを払い出す",
+      "方向の指定があり、予約の余裕の条件を満たす",
+      "空き extent を 1 つ専有する",
+      "ヒントの extent を segment が専有していて満杯でない",
+      "その extent から、ヒントの位置以降の最初の空きページを払い出す",
+      "使用ページ数が予約ページ数より少ない",
+      "NOT_FULL リストの先頭の extent の最初の空きページを払い出す",
+      "使用ページ数が 32 未満",
+      "frag ページを 1 つ払い出す",
+      "払い出した frag ページを inode の配列に書く",
+      "extent を 1 つ専有する",
+      "先頭のページを払い出す",
+      "ストレージエンジン",
+      "数値の例",
+      "10 extent を専有し、600 ページを使っている segment が、方向「上へ」でページを要求する。frag ページは 32、ヒントのページは満杯の extent にある",
+      "予約ページ数",
+      "使用ページ数",
+      "予約ページ数 − 使用ページ数",
+      "予約ページ数 × 予約の割合 / 100",
+      "72 は 84 より小さい",
+      "予約の余裕の条件を満たす",
+      "3 の場合に当たる",
+      "空き extent を 1 つ専有して先頭のページを払い出す",
+      "最初に当てはまった場合のページを払い出す",
+      "4 の場合でヒントの位置以降に空きページがなければ、extent の先頭から探す",
+      "5 の場合で NOT_FULL リストが空なら、FREE リストの先頭の extent を使う",
+      "7 の場合で貸し出しの extent なら、最初の空きページを払い出す",
+      "専有する空き extent の数",
+      "つ",
+      "払い出す frag ページの数",
+      "専有する extent の数"
+    ]
+  },
+  "011_storage/002_tablespace:rules.extend-ibd": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルごとと共有のテーブルスペースのファイルを伸ばす",
+      "32 MiB 未満",
+      "1 回の伸長でファイルを 1 extent 伸ばす",
+      "1 回の伸長でファイルを 4 extent 伸ばす",
+      "1 extent 未満なら、先に 1 extent まで伸ばし、同じ伸長の中で続けて 1 extent 伸ばす",
+      "テーブルスペースの大きさ",
+      "伸ばす幅"
+    ]
+  },
+  "011_storage/002_tablespace:rules.extend-system": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "システムテーブルスペースのファイルを伸ばす",
+      "システムテーブルスペースは一定量 (既定 64 MiB) ずつ伸ばす",
+      "伸ばす一定量の既定"
+    ]
+  },
+  "011_storage/002_tablespace:rules.extend-undo": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "undo テーブルスペースのファイルを伸ばす",
+      "undo テーブルスペースは、テーブルごとのテーブルスペースと同じ規則で決まる幅と、undo 用の幅の大きい方で伸ばす"
+    ]
+  },
+  "011_storage/002_tablespace:rules.extent-size": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "extent は連続するページのまとまりで、16 KB のページでは 64 ページ (1 MiB)",
+      "extent のページ数",
+      "ページ",
+      "16 KB のページ",
+      "extent の大きさ"
+    ]
+  },
+  "011_storage/002_tablespace:rules.extent-lists": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "extent が並ぶテーブルスペースのリスト",
+      "リスト",
+      "FREE の extent",
+      "テーブルスペースの FREE リスト",
+      "frag ページを払い出す extent",
+      "FREE_FRAG リスト",
+      "全ページが使用中の extent",
+      "FULL_FRAG リスト"
+    ]
+  },
+  "011_storage/002_tablespace:rules.extent-transitions": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "extent の状態の遷移",
+      "きっかけ",
+      "遷移前の状態",
+      "遷移後の状態",
+      "fill で extent 記述子を初期化する",
+      "未初期化",
+      "frag ページを払い出すために FREE リストから取る",
+      "全ページが使用中になる",
+      "解放で空きが生まれる",
+      "全ページが空きに戻る",
+      "segment が専有する",
+      "専有",
+      "segment が返却する",
+      "記述子ページを含む extent を segment に貸す",
+      "貸し出し",
+      "貸し出しの返却"
+    ]
+  },
+  "011_storage/002_tablespace:rules.file-per-table": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルごとのテーブルスペースは既定で有効で、ストレージエンジンはテーブルの作成のたびにファイルを 1 つ作る",
+      "ストレージエンジン",
+      "テーブルの作成のたびに作るファイルの数",
+      "つ"
+    ]
+  },
+  "011_storage/002_tablespace:rules.file-place": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ファイルの置き場所",
+      "種類",
+      "置き場所",
+      "システムテーブルスペース",
+      "データのホームディレクトリの `ibdata1`",
+      "共有テーブルスペース",
+      "データディレクトリの `minesql.ibd`",
+      "テーブルごとのテーブルスペース",
+      "データディレクトリの `<スキーマ名>/<テーブル名>.ibd`",
+      "undo テーブルスペース",
+      "undo のディレクトリの `undo_001` と `undo_002`"
+    ]
+  },
+  "011_storage/002_tablespace:rules.default-directories": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "データのホームディレクトリと undo のディレクトリは、既定ではデータディレクトリと同じ"
+    ]
+  },
+  "011_storage/002_tablespace:rules.directory-config": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "置き場所のディレクトリと、起動時の走査に足すディレクトリは、サーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/002_tablespace:rules.fill": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ストレージエンジンがフリーリミット (extent 記述子を初期化した範囲の端) から順に extent 記述子を初期化する",
+      "ストレージエンジン",
+      "記述子ページを含む extent",
+      "記述子ページだけを使用中にして FREE_FRAG リストへ登録する",
+      "テーブルスペースを作るときの fill の、最初の extent",
+      "ファイルに収まらなくても初期化する",
+      "一度に数 extent を FREE リストへ追加し、フリーリミットを進める"
+    ]
+  },
+  "011_storage/002_tablespace:rules.fill-extends-file": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "fill の最初",
+      "ファイルのページ数がフリーリミット + 4 extent より小さい",
+      "ファイルを伸ばす",
+      "ストレージエンジン",
+      "伸ばせなくても、ファイルに収まる extent を FREE リストへ追加する",
+      "システムテーブルスペース以外のテーブルスペースを作るときの fill では伸ばさない",
+      "ファイルのページ数",
+      "フリーリミット + 4 extent"
+    ]
+  },
+  "011_storage/002_tablespace:rules.bitmap-bit-position": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ビットマップのビットの位置",
+      "求めるもの",
+      "式",
+      "バイトの番号",
+      "ビットの番号 / 8",
+      "バイトの中の位置",
+      "ビットの番号 mod 8",
+      "下位から数える"
+    ]
+  },
+  "011_storage/002_tablespace:rules.descriptor-init": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "extent 記述子を初期化する値",
+      "欄",
+      "値",
+      "状態",
+      "「なし」",
+      "ビットマップ",
+      "全ビットを 1 にする",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.descriptor-position": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページ番号 p の extent 記述子の位置",
+      "求めるもの",
+      "式",
+      "記述子ページのページ番号",
+      "配列の中の番号",
+      "記述子の位置",
+      "150 + 40 × 配列の中の番号",
+      "数値の例",
+      "ページ番号 20000 の extent 記述子",
+      "記述子ページ",
+      "56 (切り捨て)",
+      "位置",
+      "2390 バイト目",
+      "ページ番号 20000 が extent の何番目のページか",
+      "そのページの free bit",
+      "ビットマップの 64 ビット目",
+      "extent 記述子は、記述子ページ 16384 の 2390 バイト目にある",
+      "ページ番号 20000 の free bit は、ビットマップの 64 ビット目",
+      "p はページ番号"
+    ]
+  },
+  "011_storage/002_tablespace:rules.flush-lsn-use": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "フラッシュ LSN の欄は、システムテーブルスペースの先頭のページでは正常終了時の LSN を記録する"
+    ]
+  },
+  "011_storage/002_tablespace:rules.flush-lsn-write": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "フラッシュ LSN は、ストレージエンジンが正常終了の最後にバッファプールを通さずに直接書く",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.hint-replace": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment がページを要求する",
+      "ヒントのページの extent 記述子がない (ファイルの外かフリーリミットより先)",
+      "ヒントを 0 に置き換える",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.direction-page": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "方向の指定があり、予約の余裕の条件を満たす場合",
+      "方向ごとに払い出すページ",
+      "方向",
+      "払い出すページ",
+      "下へ",
+      "専有した extent の末尾のページ",
+      "上へ",
+      "専有した extent の先頭のページ",
+      "貸し出しの extent なら最初の空きページ",
+      "ストレージエンジン",
+      "segment の FREE リストに extent があれば、それを使う",
+      "専有できる extent がなければ次の場合へ進む"
+    ]
+  },
+  "011_storage/002_tablespace:rules.inode-page-lists": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "inode ページは segment に属さず、FSP ヘッダーの 2 つのリスト (空きあり、満杯) でつなぐ",
+      "inode ページをつなぐリストの数",
+      "つ"
+    ]
+  },
+  "011_storage/002_tablespace:rules.inode-page-refill": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "inode を確保する",
+      "空きのある inode ページがない",
+      "frag ページを 1 つ確保する",
+      "確保したページを inode ページにして空きありのリストへ追加する",
+      "ストレージエンジン",
+      "確保する frag ページの数",
+      "つ"
+    ]
+  },
+  "011_storage/002_tablespace:rules.new-space-id": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "新しいテーブルスペースの ID",
+      "max(ディクショナリヘッダーの最大値, メモリ上の最大値) + 1",
+      "ストレージエンジン",
+      "最大値はディクショナリヘッダーに永続化する"
+    ]
+  },
+  "011_storage/002_tablespace:rules.reserve-extents": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "複数のページを使う操作 (e.g. B+Tree の分割) は、始める前に要る extent の数を予約する",
+      "予約は、操作の種類 (通常、undo、片付け) と要る extent の数を指定して行う",
+      "操作が終わると、ストレージエンジンは予約した数を戻す"
+    ]
+  },
+  "011_storage/002_tablespace:rules.reserve-by-single": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment を作るか、ページを 1 つ要求する",
+      "操作が extent を予約していない",
+      "その処理の間だけ 2 extent を予約する",
+      "ストレージエンジン",
+      "予約の種類は通常で、undo テーブルスペースに segment を作るときだけ undo にする",
+      "テーブルスペースが 64 ページ未満なら、要るページ数を 2 としてページ数で確かめる",
+      "予約する extent の数",
+      "テーブルスペースのページ数",
+      "ページ",
+      "要るページ数"
+    ]
+  },
+  "011_storage/002_tablespace:rules.reserve-kinds": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "操作の種類ごとの使いみちと残しておく extent の数",
+      "操作の種類",
+      "使いみち",
+      "残しておく extent の数",
+      "通常",
+      "B+Tree への挿入",
+      "2 + (ページ数 / 64) × 2 / 200",
+      "2 extent とテーブルスペースの 1%",
+      "undo ログのページ",
+      "1 + (ページ数 / 64) / 200",
+      "1 extent とテーブルスペースの 0.5%",
+      "片付け",
+      "パージなどのレコードの削除",
+      "残しておく数を持たない"
+    ]
+  },
+  "011_storage/002_tablespace:rules.free-extent-count": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "空き extent の数",
+      "FREE リストの extent の数 + フリーリミットより先の extent の数",
+      "フリーリミットより先の extent の数",
+      "(ページ数 − フリーリミット) / 64 を元にする",
+      "この値が 0 より大きければ、1 を引き、引いた後の値 / 256 をさらに引く",
+      "(ページ数 − フリーリミット) / 64",
+      "1 と値 / 256 を引くのは、記述子ページを含む extent が FREE にならない分を見込むため"
+    ]
+  },
+  "011_storage/002_tablespace:rules.reserve-margin": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "予約の余裕の条件を確かめる",
+      "予約ページ数 − 使用ページ数 < 予約ページ数 × 予約の割合 / 100",
+      "使用ページ数 ≥ 32",
+      "予約の余裕の条件を満たす",
+      "予約ページ数 − 使用ページ数",
+      "予約ページ数 × 予約の割合 / 100",
+      "使用ページ数"
+    ]
+  },
+  "011_storage/002_tablespace:rules.reserve-factor": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "予約の割合は innodb_segment_reserve_factor で、既定は 12.5、範囲は 0.03〜40",
+      "予約の割合の既定"
+    ]
+  },
+  "011_storage/002_tablespace:rules.reserve-factor-config": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "予約の割合をサーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/002_tablespace:rules.frag-extent-source": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "frag ページを払い出す",
+      "FREE_FRAG リストが空",
+      "FREE リストから、ヒントの extent を取る (FREE でなければ、リストの先頭の extent を取る)",
+      "取った extent を FREE_FRAG へ遷移させる",
+      "その extent の先頭のページを払い出す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.frag-page-choice": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "frag ページを払い出す",
+      "ヒントの extent が FREE_FRAG",
+      "ヒントの位置以降の最初の空きページにする",
+      "FREE_FRAG リストの先頭の extent の最初の空きページにする",
+      "ヒントの位置以降に空きページがなければ、extent の先頭から探す"
+    ]
+  },
+  "011_storage/002_tablespace:rules.allocate-outside-file": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページを払い出す",
+      "払い出すページがファイルの外",
+      "そのページまでファイルを伸ばす",
+      "ストレージエンジン",
+      "ファイルの外になるのは、1 extent に満たないテーブルスペースの最初の extent のページ",
+      "伸ばせなければ、割り当てはエラーになる"
+    ]
+  },
+  "011_storage/002_tablespace:rules.reserve-small": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "extent の予約",
+      "テーブルスペースが 64 ページ未満で要るページ数が 32 未満",
+      "空き extent の数を見積もらずに、ページ数で確かめる",
+      "先頭の extent の使用中のページ数 + 要るページ数 がページ数を超えれば、その分だけファイルを伸ばす",
+      "テーブルスペースのページ数",
+      "ページ",
+      "要るページ数",
+      "先頭の extent の使用中のページ数 + 要るページ数",
+      "ページ数"
+    ]
+  },
+  "011_storage/002_tablespace:rules.segment-free-list-empty": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "割り当てが終わった時点",
+      "segment の FREE リストに extent は残らない",
+      "専有した extent からは、同じ割り当ての中でページを払い出す"
+    ]
+  },
+  "011_storage/002_tablespace:rules.lend-search": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment の FREE リストが空なら、ストレージエンジンは新しい extent を専有する前に、FREE_FRAG リストの末尾の extent が貸せるかを確かめる",
+      "2 の場合 (ヒントの extent の専有)",
+      "確かめない",
+      "ストレージエンジン",
+      "貸した extent は、専有した extent と同じく segment のリストで扱う",
+      "貸した時点で NOT_FULL リストの末尾に入れ、記述子ページも NOT_FULL の使用中ページ数に数える"
+    ]
+  },
+  "011_storage/002_tablespace:rules.lendable-extent": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "貸せるのは、記述子ページを含み、記述子ページ以外が全て空きの extent"
+    ]
+  },
+  "011_storage/002_tablespace:rules.refill-free-list": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "FREE リストから extent を取る",
+      "FREE リストが空",
+      "fill で extent 記述子を初期化して FREE リストを補う",
+      "ストレージエンジン",
+      "fill の後も FREE リストが空なら、3 の場合は次の場合へ進み、6 と 7 の場合は割り当てがエラーになる"
+    ]
+  },
+  "011_storage/002_tablespace:rules.frag-sharing": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "frag ページでは複数の segment が同じ extent を分け合う",
+      "小さな segment でも 1 extent を占めずに済む"
+    ]
+  },
+  "011_storage/002_tablespace:rules.free-page": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment のページを解放する",
+      "extent 記述子の free bit を戻す",
+      "ストレージエンジン",
+      "解放するページの中身には書かず、空きかどうかは extent 記述子だけが持つ"
+    ]
+  },
+  "011_storage/002_tablespace:rules.free-check": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "解放の前に free bit を確かめる",
+      "既に空き",
+      "エラーを記録する",
+      "サーバーを止める",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.free-return-extent": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment のページを解放する",
+      "解放したページの extent の返却",
+      "解放するページ",
+      "動作",
+      "frag ページ",
+      "inode の配列から外し、その extent の全ページが空けば FREE リストへ返却する",
+      "専有する extent のページ",
+      "その extent の全ページが空けば FREE リストへ返却する",
+      "貸し出した extent のページ",
+      "記述子ページ以外が全て空けば FREE_FRAG リストへ返却する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.free-btree-order": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "B+Tree を消すとき",
+      "ストレージエンジンがリーフノード用の segment、次にブランチノード用の segment を解放する",
+      "リーフノード用の segment",
+      "ブランチノード用の segment",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.free-segment-step": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment を解放する",
+      "1 回の操作で 1 extent か frag ページ 1 つを解放し、全部空になったら inode を未使用に戻す",
+      "1 回の操作で解放する extent の数",
+      "1 回の操作で解放する frag ページの数",
+      "つ"
+    ]
+  },
+  "011_storage/002_tablespace:rules.free-segment-done": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment を解放する",
+      "segment header のページが使用中で、inode が既に未使用",
+      "segment を解放済みとみなして終える"
+    ]
+  },
+  "011_storage/002_tablespace:rules.free-segment-header-free": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment を解放する",
+      "segment header のページが空き",
+      "サーバーを止める"
+    ]
+  },
+  "011_storage/002_tablespace:rules.free-inode-page": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "inode を未使用に戻す",
+      "inode ページの全ての inode が未使用に戻る",
+      "その inode ページも解放する"
+    ]
+  },
+  "011_storage/002_tablespace:rules.space-id-exhausted": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "新しいテーブルスペースの ID を振る",
+      "振った ID が予約の範囲に入る",
+      "ID を振れずにテーブルの作成をエラーにする",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.reserved-id-users": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "redo ログと undo テーブルスペースの ID は予約した範囲から取る"
+    ]
+  },
+  "011_storage/002_tablespace:rules.tablespace-latch": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ストレージエンジンは、空きを変える操作の入口でテーブルスペースのラッチを排他で取る",
+      "ストレージエンジン",
+      "テーブルスペース",
+      "空きを変える操作の入口",
+      "mini-transaction の終わり",
+      "FSP ヘッダー、inode ページ、記述子ページ",
+      "テーブルスペースのラッチの下",
+      "対象の操作は、ページの割り当てと解放、segment の作成と解放、extent の予約",
+      "ラッチは mini-transaction の終わりまで持ち、同じテーブルスペースへの空きの操作を直列にする",
+      "FSP ヘッダー、inode ページ、記述子ページのラッチはその下で取る"
+    ]
+  },
+  "011_storage/002_tablespace:rules.temp-id-range-unused": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "一時テーブルスペースの ID の範囲は予約だけを残し、使わない"
+    ]
+  },
+  "011_storage/002_tablespace:rules.first-page-versions": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "先頭のページだけは、前後のページ番号の欄にサーバーのバージョンとテーブルスペース形式のバージョンを書く"
+    ]
+  },
+  "011_storage/002_tablespace:rules.leading-pages": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "どのテーブルスペースも先頭に、FSP ヘッダーと extent 記述子のページ、最初の inode ページを置く",
+      "FSP ヘッダーと extent 記述子のページ",
+      "最初の inode ページ",
+      "変更バッファのビットマップページは置かず、記述子ページの直後に最初の inode ページを置く"
+    ]
+  },
+  "011_storage/002_tablespace:rules.descriptor-page-interval": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "記述子ページは、ページサイズと同じ数のページごと (16 KB では 16384 ページごと) に繰り返す",
+      "記述子ページの間隔",
+      "ページ",
+      "16 KB のページ"
+    ]
+  },
+  "011_storage/002_tablespace:rules.later-descriptor-pages": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "2 枚目以降の記述子ページ",
+      "FSP ヘッダーの領域を空けたままにし、extent 記述子はその後ろに並ぶ"
+    ]
+  },
+  "011_storage/002_tablespace:rules.system-fixed-pages": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "システムテーブルスペース",
+      "システムテーブルスペースが固定のページ番号に持つページ",
+      "ページ",
+      "ページ番号",
+      "トランザクションシステムのページ",
+      "ディクショナリヘッダー",
+      "ほかのページは置かない",
+      "固定ページは inode ページの直後に詰める",
+      "変更バッファのヘッダーと B+Tree のルート、最初のロールバックセグメントも、固定の番号に置く"
+    ]
+  },
+  "011_storage/002_tablespace:rules.undo-extend-width": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "undo テーブルスペースのファイルを伸ばすたび",
+      "undo 用の幅の変え方",
+      "前に伸ばしてからの時間",
+      "幅の変え方",
+      "100 ミリ秒未満",
+      "幅を 2 倍にする",
+      "16 × 16 MiB = 256 MiB に達したら増やさない",
+      "100 ミリ秒以上",
+      "幅が 16 MiB より大きければ、幅を半分にする",
+      "16 MiB より小さくしない",
+      "数値の例",
+      "50 ミリ秒ごとに 3 回続けて伸ばした undo テーブルスペース。1 回目は、前に伸ばしてから 100 ミリ秒以上たっている",
+      "undo 用の幅は、1 回目が 16 MiB、2 回目が 32 MiB、3 回目が 64 MiB",
+      "3 回目は 64 MiB 伸ばす",
+      "次に 1 秒たってから伸ばすと、幅は 32 MiB に戻る",
+      "undo 用の幅の初期値は 16 MiB (1024 ページ)",
+      "undo 用の幅の初期値",
+      "ページ",
+      "ミリ秒",
+      "undo 用の幅"
+    ]
+  },
+  "011_storage/002_tablespace:rules.extend-allocate": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ストレージエンジンは、伸ばす分の領域をそのときにファイルへ物理的に確保する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.extend-zero-fill": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "確保した領域にはゼロを書く",
+      "一括ロードの間",
+      "ゼロを書かない",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.extend-size-round": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "伸ばした後の FSP ヘッダーのページ数は、1 MiB の倍数に切り捨てた値にする",
+      "1 extent 未満をページの単位で伸ばしたとき",
+      "切り捨てない",
+      "伸ばした後の FSP ヘッダーのページ数",
+      "1 MiB の倍数"
+    ]
+  },
+  "011_storage/002_tablespace:rules.extend-config": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "伸ばす幅はサーバーの設定ファイルの値で持ち、既定は上の値にする"
+    ]
+  },
+  "011_storage/002_tablespace:rules.undo-fixed-page": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "undo テーブルスペース",
+      "各 undo テーブルスペースは、ロールバックセグメントの一覧のページを、inode ページの直後の page 2 に持つ"
+    ]
+  },
+  "011_storage/002_tablespace:rules.initial-size": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "初期の大きさ",
+      "種類",
+      "大きさ",
+      "システムテーブルスペース",
+      "undo テーブルスペース"
+    ]
+  },
+  "011_storage/002_tablespace:rules.initial-file-pages": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルごとのテーブルスペースの作成直後",
+      "ファイルは 5 ページで作り、使用中のページは、先頭のページ群と各インデックスのルートページだけ",
+      "ファイルを作るときの大きさ",
+      "ページ",
+      "7 ページで作り、変更バッファのビットマップページと SDI のルートページも使用中にする"
+    ]
+  },
+  "011_storage/002_tablespace:rules.system-space-id": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "システムテーブルスペースの ID は 0"
+    ]
+  },
+  "011_storage/002_tablespace:rules.space-id-size": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルスペース ID は 4 バイトで、上の端に範囲を予約する",
+      "テーブルスペース ID の大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_tablespace:rules.reserved-ids": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "予約したテーブルスペース ID の範囲",
+      "用途",
+      "0xFFFFFFF0 以上",
+      "redo ログと特別な ID",
+      "ディクショナリ用の共有テーブルスペース",
+      "一時テーブルスペース",
+      "無効",
+      "0xFFFFFFF0 − 127 × 400000 から 0xFFFFFFEF まで",
+      "undo テーブルスペース",
+      "その下の 400000 個"
+    ]
+  },
+  "011_storage/002_tablespace:rules.undo-space-ids": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "undo テーブルスペース",
+      "undo テーブルスペースは、番号 (1〜127) ごとに 400000 個の ID を持つ",
+      "切り捨てで作り直すたびに、ストレージエンジンは同じ番号の次の ID を使う",
+      "番号ごとの ID の数",
+      "個"
+    ]
+  },
+  "011_storage/002_tablespace:rules.undo-count": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "undo テーブルスペースは 2 つで固定",
+      "undo テーブルスペースの数",
+      "つ",
+      "初期化時に 2 つ作り、CREATE UNDO TABLESPACE で 127 まで増やせる"
+    ]
+  },
+  "011_storage/002_tablespace:rules.undo-id-number": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "undo テーブルスペース",
+      "undo テーブルスペースの ID と番号の対応",
+      "求めるもの",
+      "式",
+      "番号 n の最初の ID",
+      "次の ID",
+      "今の ID − 127",
+      "400000 個を使い切ったら最初の ID に戻る",
+      "ID から番号",
+      "数値の例",
+      "番号 2 の undo テーブルスペース",
+      "最初の ID",
+      "1 回切り捨てた次の ID",
+      "0xFFFFFF6F の番号",
+      "0xFFFFFF6F の番号は 2"
+    ]
+  },
+  "011_storage/002_tablespace:rules.dict-header-ids": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ストレージエンジンは、テーブル ID とインデックス ID を、欄の値に 1 を足して振り、欄に書く",
+      "欄の値に 1 を足して振る",
+      "欄に書く",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.dict-header-initial": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ディクショナリヘッダーの ID の初期値",
+      "初期値",
+      "テーブル ID",
+      "1〜1024 はディクショナリのテーブルに使う",
+      "インデックス ID",
+      "テーブルスペース ID"
+    ]
+  },
+  "011_storage/002_tablespace:rules.row-id-zero": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ディクショナリヘッダーの行 ID の欄は 0 のままにする",
+      "行 ID の欄"
+    ]
+  },
+  "011_storage/002_tablespace:rules.sdi-flag-unset": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "フラグの SDI のビットは立てない"
+    ]
+  },
+  "011_storage/002_tablespace:rules.flags-by-kind": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "種類ごとのフラグの値",
+      "種類",
+      "立てるビット",
+      "値",
+      "システムテーブルスペースと共有テーブルスペース",
+      "テーブルごとのテーブルスペース (DYNAMIC)",
+      "undo テーブルスペース",
+      "どのビットも立てない"
+    ]
+  },
+  "011_storage/002_tablespace:rules.unused-inode": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "未使用の inode は segment ID を 0 にして表し、segment ID は 1 から振る",
+      "未使用の inode の segment ID"
+    ]
+  },
+  "011_storage/002_tablespace:rules.btree-segment-headers": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ルートページのページヘッダーに 2 つの segment header を置く",
+      "ルートページのページヘッダーに置く segment header の数",
+      "つ"
+    ]
+  },
+  "011_storage/002_tablespace:rules.leaf-segment-no-page": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "B+Tree のリーフノード用の segment は、ページを割り当てない",
+      "ルートページを指定して作る"
+    ]
+  },
+  "011_storage/002_tablespace:rules.inodes-per-page": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "1 枚の inode ページに入る inode の数",
+      "個"
+    ]
+  },
+  "011_storage/002_tablespace:rules.reserved-pages": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "予約ページ数",
+      "frag ページ数 + 64 × (FREE、NOT_FULL、FULL のリストの extent 数の合計)"
+    ]
+  },
+  "011_storage/002_tablespace:rules.used-pages": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "使用ページ数",
+      "frag ページ数 + 64 × FULL の extent 数 + NOT_FULL の使用中の数"
+    ]
+  },
+  "011_storage/002_tablespace:rules.page-request": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページを要求する B+Tree は、ヒント (望むページ番号) と方向 (上へ、下へ、指定なし) を渡す",
+      "ストレージエンジンは、処理の流れの「ページの割り当て」の 7 つの場合を順に試す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.reserve-before-split": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ストレージエンジンは、B+Tree の分割などの前に必要な extent を予約する",
+      "1 extent 未満の小さなテーブルスペース",
+      "ページ数の空きだけを確かめる",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.validate-paths": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ディクショナリが持つテーブルスペースのパスを、発見したファイルと照らし合わせる",
+      "照らし合わせの結果とストレージエンジンの動作",
+      "結果",
+      "動作",
+      "発見したファイルの場所が違う",
+      "ディクショナリのパスを発見した場所に直す",
+      "テーブルスペースを発見できなかった",
+      "ディクショナリのパスで開く",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.validate-skip": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "照らし合わせを止める設定",
+      "クラッシュリカバリの要らない起動で undo テーブルスペースだけを照らし合わせる"
+    ]
+  },
+  "011_storage/002_tablespace:rules.validate-config": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "照らし合わせるかはサーバーの設定ファイルの値で持ち、既定は照らし合わせる"
+    ]
+  },
+  "011_storage/002_tablespace:rules.delete-tablespace": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルの削除",
+      "ファイルの削除を DDL ログに記録する",
+      "コミットの後の再生でファイルを消す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.write-page": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページを書くとき",
+      "ヘッダーとトレーラーに Page LSN を書く",
+      "チェックサムを計算する",
+      "チェックサムをヘッダーとトレーラーの両方に書く",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/002_tablespace:rules.verify-checksum": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページを読むときに Page LSN (ヘッダーとトレーラーの下位 4 バイト) とチェックサムを照合する",
+      "どちらかが不一致",
+      "ページを破損として扱う",
+      "ストレージエンジン",
+      "フラッシュ LSN の欄を除く全てのバイトが 0 のページは、破損として扱わない"
+    ]
+  },
+  "011_storage/002_tablespace:rules.checksum": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "チェックサム",
+      "crc32 で、ヘッダーの一部と本体それぞれの CRC32 の XOR",
+      "CRC-32C (4〜25 バイト目) XOR CRC-32C (38 バイト目〜末尾の 8 バイトの手前)",
+      "ビットを逆順にした多項式 0x82F63B78 の CRC32 (CPU の crc32 命令と同じ)",
+      "チェックサム、フラッシュ LSN、テーブルスペース ID、トレーラーの欄は計算に入れない"
+    ]
+  },
+  "011_storage/002_tablespace:rules.checksum-fixed": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "チェックサムは crc32 で固定"
+    ]
+  },
+  "011_storage/002_tablespace:rules.no-page-number": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページ番号の「なし」は全ビットが 1 の値で表す"
+    ]
+  },
+  "011_storage/002_tablespace:rules.page-size": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページサイズは 16 KB で固定",
+      "ページサイズ",
+      "初期化時に 4 KB〜64 KB から選べる"
+    ]
+  },
+  "011_storage/002_tablespace:rules.page-types": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページ型の値",
+      "ページ型",
+      "値",
+      "割り当て済みで未使用",
+      "undo ログ",
+      "segment header 用",
+      "トランザクションシステム",
+      "FSP ヘッダー",
+      "extent 記述子",
+      "ロールバックセグメントの一覧",
+      "インデックス",
+      "ほかのページ型は持たない"
+    ]
+  },
+  "011_storage/002_tablespace:rules.zero-fill-config": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "確保した領域にゼロを書くかはサーバーの設定ファイルの値で持ち、既定は書く"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.address": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "アドレス",
+      "アドレスの先頭",
+      "ページ番号",
+      "全ビットが 1",
+      "アドレスの「なし」",
+      "ページ内のオフセット",
+      "アドレスの大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.base-node": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "base node の先頭",
+      "長さ",
+      "先頭のアドレス",
+      "末尾のアドレス",
+      "base node の大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.dictionary-header": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ディクショナリヘッダーの欄",
+      "ページの先頭",
+      "行 ID",
+      "0 のままにする",
+      "テーブル ID",
+      "最後に振ったテーブル ID",
+      "インデックス ID",
+      "最後に振ったインデックス ID",
+      "最大のテーブルスペース ID",
+      "最後に振ったテーブルスペース ID",
+      "未使用",
+      "0 を書く",
+      "旧形式の欄",
+      "旧形式のディクショナリが使った欄 (新しく作るときは書かない)",
+      "書かない",
+      "ディクショナリヘッダーのページを持つ segment"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.fsp-header": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "FSP ヘッダーの欄",
+      "ページの先頭",
+      "テーブルスペース ID",
+      "このテーブルスペースの ID",
+      "未使用",
+      "0 を書く",
+      "ページ数",
+      "ファイルのページ数",
+      "フリーリミット",
+      "extent 記述子を初期化した範囲の端のページ番号",
+      "フラグ",
+      "フラグのビット",
+      "frag の使用中ページ数",
+      "FREE_FRAG の extent で使用中のページ数",
+      "FREE リスト",
+      "FREE_FRAG リスト",
+      "FULL_FRAG リスト",
+      "次の segment ID",
+      "次に振る segment ID",
+      "満杯の inode ページのリスト",
+      "空きのある inode ページのリスト"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.fsp-flags": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "フラグのビット",
+      "フラグのビット 0",
+      "COMPACT 以降のレコード形式",
+      "圧縮ページの大きさ",
+      "圧縮なし",
+      "DYNAMIC か COMPRESSED のレコード形式",
+      "ページサイズ",
+      "DATA DIRECTORY を指定して作った",
+      "共有テーブルスペース",
+      "一時テーブルスペース",
+      "暗号化している",
+      "SDI のインデックスを持つ"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.list-node": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "node の先頭",
+      "前のアドレス",
+      "次のアドレス",
+      "node の大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.extent-descriptor": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "extent 記述子の欄",
+      "extent 記述子の先頭",
+      "専有する segment の ID",
+      "専有していない",
+      "リストの node",
+      "同じリストの前後の extent 記述子のアドレス",
+      "状態",
+      "状態の値",
+      "未初期化",
+      "専有",
+      "貸し出し",
+      "ビットマップ",
+      "ページごとに 2 ビット (64 ページで 128 ビット)",
+      "extent 記述子の大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.extent-bitmap": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ビットマップのビット",
+      "ビットマップの先頭",
+      "extent の i 番目のページ",
+      "2i ビット目",
+      "空き",
+      "2i + 1 ビット目",
+      "使わない (初期化と解放で 1 を書き、0 は書かない)"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.descriptor-page": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "記述子ページの配置",
+      "ページの先頭",
+      "extent 記述子の配列",
+      "1 枚に 256 個並べる",
+      "1 枚の記述子ページに並べる extent 記述子の数",
+      "個"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.page": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページの配置",
+      "ページの先頭",
+      "ヘッダー",
+      "本体",
+      "末尾の 8 バイトの手前",
+      "トレーラー",
+      "末尾の 8 バイト"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.page-header": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ヘッダーの欄",
+      "ページの先頭",
+      "チェックサム",
+      "crc32 の値",
+      "ページ番号",
+      "テーブルスペースの中のページ番号",
+      "前のページ番号",
+      "同じレベルの前のページ (先頭のページではサーバーのバージョン)",
+      "次のページ番号",
+      "同じレベルの次のページ (先頭のページではテーブルスペース形式のバージョン)",
+      "ページを最後に変えた mini-transaction の終了 LSN",
+      "ページ型",
+      "ページ型の値",
+      "フラッシュ LSN",
+      "システムテーブルスペースの先頭のページでは、正常終了時の LSN",
+      "テーブルスペース ID",
+      "このページがあるテーブルスペースの ID"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.page-trailer": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "トレーラーの欄",
+      "ページの末尾",
+      "チェックサム",
+      "ヘッダーのチェックサムと同じ値",
+      "Page LSN の下位",
+      "ヘッダーの Page LSN の下位 4 バイト"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.segment-header": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment header の欄",
+      "segment header の先頭",
+      "テーブルスペース ID",
+      "inode があるテーブルスペースの ID",
+      "ページ番号",
+      "inode があるページの番号",
+      "オフセット",
+      "inode のページ内の位置",
+      "segment header の大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.inode": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "inode の欄",
+      "inode の先頭",
+      "segment の ID",
+      "未使用の inode",
+      "NOT_FULL の使用中ページ数",
+      "NOT_FULL の extent で使用中のページ数",
+      "FREE リスト",
+      "全ページが空きの専有 extent の base node",
+      "NOT_FULL リスト",
+      "一部が使用中の専有 extent の base node",
+      "FULL リスト",
+      "全ページが使用中の専有 extent の base node",
+      "マジックナンバー",
+      "frag ページの配列",
+      "4 バイトのページ番号が 32 個",
+      "全ビット 1",
+      "空き",
+      "inode の大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/002_tablespace:layouts.inode-page": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "inode ページの配置",
+      "ページの先頭",
+      "inode ページのリストの node",
+      "inode の配列",
+      "1 枚に 85 個入る"
+    ]
+  },
+  "src/pages/tablespace-layouts/levels.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "本体",
+      "FSP ヘッダー",
+      "先頭のページ",
+      "inode ページ",
+      "ディクショナリヘッダーのページ",
+      "ヘッダー",
+      "トレーラー",
+      "extent 記述子の配列",
+      "フラグ",
+      "FREE リスト",
+      "FREE_FRAG リスト",
+      "FULL_FRAG リスト",
+      "満杯の inode ページのリスト",
+      "空きのある inode ページのリスト",
+      "先頭のアドレス",
+      "末尾のアドレス",
+      "前のアドレス",
+      "次のアドレス",
+      "リストの node",
+      "ビットマップ",
+      "inode ページのリストの node",
+      "inode の配列",
+      "NOT_FULL リスト",
+      "FULL リスト",
+      "{…} バイト × {…} 個",
+      "{…} バイト",
+      "{…}から",
+      "{…}の本体",
+      "i は、{…}"
+    ]
+  },
+  "src/pages/tablespace-layouts/meta.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "バイト配置",
+      "空きを管理するページの欄が、どの順に、何バイトで並ぶか"
+    ]
+  },
+  "src/pages/tablespace-operate/controls.tsx": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "上へ",
+      "下へ",
+      "指定なし",
+      "要求する segment",
+      "ヒント (望むページの番号)",
+      "方向",
+      "ページを要求する",
+      "解放するページ",
+      "無し",
+      "ページを解放する",
+      "B+Tree を消す",
+      "操作の種類",
+      "通常 (B+Tree への挿入)",
+      "片付け (レコードの削除)",
+      "要る extent の数",
+      "extent を予約する",
+      "予約した操作を終える",
+      "ファイルを伸ばせるようにする",
+      "ファイルを伸ばせなくする",
+      "例で見る: {…} 最初の状態に戻す"
+    ]
+  },
+  "src/pages/tablespace-operate/examples.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "小さなテーブルが、frag ページを使う",
+      "{…} ページ目から、extent を専有する",
+      "使っていないページが少なくなると、次の extent を専有する",
+      "extent の全てのページが空くと、テーブルスペースに戻る",
+      "ディスクに空きが無いと、通常の予約は失敗する",
+      "ディスクに空きが無くても、片付けの予約はできる",
+      "B+Tree を消す"
+    ]
+  },
+  "src/pages/tablespace-operate/explanation.tsx": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "色の付いた行が、このステップに当てはまる",
+      "このシミュレーションが、仕様から省いている点と変えている値",
+      "項目",
+      "仕様",
+      "このシミュレーション"
+    ]
+  },
+  "src/pages/tablespace-operate/meta.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "シミュレーション (ページの割り当てと解放)",
+      "テーブルが大きくなると、ファイルのどのページが使われるか。消した分のページは、どこへ戻るか"
+    ]
+  },
+  "src/pages/tablespace-operate/page.tsx": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "結果",
+      "まだ終わっていない",
+      "リーフノード用の segment のページ",
+      "ブランチノード用の segment のページ",
+      "空きを管理するページ",
+      "空きのページ",
+      "extent 記述子を初期化していないページ"
+    ]
+  },
+  "src/pages/tablespace-operate/rule-title.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "払い出すページを決める順",
+      "extent 記述子が無いヒントの扱い",
+      "予約の余裕の条件",
+      "FREE_FRAG リストが空のとき",
+      "frag ページの選び方",
+      "frag ページの extent を分け合う",
+      "払い出すページがファイルの外のとき",
+      "extent を専有する前に確かめること",
+      "segment に貸せる extent",
+      "FREE リストが空のとき",
+      "fill がファイルを伸ばす条件",
+      "ページの解放",
+      "解放の前に確かめること",
+      "B+Tree を消す順",
+      "segment の解放の 1 回",
+      "inode ページを解放する条件",
+      "extent の予約",
+      "予約していない操作の要求",
+      "1 extent に満たないテーブルスペースの予約",
+      "ファイルを伸ばす幅",
+      "伸ばした後のページ数"
+    ]
+  },
+  "src/pages/tablespace-operate/scale.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "extent のページ数",
+      "1 つの segment が持てる frag ページの数",
+      "1 枚の記述子ページが受け持つ範囲",
+      "16384 ページ (256 extent)",
+      "{…} ページ ({…} extent)",
+      "1 回に 4 extent ずつ伸ばし始める大きさ",
+      "extent ではなくページ数で予約を確かめる条件",
+      "テーブルスペースが 64 ページ未満で、要るページ数が 32 未満",
+      "テーブルスペースが {…} ページ未満で、要るページ数が {…} 未満。要るページ数は、いつも {…} として扱う",
+      "ディスクの空き",
+      "ファイルを伸ばせるかは、ディスクの空きで決まる",
+      "ファイルは {…} extent まで伸ばせる。ボタンで、伸ばせない状態に切り替えられる",
+      "ページの中身と B+Tree の形",
+      "B+Tree が、ノードの分割やマージのときにページを要求し、解放する",
+      "読む人が、要求するヒントと方向、解放するページを選ぶ。ルートページは選べない",
+      "テーブルスペースのラッチ",
+      "空きを変える操作が、入口で排他で取る",
+      "省く。操作は 1 つずつ行う",
+      "予約の種類",
+      "通常、undo、片付け",
+      "undo は省く。残しておく数が通常より少ないだけで、流れは同じ",
+      "予約した extent を戻す時点",
+      "予約した操作が終わるとき",
+      "ボタンを押したとき。それまでの要求は、予約した操作の一部として扱う",
+      "同時に予約する操作の数",
+      "複数の操作が、予約済みの数に足して予約する",
+      "1 つ。予約した操作が終わるまで、次の予約はできない"
+    ]
+  },
+  "src/pages/tablespace-operate/simulate/allocate.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ヒントのページは、この segment の専有する extent の空きページ",
+      "ヒントの extent は FREE で、予約の余裕の条件を満たす",
+      "方向の指定があり、予約の余裕の条件を満たす",
+      "ヒントの extent は、この segment の専有する extent で、空きページが残っている",
+      "使用ページ数が、予約ページ数より少ない",
+      "使用ページ数が {…} より少ない",
+      "1 から 6 の場合の、どれにも当てはまらない",
+      "予約ページ数 {…} − 使用ページ数 {…} = {…}、{…} × {…} / 100 = {…}",
+      "{…} の場合に当てはまる",
+      "{…}。{…}。予約の余裕の条件を{…}",
+      "満たす",
+      "満たさない",
+      "extent {…} を借りる",
+      "FREE_FRAG リストの末尾の extent {…} は、記述子ページを含み、ほかのページが全て空きなので、{…} に貸す",
+      "FREE リストの先頭の",
+      "extent {…} を専有する",
+      "{…} extent {…} を、{…} の FREE リストに移す",
+      "rows.segment が専有する",
+      "ページ {…} を払い出す",
+      "{…}。extent {…} は、{…} の {…} リストに入る",
+      "extent {…} を FREE_FRAG リストに移す",
+      "FREE_FRAG リストが空だったので、FREE リストから、{…} extent {…} を取る",
+      "ヒントの",
+      "先頭の",
+      "ヒントの extent {…} が FREE_FRAG なので、ヒントの位置以降の空きページを選ぶ",
+      "{…} extent {…} から、最初の空きページを選ぶ",
+      "取った",
+      "FREE_FRAG リストの先頭の",
+      "frag ページとして、ページ {…} を払い出す",
+      "{…}。ページ番号を inode の配列に書く{…}",
+      "。extent {…} は全ページが使用中になり、FULL_FRAG リストに移る",
+      "ヒントのページを、そのまま使う",
+      "専有した extent の、ヒントのページを使う",
+      "ヒントの extent の、ヒントの位置以降の最初の空きページを使う",
+      "NOT_FULL リストの先頭の extent の、最初の空きページを使う",
+      "方向が下へなので、専有した extent の末尾のページを使う",
+      "借りた",
+      "専有した",
+      "{…} extent の、最初の空きページを使う",
+      "予約できないので、ページの要求はテーブルスペースの満杯のエラーになる",
+      "ヒントを 0 に置き換える",
+      "ページ {…} は、{…}で、extent 記述子が無い",
+      "ファイルの外",
+      "フリーリミット ({…}) より先",
+      "払い出せるページが無い",
+      "要求は、エラーになる",
+      "予約した数を戻す",
+      "要求が終わったので、予約した {…} extent を戻す",
+      "ページの要求は、エラーになる",
+      "{…} が、ページ {…} を受け取る"
+    ]
+  },
+  "src/pages/tablespace-operate/simulate/extend.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "先に 1 extent まで伸ばし、続けて {…} extent 伸ばす",
+      "{…} extent 伸ばす",
+      "。伸ばした後の {…} ページを、extent の倍数の {…} ページに切り捨てる",
+      "ファイルを {…} ページから {…} ページに伸ばす",
+      "ファイルを伸ばせない",
+      "ファイルは {…} ページなので、{…}{…}",
+      "ところだが、ディスクに空きが無い",
+      "ファイルを {…} ページに伸ばす",
+      "払い出すページ {…} が、ファイルの外にある。{…}",
+      "そのページまでファイルを伸ばす",
+      "ディスクに空きが無いので、割り当てはエラーになる",
+      "FREE リストが空なので、fill を始める",
+      "フリーリミット ({…}) + {…} extent は {…} ページ。ファイルは {…} ページで、それより{…}",
+      "小さいので、先にファイルを伸ばす",
+      "小さくないので、ファイルを伸ばさない",
+      "extent {…} を FREE リストに追加する",
+      "extent {…} は先頭が記述子ページなので、FREE_FRAG リストに登録する",
+      "フリーリミットより先に、ファイルに収まる extent が無い",
+      "フリーリミットは {…} に進む",
+      "初期化できる extent が無い",
+      "extent 記述子を初期化する"
+    ]
+  },
+  "src/pages/tablespace-operate/simulate/free.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "frag ページ",
+      "貸し出した extent のページ",
+      "専有する extent のページ",
+      "ページ {…} が使用中であることを確かめる",
+      "extent {…} の extent 記述子で、ページ {…} の free bit は、使用中を示している",
+      "ページ {…} の free bit を、空きに戻す",
+      "ページ番号を、inode の frag ページの配列から外す",
+      "ページの中身には書かない",
+      "{…} の",
+      "テーブルスペースの",
+      "{…} {…} リスト",
+      "extent {…} を、{…}に移す",
+      "extent {…} は、{…}に残る",
+      "extent {…} の使用中のページは {…}",
+      "ページ {…} は空きになる",
+      "解放するページが無い",
+      "extent {…} を解放する",
+      "frag ページ {…} を解放する",
+      "segment が空になったので、inode を未使用に戻す",
+      "inode を戻すかは、次の回に確かめる",
+      "inode ページの全ての inode が未使用になったので、inode ページも解放する",
+      "B+Tree の全てのページが空きになり、専有していた extent はテーブルスペースに戻る"
+    ]
+  },
+  "src/pages/tablespace-operate/simulate/reserve.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "通常",
+      "片付け",
+      "ページ数で空きを確かめる",
+      "ファイルを伸ばせないので、予約は失敗する",
+      "ファイルは {…} ページで、1 extent ({…} ページ) に満たない。使用中の {…} + 要る {…} = {…} ページ{…}",
+      "は、ファイルに収まる",
+      "まで、ファイルを伸ばす",
+      "が、ファイルに収まらない",
+      "空き extent の数と、残しておく数を求める",
+      "空き extent の数は、FREE リストの {…} + フリーリミットより先の {…} = {…}。{…}の操作が残しておく数は {…}",
+      "{…} extent を予約する",
+      "{…}予約済みの {…} + 要る {…} は、空きの {…} を超えない",
+      "空きの {…} は、残しておく {…} + 要る {…} より多い。",
+      "予約した数を戻す",
+      "ページ数で確かめた予約なので、戻す extent は無い",
+      "予約済みの数を {…} から 0 に戻す",
+      "予約した操作が終わり、予約済みの数は 0 になる",
+      "予約は失敗し、操作はテーブルスペースの満杯のエラーになる",
+      "要るページがファイルに収まる。この後の要求は、予約した操作の一部になる",
+      "{…} extent を予約した。この後の要求は、予約した操作の一部になる"
+    ]
+  },
+  "src/pages/tablespace-operate/simulate/run.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "{…} が、ページ {…} をヒントにページを要求する",
+      "ページ {…} を解放する",
+      "B+Tree を消す",
+      "{…}の操作が、{…} extent を予約する",
+      "予約した操作が終わる",
+      "ディスクの空きが無くなる",
+      "ディスクに空きができる",
+      "ファイルを伸ばせなくする",
+      "ファイルを伸ばせるようにする",
+      "この後は、ファイルを伸ばせない",
+      "この後は、ファイルを伸ばせる"
+    ]
+  },
+  "src/pages/tablespace-operate/space-panels.tsx": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "空",
+      "FSP ヘッダーのリスト (extent の番号)",
+      "予約済みの extent の数 {…}",
+      "フリーリミットより先の数 {…}",
+      "ファイルを伸ばせない",
+      "ファイルを伸ばせる",
+      "{…} の inode",
+      "未使用",
+      "frag ページ",
+      "予約ページ数 {…}、使用ページ数 {…}"
+    ]
+  },
+  "src/pages/tablespace-operate/space-view.tsx": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "リーフノード用の",
+      "ブランチノード用の",
+      "未初期化",
+      "記述子",
+      "ルート",
+      "テーブルスペースのファイルと、空きを管理するリスト",
+      "テーブルスペースのファイル (1 行が 1 extent、1 マスが 1 ページ)",
+      "フリーリミット",
+      "ファイルの端"
+    ]
+  },
+  "src/pages/tablespace-operate/space.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "リーフノード用の segment",
+      "ブランチノード用の segment"
+    ]
+  },
+  "src/pages/tablespace-overview/figures/ddl.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルスペース ID を振る",
+      "ファイルの削除を記録する",
+      "ファイルを作る",
+      "先頭のページを書く",
+      "segment とルートページを作る",
+      "ルートページ番号を書き戻す",
+      "テーブルを作るときと消すときの、ファイルの変化",
+      "ディクショナリヘッダー",
+      "DDL ログ",
+      "中身の無いファイル",
+      "FSP ヘッダー",
+      "と extent 記述子",
+      "ルートページ",
+      "テーブルの定義",
+      "コミットする",
+      "記録を再生し、ファイルを消す",
+      "テーブルを作る",
+      "テーブルを消す",
+      "最大値を書く",
+      "先に書く",
+      "途中で失敗したら、この記録で",
+      "ファイルを消す",
+      "書く"
+    ]
+  },
+  "src/pages/tablespace-overview/figures/discovery.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "起動時に、ファイルとテーブルスペース ID の対応を作る手順",
+      "走査するディレクトリ",
+      "データディレクトリ",
+      "データのホームディレクトリ",
+      "undo のディレクトリ",
+      "走査に足すディレクトリ",
+      "見つけたファイル",
+      "ID とパスの対応",
+      "ディクショナリのパス",
+      "起動を止める",
+      "走査する",
+      "先頭のページ",
+      "の ID を読む",
+      "同じ ID のファイルが 2 つ以上ある",
+      "場所が違えば、",
+      "見つけた場所に直す",
+      "ファイルが見つからないテーブルスペースは、ディクショナリのパスで開く"
+    ]
+  },
+  "src/pages/tablespace-overview/figures/extent.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "extent のページと extent 記述子、extent の状態の移り変わり",
+      "extent のページ",
+      "extent 記述子",
+      "状態",
+      "専有する segment の ID",
+      "リストの前後の extent 記述子",
+      "ページごとの、空きかどうか",
+      "未初期化",
+      "フリーリミットより先",
+      "FREE リスト",
+      "全ページが空き",
+      "FREE_FRAG リスト",
+      "一部が使用中",
+      "FULL_FRAG リスト",
+      "全ページが使用中",
+      "segment が専有",
+      "segment に貸し出し",
+      "空きかどうか",
+      "64 ページ (1 MiB)。塗ったマスは使用中のページ",
+      "extent の状態と、入るリスト",
+      "初期化する",
+      "1 ページ使う",
+      "全ページが空く",
+      "全ページを使う",
+      "1 ページ空く",
+      "専有する",
+      "貸し出す",
+      "返却する",
+      "記述子ページを含む",
+      "extent だけを貸し出す"
+    ]
+  },
+  "src/pages/tablespace-overview/figures/page.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ページの中と、書くときと読むときのチェックサム",
+      "ヘッダー",
+      "チェックサム、Page LSN",
+      "ページ番号、前後のページ番号",
+      "ページ型",
+      "テーブルスペース ID など",
+      "本体",
+      "中身は、ページ型で決まる",
+      "トレーラー",
+      "チェックサム",
+      "Page LSN の下位 4 バイト",
+      "Page LSN を書く",
+      "チェックサムを計算して書く",
+      "データファイルに書く",
+      "データファイルから読む",
+      "照合する",
+      "Page LSN の下位 4 バイトと",
+      "合わなければ、破損した",
+      "ページとして扱う",
+      "38 バイト",
+      "8 バイト",
+      "ページを書くとき",
+      "ページを読むとき",
+      "ヘッダーとトレーラーに同じ値を書く"
+    ]
+  },
+  "src/pages/tablespace-overview/figures/segment.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "segment の inode と、それが指すページと extent",
+      "リーフノード用の inode",
+      "frag ページの配列",
+      "32 個まで",
+      "NOT_FULL リスト",
+      "FULL リスト",
+      "FREE リスト",
+      "ほかの segment と分け合う extent",
+      "一部が使用中の extent",
+      "全ページが使用中の extent",
+      "ブランチノード用の inode",
+      "同じ欄を持つ",
+      "1 ページずつ指す",
+      "extent ごと専有する",
+      "全ページが空きの extent を入れるリスト。ページの割り当てが終わると空になる",
+      "L はリーフノード用、B はブランチノード用、無印は空き",
+      "32 ページまでは 1 ページずつ使い、その後は extent ごと専有する。同じ segment のページが、ファイルの中で近くに並ぶ"
+    ]
+  },
+  "src/pages/tablespace-overview/figures/space.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルごとのテーブルスペースのファイルの中",
+      "最初の extent",
+      "FSP ヘッダー",
+      "と extent 記述子",
+      "ページ 0",
+      "ページ 1",
+      "ルートページ",
+      "ほかのページ",
+      "ページ 64〜127",
+      "ゼロのまま",
+      "空きが足りなくなると",
+      "ファイルを伸ばす",
+      "リーフノード用",
+      "ブランチノード用",
+      "ページ",
+      "ファイルの先頭",
+      "フリーリミット",
+      "ここまでの extent を管理している",
+      "ファイルの端",
+      "1 ページずつ使う",
+      "extent ごと専有する",
+      "小さなテーブルのファイルは、1 つの extent (64 ページ、1 MiB) より小さい"
+    ]
+  },
+  "src/pages/tablespace-overview/figures/system.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "システムテーブルスペースの、番号が決まっているページ",
+      "FSP ヘッダー",
+      "と extent 記述子",
+      "ページ 0",
+      "ページ 1",
+      "トランザクションシステム",
+      "のページ",
+      "ページ 2",
+      "ディクショナリヘッダー",
+      "最後に振った ID",
+      "ページ 3",
+      "正常終了",
+      "トランザクション",
+      "テーブルを作る",
+      "ファイルの先頭",
+      "ページ 0 のヘッダーに、",
+      "フラッシュ LSN を書く",
+      "読み書きする",
+      "テーブル、インデックス、",
+      "テーブルスペースに",
+      "新しい ID を振る"
+    ]
+  },
+  "src/pages/tablespace-overview/figures/undo.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "FSP ヘッダー",
+      "と extent 記述子",
+      "ページ 0",
+      "ページ 1",
+      "ロールバックセグメントの一覧",
+      "ページ 2",
+      "undo ログのページ",
+      "2 つの undo テーブルスペースのファイルの中",
+      "ファイルの先頭",
+      "続けて伸ばすと、1 回に伸ばす幅を 2 倍ずつ、256 MiB まで大きくする",
+      "前に伸ばしてから 100 ミリ秒以上たっていれば、幅を半分にする。16 MiB より小さくはしない"
+    ]
+  },
+  "src/pages/tablespace-overview/figures/whole.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルごとのテーブルスペース",
+      "テーブル A のファイル",
+      "テーブル B のファイル",
+      "共有テーブルスペース",
+      "undo テーブルスペース",
+      "2 つのファイル",
+      "システムテーブルスペース",
+      "テーブル A",
+      "テーブル B",
+      "ディクショナリテーブル",
+      "undo ログ",
+      "テーブルの行と undo ログが入るファイル",
+      "テーブルを作る、消す",
+      "起動時の発見",
+      "ディスク",
+      "バッファプール",
+      "ファイルを作る、消す",
+      "ID を読む",
+      "格納する",
+      "ページを読む",
+      "ページを書く"
+    ]
+  },
+  "src/pages/tablespace-overview/levels.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "全体",
+      "テーブルごとのテーブルスペース",
+      "ページ",
+      "システムテーブルスペース",
+      "undo テーブルスペース",
+      "テーブルを作る、消す",
+      "起動時の発見"
+    ]
+  },
+  "src/pages/tablespace-overview/meta.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "概要",
+      "テーブルの行は、どのファイルのどのページに入るか。ファイルの中の空きを、どの単位で管理するか"
+    ]
+  },
+  "src/pages/tablespace-overview/parts.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ディスク",
+      "サーバーが止まっても残っている内容。1 つのテーブルスペースが、1 つのデータファイルに対応する",
+      "テーブルごとのテーブルスペース",
+      "テーブルを作るたびに 1 つ作るファイル。そのテーブルの全てのインデックスの B+Tree を持つ",
+      "共有テーブルスペース",
+      "ディクショナリテーブルとシステムテーブルの行を格納するファイル",
+      "undo テーブルスペース",
+      "undo ログのページを持つファイル。2 つで固定する",
+      "システムテーブルスペース",
+      "トランザクションシステムのページと、最後に振った ID を持つファイル",
+      "ディクショナリテーブル",
+      "テーブルやカラムの定義などを行として持つ、サーバーのテーブル",
+      "undo ログ",
+      "トランザクションの変更を取り消すときと、変更前の行を読むときに使う記録",
+      "バッファプール",
+      "データファイルのページを読んで置く、メモリの領域。ページは、ここで変えてから書き出す",
+      "テーブルを作る、消す",
+      "テーブルごとのテーブルスペースのファイルを、テーブルを作るときに作り、消すときに消す",
+      "起動時の発見",
+      "起動の最初にディレクトリを走査して、どの ID のテーブルスペースがどのファイルかを調べる",
+      "最初の extent",
+      "ページ 0 から 63。ページ 0 の extent 記述子がこの extent のページなので、初めから 1 ページが使用中になる",
+      "FSP ヘッダー",
+      "テーブルスペースの全体を管理する欄。ページ数、フリーリミット、extent のリスト、次に振る segment の ID を持つ",
+      "segment の管理情報 (inode) を並べるページ。1 ページに 85 個入る",
+      "ルートページ",
+      "B+Tree のルートノードが使うページ。ブランチノード用の segment から割り当てる",
+      "連続する 64 ページ (1 MiB) のまとまり。テーブルスペースは、空きをこの単位で管理する",
+      "テーブルスペースの中でまとまって伸びる領域。1 本の B+Tree が、リーフノード用とブランチノード用に 1 つずつ持つ",
+      "ページ",
+      "読み書きの単位。大きさは 16 KB で固定",
+      "extent のページ",
+      "1 つの extent に入る、連続する 64 ページ",
+      "extent 記述子",
+      "1 つの extent を管理する 40 バイトの欄。16384 ページごとに置く記述子ページに、256 個ずつ並べる",
+      "未初期化",
+      "extent 記述子をまだ書いていない状態。初期化を遅らせるので、ファイルを作るときの書き込みが少ない",
+      "FREE リスト",
+      "全ページが空きの extent をつなぐリスト。テーブルスペースと segment が、それぞれ持つ",
+      "FREE_FRAG リスト",
+      "1 ページずつ割り当てる extent のうち、空きがあるものをつなぐリスト",
+      "FULL_FRAG リスト",
+      "1 ページずつ割り当てる extent のうち、全ページが使用中のものをつなぐリスト",
+      "segment が専有",
+      "1 つの segment だけが、この extent のページを使う状態",
+      "segment に貸し出し",
+      "記述子ページを含む extent を、そのページ以外が全て空きのときに、segment が専有する代わりに使う状態",
+      "リーフノード用の inode",
+      "行を持つリーフノードのページを管理する、segment の inode",
+      "ブランチノード用の inode",
+      "ルートノードとブランチノードのページを管理する、segment の inode",
+      "frag ページの配列",
+      "1 ページずつ割り当てたページの番号を持つ欄。ほかの segment と分け合う extent のページが入る",
+      "NOT_FULL リスト",
+      "専有する extent のうち、空きが残っているものをつなぐリスト",
+      "FULL リスト",
+      "専有する extent のうち、全ページが使用中のものをつなぐリスト",
+      "ほかの segment と分け合う extent",
+      "FREE_FRAG リストか FULL_FRAG リストにある extent。分け合うので、小さな segment が 1 つの extent を占めない",
+      "ヘッダー",
+      "どのページにもある 38 バイトの欄",
+      "本体",
+      "ページ型ごとの中身を置く場所。B+Tree のページでは、レコードが並ぶ",
+      "トレーラー",
+      "どのページにもある、末尾の 8 バイトの欄",
+      "Page LSN を書く",
+      "ヘッダーに Page LSN を、トレーラーにその下位 4 バイトを書く",
+      "チェックサムを計算して書く",
+      "Page LSN を書いた後のページから計算する",
+      "データファイルに書く",
+      "バッファプールが、ダブルライトファイルに書いた後で書く",
+      "データファイルから読む",
+      "バッファプールに無いページを読む",
+      "照合する",
+      "Page LSN はヘッダーとトレーラーの値を比べ、チェックサムは読んだページから計算した値と比べる",
+      "トランザクションシステム",
+      "トランザクション ID の最大値などを持つページ",
+      "ディクショナリヘッダー",
+      "テーブル ID、インデックス ID、テーブルスペース ID の、最後に振った値を持つページ",
+      "正常終了",
+      "サーバーを止める手順。その最後に、バッファプールを通さずに直接書く",
+      "トランザクション",
+      "トランザクションシステムのページは、トランザクションのモジュールが読み書きする",
+      "テーブルを作る",
+      "テーブル ID とインデックス ID は、ディクショナリヘッダーの欄の値に 1 を足して振り、振った値をその欄に書く",
+      "ロールバックセグメントの一覧",
+      "このファイルにあるロールバックセグメントのページの番号を並べたページ",
+      "undo ログのページ",
+      "undo ログを持つページ。ロールバックセグメントからたどる",
+      "テーブルスペース ID を振る",
+      "ディクショナリヘッダーの最大値と、メモリ上の最大値の、大きい方に 1 を足す",
+      "ファイルの削除を記録する",
+      "DDL ログに書く。DDL ログを再生すると、ファイルが消える",
+      "ファイルを作る",
+      "同じパスのファイルが既にあれば、DDL ログに書く前にエラーにする",
+      "先頭のページを書く",
+      "ページ 0 に、FSP ヘッダーと extent 記述子を書く",
+      "segment とルートページを作る",
+      "インデックスごとに、ブランチノード用とリーフノード用の segment を作り、ルートページを割り当てる",
+      "ルートページ番号を書き戻す",
+      "テーブルの定義から、各インデックスの B+Tree をたどれるようにする",
+      "DDL ログ",
+      "途中で失敗した DDL の後始末と、コミットの後に行う処理を記録するログ",
+      "テーブルの定義",
+      "ディクショナリが持つ、テーブルとインデックスの定義",
+      "コミットする",
+      "テーブルの削除を確定する。取り消せるように、ファイルはこの後に消す",
+      "記録を再生し、ファイルを消す",
+      "コミットの後で DDL ログを再生し、記録したファイルを消す",
+      "走査するディレクトリ",
+      "拡張子が .ibd のファイルと、undo テーブルスペースのファイルを探す場所",
+      "見つけたファイル",
+      "先頭のページに、テーブルスペース ID を持つ",
+      "ID とパスの対応",
+      "テーブルスペースを開くときに、ID からファイルを探すために使う",
+      "ディクショナリのパス",
+      "ディクショナリが、テーブルスペースごとに持つファイルのパス",
+      "起動を止める",
+      "どちらのファイルを使うかを決められないので、起動しない"
+    ]
+  },
+  "src/pages/tablespace-questions/full-disk.tsx": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "空き extent が {…} つのとき、{…} つを予約する",
+      "空き extent は {…} つ",
+      "空き",
+      "無い",
+      "残しておく {…} つ",
+      "要る {…} つ",
+      "予約できる",
+      "予約できず、満杯のエラーになる",
+      "何のための予約か (100 MiB のテーブルスペースに空き extent が 5 つ残り、ファイルを伸ばせないとき)",
+      "通常 (B+Tree への挿入)",
+      "一部を残すので、予約できない",
+      "空き extent を、残しておく数より減らさない",
+      "rows.通常",
+      "ディスクに空きが無いと、通常の予約は失敗する",
+      "片付け (パージなどのレコードの削除)",
+      "残さずに使うので、予約できる",
+      "通常の予約が失敗する状態でも、レコードの削除を進められる",
+      "rows.片付け",
+      "ディスクに空きが無くても、片付けの予約はできる"
+    ]
+  },
+  "src/pages/tablespace-questions/meta.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "テーブルスペースについて知りたいことは何か"
+    ]
+  },
+  "src/pages/tablespace-questions/scenes.ts": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ファイルの大きさ",
+      "小さなテーブルのファイルは、どれくらいの大きさ？",
+      "undo テーブルスペースを続けて伸ばすと、1 回に伸ばす幅はどうなる？",
+      "ディスクに空きが無いとき、レコードの削除は進められる？",
+      "ページの破損",
+      "書き込みが途中で止まったページを、どう見分ける？",
+      "MySQL との違い",
+      "MySQL のテーブルスペースと、どこが違う？"
+    ]
+  },
+  "src/pages/tablespace-questions/small-table.tsx": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "作った直後のファイルは 5 ページで、3 ページが使用中",
+      "5 ページ (80 KB)。使用中は 3 ページ",
+      "64 ページ未満のファイルは、足りない分のページだけ伸びる",
+      "足す",
+      "足りない分のページだけ伸ばす",
+      "64 ページ以上のファイルは、extent の単位で伸びる",
+      "1 extent (1 MiB) か 4 extent ずつ伸ばす",
+      "テーブルの大きさはどれくらいか",
+      "作った直後",
+      "5 ページ",
+      "使用中のページは、ファイルを管理するページと、ルートページだけ",
+      "64 ページ未満",
+      "ページの単位で伸びる",
+      "frag ページを使うので、1 extent を占めずに済む",
+      "小さなテーブルが、frag ページを使う",
+      "64 ページ以上",
+      "extent の単位で伸びる",
+      "同じ segment のページが、ファイルの中で近くに並ぶ",
+      "5 ページ目から、extent を専有する"
+    ]
+  },
+  "src/pages/tablespace-questions/torn-page.tsx": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "新しい",
+      "古い",
+      "ディスクのページ",
+      "ヘッダー",
+      "本体",
+      "トレーラー",
+      "そのまま使う",
+      "破損したページとして扱う",
+      "ページを読むときは、Page LSN とチェックサムを照合する。クラッシュリカバリは、この 2 つを合わせて、ダブルライトバッファのコピーから正しいものを選ぶ",
+      "ページを読んだとき、何が一致しないか",
+      "どちらも一致する",
+      "最後まで書けている",
+      "ヘッダーとトレーラーの Page LSN が同じページ",
+      "読んだ内容をそのまま使う",
+      "ヘッダーとトレーラーの Page LSN",
+      "後ろが古いまま残っている",
+      "トレーラーの Page LSN だけが古いページ",
+      "先頭と末尾で、別の時点の内容になっている",
+      "チェックサム",
+      "途中が古いまま残っている",
+      "Page LSN は同じで、本体の途中が古いページ",
+      "本体から計算した値が、書いてあるチェックサムと違う"
+    ]
+  },
+  "src/pages/tablespace-questions/undo-growth.tsx": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "{…} 回目",
+      "伸ばす幅 (MiB)",
+      "前に伸ばしてから、どれだけたったか",
+      "100 ミリ秒未満",
+      "幅を 2 倍にする",
+      "続けて伸ばすと、幅は 16、32、64 MiB と増える",
+      "続けて伸ばすほど、1 回で確保する領域が大きくなる",
+      "rows.100 ミリ秒未満",
+      "100 ミリ秒以上",
+      "幅を半分にする",
+      "1 秒",
+      "間を空けて伸ばすと、幅は 64、32、16 MiB と減る",
+      "幅は、初めの 16 MiB より小さくならない",
+      "rows.100 ミリ秒以上"
+    ]
+  },
+  "src/pages/tablespace-questions/unlike-mysql.tsx": {
+    "module": "011_storage/002_tablespace",
+    "texts": [
+      "ほかの固定ページ",
+      "置かない",
+      "テーブルスペースの、どの部分についてか",
+      "テーブルのファイルを作るときの大きさ",
+      "MySQL より少ない 5 ページで作る",
+      "作った直後のファイル",
+      "変更バッファと SDI を持たないので、そのためのページを使用中にしない",
+      "undo テーブルスペースの数",
+      "増やせない",
+      "数",
+      "テーブルスペースを操作するステートメントを持たない",
+      "システムテーブルスペースに置くページ",
+      "先頭のページ群の後ろに、2 つのページだけを詰めて置く",
+      "持たない部品のページは置かず、番号も空けない",
+      "ページサイズ",
+      "選べない",
+      "ページサイズで決まる値 (extent のページ数など) も、1 通りに決まる"
+    ]
+  }
+}

@@ -1,5 +1,32 @@
 import { describe, expect, it } from "vite-plus/test";
-import { textsOfCode, textsOfItem } from "./page-texts";
+import { listsOf, textsOfCode, textsOfItem } from "./page-texts";
+
+describe("listsOf", () => {
+  it("puts the texts of a module in the list of the module, and the texts of the other files in the shared list", () => {
+    // GIVEN
+    const lock = { module: "011_storage/008_lock", texts: ["ロック"] };
+    const header = { module: undefined, texts: ["項目"] };
+
+    // WHEN
+    const lists = listsOf([
+      ["011_storage/008_lock:elements.lock", lock],
+      ["src/shell/shell.tsx", header],
+    ]);
+
+    // THEN
+    expect([...lists.keys()]).toEqual(["011_storage/008_lock.json", "shared.json"]);
+    expect(JSON.parse(lists.get("011_storage/008_lock.json")!)).toEqual({ "011_storage/008_lock:elements.lock": lock });
+    expect(JSON.parse(lists.get("shared.json")!)).toEqual({ "src/shell/shell.tsx": { texts: ["項目"] } });
+  });
+
+  it("leaves out a place without texts", () => {
+    // WHEN
+    const lists = listsOf([["src/shell/address.ts", { module: undefined, texts: [] }]]);
+
+    // THEN
+    expect(lists.size).toBe(0);
+  });
+});
 
 describe("textsOfItem", () => {
   it("gives the Japanese sentences and the Japanese keys at any depth, each once", () => {

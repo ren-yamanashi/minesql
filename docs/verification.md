@@ -141,7 +141,7 @@ A step from one form to the next can lose a statement or change what a statement
 
 ## Check of the texts on the pages
 
-- The check covers the Japanese texts that a page shows: the sentences of the items of the model, and the texts written in the code of the pages. A script writes the texts to one list (`spec/visualize/texts.json`) with the module of each text, and `vp run check` fails when the list differs from the texts
+- The check covers the Japanese texts that a page shows: the sentences of the items of the model, and the texts written in the code of the pages. A script writes the texts to one list for each module and one for the files that every module uses (`spec/visualize/texts/`), and `vp run check` fails when a list differs from the texts
 - The glossary (`spec/docs/glossary.md`) gives the word to use for a thing and the words not to use for it, and names the modules whose texts the words apply to. `vp run check` fails when a text of one of these modules has a word not to use
   - Example: the glossary tells to write LSN in the texts of every module, and a text of the buffer pool writes ログシーケンス番号
   - The tool does not look for the word in the texts of the other modules. Example: the glossary tells not to write レベル for the severity of an error in the texts of the protocol, and a text of the B+Tree writes レベル for a level of the tree
@@ -158,9 +158,13 @@ A step from one form to the next can lose a statement or change what a statement
   - The other script lists the clauses that end with a verb that takes an object and that have no object. Such a clause can be right (e.g. a cell of a table that says 書く, whose object is the heading of the column)
     - UniDic does not say whether a verb takes an object, so the script takes a verb as one that does when を comes right before the verb in some text of the list. The script misses a verb that no text uses so
 - When two words name the same thing, the author of the change keeps one word and adds the other word to the glossary as a word not to use. From then on `vp run check` finds the word, and no review is needed to find it again
-- markgate records a hash of the list of the texts when the review ends. A change of the code of a page that changes no text asks for no review, a change of a text asks for this review, and the reviewing agent reads only the texts that changed since the last record
+- markgate records a hash of each list when the review ends. A change of the code of a page that changes no text asks for no review, a change of a text asks for this review, and the reviewing agent reads only the texts that changed since the last record of their list, and compares them with the texts of every list
+- Each list has its own record, so two pull requests that change the texts of different modules do not conflict, and the one merged later asks for no second review. Neither review compares the texts of the two pull requests with each other
+  - A script lists the words that the pull request and `main` each began to use since the pull request left `main`. When both have such words, an AI agent other than the author compares them before the pull request takes in `main` or is merged. Example: one pull request writes 目印 for a mark on a block, and the other writes マーカー for it
 - The check does not verify
   - that the reviewing agent found every pair of words and every such sentence
+  - that the words of two pull requests were compared, since CI does not run the script
+  - that two pull requests do not call one thing by two words that the texts already used before both, since neither word is new
   - that a reader finds a sentence easy to read, which a person judges
 
 ## Model checking

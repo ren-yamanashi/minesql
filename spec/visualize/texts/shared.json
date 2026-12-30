@@ -1,0 +1,116 @@
+{
+  "src/pages/model/classes/diagram.tsx": {
+    "texts": [
+      "構成要素のクラス図",
+      "今いる場所",
+      "全体",
+      "保存済み",
+      "保存中",
+      "元に戻す",
+      "「{…}」を自動の配置に戻す",
+      "配置を直す",
+      "拡大",
+      "縮小"
+    ]
+  },
+  "src/pages/model/classes/graph.ts": {
+    "texts": [
+      "あるとき: {…}",
+      "操作で使うもの"
+    ]
+  },
+  "src/pages/model/classes/notation.tsx": {
+    "texts": [
+      "種類 (継承)",
+      "自分の部分として持つ",
+      "束ねる",
+      "位置を持つ (指す)",
+      "使う"
+    ]
+  },
+  "src/pages/model/classes/sheet-view.tsx": {
+    "texts": [
+      "詳細を見る"
+    ]
+  },
+  "src/pages/model/flow/chart-view.tsx": {
+    "texts": [
+      "全体を見る",
+      "最初のステップへ",
+      "拡大",
+      "縮小",
+      "{…}の図",
+      "流れの図",
+      "⌘ か Ctrl を押しながらホイールを回すと、図を拡大、縮小できる。ステップを右クリックすると、そのステップの欄が下に出る"
+    ]
+  },
+  "src/pages/model/flow/chart.ts": {
+    "texts": [
+      "はい",
+      "いいえ"
+    ]
+  },
+  "src/pages/model/flow/lines.ts": {
+    "texts": [
+      "(?:(?![そこどあ]の)p{sc=Hiragana})+",
+      "(?<=p{sc=Han}[いきぎしちびみりえけげせてねべめれ])(?=[p{sc=Han}p{sc=Katakana}])"
+    ]
+  },
+  "src/pages/model/flow/step-details.tsx": {
+    "texts": [
+      "ステップの欄",
+      "ステップの欄を閉じる",
+      "ステップ {…}",
+      "リンク先の項目 {…}",
+      "無し"
+    ]
+  },
+  "src/pages/model/meta.ts": {
+    "texts": [
+      "モデル",
+      "構成要素は何を持ち、互いにどう関わるか。モデルの項目はどの項目とつながるか"
+    ]
+  },
+  "src/pages/model/neighbors.tsx": {
+    "texts": [
+      "使う",
+      "詳しくする",
+      "後に行う",
+      "前に行う",
+      "進み先を変える",
+      "属する",
+      "親",
+      "起点",
+      "終点",
+      "この項目を指す項目",
+      "この項目が指す項目",
+      "無し"
+    ]
+  },
+  "src/pages/model/page.tsx": {
+    "texts": [
+      "モジュール",
+      "モジュール {…}",
+      "項目",
+      "項目を探す",
+      "見つからない",
+      "詳細を閉じる",
+      "項目の詳細",
+      "線が表す関連",
+      "この線が表す関連",
+      "{…} のモデル"
+    ]
+  },
+  "src/pages/model/source-lines.tsx": {
+    "texts": [
+      "仕様書の行"
+    ]
+  },
+  "src/shell/shell.tsx": {
+    "texts": [
+      "モジュール",
+      "ページがありません",
+      "読み込み中"
+    ]
+  }
+}

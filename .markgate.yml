@@ -1,13 +1,6 @@
 # The files that make a record stale, for the records whose files `spec-model` does not work out from the path of the module
 # (spec/model/cmd/spec-model/gates.go).
 gates:
-  # The texts of every module in one list, so the review of the texts has one gate
-  text-review:
-    hash: files
-    state_dir: spec/model/reviewed
-    include:
-      - "spec/visualize/texts.json"
-
   # The scripts and the result of the last comparison with a MySQL server. compared.json holds a hash of each item that was
   # compared, which `spec-model review verify` checks against the model, so a change of the other items asks for no comparison
   mysql-compare-011-storage-003-buffer:

@@ -12,7 +12,7 @@ import (
 func TestScopedGates(t *testing.T) {
 	dir := filepath.Join("models", "011_storage", "004_btree")
 
-	t.Run("表とシミュレーションを持つモジュールには、3 つのレビューと対象のファイルを返す", func(t *testing.T) {
+	t.Run("表とシミュレーションを持つモジュールには、4 つのレビューと対象のファイルを返す", func(t *testing.T) {
 		// GIVEN
 		root := t.TempDir()
 		writeSiteFile(t, root, "model/model.ts", `export const BTREE = "011_storage/004_btree";`)
@@ -28,6 +28,7 @@ func TestScopedGates(t *testing.T) {
 		model := "spec/model/models/011_storage/004_btree/**"
 		want := []gate{
 			{key: "mysql-review-011-storage-004-btree", skill: "verify-spec-against-mysql", include: []string{"spec/docs/btree.md"}},
+			{key: "text-review-011-storage-004-btree", skill: "verify-page-texts", include: []string{"spec/visualize/texts/011_storage/004_btree.json"}},
 			{key: "property-review-011-storage-004-btree", skill: "verify-properties", include: []string{model, "spec/visualize/src/pages/operate/simulate/**"}},
 			{key: "coverage-review-011-storage-004-btree", skill: "verify-coverage", include: []string{model, "spec/visualize/coverage/011_storage/004_btree.json"}},
 		}
@@ -35,7 +36,7 @@ func TestScopedGates(t *testing.T) {
 		assert.Equal(t, want, gates)
 	})
 
-	t.Run("表もシミュレーションも持たないモジュールには、MySQL との読み比べだけを返す", func(t *testing.T) {
+	t.Run("表もシミュレーションも持たないモジュールには、MySQL との読み比べと文のレビューだけを返す", func(t *testing.T) {
 		// GIVEN
 		root := t.TempDir()
 		writeSiteFile(t, root, "model/model.ts", "")
@@ -44,7 +45,10 @@ func TestScopedGates(t *testing.T) {
 		gates, err := scopedGates("models", root, "spec/model", dir, "spec/docs/btree.md")
 
 		// THEN
-		want := []gate{{key: "mysql-review-011-storage-004-btree", skill: "verify-spec-against-mysql", include: []string{"spec/docs/btree.md"}}}
+		want := []gate{
+			{key: "mysql-review-011-storage-004-btree", skill: "verify-spec-against-mysql", include: []string{"spec/docs/btree.md"}},
+			{key: "text-review-011-storage-004-btree", skill: "verify-page-texts", include: []string{"spec/visualize/texts/011_storage/004_btree.json"}},
+		}
 		require.NoError(t, err)
 		assert.Equal(t, want, gates)
 	})
