@@ -159,7 +159,7 @@ responsibilities: {
 	"no-mvcc": {
 		of:     "btree"
 		does:   false
-		text:   "Read View による版の選択と、undo ログの書き込み"
+		text:   "Read View による行のバージョンの選択と、undo ログの書き込み"
 		refs:   [{kind: "module", target: "011_storage/007_mvcc"}, {kind: "module", target: "011_storage/006_undo"}]
 		links:  [{to: "elements.mvcc"}, {to: "elements.undo"}]
 		source: {section: "担わないこと", lines: [27]}

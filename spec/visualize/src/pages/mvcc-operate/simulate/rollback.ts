@@ -11,7 +11,7 @@ function removeIfUnseen(trace: Trace, row: RowId, writer: number): void {
   const { isVisible, part, why } = judge(trace.server.purgeView, writer);
   trace.show({
     text: `削除マークつきに戻した行 ${row} を、消せるかを判定する`,
-    note: `${isVisible ? "消せる" : "まだ消せない"}。戻した版のトランザクション ID ${writer} は、パージ用の Read View の、${why}`,
+    note: `${isVisible ? "消せる" : "まだ消せない"}。戻したバージョンのトランザクション ID ${writer} は、パージ用の Read View の、${why}`,
     rules: [{ rule: "remove-restored-delete-marked" }, { rule: "visibility", part }],
     focus: { versions: [{ row, at: 0 }], views: ["purge"] },
   });
@@ -19,7 +19,7 @@ function removeIfUnseen(trace: Trace, row: RowId, writer: number): void {
   trace.set({ rows: { ...trace.server.rows, [row]: undefined } });
   trace.show({
     text: `行 ${row} のレコードを消す`,
-    note: "この版の undo ログは、パージがもう読んだか、読んでも消すレコードが無い。ここで消さなければ、削除マークつきのレコードが残る",
+    note: "このバージョンの undo ログは、パージがもう読んだか、読んでも消すレコードが無い。ここで消さなければ、削除マークつきのレコードが残る",
     rules: [{ rule: "remove-restored-delete-marked" }],
   });
 }
@@ -36,7 +36,8 @@ function undo(trace: Trace, by: SessionId, { no, kind, row, old }: UndoRecord, i
   trace.setTransaction(by, { next: no });
   trace.show({
     path: visits("rollback", ...(isFirst ? ["merge"] : []), "take", "restore"),
-    text: to === undefined ? `行 ${row} のレコードを消す` : `行 ${row} を、トランザクション ${to.by} の版に戻す`,
+    text:
+      to === undefined ? `行 ${row} のレコードを消す` : `行 ${row} を、トランザクション ${to.by} のバージョンに戻す`,
     note: `番号 ${no} の undo ログレコードを取り出す。種類は「${recordText[kind]}」`,
     rules: [{ rule: "rollback-actions", part: `rows.${recordText[kind]}` }],
     focus: { versions: to === undefined ? [] : [{ row, at: 0 }], sessions: [by] },

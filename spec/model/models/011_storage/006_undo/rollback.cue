@@ -130,7 +130,7 @@ rules: {
 		of:    "undo.log.record"
 		shape: "reaction"
 		on:    "削除マークの付いた変える前の値に戻した"
-		when:  "戻した版を見る Read View がない"
+		when:  "戻したバージョンを見る Read View がない"
 		then:  "レコードを消す"
 		refs:  [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
@@ -156,7 +156,7 @@ rules: {
 		shape: "ordered-trial"
 		on:    "セカンダリインデックスのレコードを消すか削除マークを付けるかを決める"
 		cases: [{
-			when: "古い版のどれかがそのレコードを要る"
+			when: "古いバージョンのどれかがそのレコードを要る"
 			then: "削除マークを付ける"
 		}]
 		otherwise: "消す"

@@ -69,7 +69,7 @@ function collect(trace: Trace): { read: Ended[]; given: Given[] } {
       note:
         stopped === undefined
           ? "History List が空"
-          : `${stopped.number} は、トランザクション番号の下限 ${numberLimit} 以上。この変更が見えない Read View が残っていて、変更前の版を読むことがある`,
+          : `${stopped.number} は、トランザクション番号の下限 ${numberLimit} 以上。この変更が見えない Read View が残っていて、変更前のバージョンを読むことがある`,
       rules: stopped === undefined ? [] : [{ rule: "purge-limit" }],
       focus: { views: ["purge"], logs: stopped === undefined ? [] : [stopped.by] },
     });

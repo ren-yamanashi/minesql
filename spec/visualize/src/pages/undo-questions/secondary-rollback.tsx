@@ -26,24 +26,30 @@ export const secondaryRollback: Answer = {
       10 から 20 に変えた更新を戻す。ID はトランザクション ID で、ID 10 の変更が見えない Read View が残っている
     </p>
   ),
-  ask: "古い版のどれかが、そのレコードを要るか",
+  ask: "古いバージョンのどれかが、そのレコードを要るか",
   cases: [
     {
       id: "needed",
       when: "要る",
       then: "削除マークを付ける",
       figure: (
-        <RolledBack oldest={20} result="削除マークを付けて残す" label="2 つ前の版が、レコードと同じ値 20 を持つ" />
+        <RolledBack
+          oldest={20}
+          result="削除マークを付けて残す"
+          label="2 つ前のバージョンが、レコードと同じ値 20 を持つ"
+        />
       ),
-      effect: "古い版を読む Read View のために、レコードを残す",
+      effect: "古いバージョンを読む Read View のために、レコードを残す",
       details: [{ rule: "secondary-mark-or-remove", part: "cases.1" }],
     },
     {
       id: "not-needed",
       when: "要らない",
       then: "消す",
-      figure: <RolledBack oldest={30} result="レコードを消す" label="どの古い版も、レコードの値 20 を持たない" />,
-      effect: "更新を戻した後は、このレコードを使う版が無い",
+      figure: (
+        <RolledBack oldest={30} result="レコードを消す" label="どの古いバージョンも、レコードの値 20 を持たない" />
+      ),
+      effect: "更新を戻した後は、このレコードを使うバージョンが無い",
       details: [{ rule: "secondary-mark-or-remove", part: "otherwise" }],
     },
   ],

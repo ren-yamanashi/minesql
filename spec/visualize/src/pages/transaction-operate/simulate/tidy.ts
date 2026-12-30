@@ -7,7 +7,7 @@ export function disposeInsertUndo(trace: Trace, { name, ending, rules }: StepInp
   trace.show({
     path: inFlow(ending, "dispose-insert-undo"),
     text: hasInsertLog ? undefined : "片付ける挿入 undo ログは無い",
-    note: hasInsertLog ? "挿入した行の前の版を読む Read View は無いので、パージを待たない" : undefined,
+    note: hasInsertLog ? "挿入した行の前のバージョンを読む Read View は無いので、パージを待たない" : undefined,
     rules,
     focus: { names: [name], endings: [name] },
   });

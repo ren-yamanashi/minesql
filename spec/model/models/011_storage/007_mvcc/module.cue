@@ -5,14 +5,14 @@ import "list"
 module: {
 	name:    "MVCC"
 	file:    "spec/docs/011_storage/007_mvcc/mvcc.md"
-	summary: "行の古い版を undo ログから作り、Read View から見える版を Consistent Read で返す。Read View による可視性の判定、パージ、undo テーブルスペースの切り捨てを定める"
+	summary: "行の古いバージョンを undo ログから作り、Read View から見えるバージョンを Consistent Read で返す。Read View による可視性の判定、パージ、undo テーブルスペースの切り捨てを定める"
 	source:  {section: "MVCC", lines: [3, 4]}
 }
 
 elements: {
 	"mvcc": {
 		name:    "MVCC"
-		summary: "行の古い版を undo ログから作り、Read View から見える版を Consistent Read で返す"
+		summary: "行の古いバージョンを undo ログから作り、Read View から見えるバージョンを Consistent Read で返す"
 		links: [
 			{to: "elements.mvcc.readView"},
 			{to: "elements.mvcc.purge"},
@@ -47,7 +47,7 @@ elements: {
 	"mvcc.purge": {
 		name:    "パージ"
 		parent:  "mvcc"
-		summary: "コーディネーターのスレッドとワーカーのスレッドで、古い版を消すバックグラウンド処理"
+		summary: "コーディネーターのスレッドとワーカーのスレッドで、古いバージョンを消すバックグラウンド処理"
 		links: [
 			{to: "elements.mvcc.purge.coordinator"},
 			{to: "elements.mvcc.purge.worker"},

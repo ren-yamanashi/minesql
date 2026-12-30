@@ -48,7 +48,7 @@ function RowsView({ server: { rows } }: { server: Server }) {
   return (
     <section>
       <h3>
-        行の最も新しい版 <small>ID は、版を書いたトランザクション</small>
+        行の最も新しいバージョン <small>ID は、バージョンを書いたトランザクション</small>
       </h3>
       <ul className="trx-rows">
         {ROWS.map((row) => {
