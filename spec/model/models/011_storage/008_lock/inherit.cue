@@ -92,6 +92,18 @@ rules: {
 		]
 		source: {section: "ロックの付け替えとギャップロックの継承", lines: [142, 143]}
 	}
+	"inherit-order": {
+		of:        "lock.waitQueue"
+		shape:     "invariant"
+		on:        "受け継ぐ行ロックが複数あるとき"
+		statement: "元のレコードの待機キューの先頭のものから順に受け継ぐ"
+		links: [
+			{to: "rules.inherit-on-insert"},
+			{to: "rules.inherit-on-remove"},
+			{to: "rules.queue-place"},
+		]
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [148]}
+	}
 	"wait-ends-on-remove": {
 		of:    "lock.waitQueue"
 		shape: "reaction"

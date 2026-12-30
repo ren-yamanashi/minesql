@@ -37,12 +37,15 @@
 - 挿入したレコードが次のレコードのロックを受け継ぐ: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L3163-L3184)、[lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L2514-L2532)
 - 外れるレコードの行ロックを次のレコードが受け継ぐ: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L3189)
 - 挿入意図ロックを除き、待っているロックも付与済みとして受け継ぐ: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L2454-L2510)
+- 受け継ぐときに元の待機キューを先頭から読む: [外れるとき](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L2499-L2508)、[挿入するとき](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L2524-L2532)
 - 外れるレコードの行ロックを待っていたトランザクションの待ちを終える: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L3189-L3213)、[lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L2034-L2048)
 - READ COMMITTED で制約の検査のロックを受け継ぐ印: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L2444-L2452)、[trx0trx.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0trx.h#L558)
 - ギャップロックを省く分離レベル (READ UNCOMMITTED、READ COMMITTED): [trx0trx.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0trx.h#L1113-L1119)
 
 ### 待機キューと待ちスロット
 
+- 待っている行ロックは末尾に、付与済みの行ロックは先頭に入れる: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L1204-L1228)
+- ビットがすべて下りた行ロックを使い直すときに先頭へ移す: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L1562-L1607)
 - 付与できないロックを待っているロックとして作る: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L5190-L5200)
 - 待つスレッドはページのラッチを解放してから止まる: [row0mysql.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0mysql.cc#L706-L711)
 - 待ちスロットの数はサーバーのスレッド数の上限と同じ: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L309-L318)
