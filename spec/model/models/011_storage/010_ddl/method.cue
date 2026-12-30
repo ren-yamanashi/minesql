@@ -34,8 +34,8 @@ rules: {
 			{to: "flows.inplace"},
 			{to: "rules.set-copy-mark"},
 		]
-		source:           {section: "方式の判定", lines: list.Concat([list.Range(168, 177, 1), [178, 179]])}
-		differsFromMySQL: ["rows.`ADD FOREIGN KEY`"]
+		source:           {section: "方式の判定", lines: list.Concat([[168, 169, 170, 172], list.Range(174, 179, 1), [180, 181]])}
+		differsFromMySQL: ["rows.`MODIFY COLUMN` で NULL を許すかどうかだけを変える変更", "rows.`ADD FOREIGN KEY`"]
 	}
 	"varchar-length": {
 		of:        "ddl"
@@ -57,7 +57,7 @@ rules: {
 			{part: "conditions.2", subject: "変更後の最大のバイト数", op: ">=", value: 256, unit: "バイト"},
 		]
 		links:  [{to: "rules.alter-method", part: "rows.`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更", as: "refines"}]
-		source: {section: "方式の判定", lines: [175, 180, 181, 182]}
+		source: {section: "方式の判定", lines: [177, 182, 183, 184]}
 	}
 	"instant-fallback": {
 		of:    "ddl"
@@ -79,7 +79,7 @@ rules: {
 			{to: "rules.bump-row-version"},
 			{to: "elements.btree", from: "cases.4"},
 		]
-		source: {section: "方式の判定", lines: [183, 184, 185, 186, 187, 188]}
+		source: {section: "方式の判定", lines: [185, 186, 187, 188, 189, 190]}
 	}
 	"instant-error": {
 		of:        "ddl"
@@ -91,7 +91,7 @@ rules: {
 			{to: "rules.instant-fallback", part: "cases.4"},
 			{to: "rules.instant-fallback", part: "cases.5"},
 		]
-		source: {section: "方式の判定", lines: [189]}
+		source: {section: "方式の判定", lines: [191]}
 	}
 	"rename-referenced-column": {
 		of:     "ddl"
@@ -100,7 +100,7 @@ rules: {
 		when:   "そのカラムを他のテーブルの外部キーが参照している"
 		then:   "INSTANT にせず、INPLACE で行う"
 		links:  [{to: "rules.alter-method", part: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`", as: "refines"}]
-		source: {section: "方式の判定", lines: [190]}
+		source: {section: "方式の判定", lines: [192]}
 	}
 	"instant-whole-statement": {
 		of:         "ddl"
@@ -112,7 +112,7 @@ rules: {
 			{to: "responsibilities.decide-method", as: "refines"},
 			{to: "rules.alter-method"},
 		]
-		source: {section: "方式の判定", lines: [191]}
+		source: {section: "方式の判定", lines: [193]}
 	}
 	"not-null-change": {
 		of:               "ddl"
@@ -121,7 +121,7 @@ rules: {
 		statement:        "常に INPLACE でテーブルを作り直す"
 		reasons:          [{text: "MineSQL は strict モードに固定するため"}]
 		links:            [{to: "rules.alter-method", part: "rows.`MODIFY COLUMN` で NULL を許すかどうかだけを変える変更", as: "refines"}]
-		source:           {section: "方式の判定", lines: [197]}
+		source:           {section: "方式の判定", lines: [199]}
 		differsFromMySQL: true
 	}
 	"add-foreign-key": {
@@ -130,7 +130,7 @@ rules: {
 		statement:        "`ADD FOREIGN KEY` は常に COPY で行う"
 		reasons:          [{text: "MineSQL は外部キーの検査を無効にする設定を持たない"}]
 		links:            [{to: "rules.alter-method", part: "rows.`ADD FOREIGN KEY`", as: "refines"}]
-		source:           {section: "方式の判定", lines: [193, 194]}
+		source:           {section: "方式の判定", lines: [195, 196]}
 		differsFromMySQL: true
 	}
 	"drop-primary-key": {
@@ -144,21 +144,33 @@ rules: {
 			{when: ["yes"], then: "INPLACE でテーブルを作り直す"},
 		]
 		links:            [{to: "rules.alter-method", part: "rows.`DROP PRIMARY KEY`", as: "refines"}]
-		source:           {section: "方式の判定", lines: [195, 196]}
+		source:           {section: "方式の判定", lines: [197, 198]}
 		differsFromMySQL: ["rows.1"]
+	}
+	"instant-definition": {
+		of:        "ddl"
+		shape:     "invariant"
+		on:        "INSTANT"
+		statement: "行を書き換えず、定義だけを変える"
+		links: [
+			{to: "responsibilities.instant", as: "refines"},
+			{to: "elements.dictionary"},
+		]
+		source: {section: "INSTANT", lines: [204]}
 	}
 	"bump-row-version": {
 		of:         "ddl"
 		shape:      "invariant"
-		on:         "INSTANT"
-		statement:  "行を書き換えず、定義を変え、テーブルの行バージョンを 1 つ進める"
+		on:         "INSTANT の `ADD COLUMN` / `DROP COLUMN`"
+		statement:  "テーブルの行バージョンを 1 つ進める"
+		notes:      ["`RENAME COLUMN` では進めない"]
 		quantities: [{part: "statement", subject: "テーブルの行バージョン", op: "+", value: 1}]
 		refs:       [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
-			{to: "responsibilities.instant", as: "refines"},
+			{to: "rules.instant-definition"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [202]}
+		source: {section: "INSTANT", lines: [205]}
 	}
 	"keep-default": {
 		of:        "ddl"
@@ -169,7 +181,7 @@ rules: {
 			{to: "rules.bump-row-version"},
 			{to: "elements.dictionary"},
 		]
-		source: {section: "INSTANT", lines: [203]}
+		source: {section: "INSTANT", lines: [206]}
 	}
 	"read-old-record": {
 		of:    "ddl"
@@ -181,6 +193,6 @@ rules: {
 			{to: "rules.keep-default"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [204]}
+		source: {section: "INSTANT", lines: [207]}
 	}
 }

@@ -30,8 +30,8 @@ responsibilities: {
 		of:     "ddl"
 		does:   true
 		name:   "INSTANT"
-		text:   "行を書き換えず、定義を変えて行バージョンを進めるだけで終える"
-		links:  [{to: "rules.bump-row-version"}]
+		text:   "行を書き換えず、定義を変えるだけで終える"
+		links:  [{to: "rules.instant-definition"}, {to: "rules.bump-row-version"}]
 		source: {section: "担うこと", lines: [16]}
 	}
 	"inplace": {
@@ -121,14 +121,14 @@ rationales: {
 			{to: "rules.write-by-operation", from: "notes.1"},
 			{to: "elements.ddl.transaction"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [354, 355]}
+		source: {section: "MySQL の設計の要点", lines: [358, 359]}
 	}
 	"instant-without-rewrite": {
 		of:      "ddl"
 		claim:   "INSTANT は行を書き換えない"
 		reasons: [{kind: "consequence", text: "テーブルの大きさによらず、定義の変更だけで終わる"}]
 		links:   [{to: "rules.bump-row-version"}]
-		source:  {section: "MySQL の設計の要点", lines: [356]}
+		source:  {section: "MySQL の設計の要点", lines: [360]}
 	}
 	"row-log-keeps-dml": {
 		of:      "ddl.rowLog"
@@ -139,7 +139,7 @@ rationales: {
 			{to: "rules.row-log-of-rebuild"},
 			{to: "rules.apply-row-log"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [357]}
+		source: {section: "MySQL の設計の要点", lines: [361]}
 	}
 	"sort-then-load": {
 		of:       "ddl"
@@ -150,7 +150,7 @@ rationales: {
 			{to: "flows.build-index"},
 			{to: "rules.bulk-load-no-redo", from: "notes.1"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [358, 359]}
+		source: {section: "MySQL の設計の要点", lines: [362, 363]}
 	}
 	"same-as-innodb": {
 		of:    "ddl"
@@ -167,7 +167,7 @@ rationales: {
 			{to: "responsibilities.no-special-ddl", from: "notes.2"},
 			{to: "rules.record-kinds", from: "notes.2"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [363, 364, 365]}
+		source:           {section: "MineSQL の設計の要点", lines: [367, 368, 369]}
 		differsFromMySQL: ["notes.1", "notes.2"]
 	}
 }

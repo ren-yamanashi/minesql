@@ -260,7 +260,7 @@ rules: {
 	"replay-after-commit": {
 		of:        "ddl.log"
 		shape:     "reaction"
-		on:        "DDL のコミットの後"
+		on:        "DDL のコミットかロールバックの後"
 		then:      "ストレージエンジンに再生を指示する"
 		notes:     ["このときは、その DDL を行ったスレッドの記録だけを再生する"]
 		actor:     "サーバー"
@@ -278,7 +278,7 @@ rules: {
 	"replay-failure": {
 		of:        "ddl.log"
 		shape:     "invariant"
-		on:        "DDL のコミットの後の再生"
+		on:        "DDL のコミットかロールバックの後の再生"
 		statement: "再生の失敗は、ステートメントを失敗にしない"
 		links:     [{to: "rules.replay-after-commit", as: "refines"}]
 		source:    {section: "DDL ログ", lines: [76]}
