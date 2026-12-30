@@ -30,7 +30,7 @@ rules: {
 			{to: "rules.instant-whole-statement"},
 			{to: "rules.varchar-length", from: "rows.`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更"},
 			{to: "rules.add-foreign-key", from: "rows.`ADD FOREIGN KEY`"},
-			{to: "rules.bump-row-version", from: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`"},
+			{to: "rules.instant-definition", from: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`"},
 			{to: "flows.inplace"},
 			{to: "rules.set-copy-mark"},
 		]

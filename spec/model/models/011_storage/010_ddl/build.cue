@@ -54,13 +54,17 @@ flows: {
 				kind:  "action"
 				text:  "作ったページをまとめて書き出す"
 				actor: "ストレージエンジン"
-				next:  "write-load-mark"
+				next:  "is-mark-skipped"
 				links: [{to: "elements.buffer"}]
+			}
+			"is-mark-skipped": {
+				kind:     "decision"
+				question: "他のトランザクションの書き込みを止めて、テーブルを作り直さずにインデックスを作るか"
+				no:       "write-load-mark"
 			}
 			"write-load-mark": {
 				kind:      "action"
 				text:      "一括ロードの印を redo ログに書く"
-				notes:     ["他のトランザクションの書き込みを止めて、テーブルを作り直さずにインデックスを作るときは、書かない"]
 				recipient: "redo ログ"
 				links:     [{to: "elements.redo"}]
 			}

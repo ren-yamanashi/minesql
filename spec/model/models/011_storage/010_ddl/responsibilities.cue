@@ -127,7 +127,7 @@ rationales: {
 		of:      "ddl"
 		claim:   "INSTANT は行を書き換えない"
 		reasons: [{kind: "consequence", text: "テーブルの大きさによらず、定義の変更だけで終わる"}]
-		links:   [{to: "rules.bump-row-version"}]
+		links:   [{to: "rules.instant-definition"}]
 		source:  {section: "MySQL の設計の要点", lines: [360]}
 	}
 	"row-log-keeps-dml": {
