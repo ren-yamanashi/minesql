@@ -42,7 +42,7 @@
     "reason": "Left out: the simulation says that it leaves out the crash and the startup, and the overview shows of a startup the counter alone"
   },
   "elements.ddl": {
-    "reason": "Not shown yet: the pages show the transactions of statements that read and change rows, without that of a DDL"
+    "reason": "Left out: the simulation says that it leaves out the transactions of a DDL, and has those that begin with a read, an update or an insertion of a row alone"
   },
   "elements.executor": {
     "reason": "Not shown yet: the overview shows which range an error undoes, without the part of the server that decides it"
