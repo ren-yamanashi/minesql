@@ -1,25 +1,25 @@
 import type { Answer } from "../questions/answer";
-import { quantityOf, reasonOf } from "./model-values";
+import { inMySQLOf } from "../rules/model";
+import { invariantOf, quantityOf, reasonOf } from "./model-values";
 import { type Difference, Versus } from "./tables";
 
 const HAS = "持つ";
+const mysqlOf = (rule: string): string => inMySQLOf(invariantOf(rule));
 const absent = (item: string, mysql: string, minesql: string): Difference => ({ item, mysql, minesql, isAbsent: true });
 
 const dump: Difference[] = [
   { item: "終了時の書き出しと、起動時の読み戻し", mysql: HAS, minesql: HAS },
-  absent("動かしながらの書き出しと読み戻し", HAS, "持たない"),
+  absent("動かしながらの書き出しと読み戻し", mysqlOf("no-online-dump"), "持たない"),
 ];
 
-const target: Difference[] = [absent("ページ数による目標", "redo ログを止めたときだけ使う", "使わない")];
+const target: Difference[] = [absent("ページ数による目標", mysqlOf("no-page-count-target"), "使わない")];
 
-const doublewrite: Difference[] = [
-  { item: "モード", mysql: "無効、有効、検出だけ、検出と修復から選ぶ", minesql: "常に有効" },
-];
+const doublewrite: Difference[] = [{ item: "モード", mysql: mysqlOf("dblwr-always-on"), minesql: "常に有効" }];
 
 const threads: Difference[] = [
   {
     item: "スレッドの数",
-    mysql: "バッファプールインスタンスの数と同じ",
+    mysql: mysqlOf("cleaner-threads"),
     minesql: `${quantityOf("cleaner-threads", "ページクリーナーのスレッドの数").value} つ`,
   },
 ];

@@ -34,6 +34,7 @@ export type Example = {
   reasons?: Reason[];
 };
 export type Bounds = { min?: number | string; max?: number | string; unit?: string };
+export type InMySQL = { part?: string; text: string };
 export type FormulaTerm = { term: string; meaning: string };
 
 type Common = {
@@ -49,6 +50,7 @@ type Common = {
   examples?: Example[];
   refs?: { kind: string; target: string }[];
   links?: Link[];
+  inMySQL?: InMySQL[];
 };
 
 export type Reaction = Common & { shape: "reaction"; on: string; when?: string; then: Result };
@@ -122,6 +124,13 @@ export const elements: ElementInfo[] = Object.entries(elementBodies)
   .map(([id, body]) => ({ id, name: body.name, depth: depthOf(id) }));
 
 export const elementName = (id: string): string => elementBodies[id]?.name ?? id;
+
+/** What MySQL does instead of what the rule, or the part of it, says. */
+export function inMySQLOf({ of, inMySQL }: RuleBody, part?: string): string {
+  const found = inMySQL?.find((one) => one.part === part);
+  if (found === undefined) throw new Error(`no inMySQL in a rule of ${of}: ${part ?? "the whole"}`);
+  return found.text;
+}
 
 export const toList = <Item>(value: Item | Item[] | undefined): Item[] => {
   if (value === undefined) return [];

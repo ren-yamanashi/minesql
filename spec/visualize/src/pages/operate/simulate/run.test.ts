@@ -263,6 +263,25 @@ describe("run", () => {
     expect(frames.at(-1)?.result).toBe(result);
   });
 
+  it("limits an estimate by the rows of the table when half of them is zero", () => {
+    // GIVEN
+    const deletes = tens(15).map((key): Operation => ({ kind: "delete", key }));
+    const tree = treeAfter(emptyTree, [...inserts(...tens(16)), ...deletes]);
+
+    // WHEN
+    const step = stepOf(tree, { kind: "estimate", key: 15, to: 155 });
+
+    // THEN
+    holdsAll(step);
+    expect(step.frames.at(-1)?.result).toBe("約 1 行");
+    // A limit of zero would give one row too, but only by the rule that an estimate has one row at least
+    expect(step.frames.some((frame) => passes(frame, "return-one"))).toBe(false);
+    expect(step.frames.flatMap(({ rules = [] }) => rules)).toContainEqual({
+      rule: "estimate-upper-limit",
+      part: "cases.1",
+    });
+  });
+
   it("searches again by the key when a record leaves the saved page during a backward scan", () => {
     // GIVEN
     const tree = treeAfter(emptyTree, [...inserts(...tens(13)), { kind: "delete", key: 120 }]);

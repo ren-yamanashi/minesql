@@ -685,6 +685,97 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
     if (operation.kind === "purge") expect(leavesOf(after)).toEqual(purgeBySpecification(before));
   },
 
+  "names the place that a new record takes in a leaf as the specification says": ({ operation, frames }) => {
+    if (operation.kind !== "insert") return;
+    const { size = 1 } = operation;
+    for (const { tree, path, focus, rules = [] } of frames) {
+      const fits = path.some(
+        ({ flow, step, answer }) =>
+          flow === "insert" && ["fits", "fits-after-reorganize"].includes(step) && answer === "yes",
+      );
+      if (!fits || rules.some(({ rule }) => rule === "early-split")) continue;
+      const named = rules.find(({ rule }) => rule === "insert-space");
+      const leaf = findNode(tree, focus?.nodes?.[0] ?? "");
+      const fitsFreed = leaf.holes.length > 0 && leaf.holes[0] >= size;
+      expectEqual(named?.part, fitsFreed ? "cases.1" : takesAsIs(tree, leaf, size) ? "cases.2" : "otherwise");
+    }
+  },
+
+  "names the upper limit of an estimate as the specification says": ({ before, operation, frames }) => {
+    if (operation.kind !== "estimate") return;
+    const named = frames.flatMap(({ rules = [] }) => rules.filter(({ rule }) => rule === "estimate-upper-limit"));
+    const isHalfZero = Math.floor(contentOf(before).length / 2) === 0;
+    for (const { part } of named) expectEqual(part, isHalfZero ? "cases.1" : "otherwise");
+  },
+
+  "counts each level of a range by the ends in it, and reads the pages between them only below a level with some": ({
+    operation,
+    frames,
+  }) => {
+    if (operation.kind !== "estimate") return;
+    let isApart = false;
+    for (const { tree, rules = [], focus } of frames) {
+      const named = rules.find(({ rule }) => rule === "count-between");
+      if (named === undefined) continue;
+      const [lower, upper] = focus?.bounds ?? [];
+      const isAtEnds = lower.index + 1 >= findNode(tree, lower.node).records.length && upper.index === 0;
+      let part = isAtEnds ? "cases.3" : "cases.4";
+      if (lower.node === upper.node) part = lower.index === upper.index ? "cases.1" : "cases.2";
+      expectEqual(named.part, isApart ? "otherwise" : part);
+      isApart ||= focus?.counted?.some(({ keys }) => keys.length > 0) ?? false;
+    }
+  },
+
+  "shows on the way down the node it latches, and the pages of the nodes above that it still holds": ({ frames }) => {
+    for (const { tree, latches, focus, note = "", ...frame } of frames) {
+      if (!frame.path.some(({ flow, step }) => flow === "search" && step === "child-latch")) continue;
+      const id = focus?.nodes?.[0];
+      expectEqual([latches.at(-1)?.on, focus?.via], [id, [id]]);
+      const above = latches.filter(({ on }) => on !== TREE && on !== id).map(({ on }) => findNode(tree, on));
+      const pages = above.filter(({ level }) => level > 0).map(({ page }) => `ページ ${page}`);
+      expectEqual(note.match(/ページ \d+(?=、| のラッチは)/g) ?? [], pages);
+    }
+  },
+
+  "creates the new node of a split on the page next to the split one when that page is free": ({ frames }) => {
+    frames.forEach((frame, at) => {
+      if (!passes(frame, "create-node")) return;
+      const old = frames[at - 1].tree;
+      const position = frames.slice(0, at).findLast((one) => passes(one, "split-position"));
+      const split = findNode(old, position?.focus?.cut?.node ?? "");
+      const added = frame.tree.nodes.find(({ id }) => !old.nodes.some((node) => node.id === id));
+      const nodes = levelOf(frame.tree, frame.level).map(({ id }) => id);
+      const isRight = nodes.indexOf(added?.id ?? "") > nodes.indexOf(split.id);
+      const wanted = split.page + (isRight ? 1 : -1);
+      const isFree = wanted > 0 && old.nodes.every(({ page }) => page !== wanted);
+      expectEqual(added?.page === wanted, isFree);
+    });
+  },
+
+  "puts the cursor of a backward scan that searches again on the last record smaller than the saved key": ({
+    operation,
+    frames,
+  }) => {
+    if (!isBackward(operation)) return;
+    frames.forEach((frame, at) => {
+      if (!passes(frame, "search-again")) return;
+      const before = frames.slice(0, at + 1).findLast(({ saved }) => saved !== undefined)?.saved?.before;
+      const placing = frames.slice(at).find((one) => passes(one, "place"));
+      if (before === undefined || placing === undefined) throw new Error("no saved key, or no second search by it");
+      const { tree, focus, rules = [] } = placing;
+      const lastBefore = ({ records }: TreeNode) => records.findLast(({ key }) => rank(key) < before);
+      let leaf = findNode(tree, tree.root);
+      while (leaf.level > 0) leaf = findNode(tree, lastBefore(leaf)?.child ?? "");
+      const expected = lastBefore(leaf);
+      expectEqual(focus?.nodes, [leaf.id]);
+      expectEqual(focus?.records?.keys, expected === undefined ? undefined : [expected.key]);
+      expectEqual(
+        rules.some(({ rule, part }) => rule === "search-mode" && part === "rows.L"),
+        true,
+      );
+    });
+  },
+
   "follows the edges of the flows of the model, and names rules the model has": ({ frames }) => {
     expectEqual(
       missingEdges(frames).filter((edge) => !EDGES_NOT_IN_MODEL.includes(edge)),
