@@ -65,7 +65,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   },
   {
     name: "戻した undo ログレコードを切り捨てる時点",
-    real: "仕様書は定めていない。MySQL は、戻している途中にも、何ページかごとに切り捨てる",
+    real: "undo ログのページを 1 つ戻し終えるたびと、戻すレコードがなくなったときに切り捨てる",
     here: "戻し終えた後に、1 回だけ切り捨てる",
   },
   {

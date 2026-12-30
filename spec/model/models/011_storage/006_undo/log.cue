@@ -47,7 +47,7 @@ rules: {
 	"to-history-on-commit": {
 		of:    "undo.historyList"
 		shape: "reaction"
-		on:    "コミット"
+		on:    "トランザクションの終わり (コミットか、全体のロールバック)"
 		then:  "更新 undo ログを History List の先頭に入れる"
 		links: [
 			{to: "responsibilities.history-list", as: "refines"},

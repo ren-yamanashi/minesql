@@ -212,6 +212,18 @@
   "rules.commit-kept-log": {
     "pages": ["undo-operate"]
   },
+  "rules.log-of-insert-over-delete-marked": {
+    "pages": ["undo-operate"]
+  },
+  "rules.truncate-undone-records": {
+    "pages": ["undo-operate"]
+  },
+  "rules.free-emptied-page": {
+    "pages": ["undo-operate"]
+  },
+  "rules.record-number-after-rollback": {
+    "pages": ["undo-operate"]
+  },
   "rules.statement-rollback": {
     "pages": ["undo-overview", "undo-operate"]
   },

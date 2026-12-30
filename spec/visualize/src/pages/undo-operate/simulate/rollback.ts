@@ -58,7 +58,11 @@ function undoTo(trace: Trace, limit: number, isWhole: boolean): void {
   trace.show({
     text: "戻し終えた undo ログレコードを、undo ログの末尾から切り捨てる",
     note: `足したページが空になれば、解放する。次の undo ログレコードの番号は ${limit} になる`,
-    rules: [{ rule: "record-number" }],
+    rules: [
+      { rule: "truncate-undone-records" },
+      { rule: "free-emptied-page" },
+      { rule: "record-number-after-rollback" },
+    ],
     focus: { slots: [...trace.slotFocus("insert"), ...trace.slotFocus("update")], sessions: [trace.session] },
   });
 }

@@ -88,7 +88,9 @@ export function changeRow(trace: Trace, change: Change): void {
     text: `${kindText[kind]}に、番号 ${no} の undo ログレコードを書く`,
     note: `種類は「${recordText[recordKind]}」。${oldText(row, old)}`,
     rules: [
-      ...(recordKind === "update-deleted" ? [{ rule: "insert-equal-key-delete-marked" }] : []),
+      ...(recordKind === "update-deleted"
+        ? [{ rule: "insert-equal-key-delete-marked" }, { rule: "log-of-insert-over-delete-marked" }]
+        : []),
       { rule: "log-by-operation", part: kind === "insert" ? "rows.挿入" : "rows.更新と削除マーク" },
       { rule: "record-number-increment" },
       { rule: "own-mini-transaction" },

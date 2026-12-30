@@ -8948,6 +8948,14 @@
       "更新 undo ログ"
     ]
   },
+  "011_storage/006_undo:rules.log-of-insert-over-delete-marked": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "行の挿入",
+      "削除マークつきのレコードと主キーが等しい",
+      "そのレコードの更新として更新 undo ログに書く"
+    ]
+  },
   "011_storage/006_undo:rules.secondary-first": {
     "module": "011_storage/006_undo",
     "texts": [
@@ -9084,6 +9092,28 @@
       "undo スロットも空きに戻さない"
     ]
   },
+  "011_storage/006_undo:rules.truncate-undone-records": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログのページを 1 つ戻し終えるか、戻すレコードがなくなる",
+      "戻し終えた undo ログレコードを、undo ログの末尾から切り捨てる"
+    ]
+  },
+  "011_storage/006_undo:rules.free-emptied-page": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログレコードを切り捨てる",
+      "先頭ページでないページが空になった",
+      "そのページを解放する"
+    ]
+  },
+  "011_storage/006_undo:rules.record-number-after-rollback": {
+    "module": "011_storage/006_undo",
+    "texts": [
+      "undo ログレコードを戻した",
+      "次に書く undo ログレコードの番号を、最後に戻したレコードの番号に戻す"
+    ]
+  },
   "011_storage/006_undo:rules.statement-rollback": {
     "module": "011_storage/006_undo",
     "texts": [
@@ -9124,7 +9154,7 @@
   "011_storage/006_undo:rules.to-history-on-commit": {
     "module": "011_storage/006_undo",
     "texts": [
-      "コミット",
+      "トランザクションの終わり (コミットか、全体のロールバック)",
       "更新 undo ログを History List の先頭に入れる"
     ]
   },
@@ -19092,6 +19122,7 @@
       "undo ログレコードが今のページに入らないとき",
       "足すページ",
       "削除マークつきのレコードと等しいキーの挿入",
+      "削除マークつきのレコードと等しい主キーの挿入が書く undo ログ",
       "undo ログレコードの番号",
       "次の undo ログレコードの番号",
       "undo ログへの書き込みの mini-transaction",
@@ -19100,6 +19131,9 @@
       "ステートメントの開始時点のセーブポイント",
       "undo ログレコードを戻す順",
       "全体を戻すときの番号の下限",
+      "戻し終えた undo ログレコードの切り捨て",
+      "切り捨てで空になったページ",
+      "戻した後の undo ログレコードの番号",
       "ステートメントだけを戻すときの止め方",
       "戻す値の作り方",
       "削除マークつきに戻したレコードの扱い",
@@ -19108,7 +19142,7 @@
       "全体を戻したトランザクションの終え方",
       "トランザクションの終わりの、undo ログの状態",
       "トランザクション番号を取る時点",
-      "コミットした undo ログの行き先",
+      "終わったトランザクションの更新 undo ログの行き先",
       "undo ログのページ数と undo スロット",
       "取っておく更新 undo ログの undo スロット",
       "History List の並び"
@@ -19142,7 +19176,7 @@
       "Consistent Read が、undo ログレコードから行の古い版を作って読む",
       "省く。行を読む操作と Read View は無い",
       "戻した undo ログレコードを切り捨てる時点",
-      "仕様書は定めていない。MySQL は、戻している途中にも、何ページかごとに切り捨てる",
+      "undo ログのページを 1 つ戻し終えるたびと、戻すレコードがなくなったときに切り捨てる",
       "戻し終えた後に、1 回だけ切り捨てる",
       "ほかのトランザクションが変えた行への変更",
       "行ロックが解放されるまで待つ",

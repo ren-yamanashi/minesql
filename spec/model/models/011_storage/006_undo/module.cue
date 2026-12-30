@@ -190,7 +190,7 @@ elements: {
 		refs:     [{kind: "module", target: "011_storage/007_mvcc"}]
 		source: [
 			{section: "undo ログ", lines: [8]},
-			{section: "ロールバック", lines: [278]},
+			{section: "ロールバック", lines: [279]},
 		]
 	}
 	"purge": {
@@ -382,12 +382,12 @@ relations: {
 
 references: {
 	"refman-undo-logs-ja": {
-		source: {section: "参考資料", lines: [300]}
+		source: {section: "参考資料", lines: [305]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.6 undo ログ"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-undo-logs.html"
 	}
 	"refman-undo-tablespaces": {
-		source: {section: "参考資料", lines: [301]}
+		source: {section: "参考資料", lines: [306]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3.4 Undo Tablespaces"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-undo-tablespaces.html"
 	}
@@ -412,7 +412,7 @@ excluded: {
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の no-xa が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [85, 86, 87, 141, 142, 207, 295]
+		lines:  [85, 86, 87, 141, 142, 207, 300]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}
