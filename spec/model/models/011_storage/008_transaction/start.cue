@@ -17,12 +17,12 @@ rules: {
 	"committed-state": {
 		of:        "transaction.trx"
 		shape:     "invariant"
-		statement: "コミット済みは、一覧から外してから未開始に戻るまでの短い間の状態"
+		statement: "コミット済みは、ID の配列から外してから未開始に戻るまでの短い間の状態"
 		links: [
 			{to: "rules.states", as: "refines"},
 			{to: "elements.transaction.trx", part: "attributes.状態"},
-			{to: "elements.transaction.activeList"},
-			{to: "flows.commit", part: "steps.leave-list"},
+			{to: "elements.transaction.activeList.ids"},
+			{to: "flows.commit", part: "steps.leave-ids"},
 			{to: "flows.commit", part: "steps.back-to-not-started"},
 		]
 		source: {section: "トランザクションの状態", lines: [71]}
@@ -34,7 +34,7 @@ rules: {
 		sequence:  ["コミット済みにする", "行ロックを解放する"]
 		links: [
 			{to: "rules.committed-state"},
-			{to: "flows.commit", part: "steps.leave-list"},
+			{to: "flows.commit", part: "steps.leave-ids"},
 			{to: "flows.commit", part: "steps.release-locks"},
 			{to: "elements.lock"},
 		]
@@ -123,20 +123,21 @@ rules: {
 		of:    "transaction.trx"
 		shape: "reaction"
 		on:    "トランザクションを始める"
-		when:  "最初の操作が挿入"
+		when:  "最初の操作が挿入か、DDL のトランザクションか、ストレージエンジンが内部で始めるトランザクション"
 		then: [
 			"読み書きとして始める",
+			"ロールバックセグメントを割り当てる",
 			"トランザクション ID を払い出す",
-			"一覧に追加する",
+			"進行中の読み書きのトランザクションの一覧に追加する",
 		]
-		notes: ["DDL のトランザクションと、ストレージエンジンが内部で始めるトランザクションも同じ"]
 		links: [
 			{to: "responsibilities.start", as: "refines"},
 			{to: "rules.start-read-only"},
 			{to: "rules.id-timing"},
 			{to: "elements.transaction.trx", part: "attributes.トランザクション ID"},
 			{to: "elements.transaction.activeList"},
-			{to: "elements.ddl", from: "notes.1"},
+			{to: "elements.undo"},
+			{to: "elements.ddl", from: "when"},
 		]
 		source: {section: "開始と読み取り専用", lines: [87, 88, 89]}
 	}

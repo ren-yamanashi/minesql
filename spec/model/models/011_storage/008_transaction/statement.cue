@@ -85,7 +85,7 @@ rules: {
 		shape: "reaction"
 		on:    "ステートメントの終わり"
 		then:  "制約の検査のロックを受け継ぐ印を消す"
-		notes: ["印は READ COMMITTED でだけ付く"]
+		notes: ["印は分離レベルによらず付き、READ COMMITTED でだけ使う"]
 		actor: "ストレージエンジン"
 		refs:  [{kind: "module", target: "011_storage/007_lock"}]
 		links: [

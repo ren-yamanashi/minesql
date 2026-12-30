@@ -20,22 +20,35 @@ flows: {
 				kind:  "action"
 				text:  "mini-transaction をコミットする"
 				actor: "トランザクション"
-				next:  "leave-list"
+				next:  "leave-ids"
 				links: [{to: "rules.commit-point"}]
 			}
-			"leave-list": {
+			"leave-ids": {
 				kind:      "action"
-				text:      "一覧から外し、Read View を閉じ、状態をコミット済みにする"
+				text:      "ID の配列から外し、Read View を閉じ、状態をコミット済みにする"
 				actor:     "トランザクション"
-				recipient: "一覧"
-				next:      "release-locks"
+				recipient: "進行中の読み書きのトランザクションの一覧"
+				next:      "leave-table-and-numbers"
 				links: [
-					{to: "elements.transaction.activeList"},
+					{to: "elements.transaction.activeList.ids"},
 					{to: "elements.readView"},
 					{to: "elements.transaction.trx", part: "attributes.Read View"},
 					{to: "elements.transaction.trx", part: "attributes.状態"},
 					{to: "rules.leave-order"},
 					{to: "rules.committed-state"},
+				]
+			}
+			"leave-table-and-numbers": {
+				kind:      "action"
+				text:      "ID から引く表と番号の一覧から外す"
+				actor:     "トランザクション"
+				recipient: "進行中の読み書きのトランザクションの一覧"
+				next:      "release-locks"
+				links: [
+					{to: "elements.transaction.activeList.table"},
+					{to: "elements.transaction.activeList.numbers"},
+					{to: "rules.leave-order"},
+					{to: "rules.stay-in-numbers"},
 				]
 			}
 			"release-locks": {
@@ -88,7 +101,7 @@ flows: {
 			{to: "rules.commit-instruction"},
 			{to: "rules.commit-without-write"},
 		]
-		source: {section: "コミット", lines: [168, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183]}
+		source: {section: "コミット", lines: [168, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184]}
 	}
 }
 
@@ -122,7 +135,7 @@ rules: {
 			{to: "elements.transaction.activeList.numbers"},
 			{to: "elements.undo"},
 		]
-		source: {section: "コミット", lines: [186]}
+		source: {section: "コミット", lines: [187]}
 	}
 	"commit-point": {
 		of:        "transaction.trx"
@@ -132,7 +145,7 @@ rules: {
 			{to: "flows.commit", part: "steps.commit-mini-transaction"},
 			{to: "elements.undo"},
 		]
-		source: {section: "コミット", lines: [187]}
+		source: {section: "コミット", lines: [188]}
 	}
 	"durable-commit": {
 		of:        "transaction.trx"
@@ -143,7 +156,7 @@ rules: {
 			{to: "flows.commit", part: "steps.sync-redo"},
 			{to: "elements.redo"},
 		]
-		source: {section: "コミット", lines: [188]}
+		source: {section: "コミット", lines: [189]}
 	}
 	"sync-after-release": {
 		of:        "transaction.trx"
@@ -157,7 +170,7 @@ rules: {
 			{to: "elements.lock"},
 			{to: "elements.redo"},
 		]
-		source: {section: "コミット", lines: [189, 190]}
+		source: {section: "コミット", lines: [190, 191]}
 	}
 	"commit-without-write": {
 		of:        "transaction.trx"
@@ -167,7 +180,7 @@ rules: {
 			{to: "rules.commit-without-write-order"},
 			{to: "elements.redo"},
 		]
-		source: {section: "コミット", lines: [191]}
+		source: {section: "コミット", lines: [192]}
 	}
 	"commit-without-write-order": {
 		of:        "transaction.trx"
@@ -180,7 +193,7 @@ rules: {
 		]
 		rows: [
 			{when: ["no", "no"], then: ["行ロックを解放する", "Read View を閉じる", "未開始に戻る"]},
-			{when: ["yes", "no"], then: ["一覧から外す", "Read View を閉じる", "行ロックを解放する", "未開始に戻る"]},
+			{when: ["yes", "no"], then: ["ID の配列から外す", "Read View を閉じる", "ID から引く表から外す", "行ロックを解放する", "未開始に戻る"]},
 			{when: ["no", "yes"], then: ["Read View を閉じる", "未開始に戻る"]},
 		]
 		reasons: [{part: "rows.3", text: "行ロックを持たないので"}]
@@ -194,6 +207,6 @@ rules: {
 			{to: "elements.transaction.trx", part: "attributes.状態"},
 			{to: "rules.reuse"},
 		]
-		source: {section: "コミット", lines: [192, 193, 194]}
+		source: {section: "コミット", lines: [193, 194, 195]}
 	}
 }

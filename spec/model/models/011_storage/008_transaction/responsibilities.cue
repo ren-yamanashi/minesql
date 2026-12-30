@@ -54,7 +54,8 @@ responsibilities: {
 		links: [
 			{to: "rules.start-read-write"},
 			{to: "rules.switch-steps"},
-			{to: "flows.commit", part: "steps.leave-list"},
+			{to: "flows.commit", part: "steps.leave-ids"},
+			{to: "flows.commit", part: "steps.leave-table-and-numbers"},
 			{to: "rules.leave-order"},
 		]
 		source: {section: "担うこと", lines: [22]}
@@ -137,14 +138,14 @@ rationales: {
 	"start-read-only": {
 		of:      "transaction.trx"
 		claim:   "読むだけのトランザクションには ID を払い出さない"
-		reasons: [{kind: "consequence", text: "読むだけのトランザクションは一覧に入らず、ほかのトランザクションの Read View を大きくしない"}]
+		reasons: [{kind: "consequence", text: "読むだけのトランザクションは進行中の読み書きのトランザクションの一覧に入らず、ほかのトランザクションの Read View を大きくしない"}]
 		links: [
 			{to: "rules.start-read-only"},
 			{to: "rules.read-only-not-in-list"},
 			{to: "rules.id-timing"},
 			{to: "elements.readView"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [226, 227]}
+		source: {section: "MySQL の設計の要点", lines: [227, 228]}
 	}
 	"commit-by-undo-state": {
 		of:      "transaction.trx"
@@ -156,7 +157,7 @@ rationales: {
 			{to: "elements.undo"},
 			{to: "elements.redo"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [228]}
+		source: {section: "MySQL の設計の要点", lines: [229]}
 	}
 	"release-before-sync": {
 		of:       "transaction.trx"
@@ -171,7 +172,7 @@ rationales: {
 			{to: "elements.redo"},
 			{to: "elements.lock"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [229, 230]}
+		source: {section: "MySQL の設計の要点", lines: [230, 231]}
 	}
 	"write-counter-sparsely": {
 		of:         "transaction.idCounter"
@@ -182,7 +183,7 @@ rationales: {
 			{to: "rules.write-counter"},
 			{to: "rules.counter-at-startup"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [231, 232]}
+		source: {section: "MySQL の設計の要点", lines: [232, 233]}
 	}
 	"distinguish-by-lower-bound": {
 		of:    "transaction.savepoint"
@@ -192,7 +193,7 @@ rationales: {
 			{to: "rules.whole-rollback-bound"},
 			{to: "rules.savepoint-lower-bound"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [233]}
+		source: {section: "MySQL の設計の要点", lines: [234]}
 	}
 	"same-as-innodb": {
 		of:    "transaction"
@@ -205,7 +206,7 @@ rationales: {
 			{to: "rules.statement-savepoint-only", from: "notes.1"},
 			{to: "rules.switch-before-row-lock", from: "notes.1"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [237, 238]}
+		source:           {section: "MineSQL の設計の要点", lines: [238, 239]}
 		differsFromMySQL: ["notes.1"]
 	}
 }

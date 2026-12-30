@@ -75,7 +75,7 @@ rules: {
 		]
 		source: [
 			{section: "ID のカウンタ", lines: [119, 120]},
-			{section: "起動時の ID のカウンタ", lines: [219, 220]},
+			{section: "起動時の ID のカウンタ", lines: [220, 221]},
 		]
 	}
 	"write-back-at-startup": {
@@ -94,7 +94,7 @@ rules: {
 		]
 		source: [
 			{section: "ID のカウンタ", lines: [121, 122]},
-			{section: "起動時の ID のカウンタ", lines: [221]},
+			{section: "起動時の ID のカウンタ", lines: [222]},
 		]
 	}
 	"system-page-position": {
@@ -160,7 +160,8 @@ rules: {
 			{to: "rules.number-before-state"},
 			{to: "elements.transaction.activeList.ids"},
 			{to: "elements.transaction.activeList.table"},
-			{to: "flows.commit", part: "steps.leave-list"},
+			{to: "flows.commit", part: "steps.leave-ids"},
+			{to: "flows.commit", part: "steps.leave-table-and-numbers"},
 		]
 		source: {section: "構成要素", lines: [47]}
 	}
@@ -175,7 +176,8 @@ rules: {
 			{to: "responsibilities.manage-list", as: "refines"},
 			{to: "elements.transaction.activeList.ids"},
 			{to: "elements.transaction.activeList.numbers"},
-			{to: "flows.commit", part: "steps.leave-list"},
+			{to: "flows.commit", part: "steps.leave-ids"},
+			{to: "flows.commit", part: "steps.leave-table-and-numbers"},
 			{to: "rules.smallest-number"},
 			{to: "elements.undo"},
 		]

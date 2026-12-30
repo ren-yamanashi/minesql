@@ -152,7 +152,7 @@ elements: {
 		]
 		source: [
 			{section: "トランザクション", lines: [6]},
-			{section: "コミット", lines: [173, 195]},
+			{section: "コミット", lines: [173, 196]},
 		]
 	}
 	"readView": {
@@ -164,7 +164,7 @@ elements: {
 			{to: "rules.copy-ids"},
 			{to: "rules.smallest-number"},
 			{to: "rules.rewrite-view-creator"},
-			{to: "flows.commit", part: "steps.leave-list"},
+			{to: "flows.commit", part: "steps.leave-ids"},
 			{to: "rules.commit-without-write-order"},
 		]
 		source: [
@@ -199,7 +199,7 @@ elements: {
 		]
 		source: [
 			{section: "トランザクション", lines: [7]},
-			{section: "コミット", lines: [176, 195]},
+			{section: "コミット", lines: [176, 196]},
 		]
 	}
 	"recovery": {
@@ -209,7 +209,7 @@ elements: {
 		refs:     [{kind: "module", target: "011_storage/010_recovery"}]
 		source: [
 			{section: "トランザクション", lines: [8]},
-			{section: "起動時の ID のカウンタ", lines: [222]},
+			{section: "起動時の ID のカウンタ", lines: [223]},
 		]
 	}
 	"ddl": {
@@ -265,7 +265,8 @@ relations: {
 		links: [
 			{to: "rules.start-read-write"},
 			{to: "rules.switch-steps"},
-			{to: "flows.commit", part: "steps.leave-list"},
+			{to: "flows.commit", part: "steps.leave-ids"},
+			{to: "flows.commit", part: "steps.leave-table-and-numbers"},
 		]
 		source: {section: "構成要素", lines: [59]}
 	}
@@ -311,12 +312,12 @@ relations: {
 
 references: {
 	"refman-ja-transaction-model": {
-		source: {section: "参考資料", lines: [242]}
+		source: {section: "参考資料", lines: [243]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.7.2 InnoDB のトランザクションモデル"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-transaction-model.html"
 	}
 	"refman-transaction-model": {
-		source: {section: "参考資料", lines: [243]}
+		source: {section: "参考資料", lines: [244]}
 		title:  "MySQL 8.4 Reference Manual: 17.7.2 InnoDB Transaction Model"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-model.html"
 	}

@@ -10,7 +10,7 @@ rules: {
 			{to: "rules.rollback-order"},
 			{to: "elements.transaction.trx", part: "attributes.ステートメントの開始時点のセーブポイント"},
 		]
-		source: {section: "ロールバック", lines: [199]}
+		source: {section: "ロールバック", lines: [200]}
 	}
 	"rollback-order": {
 		of:        "transaction.trx"
@@ -22,7 +22,7 @@ rules: {
 			{to: "rules.savepoint-lower-bound"},
 			{to: "elements.undo"},
 		]
-		source: {section: "ロールバック", lines: [200]}
+		source: {section: "ロールバック", lines: [201]}
 	}
 	"whole-rollback-bound": {
 		of:         "transaction.trx"
@@ -34,7 +34,7 @@ rules: {
 			{to: "rules.rollback-order", as: "refines"},
 			{to: "rules.savepoint-lower-bound"},
 		]
-		source: {section: "ロールバック", lines: [201]}
+		source: {section: "ロールバック", lines: [202]}
 	}
 	"whole-rollback-end": {
 		of:        "transaction.trx"
@@ -42,16 +42,17 @@ rules: {
 		on:        "トランザクション全体のロールバック"
 		statement: "undo ログを戻した後に、コミットと同じ手順で終える"
 		sequence:  ["undo ログを戻す", "コミットと同じ手順で終える"]
-		notes:     ["一覧から外し、行ロックを解放する"]
+		notes:     ["トランザクションの一覧から外し、行ロックを解放する"]
 		links: [
 			{to: "rules.rollback-order"},
 			{to: "flows.commit"},
-			{to: "flows.commit", part: "steps.leave-list", from: "notes.1"},
+			{to: "flows.commit", part: "steps.leave-ids", from: "notes.1"},
+			{to: "flows.commit", part: "steps.leave-table-and-numbers", from: "notes.1"},
 			{to: "flows.commit", part: "steps.release-locks", from: "notes.1"},
 			{to: "elements.undo"},
 			{to: "elements.lock", from: "notes.1"},
 		]
-		source: {section: "ロールバック", lines: [202, 203]}
+		source: {section: "ロールバック", lines: [203, 204]}
 	}
 	"whole-rollback-sync": {
 		of:        "transaction.trx"
@@ -66,7 +67,7 @@ rules: {
 			{to: "elements.redo"},
 			{to: "elements.transaction.trx", part: "attributes.状態"},
 		]
-		source: {section: "ロールバック", lines: [204]}
+		source: {section: "ロールバック", lines: [205]}
 	}
 	"statement-rollback-keeps-locks": {
 		of:        "transaction.trx"
@@ -77,7 +78,7 @@ rules: {
 			{to: "elements.lock"},
 			{to: "elements.transaction.trx", part: "attributes.行ロックの一覧"},
 		]
-		source: {section: "ロールバック", lines: [205]}
+		source: {section: "ロールバック", lines: [206]}
 	}
 	"convert-implicit": {
 		of:        "transaction.trx"
@@ -92,7 +93,7 @@ rules: {
 			{to: "elements.transaction.trx", part: "attributes.分離レベル"},
 			{to: "elements.lock"},
 		]
-		source: {section: "ロールバック", lines: [206, 207]}
+		source: {section: "ロールバック", lines: [207, 208]}
 	}
 	"rollback-instruction": {
 		of:        "transaction.trx"
@@ -105,7 +106,7 @@ rules: {
 			{to: "rules.same-rollback"},
 			{to: "rules.statement-rollback-outside-begin"},
 		]
-		source: {section: "ロールバック", lines: [208]}
+		source: {section: "ロールバック", lines: [209]}
 	}
 	"statement-rollback-outside-begin": {
 		of:        "transaction.trx"
@@ -117,7 +118,7 @@ rules: {
 			{to: "rules.whole-rollback-bound"},
 			{to: "rules.whole-rollback-end"},
 		]
-		source: {section: "ロールバック", lines: [209]}
+		source: {section: "ロールバック", lines: [210]}
 	}
 	"rollback-on-disconnect": {
 		of:    "transaction.trx"
@@ -130,7 +131,7 @@ rules: {
 			{to: "rules.whole-rollback-bound"},
 			{to: "rules.whole-rollback-end"},
 		]
-		source: {section: "ロールバック", lines: [210]}
+		source: {section: "ロールバック", lines: [211]}
 	}
 	"rollback-range": {
 		of:     "transaction.trx"
@@ -155,7 +156,7 @@ rules: {
 			{to: "rules.statement-rollback-keeps-locks"},
 			{to: "elements.executor"},
 		]
-		source: {section: "ロールバック", lines: [211, 212, 213, 215]}
+		source: {section: "ロールバック", lines: [212, 213, 214, 216]}
 	}
 	"timeout-rollback-config": {
 		of:        "transaction.trx"
@@ -167,7 +168,7 @@ rules: {
 			{to: "rules.rollback-range", part: "rows.ロック待ちのタイムアウト", as: "refines"},
 			{to: "elements.lock"},
 		]
-		source:           {section: "ロールバック", lines: [214]}
+		source:           {section: "ロールバック", lines: [215]}
 		differsFromMySQL: true
 	}
 }

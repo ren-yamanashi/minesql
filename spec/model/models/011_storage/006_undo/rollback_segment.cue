@@ -57,7 +57,7 @@ rules: {
 	"assign-segment": {
 		of:     "undo.rollbackSegment"
 		shape:  "reaction"
-		on:     "トランザクションを読み書きに切り替える"
+		on:     "トランザクションが読み書きになる"
 		then:   "ロールバックセグメントを順番に選んで割り当てる"
 		actor:  "ストレージエンジン"
 		links:  [{to: "elements.transaction"}]
