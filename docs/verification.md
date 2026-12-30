@@ -50,9 +50,9 @@ A step from one form to the next can lose a statement or change what a statement
   - `vp run check:review` is the last step of CI, so a missing record blocks only the merge. `vp run check`, the tests and the lint do not need the record
   - The reviewing agent reviews once for a pull request, when the change is finished, and not for each commit
   - The reviewing agent reads only what changed since the last record. The commit that made the record gives the changed lines
-  - Each review has its own files (`.markgate.yml`), so a change of other files asks for no review. A change of a page asks for a review (`verify-page-texts`) only when it changes a text, a change of the specification of a module asks for `verify-spec-against-mysql` and `verify-model`, and a change of the model of a module asks for `verify-model`, `verify-properties`, `verify-coverage` and, when it changes a text, `verify-page-texts`
+  - Each review has its own files (`.markgate.yml`), so a change of other files asks for no review. A change of a page asks for a review only when it changes a text (`verify-page-texts`) or the property-based tests of the page (`verify-properties`), a change of the table of a module (`spec/visualize/coverage/`) asks for `verify-coverage`, a change of the specification of a module asks for `verify-spec-against-mysql` and `verify-model`, and a change of the model of a module asks for `verify-model`, `verify-properties`, `verify-coverage` and, when it changes a text, `verify-page-texts`
 - The record verifies that a review was done on exactly the current files. The record does not verify that the reviewing agent found every difference
-- The first records of `verify-spec-against-mysql` and `verify-properties` were made on 2026-12-28 without a review, as the point that the later records start from. The two reviews cover what changes after that day, and the sentences of the specification and the properties written before that day are not reviewed by the two skills
+- The first records of `verify-spec-against-mysql` and `verify-properties` were made without a review, as the point that the later records start from. The two reviews cover what changes after the first record of a module, and the sentences of the specification and the properties written before it are not reviewed by the two skills
 
 ## Example-based tests
 
