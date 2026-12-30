@@ -3,14 +3,14 @@ package model
 module: {
 	name:    "undo ログ"
 	file:    "spec/docs/011_storage/006_undo/undo_log.md"
-	summary: "行の変更前の版を undo ログに残し、ロールバックで行を変更前の値に戻す。undo ログの割り当てと undo ログレコードの形式、History List の形と、コミットした undo ログを History List に入れる処理を定める"
+	summary: "行の変更前のバージョンを undo ログに残し、ロールバックで行を変更前の値に戻す。undo ログの割り当てと undo ログレコードの形式、History List の形と、コミットした undo ログを History List に入れる処理を定める"
 	source:  {section: "undo ログ", lines: [3, 4, 5]}
 }
 
 elements: {
 	"undo": {
 		name:    "undo ログ"
-		summary: "行の変更前の版を undo ログに残し、ロールバックで行を変更前の値に戻す"
+		summary: "行の変更前のバージョンを undo ログに残し、ロールバックで行を変更前の値に戻す"
 		links: [
 			{to: "elements.undo.log"},
 			{to: "flows.rollback"},

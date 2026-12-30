@@ -14,6 +14,7 @@ type Props = {
 
 const ROW = 50;
 const TOP = 104;
+const WIDTH = 212;
 
 /** A record of a secondary index over the versions of its row, with which of them have the value of the record. */
 export function Versions({ record, versions, result, label }: Props) {
@@ -23,29 +24,29 @@ export function Versions({ record, versions, result, label }: Props) {
       <Box
         x={10}
         y={24}
-        width={190}
+        width={WIDTH}
         height={44}
         lines={[`値 ${record.value}`, record.isDeleteMarked ? "削除マークつき" : "削除マークなし"]}
         isMarked
       />
-      <Label x={10} y={TOP - 10} text="クラスタ化インデックスの版 (上ほど新しい)" anchor="start" />
+      <Label x={10} y={TOP - 10} text="クラスタ化インデックスのバージョン (上ほど新しい)" anchor="start" />
       {versions.map(({ id, value, said }, at) => {
         const y = TOP + at * ROW;
         const isEqual = said === undefined && value === record.value;
         const compared = isEqual ? `値 ${record.value} と等しい` : "等しくない";
         return (
           <g key={id}>
-            {at > 0 && <Flow d={`M105 ${y - ROW + 34} V${y - 3}`} />}
+            {at > 0 && <Flow d={`M116 ${y - ROW + 34} V${y - 3}`} />}
             <Box
               x={10}
               y={y}
-              width={190}
+              width={WIDTH}
               height={34}
-              lines={[`${at === 0 ? "今の版" : `${at} つ前の版`} (ID ${id}): 値 ${value}`]}
+              lines={[`${at === 0 ? "今のバージョン" : `${at} つ前のバージョン`} (ID ${id}): 値 ${value}`]}
               kind={said === undefined ? "memory" : "off"}
               isMarked={isEqual}
             />
-            <Label x={212} y={y + 21} text={said ?? compared} anchor="start" isMuted={!isEqual} isStrong={isEqual} />
+            <Label x={232} y={y + 21} text={said ?? compared} anchor="start" isMuted={!isEqual} isStrong={isEqual} />
           </g>
         );
       })}

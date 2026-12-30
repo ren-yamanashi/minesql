@@ -32,13 +32,13 @@ function readByView(trace: Trace, name: Name, row: number): void {
   const at = versions.findIndex(({ by }) => sees(view, by));
   const { value, by } = versions[at];
   trace.show({
-    text: `行 ${row} の、Read View から見える版を読む`,
+    text: `行 ${row} の、Read View から見えるバージョンを読む`,
     note: `${isOld ? "前に作った Read View を使う。" : ""}${
-      at === 0 ? "最も新しい版が見える" : `ID ${versions[0].by} の変更は見えないので、前の版を読む`
+      at === 0 ? "最も新しいバージョンが見える" : `ID ${versions[0].by} の変更は見えないので、前のバージョンを読む`
     }`,
     focus: { names: [name], views: [name] },
   });
-  trace.end(`行 ${row} の値は ${value} (ID ${by} が書いた版)`);
+  trace.end(`行 ${row} の値は ${value} (ID ${by} が書いたバージョン)`);
 }
 
 /** The work of the statement on its row, once it has the lock that it needs. */
@@ -49,11 +49,11 @@ export function workOnRow(trace: Trace, name: Name, statement: Statement): void 
   if (kind === "read") {
     const [{ value, by }] = versions;
     trace.show({
-      text: `行 ${row} の、最も新しい版を読む`,
+      text: `行 ${row} の、最も新しいバージョンを読む`,
       note: "ロックを取る読み取りは、Read View を使わない",
       focus: { names: [name] },
     });
-    trace.end(`行 ${row} の値は ${value} (ID ${by} が書いた版)`);
+    trace.end(`行 ${row} の値は ${value} (ID ${by} が書いたバージョン)`);
     return;
   }
   trace.set(name, {

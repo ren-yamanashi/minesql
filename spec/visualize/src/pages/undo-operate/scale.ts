@@ -70,7 +70,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   },
   {
     name: "行の読み取り",
-    real: "Consistent Read が、undo ログレコードから行の古い版を作って読む",
+    real: "Consistent Read が、undo ログレコードから行の古いバージョンを作って読む",
     here: "省く。行を読む操作と Read View は無い",
   },
   {
@@ -90,7 +90,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   },
   {
     name: "削除マークつきに戻した行",
-    real: "戻した版を見る Read View が無ければ、レコードを消す",
+    real: "戻したバージョンを見る Read View が無ければ、レコードを消す",
     here: "判定せずに、残したままにする",
   },
   {

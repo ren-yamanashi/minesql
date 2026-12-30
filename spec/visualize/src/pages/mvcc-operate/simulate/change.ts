@@ -84,7 +84,7 @@ export function changeRow(trace: Trace, by: SessionId, change: Change): void {
       "return-pointer",
     ),
     text: `${kind === "insert" ? "挿入 undo ログ" : "更新 undo ログ"}に、変更前の行を書く`,
-    note: `番号 ${no} の undo ログレコードで、種類は「${recordText[recordKind]}」。${now === undefined ? "変更前の行は無い" : `変更前の版は、トランザクション ${now.by} が書いた、値 ${now.value} の版`}`,
+    note: `番号 ${no} の undo ログレコードで、種類は「${recordText[recordKind]}」。${now === undefined ? "変更前の行は無い" : `変更前のバージョンは、トランザクション ${now.by} が書いた、値 ${now.value} のバージョン`}`,
     rules: [
       { rule: "log-by-operation", part: kind === "insert" ? "rows.挿入" : "rows.更新と削除マーク" },
       ...(recordKind === "update-deleted" ? [{ rule: "log-of-insert-over-delete-marked" }] : []),
@@ -99,9 +99,9 @@ export function changeRow(trace: Trace, by: SessionId, change: Change): void {
   trace.show({
     path: visits("modify-row", "change-record"),
     text: changedText(change, now, value),
-    note: `B+Tree のレコードが、トランザクション ${id} の版になる${now === undefined ? "" : "。変更前の版は、undo ログレコードから作れる間だけ残る"}`,
+    note: `B+Tree のレコードが、トランザクション ${id} のバージョンになる${now === undefined ? "" : "。変更前のバージョンは、undo ログレコードから作れる間だけ残る"}`,
     rules: [{ rule: "record-system-columns" }],
     focus: { versions: [{ row, at: 0 }] },
   });
-  trace.end(`行 ${row} に、トランザクション ${id} の版が加わった`);
+  trace.end(`行 ${row} に、トランザクション ${id} のバージョンが加わった`);
 }

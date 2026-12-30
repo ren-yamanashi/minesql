@@ -121,11 +121,11 @@ rules: {
 		on:    "READ COMMITTED で、UPDATE がクラスタ化インデックスを走査する"
 		then: [
 			"ほかのトランザクションがロックしているレコードを待たない",
-			"ストレージエンジンは、そのレコードの最後にコミットされた版を返す",
+			"ストレージエンジンは、そのレコードの最後にコミットされたバージョンを返す",
 		]
 		notes: [
 			"一意なキーの等値検索では待つ",
-			"コミットされた版が無ければ、ストレージエンジンは次のレコードへ進む",
+			"コミットされたバージョンが無ければ、ストレージエンジンは次のレコードへ進む",
 		]
 		links: [
 			{to: "rules.read-committed-record-only"},
@@ -136,8 +136,8 @@ rules: {
 	"rc-update-recheck": {
 		of:        "lock.rowLock"
 		shape:     "ordered-trial"
-		on:        "READ COMMITTED で、ストレージエンジンが、ほかのトランザクションがロックしているレコードの最後にコミットされた版を返した"
-		cases:     [{when: "その版が WHERE に合う", then: "サーバーは同じレコードをロックを取って読み直す"}]
+		on:        "READ COMMITTED で、ストレージエンジンが、ほかのトランザクションがロックしているレコードの最後にコミットされたバージョンを返した"
+		cases:     [{when: "そのバージョンが WHERE に合う", then: "サーバーは同じレコードをロックを取って読み直す"}]
 		otherwise: "サーバーはロックを待たずに次のレコードへ進む"
 		actor:     "サーバー"
 		links:     [{to: "rules.rc-update-no-wait", as: "follows"}]
@@ -146,7 +146,7 @@ rules: {
 	"consistent-read-no-lock": {
 		of:        "lock.rowLock"
 		shape:     "invariant"
-		statement: "Consistent Read は行ロックを取らず、Read View で行の版を選ぶ"
+		statement: "Consistent Read は行ロックを取らず、Read View で行のバージョンを選ぶ"
 		links:     [{to: "rules.locks-by-statement", part: "rows.`SELECT`"}]
 		source:    {section: "ロック読み取りと更新・削除の探索", lines: [304]}
 	}

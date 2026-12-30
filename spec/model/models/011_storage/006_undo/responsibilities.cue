@@ -121,8 +121,8 @@ terms: {
 	}
 	"no-read-view-sees": {
 		of:         "undo"
-		name:       "戻した版を見る Read View がない"
-		definition: "戻した版のトランザクション ID が、パージ用の Read View から見える"
+		name:       "戻したバージョンを見る Read View がない"
+		definition: "戻したバージョンのトランザクション ID が、パージ用の Read View から見える"
 		refs:       [{kind: "module", target: "011_storage/007_mvcc"}]
 		links: [
 			{to: "rules.remove-restored-delete-marked", part: "when"},
@@ -137,7 +137,7 @@ rationales: {
 	"separate-insert-update": {
 		of:      "undo.log"
 		claim:   "挿入と更新で undo ログを分ける"
-		because: ["挿入した行の古い版を見る Read View はないので、挿入 undo ログはコミットですぐ解放できる"]
+		because: ["挿入した行の古いバージョンを見る Read View はないので、挿入 undo ログはコミットですぐ解放できる"]
 		reasons: [{kind: "consequence", text: "パージが読むのは更新 undo ログだけになる"}]
 		refs:    [{kind: "module", target: "011_storage/007_mvcc"}]
 		links: [

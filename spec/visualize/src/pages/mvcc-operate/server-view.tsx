@@ -45,7 +45,9 @@ function RowView({ server, focus, row }: Props & { row: RowId }) {
           );
         })}
         {versions.length > 0 && (
-          <li className="mvcc-note">{end === "insert" ? "これより前に行は無い" : "これより前の版は、もう作れない"}</li>
+          <li className="mvcc-note">
+            {end === "insert" ? "これより前に行は無い" : "これより前のバージョンは、もう作れない"}
+          </li>
         )}
       </ol>
     </li>
@@ -84,9 +86,10 @@ export function ServerView({ server, focus = {} }: { server: Server; focus?: Foc
     <div className="mvcc-server">
       <SessionsView server={server} focus={focus} />
       <h3>
-        行の版{" "}
+        行のバージョン{" "}
         <small>
-          左端が B+Tree のレコード。右へ、undo ログレコードから作れる古い版。ID は、版を書いたトランザクション
+          左端が B+Tree のレコード。右へ、undo ログレコードから作れる古いバージョン。ID
+          は、バージョンを書いたトランザクション
         </small>
       </h3>
       <ul className="mvcc-rows">

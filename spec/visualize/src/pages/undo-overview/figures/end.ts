@@ -45,7 +45,7 @@ export const endFigure: Figure = {
     {
       x: 40,
       y: 642,
-      text: "挿入した行の古い版を見る Read View は無いので、挿入 undo ログはパージを待たずに解放できる",
+      text: "挿入した行の古いバージョンを見る Read View は無いので、挿入 undo ログはパージを待たずに解放できる",
     },
   ],
 };

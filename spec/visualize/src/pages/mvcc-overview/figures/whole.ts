@@ -2,15 +2,23 @@ import type { Figure } from "../../redo-overview/figure";
 
 /** The versions of one row in the middle, with what reads them above and what removes them below. */
 export const wholeFigure: Figure = {
-  label: "1 つの行の版の並びと、それを読む処理、消す処理",
+  label: "1 つの行のバージョンの並びと、それを読む処理、消す処理",
   boxes: [
-    { x: 40, y: 50, width: 220, height: 70, name: "Consistent Read", lines: ["見える版を 1 つ選ぶ"], opens: "read" },
+    {
+      x: 40,
+      y: 50,
+      width: 220,
+      height: 70,
+      name: "Consistent Read",
+      lines: ["見えるバージョンを 1 つ選ぶ"],
+      opens: "read",
+    },
     { x: 390, y: 50, width: 220, height: 70, name: "Read View", lines: ["見える変更の範囲"], opens: "view" },
     { x: 780, y: 50, width: 200, height: 70, name: "トランザクション", kind: "outside" },
-    { x: 40, y: 240, width: 220, height: 80, name: "B+Tree のレコード", lines: ["最新の版"], kind: "outside" },
+    { x: 40, y: 240, width: 220, height: 80, name: "B+Tree のレコード", lines: ["最新のバージョン"], kind: "outside" },
     { x: 350, y: 206, width: 600, height: 134, name: "undo ログ", kind: "area" },
-    { x: 370, y: 246, width: 240, height: 70, lines: ["undo ログレコード", "1 つ前の版を作る"], kind: "full" },
-    { x: 690, y: 246, width: 240, height: 70, lines: ["undo ログレコード", "2 つ前の版を作る"], kind: "full" },
+    { x: 370, y: 246, width: 240, height: 70, lines: ["undo ログレコード", "1 つ前のバージョンを作る"], kind: "full" },
+    { x: 690, y: 246, width: 240, height: 70, lines: ["undo ログレコード", "2 つ前のバージョンを作る"], kind: "full" },
     {
       x: 40,
       y: 440,
@@ -29,7 +37,15 @@ export const wholeFigure: Figure = {
       lines: ["処理の済んだ undo ログ"],
       opens: "history",
     },
-    { x: 720, y: 440, width: 230, height: 70, name: "パージ", lines: ["要らなくなった版を消す"], opens: "purge" },
+    {
+      x: 720,
+      y: 440,
+      width: 230,
+      height: 70,
+      name: "パージ",
+      lines: ["要らなくなったバージョンを消す"],
+      opens: "purge",
+    },
   ],
   lines: [
     { path: "M780 85 H613" },
@@ -47,7 +63,7 @@ export const wholeFigure: Figure = {
   texts: [
     { x: 695, y: 76, text: "最初の読み取りで作る", anchor: "middle" },
     { x: 326, y: 76, text: "判定に使う", anchor: "middle" },
-    { x: 162, y: 184, text: "新しい版から順に見る" },
+    { x: 162, y: 184, text: "新しいバージョンから順に見る" },
     { x: 305, y: 272, text: "指す", anchor: "middle" },
     { x: 648, y: 272, text: "指す", anchor: "middle" },
     { x: 740, y: 161, text: "最も古いものをコピーする", anchor: "middle" },

@@ -25,12 +25,12 @@ flows: {
 			}
 			"return": {
 				kind:  "action"
-				text:  "その版を返す"
+				text:  "そのバージョンを返す"
 				links: [{to: "rules.skip-delete-marked"}]
 			}
 			"previous": {
 				kind: "action"
-				text: "ロールバックポインタから undo ログレコードを読み、1 つ前の版を作る"
+				text: "ロールバックポインタから undo ログレコードを読み、1 つ前のバージョンを作る"
 				next: "has-previous"
 				links: [
 					{to: "elements.undoLogRecord"},
@@ -40,7 +40,7 @@ flows: {
 			}
 			"has-previous": {
 				kind:     "decision"
-				question: "1 つ前の版があるか"
+				question: "1 つ前のバージョンがあるか"
 				yes:      "is-visible"
 				no:       "absent"
 				links: [
@@ -67,7 +67,7 @@ rules: {
 	"insert-has-no-previous": {
 		of:        "mvcc"
 		shape:     "invariant"
-		statement: "挿入の undo ログレコードに達したときは、1 つ前の版がない"
+		statement: "挿入の undo ログレコードに達したときは、1 つ前のバージョンがない"
 		refs:      [{kind: "module", target: "011_storage/006_undo"}]
 		links: [
 			{to: "flows.consistent-read", part: "steps.has-previous", as: "refines"},
@@ -121,7 +121,7 @@ rules: {
 		shape: "reaction"
 		on:    "セカンダリインデックスのレコードを読む"
 		when:  "ページが持つ最大のトランザクション ID では、見えると決まらない"
-		then:  "主キーでクラスタ化インデックスを引き直し、上の手順で版を選ぶ"
+		then:  "主キーでクラスタ化インデックスを引き直し、上の手順でバージョンを選ぶ"
 		refs:  [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
 			{to: "rules.secondary-visibility", as: "follows"},
@@ -134,7 +134,7 @@ rules: {
 	"previous-version-from-copy": {
 		of:        "mvcc"
 		shape:     "invariant"
-		statement: "1 つ前の版は、今の版のコピーに undo ログレコードの値を当てて作る"
+		statement: "1 つ前のバージョンは、今のバージョンのコピーに undo ログレコードの値を当てて作る"
 		refs:      [{kind: "module", target: "011_storage/006_undo"}]
 		links: [
 			{to: "elements.undoLogRecord"},
@@ -146,14 +146,14 @@ rules: {
 	"previous-version": {
 		of:     "mvcc"
 		shape:  "lookup"
-		name:   "undo ログレコードの種類ごとの 1 つ前の版"
+		name:   "undo ログレコードの種類ごとの 1 つ前のバージョン"
 		keys:   ["undo ログレコードの種類"]
-		values: ["1 つ前の版"]
+		values: ["1 つ前のバージョン"]
 		rows: [
 			{key: ["挿入"], value: ["ない"], notes: ["行はなかったものとして扱う"]},
-			{key: ["既存の行の更新"], value: ["更新したフィールドを変える前の値に戻した版"]},
-			{key: ["削除マークつきの行の更新"], value: ["更新したフィールドを変える前の値に戻し、削除マークの付いた版"]},
-			{key: ["削除マーク"], value: ["フィールドは変えず、削除マークを外した版"]},
+			{key: ["既存の行の更新"], value: ["更新したフィールドを変える前の値に戻したバージョン"]},
+			{key: ["削除マークつきの行の更新"], value: ["更新したフィールドを変える前の値に戻し、削除マークの付いたバージョン"]},
+			{key: ["削除マーク"], value: ["フィールドは変えず、削除マークを外したバージョン"]},
 		]
 		refs: [{kind: "module", target: "011_storage/006_undo"}]
 		links: [
@@ -182,9 +182,9 @@ rules: {
 	"insert-pointer-ends": {
 		of:    "mvcc"
 		shape: "reaction"
-		on:    "1 つ前の版を作る"
+		on:    "1 つ前のバージョンを作る"
 		when:  "ロールバックポインタが挿入 undo ログを指している"
-		then:  "undo ログレコードを読まずに 1 つ前の版はないと決める"
+		then:  "undo ログレコードを読まずに 1 つ前のバージョンはないと決める"
 		refs:  [{kind: "module", target: "011_storage/006_undo"}]
 		links: [
 			{to: "rules.previous-version", as: "refines"},
@@ -197,9 +197,9 @@ rules: {
 	"table-id-mismatch": {
 		of:    "mvcc"
 		shape: "reaction"
-		on:    "1 つ前の版を作る"
+		on:    "1 つ前のバージョンを作る"
 		when:  "undo ログレコードのテーブル ID がテーブルの ID と違う (テーブルを作り直した後)"
-		then:  "1 つ前の版はないとする"
+		then:  "1 つ前のバージョンはないとする"
 		refs:  [{kind: "module", target: "011_storage/006_undo"}]
 		links: [
 			{to: "rules.previous-version", as: "refines"},
@@ -211,8 +211,8 @@ rules: {
 	"skip-delete-marked": {
 		of:    "mvcc.readView"
 		shape: "reaction"
-		on:    "版を選んだ"
-		when:  "選んだ版に削除マークが付いている"
+		on:    "バージョンを選んだ"
+		when:  "選んだバージョンに削除マークが付いている"
 		then:  "その行を返さない"
 		actor: "ストレージエンジン"
 		refs:  [{kind: "module", target: "011_storage/004_btree"}]
@@ -228,12 +228,12 @@ rules: {
 		on:        "セカンダリインデックスから引き直したとき"
 		hitPolicy: "first"
 		conditions: [
-			"1 つ前の版まで戻った",
+			"1 つ前のバージョンまで戻った",
 			"セカンダリインデックスのレコードに削除マークが付いている",
 		]
 		rows: [
-			{when: ["yes", "any"], then: "選んだ版をセカンダリインデックスのレコードと比べる"},
-			{when: ["any", "yes"], then: "選んだ版をセカンダリインデックスのレコードと比べる"},
+			{when: ["yes", "any"], then: "選んだバージョンをセカンダリインデックスのレコードと比べる"},
+			{when: ["any", "yes"], then: "選んだバージョンをセカンダリインデックスのレコードと比べる"},
 		]
 		refs: [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
@@ -253,7 +253,7 @@ rules: {
 	"secondary-mismatch": {
 		of:    "mvcc.readView"
 		shape: "reaction"
-		on:    "選んだ版をセカンダリインデックスのレコードと比べる"
+		on:    "選んだバージョンをセカンダリインデックスのレコードと比べる"
 		when:  "違っている"
 		then:  "そのセカンダリインデックスのレコードからは行を返さない"
 		links: [

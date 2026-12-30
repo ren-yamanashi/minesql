@@ -91,7 +91,7 @@ export const implicitSecondary: Answer = {
         </Check>
       ),
       effect:
-        "ページの 12 は、ID 12 が同じページのほかのレコードを変えたため。値 20 のレコードを変えたかは、クラスタ化インデックスのレコードの古い版を undo ログから作って調べる",
+        "ページの 12 は、ID 12 が同じページのほかのレコードを変えたため。値 20 のレコードを変えたかは、クラスタ化インデックスのレコードの古いバージョンを undo ログから作って調べる",
       details: [{ rule: "implicit-secondary-look-up", part: "otherwise" }],
     },
     {

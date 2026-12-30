@@ -25,7 +25,7 @@
 
 - クラスタ化インデックスのレコードのトランザクション ID で判定する: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L5311-L5316)
 - セカンダリインデックスはページの最大のトランザクション ID で先に判定する: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L1001-L1021)
-- セカンダリインデックスのレコードを進行中のトランザクションが変えたかを、古い版をたどって調べる: [row0vers.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0vers.cc#L496-L519)、[row0vers.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0vers.cc#L232-L283)
+- セカンダリインデックスのレコードを進行中のトランザクションが変えたかを、古いバージョンをたどって調べる: [row0vers.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0vers.cc#L496-L519)、[row0vers.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0vers.cc#L232-L283)
 - 通常の行ロック (排他のレコードロック) への変換: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L5284-L5293)
 - 暗黙のロックを通常の行ロックに変える例の手順 (進行中のトランザクションの付与済みの X のレコードロックを作る): [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L5284-L5293)
 - 持ち主が十分に強い行ロックを持っていれば、暗黙のロックを変えるときに足さない: [lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L5284-L5291)

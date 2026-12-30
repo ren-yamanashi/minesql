@@ -326,7 +326,7 @@ elements: {
 	}
 	"lock": {name: "ロック", boundary: true, summary: "行ロックと、ロック待ちの調停", refs: [{kind: "module", target: "011_storage/008_lock"}], source: {section: "担わないこと", lines: [26]}}
 	"undo": {name: "undo ログ", boundary: true, summary: "undo ログの書き込み", refs: [{kind: "module", target: "011_storage/006_undo"}], source: {section: "担わないこと", lines: [27]}}
-	"mvcc": {name: "MVCC", boundary: true, summary: "Read View による版の選択", refs: [{kind: "module", target: "011_storage/007_mvcc"}], source: {section: "担わないこと", lines: [27]}}
+	"mvcc": {name: "MVCC", boundary: true, summary: "Read View による行のバージョンの選択", refs: [{kind: "module", target: "011_storage/007_mvcc"}], source: {section: "担わないこと", lines: [27]}}
 }
 
 relations: {
