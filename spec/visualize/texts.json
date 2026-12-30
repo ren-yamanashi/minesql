@@ -9218,7 +9218,9 @@
     "module": "011_storage/006_undo",
     "texts": [
       "トランザクション全体のロールバック",
-      "コミットと同じく、トランザクション番号を取り、更新 undo ログを History List に入れて終わる"
+      "トランザクションが更新 undo ログを持つ",
+      "コミットと同じく、トランザクション番号を取り、更新 undo ログを History List に入れて終わる",
+      "この文書のトランザクションの「コミット」は、この終わり方も含む"
     ]
   },
   "011_storage/006_undo:rules.own-mini-transaction": {

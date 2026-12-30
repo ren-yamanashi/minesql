@@ -61,7 +61,9 @@ rules: {
 		of:    "undo.log"
 		shape: "reaction"
 		on:    "トランザクション全体のロールバック"
+		when:  "トランザクションが更新 undo ログを持つ"
 		then:  "コミットと同じく、トランザクション番号を取り、更新 undo ログを History List に入れて終わる"
+		notes: ["この文書のトランザクションの「コミット」は、この終わり方も含む"]
 		links: [
 			{to: "rules.to-history-on-commit", as: "refines"},
 			{to: "terms.transaction-number"},
