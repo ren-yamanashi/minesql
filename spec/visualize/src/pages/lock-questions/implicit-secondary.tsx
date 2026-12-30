@@ -40,7 +40,7 @@ export const implicitSecondary: Answer = {
       を持たないので、ページが持つ最大のトランザクション ID から調べる。図の ID はトランザクション ID
     </p>
   ),
-  ask: "ページの最大の ID は、進行中の最小の ID より小さいか。小さくないなら、引いたレコードの ID は進行中で、そのトランザクションがこのレコードを変えたか",
+  ask: "ページの最大の ID は、進行中の最小の ID より小さいか。小さくないなら、クラスタ化インデックスから引いた ID は進行中で、そのトランザクションがこのセカンダリインデックスのレコードを変えたか",
   cases: [
     {
       id: "none",
@@ -61,8 +61,8 @@ export const implicitSecondary: Answer = {
     },
     {
       id: "active",
-      when: "引いたレコードの ID が進行中で、このレコードを変えた",
-      then: "その ID のトランザクションが持つ",
+      when: "引いた ID が進行中で、これを変えた",
+      then: "そのトランザクションが持つ",
       figure: (
         <Check
           newestOnPage={12}
@@ -78,7 +78,7 @@ export const implicitSecondary: Answer = {
     },
     {
       id: "unchanged",
-      when: "引いたレコードの ID が進行中だが、このレコードは変えていない",
+      when: "進行中だが、これを変えていない",
       then: "暗黙のロックは無い",
       figure: (
         <Check
@@ -95,7 +95,7 @@ export const implicitSecondary: Answer = {
     },
     {
       id: "ended",
-      when: "引いたレコードの ID が進行中でない",
+      when: "引いた ID が進行中でない",
       then: "暗黙のロックは無い",
       figure: (
         <Check
