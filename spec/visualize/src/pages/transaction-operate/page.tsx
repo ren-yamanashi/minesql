@@ -67,10 +67,10 @@ function Operate({ named }: { named: string | null }) {
         <ul className="operate-legend transaction-operate-legend">
           {NAMES.map((name) => (
             <li key={name} className={`is-by-${name}`}>
-              {name} と、その ID と番号
+              {name} と、その ID とトランザクション番号
             </li>
           ))}
-          <li className="is-ended">終わったトランザクションの ID と番号</li>
+          <li className="is-ended">終わったトランザクションの ID とトランザクション番号</li>
           <li className="is-empty">状態が未開始のトランザクション。次の値と、次の undo ログレコードも破線で描く</li>
           <li className="is-savepoint">セーブポイント。ステートメントだけを戻すと、ここから右を戻す</li>
           <li className="is-done">済んだ段</li>

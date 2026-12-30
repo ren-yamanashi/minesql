@@ -1,11 +1,12 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
+import { headingOf } from "../../operate/frame-text";
 import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { examples } from "../examples";
 import { flows, rules } from "../model-text";
 import { ruleTitle } from "../rule-title";
 import { FIRST_VALUE, MAX_RECORDS, type Name, NAMES, ROWS } from "../scale";
-import { isEnding, type Mode, sees, type Server, startServer } from "../server";
+import { isEnding, type Mode, type Server, startServer } from "../server";
 import { everyOperation, moves, play } from "../testing/play";
 import { after, canRun, type Operation, run, runAll } from "./run";
 import type { Frame } from "./trace";
@@ -161,30 +162,64 @@ describe("run", () => {
     });
   });
 
-  it("has every number that a Read View does not see at or above the limit of the Read View", async () => {
-    await fc.assert(
-      fc.property(moves, (list) => {
+  it("has every number that a Read View does not see at or above the limit of the Read View", () => {
+    return everyOperation(({ now, expected }) => {
+      for (const name of NAMES) {
         // GIVEN
-        const numberOf = new Map<number, number>();
-        play(list, ({ frames, now }) => {
-          for (const { server } of frames) {
-            for (const { id, number } of Object.values(server.transactions)) {
-              if (number !== undefined) numberOf.set(id, number);
-            }
-          }
+        const { view } = now.transactions[name];
+        if (view === undefined) continue;
+        const own = expected.of(name);
+        const hidden = expected.all.filter((one) => one !== own && !own?.committed?.has(one));
 
-          for (const { view } of Object.values(now.transactions)) {
-            if (view === undefined) continue;
-            // WHEN
-            const hidden = [...numberOf].filter(([id]) => !sees(view, id)).map(([, number]) => number);
+        // WHEN
+        const numbers = hidden.flatMap(({ number }) => (number === undefined ? [] : [number]));
 
-            // THEN
-            expect(hidden.filter((number) => number < view.numberLimit)).toEqual([]);
-          }
-        });
-      }),
-      { numRuns: 1000 },
-    );
+        // THEN
+        expect(numbers.filter((number) => number < view.numberLimit)).toEqual([]);
+      }
+    });
+  });
+
+  it("reads without a lock the newest version that was committed when the Read View was made, or its own", () => {
+    return everyOperation(({ operation, frames, expected }) => {
+      // GIVEN
+      if (operation.kind !== "statement") return;
+      const { by, statement } = operation;
+      if (statement.kind !== "read" || statement.mode !== undefined) return;
+      const { value, by: writer } = expected.seenBy(expected.of(by)!, statement.row);
+
+      // WHEN
+      const { result } = frames.at(-1)!;
+
+      // THEN
+      expect(result).toBe(`行 ${statement.row} の値は ${value} (ID ${writer} が書いた版)`);
+    });
+  });
+
+  it("reads its own change, and not one that was not committed when the Read View was made", () => {
+    // GIVEN
+    const cases: Record<string, [Operation[], string]> = {
+      "its own change after the Read View was made": [
+        [begin("T1"), read("T1", 1), end("T1"), change("T1", "update", 1), end("T1")],
+        "行 1 の値は 11 (ID 254 が書いた版)",
+      ],
+      "a change of a transaction that got its ID after the Read View was made": [
+        [begin("T1"), read("T1", 1), end("T1"), change("T2", "update", 1), end("T2"), ...commit("T2", 8)],
+        "行 1 の値は 10 (ID 253 が書いた版)",
+      ],
+      "a change of a transaction that was in the array when the Read View was made": [
+        [begin("T2"), change("T2", "update", 1), begin("T1")],
+        "行 1 の値は 10 (ID 253 が書いた版)",
+      ],
+    };
+
+    for (const [title, [before, expected]] of Object.entries(cases)) {
+      // WHEN
+      const { result } = framesOf(before, [read("T1", 1)]).at(-1)!;
+
+      // THEN
+      expect([title, result]).toEqual([title, expected]);
+    }
   });
 
   it("reads the same version of a row as long as the Read View is open, but for its own changes", async () => {
@@ -319,7 +354,12 @@ describe("run", () => {
 
     // THEN
     expect(results).toEqual([
-      ["読むだけのトランザクションは ID を得ない", "T1 の次のステートメントの開始時点は、番号 0", [], []],
+      [
+        "読むだけのトランザクションは ID を得ない",
+        "T1 の次のステートメントの開始時点は、undo ログレコードの番号 0",
+        [],
+        [],
+      ],
       ["途中で読み書きに切り替わる", "T1 が行 1 を更新した。ステートメントは、まだ終わっていない", [254], []],
       ["一覧から外す順の途中で Read View を作る", "行 1 の値は 11 (ID 254 が書いた版)", [], [255]],
       [
@@ -469,7 +509,7 @@ describe("run", () => {
         rollBack("T1", 9),
         [
           "same-rollback rollback-order whole-rollback-bound",
-          "number-timing number-before-state one-counter",
+          "whole-rollback-end number-timing number-before-state one-counter",
           "whole-rollback-end number-before-state",
           "commit-point",
           "committed-state leave-order stay-in-numbers",
@@ -499,6 +539,265 @@ describe("run", () => {
       // THEN
       expect([title, rulesOf(frames)]).toEqual([title, steps]);
     }
+  });
+
+  it("says in the heading and the note of a step what holds in its case", () => {
+    // GIVEN
+    const updated = (by: Name, row: number): Operation[] => [begin(by), change(by, "update", row), end(by)];
+    const inserted = [begin("T1"), change("T1", "insert", 5), end("T1")];
+    const locked = (mode: Mode): Operation[] => [begin("T1"), read("T1", 1, mode), end("T1")];
+    // The step is the last one of the operations. `undefined` stands for a step without a note
+    const cases: Record<string, [Operation[], [string, string | undefined]]> = {
+      "a start by an update": [
+        [begin("T1"), change("T1", "update", 1)],
+        ["行 1 を更新する", "番号 0 の undo ログレコードを書き、値を 10 から 11 に変える"],
+      ],
+      "an insertion": [
+        [begin("T1"), change("T1", "insert", 5)],
+        ["行 5 を挿入する", "番号 0 の undo ログレコードを書く。挿入したレコードは、暗黙のロックが守る"],
+      ],
+      "a read of the newest version": [
+        [begin("T1"), read("T1", 1)],
+        ["行 1 の、Read View から見える版を読む", "最も新しい版が見える"],
+      ],
+      "a read of an older version": [
+        [...updated("T2", 1), begin("T1"), read("T1", 1)],
+        ["行 1 の、Read View から見える版を読む", "ID 254 の変更は見えないので、前の版を読む"],
+      ],
+      "a second read of an older version": [
+        [begin("T1"), read("T1", 1), end("T1"), ...updated("T2", 1), read("T1", 1)],
+        [
+          "行 1 の、Read View から見える版を読む",
+          "前に作った Read View を使う。ID 254 の変更は見えないので、前の版を読む",
+        ],
+      ],
+      "an undo log of updates": [
+        [...updated("T1", 1), ...commit("T1")],
+        [
+          "mini-transaction で undo ログの状態を書き換え、更新 undo ログを History List に入れる",
+          "更新 undo ログは、トランザクション番号 255 で History List に入る",
+        ],
+      ],
+      "an undo log of insertions alone": [
+        [...inserted, ...commit("T1")],
+        [
+          "mini-transaction で、挿入 undo ログの状態を書き換える",
+          "更新 undo ログを持たないので、トランザクション番号は取らない",
+        ],
+      ],
+      "the mini-transaction of a commit": [
+        [...updated("T1", 1), ...commit("T1", 2)],
+        ["mini-transaction をコミットする", "ファイル上の構造でのコミットが成り立つ。redo ログは、まだ同期していない"],
+      ],
+      "the mini-transaction of a rollback": [
+        [...updated("T1", 1), ...rollBack("T1", 3)],
+        [
+          "mini-transaction をコミットする",
+          "変更を戻した状態で、ファイル上の構造でのコミットが成り立つ。redo ログは、まだ同期していない",
+        ],
+      ],
+      "leaving the array with a number and without a Read View": [
+        [...updated("T1", 1), ...commit("T1", 3)],
+        [
+          "ID の配列から外し、状態をコミット済みにする",
+          "ここから後に作る Read View は、ID 254 をコピーしないので、このトランザクションの変更が見える。トランザクション番号 255 は、番号の一覧にまだ残る",
+        ],
+      ],
+      "leaving the array with a Read View and without a number": [
+        [begin("T1"), read("T1", 1), end("T1"), change("T1", "insert", 5), end("T1"), ...commit("T1", 3)],
+        [
+          "ID の配列から外し、Read View を閉じ、状態をコミット済みにする",
+          "ここから後に作る Read View は、ID 254 をコピーしないので、このトランザクションの変更が見える",
+        ],
+      ],
+      "leaving the array in a rollback": [
+        [...inserted, ...rollBack("T1", 4)],
+        ["ID の配列から外し、状態をコミット済みにする", "ここから後に作る Read View は、ID 254 をコピーしない"],
+      ],
+      "leaving the list of the numbers as the last one": [
+        [...updated("T1", 1), ...commit("T1", 4)],
+        [
+          "ID から引く表と番号の一覧から外す",
+          "次に作る Read View のトランザクション番号の下限は、一覧が空になったので、次に払い出す値の 256 になる",
+        ],
+      ],
+      "leaving the list of the numbers before another one": [
+        [...updated("T1", 2), ...updated("T2", 3), ...commit("T1"), ...commit("T2"), ...commit("T1", 3)],
+        [
+          "ID から引く表と番号の一覧から外す",
+          "次に作る Read View のトランザクション番号の下限は、最小の番号 257 になる",
+        ],
+      ],
+      "leaving the table without a number": [
+        [...inserted, ...commit("T1", 4)],
+        ["ID から引く表から外す", "番号の一覧には入っていない。暗黙のロックも、この表で判定するので、ここで無くなる"],
+      ],
+      "a release that no transaction waits for": [
+        [...updated("T1", 1), ...commit("T1", 5)],
+        ["行ロックをすべて解放する", "行ロックを待っているトランザクションは無い"],
+      ],
+      "a release that ends a wait": [
+        [...updated("T1", 1), begin("T2"), change("T2", "update", 1), ...commit("T1", 5)],
+        ["行ロックをすべて解放する", "T2 の待ちが終わり、続きを進められる"],
+      ],
+      "a release without a row lock": [
+        [...inserted, ...commit("T1", 5)],
+        ["解放する行ロックは無い", undefined],
+      ],
+      "a release of a read-only transaction": [
+        [...locked("S"), ...commit("T1")],
+        ["行ロックをすべて解放する", "先に、状態をコミット済みにする。行ロックを待っているトランザクションは無い"],
+      ],
+      "closing the Read View of a read-only transaction": [
+        [begin("T1"), read("T1", 1), end("T1"), ...commit("T1", 2)],
+        ["Read View を閉じる", undefined],
+      ],
+      "no Read View to close, before the state": [
+        [...locked("X"), ...commit("T1", 2)],
+        ["閉じる Read View は無い", "続けて、状態をコミット済みにする"],
+      ],
+      "an undo log of insertions to dispose of": [
+        [...inserted, ...commit("T1", 6)],
+        [
+          "挿入 undo ログを解放するか、次のトランザクションのために取っておく",
+          "挿入した行の前の版を読む Read View は無いので、パージを待たない",
+        ],
+      ],
+      "no undo log of insertions": [
+        [...updated("T1", 1), ...commit("T1", 6)],
+        ["片付ける挿入 undo ログは無い", undefined],
+      ],
+      "the redo log of a commit": [
+        [...updated("T1", 1), ...commit("T1", 8)],
+        ["コミットの LSN まで redo ログを同期する", "redo ログがディスクに届き、コミットが永続になる"],
+      ],
+      "the redo log of a rollback": [
+        [...updated("T1", 1), ...rollBack("T1", 8)],
+        ["redo ログを同期する", "コミットと違い、状態を未開始に戻す前に同期する"],
+      ],
+      "the state of a transaction with an ID": [
+        [...updated("T1", 1), ...commit("T1", 7)],
+        ["状態を未開始に戻す", "ID を 254 から 0 に戻し、次のトランザクションに使い直す"],
+      ],
+      "the state of a transaction without an ID": [
+        [...locked("S"), ...commit("T1", 3)],
+        ["状態を未開始に戻す", "次のトランザクションに使い直す"],
+      ],
+      "the undoing of a statement": [
+        [...updated("T1", 1), change("T1", "update", 2), undo("T1")],
+        [
+          "番号 1 の undo ログレコードで、変更を戻す",
+          "セーブポイントの番号は 1。次の undo ログレコードの番号も 1 に戻る",
+        ],
+      ],
+      "the undoing of a whole transaction": [
+        [...updated("T1", 1), change("T1", "update", 2), end("T1"), ...rollBack("T1")],
+        [
+          "番号 1、0 の undo ログレコードで、変更を新しい順に戻す",
+          "undo ログレコードの番号の下限は 0。次の undo ログレコードの番号も 0 に戻る",
+        ],
+      ],
+      "nothing to undo": [
+        [begin("T1"), read("T1", 1), undo("T1")],
+        ["戻す undo ログレコードは無い", "このトランザクションの変更で、戻していないものは無い"],
+      ],
+    };
+
+    for (const [title, [list, expected]] of Object.entries(cases)) {
+      // WHEN
+      const frame = framesOf([], list).at(-1)!;
+
+      // THEN
+      expect([title, headingOf(flows, frame), frame.note]).toEqual([title, ...expected]);
+    }
+  });
+
+  it("says in the notes of the first steps of a statement what holds in its case", () => {
+    // GIVEN
+    const started = "T1 のトランザクションを、読み取り専用として始める";
+    const switched = "ID 254 を払い出し、ID の配列と ID から引く表に入れる";
+    const updated = (by: Name, row: number): Operation[] => [begin(by), change(by, "update", row), end(by)];
+    const cases: Record<string, [Operation[], Operation, [string, string][]]> = {
+      "an update as the first operation": [
+        [begin("T1")],
+        change("T1", "update", 1),
+        [
+          [started, "更新は、対象の行を探す読み取りから始まるので、ID は 0 のまま。一覧に入らない"],
+          ["T1 を、読み書きに切り替える", switched],
+          ["行 1 の X のレコードロックを取る", "衝突するロックは無い。T1 のトランザクションの終わりまで持つ"],
+        ],
+      ],
+      "a read as the first operation, with the limit of an empty list": [
+        [begin("T1")],
+        read("T1", 1),
+        [
+          [started, "最初の操作が読み取りなので、ID は 0 のまま。一覧に入らない"],
+          [
+            "Read View を作る",
+            "ID の配列 [] をコピーする。トランザクション番号の下限は、番号の一覧が空になった時点の、次に払い出す値 254",
+          ],
+        ],
+      ],
+      "a read outside a BEGIN": [
+        [],
+        read("T1", 1),
+        [[started, "ID は 0 のまま。BEGIN の外のロックなしの読み取りなので、読み取り専用に固定する"]],
+      ],
+      "a shared lock of a transaction without an ID": [
+        [begin("T1")],
+        read("T1", 1, "S"),
+        [
+          [started, "最初の操作が読み取りなので、ID は 0 のまま。一覧に入らない"],
+          ["行 1 の S のレコードロックを取る", "共有の行ロックなので読み書きに切り替わらず、ID は 0 のまま"],
+        ],
+      ],
+      "a switch after the Read View was made": [
+        [begin("T1"), read("T1", 1), end("T1")],
+        change("T1", "update", 1),
+        [
+          [
+            "T1 を、読み書きに切り替える",
+            `${switched}。前に作った Read View の作成者の ID も、0 から 254 に書き換える`,
+          ],
+        ],
+      ],
+      "a Read View of a transaction whose own ID is in the array": [
+        updated("T1", 1),
+        read("T1", 1),
+        [
+          [
+            "Read View を作る",
+            "ID の配列 [254] から、自分の ID 254 を除いてコピーする。トランザクション番号の下限は、番号の一覧が空になった時点の、次に払い出す値 254",
+          ],
+        ],
+      ],
+      "a Read View with the limit of the smallest number": [
+        [...updated("T2", 1), ...commit("T2"), begin("T1"), read("T1", 2, "S"), end("T1")],
+        read("T1", 1),
+        [
+          [
+            "Read View を作る",
+            "ID の配列 [254] をコピーする。トランザクション番号の下限は、番号の一覧の最小の番号 255",
+          ],
+        ],
+      ],
+    };
+
+    for (const [title, [before, operation, expected]] of Object.entries(cases)) {
+      // WHEN
+      const shown = framesOf(before, [operation]).map((frame) => [headingOf(flows, frame), frame.note]);
+
+      // THEN
+      expect([title, shown.slice(0, expected.length)]).toEqual([title, expected]);
+    }
+  });
+
+  it("points at the array of the IDs when a transaction leaves it", () => {
+    // WHEN
+    const [frame] = framesOf([begin("T1"), change("T1", "update", 1), end("T1"), ...commit("T1", 2)], commit("T1"));
+
+    // THEN
+    expect(frame.focus).toEqual({ names: ["T1"], parts: ["ids"], views: [], endings: ["T1"] });
   });
 
   it("converts the implicit lock before it undoes the insertion, and leaves a gap lock", () => {

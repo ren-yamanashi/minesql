@@ -50,6 +50,7 @@ export const counterFigure: Figure = {
     { x: 60, y: 100, text: "払い出した値", isStrong: true },
     { x: 60, y: 128, text: "トランザクション ID (ID) と、トランザクション番号 (番号) を、1 つのカウンタから払い出す" },
     { x: xOf(3) + 67, y: 246, text: "払い出した値が 256 の倍数なので、カウンタの値を専用の mini-transaction で書く" },
+    { x: xOf(3) + 67, y: 268, text: "256 ごとに書くのは、払い出すたびのページの書き込みを避けるため" },
     { x: xOf(3) + 67, y: 396, text: "クラッシュの後も、ページに残る" },
     { x: 60, y: 416, text: "起動時", isStrong: true },
     { x: 260, y: 428, text: "2 × 256 を足す" },

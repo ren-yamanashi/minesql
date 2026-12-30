@@ -90,7 +90,7 @@ function endStatement(trace: Trace, name: Name): void {
       rules: [{ rule: "commit-instruction" }, { rule: "record-savepoint" }, { rule: "statement-savepoint-only" }],
       focus: { names: [name] },
     });
-    trace.end(`${name} の次のステートメントの開始時点は、番号 ${next}`);
+    trace.end(`${name} の次のステートメントの開始時点は、undo ログレコードの番号 ${next}`);
     return;
   }
   beginEnd(trace, name, "commit");

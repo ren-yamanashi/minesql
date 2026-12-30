@@ -30,7 +30,7 @@ export function undoTo(trace: Trace, name: Name, limit: number, others: RuleRef[
     note:
       records.length === 0
         ? "このトランザクションの変更で、戻していないものは無い"
-        : `${isWhole ? "番号の下限は 0" : `セーブポイントの番号は ${limit}`}。次の undo ログレコードの番号も ${limit} に戻る`,
+        : `${isWhole ? "undo ログレコードの番号の下限は 0" : `セーブポイントの番号は ${limit}`}。次の undo ログレコードの番号も ${limit} に戻る`,
     rules: [
       ...others,
       ...(records.length === 0

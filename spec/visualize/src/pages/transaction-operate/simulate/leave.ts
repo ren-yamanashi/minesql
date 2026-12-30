@@ -13,7 +13,7 @@ export type StepInput = { name: Name; ending: Ending; rules: RuleRef[] };
 export const inFlow = ({ row }: Ending, step: string): Visit[] => (row === undefined ? visits("commit", step) : []);
 
 /** Takes the transaction number, when the transaction has an undo log of updates. */
-function takeNumber(trace: Trace, name: Name): number | undefined {
+function takeNumber(trace: Trace, { name, rules }: StepInput): number | undefined {
   if (!trace.of(name).hasUpdateLog) return undefined;
   const number = takeValue(trace, name, "番号");
   const { numbers, numberLimit } = trace.server;
@@ -25,22 +25,23 @@ function takeNumber(trace: Trace, name: Name): number | undefined {
   trace.show({
     text: "トランザクション番号を取る",
     note: `更新 undo ログを持つので、番号 ${number} を払い出し、番号の一覧に入れる`,
-    rules: [{ rule: "number-timing" }, { rule: "number-before-state" }, { rule: "one-counter" }],
+    rules: [...rules, { rule: "number-timing" }, { rule: "number-before-state" }, { rule: "one-counter" }],
     focus: { names: [name], parts: ["counter", "numbers"], endings: [name] },
   });
   writeCounter(trace, number);
   return number;
 }
 
-export function writeUndoState(trace: Trace, { name, ending, rules }: StepInput): void {
-  const number = takeNumber(trace, name);
+export function writeUndoState(trace: Trace, input: StepInput): void {
+  const { name, ending, rules } = input;
+  const number = takeNumber(trace, input);
   trace.show({
     path: inFlow(ending, "write-undo-state"),
     text: number === undefined ? "mini-transaction で、挿入 undo ログの状態を書き換える" : undefined,
     note:
       number === undefined
         ? "更新 undo ログを持たないので、トランザクション番号は取らない"
-        : `更新 undo ログは、番号 ${number} で History List に入る`,
+        : `更新 undo ログは、トランザクション番号 ${number} で History List に入る`,
     rules: [...rules, ...(number === undefined ? [] : [{ rule: "number-before-state" }])],
     focus: { names: [name], endings: [name] },
   });
@@ -77,7 +78,7 @@ export function leaveIds(trace: Trace, { name, ending, rules }: StepInput): void
     text: view === undefined ? "ID の配列から外し、状態をコミット済みにする" : undefined,
     note: `ここから後に作る Read View は、ID ${id} をコピーしない${
       ending.kind === "commit" ? "ので、このトランザクションの変更が見える" : ""
-    }${number === undefined ? "" : `。番号 ${number} は、番号の一覧にまだ残る`}`,
+    }${number === undefined ? "" : `。トランザクション番号 ${number} は、番号の一覧にまだ残る`}`,
     rules: [
       ...rules,
       { rule: "committed-state" },
@@ -126,9 +127,9 @@ export function leaveTableAndNumbers(trace: Trace, { name, ending, rules }: Step
   const hasNumber = number !== undefined;
   const now = trace.server.numberLimit;
   const limitNote = hasNumber
-    ? `次に作る Read View の番号の下限は、${
+    ? `次に作る Read View のトランザクション番号の下限は、${
         left.length === 0 ? `一覧が空になったので、次に払い出す値の ${now}` : `最小の番号 ${now}`
-      }になる`
+      } になる`
     : "番号の一覧には入っていない";
   trace.show({
     path: inFlow(ending, "leave-table-and-numbers"),

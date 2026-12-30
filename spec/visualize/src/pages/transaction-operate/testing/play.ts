@@ -1,21 +1,27 @@
 import * as fc from "fast-check";
 import { NAMES, OWN_ROWS, SHARED } from "../scale";
-import { type Server, startServer } from "../server";
+import { isEnding, type Server, startServer } from "../server";
 import { canRun, type Operation, run } from "../simulate/run";
 import type { Frame } from "../simulate/trace";
 import { ByRules } from "./by-rules";
 
 const by = fc.constantFrom(...NAMES);
-const mode = fc.constantFrom(undefined, "S" as const, "X" as const);
-const isShared = fc.boolean();
+const mode = fc.constantFrom(undefined, undefined, "S" as const, "X" as const);
+const isShared = fc.constantFrom(true, true, false);
 const ofKind = <T extends string>(kind: T) => fc.record({ by, kind: fc.constant(kind) });
 
 /** The row of an insertion depends on the ones before it, so a move is drawn without it. */
 type Change = { by: Operation["by"]; kind: "change"; isShared: boolean; how: "update" | "insert" };
 type Read = { by: Operation["by"]; kind: "read"; isShared: boolean; mode: "S" | "X" | undefined };
-type Move = Exclude<Operation, { kind: "statement" }> | Change | Read;
+/** The next step of an end that has begun, whichever of the two it is. */
+type NextStep = { by: Operation["by"]; kind: "next-step" };
+type Move = NextStep | Exclude<Operation, { kind: "statement" }> | Change | Read;
 
-function operationOf(server: Server, move: Move): Operation {
+function operationOf(server: Server, move: Move): Operation | undefined {
+  if (move.kind === "next-step") {
+    const transaction = server.transactions[move.by];
+    return isEnding(transaction) ? { by: move.by, kind: transaction.ending!.kind } : undefined;
+  }
   if (move.kind !== "change" && move.kind !== "read") return move;
   const row = move.isShared ? SHARED : OWN_ROWS[move.by];
   if (move.kind === "read")
@@ -24,12 +30,13 @@ function operationOf(server: Server, move: Move): Operation {
   return { by: move.by, kind: "statement", statement };
 }
 
+/** An end begins seldom, so that a transaction reads again by its Read View after it or another one has changed the row. */
 export const moves: fc.Arbitrary<Move[]> = fc.array(
   fc.oneof(
-    { weight: 2, arbitrary: ofKind("begin") },
-    { weight: 4, arbitrary: fc.record({ by, kind: fc.constant("read" as const), isShared, mode }) },
+    { weight: 10, arbitrary: ofKind("begin") },
+    { weight: 12, arbitrary: fc.record({ by, kind: fc.constant("read" as const), isShared, mode }) },
     {
-      weight: 4,
+      weight: 8,
       arbitrary: fc.record({
         by,
         kind: fc.constant("change" as const),
@@ -38,10 +45,11 @@ export const moves: fc.Arbitrary<Move[]> = fc.array(
       }),
     },
     { weight: 3, arbitrary: ofKind("continue") },
-    { weight: 5, arbitrary: ofKind("end-statement") },
+    { weight: 16, arbitrary: ofKind("end-statement") },
     { weight: 2, arbitrary: ofKind("undo-statement") },
-    { weight: 9, arbitrary: ofKind("commit") },
-    { weight: 3, arbitrary: ofKind("rollback") },
+    { weight: 2, arbitrary: ofKind("commit") },
+    { weight: 14, arbitrary: ofKind("next-step") },
+    { weight: 1, arbitrary: ofKind("rollback") },
   ),
   { maxLength: 200, size: "max" },
 );
@@ -54,7 +62,7 @@ export function play(list: readonly Move[], check: (played: Played) => void): Se
   let before = startServer();
   for (const move of list) {
     const operation = operationOf(before, move);
-    if (!canRun(before, operation)) continue;
+    if (operation === undefined || !canRun(before, operation)) continue;
     const frames = run(before, operation);
     const now = frames.at(-1)?.server ?? before;
     expected.apply(operation);

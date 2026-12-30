@@ -53,6 +53,11 @@ export const scaled: { name: string; real: string; here: string }[] = [
     here: "省く。Read View は、ロックなしの最初の読み取りで作る",
   },
   {
+    name: "DDL のトランザクションと、ストレージエンジンが内部で始めるトランザクション",
+    real: "最初の操作が挿入のときと同じく、読み書きとして始まる",
+    here: "省く。行の読み取り、更新、挿入で始まるトランザクションだけを扱う",
+  },
+  {
     name: "何も読み書きしないトランザクションの終わり",
     real: "BEGIN の直後にも、コミットとロールバックを指示できる",
     here: "トランザクションが未開始の間は、コミットとロールバックのボタンを押せない",
@@ -66,6 +71,11 @@ export const scaled: { name: string; real: string; here: string }[] = [
     name: "デッドロック",
     real: "犠牲者を選び、そのトランザクション全体を戻す",
     here: "デッドロックになるステートメントは、ボタンを押せない",
+  },
+  {
+    name: "重複キーと外部キーの違反",
+    real: "違反すると、ステートメントだけを戻す",
+    here: "違反は起きない。ステートメントだけを戻すのは、ボタンを押したとき",
   },
   {
     name: "挿入した行のロック",
@@ -85,7 +95,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "パージ",
     real: "どの Read View からも要らなくなった undo ログを消す",
-    here: "省く。番号の下限は、値だけを示す",
+    here: "省く。トランザクション番号の下限は、値だけを示す",
   },
   {
     name: "redo ログの同期",

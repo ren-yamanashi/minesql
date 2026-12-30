@@ -34,7 +34,7 @@ export const listFigure: Figure = {
     { x: 753, y: 174, text: "コピーする", anchor: "middle" },
     { x: 753, y: 364, text: "ID で引く", anchor: "middle" },
     { x: 753, y: 554, text: "最小の番号", anchor: "middle" },
-    { x: 753, y: 588, text: "番号の下限になる", anchor: "middle" },
+    { x: 692, y: 588, text: "トランザクション番号の下限になる" },
     { x: 40, y: 272, text: "ID の小さい順に並ぶ" },
     { x: 40, y: 462, text: "ID で、いくつかの区画に分ける" },
     { x: 40, y: 652, text: "番号の順に並ぶ。更新 undo ログを持つトランザクションが、コミットで番号を取ったときに入る" },

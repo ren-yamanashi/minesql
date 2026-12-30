@@ -23,7 +23,9 @@ export function start(trace: Trace, name: Name, statement: Statement): void {
       text: `${name} のトランザクションを、読み取り専用として始める`,
       note: isAutocommitRead
         ? "ID は 0 のまま。BEGIN の外のロックなしの読み取りなので、読み取り専用に固定する"
-        : "最初の操作が読み取りなので、ID は 0 のまま。一覧に入らない",
+        : `${
+            statement.kind === "update" ? "更新は、対象の行を探す読み取りから始まるので" : "最初の操作が読み取りなので"
+          }、ID は 0 のまま。一覧に入らない`,
       rules: [
         { rule: "start-on-first-use" },
         { rule: "start-read-only" },

@@ -45,11 +45,16 @@
   grid-template-columns: 56px minmax(0, 1fr);
 }
 
+.trx-one .trx-values-of {
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 8px;
+}
+
 .trx-one dt {
   color: var(--text-muted);
 }
 
-.trx-lock {
+.trx-small {
   display: block;
   font-size: 11px;
 }

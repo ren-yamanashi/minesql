@@ -15,9 +15,10 @@ function openView(trace: Trace, name: Name): ReadView {
     numbers.length > 0
       ? `番号の一覧の最小の番号 ${numberLimit}`
       : `番号の一覧が空になった時点の、次に払い出す値 ${numberLimit}`;
+  const copied = `ID の配列 [${ids.join(", ")}] ${ids.includes(id) ? `から、自分の ID ${id} を除いて` : "を"}コピーする`;
   trace.show({
     text: "Read View を作る",
-    note: `ID の配列 [${ids.join(", ")}] をコピーする。番号の下限は、${limit}`,
+    note: `${copied}。トランザクション番号の下限は、${limit}`,
     rules: [{ rule: "copy-ids" }, { rule: "smallest-number" }],
     focus: { views: [name], parts: ["ids", "numbers"] },
   });

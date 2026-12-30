@@ -105,7 +105,7 @@ export function ViewsView({ server, focus }: Props) {
   return (
     <section>
       <h3>
-        Read View <small>作った時点で、ID の配列と番号の下限をコピーしたもの</small>
+        Read View <small>作った時点で、ID の配列とトランザクション番号の下限をコピーしたもの</small>
       </h3>
       {open.length === 0 && <p className="trx-none">開いている Read View は無い</p>}
       <ul className="trx-views">
@@ -114,7 +114,7 @@ export function ViewsView({ server, focus }: Props) {
             <strong>{name}</strong>
             <span>{active.length === 0 ? "コピーした ID は無い" : `コピーした ID ${active.join("、")}`}</span>
             <span>見えない下限 {hiddenFrom}</span>
-            <span>番号の下限 {numberLimit}</span>
+            <span>トランザクション番号の下限 {numberLimit}</span>
             <span>作成者の ID {creator}</span>
           </li>
         ))}

@@ -57,21 +57,23 @@ function TransactionView({
         {isReadOnly(transaction) && <em>読み取り専用</em>}
       </h4>
       <p>{nowText(transaction)}</p>
-      <dl>
-        <dt>ID</dt>
+      <dl className="trx-values-of">
+        <dt>トランザクション ID</dt>
         <dd>{id}</dd>
-        <dt>番号</dt>
+        <dt>トランザクション番号</dt>
         <dd>{number ?? "まだ無い"}</dd>
+      </dl>
+      <dl>
         <dt>undo</dt>
         <dd>
           <UndoRecords {...transaction} />
-          セーブポイントは番号 {savepoint}
+          <span className="trx-small">セーブポイントは undo ログレコードの番号 {savepoint}</span>
         </dd>
         <dt>行ロック</dt>
         <dd>
           {rowLocks.length} つ
           {locks.map((lock) => (
-            <span key={`${lock.row} ${lock.kind}`} className="trx-lock">
+            <span key={`${lock.row} ${lock.kind}`} className="trx-small">
               {lockText(lock)}
             </span>
           ))}

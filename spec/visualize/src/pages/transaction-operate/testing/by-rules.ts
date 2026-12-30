@@ -15,6 +15,8 @@ export type Known = {
   logs: Set<"insert" | "update">;
   savepoint: number;
   view?: ReadView;
+  /** The transactions that were committed when it made its Read View. */
+  committed?: Set<Known>;
   open?: Statement;
   /** The texts of the steps of the end, as the model has them, and how many are done. */
   end?: { steps: string[]; done: number };
@@ -91,6 +93,13 @@ export class ByRules {
     );
   }
 
+  /** The version that a read without a lock returns: the newest that was committed when the Read View was made, or its own. */
+  seenBy(one: Known, row: number): { value: number; by: number } {
+    const changes = this.written.filter((change) => change.row === row);
+    const at = changes.findLastIndex(({ owner }) => owner === one || one.committed?.has(owner));
+    return { value: row * 10 + at + 1, by: changes[at]?.id ?? FIRST_VALUE - 1 };
+  }
+
   apply(operation: Operation): void {
     const { by } = operation;
     const had = this.numbers().length;
@@ -125,6 +134,7 @@ export class ByRules {
       if (one.view !== undefined) one.view.creator = one.id;
     }
     if (mode === undefined) {
+      one.committed ??= new Set(this.all.filter((other) => this.hasDone(other, LEAVE_IDS)));
       one.view ??= {
         creator: one.id,
         active: this.ids().filter((id) => id !== one.id),

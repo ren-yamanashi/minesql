@@ -142,12 +142,14 @@ rules: {
 		source: {section: "進行中の読み書きのトランザクションの一覧", lines: [134]}
 	}
 	"smallest-number": {
-		of:        "transaction.activeList.numbers"
-		shape:     "invariant"
-		statement: "番号の一覧の最小の番号 (一覧が空なら、空になった時点で次に払い出す番号) は、Read View が持つパージのためのトランザクション番号の下限になる"
+		of:         "transaction.activeList.numbers"
+		shape:      "invariant"
+		statement:  "番号の一覧の最小の番号は、Read View が持つパージのためのトランザクション番号の下限になる"
+		exceptions: [{when: "一覧が空", statement: "空になった時点で次に払い出す番号が、下限になる"}]
 		links: [
 			{to: "elements.readView"},
 			{to: "elements.transaction.trx", part: "attributes.トランザクション番号"},
+			{to: "elements.transaction.idCounter", from: "exceptions.1"},
 		]
 		source: {section: "進行中の読み書きのトランザクションの一覧", lines: [135]}
 	}
