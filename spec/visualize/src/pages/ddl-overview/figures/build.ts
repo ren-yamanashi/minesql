@@ -48,8 +48,8 @@ export const buildFigure: Figure = {
     { x: START, y: 108, text: "行 (id の順)" },
     { x: 900, y: COLLECTED + 28, text: "集めた順" },
     { x: 900, y: SORTED + 24, text: "(c, id) の順" },
-    { x: 715, y: 462, text: "redo ログは書かない" },
-    { x: START, y: 654, text: "一括ロードは redo ログを書かないので、終わりにページをまとめて書き出す" },
+    { x: 715, y: 462, text: "ページの中身は redo ログに書かない" },
+    { x: START, y: 654, text: "一括ロードはページの中身を redo ログに書かないので、終わりにページをまとめて書き出す" },
     { x: START, y: 680, text: "その後に、一括ロードの印を redo ログに書く" },
     {
       x: 40,

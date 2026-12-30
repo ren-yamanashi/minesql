@@ -19,7 +19,7 @@ export const scenes: readonly Scene[] = [
   {
     title: "一括ロード",
     questions: [
-      { id: "bulk-load-crash", text: "一括ロードは redo ログを書かないのに、クラッシュで失われない？" },
+      { id: "bulk-load-crash", text: "一括ロードはページの中身を redo ログに書かないのに、クラッシュで失われない？" },
       { id: "fill-page", text: "一括ロードは、ページをどこまで埋める？" },
     ],
   },
