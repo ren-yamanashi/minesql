@@ -18,6 +18,7 @@ type Session = {
   /** The rows as the transaction found them before it changed each. */
   found: Rows;
   hasUpdate: boolean;
+  /** By `delete-mark-flag-clear`: a delete mark, or an insertion over a row with one. */
   hasDelete: boolean;
 };
 
@@ -108,7 +109,7 @@ function change(state: Expected, by: SessionId, row: RowId, value: number | unde
           segment: isFirst ? ((state.begun % 2) as SegmentId) : session.segment,
           found,
           hasUpdate: session.hasUpdate || now !== undefined,
-          hasDelete: session.hasDelete || value === undefined,
+          hasDelete: session.hasDelete || value === undefined || (now?.isDeleted ?? false),
         },
       ],
     ]),

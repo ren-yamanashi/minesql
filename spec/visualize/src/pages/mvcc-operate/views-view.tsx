@@ -23,7 +23,7 @@ function OneView({ name, view, ids, isFocused }: { name: string; view: ReadView;
         <span>見えない下限 {hiddenFrom}</span>
         <span>進行中の ID [{active.join(", ")}]</span>
         <span>作ったトランザクションの ID {creator === 0 ? "無し" : creator}</span>
-        <span>番号の下限 {numberLimit}</span>
+        <span>トランザクション番号の下限 {numberLimit}</span>
       </p>
     </li>
   );

@@ -55,6 +55,10 @@ export const historyFigure: Figure = {
     { x: 180, y: 590, text: "空けて、ページは残す", anchor: "middle" },
     { x: 460, y: 590, text: "解放する", anchor: "middle" },
     { x: 740, y: 590, text: "まだ処理していないので残す", anchor: "middle" },
-    { x: 40, y: 650, text: "位置のトランザクション番号は、パージ用の Read View が持つ番号の下限を超えない" },
+    {
+      x: 40,
+      y: 650,
+      text: "位置のトランザクション番号は、パージ用の Read View が持つトランザクション番号の下限を超えない",
+    },
   ],
 };

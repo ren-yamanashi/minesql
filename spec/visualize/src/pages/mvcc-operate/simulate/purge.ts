@@ -48,8 +48,8 @@ function collect(trace: Trace): { read: Ended[]; given: Given[] } {
       path: at === 0 ? visits("purge-round", "collect") : [],
       text: `トランザクション番号 ${number} の undo ログを読む`,
       note: hasDeleteMark
-        ? `トランザクション ${by} の undo ログから、${taken.length === 0 ? "集める undo ログレコードは無い" : `番号 ${taken.map(({ no }) => no).join(" と ")} の undo ログレコードを集める`}`
-        : `トランザクション ${by} は、削除マークを付けていない。undo ログレコードを読まずに、次の undo ログへ進む`,
+        ? `トランザクション ${by} の undo ログから、${taken.length === 0 ? "集める undo ログレコードは無い" : `undo ログレコード ${taken.map(({ no }) => no).join(" と ")} を集める`}`
+        : `トランザクション ${by} の undo ログは、削除マークを含むかの印が 0。undo ログレコードを読まずに、次の undo ログへ進む`,
       rules: [
         { rule: "purge-order" },
         ...(hasDeleteMark ? [{ rule: "records-to-purge" }] : [{ rule: "skip-log-without-delete-mark" }]),
@@ -84,7 +84,7 @@ function handle(trace: Trace, { log: { by }, record: { no, kind, row } }: Given,
   if (kind !== "delete") {
     trace.show({
       path,
-      text: `トランザクション ${by} の番号 ${no} では、何もしない`,
+      text: `トランザクション ${by} の undo ログレコード ${no} では、何もしない`,
       note: `種類は「${recordText[kind]}」。パージで消すレコードは無い`,
       rules: [{ rule: "worker-does-nothing" }, { rule: "needs-purge" }],
       focus: { logs: [by] },
@@ -97,10 +97,10 @@ function handle(trace: Trace, { log: { by }, record: { no, kind, row } }: Given,
     path: [...path, ...visits("purge-delete-mark", "clustered")],
     text: isPointed ? `行 ${row} のレコードを消す` : `行 ${row} のレコードは消さない`,
     note: isPointed
-      ? `ロールバックポインタが、トランザクション ${by} の番号 ${no} の undo ログレコードを指している。削除マークを付けた後に、だれも変えていない`
+      ? `ロールバックポインタが、トランザクション ${by} の undo ログレコード ${no} を指している。削除マークを付けた後に、だれも変えていない`
       : now === undefined
         ? "レコードは、もう無い"
-        : `ロールバックポインタが、トランザクション ${by} の番号 ${no} の undo ログレコードを指していない。削除マークを付けた後に、行が変わった`,
+        : `ロールバックポインタが、トランザクション ${by} の undo ログレコード ${no} を指していない。削除マークを付けた後に、行が変わった`,
     rules: [{ rule: "clustered-removable", part: isPointed ? "cases.1" : "otherwise" }, { rule: "worker-removes" }],
     focus: { versions: now === undefined || isPointed ? [] : [{ row, at: 0 }], logs: [by] },
   });
@@ -118,7 +118,7 @@ function removeFromHistory(trace: Trace, read: Ended[]): void {
     note:
       read.length === 0
         ? "処理を済ませた undo ログが無い"
-        : `処理を済ませた位置のトランザクション番号は ${position}。これより小さい番号の undo ログを外す`,
+        : `処理を済ませた位置のトランザクション番号は ${position}。トランザクション番号がこれより小さい undo ログを外す`,
     rules:
       read.length === 0
         ? []
@@ -137,7 +137,9 @@ export function purge(trace: Trace): void {
   trace.show({
     path: visits("purge-round", "distribute", ...(given.length === 0 ? ["remove"] : [])),
     text: given.length === 0 ? "ワーカーに配る undo ログレコードは無い" : "集めた undo ログレコードをワーカーに配る",
-    note: given.map(({ log: { by }, record: { no } }) => `トランザクション ${by} の番号 ${no}`).join("、"),
+    note: given
+      .map(({ log: { by }, record: { no } }) => `トランザクション ${by} の undo ログレコード ${no}`)
+      .join("、"),
     rules: given.length === 0 ? [] : [{ rule: "collect" }],
     focus: { logs: given.map(({ log: { by } }) => by) },
   });

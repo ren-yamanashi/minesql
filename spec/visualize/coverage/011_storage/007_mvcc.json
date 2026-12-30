@@ -108,7 +108,7 @@
     "pages": ["mvcc-overview", "mvcc-operate"]
   },
   "rules.batch-size": {
-    "reason": "Left out: the simulation says that one round reads every undo log that it may"
+    "pages": ["mvcc-operate"]
   },
   "rules.collect-below-limit": {
     "pages": ["mvcc-overview", "mvcc-operate"]
@@ -123,7 +123,7 @@
     "pages": ["mvcc-operate"]
   },
   "rules.read-oldest": {
-    "reason": "Not shown yet: the pages show the order of the undo logs over the rollback segments, without the queue that gives it"
+    "reason": "Not shown yet: the simulation shows when a rollback segment goes into the queue, without the coordinator taking the first one from it"
   },
   "rules.requeue": {
     "pages": ["mvcc-operate"]
@@ -159,7 +159,7 @@
     "pages": ["mvcc-operate"]
   },
   "rules.table-id-mismatch": {
-    "reason": "Left out: the simulation says that its table is never made again"
+    "pages": ["mvcc-operate"]
   },
   "rules.skip-delete-marked": {
     "pages": ["mvcc-overview", "mvcc-operate"]
@@ -231,7 +231,7 @@
     "pages": ["mvcc-operate"]
   },
   "rules.consistent-snapshot": {
-    "reason": "Left out: the simulation says that it leaves out the statement that makes a Read View at the start"
+    "pages": ["mvcc-operate"]
   },
   "rules.worker-does-nothing": {
     "pages": ["mvcc-operate"]
@@ -252,7 +252,7 @@
     "pages": ["mvcc-overview", "mvcc-operate"]
   },
   "rules.purge-threads": {
-    "reason": "Left out: the simulation says that it does not deal with the number of the threads"
+    "pages": ["mvcc-operate"]
   },
   "rules.purge-threads-default": {
     "reason": "Not shown yet: the overview draws the coordinator and the workers, without how many there are"

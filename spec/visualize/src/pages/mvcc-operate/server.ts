@@ -28,6 +28,7 @@ export type UndoLog = {
   segment: SegmentId;
   /** The transaction number, which the undo log gets when it goes in the History List. */
   number?: number;
+  /** The flag of the header, which an insertion over a row with a delete mark sets too. */
   hasDeleteMark: boolean;
   records: readonly UndoRecord[];
 };

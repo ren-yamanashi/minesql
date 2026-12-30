@@ -70,6 +70,7 @@ function Operate({ named }: { named: string | null }) {
           <li className="is-seen">見える ID</li>
           <li className="is-hidden">見えない ID</li>
           <li className="is-focused">このステップで見る場所</li>
+          <li className="is-note">「A に見える」は、セッション A の開いている Read View から見える版</li>
           <li className="is-note">取り消し線は、削除マークが付いている値</li>
         </ul>
       </Player>

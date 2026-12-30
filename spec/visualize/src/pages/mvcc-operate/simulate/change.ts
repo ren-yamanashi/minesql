@@ -70,7 +70,7 @@ export function changeRow(trace: Trace, by: SessionId, change: Change): void {
   const isNew = log.records.length === 0;
   const written: UndoLog = {
     ...log,
-    hasDeleteMark: log.hasDeleteMark || recordKind === "delete",
+    hasDeleteMark: log.hasDeleteMark || recordKind === "delete" || recordKind === "update-deleted",
     records: [...log.records, { no, kind: recordKind, row, old: oldOf(change, now) }],
   };
   trace.set({ logs: [...trace.server.logs.filter((one) => one !== log), written] });
@@ -99,7 +99,7 @@ export function changeRow(trace: Trace, by: SessionId, change: Change): void {
   trace.show({
     path: visits("modify-row", "change-record"),
     text: changedText(change, now, value),
-    note: `B+Tree のレコードが、トランザクション ${id} の版になる。変更前の版は、undo ログレコードから作れる間だけ残る`,
+    note: `B+Tree のレコードが、トランザクション ${id} の版になる${now === undefined ? "" : "。変更前の版は、undo ログレコードから作れる間だけ残る"}`,
     rules: [{ rule: "record-system-columns" }],
     focus: { versions: [{ row, at: 0 }] },
   });

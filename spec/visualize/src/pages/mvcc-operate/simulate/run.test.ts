@@ -6,7 +6,7 @@ import { flows, rules } from "../model-text";
 import { judge } from "../read-view";
 import { ruleTitle } from "../rule-title";
 import { type RowId, ROWS, SEGMENTS, type SessionId, SESSIONS } from "../scale";
-import { historyOf, type Level, LEVELS, type Server, startServer, versionsOf } from "../server";
+import { historyOf, type Level, LEVELS, recordAt, type Server, startServer, versionsOf } from "../server";
 import { type Expected, expectedAfter, expectedRead, startExpected } from "../testing/by-rules";
 import { after, canRun, type Operation, run } from "./run";
 import type { Frame } from "./trace";
@@ -132,7 +132,7 @@ describe("run", () => {
 
     // THEN
     expect(frames.find(({ rules: refs }) => refs?.[0]?.rule === "collect")?.note).toBe(
-      "トランザクション 10 の番号 0、トランザクション 10 の番号 2、トランザクション 10 の番号 4",
+      [0, 2, 4].map((no) => `トランザクション 10 の undo ログレコード ${no}`).join("、"),
     );
     expect(frames.at(-1)?.result).toBe("1 件の undo ログを読み終え、2 件のレコードを消した");
   });
@@ -280,6 +280,69 @@ describe("run", () => {
     });
   });
 
+  it("sets the position of the purge over the undo logs that it read, and not over the limit", () => {
+    return everyOperation(({ operation, frames, expectedBefore, expected }) => {
+      // GIVEN
+      if (operation.kind !== "purge") return;
+      const limit = expected.purged.counter;
+      const numbers = expectedBefore.history.map(({ number }) => number).filter((number) => number < limit);
+      if (numbers.length === 0) return;
+
+      // WHEN
+      const position = Number(/位置のトランザクション番号は (\d+)/.exec(frames.at(-1)?.note ?? "")?.[1]);
+
+      // THEN
+      expect(position).toBeGreaterThan(Math.max(...numbers));
+      expect(position).toBeLessThanOrEqual(limit);
+    });
+  });
+
+  it("says that it removes a row at the step that removes it, and at no other", () => {
+    return everyOperation(({ frames, before }) => {
+      // GIVEN
+      const servers = [before, ...frames.map(({ server }) => server)];
+
+      // WHEN
+      const said = frames.map(({ text }) => Number(/^行 (\d) のレコードを消す$/.exec(text ?? "")?.[1] ?? 0));
+
+      // THEN
+      const removed = frames.map(
+        ({ server }, at) =>
+          ROWS.find((id) => servers[at]?.rows[id] !== undefined && server.rows[id] === undefined) ?? 0,
+      );
+      expect(said).toEqual(removed);
+    });
+  });
+
+  it("changes a row after the step that writes its undo log record", () => {
+    return everyOperation(({ operation, frames }) => {
+      // GIVEN
+      if (operation.kind !== "insert" && operation.kind !== "update" && operation.kind !== "delete") return;
+      const pointer = frames.at(-1)?.server.rows[operation.row]?.pointer;
+
+      // WHEN
+      const at = frames.findIndex(({ server }) => server.rows[operation.row]?.pointer === pointer);
+
+      // THEN
+      const earlier = frames[at - 1]?.server;
+      expect(earlier && pointer && recordAt(earlier, pointer)).toBeDefined();
+    });
+  });
+
+  it("leaves no undo log record of a transaction that it rolled back", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind !== "rollback") return;
+      const id = before.sessions[operation.by]?.id;
+
+      // WHEN
+      const records = now.logs.filter((log) => log.by === id).flatMap((log) => log.records);
+
+      // THEN
+      expect(records).toEqual([]);
+    });
+  });
+
   it("leaves nothing for the purge once every transaction has ended", async () => {
     await fc.assert(
       fc.property(operations, (list) => {
@@ -330,6 +393,118 @@ describe("run", () => {
       "2 件の undo ログを読み終え、1 件のレコードを消した",
       "1 件の undo ログを読み終え、0 件のレコードを消した",
       "トランザクション 12 が変えた行が、すべて変更前に戻った",
+    ]);
+  });
+
+  it("shows at each step of the examples the rules that the step follows", () => {
+    // GIVEN
+    const older = "previous-version/rows.既存の行の更新 previous-version-from-copy restore-system-columns";
+    const cleaning = "truncate-at-position position-limit truncate-history/rows.位置より小さい";
+    const expected = {
+      "最初の読み取りで Read View を作る": [
+        "view-creation/rows.REPEATABLE READ copy-ids",
+        "visibility",
+        older,
+        "visibility/rows.1",
+        "",
+      ],
+      "REPEATABLE READ で読み直す": ["visibility/rows.2", older, "visibility/rows.2", older, "visibility/rows.1", ""],
+      "READ COMMITTED で読み直す": [
+        "view-creation/rows.READ COMMITTED copy-ids",
+        "visibility/rows.1",
+        "",
+        "close-view-at-statement-end",
+      ],
+      後から挿入された行を読む: ["visibility/rows.2", "insert-pointer-ends insert-has-no-previous"],
+      "Read View が残っている間のパージ": [
+        "purge-view",
+        "purge-order skip-log-without-delete-mark requeue/otherwise",
+        "purge-limit",
+        "",
+        cleaning,
+      ],
+      削除した行を消すパージ: [
+        "purge-view-without-open-view",
+        "purge-order records-to-purge requeue/cases.1",
+        "purge-order skip-log-without-delete-mark requeue/cases.1",
+        "collect",
+        "worker-does-nothing needs-purge",
+        "clustered-removable/cases.1 worker-removes",
+        cleaning,
+      ],
+      同じ主キーで挿入し直した行のパージ: [
+        "purge-view-without-open-view",
+        "purge-order records-to-purge requeue/cases.1",
+        "collect",
+        "clustered-removable/otherwise worker-removes",
+        cleaning,
+      ],
+      削除マークつきに戻した行を消すロールバック: [
+        "rollback-actions/rows.削除マークつきの行の更新",
+        "remove-restored-delete-marked visibility/rows.1",
+        "remove-restored-delete-marked",
+        "number-timing rollback-ends-as-commit enqueue-on-commit",
+        "whole-rollback-end",
+      ],
+    };
+
+    // WHEN
+    const shown = examples.map(({ title, server, operation }) => [
+      title,
+      run(server, operation).map((frame) => rulesOf([frame]).join(" ")),
+    ]);
+
+    // THEN
+    expect(Object.fromEntries(shown)).toEqual(expected);
+  });
+
+  it("shows the rules of the changes, of the ends of a transaction, and of a purge without an undo log", () => {
+    // GIVEN
+    const rollback: Operation = { by: "A", kind: "rollback" };
+    const deleted = [begin("B"), remove("B", 2), commit("B")];
+    const first = [...deleted, begin("C"), begin("A"), update("A", 1, 11), commit("A")];
+    const lists: [Operation[], Operation][] = [
+      [[], begin("A", "READ COMMITTED")],
+      [[begin("A")], insert("A", 4, 40)],
+      [[begin("A"), read("A", 1)], update("A", 1, 11)],
+      [[...deleted, begin("A")], insert("A", 2, 22)],
+      [[begin("A"), update("A", 1, 11)], commit("A")],
+      [[...first, update("C", 3, 31)], commit("C")],
+      [[begin("A")], commit("A")],
+      [[begin("A"), insert("A", 4, 4), update("A", 1, 11), remove("A", 1)], rollback],
+      [[begin("A")], rollback],
+      [[begin("A"), remove("A", 1)], read("A", 1)],
+      [[begin("B"), update("B", 1, 11), begin("C"), update("C", 2, 21), commit("C"), begin("A")], read("A", 2)],
+      [[], purge],
+    ];
+
+    // WHEN
+    const shown = lists.map(([list, operation]) =>
+      run(after(startServer(), list), operation).map((frame) => rulesOf([frame]).join(" ")),
+    );
+
+    // THEN
+    const changed = ["log-by-operation/rows.更新と削除マーク", "record-system-columns"];
+    const overDeleted = "log-by-operation/rows.更新と削除マーク log-of-insert-over-delete-marked";
+    expect(shown).toEqual([
+      ["view-creation/rows.READ COMMITTED"],
+      ["switch-steps", "log-by-operation/rows.挿入", "record-system-columns"],
+      ["switch-steps rewrite-view-creator", ...changed],
+      ["switch-steps", overDeleted, "record-system-columns"],
+      ["number-timing to-history-on-commit enqueue-on-commit", ""],
+      ["number-timing to-history-on-commit", ""],
+      ["commit-without-write"],
+      [
+        "rollback-actions/rows.削除マーク",
+        "rollback-actions/rows.既存の行の更新",
+        "rollback-actions/rows.挿入",
+        "number-timing rollback-ends-as-commit enqueue-on-commit",
+        "whole-rollback-end",
+      ],
+      ["commit-without-write"],
+      ["view-creation/rows.REPEATABLE READ copy-ids creator-not-in-list", "visibility/rows.1", "skip-delete-marked"],
+      ["view-creation/rows.REPEATABLE READ copy-ids", "visibility/rows.4", ""],
+      ["purge-view-without-open-view", "", "", ""],
     ]);
   });
 

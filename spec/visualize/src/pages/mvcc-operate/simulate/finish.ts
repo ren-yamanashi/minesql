@@ -7,14 +7,14 @@ export function begin(trace: Trace, by: SessionId, level: Level): void {
   trace.set({ sessions: { ...trace.server.sessions, [by]: { level, id: 0, next: 0, locked: [] } } });
   trace.show({
     text: `セッション ${by} で、${level} のトランザクションを始める`,
-    note: "ID は最初の変更で払い出し、Read View は最初の読み取りで作る",
+    note: `ID は最初の変更で払い出す。Read View は、${level === "REPEATABLE READ" ? "" : "ステートメントごとに"}最初の読み取りで作る`,
     rules: [{ rule: "view-creation", part: `rows.${level}` }],
     focus: { sessions: [by] },
   });
   trace.end("まだ、ID も Read View も無い");
 }
 
-function addToHistory(trace: Trace, { by: id, segment }: UndoLog): void {
+function addToHistory(trace: Trace, { by: id, segment }: UndoLog, isRollback: boolean): void {
   const number = trace.server.counter;
   const isQueued = historyOf(trace.server, segment).length > 0;
   trace.set({ counter: number + 1 });
@@ -25,7 +25,7 @@ function addToHistory(trace: Trace, { by: id, segment }: UndoLog): void {
     note: `番号は、ID と同じカウンタから取る。undo テーブルスペース ${segment + 1} の History List の先頭に入れる`,
     rules: [
       { rule: "number-timing" },
-      { rule: "to-history-on-commit" },
+      { rule: isRollback ? "rollback-ends-as-commit" : "to-history-on-commit" },
       ...(isQueued ? [] : [{ rule: "enqueue-on-commit" }]),
     ],
     focus: { logs: [id] },
@@ -36,12 +36,13 @@ function addToHistory(trace: Trace, { by: id, segment }: UndoLog): void {
 export function finish(trace: Trace, by: SessionId, isRollback: boolean): void {
   const { id, view } = trace.transactionOf(by);
   const update = trace.server.logs.find((log) => log.kind === "update" && log.by === id);
-  if (update !== undefined) addToHistory(trace, update);
+  if (update !== undefined) addToHistory(trace, update, isRollback);
   trace.closeView(by);
   trace.set({
     sessions: { ...trace.server.sessions, [by]: undefined },
     logs: trace.server.logs.filter((log) => log.kind !== "insert" || log.by !== id),
   });
+  const changes = isRollback ? "変更は、もう戻してある" : "これから作る Read View には、この変更が見える";
   const closed = view === undefined ? "Read View は持っていない" : "Read View を閉じる";
   trace.show({
     path:
@@ -61,7 +62,7 @@ export function finish(trace: Trace, by: SessionId, isRollback: boolean): void {
     note:
       id === 0
         ? `書き込んでいないので、トランザクション番号を取らない。${closed}`
-        : `ID を、進行中の ID から外す。${closed}。${update === undefined ? "更新 undo ログが無いので、トランザクション番号を取らない" : "これから作る Read View には、この変更が見える"}`,
+        : `ID を、進行中の ID から外す。${closed}。${update === undefined ? "更新 undo ログが無いので、トランザクション番号を取らない" : changes}`,
     rules: [
       ...(id === 0 ? [{ rule: "commit-without-write" }] : []),
       ...(isRollback && id !== 0 ? [{ rule: "whole-rollback-end" }] : []),
