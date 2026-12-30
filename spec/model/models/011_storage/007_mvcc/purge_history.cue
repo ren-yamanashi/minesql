@@ -27,7 +27,7 @@ rules: {
 		source: {section: "パージ", lines: [184]}
 	}
 	"truncate-history": {
-		of:     "historyList"
+		of:     "mvcc.purge"
 		shape:  "lookup"
 		on:     "ストレージエンジンは、ロールバックセグメントごとに History List の古い側から undo ログを見る"
 		name:   "History List から外す処理"
@@ -56,7 +56,7 @@ rules: {
 		source: {section: "パージ", lines: [185, 186, 191, 195]}
 	}
 	"free-segment": {
-		of:        "historyList"
+		of:        "mvcc.purge"
 		shape:     "decision-table"
 		on:        "History List から外す undo ログを、segment ごと解放するかを決める"
 		hitPolicy: "first"
@@ -77,7 +77,7 @@ rules: {
 		source: {section: "パージ", lines: [187, 188, 189, 190]}
 	}
 	"pages-to-free": {
-		of:         "undoLog"
+		of:         "mvcc.purge"
 		shape:      "invariant"
 		statement:  "空けるのは、位置の番号より小さい undo ログレコードだけを持つページ"
 		quantities: [{part: "statement", subject: "ページが持つ undo ログレコードの番号", op: "<", value: "位置の番号"}]
@@ -90,7 +90,7 @@ rules: {
 		source: {section: "パージ", lines: [192]}
 	}
 	"free-page": {
-		of:     "undoLog"
+		of:     "mvcc.purge"
 		shape:  "lookup"
 		name:   "ページの空け方"
 		keys:   ["ページ"]
@@ -108,7 +108,7 @@ rules: {
 		source: {section: "パージ", lines: [193]}
 	}
 	"log-end": {
-		of:    "undoLog"
+		of:    "mvcc.purge"
 		shape: "ordered-trial"
 		on:    "ログの末尾を決める"
 		cases: [{

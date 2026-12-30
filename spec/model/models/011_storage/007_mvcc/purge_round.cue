@@ -224,7 +224,7 @@ rules: {
 		source: {section: "パージ", lines: [165, 167]}
 	}
 	"needs-purge": {
-		of:        "undoLogRecord"
+		of:        "mvcc.purge"
 		shape:     "decision-table"
 		on:        "undo ログレコードにパージの処理が要るかを決める"
 		hitPolicy: "first"

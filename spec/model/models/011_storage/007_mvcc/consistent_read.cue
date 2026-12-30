@@ -65,7 +65,7 @@ flows: {
 
 rules: {
 	"insert-has-no-previous": {
-		of:        "undoLogRecord"
+		of:        "mvcc"
 		shape:     "invariant"
 		statement: "挿入の undo ログレコードに達したときは、1 つ前の版がない"
 		refs:      [{kind: "module", target: "011_storage/006_undo"}]
@@ -116,7 +116,7 @@ rules: {
 		source: {section: "Consistent Read", lines: [121]}
 	}
 	"previous-version-from-copy": {
-		of:        "undoLogRecord"
+		of:        "mvcc"
 		shape:     "invariant"
 		statement: "1 つ前の版は、今の版のコピーに undo ログレコードの値を当てて作る"
 		links: [
@@ -126,7 +126,7 @@ rules: {
 		source: {section: "Consistent Read", lines: [122]}
 	}
 	"previous-version": {
-		of:     "undoLogRecord"
+		of:     "mvcc"
 		shape:  "lookup"
 		name:   "undo ログレコードの種類ごとの 1 つ前の版"
 		keys:   ["undo ログレコードの種類"]
@@ -151,7 +151,7 @@ rules: {
 		source: {section: "Consistent Read", lines: [126, 127, 128, 129]}
 	}
 	"restore-system-columns": {
-		of:        "undoLogRecord"
+		of:        "mvcc"
 		shape:     "invariant"
 		statement: "どの種類でも、トランザクション ID、ロールバックポインタ、情報ビットを undo ログレコードが持つ変える前の値に戻す"
 		refs:      [{kind: "module", target: "011_storage/006_undo"}]
@@ -162,7 +162,7 @@ rules: {
 		source: {section: "Consistent Read", lines: [130]}
 	}
 	"insert-pointer-ends": {
-		of:    "undoLogRecord"
+		of:    "mvcc"
 		shape: "reaction"
 		on:    "1 つ前の版を作る"
 		when:  "ロールバックポインタが挿入 undo ログを指している"
@@ -177,7 +177,7 @@ rules: {
 		source: {section: "Consistent Read", lines: [131]}
 	}
 	"table-id-mismatch": {
-		of:    "undoLogRecord"
+		of:    "mvcc"
 		shape: "reaction"
 		on:    "1 つ前の版を作る"
 		when:  "undo ログレコードのテーブル ID がテーブルの ID と違う (テーブルを作り直した後)"
