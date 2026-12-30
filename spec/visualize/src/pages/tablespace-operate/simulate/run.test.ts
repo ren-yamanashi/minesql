@@ -125,8 +125,8 @@ const SCENES: Record<string, (played: Played) => boolean> = {
   "the page of a request is chosen by the case 5": has("allocate-page/cases.5"),
   "the page of a request is chosen by the case 6": has("allocate-page/cases.6"),
   "the page of a request is chosen by no case": has("allocate-page/otherwise"),
-  "a frag page is the one of the hint": has("frag-page-choice/cases.1"),
-  "a frag page is another one than the hint": has("frag-page-choice/otherwise"),
+  "a frag page is from the extent of the hint": has("frag-page-choice/cases.1"),
+  "a frag page is from the head of the FREE_FRAG list": has("frag-page-choice/otherwise"),
   "a hint is replaced": has("hint-replace"),
   "the extent of a descriptor page is lent": has("lend-search"),
   "the extent of a descriptor page is given back": ({ before, operation, now }) =>
@@ -135,13 +135,16 @@ const SCENES: Record<string, (played: Played) => boolean> = {
       ownedBy(before, name).some((extent) => hasDescriptorPage(extent) && !ownedBy(now, name).includes(extent)),
     ),
   "an extent of a segment is given back": ({ before, operation, now }) =>
-    operation.kind === "free" && now.lists.free.length > before.lists.free.length,
+    operation.kind === "free" &&
+    NAMES.some((name) =>
+      ownedBy(before, name).some((extent) => !hasDescriptorPage(extent) && !ownedBy(now, name).includes(extent)),
+    ),
   "a segment fills an extent": ({ before, now }) =>
     NAMES.some((name) => (now.segments[name]?.full.length ?? 0) > (before.segments[name]?.full.length ?? 0)),
   "a page of a full extent is freed": ({ before, operation, now }) =>
     operation.kind === "free" &&
     NAMES.some((name) => (now.segments[name]?.full.length ?? 0) < (before.segments[name]?.full.length ?? 0)),
-  "a reserved request is outside of the file": has("allocate-outside-file"),
+  "a request is outside of the file": has("allocate-outside-file"),
   "the size of the file is rounded down": has("extend-size-round"),
   "the file grows by 1 extent": has("extend-ibd/cases.1"),
   "the file grows by 4 extents": has("extend-ibd/otherwise"),

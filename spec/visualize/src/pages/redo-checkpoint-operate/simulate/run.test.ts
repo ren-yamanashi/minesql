@@ -320,7 +320,7 @@ const SCENES: Record<string, (...args: Parameters<Check>) => boolean> = {
   "old files become spare ones": (before, __, frames) => last(frames).files.oldest > before.files.oldest,
   "the page cleaner is woken": (before, one) => one === "cleaner" && before.cleaner.isWoken,
   "a sync flush goes on for a second round": (before, __, frames) =>
-    before.cleaner.isSyncing && last(frames).tail > before.tail,
+    before.cleaner.isSyncing && last(frames).cleaner.isSyncing && last(frames).tail > before.tail,
   "a round of the page cleaner has no target": (_, __, frames) => stepsOf(frames).includes("no-target"),
   "the LSN is still since the last target": (_, __, frames) => partsOf(frames).includes("target-inputs/exceptions.2"),
   "the server has no work": (_, __, frames) => stepsOf(frames).includes("idle-flush"),
@@ -425,6 +425,26 @@ describe("run, from any state", () => {
         isWritten ? { lsn: candidate, at: clock, block: before.checkpoint.block === 1 ? 3 : 1 } : before.checkpoint,
       );
     });
+  });
+
+  it("writes a checkpoint within a second and within a file from the distance of the aggressive checkpoint on", () => {
+    // GIVEN a state that no random list reaches: a larger candidate in the file of the checkpoint, in the same second
+    const pages = Math.ceil((AGGRESSIVE - MARGIN) / PAGE);
+    const start = startSpace();
+    const spaceOf = (count: number): Space => ({
+      ...start,
+      lsn: FIRST + count * PAGE,
+      tail: FIRST + 3 * MIB,
+      checkpointer: { ...start.checkpointer, isWoken: true },
+    });
+
+    // WHEN
+    const [under, over] = [pages - 1, pages].map((count) => run(spaceOf(count), "checkpointer"));
+
+    // THEN
+    expect(last(under).checkpoint).toEqual(start.checkpoint);
+    expect(last(over).checkpoint).toEqual({ lsn: FIRST + MIB, at: 0, block: 3 });
+    expect(partsOf(over)).toContain("checkpoint-write-condition/rows.3");
   });
 
   it("requests the sync flush and runs it by the same bound, whichever thread looks", async () => {

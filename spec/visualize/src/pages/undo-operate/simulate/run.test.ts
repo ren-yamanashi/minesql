@@ -115,8 +115,10 @@ const SCENES: Record<string, (played: Played) => boolean> = {
   "a rollback removes an inserted row": has("rollback-actions/rows.挿入"),
   "a statement is undone after another one of the transaction": ({ before, operation }) =>
     operation.kind === "rollback-statement" && (before.sessions[operation.by]?.savepoint ?? 0) > 0,
-  "a transaction is undone over two statements": ({ before, operation }) =>
-    operation.kind === "rollback" && (before.sessions[operation.by]?.savepoint ?? 0) > 0,
+  "a transaction is undone over two statements": ({ before, operation }) => {
+    const session = operation.kind === "rollback" ? before.sessions[operation.by] : undefined;
+    return session !== undefined && session.savepoint > 0 && session.next > session.savepoint;
+  },
   "a transaction with both undo logs ends": ({ before, operation }) =>
     operation.kind === "commit" && Object.keys(before.sessions[operation.by]?.slots ?? {}).length === 2,
   "another transaction is in progress when one ends": ({ before, operation }) =>

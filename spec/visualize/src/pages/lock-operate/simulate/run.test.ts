@@ -79,6 +79,7 @@ function settle(server: Server): Server {
   }
 }
 
+// Without `queue-place-reused` and `overtake-creates-lock`, which only 1 or 2 lists reach: the examples below show them
 const SCENES: Record<string, string> = {
   "an insertion that waits for a gap lock": "wait-by-kind/rows.14",
   "an insertion that waits for a next-key lock": "wait-by-kind/rows.15",
@@ -86,7 +87,7 @@ const SCENES: Record<string, string> = {
   "a request for the supremum record": "supremum-request",
   "a request that overtakes a waiting exclusive lock": "overtake-waiting-x",
   "a request that an implicit lock is enough for": "implicit-suffices",
-  "an implicit lock that another transaction makes explicit": "convert-implicit",
+  "an implicit lock that a request makes explicit": "convert-implicit",
   "a gap lock that an inserted record inherits": "inherit-on-insert-kinds/rows.1",
   "a next-key lock that an inserted record inherits": "inherit-on-insert-kinds/rows.2",
   "an insert intention lock that no inserted record inherits": "inherit-on-insert-kinds/rows.3",
@@ -123,7 +124,7 @@ describe("run", { timeout: 60_000 }, () => {
     expect(Object.keys(SCENES).filter((scene) => !passed.has(SCENES[scene]))).toEqual([]);
   });
 
-  it("has the records,the queues and the locks that the rules call for", () => {
+  it("has the records, the queues and the locks that the rules call for", () => {
     return everyOperation(({ now, expected }) => {
       // WHEN
       const queues = keysOf(now).map((key) => [String(key), queueOf(now, key).map(textOf)] as const);

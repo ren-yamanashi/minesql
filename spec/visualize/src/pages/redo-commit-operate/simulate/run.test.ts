@@ -247,7 +247,9 @@ const isWaitingIn = (log: Log): boolean => log.transactions.some(({ state }) => 
 const SCENES: Record<string, (...args: Parameters<Check>) => boolean> = {
   "one synchronization returns two commits": (_, __, frames) => rulesOf(frames).includes("group-commit"),
   "a synchronization returns one commit and leaves another": (before, { kind }, frames) =>
-    kind === "flush" && isWaitingIn(last(frames)) && last(frames).synced > before.synced,
+    kind === "flush" &&
+    isWaitingIn(last(frames)) &&
+    before.transactions.some(({ state }, at) => state === "waiting" && last(frames).transactions[at].state !== state),
   "a synchronization passes one wait event": (_, __, frames) => rulesOf(frames).includes("notify-by-flusher"),
   "a synchronization passes more than one wait event": (_, __, frames) =>
     rulesOf(frames).includes("notify-up-to-synced"),

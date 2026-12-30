@@ -57,11 +57,11 @@ const SCENES: Record<string, string> = {
   "a switch to read-write by an insertion": "switch-by-operation/rows.3",
   "a read for FOR SHARE, which does not switch": "switch-by-operation/rows.4",
   "a switch to read-write after the Read View was made": "rewrite-view-creator",
-  "a commit of a transaction that only read": "commit-without-write-order/rows.1",
-  "a commit of a transaction that switched and wrote nothing": "commit-without-write-order/rows.2",
-  "a commit of a read by autocommit": "commit-without-write-order/rows.3",
-  "a commit of a transaction that wrote": "commit-point",
-  "an implicit lock that another transaction makes explicit": "convert-implicit",
+  "an end of a transaction that only read": "commit-without-write-order/rows.1",
+  "an end of a transaction that switched and wrote nothing": "commit-without-write-order/rows.2",
+  "an end of a read by autocommit": "commit-without-write-order/rows.3",
+  "an end of a transaction that wrote": "commit-point",
+  "an implicit lock that the undoing of a statement makes explicit": "convert-implicit",
   "a statement that is undone in a transaction": "statement-rollback-keeps-locks",
   "a statement that is undone outside of BEGIN": "statement-rollback-outside-begin",
   "a rollback of a transaction that wrote": "whole-rollback-bound",
@@ -84,7 +84,7 @@ describe("run", () => {
     expect(Object.keys(SCENES).filter((scene) => !passed.has(SCENES[scene]))).toEqual([]);
   });
 
-  it("has the counterand the lists that the rules call for", () => {
+  it("has the counter and the lists that the rules call for", () => {
     return everyOperation(({ now, expected }) => {
       // THEN
       expect([now.counter, now.page, now.numberLimit]).toEqual([expected.counter, expected.page, expected.limit]);

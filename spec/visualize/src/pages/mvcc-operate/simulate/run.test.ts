@@ -81,11 +81,13 @@ const everyOperation = async (check: (played: Played) => void): Promise<void> =>
   );
 
 const has = (rule: string) => (played: Played) => rulesOf(played.frames).includes(rule);
+/** A rollback compares by the rule of the visibility too. */
+const hasRead = (rule: string) => (played: Played) => played.operation.kind === "read" && has(rule)(played);
 const openViews = ({ sessions }: Server): number => SESSIONS.filter((one) => sessions[one]?.view !== undefined).length;
 const SCENES: Record<string, (played: Played) => boolean> = {
-  "a read goes back over a transaction that was in progress": has("visibility"),
-  "a read goes back over a transaction that started after the Read View": has("visibility/rows.2"),
-  "a read sees a transaction that ended before an older one did": has("visibility/rows.4"),
+  "a read goes back over a transaction that was in progress": hasRead("visibility"),
+  "a read goes back over a transaction that started after the Read View": hasRead("visibility/rows.2"),
+  "a read sees a transaction that ended before an older one did": hasRead("visibility/rows.4"),
   "a read finds no version of a row that was inserted later": has("insert-has-no-previous"),
   "a read goes back over an update": has("previous-version/rows.既存の行の更新"),
   "a read goes back over a delete mark": has("previous-version/rows.削除マーク"),
@@ -102,24 +104,16 @@ const SCENES: Record<string, (played: Played) => boolean> = {
   "the purge reads nothing, as a Read View is open": ({ operation, before, now }) =>
     operation.kind === "purge" &&
     openViews(before) > 0 &&
-    before.logs.length > 0 &&
-    now.logs.length === before.logs.length,
+    historyOf(before).length > 0 &&
+    historyOf(now).length === historyOf(before).length,
   "the purge copies a Read View of a transaction with an ID": has("purge-view-creator"),
   "the purge skips an undo log without a delete mark": has("skip-log-without-delete-mark"),
   "the purge removes a row": has("clustered-removable/cases.1"),
   "the purge leaves a row that was inserted again": has("clustered-removable/otherwise"),
   "a worker of the purge has nothing to do": has("worker-does-nothing"),
-  "a rollback removes a row put back to a delete mark": ({ operation, before, now }) =>
-    operation.kind === "rollback" &&
-    ROWS.some(
-      (id) =>
-        now.rows[id] === undefined &&
-        before.logs.some(
-          ({ by: writer, records }) =>
-            writer === before.sessions[operation.by]?.id &&
-            records.some((record) => record.row === id && record.kind === "update-deleted"),
-        ),
-    ),
+  // The step that removes the row has this rule alone, and the one that compares has the visibility beside it
+  "a rollback removes a row put back to a delete mark": ({ frames }) =>
+    frames.some(({ rules: refs = [] }) => refs.length === 1 && refs[0].rule === "remove-restored-delete-marked"),
   "a rollback keeps a row put back to a delete mark": ({ operation, before, now }) =>
     operation.kind === "rollback" &&
     ROWS.some((id) => now.rows[id]?.isDeleted && before.rows[id]?.by === before.sessions[operation.by]?.id),
