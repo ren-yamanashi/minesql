@@ -74,8 +74,11 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
   },
 };
 
-/** An insert or a delete for each key, whichever the page can take. */
-const series = fc.array(fc.integer({ min: 1, max: 14 }), { minLength: 1, maxLength: 60 });
+/**
+ * An insert or a delete for each key, whichever the page can take. By the default size the lists have about 10 keys at
+ * most, too few to split or join a slot that has another slot after its neighbor.
+ */
+const series = fc.array(fc.integer({ min: 1, max: 14 }), { minLength: 1, maxLength: 60, size: "max" });
 
 function stepsOf(keys: readonly number[]): Step[] {
   let page = emptyPage;

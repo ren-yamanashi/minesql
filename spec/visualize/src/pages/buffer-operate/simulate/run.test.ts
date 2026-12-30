@@ -802,7 +802,8 @@ const operations = fc.array(
     { weight: 1, arbitrary: fc.constant({ kind: "wait" as const }) },
     { weight: 1, arbitrary: fc.constant({ kind: "restart" as const }) },
   ),
-  { maxLength: 60 },
+  // By the default size the lists have 10 operations at most
+  { maxLength: 60, size: "max" },
 );
 
 /** What breaks the shape of a buffer pool between two operations, or nothing. */

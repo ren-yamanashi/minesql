@@ -67,11 +67,13 @@ A step from one form to the next can lose a statement or change what a statement
   - Agreement with a simpler implementation. Example: after any sequence of inserts, updates and deletes, the B+Tree holds the same records as an ordered map that received the same sequence
   - Agreement with the model. Example: the steps that an operation takes follow the edges of the flow in the model, and every rule that a step names is a rule of the model
 - For the B+Tree, the same properties are also verified on every tree that a small number of keys can reach with at most one delete-marked record (e.g. 6 keys), which leaves no such tree untested
+- When a rule decides a value or one of several cases, a test calculates the expected result from the rule, without the functions of the simulation. An error in a function that both the simulation and the test use would change the expected result as well. Example: `by-rules.ts` of the tablespace calculates the page that a request gets
+- When a random sequence breaks a property, the change that fixes the error keeps the sequence that fast-check shrank as an example-based test. A later run draws other sequences, and may not reach the error again
 - `verify-properties` is not asked for a module that has no simulation yet, since the module has no property to review. The change that adds the simulation adds the gate of the review in `.markgate.yml`
 - A property-based test does not verify
   - a behavior that no property states
   - that a property is right, or that the properties are enough
-  - that the value a step computes (e.g. the position of the midpoint of the LRU list) is the value the rule states
+  - that the value a step computes (e.g. the position of the midpoint of the LRU list) is the value the rule states, when no test calculates the value from the rule
   - the orders in which threads interleave, other than the points where the simulation lets one operation interrupt another
 
 ## Comparison with a running MySQL server
