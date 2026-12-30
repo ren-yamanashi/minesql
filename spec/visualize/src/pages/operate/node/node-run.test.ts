@@ -42,7 +42,7 @@ function problemsOf(page: NodePage): string[] {
 /** More inserts in a row than this make a search try next to the last insert (PAGE_N_DIRECTION in page0cur.cc). */
 const FEW_IN_A_ROW = 3;
 
-/** Whether a search went on to the right for long enough to try next to the last insert, which a delete forgets. */
+/** Whether the inserts went on to the right for long enough that a search tries next to the last one, which a delete forgets. */
 const triesHint = ({ direction, sameDirection, lastInsert }: NodePage): boolean =>
   direction === "right" && sameDirection > FEW_IN_A_ROW && lastInsert !== undefined;
 
