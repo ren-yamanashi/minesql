@@ -69,14 +69,13 @@ export function changeRow(trace: Trace, dml: Dml): string {
 }
 
 function undo(trace: Trace, { key, before }: Change, by: number): void {
-  const now = rowOf(trace.server, key);
+  writeEntries(trace, rowOf(trace.server, key), before, by, true);
   putRow(trace, key, before);
   trace.show({
     text: "クラスタ化インデックスの行を、変更の前に戻す",
     note: before === undefined ? `id ${key} の行を消す` : `id ${key} の行を、c ${before.value} のバージョンに戻す`,
     focus: { keys: [key] },
   });
-  writeEntries(trace, now, before, by, true);
 }
 
 /** Ends the transaction, which undoes its changes from the newest when it rolls back. */

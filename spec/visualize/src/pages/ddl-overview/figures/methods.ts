@@ -53,7 +53,7 @@ export const methodsFigure: Figure = {
     { x: 40, y: 104, text: "色の付いた箱: 書き換えるか、新しく作るもの" },
     { x: 40, y: INSTANT + 86, text: "ADD COLUMN、DROP COLUMN、RENAME COLUMN" },
     { x: OLD, y: INSTANT + 86, text: "追加より前の行を読むときは、定義に控えた既定値を値にする" },
-    { x: 40, y: KEPT + 86, text: "ADD INDEX、ADD UNIQUE、DROP INDEX、DROP FOREIGN KEY" },
+    { x: 40, y: KEPT + 86, text: "ADD INDEX、ADD UNIQUE、DROP INDEX" },
     { x: OLD, y: KEPT + 86, text: "DROP INDEX では、作らずに、そのインデックスの B+Tree を解放する" },
     { x: 40, y: REBUILT + 86, text: "ADD PRIMARY KEY、NULL を許すかどうかの変更" },
     { x: 40, y: COPIED + 86, text: "MODIFY COLUMN による型の変更、ADD FOREIGN KEY" },

@@ -224,7 +224,10 @@ elements: {
 		boundary: true
 		summary:  "定義の保存、メタデータロック、原子的な DDL の段を定める"
 		refs:     [{kind: "module", target: "006_dictionary"}]
-		links:    [{to: "flows.inplace", part: "steps.instruct-commit"}]
+		links: [
+			{to: "flows.inplace", part: "steps.instruct-prepare"},
+			{to: "flows.inplace", part: "steps.instruct-commit"},
+		]
 		source: [
 			{section: "DDL", lines: [5]},
 			{section: "INPLACE", lines: [360]},

@@ -70,8 +70,8 @@ rules: {
 		of:         "ddl.rowLog.file"
 		shape:      "reaction"
 		on:         "行ログの一時ファイルの大きさが上限に達する"
-		then:       "DDL は失敗する"
-		notes:      ["上限の既定は 128 MiB", "上限に達した後の変更は、行ログに書かない", "DDL が失敗するのは、行ログを適用するとき"]
+		then:       ["以降の変更を行ログに書かない", "DDL は失敗する"]
+		notes:      ["上限の既定は 128 MiB", "DDL が失敗するのは、インデックスの作成では行ログを適用するとき、テーブルの作り直しでは構築の途中か行ログを適用するとき"]
 		quantities: [{part: "notes.1", subject: "行ログの一時ファイルの大きさの上限の既定", value: 128, unit: "MiB"}]
 		links: [
 			{to: "rules.spill-row-log", as: "refines"},

@@ -39,7 +39,7 @@
     "pages": ["ddl-overview", "ddl-inplace-operate"]
   },
   "elements.dictionary": {
-    "pages": ["ddl-log-operate"]
+    "pages": ["ddl-inplace-operate", "ddl-log-operate"]
   },
   "elements.page": {
     "pages": ["ddl-overview", "ddl-log-operate"]
@@ -156,7 +156,7 @@
     "pages": ["ddl-log-operate"]
   },
   "rules.alter-method": {
-    "reason": "Not shown yet: the overview names some of the changes beside each way, without DROP PRIMARY KEY, the longer VARCHAR and the exceptions of the other rows"
+    "reason": "Not shown yet: the overview names some of the changes beside each way, without DROP PRIMARY KEY, DROP FOREIGN KEY, the longer VARCHAR and the exceptions of the other rows"
   },
   "rules.build-threads": {
     "reason": "Left out: the simulation of INPLACE says that it does the scan, the sort and the bulk load in one step each, without threads that run at the same time"

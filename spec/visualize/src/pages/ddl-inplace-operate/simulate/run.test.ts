@@ -148,7 +148,25 @@ describe("run", { timeout: 60_000 }, () => {
     return everyOperation(({ now }) => {
       // THEN
       const isGoing = now.next !== "prepare" && now.next !== "committed" && now.next !== "rolled back";
-      expect(now.hasUndoRecord).toBe(isGoing);
+      expect(now.undoRecord).toBe(isGoing ? "deleted" : "none");
+    });
+  });
+
+  it("has written the pages of the bulk load by the time it applies the row log", () => {
+    return everyOperation(({ now }) => {
+      // THEN
+      expect(now.index?.isDirty ?? false).toBe(now.next === "flush");
+    });
+  });
+
+  it("gives a transaction an ID that no row and no other transaction has", () => {
+    return everyOperation(({ now }) => {
+      // WHEN
+      const open = Object.values(now.transactions).flatMap((one) => (one === undefined ? [] : [one.id]));
+
+      // THEN
+      expect(new Set(open).size).toBe(open.length);
+      for (const id of [...open, ...now.rows.map(({ by }) => by)]) expect(id).toBeLessThan(now.nextId);
     });
   });
 
@@ -255,7 +273,7 @@ describe("run", { timeout: 60_000 }, () => {
       expect(states[reached]).toBe("作成中");
       expect(rulesOf(frames).slice(reached + 1)).toEqual([
         "",
-        "",
+        "write-by-index-state/rows.2 row-log-limit",
         "",
         "inplace-phases",
         "",
@@ -267,7 +285,8 @@ describe("run", { timeout: 60_000 }, () => {
         "write-by-operation/rows.2",
         "replay-after-commit record-contents/rows.1 replay-free-tree replay-one-by-one index-states/rows.4",
       ]);
-      expect(lastOf(frames)).toMatchObject({ next: "rolled back", hasUndoRecord: false });
+      expect(frames.map(({ server }) => server.undoRecord).slice(-3)).toEqual(["deleted", "left", "none"]);
+      expect(lastOf(frames).next).toBe("rolled back");
       expect(lastOf(frames).rows.map(({ key, value, isDeleted }) => [key, value, isDeleted])).toEqual([
         [1, 45, false],
         [2, 15, false],
@@ -294,6 +313,22 @@ describe("run", { timeout: 60_000 }, () => {
       ]);
       expect(liveOf(lastOf(frames))).toEqual(["(10, 2)", "(20, 4)", "(30, 3)", "(40, 1)"]);
       expect(lastOf(frames).index?.state).toBe("完了");
+    });
+
+    it("undoes the change of the index before that of the row", () => {
+      // WHEN
+      const frames = of("行ログに書いた変更をロールバックする");
+
+      // THEN
+      const undone = frames.findIndex(({ text }) => text === "クラスタ化インデックスの行を、変更の前に戻す");
+      expect(rulesOf(frames.slice(undone - 3, undone + 1))).toEqual([
+        "write-by-index-state/rows.2 row-log-of-index row-log-records/rows.5",
+        "write-by-index-state/rows.2 row-log-of-index row-log-records/rows.4",
+        "spill-row-log",
+        "",
+      ]);
+      expect(frames[undone - 1].server.rows.find(({ key }) => key === 2)?.value).toBe(25);
+      expect(frames[undone].server.rows.find(({ key }) => key === 2)?.value).toBe(10);
     });
 
     it("writes to the B+Tree once the row log is applied", () => {
@@ -339,6 +374,36 @@ describe("run", { timeout: 60_000 }, () => {
 
     // THEN
     expect(scanned.server.buildFile?.entries.map(({ key }) => key)).toEqual([2, 3, 4]);
+  });
+
+  it("names the steps of the flows that each phase of the DDL passes", () => {
+    // WHEN
+    const phases = times(7).map((_, at) => run(after(startServer(), times(at)), advance));
+
+    // THEN
+    const stepsOf = (frames: readonly Frame[]): string[] =>
+      frames.flatMap(({ path }) =>
+        path.map(({ flow, step, answer }) => `${flow}.${step}${answer ? `:${answer}` : ""}`),
+      );
+    expect(phases.map(stepsOf)).toEqual([
+      ["inplace.instruct-prepare", "inplace.is-rebuild:no", "inplace.create-btree", "inplace.allocate-row-log"],
+      ["inplace.instruct-main", "inplace.build", "build-index.is-order-kept:no", "build-index.scan"],
+      ["build-index.sort"],
+      ["build-index.bulk-load"],
+      ["build-index.flush-pages", "build-index.is-mark-skipped:no", "build-index.write-load-mark"],
+      [],
+      ["inplace.instruct-commit", "inplace.apply-rest", "inplace.write-ddl-log", "inplace.is-rebuilt:no"],
+    ]);
+  });
+
+  it("sorts the collected entries in the order of the index", () => {
+    // WHEN
+    const [scanned, sorted] = [2, 3].map((count) => after(startServer(), times(count)).buildFile);
+
+    // THEN
+    expect(scanned?.isSorted).toBe(false);
+    expect(sorted?.isSorted).toBe(true);
+    expect(sorted?.entries.map((entry) => entryText(entry))).toEqual(["(10, 2)", "(20, 4)", "(30, 3)", "(40, 1)"]);
   });
 
   it("writes the pages of the bulk load before it applies the row log", () => {

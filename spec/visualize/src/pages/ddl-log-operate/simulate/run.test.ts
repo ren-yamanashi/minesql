@@ -132,6 +132,24 @@ describe("run", { timeout: 60_000 }, () => {
     });
   });
 
+  it("waits for a replay only while the DDL log has a record, and has no DDL after the replay", () => {
+    return everyOperation(({ now }) => {
+      // THEN
+      if (now.phase === "replaying" || now.phase === "starting") expect(now.log.length).toBeGreaterThan(0);
+      if (now.phase === "idle") expect(now.ddl).toBeUndefined();
+    });
+  });
+
+  it("says at the end of a DDL whether it was committed or rolled back", () => {
+    return everyOperation(({ operation, frames }) => {
+      // GIVEN
+      if (operation.kind !== "commit" && operation.kind !== "roll back") return;
+
+      // THEN
+      expect(frames[0].server.ddl?.end).toBe(operation.kind === "commit" ? "committed" : "rolled back");
+    });
+  });
+
   it("replays the newest record and removes that one alone", () => {
     return everyOperation(({ operation, before, now }) => {
       // GIVEN
@@ -311,6 +329,65 @@ describe("run", { timeout: 60_000 }, () => {
       ]);
       expect(onDisk(frames.at(-1)?.server ?? startServer())).toEqual(onDisk(emptyServer()));
     });
+
+    it("frees no page for a record whose B+Tree is freed already", () => {
+      // WHEN
+      const frames = of("再生の途中でクラッシュし、同じ記録を 2 度再生する");
+
+      // THEN
+      const freed = frames.filter(({ text }) => text === "B+Tree の解放を再生する");
+      expect(rulesOf(freed).map((shown) => shown.includes("replay-free-tree"))).toEqual([true, true, false]);
+    });
+  });
+
+  it("names the steps of the flows that the end of a DDL and the replay pass", () => {
+    // GIVEN
+    const stepsOf = (frames: readonly Frame[]): string[] =>
+      frames.flatMap(({ path }) =>
+        path.map(({ flow, step, answer }) => `${flow}.${step}${answer ? `:${answer}` : ""}`),
+      );
+    const dropped = after(startServer(), [begin(drop), advance, advance]);
+
+    // WHEN
+    const created = runAll(after(startServer(), [begin(create), ...times(5, advance)]), [
+      rollBack,
+      ...times(4, replay),
+    ]);
+    const renamed = runAll(after(startServer(), [begin(rename), ...times(4, advance)]), [commit]);
+    const committed = runAll(dropped, [commit, replay, replay]);
+    const rolledBack = runAll(dropped, [rollBack]);
+    const cut = runAll(after(startServer(), [begin(drop), advance]), [rollBack]);
+    const started = runAll(dropped, [commit, crash, start, replay, replay]);
+
+    // THEN
+    expect([created, renamed, cut].map(stepsOf)).toEqual([[], [], []]);
+    expect(stepsOf(committed)).toEqual(["drop-table.is-committed:yes", "drop-table.delete-file"]);
+    expect(stepsOf(rolledBack)).toEqual(["drop-table.is-committed:no"]);
+    expect(stepsOf(started)).toEqual([
+      "drop-table.is-committed:yes",
+      "startup.instruct-dictionary-recovery",
+      "startup.rollback-dictionary",
+      "startup.instruct-post-recovery",
+      "startup.replay-ddl",
+      "startup.replay-ddl",
+      "startup.replay-ddl",
+      "startup.start-background",
+    ]);
+  });
+
+  it("shows the way of writing a record for a DDL that wrote one", () => {
+    // GIVEN
+    const one = after(startServer(), [begin(create), advance]);
+
+    // WHEN
+    const [rolledBack] = runAll(one, [rollBack]);
+    const [, started] = runAll(one, [crash, start]);
+
+    // THEN
+    expect(rulesOf([rolledBack, started])).toEqual([
+      "write-by-operation/rows.2",
+      "rollback-dictionary-first write-by-operation/rows.2",
+    ]);
   });
 
   it("shows at each step of a CREATE TABLE and its rollback the rules that the step follows", () => {

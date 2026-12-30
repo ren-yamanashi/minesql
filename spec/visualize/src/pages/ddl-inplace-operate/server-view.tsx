@@ -8,16 +8,21 @@ type Props = { server: Server; focus: Focus };
 const classOf = (...names: (string | false | undefined)[]): string => names.filter(Boolean).join(" ");
 const isAt = (focus: Focus, part: NonNullable<Focus["parts"]>[number]): boolean => focus.parts?.includes(part) ?? false;
 
-/** The stage that the DDL is in, by what it does next: 0 before the preparation, and 4 after the end. */
+/** The stage that the DDL is in, by what it does next: 0 before the preparation, and 3 after the end. */
 const STAGES = ["準備", "本体", "コミット"] as const;
+const UNDO_RECORDS = {
+  none: "この DDL の記録は無い",
+  deleted: "B+Tree の解放の記録 (DDL のトランザクションが消した。未コミット)",
+  left: "B+Tree の解放の記録 (コミット済み)",
+} as const;
 const doneOf = ({ next }: Server): number => {
   if (next === "prepare") return 0;
   if (next === "committed") return 3;
   return next === "commit" ? 2 : 1;
 };
 
-function Progress({ server }: { server: Server }) {
-  const { next, hasUndoRecord } = server;
+function Progress({ server, focus }: Props) {
+  const { next, undoRecord } = server;
   const hasFailed = next === "roll back" || next === "rolled back";
   const done = doneOf(server);
   return (
@@ -31,10 +36,7 @@ function Progress({ server }: { server: Server }) {
         ))}
         {hasFailed && <li className="is-failed">{next === "roll back" ? "失敗した" : "失敗し、戻し終えた"}</li>}
       </ol>
-      <p>
-        DDL ログ:{" "}
-        {hasUndoRecord ? "B+Tree の解放の記録 (DDL のトランザクションが消した。未コミット)" : "この DDL の記録は無い"}
-      </p>
+      <p className={classOf(isAt(focus, "undo record") && "is-focused")}>DDL ログ: {UNDO_RECORDS[undoRecord]}</p>
     </section>
   );
 }
@@ -200,7 +202,7 @@ function RowLogView({ server: { rowLog, index }, focus }: Props) {
 export function ServerView({ server, focus = {} }: { server: Server; focus?: Focus }) {
   return (
     <div className="ddl-inplace-server">
-      <Progress server={server} />
+      <Progress server={server} focus={focus} />
       <div className="ddl-inplace-columns">
         <div>
           <Rows server={server} focus={focus} />

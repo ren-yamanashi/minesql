@@ -14,7 +14,7 @@ flows: {
 				actor:     "サーバー"
 				recipient: "ストレージエンジン"
 				next:      "is-rebuild"
-				links:     [{to: "elements.server"}]
+				links:     [{to: "elements.server"}, {to: "elements.dictionary"}]
 			}
 			"is-rebuild": {
 				kind:     "decision"

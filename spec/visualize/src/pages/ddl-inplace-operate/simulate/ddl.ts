@@ -17,7 +17,7 @@ function prepare(trace: Trace): string {
     note: "ほかのトランザクションが終わるのを待ち、排他のメタデータロックの下で行う",
     rules: [{ rule: "inplace-phases" }],
   });
-  trace.set({ hasUndoRecord: true, index: { state: "作成中", entries: [], isCorrupted: false, isDirty: false } });
+  trace.set({ undoRecord: "deleted", index: { state: "作成中", entries: [], isCorrupted: false, isDirty: false } });
   trace.show({
     path: visits("inplace", "is-rebuild:no", "create-btree"),
     note: "別のトランザクションが B+Tree の解放を DDL ログに記録し、DDL のトランザクションがその記録を消す",
@@ -149,7 +149,7 @@ function commit(trace: Trace): string {
     text: "コミットしたら行う操作は無い",
     note: "消すインデックスが無く、テーブルも作り直していないので、DDL ログに記録しない",
   });
-  trace.set({ hasUndoRecord: false, view: undefined, next: "committed" });
+  trace.set({ undoRecord: "none", view: undefined, next: "committed" });
   trace.show({
     text: "DDL のトランザクションをコミットする",
     note: "B+Tree の解放の記録は、消えたまま確定する",
@@ -160,6 +160,7 @@ function commit(trace: Trace): string {
 }
 
 function rollBack(trace: Trace): string {
+  trace.set({ undoRecord: "left" });
   trace.show({
     text: "DDL のトランザクションをロールバックする",
     note: "B+Tree の解放の記録を消した変更が戻り、記録が残る",
@@ -167,7 +168,7 @@ function rollBack(trace: Trace): string {
     focus: { parts: ["undo record"] },
   });
   trace.setIndex({ state: "中止して削除済み", entries: [] });
-  trace.set({ hasUndoRecord: false, view: undefined, next: "rolled back" });
+  trace.set({ undoRecord: "none", view: undefined, next: "rolled back" });
   trace.show({
     text: "DDL ログを再生して、作った B+Tree を解放する",
     note: "再生した記録は、別のトランザクションで消してコミットする",

@@ -57,8 +57,11 @@ export type Server = {
   buildFile?: BuildFile;
   index?: Index;
   rowLog?: RowLog;
-  /** The record of the DDL log about the new B+Tree, which the transaction of the DDL deleted without a commit yet. */
-  hasUndoRecord: boolean;
+  /**
+   * The record of the DDL log about the new B+Tree: deleted by the transaction of the DDL without a commit yet, or
+   * left by its rollback for the replay.
+   */
+  undoRecord: "none" | "deleted" | "left";
   nextId: number;
 };
 
@@ -66,7 +69,7 @@ export const startServer = (): Server => ({
   next: "prepare",
   rows: FIRST_ROWS.map(([key, value]) => ({ key, value, by: OLD_ID, isDeleted: false })),
   transactions: {},
-  hasUndoRecord: false,
+  undoRecord: "none",
   nextId: FIRST_ID,
 });
 

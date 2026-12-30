@@ -163,9 +163,13 @@ gates:
     state_dir: spec/model/reviewed
     include:
       - "spec/model/models/011_storage/010_ddl/**"
-      - "spec/visualize/src/pages/ddl-log-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/ddl-log-operate/simulate/**"
+      - "spec/visualize/src/pages/ddl-log-operate/server.ts"
+      - "spec/visualize/src/pages/ddl-log-operate/scale.ts"
       - "spec/visualize/src/pages/ddl-log-operate/testing/**"
-      - "spec/visualize/src/pages/ddl-inplace-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/ddl-inplace-operate/simulate/**"
+      - "spec/visualize/src/pages/ddl-inplace-operate/server.ts"
+      - "spec/visualize/src/pages/ddl-inplace-operate/scale.ts"
       - "spec/visualize/src/pages/ddl-inplace-operate/testing/**"
 
   property-review-011-storage-011-recovery:
