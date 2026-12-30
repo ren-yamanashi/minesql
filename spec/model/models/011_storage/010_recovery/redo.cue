@@ -97,7 +97,7 @@ rules: {
 	"mini-transaction-end-mark": {
 		of:        "recovery.redoHash"
 		shape:     "invariant"
-		statement: "複数の redo ログレコードからなる mini-transaction は、終わりの印のレコードで区切る"
+		statement: "複数の redo ログレコードからなる mini-transaction は、並びの終わりに区切りの redo ログレコードを持つ"
 		links:     [{to: "elements.redo"}]
 		source:    {section: "redo ログの適用", lines: [103]}
 	}
@@ -105,17 +105,17 @@ rules: {
 		of:     "recovery.redoHash"
 		shape:  "lookup"
 		on:     "複数の redo ログレコードからなる mini-transaction"
-		name:   "終わりの印まで読めたかによる mini-transaction の扱い"
+		name:   "区切りまで読めたかによる mini-transaction の扱い"
 		keys:   ["mini-transaction"]
 		values: ["扱い"]
 		rows: [
-			{key: ["終わりの印まで読めた"], value: ["その redo ログレコードをハッシュに入れる"]},
-			{key: ["終わりの印まで読めずに redo ログが終わった"], value: ["適用しない"]},
+			{key: ["区切りまで読めた"], value: ["その redo ログレコードをハッシュに入れる"]},
+			{key: ["区切りまで読めずに redo ログが終わった"], value: ["適用しない"]},
 		]
 		links: [
 			{to: "rules.mini-transaction-end-mark", as: "refines"},
-			{to: "rules.redo-end", from: "rows.終わりの印まで読めずに redo ログが終わった"},
-			{to: "rules.collect-by-page", from: "rows.終わりの印まで読めた"},
+			{to: "rules.redo-end", from: "rows.区切りまで読めずに redo ログが終わった"},
+			{to: "rules.collect-by-page", from: "rows.区切りまで読めた"},
 		]
 		source: {section: "redo ログの適用", lines: [104, 105]}
 	}
@@ -331,7 +331,7 @@ rules: {
 		statement: "終わりまで読めた最後の mini-transaction の終わりの位置から、redo ログの書き込みを再開する"
 		refs:      [{kind: "module", target: "011_storage/005_redo"}]
 		links: [
-			{to: "rules.complete-mini-transaction-only", part: "rows.終わりの印まで読めた"},
+			{to: "rules.complete-mini-transaction-only", part: "rows.区切りまで読めた"},
 			{to: "elements.redo"},
 		]
 		source: {section: "redo ログの適用", lines: [132]}
