@@ -78,7 +78,7 @@ flows: {
 			{to: "rules.reserve-extents", as: "refines"},
 			{to: "rules.reserve-small"},
 		]
-		source: {section: "extent の予約", lines: [457, 462, 466, 467, 468, 469, 472, 473, 474, 475, 476]}
+		source: {section: "extent の予約", lines: [471, 476, 480, 481, 482, 483, 486, 487, 488, 489, 490]}
 	}
 }
 
@@ -97,8 +97,30 @@ rules: {
 			{to: "rules.reserve-before-split"},
 			{to: "elements.btree"},
 		]
-		source:           {section: "extent の予約", lines: [453, 454, 456]}
+		source:           {section: "extent の予約", lines: [465, 466, 468]}
 		differsFromMySQL: ["notes.1"]
+	}
+	"reserve-by-single": {
+		of:    "fsp.tablespace"
+		shape: "reaction"
+		on:    "segment を作るか、ページを 1 つ要求する"
+		when:  "操作が extent を予約していない"
+		then:  "その処理の間だけ 2 extent を予約する"
+		notes: ["予約の種類は通常で、undo テーブルスペースに segment を作るときだけ undo にする", "テーブルスペースが 64 ページ未満なら、要るページ数を 2 としてページ数で確かめる"]
+		actor: "ストレージエンジン"
+		quantities: [
+			{part: "then", subject: "予約する extent の数", value: 2, unit: "extent"},
+			{part: "notes.2", subject: "テーブルスペースのページ数", op: "<", value: 64, unit: "ページ"},
+			{part: "notes.2", subject: "要るページ数", value: 2, unit: "ページ"},
+		]
+		links: [
+			{to: "rules.reserve-extents"},
+			{to: "flows.reserve-extents"},
+			{to: "rules.reserve-kinds", from: "notes.1"},
+			{to: "rules.reserve-small", from: "notes.2"},
+			{to: "rules.allocate-page"},
+		]
+		source: {section: "extent の予約", lines: [469, 470]}
 	}
 	"reserve-kinds": {
 		of:     "fsp.tablespace"
@@ -116,7 +138,7 @@ rules: {
 			{to: "elements.fsp.tablespace", part: "attributes.ページ数"},
 			{to: "rules.extent-size"},
 		]
-		source:           {section: "extent の予約", lines: [454, 455, 462, 463, 464, 465]}
+		source:           {section: "extent の予約", lines: [466, 467, 476, 477, 478, 479]}
 		differsFromMySQL: ["rows"]
 	}
 	"free-extent-count": {
@@ -138,14 +160,14 @@ rules: {
 			{to: "layouts.fsp-header", part: "fields.ページ数"},
 			{to: "rules.fill", part: "exceptions.1", from: "notes.1"},
 		]
-		source: {section: "extent の予約", lines: [458, 459, 460, 461]}
+		source: {section: "extent の予約", lines: [472, 473, 474, 475]}
 	}
 	"reserve-small": {
 		of:    "fsp.tablespace"
 		shape: "reaction"
 		on:    "extent の予約"
 		when:  "テーブルスペースが 64 ページ未満で要るページ数が 32 未満"
-		then:  "extent ではなくページ数で確かめる"
+		then:  "空き extent の数を見積もらずに、ページ数で確かめる"
 		notes: ["先頭の extent の使用中のページ数 + 要るページ数 がページ数を超えれば、その分だけファイルを伸ばす"]
 		quantities: [
 			{part: "when", subject: "テーブルスペースのページ数", op: "<", value: 64, unit: "ページ"},
@@ -156,7 +178,7 @@ rules: {
 			{to: "flows.reserve-extents", as: "refines"},
 			{to: "rules.reserve-before-split", part: "exceptions.1"},
 		]
-		source: {section: "extent の予約", lines: [470, 471]}
+		source: {section: "extent の予約", lines: [484, 485]}
 	}
 	"tablespace-latch": {
 		of:        "fsp.tablespace"
@@ -184,6 +206,6 @@ rules: {
 			{to: "elements.fsp.tablespace.inodePage", from: "notes.3"},
 			{to: "elements.fsp.tablespace.descriptorPage", from: "notes.3"},
 		]
-		source: {section: "ラッチ", lines: [480, 481, 482, 483]}
+		source: {section: "ラッチ", lines: [494, 495, 496, 497]}
 	}
 }

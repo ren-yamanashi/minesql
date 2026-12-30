@@ -4,25 +4,29 @@
 
 It reads the model of one module, which the header chooses. The address names the module by the directory of its model (e.g. `?module=011_storage/003_buffer`), and without one the module is the B+Tree. Each page answers one question about the module, which its link in the navigation shows on hover. The page `model` is the exception: it draws the models of all the modules as one picture, whatever the header chooses.
 
-| Page                      | Module         | What it draws                                                                                                                   |
-| ------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `overview`                | B+Tree         | the named parts of a tree, then of one of its nodes, then the bytes of a part                                                   |
-| `operate`                 | B+Tree         | a tree the reader operates, and the steps each operation takes through it                                                       |
-| `rules`                   | B+Tree         | the rules of an element, each drawn by its shape                                                                                |
-| `questions`               | B+Tree         | what a reader wants to know, each answered with a picture, and a search of the rules                                            |
-| `layouts`                 | B+Tree         | the bytes of a page, opened field by field, with the lowest band as a table                                                     |
-| `terms`                   | B+Tree         | the terms and the items that use them                                                                                           |
-| `buffer-overview`         | buffer pool    | the pool between its user and the files on disk, then its lists, then a block, and the parts of the doublewrite files           |
-| `buffer-operate`          | buffer pool    | a small pool the reader operates, and the steps each operation takes through it                                                 |
-| `buffer-questions`        | buffer pool    | what a reader wants to know about the rules the two pages above do not show, each answered with a picture                       |
-| `redo-overview`           | redo log       | the way of a change from memory to the files on disk, then a mini-transaction, the log buffer, a file and the threads           |
-| `redo-commit-operate`     | redo log       | the redo log of three transactions that the reader operates, from a change to the return of the commit, and what a crash leaves |
-| `redo-checkpoint-operate` | redo log       | the free space of the redo log files that the reader uses up and frees, by the rounds of the page cleaner and the checkpointer  |
-| `undo-overview`           | undo log       | where the value before a change goes, then a rollback segment, an undo log, its records, a rollback and the end                 |
-| `undo-operate`            | undo log       | the rows and the undo logs of two transactions that the reader operates, from a change to a rollback or a commit                |
-| `recovery-overview`       | crash recovery | the steps of a startup between what they read and what they repair on the disk, then the inside of each step and of a shutdown  |
-| `recovery-operate`        | crash recovery | a small server that the reader operates and stops, and the steps by which a startup recovers its pages and transactions         |
-| `model`                   | every one      | the modules, then the elements of each as class diagrams, one inside another                                                    |
+| Page                      | Module         | What it draws                                                                                                                        |
+| ------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `overview`                | B+Tree         | the named parts of a tree, then of one of its nodes, then the bytes of a part                                                        |
+| `operate`                 | B+Tree         | a tree the reader operates, and the steps each operation takes through it                                                            |
+| `rules`                   | B+Tree         | the rules of an element, each drawn by its shape                                                                                     |
+| `questions`               | B+Tree         | what a reader wants to know, each answered with a picture, and a search of the rules                                                 |
+| `layouts`                 | B+Tree         | the bytes of a page, opened field by field, with the lowest band as a table                                                          |
+| `terms`                   | B+Tree         | the terms and the items that use them                                                                                                |
+| `tablespace-overview`     | tablespace     | the files on disk and what each stores, then the inside of a file, an extent, a segment and a page, and how a file is made and found |
+| `tablespace-operate`      | tablespace     | a small file from which the reader has two segments take pages and give them back, and the lists that its extents move between       |
+| `tablespace-layouts`      | tablespace     | the bytes of the pages that manage the free space, from a page down to the bits of a field                                           |
+| `tablespace-questions`    | tablespace     | what a reader wants to know about the size of a file, a full disk and a page written halfway, each answered with a picture           |
+| `buffer-overview`         | buffer pool    | the pool between its user and the files on disk, then its lists, then a block, and the parts of the doublewrite files                |
+| `buffer-operate`          | buffer pool    | a small pool the reader operates, and the steps each operation takes through it                                                      |
+| `buffer-questions`        | buffer pool    | what a reader wants to know about the rules the two pages above do not show, each answered with a picture                            |
+| `redo-overview`           | redo log       | the way of a change from memory to the files on disk, then a mini-transaction, the log buffer, a file and the threads                |
+| `redo-commit-operate`     | redo log       | the redo log of three transactions that the reader operates, from a change to the return of the commit, and what a crash leaves      |
+| `redo-checkpoint-operate` | redo log       | the free space of the redo log files that the reader uses up and frees, by the rounds of the page cleaner and the checkpointer       |
+| `undo-overview`           | undo log       | where the value before a change goes, then a rollback segment, an undo log, its records, a rollback and the end                      |
+| `undo-operate`            | undo log       | the rows and the undo logs of two transactions that the reader operates, from a change to a rollback or a commit                     |
+| `recovery-overview`       | crash recovery | the steps of a startup between what they read and what they repair on the disk, then the inside of each step and of a shutdown       |
+| `recovery-operate`        | crash recovery | a small server that the reader operates and stops, and the steps by which a startup recovers its pages and transactions              |
+| `model`                   | every one      | the modules, then the elements of each as class diagrams, one inside another                                                         |
 
 ## Run
 
@@ -48,11 +52,14 @@ A directory `src/pages/<name>/` with `meta.ts` (the title, the question, the ord
 - A page reads the model through `src/model/` and does not branch on the id of an item
 - `src/map/` moves and zooms a picture for the pages whose picture is larger than the window
 - `operate` is an exception: the model holds its rules as sentences, so `src/pages/operate/simulate/` (the tree) and `src/pages/operate/node/` (inside one node) carry them out by hand, and tests check that the steps follow the flows of the model
+- `tablespace-operate` is the same exception for the tablespace: `src/pages/tablespace-operate/simulate/` carries out the rules by which a segment takes and frees pages and an operation reserves extents, on extents of a few pages, and `scale.ts` lists what it makes smaller or leaves out
 - `buffer-operate` is the same exception for the buffer pool: `src/pages/buffer-operate/simulate/` carries out the rules on a small pool, with the numbers of the rules made smaller in `scale.ts`, and shares the player and the list of steps of `operate`
 - `redo-commit-operate` is the same exception for the redo log: `src/pages/redo-commit-operate/simulate/` carries out the rules from a change to the return of the commit, and `scale.ts` lists what it leaves out
 - `redo-checkpoint-operate` is the same exception for the free space of the redo log: `src/pages/redo-checkpoint-operate/simulate/` carries out the rounds of the checkpointer and of the page cleaner, `bounds.ts` calculates the bounds from the capacity, and `scale.ts` lists what it leaves out. It takes rules from the models of the redo log and of the buffer pool
 - `overview` and `layouts` are exceptions as well: they name the few fields and layouts of a page that they draw in a way of their own
 - `redo-overview` is an exception too: `src/pages/redo-overview/figures/` holds each picture as data, and one component draws them all
+- `tablespace-overview` is the same exception for the tablespace: it has pictures of its own in `src/pages/tablespace-overview/figures/`, and takes the component and the checks of the pictures from `redo-overview`
+- `tablespace-layouts` chooses in `levels.ts` which layouts of the tablespace it draws and what each field opens, and takes the component from `layouts`
 - `recovery-overview` is the same exception for the crash recovery: it has pictures of its own in `src/pages/recovery-overview/figures/`, and takes the component and the checks of the pictures from `redo-overview`
 - `undo-overview` is the same exception for the undo log, with its pictures in `src/pages/undo-overview/figures/`
 - `undo-operate` is the same exception as `redo-commit-operate` for the undo log: `src/pages/undo-operate/simulate/` carries out the changes, the rollbacks and the commit, and `scale.ts` lists what it leaves out. It takes rules from the models of the transaction and the B+Tree as well
