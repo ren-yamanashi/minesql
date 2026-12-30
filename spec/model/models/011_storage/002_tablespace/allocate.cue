@@ -143,12 +143,12 @@ rules: {
 		differsFromMySQL: true
 	}
 	"frag-extent-source": {
-		of:         "fsp.extent"
-		shape:      "reaction"
-		on:         "frag ページを払い出す"
-		when:       "FREE_FRAG リストが空"
-		then:       ["FREE リストから、ヒントの extent を取る (FREE でなければ、リストの先頭の extent を取る)", "取った extent を FREE_FRAG へ遷移させる", "その extent の先頭のページを払い出す"]
-		actor:      "ストレージエンジン"
+		of:    "fsp.extent"
+		shape: "reaction"
+		on:    "frag ページを払い出す"
+		when:  "FREE_FRAG リストが空"
+		then:  ["FREE リストから、ヒントの extent を取る (FREE でなければ、リストの先頭の extent を取る)", "取った extent を FREE_FRAG へ遷移させる", "その extent の先頭のページを払い出す"]
+		actor: "ストレージエンジン"
 		links: [
 			{to: "rules.allocate-page", part: "cases.6", as: "refines"},
 			{to: "rules.extent-transitions", part: "rows.frag ページを払い出すために FREE リストから取る"},
