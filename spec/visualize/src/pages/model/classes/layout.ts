@@ -62,33 +62,58 @@ const OPTIONS = {
 /** The width of the link beside the name of a frame. */
 const DETAIL_WIDTH = 80;
 
+/** The width that the name of a frame needs at its top, with the link beside it and the room on both sides. */
+const headWidth = ({ name }: Box): number => widthOf(name, NAME_SIZE) + DETAIL_WIDTH + 2 * FRAME_LEFT;
+
 /** The room around the boxes in the frame, wide enough for its name even around a single small box. */
-export function framePadding({ name }: Box, width: number): { top: number; side: number; bottom: number } {
-  const head = widthOf(name, NAME_SIZE) + DETAIL_WIDTH + 2 * FRAME_LEFT;
-  return { top: HEAD_HEIGHT + 24, side: Math.max(24, Math.ceil((head - width) / 2)), bottom: 24 };
+export function framePadding(box: Box, width: number): { top: number; side: number; bottom: number } {
+  return { top: HEAD_HEIGHT + 24, side: Math.max(24, Math.ceil((headWidth(box) - width) / 2)), bottom: 24 };
 }
 
-function frameOptions(box: Box, children: ElkNode[]) {
+/** The width of the link, a space and five letters at 12px, with the 10 that a line keeps away from it. */
+const DETAIL_CLEAR = 78;
+
+/** Where the name of a frame is drawn, with the link beside it. */
+function nameRect({ box, x, y }: PlacedBox): Rect {
+  const width = widthOf(box.name, NAME_SIZE) + (box.look === "frame" ? DETAIL_CLEAR : 0);
+  return { x: x + FRAME_LEFT, y, width, height: HEAD_HEIGHT };
+}
+
+/** Whether a level or upright part of the line goes through the rectangle. */
+export function goesThrough(points: Point[], { x, y, width, height }: Rect): boolean {
+  return points.slice(1).some((to, at) => {
+    const from = points[at];
+    const [left, right] = [Math.min(from.x, to.x), Math.max(from.x, to.x)];
+    const [top, bottom] = [Math.min(from.y, to.y), Math.max(from.y, to.y)];
+    return right > x + 0.5 && left < x + width - 0.5 && bottom > y + 0.5 && top < y + height - 0.5;
+  });
+}
+
+/** The frames whose name lies under a line. */
+export const framesUnderLines = ({ boxes, lines }: Placed): string[] =>
+  boxes
+    .filter((one) => isFrameLike(one.box) && lines.some(({ points }) => goesThrough(points, nameRect(one))))
+    .map(({ box }) => box.id);
+
+function frameOptions(box: Box, children: ElkNode[], isWide: boolean) {
   const { top, side, bottom } = framePadding(box, Math.max(...children.map(({ width = 0 }) => width)));
-  return { "elk.padding": `[top=${top},left=${side},bottom=${bottom},right=${side}]` };
+  // The lines to the boxes of a frame cross its top above the boxes, so no box goes below the name
+  const left = isWide ? Math.max(side, headWidth(box)) : side;
+  return { "elk.padding": `[top=${top},left=${left},bottom=${bottom},right=${side}]` };
 }
 
 const rectOf = ({ x = 0, y = 0, width = 0, height = 0 }: Partial<Rect>): Rect => ({ x, y, width, height });
 
 const allOf = (node: ElkNode): ElkNode[] => [node, ...(node.children ?? []).flatMap(allOf)];
 
-/**
- * Places the boxes and the lines, so that a change of the model needs no change of the diagram.
- * `insides` has the size of the diagram in each box that opens.
- */
-export async function place({ boxes, lines }: Graph, insides: ReadonlyMap<string, Size>): Promise<Placed> {
+async function placeWith({ boxes, lines }: Graph, insides: ReadonlyMap<string, Size>, wide: string[]): Promise<Placed> {
   const nodesIn = (frame: string | undefined): ElkNode[] =>
     boxes
       .filter((box) => box.frame === frame)
       .map((box) => {
         if (!isFrameLike(box)) return nodeOf(box, insides.get(box.id));
         const children = nodesIn(box.id);
-        return { id: box.id, layoutOptions: frameOptions(box, children), children };
+        return { id: box.id, layoutOptions: frameOptions(box, children, wide.includes(box.id)), children };
       });
   const result: ElkNode = await new ELK().layout({
     id: "",
@@ -111,4 +136,19 @@ export async function place({ boxes, lines }: Graph, insides: ReadonlyMap<string
       return { line, points: line.kind === "inherits" ? points.toReversed() : points };
     }),
   };
+}
+
+/**
+ * Places the boxes and the lines, so that a change of the model needs no change of the diagram.
+ * `insides` has the size of the diagram in each box that opens.
+ */
+export async function place(graph: Graph, insides: ReadonlyMap<string, Size>): Promise<Placed> {
+  // Only a frame whose name is under a line gets the room, so that the other diagrams stay as they are
+  let wide: string[] = [];
+  for (;;) {
+    const placed = await placeWith(graph, insides, wide);
+    const more = framesUnderLines(placed).filter((id) => !wide.includes(id));
+    if (more.length === 0) return placed;
+    wide = [...wide, ...more];
+  }
 }

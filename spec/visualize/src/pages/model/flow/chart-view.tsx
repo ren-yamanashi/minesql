@@ -4,7 +4,7 @@ import { type Box, fit, type Size, type View, visible } from "../../../map/view"
 import type { Entry } from "../entries";
 import { chartOf, type Flow } from "./chart";
 import { LINE_HEIGHT, place, type Placed, type PlacedArrow, type PlacedNode } from "./layout";
-import { LEAST_READABLE, openingScale, openingView, wholeView } from "./opening";
+import { countBelow, LEAST_READABLE, lowerView, openingScale, openingView, wholeView } from "./opening";
 import { StepDetails } from "./step-details";
 import "./flow.css";
 
@@ -73,10 +73,13 @@ function Window({ flow, name, chosen, onChoose }: WindowProps) {
   );
   const [first] = placed.nodes;
   const start = first === undefined ? 0 : first.x + first.width / 2;
-  const [isWhole, setIsWhole] = useState(false);
+  const [shown, setShown] = useState<"opening" | "whole" | View>("opening");
   const targetOf = useCallback(
-    (port: Size) => (isWhole ? wholeView(world, port) : openingView(world, port, start)),
-    [world, start, isWhole],
+    (port: Size) => {
+      if (shown === "whole") return wholeView(world, port);
+      return shown === "opening" ? openingView(world, port, start) : shown;
+    },
+    [world, start, shown],
   );
   const limitsOf = useCallback(
     (_: View, port: Size): [number, number] => [Math.min(fit(world, port).scale, LEAST_READABLE), MOST_SCALE],
@@ -87,8 +90,9 @@ function Window({ flow, name, chosen, onChoose }: WindowProps) {
   const seen = port && view && visible(view, port);
   // The height of the window is a whole number of pixels, so the two scales differ a little even where all is shown
   const opensWhole = port !== undefined && wholeView(world, port).scale > 0.98 * openingScale(world, port.width);
-  const show = (whole: boolean) => {
-    setIsWhole(whole);
+  const below = seen === undefined ? 0 : countBelow(placed.nodes, seen);
+  const show = (next: typeof shown) => {
+    setShown(next);
     // The map does not fly by itself to a view that it left by the hand of the reader
     flyBack();
   };
@@ -97,10 +101,10 @@ function Window({ flow, name, chosen, onChoose }: WindowProps) {
       <div className="flow-buttons">
         {!opensWhole && (
           <>
-            <button type="button" onClick={() => show(true)}>
+            <button type="button" onClick={() => show("whole")}>
               全体を見る
             </button>
-            <button type="button" onClick={() => show(false)}>
+            <button type="button" onClick={() => show("opening")}>
               最初のステップへ
             </button>
           </>
@@ -112,31 +116,53 @@ function Window({ flow, name, chosen, onChoose }: WindowProps) {
           −
         </button>
       </div>
-      <div
-        ref={ref}
-        className="flow-window"
-        // As high as the chart is when it opens, for a short flow to leave no empty room
-        style={{ height: world.height * openingScale(world, port?.width ?? world.width) }}
-        {...handlers}
-      >
-        <svg viewBox={seen && `${seen.x} ${seen.y} ${seen.width} ${seen.height}`} role="img" aria-label={`${name}の図`}>
-          <defs>
-            <marker id="flow-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-              <path d="M 0 1 L 9 5 L 0 9 Z" />
-            </marker>
-          </defs>
-          {placed.arrows.map((arrow) => (
-            <ArrowView key={arrow.arrow.id} placed={arrow} />
-          ))}
-          {placed.nodes.map((node) => (
-            <StepView
-              key={node.node.id}
-              placed={node}
-              isChosen={node.node.id === chosen}
-              onChoose={() => onChoose(node.node.id)}
-            />
-          ))}
-        </svg>
+      <div className="flow-frame">
+        <div
+          ref={ref}
+          className="flow-window"
+          // As high as the chart is when it opens, for a short flow to leave no empty room
+          style={{ height: world.height * openingScale(world, port?.width ?? world.width) }}
+          {...handlers}
+        >
+          <svg
+            viewBox={seen && `${seen.x} ${seen.y} ${seen.width} ${seen.height}`}
+            role="img"
+            aria-label={`${name}の図`}
+          >
+            <defs>
+              <marker
+                id="flow-tip"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="8"
+                markerHeight="8"
+                orient="auto"
+              >
+                <path d="M 0 1 L 9 5 L 0 9 Z" />
+              </marker>
+            </defs>
+            {placed.arrows.map((arrow) => (
+              <ArrowView key={arrow.arrow.id} placed={arrow} />
+            ))}
+            {placed.nodes.map((node) => (
+              <StepView
+                key={node.node.id}
+                placed={node}
+                isChosen={node.node.id === chosen}
+                onChoose={() => onChoose(node.node.id)}
+              />
+            ))}
+          </svg>
+        </div>
+        {port !== undefined && view !== undefined && below > 0 && (
+          // Beside the window and not in it, or a press of the button would start a drag of the chart
+          <div className="flow-more">
+            <button type="button" onClick={() => show(lowerView(world, port, view))}>
+              ↓ 図は下に続く (残り {below} ステップ)
+            </button>
+          </div>
+        )}
       </div>
     </>
   );
