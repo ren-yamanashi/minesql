@@ -106,7 +106,7 @@ flows: {
 			}
 			"is-buffered-newer": {
 				kind:     "decision"
-				question: "控えの行のメタデータのバージョンが、テーブルの定義のメタデータのバージョンと同じで、値が保った最大値より大きいか"
+				question: "控えの行とテーブルの定義でメタデータのバージョンが同じで、控えの行の値が保った最大値より大きいか"
 				yes:      "from-buffered"
 				no:       "next-value"
 				quantities: [
