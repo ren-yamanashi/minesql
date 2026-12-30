@@ -230,7 +230,8 @@ rules: {
 			{to: "layouts.inode", part: "fields.NOT_FULL の使用中ページ数", from: "notes.2"},
 			{to: "rules.allocate-page", part: "cases.2", from: "exceptions.1"},
 		]
-		source: {section: "ページの割り当て", lines: [439, 441, 442, 443]}
+		source:           {section: "ページの割り当て", lines: [439, 441, 442, 443]}
+		differsFromMySQL: ["notes.2"]
 	}
 	"lendable-extent": {
 		of:        "fsp.extent"

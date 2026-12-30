@@ -76,6 +76,9 @@ rules: {
 		exceptions: [{
 			when:      "記述子ページを含む extent"
 			statement: "記述子ページだけを使用中にして FREE_FRAG リストへ登録する"
+		}, {
+			when:      "テーブルスペースを作るときの fill の、最初の extent"
+			statement: "ファイルに収まらなくても初期化する"
 		}]
 		actor: "ストレージエンジン"
 		links: [
@@ -86,7 +89,7 @@ rules: {
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.FREE_FRAG リスト", from: "exceptions.1"},
 			{to: "elements.fsp.tablespace.descriptorPage", from: "exceptions.1"},
 		]
-		source:           {section: "extent と空きの管理", lines: [214, 215, 216, 256]}
+		source:           {section: "extent と空きの管理", lines: [214, 215, 216, 219, 256]}
 		differsFromMySQL: ["exceptions.1"]
 	}
 	"fill-extends-file": {
@@ -98,7 +101,6 @@ rules: {
 		notes: [
 			"伸ばせなくても、ファイルに収まる extent を FREE リストへ追加する",
 			"システムテーブルスペース以外のテーブルスペースを作るときの fill では伸ばさない",
-			"テーブルスペースを作るときの fill では、最初の extent だけを、ファイルに収まらなくても初期化する",
 		]
 		actor:      "ストレージエンジン"
 		quantities: [{part: "when", subject: "ファイルのページ数", op: "<", value: "フリーリミット + 4 extent"}]
@@ -112,7 +114,7 @@ rules: {
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.FREE リスト", from: "notes.1"},
 			{to: "elements.fsp.tablespace", part: "kinds.システムテーブルスペース", from: "notes.2"},
 		]
-		source: {section: "extent と空きの管理", lines: [217, 218, 219]}
+		source: {section: "extent と空きの管理", lines: [217, 218]}
 	}
 	"bitmap-bit-position": {
 		of:     "fsp.extent.descriptor"

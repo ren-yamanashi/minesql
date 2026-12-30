@@ -16,15 +16,22 @@ export function extendFile(trace: Trace, path?: Visit[]): boolean {
   const base = Math.max(size, EXTENT);
   const isLarge = base >= LARGE_EXTENTS * EXTENT;
   const width = isLarge ? LARGE_GROWTH : 1;
-  const next = base + width * EXTENT;
+  const wanted = base + width * EXTENT;
+  // Extending by pages can leave a file that is a page longer than an extent
+  const rest = wanted % EXTENT;
+  const next = wanted - rest;
   const isExtended = extendTo(trace, next);
   const by = size < EXTENT ? `先に 1 extent まで伸ばし、続けて ${width} extent 伸ばす` : `${width} extent 伸ばす`;
+  const round = `。伸ばした後の ${wanted} ページを、extent の倍数の ${next} ページに切り捨てる`;
   const flow = isExtended ? ["extend", "is-extended:yes"] : ["extend", "is-extended:no", "fail"];
   trace.show({
     path: path && [...path, ...visits("reserve-extents", ...flow)],
     text: isExtended ? `ファイルを ${size} ページから ${next} ページに伸ばす` : "ファイルを伸ばせない",
-    note: `ファイルは ${size} ページなので、${by}${isExtended ? "" : "ところだが、ディスクに空きが無い"}`,
-    rules: [{ rule: "extend-ibd", part: isLarge ? "otherwise" : "cases.1" }],
+    note: `ファイルは ${size} ページなので、${by}${isExtended ? (rest > 0 ? round : "") : "ところだが、ディスクに空きが無い"}`,
+    rules: [
+      { rule: "extend-ibd", part: isLarge ? "otherwise" : "cases.1" },
+      ...(isExtended && rest > 0 ? [{ rule: "extend-size-round" }] : []),
+    ],
     focus: { part: "size" },
   });
   return isExtended;

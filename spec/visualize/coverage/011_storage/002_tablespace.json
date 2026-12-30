@@ -387,7 +387,7 @@
     "pages": ["tablespace-questions"]
   },
   "rules.extend-size-round": {
-    "reason": "Not shown yet: the simulation extends the file by whole extents or by pages, so no size is left to round"
+    "pages": ["tablespace-operate"]
   },
   "rules.extend-config": {
     "reason": "Not shown yet: no page shows a value as a value of the configuration file"

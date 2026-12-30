@@ -23,6 +23,7 @@ const TITLES: Record<string, string> = {
   "reserve-by-single": "予約していない操作の要求",
   "reserve-small": "1 extent に満たないテーブルスペースの予約",
   "extend-ibd": "ファイルを伸ばす幅",
+  "extend-size-round": "伸ばした後のページ数",
 };
 
 export function ruleTitle(id: string): string {

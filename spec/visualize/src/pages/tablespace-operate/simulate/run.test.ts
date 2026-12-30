@@ -173,6 +173,20 @@ describe("run", () => {
     expect([...new Set(sizes)]).toEqual([64, 96]);
   });
 
+  it("rounds the size down to whole extents when it extends a file that the check of the pages made 9 pages", () => {
+    // GIVEN a reserved operation used the last pages of the first extent but one
+    const reserve: Operation = { kind: "reserve", as: "normal", extents: 1 };
+    const pages = times(2, allocate(0));
+    const space = after(startSpace(), [...pages, reserve, ...pages, { kind: "release" }]);
+
+    // WHEN
+    const frames = run(space, allocate(0));
+
+    // THEN
+    expect([...new Set(frames.map(({ space: { size } }) => size))]).toEqual([9, 16]);
+    expect(rulesOf(frames)).toContain("extend-size-round");
+  });
+
   it("gives the last page of a new extent when the direction is down", () => {
     // GIVEN
     const small = after(startSpace(), times(FRAG_LIMIT, allocate(0)));

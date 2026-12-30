@@ -19,10 +19,10 @@ function Pages({ y, count, used, from = 20 }: { y: number; count: number; used: 
 
 function Created() {
   return (
-    <Picture width={320} height={120} label="作った直後のファイルは 3 ページ">
-      <Pages y={30} count={3} used={3} />
-      <Bracket from={20} to={20 + 3 * CELL - 4} y={70} isBelow />
-      <Label x={20} y={92} text="3 ページ (48 KB)" anchor="start" isStrong />
+    <Picture width={320} height={120} label="作った直後のファイルは 5 ページで、3 ページが使用中">
+      <Pages y={30} count={5} used={3} />
+      <Bracket from={20} to={20 + 5 * CELL - 4} y={70} isBelow />
+      <Label x={20} y={92} text="5 ページ (80 KB)。使用中は 3 ページ" anchor="start" isStrong />
     </Picture>
   );
 }
@@ -30,9 +30,9 @@ function Created() {
 function ByPage() {
   return (
     <Picture width={320} height={120} label="64 ページ未満のファイルは、足りない分のページだけ伸びる">
-      <Pages y={30} count={3} used={3} />
-      <Box x={20 + 3 * CELL} y={30} width={CELL * 2 - 4} height={30} lines={["足す"]} kind="memory" isMarked />
-      <Flow d={`M${20 + 5 * CELL} 45 H290`} />
+      <Pages y={30} count={5} used={4} />
+      <Box x={20 + 5 * CELL} y={30} width={CELL - 4} height={30} lines={["足す"]} kind="memory" isMarked />
+      <Flow d={`M${20 + 6 * CELL} 45 H290`} />
       <Label x={20} y={92} text="足りない分のページだけ伸ばす" anchor="start" isStrong />
     </Picture>
   );
@@ -55,9 +55,9 @@ export const smallTable: Answer = {
     {
       id: "created",
       when: "作った直後",
-      then: "3 ページ",
+      then: "5 ページ",
       figure: <Created />,
-      effect: "ファイルを管理するページと、ルートページだけを持つ",
+      effect: "使用中のページは、ファイルを管理するページと、ルートページだけ",
       details: [{ rule: "initial-file-pages" }],
     },
     {

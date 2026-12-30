@@ -572,7 +572,7 @@ excluded: {
 		reason: "MineSQL の仕様は rules の file-place、temp-id-range-unused、leading-pages、initial-file-pages、row-id-zero、flags-by-kind、fill、checksum-fixed、page-types が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [179, 180, 181, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 256, 364, 365, 366, 370, 384, 385, 423, 440, 456, 466, 516, 517, 537]
+		lines:  [179, 180, 181, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 256, 364, 365, 366, 370, 384, 385, 423, 440, 442, 456, 466, 516, 517, 537]
 		part:   "行にある、MySQL との違いと MySQL と同じことの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあるか同じかは、行を引く項目の differsFromMySQL が持つ"
 	}

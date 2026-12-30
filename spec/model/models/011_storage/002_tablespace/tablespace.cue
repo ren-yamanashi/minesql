@@ -190,6 +190,7 @@ rules: {
 		links: [
 			{to: "elements.fsp.tablespace", part: "kinds.undo テーブルスペース"},
 			{to: "rules.leading-pages"},
+			{to: "rationales.pack-fixed-pages"},
 		]
 		source:           {section: "テーブルスペース", lines: [102, 184]}
 		differsFromMySQL: true
@@ -219,9 +220,9 @@ rules: {
 		of:         "fsp.tablespace"
 		shape:      "invariant"
 		on:         "テーブルごとのテーブルスペースの作成直後"
-		statement:  "ファイルは 3 ページで作り、先頭のページ群と各インデックスのルートページだけを持つ"
-		quantities: [{part: "statement", subject: "ファイルを作るときの大きさ", value: 3, unit: "ページ"}]
-		refs:       [{kind: "sdr", target: "SDR-0017"}]
+		statement:  "ファイルは 5 ページで作り、使用中のページは、先頭のページ群と各インデックスのルートページだけ"
+		quantities: [{part: "statement", subject: "ファイルを作るときの大きさ", value: 5, unit: "ページ"}]
+		refs:       [{kind: "sdr", target: "SDR-0017"}, {kind: "sdr", target: "SDR-0035"}]
 		links: [
 			{to: "flows.create-tablespace"},
 			{to: "rules.leading-pages"},

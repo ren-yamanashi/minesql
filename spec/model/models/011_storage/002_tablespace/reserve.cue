@@ -101,18 +101,23 @@ rules: {
 		differsFromMySQL: ["notes.1"]
 	}
 	"reserve-by-single": {
-		of:         "fsp.tablespace"
-		shape:      "reaction"
-		on:         "segment を作るか、ページを 1 つ要求する"
-		when:       "操作が extent を予約していない"
-		then:       "その処理の間だけ 2 extent を予約する"
-		notes:      ["予約の種類は通常で、undo テーブルスペースに segment を作るときだけ undo にする"]
-		actor:      "ストレージエンジン"
-		quantities: [{part: "then", subject: "予約する extent の数", value: 2, unit: "extent"}]
+		of:    "fsp.tablespace"
+		shape: "reaction"
+		on:    "segment を作るか、ページを 1 つ要求する"
+		when:  "操作が extent を予約していない"
+		then:  "その処理の間だけ 2 extent を予約する"
+		notes: ["予約の種類は通常で、undo テーブルスペースに segment を作るときだけ undo にする", "テーブルスペースが 64 ページ未満なら、要るページ数を 2 としてページ数で確かめる"]
+		actor: "ストレージエンジン"
+		quantities: [
+			{part: "then", subject: "予約する extent の数", value: 2, unit: "extent"},
+			{part: "notes.2", subject: "テーブルスペースのページ数", op: "<", value: 64, unit: "ページ"},
+			{part: "notes.2", subject: "要るページ数", value: 2, unit: "ページ"},
+		]
 		links: [
 			{to: "rules.reserve-extents"},
 			{to: "flows.reserve-extents"},
 			{to: "rules.reserve-kinds", from: "notes.1"},
+			{to: "rules.reserve-small", from: "notes.2"},
 			{to: "rules.allocate-page"},
 		]
 		source: {section: "extent の予約", lines: [469, 470]}
@@ -162,7 +167,7 @@ rules: {
 		shape: "reaction"
 		on:    "extent の予約"
 		when:  "テーブルスペースが 64 ページ未満で要るページ数が 32 未満"
-		then:  "extent ではなくページ数で確かめる"
+		then:  "空き extent の数を見積もらずに、ページ数で確かめる"
 		notes: ["先頭の extent の使用中のページ数 + 要るページ数 がページ数を超えれば、その分だけファイルを伸ばす"]
 		quantities: [
 			{part: "when", subject: "テーブルスペースのページ数", op: "<", value: 64, unit: "ページ"},
