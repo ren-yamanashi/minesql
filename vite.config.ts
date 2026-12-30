@@ -1,6 +1,7 @@
 import { defineConfig } from "vite-plus";
 
-const packages = "--filter ./server --filter './spec/*'";
+// server is left out until its implementation starts. Add `--filter ./server` then, so that its tests and its lint run
+const packages = "--filter './spec/*'";
 
 export default defineConfig({
   fmt: {
