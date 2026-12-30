@@ -74,10 +74,9 @@ const PROPERTIES: Record<string, (step: Step) => void> = {
   },
 
   "finds the place next to the last insert when, and only when, the inserts go on to the right and the key belongs there":
-    ({ before, operation: { kind, key }, frames }) => {
-      if (kind !== "insert") return;
-      const previous = keysOf(before).findLast((one) => one < key);
-      expect(namesHint(frames)).toBe(triesHint(before) && previous === before.lastInsert);
+    ({ before, operation: { key }, frames }) => {
+      const place = keysOf(before).findLast((one) => one <= key);
+      expect(namesHint(frames)).toBe(triesHint(before) && place === before.lastInsert);
     },
 
   "counts up the changes of the page for a delete only": ({ before, operation, after }) => {
@@ -335,5 +334,19 @@ describe("runInNode", () => {
 
     // THEN
     expect(frames[0].rules).toEqual([{ rule: "insert-hint" }]);
+  });
+
+  it("skips the binary search for a delete of the last insert only, after inserts in a row to the right", () => {
+    // GIVEN
+    const page = pageAfter(emptyPage, insertAll(10, 20, 30, 40, 50));
+
+    // WHEN
+    const [last, other] = [50, 40].map((key) => runInNode(page, { kind: "delete", key })[0]);
+
+    // THEN
+    expect(last.rules).toEqual([{ rule: "insert-hint" }]);
+    expect(last.path).toEqual([]);
+    expect(other.rules).toBeUndefined();
+    expect(other.path.map(({ step }) => step)).toEqual(["binary-search", "linear"]);
   });
 });

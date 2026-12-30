@@ -43,7 +43,7 @@ export const searchMode: Answer = {
       then: "キー以下で一番大きい",
       figure: <Stops mode="LE" />,
       effect: "無ければ、下端レコードに止まる",
-      details: [{ rule: "search-mode", part: "rows.LE" }, { rule: "insert-position" }],
+      details: [{ rule: "search-mode", part: "rows.LE" }, { rule: "insert-position" }, { rule: "insert-hint" }],
       next: "same-key",
     },
     {
@@ -55,5 +55,5 @@ export const searchMode: Answer = {
       details: [{ rule: "search-mode", part: "rows.L" }],
     },
   ],
-  common: ["search-from-root", "root-page-fixed", "in-node-search", "insert-hint", "binary-search-carry"],
+  common: ["search-from-root", "root-page-fixed", "in-node-search", "binary-search-carry"],
 };

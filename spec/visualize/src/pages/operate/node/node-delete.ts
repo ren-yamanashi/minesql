@@ -1,17 +1,39 @@
 import { visits } from "../simulate/trace";
-import { chainOf, emptyPage, inSentence, nameText, nextOf, slotOf, startSlotOf, withLink, withSlot } from "./node-page";
+import {
+  chainOf,
+  emptyPage,
+  inSentence,
+  nameText,
+  nextOf,
+  slotOf,
+  startSlotOf,
+  triesLastInsert,
+  withLink,
+  withSlot,
+} from "./node-page";
 import type { NodeTrace } from "./node-trace";
 
 export const FEWEST_OWNED = 4;
 
 function findRecord(trace: NodeTrace, key: number): void {
+  const { sameDirection, lastInsert } = trace.page;
+  const isHinted = triesLastInsert(trace.page);
+  if (isHinted && key === lastInsert) {
+    trace.show({
+      text: `最後の挿入位置の隣を試し、${key} を見つける`,
+      note: `右方向の挿入が ${sameDirection} 回続いているので、二分探索の前に、最後の挿入位置の隣を試す。${key} は最後に挿入したレコードなので、二分探索は要らない`,
+      rules: [{ rule: "insert-hint" }],
+      focus: { cursor: key, read: [key] },
+    });
+    return;
+  }
   const slot = startSlotOf(trace.page, key);
   const { owner } = trace.page.slots[slot];
   const chain = chainOf(trace.page);
   trace.show({
     path: visits("search", "binary-search", "linear"),
     text: `${key} を探す`,
-    note: `所有者のキーが ${key} 以下の最後のスロットは、スロット ${slot}。${owner === key ? `その所有者が ${key}` : `その所有者の${inSentence(owner)}から順に辿ると、${key} が見つかる`}`,
+    note: `${isHinted ? `${key} は最後に挿入したレコードではないので、二分探索する。` : ""}所有者のキーが ${key} 以下の最後のスロットは、スロット ${slot}。${owner === key ? `その所有者が ${key}` : `その所有者の${inSentence(owner)}から順に辿ると、${key} が見つかる`}`,
     focus: { cursor: key, slots: [slot], read: chain.slice(chain.indexOf(owner), chain.indexOf(key) + 1) },
   });
 }

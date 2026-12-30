@@ -71,6 +71,13 @@ export const cursorOf = (page: NodePage, key: number): RecordName =>
 export const startSlotOf = ({ slots }: NodePage, key: number): number =>
   slots.findLastIndex(({ owner }) => rankOf(owner) <= key);
 
+/** InnoDB takes more than this many inserts in a row to the right as a sign that the next one goes there too. */
+const FEW_IN_A_ROW = 3;
+
+/** Whether a search in the mode LE tries the place next to the last insert before the binary search. */
+export const triesLastInsert = ({ direction, sameDirection, lastInsert }: NodePage): boolean =>
+  direction === "right" && sameDirection > FEW_IN_A_ROW && lastInsert !== undefined;
+
 export const nextOf = (page: NodePage, name: RecordName): RecordName => {
   const chain = chainOf(page);
   return chain[chain.indexOf(name) + 1] ?? "supremum";
