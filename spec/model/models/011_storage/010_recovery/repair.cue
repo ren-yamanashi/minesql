@@ -86,6 +86,7 @@ rules: {
 			{when: ["yes", "any", "yes", "any"], then: "正しいコピーを元の位置に書く"},
 			{when: ["any", "yes", "yes", "any"], then: "正しいコピーを元の位置に書く"},
 			{when: ["yes", "any", "any", "yes"], then: "起動を止める"},
+			{when: ["any", "yes", "any", "yes"], then: "何もしない"},
 		]
 		refs: [{kind: "module", target: "011_storage/003_buffer"}]
 		links: [

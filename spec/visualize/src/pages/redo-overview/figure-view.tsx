@@ -4,13 +4,12 @@ import { useRoute } from "../../route/route";
 import { Arrowhead, ARROW } from "../buffer-overview/arrowhead";
 import { Hint } from "../overview/hint";
 import type { Figure, FigureBox } from "./figure";
-import { placeHref } from "./levels";
-import { partTexts } from "./parts";
+import { placeHref } from "./figure-levels";
 
 const NAME = 24;
 const LINE = 20;
 
-function BoxView({ box, href }: { box: FigureBox; href?: string }) {
+function BoxView({ box, hint, href }: { box: FigureBox; hint: string; href?: string }) {
   const { x, y, width, height, name, lines = [], kind = "part" } = box;
   const isArea = kind === "area";
   const top = isArea ? y + 6 : y + (height - (name === undefined ? 0 : NAME) - lines.length * LINE) / 2;
@@ -29,7 +28,7 @@ function BoxView({ box, href }: { box: FigureBox; href?: string }) {
         <foreignObject className="redo-name" x={x} y={top} width={width} height={NAME}>
           <div className={isArea ? "is-start" : undefined}>
             {name}
-            <Hint name={name} text={partTexts[name]} />
+            <Hint name={name} text={hint} />
           </div>
         </foreignObject>
       )}
@@ -47,10 +46,10 @@ function BoxView({ box, href }: { box: FigureBox; href?: string }) {
   );
 }
 
-type Props = { figure: Figure; size: Size; place: readonly string[] };
+type Props = { figure: Figure; size: Size; place: readonly string[]; texts: Record<string, string> };
 
 /** Draws a picture, with a link on every box that opens. */
-export const FigureView = memo(function FigureView({ figure, size, place }: Props) {
+export const FigureView = memo(function FigureView({ figure, size, place, texts }: Props) {
   const route = useRoute();
   return (
     <svg className="redo-figure" viewBox={`0 0 ${size.width} ${size.height}`} aria-label={figure.label}>
@@ -59,6 +58,7 @@ export const FigureView = memo(function FigureView({ figure, size, place }: Prop
         <BoxView
           key={`${box.x}/${box.y}/${box.width}`}
           box={box}
+          hint={texts[box.name ?? ""]}
           href={box.opens === undefined ? undefined : placeHref(route, [...place, box.opens])}
         />
       ))}
