@@ -1,0 +1,242 @@
+.trx-server,
+.transaction-operate-legend {
+  --by: var(--text-muted);
+  --by-surface: var(--surface-muted);
+}
+
+:is(.trx-server, .transaction-operate-legend) .is-by-T1 {
+  --by: #2f6fbf;
+  --by-surface: #dfebfa;
+}
+
+:is(.trx-server, .transaction-operate-legend) .is-by-T2 {
+  --by: #14776a;
+  --by-surface: #d9f0ea;
+}
+
+:is(.trx-server, .transaction-operate-legend) .is-by-T3 {
+  --by: #7549ad;
+  --by-surface: #ebe2f7;
+}
+
+.trx-server {
+  padding: 6px 12px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.trx-server :is(h3, h4, p, ul, ol, dl, dd) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trx-server h3 {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.trx-server h4 {
+  font-size: 12px;
+}
+
+.trx-server section + section {
+  margin-top: 10px;
+}
+
+.trx-server :is(small, .trx-none) {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.trx-server .is-next {
+  border: 1px dashed var(--text-muted);
+  background: none;
+  color: var(--text-muted);
+}
+
+.trx-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.trx-counter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 206px;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.trx-values {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 4px;
+}
+
+.trx-values li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 50px;
+  padding: 1px 4px;
+  border: 1px solid var(--by);
+  border-radius: 4px;
+  background: var(--by-surface);
+  font-size: 11px;
+}
+
+.trx-values b {
+  font-size: 13px;
+}
+
+.trx-server .trx-page {
+  padding: 2px 6px;
+  border: 1px solid var(--text-muted);
+  border-radius: 4px;
+  font-size: 11px;
+  text-align: center;
+}
+
+.trx-page b {
+  display: block;
+  font-size: 13px;
+}
+
+.trx-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.trx-part {
+  min-height: 48px;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.trx-part p {
+  color: var(--text-muted);
+}
+
+.trx-part ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.trx-part li {
+  padding: 0 6px;
+  border: 1px solid var(--by);
+  border-radius: 4px;
+  background: var(--by-surface);
+}
+
+.trx-views li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--by);
+  border-radius: 4px;
+  background: var(--by-surface);
+}
+
+.trx-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+}
+
+.trx-ending {
+  margin-top: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--by);
+  border-radius: 4px;
+}
+
+.trx-ending h4 {
+  color: var(--by);
+}
+
+.trx-ending li {
+  position: relative;
+  padding: 1px 0 1px 18px;
+  color: var(--text-muted);
+}
+
+.trx-ending li::before {
+  position: absolute;
+  top: 5px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--by);
+  border-radius: 50%;
+  content: "";
+}
+
+.trx-ending li.is-done {
+  color: var(--text);
+}
+
+.trx-ending li.is-done::before {
+  background: var(--by);
+}
+
+.trx-ending em {
+  display: block;
+  font-size: 11px;
+  font-style: normal;
+}
+
+.trx-ending .is-done em {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.trx-server :is(.trx-one, .trx-values, .trx-page, .trx-part, .trx-views li, .trx-ending).is-focused {
+  outline: 3px solid var(--warn);
+  outline-offset: -1px;
+}
+
+.transaction-operate-legend li:is(.is-by-T1, .is-by-T2, .is-by-T3, .is-ended)::before {
+  border: 1.5px solid var(--by);
+  background: var(--by-surface);
+}
+
+.transaction-operate-legend .is-empty::before {
+  border: 1.5px dashed var(--text-muted);
+}
+
+.transaction-operate-legend .is-savepoint::before {
+  width: 4px;
+  border: 0;
+  border-radius: 0;
+  background: var(--accent);
+}
+
+.transaction-operate-legend :is(.is-done, .is-left)::before {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 50%;
+}
+
+.transaction-operate-legend .is-done::before {
+  background: var(--text-muted);
+}
+
+.transaction-operate-legend .is-focused::before {
+  border: 3px solid var(--warn);
+}
+
+.transaction-operate-legend .is-note::before {
+  display: none;
+}

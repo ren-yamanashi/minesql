@@ -1,0 +1,73 @@
+.trx-all {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.trx-one {
+  min-height: 158px;
+  padding: 5px 8px;
+  border: 1.5px solid var(--by);
+  border-radius: 6px;
+  background: var(--by-surface);
+}
+
+.trx-one.is-empty {
+  border-style: dashed;
+  background: var(--surface);
+}
+
+.trx-all .trx-one h4 {
+  color: var(--by);
+  font-size: 14px;
+}
+
+.trx-state {
+  margin: 0 6px;
+}
+
+.trx-one em {
+  padding: 1px 6px;
+  border: 1px solid var(--by);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.trx-one > p {
+  color: var(--text-muted);
+}
+
+.trx-one dl {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+
+.trx-one dt {
+  color: var(--text-muted);
+}
+
+.trx-lock {
+  display: block;
+  font-size: 11px;
+}
+
+.trx-undo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+}
+
+.trx-undo li {
+  padding: 0 4px;
+  border: 1px solid var(--by);
+  background: var(--surface);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.trx-server .trx-undo .is-savepoint {
+  border-left: 4px solid var(--accent);
+}

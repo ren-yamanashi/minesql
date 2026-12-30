@@ -28,6 +28,8 @@ It reads the model of one module, which the header chooses. The address names th
 | `mvcc-operate`            | MVCC           | the versions of the rows, the Read Views and the History Lists, over the reads, changes and purges of the reader                     |
 | `lock-overview`           | Lock           | where a request for a row lock goes, then the kinds, the statements, the lock table, the wait queue and the waits                    |
 | `lock-operate`            | Lock           | the row locks on the records, the wait queue and the graph of the waits, over the statements of four transactions of the reader      |
+| `transaction-overview`    | transaction    | a transaction from its start to its end, then the start, the counter, the list, the savepoint, the commit and the rollback           |
+| `transaction-operate`     | transaction    | the IDs, the numbers, the list and the Read Views, over the statements and the steps of the commits of three transactions            |
 | `recovery-overview`       | crash recovery | the steps of a startup between what they read and what they repair on the disk, then the inside of each step and of a shutdown       |
 | `recovery-operate`        | crash recovery | a small server that the reader operates and stops, and the steps by which a startup recovers its pages and transactions              |
 | `model`                   | every one      | the modules, then the elements of each as class diagrams, one inside another                                                         |
@@ -71,6 +73,8 @@ A directory `src/pages/<name>/` with `meta.ts` (the title, the question, the ord
 - `mvcc-operate` is the same exception as `redo-commit-operate` for MVCC: `src/pages/mvcc-operate/simulate/` carries out the reads, the changes and the purge, `scale.ts` lists what it leaves out, and `testing/by-rules.ts` writes out from the rules what the tests expect. It takes rules from the models of the transaction and the undo log as well
 - `lock-overview` is the same exception for the lock, with its pictures in `src/pages/lock-overview/figures/`
 - `lock-operate` is the same exception as `redo-commit-operate` for the lock: `src/pages/lock-operate/simulate/` carries out the requests, the waits, the grants and the rounds of the background thread, `scale.ts` lists what it leaves out, and `testing/by-rules.ts` writes out from the rules what the tests expect
+- `transaction-overview` is the same exception for the transaction, with its pictures in `src/pages/transaction-overview/figures/`
+- `transaction-operate` is the same exception as `redo-commit-operate` for the transaction: `src/pages/transaction-operate/simulate/` carries out the statements and each step of the commits and the rollbacks, `scale.ts` lists what it leaves out, and `testing/by-rules.ts` writes out from the rules what the tests expect
 - `recovery-operate` is the same exception as `redo-commit-operate` for the crash recovery: `src/pages/recovery-operate/simulate/` carries out the changes, the ways to stop the server and the startup, which takes nothing but what is on the disk, and `scale.ts` lists what it leaves out. It takes rules from the models of the redo log, the undo log and the buffer pool as well
 - What the model does not hold and a page needs to draw goes in a data file of the page, apart from the code, with a test that it covers every item of the model
 
