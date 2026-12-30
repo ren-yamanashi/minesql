@@ -152,7 +152,7 @@ elements: {
 		]
 		source: [
 			{section: "トランザクション", lines: [6]},
-			{section: "コミット", lines: [173, 196]},
+			{section: "コミット", lines: [174, 197]},
 		]
 	}
 	"readView": {
@@ -184,7 +184,7 @@ elements: {
 		]
 		source: [
 			{section: "トランザクション", lines: [6]},
-			{section: "コミット", lines: [175]},
+			{section: "コミット", lines: [176]},
 		]
 	}
 	"redo": {
@@ -199,7 +199,7 @@ elements: {
 		]
 		source: [
 			{section: "トランザクション", lines: [7]},
-			{section: "コミット", lines: [176, 196]},
+			{section: "コミット", lines: [177, 197]},
 		]
 	}
 	"recovery": {
@@ -209,7 +209,7 @@ elements: {
 		refs:     [{kind: "module", target: "011_storage/011_recovery"}]
 		source: [
 			{section: "トランザクション", lines: [8]},
-			{section: "起動時の ID のカウンタ", lines: [223]},
+			{section: "起動時の ID のカウンタ", lines: [224]},
 		]
 	}
 	"ddl": {
@@ -240,7 +240,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [61]},
-			{section: "ID のカウンタ", lines: [125]},
+			{section: "ID のカウンタ", lines: [126]},
 		]
 	}
 }
@@ -312,12 +312,12 @@ relations: {
 
 references: {
 	"refman-ja-transaction-model": {
-		source: {section: "参考資料", lines: [243]}
+		source: {section: "参考資料", lines: [244]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.7.2 InnoDB のトランザクションモデル"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-transaction-model.html"
 	}
 	"refman-transaction-model": {
-		source: {section: "参考資料", lines: [244]}
+		source: {section: "参考資料", lines: [245]}
 		title:  "MySQL 8.4 Reference Manual: 17.7.2 InnoDB Transaction Model"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-model.html"
 	}
@@ -325,7 +325,7 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [68, 74, 79, 92, 97, 107, 114, 124, 129, 140, 146]
+		lines:  [68, 74, 79, 92, 97, 107, 114, 125, 130, 141, 147]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"no-difference": {
@@ -333,20 +333,20 @@ excluded: {
 		reason: "MineSQL 特有の仕様が無いことを述べる行。違いが無いことは、節の行を引く項目が differsFromMySQL を持たないことが持つ"
 	}
 	"no-difference-counter": {
-		lines:  [125]
+		lines:  [126]
 		part:   "「なし」"
 		reason: "MineSQL 特有の仕様が無いことを述べる部分。違いが無いことは、節の行を引く項目が differsFromMySQL を持たないことが持つ"
 	}
 	"diagram-kind": {
-		lines:  [171]
+		lines:  [172]
 		reason: "図の種類を述べる行。図の中身は flows の commit が持つ"
 	}
 	"mysql-only": {
-		lines:  [69, 70, 99, 101, 144, 145]
+		lines:  [69, 70, 99, 101, 145, 146]
 		reason: "MineSQL が従わない MySQL の仕様 (2 相コミットの準備済みを入れた 4 つの状態、非同期にロールバックされた印、テーブルへのロック、1 行ごとのセーブポイントと名前付きのセーブポイント)。MineSQL の仕様は rules の states、switch-before-row-lock、switch-by-operation、statement-savepoint-only が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [75, 108, 147]
+		lines:  [75, 108, 148]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}
