@@ -116,7 +116,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [43, 55]},
-			{section: "重み", lines: [195]},
+			{section: "重み", lines: [197]},
 		]
 	}
 	"lock.weight": {
@@ -196,14 +196,14 @@ elements: {
 		boundary: true
 		summary:  "AUTO_INCREMENT のカウンタの値の決め方と保ち方"
 		refs:     [{kind: "module", target: "011_storage/001_boundary"}]
-		source:   {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [230]}
+		source:   {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [232]}
 	}
 	"recovery": {
 		name:     "クラッシュリカバリ"
 		boundary: true
 		summary:  "AUTO_INCREMENT のカウンタの値の決め方と保ち方"
 		refs:     [{kind: "module", target: "011_storage/011_recovery"}]
-		source:   {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [230]}
+		source:   {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [232]}
 	}
 }
 
@@ -286,22 +286,22 @@ relations: {
 
 references: {
 	"refman-ja-innodb-locking": {
-		source: {section: "参考資料", lines: [453]}
+		source: {section: "参考資料", lines: [457]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.7.1 InnoDB ロック"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-locking.html"
 	}
 	"refman-ja-innodb-deadlocks": {
-		source: {section: "参考資料", lines: [454]}
+		source: {section: "参考資料", lines: [458]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.7.5 InnoDB のデッドロック"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-deadlocks.html"
 	}
 	"refman-innodb-locking": {
-		source: {section: "参考資料", lines: [455]}
+		source: {section: "参考資料", lines: [459]}
 		title:  "MySQL 8.4 Reference Manual: 17.7.1 InnoDB Locking"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html"
 	}
 	"refman-innodb-deadlocks": {
-		source: {section: "参考資料", lines: [456]}
+		source: {section: "参考資料", lines: [460]}
 		title:  "MySQL 8.4 Reference Manual: 17.7.5 Deadlocks in InnoDB"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html"
 	}
@@ -309,33 +309,33 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [72, 104, 112, 133, 149, 156, 163, 177, 183, 216, 227]
+		lines:  [72, 105, 113, 135, 151, 158, 165, 179, 185, 218, 229]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"diagram-kind": {
-		lines:  [345]
+		lines:  [348]
 		reason: "図の種類を述べる行。図の中身は flows の wait-and-detect が持つ"
 	}
 	"section-pointer": {
-		lines:  [308]
+		lines:  [311]
 		reason: "種類の選び方の例外を書いた節を案内する行。例外は rules の read-lock-kind、duplicate-check-locks、foreign-key-check-locks が持つ"
 	}
 	"mysql-only": {
-		lines:  [81, 217, 218, 219, 220, 222, 331, 332]
+		lines:  [82, 219, 220, 221, 222, 224, 334, 335]
 		reason: "MineSQL が従わない MySQL の仕様 (テーブルロック、AUTO_INCREMENT の採番のロックのモードをシステム変数で選ぶことと 0 と 1 のモード、重複を許すステートメントで重複の検査に取る排他のロック)。MineSQL の仕様は rules の no-table-lock、auto-inc-mode-fixed、duplicate-check-shared が持つ"
 	}
 	"mysql-only-victim": {
-		lines:  [376, 377]
+		lines:  [380, 381]
 		part:   "括弧の外の、MySQL の動きを述べる文"
 		reason: "MineSQL が従わない MySQL の仕様 (犠牲者を選ぶ和に入れるテーブルロックの数、トランザクションに対応しないテーブルを変更したトランザクションを重いものとして扱うこと)。MineSQL の仕様は rules の victim が持つ"
 	}
 	"mysql-only-session-variable": {
-		lines:  [153]
+		lines:  [155]
 		part:   "待ちの上限をセッションごとのシステム変数で持つこと"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の lock-config が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [105, 157, 158, 178, 228]
+		lines:  [106, 159, 160, 180, 230]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}
