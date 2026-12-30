@@ -18,8 +18,9 @@
 
 ### 実行計画
 
-- 結合型 (system / const / eq_ref / ref / range / index / index_merge / ALL。MineSQL が持たないのは ft と ref_or_null): [sql_opt_exec_shared.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_opt_exec_shared.h#L190-L219)
-- 定数テーブルの抽出 (行数 0 か 1、一意キーの等値で 1 行): [sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L5639-L5659)
+- 結合型 (system / const / eq_ref / ref / range / index / index_merge / ALL。MineSQL が持たないのは system と ft と ref_or_null): [sql_opt_exec_shared.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_opt_exec_shared.h#L190-L219)
+- 定数テーブルの抽出 (一意キーの等値で 1 行): [sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L5836-L5900)
+  - 行数が 0 か 1 のテーブル (ストレージエンジンが行数を正確に返すテーブルに限る): [sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L5639-L5718)、InnoDB が行数を正確に返すテーブル: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L6581-L6585)
 - 結合バッファを使う印を付ける段 (定数テーブルを除いた最初の段には付けない)
   - [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L1006-L1010)
   - [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L1189)
