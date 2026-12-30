@@ -126,11 +126,11 @@
   - 同じ ID のファイルが 2 つ以上あれば失敗し、起動を止める: [fil0fil.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fil/fil0fil.cc#L11441-L11450)、[srv0start.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/srv/srv0start.cc#L1700-L1704)
   - ディクショナリのパスと発見したファイルの照らし合わせ (場所の修正、発見できないものを開く、止める設定では undo だけ): [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L3349-L3361)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L3420-L3430)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L3493-L3500)
   - 照らし合わせの既定は有効: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22547-L22552)
-- 二重解放の検査 (既に空きのページはエラーを記録して何もしない): [fsp0fsp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0fsp.cc#L1840-L1868)
+- 二重解放の検査 (既に空きのページは、エラーを記録してサーバーを止める): [fsp0fsp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0fsp.cc#L3419-L3434)
 - 解放するページの中身には書かず、free bit とリストだけを変える: [fsp0fsp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0fsp.cc#L1821-L1900)
   - B+Tree のページの解放も segment の解放を呼ぶだけ: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L554-L600)
 - segment の解放は 1 回に 1 extent か frag ページ 1 つを解放する: [fsp0fsp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0fsp.cc#L3684-L3760)
-  - segment header のページが解放済みなら、解放済みとみなして終える (同上)
+  - segment header のページが解放済みならサーバーを止め、inode が解放済みなら終える (同上)
 - B+Tree の解放はリーフノード用の segment、次にブランチノード用の segment の順: [btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L984-L1030)
 - テーブルスペースのラッチを入口で排他で取る
   - segment の作成: [fsp0fsp.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/fsp/fsp0fsp.cc#L2319)

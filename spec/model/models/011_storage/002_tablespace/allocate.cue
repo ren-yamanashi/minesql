@@ -59,7 +59,7 @@ rules: {
 			{to: "rules.lend-search", from: "otherwise"},
 			{to: "rules.refill-free-list"},
 		]
-		source: {section: "ページの割り当て", lines: [397, 398, 400, 401, 402, 403, 408, 409, 410, 411, 412, 413, 414, 415, 421, 422, 423, 424, 425, 426]}
+		source: {section: "ページの割り当て", lines: [400, 401, 403, 404, 405, 406, 411, 412, 413, 414, 415, 416, 417, 418, 424, 425, 426, 427, 428, 429]}
 	}
 	"hint-replace": {
 		of:    "fsp.segment"
@@ -74,7 +74,7 @@ rules: {
 			{to: "terms.free-limit"},
 			{to: "elements.fsp.extent.descriptor"},
 		]
-		source: {section: "ページの割り当て", lines: [399]}
+		source: {section: "ページの割り当て", lines: [402]}
 	}
 	"direction-page": {
 		of:     "fsp.segment"
@@ -99,7 +99,7 @@ rules: {
 			{to: "rules.lend-search"},
 			{to: "rules.allocate-page", part: "cases.4", from: "notes.2", as: "next"},
 		]
-		source: {section: "ページの割り当て", lines: [404, 405, 406, 407]}
+		source: {section: "ページの割り当て", lines: [407, 408, 409, 410]}
 	}
 	"reserve-margin": {
 		of:        "fsp.segment"
@@ -120,7 +120,7 @@ rules: {
 			{to: "rules.used-pages"},
 			{to: "rules.reserve-factor", from: "conditions.1"},
 		]
-		source: {section: "ページの割り当て", lines: [416, 417, 418]}
+		source: {section: "ページの割り当て", lines: [419, 420, 421]}
 	}
 	"reserve-factor": {
 		of:         "fsp.segment"
@@ -132,14 +132,14 @@ rules: {
 			{to: "rules.reserve-margin", part: "conditions.1"},
 			{to: "rules.reserve-factor-config"},
 		]
-		source: {section: "ページの割り当て", lines: [419]}
+		source: {section: "ページの割り当て", lines: [422]}
 	}
 	"reserve-factor-config": {
 		of:               "fsp.segment"
 		shape:            "invariant"
 		statement:        "予約の割合をサーバーの設定ファイルの値で持つ"
 		links:            [{to: "rules.reserve-factor", as: "refines"}]
-		source:           {section: "ページの割り当て", lines: [420]}
+		source:           {section: "ページの割り当て", lines: [423]}
 		differsFromMySQL: true
 	}
 	"frag-extent-source": {
@@ -157,7 +157,7 @@ rules: {
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.FREE リスト"},
 			{to: "rules.refill-free-list"},
 		]
-		source: {section: "ページの割り当て", lines: [427, 428]}
+		source: {section: "ページの割り当て", lines: [430, 431]}
 	}
 	"frag-page-choice": {
 		of:    "fsp.extent"
@@ -175,7 +175,7 @@ rules: {
 			{to: "rules.frag-extent-source", from: "otherwise"},
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.FREE_FRAG リスト", from: "otherwise"},
 		]
-		source: {section: "ページの割り当て", lines: [429, 430, 431]}
+		source: {section: "ページの割り当て", lines: [432, 433, 434]}
 	}
 	"allocate-outside-file": {
 		of:    "fsp.tablespace"
@@ -193,7 +193,7 @@ rules: {
 			{to: "rules.extend-size-round"},
 			{to: "elements.fsp.tablespace", part: "attributes.ページ数"},
 		]
-		source: {section: "ページの割り当て", lines: [432, 433, 434]}
+		source: {section: "ページの割り当て", lines: [435, 436, 437]}
 	}
 	"segment-free-list-empty": {
 		of:        "fsp.segment"
@@ -205,7 +205,7 @@ rules: {
 			{to: "rules.allocate-page"},
 			{to: "layouts.inode", part: "fields.FREE リスト"},
 		]
-		source: {section: "ページの割り当て", lines: [435]}
+		source: {section: "ページの割り当て", lines: [438]}
 	}
 	"lend-search": {
 		of:        "fsp.extent"
@@ -230,7 +230,7 @@ rules: {
 			{to: "layouts.inode", part: "fields.NOT_FULL の使用中ページ数", from: "notes.2"},
 			{to: "rules.allocate-page", part: "cases.2", from: "exceptions.1"},
 		]
-		source: {section: "ページの割り当て", lines: [436, 438, 439, 440]}
+		source: {section: "ページの割り当て", lines: [439, 441, 442, 443]}
 	}
 	"lendable-extent": {
 		of:        "fsp.extent"
@@ -241,7 +241,7 @@ rules: {
 			{to: "elements.fsp.tablespace.descriptorPage"},
 			{to: "rules.fill", part: "exceptions.1"},
 		]
-		source:           {section: "ページの割り当て", lines: [437]}
+		source:           {section: "ページの割り当て", lines: [440]}
 		differsFromMySQL: true
 	}
 	"refill-free-list": {
@@ -259,7 +259,7 @@ rules: {
 			{to: "rules.allocate-page", part: "otherwise", from: "notes.1"},
 			{to: "elements.fsp.tablespace.fspHeader", part: "attributes.FREE リスト"},
 		]
-		source: {section: "ページの割り当て", lines: [441, 442]}
+		source: {section: "ページの割り当て", lines: [444, 445]}
 	}
 	"frag-sharing": {
 		of:        "fsp.extent"
@@ -270,7 +270,7 @@ rules: {
 			{to: "relations.segment-pages"},
 			{to: "rules.extent-lists", part: "rows.frag ページを払い出す extent"},
 		]
-		source: {section: "ページの割り当て", lines: [443, 444]}
+		source: {section: "ページの割り当て", lines: [446, 447]}
 	}
 	"free-page": {
 		of:    "fsp.segment"
@@ -285,7 +285,7 @@ rules: {
 			{to: "rules.free-check"},
 			{to: "rules.free-return-extent"},
 		]
-		source: {section: "ページの解放", lines: [448, 450]}
+		source: {section: "ページの解放", lines: [451, 453]}
 	}
 	"free-check": {
 		of:    "fsp.segment"
@@ -298,7 +298,7 @@ rules: {
 			{to: "rules.free-page", as: "precedes"},
 			{to: "layouts.extent-bitmap", part: "fields.free bit"},
 		]
-		source: {section: "ページの解放", lines: [449]}
+		source: {section: "ページの解放", lines: [452]}
 	}
 	"free-return-extent": {
 		of:     "fsp.extent"
@@ -321,7 +321,7 @@ rules: {
 			{to: "rules.extent-transitions", part: "rows.貸し出しの返却", from: "rows.貸し出した extent のページ"},
 			{to: "rules.lendable-extent", from: "rows.貸し出した extent のページ"},
 		]
-		source:           {section: "ページの解放", lines: [451, 452, 453]}
+		source:           {section: "ページの解放", lines: [454, 455, 456]}
 		differsFromMySQL: ["rows.貸し出した extent のページ"]
 	}
 	"free-btree-order": {
@@ -336,7 +336,7 @@ rules: {
 			{to: "relations.btree-segments"},
 			{to: "rules.free-segment-step"},
 		]
-		source: {section: "ページの解放", lines: [454]}
+		source: {section: "ページの解放", lines: [457]}
 	}
 	"free-segment-step": {
 		of:        "fsp.segment"
@@ -354,7 +354,7 @@ rules: {
 			{to: "rules.free-segment-header-free"},
 			{to: "rules.free-inode-page"},
 		]
-		source: {section: "ページの解放", lines: [455]}
+		source: {section: "ページの解放", lines: [458]}
 	}
 	"free-segment-done": {
 		of:    "fsp.segment"
@@ -367,7 +367,7 @@ rules: {
 			{to: "rules.unused-inode"},
 			{to: "rules.free-segment-header-free"},
 		]
-		source: {section: "ページの解放", lines: [457]}
+		source: {section: "ページの解放", lines: [460]}
 	}
 	"free-segment-header-free": {
 		of:    "fsp.segment"
@@ -380,7 +380,7 @@ rules: {
 			{to: "elements.fsp.segment.header"},
 			{to: "layouts.extent-bitmap", part: "fields.free bit"},
 		]
-		source: {section: "ページの解放", lines: [456]}
+		source: {section: "ページの解放", lines: [459]}
 	}
 	"free-inode-page": {
 		of:    "fsp.tablespace.inodePage"
@@ -393,6 +393,6 @@ rules: {
 			{to: "rules.unused-inode"},
 			{to: "rules.inode-page-lists"},
 		]
-		source: {section: "ページの解放", lines: [458]}
+		source: {section: "ページの解放", lines: [461]}
 	}
 }

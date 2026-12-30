@@ -28,7 +28,7 @@ export const pageFigure: Figure = {
     { x: 420, y: 400, ...STEP, name: "チェックサムを計算して書く" },
     { x: 800, y: 400, ...STEP, name: "データファイルに書く" },
     { x: 40, y: 560, ...STEP, name: "データファイルから読む" },
-    { x: 420, y: 560, ...STEP, name: "チェックサムを照合する" },
+    { x: 420, y: 560, ...STEP, name: "照合する", lines: ["Page LSN の下位 4 バイトと", "チェックサム"] },
     { x: 800, y: 560, ...STEP, lines: ["合わなければ、破損した", "ページとして扱う"], kind: "outside" },
   ],
   lines: [

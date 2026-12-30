@@ -6,7 +6,7 @@ const fileAt = (y: number, name: string): FigureBox[] => [
   { x: 40, y, width: 1040, height: 170, lines: [name], kind: "area" },
   { x: 60, y: y + 40, width: 190, ...PAGE, name: "FSP ヘッダー", lines: ["と extent 記述子", "ページ 0"] },
   { x: 250, y: y + 40, width: 130, ...PAGE, name: "inode", lines: ["ページ 1"] },
-  { x: 380, y: y + 40, width: 330, ...PAGE, name: "ロールバックセグメントの一覧" },
+  { x: 380, y: y + 40, width: 330, ...PAGE, name: "ロールバックセグメントの一覧", lines: ["ページ 2"] },
   { x: 760, y: y + 40, width: 300, ...PAGE, name: "undo ログのページ" },
 ];
 
