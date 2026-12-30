@@ -5,15 +5,16 @@
 部品ごとにディレクトリを分け、各ディレクトリに README と論理モデルを置く。読む順は次のとおり
 
 1. サーバーから見た境界: [001_boundary/](./001_boundary/README.md)
-2. テーブルスペースとページ: [002_page/](./002_page/README.md)
+2. テーブルスペース: [002_tablespace/](./002_tablespace/README.md)
 3. バッファプール: [003_buffer/](./003_buffer/README.md)
 4. B+Tree: [004_btree/](./004_btree/README.md)
 5. redo ログ: [005_redo/](./005_redo/README.md)
-6. undo ログと MVCC: [006_undo/](./006_undo/README.md)
-7. ロック: [007_lock/](./007_lock/README.md)
-8. トランザクション: [008_transaction/](./008_transaction/README.md)
-9. DDL: [009_ddl/](./009_ddl/README.md)
-10. クラッシュリカバリ: [010_recovery/](./010_recovery/README.md)
+6. undo ログ: [006_undo/](./006_undo/README.md)
+7. MVCC: [007_mvcc/](./007_mvcc/README.md)
+8. ロック: [008_lock/](./008_lock/README.md)
+9. トランザクション: [009_transaction/](./009_transaction/README.md)
+10. DDL: [010_ddl/](./010_ddl/README.md)
+11. クラッシュリカバリ: [011_recovery/](./011_recovery/README.md)
 
 ## 部品の関連
 
@@ -23,11 +24,12 @@
 flowchart TD
     subgraph se ["ストレージエンジン"]
         BD["サーバーから見た境界"]
-        PG["テーブルスペースとページ"]
+        PG["テーブルスペース"]
         BP["バッファプール"]
         BT["B+Tree"]
         RD["redo ログ"]
-        UD["undo ログと MVCC"]
+        UD["undo ログ"]
+        MV["MVCC"]
         LK["ロック"]
         TX["トランザクション"]
     end
@@ -41,7 +43,9 @@ flowchart TD
     BT -->|"付け替えと継承を要求する"| LK
     UD -->|"undo ページの変更を記録する"| RD
     UD -->|"ページを足す"| PG
-    UD -->|"進行中の一覧をコピーする"| TX
+    MV -->|"レコードを読み、要らないレコードを消す"| BT
+    MV -->|"undo ログレコードを読み、undo ログを解放する"| UD
+    MV -->|"進行中の一覧をコピーする"| TX
     TX -->|"コミットを記録する"| UD
     TX -->|"行ロックを解放する"| LK
     TX -->|"LSN までの同期を待つ"| RD
@@ -61,11 +65,12 @@ flowchart TD
     subgraph se ["ストレージエンジン"]
         RC["クラッシュリカバリ"]
         DD["DDL"]
-        PG["テーブルスペースとページ"]
+        PG["テーブルスペース"]
         BP["バッファプール"]
         BT["B+Tree"]
         RD["redo ログ"]
-        UD["undo ログと MVCC"]
+        UD["undo ログ"]
+        MV["MVCC"]
         TX["トランザクション"]
     end
     DD -->|"テーブルスペースを作る・消す"| PG
@@ -76,6 +81,7 @@ flowchart TD
     RC -->|"ページに適用する"| PG
     RC -->|"コピーを読む"| BP
     RC -->|"トランザクションを作り直す"| UD
+    RC -->|"切り捨てをやり直し、パージを始める"| MV
     RC -->|"一覧に入れる"| TX
     RC -->|"DDL ログを再生する"| DD
 ```

@@ -3,9 +3,11 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func comparedRoot() map[string]any {
@@ -25,32 +27,28 @@ func TestReadComparison(t *testing.T) {
 		// GIVEN
 		dir := t.TempDir()
 		files := map[string]string{
-			"check_a.py":      `add(["rules.same", "rules.partly#rows.行 / 列"], "performance_schema.threads")`,
-			"pool.py":         `"rules.ignored"`,
+			"check_a.go":      `r.Add([]string{"rules.same", "rules.partly#rows.行 / 列"}, "performance_schema.threads")`,
+			"check_a_test.go": `"rules.tested"`,
+			"pool.go":         `"rules.ignored"`,
 			"uncompared.json": `{"rules.other": "Not compared yet: x"}`,
 			"compared.json":   `{"items": {"rules.same": "h"}}`,
 		}
 		for name, text := range files {
-			if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
-				t.Fatalf("write %s: %v", name, err)
-			}
+			require.NoError(t, os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600))
 		}
 
 		// WHEN
 		got, found, err := readComparison(dir, comparedRoot())
 
 		// THEN
-		if err != nil || !found {
-			t.Fatalf("readComparison: found %v, err %v", found, err)
-		}
+		require.NoError(t, err)
+		require.True(t, found)
 		want := comparison{
 			named:      map[string][]string{"rules.same": {""}, "rules.partly": {"rows.行 / 列"}},
 			uncompared: map[string]string{"rules.other": "Not compared yet: x"},
 			compared:   map[string]string{"rules.same": "h"},
 		}
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("readComparison = %+v, want %+v", got, want)
-		}
+		assert.Equal(t, want, got)
 	})
 
 	t.Run("比較のディレクトリが無ければ、見つからないことを返す", func(t *testing.T) {
@@ -58,25 +56,20 @@ func TestReadComparison(t *testing.T) {
 		_, found, err := readComparison(filepath.Join(t.TempDir(), "missing"), comparedRoot())
 
 		// THEN
-		if err != nil || found {
-			t.Errorf("found %v, err %v, want false and no error", found, err)
-		}
+		assert.NoError(t, err)
+		assert.False(t, found)
 	})
 
 	t.Run("理由の表が JSON でなければ、誤りにする", func(t *testing.T) {
 		// GIVEN
 		dir := t.TempDir()
-		if err := os.WriteFile(filepath.Join(dir, "uncompared.json"), []byte("{"), 0o600); err != nil {
-			t.Fatalf("write: %v", err)
-		}
+		require.NoError(t, os.WriteFile(filepath.Join(dir, "uncompared.json"), []byte("{"), 0o600))
 
 		// WHEN
 		_, _, err := readComparison(dir, comparedRoot())
 
 		// THEN
-		if err == nil || !strings.Contains(err.Error(), "uncompared.json") {
-			t.Errorf("err = %v, want one with the file", err)
-		}
+		assert.ErrorContains(t, err, "uncompared.json")
 	})
 }
 
@@ -92,9 +85,7 @@ func TestCheckComparison(t *testing.T) {
 		got := checkComparison(comparedRoot(), c)
 
 		// THEN
-		if len(got) != 0 {
-			t.Errorf("checkComparison = %v, want none", got)
-		}
+		assert.Empty(t, got)
 	})
 
 	t.Run("比較にも理由の表にも無い項目を返し、項目の全体が MySQL と違うものと、出典は返さない", func(t *testing.T) {
@@ -106,9 +97,7 @@ func TestCheckComparison(t *testing.T) {
 
 		// THEN
 		want := []string{"rules.partly is named by no comparison with MySQL and has no reason in uncompared.json"}
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("checkComparison = %v, want %v", got, want)
-		}
+		assert.Equal(t, want, got)
 	})
 
 	t.Run("モデルに無い項目と部分の名指し、余る理由、形の違う理由を返す", func(t *testing.T) {
@@ -135,9 +124,7 @@ func TestCheckComparison(t *testing.T) {
 			"the reason of rules.partly in uncompared.json does not start with",
 			"uncompared.json has a reason for rules.old, which is not an item of the model",
 		} {
-			if !strings.Contains(got, want) {
-				t.Errorf("checkComparison = %s, want one with %q", got, want)
-			}
+			assert.Contains(t, got, want)
 		}
 	})
 }
@@ -154,9 +141,7 @@ func TestStaleItems(t *testing.T) {
 		got := staleItems(c, map[string]string{"rules.kept": "1", "rules.changed": "3", "rules.new": "4", "rules.unnamed": "5"})
 
 		// THEN
-		if want := []string{"rules.changed", "rules.new"}; !reflect.DeepEqual(got, want) {
-			t.Errorf("staleItems = %v, want %v", got, want)
-		}
+		assert.Equal(t, []string{"rules.changed", "rules.new"}, got)
 	})
 }
 
@@ -166,8 +151,7 @@ func TestModuleDirIn(t *testing.T) {
 		got, err := moduleDirIn("mysql-compare", "models", filepath.Join("models", "a", "b"))
 
 		// THEN
-		if want := filepath.Join("mysql-compare", "a", "b"); err != nil || got != want {
-			t.Errorf("moduleDirIn = %q, %v, want %q", got, err, want)
-		}
+		assert.NoError(t, err)
+		assert.Equal(t, filepath.Join("mysql-compare", "a", "b"), got)
 	})
 }

@@ -1,10 +1,11 @@
 package main
 
 import (
-	"reflect"
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestParseSpec(t *testing.T) {
@@ -50,9 +51,7 @@ func TestParseSpec(t *testing.T) {
 		}
 		sort.Ints(content)
 		want := []int{3, 4, 10, 14, 19, 21, 27}
-		if !reflect.DeepEqual(content, want) {
-			t.Errorf("content = %v, want %v", content, want)
-		}
+		assert.Equal(t, want, content)
 	})
 
 	t.Run("行の上で最も近い見出しを、その行の節にする", func(t *testing.T) {
@@ -75,8 +74,6 @@ func TestParseSpec(t *testing.T) {
 
 		// THEN
 		want := map[int]string{2: "題", 4: "節", 7: "小さい節", 10: "次の節"}
-		if !reflect.DeepEqual(s.section, want) {
-			t.Errorf("section = %v, want %v", s.section, want)
-		}
+		assert.Equal(t, want, s.section)
 	})
 }

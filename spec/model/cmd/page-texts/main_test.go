@@ -1,9 +1,10 @@
 package main
 
 import (
-	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestRun(t *testing.T) {
@@ -20,9 +21,8 @@ func TestRun(t *testing.T) {
 			"the row of LSN names the module 011_storage, which spec/docs does not have",
 			`a: "ログシーケンス番号" has ログシーケンス番号; the glossary tells to write LSN`,
 		}
-		if err != nil || !reflect.DeepEqual(got, want) {
-			t.Errorf("run = %v, %v, want %v", got, err, want)
-		}
+		assert.NoError(t, err)
+		assert.Equal(t, want, got)
 	})
 
 	for _, c := range []struct {
@@ -45,9 +45,8 @@ func TestRun(t *testing.T) {
 			_, err := run([]string{c.command}, root, &out)
 
 			// THEN
-			if err != nil || out.String() != c.want {
-				t.Errorf("run = %q, %v, want %q", out.String(), err, c.want)
-			}
+			assert.NoError(t, err)
+			assert.Equal(t, c.want, out.String())
 		})
 	}
 
@@ -56,8 +55,6 @@ func TestRun(t *testing.T) {
 		_, err := run([]string{"unknown"}, t.TempDir(), &strings.Builder{})
 
 		// THEN
-		if err == nil {
-			t.Error("run returned no error")
-		}
+		assert.Error(t, err)
 	})
 }

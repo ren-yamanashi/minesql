@@ -22,7 +22,7 @@ layouts: {
 			{to: "layouts.segment-header", part: "fields.ページのリスト"},
 			{to: "rules.header-created"},
 		]
-		source: {section: "undo ログ", lines: [112, 116, 117, 118, 119]}
+		source: {section: "undo ログ", lines: [103, 107, 108, 109, 110]}
 	}
 	"segment-header": {
 		of:   "undo.log.page"
@@ -42,7 +42,7 @@ layouts: {
 			{to: "elements.undo.log.header"},
 			{to: "layouts.undo-page-header", part: "fields.ページのリストの node"},
 		]
-		source:           {section: "undo ログ", lines: [121, 125, 126, 127, 128, 150]}
+		source:           {section: "undo ログ", lines: [112, 116, 117, 118, 119, 141]}
 		differsFromMySQL: ["fields.状態"]
 	}
 	"log-header": {
@@ -62,18 +62,19 @@ layouts: {
 			{name: "History List の node", element: "undo.historyList", at: 34, size: 12, unit: "byte", meaning: "History List につなぐ node"},
 		]
 		quantities: [{subject: "undo ログヘッダーの大きさ", value: 46, unit: "バイト"}]
+		refs:       [{kind: "module", target: "011_storage/007_mvcc"}]
 		links: [
 			{to: "elements.undo.log.header", part: "attributes.トランザクション ID"},
 			{to: "elements.undo.log.header", part: "attributes.トランザクション番号"},
 			{to: "elements.undo.log.header", part: "attributes.削除マークを含むかの印"},
 			{to: "elements.undo.log.header", part: "attributes.History List の node"},
 			{to: "terms.transaction-number"},
-			{to: "rules.needs-purge", from: "fields.削除マークを含むかの印"},
+			{to: "elements.purge", from: "fields.削除マークを含むかの印"},
 			{to: "rules.to-history-on-commit", from: "fields.トランザクション番号"},
 			{to: "elements.undo.log.record"},
 			{to: "rules.no-xa"},
 			{to: "rules.history-list-form"},
 		]
-		source: {section: "undo ログ", lines: list.Concat([[130], list.Range(134, 144, 1)])}
+		source: {section: "undo ログ", lines: list.Concat([[121], list.Range(125, 135, 1)])}
 	}
 }

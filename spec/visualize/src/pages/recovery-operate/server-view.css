@@ -1,0 +1,233 @@
+.recovery-server {
+  padding: 0 12px 6px;
+}
+
+.recovery-server svg {
+  display: block;
+  width: 100%;
+}
+
+.recovery-server text {
+  fill: var(--text);
+  font-size: 11.5px;
+}
+
+.recovery-server .is-by-1 {
+  --by: #2f6fbf;
+  --by-surface: #dfebfa;
+}
+
+.recovery-server .is-by-2 {
+  --by: #14776a;
+  --by-surface: #d9f0ea;
+}
+
+.recovery-server .is-by-3 {
+  --by: #a8570a;
+  --by-surface: #fdebd3;
+}
+
+.recovery-server .is-middle {
+  text-anchor: middle;
+}
+
+.recovery-server .is-right {
+  text-anchor: end;
+}
+
+.recovery-server .recovery-name {
+  fill: var(--accent);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.recovery-server .recovery-note {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.recovery-server .recovery-small {
+  font-size: 10.5px;
+}
+
+.recovery-server .recovery-tiny {
+  font-size: 9.5px;
+}
+
+.recovery-server .recovery-lsn {
+  fill: var(--text-muted);
+  font-size: 9.5px;
+}
+
+.recovery-server :is(.recovery-page-name, .recovery-state, .recovery-record-by) {
+  font-weight: 700;
+}
+
+.recovery-server .recovery-page-name {
+  font-size: 12px;
+}
+
+.recovery-server .recovery-value {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.recovery-zone {
+  stroke: var(--line);
+}
+
+.recovery-zone.is-disk {
+  fill: var(--surface-muted);
+}
+
+.recovery-zone.is-memory {
+  fill: var(--surface);
+}
+
+.recovery-zone.is-stopped {
+  stroke: var(--outside);
+  stroke-dasharray: 6 5;
+}
+
+.recovery-server .recovery-zone-name {
+  fill: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.recovery-server .recovery-empty {
+  fill: var(--text-muted);
+  font-size: 16px;
+}
+
+.recovery-focus {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.recovery-frame {
+  fill: var(--surface);
+  stroke: var(--outside);
+}
+
+.recovery-page.is-dirty .recovery-frame {
+  stroke: var(--warn);
+  stroke-width: 3;
+}
+
+.recovery-page.is-torn .recovery-frame {
+  stroke: #b3261e;
+  stroke-width: 2;
+}
+
+.recovery-page.is-unread .recovery-frame {
+  fill: none;
+  stroke-dasharray: 4 3;
+}
+
+.recovery-hatch {
+  fill: url("#recovery-torn");
+}
+
+#recovery-torn line {
+  stroke: #b3261e;
+  stroke-width: 2;
+  stroke-opacity: 0.45;
+}
+
+.recovery-server .recovery-mark-name {
+  fill: var(--warn);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.recovery-server .is-torn .recovery-mark-name {
+  fill: #b3261e;
+}
+
+.recovery-row rect {
+  fill: var(--by-surface, var(--surface));
+  stroke: var(--by, var(--line));
+}
+
+.recovery-undo rect,
+.recovery-record rect,
+.recovery-chip rect {
+  fill: var(--by-surface);
+  stroke: var(--by);
+}
+
+.recovery-server .recovery-undo.is-active .recovery-state {
+  fill: var(--by);
+}
+
+.recovery-server .recovery-undo.is-unused .recovery-state {
+  fill: var(--text-muted);
+  font-weight: 400;
+}
+
+.recovery-undo.is-kept rect {
+  fill: var(--surface);
+  stroke-dasharray: 3 2;
+}
+
+.recovery-chip.is-applied rect {
+  stroke-width: 2.5;
+}
+
+.recovery-chip.is-skipped {
+  opacity: 0.4;
+}
+
+.recovery-chip.is-skipped rect {
+  fill: var(--surface);
+  stroke-dasharray: 3 2;
+}
+
+.recovery-copy rect {
+  fill: var(--surface);
+  stroke: var(--outside);
+}
+
+.recovery-base {
+  stroke: var(--line);
+}
+
+.recovery-mark path {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.recovery-server .recovery-mark text {
+  font-weight: 700;
+}
+
+.recovery-server .is-focused > .recovery-mark :is(path, text) {
+  stroke: var(--accent);
+}
+
+.recovery-server .is-focused > .recovery-mark text {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.recovery-flush-lsn rect {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.recovery-flush-lsn.is-focused rect {
+  fill: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.recovery-card:not(.is-idle, .is-ended) .recovery-frame {
+  fill: var(--by-surface);
+  stroke: var(--by);
+}
+
+.recovery-card:is(.is-idle, .is-ended) .recovery-frame {
+  stroke-dasharray: 4 3;
+}

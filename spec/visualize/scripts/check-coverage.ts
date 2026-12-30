@@ -2,6 +2,7 @@
 // The table of a module has a row for every item of its model: the pages that show the item, or the reason none does.
 // A module needs its table from its first page that a row can name.
 // With `names <module>`, lists the pages whose code writes the ID of each item instead.
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -121,6 +122,8 @@ function check(): number {
 }
 
 function listNames(module: string): void {
+  // git does not keep src/.generated, so a new worktree has no model to read
+  execFileSync(process.execPath, [join(here, "export-model.ts")], { stdio: ["ignore", "ignore", "inherit"] });
   const codeOf = readPages(module);
   for (const item of itemsOf(readJson(join(generated, `${module}.json`)))) {
     console.log(`${item}\t${pagesNaming(item, codeOf).join(" ")}`);

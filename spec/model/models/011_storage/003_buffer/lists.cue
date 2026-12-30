@@ -175,7 +175,7 @@ rules: {
 		]
 		actor:  "ページを要求する側"
 		notes:  ["ページを要求する側は、要求に「大きな走査の一部」という指定を付けられる"]
-		refs:   [{kind: "module", target: "011_storage/009_ddl"}, {kind: "module", target: "009_optimizer"}]
+		refs:   [{kind: "module", target: "011_storage/010_ddl"}, {kind: "module", target: "009_optimizer"}]
 		source: {section: "フリーリストと LRU リスト", lines: [143, 147, 148, 149, 150, 151]}
 	}
 	"evict-from-tail": {

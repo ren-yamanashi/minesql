@@ -2,18 +2,18 @@ package main
 
 import (
 	"maps"
-	"reflect"
 	"slices"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // splitter は、文を語に分ける関数を作る
 func splitter(t *testing.T) func(string) []morpheme {
 	t.Helper()
 	split, err := newSplitter()
-	if err != nil {
-		t.Fatalf("newSplitter: %v", err)
-	}
+	require.NoError(t, err)
 	return split
 }
 
@@ -27,9 +27,7 @@ func TestNewSplitter(t *testing.T) {
 		for _, m := range got {
 			bases = append(bases, m.base)
 		}
-		if want := []string{"redo", "を", "書く"}; !reflect.DeepEqual(bases, want) {
-			t.Errorf("bases = %v, want %v", bases, want)
-		}
+		assert.Equal(t, []string{"redo", "を", "書く"}, bases)
 	})
 }
 
@@ -42,11 +40,7 @@ func TestWordsOf(t *testing.T) {
 		got := wordsOf(splitter(t), places)
 
 		// THEN
-		if want := "a: 当てはまる決まり"; got["決まり"] != want {
-			t.Errorf("決まり = %q, want %q", got["決まり"], want)
-		}
-		if want := []string{"当てはまる", "決まり", "読む"}; !reflect.DeepEqual(slices.Sorted(maps.Keys(got)), want) {
-			t.Errorf("words = %v, want %v", slices.Sorted(maps.Keys(got)), want)
-		}
+		assert.Equal(t, "a: 当てはまる決まり", got["決まり"])
+		assert.Equal(t, []string{"当てはまる", "決まり", "読む"}, slices.Sorted(maps.Keys(got)))
 	})
 }

@@ -3,17 +3,17 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"reflect"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestCheckTLA(t *testing.T) {
 	write := func(t *testing.T, text string) string {
 		t.Helper()
 		dir := t.TempDir()
-		if err := os.WriteFile(filepath.Join(dir, "Scan.tla"), []byte(text), 0o600); err != nil {
-			t.Fatalf("write: %v", err)
-		}
+		require.NoError(t, os.WriteFile(filepath.Join(dir, "Scan.tla"), []byte(text), 0o600))
 		return dir
 	}
 
@@ -25,9 +25,8 @@ func TestCheckTLA(t *testing.T) {
 		got, err := checkTLA(dir, comparedRoot())
 
 		// THEN
-		if err != nil || len(got) != 0 {
-			t.Errorf("checkTLA = %v, %v, want none", got, err)
-		}
+		assert.NoError(t, err)
+		assert.Empty(t, got)
 	})
 
 	t.Run("モデルに無い項目と部分の名指しを、ファイルの名前と一緒に返す", func(t *testing.T) {
@@ -42,9 +41,8 @@ func TestCheckTLA(t *testing.T) {
 			"Scan.tla names notes.1 of rules.same, which the item does not have",
 			"Scan.tla names rules.gone, which is not an item of the model",
 		}
-		if err != nil || !reflect.DeepEqual(got, want) {
-			t.Errorf("checkTLA = %v, %v, want %v", got, err, want)
-		}
+		assert.NoError(t, err)
+		assert.Equal(t, want, got)
 	})
 
 	t.Run("記述のディレクトリが無ければ、何も返さない", func(t *testing.T) {
@@ -52,8 +50,7 @@ func TestCheckTLA(t *testing.T) {
 		got, err := checkTLA(filepath.Join(t.TempDir(), "missing"), comparedRoot())
 
 		// THEN
-		if err != nil || len(got) != 0 {
-			t.Errorf("checkTLA = %v, %v, want none", got, err)
-		}
+		assert.NoError(t, err)
+		assert.Empty(t, got)
 	})
 }

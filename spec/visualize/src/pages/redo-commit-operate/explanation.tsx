@@ -3,6 +3,10 @@ import { Figure } from "../rules/figure";
 import { ruleOf } from "./model-text";
 import { ruleTitle } from "./rule-title";
 import { scaled } from "./scale";
+import "../rules/rules.css";
+import "../rules/figures.css";
+import "../rules/tables.css";
+import "../operate/explanation.css";
 
 /** The rules of the step as the specification has them. */
 export function Explanations({ rules = [] }: { rules?: RuleRef[] }) {

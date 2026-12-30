@@ -30,8 +30,8 @@ describe("graphAt", () => {
 
     // THEN
     expect(new Set(called).size).toBe(2);
-    expect(names).toContain("テーブルスペースとページ");
-    expect(names.filter((name) => called.includes(name))).toEqual(["テーブルスペースとページ"]);
+    expect(names).toContain("テーブルスペース");
+    expect(names.filter((name) => called.includes(name))).toEqual(["テーブルスペース"]);
   });
 
   it("draws the relations that the models have between the same two modules as one line", () => {
@@ -73,7 +73,7 @@ describe("graphAt", () => {
 
   it("leads from the box of another module to the diagram of that module, if it has a model", () => {
     // GIVEN: a module whose diagram has the box of the server, whose module has no model
-    const recovery = "011_storage/010_recovery";
+    const recovery = "011_storage/011_recovery";
 
     // WHEN
     const [{ boxes }, { boxes: others }] = [BUFFER, recovery].map((module) => graphAt(boxIdOf(module)));
@@ -81,7 +81,7 @@ describe("graphAt", () => {
     // THEN
     const leadOf = (element: string) => boxes.find(({ id }) => id === inModule(BUFFER, element))?.leads;
     expect(leadOf("btree")).toBe(boxIdOf(BTREE));
-    expect(leadOf("tablespace")).toBe(boxIdOf("011_storage/002_page"));
+    expect(leadOf("tablespace")).toBe(boxIdOf("011_storage/002_tablespace"));
     expect(leadOf("miniTransaction")).toBeUndefined();
     expect(leadOf("buffer")).toBeUndefined();
     const withoutModel = others.find(({ id }) => id === inModule(recovery, "server"));
