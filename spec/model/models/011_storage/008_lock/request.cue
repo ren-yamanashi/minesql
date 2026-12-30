@@ -91,7 +91,7 @@ flows: {
 			{to: "responsibilities.row-lock", as: "refines"},
 			{to: "elements.lock.rowLock"},
 		]
-		source: {section: "行ロックの要求", lines: [243, 244, 245, 246, 247, 248, 249, 250, 251, 252]}
+		source: {section: "行ロックの要求", lines: [247, 248, 249, 250, 251, 252, 253, 254, 255, 256]}
 	}
 }
 
@@ -108,7 +108,7 @@ rules: {
 			{to: "flows.request-row-lock", part: "steps.add"},
 			{to: "flows.request-row-lock", part: "steps.set-bit"},
 		]
-		source: {section: "行ロックの要求", lines: [255]}
+		source: {section: "行ロックの要求", lines: [259]}
 	}
 	"set-bit-condition": {
 		of:        "lock.rowLock"
@@ -118,7 +118,7 @@ rules: {
 			{to: "flows.request-row-lock", part: "steps.set-bit", as: "refines"},
 			{to: "elements.lock.rowLock", part: "attributes.ビットマップ"},
 		]
-		source: {section: "行ロックの要求", lines: [258]}
+		source: {section: "行ロックの要求", lines: [262]}
 	}
 	"stronger-lock-search": {
 		of:        "lock.waitQueue"
@@ -128,7 +128,7 @@ rules: {
 			{to: "flows.request-row-lock", part: "steps.has-stronger-lock", as: "refines"},
 			{to: "rules.stronger-lock-stop"},
 		]
-		source: {section: "行ロックの要求", lines: [259]}
+		source: {section: "行ロックの要求", lines: [263]}
 	}
 	"stronger-lock-stop": {
 		of:      "lock.waitQueue"
@@ -137,7 +137,7 @@ rules: {
 		then:    "見るのを止める"
 		reasons: [{kind: "because", text: "付与済みのロックは待っているロックより前に並ぶ"}]
 		links:   [{to: "rules.stronger-lock-search", as: "refines"}]
-		source:  {section: "行ロックの要求", lines: [260]}
+		source:  {section: "行ロックの要求", lines: [264]}
 	}
 	"stronger-lock-match": {
 		of:        "lock.rowLock"
@@ -149,7 +149,7 @@ rules: {
 			{to: "rules.mode-strength"},
 			{to: "elements.lock.rowLock", part: "kinds.挿入意図ロック"},
 		]
-		source: {section: "行ロックの要求", lines: [261]}
+		source: {section: "行ロックの要求", lines: [265]}
 	}
 	"stronger-lock-kinds": {
 		of:     "lock.rowLock"
@@ -167,7 +167,7 @@ rules: {
 			{to: "rules.stronger-lock-search", as: "refines"},
 			{to: "elements.lock.rowLock", part: "kinds"},
 		]
-		source: {section: "行ロックの要求", lines: [262, 263, 264]}
+		source: {section: "行ロックの要求", lines: [266, 267, 268]}
 	}
 	"stronger-lock-supremum": {
 		of:    "lock.rowLock"
@@ -178,7 +178,7 @@ rules: {
 			{to: "rules.stronger-lock-kinds", as: "refines"},
 			{to: "terms.supremum-record"},
 		]
-		source: {section: "行ロックの要求", lines: [265]}
+		source: {section: "行ロックの要求", lines: [269]}
 	}
 	"next-key-record-first": {
 		of:        "lock.rowLock"
@@ -189,7 +189,7 @@ rules: {
 			{to: "flows.request-row-lock", part: "steps.is-next-key-with-record-lock", as: "refines"},
 			{to: "rules.next-key-add-gap"},
 		]
-		source: {section: "行ロックの要求", lines: [266]}
+		source: {section: "行ロックの要求", lines: [270]}
 	}
 	"next-key-add-gap": {
 		of:    "lock.rowLock"
@@ -203,7 +203,7 @@ rules: {
 			{to: "flows.request-row-lock", part: "steps.add-gap-lock"},
 			{to: "rules.mode-strength", from: "notes.1"},
 		]
-		source: {section: "行ロックの要求", lines: [267, 268]}
+		source: {section: "行ロックの要求", lines: [271, 272]}
 	}
 	"add-gap-no-wait": {
 		of:        "lock.rowLock"
@@ -214,7 +214,7 @@ rules: {
 			{to: "rules.next-key-add-gap", as: "refines"},
 			{to: "rules.kind-conflict", part: "rows.挿入意図のないギャップロックの要求"},
 		]
-		source: {section: "行ロックの要求", lines: [269]}
+		source: {section: "行ロックの要求", lines: [273]}
 	}
 	"conflict-check": {
 		of:        "lock.waitQueue"
@@ -225,7 +225,7 @@ rules: {
 			{to: "terms.wait-target"},
 			{to: "rules.wait-by-kind"},
 		]
-		source: {section: "行ロックの要求", lines: [270]}
+		source: {section: "行ロックの要求", lines: [274]}
 	}
 	"conflict-counts-waiting": {
 		of:        "lock.waitQueue"
@@ -236,7 +236,7 @@ rules: {
 			{to: "rules.conflict-check", as: "refines"},
 			{to: "rules.overtake-waiting-x"},
 		]
-		source: {section: "行ロックの要求", lines: [271]}
+		source: {section: "行ロックの要求", lines: [275]}
 	}
 	"return-lock-wait": {
 		of:        "lock.table"
@@ -248,6 +248,6 @@ rules: {
 			{to: "flows.request-row-lock", part: "steps.create-waiting", as: "follows"},
 			{to: "flows.wait-and-detect"},
 		]
-		source: {section: "行ロックの要求", lines: [272]}
+		source: {section: "行ロックの要求", lines: [276]}
 	}
 }
