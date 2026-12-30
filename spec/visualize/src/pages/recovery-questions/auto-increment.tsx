@@ -110,11 +110,11 @@ export const autoIncrement: Answer = {
       figure: (
         <Places
           buffered={{ value: 15, version: 1 }}
-          definition={{ value: 15, version: 2 }}
-          label="ALTER TABLE が定義に 15 を書いてバージョンを 2 に進めたので、控えの値は使わない"
+          definition={{ value: 15, version: 3 }}
+          label="ALTER TABLE が定義に 15 を書いてバージョンを 3 に進めたので、控えの値は使わない"
         />
       ),
-      effect: "ALTER TABLE が、定義に 15 を書き直して、バージョンを 2 に進めた",
+      effect: "ALTER TABLE が、準備とコミットで 1 回ずつ定義の値を書き直して、バージョンを 3 に進めた",
       details: [
         { rule: "table-version" },
         { rule: "auto-increment-places", part: "rows.テーブルの定義のエンジン固有の情報" },
