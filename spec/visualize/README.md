@@ -29,10 +29,11 @@ A directory `src/pages/<name>/` with `meta.ts` (the title, the question, the ord
 
 - A page reads the model through `src/model/` and does not branch on the id of an item
 - `src/map/` moves and zooms a picture for the pages whose picture is larger than the window
-- A simulation is an exception: the model holds its rules as sentences, so the directory `simulate/` of the page carries them out by hand, and tests check that the steps follow the flows of the model
-  - `scale.ts` lists what the simulation makes smaller or leaves out
+- A simulation is an exception: the model holds its rules as sentences, so the directory `simulate/` of the page (and `node/` of `operate`, for the inside of one node) carries them out by hand, and tests check that the steps follow the flows of the model
+  - `scale.ts`, where a page has it, lists what the simulation makes smaller or leaves out
   - `testing/by-rules.ts`, where a page has it, writes out from the rules what the tests expect, without the functions of the simulation
 - A page with a directory `figures/` is an exception too: the directory holds each picture of the page as data, and the component of `redo-overview` draws them all
+- `overview` and the pages that draw the bytes (`layouts` and the pages whose names end with `-layouts`) are exceptions as well: they name the fields and the layouts that they choose or draw in a way of their own
 - What the model does not hold and a page needs to draw goes in a data file of the page, apart from the code, with a test that it covers every item of the model
 
 ## Links
