@@ -4,7 +4,7 @@ import { addRecord, reorganize, setLastInsert } from "./edit";
 import { descendPessimistic } from "./pessimistic";
 import { locate } from "./search";
 import { CAPACITY, fitsAsIs, fitsHole, roomIn, unusedIn } from "./space";
-import { splitAndInsert, takesSplit } from "./split";
+import { splitAndInsert } from "./split";
 import { splitPointOf } from "./split-point";
 import { type Focus, type Trace, visits } from "./trace";
 import { replaceRecord } from "./update-record";
@@ -76,7 +76,7 @@ export function insert(trace: Trace, key: number, { value = 1, size = 1 }: NewRe
 }
 
 function insertPessimistic(trace: Trace, leaf: string, record: { key: number } & NewRecord, focus: Focus): void {
-  descendPessimistic(trace, record.key, "insert", takesSplit);
+  descendPessimistic(trace, record.key, "insert");
   trace.show({
     text: "等しいレコードがあるかを判定し直す",
     note: `ルートノードから探し直したので、カーソルのレコードのキーを ${record.key} ともう一度比べる。等しいレコードは無いので、挿入を続ける`,

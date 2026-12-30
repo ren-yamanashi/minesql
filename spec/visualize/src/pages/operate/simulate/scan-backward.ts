@@ -1,6 +1,6 @@
 import { findNode, type Tree, type TreeNode, type TreeRecord } from "../tree";
 import { descend, IN_LEAF, pageText, PLACE } from "./descend";
-import { neighbours, rank } from "./edit";
+import { neighbours, parentOf, rank } from "./edit";
 import { FROM_LEFT } from "./merge";
 import type { Operation } from "./run";
 import { cursorAt, onRecordOrInfimum, readBackward, startBackward } from "./scan";
@@ -141,7 +141,11 @@ function searchAgain(trace: Trace, before: number): string | undefined {
 }
 
 /** Puts the cursor back by the saved block when its modify count is the saved one, and by the key otherwise. */
-function restore(trace: Trace, saved: SavedPosition, letIn: (at: Interrupt["at"]) => void): string | undefined {
+function restore(
+  trace: Trace,
+  { saved, records, boundary }: { saved: SavedPosition; records: TreeRecord[]; boundary: number },
+  letIn: (at: Interrupt["at"]) => void,
+): string | undefined {
   const { node: id, page: number, before, modified } = saved;
   const node = leafOf(trace.tree, id);
   const page = `ページ ${number}`;
@@ -177,12 +181,17 @@ function restore(trace: Trace, saved: SavedPosition, letIn: (at: Interrupt["at"]
     });
     return settle(trace, node);
   }
-  const isFromLeft = node !== undefined && node.records.some(({ key }) => rank(key) < before);
+  // An insert into the range of the leaf itself can also put a key before its first one, but not below its boundary key
+  const isFromLeft = node !== undefined && node.records.some(({ key }) => rank(key) < boundary);
+  // An update that replaces a record removes the old one first, so the same record is still there only when none left
+  const keepsAll = node !== undefined && records.every((record) => node.records.includes(record));
+  const change = isFromLeft ? ` (${before} の前にレコードが増えた)` : keepsAll ? " (ページを再編成した)" : "";
   const reason =
     node === undefined
       ? `${page} は、もうリーフノードとして使われていない`
-      : `保存したブロックのページの変更回数は、保存したときより増えている${isFromLeft ? ` (${before} の前にレコードが増えた)` : ""}`;
-  const cause = node === undefined ? "rows.ページを解放する" : "rows.レコードを消す";
+      : `保存したブロックのページの変更回数は、保存したときより増えている${change}`;
+  const remaining = keepsAll ? "rows.ページを作り直す (再編成を含む)" : "rows.レコードを消す";
+  const cause = node === undefined ? "rows.ページを解放する" : remaining;
   trace.show({
     path: visits("scan-backward", ...(node ? [] : ["latch-saved"]), "count-unchanged:no", "search-again"),
     text: "保存した位置には戻せないので、保存したキーで探し直す",
@@ -224,8 +233,9 @@ export function scanBackward(trace: Trace, from: number, interrupt?: Interrupt):
 
     const saved = save(trace, node);
     before = saved.before;
+    const boundary = rank(parentOf(trace.tree, node.id).key);
     letIn("commit");
-    leaf = restore(trace, saved, letIn);
+    leaf = restore(trace, { saved, records: node.records, boundary }, letIn);
     trace.saved = undefined;
   }
   return trace.output;
