@@ -70,6 +70,8 @@ rules: {
 		links: [
 			{to: "rules.convert-implicit", as: "refines"},
 			{to: "elements.lock.rowLock", part: "kinds.レコードロック", from: "when"},
+			{to: "rules.stronger-lock-kinds", from: "when"},
+			{to: "rules.mode-strength", from: "when"},
 		]
 		source: {section: "暗黙のロック", lines: [123]}
 	}

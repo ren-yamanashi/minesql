@@ -27,7 +27,7 @@ rules: {
 		of:    "lock.waitQueue"
 		shape: "reaction"
 		on:    "ビットがすべて下りた行ロックに、またビットを立てる"
-		when:  "その行ロックの前に、待っているロックがある"
+		when:  "同じページの行ロックの並びで、その行ロックの前に待っているロックがある"
 		then:  "待機キューの先頭へ移す"
 		links: [
 			{to: "rules.queue-place", as: "refines"},

@@ -210,6 +210,36 @@ describe("run", () => {
     });
   });
 
+  it("searches for the record again only when a record has left the page during the wait", async () => {
+    await fc.assert(
+      fc.property(moves, (list) => {
+        // GIVEN
+        const changed = new Map<Name, boolean>();
+
+        play(list, ({ operation, frames, before, now }) => {
+          // WHEN
+          const answers = frames
+            .flatMap(({ path }) => path)
+            .filter(({ flow, step }) => flow === "resume-after-wait" && step === "is-same-count")
+            .map(({ answer }) => answer);
+
+          // THEN
+          const isSearch =
+            operation.kind === "continue" && before.transactions[operation.by]?.paused?.statement.kind !== "insert";
+          expect(answers).toEqual(isSearch ? [changed.get(operation.by) ? "no" : "yes"] : []);
+
+          const hasLeft = before.records.some(({ key }) => now.records.every((record) => record.key !== key));
+          for (const name of NAMES) {
+            const paused = now.transactions[name]?.paused;
+            const isNew = paused !== before.transactions[name]?.paused;
+            changed.set(name, !isNew && (changed.get(name) === true || hasLeft));
+          }
+        });
+      }),
+      { numRuns: 1000 },
+    );
+  });
+
   it("leaves no cycle once the background thread cuts no wait and chooses no victim", () => {
     return everyOperation(({ operation, now, expected }) => {
       // GIVEN
