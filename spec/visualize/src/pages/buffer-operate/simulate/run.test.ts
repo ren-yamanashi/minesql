@@ -7,6 +7,7 @@ import { ruleTitle } from "../rule-title";
 import {
   AHEAD_MISSES,
   AHEAD_UNIT,
+  AVERAGE_ROUNDS,
   BATCH_PAGES,
   BLOCKS,
   CLEANER_DEPTH,
@@ -210,6 +211,29 @@ describe("run", () => {
     expect(partOf(before, "promote-old")).toBe("rows.1");
   });
 
+  it("names the rule of the promotion only for a block of the Old Sublist before the first eviction", () => {
+    // GIVEN
+    const [youngPage] = FULL.new.slice(-1);
+    const [oldPage] = FULL.old.slice(-1);
+
+    // WHEN
+    const [young, old] = [youngPage, oldPage].map((page) => run(full, { kind: "read", page }));
+
+    // THEN
+    expect(stepsOf(young)).toContain("is-evicted:no");
+    expect(rulesOf(young)).not.toContain("promote-old");
+    expect(partOf(old, "promote-old")).toBe("rows.1");
+  });
+
+  it("names the row of a changed page when it releases the latch of a change, and the other row for a read", () => {
+    // WHEN
+    const [read, modified] = (["read", "modify"] as const).map((kind) => run(full, { kind, page: 4 }));
+
+    // THEN
+    expect(partOf(read, "latch-release")).toBe("rows.2");
+    expect(partOf(modified, "latch-release")).toBe("rows.1");
+  });
+
   it("moves a block of the New Sublist to the head only after enough evictions", () => {
     // GIVEN
     const [page] = FULL.new.slice(-1);
@@ -356,6 +380,21 @@ describe("run", () => {
     expect(last(next).flush).toEqual([]);
   });
 
+  it("compares the LSN with that of the round that updated the averages before, every so many rounds as the page says", () => {
+    for (const rounds of [1, 2, 3]) {
+      // GIVEN the first round that decides the pages to write, rounds after a change each, and a read that moves no LSN
+      const changed = Array.from({ length: rounds }, (): Operation[] => [...modifies(1), { kind: "clean" }]).flat();
+      const pool = after(settled, [...changed, ...reads(1)]);
+
+      // WHEN
+      const frames = run(pool, { kind: "clean" });
+
+      // THEN
+      const hasUpdated = rounds % AVERAGE_ROUNDS === 0;
+      expect(partOf(frames, "target-inputs")).toBe(hasUpdated ? "exceptions.2" : undefined);
+    }
+  });
+
   it("takes the SX latch before it marks the block as being written from the tail of the LRU list, and after from the flush list", () => {
     // GIVEN
     const [, tail] = FULL.old.slice(-3);
@@ -411,6 +450,31 @@ describe("run", () => {
     expect(latchProblemsIn(single, singleFrames)).toEqual([]);
     expect(rulesOf(singleFrames)).toContain("clean-after-write");
     expect(partOf(singleFrames.toReversed(), "clean-after-write")).toBe("then.3");
+  });
+
+  it("shows the SX latch, the state of being written with the redo log, and the copy as steps apart in a single page flush", () => {
+    // GIVEN
+    const [tail] = FULL.old.slice(-1);
+    const pool = after(full, modifies(...FULL.old));
+    const id = pool.table[tail];
+
+    // WHEN
+    const frames = run(pool, { kind: "read", page: ABSENT });
+
+    // THEN
+    const start = frames.findIndex((frame) => blockOf(frame.pool, id).latch === "SX");
+    const shown = frames.slice(start, start + 3).map(({ pool: { redoSynced, copies, blocks } }) => ({
+      io: blocks.find((block) => block.id === id)?.io,
+      isLogged: redoSynced >= (blockOf(pool, id).newestLsn as number),
+      copied: copies?.lru?.map(({ page }) => page),
+    }));
+    expect(shown).toEqual([
+      { io: "none", isLogged: false, copied: undefined },
+      { io: "write", isLogged: true, copied: undefined },
+      { io: "write", isLogged: true, copied: [tail] },
+    ]);
+    expect(partOf(frames.slice(start), "flush-latch-wait")).toBe("rows.LRU の末尾からの書き出しと単一ページフラッシュ");
+    expect(rulesOf(frames.slice(start + 1, start + 2))).toContain("wal-before-page");
   });
 
   it("writes the copies of a batch in one write, when the batch is full and at the end of the pages to write", () => {
