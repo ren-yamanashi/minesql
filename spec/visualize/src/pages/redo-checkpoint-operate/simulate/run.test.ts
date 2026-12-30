@@ -276,29 +276,75 @@ describe("run", () => {
 });
 
 const operation = fc.oneof(
-  { weight: 5, arbitrary: fc.constant<Operation>("change") },
+  { weight: 10, arbitrary: fc.constant<Operation>("change") },
   { weight: 3, arbitrary: fc.constant<Operation>("cleaner") },
   { weight: 2, arbitrary: fc.constant<Operation>("checkpointer") },
 );
-const operations = fc.array(operation, { maxLength: 60, size: "max" });
+const operations = fc.array(operation, { maxLength: 100, size: "max" });
 
-/** Runs the property on each operation that the state before it allows. */
-async function checkEach(property: (before: Space, one: Operation, frames: Frame[]) => void): Promise<void> {
+type Check = (before: Space, one: Operation, frames: Frame[]) => void;
+
+/** Runs the check on each operation that the state before it allows. */
+function runEach(list: readonly Operation[], check: Check): void {
+  let space = startSpace();
+  for (const one of list) {
+    if (!canRun(space, one)) continue;
+    const frames = run(space, one);
+    check(space, one, frames);
+    space = last(frames);
+  }
+}
+
+async function checkEach(property: Check): Promise<void> {
   await fc.assert(
-    fc.property(operations, (list) => {
-      let space = startSpace();
-      for (const one of list) {
-        if (!canRun(space, one)) continue;
-        const frames = run(space, one);
-        property(space, one, frames);
-        space = last(frames);
-      }
-    }),
+    fc.property(operations, (list) => runEach(list, property)),
     { numRuns: 1000 },
   );
 }
 
+const partsOf = (frames: readonly Frame[]): string[] =>
+  frames.flatMap(({ rules: refs = [] }) => refs.map(({ rule, part = "" }) => `${rule}/${part}`));
+const SCENES: Record<string, (...args: Parameters<Check>) => boolean> = {
+  "a change waits for free space": (before, __, frames) => !isWaiting(before) && isWaiting(last(frames)),
+  "a checkpoint ends the wait": (before, __, frames) => isWaiting(before) && !isWaiting(last(frames)),
+  "the checkpointer is woken": (before, one) => one === "checkpointer" && before.checkpointer.isWoken,
+  "the checkpointer checks nothing": (_, one, frames) => one === "checkpointer" && stepsOf(frames).length === 1,
+  "the checkpointer requests a sync flush": (_, __, frames) => stepsOf(frames).includes("request-sync-flush"),
+  "the flush list is empty when the checkpointer calculates the candidate": (before, __, frames) =>
+    dirtyPages(before) === 0 && stepsOf(frames).includes("compute-candidate"),
+  "the candidate is not larger than the checkpoint": (_, __, frames) => stepsOf(frames).includes("should-write:no"),
+  "a checkpoint is written a second after the one before": (_, __, frames) =>
+    partsOf(frames).includes("checkpoint-write-condition/rows.1"),
+  "a checkpoint is written at once for a later file": (_, __, frames) =>
+    partsOf(frames).includes("checkpoint-write-condition/rows.2"),
+  "old files become spare ones": (before, __, frames) => last(frames).files.oldest > before.files.oldest,
+  "the page cleaner is woken": (before, one) => one === "cleaner" && before.cleaner.isWoken,
+  "a sync flush goes on for a second round": (before, __, frames) =>
+    before.cleaner.isSyncing && last(frames).cleaner.isSyncing && last(frames).tail > before.tail,
+  "a round of the page cleaner has no target": (_, __, frames) => stepsOf(frames).includes("no-target"),
+  "the LSN is still since the last target": (_, __, frames) => partsOf(frames).includes("target-inputs/exceptions.2"),
+  "the server has no work": (_, __, frames) => stepsOf(frames).includes("idle-flush"),
+  "the redo log is under the floor of the age": (_, __, frames) => rulesOf(frames).includes("redo-ratio-zero"),
+  "the redo log is over the floor of the age": (_, __, frames) => rulesOf(frames).includes("redo-ratio"),
+};
+
 describe("run, from any state", () => {
+  it("reaches every scene in the lists of one run of a property", async () => {
+    // GIVEN the same lists every time
+    const lists = await fc.sample(operations, { numRuns: 1000, seed: 1 });
+
+    // WHEN
+    const seen = new Set<string>();
+    for (const list of lists) {
+      runEach(list, (...args) => {
+        for (const [name, isIn] of Object.entries(SCENES)) if (isIn(...args)) seen.add(name);
+      });
+    }
+
+    // THEN
+    expect(Object.keys(SCENES).filter((name) => !seen.has(name))).toEqual([]);
+  });
+
   it("moves the current LSN by a change only, the tail by the page cleaner only, and the checkpoint by its thread only", async () => {
     await checkEach((before, one, frames) => {
       const now = last(frames);
@@ -379,6 +425,26 @@ describe("run, from any state", () => {
         isWritten ? { lsn: candidate, at: clock, block: before.checkpoint.block === 1 ? 3 : 1 } : before.checkpoint,
       );
     });
+  });
+
+  it("writes a checkpoint within a second and within a file from the distance of the aggressive checkpoint on", () => {
+    // GIVEN a state that no random list reaches: a larger candidate in the file of the checkpoint, in the same second
+    const pages = Math.ceil((AGGRESSIVE - MARGIN) / PAGE);
+    const start = startSpace();
+    const spaceOf = (count: number): Space => ({
+      ...start,
+      lsn: FIRST + count * PAGE,
+      tail: FIRST + 3 * MIB,
+      checkpointer: { ...start.checkpointer, isWoken: true },
+    });
+
+    // WHEN
+    const [under, over] = [pages - 1, pages].map((count) => run(spaceOf(count), "checkpointer"));
+
+    // THEN
+    expect(last(under).checkpoint).toEqual(start.checkpoint);
+    expect(last(over).checkpoint).toEqual({ lsn: FIRST + MIB, at: 0, block: 3 });
+    expect(partsOf(over)).toContain("checkpoint-write-condition/rows.3");
   });
 
   it("requests the sync flush and runs it by the same bound, whichever thread looks", async () => {

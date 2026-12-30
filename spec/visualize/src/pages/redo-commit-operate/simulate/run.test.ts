@@ -207,21 +207,25 @@ const operation: fc.Arbitrary<Operation> = fc.oneof(
   { weight: 4, arbitrary: fc.constantFrom(write, flush) },
 );
 // By the default size the lists have 10 operations at most
-const operations = fc.array(operation, { maxLength: 30, size: "max" });
+const operations = fc.array(operation, { maxLength: 60, size: "max" });
 
-/** Runs the property on each operation that the state before it allows. */
-async function checkEach(property: (before: Log, one: Operation, frames: Frame[]) => void): Promise<void> {
+type Check = (before: Log, one: Operation, frames: Frame[]) => void;
+
+/** Runs the check on each operation that the state before it allows. */
+function runEach(list: readonly Operation[], check: Check): void {
+  let log = startLog();
+  for (const one of list) {
+    if (!canRun(log, one)) continue;
+    const frames = run(log, one);
+    check(log, one, frames);
+    log = last(frames);
+  }
+}
+
+async function checkEach(property: Check): Promise<void> {
   await fc.assert(
-    fc.property(operations, (list) => {
-      let log = startLog();
-      for (const one of list) {
-        if (!canRun(log, one)) continue;
-        const frames = run(log, one);
-        property(log, one, frames);
-        log = last(frames);
-      }
-    }),
-    // With the default of 100, some runs reach no commits that one synchronization returns together
+    fc.property(operations, (list) => runEach(list, property)),
+    // The rarest of the scenes comes up in a few of 100 lists
     { numRuns: 1000 },
   );
 }
@@ -239,7 +243,46 @@ function countedLsn(bytes: number): number {
 /** The wait event of an LSN, as the rule of the model calculates it. */
 const eventAt = (lsn: number): number => Math.floor((lsn - 1) / 512) % 2048;
 
+const isWaitingIn = (log: Log): boolean => log.transactions.some(({ state }) => state === "waiting");
+const SCENES: Record<string, (...args: Parameters<Check>) => boolean> = {
+  "one synchronization returns two commits": (_, __, frames) => rulesOf(frames).includes("group-commit"),
+  "a synchronization returns one commit and leaves another": (before, { kind }, frames) =>
+    kind === "flush" &&
+    isWaitingIn(last(frames)) &&
+    before.transactions.some(({ state }, at) => state === "waiting" && last(frames).transactions[at].state !== state),
+  "a synchronization passes one wait event": (_, __, frames) => rulesOf(frames).includes("notify-by-flusher"),
+  "a synchronization passes more than one wait event": (_, __, frames) =>
+    rulesOf(frames).includes("notify-up-to-synced"),
+  "a write stops at a gap": (before, { kind }, frames) =>
+    kind === "write" && last(frames).written < currentLsn(before) && last(frames).written > before.written,
+  "a page is put before one with a larger LSN in the flush list": (_, __, frames) =>
+    rulesOf(frames).includes("flush-order-window"),
+  "a change goes over the end of a log block": (_, __, frames) => rulesOf(frames).includes("lsn-in-data-part"),
+  "a commit is written and not synchronized": (_, __, frames) =>
+    last(frames).transactions.some(
+      ({ state, commitLsn = 0 }) => state === "waiting" && commitLsn <= last(frames).written,
+    ),
+  "a transaction goes on after its commit returned": (before, one) =>
+    one.kind === "change" && stateOf(before, one.by) === "committed",
+};
+
 describe("run, on any redo log", () => {
+  it("reaches every scene in the lists of one run of a property", async () => {
+    // GIVEN the same lists every time
+    const lists = await fc.sample(operations, { numRuns: 1000, seed: 1 });
+
+    // WHEN
+    const seen = new Set<string>();
+    for (const list of lists) {
+      runEach(list, (...args) => {
+        for (const [name, isIn] of Object.entries(SCENES)) if (isIn(...args)) seen.add(name);
+      });
+    }
+
+    // THEN
+    expect(Object.keys(SCENES).filter((name) => !seen.has(name))).toEqual([]);
+  });
+
   it("gives the mini-transactions ranges without a gap, whose LSN counts the headers and the checksums", async () => {
     await checkEach((_, __, frames) => {
       const { mtrs } = last(frames);

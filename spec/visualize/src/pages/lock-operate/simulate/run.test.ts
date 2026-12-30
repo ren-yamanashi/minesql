@@ -79,8 +79,51 @@ function settle(server: Server): Server {
   }
 }
 
+// Without `queue-place-reused` and `overtake-creates-lock`, which only 1 or 2 lists reach: the examples below show them
+const SCENES: Record<string, string> = {
+  "an insertion that waits for a gap lock": "wait-by-kind/rows.14",
+  "an insertion that waits for a next-key lock": "wait-by-kind/rows.15",
+  "an insertion that meets an insert intention lock": "wait-by-kind/rows.16",
+  "a request for the supremum record": "supremum-request",
+  "a request that overtakes a waiting exclusive lock": "overtake-waiting-x",
+  "a request that an implicit lock is enough for": "implicit-suffices",
+  "an implicit lock that a request makes explicit": "convert-implicit",
+  "a gap lock that an inserted record inherits": "inherit-on-insert-kinds/rows.1",
+  "a next-key lock that an inserted record inherits": "inherit-on-insert-kinds/rows.2",
+  "an insert intention lock that no inserted record inherits": "inherit-on-insert-kinds/rows.3",
+  "an insert intention lock that no next record inherits": "inherit-on-remove-kinds/rows.1",
+  "a lock that waits for a record that leaves the page": "wait-ends-on-remove",
+  "a search for the record again after a wait": "resume-after-wait.search-again",
+  "a record that a wait ends on as it was": "resume-after-wait.restore-same",
+  "a lock of an unmatched row that READ COMMITTED releases": "rc-release-unmatched",
+  "a lock of a delete-marked row that READ COMMITTED releases": "rc-release-delete-marked",
+  "a waiting lock that stays, as another one still stops it": "grant.has-conflict:yes",
+  "a waiting lock that is granted": "grant.grant",
+  "a victim of a deadlock": "victim-rollback",
+  "a wait over the limit": "timeout-rollback/otherwise",
+  "a transaction that has waited long": "long-waiting",
+};
+
 // The tests with random operations can take longer than the default of 5 seconds on a slow machine
 describe("run", { timeout: 60_000 }, () => {
+  it("reaches every scene in the lists of one run of a property", async () => {
+    // GIVEN the same lists every time
+    const lists = await fc.sample(moves, { numRuns: 1000, seed: 1 });
+
+    // WHEN
+    const passed = new Set<string>();
+    for (const list of lists) {
+      play(list, ({ frames }) => {
+        for (const shown of rulesOf(frames)) for (const rule of shown.split(" ")) passed.add(rule);
+        for (const { flow, step, answer } of frames.flatMap(({ path }) => path))
+          passed.add(`${flow}.${step}${answer ? `:${answer}` : ""}`);
+      });
+    }
+
+    // THEN
+    expect(Object.keys(SCENES).filter((scene) => !passed.has(SCENES[scene]))).toEqual([]);
+  });
+
   it("has the records, the queues and the locks that the rules call for", () => {
     return everyOperation(({ now, expected }) => {
       // WHEN
