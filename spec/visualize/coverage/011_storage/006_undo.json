@@ -36,7 +36,7 @@
     "pages": ["undo-overview", "undo-operate"]
   },
   "elements.readView": {
-    "reason": "Not shown yet: the overview names the Read View only in the reason for freeing the undo log of insertions, without what it is"
+    "reason": "Not shown yet: both pages name the Read View, without what it is"
   },
   "elements.purge": {
     "reason": "Left out: the simulation says that it leaves the purge out, and the overview says only that the purge removes the undo logs"
@@ -45,7 +45,7 @@
     "pages": ["undo-overview"]
   },
   "elements.tablespace": {
-    "reason": "Not shown yet: the overview draws the undo tablespaces, without the module that gives the pages of an undo log"
+    "pages": ["undo-operate"]
   },
   "elements.undoTablespace": {
     "pages": ["undo-overview"]
@@ -96,7 +96,7 @@
     "pages": ["undo-overview"]
   },
   "relations.undo-tablespace": {
-    "reason": "Not shown yet: the overview draws the undo tablespaces, without the module that gives the pages of an undo log"
+    "pages": ["undo-operate"]
   },
   "relations.log-redo": {
     "pages": ["undo-overview"]
@@ -236,6 +236,9 @@
   "rules.log-state-at-end": {
     "pages": ["undo-overview", "undo-operate"]
   },
+  "rules.rollback-ends-as-commit": {
+    "pages": ["undo-operate"]
+  },
   "rules.to-history-on-commit": {
     "pages": ["undo-overview", "undo-operate"]
   },
@@ -252,7 +255,7 @@
     "reason": "Left out: the simulation says that it leaves the purge out"
   },
   "rules.first-header-position": {
-    "reason": "Not shown yet: the overview draws the headers of an undo page as boxes, without the offsets of their fields"
+    "pages": ["undo-operate"]
   },
   "rules.no-xa": {
     "reason": "Not shown yet: the overview names the states of an undo log and the main fields of its header, without those that MySQL has for XA and GTID"

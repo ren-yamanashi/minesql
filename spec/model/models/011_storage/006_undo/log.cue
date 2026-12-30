@@ -47,7 +47,7 @@ rules: {
 	"to-history-on-commit": {
 		of:    "undo.historyList"
 		shape: "reaction"
-		on:    "トランザクションの終わり (コミットか、全体のロールバック)"
+		on:    "コミット"
 		then:  "更新 undo ログを History List の先頭に入れる"
 		links: [
 			{to: "responsibilities.history-list", as: "refines"},
@@ -56,6 +56,18 @@ rules: {
 			{to: "rules.history-order"},
 		]
 		source: {section: "undo ログ", lines: [99]}
+	}
+	"rollback-ends-as-commit": {
+		of:    "undo.log"
+		shape: "reaction"
+		on:    "トランザクション全体のロールバック"
+		then:  "コミットと同じく、トランザクション番号を取り、更新 undo ログを History List に入れて終わる"
+		links: [
+			{to: "rules.to-history-on-commit", as: "refines"},
+			{to: "terms.transaction-number"},
+			{to: "rules.rollback-cleanup"},
+		]
+		source: {section: "undo ログ", lines: [101]}
 	}
 	"own-mini-transaction": {
 		of:        "undo.log"
@@ -68,7 +80,7 @@ rules: {
 			{to: "flows.modify-row", part: "steps.log-redo"},
 			{to: "rules.undo-redo-before-data"},
 		]
-		source: {section: "undo ログ", lines: [101]}
+		source: {section: "undo ログ", lines: [102]}
 	}
 	"delete-mark-flag-init": {
 		of:         "undo.log.header"
@@ -80,7 +92,7 @@ rules: {
 			{to: "layouts.log-header", part: "fields.削除マークを含むかの印", as: "refines"},
 			{to: "elements.undo.log.header", part: "attributes.削除マークを含むかの印"},
 		]
-		source: {section: "undo ログ", lines: [135]}
+		source: {section: "undo ログ", lines: [136]}
 	}
 	"delete-mark-flag-clear": {
 		of:         "undo.log.header"
@@ -99,7 +111,7 @@ rules: {
 			{to: "rules.off-page-flag", from: "when"},
 			{to: "rules.no-off-page-flag", from: "when"},
 		]
-		source: {section: "undo ログ", lines: [136]}
+		source: {section: "undo ログ", lines: [137]}
 	}
 	"first-record-advance": {
 		of:    "undo.log.header"
@@ -112,7 +124,7 @@ rules: {
 			{to: "layouts.log-header", part: "fields.最初のレコードの位置", as: "refines"},
 			{to: "elements.purge"},
 		]
-		source: {section: "undo ログ", lines: [137]}
+		source: {section: "undo ログ", lines: [138]}
 	}
 	"first-header-position": {
 		of:         "undo.log.header"
@@ -123,7 +135,7 @@ rules: {
 			{to: "layouts.segment-header"},
 			{to: "flows.create-log", part: "steps.create-header"},
 		]
-		source: {section: "undo ログ", lines: [139]}
+		source: {section: "undo ログ", lines: [140]}
 	}
 	"no-xa": {
 		of:        "undo.log"
@@ -135,7 +147,7 @@ rules: {
 			{to: "layouts.log-header"},
 			{to: "responsibilities.no-xa-gtid-fields"},
 		]
-		source:           {section: "undo ログ", lines: [141]}
+		source:           {section: "undo ログ", lines: [142]}
 		differsFromMySQL: true
 	}
 	"first-record-position": {
@@ -152,7 +164,7 @@ rules: {
 			{to: "rules.no-xa"},
 			{to: "rules.header-created"},
 		]
-		source:           {section: "undo ログ", lines: [142]}
+		source:           {section: "undo ログ", lines: [143]}
 		differsFromMySQL: true
 	}
 }

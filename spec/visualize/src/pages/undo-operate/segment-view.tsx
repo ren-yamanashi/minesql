@@ -21,12 +21,17 @@ const STATE_TEXT: Record<LogState, string> = {
   "to-free": "解放する",
   "to-purge": "パージを待つ",
 };
-const RECORD_TEXT = { insert: "挿入", update: "更新", "update-deleted": "更新", delete: "削除" };
+const RECORD_TEXT = {
+  insert: "挿入",
+  update: "更新",
+  "update-deleted": "削除マークつきの更新",
+  delete: "削除マーク",
+};
 
 /** What the row was, struck out where it had a delete mark. */
 function OldText({ record: { old } }: { record: UndoRecord }) {
   if (old === undefined) return null;
-  if (old.value === undefined) return old.isDeleted ? <span>前 削除</span> : null;
+  if (old.value === undefined) return old.isDeleted ? <span>前 削除マークつき</span> : null;
   return <span>前 {old.isDeleted ? <del>{old.value}</del> : old.value}</span>;
 }
 
@@ -45,7 +50,7 @@ function CellView({ server, id, page, at, cell, writer, focus }: CellProps) {
       <li className={`undo-cell is-header ${colorOf(server, writer)}`}>
         <b>ヘッダー</b>
         <span>ID {cell.by}</span>
-        {cell.number !== undefined && <span>番号 {cell.number}</span>}
+        {cell.number !== undefined && <span>トランザクション番号 {cell.number}</span>}
       </li>
     );
   }

@@ -122,7 +122,9 @@ describe("run", () => {
     const now = last(run(server, { by: "B", kind: "insert", row: 2, value: 22 }));
 
     // THEN
+    const written = now.rows[2] === undefined ? undefined : pointersTo(now, now.rows[2].pointer);
     expect(now.rows[2]).toMatchObject({ value: 22, isDeleted: false, pointer: { kind: "update" } });
+    expect(written).toMatchObject({ kind: "update-deleted", row: 2 });
     expect(last(run(now, { by: "B", kind: "rollback" })).rows[2]).toEqual(server.rows[2]);
   });
 
@@ -156,6 +158,76 @@ describe("run", () => {
       ["kept", undefined],
       [undefined, "to-purge"],
     ]);
+  });
+
+  it("frees an undo log of insertions that is too large to keep, and its slot", () => {
+    // GIVEN
+    const insertions = ([4, 5, 6, 7, 8] as const).map((id): Operation => ({
+      by: "A",
+      kind: "insert",
+      row: id,
+      value: 1,
+    }));
+    const server = after(startServer(), insertions);
+
+    // WHEN
+    const { slots, waiting, history } = after(server, [commit("A")]).segments[0];
+
+    // THEN
+    expect(server.segments[0].slots[0]?.pages.map(({ cells }) => cells.length)).toEqual([FULL_CELLS]);
+    expect(slots.filter((log) => log !== undefined)).toEqual([]);
+    expect([waiting, history]).toEqual([[], []]);
+  });
+
+  it("writes the undo log record of a change before it changes the row", () => {
+    return everyOperation(({ before, operation, frames, now }) => {
+      // GIVEN
+      if (!("row" in operation)) return;
+      const { row: id } = operation;
+
+      // WHEN
+      const changedAt = frames.findIndex(({ server }) => server.rows[id] !== before.rows[id]);
+      const pointer = now.rows[id]?.pointer as Pointer;
+      const written = pointersTo(frames[changedAt - 1].server, pointer);
+
+      // THEN
+      expect(written).toMatchObject({ row: id });
+      expect(written).toEqual(pointersTo(now, pointer));
+    });
+  });
+
+  it("writes the insertions in the undo log of insertions, and every other change in that of updates", () => {
+    return everyOperation(({ now }) => {
+      // GIVEN
+      const logs = logsOf(now);
+
+      // WHEN
+      const placed = logs.flatMap(({ kind, pages }) =>
+        pages.flatMap(({ cells }) =>
+          cells.flatMap((cell) => (isHeader(cell) ? [] : [{ log: kind, record: cell.kind }])),
+        ),
+      );
+
+      // THEN
+      expect(placed.filter(({ log, record }) => (log === "insert") !== (record === "insert"))).toEqual([]);
+    });
+  });
+
+  it("takes the transaction number before it changes the state of the undo log of updates", () => {
+    return everyOperation(({ before, operation, frames }) => {
+      // GIVEN
+      const transaction = before.sessions[operation.by];
+      if (operation.kind !== "commit" && operation.kind !== "rollback") return;
+      if (transaction === undefined || slotOf(before, transaction, "update") === undefined) return;
+
+      // WHEN
+      const numberedAt = frames.findIndex(({ server }) => server.counter > before.counter);
+      const endedAt = frames.findIndex(({ server }) => slotOf(server, transaction, "update")?.state !== "active");
+
+      // THEN
+      expect(numberedAt).toBeGreaterThanOrEqual(0);
+      expect(numberedAt).toBeLessThan(endedAt);
+    });
   });
 
   it("reuses a kept undo log, over the old insertions and after the old updates", () => {
@@ -313,7 +385,8 @@ describe("run", () => {
     return everyOperation(({ before, operation, now }) => {
       // GIVEN
       const transaction = before.sessions[operation.by];
-      if (operation.kind !== "commit" || transaction === undefined) return;
+      const isRollback = operation.kind === "rollback";
+      if ((operation.kind !== "commit" && !isRollback) || transaction === undefined) return;
 
       for (const kind of ["insert", "update"] as const) {
         const log = slotOf(before, transaction, kind);
@@ -321,7 +394,10 @@ describe("run", () => {
         if (log === undefined || slot === undefined) continue;
 
         // WHEN
-        const isSmall = log.pages.length === 1 && log.pages[0].cells.length < (PAGE_CELLS * 3) / 4;
+        // A rollback leaves nothing of the transaction after its header, which is always in the first page
+        const { cells } = log.pages[0];
+        const used = isRollback ? cells.findLastIndex(isHeader) + 1 : cells.length;
+        const isSmall = (isRollback || log.pages.length === 1) && used < (PAGE_CELLS * 3) / 4;
         const { slots, waiting } = now.segments[transaction.segment];
 
         // THEN
@@ -367,6 +443,105 @@ describe("run", () => {
       expect(missingEdgesIn(flows, frames)).toEqual([]);
       expect(frames.map(({ result }) => result !== undefined)).toEqual(frames.map((_, at) => at === frames.length - 1));
     });
+  });
+
+  it("shows at each step of the examples the rules that the step follows", () => {
+    // GIVEN
+    const begin = ["switch-steps assign-segment"];
+    const newLog = ["allocate-log/otherwise slots-per-transaction header-created"];
+    const write = "log-by-operation/rows.更新と削除マーク record-number own-mini-transaction";
+    const change = ["record-system-columns undo-redo-before-data"];
+    const kept = "log-state-at-end/rows.1";
+    const intoHistory = "to-history-on-commit commit-kept-log history-order";
+    const restoring = (kind: string) => `rollback-actions/rows.${kind} restore-value-source`;
+    const undone = ["truncate-undone-records free-emptied-page record-number-after-rollback"];
+    const expected = {
+      行を更新する: [...begin, ...newLog, write, ...change],
+      トランザクション全体を戻す: [
+        "rollback-order whole-rollback-bound",
+        restoring("削除マーク"),
+        restoring("既存の行の更新"),
+        restoring("既存の行の更新"),
+        "rollback-actions/rows.挿入",
+        ...undone,
+        `${kept} rollback-cleanup`,
+        "number-before-state rollback-ends-as-commit",
+        kept,
+        intoHistory,
+        "whole-rollback-end",
+      ],
+      今のステートメントだけを戻す: [
+        "rollback-order statement-rollback",
+        restoring("削除マーク"),
+        restoring("既存の行の更新"),
+        ...undone,
+        "statement-rollback-keeps-locks",
+      ],
+      "小さい undo ログを取っておくコミット": ["record-savepoint", kept, "number-before-state", kept, intoHistory, ""],
+      "取っておいた更新 undo ログを使う": [
+        ...begin,
+        "allocate-log/cases.1 reuse-update-log header-created",
+        write,
+        ...change,
+      ],
+      "undo ログレコードが、次のページに続く": [
+        "add-page added-page",
+        "log-by-operation/rows.更新と削除マーク record-number-increment own-mini-transaction",
+        ...change,
+      ],
+      "大きい undo ログをパージに回すコミット": [
+        "record-savepoint",
+        "number-before-state",
+        "log-state-at-end/rows.3",
+        "to-history-on-commit commit-page-count history-order",
+        "",
+      ],
+      削除マークつきの行と同じ主キーを挿入する: [
+        ...begin,
+        ...newLog,
+        `insert-equal-key-delete-marked log-of-insert-over-delete-marked ${write}`,
+        ...change,
+      ],
+    };
+
+    // WHEN
+    const shown = examples.map(({ title, server, operation }) => [
+      title,
+      run(server, operation).map((frame) => rulesOf([frame]).join(" ")),
+    ]);
+
+    // THEN
+    expect(Object.fromEntries(shown)).toEqual(expected);
+  });
+
+  it("shows the rules of an insertion, of an undone insertion on a delete mark, and of a freed undo log", () => {
+    // GIVEN
+    const insertion: Operation = { by: "A", kind: "insert", row: 4, value: 1 };
+    const deleted = after(startServer(), [{ by: "A", kind: "delete", row: 2 }, commit("A")]);
+    const overDeleted = after(deleted, [{ by: "B", kind: "insert", row: 2, value: 22 }]);
+    const large = after(startServer(), [
+      insertion,
+      ...([5, 6, 7, 8] as const).map((id): Operation => ({ by: "A", kind: "insert", row: id, value: 1 })),
+    ]);
+
+    // WHEN
+    const shown = [
+      rulesOf(run(startServer(), insertion)),
+      rulesOf(run(overDeleted, { by: "B", kind: "rollback" })),
+      rulesOf(run(large, commit("A"))),
+    ];
+
+    // THEN
+    expect(shown[0]).toContain("log-by-operation/rows.挿入");
+    expect(shown[1]).toEqual(
+      expect.arrayContaining([
+        "rollback-actions/rows.削除マークつきの行の更新",
+        "restore-value-source",
+        "remove-restored-delete-marked",
+        "rollback-cleanup",
+      ]),
+    );
+    expect(shown[2]).toEqual(["record-savepoint", "log-state-at-end/rows.2"]);
   });
 
   it("runs every example", () => {

@@ -39,6 +39,16 @@ export const scaled: { name: string; real: string; here: string }[] = [
     here: "描かず、使用量に含めない",
   },
   {
+    name: "ロールバックセグメントのヘッダー",
+    real: "History List の undo ログのページ数の合計などを持つ",
+    here: "描かない。ページ数を足すステップは、文だけで示す",
+  },
+  {
+    name: "最初からある 3 行を挿入した undo ログ",
+    real: "小さい undo ログなので、undo スロットに取っておく",
+    here: "描かない。3 行のロールバックポインタが指すページは、画面に無い",
+  },
+  {
     name: "undo ログのページ数",
     real: "ロールバックセグメントの大きさの上限まで足せる",
     here: `1 つの undo ログは ${LOG_PAGES} ページまで。それより先は、変更のボタンを押せない`,

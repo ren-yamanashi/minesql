@@ -82,7 +82,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [35, 36, 49]},
-			{section: "undo ログ", lines: [93, 94, 116, 141]},
+			{section: "undo ログ", lines: [93, 94, 117, 142]},
 		]
 		differsFromMySQL: ["attributes.状態"]
 	}
@@ -141,7 +141,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [40, 50]},
-			{section: "undo ログレコード", lines: [147]},
+			{section: "undo ログレコード", lines: [148]},
 		]
 	}
 	"undo.historyList": {
@@ -162,7 +162,7 @@ elements: {
 		summary:  "レコードを変え、トランザクション ID とロールバックポインタを書く"
 		refs:     [{kind: "module", target: "011_storage/004_btree"}]
 		links:    [{to: "flows.modify-row"}]
-		source:   {section: "行の変更", lines: [223, 230]}
+		source:   {section: "行の変更", lines: [224, 231]}
 	}
 	"btreeRecord": {
 		name:     "B+Tree のレコード"
@@ -190,7 +190,7 @@ elements: {
 		refs:     [{kind: "module", target: "011_storage/007_mvcc"}]
 		source: [
 			{section: "undo ログ", lines: [8]},
-			{section: "ロールバック", lines: [279]},
+			{section: "ロールバック", lines: [280]},
 		]
 	}
 	"purge": {
@@ -211,7 +211,7 @@ elements: {
 		links:    [{to: "flows.modify-row", part: "steps.log-redo"}]
 		source: [
 			{section: "undo ログ", lines: [6]},
-			{section: "行の変更", lines: [225]},
+			{section: "行の変更", lines: [226]},
 		]
 	}
 	"tablespace": {
@@ -246,7 +246,7 @@ elements: {
 		name:     "mini-transaction"
 		boundary: true
 		links:    [{to: "rules.own-mini-transaction"}]
-		source:   {section: "undo ログ", lines: [101]}
+		source:   {section: "undo ログ", lines: [102]}
 	}
 }
 
@@ -357,7 +357,7 @@ relations: {
 		to:     "redo"
 		label:  "undo ページの変更を記録する"
 		links:  [{to: "flows.modify-row", part: "steps.log-redo"}]
-		source: {section: "行の変更", lines: [228]}
+		source: {section: "行の変更", lines: [229]}
 	}
 	"log-mini-transaction": {
 		from:   "undo.log"
@@ -365,7 +365,7 @@ relations: {
 		to:     "miniTransaction"
 		label:  "専用の mini-transaction で書き込む"
 		links:  [{to: "rules.own-mini-transaction"}]
-		source: {section: "undo ログ", lines: [101]}
+		source: {section: "undo ログ", lines: [102]}
 	}
 	"btree-log": {
 		from:  "btree"
@@ -376,18 +376,18 @@ relations: {
 			{to: "flows.modify-row", part: "steps.allocate"},
 			{to: "flows.modify-row", part: "steps.write-record"},
 		]
-		source: {section: "行の変更", lines: [226, 227]}
+		source: {section: "行の変更", lines: [227, 228]}
 	}
 }
 
 references: {
 	"refman-undo-logs-ja": {
-		source: {section: "参考資料", lines: [305]}
+		source: {section: "参考資料", lines: [306]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.6.6 undo ログ"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-undo-logs.html"
 	}
 	"refman-undo-tablespaces": {
-		source: {section: "参考資料", lines: [306]}
+		source: {section: "参考資料", lines: [307]}
 		title:  "MySQL 8.4 Reference Manual: 17.6.3.4 Undo Tablespaces"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-undo-tablespaces.html"
 	}
@@ -395,24 +395,24 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [64, 84, 91, 140, 146, 206, 211]
+		lines:  [64, 84, 91, 141, 147, 207, 212]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"diagram-declaration": {
-		lines:  [222]
+		lines:  [223]
 		reason: "図の種類を宣言する行で、節点も矢印も書かない。図の中身は flows の modify-row が持つ"
 	}
 	"mysql-only": {
-		lines:  [70, 102]
+		lines:  [70, 103]
 		reason: "MineSQL が従わない MySQL の仕様 (システムテーブルスペースと一時テーブルスペースのロールバックセグメント、XA と GTID のための undo ログヘッダーの欄)。MineSQL の仕様は rules の segments-only-in-undo-tablespace、no-xa が持つ"
 	}
 	"mysql-only-prepared-states": {
-		lines:  [116]
+		lines:  [117]
 		part:   "行の「XA の準備済み 5 から 7」の句"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の no-xa が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [85, 86, 87, 141, 142, 207, 300]
+		lines:  [85, 86, 87, 142, 143, 208, 301]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}
