@@ -380,7 +380,7 @@
   "rules.redo-before-row": {
     "pages": ["recovery-questions"]
   },
-  "rules.table-version": {
+  "rules.metadata-version": {
     "pages": ["recovery-questions"]
   }
 }

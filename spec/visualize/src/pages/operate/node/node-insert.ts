@@ -10,19 +10,18 @@ import {
   type RecordName,
   slotOf,
   startSlotOf,
+  triesLastInsert,
   withLink,
   withSlot,
 } from "./node-page";
 import type { NodeTrace } from "./node-trace";
 
 export const MOST_OWNED = 8;
-/** InnoDB takes more than this many inserts in a row to the right as a sign that the next one goes there too. */
-const FEW_IN_A_ROW = 3;
 
 function findPlace(trace: NodeTrace, key: number): RecordName {
   const { page } = trace;
   const cursor = cursorOf(page, key);
-  const isHinted = page.direction === "right" && page.sameDirection > FEW_IN_A_ROW && page.lastInsert !== undefined;
+  const isHinted = triesLastInsert(page);
   if (isHinted && cursor === page.lastInsert) {
     trace.show({
       text: `最後の挿入位置の隣を試し、${key} を挿入する位置を見つける`,
@@ -38,7 +37,7 @@ function findPlace(trace: NodeTrace, key: number): RecordName {
   trace.show({
     path: visits("search", "binary-search", "linear"),
     text: `${key} を挿入する位置を探す`,
-    note: `${isHinted ? "最後の挿入位置の隣には入らないので、二分探索する。" : ""}所有者のキーが ${key} 以下の最後のスロットは、スロット ${slot}。その所有者の${inSentence(owner)}から順に辿り、${key} 以下で最も大きい${inSentence(cursor)}にカーソルを置く`,
+    note: `${isHinted ? "最後に挿入したレコードの直後には入らないので、二分探索する。" : ""}所有者のキーが ${key} 以下の最後のスロットは、スロット ${slot}。その所有者の${inSentence(owner)}から順に辿り、${key} 以下で最も大きい${inSentence(cursor)}にカーソルを置く`,
     focus: { cursor, slots: [slot], read: chain.slice(chain.indexOf(owner), chain.indexOf(cursor) + 1) },
   });
   return cursor;
