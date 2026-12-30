@@ -86,7 +86,7 @@
 ### ロック読み取り
 
 - `FOR UPDATE` / `FOR SHARE` はテーブルロックの種類として渡る: [parse_tree_nodes.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_nodes.h#L753-L764)、[thr_lock.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/include/thr_lock.h#L62-L92)
-- InnoDB が受け取り、読み取りの行ロックの種類 (なし / 共有 / 排他) を決める: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L18977-L18981)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L18992-L19030)
+- InnoDB が受け取り、読み取りの行ロックのモード (なし / 共有 / 排他) を決める: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L18977-L18981)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L18992-L19030)
 
 ### エラーと戻す単位
 
