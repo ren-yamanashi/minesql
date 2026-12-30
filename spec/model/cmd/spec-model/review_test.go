@@ -144,12 +144,13 @@ func TestScopedArgs(t *testing.T) {
 }
 
 func TestMarkgateArgs(t *testing.T) {
-	t.Run("仕様書とモデルのディレクトリを範囲にし、記録の置き場をパッケージの下にする", func(t *testing.T) {
+	t.Run("仕様書とモデルのディレクトリと TLA+ の記述のディレクトリを範囲にし、記録の置き場をパッケージの下にする", func(t *testing.T) {
 		// GIVEN
 		dir := filepath.Join("models", "a", "b")
+		described := filepath.Join("tla", "a", "b")
 
 		// WHEN
-		args := markgateArgs("verify", "model-review-a-b", "spec/model", dir, "docs/a/b.md")
+		args := markgateArgs("verify", "model-review-a-b", "spec/model", dir, described, "docs/a/b.md")
 
 		// THEN
 		want := []string{
@@ -157,6 +158,7 @@ func TestMarkgateArgs(t *testing.T) {
 			"--hash", "files",
 			"--include", "docs/a/b.md",
 			"--include", "spec/model/models/a/b/**",
+			"--include", "spec/model/tla/a/b/**",
 			"--state-dir", "spec/model/reviewed",
 		}
 		assert.Equal(t, want, args)

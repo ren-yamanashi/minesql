@@ -119,13 +119,14 @@ MergeLeft(i) ==
        /\ order' = Without(order, i)
 
 \* "rules.split-direction", "rules.page-modify-count#rows.レコードを消す": moving the records to a new node on either side removes them from the node
+\* "rules.page-modify-count#rows.ページを新しく作る": making the page of the new node increments its modify count
 \* Any record but the first can be the first one of the right node, which covers every split that moves records
 Split(i, q, k, isNewOnLeft) ==
     /\ Change /\ q \notin InUse
     /\ LET p == order[i] moved == {x \in recs[p] : IF isNewOnLeft THEN x < k ELSE x >= k} IN
        /\ k \in recs[p] /\ moved # {} /\ moved # recs[p]
        /\ recs' = [recs EXCEPT ![p] = @ \ moved, ![q] = moved]
-       /\ count' = [count EXCEPT ![p] = @ + 1]
+       /\ count' = [count EXCEPT ![p] = @ + 1, ![q] = @ + 1]
        /\ order' = InsertAfter(order, IF isNewOnLeft THEN i - 1 ELSE i, q)
 
 Write == \E i \in DOMAIN order :

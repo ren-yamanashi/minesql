@@ -108,14 +108,15 @@ func scopedArgs(action, key string) []string {
 	return []string{"tool", "markgate", action, key, "--hash", "files"}
 }
 
-// markgateArgs は、モジュールの仕様書とモデルを範囲にして markgate を呼ぶ引数を返す
+// markgateArgs は、モジュールの仕様書とモデルと、described のディレクトリの TLA+ の記述を範囲にして markgate を呼ぶ引数を返す
 // pkg は、リポジトリの直下からパッケージまでのパス (markgate はパスをリポジトリの直下から読む)
-func markgateArgs(action, key, pkg, dir, specFile string) []string {
+func markgateArgs(action, key, pkg, dir, described, specFile string) []string {
 	return []string{
 		"tool", "markgate", action, key,
 		"--hash", "files",
 		"--include", specFile,
 		"--include", path.Join(pkg, filepath.ToSlash(dir), "**"),
+		"--include", path.Join(pkg, filepath.ToSlash(described), "**"),
 		"--state-dir", path.Join(pkg, reviewedDir),
 	}
 }
@@ -162,12 +163,16 @@ func verifyReviews(models, root string) ([]string, error) {
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", dir, err)
 		}
-		fresh, err := runMarkgateVerify(markgateArgs("verify", key, pkg, dir, mod.model.file))
+		described, err := moduleDirIn(tlaDir, models, dir)
+		if err != nil {
+			return nil, err
+		}
+		fresh, err := runMarkgateVerify(markgateArgs("verify", key, pkg, dir, described, mod.model.file))
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", dir, err)
 		}
 		if !fresh {
-			stale = append(stale, fmt.Sprintf("%s: no review is recorded for the current state of the model and %s; follow the skill verify-model, then run: go run ./cmd/spec-model review set %s", dir, mod.model.file, dir))
+			stale = append(stale, fmt.Sprintf("%s: no review is recorded for the current state of the model, %s and the TLA+ descriptions in %s; follow the skill verify-model, then run: go run ./cmd/spec-model review set %s", dir, mod.model.file, described, dir))
 		}
 		scoped, err := verifyScopedReviews(models, root, dir)
 		if err != nil {
@@ -252,7 +257,11 @@ func setReview(models, root, dir string) error {
 	if err != nil {
 		return err
 	}
-	out, err := exec.Command("go", markgateArgs("set", key, pkg, dir, mod.model.file)...).CombinedOutput() //nolint:gosec // 引数はモデルのパスから組み立てたもの
+	described, err := moduleDirIn(tlaDir, models, dir)
+	if err != nil {
+		return err
+	}
+	out, err := exec.Command("go", markgateArgs("set", key, pkg, dir, described, mod.model.file)...).CombinedOutput() //nolint:gosec // 引数はモデルのパスから組み立てたもの
 	if err != nil {
 		return fmt.Errorf("markgate set: %w: %s", err, strings.TrimSpace(string(out)))
 	}
