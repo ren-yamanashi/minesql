@@ -15,7 +15,7 @@
   - `ERROR` は、実行中のシーケンスを中断し、セッションを続ける
   - `FATAL` は、セッションを閉じ、サーバーは接続を閉じる
 - エラー名 (`ER_` か `WARN_` で始まる名前) は番号を指す名前で、通信路には流れない
-- 警告は、`Error` でなく警告の Notice で送り、番号とメッセージだけを持つ ([communication_flow.md](../001_protocol/communication_flow.md#メッセージのやり取りの規則))
+- 警告は、`Error` でなく警告の Notice で送り、深刻度 (警告か注意)、番号、メッセージを持つ ([communication_flow.md](../001_protocol/communication_flow.md#メッセージのやり取りの規則))
   - 警告をエラーに格上げしたときは、同じ番号の `Error` を返す
 
 ### SQLSTATE の決まり方
@@ -176,7 +176,7 @@ X Plugin が作るエラーで、SQLSTATE はすべて `HY000`
 | `VARCHAR(n)` のカラムに n 文字、`VARBINARY(n)` のカラムに n バイトを超える値を入れた | `ER_DATA_TOO_LONG`                   | 1406 | `22001`  | `Data too long for column '%s' at row %ld`                                   |
 | `INT` のカラムに範囲外の整数を入れた                                                 | `ER_WARN_DATA_OUT_OF_RANGE`          | 1264 | `22003`  | `Out of range value for column '%s' at row %ld`                              |
 | `INT` のカラムに整数として読めない文字列を入れた                                     | `ER_TRUNCATED_WRONG_VALUE_FOR_FIELD` | 1366 | `HY000`  | `Incorrect %-.32s value: '%-.128s' for column '%.192s' at row %ld`           |
-| `INT` のカラムに、先頭だけを整数として読める文字列を入れた                           | `WARN_DATA_TRUNCATED`                | 1265 | `01000`  | `Data truncated for column '%s' at row %ld`                                  |
+| `INT` のカラムに、先頭だけを数値として読める文字列を入れた                           | `WARN_DATA_TRUNCATED`                | 1265 | `01000`  | `Data truncated for column '%s' at row %ld`                                  |
 | `INSERT` で、既定値のないカラムの値を省いた                                          | `ER_NO_DEFAULT_FOR_FIELD`            | 1364 | `HY000`  | `Field '%-.192s' doesn't have a default value`                               |
 | `INSERT` の値の個数がカラムの個数と違う                                              | `ER_WRONG_VALUE_COUNT_ON_ROW`        | 1136 | `21S01`  | `Column count doesn't match value count at row %ld`                          |
 | 子のテーブルから参照されている親の行を更新・削除した                                 | `ER_ROW_IS_REFERENCED_2`             | 1451 | `23000`  | `Cannot delete or update a parent row: a foreign key constraint fails%.192s` |
@@ -209,7 +209,7 @@ Cannot add or update a child row: a foreign key constraint fails (`db1`.`c`, CON
 | 場面                                                | エラー名               | 番号 | SQLSTATE | メッセージの書式                                         |
 | --------------------------------------------------- | ---------------------- | ---- | -------- | -------------------------------------------------------- |
 | 作成より古い Read View で、そのインデックスを読んだ | `ER_TABLE_DEF_CHANGED` | 1412 | `HY000`  | `Table definition has changed, please retry transaction` |
-| 破損の印のあるインデックスを読んだ                  | `ER_INDEX_CORRUPT`     | 1712 | `HY000`  | `Index %s is corrupted`                                  |
+| 破損の印のあるセカンダリインデックスを読んだ        | `ER_INDEX_CORRUPT`     | 1712 | `HY000`  | `Index %s is corrupted`                                  |
 
 - 1712 の `%s` には、インデックスの名前が入る
 

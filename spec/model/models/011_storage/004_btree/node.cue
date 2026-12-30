@@ -442,6 +442,7 @@ rules: {
 		links: [
 			{to: "rules.max-trx-id", part: "rows.セカンダリインデックスのリーフノード", as: "refines"},
 			{to: "flows.delete", part: "steps.mark-secondary", as: "refines"},
+			{to: "rules.insert-equal-key-delete-marked"},
 			{to: "elements.btree.index", part: "kinds.セカンダリインデックス"},
 			{to: "elements.btree.node", part: "kinds.リーフノード"},
 			{to: "elements.btree.node.pageHeader", part: "attributes.このノードを変えた最大のトランザクション ID"},
