@@ -310,10 +310,10 @@ elements: {
 		source: {section: "区間の行数の見積もり", lines: [550]}
 	}
 	"tablespace": {
-		name:     "テーブルスペースとページ"
+		name:     "テーブルスペース"
 		boundary: true
 		summary:  "ページの確保と解放"
-		refs:     [{kind: "module", target: "011_storage/002_page"}]
+		refs:     [{kind: "module", target: "011_storage/002_tablespace"}]
 		source:   {section: "B+Tree", lines: [5]}
 	}
 	"buffer": {
@@ -323,8 +323,9 @@ elements: {
 		refs:     [{kind: "module", target: "011_storage/003_buffer"}]
 		source:   {section: "B+Tree", lines: [5]}
 	}
-	"lock": {name: "ロック", boundary: true, summary: "行ロックと、ロック待ちの調停", refs: [{kind: "module", target: "011_storage/007_lock"}], source: {section: "担わないこと", lines: [26]}}
-	"undo": {name: "undo ログと MVCC", boundary: true, summary: "Read View による版の選択と、undo ログの書き込み", refs: [{kind: "module", target: "011_storage/006_undo"}], source: {section: "担わないこと", lines: [27]}}
+	"lock": {name: "ロック", boundary: true, summary: "行ロックと、ロック待ちの調停", refs: [{kind: "module", target: "011_storage/008_lock"}], source: {section: "担わないこと", lines: [26]}}
+	"undo": {name: "undo ログ", boundary: true, summary: "undo ログの書き込み", refs: [{kind: "module", target: "011_storage/006_undo"}], source: {section: "担わないこと", lines: [27]}}
+	"mvcc": {name: "MVCC", boundary: true, summary: "Read View による版の選択", refs: [{kind: "module", target: "011_storage/007_mvcc"}], source: {section: "担わないこと", lines: [27]}}
 }
 
 relations: {

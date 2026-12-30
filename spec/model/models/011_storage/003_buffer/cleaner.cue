@@ -260,7 +260,7 @@ rules: {
 			{to: "elements.buffer.flushList"},
 			{to: "terms.dirty-page"},
 		]
-		refs:   [{kind: "module", target: "011_storage/010_recovery"}]
+		refs:   [{kind: "module", target: "011_storage/011_recovery"}]
 		source: {section: "ページクリーナー", lines: [211, 212, 213]}
 	}
 	"cleaner-threads": {

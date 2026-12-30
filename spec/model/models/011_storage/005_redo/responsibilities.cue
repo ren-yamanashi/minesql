@@ -124,7 +124,7 @@ responsibilities: {
 		of:    "redo"
 		does:  false
 		text:  "redo ログレコードをページに適用する手順"
-		refs:  [{kind: "module", target: "011_storage/010_recovery"}]
+		refs:  [{kind: "module", target: "011_storage/011_recovery"}]
 		links: [{to: "elements.recovery"}]
 		source: [
 			{section: "担わないこと", lines: [26]},

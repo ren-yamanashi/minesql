@@ -245,7 +245,7 @@ rules: {
 			{to: "rules.dump-file"},
 			{to: "terms.page-id"},
 		]
-		refs:   [{kind: "module", target: "011_storage/010_recovery"}]
+		refs:   [{kind: "module", target: "011_storage/011_recovery"}]
 		source: {section: "ページ ID の書き出しと読み戻し", lines: [470, 471, 488]}
 	}
 	"restore": {

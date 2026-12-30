@@ -99,7 +99,7 @@
       - 2026-09-12 には「外部との契約で MineSQL の判断で変わらないため読む順に含める」としたが、変わらないことと読む順に要ることは別で、内容 (フィールド、ビット値、種別値の一覧) は実装時に参照する資料の粒度だった
   - 002_connection/: `x_plugin.md` (要件) → `connection_handler.md` (論理モデル) → `authentication.md` (認証)
   - 005_parser/: `sql_parser.md` (論理モデル)
-  - 011_storage/: ストレージエンジンは 1 つのモジュールだが中の部品が多いので、`011_storage/` の下に部品ごとのディレクトリ (`001_boundary/`、`002_page/`、`003_buffer/` など、読む順の番号つき) を切り、各ディレクトリに README と論理モデルと reference/ を置く (2026-12-05 確定)
+  - 011_storage/: ストレージエンジンは 1 つのモジュールだが中の部品が多いので、`011_storage/` の下に部品ごとのディレクトリ (`001_boundary/`、`002_tablespace/`、`003_buffer/` など、読む順の番号つき) を切り、各ディレクトリに README と論理モデルと reference/ を置く (2026-12-05 確定)
     - 最上位の README の表ではストレージエンジンを 1 行のままにし、`011_storage/README.md` が部品の読む順を示す
   - X Plugin 全体の要件 (`x_plugin.md`) は 002_connection/ に置く (2026-09-08 確定)
     - 003_dispatcher/ から「要件は x_plugin.md を参照」と指す文は置かない (2026-09-30 変更)

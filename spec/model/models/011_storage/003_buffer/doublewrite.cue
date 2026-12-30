@@ -139,7 +139,7 @@ rules: {
 		on:     "クラッシュリカバリ"
 		then:   ["データファイルのページのチェックサムを照合する", "合わなければコピーで直す"]
 		actor:  "ストレージエンジン"
-		refs:   [{kind: "module", target: "011_storage/010_recovery"}]
+		refs:   [{kind: "module", target: "011_storage/011_recovery"}]
 		links:  [{to: "elements.recovery"}]
 		source: {section: "ダブルライトバッファ", lines: [298]}
 	}
