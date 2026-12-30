@@ -17,6 +17,7 @@ export const UNDO = "011_storage/006_undo";
 export const MVCC = "011_storage/007_mvcc";
 export const LOCK = "011_storage/008_lock";
 export const TRANSACTION = "011_storage/009_transaction";
+export const DDL = "011_storage/010_ddl";
 export const RECOVERY = "011_storage/011_recovery";
 
 const files = import.meta.glob<ModuleModel>("../.generated/*/*.json", { eager: true, import: "default" });

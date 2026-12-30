@@ -1,0 +1,68 @@
+import type { Figure, FigureBox } from "../../redo-overview/figure";
+
+const HEIGHT = 64;
+const [DEFINITION, OLD, NEW] = [310, 500, 850];
+const cell = (x: number, y: number, width: number, lines: string[], kind?: FigureBox["kind"]): FigureBox => ({
+  x,
+  y,
+  width,
+  height: HEIGHT,
+  lines,
+  kind,
+});
+const definition = (y: number): FigureBox => cell(DEFINITION, y, 150, ["新しい定義"], "full");
+const nothing = (y: number): FigureBox => cell(NEW, y, 230, ["作らない"], "free");
+
+const [INSTANT, KEPT, REBUILT, COPIED] = [150, 285, 420, 555];
+
+/** Four rows, each with what a way of changing a table writes, in color, and what it leaves as it is. */
+export const methodsFigure: Figure = {
+  label: "ALTER TABLE の方式ごとの、書き換わるものと、そのまま残るもの",
+  boxes: [
+    { x: 40, y: INSTANT, width: 230, height: HEIGHT, name: "INSTANT", lines: ["定義だけを変える"] },
+    definition(INSTANT),
+    cell(OLD, INSTANT, 310, ["行は書き換えない"]),
+    nothing(INSTANT),
+    { x: 40, y: KEPT, width: 230, height: HEIGHT, name: "作り直さない INPLACE", lines: ["元のテーブルの中で作る"] },
+    definition(KEPT),
+    cell(OLD, KEPT, 140, ["行はそのまま"]),
+    cell(OLD + 150, KEPT, 160, ["作る B+Tree"], "full"),
+    nothing(KEPT),
+    { x: 40, y: REBUILT, width: 230, height: HEIGHT, name: "作り直す INPLACE", lines: ["テーブルを作り直す"] },
+    definition(REBUILT),
+    cell(OLD, REBUILT, 310, ["行を読み、入れ替えた後に消す"]),
+    cell(NEW, REBUILT, 230, ["新しいテーブルに行を入れる"], "full"),
+    { x: 40, y: COPIED, width: 230, height: HEIGHT, name: "COPY", lines: ["サーバーが行をコピーする"] },
+    definition(COPIED),
+    cell(OLD, COPIED, 310, ["サーバーが行を読む"]),
+    {
+      x: NEW,
+      y: COPIED,
+      width: 230,
+      height: HEIGHT,
+      name: "中間テーブル",
+      lines: ["読んだ行を挿入する"],
+      kind: "full",
+    },
+  ],
+  lines: [{ path: `M810 ${REBUILT + 32} H${NEW - 3}` }, { path: `M810 ${COPIED + 32} H${NEW - 3}` }],
+  texts: [
+    { x: DEFINITION, y: 130, text: "定義", isStrong: true },
+    { x: OLD, y: 130, text: "元のテーブルのファイル", isStrong: true },
+    { x: NEW, y: 130, text: "新しいファイル", isStrong: true },
+    { x: 40, y: 104, text: "色の付いた箱: 書き換えるか、新しく作るもの" },
+    { x: 40, y: INSTANT + 86, text: "ADD COLUMN、DROP COLUMN、RENAME COLUMN" },
+    { x: OLD, y: INSTANT + 86, text: "追加より前の行を読むときは、定義に控えた既定値を値にする" },
+    { x: 40, y: KEPT + 86, text: "ADD INDEX、ADD UNIQUE、DROP INDEX" },
+    { x: OLD, y: KEPT + 86, text: "DROP INDEX では、作らずに、そのインデックスの B+Tree を解放する" },
+    { x: 40, y: REBUILT + 86, text: "ADD PRIMARY KEY、NULL を許すかどうかの変更" },
+    { x: 40, y: COPIED + 86, text: "MODIFY COLUMN による型の変更、ADD FOREIGN KEY" },
+    { x: OLD, y: COPIED + 86, text: "サーバーがコピーの前に印を付けさせ、挿入で undo ログと行ロックを省く" },
+    { x: 40, y: 690, text: "1 つの ALTER TABLE に INSTANT でできない変更が 1 つでもあれば、全体を INSTANT にしない" },
+    {
+      x: 40,
+      y: 716,
+      text: "ADD COLUMN と DROP COLUMN も、テーブルが空のときや、カラムの数が上限を超えるときなどは、INPLACE でテーブルを作り直す",
+    },
+  ],
+};

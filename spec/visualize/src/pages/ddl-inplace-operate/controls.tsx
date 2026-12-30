@@ -1,0 +1,85 @@
+import { useState } from "react";
+import { type Example, examples } from "./examples";
+import { MAX_KEY, MAX_VALUE, type Name, NAMES } from "./scale";
+import { type Server, startServer } from "./server";
+import { NEXT_TEXTS } from "./simulate/ddl";
+import { canRun, type Operation } from "./simulate/run";
+
+type Props = {
+  server: Server;
+  onRun: (operation: Operation) => void;
+  onReset: (server: Server) => void;
+  onExample: (example: Example) => void;
+};
+
+const KEYS = Array.from({ length: MAX_KEY }, (_, at) => at + 1);
+
+function TransactionRow({ by, server, onRun }: { by: Name } & Pick<Props, "server" | "onRun">) {
+  const [key, setKey] = useState(by === "T1" ? 2 : 5);
+  const [value, setValue] = useState(by === "T1" ? 25 : 15);
+  const button = (operation: Operation, text: string) => (
+    <button type="button" disabled={!canRun(server, operation)} onClick={() => onRun(operation)}>
+      {text}
+    </button>
+  );
+  const typed = (text: string) => setValue(Math.min(MAX_VALUE, Math.max(1, Math.trunc(Number(text)) || 1)));
+  return (
+    <div className="operate-row">
+      <strong>{by}</strong>
+      <label>
+        id
+        <select value={key} onChange={({ target }) => setKey(Number(target.value))}>
+          {KEYS.map((one) => (
+            <option key={one}>{one}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        c
+        <input type="number" min={1} max={MAX_VALUE} value={value} onChange={({ target }) => typed(target.value)} />
+      </label>
+      {button({ by, kind: "insert", key, value }, "挿入する")}
+      {button({ by, kind: "update", key, value }, "c を更新する")}
+      {button({ by, kind: "delete", key }, "削除する")}
+      <span className="operate-divider" />
+      {button({ by, kind: "commit" }, "コミットする")}
+      {button({ by, kind: "roll back" }, "ロールバックする")}
+    </div>
+  );
+}
+
+export function Controls({ server, onRun, onReset, onExample }: Props) {
+  const isOver = server.next === "committed" || server.next === "rolled back";
+  const isWaiting = !isOver && !canRun(server, { kind: "advance" });
+  return (
+    <div className="operate-controls">
+      <div className="operate-row">
+        <strong>DDL</strong>
+        <button
+          type="button"
+          disabled={!canRun(server, { kind: "advance" })}
+          onClick={() => onRun({ kind: "advance" })}
+        >
+          {NEXT_TEXTS[server.next]}
+        </button>
+        {isWaiting && <span>T1 と T2 が終わると進める</span>}
+      </div>
+      {NAMES.map((by) => (
+        <TransactionRow key={by} by={by} server={server} onRun={onRun} />
+      ))}
+      <div className="operate-row is-quiet">
+        例で見る:
+        {examples.map((example) => (
+          <button key={example.title} type="button" onClick={() => onExample(example)}>
+            {example.title}
+          </button>
+        ))}
+      </div>
+      <div className="operate-row is-quiet">
+        <button type="button" onClick={() => onReset(startServer())}>
+          最初の状態に戻す
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,443 @@
+import * as fc from "fast-check";
+import { describe, expect, it } from "vite-plus/test";
+import { flows, rules } from "../../ddl-log-operate/model-text";
+import { ruleTitle } from "../../ddl-log-operate/rule-title";
+import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
+import { examples } from "../examples";
+import type { Name } from "../scale";
+import { entryText, type Server, startServer } from "../server";
+import { everyOperation, moves, play } from "../testing/play";
+import { after, canRun, type Operation, run, runAll } from "./run";
+import type { Frame } from "./trace";
+
+/** The rules of each step, in the order in which the step shows them. */
+const rulesOf = (frames: readonly Frame[]): string[] =>
+  frames.map(({ rules: shown = [] }) =>
+    shown.map(({ rule, part }) => (part === undefined ? rule : `${rule}/${part}`)).join(" "),
+  );
+
+const advance: Operation = { kind: "advance" };
+const times = (count: number): Operation[] => Array.from({ length: count }, () => advance);
+const insert = (by: Name, key: number, value: number): Operation => ({ by, kind: "insert", key, value });
+const update = (by: Name, key: number, value: number): Operation => ({ by, kind: "update", key, value });
+const remove = (by: Name, key: number): Operation => ({ by, kind: "delete", key });
+const commit = (by: Name): Operation => ({ by, kind: "commit" });
+const rollBack = (by: Name): Operation => ({ by, kind: "roll back" });
+
+/** The steps of the flows, with one for the frames in a row that each write or apply a record of the row log. */
+const passedOf = (frames: readonly Frame[]): Pick<Frame, "path">[] => {
+  const steps = frames.flatMap(({ path }) => path);
+  return [{ path: steps.filter(({ step }, at) => step !== steps[at - 1]?.step) }];
+};
+
+/** The entries that have no delete mark. */
+const liveOf = ({ index }: Server): string[] =>
+  (index?.entries ?? []).filter(({ isDeleted }) => !isDeleted).map((entry) => entryText(entry));
+const recordOf = ({ kind, value, key }: { kind: string; value: number; key: number }) => ({ kind, value, key });
+
+const SCENES: Record<string, string> = {
+  "a DML before the index is there": "no index",
+  "a full block": "spill-row-log",
+  "a row log that reaches its limit": "row-log-limit",
+  "a record that is applied": "apply-row-log/rows.1",
+  "a DML that writes to the row log": "write-by-index-state/rows.2",
+  "a DML that writes to the finished index": "write-by-index-state/rows.1",
+  "a DML after the build was given up": "write-by-index-state/rows.3",
+  "a DML after the index was dropped": "write-by-index-state/rows.4",
+  "a DDL that is rolled back": "index-states/rows.4",
+  "a DDL that is committed": "transaction-sync",
+};
+
+// The tests with random operations can take longer than the default of 5 seconds on a slow machine
+describe("run", { timeout: 60_000 }, () => {
+  it("reaches every scene in the lists of one run of a property", async () => {
+    // GIVEN the same lists every time
+    const lists = await fc.sample(moves, { numRuns: 1000, seed: 1 });
+
+    // WHEN
+    const passed = new Set<string>();
+    for (const list of lists) {
+      play(list, ({ operation, frames, now }) => {
+        for (const shown of rulesOf(frames)) for (const rule of shown.split(" ")) passed.add(rule);
+        if (operation.kind !== "advance" && now.index === undefined) passed.add("no index");
+      });
+    }
+
+    // THEN
+    expect(Object.keys(SCENES).filter((scene) => !passed.has(SCENES[scene]))).toEqual([]);
+  });
+
+  it("has the rows that the changes and the rollbacks call for", () => {
+    return everyOperation(({ now, expected }) => {
+      // WHEN
+      const rows = now.rows.filter(({ isDeleted }) => !isDeleted).map(({ key, value }) => [key, value]);
+
+      // THEN
+      expect(rows).toEqual([...expected.rows].toSorted(([one], [other]) => one - other));
+      expect(Object.values(now.transactions).filter((one) => one !== undefined)).toHaveLength(expected.open.size);
+    });
+  });
+
+  it("writes to the row log and its file what the rules call for", () => {
+    return everyOperation(({ now, expected }) => {
+      // GIVEN
+      expect(now.index?.state).toBe(expected.state);
+      if (now.rowLog === undefined) {
+        // THEN
+        expect(expected.state).not.toBe("作成中");
+        return;
+      }
+
+      // WHEN
+      const file = now.rowLog.blocks.map((block) => block.map(recordOf));
+
+      // THEN
+      expect(file).toEqual(expected.blocks.file);
+      expect(now.rowLog.memory.map(recordOf)).toEqual(expected.blocks.memory);
+      expect(now.index?.isCorrupted).toBe(expected.isOver);
+    });
+  });
+
+  it("has the entries that the scan, the applied blocks and the later changes call for", () => {
+    return everyOperation(({ now, expected }) => {
+      // WHEN
+      const live = liveOf(now);
+
+      // THEN
+      expect(live.toSorted()).toEqual([...expected.entries].toSorted());
+    });
+  });
+
+  it("has an entry for each row and no other once the index is finished, in the order of the index", () => {
+    return everyOperation(({ now }) => {
+      // GIVEN
+      if (now.index?.state !== "完了") return;
+      const rows = now.rows.filter(({ isDeleted }) => !isDeleted);
+
+      // THEN
+      const order = rows.toSorted((one, other) => one.value - other.value || one.key - other.key);
+      expect(liveOf(now)).toEqual(order.map(({ value, key }) => `(${value}, ${key})`));
+    });
+  });
+
+  it("writes the ID of the transaction into the records of an insertion alone", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind === "advance" || now.rowLog === undefined || before.rowLog === undefined) return;
+      const all = ({ blocks, memory }: NonNullable<Server["rowLog"]>) => [...blocks.flat(), ...memory];
+      const added = all(now.rowLog).slice(all(before.rowLog).length);
+      const id = (now.transactions[operation.by] ?? before.transactions[operation.by])?.id;
+
+      // THEN
+      for (const { kind, by } of added) expect(by).toBe(kind === "挿入" ? id : undefined);
+    });
+  });
+
+  it("does not touch the rows with a step of the DDL", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind !== "advance") return;
+
+      // THEN
+      expect(now.rows).toEqual(before.rows);
+      expect(now.transactions).toEqual(before.transactions);
+    });
+  });
+
+  it("keeps the record that frees the B+Tree until the DDL ends", () => {
+    return everyOperation(({ now }) => {
+      // THEN
+      const isGoing = now.next !== "prepare" && now.next !== "committed" && now.next !== "rolled back";
+      expect(now.undoRecord).toBe(isGoing ? "deleted" : "none");
+    });
+  });
+
+  it("has written the pages of the bulk load by the time it applies the row log", () => {
+    return everyOperation(({ now }) => {
+      // THEN
+      expect(now.index?.isDirty ?? false).toBe(now.next === "flush");
+    });
+  });
+
+  it("gives a transaction an ID that no row and no other transaction has", () => {
+    return everyOperation(({ now }) => {
+      // WHEN
+      const open = Object.values(now.transactions).flatMap((one) => (one === undefined ? [] : [one.id]));
+
+      // THEN
+      expect(new Set(open).size).toBe(open.length);
+      for (const id of [...open, ...now.rows.map(({ by }) => by)]) expect(id).toBeLessThan(now.nextId);
+    });
+  });
+
+  it("shows only what the model has, and the result at the last step alone", () => {
+    return everyOperation(({ frames }) => {
+      // WHEN
+      const shown = frames.flatMap(({ rules: own = [] }) => own);
+
+      // THEN
+      expect(missingEdgesIn(flows, passedOf(frames))).toEqual([]);
+      expect(shown.filter((ref) => !isInRules(rules, ref))).toEqual([]);
+      expect(shown.map(({ rule }) => ruleTitle(rule))).not.toContain("");
+      expect(frames.map(({ result }) => result !== undefined)).toEqual(frames.map((_, at) => at === frames.length - 1));
+      // A step shows the figure of a rule once
+      for (const { rules: own = [] } of frames) expect(new Set(own.map(({ rule }) => rule)).size).toBe(own.length);
+    });
+  });
+
+  it.each<[string, Server, Operation]>([
+    ["inserts a row that is there", startServer(), insert("T1", 1, 5)],
+    ["updates a row that is not there", startServer(), update("T1", 8, 5)],
+    ["updates a row to the value that it has", startServer(), update("T1", 1, 40)],
+    ["deletes a row that is deleted", after(startServer(), [remove("T1", 1)]), remove("T1", 1)],
+    ["changes a row that an open transaction changed", after(startServer(), [update("T1", 1, 5)]), remove("T2", 1)],
+    ["commits a transaction that has not started", startServer(), commit("T1")],
+    ["rolls back a transaction that has not started", startServer(), rollBack("T1")],
+    ["prepares while a transaction is open", after(startServer(), [remove("T1", 1)]), advance],
+    ["commits the DDL while a transaction is open", after(startServer(), [...times(6), remove("T1", 1)]), advance],
+    ["goes on after the DDL has ended", after(startServer(), times(7)), advance],
+  ])("does nothing for an operation that %s", (_, server, operation) => {
+    // WHEN
+    const frames = run(server, operation);
+
+    // THEN
+    expect(canRun(server, operation)).toBe(false);
+    expect(frames).toEqual([]);
+  });
+
+  describe("examples", () => {
+    const of = (title: string): Frame[] => {
+      const example = examples.find((one) => one.title === title);
+      if (example === undefined) throw new Error(`no example ${title}`);
+      return runAll(example.server, example.operations);
+    };
+    const lastOf = (frames: readonly Frame[]): Server => frames.at(-1)?.server ?? startServer();
+
+    it("runs every operation of every example", () => {
+      for (const { server, operations } of examples)
+        operations.reduce((now, operation) => {
+          // THEN
+          expect(canRun(now, operation)).toBe(true);
+          return after(now, [operation]);
+        }, server);
+    });
+
+    it("takes the changes during the build from the row log", () => {
+      // WHEN
+      const frames = of("構築の途中の変更を、行ログから適用する");
+
+      // THEN
+      const [loaded] = frames.filter(({ path }) => path.some(({ step }) => step === "bulk-load"));
+      expect(liveOf(loaded.server)).toEqual(["(10, 2)", "(20, 4)", "(30, 3)", "(40, 1)"]);
+      expect(liveOf(lastOf(frames))).toEqual(["(15, 5)", "(20, 4)", "(25, 2)", "(30, 3)", "(40, 1)"]);
+      expect(lastOf(frames).next).toBe("committed");
+      const write = "write-by-index-state/rows.2 row-log-of-index";
+      expect(rulesOf(frames)).toEqual([
+        "inplace-phases",
+        "prepare-ddl-log write-by-operation/rows.2",
+        "allocate-row-log one-row-log index-states/rows.2",
+        "",
+        `${write} row-log-records/rows.5`,
+        `${write} row-log-records/rows.4`,
+        "spill-row-log",
+        "inplace-phases",
+        "",
+        "",
+        `${write} row-log-records/rows.4`,
+        "",
+        "",
+        "",
+        "bulk-load-no-redo",
+        "flush-before-apply",
+        "",
+        "apply-row-log/rows.1",
+        "apply-row-log/rows.1",
+        "apply-row-log/rows.1",
+        "index-states/rows.1",
+        "inplace-phases",
+        "apply-row-log/rows.1",
+        "",
+        "transaction-sync write-by-operation/rows.2",
+      ]);
+    });
+
+    it("fails the DDL when it applies a row log that has reached its limit", () => {
+      // WHEN
+      const frames = of("行ログが上限に達し、DDL が失敗する");
+
+      // THEN
+      const states = frames.map(({ server }) => server.index?.state);
+      const reached = frames.findIndex(({ server }) => server.index?.isCorrupted);
+      expect(rulesOf(frames)[reached]).toBe("row-log-limit");
+      expect(frames[reached].server.rowLog?.blocks).toHaveLength(3);
+      expect(states[reached]).toBe("作成中");
+      expect(rulesOf(frames).slice(reached + 1)).toEqual([
+        "",
+        "write-by-index-state/rows.2 row-log-limit",
+        "",
+        "inplace-phases",
+        "",
+        "",
+        "bulk-load-no-redo",
+        "flush-before-apply",
+        "",
+        "row-log-limit index-states/rows.3",
+        "write-by-operation/rows.2",
+        "replay-after-commit record-contents/rows.1 replay-free-tree replay-one-by-one index-states/rows.4",
+      ]);
+      expect(frames.map(({ server }) => server.undoRecord).slice(-3)).toEqual(["deleted", "left", "none"]);
+      expect(lastOf(frames).next).toBe("rolled back");
+      expect(lastOf(frames).rows.map(({ key, value, isDeleted }) => [key, value, isDeleted])).toEqual([
+        [1, 45, false],
+        [2, 15, false],
+        [3, 35, true],
+        [4, 25, false],
+      ]);
+    });
+
+    it("writes the way back of a rollback to the row log too", () => {
+      // WHEN
+      const frames = of("行ログに書いた変更をロールバックする");
+
+      // THEN
+      const [filled] = frames.filter(({ server }) => server.rowLog?.blocks.length === 2);
+      expect(filled.server.rowLog?.blocks).toEqual([
+        [
+          { kind: "削除", value: 10, key: 2 },
+          { kind: "挿入", value: 25, key: 2, by: 101 },
+        ],
+        [
+          { kind: "削除", value: 25, key: 2 },
+          { kind: "挿入", value: 10, key: 2, by: 101 },
+        ],
+      ]);
+      expect(liveOf(lastOf(frames))).toEqual(["(10, 2)", "(20, 4)", "(30, 3)", "(40, 1)"]);
+      expect(lastOf(frames).index?.state).toBe("完了");
+    });
+
+    it("undoes the change of the index before that of the row", () => {
+      // WHEN
+      const frames = of("行ログに書いた変更をロールバックする");
+
+      // THEN
+      const undone = frames.findIndex(({ text }) => text === "クラスタ化インデックスの行を、変更の前に戻す");
+      expect(rulesOf(frames.slice(undone - 3, undone + 1))).toEqual([
+        "write-by-index-state/rows.2 row-log-of-index row-log-records/rows.5",
+        "write-by-index-state/rows.2 row-log-of-index row-log-records/rows.4",
+        "spill-row-log",
+        "",
+      ]);
+      expect(frames[undone - 1].server.rows.find(({ key }) => key === 2)?.value).toBe(25);
+      expect(frames[undone].server.rows.find(({ key }) => key === 2)?.value).toBe(10);
+    });
+
+    it("writes to the B+Tree once the row log is applied", () => {
+      // WHEN
+      const frames = of("適用を終えた後の変更は、B+Tree に書く");
+
+      // THEN
+      expect(rulesOf(frames).slice(0, 4)).toEqual([
+        "index-states/rows.1",
+        "",
+        "write-by-index-state/rows.1",
+        "write-by-index-state/rows.1",
+      ]);
+      expect(lastOf(frames).index?.entries).toEqual([
+        { value: 10, key: 2, isDeleted: true },
+        { value: 20, key: 4 },
+        { value: 25, key: 2 },
+        { value: 30, key: 3 },
+        { value: 40, key: 1 },
+      ]);
+    });
+  });
+
+  it("scans the rows as the preparation left them", () => {
+    // GIVEN rows that a transaction changed after the preparation and has committed
+    const server = after(startServer(), [advance, remove("T1", 1), insert("T1", 5, 50), commit("T1")]);
+
+    // WHEN
+    const [, scanned] = run(server, advance);
+
+    // THEN
+    expect(scanned.server.buildFile?.entries.map((entry) => entryText(entry))).toEqual([
+      "(40, 1)",
+      "(10, 2)",
+      "(30, 3)",
+      "(20, 4)",
+    ]);
+  });
+
+  it("does not scan a row that was deleted before the preparation", () => {
+    // WHEN
+    const [, scanned] = runAll(after(startServer(), [remove("T1", 1), commit("T1"), advance]), [advance]);
+
+    // THEN
+    expect(scanned.server.buildFile?.entries.map(({ key }) => key)).toEqual([2, 3, 4]);
+  });
+
+  it("names the steps of the flows that each phase of the DDL passes", () => {
+    // WHEN
+    const phases = times(7).map((_, at) => run(after(startServer(), times(at)), advance));
+
+    // THEN
+    const stepsOf = (frames: readonly Frame[]): string[] =>
+      frames.flatMap(({ path }) =>
+        path.map(({ flow, step, answer }) => `${flow}.${step}${answer ? `:${answer}` : ""}`),
+      );
+    expect(phases.map(stepsOf)).toEqual([
+      ["inplace.instruct-prepare", "inplace.is-rebuild:no", "inplace.create-btree", "inplace.allocate-row-log"],
+      ["inplace.instruct-main", "inplace.build", "build-index.is-order-kept:no", "build-index.scan"],
+      ["build-index.sort"],
+      ["build-index.bulk-load"],
+      ["build-index.flush-pages", "build-index.is-mark-skipped:no", "build-index.write-load-mark"],
+      [],
+      ["inplace.instruct-commit", "inplace.apply-rest", "inplace.write-ddl-log", "inplace.is-rebuilt:no"],
+    ]);
+  });
+
+  it("sorts the collected entries in the order of the index", () => {
+    // WHEN
+    const [scanned, sorted] = [2, 3].map((count) => after(startServer(), times(count)).buildFile);
+
+    // THEN
+    expect(scanned?.isSorted).toBe(false);
+    expect(sorted?.isSorted).toBe(true);
+    expect(sorted?.entries.map((entry) => entryText(entry))).toEqual(["(10, 2)", "(20, 4)", "(30, 3)", "(40, 1)"]);
+  });
+
+  it("writes the pages of the bulk load before it applies the row log", () => {
+    // WHEN
+    const [loaded, flushed] = runAll(after(startServer(), times(3)), times(2));
+
+    // THEN
+    expect([loaded, flushed].map(({ server }) => server.index?.isDirty)).toEqual([true, false]);
+  });
+
+  it("shows the state of the index that a DML after a failure finds", () => {
+    // GIVEN a DDL that has failed
+    const updates = [update("T1", 1, 45), update("T1", 2, 15), update("T1", 3, 35), update("T1", 4, 25)];
+    const failed = after(startServer(), [advance, ...updates, commit("T1"), ...times(5)]);
+
+    // WHEN
+    const [, , stopped] = run(failed, update("T1", 1, 50));
+    const [, dropped] = runAll(after(failed, [advance]), [remove("T1", 1)]);
+
+    // THEN
+    expect(rulesOf([stopped, dropped])).toEqual(["write-by-index-state/rows.3", "write-by-index-state/rows.4"]);
+  });
+
+  it("marks the entry of a deleted row, and takes the entry of a rolled back insertion away", () => {
+    // GIVEN
+    const finished = after(startServer(), times(6));
+
+    // WHEN
+    const [deleted, inserted] = [remove("T1", 1), insert("T1", 5, 50)].map((one) => after(finished, [one]));
+
+    // THEN
+    expect(deleted.index?.entries.at(-1)).toEqual({ value: 40, key: 1, isDeleted: true });
+    expect(after(deleted, [rollBack("T1")]).index?.entries).toEqual(finished.index?.entries);
+    expect(inserted.index?.entries.at(-1)).toEqual({ value: 50, key: 5 });
+    expect(after(inserted, [rollBack("T1")]).index?.entries).toEqual(finished.index?.entries);
+  });
+});

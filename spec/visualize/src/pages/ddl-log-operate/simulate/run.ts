@@ -1,0 +1,124 @@
+import { definitionOf, type Server, type Statement } from "../server";
+import { crash, finish, isDone, replay, start } from "./finish";
+import { applyNewest } from "./replay";
+import { stepsOf } from "./statement";
+import { type Frame, Trace } from "./trace";
+
+export type Operation =
+  | { kind: "begin"; statement: Statement }
+  | { kind: "advance" | "commit" | "roll back" | "replay" | "replay and crash" | "crash" | "start" };
+
+const STATEMENTS = { create: "CREATE TABLE", drop: "DROP TABLE", rename: "RENAME TABLE" } as const;
+
+export const statementText = (statement: Statement): string =>
+  `${STATEMENTS[statement.kind]} ${statement.name}${statement.kind === "rename" ? ` TO ${statement.to}` : ""}`;
+
+export function operationText(operation: Operation): string {
+  if (operation.kind === "begin") return `${statementText(operation.statement)} を始める`;
+  return {
+    advance: "DDL を 1 段進める",
+    commit: "DDL をコミットする",
+    "roll back": "DDL をロールバックする",
+    replay: "記録を 1 件再生する",
+    "replay and crash": "記録を 1 件再生し、消す前にクラッシュする",
+    crash: "クラッシュする",
+    start: "サーバーを起動する",
+  }[operation.kind];
+}
+
+function canBegin(server: Server, statement: Statement): boolean {
+  if (server.phase !== "idle") return false;
+  const isThere = definitionOf(server, statement.name) !== undefined;
+  if (statement.kind === "create") return !isThere;
+  return isThere && (statement.kind === "drop" || definitionOf(server, statement.to) === undefined);
+}
+
+export function canRun(server: Server, operation: Operation): boolean {
+  const { phase } = server;
+  switch (operation.kind) {
+    case "begin":
+      return canBegin(server, operation.statement);
+    case "advance":
+      return phase === "ddl" && !isDone(server);
+    case "commit":
+      return phase === "ddl" && isDone(server);
+    case "roll back":
+      return phase === "ddl";
+    case "replay":
+    case "replay and crash":
+      return phase === "replaying" || phase === "starting";
+    case "crash":
+      return phase !== "stopped";
+    case "start":
+      return phase === "stopped";
+  }
+}
+
+function begin(trace: Trace, statement: Statement): string {
+  const { nextTable, formats } = trace.server;
+  const isNew = statement.kind === "create";
+  const table = definitionOf(trace.server, statement.name)?.table ?? nextTable;
+  if (!isNew && !formats.some((one) => one.table === table)) {
+    trace.set({ formats: [...formats, { table, name: statement.name }] });
+    trace.show({
+      text: "テーブルの定義から、内部形式を組み立てる",
+      note: `${statement.name} の内部形式がメモリに無いので、先に組み立てる`,
+      focus: { formats: [table] },
+    });
+  }
+  trace.set({ phase: "ddl", ddl: { statement, table, done: 0 }, nextTable: isNew ? nextTable + 1 : nextTable });
+  trace.show({
+    text: "DDL のトランザクションを始める",
+    note: isNew ? `${statement.name} のテーブル ID とテーブルスペース ID は ${table}` : undefined,
+    rules: [{ rule: "transaction-start" }],
+  });
+  return "DDL のトランザクションが進行中";
+}
+
+function advance(trace: Trace): string {
+  const { ddl } = trace;
+  const steps = stepsOf(ddl.statement);
+  steps[ddl.done](trace);
+  trace.setLast({ ddl: { ...ddl, done: ddl.done + 1 } });
+  const rest = steps.length - ddl.done - 1;
+  return rest === 0 ? "ストレージエンジンの操作が終わり、コミットできる" : `残りは ${rest} 段`;
+}
+
+/** What the operation does, up to what it leaves. */
+function carryOut(trace: Trace, operation: Operation): string {
+  switch (operation.kind) {
+    case "begin":
+      return begin(trace, operation.statement);
+    case "advance":
+      return advance(trace);
+    case "commit":
+    case "roll back":
+      return finish(trace, operation.kind === "commit");
+    case "replay":
+      return replay(trace);
+    case "replay and crash":
+      applyNewest(trace);
+      return crash(trace);
+    case "crash":
+      return crash(trace);
+    case "start":
+      return start(trace);
+  }
+}
+
+/** The steps of one operation, or none when the server is not in a state for it. */
+export function run(server: Server, operation: Operation): Frame[] {
+  if (!canRun(server, operation)) return [];
+  const trace = new Trace(server);
+  return trace.end(carryOut(trace, operation));
+}
+
+/** The steps of several operations as those of one, of which only the last leaves a result. */
+export function runAll(server: Server, operations: readonly Operation[]): Frame[] {
+  const frames: Frame[] = [];
+  for (const operation of operations) frames.push(...run(frames.at(-1)?.server ?? server, operation));
+  return frames.map((frame, at) => (at === frames.length - 1 ? frame : { ...frame, result: undefined }));
+}
+
+export const after = (server: Server, operations: readonly Operation[]): Server =>
+  runAll(server, operations).at(-1)?.server ?? server;

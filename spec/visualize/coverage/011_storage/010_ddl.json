@@ -1,0 +1,359 @@
+{
+  "elements.ddl": {
+    "pages": ["ddl-overview", "ddl-log-operate", "ddl-inplace-operate"]
+  },
+  "elements.ddl.log": {
+    "pages": ["ddl-overview", "ddl-log-operate"]
+  },
+  "elements.ddl.log.record": {
+    "pages": ["ddl-overview", "ddl-log-operate"]
+  },
+  "elements.ddl.transaction": {
+    "pages": ["ddl-overview", "ddl-log-operate"]
+  },
+  "elements.ddl.index": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "elements.ddl.rowLog": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "elements.ddl.rowLog.block": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "elements.ddl.rowLog.file": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "elements.ddl.rowLog.record": {
+    "pages": ["ddl-inplace-operate"]
+  },
+  "elements.ddl.buildFile": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "elements.ddl.copyMark": {
+    "pages": ["ddl-overview"]
+  },
+  "elements.server": {
+    "pages": ["ddl-overview", "ddl-log-operate"]
+  },
+  "elements.dml": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "elements.dictionary": {
+    "pages": ["ddl-inplace-operate", "ddl-log-operate"]
+  },
+  "elements.page": {
+    "pages": ["ddl-overview", "ddl-log-operate"]
+  },
+  "elements.btree": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "elements.recovery": {
+    "pages": ["ddl-log-operate"]
+  },
+  "elements.redo": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "elements.buffer": {
+    "reason": "Not shown yet: the simulation of INPLACE shows the rule that the bulk load puts its pages into the flush list alone, without saying that the buffer pool holds this list"
+  },
+  "elements.undo": {
+    "pages": ["ddl-overview"]
+  },
+  "elements.lock": {
+    "pages": ["ddl-overview"]
+  },
+  "relations.log-record": {
+    "pages": ["ddl-overview", "ddl-log-operate"]
+  },
+  "relations.transaction-record": {
+    "pages": ["ddl-overview", "ddl-log-operate"]
+  },
+  "relations.index-row-log": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "relations.row-log-block": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "relations.row-log-file": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "relations.dml-row-log": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "relations.build-file-btree": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "relations.row-log-btree": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "relations.server-log": {
+    "pages": ["ddl-overview", "ddl-log-operate"]
+  },
+  "relations.server-copy-mark": {
+    "pages": ["ddl-overview"]
+  },
+  "relations.recovery-log": {
+    "pages": ["ddl-overview", "ddl-log-operate"]
+  },
+  "responsibilities.create-drop": {
+    "pages": ["ddl-log-operate"]
+  },
+  "responsibilities.decide-method": {
+    "reason": "Not shown yet: the overview shows the three ways of an ALTER TABLE with some of the changes of each, without saying that the storage engine answers the server which one a change can take"
+  },
+  "responsibilities.instant": {
+    "pages": ["ddl-overview"]
+  },
+  "responsibilities.inplace": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "responsibilities.copy-insert": {
+    "pages": ["ddl-overview"]
+  },
+  "responsibilities.build-index": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "responsibilities.log": {
+    "pages": ["ddl-overview", "ddl-log-operate"]
+  },
+  "responsibilities.no-encryption-log": {
+    "reason": "Not shown yet: the overview and the simulation of the DDL log name the kinds of records that MineSQL has, without those of the encryption that it leaves out"
+  },
+  "responsibilities.no-special-ddl": {
+    "reason": "Not shown yet: the overview names the changes that MineSQL has, without the full-text indexes, spatial indexes, partitions and virtual columns that it leaves out"
+  },
+  "responsibilities.no-tablespace-choice": {
+    "reason": "Not shown yet: the overview says that each table has its own file, without saying that a user cannot choose the tablespace"
+  },
+  "rationales.log-in-table": {
+    "pages": ["ddl-overview"]
+  },
+  "rationales.instant-without-rewrite": {
+    "pages": ["ddl-overview"]
+  },
+  "rationales.row-log-keeps-dml": {
+    "pages": ["ddl-overview"]
+  },
+  "rationales.sort-then-load": {
+    "pages": ["ddl-overview"]
+  },
+  "rationales.same-as-innodb": {
+    "reason": "Not shown yet: no page of the DDL compares MineSQL with MySQL"
+  },
+  "flows.build-index": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "flows.create-table": {
+    "pages": ["ddl-log-operate"]
+  },
+  "flows.drop-table": {
+    "pages": ["ddl-log-operate"]
+  },
+  "flows.inplace": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "flows.rename-table": {
+    "pages": ["ddl-log-operate"]
+  },
+  "rules.alter-method": {
+    "reason": "Not shown yet: the overview names some of the changes beside each way, without DROP PRIMARY KEY, DROP FOREIGN KEY, the longer VARCHAR and the exceptions of the other rows"
+  },
+  "rules.build-threads": {
+    "reason": "Left out: the simulation of INPLACE says that it does the scan, the sort and the bulk load in one step each, without threads that run at the same time"
+  },
+  "rules.create-rollback": {
+    "pages": ["ddl-log-operate"]
+  },
+  "rules.inplace-phases": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "rules.inplace-ddl-log": {
+    "reason": "Not shown yet: the overview says that the commit stage records the B+Trees of the dropped indexes, without the record of a rebuilt table. The simulation of INPLACE says that its DDL has nothing to record"
+  },
+  "rules.keep-scan-order": {
+    "pages": ["ddl-overview"]
+  },
+  "rules.bulk-load-no-redo": {
+    "pages": ["ddl-inplace-operate"]
+  },
+  "rules.fill-factor": {
+    "reason": "Not shown yet: the overview says that a setting gives the share of a page to fill and that it is 100 by default, without its range"
+  },
+  "rules.next-page": {
+    "reason": "Left out: the simulation of INPLACE says that it does not draw where a page ends"
+  },
+  "rules.one-row-log": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "rules.allocate-row-log": {
+    "pages": ["ddl-inplace-operate"]
+  },
+  "rules.prepare-ddl-log": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "rules.commit-rebuild": {
+    "reason": "Not shown yet: the overview shows that the tables are swapped before the old one is dropped, without the record about the dynamic metadata that comes first"
+  },
+  "rules.index-states": {
+    "pages": ["ddl-inplace-operate"]
+  },
+  "rules.reserved-space": {
+    "reason": "Not shown yet: the overview says that a page of the clustered index keeps 1/16 free with the default share, without the formula"
+  },
+  "rules.build-defaults": {
+    "reason": "Not shown yet: the overview and the simulation of INPLACE show the steps of the build, without its memory and the number of its threads"
+  },
+  "rules.build-file-directory": {
+    "reason": "Not shown yet: the overview and the simulation of INPLACE show what the temporary file of the build holds, not where it is"
+  },
+  "rules.build-config": {
+    "reason": "Not shown yet: the overview says that a setting gives the share of a page to fill, without where the settings are kept"
+  },
+  "rules.row-log-of-index": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "rules.row-log-of-rebuild": {
+    "pages": ["ddl-overview"]
+  },
+  "rules.set-copy-mark": {
+    "pages": ["ddl-overview"]
+  },
+  "rules.copy-insert": {
+    "pages": ["ddl-overview"]
+  },
+  "rules.clear-copy-mark": {
+    "pages": ["ddl-overview"]
+  },
+  "rules.spill-row-log": {
+    "pages": ["ddl-inplace-operate"]
+  },
+  "rules.row-log-limit": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "rules.row-log-config": {
+    "reason": "Left out: the simulation of INPLACE says that it fixes the size of a block and the limit of the file, which the configuration file gives"
+  },
+  "rules.apply-row-log": {
+    "pages": ["ddl-inplace-operate"]
+  },
+  "rules.flush-before-apply": {
+    "pages": ["ddl-overview", "ddl-inplace-operate"]
+  },
+  "rules.row-log-records": {
+    "pages": ["ddl-inplace-operate"]
+  },
+  "rules.old-primary-key": {
+    "reason": "Left out: the simulation of INPLACE says that it does not rebuild the table, and this rule is about a record of a rebuild"
+  },
+  "rules.usable-index": {
+    "reason": "Left out: the simulation of INPLACE says that it leaves reading out"
+  },
+  "rules.unusable-index-error": {
+    "reason": "Left out: the simulation of INPLACE says that it leaves reading out"
+  },
+  "rules.varchar-length": {
+    "reason": "Not shown yet: the overview names only the change of a type by MODIFY COLUMN, not that of the length of a VARCHAR"
+  },
+  "rules.instant-fallback": {
+    "reason": "Not shown yet: the overview says that ADD COLUMN and DROP COLUMN rebuild the table when it is empty or has too many columns, and names no other case"
+  },
+  "rules.instant-error": {
+    "reason": "Not shown yet: the overview says when ADD COLUMN and DROP COLUMN rebuild the table, without what happens when the statement asks for INSTANT"
+  },
+  "rules.rename-referenced-column": {
+    "reason": "Not shown yet: the overview names RENAME COLUMN as a change of INSTANT, without the case of a column that a foreign key refers to"
+  },
+  "rules.instant-whole-statement": {
+    "pages": ["ddl-overview"]
+  },
+  "rules.not-null-change": {
+    "reason": "Not shown yet: the overview names the change of allowing NULL as one that rebuilds the table, without the difference from MySQL"
+  },
+  "rules.add-foreign-key": {
+    "reason": "Not shown yet: the overview names ADD FOREIGN KEY as a change of COPY, without the reason or the difference from MySQL"
+  },
+  "rules.drop-primary-key": {
+    "reason": "Not shown yet: the overview names ADD PRIMARY KEY alone, not DROP PRIMARY KEY"
+  },
+  "rules.instant-definition": {
+    "pages": ["ddl-overview"]
+  },
+  "rules.bump-row-version": {
+    "pages": ["ddl-overview"]
+  },
+  "rules.keep-default": {
+    "pages": ["ddl-overview"]
+  },
+  "rules.read-old-record": {
+    "pages": ["ddl-overview"]
+  },
+  "rules.write-by-index-state": {
+    "pages": ["ddl-inplace-operate"]
+  },
+  "rules.write-by-operation": {
+    "pages": ["ddl-overview", "ddl-log-operate", "ddl-inplace-operate"]
+  },
+  "rules.kinds-by-operation": {
+    "pages": ["ddl-overview", "ddl-log-operate"]
+  },
+  "rules.skip-incomplete-index": {
+    "reason": "Left out: the simulation of the DDL log says that every index of its tables is finished"
+  },
+  "rules.record-kinds": {
+    "reason": "Not shown yet: the overview and the simulation of the DDL log name the kinds of records, without the two kinds of MySQL that MineSQL leaves out"
+  },
+  "rules.log-schema": {
+    "reason": "Not shown yet: the overview says that the DDL log is a hidden table, without its schema"
+  },
+  "rules.log-keys": {
+    "reason": "Left out: the simulation of the DDL log says that it does not draw the ID of the thread, since one DDL runs at a time"
+  },
+  "rules.record-id": {
+    "pages": ["ddl-log-operate"]
+  },
+  "rules.record-contents": {
+    "pages": ["ddl-log-operate", "ddl-inplace-operate"]
+  },
+  "rules.replay-free-tree": {
+    "pages": ["ddl-log-operate", "ddl-inplace-operate"]
+  },
+  "rules.replay-missing-tablespace": {
+    "reason": "Left out: the simulation of the DDL log says that no record finds its tablespace missing"
+  },
+  "rules.rename-names": {
+    "pages": ["ddl-log-operate"]
+  },
+  "rules.discard-name": {
+    "pages": ["ddl-log-operate"]
+  },
+  "rules.replay-format-at-startup": {
+    "pages": ["ddl-log-operate"]
+  },
+  "rules.replay-order": {
+    "pages": ["ddl-overview", "ddl-log-operate"]
+  },
+  "rules.replay-after-commit": {
+    "pages": ["ddl-log-operate", "ddl-inplace-operate"]
+  },
+  "rules.replay-failure": {
+    "reason": "Left out: the simulation of the DDL log says that no replay fails"
+  },
+  "rules.replay-at-startup": {
+    "pages": ["ddl-overview", "ddl-log-operate"]
+  },
+  "rules.replay-one-by-one": {
+    "pages": ["ddl-overview", "ddl-log-operate", "ddl-inplace-operate"]
+  },
+  "rules.print-replay": {
+    "reason": "Left out: the simulation of the DDL log says that it does not write to the error log"
+  },
+  "rules.transaction-start": {
+    "pages": ["ddl-log-operate"]
+  },
+  "rules.transaction-sync": {
+    "pages": ["ddl-log-operate", "ddl-inplace-operate"]
+  },
+  "layouts.row-log-record": {
+    "reason": "Not shown yet: the simulation of INPLACE shows what a record of the row log holds, without the order and the sizes of its fields"
+  }
+}
