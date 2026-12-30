@@ -20,7 +20,7 @@ Module: $ARGUMENTS (if empty, each module that `vp run check:review` reports)
 Run the commands in `spec/model`.
 
 1. Find what changed since the last recorded review
-   - The record of a module is `reviewed/model-review-<module>.json`. `git log -1 --format=%H -- <record>` gives the commit that made the record, and `git diff <commit> -- models/<module> ../../<file of the specification>` gives the changed lines of the specification and the changed items of the model
+   - The record of a module is `reviewed/model-review-<module>.json`, with `-` for each `/` and `_` of `<module>` (e.g. `reviewed/model-review-011-storage-003-buffer.json`). `git log -1 --format=%H -- <record>` gives the commit that made the record, and `git diff <commit> -- models/<module> ../../<file of the specification>` gives the changed lines of the specification and the changed items of the model
    - A module with no record is reviewed as a whole
 2. Write the sheet of the sections of the specification that hold a changed line or a changed item, with `go run ./cmd/spec-model review sheet models/<module> <section> ...`. The sheet lists each item of the model below the lines of the specification that the item cites, and then the lines that the model leaves out
    - An item that cites no line is only in the sheet of the whole module (`review sheet models/<module>`)

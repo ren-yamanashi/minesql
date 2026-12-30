@@ -42,7 +42,7 @@ Verify in detail by default. Back each claim of a report with the actual code, i
 ```sh
 vp run test                 # tests of all packages (at the root)
 vp run lint                 # golangci-lint (at the root)
-vp run check                # format check and the checks of spec-model (at the root)
+vp run check                # format check and the checks of spec-model and spec-visualize (at the root)
 vp run check:review         # fails when the files of a review changed after its last record (at the root)
 vp run test:v -run TestXxx  # one test, verbose (in server)
 vp run test:cov             # coverage with an HTML report (in server)
