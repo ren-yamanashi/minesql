@@ -40,7 +40,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "コミットが待つ同期",
     real: "コミットは、redo ログの同期を要求して待つ",
-    here: "コミットは待つだけで、同期は別のボタンで進める",
+    here: "コミットは待つだけになる。同期は、同期のボタン、ページの書き出し、正常終了のどれかで進む",
   },
   {
     name: "undo ログの割り当て",
