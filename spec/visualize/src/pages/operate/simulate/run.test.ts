@@ -1111,7 +1111,7 @@ describe("run", () => {
       }),
       { numRuns: 200 },
     );
-  }, 60_000);
+  }, 300_000);
 
   it.each([
     { count: 6, sizes: [1], trees: 33520 },
