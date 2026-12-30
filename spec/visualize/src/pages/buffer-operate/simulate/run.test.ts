@@ -10,8 +10,6 @@ import {
   BATCH_PAGES,
   BLOCKS,
   CLEANER_DEPTH,
-  DIRTY_HIGH,
-  DIRTY_LOW,
   FIRST_LSN,
   IO_CAPACITY,
   IO_CAPACITY_MAX,
@@ -902,8 +900,9 @@ function untouchedAheadIn(ahead: Map<number, number | undefined>, frames: readon
 /** The pages that the rules have a round with a target of `flush-target` ask for, from the lengths of the lists before it. */
 function askedByRules({ flush, lru, free }: Pool): number {
   const rate = (flush.length * 100) / (lru.length + free.length + 1);
-  const ratio = rate < DIRTY_LOW ? 0 : Math.floor((rate * 100) / (DIRTY_HIGH + 1));
-  // The simulation takes the average speed and the estimate from the LSN as 0
+  // The 10% and the 90% of the rule itself, which the simulation does not make smaller
+  const ratio = rate < 10 ? 0 : Math.floor((rate * 100) / (90 + 1));
+  // The simulation takes the average speed and the estimate from the LSN as 0, so no target gets to the cap
   const target = Math.min(Math.floor(Math.floor((IO_CAPACITY * ratio) / 100) / 3), IO_CAPACITY_MAX);
   return target === 0 ? 0 : target + 1;
 }
@@ -913,6 +912,7 @@ function keptByRules(pool: Pool): number[] {
   const taken: number[] = [];
   let freed = 0;
   for (const id of pool.lru.slice(-CLEANER_DEPTH).toReversed()) {
+    // With 14 blocks, the free list always gets to its length before the LRU list gets down to its own
     if (pool.free.length + freed >= CLEANER_DEPTH || pool.lru.length - freed <= LRU_MIN) break;
     taken.push(id);
     if (!pool.flush.includes(id)) freed += 1;
@@ -920,7 +920,7 @@ function keptByRules(pool: Pool): number[] {
   return pool.lru.filter((id) => !taken.includes(id));
 }
 
-/** The pages that the rules of the linear read-ahead readfor the first access to the page, in the pool that judges it. */
+/** The pages that the rules of the linear read-ahead read for the first access to the page, in the pool that judges it. */
 function aheadByRules(pool: Pool, page: number): number[] {
   const unitOf = (one: number) =>
     upTo(PAGES).filter((other) => Math.ceil(other / AHEAD_UNIT) === Math.ceil(one / AHEAD_UNIT));
