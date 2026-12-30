@@ -121,6 +121,7 @@ rules: {
 		actor:            "ストレージエンジン"
 		links:            [{to: "flows.discover-files", part: "steps.map", as: "refines"}]
 		source:           {section: "起動時のファイルの発見", lines: [381]}
+		refs:             [{kind: "sdr", target: "SDR-0039"}]
 		differsFromMySQL: true
 	}
 	"delete-tablespace": {

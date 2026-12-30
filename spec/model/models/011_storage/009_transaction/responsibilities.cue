@@ -31,7 +31,8 @@ responsibilities: {
 			{to: "rules.switch-steps"},
 			{to: "rules.id-timing", from: "notes.1"},
 		]
-		source: {section: "担うこと", lines: [18, 19]}
+		source:           {section: "担うこと", lines: [18, 19]}
+		differsFromMySQL: true
 	}
 	"persist-counter": {
 		of:      "transaction.idCounter"
