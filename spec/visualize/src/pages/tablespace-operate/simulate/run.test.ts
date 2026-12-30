@@ -68,19 +68,19 @@ const steps = fc.array(
         direction: fc.constantFrom("none" as const, "up" as const, "down" as const),
       }),
     },
-    { weight: 4, arbitrary: fc.record({ kind: fc.constant("free" as const), at: fc.nat(1000) }) },
+    { weight: 8, arbitrary: fc.record({ kind: fc.constant("free" as const), at: fc.nat(1000) }) },
     {
-      weight: 1,
+      weight: 3,
       arbitrary: fc.record({
         kind: fc.constant("reserve" as const),
         as: fc.constantFrom("normal" as const, "cleanup" as const),
         extents: fc.integer({ min: 1, max: 4 }),
       }),
     },
-    { weight: 1, arbitrary: fc.constant({ kind: "release" as const }) },
+    { weight: 3, arbitrary: fc.constant({ kind: "release" as const }) },
     { weight: 1, arbitrary: fc.record({ kind: fc.constant("disk" as const), isFull: fc.boolean() }) },
   ),
-  { maxLength: 80, size: "max" },
+  { maxLength: 120, size: "max" },
 );
 
 type Played = { before: Space; operation: Operation; frames: Frame[]; now: Space };
@@ -116,7 +116,65 @@ const everyOperation = async (check: (played: Played) => void): Promise<void> =>
     { numRuns: 1000 },
   );
 
+const has = (rule: string) => (played: Played) => rulesOf(played.frames).includes(rule);
+const SCENES: Record<string, (played: Played) => boolean> = {
+  "the page of a request is chosen by the case 1": has("allocate-page/cases.1"),
+  "the page of a request is chosen by the case 2": has("allocate-page/cases.2"),
+  "the page of a request is chosen by the case 3": has("allocate-page/cases.3"),
+  "the page of a request is chosen by the case 4": has("allocate-page/cases.4"),
+  "the page of a request is chosen by the case 5": has("allocate-page/cases.5"),
+  "the page of a request is chosen by the case 6": has("allocate-page/cases.6"),
+  "the page of a request is chosen by no case": has("allocate-page/otherwise"),
+  "a frag page is the one of the hint": has("frag-page-choice/cases.1"),
+  "a frag page is another one than the hint": has("frag-page-choice/otherwise"),
+  "a hint is replaced": has("hint-replace"),
+  "the extent of a descriptor page is lent": has("lend-search"),
+  "the extent of a descriptor page is given back": ({ before, operation, now }) =>
+    operation.kind === "free" &&
+    NAMES.some((name) =>
+      ownedBy(before, name).some((extent) => hasDescriptorPage(extent) && !ownedBy(now, name).includes(extent)),
+    ),
+  "an extent of a segment is given back": ({ before, operation, now }) =>
+    operation.kind === "free" && now.lists.free.length > before.lists.free.length,
+  "a segment fills an extent": ({ before, now }) =>
+    NAMES.some((name) => (now.segments[name]?.full.length ?? 0) > (before.segments[name]?.full.length ?? 0)),
+  "a page of a full extent is freed": ({ before, operation, now }) =>
+    operation.kind === "free" &&
+    NAMES.some((name) => (now.segments[name]?.full.length ?? 0) < (before.segments[name]?.full.length ?? 0)),
+  "a reserved request is outside of the file": has("allocate-outside-file"),
+  "the size of the file is rounded down": has("extend-size-round"),
+  "the file grows by 1 extent": has("extend-ibd/cases.1"),
+  "the file grows by 4 extents": has("extend-ibd/otherwise"),
+  "a request gets no page": ({ before, operation, now }) =>
+    operation.kind === "allocate" && newPages(before, now).length === 0,
+  "a normal operation reserves": ({ operation, now }) =>
+    operation.kind === "reserve" && operation.as === "normal" && now.reserved !== undefined,
+  "a normal operation cannot reserve": ({ operation, now }) =>
+    operation.kind === "reserve" && operation.as === "normal" && now.reserved === undefined,
+  "a cleanup reserves what a normal operation could not": ({ before, operation, now }) =>
+    operation.kind === "reserve" &&
+    operation.as === "cleanup" &&
+    now.reserved !== undefined &&
+    last(run(before, { ...operation, as: "normal" })).reserved === undefined,
+};
+
 describe("run", () => {
+  it("reaches in the random lists every scene that the properties are about", async () => {
+    // GIVEN the same lists in every run
+    const lists = await fc.sample(steps, { numRuns: 1000, seed: 1 });
+
+    // WHEN
+    const seen = new Set<string>();
+    for (const list of lists) {
+      for (const played of play(list)) {
+        for (const [name, isIn] of Object.entries(SCENES)) if (isIn(played)) seen.add(name);
+      }
+    }
+
+    // THEN
+    expect(Object.keys(SCENES).filter((name) => !seen.has(name))).toEqual([]);
+  });
+
   it("gives frag pages until the array of the inode is full, and then a page of an extent of its own", () => {
     // GIVEN
     const small = after(startSpace(), times(FRAG_LIMIT, allocate(0)));
