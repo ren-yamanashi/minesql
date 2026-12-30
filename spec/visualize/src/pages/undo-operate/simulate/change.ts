@@ -92,7 +92,7 @@ export function changeRow(trace: Trace, change: Change): void {
         ? [{ rule: "insert-equal-key-delete-marked" }, { rule: "log-of-insert-over-delete-marked" }]
         : []),
       { rule: "log-by-operation", part: kind === "insert" ? "rows.挿入" : "rows.更新と削除マーク" },
-      { rule: "record-number-increment" },
+      { rule: no === 0 ? "record-number" : "record-number-increment" },
       { rule: "own-mini-transaction" },
     ],
     focus: { records: [pointer], rows: [row], sessions: [trace.session] },
