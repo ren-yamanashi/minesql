@@ -106,6 +106,7 @@ rules: {
 		]
 		source:           {section: "ページ", lines: [364]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "初期化時に 4 KB〜64 KB から選べる"}]
 	}
 	"page-types": {
 		of:     "fsp.page"

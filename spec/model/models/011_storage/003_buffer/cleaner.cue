@@ -270,6 +270,7 @@ rules: {
 		quantities:       [{part: "statement", subject: "ページクリーナーのスレッドの数", value: 1}]
 		source:           {section: "ページクリーナー", lines: [215]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "バッファプールインスタンスの数と同じ"}]
 	}
 	"cleaner-config": {
 		of:     "buffer.pageCleaner"
@@ -314,6 +315,7 @@ rules: {
 		]
 		source:           {section: "ページクリーナー", lines: [221]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "redo ログを止めたときだけ使う"}]
 	}
 	"flush-latch": {
 		of:        "buffer.block"

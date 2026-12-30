@@ -180,6 +180,7 @@ rules: {
 		]
 		source:           {section: "テーブルスペース", lines: [97, 99, 101, 180, 182, 183]}
 		differsFromMySQL: true
+		inMySQL:          [{part: "rows.トランザクションシステムのページ", text: "page 5"}, {part: "rows.ディクショナリヘッダー", text: "page 7"}, {part: "otherwise", text: "変更バッファのヘッダーと B+Tree、最初のロールバックセグメントも置き、その分の番号を空ける"}]
 	}
 	"undo-fixed-page": {
 		of:        "fsp.tablespace"
@@ -230,6 +231,7 @@ rules: {
 		]
 		source:           {section: "テーブルスペース", lines: [191]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "7 ページで作り、変更バッファのビットマップページと SDI のルートページも使用中にする"}]
 	}
 	"system-space-id": {
 		of:        "fsp.tablespace"
@@ -301,6 +303,7 @@ rules: {
 		links:            [{to: "elements.fsp.tablespace", part: "kinds.undo テーブルスペース"}]
 		source:           {section: "テーブルスペース", lines: [192]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "初期化時に 2 つ作り、CREATE UNDO TABLESPACE で 127 まで増やせる"}]
 	}
 	"undo-id-number": {
 		of:     "fsp.tablespace"

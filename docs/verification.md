@@ -77,6 +77,7 @@ A step from one form to the next can lose a statement or change what a statement
 ## Comparison with a running MySQL server
 
 - The model marks what differs from MySQL. An item carries the mark `differsFromMySQL` for the whole item, or for the parts of the item that the mark names (e.g. the row about the right sibling node, in the rule that lists the operations that increment the modify clock of a page). An item without the mark, and a part that the mark does not name, is taken to match MySQL
+- An item with the mark says what MySQL does instead (`inMySQL`) when a page shows the difference, so that the page takes the sentence from the model. The sentence comes from the specification, and `vp run check` fails when an item says it without the mark
 - A comparison gives operations to a MySQL server, reads the state that MySQL exposes, and compares the state with what an item states. The comparison names the item by its ID, or a part of the item by the ID and the part. The comparisons of a module are scripts in `spec/model/mysql-compare/`
 - Example: after a comparison reads the pages of one read-ahead area in ascending order, the increase of the status variable `Innodb_buffer_pool_read_ahead` equals the number of pages that the read-ahead rule states
 - An item without a comparison has a row with a reason in a table beside the scripts (`uncompared.json`). A reason tells an item that was compared by reading the source of MySQL (`Read in the source of MySQL: `, followed by the place in the source) from an item that is not compared yet (`Not compared yet: `)

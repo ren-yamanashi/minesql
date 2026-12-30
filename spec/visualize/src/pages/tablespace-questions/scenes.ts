@@ -13,6 +13,10 @@ export const scenes: readonly Scene[] = [
     title: "ページの破損",
     questions: [{ id: "torn-page", text: "書き込みが途中で止まったページを、どう見分ける？" }],
   },
+  {
+    title: "MySQL との違い",
+    questions: [{ id: "unlike-mysql", text: "MySQL のテーブルスペースと、どこが違う？" }],
+  },
 ];
 
 export const questions: readonly Question[] = scenes.flatMap((scene) => scene.questions);

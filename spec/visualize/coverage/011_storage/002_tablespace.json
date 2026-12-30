@@ -366,7 +366,7 @@
     "reason": "Not shown yet: the overview draws the previous and the next page number in the header of every page, without what the first page has there"
   },
   "rules.leading-pages": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-questions"]
   },
   "rules.descriptor-page-interval": {
     "pages": ["tablespace-overview"]
@@ -375,7 +375,7 @@
     "reason": "Not shown yet: the simulation marks the later descriptor pages, without what is inside them"
   },
   "rules.system-fixed-pages": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-questions"]
   },
   "rules.undo-extend-width": {
     "pages": ["tablespace-overview", "tablespace-questions"]
@@ -414,7 +414,7 @@
     "reason": "Not shown yet: the overview draws the ID in the files that a startup finds, without the ranges of the IDs or how the ID of an undo tablespace is calculated"
   },
   "rules.undo-count": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-questions"]
   },
   "rules.undo-id-number": {
     "reason": "Not shown yet: the overview draws the ID in the files that a startup finds, without the ranges of the IDs or how the ID of an undo tablespace is calculated"
@@ -486,7 +486,7 @@
     "reason": "Not shown yet: no page shows the value of a page number that points at no page"
   },
   "rules.page-size": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-questions"]
   },
   "rules.page-types": {
     "reason": "Not shown yet: the overview says that the header holds the page type and that the type decides the body, without the reason for the field or the values"

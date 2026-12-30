@@ -96,6 +96,12 @@ _annotated: {
 // 印の無い項目と、並びに無い部分は、MySQL と同じ
 #DiffersFromMySQL: true | [string, ...string]
 
+// 印の付いた項目について、MySQL がどうするか。画面に MySQL との違いを出す項目だけに書く。part は項目の中のどの違う部分のことか
+#InMySQL: {
+	part?: string
+	text:  string
+}
+
 // 構成要素に付く項目に共通の欄。on は項目を当てる場面
 _item: {
 	of: string
@@ -110,6 +116,7 @@ _item: {
 	refs?:             [...#Ref]
 	links?:            [...#Link]
 	differsFromMySQL?: #DiffersFromMySQL
+	inMySQL?:          [...#InMySQL]
 }
 
 // 構成要素の種類と属性。note は名前に添えた補足、values は取りうる値、when は持つ条件
@@ -141,6 +148,7 @@ _item: {
 	refs?:             [...#Ref]
 	links?:            [...#Link]
 	differsFromMySQL?: #DiffersFromMySQL
+	inMySQL?:          [...#InMySQL]
 }
 
 // 構成要素の間の関係。kind は関係の種類で、次の順に当て、最初に当てはまるものにする
@@ -164,6 +172,7 @@ _item: {
 	source:            #Sources
 	links?:            [...#Link]
 	differsFromMySQL?: #DiffersFromMySQL
+	inMySQL?:          [...#InMySQL]
 }
 
 // name は「名前: 説明」の名前。cases は説明の中の条件と場合分け

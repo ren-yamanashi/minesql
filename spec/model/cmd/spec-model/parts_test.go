@@ -104,4 +104,36 @@ func TestCheckParts(t *testing.T) {
 		want := []string{"rules.r marks rows.GE as different from MySQL, which the item does not have"}
 		assert.Equal(t, want, got)
 	})
+
+	t.Run("MySQL と違う印の無い項目か部分について MySQL がどうするかを述べていれば、項目と、その部分を返す", func(t *testing.T) {
+		// GIVEN
+		root := map[string]any{"rules": map[string]any{
+			"unmarked": map[string]any{"statement": "s", "inMySQL": []any{map[string]any{"text": "m"}}},
+			"partly": map[string]any{
+				"statement":        "s",
+				"notes":            []any{"n"},
+				"differsFromMySQL": []any{"notes.1"},
+				"inMySQL": []any{
+					map[string]any{"part": "notes.1", "text": "m"},
+					map[string]any{"part": "statement", "text": "m"},
+				},
+			},
+			"whole": map[string]any{
+				"statement":        "s",
+				"differsFromMySQL": true,
+				"inMySQL":          []any{map[string]any{"text": "m"}, map[string]any{"part": "notes.1", "text": "m"}},
+			},
+		}}
+
+		// WHEN
+		got := checkParts(root)
+
+		// THEN
+		want := []string{
+			"rules.partly says what MySQL does about statement, which is not marked as different from MySQL",
+			"rules.unmarked says what MySQL does without the mark of the whole item",
+			"rules.whole puts inMySQL on notes.1, which the item does not have",
+		}
+		assert.Equal(t, want, got)
+	})
 }
