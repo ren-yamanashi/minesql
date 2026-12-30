@@ -1,0 +1,10 @@
+[
+  "spec/visualize/src/pages/ddl-log-operate/simulate/**",
+  "spec/visualize/src/pages/ddl-log-operate/server.ts",
+  "spec/visualize/src/pages/ddl-log-operate/scale.ts",
+  "spec/visualize/src/pages/ddl-log-operate/testing/**",
+  "spec/visualize/src/pages/ddl-inplace-operate/simulate/**",
+  "spec/visualize/src/pages/ddl-inplace-operate/server.ts",
+  "spec/visualize/src/pages/ddl-inplace-operate/scale.ts",
+  "spec/visualize/src/pages/ddl-inplace-operate/testing/**"
+]

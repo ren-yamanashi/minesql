@@ -1,7 +1,7 @@
-// Checks that texts.json lists the Japanese texts that a page shows (docs/verification.md, "Check of the texts on the
-// pages"): the texts of the items of the models, and the texts written in the code of the pages.
-// With `write`, writes the list instead.
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+// Checks that the lists in texts/ have the Japanese texts that a page shows (docs/verification.md, "Check of the texts on
+// the pages"): the texts of the items of the models, and the texts written in the code of the pages.
+// With `write`, writes the lists instead.
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseSync } from "vite-plus";
@@ -98,9 +98,16 @@ export function textsOfCode(file: string, code: string): string[] {
   return unique(collect(program as unknown as Node));
 }
 
+/** The contents of each list, by its path below texts/. The files that every module uses have a list of their own. */
+export function listsOf(places: [string, Place][]): Map<string, string> {
+  const withTexts = places.filter(([, { texts }]) => texts.length > 0);
+  const byList = Map.groupBy(withTexts, ([, { module }]) => `${module ?? "shared"}.json`);
+  return new Map([...byList].map(([file, of]) => [file, `${JSON.stringify(Object.fromEntries(of), null, 2)}\n`]));
+}
+
 const here = dirname(fileURLToPath(import.meta.url));
 const site = join(here, "..");
-const list = join(site, "texts.json");
+const lists = join(site, "texts");
 
 function readModelTexts(module: string): [string, Place][] {
   const model = JSON.parse(readFileSync(join(site, "src/.generated", `${module}.json`), "utf8"));
@@ -122,17 +129,31 @@ function readCodeTexts(): [string, Place][] {
     });
 }
 
-function readTexts(): string {
-  const places = [...readModules().flatMap(readModelTexts), ...readCodeTexts()];
-  return `${JSON.stringify(Object.fromEntries(places.filter(([, { texts }]) => texts.length > 0)), null, 2)}\n`;
-}
+const readLists = (): Map<string, string> => {
+  const files = existsSync(lists) ? readdirSync(lists, { recursive: true, encoding: "utf8" }) : [];
+  const written = files.filter((file) => file.endsWith(".json"));
+  return new Map(written.map((file) => [file, readFileSync(join(lists, file), "utf8")]));
+};
 
 if (import.meta.main) {
-  const texts = readTexts();
+  const now = listsOf([...readModules().flatMap(readModelTexts), ...readCodeTexts()]);
+  const written = readLists();
+  const different = [...new Set([...now.keys(), ...written.keys()])].filter(
+    (file) => now.get(file) !== written.get(file),
+  );
   if (process.argv[2] === "write") {
-    writeFileSync(list, texts);
-  } else if (!existsSync(list) || readFileSync(list, "utf8") !== texts) {
-    console.error("texts.json differs from the texts of the models and the pages; run: vp run write-texts");
+    for (const file of different) {
+      const text = now.get(file);
+      if (text === undefined) {
+        rmSync(join(lists, file));
+      } else {
+        mkdirSync(dirname(join(lists, file)), { recursive: true });
+        writeFileSync(join(lists, file), text);
+      }
+    }
+  } else if (different.length > 0) {
+    const names = different.map((file) => `texts/${file}`).join(", ");
+    console.error(`${names}: differs from the texts of the models and the pages; run: vp run write-texts`);
     process.exitCode = 1;
   }
 }

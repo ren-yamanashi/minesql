@@ -33,4 +33,4 @@ Run the commands in `spec/model`. The source of MySQL is the local checkout that
    - a sentence outside `MineSQL 特有の仕様` that the code of MySQL does not do
    - a sentence whose code was not found. Say that it was not found, and do not guess
 5. The author of the specification decides the fix for each finding. Compare the sentences that the fix changed
-6. When the review ends with no finding, record it with the command that `vp run check:review` prints (`go tool markgate set <key> --hash files`), and commit the record together with the specification that was reviewed
+6. When the review ends with no finding, record it with the command that `vp run check:review` prints (`go run ./cmd/spec-model review set <key>`), and commit the record together with the specification that was reviewed

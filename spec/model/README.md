@@ -5,7 +5,7 @@
 - `schema.cue`: the shape every model follows
 - `models/`: one directory per module
 - `cmd/spec-model`: the checks and the commands of the review below
-- `cmd/page-texts`: the check of the texts of the pages against the glossary, and the lists that the review of the texts reads first
+- `cmd/page-texts`: the check of the texts of the pages against the glossary, and the words and the clauses that the review of the texts reads first
 - `cmd/compare-mysql`: the command that runs the comparisons in `mysql-compare/`
 - `cmd/check-tla`: the command that runs the model checker on `tla/`
 - `mysql-compare/`: the comparisons of the items with a running MySQL server, one directory per module
@@ -27,7 +27,7 @@
 - for a module that has a directory in `mysql-compare/`, an item that is not marked as a whole with `differsFromMySQL` is named by no comparison and has no reason in `uncompared.json`, or a comparison or a reason names what the model does not have
 - for such a module, an item that has a reason in `uncompared.json` is named by a comparison or is marked as a whole with `differsFromMySQL`, or a reason does not start with `Read in the source of MySQL: ` or `Not compared yet: `, or says nothing after it
 - a description in `tla/` names an item, or a part of an item, that the model does not have
-- a text of the pages (`spec/visualize/texts.json`) has a word that the glossary (`spec/docs/glossary.md`) tells not to use
+- a text of the pages (`spec/visualize/texts/`) has a word that the glossary (`spec/docs/glossary.md`) tells not to use
 
 ## Comparison with MySQL
 
@@ -49,17 +49,22 @@ The checks find a line of the specification that no item cites. They do not find
 
 `vp run check:review` fails when, for a module, the files of a review changed after the last record of the review. CI runs it as its last step, so it blocks a merge and not the work before the merge.
 
-| Review                                                        | Skill                       | Files of the review                                                                   |
-| ------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------- |
-| The model against the specification and the TLA+ descriptions | `verify-model`              | the specification, the model and the TLA+ descriptions (`tla/`) of the module         |
-| The specification against the source of MySQL                 | `verify-spec-against-mysql` | the specification of the module (`.markgate.yml`)                                     |
-| The properties of the tests against the model                 | `verify-properties`         | the model of the module and the tests of its properties (`.markgate.yml`)             |
-| The table of the pages that show the items against the pages  | `verify-coverage`           | the model of the module and its table in `spec/visualize/coverage/` (`.markgate.yml`) |
-| The texts of the pages against one another and the glossary   | `verify-page-texts`         | the texts of every module in `spec/visualize/texts.json` (`.markgate.yml`)            |
+| Review                                                        | Skill                       | Files of the review                                                                                     |
+| ------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| The model against the specification and the TLA+ descriptions | `verify-model`              | the specification, the model and the TLA+ descriptions (`tla/`) of the module                           |
+| The specification against the source of MySQL                 | `verify-spec-against-mysql` | the specification of the module                                                                         |
+| The properties of the tests against the model                 | `verify-properties`         | the model of the module and the files in its list in `spec/visualize/property-files/`                   |
+| The table of the pages that show the items against the pages  | `verify-coverage`           | the model of the module and its table in `spec/visualize/coverage/`                                     |
+| The texts of the pages against one another and the glossary   | `verify-page-texts`         | the list of the texts of the module, or of the files that every module uses, in `spec/visualize/texts/` |
 
 A module without a table in `spec/visualize/coverage/` is not asked for the record of `verify-coverage`. A module has its table from its first page that a row of the table can name.
 
 A module without a simulation is not asked for the record of `verify-properties`. A module has a simulation when a page of the module in `spec/visualize/src/pages/` has a directory `simulate`.
+
+`spec-model` works out the files of a review from the path of the module, so a new module needs no setting. The files of `verify-properties` are the exception: `spec/visualize/property-files/<module>.json` lists them, since what a simulation loads does not follow from the path.
+
+- The list names the simulations of the module, every file outside the directory `simulate` that they load, and the tests that hold the properties, so a change that adds such a file adds it to the list
+- Two files are only in the list of the B+Tree: `operate/simulate/trace.ts`, which every simulation loads for the names of the steps of a flow, and `operate/testing/model-checks.ts`, which the tests of the other modules use. In every list, each change of them would ask for the review of every module
 
 The sheet that `verify-model` reads comes from `go run ./cmd/spec-model review sheet models/<module>`. It lists each item of the model below the lines of the specification the item cites, then the items that cite no line, and then the lines the model leaves out.
 

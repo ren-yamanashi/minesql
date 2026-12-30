@@ -1,0 +1,13 @@
+[
+  "spec/visualize/src/pages/redo-commit-operate/simulate/**",
+  "spec/visualize/src/pages/redo-commit-operate/log.ts",
+  "spec/visualize/src/pages/redo-commit-operate/scale.ts",
+  "spec/visualize/src/pages/redo-checkpoint-operate/simulate/**",
+  "spec/visualize/src/pages/redo-checkpoint-operate/space.ts",
+  "spec/visualize/src/pages/redo-checkpoint-operate/bounds.ts",
+  "spec/visualize/src/pages/redo-checkpoint-operate/scale.ts",
+  "spec/visualize/src/pages/recovery-operate/simulate/**",
+  "spec/visualize/src/pages/recovery-operate/server.ts",
+  "spec/visualize/src/pages/recovery-operate/scale.ts",
+  "spec/visualize/src/pages/redo-overview/figures/lsn.ts"
+]

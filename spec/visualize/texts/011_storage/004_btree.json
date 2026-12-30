@@ -1,0 +1,4839 @@
+{
+  "011_storage/004_btree:elements.btree": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "テーブル本体 (クラスタ化インデックス) とセカンダリインデックスを格納する"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.index": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "インデックス",
+      "1 つの B+Tree",
+      "クラスタ化インデックス",
+      "セカンダリインデックス",
+      "インデックス ID",
+      "ルートノードのページ番号",
+      "B+Tree の生存中は不変",
+      "キーのカラムの並び",
+      "レコードの位置を一意に決めるキーのカラム数",
+      "リーフノード用の segment",
+      "ブランチノード用の segment",
+      "ツリーラッチ",
+      "B+Tree の数",
+      "種類の数",
+      "segment の数"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.node": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ノード",
+      "B+Tree の 1 ノードで、1 ページを使う",
+      "リーフノード",
+      "レベル 0 のノード",
+      "ブランチノード",
+      "レベル 0 より上のノード",
+      "下端レコードと上端レコード",
+      "下端レコードはどのキーよりも小さく、上端レコードはどのキーよりも大きい。先頭に置き、レコードのリストの両端にする",
+      "レコードのリスト",
+      "次のレコードへのオフセットで下端レコードから上端レコードまで単方向に繋がる",
+      "ノードが使うページの数",
+      "レベル"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.node.fileHeader": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ファイルヘッダー",
+      "どのページにもある共通のヘッダー",
+      "同じレベルの前後のノードのページ番号",
+      "同じレベルのノードは双方向連結リスト"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.node.pageHeader": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページヘッダー",
+      "ページディレクトリのスロット数",
+      "レコード数",
+      "確保済みのレコード数",
+      "削除済みを含む",
+      "空き領域の先頭",
+      "削除で空いたレコードのリストの先頭",
+      "削除済みレコードの合計バイト数",
+      "最後の挿入位置",
+      "挿入の方向",
+      "右",
+      "左",
+      "方向なし",
+      "このノードを変えた最大のトランザクション ID",
+      "レベル",
+      "インデックス ID"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.node.pageDirectory": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページディレクトリ",
+      "ページ末尾から先頭方向へ伸びるスロットの並び"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.node.pageDirectory.slot": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "スロット",
+      "所有するレコードの末尾のオフセットを持つ"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.node.freeList": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "削除で空いたレコードのリスト"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.node.recordArea": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードの領域",
+      "確保した順にレコードを積む"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.node.freeSpace": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "空き領域",
+      "レコードの領域とページディレクトリの間"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.node.trailer": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "トレーラー",
+      "どのページにもある共通のトレーラー"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.node.record": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコード",
+      "ノードに置いた行またはノードポインタの物理形式",
+      "通常",
+      "ノードポインタ",
+      "ブランチノードのレコード。境界キーと、子ノードのページ番号 (4 バイト)",
+      "下端レコード",
+      "どのキーよりも小さい",
+      "上端レコード",
+      "どのキーよりも大きい",
+      "レコードヘッダー",
+      "固定 5 バイト",
+      "情報ビット (最小レコード、削除マーク、バージョンあり) と所有数、ページ内の通し番号と種類、次のレコードへのオフセット",
+      "可変部分",
+      "ヘッダーの前に逆順",
+      "可変長カラムの長さの配列、行バージョン (バージョンありのとき 1 バイト)",
+      "子ノードのページ番号の大きさ",
+      "バイト",
+      "レコードヘッダーの大きさ",
+      "行バージョンの大きさ",
+      "バージョンありのとき"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.cursor": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "カーソル",
+      "1 つの操作の間だけ存在する、ノード上のレコードの位置",
+      "1 つの操作の間"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.persistentCursor": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "永続カーソル",
+      "mini-transaction をまたいで、走査の位置を保つカーソル",
+      "mini-transaction をまたぐ",
+      "カーソル"
+    ]
+  },
+  "011_storage/004_btree:elements.btree.persistentCursor.savedPosition": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "保存した位置",
+      "レコードとの関係",
+      "そのレコードの上",
+      "前",
+      "後",
+      "そのレコードのキーのコピー",
+      "ページを置くブロック",
+      "ページの変更回数"
+    ]
+  },
+  "011_storage/004_btree:elements.dictionary": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "データディクショナリ"
+    ]
+  },
+  "011_storage/004_btree:elements.openTable": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "開いたテーブル",
+      "行の読み書き"
+    ]
+  },
+  "011_storage/004_btree:elements.purge": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "パージ",
+      "削除マークつきのレコードを消す要求"
+    ]
+  },
+  "011_storage/004_btree:elements.ddl": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "作成・解放・インデックスの構築"
+    ]
+  },
+  "011_storage/004_btree:elements.statistics": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "統計の計算",
+      "ノードを使う"
+    ]
+  },
+  "011_storage/004_btree:elements.optimizer": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "オプティマイザ",
+      "区間の行数の見積もりを要求する"
+    ]
+  },
+  "011_storage/004_btree:elements.tablespace": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "テーブルスペース",
+      "ページの確保と解放"
+    ]
+  },
+  "011_storage/004_btree:elements.buffer": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "バッファプール",
+      "ページの読み書き"
+    ]
+  },
+  "011_storage/004_btree:elements.lock": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ロック",
+      "行ロックと、ロック待ちの調停"
+    ]
+  },
+  "011_storage/004_btree:elements.undo": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "undo ログ",
+      "undo ログの書き込み"
+    ]
+  },
+  "011_storage/004_btree:elements.mvcc": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "Read View による行のバージョンの選択"
+    ]
+  },
+  "011_storage/004_btree:relations.index-root": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ルートノードを持つ"
+    ]
+  },
+  "011_storage/004_btree:relations.node-siblings": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "同じレベルの前後のノードを指す"
+    ]
+  },
+  "011_storage/004_btree:relations.record-child": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ノードポインタが子ノードを指す"
+    ]
+  },
+  "011_storage/004_btree:relations.record-next": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "次のレコードを指す",
+      "1 (上端レコードは 0)"
+    ]
+  },
+  "011_storage/004_btree:relations.slot-owned-records": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "所有する",
+      "4〜8 (先頭のスロットは 1、末尾のスロットは 1〜8)"
+    ]
+  },
+  "011_storage/004_btree:relations.slot-owner": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "所有するレコードの最後 (所有者) を指す"
+    ]
+  },
+  "011_storage/004_btree:relations.page-header-slots": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "スロット数を持つ"
+    ]
+  },
+  "011_storage/004_btree:relations.page-header-record-count": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコード数と確保済みのレコード数を持つ"
+    ]
+  },
+  "011_storage/004_btree:relations.page-header-last-insert": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "最後に挿入したレコードを指す",
+      "1 (最後の挿入位置が無ければ 0)"
+    ]
+  },
+  "011_storage/004_btree:relations.page-header-free-list-head": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "リストの先頭のレコードを指す (なければ 0)"
+    ]
+  },
+  "011_storage/004_btree:relations.page-header-free-list-size": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "大きさの合計を持つ"
+    ]
+  },
+  "011_storage/004_btree:relations.free-list-records": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "削除したレコードの領域を繋ぐ"
+    ]
+  },
+  "011_storage/004_btree:relations.record-area-records": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "下端レコードと上端レコード以外を、確保した順に積む"
+    ]
+  },
+  "011_storage/004_btree:relations.btree-tablespace": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページの確保と解放"
+    ]
+  },
+  "011_storage/004_btree:relations.btree-buffer": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページの読み書き"
+    ]
+  },
+  "011_storage/004_btree:relations.saved-position-buffer": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページを置くブロックと、そのブロックのページの変更回数を保存する"
+    ]
+  },
+  "011_storage/004_btree:relations.persistent-cursor-mini-transaction": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "mini-transaction をまたいで走査の位置を保つ"
+    ]
+  },
+  "011_storage/004_btree:relations.btree-mini-transaction": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "逆順の走査で下端レコードに達したときと、悲観モードの更新で、位置を保存してコミットする"
+    ]
+  },
+  "011_storage/004_btree:relations.open-table-cursor": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "行の読み書きに使う"
+    ]
+  },
+  "011_storage/004_btree:relations.open-table-persistent": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "行を読む操作で、位置を保存し復元する"
+    ]
+  },
+  "011_storage/004_btree:relations.purge-cursor": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "削除マークつきのレコードを消す"
+    ]
+  },
+  "011_storage/004_btree:relations.ddl-index": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "作成・解放・構築する"
+    ]
+  },
+  "011_storage/004_btree:relations.statistics-node": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "リーフノードをサンプリングする"
+    ]
+  },
+  "011_storage/004_btree:relations.dictionary-index": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "定義がルートノードのページ番号を持つ"
+    ]
+  },
+  "011_storage/004_btree:relations.optimizer-index": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "区間の行数の見積もりを要求する"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.create-free": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "B+Tree の作成と解放",
+      "ルートノードを 1 つ確保して空の B+Tree を作る",
+      "解放",
+      "全ノードのページをテーブルスペースへ返す",
+      "確保するルートノードの数"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.search": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "検索",
+      "キーに合うレコードの位置をルートノードからリーフノードまで降りて探し、カーソルで返す"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.scan": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "走査",
+      "カーソルを次 (前) のレコードへ進める",
+      "ノードの端",
+      "隣のリーフノードへ移る"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.insert": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入",
+      "レコードをリーフノードに書く",
+      "満杯",
+      "分割して親ブランチノードにノードポインタを足す"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.update": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "更新",
+      "主キーが変わらない更新",
+      "レコードをその場で書き換えるか、消して挿入し直す"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.delete": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "削除マークと物理削除",
+      "レコードに削除マークを付け、削除マークつきのレコードを消す",
+      "削除",
+      "レコードに削除マークを付ける",
+      "パージの要求",
+      "削除マークつきのレコードを消す",
+      "アンダーフローしたノード",
+      "兄弟ノードとマージする",
+      "1 ノードしか残らないレベル",
+      "ルートノードを縮退させる",
+      "そのレベルに残るノードの数"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.row-version": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "定義の変更への対応",
+      "レコードにバージョンを持ち、古いバージョンのレコードを現在の定義で読む"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.latch": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ラッチ",
+      "同じ B+Tree への並行する操作を、ツリーラッチとページラッチで調停する"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.statistics": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "統計の計算",
+      "リーフノードをサンプリングし、インデックスごとのキー値の種類数を見積もる"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.estimate-rows": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "区間の行数の見積もり",
+      "区間の両端までルートノードから降り、間のレコード数を数えるか見積もる"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.no-row-lock": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "行ロックと、ロック待ちの調停"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.no-mvcc": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "Read View による行のバージョンの選択と、undo ログの書き込み"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.no-off-page": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページ外格納",
+      "持たず、レコードは常に 1 ノードに収める",
+      "レコードを収めるノードの数"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.no-adaptive-hash": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "適応型ハッシュインデックス",
+      "持たない"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.no-hidden-clustered-index": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "主キーのないテーブルのための隠しクラスタ化インデックス",
+      "持たない"
+    ]
+  },
+  "011_storage/004_btree:responsibilities.no-fulltext-spatial": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "全文インデックスと空間インデックス",
+      "持たない",
+      "文法に含めない"
+    ]
+  },
+  "011_storage/004_btree:terms.owner": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "所有者",
+      "スロットが所有するレコードのうち最後のレコード"
+    ]
+  },
+  "011_storage/004_btree:terms.reorganize": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "再編成",
+      "ノードを詰め直すこと"
+    ]
+  },
+  "011_storage/004_btree:terms.record-origin": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードの起点",
+      "レコードヘッダーの直後 (最初のカラムの先頭)"
+    ]
+  },
+  "011_storage/004_btree:terms.min-record": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "最小レコード",
+      "そのレベルの左端の先頭レコード"
+    ]
+  },
+  "011_storage/004_btree:terms.optimistic": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "楽観モード",
+      "リーフノードだけを変える操作"
+    ]
+  },
+  "011_storage/004_btree:terms.pessimistic": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モード",
+      "ノードの分割やマージをする操作"
+    ]
+  },
+  "011_storage/004_btree:terms.page-modify-count": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページの変更回数",
+      "バッファプールがブロックごとに持つ数"
+    ]
+  },
+  "011_storage/004_btree:terms.early-split": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "早めの分割",
+      "クラスタ化インデックスのリーフノードで、入る空きがあっても分割に進むこと"
+    ]
+  },
+  "011_storage/004_btree:terms.right-direction": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "右方向",
+      "新しいレコードが最後の挿入の直後"
+    ]
+  },
+  "011_storage/004_btree:terms.left-direction": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "左方向",
+      "新しいレコードが最後の挿入の直前"
+    ]
+  },
+  "011_storage/004_btree:terms.optimistic-update": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "楽観的な更新",
+      "古いレコードを消し、同じ位置に新しいレコードを挿入すること"
+    ]
+  },
+  "011_storage/004_btree:terms.pessimistic-update": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観的な更新",
+      "古いレコードを消し、新しいレコードを挿入すること"
+    ]
+  },
+  "011_storage/004_btree:terms.underflow": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "アンダーフロー",
+      "ノードのデータ量がマージの閾値を下回ること"
+    ]
+  },
+  "011_storage/004_btree:terms.position-in-page": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページ内の位置",
+      "下端レコードを 0、先頭のレコードを 1 とする番号",
+      "下端レコードの番号",
+      "先頭のレコードの番号"
+    ]
+  },
+  "011_storage/004_btree:flows.delete": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "削除マークと物理削除",
+      "削除の操作が、クラスタ化インデックスのレコードに削除マークを付ける",
+      "削除の操作",
+      "セカンダリインデックスのレコードにも削除マークを付ける",
+      "パージが、どの Read View からも見えなくなったレコードを選ぶ",
+      "パージ",
+      "リーフノードだけで消せるか",
+      "リーフノードを X で取る",
+      "リーフノード",
+      "消す (楽観モード)",
+      "ツリーラッチを SX で取る",
+      "ツリー",
+      "リーフノードと左右の兄弟ノードを X で取る (悲観モード)",
+      "左右の兄弟ノード",
+      "レコードを消す",
+      "ノードが空になったか",
+      "ノードを解放してテーブルスペースへ返す",
+      "ルートノード以外で、アンダーフローしたか、そのレベルのノードが 1 つだけか",
+      "そのレベルのノード",
+      "つ",
+      "そのレベルに他のノードがあるか",
+      "レコードを親へ持ち上げる",
+      "ルートノードを縮退させる",
+      "左の兄弟ノードへのマージを試みる",
+      "右の兄弟ノードへのマージを試みる",
+      "途中で解放する条件 (ラッチの取り方の節) に当たるか",
+      "ツリーラッチを解放する"
+    ]
+  },
+  "011_storage/004_btree:flows.estimate-rows": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "区間の行数の見積もり",
+      "オプティマイザの要求",
+      "インデックスの区間 (下限と上限)",
+      "行数",
+      "ルートノードから下限と上限までそれぞれ降り、レベルごとに通ったページとページ内の位置を控える",
+      "レベルをルートノードから順に比べ、2 つの道が分かれたレベルから下で、間のレコード数を数える",
+      "下限のページを含めて 10 ページを読んだか (間のページが 9 以上のとき)",
+      "下限のページを含めて読んだページ",
+      "ページ",
+      "間のページ",
+      "上限のページの手前でも見積もりに切り替える",
+      "リーフノードのレベルまで正確に数えたときは、区間の端のレコードを足す",
+      "見積もりに切り替えたときは、行数を 2 倍にし、テーブルの行数の半分を上限にする",
+      "テーブルの行数の半分",
+      "結果が 0 か",
+      "結果",
+      "1 を返す",
+      "返す値",
+      "例 1",
+      "高さ 1 の B+Tree で x >= 50 AND x <= 120 を数え、50 が 5 番目、120 が 12 番目のとき",
+      "下限は GE で位置 5 に、上限は G で 120 の次の位置 13 にカーソルを置く",
+      "間のレコード数",
+      "1 を足して 8",
+      "下限のカーソルが上端レコードにない",
+      "例 2",
+      "高さ 2 の B+Tree で、ルートノードでの下限の位置が 3、上限の位置が 50、テーブルの行数が 100000 のとき",
+      "ルートノードのレベルの間のレコード数",
+      "リーフノードのレベルではページを読んで数える",
+      "リーフノードのレベルで、下限のページの右側が 40、上限のページの左側が 14 レコードだった",
+      "下限のページの次から読んだ 9 ページには、900 レコードがあった",
+      "切り替える値",
+      "2 倍して 8776 にする",
+      "8776 を返す",
+      "下限のページを含めて 10 ページを読んだ",
+      "上限の 50000 を超えない"
+    ]
+  },
+  "011_storage/004_btree:flows.insert": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入と分割",
+      "リーフノードのページラッチを X で取る (楽観モード)",
+      "リーフノード",
+      "レコードが入るか",
+      "空いたレコードのリストか空き領域に書く",
+      "ディレクトリと挿入方向を更新する",
+      "ノードを再編成すれば、レコードが入るか",
+      "ノードを詰め直す",
+      "書く",
+      "ラッチを解放する",
+      "ラッチ",
+      "ツリーラッチを SX で取り直す",
+      "ツリー",
+      "ルートノードから探し直す",
+      "リーフノードと左右の兄弟ノードを X で取る",
+      "左右の兄弟ノード",
+      "新しいノードに使う空きページを予約する",
+      "ルートノードか",
+      "ルートノードの中身を新しいノードへ移す",
+      "ルートノードにノードポインタを置く",
+      "分割位置を決める",
+      "新しいノードを作る",
+      "親ブランチノードにノードポインタを挿入する",
+      "前後のページ番号を繋ぎ替える",
+      "途中で解放する条件 (ラッチの取り方の節) に当たるか",
+      "ツリーラッチを解放する",
+      "新しいノードにレコードを移す",
+      "どちらかのノードにレコードを書く"
+    ]
+  },
+  "011_storage/004_btree:flows.node-insert": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ノードの中の挿入",
+      "削除で空いたレコードのリストか空き領域から、新しいレコードの領域を取る",
+      "新しいレコードを書く",
+      "新しいレコードを、カーソルのレコードの直後に繋ぐ",
+      "レコード数を 1 増やす",
+      "レコード数",
+      "方向を決め、最後の挿入位置を新しいレコードにする",
+      "新しいレコードを所有するスロットの所有者の所有数を 1 増やす",
+      "所有者の所有数",
+      "そのスロットが 8 個を超えたか",
+      "スロットの所有数",
+      "個",
+      "スロットを 2 つに分ける",
+      "分けた後のスロットの数",
+      "つ"
+    ]
+  },
+  "011_storage/004_btree:flows.node-delete": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ノードの中の削除",
+      "ノードのレコードが 1 つだけか",
+      "ノードのレコード数",
+      "つ",
+      "ノードを空の状態に作り直す",
+      "最後の挿入位置を 0 に戻し、ページの変更回数を 1 増やす",
+      "最後の挿入位置",
+      "ページの変更回数",
+      "消すレコードの直前のレコードを、消すレコードの次のレコードに繋ぐ",
+      "消すレコードがスロットの所有者か",
+      "直前のレコードをそのスロットの所有者にする",
+      "そのスロットの所有者の所有数を 1 減らす",
+      "所有者の所有数",
+      "消すレコードの領域を、削除で空いたレコードのリストの先頭に繋ぐ",
+      "削除済みの合計バイト数を、消すレコードの大きさだけ増やす",
+      "削除済みの合計バイト数",
+      "消すレコードの大きさ",
+      "レコード数を 1 減らす",
+      "レコード数",
+      "そのスロットが 4 個を下回ったか",
+      "スロットの所有数",
+      "個",
+      "上隣のスロットから 1 つ移すか、上隣のスロットとまとめる",
+      "上隣のスロットから移すレコードの数"
+    ]
+  },
+  "011_storage/004_btree:flows.restore-position": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "位置を復元する",
+      "ノードの分割やマージをする操作 (悲観モード) で復元するか",
+      "保存したブロックの、位置を戻すためのラッチが、待たずにすぐに取れるか",
+      "保存したブロック",
+      "保存したブロックのページの変更回数が保存した値と同じか",
+      "保存した位置にカーソルを戻す",
+      "保存したキーで B+Tree をルートノードから探し直す"
+    ]
+  },
+  "011_storage/004_btree:flows.search": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "検索",
+      "ノードの分割やマージをするか",
+      "ツリーラッチを S で取る",
+      "ツリー",
+      "ツリーラッチを SX で取る",
+      "ルートノードから始める",
+      "ページディレクトリで二分探索する",
+      "スロットの区間を線形に辿る",
+      "リーフノードか",
+      "通るブランチノードのページラッチを取らずに、子へ降りる",
+      "親のページラッチを持ったまま、子ノードのページラッチを取る",
+      "親",
+      "子ノード",
+      "子へ降りる",
+      "ツリーラッチを解放する",
+      "通ったブランチノードのページラッチを解放する",
+      "通ったブランチノード",
+      "リーフノードのページラッチだけを持つ",
+      "リーフノード",
+      "リーフノードの中を、ページディレクトリで二分探索し、スロットの区間を線形に辿る",
+      "カーソルを位置に置く"
+    ]
+  },
+  "011_storage/004_btree:flows.move-to-next-leaf": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "隣のリーフノードへ移る",
+      "移り先のページラッチを取る",
+      "移り先",
+      "手元のページラッチを解放する",
+      "手元"
+    ]
+  },
+  "011_storage/004_btree:flows.scan-backward": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "逆順の走査",
+      "下端レコードに達したか",
+      "永続カーソルで位置を保存する",
+      "mini-transaction をコミットする",
+      "次の mini-transaction で、保存したブロックの S ラッチを取る",
+      "すぐに取れなければ、待って取る",
+      "次の mini-transaction",
+      "保存したブロック",
+      "保存したブロックのページの変更回数が保存した値と同じか",
+      "S ラッチを解放し、保存したキーで B+Tree をルートノードから探し直す",
+      "左のリーフノードのページ番号を読み、S ラッチを解放する",
+      "左のリーフノードのページラッチを取る",
+      "左のリーフノード",
+      "手元のリーフノードのページラッチを取る",
+      "手元のリーフノード",
+      "位置を復元する",
+      "復元した位置が下端レコードか",
+      "手元のラッチを解放する",
+      "手元",
+      "左のリーフノードの上端レコードにカーソルを置く",
+      "左のリーフノードのラッチを解放する"
+    ]
+  },
+  "011_storage/004_btree:flows.update": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "更新",
+      "主キーが変わらない更新",
+      "削除マークつきのレコードへの挿入",
+      "クラスタ化インデックスのレコード",
+      "リーフノードのページラッチを X で取る (楽観モード)",
+      "リーフノード",
+      "どのカラムも大きさが変わらないか",
+      "レコードをその場で書き換える",
+      "悲観モードへ切り替える条件に当たるか",
+      "古いレコードを消す",
+      "同じ位置に新しいレコードを挿入する",
+      "位置を保存する",
+      "mini-transaction をコミットする",
+      "ツリーラッチを SX で取る",
+      "ツリー",
+      "位置を復元する",
+      "新しいレコードを挿入する",
+      "ノードに入ったか",
+      "マージを試みる条件 (削除マークと物理削除の節) に当たるか",
+      "マージを試みる",
+      "途中で解放する条件 (ラッチの取り方の節) に当たるか",
+      "ツリーラッチを解放する",
+      "挿入と同じ手順で分割する"
+    ]
+  },
+  "011_storage/004_btree:rationales.clustered-is-table": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "主キーで探すと行に直接届く",
+      "クラスタ化インデックスがテーブル本体"
+    ]
+  },
+  "011_storage/004_btree:rationales.secondary-lookup": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "クラスタ化インデックスを主キーで引き直して行を得る",
+      "セカンダリインデックスは主キーを持つ"
+    ]
+  },
+  "011_storage/004_btree:rationales.two-modes": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "まず楽観モードで試し、失敗したときだけ悲観モードに切り替える",
+      "多くの操作はリーフノードだけで終わる",
+      "すべての更新で最初から SX を取ると、ノードの分割もマージもしない更新どうしまで直列になる",
+      "楽観モードで試す",
+      "失敗したときだけ悲観モードに切り替える",
+      "2 段にして、大半の更新を並行で処理する"
+    ]
+  },
+  "011_storage/004_btree:rationales.directory-binary-search": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードは単方向リストだが、ページディレクトリのスロットで二分探索できる"
+    ]
+  },
+  "011_storage/004_btree:rationales.slot-owned-range": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "所有数を 4 個以上 8 個以下に保つ",
+      "所有数",
+      "個",
+      "ディレクトリの更新と線形の探索の両方を短くする"
+    ]
+  },
+  "011_storage/004_btree:rationales.sequential-insert-fill": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "クラスタ化インデックスのリーフノードで、順方向の挿入が続く",
+      "再編成すれば入る量がページサイズの 1/16 の近くまで減ってから、次のノードへ移る",
+      "再編成すれば入る量",
+      "ページサイズの 1/16"
+    ]
+  },
+  "011_storage/004_btree:rationales.delete-mark-and-purge": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "削除をその場の物理削除にせず、削除マークとパージに分ける",
+      "行の変更前のバージョンを読むトランザクションがいる間はレコードを残し、見えなくなってからパージが消す"
+    ]
+  },
+  "011_storage/004_btree:rationales.root-fixed": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ツリーの高さが変わってもデータディクショナリの定義を書き換えない",
+      "ルートノードのページ番号を固定する"
+    ]
+  },
+  "011_storage/004_btree:rationales.record-within-half": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "分割後のどちらかのノードに必ず入り、分割が常に成功する",
+      "1 レコードを空のノードの空き容量の半分より小さくする",
+      "1 レコードの大きさ",
+      "空のノードの空き容量の半分"
+    ]
+  },
+  "011_storage/004_btree:rationales.primary-key-required": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "クラスタ化インデックスのレコードに行 ID の欄がなく、位置を一意に決めるキーは常に主キー",
+      "主キーを必須にした"
+    ]
+  },
+  "011_storage/004_btree:rationales.no-off-page": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードは常に 1 ノードに収まり、undo とパージがページ外の領域を読まずに済む",
+      "ページ外格納を持たない",
+      "レコードが収まるノードの数"
+    ]
+  },
+  "011_storage/004_btree:rules.clustered-is-table": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "クラスタ化インデックスは主キーの順に行の全カラムを持ち、テーブル本体そのもの"
+    ]
+  },
+  "011_storage/004_btree:rules.delete-mark-clustered": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "削除マークを付ける",
+      "クラスタ化インデックスのレコード",
+      "トランザクション ID とロールバックポインタも書き換える"
+    ]
+  },
+  "011_storage/004_btree:rules.in-node-search": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ノード内の検索は、ページディレクトリのスロットで二分探索し、見つけたスロットの区間を線形に辿る",
+      "スロットで二分探索する",
+      "見つけたスロットの区間を線形に辿る"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-equal-key": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入で LE でキーを探した",
+      "カーソルのレコードと位置を一意に決めるカラムがすべて等しい",
+      "新しいレコードを挿入しない"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-equal-key-delete-marked": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "等しいレコードは削除マークつき",
+      "そのレコードの削除マークを外す",
+      "違うカラムを新しい値に変える",
+      "変える手順は更新の節の楽観的な更新と悲観的な更新に従う"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-equal-key-secondary": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "等しいレコードの違うカラムを新しい値に変える",
+      "セカンダリインデックス",
+      "照合順序で等しくバイト列が違うカラムを新しい値に変える"
+    ]
+  },
+  "011_storage/004_btree:rules.duplicate-key": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "クラスタ化インデックスへの挿入",
+      "削除マークのないレコードと主キーが等しい",
+      "重複のエラーにする"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-equal-key-recheck": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入で、悲観モードへ切り替えてルートノードから探し直した",
+      "等しいレコードがあるかを判定し直す"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-to-right-sibling": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "分割の前",
+      "挿入位置がノードの末尾 (直後が上端レコード) で右の兄弟ノードがある",
+      "右の兄弟ノードの先頭への挿入を試す"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-to-right-sibling-done": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "右の兄弟ノードの先頭への挿入を試す",
+      "入った",
+      "親ブランチノードで右の兄弟ノードを指すノードポインタを消す",
+      "新しい先頭のキーで挿入し直す",
+      "終える"
+    ]
+  },
+  "011_storage/004_btree:rules.key-compare": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "キーは先頭のカラムから順に比べ、最初に違ったカラムの結果をキーの結果にする",
+      "探すキーのカラム数がレコードより少ない",
+      "探すキーのカラム数まで比べて等しければ等しいとする"
+    ]
+  },
+  "011_storage/004_btree:rules.column-compare": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "型ごとのカラムの比べ方",
+      "型",
+      "比べ方",
+      "格納したバイト列を先頭から符号なしで比べる",
+      "カラムの照合順序で比べる",
+      "'a' と 'a '",
+      "'a' は 'a ' より小さい",
+      "末尾の空白を詰めずに比べる",
+      "'A' と 'a'",
+      "'A' (0x41) は 'a' (0x61) より小さい",
+      "大文字と小文字は別のバイト"
+    ]
+  },
+  "011_storage/004_btree:rules.latch-order": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "どの操作も、ラッチをルートノードからリーフノードへの順に取る",
+      "ルートノード",
+      "リーフノード",
+      "デッドロックを避ける"
+    ]
+  },
+  "011_storage/004_btree:rules.latch-order-same-level": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "同じレベル",
+      "どの操作も、ラッチを左から右の順に取る",
+      "左",
+      "右",
+      "デッドロックを避ける"
+    ]
+  },
+  "011_storage/004_btree:rules.length-size": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "可変長カラムの長さを表すバイト数を決める",
+      "最大長が 255 バイトを超えるカラム",
+      "実際の長さが 127 バイトを超える",
+      "2 バイト",
+      "1 バイト",
+      "カラムの最大長",
+      "バイト",
+      "実際の長さ",
+      "可変長カラムの長さを表すバイト数",
+      "utf8mb4 の VARCHAR(n) の最大長",
+      "長さが 2 バイトになりうる VARCHAR(n) の n",
+      "utf8mb4 の VARCHAR(n) の最大長は 4 × n バイトなので、VARCHAR(64) 以上で 2 バイトになりうる"
+    ]
+  },
+  "011_storage/004_btree:rules.purge-unchanged-only": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "パージが、クラスタ化インデックスのレコードを消すかを決める",
+      "パージ",
+      "削除マークの後に変更されていない",
+      "消す",
+      "消さない"
+    ]
+  },
+  "011_storage/004_btree:rules.purge-recheck-after-switch": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "パージが、楽観モードで消せずに悲観モードへ切り替える",
+      "ラッチを取り直した後に、消すかを判定し直す",
+      "パージ",
+      "ラッチ"
+    ]
+  },
+  "011_storage/004_btree:rules.range-end-mode": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "区間の端を探す検索のモード",
+      "区間の端",
+      "検索のモード",
+      "下限 >=",
+      "等値の下限",
+      "下限 >",
+      "上限 <=",
+      "等値の上限",
+      "上限 <"
+    ]
+  },
+  "011_storage/004_btree:rules.range-no-end": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "端のない区間の数え方",
+      "区間",
+      "数え方",
+      "下限のない区間",
+      "左端のリーフノードの下端レコードから数える",
+      "上限のない区間",
+      "右端のリーフノードの上端レコードまで数える"
+    ]
+  },
+  "011_storage/004_btree:rules.count-between": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レベルをルートノードから順に比べ、2 つの道が分かれたレベルから下で、間のレコード数を数える",
+      "下限の位置が上限の位置以上",
+      "0 にする",
+      "区間の端も数えない",
+      "同じページで位置だけが違うレベル",
+      "上限の位置 − 下限の位置 − 1",
+      "1 つ上のレベルで間に 0 レコード (隣り合う 2 つのページ) で、下限の位置がそのページのレコード数以上で、上限の位置が 1 以下",
+      "0 のまま次のレベルへ進む",
+      "1 つ上のレベルで間に 0 レコード (隣り合う 2 つのページ)",
+      "下限のページの右側と、上限のページの左側のレコード数の和",
+      "下限の位置",
+      "上限の位置",
+      "間のレコード数",
+      "1 つ上のレベルの間のレコード数",
+      "そのページのレコード数",
+      "それより下のレベルでは、下限のページから右へ、上限のページに着くまでページを読み、間のレコード数を数える"
+    ]
+  },
+  "011_storage/004_btree:rules.add-lower-end": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "リーフノードのレベルまで正確に数えたとき、区間の端のレコードを足す",
+      "下限のカーソルが上端レコードにない",
+      "1 を足す",
+      "足す数"
+    ]
+  },
+  "011_storage/004_btree:rules.add-upper-end": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "リーフノードのレベルまで正確に数えたとき、区間の端のレコードを足す",
+      "上限のカーソルが、LE で探して一致した",
+      "上限のカーソルが、L で探して下端レコードにない",
+      "1 を足す",
+      "足す数"
+    ]
+  },
+  "011_storage/004_btree:rules.add-same-record": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "リーフノードのレベルまで正確に数えたとき、区間の端のレコードを足す",
+      "下限と上限のカーソルが同じレコードにあり、両方を足す",
+      "1 にする",
+      "足す数"
+    ]
+  },
+  "011_storage/004_btree:rules.estimate-upper-limit": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "見積もりに切り替えたときの行数の上限を決める",
+      "テーブルの行数の半分が 0",
+      "テーブルの行数",
+      "テーブルの行数の半分"
+    ]
+  },
+  "011_storage/004_btree:rules.estimate-formula": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "見積もりに切り替えたときの行数",
+      "上のレベルの行数 × 数えたレコード数 / 読んだページ数",
+      "上のレベルの行数",
+      "1 つ上のレベルの間のレコード数で、このレベルの間のページ数とみなす",
+      "数えたレコード数",
+      "下限のページの右側、上限のページの左側、読んだページのレコード数の和"
+    ]
+  },
+  "011_storage/004_btree:rules.estimate-retry": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "2 回の降下の間に B+Tree が変わった",
+      "道が分かれたレベルでページが違う",
+      "降下",
+      "回",
+      "初めから降下をやり直す"
+    ]
+  },
+  "011_storage/004_btree:rules.estimate-retry-limit": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "2 回の降下の間に B+Tree が変わった",
+      "4 回降りてもページが違う",
+      "10 を返す",
+      "降下",
+      "回",
+      "返す値"
+    ]
+  },
+  "011_storage/004_btree:rules.row-version-max": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "行バージョンの上限は 64"
+    ]
+  },
+  "011_storage/004_btree:rules.row-version-over": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "行バージョンの上限を超える ADD COLUMN と DROP COLUMN",
+      "ALGORITHM=INSTANT を指定した",
+      "エラーになる",
+      "INPLACE で行う"
+    ]
+  },
+  "011_storage/004_btree:rules.origin-is-pointed": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページディレクトリ、次のレコードへのオフセット、最後の挿入位置は、どれもレコードの起点を指す"
+    ]
+  },
+  "011_storage/004_btree:rules.next-offset": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "次のレコードへのオフセットは、ページ内の位置ではなく、自分の起点からの相対値で持つ",
+      "上端レコード",
+      "値は 0 で、リストの終わりを表す",
+      "上端レコードの次のレコードへのオフセット",
+      "空のリーフノードへの 2 行の挿入",
+      "(id INT 主キー、name VARCHAR(10) NOT NULL) の空のリーフノードに、2 行を主キーの順に挿入したとき",
+      "行 (1, 'ab') は 120 から積み、長さの配列 1 バイトとヘッダー 5 バイトの後の 126 を起点にする",
+      "データ (id、トランザクション ID、ロールバックポインタ、name)",
+      "19 バイト",
+      "次は 145 から積む",
+      "行 (2, 'c') は 145 から積み、起点は 151 になる",
+      "下端レコードの次のレコードへの値",
+      "1 行目の次のレコードへの値",
+      "2 行目の次のレコードへの値",
+      "次のレコードへの値は、下端レコードが 27",
+      "1 行目が 25",
+      "2 行目は 65497 (0xFFD9)",
+      "2 行目は上端レコードへ戻る"
+    ]
+  },
+  "011_storage/004_btree:rules.next-offset-write": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "次のレコードへのオフセットとして書く値",
+      "(次の起点 − 自分の起点) mod 65536",
+      "後ろへ戻るときは大きな値になる"
+    ]
+  },
+  "011_storage/004_btree:rules.next-offset-read": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "読むときの次の起点",
+      "(自分の起点 + 書いた値) mod ページサイズ"
+    ]
+  },
+  "011_storage/004_btree:rules.length-entry": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "長さの配列の 1 つの長さの置き方",
+      "長さを表すバイト数",
+      "置き方",
+      "1 バイト",
+      "そのまま長さを置く",
+      "2 バイト",
+      "起点に近い方のバイトの 0x80 を立て、残りの 14 ビットに長さを置く",
+      "300 バイト",
+      "起点に近い方から 81 2C の順に置く",
+      "長さを置くビット数",
+      "ビット"
+    ]
+  },
+  "011_storage/004_btree:rules.column-value": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "カラムの値の置き方",
+      "型",
+      "置き方",
+      "符号つきの INT",
+      "4 バイトのビッグエンディアンにし、先頭バイトの最上位ビット (符号ビット) を反転する",
+      "符号つきの INT の 1、0、−1",
+      "1 は 80 00 00 01",
+      "0 は 80 00 00 00",
+      "−1 は 7F FF FF FF",
+      "文字セットのバイト列をそのまま置き、長さは長さの配列に書く",
+      "VARCHAR と同じく、バイト列をそのまま置き、長さは長さの配列に書く",
+      "符号つきの INT の大きさ",
+      "バイト",
+      "VARBINARY(n) の最大長",
+      "長さが 2 バイトになりうる VARBINARY(n) の n",
+      "反転したので、バイト列を先頭から符号なしで比べた順が値の順になる",
+      "VARBINARY(n) の最大長は n バイトなので、VARBINARY(256) 以上で長さが 2 バイトになりうる"
+    ]
+  },
+  "011_storage/004_btree:rules.row-version-write": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "クラスタ化インデックスのリーフノードのレコードを書く",
+      "行バージョンのあるテーブル",
+      "テーブルの現在の行バージョンを 1 バイトで書く",
+      "書く行バージョンの大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/004_btree:rules.row-version-none": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ノードポインタとセカンダリインデックスのレコードは、行バージョンを持たない"
+    ]
+  },
+  "011_storage/004_btree:rules.row-version-read": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "クラスタ化インデックスのリーフノードのレコードを読む",
+      "行バージョンを持たないレコード",
+      "バージョン 0 として読む",
+      "行バージョンを持たないレコードのバージョン"
+    ]
+  },
+  "011_storage/004_btree:rules.physical-order": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "カラムは、レコードの中で物理的な位置の順に並ぶ"
+    ]
+  },
+  "011_storage/004_btree:rules.definition-position": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "定義の上の位置 (AFTER の指定) は物理的な位置を変えない"
+    ]
+  },
+  "011_storage/004_btree:rules.added-column-position": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "足したカラムの物理的な位置は、消したカラムを含む既存のカラムの後ろになる"
+    ]
+  },
+  "011_storage/004_btree:rules.read-old-version": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "古いバージョンのレコードを読むとき、物理的な位置の順に各カラムを分ける",
+      "消されたバージョンが、レコードのバージョン以下",
+      "長さも読まない",
+      "足されたバージョンが、レコードのバージョンより大きい",
+      "定義の既定値を値にする",
+      "レコードから読む",
+      "消されたバージョン",
+      "レコードのバージョン",
+      "足されたバージョン",
+      "レコードに値がない",
+      "(id, a) のテーブルに ADD COLUMN b INT DEFAULT 5 をし、続けて DROP COLUMN a をしたとき",
+      "ADD COLUMN で行バージョンは 1 に、DROP COLUMN で 2 になる",
+      "b の足されたバージョンとレコードのバージョン",
+      "バージョン 0 のレコードは id と a だけを持ち、b は既定値の 5 を返す",
+      "バージョン 0 と 1 のレコードは、a の長さを読んで値を捨てる",
+      "バージョン 2 のレコードは a の値を持たず、id と b だけを持つ",
+      "b は足されたバージョン 1 > 0",
+      "バージョン 0 と 1 のレコードは a の値を持つ"
+    ]
+  },
+  "011_storage/004_btree:rules.read-dropped-column": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードから読む",
+      "消されたカラム",
+      "長さを読む",
+      "値は捨てる",
+      "消される前のレコードには値がある",
+      "位置を進める"
+    ]
+  },
+  "011_storage/004_btree:rules.save-before-release": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ラッチを解放する前",
+      "位置を保存する"
+    ]
+  },
+  "011_storage/004_btree:rules.restore-next-mtr": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "次の mini-transaction",
+      "位置を復元する"
+    ]
+  },
+  "011_storage/004_btree:rules.cursor-holds": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "モードごとにカーソルが持つもの",
+      "モード",
+      "カーソルが持つもの",
+      "楽観モード (リーフノードだけを変える操作)",
+      "リーフノード上の位置だけ",
+      "悲観モード (ノードの分割やマージをする操作)",
+      "ルートノードから降りてきたノードの経路は持たない"
+    ]
+  },
+  "011_storage/004_btree:rules.return-to-parent": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "分割やマージで親ブランチノードへ戻る",
+      "子ノードの先頭のレコードのキーで、ルートノードから子ノードの 1 つ上のレベルまで探し直す",
+      "子ノードのレベル"
+    ]
+  },
+  "011_storage/004_btree:rules.scan-backward-latch-left-first": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "逆順の走査は、左のリーフノードのページラッチを先に取ってから移る",
+      "左のリーフノードのページラッチを取る",
+      "移る",
+      "左のリーフノード"
+    ]
+  },
+  "011_storage/004_btree:rules.scan-backward-read-left": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "逆順の走査で、次の mini-transaction が左のリーフノードのページラッチを取る前",
+      "保存したブロックの S ラッチを、すぐに取れなければ待って取る",
+      "左のリーフノードのページ番号を読む",
+      "S ラッチを解放する",
+      "保存したブロック"
+    ]
+  },
+  "011_storage/004_btree:rules.scan-backward-count-changed": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "逆順の走査で、左のリーフノードのページ番号を読むために、保存したブロックの S ラッチを取った",
+      "ページの変更回数が保存した値と違う",
+      "左のリーフノードのページラッチは取らない",
+      "保存したキーで探し直す",
+      "ページの変更回数",
+      "保存した値"
+    ]
+  },
+  "011_storage/004_btree:rules.scan-backward-recheck-left": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "逆順の走査で、左のリーフノード、手元のリーフノードの順にページラッチを取る",
+      "左のリーフノードが手元のリーフノードの左の兄弟ノードでなくなっている",
+      "両方のラッチを解放する",
+      "保存したキーで探し直す",
+      "左のリーフノードのページ番号を読んでからラッチを取るまでの間に、左のリーフノードが分割やマージされることがある",
+      "左のリーフノードと手元のリーフノード"
+    ]
+  },
+  "011_storage/004_btree:rules.scan-forward": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "走査でカーソルを次のレコードへ進める",
+      "上端レコードに達した",
+      "隣のリーフノードへ移る"
+    ]
+  },
+  "011_storage/004_btree:rules.latch-by-operation": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "操作ごとのラッチの取り方",
+      "操作",
+      "ツリーラッチ",
+      "ページラッチ",
+      "検索と走査",
+      "S で取り、リーフノードのページラッチを取ったら解放する",
+      "降りる途中のノードを S で取ってリーフノードのページラッチを取るまで持ち、リーフノードを S",
+      "リーフノードだけの挿入・削除 (楽観モード)",
+      "降りる途中のノードを S で取ってリーフノードのページラッチを取るまで持ち、リーフノードを X",
+      "分割やマージを伴う挿入・削除 (悲観モード)",
+      "SX で取り、途中で解放する条件に当たれば解放し、当たらなければ操作の終わりまで持つ",
+      "通るブランチノードを X、リーフノードと左右の兄弟ノードを X",
+      "ツリー",
+      "リーフノードのページラッチを取ったら解放する",
+      "降りる途中のノード",
+      "リーフノードのページラッチを取るまで持つ",
+      "リーフノード",
+      "途中で解放する条件に当たれば解放し、当たらなければ操作の終わりまで持つ",
+      "通るブランチノード",
+      "左右の兄弟ノード"
+    ]
+  },
+  "011_storage/004_btree:rules.search-mode": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページ内の検索",
+      "検索のモード",
+      "モード",
+      "カーソルを置くレコード",
+      "当てはまるレコードがないときにカーソルを置くレコード",
+      "キーより大きいレコードのうち、キーが一番小さいもの",
+      "上端レコード",
+      "キー以上のレコードのうち、キーが一番小さいもの",
+      "キーより小さいレコードのうち、キーが一番大きいもの",
+      "下端レコード",
+      "キー以下のレコードのうち、キーが一番大きいもの",
+      "検索のモードの数",
+      "つ",
+      "リーフノードのキーが 10、20、30 のとき",
+      "20 を探す",
+      "G は 30 にカーソルを置く",
+      "GE は 20 にカーソルを置く",
+      "L は 10 にカーソルを置く",
+      "LE は 20 にカーソルを置く",
+      "25 を探す",
+      "G と GE は 30 にカーソルを置く",
+      "L と LE は 20 にカーソルを置く",
+      "5 を L で探す",
+      "下端レコードにカーソルを置く",
+      "35 を G で探す",
+      "上端レコードにカーソルを置く"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-position": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入",
+      "LE で探す",
+      "カーソルのレコードの直後に新しいレコードを挿入する"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-link": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入で、カーソルのレコードの直後に新しいレコードを挿入する",
+      "新しいレコードの次を、カーソルのレコードの次のレコードにする",
+      "カーソルのレコードの次を新しいレコードにする"
+    ]
+  },
+  "011_storage/004_btree:rules.branch-search-mode": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ブランチノードで替える検索のモード",
+      "元のモード",
+      "ブランチノードで探すモード",
+      "リーフノードで探すモード",
+      "キーの一部のカラムで探すと、同じ値のレコードが左の子ノードの末尾にもありうる",
+      "キーの一部のカラムで探す"
+    ]
+  },
+  "011_storage/004_btree:rules.save-position": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "位置を保存する",
+      "カーソルの位置を保存するときの、レコードとの関係",
+      "カーソルの位置",
+      "レコード",
+      "関係",
+      "下端レコードと上端レコード以外のレコード",
+      "そのレコード",
+      "上",
+      "下端レコード",
+      "次のレコード",
+      "前",
+      "上端レコード",
+      "前のレコード",
+      "後"
+    ]
+  },
+  "011_storage/004_btree:rules.save-key-and-page": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "位置を保存する",
+      "そのレコードの位置を一意に決めるカラムの値をコピーする",
+      "ページを置くブロックと、そのブロックのページの変更回数を保存する"
+    ]
+  },
+  "011_storage/004_btree:rules.saved-block-count-after-reread": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページが別のブロックに読み直されている",
+      "保存したブロックのページの変更回数は、保存した値より増えている",
+      "保存したブロックのページの変更回数",
+      "保存した値"
+    ]
+  },
+  "011_storage/004_btree:rules.page-modify-count": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページの変更回数が増える操作",
+      "操作",
+      "ページの変更回数",
+      "レコードを消す",
+      "1 増える",
+      "ページを新しく作る",
+      "ページを作り直す (再編成を含む)",
+      "ページを解放する",
+      "ブロックをページテーブルから外す",
+      "右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)",
+      "挿入",
+      "増えない",
+      "右の兄弟ノードの先頭への挿入を除く"
+    ]
+  },
+  "011_storage/004_btree:rules.scan-backward-reads-moved": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "逆順の走査が位置を保存してから復元するまでの間に、レコードが右の兄弟ノードへ移る",
+      "走査は保存したキーで探し直し、移ったレコードを読み飛ばさない"
+    ]
+  },
+  "011_storage/004_btree:rules.restore-search-mode": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "保存したキーで B+Tree をルートノードから探し直す",
+      "探し直すときの検索のモード",
+      "保存した関係",
+      "検索のモード",
+      "レコードの上",
+      "レコードの後",
+      "レコードの前"
+    ]
+  },
+  "011_storage/004_btree:rules.restore-result": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "復元は、上として保存した位置を、同じキーのレコードに戻せたかを呼び出し側に返す",
+      "呼び出し側"
+    ]
+  },
+  "011_storage/004_btree:rules.save-empty-tree": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "位置を保存する",
+      "B+Tree が空",
+      "キーを保存しない"
+    ]
+  },
+  "011_storage/004_btree:rules.restore-empty-tree": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "復元",
+      "B+Tree が空",
+      "B+Tree の左端か右端からカーソルを置き直す"
+    ]
+  },
+  "011_storage/004_btree:rules.save-per-read-call": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "行を読む操作が、B+Tree を読む呼び出しを終える",
+      "位置を保存する",
+      "mini-transaction をコミットする",
+      "行を読む操作"
+    ]
+  },
+  "011_storage/004_btree:rules.no-save-on-unique-read": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "行を読む操作が、B+Tree を読む呼び出しを終える",
+      "クラスタ化インデックスを一意の条件で探す、ロックを取らない読み取り",
+      "位置を保存しない",
+      "行を読む操作"
+    ]
+  },
+  "011_storage/004_btree:rules.restore-before-next-read-call": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "B+Tree を読む次の呼び出しの前",
+      "位置を復元する",
+      "行を読む操作"
+    ]
+  },
+  "011_storage/004_btree:rules.save-on-lock-wait": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "行を読む操作がロック待ちに入る",
+      "位置を保存する",
+      "mini-transaction をコミットする",
+      "行を読む操作"
+    ]
+  },
+  "011_storage/004_btree:rules.secondary-has-primary-key": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "セカンダリインデックスのレコードは、キーのカラムに主キーのカラムを足す",
+      "行を一意にする"
+    ]
+  },
+  "011_storage/004_btree:rules.root-page-fixed": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ルートノードのページ番号は B+Tree の生存中は不変で、データディクショナリのインデックスの定義が、このページ番号を持つ"
+    ]
+  },
+  "011_storage/004_btree:rules.raise-height": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ツリーの高さを上げる",
+      "ルートノードの中身を新しいノードへ移す",
+      "ルートノードにノードポインタを置く"
+    ]
+  },
+  "011_storage/004_btree:rules.slot-owned-count": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "1 スロットは 4 個以上 8 個以下のレコードを所有する",
+      "個",
+      "先頭のスロット",
+      "下端レコード 1 つだけを所有し、分けることも均すこともない",
+      "つ",
+      "末尾のスロット",
+      "上端レコードを所有者とし、1〜8 個を所有する (4 個を下回っても均さない)"
+    ]
+  },
+  "011_storage/004_btree:rules.slot-split": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入",
+      "スロットの所有数が 8 個を超えた",
+      "スロットを 2 つに分ける",
+      "前のスロットの所有者から数えて 4 番目のレコードを新しいスロットの所有者にする",
+      "スロットの所有数",
+      "個",
+      "分けた後のスロットの数",
+      "つ",
+      "新しいスロットの所有者にするレコードの、前のスロットの所有者から数えた順番",
+      "番目",
+      "9 個になったスロット",
+      "前の 4 個を新しいスロットに、残りの 5 個を元のスロットに分ける"
+    ]
+  },
+  "011_storage/004_btree:rules.slot-balance": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "削除で 4 個を下回ったスロットを均す",
+      "上隣のスロットが 5 個以上",
+      "上隣のスロットが 4 個以下",
+      "上隣のスロットの先頭のレコードを下のスロットへ移す",
+      "2 つのスロットを 1 つにまとめる",
+      "スロットの所有数",
+      "個",
+      "上隣のスロットの所有数",
+      "まとめるスロットの数",
+      "つ",
+      "まとめた後のスロットの数"
+    ]
+  },
+  "011_storage/004_btree:rules.slot-owner": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "各スロットは、所有するレコードのうち最後のレコード (所有者) のオフセットを持つ"
+    ]
+  },
+  "011_storage/004_btree:rules.owned-count": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードヘッダーの所有数",
+      "レコード",
+      "所有数",
+      "所有者",
+      "スロットの所有数",
+      "他のレコードの所有数"
+    ]
+  },
+  "011_storage/004_btree:rules.owned-count-on-insert": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入",
+      "新しいレコードを所有するスロットの所有者の所有数を 1 増やす",
+      "所有者の所有数"
+    ]
+  },
+  "011_storage/004_btree:rules.last-insert": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入",
+      "最後の挿入位置と方向 (右、左、方向なし) を更新する"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-direction": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入で、挿入の方向と同じ方向の挿入数を決める",
+      "最後の挿入位置が無い",
+      "方向なしにする",
+      "同じ方向の挿入数を 0 にする",
+      "新しいレコードが最後に挿入したレコードの直後で、方向が左でない",
+      "右にする",
+      "同じ方向の挿入数を 1 増やす",
+      "新しいレコードが最後に挿入したレコードの直前で、方向が右でない",
+      "左にする",
+      "同じ方向の挿入数"
+    ]
+  },
+  "011_storage/004_btree:rules.last-insert-set": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入",
+      "最後の挿入位置を新しいレコードにする"
+    ]
+  },
+  "011_storage/004_btree:rules.last-insert-copied": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "分割、マージ、再編成でレコードをコピーしたとき、コピーした先のノードの最後の挿入位置と方向を決める",
+      "空のノードへ、末尾までのレコードを移した",
+      "最後の挿入位置を 0 にする",
+      "方向なしにする",
+      "同じ方向の挿入数を 0 にする",
+      "レコードを前から 1 件ずつ挿入したときと同じに更新する",
+      "最後の挿入位置",
+      "同じ方向の挿入数",
+      "最後にコピーしたレコードが最後の挿入位置になる",
+      "新しいノードを右に置く分割",
+      "新しいノードの最後の挿入位置は 0",
+      "ツリーの高さを上げるとき",
+      "ルートノードの中身を移したノードの最後の挿入位置は 0",
+      "レコードを親へ持ち上げるとき",
+      "親の最後の挿入位置は 0",
+      "新しいノードを左に置く分割",
+      "最後に移したレコードが、新しいノードの最後の挿入位置になる",
+      "兄弟ノードへのマージ",
+      "最後に移したレコードが、兄弟ノードの最後の挿入位置になる",
+      "ノードの再編成",
+      "ノードの末尾のレコードが最後の挿入位置になる"
+    ]
+  },
+  "011_storage/004_btree:rules.last-insert-reset": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードを消す",
+      "最後の挿入位置を 0 に戻す",
+      "最後の挿入位置"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-hint": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ノード内の検索",
+      "リーフノードを LE で探し、右方向の挿入が続き、同じ方向の挿入数が 3 を超えている",
+      "二分探索の前に最後の挿入位置の隣を試す",
+      "同じ方向の挿入数"
+    ]
+  },
+  "011_storage/004_btree:rules.free-list-push": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードの削除",
+      "削除したレコードの領域を、削除で空いたレコードのリストの先頭に繋ぐ"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-space": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入で、レコードを書く場所を決める",
+      "削除で空いたレコードのリストの先頭のレコードの領域が、レコードの大きさ以上",
+      "その領域を再利用する",
+      "そのまま入る量がレコードの大きさ以上",
+      "空き領域から取る",
+      "ノードを再編成してから書く",
+      "削除で空いたレコードのリストの先頭のレコードの領域",
+      "レコードの大きさ",
+      "そのまま入る量"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-space-from-free-list": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入で、削除で空いたレコードのリストから領域を取る",
+      "リストの先頭を次のレコードに進める",
+      "削除済みの合計バイト数を新しいレコードの大きさだけ減らす",
+      "削除済みの合計バイト数",
+      "新しいレコードの大きさ"
+    ]
+  },
+  "011_storage/004_btree:rules.heap-number-from-free-list": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入で、削除で空いたレコードのリストから領域を取る",
+      "新しいレコードは、その領域にあったレコードの通し番号を引き継ぐ"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-space-from-heap": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入で、空き領域から領域を取る",
+      "空き領域の先頭を新しいレコードの大きさだけ進める",
+      "確保済みのレコード数を 1 増やす",
+      "空き領域の先頭",
+      "新しいレコードの大きさ",
+      "確保済みのレコード数"
+    ]
+  },
+  "011_storage/004_btree:rules.heap-number-from-heap": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入で、空き領域から領域を取る",
+      "新しいレコードの通し番号に、増やす前の確保済みのレコード数を振る",
+      "新しいレコードの通し番号",
+      "増やす前の確保済みのレコード数"
+    ]
+  },
+  "011_storage/004_btree:rules.record-count-on-insert": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入",
+      "レコード数を 1 増やす",
+      "レコード数"
+    ]
+  },
+  "011_storage/004_btree:rules.max-trx-id-on-insert": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "セカンダリインデックスのリーフノードへの挿入",
+      "挿入したトランザクションの ID が、新しいレコードが入ったノードの最大のトランザクション ID より大きい",
+      "新しいレコードが入ったノードの最大のトランザクション ID を、挿入したトランザクションの ID にする",
+      "挿入したトランザクションの ID",
+      "新しいレコードが入ったノードの最大のトランザクション ID"
+    ]
+  },
+  "011_storage/004_btree:rules.max-trx-id-timing": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "セカンダリインデックスのリーフノードへの挿入",
+      "最大のトランザクション ID を更新する時点",
+      "モード",
+      "時点",
+      "楽観モード",
+      "レコードが入ると決めた後、ノードを変える前",
+      "悲観モード",
+      "分割してレコードを書いた後"
+    ]
+  },
+  "011_storage/004_btree:rules.recreate-keeps": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードが 1 つだけのノードでの削除で、ノードを空の状態に作り直す",
+      "ファイルヘッダー、レベル、インデックス ID、リーフノード用とブランチノード用の segment ヘッダーは、作り直す前の値のまま残す"
+    ]
+  },
+  "011_storage/004_btree:rules.max-trx-id-on-recreate": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードが 1 つだけのノードでの削除で、ノードを空の状態に作り直す",
+      "セカンダリインデックスのリーフノード",
+      "最大のトランザクション ID も作り直す前の値のまま残す"
+    ]
+  },
+  "011_storage/004_btree:rules.reorganize": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "断片化で入らない",
+      "再編成しても入らない",
+      "詰め直さない",
+      "再編成すれば入る量がページサイズの 1/32 を下回る",
+      "ノードを詰め直す (再編成)",
+      "再編成すれば入る量",
+      "ページサイズの 1/32"
+    ]
+  },
+  "011_storage/004_btree:rules.record-max": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "1 レコードの上限",
+      "空のノードの空き容量の半分 − 1 バイト",
+      "1 ノードに入るレコード数",
+      "1 ノードに必ず 2 レコード以上入る"
+    ]
+  },
+  "011_storage/004_btree:rules.record-max-fixed": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "1 レコードの上限は 8125 バイトで固定",
+      "バイト"
+    ]
+  },
+  "011_storage/004_btree:rules.merge-threshold-fixed": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "マージの閾値はページサイズの 50% で固定",
+      "マージの閾値の、ページサイズに対する割合"
+    ]
+  },
+  "011_storage/004_btree:rules.record-too-long": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードが上限を超える定義",
+      "エラーにする"
+    ]
+  },
+  "011_storage/004_btree:rules.heap-number": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページ内の通し番号",
+      "レコード",
+      "下端レコード",
+      "上端レコード",
+      "以後のレコード",
+      "確保した順に 2 から振る",
+      "以後のレコードに振る最初の通し番号"
+    ]
+  },
+  "011_storage/004_btree:rules.max-trx-id": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "最大のトランザクション ID を書くノード",
+      "ノード",
+      "最大のトランザクション ID",
+      "セカンダリインデックスのリーフノード",
+      "書く",
+      "0 のまま",
+      "他のノードの最大のトランザクション ID"
+    ]
+  },
+  "011_storage/004_btree:rules.root-segment-headers": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ルートノードだけが、2 つの segment のヘッダーをページヘッダーに持つ",
+      "ルートノードがページヘッダーに持つ segment のヘッダーの数",
+      "つ"
+    ]
+  },
+  "011_storage/004_btree:rules.infimum-supremum-header": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "下端レコードと上端レコードを作る値",
+      "レコード",
+      "ヘッダー",
+      "所有数",
+      "通し番号",
+      "種類",
+      "次",
+      "下端レコード",
+      "13 先の上端レコード",
+      "上端レコード",
+      "なし",
+      "先"
+    ]
+  },
+  "011_storage/004_btree:rules.slot-offset": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページディレクトリの n 番目のスロットのオフセット",
+      "ページサイズ − 8 − 2 × (n + 1)"
+    ]
+  },
+  "011_storage/004_btree:rules.slot-ends": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "0 番目のスロットが下端レコードを、最後のスロットが上端レコードを指す",
+      "下端レコードを指すスロットの番号"
+    ]
+  },
+  "011_storage/004_btree:rules.empty-free-space": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "空のノードの空き容量",
+      "ページサイズ − 120 − 8 − 4",
+      "ファイルヘッダー、ページヘッダー、下端レコード、上端レコードの合計",
+      "トレーラー",
+      "下端レコードと上端レコードのスロット 2 つ",
+      "16 KB のページ",
+      "空き容量の半分",
+      "1 レコードの上限",
+      "16252 バイト"
+    ]
+  },
+  "011_storage/004_btree:rules.fits-as-is": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "そのまま入る量",
+      "空のノードの空き容量 − (空き領域の先頭 − 120 + 予約(確保済みのレコード数 − 2 + 1))",
+      "挿入する 1 レコードの分",
+      "レコードが入るかを決める量の数",
+      "つ",
+      "レコードが入るかは、そのまま入る量と再編成すれば入る量の 2 つの量で決める"
+    ]
+  },
+  "011_storage/004_btree:rules.fits-after-reorganize": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "再編成すれば入る量",
+      "空のノードの空き容量 − (データ量 + 予約(レコード数 + 1))",
+      "挿入する 1 レコードの分",
+      "レコードが入るかを決める量の数",
+      "つ",
+      "レコードが入るかは、そのまま入る量と再編成すれば入る量の 2 つの量で決める"
+    ]
+  },
+  "011_storage/004_btree:rules.data-size": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "データ量",
+      "空き領域の先頭 − 120 − 削除済みの合計バイト数"
+    ]
+  },
+  "011_storage/004_btree:rules.directory-reserve": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "予約(n)",
+      "n 個のレコードのためにページディレクトリに見込む大きさ"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-switch-to-pessimistic": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "楽観モードの挿入",
+      "削除済みのレコードがある",
+      "再編成すれば入る量がレコードの大きさより小さい",
+      "再編成すれば入る量が 512 バイト (ページサイズの 1/32) より小さい",
+      "レコード数が 2 以上",
+      "そのまま入る量がレコードの大きさより小さい",
+      "悲観モードへ切り替える",
+      "切り替えない",
+      "削除で空いたレコードのリストの先頭か、空き領域に書く",
+      "再編成すれば入る量",
+      "レコードの大きさ",
+      "バイト",
+      "512 バイト",
+      "ページサイズの 1/32",
+      "レコード数",
+      "そのまま入る量",
+      "16 KB のページで、空き領域の先頭が 15000、削除済みが 0、レコード数が 100",
+      "データ量",
+      "予約",
+      "削除済みがない",
+      "1321 バイト以下のレコードは楽観モードで入る",
+      "それより大きいレコードは悲観モードに回る"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-early-split-also": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "クラスタ化インデックスのリーフノード",
+      "早めの分割 (挿入と分割の節) の条件も当てる"
+    ]
+  },
+  "011_storage/004_btree:rules.split-direction": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "分割位置と新しいノードの向きを決める",
+      "新しいレコードが最後の挿入の直後 (右方向)",
+      "新しいノードを右に置く",
+      "新しいレコードが最後の挿入の直前 (左方向)",
+      "新しいノードを左に置く",
+      "前半を新しいノードへ移す",
+      "(レコード数 + 2) / 2 番目 (小数を切り捨てる) のレコードから後ろを移す",
+      "キー 10〜90 の 9 レコードが入った満杯のリーフノード (ルートノードではない) で、右の兄弟ノードがないとき",
+      "直前に 90 を挿入し、続けて 100 を挿入する",
+      "右方向",
+      "新しいノードに 100 だけを置く",
+      "最後の挿入と離れた 55 を挿入する",
+      "5 番目の 50 から後ろを右へ移す",
+      "左に 10〜40、右に 50〜90 が残る",
+      "55 は右のノードに挿入する",
+      "55 は 50 より大きい"
+    ]
+  },
+  "011_storage/004_btree:rules.split-middle": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "右方向でも左方向でもない分割",
+      "分割位置",
+      "そこから後ろを移すレコードの番目",
+      "(レコード数 + 2) / 2"
+    ]
+  },
+  "011_storage/004_btree:rules.split-raised": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ツリーの高さを上げて分割する",
+      "右方向でも左方向でもない分割になる",
+      "分割するノードに最後の挿入位置が無い"
+    ]
+  },
+  "011_storage/004_btree:rules.split-right-position": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "右方向の分割で、新しいノードへ移すレコードを決める",
+      "挿入位置の後ろにレコードが 2 つ以上ある",
+      "挿入位置の 2 つ後ろのレコードから後ろを新しいノードへ移す",
+      "新しいレコードを新しいノードの先頭に置く",
+      "挿入位置の後ろのレコードも新しいノードへ移す",
+      "挿入位置の後ろのレコードの数",
+      "つ",
+      "挿入位置から、新しいノードへ移す最初のレコードまでの数"
+    ]
+  },
+  "011_storage/004_btree:rules.split-left-position": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "左方向の分割で、元のノードに残すレコードを決める",
+      "挿入位置が下端レコードでも先頭のレコードでもない",
+      "挿入位置のレコードから後ろを元のノードに残す",
+      "挿入位置の次のレコードから後ろを元のノードに残す"
+    ]
+  },
+  "011_storage/004_btree:rules.split-single-record": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "右方向でも左方向でもない分割で、レコードが 1 つしかないノード",
+      "右に置くレコード",
+      "ノードのレコードの数",
+      "つ",
+      "新しいレコード",
+      "小さい",
+      "元のレコード",
+      "大きい",
+      "新しいレコードだけ"
+    ]
+  },
+  "011_storage/004_btree:rules.split-retry": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "分割",
+      "分割しても入らず再試行する",
+      "レコードの合計サイズが半分になる位置で分ける",
+      "新しいノードを右に置く",
+      "レコードの合計サイズ"
+    ]
+  },
+  "011_storage/004_btree:rules.new-node-page": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "新しいノードのページを確保する",
+      "希望するページ番号",
+      "新しいノードの向き",
+      "右",
+      "元のページ番号 + 1",
+      "左",
+      "元のページ番号 − 1",
+      "元のページ番号"
+    ]
+  },
+  "011_storage/004_btree:rules.insert-after-split": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "分割の後、新しいレコードを挿入するノードを決める",
+      "新しいレコードが右のノードの先頭のレコードより小さい",
+      "左のノードに挿入する",
+      "右のノードに挿入する"
+    ]
+  },
+  "011_storage/004_btree:rules.early-split": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "クラスタ化インデックスのリーフノードへの挿入",
+      "レコード数が 2 以上",
+      "ページサイズの 1/16 + 新しいレコードの大きさ > 再編成すれば入る量",
+      "分割位置の規則で、右方向に当たる",
+      "分割位置の規則で、左方向に当たる",
+      "入る空きがあっても分割に進む (早めの分割)",
+      "ページサイズの 1/16",
+      "早めの分割で空けておく量",
+      "レコード数",
+      "ページサイズの 1/16 + 新しいレコードの大きさ",
+      "再編成すれば入る量",
+      "バイト",
+      "16 KB のページ",
+      "後の更新でレコードが伸びるときに使う",
+      "再編成すれば入る量が 1321 のノードで右方向の挿入",
+      "290 バイトは入る",
+      "300 バイトは、入る空きがあっても分割する"
+    ]
+  },
+  "011_storage/004_btree:rules.early-split-before-raise": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "早めの分割の判定には、ツリーの高さを上げる前のノードの最後の挿入位置を使う"
+    ]
+  },
+  "011_storage/004_btree:rules.split-propagate": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "分割",
+      "親ブランチノードが満杯",
+      "親も同じ手順で分割する"
+    ]
+  },
+  "011_storage/004_btree:rules.split-reach-root": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "分割の伝播",
+      "ルートノードまで伝播した",
+      "ツリーの高さを 1 段上げる",
+      "ツリーの高さ",
+      "段"
+    ]
+  },
+  "011_storage/004_btree:rules.split-always-fits": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "1 レコードが分割後の 2 つのノードのどちらかに必ず入る",
+      "1 レコード",
+      "空のノードの空き容量の半分",
+      "分割後のノード",
+      "つ",
+      "1 レコードが空のノードの空き容量の半分より小さい"
+    ]
+  },
+  "011_storage/004_btree:rules.sx-compatibility": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "SX と他のラッチ",
+      "他のラッチ",
+      "SX との関係",
+      "排除する",
+      "両立する",
+      "ノードの分割やマージをする操作の間も、リーフノードだけの操作は並行する"
+    ]
+  },
+  "011_storage/004_btree:rules.pessimistic-branch-latch": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モードで通るブランチノードは、降りる間はページラッチを取らず、降りる先のリーフノードを選んだ後、リーフノードのページを読む前に X で取る",
+      "降りる途中で、下のレベルの分割やマージが及ばないと分かったブランチノードより上のノード",
+      "ページラッチを取らない",
+      "ルートノード",
+      "SX 以上で取る",
+      "通るブランチノード",
+      "降りる先のリーフノードを選んだ後、リーフノードのページを読む前",
+      "segment のヘッダーを書く"
+    ]
+  },
+  "011_storage/004_btree:rules.branch-unreached-pointer-size": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モードで、降りる途中のブランチノードに下のレベルの分割やマージが及ぶかを判定する",
+      "判定に使うノードポインタの大きさは、たどるノードポインタの実際の大きさではなく、カラムの最大の長さから計算した最大の大きさ"
+    ]
+  },
+  "011_storage/004_btree:rules.branch-unreached-delete-only": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モードで、レコードを消すだけの操作 (e.g. パージの物理削除) が、降りる途中のブランチノードに下のレベルの分割やマージが及ぶかを判定する",
+      "ノードポインタを 1 つ消しても、ブランチノードのデータ量がマージの閾値を下回らない",
+      "そのレベルに他のノードがある",
+      "下のレベルの分割やマージが及ばないと判定する",
+      "消すノードポインタの数",
+      "つ",
+      "ノードポインタを 1 つ消した後の、ブランチノードのデータ量",
+      "マージの閾値"
+    ]
+  },
+  "011_storage/004_btree:rules.branch-unreached-insert-update": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モードで、挿入と更新が、降りる途中のブランチノードに下のレベルの分割やマージが及ぶかを判定する",
+      "ブランチノードのレコード数が、見積もった数の 2 倍より多い",
+      "たどるノードポインタが、ブランチノードの先頭にない",
+      "たどるノードポインタが、兄弟ノードがある側の下端レコードか上端レコードから、見積もった数より離れている",
+      "見積もった数のノードポインタを消しても、ブランチノードのデータ量がマージの閾値を下回らない",
+      "そのレベルに他のノードがある",
+      "再編成した後のブランチノードの空きが、ノードポインタ 2 つ分以上ある",
+      "再編成した後のブランチノードの空きが、ノードポインタ 1 つ分にページサイズの 1/32 を足した大きさ以上ある",
+      "見積もった数",
+      "消えうるノードポインタの数の見積もり。2^(レベル − 1) で、レベルが 7 を超えれば 64",
+      "再編成した後のブランチノードの空き",
+      "再編成すれば入る量の式で、予約の数を レコード数 + 2 にした値",
+      "下のレベルの分割やマージが及ばないと判定する",
+      "2^(レベル − 1)",
+      "レベルが 7 を超える",
+      "ブランチノードのレコード数",
+      "見積もった数 × 2",
+      "予約の数",
+      "レコード数 + 2",
+      "たどるノードポインタの、兄弟ノードがある側の下端レコードか上端レコードからの距離",
+      "見積もった数のノードポインタを消した後の、ブランチノードのデータ量",
+      "マージの閾値",
+      "ノードポインタ 2 つ分",
+      "ノードポインタ 1 つ分 + ページサイズの 1/32"
+    ]
+  },
+  "011_storage/004_btree:rules.branch-kept-same-key": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モードで、ユニークでないインデックスを挿入と更新の判定で降りる操作 (降り直すときの、レコードを消すだけの操作を含む) が、降りる途中のブランチノードでノードポインタをたどる",
+      "探すキーが、そのレベルで探した位置の前後どちらかのノードポインタのキーと全カラムで一致する",
+      "たどるノードポインタが、ブランチノードの先頭か末尾にある",
+      "たどるノードポインタのキーが、ブランチノードの先頭か末尾のノードポインタのキーと全カラムで一致する",
+      "そのレベルから下では、ページラッチを取らないノードを増やさない"
+    ]
+  },
+  "011_storage/004_btree:rules.delete-only-descend-again": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モードで、レコードを消すだけの操作が、降りる途中のブランチノードでノードポインタをたどる",
+      "たどるノードポインタが、ブランチノードの先頭にある",
+      "左の兄弟ノードがある",
+      "たどるノードポインタが、ブランチノードの末尾にある",
+      "右の兄弟ノードがある",
+      "それまでに通ったブランチノードのページラッチは取らない",
+      "挿入と更新の判定でルートノードから降り直す"
+    ]
+  },
+  "011_storage/004_btree:rules.tree-latch-release": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モード",
+      "ツリーラッチを途中で解放する条件",
+      "条件",
+      "解放する時点",
+      "リーフノードの分割で、分割後のノードに新しいレコードが入る",
+      "レコードを移す前",
+      "レコードの削除",
+      "マージを試みた後か、マージを試みないと決めた後か、空になったリーフノードを解放した後",
+      "悲観的な更新で、新しいレコードがノードに入った",
+      "マージを試みた後か、マージを試みないと決めた後",
+      "ツリー"
+    ]
+  },
+  "011_storage/004_btree:rules.tree-latch-release-retry": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "リーフノードの分割",
+      "分割後のノードに新しいレコードが入らない",
+      "ツリーラッチを持ったまま再試行する",
+      "2 回目の分割で、ツリーラッチを解放できるかを判定し直す",
+      "ツリー"
+    ]
+  },
+  "011_storage/004_btree:rules.tree-latch-keep": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "悲観モード",
+      "ツリーラッチを操作の終わりまで持つ条件",
+      "条件",
+      "ツリーラッチ",
+      "新しいレコードを右の兄弟ノードの先頭に挿入し、分割せずに終える",
+      "操作の終わりまで持つ",
+      "INPLACE でテーブルを作り直す間に、作り直す前のクラスタ化インデックスを変える",
+      "ツリー",
+      "操作の終わり"
+    ]
+  },
+  "011_storage/004_btree:rules.page-latch-kept": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ツリーラッチを途中で解放しても、ページラッチは操作の終わりまで持つ",
+      "ページ",
+      "操作の終わり",
+      "ルートノード",
+      "ルートノードのページラッチも解放しない",
+      "segment のヘッダーを持つページを変えていることが多い"
+    ]
+  },
+  "011_storage/004_btree:rules.no-tree-latch-keep-by-page-kind": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "圧縮ページ、内部一時テーブル、ページ外格納についてツリーラッチを解放しない条件は持たない",
+      "圧縮ページ、内部一時テーブル、ページ外格納を持たない"
+    ]
+  },
+  "011_storage/004_btree:rules.no-tree-x-latch": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ツリーラッチを X で取る場面は持たない"
+    ]
+  },
+  "011_storage/004_btree:rules.unique-key-columns": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードの位置を一意に決めるキーのカラム数",
+      "インデックス",
+      "キーのカラム数",
+      "クラスタ化",
+      "主キーのカラム数",
+      "セカンダリ",
+      "全カラム"
+    ]
+  },
+  "011_storage/004_btree:rules.segment-per-level": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ノードを確保する segment",
+      "ノード",
+      "確保する segment",
+      "リーフノード",
+      "リーフノード用の segment",
+      "ブランチノード",
+      "ブランチノード用の segment",
+      "ルートノード",
+      "ルートノードは、リーフノードである間もブランチノード用の segment のページを使う"
+    ]
+  },
+  "011_storage/004_btree:rules.clustered-key-is-primary-key": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "クラスタ化インデックスのキーは常に主キー"
+    ]
+  },
+  "011_storage/004_btree:rules.search-from-root": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "検索は常にルートノードから降りる"
+    ]
+  },
+  "011_storage/004_btree:rules.update-primary-key": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "主キーのカラムを変える更新",
+      "古いレコードに削除マークを付ける",
+      "新しいレコードを挿入する"
+    ]
+  },
+  "011_storage/004_btree:rules.update-secondary-key": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "セカンダリインデックスの、キーのカラムが変わる更新",
+      "古いレコードに削除マークを付ける",
+      "新しいレコードを挿入する"
+    ]
+  },
+  "011_storage/004_btree:rules.optimistic-delete": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "楽観モードの削除",
+      "ルートノードから消す",
+      "成功する",
+      "消した後のノードがアンダーフローせず、そのレベルに他のノードがある",
+      "成功しない"
+    ]
+  },
+  "011_storage/004_btree:rules.merge-needs-fit": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "マージ",
+      "兄弟ノードを再編成しても入らない",
+      "マージしない"
+    ]
+  },
+  "011_storage/004_btree:rules.merge-relink": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "マージ",
+      "マージで消えるノードを指していたノードポインタを親ブランチノードから消す",
+      "リーフノードの連結リストを繋ぎ直す"
+    ]
+  },
+  "011_storage/004_btree:rules.underflow": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "アンダーフローは、ノードのデータ量がマージの閾値を下回ることを指す",
+      "ノードのデータ量",
+      "マージの閾値"
+    ]
+  },
+  "011_storage/004_btree:rules.merge-threshold": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "マージの閾値",
+      "ページサイズ × 50 / 100",
+      "バイト",
+      "16 KB のページ"
+    ]
+  },
+  "011_storage/004_btree:rules.try-merge": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ルートノード以外のノード",
+      "アンダーフローした",
+      "そのレベルにノードが 1 つしかない",
+      "マージを試みる",
+      "データ量によらず、レコードを親へ持ち上げる",
+      "ルートノードを縮退させる",
+      "マージを試みない",
+      "そのレベルのノード",
+      "つ"
+    ]
+  },
+  "011_storage/004_btree:rules.can-merge": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "兄弟ノードへマージできるのは、データ量 ≤ 空のノードの空き容量 − (兄弟ノードのデータ量 + 予約(兄弟ノードのレコード数 + 自分のレコード数)) が成り立つとき",
+      "データ量",
+      "空のノードの空き容量 − (兄弟ノードのデータ量 + 予約(兄弟ノードのレコード数 + 自分のレコード数))",
+      "予約(n)",
+      "ノードの節の予約と同じ式",
+      "16 KB のページで、データ量 8000、レコード数 40 のノードを左の兄弟ノードへマージするとき、左の兄弟ノードのデータ量は 7000、レコード数は 35 とする",
+      "アンダーフローしている",
+      "予約",
+      "左の兄弟ノードに入る量",
+      "左の兄弟ノードへマージできる"
+    ]
+  },
+  "011_storage/004_btree:rules.merge-reorganize-sibling": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "マージでレコードを移す",
+      "兄弟ノードの空き領域にそのまま入らない",
+      "兄弟ノードを再編成する",
+      "移す"
+    ]
+  },
+  "011_storage/004_btree:rules.merge-left": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "左の兄弟ノードへのマージ",
+      "全レコードを左の兄弟ノードの末尾に移す",
+      "親ブランチノードから自分を指すノードポインタを消す"
+    ]
+  },
+  "011_storage/004_btree:rules.merge-right": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "右の兄弟ノードへのマージ",
+      "全レコードを右の兄弟ノードの先頭に移す",
+      "親ブランチノードで自分を指していたノードポインタを右の兄弟ノードへ向ける",
+      "右の兄弟ノードの元のノードポインタを消す"
+    ]
+  },
+  "011_storage/004_btree:rules.no-redistribute": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "兄弟ノードからレコードを移して、ノードのデータ量をそろえる操作は持たない"
+    ]
+  },
+  "011_storage/004_btree:rules.update-switch-to-pessimistic": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "楽観的な更新",
+      "新しいレコードの大きさが、空のノードの空き容量の半分以上",
+      "データ量 − 古いレコードの大きさ + 新しいレコードの大きさ が、マージの閾値を下回る",
+      "レコード数が 2 以上",
+      "古いレコードの大きさ + 再編成すれば入る量 が 512 バイトより小さい",
+      "古いレコードの大きさ + 再編成すれば入る量 が新しいレコードより小さい",
+      "悲観モードへ切り替える",
+      "新しいレコードの大きさ",
+      "空のノードの空き容量の半分",
+      "バイト",
+      "16 KB のページ",
+      "データ量 − 古いレコードの大きさ + 新しいレコードの大きさ",
+      "マージの閾値",
+      "レコード数",
+      "古いレコードの大きさ + 再編成すれば入る量",
+      "新しいレコード"
+    ]
+  },
+  "011_storage/004_btree:rules.optimistic-update": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "楽観的な更新",
+      "古いレコードを消す",
+      "領域を削除で空いたレコードのリストに繋ぐ",
+      "新しいレコードを挿入する"
+    ]
+  },
+  "011_storage/004_btree:rules.optimistic-update-reorganize": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "楽観的な更新で新しいレコードを挿入する",
+      "入らない",
+      "ノードを再編成する",
+      "新しいレコードを挿入する"
+    ]
+  },
+  "011_storage/004_btree:rules.update-keeps-structure": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "その場で書き換えるときと楽観的な更新",
+      "ノードの分割もマージも起きない"
+    ]
+  },
+  "011_storage/004_btree:rules.varbinary-compare": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "格納したバイト列を先頭から符号なしで比べる",
+      "短い方の長さまで等しい",
+      "短い方を小さいとする"
+    ]
+  },
+  "011_storage/004_btree:rules.min-record-is-smallest": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "そのレベルの左端の先頭レコード (最小レコードの印を持つノードポインタ) は、どのキーよりも小さいとする"
+    ]
+  },
+  "011_storage/004_btree:rules.binary-search-carry": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページ内の二分探索では、両端のレコードと一致したカラム数を持ち越し、一致したカラムを比べ直さない"
+    ]
+  },
+  "011_storage/004_btree:rules.collation-only": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "照合順序は utf8mb4_0900_ai_ci だけで、VARCHAR のキーの順序もこの照合順序で決まる"
+    ]
+  },
+  "011_storage/004_btree:rules.collation-compare": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "utf8mb4_0900_ai_ci は、文字列を Unicode 照合アルゴリズム 9.0.0 の第 1 重みの並びに変え、並びを先頭から比べる",
+      "文字列を Unicode 照合アルゴリズム 9.0.0 の第 1 重みの並びに変える",
+      "並びを先頭から比べる",
+      "第 1 重みが 0 のもの (アクセントの結合文字など)",
+      "読み飛ばす",
+      "第 1 重み"
+    ]
+  },
+  "011_storage/004_btree:rules.collation-first-difference": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "最初に違った重みの大小を結果にする",
+      "片方の並びが先に尽きた",
+      "尽きた方を小さいとする"
+    ]
+  },
+  "011_storage/004_btree:rules.collation-ignore-case-accent": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "第 2 重みと第 3 重みは比べず、大文字と小文字、アクセントの違いは比べない",
+      "違いは第 2 重みと第 3 重みにある",
+      "3 つは等しい",
+      "第 1 重みの並びはどれも 0x1C47 だけ",
+      "'ab' と 'B'",
+      "'ab' は 'B' より小さい",
+      "'ab' は 0x1C47 0x1C60、'B' は 0x1C60"
+    ]
+  },
+  "011_storage/004_btree:rules.collation-no-pad": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "末尾の空白を詰めずに比べる (NO PAD)",
+      "'a' と 'a '",
+      "'a' は 'a ' より小さい",
+      "空白の第 1 重みは 0x0209"
+    ]
+  },
+  "011_storage/004_btree:rules.version-info": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "足されたバージョン、消されたバージョン、既定値、物理的な位置は、カラムのエンジン固有の情報に持つ"
+    ]
+  },
+  "011_storage/004_btree:rules.added-version": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "足すカラムの足されたバージョンを、現在の行バージョン + 1 にする",
+      "足すカラムの足されたバージョン",
+      "現在の行バージョン + 1"
+    ]
+  },
+  "011_storage/004_btree:rules.no-row-id": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "行 ID の欄を持たない"
+    ]
+  },
+  "011_storage/004_btree:rules.no-null-bitmap": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "NULL ビットマップは常に 0 バイト",
+      "NULL ビットマップの大きさ",
+      "バイト"
+    ]
+  },
+  "011_storage/004_btree:rules.no-off-page": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページ外格納を持たず、長さの配列の外部格納フラグは常に 0 にする",
+      "長さの配列の外部格納フラグ"
+    ]
+  },
+  "011_storage/004_btree:rules.no-instant-add-flag": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "8.0.29 より前の INSTANT ADD の印は使わない"
+    ]
+  },
+  "011_storage/004_btree:layouts.clustered-record": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "クラスタ化インデックスのレコード",
+      "レコードの起点",
+      "主キーのカラム",
+      "トランザクション ID",
+      "ロールバックポインタ",
+      "非キーのカラム"
+    ]
+  },
+  "011_storage/004_btree:layouts.page": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページの配置",
+      "ページの先頭",
+      "16 KB のページ",
+      "ファイルヘッダー",
+      "どのページにもある共通のヘッダー",
+      "ページヘッダー",
+      "ページヘッダーの欄",
+      "下端レコード",
+      "レコードヘッダー",
+      "固定の文字列",
+      "infimum と 0x00",
+      "上端レコード",
+      "レコードの領域",
+      "可変",
+      "確保した順にレコードを積む",
+      "空き領域の先頭の手前",
+      "空き領域",
+      "ページディレクトリ",
+      "トレーラー",
+      "2 × スロット数",
+      "どのページにもある共通のトレーラー"
+    ]
+  },
+  "011_storage/004_btree:layouts.page-header": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページヘッダーの欄",
+      "ページの先頭",
+      "スロット数",
+      "ページディレクトリのスロット数",
+      "空き領域の先頭",
+      "次にレコードを積む位置のオフセット",
+      "確保済みのレコード数",
+      "数 (下端レコードと上端レコード、削除済みを含む)",
+      "下位 15",
+      "最上位ビット",
+      "最上位",
+      "削除で空いたレコードのリストの先頭",
+      "リストの先頭のレコードのオフセット",
+      "なし",
+      "削除済みの合計バイト数",
+      "削除で空いたレコードの大きさの合計",
+      "最後の挿入位置",
+      "最後に挿入したレコードのオフセット",
+      "挿入の方向",
+      "左",
+      "右",
+      "方向なし",
+      "同じ方向の挿入数",
+      "同じ方向に続いた挿入の数",
+      "レコード数",
+      "下端レコードと上端レコードを除いたレコードの数",
+      "最大のトランザクション ID",
+      "セカンダリインデックスのリーフノード",
+      "レベル",
+      "リーフノード",
+      "インデックス ID",
+      "このノードを持つインデックスの ID",
+      "リーフノード用の segment ヘッダー",
+      "ルートノード",
+      "ブランチノード用の segment ヘッダー"
+    ]
+  },
+  "011_storage/004_btree:layouts.secondary-record": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "セカンダリインデックスのレコード",
+      "レコードの起点",
+      "キーのカラム",
+      "キーに含まれない主キーのカラム"
+    ]
+  },
+  "011_storage/004_btree:layouts.before-origin": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードの起点の前に置くもの",
+      "レコードの起点",
+      "レコードヘッダー",
+      "レコードヘッダーの 5 バイト",
+      "行バージョン",
+      "レコードを書くときの、テーブルの現在の行バージョン",
+      "行バージョンのあるテーブルの、クラスタ化インデックスのリーフノードのレコード",
+      "NULL ビットマップ",
+      "常に 0 バイト",
+      "長さの配列",
+      "可変"
+    ]
+  },
+  "011_storage/004_btree:layouts.length-two-bytes": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "長さの配列の 2 バイトの長さ",
+      "2 バイトの長さ",
+      "起点に近い方のバイトの 0x80",
+      "立てる",
+      "0x40 のビット",
+      "外部格納の印",
+      "長さ",
+      "残りの 14 ビット",
+      "長さを置く"
+    ]
+  },
+  "011_storage/004_btree:layouts.record-header": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードヘッダーの 5 バイト",
+      "レコードの起点",
+      "情報ビット",
+      "上位 4",
+      "レコードの印",
+      "最小レコード (そのレベルの左端の先頭レコード)",
+      "削除マーク",
+      "行バージョンあり",
+      "8.0.29 より前の INSTANT ADD の印",
+      "所有数",
+      "下位 4",
+      "スロットの所有者",
+      "通し番号",
+      "上位 13",
+      "ページ内の通し番号",
+      "下端レコード",
+      "上端レコード",
+      "種類",
+      "下位 3",
+      "レコードの種類",
+      "通常",
+      "ノードポインタ",
+      "次のレコード",
+      "次のレコードの起点までの相対値"
+    ]
+  },
+  "src/pages/layouts/band-level.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "後ろへ伸びる →",
+      "← 前へ伸びる",
+      "種類",
+      "起点"
+    ]
+  },
+  "src/pages/layouts/band.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "左からの並びは、アドレスの順ではない",
+      "バイト",
+      "ビット",
+      "長さの記載なし",
+      "{…}{…}ビット",
+      "{…} と {…} ビット",
+      "{…} から"
+    ]
+  },
+  "src/pages/layouts/common-layouts.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ファイルヘッダー",
+      "ファイルヘッダーの欄",
+      "ページの先頭",
+      "チェックサム",
+      "crc32 の値",
+      "ページ番号",
+      "テーブルスペースの中のページ番号",
+      "前のページ番号",
+      "同じレベルの前のページ (先頭のページではサーバーのバージョン)",
+      "次のページ番号",
+      "同じレベルの次のページ (先頭のページではテーブルスペース形式のバージョン)",
+      "ページを最後に変えた mini-transaction の終了 LSN",
+      "ページ型",
+      "下のページ型の値",
+      "インデックス",
+      "フラッシュ LSN",
+      "システムテーブルスペースの先頭のページでは、正常終了時の LSN",
+      "テーブルスペース ID",
+      "このページがあるテーブルスペースの ID",
+      "トレーラー",
+      "トレーラーの欄",
+      "ページの末尾",
+      "ヘッダーのチェックサムと同じ値",
+      "Page LSN の下位",
+      "ヘッダーの Page LSN の下位 4 バイト"
+    ]
+  },
+  "src/pages/layouts/field-table.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "{…} (値は {…})",
+      "{…}まで",
+      "欄",
+      "位置 ({…}{…}からの{…})",
+      "ビット数",
+      "バイト数",
+      "位置",
+      "長さ",
+      "意味",
+      "値は {…}"
+    ]
+  },
+  "src/pages/layouts/layout-view.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "長さが決まっていない",
+      "{…}の欄"
+    ]
+  },
+  "src/pages/layouts/levels.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードの領域",
+      "{…}から",
+      "{…} の{…} ビット",
+      "ビッグエンディアン",
+      "リトルエンディアン",
+      "2 バイト以上の値は{…}",
+      "レコード",
+      "カラムの長さ"
+    ]
+  },
+  "src/pages/layouts/meta.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "バイト配置",
+      "どの欄が、どの順に、何バイトで並ぶか"
+    ]
+  },
+  "src/pages/layouts/position.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "最上位",
+      "最下位",
+      "上位",
+      "と",
+      "{…} の{…} ビット",
+      "{…}から{…} {…} 番目",
+      "先頭方向へ",
+      "後ろへ",
+      "「{…}」の直後",
+      "「{…}」の直前",
+      "{…}から{…}まで"
+    ]
+  },
+  "src/pages/layouts/view.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "行バージョン",
+      "あるとき",
+      "使うとき"
+    ]
+  },
+  "src/pages/operate/controls.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "キー",
+      "検索",
+      "挿入",
+      "更新",
+      "削除",
+      "ここから走査",
+      "行数の見積もり",
+      "パージ (削除マーク {…} 件)",
+      "レコードの大きさ",
+      "1 マスで挿入",
+      "2 マスで挿入",
+      "{…} 以上",
+      "以下",
+      "区間の上限",
+      "見積もる",
+      "走査する向き",
+      "大きい方へ",
+      "小さい方へ",
+      "更新後の大きさ 変えない 1 マス 2 マス",
+      "値を更新",
+      "変更後のキー",
+      "キーを変更",
+      "例で見る",
+      "ツリーを作り直す",
+      "最初のツリー",
+      "空のツリー"
+    ]
+  },
+  "src/pages/operate/examples.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "65 をノードの途中に挿入して分割",
+      "90 を末尾に挿入して分割",
+      "80 を末尾に挿入して、空きがあっても早めに分割",
+      "85 を右の兄弟ノードに挿入して分割を避ける",
+      "85 を挿入してルートノードまで分割",
+      "2 マスの 25 を、ノードを詰め直して挿入",
+      "60 を大きくする更新で分割",
+      "50 を小さくする更新でマージ",
+      "逆順の走査 (小さい方へ) の途中で、別の操作が 60 を消す",
+      "逆順の走査 (小さい方へ) の途中で、左のリーフノードがマージされる",
+      "逆順の走査 (小さい方へ) で、左のリーフノードのラッチを取る前に、そのノードが分割される",
+      "15 から 155 の行数を、途中から見積もる",
+      "パージで左の兄弟ノードへマージ",
+      "パージでツリーが低くなる"
+    ]
+  },
+  "src/pages/operate/explanation.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "対象を読むだけのとき",
+      "ノードの分割やマージをするとき",
+      "対象を書き換えるとき",
+      "無し",
+      "楽観モード",
+      "リーフノードだけ",
+      "ツリーラッチを S (リーフノードのページラッチを取ったら解放する)、リーフノードのページラッチを X",
+      "悲観モード",
+      "複数のノード (分割やマージで、ノードの数や親子のつながりが変わる)",
+      "ツリーラッチを SX (途中で解放する条件に当たれば、操作の終わりより先に解放する)、通るブランチノード、リーフノード、左右の兄弟ノードのページラッチを X",
+      "ある値より大きい範囲を、小さい方から読む (WHERE id > 20)",
+      "等しいキーを探す (WHERE id = 20)。ある値以上の範囲を、小さい方から読む (WHERE id >= 20)",
+      "ある値より小さい範囲を、大きい方から読む (WHERE id < 20 ORDER BY id DESC)",
+      "挿入する位置を探す。ある値以下の範囲を、大きい方から読む (WHERE id <= 20 ORDER BY id DESC)",
+      "このモードで検索する例",
+      "楽観モードと悲観モード",
+      "多くの操作はリーフノードを変えるだけで終わるので、まず楽観モードで試し、それで済まないときだけ悲観モードに切り替える。最初から悲観モードにすると、SX は同時に 1 つの操作しか持てないので、分割もマージもしない操作どうしまで順番待ちになる",
+      "モード",
+      "変えるもの",
+      "取るラッチ",
+      "色の付いた行が、このステップのモード",
+      "色の付いた行が、このステップに当てはまる",
+      "等しいキーがあっても選ばない理由: 複数のカラムからなるキーを、先頭のカラムの値だけで探すことがある。そのとき、同じ値のレコードが左の子ノードの末尾にもありうるので、等しいキーの子ノードへ直接降りると見落とす。左の子ノードから探し、そこに無ければ右隣のリーフノードへ移る",
+      "ラッチ",
+      "並行する操作が同じノードを同時に変えて、中身が食い違うのを防ぐ。ノードを読み書きする間だけ持つもので、トランザクションが終わるまで持つロックとは別のもの",
+      "ツリーラッチはツリー全体のノードの数と親子のつながりを、ページラッチ はノード 1 つを守る",
+      "種類",
+      "使うとき",
+      "ほかの操作が同時に持てるラッチ",
+      "ラッチ ({…})",
+      "色の付いた行が、このステップで取る種類"
+    ]
+  },
+  "src/pages/operate/frame-text.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "はい",
+      "いいえ",
+      "ここで終わる",
+      "{…} を検索する",
+      "2 マスの {…} を挿入する",
+      "{…} を挿入する",
+      "{…} の値を更新する",
+      "{…} を {…} マスの値に更新する",
+      "{…} のキーを {…} に変える",
+      "{…} 以上 {…} 以下の行数を見積もる",
+      "{…} を削除する",
+      "{…} から{…}へ走査する",
+      "小さい方",
+      "大きい方",
+      "パージする"
+    ]
+  },
+  "src/pages/operate/holes.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "余り",
+      "跡"
+    ]
+  },
+  "src/pages/operate/latches.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "{…}ラッチ ({…})",
+      "ツリー"
+    ]
+  },
+  "src/pages/operate/marks.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "保存した位置 ({…} の前)",
+      "最後の挿入",
+      "ここで分ける"
+    ]
+  },
+  "src/pages/operate/meta.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "シミュレーション",
+      "検索・挿入・更新・削除・走査をすると、B+Tree の中で何がどの順に起き、ツリーはどう変わるか"
+    ]
+  },
+  "src/pages/operate/min-hint.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "どのキーよりも小さいとする印",
+      "どんなに小さいキーを探しても、左端の子ノードへ降りられる"
+    ]
+  },
+  "src/pages/operate/node/header-fields.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコード数",
+      "最後の挿入位置",
+      "無し",
+      "挿入の方向",
+      "同じ方向の挿入数",
+      "削除済みの合計",
+      "レコード {…} 個分",
+      "ページの変更回数"
+    ]
+  },
+  "src/pages/operate/node/heap-row.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "空き {…} 番目",
+      "書く前",
+      "レコードの領域 (確保した順に並ぶ。上の数は通し番号)",
+      "↑ 空き領域の先頭"
+    ]
+  },
+  "src/pages/operate/node/node-delete.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "最後の挿入位置の隣を試し、{…} を見つける",
+      "右方向の挿入が {…} 回続いているので、二分探索の前に、最後の挿入位置の隣を試す。{…} は最後に挿入したレコードなので、二分探索は要らない",
+      "{…} を探す",
+      "{…}所有者のキーが {…} 以下の最後のスロットは、スロット {…}。{…}",
+      "{…} は最後に挿入したレコードではないので、二分探索する。",
+      "その所有者が {…}",
+      "その所有者の{…}から順に辿ると、{…} が見つかる",
+      "上隣のスロットから、レコードを 1 つ移す",
+      "スロット {…} は {…} 個で、{…} 個を下回る。スロット {…} は {…} 個あるので、その先頭の {…} をスロット {…} の所有者にする。レコードは動かさない",
+      "上隣のスロットとまとめる",
+      "スロット {…} は {…} 個で、{…} 個を下回る。スロット {…} は {…} 個で、{…} 個以下なので、2 つを {…} 個の 1 つのスロットにする",
+      "{…} のほかにレコードが無いので、1 つずつ外さずに、レコードの領域とスロットを最初の状態に戻す",
+      "変更回数が増えるので、このノードに位置を保存した走査は、保存した位置をそのまま使えないと分かる",
+      "rows.レコードを消す",
+      "{…}の次を{…}にする。{…} は、どのレコードからもつながらなくなる",
+      "スロット {…} は {…} を指しているので、直前の{…}を指すようにする",
+      "スロット {…} の所有数は {…} 個になる",
+      "通し番号 {…} の領域が、リストの 1 番目になる。次の挿入は、この領域から使う",
+      "この画面のレコードはどれも同じ大きさなので、レコード {…} 個分になる",
+      "レコード数を 1 減らす",
+      "レコード数は {…} になる{…}",
+      "。スロット {…} は {…} 個で、{…} 個を下回らないので、ここで終わる",
+      "末尾のスロットは、そのままにする",
+      "スロット {…} は {…} 個で、{…} 個を下回る。末尾のスロットは 1 個から 8 個でよく、上隣のスロットも無いので、移すこともまとめることもしない"
+    ]
+  },
+  "src/pages/operate/node/node-insert.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "最後の挿入位置の隣を試し、{…} を挿入する位置を見つける",
+      "右方向の挿入が {…} 回続いているので、二分探索の前に、最後に挿入した {…} の隣を試す。{…} は {…} とその次の{…}の間に入るので、二分探索は要らない",
+      "{…} を挿入する位置を探す",
+      "{…}所有者のキーが {…} 以下の最後のスロットは、スロット {…}。その所有者の{…}から順に辿り、{…} 以下で最も大きい{…}にカーソルを置く",
+      "最後に挿入したレコードの直後には入らないので、二分探索する。",
+      "削除で空いたレコードのリストの先頭から、新しいレコードの領域を取る",
+      "空き領域から、新しいレコードの領域を取る",
+      "リストの先頭を次に進める。新しいレコードは、この領域の通し番号 {…} を引き継ぐ",
+      "削除で空いた領域が無いので、空き領域の先頭を進めて取る。通し番号は {…} になる",
+      "{…} 個になったので、前の {…} 個を新しいスロット {…} に、残りの {…} 個をスロット {…} に分ける。レコードは動かさず、{…} 番目の {…} を新しいスロットの所有者にする",
+      "通し番号 {…} の領域に {…} を書く。どのレコードからもつながっていないので、まだ検索では見つからない",
+      "{…} の次を{…}に、{…}の次を {…} にする。ほかのレコードは動かさないので、領域の並びはキーの順にならない",
+      "レコード数は {…} になる",
+      "{…}ので、{…} の挿入の方向は「{…}」になる。同じ方向の挿入数は {…}",
+      "最後の挿入位置が無い",
+      "最後に挿入したのは {…} な",
+      "新しいレコードを所有するスロットの、所有数を 1 増やす",
+      "{…} はスロット {…} の区間に入る。スロット {…} の所有数は {…} 個で、上限の {…} 個を{…}",
+      "超える",
+      "超えない"
+    ]
+  },
+  "src/pages/operate/node/node-page.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "左",
+      "右",
+      "方向なし",
+      "下端レコード",
+      "上端レコード"
+    ]
+  },
+  "src/pages/operate/node/node-run.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "{…} は、このノードに無い",
+      "{…} は、もうこのノードにある",
+      "ノードが満杯で、挿入するには分割が要る",
+      "挿入",
+      "削除",
+      "{…} を{…}する",
+      "45 を挿入してスロットを分割",
+      "削除で空いた領域に 45 を挿入",
+      "続けて末尾に挿入するときの近道",
+      "10 を削除して、上隣のスロットから 1 つ移す",
+      "20 を削除して、上隣のスロットとまとめる",
+      "70 を削除しても、末尾のスロットは均さない",
+      "スロットの所有者の 40 を削除",
+      "最後の 1 件を削除"
+    ]
+  },
+  "src/pages/operate/node/node-tab.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "キー",
+      "{…}できない: {…}",
+      "例で見る",
+      "ノードを作り直す",
+      "最初のノード",
+      "空のノード",
+      "このステップで見ているもの",
+      "読んだレコード",
+      "このステップで変わったもの",
+      "削除で空いた領域。1 番目から順に、次の挿入で使う"
+    ]
+  },
+  "src/pages/operate/node/node-view.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "スロット {…}",
+      "{…} 個",
+      "ノードの中",
+      "ページディレクトリ (スロットは、所有する区間の最後のレコードを指す)",
+      "レコード",
+      "▲ カーソル"
+    ]
+  },
+  "src/pages/operate/page-directory.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "下端レコード",
+      "上端レコード",
+      "ページディレクトリとスロット",
+      "ノードの中のレコードは次のレコードへのつながりしか持たないので、それだけでは先頭から順に辿ることになる。 ページディレクトリは、途中のレコードから辿り始めるための、レコードの位置の一覧",
+      "スロットは、その一覧の 1 つの欄。連続する 4〜8 個のレコードを所有し、そのうち最後のレコードの位置を持つ (先頭のスロットは下端レコードだけ、末尾のスロットは上端レコードを含む 1〜8 個を所有する)",
+      "例: 10 件のレコードがあるノードで、{…} を探す",
+      "スロット {…}",
+      "二分探索: スロットが指すレコードのキーと比べて、範囲を半分ずつ絞る。{…} は 40 より大きく 80 以下なので、スロット {…} が所有する区間にある",
+      "線形に辿る: その区間のレコードを、前から 1 つずつ比べる。50、60 の順に比べて見つかる"
+    ]
+  },
+  "src/pages/operate/page.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ツリー全体",
+      "ノードの中"
+    ]
+  },
+  "src/pages/operate/player.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "前のステップ",
+      "次のステップ",
+      "{…}: {…} / {…} ステップ目",
+      "上のボタンで操作すると、処理を 1 ステップずつ見られる",
+      "処理のステップ",
+      "{…}ときの処理",
+      "操作すると、処理のステップと、判定で通らなかった分岐がここに並ぶ"
+    ]
+  },
+  "src/pages/operate/record.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "値{…}",
+      "削除"
+    ]
+  },
+  "src/pages/operate/rule-title.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "検索のモード",
+      "ブランチノードでの検索のモード",
+      "主キーの重複",
+      "同じキーのレコードがあるときの挿入",
+      "削除マークの付いたレコードの再利用",
+      "悲観モードで探し直した後の判定",
+      "最後の挿入位置の記録",
+      "最後の挿入位置のリセット",
+      "レコードを移した後の最後の挿入位置",
+      "早めの分割",
+      "右の兄弟ノードへの挿入",
+      "右の兄弟ノードに挿入した後のノードポインタ",
+      "新しいノードの向き",
+      "右方向の分割位置",
+      "左方向の分割位置",
+      "分割後にレコードを挿入するノード",
+      "親ブランチノードの分割",
+      "ルートノードの分割",
+      "ツリーの高さの上げ方",
+      "ルートノードのページ番号",
+      "主キーの更新",
+      "楽観モードで消せる条件",
+      "左の兄弟ノードへのマージ",
+      "右の兄弟ノードへのマージ",
+      "マージした後のつなぎ直し",
+      "マージできない条件",
+      "悲観モードでブランチノードに取るラッチ",
+      "挿入と更新で、分割やマージが及ばないブランチノード",
+      "レコードを消すだけの操作で、分割やマージが及ばないブランチノード",
+      "ルートノードから降り直す条件",
+      "ツリーラッチを途中で解放する条件",
+      "2 回目の分割までのツリーラッチ",
+      "ツリーラッチを途中で解放しない条件",
+      "ページラッチを持つ期間",
+      "レコードを書く場所",
+      "再編成の条件",
+      "楽観モードでの更新",
+      "更新での再編成",
+      "更新で悲観モードに切り替える条件",
+      "位置の保存",
+      "マージを試みる条件",
+      "マージ先の再編成",
+      "2 回目の分割の位置",
+      "逆順の走査でラッチを取る順",
+      "左のリーフノードのページ番号の読み方",
+      "ページの変更回数が違うときの探し直し",
+      "左の兄弟ノードでなくなっていたときの探し直し",
+      "位置の保存の仕方",
+      "ページの変更回数",
+      "探し直すときの検索のモード",
+      "区間の端を探す検索のモード",
+      "下限と上限の間の数え方",
+      "見積もりの式",
+      "見積もりの上限",
+      "下限のレコードの数え方",
+      "最後の挿入位置の隣を先に試す条件",
+      "レコードのつなぎ方",
+      "挿入の方向の決め方",
+      "スロットが所有するレコードの数",
+      "スロットの分割",
+      "スロットの所有者",
+      "所有数を書く場所",
+      "スロットの均し方",
+      "削除で空いた領域のつなぎ方",
+      "ノードを作り直しても残す値",
+      "隣のリーフノードへの移動"
+    ]
+  },
+  "src/pages/operate/saved-position.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "永続カーソルが保存した位置",
+      "レコードのキー",
+      "レコードとの関係",
+      "前",
+      "ブロック",
+      "ページ {…} を置くブロック",
+      "ページの変更回数",
+      "(ページは解放された)",
+      "(今は {…})"
+    ]
+  },
+  "src/pages/operate/simulate/delete.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードがあった場所は、削除で空いた領域として残る。次に挿入するレコードがそこに入る大きさなら、その場所を使う",
+      "レコードに削除マークを付ける",
+      "{…} のレコードは、パージが消すまでノードに残る。この画面のツリーは 1 本なので、セカンダリインデックスのステップで変わるものは無い",
+      "先に削除マークを付けた {…} を選ぶ。この画面では、どの Read View からも見えないものとして進める",
+      "リーフノードだけで消せる",
+      "ルートノードから消すときは、残りの量によらない",
+      "消した後もレコードが {…} マス残り、ノードの半分の {…} マスを下回らない",
+      "リーフノードだけでは消せないので、悲観モードで消す",
+      "消すとレコードが {…} マスになり、ノードの半分の {…} マスを下回る",
+      "{…} は、そのレベルにただ 1 つのノード",
+      "{…} を指すノードポインタも、親から消える",
+      "レコードの削除",
+      "ツリーの形を変える処理は、ここまでで済んでいる"
+    ]
+  },
+  "src/pages/operate/simulate/descend.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ページ {…}",
+      "検索のモード LE で探す",
+      "検索のモード GE で探す",
+      "検索のモード L で探す",
+      "検索のモード G で探す",
+      "以下の",
+      "より小さい",
+      "検索のモードは G で、ブランチノードでは LE に替えて探す",
+      "検索のモードは GE で、ブランチノードでは L に替えて探す",
+      "持っているラッチをすべて解放する",
+      "mini-transaction (ページのラッチと redo ログを 1 つにまとめる単位) をコミットするときに、まとめて解放する",
+      "ルートノード",
+      "リーフノード",
+      "子ノード",
+      "通ってきた{…} のラッチは、まだ持っている。",
+      "降りる先の左にある{…} のページラッチを {…} で取る",
+      "降りる先の{…} で下端レコードに着いたら、{…} へ移る。ラッチは左から右の順に取るので、先に取っておく",
+      "{…}のページラッチを {…} で取る{…}",
+      "(楽観モード)",
+      "{…}{…} を書き換えるので X で取る。持っている間、ほかの操作は{…} を読むことも書き換えることもできない",
+      "{…}{…} を読むだけなので S で取る。ほかの操作も、同時に{…} を読める",
+      "「最小」",
+      "{…}。{…} {…}キーのうち、一番大きいのは{…}{…}なので、{…}が指す{…} へ降りる{…}",
+      "(「最小」はどのキーよりも小さいとする)",
+      "ツリーラッチ{…}を解放する",
+      "と、通ったブランチノードのページラッチ",
+      "ここから先は、リーフノードのページラッチだけを持つ",
+      "ツリー全体に 1 つあるラッチ。S は S とも SX とも同時に持てるので、ほかの操作と並行して進められる",
+      "{…} から、降りる先の子ノードを選ぶ",
+      "隣のリーフノードのページラッチを {…} で取る",
+      "前後のつながりを使って、隣の{…} へ移る。ルートノードから探し直すことはしない",
+      "{…} のページラッチを解放し、{…} へ移る"
+    ]
+  },
+  "src/pages/operate/simulate/edit.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "右",
+      "方向なし",
+      "左"
+    ]
+  },
+  "src/pages/operate/simulate/estimate.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "下限",
+      "上限",
+      "{…} の中で、区間の{…}の位置を探す",
+      "{…}。{…}。先頭のレコードを 1 番目と数えると、位置は {…}",
+      "{…} にカーソルを置く",
+      "{…} {…}キーが無いので、上端レコードにカーソルを置く",
+      "以上の",
+      "より大きい",
+      "{…} の右側と、{…} の左側のレコードを数える",
+      "下限の後ろに {…} 件、上限の前に {…} 件。間にあるページは、このあと左から 1 つずつ読んで数える",
+      "{…} のページラッチを S で取る",
+      "次のページの番号を読み、ページラッチを解放する",
+      "{…} のレコードを数え、ページラッチを解放する",
+      "{…}。読んだページは {…} つ",
+      "このページのレコードは数え終えている",
+      "{…} 件を足して、ここまでで {…} 件",
+      "{…} ページを読んだので、残りは読まずに見積もる",
+      "1 つ上のレベルで数えた {…} 件を、このレベルの間のページ数とみなす。1 ページあたりのレコード数を掛けて、{…} × {…} / {…} = {…} (小数は切り捨てる)。仕様では 10 ページで切り替えるが、この画面では {…} ページで切り替える",
+      "上限の位置 {…} − 下限の位置 {…} − 1 = {…} 件",
+      "下限のある{…} の右側に {…} 件、上限のある{…} の左側に {…} 件で、{…} 件",
+      "下限と上限が同じ位置なので、間のレコードは 0 件",
+      "リーフノードで、下限と上限の間のレコードを数える",
+      "{…}、間のレコードを数える",
+      "{…} で道が 2 つに分かれるので",
+      "2 つの道は隣り合うページを通るので",
+      "どちらのカーソルも、{…} の位置 {…} にある",
+      "。1 つ下のレベルでは、下限と上限の間に {…} ページある",
+      "ルートノードから、区間の下限の {…} へ降りる",
+      "レコードを全部は読まずに済ませるため、下限と上限へ 1 回ずつ降り、通ったページとページ内の位置をレベルごとに控えて比べる",
+      "rows.下限 >=",
+      "ルートノードから、区間の上限の {…} へ降りる",
+      "{…} を区間に含めるので、G で {…} の次のレコードを探し、その手前までを数える",
+      "rows.上限 <=",
+      "下限のレコードを足す",
+      "区間の端のレコードは足さない",
+      "間の {…} 件に、下限のカーソルがあるレコードの 1 件を足して {…} 件。上限のカーソルは区間の次のレコードにあるので、足さない",
+      "下限と上限のカーソルが同じ位置にあり、区間に入るレコードは無い",
+      "下限のカーソルは上端レコードに、上限のカーソルは区間の次のレコードにあるので、どちらも区間のレコードではない",
+      "2 倍にし、テーブルの行数の半分を上限にする",
+      "{…} × 2 = {…}。テーブルは {…} 行で上限は {…} なので、{…} 行とする"
+    ]
+  },
+  "src/pages/operate/simulate/insert.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードの挿入を試みる",
+      "レコードをキーの順に書き直して、分かれていた空きを 1 つにまとめる",
+      "{…} の位置",
+      "{…} マスのレコードは入るが、挿入すると {…} の空きが無くなる。{…} は最後の挿入の{…}で、キーの順の挿入が続いているので、後の更新でレコードが伸びるときのための空きを残して、悲観モードで分割する (早めの分割)",
+      "直後",
+      "直前",
+      "{…}。このまま楽観モードで挿入する",
+      "{…} の空きは、ノードを再編成 (レコードを詰め直すこと) しても {…} マスなので、{…} マスのレコードが入らない。悲観モードに切り替えて分割する",
+      "等しいレコードがあるかを判定し直す",
+      "ルートノードから探し直したので、カーソルのレコードのキーを {…} ともう一度比べる。等しいレコードは無いので、挿入を続ける",
+      "次に使う、削除で空いた領域が {…} マスなので、{…} マスのレコードをそこに書ける",
+      "{…} には、まだ使っていない空きが {…} マスあり、{…} マスのレコードが入る",
+      "{…} の空きは合わせて {…} マスあるが、削除で空いた領域で分かれていて、{…} マスのレコードはそのままでは入らない。ノードを再編成 (レコードを詰め直すこと) すれば入るので、分割はしない",
+      "空き領域に、レコードを書く",
+      "最後の挿入位置は {…}、挿入の方向は「{…}」になる",
+      "重複のエラーにする",
+      "{…} のレコードが既にある。ツリーは変わらない",
+      "削除マークの付いた同じキーのレコードを、もう一度使う",
+      "新しいレコードは挿入しない。更新と同じ手順で、削除マークを外して値を新しくする"
+    ]
+  },
+  "src/pages/operate/simulate/merge.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)",
+      "レコードを親へ持ち上げ、ツリーを 1 段低くする",
+      "{…} はそのレベルにただ 1 つのノードなので、マージする相手が無い",
+      "{…}の兄弟ノードは無い",
+      "{…}の兄弟ノードの{…} のレコードは {…} マスで、{…} マスを足すと {…} マスを超えるのでマージできない",
+      "{…}の兄弟ノードを詰め直す (再編成)",
+      "移すレコードは {…} マスで、{…} のまだ使っていない空きは {…} マスしかない。レコードを書き直して削除で空いた領域も空きに戻すと {…} マスになり、入る",
+      "親ブランチノードの{…} はマージしない",
+      "{…} はルートノードなので、マージする相手が無い。マージはここで終わる",
+      "{…} のレコードは {…} マスで、ノードの半分の {…} マスを下回っていない。マージはここで終わる",
+      "{…} のレコードは {…} マスで、ノードの半分の {…} マスを下回った (アンダーフロー)",
+      "左",
+      "{…}。左の兄弟ノードの{…} の末尾に全レコードを移し、{…} を指すノードポインタを親から消す",
+      "{…}。{…} はアンダーフローしたまま残る",
+      "右",
+      "右の兄弟ノードの{…} の先頭に全レコードを移す。{…} を指していたノードポインタを{…} へ向け、{…} の元のノードポインタを消す。{…} の変更回数も 1 増やす"
+    ]
+  },
+  "src/pages/operate/simulate/pessimistic.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "通ったブランチノードのページラッチを、上から順に取る",
+      "分割やマージが及びうる{…} を X で取る。それより上のノードには取らないが、ルートノードだけは SX で取る",
+      "分割やマージが及びうる{…} を X で取る",
+      "{…} の先頭にあり、{…} には左の兄弟ノードがある",
+      "{…} の末尾にあり、{…} には右の兄弟ノードがある",
+      "ルートノードから降り始める",
+      "悲観モードでは、降りる間はブランチノードのページラッチを取らない",
+      "挿入と更新の判定で、ルートノードから降り直す",
+      "{…}。このノードポインタは{…}。レコードを消すだけの操作でも、境界キーが変わって上のレベルにノードポインタを挿入することがあるので、挿入も起きるものとして、ページラッチを取るブランチノードを決め直す",
+      "{…} から降りる先の子ノードを選び、ページラッチを取らずに降りる",
+      "{…} 以下のキーが無いので、下端レコードにカーソルを置く",
+      "{…} 以下のキーのうち、一番大きい {…} にカーソルを置く",
+      "{…} の中で、{…} の位置を探す",
+      "{…}。{…}。悲観モードでは、ツリーラッチをまだ解放しない",
+      "カーソル",
+      "ツリーラッチを、操作の途中で解放する",
+      "{…}。待っているほかの分割やマージは、ここから始められる。ページラッチは、操作の終わりまで持つ",
+      "分割やマージは複数のノードを書き換えるので、ツリーラッチを SX で取る。解放するのは、残りの変更がリーフノードの中だけで済むと分かったときか、操作の終わり。SX どうしは同時に持てないので、分割やマージをする操作は 1 つずつ進む",
+      "{…} を取る。兄弟ノードは無い",
+      "左から順に、{…} を取る"
+    ]
+  },
+  "src/pages/operate/simulate/pointer.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "親ブランチノードから、このノードを指すノードポインタを消す",
+      "境界キーが {…} のノードポインタを消す",
+      "新しい先頭のキーで、ノードポインタを挿入し直す",
+      "新しいノードポインタの境界キーは {…}",
+      "空になったブランチノードを解放する"
+    ]
+  },
+  "src/pages/operate/simulate/run.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "重複のエラー ({…} のレコードが既にある)",
+      "{…} のレコードは無いので、何も更新していない",
+      "{…} の値を {…} に更新した",
+      "削除マークの付いたレコードは無い",
+      "{…} のレコードをツリーから消した",
+      "{…} のレコードは無い",
+      "{…} のレコード (値{…})",
+      "{…} を挿入した",
+      "{…} を削除した",
+      "{…} のレコードは無いので、何も削除していない",
+      "{…} {…}のレコードは無い",
+      "以下",
+      "以上",
+      "{…} の {…} 件",
+      "{…}{…} 行",
+      "約",
+      "{…} のキーを {…} に変えた",
+      "パージを終える",
+      "結果を返す"
+    ]
+  },
+  "src/pages/operate/simulate/scan-backward.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "カーソルは下端レコードにあるので、「次のレコードの {…} の前」と保存する。あわせて、{…} を置くブロックと、そのブロックのページの変更回数を保存する",
+      "rows.下端レコード",
+      "{…} のラッチを、いったん解放する。持ったまま左のリーフノードのラッチを取ると、左から右の順に取るほかの操作と互いに待ち合い、どちらも進めなくなる (デッドロック) ことがある",
+      "{…}の{…} のページラッチを S で取る",
+      "{…} は、もうリーフノードとして使われていないので、図には出ていない",
+      "左のリーフノード",
+      "手元のリーフノード",
+      "両方のラッチを解放し、保存したキーで探し直す",
+      "左のリーフノードのページ番号を読んだあとに、{…} の変更回数が保存した値から変わった。保存した位置には戻せない",
+      "rows.レコードの前",
+      "左のリーフノードが、手元のリーフノードの左の兄弟ノードのままかを確かめる",
+      "{…} は、今も{…} の左の兄弟ノード",
+      "{…} は、もう{…} の左の兄弟ノードではない{…}",
+      "(今の左の兄弟ノードは{…})",
+      "{…} は使われていないので、そこへは移れない",
+      "このまま{…} へ移ると、間に入ったリーフノードのレコードを読み飛ばすことがある",
+      "{…} の走査を続ける",
+      "左の{…} のページラッチを解放する",
+      "復元した位置は下端レコードではないので、左へは移らず、{…} の {…} から走査を続ける",
+      "左の兄弟ノードが無いので、走査を終える",
+      "{…} の下端レコードが、ツリーの先頭になっている",
+      "{…} のページラッチを解放し、左の{…} へ移る",
+      "復元した位置は下端レコードなので、{…} の末尾のレコードの後ろにある上端レコードにカーソルを置く",
+      "{…} の中で、{…} の前の位置を探す",
+      "{…} より小さいキーが無いので、下端レコードにカーソルを置く",
+      "{…} より小さいキーのうち、一番大きい {…} にカーソルを置く",
+      "ページ {…}",
+      "次の mini-transaction で、保存したブロックにある{…} のページラッチを S で取る",
+      "左のリーフノードのページ番号を読み、{…} のページラッチを解放する",
+      "{…} の変更回数は、保存したときのまま。{…}。ラッチは左から右の順に取るので、{…} のラッチを取り直す",
+      "左の兄弟ノードは無くなっている",
+      "左の兄弟ノードは{…}",
+      "保存したブロックのページの変更回数は、保存したときのまま。{…} から消えたレコードも、左から移ってきたレコードも無いので、下端レコードにそのまま戻す",
+      "({…} の前にレコードが増えた)",
+      "(ページを再編成した)",
+      "{…} は、もうリーフノードとして使われていない",
+      "保存したブロックのページの変更回数は、保存したときより増えている{…}",
+      "rows.ページを作り直す (再編成を含む)",
+      "rows.レコードを消す",
+      "rows.ページを解放する",
+      "保存した位置には戻せないので、保存したキーで探し直す",
+      "{…}。保存したブロックのラッチを解放し、左のリーフノードのラッチは取らない。「{…} の前」と保存したので、検索のモード L で {…} を探す",
+      "{…} を挿入する",
+      "ツリーを変える",
+      "パージが、レコードをツリーから消す",
+      "走査はラッチを 1 つも持っていないので、別の操作がこの間に割り込める"
+    ]
+  },
+  "src/pages/operate/simulate/scan.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "カーソル",
+      "{…} の中で、走査を始める位置を探す",
+      "{…} 以上のキーが無いので、上端レコードにカーソルを置く",
+      "{…} 以上のキーのうち、一番小さい {…} にカーソルを置く",
+      "には、{…} 以上のレコードが無い",
+      "の {…} 件を読む",
+      "。右の兄弟ノードが無いので、走査はここで終わる",
+      "カーソルを次のレコードへ順に進め、上端レコードに達する",
+      "。削除マークの付いた {…} は返さない",
+      "先頭のレコードにカーソルを置き、走査を続ける",
+      "{…} 以下のキーが無いので、下端レコードにカーソルを置く",
+      "{…} 以下のキーのうち、一番大きい {…} にカーソルを置く",
+      "カーソルを前のレコードへ戻す",
+      "{…} の {…} を読む{…}。戻した先は {…} のレコードで、下端レコードではないので、続けて読む",
+      "(削除マークが付いているので返さない)",
+      "には、読むレコードが無い",
+      "の{…} {…} 件を、大きい方から読む",
+      "残りの",
+      "カーソルを前のレコードへ順に戻し、下端レコードに達する",
+      "。左の兄弟ノードが無いので、走査はここで終わる"
+    ]
+  },
+  "src/pages/operate/simulate/search.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "最小",
+      "{…} 以下のキーが無いので、先頭のレコードの手前にある下端レコードにカーソルを置く。新しいレコードはその直後に入る",
+      "同じキー {…} のレコードがあるので、そこにカーソルを置く",
+      "{…} 以下のキーのうち、一番大きい {…} にカーソルを置く。新しいレコードはその直後に入る",
+      "{…} の位置",
+      "{…} の中で、{…} を挿入する位置を探す",
+      "{…} の中で、{…} のレコードを探す",
+      "{…}。{…} にカーソルを置く",
+      "{…} 以上のキーのうち、一番小さいのは {…} で、{…} と等しくない",
+      "{…} 以上のキーのうち、一番小さいのは {…} で、等しい",
+      "{…} のレコードには、削除マークが付いている",
+      "{…} 以上のキーが無いので、末尾のレコードの後ろにある上端レコードにカーソルを置く",
+      "先頭の {…} にカーソルを置く。{…}"
+    ]
+  },
+  "src/pages/operate/simulate/split-point.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "このノードには最後の挿入位置が無い",
+      "{…} は最後の挿入 {…} の隣ではない",
+      "{…}。({…} + 2) / 2 = {…} なので、{…} 番目の {…} から後ろを右の新しいノードへ移す",
+      "{…} を含めたレコードの合計は {…} マスなので、前から足して半分に達する位置で分ける。{…} から後ろを右の新しいノードに置く",
+      "{…} は最後の挿入 {…} の直後なので右方向",
+      "{…}。後ろに 2 件以上あるので、{…} から後ろを右の新しいノードへ移す",
+      "。後ろの {…} も移す",
+      "{…}。{…} を右の新しいノードの先頭に置く{…}",
+      "移すレコードは無く、左に新しいノードを作る",
+      "{…} から後ろを残し、その前を左の新しいノードへ移す",
+      "{…} は最後の挿入 {…} の直前なので左方向。{…}"
+    ]
+  },
+  "src/pages/operate/simulate/split.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "rows.新しいレコードを右の兄弟ノードの先頭に挿入し、分割せずに終える",
+      "ルートノードのページ番号 {…} は変わらず、ツリーが 1 段高くなる",
+      "ページ {…} の空きは増えていないので、続けてこのノードを分割する",
+      "右の兄弟ノードの先頭に挿入できるかを試す",
+      "右の兄弟ノードの{…} にも、そのまま入る空きが無い。分割に進む",
+      "{…} は末尾に入るレコードで、右の兄弟ノードの{…} に空きがあるので、分割せずに入る。{…} の変更回数も 1 増やす",
+      "分割したノードへの挿入を試みる",
+      "{…}。{…} の空きは、詰め直しても {…} マスで、{…} マスのレコードは入らない。このノードをもう一度分割する",
+      "ノードを詰め直す (再編成)",
+      "{…} の空きは、レコードを移して空いた領域なので、そのままでは {…} マスのレコードが入らない。残ったレコードを書き直して、空きを 1 つにまとめる",
+      "リーフノードの分割で、分割後のノードに新しいレコードが入る",
+      "{…} は、レコードを移した後の{…} に入る (合わせて {…} マス)。親とのつなぎ直しは済んでいて、残りの変更は 2 つのリーフノードの中だけで済む",
+      "移すレコードは無い",
+      "{…} を移す",
+      "。移した後の{…} に {…} は入らないので、ツリーラッチは持ったまま進める",
+      "{…} の位置",
+      "新しいページ {…} を、{…} の{…}に作る。レコードは、まだ移さない",
+      "右",
+      "左",
+      "境界キーは、右のノードの先頭になる {…}",
+      "{…} は、右のノードの先頭の {…} より小さいので、左のノードに挿入する",
+      "{…} は右のノードに挿入する",
+      "{…}。親ブランチノードの{…} が満杯なので、先に親を同じ手順で分割する"
+    ]
+  },
+  "src/pages/operate/simulate/update-record.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "新しいレコードの {…} マスは、空のノードの {…} マスの半分以上",
+      "書き換えた後のレコードは {…} マスで、ノードの半分の {…} マスを下回る",
+      "古いレコードの {…} マスと、詰め直したときの空きの {…} マスを合わせても、新しいレコードの {…} マスに足りない",
+      "ルートノードには、マージする相手が無い",
+      "{…} のレコードは {…} マスで、ノードの半分の {…} マスを下回っていない",
+      "レコードがあった場所は、削除で空いた領域として残る",
+      "ノードを詰め直す (再編成)",
+      "空きは合わせて {…} マスあるが、削除で空いた領域で分かれていて、{…} マスのレコードはそのままでは入らない。レコードを書き直して、空きを 1 つにまとめる",
+      "削除で空いた領域に、新しいレコードを書く",
+      "空き領域に、新しいレコードを書く",
+      "古いレコードも新しいレコードも {…} マス",
+      "レコードが {…} マスから {…} マスに変わるので、その場では書き換えられない",
+      "リーフノードだけで更新できる",
+      "{…}。書き換えた後も {…} に収まり、半分を下回らないので、楽観モードのまま進める",
+      "リーフノードだけでは更新できないので、悲観モードに切り替える",
+      "ラッチを解放して降り直すので、{…} の位置を保存しておく",
+      "レコードの挿入を試みる",
+      "{…} の空きは、詰め直しても {…} マスなので、{…} マスのレコードが入らない。挿入と同じ手順で分割する",
+      "新しいレコードを挿入する",
+      "マージを試みる",
+      "マージはしない",
+      "悲観的な更新で、新しいレコードがノードに入った",
+      "ツリーの形を変える処理は、{…}",
+      "ここまでで済んでいる",
+      "もう無い"
+    ]
+  },
+  "src/pages/operate/simulate/update.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "主キーを {…} から {…} に変える更新は、削除マークと挿入に分けて行う",
+      "更新を取り消し、{…} に付けた削除マークを外す",
+      "挿入が重複のエラーになったので、ツリーを更新の前の状態に戻す"
+    ]
+  },
+  "src/pages/operate/step-list.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "親ブランチノード",
+      "別の操作"
+    ]
+  },
+  "src/pages/operate/tree-tab.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "結果",
+      "{…} (走査の途中)",
+      "まだ返していない",
+      "このステップで見ているノード",
+      "選んだレコード、読んだレコード",
+      "このステップで変わったもの",
+      "「跡」は、削除で空いた領域。左から 1 つずつ使い、ほかの空きとは合わせて使えない。「跡」より小さいレコードを書くと「余り」が残る"
+    ]
+  },
+  "src/pages/operate/tree-view.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ルート (リーフ)",
+      "ルート",
+      "リーフ",
+      "ブランチ",
+      "{…} ページ {…}",
+      "新",
+      "最小: {…}"
+    ]
+  },
+  "src/pages/operate/tree.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "右",
+      "左",
+      "方向なし"
+    ]
+  },
+  "src/pages/overview/bytes-level.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードの位置として使う場所。ほかのレコードやスロットは、ここを指す",
+      "箱 1 つ = 1 {…}",
+      "バイト",
+      "ビット",
+      "斜線 = 長さが決まっていない",
+      "起点",
+      "{…} (続き)"
+    ]
+  },
+  "src/pages/overview/bytes.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "{…} (値は {…})",
+      "値",
+      "印",
+      "内訳",
+      "{…}から{…}数えた位置",
+      "前へ",
+      "境界キー",
+      "キーのカラムの長さ",
+      "子ノードにあるキーの下限",
+      "子ノードのページ番号",
+      "4 バイト",
+      "降りる先の子ノード",
+      "ノードポインタ",
+      "レコード",
+      "下端レコード",
+      "上端レコード",
+      "{…} のレコード",
+      "ページディレクトリ",
+      "← スロットが増えると、ページの先頭の方向へ伸びる",
+      "{…}の起点の位置",
+      "スロット {…}",
+      "2 バイト",
+      "レコードヘッダー",
+      "値は {…}"
+    ]
+  },
+  "src/pages/overview/header-values.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "左",
+      "右",
+      "方向なし",
+      "無し",
+      "ページ {…}",
+      "前のノード",
+      "次のノード",
+      "レベル",
+      "レコード数",
+      "スロット数",
+      "挿入の方向"
+    ]
+  },
+  "src/pages/overview/heap-level.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードの領域",
+      "場所を確保した順",
+      "削除で空いた領域",
+      "削除で空いたレコードのリスト"
+    ]
+  },
+  "src/pages/overview/hint.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "クリックすると規則を見る"
+    ]
+  },
+  "src/pages/overview/index-level.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ブランチノード用の segment",
+      "リーフノード用の segment",
+      "クラスタ化インデックス",
+      "主キー",
+      "ほかのカラム",
+      "セカンダリインデックス",
+      "キーのカラム",
+      "位置を決めるキー",
+      "インデックス",
+      "ルートノードのページ番号"
+    ]
+  },
+  "src/pages/overview/map/map.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ツリー全体"
+    ]
+  },
+  "src/pages/overview/map/minimap.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ツリー全体と、今見ている場所",
+      "{…} ページ {…}",
+      "{…} へ移る"
+    ]
+  },
+  "src/pages/overview/map/panel-map.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "見ている場所",
+      "拡大",
+      "縮小",
+      "全体に戻る"
+    ]
+  },
+  "src/pages/overview/map/panel.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "{…} (ページ {…})",
+      "ノード",
+      "ページディレクトリ",
+      "ページヘッダー",
+      "レコード",
+      "ファイルヘッダー",
+      "規則を見る"
+    ]
+  },
+  "src/pages/overview/map/panels.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードの領域",
+      "ファイルヘッダー"
+    ]
+  },
+  "src/pages/overview/meta.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "概要",
+      "B+Tree は何でできているか。ツリー全体から、ノードの中、バイトの並びへと順に見る"
+    ]
+  },
+  "src/pages/overview/node-figure.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ファイルヘッダー",
+      "ページヘッダー",
+      "下端レコード",
+      "上端レコード",
+      "レコードの領域",
+      "空き領域",
+      "ページディレクトリ",
+      "トレーラー"
+    ]
+  },
+  "src/pages/overview/node-level.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "1 ページ = 16 KB",
+      "空き領域",
+      "下端レコード",
+      "レコードの領域",
+      "ページディレクトリ",
+      "ページヘッダー",
+      "削除で空き",
+      "削除で空いたレコードのリストの先頭",
+      "最後の挿入位置",
+      "レコードのリスト",
+      "最小",
+      "スロット",
+      "スロット {…}",
+      "{…} 個を所有する{…}",
+      "(1〜{…} 個)",
+      "指すのは末尾だけ",
+      "いつも 1 個",
+      "途中のスロットなら {…}〜{…} 個",
+      "{…} 個になると分割",
+      "ノードの中"
+    ]
+  },
+  "src/pages/overview/parts.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "クラスタ化インデックス",
+      "テーブル本体。主キーの順に、行の全カラムを持つ",
+      "セカンダリインデックス",
+      "主キー以外のカラムで探すための B+Tree。キーのカラムに主キーのカラムを足して、行を一意にする",
+      "ルートノードのページ番号",
+      "ツリーの高さが変わっても、ルートノードは同じページを使い続ける。データディクショナリのインデックスの定義が、このページ番号を持つ",
+      "リーフノード用の segment",
+      "リーフノードのページは、この segment から確保する",
+      "ブランチノード用の segment",
+      "ブランチノードとルートノードのページは、この segment から確保する。ルートノードは、リーフノードである間もこの segment のページを使う",
+      "ノード",
+      "ツリーを作る単位。1 つのノードが 1 ページを使う",
+      "ルートノード",
+      "一番上のノード。検索はここから始まる。ページ番号は、ツリーがある間は変わらない",
+      "ブランチノード",
+      "レベルが 0 より上のノード。どの子ノードへ降りるかを決めるためのキーを持つ。ルートノードも、下にノードがあればブランチノード",
+      "リーフノード",
+      "レベルが 0 のノード。テーブルの行 (セカンダリインデックスでは、キーと主キー) を持つ",
+      "レコード",
+      "ノードに置いた行、またはノードポインタ。ノードの中ではキーの順に繋がる",
+      "ノードポインタ",
+      "ブランチノードのレコード。境界キーと、子ノードのページ番号を持つ。レベルの左端のものは、キーを「最小」(どのキーよりも小さい) とする",
+      "最小",
+      "ファイルヘッダー",
+      "どのページにもある共通のヘッダー。同じレベルの前後のノードのページ番号を持つ",
+      "ページヘッダー",
+      "レコードの数、空き領域の先頭、レベルなど、このノードの管理情報を持つ",
+      "ページディレクトリ",
+      "スロットの並び。ノードの中を二分探索するのに使う",
+      "スロット",
+      "続きのレコードを 8 個まで所有し、その最後のレコード (所有者) の位置を持つ。スロット 0 は下端レコードを指し、それより前にレコードが無いので、所有するのは 1 個だけ",
+      "下端レコード",
+      "どのキーよりも小さいとするレコードで、レコードのリストの始まり。これがあるので、先頭への挿入も「あるレコードの直後に繋ぐ」という同じ処理で済む",
+      "上端レコード",
+      "どのキーよりも大きいとするレコードで、レコードのリストの終わり。最後の行より後ろのギャップのロックは、このレコードに付ける",
+      "レコードのリスト",
+      "それぞれのレコードが次のレコードの位置を持ち、キーの順に繋がる",
+      "レコードの領域",
+      "レコードを、キーの順ではなく、場所を確保した順に積む",
+      "削除で空いたレコードのリスト",
+      "消したレコードの場所の繋がり。先頭の場所に入る大きさのレコードを挿入するときに、その場所を使う",
+      "空き領域",
+      "まだ使っていない場所。レコードの領域とページディレクトリが、両側からここへ伸びる",
+      "トレーラー",
+      "どのページにもある共通のトレーラー"
+    ]
+  },
+  "src/pages/overview/record-names.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "下端レコード",
+      "上端レコード",
+      "最小"
+    ]
+  },
+  "src/pages/overview/sample.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "最小",
+      "ルートノード",
+      "リーフノード",
+      "ブランチノード"
+    ]
+  },
+  "src/pages/overview/tree-level.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "部品の名前",
+      "レベル {…}",
+      "最小",
+      "ノードポインタ",
+      "ノード",
+      "レコード",
+      "前後のノードを指し合う",
+      "{…} ページ {…} の中"
+    ]
+  },
+  "src/pages/questions/cases.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "「{…}」の場合の、細かい規則",
+      "シミュレーションで動かす",
+      "図を押すと、細かい規則が出る",
+      "どの場合にも当てはまる規則"
+    ]
+  },
+  "src/pages/questions/finder.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "当てはまる規則は無い",
+      "当てはまる規則 {…} 件",
+      "語や数で規則を探す (例: 8125、照合順序)",
+      "語や数で規則を探す"
+    ]
+  },
+  "src/pages/questions/key-order/comparison.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "空白"
+    ]
+  },
+  "src/pages/questions/key-order/key-order.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "キー (7, 'b', 9)",
+      "キー (7, 'c', 1)",
+      "先頭から比べて最初に違ったカラムで決まる。そのカラムの型は何か",
+      "書いたバイト列を先頭から比べる",
+      "バイト列の順が、値の順になる",
+      "照合順序で文字を比べる",
+      "大文字と小文字、アクセントの違いは比べない",
+      "大文字と小文字は、別のバイトなので違う"
+    ]
+  },
+  "src/pages/questions/latch-order/latch-order.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "その操作は、どこまで変えるか",
+      "何も変えない (検索と走査)",
+      "上から下へ S で取る",
+      "リーフノードのページラッチを取ったら、ツリーラッチと上のノードのページラッチを解放する",
+      "rows.検索と走査",
+      "リーフノードだけ (楽観モード)",
+      "リーフノードだけを X で取る",
+      "rows.リーフノードだけの挿入・削除 (楽観モード)",
+      "分割やマージもする (悲観モード)",
+      "変わりうるノードを X で取る",
+      "ツリーラッチは、残りの変更がリーフノードの中だけで済むと分かれば、途中で解放する。ページラッチは、操作の終わりまで持つ",
+      "rows.分割やマージを伴う挿入・削除 (悲観モード)",
+      "85 を挿入してルートノードまで分割"
+    ]
+  },
+  "src/pages/questions/latch-order/latched-tree.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ラッチを取る順",
+      "ツリー全体"
+    ]
+  },
+  "src/pages/questions/merge/merge-when.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードを消した後や小さくした後、ノードはどうなったか",
+      "50% を下回った",
+      "兄弟ノードへのマージを試みる",
+      "マージできれば、ノードが 1 つ減る",
+      "パージで左の兄弟ノードへマージ",
+      "50% 以上ある",
+      "マージしない",
+      "ツリーの形は変わらない",
+      "そのレベルに 1 つしかない",
+      "レコードを親ノードへ持ち上げる",
+      "最小:2",
+      "親ノード",
+      "持ち上げると",
+      "ツリーが 1 段低くなる",
+      "パージでツリーが低くなる"
+    ]
+  },
+  "src/pages/questions/merge/merge-where.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "減ったノードのレコードは、どちらの兄弟ノードに入るか。左を先に確かめる",
+      "左に入る",
+      "左の兄弟ノードの末尾に移す",
+      "減ったノード",
+      "マージすると",
+      "減ったノードは無くなる",
+      "パージで左の兄弟ノードへマージ",
+      "左に入らず、右に入る",
+      "右の兄弟ノードの先頭に移す",
+      "どちらにも入らない",
+      "マージしない",
+      "3 つのノードがそのまま残る"
+    ]
+  },
+  "src/pages/questions/merge/usage.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "データ量"
+    ]
+  },
+  "src/pages/questions/meta.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "B+Tree について知りたいことは何か"
+    ]
+  },
+  "src/pages/questions/no-room.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "そのままでは入らないレコードに、場所を作れるか。左から順に確かめる",
+      "詰め直せば入る",
+      "ノードを詰め直して書く",
+      "詰め直すと",
+      "ノードの数は変わらない",
+      "2 マスの 25 を、ノードを詰め直して挿入",
+      "末尾への挿入で、右に入る",
+      "右の兄弟ノードの先頭に書く",
+      "右の兄弟ノードに書くと",
+      "分割を避けられる",
+      "85 を右の兄弟ノードに挿入して分割を避ける",
+      "どちらでも入らない",
+      "ノードを分割して書く",
+      "分割すると",
+      "ノードが 1 つ増え、親ノードにも挿入する",
+      "65 をノードの途中に挿入して分割"
+    ]
+  },
+  "src/pages/questions/old-version/lifeline.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "値は無い",
+      "既定値",
+      "値を読む",
+      "読んで捨てる",
+      "行バージョン",
+      "カラム",
+      "レコード"
+    ]
+  },
+  "src/pages/questions/old-version/old-version.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコードを書いたバージョンに、そのカラムはあったか",
+      "もう消されていた",
+      "何も読まない",
+      "レコードに値が無いので、長さも読まない",
+      "まだ足されていなかった",
+      "定義の既定値を使う",
+      "レコードに値が無い",
+      "あった",
+      "レコードから読む",
+      "後で消されたカラムなら、読んだ値を捨てる"
+    ]
+  },
+  "src/pages/questions/page.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "← ほかの疑問"
+    ]
+  },
+  "src/pages/questions/purge.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "削除マークを付けた後、そのレコードはどうなったか",
+      "まだ読むトランザクションがいる",
+      "削除マークを付けたまま残す",
+      "削除の操作は、レコードを消さない",
+      "どこからも見えなくなった",
+      "パージが消す",
+      "パージすると",
+      "削除で空いた領域は、後の挿入で使い直せる",
+      "パージで左の兄弟ノードへマージ",
+      "挿入で使い直された",
+      "パージは消さない",
+      "20 を挿入すると",
+      "削除マークの後に変更されている"
+    ]
+  },
+  "src/pages/questions/question-page.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "← ほかの疑問"
+    ]
+  },
+  "src/pages/questions/record-links/chain.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "レコード",
+      "起点",
+      "次への差"
+    ]
+  },
+  "src/pages/questions/record-links/record-links.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "どこからレコードをたどるか",
+      "前のレコードから",
+      "次のレコードの起点までの差をたどる",
+      "下端",
+      "上端",
+      "キーの順に並び、上端レコードで終わる",
+      "ページディレクトリから",
+      "スロットの所有者へ飛ぶ",
+      "スロット 1",
+      "スロット 2",
+      "スロットは、所有する最後のレコードだけを指す",
+      "削除で空いたレコードのリストから",
+      "削除で空いた領域をたどる",
+      "挿入は、リストの先頭の領域を使い直す",
+      "削除で空いた領域に 45 を挿入"
+    ]
+  },
+  "src/pages/questions/resume/resume.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "保存したもの",
+      "ページの変更回数",
+      "走査を再開するとき、保存したブロックのページは変わっているか",
+      "変わっていない",
+      "保存した位置に戻る",
+      "キー 30",
+      "ルートノードから探さずに済む",
+      "変わった",
+      "保存したキーで探し直す",
+      "レコードが別のノードへ移っていても見つかる",
+      "逆順の走査 (小さい方へ) の途中で、左のリーフノードがマージされる",
+      "保存したとき、ツリーが空だった",
+      "ツリーの端から始める",
+      "キー無し",
+      "左端か右端から",
+      "探し直すキーが無い"
+    ]
+  },
+  "src/pages/questions/row-estimate/estimate.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "間のページ",
+      "読んだページ",
+      "数えたレコード",
+      "見積もり"
+    ]
+  },
+  "src/pages/questions/row-estimate/row-estimate.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "区間の両端へ降りて、間のレコードを最後まで数えられたか",
+      "数え終わった",
+      "数えた行数を返す",
+      "15 から",
+      "55 まで",
+      "間のページが少なければ、正確に数えられる。結果が 0 なら 1 を返す",
+      "10 ページ読んでも終わらない",
+      "読んだページの平均で見積もる",
+      "これを 2 倍にし、上限を当てた値を返す",
+      "15 から 155 の行数を、途中から見積もる",
+      "降りる間にツリーが変わった",
+      "初めから降り直す",
+      "降りた回数",
+      "4 回とも変わったら",
+      "返す行数",
+      "4 回降りても変わっていたら、10 を返す"
+    ]
+  },
+  "src/pages/questions/rule-lines.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "例外: {…}",
+      "それ以外",
+      "上のどれでもない",
+      "(小数を切り捨てる)"
+    ]
+  },
+  "src/pages/questions/rule-text.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "もとの規則"
+    ]
+  },
+  "src/pages/questions/same-key.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入する位置の手前に、キーの等しいレコードがあるか",
+      "ある (削除マーク無し)",
+      "重複のエラーにする",
+      "ノードは変わらない",
+      "ある (削除マークつき)",
+      "削除マークを外して使い直す",
+      "挿入すると",
+      "新しいレコードは挿入しない",
+      "無い",
+      "すぐ後ろに挿入する",
+      "レコードが 1 つ増える"
+    ]
+  },
+  "src/pages/questions/scenes.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "検索",
+      "キーはどう比べる？",
+      "どのレコードで止まる？",
+      "挿入",
+      "同じキーがもうあるときは？",
+      "レコードが入らないときはどうなる？",
+      "ノードはどこで分ける？",
+      "削除と更新",
+      "削除したレコードはいつ消える？",
+      "更新したレコードはどこに書く？",
+      "いつマージする？",
+      "どちらの兄弟ノードへマージする？",
+      "走査",
+      "途中でツリーが変わったら？",
+      "区間の行数はどう見積もる？",
+      "並行する操作",
+      "どのラッチをどの順に取る？",
+      "ページとレコードの中身",
+      "レコードはどうつながる？",
+      "スロットはいつ分ける？",
+      "値はどう書く？",
+      "カラムを足す前のレコードはどう読む？"
+    ]
+  },
+  "src/pages/questions/slot-count.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "挿入や削除の後、スロットが所有するレコードは何個か",
+      "8 個を超えた",
+      "スロットを 2 つに分ける",
+      "9 個",
+      "分けると",
+      "4 個",
+      "5 個",
+      "4 番目のレコードが、新しいスロットの所有者になる",
+      "45 を挿入してスロットを分割",
+      "4 個を下回り、上隣が 5 個以上",
+      "上隣から 1 つ移す",
+      "3 個",
+      "上隣 5 個",
+      "移すと",
+      "スロットの数は変わらない",
+      "10 を削除して、上隣のスロットから 1 つ移す",
+      "4 個を下回り、上隣が 4 個以下",
+      "上隣とまとめる",
+      "上隣 4 個",
+      "まとめると",
+      "7 個",
+      "スロットが 1 つ減る",
+      "20 を削除して、上隣のスロットとまとめる"
+    ]
+  },
+  "src/pages/questions/split-point/split-figure.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "最後の挿入",
+      "分割すると",
+      "新しいノード",
+      "元のノード"
+    ]
+  },
+  "src/pages/questions/split-point/split-point.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "新しいレコードは、最後に挿入したレコードの隣に入るか",
+      "すぐ後ろに入る",
+      "新しいレコードの位置で分ける",
+      "左は詰まったまま残り、続きは右に入る",
+      "90 を末尾に挿入して分割",
+      "すぐ前に入る",
+      "右は詰まったまま残り、続きは左に入る",
+      "隣ではない",
+      "真ん中で分ける",
+      "どちらのノードにも空きが残る",
+      "65 をノードの途中に挿入して分割"
+    ]
+  },
+  "src/pages/questions/stop-at/search-mode.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "下端:1.4",
+      "上端:1.4",
+      "{…} を探す",
+      "キーより大きい方と小さい方のどちらを探し、等しいキーを含めるか",
+      "GE (以上)",
+      "キー以上で一番小さい",
+      "無ければ、上端レコードに止まる",
+      "G (より大きい)",
+      "キーより大きくて一番小さい",
+      "LE (以下)",
+      "キー以下で一番大きい",
+      "無ければ、下端レコードに止まる",
+      "L (より小さい)",
+      "キーより小さくて一番大きい"
+    ]
+  },
+  "src/pages/questions/update-place.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "更新で何が変わるか",
+      "どのカラムも大きさは同じ",
+      "その場で書き換える",
+      "更新すると",
+      "レコードの場所は変わらない",
+      "大きさが変わる",
+      "消してから、同じ位置に挿入し直す",
+      "ノードに入らなければ、分割する",
+      "60 を大きくする更新で分割",
+      "キーが変わる",
+      "削除マークを付け、別に挿入する",
+      "20 を 35 に更新すると",
+      "古いレコードは、パージが後で消す"
+    ]
+  },
+  "src/pages/questions/value-bytes/value-bytes.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "カラムの型は何か",
+      "4 バイトで、符号ビットを反転する",
+      "バイト列の順が、値の順になる",
+      "rows.符号つきの INT",
+      "文字のバイト列をそのまま書く",
+      "'あa'",
+      "あa",
+      "長さは、値とは別に書く",
+      "300 バイトの値",
+      "バイト列をそのまま書く"
+    ]
+  },
+  "src/pages/questions/value-bytes/written.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "長さの配列",
+      "値"
+    ]
+  },
+  "src/pages/rules/annotations.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "理由",
+      "目的",
+      "用途",
+      "帰結",
+      "(条件: {…})",
+      "結果",
+      "{…} {…} 行",
+      "節「{…}」",
+      "行うもの",
+      "受け取るもの",
+      "理由など",
+      "数量",
+      "ラッチの操作",
+      "注記",
+      "例",
+      "もとになる項目",
+      "この規則を詳しくする項目",
+      "この規則が使う項目",
+      "この規則を使う項目",
+      "仕様書",
+      "参照 ({…}): {…}"
+    ]
+  },
+  "src/pages/rules/figure.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "いつ",
+      "かつ",
+      "条件",
+      "ならば",
+      "起きること",
+      "範囲の比較",
+      "下限",
+      "上限",
+      "{…}の{…}",
+      "常に",
+      "{…}で常に",
+      "順序",
+      "例外",
+      "上から順に確かめ、最初に当てはまったものを採る",
+      "他",
+      "どれにも当てはまらない"
+    ]
+  },
+  "src/pages/rules/filters.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "構成要素で絞る",
+      "構成要素",
+      "すべて",
+      "規則の形で絞る",
+      "規則の形",
+      "{…} {…} {…} 件のうち、詳しい規則を除いた {…} 件を並べている。 {…}",
+      "すべての構成要素の",
+      "「{…}」の",
+      "規則",
+      "「{…}」の規則 ({…})",
+      "残りの {…} 件は、もとになる規則を開くと「詳しい規則」に出る"
+    ]
+  },
+  "src/pages/rules/forms.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "不変条件",
+      "常",
+      "常に何が成り立つか",
+      "反応",
+      "反",
+      "いつ何が起きるか",
+      "上から順に試す",
+      "順",
+      "どの順で試し、どれを採るか",
+      "判定表",
+      "判",
+      "条件の組でどうなるか",
+      "式",
+      "値がどう決まるか",
+      "対応表",
+      "対",
+      "どの値に何が対応するか"
+    ]
+  },
+  "src/pages/rules/formula-figure.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "⌊ ⌋ は、小数を切り捨てる",
+      "⌈ ⌉ は、小数を切り上げる",
+      "[ ] は、小数を四捨五入する",
+      "この値を決める式を開く",
+      "{…} は、{…}"
+    ]
+  },
+  "src/pages/rules/headline.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "例外 {…}",
+      "{…} 項目"
+    ]
+  },
+  "src/pages/rules/latch.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "取る",
+      "解放する",
+      "持ち続ける",
+      "ツリー",
+      "ツリーラッチ",
+      "ラッチ",
+      "{…}のラッチ",
+      "以上で",
+      "で",
+      "(期間: {…})",
+      "{…}{…}を{…}{…}{…}"
+    ]
+  },
+  "src/pages/rules/meta.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "規則",
+      "いつ何が起き、常に何が成り立ち、値や行き先が何で決まるか"
+    ]
+  },
+  "src/pages/rules/overview.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "構成要素と規則の形ごとの件数 (全 {…} 件)",
+      "行は規則が付く構成要素 (字下げは、上の構成要素の部分)、列は規則の形。数を押すと、その規則を開く。色が濃いほど件数が多い",
+      "構成要素",
+      "計"
+    ]
+  },
+  "src/pages/rules/page.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "{…} 件",
+      "← 件数の表へ戻る",
+      "「{…}」の規則は無い。",
+      "これを持つ構成要素の規則を見る"
+    ]
+  },
+  "src/pages/rules/parts.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "順番",
+      "条件",
+      "例外",
+      "例",
+      "理由",
+      "注記",
+      "行",
+      "順",
+      "計算",
+      "項",
+      "起きること",
+      "結果",
+      "いつ",
+      "文",
+      "どれにも当てはまらないとき",
+      "式"
+    ]
+  },
+  "src/pages/rules/ranges.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ふつう"
+    ]
+  },
+  "src/pages/rules/references.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "構成要素",
+      "流れ",
+      "語句",
+      "配置",
+      "規則",
+      "関係",
+      "責務",
+      "この項目の後に行う",
+      "この項目の前に行う",
+      "この手順へ進み先を変える",
+      "この規則の「{…}」",
+      "モジュール",
+      "決定の記録"
+    ]
+  },
+  "src/pages/rules/rule-item.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "ならば",
+      "詳しい規則 {…}",
+      "詳しい規則 {…} 件 (この規則の場合の 1 つ、例外、この規則を詳しくする規則)",
+      "閉じる",
+      "説明と詳しい規則 {…} 件を開く"
+    ]
+  },
+  "src/pages/rules/tables.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "はい",
+      "いいえ",
+      "上の行から順に見て、最初に当てはまった行を採る",
+      "当てはまる行は 1 つに決まる",
+      "。− は、はいでもいいえでもよい",
+      "行",
+      "条件 {…}",
+      "結果",
+      "ビッグエンディアン",
+      "リトルエンディアン",
+      "場面: {…}",
+      "バイトの並び: {…}",
+      "上のどれでもない"
+    ]
+  },
+  "src/pages/terms/item/item-ref.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "流れ",
+      "規則",
+      "配置",
+      "構成要素",
+      "関係",
+      "語句",
+      "責務",
+      "{…} (場合分け)"
+    ]
+  },
+  "src/pages/terms/item/item-text.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "「{…}」{…} 行目"
+    ]
+  },
+  "src/pages/terms/meta.ts": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "語句",
+      "この仕様で使う語句は何を指すか"
+    ]
+  },
+  "src/pages/terms/page.tsx": {
+    "module": "011_storage/004_btree",
+    "texts": [
+      "「{…}」を使う項目",
+      "定義に出てくる項目",
+      "仕様書の{…}",
+      "語句を、それが属する構成要素ごとに並べる。行を押すと、その語句を使う項目へのリンクが開く",
+      "属する構成要素",
+      "語句",
+      "定義",
+      "この語句を使う項目の数"
+    ]
+  }
+}

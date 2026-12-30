@@ -3,6 +3,7 @@
 //	check               モデルの各項目が持つ出どころを仕様書と突き合わせ、仕様書の箇条書き・番号付きの行・表の行・図の行が、どれかの項目の出どころか、入れない行の一覧にあることを確かめる。項目の名指しと、文に添える欄の指す先がモデルにあることと、細目の名指しが一回りしないことも確かめる。MySQL との比較を持つモジュールでは、MySQL と違う印の無い項目が、どれかの比較に名指しされるか、比べない理由を持つことも確かめる。TLA+ の記述が名指しする項目が、モデルにあることも確かめる
 //	review sheet <dir> [section ...]  <dir> のモデルをレビューするときに読む紙を標準出力に書く。節を渡すと、その節の分だけを書く
 //	review set <dir>    <dir> のモデルと仕様書の今の状態を、レビュー済みとして記録する
+//	review set <key>    review verify が書くキーのレビューの対象のファイルの今の状態を、レビュー済みとして記録する
 //	review verify       どのモジュールも、どのレビューも、レビューの対象のファイルが最後のレビューの後に変わっていないことを確かめる。MySQL との比較を持つモジュールでは、比較が名指しする項目とスクリプトが、最後に比べた後に変わっていないことも確かめる
 //	compare digests <dir>  <dir> のモデルの項目ごとに、述べる内容のハッシュを JSON で標準出力に書く
 //	compare set <dir>   <dir> の MySQL との比較のスクリプトと結果の今の状態を、比べたものとして記録する。compare-mysql が、どの比較も一致したときに呼ぶ
@@ -19,7 +20,7 @@ import (
 	"strings"
 )
 
-const usage = "usage: spec-model [-models dir] [-root dir] check | review sheet <dir> [section ...] | review set <dir> | review verify | compare digests <dir> | compare set <dir>"
+const usage = "usage: spec-model [-models dir] [-root dir] check | review sheet <dir> [section ...] | review set <dir> | review set <key> | review verify | compare digests <dir> | compare set <dir>"
 
 func main() {
 	models := flag.String("models", "models", "モジュールのモデルを置いたディレクトリ")
@@ -48,6 +49,8 @@ func run(args []string, models, root string) ([]string, error) {
 		return verifyReviews(models, root)
 	case len(args) >= 3 && args[0] == "review" && args[1] == "sheet":
 		return nil, printSheet(filepath.Clean(args[2]), args[3:], root)
+	case len(args) == 3 && args[0] == "review" && args[1] == "set" && !strings.Contains(args[2], "/"):
+		return nil, setScopedReview(models, root, args[2])
 	case len(args) == 3 && args[0] == "review" && args[1] == "set":
 		return nil, setReview(models, root, filepath.Clean(args[2]))
 	case len(args) == 3 && args[0] == "compare" && args[1] == "digests":
