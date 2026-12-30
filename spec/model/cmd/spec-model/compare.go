@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -225,9 +224,5 @@ func setComparison(models, dir string) error {
 	if err != nil {
 		return err
 	}
-	out, err := exec.Command("go", scopedArgs("set", key)...).CombinedOutput() //nolint:gosec // 引数はモデルのパスから組み立てたもの
-	if err != nil {
-		return fmt.Errorf("markgate set: %w: %s", err, strings.TrimSpace(string(out)))
-	}
-	return nil
+	return runMarkgateSet(scopedArgs("set", key))
 }

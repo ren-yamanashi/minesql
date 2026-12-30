@@ -1,0 +1,10 @@
+[
+  "spec/visualize/src/pages/buffer-operate/simulate/**",
+  "spec/visualize/src/pages/buffer-operate/pool.ts",
+  "spec/visualize/src/pages/buffer-operate/scale.ts",
+  "spec/visualize/src/pages/redo-checkpoint-operate/simulate/**",
+  "spec/visualize/src/pages/redo-checkpoint-operate/space.ts",
+  "spec/visualize/src/pages/redo-checkpoint-operate/bounds.ts",
+  "spec/visualize/src/pages/redo-checkpoint-operate/scale.ts",
+  "spec/visualize/src/pages/redo-overview/figures/lsn.ts"
+]

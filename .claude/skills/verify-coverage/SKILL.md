@@ -13,7 +13,7 @@ Module: $ARGUMENTS (if empty, each module that `vp run check:review` reports und
 ## The table
 
 - The table of a module is `spec/visualize/coverage/<module>.json`. It has one row for each item of the model, except the references and the lines left out, under the name of the item (e.g. `rules.evictable`)
-- A module needs its table from its first page that a row can name. A module without such a page has no table, and `vp run check:review` asks for no record of this review for it. The change that adds the first such page adds the table and its gate in `.markgate.yml`
+- A module needs its table from its first page that a row can name. A module without such a page has no table, and `vp run check:review` asks for no record of this review for it. The change that adds the first such page adds the table
 - A row has either `pages`, one or more pages that show the item, or `reason`, why no page shows it. A row need not name every page that shows the item
 - A page shows an item when a reader of the page can read what the item states: the text of the item, or a figure, a step or a sentence of the page that states the same
   - A page that states a part of the item shows the item when the part is what the item is about (e.g. what an element is, without each of its attributes)
@@ -36,7 +36,7 @@ Module: $ARGUMENTS (if empty, each module that `vp run check:review` reports und
 Run the commands in `spec/model`.
 
 1. Find what changed since the last recorded review
-   - `vp run check:review` prints the key of the review of the module, and the record is `reviewed/<key>.json`. `go tool markgate verify <key> --hash files --explain` lists the files of the review: the model of the module and its table
+   - `vp run check:review` prints the key and the files of the review of the module (the model of the module and its table), and the record is `reviewed/<key>.json`
    - `git log -1 --format=%H -- <record>` gives the commit that made the record, and `git diff <commit> -- <files of the review>` gives the changed items and the changed rows
    - A module with no record is reviewed as a whole
    - When the diff changes no row and nothing that an item states (e.g. only the lines that an item cites), go to step 4
@@ -45,4 +45,4 @@ Run the commands in `spec/model`.
    - a row with a reason, though a page of the module that a row can name shows the item
    - a reason that does not hold: the fact is not so, the reason opens with `Left out: ` though no page says so, or the reason only says that no page shows the item
 3. The author of the change fixes the table, or the page, for each finding. Review the rows that the fix changed
-4. When the review ends with no finding, record it with the command that `vp run check:review` prints (`go tool markgate set <key> --hash files`), and commit the record together with the model and the table that were reviewed
+4. When the review ends with no finding, record it with the command that `vp run check:review` prints (`go run ./cmd/spec-model review set <key>`), and commit the record together with the model and the table that were reviewed

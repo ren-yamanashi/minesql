@@ -1,0 +1,5 @@
+[
+  "spec/visualize/src/pages/recovery-operate/simulate/**",
+  "spec/visualize/src/pages/recovery-operate/server.ts",
+  "spec/visualize/src/pages/recovery-operate/scale.ts"
+]

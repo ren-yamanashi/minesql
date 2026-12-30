@@ -52,14 +52,19 @@ The checks find a line of the specification that no item cites. They do not find
 | Review                                                        | Skill                       | Files of the review                                                                   |
 | ------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------- |
 | The model against the specification and the TLA+ descriptions | `verify-model`              | the specification, the model and the TLA+ descriptions (`tla/`) of the module         |
-| The specification against the source of MySQL                 | `verify-spec-against-mysql` | the specification of the module (`.markgate.yml`)                                     |
-| The properties of the tests against the model                 | `verify-properties`         | the model of the module and the tests of its properties (`.markgate.yml`)             |
-| The table of the pages that show the items against the pages  | `verify-coverage`           | the model of the module and its table in `spec/visualize/coverage/` (`.markgate.yml`) |
+| The specification against the source of MySQL                 | `verify-spec-against-mysql` | the specification of the module                                                       |
+| The properties of the tests against the model                 | `verify-properties`         | the model of the module and the files in its list in `spec/visualize/property-files/` |
+| The table of the pages that show the items against the pages  | `verify-coverage`           | the model of the module and its table in `spec/visualize/coverage/`                   |
 | The texts of the pages against one another and the glossary   | `verify-page-texts`         | the texts of every module in `spec/visualize/texts.json` (`.markgate.yml`)            |
 
 A module without a table in `spec/visualize/coverage/` is not asked for the record of `verify-coverage`. A module has its table from its first page that a row of the table can name.
 
 A module without a simulation is not asked for the record of `verify-properties`. A module has a simulation when a page of the module in `spec/visualize/src/pages/` has a directory `simulate`.
+
+`spec-model` works out the files of a review from the path of the module, so a new module needs no setting. The files of `verify-properties` are the exception: `spec/visualize/property-files/<module>.json` lists them, since what a simulation loads does not follow from the path.
+
+- The list names the simulations of the module, every file outside the directory `simulate` that they load, and the tests that hold the properties, so a change that adds such a file adds it to the list
+- `operate/simulate/trace.ts`, which every simulation loads for the names of the steps of a flow, is only in the list of the B+Tree. In every list, each change of it would ask for the review of every module
 
 The sheet that `verify-model` reads comes from `go run ./cmd/spec-model review sheet models/<module>`. It lists each item of the model below the lines of the specification the item cites, then the items that cite no line, and then the lines the model leaves out.
 

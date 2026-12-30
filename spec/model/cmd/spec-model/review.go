@@ -3,8 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"io/fs"
-	"os"
 	"os/exec"
 	"path"
 	"path/filepath"
@@ -18,73 +16,8 @@ const reviewedDir = "reviewed"
 // modelReview は、モデルを仕様書と読み比べるレビューの記録に付けるキーの頭
 const modelReview = "model-review-"
 
-// propertyReview は、シミュレーションの性質をモデルと読み比べるレビューの記録に付けるキーの頭
-const propertyReview = "property-review-"
-
-// coverageReview は、ページがモデルを覆う表をページと読み比べるレビューの記録に付けるキーの頭
-const coverageReview = "coverage-review-"
-
 // textReview は、ページが見せる文のレビューの記録に付けるキー。文の一覧は 1 つなので、モジュールごとに分けない
 const textReview = "text-review"
-
-// coverageTables は、ページがモデルを覆う表を置くディレクトリ (リポジトリの直下からのパス)
-const coverageTables = "spec/visualize/coverage"
-
-// scopedReviews は、モデルのレビューのほかに、モジュールごとに記録するレビュー
-// 記録の対象にするファイルは、リポジトリの直下の .markgate.yml がキーごとに持つ
-var scopedReviews = []struct {
-	prefix string // 記録に付けるキーの頭
-	skill  string // レビューの手順を持つ skill
-}{
-	{prefix: "mysql-review-", skill: "verify-spec-against-mysql"},
-	{prefix: propertyReview, skill: "verify-properties"},
-	{prefix: coverageReview, skill: "verify-coverage"},
-}
-
-// hasCoverageTable は、dir のモジュールがページがモデルを覆う表を持つかを返す
-func hasCoverageTable(models, root, dir string) (bool, error) {
-	rel, err := filepath.Rel(models, dir)
-	if err != nil {
-		return false, fmt.Errorf("find table of %s: %w", dir, err)
-	}
-	_, err = os.Stat(filepath.Join(root, coverageTables, rel+".json"))
-	if errors.Is(err, fs.ErrNotExist) {
-		return false, nil
-	}
-	return err == nil, err
-}
-
-// hasSimulation は、dir のモジュールを meta.ts で名指しするページのうち、simulate ディレクトリを持つものがあるかを返す
-func hasSimulation(models, root, dir string) (bool, error) {
-	rel, err := filepath.Rel(models, dir)
-	if err != nil {
-		return false, fmt.Errorf("find simulation of %s: %w", dir, err)
-	}
-	site := filepath.Join(root, "spec", "visualize", "src")
-	declared, err := os.ReadFile(filepath.Join(site, "model", "model.ts")) //nolint:gosec // リポジトリの中の決まったパス
-	if err != nil {
-		return false, fmt.Errorf("find simulation of %s: %w", dir, err)
-	}
-	constant := regexp.MustCompile(`export const (\w+) = "` + regexp.QuoteMeta(filepath.ToSlash(rel)) + `"`).FindSubmatch(declared)
-	if constant == nil {
-		return false, nil
-	}
-	simulations, err := filepath.Glob(filepath.Join(site, "pages", "*", "simulate"))
-	if err != nil {
-		return false, fmt.Errorf("find simulation of %s: %w", dir, err)
-	}
-	named := regexp.MustCompile(`\bmodule: ` + string(constant[1]) + `\b`)
-	for _, simulation := range simulations {
-		meta, err := os.ReadFile(filepath.Join(filepath.Dir(simulation), "meta.ts")) //nolint:gosec // リポジトリの中のページのパス
-		if err != nil {
-			return false, fmt.Errorf("find simulation of %s: %w", dir, err)
-		}
-		if named.Match(meta) {
-			return true, nil
-		}
-	}
-	return false, nil
-}
 
 var notKeyCharacter = regexp.MustCompile(`[^a-z0-9]+`)
 
@@ -174,11 +107,19 @@ func verifyReviews(models, root string) ([]string, error) {
 		if !fresh {
 			stale = append(stale, fmt.Sprintf("%s: no review is recorded for the current state of the model, %s and the TLA+ descriptions in %s; follow the skill verify-model, then run: go run ./cmd/spec-model review set %s", dir, mod.model.file, described, dir))
 		}
-		scoped, err := verifyScopedReviews(models, root, dir)
+		gates, err := scopedGates(models, root, pkg, dir, mod.model.file)
 		if err != nil {
 			return nil, err
 		}
-		stale = append(stale, scoped...)
+		for _, g := range gates {
+			fresh, err := runMarkgateVerify(g.markgateArgs("verify", pkg))
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", dir, err)
+			}
+			if !fresh {
+				stale = append(stale, fmt.Sprintf("%s: no review is recorded under %s for the current state of %s; follow the skill %s, then run: go run ./cmd/spec-model review set %s", dir, g.key, strings.Join(g.include, ", "), g.skill, g.key))
+			}
+		}
 		uncompared, err := verifyComparison(models, dir, mod.model.root)
 		if err != nil {
 			return nil, err
@@ -191,37 +132,6 @@ func verifyReviews(models, root string) ([]string, error) {
 	}
 	if !fresh {
 		stale = append(stale, fmt.Sprintf("no review is recorded under %s for the current texts of the pages; follow the skill verify-page-texts, then run: %s", textReview, "go "+strings.Join(scopedArgs("set", textReview), " ")))
-	}
-	return stale, nil
-}
-
-// verifyScopedReviews は、dir のモジュールの scopedReviews のうち、対象のファイルが最後のレビューの後に変わったものを返す
-// ページがモデルを覆う表を持たないモジュールには表のレビューの記録を、シミュレーションを持たないモジュールには性質のレビューの記録を求めない
-func verifyScopedReviews(models, root, dir string) ([]string, error) {
-	hasTable, err := hasCoverageTable(models, root, dir)
-	if err != nil {
-		return nil, err
-	}
-	simulated, err := hasSimulation(models, root, dir)
-	if err != nil {
-		return nil, err
-	}
-	var stale []string
-	for _, review := range scopedReviews {
-		if review.prefix == coverageReview && !hasTable || review.prefix == propertyReview && !simulated {
-			continue
-		}
-		key, err := reviewKey(review.prefix, models, dir)
-		if err != nil {
-			return nil, err
-		}
-		fresh, err := runMarkgateVerify(scopedArgs("verify", key))
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", dir, err)
-		}
-		if !fresh {
-			stale = append(stale, fmt.Sprintf("%s: no review is recorded under %s for the current state of its files in .markgate.yml; follow the skill %s, then run: %s", dir, key, review.skill, "go "+strings.Join(scopedArgs("set", key), " ")))
-		}
 	}
 	return stale, nil
 }
@@ -261,7 +171,47 @@ func setReview(models, root, dir string) error {
 	if err != nil {
 		return err
 	}
-	out, err := exec.Command("go", markgateArgs("set", key, pkg, dir, described, mod.model.file)...).CombinedOutput() //nolint:gosec // 引数はモデルのパスから組み立てたもの
+	return runMarkgateSet(markgateArgs("set", key, pkg, dir, described, mod.model.file))
+}
+
+// setScopedReview は、scopedGates が返すレビューのうち key のものを、対象のファイルの今の状態で記録する
+func setScopedReview(models, root, key string) error {
+	dirs, err := moduleDirs(models)
+	if err != nil {
+		return err
+	}
+	pkg, err := packagePath(root)
+	if err != nil {
+		return err
+	}
+	for _, dir := range dirs {
+		// キーはモジュールの名前で終わるので、ほかのモジュールのモデルは読まない
+		name, err := reviewKey("-", models, dir)
+		if err != nil {
+			return err
+		}
+		if !strings.HasSuffix(key, name) {
+			continue
+		}
+		mod, err := loadModule(dir, root)
+		if err != nil {
+			return err
+		}
+		gates, err := scopedGates(models, root, pkg, dir, mod.model.file)
+		if err != nil {
+			return err
+		}
+		for _, g := range gates {
+			if g.key == key {
+				return runMarkgateSet(g.markgateArgs("set", pkg))
+			}
+		}
+	}
+	return fmt.Errorf("no module has the review %s", key)
+}
+
+func runMarkgateSet(args []string) error {
+	out, err := exec.Command("go", args...).CombinedOutput() //nolint:gosec // 引数はモデルのパスから組み立てたもの
 	if err != nil {
 		return fmt.Errorf("markgate set: %w: %s", err, strings.TrimSpace(string(out)))
 	}
