@@ -168,10 +168,10 @@
     "pages": ["recovery-questions"]
   },
   "rules.force-level-effects": {
-    "reason": "Not shown yet: the questions show the levels that force the recovery, without the row that bans the writes to the tables from level 4, since MySQL bans them from level 1"
+    "pages": ["recovery-questions"]
   },
   "rules.force-level-limits": {
-    "reason": "Not shown yet: the questions show the levels that force the recovery, without the row that bans the writes to the tables from level 4, since MySQL bans them from level 1"
+    "pages": ["recovery-questions"]
   },
   "rules.read-from-checkpoint": {
     "pages": ["recovery-overview", "recovery-operate"]

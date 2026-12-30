@@ -170,10 +170,17 @@ rules: {
 		of:    "recovery.redoHash"
 		shape: "reaction"
 		on:    "ハッシュの大きさが上限を超えた"
-		then:  ["読むのを止める", "集めた分をいったんページに適用する"]
+		then: [
+			"読むのを止める",
+			"集めた分をページに適用する",
+			"ダーティーページをすべて書き出す",
+			"バッファプールとハッシュを空にする",
+			"続きを読む",
+		]
 		links: [
 			{to: "rules.hash-limit"},
 			{to: "rules.apply-per-tablespace", from: "then.2"},
+			{to: "elements.buffer", from: "then.4"},
 		]
 		source: {section: "redo ログの適用", lines: [109]}
 	}
