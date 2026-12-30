@@ -23,6 +23,9 @@ function loadedBy(file: string, loaded = new Set<string>()): Set<string> {
   return loaded;
 }
 
+/** The signals that end the script, after which nothing would stop an endless loop in the tests. */
+const ENDS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+
 const pageOf = (file: string): string => relative(PAGES, file).split("/")[0];
 
 /** The pages whose simulation loads each file. A file of a page with a simulation belongs to that page alone. */
@@ -56,13 +59,13 @@ function runTests(tests: string[], limit: number, target?: { file: string; one: 
     const stop = () => process.kill(-child.pid!, "SIGKILL");
     const interrupt = () => (stop(), process.exit(130));
     const timer = setTimeout(stop, limit);
-    process.once("SIGINT", interrupt);
+    for (const signal of ENDS) process.once(signal, interrupt);
     child.stdout.on("data", (data) => (log += data));
     child.stderr.on("data", (data) => (log += data));
     child.on("error", reject);
     child.on("close", (status) => {
       clearTimeout(timer);
-      process.off("SIGINT", interrupt);
+      for (const signal of ENDS) process.off(signal, interrupt);
       if (target !== undefined && !log.includes("BROKEN")) reject(new Error(`no test loads ${target.file}\n${log}`));
       if (target === undefined && status !== 0) reject(new Error(`the tests fail without a break\n${log}`));
       resolve({ hasPassed: status === 0, seconds: (Date.now() - from) / 1000 });
@@ -98,15 +101,14 @@ for (const tests of new Map(targets.map((target) => [target.tests.join(), target
   console.log(`${tests.join(" ")}: ${seconds.toFixed(1)} s without a break`);
 }
 
-const missed: string[] = [];
+let missed = 0;
 for (const [at, { file, one, tests }] of targets.entries()) {
   const { hasPassed } = await runTests(tests, limits.get(tests.join())!, { file, one });
   if ((at + 1) % 10 === 0) console.log(`${at + 1} of ${targets.length}`);
   if (!hasPassed) continue;
   const source = readFileSync(file, "utf8").split("\n")[one.line - 1];
-  missed.push(
-    `${relative(ROOT, file)}:${one.line}\n  ${flat(one.old)} → ${flat(one.text) || "(nothing)"}\n  in: ${flat(source)}`,
-  );
+  missed += 1;
+  console.log(`\nnot found: ${relative(ROOT, file)}:${one.line}`);
+  console.log(`  ${flat(one.old)} → ${flat(one.text) || "(nothing)"}\n  in: ${flat(source)}\n`);
 }
-console.log(`\n${targets.length} breaks, of which the tests did not find ${missed.length}`);
-for (const text of missed) console.log(`\n${text}`);
+console.log(`${targets.length} breaks, of which the tests did not find ${missed}`);

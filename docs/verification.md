@@ -84,7 +84,8 @@ A step from one form to the next can lose a statement or change what a statement
 - Example: the condition by which the page cleaner skips a block with a Pin is made always false. When every test still passes, no test checks that the page cleaner skips such a block
 - The reviewing agent of `verify-properties` runs the script once for a pull request, on the lines that changed since the last record. Each break that no test finds gets a test, or a reason in the report of the review why it needs none
 - CI does not run the script, and a break that no test finds does not fail a check, since some breaks change nothing that a rule states
-- The script does not break a text that only the reader sees, the part of the picture that a step points at, or a condition that only throws an error
+- The script does not break a text that only the reader sees, the part of the picture that a step points at, or a condition that calls nothing and only throws an error
+- The property-based tests draw other sequences in each run, so a break that only a rare sequence finds can be in the list of one run and not in that of the next
 - The script does not find
   - a rule that the simulation leaves out, since there is no code to break. The tests that calculate the expected result from the rule find it
   - a line that was only removed

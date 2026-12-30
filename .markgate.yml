@@ -3,6 +3,8 @@
 # so a new module needs its gates here, and the gate text-review, which all the modules share. A module needs its coverage-review gate once it has a table in spec/visualize/coverage,
 # and its property-review gate once it has a simulation (a page under spec/visualize/src/pages with a directory simulate).
 # The property-review gate names every file that the simulation loads, so a new file next to the directory simulate is added here.
+# The exception is operate/simulate/trace.ts, which every simulation loads for the names of the steps of a flow. Only the B+Tree names it,
+# since naming it everywhere would ask for the review of every module at each change of it.
 gates:
   mysql-review-011-storage-002-tablespace:
     hash: files

@@ -58,6 +58,51 @@ describe("breaksOf", () => {
     ]);
   });
 
+  it("breaks what a function does before it returns a text", () => {
+    // GIVEN
+    const code = 'function f(a) { a.commit(); return "確定した"; }';
+
+    // WHEN
+    const results = allBroken(code);
+
+    // THEN
+    expect(results).toEqual(['function f(a) { ; return "確定した"; }']);
+  });
+
+  it("breaks a condition that throws when it calls a function", () => {
+    // GIVEN
+    const code = "if (!locks(a)) throw b;";
+
+    // WHEN
+    const results = allBroken(code);
+
+    // THEN
+    expect(results).toEqual(["if (!!locks(a)) throw b;", "if (true) throw b;", "if (false) throw b;"]);
+  });
+
+  it("breaks a filter on the line of the filter, below the line of the list", () => {
+    // GIVEN
+    const code = "const a = list\n  .filter(b)\n  .length;";
+
+    // WHEN
+    const breaks = breaksOf("a.ts", code, (line) => line === 2);
+
+    // THEN
+    expect(breaks.map(({ line, old, text }) => [line, old, text])).toEqual([[2, ".filter(b)", ""]]);
+  });
+
+  it("breaks a statement of several lines when any of its lines is chosen, but not for a text in it", () => {
+    // GIVEN
+    const code = "show({\n  note: `${a} を消す`,\n  part: b,\n});";
+
+    // WHEN
+    const [forPart, forNote] = [3, 2].map((chosen) => breaksOf("a.ts", code, (line) => line === chosen));
+
+    // THEN
+    expect(forPart.map(({ line, text }) => [line, text])).toEqual([[1, ";"]]);
+    expect(forNote).toEqual([]);
+  });
+
   it("breaks only the chosen lines", () => {
     // GIVEN
     const code = "const a = 1;\nconst b = 2;\nconst c = 3;\n";

@@ -67,9 +67,14 @@ const returnsOf = (node: Node): unknown[] =>
         .filter((child) => !isFunction(child))
         .flatMap(returnsOf);
 
+const holds = (node: Node, type: string): boolean =>
+  node.type === type || childrenOf(node).some((child) => holds(child, type));
+
+/** A function that also does something (e.g. changes the state and returns what it did) makes more than a text. */
 function makesText(node: Node): boolean {
   if (!isNode(node.body)) return false;
   if (node.body.type !== "BlockStatement") return isText(node.body);
+  if (holds(node.body, "ExpressionStatement")) return false;
   const returns = returnsOf(node.body);
   return returns.length > 0 && returns.every(isText);
 }
@@ -83,7 +88,8 @@ function isLeftOut(node: Node): boolean {
     const { type, left } = node.expression;
     return type === "AssignmentExpression" && isNode(left) && SHOWN.includes(nameOf(left.property));
   }
-  if (node.type !== "IfStatement") return false;
+  // The call in a condition can do something that the simulation needs
+  if (node.type !== "IfStatement" || holds(node.test as Node, "CallExpression")) return false;
   const body = node.consequent as Node;
   const [first] = body.type === "BlockStatement" ? nodesIn(body.body) : [body];
   return first?.type === "ThrowStatement" && !node.alternate;
@@ -128,7 +134,9 @@ function changesOf(node: Node, code: string): Change[] {
     }
     case "CallExpression": {
       const { property, object } = node.callee as Node;
-      return nameOf(property) === "filter" ? replace("", (object as Node).end) : [];
+      if (nameOf(property) !== "filter") return [];
+      const after = (object as Node).end;
+      return replace("", after + code.slice(after).search(/\S/));
     }
     case "ArrayExpression":
       return nodesIn(node.elements)
@@ -139,13 +147,29 @@ function changesOf(node: Node, code: string): Change[] {
   }
 }
 
-/** The breaks of the code that start on a line for which `isChosen` holds. */
+/** The lines that hold nothing but what is left out, so that a change of a text breaks no statement around it. */
+function linesLeftOut(node: Node, code: string): number[] {
+  if (!isLeftOut(node)) return childrenOf(node).flatMap((child) => linesLeftOut(child, code));
+  const before = code.slice(0, node.start).split("\n");
+  const [after] = code.slice(node.end).split("\n");
+  if (before[before.length - 1].trim() !== "" || !/^[\s,;)]*$/.test(after)) return [];
+  return code
+    .slice(node.start, node.end)
+    .split("\n")
+    .map((_, at) => before.length + at);
+}
+
+/** The breaks of the code that replace something on a line for which `isChosen` holds. */
 export function breaksOf(file: string, code: string, isChosen: (line: number) => boolean = () => true): Break[] {
   const { program, errors } = parseSync(file, code);
   if (errors.length > 0) throw new Error(`${file}: ${errors[0].message}`);
   const visit = (node: Node): Change[] =>
     isLeftOut(node) ? [] : [...changesOf(node, code), ...childrenOf(node).flatMap(visit)];
-  return visit(program as unknown as Node)
+  const root = program as unknown as Node;
+  const leftOut = new Set(linesLeftOut(root, code));
+  const isReached = ({ line, old }: Break): boolean =>
+    old.split("\n").some((_, at) => isChosen(line + at) && !leftOut.has(line + at));
+  return visit(root)
     .map(({ from, to, text }) => ({
       line: code.slice(0, from).split("\n").length,
       from,
@@ -153,7 +177,7 @@ export function breaksOf(file: string, code: string, isChosen: (line: number) =>
       old: code.slice(from, to),
       text,
     }))
-    .filter(({ line, old, text }) => old !== text && isChosen(line))
+    .filter((one) => one.old !== one.text && isReached(one))
     .filter((one) => parseSync(file, broken(code, one)).errors.length === 0)
     .sort((a, b) => a.from - b.from || a.to - b.to);
 }
