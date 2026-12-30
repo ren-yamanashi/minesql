@@ -57,6 +57,13 @@ gates:
     include:
       - "spec/docs/011_storage/011_recovery/recovery.md"
 
+  property-review-011-storage-002-tablespace:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/002_tablespace/**"
+      - "spec/visualize/src/pages/tablespace-operate/simulate/run.test.ts"
+
   property-review-011-storage-003-buffer:
     hash: files
     state_dir: spec/model/reviewed
@@ -89,6 +96,13 @@ gates:
     include:
       - "spec/model/models/011_storage/011_recovery/**"
       - "spec/visualize/src/pages/recovery-operate/simulate/run.test.ts"
+
+  coverage-review-011-storage-002-tablespace:
+    hash: files
+    state_dir: spec/model/reviewed
+    include:
+      - "spec/model/models/011_storage/002_tablespace/**"
+      - "spec/visualize/coverage/011_storage/002_tablespace.json"
 
   coverage-review-011-storage-003-buffer:
     hash: files

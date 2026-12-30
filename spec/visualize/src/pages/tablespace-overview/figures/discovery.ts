@@ -27,12 +27,7 @@ export const discoveryFigure: Figure = {
     { x: 860, y: 500, width: 220, height: 80, name: "ディクショナリのパス", kind: "outside" },
     { x: 420, y: 500, width: 300, height: 80, name: "起動を止める", kind: "outside" },
   ],
-  lines: [
-    { path: "M320 230 H417" },
-    { path: "M720 230 H857" },
-    { path: "M970 280 V497" },
-    { path: "M570 380 V497" },
-  ],
+  lines: [{ path: "M320 230 H417" }, { path: "M720 230 H857" }, { path: "M970 280 V497" }, { path: "M570 380 V497" }],
   texts: [
     { x: 368, y: 220, text: "走査する", anchor: "middle" },
     { x: 789, y: 198, text: "先頭のページ", anchor: "middle" },
