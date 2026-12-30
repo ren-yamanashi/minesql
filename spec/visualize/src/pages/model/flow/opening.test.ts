@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { visible } from "../../../map/view";
-import { LEAST_READABLE, openingView, wholeView } from "./opening";
+import { countBelow, LEAST_READABLE, lowerView, openingView, wholeView } from "./opening";
 
 describe("openingView", () => {
   it("shows all of a chart that fits in the window as it is drawn, in the middle", () => {
@@ -88,5 +88,49 @@ describe("wholeView", () => {
 
     // THEN
     expect(view).toEqual({ x: 100, y: 50, scale: 1 });
+  });
+});
+
+describe("lowerView", () => {
+  it("goes on by less than the height of the window, at the same scale and the same place across", () => {
+    // GIVEN
+    const world = { x: -10, y: -10, width: 200, height: 2000 };
+    const port = { width: 400, height: 300 };
+
+    // WHEN
+    const view = lowerView(world, port, { x: 90, y: 140, scale: 1 });
+
+    // THEN
+    expect(view).toEqual({ x: 90, y: 380, scale: 1 });
+  });
+
+  it("goes no further than the bottom of the chart", () => {
+    // GIVEN
+    const world = { x: -10, y: -10, width: 200, height: 2000 };
+    const port = { width: 400, height: 300 };
+
+    // WHEN
+    const seen = visible(lowerView(world, port, { x: 90, y: 1500, scale: 0.5 }), port);
+
+    // THEN
+    expect(seen.y + seen.height).toBe(1990);
+  });
+});
+
+describe("countBelow", () => {
+  it("counts the boxes that reach below the part in the window, and not a box that ends at its edge", () => {
+    // GIVEN
+    const seen = { x: 0, y: 0, width: 400, height: 300 };
+    const boxes = [
+      { x: 0, y: 200, width: 100, height: 100 },
+      { x: 0, y: 250, width: 100, height: 100 },
+      { x: 0, y: 400, width: 100, height: 100 },
+    ];
+
+    // WHEN
+    const count = countBelow(boxes, seen);
+
+    // THEN
+    expect(count).toBe(2);
   });
 });
