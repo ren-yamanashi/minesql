@@ -4,39 +4,41 @@
 
 It reads the model of one module, which the header chooses. The address names the module by the directory of its model (e.g. `?module=011_storage/003_buffer`), and without one the module is the B+Tree. Each page answers one question about the module, which its link in the navigation shows on hover. The page `model` is the exception: it draws the models of all the modules as one picture, whatever the header chooses.
 
-| Page                      | Module         | What it draws                                                                                                                        |
-| ------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `overview`                | B+Tree         | the named parts of a tree, then of one of its nodes, then the bytes of a part                                                        |
-| `operate`                 | B+Tree         | a tree the reader operates, and the steps each operation takes through it                                                            |
-| `rules`                   | B+Tree         | the rules of an element, each drawn by its shape                                                                                     |
-| `questions`               | B+Tree         | what a reader wants to know, each answered with a picture, and a search of the rules                                                 |
-| `layouts`                 | B+Tree         | the bytes of a page, opened field by field, with the lowest band as a table                                                          |
-| `terms`                   | B+Tree         | the terms and the items that use them                                                                                                |
-| `tablespace-overview`     | tablespace     | the files on disk and what each stores, then the inside of a file, an extent, a segment and a page, and how a file is made and found |
-| `tablespace-operate`      | tablespace     | a small file from which the reader has two segments take pages and give them back, and the lists that its extents move between       |
-| `tablespace-layouts`      | tablespace     | the bytes of the pages that manage the free space, from a page down to the bits of a field                                           |
-| `tablespace-questions`    | tablespace     | what a reader wants to know about the size of a file, a full disk and a page written halfway, each answered with a picture           |
-| `buffer-overview`         | buffer pool    | the pool between its user and the files on disk, then its lists, then a block, and the parts of the doublewrite files                |
-| `buffer-operate`          | buffer pool    | a small pool the reader operates, and the steps each operation takes through it                                                      |
-| `buffer-questions`        | buffer pool    | what a reader wants to know about the rules the two pages above do not show, each answered with a picture                            |
-| `redo-overview`           | redo log       | the way of a change from memory to the files on disk, then a mini-transaction, the log buffer, a file and the threads                |
-| `redo-commit-operate`     | redo log       | the redo log of three transactions that the reader operates, from a change to the return of the commit, and what a crash leaves      |
-| `redo-checkpoint-operate` | redo log       | the free space of the redo log files that the reader uses up and frees, by the rounds of the page cleaner and the checkpointer       |
-| `undo-overview`           | undo log       | where the value before a change goes, then a rollback segment, an undo log, its records, a rollback and the end                      |
-| `undo-operate`            | undo log       | the rows and the undo logs of two transactions that the reader operates, from a change to a rollback or a commit                     |
-| `undo-questions`          | undo log       | what a reader wants to know about the undo log that the next transaction uses and the rollback of a secondary index                  |
-| `mvcc-overview`           | MVCC           | what reads and removes the versions of a row, then a Read View, a read, the purge, its cleaning and the truncation                   |
-| `mvcc-operate`            | MVCC           | the versions of the rows, the Read Views and the History Lists, over the reads, changes and purges of the reader                     |
-| `mvcc-questions`          | MVCC           | what a reader wants to know about the start with a Read View and about the read and the purge of a secondary index                   |
-| `lock-overview`           | Lock           | where a request for a row lock goes, then the kinds, the statements, the lock table, the wait queue and the waits                    |
-| `lock-operate`            | Lock           | the row locks on the records, the wait queue and the graph of the waits, over the statements of four transactions of the reader      |
-| `lock-questions`          | Lock           | what a reader wants to know about who waits, which locks a statement takes, and why MineSQL has no lock on a table                   |
-| `transaction-overview`    | transaction    | a transaction from its start to its end, then the start, the counter, the list, the savepoint, the commit and the rollback           |
-| `transaction-operate`     | transaction    | the IDs, the numbers, the list and the Read Views, over the statements and the steps of the commits of three transactions            |
-| `transaction-questions`   | transaction    | what a reader wants to know about when a transaction starts and gets its ID, a lost connection and a startup                         |
-| `recovery-overview`       | crash recovery | the steps of a startup between what they read and what they repair on the disk, then the inside of each step and of a shutdown       |
-| `recovery-operate`        | crash recovery | a small server that the reader operates and stops, and the steps by which a startup recovers its pages and transactions              |
-| `model`                   | every one      | the modules, then the elements of each as class diagrams, one inside another                                                         |
+| Page                      | Module         | What it draws                                                                                                                                        |
+| ------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `overview`                | B+Tree         | the named parts of a tree, then of one of its nodes, then the bytes of a part                                                                        |
+| `operate`                 | B+Tree         | a tree the reader operates, and the steps each operation takes through it                                                                            |
+| `rules`                   | B+Tree         | the rules of an element, each drawn by its shape                                                                                                     |
+| `questions`               | B+Tree         | what a reader wants to know, each answered with a picture, and a search of the rules                                                                 |
+| `layouts`                 | B+Tree         | the bytes of a page, opened field by field, with the lowest band as a table                                                                          |
+| `terms`                   | B+Tree         | the terms and the items that use them                                                                                                                |
+| `tablespace-overview`     | tablespace     | the files on disk and what each stores, then the inside of a file, an extent, a segment and a page, and how a file is made and found                 |
+| `tablespace-operate`      | tablespace     | a small file from which the reader has two segments take pages and give them back, and the lists that its extents move between                       |
+| `tablespace-layouts`      | tablespace     | the bytes of the pages that manage the free space, from a page down to the bits of a field                                                           |
+| `tablespace-questions`    | tablespace     | what a reader wants to know about the size of a file, a full disk and a page written halfway, each answered with a picture                           |
+| `buffer-overview`         | buffer pool    | the pool between its user and the files on disk, then its lists, then a block, and the parts of the doublewrite files                                |
+| `buffer-operate`          | buffer pool    | a small pool the reader operates, and the steps each operation takes through it                                                                      |
+| `buffer-questions`        | buffer pool    | what a reader wants to know about the rules the two pages above do not show, each answered with a picture                                            |
+| `redo-overview`           | redo log       | the way of a change from memory to the files on disk, then a mini-transaction, the log buffer, a file and the threads                                |
+| `redo-commit-operate`     | redo log       | the redo log of three transactions that the reader operates, from a change to the return of the commit, and what a crash leaves                      |
+| `redo-checkpoint-operate` | redo log       | the free space of the redo log files that the reader uses up and frees, by the rounds of the page cleaner and the checkpointer                       |
+| `redo-questions`          | redo log       | what a reader wants to know about when a page can be written, what of a commit is in the redo log, and how the redo log is written                   |
+| `undo-overview`           | undo log       | where the value before a change goes, then a rollback segment, an undo log, its records, a rollback and the end                                      |
+| `undo-operate`            | undo log       | the rows and the undo logs of two transactions that the reader operates, from a change to a rollback or a commit                                     |
+| `undo-questions`          | undo log       | what a reader wants to know about the undo log that the next transaction uses and the rollback of a secondary index                                  |
+| `mvcc-overview`           | MVCC           | what reads and removes the versions of a row, then a Read View, a read, the purge, its cleaning and the truncation                                   |
+| `mvcc-operate`            | MVCC           | the versions of the rows, the Read Views and the History Lists, over the reads, changes and purges of the reader                                     |
+| `mvcc-questions`          | MVCC           | what a reader wants to know about the start with a Read View and about the read and the purge of a secondary index                                   |
+| `lock-overview`           | Lock           | where a request for a row lock goes, then the kinds, the statements, the lock table, the wait queue and the waits                                    |
+| `lock-operate`            | Lock           | the row locks on the records, the wait queue and the graph of the waits, over the statements of four transactions of the reader                      |
+| `lock-questions`          | Lock           | what a reader wants to know about who waits, which locks a statement takes, and why MineSQL has no lock on a table                                   |
+| `transaction-overview`    | transaction    | a transaction from its start to its end, then the start, the counter, the list, the savepoint, the commit and the rollback                           |
+| `transaction-operate`     | transaction    | the IDs, the numbers, the list and the Read Views, over the statements and the steps of the commits of three transactions                            |
+| `transaction-questions`   | transaction    | what a reader wants to know about when a transaction starts and gets its ID, a lost connection and a startup                                         |
+| `recovery-overview`       | crash recovery | the steps of a startup between what they read and what they repair on the disk, then the inside of each step and of a shutdown                       |
+| `recovery-operate`        | crash recovery | a small server that the reader operates and stops, and the steps by which a startup recovers its pages and transactions                              |
+| `recovery-questions`      | crash recovery | what a reader wants to know about the settings of a startup, how the redo log is read, the files of the tablespaces and AUTO_INCREMENT after a crash |
+| `model`                   | every one      | the modules, then the elements of each as class diagrams, one inside another                                                                         |
 
 ## Run
 

@@ -20,7 +20,7 @@ rules: {
 			{key: ["1"], value: ["破損したページを見つけても、サーバーを動かし続ける"]},
 			{key: ["2"], value: ["マスタースレッドとパージを動かさず、バックグラウンドでのロールバックとバッファプールの読み戻しも始めない"]},
 			{key: ["3"], value: ["ディクショナリを変更していたトランザクションも戻さず、コミット済みのものの後始末もしない"]},
-			{key: ["4"], value: ["3 に加えてテーブルへの書き込みを禁じる"]},
+			{key: ["4"], value: ["3 に加えてテーブルの作成、名前の変更、TRUNCATE をエラーにする"]},
 			{key: ["5"], value: ["undo ログを見ず、未完了のトランザクションもコミット済みとして扱う"]},
 			{key: ["6"], value: ["redo ログを適用しない"]},
 		]
@@ -52,13 +52,15 @@ rules: {
 		keys:   ["段階"]
 		values: ["制限"]
 		rows: [
-			{key: ["1 以上"], value: ["ディクショナリを読み取り専用にし、DDL ログを再生しない"]},
-			{key: ["4 以上"], value: ["テーブルへの書き込みを禁じる"]},
+			{key: ["1 以上"], value: ["テーブルの行の挿入、更新、削除をエラーにし、サーバーが起動時に行うディクショナリの更新を省き、DDL ログを再生しない"]},
+			{key: ["4 以上"], value: ["テーブルの作成、名前の変更、TRUNCATE もエラーにする"]},
+			{key: ["5 以上"], value: ["テーブルの削除もエラーにする"]},
 			{key: ["6"], value: ["読み取り専用の起動にする"]},
 		]
 		quantities: [
 			{part: "rows.1 以上", subject: "リカバリを強制する段階", op: ">=", value: 1},
 			{part: "rows.4 以上", subject: "リカバリを強制する段階", op: ">=", value: 4},
+			{part: "rows.5 以上", subject: "リカバリを強制する段階", op: ">=", value: 5},
 			{part: "rows.6", subject: "リカバリを強制する段階", value: 6},
 		]
 		links: [
@@ -77,15 +79,17 @@ rules: {
 		source:    {section: "読み取り専用の起動", lines: [200]}
 	}
 	"read-only-stops-on-recovery": {
-		of:    "recovery"
-		shape: "reaction"
-		on:    "読み取り専用で起動する"
-		when:  "クラッシュリカバリが要る"
-		then:  "起動を止める"
-		actor: "ストレージエンジン"
+		of:         "recovery"
+		shape:      "reaction"
+		on:         "読み取り専用で起動する"
+		when:       "クラッシュリカバリが要り、リカバリを強制する段階が 6 より小さい"
+		then:       "起動を止める"
+		quantities: [{part: "when", subject: "リカバリを強制する段階", op: "<", value: 6}]
+		actor:      "ストレージエンジン"
 		links: [
 			{to: "rules.read-only-startup", as: "refines"},
 			{to: "rules.recovery-needed"},
+			{to: "rules.force-level-effects", part: "rows.6", from: "when"},
 		]
 		source: {section: "読み取り専用の起動", lines: [201]}
 	}

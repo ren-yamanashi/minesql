@@ -180,7 +180,7 @@
     "reason": "Not shown yet: the pages of the crash recovery show the crash recovery that applies the redo log records, without saying that the redo log itself does not"
   },
   "responsibilities.no-incomplete-transaction": {
-    "reason": "Not shown yet: the pages of the crash recovery show the transactions that are restored from the undo log, without saying that the redo log holds no record of a commit"
+    "pages": ["redo-questions"]
   },
   "terms.data-bytes": {
     "pages": ["redo-overview", "redo-commit-operate"]
@@ -198,7 +198,7 @@
     "reason": "Not shown yet: the overview says that a record has only the changed part of a page, without the reason that this keeps the redo log small"
   },
   "rationales.write-ahead-logging": {
-    "reason": "Not shown yet: the overview shows that a page is written after the sync of the redo log, without the reason for the order"
+    "pages": ["redo-questions"]
   },
   "rationales.background-write-sync": {
     "pages": ["redo-overview"]
@@ -243,7 +243,7 @@
     "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.concurrent-copy": {
-    "pages": ["redo-overview", "redo-commit-operate"]
+    "pages": ["redo-overview", "redo-commit-operate", "redo-questions"]
   },
   "rules.file-place": {
     "pages": ["redo-overview"]
@@ -273,7 +273,7 @@
     "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.commit-waits-sync": {
-    "pages": ["redo-overview", "redo-commit-operate", "recovery-operate"]
+    "pages": ["redo-overview", "redo-commit-operate", "recovery-operate", "redo-questions"]
   },
   "rules.persist-metadata-on-checkpoint": {
     "reason": "Left out: the simulation of the checkpoint leaves out the write of the dynamic metadata to the buffer table of the dictionary, and says so"
@@ -315,7 +315,7 @@
     "pages": ["redo-checkpoint-operate"]
   },
   "rules.newest-modification-lsn": {
-    "reason": "Not shown yet: the overview says that a page is written after the redo log up to its newest change, without saying that this LSN is the end LSN of the mini-transaction"
+    "pages": ["redo-questions"]
   },
   "rules.type-groups": {
     "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
@@ -366,7 +366,7 @@
     "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
   },
   "rules.undo-first": {
-    "pages": ["redo-overview"]
+    "pages": ["redo-overview", "redo-questions"]
   },
   "rules.unique-field-count": {
     "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
@@ -408,10 +408,10 @@
     "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.commit-always-syncs": {
-    "pages": ["redo-commit-operate"]
+    "pages": ["redo-commit-operate", "redo-questions"]
   },
   "rules.write-ahead-padding": {
-    "reason": "Not shown yet: the overview shows the range that the log writer writes next, without the padding of the write"
+    "pages": ["redo-questions"]
   },
   "rules.file-name": {
     "pages": ["redo-overview"]
@@ -444,7 +444,7 @@
     "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "rules.write-ahead-config": {
-    "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
+    "pages": ["redo-questions"]
   },
   "rules.checksum-config": {
     "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
@@ -456,10 +456,10 @@
     "pages": ["redo-overview", "redo-checkpoint-operate"]
   },
   "rules.alternate-checkpoint-blocks": {
-    "pages": ["redo-overview", "redo-checkpoint-operate"]
+    "pages": ["redo-overview", "redo-checkpoint-operate", "recovery-questions"]
   },
   "rules.align-checkpoint-blocks": {
-    "reason": "Not shown yet: the pages of the crash recovery draw one LSN of the checkpoint, without the two fields of the file header that hold it"
+    "pages": ["recovery-questions"]
   },
   "rules.checkpointer-interval": {
     "pages": ["redo-overview", "redo-checkpoint-operate"]
@@ -495,7 +495,7 @@
     "pages": ["redo-checkpoint-operate"]
   },
   "rules.recovery-reads-newer": {
-    "reason": "Not shown yet: the pages of the crash recovery draw one LSN of the checkpoint, without how it is chosen among the fields of the files"
+    "pages": ["recovery-questions"]
   },
   "rules.apply-by-page-lsn": {
     "pages": ["recovery-operate"]
@@ -504,10 +504,10 @@
     "pages": ["redo-overview", "redo-commit-operate"]
   },
   "rules.flush-order-window": {
-    "pages": ["redo-commit-operate"]
+    "pages": ["redo-commit-operate", "redo-questions"]
   },
   "rules.wait-flush-order-window": {
-    "reason": "Not shown yet: the simulation of the commit shows that the order of the flush list differs within 2 MiB, and no mini-transaction of it goes so far that it waits"
+    "pages": ["redo-questions"]
   },
   "rules.buffer-size-config": {
     "reason": "Not shown yet: the overview shows no value as a value of the configuration file"

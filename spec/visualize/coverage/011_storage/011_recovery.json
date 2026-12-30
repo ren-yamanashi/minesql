@@ -12,10 +12,10 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "elements.recovery.metadata": {
-    "reason": "Left out: the simulation says that it leaves out the dynamic metadata. The overview draws what a startup repairs on the pages, without the metadata, its buffer table and the counters of AUTO_INCREMENT"
+    "pages": ["recovery-questions"]
   },
   "elements.recovery.forceLevel": {
-    "reason": "Not shown yet: the overview and the simulation draw a startup that skips nothing, without the levels that force the recovery"
+    "pages": ["recovery-questions"]
   },
   "elements.redo": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -48,7 +48,7 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "relations.hash-metadata": {
-    "reason": "Left out: the simulation says that it leaves out the dynamic metadata. The overview draws what a startup repairs on the pages, without the metadata, its buffer table and the counters of AUTO_INCREMENT"
+    "pages": ["recovery-questions"]
   },
   "relations.undo-transaction": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -57,10 +57,10 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "relations.force-hash": {
-    "reason": "Not shown yet: the overview and the simulation draw a startup that skips nothing, without the levels that force the recovery"
+    "pages": ["recovery-questions"]
   },
   "relations.force-rollback": {
-    "reason": "Not shown yet: the overview and the simulation draw a startup that skips nothing, without the levels that force the recovery"
+    "pages": ["recovery-questions"]
   },
   "relations.recovery-doublewrite": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -99,7 +99,7 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "responsibilities.write-back-metadata": {
-    "reason": "Left out: the simulation says that it leaves out the dynamic metadata. The overview draws what a startup repairs on the pages, without the metadata, its buffer table and the counters of AUTO_INCREMENT"
+    "pages": ["recovery-questions"]
   },
   "responsibilities.restore-transactions": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -129,7 +129,7 @@
     "reason": "Not shown yet: the overview and the simulation draw the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "terms.dynamic-metadata": {
-    "reason": "Left out: the simulation says that it leaves out the dynamic metadata. The overview draws what a startup repairs on the pages, without the metadata, its buffer table and the counters of AUTO_INCREMENT"
+    "pages": ["recovery-questions"]
   },
   "rationales.always-read-redo": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -147,13 +147,13 @@
     "pages": ["recovery-overview"]
   },
   "rationales.staged-skip": {
-    "reason": "Not shown yet: the overview and the simulation draw a startup that skips nothing, without the levels that force the recovery"
+    "pages": ["recovery-questions"]
   },
   "rationales.same-as-innodb": {
     "reason": "Not shown yet: the overview and the simulation draw the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "flows.open-table-counter": {
-    "reason": "Left out: the simulation says that it leaves out the dynamic metadata. The overview draws what a startup repairs on the pages, without the metadata, its buffer table and the counters of AUTO_INCREMENT"
+    "pages": ["recovery-questions"]
   },
   "flows.shutdown": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -165,46 +165,46 @@
     "pages": ["recovery-operate"]
   },
   "rules.force-level": {
-    "reason": "Not shown yet: the overview and the simulation draw a startup that skips nothing, without the levels that force the recovery"
+    "pages": ["recovery-questions"]
   },
   "rules.force-level-effects": {
-    "reason": "Not shown yet: the overview and the simulation draw a startup that skips nothing, without the levels that force the recovery"
+    "pages": ["recovery-questions"]
   },
   "rules.force-level-limits": {
-    "reason": "Not shown yet: the overview and the simulation draw a startup that skips nothing, without the levels that force the recovery"
+    "pages": ["recovery-questions"]
   },
   "rules.read-from-checkpoint": {
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "rules.checkpoint-lsn-choice": {
-    "reason": "Not shown yet: the overview and the simulation draw one LSN of the checkpoint, without how it is chosen among the fields of the files"
+    "pages": ["recovery-questions"]
   },
   "rules.checkpoint-field-unusable": {
-    "reason": "Not shown yet: the overview and the simulation draw one LSN of the checkpoint, without how it is chosen among the fields of the files"
+    "pages": ["recovery-questions"]
   },
   "rules.checkpoint-file-range": {
-    "reason": "Not shown yet: the overview and the simulation draw one LSN of the checkpoint, without how it is chosen among the fields of the files"
+    "pages": ["recovery-questions"]
   },
   "rules.read-only-startup": {
-    "reason": "Not shown yet: the overview and the simulation draw a startup that is not read-only"
+    "pages": ["recovery-questions"]
   },
   "rules.read-only-stops-on-recovery": {
-    "reason": "Not shown yet: the overview and the simulation draw a startup that is not read-only"
+    "pages": ["recovery-questions"]
   },
   "rules.read-only-write-error": {
-    "reason": "Not shown yet: the overview and the simulation draw a startup that is not read-only"
+    "pages": ["recovery-questions"]
   },
   "rules.read-only-no-purge": {
-    "reason": "Not shown yet: the overview and the simulation draw a startup that is not read-only"
+    "pages": ["recovery-questions"]
   },
   "rules.read-redo-every-startup": {
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "rules.recovery-config": {
-    "reason": "Not shown yet: the overview and the simulation show the setting of the normal shutdown, without saying that it is a value of the configuration file"
+    "pages": ["recovery-questions"]
   },
   "rules.recovery-needed": {
-    "pages": ["recovery-overview", "recovery-operate"]
+    "pages": ["recovery-overview", "recovery-operate", "recovery-questions"]
   },
   "rules.prepare-on-needed": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -216,40 +216,40 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "rules.redo-end": {
-    "reason": "Not shown yet: the overview and the simulation draw where the redo log ends, without the conditions that tell the end"
+    "pages": ["recovery-questions"]
   },
   "rules.parse-start": {
-    "reason": "Not shown yet: the overview and the simulation draw the redo log records from the checkpoint, without how the start of the first mini-transaction is found"
+    "pages": ["recovery-questions"]
   },
   "rules.mini-transaction-end-mark": {
-    "pages": ["recovery-overview", "recovery-operate"]
+    "pages": ["recovery-overview", "recovery-operate", "recovery-questions"]
   },
   "rules.complete-mini-transaction-only": {
-    "pages": ["recovery-overview", "recovery-operate"]
+    "pages": ["recovery-overview", "recovery-operate", "recovery-questions"]
   },
   "rules.collect-by-page": {
-    "pages": ["recovery-overview", "recovery-operate"]
+    "pages": ["recovery-overview", "recovery-operate", "recovery-questions"]
   },
   "rules.hash-limit": {
-    "reason": "Left out: the simulation says that it leaves out the limit of the hash. The overview draws the hash as large as the records it gathers"
+    "pages": ["recovery-questions"]
   },
   "rules.hash-reserve": {
-    "reason": "Left out: the simulation says that it leaves out the limit of the hash. The overview draws the hash as large as the records it gathers"
+    "pages": ["recovery-questions"]
   },
   "rules.hash-full": {
-    "reason": "Left out: the simulation says that it leaves out the limit of the hash. The overview draws the hash as large as the records it gathers"
+    "pages": ["recovery-questions"]
   },
   "rules.file-operations-at-parse": {
-    "reason": "Not shown yet: the overview and the simulation draw only the redo log records of pages, and none of a file operation"
+    "pages": ["recovery-questions"]
   },
   "rules.file-operations": {
-    "reason": "Not shown yet: the overview and the simulation draw only the redo log records of pages, and none of a file operation"
+    "pages": ["recovery-questions"]
   },
   "rules.file-operation-create": {
-    "reason": "Not shown yet: the overview and the simulation draw only the redo log records of pages, and none of a file operation"
+    "pages": ["recovery-questions"]
   },
   "rules.file-operations-before-checkpoint": {
-    "reason": "Not shown yet: the overview and the simulation draw only the redo log records of pages, and none of a file operation"
+    "pages": ["recovery-questions"]
   },
   "rules.apply-per-tablespace": {
     "reason": "Not shown yet: the overview and the simulation draw the application page by page, without the tablespaces that are opened for it"
@@ -297,7 +297,7 @@
     "pages": ["recovery-overview"]
   },
   "rules.rollback-rest-background": {
-    "pages": ["recovery-overview", "recovery-operate"]
+    "pages": ["recovery-overview", "recovery-operate", "recovery-questions"]
   },
   "rules.metadata-lock-before-continue": {
     "pages": ["recovery-overview"]
@@ -327,22 +327,22 @@
     "reason": "Not shown yet: the overview and the simulation draw the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
   },
   "rules.skip-missing-tablespace": {
-    "reason": "Not shown yet: the overview and the simulation draw redo log records of pages whose tablespace is there"
+    "pages": ["recovery-questions"]
   },
   "rules.missing-tablespace-record": {
-    "reason": "Not shown yet: the overview and the simulation draw redo log records of pages whose tablespace is there"
+    "pages": ["recovery-questions"]
   },
   "rules.missing-tablespaces-stop": {
-    "reason": "Not shown yet: the overview and the simulation draw redo log records of pages whose tablespace is there"
+    "pages": ["recovery-questions"]
   },
   "rules.flush-after-apply": {
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "rules.resume-redo-writes": {
-    "pages": ["recovery-overview", "recovery-operate"]
+    "pages": ["recovery-overview", "recovery-operate", "recovery-questions"]
   },
   "rules.undo-truncate-on-open": {
-    "reason": "Not shown yet: the overview begins with the judgment, and the simulation lists the opening of the system tablespace before it, without the undo tablespaces"
+    "pages": ["recovery-questions"]
   },
   "rules.init-purge": {
     "reason": "Not shown yet: the overview and the simulation show the start of the purge, without its initialization after the restoration"
@@ -363,24 +363,24 @@
     "pages": ["recovery-overview"]
   },
   "rules.write-back-metadata": {
-    "reason": "Left out: the simulation says that it leaves out the dynamic metadata. The overview draws what a startup repairs on the pages, without the metadata, its buffer table and the counters of AUTO_INCREMENT"
+    "pages": ["recovery-questions"]
   },
   "rules.hold-checkpoint": {
-    "reason": "Left out: the simulation says that it leaves out the dynamic metadata. The overview draws what a startup repairs on the pages, without the metadata, its buffer table and the counters of AUTO_INCREMENT"
+    "pages": ["recovery-questions"]
   },
   "rules.metadata-table": {
-    "reason": "Left out: the simulation says that it leaves out the dynamic metadata. The overview draws what a startup repairs on the pages, without the metadata, its buffer table and the counters of AUTO_INCREMENT"
+    "pages": ["recovery-questions"]
   },
   "rules.metadata-schema": {
-    "reason": "Left out: the simulation says that it leaves out the dynamic metadata. The overview draws what a startup repairs on the pages, without the metadata, its buffer table and the counters of AUTO_INCREMENT"
+    "pages": ["recovery-questions"]
   },
   "rules.auto-increment-places": {
-    "reason": "Left out: the simulation says that it leaves out the dynamic metadata. The overview draws what a startup repairs on the pages, without the metadata, its buffer table and the counters of AUTO_INCREMENT"
+    "pages": ["recovery-questions"]
   },
   "rules.redo-before-row": {
-    "reason": "Left out: the simulation says that it leaves out the dynamic metadata. The overview draws what a startup repairs on the pages, without the metadata, its buffer table and the counters of AUTO_INCREMENT"
+    "pages": ["recovery-questions"]
   },
   "rules.table-version": {
-    "reason": "Left out: the simulation says that it leaves out the dynamic metadata. The overview draws what a startup repairs on the pages, without the metadata, its buffer table and the counters of AUTO_INCREMENT"
+    "pages": ["recovery-questions"]
   }
 }
