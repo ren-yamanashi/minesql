@@ -124,7 +124,7 @@ A step from one form to the next can lose a statement or change what a statement
 
 - The check covers the Japanese texts that a page shows: the sentences of the items of the model, and the texts written in the code of the pages. A script writes the texts to one list (`spec/visualize/texts.json`) with the module of each text, and `vp run check` fails when the list differs from the texts
 - The glossary (`spec/docs/glossary.md`) gives the word to use for a thing and the words not to use for it, and names the modules whose texts the words apply to. `vp run check` fails when a text of one of these modules has a word not to use
-  - Example: the glossary tells to write LSN in the texts of the redo log and of the buffer pool, and a text of the buffer pool writes ログシーケンス番号
+  - Example: the glossary tells to write LSN in the texts of every module, and a text of the buffer pool writes ログシーケンス番号
   - The tool does not look for the word in the texts of the other modules. Example: the glossary tells not to write レベル for the severity of an error in the texts of the protocol, and a text of the B+Tree writes レベル for a level of the tree
   - A text in the code that every module uses (e.g. the header) has no module, and only the words that apply to every module are looked for in it
   - The tool does not look for a word not to use inside the word to use (e.g. ログレコード inside redo ログレコード)
