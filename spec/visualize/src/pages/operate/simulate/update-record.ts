@@ -4,7 +4,7 @@ import { addRecord, changeRecord, removeRecord, reorganize, setLastInsert } from
 import { isUnderflow, mergeIfNeeded, shouldMerge } from "./merge";
 import { descendPessimistic, releaseTreeEarly } from "./pessimistic";
 import { CAPACITY, fitsAsIs, fitsHole, roomIn, usedIn } from "./space";
-import { splitAndInsert, takesSplit } from "./split";
+import { splitAndInsert } from "./split";
 import { type Trace, visits } from "./trace";
 
 type NewRecord = { key: number; value?: number; size: number };
@@ -121,12 +121,7 @@ function replacePessimistic(trace: Trace, leaf: string, record: NewRecord): void
     rules: [{ rule: "save-key-and-page" }],
     focus: { nodes: [leaf], records: { node: leaf, keys: [key] } },
   });
-  descendPessimistic(
-    trace,
-    key,
-    "update",
-    (branch) => takesSplit(branch) && branch.records.length > 1 && !isUnderflow(usedIn(branch) - 1),
-  );
+  descendPessimistic(trace, key, "update");
   remove(trace, leaf, key, "pessimistic");
   const node = findNode(trace.tree, leaf);
   if (roomIn(node) < size) {

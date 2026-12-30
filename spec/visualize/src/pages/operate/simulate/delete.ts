@@ -87,8 +87,7 @@ export function purge(trace: Trace): number | undefined {
     changeMode: "pessimistic",
     focus,
   });
-  // A merge below takes one pointer out of the branch node
-  descendPessimistic(trace, key, "delete", (branch) => branch.records.length > 1 && !isUnderflow(usedIn(branch) - 1));
+  descendPessimistic(trace, key, "delete");
   trace.tree = removeRecord(trace.tree, id, key);
   trace.show({
     path: visits("delete", "remove"),
