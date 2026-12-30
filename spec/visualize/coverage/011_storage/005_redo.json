@@ -309,7 +309,7 @@
     "pages": ["redo-overview"]
   },
   "rules.log-mode": {
-    "reason": "Not shown yet: the overview shows a mini-transaction that records every change, which is the default mode"
+    "reason": "Not shown yet: the overview shows a mini-transaction that records every change, which is the default mode, and the byte layouts show when the short form of an insert is used, without the other two modes"
   },
   "rules.free-check-before-start": {
     "pages": ["redo-checkpoint-operate"]
@@ -318,7 +318,7 @@
     "pages": ["redo-questions"]
   },
   "rules.type-groups": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.no-legacy-types": {
     "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
@@ -327,73 +327,73 @@
     "reason": "Not shown yet: the overview draws a record as its type, its page and its body, without saying that it has no transaction ID"
   },
   "rules.compressed-integer": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.integer-64-forms": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.integer-64-high-compressed": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.integer-64-separated": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.type-only-records": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.file-operation-page-number": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.record-types": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.record-positions": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.path-terminator": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.type-effects": {
     "reason": "Not shown yet: the pages of the crash recovery draw the row or the undo log that an applied redo log record changes, without the types of the records"
   },
   "rules.clustered-delete-mark-values": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.apply-system-columns": {
-    "reason": "Not shown yet: the pages of the crash recovery draw the value of a row that an applied redo log record changes, without the system columns"
+    "pages": ["redo-layouts"]
   },
   "rules.secondary-update-system-columns": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.undo-first": {
     "pages": ["redo-overview", "redo-questions"]
   },
   "rules.unique-field-count": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.field-length": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.insert-compare": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.insert-compare-mismatch": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.insert-end-length": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.insert-mark": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.short-insert-cursor": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.update-null-field": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.dynamic-metadata-records": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "rules.use-spare-file": {
     "pages": ["redo-checkpoint-operate"]
@@ -423,13 +423,13 @@
     "pages": ["redo-checkpoint-operate"]
   },
   "rules.file-size": {
-    "reason": "Not shown yet: the overview shows the number of the files and the total capacity. The simulation of the checkpoint shows the same formula as the first step to the bounds, by the rule bound-file-size"
+    "pages": ["redo-layouts"]
   },
   "rules.file-offset": {
     "pages": ["redo-overview"]
   },
   "rules.checksum-disabled": {
-    "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
+    "pages": ["redo-layouts"]
   },
   "rules.file-directory": {
     "pages": ["redo-overview"]
@@ -441,16 +441,16 @@
     "pages": ["redo-overview"]
   },
   "rules.no-length-top-bit": {
-    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["redo-layouts"]
   },
   "rules.write-ahead-config": {
     "pages": ["redo-questions"]
   },
   "rules.checksum-config": {
-    "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
+    "pages": ["redo-layouts"]
   },
   "rules.no-disabled-flags": {
-    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["redo-layouts"]
   },
   "rules.write-checkpoint": {
     "pages": ["redo-overview", "redo-checkpoint-operate"]
@@ -585,33 +585,33 @@
     "pages": ["redo-overview"]
   },
   "layouts.file-header-block-0": {
-    "reason": "Not shown yet: the overview draws what each block of the file header is for. The bytes inside a block belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "layouts.checkpoint-block": {
-    "reason": "Not shown yet: the overview draws what each block of the file header is for. The bytes inside a block belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "layouts.log-block": {
     "pages": ["redo-overview"]
   },
   "layouts.record-head": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "layouts.dynamic-metadata-head": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "layouts.index-info": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "layouts.row-version-info": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "layouts.system-columns": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "layouts.insert-body": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   },
   "layouts.update-body": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body. The bytes of a record belong to a page of the byte layouts, which the redo log does not have"
+    "pages": ["redo-layouts"]
   }
 }
