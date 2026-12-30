@@ -24,12 +24,7 @@ import { CAPACITY, fitsAsIs, roomIn } from "./space";
 import { type SplitPoint, splitPointBySize, splitPointOf } from "./split-point";
 import { type FrameInput, type Trace, visits } from "./trace";
 
-/** A split below can be followed by a second one, and each of them adds a pointer. */
-const POINTERS_OF_SPLIT = 2;
 const KEEP_IN_RIGHT_SIBLING = "rows.新しいレコードを右の兄弟ノードの先頭に挿入し、分割せずに終える";
-
-/** Whether a branch node takes the pointers from the splits below it without a split of its own. */
-export const takesSplit = (node: TreeNode): boolean => roomIn(node) >= POINTERS_OF_SPLIT;
 
 /** Moves the records of the root into a new node below it, and returns the new node. */
 function raiseRoot(trace: Trace): string {

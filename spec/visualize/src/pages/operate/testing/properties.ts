@@ -515,8 +515,10 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
   },
 
   "goes down without a page latch before it splits or merges, to the leaf where it puts the cursor": ({ frames }) => {
-    const way = frames.filter((frame) => passes(frame, "descend-unlatched"));
-    if (way.length === 0) return;
+    const passing = frames.filter((frame) => passes(frame, "descend-unlatched"));
+    if (passing.length === 0) return;
+    // A purge can start over from the root
+    const way = passing.slice(passing.findLastIndex(({ tree, focus }) => focus?.nodes?.[0] === tree.root));
     expectEqual(
       way.filter(({ latches }) => !isDeepStrictEqual(latches, [{ on: TREE, mode: "SX" }])),
       [],
@@ -776,6 +778,102 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
     });
   },
 
+  "takes the X latches of the branch nodes that the specification says, and changes none above them": ({
+    operation,
+    frames,
+  }) => {
+    const isRule = ({ rules = [] }: Frame, name: string) => rules.some(({ rule }) => rule === name);
+    const latchings = frames.flatMap((frame, at) =>
+      frame.path.length === 0 && isRule(frame, "pessimistic-branch-latch") ? [at] : [],
+    );
+    latchings.forEach((at, nth) => {
+      const { tree, latches } = frames[at];
+      const start = nth === 0 ? 0 : latchings[nth - 1] + 1;
+      const descent = frames.slice(start, at).filter((frame) => passes(frame, "descend-unlatched"));
+      const last = descent.slice(descent.findLastIndex(({ focus }) => focus?.nodes?.[0] === tree.root));
+      const way = last.map(({ focus }) => ({
+        node: findNode(tree, focus?.nodes?.[0] ?? ""),
+        child: focus?.via?.[0],
+      }));
+      const siblingsOf = ({ id, level }: TreeNode) => {
+        const nodes = levelOf(tree, level);
+        const place = nodes.findIndex((node) => node.id === id);
+        return { hasLeft: place > 0, hasRight: place < nodes.length - 1 };
+      };
+
+      // A purge starts over at the first pointer at an end of its node with a sibling there
+      const ends = way.flatMap(({ node, child }) => {
+        const { hasLeft, hasRight } = siblingsOf(node);
+        if (hasLeft && node.records[0].child === child) return [{ on: node.id, part: "rows.1" }];
+        return hasRight && node.records.at(-1)?.child === child ? [{ on: node.id, part: "rows.2" }] : [];
+      });
+      const turns = frames
+        .slice(start, at)
+        .filter((frame) => isRule(frame, "delete-only-descend-again"))
+        .map(({ focus, rules }) => ({ on: focus?.nodes?.[0], part: rules?.[0].part }));
+      expectEqual(turns, operation.kind === "purge" ? ends.slice(0, 1) : []);
+
+      const isUnreached = ({ node, child }: (typeof way)[number]): boolean => {
+        const { hasLeft, hasRight } = siblingsOf(node);
+        const cells = cellsOf(node.records);
+        const losesOne = cells - 1 >= tree.capacity / 2 && (hasLeft || hasRight);
+        if (operation.kind === "purge" && turns.length === 0) return losesOne;
+        const count = 2 ** (node.level - 1);
+        const place = node.records.findIndex((record) => record.child === child);
+        return (
+          node.records.length > count * 2 &&
+          place > 0 &&
+          (!hasLeft || place + 1 > count) &&
+          (!hasRight || node.records.length - place > count) &&
+          cells - count >= tree.capacity / 2 &&
+          (hasLeft || hasRight) &&
+          tree.capacity - cells >= 2
+        );
+      };
+      const from = Math.max(0, way.findLastIndex(isUnreached));
+      const root = from > 0 ? [{ on: tree.root, mode: "SX" }] : [];
+      expectEqual(
+        latches.filter(({ on }) => on !== TREE),
+        [...root, ...way.slice(from).map(({ node }) => ({ on: node.id, mode: "X" }))],
+      );
+      const above = way.slice(0, from).map(({ node }) => node.id);
+      const released = frames.findIndex((frame, one) => one > at && frame.latches.length === 0);
+      const later = frames.slice(at, released).flatMap((frame) => frame.latches);
+      expectEqual(
+        later.filter(({ on, mode }) => mode === "X" && above.includes(on)),
+        [],
+      );
+    });
+  },
+
+  "names why the modify count of the saved page has changed": ({ before, operation, frames }) => {
+    const interrupted = interruptOf({ operation, frames });
+    for (const { tree, saved, rules = [] } of frames) {
+      if (saved === undefined || !rules.some(({ rule }) => rule === "scan-backward-count-changed")) continue;
+      if (interrupted === undefined) throw new Error("no operation that changes the page");
+      // The changes of the page in the frames of the other operation, which tell a removal from a reorganization
+      const trees = [before, ...run(before, interrupted).map((frame) => frame.tree)];
+      const pageIn = (one: Tree) => one.nodes.find(({ id, level }) => id === saved.node && level === 0);
+      const hasRemoved = trees.some((one, at) => {
+        const [now, old] = [pageIn(one), pageIn(trees[at - 1] ?? one)];
+        return (
+          old !== undefined &&
+          now !== undefined &&
+          keysOf(old.records).some((key) => !keysOf(now.records).includes(key))
+        );
+      });
+      const node = pageIn(tree);
+      let reason = hasRemoved ? "rows.レコードを消す" : "rows.ページを作り直す (再編成を含む)";
+      if (node?.records.some(({ key }) => rank(key) < saved.before))
+        reason = "rows.右の兄弟ノードへのマージと、右の兄弟ノードの先頭への挿入 (右の兄弟ノードのページ)";
+      if (node === undefined) reason = "rows.ページを解放する";
+      expectEqual(
+        rules.filter(({ rule }) => rule === "page-modify-count").map(({ part }) => part),
+        [reason],
+      );
+    }
+  },
+
   "follows the edges of the flows of the model, and names rules the model has": ({ frames }) => {
     expectEqual(
       missingEdges(frames).filter((edge) => !EDGES_NOT_IN_MODEL.includes(edge)),
@@ -824,6 +922,8 @@ export const EDGES_NOT_IN_MODEL = [
   "scan-backward: at-infimum -> reach-infimum",
   // Another operation can merge the leaf on the left away while the scan holds no latch
   "scan-backward: read-left -> latch-current",
+  // The model has the second way down of a purge as a rule (delete-only-descend-again) and not as a step of the flow
+  "search: descend-unlatched -> start",
 ];
 
 /** The tree without what does not steer an operation: the names of the nodes, the pages and the values. */

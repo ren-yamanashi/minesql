@@ -1,18 +1,33 @@
-import { findNode, type TreeNode } from "../tree";
+import type { RuleRef } from "../model-text";
+import { findNode, type Tree, type TreeNode } from "../tree";
 import { neighbours } from "./edit";
+import { isUnderflow } from "./merge";
+import { usedIn } from "./space";
 import { choiceOf, IN_LEAF, pageText, PLACE, releaseAll } from "./descend";
 import { cursorOf, keyText, routeTo } from "./search";
 import { type Focus, type Trace, TREE, type Visit, visits } from "./trace";
 
 const changeMode = "pessimistic";
 
-/** Takes the X latches of the branch nodes that a split or a merge below can reach. */
-function latchBranches(trace: Trace, branches: string[], stopsAt: (node: TreeNode) => boolean): void {
+/** Whether a merge below takes no more than a pointer out of the branch node when an operation only removes a record. */
+function takesRemoval(tree: Tree, id: string): boolean {
+  const { left, right } = neighbours(tree, id);
+  return (left !== undefined || right !== undefined) && !isUnderflow(usedIn(findNode(tree, id)) - 1);
+}
+
+/**
+ * Takes the X latches of the branch nodes that a split or a merge below can reach.
+ * For an insert or an update these are all of them, because no node of this size has both the room for the pointers of
+ * two splits and enough records to lose one without a merge.
+ */
+function latchBranches(trace: Trace, branches: string[], onlyRemoves: boolean): void {
   if (branches.length === 0) return;
-  const from = Math.max(
-    0,
-    branches.findLastIndex((id) => stopsAt(findNode(trace.tree, id))),
-  );
+  const from = onlyRemoves
+    ? Math.max(
+        0,
+        branches.findLastIndex((id) => takesRemoval(trace.tree, id)),
+      )
+    : 0;
   const reached = branches.slice(from);
   const pages = reached.map((id) => pageText(findNode(trace.tree, id))).join("、");
   // The root holds the headers of the segments, so its latch is never left out
@@ -24,7 +39,10 @@ function latchBranches(trace: Trace, branches: string[], stopsAt: (node: TreeNod
       from > 0
         ? `分割やマージが及びうる${pages} を X で取る。それより上のノードには取らないが、ルートノードだけは SX で取る`
         : `分割やマージが及びうる${pages} を X で取る`,
-    rules: [{ rule: "pessimistic-branch-latch" }],
+    rules: [
+      { rule: "pessimistic-branch-latch" },
+      { rule: onlyRemoves ? "branch-unreached-delete-only" : "branch-unreached-insert-update" },
+    ],
     changeMode,
     focus: { nodes: branches },
   });
@@ -45,8 +63,25 @@ const STEPS: Record<"insert" | "delete" | "update", { release?: Visit[]; again?:
   },
 };
 
-/** Goes from the root to the leaf while it holds no page latch. */
-function descendUnlatched(trace: Trace, route: string[], key: number, again?: Visit[]): void {
+/** The end of the branch node at which its pointer to the child stands, when the node has a sibling on that side. */
+function sharedEndOf(tree: Tree, id: string, child: string): { rule: RuleRef; text: string } | undefined {
+  const { left, right } = neighbours(tree, id);
+  const { records } = findNode(tree, id);
+  const rule = "delete-only-descend-again";
+  if (left !== undefined && records[0].child === child)
+    return { rule: { rule, part: "rows.1" }, text: "先頭にあり、左にも兄弟ノードがある" };
+  if (right !== undefined && records.at(-1)?.child === child)
+    return { rule: { rule, part: "rows.2" }, text: "末尾にあり、右にも兄弟ノードがある" };
+  return undefined;
+}
+
+/** Goes from the root to the leaf while it holds no page latch. Tells whether it has to start over from the root. */
+function descendUnlatched(
+  trace: Trace,
+  route: string[],
+  key: number,
+  { again, onlyRemoves }: { again?: Visit[]; onlyRemoves: boolean },
+): boolean {
   const [root] = route;
   trace.show({
     path: [...visits("search", "start"), ...(again ?? [])],
@@ -56,8 +91,19 @@ function descendUnlatched(trace: Trace, route: string[], key: number, again?: Vi
     changeMode,
     focus: { nodes: [root] },
   });
-  route.slice(0, -1).forEach((id, at) => {
+  for (const [at, id] of route.slice(0, -1).entries()) {
     const { note, rule, focus } = choiceOf(trace, { id, child: route[at + 1] }, key, "LE");
+    const end = onlyRemoves ? sharedEndOf(trace.tree, id, route[at + 1]) : undefined;
+    if (end !== undefined) {
+      trace.show({
+        text: "挿入と同じ判定で、ルートノードから降り直す",
+        note: `${note}。このノードポインタは${pageText(findNode(trace.tree, id))} の${end.text}。レコードを消すだけの操作でも、境界キーが変わって上のレベルにノードポインタを挿入することがあるので、挿入も起きるものとして、ラッチを取る範囲を決め直す`,
+        rules: [end.rule],
+        changeMode,
+        focus,
+      });
+      return true;
+    }
     trace.show({
       path: visits("search", "is-leaf:no", "binary-search", "linear", "is-pessimistic:yes", "descend-unlatched"),
       text: `${pageText(findNode(trace.tree, id))} から降りる先の子ノードを選び、ページラッチを取らずに降りる`,
@@ -66,7 +112,8 @@ function descendUnlatched(trace: Trace, route: string[], key: number, again?: Vi
       changeMode,
       focus,
     });
-  });
+  }
+  return false;
 }
 
 /** Puts the cursor in the leaf, whose latch the operation has by then. */
@@ -106,16 +153,8 @@ export function releaseTreeEarly(
   });
 }
 
-/**
- * Goes down to the leaf of the key in the pessimistic mode, and holds the latches that a split or a merge needs.
- * `stopsAt` tells whether a branch node takes the change from below without a split or a merge of its own.
- */
-export function descendPessimistic(
-  trace: Trace,
-  key: number,
-  flow: keyof typeof STEPS,
-  stopsAt: (node: TreeNode) => boolean,
-): void {
+/** Goes down to the leaf of the key in the pessimistic mode, and holds the latches that a split or a merge needs. */
+export function descendPessimistic(trace: Trace, key: number, flow: keyof typeof STEPS): void {
   const steps = STEPS[flow];
   const route = routeTo(trace.tree, key);
   const leaf = findNode(trace.tree, route[route.length - 1]);
@@ -126,8 +165,12 @@ export function descendPessimistic(
     note: "分割やマージは複数のノードを書き換えるので、ツリーラッチを SX で取る。解放するのは、残りの変更がリーフノードの中だけで済むと分かったときか、操作の終わり。SX どうしは同時に持てないので、分割やマージをする操作は 1 つずつ進む",
     changeMode,
   });
-  descendUnlatched(trace, route, key, steps.again);
-  latchBranches(trace, route.slice(0, -1), stopsAt);
+  let onlyRemoves = flow === "delete";
+  if (descendUnlatched(trace, route, key, { again: steps.again, onlyRemoves })) {
+    onlyRemoves = false;
+    descendUnlatched(trace, route, key, { onlyRemoves });
+  }
+  latchBranches(trace, route.slice(0, -1), onlyRemoves);
 
   const { left, right } = neighbours(trace.tree, leaf.id);
   const nodes = [left, leaf, right].filter((node) => node !== undefined);
