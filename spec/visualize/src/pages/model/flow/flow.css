@@ -49,6 +49,40 @@
   height: 100%;
 }
 
+.flow-frame {
+  position: relative;
+}
+
+/* Lies over the lowest part of the window, and lets a drag there through to the chart */
+.flow-more {
+  display: flex;
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  left: 1px;
+  justify-content: center;
+  padding: 28px 0 8px;
+  border-radius: 0 0 5px 5px;
+  background: linear-gradient(to bottom, transparent, var(--surface) 60%);
+  pointer-events: none;
+}
+
+.flow-more button {
+  padding: 2px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.flow-more button:hover {
+  background: var(--surface-muted);
+}
+
 .flow-step rect,
 .flow-step polygon {
   fill: var(--surface-muted);
