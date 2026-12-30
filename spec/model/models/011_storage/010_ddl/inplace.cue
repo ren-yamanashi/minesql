@@ -253,7 +253,7 @@ rules: {
 			{when: ["yes", "yes", "yes"], then: "使える"},
 			{when: ["any", "any", "any"], then: "使えない"},
 		]
-		notes: ["Read View がないか、ID が 0 なら見えるとみなす", "他のトランザクションの書き込みを止めず、テーブルを作り直さずに作ったインデックスでは、行ログに変更を書いたトランザクションの ID の方が大きければ、そのうち最大の ID で判定する"]
+		notes: ["Read View がないか、ID が 0 なら見えるとみなす", "他のトランザクションの書き込みを止めず、テーブルを作り直さずに作ったインデックスでは、走査で集めたエントリーをインデックスの構築の一時ファイルに書き終えるまでに、エントリーの挿入を行ログに書いたトランザクションの ID の方が大きければ、そのうち最大の ID で判定する"]
 		refs:  [{kind: "module", target: "011_storage/007_mvcc"}]
 		links: [
 			{to: "elements.ddl.index", part: "attributes.作成の状態", from: "conditions.1"},
@@ -261,6 +261,7 @@ rules: {
 			{to: "elements.ddl.index", part: "attributes.作ったトランザクションの ID", from: "conditions.3"},
 			{to: "rules.index-states"},
 			{to: "rules.unusable-index-error", from: "rows.2"},
+			{to: "rules.row-log-of-index", from: "notes.2"},
 		]
 		source: {section: "INPLACE と行ログ", lines: [233, 234, 235, 236, 237, 238]}
 	}

@@ -270,7 +270,7 @@ elements: {
 	"redo": {
 		name:     "redo ログ"
 		boundary: true
-		summary:  "DDL のトランザクションのコミットで同期する。一括ロードは書かず、終わりに一括ロードの印を書く"
+		summary:  "DDL のトランザクションのコミットで同期する。一括ロードは、ページの中身を書かず、ページの割り当てを書き、終わりに一括ロードの印を書く"
 		refs:     [{kind: "module", target: "011_storage/005_redo"}]
 		links: [
 			{to: "rules.transaction-sync"},
@@ -279,7 +279,7 @@ elements: {
 		]
 		source: [
 			{section: "DDL のトランザクション", lines: [163]},
-			{section: "インデックスの構築", lines: [286, 289]},
+			{section: "インデックスの構築", lines: [286, 287, 289]},
 		]
 	}
 	"buffer": {

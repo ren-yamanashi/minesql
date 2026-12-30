@@ -36,7 +36,7 @@ const COPIED = "COPY で、行を中間テーブルにコピーする";
 export const varcharLength: Answer = {
   lead: (
     <p>
-      図の ALTER TABLE は、MODIFY COLUMN で VARCHAR の長さだけを変える。文字コードは utf8mb4 で、1 文字は最大 4
+      図の ALTER TABLE は、MODIFY COLUMN で VARCHAR の長さだけを変える。文字セットは utf8mb4 で、1 文字は最大 4
       バイトなので、VARCHAR(60) の最大のバイト数は 60 × 4 = 240 バイト
     </p>
   ),

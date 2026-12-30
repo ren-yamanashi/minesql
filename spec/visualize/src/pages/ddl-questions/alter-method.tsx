@@ -52,7 +52,7 @@ export const alterMethod: Answer = {
     {
       id: "in-place",
       when: "インデックスを足す、消すなど",
-      then: "INPLACE で、作り直さない",
+      then: "INPLACE で、テーブルは作り直さない",
       figure: (
         <Method
           changes={["ADD INDEX、ADD UNIQUE", "DROP INDEX", "DROP FOREIGN KEY", "MODIFY COLUMN (VARCHAR を伸ばす)"]}
@@ -77,7 +77,7 @@ export const alterMethod: Answer = {
     {
       id: "rebuild",
       when: "主キーか、NULL を許すかを変える",
-      then: "INPLACE で、作り直す",
+      then: "INPLACE で、テーブルを作り直す",
       figure: (
         <Method
           changes={["DROP PRIMARY KEY と", "ADD PRIMARY KEY を同時に指定", "MODIFY COLUMN (NULL を許すか)"]}

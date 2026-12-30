@@ -42,8 +42,8 @@ function Limits() {
 export const addColumnRebuild: Answer = {
   lead: (
     <p>
-      図の ALTER TABLE は、ADD COLUMN だけをする。INSTANT の ADD COLUMN は、行を書き換えず、テーブルの行バージョンを 1
-      つ進める。下のどの場合にも当たらなければ、INSTANT で行う
+      図の ALTER TABLE は、ADD COLUMN だけをし、ALGORITHM は、指定しないか INPLACE を指定する。INSTANT の ADD COLUMN
+      は、行を書き換えず、テーブルの行バージョンを 1 つ進める。下のどの場合にも当たらなければ、INSTANT で行う
     </p>
   ),
   ask: "ALGORITHM=INPLACE を指定したか。指定していなければ、テーブルは空か、上限に当たるか",
@@ -83,7 +83,7 @@ export const addColumnRebuild: Answer = {
     },
     {
       id: "limit",
-      when: "指定がなく、上限に当たる",
+      when: "指定がなく、行があり、上限に当たる",
       then: "INSTANT にできないので、作り直す",
       figure: <Limits />,
       effect: "ALGORITHM=INSTANT を指定していれば、作り直さずにエラーになる",
