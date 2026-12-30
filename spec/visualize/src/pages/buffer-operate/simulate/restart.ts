@@ -20,7 +20,7 @@ function flushAll(trace: Trace): void {
   trace.pool = quiet.pool;
   trace.show({
     text: "終了するときに、ダーティーページをすべてディスクへ書き出す",
-    note: `ページ ${pages.join("、")} を、redo ログ、ダブルライトファイル、データファイルの順に書く。このシミュレーションでは 1 ステップにまとめる`,
+    note: `ページ ${pages.join("、")} を、redo ログ、ダブルライトファイル、データファイルの順に書く。このシミュレーションでは 1 つの時点にまとめる`,
     rules: [{ rule: "flush-at-shutdown" }],
     focus: { blocks: dirty, pages, parts: ["redo", "doublewrite-flush", "flush"] },
   });

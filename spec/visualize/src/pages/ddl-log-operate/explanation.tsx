@@ -14,7 +14,7 @@ export function Explanations({ rules = [] }: { rules?: readonly RuleRef[] }) {
           <section key={id} className="operate-explanation" data-applies={part?.replace(/^rows\./, "")}>
             <h3>{ruleTitle(id)}</h3>
             <Figure rule={rule} />
-            {part !== undefined && <p className="operate-applies">色の付いた行が、このステップに当てはまる</p>}
+            {part !== undefined && <p className="operate-applies">色の付いた行が、この時点に当てはまる</p>}
           </section>
         );
       })}

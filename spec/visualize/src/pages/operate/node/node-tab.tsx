@@ -81,9 +81,9 @@ export function NodeTab({ player }: { player: PlayerState<NodePage, NodeFrame> }
           onPick={(picked) => setKeyInput(String(picked))}
         />
         <ul className="operate-legend">
-          <li className="is-focused">このステップで見ているもの</li>
+          <li className="is-focused">この時点で見ているもの</li>
           <li className="is-read">読んだレコード</li>
-          <li className="is-changed">このステップで変わったもの</li>
+          <li className="is-changed">前の時点から変わったもの</li>
           <li className="is-hole">削除で空いた領域。1 番目から順に、次の挿入で使う</li>
         </ul>
       </Player>

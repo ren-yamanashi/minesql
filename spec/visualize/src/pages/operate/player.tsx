@@ -44,20 +44,20 @@ export function Player({ flows, player: { title, frames, step, go }, children, e
         <section className="operate-stage">
           <div className="operate-player">
             <button type="button" onClick={() => go(step - 1)} disabled={step <= 0}>
-              前のステップ
+              前の時点
             </button>
             <button type="button" className="is-main" onClick={() => go(step + 1)} disabled={step >= last}>
-              次のステップ
+              次の時点
             </button>
             {frame !== undefined && (
               <span>
-                {title}: {step + 1} / {frames.length} ステップ目
+                {title}: {frames.length} 時点のうち {step + 1} 番目
               </span>
             )}
           </div>
           <div className="operate-caption" aria-live="polite">
             {frame === undefined ? (
-              <p>上のボタンで操作すると、処理を 1 ステップずつ見られる</p>
+              <p>上のボタンで操作すると、処理を 1 時点ずつ見られる</p>
             ) : (
               <>
                 <h2>{headingOf(flows, frame)}</h2>
@@ -70,9 +70,9 @@ export function Player({ flows, player: { title, frames, step, go }, children, e
         {explanations}
       </div>
       <aside>
-        <h3>{title === "" ? "処理のステップ" : `${title}ときの処理`}</h3>
+        <h3>{title === "" ? "時点ごとの処理" : `${title}ときの処理`}</h3>
         {frames.length === 0 ? (
-          <p className="operate-empty">操作すると、処理のステップと、判定で通らなかった分岐がここに並ぶ</p>
+          <p className="operate-empty">操作すると、時点ごとの処理と、判定で通らなかった分岐がここに並ぶ</p>
         ) : (
           <StepList flows={flows} frames={frames} step={step} onSelect={go} />
         )}

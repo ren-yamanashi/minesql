@@ -13,7 +13,7 @@ function RuleExplanation({ rule: ref }: { rule: RuleRef }) {
     <section className="operate-explanation" data-applies={place}>
       <h3>{ruleTitle(ref.rule)}</h3>
       <Figure rule={rule} />
-      {place !== undefined && <p className="operate-applies">色の付いた行が、このステップに当てはまる</p>}
+      {place !== undefined && <p className="operate-applies">色の付いた行が、この時点に当てはまる</p>}
     </section>
   );
 }

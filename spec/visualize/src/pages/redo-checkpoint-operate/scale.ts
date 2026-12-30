@@ -47,7 +47,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "ページの書き出し",
     real: "コピーをダブルライトファイルに書いてから、データファイルに書く",
-    here: "1 つのステップにまとめる",
+    here: "1 つの時点にまとめる",
   },
   {
     name: "同期フラッシュを要求したチェックポイントのスレッド",

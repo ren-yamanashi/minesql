@@ -64,7 +64,7 @@ function Operate({ named }: { named: string | null }) {
           </p>
         )}
         <ul className="operate-legend ddl-log-legend">
-          <li className="is-focused">このステップで見る場所</li>
+          <li className="is-focused">この時点で見る場所</li>
           <li className="is-inserted">DDL のトランザクションが挿入した記録。コミットするまで確定しない</li>
           <li className="is-deleted">
             DDL のトランザクションが消した記録 (薄い文字と取り消し線)。ロールバックすると、元に戻る
