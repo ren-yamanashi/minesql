@@ -25,8 +25,9 @@ func TestReadComparison(t *testing.T) {
 		// GIVEN
 		dir := t.TempDir()
 		files := map[string]string{
-			"check_a.py":      `add(["rules.same", "rules.partly#rows.行 / 列"], "performance_schema.threads")`,
-			"pool.py":         `"rules.ignored"`,
+			"check_a.go":      `r.Add([]string{"rules.same", "rules.partly#rows.行 / 列"}, "performance_schema.threads")`,
+			"check_a_test.go": `"rules.tested"`,
+			"pool.go":         `"rules.ignored"`,
 			"uncompared.json": `{"rules.other": "Not compared yet: x"}`,
 			"compared.json":   `{"items": {"rules.same": "h"}}`,
 		}

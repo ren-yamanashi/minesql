@@ -5,7 +5,7 @@
 //	review set <dir>    <dir> のモデルと仕様書の今の状態を、レビュー済みとして記録する
 //	review verify       どのモジュールも、どのレビューも、レビューの対象のファイルが最後のレビューの後に変わっていないことを確かめる。MySQL との比較を持つモジュールでは、比較が名指しする項目とスクリプトが、最後に比べた後に変わっていないことも確かめる
 //	compare digests <dir>  <dir> のモデルの項目ごとに、述べる内容のハッシュを JSON で標準出力に書く
-//	compare set <dir>   <dir> の MySQL との比較のスクリプトと結果の今の状態を、比べたものとして記録する。mysql-compare/compare.py が、どの比較も一致したときに呼ぶ
+//	compare set <dir>   <dir> の MySQL との比較のスクリプトと結果の今の状態を、比べたものとして記録する。compare-mysql が、どの比較も一致したときに呼ぶ
 package main
 
 import (
