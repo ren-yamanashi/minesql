@@ -69,6 +69,7 @@ gates:
     include:
       - "spec/model/models/011_storage/002_tablespace/**"
       - "spec/visualize/src/pages/tablespace-operate/simulate/run.test.ts"
+      - "spec/visualize/src/pages/tablespace-operate/testing/**"
 
   property-review-011-storage-003-buffer:
     hash: files
