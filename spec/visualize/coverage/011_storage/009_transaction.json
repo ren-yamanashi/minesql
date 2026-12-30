@@ -1,0 +1,293 @@
+{
+  "elements.transaction": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "elements.transaction.trx": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "elements.transaction.idCounter": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "elements.transaction.activeList": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "elements.transaction.activeList.ids": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "elements.transaction.activeList.table": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "elements.transaction.activeList.numbers": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "elements.transaction.savepoint": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "elements.internalSession": {
+    "pages": ["transaction-overview"]
+  },
+  "elements.undo": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "elements.readView": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "elements.lock": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "elements.redo": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "elements.recovery": {
+    "reason": "Left out: the simulation says that it leaves out the crash and the startup, and the overview shows of a startup the counter alone"
+  },
+  "elements.ddl": {
+    "reason": "Left out: the simulation says that it leaves out the transactions of a DDL, and has those that begin with a read, an update or an insertion of a row alone"
+  },
+  "elements.executor": {
+    "reason": "Not shown yet: the overview shows which range an error undoes, without the part of the server that decides it"
+  },
+  "elements.systemPage": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "relations.trx-counter": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "relations.trx-list": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "relations.trx-savepoint": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "relations.counter-system-page": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "relations.read-view-list": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "relations.session-trx": {
+    "pages": ["transaction-overview"]
+  },
+  "responsibilities.start": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "responsibilities.switch-to-read-write": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "responsibilities.persist-counter": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "responsibilities.manage-list": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "responsibilities.commit": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "responsibilities.rollback": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "responsibilities.no-two-phase-commit": {
+    "reason": "Not shown yet: the pages show what a transaction of MineSQL does, without the functions of MySQL that it lacks"
+  },
+  "responsibilities.no-named-savepoint": {
+    "reason": "Not shown yet: the overview says that a savepoint is that of the start of a statement alone, without the statements of MySQL for the ones with a name"
+  },
+  "responsibilities.no-access-mode": {
+    "reason": "Not shown yet: the pages show what a transaction of MineSQL does, without the functions of MySQL that it lacks"
+  },
+  "responsibilities.no-high-priority": {
+    "reason": "Not shown yet: the pages show what a transaction of MineSQL does, without the functions of MySQL that it lacks"
+  },
+  "responsibilities.no-commit-concurrency": {
+    "reason": "Not shown yet: the pages show what a transaction of MineSQL does, without the functions of MySQL that it lacks"
+  },
+  "rationales.start-read-only": {
+    "reason": "Not shown yet: the pages show that a transaction that only reads gets no ID and stays out of the list, without that the Read Views of the others are smaller for it"
+  },
+  "rationales.commit-by-undo-state": {
+    "reason": "Not shown yet: the pages show that a commit rewrites the state of the undo log, without that the redo log holds no record of a commit"
+  },
+  "rationales.release-before-sync": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rationales.write-counter-sparsely": {
+    "pages": ["transaction-overview"]
+  },
+  "rationales.distinguish-by-lower-bound": {
+    "pages": ["transaction-overview"]
+  },
+  "rationales.same-as-innodb": {
+    "reason": "Not shown yet: the pages show how a transaction works, without the statement that it works as in InnoDB"
+  },
+  "flows.commit": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.commit-instruction": {
+    "pages": ["transaction-operate"]
+  },
+  "rules.number-before-state": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.commit-point": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.durable-commit": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.one-counter": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.id-timing": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.number-timing": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.same-rollback": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.rollback-order": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.savepoint-lower-bound": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.record-savepoint": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.statement-savepoint-only": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.commit-at-statement-end": {
+    "pages": ["transaction-operate"]
+  },
+  "rules.close-view-at-statement-end": {
+    "reason": "Left out: the simulation says that it has REPEATABLE READ alone, where the Read View stays open up to the end of the transaction"
+  },
+  "rules.clear-inherit-mark": {
+    "reason": "Left out: the simulation says that it leaves out what else the end of a statement does, and the mark is one of the lock"
+  },
+  "rules.reset-auto-increment-count": {
+    "reason": "Left out: the simulation says that it leaves out what else the end of a statement does, with the count for AUTO_INCREMENT"
+  },
+  "rules.states": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.committed-state": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.release-after-committed": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.reuse": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.begin-does-not-start": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.begin-commits-previous": {
+    "pages": ["transaction-overview"]
+  },
+  "rules.start-on-first-use": {
+    "pages": ["transaction-operate"]
+  },
+  "rules.consistent-snapshot": {
+    "reason": "Left out: the simulation says that it leaves out the statement, and makes a Read View at the first read without a lock"
+  },
+  "rules.start-read-only": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.start-read-write": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.read-only-not-in-list": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.autocommit-non-locking-read": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.switch-by-operation": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.switch-before-row-lock": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.switch-steps": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.rewrite-view-creator": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.sync-after-release": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.commit-without-write": {
+    "pages": ["transaction-operate"]
+  },
+  "rules.commit-without-write-order": {
+    "pages": ["transaction-operate"]
+  },
+  "rules.whole-rollback-bound": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.whole-rollback-end": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.whole-rollback-sync": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.statement-rollback-keeps-locks": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.convert-implicit": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.rollback-instruction": {
+    "pages": ["transaction-operate"]
+  },
+  "rules.statement-rollback-outside-begin": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.rollback-on-disconnect": {
+    "pages": ["transaction-overview"]
+  },
+  "rules.rollback-range": {
+    "pages": ["transaction-overview"]
+  },
+  "rules.timeout-rollback-config": {
+    "pages": ["transaction-overview"]
+  },
+  "rules.write-counter": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.counter-at-startup": {
+    "pages": ["transaction-overview"]
+  },
+  "rules.write-back-at-startup": {
+    "pages": ["transaction-overview"]
+  },
+  "rules.system-page-position": {
+    "pages": ["transaction-overview"]
+  },
+  "rules.ids-sorted": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.copy-ids": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.table-partitions": {
+    "pages": ["transaction-overview"]
+  },
+  "rules.table-lookup": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.smallest-number": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  },
+  "rules.stay-in-numbers": {
+    "pages": ["transaction-operate"]
+  },
+  "rules.leave-order": {
+    "pages": ["transaction-overview", "transaction-operate"]
+  }
+}

@@ -1,0 +1,7 @@
+/* The shared style colors the rows of a table by what a step reads, and the rows here have numbers */
+.transaction-explanation[data-rows~="1"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(1),
+.transaction-explanation[data-rows~="2"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(2),
+.transaction-explanation[data-rows~="3"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(3),
+.transaction-explanation[data-rows~="4"] :is(.rules-trial > li, .rules-table > tbody > tr):nth-child(4) {
+  background: color-mix(in srgb, var(--operate-read) 45%, var(--surface));
+}

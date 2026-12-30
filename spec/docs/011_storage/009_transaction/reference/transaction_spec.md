@@ -9,7 +9,7 @@
 ### トランザクションの状態
 
 - 状態の一覧 (未開始、非同期にロールバックされた印つきの未開始、進行中、準備済み、コミット済み): [trx0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0types.h#L80-L94)
-- 行ロックを解放する直前にコミット済みにする: [trx0trx.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0trx.cc#L1915)
+- 行ロックを解放する直前にコミット済みにする: [trx0trx.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0trx.cc#L1915)、[trx0trx.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0trx.cc#L1928-L1930)
 - 後始末の最後に未開始に戻す: [trx0trx.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0trx.cc#L2141-L2147)
 - 準備済みになるのは 2 相コミットと XA のときだけ: [trx0types.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0types.h#L90-L91)
 
@@ -45,6 +45,7 @@
 - ID から引く表の区画の数 (256): [trx0sys.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0sys.h#L369)
 - 暗黙のロックの判定で ID から引く: [trx0sys.ic](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/trx0sys.ic#L175)、[lock0lock.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/lock/lock0lock.cc#L5317)
 - 番号の一覧の最小の番号を Read View がコピーする: [read0read.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/read/read0read.cc#L452)
+  - 一覧が空になったら、次に払い出す番号を下限にする: [trx0trx.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0trx.cc#L1496-L1508)
 - ID の配列から外した後に番号の一覧から外す: [trx0trx.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0trx.cc#L1834-L1855)、[trx0trx.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/trx/trx0trx.cc#L1930-L1956)
 
 ### セーブポイント
