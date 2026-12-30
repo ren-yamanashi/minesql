@@ -64,7 +64,7 @@ rules: {
 	"inherit-on-remove": {
 		of:    "lock.rowLock"
 		shape: "reaction"
-		on:    "レコードが削除やパージでインデックスから外れる"
+		on:    "レコードが削除、パージ、挿入のロールバックでインデックスから外れる"
 		then:  "次のレコードがその行ロックをギャップロックとして受け継ぐ"
 		links: [
 			{to: "responsibilities.inherit-gap-lock", as: "refines"},
@@ -92,17 +92,30 @@ rules: {
 		]
 		source: {section: "ロックの付け替えとギャップロックの継承", lines: [140, 141]}
 	}
+	"wait-ends-on-remove": {
+		of:    "lock.waitQueue"
+		shape: "reaction"
+		on:    "ほかのトランザクションが行ロックを待っているレコードが、インデックスから外れる"
+		then:  "待っていたトランザクションは、エラーにならずに待ちを終え、読み取りか挿入の、待ちの後の手順に進む"
+		actor: "待っていたトランザクション"
+		links: [
+			{to: "rules.inherit-on-remove", from: "on"},
+			{to: "flows.resume-after-wait"},
+			{to: "rules.insert-retry"},
+		]
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [142]}
+	}
 	"read-committed-inherit": {
 		of:        "lock.rowLock"
 		shape:     "invariant"
-		on:        "READ COMMITTED で、レコードが削除やパージで外れるとき"
+		on:        "READ COMMITTED で、レコードがインデックスから外れるとき"
 		statement: "印の付いたトランザクションの行ロックだけを受け継ぐ"
 		notes:     ["印がある間は、制約の検査のものでない行ロックも受け継ぐ"]
 		links: [
 			{to: "rules.inherit-on-remove", as: "refines"},
 			{to: "rules.constraint-check-mark"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [142, 144]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [143, 145]}
 	}
 	"constraint-check-mark": {
 		of:        "lock.rowLock"
@@ -114,6 +127,6 @@ rules: {
 			{to: "rules.duplicate-check"},
 			{to: "rules.foreign-key-check"},
 		]
-		source: {section: "ロックの付け替えとギャップロックの継承", lines: [143]}
+		source: {section: "ロックの付け替えとギャップロックの継承", lines: [144]}
 	}
 }

@@ -28,14 +28,14 @@ rules: {
 	"number-timing": {
 		of:    "transaction.idCounter"
 		shape: "reaction"
-		on:    "コミット"
+		on:    "更新 undo ログを持つトランザクションのコミット"
 		then:  "トランザクション番号を払い出す"
 		links: [
 			{to: "rules.one-counter", as: "refines"},
 			{to: "rules.number-before-state"},
 			{to: "elements.transaction.trx", part: "attributes.トランザクション番号"},
 		]
-		source: {section: "ID のカウンタ", lines: [116]}
+		source: {section: "ID のカウンタ", lines: [117]}
 	}
 	"write-counter": {
 		of:         "transaction.idCounter"
@@ -53,7 +53,7 @@ rules: {
 		]
 		source: [
 			{section: "構成要素", lines: [42]},
-			{section: "ID のカウンタ", lines: [117, 118]},
+			{section: "ID のカウンタ", lines: [118, 119]},
 		]
 	}
 	"counter-at-startup": {
@@ -74,8 +74,8 @@ rules: {
 			{to: "elements.systemPage"},
 		]
 		source: [
-			{section: "ID のカウンタ", lines: [119, 120]},
-			{section: "起動時の ID のカウンタ", lines: [220, 221]},
+			{section: "ID のカウンタ", lines: [120, 121]},
+			{section: "起動時の ID のカウンタ", lines: [221, 222]},
 		]
 	}
 	"write-back-at-startup": {
@@ -93,8 +93,8 @@ rules: {
 			{to: "elements.systemPage"},
 		]
 		source: [
-			{section: "ID のカウンタ", lines: [121, 122]},
-			{section: "起動時の ID のカウンタ", lines: [222]},
+			{section: "ID のカウンタ", lines: [122, 123]},
+			{section: "起動時の ID のカウンタ", lines: [223]},
 		]
 	}
 	"system-page-position": {
@@ -102,13 +102,13 @@ rules: {
 		shape:     "invariant"
 		statement: "トランザクションシステムのページは、システムテーブルスペースの決まったページ番号に置く"
 		links:     [{to: "elements.systemPage"}]
-		source:    {section: "ID のカウンタ", lines: [123]}
+		source:    {section: "ID のカウンタ", lines: [124]}
 	}
 	"ids-sorted": {
 		of:        "transaction.activeList.ids"
 		shape:     "invariant"
 		statement: "ID の配列は、ID の小さい順に並ぶ"
-		source:    {section: "進行中の読み書きのトランザクションの一覧", lines: [130]}
+		source:    {section: "進行中の読み書きのトランザクションの一覧", lines: [131]}
 	}
 	"copy-ids": {
 		of:    "transaction.activeList.ids"
@@ -121,14 +121,14 @@ rules: {
 		]
 		source: [
 			{section: "構成要素", lines: [44]},
-			{section: "進行中の読み書きのトランザクションの一覧", lines: [131]},
+			{section: "進行中の読み書きのトランザクションの一覧", lines: [132]},
 		]
 	}
 	"table-partitions": {
 		of:        "transaction.activeList.table"
 		shape:     "invariant"
 		statement: "ID から引く表は、ID でいくつかの区画に分けて持つ"
-		source:    {section: "進行中の読み書きのトランザクションの一覧", lines: [132]}
+		source:    {section: "進行中の読み書きのトランザクションの一覧", lines: [133]}
 	}
 	"table-lookup": {
 		of:    "transaction.activeList.table"
@@ -139,7 +139,7 @@ rules: {
 			{to: "rules.table-partitions"},
 			{to: "elements.lock"},
 		]
-		source: {section: "進行中の読み書きのトランザクションの一覧", lines: [133]}
+		source: {section: "進行中の読み書きのトランザクションの一覧", lines: [134]}
 	}
 	"smallest-number": {
 		of:        "transaction.activeList.numbers"
@@ -149,7 +149,7 @@ rules: {
 			{to: "elements.readView"},
 			{to: "elements.transaction.trx", part: "attributes.トランザクション番号"},
 		]
-		source: {section: "進行中の読み書きのトランザクションの一覧", lines: [134]}
+		source: {section: "進行中の読み書きのトランザクションの一覧", lines: [135]}
 	}
 	"stay-in-numbers": {
 		of:        "transaction.activeList.numbers"
@@ -181,6 +181,6 @@ rules: {
 			{to: "rules.smallest-number"},
 			{to: "elements.undo"},
 		]
-		source: {section: "進行中の読み書きのトランザクションの一覧", lines: [135, 136]}
+		source: {section: "進行中の読み書きのトランザクションの一覧", lines: [136, 137]}
 	}
 }

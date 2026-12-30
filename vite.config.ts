@@ -14,6 +14,11 @@ export default defineConfig({
         command: `vp run ${packages} test`,
         cache: false,
       },
+      // CI runs the tests of the site on machines of their own
+      "test:except-visualize": {
+        command: `vp run ${packages} --filter '!./spec/visualize' test`,
+        cache: false,
+      },
       lint: {
         command: `vp run ${packages} lint`,
         cache: false,
