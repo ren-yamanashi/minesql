@@ -233,6 +233,33 @@ describe("run", { timeout: 60_000 }, () => {
     expect(rulesOf(frames).filter((shown) => shown === "copy-insert alter-method/rows.8")).toHaveLength(3);
   });
 
+  it("keeps the foreign key that a table has when another one is added", () => {
+    // GIVEN
+    const operations = [
+      alter(addColumn),
+      alter({ kind: "add index", name: "i2", column: "b" }),
+      alter({ kind: "add foreign key", name: "f1", column: "a" }),
+      alter({ kind: "add foreign key", name: "f2", column: "b" }),
+    ];
+
+    // WHEN
+    const { table } = after(emptyServer(), operations);
+
+    // THEN
+    expect(table.foreignKeys).toEqual([
+      { name: "f1", column: "a" },
+      { name: "f2", column: "b" },
+    ]);
+  });
+
+  it("shows a result after several operations only at the last step", () => {
+    // WHEN
+    const frames = runAll(startServer(), [alter(addColumn), { kind: "read" }]);
+
+    // THEN
+    expect(frames.flatMap(({ result }, at) => (result === undefined ? [] : [at]))).toEqual([frames.length - 1]);
+  });
+
   it("records in the DDL log each index that a statement drops", () => {
     // GIVEN
     const indexed = after(startServer(), [alter({ kind: "add index", name: "i2", column: "c" })]);
