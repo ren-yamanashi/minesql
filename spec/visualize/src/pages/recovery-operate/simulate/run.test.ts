@@ -342,6 +342,39 @@ describe("run", () => {
     expect(afterForced).toEqual([direct, direct]);
   });
 
+  it("undo ログを見る起動の後に止まると、次の起動は、その起動の後のトランザクションの変更がどうなったかを結果に出す", () => {
+    // GIVEN 起動の後に、トランザクション 2 が行を変えて、進行中のままクラッシュした
+    const first = [change(1, 10), commit(1), sync, crash, start];
+    const server = after(startServer(), [...first, change(2, 30), sync, crash]);
+
+    // WHEN
+    const result = run(server, start).at(-1)?.result;
+
+    // THEN
+    expect(result).toContain("トランザクション 2 の変更は、これから戻す");
+  });
+
+  it("段階 5 か読み取り専用で起動したサーバーは、終わっていないトランザクションが変えた行の変更も、始めてからエラーにする", () => {
+    // GIVEN トランザクション 2 が行 30 を変えて、進行中のままクラッシュした
+    const crashed = after(startServer(), [change(1, 10), commit(1), change(2, 30), sync, crash]);
+    const stopped = after(crashed, [start, { kind: "shutdown", setting: 1 }]);
+
+    // WHEN
+    const servers = [
+      after(crashed, [start]),
+      after(crashed, [startAs(4)]),
+      after(crashed, [startAs(5)]),
+      after(stopped, [startAs(0, true)]),
+    ];
+    const canChange = servers.map((server) => canRun(server, change(3, 30)));
+    const refused = servers.slice(2).map((server) => run(server, change(3, 30)));
+
+    // THEN
+    expect(canChange).toEqual([false, false, true, true]);
+    expect(refused.map(rulesOf)).toEqual([["force-level-limits"], ["read-only-write-error"]]);
+    expect(refused.map(last)).toEqual(servers.slice(2));
+  });
+
   it("起動の操作の名前に、選んだ段階と読み取り専用を出す", () => {
     // WHEN
     const names = [start, startAs(3), startAs(0, true), startAs(6, true)].map(operationText);
@@ -826,6 +859,12 @@ const frameAt = (frames: readonly Frame[], step: string): number =>
 const refsOf = ({ rules: shown = [] }: Frame): string[] =>
   shown.map(({ rule, part }) => (part === undefined ? rule : `${rule} ${part}`));
 const NOT_STARTED = "バックグラウンドでのロールバックとパージを始めない";
+/** Whether another transaction, which the disk does not show as over, changed the row of the change last. */
+function isHeld(server: Server, one: Operation): boolean {
+  if (one.kind !== "change") return false;
+  const { by: holder } = rowOf(server, one.row);
+  return holder !== undefined && holder !== one.by && undoOf(server, holder).state === "active";
+}
 
 describe("run, リカバリを強制する段階と読み取り専用を選ぶ起動を混ぜた操作の列でも", () => {
   it("段階 6 の起動は、クラッシュリカバリが要るかを判定せず、ディスクを変えず、どのトランザクションも復元しない", async () => {
@@ -914,9 +953,17 @@ describe("run, リカバリを強制する段階と読み取り専用を選ぶ�
       const { force, isReadOnly } = memoryOf(before);
       const refused = [...(force > 0 ? ["force-level-limits"] : []), ...(isReadOnly ? ["read-only-write-error"] : [])];
       expect(rulesOf(frames).filter((rule) => refused.includes(rule))).toEqual(refused);
+      if (isHeld(before, one)) expect(isReadOnly || force >= 5).toBe(true);
       if (refused.length === 0) return;
       expect(rulesOf(frames)).toEqual(refused);
       expect(frames.map(({ server }) => server)).toEqual([before]);
+    });
+  });
+
+  it("段階が 5 以下で読み取り専用でない起動は、データファイルに破損したページを残さない", async () => {
+    await checkEachChosen(() => (_, one, frames) => {
+      if (!isStart(one) || isReadOnlyStart(one)) return;
+      expect(PAGES.filter((id) => last(frames).disk.pages[id].isTorn)).toEqual([]);
     });
   });
 
@@ -933,7 +980,9 @@ describe("run, リカバリを強制する段階と読み取り専用を選ぶ�
         ...(isReadOnly ? ["read-only-startup"] : []),
       ];
       if (chosen.length > 0) expect(refsOf(frames[0])).toEqual(chosen);
+      expect(frames[0].path[0].step).toBe("start");
       if (last(frames).memory === undefined) return;
+      if (force >= 5) expect(refsOf(frames[frameAt(frames, "restore")])).toEqual(["force-level-effects rows.5"]);
       const limits = force > 0 ? ["force-level-limits rows.1 以上"] : isReadOnly ? ["read-only-no-purge"] : [];
       expect(refsOf(frames[frameAt(frames, "replay-ddl")])).toEqual(["replay-ddl-first", ...limits]);
       const notStarted = force >= 2 ? ["force-level-effects rows.2"] : isReadOnly ? ["read-only-no-purge"] : [];
@@ -1009,6 +1058,11 @@ describe("run, リカバリを強制する段階と読み取り専用を選ぶ�
           count("段階 1 の起動の後のロールバック", one.kind === "rollback" && before.memory?.force === 1);
           count("段階によるエラー", one.kind === "change" && rulesOf(frames).includes("force-level-limits"));
           count("読み取り専用によるエラー", one.kind === "change" && rulesOf(frames).includes("read-only-write-error"));
+          count("終わっていないトランザクションが変えた行の変更のエラー", isHeld(before, one));
+          count(
+            "破損したページがある、段階 5 の起動",
+            started?.force === 5 && PAGES.some((id) => before.disk.pages[id].isTorn),
+          );
         },
         CHOSEN_END,
       );
@@ -1016,6 +1070,6 @@ describe("run, リカバリを強制する段階と読み取り専用を選ぶ�
 
     // THEN
     expect([...seen].filter(([, times]) => times === 0)).toEqual([]);
-    expect(seen.size).toBe(13);
+    expect(seen.size).toBe(15);
   });
 });

@@ -171,7 +171,9 @@ function recoverDictionary(trace: Trace): void {
       "instruct-post-recovery",
       "replay-ddl",
     ),
-    text: "ディクショナリのリカバリと、DDL ログの再生",
+    text: isReplayed
+      ? "ディクショナリのリカバリと、DDL ログの再生"
+      : "ディクショナリのリカバリをして、DDL ログを再生しない",
     note: isReplayed
       ? "このシミュレーションでは、どちらにも該当するものが無い"
       : `${reasonOf(trace.memory, 1)}、DDL ログを再生しない。このシミュレーションでは、ディクショナリのリカバリに該当するものも無い`,

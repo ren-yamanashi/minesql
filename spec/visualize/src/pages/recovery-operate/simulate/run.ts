@@ -76,7 +76,10 @@ export function canRun(server: Server, operation: Operation): boolean {
       const { state } = transactionOf(memory, operation.by);
       const isOpen = state === "idle" || state === "active";
       const isLeft = undoOf(server, operation.by).records.length < CHANGES;
-      return isOpen && isLeft && !isLocked(server, operation.by, operation.row);
+      // A read-only server turns the change down before it reads the row, and a server that did not look at the
+      // undo logs knows no transaction that holds the row
+      const isHeld = !memory.isReadOnly && memory.force < 5 && isLocked(server, operation.by, operation.row);
+      return isOpen && isLeft && !isHeld;
     }
     case "commit":
       return transactionOf(memory, operation.by).state === "active";
