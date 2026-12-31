@@ -7,7 +7,7 @@ const LIMIT = LEFT + 255.5;
 
 const CASES = [
   { from: 50, to: 60, text: "伸ばして、255 バイト以下のまま: INPLACE" },
-  { from: 60, to: 70, text: "伸ばして、255 バイト以下から 256 バイト以上に変わる: COPY" },
+  { from: 60, to: 70, text: "255 バイト以下から 256 バイト以上に伸ばす: COPY" },
   { from: 60, to: 50, text: "縮める: COPY" },
 ];
 
