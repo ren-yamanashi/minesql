@@ -121,18 +121,20 @@ describe("run", { timeout: 60_000 }, () => {
       expect(calls.map(({ note }) => saidIn(note))).toEqual(
         callsOf(conditions, table).map((call) => toSay(conditions, table, call, left)),
       );
+      for (const { note } of calls) expect(note.includes("飛ばす")).toBe(saidIn(note).skipped.length > 0);
     });
   });
 
   it("writes on the border the row that the server receives, and adds none at the end of the rows", () => {
     return everyStatement(({ table, frames, calls }) => {
       const first = frames.indexOf(calls[0]);
-      for (const [at, { request, server }] of calls.entries()) {
+      for (const [at, { request, server, compared }] of calls.entries()) {
         // GIVEN
         const before = frames[first + at - 1].server.received;
         const row = server.received.at(-1);
 
         // THEN
+        expect(server.outside).toBe(compared?.isOutside ? row : undefined);
         if (request?.gives?.isEnd) {
           expect(server.received).toEqual(before);
           expect(["終わり", "見つからない"]).toContain(request.gives.text);
