@@ -56,7 +56,8 @@ function After() {
 export const rebuildWrites: Answer = {
   lead: (
     <p>
-      図の DDL は、テーブル t の主キーを変え、INPLACE でテーブルを作り直す。その間に、ほかのトランザクションが t
+      図の DDL は、テーブル t の主キーを変え、ほかのトランザクションの書き込みを止めずに、INPLACE
+      でテーブルを作り直す。その間に、ほかのトランザクションが t
       の行を挿入・更新・削除する。太枠の箱は、その変更の書き先。元のテーブルは、下の規則では「古いテーブル」とも書く
     </p>
   ),
@@ -79,7 +80,7 @@ export const rebuildWrites: Answer = {
       when: "入れ替えた後",
       then: "新しいテーブルにだけ書く",
       figure: <After />,
-      effect: "行ログの残りを DML を止めて適用するので、作り直す間の変更はすべて新しいテーブルに入っている",
+      effect: "DML を止めて行ログの残りを適用するので、作り直す間の変更はすべて新しいテーブルに入っている",
       details: [{ rule: "commit-rebuild" }, { rule: "inplace-ddl-log" }],
     },
   ],

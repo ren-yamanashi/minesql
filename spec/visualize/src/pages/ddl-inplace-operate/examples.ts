@@ -11,6 +11,8 @@ const insert = (by: Name, key: number, value: number): Operation => ({ by, kind:
 const remove = (by: Name, key: number): Operation => ({ by, kind: "delete", key });
 const commit = (by: Name): Operation => ({ by, kind: "commit" });
 
+const rollBack = (by: Name): Operation => ({ by, kind: "roll back" });
+
 export const examples: readonly Example[] = [
   {
     title: "構築の途中の変更を、行ログから適用する",
@@ -33,11 +35,41 @@ export const examples: readonly Example[] = [
   {
     title: "行ログに書いた変更をロールバックする",
     server: after(startServer(), times(2)),
-    operations: [update("T1", 20, 28), { by: "T1", kind: "roll back" }, ...times(6)],
+    operations: [update("T1", 20, 28), rollBack("T1"), ...times(6)],
   },
   {
     title: "適用を終えた後の変更は、B+Tree に書く",
     server: after(startServer(), times(5)),
     operations: [advance, update("T1", 20, 28), commit("T1"), advance],
+  },
+  {
+    title: "ADD COLUMN の作り直しの間に、挿入、更新、削除する",
+    server: startServer("add column"),
+    operations: [advance, insert("T1", 50, 18), update("T1", 20, 28), remove("T1", 30), commit("T1"), ...times(5)],
+  },
+  {
+    title: "作り直しの適用を終えた後の変更を、コミットの段で適用する",
+    server: after(startServer("add column"), times(3)),
+    operations: [advance, update("T1", 20, 28), commit("T1"), advance],
+  },
+  {
+    title: "主キーを (c, id) に変える間に、c を更新する",
+    server: startServer("change primary key"),
+    operations: [advance, update("T1", 20, 38), commit("T1"), ...times(6)],
+  },
+  {
+    title: "作り直しの間の削除と挿入をロールバックする",
+    server: after(startServer("add column"), times(2)),
+    operations: [remove("T1", 30), rollBack("T1"), insert("T2", 50, 18), rollBack("T2"), ...times(5)],
+  },
+  {
+    title: "作り直しの行ログが、走査の前に上限に達する",
+    server: after(startServer("add column"), [advance]),
+    operations: [
+      ...[48, 58, 68, 78].flatMap((value) => [update("T1", 10, value), update("T1", 20, value)]),
+      remove("T1", 30),
+      commit("T1"),
+      ...times(2),
+    ],
   },
 ];

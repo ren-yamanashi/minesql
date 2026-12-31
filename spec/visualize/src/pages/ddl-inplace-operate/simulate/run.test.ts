@@ -1,20 +1,15 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 import { flows, rules } from "../../ddl-log-operate/model-text";
-import { ruleTitle } from "../../ddl-log-operate/rule-title";
 import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { examples } from "../examples";
+import { ruleTitle } from "../rule-title";
 import type { Name } from "../scale";
-import { entryText, type Server, startServer } from "../server";
+import { entryText, isOfIndex, isRebuild, type Server, startServer } from "../server";
+import { rulesOf, toLogged } from "../testing/frames";
 import { everyOperation, moves, play } from "../testing/play";
 import { after, canRun, type Operation, run, runAll } from "./run";
 import type { Frame } from "./trace";
-
-/** The rules of each step, in the order in which the step shows them. */
-const rulesOf = (frames: readonly Frame[]): string[] =>
-  frames.map(({ rules: shown = [] }) =>
-    shown.map(({ rule, part }) => (part === undefined ? rule : `${rule}/${part}`)).join(" "),
-  );
 
 const advance: Operation = { kind: "advance" };
 const times = (count: number): Operation[] => Array.from({ length: count }, () => advance);
@@ -33,7 +28,6 @@ const passedOf = (frames: readonly Frame[]): Pick<Frame, "path">[] => {
 /** The entries that have no delete mark. */
 const liveOf = ({ index }: Server): string[] =>
   (index?.entries ?? []).filter(({ isDeleted }) => !isDeleted).map((entry) => entryText(entry));
-const recordOf = ({ kind, value, key }: { kind: string; value: number; key: number }) => ({ kind, value, key });
 
 /** The state of the one record that this DDL has in the DDL log. */
 const logStateOf = ({ ddlLog }: Server): string => ddlLog.at(0)?.state ?? "none";
@@ -49,6 +43,15 @@ const SCENES: Record<string, string> = {
   "a DML after the index was dropped": "write-by-index-state/rows.4",
   "a DDL that is rolled back": "index-states/rows.4",
   "a DDL that is committed": "transaction-sync",
+  "an insertion during a rebuild": "row-log-records/rows.1",
+  "an update during a rebuild": "row-log-records/rows.2",
+  "a deletion during a rebuild": "row-log-records/rows.3",
+  "a rebuild in the order of the scan": "keep-scan-order",
+  "a rebuild that is applied": "apply-row-log/rows.2",
+  "a rebuild that swaps the tables": "commit-rebuild",
+  "a rebuild that is rolled back": "record-contents/rows.6",
+  "a rebuild that fails": "failed rebuild",
+  "a rebuild that applies the rest": "applied rest",
 };
 
 // The tests with random operations can take longer than the default of 5 seconds on a slow machine
@@ -60,9 +63,11 @@ describe("run", { timeout: 60_000 }, () => {
     // WHEN
     const passed = new Set<string>();
     for (const list of lists) {
-      play(list, ({ operation, frames, now }) => {
+      play(list, ({ operation, frames, before, now }) => {
         for (const shown of rulesOf(frames)) for (const rule of shown.split(" ")) passed.add(rule);
-        if (operation.kind !== "advance" && now.index === undefined) passed.add("no index");
+        if (operation.kind !== "advance" && now.next === "prepare") passed.add("no index");
+        if (now.next === "roll back" && now.newTable !== undefined) passed.add("failed rebuild");
+        if (now.next === "committed" && (before.rowLog?.memory ?? []).length > 0) passed.add("applied rest");
       });
     }
 
@@ -73,10 +78,11 @@ describe("run", { timeout: 60_000 }, () => {
   it("has the rows that the changes and the rollbacks call for", () => {
     return everyOperation(({ now, expected }) => {
       // WHEN
-      const rows = now.rows.filter(({ isDeleted }) => !isDeleted).map(({ key, value }) => [key, value]);
+      const rows = now.rows.filter(({ isDeleted }) => !isDeleted).map(({ key, value, by }) => [key, value, by]);
 
       // THEN
-      expect(rows).toEqual([...expected.rows].toSorted(([one], [other]) => one - other));
+      const called = [...expected.rows].map(([key, { value, by }]) => [key, value, by]);
+      expect(rows.toSorted(([one], [other]) => one - other)).toEqual(called.toSorted(([one], [other]) => one - other));
       expect(Object.values(now.transactions).filter((one) => one !== undefined)).toHaveLength(expected.open.size);
     });
   });
@@ -87,17 +93,17 @@ describe("run", { timeout: 60_000 }, () => {
       expect(now.index?.state).toBe(expected.state);
       if (now.rowLog === undefined) {
         // THEN
-        expect(expected.state).not.toBe("作成中");
+        expect(expected.isLogging).toBe(false);
         return;
       }
 
       // WHEN
-      const file = now.rowLog.blocks.map((block) => block.map(recordOf));
+      const file = now.rowLog.blocks.map((block) => block.map(toLogged));
 
       // THEN
       expect(file).toEqual(expected.blocks.file);
-      expect(now.rowLog.memory.map(recordOf)).toEqual(expected.blocks.memory);
-      expect(now.index?.isCorrupted).toBe(expected.isOver);
+      expect(now.rowLog.memory.map(toLogged)).toEqual(expected.blocks.memory);
+      expect(now.index?.isCorrupted ?? now.rowLog.hasError).toBe(expected.isOver);
     });
   });
 
@@ -132,7 +138,7 @@ describe("run", { timeout: 60_000 }, () => {
       const id = (now.transactions[operation.by] ?? before.transactions[operation.by])?.id;
 
       // THEN
-      for (const { kind, by } of added) expect(by).toBe(kind === "挿入" ? id : undefined);
+      for (const { kind, by } of added.filter(isOfIndex)) expect(by).toBe(kind === "挿入" ? id : undefined);
     });
   });
 
@@ -142,23 +148,29 @@ describe("run", { timeout: 60_000 }, () => {
       if (operation.kind !== "advance") return;
 
       // THEN
-      expect(now.rows).toEqual(before.rows);
       expect(now.transactions).toEqual(before.transactions);
+      // The last step of a rebuild puts the new table in the place of the old one
+      if (isRebuild(now.statement) && now.next === "committed") return;
+      expect(now.rows).toEqual(before.rows);
     });
   });
 
-  it("keeps the record that frees the B+Tree until the DDL ends", () => {
+  it("keeps the records that undo the preparation until the DDL ends", () => {
     return everyOperation(({ now }) => {
       // THEN
       const isGoing = now.next !== "prepare" && now.next !== "committed" && now.next !== "rolled back";
       expect(logStateOf(now)).toBe(isGoing ? "deleted" : "none");
+      const kinds = isRebuild(now.statement)
+        ? ["ファイルの削除", "内部形式の破棄", "B+Tree の解放"]
+        : ["B+Tree の解放"];
+      expect(now.ddlLog.map(({ kind }) => kind)).toEqual(isGoing ? kinds : []);
     });
   });
 
   it("has written the pages of the bulk load by the time it applies the row log", () => {
     return everyOperation(({ now }) => {
       // THEN
-      expect(now.index?.isDirty ?? false).toBe(now.next === "flush");
+      expect((now.index ?? now.newTable)?.isDirty ?? false).toBe(now.next === "flush");
     });
   });
 

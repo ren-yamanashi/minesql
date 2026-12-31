@@ -1,0 +1,99 @@
+import { type Visit, visits } from "../../operate/simulate/trace";
+import { byEntry, type LoggedRow } from "../server";
+import type { Trace } from "./trace";
+
+/** Fails the rebuild, whose row log has reached its limit. The row log stays until the rollback. */
+export function failRebuild(trace: Trace, path: Visit[], when: string): string {
+  trace.set({ buildFile: undefined, failedAt: trace.server.next, next: "roll back" });
+  trace.show({
+    path,
+    text: `${when}に行ログのエラーを見つけ、DDL が失敗する`,
+    note: "行ログが上限に達していて、足りない記録がある。元のテーブルは変わらない",
+    rules: [{ rule: "row-log-limit" }],
+    focus: { parts: ["file"] },
+  });
+  return "DDL が失敗した。DDL のトランザクションは、まだ戻していない";
+}
+
+/** The rows that the scan reads: those of the Read View of the preparation. */
+const scannedOf = (trace: Trace): LoggedRow[] =>
+  (trace.server.view ?? []).filter(({ isDeleted }) => !isDeleted).map(({ key, value, by }) => ({ key, value, by }));
+
+const VIEW_NOTE = "準備の段の Read View で読むので、その後の変更は入らない。変更は、行ログの適用で入る";
+
+export function scan(trace: Trace): string {
+  const isOfTable = trace.server.newTable !== undefined;
+  trace.show({ path: visits("inplace", "instruct-main"), rules: [{ rule: "inplace-phases" }] });
+  const path = [...visits("inplace", "build"), ...visits("build-index", "is-order-kept:no", "scan")];
+  if (trace.rowLog.hasError) return failRebuild(trace, path, "走査の途中");
+  const entries = scannedOf(trace);
+  trace.set({ buildFile: { entries, isSorted: false }, next: "sort" });
+  trace.show({
+    path,
+    note: isOfTable ? `クラスタ化インデックスのエントリーなので、行の全体を集める。${VIEW_NOTE}` : VIEW_NOTE,
+    focus: { keys: entries.map(({ key }) => key), parts: ["build file"] },
+  });
+  return `${entries.length} 件のエントリーを集めた`;
+}
+
+export function sort(trace: Trace): string {
+  const { entries = [] } = trace.server.buildFile ?? {};
+  trace.set({ buildFile: { entries: entries.toSorted(byEntry), isSorted: true }, next: "load" });
+  trace.show({
+    path: visits("build-index", "sort"),
+    note: "c の値の順に並べる。値が同じなら、id の順にする",
+    focus: { parts: ["build file"] },
+  });
+  return "エントリーが、インデックスの順に並んだ";
+}
+
+export function load(trace: Trace): string {
+  const entries = (trace.server.buildFile?.entries ?? []).map(({ value, key }) => ({ value, key }));
+  trace.setIndex({ entries, isDirty: true });
+  trace.set({ buildFile: undefined, next: "flush" });
+  trace.show({
+    path: visits("build-index", "bulk-load"),
+    note: "ページは、まだメモリにだけある",
+    rules: [{ rule: "bulk-load-no-redo" }],
+    focus: { entries },
+  });
+  return `B+Tree に ${entries.length} 件のエントリーが入った`;
+}
+
+/** Loads the new table from the sorted rows, or from the scan itself when the DDL keeps the primary key. */
+export function loadTable(trace: Trace): string {
+  const isInScanOrder = trace.server.statement === "add column";
+  if (isInScanOrder) trace.show({ path: visits("inplace", "instruct-main"), rules: [{ rule: "inplace-phases" }] });
+  const path = isInScanOrder
+    ? [...visits("inplace", "build"), ...visits("build-index", "is-order-kept:yes", "load-in-scan-order")]
+    : visits("build-index", "bulk-load");
+  if (trace.rowLog.hasError) return failRebuild(trace, path, isInScanOrder ? "走査の途中" : "一括ロードの途中");
+  const rows = isInScanOrder ? scannedOf(trace) : (trace.server.buildFile?.entries ?? []);
+  trace.setNewTable({ rows, isDirty: true });
+  trace.set({ buildFile: undefined, next: "flush" });
+  trace.show({
+    path,
+    note: isInScanOrder
+      ? `主キーの順が変わらないので、一時ファイルに書かず、並べ替えもしない。${VIEW_NOTE}`
+      : "行のトランザクション ID は、元のテーブルの行のものを引き継ぐ。ページは、まだメモリにだけある",
+    rules: [...(isInScanOrder ? [{ rule: "keep-scan-order" }] : []), { rule: "bulk-load-no-redo" }],
+    focus: { entries: rows, keys: isInScanOrder ? rows.map(({ key }) => key) : undefined },
+  });
+  return `新しいテーブルに ${rows.length} 件の行が入った`;
+}
+
+export function flush(trace: Trace): string {
+  if (trace.server.newTable === undefined) trace.setIndex({ isDirty: false });
+  else trace.setNewTable({ isDirty: false });
+  trace.set({ next: "apply" });
+  trace.show({
+    path: visits("build-index", "flush-pages"),
+    note: "一括ロードはページの中身を redo ログに書いていないので、ページを書き出して残す",
+    rules: [{ rule: "flush-before-apply" }],
+  });
+  trace.show({
+    path: visits("build-index", "is-mark-skipped:no", "write-load-mark"),
+    note: "他のトランザクションの書き込みを止めていないので、印を書く",
+  });
+  return "作ったページを書き出した";
+}

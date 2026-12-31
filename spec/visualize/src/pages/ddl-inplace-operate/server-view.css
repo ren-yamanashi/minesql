@@ -114,57 +114,8 @@
   margin-top: 4px;
 }
 
-.ddl-inplace-row-log {
-  min-height: 130px;
+.ddl-inplace-ddl-log {
   margin-top: 12px;
-}
-
-.ddl-inplace-blocks {
-  display: grid;
-  grid-template-columns: 1fr 4fr;
-  gap: 12px;
-  margin-top: 4px;
-}
-
-.ddl-inplace-block {
-  min-height: 60px;
-  padding: 5px 7px;
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  background: var(--surface);
-}
-
-.ddl-inplace-block.is-rest {
-  border: 1px dashed var(--outside);
-  background: transparent;
-}
-
-.ddl-inplace-block > small,
-.ddl-inplace-file > small {
-  margin-left: 6px;
-}
-
-.ddl-inplace-block > span {
-  display: block;
-  width: fit-content;
-  margin-top: 3px;
-  padding: 0 7px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-}
-
-.ddl-inplace-file {
-  padding: 5px 7px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface-muted);
-}
-
-.ddl-inplace-file > div {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: 3px;
 }
 
 .ddl-inplace-server .is-t1,
@@ -184,6 +135,11 @@
   background: #ebe2f7;
 }
 
+.ddl-inplace-server .is-update,
+.ddl-inplace-legend .is-update::before {
+  background: #e3f0d8;
+}
+
 .ddl-inplace-server .is-delete,
 .ddl-inplace-legend .is-delete::before {
   background: #fff1df;
@@ -195,7 +151,7 @@
   text-decoration: line-through;
 }
 
-.ddl-inplace-server span.is-gone {
+.ddl-inplace-server button.is-gone {
   background: transparent;
 }
 
@@ -204,7 +160,7 @@
   outline-offset: -1px;
 }
 
-.ddl-inplace-legend :is(.is-insert, .is-delete)::before {
+.ddl-inplace-legend :is(.is-insert, .is-update, .is-delete)::before {
   border: 1px solid var(--line);
 }
 

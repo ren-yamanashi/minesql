@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { KEY_STEP, MAX_KEY, NAMES } from "../scale";
-import { type Server, startServer } from "../server";
+import { type Server, startServer, type Statement } from "../server";
 import { canRun, type Operation, run } from "../simulate/run";
 import type { Frame } from "../simulate/trace";
 import { ByRules } from "./by-rules";
@@ -18,16 +18,22 @@ const operation: fc.Arbitrary<Operation> = fc.oneof(
   { weight: 3, arbitrary: fc.record({ by, kind: fc.constantFrom("commit" as const, "roll back" as const) }) },
 );
 
-/** The run of one DDL has few steps, so that a longer list only adds changes after its end. */
-export const moves: fc.Arbitrary<Operation[]> = fc.array(operation, { maxLength: 80, size: "max" });
+/** The operations on a table that one statement changes. */
+export type Moves = { statement: Statement; operations: Operation[] };
+
+export const moves: fc.Arbitrary<Moves> = fc.record({
+  statement: fc.constantFrom("add index", "add column", "change primary key"),
+  // The run of one DDL has few steps, so that a longer list only adds changes after its end
+  operations: fc.array(operation, { maxLength: 80, size: "max" }),
+});
 
 export type Played = { operation: Operation; frames: Frame[]; before: Server; now: Server; expected: ByRules };
 
 /** Runs the operations that can run, and hands each to the check. The expected state goes on with the next one. */
-export function play(list: readonly Operation[], check: (played: Played) => void): void {
-  const expected = new ByRules();
-  let before = startServer();
-  for (const one of list) {
+export function play({ statement, operations }: Moves, check: (played: Played) => void): void {
+  const expected = new ByRules(statement);
+  let before = startServer(statement);
+  for (const one of operations) {
     if (!canRun(before, one)) continue;
     const frames = run(before, one);
     const now = frames.at(-1)?.server ?? before;
@@ -43,5 +49,5 @@ export const everyOperation = async (check: (played: Played) => void): Promise<v
     fc.property(moves, (list) => {
       play(list, check);
     }),
-    { numRuns: 1000 },
+    { numRuns: 2000 },
   );

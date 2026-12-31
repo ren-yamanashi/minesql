@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { type Example, examples } from "./examples";
 import { KEY_STEP, MAX_KEY, MAX_VALUE, type Name, NAMES } from "./scale";
-import { type Server, startServer } from "./server";
-import { NEXT_TEXTS } from "./simulate/ddl";
+import { type Server, startServer, STATEMENTS } from "./server";
+import { STATEMENT_TEXTS } from "./server-view";
+import { nextText } from "./simulate/ddl";
 import { canRun, type Operation } from "./simulate/run";
 
 type Props = {
@@ -55,14 +56,32 @@ export function Controls({ server, onRun, onReset, onExample }: Props) {
     <div className="operate-controls">
       <div className="operate-row">
         <strong>DDL</strong>
+        <label>
+          ALTER TABLE t
+          <select
+            value={server.statement}
+            disabled={server.next !== "prepare"}
+            onChange={({ target }) => {
+              const statement = STATEMENTS.find((one) => one === target.value);
+              if (statement !== undefined) onReset({ ...server, statement });
+            }}
+          >
+            {STATEMENTS.map((one) => (
+              <option key={one} value={one}>
+                {STATEMENT_TEXTS[one]}
+              </option>
+            ))}
+          </select>
+        </label>
         <button
           type="button"
           disabled={!canRun(server, { kind: "advance" })}
           onClick={() => onRun({ kind: "advance" })}
         >
-          {NEXT_TEXTS[server.next]}
+          {nextText(server)}
         </button>
         {isWaiting && <span>T1 と T2 が終わると進める</span>}
+        {server.next !== "prepare" && <span>ステートメントは、最初の状態に戻すと選べる</span>}
       </div>
       {NAMES.map((by) => (
         <TransactionRow key={by} by={by} server={server} onRun={onRun} />
@@ -76,7 +95,7 @@ export function Controls({ server, onRun, onReset, onExample }: Props) {
         ))}
       </div>
       <div className="operate-row is-quiet">
-        <button type="button" onClick={() => onReset(startServer())}>
+        <button type="button" onClick={() => onReset(startServer(server.statement))}>
           最初の状態に戻す
         </button>
       </div>

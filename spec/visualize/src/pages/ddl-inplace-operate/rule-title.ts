@@ -1,0 +1,11 @@
+import { ruleTitle as sharedTitle } from "../ddl-log-operate/rule-title";
+
+/** Short names of the rules that only this page shows and that the model gives no name, having only their sentences. */
+const TITLES: Record<string, string> = {
+  "row-log-of-rebuild": "テーブルを作り直す間の、DML の書き先",
+  "old-primary-key": "更新の記録が、更新前の行の主キーを持つ場合",
+  "keep-scan-order": "主キーの順が変わらない作り直し",
+  "commit-rebuild": "作り直しの、コミットの段の順序",
+};
+
+export const ruleTitle = (id: string): string => TITLES[id] ?? sharedTitle(id);

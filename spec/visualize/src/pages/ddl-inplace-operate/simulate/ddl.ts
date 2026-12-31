@@ -1,5 +1,16 @@
 import { visits } from "../../operate/simulate/trace";
-import { byEntry, entryText, isAnyOpen, type Next, type RowLogRecord, type Server } from "../server";
+import {
+  emptyRowLog,
+  entryText,
+  type IndexRecord,
+  isAnyOpen,
+  isOfIndex,
+  isRebuild,
+  type Next,
+  type Server,
+} from "../server";
+import { flush, load, loadTable, scan, sort } from "./build";
+import { applyTable, commitTable, prepareTable, rollBackTable } from "./rebuild";
 import type { Trace } from "./trace";
 import { withEntry, withoutEntry } from "./write";
 
@@ -27,7 +38,7 @@ function prepare(trace: Trace): string {
     rules: [{ rule: "prepare-ddl-log" }, { rule: "write-by-operation", part: "rows.2" }],
     focus: { parts: ["ddl log"] },
   });
-  trace.set({ rowLog: { blocks: [], applied: 0, memory: [] }, view: trace.server.rows, next: "scan" });
+  trace.set({ rowLog: emptyRowLog(), view: trace.server.rows, next: "scan" });
   trace.show({
     path: visits("inplace", "allocate-row-log"),
     note: "ここから先の DML は、行ログに書く。走査に使う Read View も、ここで作る",
@@ -37,62 +48,10 @@ function prepare(trace: Trace): string {
   return "準備の段が終わった";
 }
 
-function scan(trace: Trace): string {
-  trace.show({ path: visits("inplace", "instruct-main"), rules: [{ rule: "inplace-phases" }] });
-  const rows = (trace.server.view ?? []).filter(({ isDeleted }) => !isDeleted);
-  const entries = rows.map(({ value, key }) => ({ value, key }));
-  trace.set({ buildFile: { entries, isSorted: false }, next: "sort" });
-  trace.show({
-    path: [...visits("inplace", "build"), ...visits("build-index", "is-order-kept:no", "scan")],
-    note: "準備の段の Read View で読むので、その後の変更は入らない。変更は、行ログの適用で入る",
-    focus: { keys: rows.map(({ key }) => key), parts: ["build file"] },
-  });
-  return `${entries.length} 件のエントリーを集めた`;
-}
-
-function sort(trace: Trace): string {
-  const { entries = [] } = trace.server.buildFile ?? {};
-  trace.set({ buildFile: { entries: entries.toSorted(byEntry), isSorted: true }, next: "load" });
-  trace.show({
-    path: visits("build-index", "sort"),
-    note: "c の値の順に並べる。値が同じなら、id の順にする",
-    focus: { parts: ["build file"] },
-  });
-  return "エントリーが、インデックスの順に並んだ";
-}
-
-function load(trace: Trace): string {
-  const { entries = [] } = trace.server.buildFile ?? {};
-  trace.setIndex({ entries, isDirty: true });
-  trace.set({ buildFile: undefined, next: "flush" });
-  trace.show({
-    path: visits("build-index", "bulk-load"),
-    note: "ページは、まだメモリにだけある",
-    rules: [{ rule: "bulk-load-no-redo" }],
-    focus: { entries },
-  });
-  return `B+Tree に ${entries.length} 件のエントリーが入った`;
-}
-
-function flush(trace: Trace): string {
-  trace.setIndex({ isDirty: false });
-  trace.set({ next: "apply" });
-  trace.show({
-    path: visits("build-index", "flush-pages"),
-    note: "一括ロードはページの中身を redo ログに書いていないので、ページを書き出して残す",
-    rules: [{ rule: "flush-before-apply" }],
-  });
-  trace.show({
-    path: visits("build-index", "is-mark-skipped:no", "write-load-mark"),
-    note: "他のトランザクションの書き込みを止めていないので、印を書く",
-  });
-  return "作ったページを書き出した";
-}
-
 /** Gives up on the index when the row log has reached its limit. */
 function fail(trace: Trace): string {
   trace.setIndex({ state: "中止" });
-  trace.set({ rowLog: undefined, next: "roll back" });
+  trace.set({ rowLog: undefined, failedAt: "apply", next: "roll back" });
   trace.show({
     path: visits("inplace", "apply-row-log"),
     text: "行ログを適用できず、DDL が失敗する",
@@ -102,7 +61,7 @@ function fail(trace: Trace): string {
   return "DDL が失敗した。DDL のトランザクションは、まだ戻していない";
 }
 
-function applyRecord(trace: Trace, { kind, value, key }: RowLogRecord, from: "file" | "memory"): void {
+function applyRecord(trace: Trace, { kind, value, key }: IndexRecord, from: "file" | "memory"): void {
   const entry = { value, key };
   const { entries } = trace.index;
   trace.setIndex({ entries: kind === "挿入" ? withEntry(entries, entry) : withoutEntry(entries, entry) });
@@ -119,13 +78,13 @@ function apply(trace: Trace): string {
   if (trace.index.isCorrupted) return fail(trace);
   const { blocks, applied, memory } = trace.rowLog;
   if (applied < blocks.length) {
-    for (const record of blocks[applied]) applyRecord(trace, record, "file");
+    for (const record of blocks[applied].filter(isOfIndex)) applyRecord(trace, record, "file");
     trace.set({ rowLog: { ...trace.rowLog, applied: applied + 1 } });
     const last = trace.frames.at(-1);
     if (last !== undefined) last.server = trace.server;
     return "一時ファイルのブロックを 1 つ適用した";
   }
-  for (const record of memory) applyRecord(trace, record, "memory");
+  for (const record of memory.filter(isOfIndex)) applyRecord(trace, record, "memory");
   trace.setIndex({ state: "完了" });
   trace.set({ rowLog: undefined, next: "commit" });
   trace.show({
@@ -186,8 +145,9 @@ function rollBack(trace: Trace): string {
   return "テーブルは、c のインデックスが無い元の形のまま残る";
 }
 
-/** What the DDL does, by the name of the step. */
-export const ADVANCE: Record<Going, (trace: Trace) => string> = {
+type Steps = Record<Going, (trace: Trace) => string>;
+
+const OF_INDEX: Steps = {
   prepare,
   scan,
   sort,
@@ -197,9 +157,25 @@ export const ADVANCE: Record<Going, (trace: Trace) => string> = {
   commit,
   "roll back": rollBack,
 };
+const OF_TABLE: Steps = {
+  prepare: prepareTable,
+  scan,
+  sort,
+  load: loadTable,
+  flush,
+  apply: applyTable,
+  commit: commitTable,
+  "roll back": rollBackTable,
+};
 
-/** What the button of the DDL says for the step that comes next. */
-export const NEXT_TEXTS: Record<Next, string> = {
+/** Takes the DDL one step further. */
+export function advance(trace: Trace): string {
+  const { next, statement } = trace.server;
+  if (next === "committed" || next === "rolled back") return "";
+  return (isRebuild(statement) ? OF_TABLE : OF_INDEX)[next](trace);
+}
+
+const NEXT_TEXTS: Record<Next, string> = {
   prepare: "準備の段を行う",
   scan: "走査してエントリーを集める",
   sort: "エントリーを並べ替える",
@@ -211,3 +187,7 @@ export const NEXT_TEXTS: Record<Next, string> = {
   committed: "DDL は終わった",
   "rolled back": "DDL は終わった",
 };
+
+/** What the button of the DDL says for the step that comes next. */
+export const nextText = ({ next, statement }: Server): string =>
+  next === "load" && statement === "add column" ? "走査した順に一括ロードする" : NEXT_TEXTS[next];

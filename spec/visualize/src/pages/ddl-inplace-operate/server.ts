@@ -1,7 +1,12 @@
 import type { Kind } from "../ddl-log-operate/server";
 import { FIRST_ID, FIRST_ROWS, type Name, NAMES, OLD_ID } from "./scale";
 
-/** A row of the clustered index, with the value of the column that the new index is on. */
+/** The changes that the DDL can make. The last two make the table anew. */
+export const STATEMENTS = ["add index", "add column", "change primary key"] as const;
+export type Statement = (typeof STATEMENTS)[number];
+export const isRebuild = (statement: Statement): boolean => statement !== "add index";
+
+/** A row of the clustered index, with the value of the column c. */
 export type Row = { key: number; value: number; by: number; isDeleted: boolean };
 
 /** An entry of the index that is being made. */
@@ -9,7 +14,20 @@ export type Entry = { value: number; key: number; isDeleted?: boolean };
 
 /** The kinds of the records of the row log that an index creation writes, without the name of the creation. */
 export type LogKind = "挿入" | "削除";
-export type RowLogRecord = Entry & { kind: LogKind; by?: number };
+export type IndexRecord = Entry & { kind: LogKind; by?: number };
+
+/** A row as a record of the row log and the new table have it. */
+export type LoggedRow = Omit<Row, "isDeleted">;
+/** The primary key of a row by the new definition, whose first column can be c, with the transaction ID of the row. */
+export type NewKey = { key: number; value?: number; by: number };
+/** The old key is there only when the DDL changes the definition of the primary key. */
+export type RebuildRecord =
+  | { kind: "挿入 (作り直し)"; row: LoggedRow }
+  | { kind: "更新 (作り直し)"; row: LoggedRow; oldKey?: NewKey }
+  | { kind: "削除 (作り直し)"; oldKey: NewKey };
+export type RowLogRecord = IndexRecord | RebuildRecord;
+export const isOfIndex = (record: RowLogRecord): record is IndexRecord => "key" in record;
+export const isOfRebuild = (record: RowLogRecord): record is RebuildRecord => !isOfIndex(record);
 
 export type RowLog = {
   /** The blocks in the temporary file, from the oldest. */
@@ -17,7 +35,10 @@ export type RowLog = {
   /** How many blocks of the file are applied already. */
   applied: number;
   memory: readonly RowLogRecord[];
+  /** Whether the row log of a rebuild has reached its limit. An index creation marks the index instead. */
+  hasError: boolean;
 };
+export const emptyRowLog = (): RowLog => ({ blocks: [], applied: 0, memory: [], hasError: false });
 
 export const INDEX_STATES = ["完了", "作成中", "中止", "中止して削除済み"] as const;
 export type Index = {
@@ -29,8 +50,15 @@ export type Index = {
   isDirty: boolean;
 };
 
-/** The entries that the scan collected, in the temporary file of the build. */
-export type BuildFile = { entries: readonly Entry[]; isSorted: boolean };
+/** What the scan collected, in the temporary file of the build. Only a rebuild takes more of a row than c and id. */
+export type BuildFile = { entries: readonly LoggedRow[]; isSorted: boolean };
+
+export const TABLE = "t";
+/** The other names that the rebuild gives to the new table until the swap and to the old one after it. */
+export const NEW_NAME = "#sql-ib1";
+export const OLD_NAME = "#sql-ib2";
+/** The table that a rebuild makes, with its rows in the order of its primary key. */
+export type NewTable = { name: string; rows: readonly LoggedRow[]; isDirty: boolean };
 
 /** A row before a change, by its key. A row that a change made has none. */
 export type Change = { key: number; before?: Row };
@@ -50,27 +78,37 @@ export type Next =
   | "rolled back";
 
 /**
- * A record of the DDL log. The transaction of the DDL has deleted it without a commit yet, or it is left for the replay
- * after the end of that transaction.
+ * A record of the DDL log. The transaction of the DDL has inserted or deleted it without a commit yet, or it is left for
+ * the replay after the end of that transaction.
  */
-export type DdlLogRecord = { id: number; kind: Kind; target: string; state: "deleted" | "left" };
+export type DdlLogRecord = { id: number; kind: Kind; target: string; state: "inserted" | "deleted" | "left" };
 
 export type Server = {
+  statement: Statement;
   next: Next;
+  /** What the DDL was about to do when it failed. */
+  failedAt?: Next;
+  /** The name and the rows of the table that the DML changes. */
+  tableName: string;
   rows: readonly Row[];
   transactions: Partial<Record<Name, Transaction>>;
   /** The rows as the scan of the DDL reads them, from the preparation on. */
   view?: readonly Row[];
   buildFile?: BuildFile;
+  /** What an index creation makes. */
   index?: Index;
+  /** What a rebuild makes. It takes the place of the table above at the end. */
+  newTable?: NewTable;
   rowLog?: RowLog;
   /** The records of this DDL, from the oldest. */
   ddlLog: readonly DdlLogRecord[];
   nextId: number;
 };
 
-export const startServer = (): Server => ({
+export const startServer = (statement: Statement = "add index"): Server => ({
+  statement,
   next: "prepare",
+  tableName: TABLE,
   rows: FIRST_ROWS.map(([key, value]) => ({ key, value, by: OLD_ID, isDeleted: false })),
   transactions: {},
   ddlLog: [],
@@ -81,6 +119,9 @@ export const byKey = (one: { key: number }, other: { key: number }): number => o
 /** The order of the entries: that of the values, then that of the primary keys. */
 export const byEntry = (one: Entry, other: Entry): number => one.value - other.value || one.key - other.key;
 export const isSameEntry = (one: Entry, other: Entry): boolean => byEntry(one, other) === 0;
+
+/** Whether the table that the DML changes is the one that the DDL has made anew. */
+export const isRebuilt = ({ statement, next }: Server): boolean => isRebuild(statement) && next === "committed";
 
 export const rowOf = (server: Server, key: number): Row | undefined => server.rows.find((row) => row.key === key);
 

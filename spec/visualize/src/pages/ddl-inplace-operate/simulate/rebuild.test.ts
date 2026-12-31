@@ -1,0 +1,354 @@
+import { describe, expect, it } from "vite-plus/test";
+import type { Name } from "../scale";
+import { type NewTable, type Row, type Server, startServer } from "../server";
+import { framesOf, lastOf, loggedOf, rulesOf } from "../testing/frames";
+import { everyOperation } from "../testing/play";
+import { after, canRun, type Operation, run, runAll } from "./run";
+
+const advance: Operation = { kind: "advance" };
+const times = (count: number): Operation[] => Array.from({ length: count }, () => advance);
+const insert = (by: Name, key: number, value: number): Operation => ({ by, kind: "insert", key, value });
+const update = (by: Name, key: number, value: number): Operation => ({ by, kind: "update", key, value });
+const remove = (by: Name, key: number): Operation => ({ by, kind: "delete", key });
+const commit = (by: Name): Operation => ({ by, kind: "commit" });
+
+/** The rows without a delete mark, as id, c and the transaction ID. */
+const liveOf = (rows: readonly (Row | NewTable["rows"][number])[]): number[][] =>
+  rows.filter((row) => !("isDeleted" in row && row.isDeleted)).map(({ key, value, by }) => [key, value, by]);
+const LOG = "row-log-of-rebuild row-log-records";
+
+// The tests with random operations can take longer than the default of 5 seconds on a slow machine
+describe("run of a rebuild", { timeout: 60_000 }, () => {
+  it("has in the new table the rows of the scan with the applied changes", () => {
+    return everyOperation(({ now, expected }) => {
+      // WHEN
+      const rows = now.newTable && liveOf(now.newTable.rows).toSorted(([one], [other]) => one - other);
+
+      // THEN
+      const called = expected.table && [...expected.table].map(([id, { value, by }]) => [id, value, by]);
+      expect(rows).toEqual(called?.toSorted(([one], [other]) => one - other));
+    });
+  });
+
+  it("ends with the rows that the old table had, in the order of the new primary key", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind !== "advance" || now.next !== "committed" || now.statement === "add index") return;
+
+      // THEN
+      const [at, then] = now.statement === "add column" ? [0, 1] : [1, 0];
+      const order = liveOf(before.rows).toSorted((one, other) => one[at] - other[at] || one[then] - other[then]);
+      expect(liveOf(now.rows)).toEqual(order);
+      expect(now.rows.some(({ isDeleted }) => isDeleted)).toBe(false);
+      expect([now.tableName, now.newTable, now.rowLog]).toEqual(["t", undefined, undefined]);
+    });
+  });
+
+  it("leaves the old table as it was when it fails", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind !== "advance" || now.next !== "rolled back") return;
+
+      // THEN
+      expect([now.tableName, now.rows, now.newTable, now.rowLog]).toEqual(["t", before.rows, undefined, undefined]);
+    });
+  });
+
+  it("keeps the row log and its error from the preparation until the end", () => {
+    return everyOperation(({ now, expected }) => {
+      // GIVEN
+      if (!expected.isRebuild) return;
+
+      // THEN
+      expect(now.rowLog !== undefined).toBe(expected.isLogging);
+      expect(now.rowLog?.hasError ?? false).toBe(expected.isLogging && expected.isOver);
+      expect(now.index).toBeUndefined();
+    });
+  });
+
+  it("fails at the step that looks at a row log with an error, and at no other", () => {
+    return everyOperation(({ now, expected }) => {
+      // THEN
+      expect(now.next === "roll back").toBe(expected.hasFailed && expected.step !== "終わり");
+      expect(now.next === "rolled back").toBe(expected.hasFailed && expected.step === "終わり");
+      expect(now.next === "committed").toBe(!expected.hasFailed && expected.step === "終わり");
+    });
+  });
+
+  it("writes the change of a row to the old table before the row log, but for the undo of an insert", () => {
+    return everyOperation(({ operation, before, frames }) => {
+      // GIVEN
+      if (operation.kind === "advance" || before.rowLog === undefined || before.index !== undefined) return;
+      if (operation.kind === "commit" || operation.kind === "roll back" || before.rowLog.hasError) return;
+
+      // THEN
+      expect(rulesOf(frames)[0]).toBe("row-log-of-rebuild");
+      expect(frames[0].server.rowLog).toEqual(before.rowLog);
+      expect(frames[1].path.map(({ step }) => step)).toEqual(["write-row-log"]);
+    });
+  });
+
+  describe("examples", () => {
+    it("takes the changes of each kind into the new table from the row log", () => {
+      // WHEN
+      const frames = framesOf("ADD COLUMN の作り直しの間に、挿入、更新、削除する");
+
+      // THEN
+      const undone = "prepare-ddl-log write-by-operation/rows.2";
+      const renamed = "commit-rebuild rename-names write-by-operation/rows.2";
+      expect(rulesOf(frames)).toEqual([
+        "inplace-phases",
+        undone,
+        undone,
+        "allocate-row-log one-row-log",
+        "row-log-of-rebuild",
+        `${LOG}/rows.1`,
+        "row-log-of-rebuild",
+        `${LOG}/rows.2 old-primary-key`,
+        "spill-row-log",
+        "row-log-of-rebuild",
+        `${LOG}/rows.3`,
+        "",
+        "inplace-phases",
+        "keep-scan-order bulk-load-no-redo",
+        "flush-before-apply",
+        "",
+        "apply-row-log/rows.2",
+        "apply-row-log/rows.2",
+        "apply-row-log/rows.2",
+        "apply-row-log/rows.2 row-log-of-rebuild",
+        "inplace-phases",
+        "apply-row-log/rows.2",
+        "inplace-ddl-log/rows.2 commit-rebuild write-by-operation/rows.1",
+        renamed,
+        renamed,
+        "commit-rebuild write-by-operation/rows.1",
+        "transaction-sync write-by-operation/rows.1",
+        "replay-after-commit replay-order record-contents/rows.2 replay-one-by-one",
+        "record-contents/rows.4 replay-one-by-one",
+        "record-contents/rows.4 replay-one-by-one",
+      ]);
+      const [loaded] = frames.filter(({ path }) => path.some(({ step }) => step === "load-in-scan-order"));
+      expect(liveOf(loaded.server.newTable?.rows ?? [])).toEqual([
+        [10, 45, 90],
+        [20, 15, 90],
+        [30, 35, 90],
+        [40, 25, 90],
+      ]);
+      expect(liveOf(lastOf(frames).rows).map(([id, c]) => [id, c])).toEqual([
+        [10, 45],
+        [20, 28],
+        [40, 25],
+        [50, 18],
+      ]);
+    });
+
+    it("applies in the commit phase what the DML wrote after the main phase", () => {
+      // WHEN
+      const frames = framesOf("作り直しの適用を終えた後の変更を、コミットの段で適用する");
+
+      // THEN
+      const applied = frames.findIndex(({ path }) => path.some(({ step }) => step === "apply-rest"));
+      expect(rulesOf(frames).slice(0, applied + 1)).toEqual([
+        "apply-row-log/rows.2 row-log-of-rebuild",
+        "row-log-of-rebuild",
+        `${LOG}/rows.2 old-primary-key`,
+        "",
+        "inplace-phases",
+        "apply-row-log/rows.2",
+      ]);
+      const valueAt = (at: number) => frames[at].server.newTable?.rows.find(({ key }) => key === 20)?.value;
+      expect([valueAt(applied - 1), valueAt(applied)]).toEqual([15, 28]);
+    });
+
+    it("moves the row whose primary key changes, by the old key in the record", () => {
+      // WHEN
+      const frames = framesOf("主キーを (c, id) に変える間に、c を更新する");
+
+      // THEN
+      const [logged] = frames.filter(({ path }) => path.some(({ step }) => step === "write-row-log"));
+      const [change] = loggedOf(logged.server);
+      expect(change).toMatchObject({ kind: "更新 (作り直し)", id: 20, c: 38, old: { c: 15, by: 90 } });
+      expect(rulesOf([logged])).toEqual([`${LOG}/rows.2 old-primary-key`]);
+      const orders = frames.map(({ server }) => server.newTable?.rows.map(({ key }) => key).join(" "));
+      expect(new Set(orders)).toEqual(new Set([undefined, "", "20 40 30 10", "40 30 20 10"]));
+      expect(lastOf(frames).rows.map(({ key }) => key)).toEqual([40, 30, 20, 10]);
+    });
+
+    it("writes the opposite records for a rollback", () => {
+      // WHEN
+      const frames = framesOf("作り直しの間の削除と挿入をロールバックする");
+
+      // THEN
+      const [filled] = frames.filter(({ server }) => server.rowLog?.blocks.length === 2);
+      expect(loggedOf(filled.server).map(({ kind, id }) => [kind, id])).toEqual([
+        ["削除 (作り直し)", 30],
+        ["挿入 (作り直し)", 30],
+        ["挿入 (作り直し)", 50],
+        ["削除 (作り直し)", 50],
+      ]);
+      expect(liveOf(lastOf(frames).rows)).toEqual(liveOf(startServer().rows));
+      // The undo of a delete changes the row first, and the undo of an insert last
+      const undone = frames.flatMap(({ text = "" }, at) => (text.includes("変更の前に戻す") ? [at] : []));
+      expect(undone.map((at) => loggedOf(frames[at].server).length)).toEqual([1, 4]);
+      expect(loggedOf(frames[undone[1] - 1].server)).toHaveLength(4);
+      expect(frames[undone[1] - 1].server.rows.find(({ key }) => key === 50)?.isDeleted).toBe(false);
+    });
+
+    it("fails during the build when the row log has reached its limit before the scan", () => {
+      // WHEN
+      const frames = framesOf("作り直しの行ログが、走査の前に上限に達する");
+
+      // THEN
+      const reached = frames.findIndex(({ server }) => server.rowLog?.hasError);
+      expect(frames[reached].server.rowLog?.blocks).toHaveLength(3);
+      expect(rulesOf(frames).slice(reached)).toEqual([
+        "row-log-limit",
+        "row-log-of-rebuild",
+        "row-log-limit",
+        "",
+        "inplace-phases",
+        "row-log-limit",
+        "write-by-operation/rows.2",
+        "replay-after-commit replay-order record-contents/rows.1 replay-free-tree replay-one-by-one",
+        "record-contents/rows.6 replay-one-by-one",
+        "record-contents/rows.2 replay-one-by-one",
+      ]);
+      expect(lastOf(frames).next).toBe("rolled back");
+      expect(liveOf(lastOf(frames).rows).map(([id, c]) => [id, c])).toEqual([
+        [10, 78],
+        [20, 78],
+        [40, 25],
+      ]);
+    });
+  });
+
+  const many = [48, 58, 68, 78].flatMap((value) => [update("T1", 10, value), update("T1", 20, value)]);
+  const change = [...many, commit("T1")];
+  it.each<[string, Server, string]>([
+    ["the scan", after(startServer("change primary key"), [advance, ...change]), "build-index.scan"],
+    ["the load", after(startServer("change primary key"), [...times(2), ...change]), "build-index.bulk-load"],
+    ["the application", after(startServer("add column"), [...times(2), ...change]), "inplace.apply-row-log"],
+    ["the commit phase", after(startServer("add column"), [...times(4), ...change]), "inplace.apply-rest"],
+  ])("fails at %s that comes first after the limit", (_, server, step) => {
+    // WHEN
+    const frames = runAll(server, times(6));
+
+    // THEN
+    const failed = frames.findIndex(({ server: { next } }) => next === "roll back");
+    expect(frames[failed].path.map((visit) => `${visit.flow}.${visit.step}`).at(-1)).toBe(step);
+    expect(rulesOf(frames)[failed]).toBe("row-log-limit");
+    expect(lastOf(frames).next).toBe("rolled back");
+    expect(lastOf(frames).ddlLog).toEqual([]);
+  });
+
+  it("names the steps of the flows that each phase of the DDL passes", () => {
+    // WHEN
+    const phasesOf = (server: Server, count: number) =>
+      times(count).map((_, at) =>
+        run(after(server, times(at)), advance).flatMap(({ path }) =>
+          path.map(({ flow, step, answer }) => `${flow}.${step}${answer === undefined ? "" : `:${answer}`}`),
+        ),
+      );
+
+    // THEN
+    const prepared = [
+      "inplace.instruct-prepare",
+      "inplace.is-rebuild:yes",
+      "inplace.create-new-table",
+      "inplace.create-btree",
+      "inplace.allocate-row-log",
+    ];
+    const started = ["inplace.instruct-main", "inplace.build"];
+    const flushed = ["build-index.flush-pages", "build-index.is-mark-skipped:no", "build-index.write-load-mark"];
+    const committed = [
+      "inplace.instruct-commit",
+      "inplace.apply-rest",
+      "inplace.write-ddl-log",
+      "inplace.is-rebuilt:yes",
+      "inplace.swap-tables",
+      "inplace.swap-tables",
+      "inplace.drop-old-table",
+    ];
+    expect(phasesOf(startServer("add column"), 5)).toEqual([
+      prepared,
+      [...started, "build-index.is-order-kept:yes", "build-index.load-in-scan-order"],
+      flushed,
+      [],
+      committed,
+    ]);
+    expect(phasesOf(startServer("change primary key"), 7)).toEqual([
+      prepared,
+      [...started, "build-index.is-order-kept:no", "build-index.scan"],
+      ["build-index.sort"],
+      ["build-index.bulk-load"],
+      flushed,
+      [],
+      committed,
+    ]);
+  });
+
+  it("writes the records of the DDL log in the order of the changes, and replays them from the newest", () => {
+    // WHEN
+    const frames = runAll(startServer("add column"), times(5));
+
+    // THEN
+    const states = frames.map(({ server }) => server.ddlLog.map(({ id, state }) => `${id} ${state}`));
+    expect(states.at(-5)).toEqual([
+      ...[1, 2, 3].map((id) => `${id} deleted`),
+      "4 inserted",
+      ...[5, 6, 7, 8].map((id) => `${id} deleted`),
+      "9 inserted",
+      "10 inserted",
+    ]);
+    expect(states.slice(-4)).toEqual([["4 left", "9 left", "10 left"], ["4 left", "9 left"], ["4 left"], []]);
+    expect(frames.at(-5)?.server.ddlLog.map(({ kind, target }) => `${kind}: ${target}`)).toEqual([
+      "ファイルの削除: #sql-ib1.ibd",
+      "内部形式の破棄: #sql-ib1",
+      "B+Tree の解放: #sql-ib1 の主キー",
+      "動的メタデータの控えの削除: 古いテーブル",
+      "ファイルの名前の変更: #sql-ib2.ibd → t.ibd",
+      "内部形式の名前の変更: #sql-ib2 → t",
+      "ファイルの名前の変更: t.ibd → #sql-ib1.ibd",
+      "内部形式の名前の変更: t → #sql-ib1",
+      "動的メタデータの控えの削除: 古いテーブル",
+      "ファイルの削除: #sql-ib2.ibd",
+    ]);
+  });
+
+  it("renames the old table before the new one", () => {
+    // WHEN
+    const frames = runAll(after(startServer("add column"), times(4)), [advance]);
+
+    // THEN
+    const names = frames.map(({ server }) => `${server.tableName} ${server.newTable?.name ?? "-"}`);
+    expect(names.filter((name, at) => name !== names[at - 1])).toEqual([
+      "t #sql-ib1",
+      "#sql-ib2 #sql-ib1",
+      "#sql-ib2 t",
+      "t -",
+    ]);
+  });
+
+  it("writes to the new table alone after it has added the column", () => {
+    // GIVEN
+    const rebuilt = after(startServer("add column"), times(5));
+
+    // WHEN
+    const frames = run(rebuilt, update("T1", 20, 28));
+
+    // THEN
+    expect(rulesOf(frames)).toEqual([""]);
+    expect(lastOf(frames).rows.find(({ key }) => key === 20)?.value).toBe(28);
+  });
+
+  it("offers no change of a row after it has changed the primary key", () => {
+    // GIVEN
+    const rebuilt = after(startServer("change primary key"), times(7));
+
+    // THEN
+    expect(rebuilt.next).toBe("committed");
+    for (const one of [insert("T1", 50, 18), update("T1", 20, 28), remove("T1", 30)])
+      expect(canRun(rebuilt, one)).toBe(false);
+  });
+});

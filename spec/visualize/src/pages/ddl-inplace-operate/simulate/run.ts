@@ -1,16 +1,16 @@
 import type { Name } from "../scale";
 import type { Server } from "../server";
-import { ADVANCE, canAdvance, NEXT_TEXTS } from "./ddl";
+import { advance, canAdvance, nextText } from "./ddl";
 import { canChange, changeRow, type Dml, dmlText, endTransaction } from "./dml";
 import { type Frame, Trace } from "./trace";
 
 export type Operation = Dml | { by: Name; kind: "commit" | "roll back" } | { kind: "advance" };
 
 /** The title of the operation, which for the DDL depends on how far it has come. */
-export function operationText({ next }: Server, operation: Operation): string {
+export function operationText(server: Server, operation: Operation): string {
   switch (operation.kind) {
     case "advance":
-      return `DDL: ${NEXT_TEXTS[next]}`;
+      return `DDL: ${nextText(server)}`;
     case "commit":
       return `${operation.by} をコミットする`;
     case "roll back":
@@ -34,10 +34,8 @@ export function canRun(server: Server, operation: Operation): boolean {
 
 function carryOut(trace: Trace, operation: Operation): string {
   switch (operation.kind) {
-    case "advance": {
-      const { next } = trace.server;
-      return next === "committed" || next === "rolled back" ? "" : ADVANCE[next](trace);
-    }
+    case "advance":
+      return advance(trace);
     case "commit":
     case "roll back":
       return endTransaction(trace, operation.by, operation.kind === "commit");

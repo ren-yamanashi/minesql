@@ -1,26 +1,42 @@
-import { BLOCK, FIRST_ROWS, LIMIT, type Name } from "../scale";
+import { BLOCK, FIRST_ID, FIRST_ROWS, LIMIT, type Name, OLD_ID } from "../scale";
+import type { Statement } from "../server";
 import type { Operation } from "../simulate/run";
 
-type Rows = ReadonlyMap<number, number>;
-type Logged = { kind: "挿入" | "削除"; value: number; key: number };
-const STEPS = ["準備", "走査", "並べ替え", "一括ロード", "書き出し", "適用", "コミット", "終わり"] as const;
+export type Version = { value: number; by: number };
+type Rows = ReadonlyMap<number, Version>;
+/** What a record of the row log says, by the columns of the row, and by those of the old primary key. */
+export type Logged = { kind: string; id: number; c?: number; by?: number; old?: { c: number; by: number } };
+type Change = { record: Logged; key: number; now?: Version };
 
-const entriesOf = (rows: Rows): Set<string> => new Set([...rows].map(([key, value]) => `(${value}, ${key})`));
+const STEPS = ["準備", "走査", "並べ替え", "一括ロード", "書き出し", "適用", "コミット", "終わり"] as const;
+type Step = (typeof STEPS)[number];
+/** Rule `keep-scan-order`: the rebuild that keeps the primary key neither collects the entries nor sorts them. */
+const stepsOf = (statement: Statement): readonly Step[] =>
+  statement === "add column" ? STEPS.filter((step) => step !== "走査" && step !== "並べ替え") : STEPS;
+/** The steps at which a rebuild looks at its row log. */
+const READERS: readonly Step[] = ["走査", "一括ロード", "適用", "コミット"];
+
+const entriesOf = (rows: Rows): Set<string> => new Set([...rows].map(([key, { value }]) => `(${value}, ${key})`));
 
 /**
- * The rows, and what the rules of the model call for of the index and the row log. It keeps every record of the row
- * log since the preparation, and finds the blocks, the limit and the entries by counting them.
+ * The rows, and what the rules of the model call for of the index or the new table, and of the row log. It keeps every
+ * record since the row log was last empty, and finds the blocks, the limit and the contents by counting them.
  */
 export class ByRules {
-  /** The values of the rows that are not deleted, by their primary keys. */
-  rows: Rows = new Map(FIRST_ROWS);
+  /** The rows that are not deleted, by their ids. */
+  rows: Rows = new Map(FIRST_ROWS.map(([key, value]) => [key, { value, by: OLD_ID }]));
   /** The rows before each change of the open transactions, by the changed key. */
-  readonly open = new Map<Name, { key: number; value?: number }[]>();
-  step: (typeof STEPS)[number] = "準備";
+  readonly open = new Map<Name, { id: number; changes: { key: number; old?: Version }[] }>();
+  step: Step = "準備";
+  /** The state of the index that an index creation makes. */
   state?: "完了" | "作成中" | "中止" | "中止して削除済み";
+  hasFailed = false;
   private scanned: Rows = new Map();
-  logged: Logged[] = [];
+  private changes: Change[] = [];
   private applied = 0;
+  private nextId = FIRST_ID;
+
+  constructor(readonly statement: Statement) {}
 
   apply(operation: Operation): void {
     switch (operation.kind) {
@@ -28,78 +44,117 @@ export class ByRules {
         return this.advance();
       case "commit":
       case "roll back": {
-        const undone = operation.kind === "commit" ? [] : (this.open.get(operation.by) ?? []).toReversed();
-        for (const { key, value } of undone) this.change(key, value);
+        const undone = operation.kind === "commit" ? [] : (this.open.get(operation.by)?.changes ?? []).toReversed();
+        for (const { key, old } of undone) this.change(key, old);
         this.open.delete(operation.by);
         return;
       }
       default: {
         const { by, key } = operation;
-        this.open.set(by, [...(this.open.get(by) ?? []), { key, value: this.rows.get(key) }]);
-        this.change(key, operation.kind === "delete" ? undefined : operation.value);
+        const { id, changes } = this.open.get(by) ?? { id: this.nextId++, changes: [] };
+        this.open.set(by, { id, changes: [...changes, { key, old: this.rows.get(key) }] });
+        this.change(key, operation.kind === "delete" ? undefined : { value: operation.value, by: id });
       }
     }
   }
 
+  get isRebuild(): boolean {
+    return this.statement !== "add index";
+  }
+
+  /** Whether a change goes to the row log: rules `write-by-index-state` and `row-log-of-rebuild`. */
+  get isLogging(): boolean {
+    if (this.isRebuild) return this.step !== "準備" && this.step !== "終わり";
+    return this.state === "作成中";
+  }
+
   /** Rule `row-log-limit`: whether a block has filled that the temporary file has no room for. */
   get isOver(): boolean {
-    return Math.floor(this.logged.length / BLOCK) >= LIMIT;
+    return Math.floor(this.changes.length / BLOCK) >= LIMIT;
   }
 
   /** Rule `spill-row-log`: the records in the file, and those in the memory. */
   get blocks(): { file: Logged[][]; memory: Logged[] } {
-    const all = Array.from({ length: Math.ceil(this.logged.length / BLOCK) }, (_, at) =>
-      this.logged.slice(at * BLOCK, (at + 1) * BLOCK),
+    const all = Array.from({ length: Math.ceil(this.changes.length / BLOCK) }, (_, at) =>
+      this.changes.slice(at * BLOCK, (at + 1) * BLOCK).map(({ record }) => record),
     );
     if (this.isOver) return { file: all.slice(0, LIMIT - 1), memory: [] };
-    const full = Math.floor(this.logged.length / BLOCK);
+    const full = Math.floor(this.changes.length / BLOCK);
     return { file: all.slice(0, full), memory: all[full] ?? [] };
   }
 
   /** The entries without a delete mark. Until the row log is applied they are those of the scan and the applied blocks. */
   get entries(): Set<string> {
+    if (this.isRebuild) return new Set();
     if (this.state === "完了") return entriesOf(this.rows);
     if (this.state !== "作成中" && this.state !== "中止") return new Set();
     if (this.step !== "書き出し" && this.step !== "適用" && this.state !== "中止") return new Set();
     const entries = entriesOf(this.scanned);
-    for (const { kind, value, key } of this.logged.slice(0, this.applied * BLOCK)) {
-      if (kind === "挿入") entries.add(`(${value}, ${key})`);
-      else entries.delete(`(${value}, ${key})`);
+    for (const { kind, c, id } of this.changes.slice(0, this.applied * BLOCK).map(({ record }) => record)) {
+      if (kind === "挿入") entries.add(`(${c}, ${id})`);
+      else entries.delete(`(${c}, ${id})`);
     }
     return entries;
   }
 
-  private change(key: number, value: number | undefined): void {
-    const old = this.rows.get(key);
-    const rows = new Map(this.rows);
-    if (value === undefined) rows.delete(key);
-    else rows.set(key, value);
-    this.rows = rows;
-    // Rule `write-by-index-state`: only an index that is being made takes the change into the row log
-    if (this.state !== "作成中") return;
-    if (old !== undefined) this.log({ kind: "削除", value: old, key });
-    if (value !== undefined) this.log({ kind: "挿入", value, key });
+  /** The rows of the new table, by their ids: those of the scan, with the newest applied version of each. */
+  get table(): Rows | undefined {
+    if (!this.isRebuild || this.step === "準備" || this.step === "終わり") return undefined;
+    return new Map(this.isLoaded ? this.scanned : []);
   }
 
-  private log(record: Logged): void {
-    if (!this.isOver) this.logged = [...this.logged, record];
+  private isLoaded = false;
+
+  private change(key: number, now: Version | undefined): void {
+    const old = this.rows.get(key);
+    const rows = new Map(this.rows);
+    if (now === undefined) rows.delete(key);
+    else rows.set(key, now);
+    this.rows = rows;
+    if (!this.isLogging) return;
+    for (const record of this.recordsOf(key, old, now))
+      if (!this.isOver) this.changes = [...this.changes, { record, key, now }];
+  }
+
+  /** Rules `row-log-records` and `old-primary-key`. */
+  private recordsOf(id: number, old: Version | undefined, now: Version | undefined): Logged[] {
+    if (!this.isRebuild) {
+      const deleted = old === undefined ? [] : [{ kind: "削除", id, c: old.value }];
+      return now === undefined ? deleted : [...deleted, { kind: "挿入", id, c: now.value }];
+    }
+    const before = old !== undefined && this.statement === "change primary key" && { c: old.value, by: old.by };
+    if (now === undefined) return [{ kind: "削除 (作り直し)", id, by: old?.by, ...(before && { c: before.c }) }];
+    const row = { id, c: now.value, by: now.by };
+    if (old === undefined) return [{ kind: "挿入 (作り直し)", ...row }];
+    return [{ kind: "更新 (作り直し)", ...row, ...(before && { old: before }) }];
+  }
+
+  private next(): void {
+    const steps = stepsOf(this.statement);
+    this.step = steps[steps.indexOf(this.step) + 1];
   }
 
   private advance(): void {
-    if (this.step === "準備") {
-      this.state = "作成中";
-      this.scanned = this.rows;
-    }
-    if (this.step === "適用") {
-      this.applyBlock();
-      return;
-    }
-    if (this.state === "中止") {
-      this.state = "中止して削除済み";
+    if (this.hasFailed) {
+      if (!this.isRebuild) this.state = "中止して削除済み";
       this.step = "終わり";
       return;
     }
-    this.step = STEPS[STEPS.indexOf(this.step) + 1];
+    if (this.isRebuild && this.isOver && READERS.includes(this.step)) {
+      this.hasFailed = true;
+      return;
+    }
+    if (this.step === "準備") {
+      if (!this.isRebuild) this.state = "作成中";
+      this.scanned = this.rows;
+    }
+    if (this.step === "一括ロード") this.isLoaded = true;
+    if (this.step === "適用") {
+      if (this.isRebuild) this.applyToTable();
+      else this.applyBlock();
+      return;
+    }
+    this.next();
   }
 
   private applyBlock(): void {
@@ -107,7 +162,24 @@ export class ByRules {
       this.applied += 1;
       return;
     }
+    this.hasFailed = this.isOver;
     this.state = this.isOver ? "中止" : "完了";
-    this.step = "コミット";
+    this.next();
+  }
+
+  /** A rebuild takes one block at a time too, and its row log is empty after the memory. */
+  private applyToTable(): void {
+    const isMemory = this.applied === this.blocks.file.length;
+    const from = this.applied * BLOCK;
+    const table = new Map(this.scanned);
+    for (const { key, now } of this.changes.slice(from, from + BLOCK)) {
+      if (now === undefined) table.delete(key);
+      else table.set(key, now);
+    }
+    this.scanned = table;
+    this.applied = isMemory ? 0 : this.applied + 1;
+    if (!isMemory) return;
+    this.changes = [];
+    this.next();
   }
 }
