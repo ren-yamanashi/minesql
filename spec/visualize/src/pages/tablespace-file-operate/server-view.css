@@ -1,0 +1,203 @@
+.files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 10px;
+  align-items: start;
+  padding: 4px 16px 12px;
+  font-size: 12.5px;
+}
+
+.files-box {
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.files-box.is-focused,
+.files-found.is-focused {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.files-box.is-stopped {
+  border-style: dashed;
+  background: var(--surface-muted);
+}
+
+.files h4 {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 12.5px;
+}
+
+.files h4 small,
+.files p small,
+.files th small {
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.files-parts h4 small {
+  display: block;
+  margin-left: 0;
+}
+
+.files p {
+  margin: 2px 0;
+}
+
+.files .is-none {
+  color: var(--text-muted);
+}
+
+.files .is-seen {
+  background: var(--operate-changed-surface);
+  box-shadow: inset 0 0 0 1.5px var(--operate-changed);
+}
+
+.files-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.files-table th:nth-child(1) {
+  width: 24%;
+}
+
+.files-table th:nth-child(2) {
+  width: 32%;
+}
+
+.files-table th small {
+  display: block;
+  margin-left: 0;
+}
+
+.files-table :is(th, td) {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.files-table thead th {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.files-table tr.is-focused > :is(th, td) {
+  background: color-mix(in srgb, var(--operate-read) 40%, var(--surface));
+}
+
+.files-table tr.is-placed code {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.files-table .files-inside > td {
+  padding: 2px 8px 8px 24px;
+}
+
+.files-pages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.files-pages li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 62px;
+  padding: 4px 6px;
+  border: 1px solid var(--text-muted);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--outside) 22%, var(--surface));
+}
+
+.files-pages li.is-free {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.files-pages li.is-focused {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.files-pages span {
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.files-pages strong {
+  font-size: 11.5px;
+}
+
+.files-pages small {
+  font-size: 11px;
+}
+
+.files-pages small.is-focused {
+  background: var(--operate-changed-surface);
+  box-shadow: 0 0 0 1.5px var(--operate-changed);
+}
+
+.files-parts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.files-parts p small {
+  display: block;
+  margin-left: 0;
+}
+
+.files-found {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+
+.files-found caption {
+  padding-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: left;
+}
+
+.files-found :is(th, td) {
+  padding: 2px 6px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.files-legend .is-seen::before {
+  border: 1.5px solid var(--operate-changed);
+  background: var(--operate-changed-surface);
+}
+
+.files-legend .is-file::before {
+  border: 0;
+  background: color-mix(in srgb, var(--operate-read) 40%, var(--surface));
+}
+
+.files-legend .is-used::before {
+  border: 1px solid var(--text-muted);
+  background: color-mix(in srgb, var(--outside) 22%, var(--surface));
+}
+
+.files-legend .is-free::before {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}

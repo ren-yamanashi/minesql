@@ -2,5 +2,8 @@
   "spec/visualize/src/pages/tablespace-operate/simulate/**",
   "spec/visualize/src/pages/tablespace-operate/space.ts",
   "spec/visualize/src/pages/tablespace-operate/scale.ts",
-  "spec/visualize/src/pages/tablespace-operate/testing/**"
+  "spec/visualize/src/pages/tablespace-operate/testing/**",
+  "spec/visualize/src/pages/tablespace-file-operate/simulate/**",
+  "spec/visualize/src/pages/tablespace-file-operate/disk.ts",
+  "spec/visualize/src/pages/tablespace-file-operate/scale.ts"
 ]
