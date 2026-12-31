@@ -181,6 +181,25 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
       expect([valueAt(applied - 1), valueAt(applied)]).toEqual([15, 28]);
     });
 
+    it("writes the changes after the end of the DDL only to the table made anew", () => {
+      // WHEN
+      const frames = framesOf("ADD COLUMN の作り直しが終わった後に、挿入、更新、削除する");
+
+      // THEN
+      const changes = frames.slice(-3);
+      expect(changes.map(({ note }) => note)).toEqual(
+        changes.map(() => "作り直したテーブルにだけ書く。行ログは、もう無い"),
+      );
+      for (const { server } of changes)
+        expect([server.next, server.newTable, server.rowLog]).toEqual(["committed", undefined, undefined]);
+      expect(liveOf(lastOf(frames).rows).map(([id, c]) => [id, c])).toEqual([
+        [10, 45],
+        [20, 28],
+        [40, 25],
+        [50, 18],
+      ]);
+    });
+
     it("moves the row whose primary key changes, by the old key in the record", () => {
       // WHEN
       const frames = framesOf("主キーを (c, id) に変える間に、c を更新する");

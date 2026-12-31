@@ -83,6 +83,7 @@ export const fillPage: Answer = {
       ),
       effect: "空けておく量は、クラスタ化インデックスでもセカンダリインデックスでも同じ",
       details: [{ rule: "reserved-space" }],
+      simulation: "割合を 80 に下げる",
     },
   ],
   common: ["fill-factor", "next-page", "build-config"],

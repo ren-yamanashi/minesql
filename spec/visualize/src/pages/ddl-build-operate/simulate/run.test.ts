@@ -5,7 +5,16 @@ import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { examples } from "../examples";
 import { ruleTitle } from "../rule-title";
 import { type Memory, ROWS } from "../scale";
-import { DEFAULT_SETTINGS, type Entry, type Kind, orderText, resultOf, type Server, startServer } from "../server";
+import {
+  DEFAULT_SETTINGS,
+  type Entry,
+  type Kind,
+  orderText,
+  pagesAt,
+  resultOf,
+  type Server,
+  startServer,
+} from "../server";
 import { builds, everyOperation, play } from "../testing/play";
 import { after, type Operation, operationText, run, runAll } from "./run";
 import type { Frame } from "./trace";
@@ -562,6 +571,16 @@ describe("run", { timeout: 60_000 }, () => {
         { key: 50, value: 72 },
         { key: 90, value: 96 },
       ]);
+    });
+
+    it("leaves a fifth of every leaf free with a fill factor of 80", () => {
+      // WHEN
+      const frames = of("割合を 80 に下げる");
+
+      // THEN
+      expect(frames.find(({ judged }) => judged?.row === "cases.3")?.judged?.reserved).toBe(3276);
+      expect(countsOf(lastOf(frames))).toEqual([[4, 4, 4], [3]]);
+      expect(pagesAt(lastOf(frames), 0).every(({ free }) => free >= 3276)).toBe(true);
     });
 
     it("makes more pages and more levels with a smaller fill factor, and compares them", () => {
