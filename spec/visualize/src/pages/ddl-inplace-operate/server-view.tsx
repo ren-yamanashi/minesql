@@ -3,7 +3,7 @@ import { DdlLogView } from "./ddl-log-view";
 import { ReaderView } from "./reader-view";
 import { RowLogView } from "./row-log-view";
 import { NAMES } from "./scale";
-import { type Entry, entryText, isRebuild, isSameEntry, type Server, type Statement } from "./server";
+import { type Entry, entryText, isRebuild, isSameEntry, isUnique, type Server, type Statement } from "./server";
 import type { Focus } from "./simulate/trace";
 import { NewTableView, OldTable } from "./table-view";
 import "./server-view.css";
@@ -12,7 +12,9 @@ type Props = { server: Server; focus: Focus };
 
 export const STATEMENT_TEXTS: Record<Statement, string> = {
   "add index": "ADD INDEX (c)",
+  "add unique index": "ADD UNIQUE INDEX (c)",
   "add column": "ADD COLUMN d INT, ALGORITHM=INPLACE",
+  "add column and unique index": "ADD COLUMN d INT, ADD UNIQUE INDEX (c), ALGORITHM=INPLACE",
   "change primary key": "DROP PRIMARY KEY, ADD PRIMARY KEY (c, id)",
 };
 
@@ -106,14 +108,19 @@ function Build({ server: { buildFile, statement }, focus }: Props) {
   );
 }
 
-function Tree({ server: { index, next, statement }, focus }: Props) {
-  if (isRebuild(statement)) return null;
-  const isTreeThere = index !== undefined && next !== "rolled back";
+function Tree({ server: { index, newTable, next, statement }, focus }: Props) {
+  const isOfTable = isRebuild(statement);
+  if (isOfTable && !isUnique(statement)) return null;
+  const entries = next === "rolled back" ? undefined : (index?.entries ?? newTable?.entries);
   return (
     <section>
-      <h3>作るインデックスの B+Tree</h3>
-      <div className="ddl-inplace-box">
-        {isTreeThere ? <Entries entries={index.entries} focused={focus.entries} /> : <p className="is-none">無い</p>}
+      <h3>{isOfTable ? `${index ? "" : "新しいテーブルの "}c のインデックス` : "作るインデックス"}の B+Tree</h3>
+      <div className={classOf("ddl-inplace-box", isAt(focus, "index") && "is-focused")}>
+        {entries === undefined ? (
+          <p className="is-none">無い</p>
+        ) : (
+          <Entries entries={entries} focused={isOfTable && newTable ? [] : focus.entries} />
+        )}
         {index !== undefined && (
           <p>
             作成の状態: <strong>{index.state}</strong>、判定に使う ID: {index.trxId}
@@ -138,8 +145,8 @@ export function ServerView({ server, focus = {} }: { server: Server; focus?: Foc
         </div>
         <div>
           <Build server={server} focus={focus} />
-          <Tree server={server} focus={focus} />
           <NewTableView server={server} focus={focus} />
+          <Tree server={server} focus={focus} />
         </div>
       </div>
       <RowLogView server={server} focus={focus} />

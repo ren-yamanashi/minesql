@@ -1,10 +1,20 @@
 import type { Kind } from "../ddl-log-operate/server";
 import { CREATED_ID, FIRST_ID, FIRST_ROWS, type Name, NAMES, OLD_ID } from "./scale";
 
-/** The changes that the DDL can make. The last two make the table anew. */
-export const STATEMENTS = ["add index", "add column", "change primary key"] as const;
+/** The changes that the DDL can make. The last three make the table anew. */
+export const STATEMENTS = [
+  "add index",
+  "add unique index",
+  "add column",
+  "add column and unique index",
+  "change primary key",
+] as const;
 export type Statement = (typeof STATEMENTS)[number];
-export const isRebuild = (statement: Statement): boolean => statement !== "add index";
+export const isRebuild = (statement: Statement): boolean =>
+  statement !== "add index" && statement !== "add unique index";
+/** Whether the index on c that the DDL makes, alone or with a new table, is unique. */
+export const isUnique = (statement: Statement): boolean =>
+  statement === "add unique index" || statement === "add column and unique index";
 
 /** A row of the clustered index, with the value of the column c. */
 export type Row = { key: number; value: number; by: number; isDeleted: boolean };
@@ -60,7 +70,13 @@ export const TABLE = "t";
 export const NEW_NAME = "#sql-ib1";
 export const OLD_NAME = "#sql-ib2";
 /** The table that a rebuild makes, with its rows in the order of its primary key. */
-export type NewTable = { name: string; rows: readonly LoggedRow[]; isDirty: boolean };
+export type NewTable = {
+  name: string;
+  rows: readonly LoggedRow[];
+  isDirty: boolean;
+  /** Those of the index on c, when the DDL makes one with the table. */
+  entries?: readonly Entry[];
+};
 
 /** A row before a change, by its key. A row that a change made has none. */
 export type Change = { key: number; before?: Row };
@@ -109,7 +125,7 @@ export type Server = {
   /** The rows as the scan of the DDL reads them, from the preparation on. */
   view?: readonly Row[];
   buildFile?: BuildFile;
-  /** What an index creation makes. */
+  /** What an index creation makes. The index that a rebuild makes is here once the DDL has ended. */
   index?: Index;
   /** What a rebuild makes. It takes the place of the table above at the end. */
   newTable?: NewTable;

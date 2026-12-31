@@ -4,6 +4,8 @@ import { ruleTitle as sharedTitle } from "../ddl-log-operate/rule-title";
 const TITLES: Record<string, string> = {
   "row-log-of-rebuild": "テーブルを作り直す間の、DML の書き先",
   "keep-row-log": "作り直しの行ログを残す期間",
+  "apply-to-every-index": "作り直しの記録を適用するインデックス",
+  "apply-duplicate-key": "行ログの適用で、一意のキーが重なったとき",
   "old-primary-key": "更新の記録が、更新前の行の主キーを持つ場合",
   "keep-scan-order": "主キーの順が変わらない作り直し",
   "usable-index": "読み取りにインデックスを使える条件",

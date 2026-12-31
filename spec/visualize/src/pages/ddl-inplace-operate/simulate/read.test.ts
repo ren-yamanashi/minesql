@@ -92,6 +92,7 @@ describe("read", { timeout: 60_000 }, () => {
   it.each<[Statement, number, string]>([
     ["add index", 7, "c のインデックス"],
     ["add column", 5, "主キー"],
+    ["add column and unique index", 7, "c のインデックス"],
     ["change primary key", 7, "主キー"],
   ])("takes the index that the DDL (%s) made, whose ID is that of the DDL", (statement, count, index) => {
     // WHEN

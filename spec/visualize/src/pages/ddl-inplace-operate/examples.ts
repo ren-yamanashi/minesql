@@ -33,6 +33,11 @@ export const examples: readonly Example[] = [
     ],
   },
   {
+    title: "c の値が途中で重なり、UNIQUE インデックスの作成が失敗する",
+    server: startServer("add unique index"),
+    operations: [advance, update("T1", 20, 25), update("T1", 40, 28), commit("T1"), ...times(6)],
+  },
+  {
     title: "行ログに書いた変更をロールバックする",
     server: after(startServer(), times(2)),
     operations: [update("T1", 20, 28), rollBack("T1"), ...times(6)],
@@ -46,6 +51,16 @@ export const examples: readonly Example[] = [
     title: "ADD COLUMN の作り直しの間に、挿入、更新、削除する",
     server: startServer("add column"),
     operations: [advance, insert("T1", 50, 18), update("T1", 20, 28), remove("T1", 30), commit("T1"), ...times(5)],
+  },
+  {
+    title: "作り直すテーブルの c のインデックスにも、行ログを適用する",
+    server: startServer("add column and unique index"),
+    operations: [advance, insert("T1", 50, 18), update("T1", 20, 28), remove("T1", 30), commit("T1"), ...times(7)],
+  },
+  {
+    title: "c の値が途中で重なり、テーブルの作り直しが失敗する",
+    server: startServer("add column and unique index"),
+    operations: [advance, update("T1", 20, 25), update("T1", 40, 28), commit("T1"), ...times(6)],
   },
   {
     title: "作り直しの適用を終えた後の変更を、コミットの段で適用する",

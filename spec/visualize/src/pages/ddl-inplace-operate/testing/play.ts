@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { KEY_STEP, MAX_KEY, NAMES } from "../scale";
-import { type Server, startServer, type Statement } from "../server";
+import { type Server, startServer, type Statement, STATEMENTS } from "../server";
 import { canRun, type Operation, run } from "../simulate/run";
 import type { Frame } from "../simulate/trace";
 import { ByRules } from "./by-rules";
@@ -26,7 +26,7 @@ const operation: fc.Arbitrary<Operation> = fc.oneof(
 export type Moves = { statement: Statement; operations: Operation[] };
 
 export const moves: fc.Arbitrary<Moves> = fc.record({
-  statement: fc.constantFrom("add index", "add column", "change primary key"),
+  statement: fc.constantFrom(...STATEMENTS),
   // The run of one DDL has few steps, so that a longer list only adds changes after its end
   operations: fc.array(operation, { maxLength: 80, size: "max" }),
 });

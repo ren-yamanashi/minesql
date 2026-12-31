@@ -13,6 +13,10 @@ export const withEntry = (entries: readonly Entry[], { value, key }: Entry): Ent
 export const withoutEntry = (entries: readonly Entry[], entry: Entry): Entry[] =>
   entries.filter((one) => !isSameEntry(one, entry));
 
+/** The entry of another row that has the value already. */
+export const takenBy = (entries: readonly Entry[], { value, key }: Entry): Entry | undefined =>
+  entries.find((one) => !one.isDeleted && one.value === value && one.key !== key);
+
 function writeToTree(trace: Trace, { kind, entry, isRollback = false }: EntryChange, rule: RuleRef): void {
   const { entries } = trace.index;
   const isMark = kind === "削除" && !isRollback;

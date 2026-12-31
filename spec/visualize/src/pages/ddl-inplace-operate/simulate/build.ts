@@ -2,6 +2,8 @@ import { type Visit, visits } from "../../operate/simulate/trace";
 import { byEntry, isOfIndex, type LoggedRow } from "../server";
 import type { FrameInput, Trace } from "./trace";
 
+export const FAILED = "DDL が失敗した。DDL のトランザクションは、まだ戻していない";
+
 /** Fails the rebuild, whose row log has reached its limit. The row log stays until the rollback. */
 export function failRebuild(trace: Trace, path: Visit[], when: string): string {
   trace.set({ buildFile: undefined, failedAt: trace.server.next, next: "roll back" });
@@ -12,7 +14,7 @@ export function failRebuild(trace: Trace, path: Visit[], when: string): string {
     rules: [{ rule: "row-log-limit" }, { rule: "row-log-limit-error", part: "rows.2" }],
     focus: { parts: ["file"] },
   });
-  return "DDL が失敗した。DDL のトランザクションは、まだ戻していない";
+  return FAILED;
 }
 
 /** The rows that the scan reads: those of the Read View of the preparation. */
@@ -71,22 +73,29 @@ export function sort(trace: Trace): string {
   return "エントリーが、インデックスの順に並んだ";
 }
 
+/** Loads the index on c: that of an index creation, or that of the new table. */
 export function load(trace: Trace): string {
+  const path = visits("build-index", "bulk-load");
+  const isOfTable = trace.server.newTable !== undefined;
+  if (isOfTable && trace.rowLog.hasError) return failRebuild(trace, path, "一括ロードの途中");
   const entries = (trace.server.buildFile?.entries ?? []).map(({ value, key }) => ({ value, key }));
-  trace.setIndex({ entries, isDirty: true });
+  if (isOfTable) trace.setNewTable({ entries });
+  else trace.setIndex({ entries, isDirty: true });
   trace.set({ buildFile: undefined, next: "flush" });
   trace.show({
-    path: visits("build-index", "bulk-load"),
-    note: "ページは、まだメモリにだけある",
+    path,
+    note: isOfTable
+      ? "新しいテーブルの c のインデックスに入れる。ページは、まだメモリにだけある"
+      : "ページは、まだメモリにだけある",
     rules: [{ rule: "bulk-load-no-redo" }],
-    focus: { entries },
+    focus: isOfTable ? { parts: ["index"] } : { entries },
   });
   return `B+Tree に ${entries.length} 件のエントリーが入った`;
 }
 
 /** Loads the new table from the sorted rows, or from the scan itself when the DDL keeps the primary key. */
 export function loadTable(trace: Trace): string {
-  const isInScanOrder = trace.server.statement === "add column";
+  const isInScanOrder = trace.server.statement !== "change primary key";
   if (isInScanOrder) trace.show({ path: visits("inplace", "instruct-main"), rules: [{ rule: "inplace-phases" }] });
   const path = isInScanOrder
     ? [...visits("inplace", "build"), ...visits("build-index", "is-order-kept:yes", "load-in-scan-order")]
@@ -104,6 +113,20 @@ export function loadTable(trace: Trace): string {
     focus: { entries: rows, keys: isInScanOrder ? rows.map(({ key }) => key) : undefined },
   });
   return `新しいテーブルに ${rows.length} 件の行が入った`;
+}
+
+/** Loads the new table in the order of the scan, which collects the entries of its index on c as well. */
+export function scanAndLoad(trace: Trace): string {
+  const entries = scannedOf(trace);
+  const result = loadTable(trace);
+  if (trace.server.next === "roll back") return result;
+  trace.set({ buildFile: { entries, isSorted: false }, next: "sort" });
+  trace.show({
+    text: "同じ走査で、c のインデックスのエントリーを集める",
+    note: "c のインデックスは走査した順と並びが違うので、一時ファイルに書いて並べ替える",
+    focus: { parts: ["build file"] },
+  });
+  return `${result}。c のインデックスのエントリーも集めた`;
 }
 
 export function flush(trace: Trace): string {

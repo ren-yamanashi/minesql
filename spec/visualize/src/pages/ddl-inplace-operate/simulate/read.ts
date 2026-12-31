@@ -1,4 +1,4 @@
-import { isRebuild, openIdsOf, type ReadView, type Server, type Usability } from "../server";
+import { openIdsOf, type ReadView, type Server, type Usability } from "../server";
 import type { Trace } from "./trace";
 
 /** The operations of R. The first one opens its Read View by reading another table. */
@@ -41,9 +41,9 @@ function openView(trace: Trace, text: string): ReadView {
 }
 
 /** The index that the read takes: that on c when there is one, and else the clustered index. */
-function indexOf({ statement, next, index, createdBy }: Server): Omit<Usability, "isVisible"> {
+function indexOf({ next, index, createdBy }: Server): Omit<Usability, "isVisible"> {
   // A failed index is in no definition, so that the read does not choose it
-  if (isRebuild(statement) || next !== "committed" || index === undefined)
+  if (next !== "committed" || index === undefined)
     return { index: "主キー", trxId: createdBy, isFinished: true, isIntact: true };
   const { trxId, state, isCorrupted } = index;
   return { index: "c のインデックス", trxId, isFinished: state === "完了", isIntact: !isCorrupted };

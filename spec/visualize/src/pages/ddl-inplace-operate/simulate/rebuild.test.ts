@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { Name } from "../scale";
-import { type NewTable, type Row, type Server, startServer } from "../server";
+import { entryText, isRebuild, type NewTable, type Row, type Server, startServer } from "../server";
 import { framesOf, lastOf, loggedOf, rulesOf } from "../testing/frames";
 import { everyOperation } from "../testing/play";
 import { after, canRun, type Operation, run, runAll } from "./run";
@@ -33,10 +33,10 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
   it("ends with the rows that the old table had, in the order of the new primary key", () => {
     return everyOperation(({ operation, before, now }) => {
       // GIVEN
-      if (operation.kind !== "advance" || now.next !== "committed" || now.statement === "add index") return;
+      if (operation.kind !== "advance" || now.next !== "committed" || !isRebuild(now.statement)) return;
 
       // THEN
-      const [at, then] = now.statement === "add column" ? [0, 1] : [1, 0];
+      const [at, then] = now.statement === "change primary key" ? [1, 0] : [0, 1];
       const order = liveOf(before.rows).toSorted((one, other) => one[at] - other[at] || one[then] - other[then]);
       expect(liveOf(now.rows)).toEqual(order);
       expect(now.rows.some(({ isDeleted }) => isDeleted)).toBe(false);
@@ -62,7 +62,8 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
       // THEN
       expect(now.rowLog !== undefined).toBe(expected.isLogging);
       expect(now.rowLog?.hasError ?? false).toBe(expected.isLogging && expected.isOver);
-      expect(now.index).toBeUndefined();
+      const isIndexMade = now.statement === "add column and unique index" && now.next === "committed";
+      expect(now.index !== undefined).toBe(isIndexMade);
     });
   });
 
@@ -175,6 +176,79 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
       expect(lastOf(frames).rows.map(({ key }) => key)).toEqual([40, 30, 20, 10]);
     });
 
+    it("applies each record to the clustered index and then to the index on c", () => {
+      // WHEN
+      const frames = framesOf("作り直すテーブルの c のインデックスにも、行ログを適用する");
+
+      // THEN
+      const from = frames.findIndex(({ path }) => path.some(({ step }) => step === "apply-row-log"));
+      const every = "apply-to-every-index";
+      expect(rulesOf(frames).slice(from, from + 7)).toEqual([
+        "apply-row-log/rows.2 apply-by-record/rows.1",
+        every,
+        "apply-row-log/rows.2 apply-by-record/rows.2",
+        every,
+        "apply-row-log/rows.2 apply-by-record/rows.3",
+        every,
+        "apply-row-log/rows.2 keep-row-log",
+      ]);
+      const entriesAt = (at: number) => frames[at].server.newTable?.entries?.map((entry) => entryText(entry)).join(" ");
+      expect([-1, 0, 1, 2, 3, 4, 5].map((at) => entriesAt(from + at))).toEqual([
+        "(15, 20) (25, 40) (35, 30) (45, 10)",
+        "(15, 20) (25, 40) (35, 30) (45, 10)",
+        "(15, 20) (18, 50) (25, 40) (35, 30) (45, 10)",
+        "(15, 20) (18, 50) (25, 40) (35, 30) (45, 10)",
+        "(18, 50) (25, 40) (28, 20) (35, 30) (45, 10)",
+        "(18, 50) (25, 40) (28, 20) (35, 30) (45, 10)",
+        "(18, 50) (25, 40) (28, 20) (45, 10)",
+      ]);
+      expect([1, 3, 5].map((at) => frames[from + at].note)).toEqual([
+        "エントリー (18, 50) を入れる",
+        "エントリー (15, 20) を取り除く。エントリー (28, 20) を入れる",
+        "エントリー (35, 30) を取り除く",
+      ]);
+      expect(frames[from + 1].path.map(({ step }) => step)).toEqual(["apply-row-log"]);
+      expect(lastOf(frames).index).toEqual({
+        state: "完了",
+        entries: [
+          { value: 18, key: 50 },
+          { value: 25, key: 40 },
+          { value: 28, key: 20 },
+          { value: 45, key: 10 },
+        ],
+        trxId: 101,
+        isCorrupted: false,
+        isDirty: false,
+      });
+    });
+
+    it("fails the rebuild at the first record that gives the index on c a value twice", () => {
+      // WHEN
+      const frames = framesOf("c の値が途中で重なり、テーブルの作り直しが失敗する");
+
+      // THEN
+      const failed = frames.findIndex(({ server }) => server.next === "roll back");
+      const [before, now] = [frames[failed - 1], frames[failed]];
+      expect(rulesOf([before, now])).toEqual(["apply-row-log/rows.2 apply-by-record/rows.2", "apply-duplicate-key"]);
+      expect(now.server.newTable?.entries?.map((entry) => entryText(entry))).toEqual([
+        "(25, 40)",
+        "(35, 30)",
+        "(45, 10)",
+      ]);
+      expect(now.note).toContain("エントリー (25, 40) が既にあるので、エントリー (25, 20) を入れられない");
+      expect(now.server.rowLog).toBeDefined();
+      expect(now.server.failedAt).toBe("apply");
+      const replayed = frames.slice(failed + 2).map(({ server }) => server);
+      expect(replayed.map(({ ddlLog }) => ddlLog.length)).toEqual([3, 2, 1, 0]);
+      expect(replayed.map(({ newTable }) => [newTable?.rows.length, newTable?.entries?.length])).toEqual([
+        [4, 0],
+        [0, 0],
+        [0, 0],
+        [undefined, undefined],
+      ]);
+      expect(lastOf(frames).rows.map(({ value }) => value)).toEqual([45, 25, 35, 28]);
+    });
+
     it("writes the opposite records for a rollback", () => {
       // WHEN
       const frames = framesOf("作り直しの間の削除と挿入をロールバックする");
@@ -229,6 +303,21 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
     ["the scan", after(startServer("change primary key"), [advance, ...change]), "build-index.scan"],
     ["the merge", after(startServer("change primary key"), [...times(2), ...change]), "build-index.sort"],
     ["the load", after(startServer("change primary key"), [...times(3), ...change]), "build-index.bulk-load"],
+    [
+      "the scan that loads the table",
+      after(startServer("add column and unique index"), [advance, ...change]),
+      "build-index.load-in-scan-order",
+    ],
+    [
+      "the merge for the index of the new table",
+      after(startServer("add column and unique index"), [...times(2), ...change]),
+      "build-index.sort",
+    ],
+    [
+      "the load of the index of the new table",
+      after(startServer("add column and unique index"), [...times(3), ...change]),
+      "build-index.bulk-load",
+    ],
     ["the application", after(startServer("add column"), [...times(2), ...change]), "inplace.apply-row-log"],
     ["the commit phase", after(startServer("add column"), [...times(4), ...change]), "inplace.apply-rest"],
   ])("fails at %s that comes first after the limit", (_, server, step) => {
@@ -274,6 +363,15 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
     expect(phasesOf(startServer("add column"), 5)).toEqual([
       prepared,
       [...started, "build-index.is-order-kept:yes", "build-index.load-in-scan-order"],
+      flushed,
+      [],
+      committed,
+    ]);
+    expect(phasesOf(startServer("add column and unique index"), 7)).toEqual([
+      prepared,
+      [...started, "build-index.is-order-kept:yes", "build-index.load-in-scan-order"],
+      ["build-index.sort"],
+      ["build-index.bulk-load"],
       flushed,
       [],
       committed,
@@ -366,6 +464,42 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
     // THEN
     expect([server.rowLog?.blocks.length, server.rowLog?.memory.length]).toEqual([1, 1]);
     expect(frames.map(({ focus }) => focus?.entries?.map(({ key }) => key))).toEqual([[10], [20], [30]]);
+  });
+
+  it.each<[string, Operation[]]>([
+    ["the block of the file", [update("T1", 20, 25), update("T1", 40, 28), commit("T1")]],
+    ["the block of the memory", [update("T1", 20, 25), commit("T1")]],
+  ])(
+    "fails in the commit phase when %s gives the index on c a value twice, before it swaps the tables",
+    (_, changes) => {
+      // GIVEN
+      const server = after(startServer("add column and unique index"), [...times(6), ...changes]);
+
+      // WHEN
+      const frames = run(server, advance);
+
+      // THEN
+      expect(server.next).toBe("commit");
+      expect(rulesOf(frames)).toEqual([
+        "inplace-phases",
+        "apply-row-log/rows.2 apply-by-record/rows.2",
+        "apply-duplicate-key",
+      ]);
+      expect(frames.at(-1)?.path.map(({ step }) => step)).toEqual(["apply-rest"]);
+      expect(lastOf(frames)).toMatchObject({ next: "roll back", failedAt: "commit", tableName: "t" });
+      expect(after(server, times(2)).next).toBe("rolled back");
+    },
+  );
+
+  it("collects the entries of the index on c in the order of the scan, and sorts them in the next step", () => {
+    // WHEN
+    const [scanned, sorted] = [2, 3].map((count) => after(startServer("add column and unique index"), times(count)));
+
+    // THEN
+    expect(scanned.buildFile?.isSorted).toBe(false);
+    expect(scanned.buildFile?.entries.map(({ key }) => key)).toEqual([10, 20, 30, 40]);
+    expect(sorted.buildFile?.isSorted).toBe(true);
+    expect(sorted.buildFile?.entries.map(({ key }) => key)).toEqual([20, 40, 30, 10]);
   });
 
   it("points at no row when it applies the record of a deletion", () => {

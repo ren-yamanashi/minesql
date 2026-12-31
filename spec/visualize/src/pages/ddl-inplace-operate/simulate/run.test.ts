@@ -5,7 +5,7 @@ import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { examples } from "../examples";
 import { ruleTitle } from "../rule-title";
 import type { Name } from "../scale";
-import { entryText, isOfIndex, isRebuild, type Server, startServer, type Statement } from "../server";
+import { entryText, isOfIndex, isRebuild, isUnique, type Server, startServer, type Statement } from "../server";
 import { rulesOf, toLogged } from "../testing/frames";
 import { everyOperation, moves, play } from "../testing/play";
 import { after, canRun, type Operation, operationText, run, runAll } from "./run";
@@ -26,8 +26,8 @@ const passedOf = (frames: readonly Frame[]): Pick<Frame, "path">[] => {
 };
 
 /** The entries that have no delete mark. */
-const liveOf = ({ index }: Server): string[] =>
-  (index?.entries ?? []).filter(({ isDeleted }) => !isDeleted).map((entry) => entryText(entry));
+const liveOf = ({ index, newTable }: Server): string[] =>
+  (index?.entries ?? newTable?.entries ?? []).filter(({ isDeleted }) => !isDeleted).map((entry) => entryText(entry));
 
 /** The state of the one record that this DDL has in the DDL log. */
 const logStateOf = ({ ddlLog }: Server): string => ddlLog.at(0)?.state ?? "none";
@@ -52,6 +52,10 @@ const SCENES: Record<string, string> = {
   "a rebuild that is rolled back": "record-contents/rows.6",
   "a rebuild that fails": "failed rebuild",
   "a rebuild that applies the rest": "applied rest",
+  "a record for the index of the new table": "apply-to-every-index",
+  "a unique index that a record gives a value twice": "taken in the index",
+  "a new table that a record gives a value twice": "taken in the new table",
+  "the rest of the row log that gives a value twice": "taken in the rest",
   "a read that uses the index": "usable-index/rows.1",
   "a read that cannot use the index": "unusable-index-error/rows.2",
 };
@@ -70,6 +74,10 @@ describe("run", { timeout: 60_000 }, () => {
         if (operation.kind !== "advance" && now.next === "prepare") passed.add("no index");
         if (now.next === "roll back" && now.newTable !== undefined) passed.add("failed rebuild");
         if (now.next === "committed" && (before.rowLog?.memory ?? []).length > 0) passed.add("applied rest");
+        if (rulesOf(frames).some((shown) => shown.startsWith("apply-duplicate-key"))) {
+          passed.add(`taken in the ${now.newTable === undefined ? "index" : "new table"}`);
+          if (before.next === "commit") passed.add("taken in the rest");
+        }
       });
     }
 
@@ -131,6 +139,29 @@ describe("run", { timeout: 60_000 }, () => {
     });
   });
 
+  it("says that the DDL failed at the step that fails it, and at no other", () => {
+    return everyOperation(({ before, frames, now }) => {
+      // GIVEN
+      const isFailure = now.next === "roll back" && before.next !== "roll back";
+
+      // THEN
+      expect(frames.at(-1)?.result?.startsWith("DDL が失敗した") ?? false).toBe(isFailure);
+    });
+  });
+
+  it("has no value twice in a unique index at any step", () => {
+    return everyOperation(({ frames, now }) => {
+      // GIVEN
+      if (!isUnique(now.statement)) return;
+
+      // THEN
+      for (const { server } of frames) {
+        const values = liveOf(server).map((entry) => entry.split(",")[0]);
+        expect(new Set(values).size).toBe(values.length);
+      }
+    });
+  });
+
   it("writes the ID of the transaction into the records of an insertion alone", () => {
     return everyOperation(({ operation, before, now }) => {
       // GIVEN
@@ -165,6 +196,8 @@ describe("run", { timeout: 60_000 }, () => {
       const kinds = isRebuild(now.statement)
         ? ["ファイルの削除", "内部形式の破棄", "B+Tree の解放"]
         : ["B+Tree の解放"];
+      // The new table has one more B+Tree, that of its index on c
+      if (now.statement === "add column and unique index") kinds.push("B+Tree の解放");
       expect(now.ddlLog.map(({ kind }) => kind)).toEqual(isGoing ? kinds : []);
       // The log is empty before the DDL, whose records get the IDs from 1
       expect(now.ddlLog.map(({ id }) => id)).toEqual(isGoing ? kinds.map((_, at) => at + 1) : []);
@@ -173,8 +206,12 @@ describe("run", { timeout: 60_000 }, () => {
 
   it("has written the pages of the bulk load by the time it applies the row log", () => {
     return everyOperation(({ now }) => {
+      // GIVEN the steps before which there are loaded pages. A DDL that has failed keeps those of the step that failed
+      const at = now.next === "roll back" ? now.failedAt : now.next;
+      const isLoadedByScan = now.statement === "add column and unique index" && (at === "sort" || at === "load");
+
       // THEN
-      expect((now.index ?? now.newTable)?.isDirty ?? false).toBe(now.next === "flush");
+      expect((now.index ?? now.newTable)?.isDirty ?? false).toBe(at === "flush" || isLoadedByScan);
     });
   });
 
@@ -215,6 +252,28 @@ describe("run", { timeout: 60_000 }, () => {
     ["prepares while a transaction is open", after(startServer(), [remove("T1", 10)]), advance],
     ["commits the DDL while a transaction is open", after(startServer(), [...times(6), remove("T1", 10)]), advance],
     ["goes on after the DDL has ended", after(startServer(), times(7)), advance],
+    ["inserts a value that is there before a unique index", startServer("add unique index"), insert("T1", 50, 45)],
+    ["updates to a value that is there before a unique index", startServer("add unique index"), update("T1", 20, 45)],
+    [
+      "takes a value that a rollback can bring back before a unique index",
+      after(startServer("add unique index"), [update("T1", 20, 28)]),
+      insert("T2", 50, 15),
+    ],
+    [
+      "takes a value that a rollback can bring back during the creation of a unique index",
+      after(startServer("add unique index"), [advance, update("T1", 20, 28)]),
+      insert("T2", 50, 15),
+    ],
+    [
+      "takes a value of a finished unique index",
+      after(startServer("add unique index"), times(6)),
+      update("T1", 20, 45),
+    ],
+    [
+      "takes a value of the unique index of a rebuilt table",
+      after(startServer("add column and unique index"), times(7)),
+      insert("T1", 50, 45),
+    ],
   ])("does nothing for an operation that %s", (_, server, operation) => {
     // WHEN
     const frames = run(server, operation);
@@ -222,6 +281,38 @@ describe("run", { timeout: 60_000 }, () => {
     // THEN
     expect(canRun(server, operation)).toBe(false);
     expect(frames).toEqual([]);
+  });
+
+  it.each<[string, Server, Operation]>([
+    ["a value that is there, for an index that is not unique", startServer(), insert("T1", 50, 45)],
+    [
+      "a value that is there, during the creation of a unique index",
+      after(startServer("add unique index"), [advance]),
+      insert("T1", 50, 45),
+    ],
+    [
+      "a value that a rollback can bring back, during a rebuild",
+      after(startServer("add column and unique index"), [advance, update("T1", 20, 28)]),
+      insert("T2", 50, 15),
+    ],
+    [
+      "a value that the transaction itself took from another row",
+      after(startServer("add unique index"), [update("T1", 20, 28)]),
+      insert("T1", 50, 15),
+    ],
+    [
+      "a value that a deleted row had",
+      after(startServer("add unique index"), [remove("T1", 20), commit("T1")]),
+      insert("T2", 50, 15),
+    ],
+    [
+      "a value that a row had before an open transaction inserted it again",
+      after(startServer("add unique index"), [remove("T1", 20), commit("T1"), insert("T1", 20, 28)]),
+      insert("T2", 50, 15),
+    ],
+  ])("offers %s", (_, server, operation) => {
+    // THEN
+    expect(canRun(server, operation)).toBe(true);
   });
 
   describe("examples", () => {
@@ -312,6 +403,26 @@ describe("run", { timeout: 60_000 }, () => {
         [30, 38, true],
         [40, 28, false],
       ]);
+    });
+
+    it("fails the creation of a unique index at the first record that gives it a value twice", () => {
+      // WHEN
+      const frames = of("c の値が途中で重なり、UNIQUE インデックスの作成が失敗する");
+
+      // THEN the rows have no value twice at the end, but (25, 20) comes before (25, 40) goes
+      const failed = frames.findIndex(({ server }) => server.next === "roll back");
+      expect(rulesOf(frames).slice(failed - 1)).toEqual([
+        "apply-row-log/rows.1 apply-by-record/rows.5",
+        "apply-duplicate-key index-states/rows.3",
+        "write-by-operation/rows.2",
+        "replay-after-commit record-contents/rows.1 replay-free-tree replay-one-by-one index-states/rows.4",
+      ]);
+      expect(liveOf(frames[failed].server)).toEqual(["(25, 40)", "(35, 30)", "(45, 10)"]);
+      expect(frames[failed].focus?.entries).toEqual([{ value: 25, key: 40 }]);
+      expect(frames[failed].path.map(({ step }) => step)).toEqual(["apply-row-log"]);
+      expect(frames[failed].server).toMatchObject({ rowLog: undefined, failedAt: "apply", index: { state: "中止" } });
+      const values = lastOf(frames).rows.map(({ value }) => value);
+      expect(values).toEqual([45, 25, 35, 28]);
     });
 
     it("writes the way back of a rollback to the row log too", () => {
@@ -472,6 +583,15 @@ describe("run", { timeout: 60_000 }, () => {
     expect(operationText(startServer(statement), advance)).toBe("DDL: 準備の段を行う");
     expect(operationText(loading, advance)).toBe(`DDL: ${load}`);
     expect(operationText(loading, { kind: "read table" })).toBe("R がテーブル t を読む");
+  });
+
+  it("names both things that the scan of a rebuild with an index does", () => {
+    // GIVEN
+    const [scanning, loading] = [1, 3].map((count) => after(startServer("add column and unique index"), times(count)));
+
+    // THEN
+    expect(operationText(scanning, advance)).toBe("DDL: 走査した順に行を一括ロードし、c のエントリーを集める");
+    expect(operationText(loading, advance)).toBe("DDL: 一括ロードする");
   });
 
   it("says in the scan of a rebuild alone that it collects whole rows", () => {

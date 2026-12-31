@@ -1,19 +1,22 @@
 import { visits } from "../../operate/simulate/trace";
 import {
+  type Entry,
   emptyRowLog,
   entryText,
   type IndexRecord,
   isAnyOpen,
   isOfIndex,
   isRebuild,
+  isUnique,
   type Next,
   type Server,
+  type Statement,
 } from "../server";
-import { flush, load, loadTable, scan, sort } from "./build";
+import { FAILED, flush, load, loadTable, scan, scanAndLoad, sort } from "./build";
 import { startDdl } from "./ddl-log";
 import { applyTable, commitTable, prepareTable, rollBackTable } from "./rebuild";
 import type { Trace } from "./trace";
-import { withEntry, withoutEntry } from "./write";
+import { takenBy, withEntry, withoutEntry } from "./write";
 
 type Going = Exclude<Next, "committed" | "rolled back">;
 
@@ -59,13 +62,32 @@ function fail(trace: Trace): string {
       { rule: "index-states", part: "rows.3" },
     ],
   });
-  return "DDL が失敗した。DDL のトランザクションは、まだ戻していない";
+  return FAILED;
 }
 
-function applyRecord(trace: Trace, { kind, value, key }: IndexRecord, from: "file" | "memory"): void {
+/** Gives up on the unique index, which has an entry of another row with the value. */
+function failTaken(trace: Trace, entry: Entry, taken: Entry): void {
+  trace.setIndex({ state: "中止" });
+  trace.set({ rowLog: undefined, failedAt: "apply", next: "roll back" });
+  trace.show({
+    path: visits("inplace", "apply-row-log"),
+    text: "一意のキーが重なり、DDL が失敗する",
+    note: `エントリー ${entryText(taken)} が既にあるので、エントリー ${entryText(entry)} を入れられない。インデックスの作成を中止し、行ログを解放する`,
+    rules: [{ rule: "apply-duplicate-key" }, { rule: "index-states", part: "rows.3" }],
+    focus: { entries: [taken] },
+  });
+}
+
+/** Applies the record, and says whether it could. */
+function applyRecord(trace: Trace, { kind, value, key }: IndexRecord, from: "file" | "memory"): boolean {
   const entry = { value, key };
   const { entries } = trace.index;
   const isInsert = kind === "挿入";
+  const taken = isInsert && isUnique(trace.server.statement) ? takenBy(entries, entry) : undefined;
+  if (taken !== undefined) {
+    failTaken(trace, entry, taken);
+    return false;
+  }
   trace.setIndex({ entries: isInsert ? withEntry(entries, entry) : withoutEntry(entries, entry) });
   trace.show({
     path: visits("inplace", "apply-row-log"),
@@ -76,6 +98,7 @@ function applyRecord(trace: Trace, { kind, value, key }: IndexRecord, from: "fil
     ],
     focus: { entries: [entry], parts: [from] },
   });
+  return true;
 }
 
 /** Applies one block of the row log. That of the memory is the last, after which the DML writes to the B+Tree. */
@@ -83,13 +106,13 @@ function apply(trace: Trace): string {
   if (trace.index.isCorrupted) return fail(trace);
   const { blocks, applied, memory } = trace.rowLog;
   if (applied < blocks.length) {
-    for (const record of blocks[applied].filter(isOfIndex)) applyRecord(trace, record, "file");
+    if (!blocks[applied].filter(isOfIndex).every((record) => applyRecord(trace, record, "file"))) return FAILED;
     trace.set({ rowLog: { ...trace.rowLog, applied: applied + 1 } });
     const last = trace.frames.at(-1);
     if (last !== undefined) last.server = trace.server;
     return "一時ファイルのブロックを 1 つ適用した";
   }
-  for (const record of memory.filter(isOfIndex)) applyRecord(trace, record, "memory");
+  if (!memory.filter(isOfIndex).every((record) => applyRecord(trace, record, "memory"))) return FAILED;
   trace.setIndex({ state: "完了" });
   trace.set({ rowLog: undefined, next: "commit" });
   trace.show({
@@ -172,12 +195,19 @@ const OF_TABLE: Steps = {
   commit: commitTable,
   "roll back": rollBackTable,
 };
+/** The scan loads the clustered index at once, and the later steps make the index on c. */
+const OF_BOTH: Steps = { ...OF_TABLE, scan: scanAndLoad, load };
+
+function stepsOf(statement: Statement): Steps {
+  if (!isRebuild(statement)) return OF_INDEX;
+  return isUnique(statement) ? OF_BOTH : OF_TABLE;
+}
 
 /** Takes the DDL one step further. */
 export function advance(trace: Trace): string {
   const { next, statement } = trace.server;
   if (next === "committed" || next === "rolled back") return "";
-  return (isRebuild(statement) ? OF_TABLE : OF_INDEX)[next](trace);
+  return stepsOf(statement)[next](trace);
 }
 
 const NEXT_TEXTS: Record<Next, string> = {
@@ -194,5 +224,9 @@ const NEXT_TEXTS: Record<Next, string> = {
 };
 
 /** What the button of the DDL says for the step that comes next. */
-export const nextText = ({ next, statement }: Server): string =>
-  next === "load" && statement === "add column" ? "走査した順に一括ロードする" : NEXT_TEXTS[next];
+export function nextText({ next, statement }: Server): string {
+  if (next === "load" && statement === "add column") return "走査した順に一括ロードする";
+  if (next === "scan" && statement === "add column and unique index")
+    return "走査した順に行を一括ロードし、c のエントリーを集める";
+  return NEXT_TEXTS[next];
+}

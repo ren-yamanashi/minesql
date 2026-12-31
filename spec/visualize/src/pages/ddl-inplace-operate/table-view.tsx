@@ -21,7 +21,7 @@ const D: Column = { name: "d", valueOf: () => 0 };
 /** The columns, with those of the primary key first. */
 const columnsOf = (statement: Statement, isNew: boolean): readonly Column[] => {
   if (!isNew) return [ID, C];
-  return statement === "add column" ? [ID, C, D] : [C, ID];
+  return statement === "change primary key" ? [C, ID] : [ID, C, D];
 };
 const keyText = (statement: Statement, isNew: boolean): string =>
   isNew && statement === "change primary key" ? "(c, id)" : "id";

@@ -1,10 +1,11 @@
-import type { Name } from "../scale";
+import { type Name, NAMES } from "../scale";
 import {
   byKey,
   type Change,
   holderOf,
   isRebuild,
   isRebuilt,
+  isUnique,
   type Row,
   rowOf,
   type Server,
@@ -24,6 +25,22 @@ export const dmlText = (dml: Dml): string => {
   return kind === "update" ? `${by} が id ${key} の c を ${dml.value} に更新する` : `${by} が id ${key} の行を削除する`;
 };
 
+/**
+ * Whether the value would come twice where the page does not have that: in the rows before the preparation, whose scan
+ * would find it, and in a finished unique index. A value that a rollback could bring back counts as well.
+ */
+function isTaken(server: Server, { by, key, value }: Extract<Dml, { value: number }>): boolean {
+  const { statement, next, index, rows, transactions } = server;
+  if (!isUnique(statement)) return false;
+  const isChecked = next === "prepare" || index?.state === "完了";
+  const isThere = (row: Row | undefined): boolean => row?.isDeleted === false && row.value === value;
+  if (isChecked && rows.some((row) => row.key !== key && isThere(row))) return true;
+  // The index creation finishes the index while transactions are open, which can roll back after it
+  if (!isChecked && index?.state !== "作成中") return false;
+  const others = NAMES.filter((name) => name !== by).flatMap((name) => transactions[name]?.changes ?? []);
+  return others.some(({ before }) => isThere(before));
+}
+
 export function canChange(server: Server, dml: Dml): boolean {
   // An update of c would change the primary key (c, id), and two rows could have the same id
   if (isRebuilt(server) && server.statement === "change primary key") return false;
@@ -31,8 +48,8 @@ export function canChange(server: Server, dml: Dml): boolean {
   const holder = row && holderOf(server, row);
   if (holder !== undefined && holder !== dml.by) return false;
   const isThere = row !== undefined && !row.isDeleted;
-  if (dml.kind === "insert") return !isThere;
-  return isThere && (dml.kind === "delete" || dml.value !== row.value);
+  if (dml.kind === "insert") return !isThere && !isTaken(server, dml);
+  return isThere && (dml.kind === "delete" || (dml.value !== row.value && !isTaken(server, dml)));
 }
 
 /** The transaction of the reader, which its first change starts. */
@@ -72,7 +89,7 @@ function placeOf(server: Server): Pick<FrameInput, "note" | "rules"> {
       rules: [{ rule: "row-log-of-rebuild" }],
     };
   if (isRebuilt(server)) return { note: "作り直したテーブルにだけ書く。行ログは、もう無い" };
-  return { note: server.statement === "add index" && !server.index ? "c のインデックスは、まだ無い" : undefined };
+  return { note: !isRebuild(server.statement) && !server.index ? "c のインデックスは、まだ無い" : undefined };
 }
 
 export function changeRow(trace: Trace, dml: Dml): string {

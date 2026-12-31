@@ -2,7 +2,7 @@ import { examples } from "../examples";
 import { isOfIndex, type RowLogRecord, type Server, startServer } from "../server";
 import { runAll } from "../simulate/run";
 import type { Frame } from "../simulate/trace";
-import type { Logged } from "./by-rules";
+import type { Logged } from "./logged";
 
 /** The rules of each step, in the order in which the step shows them. */
 export const rulesOf = (frames: readonly Frame[]): string[] =>

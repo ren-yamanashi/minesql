@@ -261,10 +261,10 @@
     "pages": ["ddl-inplace-operate"]
   },
   "rules.apply-to-every-index": {
-    "reason": "Left out: the simulation of INPLACE says that the table that it rebuilds has no secondary index"
+    "pages": ["ddl-inplace-operate"]
   },
   "rules.apply-duplicate-key": {
-    "reason": "Left out: the simulation of INPLACE says that no two rows and no two entries have the same key in the index or the table that it makes"
+    "pages": ["ddl-inplace-operate"]
   },
   "rules.flush-before-apply": {
     "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-questions", "ddl-alter-operate"]

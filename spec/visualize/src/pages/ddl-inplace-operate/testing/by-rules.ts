@@ -1,20 +1,11 @@
 import { BLOCK, FIRST_ID, FIRST_ROWS, LIMIT, type Name, OLD_ID } from "../scale";
 import type { Statement } from "../server";
 import type { Operation } from "../simulate/run";
+import { hasTwice, type Logged, REBUILDS, recordsOf, UNIQUE, type Version } from "./logged";
+import { READERS, type Step, stepsOf } from "./steps";
 
-export type Version = { value: number; by: number };
 type Rows = ReadonlyMap<number, Version>;
-/** What a record of the row log says, by the columns of the row, and by those of the old primary key. */
-export type Logged = { kind: string; id: number; c?: number; by?: number; old?: { c: number; by: number } };
 type Change = { record: Logged; key: number; now?: Version };
-
-const STEPS = ["準備", "走査", "並べ替え", "一括ロード", "書き出し", "適用", "コミット", "終わり"] as const;
-type Step = (typeof STEPS)[number];
-/** Rule `keep-scan-order`: the rebuild that keeps the primary key neither collects the entries nor sorts them. */
-const stepsOf = (statement: Statement): readonly Step[] =>
-  statement === "add column" ? STEPS.filter((step) => step !== "走査" && step !== "並べ替え") : STEPS;
-/** The steps at which a rebuild looks at its row log. */
-const READERS: readonly Step[] = ["走査", "並べ替え", "一括ロード", "適用", "コミット"];
 
 const entriesOf = (rows: Rows): Set<string> => new Set([...rows].map(([key, { value }]) => `(${value}, ${key})`));
 
@@ -34,6 +25,10 @@ export class ByRules {
   private scanned: Rows = new Map();
   private changes: Change[] = [];
   private applied = 0;
+  /** How many records of the next block an index creation applied before one that it could not. */
+  private partial = 0;
+  /** The row that the rebuild could not put into the index on c. */
+  private refused?: number;
   private nextId = FIRST_ID;
   private ddlId = 0;
   /** The transactions that wrote an insertion to the row log of the index before the scan ended. */
@@ -81,7 +76,11 @@ export class ByRules {
   }
 
   get isRebuild(): boolean {
-    return this.statement !== "add index";
+    return REBUILDS.includes(this.statement);
+  }
+
+  private get isUnique(): boolean {
+    return UNIQUE.includes(this.statement);
   }
 
   /** The IDs of the open transactions, that of the DDL with them. */
@@ -124,12 +123,20 @@ export class ByRules {
 
   /** The entries without a delete mark. Until the row log is applied they are those of the scan and the applied blocks. */
   get entries(): Set<string> {
-    if (this.isRebuild) return new Set();
     if (this.state === "完了") return entriesOf(this.rows);
+    if (this.isRebuild) {
+      if (!this.isUnique || !this.isIndexLoaded || this.step === "終わり") return new Set();
+      return entriesOf(new Map([...this.scanned].filter(([key]) => key !== this.refused)));
+    }
     if (this.state !== "作成中" && this.state !== "中止") return new Set();
     if (this.step !== "書き出し" && this.step !== "適用" && this.state !== "中止") return new Set();
+    return this.entriesAfter(this.applied * BLOCK + this.partial);
+  }
+
+  /** The entries of the scan with the first records of the row log: rule `apply-by-record`. */
+  private entriesAfter(count: number): Set<string> {
     const entries = entriesOf(this.scanned);
-    for (const { kind, c, id } of this.changes.slice(0, this.applied * BLOCK).map(({ record }) => record)) {
+    for (const { kind, c, id } of this.changes.slice(0, count).map(({ record }) => record)) {
       if (kind === "挿入") entries.add(`(${c}, ${id})`);
       else entries.delete(`(${c}, ${id})`);
     }
@@ -143,6 +150,7 @@ export class ByRules {
   }
 
   private isLoaded = false;
+  private isIndexLoaded = false;
 
   private change(key: number, now: Version | undefined): void {
     const old = this.rows.get(key);
@@ -151,26 +159,13 @@ export class ByRules {
     else rows.set(key, now);
     this.rows = rows;
     if (!this.isLogging) return;
-    for (const record of this.recordsOf(key, old, now))
+    for (const record of recordsOf(this.statement, key, old, now))
       if (!this.isOver) this.changes = [...this.changes, { record, key, now }];
   }
 
   /** Notes the transaction that is at work, which a rollback of an old version does not name. */
   private noteCreator(id: number, isInsertion: boolean): void {
     if (!this.isRebuild && this.step === "走査" && isInsertion) this.creators.push(id);
-  }
-
-  /** Rules `row-log-records` and `old-primary-key`. */
-  private recordsOf(id: number, old: Version | undefined, now: Version | undefined): Logged[] {
-    if (!this.isRebuild) {
-      const deleted = old === undefined ? [] : [{ kind: "削除", id, c: old.value }];
-      return now === undefined ? deleted : [...deleted, { kind: "挿入", id, c: now.value }];
-    }
-    const before = old !== undefined && this.statement === "change primary key" && { c: old.value, by: old.by };
-    if (now === undefined) return [{ kind: "削除 (作り直し)", id, by: old?.by, ...(before && { c: before.c }) }];
-    const row = { id, c: now.value, by: now.by };
-    if (old === undefined) return [{ kind: "挿入 (作り直し)", ...row }];
-    return [{ kind: "更新 (作り直し)", ...row, ...(before && { old: before }) }];
   }
 
   private next(): void {
@@ -194,7 +189,12 @@ export class ByRules {
       if (!this.isRebuild) this.state = "作成中";
       this.scanned = this.rows;
     }
-    if (this.step === "一括ロード") this.isLoaded = true;
+    if (this.step === (this.statement === "add column and unique index" ? "走査" : "一括ロード")) this.isLoaded = true;
+    if (this.step === "一括ロード") this.isIndexLoaded = true;
+    if (this.step === "コミット" && this.isRebuild) {
+      if (!this.applyChanges(this.changes)) return;
+      if (this.isUnique) this.state = "完了";
+    }
     if (this.step === "適用") {
       if (this.isRebuild) this.applyToTable();
       else this.applyBlock();
@@ -204,12 +204,20 @@ export class ByRules {
   }
 
   private applyBlock(): void {
-    if (!this.isOver && this.applied < this.blocks.file.length) {
+    const from = this.applied * BLOCK;
+    const block = this.isOver ? [] : this.changes.slice(from, from + BLOCK);
+    // Rule `apply-duplicate-key`: the first record after which two entries have the same value
+    const twice = block.findIndex((_, at) =>
+      hasTwice([...this.entriesAfter(from + at + 1)].map((entry) => entry.split(",")[0])),
+    );
+    const isRefused = this.isUnique && twice >= 0;
+    if (isRefused) this.partial = twice;
+    if (!isRefused && !this.isOver && this.applied < this.blocks.file.length) {
       this.applied += 1;
       return;
     }
-    this.hasFailed = this.isOver;
-    this.state = this.isOver ? "中止" : "完了";
+    this.hasFailed = this.isOver || isRefused;
+    this.state = this.hasFailed ? "中止" : "完了";
     this.next();
   }
 
@@ -217,15 +225,26 @@ export class ByRules {
   private applyToTable(): void {
     const isMemory = this.applied === this.blocks.file.length;
     const from = this.applied * BLOCK;
-    const table = new Map(this.scanned);
-    for (const { key, now } of this.changes.slice(from, from + BLOCK)) {
-      if (now === undefined) table.delete(key);
-      else table.set(key, now);
-    }
-    this.scanned = table;
+    if (!this.applyChanges(this.changes.slice(from, from + BLOCK))) return;
     this.applied = isMemory ? 0 : this.applied + 1;
     if (!isMemory) return;
     this.changes = [];
     this.next();
+  }
+
+  /** Applies the changes to the new table until one gives its index on c a value twice, which fails the DDL. */
+  private applyChanges(changes: readonly Change[]): boolean {
+    for (const { key, now } of changes) {
+      const table = new Map(this.scanned);
+      if (now === undefined) table.delete(key);
+      else table.set(key, now);
+      this.scanned = table;
+      if (this.isUnique && hasTwice([...table.values()].map(({ value }) => value))) {
+        this.refused = key;
+        this.hasFailed = true;
+        return false;
+      }
+    }
+    return true;
   }
 }

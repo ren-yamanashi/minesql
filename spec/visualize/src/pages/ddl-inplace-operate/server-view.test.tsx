@@ -26,7 +26,8 @@ describe("ServerView", () => {
             // THEN
             const text = textOf(markup);
             expect(text).not.toMatch(/undefined|NaN|null|\[object/);
-            for (const entry of server.index?.entries ?? []) expect(text).toContain(entryText(entry));
+            for (const entry of server.index?.entries ?? server.newTable?.entries ?? [])
+              expect(text).toContain(entryText(entry));
             for (const { kind, target } of server.ddlLog) {
               expect(text).toContain(kind);
               expect(text).toContain(target);
