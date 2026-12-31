@@ -14,6 +14,7 @@ const TITLES: Record<string, string> = {
   "replay-after-commit": "DDL が終わった後の再生",
   "replay-failure": "再生の失敗",
   "replay-at-startup": "起動時に再生する記録",
+  "create-column-limit": "テーブルを作るときの、カラムの数の上限",
   "create-rollback": "テーブルの作成のロールバック",
   "replay-ddl-first": "起動の中で、DDL ログを再生する時点",
   "rollback-dictionary-first": "起動の中で、DDL のトランザクションを戻す時点",

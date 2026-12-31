@@ -183,7 +183,7 @@
     "pages": ["ddl-build-operate"]
   },
   "rules.create-column-limit": {
-    "reason": "Left out: the simulation of the DDL log says that a table with more columns than the limit is an error that makes nothing, and that it draws no columns"
+    "pages": ["ddl-log-operate"]
   },
   "rules.create-rollback": {
     "pages": ["ddl-log-operate", "ddl-alter-operate"]

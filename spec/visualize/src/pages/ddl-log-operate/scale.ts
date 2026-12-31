@@ -1,5 +1,5 @@
 import type { ScaledItem } from "./explanation";
-import { FIRST_ROOT, NAMES, THREADS } from "./server";
+import { COLUMN_LIMIT, FIRST_ROOT, NAMES, THREADS } from "./server";
 
 /** What this page leaves out or fixes, against the specification. */
 export const scaled: readonly ScaledItem[] = [
@@ -20,8 +20,8 @@ export const scaled: readonly ScaledItem[] = [
   },
   {
     name: "テーブル",
-    real: "名前もインデックスの数も自由に決められる。カラムの数が上限の 1017 を超えるテーブルは、何も作らずにエラーにする",
-    here: `名前は ${NAMES.join("、")} の 3 つ。どのテーブルも、主キーとセカンダリインデックスを 1 つずつ持つ。カラムは描かない`,
+    real: `名前もインデックスの数も自由に決められる。カラムの数は、上限の ${COLUMN_LIMIT} まで自由に決められる`,
+    here: `名前は ${NAMES.join("、")} の 3 つ。どのテーブルも、主キーとセカンダリインデックスを 1 つずつ持つ。カラムは描かない。カラムの数を指定するのは、上限を超える ${COLUMN_LIMIT + 1} 個の CREATE TABLE だけ`,
   },
   {
     name: "ID とページ番号",
@@ -81,7 +81,7 @@ export const scaled: readonly ScaledItem[] = [
   {
     name: "ロールバックした DDL の結果",
     real: "再生の失敗は、コミットの後でもロールバックの後でも、ステートメントを失敗にしない",
-    here: "ステートメントの結果を描くのは、DDL をコミットしたときだけ",
+    here: "ステートメントの結果を描くのは、DDL をコミットしたときと、カラムの数が上限を超えてエラーになったときだけ",
   },
   {
     name: "残ったファイルと同じ名前",

@@ -26,7 +26,7 @@ type Table = { file?: string; trees: number; format?: string; hasMetadata: boole
 type Left = { id: number; thread: Thread; kind: string; table: number };
 type Doing = { statement: Statement; table: number; done: number; records: Left[]; isUndeleted: boolean };
 /** What a thread does: its DDL, the records that wait for a replay from the oldest, and how the last DDL ended. */
-type Session = { doing?: Doing; left: Left[]; isCommitted: boolean; isSuccess: boolean };
+type Session = { doing?: Doing; left: Left[]; isCommitted: boolean; isSuccess: boolean; isError?: boolean };
 
 /** The tables and the records that wait for a replay, as the rules of the model call for them. */
 export class ByRules {
@@ -45,6 +45,11 @@ export class ByRules {
   /** Whether the last statement of the thread was committed and the replay after it is over. */
   isSuccess(thread: Thread): boolean {
     return this.sessionOf(thread).isSuccess;
+  }
+
+  /** Whether the last statement of the thread was an error of the storage engine. */
+  isError(thread: Thread): boolean {
+    return this.sessionOf(thread).isError === true;
   }
 
   /** The records of all the threads by their IDs, with what the transaction of a DDL that has not ended did to them. */
@@ -96,6 +101,11 @@ export class ByRules {
   }
 
   private begin(statement: Statement): void {
+    // Rule `create-column-limit`: the statement is an error that makes nothing
+    if (statement.kind === "create" && statement.isOverColumnLimit) {
+      this.sessions.set(this.thread, { left: [], isCommitted: false, isSuccess: false, isError: true });
+      return;
+    }
     const known = [...this.names].find(([, name]) => name === statement.name)?.[0];
     const table = known ?? this.nextTable++;
     const now = this.tables.get(table) ?? { trees: 0, hasMetadata: false };
@@ -170,7 +180,8 @@ export class ByRules {
 
   private crash(): void {
     this.isStarting = false;
-    for (const session of this.sessions.values()) Object.assign(session, { isCommitted: false, isSuccess: false });
+    for (const session of this.sessions.values())
+      Object.assign(session, { isCommitted: false, isSuccess: false, isError: false });
     for (const table of this.tables.values()) table.format = undefined;
   }
 

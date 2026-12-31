@@ -47,6 +47,7 @@ function OperationRows({ server, onRun }: Pick<Props, "server" | "onRun">) {
   const [to, setTo] = useState<Name>("u");
   const statements: Statement[] = [
     { kind: "create", name },
+    { kind: "create", name, isOverColumnLimit: true },
     { kind: "drop", name },
     { kind: "rename", name, to },
   ];

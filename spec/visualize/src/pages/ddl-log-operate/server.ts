@@ -49,8 +49,12 @@ export type LogRecord = {
 };
 export type NewRecord = Omit<LogRecord, "id" | "thread" | "pending">;
 
+/** The number of columns that a table can have at most. */
+export const COLUMN_LIMIT = 1017;
+
 export type Statement =
-  | { kind: "create"; name: Name }
+  /** The table has one column more than the limit when the statement says that it is over. */
+  | { kind: "create"; name: Name; isOverColumnLimit?: true }
   | { kind: "drop"; name: Name }
   | { kind: "rename"; name: Name; to: Name };
 /** The DDL that is in progress, or whose records are yet to be replayed. */
@@ -62,7 +66,7 @@ export type Session = {
   phase: "idle" | "ddl" | "replaying";
   ddl?: Ddl;
   /** The result of the last statement of the thread, after the replay that follows it. */
-  result?: "成功";
+  result?: "成功" | "エラー";
 };
 
 /** The server, with the thread that the operations go to in its own fields. */
