@@ -291,7 +291,7 @@
     "reason": "Not shown yet: the simulation calculates with 12.5 percent and shows the condition that uses it, without the name of the setting or its range"
   },
   "rules.reserve-factor-config": {
-    "reason": "Not shown yet: no page says that the ratio of the reservation is a value of the configuration file"
+    "reason": "Not shown yet: the simulation calculates with 12.5 percent, without saying that the server takes it from the configuration file"
   },
   "rules.frag-extent-source": {
     "pages": ["tablespace-operate"]
