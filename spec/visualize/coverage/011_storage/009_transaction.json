@@ -99,7 +99,7 @@
     "pages": ["transaction-questions"]
   },
   "responsibilities.no-commit-concurrency": {
-    "reason": "Not shown yet: the pages show what a transaction of MineSQL does, without the functions of MySQL that it lacks"
+    "reason": "Not shown yet: the question about the differences from MySQL names other functions that MineSQL lacks, without the limit on the number of transactions that commit at the same time"
   },
   "rationales.start-read-only": {
     "pages": ["transaction-questions"]
