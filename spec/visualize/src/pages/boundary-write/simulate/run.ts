@@ -95,6 +95,8 @@ function rollBackStatement(trace: Trace): void {
   const taken = trace.takeBack("statement");
   const undone =
     taken.length > 0 ? `このステートメントが挿入した id = ${taken.join("、")} の行が無くなる` : "戻す行は無い";
+  const kept = lockText(trace, "ステートメントのロールバックは行ロックを解放しないので、行ロックも持ったまま。");
+  const released = lockText(trace, "取っていた行ロックを解放する。");
   if (!isInBegin) trace.setTransaction({ state: "未開始", locks: [] });
   const operation = "ステートメントのロールバックを指示する";
   trace.show({
@@ -104,8 +106,8 @@ function rollBackStatement(trace: Trace): void {
       "エラーが返ったので、内部セッションは、ステートメントの終わりを知らせる代わりにステートメントのロールバックを指示する。",
       `ストレージエンジンは、テーブルをステートメントの開始時点に戻す。${undone}。カウンタは戻さないので、${counter} のまま。`,
       isInBegin
-        ? "BEGIN で始めたトランザクションは、進行中のまま続く。"
-        : "BEGIN の外では、この指示がトランザクション全体のロールバックになる。",
+        ? `BEGIN で始めたトランザクションは、進行中のまま続く。${kept}`
+        : `BEGIN の外では、この指示がトランザクション全体のロールバックになる。${released}`,
     ].join(""),
     rules: rulesOf("scope-of-instruction", "counter-not-rolled-back"),
     request: { by: "session", name: operation },

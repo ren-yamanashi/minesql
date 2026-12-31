@@ -7,6 +7,7 @@ const STATEMENTS: readonly Statement[] = [
   "insert",
   "insert-many",
   "insert-explicit",
+  "insert-mixed",
   "insert-duplicate",
   "update",
   "delete",

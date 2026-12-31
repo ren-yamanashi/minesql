@@ -10,6 +10,7 @@ export const examples: readonly Example[] = [
   { title: "3 行の INSERT", conditions: { ...plain, statement: "insert-many" } },
   { title: "増分が 10 の INSERT", conditions: { ...plain, increment: 10 } },
   { title: "値を明示した INSERT", conditions: { ...plain, statement: "insert-explicit" } },
+  { title: "値を予約する行と明示した行の INSERT", conditions: { ...plain, statement: "insert-mixed", increment: 10 } },
   { title: "重複キーのエラー", conditions: { ...plain, statement: "insert-duplicate" } },
   { title: "UPDATE", conditions: { ...plain, statement: "update" } },
   { title: "DELETE", conditions: { ...plain, statement: "delete" } },

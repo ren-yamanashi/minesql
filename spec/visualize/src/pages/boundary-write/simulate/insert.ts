@@ -84,10 +84,11 @@ function insertRow(trace: Trace, row: Row, isExplicit: boolean, isReservedBefore
     : "";
   const taken = isReservedBefore ? `予約した値が残っているので、予約を要求せず、id に ${row.id} を書く。` : "";
   if (isDuplicate) {
+    trace.setTransaction({ locks: [...trace.server.transaction.locks, row.id] });
     trace.show({
       path: path(),
       text: `${operation}: 重複キーのエラーを返す`,
-      note: `${started}id = ${row.id} のレコードが既にあるので、ストレージエンジンは、行を書かずに、重複キーのエラーをエグゼキュータに返す。`,
+      note: `${started}ストレージエンジンは、挿入の前に重複を検査する。id = ${row.id} のレコードが既にあるので、このレコードに共有の行ロックを取る。行は書かずに、重複キーのエラーをエグゼキュータに返す。`,
       rules: rulesOf(`operations/rows.${operation}`, ...(isFirst ? ["start-transaction"] : []), "return-error"),
       request: {
         by: "executor",
@@ -95,7 +96,8 @@ function insertRow(trace: Trace, row: Row, isExplicit: boolean, isReservedBefore
         takes: `行 ${rowText(row)}`,
         gives: { text: "重複キー", isEnd: true },
       },
-      focus: ["rowBuffer", ...(isFirst ? ["transaction" as const] : [])],
+      read: [row.id],
+      focus: ["rowBuffer", "transaction"],
     });
     return false;
   }

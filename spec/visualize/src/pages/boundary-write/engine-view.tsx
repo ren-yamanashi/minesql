@@ -67,7 +67,8 @@ function Parts({ frame: { server, focus } }: { frame: Frame }) {
 function changeText({ server, read = [], written = [], request }: Frame): string {
   const gone = written.filter((id) => !server.records.some((record) => record.id === id));
   if (gone.length > 0) return `この時点で、id = ${gone.join("、")} のレコードが無くなった`;
-  if (written.length > 0) return `この時点で、id = ${written.join("、")} のレコードが変わった`;
+  const change = request?.name === "行を挿入する" ? "挿入された" : "変わった";
+  if (written.length > 0) return `この時点で、id = ${written.join("、")} のレコードが${change}`;
   if (read.length > 0) return `この時点で、B+Tree のレコードを ${read.length} 件読んだ`;
   return request?.by === "executor" ? "この時点では、B+Tree を読み書きしていない" : "";
 }

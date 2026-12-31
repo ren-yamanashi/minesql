@@ -4,7 +4,7 @@ import { ruleTitle } from "../../boundary-operate/rule-title";
 import { isInRules } from "../../operate/testing/model-checks";
 import { changed } from "../controls";
 import { examples } from "../examples";
-import { type Conditions, COUNTER, isInsert, OFFSET, RECORDS, type Statement, VALUES } from "../server";
+import { type Conditions, COUNTER, isInsert, OFFSET, RANGE, RECORDS, type Statement, VALUES } from "../server";
 import { run } from "./run";
 import type { Frame } from "./trace";
 
@@ -43,6 +43,10 @@ function valuesFor(increment: number, count: number): number[] {
 
 const RESERVE = "AUTO_INCREMENT の値を予約する";
 const ROLL_BACK_STATEMENT = "ステートメントのロールバックを指示する";
+const COMMIT = "コミットを指示する";
+const ROLL_BACK = "ロールバックを指示する";
+const GIVE_END = "範囲の終わりを渡す";
+const END_SCAN = "インデックスの走査を終える";
 
 describe("run", () => {
   it("names only the steps, the rules and the operations that the model has", () => {
@@ -98,7 +102,13 @@ describe("run", () => {
       const wanted = [
         ...(isReserving ? [`first-value/${increment === 1 ? "cases.1" : "otherwise"}`] : []),
         ...(isReserving ? ["requested-count/rows.1", "next-counter-at-maximum/otherwise"] : []),
-        ...(statement === "insert-explicit" ? ["advance-by-explicit-value/cases.2"] : []),
+        ...(statement === "insert-explicit"
+          ? ["advance-by-explicit-value/cases.2", "explicit-value-parameters/rows.2"]
+          : []),
+        ...(statement === "insert-mixed"
+          ? [`advance-by-explicit-value/${increment === 1 ? "cases.2" : "otherwise"}`]
+          : []),
+        ...(statement === "insert-mixed" ? ["explicit-value-parameters/rows.1"] : []),
         ...(isInsert(conditions) ? ["convert-row/rows.挿入・更新"] : ["convert-row/rows.走査と検索"]),
         ...(isInsert(conditions) ? [] : ["give-range-end/cases.1", "search-mode/rows.以上"]),
         ...(isInsert(conditions) ? [] : ["who-checks-range-end/otherwise", "tell-lock-mode", "locking-read"]),
@@ -113,6 +123,7 @@ describe("run", () => {
       expect(wanted.filter((one) => !shown.includes(one))).toEqual([]);
       expect(parts("first-value").length).toBeLessThanOrEqual(1);
       expect(parts("advance-by-explicit-value").length).toBeLessThanOrEqual(1);
+      expect(parts("explicit-value-parameters").length).toBeLessThanOrEqual(1);
       expect(shown.includes("tell-lock-mode")).toBe(!isInsert(conditions));
     }
   });
@@ -174,6 +185,8 @@ describe("run", () => {
 
       // THEN
       expect(frames[at - 1].request?.gives).toEqual({ text: "重複キー", isEnd: true });
+      expect([frames[at - 1].read, frames[at - 1].server.transaction.locks]).toEqual([[3], [3]]);
+      expect(frames[at].server.transaction.locks).toEqual(isInBegin ? [3] : []);
       expect(idsOf(frames[at - 1])).toEqual([1, 2, 3, 4, 5]);
       expect(idsOf(frames[at])).toEqual([1, 2, 3, 4]);
       expect(frames[at].server.counter).toBe(7);
@@ -268,6 +281,148 @@ describe("run", () => {
       expect(frames[frames.indexOf(started[0]) - 1].server.transaction.state).toBe("未開始");
       expect(started[0].server.transaction.state).toBe("進行中");
       expect(locking.every(({ server }) => server.transaction.state === "進行中")).toBe(true);
+    }
+  });
+
+  it("uses for an explicit value after a reservation the offset and the increment of that reservation", () => {
+    // GIVEN
+    const byOne = conditionsWith({ statement: "insert-mixed" });
+    const byTen = conditionsWith({ statement: "insert-mixed", increment: 10 });
+
+    // WHEN
+    const [afterOne, afterTen] = [byOne, byTen].map((conditions) => last(run(conditions)));
+
+    // THEN
+    expect([idsOf(afterOne), afterOne.server.counter]).toEqual([[1, 2, 3, 4, 5, 20], 21]);
+    expect([idsOf(afterTen), afterTen.server.counter]).toEqual([[1, 2, 3, 4, 11, 20], 31]);
+    expect(requestsOf(run(byTen)).filter((name) => name === RESERVE)).toHaveLength(1);
+  });
+
+  it("shows the BEGIN first and the end of the transaction last, and only for a statement after a BEGIN", () => {
+    for (const conditions of EVERY) {
+      // GIVEN
+      const ending = conditions.ending === "commit" ? COMMIT : ROLL_BACK;
+
+      // WHEN
+      const frames = run(conditions);
+      const begins = frames.filter(({ text }) => text?.startsWith("BEGIN"));
+      const endings = requestsOf(frames).filter((name) => name === COMMIT || name === ROLL_BACK);
+      const inBegin = frames.map(({ server }) => server.isInBegin);
+
+      // THEN
+      if (conditions.isInBegin) {
+        expect(begins).toEqual([frames[0]]);
+        expect(frames[0].request).toBeUndefined();
+        expect(endings).toEqual([ending]);
+        expect(last(frames).request?.name).toBe(ending);
+        expect(inBegin).toEqual(frames.map((_, at) => at < frames.length - 1));
+      } else {
+        expect(begins).toEqual([]);
+        expect(endings).toEqual([]);
+        expect(inBegin).toEqual(frames.map(() => false));
+        expect(last(frames).path.map(({ step }) => step)).toEqual(["return-to-cache"]);
+      }
+    }
+  });
+
+  it("asks for the operations of a range scan in their order, and keeps the end of the range from its handing to the end of the scan", () => {
+    for (const [statement, write] of [
+      ["update", "行を更新する"],
+      ["delete", "行を削除する"],
+    ] as const) {
+      // GIVEN
+      const conditions = conditionsWith({ statement });
+
+      // WHEN
+      const frames = run(conditions);
+      const asked = frames.filter(({ request }) => request?.by === "executor");
+      const given = frames.findIndex(({ request }) => request?.name === GIVE_END);
+      const ended = frames.findIndex(({ request }) => request?.name === END_SCAN);
+      const returning = frames.filter(({ path }) => path.some(({ step }) => step === "return-row"));
+
+      // THEN
+      expect(requestsOf(asked)).toEqual([
+        "使うインデックスを決める",
+        GIVE_END,
+        "キーで探す",
+        write,
+        "次の行を読む",
+        write,
+        "次の行を読む",
+        END_SCAN,
+      ]);
+      expect(frames.map(({ server }) => server.opened?.rangeEnd)).toEqual(
+        frames.map((_, at) => (at >= given && at < ended ? RANGE.high : undefined)),
+      );
+      expect(returning.map(({ read, request }) => [read, request?.gives?.isEnd ?? false])).toEqual([
+        [[2], false],
+        [[3], false],
+      ]);
+    }
+  });
+
+  it("shows a rule only at the steps that it is about", () => {
+    for (const conditions of EVERY) {
+      // GIVEN
+      const explicit = VALUES[conditions.statement].flatMap(({ id }) => (id === undefined || id === 0 ? [] : [id]));
+      const isAsked = ({ request }: Frame, ...names: string[]): boolean => names.includes(request?.name ?? "");
+      const isRowBack = (frame: Frame): boolean =>
+        isAsked(frame, "キーで探す", "次の行を読む") && !frame.request?.gives?.isEnd;
+      const isExplicitWritten = (frame: Frame): boolean =>
+        isAsked(frame, "行を挿入する") &&
+        frame.written !== undefined &&
+        explicit.includes(frame.server.rowBuffer?.row.id ?? 0);
+      const isReservedRow = (frame: Frame): boolean =>
+        isAsked(frame, "行を挿入する") && !explicit.includes(frame.server.rowBuffer?.row.id ?? 0);
+      const places: Record<string, (frame: Frame) => boolean> = {
+        "search-mode": (frame) => isAsked(frame, "キーで探す"),
+        "search-by-key-and-move": (frame) => isAsked(frame, "キーで探す"),
+        "locking-read": isRowBack,
+        "prefetch-reads": isRowBack,
+        "who-checks-range-end": isRowBack,
+        "lock-past-range-end": (frame) => isAsked(frame, "次の行を読む") && frame.request?.gives?.isEnd === true,
+        "forget-cursor": (frame) => isAsked(frame, "次の行を読む") && frame.request?.gives?.isEnd === true,
+        "give-range-end": (frame) => isAsked(frame, GIVE_END),
+        "detach-range-end": (frame) => isAsked(frame, END_SCAN),
+        "write-at-cursor": (frame) => isAsked(frame, "行を更新する", "行を削除する"),
+        "write-changed-columns": (frame) => isAsked(frame, "行を更新する"),
+        "first-value": (frame) => isAsked(frame, RESERVE),
+        "requested-count": (frame) => isAsked(frame, RESERVE),
+        "reserve-under-mutex": (frame) => isAsked(frame, RESERVE),
+        "next-counter-at-maximum": (frame) => isAsked(frame, RESERVE),
+        "next-counter": (frame) => isAsked(frame, RESERVE) || isExplicitWritten(frame),
+        "request-reservation": (frame) => isAsked(frame, RESERVE) || isReservedRow(frame),
+        "advance-by-explicit-value": isExplicitWritten,
+        "explicit-value-parameters": isExplicitWritten,
+        "return-error": (frame) => frame.request?.gives?.text === "重複キー",
+        autocommit: ({ path }) => path.some(({ step }) => step === "is-outside"),
+        "commit-is-engine-commit": (frame) => isAsked(frame, COMMIT),
+        "counter-not-rolled-back": (frame) => isAsked(frame, ROLL_BACK, ROLL_BACK_STATEMENT),
+        "exclusive-open-table": ({ path }) => path.some(({ step }) => step === "open"),
+      };
+
+      // WHEN
+      const misplaced = run(conditions).flatMap((frame) =>
+        frame.rules.filter(({ rule }) => places[rule] !== undefined && !places[rule](frame)).map(({ rule }) => rule),
+      );
+
+      // THEN
+      expect(misplaced).toEqual([]);
+    }
+  });
+
+  it("has the opened table in use from the opening to the return to the table cache", () => {
+    for (const conditions of EVERY) {
+      // GIVEN
+      const frames = run(conditions);
+
+      // WHEN
+      const opened = frames.findIndex(({ path }) => path.some(({ step }) => step === "open"));
+      const returned = frames.findIndex(({ path }) => path.some(({ step }) => step === "return-to-cache"));
+
+      // THEN
+      expect(frames.map(({ server }) => server.isInUse)).toEqual(frames.map((_, at) => at >= opened && at < returned));
+      expect(frames.map(({ server }) => server.opened !== undefined)).toEqual(frames.map((_, at) => at >= opened));
     }
   });
 

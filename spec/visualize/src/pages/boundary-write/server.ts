@@ -1,4 +1,11 @@
-export type Statement = "insert" | "insert-many" | "insert-explicit" | "insert-duplicate" | "update" | "delete";
+export type Statement =
+  | "insert"
+  | "insert-many"
+  | "insert-explicit"
+  | "insert-mixed"
+  | "insert-duplicate"
+  | "update"
+  | "delete";
 
 /** What the reader chooses of the statement and of the transaction that it runs in. */
 export type Conditions = {
@@ -75,6 +82,10 @@ export const VALUES: Record<Statement, readonly { id?: number; a: number }[]> = 
   insert: [{ a: 50 }],
   "insert-many": [{ a: 50 }, { a: 60 }, { a: 70 }],
   "insert-explicit": [{ id: EXPLICIT, a: 50 }],
+  "insert-mixed": [
+    { id: 0, a: 50 },
+    { id: EXPLICIT, a: 60 },
+  ],
   "insert-duplicate": [
     { id: 0, a: 50 },
     { id: DUPLICATE, a: 60 },
