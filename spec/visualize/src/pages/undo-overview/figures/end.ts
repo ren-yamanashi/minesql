@@ -14,8 +14,8 @@ export const endFigure: Figure = {
     { ...END, y: 440, name: "パージを待つ", lines: ["undo スロットを空きに戻す"] },
     { x: 840, y: 100, width: 240, height: 404, name: "History List", kind: "area" },
     { ...LISTED, y: 136, lines: ["今コミットした", "更新 undo ログ"], kind: "full" },
-    { ...LISTED, y: 256, lines: ["トランザクション番号 14"], kind: "full" },
-    { ...LISTED, y: 376, lines: ["トランザクション番号 11"], kind: "full" },
+    { ...LISTED, y: 256, lines: ["トランザクション番号 105"], kind: "full" },
+    { ...LISTED, y: 376, lines: ["トランザクション番号 102"], kind: "full" },
   ],
   lines: [
     { path: "M370 152 H517" },

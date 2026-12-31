@@ -1,7 +1,7 @@
 import { Box, Flow, Label, Picture } from "../buffer-questions/shapes";
 import type { Answer } from "../questions/answer";
 
-const WIDTH = 205;
+const WIDTH = 212;
 
 type Props = { first: string[]; reading: string[]; judged: string[]; isUsable: boolean; label: string };
 
@@ -17,13 +17,13 @@ function Timeline({ first, reading, judged, isUsable, label }: Props) {
         y={86}
         width={WIDTH}
         height={62}
-        lines={["t にインデックスを作り、", "コミットする", "トランザクション ID は 30"]}
+        lines={["t にインデックスを作り、", "コミットする", "トランザクション ID は 101"]}
         kind="thread"
       />
       <Box x={10} y={164} width={WIDTH} height={44} lines={reading} kind="thread" />
       <Box x={10} y={236} width={WIDTH} height={44} lines={judged} kind={isUsable ? "memory" : "off"} isMarked />
-      <Flow d="M112 70 V161" />
-      <Flow d="M112 208 V233" />
+      <Flow d="M116 70 V161" />
+      <Flow d="M116 208 V233" />
       <Flow d="M230 26 V277" text="時間" x={230} y={16} />
     </Picture>
   );
@@ -47,7 +47,7 @@ export const newIndexVisibility: Answer = {
         <Timeline
           first={["トランザクションを始める", "まだ何も読まない"]}
           reading={["t を読むために、", "Read View を作る"]}
-          judged={["ID 30 は Read View から見える", "インデックスで読む"]}
+          judged={["ID 101 は Read View から見える", "インデックスで読む"]}
           isUsable
           label="Read View を DDL のコミットの後に作ったので、作ったばかりのインデックスを使える"
         />
@@ -63,7 +63,7 @@ export const newIndexVisibility: Answer = {
         <Timeline
           first={["ほかのテーブルを読むために、", "Read View を作る"]}
           reading={["t を、作ったばかりの", "インデックスで読もうとする"]}
-          judged={["ID 30 は Read View から見えない", "エラーを返す"]}
+          judged={["ID 101 は Read View から見えない", "エラーを返す"]}
           isUsable={false}
           label="Read View を DDL のコミットの前に作ったので、作ったばかりのインデックスでは読めない"
         />

@@ -5,10 +5,10 @@ const RESULT = { y: 290, width: 220, height: 64 };
 const COLUMNS = [40, 300, 560, 820];
 
 const logs: Pick<FigureBox, "lines" | "kind">[] = [
-  { lines: ["トランザクション番号 11", "状態は「パージを待つ」"], kind: "full" },
-  { lines: ["トランザクション番号 12", "取っておいた undo ログ"], kind: "full" },
-  { lines: ["トランザクション番号 14"], kind: "full" },
-  { lines: ["トランザクション番号 17"], kind: "full" },
+  { lines: ["トランザクション番号 102", "状態は「パージを待つ」"], kind: "full" },
+  { lines: ["トランザクション番号 103", "取っておいた undo ログ"], kind: "full" },
+  { lines: ["トランザクション番号 105"], kind: "full" },
+  { lines: ["トランザクション番号 108"], kind: "full" },
 ];
 const results = [
   ["外して、segment ごと解放する"],
@@ -37,7 +37,7 @@ export const historyFigure: Figure = {
     {
       x: 40,
       y: 104,
-      text: "処理を済ませた位置が、トランザクション番号 14 の、undo ログレコードの番号 5 のとき",
+      text: "処理を済ませた位置が、トランザクション番号 105 の、undo ログレコードの番号 5 のとき",
       isStrong: true,
     },
     { x: 40, y: 128, text: "古い側" },

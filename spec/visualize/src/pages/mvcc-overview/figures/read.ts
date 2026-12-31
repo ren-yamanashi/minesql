@@ -8,11 +8,25 @@ const COLUMNS = [40, 400, 760];
 export const readFigure: Figure = {
   label: "Consistent Read が、見えるバージョンを選ぶ手順",
   boxes: [
-    { ...VERSION, x: 40, y: 124, name: "B+Tree のレコード", lines: ["値 12、トランザクション ID 12"], kind: "outside" },
-    { ...VERSION, x: 400, y: 124, lines: ["1 つ前のバージョン", "値 11、トランザクション ID 10"], kind: "full" },
-    { ...VERSION, x: 760, y: 124, lines: ["2 つ前のバージョン", "値 10、トランザクション ID 9"], kind: "full" },
+    {
+      ...VERSION,
+      x: 40,
+      y: 124,
+      name: "B+Tree のレコード",
+      lines: ["値 12、トランザクション ID 103"],
+      kind: "outside",
+    },
+    { ...VERSION, x: 400, y: 124, lines: ["1 つ前のバージョン", "値 11、トランザクション ID 101"], kind: "full" },
+    { ...VERSION, x: 760, y: 124, lines: ["2 つ前のバージョン", "値 10、トランザクション ID 90"], kind: "full" },
     ...COLUMNS.map((x, at) => ({ ...JUDGED, x, lines: [at < 2 ? "見えない" : "見えるので、このバージョンを返す"] })),
-    { ...VERSION, x: 40, y: 372, name: "B+Tree のレコード", lines: ["値 40、トランザクション ID 12"], kind: "outside" },
+    {
+      ...VERSION,
+      x: 40,
+      y: 372,
+      name: "B+Tree のレコード",
+      lines: ["値 40、トランザクション ID 103"],
+      kind: "outside",
+    },
     { ...VERSION, x: 400, y: 372, name: "挿入 undo ログ", lines: ["1 つ前のバージョンは無い"], kind: "outside" },
     { ...VERSION, x: 760, y: 372, lines: ["行はなかったものとして扱う"] },
     {
@@ -44,7 +58,7 @@ export const readFigure: Figure = {
     { path: "M300 583 H450 V632 H597" },
   ],
   texts: [
-    { x: 40, y: 104, text: "見えない下限が 10 で、一覧が空の Read View で読むとき", isStrong: true },
+    { x: 40, y: 104, text: "見えない下限が 101 で、一覧が空の Read View で読むとき", isStrong: true },
     ...COLUMNS.slice(1).map((x) => ({
       x: x - 71,
       y: 146,

@@ -3,17 +3,17 @@ import { Versions } from "../undo-questions/versions";
 
 type Props = { newest: number; second: number; result: string; label: string };
 
-/** The versions of a row while the purge handles the undo log record of the change of ID 10 from 20 to 10. */
+/** The versions of a row while the purge handles the undo log record of the change of ID 101 from 20 to 10. */
 function Purged({ newest, second, result, label }: Props) {
   const value = 20;
   return (
     <Versions
       record={{ value, isDeleteMarked: newest !== value }}
       versions={[
-        { id: 14, value: newest },
-        { id: 12, value: second },
-        { id: 10, value: 10 },
-        { id: 8, value, said: "比べない" },
+        { id: 105, value: newest },
+        { id: 103, value: second },
+        { id: 101, value: 10 },
+        { id: 89, value, said: "比べない" },
       ]}
       result={result}
       label={label}
@@ -25,7 +25,7 @@ export const secondaryPurge: Answer = {
   lead: (
     <p>
       図では、パージが、値を 20 から 10 に変えた更新の undo ログレコードを処理する。消す候補は、変える前の値 20
-      のレコード。ID はトランザクション ID で、パージ用の Read View からは、ID 10 までの変更が見える
+      のレコード。ID はトランザクション ID で、パージ用の Read View からは、ID 101 までの変更が見える
     </p>
   ),
   ask: "レコードと等しいバージョンが残っているか",
@@ -72,7 +72,7 @@ export const secondaryPurge: Answer = {
           label="残っているバージョンは、どれも値 20 を持たない"
         />
       ),
-      effect: "ID 8 のバージョンは、どの Read View も読まない",
+      effect: "ID 89 のバージョンは、どの Read View も読まない",
       details: [{ rule: "secondary-removable" }, { rule: "worker-removes" }],
     },
   ],
