@@ -17,6 +17,8 @@ const TITLES: Record<string, string> = {
   "id-timing": "トランザクション ID を払い出す時点",
   "number-timing": "トランザクション番号を払い出す時点",
   "write-counter": "カウンタの値をページに書く時点",
+  "write-back-at-startup": "起動時に、カウンタの値をページへ書き戻す時点",
+  "system-page-position": "トランザクションシステムのページの位置",
   "ids-sorted": "ID の配列の並び",
   "copy-ids": "Read View が ID の配列をコピーする時点",
   "smallest-number": "Read View が持つトランザクション番号の下限",

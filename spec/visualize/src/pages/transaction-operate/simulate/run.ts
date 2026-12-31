@@ -1,7 +1,8 @@
-import { MAX_RECORDS, type Name, OWN_ROWS, SHARED } from "../scale";
-import { type Begin, BEGINS, isEnding, type Server, type Statement } from "../server";
+import { MAX_RECORDS, type Name, NAMES, OWN_ROWS, SHARED } from "../scale";
+import { type Begin, BEGINS, isEnding, type Server, type Statement, type Transaction } from "../server";
 import { advanceEnd, beginEnd } from "./finish";
 import { leaveQueue, makesDeadlock } from "./lock";
+import { restart } from "./restart";
 import { rollBackStatement } from "./rollback";
 import { enterBegin } from "./start";
 import { goOn, runStatement } from "./statement";
@@ -19,7 +20,9 @@ export type Operation =
   | { by: Name; kind: "disconnect" }
   /** One step of the end of the transaction, which the first one begins. */
   | { by: Name; kind: "commit" }
-  | { by: Name; kind: "rollback" };
+  | { by: Name; kind: "rollback" }
+  /** The server crashes and starts again. */
+  | { kind: "restart" };
 
 function statementText(statement: Statement): string {
   if (statement.kind === "update") return `行 ${statement.row} を更新する`;
@@ -30,6 +33,7 @@ function statementText(statement: Statement): string {
 
 /** What the operation is called where "ときの処理" follows. */
 export function operationText(operation: Operation): string {
+  if (operation.kind === "restart") return "クラッシュして起動する";
   const { by } = operation;
   switch (operation.kind) {
     case "begin":
@@ -64,7 +68,11 @@ function canRunStatement(server: Server, name: Name, statement: Statement): bool
   return mode === undefined || !makesDeadlock(server, name, { row, mode });
 }
 
+/** Whether the session has no transaction, and no step of an end left, which a crash would cut short. */
+const isIdle = (transaction: Transaction): boolean => transaction.state === "not-started" && !isEnding(transaction);
+
 export function canRun(server: Server, operation: Operation): boolean {
+  if (operation.kind === "restart") return NAMES.map((name) => server.transactions[name]).every(isIdle);
   const { by, kind } = operation;
   const transaction = server.transactions[by];
   const { state, isInBegin, statement, wait, ending } = transaction;
@@ -170,6 +178,10 @@ function disconnect(trace: Trace, name: Name): void {
 export function run(server: Server, operation: Operation): Frame[] {
   if (!canRun(server, operation)) return [];
   const trace = new Trace(server);
+  if (operation.kind === "restart") {
+    restart(trace);
+    return trace.frames;
+  }
   const { by } = operation;
   if (operation.kind === "begin" || operation.kind === "begin-with-snapshot") receiveBegin(trace, by, operation.kind);
   if (operation.kind === "statement") runStatement(trace, by, operation.statement);

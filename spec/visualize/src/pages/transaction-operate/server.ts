@@ -92,8 +92,8 @@ export type Server = {
   /** The next value that the counter gives out. */
   counter: number;
   given: readonly { value: number; use: "ID" | "番号"; by: Name }[];
-  /** The value of the counter on the page, once a multiple of 256 has been given out. */
-  page?: number;
+  /** The value of the counter on the page, which the startup and each multiple of 256 that is given out write. */
+  page: number;
   ids: readonly number[];
   table: readonly { id: number; name: Name }[];
   numbers: readonly { number: number; name: Name }[];
@@ -137,6 +137,7 @@ export function startServer(): Server {
     rows: Object.fromEntries(ROWS.map((row) => [row, [{ value: row * 10, by: FIRST_VALUE - 1 }]])),
     nextRow: Math.max(...ROWS) + KEY_STEP,
     counter: FIRST_VALUE,
+    page: FIRST_VALUE,
     given: [],
     ids: [],
     table: [],
