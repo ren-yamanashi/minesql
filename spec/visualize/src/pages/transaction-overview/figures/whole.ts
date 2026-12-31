@@ -64,7 +64,7 @@ const used: FigureBox[] = [
   },
   { x: 900, y: 484, width: 200, height: 56, name: "内部セッション", kind: "outside" },
   { x: 20, y: 600, width: 250, height: 56, name: "トランザクションシステムのページ", kind: "outside" },
-  { x: 350, y: 600, width: 180, height: 56, name: "Read View", lines: ["コミットで閉じる"], kind: "outside" },
+  { x: 350, y: 600, width: 180, height: 56, name: "Read View", kind: "outside" },
   {
     x: 570,
     y: 566,
