@@ -289,6 +289,25 @@ describe("run", () => {
     holdsAll(third);
   });
 
+  it("keeps the delete mark that an insert took off a record when the tree gets lower", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, [
+      ...inserts(10, 20, 30, 40, 50, 60),
+      ...[40, 60, 10].flatMap((key): Operation[] => [{ kind: "delete", key }, { kind: "purge" }]),
+      { kind: "delete", key: 30 },
+      { kind: "insert", key: 30 },
+    ]);
+
+    // WHEN
+    const step = stepOf(tree, { kind: "rollback", key: 20 });
+
+    // THEN
+    expect([leavesOf(tree), heightOf(tree)]).toEqual([[[20, 30, 50]], 2]);
+    expect([leavesOf(step.after), heightOf(step.after)]).toEqual([[[30, 50]], 1]);
+    expect(marksOf(step.after)).toEqual([{ key: 30, order: 1, isTakenOff: true }]);
+    holdsAll(step);
+  });
+
   it("takes the record of an insert out for its rollback, and frees the leaf that the record leaves empty", () => {
     // GIVEN
     const tree = treeAfter(emptyTree, inserts(...tens(5)));
