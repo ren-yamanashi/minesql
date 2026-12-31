@@ -13,10 +13,10 @@ const node = (x: number, y: number, name: string, sum: string, kind?: FigureBox[
 export const weightFigure: Figure = {
   label: "重みを、待ちのグラフの葉から順に足し上げる様子",
   boxes: [
-    node(40, 164, "D (長く待っている)", "初めの重み 4 → 重み 4", "full"),
-    node(350, 164, "B", "1 + 4 → 重み 5"),
-    node(350, 304, "C", "初めの重み 1 → 重み 1"),
-    node(660, 234, "A", "1 + 5 + 1 → 重み 7"),
+    node(40, 164, "T4 (長く待っている)", "初めの重み 4 → 重み 4", "full"),
+    node(350, 164, "T2", "1 + 4 → 重み 5"),
+    node(350, 304, "T3", "初めの重み 1 → 重み 1"),
+    node(660, 234, "T1", "1 + 5 + 1 → 重み 7"),
     { x: 950, y: 240, width: 130, height: 60, lines: ["グラフの外の", "トランザクション"], kind: "outside" },
     { x: 40, y: 484, width: 500, height: 80, lines: ["予約番号 + 2n < 予約の総数 なら", "長く待っている"] },
     {

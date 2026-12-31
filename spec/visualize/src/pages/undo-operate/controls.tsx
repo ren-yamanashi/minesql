@@ -14,9 +14,9 @@ type Props = {
 };
 
 function SessionRows({ server, onRun }: Pick<Props, "server" | "onRun">) {
-  const [by, setBy] = useState<SessionId>("A");
-  const [row, setRow] = useState<RowId>(1);
-  const [value, setValue] = useState(11);
+  const [by, setBy] = useState<SessionId>("T1");
+  const [row, setRow] = useState<RowId>(10);
+  const [value, setValue] = useState(110);
   const button = (operation: Operation, text: ReactNode) => (
     <button type="button" disabled={!canRun(server, operation)} onClick={() => onRun(operation)}>
       {text}
@@ -26,10 +26,10 @@ function SessionRows({ server, onRun }: Pick<Props, "server" | "onRun">) {
     <>
       <div className="operate-row">
         <label>
-          操作するセッション
+          操作するトランザクション
           <select
             value={by}
-            onChange={({ target }) => setBy(SESSIONS.find((session) => session === target.value) ?? "A")}
+            onChange={({ target }) => setBy(SESSIONS.find((session) => session === target.value) ?? "T1")}
           >
             {SESSIONS.map((session) => (
               <option key={session}>{session}</option>

@@ -63,14 +63,14 @@ function Operate({ named }: { named: string | null }) {
           </p>
         )}
         <ul className="operate-legend mvcc-operate-legend">
-          <li className="is-by-A">セッション A</li>
-          <li className="is-by-B">セッション B</li>
-          <li className="is-by-C">セッション C</li>
+          <li className="is-by-T1">T1</li>
+          <li className="is-by-T2">T2</li>
+          <li className="is-by-T3">T3</li>
           <li className="is-ended">終わったトランザクション</li>
           <li className="is-seen">見える ID</li>
           <li className="is-hidden">見えない ID</li>
           <li className="is-focused">この時点で見る場所</li>
-          <li className="is-note">「A に見える」は、セッション A の開いている Read View から見えるバージョン</li>
+          <li className="is-note">「T1 に見える」は、T1 の開いている Read View から見えるバージョン</li>
           <li className="is-note">取り消し線は、削除マークが付いている値</li>
         </ul>
       </Player>

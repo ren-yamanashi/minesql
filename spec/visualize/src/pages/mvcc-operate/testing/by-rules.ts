@@ -39,19 +39,20 @@ export type Expected = {
   open: readonly SessionId[];
 };
 
-const FIRST = 9;
+const FIRST = 90;
+const FIRST_ID = 101;
 
 export function startExpected(): Expected {
-  const rows = new Map([1, 2, 3].map((id) => [id as RowId, { value: id * 10, isDeleted: false, by: FIRST }]));
+  const rows = new Map([10, 20, 30].map((id) => [id as RowId, { value: id * 10, isDeleted: false, by: FIRST }]));
   const ended = new Set([FIRST]);
   return {
     rows,
     sessions: new Map(),
     ended,
     history: [],
-    counter: FIRST + 1,
+    counter: FIRST_ID,
     begun: 0,
-    purged: { rows, ended, counter: FIRST + 1 },
+    purged: { rows, ended, counter: FIRST_ID },
     open: [],
   };
 }

@@ -18,44 +18,44 @@ const rollback: Operation = { kind: "rollback" };
 const from = (...operations: Operation[]): Server => after(startServer(), operations);
 
 /** T2 is restored by a startup and not rolled back yet, and the undo log of T1 is in the History List. */
-const restored = [change(1, "a"), commit(1), change(2, "c"), sync, crash, start];
+const restored = [change(1, 10), commit(1), change(2, 30), sync, crash, start];
 
 export const examples: readonly Example[] = [
   {
     title: "コミットした変更は残り、していない変更は消える",
-    server: from(change(1, "a"), commit(1), change(2, "c"), sync, crash),
+    server: from(change(1, 10), commit(1), change(2, 30), sync, crash),
     operations: [start, rollback],
     name: "起動してから、トランザクションを 1 つ戻す",
   },
   {
     title: "コミットの同期の前にクラッシュした",
-    server: from(change(1, "a"), sync, commit(1), crash),
+    server: from(change(1, 10), sync, commit(1), crash),
     operations: [start],
   },
   {
     title: "コミットを区切りまで読めない",
-    server: from(change(1, "a"), sync, commit(1), syncOne, syncOne, crash),
+    server: from(change(1, 10), sync, commit(1), syncOne, syncOne, crash),
     operations: [start],
   },
   {
     title: "データファイルに先に届いた変更を戻す",
-    server: from(change(1, "a"), write("page4"), crash, start),
+    server: from(change(1, 10), write("page4"), crash, start),
     operations: [rollback],
   },
   {
     title: "もうページに入っている変更を適用しない",
-    server: from(change(1, "a"), change(1, "b"), write("page4"), change(1, "a"), commit(1), sync, crash),
+    server: from(change(1, 10), change(1, 20), write("page4"), change(1, 10), commit(1), sync, crash),
     operations: [start],
   },
   {
     title: "破損したページをコピーで直す",
-    server: from(change(1, "a"), change(1, "b"), commit(1), sync, { kind: "crash-in-write", page: "page4" }),
+    server: from(change(1, 10), change(1, 20), commit(1), sync, { kind: "crash-in-write", page: "page4" }),
     operations: [start],
   },
   { title: "正常終了 (設定 1) の後に起動する", server: from(...restored, shutdown(1)), operations: [start] },
   {
     title: "正常終了 (設定 2) の後に起動する",
-    server: from(change(1, "a"), commit(1), shutdown(2)),
+    server: from(change(1, 10), commit(1), shutdown(2)),
     operations: [start],
   },
   { title: "正常終了 (設定 0) で仕事を残さない", server: from(...restored), operations: [shutdown(0)] },

@@ -11,9 +11,9 @@ const headerAt = (x: number, y: number, id: number): FigureBox => ({
   lines: ["undo ログヘッダー", `トランザクション ${id}`],
 });
 
-/** The undo log that the transaction 10 left. */
+/** The undo log that the transaction 101 left. */
 const keptAt = (x: number, y: number): FigureBox[] => [
-  headerAt(x, y, 10),
+  headerAt(x, y, 101),
   { x: x + 150, y, ...RECORD },
   { x: x + 250, y, ...RECORD },
 ];
@@ -33,11 +33,11 @@ export const logFigure: Figure = {
     { x: 760, y: 150, width: 130, height: 64, lines: ["undo ページの", "ヘッダー"] },
     { x: 890, y: 150, width: 170, height: 64, lines: ["undo ログレコード"], kind: "full" },
     ...keptAt(40, REUSED.insert),
-    headerAt(490, REUSED.insert, 13),
+    headerAt(490, REUSED.insert, 104),
     { x: 640, y: REUSED.insert, width: 440, height: HEIGHT, lines: ["空き"], kind: "free" },
     ...keptAt(40, REUSED.update),
     ...keptAt(490, REUSED.update),
-    headerAt(840, REUSED.update, 13),
+    headerAt(840, REUSED.update, 104),
     { x: 990, y: REUSED.update, width: 90, height: HEIGHT, lines: ["空き"], kind: "free" },
   ],
   lines: [

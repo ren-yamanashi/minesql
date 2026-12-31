@@ -113,7 +113,7 @@ export function fateText(server: Server): string {
     if (is === "lost") return `${name}、redo ログがディスクに届いていなかったので消えた`;
     if (is === "undone") return isLeft(id) ? `${name}、これから戻す` : `${name}、コミットが済んでいなかったので戻した`;
     const rows = ROWS.filter((row) => rowOf(server, row).by === id).map(
-      (row) => `${row} = ${rowOf(server, row).value}`,
+      (row) => `行 ${row} は ${rowOf(server, row).value}`,
     );
     return `${name}残った${rows.length === 0 ? "" : ` (${rows.join("、")})`}`;
   });

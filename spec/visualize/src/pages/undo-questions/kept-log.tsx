@@ -19,7 +19,7 @@ const headerOf = (place: string, id: number, isMarked = false): Part => ({
 const recordsOf = (id: number, height = 36): Part => ({ lines: [`ID ${id} のレコード`], height, kind: "memory" });
 
 const FIRST = "86 バイト目";
-const kept = [pageHeader, headerOf(FIRST, 10), recordsOf(10)];
+const kept = [pageHeader, headerOf(FIRST, 101), recordsOf(101)];
 
 /** The first page of an undo log from its top, with the rest of the page as free. */
 function FirstPage({ x, title, parts }: { x: number; title: string; parts: Part[] }) {
@@ -41,19 +41,19 @@ function Overwritten() {
     <Picture width={340} height={286} label="前の undo ログヘッダーを、同じ位置で上書きする">
       <FirstPage x={LEFT} title="取っておいたページ" parts={kept} />
       <Flow d={`M${LEFT + WIDTH} 86 H${RIGHT - 3}`} />
-      <FirstPage x={RIGHT} title="ID 12 が使うとき" parts={[pageHeader, headerOf(FIRST, 12, true)]} />
-      <Label x={LEFT} y={278} text="ID 10 の undo ログは残らない" anchor="start" isStrong />
+      <FirstPage x={RIGHT} title="ID 103 が使うとき" parts={[pageHeader, headerOf(FIRST, 103, true)]} />
+      <Label x={LEFT} y={278} text="ID 101 の undo ログは残らない" anchor="start" isStrong />
     </Picture>
   );
 }
 
 function Added() {
-  const parts = [...kept, headerOf("空きだった位置", 12, true)];
+  const parts = [...kept, headerOf("空きだった位置", 103, true)];
   return (
     <Picture width={340} height={286} label="前の undo ログの後ろに、新しい undo ログヘッダーを足す">
       <FirstPage x={LEFT} title="取っておいたページ" parts={kept} />
       <Flow d={`M${LEFT + WIDTH} 180 H${RIGHT - 3}`} />
-      <FirstPage x={RIGHT} title="ID 12 が使うとき" parts={parts} />
+      <FirstPage x={RIGHT} title="ID 103 が使うとき" parts={parts} />
       <Flow d={`M${RIGHT + WIDTH} 86 h12 V182 H${RIGHT + WIDTH + 3}`} />
       <Label x={LEFT} y={278} text="右端の矢印は「次の undo ログヘッダー」" anchor="start" isStrong />
     </Picture>
@@ -66,9 +66,9 @@ function NewLog() {
       <FirstPage
         x={LEFT}
         title="前の undo ログ"
-        parts={[pageHeader, headerOf(FIRST, 10), recordsOf(10, HEIGHT - 116)]}
+        parts={[pageHeader, headerOf(FIRST, 101), recordsOf(101, HEIGHT - 116)]}
       />
-      <FirstPage x={RIGHT} title="新しい undo ログ" parts={[pageHeader, headerOf(FIRST, 12, true)]} />
+      <FirstPage x={RIGHT} title="新しい undo ログ" parts={[pageHeader, headerOf(FIRST, 103, true)]} />
       <Label x={LEFT} y={278} text="使用量が 3/4 以上なので、取っておかない" anchor="start" isStrong />
     </Picture>
   );

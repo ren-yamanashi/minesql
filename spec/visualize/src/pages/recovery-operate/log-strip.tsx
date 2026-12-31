@@ -5,9 +5,9 @@ import { type LogRecord, pageThen } from "./server";
 export function shortText({ change }: LogRecord): string {
   switch (change?.kind) {
     case "undo-record":
-      return `前 ${change.record.row}=${change.record.old.value}`;
+      return `前 ${change.record.row}:${change.record.old.value}`;
     case "row":
-      return `${change.row}=${change.to.value}`;
+      return `${change.row}:${change.to.value}`;
     case "undo-end":
       return "取っておく";
     case "history":

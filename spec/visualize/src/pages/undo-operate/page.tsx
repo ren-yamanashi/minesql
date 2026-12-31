@@ -63,8 +63,8 @@ function Operate({ named }: { named: string | null }) {
           </p>
         )}
         <ul className="operate-legend undo-operate-legend">
-          <li className="is-by-A">セッション A のトランザクション</li>
-          <li className="is-by-B">セッション B のトランザクション</li>
+          <li className="is-by-T1">T1</li>
+          <li className="is-by-T2">T2</li>
           <li className="is-ended">終わったトランザクション</li>
           <li className="is-current">今のステートメントが書いた undo ログレコード</li>
           <li className="is-focused">この時点で見る場所</li>

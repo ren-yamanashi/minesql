@@ -11,7 +11,7 @@ import type { Frame } from "./trace";
 
 const last = (frames: readonly Frame[]): Server => frames.at(-1)?.server as Server;
 const update = (by: SessionId, row: RowId, value: number): Operation => ({ by, kind: "update", row, value });
-const updates = (count: number): Operation[] => Array.from({ length: count }, (_, at) => update("A", 1, 100 + at));
+const updates = (count: number): Operation[] => Array.from({ length: count }, (_, at) => update("T1", 10, 111 + at));
 const commit = (by: SessionId): Operation => ({ by, kind: "commit" });
 const end = (by: SessionId): Operation => ({ by, kind: "end-statement" });
 const rulesOf = (frames: readonly Frame[]): string[] =>
@@ -47,7 +47,7 @@ const anyOperations = fc.array(
 const operations = fc
   .tuple(fc.constantFrom(0, 0, 3, 5), anyOperations)
   .map(([count, list]): Operation[] => [
-    ...ROWS.slice(3, 3 + count).map((id): Operation => ({ by: "A", kind: "insert", row: id, value: 1 })),
+    ...ROWS.slice(3, 3 + count).map((id): Operation => ({ by: "T1", kind: "insert", row: id, value: 1 })),
     ...list,
   ]);
 
@@ -152,46 +152,46 @@ describe("run", () => {
     const server = startServer();
 
     // WHEN
-    const frames = run(server, update("A", 1, 11));
+    const frames = run(server, update("T1", 10, 110));
     const written = frames.findIndex(({ server: now }) => now.segments[0].slots[0]?.pages[0].cells.length === 2);
 
     // THEN
-    expect(frames[written].server.rows[1]).toEqual(server.rows[1]);
+    expect(frames[written].server.rows[10]).toEqual(server.rows[10]);
     expect(frames[written].server.segments[0].slots[0]?.pages[0].cells[1]).toEqual({
       no: 0,
       kind: "update",
-      row: 1,
-      old: server.rows[1],
+      row: 10,
+      old: server.rows[10],
     });
-    expect(last(frames).rows[1]).toEqual({
-      value: 11,
+    expect(last(frames).rows[10]).toEqual({
+      value: 110,
       isDeleted: false,
-      by: 10,
+      by: 101,
       pointer: { kind: "update", segment: 0, page: 10, at: 1 },
     });
   });
 
   it("writes an insertion on a row with a delete mark in the undo log of updates", () => {
     // GIVEN
-    const server = after(startServer(), [{ by: "A", kind: "delete", row: 2 }, commit("A")]);
+    const server = after(startServer(), [{ by: "T1", kind: "delete", row: 20 }, commit("T1")]);
 
     // WHEN
-    const now = last(run(server, { by: "B", kind: "insert", row: 2, value: 22 }));
+    const now = last(run(server, { by: "T2", kind: "insert", row: 20, value: 220 }));
 
     // THEN
-    const written = now.rows[2] === undefined ? undefined : pointersTo(now, now.rows[2].pointer);
-    expect(now.rows[2]).toMatchObject({ value: 22, isDeleted: false, pointer: { kind: "update" } });
-    expect(written).toMatchObject({ kind: "update-deleted", row: 2 });
-    expect(last(run(now, { by: "B", kind: "rollback" })).rows[2]).toEqual(server.rows[2]);
+    const written = now.rows[20] === undefined ? undefined : pointersTo(now, now.rows[20].pointer);
+    expect(now.rows[20]).toMatchObject({ value: 220, isDeleted: false, pointer: { kind: "update" } });
+    expect(written).toMatchObject({ kind: "update-deleted", row: 20 });
+    expect(last(run(now, { by: "T2", kind: "rollback" })).rows[20]).toEqual(server.rows[20]);
   });
 
   it("puts a record that the first page has no room for in a second page, and frees the page when it is undone", () => {
     // GIVEN
-    const server = after(startServer(), [...updates(PAGE_CELLS - 1), end("A")]);
+    const server = after(startServer(), [...updates(PAGE_CELLS - 1), end("T1")]);
 
     // WHEN
-    const added = last(run(server, update("A", 2, 22)));
-    const undone = last(run(added, { by: "A", kind: "rollback-statement" }));
+    const added = last(run(server, update("T1", 20, 220)));
+    const undone = last(run(added, { by: "T1", kind: "rollback-statement" }));
 
     // THEN
     const counts = [server, added, undone].map(({ segments }) =>
@@ -206,7 +206,7 @@ describe("run", () => {
 
     // WHEN
     const states = counts.map((count) => {
-      const { slots, waiting } = after(startServer(), [...updates(count), commit("A")]).segments[0];
+      const { slots, waiting } = after(startServer(), [...updates(count), commit("T1")]).segments[0];
       return [slots[0]?.state, waiting[0]?.state];
     });
 
@@ -219,8 +219,8 @@ describe("run", () => {
 
   it("frees an undo log of insertions that is too large to keep, and its slot", () => {
     // GIVEN
-    const insertions = ([4, 5, 6, 7, 8] as const).map((id): Operation => ({
-      by: "A",
+    const insertions = ([40, 50, 60, 70, 80] as const).map((id): Operation => ({
+      by: "T1",
       kind: "insert",
       row: id,
       value: 1,
@@ -228,7 +228,7 @@ describe("run", () => {
     const server = after(startServer(), insertions);
 
     // WHEN
-    const { slots, waiting, history } = after(server, [commit("A")]).segments[0];
+    const { slots, waiting, history } = after(server, [commit("T1")]).segments[0];
 
     // THEN
     expect(server.segments[0].slots[0]?.pages.map(({ cells }) => cells.length)).toEqual([FULL_CELLS]);
@@ -289,28 +289,28 @@ describe("run", () => {
 
   it("reuses a kept undo log, over the old insertions and after the old updates", () => {
     // GIVEN
-    const change = (row: RowId): Operation[] => [{ by: "A", kind: "insert", row, value: 1 }, update("A", 1, row)];
-    const server = after(startServer(), [...change(4), commit("A"), update("B", 3, 1), commit("B")]);
+    const change = (row: RowId): Operation[] => [{ by: "T1", kind: "insert", row, value: 1 }, update("T1", 10, row)];
+    const server = after(startServer(), [...change(40), commit("T1"), update("T2", 30, 1), commit("T2")]);
 
     // WHEN
-    const now = after(server, change(5));
+    const now = after(server, change(50));
 
     // THEN
     const cells = now.segments[0].slots.map((log) => log?.pages[0].cells.map((cell) => isHeader(cell)));
     expect(cells).toEqual([[true, false], [true, false, true, false], undefined, undefined]);
-    expect(rulesOf(run(server, change(5)[0]))).toContain("reuse-insert-log");
-    expect(rulesOf(run(server, change(5)[1]))).toContain("reuse-update-log");
+    expect(rulesOf(run(server, change(50)[0]))).toContain("reuse-insert-log");
+    expect(rulesOf(run(server, change(50)[1]))).toContain("reuse-update-log");
   });
 
   it("gives a transaction number to a transaction with updates alone", () => {
     // GIVEN
-    const change: Operation = { by: "A", kind: "insert", row: 4, value: 1 };
+    const change: Operation = { by: "T1", kind: "insert", row: 40, value: 1 };
 
     // WHEN
-    const counters = [change, update("A", 1, 1)].map((one) => after(startServer(), [one, commit("A")]).counter);
+    const counters = [change, update("T1", 10, 1)].map((one) => after(startServer(), [one, commit("T1")]).counter);
 
     // THEN
-    expect(counters).toEqual([11, 12]);
+    expect(counters).toEqual([102, 103]);
   });
 
   it("puts the rows back to the start of the statement when it undoes the statement alone", () => {
@@ -573,19 +573,19 @@ describe("run", () => {
 
   it("shows the rules of an insertion, of an undone insertion on a delete mark, and of a freed undo log", () => {
     // GIVEN
-    const insertion: Operation = { by: "A", kind: "insert", row: 4, value: 1 };
-    const deleted = after(startServer(), [{ by: "A", kind: "delete", row: 2 }, commit("A")]);
-    const overDeleted = after(deleted, [{ by: "B", kind: "insert", row: 2, value: 22 }]);
+    const insertion: Operation = { by: "T1", kind: "insert", row: 40, value: 1 };
+    const deleted = after(startServer(), [{ by: "T1", kind: "delete", row: 20 }, commit("T1")]);
+    const overDeleted = after(deleted, [{ by: "T2", kind: "insert", row: 20, value: 220 }]);
     const large = after(startServer(), [
       insertion,
-      ...([5, 6, 7, 8] as const).map((id): Operation => ({ by: "A", kind: "insert", row: id, value: 1 })),
+      ...([50, 60, 70, 80] as const).map((id): Operation => ({ by: "T1", kind: "insert", row: id, value: 1 })),
     ]);
 
     // WHEN
     const shown = [
       rulesOf(run(startServer(), insertion)),
-      rulesOf(run(overDeleted, { by: "B", kind: "rollback" })),
-      rulesOf(run(large, commit("A"))),
+      rulesOf(run(overDeleted, { by: "T2", kind: "rollback" })),
+      rulesOf(run(large, commit("T1"))),
     ];
 
     // THEN
@@ -615,16 +615,16 @@ describe("run", () => {
 
   it("does nothing for an operation that cannot run", () => {
     // GIVEN
-    const server = after(startServer(), [update("A", 1, 11), end("A")]);
+    const server = after(startServer(), [update("T1", 10, 110), end("T1")]);
 
     // WHEN
     const frames = [
-      run(server, update("B", 1, 12)),
-      run(server, update("A", 1, 11)),
-      run(server, { by: "A", kind: "insert", row: 1, value: 1 }),
-      run(server, { by: "A", kind: "rollback-statement" }),
-      run(server, commit("B")),
-      run(after(server, updates(PAGE_CELLS * 2)), update("A", 2, 1)),
+      run(server, update("T2", 10, 120)),
+      run(server, update("T1", 10, 110)),
+      run(server, { by: "T1", kind: "insert", row: 10, value: 1 }),
+      run(server, { by: "T1", kind: "rollback-statement" }),
+      run(server, commit("T2")),
+      run(after(server, updates(PAGE_CELLS * 2)), update("T1", 20, 1)),
     ];
 
     // THEN

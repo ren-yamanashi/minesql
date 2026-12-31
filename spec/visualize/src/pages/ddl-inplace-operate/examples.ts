@@ -15,17 +15,17 @@ export const examples: readonly Example[] = [
   {
     title: "構築の途中の変更を、行ログから適用する",
     server: startServer(),
-    operations: [advance, update("T1", 2, 25), advance, insert("T2", 5, 15), commit("T1"), commit("T2"), ...times(6)],
+    operations: [advance, update("T1", 20, 28), advance, insert("T2", 50, 18), commit("T1"), commit("T2"), ...times(6)],
   },
   {
     title: "行ログが上限に達し、DDL が失敗する",
     server: after(startServer(), [advance]),
     operations: [
-      update("T1", 1, 45),
-      update("T1", 2, 15),
-      update("T1", 3, 35),
-      update("T1", 4, 25),
-      remove("T1", 3),
+      update("T1", 10, 48),
+      update("T1", 20, 18),
+      update("T1", 30, 38),
+      update("T1", 40, 28),
+      remove("T1", 30),
       commit("T1"),
       ...times(6),
     ],
@@ -33,11 +33,11 @@ export const examples: readonly Example[] = [
   {
     title: "行ログに書いた変更をロールバックする",
     server: after(startServer(), times(2)),
-    operations: [update("T1", 2, 25), { by: "T1", kind: "roll back" }, ...times(6)],
+    operations: [update("T1", 20, 28), { by: "T1", kind: "roll back" }, ...times(6)],
   },
   {
     title: "適用を終えた後の変更は、B+Tree に書く",
     server: after(startServer(), times(5)),
-    operations: [advance, update("T1", 2, 25), commit("T1"), advance],
+    operations: [advance, update("T1", 20, 28), commit("T1"), advance],
   },
 ];

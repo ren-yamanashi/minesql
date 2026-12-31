@@ -1,9 +1,9 @@
 /** The rows of the table by their primary keys, whether the table has them or not. */
-export const ROWS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+export const ROWS = [10, 20, 30, 40, 50, 60, 70, 80] as const;
 export type RowId = (typeof ROWS)[number];
 
-/** The sessions that the reader operates, each with one transaction at a time. */
-export const SESSIONS = ["A", "B"] as const;
+/** The transactions that the reader operates, each the one of a session. */
+export const SESSIONS = ["T1", "T2"] as const;
 export type SessionId = (typeof SESSIONS)[number];
 
 /** The rollback segments, one in each undo tablespace. */

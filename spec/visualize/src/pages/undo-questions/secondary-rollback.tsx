@@ -9,9 +9,9 @@ function RolledBack({ oldest, result, label }: Props) {
     <Versions
       record={{ value: 20, isDeleteMarked: false }}
       versions={[
-        { id: 12, value: 20, said: "これから戻す" },
-        { id: 10, value: 10 },
-        { id: 8, value: oldest },
+        { id: 103, value: 20, said: "これから戻す" },
+        { id: 101, value: 10 },
+        { id: 89, value: oldest },
       ]}
       result={result}
       label={label}
@@ -23,7 +23,7 @@ export const secondaryRollback: Answer = {
   lead: (
     <p>
       キーのフィールドを変えた更新を戻すときは、今の行から作ったセカンダリインデックスのレコードを消すか、削除マークを付ける。図では、値を
-      10 から 20 に変えた更新を戻す。ID はトランザクション ID で、ID 10 の変更が見えない Read View が残っている
+      10 から 20 に変えた更新を戻す。ID はトランザクション ID で、ID 101 の変更が見えない Read View が残っている
     </p>
   ),
   ask: "古いバージョンのどれかが、そのレコードを要るか",

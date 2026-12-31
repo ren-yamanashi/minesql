@@ -8,12 +8,12 @@ const STEP = 60;
 type Step = { lines: string[]; isMarked?: boolean };
 type Props = { versions: string[][]; steps: Step[]; result: string; label: string };
 
-/** The versions of the row with id 2 side by side, and what the UPDATE of T1 does with it from top to bottom. */
+/** The versions of the row with id 20 side by side, and what the UPDATE of T1 does with it from top to bottom. */
 function Scan({ versions, steps, result, label }: Props) {
   const width = 320 / versions.length - (versions.length - 1) * 5;
   return (
     <Picture width={340} height={286} label={label}>
-      <Label x={10} y={18} text="id 2 の行" anchor="start" />
+      <Label x={10} y={18} text="id 20 の行" anchor="start" />
       {versions.map((lines, at) => (
         <Box
           key={lines.join()}
@@ -48,7 +48,7 @@ function Released() {
         { lines: ["在庫 = 0 に合わない"] },
         { lines: ["X のレコードロックを解放する"], isMarked: true },
       ]}
-      result="ほかのトランザクションは、id 2 を変えられる"
+      result="ほかのトランザクションは、id 20 を変えられる"
       label="待たずに取った行ロックを、WHERE に合わないと分かった時点で解放する"
     />
   );
@@ -65,7 +65,7 @@ function Skipped() {
         { lines: ["在庫 5 は、在庫 = 0 に合わない"] },
         { lines: ["ロックを待たずに、次のレコードへ進む"], isMarked: true },
       ]}
-      result="T1 は、id 2 に行ロックを持たない"
+      result="T1 は、id 20 に行ロックを持たない"
       label="T2 がロックしている行は、最後にコミットされたバージョンが WHERE に合わなければ、待たずに飛ばす"
     />
   );
@@ -83,7 +83,7 @@ function Kept() {
         { lines: ["ロックを取って読み直す", "T2 のコミットまで待つ"] },
         { lines: ["在庫 5 は合わないが、解放しない"], isMarked: true },
       ]}
-      result="id 2 の行ロックは残る"
+      result="id 20 の行ロックは残る"
       label="WHERE に合った行を読み直すために T2 を待ち、待って得た行ロックは、合わなくなっても解放しない"
     />
   );

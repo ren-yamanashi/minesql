@@ -3,10 +3,12 @@ export const NAMES = ["T1", "T2", "T3"] as const;
 export type Name = (typeof NAMES)[number];
 
 /** The row that every transaction uses. */
-export const SHARED = 1;
+export const SHARED = 10;
 /** The row that no transaction but its own uses. */
-export const OWN_ROWS: Record<Name, number> = { T1: 2, T2: 3, T3: 4 };
+export const OWN_ROWS: Record<Name, number> = { T1: 20, T2: 30, T3: 40 };
 export const ROWS = [SHARED, ...Object.values(OWN_ROWS)];
+/** The space between a primary key and the next one. */
+export const KEY_STEP = 10;
 
 /** The first value that the counter gives out, a few steps before a multiple of WRITE_EVERY. */
 export const FIRST_VALUE = 254;
@@ -20,7 +22,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "トランザクションと行の数",
     real: "決まった数は無い",
-    here: `トランザクションは 3 つ。行 1 は、どのトランザクションも使う。行 2 は T1 だけ、行 3 は T2 だけ、行 4 は T3 だけが使う。変更は、1 つのトランザクションで ${MAX_RECORDS} 件まで`,
+    here: `トランザクションは 3 つ。行 10 は、どのトランザクションも使う。行 20 は T1 だけ、行 30 は T2 だけ、行 40 は T3 だけが使う。変更は、1 つのトランザクションで ${MAX_RECORDS} 件まで`,
   },
   {
     name: "ステートメント",
@@ -65,7 +67,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "行ロックの待ち",
     real: "待つ時間に上限がある。解放の後は、待っているロックを重みの順に付与する",
-    here: "行 1 だけで待つ。待つ時間に上限は無く、待ち始めた順に付与する。待っている間は、そのトランザクションを操作できない。付与の順は、ロックのシミュレーションで示す",
+    here: "行 10 だけで待つ。待つ時間に上限は無く、待ち始めた順に付与する。待っている間は、そのトランザクションを操作できない。付与の順は、ロックのシミュレーションで示す",
   },
   {
     name: "デッドロック",

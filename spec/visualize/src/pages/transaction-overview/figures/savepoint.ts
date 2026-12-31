@@ -3,7 +3,7 @@ import type { Figure, FigureBox } from "../../redo-overview/figure";
 const RECORD = { y: 230, width: 130, height: 60 };
 const xOf = (no: number): number => 60 + no * 142;
 
-const records = ["行 1 の変更", "行 2 の変更", "行 1 の変更", "行 3 の変更", "行 4 の変更", "行 5 の変更"];
+const records = ["行 10 の変更", "行 20 の変更", "行 10 の変更", "行 30 の変更", "行 40 の変更", "行 50 の変更"];
 const statements = [
   { from: 0, to: 1, text: "1 つ目のステートメント" },
   { from: 2, to: 3, text: "2 つ目のステートメント" },

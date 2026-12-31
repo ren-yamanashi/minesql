@@ -6,16 +6,18 @@ export type Name = (typeof NAMES)[number];
 
 /** The primary keys and the values of the rows that the page starts with. */
 export const FIRST_ROWS = [
-  [1, 40],
-  [2, 10],
-  [3, 30],
-  [4, 20],
+  [10, 45],
+  [20, 15],
+  [30, 35],
+  [40, 25],
 ] as const;
 /** The transaction ID on the first rows, whose transaction ended long ago. */
 export const OLD_ID = 90;
 export const FIRST_ID = 101;
 
-export const MAX_KEY = 8;
+/** The space between a primary key and the next one. */
+export const KEY_STEP = 10;
+export const MAX_KEY = 80;
 export const MAX_VALUE = 99;
 
 /** The records of the row log that a block of the memory holds. */
@@ -38,7 +40,7 @@ export const scaled: readonly ScaledItem[] = [
   {
     name: "テーブルと行",
     real: "カラムの数も型も自由に決められる",
-    here: `主キー id と、インデックスを作るカラム c だけ。id は 1 から ${MAX_KEY} まで、c は 1 から ${MAX_VALUE} までの整数で、NULL は入れない`,
+    here: `主キー id と、インデックスを作るカラム c だけ。id は ${KEY_STEP} から ${MAX_KEY} まで ${KEY_STEP} 刻み、c は 1 から ${MAX_VALUE} までの整数で、NULL は入れない`,
   },
   {
     name: "作るインデックス",

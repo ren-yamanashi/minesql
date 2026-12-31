@@ -30,9 +30,9 @@ function RowCard({ server, id, row, isFocused }: { server: Server; id: RowId; ro
 function SessionCard({ name, transaction, isFocused }: SessionProps) {
   return (
     <li className={`undo-session ${transaction === undefined ? "is-empty" : `is-by-${name}`}${focusClass(isFocused)}`}>
-      <strong>セッション {name}</strong>
+      <strong>{name}</strong>
       {transaction === undefined ? (
-        "トランザクションは無い"
+        "未開始"
       ) : (
         <>
           <span>トランザクション ID {transaction.id}</span>

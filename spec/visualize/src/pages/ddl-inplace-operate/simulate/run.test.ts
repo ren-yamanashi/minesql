@@ -186,15 +186,15 @@ describe("run", { timeout: 60_000 }, () => {
   });
 
   it.each<[string, Server, Operation]>([
-    ["inserts a row that is there", startServer(), insert("T1", 1, 5)],
-    ["updates a row that is not there", startServer(), update("T1", 8, 5)],
-    ["updates a row to the value that it has", startServer(), update("T1", 1, 40)],
-    ["deletes a row that is deleted", after(startServer(), [remove("T1", 1)]), remove("T1", 1)],
-    ["changes a row that an open transaction changed", after(startServer(), [update("T1", 1, 5)]), remove("T2", 1)],
+    ["inserts a row that is there", startServer(), insert("T1", 10, 5)],
+    ["updates a row that is not there", startServer(), update("T1", 80, 5)],
+    ["updates a row to the value that it has", startServer(), update("T1", 10, 45)],
+    ["deletes a row that is deleted", after(startServer(), [remove("T1", 10)]), remove("T1", 10)],
+    ["changes a row that an open transaction changed", after(startServer(), [update("T1", 10, 5)]), remove("T2", 10)],
     ["commits a transaction that has not started", startServer(), commit("T1")],
     ["rolls back a transaction that has not started", startServer(), rollBack("T1")],
-    ["prepares while a transaction is open", after(startServer(), [remove("T1", 1)]), advance],
-    ["commits the DDL while a transaction is open", after(startServer(), [...times(6), remove("T1", 1)]), advance],
+    ["prepares while a transaction is open", after(startServer(), [remove("T1", 10)]), advance],
+    ["commits the DDL while a transaction is open", after(startServer(), [...times(6), remove("T1", 10)]), advance],
     ["goes on after the DDL has ended", after(startServer(), times(7)), advance],
   ])("does nothing for an operation that %s", (_, server, operation) => {
     // WHEN
@@ -228,8 +228,8 @@ describe("run", { timeout: 60_000 }, () => {
 
       // THEN
       const [loaded] = frames.filter(({ path }) => path.some(({ step }) => step === "bulk-load"));
-      expect(liveOf(loaded.server)).toEqual(["(10, 2)", "(20, 4)", "(30, 3)", "(40, 1)"]);
-      expect(liveOf(lastOf(frames))).toEqual(["(15, 5)", "(20, 4)", "(25, 2)", "(30, 3)", "(40, 1)"]);
+      expect(liveOf(loaded.server)).toEqual(["(15, 20)", "(25, 40)", "(35, 30)", "(45, 10)"]);
+      expect(liveOf(lastOf(frames))).toEqual(["(18, 50)", "(25, 40)", "(28, 20)", "(35, 30)", "(45, 10)"]);
       expect(lastOf(frames).next).toBe("committed");
       const write = "write-by-index-state/rows.2 row-log-of-index";
       expect(rulesOf(frames)).toEqual([
@@ -288,10 +288,10 @@ describe("run", { timeout: 60_000 }, () => {
       expect(frames.map(({ server }) => server.undoRecord).slice(-3)).toEqual(["deleted", "left", "none"]);
       expect(lastOf(frames).next).toBe("rolled back");
       expect(lastOf(frames).rows.map(({ key, value, isDeleted }) => [key, value, isDeleted])).toEqual([
-        [1, 45, false],
-        [2, 15, false],
-        [3, 35, true],
-        [4, 25, false],
+        [10, 48, false],
+        [20, 18, false],
+        [30, 38, true],
+        [40, 28, false],
       ]);
     });
 
@@ -303,15 +303,15 @@ describe("run", { timeout: 60_000 }, () => {
       const [filled] = frames.filter(({ server }) => server.rowLog?.blocks.length === 2);
       expect(filled.server.rowLog?.blocks).toEqual([
         [
-          { kind: "削除", value: 10, key: 2 },
-          { kind: "挿入", value: 25, key: 2, by: 101 },
+          { kind: "削除", value: 15, key: 20 },
+          { kind: "挿入", value: 28, key: 20, by: 101 },
         ],
         [
-          { kind: "削除", value: 25, key: 2 },
-          { kind: "挿入", value: 10, key: 2, by: 101 },
+          { kind: "削除", value: 28, key: 20 },
+          { kind: "挿入", value: 15, key: 20, by: 101 },
         ],
       ]);
-      expect(liveOf(lastOf(frames))).toEqual(["(10, 2)", "(20, 4)", "(30, 3)", "(40, 1)"]);
+      expect(liveOf(lastOf(frames))).toEqual(["(15, 20)", "(25, 40)", "(35, 30)", "(45, 10)"]);
       expect(lastOf(frames).index?.state).toBe("完了");
     });
 
@@ -327,8 +327,8 @@ describe("run", { timeout: 60_000 }, () => {
         "spill-row-log",
         "",
       ]);
-      expect(frames[undone - 1].server.rows.find(({ key }) => key === 2)?.value).toBe(25);
-      expect(frames[undone].server.rows.find(({ key }) => key === 2)?.value).toBe(10);
+      expect(frames[undone - 1].server.rows.find(({ key }) => key === 20)?.value).toBe(28);
+      expect(frames[undone].server.rows.find(({ key }) => key === 20)?.value).toBe(15);
     });
 
     it("writes to the B+Tree once the row log is applied", () => {
@@ -343,37 +343,37 @@ describe("run", { timeout: 60_000 }, () => {
         "write-by-index-state/rows.1",
       ]);
       expect(lastOf(frames).index?.entries).toEqual([
-        { value: 10, key: 2, isDeleted: true },
-        { value: 20, key: 4 },
-        { value: 25, key: 2 },
-        { value: 30, key: 3 },
-        { value: 40, key: 1 },
+        { value: 15, key: 20, isDeleted: true },
+        { value: 25, key: 40 },
+        { value: 28, key: 20 },
+        { value: 35, key: 30 },
+        { value: 45, key: 10 },
       ]);
     });
   });
 
   it("scans the rows as the preparation left them", () => {
     // GIVEN rows that a transaction changed after the preparation and has committed
-    const server = after(startServer(), [advance, remove("T1", 1), insert("T1", 5, 50), commit("T1")]);
+    const server = after(startServer(), [advance, remove("T1", 10), insert("T1", 50, 55), commit("T1")]);
 
     // WHEN
     const [, scanned] = run(server, advance);
 
     // THEN
     expect(scanned.server.buildFile?.entries.map((entry) => entryText(entry))).toEqual([
-      "(40, 1)",
-      "(10, 2)",
-      "(30, 3)",
-      "(20, 4)",
+      "(45, 10)",
+      "(15, 20)",
+      "(35, 30)",
+      "(25, 40)",
     ]);
   });
 
   it("does not scan a row that was deleted before the preparation", () => {
     // WHEN
-    const [, scanned] = runAll(after(startServer(), [remove("T1", 1), commit("T1"), advance]), [advance]);
+    const [, scanned] = runAll(after(startServer(), [remove("T1", 10), commit("T1"), advance]), [advance]);
 
     // THEN
-    expect(scanned.server.buildFile?.entries.map(({ key }) => key)).toEqual([2, 3, 4]);
+    expect(scanned.server.buildFile?.entries.map(({ key }) => key)).toEqual([20, 30, 40]);
   });
 
   it("names the steps of the flows that each phase of the DDL passes", () => {
@@ -403,7 +403,7 @@ describe("run", { timeout: 60_000 }, () => {
     // THEN
     expect(scanned?.isSorted).toBe(false);
     expect(sorted?.isSorted).toBe(true);
-    expect(sorted?.entries.map((entry) => entryText(entry))).toEqual(["(10, 2)", "(20, 4)", "(30, 3)", "(40, 1)"]);
+    expect(sorted?.entries.map((entry) => entryText(entry))).toEqual(["(15, 20)", "(25, 40)", "(35, 30)", "(45, 10)"]);
   });
 
   it("writes the pages of the bulk load before it applies the row log", () => {
@@ -416,12 +416,12 @@ describe("run", { timeout: 60_000 }, () => {
 
   it("shows the state of the index that a DML after a failure finds", () => {
     // GIVEN a DDL that has failed
-    const updates = [update("T1", 1, 45), update("T1", 2, 15), update("T1", 3, 35), update("T1", 4, 25)];
+    const updates = [update("T1", 10, 48), update("T1", 20, 18), update("T1", 30, 38), update("T1", 40, 28)];
     const failed = after(startServer(), [advance, ...updates, commit("T1"), ...times(5)]);
 
     // WHEN
-    const [, , stopped] = run(failed, update("T1", 1, 50));
-    const [, dropped] = runAll(after(failed, [advance]), [remove("T1", 1)]);
+    const [, , stopped] = run(failed, update("T1", 10, 55));
+    const [, dropped] = runAll(after(failed, [advance]), [remove("T1", 10)]);
 
     // THEN
     expect(rulesOf([stopped, dropped])).toEqual(["write-by-index-state/rows.3", "write-by-index-state/rows.4"]);
@@ -432,12 +432,12 @@ describe("run", { timeout: 60_000 }, () => {
     const finished = after(startServer(), times(6));
 
     // WHEN
-    const [deleted, inserted] = [remove("T1", 1), insert("T1", 5, 50)].map((one) => after(finished, [one]));
+    const [deleted, inserted] = [remove("T1", 10), insert("T1", 50, 55)].map((one) => after(finished, [one]));
 
     // THEN
-    expect(deleted.index?.entries.at(-1)).toEqual({ value: 40, key: 1, isDeleted: true });
+    expect(deleted.index?.entries.at(-1)).toEqual({ value: 45, key: 10, isDeleted: true });
     expect(after(deleted, [rollBack("T1")]).index?.entries).toEqual(finished.index?.entries);
-    expect(inserted.index?.entries.at(-1)).toEqual({ value: 50, key: 5 });
+    expect(inserted.index?.entries.at(-1)).toEqual({ value: 55, key: 50 });
     expect(after(inserted, [rollBack("T1")]).index?.entries).toEqual(finished.index?.entries);
   });
 });

@@ -65,9 +65,9 @@ function SessionsView({ server: { sessions }, focus }: Props) {
             key={name}
             className={`${transaction === undefined ? "is-empty" : `is-by-${name}`}${focusClass(isFocused)}`}
           >
-            <strong>セッション {name}</strong>
+            <strong>{name}</strong>
             {transaction === undefined ? (
-              <span>トランザクションは無い</span>
+              <span>未開始</span>
             ) : (
               <span>
                 {transaction.level}、{transaction.id === 0 ? "ID はまだ無い" : `ID ${transaction.id}`}

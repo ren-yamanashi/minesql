@@ -16,7 +16,7 @@ function copyOldestView(trace: Trace): void {
   const source =
     view === undefined
       ? "開いている Read View が無いので、今の時点の Read View を作る"
-      : `セッション ${oldest} の Read View をコピーする` +
+      : `${oldest} の Read View をコピーする` +
         (view.creator === 0 ? "" : `。作ったトランザクションの ID ${view.creator} も、進行中の ID の一覧に入れる`);
   trace.show({
     path: visits("purge-round", "copy-view"),

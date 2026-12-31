@@ -15,7 +15,7 @@ function viewFor(trace: Trace, by: SessionId): ReadView {
   const active =
     view.active.length === 0 ? "ほかに進行中の ID は無い" : `ほかに進行中の ID は ${view.active.join(" と ")}`;
   trace.show({
-    text: `セッション ${by} の Read View を作る`,
+    text: `${by} の Read View を作る`,
     note: `次に払い出す ID は ${view.hiddenFrom} で、${active}。この 2 つを、今の時点の値のまま持つ`,
     rules: [
       { rule: "view-creation", part: `rows.${level}` },
@@ -93,7 +93,7 @@ export function readRow(trace: Trace, by: SessionId, row: RowId): void {
   if (trace.transactionOf(by).level === "READ COMMITTED") {
     trace.closeView(by);
     trace.show({
-      text: `ステートメントの終わりに、セッション ${by} の Read View を閉じる`,
+      text: `ステートメントの終わりに、${by} の Read View を閉じる`,
       note: "次の Consistent Read では、その時点の Read View を新しく作る",
       rules: [{ rule: "close-view-at-statement-end" }],
       focus: { sessions: [by] },

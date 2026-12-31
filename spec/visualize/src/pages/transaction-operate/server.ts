@@ -1,4 +1,4 @@
-import { FIRST_VALUE, type Name, ROWS } from "./scale";
+import { FIRST_VALUE, KEY_STEP, type Name, ROWS } from "./scale";
 
 export type State = "not-started" | "active" | "committed";
 export type Mode = "S" | "X";
@@ -126,7 +126,7 @@ export function startServer(): Server {
   return {
     transactions: { T1: idle, T2: idle, T3: idle },
     rows: Object.fromEntries(ROWS.map((row) => [row, [{ value: row * 10, by: FIRST_VALUE - 1 }]])),
-    nextRow: Math.max(...ROWS) + 1,
+    nextRow: Math.max(...ROWS) + KEY_STEP,
     counter: FIRST_VALUE,
     given: [],
     ids: [],

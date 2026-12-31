@@ -111,7 +111,9 @@ export const activeIds = ({ sessions }: Pick<Server, "sessions">): number[] =>
     .sort((one, other) => one - other);
 
 /** The transaction that inserted the first rows. */
-const FIRST_TRANSACTION = 9;
+const FIRST_TRANSACTION = 90;
+/** The first value that the counter gives out. */
+const FIRST_ID = 101;
 
 /** A table with three rows that an earlier transaction inserted, and nothing for the purge. */
 export function startServer(): Server {
@@ -124,7 +126,7 @@ export function startServer(): Server {
       pointer: { kind: "insert", by: FIRST_TRANSACTION, no },
     },
   ]);
-  const counter = FIRST_TRANSACTION + 1;
+  const counter = FIRST_ID;
   return {
     rows: Object.fromEntries(rows),
     logs: [],
