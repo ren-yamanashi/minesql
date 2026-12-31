@@ -345,7 +345,7 @@
     "pages": ["recovery-questions"]
   },
   "rules.init-purge": {
-    "reason": "Not shown yet: the overview and the simulation show the start of the purge, without its initialization after the restoration"
+    "pages": ["recovery-operate"]
   },
   "rules.checkpoint-after-dictionary-recovery": {
     "pages": ["recovery-overview"]
