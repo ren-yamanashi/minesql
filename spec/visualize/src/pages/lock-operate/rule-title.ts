@@ -14,6 +14,7 @@ const TITLES: Record<string, string> = {
   "supremum-next-key": "上端レコードが受け継ぐ行ロックの種類",
   "stronger-lock-search": "自分が十分に強いロックを持つかの決め方",
   "stronger-lock-match": "十分に強いロックの条件",
+  "stronger-lock-stop": "十分に強いロックを探すのを止める位置",
   "mode-strength": "モードの強さ",
   "stronger-lock-supremum": "上端レコードでの、十分に強いロック",
   "next-key-record-first": "ネクストキーロックの要求で、先に見るロック",
