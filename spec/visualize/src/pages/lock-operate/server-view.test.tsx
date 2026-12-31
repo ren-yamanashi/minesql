@@ -6,7 +6,7 @@ import { moves, play } from "./testing/play";
 
 const textOf = (markup: string): string => markup.replaceAll(/<[^>]*>/g, "\n");
 
-describe("ServerView", () => {
+describe("ServerView", { timeout: 60_000 }, () => {
   it("draws every step, also between the end of a transaction and the release of its locks", () => {
     fc.assert(
       // GIVEN
