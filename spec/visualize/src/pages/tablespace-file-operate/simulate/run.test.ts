@@ -5,12 +5,14 @@ import { flows, rules } from "../../tablespace-operate/model-text";
 import { ruleTitle } from "../../tablespace-operate/rule-title";
 import { type Body, type DataFile, fileAt, firstServer, pathOf, type Server, SYSTEM, TABLES, UNDO } from "../disk";
 import { examples } from "../examples";
-import { INITIAL_PAGES, MIB, TABLE_FLAGS, UNDO_WIDTH, UNDO_WIDTH_MOST } from "../scale";
 import { tableGrowth, undoWidthAfter } from "./extend";
 import { after, canRun, type Operation, run } from "./run";
 import type { Frame } from "./trace";
 
 type Played = { before: Server; operation: Operation; frames: Frame[]; now: Server };
+
+/** The pages of 1 MiB, with the pages of 16 KB of the specification. */
+const MIB = 64;
 
 const table = fc.constantFrom(...TABLES);
 const operations = fc.array(
@@ -33,7 +35,7 @@ const operations = fc.array(
       }),
     },
   ),
-  { maxLength: 40 },
+  { maxLength: 40, size: "max" },
 );
 
 function play(list: readonly Operation[]): Played[] {
@@ -124,6 +126,94 @@ describe("run", () => {
     });
   });
 
+  it("shows the steps of each operation in their order, each with the rules of the step", async () => {
+    const SEGMENTS = (index: number): [string, string[]][] => [
+      [
+        index === 0 ? "create-segments reserve-inode assign-id" : "reserve-inode assign-id",
+        index === 0 ? ["inode-page-refill", "unused-inode"] : ["unused-inode"],
+      ],
+      ["has-header-page:no allocate-first is-allocated:yes", ["allocate-page"]],
+      ["write-header", ["btree-segment-headers"]],
+      ["reserve-inode assign-id", ["unused-inode"]],
+      ["has-header-page:yes write-header", ["leaf-segment-no-page", "btree-segment-headers"]],
+    ];
+    const GROW: [string, string[]] = ["", ["extend-allocate", "extend-zero-fill", "extend-size-round"]];
+    await everyOperation(({ before, operation, frames }) => {
+      // GIVEN
+      const ids = before.disk.files.filter(({ path }) => path !== SYSTEM).map(({ id }) => id);
+      const expected = (): [string, string[]][] => {
+        switch (operation.kind) {
+          case "create":
+            return fileAt(before.disk, pathOf(operation.table)) !== undefined
+              ? [
+                  ["assign-id", ["new-space-id"]],
+                  ["create-file", ["file-place"]],
+                ]
+              : [
+                  ["assign-id", ["new-space-id"]],
+                  ["create-file", ["file-place", "file-per-table", "initial-file-pages"]],
+                  ["init-header", ["leading-pages", "flags-by-kind"]],
+                  ...Array.from({ length: operation.indexes }, (_, index) => SEGMENTS(index)).flat(),
+                  ["write-root", []],
+                  ["", []],
+                ];
+          case "drop":
+            return [
+              ["", ["delete-tablespace"]],
+              ["", []],
+              ["", ["delete-tablespace"]],
+            ];
+          case "start":
+            return [
+              ["scan", ["default-directories", "directory-config"]],
+              ["read-id", []],
+              ["map", ["open-by-found-path"]],
+              [new Set(ids).size < ids.length ? "is-duplicate:yes stop" : "is-duplicate:no", []],
+            ];
+          case "extend-system":
+            return [["", ["extend-system"]], GROW];
+          case "extend-undo":
+            return [["", ["undo-extend-width"]], ["", ["extend-undo", "extend-ibd"]], GROW];
+          default:
+            return [["", []]];
+        }
+      };
+
+      // WHEN
+      const shown = frames.map((frame) => [
+        frame.path.map(({ step, answer }) => (answer ? `${step}:${answer}` : step)).join(" "),
+        rulesOf(frame),
+      ]);
+
+      // THEN
+      expect(shown).toEqual(expected());
+    });
+  });
+
+  it("starts with the system tablespace of 12 MiB, two undo tablespaces of 16 MiB, and the table a as its creation with one index leaves it", () => {
+    // GIVEN
+    const { disk, memory } = firstServer();
+    const created = after(firstServer(), [
+      { kind: "drop", table: "a" },
+      { kind: "create", table: "a", indexes: 1 },
+    ]);
+
+    // WHEN
+    const files = disk.files.map(({ path, kind, pages, id, flags }) => [path, kind, pages, id, flags]);
+
+    // THEN
+    expect(files).toEqual([
+      ["ibdata1", "system", 12 * MIB, 0, 0x0800],
+      ["minesql.ibd", "shared", undefined, 0xfffffffe, 0x0800],
+      ["undo_001", "undo", 16 * MIB, 0xffffffef, 0],
+      ["undo_002", "undo", 16 * MIB, 0xffffffee, 0],
+      ["shop/a.ibd", "table", 5, 5, 0x0021],
+    ]);
+    expect(fileAt(disk, "shop/a.ibd")?.body).toEqual(fileAt(created.disk, "shop/a.ibd")?.body);
+    expect([disk.maxSpaceId, disk.ddlLog, disk.tables]).toEqual([5, [], [{ name: "a", spaceId: 5, roots: [2] }]]);
+    expect(memory).toEqual({ undoWidth: 16, hasExtendedUndo: false });
+  });
+
   it("ends every operation with a result, and has an example for each kind of operation but the removal", async () => {
     // GIVEN
     const kinds = new Set(examples.map(({ operation }) => operation.kind));
@@ -185,7 +275,7 @@ describe("run", () => {
         const body = file.body as Body;
 
         // THEN
-        expect([file.pages, file.flags, file.id]).toEqual([INITIAL_PAGES, TABLE_FLAGS, now.disk.maxSpaceId]);
+        expect([file.pages, file.flags, file.id]).toEqual([5, 0x0021, now.disk.maxSpaceId]);
         expect(body.inodes.map(({ id }) => id)).toEqual(Array.from({ length: indexes * 2 }, (_, at) => at + 1));
         expect(body.inodes.map(({ of: kind }) => kind)).toEqual(
           Array.from({ length: indexes }, () => ["branch", "leaf"]).flat(),
@@ -203,6 +293,37 @@ describe("run", () => {
         expect(partOf(frames, "flags-by-kind")).toBe("rows.テーブルごとのテーブルスペース (DYNAMIC)");
         expect(partOf(frames, "allocate-page")).toBe("cases.6");
         expect(frames.filter((frame) => rulesOf(frame).includes("inode-page-refill"))).toHaveLength(1);
+        expect(frames.filter(({ note }) => note.includes("使用ページ数は 0 で 32 未満"))).toHaveLength(indexes);
+        expect(now.disk.files.filter((one) => one.path !== path)).toEqual(before.disk.files);
+        expect(now.disk.tables.filter((one) => one.name !== name)).toEqual(before.disk.tables);
+      }),
+    );
+  });
+
+  it("writes the two segment headers of an index to its root page one after the other, and leaves those of the indexes before", async () => {
+    await everyOperation(
+      of("create", ({ before, frames }, { table: name, indexes }) => {
+        // GIVEN
+        const path = pathOf(name);
+        if (fileAt(before.disk, path) !== undefined) return;
+        const full = (count: number): number[] => Array.from({ length: count }, () => 2);
+        // The steps of an index: the inode of the branch segment, its first page, its header, the inode of the leaf segment, its header
+        const ofIndex = (index: number): number[][] => [[], [0], [1], [1], [2]].map((own) => [...full(index), ...own]);
+
+        // WHEN
+        const headers = frames.map(({ server }) =>
+          (fileAt(server.disk, path)?.body?.roots ?? []).map((root) => root.headers),
+        );
+
+        // THEN
+        expect(headers).toEqual([
+          [],
+          [],
+          [],
+          ...Array.from({ length: indexes }, (_, index) => ofIndex(index)).flat(),
+          full(indexes),
+          full(indexes),
+        ]);
       }),
     );
   });
@@ -309,7 +430,7 @@ describe("run", () => {
           "map",
           ...(isDuplicate ? ["is-duplicate:yes", "stop"] : ["is-duplicate:no"]),
         ]);
-        expect(now.memory).toEqual(isDuplicate ? undefined : { undoWidth: UNDO_WIDTH, hasExtendedUndo: false });
+        expect(now.memory).toEqual(isDuplicate ? undefined : { undoWidth: 16, hasExtendedUndo: false });
         expect(now.disk).toBe(before.disk);
         seen.add(isDuplicate);
       }),
@@ -350,8 +471,8 @@ describe("run", () => {
         // THEN
         expect(now.memory).toEqual({ undoWidth: changed.width, hasExtendedUndo: true });
         expect(grown).toBe(Math.max(byTable.growth, changed.width));
-        expect(changed.width).toBeGreaterThanOrEqual(UNDO_WIDTH);
-        expect(changed.width).toBeLessThanOrEqual(UNDO_WIDTH_MOST);
+        expect(changed.width).toBeGreaterThanOrEqual(16);
+        expect(changed.width).toBeLessThanOrEqual(256);
         expect(partOf(frames, "undo-extend-width")).toBe(changed.part);
         expect(partOf(frames, "extend-ibd")).toBe(byTable.part);
         expect(pagesOf(now, UNDO) % MIB).toBe(0);

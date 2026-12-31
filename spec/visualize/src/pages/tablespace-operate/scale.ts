@@ -45,7 +45,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "ページの中身と B+Tree の形",
     real: "B+Tree が、ノードの分割やマージのときにページを要求し、解放する",
-    here: "読む人が、要求するヒントと方向、解放するページを選ぶ。ルートページは選べない",
+    here: "読者が、要求するヒントと方向、解放するページを選ぶ。ルートページは選べない",
   },
   {
     name: "テーブルスペースのラッチ",

@@ -94,7 +94,9 @@ function ServerRow({ server, onRun }: RowProps) {
         システムテーブルスペースを伸ばす
       </Run>
       <Run server={server} onRun={onRun} operation={{ kind: "extend-undo", gap: "slow" }}>
-        {`undo テーブルスペースを伸ばす (前の伸長から ${gapText.slow}後)`}
+        {server.memory?.hasExtendedUndo === true
+          ? `undo テーブルスペースを伸ばす (前の伸長から ${gapText.slow}後)`
+          : "undo テーブルスペースを伸ばす (起動してから初めて)"}
       </Run>
       <Run server={server} onRun={onRun} operation={{ kind: "extend-undo", gap: "quick" }}>
         {`undo テーブルスペースを伸ばす (前の伸長から ${gapText.quick}後)`}

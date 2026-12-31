@@ -20,7 +20,7 @@ export default function TablespaceFileOperatePage() {
 
 const playedOf = (server: Server, operation: Operation) => ({
   before: server,
-  title: operationText(operation),
+  title: operationText(operation, server),
   frames: run(server, operation),
 });
 
@@ -29,7 +29,7 @@ function Operate({ named }: { named: string | null }) {
   const player = usePlayer<Server, Frame>(firstServer(), () => example && playedOf(example.server, example.operation));
   const { before, frames, frame } = player;
   const start = (server: Server, operation: Operation) =>
-    player.play(server, operationText(operation), run(server, operation));
+    player.play(server, operationText(operation, server), run(server, operation));
   // An operation takes the state that the one before leaves, even when the reader has not reached its last step
   const latest = frames.at(-1)?.server ?? before;
 

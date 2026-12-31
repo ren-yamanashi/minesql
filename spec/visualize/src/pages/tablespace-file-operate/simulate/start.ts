@@ -28,7 +28,7 @@ export function startServer(trace: Trace): void {
   const undo = files.filter(({ kind }) => kind === "undo").length;
   trace.show({
     path: visits(FLOW, "scan"),
-    note: `ストレージエンジンは、起動の最初に 4 つのディレクトリを走査する。このシミュレーションでは、どのディレクトリもデータディレクトリと同じ。.ibd のファイルが ${files.length - undo} 個、undo のファイルが ${undo} 個見つかる。`,
+    note: `ストレージエンジンは、起動の最初にディレクトリを走査する。データのホームディレクトリと undo のディレクトリは、既定のままでデータディレクトリと同じ。走査に足すディレクトリは指定していない。.ibd のファイルが ${files.length - undo} 個、undo のファイルが ${undo} 個見つかる。`,
     rules: [rule("default-directories"), rule("directory-config")],
     focus: { files: paths },
   });

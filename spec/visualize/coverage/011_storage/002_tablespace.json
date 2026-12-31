@@ -291,7 +291,7 @@
     "reason": "Not shown yet: the simulation calculates with 12.5 percent and shows the condition that uses it, without the name of the setting or its range"
   },
   "rules.reserve-factor-config": {
-    "reason": "Not shown yet: no page shows a value as a value of the configuration file"
+    "reason": "Not shown yet: no page says that the ratio of the reservation is a value of the configuration file"
   },
   "rules.frag-extent-source": {
     "pages": ["tablespace-operate"]
@@ -384,13 +384,13 @@
     "pages": ["tablespace-operate", "tablespace-file-operate"]
   },
   "rules.extend-config": {
-    "reason": "Not shown yet: no page shows a value as a value of the configuration file"
+    "pages": ["tablespace-file-operate"]
   },
   "rules.undo-fixed-page": {
     "pages": ["tablespace-overview"]
   },
   "rules.initial-size": {
-    "reason": "Not shown yet: the question about a small table shows the size that the file of a table starts with. No page shows that of the system tablespace or of an undo tablespace"
+    "reason": "Not shown yet: the question about a small table shows the size that the file of a table starts with. The simulation of the files draws the system tablespace of 12 MiB and the undo tablespaces of 16 MiB, without saying that these are the sizes that the files start with"
   },
   "rules.initial-file-pages": {
     "pages": ["tablespace-questions", "tablespace-file-operate"]
@@ -480,7 +480,7 @@
     "pages": ["tablespace-questions"]
   },
   "rules.zero-fill-config": {
-    "reason": "Not shown yet: no page shows a value as a value of the configuration file"
+    "pages": ["tablespace-file-operate"]
   },
   "layouts.address": {
     "reason": "Not shown yet: only the page of the byte layouts draws the bytes, and a row cannot name that page, since it lists every layout"

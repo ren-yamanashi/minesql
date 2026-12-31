@@ -16,7 +16,7 @@ export type Operation =
   | { kind: "extend-system" }
   | { kind: "extend-undo"; gap: Gap };
 
-export function operationText(operation: Operation): string {
+export function operationText(operation: Operation, server: Server): string {
   switch (operation.kind) {
     case "create":
       return `インデックスが ${operation.indexes} つのテーブル ${operation.table} を作る`;
@@ -33,7 +33,9 @@ export function operationText(operation: Operation): string {
     case "extend-system":
       return "システムテーブルスペースを伸ばす";
     case "extend-undo":
-      return `undo テーブルスペースを、前の伸長から ${gapText[operation.gap]}後に伸ばす`;
+      return server.memory?.hasExtendedUndo === true
+        ? `undo テーブルスペースを、前の伸長から ${gapText[operation.gap]}後に伸ばす`
+        : "undo テーブルスペースを、起動してから初めて伸ばす";
   }
 }
 

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vite-plus/test";
-import { LARGE_MIB, MIB } from "../scale";
 import { tableGrowth, undoWidthAfter } from "./extend";
 
 describe("undoWidthAfter", () => {
@@ -30,8 +29,8 @@ describe("undoWidthAfter", () => {
 
 describe("tableGrowth", () => {
   it("grows a file under 32 MiB by 1 extent, and a file of 32 MiB or more by 4 extents", () => {
-    // GIVEN
-    const pages = [5, LARGE_MIB * MIB - 1, LARGE_MIB * MIB, LARGE_MIB * MIB + 1];
+    // GIVEN: 1 MiB is 64 pages
+    const pages = [5, 32 * 64 - 1, 32 * 64, 32 * 64 + 1];
 
     // WHEN
     const growths = pages.map(tableGrowth);

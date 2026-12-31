@@ -18,8 +18,6 @@ export const SYSTEM_GROWTH = 64;
 /** The width for undo tablespaces in MiB: the first one, which is the least, and the most. */
 export const UNDO_WIDTH = 16;
 export const UNDO_WIDTH_MOST = 256;
-/** The milliseconds since the extension before under which the width for undo tablespaces doubles. */
-export const QUICK = 100;
 /** The size in MiB over which the simulation extends a file no more, to keep the numbers short. */
 export const MOST_MIB = 2048;
 
@@ -28,7 +26,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "ディレクトリ",
     real: "データのホームディレクトリ、undo のディレクトリ、走査に足すディレクトリを、サーバーの設定ファイルで変えられる",
-    here: "どれも既定のままで、すべてのファイルがデータディレクトリにある",
+    here: "データのホームディレクトリと undo のディレクトリは既定のままで、走査に足すディレクトリは指定していない。すべてのファイルがデータディレクトリにある",
   },
   {
     name: "スキーマとテーブル",
@@ -58,7 +56,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "ファイルを伸ばすきっかけ",
     real: "空きの extent が足りなくなったときに伸ばす",
-    here: "読者が、伸ばす操作を選ぶ。テーブルごとのテーブルスペースの伸長は、ページの割り当てと解放のシミュレーションで動かす",
+    here: `読者が、伸ばす操作を選ぶ。数値を短く保つため、${MOST_MIB} MiB を超えるところまでは伸ばさない。テーブルごとのテーブルスペースの伸長は、ページの割り当てと解放のシミュレーションで動かす`,
   },
   {
     name: "undo テーブルスペースの最初の伸長",
@@ -71,8 +69,8 @@ export const scaled: { name: string; real: string; here: string }[] = [
     here: "どちらも既定の値で、確保した領域にはゼロを書く",
   },
   {
-    name: "伸ばせる大きさ",
-    real: "ディスクに空きがある限り伸ばせる",
-    here: `${MOST_MIB} MiB を超えるところまでは伸ばさない`,
+    name: "ディクショナリ用の共有テーブルスペース",
+    real: "テーブルごとのテーブルスペースと同じ規則で伸ばす",
+    here: "ファイルの名前、テーブルスペース ID、フラグだけを描き、大きさと伸長は描かない",
   },
 ];
