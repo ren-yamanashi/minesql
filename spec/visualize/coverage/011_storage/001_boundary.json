@@ -36,7 +36,7 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
   },
   "elements.session": {
-    "pages": ["boundary-operate"]
+    "reason": "Not shown yet: the session of the simulation notifies the start and the end of the statement, without instructing a start, a commit or a rollback"
   },
   "elements.ddlCommand": {
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
@@ -60,7 +60,7 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
   },
   "elements.btree": {
-    "pages": ["boundary-operate"]
+    "reason": "Not shown yet: the simulation draws the records of one secondary index, without saying that the B+Trees of the clustered index and the secondary indexes are the table"
   },
   "elements.log": {
     "reason": "Not shown yet: the simulation begins with a server that has started already"
@@ -84,7 +84,7 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
   },
   "relations.session-transaction": {
-    "pages": ["boundary-operate"]
+    "reason": "Not shown yet: the session of the simulation notifies the start and the end of the statement, without instructing a start, a commit or a rollback"
   },
   "relations.ddl-command-open-table": {
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
@@ -138,7 +138,7 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
   },
   "responsibilities.open-close": {
-    "pages": ["boundary-operate"]
+    "reason": "Not shown yet: the simulation opens the table and resets it, without closing it"
   },
   "responsibilities.full-scan": {
     "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
@@ -153,7 +153,7 @@
     "pages": ["boundary-operate"]
   },
   "responsibilities.transaction": {
-    "pages": ["boundary-operate"]
+    "reason": "Not shown yet: the simulation starts a transaction at the first read, without the commit and the rollback that the session instructs or the start with a consistent snapshot"
   },
   "responsibilities.ddl": {
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
@@ -189,7 +189,7 @@
     "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
   },
   "rationales.two-kinds-of-operations": {
-    "reason": "Not shown yet: every operation that the simulation shows is on one table, and those on the whole storage engine are not set against them"
+    "reason": "Not shown yet: the simulation shows the operations on one table and the notices of the statement, without saying that they are of two kinds"
   },
   "rationales.convert-in-engine": {
     "reason": "Not shown yet: the simulation shows that the storage engine converts a row before it returns it, without saying that the server does not know the format of the records"
@@ -237,7 +237,7 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
   },
   "rules.operations": {
-    "pages": ["boundary-operate"]
+    "reason": "Not shown yet: a step shows the row of its own operation, which makes 10 of the 28 rows, without the operations that no step requests"
   },
   "rules.pass-definition": {
     "pages": ["boundary-operate"]
@@ -423,7 +423,7 @@
     "reason": "Not shown yet: the simulation commits at the notice of the end of the statement, without comparing the commit of the server with that of the storage engine"
   },
   "rules.unused-refers-format": {
-    "reason": "Not shown yet: an unused opened table keeps its internal format in the picture, without a rule that says so"
+    "pages": ["boundary-operate"]
   },
   "rules.keep-format": {
     "reason": "Left out: the simulation says that it makes the internal format from the definition each time that it opens the table"

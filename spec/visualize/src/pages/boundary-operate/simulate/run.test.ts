@@ -6,7 +6,7 @@ import { flows, operationOf, rules } from "../model-text";
 import { ruleTitle } from "../rule-title";
 import { TABLE } from "../scale";
 import { type Conditions, type OpenedTable, sqlOf } from "../server";
-import { callsOf, hasBuffer } from "../testing/by-rules";
+import { callsOf, engineCompares, hasBuffer, isEquality } from "../testing/by-rules";
 import { saidIn, toSay } from "../testing/notes-by-rules";
 import { everyStatement, play, scenes } from "../testing/play";
 import { rulesOfCall } from "../testing/rules-of-call";
@@ -277,6 +277,22 @@ describe("run", { timeout: 60_000 }, () => {
       expect(calls[0].request?.takes).toContain(`a = ${conditions.isBackward ? high : low}、`);
       for (const { note, compared } of calls)
         if (compared !== undefined) expect(note).toContain(`範囲の終わり (a = ${conditions.isBackward ? low : high})`);
+    });
+  });
+
+  it("says of each returned row whether the server compared it with the end of the range, and what it found", () => {
+    return everyStatement(({ conditions, calls }) => {
+      // GIVEN
+      const isLeftToEngine = engineCompares(conditions) && !isEquality(conditions);
+
+      // THEN
+      for (const { note, compared, request } of calls) {
+        const givesRow = request?.gives?.isEnd === false;
+        expect(note.includes("越えていない")).toBe(compared?.isOutside === false);
+        expect(note.includes("次の行を要求しない")).toBe(compared?.isOutside === true);
+        expect(note.includes("ストレージエンジンが比べるので")).toBe(givesRow && isLeftToEngine);
+        expect(note.includes("範囲の終わりと比べない")).toBe(givesRow && compared === undefined && !isLeftToEngine);
+      }
     });
   });
 });

@@ -98,7 +98,7 @@ function prepareScan(trace: Trace, conditions: Conditions, table: Table): void {
     show(
       trace,
       { name: "インデックス条件を渡す", takes: "インデックス (a, b) と、b % 2 = 0", gives: { text: "なし" } },
-      "WHERE のうち、インデックスのカラムだけで判定できる b % 2 = 0 を渡す。ストレージエンジンは、レコードを読むたびに、この条件を判定する。",
+      "WHERE のうち、インデックスのカラムだけで判定できる b % 2 = 0 を渡す。ストレージエンジンは、範囲の中のレコードを読むたびに、この条件を判定する。",
       [],
       ["condition"],
     );

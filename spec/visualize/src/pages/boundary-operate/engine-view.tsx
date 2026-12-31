@@ -95,7 +95,7 @@ function Records({ frame, conditions, table }: Props) {
   const cursor = server.opened?.cursor;
   return (
     <div className="boundary-hidden">
-      <p className="boundary-hidden-name">ここから下は、サーバーから見えない</p>
+      <p className="boundary-hidden-name">ここから下は、サーバーから見えない部品</p>
       <h4>
         B+Tree: インデックス (a, b) のレコード <small>大きい数字が a、小さい数字が b</small>
       </h4>
@@ -126,7 +126,9 @@ export function EngineView(props: Props) {
     <section className="boundary-side is-engine">
       <h3>ストレージエンジン</h3>
       <div className={classOf("boundary-box boundary-opened", focus.includes("opened") && "is-focused")}>
-        <h4>t の開いたテーブル</h4>
+        <h4>
+          t の開いたテーブル <small>サーバーは、返った行が溜めた行かを知らされない</small>
+        </h4>
         {server.opened === undefined ? <p className="is-none">無い</p> : <Opened {...props} opened={server.opened} />}
       </div>
       <TransactionView frame={props.frame} />

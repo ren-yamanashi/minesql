@@ -32,7 +32,8 @@ function stopText(conditions: Conditions, { records }: Table, { read, stop, isFi
 
 /** Why the call prefetches, where it is the first to, or why it does not. */
 function prefetchText(conditions: Conditions, moves: number, { isFilling }: Reading): string[] {
-  if (conditions.isLocking) return ["ロック読み取りなので、続く行を先読みしない"];
+  if (conditions.isLocking)
+    return ["ロック読み取りなので、続く行を先読みしない (更新と削除が、開いたテーブルのカーソルの位置を使うため)"];
   if (isFilling && moves === 0)
     return [
       getsBuffer(conditions)
@@ -53,9 +54,18 @@ function skippedOf({ hasCondition }: Conditions, { records }: Table, { read, sto
   return checked.filter((at) => !meets(records[at]));
 }
 
+/** With an index condition, the row that the call returns is stored as well, and returned out of the stored rows. */
+function storedText(conditions: Conditions, { stored }: Reading): string[] {
+  if (stored.length === 0) return [];
+  const place = placeName(conditions);
+  return conditions.hasCondition
+    ? [`${place}に、条件に合う ${stored.length + 1} 行を溜め、そのうち最初の 1 行を返す`]
+    : [`返す行に続く ${stored.length} 行は、${place}に溜める`];
+}
+
 /** What the storage engine does in a call that reads the B+Tree. */
 export function readingText(conditions: Conditions, table: Table, moves: number, reading: Reading): string[] {
-  const { read, stored, stop } = reading;
+  const { read, stop } = reading;
   const skipped = skippedOf(conditions, table, reading).map((at) => `(${recordText(table.records[at])})`);
   const goesOn = moves > 0 && isPrefetching(conditions, moves - 1);
   return [
@@ -63,7 +73,7 @@ export function readingText(conditions: Conditions, table: Table, moves: number,
     ...prefetchText(conditions, moves, reading),
     ...(read.length > 0 ? [`B+Tree のレコードを ${read.length} 件読む`] : []),
     ...(skipped.length > 0 ? [`インデックス条件に合わない ${skipped.join(" と ")} は飛ばす`] : []),
-    ...(stored.length > 0 ? [`返す行に続く ${stored.length} 行は、${placeName(conditions)}に溜める`] : []),
+    ...storedText(conditions, reading),
     ...(stop === undefined ? [] : [stopText(conditions, table, reading)]),
   ];
 }

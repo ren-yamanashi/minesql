@@ -6,7 +6,8 @@ export type Said = {
   discarded?: number;
   read?: number;
   skipped: string[];
-  stored?: [number, string];
+  /** The rows that stay stored after the call, the place, and whether the returned row is said to be stored too. */
+  stored?: [number, string, boolean];
   stop?: Call["stop"];
   goesOn: boolean;
   prefetch?: string;
@@ -17,15 +18,23 @@ const numberIn = (note: string, sentence: RegExp): number | undefined => {
   return found === undefined ? undefined : Number(found);
 };
 
+function storedIn(note: string): Said["stored"] {
+  const after = /返す行に続く (\d+) 行は、(.+?)に溜める/.exec(note);
+  if (after !== null) return [Number(after[1]), after[2], false];
+  const all = /(レコードバッファ|8 行分のキャッシュ)に、条件に合う (\d+) 行を溜め、そのうち最初の 1 行を返す/.exec(
+    note,
+  );
+  return all === null ? undefined : [Number(all[2]) - 1, all[1], true];
+}
+
 export function saidIn(note: string): Said {
-  const stored = /返す行に続く (\d+) 行は、(.+?)に溜める/.exec(note);
   const stops = [/インデックスの端に着き/, /探したキーと一致しないので/, /越えているので、(溜める|読む|行を返さない)/];
   const stop = stops.findIndex((sentence) => sentence.test(note));
   return {
     discarded: numberIn(note, /残した (\d+) 行を 8 行分のキャッシュから捨てる/),
     read: numberIn(note, /B\+Tree のレコードを (\d+) 件読む/),
     skipped: note.match(/\(a = \d+、b = \d+\)/g) ?? [],
-    stored: stored === null ? undefined : [Number(stored[1]), stored[2]],
+    stored: storedIn(note),
     stop: stop < 0 ? undefined : ((stop + 1) as 1 | 2 | 3),
     goesOn: note.includes("カーソルの位置から読む"),
     prefetch:
@@ -56,7 +65,7 @@ export function toSay(conditions: Conditions, { records }: Table, call: Call, le
     stored:
       stored.length === 0
         ? undefined
-        : [stored.length, hasBuffer(conditions) ? "レコードバッファ" : "8 行分のキャッシュ"],
+        : [stored.length, hasBuffer(conditions) ? "レコードバッファ" : "8 行分のキャッシュ", conditions.hasCondition],
     stop,
     goesOn,
     prefetch: prefetchOf(conditions, call),
