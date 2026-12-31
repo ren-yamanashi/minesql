@@ -49,13 +49,19 @@ export class ByRules {
   version = 0;
   dropped = 0;
   outcome: Outcome;
-  private foreignKeys = new Map<string, string>();
+  /** The columns of the indexes and of the foreign keys, by name. */
+  indexes: Map<string, string>;
+  foreignKeys: Map<string, string>;
+  primaryKey: string[];
   private referenced?: string;
   private id = "id";
 
   constructor({ table }: Server) {
     this.columns = new Map(table.columns.map(({ name, type }) => [name, { type, addedAt: 0 }]));
     this.referenced = table.referenced;
+    this.primaryKey = [...table.primaryKey];
+    this.indexes = new Map(table.indexes.map(({ name, column }) => [name, column]));
+    this.foreignKeys = new Map(table.foreignKeys.map(({ name, column }) => [name, column]));
     for (const row of table.rows) {
       const values = new Map(table.columns.map((column) => [column.name, valueOf(row, column).value]));
       this.rows.set(Number(values.get("id")), { version: 0, values });
@@ -182,6 +188,21 @@ export class ByRules {
         known.type = change.type;
         return;
       }
+      case "add index":
+        this.indexes.set(change.name, change.column);
+        return;
+      case "drop index":
+        this.indexes.delete(change.name);
+        return;
+      case "add foreign key":
+        this.foreignKeys.set(change.name, change.column);
+        return;
+      case "drop foreign key":
+        this.foreignKeys.delete(change.name);
+        return;
+      case "add primary key":
+        this.primaryKey = [...change.columns];
+        return;
       default:
     }
   }
@@ -192,6 +213,9 @@ export class ByRules {
     for (const row of this.rows.values())
       row.values = new Map([...row.values].map(([name, value]) => [nameOf(name), value]));
     this.id = nameOf(this.id);
+    this.primaryKey = this.primaryKey.map(nameOf);
+    for (const keys of [this.indexes, this.foreignKeys])
+      for (const [key, column] of keys) keys.set(key, nameOf(column));
     if (this.referenced !== undefined) this.referenced = nameOf(this.referenced);
   }
 }

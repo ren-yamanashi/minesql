@@ -110,6 +110,32 @@ describe("run", { timeout: 60_000 }, () => {
     });
   });
 
+  it("has the keys that the changes call for", () => {
+    return everyOperation(({ now: { table }, expected }) => {
+      // WHEN
+      const columnsOf = (keys: Table["indexes"]) => keys.map(({ name, column }) => [name, column]);
+
+      // THEN
+      expect(columnsOf(table.indexes)).toEqual([...expected.indexes]);
+      expect(columnsOf(table.foreignKeys)).toEqual([...expected.foreignKeys]);
+      expect(table.primaryKey).toEqual(expected.primaryKey);
+    });
+  });
+
+  it("shows what an update does to an old record only where a column is newer than the record", () => {
+    return everyOperation(({ operation, before: { table }, frames }) => {
+      // GIVEN
+      if (operation.kind !== "update") return;
+
+      // WHEN
+      const version = table.rows.find((row) => idOf(table, row) === operation.id)?.version ?? 0;
+      const isOld = currentColumns(table).some(({ addedAt = 0 }) => addedAt > version);
+
+      // THEN
+      expect(rulesOf(frames)).toEqual([expect.stringMatching(isOld ? /^update-old-record/ : /^$/)]);
+    });
+  });
+
   it("leaves the records alone unless it makes the table anew", () => {
     return everyOperation(({ operation, before, now, expected }) => {
       // GIVEN
@@ -179,7 +205,60 @@ describe("run", { timeout: 60_000 }, () => {
         before.table.rows.map((_, at) => at + 1),
       );
       expect(inserting.every(({ server }) => server.isMarked)).toBe(true);
+      const cleared = frames.find(({ rules: shown }) => shown?.some(({ rule }) => rule === "clear-copy-mark"));
+      expect(cleared?.server.isMarked).toBe(false);
     });
+  });
+
+  it("reads the kept default for COPY only where a record is older than a column", () => {
+    // GIVEN
+    const added = after(startServer(), [alter(addColumn)]);
+
+    // WHEN
+    const frames = run(added, { kind: "alter", changes: [dropColumn], algorithm: "COPY" });
+
+    // THEN
+    expect(rulesOf(frames).filter((shown) => shown.startsWith("copy-insert"))).toEqual([
+      "copy-insert read-old-record",
+      "copy-insert read-old-record",
+      "copy-insert read-old-record",
+    ]);
+  });
+
+  it("checks the rows for a foreign key that comes with another change", () => {
+    // WHEN
+    const frames = run(startServer(), alter(addColumn, { kind: "add foreign key", name: "f1", column: "a" }));
+
+    // THEN
+    expect(rulesOf(frames).filter((shown) => shown === "copy-insert alter-method/rows.8")).toHaveLength(3);
+  });
+
+  it("records in the DDL log each index that a statement drops", () => {
+    // GIVEN
+    const indexed = after(startServer(), [alter({ kind: "add index", name: "i2", column: "c" })]);
+
+    // WHEN
+    const frames = run(
+      indexed,
+      alter({ kind: "drop index", name: "i1", column: "a" }, { kind: "drop index", name: "i2", column: "c" }),
+    );
+
+    // THEN
+    const logs = frames.map(({ server }) => server.log);
+    expect(logs).toContainEqual(["i1 の B+Tree の解放", "i2 の B+Tree の解放"]);
+  });
+
+  it("names INPLACE as the reason only for a RENAME COLUMN with ALGORITHM=INPLACE", () => {
+    // GIVEN
+    const changes: Change[] = [{ kind: "rename column", column: "c", to: "b" }];
+
+    // WHEN
+    const judged = ([undefined, "INSTANT", "INPLACE"] as const).map(
+      (algorithm) => rulesOf(run(startServer(), { kind: "alter", changes, algorithm }))[1],
+    );
+
+    // THEN
+    expect(judged).toEqual(["", "", "method-by-algorithm/rows.2"]);
   });
 
   it("keeps the old table until the DDL log is replayed after the commit", () => {
@@ -510,6 +589,16 @@ describe("run", { timeout: 60_000 }, () => {
         [3, 20, "yy"],
       ]);
       expect(lastOf(frames).table.rows.map(({ values }) => values)).toEqual(sorted);
+      const steps = frames.flatMap(({ path }) => path.filter(({ flow }) => flow === "build-index"));
+      expect(steps.map(({ step }) => step)).toEqual([
+        "is-order-kept",
+        "scan",
+        "sort",
+        "bulk-load",
+        "flush-pages",
+        "is-mark-skipped",
+        "write-load-mark",
+      ]);
     });
 
     it("stops COPY at the row whose value has no parent, and drops the intermediate table", () => {
