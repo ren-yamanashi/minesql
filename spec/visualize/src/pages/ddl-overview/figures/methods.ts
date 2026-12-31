@@ -58,11 +58,5 @@ export const methodsFigure: Figure = {
     { x: 40, y: REBUILT + 86, text: "ADD PRIMARY KEY (DROP PRIMARY KEY と同時に指定)" },
     { x: 40, y: COPIED + 86, text: "MODIFY COLUMN による型の変更、ADD FOREIGN KEY" },
     { x: OLD, y: COPIED + 86, text: "サーバーがコピーの前に印を付けさせ、挿入で undo ログと行ロックを省く" },
-    { x: 40, y: 690, text: "1 つの ALTER TABLE に INSTANT でできない変更が 1 つでもあれば、全体を INSTANT にしない" },
-    {
-      x: 40,
-      y: 716,
-      text: "ADD COLUMN と DROP COLUMN も、テーブルが空のときや、カラムの数が上限を超えるときなどは、INPLACE でテーブルを作り直す",
-    },
   ],
 };
