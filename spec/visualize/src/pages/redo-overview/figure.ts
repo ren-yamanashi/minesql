@@ -9,8 +9,9 @@ export type FigureBox = Box & {
   /**
    * An area holds other boxes, and has its name at the top left.
    * Outside is what the module of the page does not own, full is a part with bytes in it, and free is one without.
+   * A label is the name of a line, drawn without a border so that it does not look like a part.
    */
-  kind?: "area" | "outside" | "full" | "free";
+  kind?: "area" | "outside" | "full" | "free" | "label";
   /** The name of the place that the box opens, inside the place of the picture. */
   opens?: string;
   /** What does not take place under the values that the reader chose on the page. */

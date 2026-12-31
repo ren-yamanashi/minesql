@@ -237,7 +237,7 @@
     "pages": ["lock-operate", "lock-questions"]
   },
   "rules.rc-release-unmatched": {
-    "pages": ["lock-operate", "lock-questions"]
+    "pages": ["lock-overview", "lock-operate", "lock-questions"]
   },
   "rules.rc-release-delete-marked": {
     "pages": ["lock-operate", "lock-questions"]
@@ -255,10 +255,10 @@
     "pages": ["lock-operate"]
   },
   "rules.locks-by-statement": {
-    "pages": ["lock-operate"]
+    "pages": ["lock-overview", "lock-operate"]
   },
   "rules.modified-implicit": {
-    "pages": ["lock-operate", "lock-questions"]
+    "pages": ["lock-overview", "lock-operate", "lock-questions"]
   },
   "rules.duplicate-check": {
     "pages": ["lock-operate", "lock-questions"]
@@ -351,10 +351,10 @@
     "pages": ["lock-overview", "lock-operate"]
   },
   "rules.same-transaction-no-conflict": {
-    "pages": ["lock-operate", "lock-questions"]
+    "pages": ["lock-overview", "lock-operate", "lock-questions"]
   },
   "rules.wait-by-kind": {
-    "pages": ["lock-operate"]
+    "pages": ["lock-overview", "lock-operate"]
   },
   "rules.supremum-request": {
     "pages": ["lock-overview", "lock-operate"]
