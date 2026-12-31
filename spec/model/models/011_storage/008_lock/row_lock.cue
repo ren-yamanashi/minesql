@@ -167,5 +167,6 @@ rules: {
 		]
 		source:           {section: "行ロック", lines: [106, 107, 108, 109]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "行ロックの前にテーブルへ意図ロックを取る"}]
 	}
 }

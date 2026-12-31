@@ -57,7 +57,7 @@ function enoughRules(held: RowLock, key: number): RuleRef[] {
     key === SUPREMUM
       ? { rule: "stronger-lock-supremum" }
       : { rule: "stronger-lock-kinds", part: `rows.${HELD_ROWS.indexOf(held.kind) + 1}` };
-  return [{ rule: "stronger-lock-search" }, { rule: "stronger-lock-match" }, kinds];
+  return [{ rule: "stronger-lock-search" }, { rule: "stronger-lock-match" }, { rule: "mode-strength" }, kinds];
 }
 
 type Asked = {
@@ -133,11 +133,19 @@ export function requestLock(trace: Trace, { request, key, isImplicitEnough = fal
   const overtakes = overtaken.length === 0 ? [] : [{ rule: "overtake-waiting-x" }];
   const checked = [...NO_SHORTCUT, "is-next-key-with-record-lock:no"];
   if (blocker !== undefined) {
+    const weaker = queueOf(server, key).find(
+      (lock) => lock.owner === owner && !isAsStrong(lock.mode, mode) && gives(lock.kind, kind, key),
+    );
+    const short = weaker === undefined ? "" : `${owner} が持つ ${lockName(weaker)}は、${mode} の要求には足りない。`;
     trace.server = enqueue(server, request, key);
     show(
       [...steps(...checked, "has-conflict:yes", "create-waiting"), ...visits("wait-and-detect", "enqueue")],
-      `${heldText(blocker)}と衝突する。待ちの相手は ${blocker.owner}`,
-      [...overtakes, ...blockedReasons(request, blocker, key)],
+      `${short}${heldText(blocker)}と衝突する。待ちの相手は ${blocker.owner}`,
+      [
+        ...(weaker === undefined ? [] : [{ rule: "mode-strength" }]),
+        ...overtakes,
+        ...blockedReasons(request, blocker, key),
+      ],
     );
     startWait(trace, owner, key, blocker.owner);
     return "waiting";

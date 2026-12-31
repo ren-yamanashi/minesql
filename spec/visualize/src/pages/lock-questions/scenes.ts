@@ -24,6 +24,10 @@ export const scenes: readonly Scene[] = [
       { id: "auto-increment", text: "1 つの INSERT の AUTO_INCREMENT の値が、続き番号にならないのはなぜ？" },
     ],
   },
+  {
+    title: "MySQL との違い",
+    questions: [{ id: "unlike-mysql", text: "MySQL の行ロックと、どこが違う？" }],
+  },
 ];
 
 export const questions: readonly Question[] = scenes.flatMap((scene) => scene.questions);

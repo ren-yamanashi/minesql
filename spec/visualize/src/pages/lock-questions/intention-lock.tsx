@@ -1,3 +1,4 @@
+import { Box, Label, Picture } from "../buffer-questions/shapes";
 import { type Difference, Versus } from "../buffer-questions/tables";
 import type { Answer } from "../questions/answer";
 
@@ -23,6 +24,40 @@ const definition: Difference[] = [
     minesql: "メタデータロックで直列化する",
   },
 ];
+
+const DEFINITION = 4;
+const RECORDS = 170;
+const WIDTH = 158;
+
+/** What each of the two locks guards, and who takes which. */
+function Guards() {
+  return (
+    <Picture
+      width={332}
+      height={222}
+      label="行を変えるトランザクションは、共有のメタデータロックと行ロックを取る。テーブル全体を変える操作は、排他のメタデータロックを取る。共有と排他は衝突するので、操作はトランザクションの終わりを待つ"
+    >
+      <Box
+        x={DEFINITION}
+        y={4}
+        width={WIDTH}
+        height={40}
+        lines={["メタデータロック", "テーブルの定義を守る"]}
+        kind="memory"
+      />
+      <Box x={RECORDS} y={4} width={WIDTH} height={40} lines={["行ロック", "レコードを守る"]} kind="memory" />
+      <Label x={DEFINITION + WIDTH / 2} y={58} text="データディクショナリが持つ" isMuted />
+      <Label x={RECORDS + WIDTH / 2} y={58} text="ロックテーブルが持つ" isMuted />
+      <Label x={DEFINITION} y={84} text="行を変えるトランザクション" anchor="start" isStrong />
+      <Box x={DEFINITION} y={90} width={WIDTH} height={30} lines={["共有で取る"]} isMarked />
+      <Box x={RECORDS} y={90} width={WIDTH} height={30} lines={["取る"]} />
+      <Label x={DEFINITION} y={142} text="テーブル全体を変える操作" anchor="start" isStrong />
+      <Box x={DEFINITION} y={148} width={WIDTH} height={30} lines={["排他で取る"]} kind="dirty" isMarked />
+      <Label x={DEFINITION} y={198} text="共有と排他は衝突する" anchor="start" />
+      <Label x={DEFINITION} y={214} text="操作は、トランザクションの終わりを待つ" anchor="start" />
+    </Picture>
+  );
+}
 
 export const intentionLock: Answer = {
   lead: (
@@ -53,7 +88,12 @@ export const intentionLock: Answer = {
       id: "definition",
       when: "テーブル全体を変える",
       then: "メタデータロックで直列化する",
-      figure: <Versus differences={definition} />,
+      figure: (
+        <>
+          <Guards />
+          <Versus differences={definition} />
+        </>
+      ),
       effect: "この操作のためにも、テーブルロックは要らない",
       details: [{ rule: "no-table-lock" }],
     },

@@ -230,6 +230,7 @@ rules: {
 		]
 		source:           {section: "挿入", lines: [340]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "INSERT ... ON DUPLICATE KEY UPDATE と REPLACE で、共有の代わりに排他のロックを取る。セカンダリインデックスでは、次のレコードにも排他のネクストキーロックを取る"}]
 	}
 	"duplicate-check-read-committed": {
 		of:        "lock.rowLock"
