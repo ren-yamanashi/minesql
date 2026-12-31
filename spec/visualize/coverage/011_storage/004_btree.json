@@ -252,7 +252,7 @@
     "pages": ["operate"]
   },
   "terms.pessimistic-update": {
-    "reason": "Not shown yet: the simulation plays the two steps of the definition after an update switches to the pessimistic mode (it removes the old record, then inserts the new one) without the name of the term. The questions write the name once, in a note of the rule about a delete-marked record of the same key, without its definition"
+    "pages": ["operate"]
   },
   "terms.underflow": {
     "pages": ["operate"]
@@ -702,7 +702,7 @@
     "pages": ["operate", "questions"]
   },
   "rules.early-split-before-raise": {
-    "reason": "Not shown yet: the simulation judges the early split on the leaf node and only then raises the tree, after which it notes that the node has no last insert position. No step or note says that the judgement uses the last insert position from before the raise, and the questions show the rule of the early split alone"
+    "pages": ["operate"]
   },
   "rules.split-propagate": {
     "pages": ["operate", "questions"]

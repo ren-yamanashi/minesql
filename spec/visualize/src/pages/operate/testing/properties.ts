@@ -973,6 +973,23 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
       });
     },
 
+  "names that the early split is judged before the tree grows exactly where an insert splits the root early, while the root is still a leaf":
+    ({ frames }) => {
+      frames.forEach(({ tree, focus, rules = [] }, at) => {
+        const isEarlyAtRoot = rules.some(({ rule }) => rule === "early-split") && focus?.nodes?.[0] === tree.root;
+        expectEqual(
+          rules.some(({ rule }) => rule === "early-split-before-raise"),
+          isEarlyAtRoot,
+        );
+        if (!isEarlyAtRoot) return;
+        expectEqual(findNode(tree, tree.root).level, 0);
+        expectEqual(
+          frames.slice(at).some((frame) => passes(frame, "raise")),
+          true,
+        );
+      });
+    },
+
   "names the upper limit of an estimate as the specification says": ({ before, operation, frames }) => {
     if (operation.kind !== "estimate") return;
     const named = frames.flatMap(({ rules = [] }) => rules.filter(({ rule }) => rule === "estimate-upper-limit"));
