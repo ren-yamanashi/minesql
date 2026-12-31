@@ -450,7 +450,7 @@
     "pages": ["buffer-operate"]
   },
   "rules.restore-pace": {
-    "reason": "Not shown yet: the restart in the simulation reads the pages back one after another, without a step that checks for other work and waits"
+    "pages": ["buffer-operate"]
   },
   "rules.dump-enabled": {
     "pages": ["buffer-questions"]
@@ -507,19 +507,19 @@
     "pages": ["buffer-operate"]
   },
   "rules.wake-cleaner": {
-    "pages": ["buffer-questions"]
+    "pages": ["buffer-questions", "buffer-operate"]
   },
   "rules.lookup-before-register": {
-    "pages": ["buffer-questions"]
+    "pages": ["buffer-questions", "buffer-operate"]
   },
   "rules.registered-meanwhile": {
-    "pages": ["buffer-questions"]
+    "pages": ["buffer-questions", "buffer-operate"]
   },
   "rules.read-latch": {
-    "pages": ["buffer-questions"]
+    "pages": ["buffer-questions", "buffer-operate"]
   },
   "rules.wait-for-read": {
-    "pages": ["buffer-questions"]
+    "pages": ["buffer-questions", "buffer-operate"]
   },
   "rules.free-block-attempts": {
     "pages": ["buffer-operate"]
@@ -567,7 +567,7 @@
     "pages": ["buffer-operate", "buffer-questions"]
   },
   "rules.stay-in-lru-if-pinned": {
-    "pages": ["buffer-questions"]
+    "pages": ["buffer-questions", "buffer-operate"]
   },
   "rules.checkpoint-advance": {
     "pages": ["redo-checkpoint-operate"]

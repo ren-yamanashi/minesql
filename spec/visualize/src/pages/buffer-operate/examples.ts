@@ -49,6 +49,11 @@ export const examples: readonly Example[] = [
     pool: after(full, modifies(...tailOf(full, 3))),
     operation: { kind: "read", page: 14 },
   },
+  {
+    title: "別のスレッドと同時に、ページ 9 を読む",
+    pool: startingPool,
+    operation: { kind: "read", page: 9, other: "registers" },
+  },
   { title: "Old Sublist のページ 14 を、続けてもう 1 度読む", pool: evicted, operation: { kind: "read", page: 14 } },
   {
     title: "Old Sublist のページ 14 を 1 秒後にもう 1 度読む",
@@ -60,6 +65,12 @@ export const examples: readonly Example[] = [
     // Dirty pages in both sublists: one within the depth from the tail, the others for the flush list
     pool: after(settled, modifies(1, 2, 3, tailOf(settled, 2)[0])),
     operation: { kind: "clean" },
+  },
+  {
+    title: "ページクリーナーが LRU リストの末尾から書き出す間に、別のスレッドがそのページを読む",
+    // A dirty page within the depth from the tail, which the round writes from the LRU list
+    pool: after(settled, modifies(1, 2, 3, tailOf(settled, 2)[0])),
+    operation: { kind: "clean", other: "reads" },
   },
   {
     title: "ダーティーページが多いときに、ページクリーナーが 1 周する",

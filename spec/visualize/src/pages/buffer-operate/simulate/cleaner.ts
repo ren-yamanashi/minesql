@@ -26,8 +26,8 @@ function writeFromFlushList(trace: Trace, ids: readonly number[], writtenBefore:
   endBatch(trace, batch);
 }
 
-/** Looks at the tail of the LRU list, and gives the number of pages it writes. */
-function cleanLruTail(trace: Trace): number {
+/** Looks at the tail of the LRU list, and gives the number of pages it writes. With `isRead`, another thread reads the first of them meanwhile. */
+function cleanLruTail(trace: Trace, isRead: boolean): number {
   const tail = trace.pool.lru.slice(-CLEANER_DEPTH).reverse();
   trace.show({
     path: steps("scan-lru"),
@@ -45,7 +45,7 @@ function cleanLruTail(trace: Trace): number {
     rules: [{ rule: "lru-scan-action" }, { rule: "lru-scan-stop" }],
     focus: { scanned: tail, parts: ["free"] },
   });
-  const batch: Batch = { from: "lru", ids: [] };
+  const batch: Batch = { from: "lru", ids: [], isRead };
   let count = 0;
   for (const id of tail) {
     if (!goesOn(trace)) break;
@@ -142,7 +142,7 @@ function askedOf(trace: Trace, target: number): number[] {
 const TIMED = "前の 1 秒ごとの周から 1 秒たって始めた周なので、";
 
 /** A round with work of the server: the pages to write, the tail of the LRU list, then the tail of the flush list. */
-function activeRound(trace: Trace, isTimed: boolean): number {
+function activeRound(trace: Trace, isTimed: boolean, isRead: boolean): number {
   trace.show({ path: steps("is-active:yes"), note: "前の 1 秒ごとの周より後に、ページの読み込みか変更があった" });
   let target = 0;
   if (isTimed) {
@@ -160,7 +160,7 @@ function activeRound(trace: Trace, isTimed: boolean): number {
       rules: [{ rule: "woken-round" }],
     });
   }
-  const fromLru = cleanLruTail(trace);
+  const fromLru = cleanLruTail(trace, isRead);
   const targets = askedOf(trace, target);
   writeFromFlushList(trace, targets, fromLru);
   return fromLru + targets.length;
@@ -194,8 +194,8 @@ function idleRound(trace: Trace): number {
   return targets.length;
 }
 
-/** One round of the page cleaner: a second after the round before, or sooner when a thread without a free block woke it. */
-export function cleanerRound(trace: Trace, isTimed: boolean): void {
+/** One round of the page cleaner: a second after the round before, or sooner when a thread without a free block woke it. With `isRead`, another thread reads a page that the round writes from the tail of the LRU list. */
+export function cleanerRound(trace: Trace, isTimed: boolean, isRead = false): void {
   const { isActive } = trace.pool;
   if (isTimed) {
     trace.pool = { ...trace.pool, clock: trace.pool.clock + 1, isActive: false, isWoken: false };
@@ -214,7 +214,7 @@ export function cleanerRound(trace: Trace, isTimed: boolean): void {
     });
   }
   // A thread that wakes the page cleaner asked for a page, so a woken round has work of the server
-  const count = isActive || !isTimed ? activeRound(trace, isTimed) : idleRound(trace);
+  const count = isActive || !isTimed ? activeRound(trace, isTimed, isRead) : idleRound(trace);
   const last = trace.frames.at(-1);
   if (last !== undefined) last.result = count === 0 ? "書き出したページは無い" : `${count} ページを書き出した`;
 }

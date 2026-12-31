@@ -65,4 +65,9 @@ export const scaled: { name: string; real: string; here: string }[] = [
   { name: "ダブルライトのバッチに積めるページ数", real: "128", here: `${BATCH_PAGES}` },
   { name: "先読みの単位", real: "64 ページ (ブロックが 8192 個のとき)", here: `${AHEAD_UNIT} ページ` },
   { name: "先読みで許す外れの数", real: "8 (閾値が既定の 56 のとき)", here: `${AHEAD_MISSES}` },
+  {
+    name: "スレッド",
+    real: "多くのスレッドが同時にページを要求する",
+    here: "1 つの操作を 1 つのスレッドが行う。別のスレッドが割り込む場面は、「別のスレッドと同時に読む」と「1 周の書き出しの間に、別のスレッドが読む」で見られる",
+  },
 ];

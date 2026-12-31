@@ -136,6 +136,19 @@ export function insertRead(pool: Pool, page: number): Pool {
   return setBlock({ ...added, lru: [...pool.lru.slice(0, at), id, ...pool.lru.slice(at)] }, id, { page, io: "none" });
 }
 
+/** Puts the block at the head of the free list in for the page, as another thread does while a thread has the ready block. */
+export const insertByOther = (pool: Pool, page: number): Pool => ({
+  ...insertRead(takeFree(pool), page),
+  ready: pool.ready,
+});
+
+/** Gives the ready block back to the head of the free list. */
+export function giveBack(pool: Pool): Pool {
+  const { ready } = pool;
+  if (ready === undefined) throw new Error("no ready block");
+  return { ...pool, ready: undefined, free: [ready, ...pool.free] };
+}
+
 /** Takes the page out of a block of the LRU list, which then is ready or goes to the head of the free list. */
 export function evict(pool: Pool, id: number, to: "ready" | "free"): Pool {
   const { page } = blockOf(pool, id);

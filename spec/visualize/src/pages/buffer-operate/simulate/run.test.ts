@@ -888,26 +888,224 @@ describe("run, of a restart", () => {
     expect(restarted.blocks.filter(({ accessedAt }) => accessedAt !== undefined)).toEqual([]);
     expect(taggedIn(restarted)).toEqual([]);
   });
+
+  it("says at the end of the reading back that the page IDs were too few for a check for other work", () => {
+    // GIVEN a full pool, whose dump file gets the most page IDs
+
+    // WHEN
+    const frames = run(full, restart);
+
+    // THEN
+    const restored = last(frames).lru.length;
+    expect(restored).toBe(3);
+    expect(restored).toBeLessThan(IO_CAPACITY);
+    expect(rulesOf(frames.slice(-1))).toEqual(["restore-pace"]);
+    expect(frames.at(-1)?.note).toContain(
+      `処理したページ ID は ${restored} 個で、I/O 容量の ${IO_CAPACITY} 個に届かない`,
+    );
+  });
 });
 
-const operations = fc.array(
+describe("run, with another thread", () => {
+  const behind = (page: number): Operation => ({ kind: "read", page, other: "registers" });
+  const written: Operation = { kind: "clean", other: "reads" };
+
+  it("has a thread that finds its page registered meanwhile give its block back and wait for the read of the other thread", () => {
+    // GIVEN a pool without the page 9, whose free list has a block for each of the two threads
+    const pool = after(startPool(), reads(2));
+    const [mine, theirs] = pool.free;
+
+    // WHEN
+    const frames = run(pool, behind(9));
+
+    // THEN the other thread registers the page while this thread has a block ready
+    const registered = frames.find(({ isByOther }) => isByOther) as Frame;
+    expect(registered.pool.ready).toBe(mine);
+    expect(registered.pool.table[9]).toBe(theirs);
+    // THEN this thread gives its block back before it pins the block that is being read
+    const waiting = frames.find((frame) => rulesOf([frame]).includes("wait-for-read")) as Frame;
+    expect(waiting.pool.ready).toBeUndefined();
+    expect(waiting.pool.free[0]).toBe(mine);
+    // THEN it waits with a pin for the X latch of the read, and both threads then read with an S latch
+    expect(statesOf(frames.slice(frames.indexOf(registered)), theirs)).toEqual([
+      "read/X/0",
+      "read/X/1",
+      "none/undefined/1",
+      "none/S/1",
+      "none/S/2",
+      "none/S/1",
+      "none/undefined/0",
+    ]);
+    expect(frames.filter(({ isByOther }) => isByOther)).toHaveLength(4);
+    expect(rulesOf(frames)).toEqual(expect.arrayContaining(["lookup-before-register", "registered-meanwhile"]));
+    // THEN the two threads pass between them the steps of a read of the page by one thread
+    expect(stepsOf(frames)).toEqual(stepsOf(run(pool, { kind: "read", page: 9 })));
+    expect(blockOf(last(frames), theirs).accessedAt).toBe(pool.clock);
+    expect(last(frames).table[9]).toBe(theirs);
+    expect(last(frames).free[0]).toBe(mine);
+    expect(frames.at(-1)?.result).toBe(`ブロック ${theirs} のページ 9 を読んだ`);
+    expect(problemsOf(last(frames))).toEqual([]);
+    expect(missingEdgesIn(bufferFlows, frames)).toEqual([]);
+  });
+
+  it("has no other thread register a page that the pool has, or that leaves no free block for one of the two threads", () => {
+    // GIVEN pools with two free blocks, with one, and with none
+    const two = after(startPool(), reads(...APART.slice(0, BLOCKS - 2)));
+    const one = after(startPool(), reads(...APART.slice(0, BLOCKS - 1)));
+
+    // WHEN
+    const ofTwo = run(two, behind(ABSENT));
+    const ofKnown = run(two, behind(APART[0]));
+    const ofOne = run(one, behind(ABSENT));
+    const ofNone = run(full, behind(ABSENT));
+
+    // THEN
+    expect(two.free).toHaveLength(2);
+    expect(ofTwo).not.toEqual([]);
+    expect([ofKnown, ofOne, ofNone]).toEqual([[], [], []]);
+  });
+
+  it("holds the X latch of a block for as long as a page is read into it, for a request and for a read-ahead", () => {
+    // GIVEN a pool whose next read of the page 4 reads the unit after it ahead
+    const pool = after(startPool(), reads(1, 2, 3));
+
+    // WHEN
+    const frames = run(pool, { kind: "read", page: 4 });
+
+    // THEN
+    const read = frames.flatMap(({ pool: shown }) => shown.blocks.filter(({ io }) => io === "read"));
+    expect(new Set(read.map(({ page }) => page))).toEqual(new Set([4, 5, 6, 7, 8]));
+    expect(read.filter(({ latch }) => latch !== "X")).toEqual([]);
+    expect(readLatchProblemsIn(pool, frames)).toEqual([]);
+    const requested = frames.filter(({ path }) => path.some(({ flow }) => flow === "request-page"));
+    const ahead = frames.filter(({ path }) => path.some(({ flow }) => flow === "read-ahead"));
+    expect(rulesOf(requested)).toContain("read-latch");
+    expect(rulesOf(ahead)).toContain("read-latch");
+  });
+
+  it("leaves in the LRU list a block that another thread pinned while the page cleaner wrote its page from the tail", () => {
+    // GIVEN a dirty page within the depth from the tail of the LRU list of a full pool
+    const [page] = pagesOf(settled, settled.lru.slice(-2)) as number[];
+    const pool = after(settled, modifies(1, 2, 3, page));
+    const id = pool.table[page];
+
+    // WHEN
+    const alone = run(pool, { kind: "clean" });
+    const frames = run(pool, written);
+
+    // THEN the round alone frees the block, and names the rule of the freed block alone
+    expect(last(alone).free).toContain(id);
+    const freed = alone.find((frame) => stepsOf([frame]).includes("to-free")) as Frame;
+    expect(rulesOf([freed])).toEqual(["free-removes-from-table"]);
+    expect(freed.text).toBeUndefined();
+    // THEN the other thread pins the block while it is written, and the block stays with its clean page
+    const others = frames.filter(({ isByOther }) => isByOther);
+    const [entered, left] = [others[0], others.at(-1) as Frame];
+    expect(statesOf(frames.slice(frames.indexOf(entered)), id)).toEqual([
+      "write/SX/1",
+      "none/SX/1",
+      "none/S/1",
+      "none/undefined/0",
+    ]);
+    const kept = frames.find((frame) => rulesOf([frame]).includes("stay-in-lru-if-pinned")) as Frame;
+    expect(stepsOf([kept])).toEqual(["is-lru:yes", "to-free"]);
+    expect(rulesOf([kept])).toEqual(["stay-in-lru-if-pinned"]);
+    expect(kept.text).toBe(`Pin が増えたブロック ${id} を、フリーリストへ戻さず LRU リストに残す`);
+    expect(kept.note).toContain(`ブロック ${id} は書き出しの間に別のスレッドが Pin を増やしたので、戻さずに`);
+    expect(kept.pool.lru).toContain(id);
+    // THEN the read moves the block of the Old Sublist to the head, as an access of a thread does
+    expect(isOld(entered.pool, id)).toBe(true);
+    expect(stepsOf(others)).toEqual(["in-table:yes", "pin-latch", "is-evicted:yes", "is-old:yes", "promote"]);
+    expect(last(frames).lru[0]).toBe(id);
+    // THEN the next round sees the read as work of the server, which the round alone does not leave
+    expect(stepsOf(run(last(frames), { kind: "clean" }))).toContain("is-active:yes");
+    expect(stepsOf(run(last(alone), { kind: "clean" }))).toContain("is-active:no");
+    expect(frames.indexOf(left)).toBeGreaterThan(frames.indexOf(kept));
+    expect(last(frames).table[page]).toBe(id);
+    expect(last(frames).flush).not.toContain(id);
+    expect(last(frames).disk[page]).toBe(blockOf(pool, id).newestLsn);
+    // THEN the rest of the round is that of the round alone
+    expect(last(frames).lru.filter((one) => one !== id)).toEqual(last(alone).lru);
+    expect(frames.at(-1)?.result).toBe(alone.at(-1)?.result);
+    expect(problemsOf(last(frames))).toEqual([]);
+    expect(latchProblemsIn(pool, frames)).toEqual([]);
+    expect(missingEdgesIn(bufferFlows, frames)).toEqual([]);
+  });
+
+  it("gives back to the free list the other block of a batch whose first block another thread pinned", () => {
+    // GIVEN two dirty pages within the depth from the tail of the LRU list of a full pool
+    const [freedPage, keptPage] = pagesOf(settled, settled.lru.slice(-3, -1)) as number[];
+    const pool = after(settled, modifies(freedPage, keptPage));
+    const [freed, kept] = [pool.table[freedPage], pool.table[keptPage]];
+
+    // WHEN
+    const frames = run(pool, written);
+
+    // THEN the step that gives the blocks back names both blocks and both rules
+    const given = frames.find((frame) => stepsOf([frame]).includes("to-free")) as Frame;
+    expect(given.text).toBe(`Pin が増えたブロック ${kept} を LRU リストに残し、ブロック ${freed} をフリーリストへ戻す`);
+    expect(given.note).toContain(`ブロック ${freed} からページ ${freedPage} を外し`);
+    expect(rulesOf([given])).toEqual(["free-removes-from-table", "stay-in-lru-if-pinned"]);
+    expect(given.pool.free).toContain(freed);
+    expect(given.pool.table[freedPage]).toBeUndefined();
+    expect(given.pool.lru).toContain(kept);
+    expect(last(frames).table[keptPage]).toBe(kept);
+    expect(problemsOf(last(frames))).toEqual([]);
+    expect(latchProblemsIn(pool, frames)).toEqual([]);
+  });
+
+  it("has no other thread read a written page in a round that writes no page from the tail of the LRU list", () => {
+    // GIVEN a pool without a page, a full pool whose tail is clean, and one whose dirty pages are out of the depth from the tail
+    const apart = after(settled, modifies(1, 2, 3));
+
+    // WHEN
+    const ofEmpty = run(startPool(), written);
+    const ofClean = run(full, written);
+    const ofApart = run(apart, written);
+
+    // THEN
+    expect([ofEmpty, ofClean, ofApart]).toEqual([[], [], []]);
+    expect(run(full, { kind: "clean" })).not.toEqual([]);
+    // THEN the round alone of the last pool writes its pages, all from the flush list
+    const alone = run(apart, { kind: "clean" });
+    expect(Object.keys(last(alone).disk).map(Number)).toEqual([1, 2, 3]);
+    expect(stepsOf(alone)).not.toContain("to-free");
+  });
+});
+
+const alone = [
+  {
+    weight: 16,
+    arbitrary: fc.record({ kind: fc.constant("read" as const), page: fc.integer({ min: 1, max: PAGES }) }),
+  },
+  {
+    weight: 16,
+    arbitrary: fc.record({ kind: fc.constant("modify" as const), page: fc.integer({ min: 1, max: PAGES }) }),
+  },
+  { weight: 4, arbitrary: fc.constant({ kind: "clean" as const }) },
+  { weight: 4, arbitrary: fc.constant({ kind: "wake" as const }) },
+  { weight: 4, arbitrary: fc.constant({ kind: "wait" as const }) },
+  // A restart empties the pool, so with more of them the pool seldom fills up
+  { weight: 1, arbitrary: fc.constant({ kind: "restart" as const }) },
+];
+// By the default size the lists have 10 operations at most
+const LENGTH = { maxLength: 60, size: "max" } as const;
+const operations = fc.array(fc.oneof(...alone), LENGTH);
+/** The operations with those that another thread takes part in. An operation that cannot run on its pool leaves no frame. */
+const withOthers: fc.Arbitrary<Operation[]> = fc.array(
   fc.oneof(
+    ...alone,
     {
-      weight: 16,
-      arbitrary: fc.record({ kind: fc.constant("read" as const), page: fc.integer({ min: 1, max: PAGES }) }),
+      weight: 8,
+      arbitrary: fc.record({
+        kind: fc.constant("read" as const),
+        page: fc.integer({ min: 1, max: PAGES }),
+        other: fc.constant("registers" as const),
+      }),
     },
-    {
-      weight: 16,
-      arbitrary: fc.record({ kind: fc.constant("modify" as const), page: fc.integer({ min: 1, max: PAGES }) }),
-    },
-    { weight: 4, arbitrary: fc.constant({ kind: "clean" as const }) },
-    { weight: 4, arbitrary: fc.constant({ kind: "wake" as const }) },
-    { weight: 4, arbitrary: fc.constant({ kind: "wait" as const }) },
-    // A restart empties the pool, so with more of them the pool seldom fills up
-    { weight: 1, arbitrary: fc.constant({ kind: "restart" as const }) },
+    { weight: 8, arbitrary: fc.constant({ kind: "clean" as const, other: "reads" as const }) },
   ),
-  // By the default size the lists have 10 operations at most
-  { maxLength: 60, size: "max" },
+  LENGTH,
 );
 
 /** What breaks the shape of a buffer pool between two operations, or nothing. */
@@ -961,15 +1159,37 @@ function latchProblemsIn(pool: Pool, frames: readonly Frame[]): string[] {
   });
 }
 
-/** The steps that release the X latch of a block before the block has the LSN of the change and is in the flush list. */
+/**
+ * The steps that release the X latch of a block before the block has the LSN of the change and is in the flush list.
+ * The X latch of a block that is being read is that of the read, and not of a change.
+ */
 function earlyReleasesIn(pool: Pool, frames: readonly Frame[]): string[] {
   return frames.flatMap(({ pool: shown }, at) => {
     const before = at === 0 ? pool : frames[at - 1].pool;
     return shown.blocks
+      .filter(({ id }) => blockOf(before, id).io !== "read")
       .filter(({ id, latch }) => blockOf(before, id).latch === "X" && latch !== "X")
       .filter(({ id, newestLsn }) => newestLsn !== shown.lsn || !shown.flush.includes(id))
       .map(({ id }) => `step ${at}: the X latch of the block ${id} is released before the change is recorded`);
   });
+}
+
+/** The steps in which a block that is being read has no X latch, or a block still has the X latch of a read that ended. */
+function readLatchProblemsIn(pool: Pool, frames: readonly Frame[]): string[] {
+  return frames.flatMap(({ pool: shown }, at) => {
+    const before = at === 0 ? pool : frames[at - 1].pool;
+    return shown.blocks.flatMap(({ id, io, latch }) => {
+      if (io === "read") return latch === "X" ? [] : [`step ${at}: the block ${id} is read without the X latch`];
+      const isEnded = blockOf(before, id).io === "read";
+      return isEnded && latch === "X" ? [`step ${at}: the block ${id} keeps the X latch after its read`] : [];
+    });
+  });
+}
+
+/** The pairs of the I/O state, the latch and the pins that the block has in the frames, without the repeats. */
+function statesOf(frames: readonly Frame[], id: number): string[] {
+  const states = frames.map(({ pool }) => blockOf(pool, id)).map((block) => `${block.io}/${block.latch}/${block.pins}`);
+  return states.filter((state, at) => state !== states[at - 1]);
 }
 
 /** The steps that replace the copies in a doublewrite file whose data file is not synced since the copies before. */
@@ -1274,6 +1494,71 @@ describe("run, on any pool", () => {
           expect(batches.filter((copies) => copies.length > BATCH_PAGES)).toEqual([]);
           const refs = frames.flatMap(({ rules = [] }) => rules);
           expect(refs.filter((ref) => !isInRules(bufferRules, ref) || ruleTitle(ref.rule) === "")).toEqual([]);
+        }
+      }),
+    );
+  });
+
+  it("holds the X latch of a block for as long as a page is read into it", async () => {
+    await fc.assert(
+      fc.property(withOthers, (list) => {
+        let pool = startPool();
+        for (const operation of list) {
+          // WHEN
+          const frames = run(pool, operation);
+
+          // THEN
+          expect(readLatchProblemsIn(pool, frames)).toEqual([]);
+          pool = frames.at(-1)?.pool ?? pool;
+        }
+      }),
+    );
+  });
+
+  it("reaches the scenes of another thread in the lists of one run of a property", async () => {
+    // GIVEN the same lists every time
+    const lists = await fc.sample(withOthers, { numRuns: 100, seed: 1 });
+
+    // WHEN
+    const reached = lists.flatMap((list) => {
+      let pool = startPool();
+      return list.flatMap((operation) => {
+        const frames = run(pool, operation);
+        pool = frames.at(-1)?.pool ?? pool;
+        return rulesOf(frames);
+      });
+    });
+
+    // THEN
+    expect(reached).toEqual(expect.arrayContaining(["registered-meanwhile", "stay-in-lru-if-pinned"]));
+  });
+
+  it("keeps the shape of the pool, the order of the latches and the flows of the model with another thread in an operation", async () => {
+    await fc.assert(
+      fc.property(withOthers, (list) => {
+        let pool = startPool();
+        // GIVEN dirty pages before the operations, for a round of the page cleaner to write
+        for (const operation of [...modifies(1, 2, 3), ...list]) {
+          // WHEN
+          const frames = run(pool, operation);
+          const before = pool;
+          pool = frames.at(-1)?.pool ?? pool;
+
+          // THEN
+          expect(problemsOf(pool)).toEqual([]);
+          expect(latchProblemsIn(before, frames)).toEqual([]);
+          expect(earlyReleasesIn(before, frames)).toEqual([]);
+          expect(overwrittenIn(before, frames)).toEqual([]);
+          expect(wrongMidpointNotesIn(before, frames)).toEqual([]);
+          expect(missingEdgesIn(bufferFlows, frames)).toEqual([]);
+          if (operation.kind !== "restart") expect(uncopiedIn(before, frames)).toEqual([]);
+          const refs = frames.flatMap(({ rules = [] }) => rules);
+          expect(refs.filter((ref) => !isInRules(bufferRules, ref) || ruleTitle(ref.rule) === "")).toEqual([]);
+          // A block that another thread pinned is in the LRU list for as long as it has the pin
+          const pinned = frames.flatMap(({ pool: shown }) =>
+            shown.blocks.filter(({ pins }) => pins > 0).map(({ id }) => [shown, id] as const),
+          );
+          expect(pinned.filter(([shown, id]) => !shown.lru.includes(id))).toEqual([]);
         }
       }),
     );
