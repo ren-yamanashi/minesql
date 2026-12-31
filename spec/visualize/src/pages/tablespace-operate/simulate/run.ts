@@ -7,7 +7,7 @@ import { type Frame, Trace } from "./trace";
 export type Operation =
   | ({ kind: "allocate" } & Request)
   | { kind: "free"; page: number }
-  | { kind: "drop" }
+  | { kind: "drop"; stop?: "leaf" }
   | { kind: "reserve"; as: ReserveKind; extents: number }
   | { kind: "release" }
   | { kind: "disk"; isFull: boolean };
@@ -20,7 +20,9 @@ export function operationText(operation: Operation): string {
     case "free":
       return `ページ ${operation.page} を解放する`;
     case "drop":
-      return "B+Tree を消す";
+      return operation.stop === "leaf"
+        ? `B+Tree を消す操作を、${segmentText.leaf} を解放したところで止める`
+        : "B+Tree を消す";
     case "reserve":
       return `${kindText[operation.as]}の操作が、${operation.extents} extent を予約する`;
     case "release":
@@ -38,14 +40,17 @@ export const freeablePages = ({ owners }: Space): number[] =>
 
 export function canRun(space: Space, operation: Operation): boolean {
   const { segments, reserved } = space;
-  // Both segments live until the B+Tree is dropped
+  // The segment of the leaf nodes is the first that a drop frees, so the B+Tree is whole while it lives
   const isAlive = segments.leaf !== undefined;
   switch (operation.kind) {
     case "allocate":
       return isAlive;
     case "free":
-      return freeablePages(space).includes(operation.page);
+      return isAlive && freeablePages(space).includes(operation.page);
     case "drop":
+      // A drop that stopped after the segment of the leaf nodes can only go on to its end
+      if (operation.stop === undefined) return segments.branch !== undefined && reserved === undefined;
+      return isAlive && reserved === undefined;
     case "reserve":
       return isAlive && reserved === undefined;
     case "release":
@@ -69,7 +74,7 @@ function traceOf(space: Space, operation: Operation): Trace {
   if (!canRun(space, operation)) return trace;
   if (operation.kind === "allocate") allocate(trace, operation);
   if (operation.kind === "free") freePage(trace, operation.page);
-  if (operation.kind === "drop") dropTree(trace);
+  if (operation.kind === "drop") dropTree(trace, operation.stop);
   if (operation.kind === "reserve") reserve(trace, operation.as, operation.extents);
   if (operation.kind === "release") release(trace);
   if (operation.kind === "disk") changeDisk(trace, operation.isFull);

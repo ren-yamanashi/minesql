@@ -288,10 +288,10 @@
     "pages": ["tablespace-operate"]
   },
   "rules.reserve-factor": {
-    "reason": "Not shown yet: the simulation calculates with 12.5 percent and shows the condition that uses it, without the name of the setting or its range"
+    "pages": ["tablespace-operate"]
   },
   "rules.reserve-factor-config": {
-    "reason": "Not shown yet: the simulation calculates with 12.5 percent, without saying that the server takes it from the configuration file"
+    "pages": ["tablespace-operate"]
   },
   "rules.frag-extent-source": {
     "pages": ["tablespace-operate"]
@@ -336,10 +336,10 @@
     "pages": ["tablespace-operate"]
   },
   "rules.free-segment-done": {
-    "reason": "Not shown yet: the simulation frees the two segments of a B+Tree until their inodes are unused, and starts no freeing of a segment that is freed already"
+    "pages": ["tablespace-operate"]
   },
   "rules.free-segment-header-free": {
-    "reason": "Not shown yet: the simulation frees the two segments of a B+Tree until their inodes are unused, and starts no freeing of a segment that is freed already"
+    "pages": ["tablespace-operate"]
   },
   "rules.free-inode-page": {
     "pages": ["tablespace-operate"]
