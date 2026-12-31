@@ -102,7 +102,7 @@ export function fill(trace: Trace): void {
   trace.show({
     text: extents.length === 0 ? "初期化できる extent が無い" : "extent 記述子を初期化する",
     note: says.join("。"),
-    rules: [{ rule: "fill" }, ...(extents.length > 0 ? [{ rule: "descriptor-init" }] : [])],
+    rules: [{ rule: "fill" }, ...(extents.length > 0 ? [{ rule: "descriptor-init" }, { rule: "no-page-number" }] : [])],
     focus: { part: "limit", extents },
   });
 }
