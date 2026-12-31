@@ -1,5 +1,5 @@
 import { EMPTY_FREE, SIZES } from "./scale";
-import { type Page, type PageRecord, type Server, topLevel } from "./server";
+import { type Kind, orderText, type Page, type PageRecord, type Server, topLevel } from "./server";
 
 export type Box = { x: number; y: number; width: number };
 
@@ -11,14 +11,13 @@ export const CELL_HEIGHT = 24;
 export const BAR_HEIGHT = 8;
 export const PAGE_HEIGHT = TITLE_HEIGHT + CELL_HEIGHT + BAR_HEIGHT;
 /** Six pages, which is as many as a level gets. */
-export const WIDTH = 6 * 172 + 5 * GAP + 8;
+export const WIDTH = 6 * 176 + 5 * GAP + 8;
 
-/** The narrowest cells whose texts can be read. */
-const LEAF_CELL = 17;
-const POINTER_CELL = 26;
+/** The narrowest cells whose texts can be read: a number of two digits, one of three digits, and a node pointer. */
+const [TWO_DIGITS, THREE_DIGITS, POINTER] = [17, 22, 26];
 
 /** A page with the smallest records holds all the rows, and a level then has fewer pages. */
-const pageWidth = ({ settings }: Server): number => (settings.size === SIZES[0] ? 220 : 172);
+const pageWidth = ({ settings }: Server): number => (settings.size === SIZES[0] ? 220 : 176);
 
 /** The place of each page by its number: the root at the top, and the leaves at the bottom. */
 export function layoutOf(server: Server): { boxes: Map<number, Box>; height: number } {
@@ -40,14 +39,16 @@ export function layoutOf(server: Server): { boxes: Map<number, Box>; height: num
 /** The part of the width of a page that the bytes take. */
 export const widthOf = (bytes: number, { width }: Box): number => (bytes / EMPTY_FREE) * width;
 
-const cellWidth = ({ size, child }: PageRecord, box: Box): number =>
-  Math.max(widthOf(size, box), child === undefined ? LEAF_CELL : POINTER_CELL);
+function narrowest({ entry, child }: PageRecord, kind: Kind): number {
+  if (child !== undefined || entry === "min") return POINTER;
+  return orderText(kind, entry).length > 2 ? THREE_DIGITS : TWO_DIGITS;
+}
 
 /** The cells of the records of a page, from its left end. */
-export function cellsOf({ records }: Page, box: Box): { record: PageRecord; x: number; width: number }[] {
+export function cellsOf({ records }: Page, box: Box, kind: Kind): { record: PageRecord; x: number; width: number }[] {
   let x = 0;
   return records.map((record) => {
-    const cell = { record, x, width: cellWidth(record, box) };
+    const cell = { record, x, width: Math.max(widthOf(record.size, box), narrowest(record, kind)) };
     x += cell.width;
     return cell;
   });

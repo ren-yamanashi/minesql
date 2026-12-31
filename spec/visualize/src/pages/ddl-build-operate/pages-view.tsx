@@ -27,7 +27,7 @@ function PageView({ page, box, kind, reserved, isRoot, focus }: PageProps) {
   const isAt = focus.pages?.includes(page.no) ?? false;
   const isEmptyRoot = isRoot && page.records.length === 0;
   const title = isRoot ? "ルート" : page.level === 0 ? "リーフ" : `レベル ${page.level}`;
-  const cells = cellsOf(page, box);
+  const cells = cellsOf(page, box, kind);
   return (
     <g transform={`translate(${box.x} ${box.y})`}>
       <rect
@@ -73,11 +73,13 @@ function PageView({ page, box, kind, reserved, isRoot, focus }: PageProps) {
   );
 }
 
+type PointersProps = { page: Page; kind: Kind; boxes: ReadonlyMap<number, Box>; arrow: string };
+
 /** The lines from the node pointers of a page to the pages below it. */
-function Pointers({ page, boxes, arrow }: { page: Page; boxes: ReadonlyMap<number, Box>; arrow: string }) {
+function Pointers({ page, kind, boxes, arrow }: PointersProps) {
   const from = boxes.get(page.no);
   if (from === undefined) return null;
-  return cellsOf(page, from).map(({ record: { child }, x, width }) => {
+  return cellsOf(page, from, kind).map(({ record: { child }, x, width }) => {
     const to = child === undefined ? undefined : boxes.get(child);
     if (to === undefined) return null;
     const [x1, y1] = [from.x + x + width / 2, from.y + PAGE_HEIGHT + 2];
@@ -145,7 +147,7 @@ export function PagesView({ server, focus }: { server: Server; focus: Focus }) {
         <Sibling key={page.no} page={page} server={server} boxes={boxes} />
       ))}
       {all.map((page) => (
-        <Pointers key={page.no} page={page} boxes={boxes} arrow={`url(#${id})`} />
+        <Pointers key={page.no} page={page} kind={kind} boxes={boxes} arrow={`url(#${id})`} />
       ))}
     </svg>
   );

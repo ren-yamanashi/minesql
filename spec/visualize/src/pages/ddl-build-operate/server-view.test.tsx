@@ -26,7 +26,7 @@ describe("ServerView", { timeout: 60_000 }, () => {
               const box = boxes.get(page.no);
               if (box === undefined) throw new Error(`no box for the page ${page.no}`);
               expect(box.x + box.width).toBeLessThanOrEqual(WIDTH);
-              const last = cellsOf(page, box).at(-1);
+              const last = cellsOf(page, box, server.kind).at(-1);
               expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual(box.width);
             }
           }
