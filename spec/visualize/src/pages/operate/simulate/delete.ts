@@ -44,7 +44,7 @@ function judge(trace: Trace, key: number, focus: Focus, isAgain: boolean): void 
   const unchanged = { rule: "purge-unchanged-only", part: "cases.1" };
   trace.show({
     text: isAgain ? "消すかを判定し直す" : "消すかを判定する",
-    note: `${isAgain ? "楽観モードで消せずに悲観モードへ切り替えたので、ラッチを取り直した後に判定し直す。" : ""}${key} のレコードは、削除マークが付いた後に変更されていないので、消す`,
+    note: `${isAgain ? "楽観モードで消せずに悲観モードへ切り替えたので、ラッチを取り直した後に判定し直す。この画面は、楽観モードでラッチを取って判定する時点を省いている。" : ""}${key} のレコードは、削除マークが付いた後に変更されていないので、消す`,
     rules: isAgain ? [{ rule: "purge-recheck-after-switch" }, unchanged] : [unchanged],
     focus,
   });
