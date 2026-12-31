@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
-import { KEY_STEP, MAX_KEY, NAMES } from "../scale";
-import { type Server, startServer } from "../server";
+import { FIRST_ROWS, KEY_STEP, MAX_KEY, MAX_VALUE, NAMES } from "../scale";
+import { type Server, startServer, type Statement, STATEMENTS } from "../server";
 import { canRun, type Operation, run } from "../simulate/run";
 import type { Frame } from "../simulate/trace";
 import { ByRules } from "./by-rules";
@@ -16,18 +16,43 @@ const operation: fc.Arbitrary<Operation> = fc.oneof(
   { weight: 3, arbitrary: fc.record({ by, kind: fc.constant("update" as const), key, value }) },
   { weight: 2, arbitrary: fc.record({ by, kind: fc.constant("delete" as const), key }) },
   { weight: 3, arbitrary: fc.record({ by, kind: fc.constantFrom("commit" as const, "roll back" as const) }) },
+  {
+    weight: 2,
+    arbitrary: fc.record({ kind: fc.constantFrom("open view" as const, "read table" as const, "end reader" as const) }),
+  },
 );
 
-/** The run of one DDL has few steps, so that a longer list only adds changes after its end. */
-export const moves: fc.Arbitrary<Operation[]> = fc.array(operation, { maxLength: 80, size: "max" });
+/** The operations on a table that one statement changes. */
+export type Moves = { statement: Statement; operations: Operation[] };
+
+// A row that T1 changes during the DDL, whose old value T2 takes later: a rollback of T1 then brings the value back,
+// which lists of operations that do not depend on each other hardly ever do
+const advance: Operation = { kind: "advance" };
+const takenBack: fc.Arbitrary<Operation[]> = fc
+  .integer({ min: 3, max: 6 })
+  .map((steps) => [
+    advance,
+    { by: "T1", kind: "update", key: FIRST_ROWS[1][0], value: MAX_VALUE },
+    ...Array.from({ length: steps }, () => advance),
+    { by: "T2", kind: "insert", key: MAX_KEY, value: FIRST_ROWS[1][1] },
+  ]);
+
+export const moves: fc.Arbitrary<Moves> = fc
+  .record({
+    statement: fc.constantFrom(...STATEMENTS),
+    head: fc.oneof({ weight: 5, arbitrary: fc.constant([]) }, { weight: 1, arbitrary: takenBack }),
+    // The run of one DDL has few steps, so that a longer list only adds changes after its end
+    tail: fc.array(operation, { maxLength: 80, size: "max" }),
+  })
+  .map(({ statement, head, tail }) => ({ statement, operations: [...head, ...tail] }));
 
 export type Played = { operation: Operation; frames: Frame[]; before: Server; now: Server; expected: ByRules };
 
 /** Runs the operations that can run, and hands each to the check. The expected state goes on with the next one. */
-export function play(list: readonly Operation[], check: (played: Played) => void): void {
-  const expected = new ByRules();
-  let before = startServer();
-  for (const one of list) {
+export function play({ statement, operations }: Moves, check: (played: Played) => void): void {
+  const expected = new ByRules(statement);
+  let before = startServer(statement);
+  for (const one of operations) {
     if (!canRun(before, one)) continue;
     const frames = run(before, one);
     const now = frames.at(-1)?.server ?? before;
@@ -43,5 +68,5 @@ export const everyOperation = async (check: (played: Played) => void): Promise<v
     fc.property(moves, (list) => {
       play(list, check);
     }),
-    { numRuns: 1000 },
+    { numRuns: 2000 },
   );

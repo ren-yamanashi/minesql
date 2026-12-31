@@ -1,7 +1,15 @@
 import type { RuleRef } from "../../operate/model-text";
-import { visits } from "../../operate/simulate/trace";
-import { BLOCK, LIMIT } from "../scale";
-import { byEntry, type Entry, entryText, INDEX_STATES, isSameEntry, type LogKind, type RowLogRecord } from "../server";
+import {
+  byEntry,
+  type Entry,
+  entryText,
+  INDEX_STATES,
+  type IndexRecord,
+  isSameEntry,
+  isUnique,
+  type LogKind,
+} from "../server";
+import { writeRecord } from "./row-log";
 import type { Trace } from "./trace";
 
 /** A change of the index that the change of a row calls for. A rollback takes an entry away, and a DML only marks it. */
@@ -14,8 +22,40 @@ export const withEntry = (entries: readonly Entry[], { value, key }: Entry): Ent
 export const withoutEntry = (entries: readonly Entry[], entry: Entry): Entry[] =>
   entries.filter((one) => !isSameEntry(one, entry));
 
-function writeToTree(trace: Trace, { kind, entry, isRollback = false }: EntryChange, rule: RuleRef): void {
-  const { entries } = trace.index;
+/** The entry of another row that has the value already. */
+export const takenBy = (entries: readonly Entry[], { value, key }: Entry): Entry | undefined =>
+  entries.find((one) => !one.isDeleted && one.value === value && one.key !== key);
+
+/** An index that is not finished has the mark once its row log has reached the limit, or once its creation has failed. */
+const SKIPPED: RuleRef = { rule: "skip-corrupted-index" };
+
+/** Marks the unique index, which does not take the entry. The change of the row goes on without an error. */
+function markTaken(trace: Trace, { entry, isRollback }: EntryChange, taken: Entry, rule: RuleRef): void {
+  trace.setIndex({ isCorrupted: true, markedBy: isRollback ? "ロールバック" : "DML" });
+  trace.show({
+    text: "一意のキーが重なり、インデックスに破損の印を付ける",
+    note: `エントリー ${entryText(taken)} が既にあるので、エントリー ${entryText(entry)} を入れない。${isRollback ? "ロールバックは" : "DML は"}エラーにならず、DDL がコミットの段で失敗する`,
+    rules: [rule, { rule: "mark-duplicate-key" }],
+    focus: { entries: [taken] },
+  });
+}
+
+function writeToTree(trace: Trace, change: EntryChange, rule: RuleRef): void {
+  const { kind, entry, isRollback = false } = change;
+  const { entries, isCorrupted } = trace.index;
+  if (isCorrupted) {
+    trace.show({
+      text: "作ったインデックスの B+Tree には書かない",
+      note: "インデックスに破損の印が付いている",
+      rules: [SKIPPED],
+    });
+    return;
+  }
+  const taken = kind === "挿入" && isUnique(trace.server.statement) ? takenBy(entries, entry) : undefined;
+  if (taken !== undefined) {
+    markTaken(trace, change, taken, rule);
+    return;
+  }
   const isMark = kind === "削除" && !isRollback;
   const others = withoutEntry(entries, entry);
   if (kind === "挿入") trace.setIndex({ entries: withEntry(entries, entry) });
@@ -29,51 +69,22 @@ function writeToTree(trace: Trace, { kind, entry, isRollback = false }: EntryCha
   });
 }
 
-/** Moves a full block of the memory to the temporary file, unless the file would reach its limit. */
-function spill(trace: Trace): void {
-  const { rowLog } = trace;
-  const isOver = rowLog.blocks.length + 1 >= LIMIT;
-  if (isOver) {
-    trace.set({ rowLog: { ...rowLog, memory: [] } });
-    trace.setIndex({ isCorrupted: true });
-    trace.show({
-      text: "行ログの一時ファイルの大きさが、上限に達する",
-      note: "作るインデックスに破損の印を付ける。DDL は、行ログを適用しようとしたときに失敗する",
-      rules: [{ rule: "row-log-limit" }],
-      focus: { parts: ["file"] },
-    });
-    return;
-  }
-  trace.set({ rowLog: { ...rowLog, blocks: [...rowLog.blocks, rowLog.memory], memory: [] } });
-  trace.show({
-    text: "メモリのブロックを、一時ファイルに書く",
-    note: "ブロックがいっぱいになった。次の記録からは、空いたブロックに書く",
-    rules: [{ rule: "spill-row-log" }],
-    focus: { parts: ["file"] },
-  });
-}
-
 function writeToRowLog(trace: Trace, { kind, entry, by }: EntryChange, rule: RuleRef): void {
   if (trace.index.isCorrupted) {
     trace.show({
       text: "作るインデックスへの変更を、どこにも書かない",
       note: "行ログが上限に達したので、このインデックスは完成しない",
-      rules: [rule, { rule: "row-log-limit" }],
+      rules: [rule, { rule: "row-log-limit" }, SKIPPED],
     });
     return;
   }
   const isInsert = kind === "挿入";
   const { value, key } = entry;
-  const record: RowLogRecord = isInsert ? { kind, value, key, by } : { kind, value, key };
-  const { rowLog } = trace;
-  trace.set({ rowLog: { ...rowLog, memory: [...rowLog.memory, record] } });
-  trace.show({
-    path: visits("inplace", "write-row-log"),
+  const record: IndexRecord = isInsert ? { kind, value, key, by } : { kind, value, key };
+  writeRecord(trace, record, {
     note: `B+Tree に書かず、エントリー ${entryText(entry)} の${kind}を行ログに書く`,
     rules: [rule, { rule: "row-log-of-index" }, { rule: "row-log-records", part: `rows.${isInsert ? 4 : 5}` }],
-    focus: { parts: ["memory"] },
   });
-  if (trace.rowLog.memory.length === BLOCK) spill(trace);
 }
 
 /** Writes a change of the index where the state of the index says. */
@@ -86,8 +97,8 @@ export function writeEntry(trace: Trace, change: EntryChange): void {
   else {
     trace.show({
       text: "作るインデックスへの変更を、どこにも書かない",
-      note: `インデックスの作成の状態は、${index.state}`,
-      rules: [rule],
+      note: `インデックスの作成の状態は、${index.state}。破損の印も付いている`,
+      rules: [rule, SKIPPED],
     });
   }
 }

@@ -1,9 +1,10 @@
 import { useRoute } from "../../route/route";
-import { Explanations, Scaled } from "../ddl-log-operate/explanation";
+import { Scaled } from "../ddl-log-operate/explanation";
 import { flows } from "../ddl-log-operate/model-text";
 import { Player, usePlayer } from "../operate/player";
 import { Controls } from "./controls";
 import { type Example, examples } from "./examples";
+import { Explanations } from "./explanation";
 import { scaled } from "./scale";
 import { type Server, startServer } from "./server";
 import { ServerView } from "./server-view";
@@ -68,13 +69,20 @@ function Operate({ named }: { named: string | null }) {
           <li className="is-t1">T1 と、T1 が変えた行</li>
           <li className="is-t2">T2 と、T2 が変えた行</li>
           <li className="is-insert">行ログの挿入の記録</li>
+          <li className="is-update">行ログの更新の記録</li>
           <li className="is-delete">行ログの削除の記録</li>
-          <li className="is-gone">薄い文字と取り消し線: 削除マークの付いた行とエントリー、適用し終えた行ログの記録</li>
+          <li className="is-chosen">中身を下に出している行ログの記録</li>
+          <li className="is-gone">
+            薄い文字と取り消し線: 削除マークの付いた行とエントリー、適用し終えた行ログの記録、DDL
+            のトランザクションが消した DDL ログの記録
+          </li>
           <li className="is-done">終えた段</li>
           <li className="is-now">途中の段。DDL が失敗したときは、そこで止まった段</li>
           <li className="is-failed">DDL の失敗</li>
           <li className="is-rest">まだの段、まだ無いもの</li>
-          <li className="is-note">エントリーは (c の値, id) の形で書く</li>
+          <li className="is-unmet">橙の太字: 成り立たない条件</li>
+          <li className="is-note">エントリーと、主キー (c, id) の値は、(c の値, id) の形で書く</li>
+          <li className="is-note">「古いテーブル」は、作り直す前からある元のテーブル</li>
         </ul>
       </Player>
     </div>

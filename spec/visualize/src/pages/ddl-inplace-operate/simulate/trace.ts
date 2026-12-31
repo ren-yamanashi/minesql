@@ -1,13 +1,13 @@
 import type { RuleRef } from "../../operate/model-text";
 import type { Visit } from "../../operate/simulate/trace";
-import type { Entry, Index, RowLog, Server } from "../server";
+import type { Entry, Index, NewTable, RowLog, Server } from "../server";
 
 /** What the picture points at. */
 export type Focus = {
   keys?: readonly number[];
-  /** Entries of the index. */
+  /** Entries of the index, or rows of the new table. */
   entries?: readonly Entry[];
-  parts?: readonly ("build file" | "memory" | "file" | "undo record")[];
+  parts?: readonly ("build file" | "memory" | "file" | "ddl log" | "table" | "new table" | "index" | "reader")[];
 };
 
 export type Frame = {
@@ -38,6 +38,11 @@ export class Trace {
     return this.server.index;
   }
 
+  get newTable(): NewTable {
+    if (this.server.newTable === undefined) throw new Error("no new table is there");
+    return this.server.newTable;
+  }
+
   get rowLog(): RowLog {
     if (this.server.rowLog === undefined) throw new Error("no row log is allocated");
     return this.server.rowLog;
@@ -49,6 +54,10 @@ export class Trace {
 
   setIndex(part: Partial<Index>): void {
     this.set({ index: { ...this.index, ...part } });
+  }
+
+  setNewTable(part: Partial<NewTable>): void {
+    this.set({ newTable: { ...this.newTable, ...part } });
   }
 
   show({ path = [], ...frame }: FrameInput): void {

@@ -1,33 +1,44 @@
-import { BLOCK, LIMIT, NAMES } from "./scale";
-import { type Entry, entryText, holderOf, isSameEntry, type RowLogRecord, type Server } from "./server";
+import { classOf, isAt } from "./class-of";
+import { DdlLogView } from "./ddl-log-view";
+import { ReaderView } from "./reader-view";
+import { RowLogView } from "./row-log-view";
+import { NAMES } from "./scale";
+import { type Entry, entryText, isRebuild, isSameEntry, isUnique, type Server, type Statement } from "./server";
 import type { Focus } from "./simulate/trace";
+import { NewTableView, OldTable } from "./table-view";
 import "./server-view.css";
 
 type Props = { server: Server; focus: Focus };
 
-const classOf = (...names: (string | false | undefined)[]): string => names.filter(Boolean).join(" ");
-const isAt = (focus: Focus, part: NonNullable<Focus["parts"]>[number]): boolean => focus.parts?.includes(part) ?? false;
+export const STATEMENT_TEXTS: Record<Statement, string> = {
+  "add index": "ADD INDEX (c)",
+  "add unique index": "ADD UNIQUE INDEX (c)",
+  "add column": "ADD COLUMN d INT, ALGORITHM=INPLACE",
+  "add column and unique index": "ADD COLUMN d INT, ADD UNIQUE INDEX (c), ALGORITHM=INPLACE",
+  "change primary key": "DROP PRIMARY KEY, ADD PRIMARY KEY (c, id)",
+};
 
 /** The stage that the DDL is in, by what it does next: 0 before the preparation, and 3 after the end. */
 const STAGES = ["準備", "本体", "コミット"] as const;
-const UNDO_RECORDS = {
-  none: "この DDL の記録は無い",
-  deleted: "B+Tree の解放の記録 (DDL のトランザクションが消した。未コミット)",
-  left: "B+Tree の解放の記録 (コミット済み)",
-} as const;
-const doneOf = ({ next }: Server): number => {
-  if (next === "prepare") return 0;
-  if (next === "committed") return 3;
-  return next === "commit" ? 2 : 1;
+const doneOf = ({ next, failedAt = next }: Server): number => {
+  if (failedAt === "prepare") return 0;
+  if (failedAt === "committed") return 3;
+  return failedAt === "commit" ? 2 : 1;
 };
 
-function Progress({ server, focus }: Props) {
-  const { next, undoRecord } = server;
+function Progress({ server }: { server: Server }) {
+  const { next, statement, ddlId } = server;
   const hasFailed = next === "roll back" || next === "rolled back";
   const done = doneOf(server);
   return (
     <section className="ddl-inplace-progress">
-      <h3>DDL: c のインデックスを作る</h3>
+      <h3>
+        DDL: {STATEMENT_TEXTS[statement]}{" "}
+        <small>
+          {isRebuild(statement) && "テーブルを作り直す。"}
+          {ddlId === undefined ? "トランザクションは、まだ始まっていない" : `トランザクションの ID ${ddlId}`}
+        </small>
+      </h3>
       <ol>
         {STAGES.map((name, at) => (
           <li key={name} className={classOf(at < done && "is-done", at === done && done > 0 && "is-now")}>
@@ -36,42 +47,6 @@ function Progress({ server, focus }: Props) {
         ))}
         {hasFailed && <li className="is-failed">{next === "roll back" ? "失敗した" : "失敗し、戻し終えた"}</li>}
       </ol>
-      <p className={classOf(isAt(focus, "undo record") && "is-focused")}>DDL ログ: {UNDO_RECORDS[undoRecord]}</p>
-    </section>
-  );
-}
-
-function Rows({ server, focus }: Props) {
-  return (
-    <section>
-      <h3>クラスタ化インデックスの行</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>id</th>
-            <th>c</th>
-            <th>変えたトランザクション</th>
-          </tr>
-        </thead>
-        <tbody>
-          {server.rows.map((row) => {
-            const holder = holderOf(server, row);
-            return (
-              <tr
-                key={row.key}
-                className={classOf(row.isDeleted && "is-gone", focus.keys?.includes(row.key) && "is-focused")}
-              >
-                <td>{row.key}</td>
-                <td>{row.value}</td>
-                <td className={holder && `is-${holder.toLowerCase()}`}>
-                  {row.by}
-                  {holder && ` (${holder})`}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
     </section>
   );
 }
@@ -113,7 +88,9 @@ function Entries({ entries, focused = [] }: { entries: readonly Entry[]; focused
   );
 }
 
-function Build({ server: { buildFile }, focus }: Props) {
+function Build({ server: { buildFile, statement }, focus }: Props) {
+  // The rebuild that keeps the order of the primary key has no temporary file at any time
+  if (statement === "add column") return null;
   return (
     <section>
       <h3>インデックスの構築の一時ファイル</h3>
@@ -122,7 +99,7 @@ function Build({ server: { buildFile }, focus }: Props) {
           <p className="is-none">無い</p>
         ) : (
           <>
-            <Entries entries={buildFile.entries} />
+            <Entries entries={buildFile.entries} focused={focus.entries} />
             <p>{buildFile.isSorted ? "インデックスの順に並べ替えた" : "集めた順 (id の順) のまま"}</p>
           </>
         )}
@@ -131,16 +108,22 @@ function Build({ server: { buildFile }, focus }: Props) {
   );
 }
 
-function Tree({ server: { index, next }, focus }: Props) {
-  const isTreeThere = index !== undefined && next !== "rolled back";
+function Tree({ server: { index, newTable, next, statement }, focus }: Props) {
+  const isOfTable = isRebuild(statement);
+  if (isOfTable && !isUnique(statement)) return null;
+  const entries = next === "rolled back" ? undefined : (index?.entries ?? newTable?.entries);
   return (
     <section>
-      <h3>作るインデックスの B+Tree</h3>
-      <div className="ddl-inplace-box">
-        {isTreeThere ? <Entries entries={index.entries} focused={focus.entries} /> : <p className="is-none">無い</p>}
+      <h3>{isOfTable ? `${index ? "" : "新しいテーブルの "}c のインデックス` : "作るインデックス"}の B+Tree</h3>
+      <div className={classOf("ddl-inplace-box", isAt(focus, "index") && "is-focused")}>
+        {entries === undefined ? (
+          <p className="is-none">無い</p>
+        ) : (
+          <Entries entries={entries} focused={isOfTable && newTable ? [] : focus.entries} />
+        )}
         {index !== undefined && (
           <p>
-            作成の状態: <strong>{index.state}</strong>
+            作成の状態: <strong>{index.state}</strong>、判定に使う ID: {index.trxId}
             {index.isCorrupted && "、破損の印が付いている"}
             {index.isDirty && "、ページはまだ書き出していない"}
           </p>
@@ -150,70 +133,25 @@ function Tree({ server: { index, next }, focus }: Props) {
   );
 }
 
-function Records({ records, isApplied }: { records: readonly RowLogRecord[]; isApplied?: boolean }) {
-  return records.map((record, at) => (
-    // The records of a block are only added at its end
-    <span key={at} className={classOf(record.kind === "挿入" ? "is-insert" : "is-delete", isApplied && "is-gone")}>
-      {record.kind} {entryText(record)}
-      {record.by !== undefined && <small> {record.by}</small>}
-    </span>
-  ));
-}
-
-function RowLogView({ server: { rowLog, index }, focus }: Props) {
-  if (rowLog === undefined)
-    return (
-      <section className="ddl-inplace-row-log">
-        <h3>行ログ</h3>
-        <p className="is-none">割り当てていない</p>
-      </section>
-    );
-  const { blocks, applied, memory } = rowLog;
-  return (
-    <section className="ddl-inplace-row-log">
-      <h3>
-        行ログ <small>挿入の記録には、行を変えたトランザクションの ID も書く</small>
-      </h3>
-      <div className="ddl-inplace-blocks">
-        <div className={classOf("ddl-inplace-block", isAt(focus, "memory") && "is-focused")}>
-          <strong>メモリのブロック</strong>
-          <small>
-            {memory.length} / {BLOCK} 件
-          </small>
-          <Records records={memory} />
-        </div>
-        <div className={classOf("ddl-inplace-file", isAt(focus, "file") && "is-focused")}>
-          <strong>一時ファイル</strong>
-          <small>{index?.isCorrupted ? "上限に達した" : `ブロック ${LIMIT} つ分で上限に達する`}</small>
-          <div>
-            {Array.from({ length: LIMIT }, (_, at) => (
-              <div key={at} className={classOf("ddl-inplace-block", blocks[at] === undefined && "is-rest")}>
-                <Records records={blocks[at] ?? []} isApplied={at < applied} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** The rows that the DML changes at the left, and what the DDL makes of them at the right, over the row log. */
+/** The rows that the DML changes at the left, and what the DDL makes of them at the right, over the two logs. */
 export function ServerView({ server, focus = {} }: { server: Server; focus?: Focus }) {
   return (
     <div className="ddl-inplace-server">
-      <Progress server={server} focus={focus} />
+      <Progress server={server} />
       <div className="ddl-inplace-columns">
         <div>
-          <Rows server={server} focus={focus} />
+          <OldTable server={server} focus={focus} />
           <Transactions server={server} />
         </div>
         <div>
           <Build server={server} focus={focus} />
+          <NewTableView server={server} focus={focus} />
           <Tree server={server} focus={focus} />
         </div>
       </div>
       <RowLogView server={server} focus={focus} />
+      <DdlLogView server={server} focus={focus} />
+      <ReaderView server={server} focus={focus} />
     </div>
   );
 }

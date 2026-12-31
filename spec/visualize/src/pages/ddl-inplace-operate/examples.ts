@@ -11,6 +11,8 @@ const insert = (by: Name, key: number, value: number): Operation => ({ by, kind:
 const remove = (by: Name, key: number): Operation => ({ by, kind: "delete", key });
 const commit = (by: Name): Operation => ({ by, kind: "commit" });
 
+const rollBack = (by: Name): Operation => ({ by, kind: "roll back" });
+
 export const examples: readonly Example[] = [
   {
     title: "構築の途中の変更を、行ログから適用する",
@@ -31,13 +33,88 @@ export const examples: readonly Example[] = [
     ],
   },
   {
+    title: "DDL の前から c の値が重なり、UNIQUE インデックスの作成が失敗する",
+    server: startServer("add unique index"),
+    operations: [update("T1", 20, 25), commit("T1"), ...times(4)],
+  },
+  {
+    title: "c の値が途中で重なり、UNIQUE インデックスの作成が失敗する",
+    server: startServer("add unique index"),
+    operations: [advance, update("T1", 20, 25), update("T1", 40, 28), commit("T1"), ...times(6)],
+  },
+  {
+    title: "UNIQUE インデックスができた後に c の値が重なり、DDL がコミットの段で失敗する",
+    server: after(startServer("add unique index"), times(6)),
+    operations: [update("T1", 20, 25), commit("T1"), ...times(2)],
+  },
+  {
+    title: "UNIQUE インデックスができた後のロールバックで、c の値が重なる",
+    server: after(startServer("add unique index"), [advance, update("T1", 20, 28), ...times(5)]),
+    operations: [advance, insert("T2", 50, 15), commit("T2"), rollBack("T1"), ...times(2)],
+  },
+  {
     title: "行ログに書いた変更をロールバックする",
     server: after(startServer(), times(2)),
-    operations: [update("T1", 20, 28), { by: "T1", kind: "roll back" }, ...times(6)],
+    operations: [update("T1", 20, 28), rollBack("T1"), ...times(6)],
   },
   {
     title: "適用を終えた後の変更は、B+Tree に書く",
     server: after(startServer(), times(5)),
     operations: [advance, update("T1", 20, 28), commit("T1"), advance],
+  },
+  {
+    title: "ADD COLUMN の作り直しの間に、挿入、更新、削除する",
+    server: startServer("add column"),
+    operations: [advance, insert("T1", 50, 18), update("T1", 20, 28), remove("T1", 30), commit("T1"), ...times(5)],
+  },
+  {
+    title: "作り直すテーブルの c のインデックスにも、行ログを適用する",
+    server: startServer("add column and unique index"),
+    operations: [advance, insert("T1", 50, 18), update("T1", 20, 28), remove("T1", 30), commit("T1"), ...times(7)],
+  },
+  {
+    title: "c の値が途中で重なり、テーブルの作り直しが失敗する",
+    server: startServer("add column and unique index"),
+    operations: [advance, update("T1", 20, 25), update("T1", 40, 28), commit("T1"), ...times(6)],
+  },
+  {
+    title: "作り直しの適用を終えた後の変更を、コミットの段で適用する",
+    server: after(startServer("add column"), times(3)),
+    operations: [advance, update("T1", 20, 28), commit("T1"), advance],
+  },
+  {
+    title: "主キーを (c, id) に変える間に、c を更新する",
+    server: startServer("change primary key"),
+    operations: [advance, update("T1", 20, 38), commit("T1"), ...times(6)],
+  },
+  {
+    title: "作り直しの間の削除と挿入をロールバックする",
+    server: after(startServer("add column"), times(2)),
+    operations: [remove("T1", 30), rollBack("T1"), insert("T2", 50, 18), rollBack("T2"), ...times(5)],
+  },
+  {
+    title: "作り直しの行ログが、走査の前に上限に達する",
+    server: after(startServer("add column"), [advance]),
+    operations: [
+      ...[48, 58, 68, 78].flatMap((value) => [update("T1", 10, value), update("T1", 20, value)]),
+      remove("T1", 30),
+      commit("T1"),
+      ...times(2),
+    ],
+  },
+  {
+    title: "DDL のコミットの前に作った Read View で、作ったインデックスを読む",
+    server: after(startServer(), times(6)),
+    operations: [{ kind: "open view" }, advance, { kind: "read table" }],
+  },
+  {
+    title: "DDL のコミットの後に作った Read View で、作ったインデックスを読む",
+    server: after(startServer(), times(6)),
+    operations: [advance, { kind: "read table" }],
+  },
+  {
+    title: "作り直したテーブルを、古い Read View で読む",
+    server: after(startServer("add column"), times(4)),
+    operations: [{ kind: "open view" }, advance, { kind: "read table" }],
   },
 ];
