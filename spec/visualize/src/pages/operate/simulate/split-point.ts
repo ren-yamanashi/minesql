@@ -27,7 +27,7 @@ export function splitPointOf({ records, lastInsert }: TreeNode, at: number, key:
     cut: nth - 1,
     leadsRight: false,
     note: `${reason}。(${records.length} + 2) / 2 = ${nth} なので、${nth} 番目の ${keyText(records[nth - 1].key)} から後ろを右の新しいノードへ移す`,
-    rules: [{ rule: "split-direction", part: "otherwise" }],
+    rules: [{ rule: "split-direction", part: "otherwise" }, { rule: "split-middle" }],
   };
 }
 

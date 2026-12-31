@@ -211,6 +211,27 @@ describe("run", () => {
     expect([leavesOf(lowered), heightOf(lowered)]).toEqual([[[30, 50]], 1]);
   });
 
+  it("leaves a leaf under half of its cells when neither sibling has room for its records", () => {
+    // GIVEN
+    const wide = (key: number): Operation => ({ kind: "insert", key, size: 2 });
+    const tree = treeAfter(emptyTree, [
+      ...[10, 20, 30].map(wide),
+      ...inserts(40, 50),
+      ...[60, 70].map(wide),
+      { kind: "delete", key: 40 },
+    ]);
+
+    // WHEN
+    const step = stepOf(tree, { kind: "purge" });
+
+    // THEN
+    const named = step.frames.flatMap(({ rules = [] }) => rules.map(({ rule }) => rule));
+    expect(leavesOf(step.after)).toEqual([[10], [20, 30], [50], [60, 70]]);
+    expect(named.filter((rule) => rule === "merge-needs-fit")).toHaveLength(2);
+    expect(named).toEqual(expect.arrayContaining(["underflow", "merge-threshold", "can-merge", "no-redistribute"]));
+    holdsAll(step);
+  });
+
   it.each([
     { name: "a key in the leaf the search reaches", key: 40, result: "40 のレコード (値1)" },
     {

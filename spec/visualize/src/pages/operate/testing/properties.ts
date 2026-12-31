@@ -687,6 +687,49 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
     if (operation.kind === "purge") expect(leavesOf(after)).toEqual(purgeBySpecification(before));
   },
 
+  "names an underflow, and whether a sibling takes the records, by the cells of the nodes": ({ before, frames }) => {
+    const names = ({ rules = [] }: Frame, name: string) => rules.some(({ rule }) => rule === name);
+    frames.forEach((frame, at) => {
+      const old = at === 0 ? before : frames[at - 1].tree;
+      const nodes = levelOf(old, frame.level);
+      const cellsIn = (id: string | undefined) => cellsOf(nodes.find((node) => node.id === id)?.records ?? []);
+      const gone = nodes.find(({ id }) => !frame.tree.nodes.some((node) => node.id === id))?.id;
+      const [first, second] = frame.focus?.nodes ?? [];
+      const isKept = frame.path.some(({ step, answer }) => step === "should-merge" && answer === "no");
+      const isJudged = passes(frame, "merge-left") || (isKept && first !== old.root);
+      expectEqual([names(frame, "underflow"), names(frame, "merge-threshold")], [isJudged, isJudged]);
+      if (isJudged) {
+        const judged = gone ?? (isKept ? first : (second ?? first));
+        expectEqual(cellsIn(judged) < old.capacity / 2, !isKept);
+      }
+      const merges = names(frame, "merge-left") || names(frame, "merge-right");
+      expectEqual(names(frame, "can-merge"), merges || names(frame, "merge-needs-fit"));
+      if (names(frame, "merge-needs-fit")) expectEqual(cellsIn(first) + cellsIn(second) > old.capacity, true);
+      if (merges) expectEqual(cellsIn(first) + cellsIn(gone) <= old.capacity, true);
+      expectEqual(names(frame, "no-redistribute"), passes(frame, "merge-right") && gone === undefined);
+      if (names(frame, "no-redistribute")) {
+        const here = nodes.findIndex(({ id }) => id === first);
+        const beside = [nodes[here - 1], nodes[here + 1]].filter((node) => node !== undefined);
+        expectEqual(frame.tree.nodes.some(({ id }) => id === first) && cellsIn(first) < old.capacity / 2, true);
+        expectEqual(
+          beside.filter(({ id }) => cellsIn(id) + cellsIn(first) <= old.capacity),
+          [],
+        );
+      }
+    });
+  },
+
+  "names the middle as the position of a split exactly when the split goes neither right nor left": ({ frames }) => {
+    for (const { path, rules = [] } of frames) {
+      if (!path.some(({ step }) => step === "split-position")) continue;
+      const isNeither = rules.some(({ rule, part }) => rule === "split-direction" && part === "otherwise");
+      expectEqual(
+        rules.some(({ rule }) => rule === "split-middle"),
+        isNeither,
+      );
+    }
+  },
+
   "names the place that a new record takes in a leaf as the specification says": ({ operation, frames }) => {
     if (operation.kind !== "insert") return;
     const { size = 1 } = operation;
@@ -739,20 +782,23 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
     }
   },
 
-  "creates the new node of a split on the page next to the split one when that page is free": ({ frames }) => {
-    frames.forEach((frame, at) => {
-      if (!passes(frame, "create-node")) return;
-      const old = frames[at - 1].tree;
-      const position = frames.slice(0, at).findLast((one) => passes(one, "split-position"));
-      const split = findNode(old, position?.focus?.cut?.node ?? "");
-      const added = frame.tree.nodes.find(({ id }) => !old.nodes.some((node) => node.id === id));
-      const nodes = levelOf(frame.tree, frame.level).map(({ id }) => id);
-      const isRight = nodes.indexOf(added?.id ?? "") > nodes.indexOf(split.id);
-      const wanted = split.page + (isRight ? 1 : -1);
-      const isFree = wanted > 0 && old.nodes.every(({ page }) => page !== wanted);
-      expectEqual(added?.page === wanted, isFree);
-    });
-  },
+  "creates the new node of a split on the page next to the split one when that page is free, and names the page it asks for":
+    ({ frames }) => {
+      frames.forEach((frame, at) => {
+        if (!passes(frame, "create-node")) return;
+        const old = frames[at - 1].tree;
+        const position = frames.slice(0, at).findLast((one) => passes(one, "split-position"));
+        const split = findNode(old, position?.focus?.cut?.node ?? "");
+        const added = frame.tree.nodes.find(({ id }) => !old.nodes.some((node) => node.id === id));
+        const nodes = levelOf(frame.tree, frame.level).map(({ id }) => id);
+        const isRight = nodes.indexOf(added?.id ?? "") > nodes.indexOf(split.id);
+        const wanted = split.page + (isRight ? 1 : -1);
+        const isFree = wanted > 0 && old.nodes.every(({ page }) => page !== wanted);
+        expectEqual(added?.page === wanted, isFree);
+        expectEqual(frame.rules, [{ rule: "new-node-page", part: isRight ? "rows.右" : "rows.左" }]);
+        expectEqual(frame.note?.includes(`${wanted}${isFree ? "。新しい" : "。このページは確保できない"}`), true);
+      });
+    },
 
   "puts the cursor of a backward scan that searches again on the last record smaller than the saved key": ({
     operation,
