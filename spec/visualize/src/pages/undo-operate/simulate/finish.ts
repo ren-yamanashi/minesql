@@ -77,8 +77,28 @@ function addToHistory(trace: Trace, log: UndoLog, number: number): void {
   });
 }
 
+/** Whether the transaction has an undo log, which it lacks when its only changes returned an error. */
+export const hasUndoLog = ({ transaction: { slots } }: Trace): boolean =>
+  slots.insert !== undefined || slots.update !== undefined;
+
+/** Ends a transaction that has an ID and no undo log, as a commit that wrote nothing does. */
+function finishWithoutWrite(trace: Trace, isRollback: boolean): void {
+  const { id } = trace.transaction;
+  trace.server = { ...trace.server, sessions: { ...trace.server.sessions, [trace.session]: undefined } };
+  trace.show({
+    text: `トランザクション ${id} を終える`,
+    note: "undo ログを持たないので、mini-transaction も redo ログも使わない。変えた行も無い",
+    rules: [
+      { rule: "commit-without-write-order", part: "rows.2" },
+      ...(isRollback ? [{ rule: "whole-rollback-end" }] : []),
+    ],
+    focus: { sessions: [trace.session] },
+  });
+}
+
 /** Ends the transaction, which a rollback does as a commit does. */
 export function finish(trace: Trace, isRollback: boolean): void {
+  if (!hasUndoLog(trace)) return finishWithoutWrite(trace, isRollback);
   const { id, slots } = trace.transaction;
   const insert = slotOf(trace.server, trace.transaction, "insert");
   const update = slotOf(trace.server, trace.transaction, "update");
@@ -134,7 +154,12 @@ export function endStatement(trace: Trace): void {
 
 export function commit(trace: Trace): void {
   const { id, next, savepoint } = trace.transaction;
+  const hasWritten = hasUndoLog(trace);
   if (next > savepoint) endStatement(trace);
   finish(trace, false);
-  trace.end(`トランザクション ${id} の変更が確定した。ロールバックでは、もう戻せない`);
+  trace.end(
+    hasWritten
+      ? `トランザクション ${id} の変更が確定した。ロールバックでは、もう戻せない`
+      : `トランザクション ${id} が終わった。変えた行は無い`,
+  );
 }

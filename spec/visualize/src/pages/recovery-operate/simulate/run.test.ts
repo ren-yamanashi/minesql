@@ -273,6 +273,25 @@ describe("run", () => {
     expect(statesOf(last(frames))).toEqual(["ended", "restored", "idle"]);
   });
 
+  it("起動は、トランザクションの復元のすぐ後に、パージの仕組みを History List の残りで初期化し、段階 5 の起動は初期化しない", () => {
+    // GIVEN コミットした undo ログが 1 個、History List に残っている
+    const server = after(startServer(), [change(1, 10), commit(1), sync, crash]);
+    const empty = after(startServer(), [crash]);
+
+    // WHEN
+    const [usual, forced, withNone] = [run(server, start), run(server, startAs(5)), run(empty, start)];
+
+    // THEN
+    const notes = (frames: readonly Frame[]) =>
+      frames.filter((frame) => rulesOf([frame]).includes("init-purge")).map(({ note }) => note);
+    expect(notes(usual)).toEqual([
+      "History List に残っている 1 個の undo ログで初期化する。パージのスレッドは、まだ始めない",
+    ]);
+    expect(notes(withNone)).toEqual(["History List は空。パージのスレッドは、まだ始めない"]);
+    expect(notes(forced)).toEqual([]);
+    expect(rulesOf([usual[frameAt(usual, "restore") + 1]])).toEqual(["init-purge"]);
+  });
+
   it("undo ログだけがディスクに届いた変更は、行を戻さずに飛ばす", () => {
     // GIVEN undo ログレコードは同期され、行の変更は同期の前に失われる
     const server = after(startServer(), [change(1, 10), syncOne, crash, start]);
@@ -833,6 +852,7 @@ describe("run, どの操作の列でも", () => {
         count("捨てた mini-transaction", rulesOf(frames).includes("complete-mini-transaction-only"));
         count("上限を超えたハッシュ", rulesOf(frames).includes("hash-full"));
         count("2 つ以上の復元", one.kind === "start" && states.filter((state) => state === "restored").length > 1);
+        count("History List に undo ログを残した起動", one.kind === "start" && historyOf(server).length > 0);
         const isLeft = before.memory !== undefined && inState(before.memory, "restored").length > 0;
         count("ロールバックを残した正常終了", one.kind === "shutdown" && one.setting !== 0 && isLeft);
         count(
@@ -844,7 +864,7 @@ describe("run, どの操作の列でも", () => {
 
     // THEN
     expect([...seen].filter(([, times]) => times === 0)).toEqual([]);
-    expect(seen.size).toBe(13);
+    expect(seen.size).toBe(14);
   });
 });
 
@@ -932,6 +952,20 @@ describe("run, リカバリを強制する段階と読み取り専用を選ぶ�
       );
       expect(statesOf(server)).toEqual(one.force >= 5 ? TRANSACTIONS.map(() => "idle") : restored);
       expect(rulesOf(frames).includes("restore-from-undo")).toBe(one.force < 5);
+    });
+  });
+
+  it("起動は、段階が 4 以下のときに限り、トランザクションの復元のすぐ後に、History List に残っている undo ログの数でパージの仕組みを初期化する", async () => {
+    await checkEachChosen(() => (_, one, frames) => {
+      const server = last(frames);
+      if (!isStart(one) || server.memory === undefined) return;
+      const shown = frames.filter((frame) => rulesOf([frame]).includes("init-purge"));
+      expect(shown).toHaveLength(one.force < 5 ? 1 : 0);
+      if (one.force >= 5) return;
+      expect(frames[frameAt(frames, "restore") + 1]).toBe(shown[0]);
+      const history = historyOf(shown[0].server).length;
+      expect(shown[0].note).toContain(history === 0 ? "History List は空" : `残っている ${history} 個の undo ログ`);
+      expect(historyOf(server)).toEqual(historyOf(shown[0].server));
     });
   });
 

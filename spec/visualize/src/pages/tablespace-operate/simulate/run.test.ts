@@ -11,6 +11,7 @@ import {
   freeExtents,
   hasDescriptorPage,
   ownerOfExtent,
+  pagesOf,
   placeOfExtent,
   type SegmentName,
   type Space,
@@ -144,6 +145,8 @@ const SCENES: Record<string, (played: Played) => boolean> = {
   "a frag page is from the extent of the hint": has("frag-page-choice/cases.1"),
   "a frag page is from the head of the FREE_FRAG list": has("frag-page-choice/otherwise"),
   "a hint is replaced": has("hint-replace"),
+  "a fill initializes extent descriptors": has("descriptor-init"),
+  "a fill finds no extent to initialize": ({ frames }) => frames.some((frame) => rulesOf([frame]).join(" ") === "fill"),
   "the extent of a descriptor page is lent": has("lend-search"),
   "the extent of a descriptor page is given back": ({ before, operation, now }) =>
     operation.kind === "free" &&
@@ -238,6 +241,35 @@ describe("run", () => {
     // THEN
     expect(ownedBy(now, "leaf")).toEqual([1]);
     expect(now.lists).toEqual({ free: [2, 3, 5], freeFrag: [0, 4], fullFrag: [] });
+  });
+
+  it("says the values that a fill initializes the extent descriptors with", () => {
+    // GIVEN
+    const space = after(startSpace(), times(FRAG_LIMIT, allocate(0)));
+
+    // WHEN
+    const filled = run(space, allocate(0)).filter((frame) => rulesOf([frame]).includes("fill"));
+
+    // THEN
+    expect(filled.map(({ note }) => note)).toEqual([
+      "extent 1、2、3、4、5 の extent 記述子を初期化する。segment ID は 0、状態は FREE、node は「なし」にする。ビットマップは全ビットを 1 にする。extent 1、2、3、5 を FREE リストに追加する。extent 4 は先頭が記述子ページなので、FREE_FRAG リストに登録する。フリーリミットは 48 に進む",
+    ]);
+    expect(filled.map((frame) => rulesOf([frame]))).toEqual([["fill", "descriptor-init", "no-page-number"]]);
+  });
+
+  it("shows no value of an extent descriptor when a fill finds no extent in the file", () => {
+    // GIVEN a file of 2 extents that cannot grow, whose second extent the segment of the leaf nodes owns
+    const reserve: Operation = { kind: "reserve", as: "normal", extents: 1 };
+    const grown = after(startSpace(), [...times(2, allocate(0)), reserve, ...times(3, allocate(0))]);
+    const space = after(grown, [{ kind: "disk", isFull: true }, allocate(0, "none", "branch")]);
+
+    // WHEN the first extent has no free page either
+    const filled = run(space, allocate(0, "none", "branch")).filter((frame) => rulesOf([frame]).includes("fill"));
+
+    // THEN
+    expect([space.size, space.limit, space.lists.free]).toEqual([2 * EXTENT, 2 * EXTENT, []]);
+    expect(filled.map(({ note }) => note)).toEqual(["フリーリミットより先に、ファイルに収まる extent が無い"]);
+    expect(filled.map((frame) => rulesOf([frame]))).toEqual([["fill"]]);
   });
 
   it("lends no extent that is not at the tail of the FREE_FRAG list", () => {
@@ -465,6 +497,33 @@ describe("run", () => {
         // An extent that a segment owns has a page of the segment, since the last one to be freed gives it back
         if (isOwned) expect(used).toBeGreaterThan(least);
       }
+    });
+  });
+
+  it("initializes the descriptors of the extents from the limit on as free and of no segment, and shows the values", () => {
+    return everyOperation(({ before, frames }) => {
+      frames.forEach((frame, at) => {
+        if (!rulesOf([frame]).includes("fill")) return;
+
+        // GIVEN the limit that the fill starts from
+        const from = (frames[at - 1]?.space ?? before).limit / EXTENT;
+
+        // WHEN
+        const extents = Array.from({ length: frame.space.limit / EXTENT - from }, (_, more) => from + more);
+
+        // THEN
+        expect(rulesOf([frame]).includes("descriptor-init")).toBe(extents.length > 0);
+        expect(rulesOf([frame]).includes("no-page-number")).toBe(extents.length > 0);
+        expect(frame.focus?.extents).toEqual(extents);
+        for (const extent of extents) {
+          const isDescribed = hasDescriptorPage(extent);
+          expect(pagesOf(extent).filter((page) => frame.space.owners[page] !== undefined)).toEqual(
+            isDescribed ? [extent * EXTENT] : [],
+          );
+          expect(placeOfExtent(frame.space, extent)).toEqual({ list: isDescribed ? "freeFrag" : "free" });
+          expect(frame.note).toContain(`extent ${extents.join("、")} の extent 記述子を初期化する。`);
+        }
+      });
     });
   });
 
