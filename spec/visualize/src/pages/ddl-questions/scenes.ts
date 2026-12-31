@@ -2,14 +2,6 @@ import type { Question, Scene } from "../questions/scenes";
 
 export const scenes: readonly Scene[] = [
   {
-    title: "ALTER TABLE の方式",
-    questions: [
-      { id: "alter-method", text: "この ALTER TABLE は、どの方式になる？" },
-      { id: "add-column-rebuild", text: "ADD COLUMN なのに、テーブルを作り直すのはいつ？" },
-      { id: "varchar-length", text: "VARCHAR の長さを変えるだけで、行をコピーするのはいつ？" },
-    ],
-  },
-  {
     title: "INPLACE の間の DML と読み取り",
     questions: [
       { id: "rebuild-writes", text: "テーブルを作り直す間の変更は、どこに書く？" },

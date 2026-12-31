@@ -1,0 +1,113 @@
+.questions.ddl-methods {
+  max-width: 1420px;
+}
+
+.ddl-methods-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  align-items: start;
+  gap: 24px;
+}
+
+.ddl-methods-columns p {
+  margin: 0;
+}
+
+.ddl-methods-table {
+  width: 100%;
+  font-size: 13px;
+}
+
+.ddl-methods-table tbody tr {
+  position: relative;
+}
+
+.ddl-methods-table tbody tr:hover {
+  background: var(--surface-muted);
+}
+
+.ddl-methods-table tbody tr[aria-current="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.ddl-methods-table tbody th {
+  width: 190px;
+  font-weight: 600;
+}
+
+/* The link of a row takes a click anywhere in the row */
+.ddl-methods-table th a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.ddl-methods-table .ddl-methods-way {
+  width: 150px;
+  border-left: 5px solid var(--way);
+  font-weight: 600;
+}
+
+.ddl-methods-table .is-instant {
+  --way: #3d9a5f;
+}
+
+.ddl-methods-table .is-in-place {
+  --way: var(--part);
+}
+
+.ddl-methods-table .is-rebuild {
+  --way: #e0a030;
+}
+
+.ddl-methods-table .is-copy {
+  --way: #b3261e;
+}
+
+.ddl-methods-mark {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+  color: var(--warn);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.ddl-methods-details {
+  padding: 14px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+
+.ddl-methods-details h2 {
+  margin: 0 0 4px;
+}
+
+.ddl-methods-details h3 {
+  margin: 18px 0 6px;
+  font-size: 14px;
+}
+
+/* The table of a rule is as narrow as the details here, so its columns share the width */
+.ddl-methods-details .rules-decision {
+  font-size: 12px;
+}
+
+.ddl-methods-details .rules-decision :is(th, td) {
+  min-width: 0;
+  padding: 4px 8px;
+}
+
+.ddl-methods-details .rules-decision td {
+  word-break: keep-all;
+}
+
+.ddl-methods-notes {
+  margin: -6px 0 12px;
+  padding-left: 18px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
