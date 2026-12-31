@@ -1,0 +1,55 @@
+.buffer-check {
+  position: absolute;
+}
+
+.buffer-check-text {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+.buffer-check-text.is-lead {
+  font-size: 13.5px;
+}
+
+.buffer-check-text.is-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.buffer-check-text.is-mark {
+  fill: var(--accent);
+  font-weight: 700;
+}
+
+.buffer-check-text.is-note {
+  fill: var(--text-muted);
+}
+
+.buffer-check-text.is-middle {
+  text-anchor: middle;
+}
+
+.buffer-check-text.is-end {
+  text-anchor: end;
+}
+
+.buffer-check-band {
+  fill: var(--surface-muted);
+  stroke: var(--line);
+}
+
+.buffer-check-band.is-kept {
+  fill: #fff1df;
+}
+
+.buffer-check-tick {
+  fill: none;
+  stroke: var(--warn);
+  stroke-dasharray: 3 2;
+}
+
+.buffer-check-mark {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}

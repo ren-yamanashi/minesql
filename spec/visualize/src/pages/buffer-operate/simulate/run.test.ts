@@ -191,6 +191,22 @@ describe("run", () => {
     expect(last(frames).copies?.flush).toBeUndefined();
   });
 
+  it("keeps the copy of a single page flush until the data file is synced", () => {
+    // GIVEN
+    const pool = after(full, modifies(...FULL.old));
+
+    // WHEN
+    const frames = run(pool, { kind: "read", page: ABSENT });
+
+    // THEN
+    const write = frames.findIndex(({ path }) => path.some(({ step }) => step === "write-page"));
+    const sync = frames.findIndex(({ text }) => text === "データファイルを同期する");
+    expect(sync).toBe(write + 1);
+    expect(frames[write].pool.unsynced).toEqual(["lru"]);
+    expect(frames[sync].pool.unsynced).toEqual([]);
+    expect(rulesOf(frames)).toContain("dblwr-reuse");
+  });
+
   it("promotes a block of the Old Sublist a second after its first access, once an eviction has happened", () => {
     // GIVEN
     const [tail] = FULL.old.slice(-1);
@@ -495,6 +511,24 @@ describe("run", () => {
     expect(writes[0].pool.disk[1]).toBeUndefined();
     expect(stepsOf(frames).filter((step) => step === "is-full:no")).toHaveLength(BATCH_PAGES - 1);
     expect(Object.keys(last(frames).disk).map(Number)).toEqual([1, 2, 3, 5, 6]);
+  });
+
+  it("keeps the copies of a batch until the data file is synced, before the copies of the next batch", () => {
+    // GIVEN two batches from the flush list
+    const pool = after(settled, modifies(1, 2, 3, 5, 6, 7));
+
+    // WHEN
+    const frames = run(pool, { kind: "clean" });
+
+    // THEN
+    const indexes = (matches: (frame: Frame) => boolean) => frames.flatMap((frame, at) => (matches(frame) ? [at] : []));
+    const copies = indexes(({ path }) => path.some(({ step }) => step === "write-copies"));
+    const syncs = indexes(({ text }) => text === "データファイルを同期する");
+    const kept = frames.map(({ pool: { unsynced } }) => unsynced?.includes("flush") ?? false);
+    expect([copies[0], syncs[0], copies[1], syncs[1]]).toEqual([...copies, ...syncs].toSorted((a, b) => a - b));
+    expect(kept.slice(copies[0], syncs[0])).not.toContain(false);
+    expect(kept[syncs[0]]).toBe(false);
+    expect(last(frames).unsynced).toEqual([]);
   });
 
   it("writes the copies of the pages from the tail of the LRU list and of those from the flush list to the files for each", () => {

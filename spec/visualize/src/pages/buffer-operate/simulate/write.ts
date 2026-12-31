@@ -25,6 +25,11 @@ const synced = (pool: Pool, lsn: number): Pool => ({ ...pool, redoSynced: Math.m
 const copied = (pool: Pool, file: CopyFile, copies: readonly Written[]): Pool => ({
   ...pool,
   copies: { ...pool.copies, [file]: copies },
+  unsynced: [...(pool.unsynced ?? []).filter((one) => one !== file), file],
+});
+const dataSynced = (pool: Pool, file: CopyFile): Pool => ({
+  ...pool,
+  unsynced: (pool.unsynced ?? []).filter((one) => one !== file),
 });
 const stored = (pool: Pool, { page, lsn }: Written): Pool => ({ ...pool, disk: { ...pool.disk, [page]: lsn } });
 const cleaned = (pool: Pool, id: number): Pool => ({
@@ -40,6 +45,23 @@ const RELEASE: RuleRef = { rule: "clean-after-write", part: "then.3" };
 const redoNote = (lsn: number): string =>
   `redo ログを LSN ${lsn} までディスクに書く。ディスク上のページが redo ログより先に進まないようにするため`;
 const COPY_NOTE = "データファイルへの書き込みが途中で止まっても、このコピーからページを直せる";
+const SYNC_NOTE = "同期の前にコピーを上書きすると、データファイルへの書き込みが途中で止まったページを直せなくなる";
+
+/** Syncs the data file after the pages of a doublewrite file are written to it, which lets the next write use the place of their copies. */
+function syncData(
+  trace: Trace,
+  file: CopyFile,
+  pages: number[],
+  place: "まとめ書き用の区画" | "単一ページ用の区画",
+): void {
+  trace.pool = dataSynced(trace.pool, file);
+  trace.show({
+    text: "データファイルを同期する",
+    note: `同期が済んだので、ダブルライトファイルの${place === "まとめ書き用の区画" ? "この区画を次のバッチ" : "書いた場所を次のページ"}に使える。${SYNC_NOTE}`,
+    rules: [{ rule: "dblwr-reuse", part: `rows.${place}` }, { rule: "sync-after-write" }],
+    focus: { pages, parts: [`doublewrite-${file}`] },
+  });
+}
 
 /** Writes the pages of the batch to the doublewrite file and then to the data file, and empties the batch. */
 function writeBatch(trace: Trace, batch: Batch): void {
@@ -86,6 +108,7 @@ function writeBatch(trace: Trace, batch: Batch): void {
       note: `フラッシュリストからの書き出しなので、ブロック ${ids.join("、")} は LRU リストに残る`,
       focus: { blocks: ids },
     });
+    syncData(trace, batch.from, numbers, "まとめ書き用の区画");
     return;
   }
   trace.pool = ids.reduce((pool, id) => evict(pool, id, "free"), trace.pool);
@@ -95,6 +118,7 @@ function writeBatch(trace: Trace, batch: Batch): void {
     rules: [{ rule: "free-removes-from-table" }],
     focus: { blocks: ids, parts: ["free", "table"] },
   });
+  syncData(trace, batch.from, numbers, "まとめ書き用の区画");
 }
 
 /** Stacks the page of a dirty block on the batch as the page cleaner does, and writes the batch once it is full. */
@@ -190,6 +214,7 @@ export function flushSinglePage(trace: Trace, id: number): void {
     note: `データファイルのページ ${page.page} が、LSN ${page.lsn} までの変更を含む内容になる`,
     focus: { blocks: [id], pages: [page.page] },
   });
+  syncData(trace, "lru", [page.page], "単一ページ用の区画");
   trace.pool = cleaned(trace.pool, id);
   trace.show({
     text: "ブロックをクリーン化し、フラッシュリストから除外する",

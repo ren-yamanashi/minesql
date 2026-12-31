@@ -60,6 +60,7 @@ export const mutexOrder: Answer = {
       figure: <TableLocks />,
       effect: "rw ロックの数は、変えられない",
       details: [{ rule: "page-table-locks" }],
+      next: "evict-race",
     },
   ],
   common: [],
