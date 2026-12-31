@@ -167,6 +167,9 @@
   "rules.merge-runs": {
     "pages": ["ddl-build-operate"]
   },
+  "rules.build-duplicate-key": {
+    "pages": ["ddl-inplace-operate"]
+  },
   "rules.add-node-pointer": {
     "pages": ["ddl-build-operate"]
   },
@@ -266,6 +269,9 @@
   "rules.apply-duplicate-key": {
     "pages": ["ddl-inplace-operate"]
   },
+  "rules.fail-apply-of-index": {
+    "pages": ["ddl-inplace-operate"]
+  },
   "rules.flush-before-apply": {
     "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-questions", "ddl-alter-operate"]
   },
@@ -339,6 +345,9 @@
     "pages": ["ddl-alter-operate"]
   },
   "rules.write-by-index-state": {
+    "pages": ["ddl-inplace-operate"]
+  },
+  "rules.mark-duplicate-key": {
     "pages": ["ddl-inplace-operate"]
   },
   "rules.write-by-operation": {

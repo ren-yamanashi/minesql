@@ -48,7 +48,7 @@ flows: {
 			{to: "responsibilities.create-drop", as: "refines"},
 			{to: "rules.create-rollback"},
 		]
-		source: {section: "テーブルの作成", lines: [367, 368, 369]}
+		source: {section: "テーブルの作成", lines: [371, 372, 373]}
 	}
 	"drop-table": {
 		of:      "ddl"
@@ -97,7 +97,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.create-drop", as: "refines"}]
-		source: {section: "テーブルの削除", lines: [374, 375, 376, 377]}
+		source: {section: "テーブルの削除", lines: [378, 379, 380, 381]}
 	}
 	"rename-table": {
 		of:      "ddl"
@@ -138,7 +138,7 @@ flows: {
 				actor: "ストレージエンジン"
 			}
 		}
-		source: {section: "テーブルの名前の変更", lines: [381, 382]}
+		source: {section: "テーブルの名前の変更", lines: [385, 386]}
 	}
 }
 
@@ -154,6 +154,6 @@ rules: {
 			{to: "rules.record-contents"},
 			{to: "rules.replay-after-commit"},
 		]
-		source: {section: "テーブルの作成", lines: [370]}
+		source: {section: "テーブルの作成", lines: [374]}
 	}
 }

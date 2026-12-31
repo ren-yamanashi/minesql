@@ -56,7 +56,7 @@ export type Index = {
   entries: readonly Entry[];
   /** The ID by which a read finds whether its Read View sees the transaction that made the index. */
   trxId: number;
-  /** Set by the row log that reaches its limit. */
+  /** Set by the row log that reaches its limit, and by a unique key that comes twice. */
   isCorrupted: boolean;
   /** Whether the pages of the bulk load are yet to be written. */
   isDirty: boolean;

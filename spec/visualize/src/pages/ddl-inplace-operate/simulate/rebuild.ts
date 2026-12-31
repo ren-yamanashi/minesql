@@ -172,7 +172,7 @@ function playRolledBack(trace: Trace, { kind, target }: DdlLogRecord): { text: s
 
 export function rollBackTable(trace: Trace): string {
   endDdl(trace, false);
-  trace.set({ rowLog: undefined, view: undefined });
+  trace.set({ buildFile: undefined, rowLog: undefined, view: undefined });
   trace.show({
     text: "DDL のトランザクションをロールバックする",
     note: "準備の段で消した記録が戻って残る。行ログは解放する",

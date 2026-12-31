@@ -1,13 +1,11 @@
 import { BLOCK, FIRST_ID, FIRST_ROWS, LIMIT, type Name, OLD_ID } from "../scale";
 import type { Statement } from "../server";
 import type { Operation } from "../simulate/run";
-import { hasTwice, type Logged, REBUILDS, recordsOf, UNIQUE, type Version } from "./logged";
+import { blocksOf, type Logged, REBUILDS, recordsOf, UNIQUE, withRecords } from "./logged";
+import { changed, entriesOf, hasTwice, hasValueTwice, type Rows, type Version } from "./rows";
 import { READERS, type Step, stepsOf } from "./steps";
 
-type Rows = ReadonlyMap<number, Version>;
 type Change = { record: Logged; key: number; now?: Version };
-
-const entriesOf = (rows: Rows): Set<string> => new Set([...rows].map(([key, { value }]) => `(${value}, ${key})`));
 
 /**
  * The rows, and what the rules of the model call for of the index or the new table, and of the row log. It keeps every
@@ -22,6 +20,7 @@ export class ByRules {
   /** The state of the index that an index creation makes. */
   state?: "完了" | "作成中" | "中止" | "中止して削除済み";
   hasFailed = false;
+  private hasFailedToApply = false;
   private scanned: Rows = new Map();
   private changes: Change[] = [];
   private applied = 0;
@@ -29,6 +28,8 @@ export class ByRules {
   private partial = 0;
   /** The row that the rebuild could not put into the index on c. */
   private refused?: number;
+  /** The entries of the finished index when a change gave it a value twice: rule `mark-duplicate-key`. */
+  private marked?: ReadonlySet<string>;
   private nextId = FIRST_ID;
   private ddlId = 0;
   /** The transactions that wrote an insertion to the row log of the index before the scan ended. */
@@ -111,36 +112,28 @@ export class ByRules {
     return Math.floor(this.changes.length / BLOCK) >= LIMIT;
   }
 
-  /** Rule `spill-row-log`: the records in the file, and those in the memory. */
+  /** Whether the index has the mark: rules `row-log-limit-error`, `fail-apply-of-index` and `mark-duplicate-key`. */
+  get isCorrupted(): boolean {
+    return !this.isRebuild && (this.isOver || this.hasFailedToApply || this.marked !== undefined);
+  }
+
   get blocks(): { file: Logged[][]; memory: Logged[] } {
-    const all = Array.from({ length: Math.ceil(this.changes.length / BLOCK) }, (_, at) =>
-      this.changes.slice(at * BLOCK, (at + 1) * BLOCK).map(({ record }) => record),
-    );
-    if (this.isOver) return { file: all.slice(0, LIMIT - 1), memory: [] };
-    const full = Math.floor(this.changes.length / BLOCK);
-    return { file: all.slice(0, full), memory: all[full] ?? [] };
+    return blocksOf(this.changes.map(({ record }) => record));
   }
 
   /** The entries without a delete mark. Until the row log is applied they are those of the scan and the applied blocks. */
   get entries(): Set<string> {
-    if (this.state === "完了") return entriesOf(this.rows);
-    if (this.isRebuild) {
-      if (!this.isUnique || !this.isIndexLoaded || this.step === "終わり") return new Set();
-      return entriesOf(new Map([...this.scanned].filter(([key]) => key !== this.refused)));
-    }
-    if (this.state !== "作成中" && this.state !== "中止") return new Set();
-    if (this.step !== "書き出し" && this.step !== "適用" && this.state !== "中止") return new Set();
+    if (this.state === "完了") return new Set(this.marked ?? entriesOf(this.rows));
+    if (!this.isIndexLoaded || this.step === "終わり") return new Set();
+    if (this.isRebuild)
+      return this.isUnique ? entriesOf(new Map([...this.scanned].filter(([key]) => key !== this.refused))) : new Set();
     return this.entriesAfter(this.applied * BLOCK + this.partial);
   }
 
-  /** The entries of the scan with the first records of the row log: rule `apply-by-record`. */
+  /** The entries of the scan with the first records of the row log. */
   private entriesAfter(count: number): Set<string> {
-    const entries = entriesOf(this.scanned);
-    for (const { kind, c, id } of this.changes.slice(0, count).map(({ record }) => record)) {
-      if (kind === "挿入") entries.add(`(${c}, ${id})`);
-      else entries.delete(`(${c}, ${id})`);
-    }
-    return entries;
+    const records = this.changes.slice(0, count).map(({ record }) => record);
+    return withRecords(entriesOf(this.scanned), records);
   }
 
   /** The rows of the new table, by their ids: those of the scan, with the newest applied version of each. */
@@ -154,10 +147,9 @@ export class ByRules {
 
   private change(key: number, now: Version | undefined): void {
     const old = this.rows.get(key);
-    const rows = new Map(this.rows);
-    if (now === undefined) rows.delete(key);
-    else rows.set(key, now);
-    this.rows = rows;
+    this.rows = changed(this.rows, key, now);
+    const isIndexOpen = this.isUnique && this.state === "完了" && this.step === "コミット";
+    if (isIndexOpen && hasValueTwice(this.rows)) this.marked ??= entriesOf(changed(this.rows, key, undefined));
     if (!this.isLogging) return;
     for (const record of recordsOf(this.statement, key, old, now))
       if (!this.isOver) this.changes = [...this.changes, { record, key, now }];
@@ -189,6 +181,15 @@ export class ByRules {
       if (!this.isRebuild) this.state = "作成中";
       this.scanned = this.rows;
     }
+    if (this.step === "コミット" && this.marked !== undefined) {
+      this.hasFailed = true;
+      return;
+    }
+    if (this.step === "並べ替え" && this.isUnique && hasValueTwice(this.scanned)) {
+      this.hasFailed = true;
+      if (!this.isRebuild) this.state = "中止";
+      return;
+    }
     if (this.step === (this.statement === "add column and unique index" ? "走査" : "一括ロード")) this.isLoaded = true;
     if (this.step === "一括ロード") this.isIndexLoaded = true;
     if (this.step === "コミット" && this.isRebuild) {
@@ -212,6 +213,7 @@ export class ByRules {
     );
     const isRefused = this.isUnique && twice >= 0;
     if (isRefused) this.partial = twice;
+    this.hasFailedToApply = isRefused;
     if (!isRefused && !this.isOver && this.applied < this.blocks.file.length) {
       this.applied += 1;
       return;
@@ -235,11 +237,8 @@ export class ByRules {
   /** Applies the changes to the new table until one gives its index on c a value twice, which fails the DDL. */
   private applyChanges(changes: readonly Change[]): boolean {
     for (const { key, now } of changes) {
-      const table = new Map(this.scanned);
-      if (now === undefined) table.delete(key);
-      else table.set(key, now);
-      this.scanned = table;
-      if (this.isUnique && hasTwice([...table.values()].map(({ value }) => value))) {
+      this.scanned = changed(this.scanned, key, now);
+      if (this.isUnique && hasValueTwice(this.scanned)) {
         this.refused = key;
         this.hasFailed = true;
         return false;

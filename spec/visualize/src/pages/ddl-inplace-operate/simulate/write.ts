@@ -1,5 +1,14 @@
 import type { RuleRef } from "../../operate/model-text";
-import { byEntry, type Entry, entryText, INDEX_STATES, type IndexRecord, isSameEntry, type LogKind } from "../server";
+import {
+  byEntry,
+  type Entry,
+  entryText,
+  INDEX_STATES,
+  type IndexRecord,
+  isSameEntry,
+  isUnique,
+  type LogKind,
+} from "../server";
 import { writeRecord } from "./row-log";
 import type { Trace } from "./trace";
 
@@ -17,8 +26,31 @@ export const withoutEntry = (entries: readonly Entry[], entry: Entry): Entry[] =
 export const takenBy = (entries: readonly Entry[], { value, key }: Entry): Entry | undefined =>
   entries.find((one) => !one.isDeleted && one.value === value && one.key !== key);
 
+/** Marks the unique index, which does not take the entry. The change of the row goes on without an error. */
+function markTaken(trace: Trace, entry: Entry, taken: Entry, rule: RuleRef): void {
+  trace.setIndex({ isCorrupted: true });
+  trace.show({
+    text: "一意のキーが重なり、インデックスに破損の印を付ける",
+    note: `エントリー ${entryText(taken)} が既にあるので、エントリー ${entryText(entry)} を入れない。変更はエラーにならず、DDL がコミットの段で失敗する`,
+    rules: [rule, { rule: "mark-duplicate-key" }],
+    focus: { entries: [taken] },
+  });
+}
+
 function writeToTree(trace: Trace, { kind, entry, isRollback = false }: EntryChange, rule: RuleRef): void {
-  const { entries } = trace.index;
+  const { entries, isCorrupted } = trace.index;
+  if (isCorrupted) {
+    trace.show({
+      text: "作ったインデックスの B+Tree には書かない",
+      note: "インデックスに破損の印が付いている",
+    });
+    return;
+  }
+  const taken = kind === "挿入" && isUnique(trace.server.statement) ? takenBy(entries, entry) : undefined;
+  if (taken !== undefined) {
+    markTaken(trace, entry, taken, rule);
+    return;
+  }
   const isMark = kind === "削除" && !isRollback;
   const others = withoutEntry(entries, entry);
   if (kind === "挿入") trace.setIndex({ entries: withEntry(entries, entry) });

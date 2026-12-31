@@ -121,14 +121,14 @@ rationales: {
 			{to: "rules.write-by-operation", from: "notes.1"},
 			{to: "elements.ddl.transaction"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [426, 427]}
+		source: {section: "MySQL の設計の要点", lines: [430, 431]}
 	}
 	"instant-without-rewrite": {
 		of:      "ddl"
 		claim:   "INSTANT は行を書き換えない"
 		reasons: [{kind: "consequence", text: "テーブルの大きさによらず、定義の変更だけで終わる"}]
 		links:   [{to: "rules.instant-definition"}]
-		source:  {section: "MySQL の設計の要点", lines: [428]}
+		source:  {section: "MySQL の設計の要点", lines: [432]}
 	}
 	"row-log-keeps-dml": {
 		of:      "ddl.rowLog"
@@ -139,7 +139,7 @@ rationales: {
 			{to: "rules.row-log-of-rebuild"},
 			{to: "rules.apply-row-log"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [429]}
+		source: {section: "MySQL の設計の要点", lines: [433]}
 	}
 	"sort-then-load": {
 		of:       "ddl"
@@ -150,7 +150,7 @@ rationales: {
 			{to: "flows.build-index"},
 			{to: "rules.bulk-load-no-redo", from: "notes.1"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [430, 431]}
+		source: {section: "MySQL の設計の要点", lines: [434, 435]}
 	}
 	"same-as-innodb": {
 		of:    "ddl"
@@ -167,7 +167,7 @@ rationales: {
 			{to: "responsibilities.no-special-ddl", from: "notes.2"},
 			{to: "rules.record-kinds", from: "notes.2"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [435, 436, 437]}
+		source:           {section: "MineSQL の設計の要点", lines: [439, 440, 441]}
 		differsFromMySQL: ["notes.1", "notes.2"]
 	}
 }

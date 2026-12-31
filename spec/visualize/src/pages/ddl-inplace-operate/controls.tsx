@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { type Example, examples } from "./examples";
 import { KEY_STEP, MAX_KEY, MAX_VALUE, type Name, NAMES } from "./scale";
-import { isUnique, type Server, startServer, STATEMENTS } from "./server";
+import { type Server, startServer, STATEMENTS } from "./server";
 import { STATEMENT_TEXTS } from "./server-view";
 import { nextText } from "./simulate/ddl";
 import { READ_TEXTS } from "./simulate/read";
@@ -64,10 +64,7 @@ export function Controls({ server, onRun, onReset, onExample }: Props) {
             disabled={server.next !== "prepare"}
             onChange={({ target }) => {
               const statement = STATEMENTS.find((one) => one === target.value);
-              if (statement !== undefined) {
-                // The rows could have a value twice, which a DDL of a unique index does not start with on this page
-                onReset(isUnique(statement) ? startServer(statement) : { ...server, statement });
-              }
+              if (statement !== undefined) onReset({ ...server, statement });
             }}
           >
             {STATEMENTS.map((one) => (

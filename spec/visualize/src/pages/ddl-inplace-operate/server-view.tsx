@@ -99,7 +99,7 @@ function Build({ server: { buildFile, statement }, focus }: Props) {
           <p className="is-none">無い</p>
         ) : (
           <>
-            <Entries entries={buildFile.entries} />
+            <Entries entries={buildFile.entries} focused={focus.entries} />
             <p>{buildFile.isSorted ? "インデックスの順に並べ替えた" : "集めた順 (id の順) のまま"}</p>
           </>
         )}

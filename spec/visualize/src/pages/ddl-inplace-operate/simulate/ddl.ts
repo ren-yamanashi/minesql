@@ -59,6 +59,7 @@ function fail(trace: Trace): string {
     rules: [
       { rule: "row-log-limit" },
       { rule: "row-log-limit-error", part: "rows.1" },
+      { rule: "fail-apply-of-index" },
       { rule: "index-states", part: "rows.3" },
     ],
   });
@@ -67,13 +68,13 @@ function fail(trace: Trace): string {
 
 /** Gives up on the unique index, which has an entry of another row with the value. */
 function failTaken(trace: Trace, entry: Entry, taken: Entry): void {
-  trace.setIndex({ state: "中止" });
+  trace.setIndex({ state: "中止", isCorrupted: true });
   trace.set({ rowLog: undefined, failedAt: "apply", next: "roll back" });
   trace.show({
     path: visits("inplace", "apply-row-log"),
     text: "一意のキーが重なり、DDL が失敗する",
-    note: `エントリー ${entryText(taken)} が既にあるので、エントリー ${entryText(entry)} を入れられない。インデックスの作成を中止し、行ログを解放する`,
-    rules: [{ rule: "apply-duplicate-key" }, { rule: "index-states", part: "rows.3" }],
+    note: `エントリー ${entryText(taken)} が既にあるので、エントリー ${entryText(entry)} を入れられない。インデックスに破損の印を付けて作成を中止し、行ログを解放する`,
+    rules: [{ rule: "apply-duplicate-key" }, { rule: "fail-apply-of-index" }, { rule: "index-states", part: "rows.3" }],
     focus: { entries: [taken] },
   });
 }
@@ -129,6 +130,16 @@ function commit(trace: Trace): string {
     note: "ほかのトランザクションが終わるのを待ってから指示する",
     rules: [{ rule: "inplace-phases" }],
   });
+  if (trace.index.isCorrupted) {
+    trace.set({ failedAt: "commit", next: "roll back" });
+    trace.show({
+      text: "インデックスの破損の印を見て、DDL が重複のエラーで失敗する",
+      note: "本体の段の後に、DML で一意のキーが重なっている。DML の変更は、テーブルに残る",
+      rules: [{ rule: "mark-duplicate-key" }],
+      focus: { parts: ["index"] },
+    });
+    return FAILED;
+  }
   trace.show({
     path: visits("inplace", "apply-rest"),
     note: "インデックスの作成では、本体の段で適用し終えているので、残りは無い",
@@ -150,7 +161,7 @@ function commit(trace: Trace): string {
 }
 
 function rollBack(trace: Trace): string {
-  trace.set({ ddlLog: trace.server.ddlLog.map((record) => ({ ...record, state: "left" })) });
+  trace.set({ buildFile: undefined, ddlLog: trace.server.ddlLog.map((record) => ({ ...record, state: "left" })) });
   trace.show({
     text: "DDL のトランザクションをロールバックする",
     note: "B+Tree の解放の記録を消した変更が戻り、記録が残る",

@@ -33,9 +33,24 @@ export const examples: readonly Example[] = [
     ],
   },
   {
+    title: "DDL の前から c の値が重なり、UNIQUE インデックスの作成が失敗する",
+    server: startServer("add unique index"),
+    operations: [update("T1", 20, 25), commit("T1"), ...times(4)],
+  },
+  {
     title: "c の値が途中で重なり、UNIQUE インデックスの作成が失敗する",
     server: startServer("add unique index"),
     operations: [advance, update("T1", 20, 25), update("T1", 40, 28), commit("T1"), ...times(6)],
+  },
+  {
+    title: "UNIQUE インデックスができた後に c の値が重なり、DDL がコミットの段で失敗する",
+    server: after(startServer("add unique index"), times(6)),
+    operations: [update("T1", 20, 25), commit("T1"), ...times(2)],
+  },
+  {
+    title: "UNIQUE インデックスができた後のロールバックで、c の値が重なる",
+    server: after(startServer("add unique index"), [advance, update("T1", 20, 28), ...times(5)]),
+    operations: [advance, insert("T2", 50, 15), commit("T2"), rollBack("T1"), ...times(2)],
   },
   {
     title: "行ログに書いた変更をロールバックする",

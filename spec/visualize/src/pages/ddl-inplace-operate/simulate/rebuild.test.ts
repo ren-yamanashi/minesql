@@ -491,6 +491,34 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
     },
   );
 
+  it("fails the rebuild at the merge when the collected entries have a value twice, and keeps the row log", () => {
+    // GIVEN
+    const server = after(startServer("add column and unique index"), [
+      update("T1", 20, 25),
+      commit("T1"),
+      ...times(2),
+      update("T2", 10, 48),
+      commit("T2"),
+    ]);
+
+    // WHEN
+    const [failed, ...others] = run(server, advance);
+
+    // THEN
+    expect(others).toEqual([]);
+    expect(rulesOf([failed])).toEqual(["build-duplicate-key"]);
+    expect(failed.path.map(({ step }) => step)).toEqual(["sort"]);
+    expect(failed.note).toContain("元のテーブルは変わらない");
+    expect(failed.server).toMatchObject({ next: "roll back", failedAt: "sort", rowLog: server.rowLog });
+    expect(failed.server.newTable?.entries ?? []).toEqual([]);
+    expect(after(failed.server, [advance])).toMatchObject({
+      next: "rolled back",
+      buildFile: undefined,
+      rowLog: undefined,
+      rows: server.rows,
+    });
+  });
+
   it("collects the entries of the index on c in the order of the scan, and sorts them in the next step", () => {
     // WHEN
     const [scanned, sorted] = [2, 3].map((count) => after(startServer("add column and unique index"), times(count)));

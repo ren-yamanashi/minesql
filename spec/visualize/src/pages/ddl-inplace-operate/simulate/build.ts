@@ -1,5 +1,5 @@
 import { type Visit, visits } from "../../operate/simulate/trace";
-import { byEntry, isOfIndex, type LoggedRow } from "../server";
+import { byEntry, type Entry, entryText, isOfIndex, isUnique, type LoggedRow } from "../server";
 import type { FrameInput, Trace } from "./trace";
 
 export const FAILED = "DDL が失敗した。DDL のトランザクションは、まだ戻していない";
@@ -13,6 +13,24 @@ export function failRebuild(trace: Trace, path: Visit[], when: string): string {
     note: "行ログが上限に達していて、足りない記録がある。元のテーブルは変わらない",
     rules: [{ rule: "row-log-limit" }, { rule: "row-log-limit-error", part: "rows.2" }],
     focus: { parts: ["file"] },
+  });
+  return FAILED;
+}
+
+/** Fails the DDL, whose collected entries have a value twice. An index creation frees its row log at once. */
+function failTwice(trace: Trace, path: Visit[], one: Entry, other: Entry): string {
+  const isOfTable = trace.server.newTable !== undefined;
+  if (!isOfTable) {
+    trace.setIndex({ state: "中止" });
+    trace.set({ rowLog: undefined });
+  }
+  trace.set({ failedAt: "sort", next: "roll back" });
+  trace.show({
+    path,
+    text: "集めたエントリーの中で一意のキーが重なり、DDL が失敗する",
+    note: `エントリー ${entryText(one)} と ${entryText(other)} の c の値が同じ。${isOfTable ? "元のテーブルは変わらない" : "インデックスの作成を中止し、行ログを解放する"}`,
+    rules: [{ rule: "build-duplicate-key" }, ...(isOfTable ? [] : [{ rule: "index-states", part: "rows.3" }])],
+    focus: { entries: [one, other], parts: ["build file"] },
   });
   return FAILED;
 }
@@ -64,7 +82,12 @@ export function sort(trace: Trace): string {
   if (trace.server.newTable !== undefined && trace.rowLog.hasError)
     return failRebuild(trace, path, "並びのマージの途中");
   const { entries = [] } = trace.server.buildFile ?? {};
-  trace.set({ buildFile: { entries: entries.toSorted(byEntry), isSorted: true }, next: "load" });
+  const sorted = entries.toSorted(byEntry);
+  trace.set({ buildFile: { entries: sorted, isSorted: true }, next: "load" });
+  const twice = isUnique(trace.server.statement)
+    ? sorted.findIndex(({ value }, at) => value === sorted[at + 1]?.value)
+    : -1;
+  if (twice >= 0) return failTwice(trace, path, sorted[twice], sorted[twice + 1]);
   trace.show({
     path,
     note: "c の値の順に並べる。値が同じなら、id の順にする",

@@ -59,6 +59,6 @@ flows: {
 			{to: "rules.whole-statement-method", part: "cases.1"},
 			{to: "rules.rebuilt-row-version"},
 		]
-		source: {section: "COPY", lines: [414, 415, 416, 417, 418, 419, 420, 421, 422]}
+		source: {section: "COPY", lines: [418, 419, 420, 421, 422, 423, 424, 425, 426]}
 	}
 }

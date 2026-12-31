@@ -1,4 +1,4 @@
-import { type Name, NAMES } from "../scale";
+import type { Name } from "../scale";
 import {
   byKey,
   type Change,
@@ -26,24 +26,25 @@ export const dmlText = (dml: Dml): string => {
 };
 
 /**
- * Whether the value would come twice where the page does not have that: in the rows before the preparation, whose scan
- * would find it, and in a finished unique index. A value that a rollback could bring back counts as well.
+ * Whether the finished unique index has the value where the change could not go on: in an entry of a row that another
+ * open transaction changed, whose lock the change would wait for, or once the DDL has ended, when it is an error.
  */
-function isTaken(server: Server, { by, key, value }: Extract<Dml, { value: number }>): boolean {
-  const { statement, next, index, rows, transactions } = server;
-  if (!isUnique(statement)) return false;
-  const isChecked = next === "prepare" || index?.state === "完了";
-  const isThere = (row: Row | undefined): boolean => row?.isDeleted === false && row.value === value;
-  if (isChecked && rows.some((row) => row.key !== key && isThere(row))) return true;
-  // The index creation finishes the index while transactions are open, which can roll back after it
-  if (!isChecked && index?.state !== "作成中") return false;
-  const others = NAMES.filter((name) => name !== by).flatMap((name) => transactions[name]?.changes ?? []);
-  return others.some(({ before }) => isThere(before));
+function isTaken(server: Server, { by, value }: Extract<Dml, { value: number }>): boolean {
+  const { next, statement, index } = server;
+  if (!isUnique(statement) || index?.state !== "完了" || index.isCorrupted) return false;
+  return index.entries.some((entry) => {
+    if (entry.value !== value) return false;
+    const row = rowOf(server, entry.key);
+    const holder = row && holderOf(server, row);
+    return (next === "committed" && !entry.isDeleted) || (holder !== undefined && holder !== by);
+  });
 }
 
 export function canChange(server: Server, dml: Dml): boolean {
   // An update of c would change the primary key (c, id), and two rows could have the same id
   if (isRebuilt(server) && server.statement === "change primary key") return false;
+  // The commit phase takes the exclusive metadata lock, which the DDL has until it is rolled back
+  if (server.next === "roll back" && server.failedAt === "commit") return false;
   const row = rowOf(server, dml.key);
   const holder = row && holderOf(server, row);
   if (holder !== undefined && holder !== dml.by) return false;
