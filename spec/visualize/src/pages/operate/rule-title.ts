@@ -48,7 +48,7 @@ const TITLES: Record<string, string> = {
   "search-from-root": "検索を始めるノード",
   "latch-by-operation": "操作ごとのラッチの取り方",
   "sx-compatibility": "SX と他のラッチ",
-  "no-tree-x-latch": "ツリーラッチのモード",
+  "no-tree-x-latch": "ツリーラッチで取らない種類",
   "latch-order": "ラッチを取る順",
   "latch-order-same-level": "同じレベルでラッチを取る順",
   "save-key-and-page": "位置の保存",

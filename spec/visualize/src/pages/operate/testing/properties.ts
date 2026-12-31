@@ -932,8 +932,9 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
           const besides = places.flatMap((node) => {
             const row = levelOf(tree, node.level).map(({ id }) => id);
             const others = pages.filter((page) => page.level === node.level && page.id !== node.id);
-            const kept = others.filter((page) => held.some(({ on }) => on === page.id));
-            return others.length === 0 ? [] : [kept.every((page) => row.indexOf(page.id) < row.indexOf(node.id))];
+            // The latches are in the order in which the operation took them
+            const earlier = others.filter((page) => pages.indexOf(page) < pages.indexOf(node));
+            return others.length === 0 ? [] : [earlier.every((page) => row.indexOf(page.id) < row.indexOf(node.id))];
           });
           expectEqual(besides.length > 0 && besides.every(Boolean), true);
         }

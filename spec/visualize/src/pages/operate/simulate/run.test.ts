@@ -197,7 +197,15 @@ describe("run", () => {
     expect(step.frames.some((frame) => passes(frame, "reserve-extent"))).toBe(part !== "rows.4");
   });
 
-  it.each<{ name: string; before?: Operation[]; operation: Operation; counts: number[] }>([
+  it.each<{ name: string; before?: Operation[]; height?: number; operation: Operation; counts: number[] }>([
+    // The split takes the root alone above the leaf, so only the way down and the leaf take a latch below one
+    {
+      name: "an insert that splits under the root",
+      before: inserts(...tens(7)),
+      height: 2,
+      operation: { kind: "insert", key: 75 },
+      counts: [2, 2, 1],
+    },
     // The tree has 3 levels, so a way down takes 2 latches below the root
     { name: "a search", operation: { kind: "search", key: 85 }, counts: [1, 2, 0] },
     // A scan moves 5 times to the next of the 6 leaves
@@ -213,7 +221,7 @@ describe("run", () => {
     },
   ])(
     "names where a search starts and the order of the latches on the steps of $name",
-    ({ before = inserts(...tens(16)), operation, counts }) => {
+    ({ before = inserts(...tens(16)), height = 3, operation, counts }) => {
       // GIVEN
       const tree = treeAfter(emptyTree, before);
 
@@ -224,7 +232,7 @@ describe("run", () => {
       holdsAll(step);
       const named = step.frames.flatMap(({ rules = [] }) => rules.map(({ rule }) => rule));
       const countOf = (rule: string) => named.filter((one) => one === rule).length;
-      expect(heightOf(tree)).toBe(3);
+      expect(heightOf(tree)).toBe(height);
       expect(["search-from-root", "latch-order", "latch-order-same-level"].map(countOf)).toEqual(counts);
     },
   );
