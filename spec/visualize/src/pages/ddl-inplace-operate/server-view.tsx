@@ -1,5 +1,6 @@
 import { classOf, isAt } from "./class-of";
 import { DdlLogView } from "./ddl-log-view";
+import { ReaderView } from "./reader-view";
 import { RowLogView } from "./row-log-view";
 import { NAMES } from "./scale";
 import { type Entry, entryText, isRebuild, isSameEntry, type Server, type Statement } from "./server";
@@ -24,13 +25,17 @@ const doneOf = ({ next, failedAt = next }: Server): number => {
 };
 
 function Progress({ server }: { server: Server }) {
-  const { next, statement } = server;
+  const { next, statement, ddlId } = server;
   const hasFailed = next === "roll back" || next === "rolled back";
   const done = doneOf(server);
   return (
     <section className="ddl-inplace-progress">
       <h3>
-        DDL: {STATEMENT_TEXTS[statement]} <small>{isRebuild(statement) && "テーブルを作り直す"}</small>
+        DDL: {STATEMENT_TEXTS[statement]}{" "}
+        <small>
+          {isRebuild(statement) && "テーブルを作り直す。"}
+          {ddlId === undefined ? "トランザクションは、まだ始まっていない" : `トランザクションの ID ${ddlId}`}
+        </small>
       </h3>
       <ol>
         {STAGES.map((name, at) => (
@@ -111,7 +116,7 @@ function Tree({ server: { index, next, statement }, focus }: Props) {
         {isTreeThere ? <Entries entries={index.entries} focused={focus.entries} /> : <p className="is-none">無い</p>}
         {index !== undefined && (
           <p>
-            作成の状態: <strong>{index.state}</strong>
+            作成の状態: <strong>{index.state}</strong>、判定に使う ID: {index.trxId}
             {index.isCorrupted && "、破損の印が付いている"}
             {index.isDirty && "、ページはまだ書き出していない"}
           </p>
@@ -139,6 +144,7 @@ export function ServerView({ server, focus = {} }: { server: Server; focus?: Foc
       </div>
       <RowLogView server={server} focus={focus} />
       <DdlLogView server={server} focus={focus} />
+      <ReaderView server={server} focus={focus} />
     </div>
   );
 }

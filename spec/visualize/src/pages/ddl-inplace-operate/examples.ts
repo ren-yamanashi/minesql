@@ -72,4 +72,19 @@ export const examples: readonly Example[] = [
       ...times(2),
     ],
   },
+  {
+    title: "DDL のコミットの前に作った Read View で、作ったインデックスを読む",
+    server: after(startServer(), times(6)),
+    operations: [{ kind: "open view" }, advance, { kind: "read table" }],
+  },
+  {
+    title: "DDL のコミットの後に作った Read View で、作ったインデックスを読む",
+    server: after(startServer(), times(6)),
+    operations: [advance, { kind: "read table" }],
+  },
+  {
+    title: "作り直したテーブルを、古い Read View で読む",
+    server: after(startServer("add column"), times(4)),
+    operations: [{ kind: "open view" }, advance, { kind: "read table" }],
+  },
 ];

@@ -1,6 +1,6 @@
 import { type Visit, visits } from "../../operate/simulate/trace";
-import { byEntry, type LoggedRow } from "../server";
-import type { Trace } from "./trace";
+import { byEntry, isOfIndex, type LoggedRow } from "../server";
+import type { FrameInput, Trace } from "./trace";
 
 /** Fails the rebuild, whose row log has reached its limit. The row log stays until the rollback. */
 export function failRebuild(trace: Trace, path: Visit[], when: string): string {
@@ -21,6 +21,23 @@ const scannedOf = (trace: Trace): LoggedRow[] =>
 
 const VIEW_NOTE = "準備の段の Read View で読むので、その後の変更は入らない。変更は、行ログの適用で入る";
 
+/**
+ * Raises the ID by which a read judges the index to the largest of the transactions that have written an insertion to
+ * the row log, and says so. The new table of a rebuild keeps the ID of the DDL.
+ */
+function raiseId(trace: Trace): Pick<FrameInput, "note" | "rules"> {
+  const { index, rowLog } = trace.server;
+  if (index === undefined || rowLog === undefined) return {};
+  const records = [...rowLog.blocks.flat(), ...rowLog.memory].filter(isOfIndex);
+  const trxId = Math.max(index.trxId, ...records.map(({ by = 0 }) => by));
+  if (trxId === index.trxId) return {};
+  trace.setIndex({ trxId });
+  return {
+    note: `挿入を行ログに書いたトランザクションの ID ${trxId} の方が大きいので、読み取りに使えるかはこの ID で判定する`,
+    rules: [{ rule: "usable-index" }],
+  };
+}
+
 export function scan(trace: Trace): string {
   const isOfTable = trace.server.newTable !== undefined;
   trace.show({ path: visits("inplace", "instruct-main"), rules: [{ rule: "inplace-phases" }] });
@@ -28,9 +45,12 @@ export function scan(trace: Trace): string {
   if (trace.rowLog.hasError) return failRebuild(trace, path, "走査の途中");
   const entries = scannedOf(trace);
   trace.set({ buildFile: { entries, isSorted: false }, next: "sort" });
+  const { note, rules } = raiseId(trace);
+  const first = isOfTable ? `クラスタ化インデックスのエントリーなので、行の全体を集める。${VIEW_NOTE}` : VIEW_NOTE;
   trace.show({
     path,
-    note: isOfTable ? `クラスタ化インデックスのエントリーなので、行の全体を集める。${VIEW_NOTE}` : VIEW_NOTE,
+    note: note === undefined ? first : `${first}。${note}`,
+    rules,
     focus: { keys: entries.map(({ key }) => key), parts: ["build file"] },
   });
   return `${entries.length} 件のエントリーを集めた`;

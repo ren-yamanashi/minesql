@@ -80,6 +80,7 @@ function Operate({ named }: { named: string | null }) {
           <li className="is-now">途中の段。DDL が失敗したときは、そこで止まった段</li>
           <li className="is-failed">DDL の失敗</li>
           <li className="is-rest">まだの段、まだ無いもの</li>
+          <li className="is-unmet">橙の太字: 成り立たない条件</li>
           <li className="is-note">エントリーと、主キー (c, id) の値は、(c の値, id) の形で書く</li>
           <li className="is-note">「古いテーブル」は、作り直す前からある元のテーブル</li>
         </ul>

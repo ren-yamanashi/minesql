@@ -1,7 +1,20 @@
 import { KINDS } from "../../ddl-log-operate/server";
 import type { RuleRef } from "../../operate/model-text";
+import { visits } from "../../operate/simulate/trace";
 import type { DdlLogRecord } from "../server";
 import type { FrameInput, Trace } from "./trace";
+
+/** Starts the preparation with the transaction of the DDL, whose ID the index or the new table gets. */
+export function startDdl(trace: Trace): number {
+  const { nextId } = trace.server;
+  trace.set({ ddlId: nextId, nextId: nextId + 1 });
+  trace.show({
+    path: visits("inplace", "instruct-prepare"),
+    note: `ほかのトランザクションが終わるのを待ち、排他のメタデータロックの下で行う。DDL のトランザクションの ID は ${nextId}`,
+    rules: [{ rule: "inplace-phases" }, { rule: "transaction-start" }],
+  });
+  return nextId;
+}
 
 /** Adds records with the IDs that follow. A record of a creation is one that the transaction of the DDL deletes. */
 export function logDdl(trace: Trace, ...added: readonly Omit<DdlLogRecord, "id">[]): void {

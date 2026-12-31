@@ -13,6 +13,8 @@ export const FIRST_ROWS = [
 ] as const;
 /** The transaction ID on the first rows, whose transaction ended long ago. */
 export const OLD_ID = 90;
+/** The ID of the transaction that made the table, which ended before that of the first rows. */
+export const CREATED_ID = 80;
 export const FIRST_ID = 101;
 
 /** The space between a primary key and the next one. */
@@ -128,8 +130,18 @@ export const scaled: readonly ScaledItem[] = [
     here: "省く。削除マークの付いた行は残り、同じ主キーで挿入すると、その行を使い直す",
   },
   {
-    name: "読み取り",
-    real: "作ったインデックスは、作ったトランザクションが Read View から見えるときだけ、読み取りに使える",
-    here: "省く。SELECT は行わない",
+    name: "DDL の途中の読み取り",
+    real: "DDL の途中でも、テーブルを読める。読んだトランザクションが終わるまで、DDL は排他のメタデータロックを待つ",
+    here: "省く。R がテーブルを読めるのは、DDL が終わった後だけ。DDL の途中では、ほかのテーブルを読んで Read View を作れる",
+  },
+  {
+    name: "読み取りの結果",
+    real: "インデックスを使えるなら、Read View から見えるバージョンの行を返す",
+    here: "インデックスを使えるかの判定までを描く。どのバージョンの行を返すかは描かない",
+  },
+  {
+    name: "R の分離レベル",
+    real: "READ COMMITTED では、ステートメントごとに Read View を作り直す",
+    here: "REPEATABLE READ だけ。最初の読み取りで作った Read View を、終わるまで使う",
   },
 ];

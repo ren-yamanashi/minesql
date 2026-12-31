@@ -114,8 +114,13 @@
   margin-top: 4px;
 }
 
-.ddl-inplace-ddl-log {
+.ddl-inplace-server > :is(.ddl-inplace-ddl-log, .ddl-inplace-reader) {
   margin-top: 12px;
+}
+
+.ddl-inplace-server .is-unmet > td {
+  color: var(--warn);
+  font-weight: 700;
 }
 
 .ddl-inplace-server .is-t1,
@@ -177,10 +182,15 @@
   border: 1px solid var(--warn);
 }
 
+.ddl-inplace-legend .is-unmet {
+  color: var(--warn);
+  font-weight: 700;
+}
+
 .ddl-inplace-legend .is-rest::before {
   border: 1px dashed var(--outside);
 }
 
-.ddl-inplace-legend :is(.is-note, .is-gone)::before {
+.ddl-inplace-legend :is(.is-note, .is-gone, .is-unmet)::before {
   display: none;
 }

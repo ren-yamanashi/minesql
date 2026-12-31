@@ -28,13 +28,16 @@ const keyText = (statement: Statement, isNew: boolean): string =>
 
 /** The table that the DML changes. */
 export function OldTable({ server, focus }: { server: Server; focus: Focus }) {
-  const { statement, tableName, rows } = server;
+  const { statement, tableName, rows, createdBy } = server;
   const isNew = isRebuilt(server);
   const columns = columnsOf(statement, isNew);
   return (
     <section className={classOf(isAt(focus, "table") && "is-focused")}>
       <h3>
-        テーブル {tableName} の行 <small>主キー {keyText(statement, isNew)}</small>
+        テーブル {tableName} の行{" "}
+        <small>
+          主キー {keyText(statement, isNew)}、作ったトランザクションの ID {createdBy}
+        </small>
       </h3>
       <table>
         <thead>

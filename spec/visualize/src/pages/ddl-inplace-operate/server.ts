@@ -1,5 +1,5 @@
 import type { Kind } from "../ddl-log-operate/server";
-import { FIRST_ID, FIRST_ROWS, type Name, NAMES, OLD_ID } from "./scale";
+import { CREATED_ID, FIRST_ID, FIRST_ROWS, type Name, NAMES, OLD_ID } from "./scale";
 
 /** The changes that the DDL can make. The last two make the table anew. */
 export const STATEMENTS = ["add index", "add column", "change primary key"] as const;
@@ -44,6 +44,8 @@ export const INDEX_STATES = ["完了", "作成中", "中止", "中止して削�
 export type Index = {
   state: (typeof INDEX_STATES)[number];
   entries: readonly Entry[];
+  /** The ID by which a read finds whether its Read View sees the transaction that made the index. */
+  trxId: number;
   /** Set by the row log that reaches its limit. */
   isCorrupted: boolean;
   /** Whether the pages of the bulk load are yet to be written. */
@@ -63,6 +65,13 @@ export type NewTable = { name: string; rows: readonly LoggedRow[]; isDirty: bool
 /** A row before a change, by its key. A row that a change made has none. */
 export type Change = { key: number; before?: Row };
 export type Transaction = { id: number; changes: readonly Change[] };
+
+/** The values of a Read View, as far as a transaction that changes nothing needs them. */
+export type ReadView = { lowLimit: number; upLimit: number; open: readonly number[] };
+/** Whether an index can be used, by each of the three conditions. */
+export type Usability = { index: string; trxId: number; isFinished: boolean; isIntact: boolean; isVisible: boolean };
+/** The transaction R, which only reads, with what its last read of the table came to. */
+export type Reader = { view: ReadView; usability?: Usability };
 
 /** What the DDL does next, in the order of the steps. The last three are its ends. */
 export type Next =
@@ -91,6 +100,11 @@ export type Server = {
   /** The name and the rows of the table that the DML changes. */
   tableName: string;
   rows: readonly Row[];
+  /** The ID of the transaction that made the clustered index of the table. */
+  createdBy: number;
+  /** The ID of the transaction of the DDL. */
+  ddlId?: number;
+  reader?: Reader;
   transactions: Partial<Record<Name, Transaction>>;
   /** The rows as the scan of the DDL reads them, from the preparation on. */
   view?: readonly Row[];
@@ -110,6 +124,7 @@ export const startServer = (statement: Statement = "add index"): Server => ({
   next: "prepare",
   tableName: TABLE,
   rows: FIRST_ROWS.map(([key, value]) => ({ key, value, by: OLD_ID, isDeleted: false })),
+  createdBy: CREATED_ID,
   transactions: {},
   ddlLog: [],
   nextId: FIRST_ID,
@@ -128,6 +143,13 @@ export const rowOf = (server: Server, key: number): Row | undefined => server.ro
 /** The open transaction that changed the row last, if any. */
 export const holderOf = ({ transactions }: Server, { by }: Row): Name | undefined =>
   NAMES.find((name) => transactions[name]?.id === by);
+
+/** The IDs of the transactions that are open, in their order. R has none, since it changes nothing. */
+export function openIdsOf({ transactions, ddlId, next }: Server): number[] {
+  const isDdlOpen = next !== "committed" && next !== "rolled back";
+  const ids = [isDdlOpen ? ddlId : undefined, ...NAMES.map((name) => transactions[name]?.id)];
+  return ids.filter((id) => id !== undefined).toSorted((one, other) => one - other);
+}
 
 export const isAnyOpen = ({ transactions }: Server): boolean => NAMES.some((name) => transactions[name] !== undefined);
 

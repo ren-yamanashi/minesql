@@ -10,6 +10,7 @@ import {
   type Server,
 } from "../server";
 import { flush, load, loadTable, scan, sort } from "./build";
+import { startDdl } from "./ddl-log";
 import { applyTable, commitTable, prepareTable, rollBackTable } from "./rebuild";
 import type { Trace } from "./trace";
 import { withEntry, withoutEntry } from "./write";
@@ -23,14 +24,10 @@ export function canAdvance(server: Server): boolean {
 }
 
 function prepare(trace: Trace): string {
-  trace.show({
-    path: visits("inplace", "instruct-prepare"),
-    note: "ほかのトランザクションが終わるのを待ち、排他のメタデータロックの下で行う",
-    rules: [{ rule: "inplace-phases" }],
-  });
+  const trxId = startDdl(trace);
   trace.set({
     ddlLog: [{ id: 1, kind: "B+Tree の解放", target: "c のインデックス", state: "deleted" }],
-    index: { state: "作成中", entries: [], isCorrupted: false, isDirty: false },
+    index: { state: "作成中", trxId, entries: [], isCorrupted: false, isDirty: false },
   });
   trace.show({
     path: visits("inplace", "is-rebuild:no", "create-btree"),

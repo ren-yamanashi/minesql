@@ -5,6 +5,8 @@ const TITLES: Record<string, string> = {
   "row-log-of-rebuild": "テーブルを作り直す間の、DML の書き先",
   "old-primary-key": "更新の記録が、更新前の行の主キーを持つ場合",
   "keep-scan-order": "主キーの順が変わらない作り直し",
+  "usable-index": "読み取りにインデックスを使える条件",
+  "unusable-index-error": "使えないインデックスで読もうとしたときのエラー",
   "commit-rebuild": "作り直しの、コミットの段の順序",
 };
 

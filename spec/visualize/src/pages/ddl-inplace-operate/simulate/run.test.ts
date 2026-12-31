@@ -5,10 +5,10 @@ import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { examples } from "../examples";
 import { ruleTitle } from "../rule-title";
 import type { Name } from "../scale";
-import { entryText, isOfIndex, isRebuild, type Server, startServer } from "../server";
+import { entryText, isOfIndex, isRebuild, type Server, startServer, type Statement } from "../server";
 import { rulesOf, toLogged } from "../testing/frames";
 import { everyOperation, moves, play } from "../testing/play";
-import { after, canRun, type Operation, run, runAll } from "./run";
+import { after, canRun, type Operation, operationText, run, runAll } from "./run";
 import type { Frame } from "./trace";
 
 const advance: Operation = { kind: "advance" };
@@ -52,6 +52,8 @@ const SCENES: Record<string, string> = {
   "a rebuild that is rolled back": "record-contents/rows.6",
   "a rebuild that fails": "failed rebuild",
   "a rebuild that applies the rest": "applied rest",
+  "a read that uses the index": "usable-index/rows.1",
+  "a read that cannot use the index": "unusable-index-error/rows.2",
 };
 
 // The tests with random operations can take longer than the default of 5 seconds on a slow machine
@@ -132,7 +134,7 @@ describe("run", { timeout: 60_000 }, () => {
   it("writes the ID of the transaction into the records of an insertion alone", () => {
     return everyOperation(({ operation, before, now }) => {
       // GIVEN
-      if (operation.kind === "advance" || now.rowLog === undefined || before.rowLog === undefined) return;
+      if (!("by" in operation) || now.rowLog === undefined || before.rowLog === undefined) return;
       const all = ({ blocks, memory }: NonNullable<Server["rowLog"]>) => [...blocks.flat(), ...memory];
       const added = all(now.rowLog).slice(all(before.rowLog).length);
       const id = (now.transactions[operation.by] ?? before.transactions[operation.by])?.id;
@@ -248,7 +250,7 @@ describe("run", { timeout: 60_000 }, () => {
       expect(lastOf(frames).next).toBe("committed");
       const write = "write-by-index-state/rows.2 row-log-of-index";
       expect(rulesOf(frames)).toEqual([
-        "inplace-phases",
+        "inplace-phases transaction-start",
         "prepare-ddl-log write-by-operation/rows.2",
         "allocate-row-log one-row-log index-states/rows.2",
         "",
@@ -256,7 +258,7 @@ describe("run", { timeout: 60_000 }, () => {
         `${write} row-log-records/rows.4`,
         "spill-row-log",
         "inplace-phases",
-        "",
+        "usable-index",
         "",
         `${write} row-log-records/rows.4`,
         "",
@@ -291,7 +293,7 @@ describe("run", { timeout: 60_000 }, () => {
         "write-by-index-state/rows.2 row-log-limit",
         "",
         "inplace-phases",
-        "",
+        "usable-index",
         "",
         "bulk-load-no-redo",
         "flush-before-apply",
@@ -319,11 +321,11 @@ describe("run", { timeout: 60_000 }, () => {
       expect(filled.server.rowLog?.blocks).toEqual([
         [
           { kind: "削除", value: 15, key: 20 },
-          { kind: "挿入", value: 28, key: 20, by: 101 },
+          { kind: "挿入", value: 28, key: 20, by: 102 },
         ],
         [
           { kind: "削除", value: 28, key: 20 },
-          { kind: "挿入", value: 15, key: 20, by: 101 },
+          { kind: "挿入", value: 15, key: 20, by: 102 },
         ],
       ]);
       expect(liveOf(lastOf(frames))).toEqual(["(15, 20)", "(25, 40)", "(35, 30)", "(45, 10)"]);
@@ -454,5 +456,31 @@ describe("run", { timeout: 60_000 }, () => {
     expect(after(deleted, [rollBack("T1")]).index?.entries).toEqual(finished.index?.entries);
     expect(inserted.index?.entries.at(-1)).toEqual({ value: 55, key: 50 });
     expect(after(inserted, [rollBack("T1")]).index?.entries).toEqual(finished.index?.entries);
+  });
+
+  it.each<[Statement, string]>([
+    ["add index", "一括ロードする"],
+    ["change primary key", "一括ロードする"],
+    ["add column", "走査した順に一括ロードする"],
+  ])("names the step of the DDL that comes next (%s)", (statement, load) => {
+    // GIVEN
+    const loading = after(startServer(statement), times(statement === "add column" ? 1 : 3));
+
+    // THEN
+    expect(operationText(startServer(statement), advance)).toBe("DDL: 準備の段を行う");
+    expect(operationText(loading, advance)).toBe(`DDL: ${load}`);
+    expect(operationText(loading, { kind: "read table" })).toBe("R がテーブル t を読む");
+  });
+
+  it("says in the scan of a rebuild alone that it collects whole rows", () => {
+    // WHEN
+    const notes = (["add index", "change primary key"] as const).map((statement) =>
+      run(after(startServer(statement), [advance]), advance)
+        .map(({ note }) => note)
+        .join(),
+    );
+
+    // THEN
+    expect(notes.map((note) => note.includes("行の全体を集める"))).toEqual([false, true]);
   });
 });

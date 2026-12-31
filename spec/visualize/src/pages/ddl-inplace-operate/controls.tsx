@@ -4,6 +4,7 @@ import { KEY_STEP, MAX_KEY, MAX_VALUE, type Name, NAMES } from "./scale";
 import { type Server, startServer, STATEMENTS } from "./server";
 import { STATEMENT_TEXTS } from "./server-view";
 import { nextText } from "./simulate/ddl";
+import { READ_TEXTS } from "./simulate/read";
 import { canRun, type Operation } from "./simulate/run";
 
 type Props = {
@@ -86,6 +87,15 @@ export function Controls({ server, onRun, onReset, onExample }: Props) {
       {NAMES.map((by) => (
         <TransactionRow key={by} by={by} server={server} onRun={onRun} />
       ))}
+      <div className="operate-row">
+        <strong>R</strong>
+        {(["open view", "read table", "end reader"] as const).map((kind) => (
+          <button key={kind} type="button" disabled={!canRun(server, { kind })} onClick={() => onRun({ kind })}>
+            {READ_TEXTS[kind].replace(/^R [がを]/, "")}
+          </button>
+        ))}
+        {!isOver && <span>テーブル t は、DDL が終わると読める</span>}
+      </div>
       <div className="operate-row is-quiet">
         例で見る:
         {examples.map((example) => (

@@ -15,16 +15,12 @@ import {
   TABLE,
 } from "../server";
 import { failRebuild } from "./build";
-import { endDdl, logDdl, replay } from "./ddl-log";
+import { endDdl, logDdl, replay, startDdl } from "./ddl-log";
 import type { Trace } from "./trace";
 
 /** Prepares a DDL that makes the table anew. */
 export function prepareTable(trace: Trace): string {
-  trace.show({
-    path: visits("inplace", "instruct-prepare"),
-    note: "ほかのトランザクションが終わるのを待ち、排他のメタデータロックの下で行う",
-    rules: [{ rule: "inplace-phases" }],
-  });
+  startDdl(trace);
   const undone = [{ rule: "prepare-ddl-log" }, { rule: "write-by-operation", part: "rows.2" }];
   logDdl(
     trace,
@@ -173,7 +169,8 @@ function playCommitted(trace: Trace, { kind, target }: DdlLogRecord): { text: st
   if (kind !== "ファイルの削除")
     return { text: "DDL ログを再生して、控えから古いテーブルの行を消す", note: "行がもう無ければ、何も変わらない" };
   const rows = trace.newTable.rows.map((row) => ({ ...row, isDeleted: false }));
-  trace.set({ tableName: TABLE, rows, newTable: undefined, next: "committed" });
+  const { createdBy, ddlId = createdBy } = trace.server;
+  trace.set({ tableName: TABLE, rows, createdBy: ddlId, newTable: undefined, next: "committed" });
   return {
     text: "DDL ログを再生して、古いテーブルのファイルを消す",
     note: `${target} が消える。残った新しいテーブルを、ここから先は左の「テーブル ${TABLE}」に描く`,

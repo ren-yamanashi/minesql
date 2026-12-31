@@ -35,6 +35,14 @@ export class ByRules {
   private changes: Change[] = [];
   private applied = 0;
   private nextId = FIRST_ID;
+  private ddlId = 0;
+  /** The transactions that wrote an insertion to the row log of the index before the scan ended. */
+  private creators: number[] = [];
+  /** The transactions that had ended when R made its Read View. */
+  private known?: ReadonlySet<number>;
+  private isIndexThere = false;
+  /** Whether the last read of the table could use its index. */
+  canRead?: boolean;
 
   constructor(readonly statement: Statement) {}
 
@@ -42,10 +50,23 @@ export class ByRules {
     switch (operation.kind) {
       case "advance":
         return this.advance();
+      case "open view":
+        this.known = this.ended;
+        return;
+      case "read table":
+        this.known ??= this.ended;
+        this.canRead = this.judge(this.known);
+        return;
+      case "end reader":
+        this.known = undefined;
+        return;
       case "commit":
       case "roll back": {
         const undone = operation.kind === "commit" ? [] : (this.open.get(operation.by)?.changes ?? []).toReversed();
-        for (const { key, old } of undone) this.change(key, old);
+        for (const { key, old } of undone) {
+          this.change(key, old);
+          this.noteCreator(this.open.get(operation.by)?.id ?? 0, old !== undefined);
+        }
         this.open.delete(operation.by);
         return;
       }
@@ -54,12 +75,30 @@ export class ByRules {
         const { id, changes } = this.open.get(by) ?? { id: this.nextId++, changes: [] };
         this.open.set(by, { id, changes: [...changes, { key, old: this.rows.get(key) }] });
         this.change(key, operation.kind === "delete" ? undefined : { value: operation.value, by: id });
+        this.noteCreator(id, operation.kind !== "delete");
       }
     }
   }
 
   get isRebuild(): boolean {
     return this.statement !== "add index";
+  }
+
+  /** The IDs of the open transactions, that of the DDL with them. */
+  get openIds(): number[] {
+    const isDdlOpen = this.step !== "準備" && this.step !== "終わり";
+    return [...(isDdlOpen ? [this.ddlId] : []), ...[...this.open.values()].map(({ id }) => id)];
+  }
+
+  private get ended(): ReadonlySet<number> {
+    const all = Array.from({ length: this.nextId }, (_, id) => id);
+    return new Set(all.filter((id) => !this.openIds.includes(id)));
+  }
+
+  /** Rule `usable-index`: the state is complete and no mark is there whenever the definition has the index. */
+  private judge(known: ReadonlySet<number>): boolean {
+    if (this.hasFailed) return true;
+    return known.has(this.isIndexThere ? Math.max(this.ddlId, ...this.creators) : this.ddlId);
   }
 
   /** Whether a change goes to the row log: rules `write-by-index-state` and `row-log-of-rebuild`. */
@@ -116,6 +155,11 @@ export class ByRules {
       if (!this.isOver) this.changes = [...this.changes, { record, key, now }];
   }
 
+  /** Notes the transaction that is at work, which a rollback of an old version does not name. */
+  private noteCreator(id: number, isInsertion: boolean): void {
+    if (!this.isRebuild && this.step === "走査" && isInsertion) this.creators.push(id);
+  }
+
   /** Rules `row-log-records` and `old-primary-key`. */
   private recordsOf(id: number, old: Version | undefined, now: Version | undefined): Logged[] {
     if (!this.isRebuild) {
@@ -145,6 +189,8 @@ export class ByRules {
       return;
     }
     if (this.step === "準備") {
+      this.ddlId = this.nextId++;
+      this.isIndexThere = !this.isRebuild;
       if (!this.isRebuild) this.state = "作成中";
       this.scanned = this.rows;
     }

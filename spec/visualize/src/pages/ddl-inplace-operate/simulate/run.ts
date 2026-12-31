@@ -2,9 +2,10 @@ import type { Name } from "../scale";
 import type { Server } from "../server";
 import { advance, canAdvance, nextText } from "./ddl";
 import { canChange, changeRow, type Dml, dmlText, endTransaction } from "./dml";
+import { canRead, type Read, read, READ_TEXTS } from "./read";
 import { type Frame, Trace } from "./trace";
 
-export type Operation = Dml | { by: Name; kind: "commit" | "roll back" } | { kind: "advance" };
+export type Operation = Dml | { by: Name; kind: "commit" | "roll back" } | { kind: "advance" } | Read;
 
 /** The title of the operation, which for the DDL depends on how far it has come. */
 export function operationText(server: Server, operation: Operation): string {
@@ -15,6 +16,10 @@ export function operationText(server: Server, operation: Operation): string {
       return `${operation.by} をコミットする`;
     case "roll back":
       return `${operation.by} をロールバックする`;
+    case "open view":
+    case "read table":
+    case "end reader":
+      return READ_TEXTS[operation.kind];
     default:
       return dmlText(operation);
   }
@@ -27,6 +32,10 @@ export function canRun(server: Server, operation: Operation): boolean {
     case "commit":
     case "roll back":
       return server.transactions[operation.by] !== undefined;
+    case "open view":
+    case "read table":
+    case "end reader":
+      return canRead(server, operation);
     default:
       return canChange(server, operation);
   }
@@ -39,6 +48,10 @@ function carryOut(trace: Trace, operation: Operation): string {
     case "commit":
     case "roll back":
       return endTransaction(trace, operation.by, operation.kind === "commit");
+    case "open view":
+    case "read table":
+    case "end reader":
+      return read(trace, operation);
     default:
       return changeRow(trace, operation);
   }

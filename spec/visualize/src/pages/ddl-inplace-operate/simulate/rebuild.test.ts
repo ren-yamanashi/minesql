@@ -79,7 +79,7 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
     return everyOperation(({ operation, before, frames }) => {
       // GIVEN
       if (operation.kind === "advance" || before.rowLog === undefined || before.index !== undefined) return;
-      if (operation.kind === "commit" || operation.kind === "roll back" || before.rowLog.hasError) return;
+      if (!["insert", "update", "delete"].includes(operation.kind) || before.rowLog.hasError) return;
 
       // THEN
       expect(rulesOf(frames)[0]).toBe("row-log-of-rebuild");
@@ -97,7 +97,7 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
       const undone = "prepare-ddl-log write-by-operation/rows.2";
       const renamed = "commit-rebuild rename-names write-by-operation/rows.2";
       expect(rulesOf(frames)).toEqual([
-        "inplace-phases",
+        "inplace-phases transaction-start",
         undone,
         undone,
         "allocate-row-log one-row-log",
@@ -339,6 +339,8 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
 
     // THEN
     expect(rulesOf(frames)).toEqual([""]);
+    expect(frames[0].note).toContain("作り直したテーブルにだけ書く");
+    expect(run(startServer("add column"), update("T1", 20, 28))[0].note).toBeUndefined();
     expect(lastOf(frames).rows.find(({ key }) => key === 20)?.value).toBe(28);
   });
 
@@ -350,5 +352,79 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
     expect(rebuilt.next).toBe("committed");
     for (const one of [insert("T1", 50, 18), update("T1", 20, 28), remove("T1", 30)])
       expect(canRun(rebuilt, one)).toBe(false);
+  });
+
+  it("applies in the commit phase a full block and the record after it, and nothing more", () => {
+    // GIVEN
+    const changes = [update("T1", 10, 48), update("T1", 20, 28), update("T1", 30, 38), commit("T1")];
+    const server = after(startServer("add column"), [...times(4), ...changes]);
+
+    // WHEN
+    const frames = run(server, advance).filter(({ path }) => path.some(({ step }) => step === "apply-rest"));
+
+    // THEN
+    expect([server.rowLog?.blocks.length, server.rowLog?.memory.length]).toEqual([1, 1]);
+    expect(frames.map(({ focus }) => focus?.entries?.map(({ key }) => key))).toEqual([[10], [20], [30]]);
+  });
+
+  it("points at no row when it applies the record of a deletion", () => {
+    // GIVEN
+    const server = after(startServer("add column"), [...times(4), remove("T1", 30), commit("T1")]);
+
+    // WHEN
+    const [applied] = run(server, advance).filter(({ path }) => path.some(({ step }) => step === "apply-rest"));
+
+    // THEN
+    expect(applied.focus?.entries).toEqual([]);
+  });
+
+  it("loads the sorted rows without the rule on the order of the scan when the primary key changes", () => {
+    // WHEN
+    const [loaded] = run(after(startServer("change primary key"), times(3)), advance);
+
+    // THEN
+    expect(rulesOf([loaded])).toEqual(["bulk-load-no-redo"]);
+  });
+
+  it("shows the rule on the row log at the undo of a row too", () => {
+    // WHEN
+    const frames = run(after(startServer("add column"), [advance, remove("T1", 30)]), { by: "T1", kind: "roll back" });
+
+    // THEN
+    expect(rulesOf(frames)).toEqual(["row-log-of-rebuild", `${LOG}/rows.1`, "spill-row-log", ""]);
+  });
+
+  it("gets the records of the preparation back at the rollback, and plays them from the newest", () => {
+    // GIVEN
+    const failed = after(startServer("add column"), [advance, ...change, advance]);
+
+    // WHEN
+    const [rolledBack, freed, dropped, deleted] = run(failed, advance);
+
+    // THEN
+    expect(rolledBack.server.ddlLog.map(({ state }) => state)).toEqual(["left", "left", "left"]);
+    expect([freed, dropped, deleted].map(({ server }) => server.ddlLog.map(({ id }) => id))).toEqual([[1, 2], [1], []]);
+    expect(freed.text).toContain("B+Tree を解放する");
+    expect(freed.server.newTable).toMatchObject({ rows: [], isDirty: false });
+    expect(dropped.text).toContain("内部形式を破棄する");
+    expect(deleted.server.newTable).toBeUndefined();
+  });
+
+  it("empties the loaded table when the rollback frees its B+Tree", () => {
+    // GIVEN
+    const failed = after(startServer("add column"), [...times(2), ...change, ...times(2)]);
+
+    // WHEN
+    const [rolledBack, freed] = run(failed, advance);
+
+    // THEN
+    expect([rolledBack, freed].map(({ server }) => server.newTable?.rows.length)).toEqual([4, 0]);
+  });
+
+  it("closes the Read View of the DDL by the end", () => {
+    return everyOperation(({ now }) => {
+      // THEN
+      if (now.next === "committed" || now.next === "rolled back") expect(now.view).toBeUndefined();
+    });
   });
 });
