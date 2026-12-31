@@ -77,6 +77,8 @@ rules: {
 			{to: "rules.give-range-end", from: "rows.範囲の終わりを渡す"},
 			{to: "rules.detach-record-buffer", from: "rows.インデックスの走査を終える"},
 			{to: "rules.detach-record-buffer", from: "rows.全件走査を終える"},
+			{to: "rules.detach-range-end", from: "rows.インデックスの走査を終える"},
+			{to: "rules.detach-range-end", from: "rows.全件走査を終える"},
 			{to: "rules.returned-statistics", from: "rows.統計を取る"},
 			{to: "rules.first-value", from: "rows.AUTO_INCREMENT の値を予約する"},
 			{to: "rules.sampling-read", from: "rows.サンプリングの読み取りを始める"},
