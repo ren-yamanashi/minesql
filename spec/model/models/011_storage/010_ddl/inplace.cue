@@ -157,7 +157,7 @@ flows: {
 			{to: "responsibilities.inplace", as: "refines"},
 			{to: "rules.inplace-phases"},
 		]
-		source: {section: "INPLACE", lines: list.Concat([[361, 363], list.Range(364, 375, 1), [383]])}
+		source: {section: "INPLACE", lines: list.Concat([[368, 370], list.Range(371, 382, 1), [390]])}
 	}
 }
 
@@ -187,7 +187,7 @@ rules: {
 			{to: "elements.ddl.log.record", part: "kinds.B+Tree の解放", from: "rows.テーブルを作り直さずに、インデックスを消した"},
 			{to: "elements.ddl.log.record", part: "kinds.動的メタデータの控えの削除", from: "rows.テーブルを作り直した"},
 		]
-		source: {section: "INPLACE", lines: [378, 380]}
+		source: {section: "INPLACE", lines: [385, 387]}
 	}
 	"prepare-ddl-log": {
 		of:        "ddl.log"
@@ -200,7 +200,7 @@ rules: {
 			{to: "flows.create-table"},
 			{to: "rules.write-by-operation", part: "rows.ロールバックしたら取り消す操作 (作成の類)", as: "refines"},
 		]
-		source: {section: "INPLACE", lines: [377]}
+		source: {section: "INPLACE", lines: [384]}
 	}
 	"commit-rebuild": {
 		of:        "ddl"
@@ -221,7 +221,7 @@ rules: {
 			{to: "flows.rename-table", from: "notes.1"},
 			{to: "flows.drop-table"},
 		]
-		source: {section: "INPLACE", lines: [379, 380, 381, 382]}
+		source: {section: "INPLACE", lines: [386, 387, 388, 389]}
 	}
 	"index-states": {
 		of:     "ddl.index"

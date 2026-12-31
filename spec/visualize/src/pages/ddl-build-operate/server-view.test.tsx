@@ -43,6 +43,7 @@ describe("Explanations", () => {
     ["reserved-space", "notes.1", "notes.1"],
     ["next-page", "cases.3", "3"],
     ["build-defaults", "rows.1", "1"],
+    ["add-node-pointer", "rows.2", "2"],
   ])("marks the part of %s that applies: %s", (rule, part, place) => {
     // WHEN
     const markup = renderToStaticMarkup(<Explanations rules={[{ rule, part }]} />);

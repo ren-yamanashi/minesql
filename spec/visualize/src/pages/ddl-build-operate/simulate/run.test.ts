@@ -49,7 +49,12 @@ const SCENES = [
   "build-threads",
   "build-threads/exceptions.1",
   "build-defaults/rows.1",
+  "write-sorted-run",
   "build-file-directory",
+  "merge-runs",
+  "add-node-pointer/rows.1",
+  "add-node-pointer/rows.2",
+  "copy-to-root",
   "bulk-load-no-redo",
   "bulk-load-no-redo/exceptions.1",
   "fill-factor",
@@ -145,8 +150,28 @@ describe("run", { timeout: 60_000 }, () => {
 
         // THEN
         expect(judged).toMatchObject({ row, size: expected.sizeAt(level), reserved: expected.reserved });
-        expect(shown).toEqual([{ rule: "next-page", part: row }]);
+        expect(shown.filter(({ rule }) => rule !== "add-node-pointer")).toEqual([{ rule: "next-page", part: row }]);
         if (isInserted) expect(page?.free).toBe(judged.free - judged.size - judged.slots);
+      }
+    });
+  });
+
+  it("puts a node pointer to a page that another follows, and to the last page of a level at the end", () => {
+    return everyOperation(({ before, frames }) => {
+      for (const { server, judged, rules: shown = [] } of frames) {
+        // GIVEN
+        const child = server.pages.find(({ no }) => no === judged?.page)?.records.at(-1)?.child;
+        const isInserted = judged?.row === "cases.2" || judged?.row === "otherwise";
+        const isPointer = isInserted && child !== undefined;
+
+        // WHEN
+        const parts = shown.filter(({ rule }) => rule === "add-node-pointer").map(({ part }) => part);
+
+        // THEN
+        const level = server.pages.find(({ no }) => no === child)?.level;
+        const isLast = server.pages.filter((page) => page.level === level).at(-1)?.no === child;
+        expect(parts).toEqual(isPointer ? [isLast ? "rows.2" : "rows.1"] : []);
+        if (isPointer && isLast) expect(before.threads.flatMap(({ runs }) => runs.flat())).toEqual([]);
       }
     });
   });
@@ -347,6 +372,8 @@ describe("run", { timeout: 60_000 }, () => {
     const FIRST = `${ALLOCATED} fill-factor reserved-space`;
     const FIRST_FULL = `${FIRST}/notes.1`;
     const [FULL, FEW, KEPT, FITS] = ["cases.1", "cases.2", "cases.3", "otherwise"].map((row) => `next-page/${row}`);
+    const [ENDED, LAST] = ["add-node-pointer/rows.1", "add-node-pointer/rows.2"];
+    const COPIED = "copy-to-root bulk-load-no-redo";
 
     it("runs every operation of every example", () => {
       for (const { server, operations } of examples)
@@ -362,15 +389,15 @@ describe("run", { timeout: 60_000 }, () => {
       const frames = of("2 つのスレッドで走査し、マージしてから入れる");
 
       // THEN
-      const scanned = ["build-threads build-defaults/rows.1", "build-file-directory"];
-      expect(rulesOf(frames).slice(0, 6)).toEqual(["build-config build-threads", ...scanned, ...scanned, ""]);
+      const scanned = ["build-threads build-defaults/rows.1", "write-sorted-run build-file-directory"];
+      expect(rulesOf(frames).slice(0, 6)).toEqual(["build-config build-threads", ...scanned, ...scanned, "merge-runs"]);
       expect(frames.slice(2, 6).map(({ server }) => server.threads.map(({ runs }) => runs.length))).toEqual([
         [1, 1],
         [1, 1],
         [2, 2],
         [1, 1],
       ]);
-      expect(rulesOf(frames).slice(-4)).toEqual(["bulk-load-no-redo", "", "bulk-load-no-redo", ""]);
+      expect(rulesOf(frames).slice(-4)).toEqual([COPIED, "copy-to-root", "bulk-load-no-redo", ""]);
       expect(levelsOf(lastOf(frames))[0].flat()).toEqual([12, 16, 24, 28, 36, 48, 52, 60, 68, 72, 84, 96]);
       expect(lastOf(frames).next).toBe("done");
     });
@@ -387,14 +414,16 @@ describe("run", { timeout: 60_000 }, () => {
         [FULL, 1],
         [ALLOCATED, 1],
         [FIRST, 1],
-        [FEW, 3],
+        [`${ENDED} ${FEW}`, 1],
+        [FEW, 2],
         [FITS, 3],
         [FULL, 1],
         [ALLOCATED, 1],
-        [FEW, 3],
-        [FITS, 1],
-        ["bulk-load-no-redo", 1],
-        ["", 1],
+        [`${ENDED} ${FEW}`, 1],
+        [FEW, 2],
+        [`${LAST} ${FITS}`, 1],
+        [COPIED, 1],
+        ["copy-to-root", 1],
       ]);
       const [full] = frames.filter(({ judged }) => judged?.row === "cases.1");
       expect(full.judged).toEqual({ page: 5, size: 3060, slots: 0, free: 949, reserved: 0, row: "cases.1" });
@@ -417,17 +446,20 @@ describe("run", { timeout: 60_000 }, () => {
         [KEPT, 1],
         [ALLOCATED, 1],
         [FIRST_FULL, 1],
-        [FEW, 3],
+        [`${ENDED} ${FEW}`, 1],
+        [FEW, 2],
         [SCANNED, 1],
         [FITS, 2],
         [KEPT, 1],
         [ALLOCATED, 1],
-        [FEW, 2],
+        [`${ENDED} ${FEW}`, 1],
+        [FEW, 1],
         [SCANNED, 1],
         [FEW, 1],
-        [FITS, 3],
-        ["bulk-load-no-redo", 1],
-        ["", 1],
+        [FITS, 2],
+        [`${LAST} ${FITS}`, 1],
+        [COPIED, 1],
+        ["copy-to-root", 1],
         ["bulk-load-no-redo", 1],
         ["", 1],
       ]);
@@ -447,7 +479,8 @@ describe("run", { timeout: 60_000 }, () => {
       expect(lastOf(frames).previous).toMatchObject({ settings: { fill: 100 }, levels: [3, 1] });
       expect(resultOf(lastOf(frames))).toMatchObject({ settings: { fill: 50 }, levels: [6, 3, 2, 1] });
       const shown = new Set(rulesOf(frames));
-      expect(shown).toEqual(new Set([FIRST, FEW, KEPT, ALLOCATED, "bulk-load-no-redo", ""]));
+      const pointers = [`${ENDED} ${FEW}`, `${LAST} ${FEW}`];
+      expect(shown).toEqual(new Set([FIRST, FEW, KEPT, ALLOCATED, ...pointers, COPIED, "copy-to-root"]));
       expect(frames.find(({ judged }) => judged?.row === "cases.3")?.judged?.reserved).toBe(8192);
     });
 
@@ -458,7 +491,11 @@ describe("run", { timeout: 60_000 }, () => {
       // THEN
       expect(countsOf(lastOf(frames))[0]).toEqual([2, 2, 2, 2, 2, 2]);
       expect(lastOf(frames).previous).toMatchObject({ settings: { fill: 50, size: 1500 }, levels: [3, 1] });
-      expect(new Set(rulesOf(frames))).toEqual(new Set([FIRST, FEW, KEPT, ALLOCATED, "bulk-load-no-redo", ""]));
+      // The fill factor holds for the pages above the leaves too
+      expect(countsOf(lastOf(frames))[1]).toEqual([2, 2, 2]);
+      const pointers = [`${ENDED} ${FEW}`, `${LAST} ${FEW}`];
+      const shown = new Set(rulesOf(frames));
+      expect(shown).toEqual(new Set([FIRST, FEW, KEPT, ALLOCATED, ...pointers, COPIED, "copy-to-root"]));
       const [second] = frames.filter(({ judged }) => judged?.free === 14751);
       // The record leaves less than the reserved space, and still stays
       expect(second.judged).toEqual({ page: 5, size: 1500, slots: 0, free: 14751, reserved: 14745, row: "cases.2" });

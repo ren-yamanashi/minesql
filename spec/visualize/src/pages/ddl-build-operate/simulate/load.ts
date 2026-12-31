@@ -56,7 +56,10 @@ const STAYS: Record<Extract<Judgement["row"], "cases.2" | "otherwise">, string> 
   otherwise: "挿入した後の空きが、空けておく量を下回らないので、このページに入れる",
 };
 
-function insert(trace: Trace, level: number, record: PageRecord, text: string): void {
+/** A record to put in a level, what the step calls it, and the rules that call for it. */
+type Item = { record: PageRecord; text: string; rules?: readonly RuleRef[] };
+
+function insert(trace: Trace, level: number, { record, text, rules = [] }: Item): void {
   const page = lastPage(trace.server, level);
   const judged = judge(page, record.size, reservedSpace(trace.server));
   if (judged.row === "cases.1" || judged.row === "cases.3") throw new Error(`the page ${page.no} takes no record`);
@@ -71,14 +74,15 @@ function insert(trace: Trace, level: number, record: PageRecord, text: string): 
     path: pathOf(trace.server),
     text: `${text}、ページ ${page.no} に入れる`,
     note: STAYS[judged.row],
-    rules: [{ rule: "next-page", part: judged.row }],
+    rules: [...rules, { rule: "next-page", part: judged.row }],
     focus: { pages: record.child === undefined ? [page.no] : [page.no, record.child], added: page.no },
     judged,
   });
 }
 
 /** Puts the record at the end of the level, on a next page when the last one takes no more. */
-function put(trace: Trace, level: number, record: PageRecord, text: string): void {
+function put(trace: Trace, level: number, item: Item): void {
+  const { record, text } = item;
   if (pagesAt(trace.server, level).length === 0) allocate(trace, level);
   const page = lastPage(trace.server, level);
   const judged = judge(page, record.size, reservedSpace(trace.server));
@@ -96,19 +100,23 @@ function put(trace: Trace, level: number, record: PageRecord, text: string): voi
       judged,
     });
     allocate(trace, level);
-    endPage(trace, page);
+    endPage(trace, page, "rows.1");
   }
-  insert(trace, level, record, text);
+  insert(trace, level, item);
 }
 
-/** Puts the node pointer to the page, which takes no more records, in the level above. */
-function endPage(trace: Trace, { no, level, records }: Page): void {
+/** Puts the node pointer to the page, which takes no more records, in the level above, by the row of the rule. */
+function endPage(trace: Trace, { no, level, records }: Page, part: "rows.1" | "rows.2"): void {
   trace.setPage(no, { state: "in flush list" });
   const pointer = { entry: records[0].entry, child: no, size: pointerSize(trace.server) };
   // Nothing is to the left of the first page of a level
   const isLeftmost = pagesAt(trace.server, level)[0].no === no;
   const entry = isLeftmost ? "min" : pointer.entry;
-  put(trace, level + 1, { ...pointer, entry }, `ページ ${no} へのノードポインタを`);
+  put(trace, level + 1, {
+    record: { ...pointer, entry },
+    text: `ページ ${no} へのノードポインタを`,
+    rules: [{ rule: "add-node-pointer", part }],
+  });
 }
 
 /** The next entry in the order of the index: the first of the memory, or the smallest first one of the files. */
@@ -129,7 +137,8 @@ export function load(trace: Trace): string {
     runs: thread.runs.map(without),
   }));
   trace.set({ threads });
-  put(trace, 0, { entry, size: settings.size }, `${entryText(kind, entry)}${kind === "secondary" ? " " : ""}を`);
+  const text = `${entryText(kind, entry)}${kind === "secondary" ? " " : ""}を`;
+  put(trace, 0, { record: { entry, size: settings.size }, text });
   if (nextEntry(trace.server) !== undefined) return "続きのエントリーがある";
   const isOver = threads.every(({ range, read }) => read === range.length);
   trace.set({ next: isOver ? "finish" : "scan" });
@@ -140,7 +149,9 @@ export function load(trace: Trace): string {
 
 /** Puts the pointers to the last page of each level, and makes the page of the top level the root. */
 export function finish(trace: Trace): string {
-  for (let level = 0; level < topLevel(trace.server); level++) endPage(trace, lastPage(trace.server, level));
+  for (let level = 0; level < topLevel(trace.server); level++) {
+    endPage(trace, lastPage(trace.server, level), "rows.2");
+  }
   const top = lastPage(trace.server, topLevel(trace.server));
   const { root } = trace.server;
   trace.set({ root: { ...top, no: root.no, state: "in flush list" } });
@@ -148,7 +159,7 @@ export function finish(trace: Trace): string {
     path: pathOf(trace.server),
     text: `最も上のレベルのページ ${top.no} を、ルートのページ ${root.no} にコピーする`,
     note: "ページが 1 つだけのレベルが、最も上のレベルになる",
-    rules: [{ rule: "bulk-load-no-redo" }],
+    rules: [{ rule: "copy-to-root" }, { rule: "bulk-load-no-redo" }],
     focus: { pages: [top.no, root.no] },
   });
   trace.set({ pages: trace.server.pages.filter(({ no }) => no !== top.no), next: "flush" });
@@ -156,6 +167,7 @@ export function finish(trace: Trace): string {
     path: pathOf(trace.server),
     text: `コピーの元のページ ${top.no} を解放する`,
     note: "B+Tree の形ができた。ページは、まだまとめて書き出していない",
+    rules: [{ rule: "copy-to-root" }],
     focus: { pages: [root.no] },
   });
   return `${top.level + 1} つのレベルの B+Tree ができた`;

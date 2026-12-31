@@ -50,7 +50,7 @@ export function scan(trace: Trace): string {
     path,
     text: "メモリのエントリーを並べ替えて、一時ファイルに書く",
     note: "書くたびに、並べ替え済みの並びが、スレッドのファイルに 1 つ増える",
-    rules: [{ rule: "build-file-directory" }],
+    rules: [{ rule: "write-sorted-run" }, { rule: "build-file-directory" }],
     focus: { parts: ["file"] },
   });
   return trace.server.next === "merge" ? "すべての行を走査した" : "メモリが空き、続きを走査できる";
@@ -78,6 +78,7 @@ export function merge(trace: Trace): string {
     path: visits("build-index", "sort"),
     text: "一時ファイルの並びを、2 つずつマージする",
     note: "2 つの並びの先頭を比べ、小さい方から順に取ると、1 つの並びになる",
+    rules: [{ rule: "merge-runs" }],
     focus: { parts: ["file"] },
   });
   return isSorted ? "どのファイルも、1 つの並びになった" : "まだ、2 つ以上の並びが残っている";
