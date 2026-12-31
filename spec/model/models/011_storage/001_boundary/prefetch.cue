@@ -13,7 +13,7 @@ rules: {
 			{to: "rules.fill-target"},
 			{to: "rules.fill-until-full"},
 		]
-		source: {section: "行の先読み", lines: [207, 210]}
+		source: {section: "行の先読み", lines: [209, 212]}
 	}
 	"return-stored-row": {
 		of:         "engine.openTable"
@@ -29,7 +29,7 @@ rules: {
 			{to: "rules.operations", part: "rows.同じキーの次の行を読む"},
 			{to: "rules.prefetch-rows"},
 		]
-		source: {section: "行の先読み", lines: [208, 209]}
+		source: {section: "行の先読み", lines: [210, 211]}
 	}
 	"fill-target": {
 		of:         "engine.openTable"
@@ -48,7 +48,7 @@ rules: {
 			{to: "rules.buffer-fill-start", from: "rows.1"},
 			{to: "rules.cache-fill-start", from: "rows.2"},
 		]
-		source: {section: "行の先読み", lines: [211, 212]}
+		source: {section: "行の先読み", lines: [213, 214]}
 	}
 	"prefetch-reads": {
 		of:        "engine.openTable"
@@ -63,7 +63,7 @@ rules: {
 			{to: "rules.locking-read", from: "notes.1"},
 			{to: "rules.give-record-buffer"},
 		]
-		source:           {section: "行の先読み", lines: [213, 214, 248]}
+		source:           {section: "行の先読み", lines: [215, 216, 250]}
 		differsFromMySQL: ["notes.2"]
 	}
 	"cache-fill-start": {
@@ -88,7 +88,7 @@ rules: {
 			{to: "rules.operations", part: "rows.次の行を読む", from: "rows.2"},
 			{to: "rules.operations", part: "rows.前の行を読む", from: "rows.2"},
 		]
-		source: {section: "行の先読み", lines: [216, 217, 218]}
+		source: {section: "行の先読み", lines: [218, 219, 220]}
 	}
 	"buffer-fill-start": {
 		of:        "engine.openTable"
@@ -98,7 +98,7 @@ rules: {
 			{to: "rules.fill-target", part: "rows.1", as: "refines"},
 			{to: "elements.recordBuffer"},
 		]
-		source: {section: "行の先読み", lines: [219]}
+		source: {section: "行の先読み", lines: [221]}
 	}
 	"fill-until-full": {
 		of:         "engine.openTable"
@@ -113,7 +113,7 @@ rules: {
 			{to: "elements.engine.openTable.rowCache"},
 			{to: "elements.recordBuffer"},
 		]
-		source: {section: "行の先読み", lines: [220]}
+		source: {section: "行の先読み", lines: [222]}
 	}
 	"first-row": {
 		of:         "engine.openTable"
@@ -130,7 +130,7 @@ rules: {
 			{to: "rules.fill-until-full", as: "refines"},
 			{to: "rules.operations", part: "rows.インデックス条件を渡す", from: "conditions.1"},
 		]
-		source: {section: "行の先読み", lines: [221, 222]}
+		source: {section: "行の先読み", lines: [223, 224]}
 	}
 	"stop-filling": {
 		of:    "engine.openTable"
@@ -148,7 +148,7 @@ rules: {
 			{to: "rules.stopped-call-result"},
 			{to: "rules.who-checks-range-end", from: "cases.3"},
 		]
-		source: {section: "行の先読み", lines: [220, 223, 224, 225, 226]}
+		source: {section: "行の先読み", lines: [222, 225, 226, 227, 228]}
 	}
 	"stopped-call-result": {
 		of:         "engine.openTable"
@@ -162,7 +162,7 @@ rules: {
 		]
 		actor:  "ストレージエンジン"
 		links:  [{to: "rules.stop-filling", as: "follows"}]
-		source: {section: "行の先読み", lines: [227]}
+		source: {section: "行の先読み", lines: [229]}
 	}
 	"error-while-filling": {
 		of:    "engine.openTable"
@@ -178,7 +178,7 @@ rules: {
 			{to: "rules.fill-until-full"},
 			{to: "rules.return-error"},
 		]
-		source: {section: "行の先読み", lines: [228, 229]}
+		source: {section: "行の先読み", lines: [230, 231]}
 	}
 	"cursor-after-fill": {
 		of:        "engine.openTable"
@@ -196,7 +196,7 @@ rules: {
 			{to: "rules.forget-cursor", from: "notes.3"},
 			{to: "rules.position-from-row"},
 		]
-		source: {section: "行の先読み", lines: [230, 231, 232]}
+		source: {section: "行の先読み", lines: [232, 233, 234]}
 	}
 	"cursor-before-unmatched": {
 		of:    "engine.openTable"
@@ -209,7 +209,7 @@ rules: {
 			{to: "rules.stop-filling", part: "cases.2"},
 			{to: "rules.operations", part: "rows.同じキーの次の行を読む"},
 		]
-		source: {section: "行の先読み", lines: [233, 234]}
+		source: {section: "行の先読み", lines: [235, 236]}
 	}
 	"forget-cursor": {
 		of:    "engine.openTable"
@@ -223,7 +223,7 @@ rules: {
 			{to: "rules.range-end-by-engine-buffer"},
 			{to: "rules.range-end-at-supremum"},
 		]
-		source: {section: "行の先読み", lines: [235, 236]}
+		source: {section: "行の先読み", lines: [237, 238]}
 	}
 	"discard-stored-rows": {
 		of:        "engine.openTable"
@@ -236,7 +236,7 @@ rules: {
 			{to: "rules.operations", part: "rows.位置で読み直す"},
 			{to: "rules.operations", part: "rows.全件走査の次の行を読む"},
 		]
-		source: {section: "行の先読み", lines: [237]}
+		source: {section: "行の先読み", lines: [239]}
 	}
 	"position-from-row": {
 		of:        "engine.openTable"
@@ -247,7 +247,7 @@ rules: {
 			{to: "terms.row-position"},
 			{to: "rules.cursor-after-fill"},
 		]
-		source: {section: "行の先読み", lines: [238]}
+		source: {section: "行の先読み", lines: [240]}
 	}
 	"cache-ignores-range-end": {
 		of:         "engine.openTable.rowCache"
@@ -261,7 +261,7 @@ rules: {
 			{to: "rules.who-checks-range-end"},
 			{to: "rules.range-end-at-supremum", from: "exceptions.1"},
 		]
-		source: {section: "行の先読み", lines: [239, 240]}
+		source: {section: "行の先読み", lines: [241, 242]}
 	}
 	"give-record-buffer": {
 		of:         "engine.openTable"
@@ -280,7 +280,7 @@ rules: {
 			{to: "elements.recordBuffer"},
 			{to: "elements.server"},
 		]
-		source: {section: "行の先読み", lines: [242, 243]}
+		source: {section: "行の先読み", lines: [244, 245]}
 	}
 	"record-buffer-size": {
 		of:        "engine.openTable"
@@ -289,7 +289,7 @@ rules: {
 		actor:     "サーバー"
 		refs:      [{kind: "module", target: "010_executor"}]
 		links:     [{to: "elements.recordBuffer"}]
-		source:    {section: "行の先読み", lines: [244]}
+		source:    {section: "行の先読み", lines: [246]}
 	}
 	"server-does-not-read-buffer": {
 		of:        "engine.openTable"
@@ -297,7 +297,7 @@ rules: {
 		statement: "サーバーは、レコードバッファの行を直接読まない"
 		actor:     "サーバー"
 		links:     [{to: "elements.recordBuffer"}, {to: "rules.return-stored-row"}]
-		source:    {section: "行の先読み", lines: [245]}
+		source:    {section: "行の先読み", lines: [247]}
 	}
 	"detach-record-buffer": {
 		of:    "engine.openTable"
@@ -309,6 +309,6 @@ rules: {
 			{to: "rules.operations", part: "rows.インデックスの走査を終える"},
 			{to: "rules.operations", part: "rows.全件走査を終える"},
 		]
-		source: {section: "行の先読み", lines: [246]}
+		source: {section: "行の先読み", lines: [248]}
 	}
 }

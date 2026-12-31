@@ -15,7 +15,7 @@ rules: {
 			{to: "rules.from-persistent-statistics"},
 			{to: "rules.row-count-limit"},
 		]
-		source: {section: "統計", lines: [324]}
+		source: {section: "統計", lines: [326]}
 	}
 	"from-persistent-statistics": {
 		of:     "engine.statistics"
@@ -35,7 +35,7 @@ rules: {
 			{to: "rationales.statistics-are-stored"},
 			{to: "rationales.range-rows-on-request", from: "rows.範囲の行数"},
 		]
-		source: {section: "統計", lines: [325]}
+		source: {section: "統計", lines: [327]}
 	}
 	"row-count-in-memory": {
 		of:         "engine.statistics"
@@ -46,7 +46,7 @@ rules: {
 			{to: "rules.from-persistent-statistics", part: "rows.行数", as: "refines"},
 			{to: "elements.engine.statistics", part: "attributes.テーブルの行数"},
 		]
-		source: {section: "統計", lines: [326]}
+		source: {section: "統計", lines: [328]}
 	}
 	"zero-row-count": {
 		of:        "engine.statistics"
@@ -61,7 +61,7 @@ rules: {
 			{part: "then", subject: "オプティマイザに返す行数", value: 1},
 		]
 		links:  [{to: "rules.row-count-in-memory"}, {to: "elements.optimizer"}]
-		source: {section: "統計", lines: [327]}
+		source: {section: "統計", lines: [329]}
 	}
 	"row-count-limit": {
 		of:        "engine.statistics"
@@ -73,7 +73,7 @@ rules: {
 			{to: "elements.engine.statistics", part: "attributes.リーフページの数"},
 			{to: "elements.optimizer"},
 		]
-		source: {section: "統計", lines: [328]}
+		source: {section: "統計", lines: [330]}
 	}
 	"buffered-page-ratio": {
 		of:        "engine.statistics"
@@ -83,7 +83,7 @@ rules: {
 		actor:     "ストレージエンジン"
 		recipient: "オプティマイザ"
 		links:     [{to: "elements.buffer"}, {to: "elements.optimizer"}]
-		source:    {section: "統計", lines: [329]}
+		source:    {section: "統計", lines: [331]}
 	}
 	"analyze-table": {
 		of:    "engine.statistics"
@@ -96,7 +96,7 @@ rules: {
 			{to: "rules.calculation-order"},
 			{to: "elements.analyzeCommand"},
 		]
-		source: {section: "統計", lines: [330]}
+		source: {section: "統計", lines: [332]}
 	}
 	"recalculate-in-background": {
 		of:         "engine.statistics"
@@ -119,7 +119,7 @@ rules: {
 			{to: "rules.calculation-order", from: "rows.1"},
 			{to: "elements.server", from: "rows.1"},
 		]
-		source: {section: "統計", lines: [331, 332, 333]}
+		source: {section: "統計", lines: [333, 334, 335]}
 	}
 	"calculation-order": {
 		of:        "engine.statistics"
@@ -128,7 +128,7 @@ rules: {
 		statement: "ストレージエンジンは、クラスタ化インデックスから順に、テーブルのインデックスを 1 つずつ読む"
 		actor:     "ストレージエンジン"
 		links:     [{to: "rules.calculated-values"}, {to: "elements.btree"}]
-		source:    {section: "統計", lines: [334]}
+		source:    {section: "統計", lines: [336]}
 	}
 	"calculated-values": {
 		of:     "engine.statistics"
@@ -157,7 +157,7 @@ rules: {
 			{to: "elements.engine.statistics", part: "attributes"},
 			{to: "elements.page"},
 		]
-		source: {section: "統計", lines: [335, 336, 337, 338, 339, 340, 341]}
+		source: {section: "統計", lines: [337, 338, 339, 340, 341, 342, 343]}
 	}
 	"sampled-leaf-pages": {
 		of:               "engine.statistics"
@@ -166,7 +166,7 @@ rules: {
 		notes:            ["既定は 20"]
 		quantities:       [{part: "notes.1", subject: "サンプリングするリーフページの数の既定", value: 20}]
 		links:            [{to: "flows.estimate-distinct"}, {to: "elements.server"}]
-		source:           {section: "統計", lines: [342, 359]}
+		source:           {section: "統計", lines: [344, 361]}
 		differsFromMySQL: ["statement"]
 	}
 	"descend-to-sampled-leaf": {
@@ -182,7 +182,7 @@ rules: {
 		actor:      "ストレージエンジン"
 		quantities: [{part: "rows.2", subject: "1 を引いた後の種類数", value: 0}]
 		links:      [{to: "flows.estimate-distinct", part: "steps.count-leaf", as: "refines"}]
-		source:     {section: "統計", lines: [352, 353]}
+		source:     {section: "統計", lines: [354, 355]}
 	}
 	"distinct-count": {
 		of:         "engine.statistics"
@@ -198,7 +198,7 @@ rules: {
 			{to: "flows.estimate-distinct", part: "steps.calculate", as: "refines"},
 			{to: "flows.estimate-distinct", part: "steps.count-leaf"},
 		]
-		source: {section: "統計", lines: [351, 354, 355]}
+		source: {section: "統計", lines: [353, 356, 357]}
 	}
 	"skip-delete-marked": {
 		of:        "engine.statistics"
@@ -207,7 +207,7 @@ rules: {
 		statement: "リーフページでは、削除マークつきのレコードを数えない"
 		actor:     "ストレージエンジン"
 		links:     [{to: "flows.estimate-distinct", part: "steps.count-leaf"}, {to: "flows.estimate-distinct", part: "steps.count-all"}]
-		source:    {section: "統計", lines: [356]}
+		source:    {section: "統計", lines: [358]}
 	}
 	"retry-with-fewer-pages": {
 		of:     "engine.statistics"
@@ -216,7 +216,7 @@ rules: {
 		then:   ["計算を止める", "サンプリングするリーフページの数を減らしてやり直す"]
 		actor:  "ストレージエンジン"
 		links:  [{to: "flows.estimate-distinct"}, {to: "rules.sampled-leaf-pages"}]
-		source: {section: "統計", lines: [357]}
+		source: {section: "統計", lines: [359]}
 	}
 }
 
@@ -299,6 +299,6 @@ flows: {
 			{to: "rules.retry-with-fewer-pages"},
 			{to: "elements.btree"},
 		]
-		source: {section: "統計", lines: [341, 343, 344, 345, 346, 347, 348, 349, 350, 351, 354]}
+		source: {section: "統計", lines: [343, 345, 346, 347, 348, 349, 350, 351, 352, 353, 356]}
 	}
 }
