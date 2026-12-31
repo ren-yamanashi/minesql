@@ -56,6 +56,7 @@ export const changes: readonly Change[] = [
     way: "instant",
     exceptions: [
       "ADD COLUMN と DROP COLUMN は、テーブルが空のときや、カラムの数などの上限に当たるときは、INPLACE でテーブルを作り直す",
+      "INSTANT で消したカラムを除いても、カラムの数が上限の 1017 を超えるときは、どの方式でもエラーにする",
       "RENAME COLUMN は、他のテーブルの外部キーがそのカラムを参照していれば、INPLACE で行う",
     ],
     exceptionRules: [
@@ -67,6 +68,7 @@ export const changes: readonly Change[] = [
           "行バージョンの上限は 64",
         ],
       },
+      { rule: "visible-column-limit" },
       { rule: "instant-error" },
       { rule: "rename-referenced-column" },
     ],
@@ -109,8 +111,8 @@ export const changes: readonly Change[] = [
     row: "`ADD PRIMARY KEY`",
     way: "rebuild",
     made: "新しいテーブル",
-    exceptions: [],
-    exceptionRules: [],
+    exceptions: ["DROP PRIMARY KEY を同時に指定しなければ、エラーにする"],
+    exceptionRules: [{ rule: "add-primary-key" }],
     rules: [],
   },
   {
@@ -137,15 +139,21 @@ export const changes: readonly Change[] = [
     row: "`MODIFY COLUMN` による型の変更",
     way: "copy",
     made: "中間テーブル",
-    exceptions: ["VARCHAR の最大のバイト数を伸ばすだけの変更は、INPLACE で行うことがある"],
-    exceptionRules: [{ rule: "varchar-length" }],
+    exceptions: [
+      "VARCHAR の最大のバイト数を伸ばすだけの変更は、INPLACE で行うことがある",
+      "COPY で行うとき、外部キーの検査が有効なら、外部キーのカラムと、他のテーブルの外部キーが参照するカラムでは、エラーにする",
+    ],
+    exceptionRules: [{ rule: "varchar-length" }, { rule: "copy-foreign-key-column" }],
     rules: [],
   },
   {
     id: "varchar",
     row: "`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更",
     way: "in-place",
-    exceptions: ["最大のバイト数が 255 バイト以下から 256 バイト以上に変わるときは、COPY で行う"],
+    exceptions: [
+      "最大のバイト数が 255 バイト以下から 256 バイト以上に変わるときは、COPY で行う",
+      "COPY で行うとき、外部キーの検査が有効なら、外部キーのカラムと、他のテーブルの外部キーが参照するカラムでは、エラーにする",
+    ],
     exceptionRules: [
       {
         rule: "varchar-length",
@@ -155,6 +163,7 @@ export const changes: readonly Change[] = [
           "変更前から 256 バイト以上なら、伸ばすだけの変更は INPLACE で行う",
         ],
       },
+      { rule: "copy-foreign-key-column" },
     ],
     rules: [],
   },

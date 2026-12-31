@@ -24,6 +24,7 @@ export default function DdlMethodsPage() {
           <MethodTable chosen={chosen} hrefOf={(id) => hrefWith(route, { change: id })} />
           <h2>1 つの ALTER TABLE に変更が複数ある場合</h2>
           <RuleText id="instant-whole-statement" rules={places.rules} />
+          <RuleText id="whole-statement-method" rules={places.rules} />
         </div>
         <ChangeDetails change={chosen} />
       </div>

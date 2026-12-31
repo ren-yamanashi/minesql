@@ -303,7 +303,7 @@
     "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.visible-column-limit": {
-    "pages": ["ddl-alter-operate"]
+    "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.rename-referenced-column": {
     "pages": ["ddl-methods", "ddl-alter-operate"]
@@ -312,13 +312,13 @@
     "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.whole-statement-method": {
-    "pages": ["ddl-alter-operate"]
+    "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.method-by-algorithm": {
     "pages": ["ddl-alter-operate"]
   },
   "rules.copy-foreign-key-column": {
-    "pages": ["ddl-alter-operate"]
+    "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.no-nullability-change": {
     "pages": ["ddl-methods"]
@@ -327,7 +327,7 @@
     "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.add-primary-key": {
-    "pages": ["ddl-alter-operate"]
+    "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.drop-primary-key": {
     "pages": ["ddl-methods", "ddl-alter-operate"]
