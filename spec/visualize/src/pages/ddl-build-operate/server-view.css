@@ -1,0 +1,219 @@
+.ddl-build-server {
+  padding: 8px 12px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.ddl-build-server :is(h3, h4, p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ddl-build-server h3 {
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.ddl-build-server h4 {
+  font-size: 12.5px;
+}
+
+.ddl-build-server small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.ddl-build-server :is(em, .is-none) {
+  color: var(--text-muted);
+  font-style: normal;
+}
+
+.ddl-build-server > * + * {
+  margin-top: 12px;
+}
+
+.ddl-build-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+}
+
+.ddl-build-thread {
+  display: grid;
+  grid-template-columns: 74px 3fr 100px 4fr;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.ddl-build-rows,
+.ddl-build-entries,
+.ddl-build-runs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-height: 24px;
+}
+
+.ddl-build-runs {
+  gap: 3px 8px;
+}
+
+.ddl-build-rows span,
+.ddl-build-entries span {
+  min-width: 26px;
+  padding: 0 4px;
+  border: 1px solid var(--inside);
+  background: #dfebfa;
+  text-align: center;
+}
+
+.ddl-build-rows span {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.ddl-build-rows small {
+  display: block;
+  line-height: 1.2;
+}
+
+.ddl-build-rows .is-read {
+  opacity: 0.4;
+}
+
+.ddl-build-entries.is-run,
+.ddl-build-legend .is-run::before {
+  padding: 2px;
+  border: 1px solid var(--outside);
+  border-radius: 4px;
+  background: var(--surface-muted);
+}
+
+.ddl-build-server .is-focused:not(rect) {
+  outline: 3px solid var(--warn);
+  outline-offset: 2px;
+}
+
+.ddl-build-pages {
+  display: block;
+  width: 100%;
+}
+
+.ddl-build-pages .operate-node.is-filling,
+.ddl-build-legend .is-filling::before {
+  fill: var(--surface);
+  stroke: var(--outside);
+}
+
+.ddl-build-pages .operate-node.is-listed {
+  fill: #fbf5c4;
+}
+
+.ddl-build-pages .operate-node.is-written {
+  fill: #d9f0ea;
+}
+
+.ddl-build-pages .operate-node.is-rest {
+  fill: var(--surface);
+  stroke-dasharray: 4 3;
+}
+
+.ddl-build-pages .operate-node.is-focused {
+  stroke: var(--warn);
+  stroke-width: 3;
+}
+
+.ddl-build-key {
+  fill: var(--text);
+  font-size: 11px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.ddl-build-free {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+
+.ddl-build-reserved {
+  fill: #d7c4ee;
+}
+
+.ddl-build-used {
+  fill: var(--inside);
+}
+
+.ddl-build-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.ddl-build-judgement {
+  /* The height of three lines, or the table would shift with each step */
+  min-height: 82px;
+}
+
+.ddl-build-server table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ddl-build-server :is(th, td) {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.ddl-build-server th {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.ddl-build-legend .is-focused::before {
+  border: 3px solid var(--warn);
+}
+
+.ddl-build-legend .is-entry::before {
+  border: 1px solid var(--inside);
+  background: #dfebfa;
+}
+
+.ddl-build-legend .is-filling::before {
+  border: 1px solid var(--outside);
+}
+
+.ddl-build-legend .is-listed::before {
+  border: 1px solid var(--outside);
+  background: #fbf5c4;
+}
+
+.ddl-build-legend .is-written::before {
+  border: 1px solid var(--outside);
+  background: #d9f0ea;
+}
+
+.ddl-build-legend .is-rest::before {
+  border: 1px dashed var(--outside);
+}
+
+.ddl-build-legend :is(.is-used, .is-reserved, .is-free)::before {
+  height: 8px;
+  border: 1px solid var(--line);
+}
+
+.ddl-build-legend .is-used::before {
+  background: var(--inside);
+}
+
+.ddl-build-legend .is-reserved::before {
+  background: #d7c4ee;
+}
+
+.ddl-build-legend .is-note::before {
+  display: none;
+}
