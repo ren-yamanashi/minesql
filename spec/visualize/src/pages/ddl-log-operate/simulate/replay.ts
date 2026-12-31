@@ -29,9 +29,21 @@ function freeTree(trace: Trace, { space, index }: LogRecord): Applied {
 }
 
 function deleteFile(trace: Trace, { space, oldPath }: LogRecord): Applied {
-  const { files } = trace.server;
+  const { files, failsNextDelete, phase } = trace.server;
   const text = "ファイルの削除を再生する";
   if (!files.some((file) => file.space === space)) return { text, note: `${oldPath} は無いので、何も変わらない` };
+  if (failsNextDelete) {
+    trace.set({
+      files: files.map((file) => (file.space === space ? { ...file, isLeft: true } : file)),
+      failsNextDelete: false,
+    });
+    return {
+      text,
+      note: `${oldPath} を消せず、ファイルが残る`,
+      // At the startup no statement waits for the replay
+      rules: phase === "starting" ? [] : [{ rule: "replay-failure" }],
+    };
+  }
   trace.set({ files: files.filter((file) => file.space !== space) });
   return { text, note: `${oldPath} を消す` };
 }
@@ -107,12 +119,15 @@ export function applyNewest(trace: Trace): LogRecord {
 }
 
 /** Removes the record that was carried out. */
-export function removeRecord(trace: Trace, { id }: LogRecord): void {
+export function removeRecord(trace: Trace, { id, kind, space }: LogRecord): void {
   const log = trace.server.log.filter((one) => one.id !== id);
+  const isFailed =
+    kind === "ファイルの削除" && trace.server.files.some((file) => file.space === space && file.isLeft === true);
+  const rest = log.length > 0 ? `残る記録は ${log.length} 件` : "再生する記録は、もう無い";
   trace.set({ log });
   trace.show({
     text: "別のトランザクションで、再生した記録を消してコミットする",
-    note: log.length > 0 ? `残る記録は ${log.length} 件` : "再生する記録は、もう無い",
+    note: isFailed ? `再生に失敗した記録も消すので、ファイルの削除をやり直さない。${rest}` : rest,
     rules: [{ rule: "replay-one-by-one" }],
   });
 }

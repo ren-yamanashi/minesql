@@ -37,6 +37,8 @@
 - 記録の削除は別のトランザクションでコミットする: [log0ddl.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L1575-L1610)
 - CREATE TABLE の記録の順 (ファイルの削除、内部形式の破棄、B+Tree の解放): [row0mysql.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0mysql.cc#L2756-L2782)、[dict0crea.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0crea.cc#L443)
 - DROP TABLE の記録の順 (動的メタデータの控えの削除、ファイルの削除): [row0mysql.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0mysql.cc#L4084-L4097)
+- DDL のコミットかロールバックの後の再生は、再生の結果を見ずに、再生した記録をすぐ消す: [log0ddl.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L1517-L1562)、ファイルの削除の再生は、失敗をエラーログに出すだけ: [log0ddl.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L1695-L1756)、[row0mysql.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0mysql.cc#L3704-L3730)
+- 起動時の再生は、再生が失敗を返せば止まるが、MineSQL が持つ種類の記録の再生は失敗を返さないので、失敗した記録も消す: [log0ddl.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L1480-L1515)、[log0ddl.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L1612-L1659)
 
 ### DDL のトランザクション
 
@@ -55,12 +57,29 @@
 - 主キーに昇格する UNIQUE キーの追加と、昇格した UNIQUE キーの削除を、主キーの追加と削除として扱う: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L12695-L12748)
   - 主キーの削除だけなら INPLACE にしない: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L1119-L1127)
 - 外部キーが参照するカラムの名前の変更は INSTANT にしない: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L777-L806)
+- 削除マークが付いたレコードが残るテーブルは空とみなさない (ルートページがレコードを持たないときだけ空): [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L1054-L1059)、[btr0btr.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0btr.cc#L2819-L2827)
+- INSTANT で消したカラムを除いたカラムの数が上限を超える変更は、INPLACE にせず、テーブルの作成でエラーにする: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L980-L988)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L13799-L13801)
+- 主キーを 2 つ指定するとエラーにする: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L8405-L8409)
+- COPY でしかできない変更が 1 つでもあれば INPLACE にしない: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L1003-L1018)
+  - テーブルを作り直す変更が 1 つでもあれば作り直す: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L946)
+    - `ADD COLUMN` と `DROP COLUMN` は、テーブルを作り直す変更に数える: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L127-L137)
+- `ALGORITHM=COPY` では、ストレージエンジンに方式を尋ねない: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17548-L17549)
+  - `ALGORITHM=INSTANT` で INSTANT にできないときのエラー: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17628-L17637)
+  - `ALGORITHM=INPLACE` で COPY でしかできないときのエラー: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17685-L17693)
+  - `ALGORITHM=INPLACE` でも、INSTANT でできる `RENAME COLUMN` は INSTANT で行う: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L1099-L1103)、[sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17667-L17684)
+- COPY で行う前に、外部キーのカラムと、他のテーブルの外部キーが参照するカラムの変更を検査する: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L15687-L15838)、[sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17727)
+  - 名前の変更と、定義が等しくない変更を見つける: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L15607-L15664)
 
 ### INSTANT
 
 - `ADD COLUMN` と `DROP COLUMN` では、行バージョンを 1 つ進める: [dict0inst.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0inst.cc#L252-L258)
 - `RENAME COLUMN` では、行バージョンを進めない: [dict0inst.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0inst.cc#L206-L218)
 - 追加したカラムの既定値を定義に控える: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L4229-L4231)、[dict0dd.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0dd.cc#L2396-L2411)
+  - `DEFAULT` のないカラムでは、型の暗黙の既定値を定義に持つ: [default_values.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/default_values.cc#L225-L231)
+- 追加より前のバージョンのレコードの更新で、値がレコードにないカラムの更新と大きさの変わる更新は、その場で書き換えない: [row0upd.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0upd.cc#L358-L433)、[btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L3548-L3556)
+  - 書き直すレコードには、控えた既定値を書く: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L3443-L3481)、[btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L3598-L3600)
+  - 主キーを変える更新は、削除マークと挿入で行う: [row0upd.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0upd.cc#L3115-L3130)
+- 作り直したテーブルと、新しく作るテーブルは、行バージョンが 0 で始まる: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L4771-L4775)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L11720-L11725)
 
 ### INPLACE と行ログ
 
@@ -89,7 +108,13 @@
 ### インデックスの構築
 
 - クラスタ化インデックスを読み、一時ファイルでマージソートして挿入する: [ddl0impl-loader.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/ddl0impl-loader.h#L41-L43)
+  - メモリがいっぱいになるたびと、走査の終わりに、並べ替えて一時ファイルに書く: [ddl0builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0builder.cc#L1421-L1586)、[ddl0builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0builder.cc#L1195-L1213)
+  - 一時ファイルの中の並びを 2 つずつ、1 つになるまでマージする: [ddl0merge.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0merge.cc#L463-L528)、[ddl0builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0builder.cc#L2002-L2037)、[ddl0impl-merge.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/ddl0impl-merge.h#L52)
+  - 各スレッドの一時ファイルをマージしながら一括ロードする: [ddl0builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0builder.cc#L1769-L1839)
 - 一括ロードはレベルごとにページを埋め、最後のページを上のレベルへ確定する: [btr0load.h](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/btr0load.h#L92-L109)
+  - 終えたページへのノードポインタを親のレベルに入れる: [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L939-L983)
+  - 各レベルの最後のページを、下のレベルから順に確定する: [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L1201-L1228)
+  - 最も上のレベルのページをルートのページにコピーし、コピーの元を解放する: [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L1230-L1272)
 - 走査を複数のスレッドで行う: [ddl0par-scan.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0par-scan.cc#L103-L106)
 - 構築に使うメモリの大きさとスレッドの数: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L6362-L6370)
 - 一括ロードはページの中身を redo ログに書かない: [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L317-L318)
@@ -101,6 +126,8 @@
 - ディレクトリの指定がなければサーバーの一時ディレクトリに置く: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L1986-L1990)、[ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L2461-L2465)
 - 空けておく量 (割合 100 のクラスタ化インデックスはページの 1/16、それ以外は割合から): [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L398-L403)、[dict0dict.ic](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/dict0dict.ic#L816-L818)
 - 次のページに移る条件 (2 件そろうまでは移らない): [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L745-L767)
+  - 割合は、リーフノードのページにも上のレベルのページにも当てる: [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L756-L764)
+  - スロットが増える分: [btr0load.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0load.cc#L746-L747)、[page0page.ic](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/include/page0page.ic#L589-L594)
 - 割合の既定 100、範囲 10〜100: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L22703-L22705)
 - 構築に使うメモリの既定 1 MiB とスレッドの数の既定 4: [ha_innodb.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L1112-L1122)
 
@@ -131,3 +158,13 @@
 
 - テーブルを作り直さないときの、消すインデックスの B+Tree の解放の記録: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L7259-L7263)
 - 作り直したときの古いテーブルの控えの削除の記録: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L7614-L7620)
+
+### COPY
+
+- 変更後の定義の作成: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17331)
+- ストレージエンジンでの中間テーブルの作成: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17860-L17862)
+- 行のコピー: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17918)
+- 排他のメタデータロックへの昇格: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L18023-L18024)
+- 元のテーブルを別の名前に変える: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L18117-L18120)
+- 中間テーブルを元の名前に変える: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L18175-L18178)
+- 別の名前に変えた元のテーブルの削除: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L18311-L18312)

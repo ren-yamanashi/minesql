@@ -11,15 +11,21 @@ const PENDING = {
 
 const classOf = (...names: (string | false | undefined)[]): string => names.filter(Boolean).join(" ");
 
-function Files({ files, focus }: { files: Server["files"]; focus: Focus }) {
+function Files({ files, failsNextDelete, focus }: Pick<Server, "files" | "failsNextDelete"> & { focus: Focus }) {
   return (
     <section className="ddl-log-files">
-      <h3>テーブルスペースのファイル</h3>
+      <h3>
+        テーブルスペースのファイル {failsNextDelete && <small className="ddl-log-fails">次の削除は失敗する</small>}
+      </h3>
       {files.length === 0 && <p className="ddl-log-none">ファイルは無い</p>}
       <div className="ddl-log-cards">
-        {files.map(({ space, name, trees }) => (
-          <div key={space} className={classOf("ddl-log-card", focus.files?.includes(space) && "is-focused")}>
+        {files.map(({ space, name, trees, isLeft }) => (
+          <div
+            key={space}
+            className={classOf("ddl-log-card", isLeft && "is-left", focus.files?.includes(space) && "is-focused")}
+          >
             <strong>{name}</strong> <small>space_id {space}</small>
+            {isLeft && <p>削除に失敗して残った。どのテーブルのものでもない</p>}
             <ul>
               {trees.map(({ index, root, of }) => (
                 <li key={index}>
@@ -96,7 +102,7 @@ const stateOf = ({ phase, ddl }: Server): string => {
 };
 
 function DdlProgress(server: Server) {
-  const { phase, ddl } = server;
+  const { phase, ddl, result } = server;
   const isShown = ddl !== undefined && phase !== "stopped";
   return (
     <section className="ddl-log-progress">
@@ -104,6 +110,11 @@ function DdlProgress(server: Server) {
       <p>
         {isShown && <strong>{statementText(ddl.statement)}</strong>} {stateOf(server)}
       </p>
+      {result !== undefined && (
+        <p>
+          直前のステートメントの結果: <strong>{result}</strong>
+        </p>
+      )}
       {isShown && (
         <ol>
           {STEP_NAMES[ddl.statement.kind].map((name, at) => (
@@ -139,12 +150,12 @@ const named = ({ table, name }: { table: number; name: string }): Item => ({ id:
 
 /** The disk, which a crash leaves as it is, over the memory of the server. */
 export function ServerView({ server, focus = {} }: { server: Server; focus?: Focus }) {
-  const { files, log, nextRecord, definitions, metadata, formats, phase } = server;
+  const { files, failsNextDelete, log, nextRecord, definitions, metadata, formats, phase } = server;
   return (
     <div className="ddl-log-server">
       <div className="ddl-log-zone">
         <p className="ddl-log-zone-name">ディスク (クラッシュしても残る)</p>
-        <Files files={files} focus={focus} />
+        <Files files={files} failsNextDelete={failsNextDelete} focus={focus} />
         <div className="ddl-log-pair">
           <Items title="コミットしたテーブルの定義" items={definitions.map(named)} focused={focus.definitions} />
           <Items
