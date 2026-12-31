@@ -12,7 +12,7 @@ const logAt = (y: number, x: number, number: number, order: number): FigureBox =
   kind: order === 0 ? "free" : "full",
 });
 
-/** The coordinator reads over both segments up to the limit, and the workers remove what no Read View needs. */
+/** The coordinator reads over both segments up to the limit, and the coordinator and the workers remove what no Read View needs. */
 export const purgeFigure: Figure = {
   label: "パージが undo ログを読む順と、消すレコード",
   boxes: [
@@ -52,15 +52,17 @@ export const purgeFigure: Figure = {
     { path: "M840 340 V470", isPlain: true },
     { path: "M980 340 V470 H280 V517" },
     { path: "M700 470 V517" },
+    { path: "M1040 176 H1080 V470 H980", isPlain: true },
     { path: `M${LIMIT} 110 V380`, isPlain: true, isDashed: true },
   ],
   texts: [
     { x: 40, y: 104, text: "左ほど、トランザクション番号が小さい", isStrong: true },
     { x: 718, y: 166, text: "集める", anchor: "middle" },
     { x: 910, y: 254, text: "配る", anchor: "middle" },
+    { x: 1072, y: 400, text: "自分でも消す", anchor: "end" },
     { x: LIMIT, y: 400, text: "パージ用の Read View が持つ、トランザクション番号の下限 16", anchor: "middle" },
     { x: 40, y: 446, text: "パージ用の Read View は、最も古い Read View のコピー" },
-    { x: 40, y: 500, text: "ワーカーが消すもの", isStrong: true },
+    { x: 40, y: 500, text: "コーディネーターとワーカーが消すもの", isStrong: true },
     {
       x: 40,
       y: 652,
