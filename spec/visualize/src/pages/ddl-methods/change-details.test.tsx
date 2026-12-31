@@ -22,7 +22,7 @@ describe("ChangeDetails", () => {
     }
   });
 
-  it.each(changes)("$id の絵は、モデルの表の行にある変更だけに出し、作るものか解放するものを書く", (change) => {
+  it.each(changes)("$id の図は、モデルの表の行にある変更だけに出し、作るものか解放するものを書く", (change) => {
     // WHEN
     const markup = renderToStaticMarkup(<ChangeDetails change={change} />);
 

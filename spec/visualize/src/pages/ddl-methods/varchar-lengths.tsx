@@ -6,8 +6,8 @@ const ROW = 96;
 const LIMIT = LEFT + 255.5;
 
 const CASES = [
-  { from: 50, to: 60, text: "伸ばして、255 バイトを超えない: INPLACE" },
-  { from: 60, to: 70, text: "伸ばして、255 バイトを超える: COPY" },
+  { from: 50, to: 60, text: "伸ばして、255 バイト以下のまま: INPLACE" },
+  { from: 60, to: 70, text: "伸ばして、255 バイト以下から 256 バイト以上に変わる: COPY" },
   { from: 60, to: 50, text: "縮める: COPY" },
 ];
 
@@ -27,7 +27,7 @@ export function VarcharLengths() {
     <Picture
       width={400}
       height={CASES.length * ROW + 20}
-      label="VARCHAR(50) から VARCHAR(60) に伸ばす変更だけが INPLACE になり、255 バイトを超える変更と縮める変更は COPY になる"
+      label="VARCHAR(50) から VARCHAR(60) に伸ばす変更は INPLACE になり、255 バイト以下から 256 バイト以上に変わる変更と縮める変更は COPY になる"
     >
       <Label x={LIMIT} y={14} text="255 バイト" />
       {CASES.map(({ from, to, text }, at) => (

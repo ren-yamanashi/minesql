@@ -19,7 +19,7 @@ export default function DdlMethodsPage() {
         <div>
           <p>
             表は、1 つの ALTER TABLE で 1 種類の変更だけをし、方式を ALGORITHM
-            で指定しない場合。テーブルには行がある。表の行を押すと、その変更の絵と規則が右に出る
+            で指定しない場合。テーブルには行がある。表の行を押すと、その変更の図と規則が右に出る
           </p>
           <MethodTable chosen={chosen} hrefOf={(id) => hrefWith(route, { change: id })} />
           <h2>1 つの ALTER TABLE に変更が複数ある場合</h2>

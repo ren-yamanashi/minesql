@@ -152,6 +152,7 @@ export const changes: readonly Change[] = [
         notes: [
           "INPLACE にしないときは、型の変更と同じく COPY で行う",
           "256 バイト以上に変わるときに INPLACE にしないのは、長さを表すバイト数が変わるため",
+          "変更前から 256 バイト以上なら、伸ばすだけの変更は INPLACE で行う",
         ],
       },
     ],
