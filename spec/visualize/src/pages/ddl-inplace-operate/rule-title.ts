@@ -9,7 +9,7 @@ const TITLES: Record<string, string> = {
   "fail-apply-of-index": "行ログの適用に失敗したインデックス",
   "fail-build-of-index": "構築の途中で失敗したインデックス",
   "build-duplicate-key": "集めたエントリーの中で、一意のキーが重なったとき",
-  "mark-duplicate-key": "DDL のコミットの前に、DML で一意のキーが重なったとき",
+  "mark-duplicate-key": "DDL のコミットの前に、一意のキーが重なったとき",
   "skip-corrupted-index": "破損の印が付いたインデックスへの書き込み",
   "old-primary-key": "更新の記録が、更新前の行の主キーを持つ場合",
   "keep-scan-order": "主キーの順が変わらない作り直し",

@@ -519,6 +519,28 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
     });
   });
 
+  it("says at the limit of the row log that the DDL will fail, or that it has failed already", () => {
+    // GIVEN a rebuild that has failed at the merge, and one that has not
+    const start = after(startServer("add column and unique index"), [update("T1", 20, 25), commit("T1")]);
+    const servers = [2, 3].map((count) => after(start, times(count)));
+    const values = [51, 52, 53, 54, 55, 56, 57, 58];
+
+    // WHEN
+    const notes = servers.map(
+      (server) =>
+        runAll(
+          server,
+          values.map((value) => update("T1", 10, value)),
+        ).find(({ server: { rowLog } }) => rowLog?.hasError)?.note,
+    );
+
+    // THEN
+    expect(servers.map(({ next }) => next)).toEqual(["sort", "roll back"]);
+    expect(notes[0]).toContain("次に行うもので失敗する");
+    expect(notes[1]).toContain("既に失敗している");
+    expect(notes[1]).not.toContain("次に行うもの");
+  });
+
   it("collects the entries of the index on c in the order of the scan, and sorts them in the next step", () => {
     // WHEN
     const [scanned, sorted] = [2, 3].map((count) => after(startServer("add column and unique index"), times(count)));

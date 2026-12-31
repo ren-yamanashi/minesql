@@ -669,6 +669,29 @@ describe("run", { timeout: 60_000 }, () => {
     });
   });
 
+  const taken = [insert("T2", 50, 15), commit("T2")];
+  it.each<[string, string, Operation[]]>([
+    ["a DML", "DML ", [...times(6), update("T1", 20, 45), commit("T1")]],
+    ["a DML that was rolled back since", "DML ", [...times(6), update("T1", 20, 45), rollBack("T1")]],
+    ["a rollback", "ロールバック", [advance, update("T1", 20, 28), ...times(6), ...taken, rollBack("T1")]],
+  ])("says that %s gave the finished index a value twice, and leaves the rows as they are", (_, maker, operations) => {
+    // GIVEN
+    const start = startServer("add unique index");
+    const marks = runAll(start, operations).filter(({ rules: own = [] }) =>
+      own.some(({ rule }) => rule === "mark-duplicate-key"),
+    );
+
+    // WHEN
+    const server = after(start, operations);
+    const failed = run(server, advance).at(-1);
+
+    // THEN
+    expect(marks.map(({ note }) => note?.includes(`${maker}はエラーにならず`))).toEqual([true]);
+    expect(failed?.note).toContain(`${maker}で一意のキーが重なったので`);
+    expect(failed?.note).toContain("テーブルの行は変わらない");
+    expect(failed?.server.rows).toEqual(server.rows);
+  });
+
   it("names the rule on the mark alone when nothing is written to a finished index", () => {
     // GIVEN
     const marked = after(startServer("add unique index"), [...times(6), update("T1", 20, 45)]);

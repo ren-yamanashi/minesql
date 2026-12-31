@@ -30,17 +30,18 @@ export const takenBy = (entries: readonly Entry[], { value, key }: Entry): Entry
 const SKIPPED: RuleRef = { rule: "skip-corrupted-index" };
 
 /** Marks the unique index, which does not take the entry. The change of the row goes on without an error. */
-function markTaken(trace: Trace, entry: Entry, taken: Entry, rule: RuleRef): void {
-  trace.setIndex({ isCorrupted: true });
+function markTaken(trace: Trace, { entry, isRollback }: EntryChange, taken: Entry, rule: RuleRef): void {
+  trace.setIndex({ isCorrupted: true, markedBy: isRollback ? "ロールバック" : "DML" });
   trace.show({
     text: "一意のキーが重なり、インデックスに破損の印を付ける",
-    note: `エントリー ${entryText(taken)} が既にあるので、エントリー ${entryText(entry)} を入れない。変更はエラーにならず、DDL がコミットの段で失敗する`,
+    note: `エントリー ${entryText(taken)} が既にあるので、エントリー ${entryText(entry)} を入れない。${isRollback ? "ロールバックは" : "DML は"}エラーにならず、DDL がコミットの段で失敗する`,
     rules: [rule, { rule: "mark-duplicate-key" }],
     focus: { entries: [taken] },
   });
 }
 
-function writeToTree(trace: Trace, { kind, entry, isRollback = false }: EntryChange, rule: RuleRef): void {
+function writeToTree(trace: Trace, change: EntryChange, rule: RuleRef): void {
+  const { kind, entry, isRollback = false } = change;
   const { entries, isCorrupted } = trace.index;
   if (isCorrupted) {
     trace.show({
@@ -52,7 +53,7 @@ function writeToTree(trace: Trace, { kind, entry, isRollback = false }: EntryCha
   }
   const taken = kind === "挿入" && isUnique(trace.server.statement) ? takenBy(entries, entry) : undefined;
   if (taken !== undefined) {
-    markTaken(trace, entry, taken, rule);
+    markTaken(trace, change, taken, rule);
     return;
   }
   const isMark = kind === "削除" && !isRollback;

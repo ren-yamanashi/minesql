@@ -58,6 +58,8 @@ export type Index = {
   trxId: number;
   /** Set by the row log that reaches its limit, by a unique key that comes twice, and by a creation that fails. */
   isCorrupted: boolean;
+  /** What gave the finished index a unique key twice, which set the mark. */
+  markedBy?: "DML" | "ロールバック";
   /** Whether the pages of the bulk load are yet to be written. */
   isDirty: boolean;
 };

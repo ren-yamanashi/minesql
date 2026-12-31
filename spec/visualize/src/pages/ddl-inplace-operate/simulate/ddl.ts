@@ -134,7 +134,7 @@ function commit(trace: Trace): string {
     trace.set({ failedAt: "commit", next: "roll back" });
     trace.show({
       text: "インデックスの破損の印を見て、DDL が重複のエラーで失敗する",
-      note: "本体の段の後に、DML で一意のキーが重なっている。DML の変更は、テーブルに残る",
+      note: `本体の段の後に、${trace.index.markedBy === "DML" ? "DML で" : "ロールバックで"}一意のキーが重なったので、印が付いている。DDL が失敗しても、テーブルの行は変わらない`,
       rules: [{ rule: "mark-duplicate-key" }],
       focus: { parts: ["index"] },
     });

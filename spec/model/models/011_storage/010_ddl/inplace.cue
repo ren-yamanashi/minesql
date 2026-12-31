@@ -341,9 +341,9 @@ rules: {
 	"mark-duplicate-key": {
 		of:    "ddl.index"
 		shape: "reaction"
-		on:    "DDL がコミットする前の、作成の状態が完了のインデックスに、DML が書く"
+		on:    "DDL がコミットする前の、作成の状態が完了のインデックスに、DML かロールバックが書く"
 		when:  "一意のキーが重なる"
-		then:  "DML をエラーにせず、インデックスに破損の印を付ける"
+		then:  "DML もロールバックもエラーにせず、インデックスに破損の印を付ける"
 		notes: ["DDL は、コミットの段でこの印を見て、重複のエラーで失敗する"]
 		links: [
 			{to: "rules.write-by-index-state", part: "rows.完了", as: "refines"},

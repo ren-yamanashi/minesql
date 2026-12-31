@@ -8,11 +8,16 @@ function reachLimit(trace: Trace): void {
   const isOfIndex = trace.server.index !== undefined;
   trace.set({ rowLog: { ...trace.rowLog, memory: [], hasError: !isOfIndex } });
   if (isOfIndex) trace.setIndex({ isCorrupted: true });
+  // A rebuild that has failed keeps its row log, to which the DML writes, until it is rolled back
+  const failure =
+    trace.server.next === "roll back"
+      ? "既に失敗している"
+      : "走査、並びのマージ、一括ロード、行ログの適用のうち、次に行うもので失敗する";
   trace.show({
     text: "行ログの一時ファイルの大きさが、上限に達する",
     note: isOfIndex
       ? "作るインデックスに破損の印を付ける。DDL は、行ログを適用しようとしたときに失敗する"
-      : "破損の印は付けず、行ログにエラーを記録する。DDL は、走査、並びのマージ、一括ロード、行ログの適用のうち、次に行うもので失敗する",
+      : `破損の印は付けず、行ログにエラーを記録する。DDL は、${failure}`,
     rules: [{ rule: "row-log-limit" }, { rule: "row-log-limit-error", part: `rows.${isOfIndex ? 1 : 2}` }],
     focus: { parts: ["file"] },
   });
