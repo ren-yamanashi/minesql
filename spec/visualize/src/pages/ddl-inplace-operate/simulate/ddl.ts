@@ -17,12 +17,15 @@ function prepare(trace: Trace): string {
     note: "ほかのトランザクションが終わるのを待ち、排他のメタデータロックの下で行う",
     rules: [{ rule: "inplace-phases" }],
   });
-  trace.set({ undoRecord: "deleted", index: { state: "作成中", entries: [], isCorrupted: false, isDirty: false } });
+  trace.set({
+    ddlLog: [{ id: 1, kind: "B+Tree の解放", target: "c のインデックス", state: "deleted" }],
+    index: { state: "作成中", entries: [], isCorrupted: false, isDirty: false },
+  });
   trace.show({
     path: visits("inplace", "is-rebuild:no", "create-btree"),
     note: "別のトランザクションが B+Tree の解放を DDL ログに記録し、DDL のトランザクションがその記録を消す",
     rules: [{ rule: "prepare-ddl-log" }, { rule: "write-by-operation", part: "rows.2" }],
-    focus: { parts: ["undo record"] },
+    focus: { parts: ["ddl log"] },
   });
   trace.set({ rowLog: { blocks: [], applied: 0, memory: [] }, view: trace.server.rows, next: "scan" });
   trace.show({
@@ -149,26 +152,26 @@ function commit(trace: Trace): string {
     text: "コミットしたら行う操作は無い",
     note: "消すインデックスが無く、テーブルも作り直していないので、DDL ログに記録しない",
   });
-  trace.set({ undoRecord: "none", view: undefined, next: "committed" });
+  trace.set({ ddlLog: [], view: undefined, next: "committed" });
   trace.show({
     text: "DDL のトランザクションをコミットする",
     note: "B+Tree の解放の記録は、消えたまま確定する",
     rules: [{ rule: "transaction-sync" }, { rule: "write-by-operation", part: "rows.2" }],
-    focus: { parts: ["undo record"] },
+    focus: { parts: ["ddl log"] },
   });
   return "インデックスを作り終えた";
 }
 
 function rollBack(trace: Trace): string {
-  trace.set({ undoRecord: "left" });
+  trace.set({ ddlLog: trace.server.ddlLog.map((record) => ({ ...record, state: "left" })) });
   trace.show({
     text: "DDL のトランザクションをロールバックする",
     note: "B+Tree の解放の記録を消した変更が戻り、記録が残る",
     rules: [{ rule: "write-by-operation", part: "rows.2" }],
-    focus: { parts: ["undo record"] },
+    focus: { parts: ["ddl log"] },
   });
   trace.setIndex({ state: "中止して削除済み", entries: [] });
-  trace.set({ undoRecord: "none", view: undefined, next: "rolled back" });
+  trace.set({ ddlLog: [], view: undefined, next: "rolled back" });
   trace.show({
     text: "DDL ログを再生して、作った B+Tree を解放する",
     note: "再生した記録は、別のトランザクションで消してコミットする",

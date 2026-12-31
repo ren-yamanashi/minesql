@@ -7,7 +7,7 @@ export type Focus = {
   keys?: readonly number[];
   /** Entries of the index. */
   entries?: readonly Entry[];
-  parts?: readonly ("build file" | "memory" | "file" | "undo record")[];
+  parts?: readonly ("build file" | "memory" | "file" | "ddl log")[];
 };
 
 export type Frame = {

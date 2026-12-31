@@ -10,8 +10,7 @@ const isAt = (focus: Focus, part: NonNullable<Focus["parts"]>[number]): boolean 
 
 /** The stage that the DDL is in, by what it does next: 0 before the preparation, and 3 after the end. */
 const STAGES = ["準備", "本体", "コミット"] as const;
-const UNDO_RECORDS = {
-  none: "この DDL の記録は無い",
+const LOG_STATES = {
   deleted: "B+Tree の解放の記録 (DDL のトランザクションが消した。未コミット)",
   left: "B+Tree の解放の記録 (コミット済み)",
 } as const;
@@ -22,7 +21,7 @@ const doneOf = ({ next }: Server): number => {
 };
 
 function Progress({ server, focus }: Props) {
-  const { next, undoRecord } = server;
+  const { next, ddlLog } = server;
   const hasFailed = next === "roll back" || next === "rolled back";
   const done = doneOf(server);
   return (
@@ -36,7 +35,9 @@ function Progress({ server, focus }: Props) {
         ))}
         {hasFailed && <li className="is-failed">{next === "roll back" ? "失敗した" : "失敗し、戻し終えた"}</li>}
       </ol>
-      <p className={classOf(isAt(focus, "undo record") && "is-focused")}>DDL ログ: {UNDO_RECORDS[undoRecord]}</p>
+      <p className={classOf(isAt(focus, "ddl log") && "is-focused")}>
+        DDL ログ: {ddlLog.length === 0 ? "この DDL の記録は無い" : LOG_STATES[ddlLog[0].state]}
+      </p>
     </section>
   );
 }

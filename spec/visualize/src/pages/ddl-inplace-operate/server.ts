@@ -1,3 +1,4 @@
+import type { Kind } from "../ddl-log-operate/server";
 import { FIRST_ID, FIRST_ROWS, type Name, NAMES, OLD_ID } from "./scale";
 
 /** A row of the clustered index, with the value of the column that the new index is on. */
@@ -48,6 +49,12 @@ export type Next =
   | "committed"
   | "rolled back";
 
+/**
+ * A record of the DDL log. The transaction of the DDL has deleted it without a commit yet, or it is left for the replay
+ * after the end of that transaction.
+ */
+export type DdlLogRecord = { id: number; kind: Kind; target: string; state: "deleted" | "left" };
+
 export type Server = {
   next: Next;
   rows: readonly Row[];
@@ -57,11 +64,8 @@ export type Server = {
   buildFile?: BuildFile;
   index?: Index;
   rowLog?: RowLog;
-  /**
-   * The record of the DDL log about the new B+Tree: deleted by the transaction of the DDL without a commit yet, or
-   * left by its rollback for the replay.
-   */
-  undoRecord: "none" | "deleted" | "left";
+  /** The records of this DDL, from the oldest. */
+  ddlLog: readonly DdlLogRecord[];
   nextId: number;
 };
 
@@ -69,7 +73,7 @@ export const startServer = (): Server => ({
   next: "prepare",
   rows: FIRST_ROWS.map(([key, value]) => ({ key, value, by: OLD_ID, isDeleted: false })),
   transactions: {},
-  undoRecord: "none",
+  ddlLog: [],
   nextId: FIRST_ID,
 });
 

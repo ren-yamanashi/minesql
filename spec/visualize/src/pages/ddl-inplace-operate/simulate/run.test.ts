@@ -35,6 +35,9 @@ const liveOf = ({ index }: Server): string[] =>
   (index?.entries ?? []).filter(({ isDeleted }) => !isDeleted).map((entry) => entryText(entry));
 const recordOf = ({ kind, value, key }: { kind: string; value: number; key: number }) => ({ kind, value, key });
 
+/** The state of the one record that this DDL has in the DDL log. */
+const logStateOf = ({ ddlLog }: Server): string => ddlLog.at(0)?.state ?? "none";
+
 const SCENES: Record<string, string> = {
   "a DML before the index is there": "no index",
   "a full block": "spill-row-log",
@@ -148,7 +151,7 @@ describe("run", { timeout: 60_000 }, () => {
     return everyOperation(({ now }) => {
       // THEN
       const isGoing = now.next !== "prepare" && now.next !== "committed" && now.next !== "rolled back";
-      expect(now.undoRecord).toBe(isGoing ? "deleted" : "none");
+      expect(logStateOf(now)).toBe(isGoing ? "deleted" : "none");
     });
   });
 
@@ -285,7 +288,7 @@ describe("run", { timeout: 60_000 }, () => {
         "write-by-operation/rows.2",
         "replay-after-commit record-contents/rows.1 replay-free-tree replay-one-by-one index-states/rows.4",
       ]);
-      expect(frames.map(({ server }) => server.undoRecord).slice(-3)).toEqual(["deleted", "left", "none"]);
+      expect(frames.map(({ server }) => logStateOf(server)).slice(-3)).toEqual(["deleted", "left", "none"]);
       expect(lastOf(frames).next).toBe("rolled back");
       expect(lastOf(frames).rows.map(({ key, value, isDeleted }) => [key, value, isDeleted])).toEqual([
         [10, 48, false],
