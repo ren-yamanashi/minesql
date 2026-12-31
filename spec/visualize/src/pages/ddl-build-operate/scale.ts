@@ -64,7 +64,7 @@ export const scaled: readonly ScaledItem[] = [
   },
   {
     name: "テーブルと行",
-    real: "行の数も、カラムの数と型も自由に決められる",
+    real: "行の数は自由に決められる。カラムは上限の数まで持て、データ型は VARCHAR、INT、VARBINARY の 3 つから選ぶ",
     here: `主キー id と、カラム c を持つ ${ROWS.length} 件の行。c の値は重複しない`,
   },
   {

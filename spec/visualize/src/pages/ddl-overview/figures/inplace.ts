@@ -62,6 +62,7 @@ export const inplaceFigure: Figure = {
     { x: LEFT, y: 112, text: "色の付いた箱: インデックスの作成の状態" },
     { x: LEFT, y: STATES + 25, text: "作るインデックスの作成の状態", isStrong: true },
     { x: LEFT, y: STATES + 49, text: "DML は、書く前にこの状態を見る" },
+    { x: RIGHT, y: STATES + 84, text: "コミットの段の間、DML は止まる" },
     { x: 330, y: WRITES + 33, text: "作成中の変更", anchor: "middle" },
     { x: 745, y: WRITES + 33, text: "適用", anchor: "middle" },
     { x: 165, y: 581, text: "完了になった後の変更" },
