@@ -36,7 +36,7 @@ function PinnedMeanwhile() {
       height={150}
       label="書き出しの間に Pin が増えたブロックは、フリーリストへ戻さず、LRU リストに残す"
     >
-      <Label x={40} y={16} text="書き出す前" />
+      <Label x={40} y={16} text="書き出し中" />
       <DirtyBlock id={5} page={2} x={10} y={28} held={{ io: "write" }} />
       <Flow d="M84 68 H184" text="書き出しの間に" x={134} y={44} />
       <Label x={134} y={60} text="Pin が増える" />

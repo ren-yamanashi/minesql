@@ -67,7 +67,7 @@ export function Files({ pool, focus, Name }: RowProps) {
           key={file}
           name="ダブルライトファイル"
           at={at + 1}
-          lines={[USES[file], copyText(pool.copies?.[file], pool.unsynced?.includes(file) ?? false)]}
+          lines={[USES[file], copyText(pool.copies?.[file], pool.unsynced === file)]}
           isFocused={focus.parts?.includes(`doublewrite-${file}`) ?? false}
           Name={Name}
         />

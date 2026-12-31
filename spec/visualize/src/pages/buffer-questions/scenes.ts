@@ -39,7 +39,7 @@ export const scenes: readonly Scene[] = [
     title: "MySQL との違い",
     questions: [
       { id: "not-in-minesql", text: "MySQL にあって MineSQL が持たないものは？" },
-      { id: "left-out-parts", text: "MySQL のバッファプールの部品のうち、持たないものは？" },
+      { id: "left-out-parts", text: "適応型ハッシュインデックスや変更バッファは持つ？" },
     ],
   },
 ];

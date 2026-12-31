@@ -25,11 +25,7 @@ const synced = (pool: Pool, lsn: number): Pool => ({ ...pool, redoSynced: Math.m
 const copied = (pool: Pool, file: CopyFile, copies: readonly Written[]): Pool => ({
   ...pool,
   copies: { ...pool.copies, [file]: copies },
-  unsynced: [...(pool.unsynced ?? []).filter((one) => one !== file), file],
-});
-const dataSynced = (pool: Pool, file: CopyFile): Pool => ({
-  ...pool,
-  unsynced: (pool.unsynced ?? []).filter((one) => one !== file),
+  unsynced: file,
 });
 const stored = (pool: Pool, { page, lsn }: Written): Pool => ({ ...pool, disk: { ...pool.disk, [page]: lsn } });
 const cleaned = (pool: Pool, id: number): Pool => ({
@@ -54,7 +50,7 @@ function syncData(
   pages: number[],
   place: "まとめ書き用の区画" | "単一ページ用の区画",
 ): void {
-  trace.pool = dataSynced(trace.pool, file);
+  trace.pool = { ...trace.pool, unsynced: undefined };
   trace.show({
     text: "データファイルを同期する",
     note: `同期が済んだので、ダブルライトファイルの${place === "まとめ書き用の区画" ? "この区画を次のバッチ" : "書いた場所を次のページ"}に使える。${SYNC_NOTE}`,

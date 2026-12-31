@@ -65,7 +65,7 @@ export const evictRace: Answer = {
       when: "ページテーブルを引くスレッドが先",
       then: "追い出すスレッドは、判定し直して追い出さない",
       figure: <LookupFirst />,
-      effect: "rw ロックの S と X は両立しないので、Pin を増やす間は、追い出しの判定が始まらない",
+      effect: "rw ロックの S と X は両立しないので、Pin を増やす間は、追い出せるかの判定のし直しが始まらない",
       details: [{ rule: "page-table-pin" }, { rule: "evict-recheck" }],
     },
     {

@@ -65,8 +65,8 @@ function dump(trace: Trace): void {
 
 /** Starts with a pool of blocks without pages, and reads the pages of the dump file back into it. */
 function restore(trace: Trace): void {
-  const { disk, lsn, redoSynced, copies, unsynced, dump: file, clock } = trace.pool;
-  trace.pool = { ...startPool(), disk, lsn, redoSynced, copies, unsynced, dump: file, clock };
+  const { disk, lsn, redoSynced, copies, dump: file, clock } = trace.pool;
+  trace.pool = { ...startPool(), disk, lsn, redoSynced, copies, dump: file, clock };
   trace.show({
     path: visits(RESTORE, "startup"),
     note: "メモリ上のバッファプールは終了で無くなり、起動時に確保したブロックは、どれもフリーリストにある。ディスクのファイルは残っている",

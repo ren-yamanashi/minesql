@@ -202,8 +202,8 @@ describe("run", () => {
     const write = frames.findIndex(({ path }) => path.some(({ step }) => step === "write-page"));
     const sync = frames.findIndex(({ text }) => text === "データファイルを同期する");
     expect(sync).toBe(write + 1);
-    expect(frames[write].pool.unsynced).toEqual(["lru"]);
-    expect(frames[sync].pool.unsynced).toEqual([]);
+    expect(frames[write].pool.unsynced).toBe("lru");
+    expect(frames[sync].pool.unsynced).toBeUndefined();
     expect(rulesOf(frames)).toContain("dblwr-reuse");
   });
 
@@ -524,11 +524,11 @@ describe("run", () => {
     const indexes = (matches: (frame: Frame) => boolean) => frames.flatMap((frame, at) => (matches(frame) ? [at] : []));
     const copies = indexes(({ path }) => path.some(({ step }) => step === "write-copies"));
     const syncs = indexes(({ text }) => text === "データファイルを同期する");
-    const kept = frames.map(({ pool: { unsynced } }) => unsynced?.includes("flush") ?? false);
+    const kept = frames.map(({ pool: { unsynced } }) => unsynced === "flush");
     expect([copies[0], syncs[0], copies[1], syncs[1]]).toEqual([...copies, ...syncs].toSorted((a, b) => a - b));
     expect(kept.slice(copies[0], syncs[0])).not.toContain(false);
     expect(kept[syncs[0]]).toBe(false);
-    expect(last(frames).unsynced).toEqual([]);
+    expect(last(frames).unsynced).toBeUndefined();
   });
 
   it("writes the copies of the pages from the tail of the LRU list and of those from the flush list to the files for each", () => {
@@ -972,6 +972,16 @@ function earlyReleasesIn(pool: Pool, frames: readonly Frame[]): string[] {
   });
 }
 
+/** The steps that replace the copies in a doublewrite file whose data file is not synced since the copies before. */
+function overwrittenIn(pool: Pool, frames: readonly Frame[]): string[] {
+  return frames.flatMap(({ pool: shown }, at) => {
+    const before = at === 0 ? pool : frames[at - 1].pool;
+    const { unsynced: file } = before;
+    if (file === undefined || shown.copies?.[file] === before.copies?.[file]) return [];
+    return [`step ${at}: the copies of the file ${file} are replaced before the data file is synced`];
+  });
+}
+
 /** The pages that a step wrote to the data file without a copy of the same LSN in the doublewrite files. */
 function uncopiedIn(pool: Pool, frames: readonly Frame[]): number[] {
   return frames.flatMap(({ pool: written }, at) => {
@@ -1221,6 +1231,24 @@ describe("run, on any pool", () => {
 
           // THEN
           expect(earlyReleasesIn(before, frames)).toEqual([]);
+        }
+      }),
+    );
+  });
+
+  it("replaces the copies in a doublewrite file only after the data file is synced, and ends an operation with every data file synced", async () => {
+    await fc.assert(
+      fc.property(operations, (list) => {
+        let pool = startPool();
+        for (const operation of list) {
+          // WHEN
+          const frames = run(pool, operation);
+          const before = pool;
+          pool = last(frames);
+
+          // THEN
+          expect(overwrittenIn(before, frames)).toEqual([]);
+          expect(pool.unsynced).toBeUndefined();
         }
       }),
     );

@@ -44,8 +44,8 @@ export type Pool = {
   disk: Readonly<Record<number, number>>;
   /** The copies that each doublewrite file got last, in one write. */
   copies?: Readonly<Partial<Record<CopyFile, readonly Copy[]>>>;
-  /** The doublewrite files whose copies have to stay, because the data file is not synced since their pages were written. */
-  unsynced?: readonly CopyFile[];
+  /** The doublewrite file whose copies have to stay, because the data file is not synced since their pages were written. */
+  unsynced?: CopyFile;
   dump?: Dump;
   lsn: number;
   /** The LSN up to which the redo log is on disk. */

@@ -50,7 +50,7 @@ function WaitForRead() {
           acts: [
             { at: 0, lines: ["ページテーブルを引く", "ページ 7 は読み込み中"] },
             { at: 1, lines: ["Pin を増やす"] },
-            { at: 2, lines: ["ブロックのラッチを待つ"], kind: "off", isMarked: true },
+            { at: 2, rows: 2, lines: ["ブロックのラッチを待つ"], kind: "off", isMarked: true },
             { at: 4, lines: ["ブロックのラッチを取る"] },
           ],
         },

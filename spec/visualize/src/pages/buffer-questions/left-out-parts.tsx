@@ -2,6 +2,7 @@ import type { Answer } from "../questions/answer";
 import { type Difference, Versus } from "./tables";
 
 const HAS = "持つ";
+const OFF = "持つ (既定で無効)";
 const absent = (item: string, mysql = HAS, minesql = "持たない"): Difference => ({
   item,
   mysql,
@@ -12,11 +13,11 @@ const absent = (item: string, mysql = HAS, minesql = "持たない"): Difference
 const instances: Difference[] = [absent("複数のバッファプールインスタンスへの分割", HAS, "持たない (1 インスタンス)")];
 
 const parts: Difference[] = [
-  absent("適応型ハッシュインデックス"),
-  absent("変更バッファ"),
-  absent("ランダム先読み"),
+  absent("適応型ハッシュインデックス", OFF),
+  absent("変更バッファ", OFF),
+  absent("ランダム先読み", OFF),
   absent("圧縮ページ"),
-  absent("隣接ページの同時フラッシュ", "持つ (既定で無効)"),
+  absent("隣接ページの同時フラッシュ", OFF),
 ];
 
 export const leftOutParts: Answer = {
