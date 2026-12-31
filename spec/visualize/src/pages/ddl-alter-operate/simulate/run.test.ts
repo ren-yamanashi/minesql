@@ -12,8 +12,11 @@ import {
   maxRecord,
   type Row,
   type Server,
+  serverOf,
   startServer,
   type Table,
+  tableOf,
+  type Value,
   valueOf,
 } from "../server";
 import type { Change } from "../statement";
@@ -380,9 +383,67 @@ describe("run", { timeout: 60_000 }, () => {
     expect(frames).toEqual([]);
   });
 
-  it("does not insert more rows than the page holds", () => {
+  describe("the largest record at the limit of 8125 bytes", () => {
+    const text = (length: number): Change => ({ kind: "add column", column: "b", type: { kind: "VARCHAR", length } });
+
+    // Outside the VARCHAR columns, a record takes 18 bytes and two INT of 4
+    it.each<[string, number, Change, string | undefined]>([
+      ["is 8125 bytes", 2014, text(10), undefined],
+      ["is 8126 bytes", 524, text(1500), "行が大きすぎる"],
+    ])("makes the table anew unless the record goes past it: %s", (_, length, change, expected) => {
+      // GIVEN
+      const server = serverOf(tableOf(length));
+
+      // WHEN
+      const errors = (["INPLACE", "COPY"] as const).map(
+        (algorithm) => after(server, [{ kind: "alter", changes: [change], algorithm }]).statement?.error,
+      );
+
+      // THEN
+      expect(errors).toEqual([expected, expected]);
+    });
+
+    // The records of a table that INSTANT has changed take one more byte, for the row version
+    it.each<[string, number, Change, string]>([
+      ["is 8125 bytes", 2023, addColumn, "instant"],
+      ["is 8126 bytes", 2014, text(10), "rebuild"],
+    ])("adds a column by INSTANT unless the record can go past it: %s", (_, length, change, expected) => {
+      // GIVEN
+      const server = serverOf({ ...tableOf(length), rowVersion: 1 });
+
+      // WHEN
+      const { statement } = after(server, [alter(change)]);
+
+      // THEN
+      expect(statement?.method).toBe(expected);
+    });
+  });
+
+  it.each<[string, Value, boolean]>([
+    ["a", 0, true],
+    ["a", 99, true],
+    ["a", -1, false],
+    ["a", 100, false],
+    ["a", 1.5, false],
+    ["a", "2", false],
+    ["c", "zz", true],
+    ["c", "other", false],
+    ["c", 1, false],
+  ])("takes for the column %s the value %o: %s", (column, value, expected) => {
     // GIVEN
-    const ids = Array.from({ length: MAX_ROWS + 1 }, (_, at) => at + 1);
+    const values = column === "a" ? [40, value, "x"] : [40, 1, value];
+
+    // WHEN
+    const canInsert = canRun(startServer(), { kind: "insert", values });
+    const canUpdate = canRun(startServer(), { kind: "update", id: 10, column, value });
+
+    // THEN
+    expect([canInsert, canUpdate]).toEqual([expected, expected]);
+  });
+
+  it("does not insert more than the 6 rows that the page holds", () => {
+    // GIVEN
+    const ids = [1, 2, 3, 4, 5, 6, 7];
 
     // WHEN
     const server = after(
@@ -391,7 +452,7 @@ describe("run", { timeout: 60_000 }, () => {
     );
 
     // THEN
-    expect(server.table.rows).toHaveLength(MAX_ROWS);
+    expect(server.table.rows).toHaveLength(6);
   });
 
   it("adds and drops columns by INSTANT with one step of the row version", () => {
