@@ -15,6 +15,10 @@ export const scenes: readonly Scene[] = [
       { id: "fill-page", text: "一括ロードは、ページをどこまで埋める？" },
     ],
   },
+  {
+    title: "MySQL との違い",
+    questions: [{ id: "unlike-mysql", text: "MySQL の DDL と、どこが違う？" }],
+  },
 ];
 
 export const questions: readonly Question[] = scenes.flatMap((scene) => scene.questions);

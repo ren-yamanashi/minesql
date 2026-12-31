@@ -1,5 +1,5 @@
 import type { ScaledItem } from "./explanation";
-import { FIRST_ROOT, NAMES } from "./server";
+import { FIRST_ROOT, NAMES, THREADS } from "./server";
 
 /** What this page leaves out or fixes, against the specification. */
 export const scaled: readonly ScaledItem[] = [
@@ -10,8 +10,13 @@ export const scaled: readonly ScaledItem[] = [
   },
   {
     name: "同時に進む DDL",
-    real: "スレッドごとに別の DDL が進む。コミットかロールバックの後は、その DDL のスレッドの記録だけを再生する",
-    here: "一度に 1 つ。DDL ログの記録は、どれもその DDL のものなので、スレッドの ID を描かない",
+    real: "いくつものスレッドが、それぞれ別の DDL を進める",
+    here: `スレッドは ID が ${THREADS.join(" と ")} の 2 つ。操作するスレッドを選び、一度に 1 つのスレッドだけを進める`,
+  },
+  {
+    name: "同じテーブルの DDL",
+    real: "テーブルの定義を変えるステートメントは、排他のメタデータロックを取れるまで待つ",
+    here: "もう一方のスレッドの DDL が使っている名前では、DDL を始められない",
   },
   {
     name: "テーブル",
@@ -46,7 +51,7 @@ export const scaled: readonly ScaledItem[] = [
   {
     name: "別のトランザクションの挿入と、DDL のトランザクションによる削除の間",
     real: "記録を挿入してコミットした後、DDL のトランザクションがその記録を消す前に、クラッシュすることもある",
-    here: "2 つを続けて行う。間でクラッシュしても、残る記録は、消した変更が戻ったときと同じになる",
+    here: "「DDL を進め、記録を消す前で止める」を選んだときだけ、間で止まる。間でクラッシュしても、残る記録は、消した変更が戻ったときと同じになる",
   },
   {
     name: "クラッシュで失われる変更",

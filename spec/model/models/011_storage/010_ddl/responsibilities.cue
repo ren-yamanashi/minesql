@@ -108,6 +108,7 @@ responsibilities: {
 		links:            [{to: "elements.page"}]
 		source:           {section: "担わないこと", lines: [27]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "TABLESPACE 句とシステム変数で決める"}]
 	}
 }
 

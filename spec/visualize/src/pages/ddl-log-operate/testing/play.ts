@@ -12,13 +12,20 @@ const EVERY_STATEMENT: readonly Statement[] = NAMES.flatMap((name): Statement[] 
 
 /** Starts one of the statements that can start, which a drawn statement would seldom be. */
 type Begin = { kind: "begin one"; pick: number };
-type Move = Exclude<Operation, { kind: "begin" }> | Begin;
+/** Goes to the thread that waits. */
+type Switch = { kind: "switch to other" };
+type Move = Exclude<Operation, { kind: "begin" | "switch" }> | Begin | Switch;
 
 const chosen = (server: Server, { pick }: Begin): Operation | undefined => {
   const able = EVERY_STATEMENT.map((statement): Operation => ({ kind: "begin", statement })).filter((operation) =>
     canRun(server, operation),
   );
   return able[pick % able.length];
+};
+
+const operationOf = (server: Server, move: Move): Operation | undefined => {
+  if (move.kind === "begin one") return chosen(server, move);
+  return move.kind === "switch to other" ? { kind: "switch", thread: server.other.thread } : move;
 };
 
 const failure = fc.record({ kind: fc.constant("fail next delete" as const), isOn: fc.boolean() });
@@ -29,6 +36,8 @@ export const moves: fc.Arbitrary<Move[]> = fc.array(
   fc.oneof(
     { weight: 6, arbitrary: fc.record({ kind: fc.constant("begin one" as const), pick: fc.nat(20) }) },
     { weight: 20, arbitrary: ofKind("advance" as const) },
+    { weight: 5, arbitrary: ofKind("advance to record" as const) },
+    { weight: 6, arbitrary: ofKind("switch to other" as const) },
     { weight: 4, arbitrary: ofKind("commit" as const) },
     { weight: 2, arbitrary: ofKind("roll back" as const) },
     { weight: 8, arbitrary: ofKind("replay" as const) },
@@ -47,7 +56,7 @@ export function play(list: readonly Move[], check: (played: Played) => void): vo
   const expected = new ByRules();
   let before = startServer();
   for (const move of list) {
-    const operation = move.kind === "begin one" ? chosen(before, move) : move;
+    const operation = operationOf(before, move);
     if (operation === undefined || !canRun(before, operation)) continue;
     const frames = run(before, operation);
     const now = frames.at(-1)?.server ?? before;

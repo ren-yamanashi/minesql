@@ -1,6 +1,6 @@
 import type { RuleRef } from "../../operate/model-text";
 import { visits } from "../../operate/simulate/trace";
-import { KINDS, type LogRecord, type Name, NAMES } from "../server";
+import { KINDS, type LogRecord, type Name, NAMES, recordsOf, replayedOf } from "../server";
 import type { Trace } from "./trace";
 
 type Applied = { text: string; note: string; rules?: RuleRef[]; isSkipped?: boolean };
@@ -99,7 +99,8 @@ const APPLY: Record<LogRecord["kind"], (trace: Trace, record: LogRecord) => Appl
 
 /** Carries out what the newest record says, which stays in the log. */
 export function applyNewest(trace: Trace): LogRecord {
-  const { log, phase, ddl } = trace.server;
+  const { phase, ddl } = trace.server;
+  const log = replayedOf(trace.server);
   const record = log.toSorted((one, other) => other.id - one.id)[0];
   const { rules = [], isSkipped = false, ...applied } = APPLY[record.kind](trace, record);
   const isDrop = ddl?.statement.kind === "drop" && record.kind === "ファイルの削除";
@@ -123,8 +124,14 @@ export function removeRecord(trace: Trace, { id, kind, space }: LogRecord): void
   const log = trace.server.log.filter((one) => one.id !== id);
   const isFailed =
     kind === "ファイルの削除" && trace.server.files.some((file) => file.space === space && file.isLeft === true);
-  const rest = log.length > 0 ? `残る記録は ${log.length} 件` : "再生する記録は、もう無い";
   trace.set({ log });
+  const { thread, phase, other } = trace.server;
+  const left = replayedOf(trace.server).length;
+  const kept = phase === "starting" ? 0 : recordsOf(trace.server, other.thread).length;
+  const rest = [
+    left === 0 ? "再生する記録は、もう無い" : `${kept > 0 ? `スレッド ${thread} の` : ""}残る記録は ${left} 件`,
+    ...(kept > 0 ? [`スレッド ${other.thread} の記録 ${kept} 件は、DDL ログに残す`] : []),
+  ].join("。");
   trace.show({
     text: "別のトランザクションで、再生した記録を消してコミットする",
     note: isFailed ? `再生に失敗した記録も消すので、ファイルの削除をやり直さない。${rest}` : rest,

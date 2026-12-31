@@ -456,6 +456,6 @@ excluded: {
 	"mysql-difference-notes": {
 		lines:  [156, 157, 158, 212, 214, 323, 364]
 		part:   "行の括弧にある MySQL との違いの注記"
-		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
+		reason: "MySQL との違いの中身は、画面に出す違いのもの (項目の inMySQL) だけをモデルに持つ。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}
 }

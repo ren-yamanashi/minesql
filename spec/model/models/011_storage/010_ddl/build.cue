@@ -352,6 +352,7 @@ rules: {
 		]
 		source:           {section: "インデックスの構築", lines: [364, 365]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "システム変数またはセッション変数で持つ"}]
 	}
 	"set-copy-mark": {
 		of:        "ddl.copyMark"

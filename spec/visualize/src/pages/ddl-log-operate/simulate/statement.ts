@@ -1,14 +1,28 @@
 import type { RuleRef } from "../../operate/model-text";
 import { visits } from "../../operate/simulate/trace";
-import { fileName, FIRST_ROOT, type IndexName, INDEXES, type NewRecord, type Statement } from "../server";
+import {
+  fileName,
+  FIRST_ROOT,
+  type IndexName,
+  INDEXES,
+  type LogRecord,
+  type NewRecord,
+  type Statement,
+} from "../server";
 import type { FrameInput, Trace } from "./trace";
+
+const STATEMENTS = { create: "CREATE TABLE", drop: "DROP TABLE", rename: "RENAME TABLE" } as const;
+
+export const statementText = (statement: Statement): string =>
+  `${STATEMENTS[statement.kind]} ${statement.name}${statement.kind === "rename" ? ` TO ${statement.to}` : ""}`;
 
 type Step = (trace: Trace) => void;
 
-/** Writes a record that a rollback leaves, for the replay to undo what the next step does. */
+const ofWay: RuleRef = { rule: "write-by-operation", part: "rows.2" };
+
+/** Writes a record that a rollback leaves once the DDL has deleted it, for the replay to undo what the DDL does. */
 function recordUndo(trace: Trace, record: NewRecord, { path, rules = [], ...frame }: FrameInput): void {
   const id = trace.insert(record);
-  const ofWay: RuleRef = { rule: "write-by-operation", part: "rows.2" };
   trace.show({
     ...frame,
     path,
@@ -16,6 +30,10 @@ function recordUndo(trace: Trace, record: NewRecord, { path, rules = [], ...fram
     rules: [ofWay, { rule: "kinds-by-operation", part: "rows.2" }, { rule: "record-id" }, ...rules],
     focus: { records: [id] },
   });
+}
+
+/** Has the transaction of the DDL delete the record that another transaction inserted for it. */
+export function deleteInserted(trace: Trace, { id }: LogRecord): void {
   trace.set({ log: trace.server.log.map((one) => (one.id === id ? { ...one, pending: "deleted" } : one)) });
   trace.show({
     text: "DDL のトランザクションが、挿入された記録を消す",

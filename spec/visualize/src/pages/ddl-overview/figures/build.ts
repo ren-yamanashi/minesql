@@ -2,8 +2,15 @@ import type { Figure, FigureBox } from "../../redo-overview/figure";
 
 const START = 320;
 const [SCANNED, COLLECTED, SORTED, LEAVES] = [120, 225, 345, 545];
-const cells = (y: number, width: number, gap: number, lines: string[], kind?: FigureBox["kind"]): FigureBox[] =>
-  lines.map((line, at) => ({ x: START + at * (width + gap), y, width, height: 40, lines: [line], kind }));
+const cells = (
+  y: number,
+  width: number,
+  gap: number,
+  lines: string[],
+  kind?: FigureBox["kind"],
+  from = 0,
+): FigureBox[] =>
+  lines.map((line, at) => ({ x: START + from + at * (width + gap), y, width, height: 40, lines: [line], kind }));
 const step = (y: number, name: string, line: string): FigureBox => ({
   x: 40,
   y,
@@ -20,7 +27,8 @@ export const buildFigure: Figure = {
     step(SCANNED, "走査", "クラスタ化インデックスを読む"),
     ...cells(SCANNED + 10, 130, 10, ["id 10、c 45", "id 20、c 15", "id 30、c 35", "id 40、c 25"], "outside"),
     { x: START - 16, y: COLLECTED - 32, width: 586, height: 206, name: "構築の一時ファイル", kind: "area" },
-    ...cells(COLLECTED + 4, 130, 10, ["(45, 10)", "(15, 20)", "(35, 30)", "(25, 40)"]),
+    ...cells(COLLECTED + 4, 120, 10, ["(15, 20)", "(45, 10)"]),
+    ...cells(COLLECTED + 4, 120, 10, ["(25, 40)", "(35, 30)"], undefined, 300),
     step(SORTED - 40, "並べ替え", "マージしながら並べる"),
     ...cells(SORTED - 1, 130, 10, ["(15, 20)", "(25, 40)", "(35, 30)", "(45, 10)"], "full"),
     step(440, "一括ロード", "リーフノードから組み立てる"),
@@ -44,9 +52,10 @@ export const buildFigure: Figure = {
     { path: "M145 500 V627" },
   ],
   texts: [
-    { x: 560, y: 108, text: "色の付いた箱: インデックスの順に並んだエントリー" },
+    { x: 560, y: 108, text: "色の付いた箱: 全体がインデックスの順に並んだエントリー" },
     { x: START, y: 108, text: "行 (id の順)" },
-    { x: 900, y: COLLECTED + 28, text: "集めた順" },
+    { x: 900, y: COLLECTED + 18, text: "メモリ 1 回分ずつ" },
+    { x: 900, y: COLLECTED + 40, text: "並べ替えた並び 2 つ" },
     { x: 900, y: SORTED + 24, text: "(c, id) の順" },
     { x: 715, y: 462, text: "ページの中身は redo ログに書かない" },
     { x: START, y: 654, text: "一括ロードはページの中身を redo ログに書かないので、終わりにページをまとめて書き出す" },

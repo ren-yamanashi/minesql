@@ -121,6 +121,7 @@ rules: {
 		]
 		source:           {section: "DDL ログ", lines: [156]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "テーブルスペースの暗号化と、暗号化の解除も持ち、8 つ"}]
 	}
 	"log-schema": {
 		of:               "ddl.log"
@@ -128,6 +129,7 @@ rules: {
 		statement:        "DDL ログの隠しテーブルは minesql スキーマに置く"
 		source:           {section: "DDL ログ", lines: [157]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "mysql スキーマに置く"}]
 	}
 	"log-keys": {
 		of:        "ddl.log"
@@ -331,6 +333,7 @@ rules: {
 		notes:            ["既定は出さない"]
 		source:           {section: "DDL ログ", lines: [78, 158]}
 		differsFromMySQL: ["statement"]
+		inMySQL:          [{part: "statement", text: "システム変数で持つ"}]
 	}
 	"transaction-start": {
 		of:        "ddl.transaction"

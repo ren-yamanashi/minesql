@@ -1,6 +1,5 @@
-import { contentsOf, type LogRecord, type Server } from "./server";
-import { statementText } from "./simulate/run";
-import { STEP_NAMES } from "./simulate/statement";
+import { contentsOf, type LogRecord, type Server, type Session, undeletedOf } from "./server";
+import { statementText, STEP_NAMES } from "./simulate/statement";
 import type { Focus } from "./simulate/trace";
 import "./server-view.css";
 
@@ -45,10 +44,11 @@ function Files({ files, failsNextDelete, focus }: Pick<Server, "files" | "failsN
 }
 
 function LogRow({ record, isFocused }: { record: LogRecord; isFocused: boolean }) {
-  const { id, kind, pending } = record;
+  const { id, thread, kind, pending } = record;
   return (
     <tr className={classOf(pending && `is-${pending}`, isFocused && "is-focused")}>
       <td>{id}</td>
+      <td>{thread}</td>
       <td>{kind}</td>
       <td>{contentsOf(record).join("、")}</td>
       <td>{pending === undefined ? "コミット済み" : PENDING[pending]}</td>
@@ -66,6 +66,7 @@ function Log({ log, nextRecord, focus }: { log: Server["log"]; nextRecord: numbe
         <thead>
           <tr>
             <th>ID</th>
+            <th>スレッドの ID</th>
             <th>種類</th>
             <th>中身</th>
             <th>状態</th>
@@ -77,7 +78,7 @@ function Log({ log, nextRecord, focus }: { log: Server["log"]; nextRecord: numbe
           ))}
           {log.length === 0 && (
             <tr className="ddl-log-none">
-              <td colSpan={4}>記録は無い</td>
+              <td colSpan={5}>記録は無い</td>
             </tr>
           )}
         </tbody>
@@ -95,27 +96,28 @@ const PHASES = {
 } as const;
 const ENDS = { committed: "コミット済み", "rolled back": "ロールバック済み" } as const;
 
-/** The end of the DDL, with what goes on after it. */
-const stateOf = ({ phase, ddl }: Server): string => {
-  if (ddl?.end === undefined || phase === "stopped") return PHASES[phase];
-  return phase === "ddl" ? ENDS[ddl.end] : `${ENDS[ddl.end]}、${PHASES[phase]}`;
-};
+/** The end of the DDL of the thread, with what goes on after it. */
+function stateOf(server: Server, session: Session): string {
+  const { phase, ddl } = session;
+  if (ddl?.end !== undefined) return `${ENDS[ddl.end]}、${PHASES[phase]}`;
+  const inserted = undeletedOf(server, session);
+  return inserted === undefined ? PHASES[phase] : `${PHASES[phase]} (記録 ${inserted.id} を、まだ消していない)`;
+}
 
-function DdlProgress(server: Server) {
-  const { phase, ddl, result } = server;
-  const isShown = ddl !== undefined && phase !== "stopped";
+function ThreadProgress({ server, session }: { server: Server; session: Session }) {
+  const { thread, ddl, result } = session;
   return (
-    <section className="ddl-log-progress">
-      <h3>DDL のトランザクション</h3>
+    <div className={classOf("ddl-log-thread", thread === server.thread && "is-current")}>
       <p>
-        {isShown && <strong>{statementText(ddl.statement)}</strong>} {stateOf(server)}
+        スレッド {thread}: {ddl !== undefined && <strong>{statementText(ddl.statement)}</strong>}{" "}
+        {stateOf(server, session)}
       </p>
       {result !== undefined && (
         <p>
           直前のステートメントの結果: <strong>{result}</strong>
         </p>
       )}
-      {isShown && (
+      {ddl !== undefined && (
         <ol>
           {STEP_NAMES[ddl.statement.kind].map((name, at) => (
             <li key={name} className={at < ddl.done ? "is-done" : ""}>
@@ -124,6 +126,23 @@ function DdlProgress(server: Server) {
           ))}
         </ol>
       )}
+    </div>
+  );
+}
+
+function DdlProgress(server: Server) {
+  const { thread, phase, ddl, result, other } = server;
+  const isRunning = phase !== "stopped" && phase !== "starting";
+  const sessions = isRunning ? [{ thread, phase, ddl, result }, other] : [];
+  return (
+    <section className="ddl-log-progress">
+      <h3>DDL のトランザクション</h3>
+      {!isRunning && <p>{PHASES[phase]}</p>}
+      {sessions
+        .toSorted((one, another) => one.thread - another.thread)
+        .map((session) => (
+          <ThreadProgress key={session.thread} server={server} session={session} />
+        ))}
     </section>
   );
 }

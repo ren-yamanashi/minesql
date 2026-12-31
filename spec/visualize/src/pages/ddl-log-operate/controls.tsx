@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { type Example, examples } from "./examples";
-import { emptyServer, type Name, NAMES, type Server, startServer, type Statement } from "./server";
-import { canRun, type Operation, statementText } from "./simulate/run";
+import { emptyServer, type Name, NAMES, type Server, startServer, type Statement, THREADS } from "./server";
+import { canRun, type Operation } from "./simulate/run";
+import { statementText } from "./simulate/statement";
 
 type Props = {
   server: Server;
@@ -17,6 +18,24 @@ function NameSelect({ label, value, onChange }: { label: string; value: Name; on
       <select value={value} onChange={({ target }) => onChange(NAMES.find((one) => one === target.value) ?? value)}>
         {NAMES.map((name) => (
           <option key={name}>{name}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function ThreadSelect({ server, onRun }: Pick<Props, "server" | "onRun">) {
+  const { thread, other } = server;
+  return (
+    <label>
+      操作するスレッド
+      <select
+        value={thread}
+        disabled={!canRun(server, { kind: "switch", thread: other.thread })}
+        onChange={() => onRun({ kind: "switch", thread: other.thread })}
+      >
+        {THREADS.map((one) => (
+          <option key={one}>{one}</option>
         ))}
       </select>
     </label>
@@ -39,12 +58,15 @@ function OperationRows({ server, onRun }: Pick<Props, "server" | "onRun">) {
   return (
     <>
       <div className="operate-row">
+        <ThreadSelect server={server} onRun={onRun} />
+        <span className="operate-divider" />
         <NameSelect label="テーブル" value={name} onChange={setName} />
         <NameSelect label="変更後の名前" value={to} onChange={setTo} />
         {statements.map((statement) => button({ kind: "begin", statement }, statementText(statement)))}
       </div>
       <div className="operate-row">
         {button({ kind: "advance" }, "DDL を 1 ステップ進める")}
+        {button({ kind: "advance to record" }, "DDL を進め、記録を消す前で止める")}
         {button({ kind: "commit" }, "コミットする")}
         {button({ kind: "roll back" }, "ロールバックする")}
         <span className="operate-divider" />

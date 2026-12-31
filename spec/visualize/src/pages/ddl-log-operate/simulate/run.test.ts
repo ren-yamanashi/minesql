@@ -4,7 +4,7 @@ import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { examples } from "../examples";
 import { flows, rules } from "../model-text";
 import { ruleTitle } from "../rule-title";
-import { emptyServer, type Server, startServer, type Statement } from "../server";
+import { emptyServer, recordsOf, replayedOf, type Server, startServer, type Statement, type Thread } from "../server";
 import { everyOperation, moves, play } from "../testing/play";
 import { after, canRun, type Operation, operationText, run, runAll } from "./run";
 import type { Frame } from "./trace";
@@ -27,7 +27,18 @@ const times = (count: number, operation: Operation): Operation[] => Array.from({
 const create: Statement = { kind: "create", name: "u" };
 const drop: Statement = { kind: "drop", name: "t" };
 const rename: Statement = { kind: "rename", name: "t", to: "v" };
+const toRecord: Operation = { kind: "advance to record" };
+const switchTo = (thread: Thread): Operation => ({ kind: "switch", thread });
 const failDelete = { kind: "fail next delete", isOn: true } as const;
+/** The thread 11 stopped before it deletes the record of the first B+Tree of `u`, and the thread 12 dropped `t`. */
+const twoThreads = after(startServer(), [
+  begin(create),
+  ...times(3, advance),
+  toRecord,
+  switchTo(12),
+  begin(drop),
+  ...times(2, advance),
+]);
 /** A server that dropped the table `t`, whose file it failed to delete. */
 const leftServer = after(startServer(), [failDelete, begin(drop), advance, advance, commit, replay, replay]);
 
@@ -69,6 +80,7 @@ const SCENES: Record<string, string> = {
   "a deletion after a commit": "drop-table.delete-file",
   "a deletion that is rolled back": "drop-table.is-committed:no",
   "a deletion of a file that fails": "replay-failure",
+  "a replay that leaves the records of another thread": "log-keys",
 };
 
 // The tests with random operations can take longer than the default of 5 seconds on a slow machine
@@ -110,15 +122,11 @@ describe("run", { timeout: 60_000 }, () => {
 
   it("has the records in the DDL log that the rules call for", () => {
     return everyOperation(({ now, expected }) => {
-      // GIVEN the records of a DDL that has not ended, which its transaction inserted or deleted
-      const pending = expected.doing?.statement.kind === "drop" ? "inserted" : "deleted";
-      const own = (expected.doing?.records ?? []).map(({ id, kind }) => ({ id, kind, pending }));
-
       // WHEN
-      const log = now.log.map(({ id, kind, pending: by }) => ({ id, kind, pending: by }));
+      const log = now.log.map(({ id, thread, kind, pending }) => ({ id, thread, kind, pending }));
 
       // THEN
-      expect(log).toEqual([...expected.left.map(({ id, kind }) => ({ id, kind, pending: undefined })), ...own]);
+      expect(log).toEqual(expected.log);
       expect(now.nextRecord).toBe(expected.nextRecord);
     });
   });
@@ -126,7 +134,7 @@ describe("run", { timeout: 60_000 }, () => {
   it("leaves the files as the committed definitions say once no DDL is in progress", () => {
     return everyOperation(({ now }) => {
       // GIVEN
-      if (now.phase !== "idle") return;
+      if (now.phase !== "idle" || now.other.phase !== "idle") return;
 
       // WHEN
       const files = now.files
@@ -154,7 +162,9 @@ describe("run", { timeout: 60_000 }, () => {
     return everyOperation(({ now, expected }) => {
       // THEN
       expect(now.failsNextDelete).toBe(expected.failsNextDelete);
-      expect(now.result).toBe(expected.isSuccess ? "成功" : undefined);
+      expect(now.thread).toBe(expected.thread);
+      for (const { thread, result } of [now, now.other])
+        expect(result).toBe(expected.isSuccess(thread) ? "成功" : undefined);
     });
   });
 
@@ -187,10 +197,10 @@ describe("run", { timeout: 60_000 }, () => {
     });
   });
 
-  it("waits for a replay only while the DDL log has a record, and has no DDL after the replay", () => {
+  it("waits for a replay only while the DDL log has a record that it takes, and has no DDL after the replay", () => {
     return everyOperation(({ now }) => {
       // THEN
-      if (now.phase === "replaying" || now.phase === "starting") expect(now.log.length).toBeGreaterThan(0);
+      if (now.phase === "replaying" || now.phase === "starting") expect(replayedOf(now).length).toBeGreaterThan(0);
       if (now.phase === "idle") expect(now.ddl).toBeUndefined();
     });
   });
@@ -205,11 +215,11 @@ describe("run", { timeout: 60_000 }, () => {
     });
   });
 
-  it("replays the newest record and removes that one alone", () => {
+  it("replays the newest record of the thread, or of all at the startup, and removes that one alone", () => {
     return everyOperation(({ operation, before, now }) => {
       // GIVEN
       if (operation.kind !== "replay") return;
-      const newest = Math.max(...before.log.map(({ id }) => id));
+      const newest = Math.max(...replayedOf(before).map(({ id }) => id));
 
       // THEN
       expect(now.log).toEqual(before.log.filter(({ id }) => id !== newest));
@@ -218,8 +228,9 @@ describe("run", { timeout: 60_000 }, () => {
 
   it("ends the same when a crash comes between the replay of a record and its removal", () => {
     return everyOperation(({ before, operation }) => {
-      // GIVEN a deletion that does not fail, since the replay after the crash would do one that fails again
-      if (operation.kind !== "replay" || before.failsNextDelete) return;
+      // GIVEN a deletion that does not fail, since the replay after the crash would do one that fails again, and no
+      // DDL of the other thread, which the crash would cut
+      if (operation.kind !== "replay" || before.failsNextDelete || before.other.ddl !== undefined) return;
 
       // WHEN
       const crashed = everyReplay(after(before, [{ kind: "replay and crash" }, start]));
@@ -237,6 +248,117 @@ describe("run", { timeout: 60_000 }, () => {
       // THEN
       expect(onDisk(now)).toEqual(onDisk(before));
       expect(now.formats).toEqual([]);
+    });
+  });
+
+  it("leaves the records and the table of the other thread as they are, except at a crash and the startup", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind === "switch" || now.phase === "stopped") return;
+      if (before.phase === "stopped" || before.phase === "starting") return;
+      const { thread, ddl } = before.other;
+      const ofOther = ({ files, formats, metadata, definitions }: Server) => ({
+        files: files.filter(({ space }) => space === ddl?.table),
+        formats: formats.filter(({ table }) => table === ddl?.table),
+        metadata: metadata.filter((table) => table === ddl?.table),
+        definitions: definitions.filter(({ table }) => table === ddl?.table),
+      });
+
+      // THEN
+      expect(recordsOf(now, thread)).toEqual(recordsOf(before, thread));
+      expect(ofOther(now)).toEqual(ofOther(before));
+      expect(now.other).toEqual(before.other);
+    });
+  });
+
+  it("leaves no record of any thread once the replay at the startup is over", () => {
+    return everyOperation(({ before, now }) => {
+      // GIVEN
+      if (before.phase !== "starting" && before.phase !== "stopped") return;
+      if (now.phase !== "idle") return;
+
+      // THEN
+      expect(now.log).toEqual([]);
+      expect(now.other).toEqual({ thread: before.other.thread, phase: "idle" });
+    });
+  });
+
+  it("shows the rule on the key when a DDL ends while the log has records of the other thread, and only then", () => {
+    return everyOperation(({ operation, frames, before }) => {
+      // GIVEN
+      const isEnd = operation.kind === "commit" || operation.kind === "roll back";
+      const hasOthers = recordsOf(before, before.other.thread).length > 0;
+
+      // WHEN
+      const shown = frames.map(({ rules: own = [] }) => own.some(({ rule }) => rule === "log-keys"));
+
+      // THEN
+      expect(shown).toEqual(frames.map((_, at) => isEnd && hasOthers && at === frames.length - 1));
+    });
+  });
+
+  it("says of the other thread only what holds: the records that it keeps, and one that a replay of all the threads would take", () => {
+    return everyOperation(({ operation, frames, before, now }) => {
+      // GIVEN
+      const isEnd = operation.kind === "commit" || operation.kind === "roll back";
+      const isReplay = operation.kind === "replay" && before.phase === "replaying";
+      const others = recordsOf(before, before.other.thread);
+      const isTold = others.length > 0 && (isReplay || (isEnd && now.phase === "replaying"));
+      const isTakenWithout = before.other.phase === "ddl" && others.some(({ pending }) => pending !== "deleted");
+
+      // WHEN
+      const notes = frames.map(({ note = "" }) => note).join("\n");
+
+      // THEN
+      const kept = notes.match(/スレッド (\d+) の記録 (\d+) 件は、/);
+      expect(kept?.slice(1)).toEqual(isTold ? [`${before.other.thread}`, `${others.length}`] : undefined);
+      expect(notes.includes("スレッドの ID で絞らなければ")).toBe(isEnd && isTakenWithout);
+      if (isEnd) expect(notes.includes("何も再生しない")).toBe(now.phase === "idle");
+      expect(notes).not.toMatch(/。$/m);
+    });
+  });
+
+  it("says at the startup that the thread of a record does not matter when both threads have records", () => {
+    return everyOperation(({ operation, frames, now }) => {
+      // GIVEN
+      if (operation.kind !== "start") return;
+      const isOfBoth = [now, now.other].every(({ thread }) => recordsOf(now, thread).length > 0);
+
+      // THEN
+      expect(frames.some(({ note }) => note?.includes("どのスレッドの記録かによらず"))).toBe(isOfBoth);
+    });
+  });
+
+  it("changes only which thread the operations go to at a switch", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind !== "switch") return;
+      const threadsOf = ({ thread, phase, ddl, result, other }: Server) =>
+        [{ thread, phase, ddl, result }, other].toSorted((one, another) => one.thread - another.thread);
+
+      // THEN
+      expect(threadsOf(now)).toEqual(threadsOf(before));
+      expect(now).toEqual({
+        ...before,
+        thread: now.thread,
+        phase: now.phase,
+        ddl: now.ddl,
+        result: now.result,
+        other: now.other,
+      });
+      expect(now.thread).toBe(before.other.thread);
+    });
+  });
+
+  it("never has the DDL of both threads on a table of the same name", () => {
+    return everyOperation(({ now }) => {
+      // GIVEN
+      const names = [now, now.other].map(({ ddl }) =>
+        ddl === undefined ? [] : [ddl.statement.name, ...(ddl.statement.kind === "rename" ? [ddl.statement.to] : [])],
+      );
+
+      // THEN
+      expect(names[0].filter((name) => names[1].includes(name))).toEqual([]);
     });
   });
 
@@ -286,6 +408,29 @@ describe("run", { timeout: 60_000 }, () => {
       "renames a table to a name that a left file has",
       after(leftServer, [begin(create), ...times(5, advance), commit]),
       begin({ kind: "rename", name: "u", to: "t" }),
+    ],
+    ["switches to the thread that is already chosen", startServer(), switchTo(11)],
+    ["switches the thread while the server is stopped", after(startServer(), [crash]), switchTo(12)],
+    ["switches the thread at the startup", after(twoThreads, [commit, crash, start]), switchTo(11)],
+    ["creates the table that the other thread is creating", after(twoThreads, [rollBack]), begin(create)],
+    [
+      "renames a table to the name that the other thread is creating",
+      after(twoThreads, [rollBack]),
+      begin({ kind: "rename", name: "t", to: "u" }),
+    ],
+    ["drops the table that the other thread is dropping", after(twoThreads, [switchTo(11), rollBack]), begin(drop)],
+    ["stops at a record that the step does not write", after(startServer(), [begin(create), advance]), toRecord],
+    [
+      "stops at a record of a DROP TABLE, which another transaction does not insert",
+      after(startServer(), [begin(drop)]),
+      toRecord,
+    ],
+    ["stops again at the same record", after(startServer(), [begin(create), toRecord]), toRecord],
+    ["stops at a record past the last step", after(startServer(), [begin(create), ...times(5, advance)]), toRecord],
+    [
+      "commits before the DDL has deleted its last record",
+      after(startServer(), [begin(create), ...times(4, advance), toRecord]),
+      commit,
     ],
     ["makes a deletion fail that already does", after(startServer(), [failDelete]), failDelete],
   ])("does nothing for an operation that %s", (_, server, operation) => {
@@ -418,6 +563,62 @@ describe("run", { timeout: 60_000 }, () => {
       expect(onDisk(frames.at(-1)?.server ?? startServer())).toEqual(onDisk(emptyServer()));
     });
 
+    it("replays the records of a DROP TABLE alone, and keeps those of another that is not committed", () => {
+      // WHEN
+      const frames = of("DROP TABLE のコミットの前に、別のスレッドの DROP TABLE が再生する");
+
+      // THEN
+      expect(replayed(frames)).toEqual(["12 ファイルの削除", "11 動的メタデータの控えの削除"]);
+      const asked = frames.find(({ rules: own }) => own?.some(({ rule }) => rule === "log-keys"));
+      expect(asked?.note).toBe(
+        "スレッドの ID が 12 の記録 2 件だけを探して再生する。スレッド 11 の記録 2 件は、再生しない。" +
+          "スレッドの ID で絞らなければ、記録 10 (ファイルの削除) も再生し、コミットしていない DROP TABLE u のファイルを消すことになる",
+      );
+      expect(frames.at(-1)?.server).toMatchObject({
+        files: [{ name: "u.ibd", trees: [{ of: "主キー" }, { of: "セカンダリインデックス" }] }],
+        definitions: [{ name: "u" }],
+        log: [],
+      });
+    });
+
+    it("replays the records of a DROP TABLE alone while another thread is in the middle of a CREATE TABLE", () => {
+      // WHEN
+      const frames = of("CREATE TABLE の途中に、別のスレッドの DROP TABLE が再生する");
+
+      // THEN
+      expect(replayed(frames)).toEqual(["9 ファイルの削除", "8 動的メタデータの控えの削除"]);
+      const asked = frames.find(({ rules: own }) => own?.some(({ rule }) => rule === "log-keys"));
+      expect(asked?.note).toBe(
+        "スレッドの ID が 12 の記録 2 件だけを探して再生する。スレッド 11 の記録 3 件は、再生しない。" +
+          "スレッドの ID で絞らなければ、記録 7 (B+Tree の解放) も再生し、作ったばかりの B+Tree を解放することになる",
+      );
+      const last = frames.at(-1)?.server;
+      expect(last).toMatchObject({
+        files: [{ name: "u.ibd", trees: [{ of: "主キー" }, { of: "セカンダリインデックス" }] }],
+        definitions: [{ name: "u" }],
+        log: [],
+      });
+      expect([last?.result, last?.other.result]).toEqual(["成功", "成功"]);
+    });
+
+    it("replays the records of both threads at the startup", () => {
+      // WHEN
+      const frames = of("2 つのスレッドの DDL がクラッシュで止まり、起動時にどちらの記録も再生する");
+
+      // THEN
+      expect(replayed(frames)).toEqual([
+        "9 ファイルの削除",
+        "8 動的メタデータの控えの削除",
+        "7 B+Tree の解放",
+        "6 内部形式の破棄",
+        "5 ファイルの削除",
+      ]);
+      expect(frames.map(({ note }) => note)).toContain(
+        "残っている 5 件を、どのスレッドの記録かによらず、すべて再生する",
+      );
+      expect(onDisk(frames.at(-1)?.server ?? startServer())).toEqual(onDisk(emptyServer()));
+    });
+
     it("frees no page for a record whose B+Tree is freed already", () => {
       // WHEN
       const frames = of("再生の途中でクラッシュし、同じ記録を 2 度再生する");
@@ -454,15 +655,20 @@ describe("run", { timeout: 60_000 }, () => {
     expect(canRun(created, begin({ kind: "drop", name: "u" }))).toBe(true);
   });
 
-  it("names the operation that makes a deletion fail, and the one that takes it back", () => {
+  it("names the operations that a button or a choice has in other words", () => {
     // WHEN
-    const texts = [failDelete, { ...failDelete, isOn: false }, advance].map(operationText);
+    const texts = [failDelete, { ...failDelete, isOn: false }, advance, toRecord, switchTo(12), begin(rename)].map(
+      operationText,
+    );
 
     // THEN
     expect(texts).toEqual([
       "次のファイルの削除を失敗させる",
       "次のファイルの削除を失敗させない",
       "DDL を 1 ステップ進める",
+      "DDL を進め、記録を消す前で止める",
+      "スレッド 12 に移る",
+      "RENAME TABLE t TO v を始める",
     ]);
   });
 
@@ -497,6 +703,92 @@ describe("run", { timeout: 60_000 }, () => {
     expect(rulesOf([replayed, removed])).toEqual(["replay-order record-contents/rows.2", "replay-one-by-one"]);
     expect(removed.server.files).toMatchObject([{ name: "t.ibd", isLeft: true }]);
     expect(removed.note).toContain("やり直さない");
+  });
+
+  it("goes on from a record that it stopped at with the deletion alone, as in one step", () => {
+    // GIVEN
+    const begun = after(startServer(), [begin(create)]);
+
+    // WHEN
+    const stopped = runAll(begun, [toRecord]);
+    const gone = runAll(stopped.at(-1)?.server ?? begun, [advance]);
+
+    // THEN
+    const whole = run(begun, advance);
+    expect([...stopped, ...gone].map(({ text, note, rules: own }) => [text, note, own])).toEqual(
+      whole.map(({ text, note, rules: own }) => [text, note, own]),
+    );
+    expect(stopped.at(-1)?.server.ddl?.done).toBe(0);
+    expect(stopped.at(-1)?.result).toBe("記録 5 は、DDL のトランザクションがまだ消していない");
+    expect(gone.at(-1)?.server).toEqual(whole.at(-1)?.server);
+  });
+
+  it.each<[string, Operation[], string | undefined]>([
+    ["the format", [begin(create), advance, advance, toRecord], "作ったばかりの内部形式を破棄することになる"],
+    ["the file", [begin(create), toRecord], "記録が消えて、DDL がロールバックしても操作を取り消せなくなる"],
+    ["no record in between", [begin(create), advance], undefined],
+  ])("says what a replay of all the threads would do to %s of the other thread", (_, operations, harm) => {
+    // GIVEN
+    const server = after(startServer(), [...operations, switchTo(12), begin(drop), advance, advance]);
+
+    // WHEN
+    const note = run(server, commit).at(-1)?.note;
+
+    // THEN
+    expect(note).toContain("スレッドの ID が 12 の記録 2 件だけを探して再生する");
+    expect(note?.split("も再生し、")[1]).toBe(harm);
+  });
+
+  it("says what a replay of all the threads would do to a DROP TABLE after its first record, at a DDL without records", () => {
+    // GIVEN
+    const server = after(startServer(), [begin(drop), advance, switchTo(12), begin(create), ...times(5, advance)]);
+
+    // WHEN
+    const note = run(server, commit).at(-1)?.note;
+
+    // THEN
+    expect(note).toBe(
+      "この DDL のスレッドの記録が無いので、何も再生しない。スレッドの ID で絞らなければ、記録 5 (動的メタデータの控えの削除) も再生し、" +
+        "コミットしていない DROP TABLE t のテーブルの行を、動的メタデータの控えから消すことになる",
+    );
+  });
+
+  it("says at each replay how many records of the other thread it keeps", () => {
+    // WHEN
+    const notes = runAll(twoThreads, [commit, replay, replay])
+      .filter(({ rules: own }) => own?.some(({ rule }) => rule === "replay-one-by-one"))
+      .map(({ note }) => note);
+
+    // THEN
+    expect(notes).toEqual([
+      expect.stringContaining("スレッド 12 の残る記録は 1 件。スレッド 11 の記録 3 件は、DDL ログに残す"),
+      expect.stringContaining("再生する記録は、もう無い。スレッド 11 の記録 3 件は、DDL ログに残す"),
+    ]);
+  });
+
+  it("rolls back at the startup the DDL of both threads, with the way of each when they differ", () => {
+    // GIVEN
+    const bothCreate = after(startServer(), [
+      begin(create),
+      advance,
+      switchTo(12),
+      begin({ kind: "create", name: "v" }),
+      advance,
+    ]);
+
+    // WHEN
+    const [, differing] = runAll(twoThreads, [crash, start]);
+    const [, same] = runAll(bothCreate, [crash, start]);
+
+    // THEN
+    expect(rulesOf([differing, same])).toEqual([
+      "rollback-dictionary-first write-by-operation",
+      "rollback-dictionary-first write-by-operation/rows.2",
+    ]);
+    expect([differing, same].map(({ note }) => note)).toEqual(
+      times(2, start).map(() => "進行中だった 2 つの DDL のトランザクションを戻す"),
+    );
+    expect(differing.focus?.records).toEqual([5, 6, 7]);
   });
 
   it("names the steps of the flows that the end of a DDL and the replay pass", () => {
