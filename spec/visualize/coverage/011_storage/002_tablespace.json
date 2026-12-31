@@ -183,7 +183,7 @@
     "pages": ["tablespace-questions"]
   },
   "rationales.page-type-first": {
-    "reason": "Not shown yet: the overview says that the header holds the page type and that the type decides the body, without the reason for the field or the values"
+    "reason": "Not shown yet: the overview says that the header holds the page type and that the type decides the body, without the reason for the field"
   },
   "rationales.fewer-kinds": {
     "pages": ["tablespace-questions"]
@@ -426,7 +426,7 @@
     "pages": ["tablespace-questions"]
   },
   "rules.flags-by-kind": {
-    "reason": "Not shown yet: only the page of the byte layouts draws the flags, bit by bit, without which kind of tablespace sets which of them"
+    "pages": ["tablespace-questions"]
   },
   "rules.unused-inode": {
     "pages": ["tablespace-overview"]
@@ -477,7 +477,7 @@
     "pages": ["tablespace-overview", "tablespace-questions"]
   },
   "rules.page-types": {
-    "reason": "Not shown yet: the overview says that the header holds the page type and that the type decides the body, without the reason for the field or the values"
+    "pages": ["tablespace-questions"]
   },
   "rules.zero-fill-config": {
     "reason": "Not shown yet: no page shows a value as a value of the configuration file"
