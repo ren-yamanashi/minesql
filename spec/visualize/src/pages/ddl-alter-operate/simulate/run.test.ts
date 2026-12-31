@@ -162,6 +162,12 @@ describe("run", { timeout: 60_000 }, () => {
   const adds = (...names: string[]): Change[] =>
     names.map((column) => ({ kind: "add column", column, type: { kind: "INT" } }));
   const drops = (...names: string[]): Change[] => names.map((column) => ({ kind: "drop column", column }));
+  // A record holds one column of 1500 characters, but not two
+  const addLong = (column: string): Change => ({
+    kind: "add column",
+    column,
+    type: { kind: "VARCHAR", length: 1500 },
+  });
   it.each<[string, Server, Change[][], Change[], string]>([
     [
       "an empty table and too many columns",
@@ -183,6 +189,21 @@ describe("run", { timeout: 60_000 }, () => {
       [adds("b", "d"), drops("b", "d"), adds("e")],
       adds("f"),
       "cases.3",
+    ],
+    ["an empty table and a record that is too large", serverOf(tableOf(1500, [])), [], [addLong("b")], "cases.2"],
+    [
+      "too many columns and a record that is too large",
+      serverOf(tableOf(1500)),
+      [adds("b", "d"), drops("b", "d")],
+      [addLong("e"), ...adds("f")],
+      "cases.3",
+    ],
+    [
+      "the last row version and a record that is too large",
+      serverOf(tableOf(1500)),
+      [adds("b"), drops("b"), adds("d")],
+      [addLong("e")],
+      "cases.4",
     ],
   ])("names the first of two cases that keep ADD COLUMN from INSTANT: %s", (_, first, lists, last, expected) => {
     // GIVEN
