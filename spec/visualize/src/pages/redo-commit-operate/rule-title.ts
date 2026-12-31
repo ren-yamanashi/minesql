@@ -11,6 +11,8 @@ const TITLES: Record<string, string> = {
   "concurrent-copy": "ログバッファへ並行してコピーする",
   "flush-order-window": "フラッシュリストに入れる順の前後",
   "release-after-copy": "ラッチを解放する時点",
+  "undo-first": "undo ログとデータページの mini-transaction の順",
+  "newest-modification-lsn": "ブロックの最新の変更の LSN",
   "always-background-threads": "書き込みと同期を行うスレッド",
   "write-contiguous": "書き込みのスレッドが書く範囲",
   "commit-waits-sync": "コミットが待つ LSN",

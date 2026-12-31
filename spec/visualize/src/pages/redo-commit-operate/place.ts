@@ -6,12 +6,12 @@ export const SHOWN = 4;
 /** The left end and the width of what the rows hold, after the names of the rows. */
 export const ROW = { x: 132, width: 984 };
 export const WIDTH = ROW.x + ROW.width + 4;
-export const HEIGHT = 470;
+export const HEIGHT = 485;
 export const CARD = { y: 4, width: 318, height: 58, gap: 15 };
-export const CHIP = { y: 84, width: 156, height: 36, gap: 8 };
+export const CHIP = { y: 84, width: 156, height: 51, gap: 8 };
 export const STRIP = { height: 46 };
 /** The tops of the strips of the picture. */
-export const STRIPS = { "log-buffer": 184, "os-buffer": 286, disk: 388 } as const;
+export const STRIPS = { "log-buffer": 199, "os-buffer": 301, disk: 403 } as const;
 
 const FIRST_BLOCK = 16;
 

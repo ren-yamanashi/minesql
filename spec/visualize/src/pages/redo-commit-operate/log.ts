@@ -1,7 +1,8 @@
 import { BLOCK, lsnOf } from "../redo-overview/figures/lsn";
 import { BYTES, EVENTS, FIRST_DATA, type TransactionId, TRANSACTIONS } from "./scale";
 
-export type MtrKind = "change" | "commit";
+/** `undo` writes the undo log record of a change, before the mini-transaction that changes the data page. */
+export type MtrKind = "undo" | "change" | "commit";
 
 /** A mini-transaction that has reserved its range of the log buffer. */
 export type Mtr = {
@@ -31,8 +32,8 @@ export type Log = {
   transactions: readonly Transaction[];
   /** In the order of their ranges. */
   mtrs: readonly Mtr[];
-  /** The dirty pages with the LSN of their first change, the head first. */
-  flush: readonly { page: string; lsn: number }[];
+  /** The dirty pages with the LSN of their first change and of their newest one, the head first. */
+  flush: readonly { page: string; lsn: number; newest: number }[];
   /** The LSN up to which the writer wrote to the buffer of the OS. */
   written: number;
   /** The LSN up to which the flusher synchronized to the disk. */
@@ -94,6 +95,12 @@ export const copy = (log: Log, copied: Mtr): Log => ({
 
 export const isInFlushList = (log: Log, page: string): boolean => log.flush.some((entry) => entry.page === page);
 
-/** Puts the page at the head of the flush list, unless the page is dirty already. */
-export const addToFlushList = (log: Log, page: string, lsn: number): Log =>
-  isInFlushList(log, page) ? log : { ...log, flush: [{ page, lsn }, ...log.flush] };
+/** Puts the page that the mini-transaction changed at the head of the flush list, unless the page is dirty already.
+ * Either way the end LSN of the mini-transaction becomes the LSN of the newest change of the page. */
+export function addToFlushList(log: Log, page: string, mtr: Mtr): Log {
+  const newest = endOf(mtr);
+  const flush = isInFlushList(log, page)
+    ? log.flush.map((entry) => (entry.page === page ? { ...entry, newest } : entry))
+    : [{ page, lsn: startOf(mtr), newest }, ...log.flush];
+  return { ...log, flush };
+}

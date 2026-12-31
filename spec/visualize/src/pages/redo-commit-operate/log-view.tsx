@@ -68,7 +68,7 @@ export function LogView({ log, focus = {} }: { log: Log; focus?: Focus }) {
             ダーティーページは無い
           </text>
         )}
-        {log.flush.map(({ page, lsn }, at) => (
+        {log.flush.map(({ page, lsn, newest }, at) => (
           <g key={page} className={`redo-chip${isLost ? " is-lost" : ""}`}>
             <rect x={ROW.x + at * (CHIP.width + CHIP.gap)} y={CHIP.y} width={CHIP.width} height={CHIP.height} rx="4" />
             <text x={ROW.x + at * (CHIP.width + CHIP.gap) + CHIP.width / 2} y={CHIP.y + 15}>
@@ -76,6 +76,9 @@ export function LogView({ log, focus = {} }: { log: Log; focus?: Focus }) {
             </text>
             <text x={ROW.x + at * (CHIP.width + CHIP.gap) + CHIP.width / 2} y={CHIP.y + 30}>
               最初の変更の LSN {lsn}
+            </text>
+            <text x={ROW.x + at * (CHIP.width + CHIP.gap) + CHIP.width / 2} y={CHIP.y + 45}>
+              最新の変更の LSN {newest}
             </text>
           </g>
         ))}

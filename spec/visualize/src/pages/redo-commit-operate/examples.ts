@@ -16,6 +16,7 @@ const spread = from(change(1), commit(1), write, flush, change(2), commit(2), wr
 
 export const examples: readonly Example[] = [
   { title: "変更の redo ログを、ログバッファにコピーする", log: startLog(), operation: change(1) },
+  { title: "ダーティーなページをもう 1 度変更する", log: from(change(1)), operation: change(1) },
   { title: "コミットして、同期を待つ", log: from(change(1)), operation: commit(1) },
   {
     title: "2 つのコミットを 1 回で同期する (グループコミット)",
