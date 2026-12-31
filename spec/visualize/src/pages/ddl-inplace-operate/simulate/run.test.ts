@@ -129,6 +129,7 @@ describe("run", { timeout: 60_000 }, () => {
       // GIVEN
       expect(now.index?.state).toBe(expected.state);
       expect(now.index?.isCorrupted ?? false).toBe(expected.isCorrupted);
+      expect(now.rowLog !== undefined).toBe(expected.isLogging);
       if (now.rowLog === undefined) {
         // THEN
         expect(expected.isLogging).toBe(false);

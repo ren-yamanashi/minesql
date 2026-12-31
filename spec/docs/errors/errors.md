@@ -149,11 +149,12 @@ X Plugin が作るエラーで、SQLSTATE はすべて `HY000`
 
 ### 定義の操作
 
-| 場面                                 | エラー名                | 番号 | SQLSTATE | メッセージの書式                                        |
-| ------------------------------------ | ----------------------- | ---- | -------- | ------------------------------------------------------- |
-| `CREATE TABLE` のテーブルが既にある  | `ER_TABLE_EXISTS_ERROR` | 1050 | `42S01`  | `Table '%-.192s' already exists`                        |
-| `CREATE SCHEMA` のスキーマが既にある | `ER_DB_CREATE_EXISTS`   | 1007 | `HY000`  | `Can't create database '%-.192s'; database exists`      |
-| `DROP SCHEMA` のスキーマが存在しない | `ER_DB_DROP_EXISTS`     | 1008 | `HY000`  | `Can't drop database '%-.192s'; database doesn't exist` |
+| 場面                                      | エラー名                | 番号 | SQLSTATE | メッセージの書式                                        |
+| ----------------------------------------- | ----------------------- | ---- | -------- | ------------------------------------------------------- |
+| `CREATE TABLE` のテーブルが既にある       | `ER_TABLE_EXISTS_ERROR` | 1050 | `42S01`  | `Table '%-.192s' already exists`                        |
+| `CREATE TABLE` のカラムの数が上限を超えた | `ER_TOO_MANY_FIELDS`    | 1117 | `HY000`  | `Too many columns`                                      |
+| `CREATE SCHEMA` のスキーマが既にある      | `ER_DB_CREATE_EXISTS`   | 1007 | `HY000`  | `Can't create database '%-.192s'; database exists`      |
+| `DROP SCHEMA` のスキーマが存在しない      | `ER_DB_DROP_EXISTS`     | 1008 | `HY000`  | `Can't drop database '%-.192s'; database doesn't exist` |
 
 ### 式の評価
 
