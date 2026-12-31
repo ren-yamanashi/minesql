@@ -48,7 +48,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [49, 61]},
-			{section: "AUTO_INCREMENT の採番", lines: [261, 262]},
+			{section: "AUTO_INCREMENT の採番", lines: [276, 277]},
 		]
 	}
 	"engine.openTable.rowCache": {
@@ -146,7 +146,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [54, 64]},
-			{section: "起動とリカバリ", lines: [410]},
+			{section: "起動とリカバリ", lines: [426]},
 		]
 	}
 	"engine.counter": {
@@ -166,7 +166,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [55, 56]},
-			{section: "AUTO_INCREMENT の採番", lines: [243]},
+			{section: "AUTO_INCREMENT の採番", lines: [258]},
 		]
 	}
 	"server": {
@@ -183,7 +183,7 @@ elements: {
 		]
 		source: [
 			{section: "サーバーから見たストレージエンジン", lines: [3]},
-			{section: "起動とリカバリ", lines: [394]},
+			{section: "起動とリカバリ", lines: [410]},
 		]
 	}
 	"prepare": {
@@ -197,7 +197,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [66]},
-			{section: "ステートメントの実行", lines: [368]},
+			{section: "ステートメントの実行", lines: [384]},
 		]
 	}
 	"executor": {
@@ -214,7 +214,7 @@ elements: {
 		source: [
 			{section: "サーバーから見たストレージエンジン", lines: [3]},
 			{section: "構成要素", lines: [67, 68]},
-			{section: "ステートメントの実行", lines: [369]},
+			{section: "ステートメントの実行", lines: [385]},
 		]
 	}
 	"optimizer": {
@@ -246,7 +246,7 @@ elements: {
 		source: [
 			{section: "サーバーから見たストレージエンジン", lines: [3]},
 			{section: "構成要素", lines: [70]},
-			{section: "ステートメントの実行", lines: [367]},
+			{section: "ステートメントの実行", lines: [383]},
 		]
 	}
 	"ddlCommand": {
@@ -285,7 +285,7 @@ elements: {
 		]
 		source: [
 			{section: "開いたテーブル", lines: [92]},
-			{section: "ステートメントの実行", lines: [371, 381]},
+			{section: "ステートメントの実行", lines: [387, 397]},
 		]
 	}
 	"dictionary": {
@@ -313,7 +313,7 @@ elements: {
 			{to: "rules.detach-record-buffer"},
 			{to: "rules.reset-before-return"},
 		]
-		source: {section: "行の先読み", lines: [226, 229]}
+		source: {section: "行の先読み", lines: [241, 244]}
 	}
 	"page": {
 		name:     "テーブルスペースとページ"
@@ -329,7 +329,7 @@ elements: {
 		]
 		source: [
 			{section: "サーバーから見たストレージエンジン", lines: [5]},
-			{section: "テーブルの作成・変更・削除", lines: [355, 356]},
+			{section: "テーブルの作成・変更・削除", lines: [371, 372]},
 		]
 	}
 	"buffer": {
@@ -340,7 +340,7 @@ elements: {
 		links:    [{to: "rules.buffered-page-ratio"}]
 		source: [
 			{section: "サーバーから見たストレージエンジン", lines: [5]},
-			{section: "統計", lines: [313]},
+			{section: "統計", lines: [329]},
 		]
 	}
 	"btree": {
@@ -355,8 +355,8 @@ elements: {
 		]
 		source: [
 			{section: "サーバーから見たストレージエンジン", lines: [5]},
-			{section: "テーブルの作成・変更・削除", lines: [348]},
-			{section: "統計と範囲の見積もりの分担", lines: [428]},
+			{section: "テーブルの作成・変更・削除", lines: [364]},
+			{section: "統計と範囲の見積もりの分担", lines: [444]},
 		]
 	}
 	"log": {
@@ -370,7 +370,7 @@ elements: {
 		]
 		source: [
 			{section: "サーバーから見たストレージエンジン", lines: [5]},
-			{section: "リカバリの順序", lines: [432]},
+			{section: "リカバリの順序", lines: [448]},
 		]
 	}
 	"lock": {
@@ -385,8 +385,8 @@ elements: {
 		]
 		source: [
 			{section: "サーバーから見たストレージエンジン", lines: [5]},
-			{section: "開いたテーブルへの操作", lines: [180]},
-			{section: "AUTO_INCREMENT の採番", lines: [244]},
+			{section: "開いたテーブルへの操作", lines: [193]},
+			{section: "AUTO_INCREMENT の採番", lines: [259]},
 		]
 	}
 	"recovery": {
@@ -401,8 +401,8 @@ elements: {
 		]
 		source: [
 			{section: "サーバーから見たストレージエンジン", lines: [5]},
-			{section: "AUTO_INCREMENT の採番", lines: [279]},
-			{section: "起動とリカバリ", lines: [409]},
+			{section: "AUTO_INCREMENT の採番", lines: [294]},
+			{section: "起動とリカバリ", lines: [425]},
 		]
 	}
 }
@@ -489,7 +489,7 @@ relations: {
 		to:     "engine.format"
 		label:  "未使用の間も参照し続ける"
 		links:  [{to: "rules.unused-refers-format"}]
-		source: {section: "開いたテーブル", lines: [100]}
+		source: {section: "開いたテーブル", lines: [101]}
 	}
 	"format-dictionary": {
 		from:   "engine.format"
@@ -513,7 +513,7 @@ relations: {
 		to:     "recordBuffer"
 		label:  "渡されていれば、先読みした行を溜める"
 		links:  [{to: "rules.fill-target"}]
-		source: {section: "行の先読み", lines: [199]}
+		source: {section: "行の先読み", lines: [212]}
 	}
 	"server-record-buffer": {
 		from:   "server"
@@ -521,7 +521,7 @@ relations: {
 		to:     "recordBuffer"
 		label:  "作って開いたテーブルに渡す"
 		links:  [{to: "rules.give-record-buffer"}]
-		source: {section: "行の先読み", lines: [226, 227]}
+		source: {section: "行の先読み", lines: [241, 242]}
 	}
 	"server-counter": {
 		from:   "server"
@@ -537,14 +537,14 @@ relations: {
 		to:     "lock"
 		label:  "テーブルのミューテックスを持って予約する"
 		links:  [{to: "rules.reserve-under-mutex"}]
-		source: {section: "AUTO_INCREMENT の採番", lines: [244]}
+		source: {section: "AUTO_INCREMENT の採番", lines: [259]}
 	}
 	"counter-recovery": {
 		from:   "engine.counter"
 		kind:   "uses"
 		to:     "recovery"
 		label:  "保ち方と、起動後の初めの値の決め方に従う"
-		source: {section: "AUTO_INCREMENT の採番", lines: [279]}
+		source: {section: "AUTO_INCREMENT の採番", lines: [294]}
 	}
 	"server-startup": {
 		from:   "server"
@@ -552,7 +552,7 @@ relations: {
 		to:     "engine"
 		label:  "起動、ディクショナリのリカバリ、リカバリ後の処理を、この順で指示する"
 		links:  [{to: "flows.startup"}, {to: "rules.startup-order"}]
-		source: {section: "起動とリカバリ", lines: [407]}
+		source: {section: "起動とリカバリ", lines: [423]}
 	}
 	"engine-redo": {
 		from:   "engine"
@@ -560,7 +560,7 @@ relations: {
 		to:     "log"
 		label:  "自身の起動の中で適用する"
 		links:  [{to: "rationales.redo-in-own-startup"}]
-		source: {section: "リカバリの順序", lines: [432]}
+		source: {section: "リカバリの順序", lines: [448]}
 	}
 	"engine-btree": {
 		from:   "engine"
@@ -568,7 +568,7 @@ relations: {
 		to:     "btree"
 		label:  "範囲の両端まで降り、間のレコード数を数えるか見積もる"
 		links:  [{to: "rationales.range-rows-on-request"}]
-		source: {section: "統計と範囲の見積もりの分担", lines: [428]}
+		source: {section: "統計と範囲の見積もりの分担", lines: [444]}
 	}
 	"engine-page": {
 		from:   "engine"
@@ -576,7 +576,7 @@ relations: {
 		to:     "page"
 		label:  "テーブルをテーブルスペースに置く"
 		links:  [{to: "rules.schema-tables-tablespace"}, {to: "rules.user-tables-tablespace"}]
-		source: {section: "テーブルの作成・変更・削除", lines: [355, 356]}
+		source: {section: "テーブルの作成・変更・削除", lines: [371, 372]}
 	}
 	"engine-buffer": {
 		from:   "engine"
@@ -584,23 +584,23 @@ relations: {
 		to:     "buffer"
 		label:  "インデックスごとに、バッファプール上のページの割合を返す"
 		links:  [{to: "rules.buffered-page-ratio"}]
-		source: {section: "統計", lines: [313]}
+		source: {section: "統計", lines: [329]}
 	}
 }
 
 references: {
 	"refman-innodb": {
-		source: {section: "参考資料", lines: [446]}
+		source: {section: "参考資料", lines: [462]}
 		title:  "MySQL 8.4 Reference Manual: 17 The InnoDB Storage Engine"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-storage-engine.html"
 	}
 	"refman-innodb-architecture": {
-		source: {section: "参考資料", lines: [447]}
+		source: {section: "参考資料", lines: [463]}
 		title:  "MySQL 8.4 Reference Manual: 17.4 InnoDB Architecture"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-architecture.html"
 	}
 	"refman-alternative-engines": {
-		source: {section: "参考資料", lines: [448]}
+		source: {section: "参考資料", lines: [464]}
 		title:  "MySQL 8.4 Reference Manual: 18 Alternative Storage Engines"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/storage-engines.html"
 	}
@@ -608,33 +608,33 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [78, 89, 109, 193, 232, 237, 277, 283, 297, 307, 342, 347, 357]
+		lines:  [78, 89, 110, 206, 247, 252, 292, 298, 313, 323, 358, 363, 373]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"mysql-only-truncate": {
-		lines:  [422]
+		lines:  [438]
 		part:   "行の「と `TRUNCATE`」の句"
 		reason: "MineSQL が従わない MySQL の仕様 (MineSQL は `TRUNCATE TABLE` を持たない)。MineSQL の仕様は rationales の foreign-key-in-engine が持つ"
 	}
 	"mysql-only-tablespace-clause": {
-		lines:  [355]
+		lines:  [371]
 		part:   "行の括弧の、サーバーが `TABLESPACE` 句で指定するという文"
 		reason: "MineSQL が従わない MySQL の仕様 (MineSQL は `TABLESPACE` 句による指定を持たない)。MineSQL の仕様は rules の tablespace-by-schema が持つ"
 	}
 	"diagram-kind": {
-		lines:  [366, 393]
+		lines:  [382, 409]
 		reason: "図の種類を述べる行。図の中身は flows の statement と startup が持つ"
 	}
 	"diagram-engine": {
-		lines:  [370, 395]
+		lines:  [386, 411]
 		reason: "図の参加者のうち、この仕様書の対象のストレージエンジンを述べる行。flows の statement と startup の手順の actor が持つ"
 	}
 	"mysql-only": {
-		lines:  [202, 301, 416]
+		lines:  [215, 317, 432]
 		reason: "MineSQL が従わない MySQL の仕様 (先読みしないほかの読み取り、分離レベルの選び方、ストレージエンジンを差し替えられる構造)。MineSQL の仕様は rules の prefetch-reads と isolation-level と、responsibilities の no-pluggable-engine が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [233, 278, 298, 302, 343, 358, 359, 441]
+		lines:  [248, 293, 314, 318, 359, 374, 375, 457]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、モデルに持たない。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}

@@ -41,6 +41,19 @@ describe("ServerView", { timeout: 60_000 }, () => {
     }
   });
 
+  it("says that the cursor stands before the record that the storage engine reads again", () => {
+    // GIVEN
+    const frames = examples.flatMap(drawn);
+    const isReadAgain = ({ server }: (typeof frames)[number]["frame"]) => server.opened?.cursor?.isReadAgain === true;
+
+    // THEN
+    expect(frames.some(({ frame }) => isReadAgain(frame))).toBe(true);
+    for (const { frame, markup } of frames) {
+      expect(markup.includes("のレコードの手前 (次に読むときは、このレコードから)")).toBe(isReadAgain(frame));
+      expect(markup.includes("カーソル (このレコードの手前)")).toBe(isReadAgain(frame));
+    }
+  });
+
   it("points at the asking part, and at every part that the step changes", () => {
     for (const { frame, markup } of examples.flatMap(drawn)) {
       // THEN
@@ -78,8 +91,8 @@ describe("Explanations", () => {
     );
 
     // THEN
-    expect(markup).toContain("カーソルの次の行");
-    expect(markup).not.toContain("カーソルの前の行");
+    expect(markup).toContain("直前に返した行の次の行");
+    expect(markup).not.toContain("直前に返した行の前の行");
     expect(markup).toContain('data-applies="7"');
     expect(markup).toContain('data-applies="otherwise"');
   });

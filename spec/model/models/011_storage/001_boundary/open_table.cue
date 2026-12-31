@@ -109,7 +109,7 @@ rules: {
 		]
 		source: [
 			{section: "開いたテーブル", lines: [92]},
-			{section: "ステートメントの実行", lines: [384, 385]},
+			{section: "ステートメントの実行", lines: [400, 401]},
 		]
 	}
 	"open-when-no-unused": {
@@ -136,7 +136,7 @@ rules: {
 		]
 		source: [
 			{section: "開いたテーブル", lines: [94]},
-			{section: "ステートメントの実行", lines: [386]},
+			{section: "ステートメントの実行", lines: [402]},
 		]
 	}
 	"reset-before-return": {
@@ -144,7 +144,10 @@ rules: {
 		shape: "reaction"
 		on:    "サーバーが、開いたテーブルをテーブルキャッシュに返す前に、リセットを要求する"
 		then:  "渡されたインデックス条件とレコードバッファを捨てる"
-		notes: ["AUTO_INCREMENT の開始値と増分を捨てない"]
+		notes: [
+			"AUTO_INCREMENT の開始値と増分を捨てない",
+			"8 行分のキャッシュに溜めた行を捨てない (次に位置を決め直す操作が捨てる)",
+		]
 		actor: "ストレージエンジン"
 		links: [
 			{to: "responsibilities.open-close", as: "refines"},
@@ -152,8 +155,9 @@ rules: {
 			{to: "flows.statement", part: "steps.reset"},
 			{to: "elements.recordBuffer"},
 			{to: "rules.explicit-value-parameters", from: "notes.1"},
+			{to: "rules.discard-stored-rows", from: "notes.2"},
 		]
-		source: {section: "開いたテーブル", lines: [95, 96, 97]}
+		source: {section: "開いたテーブル", lines: [95, 96, 97, 98]}
 	}
 	"reset-after-take": {
 		of:    "engine.openTable"
@@ -167,14 +171,14 @@ rules: {
 			{to: "flows.statement", part: "steps.reset-state"},
 			{to: "elements.engine.transaction"},
 		]
-		source: {section: "開いたテーブル", lines: [98, 99]}
+		source: {section: "開いたテーブル", lines: [99, 100]}
 	}
 	"unused-refers-format": {
 		of:        "engine.openTable"
 		shape:     "invariant"
 		statement: "未使用の開いたテーブルは、内部形式を参照し続ける"
 		links:     [{to: "elements.engine.format"}, {to: "rules.keep-format"}]
-		source:    {section: "開いたテーブル", lines: [100]}
+		source:    {section: "開いたテーブル", lines: [101]}
 	}
 	"keep-format": {
 		of:        "engine.format"
@@ -185,7 +189,7 @@ rules: {
 			{to: "responsibilities.open-close", as: "refines"},
 			{to: "rules.build-format"},
 		]
-		source: {section: "ステートメントの実行", lines: [387]}
+		source: {section: "ステートメントの実行", lines: [403]}
 	}
 	"full-scan-order": {
 		of:        "engine.openTable"
@@ -198,7 +202,7 @@ rules: {
 			{to: "rules.operations", part: "rows.全件走査を始める"},
 			{to: "rules.operations", part: "rows.全件走査の次の行を読む"},
 		]
-		source: {section: "開いたテーブル", lines: [101]}
+		source: {section: "開いたテーブル", lines: [102]}
 	}
 	"search-by-key-and-move": {
 		of:        "engine.openTable"
@@ -212,7 +216,7 @@ rules: {
 			{to: "rules.operations", part: "rows.次の行を読む"},
 			{to: "rules.operations", part: "rows.前の行を読む"},
 		]
-		source: {section: "開いたテーブル", lines: [102]}
+		source: {section: "開いたテーブル", lines: [103]}
 	}
 	"bind-to-transaction": {
 		of:         "engine.transaction"
@@ -226,7 +230,7 @@ rules: {
 			{to: "flows.statement", part: "steps.notify-end"},
 			{to: "elements.session"},
 		]
-		source: {section: "開いたテーブル", lines: [104, 105]}
+		source: {section: "開いたテーブル", lines: [105, 106]}
 	}
 	"return-error": {
 		of:        "engine"
@@ -240,7 +244,7 @@ rules: {
 			{to: "rules.wait-errors"},
 			{to: "elements.executor"},
 		]
-		source: {section: "ステートメントの実行", lines: [388]}
+		source: {section: "ステートメントの実行", lines: [404]}
 	}
 }
 
@@ -377,6 +381,6 @@ flows: {
 			}
 		}
 		links:  [{to: "rules.return-error"}]
-		source: {section: "ステートメントの実行", lines: [367, 368, 369, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381]}
+		source: {section: "ステートメントの実行", lines: [383, 384, 385, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397]}
 	}
 }

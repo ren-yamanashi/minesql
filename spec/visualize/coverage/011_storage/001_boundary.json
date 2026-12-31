@@ -237,7 +237,7 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
   },
   "rules.operations": {
-    "reason": "Not shown yet: a step shows the row of its own operation, which makes 10 of the 28 rows, without the operations that no step requests"
+    "reason": "Not shown yet: a step shows the row of its own operation, which makes 12 of the 31 rows, without the operations that no step requests"
   },
   "rules.pass-definition": {
     "pages": ["boundary-operate"]
@@ -362,6 +362,9 @@
   "rules.cursor-after-fill": {
     "pages": ["boundary-operate"]
   },
+  "rules.cursor-before-unmatched": {
+    "pages": ["boundary-operate"]
+  },
   "rules.forget-cursor": {
     "pages": ["boundary-operate"]
   },
@@ -400,6 +403,9 @@
   },
   "rules.locking-read": {
     "pages": ["boundary-operate"]
+  },
+  "rules.tell-lock-mode": {
+    "reason": "Not shown yet: the rule of the locking read names the mode that the server requests, without saying that the server tells it as the statement first uses the opened table"
   },
   "rules.begin-does-not-start": {
     "reason": "Left out: the simulation says that it has one statement outside of BEGIN at REPEATABLE READ"
@@ -454,6 +460,21 @@
   },
   "rules.who-checks-range-end": {
     "pages": ["boundary-operate"]
+  },
+  "rules.unlock-past-range-end": {
+    "reason": "Left out: the simulation says that it does not draw the request to release a row lock"
+  },
+  "rules.give-range-end": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.detach-range-end": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.backward-point-range": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.unique-point-range": {
+    "reason": "Not shown yet: the ranges of the simulation name the column a alone of the index (a, b), so that the server goes on after the first row"
   },
   "rules.range-end-by-engine-condition": {
     "pages": ["boundary-operate"]

@@ -25,6 +25,7 @@ export type Focus =
   | "cursor"
   | "rowCache"
   | "condition"
+  | "rangeEnd"
   | "buffer"
   | "transaction";
 

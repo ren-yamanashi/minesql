@@ -17,7 +17,7 @@ rules: {
 			{to: "flows.startup", part: "steps.instruct-post-recovery"},
 			{to: "flows.startup", part: "steps.accept", from: "notes.1"},
 		]
-		source: {section: "起動とリカバリ", lines: [407, 408]}
+		source: {section: "起動とリカバリ", lines: [423, 424]}
 	}
 }
 
@@ -126,6 +126,6 @@ flows: {
 				links: [{to: "rules.startup-order", part: "notes.1"}]
 			}
 		}
-		source: {section: "起動とリカバリ", lines: [396, 397, 398, 399, 400, 401, 402, 403, 404]}
+		source: {section: "起動とリカバリ", lines: [412, 413, 414, 415, 416, 417, 418, 419, 420]}
 	}
 }

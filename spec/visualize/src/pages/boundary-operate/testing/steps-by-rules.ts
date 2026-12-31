@@ -45,13 +45,18 @@ export function stepsBefore(conditions: Conditions): Step[] {
     ...(hasCondition ? [access("インデックス条件を渡す")] : []),
     access("使うインデックスを決める"),
     ...(wantsBuffer ? [asked, ...given] : []),
+    ...(conditions.isBackward ? [] : [access("範囲の終わりを渡す", "give-range-end/cases.1")]),
   ];
 }
 
 /** The steps after the last call for a row. */
 export function stepsAfter(conditions: Conditions): Step[] {
   return [
-    ...(hasBuffer(conditions) ? [{ path: [], request: "走査を終える", rules: ["detach-record-buffer"] }] : []),
+    access(
+      "インデックスの走査を終える",
+      ...(hasBuffer(conditions) ? ["detach-record-buffer"] : []),
+      ...(conditions.isBackward ? [] : ["detach-range-end"]),
+    ),
     { path: ["notify-end"], request: "ステートメントの終わりを知らせる", rules: ["bind-to-transaction"] },
     { path: ["is-outside:yes", "commit"], rules: ["autocommit"] },
     { path: ["reset"], request: RESET_BEFORE, rules: [`operations/rows.${RESET_BEFORE}`, "reset-before-return"] },

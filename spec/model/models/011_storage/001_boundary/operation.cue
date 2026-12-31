@@ -11,7 +11,7 @@ terms: {
 			{to: "rules.operations", part: "rows.行の位置を取る"},
 			{to: "rules.position-from-row"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [123]}
+		source: {section: "開いたテーブルへの操作", lines: [126]}
 	}
 }
 
@@ -25,13 +25,15 @@ rules: {
 		rows: [
 			{key: ["全件走査を始める"], value: ["なし", "なし", "使えないインデックス"]},
 			{key: ["全件走査の次の行を読む"], value: ["なし", "主キーの順で次の行", "終わり"]},
+			{key: ["全件走査を終える"], value: ["なし", "なし", "なし"]},
 			{key: ["使うインデックスを決める"], value: ["インデックス", "なし", "使えないインデックス"]},
 			{key: ["キーで探す"], value: ["キーか、その前方のカラム、探し方", "見つけた行", "見つからない、使えないインデックス"]},
 			{key: ["先頭の行を読む"], value: ["なし", "インデックスの最初の行", "終わり"]},
 			{key: ["末尾の行を読む"], value: ["なし", "インデックスの最後の行", "終わり"]},
-			{key: ["次の行を読む"], value: ["なし", "カーソルの次の行", "終わり"]},
-			{key: ["前の行を読む"], value: ["なし", "カーソルの前の行", "終わり"]},
+			{key: ["次の行を読む"], value: ["なし", "直前に返した行の次の行", "終わり"]},
+			{key: ["前の行を読む"], value: ["なし", "直前に返した行の前の行", "終わり"]},
 			{key: ["同じキーの次の行を読む"], value: ["なし", "最後に探したキーと一致する次の行", "終わり"]},
+			{key: ["インデックスの走査を終える"], value: ["なし", "なし", "なし"]},
 			{key: ["行の位置を取る"], value: ["直前に読んだ行", "行の位置 (主キーの値)", "なし"]},
 			{key: ["位置で読み直す"], value: ["行の位置", "その位置の行", "見つからない"]},
 			{key: ["行を挿入する"], value: ["行", "なし", "重複キー、参照する親がない"]},
@@ -43,6 +45,7 @@ rules: {
 			{key: ["インデックス条件を渡す"], value: ["インデックスと条件", "なし", "なし"]},
 			{key: ["レコードバッファを使えるかを問う"], value: ["なし", "使えるか", "なし"]},
 			{key: ["レコードバッファを渡す"], value: ["レコードバッファ", "なし", "なし"]},
+			{key: ["範囲の終わりを渡す"], value: ["範囲の終わりのキー、キーを含むか、走査の向き", "なし", "なし"]},
 			{key: ["リセットする (テーブルキャッシュに返す前)"], value: ["なし", "なし", "なし"]},
 			{key: ["状態をリセットする (テーブルキャッシュから取った後)"], value: ["なし", "なし", "なし"]},
 			{key: ["範囲の行数を見積もる"], value: ["インデックスと範囲", "見積もった行数", "なし"]},
@@ -71,12 +74,15 @@ rules: {
 			{to: "rules.range-end-by-engine-condition", from: "rows.インデックス条件を渡す"},
 			{to: "rules.give-record-buffer", from: "rows.レコードバッファを使えるかを問う"},
 			{to: "rules.give-record-buffer", from: "rows.レコードバッファを渡す"},
+			{to: "rules.give-range-end", from: "rows.範囲の終わりを渡す"},
+			{to: "rules.detach-record-buffer", from: "rows.インデックスの走査を終える"},
+			{to: "rules.detach-record-buffer", from: "rows.全件走査を終える"},
 			{to: "rules.returned-statistics", from: "rows.統計を取る"},
 			{to: "rules.first-value", from: "rows.AUTO_INCREMENT の値を予約する"},
 			{to: "rules.sampling-read", from: "rows.サンプリングの読み取りを始める"},
 			{to: "rules.sampling-read", from: "rows.サンプリングの次の行を読む"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: list.Concat([[110], list.Range(114, 142, 1)])}
+		source: {section: "開いたテーブルへの操作", lines: list.Concat([[111], list.Range(115, 146, 1)])}
 	}
 	"wait-errors": {
 		of:        "engine.openTable"
@@ -86,7 +92,7 @@ rules: {
 		actor:     "ストレージエンジン"
 		refs:      [{kind: "module", target: "011_storage/008_lock"}]
 		links:     [{to: "rules.operations", as: "refines"}, {to: "elements.lock"}]
-		source:    {section: "開いたテーブルへの操作", lines: [142]}
+		source:    {section: "開いたテーブルへの操作", lines: [146]}
 	}
 	"write-at-cursor": {
 		of:        "engine.openTable"
@@ -98,7 +104,7 @@ rules: {
 			{to: "elements.engine.openTable", part: "attributes.カーソルの位置"},
 			{to: "rules.prefetch-reads"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [143]}
+		source: {section: "開いたテーブルへの操作", lines: [147]}
 	}
 	"write-changed-columns": {
 		of:        "engine.openTable"
@@ -107,7 +113,7 @@ rules: {
 		statement: "ストレージエンジンが変更前と変更後の行を比べて、変わったカラムだけを書く"
 		actor:     "ストレージエンジン"
 		links:     [{to: "rules.operations", part: "rows.行を更新する", as: "refines"}]
-		source:    {section: "開いたテーブルへの操作", lines: [144]}
+		source:    {section: "開いたテーブルへの操作", lines: [148]}
 	}
 	"no-semi-consistent-reread": {
 		of:        "engine.openTable"
@@ -118,7 +124,7 @@ rules: {
 			{to: "rules.operations", part: "rows.位置で読み直す", as: "refines"},
 			{to: "rules.operations", part: "rows.semi-consistent read を試すか伝える"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [145]}
+		source: {section: "開いたテーブルへの操作", lines: [149]}
 	}
 	"search-mode": {
 		of:     "engine.openTable"
@@ -143,7 +149,7 @@ rules: {
 			{to: "rules.move-without-limit"},
 			{to: "elements.btree"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: list.Concat([[147], list.Range(151, 158, 1)])}
+		source: {section: "開いたテーブルへの操作", lines: list.Concat([[151], list.Range(155, 162, 1)])}
 	}
 	"compare-given-columns": {
 		of:        "engine.openTable"
@@ -152,7 +158,7 @@ rules: {
 		statement: "渡したカラムだけで比べる"
 		notes:     ["渡したカラムの値が同じレコードどうしの大小は、残りのカラム (セカンダリインデックスでは主キーのカラムを含む) も比べて決める"]
 		links:     [{to: "rules.search-mode", as: "refines"}]
-		source:    {section: "開いたテーブルへの操作", lines: [158, 159]}
+		source:    {section: "開いたテーブルへの操作", lines: [162, 163]}
 	}
 	"search-of-operations": {
 		of:     "engine.openTable"
@@ -173,7 +179,7 @@ rules: {
 			{to: "rules.search-mode", part: "rows.より小さい", from: "rows.末尾の行を読む"},
 			{to: "rules.search-mode", part: "rows.一致", from: "rows.位置で読み直す"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [160, 161]}
+		source: {section: "開いたテーブルへの操作", lines: [164, 165]}
 	}
 	"move-without-limit": {
 		of:        "engine.openTable"
@@ -184,7 +190,7 @@ rules: {
 			{to: "rules.operations", part: "rows.前の行を読む", as: "refines"},
 			{to: "rules.search-mode"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [162]}
+		source: {section: "開いたテーブルへの操作", lines: [166]}
 	}
 	"mrr": {
 		of:         "engine.openTable"
@@ -201,7 +207,7 @@ rules: {
 			{to: "rules.operations", part: "rows.位置で読み直す"},
 			{to: "terms.row-position"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [182, 183, 184]}
+		source: {section: "開いたテーブルへの操作", lines: [195, 196, 197]}
 	}
 	"position-file": {
 		of:        "engine.openTable"
@@ -213,7 +219,7 @@ rules: {
 			{to: "rules.operations", part: "rows.位置で読み直す"},
 			{to: "rules.mrr"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [185]}
+		source: {section: "開いたテーブルへの操作", lines: [198]}
 	}
 	"sampling-read": {
 		of:        "engine.openTable"
@@ -233,6 +239,6 @@ rules: {
 			{to: "rules.operations", part: "rows.サンプリングの読み取りを終える"},
 			{to: "elements.optimizer"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [186, 187, 188, 189]}
+		source: {section: "開いたテーブルへの操作", lines: [199, 200, 201, 202]}
 	}
 }

@@ -28,6 +28,7 @@ const requested = (conditions: Conditions, { operation, moves }: Call): string[]
   `operations/rows.${operation}`,
   ...(moves === 0 ? ["search-by-key-and-move"] : []),
   ...(moves === 0 || isExact(conditions) ? [`search-mode/rows.${searchModeOf(conditions)}`] : []),
+  ...(conditions.isPoint && conditions.isBackward ? ["backward-point-range/otherwise"] : []),
 ];
 
 const returned = (conditions: Conditions, { moves }: Call): string[] => [
@@ -75,6 +76,7 @@ function filling(conditions: Conditions, call: Call, { row, stop }: Reading): st
 /** Where the cursor stands after a call that prefetches, and that the next such call goes on from there. */
 function cursorAfter(conditions: Conditions, { moves }: Call, { isFilling, row, stop }: Reading): string[] {
   if (stop === "range-end" && !conditions.hasCondition) return ["forget-cursor"];
+  if (stop === "mismatch") return isFilling ? ["cursor-before-unmatched"] : [];
   const goesOn = moves > 0 && isPrefetching(conditions, moves - 1);
   return isFilling && (row !== undefined || goesOn) ? ["cursor-after-fill"] : [];
 }

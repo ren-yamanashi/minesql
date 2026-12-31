@@ -27,6 +27,7 @@ const TITLES: Record<string, string> = {
   "stop-filling": "溜めるのを止めるとき",
   "stopped-call-result": "溜めるのを止めた呼び出しが返すもの",
   "cursor-after-fill": "溜める呼び出しの後の、カーソルの位置",
+  "cursor-before-unmatched": "探したキーと一致しないレコードで止まった後の、カーソルの位置",
   "forget-cursor": "範囲の終わりを越えて止まった後の、カーソルの位置",
   "discard-stored-rows": "溜めた行を捨てる操作",
   "cache-ignores-range-end": "8 行分のキャッシュと範囲の終わり",
@@ -35,6 +36,9 @@ const TITLES: Record<string, string> = {
   "server-does-not-read-buffer": "レコードバッファとサーバー",
   "detach-record-buffer": "レコードバッファが外れるとき",
   "who-checks-range-end": "範囲の終わりを判定する側",
+  "give-range-end": "範囲の終わりを渡すか",
+  "detach-range-end": "範囲の終わりが外れるとき",
+  "backward-point-range": "逆順の走査での、1 点の範囲の読み方",
   "range-end-by-engine-condition": "インデックス条件を渡した走査で、範囲の終わりを越えたとき",
   "range-end-by-engine-buffer": "レコードバッファを渡した昇順の走査で、範囲の終わりを越えたとき",
 };
