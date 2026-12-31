@@ -222,6 +222,23 @@ describe("run", () => {
     expect(valuesOf(last(frames))).toEqual([103, 104, 201, 202]);
   });
 
+  it("ハッシュの上限を超えたとき、ダーティーページが 1 枚だけでも、空にする前にデータファイルに書く", () => {
+    // GIVEN ページ 7 の変更だけがデータファイルに届いていない
+    const changes = [change(1, 10), change(1, 20), change(1, 10), change(1, 20), commit(1), change(2, 30)];
+    const written = (["page4", "undo1", "undo2", "header"] as const).map(write);
+    const server = after(startServer(), [...changes, change(2, 40), commit(2), sync, ...written, crash]);
+
+    // WHEN
+    const frames = run(server, start);
+
+    // THEN
+    const emptied = frames.find(({ text }) => text === "バッファプールとハッシュを空にする")?.server as Server;
+    expect(PAGES.filter((id) => emptied.disk.pages[id] !== server.disk.pages[id])).toEqual(["page7"]);
+    expect(rowOf(emptied, 30).value).toBe(201);
+    expect(emptied.disk.pages.page7.lsn).toBe(FIRST_LSN + 130);
+    expect(valuesOf(last(frames))).toEqual([103, 104, 201, 202]);
+  });
+
   it("ハッシュの上限を超えた後の続きでも、区切りまで読めない mini-transaction を捨てる", () => {
     // GIVEN 上限を超える量のレコードの後に、コミットの 3 個のうち 1 個だけが同期される
     const changes = [change(1, 10), change(1, 20), change(1, 10), change(1, 20), commit(1), change(2, 30)];
