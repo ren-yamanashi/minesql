@@ -7,6 +7,7 @@ import { ruleTitle } from "../rule-title";
 import { TABLE } from "../scale";
 import { type Conditions, type OpenedTable, sqlOf } from "../server";
 import { callsOf, hasBuffer } from "../testing/by-rules";
+import { saidIn, toSay } from "../testing/notes-by-rules";
 import { everyStatement, play, scenes } from "../testing/play";
 import { rulesOfCall } from "../testing/rules-of-call";
 import { actorOf, rulesIn, stepOf, stepsAfter, stepsBefore } from "../testing/steps-by-rules";
@@ -111,6 +112,52 @@ describe("run", { timeout: 60_000 }, () => {
     });
   });
 
+  it("says of each call what the storage engine did, and why it prefetched or not", () => {
+    return everyStatement(({ conditions, table, calls }) => {
+      // GIVEN
+      const left = leftOf(conditions, table).length;
+
+      // THEN
+      expect(calls.map(({ note }) => saidIn(note))).toEqual(
+        callsOf(conditions, table).map((call) => toSay(conditions, table, call, left)),
+      );
+    });
+  });
+
+  it("writes on the border the row that the server receives, and adds none at the end of the rows", () => {
+    return everyStatement(({ table, frames, calls }) => {
+      const first = frames.indexOf(calls[0]);
+      for (const [at, { request, server }] of calls.entries()) {
+        // GIVEN
+        const before = frames[first + at - 1].server.received;
+        const row = server.received.at(-1);
+
+        // THEN
+        if (request?.gives?.isEnd) {
+          expect(server.received).toEqual(before);
+          expect(["終わり", "見つからない"]).toContain(request.gives.text);
+        } else {
+          expect(server.received).toEqual([...before, row]);
+          expect(request?.gives?.text).toBe(`a = ${table.records[row!].a}、b = ${table.records[row!].b} の行`);
+        }
+      }
+    });
+  });
+
+  it("points in each call at the place of the stored rows only where they change", () => {
+    return everyStatement(({ frames, calls }) => {
+      const first = frames.indexOf(calls[0]);
+      for (const [at, frame] of calls.entries()) {
+        // GIVEN
+        const [before, after] = [openedOf(frames[first + at - 1]), openedOf(frame)];
+
+        // THEN
+        expect(frame.focus.includes("rowCache")).toBe(before.rowCache.join() !== after.rowCache.join());
+        expect(frame.focus.includes("buffer")).toBe(before.buffer?.join() !== after.buffer?.join());
+      }
+    });
+  });
+
   it("goes through the flow of the statement around the calls, with the rules of each step", () => {
     return everyStatement(({ conditions, frames, calls }) => {
       // GIVEN
@@ -201,6 +248,7 @@ describe("run", { timeout: 60_000 }, () => {
         expect(server.opened?.buffer !== undefined).toBe(buffer >= 0 && at >= buffer && at <= last);
         if (at < first) expect(server.opened?.rowCache ?? []).toEqual(leftOf(conditions, table));
         if (at < first) expect(server.opened?.cursor).toBeUndefined();
+        if (at < first) expect(server.opened?.isOver ?? false).toBe(false);
         if (at > last) expect(server.opened?.rowCache).toEqual(hasBuffer(conditions) ? [] : left);
       }
     });
