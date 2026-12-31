@@ -80,7 +80,8 @@ export function callsOf(conditions: Conditions, table: Table): Call[] {
     let call: Call;
     if (before !== undefined && before.stored.length > 0) {
       call = { ...common, kind: "stored", read: [], row: before.stored[0], stored: before.stored.slice(1) };
-    } else if (hasBuffer(conditions) && !conditions.isBackward && calls.some(({ stop }) => stop === 3)) {
+    } else if (hasBuffer(conditions) && calls.some(({ stop }) => stop === 3)) {
+      // In both directions, since the storage engine stops past the end only where it is the one that compares
       call = { ...common, kind: "over", read: [], stored: [] };
     } else {
       const isFilling = isFillingAt(moves);

@@ -39,14 +39,19 @@ const returned = (conditions: Conditions, { moves }: Call): string[] => [
 /** Who compares with the end of the range in a call that reads the B+Tree. */
 function comparison(conditions: Conditions, { moves }: Call, { read, row }: Reading): string[] {
   if (isExact(conditions) && moves > 0) return ["who-checks-range-end/cases.1"];
+  if (row !== undefined && isByBoth(conditions)) return ["who-checks-range-end/notes.2"];
   if (!engineCompares(conditions)) return row === undefined ? [] : ["who-checks-range-end/otherwise"];
   if (read.length === 0) return [];
   return [`who-checks-range-end/${conditions.hasCondition ? "cases.2" : "cases.3"}`];
 }
 
+/** Whether the server compares each row that it receives, though the storage engine compares as well. */
+const isByBoth = ({ hasCondition, isBackward }: Conditions): boolean => hasCondition && isBackward;
+
 /** Who compares in a call that returns a stored row. The storage engine has compared the row as it stored it. */
 function comparisonOfStored(conditions: Conditions): string[] {
   if (isExact(conditions)) return ["who-checks-range-end/cases.1"];
+  if (isByBoth(conditions)) return ["who-checks-range-end/notes.2"];
   return engineCompares(conditions) ? [] : ["who-checks-range-end/otherwise"];
 }
 
@@ -83,11 +88,8 @@ function cursorAfter(conditions: Conditions, { moves }: Call, { isFilling, row, 
 
 function rangeEnd(conditions: Conditions, { row, stop }: Reading): string[] {
   if (stop !== "range-end") return [];
-  const isByBuffer = getsBuffer(conditions) && !conditions.isBackward;
-  return [
-    ...(conditions.hasCondition ? [`range-end-by-engine-condition/rows.${row === undefined ? 2 : 1}`] : []),
-    ...(isByBuffer ? [`range-end-by-engine-buffer/rows.${row === undefined ? 1 : 2}`] : []),
-  ];
+  if (conditions.hasCondition) return [`range-end-by-engine-condition/rows.${row === undefined ? 2 : 1}`];
+  return [`range-end-by-engine-buffer/rows.${row === undefined ? 1 : 2}`];
 }
 
 /** The rules of a call that reads the B+Tree. */
@@ -124,7 +126,8 @@ export function rulesOfStoredRow(conditions: Conditions, call: Call): RuleRef[] 
 export function rulesOfOver(conditions: Conditions, call: Call): RuleRef[] {
   return [
     ...requested(conditions, call),
-    "range-end-by-engine-buffer/rows.2",
-    ...(conditions.hasCondition ? [] : ["forget-cursor"]),
+    ...(conditions.hasCondition
+      ? ["range-end-by-engine-condition/notes.1"]
+      : ["range-end-by-engine-buffer/rows.2", "forget-cursor"]),
   ].map(ruleRef);
 }

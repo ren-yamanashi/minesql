@@ -36,7 +36,8 @@ function endWithoutReading(conditions: Conditions, call: Call): Done {
     read: [],
     rules: rulesOfOver(conditions, call),
     texts: ["前の呼び出しで範囲の終わりを越えて止まったので、B+Tree を読まずに終わりを返す"],
-    focus: ["cursor"],
+    // With an index condition the place of the cursor is kept, and the call does not go on from it
+    focus: [conditions.hasCondition ? "rangeEnd" : "cursor"],
   };
 }
 

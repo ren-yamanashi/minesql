@@ -34,8 +34,8 @@ const PARTS: Record<string, string[]> = {
   "stopped-call-result": ["rows.1", "rows.2"],
   "give-record-buffer": ["rows.1", "rows.2"],
   "give-range-end": ["cases.1", "cases.2"],
-  "who-checks-range-end": ["cases.1", "cases.2", "cases.3", "otherwise"],
-  "range-end-by-engine-condition": ["rows.1", "rows.2"],
+  "who-checks-range-end": ["cases.1", "cases.2", "cases.3", "otherwise", "notes.2"],
+  "range-end-by-engine-condition": ["rows.1", "rows.2", "notes.1"],
   "range-end-by-engine-buffer": ["rows.1", "rows.2"],
 };
 
@@ -597,22 +597,46 @@ describe("the examples", () => {
     // GIVEN
     const move = "operations/rows.前の行を読む";
     const engine = "who-checks-range-end/cases.2";
+    const both = "who-checks-range-end/notes.2";
     const ended = ["stop-filling/cases.3", "stopped-call-result/rows.2", "cursor-after-fill"];
 
     // WHEN
     const shown = rulesInCalls(conditionsWith({ isBackward: true, hasCondition: true }));
     const point = rulesInCalls(conditionsWith({ isBackward: true, hasCondition: true, isPoint: true }));
-    const buffer = rulesInCalls(conditionsWith({ isBackward: true, hasCondition: true, wantsBuffer: true }));
 
     // THEN
-    expect(shown[1]).toEqual(sorted(move, "move-without-limit", engine, ...RETURNED));
-    expect(shown[4]).toEqual(expect.arrayContaining([engine, "range-end-by-engine-condition/rows.1"]));
+    expect(shown[1]).toEqual(sorted(move, "move-without-limit", both, ...RETURNED));
+    expect(shown[4]).toEqual(expect.arrayContaining([both, "range-end-by-engine-condition/rows.1"]));
+    expect(shown[5]).toEqual(
+      sorted(move, "move-without-limit", "return-stored-row", "prefetch-rows", both, ...RETURNED),
+    );
     expect(shown.at(-1)).toEqual(sorted(move, ...ended, engine, "range-end-by-engine-condition/rows.2"));
     expect(point.at(-1)).toEqual(
       sorted(move, "backward-point-range/otherwise", engine, "range-end-by-engine-condition/rows.2"),
     );
-    // The end without the B+Tree is of a record buffer in a scan from the lower end alone
-    expect(buffer.at(-1)).toEqual(sorted(move, ...ended, engine, "range-end-by-engine-condition/rows.2"));
+  });
+
+  it("ends without the B+Tree in both directions with an index condition and a record buffer", () => {
+    for (const isBackward of [false, true]) {
+      // GIVEN
+      const conditions = conditionsWith({ isBackward, hasCondition: true, wantsBuffer: true });
+
+      // WHEN
+      const { calls } = play({ conditions, table: TABLE });
+      const shown = calls.map(rulesIn);
+
+      // THEN
+      const stopped = shown.filter((list) => list.includes("range-end-by-engine-condition/rows.1"));
+      expect(stopped).toHaveLength(1);
+      expect(shown.at(-1)).toEqual(
+        sorted(`operations/rows.${isBackward ? "前" : "次"}の行を読む`, "range-end-by-engine-condition/notes.1"),
+      );
+      expect(shown.flat().filter((one) => one.startsWith("range-end-by-engine-buffer"))).toEqual([]);
+      expect(calls.at(-1)?.read).toEqual([]);
+      expect(calls.at(-1)?.request?.gives?.isEnd).toBe(true);
+      expect(openedOf(calls.at(-1)!).cursor).toBeDefined();
+      expect(calls.at(-1)?.focus).toEqual(["rangeEnd"]);
+    }
   });
 
   it("shows no rule of the prefetch but that a locking read has none", () => {

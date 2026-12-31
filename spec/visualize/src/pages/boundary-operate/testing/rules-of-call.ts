@@ -21,6 +21,8 @@ function whoChecks(facts: Facts): string | false {
   const { conditions, call } = facts;
   if (call.kind === "over") return false;
   if (isEquality(conditions) && !isSearch(facts)) return "cases.1";
+  // The second note: from the upper end the server compares each row too, also a stored one
+  if (conditions.hasCondition && conditions.isBackward && hasRow(facts)) return "notes.2";
   // The storage engine compares a record as it reads it, and not again as it returns the stored row
   if (engineCompares(conditions)) return call.read.length > 0 && (conditions.hasCondition ? "cases.2" : "cases.3");
   return hasRow(facts) && "otherwise";
@@ -64,11 +66,16 @@ const APPLIES: Record<string, Applies> = {
   "backward-point-range": ({ conditions }) => conditions.isPoint && conditions.isBackward && "otherwise",
   "forget-cursor": ({ conditions, call }) => (call.stop === 3 || call.kind === "over") && !conditions.hasCondition,
   "who-checks-range-end": whoChecks,
-  "range-end-by-engine-condition": (facts) =>
-    isRead(facts) && facts.call.stop === 3 && facts.conditions.hasCondition && row(hasRow(facts)),
+  "range-end-by-engine-condition": (facts) => {
+    if (!facts.conditions.hasCondition) return false;
+    if (facts.call.kind === "over") return "notes.1";
+    return isRead(facts) && facts.call.stop === 3 && row(hasRow(facts));
+  },
+  // It refines the third case of who checks, which a scan with an index condition does not come to
   "range-end-by-engine-buffer": (facts) => {
-    if (facts.call.kind === "over") return "rows.2";
     const { conditions, call } = facts;
+    if (conditions.hasCondition) return false;
+    if (call.kind === "over") return "rows.2";
     return call.stop === 3 && hasBuffer(conditions) && !conditions.isBackward && row(!hasRow(facts));
   },
 };

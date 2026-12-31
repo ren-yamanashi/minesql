@@ -82,7 +82,7 @@ export function readTree(conditions: Conditions, table: Table, from: number, mov
     stop,
     isFilling,
     cursor: last === undefined || isForgotten ? undefined : { at: last, isReadAgain: stop === "mismatch" },
-    isOver: stop === "range-end" && getsBuffer(conditions) && !isBackward,
+    isOver: stop === "range-end" && getsBuffer(conditions),
   };
 }
 

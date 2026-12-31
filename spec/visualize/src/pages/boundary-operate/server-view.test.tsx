@@ -101,6 +101,15 @@ describe("Explanations", () => {
     expect(placeOf(ruleOf("stop-filling")!, "cases.2")).toBe("2");
     expect(placeOf(ruleOf("search-mode")!, "rows.一致")).toBe("1");
   });
+
+  it("names the note that applies apart from the case of the same number", () => {
+    // WHEN
+    const markup = renderToStaticMarkup(<Explanations rules={[{ rule: "who-checks-range-end", part: "notes.2" }]} />);
+
+    // THEN
+    expect(markup).toContain('data-applies="notes.2"');
+    expect(markup).toContain("インデックス条件を渡しても、サーバーも行を受け取るたびに比べる");
+  });
 });
 
 describe("changed", () => {
