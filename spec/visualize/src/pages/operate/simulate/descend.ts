@@ -9,6 +9,9 @@ export type LeafLatch = { mode: "S" | "X"; path?: Visit[]; takesLeft?: boolean }
 
 export const pageText = (node: TreeNode): string => `ページ ${node.page}`;
 
+/** The rule for a page latch that an operation takes while it has one of the same level. */
+export const SAME_LEVEL: RuleRef = { rule: "latch-order-same-level" };
+
 export const IN_LEAF = {
   LE: "検索のモード LE で探す",
   GE: "検索のモード GE で探す",
@@ -53,6 +56,7 @@ function latchNode(trace: Trace, id: string, leaf: LeafLatch, path: Visit[], abo
   const pagesAbove = above.map((one) => pageText(findNode(trace.tree, one))).join("、");
   const held = above.length === 0 ? "" : `通ってきた${pagesAbove} のラッチは、まだ持っている。`;
   const { left } = neighbours(trace.tree, id);
+  const tookLeft = isLeaf && leaf.takesLeft === true && left !== undefined;
   if (isLeaf && leaf.takesLeft && left !== undefined) {
     trace.take(left.id, mode);
     trace.show({
@@ -69,6 +73,10 @@ function latchNode(trace: Trace, id: string, leaf: LeafLatch, path: Visit[], abo
     note: isWrite
       ? `${held}${pageText(node)} を書き換えるので X で取る。持っている間、ほかの操作は${pageText(node)} を読むことも書き換えることもできない`
       : `${held}${pageText(node)} を読むだけなので S で取る。ほかの操作も、同時に${pageText(node)} を読める`,
+    rules:
+      above.length === 0
+        ? [{ rule: "search-from-root" }]
+        : [{ rule: "latch-order" }, ...(tookLeft ? [SAME_LEVEL] : [])],
     changeMode: isWrite ? "optimistic" : undefined,
     focus: { nodes: [id], via: above.length === 0 ? undefined : [id] },
   });
@@ -122,6 +130,13 @@ export function descend(trace: Trace, route: string[], key: number, mode: keyof 
   trace.show({
     path: visits("search", "changes-structure:no", "tree-latch-s"),
     note: "ツリー全体に 1 つあるラッチ。S は S とも SX とも同時に持てるので、ほかの操作と並行して進められる",
+    rules: [
+      {
+        rule: "latch-by-operation",
+        part: leaf.mode === "X" ? "rows.リーフノードだけの挿入・削除 (楽観モード)" : "rows.検索と走査",
+      },
+      { rule: "sx-compatibility", part: "rows.S" },
+    ],
   });
   latchNode(trace, route[0], leaf, visits("search", "start"));
   route.slice(0, -1).forEach((id, at) => {
@@ -149,7 +164,7 @@ export function moveToNext(trace: Trace, from: string, to: string, mode: "S" | "
     path: visits("move-to-next-leaf", "latch-next"),
     text: `隣のリーフノードのページラッチを ${mode} で取る`,
     note: `前後のつながりを使って、隣の${next} へ移る。ルートノードから探し直すことはしない`,
-    rules: [{ rule: "scan-forward" }],
+    rules: [{ rule: "scan-forward" }, SAME_LEVEL],
     focus: { nodes: [from, to] },
   });
   trace.release(from);
