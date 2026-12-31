@@ -357,7 +357,7 @@
     "pages": ["tablespace-overview"]
   },
   "rules.first-page-versions": {
-    "reason": "Not shown yet: the overview draws the previous and the next page number in the header of every page, without what the first page has there"
+    "pages": ["tablespace-file-operate"]
   },
   "rules.leading-pages": {
     "pages": ["tablespace-overview", "tablespace-questions", "tablespace-file-operate"]
@@ -471,7 +471,7 @@
     "pages": ["tablespace-questions"]
   },
   "rules.no-page-number": {
-    "reason": "Not shown yet: no page shows the value of a page number that points at no page"
+    "pages": ["tablespace-operate"]
   },
   "rules.page-size": {
     "pages": ["tablespace-overview", "tablespace-questions"]

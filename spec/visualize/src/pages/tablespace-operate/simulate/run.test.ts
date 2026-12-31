@@ -254,7 +254,7 @@ describe("run", () => {
     expect(filled.map(({ note }) => note)).toEqual([
       "extent 1、2、3、4、5 の extent 記述子を初期化する。segment ID は 0、状態は FREE、node は「なし」にする。ビットマップは全ビットを 1 にする。extent 1、2、3、5 を FREE リストに追加する。extent 4 は先頭が記述子ページなので、FREE_FRAG リストに登録する。フリーリミットは 48 に進む",
     ]);
-    expect(filled.map((frame) => rulesOf([frame]))).toEqual([["fill", "descriptor-init"]]);
+    expect(filled.map((frame) => rulesOf([frame]))).toEqual([["fill", "descriptor-init", "no-page-number"]]);
   });
 
   it("shows no value of an extent descriptor when a fill finds no extent in the file", () => {
@@ -513,6 +513,7 @@ describe("run", () => {
 
         // THEN
         expect(rulesOf([frame]).includes("descriptor-init")).toBe(extents.length > 0);
+        expect(rulesOf([frame]).includes("no-page-number")).toBe(extents.length > 0);
         expect(frame.focus?.extents).toEqual(extents);
         for (const extent of extents) {
           const isDescribed = hasDescriptorPage(extent);
