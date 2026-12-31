@@ -1,17 +1,19 @@
-import { copiedLsn, currentLsn, type Log, type Transaction } from "./log";
+import { copiedLsn, currentLsn, type Log, type MtrKind, type Transaction } from "./log";
 import { CARD, CHIP, HEIGHT, ROW, WIDTH } from "./place";
 import type { Focus } from "./simulate/trace";
 import { Strip } from "./strip";
 import "./log-view.css";
 
-function stateText({ state, latched, commitLsn }: Transaction): string {
+/** `last` is the kind of the last mini-transaction of the transaction, or nothing before its first one. */
+function stateText({ state, latched, commitLsn }: Transaction, last?: MtrKind): string {
   switch (state) {
     case "idle":
       return "まだ何も変更していない";
     case "copying":
       return `${latched} の X ラッチを持ち、まだコピーしていない`;
     case "active":
-      return latched === undefined ? "変更した。まだコミットしていない" : `${latched} の X ラッチを持つ`;
+      if (latched !== undefined) return `${latched} の X ラッチを持つ`;
+      return last === "undo" ? "undo ログレコードを書いた。まだコミットしていない" : "変更した。まだコミットしていない";
     case "waiting":
       return `LSN ${commitLsn} までの同期を待っている`;
     case "committed":
@@ -19,7 +21,7 @@ function stateText({ state, latched, commitLsn }: Transaction): string {
   }
 }
 
-function Card({ transaction, isFocused }: { transaction: Transaction; isFocused: boolean }) {
+function Card({ transaction, last, isFocused }: { transaction: Transaction; last?: MtrKind; isFocused: boolean }) {
   const { id, state } = transaction;
   const x = ROW.x + (id - 1) * (CARD.width + CARD.gap);
   return (
@@ -29,7 +31,7 @@ function Card({ transaction, isFocused }: { transaction: Transaction; isFocused:
         トランザクション {id} (T{id})
       </text>
       <text x={x + 12} y={CARD.y + 43}>
-        {stateText(transaction)}
+        {stateText(transaction, last)}
       </text>
     </g>
   );
@@ -46,7 +48,12 @@ export function LogView({ log, focus = {} }: { log: Log; focus?: Focus }) {
           トランザクション
         </text>
         {log.transactions.map((one) => (
-          <Card key={one.id} transaction={one} isFocused={focus.transactions?.includes(one.id) ?? false} />
+          <Card
+            key={one.id}
+            transaction={one}
+            last={log.mtrs.findLast(({ by }) => by === one.id)?.kind}
+            isFocused={focus.transactions?.includes(one.id) ?? false}
+          />
         ))}
 
         <rect
@@ -68,7 +75,7 @@ export function LogView({ log, focus = {} }: { log: Log; focus?: Focus }) {
             ダーティーページは無い
           </text>
         )}
-        {log.flush.map(({ page, lsn }, at) => (
+        {log.flush.map(({ page, lsn, newest }, at) => (
           <g key={page} className={`redo-chip${isLost ? " is-lost" : ""}`}>
             <rect x={ROW.x + at * (CHIP.width + CHIP.gap)} y={CHIP.y} width={CHIP.width} height={CHIP.height} rx="4" />
             <text x={ROW.x + at * (CHIP.width + CHIP.gap) + CHIP.width / 2} y={CHIP.y + 15}>
@@ -76,6 +83,9 @@ export function LogView({ log, focus = {} }: { log: Log; focus?: Focus }) {
             </text>
             <text x={ROW.x + at * (CHIP.width + CHIP.gap) + CHIP.width / 2} y={CHIP.y + 30}>
               最初の変更の LSN {lsn}
+            </text>
+            <text x={ROW.x + at * (CHIP.width + CHIP.gap) + CHIP.width / 2} y={CHIP.y + 45}>
+              最新の変更の LSN {newest}
             </text>
           </g>
         ))}

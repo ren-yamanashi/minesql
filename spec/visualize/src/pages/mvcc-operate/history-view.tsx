@@ -1,5 +1,5 @@
 import { colorOf, focusClass } from "./appearance";
-import { SEGMENTS } from "./scale";
+import { PURGE_THREADS, SEGMENTS } from "./scale";
 import { historyOf, purgeQueueOf, type Server, type UndoLog } from "./server";
 import type { Focus } from "./simulate/trace";
 
@@ -20,6 +20,27 @@ function LogView({ server, focus, log }: Props & { log: UndoLog }) {
           : records.map(({ no, kind, row }) => `${no}: 行 ${row} の${RECORD_TEXT[kind]}`).join("、")}
       </p>
     </li>
+  );
+}
+
+/** The threads of the last round that the purge started, and what it decides those of the next round by. */
+function ThreadsView({ server: { purgeThreads, purgeHistory, isActive }, focus }: Props) {
+  return (
+    <p className={`mvcc-threads${focusClass(focus.isThreads ?? false)}`}>
+      <strong>パージのスレッド</strong>
+      <span>設定の数 {PURGE_THREADS} 本</span>
+      {purgeHistory === undefined ? (
+        <span>パージは、まだ 1 回も始めていない</span>
+      ) : (
+        <>
+          <span>直近の回に使う数 {purgeThreads} 本</span>
+          <span>直近の回を始めたときの History List {purgeHistory} 件</span>
+        </>
+      )}
+      <span>
+        {purgeHistory === undefined ? "これまでの" : "直近の回を始めた後の"}サーバーの処理 {isActive ? "あり" : "無し"}
+      </span>
+    </p>
   );
 }
 
@@ -52,6 +73,7 @@ export function HistoryView({ server, focus }: Props) {
       <h3>
         更新 undo ログ <small>コミットすると History List に入り、トランザクション番号の新しい順に並ぶ</small>
       </h3>
+      <ThreadsView server={server} focus={focus} />
       <QueueView server={server} focus={focus} />
       <div className="mvcc-segments">
         {SEGMENTS.map((segment) => {

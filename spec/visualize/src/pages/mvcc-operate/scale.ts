@@ -10,6 +10,9 @@ export type SessionId = (typeof SESSIONS)[number];
 export const SEGMENTS = [0, 1] as const;
 export type SegmentId = (typeof SEGMENTS)[number];
 
+/** The threads of the purge that the server is set to, the coordinator among them: the default with more than 16 CPUs. */
+export const PURGE_THREADS = 4;
+
 /** What this page leaves out or fixes, against the specification. */
 export const scaled: { name: string; real: string; here: string }[] = [
   {
@@ -89,8 +92,13 @@ export const scaled: { name: string; real: string; here: string }[] = [
   },
   {
     name: "パージのスレッド",
-    real: "コーディネーターを含めて 1〜32 本。1 回ごとに使う数を増減する",
-    here: "数を扱わない。undo ログレコードを、1 件ずつ順に処理する",
+    real: "コーディネーターを含めて 1〜32 本。1 回ごとに使う数を増減し、集めた undo ログレコードをその数に分ける",
+    here: `設定の数は ${PURGE_THREADS} 本。最初の回は ${PURGE_THREADS} 本から増減し、History List の長さを 0 件と比べる。2 回目からは、前の回を始めたときの長さと比べる。どのスレッドがどの undo ログレコードを処理するかは示さず、1 件ずつ順に処理する`,
+  },
+  {
+    name: "サーバーの処理",
+    real: "パージが使うスレッドを減らすかを、前の回からサーバーに処理があったかで決める",
+    here: "行の変更、コミット、ロールバックをサーバーの処理に数える。トランザクションの開始と読み取りは数えない",
   },
   {
     name: "パージが 1 回に集める量",

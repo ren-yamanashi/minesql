@@ -22,7 +22,7 @@ import (
 // 公開の後に差し替えられても気づけるように、ハッシュとダイジェストで固定する
 const (
 	jarURL    = "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar"
-	jarSHA256 = "649f217632db06cd5ae2f6e4fc82a0ea0872e6471f7b6b59fe19a3e02db5abdf"
+	jarSHA256 = "31fe0a81bb10c68f42b1a3fbfb9b3134122e866bfe6191869291b4d41a55191c"
 	java      = "eclipse-temurin@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b"
 )
 
