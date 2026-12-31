@@ -1,0 +1,1708 @@
+{
+  "011_storage/001_boundary:elements.engine": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジン",
+      "サーバーが操作を要求する相手。サーバーとの間で、定義、行、統計を受け渡す"
+    ]
+  },
+  "011_storage/001_boundary:elements.engine.openTable": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "開いたテーブル",
+      "開いているテーブルの内部形式と、カーソルの位置を持つ。ステートメントのテーブル参照ごとに 1 つを使う",
+      "内部形式",
+      "カーソルの位置",
+      "AUTO_INCREMENT の開始値と増分",
+      "最後に予約したときの値",
+      "ステートメントのテーブル参照ごとに使う、開いたテーブルの数",
+      "つ"
+    ]
+  },
+  "011_storage/001_boundary:elements.engine.openTable.rowCache": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "8 行分のキャッシュ",
+      "先読みした行を溜める",
+      "溜められる行数",
+      "行"
+    ]
+  },
+  "011_storage/001_boundary:elements.engine.format": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "内部形式",
+      "データディクショナリの定義から組み立てる、テーブルの形式",
+      "カラムの型と長さ",
+      "インデックスのキーの構成",
+      "外部キー"
+    ]
+  },
+  "011_storage/001_boundary:elements.engine.transaction": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "トランザクション",
+      "内部セッションごとに 1 つ",
+      "内部セッションごとのトランザクションの数",
+      "つ",
+      "状態",
+      "未開始",
+      "進行中",
+      "コミット済み",
+      "Consistent Read のためのもの",
+      "行ロック",
+      "持っている行ロック",
+      "undo ログ"
+    ]
+  },
+  "011_storage/001_boundary:elements.engine.statistics": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "統計",
+      "ストレージエンジンが、永続統計としてシステムテーブルに保存する",
+      "テーブルの行数",
+      "テーブルごとに持つ",
+      "クラスタ化インデックスのページ数",
+      "キー値の種類数",
+      "インデックスごとに持つ",
+      "リーフページの数"
+    ]
+  },
+  "011_storage/001_boundary:elements.engine.ddlLog": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "DDL ログ",
+      "進行中の DDL の、トランザクションで戻せない操作の記録"
+    ]
+  },
+  "011_storage/001_boundary:elements.engine.counter": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "AUTO_INCREMENT のカウンタ",
+      "次に振る値を持つ。AUTO_INCREMENT のカラムを持つテーブルごとに 1 つある",
+      "AUTO_INCREMENT のカラムを持つテーブルごとの、カウンタの数",
+      "つ",
+      "次に振る値"
+    ]
+  },
+  "011_storage/001_boundary:elements.server": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバー",
+      "ストレージエンジンに操作を要求する側 (エグゼキュータ、オプティマイザ、内部セッション、DDL の SQL コマンド)"
+    ]
+  },
+  "011_storage/001_boundary:elements.prepare": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "プリペア",
+      "定義を渡してテーブルを開く"
+    ]
+  },
+  "011_storage/001_boundary:elements.executor": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "エグゼキュータ",
+      "開いたテーブルを走査・検索し、行を読み書きする。ロック読み取りで行ロックを取る"
+    ]
+  },
+  "011_storage/001_boundary:elements.optimizer": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "オプティマイザ",
+      "行数、クラスタ化インデックスのページ数、キー値の種類数、範囲の行数の見積もりを読む"
+    ]
+  },
+  "011_storage/001_boundary:elements.session": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "内部セッション",
+      "トランザクションの開始、コミット、ロールバックを指示する"
+    ]
+  },
+  "011_storage/001_boundary:elements.ddlCommand": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "DDL の SQL コマンド",
+      "テーブル本体を作る・変える・消すことと、変更の方式を問うことと、DDL ログの再生の指示をする"
+    ]
+  },
+  "011_storage/001_boundary:elements.analyzeCommand": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ANALYZE TABLE の SQL コマンド",
+      "統計を計算し直すよう要求する"
+    ]
+  },
+  "011_storage/001_boundary:elements.tableCache": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブルキャッシュ",
+      "ステートメントが使い終えた開いたテーブルを持ち、次に同じテーブルを開くセッションに渡す"
+    ]
+  },
+  "011_storage/001_boundary:elements.dictionary": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "データディクショナリ",
+      "テーブルの定義を持つ。定義の受け渡しの向きは、常にデータディクショナリからストレージエンジンへ"
+    ]
+  },
+  "011_storage/001_boundary:elements.recordBuffer": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "レコードバッファ",
+      "サーバーが作って開いたテーブルに渡す、行を溜めるためのメモリ"
+    ]
+  },
+  "011_storage/001_boundary:elements.page": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブルスペースとページ",
+      "テーブルを置くテーブルスペースと、ページの仕組みを定める"
+    ]
+  },
+  "011_storage/001_boundary:elements.buffer": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "バッファプール",
+      "ストレージエンジンが、インデックスごとに、バッファプール上のページの割合をオプティマイザに返す"
+    ]
+  },
+  "011_storage/001_boundary:elements.btree": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブル本体。クラスタ化インデックスとセカンダリインデックスからなる。範囲の行数の見積もりでは、ストレージエンジンが範囲の両端まで降りる"
+    ]
+  },
+  "011_storage/001_boundary:elements.log": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "redo ログ",
+      "クラッシュリカバリで、ストレージエンジンが自身の起動の中で適用する"
+    ]
+  },
+  "011_storage/001_boundary:elements.lock": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ロック",
+      "範囲の終わりを越えたレコードに取るロックの種類と、AUTO_INCREMENT のカウンタのミューテックスを定める"
+    ]
+  },
+  "011_storage/001_boundary:elements.recovery": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "クラッシュリカバリ",
+      "クラッシュリカバリとバックグラウンドでのロールバックの仕組み、AUTO_INCREMENT のカウンタの保ち方と、起動後の初めの値を定める"
+    ]
+  },
+  "011_storage/001_boundary:relations.prepare-open-table": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "定義を渡して開く"
+    ]
+  },
+  "011_storage/001_boundary:relations.executor-open-table": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "走査・検索し、行を読み書きする"
+    ]
+  },
+  "011_storage/001_boundary:relations.executor-transaction": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ロック読み取りで行ロックを取る"
+    ]
+  },
+  "011_storage/001_boundary:relations.optimizer-statistics": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "行数、クラスタ化インデックスのページ数、キー値の種類数、範囲の行数の見積もりを読む"
+    ]
+  },
+  "011_storage/001_boundary:relations.session-transaction": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "開始、コミット、ロールバックを指示する"
+    ]
+  },
+  "011_storage/001_boundary:relations.ddl-command-open-table": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブル本体を作る・変える・消す、変更の方式を問う"
+    ]
+  },
+  "011_storage/001_boundary:relations.ddl-command-log": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "コミットかロールバックの後に再生を指示する"
+    ]
+  },
+  "011_storage/001_boundary:relations.analyze-command-statistics": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "統計を計算し直す"
+    ]
+  },
+  "011_storage/001_boundary:relations.open-table-cache": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "持つ"
+    ]
+  },
+  "011_storage/001_boundary:relations.open-table-format": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "未使用の間も参照し続ける"
+    ]
+  },
+  "011_storage/001_boundary:relations.format-dictionary": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "定義から組み立てる"
+    ]
+  },
+  "011_storage/001_boundary:relations.table-cache-open-table": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ステートメントが使い終えたものを持つ"
+    ]
+  },
+  "011_storage/001_boundary:relations.open-table-record-buffer": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "渡されていれば、先読みした行を溜める"
+    ]
+  },
+  "011_storage/001_boundary:relations.server-record-buffer": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "作って開いたテーブルに渡す"
+    ]
+  },
+  "011_storage/001_boundary:relations.server-counter": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "値の予約を要求する"
+    ]
+  },
+  "011_storage/001_boundary:relations.counter-mutex": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブルのミューテックスを持って予約する"
+    ]
+  },
+  "011_storage/001_boundary:relations.counter-recovery": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "保ち方と、起動後の初めの値の決め方に従う"
+    ]
+  },
+  "011_storage/001_boundary:relations.server-startup": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "起動、ディクショナリのリカバリ、リカバリ後の処理を、この順で指示する"
+    ]
+  },
+  "011_storage/001_boundary:relations.engine-redo": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "自身の起動の中で適用する"
+    ]
+  },
+  "011_storage/001_boundary:relations.engine-btree": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "範囲の両端まで降り、間のレコード数を数えるか見積もる"
+    ]
+  },
+  "011_storage/001_boundary:relations.engine-page": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブルをテーブルスペースに置く"
+    ]
+  },
+  "011_storage/001_boundary:relations.engine-buffer": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "インデックスごとに、バッファプール上のページの割合を返す"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.open-close": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブルを開く・閉じる",
+      "データディクショナリの定義 (カラムの型と長さ、インデックスのキーの構成、外部キー) からテーブルの内部形式を組み立て、開いたテーブルを返す",
+      "閉じるときは開いたテーブルを解放し、内部形式は次に開くときのために保持する",
+      "サーバーが開いたテーブルをテーブルキャッシュに返すときと、テーブルキャッシュから取るときは、開いたテーブルの状態をリセットする"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.full-scan": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "全件走査",
+      "クラスタ化インデックスを先頭から順に読み、行を 1 行ずつ行形式で返す"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.index-search": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "インデックスの検索と範囲走査",
+      "キーに合うレコードをインデックスで探し、見つけた位置から前後の行を順に返す",
+      "範囲走査では、範囲の終わりをストレージエンジンが判定するときは、そこで読むのを止める"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.write-row": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "行の挿入・更新・削除",
+      "行を行形式からレコード形式に変換してテーブル本体に書き、外部キーを検査する",
+      "子の行の挿入・更新",
+      "親の行に共有ロックを取って存在を確かめる",
+      "親の行の更新・削除",
+      "参照する子の行がないことを確かめる"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.locking-read": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ロック読み取り",
+      "`FOR UPDATE` / `FOR SHARE` と、更新・削除の対象の探索",
+      "読んだレコードに行ロックを取る"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.transaction": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "トランザクション",
+      "ステートメントが最初にテーブルを使うときにトランザクションを始める",
+      "内部セッションの指示で、トランザクションをコミットし、ロールバックする",
+      "`START TRANSACTION WITH CONSISTENT SNAPSHOT` では、開始と同時に Read View を作る"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.ddl": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブルの作成・変更・削除",
+      "定義に従ってテーブル本体を作り、変え、消す",
+      "`ALTER TABLE` の変更ごとに、行える方式 (COPY / INPLACE / INSTANT) を答える",
+      "トランザクションで戻せない操作を DDL ログに記録する",
+      "DDL のコミットかロールバックの後にサーバーの指示で DDL ログを再生し、要らなくなったファイルやページを消す"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.auto-increment": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "AUTO_INCREMENT の採番",
+      "サーバーの要求で、テーブルのカウンタから値を予約する"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.statistics": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "統計の提供と再計算",
+      "テーブルの行数、クラスタ化インデックスのページ数、インデックスのキー値の種類数をオプティマイザに返し、範囲の行数を見積もる",
+      "`ANALYZE TABLE` の要求で、統計を計算し直して保存する",
+      "前の計算からの挿入・更新・削除の行数がテーブルの行数の 10% を超えたら、バックグラウンドスレッドで統計を計算し直して保存する",
+      "ヒストグラムを作るサーバーの要求で、リーフページをサンプリングして行を返す",
+      "前の計算からの挿入・更新・削除の行数",
+      "テーブルの行数の 10%"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.startup": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "起動とリカバリ",
+      "サーバーの起動の指示でクラッシュリカバリを済ませ、ディクショナリテーブルを開ける状態にする",
+      "続くサーバーの指示で、ディクショナリを変更していたトランザクションを戻し、DDL ログを再生する",
+      "残りの未完了のトランザクションはバックグラウンドスレッドで戻し、サーバーのステートメントの受け付けを待たせない"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.no-pluggable-engine": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "複数のストレージエンジンの差し替え (プラガブルストレージエンジン)",
+      "ストレージエンジンは 1 つ"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.no-binary-log": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "バイナリログとレプリケーション",
+      "持たない"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.no-compression": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "圧縮と暗号化",
+      "持たない"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.no-tablespace-ddl": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブルスペースの作成・変更 (`CREATE TABLESPACE` など)",
+      "持たない"
+    ]
+  },
+  "011_storage/001_boundary:responsibilities.no-other-isolation-level": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "READ UNCOMMITTED と SERIALIZABLE",
+      "持たない"
+    ]
+  },
+  "011_storage/001_boundary:terms.row-format": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "行形式",
+      "サーバーとストレージエンジンが行を受け渡す形式で、カラムの値を並べたバイト列"
+    ]
+  },
+  "011_storage/001_boundary:terms.row-position": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "行の位置",
+      "主キーの値"
+    ]
+  },
+  "011_storage/001_boundary:rationales.two-kinds-of-operations": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーは、ストレージエンジンの操作を 2 種類に分けて呼ぶ",
+      "テーブル 1 つ分の操作 (開く、走査、検索、行の読み書き、ロック)",
+      "ストレージエンジン全体の操作 (トランザクション、DDL、起動とリカバリ)",
+      "ストレージエンジンの操作の種類の数",
+      "種類"
+    ]
+  },
+  "011_storage/001_boundary:rationales.convert-in-engine": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "行形式の変換はストレージエンジンの側で行い、サーバーはストレージエンジンのレコード形式を知らない"
+    ]
+  },
+  "011_storage/001_boundary:rationales.foreign-key-in-engine": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "外部キーの検査はストレージエンジンの中にあり、サーバーは行を検査しない",
+      "サーバーが担うのは、外部キーの定義の検証、親のテーブルの削除の拒否、検査の相手になるテーブルのメタデータロックの取得"
+    ]
+  },
+  "011_storage/001_boundary:rationales.statistics-are-stored": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンは、行数、クラスタ化インデックスのページ数、キー値の種類数を永続統計に持つ",
+      "計算し直すのに時間がかかる"
+    ]
+  },
+  "011_storage/001_boundary:rationales.range-rows-on-request": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンは、範囲の行数を統計に持たない",
+      "範囲の行数は条件の値ごとに違う",
+      "要求のたびに B+Tree を範囲の両端まで降り、間のレコード数を数えるか見積もる"
+    ]
+  },
+  "011_storage/001_boundary:rationales.redo-in-own-startup": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンは、redo ログの適用を自身の起動の中で行う"
+    ]
+  },
+  "011_storage/001_boundary:rationales.replay-after-dictionary": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーは、ディクショナリが読めるようになった後に DDL ログの再生を指示する",
+      "ディクショナリが読めるようになる",
+      "ディクショナリを変更していたトランザクションを戻す",
+      "DDL ログを再生する",
+      "ストレージエンジンは、DDL ログの再生の前に、ディクショナリを変更していたトランザクションを戻す",
+      "ディクショナリテーブルにそのトランザクションのロックを残さないため"
+    ]
+  },
+  "011_storage/001_boundary:rationales.rest-in-background": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンは、残りの未完了のトランザクションのロールバックを DDL ログの再生の後にバックグラウンドスレッドで進める",
+      "DDL ログの再生",
+      "残りの未完了のトランザクションのロールバック",
+      "バックグラウンドスレッドは戻す対象のテーブルに共有メタデータロックを取り、サーバーはそれを待ってから起動を続ける"
+    ]
+  },
+  "011_storage/001_boundary:rationales.same-boundary": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーとストレージエンジンの境界は、MySQL と同じ位置に置く",
+      "ストレージエンジンは 1 つ",
+      "サーバー側のモジュール (オプティマイザ、エグゼキュータ) は、この境界の操作だけでストレージエンジンを使う",
+      "ストレージエンジンの数",
+      "つ"
+    ]
+  },
+  "011_storage/001_boundary:flows.estimate-distinct": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "キー値の種類数の見積もり",
+      "インデックスのキーの先頭 n カラム",
+      "先頭 n カラムのキー値の種類数",
+      "ルートノードがリーフノードか",
+      "`サンプリングするリーフページの数 × n の最大値` が、リーフページの数と 100 万の小さいほうを超えるか",
+      "サンプリングするリーフページの数 × n の最大値",
+      "min(リーフページの数, 1000000)",
+      "サンプリングせずに、レベル 0 の全レコードを読んで数える",
+      "レベルの全レコードを読み、先頭 n カラムのキー値の種類数を数える",
+      "ルートノードのレベルから始める",
+      "n ごとに行う",
+      "種類数が `サンプリングするリーフページの数 × 10` 以上か、レベル 1 に着いたか",
+      "種類数",
+      "サンプリングするリーフページの数 × 10",
+      "着いたレベル",
+      "次のレベルのページ数が、サンプリングするリーフページの数を超えるか",
+      "次のレベルのページ数",
+      "サンプリングするリーフページの数",
+      "1 レベル下へ進む",
+      "今のレベルを使い、そのキー値の種類を区間に等分し、区間ごとにキー値を 1 つランダムに選ぶ",
+      "区間の数は、サンプリングするリーフページの数 (種類数のほうが小さければ種類数)",
+      "区間の数",
+      "min(サンプリングするリーフページの数, 種類数)",
+      "選んだキー値を持つ最後のレコードからリーフページまで降り、そのリーフページのキー値の種類数を数えて、1 を引く (0 のときは 0 のまま)",
+      "キー値の種類数を式で計算する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:flows.startup": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "起動とリカバリ",
+      "起動するよう指示する",
+      "サーバー",
+      "ストレージエンジン",
+      "クラッシュリカバリ (redo ログの適用、未完了のトランザクションの一覧の復元) を行う",
+      "ディクショナリテーブルを開ける状態で戻る",
+      "初回の起動か",
+      "ディクショナリテーブルを作る",
+      "ディクショナリテーブルを開く",
+      "ディクショナリのリカバリを指示する",
+      "ディクショナリを変更していたトランザクションを戻す",
+      "リカバリ後の処理を指示する",
+      "DDL ログを再生する",
+      "残りの未完了のトランザクションを、バックグラウンドスレッドで戻し始める",
+      "ステートメントを受け付ける"
+    ]
+  },
+  "011_storage/001_boundary:flows.statement": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ステートメントの実行",
+      "ステートメントがテーブルを開く",
+      "テーブルキャッシュに未使用の開いたテーブルがあるか",
+      "プリペア",
+      "未使用の開いたテーブルを取る",
+      "取った開いたテーブルの状態をリセットするよう要求する",
+      "ストレージエンジン",
+      "定義を渡して、テーブルを開くよう要求する",
+      "開いたテーブルを返す",
+      "ステートメントの始まりを知らせる",
+      "ストレージエンジンは、終わりの知らせまでの操作を 1 つのトランザクションに結びつける",
+      "内部セッション",
+      "走査・検索を要求するか、行を書くよう要求する",
+      "エグゼキュータ",
+      "走査・検索では、行を行形式で返す",
+      "ステートメントの終わりを知らせる",
+      "トランザクションの外か",
+      "コミットする",
+      "開いたテーブルをリセットするよう要求する",
+      "開いたテーブルをテーブルキャッシュに返す"
+    ]
+  },
+  "011_storage/001_boundary:rules.create-table-body": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブルの作成で、定義を受け取る",
+      "テーブル本体 (クラスタ化インデックスとセカンダリインデックスの B+Tree) を作る",
+      "ストレージエンジン固有の情報 (ルートページなど) を定義に書き戻す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.alter-method": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブルの変更",
+      "ストレージエンジンが、変更の種類ごとに、行える方式 (COPY / INPLACE / INSTANT) を答える",
+      "ストレージエンジン",
+      "サーバー"
+    ]
+  },
+  "011_storage/001_boundary:rules.alter-phases": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "INPLACE と INSTANT での変更",
+      "ストレージエンジンが、準備・本体・コミットの 3 段をサーバーの指示で進める",
+      "準備",
+      "本体",
+      "コミット",
+      "ストレージエンジン",
+      "変更を進める段の数",
+      "段"
+    ]
+  },
+  "011_storage/001_boundary:rules.drop-and-rename": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブルの削除と名前の変更は、定義とテーブル本体の両方を対象にする"
+    ]
+  },
+  "011_storage/001_boundary:rules.operations": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "開いたテーブルへの操作",
+      "操作",
+      "受け取るもの",
+      "返すもの",
+      "返すエラー",
+      "全件走査を始める",
+      "なし",
+      "使えないインデックス",
+      "全件走査の次の行を読む",
+      "主キーの順で次の行",
+      "終わり",
+      "使うインデックスを決める",
+      "インデックス",
+      "キーで探す",
+      "キーか、その前方のカラム、探し方",
+      "見つけた行",
+      "見つからない、使えないインデックス",
+      "先頭の行を読む",
+      "インデックスの最初の行",
+      "末尾の行を読む",
+      "インデックスの最後の行",
+      "次の行を読む",
+      "カーソルの次の行",
+      "前の行を読む",
+      "カーソルの前の行",
+      "同じキーの次の行を読む",
+      "最後に探したキーと一致する次の行",
+      "行の位置を取る",
+      "直前に読んだ行",
+      "行の位置 (主キーの値)",
+      "位置で読み直す",
+      "行の位置",
+      "その位置の行",
+      "見つからない",
+      "行を挿入する",
+      "行",
+      "重複キー、参照する親がない",
+      "行を更新する",
+      "変更前の行と変更後の行",
+      "重複キー、参照する親がない、参照する子がある",
+      "行を削除する",
+      "参照する子がある",
+      "合わなかった行のロックを解放する",
+      "semi-consistent read を試すか伝える",
+      "試すか",
+      "直前の読み取りが semi-consistent read だったかを問う",
+      "はいかいいえ",
+      "インデックス条件を渡す",
+      "インデックスと条件",
+      "レコードバッファを使えるかを問う",
+      "使えるか",
+      "レコードバッファを渡す",
+      "レコードバッファ",
+      "リセットする (テーブルキャッシュに返す前)",
+      "状態をリセットする (テーブルキャッシュから取った後)",
+      "範囲の行数を見積もる",
+      "インデックスと範囲",
+      "見積もった行数",
+      "統計を取る",
+      "欲しい項目",
+      "行数、クラスタ化インデックスのページ数、キー値の種類数、次の AUTO_INCREMENT の値、重複キーのエラーになったインデックスなど",
+      "AUTO_INCREMENT の値を予約する",
+      "増分、開始値、欲しい数",
+      "最初の値、予約した数",
+      "サンプリングの読み取りを始める",
+      "サンプリングの割合 (%)、乱数の種",
+      "サンプリングの次の行を読む",
+      "選ばれたリーフページの次の行",
+      "サンプリングの読み取りを終える",
+      "サーバー",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.pass-definition": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーがテーブルを開く",
+      "データディクショナリの定義を渡す",
+      "サーバー",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.build-format": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブルを開くとき",
+      "ストレージエンジンは、定義から内部形式 (カラムの型と長さ、インデックスのキーの構成、外部キー) を組み立てる",
+      "ストレージエンジン",
+      "外部キーの定義も、テーブルを開くときに読み込む"
+    ]
+  },
+  "011_storage/001_boundary:rules.definition-direction": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "定義の受け渡しの向きは常にデータディクショナリからストレージエンジンへで、内部形式が定義の元になることはない"
+    ]
+  },
+  "011_storage/001_boundary:rules.convert-row": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "操作ごとの、行の変換",
+      "操作",
+      "変換",
+      "挿入・更新",
+      "行を行形式からレコード形式に変換してテーブル本体に書く",
+      "走査と検索",
+      "レコード形式の行を行形式に変換して返す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.check-foreign-key": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "挿入・更新・削除",
+      "ストレージエンジンは、テーブルを開くときに読み込んだ外部キーを検査する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.exclusive-open-table": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "プリペアがテーブルを開いたとき",
+      "その内部セッションは、ステートメントの終わりまで専用の開いたテーブルを使う",
+      "内部セッション",
+      "ステートメントが同じテーブルを 2 回参照すれば、開いたテーブルも 2 つ使う",
+      "同じテーブルを 2 回参照するステートメントが使う、開いたテーブルの数",
+      "つ"
+    ]
+  },
+  "011_storage/001_boundary:rules.keep-in-table-cache": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーは、ステートメントが使い終えた開いたテーブルをテーブルキャッシュに持ち、次に同じテーブルを開くセッションに渡す",
+      "サーバー",
+      "テーブルキャッシュに返すのは、ステートメントの終わり"
+    ]
+  },
+  "011_storage/001_boundary:rules.open-when-no-unused": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーが開く操作を要求するのは、テーブルキャッシュに未使用の開いたテーブルがなく、新しく作るとき",
+      "サーバー",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.close-when-discarded": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーが閉じる操作を要求するのは、開いたテーブルをテーブルキャッシュから捨てるとき",
+      "サーバー",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.prefetch-rows": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンは、行を読む操作の 1 回の呼び出しで、返す行に続く行も読んで溜めることがある",
+      "ストレージエンジン",
+      "サーバーは、返った行が溜めた行かを知らされない"
+    ]
+  },
+  "011_storage/001_boundary:rules.record-ddl-log": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンは、トランザクションで戻せない操作 (ファイルやページの確保と解放) を DDL ログに記録する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.replay-after-ddl": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "DDL のコミットかロールバックの後",
+      "サーバーは、DDL ログの再生を指示する",
+      "ストレージエンジンは、要らなくなったファイルやページを消す"
+    ]
+  },
+  "011_storage/001_boundary:rules.request-reservation": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーが行を挿入する前",
+      "AUTO_INCREMENT のカラムが NULL か 0 の行",
+      "値の予約を要求する",
+      "サーバー",
+      "予約した値を使い切るまで、同じステートメントの行は予約を要求しない",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.requested-count": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーが、欲しい数を決める",
+      "行の数が分かる",
+      "複数行の `INSERT` では、行の数にする",
+      "1 から始めて予約のたびに倍にし、65535 で止める",
+      "サーバー",
+      "最初の予約の欲しい数",
+      "予約のたびの欲しい数の倍率",
+      "欲しい数の上限"
+    ]
+  },
+  "011_storage/001_boundary:rules.reserve-under-mutex": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンは、値の予約を、テーブルのミューテックスを持って行う",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.first-value": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "予約の最初の値を決める",
+      "増分が 1",
+      "カウンタの値のまま最初の値にする",
+      "カウンタの値を開始値と増分の並びに切り上げた値が、カラムの型の最大値以上",
+      "カウンタの値を、開始値と増分の並びに切り上げて、最初の値にする",
+      "ストレージエンジン",
+      "増分",
+      "切り上げた値",
+      "カラムの型の最大値",
+      "増分が 10 のときの 1 行の `INSERT` の予約",
+      "現在のカウンタは 5 で、開始値は 1、増分は 10",
+      "最初の値は、5 を 1、11、21 の並びに切り上げた 11"
+    ]
+  },
+  "011_storage/001_boundary:rules.next-counter": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "値を予約した後に、予約した最後の値の次の値へ、カウンタを進める",
+      "次のカウンタ",
+      "⌊(最初の値 − 開始値) / 増分⌋ × 増分 + 欲しい数 × 増分 + 開始値",
+      "最初の値",
+      "予約の前のカウンタの値を、開始値と増分の並びに切り上げた値 (増分が 1 のときは、カウンタの値のまま)",
+      "開始値",
+      "サーバーが渡す値で、既定は 1",
+      "増分",
+      "欲しい数",
+      "サーバーが予約で要求する数",
+      "ストレージエンジン",
+      "3 行の `INSERT` の予約",
+      "現在のカウンタは 5 で、開始値と増分は 1",
+      "最初の値は 5、予約した数は 3 で、行に 5、6、7 を振る",
+      "カウンタは 8 になる",
+      "増分が 10 のときの 1 行の `INSERT` の予約",
+      "現在のカウンタは 5 で、開始値は 1、増分は 10",
+      "最初の値は、5 を 1、11、21 の並びに切り上げた 11",
+      "カウンタは 21 になる",
+      "開始値が `欲しい数 × 増分` より大きいときは、開始値を 0 として計算する",
+      "最初の値が開始値より小さいときは、`最初の値 − 開始値` の代わりに `開始値 − 最初の値` を使う",
+      "欲しい数 × 増分",
+      "計算に使う開始値"
+    ]
+  },
+  "011_storage/001_boundary:rules.next-counter-at-maximum": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "次のカウンタを決める",
+      "`カラムの型の最大値 − 最初の値 − 開始値` が `欲しい数 × 増分` 以下",
+      "カラムの型の最大値にする",
+      "`開始値 × 2` がカラムの型の最大値以上",
+      "式の結果がカラムの型の最大値を超える",
+      "式の結果にする",
+      "ストレージエンジン",
+      "カラムの型の最大値 − 最初の値 − 開始値",
+      "欲しい数 × 増分",
+      "開始値 × 2",
+      "カラムの型の最大値",
+      "式の結果"
+    ]
+  },
+  "011_storage/001_boundary:rules.advance-by-explicit-value": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "AUTO_INCREMENT のカラムに値を明示した行の挿入が成功する",
+      "明示した値が負",
+      "カウンタを進めない",
+      "カウンタの候補がカウンタより大きい",
+      "カウンタを候補に進める",
+      "ストレージエンジン",
+      "明示した値での挿入",
+      "現在のカウンタは 8 で、開始値と増分は 1",
+      "`INSERT` で 20 を明示する",
+      "カウンタは 21 になる",
+      "候補は、明示した値を最初の値、欲しい数を 1 として、次のカウンタの式で計算する",
+      "明示した値",
+      "カウンタの候補",
+      "カウンタ",
+      "候補の計算に使う欲しい数"
+    ]
+  },
+  "011_storage/001_boundary:rules.explicit-value-parameters": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "明示した値からカウンタの候補を計算するときの、開始値と増分を決める",
+      "その開いたテーブルで予約したことがある",
+      "その開いたテーブルで最後に予約したときの値を使う",
+      "開始値は 0、増分は 1 を使う",
+      "開いたテーブルは、テーブルキャッシュに返しても開始値と増分を持ち続ける",
+      "開始値",
+      "増分",
+      "使う値は、前のステートメントやほかのセッションが予約したときの値のこともある"
+    ]
+  },
+  "011_storage/001_boundary:rules.advance-by-update": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "更新で AUTO_INCREMENT のカラムを変える",
+      "0 に変えた",
+      "カウンタを進めない",
+      "明示した値での挿入と同じように、カウンタを進める",
+      "ストレージエンジン",
+      "更新の後の AUTO_INCREMENT のカラムの値"
+    ]
+  },
+  "011_storage/001_boundary:rules.counter-not-rolled-back": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ロールバック",
+      "カウンタは戻さない"
+    ]
+  },
+  "011_storage/001_boundary:rules.increment-settings": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "開始値と増分は、サーバーの設定ファイルの値で持つ"
+    ]
+  },
+  "011_storage/001_boundary:rules.reset-before-return": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーが、開いたテーブルをテーブルキャッシュに返す前に、リセットを要求する",
+      "渡されたインデックス条件とレコードバッファを捨てる",
+      "ストレージエンジン",
+      "AUTO_INCREMENT の開始値と増分を捨てない"
+    ]
+  },
+  "011_storage/001_boundary:rules.reset-after-take": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーが、テーブルキャッシュから取った開いたテーブルを使う前に、状態のリセットを要求する",
+      "開いたテーブルを、取ったセッションのトランザクションに結びつけ直す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.return-stored-row": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "次の行を読む操作、前の行を読む操作、同じキーの次の行を読む操作",
+      "溜めた行が残っている",
+      "B+Tree を読まずに、溜めた行を 1 行返す",
+      "ストレージエンジン",
+      "1 回の呼び出しで返す、溜めた行の数",
+      "行"
+    ]
+  },
+  "011_storage/001_boundary:rules.fill-target": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "先読みした行を溜める先を決める",
+      "サーバーがレコードバッファを渡している",
+      "レコードバッファに溜める",
+      "開いたテーブルが持つ 8 行分のキャッシュに溜める",
+      "開いたテーブルが持つキャッシュに溜められる行数",
+      "行"
+    ]
+  },
+  "011_storage/001_boundary:rules.prefetch-reads": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンが先読みするのは、ロックを取らない読み取り (Consistent Read) だけ",
+      "ストレージエンジン",
+      "ロック読み取りでは、先読みしない",
+      "先読みしない読み取りは、ロック読み取りだけ",
+      "更新と削除が開いたテーブルのカーソルの位置を使うため"
+    ]
+  },
+  "011_storage/001_boundary:rules.cache-fill-start": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "8 行分のキャッシュに溜め始める時点を決める",
+      "「一致」で探した",
+      "キーで探す操作の呼び出しから溜める",
+      "位置を決めた後の、次の行を読む操作か前の行を読む操作の 4 回目の呼び出しから溜める",
+      "「一致」以外では、溜め始めるまでに 4 行を返している",
+      "溜め始める、位置を決めた後の呼び出しの順番",
+      "回目",
+      "溜め始めるまでに返した行の数",
+      "行"
+    ]
+  },
+  "011_storage/001_boundary:rules.buffer-fill-start": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "レコードバッファには、位置を決める操作の呼び出しから溜める"
+    ]
+  },
+  "011_storage/001_boundary:rules.fill-until-full": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "溜める呼び出し",
+      "キャッシュ (8 行) かレコードバッファが埋まるまで、レコードを読み続ける",
+      "ストレージエンジン",
+      "キャッシュに溜められる行数",
+      "行"
+    ]
+  },
+  "011_storage/001_boundary:rules.first-row": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "溜める呼び出しで、最初の行の扱いを決める",
+      "インデックス条件を渡されている",
+      "最初の行は溜めずに返す行にし、2 行目から溜める",
+      "最初の行も溜め、呼び出しの終わりに溜めた行から 1 行を返す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.returned-statistics": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンが返すのは、テーブルの行数、行数の上限、クラスタ化インデックスのページ数、インデックスごとのキー値の種類数、範囲の行数の見積もり",
+      "ストレージエンジン",
+      "キー値の種類数は、キー値 1 つあたりの平均行数の元になる",
+      "オプティマイザ"
+    ]
+  },
+  "011_storage/001_boundary:rules.from-persistent-statistics": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "統計ごとの、値の元",
+      "統計",
+      "値の元",
+      "行数",
+      "永続統計",
+      "クラスタ化インデックスのページ数",
+      "キー値の種類数",
+      "範囲の行数",
+      "要求のたびにインデックスを読んで見積もる",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.row-count-in-memory": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "行数は、永続統計から読んだ値を、行の挿入と削除のたびにメモリの上で 1 ずつ増減した値",
+      "行の挿入と削除のたびの、行数の増減"
+    ]
+  },
+  "011_storage/001_boundary:rules.schema-tables-tablespace": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンは、minesql スキーマのテーブルを、固定の ID を持つ共有テーブルスペースに置く",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.startup-order": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーは、起動、ディクショナリのリカバリ、リカバリ後の処理をこの順でストレージエンジンに指示する",
+      "起動",
+      "ディクショナリのリカバリ",
+      "リカバリ後の処理",
+      "サーバー",
+      "リカバリ後の処理が終わるまで、サーバーはステートメントを受け付けない",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.stop-filling": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "溜める途中",
+      "インデックスの端に着く",
+      "溜めるのを止める",
+      "探したキーと一致しないレコードに着く",
+      "ストレージエンジンが判定する範囲の終わりに着く",
+      "キャッシュかレコードバッファが埋まるまで溜める",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.stopped-call-result": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "溜めるのを止めた呼び出しが返すものを決める",
+      "1 行でも得ている",
+      "行を返す",
+      "終わりを返す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.error-while-filling": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "溜める途中でエラーになる",
+      "kill の要求による中断で、行を得ている",
+      "行を返す",
+      "kill の要求による中断で、1 行も得ていない",
+      "エラーを返す",
+      "既に得た行があっても、その呼び出しはエラーを返す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.cursor-after-fill": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "溜める呼び出しの後",
+      "開いたテーブルのカーソルは、ストレージエンジンが最後に読んだレコードの位置にある",
+      "返した行の位置ではない",
+      "溜めた行を返している間、カーソルは動かない",
+      "溜めた行がなくなった後の呼び出しは、カーソルの位置から続きを読む"
+    ]
+  },
+  "011_storage/001_boundary:rules.forget-cursor": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "範囲の終わりを越えて、読むのを止める",
+      "インデックス条件を渡されていない",
+      "カーソルの位置を覚えない",
+      "溜めた行がなくなった後の呼び出しは、B+Tree を読まずに終わりを返す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.discard-stored-rows": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "位置を決め直す操作 (キーで探す、先頭の行を読む、末尾の行を読む、位置で読み直す、全件走査の最初の行を読む) は、溜めた行を捨てる"
+    ]
+  },
+  "011_storage/001_boundary:rules.position-from-row": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "行の位置を取る操作は、カーソルの位置を使わず、サーバーが渡した行の主キーの値を返す"
+    ]
+  },
+  "011_storage/001_boundary:rules.cache-ignores-range-end": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "インデックス条件を渡されていないとき",
+      "ストレージエンジンは、8 行分のキャッシュに溜める行を範囲の終わりと比べない",
+      "ページの上端レコードに達したとき",
+      "範囲の終わりと比べる",
+      "範囲の終わりを越えた行も溜まり、サーバーが行を受け取るたびに比べて終わりを判定する",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.give-record-buffer": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーが、レコードバッファを使えるかをストレージエンジンに問う",
+      "先読みする読み取りである",
+      "ストレージエンジンは、使えると答える",
+      "サーバーは、レコードバッファを渡す",
+      "サーバーは、レコードバッファを渡さない"
+    ]
+  },
+  "011_storage/001_boundary:rules.record-buffer-size": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "レコードバッファに溜められる行数と 1 行の大きさは、サーバーが決める",
+      "サーバー"
+    ]
+  },
+  "011_storage/001_boundary:rules.server-does-not-read-buffer": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーは、レコードバッファの行を直接読まない",
+      "サーバー"
+    ]
+  },
+  "011_storage/001_boundary:rules.detach-record-buffer": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーが走査を終える",
+      "レコードバッファは、開いたテーブルから外れる"
+    ]
+  },
+  "011_storage/001_boundary:rules.transaction-per-session": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "トランザクションは内部セッションごとに 1 つあり、コミットかロールバックまで複数のステートメントをまたいで続く",
+      "内部セッションごとのトランザクションの数",
+      "つ"
+    ]
+  },
+  "011_storage/001_boundary:rules.consistent-read": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "Consistent Read (ロックを取らない読み取り)",
+      "ストレージエンジンが、Read View に従って行のバージョンを選ぶ",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.read-view-lifetime": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "分離レベルごとの、Read View を作る時点",
+      "分離レベル",
+      "Read View を作る時点",
+      "トランザクションの最初の Consistent Read で作り、以後の Consistent Read は同じ Read View を使う",
+      "ステートメントごとに作り直す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.tell-isolation-level": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ステートメントが最初にテーブルを使う",
+      "分離レベルを伝える",
+      "サーバー",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.locking-read": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ロック読み取り",
+      "ストレージエンジンが、サーバーの要求するモード (共有か排他) の行ロックを、読んだレコードに取る",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.begin-does-not-start": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンのトランザクションを始めない"
+    ]
+  },
+  "011_storage/001_boundary:rules.start-transaction": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ステートメントが最初にテーブルを読み書きする",
+      "トランザクションを始める",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.start-with-snapshot": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "分離レベルが READ COMMITTED",
+      "トランザクションを始め、同時に Read View を作る",
+      "トランザクションを始める",
+      "Read View を作らず、警告を返す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.autocommit": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "トランザクションの外のステートメントの、終わりの知らせ",
+      "`autocommit` が有効",
+      "そのステートメントをコミットする",
+      "ストレージエンジン",
+      "`autocommit` は常に有効",
+      "内部セッションが持つトランザクションの状態は、`BEGIN` / `START TRANSACTION` で始めたときだけ進行中になる"
+    ]
+  },
+  "011_storage/001_boundary:rules.scope-of-instruction": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーの指示は、トランザクション全体のコミット・ロールバックと、ステートメント単位のロールバックを区別する",
+      "サーバー",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.isolation-level": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "分離レベルは REPEATABLE READ と READ COMMITTED で、サーバーの設定ファイルの値で選ぶ",
+      "既定は REPEATABLE READ"
+    ]
+  },
+  "011_storage/001_boundary:rules.commit-is-engine-commit": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーのコミットは、ストレージエンジンのコミットそのもの",
+      "ストレージエンジンが 1 つで、バイナリログも持たないため"
+    ]
+  },
+  "011_storage/001_boundary:rules.unused-refers-format": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "未使用の開いたテーブルは、内部形式を参照し続ける"
+    ]
+  },
+  "011_storage/001_boundary:rules.keep-format": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンは、定義から組み立てた内部形式を保持し、次に開くときに使う",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.full-scan-order": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンは、全件走査をクラスタ化インデックスの走査として行う",
+      "主キーの順に行が返る",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.search-by-key-and-move": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "エグゼキュータは、キーで探す操作と、見つけた位置から前後へ進む操作を組み合わせてインデックスを検索する",
+      "エグゼキュータ"
+    ]
+  },
+  "011_storage/001_boundary:rules.bind-to-transaction": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーが、ステートメントの始めと終わりを知らせる",
+      "その間の操作を 1 つのトランザクションに結びつける",
+      "ストレージエンジン",
+      "ステートメントの始めから終わりまでの操作を結びつけるトランザクションの数",
+      "つ"
+    ]
+  },
+  "011_storage/001_boundary:rules.return-error": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "行の読み書きの中でエラー (重複キー、外部キーの違反、ロック待ちのタイムアウト、デッドロック、使えないインデックス) が起きる",
+      "エラーを返す",
+      "ストレージエンジン",
+      "エグゼキュータ"
+    ]
+  },
+  "011_storage/001_boundary:rules.user-tables-tablespace": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンは、ユーザーが作成したテーブルを、テーブルごとのテーブルスペースに置く",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.tablespace-by-schema": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブルをどのテーブルスペースに置くかはスキーマで決まり、`TABLESPACE` 句による指定を持たない"
+    ]
+  },
+  "011_storage/001_boundary:rules.no-tablespace-object": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "テーブルスペースは、ディクショナリのオブジェクトにしない"
+    ]
+  },
+  "011_storage/001_boundary:rules.wait-errors": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "行を読み書きする操作",
+      "操作ごとに返すエラーのほかに、ロック待ちのタイムアウトとデッドロックを返すことがある",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.who-checks-range-end": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "範囲の走査で、範囲の終わりを判定する",
+      "1 点の範囲 (`a = 5`) の昇順の走査の 2 行目から (インデックス条件やレコードバッファを渡していても)",
+      "サーバーは比べず、同じキーの次の行を読む操作が、一致しなくなった行で終わりを返す",
+      "インデックス条件を渡した",
+      "ストレージエンジンが比べる",
+      "レコードバッファを渡した昇順の走査",
+      "サーバーが、行を受け取るたびに、行のキーを範囲の終わりのキーと比べる",
+      "逆順の走査では、レコードバッファを渡しても、サーバーが行を受け取るたびに比べる"
+    ]
+  },
+  "011_storage/001_boundary:rules.range-end-by-engine-condition": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "インデックス条件を渡した走査で、範囲の終わりを越えた行で読むのを止める",
+      "その呼び出しで溜めた行がある",
+      "1 行を返す",
+      "終わりを返す",
+      "ストレージエンジン",
+      "返す行の数",
+      "行"
+    ]
+  },
+  "011_storage/001_boundary:rules.range-end-by-engine-buffer": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "レコードバッファを渡した昇順の走査で、範囲の終わりを越えた行を溜めずに、読むのを止める",
+      "その呼び出しで行を得ている",
+      "終わりを返す",
+      "行を返す",
+      "溜めた行を返し終えた後の呼び出しで、B+Tree を読まずに終わりを返す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.range-end-at-supremum": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "インデックス条件を渡していない昇順の走査で、1 回の呼び出しで 100 件以上のレコードを読み進めた後に、ページの上端レコードに達する",
+      "そのページの最後のレコードが範囲の終わりを越えている",
+      "その呼び出しで行を得ている",
+      "読むのを止める",
+      "終わりを返す",
+      "行を返す",
+      "溜めた行を返し終えた後の呼び出しで、B+Tree を読まずに終わりを返す",
+      "ストレージエンジン",
+      "1 回の呼び出しで読み進めたレコードの数",
+      "件"
+    ]
+  },
+  "011_storage/001_boundary:rules.lock-past-range-end": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ギャップロックを使うロック読み取りで、クラスタ化インデックスを昇順に読む",
+      "ストレージエンジンは、範囲の終わりを越えたレコードに取るロックの種類も、範囲の終わりのキーから決める",
+      "ストレージエンジン",
+      "範囲の終わりを越えたレコードでは、読むのを止め、終わりを返す"
+    ]
+  },
+  "011_storage/001_boundary:rules.write-at-cursor": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "更新と削除は、直前に読んだ行のカーソルの位置で行う"
+    ]
+  },
+  "011_storage/001_boundary:rules.write-changed-columns": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "行の更新",
+      "ストレージエンジンが変更前と変更後の行を比べて、変わったカラムだけを書く",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.no-semi-consistent-reread": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "位置で読み直す操作は、semi-consistent read を試さない"
+    ]
+  },
+  "011_storage/001_boundary:rules.search-mode": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "キーで探す操作の探し方",
+      "探し方",
+      "カーソルを置く位置",
+      "キーで探す操作と、同じキーの次の行を読む操作が返す行",
+      "一致",
+      "キー以上のレコードのうち、キーが一番小さいもの",
+      "キーと一致する行だけで、一致しなくなったら終わり",
+      "以上",
+      "制限しない",
+      "より大きい",
+      "キーより大きいレコードのうち、キーが一番小さいもの",
+      "以下",
+      "キー以下のレコードのうち、キーが一番大きいもの",
+      "より小さい",
+      "キーより小さいレコードのうち、キーが一番大きいもの",
+      "前方が一致する最後",
+      "キーと前方が一致する行だけ",
+      "前方が一致する最後かその前"
+    ]
+  },
+  "011_storage/001_boundary:rules.compare-given-columns": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "キーに前方のカラムだけを渡してキーで探す",
+      "渡したカラムだけで比べる",
+      "渡したカラムの値が同じレコードどうしの大小は、残りのカラム (セカンダリインデックスでは主キーのカラムを含む) も比べて決める"
+    ]
+  },
+  "011_storage/001_boundary:rules.search-of-operations": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "キーで探す操作のほかに、行を探す操作の探し方",
+      "操作",
+      "キー",
+      "探し方",
+      "先頭の行を読む",
+      "なし",
+      "より大きい",
+      "末尾の行を読む",
+      "より小さい",
+      "位置で読み直す",
+      "主キー",
+      "一致"
+    ]
+  },
+  "011_storage/001_boundary:rules.move-without-limit": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "次の行を読む操作と前の行を読む操作は、どの探し方の後でも、返す行を制限しない"
+    ]
+  },
+  "011_storage/001_boundary:rules.mrr": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サーバーが、開いたテーブルへの操作で組み立てる",
+      "セカンダリインデックスで行の位置を集める",
+      "行の位置の順に並べ替える",
+      "行の位置で読み直す",
+      "サーバー",
+      "セカンダリインデックスを読むために、同じテーブルの開いたテーブルをもう 1 つ作る",
+      "セカンダリインデックスを読むために作る、同じテーブルの開いたテーブルの数",
+      "つ"
+    ]
+  },
+  "011_storage/001_boundary:rules.position-file": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "行の位置の一時ファイルも、行の位置を取る操作と位置で読み直す操作を使う"
+    ]
+  },
+  "011_storage/001_boundary:rules.sampling-read": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サンプリングの読み取り",
+      "ストレージエンジンは、クラスタ化インデックスのリーフページをサンプリングの割合で選び、選んだページの行を返す",
+      "ヒストグラムを作るサーバーが使う",
+      "乱数の種は、サーバーが読み取りを始めるたびに 1 ずつ増やして渡す",
+      "サーバーが読み取りを始めるたびの、乱数の種の増分"
+    ]
+  },
+  "011_storage/001_boundary:rules.zero-row-count": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "オプティマイザに行数を返す",
+      "行数が 0",
+      "1 を返す",
+      "ストレージエンジン",
+      "行数",
+      "オプティマイザに返す行数",
+      "オプティマイザ"
+    ]
+  },
+  "011_storage/001_boundary:rules.row-count-limit": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "行数の上限は、クラスタ化インデックスのリーフページの数から計算する"
+    ]
+  },
+  "011_storage/001_boundary:rules.buffered-page-ratio": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "ストレージエンジンは、インデックスごとにバッファプール上のページの割合も返す",
+      "オプティマイザがページ読み取りのコストに使う",
+      "ストレージエンジン",
+      "オプティマイザ"
+    ]
+  },
+  "011_storage/001_boundary:rules.analyze-table": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "`ANALYZE TABLE` の要求",
+      "統計を計算し直す",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.recalculate-in-background": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "前の計算からの挿入・更新・削除の行数が、テーブルの行数の 10% を超える",
+      "前の計算から 10 秒たっている",
+      "統計を計算し直す",
+      "サーバーに、ヒストグラムの作り直しを要求する",
+      "計算を後に回す",
+      "バックグラウンドスレッド",
+      "前の計算からの挿入・更新・削除の行数",
+      "テーブルの行数の 10%",
+      "前の計算からの時間",
+      "秒"
+    ]
+  },
+  "011_storage/001_boundary:rules.calculation-order": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "統計の計算",
+      "ストレージエンジンは、クラスタ化インデックスから順に、テーブルのインデックスを 1 つずつ読む",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.calculated-values": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "計算する統計",
+      "統計",
+      "計算する単位",
+      "値",
+      "インデックスのページ数",
+      "インデックスごと",
+      "インデックスの 2 つの segment が予約しているページの数の合計",
+      "リーフページの数",
+      "リーフノード用の segment が使っているページの数 (0 のときは 1)",
+      "キー値の種類数",
+      "インデックスの、キーの先頭 n カラムごと",
+      "リーフページをサンプリングして見積もる",
+      "n は 1 から、インデックスのレコードを一意に決めるカラムの数まで",
+      "テーブルの行数",
+      "テーブルごと",
+      "クラスタ化インデックスの主キーの全カラムでのキー値の種類数",
+      "クラスタ化インデックスのページ数",
+      "クラスタ化インデックスについて計算した、インデックスのページ数",
+      "ストレージエンジン",
+      "インデックスの segment の数",
+      "つ",
+      "使っているページの数が 0 のときの、リーフページの数",
+      "インデックスのレコードを一意に決めるカラムの数"
+    ]
+  },
+  "011_storage/001_boundary:rules.sampled-leaf-pages": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サンプリングするリーフページの数は、サーバーの設定ファイルの値で持つ",
+      "既定は 20",
+      "サンプリングするリーフページの数の既定"
+    ]
+  },
+  "011_storage/001_boundary:rules.descend-to-sampled-leaf": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "選んだキー値を持つ最後のレコードからリーフページまで降りる途中のページ",
+      "ページの全レコードのキー値が同じ",
+      "次のレコードとキー値が違う最初のレコードの下へ進む",
+      "リーフページまで降りずに、1 を引いた後の種類数を 0 とする",
+      "ストレージエンジン",
+      "1 を引いた後の種類数"
+    ]
+  },
+  "011_storage/001_boundary:rules.distinct-count": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "サンプリングした結果から、先頭 n カラムのキー値の種類数を見積もる",
+      "キー値の種類数",
+      "リーフページの数 × (使ったレベルの種類数 / 使ったレベルのレコード数) × (リーフページの種類数の合計 / 選んだキー値の数)",
+      "リーフページの種類数の合計",
+      "選んだキー値ごとに降りたリーフページのキー値の種類数から、1 を引いた値 (0 のときは 0 のまま) の合計",
+      "ストレージエンジン",
+      "レベル 1 を使ったときは、リーフページの数に、レベル 1 のレコード数を使う",
+      "リーフページの数",
+      "レベル 1 のレコード数",
+      "レベル 1 を使ったとき"
+    ]
+  },
+  "011_storage/001_boundary:rules.skip-delete-marked": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "キー値の種類数の見積もり",
+      "リーフページでは、削除マークつきのレコードを数えない",
+      "ストレージエンジン"
+    ]
+  },
+  "011_storage/001_boundary:rules.retry-with-fewer-pages": {
+    "module": "011_storage/001_boundary",
+    "texts": [
+      "計算の間に、インデックスのラッチを待つスレッドが長く待っている",
+      "計算を止める",
+      "サンプリングするリーフページの数を減らしてやり直す",
+      "ストレージエンジン"
+    ]
+  }
+}
