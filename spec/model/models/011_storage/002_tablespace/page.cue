@@ -82,6 +82,7 @@ rules: {
 		links:            [{to: "rules.checksum"}]
 		source:           {section: "ページ", lines: [365]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "設定で選べる"}]
 	}
 	"no-page-number": {
 		of:        "fsp.page"
@@ -137,6 +138,7 @@ rules: {
 		]
 		source:           {section: "ページ", lines: [323, 324, 325, 326, 355, 356, 357, 358, 366, 367, 368, 369, 370]}
 		differsFromMySQL: ["otherwise"]
+		inMySQL:          [{part: "otherwise", text: "変更バッファ、BLOB と LOB、圧縮と暗号化、SDI、空間インデックス、旧形式のダブルライト、使っていない型、古いテーブルスペースの不明な型も持つ"}]
 	}
 }
 

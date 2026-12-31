@@ -1,7 +1,7 @@
 import type { Figure, FigureBox } from "../../redo-overview/figure";
 
 const WHOLE = { y: 120, height: 64 };
-const RESERVED = { y: 250, height: 64 };
+const RESERVED = { y: 250, height: 72 };
 const ID = { width: 220, height: 56 };
 const COLUMNS = [220, 510, 800];
 const ROWS = [490, 570];
@@ -22,7 +22,7 @@ const undoIds: FigureBox[] = [
 
 /** The whole range of the IDs with its upper end enlarged below, and how the ID of an undo tablespace changes. */
 export const idsFigure: Figure = {
-  label: "テーブルスペース ID の範囲と、予約した範囲の使い道",
+  label: "テーブルスペース ID の範囲と、予約した範囲の用途",
   boxes: [
     { ...WHOLE, x: 40, width: 200, lines: ["0", "システムテーブルスペース"], kind: "full" },
     {
@@ -33,7 +33,13 @@ export const idsFigure: Figure = {
       kind: "free",
     },
     { ...WHOLE, x: 780, width: 300, lines: ["予約した範囲"], kind: "full" },
-    { ...RESERVED, x: 40, width: 250, lines: ["その下の 400000 個", "一時テーブルスペース (使わない)"], kind: "free" },
+    {
+      ...RESERVED,
+      x: 40,
+      width: 250,
+      lines: ["undo テーブルスペースの範囲の", "下の 400000 個", "一時テーブルスペース (使わない)"],
+      kind: "free",
+    },
     {
       ...RESERVED,
       x: 290,

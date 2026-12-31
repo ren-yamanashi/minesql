@@ -56,6 +56,7 @@ export const segmentFigure: Figure = {
     { x: 352, y: 400, text: "全ページが空きの extent を入れるリスト。ページの割り当てが終わると空になる" },
     { x: 580, y: 90, text: "L はリーフノード用、B はブランチノード用、無印は空き" },
     { x: 690, y: 540, text: "1 ページずつ指す", anchor: "middle" },
+    { x: 560, y: 576, text: "専有する extent のページの並び" },
     { x: 380, y: 605, text: "segment が 1 つなら" },
     { x: 380, y: 645, text: "2 つに分けると" },
     {

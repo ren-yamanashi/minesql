@@ -25,6 +25,8 @@ const systemPages: Difference[] = [
   { item: "ほかの固定ページ", mysql: inMySQLOf(fixedPages, "otherwise"), minesql: "置かない", isAbsent: true },
 ];
 
+const pageTypes: Lookup & { id: string } = shaped("page-types", "lookup");
+
 export const unlikeMysql: Answer = {
   ask: "テーブルスペースの、どの部分についてか",
   cases: [
@@ -54,11 +56,53 @@ export const unlikeMysql: Answer = {
     },
     {
       id: "page-size",
-      when: "ページサイズ",
+      when: "ページサイズとチェックサム",
       then: "選べない",
-      figure: <Versus differences={[stated("ページサイズ", "page-size")]} />,
+      figure: <Versus differences={[stated("ページサイズ", "page-size"), stated("チェックサム", "checksum-fixed")]} />,
       effect: "ページサイズで決まる値 (extent のページ数など) も、1 通りに決まる",
-      details: [{ rule: "page-size" }, { rule: "extent-size" }],
+      details: [{ rule: "page-size" }, { rule: "extent-size" }, { rule: "checksum-fixed" }],
+    },
+  ],
+  common: [],
+};
+
+export const leftOut: Answer = {
+  ask: "テーブルスペースの、どの部分についてか",
+  cases: [
+    {
+      id: "kinds",
+      when: "テーブルスペースの種類",
+      then: "一時テーブルスペースを持たない",
+      figure: <Versus differences={[stated("一時テーブルスペースの ID の範囲", "temp-id-range-unused")]} />,
+      effect: "持たない部品の分だけ、テーブルスペースの種類を減らす",
+      details: [{ rule: "temp-id-range-unused" }, { rule: "reserved-ids" }],
+    },
+    {
+      id: "page-types",
+      when: "ページ型",
+      then: "圧縮、暗号化、SDI、ページ外格納、変更バッファのためのページを持たない",
+      figure: (
+        <Versus
+          differences={[
+            {
+              item: "MineSQL に無いページ型",
+              mysql: inMySQLOf(pageTypes, "otherwise"),
+              minesql: "持たない",
+              isAbsent: true,
+            },
+          ]}
+        />
+      ),
+      effect: "持たない部品の分だけ、ページ型を減らす",
+      details: [{ rule: "page-types" }],
+    },
+    {
+      id: "flags",
+      when: "FSP ヘッダーのフラグ",
+      then: "SDI のビットを立てない",
+      figure: <Versus differences={[stated("フラグの SDI のビット", "sdi-flag-unset")]} />,
+      effect: "残す欄の形式は InnoDB と同じにするので、後から部品を足すときに欄を足すだけで済む",
+      details: [{ rule: "sdi-flag-unset" }, { rule: "flags-by-kind" }],
     },
   ],
   common: [],
