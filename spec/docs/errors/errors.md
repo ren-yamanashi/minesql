@@ -175,21 +175,21 @@ X Plugin が作るエラーで、SQLSTATE はすべて `HY000`
 - 1845 と 1846 の最初の `%s` には使えない方式、最後の `%s` には代わりに使える方式が入る
   - INSTANT でできない変更: `ALGORITHM=INSTANT` と `ALGORITHM=COPY/INPLACE`
   - COPY でしかできない変更に INPLACE を指定した: `ALGORITHM=INPLACE` と `ALGORITHM=COPY`
-  - 外部キーのカラムの `RENAME COLUMN` を COPY で行う: `ALGORITHM=COPY` と `ALGORITHM=INPLACE` (方式を指定しなくても同じ)
-  - 他のテーブルの外部キーが参照するカラムの `RENAME COLUMN` に INSTANT を指定した: `ALGORITHM=INSTANT` と `ALGORITHM=INPLACE`
+  - 外部キーのカラム (他のテーブルの外部キーが参照するカラムを含む) の `RENAME COLUMN` を COPY で行う: `ALGORITHM=COPY` と `ALGORITHM=INPLACE` (方式を指定しなくても同じ)
+  - 他のテーブルの外部キーが参照するカラムの `RENAME COLUMN` だけの変更に INSTANT を指定した: `ALGORITHM=INSTANT` と `ALGORITHM=INPLACE`
 - 1846 の理由は、変更ごとに次のとおり
 
-  | 変更                                                       | 指定             | 理由                                                 |
-  | ---------------------------------------------------------- | ---------------- | ---------------------------------------------------- |
-  | COPY でしかできない `MODIFY COLUMN`                        | INPLACE          | `Cannot change column type INPLACE`                  |
-  | COPY でしかできない `MODIFY COLUMN`                        | INSTANT          | `Need to rebuild the table to change column type`    |
-  | `ADD FOREIGN KEY`                                          | INPLACE、INSTANT | `Adding foreign keys needs foreign_key_checks=OFF`   |
-  | カラムの数が上限を超える変更                               | INPLACE、INSTANT | `Too many columns`                                   |
-  | 外部キーのカラムの `RENAME COLUMN` を含み、COPY で行う変更 | なし、COPY       | `Columns participating in a foreign key are renamed` |
-  | 他のテーブルの外部キーが参照するカラムの `RENAME COLUMN`   | INSTANT          | `Columns participating in a foreign key are renamed` |
+  | 変更                                                                                                       | 指定             | 理由                                                 |
+  | ---------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------- |
+  | COPY でしかできない `MODIFY COLUMN`                                                                        | INPLACE          | `Cannot change column type INPLACE`                  |
+  | COPY でしかできない `MODIFY COLUMN`                                                                        | INSTANT          | `Need to rebuild the table to change column type`    |
+  | `ADD FOREIGN KEY`                                                                                          | INPLACE、INSTANT | `Adding foreign keys needs foreign_key_checks=OFF`   |
+  | カラムの数が上限を超える変更                                                                               | INPLACE、INSTANT | `Too many columns`                                   |
+  | 外部キーのカラム (他のテーブルの外部キーが参照するカラムを含む) の `RENAME COLUMN` を含み、COPY で行う変更 | なし、COPY       | `Columns participating in a foreign key are renamed` |
+  | 他のテーブルの外部キーが参照するカラムの `RENAME COLUMN` だけの変更                                        | INSTANT          | `Columns participating in a foreign key are renamed` |
   - 例: `ALGORITHM=INPLACE is not supported. Reason: Cannot change column type INPLACE. Try ALGORITHM=COPY.`
 
-- 上の表にない変更に INSTANT を指定すると、1845 になる
+- INSTANT でできない変更で、理由を示さないものに INSTANT を指定すると、1845 になる
   - e.g. `ADD INDEX`、`DROP INDEX`、主キーの入れ替え、`VARCHAR` を伸ばすだけの `MODIFY COLUMN`、`DROP FOREIGN KEY`
   - 例: `ALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE.`
 - 4158 と 4092 の `%s` には、スキーマ名とテーブル名を `/` でつないだ名前が入る

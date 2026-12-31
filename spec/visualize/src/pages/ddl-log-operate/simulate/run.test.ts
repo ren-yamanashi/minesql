@@ -204,6 +204,7 @@ describe("run", { timeout: 60_000 }, () => {
 
       // THEN
       for (const { server } of frames) expect(made(server)).toEqual(made(before));
+      for (const { server } of frames) expect(server.ddl?.done ?? 0).toBe(0);
       expect(now).toEqual({ ...before, result: "エラー" });
     });
   });

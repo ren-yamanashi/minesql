@@ -143,6 +143,16 @@
 - 1292 の書式の 1 つ目の値: [文字列 (`DOUBLE`)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.cc#L3648-L3651)、[16 進数・2 進数のリテラル (`BINARY`)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.cc#L7331-L7335)
 - `ESCAPE` の値のエラー: [item_cmpfunc.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L6641)
 - 使えないインデックスのエラー: [破損とそれ以外の区別](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/ha_innodb.cc#L10696-L10727)、[1412 への変換](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/handler.cc#L4388-L4390)
+- 指定した方式でできない `ALTER TABLE`
+  - [handler.cc の report_unsupported_error (理由があれば 1846、なければ 1845)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/handler.cc#L5060-L5068)
+  - 方式の名前を入れる箇所: [sql_table.cc (INSTANT の指定)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17628-L17638)、[sql_table.cc (INPLACE の指定)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L17685-L17693)
+  - [カラムの数が上限を超える変更の理由](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L980-L988)
+  - [他のテーブルの外部キーが参照するカラムの名前だけを変える変更への INSTANT の指定](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L781-L810)、[この検査をするのは、名前の変更だけのとき](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L858-L884)
+  - COPY で外部キーのカラムの名前を変える変更: [他のテーブルの外部キーが参照するカラム](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L15767-L15772)、[外部キーが参照するために使うカラム](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L15820-L15825)
+- INSTANT の指定で、カラムの数、行バージョン、行の最大の大きさの上限に当たるとき: [handler0alter.cc (4158、4092、4157)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L1060-L1089)
+- 行ログの上限 (1799) と、構築と行ログの適用での重複 (1062): [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L6283-L6316)
+- 作り終えたインデックスで重なった一意のキーは、コミットの段で 1859 にする: [handler0alter.cc の commit_try_norebuild](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L7142-L7170)
+- 主キーが 2 つある定義: [sql_table.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_table.cc#L8405-L8409)
 - `KILL` のエラー: [sql_parse.cc の kill_one_thread](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_parse.cc#L6477)
 - アカウントの重複・不在: [CREATE USER](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/sql_user.cc#L2991)、[DROP USER](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/sql_user.cc#L3172)、[ALTER USER](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/sql_user.cc#L3639)
 - `GRANT` / `REVOKE` の対象のアカウントがない: [acl_table_user.cc (REVOKE)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/acl_table_user.cc#L626)、[acl_table_user.cc (GRANT)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/auth/acl_table_user.cc#L651)
@@ -161,3 +171,6 @@
 - 名前解決、値、外部キー、アカウント、権限の各行のメッセージの例は、ローカルの MySQL で実行して得た
   - 番号、SQLSTATE、書式は 8.4 のソースの定義と一致した
   - SQLSTATE は内部セッションが作る値で、X Protocol でも同じ値になる
+- 主キーを 2 つ以上定義したときの行と、`ALTER TABLE` の方式の各行の番号、SQLSTATE、メッセージ、埋め込む値は、MySQL 8.4.7 で実行して得た
+  - 1799 は、行ログの上限を 65536 バイトに下げ、DDL の間に別のセッションが行を挿入して得た
+  - 1859 は、`ADD UNIQUE KEY` がコミットの前のメタデータロックを待つ間に、別のセッションが重複する値を挿入してコミットして得た (構築中に挿入すると 1062 になった)
