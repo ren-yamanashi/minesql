@@ -1,0 +1,72 @@
+.boundary-border {
+  position: relative;
+  padding: 0 10px;
+  text-align: center;
+}
+
+.boundary-border::before {
+  position: absolute;
+  top: 24px;
+  bottom: 0;
+  left: 50%;
+  border-left: 3px solid var(--text);
+  content: "";
+}
+
+.boundary-border > * {
+  position: relative;
+}
+
+.boundary-server .boundary-quiet {
+  margin-top: 24px;
+  padding: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.boundary-arrow {
+  margin: 10px 0 0;
+  padding: 6px 22px 8px 12px;
+  background: var(--accent);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+  color: var(--on-accent);
+  text-align: left;
+}
+
+.boundary-arrow.is-given {
+  margin-top: 14px;
+  padding: 6px 12px 8px 22px;
+  background: #dfebfa;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+  color: var(--text);
+}
+
+.boundary-arrow.is-end {
+  background: #fff1df;
+}
+
+.boundary-arrow small {
+  margin-right: 8px;
+  font-size: 11px;
+}
+
+.boundary-operation {
+  font-size: 13.5px;
+}
+
+.boundary-arrow dt {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.boundary-arrow .is-not {
+  color: var(--text-muted);
+}
+
+.boundary-arrow dl > div + div {
+  margin-top: 4px;
+}
+
+.boundary-arrow dd strong {
+  display: block;
+}

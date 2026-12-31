@@ -1,0 +1,91 @@
+.boundary-line {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  margin: 2px -4px;
+  padding: 3px 4px;
+}
+
+.boundary-line dt {
+  color: var(--text-muted);
+}
+
+.boundary-line .boundary-rows {
+  flex-wrap: nowrap;
+}
+
+.boundary-line:nth-child(5) {
+  min-height: 40px;
+}
+
+.boundary-side.is-engine > .boundary-opened {
+  min-height: 196px;
+  margin-top: 0;
+}
+
+.boundary-transaction {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+
+.boundary-hidden {
+  margin-top: 12px;
+  padding-top: 6px;
+  border-top: 2px dashed var(--outside);
+}
+
+.boundary-hidden-name {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.boundary-records {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 4px !important;
+  padding-bottom: 32px !important;
+}
+
+.boundary-records .boundary-row {
+  width: auto;
+}
+
+.boundary-cursor {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  /* Below the mark of a lock */
+  margin-top: 13px;
+  transform: translateX(-50%);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.boundary-cursor::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  border: 4px solid transparent;
+  border-bottom-color: var(--warn);
+  content: "";
+  transform: translateX(-50%);
+}
+
+.boundary-read-text {
+  min-height: 19px;
+  font-weight: 700;
+}
+
+/* Two digits fill the narrow boxes of a narrow window */
+@media (max-width: 1360px) {
+  .boundary-records .boundary-row strong {
+    font-size: 11.5px;
+  }
+}

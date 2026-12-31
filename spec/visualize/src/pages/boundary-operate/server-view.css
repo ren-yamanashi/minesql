@@ -1,0 +1,166 @@
+.boundary-controls input[type="checkbox"] {
+  width: auto;
+}
+
+.boundary-controls .operate-row button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #dfebfa;
+}
+
+/* The text of a call that prefetches takes three lines, or the picture would shift with it */
+.boundary-page .operate-caption {
+  min-height: 118px;
+}
+
+@media (max-width: 1360px) {
+  .boundary-page .operate-caption {
+    min-height: 130px;
+  }
+}
+
+.boundary-sql {
+  margin: 4px 16px 8px;
+}
+
+.boundary-server {
+  display: grid;
+  grid-template-columns: 178px 258px minmax(0, 1fr);
+  padding: 0 12px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.boundary-server :is(h3, h4, p, ul, ol, dl, dd) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.boundary-server h3 {
+  margin-bottom: 6px;
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.boundary-server h4 {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.boundary-server h4 small {
+  margin-left: 8px;
+  font-weight: 400;
+}
+
+.boundary-server .is-none {
+  color: var(--text-muted);
+}
+
+.boundary-side {
+  min-width: 0;
+}
+
+.boundary-askers {
+  display: grid;
+  gap: 6px;
+}
+
+.boundary-askers li {
+  padding: 4px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.boundary-askers li.is-asker {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.boundary-box {
+  margin-top: 8px;
+  padding: 4px 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.boundary-received {
+  min-height: 148px;
+}
+
+.boundary-compared {
+  margin-top: 8px !important;
+  padding: 4px 8px !important;
+  border-left: 4px solid var(--accent);
+  background: var(--surface-muted);
+}
+
+.boundary-compared.is-outside {
+  border-color: var(--warn);
+}
+
+/* The rows, and the records of the index */
+
+.boundary-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.boundary-row {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 28px;
+  height: 36px;
+  border: 1.5px solid var(--accent);
+  border-radius: 4px;
+  background: var(--surface);
+  line-height: 1.15;
+}
+
+.boundary-row strong {
+  font-size: 13.5px;
+}
+
+.boundary-row small {
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.boundary-row.is-beyond {
+  border-color: var(--line);
+}
+
+.boundary-row.is-beyond :is(strong, small) {
+  color: var(--outside);
+}
+
+.boundary-row.is-outside {
+  border: 2px solid var(--warn);
+}
+
+.boundary-row.is-free {
+  border: 1px dashed var(--outside);
+}
+
+.boundary-row.is-read {
+  background: var(--operate-read);
+}
+
+.boundary-row.is-read :is(strong, small) {
+  color: var(--text);
+}
+
+.boundary-row.is-locked {
+  box-shadow: 0 5px 0 var(--warn);
+}
+
+.boundary-server .is-focused {
+  outline: 3px solid var(--warn);
+  outline-offset: -1px;
+  border-radius: 6px;
+}

@@ -1,0 +1,536 @@
+{
+  "elements.engine": {
+    "pages": ["boundary-operate"]
+  },
+  "elements.engine.openTable": {
+    "pages": ["boundary-operate"]
+  },
+  "elements.engine.openTable.rowCache": {
+    "pages": ["boundary-operate"]
+  },
+  "elements.engine.format": {
+    "pages": ["boundary-operate"]
+  },
+  "elements.engine.transaction": {
+    "pages": ["boundary-operate"]
+  },
+  "elements.engine.statistics": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "elements.engine.ddlLog": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+  },
+  "elements.engine.counter": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "elements.server": {
+    "pages": ["boundary-operate"]
+  },
+  "elements.prepare": {
+    "pages": ["boundary-operate"]
+  },
+  "elements.executor": {
+    "pages": ["boundary-operate"]
+  },
+  "elements.optimizer": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "elements.session": {
+    "reason": "Not shown yet: the session of the simulation notifies the start and the end of the statement, without instructing a start, a commit or a rollback"
+  },
+  "elements.ddlCommand": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+  },
+  "elements.analyzeCommand": {
+    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+  },
+  "elements.tableCache": {
+    "pages": ["boundary-operate"]
+  },
+  "elements.dictionary": {
+    "pages": ["boundary-operate"]
+  },
+  "elements.recordBuffer": {
+    "pages": ["boundary-operate"]
+  },
+  "elements.page": {
+    "reason": "Not shown yet: the simulation draws the records of one index, without the tablespace that holds them"
+  },
+  "elements.buffer": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "elements.btree": {
+    "reason": "Not shown yet: the simulation draws the records of one secondary index, without saying that the B+Trees of the clustered index and the secondary indexes are the table"
+  },
+  "elements.log": {
+    "reason": "Not shown yet: the simulation begins with a server that has started already"
+  },
+  "elements.lock": {
+    "reason": "Not shown yet: the simulation marks the records that have a row lock, without the part of the storage engine that keeps the locks"
+  },
+  "elements.recovery": {
+    "reason": "Not shown yet: the simulation begins with a server that has started already"
+  },
+  "relations.prepare-open-table": {
+    "pages": ["boundary-operate"]
+  },
+  "relations.executor-open-table": {
+    "pages": ["boundary-operate"]
+  },
+  "relations.executor-transaction": {
+    "pages": ["boundary-operate"]
+  },
+  "relations.optimizer-statistics": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "relations.session-transaction": {
+    "reason": "Not shown yet: the session of the simulation notifies the start and the end of the statement, without instructing a start, a commit or a rollback"
+  },
+  "relations.ddl-command-open-table": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+  },
+  "relations.ddl-command-log": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+  },
+  "relations.analyze-command-statistics": {
+    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+  },
+  "relations.open-table-cache": {
+    "pages": ["boundary-operate"]
+  },
+  "relations.open-table-format": {
+    "pages": ["boundary-operate"]
+  },
+  "relations.format-dictionary": {
+    "pages": ["boundary-operate"]
+  },
+  "relations.table-cache-open-table": {
+    "pages": ["boundary-operate"]
+  },
+  "relations.open-table-record-buffer": {
+    "pages": ["boundary-operate"]
+  },
+  "relations.server-record-buffer": {
+    "pages": ["boundary-operate"]
+  },
+  "relations.server-counter": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "relations.counter-mutex": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "relations.counter-recovery": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "relations.server-startup": {
+    "reason": "Not shown yet: the simulation begins with a server that has started already"
+  },
+  "relations.engine-redo": {
+    "reason": "Not shown yet: the simulation begins with a server that has started already"
+  },
+  "relations.engine-btree": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "relations.engine-page": {
+    "reason": "Not shown yet: the simulation draws the records of one index, without the tablespace that holds them"
+  },
+  "relations.engine-buffer": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "responsibilities.open-close": {
+    "reason": "Not shown yet: the simulation opens the table and resets it, without closing it"
+  },
+  "responsibilities.full-scan": {
+    "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
+  },
+  "responsibilities.index-search": {
+    "pages": ["boundary-operate"]
+  },
+  "responsibilities.write-row": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete"
+  },
+  "responsibilities.locking-read": {
+    "pages": ["boundary-operate"]
+  },
+  "responsibilities.transaction": {
+    "reason": "Not shown yet: the simulation starts a transaction at the first read, without the commit and the rollback that the session instructs or the start with a consistent snapshot"
+  },
+  "responsibilities.ddl": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+  },
+  "responsibilities.auto-increment": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "responsibilities.statistics": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "responsibilities.startup": {
+    "reason": "Not shown yet: the simulation begins with a server that has started already"
+  },
+  "responsibilities.no-pluggable-engine": {
+    "reason": "Not shown yet: the simulation has one storage engine on its side of the border, without saying that no other can take its place"
+  },
+  "responsibilities.no-binary-log": {
+    "reason": "Not shown yet: the simulation commits a SELECT, without saying that MineSQL has no binary log"
+  },
+  "responsibilities.no-compression": {
+    "reason": "Not shown yet: the simulation shows the records without their format on a page, and names neither compression nor encryption"
+  },
+  "responsibilities.no-tablespace-ddl": {
+    "reason": "Not shown yet: the simulation shows no statement on a tablespace, without saying that MineSQL has none"
+  },
+  "responsibilities.no-other-isolation-level": {
+    "reason": "Not shown yet: the simulation names READ COMMITTED as the other isolation level, without the two that MineSQL leaves out"
+  },
+  "terms.row-format": {
+    "reason": "Not shown yet: a step and the rule of the conversion name the row format, without saying that it is a string of bytes with the values of the columns"
+  },
+  "terms.row-position": {
+    "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
+  },
+  "rationales.two-kinds-of-operations": {
+    "reason": "Not shown yet: the simulation shows the operations on one table and the notices of the statement, without saying that they are of two kinds"
+  },
+  "rationales.convert-in-engine": {
+    "reason": "Not shown yet: the simulation shows that the storage engine converts a row before it returns it, without saying that the server does not know the format of the records"
+  },
+  "rationales.foreign-key-in-engine": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete"
+  },
+  "rationales.statistics-are-stored": {
+    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+  },
+  "rationales.range-rows-on-request": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "rationales.redo-in-own-startup": {
+    "reason": "Not shown yet: the simulation begins with a server that has started already"
+  },
+  "rationales.replay-after-dictionary": {
+    "reason": "Not shown yet: the simulation begins with a server that has started already"
+  },
+  "rationales.rest-in-background": {
+    "reason": "Not shown yet: the simulation begins with a server that has started already"
+  },
+  "rationales.same-boundary": {
+    "reason": "Not shown yet: the simulation shows what crosses the border, without comparing the place of the border with MySQL"
+  },
+  "flows.estimate-distinct": {
+    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+  },
+  "flows.startup": {
+    "reason": "Not shown yet: the simulation begins with a server that has started already"
+  },
+  "flows.statement": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.create-table-body": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+  },
+  "rules.alter-method": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+  },
+  "rules.alter-phases": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+  },
+  "rules.drop-and-rename": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+  },
+  "rules.operations": {
+    "reason": "Not shown yet: a step shows the row of its own operation, which makes 10 of the 28 rows, without the operations that no step requests"
+  },
+  "rules.pass-definition": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.build-format": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.definition-direction": {
+    "reason": "Not shown yet: the simulation shows the internal format made from the definition, without saying that the definition is never made from it"
+  },
+  "rules.convert-row": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.check-foreign-key": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete"
+  },
+  "rules.exclusive-open-table": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.keep-in-table-cache": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.open-when-no-unused": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.close-when-discarded": {
+    "reason": "Not shown yet: the simulation ends as the opened table goes back to the table cache, before the cache discards one"
+  },
+  "rules.prefetch-rows": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.record-ddl-log": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+  },
+  "rules.replay-after-ddl": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+  },
+  "rules.request-reservation": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "rules.requested-count": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "rules.reserve-under-mutex": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "rules.first-value": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "rules.next-counter": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "rules.next-counter-at-maximum": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "rules.advance-by-explicit-value": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "rules.explicit-value-parameters": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "rules.advance-by-update": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "rules.counter-not-rolled-back": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "rules.increment-settings": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+  },
+  "rules.reset-before-return": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.reset-after-take": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.return-stored-row": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.fill-target": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.prefetch-reads": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.cache-fill-start": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.buffer-fill-start": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.fill-until-full": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.first-row": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.returned-statistics": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "rules.from-persistent-statistics": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "rules.row-count-in-memory": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "rules.schema-tables-tablespace": {
+    "reason": "Not shown yet: the simulation draws the records of one index, without the tablespace that holds them"
+  },
+  "rules.startup-order": {
+    "reason": "Not shown yet: the simulation begins with a server that has started already"
+  },
+  "rules.stop-filling": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.stopped-call-result": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.error-while-filling": {
+    "reason": "Left out: the simulation says that a lock wait, a deadlock and a kill do not make an operation return an error"
+  },
+  "rules.cursor-after-fill": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.forget-cursor": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.discard-stored-rows": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.position-from-row": {
+    "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
+  },
+  "rules.cache-ignores-range-end": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.give-record-buffer": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.record-buffer-size": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.server-does-not-read-buffer": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.detach-record-buffer": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.transaction-per-session": {
+    "reason": "Left out: the simulation says that it has one statement outside of BEGIN at REPEATABLE READ"
+  },
+  "rules.consistent-read": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.read-view-lifetime": {
+    "reason": "Left out: the simulation says that it has one statement outside of BEGIN at REPEATABLE READ"
+  },
+  "rules.tell-isolation-level": {
+    "reason": "Not shown yet: the step that starts the transaction does not name the isolation level that the server tells"
+  },
+  "rules.locking-read": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.begin-does-not-start": {
+    "reason": "Left out: the simulation says that it has one statement outside of BEGIN at REPEATABLE READ"
+  },
+  "rules.start-transaction": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.start-with-snapshot": {
+    "reason": "Left out: the simulation says that it has one statement outside of BEGIN at REPEATABLE READ"
+  },
+  "rules.autocommit": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.scope-of-instruction": {
+    "reason": "Not shown yet: the simulation shows the operations on the transaction as notices and a commit, and has no statement that is rolled back"
+  },
+  "rules.isolation-level": {
+    "reason": "Left out: the simulation says that it has one statement outside of BEGIN at REPEATABLE READ"
+  },
+  "rules.commit-is-engine-commit": {
+    "reason": "Not shown yet: the simulation commits at the notice of the end of the statement, without comparing the commit of the server with that of the storage engine"
+  },
+  "rules.unused-refers-format": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.keep-format": {
+    "reason": "Left out: the simulation says that it makes the internal format from the definition each time that it opens the table"
+  },
+  "rules.full-scan-order": {
+    "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
+  },
+  "rules.search-by-key-and-move": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.bind-to-transaction": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.return-error": {
+    "reason": "Left out: the simulation says that a lock wait, a deadlock and a kill do not make an operation return an error"
+  },
+  "rules.user-tables-tablespace": {
+    "reason": "Not shown yet: the simulation draws the records of one index, without the tablespace that holds them"
+  },
+  "rules.tablespace-by-schema": {
+    "reason": "Not shown yet: the simulation draws the records of one index, without the tablespace that holds them"
+  },
+  "rules.no-tablespace-object": {
+    "reason": "Not shown yet: the simulation draws the records of one index, without the tablespace that holds them"
+  },
+  "rules.wait-errors": {
+    "reason": "Left out: the simulation says that a lock wait, a deadlock and a kill do not make an operation return an error"
+  },
+  "rules.who-checks-range-end": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.range-end-by-engine-condition": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.range-end-by-engine-buffer": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.range-end-at-supremum": {
+    "reason": "Left out: the simulation says that a call reads fewer than 100 records and that it draws no ends of the pages"
+  },
+  "rules.lock-past-range-end": {
+    "reason": "Left out: the simulation says that it marks the records that it locks without telling the kinds of the locks apart"
+  },
+  "rules.write-at-cursor": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete"
+  },
+  "rules.write-changed-columns": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete"
+  },
+  "rules.no-semi-consistent-reread": {
+    "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
+  },
+  "rules.search-mode": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.compare-given-columns": {
+    "reason": "Not shown yet: the simulation searches with the values of the column a alone, without saying how the columns that are not given are compared"
+  },
+  "rules.search-of-operations": {
+    "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
+  },
+  "rules.move-without-limit": {
+    "pages": ["boundary-operate"]
+  },
+  "rules.mrr": {
+    "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
+  },
+  "rules.position-file": {
+    "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
+  },
+  "rules.sampling-read": {
+    "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
+  },
+  "rules.zero-row-count": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "rules.row-count-limit": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "rules.buffered-page-ratio": {
+    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+  },
+  "rules.analyze-table": {
+    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+  },
+  "rules.recalculate-in-background": {
+    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+  },
+  "rules.calculation-order": {
+    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+  },
+  "rules.calculated-values": {
+    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+  },
+  "rules.sampled-leaf-pages": {
+    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+  },
+  "rules.descend-to-sampled-leaf": {
+    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+  },
+  "rules.distinct-count": {
+    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+  },
+  "rules.skip-delete-marked": {
+    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+  },
+  "rules.retry-with-fewer-pages": {
+    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+  }
+}
