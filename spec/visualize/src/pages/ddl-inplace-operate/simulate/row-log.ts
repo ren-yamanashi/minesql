@@ -12,8 +12,8 @@ function reachLimit(trace: Trace): void {
     text: "行ログの一時ファイルの大きさが、上限に達する",
     note: isOfIndex
       ? "作るインデックスに破損の印を付ける。DDL は、行ログを適用しようとしたときに失敗する"
-      : "行ログにエラーを持たせる。DDL は、構築の途中か、行ログを適用しようとしたときに失敗する",
-    rules: [{ rule: "row-log-limit" }],
+      : "破損の印は付けず、行ログにエラーを記録する。DDL は、走査、一括ロード、行ログの適用のうち、次に行うもので失敗する",
+    rules: [{ rule: "row-log-limit" }, { rule: "row-log-limit-error", part: `rows.${isOfIndex ? 1 : 2}` }],
     focus: { parts: ["file"] },
   });
 }

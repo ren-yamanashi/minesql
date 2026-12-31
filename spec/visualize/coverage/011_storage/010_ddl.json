@@ -183,10 +183,10 @@
     "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-alter-operate"]
   },
   "rules.inplace-ddl-log": {
-    "pages": ["ddl-questions", "ddl-alter-operate"]
+    "pages": ["ddl-questions", "ddl-alter-operate", "ddl-inplace-operate"]
   },
   "rules.keep-scan-order": {
-    "pages": ["ddl-overview", "ddl-alter-operate", "ddl-build-operate"]
+    "pages": ["ddl-overview", "ddl-alter-operate", "ddl-build-operate", "ddl-inplace-operate"]
   },
   "rules.bulk-load-no-redo": {
     "pages": ["ddl-inplace-operate", "ddl-questions", "ddl-alter-operate", "ddl-build-operate"]
@@ -207,7 +207,7 @@
     "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-questions", "ddl-alter-operate"]
   },
   "rules.commit-rebuild": {
-    "pages": ["ddl-questions", "ddl-alter-operate"]
+    "pages": ["ddl-questions", "ddl-alter-operate", "ddl-inplace-operate"]
   },
   "rules.index-states": {
     "pages": ["ddl-inplace-operate", "ddl-questions"]
@@ -228,7 +228,7 @@
     "pages": ["ddl-overview", "ddl-inplace-operate"]
   },
   "rules.row-log-of-rebuild": {
-    "pages": ["ddl-overview", "ddl-questions"]
+    "pages": ["ddl-overview", "ddl-questions", "ddl-inplace-operate"]
   },
   "rules.set-copy-mark": {
     "pages": ["ddl-overview", "ddl-alter-operate"]
@@ -245,11 +245,26 @@
   "rules.row-log-limit": {
     "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-questions"]
   },
+  "rules.row-log-limit-error": {
+    "pages": ["ddl-inplace-operate"]
+  },
   "rules.row-log-config": {
     "reason": "Left out: the simulation of INPLACE says that it fixes the size of a block and the limit of the file, which the configuration file gives"
   },
   "rules.apply-row-log": {
     "pages": ["ddl-inplace-operate"]
+  },
+  "rules.keep-row-log": {
+    "pages": ["ddl-inplace-operate"]
+  },
+  "rules.apply-by-record": {
+    "pages": ["ddl-inplace-operate"]
+  },
+  "rules.apply-to-every-index": {
+    "reason": "Left out: the simulation of INPLACE says that the table that it rebuilds has no secondary index"
+  },
+  "rules.apply-duplicate-key": {
+    "reason": "Left out: the simulation of INPLACE says that no two rows and no two entries have the same key in the index or the table that it makes"
   },
   "rules.flush-before-apply": {
     "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-questions", "ddl-alter-operate"]
@@ -258,13 +273,13 @@
     "pages": ["ddl-inplace-operate"]
   },
   "rules.old-primary-key": {
-    "reason": "Left out: the simulation of INPLACE says that it does not rebuild the table, and this rule is about a record of a rebuild"
+    "pages": ["ddl-inplace-operate"]
   },
   "rules.usable-index": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-questions", "ddl-inplace-operate"]
   },
   "rules.unusable-index-error": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-questions", "ddl-inplace-operate"]
   },
   "rules.varchar-length": {
     "pages": ["ddl-methods", "ddl-alter-operate"]
@@ -357,7 +372,7 @@
     "reason": "Left out: the simulation of the DDL log says that this occurs only when a file is deleted from outside the server"
   },
   "rules.rename-names": {
-    "pages": ["ddl-log-operate"]
+    "pages": ["ddl-log-operate", "ddl-inplace-operate"]
   },
   "rules.discard-name": {
     "pages": ["ddl-log-operate"]
@@ -366,7 +381,7 @@
     "pages": ["ddl-log-operate"]
   },
   "rules.replay-order": {
-    "pages": ["ddl-overview", "ddl-log-operate", "ddl-alter-operate"]
+    "pages": ["ddl-overview", "ddl-log-operate", "ddl-alter-operate", "ddl-inplace-operate"]
   },
   "rules.replay-after-commit": {
     "pages": ["ddl-log-operate", "ddl-inplace-operate", "ddl-alter-operate"]
@@ -384,12 +399,12 @@
     "reason": "Left out: the simulation of the DDL log says that it does not write to the error log"
   },
   "rules.transaction-start": {
-    "pages": ["ddl-log-operate"]
+    "pages": ["ddl-log-operate", "ddl-inplace-operate"]
   },
   "rules.transaction-sync": {
     "pages": ["ddl-log-operate", "ddl-inplace-operate", "ddl-alter-operate"]
   },
   "layouts.row-log-record": {
-    "reason": "Not shown yet: the simulation of INPLACE shows what a record of the row log holds, without the order and the sizes of its fields"
+    "pages": ["ddl-inplace-operate"]
   }
 }

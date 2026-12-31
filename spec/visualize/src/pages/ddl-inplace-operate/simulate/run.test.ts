@@ -166,6 +166,8 @@ describe("run", { timeout: 60_000 }, () => {
         ? ["ファイルの削除", "内部形式の破棄", "B+Tree の解放"]
         : ["B+Tree の解放"];
       expect(now.ddlLog.map(({ kind }) => kind)).toEqual(isGoing ? kinds : []);
+      // The log is empty before the DDL, whose records get the IDs from 1
+      expect(now.ddlLog.map(({ id }) => id)).toEqual(isGoing ? kinds.map((_, at) => at + 1) : []);
     });
   });
 
@@ -267,9 +269,9 @@ describe("run", { timeout: 60_000 }, () => {
         "bulk-load-no-redo",
         "flush-before-apply",
         "",
-        "apply-row-log/rows.1",
-        "apply-row-log/rows.1",
-        "apply-row-log/rows.1",
+        "apply-row-log/rows.1 apply-by-record/rows.5",
+        "apply-row-log/rows.1 apply-by-record/rows.4",
+        "apply-row-log/rows.1 apply-by-record/rows.4",
         "index-states/rows.1",
         "inplace-phases",
         "apply-row-log/rows.1",
@@ -285,7 +287,7 @@ describe("run", { timeout: 60_000 }, () => {
       // THEN
       const states = frames.map(({ server }) => server.index?.state);
       const reached = frames.findIndex(({ server }) => server.index?.isCorrupted);
-      expect(rulesOf(frames)[reached]).toBe("row-log-limit");
+      expect(rulesOf(frames)[reached]).toBe("row-log-limit row-log-limit-error/rows.1");
       expect(frames[reached].server.rowLog?.blocks).toHaveLength(3);
       expect(states[reached]).toBe("作成中");
       expect(rulesOf(frames).slice(reached + 1)).toEqual([
@@ -298,7 +300,7 @@ describe("run", { timeout: 60_000 }, () => {
         "bulk-load-no-redo",
         "flush-before-apply",
         "",
-        "row-log-limit index-states/rows.3",
+        "row-log-limit row-log-limit-error/rows.1 index-states/rows.3",
         "write-by-operation/rows.2",
         "replay-after-commit record-contents/rows.1 replay-free-tree replay-one-by-one index-states/rows.4",
       ]);

@@ -9,7 +9,7 @@ export function failRebuild(trace: Trace, path: Visit[], when: string): string {
     path,
     text: `${when}に行ログのエラーを見つけ、DDL が失敗する`,
     note: "行ログが上限に達していて、足りない記録がある。元のテーブルは変わらない",
-    rules: [{ rule: "row-log-limit" }],
+    rules: [{ rule: "row-log-limit" }, { rule: "row-log-limit-error", part: "rows.2" }],
     focus: { parts: ["file"] },
   });
   return "DDL が失敗した。DDL のトランザクションは、まだ戻していない";

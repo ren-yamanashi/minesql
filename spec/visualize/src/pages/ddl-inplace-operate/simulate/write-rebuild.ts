@@ -32,16 +32,17 @@ function recordOf(statement: Statement, before: Row | undefined, now: Row | unde
   return { kind: "更新 (作り直し)", row, oldKey: keyOf(statement, before) };
 }
 
-const ROWS = { "挿入 (作り直し)": 1, "更新 (作り直し)": 2, "削除 (作り直し)": 3 } as const;
+/** The row for each kind of record, in the rules that have a row for each. */
+export const ROWS = { "挿入 (作り直し)": 1, "更新 (作り直し)": 2, "削除 (作り直し)": 3 } as const;
 
 const noteOf = (record: RebuildRecord): string => {
   if (record.kind === "挿入 (作り直し)") return "挿入の記録に、挿入した行のレコードを入れる";
   if (record.kind === "削除 (作り直し)")
-    return "削除の記録に、新しい定義での主キーと、変更前の行のトランザクション ID を入れる";
+    return "削除の記録に、新しい定義での主キーと、変更前のトランザクション ID とロールバックポインタを入れる";
   const { oldKey } = record;
   if (oldKey === undefined) return "主キーの定義が変わらないので、更新の記録には、更新後の行のレコードだけを入れる";
   const text = entryText({ key: oldKey.key, value: oldKey.value ?? 0 });
-  return `主キーの定義が変わるので、更新の記録に、更新前の行の主キー ${text} も入れる`;
+  return `主キーの定義が変わるので、更新の記録に、更新前の行の主キー ${text} と、変更前のトランザクション ID とロールバックポインタも入れる`;
 };
 
 /** Writes a change of the clustered index to the row log of the rebuild. */

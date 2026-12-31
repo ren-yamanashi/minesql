@@ -17,6 +17,7 @@ import {
 import { failRebuild } from "./build";
 import { endDdl, logDdl, replay, startDdl } from "./ddl-log";
 import type { Trace } from "./trace";
+import { ROWS } from "./write-rebuild";
 
 /** Prepares a DDL that makes the table anew. */
 export function prepareTable(trace: Trace): string {
@@ -67,20 +68,26 @@ function applied(statement: Statement, rows: readonly LoggedRow[], record: Rebui
 function effectOf(record: RebuildRecord): string {
   if (record.kind === "挿入 (作り直し)") return `挿入の記録: id ${record.row.key} の行を、新しいテーブルに入れる`;
   if (record.kind === "削除 (作り直し)")
-    return `削除の記録: id ${record.oldKey.key} の行を、削除マークを付けずに新しいテーブルから消す`;
+    return `削除の記録: id ${record.oldKey.key} の行を、削除マークを付けずに新しいテーブルから取り除く`;
   const { row, oldKey } = record;
   return oldKey === undefined
     ? `更新の記録: 主キーが変わらないので、id ${row.key} の行をその場で書き換える`
-    : `更新の記録: 主キーが (${oldKey.value}, ${oldKey.key}) から (${row.value}, ${row.key}) に変わるので、行を消してから入れる`;
+    : `更新の記録: 主キーが (${oldKey.value}, ${oldKey.key}) から (${row.value}, ${row.key}) に変わるので、行を削除してから挿入する`;
 }
 
+const KEEP = { rule: "keep-row-log" };
 const APPLY = { rule: "apply-row-log", part: "rows.2" };
 
 function applyAll(trace: Trace, records: readonly RowLogRecord[], from: "file" | "memory", path: Visit[]): void {
   for (const record of records.filter(isOfRebuild)) {
     trace.setNewTable({ rows: applied(trace.server.statement, trace.newTable.rows, record) });
     const entries = record.kind === "削除 (作り直し)" ? [] : [record.row];
-    trace.show({ path, note: effectOf(record), rules: [APPLY], focus: { entries, parts: [from] } });
+    trace.show({
+      path,
+      note: effectOf(record),
+      rules: [APPLY, { rule: "apply-by-record", part: `rows.${ROWS[record.kind]}` }],
+      focus: { entries, parts: [from] },
+    });
   }
 }
 
@@ -107,7 +114,7 @@ export function applyTable(trace: Trace): string {
   trace.show({
     text: "本体の段の適用を終える",
     note: "行ログは空になるが、解放しない。ここから先の DML も、元のテーブルと行ログの両方に書く",
-    rules: [APPLY, { rule: "row-log-of-rebuild" }],
+    rules: [APPLY, KEEP],
     focus: { parts: ["memory", "file"] },
   });
   return "本体の段が終わった。残りの記録は、コミットの段で適用する";
@@ -131,7 +138,7 @@ function swap(trace: Trace): void {
   trace.show({
     path: visits("inplace", "write-ddl-log"),
     note: "古いテーブルの動的メタデータの控えの削除を記録する。適用を終えた行ログは解放する",
-    rules: [{ rule: "inplace-ddl-log", part: "rows.2" }, SWAP, KEPT],
+    rules: [{ rule: "inplace-ddl-log", part: "rows.2" }, SWAP, KEPT, KEEP],
     focus: { parts: ["ddl log"] },
   });
   rename(trace, TABLE, OLD_NAME);
@@ -219,7 +226,7 @@ export function rollBackTable(trace: Trace): string {
   trace.show({
     text: "DDL のトランザクションをロールバックする",
     note: "準備の段で消した記録が戻って残る。行ログは解放する",
-    rules: [{ rule: "write-by-operation", part: "rows.2" }],
+    rules: [{ rule: "write-by-operation", part: "rows.2" }, KEEP],
     focus: { parts: ["ddl log"] },
   });
   replay(trace, (record) => playRolledBack(trace, record));

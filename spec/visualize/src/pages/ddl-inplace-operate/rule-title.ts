@@ -3,6 +3,7 @@ import { ruleTitle as sharedTitle } from "../ddl-log-operate/rule-title";
 /** Short names of the rules that only this page shows and that the model gives no name, having only their sentences. */
 const TITLES: Record<string, string> = {
   "row-log-of-rebuild": "テーブルを作り直す間の、DML の書き先",
+  "keep-row-log": "作り直しの行ログを残す期間",
   "old-primary-key": "更新の記録が、更新前の行の主キーを持つ場合",
   "keep-scan-order": "主キーの順が変わらない作り直し",
   "usable-index": "読み取りにインデックスを使える条件",

@@ -113,13 +113,13 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
         "keep-scan-order bulk-load-no-redo",
         "flush-before-apply",
         "",
-        "apply-row-log/rows.2",
-        "apply-row-log/rows.2",
-        "apply-row-log/rows.2",
-        "apply-row-log/rows.2 row-log-of-rebuild",
+        "apply-row-log/rows.2 apply-by-record/rows.1",
+        "apply-row-log/rows.2 apply-by-record/rows.2",
+        "apply-row-log/rows.2 apply-by-record/rows.3",
+        "apply-row-log/rows.2 keep-row-log",
         "inplace-phases",
         "apply-row-log/rows.2",
-        "inplace-ddl-log/rows.2 commit-rebuild write-by-operation/rows.1",
+        "inplace-ddl-log/rows.2 commit-rebuild write-by-operation/rows.1 keep-row-log",
         renamed,
         renamed,
         "commit-rebuild write-by-operation/rows.1",
@@ -150,12 +150,12 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
       // THEN
       const applied = frames.findIndex(({ path }) => path.some(({ step }) => step === "apply-rest"));
       expect(rulesOf(frames).slice(0, applied + 1)).toEqual([
-        "apply-row-log/rows.2 row-log-of-rebuild",
+        "apply-row-log/rows.2 keep-row-log",
         "row-log-of-rebuild",
         `${LOG}/rows.2 old-primary-key`,
         "",
         "inplace-phases",
-        "apply-row-log/rows.2",
+        "apply-row-log/rows.2 apply-by-record/rows.2",
       ]);
       const valueAt = (at: number) => frames[at].server.newTable?.rows.find(({ key }) => key === 20)?.value;
       expect([valueAt(applied - 1), valueAt(applied)]).toEqual([15, 28]);
@@ -203,13 +203,13 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
       const reached = frames.findIndex(({ server }) => server.rowLog?.hasError);
       expect(frames[reached].server.rowLog?.blocks).toHaveLength(3);
       expect(rulesOf(frames).slice(reached)).toEqual([
-        "row-log-limit",
+        "row-log-limit row-log-limit-error/rows.2",
         "row-log-of-rebuild",
         "row-log-limit",
         "",
         "inplace-phases",
-        "row-log-limit",
-        "write-by-operation/rows.2",
+        "row-log-limit row-log-limit-error/rows.2",
+        "write-by-operation/rows.2 keep-row-log",
         "replay-after-commit replay-order record-contents/rows.1 replay-free-tree replay-one-by-one",
         "record-contents/rows.6 replay-one-by-one",
         "record-contents/rows.2 replay-one-by-one",
@@ -237,7 +237,7 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
     // THEN
     const failed = frames.findIndex(({ server: { next } }) => next === "roll back");
     expect(frames[failed].path.map((visit) => `${visit.flow}.${visit.step}`).at(-1)).toBe(step);
-    expect(rulesOf(frames)[failed]).toBe("row-log-limit");
+    expect(rulesOf(frames)[failed]).toBe("row-log-limit row-log-limit-error/rows.2");
     expect(lastOf(frames).next).toBe("rolled back");
     expect(lastOf(frames).ddlLog).toEqual([]);
   });
@@ -419,6 +419,25 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
 
     // THEN
     expect([rolledBack, freed].map(({ server }) => server.newTable?.rows.length)).toEqual([4, 0]);
+  });
+
+  it("applies no insertion of what is there already, and no deletion of what is not", () => {
+    return everyOperation(({ frames }) => {
+      // GIVEN
+      const contentsOf = ({ index, newTable }: Server) => newTable?.rows ?? index?.entries ?? [];
+
+      // THEN
+      for (const [at, { rules = [], server }] of frames.entries()) {
+        const part = rules.find(({ rule }) => rule === "apply-by-record")?.part;
+        // The rows before the first step of an operation are those of the operation before it, which has its own turn
+        if (part === undefined || at === 0) continue;
+        const change = contentsOf(server).length - contentsOf(frames[at - 1].server).length;
+        expect([part, change]).toEqual([
+          part,
+          { "rows.1": 1, "rows.2": 0, "rows.3": -1, "rows.4": 1, "rows.5": -1 }[part],
+        ]);
+      }
+    });
   });
 
   it("closes the Read View of the DDL by the end", () => {

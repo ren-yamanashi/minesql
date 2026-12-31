@@ -53,7 +53,11 @@ function fail(trace: Trace): string {
     path: visits("inplace", "apply-row-log"),
     text: "行ログを適用できず、DDL が失敗する",
     note: "行ログが上限に達していて、足りない記録がある。インデックスの作成を中止し、行ログを解放する",
-    rules: [{ rule: "row-log-limit" }, { rule: "index-states", part: "rows.3" }],
+    rules: [
+      { rule: "row-log-limit" },
+      { rule: "row-log-limit-error", part: "rows.1" },
+      { rule: "index-states", part: "rows.3" },
+    ],
   });
   return "DDL が失敗した。DDL のトランザクションは、まだ戻していない";
 }
@@ -61,11 +65,15 @@ function fail(trace: Trace): string {
 function applyRecord(trace: Trace, { kind, value, key }: IndexRecord, from: "file" | "memory"): void {
   const entry = { value, key };
   const { entries } = trace.index;
-  trace.setIndex({ entries: kind === "挿入" ? withEntry(entries, entry) : withoutEntry(entries, entry) });
+  const isInsert = kind === "挿入";
+  trace.setIndex({ entries: isInsert ? withEntry(entries, entry) : withoutEntry(entries, entry) });
   trace.show({
     path: visits("inplace", "apply-row-log"),
-    note: `${kind}の記録: エントリー ${entryText(entry)} を B+Tree ${kind === "挿入" ? "に入れる" : "から消す"}`,
-    rules: [{ rule: "apply-row-log", part: "rows.1" }],
+    note: `${kind}の記録: エントリー ${entryText(entry)} を${isInsert ? " B+Tree に入れる" : "、削除マークを付けずに B+Tree から取り除く"}`,
+    rules: [
+      { rule: "apply-row-log", part: "rows.1" },
+      { rule: "apply-by-record", part: `rows.${isInsert ? 4 : 5}` },
+    ],
     focus: { entries: [entry], parts: [from] },
   });
 }

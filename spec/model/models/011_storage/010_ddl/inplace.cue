@@ -90,6 +90,7 @@ flows: {
 				next:  "instruct-commit"
 				links: [
 					{to: "rules.apply-row-log"},
+					{to: "rules.apply-by-record"},
 					{to: "rules.flush-before-apply"},
 				]
 			}
@@ -110,7 +111,10 @@ flows: {
 				actor: "ストレージエンジン"
 				phase: "コミットの段"
 				next:  "write-ddl-log"
-				links: [{to: "rules.apply-row-log", part: "rows.テーブルの作り直し"}]
+				links: [
+					{to: "rules.apply-row-log", part: "rows.テーブルの作り直し"},
+					{to: "rules.keep-row-log"},
+				]
 			}
 			"write-ddl-log": {
 				kind:  "action"
@@ -157,7 +161,7 @@ flows: {
 			{to: "responsibilities.inplace", as: "refines"},
 			{to: "rules.inplace-phases"},
 		]
-		source: {section: "INPLACE", lines: list.Concat([[369, 371], list.Range(372, 383, 1), [391]])}
+		source: {section: "INPLACE", lines: list.Concat([[388, 390], list.Range(391, 402, 1), [410]])}
 	}
 }
 
@@ -187,7 +191,7 @@ rules: {
 			{to: "elements.ddl.log.record", part: "kinds.B+Tree の解放", from: "rows.テーブルを作り直さずに、インデックスを消した"},
 			{to: "elements.ddl.log.record", part: "kinds.動的メタデータの控えの削除", from: "rows.テーブルを作り直した"},
 		]
-		source: {section: "INPLACE", lines: [386, 388]}
+		source: {section: "INPLACE", lines: [405, 407]}
 	}
 	"prepare-ddl-log": {
 		of:        "ddl.log"
@@ -200,7 +204,7 @@ rules: {
 			{to: "flows.create-table"},
 			{to: "rules.write-by-operation", part: "rows.ロールバックしたら取り消す操作 (作成の類)", as: "refines"},
 		]
-		source: {section: "INPLACE", lines: [385]}
+		source: {section: "INPLACE", lines: [404]}
 	}
 	"commit-rebuild": {
 		of:        "ddl"
@@ -221,7 +225,7 @@ rules: {
 			{to: "flows.rename-table", from: "notes.1"},
 			{to: "flows.drop-table"},
 		]
-		source: {section: "INPLACE", lines: [387, 388, 389, 390]}
+		source: {section: "INPLACE", lines: [406, 407, 408, 409]}
 	}
 	"index-states": {
 		of:     "ddl.index"
@@ -237,7 +241,7 @@ rules: {
 		]
 		quantities: [{subject: "インデックスの作成の状態の数", value: 4, unit: "つ"}]
 		links:      [{to: "elements.ddl.index", part: "attributes.作成の状態"}]
-		source:     {section: "INPLACE と行ログ", lines: [250, 251, 252, 253, 254]}
+		source:     {section: "INPLACE と行ログ", lines: [268, 269, 270, 271, 272]}
 	}
 	"usable-index": {
 		of:        "ddl.index"
@@ -263,7 +267,7 @@ rules: {
 			{to: "rules.unusable-index-error", from: "rows.2"},
 			{to: "rules.row-log-of-index", from: "notes.2"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [255, 256, 257, 258, 259, 260]}
+		source: {section: "INPLACE と行ログ", lines: [273, 274, 275, 276, 277, 278]}
 	}
 	"unusable-index-error": {
 		of:         "ddl.index"
@@ -281,7 +285,7 @@ rules: {
 			{to: "rules.usable-index"},
 			{to: "elements.ddl.index", part: "attributes.破損の印", from: "conditions.1"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [261, 262, 263]}
+		source: {section: "INPLACE と行ログ", lines: [279, 280, 281]}
 	}
 	"write-by-index-state": {
 		of:     "ddl.index"
@@ -305,6 +309,6 @@ rules: {
 			{to: "rules.row-log-limit", from: "rows.作成中"},
 			{to: "elements.dml"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [264, 265, 266, 267, 268]}
+		source: {section: "INPLACE と行ログ", lines: [282, 283, 284, 285, 286]}
 	}
 }
