@@ -86,6 +86,15 @@
   stroke-dasharray: 4 3;
 }
 
+.redo-figure :is(g, path).is-skipped {
+  opacity: 0.35;
+}
+
+.redo-figure text.is-skipped {
+  opacity: 0.75;
+  text-decoration: line-through;
+}
+
 .redo-figure marker path {
   fill: var(--outside);
 }

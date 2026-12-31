@@ -15,7 +15,7 @@
     "pages": ["recovery-questions"]
   },
   "elements.recovery.forceLevel": {
-    "pages": ["recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions"]
   },
   "elements.redo": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -57,10 +57,10 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "relations.force-hash": {
-    "pages": ["recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions"]
   },
   "relations.force-rollback": {
-    "pages": ["recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions"]
   },
   "relations.recovery-doublewrite": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -165,13 +165,13 @@
     "pages": ["recovery-operate"]
   },
   "rules.force-level": {
-    "pages": ["recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions"]
   },
   "rules.force-level-effects": {
-    "pages": ["recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions"]
   },
   "rules.force-level-limits": {
-    "pages": ["recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions"]
   },
   "rules.read-from-checkpoint": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -186,16 +186,16 @@
     "pages": ["recovery-questions"]
   },
   "rules.read-only-startup": {
-    "pages": ["recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions"]
   },
   "rules.read-only-stops-on-recovery": {
-    "pages": ["recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions"]
   },
   "rules.read-only-write-error": {
-    "pages": ["recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions"]
   },
   "rules.read-only-no-purge": {
-    "pages": ["recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions"]
   },
   "rules.read-redo-every-startup": {
     "pages": ["recovery-overview", "recovery-operate"]

@@ -1,0 +1,52 @@
+.recovery-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 28px;
+  padding: 12px 20px 0;
+}
+
+.recovery-setting > div {
+  display: flex;
+  align-items: center;
+}
+
+.recovery-setting span {
+  margin-right: 10px;
+  font-weight: 700;
+}
+
+.recovery-setting button {
+  min-width: 34px;
+  padding: 3px 10px;
+  border: 1px solid var(--outside);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.recovery-setting button + button {
+  margin-left: -1px;
+}
+
+.recovery-setting button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.recovery-setting button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.recovery-setting small {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/* The row of the values takes its height from the map, or the page would scroll */
+.recovery-setting + .overview .overview-map-window {
+  height: calc(100vh - 166px);
+}
