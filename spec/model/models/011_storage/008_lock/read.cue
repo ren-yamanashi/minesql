@@ -21,7 +21,7 @@ rules: {
 			{key: ["一意なキーの等値検索で、削除マークのないレコードが見つかった"], value: ["見つかったレコード", "レコードロック"]},
 			{key: ["クラスタ化インデックスの一意なキーの等値検索で、削除マークつきのレコードが見つかった"], value: ["見つかったレコード", "ネクストキーロック"], notes: ["そのレコードで止まり、次のレコードにはロックを取らない"]},
 			{key: ["クラスタ化インデックスの「以上」の検索で、最初のレコードが検索キーと完全に一致した"], value: ["最初のレコード", "レコードロック"]},
-			{key: ["等値検索でキーが一致しないレコードで止まった"], value: ["キーが一致しないレコード", "ギャップロック"], notes: ["READ COMMITTED では、ロックを取らない"]},
+			{key: ["等値検索でキーが一致しないレコードで止まった"], value: ["キーが一致しないレコード", "ギャップロック"], notes: ["READ COMMITTED では、ロックを取らない", "逆順の等値検索が前のレコードへ進むときは、キーが一致するかを見ず、着いたレコードにネクストキーロックを取る"]},
 			{key: ["クラスタ化インデックスを昇順に読む範囲の走査で、範囲の終わりを越えたレコードで止まった"], value: ["範囲の終わりを越えたレコード", "ギャップロック"], notes: ["READ COMMITTED 以外では、範囲の終わりと同じキーのレコードを既に読んでいれば、ロックを取らずに止まる"]},
 			{key: ["セカンダリインデックスの範囲の走査で、範囲の終わりを越えた最初のレコードに達した"], value: ["範囲の終わりを越えた最初のレコード", "ネクストキーロック"]},
 			{key: ["逆順の走査を始める"], value: ["最初に位置づけたレコードの次のレコード", "ギャップロック"], notes: ["READ COMMITTED では、ロックを取らない"]},
@@ -36,7 +36,7 @@ rules: {
 			{to: "rules.supremum-gap-only", from: "rows.走査がページの上端レコードに達するたび"},
 			{to: "rules.read-committed-record-only"},
 		]
-		source: {section: "ロック読み取りと更新・削除の探索", lines: [281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292]}
+		source: {section: "ロック読み取りと更新・削除の探索", lines: [281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293]}
 	}
 	"insert-retry": {
 		of:      "lock.rowLock"
@@ -48,7 +48,7 @@ rules: {
 			{to: "flows.insert", part: "steps.look-next"},
 			{to: "rules.wait-error"},
 		]
-		source: {section: "挿入", lines: [333, 334]}
+		source: {section: "挿入", lines: [334, 335]}
 	}
 	"read-clustered-record-lock": {
 		of:    "lock.rowLock"
@@ -59,7 +59,7 @@ rules: {
 			{to: "rules.read-lock-kind", as: "refines"},
 			{to: "elements.lock.rowLock", part: "kinds.レコードロック"},
 		]
-		source: {section: "ロック読み取りと更新・削除の探索", lines: [293]}
+		source: {section: "ロック読み取りと更新・削除の探索", lines: [294]}
 	}
 	"read-committed-record-only": {
 		of:        "lock.rowLock"
@@ -71,7 +71,7 @@ rules: {
 			{to: "elements.lock.rowLock", part: "kinds.レコードロック"},
 			{to: "terms.supremum-record"},
 		]
-		source: {section: "ロック読み取りと更新・削除の探索", lines: [294]}
+		source: {section: "ロック読み取りと更新・削除の探索", lines: [295]}
 	}
 	"rc-release-unmatched": {
 		of:    "lock.rowLock"
@@ -85,8 +85,8 @@ rules: {
 			{to: "rules.rc-forget-new-lock"},
 		]
 		source: [
-			{section: "ロック読み取りと更新・削除の探索", lines: [295]},
-			{section: "ステートメントごとに取るロック", lines: [320]},
+			{section: "ロック読み取りと更新・削除の探索", lines: [296]},
+			{section: "ステートメントごとに取るロック", lines: [321]},
 		]
 	}
 	"rc-release-delete-marked": {
@@ -99,7 +99,7 @@ rules: {
 			{to: "rules.rc-release-unmatched"},
 			{to: "rules.release-at-end", as: "refines"},
 		]
-		source: {section: "ロック読み取りと更新・削除の探索", lines: [296]}
+		source: {section: "ロック読み取りと更新・削除の探索", lines: [297]}
 	}
 	"rc-keep-waited": {
 		of:    "lock.rowLock"
@@ -113,7 +113,7 @@ rules: {
 			{to: "rules.release-at-end", as: "refines"},
 			{to: "flows.resume-after-wait", from: "on"},
 		]
-		source: {section: "ロック読み取りと更新・削除の探索", lines: [297]}
+		source: {section: "ロック読み取りと更新・削除の探索", lines: [298]}
 	}
 	"rc-update-no-wait": {
 		of:    "lock.rowLock"
@@ -131,7 +131,7 @@ rules: {
 			{to: "rules.read-committed-record-only"},
 			{to: "rules.rc-update-recheck", as: "precedes"},
 		]
-		source: {section: "ロック読み取りと更新・削除の探索", lines: [298, 299, 300, 301]}
+		source: {section: "ロック読み取りと更新・削除の探索", lines: [299, 300, 301, 302]}
 	}
 	"rc-update-recheck": {
 		of:        "lock.rowLock"
@@ -141,14 +141,14 @@ rules: {
 		otherwise: "サーバーはロックを待たずに次のレコードへ進む"
 		actor:     "サーバー"
 		links:     [{to: "rules.rc-update-no-wait", as: "follows"}]
-		source:    {section: "ロック読み取りと更新・削除の探索", lines: [302, 303]}
+		source:    {section: "ロック読み取りと更新・削除の探索", lines: [303, 304]}
 	}
 	"consistent-read-no-lock": {
 		of:        "lock.rowLock"
 		shape:     "invariant"
 		statement: "Consistent Read は行ロックを取らず、Read View で行のバージョンを選ぶ"
 		links:     [{to: "rules.locks-by-statement", part: "rows.`SELECT`"}]
-		source:    {section: "ロック読み取りと更新・削除の探索", lines: [304]}
+		source:    {section: "ロック読み取りと更新・削除の探索", lines: [305]}
 	}
 	"locks-by-statement": {
 		of:     "lock.rowLock"
@@ -175,7 +175,7 @@ rules: {
 			{to: "rules.foreign-key-check-locks", from: "rows.外部キーの検査"},
 			{to: "rules.read-committed-record-only"},
 		]
-		source: {section: "ステートメントごとに取るロック", lines: [310, 311, 312, 313, 314, 315, 316]}
+		source: {section: "ステートメントごとに取るロック", lines: [311, 312, 313, 314, 315, 316, 317]}
 	}
 	"modified-implicit": {
 		of:        "lock.implicitLock"
@@ -185,7 +185,7 @@ rules: {
 			{to: "responsibilities.implicit-lock", as: "refines"},
 			{to: "flows.insert", part: "steps.protected"},
 		]
-		source: {section: "ステートメントごとに取るロック", lines: [319]}
+		source: {section: "ステートメントごとに取るロック", lines: [320]}
 	}
 	"duplicate-check": {
 		of:    "lock.rowLock"
@@ -196,7 +196,7 @@ rules: {
 			{to: "flows.insert", as: "precedes"},
 			{to: "rules.duplicate-check-locks"},
 		]
-		source: {section: "挿入", lines: [335]}
+		source: {section: "挿入", lines: [336]}
 	}
 	"duplicate-check-locks": {
 		of:     "lock.rowLock"
@@ -217,7 +217,7 @@ rules: {
 			{to: "rules.duplicate-check-shared"},
 			{to: "terms.supremum-record", from: "rows.セカンダリインデックス / 達した上端レコード"},
 		]
-		source: {section: "挿入", lines: [336, 337, 338, 339]}
+		source: {section: "挿入", lines: [337, 338, 339, 340]}
 	}
 	"duplicate-check-shared": {
 		of:        "lock.rowLock"
@@ -228,7 +228,7 @@ rules: {
 			{to: "rules.duplicate-check-locks"},
 			{to: "elements.lock.rowLock", part: "attributes.モード"},
 		]
-		source:           {section: "挿入", lines: [340]}
+		source:           {section: "挿入", lines: [341]}
 		differsFromMySQL: true
 		inMySQL:          [{text: "INSERT ... ON DUPLICATE KEY UPDATE と REPLACE で、共有の代わりに排他のロックを取る。セカンダリインデックスでは、次のレコードにも排他のネクストキーロックを取る"}]
 	}
@@ -237,7 +237,7 @@ rules: {
 		shape:     "invariant"
 		statement: "重複の検査は、READ COMMITTED でも同じロックを取る"
 		links:     [{to: "rules.duplicate-check-locks", as: "refines"}]
-		source:    {section: "挿入", lines: [351]}
+		source:    {section: "挿入", lines: [352]}
 	}
 	"foreign-key-check": {
 		of:        "lock.rowLock"
@@ -248,7 +248,7 @@ rules: {
 			{to: "rules.foreign-key-check-target"},
 			{to: "elements.lock.rowLock", part: "attributes.モード"},
 		]
-		source: {section: "挿入", lines: [343]}
+		source: {section: "挿入", lines: [344]}
 	}
 	"foreign-key-check-target": {
 		of:     "lock.rowLock"
@@ -262,7 +262,7 @@ rules: {
 			{key: ["親の行の削除と更新"], value: ["子のインデックス"]},
 		]
 		links:  [{to: "rules.foreign-key-check", as: "refines"}]
-		source: {section: "挿入", lines: [344]}
+		source: {section: "挿入", lines: [345]}
 	}
 	"foreign-key-check-locks": {
 		of:     "lock.rowLock"
@@ -282,7 +282,7 @@ rules: {
 			{to: "elements.lock.rowLock", part: "kinds"},
 			{to: "terms.supremum-record", from: "rows.上端レコードに達した"},
 		]
-		source: {section: "挿入", lines: [345, 347, 348]}
+		source: {section: "挿入", lines: [346, 348, 349]}
 	}
 	"foreign-key-check-continue": {
 		of:    "lock.rowLock"
@@ -293,7 +293,7 @@ rules: {
 		links: [
 			{to: "rules.foreign-key-check-locks", part: "rows.一致したレコードが削除マークつき", as: "follows"},
 		]
-		source: {section: "挿入", lines: [346]}
+		source: {section: "挿入", lines: [347]}
 	}
 	"foreign-key-check-read-committed": {
 		of:        "lock.rowLock"
@@ -304,7 +304,7 @@ rules: {
 			{to: "rules.foreign-key-check-locks", as: "refines"},
 			{to: "rules.locks-by-statement", part: "rows.外部キーの検査"},
 		]
-		source: {section: "挿入", lines: [349, 350]}
+		source: {section: "挿入", lines: [350, 351]}
 	}
 }
 
@@ -357,6 +357,6 @@ flows: {
 			{to: "rules.locks-by-statement", part: "rows.`INSERT`", as: "refines"},
 			{to: "rules.inherit-on-insert"},
 		]
-		source: {section: "挿入", lines: [326, 327, 328, 329, 330]}
+		source: {section: "挿入", lines: [327, 328, 329, 330, 331]}
 	}
 }

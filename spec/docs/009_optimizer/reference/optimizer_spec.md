@@ -30,6 +30,7 @@
   - [sql_executor.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_executor.cc#L2698-L2718)
 - インデックス条件プッシュダウンを付ける段と付けない段 (定数テーブル / クラスタ化インデックス / 結合バッファでの他のテーブルのカラム)
   - 逆順の範囲走査の段にも付ける: [sql_select.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L3420-L3428)
+  - 逆順の等値検索の段には付けない: [sql_select.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L2965-L2966)
   - [push_index_cond](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L2957-L3036)。呼び出す段 (等値検索 / 範囲走査、非カバリング): [sql_select.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L3358-L3370)、[sql_select.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L3420-L3428)
 - 結合の結果を並べ替えるときに一時テーブルの段を置く条件 (MineSQL は持たない): [sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L1028-L1041)
 - 既定で有効な最適化のスイッチ (インデックスマージ / スキップスキャン / ハッシュ結合 / 条件のフィルタ率 など): [sys_vars.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L201-L216)
@@ -63,6 +64,7 @@
   - [index_skip_scan_plan.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/index_skip_scan_plan.cc#L339-L353)
   - [index_skip_scan_plan.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/index_skip_scan_plan.cc#L425-L428)
   - [index_skip_scan_plan.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/index_skip_scan_plan.cc#L430-L497)
+  - 降順の ORDER BY で候補から外すのは、並びの向きを渡して範囲走査を作り直す呼び出しだけで、最初にアクセス方法を選ぶ呼び出しは向きを渡さない: [index_skip_scan_plan.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/index_skip_scan_plan.cc#L346-L347)、[sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L6297-L6304)
 - MRR を候補にする条件 (主キー / カバリング / 順序が要る読み取りでは使わない、クラスタ化インデックスがバッファプール以上、行数 > 50)
   - [DsMrr_impl::choose_mrr_impl](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/handler.cc#L7036-L7083)
 - 等値の区間の数が上限 (既定 200) に達すると統計から見積もる (上限 0 は常に要求する): [index_range_scan_plan.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/index_range_scan_plan.cc#L598-L605)、[sys_vars.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L3723-L3731)
@@ -221,6 +223,8 @@
 
 - 条件の分離 (関係するテーブルがそろう最初の段に付ける): [make_join_query_block](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L9634-L9651)
 - ORDER BY をインデックスの順で済ませる判定: [test_if_skip_sort_order](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L2197-L2229)
+- `ORDER BY ... DESC` で最初のテーブルを逆順に読む (範囲走査 / 等値検索 / インデックスの走査。スキップスキャンは逆順にできず filesort)
+  - [sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L2590-L2617)、[sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L2718-L2750)、[path_helpers.h の reverse_sort_possible](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/path_helpers.h#L63-L65)
 - 並べ替えを省くインデックスへの切り替え (候補はカバリングかクラスタ化インデックス、LIMIT があればすべて。今の読み取りのコストと比べ、filesort のコストは見積もらない)
   - [test_if_cheaper_ordering](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L5200-L5216)、[test_if_cheaper_ordering](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L5294-L5309)
 - 切り替えを試すのは、並べ替えを省くインデックスの優先 (既定で有効) か、全件走査のとき
