@@ -1,0 +1,71 @@
+.recovery-setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 28px;
+  padding: 12px 20px 0;
+}
+
+.recovery-setting > div {
+  display: flex;
+  align-items: center;
+}
+
+.recovery-setting span {
+  margin-right: 10px;
+  font-weight: 700;
+}
+
+.recovery-setting button {
+  min-width: 34px;
+  padding: 3px 10px;
+  border: 1px solid var(--outside);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.recovery-setting button + button {
+  margin-left: -1px;
+}
+
+.recovery-setting button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.recovery-setting button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.recovery-setting small {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/* The map takes the height that the values leave, however many rows they need. The header of the site is 44px high */
+.recovery-page {
+  min-height: calc(100vh - 44px);
+}
+
+.recovery-page,
+.recovery-page > .overview,
+.recovery-page > .overview > div,
+.recovery-page .overview-map {
+  display: flex;
+  flex-direction: column;
+}
+
+.recovery-page > .overview,
+.recovery-page > .overview > div,
+.recovery-page .overview-map,
+.recovery-page .overview-map-window {
+  flex: 1 0 auto;
+}
+
+.recovery-page .overview-map-window {
+  height: auto;
+}

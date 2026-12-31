@@ -14,6 +14,8 @@ export type FigureBox = Box & {
   kind?: "area" | "outside" | "full" | "free" | "label";
   /** The name of the place that the box opens, inside the place of the picture. */
   opens?: string;
+  /** What does not take place under the values that the reader chose on the page. */
+  isSkipped?: boolean;
 };
 
 /** A line of a picture. */
@@ -22,6 +24,7 @@ export type FigureLine = {
   /** A line without a head only connects two things. */
   isPlain?: boolean;
   isDashed?: boolean;
+  isSkipped?: boolean;
 };
 
 export type FigureText = {
@@ -30,6 +33,7 @@ export type FigureText = {
   text: string;
   anchor?: "start" | "middle" | "end";
   isStrong?: boolean;
+  isSkipped?: boolean;
 };
 
 /** A picture as data, so that one component draws every level and one test checks them all. */

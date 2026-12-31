@@ -16,7 +16,7 @@ function BoxView({ box, hint, href }: { box: FigureBox; hint: string; href?: str
   const firstLine = top + (name === undefined ? 0 : NAME) + LINE - 6;
   const rect = <rect className={`redo-box is-${kind}`} x={x} y={y} width={width} height={height} rx="5" />;
   return (
-    <g>
+    <g className={box.isSkipped ? "is-skipped" : undefined}>
       {href === undefined ? (
         rect
       ) : (
@@ -62,16 +62,21 @@ export const FigureView = memo(function FigureView({ figure, size, place, texts 
           href={box.opens === undefined ? undefined : placeHref(route, [...place, box.opens])}
         />
       ))}
-      {figure.lines.map(({ path, isPlain, isDashed }) => (
+      {figure.lines.map(({ path, isPlain, isDashed, isSkipped }) => (
         <path
           key={path}
-          className={`redo-line${isDashed ? " is-dashed" : ""}`}
+          className={`redo-line${isDashed ? " is-dashed" : ""}${isSkipped ? " is-skipped" : ""}`}
           d={path}
           markerEnd={isPlain ? undefined : ARROW}
         />
       ))}
-      {figure.texts.map(({ x, y, text, anchor = "start", isStrong }) => (
-        <text key={`${x}/${y}`} className={`is-${anchor}${isStrong ? " is-strong" : ""}`} x={x} y={y}>
+      {figure.texts.map(({ x, y, text, anchor = "start", isStrong, isSkipped }) => (
+        <text
+          key={`${x}/${y}`}
+          className={`is-${anchor}${isStrong ? " is-strong" : ""}${isSkipped ? " is-skipped" : ""}`}
+          x={x}
+          y={y}
+        >
           {text}
         </text>
       ))}
