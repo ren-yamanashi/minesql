@@ -260,7 +260,7 @@
   "rules.purge-threads-default": {
     "reason": "Not shown yet: the overview draws the coordinator and the workers, without how many there are"
   },
-  "rules.single-thread": {
+  "rules.coordinator-removes": {
     "pages": ["mvcc-overview"]
   },
   "rules.adjust-threads": {

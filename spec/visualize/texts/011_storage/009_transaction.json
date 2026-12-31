@@ -277,6 +277,7 @@
   "011_storage/009_transaction:rationales.release-before-sync": {
     "module": "011_storage/009_transaction",
     "texts": [
+      "バイナリログを使わないコミット",
       "行ロックを解放してから redo ログを同期する",
       "行ロックを解放する",
       "redo ログを同期する",
