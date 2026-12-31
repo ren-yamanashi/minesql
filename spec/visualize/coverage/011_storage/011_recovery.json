@@ -30,7 +30,7 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "elements.transaction": {
-    "reason": "Not shown yet: the overview and the simulation draw the state of a restored transaction, without the tables of transactions that it is put into and the counter of the transaction IDs"
+    "pages": ["recovery-overview", "transaction-overview", "transaction-questions"]
   },
   "elements.ddl": {
     "pages": ["recovery-overview"]
@@ -39,7 +39,7 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "elements.server": {
-    "reason": "Not shown yet: the overview names the server only as the one that asks for the recovery of the dictionary, and the simulation lists the start and the processing after the recovery without saying that the server asks for them"
+    "pages": ["recovery-overview"]
   },
   "relations.redo-hash": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -72,7 +72,7 @@
     "pages": ["recovery-overview"]
   },
   "relations.transaction-table": {
-    "reason": "Not shown yet: the overview and the simulation draw the state of a restored transaction, without the tables of transactions that it is put into"
+    "pages": ["recovery-overview"]
   },
   "relations.recovery-ddl": {
     "pages": ["recovery-overview"]
@@ -81,13 +81,13 @@
     "pages": ["recovery-overview"]
   },
   "relations.server-start": {
-    "reason": "Not shown yet: the overview names the server only as the one that asks for the recovery of the dictionary, and the simulation lists the start and the processing after the recovery without saying that the server asks for them"
+    "pages": ["recovery-overview"]
   },
   "relations.server-dictionary-recovery": {
     "pages": ["recovery-overview"]
   },
   "relations.server-post-recovery": {
-    "reason": "Not shown yet: the overview names the server only as the one that asks for the recovery of the dictionary, and the simulation lists the start and the processing after the recovery without saying that the server asks for them"
+    "pages": ["recovery-overview"]
   },
   "responsibilities.judge": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -114,19 +114,19 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "responsibilities.no-xa-restore": {
-    "reason": "Not shown yet: the overview and the simulation draw the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["recovery-questions"]
   },
   "responsibilities.no-change-buffer-merge": {
-    "reason": "Not shown yet: the overview and the simulation draw the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["recovery-questions"]
   },
   "responsibilities.no-temporary-tablespace": {
-    "reason": "Not shown yet: the overview and the simulation draw the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["recovery-questions"]
   },
   "responsibilities.no-encryption-clone-upgrade": {
-    "reason": "Not shown yet: the overview and the simulation draw the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["recovery-questions"]
   },
   "responsibilities.no-debug-crash-point": {
-    "reason": "Not shown yet: the overview and the simulation draw the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["recovery-questions"]
   },
   "terms.dynamic-metadata": {
     "pages": ["recovery-questions"]
@@ -150,7 +150,7 @@
     "pages": ["recovery-questions"]
   },
   "rationales.same-as-innodb": {
-    "reason": "Not shown yet: the overview and the simulation draw the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["recovery-questions"]
   },
   "flows.open-table-counter": {
     "pages": ["recovery-questions"]
@@ -252,7 +252,7 @@
     "pages": ["recovery-questions"]
   },
   "rules.apply-per-tablespace": {
-    "reason": "Not shown yet: the overview and the simulation draw the application page by page, without the tablespaces that are opened for it"
+    "pages": ["recovery-overview"]
   },
   "rules.applied-page-dirty": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -264,7 +264,7 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "rules.always-repair": {
-    "reason": "Not shown yet: the overview and the simulation draw the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["recovery-questions"]
   },
   "rules.restore-from-undo": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -273,22 +273,22 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "rules.no-prepared-restore": {
-    "reason": "Not shown yet: the overview and the simulation draw the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["recovery-questions"]
   },
   "rules.copy-dictionary-flag": {
     "pages": ["recovery-overview"]
   },
   "rules.register-restored": {
-    "reason": "Not shown yet: the overview and the simulation draw the state of a restored transaction, without the tables of transactions that it is put into"
+    "pages": ["recovery-overview"]
   },
   "rules.register-active-ids": {
-    "reason": "Not shown yet: the overview and the simulation draw the state of a restored transaction, without the tables of transactions that it is put into"
+    "pages": ["recovery-overview"]
   },
   "rules.implicit-lock": {
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "rules.no-table-lock-restore": {
-    "reason": "Not shown yet: the overview and the simulation draw the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["recovery-questions"]
   },
   "rules.rollback-dictionary-first": {
     "pages": ["recovery-overview"]
@@ -324,7 +324,7 @@
     "pages": ["recovery-overview", "recovery-operate"]
   },
   "rules.no-change-buffer-merge-at-shutdown": {
-    "reason": "Not shown yet: the overview and the simulation draw the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["recovery-questions"]
   },
   "rules.skip-missing-tablespace": {
     "pages": ["recovery-questions"]

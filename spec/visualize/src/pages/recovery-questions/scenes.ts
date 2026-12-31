@@ -27,6 +27,10 @@ export const scenes: readonly Scene[] = [
     title: "AUTO_INCREMENT",
     questions: [{ id: "auto-increment", text: "クラッシュの後、AUTO_INCREMENT は続きから振られる？" }],
   },
+  {
+    title: "MySQL との違い",
+    questions: [{ id: "unlike-mysql", text: "MySQL のクラッシュリカバリと、どこが違う？" }],
+  },
 ];
 
 export const questions: readonly Question[] = scenes.flatMap((scene) => scene.questions);
