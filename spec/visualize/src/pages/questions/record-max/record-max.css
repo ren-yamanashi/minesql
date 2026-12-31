@@ -1,0 +1,39 @@
+.record-max {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 300px;
+  color: var(--text-muted);
+}
+
+.record-max-band {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  border: 1px dashed var(--line);
+}
+
+.record-max-band span {
+  height: 38px;
+  border: 1px solid var(--inside);
+  background: #dfebfa;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 36px;
+  text-align: center;
+}
+
+.record-max-band::after {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: 50%;
+  border-left: 2px dashed var(--warn);
+  content: "";
+}
+
+.record-max-half {
+  color: var(--warn);
+}

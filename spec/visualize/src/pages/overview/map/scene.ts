@@ -17,11 +17,20 @@ export const placeOfNode = (id: string): Point => scene.nodes.get(id) ?? ORIGIN;
 /** Room around the tree for the index that it belongs to. */
 const AROUND = { top: 150, side: 16 };
 
-export const world: Box = {
+export const indexBox: Box = {
   x: -AROUND.side,
   y: -AROUND.top,
   width: size.width + 2 * AROUND.side,
   height: size.height + AROUND.top + AROUND.side,
+};
+
+/** Room above the index for what uses the B+Tree, and below it for what the B+Tree uses. */
+const USERS = { top: 136, bottom: 100 };
+
+export const world: Box = {
+  ...indexBox,
+  y: indexBox.y - USERS.top,
+  height: indexBox.height + USERS.top + USERS.bottom,
 };
 
 export function boxOf({ id }: TreeNode): Box {

@@ -1,4 +1,5 @@
 import type { Answer } from "../answer";
+import { Nodes } from "../nodes/nodes";
 import { SplitFigure } from "./split-figure";
 
 const records = [10, 20, 30, 40];
@@ -23,6 +24,19 @@ export const splitPoint: Answer = {
           rule: "split-right-position",
           part: "otherwise",
           figure: <SplitFigure full={{ records, last: 30, key: 35 }} />,
+        },
+        {
+          rule: "early-split",
+          figure: (
+            <Nodes
+              isStacked
+              nodes={[
+                { cells: "レコード:15 _", label: "順方向の挿入が続いたリーフノード" },
+                { cells: "レコード:15 _", label: "再編成すれば入る量が 1/16 の近くまで減ってから、次のノードへ移る" },
+                { cells: "レコード:6 _:10", label: "今、挿入しているリーフノード" },
+              ]}
+            />
+          ),
         },
       ],
       simulation: "90 を末尾に挿入して分割",

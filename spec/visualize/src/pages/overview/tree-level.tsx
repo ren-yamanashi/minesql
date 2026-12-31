@@ -8,6 +8,7 @@ import { IndexLevel } from "./index-level";
 import { ORIGIN, placeOfNode, scene, size } from "./map/scene";
 import { nodeHref } from "./place";
 import { kindOf, sampleTree as tree } from "./sample";
+import { UsersLevel } from "./users-level";
 import "../operate/tree-view.css";
 
 const at = placeOfNode;
@@ -79,6 +80,7 @@ type Props = {
 export const TreeLevel = memo(function TreeLevel({ isNamed }: Props) {
   return (
     <div className="overview-figure">
+      <UsersLevel />
       <IndexLevel isNamed={isNamed} />
       <TreeView
         tree={tree}

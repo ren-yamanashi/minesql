@@ -1,5 +1,6 @@
 import type { Answer } from "../answer";
 import { type NodeText, Nodes } from "../nodes/nodes";
+import { Calls } from "./calls";
 import "./resume.css";
 
 type Props = { saved: string; count?: { saved: number; now: number }; nodes: NodeText[] };
@@ -27,6 +28,7 @@ function Resumed({ saved, count, nodes }: Props) {
 }
 
 export const resume: Answer = {
+  lead: <Calls />,
   ask: "走査を再開するとき、保存したブロックのページは変わっているか",
   cases: [
     {
@@ -53,6 +55,26 @@ export const resume: Answer = {
       simulation: "逆順の走査 (小さい方へ) の途中で、左のリーフノードがマージされる",
     },
     {
+      id: "reread",
+      when: "ページが別のブロックに読み直された",
+      then: "保存したキーで探し直す",
+      figure: (
+        <Resumed
+          saved="キー 30、ブロック 5"
+          count={{ saved: 3, now: 4 }}
+          nodes={[
+            { cells: "_ _ _ _", label: "保存したブロック 5" },
+            { cells: "10 20 +30 40", label: "ページが今あるブロック 9" },
+          ]}
+        />
+      ),
+      effect: "比べるのは、保存したブロックの値",
+      details: [
+        { rule: "saved-block-count-after-reread" },
+        { rule: "page-modify-count", part: "rows.ブロックをページテーブルから外す" },
+      ],
+    },
+    {
       id: "empty",
       when: "保存したとき、ツリーが空だった",
       then: "ツリーの端から始める",
@@ -65,6 +87,8 @@ export const resume: Answer = {
     "save-before-release",
     "restore-next-mtr",
     "save-per-read-call",
+    "restore-before-next-read-call",
+    "no-save-on-unique-read",
     "save-on-lock-wait",
     "save-position",
     "restore-result",

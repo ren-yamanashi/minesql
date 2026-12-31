@@ -2,7 +2,7 @@ import { useId } from "react";
 import { NODE_HEIGHT } from "../operate/layout";
 import { findNode } from "../operate/tree";
 import { PartLabel } from "./hint";
-import { placeOfNode, size, world } from "./map/scene";
+import { indexBox as world, placeOfNode, size } from "./map/scene";
 import type { PartName } from "./parts";
 import { sampleTree as tree } from "./sample";
 import "./index-level.css";

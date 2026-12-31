@@ -91,6 +91,7 @@ rules: {
 		]
 		source:           {section: "インデックス", lines: [100]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "NULL を許さない UNIQUE キーの昇格と、行 ID で並べる隠しインデックスも持つ"}]
 	}
 	"search-from-root": {
 		of:        "btree.index"
@@ -102,6 +103,7 @@ rules: {
 		]
 		source:           {section: "インデックス", lines: [101]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "適応型ハッシュインデックスでリーフノードに直接届く近道を持つ"}]
 	}
 }
 
@@ -230,6 +232,7 @@ rationales: {
 		]
 		source:           {section: "MineSQL の設計の要点", lines: [660]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "主キーがないときに行 ID を足す"}]
 	}
 	"no-off-page": {
 		of:         "btree.node.record"
@@ -245,5 +248,6 @@ rationales: {
 		]
 		source:           {section: "MineSQL の設計の要点", lines: [661]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "20 バイトの参照の先を読む"}]
 	}
 }
