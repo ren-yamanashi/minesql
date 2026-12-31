@@ -27,6 +27,8 @@ export type Frame = {
   text?: string;
   note?: string;
   rules?: RuleRef[];
+  /** Set where another thread acts, and not the one whose operation is shown. */
+  isByOther?: boolean;
   focus?: Focus;
   /** What the operation leaves, on its last frame. */
   result?: string;

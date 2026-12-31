@@ -1,6 +1,6 @@
 import { visits } from "../../operate/simulate/trace";
 import { blockOf, DUMP_FILE, insertRead, setBlock, SPACE, startPool, takeFree } from "../pool";
-import { BLOCKS, DUMP_PERCENT, OLD_MIN_LENGTH } from "../scale";
+import { BLOCKS, DUMP_PERCENT, IO_CAPACITY, OLD_MIN_LENGTH } from "../scale";
 import { Trace } from "./trace";
 import { type Batch, endBatch, stackPage } from "./write";
 
@@ -117,7 +117,8 @@ function restore(trace: Trace): void {
   }
   trace.show({
     text: "読み戻しが終わる",
-    note: `終了前に LRU リストの先頭側にあったページ ${sorted.join("、")} が、要求される前にバッファプールに戻った。並べ替えた順に読み込むので、LRU リストの中の順は終了前と同じとは限らない`,
+    note: `終了前に LRU リストの先頭側にあったページ ${sorted.join("、")} が、要求される前にバッファプールに戻った。並べ替えた順に読み込むので、LRU リストの中の順は終了前と同じとは限らない。処理したページ ID は ${sorted.length} 個で、I/O 容量の ${IO_CAPACITY} 個に届かない。このため、サーバーにほかの処理があったかを 1 度も確かめなかった`,
+    rules: [{ rule: "restore-pace" }],
     focus: { blocks: read },
     result: `ページ ${sorted.join("、")} を読み戻した`,
   });

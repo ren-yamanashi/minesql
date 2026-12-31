@@ -2,6 +2,7 @@ import type { RuleRef } from "../../operate/model-text";
 import { visits } from "../../operate/simulate/trace";
 import { blockOf, type CopyFile, evict, type Pool, setBlock } from "../pool";
 import { BATCH_PAGES } from "../scale";
+import { leaveWritten, readWritten, STAY, stayNote, stayText } from "./read-written";
 import type { Trace } from "./trace";
 
 const WRITE = "write-page";
@@ -11,7 +12,12 @@ const SINGLE = "single-page-flush";
 type Written = { page: number; lsn: number };
 
 /** The blocks whose pages the page cleaner has stacked for one write to a doublewrite file. */
-export type Batch = { from: CopyFile; ids: number[] };
+export type Batch = {
+  from: CopyFile;
+  ids: number[];
+  /** Set where another thread reads the first of the pages while the batch is written. */
+  isRead?: boolean;
+};
 
 function written(pool: Pool, id: number): Written {
   const { page, newestLsn } = blockOf(pool, id);
@@ -32,12 +38,15 @@ const cleaned = (pool: Pool, id: number): Pool => ({
   ...setBlock(pool, id, { io: "none", oldestLsn: undefined }),
   flush: pool.flush.filter((one) => one !== id),
 });
-const unlatched = (pool: Pool, id: number): Pool => setBlock(pool, id, { latch: undefined });
+// A block that another thread pinned while it was written still has the S latch of that thread
+const unlatched = (pool: Pool, id: number): Pool =>
+  setBlock(pool, id, { latch: blockOf(pool, id).pins > 0 ? "S" : undefined });
 
 const SX_NOTE = "SX ラッチは S ラッチと両立するので、書き出しの間もほかのスレッドはページを読める";
 const FROM_LRU = "rows.LRU の末尾からの書き出しと単一ページフラッシュ";
 const FROM_FLUSH = "rows.フラッシュリストからの書き出し";
 const RELEASE: RuleRef = { rule: "clean-after-write", part: "then.3" };
+const FREED: RuleRef = { rule: "free-removes-from-table" };
 const redoNote = (lsn: number): string =>
   `redo ログを LSN ${lsn} までディスクに書く。ディスク上のページが redo ログより先に進まないようにするため`;
 const COPY_NOTE = "データファイルへの書き込みが途中で止まっても、このコピーからページを直せる";
@@ -66,7 +75,9 @@ function writeBatch(trace: Trace, batch: Batch): void {
   const numbers = pages.map(({ page }) => page);
   const list = numbers.join("、");
   const isLru = batch.from === "lru";
+  const read = batch.isRead ? ids[0] : undefined;
   batch.ids = [];
+  batch.isRead = false;
   trace.pool = copied(trace.pool, batch.from, pages);
   trace.show({
     path: [...visits(WRITE, "write-copy"), ...visits(BATCH, "is-full:yes", "write-copies")],
@@ -78,6 +89,7 @@ function writeBatch(trace: Trace, batch: Batch): void {
     rules: [{ rule: "dblwr-files", part: isLru ? "rows.番号が奇数のファイル" : "rows.番号が偶数のファイル" }],
     focus: { blocks: ids, parts: [`doublewrite-${batch.from}`] },
   });
+  if (read !== undefined) readWritten(trace, read);
   trace.pool = pages.reduce(stored, trace.pool);
   trace.show({
     path: [...visits(WRITE, "write-data"), ...visits(BATCH, "is-direct:yes", "write-pages")],
@@ -94,7 +106,7 @@ function writeBatch(trace: Trace, batch: Batch): void {
   trace.pool = ids.reduce(unlatched, trace.pool);
   trace.show({
     path: visits(WRITE, "release-latch"),
-    note: "SX ラッチは、クリーン化してフラッシュリストから除外した後に解放する",
+    note: `SX ラッチは、クリーン化してフラッシュリストから除外した後に解放する${read === undefined ? "" : `。ブロック ${read} には、別のスレッドの S ラッチが残る`}`,
     rules: [RELEASE],
     focus: { blocks: ids },
   });
@@ -107,14 +119,20 @@ function writeBatch(trace: Trace, batch: Batch): void {
     syncData(trace, batch.from, numbers, "まとめ書き用の区画");
     return;
   }
-  trace.pool = ids.reduce((pool, id) => evict(pool, id, "free"), trace.pool);
+  const stays = ids.filter((id) => blockOf(trace.pool, id).pins > 0);
+  const freed = ids.filter((id) => !stays.includes(id));
+  const freedPages = freed.map((id) => blockOf(trace.pool, id).page).join("、");
+  const freedNote = `ブロック ${freed.join("、")} からページ ${freedPages} を外し、ページテーブルからも削除する`;
+  trace.pool = freed.reduce((pool, id) => evict(pool, id, "free"), trace.pool);
   trace.show({
     path: visits(WRITE, "is-lru:yes", "to-free"),
-    note: `ブロック ${ids.join("、")} からページ ${list} を外し、ページテーブルからも削除する`,
-    rules: [{ rule: "free-removes-from-table" }],
+    ...(stays.length > 0 && { text: stayText(stays, freed) }),
+    note: [stays.length > 0 && stayNote(stays), freed.length > 0 && freedNote].filter(Boolean).join("。"),
+    rules: [...(freed.length > 0 ? [FREED] : []), ...(stays.length > 0 ? [STAY] : [])],
     focus: { blocks: ids, parts: ["free", "table"] },
   });
   syncData(trace, batch.from, numbers, "まとめ書き用の区画");
+  if (read !== undefined) leaveWritten(trace, read);
 }
 
 /** Stacks the page of a dirty block on the batch as the page cleaner does, and writes the batch once it is full. */

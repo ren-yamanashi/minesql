@@ -19,7 +19,7 @@ const FLOW = "request-page";
 const steps = (...names: string[]) => visits(FLOW, ...names);
 
 /** Gets a block without a page: from the free list, from a clean block at the tail, or by writing a dirty one. */
-function takeBlock(trace: Trace): number {
+export function takeBlock(trace: Trace): number {
   if (trace.pool.free.length > 0) {
     const [id] = trace.pool.free;
     trace.pool = takeFree(trace.pool);
@@ -80,24 +80,26 @@ function read(trace: Trace, page: number): number {
   const id = takeBlock(trace);
   const isShort = trace.pool.lru.length < OLD_MIN_LENGTH;
   const moved = readMovesMidpoint(trace.pool) ? MIDPOINT_MOVED : "";
-  trace.pool = setBlock(insertRead(trace.pool, page), id, { io: "read" });
+  trace.pool = setBlock(insertRead(trace.pool, page), id, { io: "read", latch: "X" });
   trace.show({
     path: steps("insert-midpoint"),
     note: isShort
-      ? `LRU リストが ${OLD_MIN_LENGTH} 個に達するまでは境目が無いので、先頭に足す。読み終えるまで、I/O の状態は「読み込み中」`
-      : `Old Sublist の先頭のブロックの直後に入れる。${moved}全件走査で 1 度だけ読むページが、New Sublist のページを追い出さないようにするため。読み終えるまで、I/O の状態は「読み込み中」`,
+      ? `LRU リストが ${OLD_MIN_LENGTH} 個に達するまでは境目が無いので、先頭に足す。読み終えるまで、I/O の状態は「読み込み中」で、スレッドはブロックの X ラッチを持つ`
+      : `Old Sublist の先頭のブロックの直後に入れる。${moved}全件走査で 1 度だけ読むページが、New Sublist のページを追い出さないようにするため。読み終えるまで、I/O の状態は「読み込み中」で、スレッドはブロックの X ラッチを持つ`,
     rules: [
       isShort
         ? { rule: "no-midpoint-while-short" }
         : { rule: "lru-insert-position", part: "rows.ディスクから読み込むページ" },
       { rule: "page-table-entries", part: "rows.ページを読み込む前" },
+      { rule: "read-latch" },
     ],
     focus: { wanted: page, blocks: [id], parts: ["table"] },
   });
-  trace.pool = setBlock(trace.pool, id, { io: "none", newestLsn: trace.pool.disk[page] });
+  trace.pool = setBlock(trace.pool, id, { io: "none", latch: undefined, newestLsn: trace.pool.disk[page] });
   trace.show({
     path: steps("read"),
-    note: `ブロック ${id} に、データファイルのページ ${page} を読み込む`,
+    note: `ブロック ${id} に、データファイルのページ ${page} を読み込む。読み終えたので、X ラッチを解放する`,
+    rules: [{ rule: "read-latch" }],
     focus: { wanted: page, blocks: [id], pages: [page] },
   });
   return id;
@@ -158,8 +160,8 @@ function touch(trace: Trace, id: number): void {
   });
 }
 
-/** Gives the block of the page to a thread that reads it ("S") or changes it ("X"). */
-export function request(trace: Trace, page: number, mode: "S" | "X"): number {
+/** Looks the page up in the page table for a thread that asks for it, and gives its block if the pool has the page. */
+export function lookUp(trace: Trace, page: number): number | undefined {
   trace.show({ path: steps("request"), note: `B+Tree がページ ${page} を要求する`, focus: { wanted: page } });
   const found = trace.pool.table[page];
   if (found === undefined) {
@@ -175,7 +177,20 @@ export function request(trace: Trace, page: number, mode: "S" | "X"): number {
       focus: { wanted: page, blocks: [found], parts: ["table"] },
     });
   }
-  const id = found ?? read(trace, page);
+  return found;
+}
+
+/** Moves the block as an access of the thread that has it does, judges the read-ahead at the first access, and returns the page. */
+export function access(trace: Trace, id: number, page: number): void {
+  const isFirstAccess = blockOf(trace.pool, id).accessedAt === undefined;
+  touch(trace, id);
+  if (isFirstAccess) readAhead(trace, id);
+  trace.show({ path: steps("return"), focus: { wanted: page, blocks: [id] } });
+}
+
+/** Gives the block of the page to a thread that reads it ("S") or changes it ("X"). */
+export function request(trace: Trace, page: number, mode: "S" | "X"): number {
+  const id = lookUp(trace, page) ?? read(trace, page);
   trace.pool = setBlock(trace.pool, id, { pins: blockOf(trace.pool, id).pins + 1, latch: mode });
   trace.show({
     path: [...steps("pin-latch"), ...(mode === "X" ? visits("modify-page", "latch") : [])],
@@ -188,10 +203,7 @@ export function request(trace: Trace, page: number, mode: "S" | "X"): number {
     ],
     focus: { wanted: page, blocks: [id] },
   });
-  const isFirstAccess = blockOf(trace.pool, id).accessedAt === undefined;
-  touch(trace, id);
-  if (isFirstAccess) readAhead(trace, id);
-  trace.show({ path: steps("return"), focus: { wanted: page, blocks: [id] } });
+  access(trace, id, page);
   return id;
 }
 
