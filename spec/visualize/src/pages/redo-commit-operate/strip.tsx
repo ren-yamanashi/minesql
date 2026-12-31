@@ -4,13 +4,15 @@ import { firstShown, ROW, SHOWN, spansOf, STRIP, STRIPS, WIDTH, xOf } from "./pl
 import type { Part } from "./simulate/trace";
 
 const CHECKSUM = 4;
-/** The width from which a piece has room for the kind of its mini-transaction. */
+/** The width from which a piece has room for the kind of its mini-transaction, and for the shortest of the kinds. */
 const WIDE = 42;
-const KINDS = { change: "変更", commit: "コミット" };
+const WIDE_FOR_UNDO = 30;
+const KINDS = { undo: "undo", change: "変更", commit: "コミット" };
 
 function Records({ mtr, y, first }: { mtr: Mtr; y: number; first: number }) {
   const spans = spansOf(mtr).filter(({ from }) => from >= first * BLOCK);
   const widest = spans.toSorted((a, b) => b.to - b.from - (a.to - a.from))[0];
+  const wide = mtr.kind === "undo" ? WIDE_FOR_UNDO : WIDE;
   return (
     <g className={`redo-records is-by-${mtr.by}${mtr.isCopied ? "" : " is-gap"}`}>
       {spans.map((span) => {
@@ -20,11 +22,11 @@ function Records({ mtr, y, first }: { mtr: Mtr; y: number; first: number }) {
           <g key={span.from}>
             <rect x={x} y={y + 1} width={width} height={STRIP.height - 2} />
             {span === widest && (
-              <text x={x + width / 2} y={y + (width < WIDE ? 27 : 20)}>
+              <text x={x + width / 2} y={y + (width < wide ? 27 : 20)}>
                 T{mtr.by}
               </text>
             )}
-            {span === widest && width >= WIDE && (
+            {span === widest && width >= wide && (
               <text x={x + width / 2} y={y + 35}>
                 {mtr.isCopied ? KINDS[mtr.kind] : "コピー前"}
               </text>

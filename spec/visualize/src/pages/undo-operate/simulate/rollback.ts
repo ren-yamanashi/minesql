@@ -1,7 +1,7 @@
 import { visits } from "../../operate/simulate/trace";
 import { type PlacedRecord, recordsOf, type Row } from "../server";
 import { recordText } from "./change";
-import { finish } from "./finish";
+import { finish, hasUndoLog } from "./finish";
 import { truncateLogs } from "./log";
 import type { Trace } from "./trace";
 
@@ -82,7 +82,12 @@ export function rollBackStatement(trace: Trace): void {
 
 export function rollBack(trace: Trace): void {
   const { id } = trace.transaction;
+  const hasWritten = hasUndoLog(trace);
   undoTo(trace, 0, true);
   finish(trace, true);
-  trace.end(`トランザクション ${id} が変えた行が、すべて変更前に戻った`);
+  trace.end(
+    hasWritten
+      ? `トランザクション ${id} が変えた行が、すべて変更前に戻った`
+      : `トランザクション ${id} が終わった。変えた行は無い`,
+  );
 }

@@ -38,7 +38,7 @@ export function CounterView({ server, focus }: Props) {
         </ol>
         <p className={`trx-page${focusClass(focus.parts?.includes("page"))}`}>
           トランザクションシステムのページ
-          <b>{page ?? "まだ書いていない"}</b>
+          <b>{page}</b>
         </p>
       </div>
     </section>
