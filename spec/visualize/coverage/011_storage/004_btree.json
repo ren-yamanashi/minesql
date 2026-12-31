@@ -372,10 +372,10 @@
     "pages": ["questions"]
   },
   "rules.purge-unchanged-only": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.purge-recheck-after-switch": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.range-end-mode": {
     "pages": ["operate", "questions"]

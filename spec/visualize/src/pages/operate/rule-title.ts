@@ -22,6 +22,8 @@ const TITLES: Record<string, string> = {
   "root-page-fixed": "ルートノードのページ番号",
   "update-primary-key": "主キーの更新",
   "optimistic-delete": "楽観モードで消せる条件",
+  "purge-unchanged-only": "パージがレコードを消す条件",
+  "purge-recheck-after-switch": "悲観モードへ切り替えた後の判定",
   "merge-left": "左の兄弟ノードへのマージ",
   "merge-right": "右の兄弟ノードへのマージ",
   "merge-relink": "マージした後のつなぎ直し",

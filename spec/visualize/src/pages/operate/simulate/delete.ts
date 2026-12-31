@@ -6,7 +6,7 @@ import { descendPessimistic, releaseTreeEarly } from "./pessimistic";
 import { freeNode } from "./pointer";
 import { find, reach } from "./search";
 import { CAPACITY, usedIn } from "./space";
-import { type Trace, visits } from "./trace";
+import { type Focus, type Trace, visits } from "./trace";
 
 type Marked = { node: string; key: number; deleted: number };
 
@@ -39,6 +39,17 @@ export function markDeleted(trace: Trace, key: number): boolean {
   return true;
 }
 
+/** Tells that the purge still removes the record, which it judges each time it has taken the page latch of the leaf. */
+function judge(trace: Trace, key: number, focus: Focus, isAgain: boolean): void {
+  const unchanged = { rule: "purge-unchanged-only", part: "cases.1" };
+  trace.show({
+    text: isAgain ? "消すかを判定し直す" : "消すかを判定する",
+    note: `${isAgain ? "楽観モードで消せずに悲観モードへ切り替えたので、ラッチを取り直した後に判定し直す。この画面は、楽観モードでラッチを取って判定する時点を省いている。" : ""}${key} のレコードは、削除マークが付いた後に変更されていないので、消す`,
+    rules: isAgain ? [{ rule: "purge-recheck-after-switch" }, unchanged] : [unchanged],
+    focus,
+  });
+}
+
 /** Takes out the record marked first and returns its key, or nothing when no record is marked. */
 export function purge(trace: Trace): number | undefined {
   const [target] = markedRecords(trace.tree);
@@ -68,6 +79,7 @@ export function purge(trace: Trace): number | undefined {
       focus,
     });
     reach(trace, key, visits("delete", "leaf-latch"));
+    judge(trace, key, focus, false);
     trace.tree = removeRecord(trace.tree, id, key);
     trace.show({
       path: visits("delete", "optimistic"),
@@ -88,6 +100,7 @@ export function purge(trace: Trace): number | undefined {
     focus,
   });
   descendPessimistic(trace, key, "delete");
+  judge(trace, key, focus, true);
   trace.tree = removeRecord(trace.tree, id, key);
   trace.show({
     path: visits("delete", "remove"),
