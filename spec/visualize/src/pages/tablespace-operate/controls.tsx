@@ -112,6 +112,9 @@ function FreeRow({ space, onRun }: RowProps) {
       <Run space={space} onRun={onRun} operation={{ kind: "drop" }}>
         B+Tree を消す
       </Run>
+      <Run space={space} onRun={onRun} operation={{ kind: "drop", stop: "leaf" }}>
+        B+Tree を消す操作を途中で止める
+      </Run>
     </div>
   );
 }

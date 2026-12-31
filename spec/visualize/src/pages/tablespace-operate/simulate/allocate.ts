@@ -62,6 +62,7 @@ function showCase(trace: Trace, { segment: name, hint }: Request, at: number): v
     rules: [
       { rule: "allocate-page", part: at === 7 ? "otherwise" : `cases.${at}` },
       { rule: "reserve-margin" },
+      { rule: "reserve-factor" },
       { rule: "reserved-pages" },
     ],
     focus: { segment: name, pages: [hint] },

@@ -63,4 +63,9 @@ export const examples: readonly Example[] = [
     operation: { kind: "reserve", as: "cleanup", extents: 2 },
   },
   { title: "B+Tree を消す", space: large.space, operation: { kind: "drop" } },
+  {
+    title: "途中で止まった B+Tree を消す操作を、もう 1 度行う",
+    space: after(large.space, [{ kind: "drop", stop: "leaf" }]),
+    operation: { kind: "drop" },
+  },
 ];

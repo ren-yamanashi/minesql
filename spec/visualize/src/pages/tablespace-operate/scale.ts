@@ -38,6 +38,16 @@ export const scaled: { name: string; real: string; here: string }[] = [
     here: `テーブルスペースが ${EXTENT} ページ未満で、要るページ数が ${EXTENT / 2} 未満。要るページ数は、いつも ${SMALL_RESERVE} として扱う`,
   },
   {
+    name: "予約の割合",
+    real: "innodb_segment_reserve_factor の値。既定は 12.5 で、範囲は 0.03〜40。サーバーの設定ファイルの値で持つ",
+    here: `${RESERVE_FACTOR} で、変えられない`,
+  },
+  {
+    name: "B+Tree を消す操作",
+    real: "segment を、1 回の操作で 1 extent か frag ページ 1 つずつ解放する",
+    here: "ボタンで、リーフノード用の segment を解放したところで止められる。止めた後は、ページの要求、ページの解放、extent の予約を行えない",
+  },
+  {
     name: "ディスクの空き",
     real: "ファイルを伸ばせるかは、ディスクの空きで決まる",
     here: `ファイルは ${DISK_EXTENTS} extent まで伸ばせる。ボタンで、伸ばせない状態に切り替えられる`,
