@@ -196,12 +196,17 @@ flowchart LR
   - 1 つの `ALTER TABLE` に INSTANT でできない変更が 1 つでもあれば、全体を INSTANT にしない
     - COPY でしかできない変更が 1 つでもあれば、全体を COPY で行う
     - COPY でしかできない変更がなく、テーブルを作り直す変更が 1 つでもあれば、INPLACE でテーブルを作り直す
+      - 全体を INSTANT にしないときの `ADD COLUMN` と `DROP COLUMN` は、テーブルを作り直す変更に数える
     - どちらの変更もなければ、INPLACE でテーブルを作り直さずに行う
   - `ALGORITHM` で方式を指定したときは、次のとおりにする
     - `ALGORITHM=INSTANT`: INSTANT でできない `ALTER TABLE` はエラーにする
     - `ALGORITHM=INPLACE`: COPY でしかできない `ALTER TABLE` はエラーにする
       - INSTANT でできる `RENAME COLUMN` は、INSTANT で行う
     - `ALGORITHM=COPY`: 常に COPY で行う
+  - COPY で行う `ALTER TABLE` は、外部キーのカラムの `RENAME COLUMN` をエラーにする
+    - 外部キーの検査が有効なら、外部キーのカラムへの COPY でしかできない `MODIFY COLUMN` もエラーにする
+    - 他のテーブルの外部キーが参照するカラムにも、同じ検査をする
+    - 同じ `ALTER TABLE` で消す外部キーのカラムは、検査しない
 - MineSQL 特有の仕様
   - `ADD FOREIGN KEY` は常に COPY (MySQL は外部キーの検査を無効にしたときだけ INPLACE にできる)
     - MineSQL は外部キーの検査を無効にする設定を持たない
@@ -217,7 +222,7 @@ flowchart LR
   - `ADD COLUMN` では、追加したカラムの既定値を定義に控える
     - `DEFAULT` のない NOT NULL のカラムでは、型の暗黙の既定値 (e.g. `INT` は 0、`VARCHAR` は空文字列) を控える
     - 追加より前のバージョンのレコードを読むときは、控えた既定値をそのカラムの値にする
-  - 追加より前のバージョンのレコードを更新するときは、次のどちらかになる
+  - 追加より前のバージョンのレコードを、主キーを変えずに更新するときは、次のどちらかになる
     - 更新するカラムの値がレコードにあり、値の大きさも変わらなければ、レコードの行バージョンを変えずにその場で書き換える
     - それ以外は、レコードを今の行バージョンで書き直し、レコードに値のなかったカラムには控えた既定値を書く
   - テーブルを作り直す変更 (INPLACE での作り直しと COPY) の後のテーブルは、行バージョンが 0 で始まり、INSTANT で消したカラムを持たない
