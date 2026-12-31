@@ -63,7 +63,7 @@ rules: {
 			{to: "rules.locking-read", from: "notes.1"},
 			{to: "rules.give-record-buffer"},
 		]
-		source:           {section: "行の先読み", lines: [215, 216, 250]}
+		source:           {section: "行の先読み", lines: [215, 216, 252]}
 		differsFromMySQL: ["notes.2"]
 	}
 	"cache-fill-start": {
@@ -189,14 +189,16 @@ rules: {
 			"返した行の位置ではない",
 			"溜めた行を返している間、カーソルは動かない",
 			"溜めた行がなくなった後の呼び出しは、カーソルの位置から続きを読む",
+			"インデックス条件とレコードバッファを渡されているときに範囲の終わりを越えて読むのを止めると、カーソルの位置は覚えるが、溜めた行がなくなった後の呼び出しはカーソルの位置を使わない",
 		]
 		links: [
 			{to: "elements.engine.openTable", part: "attributes.カーソルの位置"},
 			{to: "rules.return-stored-row", from: "notes.2"},
 			{to: "rules.forget-cursor", from: "notes.3"},
+			{to: "rules.range-end-by-engine-condition", from: "notes.4"},
 			{to: "rules.position-from-row"},
 		]
-		source: {section: "行の先読み", lines: [232, 233, 234]}
+		source: {section: "行の先読み", lines: [232, 233, 234, 239, 240]}
 	}
 	"cursor-before-unmatched": {
 		of:    "engine.openTable"
@@ -236,7 +238,7 @@ rules: {
 			{to: "rules.operations", part: "rows.位置で読み直す"},
 			{to: "rules.operations", part: "rows.全件走査の次の行を読む"},
 		]
-		source: {section: "行の先読み", lines: [239]}
+		source: {section: "行の先読み", lines: [241]}
 	}
 	"position-from-row": {
 		of:        "engine.openTable"
@@ -247,7 +249,7 @@ rules: {
 			{to: "terms.row-position"},
 			{to: "rules.cursor-after-fill"},
 		]
-		source: {section: "行の先読み", lines: [240]}
+		source: {section: "行の先読み", lines: [242]}
 	}
 	"cache-ignores-range-end": {
 		of:         "engine.openTable.rowCache"
@@ -261,7 +263,7 @@ rules: {
 			{to: "rules.who-checks-range-end"},
 			{to: "rules.range-end-at-supremum", from: "exceptions.1"},
 		]
-		source: {section: "行の先読み", lines: [241, 242]}
+		source: {section: "行の先読み", lines: [243, 244]}
 	}
 	"give-record-buffer": {
 		of:         "engine.openTable"
@@ -280,7 +282,7 @@ rules: {
 			{to: "elements.recordBuffer"},
 			{to: "elements.server"},
 		]
-		source: {section: "行の先読み", lines: [244, 245]}
+		source: {section: "行の先読み", lines: [246, 247]}
 	}
 	"record-buffer-size": {
 		of:        "engine.openTable"
@@ -289,7 +291,7 @@ rules: {
 		actor:     "サーバー"
 		refs:      [{kind: "module", target: "010_executor"}]
 		links:     [{to: "elements.recordBuffer"}]
-		source:    {section: "行の先読み", lines: [246]}
+		source:    {section: "行の先読み", lines: [248]}
 	}
 	"server-does-not-read-buffer": {
 		of:        "engine.openTable"
@@ -297,7 +299,7 @@ rules: {
 		statement: "サーバーは、レコードバッファの行を直接読まない"
 		actor:     "サーバー"
 		links:     [{to: "elements.recordBuffer"}, {to: "rules.return-stored-row"}]
-		source:    {section: "行の先読み", lines: [247]}
+		source:    {section: "行の先読み", lines: [249]}
 	}
 	"detach-record-buffer": {
 		of:    "engine.openTable"
@@ -309,6 +311,6 @@ rules: {
 			{to: "rules.operations", part: "rows.インデックスの走査を終える"},
 			{to: "rules.operations", part: "rows.全件走査を終える"},
 		]
-		source: {section: "行の先読み", lines: [248]}
+		source: {section: "行の先読み", lines: [250]}
 	}
 }

@@ -229,7 +229,7 @@ rationales: {
 			{to: "responsibilities.ddl", from: "notes.2"},
 			{to: "responsibilities.startup", from: "notes.2"},
 		]
-		source: {section: "サーバーとストレージエンジンの境界", lines: [435, 436, 437]}
+		source: {section: "サーバーとストレージエンジンの境界", lines: [437, 438, 439]}
 	}
 	"convert-in-engine": {
 		of:    "engine"
@@ -239,7 +239,7 @@ rationales: {
 			{to: "elements.engine.format"},
 			{to: "terms.row-format"},
 		]
-		source: {section: "サーバーとストレージエンジンの境界", lines: [438]}
+		source: {section: "サーバーとストレージエンジンの境界", lines: [440]}
 	}
 	"foreign-key-in-engine": {
 		of:    "engine"
@@ -250,7 +250,7 @@ rationales: {
 			{to: "responsibilities.write-row"},
 			{to: "elements.server", from: "notes.1"},
 		]
-		source:           {section: "サーバーとストレージエンジンの境界", lines: [439, 440]}
+		source:           {section: "サーバーとストレージエンジンの境界", lines: [441, 442]}
 		differsFromMySQL: ["notes.1"]
 	}
 	"statistics-are-stored": {
@@ -258,7 +258,7 @@ rationales: {
 		claim:   "ストレージエンジンは、行数、クラスタ化インデックスのページ数、キー値の種類数を永続統計に持つ"
 		because: ["計算し直すのに時間がかかる"]
 		links:   [{to: "rules.from-persistent-statistics"}]
-		source:  {section: "統計と範囲の見積もりの分担", lines: [444]}
+		source:  {section: "統計と範囲の見積もりの分担", lines: [446]}
 	}
 	"range-rows-on-request": {
 		of:      "engine.statistics"
@@ -271,7 +271,7 @@ rationales: {
 			{to: "rules.operations", part: "rows.範囲の行数を見積もる", from: "notes.1"},
 			{to: "elements.btree", from: "notes.1"},
 		]
-		source: {section: "統計と範囲の見積もりの分担", lines: [445, 446]}
+		source: {section: "統計と範囲の見積もりの分担", lines: [447, 448]}
 	}
 	"redo-in-own-startup": {
 		of:    "engine"
@@ -280,7 +280,7 @@ rationales: {
 			{to: "flows.startup", part: "steps.recover"},
 			{to: "elements.log"},
 		]
-		source: {section: "リカバリの順序", lines: [450]}
+		source: {section: "リカバリの順序", lines: [452]}
 	}
 	"replay-after-dictionary": {
 		of:       "engine.ddlLog"
@@ -292,7 +292,7 @@ rationales: {
 			{to: "flows.startup", part: "steps.replay-ddl"},
 			{to: "flows.startup", part: "steps.rollback-dictionary", from: "notes.1"},
 		]
-		source: {section: "リカバリの順序", lines: [451, 452, 453]}
+		source: {section: "リカバリの順序", lines: [453, 454, 455]}
 	}
 	"rest-in-background": {
 		of:       "engine"
@@ -303,7 +303,7 @@ rationales: {
 			{to: "flows.startup", part: "steps.start-background"},
 			{to: "elements.recovery"},
 		]
-		source: {section: "リカバリの順序", lines: [454, 455]}
+		source: {section: "リカバリの順序", lines: [456, 457]}
 	}
 	"same-boundary": {
 		of:    "engine"
@@ -318,7 +318,7 @@ rationales: {
 			{to: "elements.optimizer", from: "notes.2"},
 			{to: "elements.executor", from: "notes.2"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [459, 460]}
+		source:           {section: "MineSQL の設計の要点", lines: [461, 462]}
 		differsFromMySQL: ["notes.1"]
 	}
 }

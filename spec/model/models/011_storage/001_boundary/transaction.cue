@@ -7,7 +7,7 @@ rules: {
 		statement:  "トランザクションは内部セッションごとに 1 つあり、コミットかロールバックまで複数のステートメントをまたいで続く"
 		quantities: [{part: "statement", subject: "内部セッションごとのトランザクションの数", value: 1, unit: "つ"}]
 		links:      [{to: "elements.session"}, {to: "rules.bind-to-transaction"}]
-		source:     {section: "トランザクション", lines: [301]}
+		source:     {section: "トランザクション", lines: [303]}
 	}
 	"consistent-read": {
 		of:        "engine.transaction"
@@ -19,7 +19,7 @@ rules: {
 			{to: "rules.read-view-lifetime"},
 			{to: "elements.engine.transaction", part: "attributes.Read View"},
 		]
-		source: {section: "トランザクション", lines: [302]}
+		source: {section: "トランザクション", lines: [304]}
 	}
 	"read-view-lifetime": {
 		of:     "engine.transaction"
@@ -33,7 +33,7 @@ rules: {
 		]
 		actor:  "ストレージエンジン"
 		links:  [{to: "rules.consistent-read", as: "refines"}, {to: "rules.isolation-level"}]
-		source: {section: "トランザクション", lines: [303, 304, 305]}
+		source: {section: "トランザクション", lines: [305, 306, 307]}
 	}
 	"tell-isolation-level": {
 		of:        "engine.transaction"
@@ -43,7 +43,7 @@ rules: {
 		actor:     "サーバー"
 		recipient: "ストレージエンジン"
 		links:     [{to: "rules.isolation-level"}, {to: "rules.start-transaction"}]
-		source:    {section: "トランザクション", lines: [306]}
+		source:    {section: "トランザクション", lines: [308]}
 	}
 	"locking-read": {
 		of:        "engine.transaction"
@@ -57,7 +57,7 @@ rules: {
 			{to: "elements.lock"},
 			{to: "rules.tell-lock-mode"},
 		]
-		source: {section: "トランザクション", lines: [307]}
+		source: {section: "トランザクション", lines: [309]}
 	}
 	"tell-lock-mode": {
 		of:        "engine.transaction"
@@ -70,7 +70,7 @@ rules: {
 			{to: "rules.locking-read", as: "refines"},
 			{to: "elements.engine.openTable"},
 		]
-		source: {section: "トランザクション", lines: [308]}
+		source: {section: "トランザクション", lines: [310]}
 	}
 	"begin-does-not-start": {
 		of:        "engine.transaction"
@@ -78,7 +78,7 @@ rules: {
 		on:        "`BEGIN` / `START TRANSACTION`"
 		statement: "ストレージエンジンのトランザクションを始めない"
 		links:     [{to: "rules.start-transaction"}, {to: "rules.start-with-snapshot"}]
-		source:    {section: "トランザクション", lines: [309]}
+		source:    {section: "トランザクション", lines: [311]}
 	}
 	"start-transaction": {
 		of:     "engine.transaction"
@@ -87,7 +87,7 @@ rules: {
 		then:   "トランザクションを始める"
 		actor:  "ストレージエンジン"
 		links:  [{to: "responsibilities.transaction", as: "refines"}]
-		source: {section: "トランザクション", lines: [310]}
+		source: {section: "トランザクション", lines: [312]}
 	}
 	"start-with-snapshot": {
 		of:         "engine.transaction"
@@ -105,7 +105,7 @@ rules: {
 			{to: "rules.isolation-level", from: "conditions.1"},
 			{to: "elements.engine.transaction", part: "attributes.Read View"},
 		]
-		source: {section: "トランザクション", lines: [311, 312]}
+		source: {section: "トランザクション", lines: [313, 314]}
 	}
 	"autocommit": {
 		of:    "engine.transaction"
@@ -123,7 +123,7 @@ rules: {
 			{to: "flows.statement", part: "steps.commit"},
 			{to: "elements.session", from: "notes.2"},
 		]
-		source:           {section: "トランザクション", lines: [313, 316]}
+		source:           {section: "トランザクション", lines: [315, 318]}
 		differsFromMySQL: ["notes.1", "notes.2"]
 	}
 	"scope-of-instruction": {
@@ -133,7 +133,7 @@ rules: {
 		actor:     "サーバー"
 		recipient: "ストレージエンジン"
 		links:     [{to: "responsibilities.transaction"}, {to: "elements.session"}]
-		source:    {section: "トランザクション", lines: [314]}
+		source:    {section: "トランザクション", lines: [316]}
 	}
 	"isolation-level": {
 		of:        "engine.transaction"
@@ -144,7 +144,7 @@ rules: {
 			{to: "responsibilities.no-other-isolation-level"},
 			{to: "rules.read-view-lifetime"},
 		]
-		source:           {section: "トランザクション", lines: [317, 318]}
+		source:           {section: "トランザクション", lines: [319, 320]}
 		differsFromMySQL: ["statement"]
 	}
 	"commit-is-engine-commit": {
@@ -156,7 +156,7 @@ rules: {
 			{to: "responsibilities.no-pluggable-engine"},
 			{to: "responsibilities.no-binary-log"},
 		]
-		source:           {section: "トランザクション", lines: [320, 321]}
+		source:           {section: "トランザクション", lines: [322, 323]}
 		differsFromMySQL: true
 	}
 }
