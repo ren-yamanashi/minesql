@@ -50,9 +50,15 @@
 - テーブル名とテーブルの別名の大文字小文字は `lower_case_table_names` に従う
   - [mysqld.cc の table_alias_charset (設定 0 以外)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/mysqld.cc#L6892)、[設定 0 のときはバイナリ比較](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/mysqld.cc#L11840)
   - [utf8mb3_general_ci はアクセントの違いも同一視する (É / é の重みが E)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/ctype-utf8.cc#L160)、[utf8mb3_general_ci の定義](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/strings/ctype-utf8.cc#L5811)
+- NOT のない BETWEEN の下端と上端が同じ定数なら、等値に置き換える
+  - [Item_func_between::fix_fields](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L3117-L3125)
 - 結合の単純化 (外部結合の内部結合化、ON の WHERE への移動、入れ子の除去、依存関係の計算)
   - [sql_resolver.cc の Query_block::simplify_joins](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_resolver.cc#L1734)
   - [apply_local_transforms からの呼び出し](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_resolver.cc#L810)
+  - ON 条件を WHERE の条件の後ろにつなぐ: [simplify_joins](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_resolver.cc#L1850-L1884)
+  - つなぐ順 (入れ子のリストは右、左の順で、ON 条件は右のテーブル参照に付く): [nest_join](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_parse.cc#L6293-L6313)、[parse_tree_nodes.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/parse_tree_nodes.cc#L3989)
+  - カンマで並べたテーブル参照をリストの先頭に足す: [sql_parse.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_parse.cc#L6353)
+  - AND の引数の AND を展開する: [Item_cond::fix_fields](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L5779-L5781)
 - プリペアを 1 回にするための「一時的な変更」の記録
   - [convert_constant_item のコメント (プリペアとオプティマイザの両方から呼ばれ、オプティマイザからのときは一時的な変更として記録する)](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L582-L602)
 
