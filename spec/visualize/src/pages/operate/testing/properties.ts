@@ -687,6 +687,36 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
     if (operation.kind === "purge") expect(leavesOf(after)).toEqual(purgeBySpecification(before));
   },
 
+  "judges under the X latch of the leaf whether a purge removes the record, once, and names the judgment as a second one after a change of the mode":
+    ({ before, operation, frames }) => {
+      const judges = frames.flatMap((frame, at) =>
+        frame.rules?.some(({ rule }) => rule === "purge-unchanged-only") ? [at] : [],
+      );
+      const marked = recordsOf(before).filter(({ deleted }) => deleted !== undefined);
+      expectEqual(judges.length, operation.kind === "purge" && marked.length > 0 ? 1 : 0);
+      expectEqual(
+        frames.some(({ rules = [] }) => rules.some(({ rule }) => rule === "purge-recheck-after-switch")),
+        judges.length === 1 && frames.some(({ changeMode }) => changeMode === "pessimistic"),
+      );
+      if (judges.length === 0) return;
+      const [at] = judges;
+      const { tree, latches, focus, rules = [] } = frames[at];
+      const [leaf] = focus?.nodes ?? [];
+      const keysIn = (one: Tree) => keysOf(findNode(one, leaf).records);
+      const first = marked.reduce((a, b) => ((a.deleted ?? 0) < (b.deleted ?? 0) ? a : b));
+      expectEqual(rules.at(-1), { rule: "purge-unchanged-only", part: "cases.1" });
+      expectEqual(focus?.records?.keys, [first.key]);
+      expectEqual(
+        latches.filter(({ on }) => on === leaf),
+        [{ on: leaf, mode: "X" }],
+      );
+      expectEqual(
+        frames[at - 1].latches.filter(({ on }) => on === leaf),
+        [{ on: leaf, mode: "X" }],
+      );
+      expectEqual([keysIn(tree).includes(first.key), keysIn(frames[at + 1].tree).includes(first.key)], [true, false]);
+    },
+
   "names an underflow, and whether a sibling takes the records, by the cells of the nodes": ({ before, frames }) => {
     const names = ({ rules = [] }: Frame, name: string) => rules.some(({ rule }) => rule === name);
     frames.forEach((frame, at) => {
