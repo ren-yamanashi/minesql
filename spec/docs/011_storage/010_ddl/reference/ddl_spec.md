@@ -37,6 +37,7 @@
 - 記録の削除は別のトランザクションでコミットする: [log0ddl.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L1575-L1610)
 - CREATE TABLE の記録の順 (ファイルの削除、内部形式の破棄、B+Tree の解放): [row0mysql.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0mysql.cc#L2756-L2782)、[dict0crea.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/dict/dict0crea.cc#L443)
 - DROP TABLE の記録の順 (動的メタデータの控えの削除、ファイルの削除): [row0mysql.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0mysql.cc#L4084-L4097)
+- 再生の結果を見ずに、再生した記録をすぐ消す: [log0ddl.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L1517-L1562)、ファイルの削除の再生は、失敗をエラーログに出すだけ: [log0ddl.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/log/log0ddl.cc#L1695-L1756)
 
 ### DDL のトランザクション
 
