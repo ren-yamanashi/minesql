@@ -1,70 +1,107 @@
-import type { Figure } from "../../redo-overview/figure";
+import type { Figure, FigureBox, FigureLine, FigureText } from "../../redo-overview/figure";
 
-/** The life of one transaction from left to right, over what it uses on the way. */
+const states: FigureBox[] = [
+  { x: 20, y: 18, width: 1080, height: 410, name: "トランザクション", kind: "area" },
+  { x: 36, y: 192, width: 100, height: 72, name: "未開始", lines: ["ID は 0"] },
+  { x: 380, y: 108, width: 330, height: 262, name: "進行中", kind: "area" },
+  { x: 400, y: 146, width: 290, height: 52, name: "読み取り専用", lines: ["ID は 0"] },
+  { x: 400, y: 298, width: 290, height: 52, name: "読み書き", lines: ["ID を持つ"] },
+  { x: 940, y: 146, width: 130, height: 52, name: "コミット済み" },
+];
+
+const transitions: FigureBox[] = [
+  { x: 434, y: 202, width: 176, height: 24, name: "読み書きへの切り替え", kind: "label", opens: "start" },
+  { x: 770, y: 142, width: 100, height: 24, name: "コミット", kind: "label", opens: "commit" },
+  { x: 756, y: 232, width: 128, height: 24, name: "ロールバック", kind: "label", opens: "rollback" },
+];
+
+const transitionLines: FigureLine[] = [
+  { path: "M136 212 H160 V172 H397" },
+  { path: "M136 244 H160 V324 H397" },
+  { path: "M424 198 V295" },
+  { path: "M710 172 H937" },
+  { path: "M710 262 H1005 V201" },
+  { path: "M1005 146 V54 H72 V189" },
+  { path: "M600 146 V92 H104 V189" },
+  { path: "M630 370 V404 H680 V373" },
+];
+
+const transitionTexts: FigureText[] = [
+  { x: 172, y: 164, text: "最初の操作が読み取り" },
+  { x: 172, y: 316, text: "最初の操作が挿入" },
+  { x: 172, y: 344, text: "ID を払い出し、一覧に入れる" },
+  { x: 438, y: 242, text: "排他の行ロックを取る前か、" },
+  { x: 438, y: 260, text: "挿入・更新・削除を始めるときに、" },
+  { x: 438, y: 278, text: "ID を払い出し、一覧に入れる" },
+  { x: 722, y: 284, text: "undo ログで全体を戻した後は、" },
+  { x: 722, y: 302, text: "コミットと同じ手順" },
+  { x: 330, y: 46, text: "行ロックを解放し、ID を 0 にして使い直す" },
+  { x: 172, y: 84, text: "autocommit のロックを取らない読み取りは、Read View を閉じて、直接戻る" },
+  { x: 692, y: 392, text: "ステートメントのロールバック", isStrong: true },
+  { x: 692, y: 412, text: "セーブポイントまで戻し、行ロックは解放しない" },
+];
+
+/** What the transitions use, joined by dashed lines, since a solid line is a transition. */
+const used: FigureBox[] = [
+  { x: 20, y: 484, width: 200, height: 56, name: "ID のカウンタ", opens: "counter" },
+  {
+    x: 280,
+    y: 484,
+    width: 320,
+    height: 56,
+    name: "進行中の読み書きのトランザクションの一覧",
+    lines: ["コミットで外れる"],
+    opens: "list",
+  },
+  {
+    x: 632,
+    y: 484,
+    width: 180,
+    height: 56,
+    name: "セーブポイント",
+    lines: ["ステートメントの開始時点"],
+    opens: "savepoint",
+  },
+  { x: 900, y: 484, width: 200, height: 56, name: "内部セッション", kind: "outside" },
+  { x: 20, y: 600, width: 250, height: 56, name: "トランザクションシステムのページ", kind: "outside" },
+  { x: 350, y: 600, width: 180, height: 56, name: "Read View", kind: "outside" },
+  {
+    x: 570,
+    y: 566,
+    width: 530,
+    height: 106,
+    lines: ["書き込んだトランザクションが終わるときに、左から順に使う"],
+    kind: "area",
+  },
+  { x: 586, y: 602, width: 156, height: 56, name: "undo ログ", lines: ["コミットを記録する"], kind: "outside" },
+  { x: 757, y: 602, width: 156, height: 56, name: "ロック", lines: ["行ロックを解放する"], kind: "outside" },
+  { x: 928, y: 602, width: 156, height: 56, name: "redo ログ", lines: ["同期する"], kind: "outside" },
+];
+
+const usedLines = [
+  "M420 350 V446 H120 V481",
+  "M456 350 V481",
+  "M655 404 V481",
+  "M120 540 V597",
+  "M440 540 V597",
+  "M916 484 V431",
+  "M856 428 V563",
+].map((path): FigureLine => ({ path, isDashed: true }));
+
+const usedTexts: FigureText[] = [
+  { x: 132, y: 472, text: "ID を取る" },
+  { x: 468, y: 472, text: "読み書きになると入る" },
+  { x: 667, y: 472, text: "戻す先" },
+  { x: 132, y: 562, text: "256 ごとに書く" },
+  { x: 452, y: 562, text: "作るときにコピーする" },
+  { x: 928, y: 450, text: "コミットと" },
+  { x: 928, y: 468, text: "ロールバックを指示する" },
+];
+
+/** The states of one transaction as boxes and what moves it as solid lines, over what the transitions use. */
 export const wholeFigure: Figure = {
-  label: "1 つのトランザクションが始まってから終わるまでに使うもの",
-  boxes: [
-    { x: 561, y: 14, width: 220, height: 44, name: "内部セッション", kind: "outside" },
-    { x: 20, y: 88, width: 960, height: 218, name: "トランザクション", kind: "area" },
-    { x: 36, y: 126, width: 110, height: 56, name: "未開始", lines: ["ID は 0"] },
-    { x: 186, y: 126, width: 230, height: 56, name: "始まりと読み書きへの切り替え", opens: "start" },
-    { x: 456, y: 126, width: 110, height: 56, name: "進行中" },
-    { x: 606, y: 126, width: 130, height: 56, name: "コミット", opens: "commit" },
-    { x: 820, y: 126, width: 140, height: 56, name: "コミット済み" },
-    {
-      x: 240,
-      y: 222,
-      width: 176,
-      height: 54,
-      name: "セーブポイント",
-      lines: ["ステートメントの開始時点"],
-      opens: "savepoint",
-    },
-    { x: 446, y: 222, width: 130, height: 54, name: "ロールバック", opens: "rollback" },
-    { x: 20, y: 376, width: 170, height: 60, name: "ID のカウンタ", opens: "counter" },
-    {
-      x: 260,
-      y: 376,
-      width: 320,
-      height: 60,
-      name: "進行中の読み書きのトランザクションの一覧",
-      opens: "list",
-    },
-    { x: 20, y: 490, width: 250, height: 50, name: "トランザクションシステムのページ", kind: "outside" },
-    { x: 340, y: 490, width: 160, height: 50, name: "Read View", kind: "outside" },
-    { x: 820, y: 350, width: 160, height: 44, name: "undo ログ", kind: "outside" },
-    { x: 820, y: 420, width: 160, height: 44, name: "ロック", kind: "outside" },
-    { x: 820, y: 490, width: 160, height: 44, name: "redo ログ", kind: "outside" },
-  ],
-  lines: [
-    { path: "M671 58 V123" },
-    { path: "M146 154 H183" },
-    { path: "M416 154 H453" },
-    { path: "M566 154 H603" },
-    { path: "M736 154 H817" },
-    { path: "M890 182 V292 H91 V185" },
-    { path: "M490 182 V219" },
-    { path: "M532 222 V185" },
-    { path: "M576 249 H622 V185" },
-    { path: "M416 249 H443" },
-    { path: "M200 182 V340 H105 V373" },
-    { path: "M218 182 V340 H340 V373" },
-    { path: "M650 182 V340 H500 V373" },
-    { path: "M105 436 V487" },
-    { path: "M420 436 V487" },
-    { path: "M720 182 V260 H780 V512 H817" },
-    { path: "M780 372 H817" },
-    { path: "M780 442 H817" },
-  ],
-  texts: [
-    { x: 683, y: 78, text: "コミットとロールバックを指示する" },
-    { x: 103, y: 286, text: "使い直す" },
-    { x: 117, y: 362, text: "ID を取る" },
-    { x: 352, y: 362, text: "読み書きになると入る" },
-    { x: 512, y: 362, text: "コミットで外れる" },
-    { x: 117, y: 466, text: "256 ごとに書く" },
-    { x: 432, y: 466, text: "作るときにコピーする" },
-    { x: 802, y: 334, text: "コミットで、この順に使う" },
-    { x: 480, y: 208, text: "ステートメントだけなら、進行中のまま", anchor: "end" },
-  ],
+  label: "トランザクションの状態と、状態を移すきっかけ",
+  boxes: [...states, ...transitions, ...used],
+  lines: [...transitionLines, ...usedLines],
+  texts: [...transitionTexts, ...usedTexts],
 };

@@ -16,5 +16,5 @@ export const mvccLevels = figureLevels(
     history: { title: "History List から外す", figure: historyFigure },
     truncate: { title: "undo テーブルスペースの切り捨て", figure: truncateFigure },
   },
-  { width: 1000, height: 560 },
+  { width: 1190, height: 650 },
 );

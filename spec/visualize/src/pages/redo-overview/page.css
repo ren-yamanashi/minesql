@@ -72,6 +72,12 @@
   cursor: pointer;
 }
 
+.redo-box.is-label,
+.redo-open .redo-box.is-label {
+  fill: transparent;
+  stroke: none;
+}
+
 .redo-open:is(:hover, :focus-visible) .redo-box {
   fill: color-mix(in srgb, var(--accent) 22%, var(--surface));
 }
@@ -110,4 +116,16 @@
 .redo-name .is-start {
   justify-content: flex-start;
   padding-left: 12px;
+}
+
+/* Not flex, which would put the underline on the question mark too */
+.redo-name .is-label {
+  display: block;
+  line-height: 24px;
+  text-align: center;
+  text-decoration: underline;
+}
+
+.redo-name .is-label button {
+  margin-left: 5px;
 }
