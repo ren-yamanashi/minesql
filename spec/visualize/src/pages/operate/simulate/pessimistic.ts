@@ -3,7 +3,7 @@ import { findNode, type Tree, type TreeNode } from "../tree";
 import { neighbours } from "./edit";
 import { isUnderflow } from "./merge";
 import { usedIn } from "./space";
-import { choiceOf, IN_LEAF, pageText, PLACE, releaseAll } from "./descend";
+import { choiceOf, IN_LEAF, pageText, PLACE, releaseAll, SAME_LEVEL } from "./descend";
 import { cursorOf, keyText, routeTo } from "./search";
 import { type Focus, type Trace, TREE, type Visit, visits } from "./trace";
 
@@ -42,6 +42,7 @@ function latchBranches(trace: Trace, branches: string[], onlyRemoves: boolean): 
     rules: [
       { rule: "pessimistic-branch-latch" },
       { rule: onlyRemoves ? "branch-unreached-delete-only" : "branch-unreached-insert-update" },
+      ...(branches.length > 1 ? [{ rule: "latch-order" }] : []),
     ],
     changeMode,
     focus: { nodes: branches },
@@ -89,7 +90,7 @@ function descendUnlatched(
     path: [...visits("search", "start"), ...(again ?? [])],
     text: again === undefined ? "ルートノードから降り始める" : undefined,
     note: "悲観モードでは、降りる間はブランチノードのページラッチを取らない",
-    rules: [{ rule: "pessimistic-branch-latch" }],
+    rules: [{ rule: "pessimistic-branch-latch" }, { rule: "search-from-root" }],
     changeMode,
     focus: { nodes: [root] },
   });
@@ -165,6 +166,11 @@ export function descendPessimistic(trace: Trace, key: number, flow: keyof typeof
   trace.show({
     path: [...visits("search", "changes-structure:yes", "tree-latch-sx"), ...visits(flow, "tree-latch")],
     note: "分割やマージは複数のノードを書き換えるので、ツリーラッチを SX で取る。解放するのは、残りの変更がリーフノードの中だけで済むと分かったときか、操作の終わり。SX どうしは同時に持てないので、分割やマージをする操作は 1 つずつ進む",
+    rules: [
+      { rule: "latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)" },
+      { rule: "sx-compatibility", part: "rows.SX" },
+      { rule: "no-tree-x-latch" },
+    ],
     changeMode,
   });
   let onlyRemoves = flow === "delete";
@@ -183,6 +189,7 @@ export function descendPessimistic(trace: Trace, key: number, flow: keyof typeof
       nodes.length === 1
         ? `${pageText(leaf)} を取る。兄弟ノードは無い`
         : `左から順に、${nodes.map(pageText).join("、")} を取る`,
+    rules: [...(route.length > 1 ? [{ rule: "latch-order" }] : []), ...(nodes.length > 1 ? [SAME_LEVEL] : [])],
     changeMode,
     focus: { nodes: nodes.map(({ id }) => id) },
   });

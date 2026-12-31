@@ -883,6 +883,96 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
     }
   },
 
+  "names how an operation takes its latches by what it holds once it lets go of the tree, and never takes the tree in X":
+    ({ frames }) => {
+      frames.forEach(({ latches, rules = [] }, at) => {
+        const onTree = latches.find(({ on }) => on === TREE);
+        expect(onTree?.mode).not.toBe("X");
+        const named = rules.filter(({ rule }) =>
+          ["latch-by-operation", "sx-compatibility", "no-tree-x-latch"].includes(rule),
+        );
+        if (onTree === undefined || frames[at - 1]?.latches.includes(onTree)) {
+          expectEqual(named, []);
+          return;
+        }
+        if (onTree.mode === "SX") {
+          expectEqual(named, [
+            { rule: "latch-by-operation", part: "rows.分割やマージを伴う挿入・削除 (悲観モード)" },
+            { rule: "sx-compatibility", part: "rows.SX" },
+            { rule: "no-tree-x-latch" },
+          ]);
+          return;
+        }
+        const alone = frames.slice(at).find((frame) => !frame.latches.some(({ on }) => on === TREE));
+        const writes = alone?.latches.some(({ mode }) => mode === "X") === true;
+        expectEqual(named, [
+          {
+            rule: "latch-by-operation",
+            part: writes ? "rows.リーフノードだけの挿入・削除 (楽観モード)" : "rows.検索と走査",
+          },
+          { rule: "sx-compatibility", part: "rows.S" },
+        ]);
+      });
+    },
+
+  "names the order of the latches only where it takes a page latch below one it has, or beside one from left to right":
+    ({ frames }) => {
+      frames.forEach(({ tree, latches, rules = [] }, at) => {
+        const held = frames[at - 1]?.latches ?? [];
+        const pages = latches.filter(({ on }) => on !== TREE).map(({ on }) => findNode(tree, on));
+        const taken = latches.filter((latch) => latch.on !== TREE && !held.includes(latch));
+        const places = taken.map(({ on }) => findNode(tree, on));
+        if (rules.some(({ rule }) => rule === "latch-order")) {
+          expectEqual(
+            places.some(({ level }) => pages.some((page) => page.level > level)),
+            true,
+          );
+        }
+        if (rules.some(({ rule }) => rule === "latch-order-same-level")) {
+          const besides = places.flatMap((node) => {
+            const row = levelOf(tree, node.level).map(({ id }) => id);
+            const others = pages.filter((page) => page.level === node.level && page.id !== node.id);
+            // The latches are in the order in which the operation took them
+            const earlier = others.filter((page) => pages.indexOf(page) < pages.indexOf(node));
+            return others.length === 0 ? [] : [earlier.every((page) => row.indexOf(page.id) < row.indexOf(node.id))];
+          });
+          expectEqual(besides.length > 0 && besides.every(Boolean), true);
+        }
+      });
+    },
+
+  "names where a search starts on each step that starts at the root": ({ frames }) => {
+    for (const { tree, path, focus, rules = [] } of frames) {
+      const starts = path.some(({ flow, step }) => flow === "search" && step === "start");
+      expectEqual(
+        rules.some(({ rule }) => rule === "search-from-root"),
+        starts,
+      );
+      if (starts) expectEqual(focus?.nodes?.[0], tree.root);
+    }
+  },
+
+  "names that an update neither splits nor merges exactly where it rewrites in place or stays in the optimistic mode, and keeps each record in its node until it has written":
+    ({ frames }) => {
+      const placesOf = ({ nodes }: Tree) => nodes.map(({ id, records }) => [id, keysOf(records)]);
+      frames.forEach(({ tree, path, rules = [] }, at) => {
+        const stays = path.some(
+          ({ flow, step, answer }) =>
+            flow === "update" &&
+            ((step === "same-size" && answer === "yes") || (step === "must-switch" && answer === "no")),
+        );
+        expectEqual(
+          rules.some(({ rule }) => rule === "update-keeps-structure"),
+          stays,
+        );
+        if (!stays) return;
+        const written = frames
+          .slice(at)
+          .find((frame) => passes(frame, "in-place") || passes(frame, "optimistic-update"));
+        expectEqual(written === undefined ? undefined : placesOf(written.tree), placesOf(tree));
+      });
+    },
+
   "names the upper limit of an estimate as the specification says": ({ before, operation, frames }) => {
     if (operation.kind !== "estimate") return;
     const named = frames.flatMap(({ rules = [] }) => rules.filter(({ rule }) => rule === "estimate-upper-limit"));

@@ -360,10 +360,10 @@
     "pages": ["questions"]
   },
   "rules.latch-order": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.latch-order-same-level": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.length-size": {
     "pages": ["questions"]
@@ -483,7 +483,7 @@
     "pages": ["operate", "questions"]
   },
   "rules.latch-by-operation": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.search-mode": {
     "pages": ["operate", "questions"]
@@ -714,7 +714,7 @@
     "pages": ["questions"]
   },
   "rules.sx-compatibility": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.pessimistic-branch-latch": {
     "pages": ["operate", "questions"]
@@ -750,7 +750,7 @@
     "reason": "Not shown yet: the question about the order of the latches lists the conditions on which a split or a merge keeps the latch of the tree, without saying that MineSQL has no such condition for compressed pages, internal temporary tables, and columns stored off the page"
   },
   "rules.no-tree-x-latch": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.unique-key-columns": {
     "pages": ["questions"]
@@ -762,7 +762,7 @@
     "pages": ["questions"]
   },
   "rules.search-from-root": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.update-primary-key": {
     "pages": ["operate", "questions"]
@@ -813,7 +813,7 @@
     "pages": ["operate", "questions"]
   },
   "rules.update-keeps-structure": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.varbinary-compare": {
     "pages": ["questions"]

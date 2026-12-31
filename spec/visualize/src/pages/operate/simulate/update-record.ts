@@ -87,7 +87,12 @@ export function replaceRecord(trace: Trace, leaf: string, record: NewRecord): vo
   const unmarked = marks.length > 0 ? marks : undefined;
   const kept = unmarked === undefined ? record : { ...record, unmarked };
   if (from === size) {
-    trace.show({ path: visits("update", "same-size:yes"), note: `古いレコードも新しいレコードも ${size} マス`, focus });
+    trace.show({
+      path: visits("update", "same-size:yes"),
+      note: `古いレコードも新しいレコードも ${size} マス`,
+      rules: [{ rule: "update-keeps-structure" }],
+      focus,
+    });
     trace.tree = changeRecord(trace.tree, leaf, key, { value, deleted: undefined, unmarked });
     trace.show({ path: visits("update", "in-place"), focus: { nodes: [leaf] } });
     return;
@@ -100,6 +105,7 @@ export function replaceRecord(trace: Trace, leaf: string, record: NewRecord): vo
       path: visits("update", "same-size:no", "must-switch:no"),
       text: "リーフノードだけで更新できる",
       note: `${changes}。書き換えた後も ${pageText(node)} に収まり、半分を下回らないので、楽観モードのまま進める`,
+      rules: [{ rule: "update-keeps-structure" }],
       focus,
     });
     remove(trace, leaf, key, "optimistic");
