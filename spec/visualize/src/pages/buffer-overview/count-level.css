@@ -1,0 +1,36 @@
+.buffer-count-text {
+  fill: var(--text);
+  font-size: 13px;
+}
+
+.buffer-count-text.is-index {
+  font-weight: 700;
+}
+
+.buffer-count-text.is-middle {
+  fill: var(--text-muted);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.buffer-count-text.is-note {
+  fill: var(--text-muted);
+}
+
+.buffer-count-frame {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.buffer-count .buffer-count-off {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.buffer-count .buffer-pool-piece .buffer-count-number {
+  fill: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+}

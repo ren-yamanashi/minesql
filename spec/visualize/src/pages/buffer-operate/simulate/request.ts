@@ -138,7 +138,7 @@ function touch(trace: Trace, id: number): void {
       note:
         accessedAt === undefined
           ? "今が最初のアクセスなので、時刻を記録するだけで昇格させない"
-          : `最初のアクセスから ${waited} 秒しかたっていないので、昇格させない`,
+          : `最初のアクセスから ${waited} 秒しかたっていないので、昇格させない。走査による続けての読み取りを、昇格から除くためである`,
       rules: [{ rule: "promote-old", part: "rows.3" }],
       focus,
     });

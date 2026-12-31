@@ -25,6 +25,7 @@ const places: string[][] = [
   ...LISTS.map((list) => ["pool", list]),
   ...pool.lru.map((id) => ["pool", "lru", blockName(id)]),
   ...pool.free.map((id) => ["pool", "free", blockName(id)]),
+  ["pool", "page-count"],
   ["doublewrite"],
 ];
 
@@ -196,6 +197,7 @@ describe("titleOf", () => {
     { place: ["pool", "flush"], expected: "フラッシュリスト" },
     { place: ["pool", "lru", "block-3"], expected: "ブロック 3" },
     { place: ["doublewrite"], expected: "ダブルライトファイル" },
+    { place: ["pool", "page-count"], expected: "インデックスごとのページ数" },
   ])("names $place $expected", ({ place, expected }) => {
     // WHEN
     const title = titleOf(place);

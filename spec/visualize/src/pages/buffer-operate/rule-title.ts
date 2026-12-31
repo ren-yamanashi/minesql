@@ -42,6 +42,7 @@ const TITLES: Record<string, string> = {
   "dirty-ratio": "ダーティーページ率による割合",
   "flush-target-cap": "目標のページ数の上限",
   "dblwr-single-slots": "単一ページ用の区画",
+  "sync-after-write": "書き込みの後のデータファイルの同期",
 };
 
 export function ruleTitle(id: string): string {

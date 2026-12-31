@@ -56,6 +56,11 @@
   stroke-dasharray: 4 3;
 }
 
+/* A wait of a thread hides the line of the thread behind it */
+.buffer-qa-thread .buffer-qa-box.is-off rect {
+  fill: var(--surface);
+}
+
 .buffer-qa-box.is-off text,
 .buffer-qa .buffer-qa-label.is-muted {
   fill: var(--text-muted);

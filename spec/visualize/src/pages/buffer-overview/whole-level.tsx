@@ -6,6 +6,7 @@ import { HintedName } from "./hinted-name";
 import { DOUBLEWRITE, DOUBLEWRITE_BOX, DOUBLEWRITE_TITLE, placeHref, POOL, POOL_BOX, size } from "./levels";
 
 const USER = { x: 400, y: 30, width: 200, height: 56 };
+const READER = { x: 700, y: 30, width: 200, height: 56 };
 const DISK = { x: 60, y: 420, width: 880, height: 120 };
 const FILE = { y: DOUBLEWRITE_BOX.y, width: DOUBLEWRITE_BOX.width, height: DOUBLEWRITE_BOX.height };
 
@@ -44,6 +45,22 @@ export const WholeLevel = memo(function WholeLevel() {
       <path className="buffer-whole-line" d={`M${middle + 12} ${asked.to} V${asked.from + 3}`} markerEnd={ARROW} />
       <text x={middle + 24} y={asked.text}>
         ページを返す
+      </text>
+
+      <rect className="buffer-whole-box" {...READER} rx="6" />
+      <HintedName
+        name="オプティマイザ"
+        x={READER.x + READER.width / 2}
+        y={READER.y + READER.height / 2 + 6}
+        isCentered
+      />
+      <path
+        className="buffer-whole-line"
+        d={`M${READER.x + READER.width / 2} ${READER.y + READER.height} L${POOL_BOX.x + POOL_BOX.width - 20} ${POOL_BOX.y - 3}`}
+        markerEnd={ARROW}
+      />
+      <text x={READER.x + 32} y={READER.y + READER.height + 48}>
+        インデックスのページ数を読む
       </text>
 
       <text className="buffer-whole-place" x={POOL_BOX.x - 14} y={POOL_BOX.y + 18}>

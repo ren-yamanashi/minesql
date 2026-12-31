@@ -49,6 +49,7 @@ export const examples: readonly Example[] = [
     pool: after(full, modifies(...tailOf(full, 3))),
     operation: { kind: "read", page: 14 },
   },
+  { title: "Old Sublist のページ 14 を、続けてもう 1 度読む", pool: evicted, operation: { kind: "read", page: 14 } },
   {
     title: "Old Sublist のページ 14 を 1 秒後にもう 1 度読む",
     pool: after(evicted, [{ kind: "wait" }]),
