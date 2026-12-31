@@ -58,7 +58,8 @@ export const forceLevel: Answer = {
       when: "段階 1",
       then: "破損したページを見つけても、動かし続ける",
       figure: <Startup levels={[1, 1]} label="DDL ログの再生だけを省く" />,
-      effect: "サーバーが起動時に行うディクショナリの更新も省く。テーブルの作成と削除はできる",
+      effect:
+        "サーバーが起動時に行うディクショナリの更新も省く。ALTER TABLE とテーブルの名前の変更はエラーになり、テーブルの作成と削除はできる",
       details: [
         { rule: "force-level-effects", part: "rows.1" },
         { rule: "force-level-limits", part: "rows.1 以上" },
@@ -70,7 +71,7 @@ export const forceLevel: Answer = {
       then: "バックグラウンドで変更を戻さず、パージもしない",
       figure: <Startup levels={[2, 4]} label="段階 2 からバックグラウンドの処理を、3 からロールバックの全部を省く" />,
       effect:
-        "段階 4 が起動のときに省く処理は、段階 3 と同じ。違いは、テーブルの作成、名前の変更、TRUNCATE もエラーになること",
+        "段階 4 が起動のときに省く処理は、段階 3 と同じ。違いは、テーブルの作成と削除、スキーマの作成と削除、ANALYZE TABLE もエラーになること",
       details: [
         { rule: "force-level-effects", part: "rows.2" },
         { rule: "force-level-effects", part: "rows.3" },
@@ -83,11 +84,8 @@ export const forceLevel: Answer = {
       when: "段階 5",
       then: "undo ログを見ない",
       figure: <Startup levels={[5, 5]} label="redo ログの適用だけを行う" />,
-      effect: "未完了のトランザクションの変更も、コミット済みの変更と同じように読める。テーブルの削除もエラーになる",
-      details: [
-        { rule: "force-level-effects", part: "rows.5" },
-        { rule: "force-level-limits", part: "rows.5 以上" },
-      ],
+      effect: "未完了のトランザクションの変更も、コミット済みの変更と同じように読める",
+      details: [{ rule: "force-level-effects", part: "rows.5" }],
     },
     {
       id: "6",
