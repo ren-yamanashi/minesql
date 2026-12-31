@@ -3,7 +3,7 @@ import type { PageMeta } from "../../shell/pages";
 
 export const meta: PageMeta = {
   title: "概要",
-  question: "2 つのトランザクションが同じレコードをロックしようとすると、後の要求はどこで待ち、だれが付与するか",
+  question: "どのステートメントがどの行ロックを取り、後から要求した行ロックはどの組み合わせで待つか",
   order: 5,
   module: LOCK,
 };
