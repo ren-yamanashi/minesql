@@ -23,7 +23,7 @@ export const discoveryFigure: Figure = {
     },
     { x: 420, y: 80, width: 300, height: 300, name: "見つけたファイル", kind: "area" },
     ...files,
-    { x: 860, y: 180, width: 220, height: 100, name: "ID とパスの対応" },
+    { x: 860, y: 180, width: 220, height: 100, name: "ID とパスの対応", opens: "ids" },
     { x: 420, y: 500, width: 300, height: 80, name: "起動を止める", kind: "outside" },
   ],
   lines: [{ path: "M320 230 H417" }, { path: "M720 230 H857" }, { path: "M570 380 V497" }],

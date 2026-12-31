@@ -12,6 +12,18 @@ const shared: FigureBox[] = ["B", "L", "L", "B", "L", "", "", ""].map((owner, at
   kind: owner === "" ? "free" : "full",
 }));
 
+const STRIP = { x: 560, width: 30, height: 28 };
+
+/** The pages of the extents in the order of the file, which one segment for both kinds of nodes would mix. */
+const stripAt = (y: number, owners: string, from = 0): FigureBox[] =>
+  [...owners].map((owner, at) => ({
+    ...STRIP,
+    x: STRIP.x + (from + at) * STRIP.width,
+    y,
+    lines: [owner],
+    kind: "full",
+  }));
+
 /** The inode of the segment of the leaf nodes, and what each of its fields points at. */
 export const segmentFigure: Figure = {
   label: "segment の inode と、それが指すページと extent",
@@ -27,6 +39,9 @@ export const segmentFigure: Figure = {
     { x: 580, y: 300, width: 188, height: 50, lines: ["全ページが使用中の extent"], kind: "full" },
     { x: 790, y: 300, width: 188, height: 50, lines: ["全ページが使用中の extent"], kind: "full" },
     { x: 40, y: 500, width: 300, height: 100, name: "ブランチノード用の inode", lines: ["同じ欄を持つ"] },
+    ...stripAt(586, "LBLLBLLLBLLL"),
+    ...stripAt(626, "LLLLLLLLL"),
+    ...stripAt(626, "BBB", 10),
   ],
   lines: [
     { path: "M320 165 H577" },
@@ -41,6 +56,14 @@ export const segmentFigure: Figure = {
     { x: 352, y: 400, text: "全ページが空きの extent を入れるリスト。ページの割り当てが終わると空になる" },
     { x: 580, y: 90, text: "L はリーフノード用、B はブランチノード用、無印は空き" },
     { x: 690, y: 540, text: "1 ページずつ指す", anchor: "middle" },
+    { x: 560, y: 576, text: "専有する extent のページの並び" },
+    { x: 380, y: 605, text: "segment が 1 つなら" },
+    { x: 380, y: 645, text: "2 つに分けると" },
+    {
+      x: 40,
+      y: 706,
+      text: "リーフノード用とブランチノード用を別の segment にするので、リーフノードを順に走査するときに、ブランチノードのページが間に入らない",
+    },
     {
       x: 40,
       y: 680,
