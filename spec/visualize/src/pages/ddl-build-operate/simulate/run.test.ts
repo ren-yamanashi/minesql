@@ -5,9 +5,9 @@ import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { examples } from "../examples";
 import { ruleTitle } from "../rule-title";
 import { ROWS } from "../scale";
-import { DEFAULT_SETTINGS, type Entry, type Kind, resultOf, type Server, startServer } from "../server";
+import { DEFAULT_SETTINGS, type Entry, type Kind, orderText, resultOf, type Server, startServer } from "../server";
 import { builds, everyOperation, play } from "../testing/play";
-import { after, type Operation, run, runAll } from "./run";
+import { after, type Operation, operationText, run, runAll } from "./run";
 import type { Frame } from "./trace";
 
 const step: Operation = { kind: "step" };
@@ -280,6 +280,49 @@ describe("run", { timeout: 60_000 }, () => {
     expect(server.next).toBe("done");
     expect(frames).toEqual([[], []]);
     expect(after(server, [step])).toBe(server);
+  });
+
+  it("leaves the result of the last operation alone when several are run as one", () => {
+    // WHEN
+    const frames = runAll(startServer(), times(2, step));
+
+    // THEN
+    expect(frames.map(({ result }) => result)).toEqual([undefined, undefined, "メモリが空き、続きを走査できる"]);
+  });
+
+  it("names a step and a stage apart", () => {
+    // GIVEN
+    const scanning = after(startServer(), [step]);
+
+    // WHEN
+    const texts = [step, stage].map((one) => operationText(scanning, one));
+
+    // THEN
+    expect(texts).toEqual(["メモリに入る分を走査する", "すべての行を走査する"]);
+  });
+
+  it.each<[Kind, string]>([
+    ["secondary", "(12, 20) を、ページ 5 に入れる"],
+    ["same order", "id 10、c 48 の行を、ページ 5 に入れる"],
+    ["new order", "id 20、c 12 の行を、ページ 5 に入れる"],
+  ])("names the entry of a %s by what the index holds", (kind, expected) => {
+    // WHEN
+    const frames = runAll(startServer(kind), times(4, stage));
+
+    // THEN
+    expect(frames.find(({ judged }) => judged !== undefined)?.text).toBe(expected);
+  });
+
+  it.each<[Kind, string]>([
+    ["secondary", "12"],
+    ["same order", "20"],
+    ["new order", "12"],
+  ])("shows an entry of a %s by the value that orders it", (kind, expected) => {
+    // WHEN
+    const text = orderText(kind, { key: 20, value: 12 });
+
+    // THEN
+    expect(text).toBe(expected);
   });
 
   describe("examples", () => {
