@@ -70,6 +70,8 @@ function OperationRows({ server, onRun }: Pick<Props, "server" | "onRun">) {
         <span className="operate-divider" />
         {button({ by, kind: "timeout" }, "ロック待ちをタイムアウトさせる")}
         {button({ by, kind: "disconnect" }, "接続を切る")}
+        <span className="operate-divider" />
+        {button({ kind: "restart" }, "クラッシュして起動する")}
       </div>
     </>
   );

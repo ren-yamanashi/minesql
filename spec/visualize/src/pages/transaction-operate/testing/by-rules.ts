@@ -52,14 +52,10 @@ export class ByRules {
   readonly locks = new LocksByRules();
   /** The changes of the rows that nothing has undone, from the oldest. */
   written: { row: number; id: number; owner: Known }[] = [];
-  given = 0;
-  page?: number;
+  counter = FIRST_VALUE;
+  page = FIRST_VALUE;
   limit = FIRST_VALUE;
   inserted = 0;
-
-  get counter(): number {
-    return FIRST_VALUE + this.given;
-  }
 
   of(name: Name): Known | undefined {
     const last = this.all.findLast((one) => one.name === name);
@@ -102,7 +98,7 @@ export class ByRules {
     return { value: row * 10 + at + 1, by: changes[at]?.id ?? FIRST_VALUE - 1 };
   }
 
-  apply(operation: Operation): void {
+  apply(operation: Exclude<Operation, { kind: "restart" }>): void {
     const { by } = operation;
     const had = this.numbers().length;
     if (operation.kind === "begin" || operation.kind === "begin-with-snapshot") this.receive(by, operation.kind);
@@ -120,7 +116,7 @@ export class ByRules {
 
   private take(): number {
     const value = this.counter;
-    this.given += 1;
+    this.counter += 1;
     if (value % 256 === 0) this.page = value + 1;
     return value;
   }

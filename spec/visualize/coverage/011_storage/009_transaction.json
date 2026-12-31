@@ -39,7 +39,7 @@
     "pages": ["transaction-overview", "transaction-operate"]
   },
   "elements.recovery": {
-    "reason": "Left out: the simulation says that it leaves out the crash and the startup, and the overview and the questions show of a startup the counter alone"
+    "reason": "Left out: the simulation says that it can crash and start only while no transaction is in progress, and that the simulation of the crash recovery shows the restoration of the unfinished transactions"
   },
   "elements.ddl": {
     "reason": "Left out: the simulation says that it leaves out the transactions of a DDL, and has those that begin with a read, an update or an insertion of a row alone"
@@ -261,13 +261,13 @@
     "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.counter-at-startup": {
-    "pages": ["transaction-overview", "transaction-questions"]
+    "pages": ["transaction-overview", "transaction-questions", "transaction-operate"]
   },
   "rules.write-back-at-startup": {
-    "pages": ["transaction-overview", "transaction-questions"]
+    "pages": ["transaction-overview", "transaction-questions", "transaction-operate"]
   },
   "rules.system-page-position": {
-    "pages": ["transaction-overview"]
+    "pages": ["transaction-overview", "transaction-operate"]
   },
   "rules.ids-sorted": {
     "pages": ["transaction-overview", "transaction-operate"]

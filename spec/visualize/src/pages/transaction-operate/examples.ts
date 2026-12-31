@@ -19,6 +19,8 @@ const end = (by: Name): Operation => ({ by, kind: "end-statement" });
 const steps = (by: Name, kind: "commit" | "rollback", count: number): Operation[] =>
   Array.from({ length: count }, () => ({ by, kind }));
 
+const restart: Operation = { kind: "restart" };
+
 const from = (...operations: Operation[]): Server => after(startServer(), operations);
 
 const INSERTED = Math.max(...Object.values(OWN_ROWS)) + KEY_STEP;
@@ -28,6 +30,13 @@ const COMMIT = 8;
 const ROLLBACK = COMMIT + 1;
 const TO_LEAVE_IDS = 3;
 const TO_RELEASE = 5;
+/** A whole transaction that updates the row of its own, which takes an ID and a number. */
+const write = (by: Name): Operation[] => [
+  begin(by),
+  change(by, "update", OWN_ROWS[by]),
+  end(by),
+  ...steps(by, "commit", COMMIT),
+];
 
 export const examples: readonly Example[] = [
   {
@@ -85,5 +94,15 @@ export const examples: readonly Example[] = [
     title: "接続が切れると、トランザクション全体を戻す",
     server: from(begin("T1"), change("T1", "update", SHARED), end("T1"), change("T1", "update", OWN_ROWS.T1)),
     operations: [{ by: "T1", kind: "disconnect" }, ...steps("T1", "rollback", ROLLBACK)],
+  },
+  {
+    title: "クラッシュして起動すると、カウンタはページの値の先から始まる",
+    server: from(...write("T1"), ...write("T2")),
+    operations: [restart],
+  },
+  {
+    title: "続けてクラッシュしても、払い出す値は重ならない",
+    server: from(...write("T1"), ...write("T2"), restart, ...write("T1")),
+    operations: [restart],
   },
 ];

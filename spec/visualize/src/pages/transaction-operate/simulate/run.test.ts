@@ -31,6 +31,11 @@ const timeOut = (by: Name): Operation => ({ by, kind: "timeout" });
 const disconnect = (by: Name): Operation => ({ by, kind: "disconnect" });
 const commit = (by: Name, count = 1): Operation[] => Array.from({ length: count }, () => ({ by, kind: "commit" }));
 const rollBack = (by: Name, count = 1): Operation[] => Array.from({ length: count }, () => ({ by, kind: "rollback" }));
+const restart: Operation = { kind: "restart" };
+/** A whole transaction that updates a row and commits, which takes an ID and a number. */
+const write = (by: Name, row: number): Operation[] => [begin(by), change(by, "update", row), end(by), ...commit(by, 8)];
+/** The rules of the three steps of a startup. */
+const STARTUP = ["system-page-position", "counter-at-startup", "write-back-at-startup"];
 
 /** The rules of each step, in the order in which the step shows them. */
 const rulesOf = (frames: readonly Frame[]): string[] =>
@@ -73,6 +78,7 @@ const SCENES: Record<string, string> = {
   "a start with a consistent snapshot": "consistent-snapshot",
   "a wait for a row lock that goes past its limit": "rollback-range/rows.2",
   "a lost connection": "rollback-on-disconnect",
+  "a startup after a crash": "counter-at-startup",
 };
 
 describe("run", () => {
@@ -176,17 +182,84 @@ describe("run", () => {
   });
 
   it("gives out every ID and every number once, from the smallest", () => {
-    return everyOperation(({ now }) => {
+    return everyOperation(({ operation, before, now }) => {
       // WHEN
       const values = now.given.map(({ value }) => value);
+      const taken = values.slice(before.given.length);
 
-      // THEN
-      expect(values).toEqual(values.map((_, at) => FIRST_VALUE + at));
+      // THEN an operation takes the values that follow the counter, and a startup takes none
+      expect(taken).toEqual(taken.map((_, at) => before.counter + at));
+      if (operation.kind !== "restart") expect(now.counter).toBe(before.counter + taken.length);
+      expect(values.every((value, at) => at === 0 || value > values[at - 1])).toBe(true);
+      expect(values.every((value) => value >= FIRST_VALUE)).toBe(true);
+    });
+  });
+
+  it("starts the counter after a crash 2 × 256 past the value on the page, and writes it back before it gives one out", () => {
+    // GIVEN the page was written when 256 was given out, and the counter has gone on to 258
+    const before = [...write("T1", 20), ...write("T2", 30)];
+
+    // WHEN
+    const frames = framesOf(before, [restart]);
+    const again = framesOf([...before, restart, ...write("T1", 20)], [restart]);
+
+    // THEN
+    expect(frames.map(({ server }) => [server.counter, server.page, server.numberLimit])).toEqual([
+      [258, 257, 258],
+      [769, 257, 769],
+      [769, 769, 769],
+    ]);
+    expect(rulesOf(frames)).toEqual(STARTUP);
+    expect(frames.map(({ text, note }) => [text, note])).toEqual([
+      [
+        "トランザクションシステムのページから、カウンタの値を読む",
+        "クラッシュの前に次に払い出す値だった 258 は、メモリと一緒に消えた。ページに書いてある値は 257",
+      ],
+      [
+        "読んだ値に 2 × 256 を足した値を、次に払い出す値にする",
+        "257 + 2 × 256 = 769。クラッシュの前に最後に払い出した 257 より大きいので、値は重ならない",
+      ],
+      [
+        "払い出しを始める前に、その値をページへ書き戻す",
+        "ページの値を 769 にする。書き戻さないと、ページの値は 257 のまま残る。256 の倍数を払い出す前にもう 1 度クラッシュすると、次の起動も 257 を読み、同じ値を払い出す",
+      ],
+    ]);
+    expect(frames.map(({ result }) => result)).toEqual([undefined, undefined, "次に払い出す値は 769"]);
+    // THEN the second crash comes before a multiple of 256 is given out, and the startup reads what the first one wrote back
+    expect(again.map(({ server }) => [server.counter, server.page])).toEqual([
+      [771, 769],
+      [1281, 769],
+      [1281, 1281],
+    ]);
+    expect(again.at(-1)!.server.given.map(({ value }) => value)).toEqual([254, 255, 256, 257, 769, 770]);
+    // THEN a server that has given no value out says nothing about the last one
+    expect(run(startServer(), restart)[1].note).toBe("254 + 2 × 256 = 766");
+  });
+
+  it("loses at a crash what the memory held, and keeps the rows and the values that were given out", () => {
+    return everyOperation(({ operation, before, now, frames }) => {
+      // GIVEN
+      if (operation.kind !== "restart") return;
+
+      // THEN no transaction is in progress or in the middle of its end
+      expect(NAMES.map((name) => [before.transactions[name].state, isEnding(before.transactions[name])])).toEqual(
+        NAMES.map(() => ["not-started", false]),
+      );
+      // THEN the counter goes on past every value that was given out, and the page has it before the next one
+      expect(rulesOf(frames)).toEqual(STARTUP);
+      expect([now.counter, now.page, now.numberLimit]).toEqual(NAMES.map(() => before.page + 2 * 256));
+      expect(now.given.every(({ value }) => value < now.counter)).toBe(true);
+      expect(frames[1].server.page).toBe(before.page);
+      // THEN only the sessions are gone
+      expect(NAMES.map((name) => now.transactions[name])).toEqual(NAMES.map(() => startServer().transactions.T1));
+      expect([now.rows, now.nextRow, now.given]).toEqual([before.rows, before.nextRow, before.given]);
+      expect([now.ids, now.table, now.numbers, now.waiting]).toEqual([[], [], [], []]);
     });
   });
 
   it("keeps a read-only transaction out of the lists, and ends it without the redo log", () => {
     return everyOperation(({ operation, now, frames }) => {
+      if (operation.kind === "restart") return;
       for (const name of NAMES) {
         // GIVEN
         const { id, state, ending } = now.transactions[name];
@@ -306,6 +379,7 @@ describe("run", () => {
   it("commits the transaction in progress before a BEGIN, and goes on with the BEGIN right after the last step", () => {
     return everyOperation(({ operation, before, now }) => {
       // GIVEN
+      if (operation.kind === "restart") return;
       const { by, kind } = operation;
       const was = before.transactions[by];
       const isBegin = kind === "begin" || kind === "begin-with-snapshot";
@@ -517,6 +591,8 @@ describe("run", () => {
         [],
       ],
       ["接続が切れると、トランザクション全体を戻す", "T1 のロールバックが終わった", [], []],
+      ["クラッシュして起動すると、カウンタはページの値の先から始まる", "次に払い出す値は 769", [], []],
+      ["続けてクラッシュしても、払い出す値は重ならない", "次に払い出す値は 1281", [], []],
     ]);
   });
 
@@ -611,6 +687,8 @@ describe("run", () => {
         "whole-rollback-sync",
         "reuse whole-rollback-sync",
       ],
+      "クラッシュして起動すると、カウンタはページの値の先から始まる": STARTUP,
+      "続けてクラッシュしても、払い出す値は重ならない": STARTUP,
     });
   });
 
@@ -1194,7 +1272,7 @@ describe("run", () => {
 
     // THEN
     expect(frames.map(({ server }) => [server.transactions.T3.id, server.page])).toEqual([
-      [256, undefined],
+      [256, 254],
       [256, 257],
       [256, 257],
     ]);
@@ -1256,6 +1334,10 @@ describe("run", () => {
         [timeOut("T2"), disconnect("T2")],
       ],
       [[begin("T1"), read("T1", 10)], both("T1")],
+      [[begin("T1"), read("T1", 10)], [restart]],
+      [[snapshot("T2")], [restart]],
+      [[begin("T1"), change("T1", "update", 10), end("T1"), ...commit("T1", 7)], [restart]],
+      [[begin("T1"), change("T1", "update", 10), end("T1"), ...rollBack("T1", 8)], [restart]],
     ];
 
     for (const [before, refused] of cases) {
