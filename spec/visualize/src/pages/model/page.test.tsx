@@ -43,7 +43,8 @@ function levelsFrom(id?: string): Graph[] {
   return [graph, ...graph.boxes.filter(({ opens }) => opens).flatMap((box) => levelsFrom(box.id))];
 }
 
-describe("EntryPanel", () => {
+// The test draws every item of every model, and takes longer as the models grow
+describe("EntryPanel", { timeout: 60_000 }, () => {
   it("shows every value of every item, at any depth", () => {
     // WHEN
     const missing = entries.flatMap((entry) => {

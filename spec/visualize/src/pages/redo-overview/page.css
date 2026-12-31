@@ -96,6 +96,11 @@
   fill: var(--outside);
 }
 
+/* The lines of a box that opens are drawn over its link, and would take the click */
+.redo-open ~ text {
+  pointer-events: none;
+}
+
 .redo-name {
   /* The box is wider than the name, and would keep the pointer from the parts below it */
   pointer-events: none;
