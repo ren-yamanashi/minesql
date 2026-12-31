@@ -47,7 +47,8 @@ export function canRun(server: Server, operation: Operation): boolean {
 
 export function run(server: Server, operation: Operation): Frame[] {
   if (!canRun(server, operation)) return [];
-  const trace = new Trace(server);
+  const isWork = operation.kind !== "purge" && operation.kind !== "begin" && operation.kind !== "read";
+  const trace = new Trace(isWork ? { ...server, isActive: true } : server);
   switch (operation.kind) {
     case "purge":
       purge(trace);

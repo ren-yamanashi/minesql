@@ -14,6 +14,14 @@ const update = (by: SessionId, row: RowId, value: number): Operation => ({ by, k
 const updates = (count: number): Operation[] => Array.from({ length: count }, (_, at) => update("T1", 10, 111 + at));
 const commit = (by: SessionId): Operation => ({ by, kind: "commit" });
 const end = (by: SessionId): Operation => ({ by, kind: "end-statement" });
+/** The second transaction of T2 gets the rollback segment of T1, and the two take its three slots. */
+const crowded: Operation[] = [
+  update("T1", 10, 110),
+  update("T2", 20, 210),
+  commit("T2"),
+  { by: "T2", kind: "insert", row: 40, value: 400 },
+  { by: "T1", kind: "insert", row: 50, value: 500 },
+];
 const rulesOf = (frames: readonly Frame[]): string[] =>
   frames.flatMap(({ rules: refs = [] }) =>
     refs.map(({ rule, part }) => (part === undefined ? rule : `${rule}/${part}`)),
@@ -71,16 +79,17 @@ function play(list: readonly Operation[]): Played[] {
   for (const operation of list) {
     if (!canRun(server, operation)) continue;
     const { by: session } = operation;
+    const frames = run(server, operation);
+    const now = last(frames);
     let found = founds[session] ?? { transaction: new Map(), statement: new Map() };
-    if ("row" in operation) {
+    // A change that got an error leaves the row as it was
+    if ("row" in operation && now.rows[operation.row] !== server.rows[operation.row]) {
       const { transaction, statement } = found;
       found = {
         transaction: find(transaction, operation.row, server),
         statement: find(statement, operation.row, server),
       };
     }
-    const frames = run(server, operation);
-    const now = last(frames);
     played.push({ before: server, operation, frames, now, found });
     founds[session] = operation.kind === "end-statement" ? { ...found, statement: new Map() } : found;
     if (now.sessions[session] === undefined) delete founds[session];
@@ -97,7 +106,16 @@ const everyOperation = async (check: (played: Played) => void): Promise<void> =>
   );
 
 const has = (rule: string) => (played: Played) => rulesOf(played.frames).includes(rule);
+/** The rollback segment that the transaction of the session has, or gets when the operation begins one. */
+const segmentOf = ({ sessions, segments, nextSegment }: Server, session: SessionId) =>
+  segments[sessions[session]?.segment ?? nextSegment];
 const SCENES: Record<string, (played: Played) => boolean> = {
+  "a rollback segment has no free slot for a new undo log": has("no-free-slot"),
+  "a kept undo log of the other kind holds a slot when none is free": (played) =>
+    has("no-free-slot")(played) &&
+    segmentOf(played.before, played.operation.by).slots.some((log) => log?.state === "kept"),
+  "the first change of a transaction finds no free slot": (played) =>
+    has("no-free-slot")(played) && played.before.sessions[played.operation.by] === undefined,
   "an undo log gets a second page": has("add-page"),
   "a rollback frees the second page": ({ before, operation, now }) => {
     if (operation.kind !== "rollback-statement") return false;
@@ -237,9 +255,10 @@ describe("run", () => {
   });
 
   it("writes the undo log record of a change before it changes the row", () => {
-    return everyOperation(({ before, operation, frames, now }) => {
-      // GIVEN
-      if (!("row" in operation)) return;
+    return everyOperation((played) => {
+      // GIVEN a change that got no error
+      const { before, operation, frames, now } = played;
+      if (!("row" in operation) || has("no-free-slot")(played)) return;
       const { row: id } = operation;
 
       // WHEN
@@ -297,9 +316,124 @@ describe("run", () => {
 
     // THEN
     const cells = now.segments[0].slots.map((log) => log?.pages[0].cells.map((cell) => isHeader(cell)));
-    expect(cells).toEqual([[true, false], [true, false, true, false], undefined, undefined]);
+    expect(cells).toEqual([[true, false], [true, false, true, false], undefined]);
     expect(rulesOf(run(server, change(50)[0]))).toContain("reuse-insert-log");
     expect(rulesOf(run(server, change(50)[1]))).toContain("reuse-update-log");
+  });
+
+  it("returns an error when the rollback segment has no free slot, and goes on once it has a kept undo log", () => {
+    // GIVEN the transactions of T1 and T2 with three undo logs in the rollback segment 0
+    const server = after(startServer(), crowded);
+    const refused = update("T2", 30, 330);
+
+    // WHEN
+    const frames = run(server, refused);
+    const later = run(after(server, [commit("T1")]), refused);
+
+    // THEN
+    expect(server.segments[0].slots.map((log) => log?.state)).toEqual(["active", "active", "active"]);
+    expect(frames).toHaveLength(1);
+    expect(frames[0].result).toContain("エラーを返した");
+    expect(frames[0].note).not.toContain("使ったままになる");
+    expect(last(frames)).toEqual(server);
+    expect(rulesOf(later)).toContain("reuse-update-log");
+    expect(last(later).rows[30]?.value).toBe(330);
+  });
+
+  it("begins a transaction whose first change finds no free slot, and ends it without an undo log", () => {
+    // GIVEN the rollback segment 0 with a kept undo log of insertions, which the next transaction of T2 gets
+    const server = after(startServer(), [...crowded, commit("T2"), update("T2", 20, 220), commit("T2")]);
+
+    // WHEN
+    const frames = run(server, update("T2", 30, 330));
+    const ended = run(last(frames), commit("T2"));
+    const undone = run(last(frames), { by: "T2", kind: "rollback" });
+
+    // THEN
+    expect(server.segments[0].slots.map((log) => log?.state)).toEqual(["active", "kept", "active"]);
+    expect(rulesOf(frames)).toEqual([
+      "switch-steps",
+      "assign-segment",
+      "allocate-log/otherwise",
+      "slots-per-segment",
+      "no-free-slot",
+    ]);
+    expect(frames.at(-1)?.note).toContain("取っておいた挿入 undo ログも、undo スロットを使ったままになる");
+    expect(last(frames).sessions.T2).toMatchObject({ segment: 0, next: 0, slots: {}, locked: [] });
+    expect(last(frames).rows).toEqual(server.rows);
+    expect(rulesOf(ended)).toEqual(["commit-without-write-order/rows.2"]);
+    expect(rulesOf(undone)).toEqual(["commit-without-write-order/rows.2", "whole-rollback-end"]);
+    for (const end of [ended, undone]) {
+      expect(end.flatMap(({ path }) => path)).toEqual([]);
+      expect(end.at(-1)?.result).toContain("変えた行は無い");
+      expect(last(end).counter).toBe(last(frames).counter);
+      expect(last(end).segments).toEqual(server.segments);
+      expect(last(end).sessions.T2).toBeUndefined();
+    }
+  });
+
+  it("names the kept undo log of updates that holds a slot when an insertion finds no free slot", () => {
+    // GIVEN the rollback segment 0 with two undo logs of T1 and a kept undo log of updates, which T2 gets
+    const server = after(startServer(), [
+      update("T1", 10, 110),
+      update("T2", 20, 210),
+      commit("T2"),
+      { by: "T1", kind: "insert", row: 40, value: 400 },
+      update("T2", 30, 330),
+      commit("T2"),
+      update("T2", 20, 220),
+      commit("T2"),
+    ]);
+
+    // WHEN
+    const frames = run(server, { by: "T2", kind: "insert", row: 50, value: 500 });
+
+    // THEN
+    expect(server.segments[0].slots.map((log) => [log?.kind, log?.state])).toEqual([
+      ["update", "active"],
+      ["insert", "active"],
+      ["update", "kept"],
+    ]);
+    expect(frames.at(-1)?.note).toContain("取っておいた挿入 undo ログが無いので");
+    expect(frames.at(-1)?.note).toContain("取っておいた更新 undo ログも、undo スロットを使ったままになる");
+    expect(last(frames).rows[50]).toBeUndefined();
+  });
+
+  it("returns the error exactly when the transaction has no undo log of the kind, and its rollback segment has neither a kept one nor a free slot", () => {
+    return everyOperation((played) => {
+      // GIVEN
+      const { before, operation, frames, now } = played;
+      if (!("row" in operation)) return;
+      const kind = operation.kind === "insert" && before.rows[operation.row] === undefined ? "insert" : "update";
+      const transaction = before.sessions[operation.by];
+      const { slots } = segmentOf(before, operation.by);
+
+      // WHEN
+      const isRefused = has("no-free-slot")(played);
+
+      // THEN
+      const hasLog = transaction?.slots[kind] !== undefined;
+      const canGet = slots.some((log) => log === undefined || (log.kind === kind && log.state === "kept"));
+      expect(isRefused).toBe(!hasLog && !canGet);
+      if (!isRefused) return;
+      expect([now.rows, now.segments]).toEqual([before.rows, before.segments]);
+      expect(now.sessions[operation.by]).toEqual(
+        transaction ?? {
+          id: before.counter,
+          segment: before.nextSegment,
+          next: 0,
+          savepoint: 0,
+          slots: {},
+          locked: [],
+        },
+      );
+      expect(frames.at(-1)?.result).toContain("エラーを返した");
+      expect(frames.at(-1)?.path).toEqual([
+        { flow: "modify-row", step: "is-first-write", answer: "yes" },
+        { flow: "modify-row", step: "allocate" },
+        { flow: "create-log", step: "choose-slot" },
+      ]);
+    });
   });
 
   it("gives a transaction number to a transaction with updates alone", () => {
@@ -559,6 +693,7 @@ describe("run", () => {
         `insert-equal-key-delete-marked log-of-insert-over-delete-marked ${write}`,
         ...change,
       ],
+      "空きの undo スロットが無いと、エラーを返す": ["allocate-log/otherwise slots-per-segment no-free-slot"],
     };
 
     // WHEN
