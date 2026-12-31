@@ -20,6 +20,7 @@ const TITLES: Record<string, string> = {
   "repair-from-copy": "コピーでページを直す条件",
   "read-from-checkpoint": "redo ログを読み始める位置",
   "collect-by-page": "redo ログレコードを集めるハッシュ",
+  "hash-full": "ハッシュの大きさが上限を超えたときの処理",
   "resume-redo-writes": "redo ログの書き込みを再開する位置",
   "apply-by-page-lsn": "redo ログレコードを適用する条件",
   "applied-page-dirty": "適用したページの扱い",

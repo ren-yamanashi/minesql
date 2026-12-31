@@ -20,6 +20,9 @@ const from = (...operations: Operation[]): Server => after(startServer(), operat
 /** T2 is restored by a startup and not rolled back yet, and the undo log of T1 is in the History List. */
 const restored = [change(1, 10), commit(1), change(2, 30), sync, crash, start];
 
+/** As many changes as one transaction can make. */
+const many = [change(1, 10), change(1, 20), change(1, 10), change(1, 20)];
+
 export const examples: readonly Example[] = [
   {
     title: "コミットした変更は残り、していない変更は消える",
@@ -50,6 +53,11 @@ export const examples: readonly Example[] = [
   {
     title: "破損したページをコピーで直す",
     server: from(change(1, 10), change(1, 20), commit(1), sync, { kind: "crash-in-write", page: "page4" }),
+    operations: [start],
+  },
+  {
+    title: "ハッシュの上限を超える量の redo ログを適用する",
+    server: from(...many, commit(1), change(2, 30), change(2, 40), commit(2), sync, crash),
     operations: [start],
   },
   { title: "正常終了 (設定 1) の後に起動する", server: from(...restored, shutdown(1)), operations: [start] },

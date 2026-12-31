@@ -4,13 +4,14 @@ import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { examples } from "../examples";
 import { flows, rules } from "../model-text";
 import { ruleTitle } from "../rule-title";
-import { FIRST_LSN, type TransactionId, TRANSACTIONS } from "../scale";
+import { FIRST_LSN, HASH_LIMIT, POOL_PAGES, RECORD, RESERVED_PAGES, type TransactionId, TRANSACTIONS } from "../scale";
 import {
   type Body,
   currentLsn,
   dirtyPages,
   type Disk,
   endOf,
+  type HashEntry,
   historyOf,
   inState,
   type LogRecord,
@@ -21,6 +22,7 @@ import {
   ROWS,
   type RowId,
   rowOf,
+  seenPage,
   type Server,
   startServer,
   syncedLsn,
@@ -141,6 +143,11 @@ describe("run", () => {
       states: ["ended", "idle", "idle"],
       shows: ["repair-from-copy"],
     },
+    "ハッシュの上限を超える量の redo ログを適用する": {
+      values: [103, 104, 201, 202],
+      states: ["ended", "ended", "idle"],
+      shows: ["hash-full", "hash-limit", "hash-reserve", "all-through-doublewrite"],
+    },
     "正常終了 (設定 1) の後に起動する": {
       values: [101, 25, 201, 45],
       states: ["ended", "restored", "idle"],
@@ -169,7 +176,7 @@ describe("run", () => {
 
   it("正常終了の設定 0 は、復元したトランザクションを戻し、History List を空にして、全部のページを書き出す", () => {
     // GIVEN
-    const { server, operations: shutdown } = examples[8];
+    const { server, operations: shutdown } = examples[9];
 
     // WHEN
     const stopped = last(runAll(server, shutdown));
@@ -181,6 +188,37 @@ describe("run", () => {
     expect(historyOf(stopped)).toEqual([]);
     expect(passes(started, "is-needed", "no")).toBe(true);
     expect(statesOf(last(started))).toEqual(["ended", "ended", "idle"]);
+  });
+
+  it("ハッシュの上限は、バッファプールのページの半分を空けた残りの、ページ 3 枚分の 120 バイトになる", () => {
+    // GIVEN
+    const server = examples.find(({ title }) => title === "ハッシュの上限を超える量の redo ログを適用する")?.server;
+
+    // WHEN
+    const stopped = frameOf(run(server as Server, start), "hash-limit");
+
+    // THEN
+    expect([POOL_PAGES, RESERVED_PAGES, HASH_LIMIT * RECORD]).toEqual([PAGES.length, 3, 120]);
+    expect(rulesOf([stopped as Frame])).toEqual(["hash-full", "hash-limit", "hash-reserve"]);
+    expect(stopped?.note).toContain("40 バイト × (バッファプールのページ数 6 − 空けておく分 3) の 120 バイト");
+    expect(memoryOf(stopped?.server as Server).hash).toHaveLength(13);
+  });
+
+  it("ハッシュの上限を超えた後の続きでも、区切りまで読めない mini-transaction を捨てる", () => {
+    // GIVEN 上限を超える量のレコードの後に、コミットの 3 個のうち 1 個だけが同期される
+    const changes = [change(1, 10), change(1, 20), change(1, 10), change(1, 20), commit(1), change(2, 30)];
+    const server = after(startServer(), [...changes, change(2, 40), sync, commit(2), syncOne, crash]);
+
+    // WHEN
+    const frames = run(server, start);
+
+    // THEN
+    const discarded = frames.findIndex((frame) => rulesOf([frame]).includes("complete-mini-transaction-only"));
+    expect(server.disk.redo).toHaveLength(16);
+    expect(rulesOf(frames.slice(0, discarded))).toEqual(expect.arrayContaining(["hash-full"]));
+    expect(last(frames).disk.redo).toEqual(server.disk.redo.slice(0, 15));
+    expect(valuesOf(last(frames))).toEqual([103, 104, 201, 202]);
+    expect(statesOf(last(frames))).toEqual(["ended", "restored", "idle"]);
   });
 
   it("undo ログだけがディスクに届いた変更は、行を戻さずに飛ばす", () => {
@@ -316,6 +354,21 @@ const mtrEndOf = (records: readonly LogRecord[], record: LogRecord): number =>
     records.slice(records.indexOf(record)).find(({ isAlone, page: on }) => isAlone || on === undefined) as LogRecord,
   );
 
+type Round = { hash: readonly HashEntry[]; applied: readonly HashEntry[]; emptied?: Server };
+
+/** What a startup read into the hash each time, as it was read and as it was applied, and the server once the hash
+ * over its limit was emptied. */
+function roundsOf(frames: readonly Frame[]): Round[] {
+  const starts = frames.flatMap((frame, at) => (rulesOf([frame]).includes("collect-by-page") ? [at] : []));
+  return starts.map((from, nth) => {
+    const until = starts[nth + 1] ?? frames.length;
+    const round = frames.slice(from, until);
+    const emptied = round.find(({ text }) => text === "バッファプールとハッシュを空にする")?.server;
+    const applied = round.findLast(({ server }) => (server.memory?.hash ?? []).length > 0)?.server.memory?.hash;
+    return { hash: memoryOf(frames[from].server).hash ?? [], applied: applied ?? [], emptied };
+  });
+}
+
 /** The disk as a startup reads its pages, after the repair. */
 const repairedDisk = (frames: readonly Frame[]): Disk => frameOf(frames, "read-from-checkpoint")?.server.disk as Disk;
 
@@ -394,27 +447,49 @@ describe("run, どの操作の列でも", () => {
       if (kind !== "start" || !passes(frames, "repair-apply")) return;
       const complete = completeOf(disk.redo);
       const wanted = complete.filter((one) => one.start >= disk.checkpoint && one.page !== undefined);
-      const { hash = [] } = memoryOf(frameOf(frames, "collect-by-page")?.server as Server);
-      expect(hash.map(({ record }) => record)).toEqual(wanted);
+      expect(roundsOf(frames).flatMap(({ hash }) => hash.map(({ record }) => record))).toEqual(wanted);
       expect(last(frames).disk.redo).toEqual(complete);
       expect(rulesOf(frames).includes("complete-mini-transaction-only")).toBe(complete.length < disk.redo.length);
+    });
+  });
+
+  it("ハッシュに集めるのは、上限を超えた mini-transaction までで、続きは、集めた分がデータファイルに届いて、メモリが空になってから読む", async () => {
+    await checkEach(() => (_, { kind }, frames) => {
+      if (kind !== "start" || !passes(frames, "repair-apply")) return;
+      const rounds = roundsOf(frames);
+      for (const [at, { hash, emptied }] of rounds.entries()) {
+        const isLast = at === rounds.length - 1;
+        const ends = hash.map(({ end }) => end);
+        const before = hash.filter(({ end }) => end < Math.max(...ends));
+        expect(hash.length > HASH_LIMIT).toBe(!isLast);
+        expect(before.length).toBeLessThanOrEqual(HASH_LIMIT);
+        expect(emptied === undefined).toBe(isLast);
+        if (emptied === undefined) continue;
+        expect([emptied.memory?.pages, emptied.memory?.hash]).toEqual([{}, []]);
+        for (const { page: on, end } of hash) expect(emptied.disk.pages[on].lsn).toBeGreaterThanOrEqual(end);
+      }
+      expect(rulesOf(frames).filter((rule) => rule === "hash-full")).toHaveLength((rounds.length - 1) * 2);
     });
   });
 
   it("適用するのは、開始 LSN がデータファイルのページの Page LSN 以上のレコードの全部になる", async () => {
     await checkEach(() => (_, { kind }, frames) => {
       if (kind !== "start" || !passes(frames, "repair-apply")) return;
-      const { pages } = repairedDisk(frames);
+      const { pages, checkpoint: from } = repairedDisk(frames);
       const { redo } = last(frames).disk;
-      const judged = frames.findLast(({ server }) => server.memory?.hash !== undefined)?.server;
-      for (const { record, page: on, fate } of memoryOf(judged as Server).hash ?? [])
+      const judged = frames.findLast(({ server }) => server.memory?.hash !== undefined)?.server as Server;
+      const fates = roundsOf(frames).flatMap(({ applied }) => applied);
+      expect(fates.map(({ record }) => record)).toEqual(
+        redo.filter((one) => one.start >= from && one.page !== undefined),
+      );
+      for (const { record, page: on, fate } of fates)
         expect(fate).toBe(record.start >= pages[on].lsn ? "applied" : "skipped");
       for (const id of PAGES) {
         const applied = redo.filter((one) => one.page === id && one.start >= pages[id].lsn);
         const newest = applied.at(-1);
         const lsn = newest === undefined ? pages[id].lsn : mtrEndOf(redo, newest);
-        const buffered = memoryOf(judged as Server).pages[id];
-        if (applied.length > 0) expect(buffered?.lsn).toBe(lsn);
+        // An earlier round of a hash over its limit leaves the page in the data file only
+        if (applied.length > 0) expect(seenPage(judged, id).lsn).toBe(lsn);
       }
     });
   });
@@ -586,6 +661,7 @@ describe("run, どの操作の列でも", () => {
           hashes.some(({ fate }) => fate === "skipped"),
         );
         count("捨てた mini-transaction", rulesOf(frames).includes("complete-mini-transaction-only"));
+        count("上限を超えたハッシュ", rulesOf(frames).includes("hash-full"));
         count("2 つ以上の復元", one.kind === "start" && states.filter((state) => state === "restored").length > 1);
         const isLeft = before.memory !== undefined && inState(before.memory, "restored").length > 0;
         count("ロールバックを残した正常終了", one.kind === "shutdown" && one.setting !== 0 && isLeft);
@@ -598,6 +674,6 @@ describe("run, どの操作の列でも", () => {
 
     // THEN
     expect([...seen].filter(([, times]) => times === 0)).toEqual([]);
-    expect(seen.size).toBe(12);
+    expect(seen.size).toBe(13);
   });
 });

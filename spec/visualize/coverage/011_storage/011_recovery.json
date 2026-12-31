@@ -231,13 +231,13 @@
     "pages": ["recovery-overview", "recovery-operate", "recovery-questions"]
   },
   "rules.hash-limit": {
-    "pages": ["recovery-questions"]
+    "pages": ["recovery-questions", "recovery-operate"]
   },
   "rules.hash-reserve": {
-    "pages": ["recovery-questions"]
+    "pages": ["recovery-questions", "recovery-operate"]
   },
   "rules.hash-full": {
-    "pages": ["recovery-questions"]
+    "pages": ["recovery-questions", "recovery-operate"]
   },
   "rules.file-operations-at-parse": {
     "pages": ["recovery-questions"]
