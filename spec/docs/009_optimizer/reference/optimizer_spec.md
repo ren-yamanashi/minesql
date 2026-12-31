@@ -245,7 +245,7 @@
   - [fold_condition](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_const_folding.cc#L1398-L1415)
 - 位置と演算子から常に真 / 常に偽 / 等値への変換を決める (`>` と `>=` は向きを逆にして `<` と `<=` の規則を当てる)
   - [fold_condition](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_const_folding.cc#L1417-L1556)、[map_less_to_greater](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_const_folding.cc#L1167-L1190)
-- 常に真 / 常に偽の比較の置き換え方 (NULL を許すか、NULL を偽とみなす位置か)
+- 常に真 / 常に偽の比較の置き換え方 (NULL を偽とみなす位置か)
   - [fold_or_simplify](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_const_folding.cc#L1079-L1126)
 - VARCHAR のカラムは畳み込みの対象の型に入っていない
   - [analyze_field_constant](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_const_folding.cc#L1001-L1037)
