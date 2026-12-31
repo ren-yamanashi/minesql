@@ -15,7 +15,7 @@ const isOutOf = (conditions: Conditions, { a }: IndexRecord): boolean => {
 function cursorText({ cursor, isOver }: OpenedTable, { records }: Table): string {
   if (cursor === undefined) return isOver ? "覚えていない" : "まだ決まっていない";
   const record = `${recordText(records[cursor.at])} のレコード`;
-  return cursor.isReadAgain ? `${record} (次に読むときも、このレコードから)` : record;
+  return cursor.isReadAgain ? `${record}の手前 (次に読むときは、このレコードから)` : record;
 }
 
 type SlotsProps = { rows: readonly number[]; size: number; conditions: Conditions; table: Table };
@@ -40,7 +40,7 @@ function Opened({ frame: { focus }, opened, conditions, table }: Props & { opene
       <dd className={classOf(isNone && "is-none")}>{content}</dd>
     </div>
   );
-  const { rowCache, buffer, hasCondition, cursor } = opened;
+  const { rowCache, buffer, hasCondition, cursor, rangeEnd } = opened;
   return (
     <dl>
       {line("format", "内部形式", "t の定義から組み立てたもの")}
@@ -51,6 +51,12 @@ function Opened({ frame: { focus }, opened, conditions, table }: Props & { opene
         <Slots rows={rowCache} size={CACHE_ROWS} conditions={conditions} table={table} />,
       )}
       {line("condition", "インデックス条件", hasCondition ? "b % 2 = 0" : "渡されていない", !hasCondition)}
+      {line(
+        "rangeEnd",
+        "範囲の終わり",
+        rangeEnd === undefined ? "渡されていない" : `a = ${rangeEnd} (キーを含む)`,
+        rangeEnd === undefined,
+      )}
       {line(
         "buffer",
         "レコードバッファ",
@@ -111,7 +117,11 @@ function Records({ frame, conditions, table }: Props) {
               cursor?.at === at && "is-cursor",
             )}
           >
-            {cursor?.at === at && <span className="boundary-cursor">カーソル</span>}
+            {cursor?.at === at && (
+              <span className="boundary-cursor">
+                {cursor.isReadAgain ? "カーソル (このレコードの手前)" : "カーソル"}
+              </span>
+            )}
           </Row>
         ))}
       </ol>

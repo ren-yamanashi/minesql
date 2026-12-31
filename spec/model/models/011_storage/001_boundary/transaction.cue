@@ -7,7 +7,7 @@ rules: {
 		statement:  "トランザクションは内部セッションごとに 1 つあり、コミットかロールバックまで複数のステートメントをまたいで続く"
 		quantities: [{part: "statement", subject: "内部セッションごとのトランザクションの数", value: 1, unit: "つ"}]
 		links:      [{to: "elements.session"}, {to: "rules.bind-to-transaction"}]
-		source:     {section: "トランザクション", lines: [284]}
+		source:     {section: "トランザクション", lines: [299]}
 	}
 	"consistent-read": {
 		of:        "engine.transaction"
@@ -19,7 +19,7 @@ rules: {
 			{to: "rules.read-view-lifetime"},
 			{to: "elements.engine.transaction", part: "attributes.Read View"},
 		]
-		source: {section: "トランザクション", lines: [285]}
+		source: {section: "トランザクション", lines: [300]}
 	}
 	"read-view-lifetime": {
 		of:     "engine.transaction"
@@ -33,7 +33,7 @@ rules: {
 		]
 		actor:  "ストレージエンジン"
 		links:  [{to: "rules.consistent-read", as: "refines"}, {to: "rules.isolation-level"}]
-		source: {section: "トランザクション", lines: [286, 287, 288]}
+		source: {section: "トランザクション", lines: [301, 302, 303]}
 	}
 	"tell-isolation-level": {
 		of:        "engine.transaction"
@@ -43,7 +43,7 @@ rules: {
 		actor:     "サーバー"
 		recipient: "ストレージエンジン"
 		links:     [{to: "rules.isolation-level"}, {to: "rules.start-transaction"}]
-		source:    {section: "トランザクション", lines: [289]}
+		source:    {section: "トランザクション", lines: [304]}
 	}
 	"locking-read": {
 		of:        "engine.transaction"
@@ -55,8 +55,22 @@ rules: {
 			{to: "responsibilities.locking-read", as: "refines"},
 			{to: "elements.engine.transaction", part: "attributes.行ロック"},
 			{to: "elements.lock"},
+			{to: "rules.tell-lock-mode"},
 		]
-		source: {section: "トランザクション", lines: [290]}
+		source: {section: "トランザクション", lines: [305]}
+	}
+	"tell-lock-mode": {
+		of:        "engine.transaction"
+		shape:     "reaction"
+		on:        "ステートメントが開いたテーブルを最初に使う"
+		then:      "その開いたテーブルで取る行ロックのモードを伝える"
+		actor:     "サーバー"
+		recipient: "ストレージエンジン"
+		links: [
+			{to: "rules.locking-read", as: "refines"},
+			{to: "elements.engine.openTable"},
+		]
+		source: {section: "トランザクション", lines: [306]}
 	}
 	"begin-does-not-start": {
 		of:        "engine.transaction"
@@ -64,7 +78,7 @@ rules: {
 		on:        "`BEGIN` / `START TRANSACTION`"
 		statement: "ストレージエンジンのトランザクションを始めない"
 		links:     [{to: "rules.start-transaction"}, {to: "rules.start-with-snapshot"}]
-		source:    {section: "トランザクション", lines: [291]}
+		source:    {section: "トランザクション", lines: [307]}
 	}
 	"start-transaction": {
 		of:     "engine.transaction"
@@ -73,7 +87,7 @@ rules: {
 		then:   "トランザクションを始める"
 		actor:  "ストレージエンジン"
 		links:  [{to: "responsibilities.transaction", as: "refines"}]
-		source: {section: "トランザクション", lines: [292]}
+		source: {section: "トランザクション", lines: [308]}
 	}
 	"start-with-snapshot": {
 		of:         "engine.transaction"
@@ -91,7 +105,7 @@ rules: {
 			{to: "rules.isolation-level", from: "conditions.1"},
 			{to: "elements.engine.transaction", part: "attributes.Read View"},
 		]
-		source: {section: "トランザクション", lines: [293, 294]}
+		source: {section: "トランザクション", lines: [309, 310]}
 	}
 	"autocommit": {
 		of:    "engine.transaction"
@@ -109,7 +123,7 @@ rules: {
 			{to: "flows.statement", part: "steps.commit"},
 			{to: "elements.session", from: "notes.2"},
 		]
-		source:           {section: "トランザクション", lines: [295, 298]}
+		source:           {section: "トランザクション", lines: [311, 314]}
 		differsFromMySQL: ["notes.1", "notes.2"]
 	}
 	"scope-of-instruction": {
@@ -119,7 +133,7 @@ rules: {
 		actor:     "サーバー"
 		recipient: "ストレージエンジン"
 		links:     [{to: "responsibilities.transaction"}, {to: "elements.session"}]
-		source:    {section: "トランザクション", lines: [296]}
+		source:    {section: "トランザクション", lines: [312]}
 	}
 	"isolation-level": {
 		of:        "engine.transaction"
@@ -130,7 +144,7 @@ rules: {
 			{to: "responsibilities.no-other-isolation-level"},
 			{to: "rules.read-view-lifetime"},
 		]
-		source:           {section: "トランザクション", lines: [299, 300]}
+		source:           {section: "トランザクション", lines: [315, 316]}
 		differsFromMySQL: ["statement"]
 	}
 	"commit-is-engine-commit": {
@@ -142,7 +156,7 @@ rules: {
 			{to: "responsibilities.no-pluggable-engine"},
 			{to: "responsibilities.no-binary-log"},
 		]
-		source:           {section: "トランザクション", lines: [302, 303]}
+		source:           {section: "トランザクション", lines: [318, 319]}
 		differsFromMySQL: true
 	}
 }

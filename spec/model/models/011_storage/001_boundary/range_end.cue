@@ -11,7 +11,9 @@ rules: {
 			{when: "レコードバッファを渡した昇順の走査", then: "ストレージエンジンが比べる"},
 		]
 		otherwise: "サーバーが、行を受け取るたびに、行のキーを範囲の終わりのキーと比べる"
-		notes:     ["逆順の走査では、レコードバッファを渡しても、サーバーが行を受け取るたびに比べる"]
+		notes: [
+			"逆順の走査では、レコードバッファを渡しても、サーバーが行を受け取るたびに比べる",
+		]
 		links: [
 			{to: "responsibilities.index-search", as: "refines"},
 			{to: "rules.operations", part: "rows.同じキーの次の行を読む", from: "cases.1"},
@@ -19,11 +21,87 @@ rules: {
 			{to: "rules.range-end-by-engine-buffer", from: "cases.3"},
 			{to: "rules.range-end-at-supremum"},
 			{to: "elements.recordBuffer", from: "notes.1"},
+			{to: "rules.unlock-past-range-end", from: "otherwise"},
+			{to: "rules.backward-point-range"},
+			{to: "rules.unique-point-range"},
 		]
 		source: [
-			{section: "開いたテーブル", lines: [103]},
-			{section: "開いたテーブルへの操作", lines: [164, 165, 166, 167, 170, 174]},
+			{section: "開いたテーブル", lines: [104]},
+			{section: "開いたテーブルへの操作", lines: [172, 173, 175, 180, 183, 187]},
 		]
+	}
+	"unlock-past-range-end": {
+		of:    "engine.openTable"
+		shape: "reaction"
+		on:    "昇順の走査で、サーバーが範囲の終わりを越えた行を受け取る"
+		then:  "合わなかった行のロックを解放する操作を要求する"
+		actor: "サーバー"
+		links: [
+			{to: "rules.who-checks-range-end", as: "refines"},
+			{to: "rules.operations", part: "rows.合わなかった行のロックを解放する"},
+		]
+		source: {section: "開いたテーブルへの操作", lines: [174]}
+	}
+	"give-range-end": {
+		of:    "engine.openTable"
+		shape: "ordered-trial"
+		on:    "範囲の走査で、サーバーが、位置を決める操作を要求する前に、範囲の終わりを開いたテーブルに渡すか"
+		cases: [
+			{when: "昇順の走査", then: "どの範囲でも渡す (終わりのない範囲では、終わりがないことを渡す)"},
+			{when: "逆順の走査で、インデックス条件を渡した", then: "渡す (終わりのない範囲と、「一致」で探す 1 点の範囲では、終わりがないことを渡す)"},
+		]
+		otherwise: "渡さない"
+		actor:     "サーバー"
+		links: [
+			{to: "rules.operations", part: "rows.範囲の終わりを渡す"},
+			{to: "rules.who-checks-range-end"},
+			{to: "rules.operations", part: "rows.インデックス条件を渡す", from: "cases.2"},
+			{to: "rules.backward-point-range", part: "cases.1", from: "cases.2"},
+			{to: "rules.detach-range-end"},
+		]
+		source: {section: "開いたテーブルへの操作", lines: [168, 169, 170]}
+	}
+	"detach-range-end": {
+		of:    "engine.openTable"
+		shape: "reaction"
+		on:    "サーバーが、インデックスの走査を終える操作か全件走査を終える操作を要求する"
+		then:  "範囲の終わりは、開いたテーブルから外れる"
+		links: [
+			{to: "rules.give-range-end"},
+			{to: "rules.operations", part: "rows.インデックスの走査を終える"},
+			{to: "rules.operations", part: "rows.全件走査を終える"},
+		]
+		source: {section: "開いたテーブルへの操作", lines: [171]}
+	}
+	"backward-point-range": {
+		of:    "engine.openTable"
+		shape: "ordered-trial"
+		on:    "逆順の走査で、1 点の範囲を読む"
+		cases: [
+			{when: "範囲がインデックスに定義した全カラムだけを指定し、`ORDER BY` がセカンダリインデックスの後ろに付く主キーのカラムに及ばない", then: "サーバーは「一致」で探して同じキーの次の行を読む操作で進む"},
+		]
+		otherwise: "サーバーは「前方が一致する最後かその前」で探し、前の行を読む操作で進む"
+		notes:     ["サーバーは、行を受け取るたびに範囲の終わりと比べる"]
+		actor:     "サーバー"
+		links: [
+			{to: "rules.who-checks-range-end", as: "refines"},
+			{to: "rules.search-mode", part: "rows.一致", from: "cases.1"},
+			{to: "rules.search-mode", part: "rows.前方が一致する最後かその前", from: "otherwise"},
+			{to: "rules.operations", part: "rows.同じキーの次の行を読む", from: "cases.1"},
+			{to: "rules.operations", part: "rows.前の行を読む", from: "otherwise"},
+		]
+		source: {section: "開いたテーブルへの操作", lines: [176, 177, 178]}
+	}
+	"unique-point-range": {
+		of:    "engine.openTable"
+		shape: "reaction"
+		on:    "一意なインデックスに定義した全カラムを指定する 1 点の範囲 (キーに NULL を含まない) で、昇順でも逆順でも、サーバーが 1 行を受け取る"
+		then:  "次の行を要求せずにその範囲を終える"
+		actor: "サーバー"
+		links: [
+			{to: "rules.who-checks-range-end", as: "refines"},
+		]
+		source: {section: "開いたテーブルへの操作", lines: [179]}
 	}
 	"range-end-by-engine-condition": {
 		of:         "engine.openTable"
@@ -42,7 +120,7 @@ rules: {
 			{to: "rules.first-row"},
 			{to: "rules.stopped-call-result"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [167, 168, 169]}
+		source: {section: "開いたテーブルへの操作", lines: [180, 181, 182]}
 	}
 	"range-end-by-engine-buffer": {
 		of:         "engine.openTable"
@@ -61,7 +139,7 @@ rules: {
 			{to: "rules.forget-cursor", from: "rows.2"},
 			{to: "rules.stopped-call-result"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [170, 171, 172, 173]}
+		source: {section: "開いたテーブルへの操作", lines: [183, 184, 185, 186]}
 	}
 	"range-end-at-supremum": {
 		of:        "engine.openTable"
@@ -85,7 +163,7 @@ rules: {
 			{to: "rules.cache-ignores-range-end"},
 			{to: "elements.btree"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [175, 176, 177, 178, 179]}
+		source: {section: "開いたテーブルへの操作", lines: [188, 189, 190, 191, 192]}
 	}
 	"lock-past-range-end": {
 		of:        "engine.openTable"
@@ -100,6 +178,6 @@ rules: {
 			{to: "rules.locking-read"},
 			{to: "elements.lock"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [180, 181]}
+		source: {section: "開いたテーブルへの操作", lines: [193, 194]}
 	}
 }

@@ -1,6 +1,7 @@
 import { visits } from "../../operate/simulate/trace";
-import { type Conditions, getsBuffer, newOpened, newServer, type Server, type Table } from "../server";
+import { type Conditions, endsOf, getsBuffer, newOpened, newServer, type Server, type Table } from "../server";
 import { ruleRef } from "./read-rules";
+import { endText } from "./read-text";
 import { scan } from "./scan";
 import { type Frame, type Request, Trace } from "./trace";
 
@@ -111,19 +112,36 @@ function prepareScan(trace: Trace, conditions: Conditions, table: Table): void {
     ["opened"],
   );
   if (conditions.wantsBuffer) askForBuffer(trace, conditions, table);
+  if (conditions.isBackward) return;
+  trace.setOpened({ rangeEnd: endsOf(conditions).high });
+  show(
+    trace,
+    { name: "範囲の終わりを渡す", takes: `${endText(conditions)}、キーを含む、昇順`, gives: { text: "なし" } },
+    "エグゼキュータは、位置を決める操作を要求する前に、範囲の終わりを開いたテーブルに渡す。昇順の走査では、どの範囲でも渡す。",
+    ["give-range-end/cases.1"],
+    ["rangeEnd"],
+  );
 }
 
 function endScan(trace: Trace): void {
-  const left = trace.opened.buffer?.length ?? 0;
-  trace.setOpened({ buffer: undefined });
-  trace.show({
-    path: [],
-    text: "走査を終える",
-    note: `レコードバッファは、開いたテーブルから外れる。${left > 0 ? `レコードバッファに残った ${left} 行は、返されないまま無くなる。` : ""}`,
-    rules: rulesOf("detach-record-buffer"),
-    request: { by: "executor", name: "走査を終える" },
-    focus: ["buffer"],
-  });
+  const { buffer, rangeEnd } = trace.opened;
+  const left = buffer?.length ?? 0;
+  trace.setOpened({ buffer: undefined, rangeEnd: undefined });
+  const detached = [
+    ...(buffer === undefined ? [] : ["レコードバッファは、開いたテーブルから外れる。"]),
+    ...(left > 0 ? [`レコードバッファに残った ${left} 行は、返されないまま無くなる。`] : []),
+    ...(rangeEnd === undefined ? [] : ["範囲の終わりは、開いたテーブルから外れる。"]),
+  ];
+  show(
+    trace,
+    { name: "インデックスの走査を終える", takes: "なし", gives: { text: "なし" } },
+    `エグゼキュータは、行を読み終えると、インデックスの走査を終える操作を要求する。${detached.join("")}`,
+    [
+      ...(buffer === undefined ? [] : ["detach-record-buffer"]),
+      ...(rangeEnd === undefined ? [] : ["detach-range-end"]),
+    ],
+    ["rangeEnd", "buffer"],
+  );
 }
 
 function endStatement(trace: Trace, conditions: Conditions): void {
@@ -190,7 +208,7 @@ export function run(conditions: Conditions, table: Table): Frame[] {
   });
   prepareScan(trace, conditions, table);
   scan(trace, conditions, table);
-  if (trace.opened.buffer !== undefined) endScan(trace);
+  endScan(trace);
   endStatement(trace, conditions);
   return trace.frames;
 }

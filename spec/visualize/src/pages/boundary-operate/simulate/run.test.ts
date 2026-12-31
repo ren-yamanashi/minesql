@@ -199,7 +199,7 @@ describe("run", { timeout: 60_000 }, () => {
         const operation = operationOf(request.name);
 
         // THEN
-        expect(request.by).toBe(path.length === 0 ? "executor" : actorOf(frame));
+        expect(request.by).toBe(actorOf(frame));
         if (operation === undefined) continue;
         if (request.gives?.isEnd) expect(operation.errors).toContain(request.gives.text);
         expect(request.gives?.text === "なし").toBe(operation.gives === "なし");
@@ -241,9 +241,13 @@ describe("run", { timeout: 60_000 }, () => {
       ];
       const [condition, buffer] = [requestAt("インデックス条件を渡す"), requestAt("レコードバッファを渡す")];
       const left = callsOf(conditions, table).at(-1)!.stored;
+      const end = requestAt("範囲の終わりを渡す");
 
       // THEN
+      expect(end >= 0).toBe(!conditions.isBackward);
       for (const [at, { server }] of frames.entries()) {
+        const isGiven = end >= 0 && at >= end && at <= last;
+        expect(server.opened?.rangeEnd).toBe(isGiven ? (conditions.isPoint ? 5 : 12) : undefined);
         expect(server.isInUse).toBe(at >= taken && at < returned);
         expect(server.opened !== undefined).toBe(conditions.hasUnused || at >= taken);
         expect(server.opened?.hasCondition ?? false).toBe(condition >= 0 && at >= condition && at < reset);
@@ -253,6 +257,22 @@ describe("run", { timeout: 60_000 }, () => {
         if (at < first) expect(server.opened?.isOver ?? false).toBe(false);
         if (at > last) expect(server.opened?.rowCache).toEqual(hasBuffer(conditions) ? [] : left);
       }
+    });
+  });
+
+  it("hands the end of the range of the statement, and says what the opened table loses as the scan ends", () => {
+    return everyStatement(({ conditions, table, frames }) => {
+      // GIVEN
+      const frameOf = (name: string) => frames.find(({ request }) => request?.name === name);
+      const { note } = frameOf("インデックスの走査を終える")!;
+      const left = hasBuffer(conditions) ? callsOf(conditions, table).at(-1)!.stored.length : 0;
+      const end = `a = ${conditions.isPoint ? 5 : 12}、キーを含む、昇順`;
+
+      // THEN
+      expect(frameOf("範囲の終わりを渡す")?.request?.takes).toBe(conditions.isBackward ? undefined : end);
+      expect(note.includes("レコードバッファは、開いたテーブルから外れる。")).toBe(hasBuffer(conditions));
+      expect(note.includes("範囲の終わりは、開いたテーブルから外れる。")).toBe(!conditions.isBackward);
+      expect(note.match(/残った (\d+) 行は、返されないまま無くなる。/)?.[1]).toBe(left > 0 ? `${left}` : undefined);
     });
   });
 
@@ -449,14 +469,14 @@ describe("the examples", () => {
         "fill-until-full",
         "stop-filling/cases.2",
         "stopped-call-result/rows.1",
-        "cursor-after-fill",
+        "cursor-before-unmatched",
         "who-checks-range-end/otherwise",
         ...RETURNED,
       ),
       stored,
       stored,
       stored,
-      sorted(...same, "stop-filling/cases.2", "stopped-call-result/rows.2", "cursor-after-fill"),
+      sorted(...same, "stop-filling/cases.2", "stopped-call-result/rows.2", "cursor-before-unmatched"),
     ]);
   });
 

@@ -58,7 +58,10 @@ const APPLIES: Record<string, Applies> = {
   "cursor-after-fill": (facts) =>
     facts.call.isFilling &&
     (hasRow(facts) || facts.call.goesOn) &&
-    !(facts.call.stop === 3 && !facts.conditions.hasCondition),
+    !(facts.call.stop === 3 && !facts.conditions.hasCondition) &&
+    facts.call.stop !== 2,
+  "cursor-before-unmatched": ({ call }) => call.isFilling && call.stop === 2,
+  "backward-point-range": ({ conditions }) => conditions.isPoint && conditions.isBackward && "otherwise",
   "forget-cursor": ({ conditions, call }) => (call.stop === 3 || call.kind === "over") && !conditions.hasCondition,
   "who-checks-range-end": whoChecks,
   "range-end-by-engine-condition": (facts) =>

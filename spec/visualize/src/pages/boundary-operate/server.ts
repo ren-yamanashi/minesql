@@ -29,6 +29,8 @@ export type OpenedTable = {
   isOver: boolean;
   rowCache: readonly number[];
   hasCondition: boolean;
+  /** The key that the range ends at. Undefined unless the server has handed the end of the range. */
+  rangeEnd?: number;
   /** Undefined unless the server has handed a record buffer. */
   buffer?: readonly number[];
 };
