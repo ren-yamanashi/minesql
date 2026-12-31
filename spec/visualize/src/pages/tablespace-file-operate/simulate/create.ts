@@ -128,8 +128,12 @@ export function createTable(trace: Trace, table: TableName, indexes: number): vo
   file = write(trace, file, { hasInodePage: false, roots: [], inodes: [], nextSegmentId: 1 });
   trace.show({
     path: visits(FLOW, "init-header"),
-    note: `ストレージエンジンは、先頭のページ (page 0) に、FSP ヘッダーと extent 記述子を書く。FSP ヘッダーのテーブルスペース ID は ${id}、ページ数は ${INITIAL_PAGES}、フラグは ${flagsText(TABLE_FLAGS)}、次の segment ID は 1。`,
-    rules: [rule("leading-pages"), rule("flags-by-kind", "rows.テーブルごとのテーブルスペース (DYNAMIC)")],
+    note: `ストレージエンジンは、先頭のページ (page 0) に、FSP ヘッダーと extent 記述子を書く。FSP ヘッダーのテーブルスペース ID は ${id}、ページ数は ${INITIAL_PAGES}、フラグは ${flagsText(TABLE_FLAGS)}、次の segment ID は 1。page 0 のページヘッダーの前後のページ番号の欄には、ページ番号ではなくバージョンを書く。`,
+    rules: [
+      rule("leading-pages"),
+      rule("flags-by-kind", "rows.テーブルごとのテーブルスペース (DYNAMIC)"),
+      rule("first-page-versions"),
+    ],
     focus: { files: [path], pages: [0], part: "header" },
   });
   for (let index = 0; index < indexes; index += 1) file = createSegments(trace, file, index);

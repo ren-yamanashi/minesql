@@ -22,6 +22,8 @@ const TITLES: Record<string, string> = {
   "commit-without-write": "書き込んでいないトランザクションのコミット",
   "whole-rollback-end": "変更をすべて戻したトランザクションの終え方",
   "remove-restored-delete-marked": "削除マークつきに戻したレコードの扱い",
+  "adjust-threads": "パージが 1 回に使うスレッドの数の増減",
+  "coordinator-removes": "コーディネーターが自分で処理する分",
   "purge-view": "パージ用の Read View",
   "purge-view-creator": "コピー元を作ったトランザクションの ID",
   "purge-view-without-open-view": "開いている Read View が無いときのパージ",

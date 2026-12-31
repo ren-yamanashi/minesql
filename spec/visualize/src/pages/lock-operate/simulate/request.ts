@@ -84,13 +84,13 @@ export function requestLock(trace: Trace, { request, key, isImplicitEnough = fal
       rules: [...because, ...rules, ...placeRules(server, trace.server)],
       focus: { keys: [key], locks: numbersOf(trace.server, request, key), names: [owner] },
     });
-  const take = (path: Visit[], note: string, rules: RuleRef[]): Answer => {
+  const take = (path: Visit[], note: string, rules: RuleRef[], before = ""): Answer => {
     if (isImplicitEnough) {
-      show(path, IMPLICIT_NOTE, [...rules, { rule: "implicit-suffices" }]);
+      show(path, `${before}${IMPLICIT_NOTE}`, [...rules, { rule: "implicit-suffices" }]);
       return "had";
     }
     trace.server = addLock(server, request, key);
-    show(path, note, rules);
+    show(path, `${before}${note}`, rules);
     return trace.server === server ? "had" : "taken";
   };
 
@@ -105,22 +105,33 @@ export function requestLock(trace: Trace, { request, key, isImplicitEnough = fal
     return take(steps("has-lock-on-page:yes", "is-only-own-lock:yes", "set-bit"), note, [{ rule: "lock-per-page" }]);
   }
 
-  const own = queueOf(server, key).filter((lock) => lock.owner === owner && isAsStrong(lock.mode, mode));
+  const queue = queueOf(server, key);
+  const own = queue.filter((lock) => lock.owner === owner && isAsStrong(lock.mode, mode));
   const enough = own.find((held) => gives(held.kind, kind, key));
   if (enough !== undefined) {
     const path = steps("has-lock-on-page:yes", "is-only-own-lock:no", "has-stronger-lock:yes", "do-nothing");
     show(path, `${owner} は、${keyText(key)} に ${lockName(enough)}を既に持っている`, enoughRules(enough, key));
     return "had";
   }
+  // No granted lock stands behind a waiting one, so the search above has passed every lock before the first that waits
+  const stop = queue.find((lock) => lock.isWaiting);
+  const stopped: RuleRef[] =
+    stop === undefined ? [] : [{ rule: "stronger-lock-search" }, { rule: "stronger-lock-stop" }];
+  const stopText =
+    stop === undefined
+      ? ""
+      : `${owner} が十分に強いロックを持つかを、待機キューの先頭から見る。${heldText(stop)}に達したので、見るのを止める。`;
   if (kind === "next-key" && own.some((held) => held.kind === "record")) {
     const gap = own.find((held) => gives(held.kind, "gap", key));
     if (gap === undefined) trace.server = addLock(server, { owner, mode, kind: "gap" }, key);
     show(
       steps(...NO_SHORTCUT, "is-next-key-with-record-lock:yes", "add-gap-lock"),
-      gap !== undefined
-        ? `レコードの分は、既に持つレコードロックで足りる。${lockName(gap)}も持っているので、足さない`
-        : `レコードの分は、既に持つレコードロックで足りる。${mode} のギャップロックだけを足す`,
+      stopText +
+        (gap !== undefined
+          ? `レコードの分は、既に持つレコードロックで足りる。${lockName(gap)}も持っているので、足さない`
+          : `レコードの分は、既に持つレコードロックで足りる。${mode} のギャップロックだけを足す`),
       [
+        ...stopped,
         { rule: "next-key-record-first" },
         { rule: "next-key-add-gap" },
         ...(gap === undefined ? [{ rule: "add-gap-no-wait" }] : []),
@@ -140,8 +151,9 @@ export function requestLock(trace: Trace, { request, key, isImplicitEnough = fal
     trace.server = enqueue(server, request, key);
     show(
       [...steps(...checked, "has-conflict:yes", "create-waiting"), ...visits("wait-and-detect", "enqueue")],
-      `${short}${heldText(blocker)}と衝突する。待ちの相手は ${blocker.owner}`,
+      `${stopText}${short}${heldText(blocker)}と衝突する。待ちの相手は ${blocker.owner}`,
       [
+        ...stopped,
         ...(weaker === undefined ? [] : [{ rule: "mode-strength" }]),
         ...overtakes,
         ...blockedReasons(request, blocker, key),
@@ -151,10 +163,12 @@ export function requestLock(trace: Trace, { request, key, isImplicitEnough = fal
     return "waiting";
   }
   const path = steps(...checked, "has-conflict:no", "add");
-  const reasons = [...overtakes, ...freeReasons(server, request, key)];
-  if (overtaken.length === 0) return take(path, `${keyText(key)} に、待つ必要のあるロックは無い`, reasons);
+  const reasons = [...stopped, ...overtakes, ...freeReasons(server, request, key)];
+  if (overtaken.length === 0) {
+    return take(path, `${keyText(key)} に、待つ必要のあるロックは無い`, reasons, stopText);
+  }
   trace.server = addLock(server, request, key);
-  show(path, `${owner} が待たせている、${overtaken.map(heldText).join("、")}を追い越す`, [
+  show(path, `${stopText}${owner} が待たせている、${overtaken.map(heldText).join("、")}を追い越す`, [
     ...reasons,
     ...(isImplicitEnough ? [{ rule: "overtake-creates-lock" }] : []),
   ]);

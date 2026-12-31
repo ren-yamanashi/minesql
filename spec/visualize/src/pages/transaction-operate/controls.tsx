@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from "react";
 import { type Example, examples } from "./examples";
 import { type Name, NAMES, OWN_ROWS, SHARED } from "./scale";
-import { type Mode, type Server, startServer } from "./server";
+import { type Begin, BEGINS, type Mode, type Server, startServer } from "./server";
 import { canRun, type Operation } from "./simulate/run";
 
 type Props = {
@@ -10,6 +10,8 @@ type Props = {
   onReset: (server: Server) => void;
   onExample: (example: Example) => void;
 };
+
+const BEGIN_KINDS: readonly Begin[] = ["begin", "begin-with-snapshot"];
 
 const READS: { mode?: Mode; text: string }[] = [
   { text: "ロックなしで読む" },
@@ -37,7 +39,9 @@ function OperationRows({ server, onRun }: Pick<Props, "server" | "onRun">) {
             ))}
           </select>
         </label>
-        {button({ by, kind: "begin" }, "BEGIN")}
+        {BEGIN_KINDS.map((kind) => (
+          <span key={kind}>{button({ by, kind }, BEGINS[kind])}</span>
+        ))}
         <span className="operate-divider" />
         {button({ by, kind: "commit" }, "コミットを 1 ステップ進める")}
         {button({ by, kind: "rollback" }, "全体のロールバックを 1 ステップ進める")}
@@ -63,6 +67,11 @@ function OperationRows({ server, onRun }: Pick<Props, "server" | "onRun">) {
         {button({ by, kind: "continue" }, "待ちの終わったステートメントの続きを進める")}
         {button({ by, kind: "end-statement" }, "ステートメントを終える")}
         {button({ by, kind: "undo-statement" }, "今のステートメントだけを戻す")}
+        <span className="operate-divider" />
+        {button({ by, kind: "timeout" }, "ロック待ちをタイムアウトさせる")}
+        {button({ by, kind: "disconnect" }, "接続を切る")}
+        <span className="operate-divider" />
+        {button({ kind: "restart" }, "クラッシュして起動する")}
       </div>
     </>
   );
