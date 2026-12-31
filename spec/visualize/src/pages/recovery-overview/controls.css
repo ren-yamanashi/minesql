@@ -46,7 +46,26 @@
   font-size: 12.5px;
 }
 
-/* The row of the values takes its height from the map, or the page would scroll */
-.recovery-setting + .overview .overview-map-window {
-  height: calc(100vh - 166px);
+/* The map takes the height that the values leave, however many rows they need. The header of the site is 44px high */
+.recovery-page {
+  min-height: calc(100vh - 44px);
+}
+
+.recovery-page,
+.recovery-page > .overview,
+.recovery-page > .overview > div,
+.recovery-page .overview-map {
+  display: flex;
+  flex-direction: column;
+}
+
+.recovery-page > .overview,
+.recovery-page > .overview > div,
+.recovery-page .overview-map,
+.recovery-page .overview-map-window {
+  flex: 1 0 auto;
+}
+
+.recovery-page .overview-map-window {
+  height: auto;
 }

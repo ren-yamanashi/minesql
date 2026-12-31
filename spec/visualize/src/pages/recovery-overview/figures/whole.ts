@@ -71,7 +71,10 @@ function judgmentTexts({ forceLevel }: StartupSetting, { stopsOnRecovery, restor
     restore ? "適用を行わない" : "適用を行わずに、トランザクションの復元へ進む",
   ];
   if (forceLevel === 6)
-    return [{ x: 500, y: 180, text: "クラッシュリカバリが要るときも、起動を止めない", isStrong: true }];
+    return [
+      { x: 500, y: 180, text: "クラッシュリカバリが要るときも、起動を止めない", isStrong: true },
+      { x: 645, y: 132, text: "要らなければ、ページの修復を行わない" },
+    ];
   return [
     stopsOnRecovery
       ? { x: 500, y: 180, text: "クラッシュリカバリが要れば、起動を止める", isStrong: true }
@@ -100,11 +103,8 @@ const finishTexts = ({ ddlLog, background, checkpoint }: Skips): FigureText[] =>
 /** The operations that end in an error. */
 function errorLines(setting: StartupSetting): string[] {
   const { forceLevel } = setting;
-  const rows = isReadOnlyStartup(setting)
-    ? `テーブルへの書き込み${forceLevel >= 1 ? "、行の挿入、更新、削除" : ""}`
-    : "テーブルの行の挿入、更新、削除";
   return [
-    rows,
+    isReadOnlyStartup(setting) ? "テーブルへの書き込み" : "テーブルの行の挿入、更新、削除",
     ...(forceLevel >= 1 ? ["ALTER TABLE、テーブルの名前の変更"] : []),
     ...(forceLevel >= 4 ? ["テーブルとスキーマの作成と削除、ANALYZE TABLE"] : []),
   ];
@@ -122,7 +122,7 @@ const otherLines = ({ forceLevel }: StartupSetting): string[] => [
 function changedTexts(setting: StartupSetting, skips: Skips): FigureText[] {
   const goesOn = setting.forceLevel >= 1 && !skips.apply;
   return [
-    ...headed(20, "段の並びのほかに変わること", otherLines(setting)),
+    ...headed(20, "図の処理のほかに変わること", otherLines(setting)),
     ...headed(645, "エラーになる操作", errorLines(setting)),
     ...linesAt(500, 360, 15, goesOn ? ["見つからないテーブルスペースが", "残っていても、起動を止めない"] : []),
     ...linesAt(500, 450, 15, transactionLines(skips)),
@@ -186,7 +186,7 @@ export function wholeOf(setting: StartupSetting): Figure {
         isSkipped: isRepairSkipped[at],
       })),
       ...(flushesNot
-        ? [{ x: 690, y: middleOf(2) + 18, text: "すべて書き出す", anchor: "middle" as const, isSkipped: true }]
+        ? [{ x: 690, y: middleOf(2) + 18, text: "適用後に書き出す", anchor: "middle" as const, isSkipped: true }]
         : []),
       ...(isDefault
         ? linesAt(645, 494, 20, ["バックグラウンドでのロールバックと", "パージを始める"])

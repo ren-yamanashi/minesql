@@ -10,9 +10,9 @@ export default function RecoveryOverviewPage() {
   const [setting, setSetting] = useState(DEFAULT_SETTING);
   const map = useMemo(() => recoveryLevelsOf(setting), [setting]);
   return (
-    <>
+    <div className="recovery-page">
       <Controls setting={setting} onChange={setSetting} />
       <FigureMap map={map} texts={partTexts} />
-    </>
+    </div>
   );
 }
