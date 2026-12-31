@@ -347,6 +347,7 @@ describe("run", () => {
     // WHEN
     const frames = run(server, update("T2", 30, 330));
     const ended = run(last(frames), commit("T2"));
+    const undone = run(last(frames), { by: "T2", kind: "rollback" });
 
     // THEN
     expect(server.segments[0].slots.map((log) => log?.state)).toEqual(["active", "kept", "active"]);
@@ -360,9 +361,42 @@ describe("run", () => {
     expect(frames.at(-1)?.note).toContain("取っておいた挿入 undo ログも、undo スロットを使ったままになる");
     expect(last(frames).sessions.T2).toMatchObject({ segment: 0, next: 0, slots: {}, locked: [] });
     expect(last(frames).rows).toEqual(server.rows);
-    expect(rulesOf(ended)).toEqual([]);
-    expect(last(ended).counter).toBe(last(frames).counter);
-    expect(last(ended).segments).toEqual(server.segments);
+    expect(rulesOf(ended)).toEqual(["commit-without-write-order/rows.2"]);
+    expect(rulesOf(undone)).toEqual(["commit-without-write-order/rows.2", "whole-rollback-end"]);
+    for (const end of [ended, undone]) {
+      expect(end.flatMap(({ path }) => path)).toEqual([]);
+      expect(end.at(-1)?.result).toContain("変えた行は無い");
+      expect(last(end).counter).toBe(last(frames).counter);
+      expect(last(end).segments).toEqual(server.segments);
+      expect(last(end).sessions.T2).toBeUndefined();
+    }
+  });
+
+  it("names the kept undo log of updates that holds a slot when an insertion finds no free slot", () => {
+    // GIVEN the rollback segment 0 with two undo logs of T1 and a kept undo log of updates, which T2 gets
+    const server = after(startServer(), [
+      update("T1", 10, 110),
+      update("T2", 20, 210),
+      commit("T2"),
+      { by: "T1", kind: "insert", row: 40, value: 400 },
+      update("T2", 30, 330),
+      commit("T2"),
+      update("T2", 20, 220),
+      commit("T2"),
+    ]);
+
+    // WHEN
+    const frames = run(server, { by: "T2", kind: "insert", row: 50, value: 500 });
+
+    // THEN
+    expect(server.segments[0].slots.map((log) => [log?.kind, log?.state])).toEqual([
+      ["update", "active"],
+      ["insert", "active"],
+      ["update", "kept"],
+    ]);
+    expect(frames.at(-1)?.note).toContain("取っておいた挿入 undo ログが無いので");
+    expect(frames.at(-1)?.note).toContain("取っておいた更新 undo ログも、undo スロットを使ったままになる");
+    expect(last(frames).rows[50]).toBeUndefined();
   });
 
   it("returns the error exactly when the transaction has no undo log of the kind, and its rollback segment has neither a kept one nor a free slot", () => {
@@ -394,6 +428,11 @@ describe("run", () => {
         },
       );
       expect(frames.at(-1)?.result).toContain("エラーを返した");
+      expect(frames.at(-1)?.path).toEqual([
+        { flow: "modify-row", step: "is-first-write", answer: "yes" },
+        { flow: "modify-row", step: "allocate" },
+        { flow: "create-log", step: "choose-slot" },
+      ]);
     });
   });
 

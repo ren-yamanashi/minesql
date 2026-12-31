@@ -31,6 +31,7 @@ const TITLES: Record<string, string> = {
   "statement-rollback-keeps-locks": "ステートメントだけを戻した後の行ロック",
   "rollback-cleanup": "トランザクション全体を戻した後の undo ログ",
   "whole-rollback-end": "変更をすべて戻したトランザクションの終え方",
+  "commit-without-write-order": "書き込んでいないトランザクションのコミットの順",
   "log-state-at-end": "トランザクションの終わりの、undo ログの状態",
   "number-before-state": "トランザクション番号を取る時点",
   "to-history-on-commit": "コミットした undo ログの行き先",
