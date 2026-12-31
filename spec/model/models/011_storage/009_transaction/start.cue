@@ -13,6 +13,7 @@ rules: {
 		]
 		source:           {section: "トランザクションの状態", lines: [75]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "準備済みと、非同期にロールバックされた印つきの未開始も持つ"}]
 	}
 	"committed-state": {
 		of:        "transaction.trx"
@@ -198,6 +199,7 @@ rules: {
 		]
 		source:           {section: "読み書きへの切り替えとトランザクション ID", lines: [108, 109]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "テーブルへ意図排他ロックか排他ロックを取るときに切り替える"}]
 	}
 	"switch-steps": {
 		of:    "transaction.trx"

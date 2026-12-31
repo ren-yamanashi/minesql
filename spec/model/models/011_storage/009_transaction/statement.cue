@@ -45,6 +45,7 @@ rules: {
 		]
 		source:           {section: "セーブポイント", lines: [148, 149, 150]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "1 行ごとのものと名前付きのものも持つ"}]
 	}
 	"commit-at-statement-end": {
 		of:    "transaction.trx"

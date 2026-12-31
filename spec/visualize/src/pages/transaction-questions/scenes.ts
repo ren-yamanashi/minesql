@@ -13,6 +13,10 @@ export const scenes: readonly Scene[] = [
     title: "起動",
     questions: [{ id: "startup-margin", text: "起動時に、ID のカウンタに 2 × 256 を足すのはなぜ？" }],
   },
+  {
+    title: "MySQL との違い",
+    questions: [{ id: "unlike-mysql", text: "MySQL のトランザクションと、どこが違う？" }],
+  },
 ];
 
 export const questions: readonly Question[] = scenes.flatMap((scene) => scene.questions);
