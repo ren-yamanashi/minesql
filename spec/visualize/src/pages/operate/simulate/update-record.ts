@@ -39,9 +39,12 @@ function reasonToStay(tree: Tree, id: string): string {
 
 function remove(trace: Trace, id: string, key: number, flow: "optimistic" | "pessimistic"): void {
   trace.tree = removeRecord(trace.tree, id, key);
+  const hole =
+    findNode(trace.tree, id).holes.length > 0 ? "レコードがあった場所は、削除で空いた領域として残る" : undefined;
+  const named = "古いレコードを消し、続けて新しいレコードを挿入する (悲観的な更新)";
   trace.show({
     path: visits("update", `${flow}-remove`),
-    note: findNode(trace.tree, id).holes.length > 0 ? "レコードがあった場所は、削除で空いた領域として残る" : undefined,
+    note: flow === "optimistic" ? hole : [named, ...(hole === undefined ? [] : [hole])].join("。"),
     rules: flow === "optimistic" ? [{ rule: "optimistic-update" }] : undefined,
     focus: { nodes: [id] },
   });

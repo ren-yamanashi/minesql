@@ -197,6 +197,29 @@ describe("run", () => {
     expect(step.frames.some((frame) => passes(frame, "reserve-extent"))).toBe(part !== "rows.4");
   });
 
+  it.each([
+    // The fourth insert in the order of the keys fills the root, which is the only leaf
+    { name: "the root", before: inserts(...tens(3)), key: 40, height: 1, names: true },
+    // The eighth fills the last leaf under the root
+    { name: "a leaf under the root", before: inserts(...tens(7)), key: 80, height: 2, names: false },
+  ])(
+    "names that the early split is judged before the tree grows only for an early split of $name",
+    ({ before, key, height, names }) => {
+      // GIVEN
+      const tree = treeAfter(emptyTree, before);
+
+      // WHEN
+      const step = stepOf(tree, { kind: "insert", key });
+
+      // THEN
+      holdsAll(step);
+      const named = step.frames.flatMap(({ rules = [] }) => rules.map(({ rule }) => rule));
+      expect(heightOf(tree)).toBe(height);
+      expect(named.filter((rule) => rule === "early-split")).toHaveLength(1);
+      expect(named.includes("early-split-before-raise")).toBe(names);
+    },
+  );
+
   it.each<{ name: string; before?: Operation[]; height?: number; operation: Operation; counts: number[] }>([
     // The split takes the root alone above the leaf, so only the way down and the leaf take a latch below one
     {

@@ -46,11 +46,13 @@ export function insert(trace: Trace, key: number, { value = 1, size = 1 }: NewRe
   const focus = { nodes: [leaf], position: { node: leaf, index: cursor + 1, label: `${key} の位置` } };
   const early = earlySplitOf(node, cursor + 1, key, size);
   if (early !== undefined) {
+    const isRoot = leaf === trace.tree.root;
+    const beforeRaise = `。${pageText(node)} はルートノードなので、分割の前にツリーの高さを上げる。高さを上げると、分割するノードに最後の挿入位置が無くなるので、早めの分割は高さを上げる前の最後の挿入位置で判定する`;
     trace.show({
       path: visits("insert", ...(fitsAsIs(node, size) ? ["fits:yes"] : ["fits:no", "fits-after-reorganize:yes"])),
       text: TRY_INSERT,
-      note: `${size} マスのレコードは入るが、挿入すると ${pageText(node)} の空きが無くなる。${key} は最後の挿入の${early === "rows.1" ? "直後" : "直前"}で、キーの順の挿入が続いているので、後の更新でレコードが伸びるときのための空きを残して、悲観モードで分割する (早めの分割)`,
-      rules: [{ rule: "early-split", part: early }],
+      note: `${size} マスのレコードは入るが、挿入すると ${pageText(node)} の空きが無くなる。${key} は最後の挿入の${early === "rows.1" ? "直後" : "直前"}で、キーの順の挿入が続いているので、後の更新でレコードが伸びるときのための空きを残して、悲観モードで分割する (早めの分割)${isRoot ? beforeRaise : ""}`,
+      rules: [{ rule: "early-split", part: early }, ...(isRoot ? [{ rule: "early-split-before-raise" }] : [])],
       focus,
     });
     insertPessimistic(trace, leaf, record, focus);

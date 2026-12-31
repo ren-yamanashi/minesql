@@ -10,6 +10,7 @@ const TITLES: Record<string, string> = {
   "last-insert-reset": "最後の挿入位置のリセット",
   "last-insert-copied": "レコードを移した後の最後の挿入位置",
   "early-split": "早めの分割",
+  "early-split-before-raise": "早めの分割を判定する時点",
   "insert-to-right-sibling": "右の兄弟ノードへの挿入",
   "insert-to-right-sibling-done": "右の兄弟ノードに挿入した後のノードポインタ",
   "split-direction": "新しいノードの向き",
