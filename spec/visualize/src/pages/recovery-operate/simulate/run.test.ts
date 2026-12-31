@@ -204,6 +204,24 @@ describe("run", () => {
     expect(memoryOf(stopped?.server as Server).hash).toHaveLength(13);
   });
 
+  it("ハッシュの上限を超えても、適用するレコードが無ければ、何も書き出さずにバッファプールとハッシュを空にする", () => {
+    // GIVEN 変更がどれもデータファイルに届いていて、チェックポイントは進んでいない
+    const changes = [change(1, 10), change(1, 20), change(1, 10), change(1, 20), commit(1), change(2, 30)];
+    const written = (["page4", "page7", "undo1", "undo2", "header"] as const).map(write);
+    const server = after(startServer(), [...changes, change(2, 40), commit(2), sync, ...written, crash]);
+
+    // WHEN
+    const frames = run(server, start);
+
+    // THEN
+    const emptied = frames.find(({ text }) => text === "バッファプールとハッシュを空にする");
+    expect(rulesOf(frames)).toEqual(expect.arrayContaining(["hash-full"]));
+    expect(emptied?.note).toBe("書き出すダーティーページは無い。空いたメモリで、redo ログの続きを読む");
+    expect(rulesOf(frames)).not.toContain("all-through-doublewrite");
+    expect(frames.map(({ server: one }) => one.disk)).toEqual(frames.map(() => server.disk));
+    expect(valuesOf(last(frames))).toEqual([103, 104, 201, 202]);
+  });
+
   it("ハッシュの上限を超えた後の続きでも、区切りまで読めない mini-transaction を捨てる", () => {
     // GIVEN 上限を超える量のレコードの後に、コミットの 3 個のうち 1 個だけが同期される
     const changes = [change(1, 10), change(1, 20), change(1, 10), change(1, 20), commit(1), change(2, 30)];
@@ -469,6 +487,10 @@ describe("run, どの操作の列でも", () => {
         for (const { page: on, end } of hash) expect(emptied.disk.pages[on].lsn).toBeGreaterThanOrEqual(end);
       }
       expect(rulesOf(frames).filter((rule) => rule === "hash-full")).toHaveLength((rounds.length - 1) * 2);
+      const collected = frames.filter((frame) => rulesOf([frame]).includes("collect-by-page"));
+      expect(collected.map((frame) => rulesOf([frame]).includes("read-from-checkpoint"))).toEqual(
+        collected.map((_frame, at) => at === 0),
+      );
     });
   });
 
