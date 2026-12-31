@@ -195,13 +195,13 @@
     "pages": ["undo-overview"]
   },
   "rules.slots-per-segment": {
-    "reason": "Not shown yet: the overview draws 1024 slots, without the expression that gives the number from the size of a page"
+    "pages": ["undo-operate"]
   },
   "rules.slots-per-transaction": {
     "pages": ["undo-overview", "undo-operate"]
   },
   "rules.no-free-slot": {
-    "reason": "Left out: the simulation says that its rollback segments never run out of slots"
+    "pages": ["undo-operate"]
   },
   "rules.assign-segment": {
     "pages": ["undo-overview", "undo-operate"]

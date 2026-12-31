@@ -1,5 +1,5 @@
 import { visits } from "../../operate/simulate/trace";
-import { PAGE_CELLS } from "../scale";
+import { PAGE_CELLS, type RowId, SLOTS } from "../scale";
 import {
   type Cell,
   isHeader,
@@ -80,6 +80,32 @@ function create(trace: Trace, kind: LogKind): void {
     rules: [{ rule: "allocate-log", part: "otherwise" }, { rule: "slots-per-transaction" }, { rule: "header-created" }],
     focus: { slots: trace.slotFocus(kind), sessions: [trace.session] },
   });
+}
+
+/** Whether the transaction has an undo log of the kind, or its rollback segment has a kept one or a free slot. */
+export function hasLogFor(trace: Trace, kind: LogKind): boolean {
+  if (trace.transaction.slots[kind] !== undefined) return true;
+  return trace.segment.slots.some((log) => log === undefined || (log.kind === kind && log.state === "kept"));
+}
+
+/** Returns the error of a rollback segment without a free slot, which leaves the row as it is. */
+export function refuseLog(trace: Trace, kind: LogKind, row: RowId): void {
+  const { segment } = trace.transaction;
+  const { slots } = trace.segment;
+  // A kept undo log of the kind would have been used, so a kept one is of the other kind
+  const other = kindText[kind === "insert" ? "update" : "insert"];
+  const hasKept = slots.some((log) => log?.state === "kept");
+  trace.show({
+    path: [...visits("modify-row", "is-first-write:yes", "allocate"), ...visits("create-log", "choose-slot")],
+    text: "空きの undo スロットが無いので、エラーを返す",
+    note:
+      `取っておいた${kindText[kind]}が無いので、新しく作ろうとする。` +
+      `undo テーブルスペース ${segment + 1} のロールバックセグメントは、undo スロットを ${SLOTS} つ持つ。どれも使われている` +
+      (hasKept ? `。取っておいた${other}も、undo スロットを使ったままになる` : ""),
+    rules: [{ rule: "allocate-log", part: "otherwise" }, { rule: "slots-per-segment" }, { rule: "no-free-slot" }],
+    focus: { slots: slots.map((_, slot) => ({ segment, slot })), sessions: [trace.session] },
+  });
+  trace.end(`エラーを返した。${kindText[kind]}を作れなかったので、行 ${row} は変わっていない`);
 }
 
 /** Gives the transaction an undo log of the kind, unless it has one. */

@@ -6,6 +6,7 @@ const TITLES: Record<string, string> = {
   "assign-segment": "ロールバックセグメントの割り当て",
   "allocate-log": "undo ログの割り当て",
   "slots-per-transaction": "1 つのトランザクションが使う undo スロット",
+  "no-free-slot": "空きの undo スロットが無いとき",
   "header-created": "undo ログヘッダーを作った後",
   "reuse-insert-log": "取っておいた挿入 undo ログの使い方",
   "reuse-update-log": "取っておいた更新 undo ログの使い方",
