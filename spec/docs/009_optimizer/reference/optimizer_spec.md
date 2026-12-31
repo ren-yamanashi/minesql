@@ -28,7 +28,7 @@
   - [setup_join_buffering](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L3660-L3669)
 - 実行での結合バッファはハッシュ結合
   - [sql_executor.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_executor.cc#L2698-L2718)
-- インデックス条件プッシュダウンを付ける段と付けない段 (定数テーブル / クラスタ化インデックス / 逆順 / 結合バッファでの他のテーブルのカラム)
+- インデックス条件プッシュダウンを付ける段と付けない段 (定数テーブル / クラスタ化インデックス / 逆順の範囲走査 / 結合バッファでの他のテーブルのカラム)
   - [push_index_cond](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L2957-L3036)。呼び出す段 (等値検索 / 範囲走査、非カバリング): [sql_select.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L3358-L3370)、[sql_select.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L3420-L3428)
 - 結合の結果を並べ替えるときに一時テーブルの段を置く条件 (MineSQL は持たない): [sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L1028-L1041)
 - 既定で有効な最適化のスイッチ (インデックスマージ / スキップスキャン / ハッシュ結合 / 条件のフィルタ率 など): [sys_vars.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L201-L216)
