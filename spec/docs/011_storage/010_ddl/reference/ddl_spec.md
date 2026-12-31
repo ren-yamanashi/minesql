@@ -104,6 +104,20 @@
 - インデックスの作成の記録 (種類、挿入だけトランザクション ID、長さの部分の大きさ 1 か 2 バイト、エントリー): [row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L279-L353)
 - 作り直しの削除の記録 (種類、主キーの長さの部分の大きさ、主キーとトランザクション ID とロールバックポインタ): [row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L527-L630)
 - 作り直しの挿入・更新の記録 (主キーの定義が変わる更新だけ更新前の主キー): [row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L847-L945)
+- 作り直しの行ログを順に適用する: [row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L2725-L3049)
+  - 挿入の適用 (同じ行が既にあれば何もしない): [row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L1532-L1604)、[row0ins.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0ins.cc#L2104-L2132)
+  - 更新の適用 (主キーの値が変わるなら、削除してから挿入する): [row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L2005-L2368)
+  - 削除の適用 (削除マークを付けずに取り除く): [row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L1737-L1800)、[row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L1804-L1924)
+- インデックスの作成の記録 1 件の適用: [row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L3174-L3381)
+- 本体の段の適用は行ログを解放しない: [row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L3059-L3094)
+  - コミットの段で残りを適用した後に解放する: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L6928-L7073)、[handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L6381-L6398)
+  - 失敗したときの解放: [handler0alter.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/handler/handler0alter.cc#L6434-L6524)
+- 更新の記録に入れる更新前の主キー、トランザクション ID、ロールバックポインタ: [row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L847-L987)、[row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L1094-L1256)
+  - 削除の記録に入れる、削除マークを付ける前の値: [btr0cur.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/btr/btr0cur.cc#L4287-L4363)、[row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L527-L646)
+  - 主キーの値を変える更新は、削除マークと挿入で行う: [row0upd.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0upd.cc#L3115-L3130)
+- 上限に達したとき、インデックスの作成では破損の印を付ける: [row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L279-L406)
+  - 作り直しでは行ログにエラーを記録する: [row0log.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/row/row0log.cc#L458-L507)
+  - エラーを見る処理: [ddl0ctx.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0ctx.cc#L466-L477)、[ddl0builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0builder.cc#L433-L453)、[ddl0builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0builder.cc#L1232-L1320)、[ddl0builder.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/storage/innobase/ddl/ddl0builder.cc#L1588-L1613)
 
 ### インデックスの構築
 
