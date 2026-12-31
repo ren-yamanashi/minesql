@@ -30,6 +30,8 @@ const TITLES: Record<string, string> = {
   "file-per-table": "テーブルごとにファイルを 1 つ作る",
   "initial-file-pages": "作ったファイルのページ数",
   "leading-pages": "テーブルスペースの先頭のページ",
+  "first-page-versions": "先頭のページの、前後のページ番号の欄",
+  "no-page-number": "ページ番号の「なし」",
   "inode-page-refill": "空きのある inode ページが無いとき",
   "unused-inode": "未使用の inode と segment ID",
   "leaf-segment-no-page": "リーフノード用の segment の最初のページ",

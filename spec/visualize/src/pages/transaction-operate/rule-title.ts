@@ -3,6 +3,8 @@ import { ruleOf } from "./model-text";
 /** Short names of the rules this page shows that the model gives no name, having only their sentences. */
 const TITLES: Record<string, string> = {
   "begin-does-not-start": "BEGIN を受け取ったとき",
+  "begin-commits-previous": "進行中のトランザクションがあるときの BEGIN",
+  "consistent-snapshot": "START TRANSACTION WITH CONSISTENT SNAPSHOT で始めるとき",
   "start-on-first-use": "トランザクションが始まる時点",
   "start-read-only": "最初の操作が読み取りのときの始まり方",
   "start-read-write": "最初の操作が挿入のときの始まり方",
@@ -15,6 +17,8 @@ const TITLES: Record<string, string> = {
   "id-timing": "トランザクション ID を払い出す時点",
   "number-timing": "トランザクション番号を払い出す時点",
   "write-counter": "カウンタの値をページに書く時点",
+  "write-back-at-startup": "起動時に、カウンタの値をページへ書き戻す時点",
+  "system-page-position": "トランザクションシステムのページの位置",
   "ids-sorted": "ID の配列の並び",
   "copy-ids": "Read View が ID の配列をコピーする時点",
   "smallest-number": "Read View が持つトランザクション番号の下限",
@@ -43,6 +47,8 @@ const TITLES: Record<string, string> = {
   "statement-rollback-outside-begin": "BEGIN の外の、ステートメントのロールバック",
   "convert-implicit": "戻すレコードの暗黙のロック",
   "rollback-instruction": "2 つのロールバックの指示",
+  "rollback-on-disconnect": "接続が切れたとき",
+  "timeout-rollback-config": "ロック待ちのタイムアウトで戻す範囲の設定",
 };
 
 export function ruleTitle(id: string): string {
