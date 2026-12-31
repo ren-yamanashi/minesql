@@ -209,7 +209,7 @@ rules: {
 			{to: "rules.operations", part: "rows.位置で読み直す"},
 			{to: "terms.row-position"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [195, 196, 197]}
+		source: {section: "開いたテーブルへの操作", lines: [197, 198, 199]}
 	}
 	"position-file": {
 		of:        "engine.openTable"
@@ -221,7 +221,7 @@ rules: {
 			{to: "rules.operations", part: "rows.位置で読み直す"},
 			{to: "rules.mrr"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [198]}
+		source: {section: "開いたテーブルへの操作", lines: [200]}
 	}
 	"sampling-read": {
 		of:        "engine.openTable"
@@ -241,6 +241,6 @@ rules: {
 			{to: "rules.operations", part: "rows.サンプリングの読み取りを終える"},
 			{to: "elements.optimizer"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [199, 200, 201, 202]}
+		source: {section: "開いたテーブルへの操作", lines: [201, 202, 203, 204]}
 	}
 }

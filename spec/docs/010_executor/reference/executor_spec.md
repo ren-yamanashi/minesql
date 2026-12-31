@@ -142,7 +142,7 @@
 #### インデックス条件プッシュダウン
 
 - 既定で有効: [sys_vars.cc の OPTIMIZER_SWITCH_DEFAULT](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L200-L216)
-- 逆順の読み取りでは渡さない: [sql_select.cc の push_index_cond](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L2964-L2965)
+- 逆順の範囲走査でも渡す: [範囲走査の段で push_index_cond を呼ぶ](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L3420-L3428)。MySQL が逆順で渡さないのは等値検索の段: [sql_select.cc の push_index_cond](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L2965-L2966)、[sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L2731-L2748)
 - ハッシュ結合のビルド側では先に読むテーブルのカラムを参照する部分を除く: [sql_select.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L2978-L2988)
 - 定数の検索とクラスタ化インデックスでは渡さない: [sql_select.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L3021-L3029)
 - 渡した部分をテーブルの条件から外す: [sql_select.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L3098-L3107)

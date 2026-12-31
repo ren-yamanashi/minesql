@@ -109,7 +109,7 @@ rules: {
 		]
 		source: [
 			{section: "開いたテーブル", lines: [92]},
-			{section: "ステートメントの実行", lines: [400, 401]},
+			{section: "ステートメントの実行", lines: [404, 405]},
 		]
 	}
 	"open-when-no-unused": {
@@ -136,7 +136,7 @@ rules: {
 		]
 		source: [
 			{section: "開いたテーブル", lines: [94]},
-			{section: "ステートメントの実行", lines: [402]},
+			{section: "ステートメントの実行", lines: [406]},
 		]
 	}
 	"reset-before-return": {
@@ -189,7 +189,7 @@ rules: {
 			{to: "responsibilities.open-close", as: "refines"},
 			{to: "rules.build-format"},
 		]
-		source: {section: "ステートメントの実行", lines: [403]}
+		source: {section: "ステートメントの実行", lines: [407]}
 	}
 	"full-scan-order": {
 		of:        "engine.openTable"
@@ -244,7 +244,7 @@ rules: {
 			{to: "rules.wait-errors"},
 			{to: "elements.executor"},
 		]
-		source: {section: "ステートメントの実行", lines: [404]}
+		source: {section: "ステートメントの実行", lines: [408]}
 	}
 }
 
@@ -381,6 +381,6 @@ flows: {
 			}
 		}
 		links:  [{to: "rules.return-error"}]
-		source: {section: "ステートメントの実行", lines: [383, 384, 385, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397]}
+		source: {section: "ステートメントの実行", lines: [387, 388, 389, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401]}
 	}
 }

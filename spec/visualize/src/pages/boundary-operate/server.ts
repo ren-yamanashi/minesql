@@ -77,7 +77,10 @@ export const isExact = ({ isPoint, isBackward }: Conditions): boolean => isPoint
 /** The storage engine takes a record buffer only for a read that it prefetches for. */
 export const getsBuffer = ({ wantsBuffer, isLocking }: Conditions): boolean => wantsBuffer && !isLocking;
 
-/** Whether the storage engine compares the rows with the end of the range. The server does it otherwise. */
+/**
+ * Whether the storage engine compares the rows with the end of the range.
+ * The server does it otherwise, and in a scan from the upper end in either case.
+ */
 export const engineCompares = (conditions: Conditions): boolean =>
   conditions.hasCondition || (getsBuffer(conditions) && !conditions.isBackward);
 

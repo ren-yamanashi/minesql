@@ -1,5 +1,8 @@
-/* The shared style colors the first six rows, and the ways to search have seven */
-.boundary-explanation[data-applies="7"] .rules-table > tbody > tr:nth-child(7) {
+/* The shared style colors the first six rows, and the ways to search have seven. It colors no note */
+.boundary-explanation[data-applies="7"] .rules-table > tbody > tr:nth-child(7),
+.boundary-explanation[data-applies="notes.1"] .boundary-notes > li:nth-child(1),
+.boundary-explanation[data-applies="notes.2"] .boundary-notes > li:nth-child(2),
+.boundary-explanation[data-applies="notes.4"] .boundary-notes > li:nth-child(4) {
   background: color-mix(in srgb, var(--operate-read) 45%, var(--surface));
 }
 

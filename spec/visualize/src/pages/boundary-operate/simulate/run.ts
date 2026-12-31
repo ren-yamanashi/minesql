@@ -112,13 +112,16 @@ function prepareScan(trace: Trace, conditions: Conditions, table: Table): void {
     ["opened"],
   );
   if (conditions.wantsBuffer) askForBuffer(trace, conditions, table);
-  if (conditions.isBackward) return;
-  trace.setOpened({ rangeEnd: endsOf(conditions).high });
+  const { isBackward, hasCondition } = conditions;
+  if (isBackward && !hasCondition) return;
+  const { low, high } = endsOf(conditions);
+  trace.setOpened({ rangeEnd: isBackward ? low : high });
+  const direction = isBackward ? "逆順" : "昇順";
   show(
     trace,
-    { name: "範囲の終わりを渡す", takes: `${endText(conditions)}、キーを含む、昇順`, gives: { text: "なし" } },
-    "エグゼキュータは、位置を決める操作を要求する前に、範囲の終わりを開いたテーブルに渡す。昇順の走査では、どの範囲でも渡す。",
-    ["give-range-end/cases.1"],
+    { name: "範囲の終わりを渡す", takes: `${endText(conditions)}、キーを含む、${direction}`, gives: { text: "なし" } },
+    `エグゼキュータは、位置を決める操作を要求する前に、範囲の終わりを開いたテーブルに渡す。${isBackward ? "逆順の走査では、インデックス条件を渡したときだけ渡す。" : "昇順の走査では、どの範囲でも渡す。"}`,
+    [`give-range-end/cases.${isBackward ? 2 : 1}`],
     ["rangeEnd"],
   );
 }

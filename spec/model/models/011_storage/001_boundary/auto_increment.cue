@@ -16,7 +16,7 @@ rules: {
 			{to: "rules.requested-count"},
 			{to: "rules.operations", part: "rows.行を挿入する", as: "precedes"},
 		]
-		source: {section: "AUTO_INCREMENT の採番", lines: [253, 254, 257]}
+		source: {section: "AUTO_INCREMENT の採番", lines: [257, 258, 261]}
 	}
 	"requested-count": {
 		of:         "engine.counter"
@@ -35,7 +35,7 @@ rules: {
 			{part: "rows.2", subject: "欲しい数の上限", op: "<=", value: 65535},
 		]
 		links:  [{to: "rules.request-reservation", as: "refines"}]
-		source: {section: "AUTO_INCREMENT の採番", lines: [255, 256]}
+		source: {section: "AUTO_INCREMENT の採番", lines: [259, 260]}
 	}
 	"reserve-under-mutex": {
 		of:        "engine.counter"
@@ -44,7 +44,7 @@ rules: {
 		actor:     "ストレージエンジン"
 		refs:      [{kind: "module", target: "011_storage/008_lock"}]
 		links:     [{to: "elements.lock"}, {to: "rules.first-value"}, {to: "rules.next-counter"}]
-		source:    {section: "AUTO_INCREMENT の採番", lines: [259]}
+		source:    {section: "AUTO_INCREMENT の採番", lines: [263]}
 	}
 	"first-value": {
 		of:    "engine.counter"
@@ -71,7 +71,7 @@ rules: {
 			{to: "elements.engine.counter", part: "attributes.次に振る値"},
 			{to: "rules.next-counter", as: "precedes"},
 		]
-		source: {section: "AUTO_INCREMENT の採番", lines: [260, 261, 264, 285, 286, 287]}
+		source: {section: "AUTO_INCREMENT の採番", lines: [264, 265, 268, 289, 290, 291]}
 	}
 	"next-counter": {
 		of:         "engine.counter"
@@ -122,7 +122,7 @@ rules: {
 			{to: "rules.increment-settings"},
 			{to: "elements.engine.counter", part: "attributes.次に振る値"},
 		]
-		source: {section: "AUTO_INCREMENT の採番", lines: [262, 263, 264, 265, 266, 267, 281, 282, 283, 284, 285, 286, 287, 288]}
+		source: {section: "AUTO_INCREMENT の採番", lines: [266, 267, 268, 269, 270, 271, 285, 286, 287, 288, 289, 290, 291, 292]}
 	}
 	"next-counter-at-maximum": {
 		of:    "engine.counter"
@@ -141,7 +141,7 @@ rules: {
 			{part: "cases.3", subject: "式の結果", op: ">", value: "カラムの型の最大値"},
 		]
 		links:  [{to: "rules.next-counter", as: "refines"}]
-		source: {section: "AUTO_INCREMENT の採番", lines: [268, 269, 270, 271]}
+		source: {section: "AUTO_INCREMENT の採番", lines: [272, 273, 274, 275]}
 	}
 	"advance-by-explicit-value": {
 		of:    "engine.counter"
@@ -172,7 +172,7 @@ rules: {
 			{to: "rules.explicit-value-parameters", from: "notes.1"},
 			{to: "rules.operations", part: "rows.行を挿入する", as: "follows"},
 		]
-		source: {section: "AUTO_INCREMENT の採番", lines: [272, 273, 274, 275, 289, 290, 291]}
+		source: {section: "AUTO_INCREMENT の採番", lines: [276, 277, 278, 279, 293, 294, 295]}
 	}
 	"explicit-value-parameters": {
 		of:         "engine.openTable"
@@ -195,7 +195,7 @@ rules: {
 			{to: "elements.engine.openTable", part: "attributes.AUTO_INCREMENT の開始値と増分"},
 			{to: "rules.reset-before-return", part: "notes.1", from: "notes.1"},
 		]
-		source: {section: "AUTO_INCREMENT の採番", lines: [276, 277, 278]}
+		source: {section: "AUTO_INCREMENT の採番", lines: [280, 281, 282]}
 	}
 	"advance-by-update": {
 		of:         "engine.counter"
@@ -213,7 +213,7 @@ rules: {
 			{to: "rules.advance-by-explicit-value", from: "rows.2"},
 			{to: "rules.operations", part: "rows.行を更新する"},
 		]
-		source: {section: "AUTO_INCREMENT の採番", lines: [279]}
+		source: {section: "AUTO_INCREMENT の採番", lines: [283]}
 	}
 	"counter-not-rolled-back": {
 		of:        "engine.counter"
@@ -221,14 +221,14 @@ rules: {
 		on:        "ロールバック"
 		statement: "カウンタは戻さない"
 		links:     [{to: "rules.scope-of-instruction"}]
-		source:    {section: "AUTO_INCREMENT の採番", lines: [280]}
+		source:    {section: "AUTO_INCREMENT の採番", lines: [284]}
 	}
 	"increment-settings": {
 		of:               "engine.counter"
 		shape:            "invariant"
 		statement:        "開始値と増分は、サーバーの設定ファイルの値で持つ"
 		links:            [{to: "rules.next-counter"}, {to: "elements.server"}]
-		source:           {section: "AUTO_INCREMENT の採番", lines: [293]}
+		source:           {section: "AUTO_INCREMENT の採番", lines: [297]}
 		differsFromMySQL: true
 	}
 }

@@ -5,9 +5,10 @@ import { ruleOf } from "./model-text";
 import { ruleTitle } from "./rule-title";
 import "./explanation.css";
 
-/** The place in the figure of the row or the case that a part names, counted from 1. */
+/** The place in the figure of the row or the case that a part names, counted from 1. A note keeps its whole name. */
 export function placeOf(rule: Rule, part: string): string {
   const [field, name] = part.split(".");
+  if (field === "notes") return part;
   if (rule.shape !== "lookup") return field === "otherwise" ? field : name;
   return String(rule.rows.findIndex(({ key }) => key[0] === name) + 1);
 }

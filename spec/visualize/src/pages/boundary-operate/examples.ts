@@ -18,6 +18,7 @@ export const examples: readonly Example[] = [
   { title: "インデックス条件を渡す", conditions: { ...plain, hasCondition: true } },
   { title: "レコードバッファを渡す", conditions: { ...plain, wantsBuffer: true } },
   { title: "逆順でレコードバッファを渡す", conditions: { ...plain, isBackward: true, wantsBuffer: true } },
+  { title: "逆順でインデックス条件を渡す", conditions: { ...plain, isBackward: true, hasCondition: true } },
   { title: "ロック読み取り", conditions: { ...plain, isLocking: true } },
   { title: "テーブルキャッシュの開いたテーブルを使う", conditions: { ...plain, hasUnused: true } },
 ];

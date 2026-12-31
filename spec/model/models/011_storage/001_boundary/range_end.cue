@@ -13,6 +13,7 @@ rules: {
 		otherwise: "サーバーが、行を受け取るたびに、行のキーを範囲の終わりのキーと比べる"
 		notes: [
 			"逆順の走査では、レコードバッファを渡しても、サーバーが行を受け取るたびに比べる",
+			"逆順の走査では、インデックス条件を渡しても、サーバーも行を受け取るたびに比べる",
 		]
 		links: [
 			{to: "responsibilities.index-search", as: "refines"},
@@ -27,7 +28,7 @@ rules: {
 		]
 		source: [
 			{section: "開いたテーブル", lines: [104]},
-			{section: "開いたテーブルへの操作", lines: [172, 173, 175, 180, 183, 187]},
+			{section: "開いたテーブルへの操作", lines: [172, 173, 175, 180, 184, 185, 189]},
 		]
 	}
 	"unlock-past-range-end": {
@@ -115,12 +116,14 @@ rules: {
 		]
 		actor:      "ストレージエンジン"
 		quantities: [{part: "rows.1", subject: "返す行の数", value: 1, unit: "行"}]
+		notes:      ["レコードバッファも渡されていれば、溜めた行を返し終えた後の呼び出しは、走査の向きによらず B+Tree を読まずに終わりを返す"]
 		links: [
 			{to: "rules.who-checks-range-end", part: "cases.2", as: "refines"},
 			{to: "rules.first-row"},
 			{to: "rules.stopped-call-result"},
+			{to: "elements.recordBuffer", from: "notes.1"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [180, 181, 182]}
+		source: {section: "開いたテーブルへの操作", lines: [180, 181, 182, 183]}
 	}
 	"range-end-by-engine-buffer": {
 		of:         "engine.openTable"
@@ -139,7 +142,7 @@ rules: {
 			{to: "rules.forget-cursor", from: "rows.2"},
 			{to: "rules.stopped-call-result"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [183, 184, 185, 186]}
+		source: {section: "開いたテーブルへの操作", lines: [185, 186, 187, 188]}
 	}
 	"range-end-at-supremum": {
 		of:        "engine.openTable"
@@ -163,7 +166,7 @@ rules: {
 			{to: "rules.cache-ignores-range-end"},
 			{to: "elements.btree"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [188, 189, 190, 191, 192]}
+		source: {section: "開いたテーブルへの操作", lines: [190, 191, 192, 193, 194]}
 	}
 	"lock-past-range-end": {
 		of:        "engine.openTable"
@@ -178,6 +181,6 @@ rules: {
 			{to: "rules.locking-read"},
 			{to: "elements.lock"},
 		]
-		source: {section: "開いたテーブルへの操作", lines: [193, 194]}
+		source: {section: "開いたテーブルへの操作", lines: [195, 196]}
 	}
 }
