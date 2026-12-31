@@ -125,7 +125,8 @@ function endStatement(trace: Trace, name: Name): void {
 function undoStatement(trace: Trace, name: Name): void {
   if (trace.of(name).isInBegin) {
     rollBackStatement(trace, name);
-    trace.end(`${name} は進行中のまま、行ロックも持ち続ける`);
+    const hasRowLock = trace.of(name).locks.some(({ kind }) => kind !== "implicit");
+    trace.end(`${name} は進行中のまま${hasRowLock ? "、行ロックも持ち続ける" : ""}`);
     return;
   }
   beginEnd(trace, name, "rollback");

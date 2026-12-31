@@ -988,6 +988,26 @@ describe("run", () => {
     });
   });
 
+  it("says after the rollback of a statement that the row locks stay only when the transaction has one", () => {
+    // GIVEN
+    const cases: Record<string, [Operation[], string]> = {
+      "no lock": [[begin("T1"), read("T1", 10)], "T1 は進行中のまま"],
+      "an implicit lock alone": [
+        [begin("T1"), change("T1", "insert", 50), end("T1"), read("T1", 10)],
+        "T1 は進行中のまま",
+      ],
+      "a record lock": [[begin("T1"), read("T1", 10, "S")], "T1 は進行中のまま、行ロックも持ち続ける"],
+    };
+
+    for (const [title, [before, result]] of Object.entries(cases)) {
+      // WHEN
+      const frames = framesOf(before, [undo("T1")]);
+
+      // THEN
+      expect([title, frames.at(-1)?.result]).toEqual([title, result]);
+    }
+  });
+
   it("says at a timeout whose wait ends with it, and undoes the statement by where the transaction is", () => {
     // GIVEN
     const left = "待つ時間が上限を越えたので、待っている行ロックを待機キューから外す。";
@@ -997,6 +1017,14 @@ describe("run", () => {
     const cases: Record<string, [Operation[], [string, string | undefined][], string]> = {
       "in a BEGIN": [
         [...held, begin("T2"), change("T2", "update", 10)],
+        [
+          ["行 10 のレコードロックの待ちを打ち切る", `${left}${alone}`],
+          ["戻す undo ログレコードは無い", "このステートメントの変更で、戻していないものは無い"],
+        ],
+        "T2 は進行中のまま",
+      ],
+      "in a BEGIN with a row lock of an earlier statement": [
+        [...held, begin("T2"), change("T2", "update", 30), end("T2"), change("T2", "update", 10)],
         [
           ["行 10 のレコードロックの待ちを打ち切る", `${left}${alone}`],
           ["戻す undo ログレコードは無い", "このステートメントの変更で、戻していないものは無い"],
@@ -1020,7 +1048,7 @@ describe("run", () => {
           ["行 10 のレコードロックの待ちを打ち切る", `${left}T3 の待ちが終わり、続きを進められる。${alone}`],
           ["戻す undo ログレコードは無い", "このステートメントの変更で、戻していないものは無い"],
         ],
-        "T2 は進行中のまま、行ロックも持ち続ける",
+        "T2 は進行中のまま",
       ],
     };
 
