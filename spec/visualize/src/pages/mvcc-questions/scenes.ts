@@ -12,6 +12,10 @@ export const scenes: readonly Scene[] = [
       { id: "secondary-purge", text: "パージは、セカンダリインデックスのレコードをいつ消せる？" },
     ],
   },
+  {
+    title: "パージのスレッド",
+    questions: [{ id: "purge-threads", text: "パージは、何本のスレッドで動く？" }],
+  },
 ];
 
 export const questions: readonly Question[] = scenes.flatMap((scene) => scene.questions);

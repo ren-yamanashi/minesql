@@ -1,4 +1,4 @@
-import { type RowId, ROWS, type SegmentId, type SessionId, SESSIONS } from "./scale";
+import { type RowId, ROWS, type SegmentId, SEGMENTS, type SessionId, SESSIONS } from "./scale";
 import { makeView, type ReadView } from "./read-view";
 
 export const LEVELS = ["REPEATABLE READ", "READ COMMITTED"] as const;
@@ -57,6 +57,8 @@ export type Server = {
   nextSegment: SegmentId;
   /** The copy that the last round of the purge made. */
   purgeView: ReadView;
+  /** The purge has read the undo logs with a transaction number below this. */
+  purgeNext: number;
 };
 
 export const recordAt = ({ logs }: Server, { kind, by, no }: Pointer): UndoRecord | undefined =>
@@ -88,6 +90,15 @@ export const historyOf = ({ logs }: Server, segment?: SegmentId): (UndoLog & { n
     .filter((log): log is UndoLog & { number: number } => log.number !== undefined)
     .filter((log) => segment === undefined || log.segment === segment)
     .toSorted((one, other) => one.number - other.number);
+
+export type Queued = { segment: SegmentId; number: number };
+
+/** The queue of the purge: the rollback segments with an undo log to read, by the number of their oldest one. */
+export const purgeQueueOf = (server: Server): Queued[] =>
+  SEGMENTS.flatMap((segment) => {
+    const next = historyOf(server, segment).find(({ number }) => number >= server.purgeNext);
+    return next === undefined ? [] : [{ segment, number: next.number }];
+  }).toSorted((one, other) => one.number - other.number);
 
 /** The session whose transaction keeps the row locked. */
 export const lockerOf = ({ sessions }: Server, row: RowId): SessionId | undefined =>
@@ -122,5 +133,6 @@ export function startServer(): Server {
     counter,
     nextSegment: 0,
     purgeView: makeView(0, [], counter),
+    purgeNext: 0,
   };
 }

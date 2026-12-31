@@ -1,6 +1,6 @@
 import { colorOf, focusClass } from "./appearance";
 import { SEGMENTS } from "./scale";
-import { historyOf, type Server, type UndoLog } from "./server";
+import { historyOf, purgeQueueOf, type Server, type UndoLog } from "./server";
 import type { Focus } from "./simulate/trace";
 
 type Props = { server: Server; focus: Focus };
@@ -23,6 +23,27 @@ function LogView({ server, focus, log }: Props & { log: UndoLog }) {
   );
 }
 
+/** The rollback segments that the purge reads next, from the one with the oldest undo log. */
+function QueueView({ server, focus }: Props) {
+  const queue = purgeQueueOf(server);
+  return (
+    <>
+      <h4>
+        パージの列 <small>パージが読む undo ログを持つロールバックセグメント。左が先頭</small>
+      </h4>
+      {queue.length === 0 && <p className="mvcc-note">空</p>}
+      <ol className="mvcc-queue">
+        {queue.map(({ segment, number }, at) => (
+          <li key={segment} className={focusClass(at === 0 && (focus.isQueueHead ?? false))}>
+            <strong>undo テーブルスペース {segment + 1} のロールバックセグメント</strong>
+            <span>次に読むトランザクション番号 {number}</span>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
 /** The undo logs of updates by rollback segment: those in progress, and the History List from the newest. */
 export function HistoryView({ server, focus }: Props) {
   const inProgress = server.logs.filter(({ kind, number }) => kind === "update" && number === undefined);
@@ -31,6 +52,7 @@ export function HistoryView({ server, focus }: Props) {
       <h3>
         更新 undo ログ <small>コミットすると History List に入り、トランザクション番号の新しい順に並ぶ</small>
       </h3>
+      <QueueView server={server} focus={focus} />
       <div className="mvcc-segments">
         {SEGMENTS.map((segment) => {
           const history = historyOf(server, segment).toReversed();

@@ -197,7 +197,7 @@
   margin-right: 10px;
 }
 
-:is(.mvcc-sessions li, .mvcc-version, .mvcc-view, .mvcc-log).is-focused {
+:is(.mvcc-sessions li, .mvcc-version, .mvcc-view, .mvcc-log, .mvcc-queue li).is-focused {
   border-radius: 4px;
   outline: 3px solid var(--warn);
   outline-offset: -1px;
@@ -214,4 +214,22 @@
 
 .mvcc-operate-legend .is-focused::before {
   border: 3px solid var(--warn);
+}
+
+.mvcc-queue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mvcc-queue li {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-muted);
+}
+
+.mvcc-queue strong {
+  margin-right: 10px;
 }

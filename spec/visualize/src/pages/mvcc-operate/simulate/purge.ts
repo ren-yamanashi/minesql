@@ -1,6 +1,6 @@
 import { visits } from "../../operate/simulate/trace";
 import { copyForPurge, makeView } from "../read-view";
-import { activeIds, historyOf, type UndoLog, type UndoRecord } from "../server";
+import { activeIds, historyOf, purgeQueueOf, type UndoLog, type UndoRecord } from "../server";
 import { recordText } from "./change";
 import type { Trace } from "./trace";
 
@@ -33,31 +33,48 @@ function copyOldestView(trace: Trace): void {
 /** Whether the coordinator gives the record to a worker. It does not look at what the first one of an undo log is. */
 const isGiven = ({ kind }: UndoRecord, at: number): boolean => at === 0 || kind === "delete";
 
-/** Reads the undo logs from the smallest number over both rollback segments, up to the limit. */
+/** What the coordinator does with the rollback segment after it has read the undo log. */
+function requeueText(trace: Trace, { segment, number }: Ended): { hasNext: boolean; text: string } {
+  const next = historyOf(trace.server, segment).find((other) => other.number > number);
+  return next === undefined
+    ? { hasNext: false, text: "History List に次の undo ログが無いので、列に戻さない" }
+    : { hasNext: true, text: `次に古いトランザクション番号 ${next.number} で、列に戻す` };
+}
+
+/** Reads the oldest undo log of the first rollback segment of the queue, until the limit stops it. */
 function collect(trace: Trace): { read: Ended[]; given: Given[] } {
   const { numberLimit } = trace.server.purgeView;
   const history = historyOf(trace.server);
-  const read = history.filter(({ number }) => number < numberLimit);
+  const read: Ended[] = [];
   const given: Given[] = [];
-  read.forEach((log, at) => {
+  for (;;) {
+    const [head] = purgeQueueOf(trace.server);
+    const log = history.find(({ number }) => number === head?.number);
+    if (log === undefined || log.number >= numberLimit) break;
     const { number, by, segment, hasDeleteMark, records } = log;
     const taken = hasDeleteMark ? records.filter(isGiven) : [];
     given.push(...taken.map((record) => ({ log, record })));
-    const hasNext = history.some((other) => other.segment === segment && other.number > number);
+    const { hasNext, text } = requeueText(trace, log);
     trace.show({
-      path: at === 0 ? visits("purge-round", "collect") : [],
+      path: read.length === 0 ? visits("purge-round", "collect") : [],
       text: `トランザクション番号 ${number} の undo ログを読む`,
-      note: hasDeleteMark
-        ? `トランザクション ${by} の undo ログから、${taken.length === 0 ? "集める undo ログレコードは無い" : `undo ログレコード ${taken.map(({ no }) => no).join(" と ")} を集める`}`
-        : `トランザクション ${by} の undo ログは、削除マークを含むかの印が 0。undo ログレコードを読まずに、次の undo ログへ進む`,
+      note:
+        `列の先頭は、undo テーブルスペース ${segment + 1} のロールバックセグメント。` +
+        (hasDeleteMark
+          ? `トランザクション ${by} の undo ログから、${taken.length === 0 ? "集める undo ログレコードは無い" : `undo ログレコード ${taken.map(({ no }) => no).join(" と ")} を集める`}`
+          : `トランザクション ${by} の undo ログは、削除マークを含むかの印が 0。undo ログレコードを読まずに、次の undo ログへ進む`) +
+        `。読み終えたら、${text}`,
       rules: [
         { rule: "purge-order" },
+        { rule: "read-oldest" },
         ...(hasDeleteMark ? [{ rule: "records-to-purge" }] : [{ rule: "skip-log-without-delete-mark" }]),
         { rule: "requeue", part: hasNext ? "otherwise" : "cases.1" },
       ],
-      focus: { logs: [by] },
+      focus: { logs: [by], isQueueHead: true },
     });
-  });
+    trace.set({ purgeNext: number + 1 });
+    read.push(log);
+  }
   const stopped = history[read.length];
   if (stopped !== undefined || read.length === 0) {
     trace.show({
@@ -71,7 +88,7 @@ function collect(trace: Trace): { read: Ended[]; given: Given[] } {
           ? "History List が空"
           : `${stopped.number} は、トランザクション番号の下限 ${numberLimit} 以上。この変更が見えない Read View が残っていて、変更前のバージョンを読むことがある`,
       rules: stopped === undefined ? [] : [{ rule: "purge-limit" }],
-      focus: { views: ["purge"], logs: stopped === undefined ? [] : [stopped.by] },
+      focus: { views: ["purge"], logs: stopped === undefined ? [] : [stopped.by], isQueueHead: stopped !== undefined },
     });
   }
   return { read, given };
