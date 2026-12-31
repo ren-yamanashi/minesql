@@ -18,7 +18,9 @@ import { tearPage, writePages } from "./write";
 
 /** Takes away all that is in the memory. */
 function stopServer(trace: Trace, how: Stop["how"]): void {
-  trace.server = { disk: trace.disk, stop: { how, transactions: trace.memory.transactions } };
+  // A server that started without a look at the undo logs still has the stop before it, which the next startup reports
+  const { transactions } = trace.server.stop ?? trace.memory;
+  trace.server = { disk: trace.disk, stop: { how, transactions } };
 }
 
 export function crash(trace: Trace): string {

@@ -33,6 +33,12 @@ const TITLES: Record<string, string> = {
   "rollback-as-usual": "戻す処理の終え方",
   "rollback-stops-at-shutdown": "正常終了でのロールバックの止まり方",
   "recovery-after-setting-2": "設定 2 で終わった後の起動",
+  "flush-after-apply": "適用を終えた後の書き出し",
+  "force-level": "リカバリを強制する段階の指定",
+  "read-only-startup": "読み取り専用の起動の指定",
+  "read-only-stops-on-recovery": "読み取り専用の起動を止める条件",
+  "read-only-write-error": "読み取り専用のときの書き込み",
+  "read-only-no-purge": "読み取り専用のときに行わない処理",
 };
 
 export function ruleTitle(id: string): string {

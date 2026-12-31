@@ -1,7 +1,17 @@
 import { useState } from "react";
 import { type Example, examples } from "./examples";
 import { type TransactionId, TRANSACTIONS } from "./scale";
-import { dirtyPages, pageName, type PageId, type RowId, ROWS, type Server, type Setting, startServer } from "./server";
+import {
+  dirtyPages,
+  type ForceLevel,
+  pageName,
+  type PageId,
+  type RowId,
+  ROWS,
+  type Server,
+  type Setting,
+  startServer,
+} from "./server";
 import { canRun, type Operation, ROLLBACK_NAME } from "./simulate/run";
 
 type Props = {
@@ -38,12 +48,16 @@ function Select<Value extends string | number>({ label, value, options, nameOf, 
 }
 
 const SETTINGS: readonly Setting[] = [0, 1, 2];
+const LEVELS: readonly ForceLevel[] = [0, 1, 2, 3, 4, 5, 6];
+const SWITCH = ["無効", "有効"] as const;
 
 export function Controls({ server, onRun, onReset, onExample }: Props) {
   const [by, setBy] = useState<TransactionId>(1);
   const [row, setRow] = useState<RowId>(10);
   const [asked, setAsked] = useState<PageId>("page4");
   const [setting, setSetting] = useState<Setting>(1);
+  const [force, setForce] = useState<ForceLevel>(0);
+  const [isReadOnly, setReadOnly] = useState(false);
   const dirty = server.memory === undefined ? [] : dirtyPages(server.memory);
   // The page chosen before may be clean by now
   const page = dirty.includes(asked) ? asked : (dirty[0] ?? asked);
@@ -79,8 +93,17 @@ export function Controls({ server, onRun, onReset, onExample }: Props) {
         {button("クラッシュ", { kind: "crash" })}
         <Select label="設定" value={setting} options={SETTINGS} onChoose={setSetting} />
         {button("正常終了", { kind: "shutdown", setting })}
+      </div>
+      <div className="operate-row">
+        <Select label="リカバリを強制する段階" value={force} options={LEVELS} onChoose={setForce} />
+        <Select
+          label="読み取り専用の起動"
+          value={isReadOnly ? "有効" : "無効"}
+          options={SWITCH}
+          onChoose={(chosen) => setReadOnly(chosen === "有効")}
+        />
+        {button("起動する", { kind: "start", force, isReadOnly })}
         <span className="operate-divider" />
-        {button("起動する", { kind: "start" })}
         {button(ROLLBACK_NAME, { kind: "rollback" })}
       </div>
       <div className="operate-row is-quiet">
