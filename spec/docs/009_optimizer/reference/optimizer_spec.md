@@ -58,7 +58,7 @@
   - [range_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L1614-L1628)
 - 区間のツリーを作るメモリの上限 (既定 8388608 バイト、超えたら範囲走査を考えない)
   - [range_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L314-L315)、[sys_vars.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L3136-L3146)
-- 範囲オプティマイザの基準 (全件走査のコスト、2.0 以下なら分析しない、カバリングインデックスの走査)
+- 範囲オプティマイザの基準 (全件走査のコスト、カバリングインデックスの走査)
   - [range_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L503-L520)、[range_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L570-L594)
 - スキップスキャンを候補にする条件
   - [index_skip_scan_plan.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/index_skip_scan_plan.cc#L339-L353)
@@ -75,7 +75,7 @@
 
 - アクセス方法の選択の入口: [best_access_path](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L961-L983)
 - 最良の等値検索の優先順位 (キーの全カラムに等値のある主キー / 同じ条件の NULL を許さない一意キー / コスト最小): [find_best_ref](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L167-L208)
-- 等値検索の 1 回あたりの行数 (一意キーは 1。非一意キーは統計。統計がなければ行数をキー値の種類数で割り 2 未満は 2): [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L427-L498)
+- 等値検索の 1 回あたりの行数 (一意キーは 1。非一意キーは統計): [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L427-L498)
 - インデックス拡張 (既定で有効、キーのカラム数に主キーのカラムを含める)
   - [actual_key_parts](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L5466-L5471)、[sys_vars.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L211)
 - 範囲走査がより多くのカラムを使うときに、定数だけの等値検索を候補から外す: [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L584-L590)
@@ -229,7 +229,7 @@
   - [test_if_cheaper_ordering](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L5200-L5216)、[test_if_cheaper_ordering](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L5294-L5309)
 - 切り替えを試すのは、並べ替えを省くインデックスの優先 (既定で有効) か、全件走査のとき
   - [sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L2486-L2496)、[sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L9925-L9930)、[sys_vars.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L214)
-- 並べ替えを省くインデックスへ切り替えるときの範囲走査の選び直し (区間の行数を見積もっていたインデックスだけ、読む向きを渡す、2.0 以下でも分析する)
+- 並べ替えを省くインデックスへ切り替えるときの範囲走査の選び直し (区間の行数を見積もっていたインデックスだけ、読む向きを渡す)
   - [sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L2531-L2574)、[sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L2665-L2717)、[test_quick_select](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L514-L521)
 - インデックスマージの段では並べ替えを省くインデックスを探さない: [sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L2340-L2353)
 - 先頭のカラムが同じ別のインデックスへの切り替え (等値検索は作り直し、範囲走査は読む向きを渡して選び直す)
@@ -277,7 +277,6 @@
 
 - `基準 = 全件走査のコスト + 1.1 + 0.1 × テーブルの行数 + 1`
 - LIMIT がテーブルの行数より小さいときは `基準 = P(テーブルの行数) + 1 + 0.1 × テーブルの行数 + 1`
-- 基準が 2.0 以下なら範囲の分析をしない
 - カバリングインデックスがあれば `カバリングインデックスで読むコスト + 0.1 × テーブルの行数` が低いときに基準にする
 - 根拠: [range_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L503-L520)、[range_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_optimizer.cc#L570-L594)
 - 例
