@@ -43,6 +43,12 @@ const TITLES: Record<string, string> = {
   "flush-target-cap": "目標のページ数の上限",
   "dblwr-single-slots": "単一ページ用の区画",
   "sync-after-write": "書き込みの後のデータファイルの同期",
+  "restore-pace": "読み戻しの途中で、ほかの処理を確かめる間隔",
+  "read-latch": "読み込み中のブロックのラッチ",
+  "lookup-before-register": "登録する前のページテーブルの引き直し",
+  "registered-meanwhile": "別のスレッドが先に登録していたページ",
+  "wait-for-read": "読み込み中のブロックを見つけたスレッド",
+  "stay-in-lru-if-pinned": "書き出しの間に Pin が増えたブロック",
 };
 
 export function ruleTitle(id: string): string {

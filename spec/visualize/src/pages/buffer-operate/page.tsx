@@ -39,6 +39,7 @@ function Operate({ named }: { named: string | null }) {
   return (
     <div className="operate">
       <Controls
+        pool={latest}
         pageInput={pageInput}
         isWoken={latest.isWoken ?? false}
         onPageInput={setPageInput}

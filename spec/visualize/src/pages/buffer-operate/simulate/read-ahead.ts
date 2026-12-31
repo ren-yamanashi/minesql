@@ -158,28 +158,31 @@ function readUnit(trace: Trace, unit: Unit, wanted: number): void {
     const { id, from } = takeBlock(trace);
     const isShort = trace.pool.lru.length < OLD_MIN_LENGTH;
     const moved = readMovesMidpoint(trace.pool) ? MIDPOINT_MOVED : "";
-    trace.pool = setBlock(insertRead(trace.pool, page), id, { io: "read", isReadAhead: true });
+    trace.pool = setBlock(insertRead(trace.pool, page), id, { io: "read", latch: "X", isReadAhead: true });
     read.push(id);
     trace.show({
       path: steps("read-unit"),
       text: `ページ ${page} をバックグラウンドで読み込む`,
-      note: `${from}。${isShort ? "LRU リストの先頭" : "Old Sublist の先頭のブロックの直後"}に入れ、ページテーブルに登録する。${moved}要求されたページではないので、Pin は増やさず、最初にアクセスした時刻も記録しない`,
+      note: `${from}。${isShort ? "LRU リストの先頭" : "Old Sublist の先頭のブロックの直後"}に入れ、ページテーブルに登録する。${moved}要求されたページではないので、Pin は増やさず、最初にアクセスした時刻も記録しない。ページを読み込むスレッドは、読み終えるまでブロックの X ラッチを持つ`,
       rules: [
         isShort
           ? { rule: "no-midpoint-while-short" }
           : { rule: "lru-insert-position", part: "rows.ディスクから読み込むページ" },
         { rule: "page-table-entries", part: "rows.ページを読み込む前" },
+        { rule: "read-latch" },
       ],
       focus: { wanted, blocks: [id], pages: [page], parts: ["table"] },
     });
   }
   trace.pool = read.reduce(
-    (pool, id) => setBlock(pool, id, { io: "none", newestLsn: pool.disk[blockOf(pool, id).page as number] }),
+    (pool, id) =>
+      setBlock(pool, id, { io: "none", latch: undefined, newestLsn: pool.disk[blockOf(pool, id).page as number] }),
     trace.pool,
   );
   trace.show({
     text: "バックグラウンドの読み込みが終わる",
-    note: `ページ ${missing.join("、")} が、要求される前にバッファプールに入った`,
+    note: `ページ ${missing.join("、")} が、要求される前にバッファプールに入った。読み終えたブロックの X ラッチを解放する`,
+    rules: [{ rule: "read-latch" }],
     focus: { wanted, blocks: read },
   });
 }
