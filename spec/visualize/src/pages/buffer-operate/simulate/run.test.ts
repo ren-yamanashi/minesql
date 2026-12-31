@@ -212,16 +212,25 @@ describe("run", () => {
     const [tail] = FULL.old.slice(-1);
     const evicted = after(full, reads(ABSENT));
     const waited = after(evicted, [wait]);
+    const evictedLater = after(full, [wait, ...reads(ABSENT)]);
 
     // WHEN
     const soon = run(evicted, { kind: "read", page: ABSENT });
     const late = run(waited, { kind: "read", page: ABSENT });
+    const soonLater = run(evictedLater, { kind: "read", page: ABSENT });
     const before = run(after(full, [wait]), { kind: "read", page: tail });
 
     // THEN
     expect(stepsOf(soon)).not.toContain("promote");
     expect(stepsOf(late)).toContain("promote");
     expect(blockOf(last(late), last(late).lru[0]).page).toBe(ABSENT);
+    // THEN the time of the first access stays that of the first access
+    expect(waited.clock).toBe(1);
+    expect(blockOf(last(late), last(late).lru[0]).accessedAt).toBe(0);
+    // THEN a second access in the second of the first one does not promote, whatever the second is
+    expect(blockOf(evictedLater, evictedLater.table[ABSENT]).accessedAt).toBe(1);
+    expect(stepsOf(soonLater)).not.toContain("promote");
+    expect(partOf(soonLater, "promote-old")).toBe("rows.3");
     expect(stepsOf(before)).not.toContain("promote");
     expect(stepsOf(before)).toContain("is-evicted:no");
     expect(partOf(before, "promote-old")).toBe("rows.1");
@@ -252,20 +261,25 @@ describe("run", () => {
 
   it("moves a block of the New Sublist to the head only after enough evictions", () => {
     // GIVEN
-    const [page] = FULL.new.slice(-1);
+    const [other, page] = FULL.new.slice(-2);
     const once = after(full, reads(ABSENT));
     const enough = after(full, reads(ABSENT, OTHER_ABSENT));
+    const passed = after(enough, reads(page, other));
 
     // WHEN
     const still = last(run(full, { kind: "read", page }));
     const stillOnce = last(run(once, { kind: "read", page }));
     const moved = last(run(enough, { kind: "read", page }));
+    const stillPassed = last(run(passed, { kind: "read", page }));
 
     // THEN
     expect(enough.evictions).toBe(MOVE_AFTER);
     expect(still.lru).toEqual(full.lru);
     expect(stillOnce.lru).toEqual(once.lru);
     expect(blockOf(moved, moved.lru[0]).page).toBe(page);
+    // THEN a block that left the head counts the evictions from its move to the head, and there were none
+    expect(pagesOf(passed, passed.lru.slice(0, 2))).toEqual([other, page]);
+    expect(stillPassed.lru).toEqual(passed.lru);
   });
 
   it("puts a block into the flush list at its first modification only", () => {
