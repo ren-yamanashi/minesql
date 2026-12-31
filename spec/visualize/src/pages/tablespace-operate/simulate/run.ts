@@ -40,7 +40,7 @@ export const freeablePages = ({ owners }: Space): number[] =>
 
 export function canRun(space: Space, operation: Operation): boolean {
   const { segments, reserved } = space;
-  // Both segments live until the B+Tree is dropped
+  // The segment of the leaf nodes is the first that a drop frees, so the B+Tree is whole while it lives
   const isAlive = segments.leaf !== undefined;
   switch (operation.kind) {
     case "allocate":
