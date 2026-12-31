@@ -46,7 +46,7 @@ export const unlikeMysql: Answer = {
     {
       id: "startup",
       when: "起動時の処理",
-      then: "準備済みのトランザクションを作らず、テーブルロックを取り直さない。下の処理も持たない",
+      then: "準備済みのトランザクションを作らず、テーブルロックを取り直さない。下の処理と設定も持たない",
       figure: (
         <>
           <Versus
