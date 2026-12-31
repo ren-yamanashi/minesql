@@ -3,19 +3,19 @@
     "pages": ["tablespace-overview"]
   },
   "elements.fsp.tablespace": {
-    "pages": ["tablespace-overview", "tablespace-operate"]
+    "pages": ["tablespace-overview", "tablespace-operate", "tablespace-file-operate"]
   },
   "elements.fsp.tablespace.fspHeader": {
-    "pages": ["tablespace-overview", "tablespace-operate"]
+    "pages": ["tablespace-overview", "tablespace-operate", "tablespace-file-operate"]
   },
   "elements.fsp.tablespace.descriptorPage": {
     "pages": ["tablespace-overview", "tablespace-operate"]
   },
   "elements.fsp.tablespace.inodePage": {
-    "pages": ["tablespace-overview", "tablespace-operate"]
+    "pages": ["tablespace-overview", "tablespace-operate", "tablespace-file-operate"]
   },
   "elements.fsp.tablespace.dictionaryHeader": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "elements.fsp.extent": {
     "pages": ["tablespace-overview", "tablespace-operate"]
@@ -27,13 +27,13 @@
     "pages": ["tablespace-overview", "tablespace-operate"]
   },
   "elements.fsp.segment": {
-    "pages": ["tablespace-overview", "tablespace-operate"]
+    "pages": ["tablespace-overview", "tablespace-operate", "tablespace-file-operate"]
   },
   "elements.fsp.segment.inode": {
-    "pages": ["tablespace-overview", "tablespace-operate"]
+    "pages": ["tablespace-overview", "tablespace-operate", "tablespace-file-operate"]
   },
   "elements.fsp.segment.header": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "elements.fsp.page": {
     "pages": ["tablespace-overview"]
@@ -54,7 +54,7 @@
     "pages": ["tablespace-overview"]
   },
   "elements.ddlLog": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "elements.miniTransaction": {
     "reason": "Left out: the simulation says that it leaves out the latch of the tablespace, since it runs one operation at a time"
@@ -93,7 +93,7 @@
     "pages": ["tablespace-overview"]
   },
   "relations.inode-page-inodes": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "relations.fsp-header-inode-pages": {
     "pages": ["tablespace-overview"]
@@ -108,7 +108,7 @@
     "pages": ["tablespace-operate"]
   },
   "relations.btree-segments": {
-    "pages": ["tablespace-overview", "tablespace-operate"]
+    "pages": ["tablespace-overview", "tablespace-operate", "tablespace-file-operate"]
   },
   "relations.buffer-page": {
     "pages": ["tablespace-overview"]
@@ -117,19 +117,19 @@
     "pages": ["tablespace-overview"]
   },
   "relations.tablespace-ddl-log": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "relations.mini-transaction-tablespace": {
     "reason": "Left out: the simulation says that it leaves out the latch of the tablespace, since it runs one operation at a time"
   },
   "responsibilities.create-delete": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "responsibilities.discover": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "responsibilities.assign-id": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "responsibilities.allocate-free": {
     "pages": ["tablespace-operate"]
@@ -192,28 +192,28 @@
     "pages": ["tablespace-questions"]
   },
   "flows.create-segment": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "flows.discover-files": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "flows.create-tablespace": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "flows.reserve-extents": {
     "pages": ["tablespace-operate"]
   },
   "rules.allocate-page": {
-    "pages": ["tablespace-operate"]
+    "pages": ["tablespace-operate", "tablespace-file-operate"]
   },
   "rules.extend-ibd": {
-    "pages": ["tablespace-operate", "tablespace-questions"]
+    "pages": ["tablespace-operate", "tablespace-questions", "tablespace-file-operate"]
   },
   "rules.extend-system": {
-    "reason": "Not shown yet: the questions show how a tablespace of a table and an undo tablespace grow. No page shows how the system tablespace grows"
+    "pages": ["tablespace-file-operate"]
   },
   "rules.extend-undo": {
-    "pages": ["tablespace-questions"]
+    "pages": ["tablespace-questions", "tablespace-file-operate"]
   },
   "rules.extent-size": {
     "pages": ["tablespace-overview", "tablespace-questions"]
@@ -225,16 +225,16 @@
     "pages": ["tablespace-overview", "tablespace-operate"]
   },
   "rules.file-per-table": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "rules.file-place": {
-    "reason": "Not shown yet: the overview draws the names of the files and the directories that a startup scans, without which directory holds which file"
+    "pages": ["tablespace-file-operate"]
   },
   "rules.default-directories": {
-    "reason": "Not shown yet: the overview draws the names of the files and the directories that a startup scans, without which directory holds which file"
+    "pages": ["tablespace-file-operate"]
   },
   "rules.directory-config": {
-    "reason": "Not shown yet: no page shows a value as a value of the configuration file"
+    "pages": ["tablespace-file-operate"]
   },
   "rules.fill": {
     "pages": ["tablespace-operate"]
@@ -267,10 +267,10 @@
     "pages": ["tablespace-overview"]
   },
   "rules.inode-page-refill": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "rules.new-space-id": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "rules.reserve-extents": {
     "pages": ["tablespace-operate", "tablespace-questions"]
@@ -360,7 +360,7 @@
     "reason": "Not shown yet: the overview draws the previous and the next page number in the header of every page, without what the first page has there"
   },
   "rules.leading-pages": {
-    "pages": ["tablespace-overview", "tablespace-questions"]
+    "pages": ["tablespace-overview", "tablespace-questions", "tablespace-file-operate"]
   },
   "rules.descriptor-page-interval": {
     "pages": ["tablespace-overview"]
@@ -372,16 +372,16 @@
     "pages": ["tablespace-overview", "tablespace-questions"]
   },
   "rules.undo-extend-width": {
-    "pages": ["tablespace-overview", "tablespace-questions"]
+    "pages": ["tablespace-overview", "tablespace-questions", "tablespace-file-operate"]
   },
   "rules.extend-allocate": {
-    "pages": ["tablespace-questions"]
+    "pages": ["tablespace-questions", "tablespace-file-operate"]
   },
   "rules.extend-zero-fill": {
-    "pages": ["tablespace-questions"]
+    "pages": ["tablespace-questions", "tablespace-file-operate"]
   },
   "rules.extend-size-round": {
-    "pages": ["tablespace-operate"]
+    "pages": ["tablespace-operate", "tablespace-file-operate"]
   },
   "rules.extend-config": {
     "reason": "Not shown yet: no page shows a value as a value of the configuration file"
@@ -393,7 +393,7 @@
     "reason": "Not shown yet: the question about a small table shows the size that the file of a table starts with. No page shows that of the system tablespace or of an undo tablespace"
   },
   "rules.initial-file-pages": {
-    "pages": ["tablespace-questions"]
+    "pages": ["tablespace-questions", "tablespace-file-operate"]
   },
   "rules.system-space-id": {
     "pages": ["tablespace-overview"]
@@ -426,16 +426,16 @@
     "pages": ["tablespace-questions"]
   },
   "rules.flags-by-kind": {
-    "pages": ["tablespace-questions"]
+    "pages": ["tablespace-questions", "tablespace-file-operate"]
   },
   "rules.unused-inode": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "rules.btree-segment-headers": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "rules.leaf-segment-no-page": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "rules.inodes-per-page": {
     "pages": ["tablespace-overview"]
@@ -453,10 +453,10 @@
     "pages": ["tablespace-operate", "tablespace-questions"]
   },
   "rules.open-by-found-path": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "rules.delete-tablespace": {
-    "pages": ["tablespace-overview"]
+    "pages": ["tablespace-overview", "tablespace-file-operate"]
   },
   "rules.write-page": {
     "pages": ["tablespace-overview", "tablespace-questions"]

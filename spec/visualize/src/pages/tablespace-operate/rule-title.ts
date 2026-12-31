@@ -24,6 +24,21 @@ const TITLES: Record<string, string> = {
   "reserve-small": "1 extent に満たないテーブルスペースの予約",
   "extend-ibd": "ファイルを伸ばす幅",
   "extend-size-round": "伸ばした後のページ数",
+  "file-per-table": "テーブルごとにファイルを 1 つ作る",
+  "initial-file-pages": "作ったファイルのページ数",
+  "leading-pages": "テーブルスペースの先頭のページ",
+  "inode-page-refill": "空きのある inode ページが無いとき",
+  "unused-inode": "未使用の inode と segment ID",
+  "leaf-segment-no-page": "リーフノード用の segment の最初のページ",
+  "btree-segment-headers": "B+Tree の segment header の置き場所",
+  "delete-tablespace": "テーブルの削除でのファイルの扱い",
+  "default-directories": "ディレクトリの既定",
+  "directory-config": "ディレクトリを決める設定",
+  "open-by-found-path": "テーブルスペースを開くパス",
+  "extend-system": "システムテーブルスペースを伸ばす幅",
+  "extend-undo": "undo テーブルスペースを伸ばす幅",
+  "extend-allocate": "伸ばす分の領域の確保",
+  "extend-zero-fill": "確保した領域に書くもの",
 };
 
 export function ruleTitle(id: string): string {
