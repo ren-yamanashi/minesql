@@ -159,7 +159,7 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
   },
   "responsibilities.auto-increment": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-overview"]
   },
   "responsibilities.statistics": {
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
@@ -210,7 +210,7 @@
     "pages": ["boundary-overview"]
   },
   "rationales.rest-in-background": {
-    "pages": ["boundary-overview"]
+    "pages": ["boundary-overview", "recovery-overview"]
   },
   "rationales.same-boundary": {
     "reason": "Not shown yet: the simulation shows what crosses the border, without comparing the place of the border with MySQL"
@@ -432,7 +432,7 @@
     "pages": ["boundary-operate"]
   },
   "rules.keep-format": {
-    "reason": "Left out: the simulation says that it makes the internal format from the definition each time that it opens the table"
+    "pages": ["boundary-overview"]
   },
   "rules.full-scan-order": {
     "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
@@ -528,7 +528,7 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
   },
   "rules.analyze-table": {
-    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+    "pages": ["boundary-overview"]
   },
   "rules.recalculate-in-background": {
     "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
