@@ -16,11 +16,17 @@ const recordAt = (x: number, width: number, page: number, lsn: number, kind: Fig
 const separatorAt = (x: number): FigureBox => ({ x, ...STRIP, width: 85, lines: ["区切り"], kind: "outside" });
 
 const pages = [
-  { x: 60, page: 4, lsns: [9300, 9350], pageLsn: 9250, result: "9300 と 9350 を適用する" },
-  { x: 410, page: 7, lsns: [9320, 9370], pageLsn: 9350, result: "9320 は適用せず、9370 を適用する" },
-  { x: 760, page: 9, lsns: [9390], pageLsn: 9240, result: "9390 を適用する" },
+  { x: 60, space: 1, page: 4, lsns: [9300, 9350], pageLsn: 9250, result: "9300 と 9350 を適用する" },
+  { x: 410, space: 1, page: 7, lsns: [9320, 9370], pageLsn: 9350, result: "9320 は適用せず、9370 を適用する" },
+  { x: 760, space: 2, page: 9, lsns: [9390], pageLsn: 9240, result: "9390 を適用する" },
 ];
 const WIDTH = 300;
+
+/** The pages of the picture are those of two tablespaces, each of which is opened before its pages are applied to. */
+const spaces: FigureBox[] = [
+  { x: 46, y: 504, width: 678, height: 146, lines: ["テーブルスペース 1"], kind: "area" },
+  { x: 746, y: 504, width: 328, height: 146, lines: ["テーブルスペース 2"], kind: "area" },
+];
 
 /** The records after the checkpoint, gathered by page, and which of them each page still needs. */
 export const applyFigure: Figure = {
@@ -38,8 +44,16 @@ export const applyFigure: Figure = {
     recordAt(895, 85, 4, 9440, "free"),
     { x: 980, ...STRIP, width: 100, lines: ["redo ログの", "終わり"], kind: "outside" },
     { x: 40, y: 326, width: 1040, height: 120, name: "redo ログレコードのハッシュ", kind: "area" },
-    ...pages.flatMap(({ x, page, lsns, pageLsn }): FigureBox[] => [
-      { x, y: 366, width: WIDTH, height: 60, lines: [`ページ ${page}`, `開始 LSN ${lsns.join("、")}`], kind: "full" },
+    ...spaces,
+    ...pages.flatMap(({ x, space, page, lsns, pageLsn }): FigureBox[] => [
+      {
+        x,
+        y: 366,
+        width: WIDTH,
+        height: 60,
+        lines: [`テーブルスペース ${space} のページ ${page}`, `開始 LSN ${lsns.join("、")}`],
+        kind: "full",
+      },
       { x, y: 540, width: WIDTH, height: 60, lines: [`ページ ${page}`, `Page LSN ${pageLsn}`] },
     ]),
   ],
@@ -65,9 +79,14 @@ export const applyFigure: Figure = {
     ...pages.map(({ x, result }) => ({ x: x + WIDTH / 2, y: 624, text: result, anchor: "middle" as const })),
     {
       x: 40,
-      y: 676,
+      y: 680,
+      text: "適用は、テーブルスペースごとに開いて、ページごとに行う。開くたびに、そのページをダブルライトファイルのコピーと比べる",
+    },
+    {
+      x: 40,
+      y: 704,
       text: "適用したページは、ダーティーページとしてフラッシュリストに入る。適用を終えた後に、ダーティーページをすべて書き出す",
     },
-    { x: 40, y: 700, text: "redo ログの書き込みは、C の終わりの位置から再開する" },
+    { x: 40, y: 728, text: "redo ログの書き込みは、C の終わりの位置から再開する" },
   ],
 };
