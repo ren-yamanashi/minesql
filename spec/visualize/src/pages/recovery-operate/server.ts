@@ -54,8 +54,14 @@ export type Disk = {
 export type TransactionState = "idle" | "active" | "waiting" | "committed" | "restored" | "rolled-back" | "ended";
 export type Transaction = { id: TransactionId; state: TransactionState; commitLsn?: number };
 
+/** How much of a crash recovery a startup leaves out. */
+export type ForceLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
 /** What is lost when the server stops. */
 export type Memory = {
+  /** How the server was started. A startup of the level 6 is read-only. */
+  force: ForceLevel;
+  isReadOnly: boolean;
   log: readonly LogRecord[];
   pages: Partial<Record<PageId, BufferPage>>;
   transactions: readonly Transaction[];
@@ -102,6 +108,9 @@ export const transactionOf = ({ transactions }: Memory, id: TransactionId): Tran
   transactions.find((one) => one.id === id) as Transaction;
 export const inState = ({ transactions }: Memory, state: TransactionState): TransactionId[] =>
   transactions.filter((one) => one.state === state).map(({ id }) => id);
+
+/** Whether the threads of the background rollback and the purge run. */
+export const runsBackground = ({ force, isReadOnly }: Memory): boolean => force < 2 && !isReadOnly;
 
 export const dirtyPages = ({ pages }: Memory): PageId[] =>
   PAGES.filter((id) => pages[id] !== undefined && pages[id].firstLsn !== undefined);
@@ -161,6 +170,8 @@ export const startServer = (): Server => ({
     checkpoint: FIRST_LSN,
   },
   memory: {
+    force: 0,
+    isReadOnly: false,
     log: [],
     pages: eachPage((id) => ({ lsn: FIRST_LSN, body: firstBodies[id] })),
     transactions: TRANSACTIONS.map((id) => ({ id, state: "idle" })),

@@ -1,3 +1,4 @@
+import { placeOf } from "../operate/explanation";
 import type { RuleRef } from "../operate/model-text";
 import { Figure } from "../rules/figure";
 import { ruleOf } from "./model-text";
@@ -12,13 +13,15 @@ import "../operate/explanation.css";
 export function Explanations({ rules = [] }: { rules?: RuleRef[] }) {
   return (
     <>
-      {rules.map(({ rule: id }) => {
+      {rules.map(({ rule: id, part }) => {
         const rule = ruleOf(id);
         if (rule === undefined) return null;
+        const place = placeOf(rule, part);
         return (
-          <section key={id} className="operate-explanation">
+          <section key={id} className="operate-explanation" data-applies={place}>
             <h3>{ruleTitle(id)}</h3>
             <Figure rule={rule} />
+            {place !== undefined && <p className="operate-applies">色の付いた行が、この時点に当てはまる</p>}
           </section>
         );
       })}
