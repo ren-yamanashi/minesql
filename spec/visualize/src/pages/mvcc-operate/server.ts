@@ -1,4 +1,4 @@
-import { type RowId, ROWS, type SegmentId, SEGMENTS, type SessionId, SESSIONS } from "./scale";
+import { PURGE_THREADS, type RowId, ROWS, type SegmentId, SEGMENTS, type SessionId, SESSIONS } from "./scale";
 import { makeView, type ReadView } from "./read-view";
 
 export const LEVELS = ["REPEATABLE READ", "READ COMMITTED"] as const;
@@ -59,6 +59,12 @@ export type Server = {
   purgeView: ReadView;
   /** The purge has read the undo logs with a transaction number below this. */
   purgeNext: number;
+  /** The threads that the last round of the purge used, the coordinator among them: those of the setting before the first one. */
+  purgeThreads: number;
+  /** The undo logs that the History List had when the last round of the purge started, unset before the first one. */
+  purgeHistory?: number;
+  /** Whether a transaction has changed a row or ended since the last round of the purge. */
+  isActive: boolean;
 };
 
 export const recordAt = ({ logs }: Server, { kind, by, no }: Pointer): UndoRecord | undefined =>
@@ -136,5 +142,7 @@ export function startServer(): Server {
     nextSegment: 0,
     purgeView: makeView(0, [], counter),
     purgeNext: 0,
+    purgeThreads: PURGE_THREADS,
+    isActive: false,
   };
 }
