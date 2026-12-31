@@ -6,7 +6,8 @@ import { examples } from "../examples";
 import { copiedLsn, currentLsn, endOf, type Log, pageOf, startLog, startOf, transactionOf } from "../log";
 import { redoFlows, redoRules } from "../model-text";
 import { ruleTitle } from "../rule-title";
-import { BYTES, type TransactionId, TRANSACTIONS } from "../scale";
+import { BYTES, type Load, LOADS, type TransactionId, TRANSACTIONS } from "../scale";
+import { spinLimitOf } from "./commit";
 import { after, canRun, type Operation, run } from "./run";
 import type { Frame } from "./trace";
 
@@ -95,6 +96,33 @@ describe("run", () => {
 
     // THEN
     expect([log, written, synced].map((one) => stateOf(one, 1))).toEqual(["waiting", "waiting", "committed"]);
+  });
+
+  it("decides the limit of the spins as the examples of the specification do, and spins only up to a limit over 0", () => {
+    // GIVEN
+    const log = after(startLog(), [change(1)]);
+
+    // WHEN
+    const runs = LOADS.map((load) => run(log, { kind: "commit", by: 1, load }));
+
+    // THEN
+    expect(LOADS.map(spinLimitOf)).toEqual([160000, 25000, 0, 0, 0]);
+    expect(runs.map((frames) => frames[3].note?.split("、")[0])).toEqual([
+      "使用率(全コア) が上限の半分の 25 % より小さいので",
+      "使用率(全コア) が上限の半分の 25 % 以上なので",
+      "使用率(1 コア) が下限の 80 % より小さいので",
+      "使用率(全コア) が上限の 50 % 以上なので",
+      "同期にかかる平均の時間が 400 マイクロ秒以上なので",
+    ]);
+    expect(runs.map((frames) => frames[4].text)).toEqual([
+      "スピンして、同期が済んだ LSN を確かめる",
+      "スピンして、同期が済んだ LSN を確かめる",
+      "上限回数が 0 なので、スピンしない",
+      "上限回数が 0 なので、スピンしない",
+      "上限回数が 0 なので、スピンしない",
+    ]);
+    expect(runs.map(last)).toEqual(runs.map(() => last(runs[0])));
+    expect(run(log, commit(1))).toEqual(runs[0]);
   });
 
   it("returns two commits by one synchronization", () => {
@@ -244,10 +272,31 @@ describe("run", () => {
 });
 
 const by = fc.constantFrom(...TRANSACTIONS);
+// The values next to the marks of the specification come up as often as all the others
+const load = fc.record({
+  usage: fc.oneof(fc.integer({ min: 0, max: 1600 }), fc.constantFrom(79, 80, 399, 400, 799, 800)),
+  sync: fc.oneof(fc.integer({ min: 0, max: 800 }), fc.constantFrom(399, 400)),
+});
 const operation: fc.Arbitrary<Operation> = fc.oneof(
-  { weight: 6, arbitrary: fc.record({ kind: fc.constantFrom("change", "reserve", "copy", "commit"), by }) },
-  { weight: 4, arbitrary: fc.constantFrom(write, flush) },
+  { weight: 9, arbitrary: fc.record({ kind: fc.constantFrom("change", "reserve", "copy"), by }) },
+  { weight: 3, arbitrary: fc.record({ kind: fc.constant("commit"), by, load }) },
+  { weight: 8, arbitrary: fc.constantFrom(write, flush) },
 );
+
+/** The limit of the spins by the lines of the specification, with its defaults and the 16 cores of its examples. */
+function limitBySpecification({ usage, sync }: Load): number {
+  const all = usage / 16;
+  if (sync >= 400 || usage < 80 || all >= 50) return 0;
+  return all >= 25 ? 25000 : 25000 + (25000 * 9 * (25 - all)) / 25;
+}
+
+/** The condition of the specification that decides the limit of the spins. A slow synchronization overrides the rest. */
+function reasonBySpecification({ usage, sync }: Load): string {
+  if (sync >= 400) return "同期にかかる平均の時間が 400 マイクロ秒以上なので";
+  if (usage < 80) return "使用率(1 コア) が下限の 80 % より小さいので";
+  if (usage / 16 >= 50) return "使用率(全コア) が上限の 50 % 以上なので";
+  return `使用率(全コア) が上限の半分の 25 % ${usage / 16 >= 25 ? "以上なので" : "より小さいので"}`;
+}
 // By the default size the lists have 10 operations at most
 const operations = fc.array(operation, { maxLength: 60, size: "max" });
 
@@ -310,6 +359,16 @@ const SCENES: Record<string, (...args: Parameters<Check>) => boolean> = {
     (one.kind === "change" || one.kind === "copy") &&
     before.flush.some(({ page }) => page === pageOf(one.by, "change")) &&
     rulesOf(frames).includes("newest-modification-lsn"),
+  "a commit spins more often than the setting": (_, one) =>
+    one.kind === "commit" && limitBySpecification(one.load as Load) > 25000,
+  "a commit spins as often as the setting": (_, one) =>
+    one.kind === "commit" && limitBySpecification(one.load as Load) === 25000,
+  "a commit does not spin while the CPU is nearly idle": (_, one) =>
+    one.kind === "commit" && (one.load as Load).usage < 80 && (one.load as Load).sync < 400,
+  "a commit does not spin while the CPU is busy": (_, one) =>
+    one.kind === "commit" && (one.load as Load).usage >= 800 && (one.load as Load).sync < 400,
+  "a commit does not spin while the synchronization is slow": (_, one) =>
+    one.kind === "commit" && (one.load as Load).sync >= 400,
   "the first mini-transaction of the redo log is one of the undo log": (_, __, frames) =>
     rulesOf(frames).includes("initial-lsn"),
 };
@@ -490,6 +549,26 @@ describe("run, on any redo log", () => {
       if (one.kind !== "commit") return;
       const { commitLsn = 0 } = transactionOf(last(frames), one.by);
       expect(frames.at(-1)?.note).toContain(`${eventAt(commitLsn)} 番の待ちのイベントで眠る`);
+    });
+  });
+
+  it("reads what the other threads measured, decides the limit of the spins from it, and spins only up to a limit over 0", async () => {
+    await checkEach((_, one, frames) => {
+      if (one.kind !== "commit") return;
+      const { usage, sync } = one.load as Load;
+      const limit = limitBySpecification({ usage, sync });
+      const [read, decide, spin] = frames.slice(2);
+      expect(read.note).toContain(
+        `使用率(1 コア) は ${usage} % で、コアの数の 16 で割った使用率(全コア) は ${usage / 16} %`,
+      );
+      expect(read.note).toContain(`同期にかかる平均の時間は ${sync} マイクロ秒`);
+      expect(rulesOf([read])).toEqual(["cpu-usage-interval", "cpu-usage"]);
+      expect(stepsOf([decide])).toEqual(["decide-limit"]);
+      expect(decide.note).toContain(`${reasonBySpecification({ usage, sync })}、上限回数は ${limit} 回になる。`);
+      expect(rulesOf([decide])).toEqual(["spin-limit", "sync-time-average", "wait-config"]);
+      expect(stepsOf([spin])).toEqual(["spin", "reached:no"]);
+      expect(spin.text === "上限回数が 0 なので、スピンしない").toBe(limit === 0);
+      expect(spin.note?.includes(`${limit} 回まで確かめる`)).toBe(limit > 0);
     });
   });
 
