@@ -466,7 +466,8 @@
       "`MODIFY COLUMN` による型の変更",
       "`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更",
       "INPLACE で、定義の長さだけを書き換える",
-      "COPY で、既存の行を検査する"
+      "COPY で、既存の行を検査する",
+      "INPLACE で、テーブルを作り直さず、定義だけを書き換える"
     ]
   },
   "011_storage/010_ddl:rules.create-column-limit": {

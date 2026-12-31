@@ -180,7 +180,7 @@ flowchart LR
     - `MODIFY COLUMN` で NULL を許すかどうかだけを変える変更: INPLACE で、テーブルを作り直す
       - strict モードでないときに NULL を許さない定義にする変更と、主キーに昇格した UNIQUE キーのカラムに NULL を許す変更は COPY
     - `ADD FOREIGN KEY`: 外部キーの検査が有効なら COPY で、既存の行を検査する
-    - `DROP FOREIGN KEY`: INPLACE で、テーブルを作り直さない
+    - `DROP FOREIGN KEY`: INPLACE で、テーブルを作り直さず、定義だけを書き換える
   - VARCHAR の長さの変更が INPLACE にならない条件は次の 2 つ
     - 最大のバイト数を縮めるとき
     - 最大のバイト数が 255 バイト以下から 256 バイト以上に変わるとき (長さを表すバイト数が変わるため)
