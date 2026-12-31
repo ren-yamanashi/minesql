@@ -148,6 +148,26 @@ function LogBuffer({ memory, strip, isFocused }: { memory: Memory; strip: Strip;
   );
 }
 
+/** How the server was started, where the startup did not take the defaults. */
+function StartedAs({ memory: { force, isReadOnly } }: { memory: Memory }) {
+  const x = columnOf("header");
+  const y = ROW_TOPS.transactions;
+  return (
+    <>
+      {force > 0 && (
+        <text className="recovery-small" x={x} y={y + 14}>
+          リカバリを強制する段階 {force}
+        </text>
+      )}
+      {isReadOnly && (
+        <text className="recovery-small" x={x} y={y + 29}>
+          読み取り専用の起動
+        </text>
+      )}
+    </>
+  );
+}
+
 type Props = { memory?: Memory; strip: Strip; focus: Focus };
 
 /** What the server has in the memory, which is empty while it is stopped. */
@@ -189,6 +209,7 @@ export function MemoryView({ memory, strip, focus }: Props) {
       {memory.transactions.map((one) => (
         <Card key={one.id} transaction={one} isFocused={focus.transactions?.includes(one.id) ?? false} />
       ))}
+      <StartedAs memory={memory} />
     </>
   );
 }

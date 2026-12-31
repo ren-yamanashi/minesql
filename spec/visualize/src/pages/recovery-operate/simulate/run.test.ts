@@ -11,6 +11,7 @@ import {
   dirtyPages,
   type Disk,
   endOf,
+  type ForceLevel,
   type HashEntry,
   historyOf,
   inState,
@@ -29,7 +30,7 @@ import {
   transactionOf,
   undoOf,
 } from "../server";
-import { after, canRun, type Operation, run, runAll } from "./run";
+import { after, canRun, type Operation, operationText, run, runAll } from "./run";
 import type { Frame } from "./trace";
 
 const change = (by: TransactionId, row: RowId): Operation => ({ kind: "change", by, row });
@@ -39,7 +40,8 @@ const sync: Operation = { kind: "sync", upTo: "all" };
 const syncOne: Operation = { kind: "sync", upTo: "one" };
 const checkpoint: Operation = { kind: "checkpoint" };
 const crash: Operation = { kind: "crash" };
-const start: Operation = { kind: "start" };
+const startAs = (force: ForceLevel, isReadOnly = false): Operation => ({ kind: "start", force, isReadOnly });
+const start = startAs(0);
 const rollback: Operation = { kind: "rollback" };
 
 const last = (frames: readonly Frame[]): Server => frames.at(-1)?.server as Server;
@@ -157,6 +159,21 @@ describe("run", () => {
       values: [101, 25, 35, 45],
       states: ["ended", "idle", "idle"],
       shows: ["collect-by-page"],
+    },
+    "リカバリを強制する段階 3 で起動する": {
+      values: [101, 25, 201, 45],
+      states: ["ended", "restored", "idle"],
+      shows: ["force-level", "force-level-effects", "flush-after-apply", "force-level-limits"],
+    },
+    "リカバリを強制する段階 6 で起動する": {
+      values: [15, 25, 35, 45],
+      states: ["idle", "idle", "idle"],
+      shows: ["force-level-effects", "force-level-limits", "read-only-startup", "read-only-no-purge"],
+    },
+    "正常終了 (設定 1) の後に、読み取り専用で起動する": {
+      values: [101, 25, 201, 45],
+      states: ["ended", "restored", "idle"],
+      shows: ["read-only-startup", "read-only-no-purge", "read-only-write-error"],
     },
   };
 
@@ -284,6 +301,92 @@ describe("run", () => {
     expect(rolledBack.at(-1)?.result).toContain("トランザクション 2 の変更は、コミットが済んでいなかったので戻した");
     expect(rolledBack.at(-1)?.result).not.toContain("次に");
   });
+
+  it("例「クラッシュの後に、読み取り専用で起動する」は、サーバーを止まったままにして、ディスクを変えない", () => {
+    // GIVEN
+    const { server, operations: list } = examples[12];
+
+    // WHEN
+    const frames = runAll(server, list);
+
+    // THEN
+    expect(last(frames)).toEqual(server);
+    expect(rulesOf(frames)).toEqual(expect.arrayContaining(["read-only-startup", "read-only-stops-on-recovery"]));
+    expect(frames.at(-1)?.result).toBe("クラッシュリカバリが要るので、読み取り専用では起動しない");
+  });
+
+  it("バックグラウンドのロールバックを始めない起動は、進行中のトランザクションを戻さないと結果に出す", () => {
+    // GIVEN トランザクション 1 はコミットし、2 は進行中のままクラッシュした
+    const server = after(startServer(), [change(1, 10), commit(1), change(2, 30), sync, crash]);
+
+    // WHEN
+    const results = [startAs(1), startAs(3), startAs(5)].map((one) => run(server, one).at(-1)?.result);
+
+    // THEN
+    const kept = "トランザクション 2 の変更は、コミットが済んでいないが、この起動では戻さない";
+    expect(results[0]).toContain("トランザクション 2 の変更は、これから戻す");
+    expect(results.slice(1)).toEqual([expect.stringContaining(kept), expect.stringContaining(kept)]);
+    expect(results.slice(1).join()).not.toContain("次に");
+  });
+
+  it("undo ログを見ない起動を挟んでも、次の起動は、止まる前のトランザクションの変更がどうなったかを結果に出す", () => {
+    // GIVEN
+    const server = after(startServer(), [change(1, 10), commit(1), change(2, 30), sync, change(3, 40), crash]);
+
+    // WHEN
+    const direct = run(server, start).at(-1)?.result;
+    const afterForced = [startAs(5), startAs(6)].map((one) => run(after(server, [one, crash]), start).at(-1)?.result);
+
+    // THEN
+    expect(direct).toContain("トランザクション 3 の変更は、redo ログがディスクに届いていなかったので消えた");
+    expect(afterForced).toEqual([direct, direct]);
+  });
+
+  it("undo ログを見る起動の後に止まると、次の起動は、その起動の後のトランザクションの変更がどうなったかを結果に出す", () => {
+    // GIVEN 起動の後に、トランザクション 2 が行を変えて、進行中のままクラッシュした
+    const first = [change(1, 10), commit(1), sync, crash, start];
+    const server = after(startServer(), [...first, change(2, 30), sync, crash]);
+
+    // WHEN
+    const result = run(server, start).at(-1)?.result;
+
+    // THEN
+    expect(result).toContain("トランザクション 2 の変更は、これから戻す");
+  });
+
+  it("段階 5 か読み取り専用で起動したサーバーは、終わっていないトランザクションが変えた行の変更も、始めてからエラーにする", () => {
+    // GIVEN トランザクション 2 が行 30 を変えて、進行中のままクラッシュした
+    const crashed = after(startServer(), [change(1, 10), commit(1), change(2, 30), sync, crash]);
+    const stopped = after(crashed, [start, { kind: "shutdown", setting: 1 }]);
+
+    // WHEN
+    const servers = [
+      after(crashed, [start]),
+      after(crashed, [startAs(4)]),
+      after(crashed, [startAs(5)]),
+      after(stopped, [startAs(0, true)]),
+    ];
+    const canChange = servers.map((server) => canRun(server, change(3, 30)));
+    const refused = servers.slice(2).map((server) => run(server, change(3, 30)));
+
+    // THEN
+    expect(canChange).toEqual([false, false, true, true]);
+    expect(refused.map(rulesOf)).toEqual([["force-level-limits"], ["read-only-write-error"]]);
+    expect(refused.map(last)).toEqual(servers.slice(2));
+  });
+
+  it("起動の操作の名前に、選んだ段階と読み取り専用を出す", () => {
+    // WHEN
+    const names = [start, startAs(3), startAs(0, true), startAs(6, true)].map(operationText);
+
+    // THEN
+    expect(names).toEqual([
+      "起動する",
+      "リカバリを強制する段階 3 で起動する",
+      "読み取り専用で起動する",
+      "リカバリを強制する段階 6、読み取り専用で起動する",
+    ]);
+  });
 });
 
 const by = fc.constantFrom(...TRANSACTIONS);
@@ -307,8 +410,10 @@ const operations = fc.array(operation, { maxLength: 40, size: "max" });
 
 type Check = (before: Server, one: Operation, frames: Frame[]) => void;
 
+const END = [start, rollback, rollback, rollback];
+
 /** Runs the check on each operation that the state before it allows, and then starts the server and rolls back the rest. */
-function checkList(list: readonly Operation[], check: Check): void {
+function checkList(list: readonly Operation[], check: Check, end: readonly Operation[] = END): void {
   let server = startServer();
   const step = (one: Operation) => {
     if (!canRun(server, one)) return;
@@ -317,13 +422,33 @@ function checkList(list: readonly Operation[], check: Check): void {
     server = last(frames);
   };
   list.forEach(step);
-  for (const one of [start, rollback, rollback, rollback]) step(one);
+  end.forEach(step);
 }
 
 /** Each list gets a check of its own, since a check can remember what it has seen of the list. */
 async function checkEach(makeCheck: () => Check): Promise<void> {
   await fc.assert(
     fc.property(operations, (list) => checkList(list, makeCheck())),
+    { numRuns: 1000 },
+  );
+}
+
+const startOf: fc.Arbitrary<Operation> = fc.record({
+  kind: fc.constant("start"),
+  force: fc.constantFrom<ForceLevel>(0, 1, 2, 3, 4, 5, 6),
+  isReadOnly: fc.boolean(),
+});
+/** The lists in which a startup takes any level of the forced recovery, and can be read-only. */
+const chosenOperations = fc.array(fc.oneof({ weight: 8, arbitrary: operation }, { weight: 1, arbitrary: startOf }), {
+  maxLength: 40,
+  size: "max",
+});
+/** A server that such a startup left running cannot shut down, so it crashes before the last startup. */
+const CHOSEN_END = [crash, ...END];
+
+async function checkEachChosen(makeCheck: () => Check): Promise<void> {
+  await fc.assert(
+    fc.property(chosenOperations, (list) => checkList(list, makeCheck(), CHOSEN_END)),
     { numRuns: 1000 },
   );
 }
@@ -406,6 +531,40 @@ function roundsOf(frames: readonly Frame[]): Round[] {
 
 /** The disk as a startup reads its pages, after the repair. */
 const repairedDisk = (frames: readonly Frame[]): Disk => frameOf(frames, "read-from-checkpoint")?.server.disk as Disk;
+
+const keepsPagesWithinRedo: Check = (_, __, frames) => {
+  for (const { server } of frames) {
+    const { pages, redo, checkpoint: lsn } = server.disk;
+    for (const id of PAGES) {
+      expect(pages[id].lsn).toBeLessThanOrEqual(syncedLsn(server.disk));
+      const old = redo.findLast((record) => record.page === id && record.start < lsn);
+      if (old !== undefined) expect(pages[id].lsn).toBeGreaterThan(old.start);
+    }
+    expect(lsn).toBeLessThanOrEqual(syncedLsn(server.disk));
+  }
+};
+
+const writesCopyFirst: Check = (before, _, frames) => {
+  let earlier = before;
+  for (const { server } of frames) {
+    for (const id of PAGES) {
+      if (server.disk.pages[id] === earlier.disk.pages[id]) continue;
+      const copy = earlier.disk.copies.find((one) => one.page === id)?.content;
+      expect(copy?.lsn).toBe(server.disk.pages[id].lsn);
+      if (!server.disk.pages[id].isTorn) expect(copy?.body).toEqual(server.disk.pages[id].body);
+    }
+    earlier = server;
+  }
+};
+
+const followsModel: Check = (_, __, frames) => {
+  expect(missingEdgesIn(flows, frames)).toEqual([]);
+  const refs = frames.flatMap(({ rules: shown = [] }) => shown);
+  expect(refs.filter((ref) => !isInRules(rules, ref) || ruleTitle(ref.rule) === "")).toEqual([]);
+  expect(frames.map(({ result }) => result !== undefined)).toEqual(
+    frames.map((_frame, at) => at === frames.length - 1),
+  );
+};
 
 describe("run, どの操作の列でも", () => {
   it("進行中のものが残っていなければ、行は、コミットが残ったトランザクションの変更だけを順に当てた値になる", async () => {
@@ -625,32 +784,11 @@ describe("run, どの操作の列でも", () => {
   });
 
   it("どのステップでも、データファイルのページの Page LSN は同期が済んだ LSN を超えず、チェックポイントより前の変更はページに入っている", async () => {
-    await checkEach(() => (_, __, frames) => {
-      for (const { server } of frames) {
-        const { pages, redo, checkpoint: lsn } = server.disk;
-        for (const id of PAGES) {
-          expect(pages[id].lsn).toBeLessThanOrEqual(syncedLsn(server.disk));
-          const old = redo.findLast((record) => record.page === id && record.start < lsn);
-          if (old !== undefined) expect(pages[id].lsn).toBeGreaterThan(old.start);
-        }
-        expect(lsn).toBeLessThanOrEqual(syncedLsn(server.disk));
-      }
-    });
+    await checkEach(() => keepsPagesWithinRedo);
   });
 
   it("データファイルに書くページは、どのステップでも、先にダブルライトファイルに同じコピーがある", async () => {
-    await checkEach(() => (before, _, frames) => {
-      let earlier = before;
-      for (const { server } of frames) {
-        for (const id of PAGES) {
-          if (server.disk.pages[id] === earlier.disk.pages[id]) continue;
-          const copy = earlier.disk.copies.find((one) => one.page === id)?.content;
-          expect(copy?.lsn).toBe(server.disk.pages[id].lsn);
-          if (!server.disk.pages[id].isTorn) expect(copy?.body).toEqual(server.disk.pages[id].body);
-        }
-        earlier = server;
-      }
-    });
+    await checkEach(() => writesCopyFirst);
   });
 
   it("コミットは、終わりの LSN まで同期されたとき、かつそのときだけ完了を返す", async () => {
@@ -668,14 +806,7 @@ describe("run, どの操作の列でも", () => {
   });
 
   it("モデルの流れの辺に沿い、モデルにある規則だけを出し、結果は最後のステップにだけ出す", async () => {
-    await checkEach(() => (_, __, frames) => {
-      expect(missingEdgesIn(flows, frames)).toEqual([]);
-      const refs = frames.flatMap(({ rules: shown = [] }) => shown);
-      expect(refs.filter((ref) => !isInRules(rules, ref) || ruleTitle(ref.rule) === "")).toEqual([]);
-      expect(frames.map(({ result }) => result !== undefined)).toEqual(
-        frames.map((_frame, at) => at === frames.length - 1),
-      );
-    });
+    await checkEach(() => followsModel);
   });
 
   it("確かめたい場面が、どれも 1 回以上出る", async () => {
@@ -714,5 +845,231 @@ describe("run, どの操作の列でも", () => {
     // THEN
     expect([...seen].filter(([, times]) => times === 0)).toEqual([]);
     expect(seen.size).toBe(13);
+  });
+});
+
+type Start = Extract<Operation, { kind: "start" }>;
+const isStart = (one: Operation): one is Start => one.kind === "start";
+const isReadOnlyStart = ({ force, isReadOnly }: Start): boolean => isReadOnly || force === 6;
+const needsRecovery = (disk: Disk): boolean => disk.checkpoint !== disk.flushLsn || syncedLsn(disk) > disk.checkpoint;
+const changedDisks = (before: Server, frames: readonly Frame[]): Frame[] =>
+  frames.filter(({ server }) => server.disk !== before.disk);
+const frameAt = (frames: readonly Frame[], step: string): number =>
+  frames.findIndex(({ path }) => path.some((visit) => visit.step === step));
+const refsOf = ({ rules: shown = [] }: Frame): string[] =>
+  shown.map(({ rule, part }) => (part === undefined ? rule : `${rule} ${part}`));
+const NOT_STARTED = "バックグラウンドでのロールバックとパージを始めない";
+/** Whether another transaction, which the disk does not show as over, changed the row of the change last. */
+function isHeld(server: Server, one: Operation): boolean {
+  if (one.kind !== "change") return false;
+  const { by: holder } = rowOf(server, one.row);
+  return holder !== undefined && holder !== one.by && undoOf(server, holder).state === "active";
+}
+
+describe("run, リカバリを強制する段階と読み取り専用を選ぶ起動を混ぜた操作の列でも", () => {
+  it("段階 6 の起動は、クラッシュリカバリが要るかを判定せず、ディスクを変えず、どのトランザクションも復元しない", async () => {
+    await checkEachChosen(() => (before, one, frames) => {
+      if (!isStart(one) || one.force !== 6) return;
+      const server = last(frames);
+      expect(changedDisks(before, frames)).toEqual([]);
+      expect(passes(frames, "is-needed", "yes") || passes(frames, "repair-apply")).toBe(false);
+      expect(memoryOf(server)).toMatchObject({ force: 6, isReadOnly: true, pages: {}, log: [] });
+      expect(statesOf(server)).toEqual(TRANSACTIONS.map(() => "idle"));
+      expect(valuesOf(server)).toEqual(valuesOf({ disk: before.disk }));
+    });
+  });
+
+  it("段階が 5 以下の読み取り専用の起動は、クラッシュリカバリが要るときだけ起動を止め、どちらでもディスクを変えない", async () => {
+    await checkEachChosen(() => (before, one, frames) => {
+      if (!isStart(one) || !one.isReadOnly || one.force === 6) return;
+      const isNeeded = needsRecovery(before.disk);
+      const server = last(frames);
+      expect(changedDisks(before, frames)).toEqual([]);
+      expect(server.memory === undefined).toBe(isNeeded);
+      expect(rulesOf(frames).includes("read-only-stops-on-recovery")).toBe(isNeeded);
+      expect(passes(frames, "repair-apply")).toBe(false);
+      if (isNeeded) expect(server).toEqual(before);
+      else expect(memoryOf(server)).toMatchObject({ force: one.force, isReadOnly: true });
+    });
+  });
+
+  it("読み取り専用の起動は、ダブルライトファイルのコピーをメモリに読まず、そうでない起動は全部を読む", async () => {
+    await checkEachChosen(() => (before, one, frames) => {
+      if (!isStart(one)) return;
+      const opened = frames[frameAt(frames, "open-system")];
+      const isReadOnly = isReadOnlyStart(one);
+      expect(rulesOf([opened])).toEqual([isReadOnly ? "read-only-no-purge" : "load-copies"]);
+      expect(memoryOf(opened.server).copies).toEqual(isReadOnly ? [] : before.disk.copies);
+    });
+  });
+
+  it("段階が 1 以上か読み取り専用の起動は、適用を終えた後にページを書き出さず、そうでない起動はダーティーページを残さない", async () => {
+    await checkEachChosen(() => (_, one, frames) => {
+      const server = last(frames);
+      if (!isStart(one) || server.memory === undefined) return;
+      const at = frameAt(frames, "flush-save");
+      const isLeft = one.force > 0 || one.isReadOnly;
+      expect(rulesOf([frames[at]]).includes("flush-after-apply")).toBe(isLeft);
+      if (!isLeft) {
+        expect(dirtyPages(server.memory)).toEqual([]);
+        return;
+      }
+      const applied = frames[at - 1].server;
+      expect(frames.slice(at).filter((frame) => frame.server.disk !== applied.disk)).toEqual([]);
+      expect(dirtyPages(server.memory)).toEqual(dirtyPages(memoryOf(applied)));
+    });
+  });
+
+  it("段階が 5 以上の起動は、undo ログを見ずにどのトランザクションも復元せず、4 以下の起動は、終わっていないトランザクションを復元する", async () => {
+    await checkEachChosen(() => ({ disk }, one, frames) => {
+      const server = last(frames);
+      if (!isStart(one) || server.memory === undefined) return;
+      const complete = completeOf(disk.redo);
+      const has = (id: TransactionId, kindOf: string) =>
+        complete.some((record) => record.page === `undo${id}` && record.change?.kind === kindOf);
+      const restored = TRANSACTIONS.map((id) =>
+        has(id, "undo-end") ? "ended" : has(id, "undo-record") ? "restored" : "idle",
+      );
+      expect(statesOf(server)).toEqual(one.force >= 5 ? TRANSACTIONS.map(() => "idle") : restored);
+      expect(rulesOf(frames).includes("restore-from-undo")).toBe(one.force < 5);
+    });
+  });
+
+  it("バックグラウンドのロールバックは、段階が 1 以下で読み取り専用でない起動の後にだけ始まる", async () => {
+    await checkEachChosen(() => (_, one, frames) => {
+      const server = last(frames);
+      if (server.memory === undefined) return;
+      const { force, isReadOnly } = server.memory;
+      const isStarted = force < 2 && !isReadOnly;
+      const isLeft = inState(server.memory, "restored").length > 0;
+      expect(canRun(server, rollback)).toBe(isStarted && isLeft);
+      if (isStart(one)) expect(frames.some(({ text }) => text === NOT_STARTED)).toBe(!isStarted);
+    });
+  });
+
+  it("段階が 1 以上か読み取り専用で起動したサーバーは、行の変更をエラーにして、何も変えない", async () => {
+    await checkEachChosen(() => (before, one, frames) => {
+      if (one.kind !== "change") return;
+      const { force, isReadOnly } = memoryOf(before);
+      const refused = [...(force > 0 ? ["force-level-limits"] : []), ...(isReadOnly ? ["read-only-write-error"] : [])];
+      expect(rulesOf(frames).filter((rule) => refused.includes(rule))).toEqual(refused);
+      if (isHeld(before, one)) expect(isReadOnly || force >= 5).toBe(true);
+      if (refused.length === 0) return;
+      expect(rulesOf(frames)).toEqual(refused);
+      expect(frames.map(({ server }) => server)).toEqual([before]);
+    });
+  });
+
+  it("段階が 5 以下で読み取り専用でない起動は、データファイルに破損したページを残さない", async () => {
+    await checkEachChosen(() => (_, one, frames) => {
+      if (!isStart(one) || isReadOnlyStart(one)) return;
+      expect(PAGES.filter((id) => last(frames).disk.pages[id].isTorn)).toEqual([]);
+    });
+  });
+
+  it("起動と、行の変更のエラーは、選んだ段階と読み取り専用に当たる規則と、その表の行を出す", async () => {
+    await checkEachChosen(() => (before, one, frames) => {
+      if (one.kind === "change" && memoryOf(before).force > 0)
+        expect(refsOf(frames[0])).toContain("force-level-limits rows.1 以上");
+      if (!isStart(one)) return;
+      const { force } = one;
+      const isReadOnly = isReadOnlyStart(one);
+      const chosen = [
+        ...(force > 0 ? ["force-level", `force-level-effects rows.${force}`] : []),
+        ...(force === 6 ? ["force-level-limits rows.6"] : []),
+        ...(isReadOnly ? ["read-only-startup"] : []),
+      ];
+      if (chosen.length > 0) expect(refsOf(frames[0])).toEqual(chosen);
+      expect(frames[0].path[0].step).toBe("start");
+      if (last(frames).memory === undefined) return;
+      if (force >= 5) expect(refsOf(frames[frameAt(frames, "restore")])).toEqual(["force-level-effects rows.5"]);
+      const limits = force > 0 ? ["force-level-limits rows.1 以上"] : isReadOnly ? ["read-only-no-purge"] : [];
+      expect(refsOf(frames[frameAt(frames, "replay-ddl")])).toEqual(["replay-ddl-first", ...limits]);
+      const notStarted = force >= 2 ? ["force-level-effects rows.2"] : isReadOnly ? ["read-only-no-purge"] : [];
+      expect(refsOf(frames[frameAt(frames, "start-background")])).toEqual([
+        "rollback-rest-background",
+        "purge-start",
+        ...notStarted,
+      ]);
+    });
+  });
+
+  it("正常終了は、段階が 0 で読み取り専用でない起動の後にだけでき、チェックポイントは、読み取り専用の起動の後には書けない", async () => {
+    await checkEachChosen(() => (_, __, frames) => {
+      const server = last(frames);
+      if (server.memory === undefined) return;
+      const { force, isReadOnly } = server.memory;
+      const settings = ([0, 1, 2] as const).filter((setting) => canRun(server, { kind: "shutdown", setting }));
+      expect(settings).toEqual(force === 0 && !isReadOnly ? [0, 1, 2] : []);
+      if (isReadOnly) expect(canRun(server, checkpoint)).toBe(false);
+    });
+  });
+
+  it("段階が 4 以下の起動の後、進行中のものが残っていなければ、行は、コミットが残ったトランザクションの変更だけを順に当てた値になる", async () => {
+    await checkEachChosen(() => {
+      const expected = new Expected();
+      return (before, one, frames) => {
+        const { force, isReadOnly } = before.memory ?? { force: 0, isReadOnly: false };
+        const isRefused = one.kind === "change" && (force > 0 || isReadOnly);
+        if (!isRefused) expected.record(before, one, frames);
+        const server = last(frames);
+        const { memory } = server;
+        if (memory === undefined || memory.force >= 5 || inState(memory, "restored").length > 0) return;
+        expect(valuesOf(server)).toEqual(expected.values());
+      };
+    });
+  });
+
+  it("どのステップでも、データファイルのページの Page LSN は同期が済んだ LSN を超えず、チェックポイントより前の変更はページに入っている", async () => {
+    await checkEachChosen(() => keepsPagesWithinRedo);
+  });
+
+  it("データファイルに書くページは、どのステップでも、先にダブルライトファイルに同じコピーがある", async () => {
+    await checkEachChosen(() => writesCopyFirst);
+  });
+
+  it("モデルの流れの辺に沿い、モデルにある規則だけを出し、結果は最後のステップにだけ出す", async () => {
+    await checkEachChosen(() => followsModel);
+  });
+
+  it("確かめたい場面が、どれも 1 回以上出る", async () => {
+    // GIVEN 同じ列を毎回作る種
+    const seen = new Map<string, number>();
+    const count = (scene: string, isSeen: boolean) => seen.set(scene, (seen.get(scene) ?? 0) + (isSeen ? 1 : 0));
+
+    // WHEN
+    for (const list of await fc.sample(chosenOperations, { numRuns: 1000, seed: 1 })) {
+      checkList(
+        list,
+        (before, one, frames) => {
+          const server = last(frames);
+          const started = isStart(one) ? one : undefined;
+          const isRunning = started !== undefined && server.memory !== undefined;
+          const left = server.memory === undefined ? [] : inState(server.memory, "restored");
+          for (const level of [1, 2, 3, 4, 5, 6])
+            count(
+              `段階 ${level} の、クラッシュリカバリが要る起動`,
+              started?.force === level && needsRecovery(before.disk),
+            );
+          count("読み取り専用で止まる起動", started !== undefined && server.memory === undefined);
+          count("読み取り専用で動き出す起動", isRunning && started.isReadOnly && started.force < 6);
+          count("ダーティーページを残す起動", isRunning && dirtyPages(memoryOf(server)).length > 0);
+          count("復元したものを戻さずに残す起動", isRunning && left.length > 0 && !canRun(server, rollback));
+          count("段階 1 の起動の後のロールバック", one.kind === "rollback" && before.memory?.force === 1);
+          count("段階によるエラー", one.kind === "change" && rulesOf(frames).includes("force-level-limits"));
+          count("読み取り専用によるエラー", one.kind === "change" && rulesOf(frames).includes("read-only-write-error"));
+          count("終わっていないトランザクションが変えた行の変更のエラー", isHeld(before, one));
+          count(
+            "破損したページがある、段階 5 の起動",
+            started?.force === 5 && PAGES.some((id) => before.disk.pages[id].isTorn),
+          );
+        },
+        CHOSEN_END,
+      );
+    }
+
+    // THEN
+    expect([...seen].filter(([, times]) => times === 0)).toEqual([]);
+    expect(seen.size).toBe(15);
   });
 });

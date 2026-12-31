@@ -24,16 +24,20 @@ rules: {
 			{to: "responsibilities.decide-method", as: "refines"},
 			{to: "rules.instant-fallback", from: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`"},
 			{to: "rules.rename-referenced-column", from: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`"},
+			{to: "rules.add-primary-key", from: "rows.`ADD PRIMARY KEY`"},
 			{to: "rules.drop-primary-key", from: "rows.`DROP PRIMARY KEY`"},
 			{to: "rules.no-nullability-change"},
 			{to: "rules.instant-whole-statement"},
+			{to: "rules.whole-statement-method"},
+			{to: "rules.method-by-algorithm"},
 			{to: "rules.varchar-length", from: "rows.`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更"},
 			{to: "rules.add-foreign-key", from: "rows.`ADD FOREIGN KEY`"},
 			{to: "rules.instant-definition", from: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`"},
 			{to: "flows.inplace"},
+			{to: "flows.copy"},
 			{to: "rules.set-copy-mark"},
 		]
-		source:           {section: "方式の判定", lines: list.Concat([[168, 169, 170, 172], list.Range(174, 178, 1), [180, 181]])}
+		source:           {section: "方式の判定", lines: list.Concat([[168, 169, 170, 172, 174], list.Range(176, 179, 1), [181, 182]])}
 		differsFromMySQL: ["rows.`ADD FOREIGN KEY`"]
 	}
 	"varchar-length": {
@@ -56,7 +60,7 @@ rules: {
 			{part: "conditions.2", subject: "変更後の最大のバイト数", op: ">=", value: 256, unit: "バイト"},
 		]
 		links:  [{to: "rules.alter-method", part: "rows.`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更", as: "refines"}]
-		source: {section: "方式の判定", lines: [177, 182, 183, 184]}
+		source: {section: "方式の判定", lines: [178, 183, 184, 185]}
 	}
 	"instant-fallback": {
 		of:    "ddl"
@@ -70,16 +74,19 @@ rules: {
 			{when: "行の最大の大きさが上限を超えうる", then: "INSTANT にせず、INPLACE でテーブルを作り直す"},
 		]
 		otherwise:  "INSTANT で行う"
+		notes:      ["テーブルが空かの判定では、削除マークが付いたレコードがパージされずに残っていれば、空とみなさない"]
 		quantities: [{part: "cases.3", subject: "変更後のカラムの数 (INSTANT で消したカラムを含む)", op: ">", value: 1017}]
 		reasons:    [{part: "cases.2", text: "行バージョンを進めないため"}]
 		refs:       [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
 			{to: "rules.alter-method", part: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`", as: "refines"},
 			{to: "rules.instant-error"},
+			{to: "rules.visible-column-limit", from: "cases.3"},
 			{to: "rules.bump-row-version"},
 			{to: "elements.btree", from: "cases.4"},
+			{to: "elements.btree", from: "notes.1"},
 		]
-		source: {section: "方式の判定", lines: [185, 186, 187, 188, 189, 190]}
+		source: {section: "方式の判定", lines: [186, 187, 188, 189, 190, 192, 193]}
 	}
 	"instant-error": {
 		of:         "ddl"
@@ -92,7 +99,17 @@ rules: {
 			{to: "rules.instant-fallback", part: "cases.4"},
 			{to: "rules.instant-fallback", part: "cases.5"},
 		]
-		source: {section: "方式の判定", lines: [191]}
+		source: {section: "方式の判定", lines: [194]}
+	}
+	"visible-column-limit": {
+		of:         "ddl"
+		shape:      "reaction"
+		on:         "カラムの数が変わる `ALTER TABLE`"
+		when:       "変更後のカラムの数 (INSTANT で消したカラムを除く) が、上限の 1017 を超える"
+		then:       "どの方式でもエラーにする"
+		quantities: [{part: "when", subject: "変更後のカラムの数 (INSTANT で消したカラムを除く)", op: ">", value: 1017}]
+		links:      [{to: "rules.instant-fallback", part: "cases.3", as: "refines"}]
+		source:     {section: "方式の判定", lines: [190, 191]}
 	}
 	"rename-referenced-column": {
 		of:     "ddl"
@@ -101,7 +118,7 @@ rules: {
 		when:   "そのカラムを他のテーブルの外部キーが参照している"
 		then:   "INSTANT にせず、INPLACE で行う"
 		links:  [{to: "rules.alter-method", part: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`", as: "refines"}]
-		source: {section: "方式の判定", lines: [192]}
+		source: {section: "方式の判定", lines: [195]}
 	}
 	"instant-whole-statement": {
 		of:         "ddl"
@@ -112,8 +129,78 @@ rules: {
 		links: [
 			{to: "responsibilities.decide-method", as: "refines"},
 			{to: "rules.alter-method"},
+			{to: "rules.whole-statement-method"},
 		]
-		source: {section: "方式の判定", lines: [193]}
+		source: {section: "方式の判定", lines: [196]}
+	}
+	"whole-statement-method": {
+		of:    "ddl"
+		shape: "ordered-trial"
+		on:    "INSTANT でできない変更が 1 つでもある `ALTER TABLE`"
+		cases: [
+			{when: "COPY でしかできない変更が 1 つでもある", then: "全体を COPY で行う"},
+			{when: "テーブルを作り直す変更 (`ADD COLUMN` と `DROP COLUMN` を含む) が 1 つでもある", then: "INPLACE でテーブルを作り直す"},
+		]
+		otherwise: "INPLACE でテーブルを作り直さずに行う"
+		quantities: [
+			{part: "cases.1", subject: "COPY でしかできない変更の数", op: ">=", value: 1, unit: "つ"},
+			{part: "cases.2", subject: "テーブルを作り直す変更の数", op: ">=", value: 1, unit: "つ"},
+		]
+		links: [
+			{to: "rules.instant-whole-statement", as: "refines"},
+			{to: "rules.alter-method"},
+			{to: "rules.copy-foreign-key-column", from: "cases.1"},
+			{to: "flows.copy", from: "cases.1"},
+			{to: "flows.inplace", from: "cases.2"},
+			{to: "flows.inplace", from: "otherwise"},
+		]
+		source: {section: "方式の判定", lines: [196, 197, 198, 199, 200]}
+	}
+	"method-by-algorithm": {
+		of:     "ddl"
+		shape:  "lookup"
+		on:     "`ALGORITHM` で方式を指定した `ALTER TABLE`"
+		name:   "指定した方式ごとの扱い"
+		keys:   ["`ALGORITHM` の指定"]
+		values: ["扱い"]
+		rows: [
+			{key: ["`ALGORITHM=INSTANT`"], value: ["INSTANT でできない `ALTER TABLE` はエラーにする"]},
+			{
+				key:   ["`ALGORITHM=INPLACE`"]
+				value: ["COPY でしかできない `ALTER TABLE` はエラーにする"]
+				notes: ["INSTANT でできる `RENAME COLUMN` は、INSTANT で行う"]
+			},
+			{key: ["`ALGORITHM=COPY`"], value: ["常に COPY で行う"]},
+		]
+		links: [
+			{to: "responsibilities.decide-method", as: "refines"},
+			{to: "rules.alter-method"},
+			{to: "rules.instant-error", from: "rows.`ALGORITHM=INSTANT`"},
+			{to: "rules.instant-fallback", part: "cases.1", from: "rows.`ALGORITHM=INPLACE`"},
+			{to: "rules.rename-referenced-column", from: "rows.`ALGORITHM=INPLACE`"},
+			{to: "rules.copy-foreign-key-column", from: "rows.`ALGORITHM=COPY`"},
+			{to: "flows.copy", from: "rows.`ALGORITHM=COPY`"},
+		]
+		source: {section: "方式の判定", lines: [201, 202, 203, 204, 205]}
+	}
+	"copy-foreign-key-column": {
+		of:    "ddl"
+		shape: "reaction"
+		on:    "COPY で行う `ALTER TABLE`"
+		when:  "外部キーのカラムか、他のテーブルの外部キーが参照するカラムに、`RENAME COLUMN` か COPY でしかできない `MODIFY COLUMN` を行う"
+		then:  "エラーにする"
+		notes: [
+			"`MODIFY COLUMN` をエラーにするのは、外部キーの検査が有効なとき",
+			"同じ `ALTER TABLE` で消す外部キーのカラムは、検査しない",
+		]
+		links: [
+			{to: "rules.whole-statement-method", part: "cases.1", as: "refines"},
+			{to: "rules.method-by-algorithm", part: "rows.`ALGORITHM=COPY`", as: "refines"},
+			{to: "rules.alter-method"},
+			{to: "rules.add-foreign-key", from: "notes.1"},
+			{to: "flows.copy"},
+		]
+		source: {section: "方式の判定", lines: [206, 207, 208, 209]}
 	}
 	"no-nullability-change": {
 		of:               "ddl"
@@ -121,7 +208,7 @@ rules: {
 		statement:        "NULL を許すかどうかだけを変える変更は持たない"
 		reasons:          [{text: "NULL を持たないため"}]
 		links:            [{to: "rules.alter-method"}]
-		source:           {section: "方式の判定", lines: [199]}
+		source:           {section: "方式の判定", lines: [215]}
 		differsFromMySQL: true
 	}
 	"add-foreign-key": {
@@ -130,8 +217,20 @@ rules: {
 		statement:        "`ADD FOREIGN KEY` は常に COPY で行う"
 		reasons:          [{text: "MineSQL は外部キーの検査を無効にする設定を持たない"}]
 		links:            [{to: "rules.alter-method", part: "rows.`ADD FOREIGN KEY`", as: "refines"}]
-		source:           {section: "方式の判定", lines: [195, 196]}
+		source:           {section: "方式の判定", lines: [211, 212]}
 		differsFromMySQL: true
+	}
+	"add-primary-key": {
+		of:    "ddl"
+		shape: "reaction"
+		on:    "主キーを持つテーブルへの `ADD PRIMARY KEY`"
+		when:  "`DROP PRIMARY KEY` を同時に指定しない"
+		then:  "エラーにする"
+		links: [
+			{to: "rules.alter-method", part: "rows.`ADD PRIMARY KEY`", as: "refines"},
+			{to: "rules.drop-primary-key", part: "rows.2"},
+		]
+		source: {section: "方式の判定", lines: [175]}
 	}
 	"drop-primary-key": {
 		of:         "ddl"
@@ -144,7 +243,7 @@ rules: {
 			{when: ["yes"], then: "INPLACE でテーブルを作り直す"},
 		]
 		links:            [{to: "rules.alter-method", part: "rows.`DROP PRIMARY KEY`", as: "refines"}]
-		source:           {section: "方式の判定", lines: [197, 198]}
+		source:           {section: "方式の判定", lines: [213, 214]}
 		differsFromMySQL: ["rows.1"]
 	}
 	"instant-definition": {
@@ -156,7 +255,7 @@ rules: {
 			{to: "responsibilities.instant", as: "refines"},
 			{to: "elements.dictionary"},
 		]
-		source: {section: "INSTANT", lines: [204]}
+		source: {section: "INSTANT", lines: [220]}
 	}
 	"bump-row-version": {
 		of:         "ddl"
@@ -170,18 +269,23 @@ rules: {
 			{to: "rules.instant-definition"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [205]}
+		source: {section: "INSTANT", lines: [221]}
 	}
 	"keep-default": {
 		of:        "ddl"
 		shape:     "invariant"
 		on:        "INSTANT の `ADD COLUMN`"
 		statement: "追加したカラムの既定値を定義に控える"
+		notes:     ["`DEFAULT` のない NOT NULL のカラムでは、型の暗黙の既定値を控える"]
+		examples: [
+			{part: "notes.1", given: "`INT` のカラム", result: "0"},
+			{part: "notes.1", given: "`VARCHAR` のカラム", result: "空文字列"},
+		]
 		links: [
 			{to: "rules.bump-row-version"},
 			{to: "elements.dictionary"},
 		]
-		source: {section: "INSTANT", lines: [206]}
+		source: {section: "INSTANT", lines: [222, 223]}
 	}
 	"read-old-record": {
 		of:    "ddl"
@@ -193,6 +297,41 @@ rules: {
 			{to: "rules.keep-default"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [207]}
+		source: {section: "INSTANT", lines: [224]}
+	}
+	"update-old-record": {
+		of:    "ddl"
+		shape: "ordered-trial"
+		on:    "主キーを変えない、カラムの追加より前のバージョンのレコードの更新"
+		cases: [{
+			when: "更新するカラムの値がレコードにあり、値の大きさも変わらない"
+			then: "レコードの行バージョンを変えずに、その場で書き換える"
+		}]
+		otherwise: [
+			"レコードを今の行バージョンで書き直す",
+			"レコードに値のなかったカラムには、控えた既定値を書く",
+		]
+		refs: [{kind: "module", target: "011_storage/004_btree"}]
+		links: [
+			{to: "rules.keep-default", from: "otherwise"},
+			{to: "rules.read-old-record"},
+			{to: "elements.btree"},
+		]
+		source: {section: "INSTANT", lines: [225, 226, 227]}
+	}
+	"rebuilt-row-version": {
+		of:         "ddl"
+		shape:      "invariant"
+		on:         "テーブルを作り直す変更 (INPLACE での作り直しと COPY) の後のテーブル"
+		statement:  "行バージョンが 0 で始まり、INSTANT で消したカラムを持たない"
+		quantities: [{part: "statement", subject: "テーブルの行バージョン", value: 0}]
+		refs:       [{kind: "module", target: "011_storage/004_btree"}]
+		links: [
+			{to: "rules.bump-row-version"},
+			{to: "flows.inplace", part: "steps.create-new-table"},
+			{to: "flows.copy", part: "steps.create-intermediate-table"},
+			{to: "elements.btree"},
+		]
+		source: {section: "INSTANT", lines: [228]}
 	}
 }

@@ -28,8 +28,12 @@ export type Frame = {
 
 export type FrameInput = Omit<Frame, "server" | "path" | "rules" | "result"> & {
   path?: Visit[];
-  rules?: readonly string[];
+  /** A rule by its name, or with the row of it that the frame takes. */
+  rules?: readonly (string | RuleRef)[];
 };
+
+/** The row of the limits that hold from the level 1 of the forced recovery on. */
+export const LIMITS_FROM_1: RuleRef = { rule: "force-level-limits", part: "rows.1 以上" };
 
 /** The server an operation works on, and the frames it has shown. */
 export class Trace {
@@ -58,6 +62,7 @@ export class Trace {
   }
 
   show({ path = [], rules = [], ...frame }: FrameInput): void {
-    this.frames.push({ ...frame, path, rules: rules.map((rule) => ({ rule })), server: this.server });
+    const refs = rules.map((rule) => (typeof rule === "string" ? { rule } : rule));
+    this.frames.push({ ...frame, path, rules: refs, server: this.server });
   }
 }

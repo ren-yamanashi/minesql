@@ -165,13 +165,13 @@
     "pages": ["recovery-operate"]
   },
   "rules.force-level": {
-    "pages": ["recovery-overview", "recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions", "recovery-operate"]
   },
   "rules.force-level-effects": {
-    "pages": ["recovery-overview", "recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions", "recovery-operate"]
   },
   "rules.force-level-limits": {
-    "pages": ["recovery-overview", "recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions", "recovery-operate"]
   },
   "rules.read-from-checkpoint": {
     "pages": ["recovery-overview", "recovery-operate"]
@@ -186,16 +186,16 @@
     "pages": ["recovery-questions"]
   },
   "rules.read-only-startup": {
-    "pages": ["recovery-overview", "recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions", "recovery-operate"]
   },
   "rules.read-only-stops-on-recovery": {
-    "pages": ["recovery-overview", "recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions", "recovery-operate"]
   },
   "rules.read-only-write-error": {
-    "pages": ["recovery-overview", "recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions", "recovery-operate"]
   },
   "rules.read-only-no-purge": {
-    "pages": ["recovery-overview", "recovery-questions"]
+    "pages": ["recovery-overview", "recovery-questions", "recovery-operate"]
   },
   "rules.read-redo-every-startup": {
     "pages": ["recovery-overview", "recovery-operate"]

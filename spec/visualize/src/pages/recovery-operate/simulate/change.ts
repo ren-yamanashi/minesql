@@ -14,12 +14,29 @@ import {
   undoPageOf,
 } from "../server";
 import { commitMtr, namesOf, setTransaction, sync } from "./redo";
-import type { Trace } from "./trace";
+import { LIMITS_FROM_1, type Trace } from "./trace";
 
 /** The value says whose change it is: the 2nd change of the transaction 3 writes 302. */
 const valueOf = (by: TransactionId, nth: number): number => by * 100 + nth;
 
+/** Turns the change down, which a startup with a level of the forced recovery or a read-only one makes the server do. */
+function refuse(trace: Trace, by: TransactionId, row: RowId): string {
+  const { force, isReadOnly } = trace.memory;
+  const reasons = [
+    ...(force === 0 ? [] : [`リカバリを強制する段階 ${force} で起動している`]),
+    ...(isReadOnly ? ["読み取り専用で起動している"] : []),
+  ];
+  trace.show({
+    text: `行 ${row} の変更をエラーにする`,
+    note: `${reasons.join("。")}。行も undo ログも変えない`,
+    rules: [...(force === 0 ? [] : [LIMITS_FROM_1]), ...(isReadOnly ? ["read-only-write-error"] : [])],
+    focus: { pages: [pageOf(row)], transactions: [by] },
+  });
+  return `行 ${row} は ${rowOf(trace.server, row).value} のまま変わらない`;
+}
+
 export function change(trace: Trace, by: TransactionId, row: RowId): string {
+  if (trace.memory.force > 0 || trace.memory.isReadOnly) return refuse(trace, by, row);
   const old = rowOf(trace.server, row);
   const nth = undoOf(trace.server, by).records.length + 1;
   const undoPage = undoPageOf(by);
