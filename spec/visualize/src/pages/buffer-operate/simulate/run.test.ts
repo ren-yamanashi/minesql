@@ -938,6 +938,9 @@ describe("run, with another thread", () => {
     ]);
     expect(frames.filter(({ isByOther }) => isByOther)).toHaveLength(4);
     expect(rulesOf(frames)).toEqual(expect.arrayContaining(["lookup-before-register", "registered-meanwhile"]));
+    // THEN the two threads pass between them the steps of a read of the page by one thread
+    expect(stepsOf(frames)).toEqual(stepsOf(run(pool, { kind: "read", page: 9 })));
+    expect(blockOf(last(frames), theirs).accessedAt).toBe(pool.clock);
     expect(last(frames).table[9]).toBe(theirs);
     expect(last(frames).free[0]).toBe(mine);
     expect(frames.at(-1)?.result).toBe(`ブロック ${theirs} のページ 9 を読んだ`);
@@ -990,10 +993,14 @@ describe("run, with another thread", () => {
     const alone = run(pool, { kind: "clean" });
     const frames = run(pool, written);
 
-    // THEN the round alone frees the block
+    // THEN the round alone frees the block, and names the rule of the freed block alone
     expect(last(alone).free).toContain(id);
+    const freed = alone.find((frame) => stepsOf([frame]).includes("to-free")) as Frame;
+    expect(rulesOf([freed])).toEqual(["free-removes-from-table"]);
+    expect(freed.text).toBeUndefined();
     // THEN the other thread pins the block while it is written, and the block stays with its clean page
-    const [entered, left] = frames.filter(({ isByOther }) => isByOther);
+    const others = frames.filter(({ isByOther }) => isByOther);
+    const [entered, left] = [others[0], others.at(-1) as Frame];
     expect(statesOf(frames.slice(frames.indexOf(entered)), id)).toEqual([
       "write/SX/1",
       "none/SX/1",
@@ -1002,7 +1009,17 @@ describe("run, with another thread", () => {
     ]);
     const kept = frames.find((frame) => rulesOf([frame]).includes("stay-in-lru-if-pinned")) as Frame;
     expect(stepsOf([kept])).toEqual(["is-lru:yes", "to-free"]);
+    expect(rulesOf([kept])).toEqual(["stay-in-lru-if-pinned"]);
+    expect(kept.text).toBe(`Pin が増えたブロック ${id} を、フリーリストへ戻さず LRU リストに残す`);
+    expect(kept.note).toContain(`ブロック ${id} は書き出しの間に別のスレッドが Pin を増やしたので、戻さずに`);
     expect(kept.pool.lru).toContain(id);
+    // THEN the read moves the block of the Old Sublist to the head, as an access of a thread does
+    expect(isOld(entered.pool, id)).toBe(true);
+    expect(stepsOf(others)).toEqual(["in-table:yes", "pin-latch", "is-evicted:yes", "is-old:yes", "promote"]);
+    expect(last(frames).lru[0]).toBe(id);
+    // THEN the next round sees the read as work of the server, which the round alone does not leave
+    expect(stepsOf(run(last(frames), { kind: "clean" }))).toContain("is-active:yes");
+    expect(stepsOf(run(last(alone), { kind: "clean" }))).toContain("is-active:no");
     expect(frames.indexOf(left)).toBeGreaterThan(frames.indexOf(kept));
     expect(last(frames).table[page]).toBe(id);
     expect(last(frames).flush).not.toContain(id);
@@ -1015,16 +1032,44 @@ describe("run, with another thread", () => {
     expect(missingEdgesIn(bufferFlows, frames)).toEqual([]);
   });
 
+  it("gives back to the free list the other block of a batch whose first block another thread pinned", () => {
+    // GIVEN two dirty pages within the depth from the tail of the LRU list of a full pool
+    const [freedPage, keptPage] = pagesOf(settled, settled.lru.slice(-3, -1)) as number[];
+    const pool = after(settled, modifies(freedPage, keptPage));
+    const [freed, kept] = [pool.table[freedPage], pool.table[keptPage]];
+
+    // WHEN
+    const frames = run(pool, written);
+
+    // THEN the step that gives the blocks back names both blocks and both rules
+    const given = frames.find((frame) => stepsOf([frame]).includes("to-free")) as Frame;
+    expect(given.text).toBe(`Pin が増えたブロック ${kept} を LRU リストに残し、ブロック ${freed} をフリーリストへ戻す`);
+    expect(given.note).toContain(`ブロック ${freed} からページ ${freedPage} を外し`);
+    expect(rulesOf([given])).toEqual(["free-removes-from-table", "stay-in-lru-if-pinned"]);
+    expect(given.pool.free).toContain(freed);
+    expect(given.pool.table[freedPage]).toBeUndefined();
+    expect(given.pool.lru).toContain(kept);
+    expect(last(frames).table[keptPage]).toBe(kept);
+    expect(problemsOf(last(frames))).toEqual([]);
+    expect(latchProblemsIn(pool, frames)).toEqual([]);
+  });
+
   it("has no other thread read a written page in a round that writes no page from the tail of the LRU list", () => {
-    // GIVEN a pool without a page, and a full pool whose tail is clean
+    // GIVEN a pool without a page, a full pool whose tail is clean, and one whose dirty pages are out of the depth from the tail
+    const apart = after(settled, modifies(1, 2, 3));
 
     // WHEN
     const ofEmpty = run(startPool(), written);
     const ofClean = run(full, written);
+    const ofApart = run(apart, written);
 
     // THEN
-    expect([ofEmpty, ofClean]).toEqual([[], []]);
+    expect([ofEmpty, ofClean, ofApart]).toEqual([[], [], []]);
     expect(run(full, { kind: "clean" })).not.toEqual([]);
+    // THEN the round alone of the last pool writes its pages, all from the flush list
+    const alone = run(apart, { kind: "clean" });
+    expect(Object.keys(last(alone).disk).map(Number)).toEqual([1, 2, 3]);
+    expect(stepsOf(alone)).not.toContain("to-free");
   });
 });
 

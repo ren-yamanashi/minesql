@@ -163,7 +163,7 @@ function readUnit(trace: Trace, unit: Unit, wanted: number): void {
     trace.show({
       path: steps("read-unit"),
       text: `ページ ${page} をバックグラウンドで読み込む`,
-      note: `${from}。${isShort ? "LRU リストの先頭" : "Old Sublist の先頭のブロックの直後"}に入れ、ページテーブルに登録する。${moved}要求されたページではないので、Pin は増やさず、最初にアクセスした時刻も記録しない。読み終えるまで、ブロックの X ラッチを持つ`,
+      note: `${from}。${isShort ? "LRU リストの先頭" : "Old Sublist の先頭のブロックの直後"}に入れ、ページテーブルに登録する。${moved}要求されたページではないので、Pin は増やさず、最初にアクセスした時刻も記録しない。ページを読み込むスレッドは、読み終えるまでブロックの X ラッチを持つ`,
       rules: [
         isShort
           ? { rule: "no-midpoint-while-short" }
