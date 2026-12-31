@@ -58,4 +58,14 @@ export const examples: readonly Example[] = [
     server: from(begin("T1"), change("T1", "insert", INSERTED), end("T1")),
     operations: steps("T1", "commit", COMMIT),
   },
+  {
+    title: "進行中のトランザクションがあるときに BEGIN をする",
+    server: from(begin("T1"), change("T1", "update", SHARED), end("T1")),
+    operations: [begin("T1"), ...steps("T1", "commit", COMMIT)],
+  },
+  {
+    title: "読む前に作った Read View で読む",
+    server: from(begin("T2"), change("T2", "update", SHARED), end("T2")),
+    operations: [{ by: "T1", kind: "begin-with-snapshot" }, ...steps("T2", "commit", COMMIT), read("T1", SHARED)],
+  },
 ];

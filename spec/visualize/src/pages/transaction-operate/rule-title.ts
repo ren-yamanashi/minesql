@@ -3,6 +3,8 @@ import { ruleOf } from "./model-text";
 /** Short names of the rules this page shows that the model gives no name, having only their sentences. */
 const TITLES: Record<string, string> = {
   "begin-does-not-start": "BEGIN を受け取ったとき",
+  "begin-commits-previous": "進行中のトランザクションがあるときの BEGIN",
+  "consistent-snapshot": "START TRANSACTION WITH CONSISTENT SNAPSHOT で始めるとき",
   "start-on-first-use": "トランザクションが始まる時点",
   "start-read-only": "最初の操作が読み取りのときの始まり方",
   "start-read-write": "最初の操作が挿入のときの始まり方",

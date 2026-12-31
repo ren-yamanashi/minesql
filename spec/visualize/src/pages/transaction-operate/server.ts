@@ -37,8 +37,17 @@ export type EndStep =
   | "sync-redo"
   | "back-to-not-started";
 
+/** The statements that put the session in a BEGIN. */
+export type Begin = "begin" | "begin-with-snapshot";
+export const BEGINS: Record<Begin, string> = {
+  begin: "BEGIN",
+  "begin-with-snapshot": "START TRANSACTION WITH CONSISTENT SNAPSHOT",
+};
+
 export type Ending = {
   kind: "commit" | "rollback";
+  /** The statement that the commit comes before, which the session goes on with after the last step. */
+  begin?: Begin;
   /** The row of `commit-without-write-order` for a transaction without an undo log. */
   row?: string;
   steps: readonly EndStep[];

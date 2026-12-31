@@ -186,13 +186,13 @@
     "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.begin-commits-previous": {
-    "pages": ["transaction-overview", "transaction-questions"]
+    "pages": ["transaction-overview", "transaction-questions", "transaction-operate"]
   },
   "rules.start-on-first-use": {
     "pages": ["transaction-operate", "transaction-questions"]
   },
   "rules.consistent-snapshot": {
-    "reason": "Left out: the simulation says that it leaves out the statement, and makes a Read View at the first read without a lock"
+    "pages": ["transaction-operate"]
   },
   "rules.start-read-only": {
     "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]

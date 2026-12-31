@@ -6,12 +6,14 @@ import { examples } from "../examples";
 import { flows, rules } from "../model-text";
 import { ruleTitle } from "../rule-title";
 import { FIRST_VALUE, MAX_RECORDS, type Name, NAMES, ROWS } from "../scale";
-import { isEnding, type Mode, type Server, startServer } from "../server";
+import { isEnding, isReadOnly, type Mode, type Server, startServer } from "../server";
 import { everyOperation, moves, play } from "../testing/play";
 import { after, canRun, type Operation, run, runAll } from "./run";
 import type { Frame } from "./trace";
 
 const begin = (by: Name): Operation => ({ by, kind: "begin" });
+const snapshot = (by: Name): Operation => ({ by, kind: "begin-with-snapshot" });
+const both = (by: Name): Operation[] => [begin(by), snapshot(by)];
 const read = (by: Name, row: number, mode?: Mode): Operation => ({
   by,
   kind: "statement",
@@ -65,6 +67,8 @@ const SCENES: Record<string, string> = {
   "a statement that is undone in a transaction": "statement-rollback-keeps-locks",
   "a statement that is undone outside of BEGIN": "statement-rollback-outside-begin",
   "a rollback of a transaction that wrote": "whole-rollback-bound",
+  "a BEGIN with a transaction in progress": "begin-commits-previous",
+  "a start with a consistent snapshot": "consistent-snapshot",
 };
 
 describe("run", () => {
@@ -184,8 +188,11 @@ describe("run", () => {
         const { id, state, ending } = now.transactions[name];
         if (state === "not-started" || id !== 0) continue;
 
+        // WHEN the steps at which it is read-only, which are not those of the commit before its BEGIN
+        const own = frames.filter(({ server }) => name === operation.by && isReadOnly(server.transactions[name]));
+
         // THEN
-        if (name === operation.by) expect(frames.flatMap(({ path }) => path)).toEqual([]);
+        expect(own.flatMap(({ path }) => path)).toEqual([]);
         expect(now.table.some((one) => one.name === name)).toBe(false);
         expect(now.numbers.some((one) => one.name === name)).toBe(false);
         expect(ending?.steps ?? []).not.toContain("commit-mini-transaction");
@@ -243,6 +250,14 @@ describe("run", () => {
         [begin("T2"), change("T2", "update", 10), begin("T1")],
         "行 10 の値は 100 (ID 253 が書いたバージョン)",
       ],
+      "a change that was committed after a BEGIN, before the first read": [
+        [begin("T1"), change("T2", "update", 10), end("T2"), ...commit("T2", 8)],
+        "行 10 の値は 101 (ID 254 が書いたバージョン)",
+      ],
+      "a change that was committed after a start with a consistent snapshot": [
+        [snapshot("T1"), change("T2", "update", 10), end("T2"), ...commit("T2", 8)],
+        "行 10 の値は 100 (ID 253 が書いたバージョン)",
+      ],
     };
 
     for (const [title, [before, expected]] of Object.entries(cases)) {
@@ -284,6 +299,43 @@ describe("run", () => {
     );
   });
 
+  it("commits the transaction in progress before a BEGIN, and goes on with the BEGIN right after the last step", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      const { by, kind } = operation;
+      const was = before.transactions[by];
+      const isBegin = kind === "begin" || kind === "begin-with-snapshot";
+      const waited = kind === "commit" && !isEnding(now.transactions[by]) ? was.ending?.begin : undefined;
+
+      // WHEN
+      const { state, id, isInBegin, view, ending, ...one } = now.transactions[by];
+
+      // THEN a BEGIN with a transaction in progress begins the commit, and changes nothing else
+      if (isBegin && was.state === "active") {
+        expect([ending?.kind, ending?.begin, ending?.done]).toEqual(["commit", kind, 0]);
+        expect([state, id, isInBegin, view, one.undo, one.locks]).toEqual([
+          "active",
+          was.id,
+          true,
+          was.view,
+          was.undo,
+          was.locks,
+        ]);
+        return;
+      }
+      const entered = isBegin ? kind : waited;
+      if (entered === undefined) return;
+
+      // THEN only the one with a consistent snapshot starts the transaction, with a Read View and without an ID
+      const isStarted = entered === "begin-with-snapshot";
+      expect([isInBegin, ending, state, id]).toEqual([true, undefined, isStarted ? "active" : "not-started", 0]);
+      expect(view).toEqual(
+        isStarted ? { creator: 0, active: now.ids, hiddenFrom: now.counter, numberLimit: now.numberLimit } : undefined,
+      );
+      expect([one.undo, one.locks, one.statement]).toEqual([[], [], undefined]);
+    });
+  });
+
   it("undoes a statement alone down to the savepoint, and keeps the locks and the state", () => {
     return everyOperation(({ operation, before, now }) => {
       // GIVEN
@@ -322,7 +374,7 @@ describe("run", () => {
       fc.property(moves, (list) => {
         // GIVEN
         const passed: Record<Name, Frame[]> = { T1: [], T2: [], T3: [] };
-        play(list, ({ operation, frames, now }) => {
+        play(list, ({ operation, frames, before, now }) => {
           if (operation.kind !== "commit") return;
           const { by } = operation;
           passed[by].push(...frames);
@@ -331,8 +383,8 @@ describe("run", () => {
           // WHEN
           const shown = passed[by].flatMap(({ path }) => path.map(({ step }) => step));
 
-          // THEN
-          const isWritten = now.transactions[by].ending?.steps.includes("write-undo-state");
+          // THEN the end is that of before the last step, since a BEGIN that it came before puts it away
+          const isWritten = before.transactions[by].ending?.steps.includes("write-undo-state");
           expect(shown).toHaveLength(isWritten ? Object.keys(flows.commit.steps).length : 0);
           expect(missingEdgesIn(flows, passed[by])).toEqual([]);
           passed[by] = [];
@@ -402,6 +454,13 @@ describe("run", () => {
       ],
       ["ステートメントだけを戻す", "T1 は進行中のまま、行ロックも持ち続ける", [254], []],
       ["挿入だけのトランザクションは番号を取らない", "T1 のコミットが終わった", [], []],
+      [
+        "進行中のトランザクションがあるときに BEGIN をする",
+        "T1 の次のステートメントが、トランザクションを始める",
+        [],
+        [],
+      ],
+      ["読む前に作った Read View で読む", "行 10 の値は 100 (ID 253 が書いたバージョン)", [], []],
     ]);
   });
 
@@ -451,6 +510,33 @@ describe("run", () => {
         "reuse",
         "sync-after-release durable-commit",
       ],
+      "進行中のトランザクションがあるときに BEGIN をする": [
+        "begin-commits-previous",
+        "number-timing number-before-state one-counter",
+        "number-before-state",
+        "commit-point",
+        "committed-state leave-order stay-in-numbers",
+        "leave-order stay-in-numbers",
+        "release-after-committed",
+        "",
+        "reuse",
+        "sync-after-release durable-commit",
+        "begin-does-not-start",
+      ],
+      "読む前に作った Read View で読む": [
+        "consistent-snapshot read-only-not-in-list",
+        "consistent-snapshot copy-ids smallest-number",
+        "number-timing number-before-state one-counter",
+        "number-before-state",
+        "commit-point",
+        "committed-state leave-order stay-in-numbers",
+        "leave-order stay-in-numbers",
+        "release-after-committed",
+        "",
+        "reuse",
+        "sync-after-release durable-commit",
+        "",
+      ],
     });
   });
 
@@ -492,6 +578,29 @@ describe("run", () => {
         [begin("T1"), read("T1", 10), end("T1")],
         commit("T1", 3),
         [`commit-without-write ${order}/rows.1 committed-state`, `${order}/rows.1`, `${order}/rows.1 reuse`],
+      ],
+      "a BEGIN with a transaction in progress that only had a Read View": [
+        [begin("T1"), read("T1", 10), end("T1")],
+        [begin("T1"), ...commit("T1", 3)],
+        [
+          "begin-commits-previous",
+          `commit-without-write ${order}/rows.1 committed-state`,
+          `${order}/rows.1`,
+          `${order}/rows.1 reuse`,
+          "begin-does-not-start",
+        ],
+      ],
+      "a start with a consistent snapshot with a transaction in progress that such a start began": [
+        [snapshot("T1")],
+        [snapshot("T1"), ...commit("T1", 3)],
+        [
+          "begin-commits-previous",
+          `commit-without-write ${order}/rows.1 committed-state`,
+          `${order}/rows.1`,
+          `${order}/rows.1 reuse`,
+          "consistent-snapshot read-only-not-in-list",
+          "consistent-snapshot copy-ids smallest-number",
+        ],
       ],
       "an exclusive lock without a change": [
         [begin("T1")],
@@ -733,6 +842,24 @@ describe("run", () => {
         [begin("T1"), read("T1", 10), undo("T1")],
         ["戻す undo ログレコードは無い", "このトランザクションの変更で、戻していないものは無い"],
       ],
+      "a BEGIN with a transaction in progress": [
+        [...updated("T1", 10), begin("T1")],
+        [
+          "BEGIN を受け取り、進行中のトランザクションのコミットを始める",
+          "進行中のトランザクションがあるので、BEGIN の前にコミットする",
+        ],
+      ],
+      "a start with a consistent snapshot with a transaction in progress": [
+        [...updated("T1", 10), snapshot("T1")],
+        [
+          "START TRANSACTION WITH CONSISTENT SNAPSHOT を受け取り、進行中のトランザクションのコミットを始める",
+          "進行中のトランザクションがあるので、START TRANSACTION WITH CONSISTENT SNAPSHOT の前にコミットする",
+        ],
+      ],
+      "the BEGIN after the last step of the commit before it": [
+        [...updated("T1", 10), begin("T1"), ...commit("T1", 8)],
+        ["BEGIN を受け取る", "ストレージエンジンのトランザクションは、まだ始まらない。状態は未開始のまま"],
+      ],
     };
 
     for (const [title, [list, expected]] of Object.entries(cases)) {
@@ -767,6 +894,30 @@ describe("run", () => {
           [
             "Read View を作る",
             "ID の配列 [] をコピーする。トランザクション番号の下限は、番号の一覧が空になった時点の、次に払い出す値 254",
+          ],
+        ],
+      ],
+      "a start with a consistent snapshot": [
+        updated("T2", 10),
+        snapshot("T1"),
+        [
+          [
+            "START TRANSACTION WITH CONSISTENT SNAPSHOT を受け取り、T1 のトランザクションを始める",
+            "BEGIN と違い、最初のステートメントを待たずに始める。読み書きに切り替わっていないので、ID は 0 のまま。一覧に入らない",
+          ],
+          [
+            "Read View を作る",
+            "ID の配列 [254] をコピーする。トランザクション番号の下限は、番号の一覧が空になった時点の、次に払い出す値 254",
+          ],
+        ],
+      ],
+      "a read after a start with a consistent snapshot": [
+        [snapshot("T1")],
+        read("T1", 10),
+        [
+          [
+            "行 10 の、Read View から見えるバージョンを読む",
+            "前に作った Read View を使う。最も新しいバージョンが見える",
           ],
         ],
       ],
@@ -877,21 +1028,22 @@ describe("run", () => {
     const shared = [begin("T1"), read("T1", 10, "S"), end("T1"), begin("T2"), read("T2", 10, "S"), end("T2")];
     const cases: [Operation[], Operation[]][] = [
       [[], [end("T1"), undo("T1"), goOn("T1"), ...commit("T1"), ...rollBack("T1"), change("T1", "insert", 40)]],
-      [[begin("T1")], [begin("T1"), ...commit("T1"), ...rollBack("T1"), read("T1", 30), change("T1", "insert", 60)]],
+      [[begin("T1")], [...both("T1"), ...commit("T1"), ...rollBack("T1"), read("T1", 30), change("T1", "insert", 60)]],
       [
         [begin("T1"), change("T1", "update", 10), begin("T2"), change("T2", "update", 10)],
-        [begin("T1"), ...commit("T1"), read("T1", 10), goOn("T2"), end("T2"), undo("T2"), ...rollBack("T2")],
+        [...both("T1"), ...commit("T1"), read("T1", 10), goOn("T2"), end("T2"), undo("T2"), ...rollBack("T2")],
       ],
       [
         [begin("T1"), change("T1", "update", 10), end("T1"), ...commit("T1")],
-        [...rollBack("T1"), begin("T1"), read("T1", 10), end("T1")],
+        [...rollBack("T1"), ...both("T1"), read("T1", 10), end("T1")],
       ],
+      [[snapshot("T1")], [end("T1"), undo("T1"), goOn("T1")]],
       [
         [begin("T1"), ...changes],
         [change("T1", "update", 20), change("T1", "insert", 50)],
       ],
       [[...shared, change("T1", "update", 10)], [change("T2", "update", 10)]],
-      [[begin("T1"), read("T1", 10), end("T1")], [begin("T1")]],
+      [[begin("T1"), read("T1", 10)], both("T1")],
     ];
 
     for (const [before, refused] of cases) {

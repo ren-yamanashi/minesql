@@ -34,6 +34,7 @@ function operationOf(server: Server, move: Move): Operation | undefined {
 export const moves: fc.Arbitrary<Move[]> = fc.array(
   fc.oneof(
     { weight: 10, arbitrary: ofKind("begin") },
+    { weight: 2, arbitrary: ofKind("begin-with-snapshot") },
     { weight: 12, arbitrary: fc.record({ by, kind: fc.constant("read" as const), isShared, mode }) },
     {
       weight: 8,
