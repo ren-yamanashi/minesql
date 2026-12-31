@@ -14,8 +14,8 @@ describe("graphAt", () => {
     expect(opening.map(({ id }) => id).sort()).toEqual(Object.keys(models).map(boxIdOf).sort());
     expect(opening.map(({ look }) => look)).toEqual(opening.map(() => "element"));
     expect(boxes).toContainEqual({
-      id: "011_storage/001_boundary",
-      name: "サーバーから見たストレージエンジン",
+      id: "006_dictionary",
+      name: "データディクショナリ",
       look: "outside",
       opens: false,
     });
@@ -72,11 +72,11 @@ describe("graphAt", () => {
   });
 
   it("leads from the box of another module to the diagram of that module, if it has a model", () => {
-    // GIVEN: a module whose diagram has the box of the server, whose module has no model
-    const recovery = "011_storage/011_recovery";
+    // GIVEN: a module whose diagram has the box of the internal session, whose module has no model
+    const transaction = "011_storage/009_transaction";
 
     // WHEN
-    const [{ boxes }, { boxes: others }] = [BUFFER, recovery].map((module) => graphAt(boxIdOf(module)));
+    const [{ boxes }, { boxes: others }] = [BUFFER, transaction].map((module) => graphAt(boxIdOf(module)));
 
     // THEN
     const leadOf = (element: string) => boxes.find(({ id }) => id === inModule(BUFFER, element))?.leads;
@@ -84,7 +84,7 @@ describe("graphAt", () => {
     expect(leadOf("tablespace")).toBe(boxIdOf("011_storage/002_tablespace"));
     expect(leadOf("miniTransaction")).toBeUndefined();
     expect(leadOf("buffer")).toBeUndefined();
-    const withoutModel = others.find(({ id }) => id === inModule(recovery, "server"));
+    const withoutModel = others.find(({ id }) => id === inModule(transaction, "internalSession"));
     expect(withoutModel?.look).toBe("outside");
     expect(withoutModel?.leads).toBeUndefined();
   });
