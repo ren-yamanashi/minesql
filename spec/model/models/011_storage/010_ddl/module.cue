@@ -76,7 +76,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [32, 33, 34]},
-			{section: "DDL ログ", lines: list.Concat([[62, 63, 64, 80], list.Range(84, 93, 1)])},
+			{section: "DDL ログ", lines: list.Concat([[62, 63, 64, 79], list.Range(83, 92, 1)])},
 		]
 		differsFromMySQL: ["kinds"]
 	}

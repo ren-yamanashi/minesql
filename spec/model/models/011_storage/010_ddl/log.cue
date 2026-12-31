@@ -64,7 +64,7 @@ rules: {
 			{to: "flows.create-table"},
 			{to: "flows.drop-table"},
 		]
-		source: {section: "DDL ログ", lines: list.Concat([list.Range(66, 73, 1), [129], list.Range(136, 139, 1), list.Range(142, 146, 1), list.Range(147, 155, 1)])}
+		source: {section: "DDL ログ", lines: list.Concat([list.Range(66, 73, 1), [128], list.Range(136, 139, 1), list.Range(142, 146, 1), list.Range(147, 155, 1)])}
 	}
 	"kinds-by-operation": {
 		of:     "ddl.log.record"
@@ -94,7 +94,7 @@ rules: {
 			{to: "elements.ddl.log.record", part: "kinds.内部形式の名前の変更", from: "rows.作成と名前の変更の操作"},
 			{to: "elements.ddl.log.record", part: "kinds.内部形式の破棄", from: "rows.作成と名前の変更の操作"},
 		]
-		source: {section: "DDL ログ", lines: [118, 119, 121, 122]}
+		source: {section: "DDL ログ", lines: [117, 118, 120, 121]}
 	}
 	"skip-incomplete-index": {
 		of:        "ddl.log.record"
@@ -108,7 +108,7 @@ rules: {
 			{to: "elements.ddl.index", part: "attributes.作成の状態"},
 			{to: "rules.index-states"},
 		]
-		source: {section: "DDL ログ", lines: [120]}
+		source: {section: "DDL ログ", lines: [119]}
 	}
 	"record-kinds": {
 		of:         "ddl.log.record"
@@ -157,7 +157,7 @@ rules: {
 		]
 		source: [
 			{section: "構成要素", lines: [36]},
-			{section: "DDL ログ", lines: [94, 95, 96]},
+			{section: "DDL ログ", lines: [93, 94, 95]},
 		]
 	}
 	"record-contents": {
@@ -185,7 +185,7 @@ rules: {
 			{to: "rules.replay-format-at-startup"},
 			{to: "elements.recovery", from: "rows.動的メタデータの控えの削除"},
 		]
-		source: {section: "DDL ログ", lines: list.Concat([[98], list.Range(102, 108, 1), list.Range(111, 117, 1)])}
+		source: {section: "DDL ログ", lines: list.Concat([[97], list.Range(101, 107, 1), list.Range(110, 116, 1)])}
 	}
 	"replay-free-tree": {
 		of:    "ddl.log.record"
@@ -198,7 +198,7 @@ rules: {
 			{to: "elements.ddl.log.record", part: "attributes.index_id", from: "when"},
 			{to: "elements.btree"},
 		]
-		source: {section: "DDL ログ", lines: [117]}
+		source: {section: "DDL ログ", lines: [116]}
 	}
 	"replay-missing-tablespace": {
 		of:    "ddl.log.record"
@@ -211,7 +211,7 @@ rules: {
 			{to: "rules.record-contents", part: "rows.ファイルの名前の変更", as: "refines"},
 			{to: "elements.page"},
 		]
-		source: {section: "DDL ログ", lines: [124]}
+		source: {section: "DDL ログ", lines: [123]}
 	}
 	"rename-names": {
 		of:        "ddl.log.record"
@@ -224,7 +224,7 @@ rules: {
 			{to: "elements.ddl.log.record", part: "attributes.new_file_path"},
 			{to: "flows.rename-table"},
 		]
-		source: {section: "DDL ログ", lines: [125, 126]}
+		source: {section: "DDL ログ", lines: [124, 125]}
 	}
 	"discard-name": {
 		of:        "ddl.log.record"
@@ -232,7 +232,7 @@ rules: {
 		on:        "内部形式の破棄の記録"
 		statement: "new_file_path にテーブルの名前を入れる"
 		links:     [{to: "elements.ddl.log.record", part: "attributes.new_file_path"}]
-		source:    {section: "DDL ログ", lines: [127]}
+		source:    {section: "DDL ログ", lines: [126]}
 	}
 	"replay-format-at-startup": {
 		of:        "ddl.log.record"
@@ -244,7 +244,7 @@ rules: {
 			{to: "elements.ddl.log.record", part: "kinds.内部形式の名前の変更"},
 			{to: "elements.ddl.log.record", part: "kinds.内部形式の破棄"},
 		]
-		source: {section: "DDL ログ", lines: [128]}
+		source: {section: "DDL ログ", lines: [127]}
 	}
 	"replay-order": {
 		of:        "ddl.log"
@@ -255,7 +255,7 @@ rules: {
 			{to: "rules.record-id"},
 			{to: "elements.ddl.log.record", part: "attributes.id"},
 		]
-		source: {section: "DDL ログ", lines: [73, 97]}
+		source: {section: "DDL ログ", lines: [73, 96]}
 	}
 	"replay-after-commit": {
 		of:        "ddl.log"
@@ -276,17 +276,12 @@ rules: {
 		source: {section: "DDL ログ", lines: [74, 75]}
 	}
 	"replay-failure": {
-		of:       "ddl.log"
-		shape:    "reaction"
-		on:       "DDL のコミットかロールバックの後の再生"
-		when:     "再生に失敗する"
-		then:     ["ステートメントを失敗にしない", "再生に失敗した記録も消すので、その操作は後の再生でもやり直さない"]
-		examples: [{part: "then.2", given: "ファイルの削除の再生に失敗する", result: "データファイルは残る"}]
-		links: [
-			{to: "rules.replay-after-commit", as: "refines"},
-			{to: "rules.replay-one-by-one", from: "then.2"},
-		]
-		source: {section: "DDL ログ", lines: [76, 77]}
+		of:        "ddl.log"
+		shape:     "invariant"
+		on:        "DDL のコミットかロールバックの後の再生"
+		statement: "再生の失敗は、ステートメントを失敗にしない"
+		links:     [{to: "rules.replay-after-commit", as: "refines"}]
+		source:    {section: "DDL ログ", lines: [76]}
 	}
 	"replay-at-startup": {
 		of:        "ddl.log"
@@ -299,27 +294,34 @@ rules: {
 			{to: "rules.replay-one-by-one"},
 			{to: "elements.recovery"},
 		]
-		source: {section: "DDL ログ", lines: [78]}
+		source: {section: "DDL ログ", lines: [77]}
 	}
 	"replay-one-by-one": {
 		of:        "ddl.log"
 		shape:     "invariant"
 		on:        "再生"
-		statement: "記録を 1 件再生するたびに、別のトランザクションでその記録を消してコミットする"
+		statement: "記録を 1 件再生するたびに、再生に失敗したときも、別のトランザクションでその記録を消してコミットする"
 		sequence:  ["記録を 1 件再生する", "別のトランザクションでその記録を消してコミットする"]
-		reasons:   [{text: "まとめて再生してから消すと、途中で止まった後の再生で操作を繰り返してしまう"}]
-		notes:     ["記録 1 件の再生は、繰り返しても結果が変わらない"]
+		reasons: [
+			{text: "まとめて再生してから消すと、途中で止まった後の再生で操作を繰り返してしまう"},
+			{kind: "consequence", when: "再生に失敗したとき", text: "その操作は後の再生でもやり直さない"},
+		]
+		notes: ["記録 1 件の再生は、繰り返しても結果が変わらない"]
 		examples: [{
 			title:  "作り直したテーブルを戻すとき"
 			given:  "まとめて再生してから消す"
 			steps:  ["新しいファイルを消す", "控えたファイルの名前を元に戻す", "両方を終えて記録が残ったまま止まる"]
 			result: "次の再生で元に戻したファイルを消してしまう"
+		}, {
+			part:   "reasons.2"
+			given:  "データファイルの削除に失敗する"
+			result: "データファイルは残る"
 		}]
 		links: [
 			{to: "rules.replay-order"},
 			{to: "rules.record-contents"},
 		]
-		source: {section: "DDL ログ", lines: [131, 132, 133, 134, 135]}
+		source: {section: "DDL ログ", lines: [130, 131, 132, 133, 134, 135]}
 	}
 	"print-replay": {
 		of:               "ddl.log"
@@ -327,7 +329,7 @@ rules: {
 		on:               "再生"
 		statement:        "再生の中身をエラーログに出すかは、サーバーの設定ファイルの値で持つ"
 		notes:            ["既定は出さない"]
-		source:           {section: "DDL ログ", lines: [79, 158]}
+		source:           {section: "DDL ログ", lines: [78, 158]}
 		differsFromMySQL: ["statement"]
 	}
 	"transaction-start": {

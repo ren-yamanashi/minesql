@@ -123,13 +123,11 @@ export function removeRecord(trace: Trace, { id, kind, space }: LogRecord): void
   const log = trace.server.log.filter((one) => one.id !== id);
   const isFailed =
     kind === "ファイルの削除" && trace.server.files.some((file) => file.space === space && file.isLeft === true);
-  // At the startup no statement waits for the replay
-  const failed: RuleRef[] = isFailed && trace.server.phase !== "starting" ? [{ rule: "replay-failure" }] : [];
   const rest = log.length > 0 ? `残る記録は ${log.length} 件` : "再生する記録は、もう無い";
   trace.set({ log });
   trace.show({
     text: "別のトランザクションで、再生した記録を消してコミットする",
     note: isFailed ? `再生に失敗した記録も消すので、ファイルの削除をやり直さない。${rest}` : rest,
-    rules: [{ rule: "replay-one-by-one" }, ...failed],
+    rules: [{ rule: "replay-one-by-one" }],
   });
 }

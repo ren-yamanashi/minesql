@@ -169,9 +169,21 @@ describe("run", { timeout: 60_000 }, () => {
 
       // THEN
       const isAtEnd = isReplay && isFailed && before.phase === "replaying";
-      // The failure, and the removal of its record, which a crash prevents
-      const expected = frames.map((_, at) => isAtEnd && (at === 0 || (at === 1 && operation.kind === "replay")));
-      expect(shown).toEqual(expected);
+      expect(shown).toEqual(frames.map((_, at) => isAtEnd && at === 0));
+    });
+  });
+
+  it("shows the rule on the removal of a record when a replay removes one, failed or not, at the startup too", () => {
+    return everyOperation(({ operation, frames, before }) => {
+      // GIVEN
+      const isReplay = operation.kind === "replay" || operation.kind === "replay and crash";
+      const sizes = [before, ...frames.map(({ server }) => server)].map(({ log }) => log.length);
+
+      // WHEN
+      const shown = frames.map(({ rules: own = [] }) => own.some(({ rule }) => rule === "replay-one-by-one"));
+
+      // THEN
+      expect(shown).toEqual(frames.map((_, at) => isReplay && sizes[at + 1] < sizes[at]));
     });
   });
 
@@ -341,7 +353,7 @@ describe("run", { timeout: 60_000 }, () => {
         "transaction-sync write-by-operation/rows.1",
         "replay-after-commit",
         "replay-order record-contents/rows.2 replay-failure",
-        "replay-one-by-one replay-failure",
+        "replay-one-by-one",
         "record-contents/rows.4",
         "replay-one-by-one",
       ]);
