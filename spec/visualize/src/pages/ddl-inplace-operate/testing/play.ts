@@ -1,14 +1,14 @@
 import * as fc from "fast-check";
-import { MAX_KEY, NAMES } from "../scale";
+import { KEY_STEP, MAX_KEY, NAMES } from "../scale";
 import { type Server, startServer } from "../server";
 import { canRun, type Operation, run } from "../simulate/run";
 import type { Frame } from "../simulate/trace";
 import { ByRules } from "./by-rules";
 
 const by = fc.constantFrom(...NAMES);
-const key = fc.integer({ min: 1, max: MAX_KEY });
+const key = fc.integer({ min: 1, max: MAX_KEY / KEY_STEP }).map((steps) => steps * KEY_STEP);
 // A few values, so that rows with the same value and changes back to an old value are drawn too
-const value = fc.integer({ min: 1, max: 6 }).map((tens) => tens * 10);
+const value = fc.integer({ min: 1, max: 6 }).map((tens) => tens * 10 + 5);
 
 const operation: fc.Arbitrary<Operation> = fc.oneof(
   { weight: 5, arbitrary: fc.constant({ kind: "advance" as const }) },

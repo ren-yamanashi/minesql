@@ -6,7 +6,7 @@ import type { Trace } from "./trace";
 export function begin(trace: Trace, by: SessionId, level: Level): void {
   trace.set({ sessions: { ...trace.server.sessions, [by]: { level, id: 0, next: 0, locked: [] } } });
   trace.show({
-    text: `セッション ${by} で、${level} のトランザクションを始める`,
+    text: `${by} を、${level} で始める`,
     note: `ID は最初の変更で払い出す。Read View は、${level === "REPEATABLE READ" ? "" : "ステートメントごとに"}最初の Consistent Read で作る`,
     rules: [{ rule: "view-creation", part: `rows.${level}` }],
     focus: { sessions: [by] },
@@ -58,7 +58,7 @@ export function finish(trace: Trace, by: SessionId, isRollback: boolean): void {
             "dispose-insert-undo",
             "back-to-not-started",
           ),
-    text: id === 0 ? `セッション ${by} のトランザクションを終える` : `トランザクション ${id} を終える`,
+    text: id === 0 ? `${by} を終える` : `トランザクション ${id} を終える`,
     note:
       id === 0
         ? `書き込んでいないので、トランザクション番号を取らない。${closed}`

@@ -22,7 +22,7 @@ function switchToWrite(trace: Trace, by: SessionId): void {
   trace.setTransaction(by, { id, segment, view: view && { ...view, creator: id } });
   trace.set({ counter: id + 1, nextSegment: segment === SEGMENTS[0] ? SEGMENTS[1] : SEGMENTS[0] });
   trace.show({
-    text: `セッション ${by} のトランザクションに、ID ${id} を払い出す`,
+    text: `${by} に、ID ${id} を払い出す`,
     note:
       `最初の変更なので、読み書きに切り替える。undo テーブルスペース ${segment + 1} のロールバックセグメントを使う` +
       (view === undefined ? "" : "。自分の変更が見えるように、Read View を作ったトランザクションの ID も書き換える"),

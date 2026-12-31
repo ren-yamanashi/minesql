@@ -1,9 +1,9 @@
 /** The rows of the table by their primary keys, whether the table has them or not. */
-export const ROWS = [1, 2, 3, 4] as const;
+export const ROWS = [10, 20, 30, 40] as const;
 export type RowId = (typeof ROWS)[number];
 
-/** The sessions that the reader operates, each with one transaction at a time. */
-export const SESSIONS = ["A", "B", "C"] as const;
+/** The transactions that the reader operates, each the one of a session. */
+export const SESSIONS = ["T1", "T2", "T3"] as const;
 export type SessionId = (typeof SESSIONS)[number];
 
 /** The rollback segments, one in each undo tablespace. */
@@ -13,9 +13,9 @@ export type SegmentId = (typeof SEGMENTS)[number];
 /** What this page leaves out or fixes, against the specification. */
 export const scaled: { name: string; real: string; here: string }[] = [
   {
-    name: "行とセッションの数",
+    name: "行とトランザクションの数",
     real: "決まった数は無い",
-    here: "主キーが 1〜4 の行と、3 つのセッションだけを扱う",
+    here: "トランザクションは 3 つ。行は、主キーが 10、20、30、40 のものだけを扱う",
   },
   {
     name: "トランザクションの始め方",

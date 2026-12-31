@@ -41,7 +41,7 @@ const SETTINGS: readonly Setting[] = [0, 1, 2];
 
 export function Controls({ server, onRun, onReset, onExample }: Props) {
   const [by, setBy] = useState<TransactionId>(1);
-  const [row, setRow] = useState<RowId>("a");
+  const [row, setRow] = useState<RowId>(10);
   const [asked, setAsked] = useState<PageId>("page4");
   const [setting, setSetting] = useState<Setting>(1);
   const dirty = server.memory === undefined ? [] : dirtyPages(server.memory);

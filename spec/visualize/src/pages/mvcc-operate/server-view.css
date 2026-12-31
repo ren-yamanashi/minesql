@@ -4,17 +4,17 @@
   --by-surface: var(--surface-muted);
 }
 
-:is(.mvcc-server, .mvcc-operate-legend) .is-by-A {
+:is(.mvcc-server, .mvcc-operate-legend) .is-by-T1 {
   --by: #2f6fbf;
   --by-surface: #dfebfa;
 }
 
-:is(.mvcc-server, .mvcc-operate-legend) .is-by-B {
+:is(.mvcc-server, .mvcc-operate-legend) .is-by-T2 {
   --by: #14776a;
   --by-surface: #d9f0ea;
 }
 
-:is(.mvcc-server, .mvcc-operate-legend) .is-by-C {
+:is(.mvcc-server, .mvcc-operate-legend) .is-by-T3 {
   --by: #8a4fa8;
   --by-surface: #f1e4f7;
 }
@@ -203,7 +203,7 @@
   outline-offset: -1px;
 }
 
-.mvcc-operate-legend li:is(.is-by-A, .is-by-B, .is-by-C, .is-ended)::before {
+.mvcc-operate-legend li:is(.is-by-T1, .is-by-T2, .is-by-T3, .is-ended)::before {
   border: 1px solid var(--by);
   background: var(--by-surface);
 }

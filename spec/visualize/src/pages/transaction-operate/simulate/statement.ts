@@ -1,4 +1,4 @@
-import type { Name } from "../scale";
+import { KEY_STEP, type Name } from "../scale";
 import { type ReadView, sees, type Statement } from "../server";
 import { start, switchToReadWrite } from "./start";
 import { takeLock } from "./lock";
@@ -63,7 +63,7 @@ export function workOnRow(trace: Trace, name: Name, statement: Statement): void 
   });
   if (kind === "insert") {
     trace.set(name, { locks: [...trace.of(name).locks, { row, kind: "implicit" }] });
-    trace.update({ nextRow: row + 1 });
+    trace.update({ nextRow: row + KEY_STEP });
   } else {
     trace.update({ rows: { ...trace.server.rows, [row]: [{ value: versions[0].value + 1, by: id }, ...versions] } });
   }

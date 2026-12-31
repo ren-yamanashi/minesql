@@ -62,7 +62,7 @@ function Crash({ state, label }: Props) {
   );
 }
 
-const OWNERS = ["A", "B", "A", "B"];
+const OWNERS = ["T1", "T2", "T1", "T2"];
 
 /** The redo log records of two transactions in the order they were written, with what their heads hold. */
 function Mixed() {
@@ -72,7 +72,7 @@ function Mixed() {
       height={132}
       label="redo ログレコードの先頭の欄からは、どのトランザクションの変更かが分からない"
     >
-      <Label x={10} y={16} text="2 つのトランザクション A と B の redo ログレコード (書いた順)" anchor="start" />
+      <Label x={10} y={16} text="2 つのトランザクション T1 と T2 の redo ログレコード (書いた順)" anchor="start" />
       {OWNERS.map((owner, at) => (
         <g key={`${owner}${at}`}>
           <Label x={75 + at * 136} y={38} text={`${owner} の変更`} isMuted />

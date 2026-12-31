@@ -52,17 +52,17 @@ const passes = (frames: readonly Frame[], step: string, answer?: string): boolea
 describe("run", () => {
   it("行の変更は、undo ページの変更を先に記録し、データファイルのページを変えない", () => {
     // WHEN
-    const server = last(run(startServer(), change(1, "a")));
+    const server = last(run(startServer(), change(1, 10)));
 
     // THEN
     expect(memoryOf(server).log.map(({ page }) => page)).toEqual(["undo1", "page4"]);
-    expect(valuesOf(server)).toEqual([101, 20, 30, 40]);
+    expect(valuesOf(server)).toEqual([101, 25, 35, 45]);
     expect(server.disk).toEqual(startServer().disk);
   });
 
   it("コミットは、2 つの redo ログレコードと区切りを書き、最後まで同期されると完了を返す", () => {
     // GIVEN
-    const waiting = after(startServer(), [change(1, "a"), sync, commit(1)]);
+    const waiting = after(startServer(), [change(1, 10), sync, commit(1)]);
 
     // WHEN
     const [middle, whole] = [
@@ -77,12 +77,12 @@ describe("run", () => {
 
   it("ほかのトランザクションが変えて、まだ終わっていない行は変えられない", () => {
     // GIVEN
-    const active = after(startServer(), [change(1, "a"), sync]);
+    const active = after(startServer(), [change(1, 10), sync]);
     const restored = after(active, [crash, start]);
 
     // WHEN
     const canChange = [active, restored, after(active, [commit(1)]), after(restored, [rollback])].map((server) =>
-      canRun(server, change(2, "a")),
+      canRun(server, change(2, 10)),
     );
 
     // THEN
@@ -91,17 +91,17 @@ describe("run", () => {
 
   it("クラッシュの後は、起動だけができる", () => {
     // WHEN
-    const crashed = after(startServer(), [change(1, "a"), crash]);
+    const crashed = after(startServer(), [change(1, 10), crash]);
 
     // THEN
     expect(crashed.memory).toBeUndefined();
-    expect(run(crashed, change(1, "b"))).toEqual([]);
+    expect(run(crashed, change(1, 20))).toEqual([]);
     expect(canRun(crashed, start)).toBe(true);
   });
 
   it("チェックポイントは、ダーティーページの最初の変更の手前まで進み、ダーティーページが無ければ今の LSN まで進む", () => {
     // GIVEN ページ 4 だけがダーティーページとして残る
-    const server = after(startServer(), [change(1, "a"), write("undo1")]);
+    const server = after(startServer(), [change(1, 10), write("undo1")]);
 
     // WHEN
     const [behind, whole] = [[checkpoint], [write("page4"), checkpoint]].map((list) => after(server, list));
@@ -112,42 +112,42 @@ describe("run", () => {
 
   const outcomes: Record<string, { values: number[]; states: string[]; shows: string[] }> = {
     "コミットした変更は残り、していない変更は消える": {
-      values: [101, 20, 30, 40],
+      values: [101, 25, 35, 45],
       states: ["ended", "rolled-back", "idle"],
       shows: ["apply-by-page-lsn", "restored-state", "rollback-as-usual"],
     },
     コミットの同期の前にクラッシュした: {
-      values: [101, 20, 30, 40],
+      values: [101, 25, 35, 45],
       states: ["restored", "idle", "idle"],
       shows: ["implicit-lock"],
     },
     コミットを区切りまで読めない: {
-      values: [101, 20, 30, 40],
+      values: [101, 25, 35, 45],
       states: ["restored", "idle", "idle"],
       shows: ["complete-mini-transaction-only"],
     },
     データファイルに先に届いた変更を戻す: {
-      values: [10, 20, 30, 40],
+      values: [15, 25, 35, 45],
       states: ["rolled-back", "idle", "idle"],
       shows: ["rollback-active-whole", "rollback-as-usual"],
     },
     もうページに入っている変更を適用しない: {
-      values: [103, 102, 30, 40],
+      values: [103, 102, 35, 45],
       states: ["ended", "idle", "idle"],
       shows: ["apply-by-page-lsn"],
     },
     破損したページをコピーで直す: {
-      values: [101, 102, 30, 40],
+      values: [101, 102, 35, 45],
       states: ["ended", "idle", "idle"],
       shows: ["repair-from-copy"],
     },
     "正常終了 (設定 1) の後に起動する": {
-      values: [101, 20, 201, 40],
+      values: [101, 25, 201, 45],
       states: ["ended", "restored", "idle"],
       shows: ["recovery-needed", "rollback-rest-background"],
     },
     "正常終了 (設定 2) の後に起動する": {
-      values: [101, 20, 30, 40],
+      values: [101, 25, 35, 45],
       states: ["ended", "idle", "idle"],
       shows: ["collect-by-page"],
     },
@@ -177,7 +177,7 @@ describe("run", () => {
 
     // THEN
     expect(statesOf(server)[1]).toBe("restored");
-    expect(valuesOf(stopped)).toEqual([101, 20, 30, 40]);
+    expect(valuesOf(stopped)).toEqual([101, 25, 35, 45]);
     expect(historyOf(stopped)).toEqual([]);
     expect(passes(started, "is-needed", "no")).toBe(true);
     expect(statesOf(last(started))).toEqual(["ended", "ended", "idle"]);
@@ -185,20 +185,20 @@ describe("run", () => {
 
   it("undo ログだけがディスクに届いた変更は、行を戻さずに飛ばす", () => {
     // GIVEN undo ログレコードは同期され、行の変更は同期の前に失われる
-    const server = after(startServer(), [change(1, "a"), syncOne, crash, start]);
+    const server = after(startServer(), [change(1, 10), syncOne, crash, start]);
 
     // WHEN
     const frames = run(server, rollback);
 
     // THEN
     expect(frames[0].text).toContain("飛ばす");
-    expect(valuesOf(last(frames))).toEqual([10, 20, 30, 40]);
+    expect(valuesOf(last(frames))).toEqual([15, 25, 35, 45]);
     expect(statesOf(last(frames))[0]).toBe("rolled-back");
   });
 
   it("最後の結果に、残った変更と戻した変更をトランザクションごとに出す", () => {
     // GIVEN トランザクション 1 はコミットし、2 は進行中で、3 は何も同期していない
-    const server = after(startServer(), [change(1, "a"), commit(1), change(2, "c"), sync, change(3, "d"), crash]);
+    const server = after(startServer(), [change(1, 10), commit(1), change(2, 30), sync, change(3, 40), crash]);
 
     // WHEN
     const started = run(server, start);
@@ -206,7 +206,7 @@ describe("run", () => {
 
     // THEN
     expect(started.at(-1)?.result).toBe(
-      "トランザクション 1 の変更は残った (a = 101)。トランザクション 2 の変更は、これから戻す。トランザクション 3 の変更は、redo ログがディスクに届いていなかったので消えた。次に「バックグラウンドで 1 つ戻す」を押すと戻る",
+      "トランザクション 1 の変更は残った (行 10 は 101)。トランザクション 2 の変更は、これから戻す。トランザクション 3 の変更は、redo ログがディスクに届いていなかったので消えた。次に「バックグラウンドで 1 つ戻す」を押すと戻る",
     );
     expect(rolledBack.at(-1)?.result).toContain("トランザクション 2 の変更は、コミットが済んでいなかったので戻した");
     expect(rolledBack.at(-1)?.result).not.toContain("次に");
@@ -284,7 +284,7 @@ class Expected {
   }
 
   values(): number[] {
-    return ROWS.map((name, at) => this.changes.findLast((one) => one.row === name)?.value ?? (at + 1) * 10);
+    return ROWS.map((name, at) => this.changes.findLast((one) => one.row === name)?.value ?? (at + 1) * 10 + 5);
   }
 }
 

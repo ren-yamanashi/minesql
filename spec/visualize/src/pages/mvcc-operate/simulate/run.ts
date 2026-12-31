@@ -20,8 +20,8 @@ export type Operation =
 /** What the operation is called where "ときの処理" follows. */
 export function operationText(operation: Operation): string {
   if (operation.kind === "purge") return "パージを 1 回進める";
+  if (operation.kind === "begin") return `${operation.by} を始める`;
   const what = {
-    begin: () => "トランザクションを始める",
     commit: () => "コミットする",
     rollback: () => "ロールバックする",
     read: (row: RowId) => `行 ${row} を読む`,
@@ -29,7 +29,7 @@ export function operationText(operation: Operation): string {
     update: (row: RowId) => `行 ${row} を更新する`,
     delete: (row: RowId) => `行 ${row} を削除する`,
   }[operation.kind];
-  return `セッション ${operation.by} が${what("row" in operation ? operation.row : 1)}`;
+  return `${operation.by} が${what("row" in operation ? operation.row : 10)}`;
 }
 
 export function canRun(server: Server, operation: Operation): boolean {

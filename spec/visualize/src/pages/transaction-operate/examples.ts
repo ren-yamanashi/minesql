@@ -1,4 +1,4 @@
-import { type Name, OWN_ROWS, SHARED } from "./scale";
+import { KEY_STEP, type Name, OWN_ROWS, SHARED } from "./scale";
 import { type Mode, type Server, startServer } from "./server";
 import { after, type Operation } from "./simulate/run";
 
@@ -21,7 +21,7 @@ const steps = (by: Name, kind: "commit" | "rollback", count: number): Operation[
 
 const from = (...operations: Operation[]): Server => after(startServer(), operations);
 
-const INSERTED = Math.max(...Object.values(OWN_ROWS)) + 1;
+const INSERTED = Math.max(...Object.values(OWN_ROWS)) + KEY_STEP;
 /** The steps of a commit with an undo log. */
 const COMMIT = 8;
 const TO_LEAVE_IDS = 3;

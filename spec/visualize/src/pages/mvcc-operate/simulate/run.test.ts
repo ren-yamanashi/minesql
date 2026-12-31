@@ -139,19 +139,19 @@ describe("run", () => {
   it("goes back over the versions that a Read View does not see", () => {
     // GIVEN
     const server = after(startServer(), [
-      begin("A"),
-      read("A", 1),
-      begin("B"),
-      update("B", 1, 11),
-      update("B", 1, 12),
-      commit("B"),
+      begin("T1"),
+      read("T1", 10),
+      begin("T2"),
+      update("T2", 10, 110),
+      update("T2", 10, 120),
+      commit("T2"),
     ]);
 
     // WHEN
-    const frames = run(server, read("A", 1));
+    const frames = run(server, read("T1", 10));
 
     // THEN
-    expect(frames.at(-1)?.result).toBe("行 1 の値 10 が返る");
+    expect(frames.at(-1)?.result).toBe("行 10 の値 100 が返る");
     expect(rulesOf(frames).filter((rule) => rule.startsWith("visibility"))).toEqual([
       "visibility/rows.2",
       "visibility/rows.2",
@@ -161,44 +161,50 @@ describe("run", () => {
 
   it("sees the own changes from a Read View made before the first of them", () => {
     // GIVEN
-    const server = after(startServer(), [begin("A"), read("A", 1), update("A", 1, 11)]);
+    const server = after(startServer(), [begin("T1"), read("T1", 10), update("T1", 10, 110)]);
 
     // WHEN
-    const result = resultOf(server, read("A", 1));
+    const result = resultOf(server, read("T1", 10));
 
     // THEN
-    expect(server.sessions.A?.view).toEqual({
-      creator: 10,
-      visibleBelow: 10,
-      hiddenFrom: 10,
+    expect(server.sessions.T1?.view).toEqual({
+      creator: 101,
+      visibleBelow: 101,
+      hiddenFrom: 101,
       active: [],
-      numberLimit: 10,
+      numberLimit: 101,
     });
-    expect(result).toBe("行 1 の値 11 が返る");
+    expect(result).toBe("行 10 の値 110 が返る");
   });
 
   it("gives a worker the first record of an undo log and the delete marks alone", () => {
     // GIVEN
-    const changes = [update("A", 1, 11), update("A", 1, 12), remove("A", 2), update("A", 1, 13), remove("A", 3)];
-    const server = after(startServer(), [begin("A"), ...changes, commit("A")]);
+    const changes = [
+      update("T1", 10, 110),
+      update("T1", 10, 120),
+      remove("T1", 20),
+      update("T1", 10, 130),
+      remove("T1", 30),
+    ];
+    const server = after(startServer(), [begin("T1"), ...changes, commit("T1")]);
 
     // WHEN
     const frames = run(server, purge);
 
     // THEN
     expect(frames.find(({ rules: refs }) => refs?.[0]?.rule === "collect")?.note).toBe(
-      [0, 2, 4].map((no) => `トランザクション 10 の undo ログレコード ${no}`).join("、"),
+      [0, 2, 4].map((no) => `トランザクション 101 の undo ログレコード ${no}`).join("、"),
     );
     expect(frames.at(-1)?.result).toBe("1 件の undo ログを読み終え、2 件のレコードを消した");
   });
 
   it("keeps a row put back to a delete mark that a Read View may not see yet", () => {
     // GIVEN
-    const deleted = [begin("B"), remove("B", 2), commit("B"), begin("C"), insert("C", 2, 22)];
-    const servers = [[...deleted], [begin("A"), read("A", 1), ...deleted, purge], [...deleted, purge]];
+    const deleted = [begin("T2"), remove("T2", 20), commit("T2"), begin("T3"), insert("T3", 20, 220)];
+    const servers = [[...deleted], [begin("T1"), read("T1", 10), ...deleted, purge], [...deleted, purge]];
 
     // WHEN
-    const rows = servers.map((list) => after(startServer(), [...list, { by: "C", kind: "rollback" }]).rows[2]);
+    const rows = servers.map((list) => after(startServer(), [...list, { by: "T3", kind: "rollback" }]).rows[20]);
 
     // THEN
     expect(rows.map((one) => one?.isDeleted)).toEqual([true, true, undefined]);
@@ -206,19 +212,19 @@ describe("run", () => {
 
   it("takes the transaction that made the copied Read View for one in progress", () => {
     // GIVEN
-    const server = after(startServer(), [begin("A"), update("A", 1, 11), read("A", 1)]);
+    const server = after(startServer(), [begin("T1"), update("T1", 10, 110), read("T1", 10)]);
 
     // WHEN
     const { purgeView } = after(server, [purge]);
 
     // THEN
-    expect(server.sessions.A?.view?.active).toEqual([]);
-    expect(purgeView).toEqual({ creator: 0, visibleBelow: 10, hiddenFrom: 11, active: [10], numberLimit: 11 });
+    expect(server.sessions.T1?.view?.active).toEqual([]);
+    expect(purgeView).toEqual({ creator: 0, visibleBelow: 101, hiddenFrom: 102, active: [101], numberLimit: 102 });
   });
 
   it("shows for the Read View of the purge the rules of the case that it is in", () => {
     // GIVEN
-    const lists = [[], [begin("A"), read("A", 1)], [begin("A"), update("A", 1, 11), read("A", 1)]];
+    const lists = [[], [begin("T1"), read("T1", 10)], [begin("T1"), update("T1", 10, 110), read("T1", 10)]];
 
     // WHEN
     const shown = lists.map((list) => rulesOf(run(after(startServer(), list), purge).slice(0, 1)));
@@ -357,14 +363,14 @@ describe("run", () => {
   });
 
   it("names the next undo log of a History List with three, and not the newest one", () => {
-    // GIVEN the transaction numbers 11, 15 and 19 in the History List of the first rollback segment
-    const ended = [1, 2, 3, 4, 5].flatMap((value) => [begin("A"), update("A", 1, value), commit("A")]);
+    // GIVEN the transaction numbers 102, 106 and 110 in the History List of the first rollback segment
+    const ended = [1, 2, 3, 4, 5].flatMap((value) => [begin("T1"), update("T1", 10, value), commit("T1")]);
 
     // WHEN
     const [, first] = run(after(startServer(), ended), purge);
 
     // THEN
-    expect(first.note).toContain("次に古いトランザクション番号 15 で、列に戻す");
+    expect(first.note).toContain("次に古いトランザクション番号 106 で、列に戻す");
   });
 
   it("sets the position of the purge over the undo logs that it read, and not over the limit", () => {
@@ -390,7 +396,7 @@ describe("run", () => {
       const servers = [before, ...frames.map(({ server }) => server)];
 
       // WHEN
-      const said = frames.map(({ text }) => Number(/^行 (\d) のレコードを消す$/.exec(text ?? "")?.[1] ?? 0));
+      const said = frames.map(({ text }) => Number(/^行 (\d+) のレコードを消す$/.exec(text ?? "")?.[1] ?? 0));
 
       // THEN
       const removed = frames.map(
@@ -472,14 +478,14 @@ describe("run", () => {
 
     // THEN
     expect(results).toEqual([
-      "行 1 の値 10 が返る",
-      "行 1 の値 10 が返る",
-      "行 1 の値 11 が返る",
-      "行 4 は返らない",
+      "行 10 の値 100 が返る",
+      "行 10 の値 100 が返る",
+      "行 10 の値 110 が返る",
+      "行 40 は返らない",
       "1 件の undo ログを読み終え、0 件のレコードを消した",
       "2 件の undo ログを読み終え、1 件のレコードを消した",
       "1 件の undo ログを読み終え、0 件のレコードを消した",
-      "トランザクション 12 が変えた行が、すべて変更前に戻った",
+      "トランザクション 103 が変えた行が、すべて変更前に戻った",
     ]);
   });
 
@@ -547,23 +553,26 @@ describe("run", () => {
 
   it("shows the rules of the changes, of the ends of a transaction, and of a purge without an undo log", () => {
     // GIVEN
-    const rollback: Operation = { by: "A", kind: "rollback" };
-    const deleted = [begin("B"), remove("B", 2), commit("B")];
-    const first = [...deleted, begin("C"), begin("A"), update("A", 1, 11), commit("A")];
+    const rollback: Operation = { by: "T1", kind: "rollback" };
+    const deleted = [begin("T2"), remove("T2", 20), commit("T2")];
+    const first = [...deleted, begin("T3"), begin("T1"), update("T1", 10, 110), commit("T1")];
     const lists: [Operation[], Operation][] = [
-      [[], begin("A")],
-      [[], begin("A", "READ COMMITTED")],
-      [[begin("A")], insert("A", 4, 40)],
-      [[begin("A"), read("A", 1)], update("A", 1, 11)],
-      [[...deleted, begin("A")], insert("A", 2, 22)],
-      [[begin("A"), update("A", 1, 11)], commit("A")],
-      [[...first, update("C", 3, 31)], commit("C")],
-      [[begin("A"), update("A", 1, 11), begin("B"), update("B", 2, 21), commit("A")], commit("B")],
-      [[begin("A")], commit("A")],
-      [[begin("A"), insert("A", 4, 4), update("A", 1, 11), remove("A", 1)], rollback],
-      [[begin("A")], rollback],
-      [[begin("A"), remove("A", 1)], read("A", 1)],
-      [[begin("B"), update("B", 1, 11), begin("C"), update("C", 2, 21), commit("C"), begin("A")], read("A", 2)],
+      [[], begin("T1")],
+      [[], begin("T1", "READ COMMITTED")],
+      [[begin("T1")], insert("T1", 40, 400)],
+      [[begin("T1"), read("T1", 10)], update("T1", 10, 110)],
+      [[...deleted, begin("T1")], insert("T1", 20, 220)],
+      [[begin("T1"), update("T1", 10, 110)], commit("T1")],
+      [[...first, update("T3", 30, 310)], commit("T3")],
+      [[begin("T1"), update("T1", 10, 110), begin("T2"), update("T2", 20, 210), commit("T1")], commit("T2")],
+      [[begin("T1")], commit("T1")],
+      [[begin("T1"), insert("T1", 40, 4), update("T1", 10, 110), remove("T1", 10)], rollback],
+      [[begin("T1")], rollback],
+      [[begin("T1"), remove("T1", 10)], read("T1", 10)],
+      [
+        [begin("T2"), update("T2", 10, 110), begin("T3"), update("T3", 20, 210), commit("T3"), begin("T1")],
+        read("T1", 20),
+      ],
       [[], purge],
     ];
 
@@ -601,17 +610,17 @@ describe("run", () => {
 
   it("does nothing for an operation that cannot run", () => {
     // GIVEN
-    const server = after(startServer(), [begin("A"), update("A", 1, 11), begin("B")]);
+    const server = after(startServer(), [begin("T1"), update("T1", 10, 110), begin("T2")]);
 
     // WHEN
     const frames = [
-      run(server, update("B", 1, 12)),
-      run(server, update("A", 1, 11)),
-      run(server, insert("A", 1, 1)),
-      run(server, remove("A", 4)),
-      run(server, begin("A")),
-      run(server, read("C", 1)),
-      run(server, commit("C")),
+      run(server, update("T2", 10, 120)),
+      run(server, update("T1", 10, 110)),
+      run(server, insert("T1", 10, 1)),
+      run(server, remove("T1", 40)),
+      run(server, begin("T1")),
+      run(server, read("T3", 10)),
+      run(server, commit("T3")),
     ];
 
     // THEN

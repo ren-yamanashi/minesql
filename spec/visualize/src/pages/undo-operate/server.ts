@@ -114,7 +114,9 @@ const emptySegment = (nextPage: number): Segment => ({
 });
 
 /** The transaction that inserted the first rows. Its undo log had the first page of the second tablespace. */
-const FIRST_TRANSACTION = 9;
+const FIRST_TRANSACTION = 90;
+/** The first value that the counter gives out. */
+const FIRST_ID = 101;
 
 /** A table with three rows that an earlier transaction inserted, and no undo log. */
 export function startServer(): Server {
@@ -131,7 +133,7 @@ export function startServer(): Server {
     rows: Object.fromEntries(rows),
     segments: { 0: emptySegment(FIRST_PAGE), 1: emptySegment(FIRST_PAGE + 1) },
     sessions: {},
-    counter: FIRST_TRANSACTION + 1,
+    counter: FIRST_ID,
     nextSegment: 0,
   };
 }

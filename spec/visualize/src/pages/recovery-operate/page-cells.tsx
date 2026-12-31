@@ -52,7 +52,7 @@ function Undo({ state, records, id, x, y }: UndoProps) {
             <title>{`${at + 1} つ目の undo ログレコード: 行 ${row} の変更前の値は ${old.value}`}</title>
             <rect x={left} y={top} width={width} height="16" rx="2" />
             <text className="recovery-small is-middle" x={left + width / 2} y={top + 12}>
-              前 {row}={old.value}
+              前 {row}:{old.value}
             </text>
           </g>
         );

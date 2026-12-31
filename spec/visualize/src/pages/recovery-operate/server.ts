@@ -3,7 +3,7 @@ import { FIRST_LSN, RECORD, type TransactionId, TRANSACTIONS } from "./scale";
 export const PAGES = ["page4", "page7", "undo1", "undo2", "undo3", "header"] as const;
 export type PageId = (typeof PAGES)[number];
 
-export const ROWS = ["a", "b", "c", "d"] as const;
+export const ROWS = [10, 20, 30, 40] as const;
 export type RowId = (typeof ROWS)[number];
 
 /** A row with the transaction that changed it last. The two are the rollback pointer: the nth record of its undo log. */
@@ -72,7 +72,7 @@ export type Fate = { id: TransactionId; is: "remains" | "lost" | "undone" };
 
 export type Server = { disk: Disk; memory?: Memory; stop?: Stop; fates?: readonly Fate[] };
 
-export const pageOf = (row: RowId): PageId => (row === "a" || row === "b" ? "page4" : "page7");
+export const pageOf = (row: RowId): PageId => (row === 10 || row === 20 ? "page4" : "page7");
 export const undoPageOf = (id: TransactionId): PageId => `undo${id}`;
 
 const pageNames: Record<PageId, string> = {
@@ -141,8 +141,8 @@ export function applyChange(body: Body, change: Change): Body {
 const undoPage = (): Body => ({ kind: "undo", state: "unused", records: [] });
 
 const firstBodies: Record<PageId, Body> = {
-  page4: { kind: "data", rows: { a: { value: 10 }, b: { value: 20 } } },
-  page7: { kind: "data", rows: { c: { value: 30 }, d: { value: 40 } } },
+  page4: { kind: "data", rows: { 10: { value: 15 }, 20: { value: 25 } } },
+  page7: { kind: "data", rows: { 30: { value: 35 }, 40: { value: 45 } } },
   undo1: undoPage(),
   undo2: undoPage(),
   undo3: undoPage(),

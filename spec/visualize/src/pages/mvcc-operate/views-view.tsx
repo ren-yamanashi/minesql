@@ -50,7 +50,7 @@ export function ViewsView({ server: { sessions, viewOrder, purgeView, counter },
         {open.map(({ session, view }) => (
           <OneView
             key={session}
-            name={`セッション ${session}`}
+            name={session}
             view={view}
             ids={ids}
             isFocused={focus.views?.includes(session) ?? false}

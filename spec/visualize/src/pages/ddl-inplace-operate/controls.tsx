@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { type Example, examples } from "./examples";
-import { MAX_KEY, MAX_VALUE, type Name, NAMES } from "./scale";
+import { KEY_STEP, MAX_KEY, MAX_VALUE, type Name, NAMES } from "./scale";
 import { type Server, startServer } from "./server";
 import { NEXT_TEXTS } from "./simulate/ddl";
 import { canRun, type Operation } from "./simulate/run";
@@ -12,11 +12,11 @@ type Props = {
   onExample: (example: Example) => void;
 };
 
-const KEYS = Array.from({ length: MAX_KEY }, (_, at) => at + 1);
+const KEYS = Array.from({ length: MAX_KEY / KEY_STEP }, (_, at) => (at + 1) * KEY_STEP);
 
 function TransactionRow({ by, server, onRun }: { by: Name } & Pick<Props, "server" | "onRun">) {
-  const [key, setKey] = useState(by === "T1" ? 2 : 5);
-  const [value, setValue] = useState(by === "T1" ? 25 : 15);
+  const [key, setKey] = useState(by === "T1" ? 20 : 50);
+  const [value, setValue] = useState(by === "T1" ? 28 : 18);
   const button = (operation: Operation, text: string) => (
     <button type="button" disabled={!canRun(server, operation)} onClick={() => onRun(operation)}>
       {text}
