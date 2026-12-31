@@ -22,7 +22,7 @@ const STEPS: Record<Statement["kind"], { record?: string; changes?: "file" | "fo
   ],
 };
 
-type Table = { file?: string; trees: number; format?: string; hasMetadata: boolean };
+type Table = { file?: string; trees: number; format?: string; hasMetadata: boolean; isLeft?: boolean };
 type Left = { id: number; kind: string; table: number };
 type Doing = { statement: Statement; table: number; done: number; records: Left[] };
 
@@ -34,14 +34,21 @@ export class ByRules {
   /** The records that a replay takes, from the oldest. */
   left: Left[] = [];
   nextRecord = 5;
+  failsNextDelete = false;
+  /** Whether the last statement was committed and the replay after it is over. */
+  isSuccess = false;
   private nextTable = 2;
   doing?: Doing;
   private isStarting = false;
+  private isCommitted = false;
 
   apply(operation: Operation): void {
     switch (operation.kind) {
       case "begin":
         return this.begin(operation.statement);
+      case "fail next delete":
+        this.failsNextDelete = operation.isOn;
+        return;
       case "advance":
         return this.advance();
       case "commit":
@@ -72,6 +79,8 @@ export class ByRules {
     // The storage engine works on an internal format that it builds from the definition
     this.tables.set(table, known === undefined ? now : { ...now, format: statement.name });
     this.doing = { statement, table, done: 0, records: [] };
+    this.isSuccess = false;
+    this.isCommitted = false;
   }
 
   private advance(): void {
@@ -96,6 +105,7 @@ export class ByRules {
     if (isCommitted && isDeletion) this.names.delete(table);
     else if (isCommitted) this.names.set(table, statement.kind === "rename" ? statement.to : statement.name);
     this.doing = undefined;
+    this.isCommitted = isCommitted;
     this.settle();
   }
 
@@ -106,7 +116,12 @@ export class ByRules {
     // Undoing gives a table the name of its definition, and takes everything from one that has none
     const name = this.names.get(table);
     if (kind === "B+Tree の解放") now.trees = this.left.filter((one) => one.kind === kind).length - 1;
-    if (kind === "ファイルの削除") Object.assign(now, { file: undefined, trees: 0 });
+    // Rule `replay-failure`: a deletion that fails leaves the file, and the replay goes on
+    const isFailed = kind === "ファイルの削除" && now.file !== undefined && this.failsNextDelete;
+    if (isFailed) {
+      now.isLeft = true;
+      this.failsNextDelete = false;
+    } else if (kind === "ファイルの削除") Object.assign(now, { file: undefined, trees: 0, isLeft: undefined });
     if (kind === "ファイルの名前の変更") now.file = name;
     if (kind === "動的メタデータの控えの削除") now.hasMetadata = false;
     if (kind.startsWith("内部形式") && !this.isStarting) now.format = name;
@@ -114,6 +129,8 @@ export class ByRules {
 
   private crash(): void {
     this.isStarting = false;
+    this.isCommitted = false;
+    this.isSuccess = false;
     for (const table of this.tables.values()) table.format = undefined;
   }
 
@@ -121,7 +138,8 @@ export class ByRules {
   private settle(): void {
     if (this.left.length > 0 || this.doing !== undefined) return;
     this.isStarting = false;
-    for (const id of this.tables.keys()) if (!this.names.has(id)) this.tables.delete(id);
+    this.isSuccess = this.isCommitted;
+    for (const [id, { isLeft }] of this.tables) if (!this.names.has(id) && !isLeft) this.tables.delete(id);
   }
 
   private of(id: number): Table {

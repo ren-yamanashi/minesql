@@ -47,7 +47,11 @@ export function finish(trace: Trace, isCommitted: boolean): string {
     focus: { records: log.map(({ id }) => id), definitions: isCommitted ? [table] : [] },
   });
   const isLeft = log.length > 0;
-  trace.set({ phase: isLeft ? "replaying" : "idle", ddl: isLeft ? trace.ddl : undefined });
+  trace.set({
+    phase: isLeft ? "replaying" : "idle",
+    ddl: isLeft ? trace.ddl : undefined,
+    result: isCommitted && !isLeft ? "成功" : undefined,
+  });
   const isUndone = !isCommitted && statement.kind === "create" && isLeft;
   trace.show({
     text: "サーバーが、ストレージエンジンに再生を指示する",
@@ -60,16 +64,16 @@ export function finish(trace: Trace, isCommitted: boolean): string {
 /** Replays the newest record. The one that empties the log ends the replay. */
 export function replay(trace: Trace): string {
   removeRecord(trace, applyNewest(trace));
-  const { log, phase } = trace.server;
+  const { log, phase, ddl } = trace.server;
   if (log.length > 0) return `再生する記録は、あと ${log.length} 件`;
-  trace.setLast({ phase: "idle", ddl: undefined });
+  trace.setLast({ phase: "idle", ddl: undefined, result: ddl?.end === "committed" ? "成功" : undefined });
   if (phase !== "starting") return "DDL の処理が終わった";
   trace.show({ path: visits("startup", "start-background") });
   return "起動が終わった";
 }
 
 export function crash(trace: Trace): string {
-  trace.set({ phase: "stopped", formats: [] });
+  trace.set({ phase: "stopped", formats: [], result: undefined });
   trace.show({
     text: "サーバーがクラッシュする",
     note: "メモリの内部形式は消える。ファイル、定義、DDL ログは、ディスクに残る",

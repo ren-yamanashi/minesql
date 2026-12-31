@@ -1,3 +1,7 @@
+.ddl-log-controls input[type="checkbox"] {
+  width: auto;
+}
+
 .ddl-log-server {
   padding: 6px 12px 12px;
   font-size: 12.5px;
@@ -78,6 +82,14 @@
   border: 1.5px solid var(--accent);
   border-radius: 6px;
   background: var(--surface);
+}
+
+.ddl-log-card.is-left {
+  border: 1.5px dashed var(--warn);
+}
+
+.ddl-log-server .ddl-log-fails {
+  color: var(--warn);
 }
 
 .ddl-log-pair {
@@ -184,6 +196,10 @@
 
 .ddl-log-legend .is-rest::before {
   border: 1px dashed var(--outside);
+}
+
+.ddl-log-legend .is-left::before {
+  border: 1.5px dashed var(--warn);
 }
 
 .ddl-log-legend .is-note::before {

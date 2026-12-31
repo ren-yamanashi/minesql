@@ -11,6 +11,7 @@ const TITLES: Record<string, string> = {
   "replay-format-at-startup": "起動時の、内部形式の記録の再生",
   "replay-one-by-one": "再生した記録の消し方",
   "replay-after-commit": "DDL が終わった後の再生",
+  "replay-failure": "再生の失敗",
   "replay-at-startup": "起動時に再生する記録",
   "create-rollback": "テーブルの作成のロールバック",
   "replay-ddl-first": "起動の中で、DDL ログを再生する時点",

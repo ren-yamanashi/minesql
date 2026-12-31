@@ -49,6 +49,14 @@ function OperationRows({ server, onRun }: Pick<Props, "server" | "onRun">) {
         {button({ kind: "roll back" }, "ロールバックする")}
         <span className="operate-divider" />
         {button({ kind: "replay" }, "記録を 1 件再生する")}
+        <label>
+          <input
+            type="checkbox"
+            checked={server.failsNextDelete}
+            onChange={({ target }) => onRun({ kind: "fail next delete", isOn: target.checked })}
+          />
+          次のファイルの削除を失敗させる
+        </label>
       </div>
       <div className="operate-row">
         {button({ kind: "crash" }, "クラッシュする")}
@@ -61,7 +69,7 @@ function OperationRows({ server, onRun }: Pick<Props, "server" | "onRun">) {
 
 export function Controls({ server, onRun, onReset, onExample }: Props) {
   return (
-    <div className="operate-controls">
+    <div className="operate-controls ddl-log-controls">
       <OperationRows server={server} onRun={onRun} />
       <div className="operate-row is-quiet">
         例で見る:

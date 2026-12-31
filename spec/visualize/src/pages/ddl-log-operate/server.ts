@@ -18,7 +18,13 @@ export type IndexName = (typeof INDEXES)[number];
 
 /** A B+Tree in the file of a table, by the ID of its index and the page number of its root. */
 export type Tree = { index: number; root: number; of: IndexName };
-export type TableFile = { space: number; name: string; trees: readonly Tree[] };
+export type TableFile = {
+  space: number;
+  name: string;
+  trees: readonly Tree[];
+  /** The replay failed to delete the file, which belongs to no table. */
+  isLeft?: boolean;
+};
 /** The internal format of a table, which only the memory has. */
 export type Format = { table: number; name: Name };
 export type Definition = { table: number; name: Name };
@@ -54,6 +60,10 @@ export type Server = {
   /** The IDs of the tables that have a row in the backup of the dynamic metadata. */
   metadata: readonly number[];
   log: readonly LogRecord[];
+  /** The next deletion of a file fails, once. */
+  failsNextDelete: boolean;
+  /** The result of the last statement, after the replay that follows it. */
+  result?: "成功";
   nextRecord: number;
   nextTable: number;
   nextIndex: number;
@@ -72,6 +82,7 @@ export const emptyServer = (): Server => ({
   definitions: [],
   metadata: [],
   log: [],
+  failsNextDelete: false,
   nextRecord: 1,
   nextTable: 1,
   nextIndex: 1,

@@ -1,4 +1,4 @@
-import { definitionOf, type Server, type Statement } from "../server";
+import { definitionOf, fileName, type Name, type Server, type Statement } from "../server";
 import { crash, finish, isDone, replay, start } from "./finish";
 import { applyNewest } from "./replay";
 import { stepsOf } from "./statement";
@@ -6,6 +6,7 @@ import { type Frame, Trace } from "./trace";
 
 export type Operation =
   | { kind: "begin"; statement: Statement }
+  | { kind: "fail next delete"; isOn: boolean }
   | { kind: "advance" | "commit" | "roll back" | "replay" | "replay and crash" | "crash" | "start" };
 
 const STATEMENTS = { create: "CREATE TABLE", drop: "DROP TABLE", rename: "RENAME TABLE" } as const;
@@ -15,6 +16,8 @@ export const statementText = (statement: Statement): string =>
 
 export function operationText(operation: Operation): string {
   if (operation.kind === "begin") return `${statementText(operation.statement)} を始める`;
+  if (operation.kind === "fail next delete")
+    return operation.isOn ? "次のファイルの削除を失敗させる" : "次のファイルの削除を失敗させない";
   return {
     advance: "DDL を 1 ステップ進める",
     commit: "DDL をコミットする",
@@ -26,11 +29,16 @@ export function operationText(operation: Operation): string {
   }[operation.kind];
 }
 
+/** Whether a file that the replay failed to delete still has the name, which no other file can take. */
+const isFileLeft = ({ files }: Server, name: Name): boolean =>
+  files.some((file) => file.isLeft === true && file.name === fileName(name));
+
 function canBegin(server: Server, statement: Statement): boolean {
   if (server.phase !== "idle") return false;
   const isThere = definitionOf(server, statement.name) !== undefined;
-  if (statement.kind === "create") return !isThere;
-  return isThere && (statement.kind === "drop" || definitionOf(server, statement.to) === undefined);
+  if (statement.kind === "create") return !isThere && !isFileLeft(server, statement.name);
+  if (statement.kind === "drop") return isThere;
+  return isThere && definitionOf(server, statement.to) === undefined && !isFileLeft(server, statement.to);
 }
 
 export function canRun(server: Server, operation: Operation): boolean {
@@ -38,6 +46,8 @@ export function canRun(server: Server, operation: Operation): boolean {
   switch (operation.kind) {
     case "begin":
       return canBegin(server, operation.statement);
+    case "fail next delete":
+      return server.failsNextDelete !== operation.isOn;
     case "advance":
       return phase === "ddl" && !isDone(server);
     case "commit":
@@ -66,7 +76,12 @@ function begin(trace: Trace, statement: Statement): string {
       focus: { formats: [table] },
     });
   }
-  trace.set({ phase: "ddl", ddl: { statement, table, done: 0 }, nextTable: isNew ? nextTable + 1 : nextTable });
+  trace.set({
+    phase: "ddl",
+    ddl: { statement, table, done: 0 },
+    nextTable: isNew ? nextTable + 1 : nextTable,
+    result: undefined,
+  });
   trace.show({
     text: "DDL のトランザクションを始める",
     note: isNew ? `${statement.name} のテーブル ID とテーブルスペース ID は ${table}` : undefined,
@@ -84,11 +99,22 @@ function advance(trace: Trace): string {
   return rest === 0 ? "ストレージエンジンの操作が終わり、コミットできる" : `残りは ${rest} ステップ`;
 }
 
+function failNextDelete(trace: Trace, isOn: boolean): string {
+  trace.set({ failsNextDelete: isOn });
+  trace.show({
+    text: isOn ? "次のファイルの削除が失敗する状態にする" : "ファイルの削除が失敗しない状態に戻す",
+    note: isOn ? "ファイルの削除の記録を次に再生するとき、1 回だけ失敗する" : undefined,
+  });
+  return isOn ? "次のファイルの削除は失敗する" : "次のファイルの削除は失敗しない";
+}
+
 /** What the operation does, up to what it leaves. */
 function carryOut(trace: Trace, operation: Operation): string {
   switch (operation.kind) {
     case "begin":
       return begin(trace, operation.statement);
+    case "fail next delete":
+      return failNextDelete(trace, operation.isOn);
     case "advance":
       return advance(trace);
     case "commit":

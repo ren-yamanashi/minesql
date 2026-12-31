@@ -27,6 +27,9 @@ const times = (count: number, operation: Operation): Operation[] => Array.from({
 const create: Statement = { kind: "create", name: "u" };
 const drop: Statement = { kind: "drop", name: "t" };
 const rename: Statement = { kind: "rename", name: "t", to: "v" };
+const failDelete: Operation = { kind: "fail next delete", isOn: true };
+/** A server that dropped the table `t`, whose file it failed to delete. */
+const leftServer = after(startServer(), [failDelete, begin(drop), advance, advance, commit, replay, replay]);
 
 /** The tables of the server, in the form of those that the rules call for. */
 const tablesOf = ({ files, formats, metadata }: Server) => {
@@ -41,6 +44,7 @@ const tablesOf = ({ files, formats, metadata }: Server) => {
         trees: file?.trees.length ?? 0,
         format: formats.find(({ table }) => table === id)?.name,
         hasMetadata: metadata.includes(id),
+        isLeft: file?.isLeft,
       };
     });
 };
@@ -64,6 +68,7 @@ const SCENES: Record<string, string> = {
   "a table that a rollback takes away": "create-rollback",
   "a deletion after a commit": "drop-table.delete-file",
   "a deletion that is rolled back": "drop-table.is-committed:no",
+  "a deletion of a file that fails": "replay-failure",
 };
 
 // The tests with random operations can take longer than the default of 5 seconds on a slow machine
@@ -124,11 +129,46 @@ describe("run", { timeout: 60_000 }, () => {
       if (now.phase !== "idle") return;
 
       // WHEN
-      const files = now.files.map(({ space, name, trees }) => [space, name, trees.length]).toSorted();
+      const files = now.files
+        .filter(({ isLeft }) => isLeft !== true)
+        .map(({ space, name, trees }) => [space, name, trees.length])
+        .toSorted();
 
       // THEN
       expect(files).toEqual(now.definitions.map(({ table, name }) => [table, `${name}.ibd`, 2]).toSorted());
       expect(now.log).toEqual([]);
+    });
+  });
+
+  it("never has two files of the same name", () => {
+    return everyOperation(({ now }) => {
+      // WHEN
+      const names = now.files.map(({ name }) => name);
+
+      // THEN
+      expect(new Set(names).size).toBe(names.length);
+    });
+  });
+
+  it("fails one deletion of a file at most, and says that a committed statement succeeded all the same", () => {
+    return everyOperation(({ now, expected }) => {
+      // THEN
+      expect(now.failsNextDelete).toBe(expected.failsNextDelete);
+      expect(now.result).toBe(expected.isSuccess ? "成功" : undefined);
+    });
+  });
+
+  it("shows the rule on a failure when a deletion fails after the end of a DDL, and not at the startup", () => {
+    return everyOperation(({ operation, frames, before }) => {
+      // GIVEN
+      const isFailed = frames.some(({ server }) => before.failsNextDelete && !server.failsNextDelete);
+      const isReplay = operation.kind === "replay" || operation.kind === "replay and crash";
+
+      // WHEN
+      const count = frames.filter(({ rules: own = [] }) => own.some(({ rule }) => rule === "replay-failure")).length;
+
+      // THEN
+      expect(count).toBe(isReplay && isFailed && before.phase === "replaying" ? 1 : 0);
     });
   });
 
@@ -163,8 +203,8 @@ describe("run", { timeout: 60_000 }, () => {
 
   it("ends the same when a crash comes between the replay of a record and its removal", () => {
     return everyOperation(({ before, operation }) => {
-      // GIVEN
-      if (operation.kind !== "replay") return;
+      // GIVEN a deletion that does not fail, since the replay after the crash would do one that fails again
+      if (operation.kind !== "replay" || before.failsNextDelete) return;
 
       // WHEN
       const crashed = everyReplay(after(before, [{ kind: "replay and crash" }, start]));
@@ -226,6 +266,13 @@ describe("run", { timeout: 60_000 }, () => {
     ["replays without a record", startServer(), replay],
     ["crashes when it has stopped", after(startServer(), [crash]), crash],
     ["starts while it runs", startServer(), start],
+    ["creates a table whose name a left file has", leftServer, begin({ kind: "create", name: "t" })],
+    [
+      "renames a table to a name that a left file has",
+      after(leftServer, [begin(create), ...times(5, advance), commit]),
+      begin({ kind: "rename", name: "u", to: "t" }),
+    ],
+    ["makes a deletion fail that already does", after(startServer(), [failDelete]), failDelete],
   ])("does nothing for an operation that %s", (_, server, operation) => {
     // WHEN
     const frames = run(server, operation);
@@ -274,6 +321,32 @@ describe("run", { timeout: 60_000 }, () => {
       // THEN
       expect(replayed(frames)).toEqual(["6 ファイルの削除", "5 動的メタデータの控えの削除"]);
       expect(onDisk(frames.at(-1)?.server ?? startServer())).toEqual(onDisk(emptyServer()));
+    });
+
+    it("ends a DROP TABLE with success when its file cannot be deleted, and removes the record", () => {
+      // WHEN
+      const frames = of("DROP TABLE の後、ファイルを消せない");
+
+      // THEN
+      const write = "write-by-operation/rows.1 kinds-by-operation/rows.1 record-id";
+      expect(rulesOf(frames)).toEqual([
+        "",
+        "transaction-start",
+        "",
+        write,
+        write,
+        "transaction-sync write-by-operation/rows.1",
+        "replay-after-commit",
+        "replay-order record-contents/rows.2 replay-failure",
+        "replay-one-by-one",
+        "record-contents/rows.4",
+        "replay-one-by-one",
+      ]);
+      expect(replayed(frames)).toEqual(["6 ファイルの削除", "5 動的メタデータの控えの削除"]);
+      const { files, ...rest } = onDisk(frames.at(-1)?.server ?? startServer());
+      expect(rest).toEqual({ definitions: [], metadata: [], log: [] });
+      expect(files).toEqual(startServer().files.map((file) => ({ ...file, isLeft: true })));
+      expect(frames.at(-1)?.server.result).toBe("成功");
     });
 
     it("gives a table its name back when a RENAME TABLE is rolled back", () => {
@@ -338,6 +411,39 @@ describe("run", { timeout: 60_000 }, () => {
       const freed = frames.filter(({ text }) => text === "B+Tree の解放を再生する");
       expect(rulesOf(freed).map((shown) => shown.includes("replay-free-tree"))).toEqual([true, true, false]);
     });
+  });
+
+  it("deletes a file at the startup when a crash kept the record of the deletion that failed", () => {
+    // GIVEN
+    const crashed = after(startServer(), [
+      failDelete,
+      begin(drop),
+      advance,
+      advance,
+      commit,
+      { kind: "replay and crash" },
+    ]);
+
+    // WHEN
+    const started = everyReplay(after(crashed, [start]));
+
+    // THEN
+    expect(crashed.files).toMatchObject([{ name: "t.ibd", isLeft: true }]);
+    expect(onDisk(started)).toEqual(onDisk(emptyServer()));
+    expect(started.result).toBeUndefined();
+  });
+
+  it("leaves a file at the startup too, without the rule on the statement", () => {
+    // GIVEN
+    const stopped = after(startServer(), [begin(drop), advance, advance, commit, crash, failDelete, start]);
+
+    // WHEN
+    const [replayed, removed] = runAll(stopped, [replay]);
+
+    // THEN
+    expect(rulesOf([replayed, removed])).toEqual(["replay-order record-contents/rows.2", "replay-one-by-one"]);
+    expect(removed.server.files).toMatchObject([{ name: "t.ibd", isLeft: true }]);
+    expect(removed.note).toContain("やり直さない");
   });
 
   it("names the steps of the flows that the end of a DDL and the replay pass", () => {
