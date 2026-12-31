@@ -99,7 +99,7 @@
     "pages": ["ddl-log-operate"]
   },
   "responsibilities.decide-method": {
-    "reason": "Not shown yet: the overview and the questions show which way each change of an ALTER TABLE takes, without saying that the storage engine answers the server which one it can take"
+    "reason": "Not shown yet: the overview and the page of the ways show which way each change of an ALTER TABLE takes, without saying that the storage engine answers the server which one it can take"
   },
   "responsibilities.instant": {
     "pages": ["ddl-overview"]
@@ -138,7 +138,7 @@
     "pages": ["ddl-overview"]
   },
   "rationales.same-as-innodb": {
-    "reason": "Not shown yet: no page of the DDL compares MineSQL with MySQL"
+    "reason": "Not shown yet: the page of the ways marks where the way of a change differs from that of MySQL, without saying that the rest of the DDL is as in InnoDB 8.4"
   },
   "flows.build-index": {
     "pages": ["ddl-overview", "ddl-inplace-operate"]
@@ -156,7 +156,7 @@
     "pages": ["ddl-log-operate"]
   },
   "rules.alter-method": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-methods"]
   },
   "rules.build-threads": {
     "reason": "Left out: the simulation of INPLACE says that it does the scan, the sort and the bulk load in one step each, without threads that run at the same time"
@@ -252,34 +252,34 @@
     "pages": ["ddl-questions"]
   },
   "rules.varchar-length": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-methods"]
   },
   "rules.instant-fallback": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-methods"]
   },
   "rules.instant-error": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-methods"]
   },
   "rules.rename-referenced-column": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-methods"]
   },
   "rules.instant-whole-statement": {
-    "pages": ["ddl-overview", "ddl-questions"]
+    "pages": ["ddl-methods"]
   },
   "rules.no-nullability-change": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-methods"]
   },
   "rules.add-foreign-key": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-methods"]
   },
   "rules.drop-primary-key": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-methods"]
   },
   "rules.instant-definition": {
-    "pages": ["ddl-overview", "ddl-questions"]
+    "pages": ["ddl-overview", "ddl-methods"]
   },
   "rules.bump-row-version": {
-    "pages": ["ddl-overview", "ddl-questions"]
+    "pages": ["ddl-overview", "ddl-methods"]
   },
   "rules.keep-default": {
     "pages": ["ddl-overview"]
