@@ -1,0 +1,16 @@
+.redo-spin-range {
+  fill: var(--accent);
+  opacity: 0.12;
+}
+
+/* The course of the limit when the sync is fast, behind the flat course of a slow sync */
+.redo-spin-former {
+  fill: none;
+  stroke: var(--outside);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.redo-spin-point {
+  fill: var(--accent);
+}

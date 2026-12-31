@@ -100,6 +100,7 @@ rules: {
 		]
 		source:           {section: "mini-transaction", lines: [77, 78, 79, 80, 81, 85]}
 		differsFromMySQL: ["rows.redo を書かずにフラッシュリストだけに入れる形"]
+		inMySQL:          [{part: "rows.redo を書かずにフラッシュリストだけに入れる形", text: "一時テーブルスペースのページや、redo ログを止めている間の変更などにも使う"}]
 	}
 	"free-check-before-start": {
 		of:        "redo.miniTransaction"

@@ -29,6 +29,7 @@ export const purge: Answer = {
         { rule: "free-list-push" },
         { rule: "last-insert-reset" },
         { rule: "recreate-keeps" },
+        { rule: "max-trx-id-on-recreate" },
       ],
       simulation: "パージで左の兄弟ノードへマージ",
       next: "merge-when",
@@ -45,7 +46,19 @@ export const purge: Answer = {
         </>
       ),
       effect: "削除マークの後に変更されている",
-      details: [{ rule: "purge-unchanged-only", part: "otherwise" }],
+      details: [
+        { rule: "purge-unchanged-only", part: "otherwise" },
+        {
+          rule: "purge-recheck-after-switch",
+          figure: (
+            <div className="cases-figure">
+              <Nodes nodes={[{ cells: "10 -20 30", label: "楽観モードで消せず、ラッチを解放する" }]} />
+              <Arrow label="その間に 20 を挿入すると" />
+              <Nodes nodes={[{ cells: "10 +20 30", label: "ラッチを取り直した後の判定で、消さないと決まる" }]} />
+            </div>
+          ),
+        },
+      ],
       next: "same-key",
     },
   ],

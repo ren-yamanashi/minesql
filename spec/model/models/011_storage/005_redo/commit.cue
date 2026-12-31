@@ -14,6 +14,7 @@ rules: {
 		]
 		source:           {section: "バックグラウンドスレッド", lines: [407, 409]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "設定で止められる"}]
 	}
 	"notify-by-writer": {
 		of:    "redo.threads.writer"
@@ -94,6 +95,7 @@ rules: {
 		links:            [{to: "rules.commit-waits-sync", as: "refines"}]
 		source:           {section: "トランザクションのコミット", lines: [440, 442]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "コミットのたびに書いて同期する形、書くだけにする形、何もしない形の 3 つから選べる"}]
 	}
 	"write-wait": {
 		of:        "redo.threads.writeNotifier"

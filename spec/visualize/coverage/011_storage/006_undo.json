@@ -36,7 +36,7 @@
     "pages": ["undo-overview", "undo-operate"]
   },
   "elements.readView": {
-    "reason": "Not shown yet: the pages name the Read View, without what it is"
+    "pages": ["mvcc-overview"]
   },
   "elements.purge": {
     "reason": "Left out: the simulation says that it leaves the purge out, and the overview says only that the purge removes the undo logs"
@@ -120,16 +120,16 @@
     "pages": ["undo-overview", "undo-operate"]
   },
   "responsibilities.no-temporary-undo": {
-    "reason": "Not shown yet: the pages show what the undo log does, without temporary tables, which it does not support"
+    "pages": ["undo-questions"]
   },
   "responsibilities.no-xa-gtid-fields": {
-    "reason": "Not shown yet: the overview names the main fields of the header of an undo log, without those that MySQL has for XA and GTID"
+    "pages": ["undo-questions"]
   },
   "responsibilities.no-encryption": {
-    "reason": "Not shown yet: the pages show what the undo log does, without the encryption, which it does not support"
+    "pages": ["undo-questions"]
   },
   "responsibilities.no-undo-tablespace-statements": {
-    "reason": "Not shown yet: the overview says that there are always two undo tablespaces, without the statements that MySQL has to add one"
+    "pages": ["tablespace-questions"]
   },
   "terms.rollback-pointer": {
     "pages": ["undo-overview", "undo-operate"]
@@ -138,7 +138,7 @@
     "pages": ["undo-overview", "undo-operate"]
   },
   "terms.no-read-view-sees": {
-    "reason": "Not shown yet: the simulation shows the rule that uses the condition, without how the Read View of the purge decides it"
+    "pages": ["mvcc-operate"]
   },
   "rationales.separate-insert-update": {
     "pages": ["undo-overview"]
@@ -147,10 +147,10 @@
     "pages": ["undo-overview", "undo-operate", "undo-questions"]
   },
   "rationales.history-in-commit-order": {
-    "reason": "Not shown yet: the overview and the simulation show the list in the order of the transaction numbers, without the reason that the purge can remove from the old end"
+    "pages": ["mvcc-overview"]
   },
   "rationales.fixed-configuration": {
-    "reason": "Not shown yet: the pages give the values of the default configuration, without the statement that they are those of InnoDB"
+    "pages": ["undo-questions"]
   },
   "rules.history-list-form": {
     "pages": ["undo-overview"]
@@ -159,7 +159,7 @@
     "pages": ["undo-overview", "undo-operate"]
   },
   "rules.history-durable": {
-    "reason": "Not shown yet: the overview says that the changes of undo pages go to the redo log, without the History List after a crash"
+    "pages": ["recovery-operate"]
   },
   "rules.log-by-operation": {
     "pages": ["undo-overview", "undo-operate"]
@@ -258,10 +258,10 @@
     "pages": ["undo-operate", "undo-questions"]
   },
   "rules.no-xa": {
-    "reason": "Not shown yet: the overview names the states of an undo log and the main fields of its header, without those that MySQL has for XA and GTID"
+    "pages": ["undo-questions"]
   },
   "rules.first-record-position": {
-    "reason": "Not shown yet: the overview draws the headers of an undo page as boxes, without the offsets of their fields"
+    "pages": ["undo-questions"]
   },
   "rules.undo-redo-before-data": {
     "pages": ["undo-overview", "undo-operate"]
@@ -294,13 +294,13 @@
     "reason": "Left out: the simulation says that every undo log record takes one cell of a page"
   },
   "rules.undo-tablespace-count": {
-    "pages": ["undo-overview"]
+    "pages": ["undo-overview", "undo-questions"]
   },
   "rules.segments-only-in-undo-tablespace": {
-    "reason": "Not shown yet: the overview draws the rollback segments in the undo tablespaces, without saying that no other tablespace has one"
+    "pages": ["undo-questions"]
   },
   "rules.segment-config": {
-    "reason": "Not shown yet: the overview gives the default number of rollback segments, without the configuration file"
+    "pages": ["undo-questions"]
   },
   "rules.update-holds-old-values": {
     "pages": ["undo-overview", "undo-operate"]
@@ -309,7 +309,7 @@
     "pages": ["undo-operate"]
   },
   "rules.off-page-flag": {
-    "reason": "Not shown yet: the overview says what each kind of an undo log record holds, without the encoding of the fields"
+    "pages": ["undo-questions"]
   },
   "rules.record-number": {
     "pages": ["undo-operate"]
@@ -327,10 +327,10 @@
     "reason": "Not shown yet: the overview says what each kind of an undo log record holds, without the encoding of the fields"
   },
   "rules.keep-key-columns": {
-    "reason": "Not shown yet: the overview says that the record of a delete mark holds the columns of the keys, without the updates that keep them"
+    "pages": ["undo-overview"]
   },
   "rules.no-off-page-flag": {
-    "reason": "Not shown yet: the overview says what each kind of an undo log record holds, without the encoding of the fields"
+    "pages": ["undo-questions"]
   },
   "flows.modify-row": {
     "pages": ["undo-operate"]

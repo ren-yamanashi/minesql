@@ -1,0 +1,33 @@
+.slot-range {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.slot-range p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.slot-range > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 40px;
+}
+
+.slot-range > div > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.slot-range .nodes {
+  gap: 6px;
+}

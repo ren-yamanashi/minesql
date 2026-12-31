@@ -104,6 +104,7 @@ rules: {
 		links:            [{to: "elements.undoTablespace"}]
 		source:           {section: "ロールバックセグメントと undo スロット", lines: [85]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "初期化時に 2 つ作り、CREATE UNDO TABLESPACE で 127 まで増やせる"}]
 	}
 	"segments-only-in-undo-tablespace": {
 		of:        "undo.rollbackSegment"
@@ -115,6 +116,7 @@ rules: {
 		]
 		source:           {section: "ロールバックセグメントと undo スロット", lines: [86]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "システムテーブルスペースと一時テーブルスペースにも置く"}]
 	}
 	"segment-config": {
 		of:     "undo.rollbackSegment"
@@ -129,6 +131,7 @@ rules: {
 		links:            [{to: "rules.segments-per-tablespace", as: "refines"}]
 		source:           {section: "ロールバックセグメントと undo スロット", lines: [87]}
 		differsFromMySQL: ["name"]
+		inMySQL:          [{part: "name", text: "システム変数"}]
 	}
 }
 

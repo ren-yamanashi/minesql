@@ -152,6 +152,7 @@ rules: {
 		]
 		source:           {section: "undo ログ", lines: [142]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "XA とバイナリログのために持つ"}]
 	}
 	"first-record-position": {
 		of:        "undo.log.record"
@@ -169,5 +170,6 @@ rules: {
 		]
 		source:           {section: "undo ログ", lines: [143]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "XA の欄の 140 バイトを常に足し、GTID を残す更新 undo ログでは GTID の欄も足すので、272 バイト目かそれより後ろから置く"}]
 	}
 }

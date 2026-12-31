@@ -1,7 +1,9 @@
 import type { Answer } from "./answer";
 import { Arrow, Nodes } from "./nodes/nodes";
+import { SlotRange } from "./slot-range";
 
 export const slotCount: Answer = {
+  lead: <SlotRange />,
   ask: "挿入や削除の後、スロットが所有するレコードは何個か",
   cases: [
     {
