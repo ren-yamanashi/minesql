@@ -77,7 +77,10 @@ rules: {
 		notes:      ["テーブルが空かの判定では、削除マークが付いたレコードがパージされずに残っていれば、空とみなさない"]
 		quantities: [{part: "cases.3", subject: "変更後のカラムの数 (INSTANT で消したカラムを含む)", op: ">", value: 1017}]
 		reasons:    [{part: "cases.2", text: "行バージョンを進めないため"}]
-		refs:       [{kind: "module", target: "011_storage/004_btree"}]
+		refs: [
+			{kind: "module", target: "011_storage/004_btree"},
+			{kind: "sdr", target: "SDR-0041"},
+		]
 		links: [
 			{to: "rules.alter-method", part: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`", as: "refines"},
 			{to: "rules.instant-error"},
@@ -86,7 +89,9 @@ rules: {
 			{to: "elements.btree", from: "cases.4"},
 			{to: "elements.btree", from: "notes.1"},
 		]
-		source: {section: "方式の判定", lines: [187, 188, 189, 190, 191, 193, 194]}
+		source:           {section: "方式の判定", lines: [187, 188, 189, 190, 191, 193, 194, 217]}
+		differsFromMySQL: ["cases.5"]
+		inMySQL:          [{part: "cases.5", text: "カラムを足した後の大きさが、テーブルの作成で許す最大より 1 バイト大きくても、INSTANT にする"}]
 	}
 	"instant-error": {
 		of:         "ddl"
@@ -99,7 +104,8 @@ rules: {
 			{to: "rules.instant-fallback", part: "cases.4"},
 			{to: "rules.instant-fallback", part: "cases.5"},
 		]
-		source: {section: "方式の判定", lines: [195]}
+		source:           {section: "方式の判定", lines: [195]}
+		differsFromMySQL: ["statement"]
 	}
 	"visible-column-limit": {
 		of:         "ddl"
@@ -258,7 +264,7 @@ rules: {
 			{to: "responsibilities.instant", as: "refines"},
 			{to: "elements.dictionary"},
 		]
-		source: {section: "INSTANT", lines: [221]}
+		source: {section: "INSTANT", lines: [222]}
 	}
 	"bump-row-version": {
 		of:         "ddl"
@@ -272,7 +278,7 @@ rules: {
 			{to: "rules.instant-definition"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [222]}
+		source: {section: "INSTANT", lines: [223]}
 	}
 	"keep-default": {
 		of:        "ddl"
@@ -288,7 +294,7 @@ rules: {
 			{to: "rules.bump-row-version"},
 			{to: "elements.dictionary"},
 		]
-		source: {section: "INSTANT", lines: [223, 224]}
+		source: {section: "INSTANT", lines: [224, 225]}
 	}
 	"read-old-record": {
 		of:    "ddl"
@@ -300,7 +306,7 @@ rules: {
 			{to: "rules.keep-default"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [225]}
+		source: {section: "INSTANT", lines: [226]}
 	}
 	"update-old-record": {
 		of:    "ddl"
@@ -322,7 +328,7 @@ rules: {
 			{to: "rules.bump-row-version"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [226, 227, 228, 229, 230, 231]}
+		source: {section: "INSTANT", lines: [227, 228, 229, 230, 231, 232]}
 	}
 	"rebuilt-row-version": {
 		of:         "ddl"
@@ -337,6 +343,6 @@ rules: {
 			{to: "flows.copy", part: "steps.create-intermediate-table"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [232]}
+		source: {section: "INSTANT", lines: [233]}
 	}
 }

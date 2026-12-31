@@ -1,5 +1,5 @@
 import { BLOCK, FIRST_ID, FIRST_ROWS, LIMIT, type Name, OLD_ID } from "../scale";
-import type { Statement } from "../server";
+import type { Statement, Usability } from "../server";
 import type { Operation } from "../simulate/run";
 import { blocksOf, type Logged, REBUILDS, recordsOf, UNIQUE, withRecords } from "./logged";
 import { changed, entriesOf, hasTwice, hasValueTwice, type Rows, type Version, versionsOf } from "./rows";
@@ -35,9 +35,8 @@ export class ByRules {
   private creators: number[] = [];
   /** The transactions that had ended when R made its Read View. */
   private known?: ReadonlySet<number>;
-  private isIndexThere = false;
-  /** Whether the last read of the table could use its index. */
-  canRead?: boolean;
+  /** Whether the last read of the table saw the transaction that made its index, and that of the row log. */
+  seen?: Pick<Usability, "isVisible" | "isRowLogIdVisible">;
 
   constructor(readonly statement: Statement) {}
 
@@ -50,7 +49,7 @@ export class ByRules {
         return;
       case "read table":
         this.known ??= this.ended;
-        this.canRead = this.judge(this.known);
+        this.seen = this.judge(this.known);
         return;
       case "end reader":
         this.known = undefined;
@@ -97,9 +96,10 @@ export class ByRules {
   }
 
   /** Rule `usable-index`: the state is complete and no mark is there whenever the definition has the index. */
-  private judge(known: ReadonlySet<number>): boolean {
-    if (this.hasFailed) return true;
-    return known.has(this.isIndexThere ? Math.max(this.ddlId, ...this.creators) : this.ddlId);
+  private judge(known: ReadonlySet<number>): Pick<Usability, "isVisible" | "isRowLogIdVisible"> {
+    if (this.hasFailed) return { isVisible: true, isRowLogIdVisible: true };
+    const isRowLogIdVisible = this.creators.length === 0 || known.has(Math.max(...this.creators));
+    return { isVisible: known.has(this.ddlId), isRowLogIdVisible };
   }
 
   /** Whether a change goes to the row log: rules `write-by-index-state` and `row-log-of-rebuild`. */
@@ -178,7 +178,6 @@ export class ByRules {
     }
     if (this.step === "準備") {
       this.ddlId = this.nextId++;
-      this.isIndexThere = !this.isRebuild;
       if (!this.isRebuild) this.state = "作成中";
       this.scanned = this.rows;
     }

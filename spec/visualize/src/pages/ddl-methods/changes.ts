@@ -1,5 +1,6 @@
 import type { Difference } from "../buffer-questions/tables";
 import { places } from "../ddl-questions/places";
+import { inMySQLOf } from "../rules/model";
 
 const { ruleOf } = places.rules;
 
@@ -46,6 +47,13 @@ export const rowsOf: Readonly<Record<Way, string>> = {
   copy: "すべての行を中間テーブルにコピーする",
 };
 
+function largerRowInMySQL(): string {
+  const rule = ruleOf("instant-fallback");
+  if (rule === undefined) throw new Error("no rule: instant-fallback");
+  return inMySQLOf(rule, "cases.5");
+}
+
+const LARGER_ROW = largerRowInMySQL();
 const NO_PROMOTION = "主キーを必須にするので、UNIQUE キーは主キーに昇格しない";
 const NOT_HAD = "この変更を持たない";
 
@@ -75,6 +83,16 @@ export const changes: readonly Change[] = [
       { rule: "rename-referenced-column" },
     ],
     rules: [{ rule: "instant-definition" }, { rule: "bump-row-version" }],
+    mysql: {
+      short: LARGER_ROW,
+      differences: [
+        {
+          item: "INSTANT にする、行の最大の大きさの上限",
+          mysql: LARGER_ROW,
+          minesql: "テーブルの作成と同じ上限にし、超えうるときは INSTANT にしない",
+        },
+      ],
+    },
   },
   {
     id: "add-index",

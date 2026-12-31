@@ -103,13 +103,18 @@ elements: {
 			"作成の状態": values: ["完了", "作成中", "中止", "中止して削除済み"]
 			"破損の印":            {}
 			"作ったトランザクションの ID": {}
+			"挿入を行ログに書いたトランザクションの最大の ID": {
+				summary: "走査で集めたエントリーをインデックスの構築の一時ファイルに書き終えるまでに、エントリーの挿入を行ログに書いたトランザクションの ID のうち最大のもの"
+				when:    "他のトランザクションの書き込みを止めず、テーブルを作り直さずに作ったとき"
+			}
 		}
 		links: [
 			{to: "rules.index-states"},
 			{to: "rules.usable-index"},
 			{to: "rules.write-by-index-state"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [274, 282, 283]}
+		source:           {section: "INPLACE と行ログ", lines: [275, 283, 284, 286, 331]}
+		differsFromMySQL: ["attributes.挿入を行ログに書いたトランザクションの最大の ID"]
 	}
 	"ddl.rowLog": {
 		name:    "行ログ"
@@ -163,7 +168,7 @@ elements: {
 			{to: "rules.row-log-records"},
 			{to: "layouts.row-log-record"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [301, 305, 306, 307, 308, 309]}
+		source: {section: "INPLACE と行ログ", lines: [302, 306, 307, 308, 309, 310]}
 	}
 	"ddl.buildFile": {
 		name:    "インデックスの構築の一時ファイル"
@@ -203,7 +208,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [54, 55]},
-			{section: "INPLACE", lines: [405]},
+			{section: "INPLACE", lines: [408]},
 		]
 	}
 	"dml": {
@@ -218,7 +223,7 @@ elements: {
 		]
 		source: [
 			{section: "構成要素", lines: [51]},
-			{section: "INPLACE", lines: [407]},
+			{section: "INPLACE", lines: [410]},
 		]
 	}
 	"dictionary": {
@@ -232,7 +237,7 @@ elements: {
 		]
 		source: [
 			{section: "DDL", lines: [5]},
-			{section: "INPLACE", lines: [427]},
+			{section: "INPLACE", lines: [430]},
 		]
 	}
 	"page": {
@@ -281,7 +286,7 @@ elements: {
 		]
 		source: [
 			{section: "DDL のトランザクション", lines: [164]},
-			{section: "インデックスの構築", lines: [348, 349, 351]},
+			{section: "インデックスの構築", lines: [351, 352, 354]},
 		]
 	}
 	"buffer": {
@@ -293,7 +298,7 @@ elements: {
 			{to: "rules.bulk-load-no-redo"},
 			{to: "rules.flush-before-apply"},
 		]
-		source: {section: "インデックスの構築", lines: [348]}
+		source: {section: "インデックスの構築", lines: [351]}
 	}
 	"undo": {
 		name:     "undo ログ"
@@ -301,7 +306,7 @@ elements: {
 		summary:  "印の付いた中間テーブルへの挿入では書かない"
 		refs:     [{kind: "module", target: "011_storage/006_undo"}]
 		links:    [{to: "rules.copy-insert"}]
-		source:   {section: "COPY の中間テーブル", lines: [376]}
+		source:   {section: "COPY の中間テーブル", lines: [379]}
 	}
 	"lock": {
 		name:     "行ロック"
@@ -309,7 +314,7 @@ elements: {
 		summary:  "印の付いた中間テーブルへの挿入では取らない"
 		refs:     [{kind: "module", target: "011_storage/008_lock"}]
 		links:    [{to: "rules.copy-insert"}]
-		source:   {section: "COPY の中間テーブル", lines: [376]}
+		source:   {section: "COPY の中間テーブル", lines: [379]}
 	}
 }
 
@@ -407,12 +412,12 @@ relations: {
 
 references: {
 	"refman-ja-online-ddl": {
-		source: {section: "参考資料", lines: [458]}
+		source: {section: "参考資料", lines: [461]}
 		title:  "MySQL 8.0 リファレンスマニュアル: 15.12 InnoDB とオンライン DDL"
 		url:    "https://dev.mysql.com/doc/refman/8.0/ja/innodb-online-ddl.html"
 	}
 	"refman-online-ddl": {
-		source: {section: "参考資料", lines: [459]}
+		source: {section: "参考資料", lines: [462]}
 		title:  "MySQL 8.4 Reference Manual: 17.12 InnoDB and Online DDL"
 		url:    "https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl.html"
 	}
@@ -420,15 +425,15 @@ references: {
 
 excluded: {
 	"origin-headings": {
-		lines:  [60, 155, 162, 168, 211, 220, 236, 327, 332, 368, 374]
+		lines:  [60, 155, 162, 168, 211, 221, 237, 328, 335, 371, 377]
 		reason: "MySQL と同じ仕様か MineSQL 特有の仕様かを分ける見出しの行。この区別は、見出しの下の行を引く項目の differsFromMySQL が、項目か項目の部分の単位で持つ"
 	}
 	"diagram-kind": {
-		lines:  [404]
+		lines:  [407]
 		reason: "図の種類を述べる行。図の中身は flows の inplace が持つ"
 	}
 	"diagram-engine": {
-		lines:  [406]
+		lines:  [409]
 		reason: "図の参加者のうち、この仕様書の対象のストレージエンジンを述べる行。flows の inplace の手順の actor が持つ"
 	}
 	"mysql-only": {
@@ -439,6 +444,11 @@ excluded: {
 		lines:  [182]
 		part:   "「外部キーの検査が有効なら」"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の add-foreign-key が持つ"
+	}
+	"mysql-only-usable-index": {
+		lines:  [286]
+		part:   "「そのうち最大の ID で判定する」"
+		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の usable-index が持つ"
 	}
 	"mysql-only-drop-primary-key": {
 		lines:  [177]
@@ -454,7 +464,7 @@ excluded: {
 		reason: "MineSQL が従わない MySQL の仕様 (NULL を許すかどうかだけを変える変更の方式)。MineSQL の仕様は rules の no-nullability-change が持つ"
 	}
 	"mysql-difference-notes": {
-		lines:  [156, 157, 158, 212, 214, 328, 369]
+		lines:  [156, 157, 158, 212, 214, 217, 329, 330, 372]
 		part:   "行の括弧にある MySQL との違いの注記"
 		reason: "MySQL との違いの中身は、画面に出す違いのもの (項目の inMySQL) だけをモデルに持つ。違いがあることは、行を引く項目の differsFromMySQL が持つ"
 	}

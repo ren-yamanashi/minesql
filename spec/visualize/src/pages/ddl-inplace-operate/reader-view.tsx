@@ -6,16 +6,22 @@ const CONDITIONS: [string, (one: Usability) => boolean][] = [
   ["セカンダリインデックスなら、作成の状態が完了", ({ isFinished }) => isFinished],
   ["破損の印が付いていない", ({ isIntact }) => isIntact],
   ["作ったトランザクションの ID が Read View から見える", ({ isVisible }) => isVisible],
+  [
+    "挿入を行ログに書いたトランザクションがあれば、その最大の ID (行ログの最大の ID) も Read View から見える",
+    ({ isRowLogIdVisible }) => isRowLogIdVisible,
+  ],
 ];
 
 function Judged({ usability }: { usability: Usability }) {
+  const { index, trxId, rowLogId } = usability;
   const isUsable = CONDITIONS.every(([, holds]) => holds(usability));
   return (
     <table>
       <thead>
         <tr>
           <th>
-            {usability.index}を使えるか (判定に使う ID {usability.trxId})
+            {index}を使えるか (作ったトランザクションの ID {trxId}
+            {rowLogId !== undefined && `、行ログの最大の ID ${rowLogId}`})
           </th>
           <th>成り立つか</th>
         </tr>

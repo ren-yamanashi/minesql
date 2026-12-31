@@ -300,7 +300,7 @@
     "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.instant-fallback": {
-    "pages": ["ddl-methods", "ddl-alter-operate"]
+    "pages": ["ddl-questions", "ddl-methods", "ddl-alter-operate"]
   },
   "rules.instant-error": {
     "pages": ["ddl-methods", "ddl-alter-operate"]

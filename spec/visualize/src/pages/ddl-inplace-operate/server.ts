@@ -54,8 +54,10 @@ export const INDEX_STATES = ["完了", "作成中", "中止", "中止して削�
 export type Index = {
   state: (typeof INDEX_STATES)[number];
   entries: readonly Entry[];
-  /** The ID by which a read finds whether its Read View sees the transaction that made the index. */
+  /** The ID of the transaction that made the index. */
   trxId: number;
+  /** The largest ID of the transactions that wrote an insertion to the row log before the scan ended, if any did. */
+  rowLogId?: number;
   /** Set by the row log that reaches its limit, by a unique key that comes twice, and by a creation that fails. */
   isCorrupted: boolean;
   /** What gave the finished index a unique key twice, which set the mark. */
@@ -86,8 +88,14 @@ export type Transaction = { id: number; changes: readonly Change[] };
 
 /** The values of a Read View, as far as a transaction that changes nothing needs them. */
 export type ReadView = { lowLimit: number; upLimit: number; open: readonly number[] };
-/** Whether an index can be used, by each of the three conditions. */
-export type Usability = { index: string; trxId: number; isFinished: boolean; isIntact: boolean; isVisible: boolean };
+/** Whether an index can be used, by each of the four conditions. The last two are on the two IDs of the index. */
+export type Usability = Pick<Index, "trxId" | "rowLogId"> & {
+  index: string;
+  isFinished: boolean;
+  isIntact: boolean;
+  isVisible: boolean;
+  isRowLogIdVisible: boolean;
+};
 /** The transaction R, which only reads, with what its last read of the table came to. */
 export type Reader = { view: ReadView; usability?: Usability };
 
