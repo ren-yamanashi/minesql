@@ -1,18 +1,18 @@
 {
   "elements.engine": {
-    "pages": ["boundary-operate", "boundary-overview"]
+    "pages": ["boundary-operate", "boundary-overview", "boundary-write"]
   },
   "elements.engine.openTable": {
-    "pages": ["boundary-operate", "boundary-overview"]
+    "pages": ["boundary-operate", "boundary-overview", "boundary-write"]
   },
   "elements.engine.openTable.rowCache": {
     "pages": ["boundary-operate"]
   },
   "elements.engine.format": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "elements.engine.transaction": {
-    "pages": ["boundary-operate", "boundary-overview"]
+    "pages": ["boundary-operate", "boundary-overview", "boundary-write"]
   },
   "elements.engine.statistics": {
     "pages": ["boundary-overview"]
@@ -21,22 +21,22 @@
     "pages": ["boundary-overview"]
   },
   "elements.engine.counter": {
-    "pages": ["boundary-overview"]
+    "pages": ["boundary-overview", "boundary-write"]
   },
   "elements.server": {
-    "pages": ["boundary-operate", "boundary-overview"]
+    "pages": ["boundary-operate", "boundary-overview", "boundary-write"]
   },
   "elements.prepare": {
-    "pages": ["boundary-operate", "boundary-overview"]
+    "pages": ["boundary-operate", "boundary-overview", "boundary-write"]
   },
   "elements.executor": {
-    "pages": ["boundary-operate", "boundary-overview"]
+    "pages": ["boundary-operate", "boundary-overview", "boundary-write"]
   },
   "elements.optimizer": {
     "pages": ["boundary-overview"]
   },
   "elements.session": {
-    "pages": ["boundary-overview"]
+    "pages": ["boundary-overview", "boundary-write"]
   },
   "elements.ddlCommand": {
     "pages": ["boundary-overview"]
@@ -45,7 +45,7 @@
     "pages": ["boundary-overview"]
   },
   "elements.tableCache": {
-    "pages": ["boundary-operate", "boundary-overview"]
+    "pages": ["boundary-operate", "boundary-overview", "boundary-write"]
   },
   "elements.dictionary": {
     "pages": ["boundary-operate"]
@@ -72,19 +72,19 @@
     "pages": ["boundary-overview"]
   },
   "relations.prepare-open-table": {
-    "pages": ["boundary-operate", "boundary-overview"]
+    "pages": ["boundary-operate", "boundary-overview", "boundary-write"]
   },
   "relations.executor-open-table": {
-    "pages": ["boundary-operate", "boundary-overview"]
+    "pages": ["boundary-operate", "boundary-overview", "boundary-write"]
   },
   "relations.executor-transaction": {
-    "pages": ["boundary-operate", "boundary-overview"]
+    "pages": ["boundary-operate", "boundary-overview", "boundary-write"]
   },
   "relations.optimizer-statistics": {
     "pages": ["boundary-overview"]
   },
   "relations.session-transaction": {
-    "pages": ["boundary-overview"]
+    "pages": ["boundary-overview", "boundary-write"]
   },
   "relations.ddl-command-open-table": {
     "pages": ["boundary-overview"]
@@ -105,7 +105,7 @@
     "pages": ["boundary-operate"]
   },
   "relations.table-cache-open-table": {
-    "pages": ["boundary-operate", "boundary-overview"]
+    "pages": ["boundary-operate", "boundary-overview", "boundary-write"]
   },
   "relations.open-table-record-buffer": {
     "pages": ["boundary-operate"]
@@ -114,13 +114,13 @@
     "pages": ["boundary-operate"]
   },
   "relations.server-counter": {
-    "pages": ["boundary-overview"]
+    "pages": ["boundary-overview", "boundary-write"]
   },
   "relations.counter-mutex": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-write"]
   },
   "relations.counter-recovery": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "reason": "Not shown yet: the simulation of the writes starts with a counter of 5 and has no restart, without saying how the counter is kept and how its first value after a startup is decided"
   },
   "relations.server-startup": {
     "pages": ["boundary-overview"]
@@ -147,19 +147,19 @@
     "pages": ["boundary-operate"]
   },
   "responsibilities.write-row": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete"
+    "reason": "Left out: the simulation of the writes says that the table has no foreign key, so that it converts the rows and writes them without the check of a foreign key"
   },
   "responsibilities.locking-read": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "responsibilities.transaction": {
-    "reason": "Not shown yet: the simulation starts a transaction at the first read, without the commit and the rollback that the session instructs or the start with a consistent snapshot"
+    "reason": "Not shown yet: the simulations start a transaction at the first read or write, and that of the writes commits and rolls back at the instruction of the session, without the start with a consistent snapshot"
   },
   "responsibilities.ddl": {
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
   },
   "responsibilities.auto-increment": {
-    "pages": ["boundary-overview"]
+    "pages": ["boundary-overview", "boundary-write"]
   },
   "responsibilities.statistics": {
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
@@ -195,7 +195,7 @@
     "reason": "Not shown yet: the simulation shows that the storage engine converts a row before it returns it, without saying that the server does not know the format of the records"
   },
   "rationales.foreign-key-in-engine": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete"
+    "reason": "Left out: the simulation of the writes says that the table has no foreign key"
   },
   "rationales.statistics-are-stored": {
     "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
@@ -222,7 +222,7 @@
     "pages": ["boundary-overview"]
   },
   "flows.statement": {
-    "pages": ["boundary-operate", "boundary-overview"]
+    "pages": ["boundary-operate", "boundary-overview", "boundary-write"]
   },
   "rules.create-table-body": {
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
@@ -237,31 +237,31 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
   },
   "rules.operations": {
-    "reason": "Not shown yet: a step shows the row of its own operation, which makes 12 of the 31 rows, without the operations that no step requests"
+    "reason": "Not shown yet: a step shows the row of its own operation, which makes 16 of the 31 rows, without the operations that no step requests"
   },
   "rules.pass-definition": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.build-format": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.definition-direction": {
     "reason": "Not shown yet: the simulation shows the internal format made from the definition, without saying that the definition is never made from it"
   },
   "rules.convert-row": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.check-foreign-key": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete"
+    "reason": "Left out: the simulation of the writes says that the table has no foreign key"
   },
   "rules.exclusive-open-table": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.keep-in-table-cache": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.open-when-no-unused": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.close-when-discarded": {
     "pages": ["boundary-overview"]
@@ -276,40 +276,40 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
   },
   "rules.request-reservation": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-write"]
   },
   "rules.requested-count": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-write"]
   },
   "rules.reserve-under-mutex": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-write"]
   },
   "rules.first-value": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-write"]
   },
   "rules.next-counter": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-write"]
   },
   "rules.next-counter-at-maximum": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-write"]
   },
   "rules.advance-by-explicit-value": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-write"]
   },
   "rules.explicit-value-parameters": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-write"]
   },
   "rules.advance-by-update": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "reason": "Not shown yet: the UPDATE of the simulation of the writes changes the column a alone, and not the column of the AUTO_INCREMENT"
   },
   "rules.counter-not-rolled-back": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-write"]
   },
   "rules.increment-settings": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "reason": "Not shown yet: the simulation of the writes lets the reader choose the increment that the server passes, without saying that the server has the offset and the increment in its configuration file"
   },
   "rules.reset-before-return": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.reset-after-take": {
     "pages": ["boundary-operate"]
@@ -321,7 +321,7 @@
     "pages": ["boundary-operate"]
   },
   "rules.prefetch-reads": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.cache-fill-start": {
     "pages": ["boundary-operate"]
@@ -366,7 +366,7 @@
     "pages": ["boundary-operate"]
   },
   "rules.forget-cursor": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.discard-stored-rows": {
     "pages": ["boundary-operate"]
@@ -390,7 +390,7 @@
     "pages": ["boundary-operate"]
   },
   "rules.transaction-per-session": {
-    "reason": "Left out: the simulation says that it has one statement outside of BEGIN at REPEATABLE READ"
+    "pages": ["boundary-write"]
   },
   "rules.consistent-read": {
     "pages": ["boundary-operate"]
@@ -399,34 +399,34 @@
     "reason": "Left out: the simulation says that it has one statement outside of BEGIN at REPEATABLE READ"
   },
   "rules.tell-isolation-level": {
-    "reason": "Not shown yet: the step that starts the transaction does not name the isolation level that the server tells"
+    "pages": ["boundary-write"]
   },
   "rules.locking-read": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.tell-lock-mode": {
-    "reason": "Not shown yet: the rule of the locking read names the mode that the server requests, without saying that the server tells it as the statement first uses the opened table"
+    "pages": ["boundary-write"]
   },
   "rules.begin-does-not-start": {
-    "reason": "Left out: the simulation says that it has one statement outside of BEGIN at REPEATABLE READ"
+    "pages": ["boundary-write"]
   },
   "rules.start-transaction": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.start-with-snapshot": {
     "reason": "Left out: the simulation says that it has one statement outside of BEGIN at REPEATABLE READ"
   },
   "rules.autocommit": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.scope-of-instruction": {
-    "reason": "Not shown yet: the simulation shows the operations on the transaction as notices and a commit, and has no statement that is rolled back"
+    "pages": ["boundary-write"]
   },
   "rules.isolation-level": {
     "reason": "Left out: the simulation says that it has one statement outside of BEGIN at REPEATABLE READ"
   },
   "rules.commit-is-engine-commit": {
-    "reason": "Not shown yet: the simulation commits at the notice of the end of the statement, without comparing the commit of the server with that of the storage engine"
+    "pages": ["boundary-write"]
   },
   "rules.unused-refers-format": {
     "pages": ["boundary-operate"]
@@ -438,13 +438,13 @@
     "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
   },
   "rules.search-by-key-and-move": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.bind-to-transaction": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.return-error": {
-    "reason": "Left out: the simulation says that a lock wait, a deadlock and a kill do not make an operation return an error"
+    "pages": ["boundary-write"]
   },
   "rules.user-tables-tablespace": {
     "reason": "Not shown yet: the simulation draws the records of one index, without the tablespace that holds them"
@@ -459,16 +459,16 @@
     "reason": "Left out: the simulation says that a lock wait, a deadlock and a kill do not make an operation return an error"
   },
   "rules.who-checks-range-end": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.unlock-past-range-end": {
     "reason": "Left out: the simulation says that it does not draw the request to release a row lock"
   },
   "rules.give-range-end": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.detach-range-end": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.backward-point-range": {
     "pages": ["boundary-operate"]
@@ -486,19 +486,19 @@
     "reason": "Left out: the simulation says that a call reads fewer than 100 records and that it draws no ends of the pages"
   },
   "rules.lock-past-range-end": {
-    "reason": "Left out: the simulation says that it marks the records that it locks without telling the kinds of the locks apart"
+    "pages": ["boundary-write"]
   },
   "rules.write-at-cursor": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete"
+    "pages": ["boundary-write"]
   },
   "rules.write-changed-columns": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete"
+    "pages": ["boundary-write"]
   },
   "rules.no-semi-consistent-reread": {
     "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
   },
   "rules.search-mode": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-write"]
   },
   "rules.compare-given-columns": {
     "reason": "Not shown yet: the simulation searches with the values of the column a alone, without saying how the columns that are not given are compared"

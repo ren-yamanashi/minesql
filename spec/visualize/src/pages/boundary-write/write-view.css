@@ -1,0 +1,104 @@
+.write-sql {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 4px 16px 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.write-sql li.is-chosen code {
+  font-weight: 700;
+}
+
+.write-value {
+  height: 26px;
+}
+
+.write-value.is-used {
+  border-color: var(--line);
+  background: var(--surface-muted);
+}
+
+.write-value.is-used strong {
+  color: var(--text-muted);
+}
+
+.write-buffer {
+  display: flex;
+  gap: 14px;
+}
+
+.write-buffer dt {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.write-server .boundary-box {
+  min-height: 52px;
+}
+
+.write-opened {
+  min-height: 150px;
+}
+
+/* The longest name of a line of the opened table takes two lines in the column of the first view */
+.write-opened .boundary-line {
+  grid-template-columns: 150px minmax(0, 1fr);
+}
+
+.write-parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.write-records {
+  grid-template-columns: repeat(8, 56px);
+  gap: 8px;
+  min-height: 40px;
+}
+
+.boundary-row.is-written {
+  border-color: var(--operate-changed);
+  background: var(--operate-changed-surface);
+}
+
+.boundary-row.is-deleted :is(strong, small) {
+  color: var(--outside);
+  text-decoration: line-through;
+}
+
+.write-mark {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--text-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.write-records {
+  margin-top: 18px !important;
+}
+
+.write-legend .is-written::before {
+  border-color: var(--operate-changed);
+  background: var(--operate-changed-surface);
+}
+
+.write-legend .is-deleted::before {
+  width: auto;
+  height: auto;
+  border: 0;
+  color: var(--outside);
+  content: "12";
+  text-decoration: line-through;
+  vertical-align: 0;
+}
+
+.write-legend .is-used::before {
+  border: 1.5px solid var(--line);
+  background: var(--surface-muted);
+}
