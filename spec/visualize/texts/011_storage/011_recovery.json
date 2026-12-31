@@ -523,7 +523,7 @@
     "module": "011_storage/011_recovery",
     "texts": [
       "読み取り専用のとき",
-      "パージを動かさず、定期的なチェックポイントも書かず、DDL ログも再生しない"
+      "パージを動かさず、定期的なチェックポイントも書かず、DDL ログの再生もダブルライトファイルの読み込みも行わない"
     ]
   },
   "011_storage/011_recovery:rules.read-redo-every-startup": {

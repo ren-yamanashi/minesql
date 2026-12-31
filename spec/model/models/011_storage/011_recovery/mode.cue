@@ -107,13 +107,14 @@ rules: {
 		of:        "recovery"
 		shape:     "invariant"
 		on:        "読み取り専用のとき"
-		statement: "パージを動かさず、定期的なチェックポイントも書かず、DDL ログも再生しない"
+		statement: "パージを動かさず、定期的なチェックポイントも書かず、DDL ログの再生もダブルライトファイルの読み込みも行わない"
 		links: [
 			{to: "rules.read-only-startup", as: "refines"},
 			{to: "elements.purge"},
 			{to: "rules.checkpoint-after-dictionary-recovery"},
 			{to: "rules.replay-ddl-first"},
 			{to: "elements.ddl"},
+			{to: "rules.load-copies"},
 		]
 		source: {section: "読み取り専用の起動", lines: [203]}
 	}

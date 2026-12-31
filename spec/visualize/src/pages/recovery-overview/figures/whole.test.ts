@@ -82,7 +82,7 @@ const SKIPPED_WITH_APPLY = [
   "適用して書き出す: redo ログの適用 → データファイル",
 ];
 
-/** The rest of what a crash recovery alone does. The copies are read at every startup (the rule load-copies). */
+/** The rest of what a crash recovery alone does. */
 const SKIPPED_WITH_REPAIR = [
   "箱 ページの修復",
   "判定 → ページの修復",
@@ -92,6 +92,8 @@ const SKIPPED_WITH_REPAIR = [
 
 /** From the rules rollback-rest-background, purge-start, buffer-restore-after-ddl and read-only-no-purge. */
 const SKIPPED_BY_READ_ONLY = [
+  "ダブルライトファイル → ページの修復",
+  "読む: ダブルライトファイル → ページの修復",
   "バックグラウンドでのロールバックを始める",
   "パージを始める",
   "バッファプールの読み戻しを始める",

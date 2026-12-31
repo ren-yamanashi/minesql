@@ -54,6 +54,7 @@ function skipsOf(setting: StartupSetting) {
     rollback: forceLevel >= 3,
     background: isReadOnly || forceLevel >= 2,
     ddlLog: isReadOnly || forceLevel >= 1,
+    copies: isReadOnly,
     checkpoint: isReadOnly,
   };
 }
@@ -134,8 +135,7 @@ export function wholeOf(setting: StartupSetting): Figure {
   const skips = skipsOf(setting);
   const isDefault = setting.forceLevel === 0 && !setting.isReadOnly;
   const isStageSkipped = [skips.judge, skips.repair, skips.apply, skips.restore, false];
-  // The copies are read at every startup
-  const isReadSkipped = [skips.judge, false, skips.apply, skips.restore, skips.ddlLog];
+  const isReadSkipped = [skips.judge, skips.copies, skips.apply, skips.restore, skips.ddlLog];
   const isRepairSkipped = [skips.repair, skips.apply, skips.rollback];
   const flushesNot = skips.flush && !skips.apply;
   const stages: FigureBox[] = STAGES.map((stage, at) => ({
