@@ -8,6 +8,7 @@ const advance: Operation = { kind: "advance" };
 const times = (count: number): Operation[] => Array.from({ length: count }, () => advance);
 const update = (by: Name, key: number, value: number): Operation => ({ by, kind: "update", key, value });
 const insert = (by: Name, key: number, value: number): Operation => ({ by, kind: "insert", key, value });
+const updateId = (by: Name, key: number, newKey: number): Operation => ({ by, kind: "update id", key, newKey });
 const remove = (by: Name, key: number): Operation => ({ by, kind: "delete", key });
 const commit = (by: Name): Operation => ({ by, kind: "commit" });
 
@@ -66,6 +67,16 @@ export const examples: readonly Example[] = [
     title: "ADD COLUMN の作り直しの間に、挿入、更新、削除する",
     server: startServer("add column"),
     operations: [advance, insert("T1", 50, 18), update("T1", 20, 28), remove("T1", 30), commit("T1"), ...times(5)],
+  },
+  {
+    title: "ADD COLUMN の作り直しの間に、主キー (id) の値を変える",
+    server: startServer("add column"),
+    operations: [advance, updateId("T1", 20, 60), commit("T1"), ...times(5)],
+  },
+  {
+    title: "作り直しの間に主キー (id) の値を変えた更新を、ロールバックする",
+    server: after(startServer("add column"), [advance]),
+    operations: [updateId("T1", 20, 60), rollBack("T1"), ...times(6)],
   },
   {
     title: "作り直すテーブルの c のインデックスにも、行ログを適用する",

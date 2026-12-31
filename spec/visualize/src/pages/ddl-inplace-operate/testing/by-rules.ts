@@ -2,7 +2,7 @@ import { BLOCK, FIRST_ID, FIRST_ROWS, LIMIT, type Name, OLD_ID } from "../scale"
 import type { Statement } from "../server";
 import type { Operation } from "../simulate/run";
 import { blocksOf, type Logged, REBUILDS, recordsOf, UNIQUE, withRecords } from "./logged";
-import { changed, entriesOf, hasTwice, hasValueTwice, type Rows, type Version } from "./rows";
+import { changed, entriesOf, hasTwice, hasValueTwice, type Rows, type Version, versionsOf } from "./rows";
 import { READERS, type Step, stepsOf } from "./steps";
 
 type Change = { record: Logged; key: number; now?: Version };
@@ -66,10 +66,12 @@ export class ByRules {
         return;
       }
       default: {
-        const { by, key } = operation;
+        const { by } = operation;
         const { id, changes } = this.open.get(by) ?? { id: this.nextId++, changes: [] };
-        this.open.set(by, { id, changes: [...changes, { key, old: this.rows.get(key) }] });
-        this.change(key, operation.kind === "delete" ? undefined : { value: operation.value, by: id });
+        const versions = versionsOf(operation, id, this.rows);
+        const undone = versions.map(([key]) => ({ key, old: this.rows.get(key) }));
+        this.open.set(by, { id, changes: [...changes, ...undone] });
+        for (const [key, now] of versions) this.change(key, now);
         this.noteCreator(id, operation.kind !== "delete");
       }
     }

@@ -15,6 +15,7 @@ const advance: Operation = { kind: "advance" };
 const times = (count: number): Operation[] => Array.from({ length: count }, () => advance);
 const insert = (by: Name, key: number, value: number): Operation => ({ by, kind: "insert", key, value });
 const update = (by: Name, key: number, value: number): Operation => ({ by, kind: "update", key, value });
+const updateId = (by: Name, key: number, newKey: number): Operation => ({ by, kind: "update id", key, newKey });
 const remove = (by: Name, key: number): Operation => ({ by, kind: "delete", key });
 const commit = (by: Name): Operation => ({ by, kind: "commit" });
 const rollBack = (by: Name): Operation => ({ by, kind: "roll back" });
@@ -46,6 +47,10 @@ const SCENES: Record<string, string> = {
   "an insertion during a rebuild": "row-log-records/rows.1",
   "an update during a rebuild": "row-log-records/rows.2",
   "a deletion during a rebuild": "row-log-records/rows.3",
+  "an update of the primary key during a rebuild": "moved during a rebuild",
+  "a rollback of an update of the primary key during a rebuild": "moved back during a rebuild",
+  "an update of the primary key during an index creation": "moved during an index creation",
+  "an update of the primary key to that of a deleted row": "moved to a deleted row",
   "a rebuild in the order of the scan": "keep-scan-order",
   "a rebuild that is applied": "apply-row-log/rows.2",
   "a rebuild that swaps the tables": "commit-rebuild",
@@ -75,6 +80,7 @@ describe("run", { timeout: 60_000 }, () => {
     // WHEN
     const passed = new Set<string>();
     for (const list of lists) {
+      const movers = new Set<Name>();
       play(list, ({ operation, frames, before, now }) => {
         for (const shown of rulesOf(frames)) for (const rule of shown.split(" ")) passed.add(rule);
         if (operation.kind !== "advance" && now.next === "prepare") passed.add("no index");
@@ -89,6 +95,14 @@ describe("run", { timeout: 60_000 }, () => {
           passed.add(`twice in the build of the ${now.newTable === undefined ? "index" : "new table"}`);
         if (isOfRule("mark-duplicate-key"))
           passed.add(operation.kind === "advance" ? "failed by the mark" : `marked by ${operation.kind}`);
+        if (operation.kind === "update id" && before.rowLog !== undefined) {
+          passed.add(`moved during ${before.index === undefined ? "a rebuild" : "an index creation"}`);
+          if (before.rows.some(({ key }) => key === operation.newKey)) passed.add("moved to a deleted row");
+        }
+        if (operation.kind === "update id") movers.add(operation.by);
+        if (operation.kind === "commit") movers.delete(operation.by);
+        if (operation.kind === "roll back" && movers.delete(operation.by) && before.newTable !== undefined)
+          passed.add("moved back during a rebuild");
         const isMarked = before.next === "commit" && before.index?.isCorrupted === true;
         if (isMarked && operation.kind === "update") passed.add("written after the mark");
       });
@@ -259,6 +273,28 @@ describe("run", { timeout: 60_000 }, () => {
     ["inserts a row that is there", startServer(), insert("T1", 10, 5)],
     ["updates a row that is not there", startServer(), update("T1", 80, 5)],
     ["updates a row to the value that it has", startServer(), update("T1", 10, 45)],
+    ["moves a row to the id of another row", startServer(), updateId("T1", 10, 20)],
+    ["moves a row to the id that it has", startServer(), updateId("T1", 10, 10)],
+    ["moves a row that is not there", startServer(), updateId("T1", 80, 50)],
+    ["moves a deleted row", after(startServer(), [remove("T1", 10)]), updateId("T1", 10, 50)],
+    [
+      "moves a row that an open transaction changed",
+      after(startServer(), [update("T1", 10, 5)]),
+      updateId("T2", 10, 50),
+    ],
+    [
+      "moves a row to the id of a row that an open transaction deleted",
+      after(startServer(), [remove("T1", 10)]),
+      updateId("T2", 20, 10),
+    ],
+    [
+      "moves a row whose value has an entry of a row that an open transaction changed, in a finished unique index",
+      after(startServer("add unique index"), [
+        ...[...times(6), update("T1", 20, 28), commit("T1"), insert("T2", 50, 15), commit("T2")],
+        update("T1", 20, 38),
+      ]),
+      updateId("T2", 50, 60),
+    ],
     ["deletes a row that is deleted", after(startServer(), [remove("T1", 10)]), remove("T1", 10)],
     ["changes a row that an open transaction changed", after(startServer(), [update("T1", 10, 5)]), remove("T2", 10)],
     ["commits a transaction that has not started", startServer(), commit("T1")],
@@ -321,6 +357,21 @@ describe("run", { timeout: 60_000 }, () => {
       "a value that a deleted row had, after the DDL has ended",
       after(startServer("add unique index"), [...times(7), remove("T1", 20), commit("T1")]),
       insert("T2", 50, 15),
+    ],
+    [
+      "the id of a row that was deleted",
+      after(startServer(), [remove("T1", 10), commit("T1")]),
+      updateId("T2", 20, 10),
+    ],
+    [
+      "the id of a row that the transaction itself deleted",
+      after(startServer(), [remove("T1", 10)]),
+      updateId("T1", 20, 10),
+    ],
+    [
+      "a new id for a row whose value stays in a unique index, after the DDL has ended",
+      after(startServer("add unique index"), times(7)),
+      updateId("T1", 20, 60),
     ],
     ["a value that is there, before a unique index", startServer("add unique index"), insert("T1", 50, 45)],
     [
@@ -575,6 +626,33 @@ describe("run", { timeout: 60_000 }, () => {
         { value: 45, key: 10 },
       ]);
     });
+  });
+
+  it("changes the clustered index twice before the index on c when the id of a row changes", () => {
+    // GIVEN
+    const creating = after(startServer(), [advance]);
+
+    // WHEN
+    const frames = run(creating, updateId("T1", 20, 60));
+
+    // THEN
+    const write = "write-by-index-state/rows.2 row-log-of-index";
+    expect(rulesOf(frames)).toEqual([
+      "",
+      "",
+      `${write} row-log-records/rows.5`,
+      `${write} row-log-records/rows.4`,
+      "spill-row-log",
+    ]);
+    expect(frames[0].note).not.toContain("行ログ");
+    expect(frames[1].note).toBe("id 60 の行に、id 20 の行の c の値 15 を入れる");
+    expect(frames.at(-1)?.server.rowLog?.blocks).toEqual([
+      [
+        { kind: "削除", value: 15, key: 20 },
+        { kind: "挿入", value: 15, key: 60, by: 102 },
+      ],
+    ]);
+    expect(operationText(creating, updateId("T1", 20, 60))).toBe("T1 が id 20 の行の id を 60 に更新する");
   });
 
   it("scans the rows as the preparation left them", () => {

@@ -14,6 +14,7 @@ const operation: fc.Arbitrary<Operation> = fc.oneof(
   { weight: 5, arbitrary: fc.constant({ kind: "advance" as const }) },
   { weight: 3, arbitrary: fc.record({ by, kind: fc.constant("insert" as const), key, value }) },
   { weight: 3, arbitrary: fc.record({ by, kind: fc.constant("update" as const), key, value }) },
+  { weight: 2, arbitrary: fc.record({ by, kind: fc.constant("update id" as const), key, newKey: key }) },
   { weight: 2, arbitrary: fc.record({ by, kind: fc.constant("delete" as const), key }) },
   { weight: 3, arbitrary: fc.record({ by, kind: fc.constantFrom("commit" as const, "roll back" as const) }) },
   {
