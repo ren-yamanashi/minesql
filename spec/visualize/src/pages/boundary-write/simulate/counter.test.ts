@@ -40,6 +40,17 @@ describe("firstValue", () => {
     // THEN
     expect(first).toEqual({ value: counter, part: "cases.2" });
   });
+
+  it("takes the counter as it is where the rounded value is exactly the largest value of the column", () => {
+    // GIVEN
+    const counter = MAX_VALUE - 3;
+
+    // WHEN
+    const first = firstValue(counter, 7, 10);
+
+    // THEN
+    expect(first).toEqual({ value: counter, part: "cases.2" });
+  });
 });
 
 describe("formulaOf", () => {
@@ -96,6 +107,17 @@ describe("nextCounter", () => {
   it("gives the largest value where the room up to it is not larger than the wanted count times the increment", () => {
     // GIVEN
     const [first, offset, increment, wanted] = [MAX_VALUE - 5, 1, 10, 1];
+
+    // WHEN
+    const next = nextCounter(first, offset, increment, wanted);
+
+    // THEN
+    expect(next).toEqual({ value: MAX_VALUE, part: "cases.1" });
+  });
+
+  it("gives the largest value where the room up to it is exactly the wanted count times the increment", () => {
+    // GIVEN
+    const [first, offset, increment, wanted] = [MAX_VALUE - 11, 1, 10, 1];
 
     // WHEN
     const next = nextCounter(first, offset, increment, wanted);
