@@ -26,7 +26,7 @@ function BoxView({ box, hint, href }: { box: FigureBox; hint: string; href?: str
       )}
       {name !== undefined && (
         <foreignObject className="redo-name" x={x} y={top} width={width} height={NAME}>
-          <div className={isArea ? "is-start" : `is-${kind}`}>
+          <div className={isArea ? "is-start" : kind === "label" ? "is-label" : undefined}>
             {name}
             <Hint name={name} text={hint} />
           </div>
