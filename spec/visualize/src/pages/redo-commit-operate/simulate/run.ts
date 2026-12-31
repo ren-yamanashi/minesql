@@ -1,11 +1,14 @@
 import { type Crash, type Log, survivingLsn, type Transaction, transactionOf, type TransactionState } from "../log";
-import type { TransactionId } from "../scale";
+import type { Load, TransactionId } from "../scale";
 import { copyChange, reserveChange, stopBeforeCopy } from "./change";
 import { commit } from "./commit";
 import { flush, write } from "./threads";
 import { type Frame, Trace } from "./trace";
 
-type TransactionOperation = { kind: "change" | "reserve" | "copy" | "commit"; by: TransactionId };
+type TransactionOperation =
+  | { kind: "change" | "reserve" | "copy"; by: TransactionId }
+  // Without a load, the commit takes the first of those that the reader chooses from
+  | { kind: "commit"; by: TransactionId; load?: Load };
 export type Operation = TransactionOperation | { kind: "write" } | { kind: "flush" } | { kind: "crash"; what: Crash };
 
 /** What the operation is called where "〜ときの処理" follows. */
@@ -89,7 +92,7 @@ export function run(log: Log, operation: Operation): Frame[] {
       copyChange(trace, operation.by);
       break;
     case "commit":
-      commit(trace, operation.by);
+      commit(trace, operation.by, operation.load);
       break;
     case "write":
       write(trace);

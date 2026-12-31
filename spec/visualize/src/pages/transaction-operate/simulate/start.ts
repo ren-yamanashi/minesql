@@ -1,8 +1,53 @@
 import type { RuleRef } from "../../operate/model-text";
 import type { Name } from "../scale";
-import { idle, type Statement } from "../server";
+import { type Begin, BEGINS, idle, type ReadView, type Statement } from "../server";
 import { takeValue, writeCounter } from "./counter";
 import type { Trace } from "./trace";
+
+/** Makes the Read View of the transaction, which copies the array of the IDs and the limit of the numbers. */
+export function openView(trace: Trace, name: Name, rules: RuleRef[] = []): ReadView {
+  const { ids, numbers, counter, numberLimit } = trace.server;
+  const { id, view } = trace.of(name);
+  if (view !== undefined) return view;
+  const made = { creator: id, active: ids.filter((one) => one !== id), hiddenFrom: counter, numberLimit };
+  trace.set(name, { view: made });
+  const limit =
+    numbers.length > 0
+      ? `番号の一覧の最小の番号 ${numberLimit}`
+      : `番号の一覧が空になった時点の、次に払い出す値 ${numberLimit}`;
+  const copied = `ID の配列 [${ids.join(", ")}] ${ids.includes(id) ? `から、自分の ID ${id} を除いて` : "を"}コピーする`;
+  trace.show({
+    text: "Read View を作る",
+    note: `${copied}。トランザクション番号の下限は、${limit}`,
+    rules: [...rules, { rule: "copy-ids" }, { rule: "smallest-number" }],
+    focus: { views: [name], parts: ["ids", "numbers"] },
+  });
+  return made;
+}
+
+/** Puts the session in a BEGIN. Only the statement with a consistent snapshot starts the transaction. */
+export function enterBegin(trace: Trace, name: Name, kind: Begin): void {
+  if (kind === "begin") {
+    trace.set(name, { ...idle, isInBegin: true });
+    trace.show({
+      text: "BEGIN を受け取る",
+      note: "ストレージエンジンのトランザクションは、まだ始まらない。状態は未開始のまま",
+      rules: [{ rule: "begin-does-not-start" }],
+      focus: { names: [name] },
+    });
+    trace.end(`${name} の次のステートメントが、トランザクションを始める`);
+    return;
+  }
+  trace.set(name, { ...idle, isInBegin: true, state: "active" });
+  trace.show({
+    text: `${BEGINS[kind]} を受け取り、${name} のトランザクションを始める`,
+    note: "BEGIN と違い、最初のステートメントを待たずに始める。読み書きに切り替わっていないので、ID は 0 のまま。一覧に入らない",
+    rules: [{ rule: "consistent-snapshot" }, { rule: "read-only-not-in-list" }],
+    focus: { names: [name] },
+  });
+  openView(trace, name, [{ rule: "consistent-snapshot" }]);
+  trace.end(`${name} は、最初の読み取りの前から Read View を持つ`);
+}
 
 /** Gives the transaction an ID and puts it in the array and the table. */
 function enterList(trace: Trace, name: Name): number {

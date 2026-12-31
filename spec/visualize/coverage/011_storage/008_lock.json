@@ -312,7 +312,7 @@
     "pages": ["lock-operate"]
   },
   "rules.stronger-lock-stop": {
-    "reason": "Not shown yet: the simulation shows that the wait queue is read from its head to find a lock that is strong enough, without the waiting lock at which the reading stops"
+    "pages": ["lock-operate"]
   },
   "rules.stronger-lock-match": {
     "pages": ["lock-operate"]

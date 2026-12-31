@@ -1,20 +1,28 @@
-import { MAX_RECORDS, type Name, OWN_ROWS, SHARED } from "../scale";
-import { idle, isEnding, type Server, type Statement } from "../server";
+import { MAX_RECORDS, type Name, NAMES, OWN_ROWS, SHARED } from "../scale";
+import { type Begin, BEGINS, isEnding, type Server, type Statement, type Transaction } from "../server";
 import { advanceEnd, beginEnd } from "./finish";
-import { makesDeadlock } from "./lock";
+import { leaveQueue, makesDeadlock } from "./lock";
+import { restart } from "./restart";
 import { rollBackStatement } from "./rollback";
+import { enterBegin } from "./start";
 import { goOn, runStatement } from "./statement";
 import { type Frame, Trace } from "./trace";
 
 export type Operation =
-  | { by: Name; kind: "begin" }
+  | { by: Name; kind: Begin }
   | { by: Name; kind: "statement"; statement: Statement }
   | { by: Name; kind: "continue" }
   | { by: Name; kind: "end-statement" }
   | { by: Name; kind: "undo-statement" }
+  /** The wait for the row lock goes past its limit. */
+  | { by: Name; kind: "timeout" }
+  /** The connection of the session is lost. */
+  | { by: Name; kind: "disconnect" }
   /** One step of the end of the transaction, which the first one begins. */
   | { by: Name; kind: "commit" }
-  | { by: Name; kind: "rollback" };
+  | { by: Name; kind: "rollback" }
+  /** The server crashes and starts again. */
+  | { kind: "restart" };
 
 function statementText(statement: Statement): string {
   if (statement.kind === "update") return `行 ${statement.row} を更新する`;
@@ -25,10 +33,12 @@ function statementText(statement: Statement): string {
 
 /** What the operation is called where "ときの処理" follows. */
 export function operationText(operation: Operation): string {
+  if (operation.kind === "restart") return "クラッシュして起動する";
   const { by } = operation;
   switch (operation.kind) {
     case "begin":
-      return `${by} が BEGIN をする`;
+    case "begin-with-snapshot":
+      return `${by} が ${BEGINS[operation.kind]} をする`;
     case "statement":
       return `${by} が、${statementText(operation.statement)}`;
     case "continue":
@@ -37,6 +47,10 @@ export function operationText(operation: Operation): string {
       return `${by} のステートメントを終える`;
     case "undo-statement":
       return `${by} の今のステートメントだけを戻す`;
+    case "timeout":
+      return `${by} のロック待ちがタイムアウトする`;
+    case "disconnect":
+      return `${by} の接続が切れる`;
     case "commit":
       return `${by} のコミットを 1 ステップ進める`;
     case "rollback":
@@ -54,29 +68,41 @@ function canRunStatement(server: Server, name: Name, statement: Statement): bool
   return mode === undefined || !makesDeadlock(server, name, { row, mode });
 }
 
+/** Whether the session has no transaction, and no step of an end left, which a crash would cut short. */
+const isIdle = (transaction: Transaction): boolean => transaction.state === "not-started" && !isEnding(transaction);
+
 export function canRun(server: Server, operation: Operation): boolean {
+  if (operation.kind === "restart") return NAMES.map((name) => server.transactions[name]).every(isIdle);
   const { by, kind } = operation;
   const transaction = server.transactions[by];
   const { state, isInBegin, statement, wait, ending } = transaction;
   if (isEnding(transaction)) return kind === ending?.kind;
   if (kind === "continue") return wait === "granted";
+  if (kind === "timeout") return wait === "waiting";
   if (wait !== undefined) return false;
   const isActive = state === "active";
-  if (kind === "begin") return !isActive && !isInBegin;
+  if (kind === "disconnect") return isActive;
+  if (kind === "begin" || kind === "begin-with-snapshot")
+    return isActive ? isInBegin && statement === undefined : !isInBegin;
   if (kind === "statement") return statement === undefined && canRunStatement(server, by, operation.statement);
   if (kind === "end-statement" || kind === "undo-statement") return statement !== undefined;
   return isActive && isInBegin && (kind === "rollback" || statement === undefined);
 }
 
-function begin(trace: Trace, name: Name): void {
-  trace.set(name, { ...idle, isInBegin: true });
+/** Puts the session in a BEGIN, or begins the commit of the transaction in progress, which comes before it. */
+function receiveBegin(trace: Trace, name: Name, kind: Begin): void {
+  if (trace.of(name).state !== "active") {
+    enterBegin(trace, name, kind);
+    return;
+  }
+  trace.set(name, { ending: { ...beginEnd(trace, name, "commit"), begin: kind } });
   trace.show({
-    text: "BEGIN を受け取る",
-    note: "ストレージエンジンのトランザクションは、まだ始まらない。状態は未開始のまま",
-    rules: [{ rule: "begin-does-not-start" }],
-    focus: { names: [name] },
+    text: `${BEGINS[kind]} を受け取り、進行中のトランザクションのコミットを始める`,
+    note: `進行中のトランザクションがあるので、${BEGINS[kind]} の前にコミットする`,
+    rules: [{ rule: "begin-commits-previous" }],
+    focus: { names: [name], endings: [name] },
   });
-  trace.end(`${name} の次のステートメントが、トランザクションを始める`);
+  trace.end(`${name} のコミットを、1 ステップずつ進められる。最後のステップに続けて、${BEGINS[kind]} の処理をする`);
 }
 
 /** Records where the next statement begins, or begins the commit outside a BEGIN. */
@@ -107,7 +133,8 @@ function endStatement(trace: Trace, name: Name): void {
 function undoStatement(trace: Trace, name: Name): void {
   if (trace.of(name).isInBegin) {
     rollBackStatement(trace, name);
-    trace.end(`${name} は進行中のまま、行ロックも持ち続ける`);
+    const hasRowLock = trace.of(name).locks.some(({ kind }) => kind !== "implicit");
+    trace.end(`${name} は進行中のまま${hasRowLock ? "、行ロックも持ち続ける" : ""}`);
     return;
   }
   beginEnd(trace, name, "rollback");
@@ -120,15 +147,49 @@ function undoStatement(trace: Trace, name: Name): void {
   trace.end(`${name} のロールバックを、1 ステップずつ進められる`);
 }
 
+/** The row of `rollback-range` for a lock wait timeout. */
+const TIMEOUT_ROW = "rows.2";
+
+/** Ends the wait for the row lock, and undoes the statement that waited. */
+function timeOut(trace: Trace, name: Name): void {
+  const granted = leaveQueue(trace, name);
+  const waited = granted.length === 0 ? "" : `${granted.join("、")} の待ちが終わり、続きを進められる。`;
+  trace.show({
+    text: `行 ${SHARED} のレコードロックの待ちを打ち切る`,
+    note: `待つ時間が上限を越えたので、待っている行ロックを待機キューから外す。${waited}既定では、待っていたステートメントだけを戻す`,
+    rules: [{ rule: "rollback-range", part: TIMEOUT_ROW }, { rule: "timeout-rollback-config" }],
+    focus: { names: [name, ...granted] },
+  });
+  undoStatement(trace, name);
+}
+
+/** Begins the rollback of the whole transaction, which the lost connection calls for. */
+function disconnect(trace: Trace, name: Name): void {
+  beginEnd(trace, name, "rollback");
+  trace.show({
+    text: "接続が切れ、トランザクション全体のロールバックを始める",
+    note: "進行中のトランザクションがあるので、ステートメントの途中でも全体を戻す",
+    rules: [{ rule: "rollback-on-disconnect" }],
+    focus: { names: [name], endings: [name] },
+  });
+  trace.end(`${name} のロールバックを、1 ステップずつ進められる`);
+}
+
 export function run(server: Server, operation: Operation): Frame[] {
   if (!canRun(server, operation)) return [];
   const trace = new Trace(server);
+  if (operation.kind === "restart") {
+    restart(trace);
+    return trace.frames;
+  }
   const { by } = operation;
-  if (operation.kind === "begin") begin(trace, by);
+  if (operation.kind === "begin" || operation.kind === "begin-with-snapshot") receiveBegin(trace, by, operation.kind);
   if (operation.kind === "statement") runStatement(trace, by, operation.statement);
   if (operation.kind === "continue") goOn(trace, by);
   if (operation.kind === "end-statement") endStatement(trace, by);
   if (operation.kind === "undo-statement") undoStatement(trace, by);
+  if (operation.kind === "timeout") timeOut(trace, by);
+  if (operation.kind === "disconnect") disconnect(trace, by);
   if (operation.kind === "commit" || operation.kind === "rollback") advanceEnd(trace, by, operation.kind);
   return trace.frames;
 }

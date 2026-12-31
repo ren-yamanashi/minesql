@@ -78,7 +78,7 @@ const linked = (flow: string, step: string): string[] =>
 /** The rules of the specification about a step that the model does not link to the step. */
 const MORE: Record<string, string[]> = {
   "create-tablespace.create-file": ["file-per-table"],
-  "create-tablespace.init-header": ["flags-by-kind"],
+  "create-tablespace.init-header": ["flags-by-kind", "first-page-versions"],
 };
 /** The rules of the operations whose frames name no step of a flow. */
 const WITHOUT_FLOW: Partial<Record<Operation["kind"], string[]>> = {
@@ -152,7 +152,7 @@ describe("run", () => {
               : [
                   ["assign-id", ["new-space-id"]],
                   ["create-file", ["file-place", "file-per-table", "initial-file-pages"]],
-                  ["init-header", ["leading-pages", "flags-by-kind"]],
+                  ["init-header", ["leading-pages", "flags-by-kind", "first-page-versions"]],
                   ...Array.from({ length: operation.indexes }, (_, index) => SEGMENTS(index)).flat(),
                   ["write-root", []],
                   ["", []],
