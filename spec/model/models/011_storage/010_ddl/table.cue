@@ -48,7 +48,7 @@ flows: {
 			{to: "responsibilities.create-drop", as: "refines"},
 			{to: "rules.create-rollback"},
 		]
-		source: {section: "テーブルの作成", lines: [378, 379, 380]}
+		source: {section: "テーブルの作成", lines: [384, 385, 386]}
 	}
 	"drop-table": {
 		of:      "ddl"
@@ -97,7 +97,7 @@ flows: {
 			}
 		}
 		links:  [{to: "responsibilities.create-drop", as: "refines"}]
-		source: {section: "テーブルの削除", lines: [385, 386, 387, 388]}
+		source: {section: "テーブルの削除", lines: [391, 392, 393, 394]}
 	}
 	"rename-table": {
 		of:      "ddl"
@@ -138,11 +138,22 @@ flows: {
 				actor: "ストレージエンジン"
 			}
 		}
-		source: {section: "テーブルの名前の変更", lines: [392, 393]}
+		source: {section: "テーブルの名前の変更", lines: [398, 399]}
 	}
 }
 
 rules: {
+	"create-column-limit": {
+		of:         "ddl"
+		shape:      "reaction"
+		on:         "テーブルを作る"
+		when:       "カラムの数が上限の 1017 を超える"
+		then:       "何も作らずにエラーにする"
+		actor:      "ストレージエンジン"
+		quantities: [{part: "when", subject: "テーブルのカラムの数", op: ">", value: 1017}]
+		links:      [{to: "flows.create-table", as: "precedes"}]
+		source:     {section: "テーブルの作成", lines: [383]}
+	}
 	"create-rollback": {
 		of:    "ddl"
 		shape: "reaction"
@@ -154,6 +165,6 @@ rules: {
 			{to: "rules.record-contents"},
 			{to: "rules.replay-after-commit"},
 		]
-		source: {section: "テーブルの作成", lines: [381]}
+		source: {section: "テーブルの作成", lines: [387]}
 	}
 }

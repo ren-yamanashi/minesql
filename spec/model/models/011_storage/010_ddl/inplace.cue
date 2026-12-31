@@ -162,7 +162,7 @@ flows: {
 			{to: "responsibilities.inplace", as: "refines"},
 			{to: "rules.inplace-phases"},
 		]
-		source: {section: "INPLACE", lines: list.Concat([[399, 401], list.Range(402, 413, 1), [421]])}
+		source: {section: "INPLACE", lines: list.Concat([[405, 407], list.Range(408, 419, 1), [427]])}
 	}
 }
 
@@ -192,7 +192,7 @@ rules: {
 			{to: "elements.ddl.log.record", part: "kinds.B+Tree の解放", from: "rows.テーブルを作り直さずに、インデックスを消した"},
 			{to: "elements.ddl.log.record", part: "kinds.動的メタデータの控えの削除", from: "rows.テーブルを作り直した"},
 		]
-		source: {section: "INPLACE", lines: [416, 418]}
+		source: {section: "INPLACE", lines: [422, 424]}
 	}
 	"prepare-ddl-log": {
 		of:        "ddl.log"
@@ -205,7 +205,7 @@ rules: {
 			{to: "flows.create-table"},
 			{to: "rules.write-by-operation", part: "rows.ロールバックしたら取り消す操作 (作成の類)", as: "refines"},
 		]
-		source: {section: "INPLACE", lines: [415]}
+		source: {section: "INPLACE", lines: [421]}
 	}
 	"commit-rebuild": {
 		of:        "ddl"
@@ -226,7 +226,7 @@ rules: {
 			{to: "flows.rename-table", from: "notes.1"},
 			{to: "flows.drop-table"},
 		]
-		source: {section: "INPLACE", lines: [417, 418, 419, 420]}
+		source: {section: "INPLACE", lines: [423, 424, 425, 426]}
 	}
 	"index-states": {
 		of:     "ddl.index"
@@ -242,7 +242,7 @@ rules: {
 		]
 		quantities: [{subject: "インデックスの作成の状態の数", value: 4, unit: "つ"}]
 		links:      [{to: "elements.ddl.index", part: "attributes.作成の状態"}]
-		source:     {section: "INPLACE と行ログ", lines: [272, 273, 274, 275, 277]}
+		source:     {section: "INPLACE と行ログ", lines: [274, 275, 276, 277, 279]}
 	}
 	"fail-build-of-index": {
 		of:    "ddl.index"
@@ -255,7 +255,7 @@ rules: {
 			{to: "rules.index-states", part: "rows.中止", as: "refines"},
 			{to: "elements.ddl.index", part: "attributes.破損の印"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [276]}
+		source: {section: "INPLACE と行ログ", lines: [278]}
 	}
 	"usable-index": {
 		of:        "ddl.index"
@@ -281,7 +281,7 @@ rules: {
 			{to: "rules.unusable-index-error", from: "rows.2"},
 			{to: "rules.row-log-of-index", from: "notes.2"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [278, 279, 280, 281, 282, 283]}
+		source: {section: "INPLACE と行ログ", lines: [280, 281, 282, 283, 284, 285]}
 	}
 	"unusable-index-error": {
 		of:         "ddl.index"
@@ -299,7 +299,7 @@ rules: {
 			{to: "rules.usable-index"},
 			{to: "elements.ddl.index", part: "attributes.破損の印", from: "conditions.1"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [284, 285, 286]}
+		source: {section: "INPLACE と行ログ", lines: [286, 287, 288]}
 	}
 	"write-by-index-state": {
 		of:     "ddl.index"
@@ -323,7 +323,7 @@ rules: {
 			{to: "rules.row-log-limit", from: "rows.作成中"},
 			{to: "elements.dml"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [287, 288, 291, 292, 293]}
+		source: {section: "INPLACE と行ログ", lines: [289, 290, 296, 297, 298]}
 	}
 	"skip-corrupted-index": {
 		of:    "ddl.index"
@@ -336,7 +336,7 @@ rules: {
 			{to: "rules.write-by-index-state"},
 			{to: "elements.dml"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [294]}
+		source: {section: "INPLACE と行ログ", lines: [299]}
 	}
 	"mark-duplicate-key": {
 		of:    "ddl.index"
@@ -344,13 +344,19 @@ rules: {
 		on:    "DDL がコミットする前の、作成の状態が完了のインデックスに、DML かロールバックが書く"
 		when:  "一意のキーが重なる"
 		then:  "DML もロールバックもエラーにせず、インデックスに破損の印を付ける"
-		notes: ["DDL は、コミットの段でこの印を見て、重複のエラーで失敗する"]
+		notes: [
+			"重なったエントリーは、B+Tree に入れない",
+			"ロールバックで B+Tree にないエントリーを戻すときは、一意のキーが同じ別の行のエントリーに削除マークが付いていても、重なりとして扱う",
+			"DML の挿入では、削除マークが付いたエントリーを重なりとして扱わない",
+			"DDL は、コミットの段でこの印を見て、重複のエラーで失敗する",
+		]
 		links: [
 			{to: "rules.write-by-index-state", part: "rows.完了", as: "refines"},
 			{to: "elements.ddl.index", part: "attributes.破損の印"},
 			{to: "elements.dml"},
-			{to: "flows.inplace", part: "steps.instruct-commit", from: "notes.1"},
+			{to: "elements.btree", from: "notes.1"},
+			{to: "flows.inplace", part: "steps.instruct-commit", from: "notes.4"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [289, 290]}
+		source: {section: "INPLACE と行ログ", lines: [291, 292, 293, 294, 295]}
 	}
 }

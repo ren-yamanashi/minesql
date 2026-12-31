@@ -52,7 +52,7 @@ rules: {
 			{to: "elements.ddl.rowLog.record", part: "kinds.更新 (作り直し)"},
 			{to: "elements.ddl.rowLog.record", part: "kinds.削除 (作り直し)"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [242, 243, 295]}
+		source: {section: "INPLACE と行ログ", lines: [242, 243, 300]}
 	}
 	"spill-row-log": {
 		of:    "ddl.rowLog"
@@ -109,7 +109,7 @@ rules: {
 			{to: "rules.row-log-limit"},
 			{to: "elements.ddl.rowLog.block"},
 		]
-		source:           {section: "INPLACE と行ログ", lines: [323]}
+		source:           {section: "INPLACE と行ログ", lines: [328]}
 		differsFromMySQL: true
 		inMySQL:          [{text: "システム変数で持つ"}]
 	}
@@ -120,7 +120,7 @@ rules: {
 		keys:   ["行う変更"]
 		values: ["適用する時点"]
 		rows: [
-			{key: ["インデックスの作成"], value: ["構築の後に適用する"]},
+			{key: ["インデックスの作成"], value: ["構築の後に適用する"], notes: ["行ログは、適用を終えたら、適用の成否によらず解放する", "適用の前に DDL が失敗したときも、行ログを解放する"]},
 			{key: ["テーブルの作り直し"], value: ["本体の段で適用し、コミットの段で残りを適用してから新旧のテーブルを入れ替える"]},
 		]
 		links: [
@@ -130,7 +130,7 @@ rules: {
 			{to: "flows.inplace", part: "steps.swap-tables", from: "rows.テーブルの作り直し"},
 			{to: "flows.build-index", from: "rows.インデックスの作成"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [252, 253, 254]}
+		source: {section: "INPLACE と行ログ", lines: [252, 253, 254, 255, 256]}
 	}
 	"keep-row-log": {
 		of:        "ddl.rowLog"
@@ -144,7 +144,7 @@ rules: {
 			{to: "flows.inplace", part: "steps.apply-rest", from: "notes.1"},
 			{to: "elements.dml"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [255, 256, 257]}
+		source: {section: "INPLACE と行ログ", lines: [257, 258, 259]}
 	}
 	"apply-by-record": {
 		of:     "ddl.rowLog.record"
@@ -169,7 +169,7 @@ rules: {
 			{to: "flows.inplace", part: "steps.apply-row-log"},
 			{to: "flows.inplace", part: "steps.apply-rest"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [259, 260, 261, 262, 263, 264, 265, 266, 267, 268]}
+		source: {section: "INPLACE と行ログ", lines: [261, 262, 263, 264, 265, 266, 267, 268, 269, 270]}
 	}
 	"apply-to-every-index": {
 		of:        "ddl.rowLog.record"
@@ -180,7 +180,7 @@ rules: {
 			{to: "rules.apply-by-record", as: "refines"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [269]}
+		source: {section: "INPLACE と行ログ", lines: [271]}
 	}
 	"apply-duplicate-key": {
 		of:     "ddl.rowLog.record"
@@ -189,7 +189,7 @@ rules: {
 		when:   "一意のキーが重なる"
 		then:   "DDL は重複のエラーで失敗する"
 		links:  [{to: "rules.apply-by-record", as: "refines"}]
-		source: {section: "INPLACE と行ログ", lines: [270]}
+		source: {section: "INPLACE と行ログ", lines: [272]}
 	}
 	"fail-apply-of-index": {
 		of:    "ddl.index"
@@ -200,11 +200,11 @@ rules: {
 		links: [
 			{to: "rules.apply-duplicate-key"},
 			{to: "rules.row-log-limit-error", part: "rows.インデックスの作成"},
-			{to: "rules.index-states", part: "rows.中止"},
+			{to: "rules.index-states", part: "rows.中止", as: "refines"},
 			{to: "elements.ddl.index", part: "attributes.破損の印"},
 			{to: "flows.inplace", part: "steps.apply-row-log"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [271]}
+		source: {section: "INPLACE と行ログ", lines: [273]}
 	}
 	"flush-before-apply": {
 		of:        "ddl.rowLog"
@@ -216,7 +216,7 @@ rules: {
 			{to: "flows.build-index", part: "steps.flush-pages"},
 			{to: "elements.buffer"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [258]}
+		source: {section: "INPLACE と行ログ", lines: [260]}
 	}
 	"row-log-records": {
 		of:     "ddl.rowLog.record"
@@ -240,7 +240,7 @@ rules: {
 			{to: "rules.row-log-of-rebuild"},
 			{to: "rules.row-log-of-index"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [296, 300, 301, 302, 303, 304, 305]}
+		source: {section: "INPLACE と行ログ", lines: [301, 305, 306, 307, 308, 309, 310]}
 	}
 	"old-primary-key": {
 		of:        "ddl.rowLog.record"
@@ -251,7 +251,7 @@ rules: {
 			{to: "rules.row-log-records", part: "rows.更新 (作り直し)", as: "refines"},
 			{to: "layouts.row-log-record", part: "fields.主キー"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [318]}
+		source: {section: "INPLACE と行ログ", lines: [323]}
 	}
 }
 
@@ -326,6 +326,6 @@ layouts: {
 			{to: "elements.ddl.rowLog.record", part: "kinds.削除 (作り直し)", from: "notes.1"},
 			{to: "rules.bump-row-version", from: "notes.3"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [307, 311, 312, 313, 314, 315, 316, 317, 319, 320, 321]}
+		source: {section: "INPLACE と行ログ", lines: [312, 316, 317, 318, 319, 320, 321, 322, 324, 325, 326]}
 	}
 }
