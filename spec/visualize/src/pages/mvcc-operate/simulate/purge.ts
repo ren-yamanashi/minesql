@@ -1,11 +1,44 @@
 import { visits } from "../../operate/simulate/trace";
 import { copyForPurge, makeView } from "../read-view";
+import { PURGE_THREADS } from "../scale";
 import { activeIds, historyOf, purgeQueueOf, type UndoLog, type UndoRecord } from "../server";
 import { recordText } from "./change";
 import type { Trace } from "./trace";
 
 type Ended = UndoLog & { number: number };
 type Given = { log: Ended; record: UndoRecord };
+
+/** Decides the threads of the round by the History List, and by the work of the server since the round before. */
+function decideThreads(trace: Trace): void {
+  const { purgeThreads: before, purgeHistory, isActive } = trace.server;
+  const isFirst = purgeHistory === undefined;
+  const length = historyOf(trace.server).length;
+  const isLonger = length > (purgeHistory ?? 0);
+  const wanted = isLonger ? before + 1 : isActive ? before - 1 : before;
+  const threads = Math.min(Math.max(wanted, 1), PURGE_THREADS);
+  trace.set({ purgeThreads: threads, purgeHistory: length, isActive: false });
+  const since = isFirst ? "これまでに" : "前の回の後に";
+  const decided = isLonger
+    ? threads > before
+      ? `使うスレッドを 1 本増やして、${threads} 本にする`
+      : `使うスレッドは設定の数の ${PURGE_THREADS} 本に達しているので、増やさない`
+    : !isActive
+      ? `${since}サーバーに処理が無かったので、使うスレッドは ${threads} 本のまま`
+      : threads < before
+        ? `${since}サーバーに処理があったので、使うスレッドを 1 本減らして、${threads} 本にする`
+        : `${since}サーバーに処理があったが、使うスレッドは 1 本なので、減らさない`;
+  trace.show({
+    text: "この回に使うスレッドの数を決める",
+    note:
+      (isFirst ? `最初の回は、設定の数の ${PURGE_THREADS} 本から増減し、History List の長さを 0 件と比べる。` : "") +
+      `History List の undo ログは ${length} 件で、${isFirst ? "0 件" : `前の回を始めたときの ${purgeHistory} 件`}より${isLonger ? "多い" : "多くない"}。${decided}`,
+    rules: [
+      { rule: "adjust-threads", part: isLonger ? "rows.1" : isActive ? "rows.2" : undefined },
+      ...(isLonger || isFirst ? [{ rule: "purge-threads-default", part: "rows.それより多い" }] : []),
+    ],
+    focus: { isThreads: true },
+  });
+}
 
 function copyOldestView(trace: Trace): void {
   const { viewOrder, sessions, counter } = trace.server;
@@ -149,15 +182,19 @@ function removeFromHistory(trace: Trace, read: Ended[]): void {
 
 /** One round of the purge, which reads every undo log that it may. */
 export function purge(trace: Trace): void {
+  decideThreads(trace);
   copyOldestView(trace);
   const { read, given } = collect(trace);
   trace.show({
     path: visits("purge-round", "distribute", ...(given.length === 0 ? ["remove"] : [])),
-    text: given.length === 0 ? "ワーカーに配る undo ログレコードは無い" : "集めた undo ログレコードをワーカーに配る",
+    text:
+      given.length === 0
+        ? "ワーカーに配る undo ログレコードは無い"
+        : `集めた undo ログレコードを、この回に使う ${trace.server.purgeThreads} 本のスレッドに分ける`,
     note: given
       .map(({ log: { by }, record: { no } }) => `トランザクション ${by} の undo ログレコード ${no}`)
       .join("、"),
-    rules: given.length === 0 ? [] : [{ rule: "collect" }],
+    rules: given.length === 0 ? [] : [{ rule: "collect" }, { rule: "coordinator-removes" }],
     focus: { logs: given.map(({ log: { by } }) => by) },
   });
   const removed = given.filter((one, at) => handle(trace, one, at === 0)).length;

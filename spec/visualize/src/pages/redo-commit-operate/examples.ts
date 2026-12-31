@@ -1,5 +1,5 @@
 import { type Log, startLog } from "./log";
-import type { TransactionId } from "./scale";
+import { LOADS, type TransactionId } from "./scale";
 import { after, type Operation } from "./simulate/run";
 
 export type Example = { title: string; log: Log; operation: Operation };
@@ -16,7 +16,18 @@ const spread = from(change(1), commit(1), write, flush, change(2), commit(2), wr
 
 export const examples: readonly Example[] = [
   { title: "変更の redo ログを、ログバッファにコピーする", log: startLog(), operation: change(1) },
+  { title: "ダーティーページをもう 1 度変更する", log: from(change(1)), operation: change(1) },
   { title: "コミットして、同期を待つ", log: from(change(1)), operation: commit(1) },
+  {
+    title: "CPU がほとんど使われていないときにコミットする",
+    log: from(change(1)),
+    operation: { kind: "commit", by: 1, load: LOADS[2] },
+  },
+  {
+    title: "同期が遅いときにコミットする",
+    log: from(change(1)),
+    operation: { kind: "commit", by: 1, load: LOADS[4] },
+  },
   {
     title: "2 つのコミットを 1 回で同期する (グループコミット)",
     log: from(change(1), change(2), commit(1), commit(2), write),
