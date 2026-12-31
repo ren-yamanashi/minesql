@@ -79,9 +79,8 @@ export function takeLock(trace: Trace, name: Name, { row, mode }: { row: number;
   return true;
 }
 
-/** Releases every row lock of the transaction, and grants the ones that no lock conflicts with any more. */
-export function releaseAll(trace: Trace, name: Name): Name[] {
-  trace.set(name, { locks: [] });
+/** Grants the waiting locks that no lock conflicts with any more. */
+function grant(trace: Trace): Name[] {
   const granted: Name[] = [];
   for (const { name: waiting, mode } of trace.server.waiting) {
     if (holdersAgainst(trace.server, waiting, mode).length > 0) continue;
@@ -91,4 +90,17 @@ export function releaseAll(trace: Trace, name: Name): Name[] {
   }
   trace.update({ waiting: trace.server.waiting.filter((one) => !granted.includes(one.name)) });
   return granted;
+}
+
+/** Releases every row lock of the transaction, and grants the ones that no lock conflicts with any more. */
+export function releaseAll(trace: Trace, name: Name): Name[] {
+  trace.set(name, { locks: [] });
+  return grant(trace);
+}
+
+/** Takes the waiting lock of the transaction out of the queue, and grants the ones that it alone kept waiting. */
+export function leaveQueue(trace: Trace, name: Name): Name[] {
+  trace.update({ waiting: trace.server.waiting.filter((one) => one.name !== name) });
+  trace.set(name, { wait: undefined });
+  return grant(trace);
 }

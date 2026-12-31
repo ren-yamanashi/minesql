@@ -13,6 +13,8 @@ export type Focus = {
   logs?: readonly number[];
   /** Whether the step looks at the first rollback segment of the queue of the purge. */
   isQueueHead?: boolean;
+  /** Whether the step decides the threads of the purge. */
+  isThreads?: boolean;
 };
 
 export type Frame = {
