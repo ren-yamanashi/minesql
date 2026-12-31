@@ -48,6 +48,8 @@ export const moves: fc.Arbitrary<Move[]> = fc.array(
     { weight: 3, arbitrary: ofKind("continue") },
     { weight: 16, arbitrary: ofKind("end-statement") },
     { weight: 2, arbitrary: ofKind("undo-statement") },
+    { weight: 2, arbitrary: ofKind("timeout") },
+    { weight: 1, arbitrary: ofKind("disconnect") },
     { weight: 2, arbitrary: ofKind("commit") },
     { weight: 14, arbitrary: ofKind("next-step") },
     { weight: 1, arbitrary: ofKind("rollback") },

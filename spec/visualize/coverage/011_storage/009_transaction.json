@@ -249,13 +249,13 @@
     "pages": ["transaction-overview", "transaction-operate"]
   },
   "rules.rollback-on-disconnect": {
-    "pages": ["transaction-overview", "transaction-questions"]
+    "pages": ["transaction-overview", "transaction-questions", "transaction-operate"]
   },
   "rules.rollback-range": {
-    "pages": ["transaction-overview"]
+    "pages": ["transaction-overview", "transaction-operate"]
   },
   "rules.timeout-rollback-config": {
-    "pages": ["transaction-overview"]
+    "pages": ["transaction-overview", "transaction-operate"]
   },
   "rules.write-counter": {
     "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]

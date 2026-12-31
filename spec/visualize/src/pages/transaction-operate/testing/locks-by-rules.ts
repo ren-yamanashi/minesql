@@ -38,6 +38,16 @@ export class LocksByRules {
   release(name: Name): void {
     this.held = this.held.filter((one) => one.name !== name);
     this.gaps = this.gaps.filter((one) => one.name !== name);
+    this.grant();
+  }
+
+  /** The request stops waiting, and the ones that it alone kept waiting are granted. */
+  leave(name: Name): void {
+    this.waiting = this.waiting.filter((one) => one.name !== name);
+    this.grant();
+  }
+
+  private grant(): void {
     for (const asked of [...this.waiting]) {
       if (this.held.some((one) => conflicts(asked, one))) continue;
       this.held.push(asked);
