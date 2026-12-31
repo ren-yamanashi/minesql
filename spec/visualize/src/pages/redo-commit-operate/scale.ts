@@ -7,7 +7,7 @@ export type TransactionId = (typeof TRANSACTIONS)[number];
 /** The bytes of data before the first LSN, which 16 blocks hold. */
 export const FIRST_DATA = 16 * 496;
 /** The bytes of data that each kind of mini-transaction writes. */
-export const BYTES: Record<MtrKind, number> = { change: 160, commit: 96 };
+export const BYTES: Record<MtrKind, number> = { undo: 64, change: 96, commit: 96 };
 /** The wait events of the synchronization. */
 export const EVENTS = 2048;
 
@@ -16,12 +16,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "1 つの mini-transaction が書くバイト数",
     real: "変更の中身で決まる",
-    here: `ページの変更は ${BYTES.change} バイト、コミットは ${BYTES.commit} バイト`,
-  },
-  {
-    name: "データページを変更する前の、undo ログの mini-transaction",
-    real: "データページの mini-transaction より先にコミットする",
-    here: "省く",
+    here: `undo ログレコードの書き込みは ${BYTES.undo} バイト、データページの変更は ${BYTES.change} バイト、コミットは ${BYTES.commit} バイト`,
   },
   {
     name: "書き込みのスレッドと同期のスレッド",

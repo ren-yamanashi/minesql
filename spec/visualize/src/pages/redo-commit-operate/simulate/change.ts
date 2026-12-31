@@ -19,8 +19,31 @@ const steps = (...names: string[]) => visits("mini-transaction-commit", ...names
 
 const nameOf = (id: TransactionId): string => `トランザクション ${id}`;
 
-/** Changes the page of the transaction and reserves the range of its records in the log buffer. */
+/** Writes the undo log record of the change, in a mini-transaction of its own that commits here. */
+function commitUndo(trace: Trace, id: TransactionId): void {
+  const page = pageOf(id, "undo");
+  const reserved = reserve(trace.log, id, "undo");
+  const mtr = reserved.mtrs.at(-1) as Mtr;
+  const end = endOf(mtr);
+  const log = addToFlushList(copy(reserved, mtr), page, mtr);
+  trace.log = setTransaction(log, id, { state: "active", commitLsn: undefined });
+  trace.show({
+    path: steps("modify", "reserve", "copy", "add-to-flush-list", "release"),
+    text: "undo ログレコードを書く mini-transaction を、先にコミットする",
+    note: `${page} に、変更前の値を持つ undo ログレコードを書く。この mini-transaction の redo ログレコードは LSN ${startOf(mtr)} から ${end} に入り、データページの redo ログレコードより前の LSN に並ぶ。${page} の最新の変更の LSN は、終了 LSN の ${end} になる`,
+    rules: [
+      { rule: "undo-first" },
+      { rule: "newest-modification-lsn" },
+      ...(reserved.mtrs.length === 1 ? [{ rule: "initial-lsn" }] : []),
+    ],
+    focus: { transactions: [id], parts: ["log-buffer", "flush-list"] },
+  });
+}
+
+/** Writes the undo log record, then changes the page of the transaction and reserves the range of its records in the
+ * log buffer. */
 export function reserveChange(trace: Trace, id: TransactionId): void {
+  commitUndo(trace, id);
   const page = pageOf(id, "change");
   const focus = { transactions: [id] };
   trace.log = setTransaction(trace.log, id, { state: "active", latched: page, commitLsn: undefined });
@@ -32,7 +55,6 @@ export function reserveChange(trace: Trace, id: TransactionId): void {
   });
   trace.log = setTransaction(reserve(trace.log, id, "change"), id, { state: "copying" });
   const mtr = trace.log.mtrs.at(-1) as Mtr;
-  const isFirst = trace.log.mtrs.length === 1;
   const isPastBlock = endOf(mtr) - startOf(mtr) > BYTES.change;
   const past = "。ログブロックのデータ部の終わりに届くので、LSN はチェックサムとヘッダーの 16 バイトの分も進む";
   trace.show({
@@ -42,7 +64,6 @@ export function reserveChange(trace: Trace, id: TransactionId): void {
       { rule: "reserve-on-commit" },
       { rule: "reserve-by-data-bytes" },
       { rule: "lsn-from-data-bytes" },
-      ...(isFirst ? [{ rule: "initial-lsn" }] : []),
       ...(isPastBlock ? [{ rule: "lsn-in-data-part" }] : []),
     ],
     focus: { ...focus, parts: ["log-buffer"] },
@@ -77,16 +98,17 @@ export function copyChange(trace: Trace, id: TransactionId): void {
   });
   const wasDirty = isInFlushList(trace.log, page);
   const isOutOfOrder = !wasDirty && trace.log.flush.some(({ lsn }) => lsn > start);
-  trace.log = addToFlushList(trace.log, page, start);
+  trace.log = addToFlushList(trace.log, page, mtr);
   const added = `${page} を、最初の変更の LSN ${start} と一緒にフラッシュリストの先頭に入れる`;
-  const rules: RuleRef[] = [{ rule: "copy-on-commit" }];
+  const newest = `最新の変更の LSN は、この mini-transaction の終了 LSN の ${endOf(mtr)} になる`;
+  const rules: RuleRef[] = [{ rule: "copy-on-commit" }, { rule: "newest-modification-lsn" }];
   trace.show({
     path: steps("add-to-flush-list"),
     note: wasDirty
-      ? `${page} はすでにダーティーなので、フラッシュリストの中の位置と最初の変更の LSN は変わらない`
+      ? `${page} はすでにダーティーなので、フラッシュリストの中の位置と最初の変更の LSN は変わらない。${newest}`
       : isOutOfOrder
-        ? `${added}。先に入ったページの LSN の方が大きいので、LSN の順が前後する`
-        : added,
+        ? `${added}。先に入ったページの LSN の方が大きいので、LSN の順が前後する。${newest}`
+        : `${added}。${newest}`,
     rules: isOutOfOrder ? [...rules, { rule: "flush-order-window" }] : rules,
     focus: { ...focus, parts: ["flush-list"] },
   });

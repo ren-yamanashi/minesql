@@ -1,5 +1,5 @@
 import { visits } from "../../operate/simulate/trace";
-import { addToFlushList, copy, endOf, eventOf, type Mtr, pageOf, reserve, setTransaction, startOf } from "../log";
+import { addToFlushList, copy, endOf, eventOf, type Mtr, pageOf, reserve, setTransaction } from "../log";
 import type { TransactionId } from "../scale";
 import type { Trace } from "./trace";
 
@@ -11,12 +11,12 @@ export function commit(trace: Trace, id: TransactionId): void {
   const reserved = reserve(trace.log, id, "commit");
   const mtr = reserved.mtrs.at(-1) as Mtr;
   const end = endOf(mtr);
-  trace.log = addToFlushList(copy(reserved, mtr), page, startOf(mtr));
+  trace.log = addToFlushList(copy(reserved, mtr), page, mtr);
   trace.show({
     path: visits("mini-transaction-commit", "modify", "reserve", "copy", "add-to-flush-list", "release"),
     text: "undo ログの状態を書き換えて、コミットを記録する",
-    note: `${page} を書き換える mini-transaction をコミットする。終了 LSN の ${end} が、このトランザクションの待つ LSN になる`,
-    rules: [{ rule: "reserve-on-commit" }, { rule: "copy-on-commit" }],
+    note: `${page} を書き換える mini-transaction をコミットする。終了 LSN の ${end} が、このトランザクションの待つ LSN になる。${page} はすでにダーティーなので、フラッシュリストの中の位置は変わらず、最新の変更の LSN が ${end} になる`,
+    rules: [{ rule: "reserve-on-commit" }, { rule: "copy-on-commit" }, { rule: "newest-modification-lsn" }],
     focus: { transactions: [id], parts: ["log-buffer", "flush-list"] },
   });
   trace.log = setTransaction(trace.log, id, { state: "waiting", commitLsn: end });
