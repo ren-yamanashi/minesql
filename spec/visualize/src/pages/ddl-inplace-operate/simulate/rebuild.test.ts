@@ -538,7 +538,7 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
 
     // THEN
     expect(rebuilt.next).toBe("committed");
-    for (const one of [insert("T1", 50, 18), update("T1", 20, 28), remove("T1", 30)])
+    for (const one of [insert("T1", 50, 18), update("T1", 20, 28), updateId("T1", 20, 60), remove("T1", 30)])
       expect(canRun(rebuilt, one)).toBe(false);
   });
 

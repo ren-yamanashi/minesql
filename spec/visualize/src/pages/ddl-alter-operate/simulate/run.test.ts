@@ -398,6 +398,25 @@ describe("run", { timeout: 60_000 }, () => {
     ]);
   });
 
+  it.each(["COPY", "INPLACE"] as const)(
+    "reads no kept default for a column that the statement drops by %s",
+    (algorithm) => {
+      // GIVEN
+      const added = after(startServer(), [alter(addColumn)]);
+
+      // WHEN
+      const changes: Change[] = [
+        { kind: "drop column", column: "b" },
+        { ...addColumn, column: "d" },
+      ];
+      const frames = run(added, { kind: "alter", changes, algorithm });
+
+      // THEN
+      expect(rulesOf(frames).filter((shown) => shown.includes("read-old-record"))).toEqual([]);
+      expect(frames.filter(({ note }) => note?.includes("控えた既定値"))).toEqual([]);
+    },
+  );
+
   it("checks the rows for a foreign key that comes with another change", () => {
     // WHEN
     const frames = run(startServer(), alter(addColumn, { kind: "add foreign key", name: "f1", column: "a" }));

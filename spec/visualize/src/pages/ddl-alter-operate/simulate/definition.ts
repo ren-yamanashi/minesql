@@ -100,15 +100,16 @@ export function newTable(table: Table, changes: readonly Change[]): Table {
   };
 }
 
-/** The record of the new table for a row, with the names of the columns whose default comes from the definition. */
+/** The record of the new table for a row, with the names of its columns whose default comes from the definition. */
 export function convert(
   row: Row,
   from: Table,
   to: Table,
   changes: readonly Change[],
 ): { row: Row; defaults: readonly string[] } {
+  const isDropped = ({ name }: Column) => changes.some((one) => one.kind === "drop column" && one.column === name);
   const defaults = currentColumns(from)
-    .filter((column) => isBefore(row, column))
+    .filter((column) => isBefore(row, column) && !isDropped(column))
     .map(({ name }) => name);
   const valueIn = ({ name, type }: Column): Value => {
     const renaming = changes.find((change) => change.kind === "rename column" && change.to === name);
