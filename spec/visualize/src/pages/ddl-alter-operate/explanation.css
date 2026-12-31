@@ -1,0 +1,6 @@
+/* The shared styles color the first six rows, and the table of the methods has nine */
+[data-applies="7"] .rules-table > tbody > tr:nth-child(7),
+[data-applies="8"] .rules-table > tbody > tr:nth-child(8),
+[data-applies="9"] .rules-table > tbody > tr:nth-child(9) {
+  background: color-mix(in srgb, var(--operate-read) 45%, var(--surface));
+}

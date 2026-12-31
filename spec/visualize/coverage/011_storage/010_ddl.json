@@ -1,6 +1,6 @@
 {
   "elements.ddl": {
-    "pages": ["ddl-overview", "ddl-log-operate", "ddl-inplace-operate"]
+    "pages": ["ddl-overview", "ddl-log-operate", "ddl-inplace-operate", "ddl-alter-operate"]
   },
   "elements.ddl.log": {
     "pages": ["ddl-overview", "ddl-log-operate"]
@@ -30,7 +30,7 @@
     "pages": ["ddl-overview", "ddl-inplace-operate"]
   },
   "elements.ddl.copyMark": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-alter-operate"]
   },
   "elements.server": {
     "pages": ["ddl-overview", "ddl-log-operate"]
@@ -90,7 +90,7 @@
     "pages": ["ddl-overview", "ddl-log-operate"]
   },
   "relations.server-copy-mark": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-alter-operate"]
   },
   "relations.recovery-log": {
     "pages": ["ddl-overview", "ddl-log-operate"]
@@ -99,16 +99,16 @@
     "pages": ["ddl-log-operate"]
   },
   "responsibilities.decide-method": {
-    "reason": "Not shown yet: the overview and the page of the ways show which way each change of an ALTER TABLE takes, without saying that the storage engine answers the server which one it can take"
+    "pages": ["ddl-alter-operate"]
   },
   "responsibilities.instant": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-alter-operate"]
   },
   "responsibilities.inplace": {
-    "pages": ["ddl-overview", "ddl-inplace-operate"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-alter-operate"]
   },
   "responsibilities.copy-insert": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-alter-operate"]
   },
   "responsibilities.build-index": {
     "pages": ["ddl-overview", "ddl-inplace-operate"]
@@ -141,7 +141,7 @@
     "reason": "Not shown yet: the page of the ways marks where the way of a change differs from that of MySQL, without saying that the rest of the DDL is as in InnoDB 8.4"
   },
   "flows.build-index": {
-    "pages": ["ddl-overview", "ddl-inplace-operate"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-alter-operate"]
   },
   "flows.create-table": {
     "pages": ["ddl-log-operate"]
@@ -150,31 +150,34 @@
     "pages": ["ddl-log-operate"]
   },
   "flows.inplace": {
-    "pages": ["ddl-overview", "ddl-inplace-operate"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-alter-operate"]
+  },
+  "flows.copy": {
+    "pages": ["ddl-alter-operate"]
   },
   "flows.rename-table": {
     "pages": ["ddl-log-operate"]
   },
   "rules.alter-method": {
-    "pages": ["ddl-methods"]
+    "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.build-threads": {
     "reason": "Left out: the simulation of INPLACE says that it does the scan, the sort and the bulk load in one step each, without threads that run at the same time"
   },
   "rules.create-rollback": {
-    "pages": ["ddl-log-operate"]
+    "pages": ["ddl-log-operate", "ddl-alter-operate"]
   },
   "rules.inplace-phases": {
-    "pages": ["ddl-overview", "ddl-inplace-operate"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-alter-operate"]
   },
   "rules.inplace-ddl-log": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-questions", "ddl-alter-operate"]
   },
   "rules.keep-scan-order": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-alter-operate"]
   },
   "rules.bulk-load-no-redo": {
-    "pages": ["ddl-inplace-operate", "ddl-questions"]
+    "pages": ["ddl-inplace-operate", "ddl-questions", "ddl-alter-operate"]
   },
   "rules.fill-factor": {
     "pages": ["ddl-questions"]
@@ -186,13 +189,13 @@
     "pages": ["ddl-overview", "ddl-inplace-operate"]
   },
   "rules.allocate-row-log": {
-    "pages": ["ddl-inplace-operate"]
+    "pages": ["ddl-inplace-operate", "ddl-alter-operate"]
   },
   "rules.prepare-ddl-log": {
-    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-questions"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-questions", "ddl-alter-operate"]
   },
   "rules.commit-rebuild": {
-    "pages": ["ddl-questions"]
+    "pages": ["ddl-questions", "ddl-alter-operate"]
   },
   "rules.index-states": {
     "pages": ["ddl-inplace-operate", "ddl-questions"]
@@ -216,13 +219,13 @@
     "pages": ["ddl-overview", "ddl-questions"]
   },
   "rules.set-copy-mark": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-alter-operate"]
   },
   "rules.copy-insert": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-alter-operate"]
   },
   "rules.clear-copy-mark": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-alter-operate"]
   },
   "rules.spill-row-log": {
     "pages": ["ddl-inplace-operate"]
@@ -237,7 +240,7 @@
     "pages": ["ddl-inplace-operate"]
   },
   "rules.flush-before-apply": {
-    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-questions"]
+    "pages": ["ddl-overview", "ddl-inplace-operate", "ddl-questions", "ddl-alter-operate"]
   },
   "rules.row-log-records": {
     "pages": ["ddl-inplace-operate"]
@@ -252,40 +255,58 @@
     "pages": ["ddl-questions"]
   },
   "rules.varchar-length": {
-    "pages": ["ddl-methods"]
+    "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.instant-fallback": {
-    "pages": ["ddl-methods"]
+    "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.instant-error": {
-    "pages": ["ddl-methods"]
+    "pages": ["ddl-methods", "ddl-alter-operate"]
+  },
+  "rules.visible-column-limit": {
+    "pages": ["ddl-alter-operate"]
   },
   "rules.rename-referenced-column": {
-    "pages": ["ddl-methods"]
+    "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.instant-whole-statement": {
-    "pages": ["ddl-methods"]
+    "pages": ["ddl-methods", "ddl-alter-operate"]
+  },
+  "rules.whole-statement-method": {
+    "pages": ["ddl-alter-operate"]
+  },
+  "rules.method-by-algorithm": {
+    "pages": ["ddl-alter-operate"]
   },
   "rules.no-nullability-change": {
     "pages": ["ddl-methods"]
   },
   "rules.add-foreign-key": {
-    "pages": ["ddl-methods"]
+    "pages": ["ddl-methods", "ddl-alter-operate"]
+  },
+  "rules.add-primary-key": {
+    "pages": ["ddl-alter-operate"]
   },
   "rules.drop-primary-key": {
-    "pages": ["ddl-methods"]
+    "pages": ["ddl-methods", "ddl-alter-operate"]
   },
   "rules.instant-definition": {
-    "pages": ["ddl-overview", "ddl-methods"]
+    "pages": ["ddl-overview", "ddl-methods", "ddl-alter-operate"]
   },
   "rules.bump-row-version": {
-    "pages": ["ddl-overview", "ddl-methods"]
+    "pages": ["ddl-overview", "ddl-methods", "ddl-alter-operate"]
   },
   "rules.keep-default": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-alter-operate"]
   },
   "rules.read-old-record": {
-    "pages": ["ddl-overview"]
+    "pages": ["ddl-overview", "ddl-alter-operate"]
+  },
+  "rules.update-old-record": {
+    "pages": ["ddl-alter-operate"]
+  },
+  "rules.rebuilt-row-version": {
+    "pages": ["ddl-alter-operate"]
   },
   "rules.write-by-index-state": {
     "pages": ["ddl-inplace-operate"]
@@ -330,10 +351,10 @@
     "pages": ["ddl-log-operate"]
   },
   "rules.replay-order": {
-    "pages": ["ddl-overview", "ddl-log-operate"]
+    "pages": ["ddl-overview", "ddl-log-operate", "ddl-alter-operate"]
   },
   "rules.replay-after-commit": {
-    "pages": ["ddl-log-operate", "ddl-inplace-operate"]
+    "pages": ["ddl-log-operate", "ddl-inplace-operate", "ddl-alter-operate"]
   },
   "rules.replay-failure": {
     "reason": "Left out: the simulation of the DDL log says that no replay fails"
@@ -351,7 +372,7 @@
     "pages": ["ddl-log-operate"]
   },
   "rules.transaction-sync": {
-    "pages": ["ddl-log-operate", "ddl-inplace-operate"]
+    "pages": ["ddl-log-operate", "ddl-inplace-operate", "ddl-alter-operate"]
   },
   "layouts.row-log-record": {
     "reason": "Not shown yet: the simulation of INPLACE shows what a record of the row log holds, without the order and the sizes of its fields"

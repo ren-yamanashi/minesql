@@ -6,5 +6,10 @@
   "spec/visualize/src/pages/ddl-inplace-operate/simulate/**",
   "spec/visualize/src/pages/ddl-inplace-operate/server.ts",
   "spec/visualize/src/pages/ddl-inplace-operate/scale.ts",
-  "spec/visualize/src/pages/ddl-inplace-operate/testing/**"
+  "spec/visualize/src/pages/ddl-inplace-operate/testing/**",
+  "spec/visualize/src/pages/ddl-alter-operate/simulate/**",
+  "spec/visualize/src/pages/ddl-alter-operate/server.ts",
+  "spec/visualize/src/pages/ddl-alter-operate/scale.ts",
+  "spec/visualize/src/pages/ddl-alter-operate/statement.ts",
+  "spec/visualize/src/pages/ddl-alter-operate/testing/**"
 ]
