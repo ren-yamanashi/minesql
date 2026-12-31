@@ -127,7 +127,7 @@ function apply(trace: Trace): string {
 function commit(trace: Trace): string {
   trace.show({
     path: visits("inplace", "instruct-commit"),
-    note: "ほかのトランザクションが終わるのを待ってから指示する",
+    note: "テーブル t を使っているほかのトランザクションが終わるのを待ってから指示する",
     rules: [{ rule: "inplace-phases" }],
   });
   if (trace.index.isCorrupted) {

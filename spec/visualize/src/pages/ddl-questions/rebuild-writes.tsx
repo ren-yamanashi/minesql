@@ -74,6 +74,7 @@ export const rebuildWrites: Answer = {
         { rule: "apply-row-log", part: "rows.テーブルの作り直し" },
         { rule: "row-log-limit" },
       ],
+      simulation: "ADD COLUMN の作り直しの間に、挿入、更新、削除する",
     },
     {
       id: "after",
@@ -82,6 +83,7 @@ export const rebuildWrites: Answer = {
       figure: <After />,
       effect: "DML を止めて行ログの残りを適用するので、作り直す間の変更はすべて新しいテーブルに入っている",
       details: [{ rule: "commit-rebuild" }, { rule: "inplace-ddl-log" }],
+      simulation: "作り直しの適用を終えた後の変更を、コミットの段で適用する",
     },
   ],
   common: [],

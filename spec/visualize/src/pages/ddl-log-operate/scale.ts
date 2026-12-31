@@ -5,7 +5,7 @@ import { COLUMN_LIMIT, FIRST_ROOT, NAMES, THREADS } from "./server";
 export const scaled: readonly ScaledItem[] = [
   {
     name: "DDL の種類",
-    real: "ALTER TABLE の INPLACE も、作る B+Tree、消すインデックス、作り直すテーブルの操作を DDL ログに記録する",
+    real: "ALTER TABLE の INPLACE も、作る B+Tree、消すインデックス、作り直すテーブルの操作を DDL ログに記録する。COPY も、中間テーブルの作成、テーブルの名前の変更、元のテーブルの削除を記録する",
     here: "CREATE TABLE、DROP TABLE、RENAME TABLE だけ",
   },
   {

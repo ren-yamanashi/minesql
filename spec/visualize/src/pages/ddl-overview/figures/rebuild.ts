@@ -14,7 +14,7 @@ export const rebuildFigure: Figure = {
       width: WIDTH,
       height: 104,
       name: "準備",
-      lines: ["新しいテーブルを別の名前で作る", "その削除を DDL ログに記録する", "行ログを割り当てる"],
+      lines: ["新しいファイルの削除を DDL ログに記録する", "新しいテーブルを別の名前で作る", "行ログを割り当てる"],
     },
     {
       x: MIDDLE,

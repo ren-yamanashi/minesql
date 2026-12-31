@@ -1,14 +1,20 @@
 import { createElement, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
-import { examples } from "../ddl-inplace-operate/examples";
+import { examples as buildExamples } from "../ddl-build-operate/examples";
+import { examples as inplaceExamples } from "../ddl-inplace-operate/examples";
 import { rulesOf } from "../questions/answer";
 import { linesOf } from "../questions/rule-lines";
 import { answers } from "./answers";
-import { places } from "./places";
+import { places, placesOf } from "./places";
 import { questions } from "./scenes";
 
 const { ruleOf } = places.rules;
+
+const examplesOf: Record<string, readonly { title: string }[]> = {
+  "ddl-inplace-operate": inplaceExamples,
+  "ddl-build-operate": buildExamples,
+};
 
 describe("answers", () => {
   it("入口に並ぶ疑問と 1 対 1 で対応する", () => {
@@ -38,9 +44,9 @@ describe("answers", () => {
     expect(missing).toEqual([]);
   });
 
-  it.each(Object.entries(answers))("%s のリンク先の例は、すべてシミュレーションにある", (_, { cases }) => {
+  it.each(Object.entries(answers))("%s のリンク先の例は、すべてシミュレーションにある", (id, { cases }) => {
     // GIVEN
-    const titles = examples.map(({ title }) => title);
+    const titles = examplesOf[placesOf(id).simulation].map(({ title }) => title);
 
     // WHEN
     const missing = cases.filter(({ simulation }) => simulation !== undefined && !titles.includes(simulation));

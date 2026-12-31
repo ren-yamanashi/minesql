@@ -135,7 +135,7 @@ function playCommitted(trace: Trace, { kind, target }: DdlLogRecord): { text: st
 export function commitTable(trace: Trace): string {
   trace.show({
     path: visits("inplace", "instruct-commit"),
-    note: "ほかのトランザクションが終わるのを待ってから指示する。ここから先は、DML を止めて行う",
+    note: "テーブル t を使っているほかのトランザクションが終わるのを待ってから指示する。ここから先は、DML を止めて行う",
     rules: [{ rule: "inplace-phases" }],
   });
   const path = visits("inplace", "apply-rest");

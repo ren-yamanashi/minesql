@@ -17,3 +17,7 @@ export const places: Places = {
   questions: "ddl-questions",
   simulation: "ddl-inplace-operate",
 };
+
+/** The places for the answer to the question, whose examples may be in the simulation of the build of an index. */
+export const placesOf = (question: string | null): Places =>
+  question === "fill-page" ? { ...places, simulation: "ddl-build-operate" } : places;

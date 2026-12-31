@@ -10,7 +10,7 @@ export function startDdl(trace: Trace): number {
   trace.set({ ddlId: nextId, nextId: nextId + 1 });
   trace.show({
     path: visits("inplace", "instruct-prepare"),
-    note: `ほかのトランザクションが終わるのを待ち、排他のメタデータロックの下で行う。DDL のトランザクションの ID は ${nextId}`,
+    note: `テーブル t を使っているほかのトランザクションが終わるのを待ち、排他のメタデータロックの下で行う。DDL のトランザクションの ID は ${nextId}`,
     rules: [{ rule: "inplace-phases" }, { rule: "transaction-start" }],
   });
   return nextId;
