@@ -165,10 +165,13 @@ describe("run", { timeout: 60_000 }, () => {
       const isReplay = operation.kind === "replay" || operation.kind === "replay and crash";
 
       // WHEN
-      const count = frames.filter(({ rules: own = [] }) => own.some(({ rule }) => rule === "replay-failure")).length;
+      const shown = frames.map(({ rules: own = [] }) => own.some(({ rule }) => rule === "replay-failure"));
 
       // THEN
-      expect(count).toBe(isReplay && isFailed && before.phase === "replaying" ? 1 : 0);
+      const isAtEnd = isReplay && isFailed && before.phase === "replaying";
+      // The failure, and the removal of its record, which a crash prevents
+      const expected = frames.map((_, at) => isAtEnd && (at === 0 || (at === 1 && operation.kind === "replay")));
+      expect(shown).toEqual(expected);
     });
   });
 
@@ -338,7 +341,7 @@ describe("run", { timeout: 60_000 }, () => {
         "transaction-sync write-by-operation/rows.1",
         "replay-after-commit",
         "replay-order record-contents/rows.2 replay-failure",
-        "replay-one-by-one",
+        "replay-one-by-one replay-failure",
         "record-contents/rows.4",
         "replay-one-by-one",
       ]);

@@ -333,7 +333,7 @@
     "pages": ["ddl-overview", "ddl-log-operate"]
   },
   "rules.skip-incomplete-index": {
-    "reason": "Left out: the simulation of the DDL log says that every index of its tables is finished"
+    "reason": "Left out: the simulation of the DDL log says that this does not occur, since an index whose creation failed is not in the definition of the table, and so is no target of a deletion"
   },
   "rules.record-kinds": {
     "reason": "Not shown yet: the overview and the simulation of the DDL log name the kinds of records, without the two kinds of MySQL that MineSQL leaves out"
@@ -354,7 +354,7 @@
     "pages": ["ddl-log-operate", "ddl-inplace-operate", "ddl-questions"]
   },
   "rules.replay-missing-tablespace": {
-    "reason": "Left out: the simulation of the DDL log says that no record finds its tablespace missing"
+    "reason": "Left out: the simulation of the DDL log says that this occurs only when a file is deleted from outside the server"
   },
   "rules.rename-names": {
     "pages": ["ddl-log-operate"]
@@ -372,7 +372,7 @@
     "pages": ["ddl-log-operate", "ddl-inplace-operate", "ddl-alter-operate"]
   },
   "rules.replay-failure": {
-    "reason": "Left out: the simulation of the DDL log says that no replay fails"
+    "pages": ["ddl-log-operate"]
   },
   "rules.replay-at-startup": {
     "pages": ["ddl-overview", "ddl-log-operate", "ddl-questions"]
