@@ -67,8 +67,11 @@ const SKIPPED_FROM: Record<Level, string[]> = {
   3: [`${RESTORE} → データファイル`, `変更を戻す: ${RESTORE} → データファイル`],
   4: [],
   5: [`箱 ${RESTORE}`, `redo ログの適用 → ${RESTORE}`, `undo ログ → ${RESTORE}`, `読む: undo ログ → ${RESTORE}`],
-  6: [],
+  6: ["箱 判定", "チェックポイントの LSN → 判定", "比べる: チェックポイントの LSN → 判定"],
 };
+
+/** The replay of the DDL log, which the level 1 and a read-only startup leave out (the rule read-only-no-purge). */
+const SKIPPED_DDL_LOG = SKIPPED_FROM[1];
 
 const SKIPPED_WITH_APPLY = [
   "箱 redo ログの適用",
@@ -79,7 +82,7 @@ const SKIPPED_WITH_APPLY = [
   "適用して書き出す: redo ログの適用 → データファイル",
 ];
 
-/** The rest of what a crash recovery alone does. The copies are read at every startup (the rule load-copies). */
+/** The rest of what a crash recovery alone does. */
 const SKIPPED_WITH_REPAIR = [
   "箱 ページの修復",
   "判定 → ページの修復",
@@ -89,6 +92,8 @@ const SKIPPED_WITH_REPAIR = [
 
 /** From the rules rollback-rest-background, purge-start, buffer-restore-after-ddl and read-only-no-purge. */
 const SKIPPED_BY_READ_ONLY = [
+  "ダブルライトファイル → ページの修復",
+  "読む: ダブルライトファイル → ページの修復",
   "バックグラウンドでのロールバックを始める",
   "パージを始める",
   "バッファプールの読み戻しを始める",
@@ -123,8 +128,8 @@ describe("wholeOf", () => {
     const stops = isReadOnly && forceLevel < 6;
     const expected = new Set([
       ...FORCE_LEVELS.filter((level) => level <= forceLevel).flatMap((level) => SKIPPED_FROM[level]),
-      ...(isReadOnly || forceLevel === 6 ? SKIPPED_BY_READ_ONLY : []),
-      ...(stops ? SKIPPED_WITH_REPAIR : []),
+      ...(isReadOnly || forceLevel === 6 ? [...SKIPPED_BY_READ_ONLY, ...SKIPPED_DDL_LOG] : []),
+      ...(stops || forceLevel === 6 ? SKIPPED_WITH_REPAIR : []),
       ...(stops || forceLevel === 6 ? SKIPPED_WITH_APPLY : []),
       ...(!isReadOnly && forceLevel >= 1 && forceLevel <= 5 ? SKIPPED_FLUSH : []),
     ]);
@@ -186,7 +191,7 @@ describe("wholeOf", () => {
 
     // THEN
     expect(said.includes("要れば、起動を止める")).toBe(isReadOnly && forceLevel < 6);
-    expect(said.includes("要るときも、起動を止めない")).toBe(forceLevel === 6);
+    expect(said.includes("クラッシュの後でも、起動を止めない")).toBe(forceLevel === 6);
     // The redo log is applied to its end only then
     expect(said.includes("見つからないテーブルスペースが")).toBe(forceLevel >= 1 && forceLevel < 6 && !isReadOnly);
   });
@@ -196,6 +201,7 @@ describe("wholeOf", () => {
     const said = saidOf(setting);
 
     // THEN
-    expect(said).toMatch(/要らなければ、ページの修復(と redo ログの\n適用を行わ|を行わない)/);
+    // The level 6 does not judge whether a crash recovery is needed
+    expect(said.includes("要らなければ、ページの修復と redo ログの\n適用を行わ")).toBe(setting.forceLevel < 6);
   });
 });

@@ -46,12 +46,15 @@ function skipsOf(setting: StartupSetting) {
   const stopsOnRecovery = isReadOnly && forceLevel < 6;
   return {
     stopsOnRecovery,
+    judge: forceLevel === 6,
+    repair: stopsOnRecovery || forceLevel === 6,
     apply: stopsOnRecovery || forceLevel === 6,
     flush: isReadOnly || forceLevel >= 1,
     restore: forceLevel >= 5,
     rollback: forceLevel >= 3,
     background: isReadOnly || forceLevel >= 2,
-    ddlLog: forceLevel >= 1,
+    ddlLog: isReadOnly || forceLevel >= 1,
+    copies: isReadOnly,
     checkpoint: isReadOnly,
   };
 }
@@ -70,11 +73,7 @@ function judgmentTexts({ forceLevel }: StartupSetting, { stopsOnRecovery, restor
     "要らなければ、ページの修復と redo ログの",
     restore ? "適用を行わない" : "適用を行わずに、トランザクションの復元へ進む",
   ];
-  if (forceLevel === 6)
-    return [
-      { x: 500, y: 180, text: "クラッシュリカバリが要るときも、起動を止めない", isStrong: true },
-      { x: 645, y: 132, text: "要らなければ、ページの修復を行わない" },
-    ];
+  if (forceLevel === 6) return [{ x: 500, y: 180, text: "クラッシュの後でも、起動を止めない", isStrong: true }];
   return [
     stopsOnRecovery
       ? { x: 500, y: 180, text: "クラッシュリカバリが要れば、起動を止める", isStrong: true }
@@ -135,10 +134,9 @@ function changedTexts(setting: StartupSetting, skips: Skips): FigureText[] {
 export function wholeOf(setting: StartupSetting): Figure {
   const skips = skipsOf(setting);
   const isDefault = setting.forceLevel === 0 && !setting.isReadOnly;
-  const isStageSkipped = [false, skips.stopsOnRecovery, skips.apply, skips.restore, false];
-  // The copies and the LSNs are read at every startup
-  const isReadSkipped = [false, false, skips.apply, skips.restore, skips.ddlLog];
-  const isRepairSkipped = [skips.stopsOnRecovery, skips.apply, skips.rollback];
+  const isStageSkipped = [skips.judge, skips.repair, skips.apply, skips.restore, false];
+  const isReadSkipped = [skips.judge, skips.copies, skips.apply, skips.restore, skips.ddlLog];
+  const isRepairSkipped = [skips.repair, skips.apply, skips.rollback];
   const flushesNot = skips.flush && !skips.apply;
   const stages: FigureBox[] = STAGES.map((stage, at) => ({
     ...STAGE,
