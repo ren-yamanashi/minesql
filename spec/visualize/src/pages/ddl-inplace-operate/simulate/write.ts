@@ -26,6 +26,9 @@ export const withoutEntry = (entries: readonly Entry[], entry: Entry): Entry[] =
 export const takenBy = (entries: readonly Entry[], { value, key }: Entry): Entry | undefined =>
   entries.find((one) => !one.isDeleted && one.value === value && one.key !== key);
 
+/** An index that is not finished has the mark once its row log has reached the limit, or once its creation has failed. */
+const SKIPPED: RuleRef = { rule: "skip-corrupted-index" };
+
 /** Marks the unique index, which does not take the entry. The change of the row goes on without an error. */
 function markTaken(trace: Trace, entry: Entry, taken: Entry, rule: RuleRef): void {
   trace.setIndex({ isCorrupted: true });
@@ -43,6 +46,7 @@ function writeToTree(trace: Trace, { kind, entry, isRollback = false }: EntryCha
     trace.show({
       text: "作ったインデックスの B+Tree には書かない",
       note: "インデックスに破損の印が付いている",
+      rules: [SKIPPED],
     });
     return;
   }
@@ -69,7 +73,7 @@ function writeToRowLog(trace: Trace, { kind, entry, by }: EntryChange, rule: Rul
     trace.show({
       text: "作るインデックスへの変更を、どこにも書かない",
       note: "行ログが上限に達したので、このインデックスは完成しない",
-      rules: [rule, { rule: "row-log-limit" }],
+      rules: [rule, { rule: "row-log-limit" }, SKIPPED],
     });
     return;
   }
@@ -92,8 +96,8 @@ export function writeEntry(trace: Trace, change: EntryChange): void {
   else {
     trace.show({
       text: "作るインデックスへの変更を、どこにも書かない",
-      note: `インデックスの作成の状態は、${index.state}`,
-      rules: [rule],
+      note: `インデックスの作成の状態は、${index.state}。破損の印も付いている`,
+      rules: [rule, SKIPPED],
     });
   }
 }

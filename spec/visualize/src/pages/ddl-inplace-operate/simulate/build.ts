@@ -21,15 +21,18 @@ export function failRebuild(trace: Trace, path: Visit[], when: string): string {
 function failTwice(trace: Trace, path: Visit[], one: Entry, other: Entry): string {
   const isOfTable = trace.server.newTable !== undefined;
   if (!isOfTable) {
-    trace.setIndex({ state: "中止" });
+    trace.setIndex({ state: "中止", isCorrupted: true });
     trace.set({ rowLog: undefined });
   }
   trace.set({ failedAt: "sort", next: "roll back" });
   trace.show({
     path,
     text: "集めたエントリーの中で一意のキーが重なり、DDL が失敗する",
-    note: `エントリー ${entryText(one)} と ${entryText(other)} の c の値が同じ。${isOfTable ? "元のテーブルは変わらない" : "インデックスの作成を中止し、行ログを解放する"}`,
-    rules: [{ rule: "build-duplicate-key" }, ...(isOfTable ? [] : [{ rule: "index-states", part: "rows.3" }])],
+    note: `エントリー ${entryText(one)} と ${entryText(other)} の c の値が同じ。${isOfTable ? "元のテーブルは変わらない" : "インデックスに破損の印を付けて作成を中止し、行ログを解放する"}`,
+    rules: [
+      { rule: "build-duplicate-key" },
+      ...(isOfTable ? [] : [{ rule: "fail-build-of-index" }, { rule: "index-states", part: "rows.3" }]),
+    ],
     focus: { entries: [one, other], parts: ["build file"] },
   });
   return FAILED;

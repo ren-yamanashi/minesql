@@ -215,6 +215,9 @@
   "rules.index-states": {
     "pages": ["ddl-inplace-operate", "ddl-questions"]
   },
+  "rules.fail-build-of-index": {
+    "pages": ["ddl-inplace-operate"]
+  },
   "rules.reserved-space": {
     "pages": ["ddl-questions", "ddl-build-operate"]
   },
@@ -345,6 +348,9 @@
     "pages": ["ddl-alter-operate"]
   },
   "rules.write-by-index-state": {
+    "pages": ["ddl-inplace-operate"]
+  },
+  "rules.skip-corrupted-index": {
     "pages": ["ddl-inplace-operate"]
   },
   "rules.mark-duplicate-key": {

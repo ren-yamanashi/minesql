@@ -20,7 +20,6 @@ export class ByRules {
   /** The state of the index that an index creation makes. */
   state?: "完了" | "作成中" | "中止" | "中止して削除済み";
   hasFailed = false;
-  private hasFailedToApply = false;
   private scanned: Rows = new Map();
   private changes: Change[] = [];
   private applied = 0;
@@ -112,9 +111,9 @@ export class ByRules {
     return Math.floor(this.changes.length / BLOCK) >= LIMIT;
   }
 
-  /** Whether the index has the mark: rules `row-log-limit-error`, `fail-apply-of-index` and `mark-duplicate-key`. */
+  /** Rules `row-log-limit-error`, `fail-build-of-index`, `fail-apply-of-index` and `mark-duplicate-key`. */
   get isCorrupted(): boolean {
-    return !this.isRebuild && (this.isOver || this.hasFailedToApply || this.marked !== undefined);
+    return !this.isRebuild && (this.isOver || this.hasFailed || this.marked !== undefined);
   }
 
   get blocks(): { file: Logged[][]; memory: Logged[] } {
@@ -213,7 +212,6 @@ export class ByRules {
     );
     const isRefused = this.isUnique && twice >= 0;
     if (isRefused) this.partial = twice;
-    this.hasFailedToApply = isRefused;
     if (!isRefused && !this.isOver && this.applied < this.blocks.file.length) {
       this.applied += 1;
       return;

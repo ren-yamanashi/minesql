@@ -411,7 +411,7 @@ describe("run", { timeout: 60_000 }, () => {
       expect(states[reached]).toBe("作成中");
       expect(rulesOf(frames).slice(reached + 1)).toEqual([
         "",
-        "write-by-index-state/rows.2 row-log-limit",
+        "write-by-index-state/rows.2 row-log-limit skip-corrupted-index",
         "",
         "inplace-phases",
         "usable-index",
@@ -464,13 +464,17 @@ describe("run", { timeout: 60_000 }, () => {
       // THEN
       const failed = frames.findIndex(({ server }) => server.next === "roll back");
       expect(rulesOf(frames).slice(failed)).toEqual([
-        "build-duplicate-key index-states/rows.3",
+        "build-duplicate-key fail-build-of-index index-states/rows.3",
         "write-by-operation/rows.2",
         "replay-after-commit record-contents/rows.1 replay-free-tree replay-one-by-one index-states/rows.4",
       ]);
       expect(frames[failed].path.map(({ step }) => step)).toEqual(["sort"]);
       expect(frames[failed].focus?.entries?.map((entry) => entryText(entry))).toEqual(["(25, 20)", "(25, 40)"]);
-      expect(frames[failed].server).toMatchObject({ rowLog: undefined, failedAt: "sort", index: { state: "中止" } });
+      expect(frames[failed].server).toMatchObject({
+        rowLog: undefined,
+        failedAt: "sort",
+        index: { state: "中止", isCorrupted: true },
+      });
       expect(lastOf(frames)).toMatchObject({ next: "rolled back", buildFile: undefined });
       expect(lastOf(frames).rows.map(({ value }) => value)).toEqual([45, 25, 35, 25]);
     });
@@ -645,21 +649,37 @@ describe("run", { timeout: 60_000 }, () => {
     const [, dropped] = runAll(after(failed, [advance]), [remove("T1", 10)]);
 
     // THEN
-    expect(rulesOf([stopped, dropped])).toEqual(["write-by-index-state/rows.3", "write-by-index-state/rows.4"]);
+    expect(rulesOf([stopped, dropped])).toEqual([
+      "write-by-index-state/rows.3 skip-corrupted-index",
+      "write-by-index-state/rows.4 skip-corrupted-index",
+    ]);
   });
 
-  it("writes nothing to an index that has the mark", () => {
+  it("writes nothing to an index that has the mark, neither at a DML nor at a rollback", () => {
+    return everyOperation(({ operation, before, frames, now }) => {
+      // GIVEN
+      if (operation.kind === "advance" || before.index?.isCorrupted !== true) return;
+
+      // THEN
+      expect(now.index).toEqual(before.index);
+      expect(now.rowLog).toEqual(before.rowLog);
+      const changes = "by" in operation ? (before.transactions[operation.by]?.changes.length ?? 0) : 0;
+      const isWrite = operation.kind === "roll back" ? changes > 0 : "key" in operation;
+      expect(rulesOf(frames).some((shown) => shown.includes("skip-corrupted-index"))).toBe(isWrite);
+    });
+  });
+
+  it("names the rule on the mark alone when nothing is written to a finished index", () => {
     // GIVEN
     const marked = after(startServer("add unique index"), [...times(6), update("T1", 20, 45)]);
 
     // WHEN
-    const frames = [update("T1", 30, 38), insert("T2", 50, 5), rollBack("T1")].map((one) => run(marked, one));
+    const [inserted, undone] = [insert("T2", 50, 5), rollBack("T1")].map((one) => run(marked, one));
 
     // THEN
-    expect(marked.index?.isCorrupted).toBe(true);
-    for (const { server } of frames.flat()) expect(server.index?.entries).toEqual(marked.index?.entries);
-    expect(rulesOf(frames[1])).toEqual(["", ""]);
-    expect(frames[1][1].note).toContain("破損の印が付いている");
+    expect(rulesOf(inserted)).toEqual(["", "skip-corrupted-index"]);
+    expect(rulesOf(undone).filter((shown) => shown !== "")).toEqual(["skip-corrupted-index", "skip-corrupted-index"]);
+    expect(inserted[1].note).toContain("破損の印が付いている");
   });
 
   it("marks the entry of a deleted row, and takes the entry of a rolled back insertion away", () => {
