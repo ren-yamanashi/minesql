@@ -1,9 +1,9 @@
 {
   "elements.engine": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-overview"]
   },
   "elements.engine.openTable": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-overview"]
   },
   "elements.engine.openTable.rowCache": {
     "pages": ["boundary-operate"]
@@ -12,40 +12,40 @@
     "pages": ["boundary-operate"]
   },
   "elements.engine.transaction": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-overview"]
   },
   "elements.engine.statistics": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+    "pages": ["boundary-overview"]
   },
   "elements.engine.ddlLog": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+    "pages": ["boundary-overview"]
   },
   "elements.engine.counter": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-overview"]
   },
   "elements.server": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-overview"]
   },
   "elements.prepare": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-overview"]
   },
   "elements.executor": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-overview"]
   },
   "elements.optimizer": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+    "pages": ["boundary-overview"]
   },
   "elements.session": {
-    "reason": "Not shown yet: the session of the simulation notifies the start and the end of the statement, without instructing a start, a commit or a rollback"
+    "pages": ["boundary-overview"]
   },
   "elements.ddlCommand": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+    "pages": ["boundary-overview"]
   },
   "elements.analyzeCommand": {
-    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+    "pages": ["boundary-overview"]
   },
   "elements.tableCache": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-overview"]
   },
   "elements.dictionary": {
     "pages": ["boundary-operate"]
@@ -63,37 +63,37 @@
     "reason": "Not shown yet: the simulation draws the records of one secondary index, without saying that the B+Trees of the clustered index and the secondary indexes are the table"
   },
   "elements.log": {
-    "reason": "Not shown yet: the simulation begins with a server that has started already"
+    "pages": ["boundary-overview"]
   },
   "elements.lock": {
     "reason": "Not shown yet: the simulation marks the records that have a row lock, without the part of the storage engine that keeps the locks"
   },
   "elements.recovery": {
-    "reason": "Not shown yet: the simulation begins with a server that has started already"
+    "pages": ["boundary-overview"]
   },
   "relations.prepare-open-table": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-overview"]
   },
   "relations.executor-open-table": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-overview"]
   },
   "relations.executor-transaction": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-overview"]
   },
   "relations.optimizer-statistics": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
+    "pages": ["boundary-overview"]
   },
   "relations.session-transaction": {
-    "reason": "Not shown yet: the session of the simulation notifies the start and the end of the statement, without instructing a start, a commit or a rollback"
+    "pages": ["boundary-overview"]
   },
   "relations.ddl-command-open-table": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+    "pages": ["boundary-overview"]
   },
   "relations.ddl-command-log": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
+    "pages": ["boundary-overview"]
   },
   "relations.analyze-command-statistics": {
-    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+    "pages": ["boundary-overview"]
   },
   "relations.open-table-cache": {
     "pages": ["boundary-operate"]
@@ -105,7 +105,7 @@
     "pages": ["boundary-operate"]
   },
   "relations.table-cache-open-table": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-overview"]
   },
   "relations.open-table-record-buffer": {
     "pages": ["boundary-operate"]
@@ -114,7 +114,7 @@
     "pages": ["boundary-operate"]
   },
   "relations.server-counter": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-overview"]
   },
   "relations.counter-mutex": {
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
@@ -123,10 +123,10 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
   },
   "relations.server-startup": {
-    "reason": "Not shown yet: the simulation begins with a server that has started already"
+    "pages": ["boundary-overview"]
   },
   "relations.engine-redo": {
-    "reason": "Not shown yet: the simulation begins with a server that has started already"
+    "pages": ["boundary-overview"]
   },
   "relations.engine-btree": {
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
@@ -138,7 +138,7 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
   },
   "responsibilities.open-close": {
-    "reason": "Not shown yet: the simulation opens the table and resets it, without closing it"
+    "pages": ["boundary-overview"]
   },
   "responsibilities.full-scan": {
     "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
@@ -159,13 +159,13 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
   },
   "responsibilities.auto-increment": {
-    "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without the insert, the update and the delete that would take a value of the AUTO_INCREMENT"
+    "pages": ["boundary-overview"]
   },
   "responsibilities.statistics": {
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
   },
   "responsibilities.startup": {
-    "reason": "Not shown yet: the simulation begins with a server that has started already"
+    "pages": ["boundary-overview"]
   },
   "responsibilities.no-pluggable-engine": {
     "reason": "Not shown yet: the simulation has one storage engine on its side of the border, without saying that no other can take its place"
@@ -189,7 +189,7 @@
     "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
   },
   "rationales.two-kinds-of-operations": {
-    "reason": "Not shown yet: the simulation shows the operations on one table and the notices of the statement, without saying that they are of two kinds"
+    "pages": ["boundary-overview"]
   },
   "rationales.convert-in-engine": {
     "reason": "Not shown yet: the simulation shows that the storage engine converts a row before it returns it, without saying that the server does not know the format of the records"
@@ -204,13 +204,13 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
   },
   "rationales.redo-in-own-startup": {
-    "reason": "Not shown yet: the simulation begins with a server that has started already"
+    "pages": ["boundary-overview"]
   },
   "rationales.replay-after-dictionary": {
-    "reason": "Not shown yet: the simulation begins with a server that has started already"
+    "pages": ["boundary-overview"]
   },
   "rationales.rest-in-background": {
-    "reason": "Not shown yet: the simulation begins with a server that has started already"
+    "pages": ["boundary-overview", "recovery-overview"]
   },
   "rationales.same-boundary": {
     "reason": "Not shown yet: the simulation shows what crosses the border, without comparing the place of the border with MySQL"
@@ -219,10 +219,10 @@
     "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
   },
   "flows.startup": {
-    "reason": "Not shown yet: the simulation begins with a server that has started already"
+    "pages": ["boundary-overview"]
   },
   "flows.statement": {
-    "pages": ["boundary-operate"]
+    "pages": ["boundary-operate", "boundary-overview"]
   },
   "rules.create-table-body": {
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, without a DDL"
@@ -264,7 +264,7 @@
     "pages": ["boundary-operate"]
   },
   "rules.close-when-discarded": {
-    "reason": "Not shown yet: the simulation ends as the opened table goes back to the table cache, before the cache discards one"
+    "pages": ["boundary-overview"]
   },
   "rules.prefetch-rows": {
     "pages": ["boundary-operate"]
@@ -348,7 +348,7 @@
     "reason": "Not shown yet: the simulation draws the records of one index, without the tablespace that holds them"
   },
   "rules.startup-order": {
-    "reason": "Not shown yet: the simulation begins with a server that has started already"
+    "pages": ["boundary-overview"]
   },
   "rules.stop-filling": {
     "pages": ["boundary-operate"]
@@ -432,7 +432,7 @@
     "pages": ["boundary-operate"]
   },
   "rules.keep-format": {
-    "reason": "Left out: the simulation says that it makes the internal format from the definition each time that it opens the table"
+    "pages": ["boundary-overview"]
   },
   "rules.full-scan-order": {
     "reason": "Left out: the simulation says that it shows no full scan, no read of the first or the last row, no read by a position, no MRR and no sampling"
@@ -528,7 +528,7 @@
     "reason": "Left out: the simulation says that it runs a SELECT that reads one table by its index, and the statement has its plan already"
   },
   "rules.analyze-table": {
-    "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
+    "pages": ["boundary-overview"]
   },
   "rules.recalculate-in-background": {
     "reason": "Not shown yet: the simulation has no ANALYZE TABLE and no background thread that calculates the statistics"
