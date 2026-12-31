@@ -54,6 +54,11 @@ export const examples: readonly Example[] = [
     operations: [{ kind: "round" }],
   },
   {
+    title: "共有のロックを持つ 2 つの更新がデッドロックになる",
+    server: from(begin("T1"), begin("T2"), read("T1", "S", 20), read("T2", "S", 20)),
+    operations: [change("T1", "update", 20), change("T2", "update", 20), { kind: "round" }],
+  },
+  {
     title: "同じキーの挿入がデッドロックになる",
     server: from(
       begin("T1"),

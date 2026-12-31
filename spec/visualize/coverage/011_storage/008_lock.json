@@ -36,13 +36,13 @@
     "pages": ["lock-overview", "lock-operate"]
   },
   "elements.dictionary": {
-    "reason": "Not shown yet: the questions name the metadata lock as what serializes the operations on a whole table, without that it protects the definition of the table or that the data dictionary has it"
+    "pages": ["lock-questions"]
   },
   "elements.boundary": {
     "reason": "Not shown yet: the questions show the values that the insertions reserve from the counter of AUTO_INCREMENT, without the part that decides and keeps the value of the counter"
   },
   "elements.recovery": {
-    "reason": "Not shown yet: the questions show the values that the insertions reserve from the counter of AUTO_INCREMENT, without the part that brings the counter back after a crash"
+    "pages": ["recovery-questions"]
   },
   "relations.table-row-lock": {
     "pages": ["lock-overview"]
@@ -102,16 +102,16 @@
     "pages": ["lock-questions"]
   },
   "responsibilities.no-spatial-index-lock": {
-    "reason": "Not shown yet: the pages say which table locks of MySQL MineSQL lacks, without the locks of a spatial index"
+    "pages": ["lock-questions"]
   },
   "responsibilities.no-skip-locked-nowait": {
-    "reason": "Not shown yet: the pages say which table locks of MySQL MineSQL lacks, without SKIP LOCKED and NOWAIT"
+    "pages": ["lock-questions"]
   },
   "responsibilities.no-data-locks": {
-    "reason": "Not shown yet: the pages say which table locks of MySQL MineSQL lacks, without the list of the locks"
+    "pages": ["lock-questions"]
   },
   "responsibilities.no-high-priority": {
-    "reason": "Not shown yet: the pages say which table locks of MySQL MineSQL lacks, without the transactions of high priority"
+    "pages": ["lock-questions"]
   },
   "terms.supremum-record": {
     "pages": ["lock-operate"]
@@ -150,7 +150,7 @@
     "pages": ["lock-overview"]
   },
   "rationales.same-as-innodb": {
-    "reason": "Not shown yet: the questions say that MineSQL has no table lock, but no page says that the default values and the rules are those of the default configuration of InnoDB, or names the other functions that MineSQL leaves out"
+    "pages": ["lock-questions"]
   },
   "flows.insert": {
     "pages": ["lock-operate"]
@@ -204,7 +204,7 @@
     "pages": ["lock-overview", "lock-operate", "lock-questions"]
   },
   "rules.mode-strength": {
-    "reason": "Not shown yet: the simulation shows the rule that looks for a lock whose mode is the same as the request or stronger, without saying that X is stronger than S"
+    "pages": ["lock-operate"]
   },
   "rules.kind-conflict": {
     "pages": ["lock-overview", "lock-operate", "lock-questions"]
@@ -264,10 +264,10 @@
     "pages": ["lock-operate", "lock-questions"]
   },
   "rules.duplicate-check-locks": {
-    "pages": ["lock-operate"]
+    "pages": ["lock-operate", "lock-questions"]
   },
   "rules.duplicate-check-shared": {
-    "pages": ["lock-operate"]
+    "pages": ["lock-operate", "lock-questions"]
   },
   "rules.duplicate-check-read-committed": {
     "pages": ["lock-operate"]
@@ -408,7 +408,7 @@
     "pages": ["lock-operate"]
   },
   "rules.lock-config": {
-    "pages": ["lock-operate"]
+    "pages": ["lock-operate", "lock-questions"]
   },
   "rules.thread-interval": {
     "pages": ["lock-operate"]
@@ -438,7 +438,7 @@
     "pages": ["lock-operate"]
   },
   "rules.victim": {
-    "pages": ["lock-overview", "lock-operate"]
+    "pages": ["lock-overview", "lock-operate", "lock-questions"]
   },
   "rules.victim-rollback": {
     "pages": ["lock-operate"]

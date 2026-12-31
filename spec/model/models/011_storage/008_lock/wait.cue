@@ -92,6 +92,7 @@ rules: {
 			{section: "バックグラウンドスレッド", lines: [183, 185, 187, 188]},
 		]
 		differsFromMySQL: ["name"]
+		inMySQL:          [{part: "name", text: "システム変数 (待ちの上限は、セッションのシステム変数)"}]
 	}
 	"thread-interval": {
 		of:         "lock.backgroundThread"
@@ -237,6 +238,10 @@ rules: {
 		]
 		source:           {section: "ロック待ちとデッドロックの検出", lines: [383, 384, 385, 386, 387, 388, 389]}
 		differsFromMySQL: ["statement", "notes.3", "notes.4"]
+		inMySQL: [
+			{part: "notes.3", text: "和にテーブルロックの数も入れる"},
+			{part: "notes.4", text: "トランザクションに対応しないテーブルを変更したトランザクションを、和によらず重いものとして扱う"},
+		]
 	}
 	"victim-rollback": {
 		of:        "lock.backgroundThread"

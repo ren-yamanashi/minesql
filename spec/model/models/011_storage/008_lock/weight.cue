@@ -192,5 +192,6 @@ rules: {
 		]
 		source:           {section: "AUTO_INCREMENT のカウンタのミューテックス", lines: [237, 238]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "システム変数で 0 から 2 を選べる"}]
 	}
 }

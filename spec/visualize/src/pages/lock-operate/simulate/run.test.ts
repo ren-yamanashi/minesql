@@ -393,6 +393,11 @@ describe("run", { timeout: 60_000 }, () => {
         ["T1 X record: 10", "T1 X record: 20"],
       ],
       [
+        "共有のロックを持つ 2 つの更新がデッドロックになる",
+        "T2 を犠牲者にして、トランザクション全体を戻した",
+        ["T1 S record: 20", "T1 X record: 20"],
+      ],
+      [
         "同じキーの挿入がデッドロックになる",
         "T3、T2 の待ちが輪になった。バックグラウンドスレッドを 1 周させると見つかる",
         [
@@ -419,6 +424,9 @@ describe("run", { timeout: 60_000 }, () => {
 
   it("shows at each step of the examples the rules that the step follows", () => {
     // GIVEN
+    // The shared lock that the transaction has on the record is not enough for the exclusive one that the update asks for
+    const waitsWithShared =
+      "read-lock-mode read-lock-kind/rows.1 mode-strength conflict-check mode-compatibility/rows.3 wait-by-kind/rows.1 enqueue-waiting return-lock-wait queue-place";
     const waitsForGap = (mode: string) =>
       `locks-by-statement/rows.5 kind-conflict/rows.3 conflict-check ${mode} wait-by-kind/rows.14 enqueue-waiting return-lock-wait queue-place`;
 
@@ -458,6 +466,30 @@ describe("run", { timeout: 60_000 }, () => {
         "grant-on-release",
         "",
       ],
+      "共有のロックを持つ 2 つの更新がデッドロックになる": [
+        waitsWithShared,
+        "",
+        "latch-before-wait wake-thread",
+        waitsWithShared,
+        "",
+        "latch-before-wait wake-thread",
+        "thread-interval round-order",
+        "one-outgoing-edge",
+        "one-outgoing-edge",
+        "weight initial-weight/otherwise cycle-weight-unpublished",
+        "confirm-candidate/rows.1 same-slot",
+        "victim",
+        "victim-weight publish-weight",
+        "cancel-waiting",
+        // The lock of T1 still waits, since T2 has its shared lock until it is rolled back
+        "grant-on-cancel",
+        "grant-compare-order mode-compatibility/rows.3 wait-by-kind/rows.1",
+        "wait-error victim-rollback",
+        "release-at-end",
+        "release-at-end",
+        "grant-on-release",
+        "same-transaction-no-conflict",
+      ],
       同じキーの挿入がデッドロックになる: [
         "inherit-on-remove inherit-on-remove-kinds/rows.2 wait-ends-on-remove inherit-order queue-place",
         "implicit-clustered",
@@ -488,7 +520,7 @@ describe("run", { timeout: 60_000 }, () => {
   it("shows the rules of the states that come up seldom", () => {
     // GIVEN
     const enters = ["", "latch-before-wait wake-thread"];
-    const had = "stronger-lock-search stronger-lock-match";
+    const had = "stronger-lock-search stronger-lock-match mode-strength";
     const checks =
       "duplicate-check duplicate-check-locks/rows.1 duplicate-check-shared constraint-check-mark locks-by-statement/rows.6";
     const readsInCommitted = "read-lock-mode read-committed-record-only locks-by-statement/rows.3";
@@ -770,6 +802,30 @@ describe("run", { timeout: 60_000 }, () => {
     expect(rulesOf(frames)).toEqual([
       "read-lock-mode read-lock-kind/rows.1 overtake-waiting-x same-transaction-no-conflict queue-place-reused",
     ]);
+  });
+
+  it("says that the shared lock of a transaction is not enough when its update has to wait", () => {
+    // GIVEN
+    const shared = [begin("T1"), begin("T2"), read("T1", "S", 20), read("T2", "S", 20)];
+
+    // WHEN
+    const frames = run(after(startServer(), shared), change("T1", "update", 20));
+
+    // THEN
+    expect(frames[0]?.note).toBe(
+      "T1 が持つ S のレコードロックは、X の要求には足りない。T2 の S のレコードロックと衝突する。待ちの相手は T2",
+    );
+  });
+
+  it("names no lock of the transaction as not enough when the transaction holds none on the record", () => {
+    // GIVEN
+    const shared = [begin("T1"), begin("T2"), read("T2", "S", 20)];
+
+    // WHEN
+    const frames = run(after(startServer(), shared), change("T1", "update", 20));
+
+    // THEN
+    expect(frames[0]?.note).toBe("T2 の S のレコードロックと衝突する。待ちの相手は T2");
   });
 
   it("puts a new lock at the head of the queue when it is granted, and at the end when it waits", () => {
