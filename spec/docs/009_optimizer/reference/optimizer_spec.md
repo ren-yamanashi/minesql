@@ -203,6 +203,36 @@
   - [sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L5471-L5473)
 - 結合順序の決定後に条件が常に偽と分かれば行を返さない
   - [sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L808-L813)。区間が空のテーブル: [sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L3058-L3064)
+- 等価の伝播の順 (多重等価を作る、定数の伝播、畳み込みと常に真 / 偽の条件の除去)
+  - [optimize_cond](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L10443-L10480)
+- AND ごとの多重等価の一覧、取り込んだ等値を外して多重等価を後ろに並べる、OR の引数と条件全体の等値
+  - [build_equal_items_for_cond](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L4281-L4448)
+- カラムどうしの等値と、カラムと定数の等値の取り込み
+  - [check_simple_equality](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L3879-L4082)
+  - 並びをつなぐ: [Item_equal::merge](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L7051-L7066)
+  - 2 つの定数を比べる: [Item_equal::compare_const と add](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L6975-L7001)
+- 述語の中のカラムを多重等価に対応づけ、定数に置き換える
+  - [subst_argument_checker と equal_fields_propagator](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.cc#L6225-L6314)
+- 多重等価に取り込まなかった等値の定数の伝播
+  - [change_cond_ref_to_const と propagate_cond_constants](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L4911-L5056)
+- 定数テーブルを読んだ後の多重等価の更新
+  - [update_const_equal_items](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_executor.cc#L501-L542)、[Item_equal::update_const](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L7082-L7106)
+- 結合順序が決まった後に多重等価を等値に戻す
+  - [substitute_for_best_equal_field](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L4824-L4895)、[eliminate_item_equal](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L4657-L4792)
+  - 並べ替え: [compare_fields_by_table_order](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L4588-L4614)、[List::sort](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_list.h#L566-L578)
+  - カラムの置き換え: [replace_equal_field](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.cc#L6422-L6454)
+- 範囲オプティマイザが多重等価を使う 2 つの箇所
+  - [get_full_func_mm_tree](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_analysis.cc#L750-L797)、[get_mm_tree の多重等価の分岐](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/range_optimizer/range_analysis.cc#L972-L990)
+- 両辺が同じ式の比較を常に真か常に偽にする
+  - [remove_eq_conds](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L10619-L10647)
+- カラムの比べる型が決まる位置と、比べる型の分類の比較
+  - [has_compatible_context](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L3291-L3309)、[LIKE の引数](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L820-L825)、[IN の候補](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L5288-L5291)、[単純 CASE の WHEN の値](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L4249-L4251)
+- 文字列のカラムを囲む式による除外と、照合順序が違う辺の中のカラムの除外
+  - [Item::subst_argument_checker](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item.h#L3023-L3026)、[Arg_comparator::set_compare_func](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L937-L951)
+- 単一テーブルの UPDATE / DELETE は、条件の最適化の直後に多重等価を等値に戻す
+  - [sql_delete.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_delete.cc#L368-L385)、[sql_update.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_update.cc#L448-L464)
+- 段の条件を WHERE の条件から取り出す (AND と OR の扱い、同じ演算子の入れ子の展開)
+  - [make_cond_for_table](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L9563-L9632)、[Item_cond::fix_fields](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/item_cmpfunc.cc#L5775-L5784)
 - 定数との比較の畳み込みは、条件の最適化で比較ごとに行う
   - [remove_eq_conds](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L10614-L10618)、[fold_condition_exec](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L10501-L10508)、[sql_optimizer.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_optimizer.cc#L4761-L4771)
 - INT のカラムで定数の位置を決める (範囲の外 / 最小値 / 最大値 / 範囲の中)
