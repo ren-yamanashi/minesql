@@ -9,6 +9,10 @@ export const scenes: readonly Scene[] = [
     title: "ロールバック",
     questions: [{ id: "secondary-rollback", text: "ロールバックは、セカンダリインデックスのレコードを消す？" }],
   },
+  {
+    title: "MySQL との違い",
+    questions: [{ id: "unlike-mysql", text: "MySQL の undo ログと、どこが違う？" }],
+  },
 ];
 
 export const questions: readonly Question[] = scenes.flatMap((scene) => scene.questions);

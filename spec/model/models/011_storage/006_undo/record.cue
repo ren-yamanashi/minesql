@@ -133,5 +133,6 @@ rules: {
 		]
 		source:           {section: "undo ログレコード", lines: [208]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "ページ外格納のカラムを変えたときに立てる"}]
 	}
 }

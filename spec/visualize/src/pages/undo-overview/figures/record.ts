@@ -1,11 +1,23 @@
 import type { Figure, FigureBox } from "../../redo-overview/figure";
 
-const kinds: FigureBox[] = [
+const CHANGED = "変えたカラムの、変更前の値";
+const KEYS = "キーのカラムを変えたら、キーのカラムの値も";
+
+const held = [
   { name: "挿入", lines: ["主キーの値だけ"] },
-  { name: "既存の行の更新", lines: ["変えたカラムの、変更前の値"] },
+  { name: "既存の行の更新", lines: [CHANGED, KEYS] },
   { name: "削除マーク", lines: ["インデックスのキーに含まれるカラムの値"] },
-  { name: "削除マークつきの行の更新", lines: ["変えたカラムの、変更前の値"] },
-].map((kind, at) => ({ x: 40, y: 130 + at * 84, width: 340, height: 64, ...kind }));
+  { name: "削除マークつきの行の更新", lines: [CHANGED, KEYS] },
+].map((kind) => ({ ...kind, height: kind.lines.length === 1 ? 64 : 78 }));
+
+const GAP = 20;
+
+const kinds: FigureBox[] = held.map((kind, at) => ({
+  x: 40,
+  y: 130 + held.slice(0, at).reduce((sum, { height }) => sum + height + GAP, 0),
+  width: 340,
+  ...kind,
+}));
 
 const CHAIN = { x: 620, width: 300, height: 64 };
 
@@ -32,9 +44,9 @@ export const recordFigure: Figure = {
   lines: [{ path: "M770 188 V259" }, { path: "M770 326 V409" }, { path: "M770 476 V559" }],
   texts: [
     { x: 40, y: 110, text: "種類と、それぞれが持つ値", isStrong: true },
-    { x: 40, y: 480, text: "どの種類も、主キーの値を持つ" },
-    { x: 40, y: 502, text: "挿入のほかは、変更前のトランザクション ID と" },
-    { x: 40, y: 524, text: "ロールバックポインタも持つ" },
+    { x: 40, y: 508, text: "どの種類も、主キーの値を持つ" },
+    { x: 40, y: 530, text: "挿入のほかは、変更前のトランザクション ID と" },
+    { x: 40, y: 552, text: "ロールバックポインタも持つ" },
     { x: 976, y: 248, text: "トランザクション 13", anchor: "end" },
     { x: 976, y: 398, text: "トランザクション 10", anchor: "end" },
     { x: 976, y: 548, text: "トランザクション 9", anchor: "end" },
