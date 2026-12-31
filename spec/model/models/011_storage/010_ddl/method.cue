@@ -302,22 +302,24 @@ rules: {
 	"update-old-record": {
 		of:    "ddl"
 		shape: "ordered-trial"
-		on:    "主キーを変えない、カラムの追加より前のバージョンのレコードの更新"
+		on:    "主キーを変えない、テーブルの今の行バージョンより古いレコードの更新"
 		cases: [{
 			when: "更新するカラムの値がレコードにあり、値の大きさも変わらない"
-			then: "レコードの行バージョンを変えずに、その場で書き換える"
+			then: ["レコードの行バージョンを変えずに、その場で書き換える", "INSTANT で消したカラムの値は、レコードに残る"]
 		}]
 		otherwise: [
 			"レコードを今の行バージョンで書き直す",
 			"レコードに値のなかったカラムには、控えた既定値を書く",
+			"INSTANT で消したカラムの値は、書かない",
 		]
 		refs: [{kind: "module", target: "011_storage/004_btree"}]
 		links: [
 			{to: "rules.keep-default", from: "otherwise"},
 			{to: "rules.read-old-record"},
+			{to: "rules.bump-row-version"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [226, 227, 228]}
+		source: {section: "INSTANT", lines: [226, 227, 228, 229, 230, 231]}
 	}
 	"rebuilt-row-version": {
 		of:         "ddl"
@@ -332,6 +334,6 @@ rules: {
 			{to: "flows.copy", part: "steps.create-intermediate-table"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [229]}
+		source: {section: "INSTANT", lines: [232]}
 	}
 }

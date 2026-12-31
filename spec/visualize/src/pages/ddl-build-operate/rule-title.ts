@@ -1,6 +1,7 @@
 /** Short names of the rules this page shows, most of which the model gives no name, having only their sentences. */
 const TITLES: Record<string, string> = {
   "write-sorted-run": "並べ替え済みの並びを書く時点",
+  "build-memory": "エントリーを集めるメモリの大きさ",
   "merge-runs": "並べ替え済みの並びのマージ",
   "add-node-pointer": "親のレベルに入れるノードポインタ",
   "copy-to-root": "ルートのページへのコピー",

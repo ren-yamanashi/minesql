@@ -164,6 +164,9 @@
   "rules.write-sorted-run": {
     "pages": ["ddl-build-operate"]
   },
+  "rules.build-memory": {
+    "pages": ["ddl-build-operate"]
+  },
   "rules.merge-runs": {
     "pages": ["ddl-build-operate"]
   },

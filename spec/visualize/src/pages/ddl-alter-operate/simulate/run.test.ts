@@ -42,6 +42,10 @@ function isMissing({ table }: Server, { id, column }: Extract<Operation, { kind:
   return currentColumns(table).some(({ name, addedAt = 0 }) => name === column && addedAt > version);
 }
 
+/** Whether the table has a column that the record is from before. */
+const hasNewColumn = (server: Server, id: number): boolean =>
+  currentColumns(server.table).some(({ name }) => isMissing(server, { kind: "update", id, column: name, value: 0 }));
+
 const alter = (...changes: Change[]): Operation => ({ kind: "alter", changes });
 const addColumn: Change = { kind: "add column", column: "b", type: { kind: "INT" } };
 const dropColumn: Change = { kind: "drop column", column: "c" };
@@ -61,6 +65,7 @@ const SCENES = [
   "update-old-record/cases.1",
   "update-old-record/otherwise",
   "a value of another size in an old record",
+  ...["cases.1", "otherwise"].map((part) => `update-old-record/${part} in a record that only dropped columns make old`),
   "copy-foreign-key-column",
   "read-old-record",
   "inplace-ddl-log/rows.1",
@@ -82,6 +87,8 @@ describe("run", { timeout: 60_000 }, () => {
       play(list, ({ operation, before, frames, now, expected }) => {
         if (operation.kind === "update" && expected.decisive === "update-old-record/otherwise")
           if (!isMissing(before, operation)) passed.add("a value of another size in an old record");
+        if (operation.kind === "update" && expected.decisive !== undefined && !hasNewColumn(before, operation.id))
+          passed.add(`${expected.decisive} in a record that only dropped columns make old`);
         for (const shown of rulesOf(frames)) {
           for (const rule of shown.split(" ")) passed.add(rule);
           if (shown.includes("bulk-load-no-redo read-old-record")) passed.add("a default that a rebuild writes");
@@ -135,7 +142,25 @@ describe("run", { timeout: 60_000 }, () => {
     });
   });
 
-  it("shows the case of an update that applies, and only where a column is newer than the record", () => {
+  it("keeps the values of the columns that INSTANT dropped in place, and leaves them out of a record written anew", () => {
+    return everyOperation(({ operation, before, now, expected }) => {
+      // GIVEN
+      if (operation.kind !== "update" || expected.decisive === undefined) return;
+
+      // WHEN
+      const dropped = before.table.columns.filter(({ droppedAt }) => droppedAt !== undefined);
+      const valuesOf = ({ table }: Server) => {
+        const row = table.rows.find((one) => idOf(table, one) === operation.id);
+        return dropped.map(({ position }) => row?.values[position - 1]);
+      };
+
+      // THEN
+      const isInPlace = expected.decisive === "update-old-record/cases.1";
+      expect(valuesOf(now)).toEqual(isInPlace ? valuesOf(before) : dropped.map(() => undefined));
+    });
+  });
+
+  it("shows the case of an update that applies, and only where the record is older than the table", () => {
     return everyOperation(({ operation, before, frames, expected }) => {
       // GIVEN
       if (operation.kind !== "update") return;
@@ -629,6 +654,33 @@ describe("run", { timeout: 60_000 }, () => {
     ]);
   });
 
+  it("says what an update does to the value of a column that INSTANT dropped, as long as the record has it", () => {
+    // GIVEN
+    const change: Change = { kind: "add column", column: "b", type: { kind: "VARCHAR", length: 10 } };
+    const made = after(startServer(), [{ kind: "alter", changes: [change], algorithm: "INPLACE" }, alter(dropColumn)]);
+    const updates: Operation[] = [
+      { kind: "update", id: 10, column: "a", value: 2 },
+      { kind: "update", id: 10, column: "b", value: "x" },
+      { kind: "update", id: 10, column: "b", value: "yy" },
+    ];
+
+    // WHEN
+    const frames = runAll(made, updates);
+
+    // THEN
+    expect(frames.map(({ note }) => note)).toEqual([
+      "a の値がレコードにあり、大きさも変わらないので、その場で書き換える。INSTANT で消した c の値は残る",
+      "値の大きさが変わるので、今の行バージョンの 1 で書き直す。INSTANT で消した c の値は書かない",
+      "値の大きさが変わるので、今の行バージョンの 1 で書き直す",
+    ]);
+    expect(frames.map(({ server }) => server.table.rows[0])).toEqual([
+      { version: 0, values: [10, 2, "x", ""] },
+      { version: 1, values: [10, 2, undefined, "x"] },
+      { version: 1, values: [10, 2, undefined, "yy"] },
+    ]);
+    expect(rulesOf(frames)).toEqual(["update-old-record/cases.1", "update-old-record/otherwise", ""]);
+  });
+
   it("does not advance the row version of an empty table", () => {
     // WHEN
     const { table } = after(emptyServer(), [alter(addColumn)]);
@@ -696,6 +748,19 @@ describe("run", { timeout: 60_000 }, () => {
       [
         "DROP COLUMN",
         [column, "instant-fallback/otherwise", "bump-row-version", "instant-definition", committed, ...three("")],
+      ],
+      [
+        "DROP COLUMN の後に、更新",
+        [
+          column,
+          "instant-fallback/otherwise",
+          "bump-row-version",
+          "instant-definition",
+          committed,
+          "update-old-record/cases.1",
+          "update-old-record/otherwise",
+          ...three(""),
+        ],
       ],
       ["RENAME COLUMN", [column, "", "instant-definition", committed]],
       ["ADD INDEX", ["alter-method/rows.2", inPlace, "inplace-phases", "", committed]],

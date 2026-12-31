@@ -30,6 +30,10 @@ const wide = (length: number): Server => serverOf(tableOf(length));
 const referenced: Server = serverOf({ ...tableOf(10), referenced: "id" });
 const orphaned: Server = serverOf(tableOf(10, [FIRST_ROWS[0], [20, 9, "yy"], FIRST_ROWS[2]]));
 const withForeignKey = after(startServer(), [alter([addForeignKey])]);
+// Made anew, the table has two VARCHAR columns, so that an update can change a size after one of them is dropped
+const withText = after(startServer(), [
+  alter([{ kind: "add column", column: "b", type: { kind: "VARCHAR", length: 10 } }], "INPLACE"),
+]);
 // Two statements add and drop two columns each, so that only the dropped ones reach the limit
 const manyDropped = after(startServer(), [alter([addInt("b"), addInt("d")]), alter([drop("b"), drop("d")])]);
 const lastVersion = after(startServer(), [alter([addInt("b")]), alter([drop("b")]), alter([addInt("d")])]);
@@ -50,6 +54,17 @@ export const examples: readonly Example[] = [
     ],
   },
   { title: "DROP COLUMN", group: "INSTANT", server: startServer(), operations: [alter([drop("c")]), read] },
+  {
+    title: "DROP COLUMN の後に、更新",
+    group: "INSTANT",
+    server: withText,
+    operations: [
+      alter([drop("c")]),
+      { kind: "update", id: 10, column: "a", value: 2 },
+      { kind: "update", id: 20, column: "b", value: "x" },
+      read,
+    ],
+  },
   {
     title: "RENAME COLUMN",
     group: "INSTANT",

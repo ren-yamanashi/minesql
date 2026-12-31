@@ -4,7 +4,7 @@ import { flows, rules } from "../../ddl-log-operate/model-text";
 import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { examples } from "../examples";
 import { ruleTitle } from "../rule-title";
-import { ROWS } from "../scale";
+import { type Memory, ROWS } from "../scale";
 import { DEFAULT_SETTINGS, type Entry, type Kind, orderText, resultOf, type Server, startServer } from "../server";
 import { builds, everyOperation, play } from "../testing/play";
 import { after, type Operation, operationText, run, runAll } from "./run";
@@ -49,6 +49,7 @@ const SCENES = [
   "build-threads",
   "build-threads/exceptions.1",
   "build-defaults/rows.1",
+  "build-memory",
   "write-sorted-run",
   "build-file-directory",
   "merge-runs",
@@ -90,6 +91,80 @@ describe("run", { timeout: 60_000 }, () => {
       expect(now.next).toBe(expected.next);
       expect(now.threads).toHaveLength(expected.threads);
     });
+  });
+
+  it("fills the memory of each thread up to its share of the memory of the build, or with the rows that are left", () => {
+    return everyOperation(({ before, frames, expected }) => {
+      let { threads } = before;
+      for (const { server, rules: shown = [], note } of frames) {
+        // GIVEN
+        const isScan = server.threads.some(({ read }, at) => read > threads[at].read);
+        const left = threads.map(({ range, read }) => range.length - read);
+        ({ threads } = server);
+
+        // WHEN
+        const held = threads.map(({ memory }) => memory.length);
+
+        // THEN
+        expect(shown.some(({ rule }) => rule === "build-memory")).toBe(isScan);
+        if (!isScan) continue;
+        expect(held).toEqual(left.map((count) => Math.min(count, expected.memory)));
+        if (server.kind !== "same order") expect(note?.includes("いっぱい")).toBe(held[0] === expected.memory);
+      }
+    });
+  });
+
+  // The setting is divided among the threads of the scan, of which a rebuild that keeps the order has one
+  it.each<[Kind, 1 | 2, Memory, number[][]]>([
+    ["secondary", 1, 4, [[4, 4, 4]]],
+    ["secondary", 1, 6, [[6, 6]]],
+    ["secondary", 1, 8, [[8, 4]]],
+    [
+      "secondary",
+      2,
+      4,
+      [
+        [2, 2, 2],
+        [2, 2, 2],
+      ],
+    ],
+    [
+      "new order",
+      2,
+      6,
+      [
+        [3, 3],
+        [3, 3],
+      ],
+    ],
+    [
+      "secondary",
+      2,
+      8,
+      [
+        [4, 2],
+        [4, 2],
+      ],
+    ],
+  ])("writes for a %s with %i threads and the memory of %i entries the runs %j", (kind, threads, memory, sizes) => {
+    // WHEN
+    const server = after(startServer(kind, { ...DEFAULT_SETTINGS, threads, memory }), times(2, stage));
+
+    // THEN
+    expect(server.threads.map(({ runs }) => runs.map(({ length }) => length))).toEqual(sizes);
+  });
+
+  it("says that a run without another to merge with stays as it is", () => {
+    // GIVEN
+    const scanned = [4, 6].map((memory) =>
+      after(startServer("secondary", { ...DEFAULT_SETTINGS, memory: memory as Memory }), times(2, stage)),
+    );
+
+    // WHEN
+    const notes = scanned.map((server) => run(server, step)[0].note?.includes("相手の無い並び"));
+
+    // THEN
+    expect(notes).toEqual([true, false]);
   });
 
   it("writes the sorted memory of each thread to its file, and merges the runs two at a time", () => {
@@ -411,7 +486,7 @@ describe("run", { timeout: 60_000 }, () => {
       const frames = of("2 つのスレッドで走査し、マージしてから入れる");
 
       // THEN
-      const scanned = ["build-threads build-defaults/rows.1", "write-sorted-run build-file-directory"];
+      const scanned = ["build-threads build-memory build-defaults/rows.1", "write-sorted-run build-file-directory"];
       expect(rulesOf(frames).slice(0, 6)).toEqual(["build-config build-threads", ...scanned, ...scanned, "merge-runs"]);
       expect(frames.slice(2, 6).map(({ server }) => server.threads.map(({ runs }) => runs.length))).toEqual([
         [1, 1],
@@ -456,15 +531,13 @@ describe("run", { timeout: 60_000 }, () => {
       const frames = of("割合 100 で、主キーの順が変わらない作り直し");
 
       // THEN
-      const SCANNED = "keep-scan-order build-threads/exceptions.1";
+      const SCANNED = "keep-scan-order build-threads/exceptions.1 build-memory";
       expect(groupsOf(rulesOf(frames))).toEqual([
         ["build-config keep-scan-order", 1],
         [SCANNED, 1],
         [FIRST_FULL, 1],
         [FEW, 2],
-        [FITS, 1],
-        [SCANNED, 1],
-        [FITS, 1],
+        [FITS, 2],
         [KEPT, 1],
         [ALLOCATED, 1],
         [FIRST_FULL, 1],
@@ -475,9 +548,7 @@ describe("run", { timeout: 60_000 }, () => {
         [KEPT, 1],
         [ALLOCATED, 1],
         [`${ENDED} ${FEW}`, 1],
-        [FEW, 1],
-        [SCANNED, 1],
-        [FEW, 1],
+        [FEW, 2],
         [FITS, 2],
         [`${LAST} ${FITS}`, 1],
         [COPIED, 1],

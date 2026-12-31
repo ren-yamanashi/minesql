@@ -1,5 +1,5 @@
 import * as fc from "fast-check";
-import { MAX_FILL, MIN_FILL, SIZES } from "../scale";
+import { MAX_FILL, MEMORIES, MIN_FILL, SIZES } from "../scale";
 import { type Kind, KINDS, type Server, type Settings, startServer } from "../server";
 import { type Operation, run } from "../simulate/run";
 import type { Frame } from "../simulate/trace";
@@ -11,6 +11,7 @@ const settings: fc.Arbitrary<Settings> = fc.record({
   fill: fc.oneof(fc.constant(MAX_FILL), fc.integer({ min: MIN_FILL, max: MAX_FILL })),
   threads: fc.constantFrom(1 as const, 2 as const),
   size: fc.constantFrom(...SIZES),
+  memory: fc.constantFrom(...MEMORIES),
 });
 
 const operation: fc.Arbitrary<Operation> = fc.oneof(
@@ -18,7 +19,7 @@ const operation: fc.Arbitrary<Operation> = fc.oneof(
   { weight: 1, arbitrary: fc.constant({ kind: "stage" as const }) },
 );
 
-/** A build has 22 steps at most. */
+/** A build has 20 steps at most. */
 export const builds: fc.Arbitrary<Build> = fc.record({
   kind: fc.constantFrom(...KINDS),
   settings,

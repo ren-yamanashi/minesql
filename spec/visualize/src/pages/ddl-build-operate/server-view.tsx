@@ -1,7 +1,7 @@
 import { KIND_TEXTS } from "./controls";
 import { PagesView } from "./pages-view";
-import { MEMORY } from "./scale";
-import { type Entry, entryText, orderText, type Result, resultOf, type Server, type Thread } from "./server";
+import { INDEXES } from "./scale";
+import { type Entry, entryText, orderText, type Result, resultOf, type Server, shareOf, type Thread } from "./server";
 import type { Judgement } from "./simulate/space";
 import type { Focus } from "./simulate/trace";
 import "../operate/tree-view.css";
@@ -25,8 +25,14 @@ function SettingsView({ server: { settings, threads, kind }, focus }: Props) {
           <small>{kind === "same order" ? "順序を保つため、走査は 1 つ" : "構築のスレッドの既定は 4"}</small>
         </li>
         <li>
-          構築に使うメモリの大きさ: <strong>スレッドごとに、エントリー {MEMORY} 件分</strong>{" "}
-          <small>既定は 1 MiB</small>
+          構築に使うメモリの大きさ: <strong>エントリー {settings.memory} 件分</strong> <small>既定は 1 MiB</small>
+        </li>
+        <li>
+          エントリーを集めるメモリ 1 つの大きさ:{" "}
+          <strong>
+            {settings.memory} / (スレッド {threads.length} × インデックス {INDEXES}) = エントリー{" "}
+            {shareOf(kind, settings)} 件分
+          </strong>
         </li>
         <li>
           一時ファイルのディレクトリ: <strong>指定しない</strong> <small>サーバーの一時ディレクトリに置く</small>
@@ -44,7 +50,7 @@ function Entries({ entries, kind }: { entries: readonly Entry[]; kind: Server["k
   ));
 }
 
-function ThreadView({ thread, no, server: { kind }, focus }: Props & { thread: Thread; no: number }) {
+function ThreadView({ thread, no, server: { kind, settings }, focus }: Props & { thread: Thread; no: number }) {
   const { range, read, memory, runs } = thread;
   const filled = runs.filter((run) => run.length > 0);
   return (
@@ -62,7 +68,7 @@ function ThreadView({ thread, no, server: { kind }, focus }: Props & { thread: T
         </p>
       </div>
       <div className={classOf(isAt(focus, "memory") && "is-focused")}>
-        <small>メモリ</small>
+        <small>メモリ ({shareOf(kind, settings)} 件分)</small>
         <p className="ddl-build-entries">
           <Entries entries={memory} kind={kind} />
           {memory.length === 0 && <em>空</em>}

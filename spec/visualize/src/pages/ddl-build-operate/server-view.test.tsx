@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 import { Explanations } from "./explanation";
 import { cellsOf, layoutOf, WIDTH } from "./layout";
+import { DEFAULT_SETTINGS, startServer } from "./server";
 import { ServerView } from "./server-view";
 import { builds, play } from "./testing/play";
 
@@ -34,6 +35,20 @@ describe("ServerView", { timeout: 60_000 }, () => {
       }),
       { numRuns: 50 },
     );
+  });
+
+  it.each([
+    ["secondary", "8 / (スレッド 2 × インデックス 1) = エントリー 4 件分"],
+    ["same order", "8 / (スレッド 1 × インデックス 1) = エントリー 8 件分"],
+  ] as const)("shows for a %s how the memory of the build is divided: %s", (kind, expected) => {
+    // GIVEN
+    const server = startServer(kind, { ...DEFAULT_SETTINGS, memory: 8 });
+
+    // WHEN
+    const markup = renderToStaticMarkup(<ServerView server={server} />);
+
+    // THEN
+    expect(markup.replaceAll(/<[^>]*>/g, "")).toContain(expected);
   });
 });
 
