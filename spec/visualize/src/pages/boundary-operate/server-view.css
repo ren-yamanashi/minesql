@@ -18,29 +18,28 @@
   }
 }
 
-/* Beside the list of the steps, the storage engine would be too narrow for its text and records.
-   Only the page of SELECT has .boundary-sql, and the page of the writes shares this file. */
+/* Beside the list of the steps, the storage engine would be too narrow for its text and records */
 @media (max-width: 1279px) {
-  .boundary-page:has(.boundary-sql) .operate-main {
+  .boundary-page .operate-main {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
 
   /* Puts the list between the picture and the rules, whose height changes with the step */
-  .boundary-page:has(.boundary-sql) .operate-left {
+  .boundary-page .operate-left {
     display: contents;
   }
 
-  .boundary-page:has(.boundary-sql) aside {
+  .boundary-page aside {
     order: 1;
     margin-top: 12px;
   }
 
-  .boundary-page:has(.boundary-sql) .operate-left > :not(.operate-stage) {
+  .boundary-page .operate-left > :not(.operate-stage) {
     order: 2;
   }
 
-  .boundary-page:has(.boundary-sql) .operate-steps {
+  .boundary-page .operate-steps {
     max-height: 320px;
   }
 }
