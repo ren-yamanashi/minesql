@@ -18,5 +18,5 @@ export const transactionLevels = figureLevels(
     commit: { title: "コミット", figure: commitFigure },
     rollback: { title: "ロールバック", figure: rollbackFigure },
   },
-  { width: 1000, height: 560 },
+  { width: 1120, height: 680 },
 );
