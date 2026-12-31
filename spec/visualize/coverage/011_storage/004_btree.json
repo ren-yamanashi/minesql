@@ -51,34 +51,34 @@
     "pages": ["overview"]
   },
   "elements.openTable": {
-    "reason": "Not shown yet: no page names the opened table as what reads and writes rows through the cursor. The reader starts the operations of the simulation, and the questions say only \"an operation that reads rows\" in the rules that save the position"
+    "pages": ["overview"]
   },
   "elements.purge": {
     "pages": ["operate", "questions"]
   },
   "elements.rollback": {
-    "reason": "Not shown yet: the simulation and the questions remove a record only by the purge, and no page of the B+Tree shows a rollback"
+    "pages": ["overview", "questions"]
   },
   "elements.ddl": {
-    "reason": "Not shown yet: the questions name DDL statements only as the occasion of rules about a record (ADD COLUMN in the question about a record of an old version, CREATE TABLE in the question about the bytes of a value). No page shows DDL creating, freeing or building an index"
+    "pages": ["overview", "ddl-overview"]
   },
   "elements.statistics": {
-    "reason": "Not shown yet: the operations of the simulation are search, scan, insert, update, delete, purge and the estimate of the rows of a range, and no question is about statistics. No page shows the sampling of leaf nodes or the estimate of the number of distinct key values"
+    "pages": ["overview"]
   },
   "elements.optimizer": {
-    "reason": "Not shown yet: the simulation and the question about the estimate of rows show how the rows of a range are estimated, and in the simulation the reader starts the estimate. Neither names the optimizer as the one that asks for it"
+    "pages": ["overview"]
   },
   "elements.tablespace": {
     "pages": ["operate"]
   },
   "elements.buffer": {
-    "reason": "Not shown yet: no page names the buffer pool. The rule of the operations that raise the modify count of a page has a row about taking a block out of the page table, and says no more about the pool. No page shows the B+Tree reading or writing a page through the buffer pool"
+    "pages": ["overview", "buffer-overview"]
   },
   "elements.lock": {
-    "reason": "Not shown yet: the pages mention a lock only beside their own subject: the simulation says that a latch is not the lock that a transaction holds until it ends, the overview says where the gap lock after the last row is put, and a question shows the rule that saves the position on a lock wait. None says that row locks and the arbitration of lock waits are outside the B+Tree"
+    "pages": ["lock-overview"]
   },
   "elements.undo": {
-    "reason": "Not shown yet: no step of the simulation shows an undo log being written, and no page says that it leaves this out"
+    "pages": ["undo-overview"]
   },
   "elements.mvcc": {
     "reason": "Left out: the simulation says, at the step where the purge selects a record, that it goes on with the record as one that no Read View sees. So no step shows a Read View choosing a version"
@@ -135,7 +135,7 @@
     "pages": ["operate"]
   },
   "relations.btree-buffer": {
-    "reason": "Not shown yet: no page names the buffer pool. The rule of the operations that raise the modify count of a page has a row about taking a block out of the page table, and says no more about the pool. No page shows the B+Tree reading or writing a page through the buffer pool"
+    "pages": ["overview", "buffer-overview"]
   },
   "relations.saved-position-buffer": {
     "pages": ["operate"]
@@ -147,31 +147,31 @@
     "pages": ["operate"]
   },
   "relations.open-table-cursor": {
-    "reason": "Not shown yet: no page names the opened table as what reads and writes rows through the cursor. The reader starts the operations of the simulation, and the questions say only \"an operation that reads rows\" in the rules that save the position"
+    "pages": ["overview"]
   },
   "relations.open-table-persistent": {
-    "reason": "Not shown yet: the question about resuming a scan shows the rules by which an operation that reads rows saves the position and restores it in the next mini-transaction, without naming the opened table as the one that uses the persistent cursor so"
+    "pages": ["questions"]
   },
   "relations.purge-cursor": {
     "pages": ["operate", "questions"]
   },
   "relations.rollback-cursor": {
-    "reason": "Not shown yet: the simulation and the questions remove a record only by the purge, and no page of the B+Tree shows a rollback"
+    "pages": ["overview", "questions"]
   },
   "relations.ddl-index": {
-    "reason": "Not shown yet: the questions name DDL statements only as the occasion of rules about a record (ADD COLUMN in the question about a record of an old version, CREATE TABLE in the question about the bytes of a value). No page shows DDL creating, freeing or building an index"
+    "pages": ["overview", "ddl-overview"]
   },
   "relations.statistics-node": {
-    "reason": "Not shown yet: the operations of the simulation are search, scan, insert, update, delete, purge and the estimate of the rows of a range, and no question is about statistics. No page shows the sampling of leaf nodes or the estimate of the number of distinct key values"
+    "pages": ["overview"]
   },
   "relations.dictionary-index": {
     "pages": ["overview"]
   },
   "relations.optimizer-index": {
-    "reason": "Not shown yet: the simulation and the question about the estimate of rows show how the rows of a range are estimated, and in the simulation the reader starts the estimate. Neither names the optimizer as the one that asks for it"
+    "pages": ["overview"]
   },
   "responsibilities.create-free": {
-    "reason": "Not shown yet: the simulation starts from a tree whose root node is already there, and its steps take one node at a time out of a tree that stays (e.g. a node that a purge empties). No step allocates the root node of a new B+Tree or returns all its pages to the tablespace"
+    "pages": ["tablespace-overview", "tablespace-operate"]
   },
   "responsibilities.search": {
     "pages": ["operate"]
@@ -195,7 +195,7 @@
     "pages": ["operate", "questions"]
   },
   "responsibilities.statistics": {
-    "reason": "Not shown yet: the operations of the simulation are search, scan, insert, update, delete, purge and the estimate of the rows of a range, and no question is about statistics. No page shows the sampling of leaf nodes or the estimate of the number of distinct key values"
+    "pages": ["overview"]
   },
   "responsibilities.estimate-rows": {
     "pages": ["operate", "questions"]
@@ -210,10 +210,10 @@
     "pages": ["questions"]
   },
   "responsibilities.no-adaptive-hash": {
-    "reason": "Not shown yet: the question about the search mode shows the rule that a search always goes down from the root node, and the simulation searches so, without saying that MineSQL has no adaptive hash index"
+    "pages": ["questions"]
   },
   "responsibilities.no-hidden-clustered-index": {
-    "reason": "Not shown yet: the question about a record of the same key shows the rule that the key of a clustered index is always the primary key, without saying that a table without a primary key gets no hidden clustered index"
+    "pages": ["questions"]
   },
   "responsibilities.no-fulltext-spatial": {
     "reason": "Not shown yet: the overview names two kinds of index, the clustered index and the secondary index, and no page mentions a full-text index or a spatial index"
@@ -291,10 +291,10 @@
     "pages": ["operate"]
   },
   "rationales.clustered-is-table": {
-    "reason": "Not shown yet: the overview says that the clustered index is the table itself and holds all the columns of a row in the order of the primary key, without the conclusion that a search by the primary key reaches the row directly"
+    "pages": ["questions"]
   },
   "rationales.secondary-lookup": {
-    "reason": "Not shown yet: the overview says that a secondary index adds the columns of the primary key to its key columns to make a row unique. No page shows reading the clustered index again with that primary key to get the row, and the simulation has one tree"
+    "pages": ["questions"]
   },
   "rationales.two-modes": {
     "pages": ["operate"]
@@ -303,10 +303,10 @@
     "pages": ["overview"]
   },
   "rationales.slot-owned-range": {
-    "reason": "Not shown yet: the overview, the simulation and the question about the records of a slot state that a slot owns 4 to 8 records, without the purpose (to keep both the update of the directory and the linear search short)"
+    "pages": ["questions"]
   },
   "rationales.sequential-insert-fill": {
-    "reason": "Not shown yet: the question about the split point says that a split at the place of the new record leaves the left node full, and the early split of the simulation leaves room in a leaf node. No page states that a leaf node of a clustered index fills until the space after a reorganization comes close to 1/16 of the page size under inserts in the order of the keys"
+    "pages": ["questions"]
   },
   "rationales.delete-mark-and-purge": {
     "pages": ["questions"]
@@ -315,13 +315,13 @@
     "pages": ["overview"]
   },
   "rationales.record-within-half": {
-    "reason": "Not shown yet: the question about the split point shows the rule that a record always fits one of the two nodes after a split, without the reason that a record is smaller than half of the free space of an empty node. The questions render no reason of a rule"
+    "pages": ["questions"]
   },
   "rationales.primary-key-required": {
-    "reason": "Not shown yet: the overview and the question about a record of the same key show that the key of a clustered index is the primary key. No page gives the reason that a primary key is required, or says that a record has no field of a row ID"
+    "pages": ["questions"]
   },
   "rationales.no-off-page": {
-    "reason": "Not shown yet: the question about the bytes of a value shows the rule that MineSQL has no off-page storage, without what follows from it for undo and the purge (they need not read an area outside the page)"
+    "pages": ["questions"]
   },
   "rules.clustered-is-table": {
     "pages": ["overview"]
@@ -369,13 +369,13 @@
     "pages": ["questions"]
   },
   "rules.rollback-delete": {
-    "reason": "Not shown yet: the simulation and the questions remove a record only by the purge, and no page of the B+Tree shows a rollback"
+    "pages": ["questions"]
   },
   "rules.purge-unchanged-only": {
     "pages": ["questions"]
   },
   "rules.purge-recheck-after-switch": {
-    "reason": "Not shown yet: the simulation picks the mode of a purge before it takes a latch, and has no step that judges whether the record changed after the delete mark. The question about the purge shows the judgement (purge-unchanged-only) and not when the purge makes it"
+    "pages": ["questions"]
   },
   "rules.range-end-mode": {
     "pages": ["operate", "questions"]
@@ -504,7 +504,7 @@
     "pages": ["operate", "questions"]
   },
   "rules.saved-block-count-after-reread": {
-    "reason": "Not shown yet: the simulation and the question about a scan that goes on compare the modify count of a page that stays in the buffer pool. No page shows a page that is read into another block"
+    "pages": ["questions"]
   },
   "rules.page-modify-count": {
     "pages": ["operate", "questions"]
@@ -528,10 +528,10 @@
     "pages": ["questions"]
   },
   "rules.no-save-on-unique-read": {
-    "reason": "Not shown yet: the question about resuming a scan shows the rule that the position is saved when a call that reads the B+Tree ends, without the case that saves nothing (a read without a lock that searches the clustered index by a unique condition)"
+    "pages": ["questions"]
   },
   "rules.restore-before-next-read-call": {
-    "reason": "Not shown yet: the question about resuming a scan lists the rules that the position is saved when a call that reads the B+Tree ends and restored in the next mini-transaction, without this rule. The scans of the simulation save the position only when a backward scan reaches the infimum of a node, not at the end of each call"
+    "pages": ["questions"]
   },
   "rules.save-on-lock-wait": {
     "pages": ["questions"]
@@ -615,13 +615,13 @@
     "pages": ["operate", "questions"]
   },
   "rules.max-trx-id-on-recreate": {
-    "reason": "Not shown yet: the step of the simulation that makes a node empty again shows the rule of the values that stay (file header, level, index ID, segment headers) without this rule, and the header fields that the simulation draws for a node have no largest transaction ID"
+    "pages": ["questions"]
   },
   "rules.reorganize": {
     "pages": ["operate", "questions"]
   },
   "rules.record-max": {
-    "reason": "Not shown yet: the question about the bytes of a value shows the fixed limit of 8125 bytes, and the question about a record that does not fit shows the formula of the free space of an empty node. No page says that the limit is half of that free space less one byte, or that a node therefore holds two records or more"
+    "pages": ["questions"]
   },
   "rules.record-max-fixed": {
     "pages": ["questions"]
@@ -723,16 +723,16 @@
     "reason": "Not shown yet: the simulation counts every node pointer of a branch node as one cell, and does not calculate a largest size from the lengths of the columns"
   },
   "rules.branch-unreached-delete-only": {
-    "reason": "Not shown yet: the simulation of a purge leaves out the nodes above a branch node that keeps half of its cells or more without one pointer, and the step names the rule of the latches (pessimistic-branch-latch) and not these conditions"
+    "pages": ["operate"]
   },
   "rules.branch-unreached-insert-update": {
-    "reason": "Not shown yet: the simulation of an insert leaves out the nodes above a branch node that has room for two pointers, which is one of the seven conditions, and the step names the rule of the latches (pessimistic-branch-latch) and not the conditions"
+    "pages": ["operate"]
   },
   "rules.branch-kept-same-key": {
     "reason": "Not shown yet: the simulation of an insert and an update does not compare the key it searches for with the keys of the node pointers of a branch node"
   },
   "rules.delete-only-descend-again": {
-    "reason": "Not shown yet: the simulation of a purge goes down once, and does not look at whether the pointer it follows is the first or the last one of a branch node"
+    "pages": ["operate"]
   },
   "rules.tree-latch-release": {
     "pages": ["operate", "questions"]
@@ -846,7 +846,7 @@
     "pages": ["questions"]
   },
   "rules.no-row-id": {
-    "reason": "Not shown yet: the overview draws the fields of a record of a clustered index, among which there is no row ID, and the question about the bytes of a value lists the rules of what a record lacks (the NULL bitmap, off-page storage) without this one. No page says that the field is absent"
+    "pages": ["questions"]
   },
   "rules.no-null-bitmap": {
     "pages": ["questions"]
@@ -855,7 +855,7 @@
     "pages": ["questions"]
   },
   "rules.no-instant-add-flag": {
-    "reason": "Not shown yet: the overview lists 0x80, the mark of INSTANT ADD before 8.0.29, among the flags of the info bits of a record header, without saying that MineSQL does not use it"
+    "pages": ["questions"]
   },
   "layouts.clustered-record": {
     "pages": ["overview"]

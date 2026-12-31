@@ -361,6 +361,7 @@ rules: {
 		statement:        "行 ID の欄を持たない"
 		source:           {section: "レコード", lines: [306]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "主キーがないときだけ 6 バイトを置く"}]
 	}
 	"no-null-bitmap": {
 		of:               "btree.node.record"
@@ -383,6 +384,7 @@ rules: {
 		]
 		source:           {section: "レコード", lines: [308]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "長いカラムをページ外に出してフラグを立てる"}]
 	}
 	"no-instant-add-flag": {
 		of:               "btree.node.record"
@@ -391,6 +393,7 @@ rules: {
 		links:            [{to: "layouts.record-header", part: "fields.情報ビット", as: "refines"}]
 		source:           {section: "レコード", lines: [309]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "古いデータファイルとの互換のために残す"}]
 	}
 }
 

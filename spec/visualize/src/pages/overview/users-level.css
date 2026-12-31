@@ -1,0 +1,21 @@
+.overview-users {
+  /* The boxes stand outside the index, which is outside the box of the picture */
+  overflow: visible;
+}
+
+.overview-users text {
+  fill: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.overview-users-label div {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.overview-users-label b {
+  display: block;
+  color: var(--text);
+}

@@ -7,6 +7,7 @@ export const scenes: readonly Scene[] = [
     questions: [
       { id: "key-order", text: "キーはどう比べる？" },
       { id: "search-mode", text: "どのレコードで止まる？" },
+      { id: "row-place", text: "インデックスで見つけた後、行はどこにある？" },
     ],
   },
   {
@@ -21,6 +22,7 @@ export const scenes: readonly Scene[] = [
     title: "削除と更新",
     questions: [
       { id: "purge", text: "削除したレコードはいつ消える？" },
+      { id: "removed-by", text: "レコードを消すのはパージだけ？" },
       { id: "update-place", text: "更新したレコードはどこに書く？" },
       { id: "merge-when", text: "いつマージする？" },
       { id: "merge-where", text: "どちらの兄弟ノードへマージする？" },
@@ -40,9 +42,11 @@ export const scenes: readonly Scene[] = [
       { id: "record-links", text: "レコードはどうつながる？" },
       { id: "slot-count", text: "スロットはいつ分ける？" },
       { id: "value-bytes", text: "値はどう書く？" },
+      { id: "record-max", text: "1 つのレコードは、どこまで大きくできる？" },
       { id: "old-version", text: "カラムを足す前のレコードはどう読む？" },
     ],
   },
+  { title: "MySQL との違い", questions: [{ id: "unlike-mysql", text: "MySQL の B+Tree と、どこが違う？" }] },
 ];
 
 export const questions: readonly Question[] = scenes.flatMap((scene) => scene.questions);

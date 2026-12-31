@@ -1,0 +1,58 @@
+.resume-calls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  font-size: 13px;
+}
+
+.resume-calls p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.resume-calls > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+}
+
+.resume-calls ol {
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  color: var(--text);
+  list-style: none;
+}
+
+.resume-calls li {
+  position: relative;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.resume-calls li + li::before {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 18px;
+  border-top: 1px solid var(--outside);
+  content: "";
+}
+
+.resume-calls .is-call {
+  border-color: var(--inside);
+  background: #dfebfa;
+}
+
+.resume-calls .is-off {
+  border-style: dashed;
+  color: var(--text-muted);
+}
