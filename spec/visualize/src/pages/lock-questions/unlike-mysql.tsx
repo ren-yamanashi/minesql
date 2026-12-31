@@ -81,7 +81,7 @@ export const unlikeMysql: Answer = {
       figure: (
         <Versus differences={[config(), stated("AUTO_INCREMENT の採番のロックのモード", "auto-inc-mode-fixed")]} />
       ),
-      effect: "MySQL がシステム変数で変えられる値は、サーバーの設定ファイルの値で持つ",
+      effect: "AUTO-INC のテーブルロックを持たないので、採番のロックのモードは設定で選べない",
       details: [{ rule: "lock-config" }, { rule: "auto-inc-mode-fixed" }],
     },
     {
@@ -101,7 +101,7 @@ export const unlikeMysql: Answer = {
           differences={[victim("和に入れるテーブルロックの数", 3), victim("トランザクションに対応しないテーブル", 4)]}
         />
       ),
-      effect: "テーブルロックも、トランザクションに対応しないテーブルも持たないので、和だけで決まる",
+      effect: "和が最も小さいトランザクションを選ぶ。和が同じなら、輪の並びで後ろのものを選ぶ",
       details: [{ rule: "victim" }],
     },
   ],
