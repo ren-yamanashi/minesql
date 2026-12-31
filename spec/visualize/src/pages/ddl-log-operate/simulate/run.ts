@@ -1,4 +1,5 @@
 import {
+  COLUMN_LIMIT,
   definitionOf,
   fileName,
   type Name,
@@ -10,7 +11,7 @@ import {
 } from "../server";
 import { crash, finish, isDone, replay, start } from "./finish";
 import { applyNewest } from "./replay";
-import { deleteInserted, statementText, stepsOf } from "./statement";
+import { deleteInserted, isOverColumnLimit, statementText, stepsOf } from "./statement";
 import { type Frame, Trace } from "./trace";
 
 export type Operation =
@@ -93,7 +94,22 @@ export function canRun(server: Server, operation: Operation): boolean {
   }
 }
 
+/** Goes through the whole DDL, which the storage engine ends with an error before the first of its steps. */
+function failOverColumnLimit(trace: Trace, statement: Statement): string {
+  trace.set({ phase: "ddl", ddl: { statement, table: trace.server.nextTable, done: 0 }, result: undefined });
+  trace.show({ text: "DDL のトランザクションを始める", rules: [{ rule: "transaction-start" }] });
+  trace.show({
+    text: "ストレージエンジンが、カラムの数を調べてエラーにする",
+    note: `カラムの数が ${COLUMN_LIMIT + 1} で、上限の ${COLUMN_LIMIT} を超える。DDL ログの記録も、ファイルも、内部形式も作らない`,
+    rules: [{ rule: "create-column-limit" }],
+  });
+  finish(trace, false);
+  trace.setLast({ result: "エラー" });
+  return `CREATE TABLE はエラーになり、テーブル ${statement.name} はできない`;
+}
+
 function begin(trace: Trace, statement: Statement): string {
+  if (isOverColumnLimit(statement)) return failOverColumnLimit(trace, statement);
   const { nextTable, formats } = trace.server;
   const isNew = statement.kind === "create";
   const table = definitionOf(trace.server, statement.name)?.table ?? nextTable;

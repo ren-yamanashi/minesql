@@ -6,6 +6,7 @@ import { ByRules } from "./by-rules";
 
 const EVERY_STATEMENT: readonly Statement[] = NAMES.flatMap((name): Statement[] => [
   { kind: "create", name },
+  { kind: "create", name, isOverColumnLimit: true },
   { kind: "drop", name },
   ...NAMES.map((to): Statement => ({ kind: "rename", name, to })),
 ]);

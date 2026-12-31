@@ -4,7 +4,16 @@ import { isInRules, missingEdgesIn } from "../../operate/testing/model-checks";
 import { examples } from "../examples";
 import { flows, rules } from "../model-text";
 import { ruleTitle } from "../rule-title";
-import { emptyServer, recordsOf, replayedOf, type Server, startServer, type Statement, type Thread } from "../server";
+import {
+  COLUMN_LIMIT,
+  emptyServer,
+  recordsOf,
+  replayedOf,
+  type Server,
+  startServer,
+  type Statement,
+  type Thread,
+} from "../server";
 import { everyOperation, moves, play } from "../testing/play";
 import { after, canRun, type Operation, operationText, run, runAll } from "./run";
 import type { Frame } from "./trace";
@@ -81,7 +90,15 @@ const SCENES: Record<string, string> = {
   "a deletion that is rolled back": "drop-table.is-committed:no",
   "a deletion of a file that fails": "replay-failure",
   "a replay that leaves the records of another thread": "log-keys",
+  "a table with more columns than the limit": "create-column-limit",
 };
+
+const isOverColumnLimit = (operation: Operation): boolean =>
+  operation.kind === "begin" && operation.statement.kind === "create" && operation.statement.isOverColumnLimit === true;
+
+/** Whether the DDL of the thread ends in the operation. */
+const isEndOfDdl = (operation: Operation): boolean =>
+  operation.kind === "commit" || operation.kind === "roll back" || isOverColumnLimit(operation);
 
 // The tests with random operations can take longer than the default of 5 seconds on a slow machine
 describe("run", { timeout: 60_000 }, () => {
@@ -160,12 +177,61 @@ describe("run", { timeout: 60_000 }, () => {
 
   it("fails one deletion of a file at most, and says that a committed statement succeeded all the same", () => {
     return everyOperation(({ now, expected }) => {
+      // GIVEN
+      const resultOf = (thread: Thread) => {
+        if (expected.isError(thread)) return "エラー";
+        return expected.isSuccess(thread) ? "成功" : undefined;
+      };
+
       // THEN
       expect(now.failsNextDelete).toBe(expected.failsNextDelete);
       expect(now.thread).toBe(expected.thread);
-      for (const { thread, result } of [now, now.other])
-        expect(result).toBe(expected.isSuccess(thread) ? "成功" : undefined);
+      for (const { thread, result } of [now, now.other]) expect(result).toBe(resultOf(thread));
     });
+  });
+
+  it("makes nothing at any step for a CREATE TABLE with more columns than the limit, and ends it as an error", () => {
+    return everyOperation(({ operation, frames, before, now }) => {
+      // GIVEN
+      if (!isOverColumnLimit(operation)) return;
+      const made = ({ log, files, formats, definitions, metadata }: Server) => ({
+        log,
+        files,
+        formats,
+        definitions,
+        metadata,
+      });
+
+      // THEN
+      for (const { server } of frames) expect(made(server)).toEqual(made(before));
+      expect(now).toEqual({ ...before, result: "エラー" });
+    });
+  });
+
+  it("shows the rule on the limit of the columns at one step of a CREATE TABLE that exceeds it, and nowhere else", () => {
+    return everyOperation(({ operation, frames }) => {
+      // WHEN
+      const shown = frames.filter(({ rules: own = [] }) => own.some(({ rule }) => rule === "create-column-limit"));
+
+      // THEN
+      expect(shown.length).toBe(isOverColumnLimit(operation) ? 1 : 0);
+    });
+  });
+
+  it("has the limit of the columns that the model states", () => {
+    // THEN
+    expect(rules["create-column-limit"].quantities).toMatchObject([{ op: ">", value: COLUMN_LIMIT }]);
+  });
+
+  it("shows at each step of a CREATE TABLE with too many columns the rules that the step follows", () => {
+    // WHEN
+    const frames = runAll(startServer(), [begin({ ...create, isOverColumnLimit: true })]);
+
+    // THEN
+    expect(rulesOf(frames)).toEqual(["transaction-start", "create-column-limit", "", "replay-after-commit"]);
+    expect(frames[1].note).toBe(
+      "カラムの数が 1018 で、上限の 1017 を超える。DDL ログの記録も、ファイルも、内部形式も作らない",
+    );
   });
 
   it("shows the rule on a failure when a deletion fails after the end of a DDL, and not at the startup", () => {
@@ -286,7 +352,7 @@ describe("run", { timeout: 60_000 }, () => {
   it("shows the rule on the key when a DDL ends while the log has records of the other thread, and only then", () => {
     return everyOperation(({ operation, frames, before }) => {
       // GIVEN
-      const isEnd = operation.kind === "commit" || operation.kind === "roll back";
+      const isEnd = isEndOfDdl(operation);
       const hasOthers = recordsOf(before, before.other.thread).length > 0;
 
       // WHEN
@@ -300,7 +366,7 @@ describe("run", { timeout: 60_000 }, () => {
   it("says of the other thread only what holds: the records that it keeps, and one that a replay of all the threads would take", () => {
     return everyOperation(({ operation, frames, before, now }) => {
       // GIVEN
-      const isEnd = operation.kind === "commit" || operation.kind === "roll back";
+      const isEnd = isEndOfDdl(operation);
       const isReplay = operation.kind === "replay" && before.phase === "replaying";
       const others = recordsOf(before, before.other.thread);
       const isTold = others.length > 0 && (isReplay || (isEnd && now.phase === "replaying"));
@@ -657,9 +723,15 @@ describe("run", { timeout: 60_000 }, () => {
 
   it("names the operations that a button or a choice has in other words", () => {
     // WHEN
-    const texts = [failDelete, { ...failDelete, isOn: false }, advance, toRecord, switchTo(12), begin(rename)].map(
-      operationText,
-    );
+    const texts = [
+      failDelete,
+      { ...failDelete, isOn: false },
+      advance,
+      toRecord,
+      switchTo(12),
+      begin(rename),
+      begin({ kind: "create", name: "u", isOverColumnLimit: true }),
+    ].map(operationText);
 
     // THEN
     expect(texts).toEqual([
@@ -669,6 +741,7 @@ describe("run", { timeout: 60_000 }, () => {
       "DDL を進め、記録を消す前で止める",
       "スレッド 12 に移る",
       "RENAME TABLE t TO v を始める",
+      "CREATE TABLE u (カラムは 1018 個) を始める",
     ]);
   });
 

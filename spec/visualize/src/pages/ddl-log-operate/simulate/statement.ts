@@ -1,6 +1,7 @@
 import type { RuleRef } from "../../operate/model-text";
 import { visits } from "../../operate/simulate/trace";
 import {
+  COLUMN_LIMIT,
   fileName,
   FIRST_ROOT,
   type IndexName,
@@ -13,8 +14,16 @@ import type { FrameInput, Trace } from "./trace";
 
 const STATEMENTS = { create: "CREATE TABLE", drop: "DROP TABLE", rename: "RENAME TABLE" } as const;
 
+export const isOverColumnLimit = (statement: Statement): boolean =>
+  statement.kind === "create" && statement.isOverColumnLimit === true;
+
+function restText(statement: Statement): string {
+  if (statement.kind === "rename") return ` TO ${statement.to}`;
+  return isOverColumnLimit(statement) ? ` (カラムは ${COLUMN_LIMIT + 1} 個)` : "";
+}
+
 export const statementText = (statement: Statement): string =>
-  `${STATEMENTS[statement.kind]} ${statement.name}${statement.kind === "rename" ? ` TO ${statement.to}` : ""}`;
+  `${STATEMENTS[statement.kind]} ${statement.name}${restText(statement)}`;
 
 type Step = (trace: Trace) => void;
 
