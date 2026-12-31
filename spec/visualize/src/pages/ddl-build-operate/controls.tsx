@@ -1,5 +1,5 @@
 import { type Example, examples } from "./examples";
-import { FILLS, MAX_FILL, MIN_FILL, SIZES } from "./scale";
+import { FILLS, MAX_FILL, MEMORIES, MIN_FILL, SIZES } from "./scale";
 import { type Kind, KINDS, resultOf, type Server, type Settings, startServer, threadsOf } from "./server";
 import { type Operation, operationText } from "./simulate/run";
 
@@ -73,6 +73,21 @@ function Chooser({ server, onReset }: Pick<Props, "server" | "onReset">) {
             {SIZES.map((size) => (
               <option key={size} value={size}>
                 {size} バイト
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          構築に使うメモリ
+          <select
+            value={settings.memory}
+            onChange={({ target }) =>
+              startWith(kind, { memory: MEMORIES.find((one) => one === Number(target.value)) ?? settings.memory })
+            }
+          >
+            {MEMORIES.map((memory) => (
+              <option key={memory} value={memory}>
+                エントリー {memory} 件分
               </option>
             ))}
           </select>

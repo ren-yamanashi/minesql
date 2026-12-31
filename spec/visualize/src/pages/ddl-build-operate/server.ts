@@ -1,9 +1,20 @@
-import { CHILD_SIZE, CLUSTERED_POINTER_SIZE, EMPTY_FREE, MAX_FILL, ROOT_PAGE, ROWS, type Size } from "./scale";
+import {
+  CHILD_SIZE,
+  CLUSTERED_POINTER_SIZE,
+  EMPTY_FREE,
+  INDEXES,
+  MAX_FILL,
+  type Memory,
+  ROOT_PAGE,
+  ROWS,
+  type Size,
+} from "./scale";
 
 /** What is made: a secondary index, or the clustered index of a rebuilt table, whose order of the primary key may change. */
 export const KINDS = ["secondary", "same order", "new order"] as const;
 export type Kind = (typeof KINDS)[number];
-export type Settings = { fill: number; threads: 1 | 2; size: Size };
+/** The memory is that of the whole build, which its threads share. */
+export type Settings = { fill: number; threads: 1 | 2; size: Size; memory: Memory };
 
 /** An entry of the new index, from the row with the primary key and the value of c. */
 export type Entry = { key: number; value: number };
@@ -47,7 +58,7 @@ export type Server = {
   previous?: Result;
 };
 
-export const DEFAULT_SETTINGS: Settings = { fill: MAX_FILL, threads: 2, size: 3060 };
+export const DEFAULT_SETTINGS: Settings = { fill: MAX_FILL, threads: 2, size: 3060, memory: 6 };
 
 export const isClustered = (kind: Kind): boolean => kind !== "secondary";
 
@@ -65,6 +76,10 @@ export const emptyPage = (no: number, level: number): Page => ({
 
 /** The scan of a rebuild that keeps the order of the primary key has one thread, whatever the settings say. */
 export const threadsOf = (kind: Kind, { threads }: Settings): number => (kind === "same order" ? 1 : threads);
+
+/** How many entries a thread collects for an index before it writes them. */
+export const shareOf = (kind: Kind, settings: Settings): number =>
+  settings.memory / (threadsOf(kind, settings) * INDEXES);
 
 export function startServer(
   kind: Kind = "secondary",

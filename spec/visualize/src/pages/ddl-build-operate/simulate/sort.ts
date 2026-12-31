@@ -1,14 +1,14 @@
 import { visits } from "../../operate/simulate/trace";
-import { MEMORY } from "../scale";
-import { compareIn, type Entry, type Thread } from "../server";
+import { compareIn, type Entry, shareOf, type Thread } from "../server";
 import type { Trace } from "./trace";
 
 const isRead = ({ range, read }: Thread): boolean => read === range.length;
 
 /** Every thread reads as many entries as its memory holds. */
 function collect(trace: Trace): void {
+  const share = shareOf(trace.server.kind, trace.server.settings);
   const threads = trace.server.threads.map((thread) => {
-    const memory = thread.range.slice(thread.read, thread.read + MEMORY);
+    const memory = thread.range.slice(thread.read, thread.read + share);
     return { ...thread, memory, read: thread.read + memory.length };
   });
   trace.set({ threads });
@@ -22,21 +22,25 @@ export function scanInOrder(trace: Trace): string {
     path: visits("build-index", "load-in-scan-order"),
     text: "クラスタ化インデックスを走査し、エントリーをメモリに集める",
     note: "走査した順が、作るインデックスの順なので、一時ファイルに書かない",
-    rules: [{ rule: "keep-scan-order" }, { rule: "build-threads", part: "exceptions.1" }],
+    rules: [{ rule: "keep-scan-order" }, { rule: "build-threads", part: "exceptions.1" }, { rule: "build-memory" }],
     focus: { parts: ["memory"] },
   });
-  return `${MEMORY} 件のエントリーを、メモリに集めた`;
+  return `${trace.server.threads[0].memory.length} 件のエントリーを、メモリに集めた`;
 }
 
 /** Fills the memory of every thread, and writes what it holds as a sorted run to the temporary file. */
 export function scan(trace: Trace): string {
   const path = visits("build-index", "scan");
   collect(trace);
+  const share = shareOf(trace.server.kind, trace.server.settings);
+  const isFull = trace.server.threads.every(({ memory }) => memory.length === share);
   trace.show({
     path,
     text: "クラスタ化インデックスを走査し、エントリーをメモリに集める",
-    note: "どのスレッドのメモリも、いっぱいになった",
-    rules: [{ rule: "build-threads" }, { rule: "build-defaults", part: "rows.1" }],
+    note: isFull
+      ? "どのスレッドのメモリも、いっぱいになった"
+      : "メモリに空きが残っているが、どのスレッドも走査を終えた",
+    rules: [{ rule: "build-threads" }, { rule: "build-memory" }, { rule: "build-defaults", part: "rows.1" }],
     focus: { parts: ["memory"] },
   });
   const { kind, threads } = trace.server;
@@ -72,12 +76,13 @@ export function merge(trace: Trace): string {
     ...thread,
     runs: thread.runs.flatMap((run, at) => (at % 2 === 0 ? [mergeTwo(run, thread.runs[at + 1] ?? [], compare)] : [])),
   }));
+  const isOdd = trace.server.threads.some(({ runs }) => runs.length % 2 === 1);
   const isSorted = threads.every(({ runs }) => runs.length === 1);
   trace.set({ threads, next: isSorted ? "load" : "merge" });
   trace.show({
     path: visits("build-index", "sort"),
     text: "一時ファイルの並びを、2 つずつマージする",
-    note: "2 つの並びの先頭を比べ、小さい方から順に取ると、1 つの並びになる",
+    note: `2 つの並びの先頭を比べ、小さい方から順に取ると、1 つの並びになる${isOdd ? "。相手の無い並びは、そのまま残る" : ""}`,
     rules: [{ rule: "merge-runs" }],
     focus: { parts: ["file"] },
   });

@@ -42,7 +42,7 @@
 
 .ddl-build-thread {
   display: grid;
-  grid-template-columns: 74px 3fr 100px 4fr;
+  grid-template-columns: 74px 3fr 124px 4fr;
   gap: 10px;
   padding: 6px 0;
   border-top: 1px solid var(--line);

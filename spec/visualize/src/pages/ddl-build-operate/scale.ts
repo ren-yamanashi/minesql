@@ -32,8 +32,11 @@ export const FILLS = [10, 50, 80, 100] as const;
 export const MIN_FILL = 10;
 export const MAX_FILL = 100;
 
-/** The entries that the memory of a thread holds. */
-export const MEMORY = 3;
+/** The sizes of the memory of the build that the reader chooses from, as how many entries it holds. */
+export const MEMORIES = [4, 6, 8] as const;
+export type Memory = (typeof MEMORIES)[number];
+/** How many indexes a build makes. */
+export const INDEXES = 1;
 
 export const ROOT_PAGE = 4;
 
@@ -42,7 +45,12 @@ export const scaled: readonly ScaledItem[] = [
   {
     name: "構築に使うメモリの大きさ",
     real: "1 MiB が既定で、サーバーの設定ファイルで変えられる",
-    here: `スレッドごとに、エントリー ${MEMORY} 件分`,
+    here: `バイトの数でなく、入るエントリーの数で表し、${MEMORIES.join("、")} 件分から選ぶ`,
+  },
+  {
+    name: "エントリーを集めるメモリの大きさ",
+    real: "割った値の全部は使わない。割った値がごく小さいときを除いて、一時ファイルへの入出力のバッファーの分を引く。ページの大きさより小さくはしない",
+    here: "割った値をそのまま使う。エントリーの数で表すので、ページの大きさとは比べない",
   },
   {
     name: "スレッドの数",
@@ -72,7 +80,7 @@ export const scaled: readonly ScaledItem[] = [
   {
     name: "作るインデックス",
     real: "1 つの ALTER TABLE で、いくつでも作れる。テーブルを作り直すと、セカンダリインデックスも作る",
-    here: "選んだ 1 つだけを作る。UNIQUE キーで重複を見つける場合は省く",
+    here: "選んだ 1 つだけを作るので、メモリも 1 つのインデックスの分だけを持つ。UNIQUE キーで重複を見つける場合は省く",
   },
   {
     name: "構築の間の DML",

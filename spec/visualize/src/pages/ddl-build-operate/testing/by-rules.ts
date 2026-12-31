@@ -1,4 +1,4 @@
-import { MEMORY, ROWS } from "../scale";
+import { ROWS } from "../scale";
 import type { Kind, Settings } from "../server";
 import type { Operation } from "../simulate/run";
 
@@ -25,21 +25,20 @@ const taken = (count: number, size: number): number => count * size + Math.floor
 export class ByRules {
   private taken = 0;
   private readonly plan: readonly Step[];
-  private readonly batches: number;
 
   constructor(
     readonly kind: Kind,
     readonly settings: Settings,
   ) {
     // Rules `build-threads` and `keep-scan-order`: the order is kept by one thread
-    this.batches = ROWS.length / this.threads / MEMORY;
+    const batches = chunk(ROWS.slice(0, ROWS.length / this.threads), this.memory);
     this.plan =
       kind === "same order"
-        ? ["start", ...times(this.batches, "scan", ...times(MEMORY, "load")), "finish", "flush"]
+        ? ["start", ...batches.flatMap(({ length }): Step[] => ["scan", ...times(length, "load")]), "finish", "flush"]
         : [
             "start",
-            ...times(this.batches, "scan"),
-            ...times(Math.ceil(Math.log2(this.batches)), "merge"),
+            ...times(batches.length, "scan"),
+            ...times(Math.ceil(Math.log2(batches.length)), "merge"),
             ...times(ROWS.length, "load"),
             "finish",
             "flush",
@@ -48,6 +47,11 @@ export class ByRules {
 
   get threads(): number {
     return this.kind === "same order" ? 1 : this.settings.threads;
+  }
+
+  /** Rule `build-memory`, for the only index: the entries that a thread holds at most. */
+  get memory(): number {
+    return this.settings.memory / this.threads;
   }
 
   apply({ kind }: Operation): void {
@@ -88,8 +92,8 @@ export class ByRules {
   /** The runs in the file of each thread before the bulk load: every pass makes one run of two. */
   get runs(): number[][][] {
     return chunk(ROWS, ROWS.length / this.threads).map((range) => {
-      const scanned = range.slice(0, this.did("scan") * MEMORY);
-      return chunk(scanned, MEMORY * 2 ** this.did("merge")).map((run) => this.sorted(run));
+      const scanned = range.slice(0, this.did("scan") * this.memory);
+      return chunk(scanned, this.memory * 2 ** this.did("merge")).map((run) => this.sorted(run));
     });
   }
 
