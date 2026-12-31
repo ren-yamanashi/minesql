@@ -89,7 +89,8 @@ function call(trace: Trace, conditions: Conditions, table: Table, moves: number)
 
 /** What the server finds as it compares the row with the end of the range, or nothing where it does not compare. */
 function compare(conditions: Conditions, table: Table, moves: number, row?: number): Compared | undefined {
-  if (row === undefined || engineCompares(conditions) || (isExact(conditions) && moves > 0)) return undefined;
+  const isLeftToEngine = engineCompares(conditions) && !conditions.isBackward;
+  if (row === undefined || isLeftToEngine || (isExact(conditions) && moves > 0)) return undefined;
   return { row, isOutside: isPast(conditions, table.records[row]) };
 }
 
@@ -102,7 +103,8 @@ function comparedText(conditions: Conditions, table: Table, compared?: Compared)
   const { row, isOutside } = compared;
   const { a } = table.records[row];
   const found = isOutside ? "越えているので、次の行を要求しない" : "越えていない";
-  return `サーバーが、受け取った行の a = ${a} を範囲の終わり (${endText(conditions)}) と比べる。${found}`;
+  const both = "範囲の終わりはストレージエンジンが比べるが、逆順の走査では、サーバーも行を受け取るたびに比べる。";
+  return `${engineCompares(conditions) ? both : ""}サーバーが、受け取った行の a = ${a} を範囲の終わり (${endText(conditions)}) と比べる。${found}`;
 }
 
 function takenBy(conditions: Conditions, moves: number): string {

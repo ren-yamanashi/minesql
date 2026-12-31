@@ -3,17 +3,14 @@ import type { Conditions, Table } from "../server";
 import { run } from "../simulate/run";
 import type { Frame } from "../simulate/trace";
 
-/** An index condition is not handed to a scan from the upper end. */
-export const conditionsOf: fc.Arbitrary<Conditions> = fc
-  .record({
-    isPoint: fc.boolean(),
-    isBackward: fc.boolean(),
-    hasCondition: fc.boolean(),
-    wantsBuffer: fc.boolean(),
-    isLocking: fc.boolean(),
-    hasUnused: fc.boolean(),
-  })
-  .map((one) => ({ ...one, hasCondition: one.hasCondition && !one.isBackward }));
+export const conditionsOf: fc.Arbitrary<Conditions> = fc.record({
+  isPoint: fc.boolean(),
+  isBackward: fc.boolean(),
+  hasCondition: fc.boolean(),
+  wantsBuffer: fc.boolean(),
+  isLocking: fc.boolean(),
+  hasUnused: fc.boolean(),
+});
 
 /** The records have many keys in the range and on its ends, and some indexes end inside of it. */
 export const tables: fc.Arbitrary<Table> = fc.record({

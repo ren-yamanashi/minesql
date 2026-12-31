@@ -33,6 +33,7 @@ const PARTS: Record<string, string[]> = {
   "stop-filling": ["cases.1", "cases.2", "cases.3", "otherwise"],
   "stopped-call-result": ["rows.1", "rows.2"],
   "give-record-buffer": ["rows.1", "rows.2"],
+  "give-range-end": ["cases.1", "cases.2"],
   "who-checks-range-end": ["cases.1", "cases.2", "cases.3", "otherwise"],
   "range-end-by-engine-condition": ["rows.1", "rows.2"],
   "range-end-by-engine-buffer": ["rows.1", "rows.2"],
@@ -242,12 +243,13 @@ describe("run", { timeout: 60_000 }, () => {
       const [condition, buffer] = [requestAt("インデックス条件を渡す"), requestAt("レコードバッファを渡す")];
       const left = callsOf(conditions, table).at(-1)!.stored;
       const end = requestAt("範囲の終わりを渡す");
+      const key = conditions.isPoint ? 5 : conditions.isBackward ? 3 : 12;
 
       // THEN
-      expect(end >= 0).toBe(!conditions.isBackward);
+      expect(end >= 0).toBe(!conditions.isBackward || conditions.hasCondition);
       for (const [at, { server }] of frames.entries()) {
         const isGiven = end >= 0 && at >= end && at <= last;
-        expect(server.opened?.rangeEnd).toBe(isGiven ? (conditions.isPoint ? 5 : 12) : undefined);
+        expect(server.opened?.rangeEnd).toBe(isGiven ? key : undefined);
         expect(server.isInUse).toBe(at >= taken && at < returned);
         expect(server.opened !== undefined).toBe(conditions.hasUnused || at >= taken);
         expect(server.opened?.hasCondition ?? false).toBe(condition >= 0 && at >= condition && at < reset);
@@ -266,12 +268,14 @@ describe("run", { timeout: 60_000 }, () => {
       const frameOf = (name: string) => frames.find(({ request }) => request?.name === name);
       const { note } = frameOf("インデックスの走査を終える")!;
       const left = hasBuffer(conditions) ? callsOf(conditions, table).at(-1)!.stored.length : 0;
-      const end = `a = ${conditions.isPoint ? 5 : 12}、キーを含む、昇順`;
+      const { isPoint, isBackward, hasCondition } = conditions;
+      const isGiven = !isBackward || hasCondition;
+      const end = isBackward ? `a = ${isPoint ? 5 : 3}、キーを含む、逆順` : `a = ${isPoint ? 5 : 12}、キーを含む、昇順`;
 
       // THEN
-      expect(frameOf("範囲の終わりを渡す")?.request?.takes).toBe(conditions.isBackward ? undefined : end);
+      expect(frameOf("範囲の終わりを渡す")?.request?.takes).toBe(isGiven ? end : undefined);
       expect(note.includes("レコードバッファは、開いたテーブルから外れる。")).toBe(hasBuffer(conditions));
-      expect(note.includes("範囲の終わりは、開いたテーブルから外れる。")).toBe(!conditions.isBackward);
+      expect(note.includes("範囲の終わりは、開いたテーブルから外れる。")).toBe(isGiven);
       expect(note.match(/残った (\d+) 行は、返されないまま無くなる。/)?.[1]).toBe(left > 0 ? `${left}` : undefined);
     });
   });
@@ -303,7 +307,9 @@ describe("run", { timeout: 60_000 }, () => {
   it("says of each returned row whether the server compared it with the end of the range, and what it found", () => {
     return everyStatement(({ conditions, calls }) => {
       // GIVEN
-      const isLeftToEngine = engineCompares(conditions) && !isEquality(conditions);
+      const { isBackward } = conditions;
+      const isLeftToEngine = engineCompares(conditions) && !isEquality(conditions) && !isBackward;
+      const isByBoth = engineCompares(conditions) && isBackward;
 
       // THEN
       for (const { note, compared, request } of calls) {
@@ -311,6 +317,7 @@ describe("run", { timeout: 60_000 }, () => {
         expect(note.includes("越えていない")).toBe(compared?.isOutside === false);
         expect(note.includes("次の行を要求しない")).toBe(compared?.isOutside === true);
         expect(note.includes("ストレージエンジンが比べるので")).toBe(givesRow && isLeftToEngine);
+        expect(note.includes("サーバーも行を受け取るたびに比べる")).toBe(givesRow && isByBoth);
         expect(note.includes("範囲の終わりと比べない")).toBe(givesRow && compared === undefined && !isLeftToEngine);
       }
     });
@@ -392,6 +399,20 @@ describe("the examples", () => {
       " | 4 | 3 2 1",
       " | 3 | 2 1",
       " | 2 | 1",
+    ]);
+  });
+
+  it("stops at the first record past the lower end from the upper end with an index condition", () => {
+    expect(callsIn("逆順でインデックス条件を渡す")).toEqual([
+      "12 | 12 | ",
+      "10 | 10 | ",
+      "8 7 | 7 | ",
+      "5 | 5 | ",
+      "5 5 5 4 3 2 | 5 | 5 4 3",
+      " | 5 | 4 3",
+      " | 4 | 3",
+      " | 3 | ",
+      "1 | end | ",
     ]);
   });
 
@@ -570,6 +591,28 @@ describe("the examples", () => {
         ...RETURNED,
       ),
     );
+  });
+
+  it("shows the rules of the end of the range from the upper end with an index condition", () => {
+    // GIVEN
+    const move = "operations/rows.前の行を読む";
+    const engine = "who-checks-range-end/cases.2";
+    const ended = ["stop-filling/cases.3", "stopped-call-result/rows.2", "cursor-after-fill"];
+
+    // WHEN
+    const shown = rulesInCalls(conditionsWith({ isBackward: true, hasCondition: true }));
+    const point = rulesInCalls(conditionsWith({ isBackward: true, hasCondition: true, isPoint: true }));
+    const buffer = rulesInCalls(conditionsWith({ isBackward: true, hasCondition: true, wantsBuffer: true }));
+
+    // THEN
+    expect(shown[1]).toEqual(sorted(move, "move-without-limit", engine, ...RETURNED));
+    expect(shown[4]).toEqual(expect.arrayContaining([engine, "range-end-by-engine-condition/rows.1"]));
+    expect(shown.at(-1)).toEqual(sorted(move, ...ended, engine, "range-end-by-engine-condition/rows.2"));
+    expect(point.at(-1)).toEqual(
+      sorted(move, "backward-point-range/otherwise", engine, "range-end-by-engine-condition/rows.2"),
+    );
+    // The end without the B+Tree is of a record buffer in a scan from the lower end alone
+    expect(buffer.at(-1)).toEqual(sorted(move, ...ended, engine, "range-end-by-engine-condition/rows.2"));
   });
 
   it("shows no rule of the prefetch but that a locking read has none", () => {

@@ -104,12 +104,12 @@ describe("Explanations", () => {
 });
 
 describe("changed", () => {
-  it("takes the index condition away from a scan from the upper end", () => {
+  it("keeps the index condition in a scan from the upper end", () => {
     // GIVEN
     const { conditions } = examples.find(({ title }) => title === "インデックス条件を渡す")!;
 
     // THEN
-    expect(changed(conditions, { isBackward: true })).toEqual({ ...conditions, isBackward: true, hasCondition: false });
+    expect(changed(conditions, { isBackward: true })).toEqual({ ...conditions, isBackward: true, hasCondition: true });
     expect(changed(conditions, { isPoint: true })).toEqual({ ...conditions, isPoint: true });
   });
 });

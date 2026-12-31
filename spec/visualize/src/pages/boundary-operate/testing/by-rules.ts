@@ -80,7 +80,7 @@ export function callsOf(conditions: Conditions, table: Table): Call[] {
     let call: Call;
     if (before !== undefined && before.stored.length > 0) {
       call = { ...common, kind: "stored", read: [], row: before.stored[0], stored: before.stored.slice(1) };
-    } else if (hasBuffer(conditions) && calls.some(({ stop }) => stop === 3)) {
+    } else if (hasBuffer(conditions) && !conditions.isBackward && calls.some(({ stop }) => stop === 3)) {
       call = { ...common, kind: "over", read: [], stored: [] };
     } else {
       const isFilling = isFillingAt(moves);
@@ -109,7 +109,9 @@ export function callsOf(conditions: Conditions, table: Table): Call[] {
       // The record without the key is read again, and the one past the end is not
       next = stop === 2 ? until - 1 : until;
     }
-    const isCompared = call.row !== undefined && !byEngine && !(isEqual && moves > 0);
+    // From the upper end the server compares every row, also where the storage engine has compared it
+    const isByServer = conditions.isBackward || (!byEngine && !(isEqual && moves > 0));
+    const isCompared = call.row !== undefined && isByServer;
     if (isCompared) call.isOutside = isPastEnd(table.records[call.row!].a);
     isEnded = call.row === undefined || call.isOutside === true;
     calls.push(call);

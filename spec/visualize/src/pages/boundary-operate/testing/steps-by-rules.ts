@@ -14,6 +14,12 @@ const access = (name: string, ...rules: string[]): Step => ({
   rules: [`operations/rows.${name}`, ...rules].toSorted(),
 });
 
+/** The case of `give-range-end` that has the server hand the end of the range, or undefined where it does not. */
+function caseOfGiving({ isBackward, hasCondition }: Conditions): string | undefined {
+  if (!isBackward) return "cases.1";
+  return hasCondition ? "cases.2" : undefined;
+}
+
 /** The steps up to the first call for a row, as the flow and the conditions have them. */
 export function stepsBefore(conditions: Conditions): Step[] {
   const { hasUnused, hasCondition, wantsBuffer } = conditions;
@@ -39,13 +45,14 @@ export function stepsBefore(conditions: Conditions): Step[] {
     `give-record-buffer/rows.${hasBuffer(conditions) ? 1 : 2}`,
     "prefetch-reads",
   );
+  const giving = caseOfGiving(conditions);
   return [
     ...opened,
     { path: ["notify-start"], request: "ステートメントの始まりを知らせる", rules: ["bind-to-transaction"] },
     ...(hasCondition ? [access("インデックス条件を渡す")] : []),
     access("使うインデックスを決める"),
     ...(wantsBuffer ? [asked, ...given] : []),
-    ...(conditions.isBackward ? [] : [access("範囲の終わりを渡す", "give-range-end/cases.1")]),
+    ...(giving === undefined ? [] : [access("範囲の終わりを渡す", `give-range-end/${giving}`)]),
   ];
 }
 
@@ -55,7 +62,7 @@ export function stepsAfter(conditions: Conditions): Step[] {
     access(
       "インデックスの走査を終える",
       ...(hasBuffer(conditions) ? ["detach-record-buffer"] : []),
-      ...(conditions.isBackward ? [] : ["detach-range-end"]),
+      ...(caseOfGiving(conditions) === undefined ? [] : ["detach-range-end"]),
     ),
     { path: ["notify-end"], request: "ステートメントの終わりを知らせる", rules: ["bind-to-transaction"] },
     { path: ["is-outside:yes", "commit"], rules: ["autocommit"] },

@@ -68,7 +68,8 @@ const APPLIES: Record<string, Applies> = {
     isRead(facts) && facts.call.stop === 3 && facts.conditions.hasCondition && row(hasRow(facts)),
   "range-end-by-engine-buffer": (facts) => {
     if (facts.call.kind === "over") return "rows.2";
-    return facts.call.stop === 3 && hasBuffer(facts.conditions) && row(!hasRow(facts));
+    const { conditions, call } = facts;
+    return call.stop === 3 && hasBuffer(conditions) && !conditions.isBackward && row(!hasRow(facts));
   },
 };
 

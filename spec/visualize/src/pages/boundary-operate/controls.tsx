@@ -6,22 +6,16 @@ type Props = { conditions: Conditions; onChange: (conditions: Conditions) => voi
 const isSame = (one: Conditions, other: Conditions): boolean =>
   (Object.keys(one) as (keyof Conditions)[]).every((key) => one[key] === other[key]);
 
-/** The conditions with the changes. A scan from the upper end takes no index condition. */
+/** The conditions with the changes. */
 export function changed(conditions: Conditions, changes: Partial<Conditions>): Conditions {
-  const next = { ...conditions, ...changes };
-  return next.isBackward ? { ...next, hasCondition: false } : next;
+  return { ...conditions, ...changes };
 }
 
 export function Controls({ conditions, onChange }: Props) {
   const change = (changes: Partial<Conditions>) => onChange(changed(conditions, changes));
-  const check = (name: keyof Conditions, text: string, isDisabled = false) => (
+  const check = (name: keyof Conditions, text: string) => (
     <label key={name}>
-      <input
-        type="checkbox"
-        checked={conditions[name]}
-        disabled={isDisabled}
-        onChange={({ target }) => change({ [name]: target.checked })}
-      />
+      <input type="checkbox" checked={conditions[name]} onChange={({ target }) => change({ [name]: target.checked })} />
       {text}
     </label>
   );
@@ -48,7 +42,7 @@ export function Controls({ conditions, onChange }: Props) {
             <option value="backward">逆順</option>
           </select>
         </label>
-        {check("hasCondition", "インデックス条件を渡す (逆順では渡さない)", conditions.isBackward)}
+        {check("hasCondition", "インデックス条件を渡す")}
         {check("wantsBuffer", "レコードバッファを渡す")}
       </div>
       <div className="operate-row">

@@ -83,9 +83,10 @@ function cursorAfter(conditions: Conditions, { moves }: Call, { isFilling, row, 
 
 function rangeEnd(conditions: Conditions, { row, stop }: Reading): string[] {
   if (stop !== "range-end") return [];
+  const isByBuffer = getsBuffer(conditions) && !conditions.isBackward;
   return [
     ...(conditions.hasCondition ? [`range-end-by-engine-condition/rows.${row === undefined ? 2 : 1}`] : []),
-    ...(getsBuffer(conditions) ? [`range-end-by-engine-buffer/rows.${row === undefined ? 1 : 2}`] : []),
+    ...(isByBuffer ? [`range-end-by-engine-buffer/rows.${row === undefined ? 1 : 2}`] : []),
   ];
 }
 
