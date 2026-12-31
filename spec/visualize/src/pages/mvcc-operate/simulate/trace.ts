@@ -11,6 +11,8 @@ export type Focus = {
   views?: readonly (SessionId | "purge")[];
   /** The transactions whose undo logs of updates the step reads or changes. */
   logs?: readonly number[];
+  /** Whether the step looks at the first rollback segment of the queue of the purge. */
+  isQueueHead?: boolean;
 };
 
 export type Frame = {

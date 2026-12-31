@@ -2,19 +2,30 @@ import type { ReactNode } from "react";
 import { Box, Flow, Label, Picture } from "../buffer-questions/shapes";
 import type { Answer } from "../questions/answer";
 
-type Props = { newestOnPage: number; reason: string; result: string; label: string; children: ReactNode };
+type Props = {
+  newestOnPage: number;
+  /** The other records of the page, when one comparison settles them too. */
+  others?: string[];
+  reason: string;
+  result: string;
+  label: string;
+  children: ReactNode;
+};
 
 const CLUSTERED = { x: 178, width: 156, height: 42 };
 
 /** The page of a secondary index with the record that is read, and `children` as what is done in the clustered index. */
-function Read({ newestOnPage, reason, result, label, children }: Props) {
+function Read({ newestOnPage, others = [], reason, result, label, children }: Props) {
   return (
     <Picture width={340} height={266} label={label}>
       <Box x={10} y={4} width={320} height={32} lines={["Read View: 必ず見える上限 10、見えない下限 10"]} />
       <Label x={10} y={62} text="セカンダリインデックス" anchor="start" />
-      <Box x={10} y={70} width={146} height={96} />
+      <Box x={10} y={70} width={146} height={others.length === 0 ? 96 : 142} />
       <Label x={83} y={92} text={`ページの最大の ID ${newestOnPage}`} />
       <Box x={20} y={104} width={126} height={42} lines={["値 20", "主キー 1"]} kind="memory" isMarked />
+      {others.map((line, at) => (
+        <Box key={line} x={20} y={152 + at * 28} width={126} height={24} lines={[line]} kind="memory" isMarked />
+      ))}
       <Label x={CLUSTERED.x} y={62} text="クラスタ化インデックス" anchor="start" />
       {children}
       <Label x={10} y={234} text={reason} anchor="start" />
@@ -27,8 +38,9 @@ function Seen() {
   return (
     <Read
       newestOnPage={8}
+      others={["値 30、主キー 2", "値 40、主キー 3"]}
       reason="8 は、必ず見える上限 10 より小さい"
-      result="このレコードは見える"
+      result="1 回比べるだけで、3 件とも見える"
       label="ページの最大の ID が必ず見える上限より小さいので、クラスタ化インデックスを引き直さない"
     >
       <Box {...CLUSTERED} y={104} lines={["引き直さない"]} kind="off" />
@@ -71,7 +83,9 @@ export const secondaryRead: Answer = {
   lead: (
     <p>
       セカンダリインデックスのレコードは、トランザクション ID を持たない。代わりに、ページが持つ最大のトランザクション
-      ID を、Read View の必ず見える上限と比べる。図の ID はトランザクション ID
+      ID を、Read View
+      の必ず見える上限と比べる。ロールバックポインタも持たないので、古いバージョンはクラスタ化インデックスからたどる。図の
+      ID はトランザクション ID
     </p>
   ),
   ask: "ページの最大の ID だけで、見えると決まるか。決まらないなら、どのバージョンが見えるか",
@@ -81,7 +95,7 @@ export const secondaryRead: Answer = {
       when: "ページの最大の ID で決まる",
       then: "引き直さずに、見えると決める",
       figure: <Seen />,
-      effect: "同じページのほかのレコードも、すべて見えると決まる",
+      effect: "同じページのほかのレコードも、すべて見えると決まる。多くのレコードは、ここで決まる",
       details: [{ rule: "secondary-visibility" }, { rule: "secondary-delete-marked" }],
     },
     {

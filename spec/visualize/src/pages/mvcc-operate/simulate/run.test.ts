@@ -6,7 +6,7 @@ import { flows, rules } from "../model-text";
 import { judge } from "../read-view";
 import { ruleTitle } from "../rule-title";
 import { type RowId, ROWS, SEGMENTS, type SessionId, SESSIONS } from "../scale";
-import { historyOf, type Level, LEVELS, recordAt, type Server, startServer, versionsOf } from "../server";
+import { historyOf, type Level, LEVELS, purgeQueueOf, recordAt, type Server, startServer, versionsOf } from "../server";
 import { type Expected, expectedAfter, expectedRead, startExpected } from "../testing/by-rules";
 import { after, canRun, type Operation, run } from "./run";
 import type { Frame } from "./trace";
@@ -335,6 +335,38 @@ describe("run", () => {
     });
   });
 
+  it("has in the queue of the purge each rollback segment with an undo log to read, by its oldest one", () => {
+    return everyOperation(({ frames, expectedBefore, now, expected }) => {
+      // GIVEN the undo logs that the purge has not read at each step that reads one, and after the operation
+      const steps = frames.filter(({ rules: refs = [] }) => refs.some(({ rule }) => rule === "read-oldest"));
+      const unread = [...steps.map((_, at) => expectedBefore.history.slice(at)), expected.history];
+
+      // WHEN
+      const queues = [...steps.map(({ server }) => server), now].map(purgeQueueOf);
+
+      // THEN
+      expect(queues).toEqual(
+        unread.map((logs) =>
+          SEGMENTS.flatMap((segment) => {
+            const oldest = logs.find((log) => log.segment === segment);
+            return oldest === undefined ? [] : [{ segment, number: oldest.number }];
+          }).toSorted((one, other) => one.number - other.number),
+        ),
+      );
+    });
+  });
+
+  it("names the next undo log of a History List with three, and not the newest one", () => {
+    // GIVEN the transaction numbers 11, 15 and 19 in the History List of the first rollback segment
+    const ended = [1, 2, 3, 4, 5].flatMap((value) => [begin("A"), update("A", 1, value), commit("A")]);
+
+    // WHEN
+    const [, first] = run(after(startServer(), ended), purge);
+
+    // THEN
+    expect(first.note).toContain("次に古いトランザクション番号 15 で、列に戻す");
+  });
+
   it("sets the position of the purge over the undo logs that it read, and not over the limit", () => {
     return everyOperation(({ operation, frames, expectedBefore, expected }) => {
       // GIVEN
@@ -473,15 +505,15 @@ describe("run", () => {
       後から挿入された行を読む: ["visibility/rows.2", "insert-pointer-ends insert-has-no-previous"],
       "Read View が残っている間のパージ": [
         "purge-view",
-        "purge-order skip-log-without-delete-mark requeue/otherwise",
+        "purge-order read-oldest skip-log-without-delete-mark requeue/otherwise",
         "purge-limit",
         "",
         cleaning,
       ],
       削除した行を消すパージ: [
         "purge-view-without-open-view",
-        "purge-order records-to-purge requeue/cases.1",
-        "purge-order skip-log-without-delete-mark requeue/cases.1",
+        "purge-order read-oldest records-to-purge requeue/cases.1",
+        "purge-order read-oldest skip-log-without-delete-mark requeue/cases.1",
         "collect",
         "worker-does-nothing needs-purge",
         "clustered-removable/cases.1 worker-removes",
@@ -489,7 +521,7 @@ describe("run", () => {
       ],
       同じ主キーで挿入し直した行のパージ: [
         "purge-view-without-open-view",
-        "purge-order records-to-purge requeue/cases.1",
+        "purge-order read-oldest records-to-purge requeue/cases.1",
         "collect",
         "clustered-removable/otherwise worker-removes",
         cleaning,
@@ -526,6 +558,7 @@ describe("run", () => {
       [[...deleted, begin("A")], insert("A", 2, 22)],
       [[begin("A"), update("A", 1, 11)], commit("A")],
       [[...first, update("C", 3, 31)], commit("C")],
+      [[begin("A"), update("A", 1, 11), begin("B"), update("B", 2, 21), commit("A")], commit("B")],
       [[begin("A")], commit("A")],
       [[begin("A"), insert("A", 4, 4), update("A", 1, 11), remove("A", 1)], rollback],
       [[begin("A")], rollback],
@@ -550,6 +583,7 @@ describe("run", () => {
       ["switch-steps", overDeleted, "record-system-columns"],
       ["number-timing to-history-on-commit enqueue-on-commit", ""],
       ["number-timing to-history-on-commit", ""],
+      ["number-timing to-history-on-commit enqueue-on-commit", ""],
       ["commit-without-write"],
       [
         "rollback-actions/rows.削除マーク",

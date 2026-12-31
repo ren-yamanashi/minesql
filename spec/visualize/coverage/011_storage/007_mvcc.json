@@ -81,7 +81,7 @@
     "pages": ["mvcc-overview"]
   },
   "rationales.secondary-without-pointer": {
-    "reason": "Not shown yet: the questions show when the largest transaction ID of a page settles a read, without the rollback pointer that the index does not have and without how often the ID settles it"
+    "pages": ["mvcc-questions"]
   },
   "rationales.two-undo-tablespaces": {
     "pages": ["mvcc-overview"]
@@ -123,7 +123,7 @@
     "pages": ["mvcc-operate"]
   },
   "rules.read-oldest": {
-    "reason": "Not shown yet: the simulation shows when a rollback segment goes into the queue, without the coordinator taking the first one from it"
+    "pages": ["mvcc-operate"]
   },
   "rules.requeue": {
     "pages": ["mvcc-operate"]
@@ -192,10 +192,10 @@
     "pages": ["mvcc-overview"]
   },
   "rules.new-tablespace-id": {
-    "reason": "Not shown yet: the overview says that the file is made again with 16 MiB, without the exception and the new ID"
+    "pages": ["mvcc-overview"]
   },
   "rules.recreate-size": {
-    "reason": "Not shown yet: the overview says that the file is made again with 16 MiB, without the exception and the new ID"
+    "pages": ["mvcc-overview"]
   },
   "rules.redo-truncate": {
     "pages": ["mvcc-overview"]
@@ -258,13 +258,13 @@
     "pages": ["mvcc-operate"]
   },
   "rules.purge-threads-default": {
-    "reason": "Not shown yet: the overview draws the coordinator and the workers, without how many there are"
+    "pages": ["mvcc-questions"]
   },
   "rules.coordinator-removes": {
     "pages": ["mvcc-overview"]
   },
   "rules.adjust-threads": {
-    "reason": "Not shown yet: the overview draws the coordinator and the workers, without how many there are"
+    "pages": ["mvcc-questions"]
   },
   "rules.purge-config": {
     "reason": "Not shown yet: the pages give the default values, without the configuration file that holds them"
