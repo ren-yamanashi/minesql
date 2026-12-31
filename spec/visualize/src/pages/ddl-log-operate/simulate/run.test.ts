@@ -6,7 +6,7 @@ import { flows, rules } from "../model-text";
 import { ruleTitle } from "../rule-title";
 import { emptyServer, type Server, startServer, type Statement } from "../server";
 import { everyOperation, moves, play } from "../testing/play";
-import { after, canRun, type Operation, run, runAll } from "./run";
+import { after, canRun, type Operation, operationText, run, runAll } from "./run";
 import type { Frame } from "./trace";
 
 /** The rules of each step, in the order in which the step shows them. */
@@ -27,7 +27,7 @@ const times = (count: number, operation: Operation): Operation[] => Array.from({
 const create: Statement = { kind: "create", name: "u" };
 const drop: Statement = { kind: "drop", name: "t" };
 const rename: Statement = { kind: "rename", name: "t", to: "v" };
-const failDelete: Operation = { kind: "fail next delete", isOn: true };
+const failDelete = { kind: "fail next delete", isOn: true } as const;
 /** A server that dropped the table `t`, whose file it failed to delete. */
 const leftServer = after(startServer(), [failDelete, begin(drop), advance, advance, commit, replay, replay]);
 
@@ -411,6 +411,44 @@ describe("run", { timeout: 60_000 }, () => {
       const freed = frames.filter(({ text }) => text === "B+Tree の解放を再生する");
       expect(rulesOf(freed).map((shown) => shown.includes("replay-free-tree"))).toEqual([true, true, false]);
     });
+  });
+
+  it("says that a deletion is not done again only at the removal of the record of one that failed", () => {
+    return everyOperation(({ operation, frames, before, now }) => {
+      // GIVEN
+      if (operation.kind !== "replay") return;
+      const removed = before.log.find(({ id }) => !now.log.some((one) => one.id === id));
+
+      // WHEN
+      const isSaid = frames.some(({ note }) => note?.includes("やり直さない"));
+
+      // THEN
+      const isKept = now.files.some(({ space }) => space === removed?.space);
+      expect(isSaid).toBe(removed?.kind === "ファイルの削除" && isKept);
+    });
+  });
+
+  it("starts a statement on a name that no left file has", () => {
+    // GIVEN
+    const statement = begin({ kind: "create", name: "u" });
+    const created = after(leftServer, [statement, ...times(5, advance), commit]);
+
+    // THEN
+    expect(canRun(leftServer, statement)).toBe(true);
+    expect(canRun(created, begin({ kind: "rename", name: "u", to: "v" }))).toBe(true);
+    expect(canRun(created, begin({ kind: "drop", name: "u" }))).toBe(true);
+  });
+
+  it("names the operation that makes a deletion fail, and the one that takes it back", () => {
+    // WHEN
+    const texts = [failDelete, { ...failDelete, isOn: false }, advance].map(operationText);
+
+    // THEN
+    expect(texts).toEqual([
+      "次のファイルの削除を失敗させる",
+      "次のファイルの削除を失敗させない",
+      "DDL を 1 ステップ進める",
+    ]);
   });
 
   it("deletes a file at the startup when a crash kept the record of the deletion that failed", () => {
