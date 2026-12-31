@@ -856,6 +856,33 @@ export const PROPERTIES: Record<string, (step: Step) => void> = {
     }
   },
 
+  "names the row by which an insert leaves the optimistic mode or stays in it, as the specification says": ({
+    operation,
+    frames,
+  }) => {
+    if (operation.kind !== "insert") return;
+    const { size = 1 } = operation;
+    for (const { tree, path, focus, rules = [] } of frames) {
+      const asked = path.filter(({ flow, step }) => flow === "insert" && step.startsWith("fits"));
+      if (asked.length === 0) continue;
+      const named = rules.find(({ rule }) => rule === "insert-switch-to-pessimistic");
+      if (rules.some(({ rule }) => rule === "early-split")) {
+        expectEqual(named, undefined);
+        continue;
+      }
+      const leaf = findNode(tree, focus?.nodes?.[0] ?? "");
+      const packed = tree.capacity - cellsOf(leaf.records);
+      const unused = packed - leaf.holes.reduce((cells, hole) => cells + hole, 0) - leaf.lost;
+      const switches = unused === packed ? packed < size : packed < size && leaf.records.length >= 2 && unused < size;
+      const row = !switches ? "rows.4" : unused === packed ? "rows.1" : "rows.2";
+      expectEqual(named?.part, row);
+      expectEqual(
+        asked.every(({ answer }) => answer === "no"),
+        row !== "rows.4",
+      );
+    }
+  },
+
   "names the upper limit of an estimate as the specification says": ({ before, operation, frames }) => {
     if (operation.kind !== "estimate") return;
     const named = frames.flatMap(({ rules = [] }) => rules.filter(({ rule }) => rule === "estimate-upper-limit"));

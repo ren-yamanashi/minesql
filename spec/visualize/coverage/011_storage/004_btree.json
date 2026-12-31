@@ -666,7 +666,7 @@
     "pages": ["questions"]
   },
   "rules.insert-switch-to-pessimistic": {
-    "pages": ["questions"]
+    "pages": ["questions", "operate"]
   },
   "rules.insert-early-split-also": {
     "pages": ["operate"]

@@ -27,6 +27,14 @@ function earlySplitOf(node: TreeNode, at: number, key: number, size: number): st
   return rules.some(({ part, rule }) => rule === "split-direction" && part === "cases.2") ? "rows.2" : undefined;
 }
 
+/** The row of the rule by which an insert leaves the optimistic mode or stays in it. */
+function switchRowOf(node: TreeNode, size: number): string {
+  const isShort = roomIn(node) < size;
+  const hasGarbage = node.holes.length > 0 || node.lost > 0;
+  if (!hasGarbage) return isShort ? "rows.1" : "rows.4";
+  return isShort && node.records.length >= 2 && unusedIn(node) < size ? "rows.2" : "rows.4";
+}
+
 /** Returns false when a record without a delete mark has the key, which leaves the tree as it is. */
 export function insert(trace: Trace, key: number, { value = 1, size = 1 }: NewRecord = {}): boolean {
   const { leaf, cursor } = locate(trace, key);
@@ -53,7 +61,10 @@ export function insert(trace: Trace, key: number, { value = 1, size = 1 }: NewRe
       path: visits("insert", "fits:yes"),
       text: TRY_INSERT,
       note: `${placeText(node, size)}。このまま楽観モードで挿入する`,
-      rules: [{ rule: "insert-space", part: fitsHole(node, size) ? "cases.1" : "cases.2" }],
+      rules: [
+        { rule: "insert-switch-to-pessimistic", part: switchRowOf(node, size) },
+        { rule: "insert-space", part: fitsHole(node, size) ? "cases.1" : "cases.2" },
+      ],
       focus,
     });
     trace.tree = addRecord(trace.tree, leaf, record);
@@ -69,6 +80,7 @@ export function insert(trace: Trace, key: number, { value = 1, size = 1 }: NewRe
     path: visits("insert", "fits:no", "fits-after-reorganize:no"),
     text: TRY_INSERT,
     note: `${pageText(node)} の空きは、ノードを再編成 (レコードを詰め直すこと) しても ${roomIn(node)} マスなので、${size} マスのレコードが入らない。悲観モードに切り替えて分割する`,
+    rules: [{ rule: "insert-switch-to-pessimistic", part: switchRowOf(node, size) }],
     focus,
   });
   insertPessimistic(trace, leaf, record, focus);
@@ -104,7 +116,10 @@ function insertAfterReorganize(
     path: visits("insert", "fits:no", "fits-after-reorganize:yes"),
     text: TRY_INSERT,
     note: `${pageText(node)} の空きは合わせて ${roomIn(node)} マスあるが、削除で空いた領域で分かれていて、${record.size} マスのレコードはそのままでは入らない。ノードを再編成 (レコードを詰め直すこと) すれば入るので、分割はしない`,
-    rules: [{ rule: "insert-space", part: "otherwise" }],
+    rules: [
+      { rule: "insert-switch-to-pessimistic", part: switchRowOf(node, record.size) },
+      { rule: "insert-space", part: "otherwise" },
+    ],
     focus,
   });
   trace.tree = reorganize(trace.tree, id);

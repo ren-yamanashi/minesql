@@ -43,6 +43,7 @@ const TITLES: Record<string, string> = {
   "optimistic-update": "楽観モードでの更新",
   "optimistic-update-reorganize": "更新での再編成",
   "update-switch-to-pessimistic": "更新で悲観モードに切り替える条件",
+  "insert-switch-to-pessimistic": "挿入で悲観モードに切り替える条件",
   "save-key-and-page": "位置の保存",
   "try-merge": "マージを試みる条件",
   "merge-reorganize-sibling": "マージ先の再編成",

@@ -160,6 +160,43 @@ describe("run", () => {
     expect([leavesOf(after), findNode(after, after.root).holes]).toEqual([[[20, 25, 40]], []]);
   });
 
+  it.each<{ name: string; before: Operation[]; size: number; part: string }>([
+    { name: "a leaf without removed records that has no room", before: FULL_LEAF, size: 1, part: "rows.1" },
+    {
+      name: "a leaf with a removed record that has too little room even when packed",
+      before: [...FULL_LEAF, { kind: "delete", key: 10 }, { kind: "purge" }],
+      size: 2,
+      part: "rows.2",
+    },
+    {
+      name: "a leaf with removed records that has room when packed",
+      before: [
+        ...FULL_LEAF,
+        { kind: "delete", key: 10 },
+        { kind: "delete", key: 30 },
+        { kind: "purge" },
+        { kind: "purge" },
+      ],
+      size: 2,
+      part: "rows.4",
+    },
+    { name: "a leaf without removed records that has room", before: inserts(10), size: 1, part: "rows.4" },
+  ])("names the row of the switch to the pessimistic mode for an insert into $name", ({ before, size, part }) => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, before);
+
+    // WHEN
+    const step = stepOf(tree, { kind: "insert", key: 25, size });
+
+    // THEN
+    holdsAll(step);
+    const named = step.frames
+      .flatMap(({ rules = [] }) => rules)
+      .filter(({ rule }) => rule === "insert-switch-to-pessimistic");
+    expect(named).toEqual([{ rule: "insert-switch-to-pessimistic", part }]);
+    expect(step.frames.some((frame) => passes(frame, "reserve-extent"))).toBe(part !== "rows.4");
+  });
+
   it("leaves over the rest of a place that a smaller record takes", () => {
     // GIVEN
     const tree = treeAfter(emptyTree, [
