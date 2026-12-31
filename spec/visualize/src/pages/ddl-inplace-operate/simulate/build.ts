@@ -57,10 +57,14 @@ export function scan(trace: Trace): string {
 }
 
 export function sort(trace: Trace): string {
+  const path = visits("build-index", "sort");
+  // An index creation finds the limit only when it applies the row log
+  if (trace.server.newTable !== undefined && trace.rowLog.hasError)
+    return failRebuild(trace, path, "並びのマージの途中");
   const { entries = [] } = trace.server.buildFile ?? {};
   trace.set({ buildFile: { entries: entries.toSorted(byEntry), isSorted: true }, next: "load" });
   trace.show({
-    path: visits("build-index", "sort"),
+    path,
     note: "c の値の順に並べる。値が同じなら、id の順にする",
     focus: { parts: ["build file"] },
   });

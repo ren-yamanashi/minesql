@@ -227,7 +227,8 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
   const change = [...many, commit("T1")];
   it.each<[string, Server, string]>([
     ["the scan", after(startServer("change primary key"), [advance, ...change]), "build-index.scan"],
-    ["the load", after(startServer("change primary key"), [...times(2), ...change]), "build-index.bulk-load"],
+    ["the merge", after(startServer("change primary key"), [...times(2), ...change]), "build-index.sort"],
+    ["the load", after(startServer("change primary key"), [...times(3), ...change]), "build-index.bulk-load"],
     ["the application", after(startServer("add column"), [...times(2), ...change]), "inplace.apply-row-log"],
     ["the commit phase", after(startServer("add column"), [...times(4), ...change]), "inplace.apply-rest"],
   ])("fails at %s that comes first after the limit", (_, server, step) => {

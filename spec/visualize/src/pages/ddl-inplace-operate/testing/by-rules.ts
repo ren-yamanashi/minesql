@@ -14,7 +14,7 @@ type Step = (typeof STEPS)[number];
 const stepsOf = (statement: Statement): readonly Step[] =>
   statement === "add column" ? STEPS.filter((step) => step !== "走査" && step !== "並べ替え") : STEPS;
 /** The steps at which a rebuild looks at its row log. */
-const READERS: readonly Step[] = ["走査", "一括ロード", "適用", "コミット"];
+const READERS: readonly Step[] = ["走査", "並べ替え", "一括ロード", "適用", "コミット"];
 
 const entriesOf = (rows: Rows): Set<string> => new Set([...rows].map(([key, { value }]) => `(${value}, ${key})`));
 

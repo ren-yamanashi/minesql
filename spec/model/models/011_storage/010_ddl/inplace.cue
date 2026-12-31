@@ -113,6 +113,7 @@ flows: {
 				next:  "write-ddl-log"
 				links: [
 					{to: "rules.apply-row-log", part: "rows.テーブルの作り直し"},
+					{to: "rules.apply-by-record"},
 					{to: "rules.keep-row-log"},
 				]
 			}
