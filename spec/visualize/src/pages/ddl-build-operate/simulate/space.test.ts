@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import { MAX_FILL, MIN_FILL } from "../scale";
 import { emptyPage, type Kind, type Page } from "../server";
 import { type Judgement, judge, reservedSpace } from "./space";
 
@@ -30,6 +31,11 @@ describe("judge", () => {
 });
 
 describe("reservedSpace", () => {
+  it("takes the fill factors from 10 to 100", () => {
+    // THEN
+    expect([MIN_FILL, MAX_FILL]).toEqual([10, 100]);
+  });
+
   it.each<[Kind, number, number]>([
     ["secondary", 100, 0],
     ["same order", 100, 1024],
