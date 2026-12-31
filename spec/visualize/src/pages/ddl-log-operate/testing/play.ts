@@ -21,6 +21,8 @@ const chosen = (server: Server, { pick }: Begin): Operation | undefined => {
   return able[pick % able.length];
 };
 
+const failure = fc.record({ kind: fc.constant("fail next delete" as const), isOn: fc.boolean() });
+
 const ofKind = <K extends string>(kind: K) => fc.constant({ kind });
 
 export const moves: fc.Arbitrary<Move[]> = fc.array(
@@ -33,6 +35,7 @@ export const moves: fc.Arbitrary<Move[]> = fc.array(
     { weight: 2, arbitrary: ofKind("replay and crash" as const) },
     { weight: 2, arbitrary: ofKind("crash" as const) },
     { weight: 8, arbitrary: ofKind("start" as const) },
+    { weight: 1, arbitrary: failure },
   ),
   { maxLength: 250, size: "max" },
 );

@@ -64,7 +64,7 @@ rules: {
 			{to: "flows.create-table"},
 			{to: "flows.drop-table"},
 		]
-		source: {section: "DDL ログ", lines: list.Concat([list.Range(66, 73, 1), [128], list.Range(135, 138, 1), list.Range(141, 145, 1), list.Range(146, 154, 1)])}
+		source: {section: "DDL ログ", lines: list.Concat([list.Range(66, 73, 1), [128], list.Range(136, 139, 1), list.Range(142, 146, 1), list.Range(147, 155, 1)])}
 	}
 	"kinds-by-operation": {
 		of:     "ddl.log.record"
@@ -119,14 +119,14 @@ rules: {
 			{to: "elements.ddl.log.record", part: "kinds"},
 			{to: "responsibilities.no-encryption-log"},
 		]
-		source:           {section: "DDL ログ", lines: [155]}
+		source:           {section: "DDL ログ", lines: [156]}
 		differsFromMySQL: true
 	}
 	"log-schema": {
 		of:               "ddl.log"
 		shape:            "invariant"
 		statement:        "DDL ログの隠しテーブルは minesql スキーマに置く"
-		source:           {section: "DDL ログ", lines: [156]}
+		source:           {section: "DDL ログ", lines: [157]}
 		differsFromMySQL: true
 	}
 	"log-keys": {
@@ -300,21 +300,28 @@ rules: {
 		of:        "ddl.log"
 		shape:     "invariant"
 		on:        "再生"
-		statement: "記録を 1 件再生するたびに、別のトランザクションでその記録を消してコミットする"
+		statement: "記録を 1 件再生するたびに、再生に失敗したときも、別のトランザクションでその記録を消してコミットする"
 		sequence:  ["記録を 1 件再生する", "別のトランザクションでその記録を消してコミットする"]
-		reasons:   [{text: "まとめて再生してから消すと、途中で止まった後の再生で操作を繰り返してしまう"}]
-		notes:     ["記録 1 件の再生は、繰り返しても結果が変わらない"]
+		reasons: [
+			{text: "まとめて再生してから消すと、途中で止まった後の再生で操作を繰り返してしまう"},
+			{kind: "consequence", when: "再生に失敗したとき", text: "その操作は後の再生でもやり直さない"},
+		]
+		notes: ["記録 1 件の再生は、繰り返しても結果が変わらない"]
 		examples: [{
 			title:  "作り直したテーブルを戻すとき"
 			given:  "まとめて再生してから消す"
 			steps:  ["新しいファイルを消す", "控えたファイルの名前を元に戻す", "両方を終えて記録が残ったまま止まる"]
 			result: "次の再生で元に戻したファイルを消してしまう"
+		}, {
+			part:   "reasons.2"
+			given:  "データファイルの削除に失敗する"
+			result: "データファイルは残る"
 		}]
 		links: [
 			{to: "rules.replay-order"},
 			{to: "rules.record-contents"},
 		]
-		source: {section: "DDL ログ", lines: [130, 131, 132, 133, 134]}
+		source: {section: "DDL ログ", lines: [130, 131, 132, 133, 134, 135]}
 	}
 	"print-replay": {
 		of:               "ddl.log"
@@ -322,7 +329,7 @@ rules: {
 		on:               "再生"
 		statement:        "再生の中身をエラーログに出すかは、サーバーの設定ファイルの値で持つ"
 		notes:            ["既定は出さない"]
-		source:           {section: "DDL ログ", lines: [78, 157]}
+		source:           {section: "DDL ログ", lines: [78, 158]}
 		differsFromMySQL: ["statement"]
 	}
 	"transaction-start": {
@@ -330,7 +337,7 @@ rules: {
 		shape:     "invariant"
 		statement: "DDL のトランザクションは、読み取り専用で始めず、開始したときにトランザクション ID を払い出す"
 		refs:      [{kind: "module", target: "011_storage/009_transaction"}]
-		source:    {section: "DDL のトランザクション", lines: [162]}
+		source:    {section: "DDL のトランザクション", lines: [163]}
 	}
 	"transaction-sync": {
 		of:        "ddl.transaction"
@@ -339,6 +346,6 @@ rules: {
 		statement: "redo ログの同期の設定によらず、redo ログを同期する"
 		refs:      [{kind: "module", target: "011_storage/005_redo"}]
 		links:     [{to: "elements.redo"}]
-		source:    {section: "DDL のトランザクション", lines: [163]}
+		source:    {section: "DDL のトランザクション", lines: [164]}
 	}
 }

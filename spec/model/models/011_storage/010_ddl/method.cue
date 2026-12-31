@@ -37,7 +37,7 @@ rules: {
 			{to: "flows.copy"},
 			{to: "rules.set-copy-mark"},
 		]
-		source:           {section: "方式の判定", lines: list.Concat([[168, 169, 170, 172, 174], list.Range(176, 179, 1), [181, 182]])}
+		source:           {section: "方式の判定", lines: list.Concat([[169, 170, 171, 173, 175], list.Range(177, 180, 1), [182, 183]])}
 		differsFromMySQL: ["rows.`ADD FOREIGN KEY`"]
 	}
 	"varchar-length": {
@@ -60,7 +60,7 @@ rules: {
 			{part: "conditions.2", subject: "変更後の最大のバイト数", op: ">=", value: 256, unit: "バイト"},
 		]
 		links:  [{to: "rules.alter-method", part: "rows.`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更", as: "refines"}]
-		source: {section: "方式の判定", lines: [178, 183, 184, 185]}
+		source: {section: "方式の判定", lines: [179, 184, 185, 186]}
 	}
 	"instant-fallback": {
 		of:    "ddl"
@@ -86,7 +86,7 @@ rules: {
 			{to: "elements.btree", from: "cases.4"},
 			{to: "elements.btree", from: "notes.1"},
 		]
-		source: {section: "方式の判定", lines: [186, 187, 188, 189, 190, 192, 193]}
+		source: {section: "方式の判定", lines: [187, 188, 189, 190, 191, 193, 194]}
 	}
 	"instant-error": {
 		of:         "ddl"
@@ -99,7 +99,7 @@ rules: {
 			{to: "rules.instant-fallback", part: "cases.4"},
 			{to: "rules.instant-fallback", part: "cases.5"},
 		]
-		source: {section: "方式の判定", lines: [194]}
+		source: {section: "方式の判定", lines: [195]}
 	}
 	"visible-column-limit": {
 		of:         "ddl"
@@ -109,7 +109,7 @@ rules: {
 		then:       "どの方式でもエラーにする"
 		quantities: [{part: "when", subject: "変更後のカラムの数 (INSTANT で消したカラムを除く)", op: ">", value: 1017}]
 		links:      [{to: "rules.instant-fallback", part: "cases.3", as: "refines"}]
-		source:     {section: "方式の判定", lines: [190, 191]}
+		source:     {section: "方式の判定", lines: [191, 192]}
 	}
 	"rename-referenced-column": {
 		of:     "ddl"
@@ -118,7 +118,7 @@ rules: {
 		when:   "そのカラムを他のテーブルの外部キーが参照している"
 		then:   "INSTANT にせず、INPLACE で行う"
 		links:  [{to: "rules.alter-method", part: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`", as: "refines"}]
-		source: {section: "方式の判定", lines: [195]}
+		source: {section: "方式の判定", lines: [196]}
 	}
 	"instant-whole-statement": {
 		of:         "ddl"
@@ -131,7 +131,7 @@ rules: {
 			{to: "rules.alter-method"},
 			{to: "rules.whole-statement-method"},
 		]
-		source: {section: "方式の判定", lines: [196]}
+		source: {section: "方式の判定", lines: [197]}
 	}
 	"whole-statement-method": {
 		of:    "ddl"
@@ -154,7 +154,7 @@ rules: {
 			{to: "flows.inplace", from: "cases.2"},
 			{to: "flows.inplace", from: "otherwise"},
 		]
-		source: {section: "方式の判定", lines: [196, 197, 198, 199, 200]}
+		source: {section: "方式の判定", lines: [197, 198, 199, 200, 201]}
 	}
 	"method-by-algorithm": {
 		of:     "ddl"
@@ -181,7 +181,7 @@ rules: {
 			{to: "rules.copy-foreign-key-column", from: "rows.`ALGORITHM=COPY`"},
 			{to: "flows.copy", from: "rows.`ALGORITHM=COPY`"},
 		]
-		source: {section: "方式の判定", lines: [201, 202, 203, 204, 205]}
+		source: {section: "方式の判定", lines: [202, 203, 204, 205, 206]}
 	}
 	"copy-foreign-key-column": {
 		of:    "ddl"
@@ -200,7 +200,7 @@ rules: {
 			{to: "rules.add-foreign-key", from: "notes.1"},
 			{to: "flows.copy"},
 		]
-		source: {section: "方式の判定", lines: [206, 207, 208, 209]}
+		source: {section: "方式の判定", lines: [207, 208, 209, 210]}
 	}
 	"no-nullability-change": {
 		of:               "ddl"
@@ -208,7 +208,7 @@ rules: {
 		statement:        "NULL を許すかどうかだけを変える変更は持たない"
 		reasons:          [{text: "NULL を持たないため"}]
 		links:            [{to: "rules.alter-method"}]
-		source:           {section: "方式の判定", lines: [215]}
+		source:           {section: "方式の判定", lines: [216]}
 		differsFromMySQL: true
 	}
 	"add-foreign-key": {
@@ -217,7 +217,7 @@ rules: {
 		statement:        "`ADD FOREIGN KEY` は常に COPY で行う"
 		reasons:          [{text: "MineSQL は外部キーの検査を無効にする設定を持たない"}]
 		links:            [{to: "rules.alter-method", part: "rows.`ADD FOREIGN KEY`", as: "refines"}]
-		source:           {section: "方式の判定", lines: [211, 212]}
+		source:           {section: "方式の判定", lines: [212, 213]}
 		differsFromMySQL: true
 	}
 	"add-primary-key": {
@@ -230,7 +230,7 @@ rules: {
 			{to: "rules.alter-method", part: "rows.`ADD PRIMARY KEY`", as: "refines"},
 			{to: "rules.drop-primary-key", part: "rows.2"},
 		]
-		source: {section: "方式の判定", lines: [175]}
+		source: {section: "方式の判定", lines: [176]}
 	}
 	"drop-primary-key": {
 		of:         "ddl"
@@ -243,7 +243,7 @@ rules: {
 			{when: ["yes"], then: "INPLACE でテーブルを作り直す"},
 		]
 		links:            [{to: "rules.alter-method", part: "rows.`DROP PRIMARY KEY`", as: "refines"}]
-		source:           {section: "方式の判定", lines: [213, 214]}
+		source:           {section: "方式の判定", lines: [214, 215]}
 		differsFromMySQL: ["rows.1"]
 	}
 	"instant-definition": {
@@ -255,7 +255,7 @@ rules: {
 			{to: "responsibilities.instant", as: "refines"},
 			{to: "elements.dictionary"},
 		]
-		source: {section: "INSTANT", lines: [220]}
+		source: {section: "INSTANT", lines: [221]}
 	}
 	"bump-row-version": {
 		of:         "ddl"
@@ -269,7 +269,7 @@ rules: {
 			{to: "rules.instant-definition"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [221]}
+		source: {section: "INSTANT", lines: [222]}
 	}
 	"keep-default": {
 		of:        "ddl"
@@ -285,7 +285,7 @@ rules: {
 			{to: "rules.bump-row-version"},
 			{to: "elements.dictionary"},
 		]
-		source: {section: "INSTANT", lines: [222, 223]}
+		source: {section: "INSTANT", lines: [223, 224]}
 	}
 	"read-old-record": {
 		of:    "ddl"
@@ -297,7 +297,7 @@ rules: {
 			{to: "rules.keep-default"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [224]}
+		source: {section: "INSTANT", lines: [225]}
 	}
 	"update-old-record": {
 		of:    "ddl"
@@ -317,7 +317,7 @@ rules: {
 			{to: "rules.read-old-record"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [225, 226, 227]}
+		source: {section: "INSTANT", lines: [226, 227, 228]}
 	}
 	"rebuilt-row-version": {
 		of:         "ddl"
@@ -332,6 +332,6 @@ rules: {
 			{to: "flows.copy", part: "steps.create-intermediate-table"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [228]}
+		source: {section: "INSTANT", lines: [229]}
 	}
 }

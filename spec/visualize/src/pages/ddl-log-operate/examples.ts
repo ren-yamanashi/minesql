@@ -9,6 +9,7 @@ const [advance, commit, rollBack, replay]: Operation[] = [
   { kind: "roll back" },
   { kind: "replay" },
 ];
+const failDelete: Operation = { kind: "fail next delete", isOn: true };
 const [crash, replayAndCrash, start]: Operation[] = [
   { kind: "crash" },
   { kind: "replay and crash" },
@@ -37,6 +38,11 @@ export const examples: readonly Example[] = [
     title: "DROP TABLE がコミットした",
     server: startServer(),
     operations: [...upTo(drop, 2), commit, ...times(2, replay)],
+  },
+  {
+    title: "DROP TABLE の後、ファイルを消せない",
+    server: startServer(),
+    operations: [failDelete, ...upTo(drop, 2), commit, ...times(2, replay)],
   },
   {
     title: "RENAME TABLE をロールバックする",
