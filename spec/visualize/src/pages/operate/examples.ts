@@ -99,4 +99,14 @@ export const examples: readonly Example[] = [
     ]),
     operation: { kind: "purge" },
   },
+  {
+    title: "パージが、挿入でもう一度使われた 60 を消さない",
+    tree: treeAfter(startTree, [{ kind: "delete", key: 60 }, ...inserts(60)]),
+    operation: { kind: "purge" },
+  },
+  {
+    title: "110 の挿入をロールバックして、空になったノードを解放",
+    tree: startTree,
+    operation: { kind: "rollback", key: 110 },
+  },
 ];

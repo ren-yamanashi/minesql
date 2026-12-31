@@ -29,7 +29,7 @@ export function Controls({ tree, keyInput, onKeyInput, onRun, onReset, onExample
   };
   const button = (
     label: string,
-    kind: "search" | "insert" | "update" | "delete" | "scan",
+    kind: "search" | "insert" | "update" | "delete" | "rollback" | "scan",
     fields: { size?: number; isBackward?: boolean } = {},
   ) => (
     <button
@@ -69,11 +69,12 @@ export function Controls({ tree, keyInput, onKeyInput, onRun, onReset, onExample
         {opener("挿入", "insert")}
         {opener("更新", "update")}
         {button("削除", "delete")}
+        {button("挿入をロールバック", "rollback")}
         {opener("ここから走査", "scan")}
         {opener("行数の見積もり", "estimate")}
         <span className="operate-divider" />
         <button type="button" disabled={marked === 0} onClick={() => start({ kind: "purge" })}>
-          パージ (削除マーク {marked} 件)
+          パージ (対象 {marked} 件)
         </button>
       </div>
       {opened === "insert" && (
