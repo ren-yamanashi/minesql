@@ -6,6 +6,14 @@ const HEIGHT = 60;
 export const finishFigure: Figure = {
   label: "起動の終わりに、スレッドが動き始める順序",
   boxes: [
+    {
+      x: 230,
+      y: 120,
+      width: 200,
+      height: 52,
+      lines: ["ディクショナリテーブルを", "作る (初回) または開く"],
+      kind: "outside",
+    },
     { x: 230, y: 200, width: 200, height: HEIGHT, name: "ディクショナリのリカバリ" },
     { x: 470, y: 200, width: 150, height: HEIGHT, name: "DDL ログの再生" },
     { x: 650, y: 200, width: 200, height: HEIGHT, lines: ["メタデータロックを", "取り終えるのを待つ"], kind: "free" },
@@ -31,7 +39,9 @@ export const finishFigure: Figure = {
     { x: 470, y: 660, width: 610, height: HEIGHT, lines: ["チェックポイントを書いてよい"], kind: "full" },
   ],
   lines: [
-    { path: "M230 160 H1080" },
+    { path: "M230 104 H1080" },
+    { path: "M330 172 V197" },
+    { path: "M430 146 H545 V197" },
     { path: "M430 230 H467" },
     { path: "M620 230 H647" },
     { path: "M850 230 H887" },
@@ -43,7 +53,10 @@ export const finishFigure: Figure = {
     { path: "M330 260 V690 H467" },
   ],
   texts: [
-    { x: 40, y: 164, text: "時間の向き" },
+    { x: 40, y: 108, text: "時間の向き" },
+    { x: 40, y: 150, text: "サーバー", isStrong: true },
+    { x: 320, y: 190, text: "ディクショナリのリカバリを指示する", anchor: "end" },
+    { x: 555, y: 190, text: "リカバリ後の処理を指示する" },
     { x: 40, y: 235, text: "起動の手順のスレッド", isStrong: true },
     { x: 40, y: 355, text: "バックグラウンドでの", isStrong: true },
     { x: 40, y: 375, text: "ロールバックのスレッド", isStrong: true },

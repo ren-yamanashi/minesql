@@ -49,6 +49,7 @@ rules: {
 		]
 		source:           {section: "未完了のトランザクションの復元", lines: [177]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "XA の準備済みのトランザクションを準備済みのまま作り直し、戻さない"}]
 	}
 	"copy-dictionary-flag": {
 		of:        "recovery.restoredTransaction"
@@ -99,6 +100,7 @@ rules: {
 		links:            [{to: "rules.implicit-lock"}]
 		source:           {section: "未完了のトランザクションの復元", lines: [178]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "テーブルロックを持つので取り直す"}]
 	}
 	"rollback-dictionary-first": {
 		of:        "recovery.restoredTransaction"

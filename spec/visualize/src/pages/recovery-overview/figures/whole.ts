@@ -44,7 +44,7 @@ export const wholeFigure: Figure = {
     ...[1, 2, 3].map((at) => ({ path: `M630 ${middleOf(at)} H767` })),
   ],
   texts: [
-    { x: 490, y: 86, text: "起動する", anchor: "middle" },
+    { x: 577, y: 86, text: "サーバーがストレージエンジンを起動する" },
     { x: 500, y: 187, text: "クラッシュリカバリが要る" },
     ...["比べる", "読む", "読む", "読む", "読む"].map((text, at) => ({
       x: 315,
