@@ -291,7 +291,7 @@
     "pages": ["recovery-questions"]
   },
   "rules.rollback-dictionary-first": {
-    "pages": ["recovery-overview"]
+    "pages": ["recovery-overview", "ddl-log-operate"]
   },
   "rules.cleanup-committed": {
     "pages": ["recovery-overview"]
@@ -345,13 +345,13 @@
     "pages": ["recovery-questions"]
   },
   "rules.init-purge": {
-    "reason": "Not shown yet: the overview and the simulation show the start of the purge, without its initialization after the restoration"
+    "pages": ["recovery-operate"]
   },
   "rules.checkpoint-after-dictionary-recovery": {
     "pages": ["recovery-overview"]
   },
   "rules.replay-ddl-first": {
-    "pages": ["recovery-overview"]
+    "pages": ["recovery-overview", "ddl-log-operate"]
   },
   "rules.purge-start": {
     "pages": ["recovery-overview"]

@@ -228,7 +228,7 @@
     "pages": ["buffer-operate", "buffer-questions"]
   },
   "rules.cleaner-wake": {
-    "pages": ["buffer-questions"]
+    "pages": ["buffer-questions", "buffer-operate"]
   },
   "rules.dblwr-place": {
     "pages": ["buffer-overview"]
@@ -423,7 +423,7 @@
     "pages": ["buffer-questions"]
   },
   "rules.sync-after-write": {
-    "pages": ["buffer-questions"]
+    "pages": ["buffer-questions", "buffer-operate"]
   },
   "rules.sync-flush-target": {
     "pages": ["redo-checkpoint-operate"]
