@@ -54,6 +54,7 @@ rules: {
 		links:            [{to: "rules.type-groups", as: "refines"}]
 		source:           {section: "redo ログレコード", lines: [253]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "持つ"}]
 	}
 	"no-transaction-id": {
 		of:        "redo.record"

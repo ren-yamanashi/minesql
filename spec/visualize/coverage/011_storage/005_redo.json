@@ -54,7 +54,7 @@
     "pages": ["redo-overview"]
   },
   "elements.buffer": {
-    "reason": "Not shown yet: the overview draws the flush list of the buffer pool, and not the pool"
+    "pages": ["redo-checkpoint-operate"]
   },
   "elements.flushList": {
     "pages": ["redo-overview", "redo-commit-operate", "redo-checkpoint-operate"]
@@ -69,7 +69,7 @@
     "pages": ["redo-overview", "recovery-operate"]
   },
   "elements.masterThread": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
+    "pages": ["redo-questions"]
   },
   "relations.file-header": {
     "pages": ["redo-overview"]
@@ -171,10 +171,10 @@
     "pages": ["redo-overview"]
   },
   "responsibilities.no-encryption-archive": {
-    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["redo-questions"]
   },
   "responsibilities.no-disable-statement": {
-    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["redo-questions"]
   },
   "responsibilities.no-apply": {
     "reason": "Not shown yet: the pages of the crash recovery show the crash recovery that applies the redo log records, without saying that the redo log itself does not"
@@ -204,7 +204,7 @@
     "pages": ["redo-overview"]
   },
   "rationales.concurrent-buffer-copy": {
-    "reason": "Not shown yet: the overview shows that mini-transactions copy at the same time, without the reason that none waits for its turn"
+    "pages": ["redo-commit-operate"]
   },
   "rationales.two-checkpoint-blocks": {
     "pages": ["redo-overview"]
@@ -213,7 +213,7 @@
     "reason": "Not shown yet: the overview shows that a file is used again, without the reason that this keeps the files within the capacity"
   },
   "rationales.default-configuration": {
-    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["redo-questions"]
   },
   "flows.checkpointer-round": {
     "pages": ["redo-checkpoint-operate"]
@@ -309,7 +309,7 @@
     "pages": ["redo-overview"]
   },
   "rules.log-mode": {
-    "reason": "Not shown yet: the overview shows a mini-transaction that records every change, which is the default mode, and the byte layouts show when the short form of an insert is used, without the other two modes"
+    "pages": ["redo-questions"]
   },
   "rules.free-check-before-start": {
     "pages": ["redo-checkpoint-operate"]
@@ -321,10 +321,10 @@
     "pages": ["redo-layouts"]
   },
   "rules.no-legacy-types": {
-    "reason": "Not shown yet: the overview draws the parts that MineSQL has, without saying which parts or settings of MySQL it lacks"
+    "pages": ["redo-questions"]
   },
   "rules.no-transaction-id": {
-    "reason": "Not shown yet: the overview draws a record as its type, its page and its body, without saying that it has no transaction ID"
+    "pages": ["redo-questions"]
   },
   "rules.compressed-integer": {
     "pages": ["redo-layouts"]
@@ -354,7 +354,7 @@
     "pages": ["redo-layouts"]
   },
   "rules.type-effects": {
-    "reason": "Not shown yet: the pages of the crash recovery draw the row or the undo log that an applied redo log record changes, without the types of the records"
+    "reason": "Not shown yet: the question about the log mode shows the rows of the reorganization, the deletion from the head and the copy of the last records, and the pages of the crash recovery draw the row or the undo log that an applied redo log record changes, without the other types of the records"
   },
   "rules.clustered-delete-mark-values": {
     "pages": ["redo-layouts"]
@@ -435,7 +435,7 @@
     "pages": ["redo-overview"]
   },
   "rules.capacity-config": {
-    "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
+    "pages": ["redo-questions"]
   },
   "rules.no-encryption-block": {
     "pages": ["redo-overview"]
@@ -513,19 +513,19 @@
     "reason": "Not shown yet: the overview shows no value as a value of the configuration file"
   },
   "rules.write-wait": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
+    "reason": "Not shown yet: the simulation of the commit and the question about the spin show how a thread waits for the sync, without the wait for the write alone"
   },
   "rules.spin-limit": {
     "pages": ["redo-commit-operate"]
   },
   "rules.sync-time-average": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
+    "pages": ["redo-commit-operate", "redo-questions"]
   },
   "rules.cpu-usage-interval": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
+    "pages": ["redo-questions"]
   },
   "rules.cpu-usage": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
+    "pages": ["redo-questions"]
   },
   "rules.wait-event-index": {
     "pages": ["redo-commit-operate"]
@@ -537,7 +537,7 @@
     "pages": ["redo-commit-operate"]
   },
   "rules.wait-config": {
-    "reason": "Not shown yet: the simulation of the commit shows the table that decides the limit of the spin and the time of a sleep, without how the usage of the CPU and the time of a synchronization are measured, the wait for the write alone, or the statement that these settings are values of the configuration file"
+    "reason": "Not shown yet: the simulation of the commit and the question about the spin show how a committing thread spins and sleeps, without the statement that the settings of the wait are values of the configuration file"
   },
   "rules.writer-capacity": {
     "pages": ["redo-checkpoint-operate"]

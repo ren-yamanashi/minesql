@@ -256,6 +256,7 @@ rules: {
 		]
 		source:           {section: "redo ログファイル", lines: [367]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "システム変数で、動かしながら変えられる"}]
 	}
 	"no-encryption-block": {
 		of:        "redo.logFile.fileHeader"
@@ -267,6 +268,7 @@ rules: {
 		]
 		source:           {section: "redo ログファイル", lines: [368]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "暗号化を有効にすると使う"}]
 	}
 	"no-length-top-bit": {
 		of:        "redo.logFile.logBlock"
@@ -278,6 +280,7 @@ rules: {
 		]
 		source:           {section: "redo ログファイル", lines: [369]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "暗号化したログブロックで立てる"}]
 	}
 	"write-ahead-config": {
 		of:               "redo.threads.writer"
@@ -306,5 +309,6 @@ rules: {
 		]
 		source:           {section: "redo ログファイル", lines: [372]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "redo ログを止めたときに立てる"}]
 	}
 }

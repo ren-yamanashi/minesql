@@ -16,6 +16,7 @@ const TITLES: Record<string, string> = {
   "commit-waits-sync": "コミットが待つ LSN",
   "commit-always-syncs": "コミットのたびの同期",
   "spin-limit": "スピンの上限回数",
+  "sync-time-average": "同期が遅いときのスピンの上限回数",
   "sleep-time": "イベントで眠る時間",
   "woken-by-notifier": "待っているスレッドを起こすスレッド",
   "notify-by-flusher": "同期のスレッドが自分で起こす条件",
