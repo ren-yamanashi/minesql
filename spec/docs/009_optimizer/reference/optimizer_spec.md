@@ -77,6 +77,7 @@
 - 最良の等値検索の優先順位 (キーの全カラムに等値のある主キー / 同じ条件の NULL を許さない一意キー / コスト最小): [find_best_ref](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L167-L208)
 - 等値検索の 1 回あたりの行数 (一意キーは 1。非一意キーは統計): [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L427-L498)
 - インデックス拡張 (既定で有効、キーのカラム数に主キーのカラムを含める)
+  - 一意のインデックスには足さず、キーにすでにあるカラムも足さない: [add_pk_parts_to_sk](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/table.cc#L834-L873)
   - [actual_key_parts](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_select.cc#L5466-L5471)、[sys_vars.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sys_vars.cc#L211)
 - 範囲走査がより多くのカラムを使うときに、定数だけの等値検索を候補から外す: [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L584-L590)
 - 走査を考えない条件と、走査と等値検索のコストの比較: [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L1089-L1140)
@@ -322,13 +323,24 @@
 ### 等値検索の 1 回あたりの行数
 
 - 一意キーの全カラムの等値: 1
+  - 一意キーの一部のカラムだけの等値は、非一意キーと同じ規則で決める
 - 非一意キーで、全カラムが定数との等値: 範囲オプティマイザの同じインデックスの行数を再利用する
-- 非一意キーで、他のテーブルのカラムとの等値: 使うカラムまでの 1 キー値あたりの行数
+  - 全カラムは、主キーのカラムを足した後のカラム
+- 全カラムにはそろわない等値で、他のテーブルに依らないもの: 範囲オプティマイザが同じインデックスの同じ数のカラムを 1 つの区間で見積もっていれば、その行数を使う
+  - 他のテーブルに依るかは、そのインデックスのカラムごとに選んだ等値条件で見る
+    - カラムごとに、部分計画で使える等値条件から、値の組み合わせの数が最も少ないものを 1 つ選ぶ (同数なら一覧で先のもの)
+      - 値の組み合わせの数は、それまでのカラムで選んだ等値条件のテーブルと合わせて数える
+    - 等値検索に使わないカラムの等値条件も含める
+    - 定数テーブルの値との等値は、定数との等値として数える
+- 上のどの行数も使わない等値: 使うカラムまでの 1 キー値あたりの行数
+  - 他のテーブルに依らず、範囲オプティマイザの方が多くのカラムを使うなら、その等値検索を候補から外す
   - 範囲オプティマイザの接頭辞の行数の方が少なく、区間が 1 つならそれを使う
+    - 全カラムにはそろわない等値では、範囲オプティマイザが使うカラムの次のカラムが、定数との等値のときに限る
+    - 全カラムの等値では、範囲オプティマイザが使うカラムがすべて定数との等値のときに限る
 - 統計がないときの推定: `テーブルの行数 / (テーブルの行数 / 10) × (1 + (最長のキーの長さ − キーの長さ) / 最長のキーの長さ)`、2 未満は 2
   - 割る数 (`テーブルの行数 / 10`) は 10 未満なら 10 (テーブルの行数がそれより少なければテーブルの行数)
   - InnoDB は常に統計を返すので、この推定を使わない
-- 根拠: [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L240)、[sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L369-L374)、[sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L427-L498)
+- 根拠: [sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L240)、[sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L369-L374)、[sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L427-L498)、[sql_planner.cc](https://github.com/mysql/mysql-server/blob/aa461240270d809bcac336483b886b3d1789d4d9/sql/sql_planner.cc#L500-L658)
 - 例: 10000 行、異なる値の数 200 → `10000 / 200 = 50`
 
 ### 行数の見積もりの初期値
