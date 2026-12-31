@@ -192,6 +192,28 @@ describe("run", { timeout: 60_000 }, () => {
     });
   });
 
+  it("copies the page of the top level to the root, and frees the copied page only after that", () => {
+    return everyOperation(({ before, frames }) => {
+      // GIVEN
+      if (before.next !== "finish") return;
+
+      // WHEN
+      const [copied, freed] = frames.slice(-2);
+      const { pages, root } = copied.server;
+      const top = pages.filter(({ level }) => level === Math.max(...pages.map((page) => page.level)));
+
+      // THEN
+      expect(frames.slice(0, -2).flatMap(({ server }) => server.root.records)).toEqual([]);
+      expect(top).toHaveLength(1);
+      expect(top[0].records.length).toBeGreaterThan(0);
+      expect(root).toMatchObject({ level: top[0].level, records: top[0].records });
+      expect(freed.server.pages).toEqual(pages.filter((page) => page !== top[0]));
+      expect(freed.server.root).toEqual(root);
+      expect(copied.text).toBe(`最も上のレベルのページ ${top[0].no} を、ルートのページ ${root.no} にコピーする`);
+      expect(freed.text).toBe(`コピーの元のページ ${top[0].no} を解放する`);
+    });
+  });
+
   it("writes to the redo log the allocation of each page, and the mark at the end", () => {
     return everyOperation(({ now, expected }) => {
       // GIVEN

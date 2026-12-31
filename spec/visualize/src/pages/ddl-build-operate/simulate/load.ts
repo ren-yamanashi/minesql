@@ -44,7 +44,7 @@ function allocate(trace: Trace, level: number): void {
     path: pathOf(trace.server),
     text: `${nameOf(level)}の${isFirst ? "最初" : "次"}のページ ${no} を割り当てる`,
     note: isFirst
-      ? `このレベルのどのページでも、${reservedSpace(trace.server)} バイトを空けておく`
+      ? `空けておく量は、このレベルのどのページでも ${reservedSpace(trace.server)} バイト`
       : "左隣のページと、互いのページ番号でつなぐ",
     rules: [{ rule: "bulk-load-no-redo", part: "exceptions.1" }, ...settled],
     focus: { pages: [no], parts: ["redo"] },

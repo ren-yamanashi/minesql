@@ -25,7 +25,8 @@ function SettingsView({ server: { settings, threads, kind }, focus }: Props) {
           <small>{kind === "same order" ? "順序を保つため、走査は 1 つ" : "構築のスレッドの既定は 4"}</small>
         </li>
         <li>
-          構築に使うメモリの大きさ: <strong>エントリー {MEMORY} 件分</strong> <small>既定は 1 MiB</small>
+          構築に使うメモリの大きさ: <strong>スレッドごとに、エントリー {MEMORY} 件分</strong>{" "}
+          <small>既定は 1 MiB</small>
         </li>
         <li>
           一時ファイルのディレクトリ: <strong>指定しない</strong> <small>サーバーの一時ディレクトリに置く</small>

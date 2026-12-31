@@ -23,6 +23,8 @@ flows: {
 					{to: "rules.keep-scan-order"},
 					{to: "rules.bulk-load-no-redo"},
 					{to: "rules.next-page"},
+					{to: "rules.add-node-pointer"},
+					{to: "rules.copy-to-root"},
 				]
 			}
 			"scan": {
@@ -126,7 +128,7 @@ rules: {
 		values: ["行うこと"]
 		rows: [
 			{key: ["ページを終えて次のページに移るとき"], value: ["終えたページへのノードポインタを、親のレベルのページに入れる"]},
-			{key: ["すべてのエントリーを入れた後"], value: ["各レベルの最後のページへのノードポインタを、下のレベルから順に入れる"]},
+			{key: ["すべてのエントリーを入れた後"], value: ["最も上のレベルを除く各レベルの最後のページへのノードポインタを、下のレベルから順に入れる"]},
 		]
 		links: [
 			{to: "flows.build-index", part: "steps.bulk-load", as: "refines"},
