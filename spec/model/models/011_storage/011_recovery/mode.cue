@@ -22,7 +22,7 @@ rules: {
 			{key: ["3"], value: ["ディクショナリを変更していたトランザクションも戻さず、コミット済みのものの後始末もしない"]},
 			{key: ["4"], value: ["3 に加えてテーブルの作成と削除、スキーマの作成と削除、`ANALYZE TABLE` をエラーにする"]},
 			{key: ["5"], value: ["undo ログを見ず、未完了のトランザクションもコミット済みとして扱う"]},
-			{key: ["6"], value: ["redo ログを適用しない"]},
+			{key: ["6"], value: ["クラッシュリカバリが要るかを判定せず、コピーでのページの修復も redo ログの適用も行わない"]},
 		]
 		notes: ["上の段階は、下の段階の処理をすべて含む"]
 		links: [
@@ -41,6 +41,8 @@ rules: {
 			{to: "elements.undo", from: "rows.5"},
 			{to: "elements.recovery.redoHash", from: "rows.6"},
 			{to: "elements.redo", from: "rows.6"},
+			{to: "rules.recovery-needed", from: "rows.6"},
+			{to: "rules.compare-on-open", from: "rows.6"},
 		]
 		source:           {section: "リカバリの強制的な実行", lines: [184, 185, 186, 187, 189, 190, 195]}
 		differsFromMySQL: ["rows.4"]
@@ -105,11 +107,14 @@ rules: {
 		of:        "recovery"
 		shape:     "invariant"
 		on:        "読み取り専用のとき"
-		statement: "パージを動かさず、定期的なチェックポイントも書かない"
+		statement: "パージを動かさず、定期的なチェックポイントも書かず、DDL ログの再生もダブルライトファイルの読み込みも行わない"
 		links: [
 			{to: "rules.read-only-startup", as: "refines"},
 			{to: "elements.purge"},
 			{to: "rules.checkpoint-after-dictionary-recovery"},
+			{to: "rules.replay-ddl-first"},
+			{to: "elements.ddl"},
+			{to: "rules.load-copies"},
 		]
 		source: {section: "読み取り専用の起動", lines: [203]}
 	}
