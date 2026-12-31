@@ -48,7 +48,7 @@ const TITLES: Record<string, string> = {
   "new-node-page": "新しいノードの希望するページ番号",
   underflow: "アンダーフロー",
   "merge-threshold": "マージの閾値",
-  "no-redistribute": "兄弟ノードとデータ量をそろえる操作",
+  "no-redistribute": "データ量をそろえる操作が無いこと",
   "scan-backward-latch-left-first": "逆順の走査でラッチを取る順",
   "scan-backward-read-left": "左のリーフノードのページ番号の読み方",
   "scan-backward-count-changed": "ページの変更回数が違うときの探し直し",

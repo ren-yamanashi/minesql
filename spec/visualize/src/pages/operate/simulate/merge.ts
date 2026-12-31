@@ -61,13 +61,15 @@ function lift(trace: Trace, id: string, before: string[]): void {
   });
 }
 
+const NO_RESERVE = "このシミュレーションは、予約 (ページディレクトリに見込む大きさ) を 0 マスとして扱う";
+
 function reasonFor(node: TreeNode, sibling: TreeNode, side: string): string {
-  return `${side}の兄弟ノードの${pageText(sibling)} のレコードは ${usedIn(sibling)} マスで、${usedIn(node)} マスを足しても ${CAPACITY} マスに収まる`;
+  return `${side}の兄弟ノードの${pageText(sibling)} のレコードは ${usedIn(sibling)} マスで、${pageText(node)} の ${usedIn(node)} マスを足しても ${CAPACITY} マスに収まる。${NO_RESERVE}`;
 }
 
 function reasonAgainst(node: TreeNode, sibling: TreeNode | undefined, side: string): string {
   if (sibling === undefined) return `${side}の兄弟ノードは無い`;
-  return `${side}の兄弟ノードの${pageText(sibling)} のレコードは ${usedIn(sibling)} マスで、${usedIn(node)} マスを足すと ${CAPACITY} マスを超えるのでマージできない`;
+  return `${side}の兄弟ノードの${pageText(sibling)} へはマージできない。${pageText(sibling)} の ${usedIn(sibling)} マスに${pageText(node)} の ${usedIn(node)} マスを足すと、${CAPACITY} マスを超える。${NO_RESERVE}`;
 }
 
 /** Packs the sibling when the records only fit after that. */
