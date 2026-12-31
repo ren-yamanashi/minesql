@@ -213,7 +213,7 @@ rationales: {
 			{to: "rules.lock-per-page"},
 			{to: "elements.lock.rowLock", part: "attributes.ビットマップ"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [448]}
+		source: {section: "MySQL の設計の要点", lines: [449]}
 	}
 	"implicit-first": {
 		of:    "lock.implicitLock"
@@ -227,7 +227,7 @@ rationales: {
 			{to: "rules.modified-implicit"},
 			{to: "rules.convert-implicit"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [449]}
+		source: {section: "MySQL の設計の要点", lines: [450]}
 	}
 	"next-key-stops-insert": {
 		of:      "lock.rowLock"
@@ -238,7 +238,7 @@ rationales: {
 			{to: "rules.read-lock-kind"},
 			{to: "flows.insert"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [450, 451]}
+		source: {section: "MySQL の設計の要点", lines: [451, 452]}
 	}
 	"keep-gap-lock": {
 		of:    "lock.rowLock"
@@ -247,7 +247,7 @@ rationales: {
 			{to: "rules.inherit-on-remove"},
 			{to: "responsibilities.inherit-gap-lock"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [452]}
+		source: {section: "MySQL の設計の要点", lines: [453]}
 	}
 	"insert-intention-concurrent": {
 		of:      "lock.rowLock"
@@ -257,7 +257,7 @@ rationales: {
 			{to: "elements.lock.rowLock", part: "kinds.挿入意図ロック"},
 			{to: "rules.kind-conflict", part: "rows.どの要求"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [453]}
+		source: {section: "MySQL の設計の要点", lines: [454]}
 	}
 	"detect-in-background": {
 		of:    "lock.backgroundThread"
@@ -266,7 +266,7 @@ rationales: {
 			{to: "responsibilities.deadlock-detection"},
 			{to: "flows.wait-and-detect"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [454]}
+		source: {section: "MySQL の設計の要点", lines: [455]}
 	}
 	"grant-heavy-first": {
 		of:      "lock.weight"
@@ -276,7 +276,7 @@ rationales: {
 			{to: "rules.weight"},
 			{to: "flows.grant"},
 		]
-		source: {section: "MySQL の設計の要点", lines: [455]}
+		source: {section: "MySQL の設計の要点", lines: [456]}
 	}
 	"same-as-innodb": {
 		of:    "lock"
@@ -292,7 +292,7 @@ rationales: {
 			{to: "responsibilities.no-skip-locked-nowait", from: "notes.2"},
 			{to: "rules.auto-inc-mode-fixed", from: "notes.2"},
 		]
-		source:           {section: "MineSQL の設計の要点", lines: [459, 460, 461]}
+		source:           {section: "MineSQL の設計の要点", lines: [460, 461, 462]}
 		differsFromMySQL: ["notes.1", "notes.2"]
 	}
 }

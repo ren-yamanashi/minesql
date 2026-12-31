@@ -66,7 +66,7 @@ rules: {
 		]
 		source: [
 			{section: "待機キューと待ちスロット", lines: [163, 164]},
-			{section: "ロック待ちとデッドロックの検出", lines: [391]},
+			{section: "ロック待ちとデッドロックの検出", lines: [392]},
 		]
 	}
 	"lock-config": {
@@ -200,7 +200,7 @@ rules: {
 			{to: "terms.snapshot", from: "conditions.1"},
 			{to: "rules.victim"},
 		]
-		source: {section: "ロック待ちとデッドロックの検出", lines: [378, 379, 381, 382]}
+		source: {section: "ロック待ちとデッドロックの検出", lines: [379, 380, 382, 383]}
 	}
 	"same-slot": {
 		of:    "lock.waitSlot"
@@ -212,7 +212,7 @@ rules: {
 			{to: "rules.confirm-candidate", part: "conditions.1", as: "refines"},
 			{to: "elements.lock.waitSlot", part: "attributes.予約番号"},
 		]
-		source: {section: "ロック待ちとデッドロックの検出", lines: [379, 380]}
+		source: {section: "ロック待ちとデッドロックの検出", lines: [380, 381]}
 	}
 	"victim": {
 		of:         "lock.backgroundThread"
@@ -236,7 +236,7 @@ rules: {
 			{to: "terms.wait-target", from: "notes.2"},
 			{to: "rules.no-table-lock", from: "notes.3"},
 		]
-		source:           {section: "ロック待ちとデッドロックの検出", lines: [383, 384, 385, 386, 387, 388, 389]}
+		source:           {section: "ロック待ちとデッドロックの検出", lines: [384, 385, 386, 387, 388, 389, 390]}
 		differsFromMySQL: ["statement", "notes.3", "notes.4"]
 		inMySQL: [
 			{part: "notes.3", text: "和にテーブルロックの数も入れる"},
@@ -252,7 +252,7 @@ rules: {
 			{to: "rules.victim"},
 			{to: "responsibilities.deadlock-detection", as: "refines"},
 		]
-		source: {section: "ロック待ちとデッドロックの検出", lines: [390]}
+		source: {section: "ロック待ちとデッドロックの検出", lines: [391]}
 	}
 	"cancel-waiting": {
 		of:    "lock.backgroundThread"
@@ -269,7 +269,7 @@ rules: {
 			{to: "elements.lock.waitQueue"},
 			{to: "rules.grant-on-cancel", from: "then.2"},
 		]
-		source: {section: "ロック待ちとデッドロックの検出", lines: [392, 393]}
+		source: {section: "ロック待ちとデッドロックの検出", lines: [393, 394]}
 	}
 }
 
@@ -361,7 +361,7 @@ flows: {
 			{to: "responsibilities.lock-wait", as: "refines"},
 			{to: "responsibilities.deadlock-detection", as: "refines"},
 		]
-		source: {section: "ロック待ちとデッドロックの検出", lines: [357, 358, 359, 360, 361, 362, 363, 364, 366, 367, 368]}
+		source: {section: "ロック待ちとデッドロックの検出", lines: [358, 359, 360, 361, 362, 363, 364, 365, 367, 368, 369]}
 	}
 	"find-cycle": {
 		of:   "lock.backgroundThread"
@@ -429,6 +429,6 @@ flows: {
 			{to: "rules.victim"},
 			{to: "rules.victim-weight"},
 		]
-		source: {section: "ロック待ちとデッドロックの検出", lines: [372, 373, 374, 375, 376, 377, 394, 395, 396, 397, 398, 399, 400, 401, 402]}
+		source: {section: "ロック待ちとデッドロックの検出", lines: [373, 374, 375, 376, 377, 378, 395, 396, 397, 398, 399, 400, 401, 402, 403]}
 	}
 }
