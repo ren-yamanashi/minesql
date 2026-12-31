@@ -15,7 +15,7 @@ import {
   undoPageOf,
   type UndoState,
 } from "../server";
-import { applyRedo, collect, repair } from "./apply";
+import { applyRedo, repair } from "./apply";
 import { namesOf } from "./redo";
 import { Trace } from "./trace";
 import { writePages } from "./write";
@@ -82,7 +82,6 @@ export function startUp(disk: Disk): Trace {
       rules: ["prepare-on-needed"],
     });
     repair(trace);
-    collect(trace);
     applyRedo(trace);
   }
   const dirty = dirtyPages(trace.memory);

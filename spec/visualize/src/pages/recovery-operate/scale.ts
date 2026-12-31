@@ -9,6 +9,14 @@ export const CHANGES = 4;
 export const FIRST_LSN = 1000;
 /** The bytes of a redo log record. */
 export const RECORD = 10;
+/** The pages that the buffer pool has room for. */
+export const POOL_PAGES = 6;
+/** The bytes of a page. */
+export const PAGE_BYTES = 40;
+/** The pages of the buffer pool that the hash of a startup leaves free. */
+export const RESERVED_PAGES = Math.min(POOL_PAGES / 2, 256);
+/** The redo log records that the hash of a startup takes before the startup applies them. */
+export const HASH_LIMIT = (PAGE_BYTES * (POOL_PAGES - RESERVED_PAGES)) / RECORD;
 
 /** What this page leaves out or fixes, against the specification. */
 export const scaled: { name: string; real: string; here: string }[] = [
@@ -79,8 +87,8 @@ export const scaled: { name: string; real: string; here: string }[] = [
   },
   {
     name: "ハッシュの大きさの上限",
-    real: "上限を超えたら、集めた分をいったん適用する",
-    here: "省く。上限を超えないものとして扱う",
+    real: "上限は、設定したバッファプールの大きさで決まる。ハッシュの大きさは、読んだログブロックのまとまりを解析するたびに上限と比べる",
+    here: `バッファプールを ${POOL_PAGES} ページ、ページの大きさを ${PAGE_BYTES} バイトとする。上限は、redo ログレコード ${HASH_LIMIT} 個分の ${HASH_LIMIT * RECORD} バイトになる。mini-transaction を 1 つ読むたびに比べる`,
   },
   {
     name: "行の挿入と削除",
