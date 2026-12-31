@@ -87,25 +87,25 @@
     "pages": ["transaction-overview", "transaction-operate"]
   },
   "responsibilities.no-two-phase-commit": {
-    "reason": "Not shown yet: the pages show what a transaction of MineSQL does, without the functions of MySQL that it lacks"
+    "pages": ["transaction-questions"]
   },
   "responsibilities.no-named-savepoint": {
-    "reason": "Not shown yet: the overview says that a savepoint is that of the start of a statement alone, without the statements of MySQL for the ones with a name"
+    "pages": ["transaction-questions"]
   },
   "responsibilities.no-access-mode": {
-    "reason": "Not shown yet: the pages show what a transaction of MineSQL does, without the functions of MySQL that it lacks"
+    "pages": ["transaction-questions"]
   },
   "responsibilities.no-high-priority": {
-    "reason": "Not shown yet: the pages show what a transaction of MineSQL does, without the functions of MySQL that it lacks"
+    "pages": ["transaction-questions"]
   },
   "responsibilities.no-commit-concurrency": {
-    "reason": "Not shown yet: the pages show what a transaction of MineSQL does, without the functions of MySQL that it lacks"
+    "reason": "Not shown yet: the question about the differences from MySQL names other functions that MineSQL lacks, without the limit on the number of transactions that commit at the same time"
   },
   "rationales.start-read-only": {
     "pages": ["transaction-questions"]
   },
   "rationales.commit-by-undo-state": {
-    "reason": "Not shown yet: the pages show that a commit rewrites the state of the undo log, without that the redo log holds no record of a commit"
+    "pages": ["redo-questions"]
   },
   "rationales.release-before-sync": {
     "pages": ["transaction-overview", "transaction-operate"]
@@ -117,7 +117,7 @@
     "pages": ["transaction-overview"]
   },
   "rationales.same-as-innodb": {
-    "reason": "Not shown yet: the pages show how a transaction works, without the statement that it works as in InnoDB"
+    "pages": ["transaction-questions"]
   },
   "flows.commit": {
     "pages": ["transaction-overview", "transaction-operate"]
@@ -156,7 +156,7 @@
     "pages": ["transaction-overview", "transaction-operate"]
   },
   "rules.statement-savepoint-only": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.commit-at-statement-end": {
     "pages": ["transaction-operate", "transaction-questions"]
@@ -171,7 +171,7 @@
     "reason": "Left out: the simulation says that it leaves out what else the end of a statement does, with the count for AUTO_INCREMENT"
   },
   "rules.states": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.committed-state": {
     "pages": ["transaction-overview", "transaction-operate"]
@@ -207,10 +207,10 @@
     "pages": ["transaction-overview", "transaction-operate"]
   },
   "rules.switch-by-operation": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.switch-before-row-lock": {
-    "pages": ["transaction-overview", "transaction-operate"]
+    "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
   },
   "rules.switch-steps": {
     "pages": ["transaction-overview", "transaction-operate", "transaction-questions"]
