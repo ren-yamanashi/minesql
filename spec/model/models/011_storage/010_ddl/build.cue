@@ -112,15 +112,15 @@ rules: {
 		expression: "構築に使うメモリの大きさ / (走査のスレッドの数 × 作るインデックスの数)"
 		notes: [
 			"エントリーを集めるメモリは、走査のスレッドごと、作るインデックスごとに持つ",
-			"エントリーを集めるメモリの大きさは、ページの大きさより小さくはしない",
+			"割った値がページの大きさより小さいときは、ページの大きさにする",
 		]
-		quantities: [{part: "notes.2", subject: "エントリーを集めるメモリの大きさ", op: ">=", value: "ページの大きさ"}]
 		links: [
 			{to: "flows.build-index", part: "steps.scan", as: "refines"},
 			{to: "flows.build-index", part: "steps.load-in-scan-order"},
 			{to: "rules.write-sorted-run"},
 			{to: "rules.build-defaults", part: "rows.構築に使うメモリの大きさ", from: "expression"},
 			{to: "rules.build-config", from: "expression"},
+			{to: "rules.build-threads", from: "expression"},
 		]
 		source: {section: "インデックスの構築", lines: [331, 332]}
 	}
