@@ -38,7 +38,8 @@ export class ByRules {
         : [
             "start",
             ...times(batches.length, "scan"),
-            ...times(Math.ceil(Math.log2(batches.length)), "merge"),
+            // The flow goes through the merge also when each file has one run
+            ...times(Math.max(1, Math.ceil(Math.log2(batches.length))), "merge"),
             ...times(ROWS.length, "load"),
             "finish",
             "flush",
@@ -49,9 +50,35 @@ export class ByRules {
     return this.kind === "same order" ? 1 : this.settings.threads;
   }
 
-  /** Rule `build-memory`, for the only index: the entries that a thread holds at most. */
-  get memory(): number {
+  /** Rule `build-share`, for the only index, in KiB. */
+  private get share(): number {
     return this.settings.memory / this.threads;
+  }
+
+  /** Rule `build-io-buffer`: the row for the share, and the size in KiB. */
+  get buffer(): { row: string; kib: number } {
+    const bounds: [number, number][] = [
+      [2048, 1024],
+      [1024, 512],
+      [512, 128],
+      [256, 64],
+      [65, 32],
+      [0, 16 / 2 + 4],
+    ];
+    const at = bounds.findIndex(([from]) => this.share >= from);
+    return { row: `rows.${bounds.length - at}`, kib: bounds[at][1] };
+  }
+
+  /** Rule `build-memory`: the row for the share. */
+  get memoryRow(): string {
+    if (this.share < 16) return "cases.1";
+    return this.share <= 64 && this.share < this.buffer.kib * 2 ? "cases.2" : "otherwise";
+  }
+
+  /** Rule `build-memory`: the whole entries that a thread holds at most. */
+  get memory(): number {
+    const kib = { "cases.1": 16, "cases.2": this.share }[this.memoryRow] ?? this.share - this.buffer.kib;
+    return Math.floor((kib * 1024) / this.settings.size);
   }
 
   apply({ kind }: Operation): void {

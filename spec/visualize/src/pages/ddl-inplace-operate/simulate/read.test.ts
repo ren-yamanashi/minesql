@@ -155,6 +155,28 @@ describe("read", { timeout: 60_000 }, () => {
     expect(frames.at(-2)?.note).toContain("MySQL は、行ログの最大の ID だけで判定する");
   });
 
+  // MySQL judges by the ID of the DDL too when that of the row log is smaller. No operation leads to a smaller one
+  it.each<[number, boolean]>([
+    [102, true],
+    [100, false],
+  ])("says that MySQL would use the index when the row log has the ID %i: %s", (rowLogId, expected) => {
+    // GIVEN a Read View that sees every ID but that of the DDL
+    const committed = after(startServer(), times(7));
+    const server: Server = {
+      ...committed,
+      index: committed.index && { ...committed.index, rowLogId },
+      reader: { view: { lowLimit: 103, upLimit: 101, open: [101] } },
+    };
+
+    // WHEN
+    const frames = run(server, readTable);
+
+    // THEN
+    expect(frames.at(-1)?.server.reader?.usability).toMatchObject({ isVisible: false, isRowLogIdVisible: true });
+    expect(rulesOf(frames)).toEqual(UNUSABLE);
+    expect(frames[0].note?.includes("MySQL は、行ログの最大の ID だけで判定する")).toBe(expected);
+  });
+
   it("keeps on the index the ID of an insertion that the row log had before the scan ended", () => {
     // GIVEN
     const insert: Operation = { by: "T1", kind: "insert", key: 50, value: 18 };

@@ -45,7 +45,7 @@ describe("reservedSpace", () => {
     ["secondary", 10, 14745],
   ])("of a %s with the fill factor %i is %i bytes", (kind, fill, expected) => {
     // WHEN
-    const reserved = reservedSpace({ kind, settings: { fill, threads: 2, size: 500, memory: 6 } });
+    const reserved = reservedSpace({ kind, settings: { fill, threads: 2, size: 500, memory: 32 } });
 
     // THEN
     expect(reserved).toBe(expected);

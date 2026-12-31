@@ -21,6 +21,8 @@ flows: {
 				links: [
 					{to: "elements.btree"},
 					{to: "rules.keep-scan-order"},
+					{to: "rules.release-filling-page"},
+					{to: "rules.list-filling-page"},
 					{to: "rules.bulk-load-no-redo"},
 					{to: "rules.next-page"},
 					{to: "rules.add-node-pointer"},
@@ -87,7 +89,7 @@ flows: {
 			{to: "rules.build-threads"},
 			{to: "rules.flush-before-apply"},
 		]
-		source: {section: "インデックスの構築", lines: [336, 337, 341, 343, 344, 349, 353, 354, 355]}
+		source: {section: "インデックスの構築", lines: [361, 362, 378, 380, 381, 386, 394, 395, 396]}
 	}
 }
 
@@ -102,27 +104,80 @@ rules: {
 			{to: "flows.build-index", part: "steps.scan", as: "refines"},
 			{to: "rules.build-memory", from: "when"},
 		]
-		source: {section: "インデックスの構築", lines: [338]}
+		source: {section: "インデックスの構築", lines: [363]}
 	}
 	"build-memory": {
-		of:         "ddl"
-		shape:      "formula"
-		on:         "走査でエントリーをメモリに集める"
-		name:       "エントリーを集めるメモリの大きさの上限"
-		expression: "構築に使うメモリの大きさ / (走査のスレッドの数 × 作るインデックスの数)"
-		notes: [
-			"エントリーを集めるメモリは、走査のスレッドごと、作るインデックスごとに持つ",
-			"割った値がページの大きさより小さいときは、ページの大きさにする",
+		of:    "ddl"
+		shape: "ordered-trial"
+		on:    "エントリーを集めるメモリの大きさ"
+		cases: [
+			{when: "割った値がページの大きさより小さい", then: "ページの大きさにする"},
+			{when: "割った値が、64 KiB 以下で、入出力のバッファの 2 倍より小さい", then: "割った値から入出力のバッファの大きさを引かず、割った値にする"},
 		]
+		otherwise: "割った値から、一時ファイルへの入出力のバッファの大きさを引いた値にする"
+		notes:     ["エントリーを集めるメモリは、走査のスレッドごと、作るインデックスごとに持つ"]
+		quantities: [
+			{part: "cases.1", subject: "割った値", op: "<", value: "ページの大きさ"},
+			{part: "cases.2", subject: "割った値", op: "<=", value: 64, unit: "KiB"},
+			{part: "cases.2", subject: "割った値", op: "<", value: "入出力のバッファの大きさ × 2"},
+			{part: "otherwise", subject: "エントリーを集めるメモリの大きさ", value: "割った値 − 入出力のバッファの大きさ"},
+		]
+		examples: [{
+			part:  "otherwise"
+			given: "構築に使うメモリが 1 MiB、走査のスレッドが 4、作るインデックスが 1 つ"
+			steps: [
+				{subject: "割った値", expression: "1 MiB / (4 × 1)", equals: "256 KiB"},
+				{subject: "エントリーを集めるメモリの大きさ", expression: "256 KiB − 64 KiB", equals: "192 KiB"},
+			]
+			result: "192 KiB にする"
+		}]
 		links: [
 			{to: "flows.build-index", part: "steps.scan", as: "refines"},
 			{to: "flows.build-index", part: "steps.load-in-scan-order"},
+			{to: "rules.build-share", from: "cases.1"},
+			{to: "rules.build-share", from: "cases.2"},
+			{to: "rules.build-share", from: "otherwise"},
+			{to: "rules.build-io-buffer", from: "cases.2"},
+			{to: "rules.build-io-buffer", from: "otherwise"},
 			{to: "rules.write-sorted-run"},
+		]
+		source: {section: "インデックスの構築", lines: [364, 366, 367, 368, 369, 376, 377]}
+	}
+	"build-share": {
+		of:         "ddl"
+		shape:      "formula"
+		on:         "エントリーを集めるメモリの大きさの計算"
+		name:       "割った値"
+		expression: "構築に使うメモリの大きさ / (走査のスレッドの数 × 作るインデックスの数)"
+		links: [
+			{to: "rules.build-memory"},
 			{to: "rules.build-defaults", part: "rows.構築に使うメモリの大きさ", from: "expression"},
 			{to: "rules.build-config", from: "expression"},
 			{to: "rules.build-threads", from: "expression"},
 		]
-		source: {section: "インデックスの構築", lines: [339, 340]}
+		source: {section: "インデックスの構築", lines: [365]}
+	}
+	"build-io-buffer": {
+		of:     "ddl"
+		shape:  "lookup"
+		on:     "エントリーを集めるメモリの大きさの計算"
+		name:   "一時ファイルへの入出力のバッファの大きさ"
+		keys:   ["割った値"]
+		values: ["入出力のバッファの大きさ"]
+		rows: [
+			{key: ["64 KiB 以下"], value: ["ページの大きさの半分に 4 KiB を足した大きさ"]},
+			{key: ["64 KiB を超え、256 KiB 未満"], value: ["32 KiB"]},
+			{key: ["256 KiB 以上 512 KiB 未満"], value: ["64 KiB"]},
+			{key: ["512 KiB 以上 1 MiB 未満"], value: ["128 KiB"]},
+			{key: ["1 MiB 以上 2 MiB 未満"], value: ["512 KiB"]},
+			{key: ["2 MiB 以上"], value: ["1 MiB"]},
+		]
+		links: [
+			{to: "rules.build-share"},
+			{to: "rules.build-memory"},
+			{to: "elements.ddl.buildFile"},
+		]
+		source: {section: "インデックスの構築", lines: [367, 370, 371, 372, 373, 374, 375]}
 	}
 	"merge-runs": {
 		of:        "ddl.buildFile"
@@ -137,7 +192,7 @@ rules: {
 			{to: "flows.build-index", part: "steps.sort", as: "refines"},
 			{to: "rules.write-sorted-run", as: "follows"},
 		]
-		source: {section: "インデックスの構築", lines: [341]}
+		source: {section: "インデックスの構築", lines: [378]}
 	}
 	"build-duplicate-key": {
 		of:    "ddl.buildFile"
@@ -150,7 +205,7 @@ rules: {
 			{to: "rules.write-sorted-run"},
 			{to: "rules.merge-runs"},
 		]
-		source: {section: "インデックスの構築", lines: [342]}
+		source: {section: "インデックスの構築", lines: [379]}
 	}
 	"add-node-pointer": {
 		of:     "ddl"
@@ -169,7 +224,7 @@ rules: {
 			{to: "rules.next-page", from: "rows.ページを終えて次のページに移るとき"},
 			{to: "elements.btree"},
 		]
-		source: {section: "インデックスの構築", lines: [344, 345, 346]}
+		source: {section: "インデックスの構築", lines: [381, 382, 383]}
 	}
 	"copy-to-root": {
 		of:        "ddl"
@@ -183,7 +238,7 @@ rules: {
 			{to: "rules.add-node-pointer", part: "rows.すべてのエントリーを入れた後", as: "follows"},
 			{to: "elements.btree"},
 		]
-		source: {section: "インデックスの構築", lines: [344, 347]}
+		source: {section: "インデックスの構築", lines: [381, 384]}
 	}
 	"build-threads": {
 		of:        "ddl"
@@ -199,7 +254,7 @@ rules: {
 			{to: "rules.build-defaults"},
 			{to: "rules.keep-scan-order", from: "exceptions.1"},
 		]
-		source: {section: "インデックスの構築", lines: [348, 350]}
+		source: {section: "インデックスの構築", lines: [385, 387]}
 	}
 	"keep-scan-order": {
 		of:         "ddl"
@@ -215,7 +270,39 @@ rules: {
 			{to: "elements.ddl.buildFile"},
 			{to: "elements.btree"},
 		]
-		source: {section: "インデックスの構築", lines: [349, 350]}
+		source: {section: "インデックスの構築", lines: [386, 387]}
+	}
+	"release-filling-page": {
+		of:    "ddl"
+		shape: "reaction"
+		on:    "主キーの順が変わらない作り直しで、走査したエントリーをメモリに集める"
+		when:  "メモリがいっぱいになるたび"
+		then:  ["メモリのエントリーを挿入する", "埋めている途中のリーフノードのページのラッチを解放する"]
+		notes: ["走査の終わりの挿入の後は、解放せずに一括ロードを終える"]
+		latches: [
+			{part: "then", action: "release", on: "埋めている途中のリーフノードのページ", at: "メモリのエントリーを挿入した後"},
+			{action: "acquire", on: "解放したページ", at: "次のエントリーを挿入する前"},
+		]
+		links: [
+			{to: "flows.build-index", part: "steps.load-in-scan-order", as: "refines"},
+			{to: "rules.keep-scan-order", as: "refines"},
+			{to: "rules.build-memory", from: "when"},
+			{to: "elements.btree"},
+		]
+		source: {section: "インデックスの構築", lines: [388, 389, 391]}
+	}
+	"list-filling-page": {
+		of:    "ddl"
+		shape: "reaction"
+		on:    "主キーの順が変わらない作り直しで、埋めている途中のリーフノードのページのラッチを解放する"
+		when:  "ページを作ってから最初の解放である"
+		then:  "そのページをフラッシュリストに入れる"
+		links: [
+			{to: "rules.release-filling-page", as: "refines"},
+			{to: "rules.bulk-load-no-redo"},
+			{to: "elements.buffer"},
+		]
+		source: {section: "インデックスの構築", lines: [390]}
 	}
 	"bulk-load-no-redo": {
 		of:         "ddl"
@@ -229,7 +316,7 @@ rules: {
 			{to: "elements.redo"},
 			{to: "elements.buffer"},
 		]
-		source: {section: "インデックスの構築", lines: [351, 352]}
+		source: {section: "インデックスの構築", lines: [392, 393]}
 	}
 	"fill-factor": {
 		of:        "ddl"
@@ -251,7 +338,7 @@ rules: {
 			{to: "rules.build-config"},
 			{to: "rules.add-node-pointer", from: "notes.2"},
 		]
-		source: {section: "インデックスの構築", lines: [356, 357, 358]}
+		source: {section: "インデックスの構築", lines: [397, 398, 399]}
 	}
 	"next-page": {
 		of:    "ddl"
@@ -279,7 +366,7 @@ rules: {
 			{to: "rules.reserved-space", from: "cases.3"},
 			{to: "elements.btree", from: "notes.2"},
 		]
-		source: {section: "インデックスの構築", lines: [359, 360, 361, 362]}
+		source: {section: "インデックスの構築", lines: [400, 401, 402, 403]}
 	}
 	"reserved-space": {
 		of:         "ddl"
@@ -315,7 +402,7 @@ rules: {
 			{to: "rules.fill-factor"},
 			{to: "rules.next-page", part: "cases.3"},
 		]
-		source: {section: "インデックスの構築", lines: [363, 364, 365, 366, 367, 368]}
+		source: {section: "インデックスの構築", lines: [404, 405, 406, 407, 408, 409]}
 	}
 	"build-defaults": {
 		of:     "ddl"
@@ -332,14 +419,14 @@ rules: {
 			{part: "rows.構築のスレッドの数", subject: "構築のスレッドの数の既定", value: 4},
 		]
 		links:  [{to: "rules.build-config"}]
-		source: {section: "インデックスの構築", lines: [369]}
+		source: {section: "インデックスの構築", lines: [410]}
 	}
 	"build-file-directory": {
 		of:        "ddl.buildFile"
 		shape:     "invariant"
 		statement: "一時ファイルは、設定で指定したディレクトリか、サーバーの一時ディレクトリに置く"
 		links:     [{to: "rules.build-config"}]
-		source:    {section: "インデックスの構築", lines: [370]}
+		source:    {section: "インデックスの構築", lines: [411]}
 	}
 	"build-config": {
 		of:        "ddl"
@@ -351,7 +438,7 @@ rules: {
 			{to: "rules.build-threads"},
 			{to: "rules.build-file-directory"},
 		]
-		source:           {section: "インデックスの構築", lines: [372, 373]}
+		source:           {section: "インデックスの構築", lines: [413, 414]}
 		differsFromMySQL: true
 		inMySQL:          [{text: "システム変数またはセッション変数で持つ"}]
 	}
@@ -366,7 +453,7 @@ rules: {
 			{to: "elements.server"},
 			{to: "rules.copy-insert", as: "precedes"},
 		]
-		source: {section: "COPY の中間テーブル", lines: [378]}
+		source: {section: "COPY の中間テーブル", lines: [419]}
 	}
 	"copy-insert": {
 		of:        "ddl.copyMark"
@@ -378,7 +465,7 @@ rules: {
 			{to: "elements.undo"},
 			{to: "elements.lock"},
 		]
-		source: {section: "COPY の中間テーブル", lines: [379]}
+		source: {section: "COPY の中間テーブル", lines: [420]}
 	}
 	"clear-copy-mark": {
 		of:        "ddl.copyMark"
@@ -391,6 +478,6 @@ rules: {
 			{to: "elements.server"},
 			{to: "rules.copy-insert", as: "follows"},
 		]
-		source: {section: "COPY の中間テーブル", lines: [380]}
+		source: {section: "COPY の中間テーブル", lines: [421]}
 	}
 }

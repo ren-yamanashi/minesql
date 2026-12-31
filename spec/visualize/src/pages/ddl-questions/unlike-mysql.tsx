@@ -94,12 +94,20 @@ export const unlikeMysql: Answer = {
       when: "ALTER TABLE の方式",
       then: "外部キーは常に COPY で足し、主キーを消すだけの変更はエラーにする",
       figure: (
-        <Versus differences={[stated("ADD FOREIGN KEY の方式", "add-foreign-key"), dropPrimaryKey(), largerRow()]} />
+        <Versus
+          differences={[
+            stated("ADD FOREIGN KEY の方式", "add-foreign-key"),
+            stated("外部キーのカラムと参照先のカラムの型が合う条件", "matching-types", { part: "statement" }),
+            dropPrimaryKey(),
+            largerRow(),
+          ]}
+        />
       ),
       effect:
         "外部キーの検査を無効にする設定を持たないので、既存の行を必ず検査する。主キーは必須にする。INSTANT にする行の大きさの上限は、テーブルの作成と同じにする",
       details: [
         { rule: "add-foreign-key" },
+        { rule: "matching-types" },
         { rule: "drop-primary-key" },
         { rule: "instant-fallback", part: "cases.5" },
       ],

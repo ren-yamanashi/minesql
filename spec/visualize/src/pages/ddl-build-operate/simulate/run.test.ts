@@ -58,7 +58,13 @@ const SCENES = [
   "build-threads",
   "build-threads/exceptions.1",
   "build-defaults/rows.1",
-  "build-memory",
+  "build-share",
+  "build-io-buffer/rows.1",
+  "build-io-buffer/rows.4",
+  "build-io-buffer/rows.5",
+  "build-memory/cases.1",
+  "build-memory/cases.2",
+  "build-memory/otherwise",
   "write-sorted-run",
   "build-file-directory",
   "merge-runs",
@@ -115,7 +121,8 @@ describe("run", { timeout: 60_000 }, () => {
         const held = threads.map(({ memory }) => memory.length);
 
         // THEN
-        expect(shown.some(({ rule }) => rule === "build-memory")).toBe(isScan);
+        const parts = shown.filter(({ rule }) => rule === "build-memory").map(({ part }) => part);
+        expect(parts).toEqual(isScan ? [expected.memoryRow] : []);
         if (!isScan) continue;
         expect(held).toEqual(left.map((count) => Math.min(count, expected.memory)));
         if (server.kind !== "same order") expect(note?.includes("いっぱい")).toBe(held[0] === expected.memory);
@@ -123,39 +130,55 @@ describe("run", { timeout: 60_000 }, () => {
     });
   });
 
+  it("shows at the start how the memory of the build is divided, and the buffer for the share", () => {
+    return everyOperation(({ before, frames, expected }) => {
+      // GIVEN
+      if (before.next !== "start") return;
+
+      // THEN
+      expect(frames[0].rules?.slice(-2)).toEqual([
+        { rule: "build-share" },
+        { rule: "build-io-buffer", part: expected.buffer.row },
+      ]);
+    });
+  });
+
   // The setting is divided among the threads of the scan, of which a rebuild that keeps the order has one
   it.each<[Kind, 1 | 2, Memory, number[][]]>([
-    ["secondary", 1, 4, [[4, 4, 4]]],
-    ["secondary", 1, 6, [[6, 6]]],
-    ["secondary", 1, 8, [[8, 4]]],
+    ["secondary", 1, 24, [[4, 4, 4]]],
+    ["secondary", 1, 32, [[6, 6]]],
+    ["secondary", 1, 40, [[9, 3]]],
+    ["secondary", 1, 48, [[12]]],
+    ["secondary", 1, 1024, [[12]]],
     [
       "secondary",
       2,
-      4,
+      24,
       [
-        [2, 2, 2],
-        [2, 2, 2],
+        [5, 1],
+        [5, 1],
       ],
     ],
     [
       "new order",
       2,
-      6,
+      32,
       [
-        [3, 3],
-        [3, 3],
+        [5, 1],
+        [5, 1],
       ],
     ],
+    ["secondary", 2, 40, [[6], [6]]],
     [
       "secondary",
       2,
-      8,
+      48,
       [
         [4, 2],
         [4, 2],
       ],
     ],
-  ])("writes for a %s with %i threads and the memory of %i entries the runs %j", (kind, threads, memory, sizes) => {
+  ])("writes for a %s with %i threads and the memory of %i KiB the runs %j", (kind, threads, memory, sizes) => {
     // WHEN
     const server = after(startServer(kind, { ...DEFAULT_SETTINGS, threads, memory }), times(2, stage));
 
@@ -165,8 +188,8 @@ describe("run", { timeout: 60_000 }, () => {
 
   it("says that a run without another to merge with stays as it is", () => {
     // GIVEN
-    const scanned = [4, 6].map((memory) =>
-      after(startServer("secondary", { ...DEFAULT_SETTINGS, memory: memory as Memory }), times(2, stage)),
+    const scanned = ([24, 32] as const).map((memory) =>
+      after(startServer("secondary", { ...DEFAULT_SETTINGS, threads: 1, memory }), times(2, stage)),
     );
 
     // WHEN
@@ -174,6 +197,18 @@ describe("run", { timeout: 60_000 }, () => {
 
     // THEN
     expect(notes).toEqual([true, false]);
+  });
+
+  it("says that nothing is merged when the memory of each thread has held all its entries, and only then", () => {
+    return everyOperation(({ before, frames }) => {
+      // GIVEN
+      if (before.next !== "merge") return;
+
+      // THEN
+      const isSingle = before.threads.every(({ runs }) => runs.length === 1);
+      expect(frames[0].text?.includes("マージせずに済む")).toBe(isSingle);
+      if (isSingle) expect(frames.at(-1)?.server).toEqual({ ...before, next: "load" });
+    });
   });
 
   it("writes the sorted memory of each thread to its file, and merges the runs two at a time", () => {
@@ -495,8 +530,12 @@ describe("run", { timeout: 60_000 }, () => {
       const frames = of("2 つのスレッドで走査し、マージしてから入れる");
 
       // THEN
-      const scanned = ["build-threads build-memory build-defaults/rows.1", "write-sorted-run build-file-directory"];
-      expect(rulesOf(frames).slice(0, 6)).toEqual(["build-config build-threads", ...scanned, ...scanned, "merge-runs"]);
+      const started = "build-config build-threads build-share build-io-buffer/rows.1";
+      const scanned = [
+        "build-threads build-memory/cases.2 build-defaults/rows.1",
+        "write-sorted-run build-file-directory",
+      ];
+      expect(rulesOf(frames).slice(0, 6)).toEqual([started, ...scanned, ...scanned, "merge-runs"]);
       expect(frames.slice(2, 6).map(({ server }) => server.threads.map(({ runs }) => runs.length))).toEqual([
         [1, 1],
         [1, 1],
@@ -540,9 +579,9 @@ describe("run", { timeout: 60_000 }, () => {
       const frames = of("割合 100 で、主キーの順が変わらない作り直し");
 
       // THEN
-      const SCANNED = "keep-scan-order build-threads/exceptions.1 build-memory";
+      const SCANNED = "keep-scan-order build-threads/exceptions.1 build-memory/otherwise";
       expect(groupsOf(rulesOf(frames))).toEqual([
-        ["build-config keep-scan-order", 1],
+        ["build-config keep-scan-order build-share build-io-buffer/rows.1", 1],
         [SCANNED, 1],
         [FIRST_FULL, 1],
         [FEW, 2],

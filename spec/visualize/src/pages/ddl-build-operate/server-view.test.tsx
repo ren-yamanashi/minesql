@@ -38,17 +38,31 @@ describe("ServerView", { timeout: 60_000 }, () => {
   });
 
   it.each([
-    ["secondary", "8 / (スレッド 2 × インデックス 1) = エントリー 4 件分"],
-    ["same order", "8 / (スレッド 1 × インデックス 1) = エントリー 8 件分"],
-  ] as const)("shows for a %s how the memory of the build is divided: %s", (kind, expected) => {
+    [
+      "secondary",
+      24,
+      "24 KiB / (スレッド 2 × インデックス 1) = 12 KiB",
+      "16 KiB (割った値が、ページの大きさより小さい",
+    ],
+    [
+      "secondary",
+      32,
+      "32 KiB / (スレッド 2 × インデックス 1) = 16 KiB",
+      "16 KiB (割った値が、入出力のバッファの 2 倍の 24",
+    ],
+    ["secondary", 1024, "1 MiB / (スレッド 2 × インデックス 1) = 512 KiB", "512 KiB − 128 KiB = 384 KiB"],
+    ["same order", 32, "32 KiB / (スレッド 1 × インデックス 1) = 32 KiB", "32 KiB − 12 KiB = 20 KiB"],
+  ] as const)("shows for a %s how the memory of %i KiB is divided: %s, and then %s", (kind, memory, share, size) => {
     // GIVEN
-    const server = startServer(kind, { ...DEFAULT_SETTINGS, memory: 8 });
+    const server = startServer(kind, { ...DEFAULT_SETTINGS, memory });
 
     // WHEN
     const markup = renderToStaticMarkup(<ServerView server={server} />);
 
     // THEN
-    expect(markup.replaceAll(/<[^>]*>/g, "")).toContain(expected);
+    const text = markup.replaceAll(/<[^>]*>/g, "");
+    expect(text).toContain(share);
+    expect(text).toContain(size);
   });
 });
 
@@ -58,6 +72,8 @@ describe("Explanations", () => {
     ["reserved-space", "notes.1", "notes.1"],
     ["next-page", "cases.3", "3"],
     ["build-defaults", "rows.1", "1"],
+    ["build-memory", "cases.2", "2"],
+    ["build-io-buffer", "rows.5", "5"],
     ["add-node-pointer", "rows.2", "2"],
   ])("marks the part of %s that applies: %s", (rule, part, place) => {
     // WHEN

@@ -32,6 +32,8 @@ rules: {
 			{to: "rules.method-by-algorithm"},
 			{to: "rules.varchar-length", from: "rows.`MODIFY COLUMN` で VARCHAR の最大のバイト数を伸ばすだけの変更"},
 			{to: "rules.add-foreign-key", from: "rows.`ADD FOREIGN KEY`"},
+			{to: "rules.drop-foreign-key-column", from: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`"},
+			{to: "rules.modify-foreign-key-type", from: "rows.`MODIFY COLUMN` による型の変更"},
 			{to: "rules.instant-definition", from: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`"},
 			{to: "flows.inplace"},
 			{to: "flows.copy"},
@@ -89,7 +91,7 @@ rules: {
 			{to: "elements.btree", from: "cases.4"},
 			{to: "elements.btree", from: "notes.1"},
 		]
-		source:           {section: "方式の判定", lines: [187, 188, 189, 190, 191, 193, 194, 217]}
+		source:           {section: "方式の判定", lines: [187, 188, 189, 190, 191, 193, 194, 241]}
 		differsFromMySQL: ["cases.5"]
 		inMySQL:          [{part: "cases.5", text: "カラムを足した後の大きさが、テーブルの作成で許す最大より 1 バイト大きくても、INSTANT にする"}]
 	}
@@ -189,6 +191,143 @@ rules: {
 		]
 		source: {section: "方式の判定", lines: [202, 203, 204, 205, 206]}
 	}
+	"lock-clause": {
+		of:     "ddl"
+		shape:  "lookup"
+		on:     "COPY が行をコピーする間と、INPLACE の本体の段の間"
+		name:   "`LOCK` の指定ごとの、他のトランザクションに許す操作"
+		keys:   ["`LOCK` の指定"]
+		values: ["他のトランザクションに許す操作"]
+		rows: [
+			{key: ["`LOCK=NONE`"], value: ["読み取りと書き込みを許す"]},
+			{key: ["`LOCK=SHARED`"], value: ["読み取りだけを許す"]},
+			{key: ["`LOCK=EXCLUSIVE`"], value: ["読み取りも書き込みも許さない"]},
+			{key: ["`LOCK=DEFAULT` か指定なし"], value: ["その `ALTER TABLE` で許せる操作をすべて許す"]},
+		]
+		links: [
+			{to: "rules.allowed-operations", from: "rows.`LOCK=DEFAULT` か指定なし"},
+			{to: "flows.copy", part: "steps.copy-rows"},
+			{to: "flows.inplace", part: "steps.build"},
+		]
+		source: {section: "方式の判定", lines: [207, 208, 209, 210, 211, 212]}
+	}
+	"allowed-operations": {
+		of:    "ddl"
+		shape: "ordered-trial"
+		on:    "`ALTER TABLE` の間に、他のトランザクションに許せる操作の判定"
+		cases: [
+			{when: "COPY で行う", then: "読み取りだけを許せる"},
+			{when: "INSTANT か INPLACE で行い、足した `AUTO_INCREMENT` のカラムをキーに含むインデックスがある", then: "読み取りだけを許せる"},
+		]
+		otherwise: "INSTANT でも INPLACE でも、読み取りと書き込みを許せる"
+		notes:     ["COPY で行う `ADD FOREIGN KEY` は、参照先のテーブルにも、読み取りだけを許す"]
+		links: [
+			{to: "rules.whole-statement-method"},
+			{to: "rules.lock-clause"},
+			{to: "rules.add-foreign-key", from: "notes.1"},
+			{to: "flows.copy", from: "cases.1"},
+			{to: "flows.inplace", from: "otherwise"},
+		]
+		source: {section: "方式の判定", lines: [213, 214, 215, 216, 217]}
+	}
+	"lock-error": {
+		of:       "ddl"
+		shape:    "reaction"
+		on:       "`LOCK` を指定した `ALTER TABLE`"
+		when:     "許せない操作を許す指定である"
+		then:     "エラーにする"
+		examples: [{given: "COPY で行う `ALTER TABLE` に、`LOCK=NONE` を指定する", result: "エラーにする"}]
+		links: [
+			{to: "rules.lock-clause", as: "refines"},
+			{to: "rules.allowed-operations", from: "when"},
+		]
+		source: {section: "方式の判定", lines: [218]}
+	}
+	"lock-with-instant": {
+		of:        "ddl"
+		shape:     "invariant"
+		on:        "`ALGORITHM=INSTANT` を指定した `ALTER TABLE`"
+		statement: "一緒に指定できる `LOCK` の値は、`LOCK=DEFAULT` だけ"
+		links: [
+			{to: "rules.lock-clause", as: "refines"},
+			{to: "rules.method-by-algorithm", part: "rows.`ALGORITHM=INSTANT`"},
+		]
+		source: {section: "方式の判定", lines: [219]}
+	}
+	"inplace-without-writes": {
+		of:    "ddl"
+		shape: "reaction"
+		on:    "INPLACE で行う `ALTER TABLE`"
+		when:  "書き込みを許さない"
+		then:  "他のトランザクションの書き込みを止めて行う"
+		links: [
+			{to: "rules.lock-clause", from: "when"},
+			{to: "rules.allowed-operations", part: "cases.2", from: "when"},
+			{to: "rules.allocate-row-log"},
+			{to: "flows.build-index", part: "steps.is-mark-skipped"},
+		]
+		source: {section: "方式の判定", lines: [220]}
+	}
+	"foreign-key-types": {
+		of:        "ddl"
+		shape:     "invariant"
+		on:        "外部キーのカラムと参照先のカラム"
+		statement: "型が合わなければならない"
+		links:     [{to: "rules.matching-types"}]
+		source:    {section: "方式の判定", lines: [221]}
+	}
+	"matching-types": {
+		of:               "ddl"
+		shape:            "invariant"
+		on:               "外部キーのカラムと参照先のカラムの型"
+		statement:        "型の種類が同じなら合う"
+		notes:            ["文字列の型は、最大の長さが違っても合う"]
+		reasons:          [{part: "statement", text: "文字セットと照合順序が 1 つで、整数の型が `INT` だけのため"}]
+		links:            [{to: "rules.foreign-key-types", as: "refines"}]
+		source:           {section: "方式の判定", lines: [222, 223, 224, 225, 226, 242]}
+		differsFromMySQL: ["statement"]
+		inMySQL:          [{part: "statement", text: "どちらも binary でない文字列の型で、文字セットと照合順序が同じとき、どちらも binary の文字列の型のとき、どちらも文字列でない型で、型の種類が同じとき (整数の型は、大きさと符号の有無も同じとき) のどれかなら合う"}]
+	}
+	"define-foreign-key-types": {
+		of:    "ddl"
+		shape: "reaction"
+		on:    "外部キーを定義する `CREATE TABLE` と `ADD FOREIGN KEY`"
+		when:  "外部キーのカラムと参照先のカラムの型が合わない"
+		then:  "エラーにする"
+		links: [
+			{to: "rules.foreign-key-types", as: "refines"},
+			{to: "rules.matching-types", from: "when"},
+			{to: "rules.add-foreign-key"},
+		]
+		source: {section: "方式の判定", lines: [227]}
+	}
+	"modify-foreign-key-type": {
+		of:    "ddl"
+		shape: "reaction"
+		on:    "外部キーのカラムか参照先のカラムの `MODIFY COLUMN`"
+		when:  "カラムの型を、合わない型に変える"
+		then:  "方式を決める前にエラーにする"
+		links: [
+			{to: "rules.foreign-key-types", as: "refines"},
+			{to: "rules.matching-types", from: "when"},
+			{to: "rules.alter-method", part: "rows.`MODIFY COLUMN` による型の変更"},
+			{to: "rules.copy-foreign-key-column", as: "precedes"},
+		]
+		source: {section: "方式の判定", lines: [228]}
+	}
+	"drop-foreign-key-column": {
+		of:    "ddl"
+		shape: "reaction"
+		on:    "`DROP COLUMN`"
+		when:  "外部キーのカラムか、外部キーが参照するカラムを消す"
+		then:  "方式を決める前にエラーにする"
+		notes: ["同じ `ALTER TABLE` の `DROP FOREIGN KEY` で消す外部キーは、検査しない"]
+		links: [
+			{to: "rules.alter-method", part: "rows.`ADD COLUMN` / `DROP COLUMN` / `RENAME COLUMN`", as: "refines"},
+			{to: "rules.alter-method", part: "rows.`DROP FOREIGN KEY`", from: "notes.1"},
+		]
+		source: {section: "方式の判定", lines: [229, 230]}
+	}
 	"copy-foreign-key-column": {
 		of:    "ddl"
 		shape: "reaction"
@@ -206,7 +345,7 @@ rules: {
 			{to: "rules.add-foreign-key", from: "notes.1"},
 			{to: "flows.copy"},
 		]
-		source: {section: "方式の判定", lines: [207, 208, 209, 210]}
+		source: {section: "方式の判定", lines: [231, 232, 233, 234]}
 	}
 	"no-nullability-change": {
 		of:               "ddl"
@@ -214,7 +353,7 @@ rules: {
 		statement:        "NULL を許すかどうかだけを変える変更は持たない"
 		reasons:          [{text: "NULL を持たないため"}]
 		links:            [{to: "rules.alter-method"}]
-		source:           {section: "方式の判定", lines: [216]}
+		source:           {section: "方式の判定", lines: [240]}
 		differsFromMySQL: true
 		inMySQL:          [{text: "INPLACE で、テーブルを作り直す。strict モードでないときに NULL を許さない定義にする変更と、主キーに昇格した UNIQUE キーのカラムに NULL を許す変更は、COPY で行う"}]
 	}
@@ -224,7 +363,7 @@ rules: {
 		statement:        "`ADD FOREIGN KEY` は常に COPY で行う"
 		reasons:          [{text: "MineSQL は外部キーの検査を無効にする設定を持たない"}]
 		links:            [{to: "rules.alter-method", part: "rows.`ADD FOREIGN KEY`", as: "refines"}]
-		source:           {section: "方式の判定", lines: [212, 213]}
+		source:           {section: "方式の判定", lines: [236, 237]}
 		differsFromMySQL: true
 		inMySQL:          [{text: "外部キーの検査を無効にしたときだけ、INPLACE にできる"}]
 	}
@@ -251,7 +390,7 @@ rules: {
 			{when: ["yes"], then: "INPLACE でテーブルを作り直す"},
 		]
 		links:            [{to: "rules.alter-method", part: "rows.`DROP PRIMARY KEY`", as: "refines"}]
-		source:           {section: "方式の判定", lines: [214, 215]}
+		source:           {section: "方式の判定", lines: [238, 239]}
 		differsFromMySQL: ["rows.1"]
 		inMySQL:          [{part: "rows.1", text: "COPY で行う。NULL を許さない UNIQUE キーを主キーに昇格させ、なければ隠しクラスタ化インデックスを作る"}]
 	}
@@ -264,7 +403,7 @@ rules: {
 			{to: "responsibilities.instant", as: "refines"},
 			{to: "elements.dictionary"},
 		]
-		source: {section: "INSTANT", lines: [222]}
+		source: {section: "INSTANT", lines: [247]}
 	}
 	"bump-row-version": {
 		of:         "ddl"
@@ -278,7 +417,7 @@ rules: {
 			{to: "rules.instant-definition"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [223]}
+		source: {section: "INSTANT", lines: [248]}
 	}
 	"keep-default": {
 		of:        "ddl"
@@ -294,7 +433,7 @@ rules: {
 			{to: "rules.bump-row-version"},
 			{to: "elements.dictionary"},
 		]
-		source: {section: "INSTANT", lines: [224, 225]}
+		source: {section: "INSTANT", lines: [249, 250]}
 	}
 	"read-old-record": {
 		of:    "ddl"
@@ -306,7 +445,7 @@ rules: {
 			{to: "rules.keep-default"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [226]}
+		source: {section: "INSTANT", lines: [251]}
 	}
 	"update-old-record": {
 		of:    "ddl"
@@ -328,7 +467,7 @@ rules: {
 			{to: "rules.bump-row-version"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [227, 228, 229, 230, 231, 232]}
+		source: {section: "INSTANT", lines: [252, 253, 254, 255, 256, 257]}
 	}
 	"rebuilt-row-version": {
 		of:         "ddl"
@@ -343,6 +482,6 @@ rules: {
 			{to: "flows.copy", part: "steps.create-intermediate-table"},
 			{to: "elements.btree"},
 		]
-		source: {section: "INSTANT", lines: [233]}
+		source: {section: "INSTANT", lines: [258]}
 	}
 }

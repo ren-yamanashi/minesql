@@ -65,6 +65,28 @@
   --way: #b3261e;
 }
 
+.ddl-methods-locks {
+  width: 100%;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.ddl-methods-locks tbody th {
+  width: 210px;
+  font-weight: 600;
+}
+
+.ddl-methods-locks small {
+  display: block;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.ddl-methods-locks .is-error {
+  color: var(--warn);
+  font-weight: 600;
+}
+
 .ddl-methods-mark {
   display: inline-block;
   margin-right: 6px;

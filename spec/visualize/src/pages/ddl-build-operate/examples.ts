@@ -45,7 +45,7 @@ export const examples: readonly Example[] = [
   },
   {
     title: "主キーの順が変わる作り直し",
-    server: startServer("new order", { ...DEFAULT_SETTINGS, threads: 1, memory: 4 }),
+    server: startServer("new order", { ...DEFAULT_SETTINGS, threads: 1, memory: 24 }),
     operations: stages(6),
   },
 ];

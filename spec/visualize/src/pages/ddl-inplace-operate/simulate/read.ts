@@ -63,7 +63,8 @@ function readTable(trace: Trace): string {
   trace.set({ reader: { view, usability: { ...found, isVisible, isRowLogIdVisible } } });
   const notes = [`作ったトランザクションの ID ${trxId} は、${why}`];
   if (logged !== undefined) notes.push(`行ログの最大の ID ${rowLogId} は、${logged.why}`);
-  if (!isVisible && logged?.isVisible) notes.push(IN_MYSQL);
+  // With a smaller ID in the row log, MySQL judges by the ID of the DDL as MineSQL does
+  if (!isVisible && logged?.isVisible && rowLogId !== undefined && rowLogId > trxId) notes.push(IN_MYSQL);
   trace.show({
     text: `${index}を使えるかを判定する`,
     note: notes.join("。"),

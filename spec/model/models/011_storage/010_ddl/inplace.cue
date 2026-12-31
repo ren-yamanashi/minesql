@@ -162,7 +162,7 @@ flows: {
 			{to: "responsibilities.inplace", as: "refines"},
 			{to: "rules.inplace-phases"},
 		]
-		source: {section: "INPLACE", lines: list.Concat([[408, 410], list.Range(411, 422, 1), [430]])}
+		source: {section: "INPLACE", lines: list.Concat([[449, 451], list.Range(452, 463, 1), [471]])}
 	}
 }
 
@@ -174,7 +174,7 @@ rules: {
 		sequence:   ["準備", "本体", "コミット"]
 		quantities: [{part: "statement", subject: "ストレージエンジンの段の数", value: 3, unit: "つ"}]
 		links:      [{to: "flows.inplace"}]
-		source:     {section: "INPLACE と行ログ", lines: [238]}
+		source:     {section: "INPLACE と行ログ", lines: [263]}
 	}
 	"inplace-ddl-log": {
 		of:     "ddl.log"
@@ -192,7 +192,7 @@ rules: {
 			{to: "elements.ddl.log.record", part: "kinds.B+Tree の解放", from: "rows.テーブルを作り直さずに、インデックスを消した"},
 			{to: "elements.ddl.log.record", part: "kinds.動的メタデータの控えの削除", from: "rows.テーブルを作り直した"},
 		]
-		source: {section: "INPLACE", lines: [425, 427]}
+		source: {section: "INPLACE", lines: [466, 468]}
 	}
 	"prepare-ddl-log": {
 		of:        "ddl.log"
@@ -205,7 +205,7 @@ rules: {
 			{to: "flows.create-table"},
 			{to: "rules.write-by-operation", part: "rows.ロールバックしたら取り消す操作 (作成の類)", as: "refines"},
 		]
-		source: {section: "INPLACE", lines: [424]}
+		source: {section: "INPLACE", lines: [465]}
 	}
 	"commit-rebuild": {
 		of:        "ddl"
@@ -226,7 +226,7 @@ rules: {
 			{to: "flows.rename-table", from: "notes.1"},
 			{to: "flows.drop-table"},
 		]
-		source: {section: "INPLACE", lines: [426, 427, 428, 429]}
+		source: {section: "INPLACE", lines: [467, 468, 469, 470]}
 	}
 	"index-states": {
 		of:     "ddl.index"
@@ -242,7 +242,7 @@ rules: {
 		]
 		quantities: [{subject: "インデックスの作成の状態の数", value: 4, unit: "つ"}]
 		links:      [{to: "elements.ddl.index", part: "attributes.作成の状態"}]
-		source:     {section: "INPLACE と行ログ", lines: [275, 276, 277, 278, 280]}
+		source:     {section: "INPLACE と行ログ", lines: [300, 301, 302, 303, 305]}
 	}
 	"fail-build-of-index": {
 		of:    "ddl.index"
@@ -255,7 +255,7 @@ rules: {
 			{to: "rules.index-states", part: "rows.中止", as: "refines"},
 			{to: "elements.ddl.index", part: "attributes.破損の印"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [279]}
+		source: {section: "INPLACE と行ログ", lines: [304]}
 	}
 	"usable-index": {
 		of:        "ddl.index"
@@ -266,7 +266,7 @@ rules: {
 			"セカンダリインデックスなら、作成の状態が完了である",
 			"破損の印が付いていない",
 			"インデックスを作ったトランザクションの ID が、読むトランザクションの Read View から見える",
-			"エントリーの挿入を行ログに書いたトランザクションがあれば、その ID のうち最大のものも、同じ Read View から見える",
+			"走査で集めたエントリーをインデックスの構築の一時ファイルに書き終えるまでに、エントリーの挿入を行ログに書いたトランザクションがあれば、その ID のうち最大のものも、同じ Read View から見える",
 		]
 		rows: [
 			{when: ["yes", "yes", "yes", "yes"], then: "使える"},
@@ -286,7 +286,7 @@ rules: {
 			{to: "rules.unusable-index-error", from: "rows.2"},
 			{to: "rules.row-log-of-index", from: "conditions.4"},
 		]
-		source:           {section: "INPLACE と行ログ", lines: [281, 282, 283, 284, 285, 330, 331]}
+		source:           {section: "INPLACE と行ログ", lines: [306, 307, 308, 309, 310, 355, 356]}
 		differsFromMySQL: ["conditions.3", "conditions.4"]
 		inMySQL:          [{part: "conditions.4", text: "エントリーの挿入を行ログに書いたトランザクションの ID の方が大きければ、インデックスを作ったトランザクションの ID を見ずに、そのうち最大の ID だけで判定する。DDL のコミットより前に作った Read View でも、インデックスを使える場合がある"}]
 	}
@@ -306,7 +306,7 @@ rules: {
 			{to: "rules.usable-index"},
 			{to: "elements.ddl.index", part: "attributes.破損の印", from: "conditions.1"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [287, 288, 289]}
+		source: {section: "INPLACE と行ログ", lines: [312, 313, 314]}
 	}
 	"write-by-index-state": {
 		of:     "ddl.index"
@@ -330,7 +330,7 @@ rules: {
 			{to: "rules.row-log-limit", from: "rows.作成中"},
 			{to: "elements.dml"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [290, 291, 297, 298, 299]}
+		source: {section: "INPLACE と行ログ", lines: [315, 316, 322, 323, 324]}
 	}
 	"skip-corrupted-index": {
 		of:    "ddl.index"
@@ -343,7 +343,7 @@ rules: {
 			{to: "rules.write-by-index-state"},
 			{to: "elements.dml"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [300]}
+		source: {section: "INPLACE と行ログ", lines: [325]}
 	}
 	"mark-duplicate-key": {
 		of:    "ddl.index"
@@ -364,6 +364,6 @@ rules: {
 			{to: "elements.btree", from: "notes.1"},
 			{to: "flows.inplace", part: "steps.instruct-commit", from: "notes.4"},
 		]
-		source: {section: "INPLACE と行ログ", lines: [292, 293, 294, 295, 296]}
+		source: {section: "INPLACE と行ログ", lines: [317, 318, 319, 320, 321]}
 	}
 }

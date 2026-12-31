@@ -167,6 +167,12 @@
   "rules.build-memory": {
     "pages": ["ddl-build-operate"]
   },
+  "rules.build-share": {
+    "pages": ["ddl-build-operate"]
+  },
+  "rules.build-io-buffer": {
+    "pages": ["ddl-build-operate"]
+  },
   "rules.merge-runs": {
     "pages": ["ddl-build-operate"]
   },
@@ -196,6 +202,12 @@
   },
   "rules.keep-scan-order": {
     "pages": ["ddl-overview", "ddl-alter-operate", "ddl-build-operate", "ddl-inplace-operate"]
+  },
+  "rules.release-filling-page": {
+    "reason": "Left out: the simulation of the build of an index says that it draws no latch, and its table of the differences states the rule"
+  },
+  "rules.list-filling-page": {
+    "reason": "Left out: the simulation of the build of an index says that it puts a page of the leaf nodes in the flush list when the page ends, and its table of the differences states the rule"
   },
   "rules.bulk-load-no-redo": {
     "pages": ["ddl-inplace-operate", "ddl-questions", "ddl-alter-operate", "ddl-build-operate"]
@@ -319,6 +331,36 @@
   },
   "rules.method-by-algorithm": {
     "pages": ["ddl-alter-operate"]
+  },
+  "rules.lock-clause": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.allowed-operations": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.lock-error": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.lock-with-instant": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.inplace-without-writes": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.foreign-key-types": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.matching-types": {
+    "pages": ["ddl-methods", "ddl-questions"]
+  },
+  "rules.define-foreign-key-types": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.modify-foreign-key-type": {
+    "pages": ["ddl-methods"]
+  },
+  "rules.drop-foreign-key-column": {
+    "pages": ["ddl-methods"]
   },
   "rules.copy-foreign-key-column": {
     "pages": ["ddl-methods", "ddl-alter-operate"]

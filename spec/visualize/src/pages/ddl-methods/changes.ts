@@ -1,6 +1,6 @@
 import type { Difference } from "../buffer-questions/tables";
 import { places } from "../ddl-questions/places";
-import { inMySQLOf } from "../rules/model";
+import { LARGER_ROW, MATCHING_TYPES, MATCHING_TYPES_SHORT, NO_PROMOTION, NOT_HAD } from "./unlike-mysql";
 
 const { ruleOf } = places.rules;
 
@@ -47,16 +47,6 @@ export const rowsOf: Readonly<Record<Way, string>> = {
   copy: "すべての行を中間テーブルにコピーする",
 };
 
-function largerRowInMySQL(): string {
-  const rule = ruleOf("instant-fallback");
-  if (rule === undefined) throw new Error("no rule: instant-fallback");
-  return inMySQLOf(rule, "cases.5");
-}
-
-const LARGER_ROW = largerRowInMySQL();
-const NO_PROMOTION = "主キーを必須にするので、UNIQUE キーは主キーに昇格しない";
-const NOT_HAD = "この変更を持たない";
-
 export const changes: readonly Change[] = [
   {
     id: "column",
@@ -67,6 +57,7 @@ export const changes: readonly Change[] = [
       "作り直した後のテーブルでも、行の最大の大きさが上限を超えるときは、エラーにする",
       "INSTANT で消したカラムを除いても、カラムの数が上限の 1017 を超えるときは、どの方式でもエラーにする",
       "RENAME COLUMN は、他のテーブルの外部キーがそのカラムを参照していれば、INPLACE で行う",
+      "DROP COLUMN は、外部キーのカラムか、外部キーが参照するカラムを消すなら、エラーにする",
     ],
     exceptionRules: [
       {
@@ -81,6 +72,7 @@ export const changes: readonly Change[] = [
       { rule: "visible-column-limit" },
       { rule: "instant-error" },
       { rule: "rename-referenced-column" },
+      { rule: "drop-foreign-key-column" },
     ],
     rules: [{ rule: "instant-definition" }, { rule: "bump-row-version" }],
     mysql: {
@@ -161,10 +153,17 @@ export const changes: readonly Change[] = [
     made: "中間テーブル",
     exceptions: [
       "VARCHAR の最大のバイト数を伸ばすだけの変更は、INPLACE で行うことがある",
+      "外部キーのカラムか参照先のカラムの型を、合わない型に変えるときは、方式を決める前にエラーにする",
       "COPY で行うとき、外部キーの検査が有効なら、外部キーのカラムと、他のテーブルの外部キーが参照するカラムでは、エラーにする",
     ],
-    exceptionRules: [{ rule: "varchar-length" }, { rule: "copy-foreign-key-column" }],
+    exceptionRules: [
+      { rule: "varchar-length" },
+      { rule: "modify-foreign-key-type" },
+      { rule: "matching-types" },
+      { rule: "copy-foreign-key-column" },
+    ],
     rules: [],
+    mysql: { short: MATCHING_TYPES_SHORT, differences: [MATCHING_TYPES] },
   },
   {
     id: "varchar",
@@ -192,8 +191,8 @@ export const changes: readonly Change[] = [
     row: "`ADD FOREIGN KEY`",
     way: "copy",
     made: "中間テーブル",
-    exceptions: [],
-    exceptionRules: [],
+    exceptions: ["外部キーのカラムと参照先のカラムの型が合わなければ、エラーにする"],
+    exceptionRules: [{ rule: "foreign-key-types" }, { rule: "define-foreign-key-types" }, { rule: "matching-types" }],
     rules: [{ rule: "add-foreign-key", notes: ["理由: MineSQL は、外部キーの検査を無効にする設定を持たないため"] }],
     mysql: {
       short: "外部キーの検査を無効にしたときだけ、INPLACE にできる",
@@ -203,6 +202,7 @@ export const changes: readonly Change[] = [
           mysql: "無効にしたときだけ、INPLACE にできる",
           minesql: "設定を持たないので、常に COPY で行う",
         },
+        MATCHING_TYPES,
       ],
     },
   },
