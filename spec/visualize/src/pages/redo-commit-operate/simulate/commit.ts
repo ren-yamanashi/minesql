@@ -31,7 +31,7 @@ export function commit(trace: Trace, id: TransactionId): void {
     path: steps("decide-limit", "spin", "reached:no"),
     text: "スピンして、同期が済んだ LSN を確かめる",
     note: `眠る前に、CPU を手放さずに上限回数まで確かめる。同期が済んだ LSN は ${trace.log.synced} のままで、${end} に届かない`,
-    rules: [{ rule: "spin-limit" }],
+    rules: [{ rule: "spin-limit" }, { rule: "sync-time-average" }],
     focus: { transactions: [id] },
   });
   trace.show({

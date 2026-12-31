@@ -62,14 +62,48 @@ function Crash({ state, label }: Props) {
   );
 }
 
+const OWNERS = ["A", "B", "A", "B"];
+
+/** The redo log records of two transactions in the order they were written, with what their heads hold. */
+function Mixed() {
+  return (
+    <Picture
+      width={560}
+      height={132}
+      label="redo ログレコードの先頭の欄からは、どのトランザクションの変更かが分からない"
+    >
+      <Label x={10} y={16} text="2 つのトランザクション A と B の redo ログレコード (書いた順)" anchor="start" />
+      {OWNERS.map((owner, at) => (
+        <g key={`${owner}${at}`}>
+          <Label x={75 + at * 136} y={38} text={`${owner} の変更`} isMuted />
+          <Box
+            x={10 + at * 136}
+            y={46}
+            width={130}
+            height={58}
+            lines={["型", "テーブルスペース ID", "ページ番号"]}
+            kind="disk"
+          />
+        </g>
+      ))}
+      <Label x={10} y={124} text="先頭の欄に、トランザクション ID は無い" anchor="start" isStrong />
+    </Picture>
+  );
+}
+
 export const commitRecord: Answer = {
   lead: (
-    <p>
-      redo ログには、コミットとロールバックの記録を書かない。未完了のトランザクションかどうかは、クラッシュリカバリが
-      undo ログから判定する。図のトランザクションは UPDATE で 1 行を変え、使用量がページの 3/4 未満の undo ログを 1
-      ページだけ使ったので、コミットは undo ログの状態を「進行中」から「取っておく」に変える。クラッシュでは OS
-      も止まり、同期していない redo ログは失われる
-    </p>
+    <>
+      <p>
+        redo ログには、コミットとロールバックの記録を書かない。redo ログレコードは、先頭にトランザクション ID も持たない
+      </p>
+      <Mixed />
+      <p>
+        未完了のトランザクションかどうかは、クラッシュリカバリが undo ログから判定する。下の図のトランザクションは
+        UPDATE で 1 行を変え、使用量がページの 3/4 未満の undo ログを 1 ページだけ使ったので、コミットは undo
+        ログの状態を「進行中」から「取っておく」に変える。クラッシュでは OS も止まり、同期していない redo ログは失われる
+      </p>
+    </>
   ),
   ask: "いつクラッシュしたか",
   cases: [
@@ -99,5 +133,5 @@ export const commitRecord: Answer = {
       simulation: "コミットして、同期を待つ",
     },
   ],
-  common: [],
+  common: ["no-transaction-id"],
 };
