@@ -144,13 +144,12 @@ rules: {
 		links:  [{to: "rules.purge-threads", as: "refines"}]
 		source: {section: "パージ", lines: [80]}
 	}
-	"single-thread": {
+	"coordinator-removes": {
 		of:         "mvcc.purge.coordinator"
-		shape:      "reaction"
-		on:         "スレッドが 1 本のとき"
-		then:       "コーディネーターが自分でレコードを消す"
+		shape:      "invariant"
+		statement:  "コーディネーターは、集めた undo ログレコードをスレッドの数に分け、1 本分をワーカーと同じ手順で自分で処理する"
 		actor:      "コーディネーター"
-		quantities: [{part: "on", subject: "スレッドの数", value: 1, unit: "本"}]
+		quantities: [{part: "statement", subject: "コーディネーターが自分で処理する分", value: 1, unit: "本分"}]
 		links: [
 			{to: "rules.purge-threads", as: "refines"},
 			{to: "rules.worker-removes"},

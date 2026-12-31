@@ -162,6 +162,7 @@ rationales: {
 	}
 	"release-before-sync": {
 		of:       "transaction.trx"
+		on:       "バイナリログを使わないコミット"
 		claim:    "行ロックを解放してから redo ログを同期する"
 		sequence: ["行ロックを解放する", "redo ログを同期する"]
 		reasons: [
