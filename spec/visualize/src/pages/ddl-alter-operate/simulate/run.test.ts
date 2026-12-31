@@ -399,7 +399,7 @@ describe("run", { timeout: 60_000 }, () => {
   });
 
   it.each(["COPY", "INPLACE"] as const)(
-    "reads no kept default for a column that the statement drops by %s",
+    "uses no kept default for a column that the statement drops by %s",
     (algorithm) => {
       // GIVEN
       const added = after(startServer(), [alter(addColumn)]);
