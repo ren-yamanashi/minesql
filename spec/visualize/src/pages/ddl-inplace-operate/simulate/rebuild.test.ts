@@ -9,6 +9,7 @@ const advance: Operation = { kind: "advance" };
 const times = (count: number): Operation[] => Array.from({ length: count }, () => advance);
 const insert = (by: Name, key: number, value: number): Operation => ({ by, kind: "insert", key, value });
 const update = (by: Name, key: number, value: number): Operation => ({ by, kind: "update", key, value });
+const updateId = (by: Name, key: number, newKey: number): Operation => ({ by, kind: "update id", key, newKey });
 const remove = (by: Name, key: number): Operation => ({ by, kind: "delete", key });
 const commit = (by: Name): Operation => ({ by, kind: "commit" });
 
@@ -80,12 +81,30 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
     return everyOperation(({ operation, before, frames }) => {
       // GIVEN
       if (operation.kind === "advance" || before.rowLog === undefined || before.index !== undefined) return;
-      if (!["insert", "update", "delete"].includes(operation.kind) || before.rowLog.hasError) return;
+      if (!["insert", "update", "update id", "delete"].includes(operation.kind) || before.rowLog.hasError) return;
 
       // THEN
       expect(rulesOf(frames)[0]).toBe("row-log-of-rebuild");
       expect(frames[0].server.rowLog).toEqual(before.rowLog);
       expect(frames[1].path.map(({ step }) => step)).toEqual(["write-row-log"]);
+    });
+  });
+
+  it("writes a deletion by the old primary key and an insertion of the new row for an update of the primary key", () => {
+    return everyOperation(({ operation, before, now, expected }) => {
+      // GIVEN
+      if (operation.kind !== "update id" || !expected.isRebuild || now.rowLog === undefined || expected.isOver) return;
+      const { key, newKey } = operation;
+      const old = before.rows.find((row) => row.key === key);
+      const by = now.transactions[operation.by]?.id;
+
+      // WHEN
+      const [deleted, inserted, ...others] = loggedOf(now).slice(loggedOf(before).length);
+
+      // THEN
+      expect(deleted).toMatchObject({ kind: "削除 (作り直し)", id: key, by: old?.by });
+      expect(inserted).toEqual({ kind: "挿入 (作り直し)", id: newKey, c: old?.value, by });
+      expect(others).toEqual([]);
     });
   });
 
@@ -174,6 +193,55 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
       const orders = frames.map(({ server }) => server.newTable?.rows.map(({ key }) => key).join(" "));
       expect(new Set(orders)).toEqual(new Set([undefined, "", "20 40 30 10", "40 30 20 10"]));
       expect(lastOf(frames).rows.map(({ key }) => key)).toEqual([40, 30, 20, 10]);
+    });
+
+    it("moves the row whose id changes, by the records of a deletion and an insertion", () => {
+      // WHEN
+      const frames = framesOf("ADD COLUMN の作り直しの間に、主キー (id) の値を変える");
+
+      // THEN
+      const from = frames.findIndex(({ text }) => text?.includes("削除マークを付ける"));
+      expect(rulesOf(frames).slice(from, from + 6)).toEqual([
+        "row-log-of-rebuild",
+        `${LOG}/rows.3`,
+        "row-log-of-rebuild",
+        `${LOG}/rows.1`,
+        "spill-row-log",
+        "",
+      ]);
+      expect(frames[from].note).toContain("行ログでも、削除と挿入の 2 つの記録に分ける");
+      expect(frames[from].server.rows.find(({ key }) => key === 20)?.isDeleted).toBe(true);
+      expect(frames[from].server.rows.some(({ key }) => key === 60)).toBe(false);
+      expect(frames[from + 2].note).toContain("id 20 の行の c の値 15 を入れる。元のテーブルの B+Tree に書く");
+      const keys = frames.map(({ server }) => server.newTable?.rows.map(({ key }) => key).join(" "));
+      expect(keys.filter((now, at) => now !== undefined && now !== keys[at - 1])).toEqual([
+        "",
+        "10 20 30 40",
+        "10 30 40",
+        "10 30 40 60",
+      ]);
+      expect(liveOf(lastOf(frames).rows)).toEqual([
+        [10, 45, 90],
+        [30, 35, 90],
+        [40, 25, 90],
+        [60, 15, 102],
+      ]);
+    });
+
+    it("undoes the insertion and then the deletion of an update of the id, with a record for each", () => {
+      // WHEN
+      const frames = framesOf("作り直しの間に主キー (id) の値を変えた更新を、ロールバックする");
+
+      // THEN
+      const [filled] = frames.filter(({ server }) => server.rowLog?.blocks.length === 2);
+      expect(loggedOf(filled.server)).toEqual([
+        { kind: "削除 (作り直し)", id: 20, by: 90 },
+        { kind: "挿入 (作り直し)", id: 60, c: 15, by: 102 },
+        { kind: "削除 (作り直し)", id: 60, by: 102 },
+        { kind: "挿入 (作り直し)", id: 20, c: 15, by: 90 },
+      ]);
+      expect(lastOf(frames).next).toBe("committed");
+      expect(liveOf(lastOf(frames).rows)).toEqual(liveOf(startServer().rows));
     });
 
     it("applies each record to the clustered index and then to the index on c", () => {
@@ -427,6 +495,27 @@ describe("run of a rebuild", { timeout: 60_000 }, () => {
       "#sql-ib2 t",
       "t -",
     ]);
+  });
+
+  it("deletes by the old value of (c, id) when the id changes while the definition of the primary key does", () => {
+    // GIVEN
+    const server = after(startServer("change primary key"), [advance, updateId("T1", 20, 60), commit("T1")]);
+
+    // THEN
+    expect(loggedOf(server)[0]).toEqual({ kind: "削除 (作り直し)", id: 20, c: 15, by: 90 });
+    expect(after(server, times(7)).rows.map(({ key }) => key)).toEqual([60, 40, 30, 10]);
+  });
+
+  it("promises no record for an update of the id once the row log has reached its limit", () => {
+    // GIVEN
+    const server = after(startServer("add column"), [advance, ...many]);
+
+    // WHEN
+    const [marked, ...others] = run(server, updateId("T1", 20, 60));
+
+    // THEN
+    expect(marked.note).not.toContain("行ログ");
+    expect(rulesOf(others)).toEqual(["row-log-limit", "row-log-of-rebuild", "row-log-limit"]);
   });
 
   it("writes to the new table alone after it has added the column", () => {

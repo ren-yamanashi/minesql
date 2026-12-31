@@ -19,23 +19,27 @@ const KEYS = Array.from({ length: MAX_KEY / KEY_STEP }, (_, at) => (at + 1) * KE
 function TransactionRow({ by, server, onRun }: { by: Name } & Pick<Props, "server" | "onRun">) {
   const [key, setKey] = useState(by === "T1" ? 20 : 50);
   const [value, setValue] = useState(by === "T1" ? 28 : 18);
+  const [newKey, setNewKey] = useState(by === "T1" ? 60 : 70);
   const button = (operation: Operation, text: string) => (
     <button type="button" disabled={!canRun(server, operation)} onClick={() => onRun(operation)}>
       {text}
     </button>
   );
+  const keySelect = (name: string, chosen: number, onChoose: (key: number) => void) => (
+    <label>
+      {name}
+      <select value={chosen} onChange={({ target }) => onChoose(Number(target.value))}>
+        {KEYS.map((one) => (
+          <option key={one}>{one}</option>
+        ))}
+      </select>
+    </label>
+  );
   const typed = (text: string) => setValue(Math.min(MAX_VALUE, Math.max(1, Math.trunc(Number(text)) || 1)));
   return (
     <div className="operate-row">
       <strong>{by}</strong>
-      <label>
-        id
-        <select value={key} onChange={({ target }) => setKey(Number(target.value))}>
-          {KEYS.map((one) => (
-            <option key={one}>{one}</option>
-          ))}
-        </select>
-      </label>
+      {keySelect("id", key, setKey)}
       <label>
         c
         <input type="number" min={1} max={MAX_VALUE} value={value} onChange={({ target }) => typed(target.value)} />
@@ -43,6 +47,9 @@ function TransactionRow({ by, server, onRun }: { by: Name } & Pick<Props, "serve
       {button({ by, kind: "insert", key, value }, "挿入する")}
       {button({ by, kind: "update", key, value }, "c を更新する")}
       {button({ by, kind: "delete", key }, "削除する")}
+      <span className="operate-divider" />
+      {keySelect("新しい id", newKey, setNewKey)}
+      {button({ by, kind: "update id", key, newKey }, "id を更新する")}
       <span className="operate-divider" />
       {button({ by, kind: "commit" }, "コミットする")}
       {button({ by, kind: "roll back" }, "ロールバックする")}
