@@ -27,6 +27,8 @@ const change = (by: Name, kind: "update" | "insert", row: number): Operation => 
 const goOn = (by: Name): Operation => ({ by, kind: "continue" });
 const end = (by: Name): Operation => ({ by, kind: "end-statement" });
 const undo = (by: Name): Operation => ({ by, kind: "undo-statement" });
+const timeOut = (by: Name): Operation => ({ by, kind: "timeout" });
+const disconnect = (by: Name): Operation => ({ by, kind: "disconnect" });
 const commit = (by: Name, count = 1): Operation[] => Array.from({ length: count }, () => ({ by, kind: "commit" }));
 const rollBack = (by: Name, count = 1): Operation[] => Array.from({ length: count }, () => ({ by, kind: "rollback" }));
 
@@ -69,6 +71,8 @@ const SCENES: Record<string, string> = {
   "a rollback of a transaction that wrote": "whole-rollback-bound",
   "a BEGIN with a transaction in progress": "begin-commits-previous",
   "a start with a consistent snapshot": "consistent-snapshot",
+  "a wait for a row lock that goes past its limit": "rollback-range/rows.2",
+  "a lost connection": "rollback-on-disconnect",
 };
 
 describe("run", () => {
@@ -352,6 +356,51 @@ describe("run", () => {
     });
   });
 
+  it("undoes at a timeout the statement that waited alone, and takes its waiting lock out of the queue", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind !== "timeout") return;
+      const { by } = operation;
+      const { isInBegin, undo: records, locks, state } = before.transactions[by];
+      expect(before.waiting.map(({ name }) => name)).toContain(by);
+
+      // WHEN
+      const undone = now.transactions[by];
+
+      // THEN
+      expect(now.waiting.map(({ name }) => name)).not.toContain(by);
+      expect([undone.wait, undone.statement, undone.undo, undone.locks]).toEqual([
+        undefined,
+        undefined,
+        records,
+        locks,
+      ]);
+      expect([undone.state, undone.ending?.kind, undone.ending?.done]).toEqual(
+        isInBegin ? [state, undefined, undefined] : [state, "rollback", 0],
+      );
+    });
+  });
+
+  it("begins the rollback of the whole transaction when the connection is lost, also in the middle of a statement", () => {
+    return everyOperation(({ operation, before, now }) => {
+      // GIVEN
+      if (operation.kind !== "disconnect") return;
+      expect(before.transactions[operation.by].state).toBe("active");
+
+      // WHEN
+      const { ending, statement, state } = now.transactions[operation.by];
+
+      // THEN
+      expect([ending?.kind, ending?.steps[0], ending?.done, statement, state]).toEqual([
+        "rollback",
+        "undo",
+        0,
+        undefined,
+        "active",
+      ]);
+    });
+  });
+
   it("has a transaction out of every list when it releases its row locks, and before the redo log is on the disk", () => {
     return everyOperation(({ operation, before, now }) => {
       // GIVEN
@@ -461,6 +510,13 @@ describe("run", () => {
         [],
       ],
       ["読む前に作った Read View で読む", "行 10 の値は 100 (ID 253 が書いたバージョン)", [], []],
+      [
+        "ロック待ちのタイムアウトでは、ステートメントだけを戻す",
+        "T2 は進行中のまま、行ロックも持ち続ける",
+        [254, 255],
+        [],
+      ],
+      ["接続が切れると、トランザクション全体を戻す", "T1 のロールバックが終わった", [], []],
     ]);
   });
 
@@ -536,6 +592,24 @@ describe("run", () => {
         "reuse",
         "sync-after-release durable-commit",
         "",
+      ],
+      "ロック待ちのタイムアウトでは、ステートメントだけを戻す": [
+        "",
+        "rollback-range/rows.2 timeout-rollback-config",
+        "rollback-instruction statement-rollback-keeps-locks",
+      ],
+      "接続が切れると、トランザクション全体を戻す": [
+        "rollback-on-disconnect",
+        "same-rollback rollback-order whole-rollback-bound",
+        "whole-rollback-end number-timing number-before-state one-counter",
+        "whole-rollback-end number-before-state",
+        "commit-point",
+        "committed-state leave-order stay-in-numbers",
+        "leave-order stay-in-numbers",
+        "release-after-committed",
+        "",
+        "whole-rollback-sync",
+        "reuse whole-rollback-sync",
       ],
     });
   });
@@ -665,6 +739,22 @@ describe("run", () => {
         [begin("T1"), read("T1", 10)],
         rollBack("T1", 4),
         [
+          "",
+          `whole-rollback-end commit-without-write ${order}/rows.1 committed-state`,
+          `${order}/rows.1`,
+          `${order}/rows.1 reuse`,
+        ],
+      ],
+      "a timeout outside a BEGIN": [
+        [begin("T1"), change("T1", "update", 10), change("T2", "update", 10)],
+        [timeOut("T2")],
+        ["rollback-range/rows.2 timeout-rollback-config", "rollback-instruction statement-rollback-outside-begin"],
+      ],
+      "a lost connection of a transaction without a change": [
+        [begin("T1"), read("T1", 10)],
+        [disconnect("T1"), ...rollBack("T1", 4)],
+        [
+          "rollback-on-disconnect",
           "",
           `whole-rollback-end commit-without-write ${order}/rows.1 committed-state`,
           `${order}/rows.1`,
@@ -840,7 +930,18 @@ describe("run", () => {
       ],
       "nothing to undo": [
         [begin("T1"), read("T1", 10), undo("T1")],
+        ["戻す undo ログレコードは無い", "このステートメントの変更で、戻していないものは無い"],
+      ],
+      "nothing to undo in a whole transaction": [
+        [begin("T1"), read("T1", 10), ...rollBack("T1")],
         ["戻す undo ログレコードは無い", "このトランザクションの変更で、戻していないものは無い"],
+      ],
+      "a lost connection": [
+        [begin("T1"), change("T1", "update", 10), disconnect("T1")],
+        [
+          "接続が切れ、トランザクション全体のロールバックを始める",
+          "進行中のトランザクションがあるので、ステートメントの途中でも全体を戻す",
+        ],
       ],
       "a BEGIN with a transaction in progress": [
         [...updated("T1", 10), begin("T1")],
@@ -868,6 +969,96 @@ describe("run", () => {
 
       // THEN
       expect([title, headingOf(flows, frame), frame.note]).toEqual([title, ...expected]);
+    }
+  });
+
+  it("points at a timeout at the row of the lock wait timeout in the range that an error undoes", () => {
+    // GIVEN
+    const { rows } = rules["rollback-range"] as unknown as { rows: { key: string[]; value: string[] }[] };
+    const waiting = [begin("T1"), change("T1", "update", 10), begin("T2"), change("T2", "update", 10)];
+
+    // WHEN
+    const [{ rules: shown }] = framesOf(waiting, [timeOut("T2")]);
+    const part = shown.find(({ rule }) => rule === "rollback-range")?.part;
+
+    // THEN
+    expect(rows[Number(part?.replace("rows.", "")) - 1]).toMatchObject({
+      key: ["ロック待ちのタイムアウト"],
+      value: ["既定ではステートメントだけ"],
+    });
+  });
+
+  it("says after the rollback of a statement that the row locks stay only when the transaction has one", () => {
+    // GIVEN
+    const cases: Record<string, [Operation[], string]> = {
+      "no lock": [[begin("T1"), read("T1", 10)], "T1 は進行中のまま"],
+      "an implicit lock alone": [
+        [begin("T1"), change("T1", "insert", 50), end("T1"), read("T1", 10)],
+        "T1 は進行中のまま",
+      ],
+      "a record lock": [[begin("T1"), read("T1", 10, "S")], "T1 は進行中のまま、行ロックも持ち続ける"],
+    };
+
+    for (const [title, [before, result]] of Object.entries(cases)) {
+      // WHEN
+      const frames = framesOf(before, [undo("T1")]);
+
+      // THEN
+      expect([title, frames.at(-1)?.result]).toEqual([title, result]);
+    }
+  });
+
+  it("says at a timeout whose wait ends with it, and undoes the statement by where the transaction is", () => {
+    // GIVEN
+    const left = "待つ時間が上限を越えたので、待っている行ロックを待機キューから外す。";
+    const alone = "既定では、待っていたステートメントだけを戻す";
+    const held = [begin("T1"), change("T1", "update", 10)];
+    const shared = [begin("T1"), read("T1", 10, "S"), end("T1")];
+    const cases: Record<string, [Operation[], [string, string | undefined][], string]> = {
+      "in a BEGIN": [
+        [...held, begin("T2"), change("T2", "update", 10)],
+        [
+          ["行 10 のレコードロックの待ちを打ち切る", `${left}${alone}`],
+          ["戻す undo ログレコードは無い", "このステートメントの変更で、戻していないものは無い"],
+        ],
+        "T2 は進行中のまま",
+      ],
+      "in a BEGIN with a row lock of an earlier statement": [
+        [...held, begin("T2"), change("T2", "update", 30), end("T2"), change("T2", "update", 10)],
+        [
+          ["行 10 のレコードロックの待ちを打ち切る", `${left}${alone}`],
+          ["戻す undo ログレコードは無い", "このステートメントの変更で、戻していないものは無い"],
+        ],
+        "T2 は進行中のまま、行ロックも持ち続ける",
+      ],
+      "outside a BEGIN": [
+        [...held, change("T2", "update", 10)],
+        [
+          ["行 10 のレコードロックの待ちを打ち切る", `${left}${alone}`],
+          [
+            "ステートメントのロールバックの指示を受け、トランザクション全体のロールバックを始める",
+            "BEGIN の外なので、ステートメントのロールバックがトランザクション全体のロールバックになる",
+          ],
+        ],
+        "T2 のロールバックを、1 ステップずつ進められる",
+      ],
+      "with a lock that waited behind it alone": [
+        [...shared, begin("T2"), change("T2", "update", 10), begin("T3"), read("T3", 10, "S")],
+        [
+          ["行 10 のレコードロックの待ちを打ち切る", `${left}T3 の待ちが終わり、続きを進められる。${alone}`],
+          ["戻す undo ログレコードは無い", "このステートメントの変更で、戻していないものは無い"],
+        ],
+        "T2 は進行中のまま",
+      ],
+    };
+
+    for (const [title, [before, steps, result]] of Object.entries(cases)) {
+      // WHEN
+      const frames = framesOf(before, [timeOut("T2")]);
+
+      // THEN
+      expect([title, frames.map((frame) => [headingOf(flows, frame), frame.note])]).toEqual([title, steps]);
+      expect([title, frames.at(-1)?.result]).toEqual([title, result]);
     }
   });
 
@@ -1043,6 +1234,27 @@ describe("run", () => {
         [change("T1", "update", 20), change("T1", "insert", 50)],
       ],
       [[...shared, change("T1", "update", 10)], [change("T2", "update", 10)]],
+      [[], [timeOut("T1"), disconnect("T1")]],
+      [[begin("T1")], [timeOut("T1"), disconnect("T1")]],
+      [
+        [begin("T1"), change("T1", "update", 10), begin("T2"), change("T2", "update", 10)],
+        [timeOut("T1"), disconnect("T2")],
+      ],
+      [
+        [begin("T1"), change("T1", "update", 10), end("T1"), ...commit("T1")],
+        [timeOut("T1"), disconnect("T1")],
+      ],
+      [
+        [
+          begin("T1"),
+          change("T1", "update", 10),
+          end("T1"),
+          begin("T2"),
+          change("T2", "update", 10),
+          ...commit("T1", 5),
+        ],
+        [timeOut("T2"), disconnect("T2")],
+      ],
       [[begin("T1"), read("T1", 10)], both("T1")],
     ];
 

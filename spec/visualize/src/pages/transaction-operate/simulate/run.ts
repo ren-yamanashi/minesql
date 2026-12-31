@@ -1,7 +1,7 @@
 import { MAX_RECORDS, type Name, OWN_ROWS, SHARED } from "../scale";
 import { type Begin, BEGINS, isEnding, type Server, type Statement } from "../server";
 import { advanceEnd, beginEnd } from "./finish";
-import { makesDeadlock } from "./lock";
+import { leaveQueue, makesDeadlock } from "./lock";
 import { rollBackStatement } from "./rollback";
 import { enterBegin } from "./start";
 import { goOn, runStatement } from "./statement";
@@ -13,6 +13,10 @@ export type Operation =
   | { by: Name; kind: "continue" }
   | { by: Name; kind: "end-statement" }
   | { by: Name; kind: "undo-statement" }
+  /** The wait for the row lock goes past its limit. */
+  | { by: Name; kind: "timeout" }
+  /** The connection of the session is lost. */
+  | { by: Name; kind: "disconnect" }
   /** One step of the end of the transaction, which the first one begins. */
   | { by: Name; kind: "commit" }
   | { by: Name; kind: "rollback" };
@@ -39,6 +43,10 @@ export function operationText(operation: Operation): string {
       return `${by} のステートメントを終える`;
     case "undo-statement":
       return `${by} の今のステートメントだけを戻す`;
+    case "timeout":
+      return `${by} のロック待ちがタイムアウトする`;
+    case "disconnect":
+      return `${by} の接続が切れる`;
     case "commit":
       return `${by} のコミットを 1 ステップ進める`;
     case "rollback":
@@ -62,8 +70,10 @@ export function canRun(server: Server, operation: Operation): boolean {
   const { state, isInBegin, statement, wait, ending } = transaction;
   if (isEnding(transaction)) return kind === ending?.kind;
   if (kind === "continue") return wait === "granted";
+  if (kind === "timeout") return wait === "waiting";
   if (wait !== undefined) return false;
   const isActive = state === "active";
+  if (kind === "disconnect") return isActive;
   if (kind === "begin" || kind === "begin-with-snapshot")
     return isActive ? isInBegin && statement === undefined : !isInBegin;
   if (kind === "statement") return statement === undefined && canRunStatement(server, by, operation.statement);
@@ -115,7 +125,8 @@ function endStatement(trace: Trace, name: Name): void {
 function undoStatement(trace: Trace, name: Name): void {
   if (trace.of(name).isInBegin) {
     rollBackStatement(trace, name);
-    trace.end(`${name} は進行中のまま、行ロックも持ち続ける`);
+    const hasRowLock = trace.of(name).locks.some(({ kind }) => kind !== "implicit");
+    trace.end(`${name} は進行中のまま${hasRowLock ? "、行ロックも持ち続ける" : ""}`);
     return;
   }
   beginEnd(trace, name, "rollback");
@@ -123,6 +134,34 @@ function undoStatement(trace: Trace, name: Name): void {
     text: "ステートメントのロールバックの指示を受け、トランザクション全体のロールバックを始める",
     note: "BEGIN の外なので、ステートメントのロールバックがトランザクション全体のロールバックになる",
     rules: [{ rule: "rollback-instruction" }, { rule: "statement-rollback-outside-begin" }],
+    focus: { names: [name], endings: [name] },
+  });
+  trace.end(`${name} のロールバックを、1 ステップずつ進められる`);
+}
+
+/** The row of `rollback-range` for a lock wait timeout. */
+const TIMEOUT_ROW = "rows.2";
+
+/** Ends the wait for the row lock, and undoes the statement that waited. */
+function timeOut(trace: Trace, name: Name): void {
+  const granted = leaveQueue(trace, name);
+  const waited = granted.length === 0 ? "" : `${granted.join("、")} の待ちが終わり、続きを進められる。`;
+  trace.show({
+    text: `行 ${SHARED} のレコードロックの待ちを打ち切る`,
+    note: `待つ時間が上限を越えたので、待っている行ロックを待機キューから外す。${waited}既定では、待っていたステートメントだけを戻す`,
+    rules: [{ rule: "rollback-range", part: TIMEOUT_ROW }, { rule: "timeout-rollback-config" }],
+    focus: { names: [name, ...granted] },
+  });
+  undoStatement(trace, name);
+}
+
+/** Begins the rollback of the whole transaction, which the lost connection calls for. */
+function disconnect(trace: Trace, name: Name): void {
+  beginEnd(trace, name, "rollback");
+  trace.show({
+    text: "接続が切れ、トランザクション全体のロールバックを始める",
+    note: "進行中のトランザクションがあるので、ステートメントの途中でも全体を戻す",
+    rules: [{ rule: "rollback-on-disconnect" }],
     focus: { names: [name], endings: [name] },
   });
   trace.end(`${name} のロールバックを、1 ステップずつ進められる`);
@@ -137,6 +176,8 @@ export function run(server: Server, operation: Operation): Frame[] {
   if (operation.kind === "continue") goOn(trace, by);
   if (operation.kind === "end-statement") endStatement(trace, by);
   if (operation.kind === "undo-statement") undoStatement(trace, by);
+  if (operation.kind === "timeout") timeOut(trace, by);
+  if (operation.kind === "disconnect") disconnect(trace, by);
   if (operation.kind === "commit" || operation.kind === "rollback") advanceEnd(trace, by, operation.kind);
   return trace.frames;
 }

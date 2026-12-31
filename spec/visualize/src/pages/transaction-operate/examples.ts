@@ -24,6 +24,8 @@ const from = (...operations: Operation[]): Server => after(startServer(), operat
 const INSERTED = Math.max(...Object.values(OWN_ROWS)) + KEY_STEP;
 /** The steps of a commit with an undo log. */
 const COMMIT = 8;
+/** The steps of a rollback of a whole transaction with an undo log. */
+const ROLLBACK = COMMIT + 1;
 const TO_LEAVE_IDS = 3;
 const TO_RELEASE = 5;
 
@@ -67,5 +69,21 @@ export const examples: readonly Example[] = [
     title: "読む前に作った Read View で読む",
     server: from(begin("T2"), change("T2", "update", SHARED), end("T2")),
     operations: [{ by: "T1", kind: "begin-with-snapshot" }, ...steps("T2", "commit", COMMIT), read("T1", SHARED)],
+  },
+  {
+    title: "ロック待ちのタイムアウトでは、ステートメントだけを戻す",
+    server: from(
+      begin("T1"),
+      change("T1", "update", SHARED),
+      begin("T2"),
+      change("T2", "update", OWN_ROWS.T2),
+      end("T2"),
+    ),
+    operations: [change("T2", "update", SHARED), { by: "T2", kind: "timeout" }],
+  },
+  {
+    title: "接続が切れると、トランザクション全体を戻す",
+    server: from(begin("T1"), change("T1", "update", SHARED), end("T1"), change("T1", "update", OWN_ROWS.T1)),
+    operations: [{ by: "T1", kind: "disconnect" }, ...steps("T1", "rollback", ROLLBACK)],
   },
 ];

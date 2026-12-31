@@ -45,6 +45,8 @@ const TITLES: Record<string, string> = {
   "statement-rollback-outside-begin": "BEGIN の外の、ステートメントのロールバック",
   "convert-implicit": "戻すレコードの暗黙のロック",
   "rollback-instruction": "2 つのロールバックの指示",
+  "rollback-on-disconnect": "接続が切れたとき",
+  "timeout-rollback-config": "ロック待ちのタイムアウトで戻す範囲の設定",
 };
 
 export function ruleTitle(id: string): string {

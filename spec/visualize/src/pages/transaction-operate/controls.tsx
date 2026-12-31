@@ -67,6 +67,9 @@ function OperationRows({ server, onRun }: Pick<Props, "server" | "onRun">) {
         {button({ by, kind: "continue" }, "待ちの終わったステートメントの続きを進める")}
         {button({ by, kind: "end-statement" }, "ステートメントを終える")}
         {button({ by, kind: "undo-statement" }, "今のステートメントだけを戻す")}
+        <span className="operate-divider" />
+        {button({ by, kind: "timeout" }, "ロック待ちをタイムアウトさせる")}
+        {button({ by, kind: "disconnect" }, "接続を切る")}
       </div>
     </>
   );

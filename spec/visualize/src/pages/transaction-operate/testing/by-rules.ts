@@ -109,7 +109,9 @@ export class ByRules {
     if (operation.kind === "statement") this.begin(by, operation.statement);
     if (operation.kind === "continue") this.work(this.of(by)!);
     if (operation.kind === "end-statement") this.endStatement(this.of(by)!);
-    if (operation.kind === "undo-statement") this.undoStatement(this.of(by)!);
+    if (operation.kind === "timeout") this.locks.leave(by);
+    if (operation.kind === "undo-statement" || operation.kind === "timeout") this.undoStatement(this.of(by)!);
+    if (operation.kind === "disconnect") this.undoStatement(this.of(by)!, true);
     if (operation.kind === "commit" || operation.kind === "rollback") this.step(this.of(by)!, operation.kind);
     const numbers = this.numbers().map(({ number }) => number!);
     if (numbers.length > 0) this.limit = Math.min(...numbers);
@@ -185,8 +187,8 @@ export class ByRules {
     else one.end = { steps: this.stepsOf(one, "commit"), done: 0 };
   }
 
-  private undoStatement(one: Known): void {
-    if (!one.isInBegin) {
+  private undoStatement(one: Known, isWhole = !one.isInBegin): void {
+    if (isWhole) {
       one.open = undefined;
       one.end = { steps: this.stepsOf(one, "rollback"), done: 0 };
       return;
