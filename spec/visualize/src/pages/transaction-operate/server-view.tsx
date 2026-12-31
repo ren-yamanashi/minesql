@@ -1,6 +1,6 @@
 import { ActiveListView, CounterView, ViewsView } from "./list-view";
 import { type Name, NAMES, ROWS } from "./scale";
-import type { Ending, EndStep, Server } from "./server";
+import { BEGINS, type Ending, type EndStep, type Server } from "./server";
 import type { Focus } from "./simulate/trace";
 import { TransactionsView } from "./transactions-view";
 import "./server-view.css";
@@ -26,11 +26,12 @@ const REACHED: Partial<Record<EndStep, string>> = {
 };
 
 function EndingView({ name, ending, isFocused }: { name: Name; ending: Ending; isFocused: boolean }) {
-  const { kind, steps, done } = ending;
+  const { kind, begin, steps, done } = ending;
   return (
     <div className={`trx-ending is-by-${name}${isFocused ? " is-focused" : ""}`}>
       <h4>
         {name} の{kind === "commit" ? "コミット" : "ロールバック"}
+        {begin !== undefined && <small> {BEGINS[begin]} の前</small>}
       </h4>
       <ol>
         {steps.map((step, at) => (

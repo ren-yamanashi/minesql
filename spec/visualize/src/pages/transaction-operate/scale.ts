@@ -41,18 +41,13 @@ export const scaled: { name: string; real: string; here: string }[] = [
   },
   {
     name: "分離レベル",
-    real: "READ COMMITTED では、ステートメントの終わりに Read View を閉じる",
+    real: "READ COMMITTED では、ステートメントの終わりに Read View を閉じる。READ COMMITTED の START TRANSACTION WITH CONSISTENT SNAPSHOT は、Read View を作らない",
     here: "REPEATABLE READ だけを扱う。Read View は、トランザクションの終わりまで残る",
   },
   {
-    name: "BEGIN を受け取る時点",
-    real: "進行中のトランザクションがあれば、BEGIN の前にそれをコミットする",
-    here: "進行中のトランザクションがある間は、BEGIN のボタンを押せない",
-  },
-  {
-    name: "START TRANSACTION WITH CONSISTENT SNAPSHOT",
-    real: "ストレージエンジンがトランザクションを始め、同時に Read View を作る",
-    here: "省く。Read View は、最初の Consistent Read で作る",
+    name: "BEGIN の前のコミット",
+    real: "進行中のトランザクションがあれば、BEGIN を受け取った処理の中で、続けてコミットする",
+    here: "コミットを始めたところで止まる。コミットのステップをボタンで進めると、最後のステップに続けて BEGIN の処理をする。START TRANSACTION WITH CONSISTENT SNAPSHOT も同じ",
   },
   {
     name: "DDL のトランザクションと、ストレージエンジンが内部で始めるトランザクション",
@@ -62,7 +57,7 @@ export const scaled: { name: string; real: string; here: string }[] = [
   {
     name: "何も読み書きしないトランザクションの終わり",
     real: "BEGIN の直後にも、コミットとロールバックを指示できる",
-    here: "トランザクションが未開始の間は、コミットとロールバックのボタンを押せない",
+    here: "トランザクションが未開始の間は、コミットとロールバックのボタンを押せない。BEGIN の中で未開始の間は、BEGIN のボタンも押せない",
   },
   {
     name: "行ロックの待ち",

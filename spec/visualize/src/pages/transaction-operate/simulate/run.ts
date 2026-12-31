@@ -1,13 +1,14 @@
 import { MAX_RECORDS, type Name, OWN_ROWS, SHARED } from "../scale";
-import { idle, isEnding, type Server, type Statement } from "../server";
+import { type Begin, BEGINS, isEnding, type Server, type Statement } from "../server";
 import { advanceEnd, beginEnd } from "./finish";
 import { makesDeadlock } from "./lock";
 import { rollBackStatement } from "./rollback";
+import { enterBegin } from "./start";
 import { goOn, runStatement } from "./statement";
 import { type Frame, Trace } from "./trace";
 
 export type Operation =
-  | { by: Name; kind: "begin" }
+  | { by: Name; kind: Begin }
   | { by: Name; kind: "statement"; statement: Statement }
   | { by: Name; kind: "continue" }
   | { by: Name; kind: "end-statement" }
@@ -28,7 +29,8 @@ export function operationText(operation: Operation): string {
   const { by } = operation;
   switch (operation.kind) {
     case "begin":
-      return `${by} が BEGIN をする`;
+    case "begin-with-snapshot":
+      return `${by} が ${BEGINS[operation.kind]} をする`;
     case "statement":
       return `${by} が、${statementText(operation.statement)}`;
     case "continue":
@@ -62,21 +64,27 @@ export function canRun(server: Server, operation: Operation): boolean {
   if (kind === "continue") return wait === "granted";
   if (wait !== undefined) return false;
   const isActive = state === "active";
-  if (kind === "begin") return !isActive && !isInBegin;
+  if (kind === "begin" || kind === "begin-with-snapshot")
+    return isActive ? isInBegin && statement === undefined : !isInBegin;
   if (kind === "statement") return statement === undefined && canRunStatement(server, by, operation.statement);
   if (kind === "end-statement" || kind === "undo-statement") return statement !== undefined;
   return isActive && isInBegin && (kind === "rollback" || statement === undefined);
 }
 
-function begin(trace: Trace, name: Name): void {
-  trace.set(name, { ...idle, isInBegin: true });
+/** Puts the session in a BEGIN, or begins the commit of the transaction in progress, which comes before it. */
+function receiveBegin(trace: Trace, name: Name, kind: Begin): void {
+  if (trace.of(name).state !== "active") {
+    enterBegin(trace, name, kind);
+    return;
+  }
+  trace.set(name, { ending: { ...beginEnd(trace, name, "commit"), begin: kind } });
   trace.show({
-    text: "BEGIN を受け取る",
-    note: "ストレージエンジンのトランザクションは、まだ始まらない。状態は未開始のまま",
-    rules: [{ rule: "begin-does-not-start" }],
-    focus: { names: [name] },
+    text: `${BEGINS[kind]} を受け取り、進行中のトランザクションのコミットを始める`,
+    note: `進行中のトランザクションがあるので、${BEGINS[kind]} の前にコミットする`,
+    rules: [{ rule: "begin-commits-previous" }],
+    focus: { names: [name], endings: [name] },
   });
-  trace.end(`${name} の次のステートメントが、トランザクションを始める`);
+  trace.end(`${name} のコミットを、1 ステップずつ進められる。最後のステップに続けて、${BEGINS[kind]} の処理をする`);
 }
 
 /** Records where the next statement begins, or begins the commit outside a BEGIN. */
@@ -124,7 +132,7 @@ export function run(server: Server, operation: Operation): Frame[] {
   if (!canRun(server, operation)) return [];
   const trace = new Trace(server);
   const { by } = operation;
-  if (operation.kind === "begin") begin(trace, by);
+  if (operation.kind === "begin" || operation.kind === "begin-with-snapshot") receiveBegin(trace, by, operation.kind);
   if (operation.kind === "statement") runStatement(trace, by, operation.statement);
   if (operation.kind === "continue") goOn(trace, by);
   if (operation.kind === "end-statement") endStatement(trace, by);

@@ -1,6 +1,6 @@
 import { flows, rules } from "../model-text";
 import { FIRST_VALUE, type Name, ROWS } from "../scale";
-import type { ReadView, Statement } from "../server";
+import type { Begin, ReadView, Statement } from "../server";
 import type { Operation } from "../simulate/run";
 import { LocksByRules } from "./locks-by-rules";
 
@@ -47,6 +47,8 @@ export class ByRules {
   /** Every transaction that has started, the ended ones among them. */
   readonly all: Known[] = [];
   readonly begun = new Set<Name>();
+  /** The BEGIN of a session whose transaction in progress is being committed first. */
+  private readonly waiting = new Map<Name, Begin>();
   readonly locks = new LocksByRules();
   /** The changes of the rows that nothing has undone, from the oldest. */
   written: { row: number; id: number; owner: Known }[] = [];
@@ -103,7 +105,7 @@ export class ByRules {
   apply(operation: Operation): void {
     const { by } = operation;
     const had = this.numbers().length;
-    if (operation.kind === "begin") this.begun.add(by);
+    if (operation.kind === "begin" || operation.kind === "begin-with-snapshot") this.receive(by, operation.kind);
     if (operation.kind === "statement") this.begin(by, operation.statement);
     if (operation.kind === "continue") this.work(this.of(by)!);
     if (operation.kind === "end-statement") this.endStatement(this.of(by)!);
@@ -121,27 +123,50 @@ export class ByRules {
     return value;
   }
 
-  private begin(name: Name, statement: Statement): void {
-    let one = this.of(name);
+  /** `begin-commits-previous` has the transaction in progress committed first, and the BEGIN waits for its last step. */
+  private receive(name: Name, kind: Begin): void {
+    const one = this.of(name);
     if (one === undefined) {
-      one = { name, isInBegin: this.begun.has(name), id: 0, changes: [], logs: new Set(), savepoint: 0 };
-      this.all.push(one);
+      this.enter(name, kind);
+      return;
     }
+    one.end = { steps: this.stepsOf(one, "commit"), done: 0 };
+    this.waiting.set(name, kind);
+  }
+
+  /** `consistent-snapshot` has the transaction start with its Read View, and `begin-does-not-start` not start. */
+  private enter(name: Name, kind: Begin): void {
+    this.begun.add(name);
+    if (kind === "begin-with-snapshot") this.see(this.start(name));
+  }
+
+  private start(name: Name): Known {
+    const one: Known = { name, isInBegin: this.begun.has(name), id: 0, changes: [], logs: new Set(), savepoint: 0 };
+    this.all.push(one);
+    return one;
+  }
+
+  /** The Read View is made once, and sees what was committed at that time. */
+  private see(one: Known): void {
+    one.committed ??= new Set(this.all.filter((other) => this.hasDone(other, LEAVE_IDS)));
+    one.view ??= {
+      creator: one.id,
+      active: this.ids().filter((id) => id !== one.id),
+      hiddenFrom: this.counter,
+      numberLimit: this.limit,
+    };
+  }
+
+  private begin(name: Name, statement: Statement): void {
+    const one = this.of(name) ?? this.start(name);
     one.open = statement;
     const mode = statement.kind === "read" ? statement.mode : "X";
     if (mode === "X" && one.id === 0) {
       one.id = this.take();
       if (one.view !== undefined) one.view.creator = one.id;
     }
-    if (mode === undefined) {
-      one.committed ??= new Set(this.all.filter((other) => this.hasDone(other, LEAVE_IDS)));
-      one.view ??= {
-        creator: one.id,
-        active: this.ids().filter((id) => id !== one.id),
-        hiddenFrom: this.counter,
-        numberLimit: this.limit,
-      };
-    } else if (statement.kind === "insert" || this.locks.ask(name, statement.row, mode)) this.work(one);
+    if (mode === undefined) this.see(one);
+    else if (statement.kind === "insert" || this.locks.ask(name, statement.row, mode)) this.work(one);
   }
 
   private work(one: Known): void {
@@ -204,6 +229,10 @@ export class ByRules {
     if (step.includes(CLOSE_VIEW)) one.view = undefined;
     if (step.includes(RELEASE)) this.locks.release(one.name);
     if (step.includes(LAST)) this.begun.delete(one.name);
+    const begin = this.waiting.get(one.name);
+    if (one.end.done < one.end.steps.length || begin === undefined) return;
+    this.waiting.delete(one.name);
+    this.enter(one.name, begin);
   }
 
   /** The state that the rules give the transaction of the session. */
