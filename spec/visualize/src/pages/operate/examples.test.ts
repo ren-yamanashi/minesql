@@ -23,6 +23,7 @@ describe("examples", () => {
     ["15 から 155 の行数を、途中から見積もる", "switch-to-estimate"],
     ["パージで左の兄弟ノードへマージ", "merge-left"],
     ["パージでツリーが低くなる", "shrink-root"],
+    ["110 の挿入をロールバックして、空になったノードを解放", "free-node"],
   ])("shows what its title says: %s", (title, step) => {
     // GIVEN / WHEN / THEN
     expect(stepsOf(title)).toContain(step);
@@ -35,6 +36,16 @@ describe("examples", () => {
     // THEN
     expect(steps).toContain("is-root");
     expect(steps).not.toContain("split");
+  });
+
+  it("takes the latch of the leaf and then leaves the record that an insert used again", () => {
+    // GIVEN / WHEN
+    const steps = stepsOf("パージが、挿入でもう一度使われた 60 を消さない");
+
+    // THEN
+    expect(steps).toContain("leaf-latch");
+    expect(steps).not.toContain("optimistic");
+    expect(steps).not.toContain("remove");
   });
 
   it("starts from trees whose root is a branch node", () => {

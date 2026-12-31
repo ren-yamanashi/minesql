@@ -7,7 +7,7 @@ import { CAPACITY, fitsAsIs, fitsHole, roomIn, usedIn } from "./space";
 import { splitAndInsert } from "./split";
 import { type Trace, visits } from "./trace";
 
-type NewRecord = { key: number; value?: number; size: number };
+type NewRecord = { key: number; value?: number; size: number; unmarked?: number[] };
 
 /** Why a leaf cannot take the new record in the optimistic mode, or nothing when it can. */
 function reasonToSwitch(node: TreeNode, old: number, size: number): { note: string; row: string } | undefined {
@@ -82,9 +82,13 @@ export function replaceRecord(trace: Trace, leaf: string, record: NewRecord): vo
   if (old === undefined) throw new Error(`no record of ${key} in ${leaf}`);
   const focus = { nodes: [leaf], records: { node: leaf, keys: [key] } };
   const from = sizeOf(old);
+  // A purge still comes for the delete mark that the new record takes off
+  const marks = [...(old.unmarked ?? []), ...(old.deleted === undefined ? [] : [old.deleted])];
+  const unmarked = marks.length > 0 ? marks : undefined;
+  const kept = unmarked === undefined ? record : { ...record, unmarked };
   if (from === size) {
     trace.show({ path: visits("update", "same-size:yes"), note: `古いレコードも新しいレコードも ${size} マス`, focus });
-    trace.tree = changeRecord(trace.tree, leaf, key, { value, deleted: undefined });
+    trace.tree = changeRecord(trace.tree, leaf, key, { value, deleted: undefined, unmarked });
     trace.show({ path: visits("update", "in-place"), focus: { nodes: [leaf] } });
     return;
   }
@@ -99,7 +103,7 @@ export function replaceRecord(trace: Trace, leaf: string, record: NewRecord): vo
       focus,
     });
     remove(trace, leaf, key, "optimistic");
-    write(trace, leaf, record, { steps: ["optimistic-update"] });
+    write(trace, leaf, kept, { steps: ["optimistic-update"] });
     return;
   }
   trace.show({
@@ -110,7 +114,7 @@ export function replaceRecord(trace: Trace, leaf: string, record: NewRecord): vo
     changeMode: "pessimistic",
     focus,
   });
-  replacePessimistic(trace, leaf, record);
+  replacePessimistic(trace, leaf, kept);
 }
 
 function replacePessimistic(trace: Trace, leaf: string, record: NewRecord): void {

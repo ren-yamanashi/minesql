@@ -2,7 +2,16 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 import { btreeModel } from "../../../model/model";
 import { missingEdges } from "../testing/model-checks";
-import { EDGES_NOT_IN_MODEL, heightOf, holdsAll, leavesOf, passes, problemsOf, stepOf } from "../testing/properties";
+import {
+  EDGES_NOT_IN_MODEL,
+  heightOf,
+  holdsAll,
+  leavesOf,
+  marksOf,
+  passes,
+  problemsOf,
+  stepOf,
+} from "../testing/properties";
 import { findNode, type Tree } from "../tree";
 import { levelOf } from "./edit";
 import { emptyTree, type Operation, run, treeAfter } from "./run";
@@ -23,6 +32,7 @@ const writes = (weights: { insert: number; other: number }): fc.Arbitrary<Operat
     },
     { weight: weights.other, arbitrary: fc.record({ kind: fc.constant("delete" as const), key: anyKey }) },
     { weight: weights.other, arbitrary: fc.constant<Operation>({ kind: "purge" }) },
+    { weight: weights.other, arbitrary: fc.record({ kind: fc.constant("rollback" as const), key: anyKey }) },
     { weight: 2, arbitrary: fc.record({ kind: fc.constant("update" as const), key: anyKey, size: anySize }) },
     { weight: 1, arbitrary: fc.record({ kind: fc.constant("rekey" as const), key: anyKey, to: anyKey }) },
   );
@@ -229,6 +239,116 @@ describe("run", () => {
     expect(leavesOf(step.after)).toEqual([[10], [20, 30], [50], [60, 70]]);
     expect(named.filter((rule) => rule === "merge-needs-fit")).toHaveLength(2);
     expect(named).toEqual(expect.arrayContaining(["underflow", "merge-threshold", "can-merge", "no-redistribute"]));
+    holdsAll(step);
+  });
+
+  it("leaves a record that an insert used again when a purge comes for its old delete mark, and takes it out for the next mark", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, [
+      ...FULL_LEAF,
+      { kind: "delete", key: 20 },
+      { kind: "insert", key: 20 },
+      { kind: "delete", key: 20 },
+    ]);
+
+    // WHEN
+    const first = stepOf(tree, { kind: "purge" });
+    const second = stepOf(first.after, { kind: "purge" });
+
+    // THEN
+    const judged = (frames: typeof first.frames) =>
+      frames.flatMap(({ rules = [] }) => rules.filter(({ rule }) => rule === "purge-unchanged-only"));
+    expect(leavesOf(first.after)).toEqual([[10, 20, 30, 40]]);
+    expect(judged(first.frames)).toEqual([{ rule: "purge-unchanged-only", part: "otherwise" }]);
+    expect(first.frames.at(-1)?.result).toBe("20 のレコードは、削除マークの後に変更されているので、消さなかった");
+    expect(leavesOf(second.after)).toEqual([[10, 30, 40]]);
+    expect(judged(second.frames)).toEqual([{ rule: "purge-unchanged-only", part: "cases.1" }]);
+    holdsAll(first);
+    holdsAll(second);
+  });
+
+  it("comes once for each delete mark that inserts took off one record, and leaves the record each time", () => {
+    // GIVEN
+    const again: Operation[] = [
+      { kind: "delete", key: 20 },
+      { kind: "insert", key: 20 },
+    ];
+    const tree = treeAfter(emptyTree, [...FULL_LEAF, ...again, ...again]);
+
+    // WHEN
+    const first = stepOf(tree, { kind: "purge" });
+    const second = stepOf(first.after, { kind: "purge" });
+    const third = stepOf(second.after, { kind: "purge" });
+
+    // THEN
+    expect([tree, first.after, second.after].map((one) => marksOf(one).length)).toEqual([2, 1, 0]);
+    expect(leavesOf(second.after)).toEqual([[10, 20, 30, 40]]);
+    expect(third.frames.at(-1)?.result).toBe("削除マークの付いたレコードは無い");
+    holdsAll(first);
+    holdsAll(second);
+    holdsAll(third);
+  });
+
+  it("keeps the delete mark that an insert took off a record when the tree gets lower", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, [
+      ...inserts(10, 20, 30, 40, 50, 60),
+      ...[40, 60, 10].flatMap((key): Operation[] => [{ kind: "delete", key }, { kind: "purge" }]),
+      { kind: "delete", key: 30 },
+      { kind: "insert", key: 30 },
+    ]);
+
+    // WHEN
+    const step = stepOf(tree, { kind: "rollback", key: 20 });
+
+    // THEN
+    expect([leavesOf(tree), heightOf(tree)]).toEqual([[[20, 30, 50]], 2]);
+    expect([leavesOf(step.after), heightOf(step.after)]).toEqual([[[30, 50]], 1]);
+    expect(marksOf(step.after)).toEqual([{ key: 30, order: 1, isTakenOff: true }]);
+    holdsAll(step);
+  });
+
+  it("takes the record of an insert out for its rollback, and frees the leaf that the record leaves empty", () => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, inserts(...tens(5)));
+
+    // WHEN
+    const step = stepOf(tree, { kind: "rollback", key: 10 });
+
+    // THEN
+    const named = step.frames.flatMap(({ rules = [] }) => rules.map(({ rule }) => rule));
+    expect(leavesOf(tree)).toEqual([[10], [20, 30, 40], [50]]);
+    expect(leavesOf(step.after)).toEqual([[20, 30, 40], [50]]);
+    expect(named).toContain("rollback-delete");
+    expect(named).not.toContain("purge-unchanged-only");
+    expect(step.frames.some((frame) => passes(frame, "free-node"))).toBe(true);
+    holdsAll(step);
+  });
+
+  it.each([
+    { name: "no record has the key", key: 25, result: "25 のレコードは無いので、何もロールバックしていない" },
+    { name: "the record has a delete mark", key: 30, result: "30 のレコードは無いので、何もロールバックしていない" },
+    {
+      name: "the insert used a record with a delete mark again",
+      key: 20,
+      result:
+        "20 のレコードは、削除マークの付いたレコードをもう一度使ったもの。この画面は、その挿入のロールバックを扱わない",
+    },
+  ])("leaves the tree as it is for a rollback when $name", ({ key, result }) => {
+    // GIVEN
+    const tree = treeAfter(emptyTree, [
+      ...FULL_LEAF,
+      { kind: "delete", key: 20 },
+      { kind: "insert", key: 20 },
+      { kind: "delete", key: 30 },
+    ]);
+
+    // WHEN
+    const step = stepOf(tree, { kind: "rollback", key });
+
+    // THEN
+    expect(step.after).toEqual(tree);
+    expect(step.frames.at(-1)?.result).toBe(result);
     holdsAll(step);
   });
 

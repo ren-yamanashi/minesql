@@ -23,6 +23,7 @@ const TITLES: Record<string, string> = {
   "update-primary-key": "主キーの更新",
   "optimistic-delete": "楽観モードで消せる条件",
   "purge-unchanged-only": "パージがレコードを消す条件",
+  "rollback-delete": "ロールバックでレコードを消す手順",
   "purge-recheck-after-switch": "悲観モードへ切り替えた後の判定",
   "merge-left": "左の兄弟ノードへのマージ",
   "merge-right": "右の兄弟ノードへのマージ",
