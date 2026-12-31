@@ -356,6 +356,17 @@ describe("run", () => {
     });
   });
 
+  it("names the next undo log of a History List with three, and not the newest one", () => {
+    // GIVEN the transaction numbers 11, 15 and 19 in the History List of the first rollback segment
+    const ended = [1, 2, 3, 4, 5].flatMap((value) => [begin("A"), update("A", 1, value), commit("A")]);
+
+    // WHEN
+    const [, first] = run(after(startServer(), ended), purge);
+
+    // THEN
+    expect(first.note).toContain("次に古いトランザクション番号 15 で、列に戻す");
+  });
+
   it("sets the position of the purge over the undo logs that it read, and not over the limit", () => {
     return everyOperation(({ operation, frames, expectedBefore, expected }) => {
       // GIVEN
@@ -547,6 +558,7 @@ describe("run", () => {
       [[...deleted, begin("A")], insert("A", 2, 22)],
       [[begin("A"), update("A", 1, 11)], commit("A")],
       [[...first, update("C", 3, 31)], commit("C")],
+      [[begin("A"), update("A", 1, 11), begin("B"), update("B", 2, 21), commit("A")], commit("B")],
       [[begin("A")], commit("A")],
       [[begin("A"), insert("A", 4, 4), update("A", 1, 11), remove("A", 1)], rollback],
       [[begin("A")], rollback],
@@ -571,6 +583,7 @@ describe("run", () => {
       ["switch-steps", overDeleted, "record-system-columns"],
       ["number-timing to-history-on-commit enqueue-on-commit", ""],
       ["number-timing to-history-on-commit", ""],
+      ["number-timing to-history-on-commit enqueue-on-commit", ""],
       ["commit-without-write"],
       [
         "rollback-actions/rows.削除マーク",
