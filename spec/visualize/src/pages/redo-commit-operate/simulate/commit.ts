@@ -1,6 +1,18 @@
 import { visits } from "../../operate/simulate/trace";
-import { addToFlushList, copy, endOf, eventOf, type Mtr, pageOf, reserve, setTransaction } from "../log";
+import {
+  addToFlushList,
+  copy,
+  endOf,
+  eventOf,
+  type Mtr,
+  pageOf,
+  passesBlock,
+  reserve,
+  setTransaction,
+  startOf,
+} from "../log";
 import type { TransactionId } from "../scale";
+import { PAST } from "./change";
 import type { Trace } from "./trace";
 
 const steps = (...names: string[]) => visits("commit-wait", ...names);
@@ -15,8 +27,13 @@ export function commit(trace: Trace, id: TransactionId): void {
   trace.show({
     path: visits("mini-transaction-commit", "modify", "reserve", "copy", "add-to-flush-list", "release"),
     text: "undo ログの状態を書き換えて、コミットを記録する",
-    note: `${page} を書き換える mini-transaction をコミットする。終了 LSN の ${end} が、このトランザクションの待つ LSN になる。${page} はすでにダーティーなので、フラッシュリストの中の位置は変わらず、最新の変更の LSN が ${end} になる`,
-    rules: [{ rule: "reserve-on-commit" }, { rule: "copy-on-commit" }, { rule: "newest-modification-lsn" }],
+    note: `${page} を書き換える mini-transaction をコミットする。redo ログレコードは LSN ${startOf(mtr)} から ${end} に入る${passesBlock(mtr) ? PAST : ""}。終了 LSN の ${end} が、このトランザクションの待つ LSN になる。${page} はすでにダーティーなので、フラッシュリストの中の位置は変わらず、最新の変更の LSN が ${end} になる`,
+    rules: [
+      { rule: "reserve-on-commit" },
+      { rule: "copy-on-commit" },
+      { rule: "newest-modification-lsn" },
+      ...(passesBlock(mtr) ? [{ rule: "lsn-in-data-part" }] : []),
+    ],
     focus: { transactions: [id], parts: ["log-buffer", "flush-list"] },
   });
   trace.log = setTransaction(trace.log, id, { state: "waiting", commitLsn: end });

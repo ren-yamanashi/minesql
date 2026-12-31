@@ -52,6 +52,9 @@ export const startLog = (): Log => ({
 export const startOf = ({ data }: Mtr): number => lsnOf(data.from);
 export const endOf = ({ data }: Mtr): number => lsnOf(data.to);
 
+/** Whether the range of the mini-transaction goes over the end of the data part of a log block. */
+export const passesBlock = (mtr: Mtr): boolean => endOf(mtr) - startOf(mtr) > BYTES[mtr.kind];
+
 const reservedData = (log: Log): number => log.mtrs.at(-1)?.data.to ?? FIRST_DATA;
 
 /** The LSN that the next mini-transaction starts at. */

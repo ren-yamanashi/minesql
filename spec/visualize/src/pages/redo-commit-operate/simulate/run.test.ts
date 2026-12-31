@@ -451,11 +451,22 @@ describe("run, on any redo log", () => {
   });
 
   it("says that the LSN passes a header and a checksum when, and only when, it moves by more than the bytes reserved", async () => {
-    await checkEach((_, { kind }, frames) => {
-      if (kind !== "change" && kind !== "reserve") return;
-      const page = last(frames).mtrs.at(-1);
-      const isPast = page !== undefined && endOf(page) - startOf(page) > BYTES.change;
-      expect(rulesOf(frames).includes("lsn-in-data-part")).toBe(isPast);
+    await checkEach((before, _, frames) => {
+      // A frame reserves the ranges that the redo log has after it and did not have before it
+      const counts = [before, ...frames.map(({ log }) => log)].map(({ mtrs }) => mtrs.length);
+      const says = frames.map((frame) => rulesOf([frame]).includes("lsn-in-data-part"));
+      const passes = frames.map(({ log }, at) =>
+        log.mtrs.slice(counts[at]).some((mtr) => endOf(mtr) - startOf(mtr) > BYTES[mtr.kind]),
+      );
+      expect(says).toEqual(passes);
+    });
+  });
+
+  it("calls a transaction one that has not copied yet for as long as a range of it has no records", async () => {
+    await checkEach((_, __, frames) => {
+      for (const { log } of frames)
+        for (const { id, state } of log.transactions)
+          expect(state === "copying").toBe(log.mtrs.some(({ by, isCopied }) => by === id && !isCopied));
     });
   });
 

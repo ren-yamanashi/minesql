@@ -8,6 +8,7 @@ import {
   isInFlushList,
   type Mtr,
   pageOf,
+  passesBlock,
   reserve,
   setTransaction,
   startOf,
@@ -18,6 +19,9 @@ import type { Trace } from "./trace";
 const steps = (...names: string[]) => visits("mini-transaction-commit", ...names);
 
 const nameOf = (id: TransactionId): string => `トランザクション ${id}`;
+
+/** What a note says after the range of a mini-transaction that goes over the end of the data part of a log block. */
+export const PAST = "。ログブロックのデータ部の終わりに届くので、LSN はチェックサムとヘッダーの 16 バイトの分も進む";
 
 /** Writes the undo log record of the change, in a mini-transaction of its own that commits here. */
 function commitUndo(trace: Trace, id: TransactionId): void {
@@ -30,11 +34,12 @@ function commitUndo(trace: Trace, id: TransactionId): void {
   trace.show({
     path: steps("modify", "reserve", "copy", "add-to-flush-list", "release"),
     text: "undo ログレコードを書く mini-transaction を、先にコミットする",
-    note: `${page} に、変更前の値を持つ undo ログレコードを書く。この mini-transaction の redo ログレコードは LSN ${startOf(mtr)} から ${end} に入り、データページの redo ログレコードより前の LSN に並ぶ。${page} の最新の変更の LSN は、終了 LSN の ${end} になる`,
+    note: `${page} に、変更前の値を持つ undo ログレコードを書く。この mini-transaction の redo ログレコードは LSN ${startOf(mtr)} から ${end} に入り、データページの redo ログレコードより前の LSN に並ぶ${passesBlock(mtr) ? PAST : ""}。${page} の最新の変更の LSN は、終了 LSN の ${end} になる`,
     rules: [
       { rule: "undo-first" },
       { rule: "newest-modification-lsn" },
       ...(reserved.mtrs.length === 1 ? [{ rule: "initial-lsn" }] : []),
+      ...(passesBlock(mtr) ? [{ rule: "lsn-in-data-part" }] : []),
     ],
     focus: { transactions: [id], parts: ["log-buffer", "flush-list"] },
   });
@@ -55,11 +60,10 @@ export function reserveChange(trace: Trace, id: TransactionId): void {
   });
   trace.log = setTransaction(reserve(trace.log, id, "change"), id, { state: "copying" });
   const mtr = trace.log.mtrs.at(-1) as Mtr;
-  const isPastBlock = endOf(mtr) - startOf(mtr) > BYTES.change;
-  const past = "。ログブロックのデータ部の終わりに届くので、LSN はチェックサムとヘッダーの 16 バイトの分も進む";
+  const isPastBlock = passesBlock(mtr);
   trace.show({
     path: steps("reserve"),
-    note: `${BYTES.change} バイトの領域を予約する。開始 LSN は ${startOf(mtr)}、終了 LSN は ${endOf(mtr)}。redo ログの先頭からのデータのバイト数は ${mtr.data.from} から ${mtr.data.to} に進む${isPastBlock ? past : ""}`,
+    note: `${BYTES.change} バイトの領域を予約する。開始 LSN は ${startOf(mtr)}、終了 LSN は ${endOf(mtr)}。redo ログの先頭からのデータのバイト数は ${mtr.data.from} から ${mtr.data.to} に進む${isPastBlock ? PAST : ""}`,
     rules: [
       { rule: "reserve-on-commit" },
       { rule: "reserve-by-data-bytes" },
@@ -88,7 +92,7 @@ export function copyChange(trace: Trace, id: TransactionId): void {
   const page = pageOf(id, "change");
   const start = startOf(mtr);
   const focus = { transactions: [id] };
-  trace.log = copy(trace.log, mtr);
+  trace.log = setTransaction(copy(trace.log, mtr), id, { state: "active" });
   const copied = copiedLsn(trace.log);
   trace.show({
     path: steps("copy"),
