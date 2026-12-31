@@ -2,7 +2,16 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 import { btreeModel } from "../../../model/model";
 import { missingEdges } from "../testing/model-checks";
-import { EDGES_NOT_IN_MODEL, heightOf, holdsAll, leavesOf, passes, problemsOf, stepOf } from "../testing/properties";
+import {
+  EDGES_NOT_IN_MODEL,
+  heightOf,
+  holdsAll,
+  leavesOf,
+  marksOf,
+  passes,
+  problemsOf,
+  stepOf,
+} from "../testing/properties";
 import { findNode, type Tree } from "../tree";
 import { levelOf } from "./edit";
 import { emptyTree, type Operation, run, treeAfter } from "./run";
@@ -256,6 +265,28 @@ describe("run", () => {
     expect(judged(second.frames)).toEqual([{ rule: "purge-unchanged-only", part: "cases.1" }]);
     holdsAll(first);
     holdsAll(second);
+  });
+
+  it("comes once for each delete mark that inserts took off one record, and leaves the record each time", () => {
+    // GIVEN
+    const again: Operation[] = [
+      { kind: "delete", key: 20 },
+      { kind: "insert", key: 20 },
+    ];
+    const tree = treeAfter(emptyTree, [...FULL_LEAF, ...again, ...again]);
+
+    // WHEN
+    const first = stepOf(tree, { kind: "purge" });
+    const second = stepOf(first.after, { kind: "purge" });
+    const third = stepOf(second.after, { kind: "purge" });
+
+    // THEN
+    expect([tree, first.after, second.after].map((one) => marksOf(one).length)).toEqual([2, 1, 0]);
+    expect(leavesOf(second.after)).toEqual([[10, 20, 30, 40]]);
+    expect(third.frames.at(-1)?.result).toBe("削除マークの付いたレコードは無い");
+    holdsAll(first);
+    holdsAll(second);
+    holdsAll(third);
   });
 
   it("takes the record of an insert out for its rollback, and frees the leaf that the record leaves empty", () => {

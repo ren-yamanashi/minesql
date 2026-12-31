@@ -132,7 +132,9 @@ export function purge(trace: Trace): { key: number; isRemoved: boolean } | undef
   const { node: id, key, isTakenOff } = target;
   trace.show({
     path: visits("delete", "purge-select"),
-    note: `先に削除マークを付けた ${key} を選ぶ。この画面では、どの Read View からも見えないものとして進める`,
+    note: isTakenOff
+      ? `先に削除マークを付けた ${key} を選ぶ。その削除マークは、同じキーの挿入が外している。この画面では、削除マークが付いていたときのバージョンを、どの Read View も読まないものとして進める`
+      : `先に削除マークを付けた ${key} を選ぶ。この画面では、どの Read View からも見えないものとして進める`,
     focus: { nodes: [id], records: { node: id, keys: [key] } },
   });
   if (isTakenOff) leaveChanged(trace, target);
