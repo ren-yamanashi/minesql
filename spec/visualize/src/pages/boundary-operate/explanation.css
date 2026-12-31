@@ -1,0 +1,11 @@
+/* The shared style colors the first six rows, and the ways to search have seven */
+.boundary-explanation[data-applies="7"] .rules-table > tbody > tr:nth-child(7) {
+  background: color-mix(in srgb, var(--operate-read) 45%, var(--surface));
+}
+
+.boundary-notes {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--text-muted);
+  font-size: 13px;
+}

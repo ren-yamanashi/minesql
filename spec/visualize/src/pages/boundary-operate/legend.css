@@ -1,0 +1,44 @@
+.boundary-legend .is-asker::before {
+  background: var(--accent);
+}
+
+.boundary-legend .is-focused::before {
+  border: 3px solid var(--warn);
+}
+
+.boundary-legend .is-cursor::before {
+  width: auto;
+  height: auto;
+  border: 0;
+  color: var(--warn);
+  content: "▲";
+  vertical-align: 0;
+}
+
+.boundary-legend .is-locked::before {
+  height: 9px;
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 4px 0 var(--warn);
+  vertical-align: 1px;
+}
+
+.boundary-legend .is-beyond::before {
+  border: 1.5px solid var(--line);
+}
+
+.boundary-legend .is-outside::before {
+  border: 2px solid var(--warn);
+}
+
+.boundary-legend .is-end::before {
+  border: 0;
+  background: #fff1df;
+}
+
+.boundary-legend .is-free::before {
+  border: 1px dashed var(--outside);
+}
+
+.boundary-legend .is-note::before {
+  display: none;
+}

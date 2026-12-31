@@ -1,0 +1,6 @@
+[
+  "spec/visualize/src/pages/boundary-operate/simulate/**",
+  "spec/visualize/src/pages/boundary-operate/server.ts",
+  "spec/visualize/src/pages/boundary-operate/scale.ts",
+  "spec/visualize/src/pages/boundary-operate/testing/**"
+]

@@ -10,6 +10,7 @@ export const btreeModel: ModuleModel = btree;
 
 /** A module is named by the directory of its model. */
 export const BTREE = "011_storage/004_btree";
+export const BOUNDARY = "011_storage/001_boundary";
 export const TABLESPACE = "011_storage/002_tablespace";
 export const BUFFER = "011_storage/003_buffer";
 export const REDO = "011_storage/005_redo";
