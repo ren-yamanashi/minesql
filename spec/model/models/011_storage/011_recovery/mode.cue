@@ -20,7 +20,7 @@ rules: {
 			{key: ["1"], value: ["破損したページを見つけても、サーバーを動かし続ける"]},
 			{key: ["2"], value: ["マスタースレッドとパージを動かさず、バックグラウンドでのロールバックとバッファプールの読み戻しも始めない"]},
 			{key: ["3"], value: ["ディクショナリを変更していたトランザクションも戻さず、コミット済みのものの後始末もしない"]},
-			{key: ["4"], value: ["3 に加えてテーブルの作成、名前の変更、TRUNCATE をエラーにする"]},
+			{key: ["4"], value: ["3 に加えてテーブルの作成と削除、スキーマの作成と削除、`ANALYZE TABLE` をエラーにする"]},
 			{key: ["5"], value: ["undo ログを見ず、未完了のトランザクションもコミット済みとして扱う"]},
 			{key: ["6"], value: ["redo ログを適用しない"]},
 		]
@@ -52,15 +52,13 @@ rules: {
 		keys:   ["段階"]
 		values: ["制限"]
 		rows: [
-			{key: ["1 以上"], value: ["テーブルの行の挿入、更新、削除をエラーにし、サーバーが起動時に行うディクショナリの更新を省き、DDL ログを再生しない"]},
-			{key: ["4 以上"], value: ["テーブルの作成、名前の変更、TRUNCATE もエラーにする"]},
-			{key: ["5 以上"], value: ["テーブルの削除もエラーにする"]},
+			{key: ["1 以上"], value: ["テーブルの行の挿入、更新、削除と、`ALTER TABLE`、テーブルの名前の変更をエラーにし、サーバーが起動時に行うディクショナリの更新を省き、DDL ログを再生しない"]},
+			{key: ["4 以上"], value: ["テーブルの作成と削除、スキーマの作成と削除、`ANALYZE TABLE` もエラーにする"]},
 			{key: ["6"], value: ["読み取り専用の起動にする"]},
 		]
 		quantities: [
 			{part: "rows.1 以上", subject: "リカバリを強制する段階", op: ">=", value: 1},
 			{part: "rows.4 以上", subject: "リカバリを強制する段階", op: ">=", value: 4},
-			{part: "rows.5 以上", subject: "リカバリを強制する段階", op: ">=", value: 5},
 			{part: "rows.6", subject: "リカバリを強制する段階", value: 6},
 		]
 		links: [
@@ -69,7 +67,8 @@ rules: {
 			{to: "elements.ddl", from: "rows.1 以上"},
 			{to: "rules.read-only-startup", from: "rows.6"},
 		]
-		source: {section: "リカバリの強制的な実行", lines: [191, 192]}
+		source:           {section: "リカバリの強制的な実行", lines: [191, 192, 195]}
+		differsFromMySQL: ["rows.4 以上"]
 	}
 	"read-only-startup": {
 		of:        "recovery"

@@ -368,6 +368,11 @@ excluded: {
 		part:   "行の「XA の準備済みなら準備済み、」の句と「と準備済みのもの」の句"
 		reason: "MineSQL が従わない MySQL の仕様。MineSQL の仕様は rules の no-prepared-restore が持つ"
 	}
+	"mysql-only-truncate": {
+		lines:  [192]
+		part:   "行の「、TRUNCATE」の句"
+		reason: "MineSQL が従わない MySQL の仕様 (MineSQL は `TRUNCATE TABLE` を持たない)。MineSQL の仕様は rules の force-level-limits が持つ"
+	}
 	"mysql-difference-notes": {
 		lines:  [86, 160, 177, 178, 194, 195, 205, 224, 225]
 		part:   "行の括弧にある MySQL との違いの注記"
