@@ -3,7 +3,7 @@ import { BUFFER, models } from "../../model/model";
 import { attributesOf } from "../buffer-operate/block-detail";
 import { startPool } from "../buffer-operate/pool";
 import { DIRECTORY_NAME, files, SEGMENT, SLOTS } from "./doublewrite-files";
-import { DOUBLEWRITE_TITLE, LIST_TITLES, LISTS } from "./levels";
+import { COUNT_TITLE, DOUBLEWRITE_TITLE, LIST_TITLES, LISTS } from "./levels";
 import { partTexts } from "./parts";
 
 describe("partTexts", () => {
@@ -18,6 +18,8 @@ describe("partTexts", () => {
       "midpoint",
       ...LISTS.map((list) => LIST_TITLES[list]),
       DOUBLEWRITE_TITLE,
+      COUNT_TITLE,
+      "オプティマイザ",
       DIRECTORY_NAME,
       SEGMENT,
       SLOTS,

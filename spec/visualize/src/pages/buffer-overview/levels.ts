@@ -46,6 +46,9 @@ export const LIST_BOXES: Record<ListName, Box> = {
 /** The page cleaner in the panel of the pool, beside the list it writes from. */
 export const CLEANER_BOX: Box = { ...RIGHT, y: 534, height: 104 };
 
+/** The page counts in the panel of the pool, apart from the lists since no block is in them. */
+export const COUNT_BOX: Box = { ...RIGHT, y: 16, height: 56 };
+
 /** The part of the picture of the simulation that the panel of a list shows, with room for the arrows around it, in the units of that picture. */
 export const ROW_VIEWS: Record<ListName, { top: number; height: number }> = {
   table: { top: ROWS.table - 54, height: CELL.height + 114 },
@@ -92,11 +95,17 @@ const isList = (name: string | undefined): name is ListName => LISTS.includes(na
 
 export const POOL = "pool";
 export const DOUBLEWRITE = "doublewrite";
+export const COUNT = "page-count";
 
 function openingsOf({ place }: At): Opening<At>[] {
   const [root, list] = place;
   if (root !== POOL) return [];
-  if (place.length === 1) return LISTS.map((name) => ({ at: { place: [...place, name] }, box: LIST_BOXES[name] }));
+  if (place.length === 1) {
+    return [
+      ...LISTS.map((name) => ({ at: { place: [...place, name] }, box: LIST_BOXES[name] })),
+      { at: { place: [...place, COUNT] }, box: COUNT_BOX },
+    ];
+  }
   if (place.length !== 2 || !isList(list)) return [];
   return blockBoxes(list).map(({ id, box }) => ({ at: { place: [...place, blockName(id)] }, box }));
 }
@@ -129,11 +138,13 @@ export const LIST_TITLES: Record<ListName, string> = {
 };
 
 export const DOUBLEWRITE_TITLE = "ダブルライトファイル";
+export const COUNT_TITLE = "インデックスごとのページ数";
 
 /** The name of the box that the place ends in. */
 export function titleOf(place: readonly string[]): string {
   const last = place.at(-1) ?? POOL;
   if (last === DOUBLEWRITE) return DOUBLEWRITE_TITLE;
+  if (last === COUNT) return COUNT_TITLE;
   if (isList(last)) return LIST_TITLES[last];
   const block = blockOfName(last);
   return block === undefined ? "バッファプール" : `ブロック ${block}`;

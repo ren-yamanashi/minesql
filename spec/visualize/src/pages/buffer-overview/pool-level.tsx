@@ -4,7 +4,19 @@ import type { Box } from "../../map/view";
 import { useRoute } from "../../route/route";
 import { Arrowhead, ARROW } from "./arrowhead";
 import { HintedName } from "./hinted-name";
-import { CLEANER_BOX, LIST_BOXES, LIST_TITLES, type ListName, LISTS, placeHref, pool, POOL } from "./levels";
+import {
+  CLEANER_BOX,
+  COUNT,
+  COUNT_BOX,
+  COUNT_TITLE,
+  LIST_BOXES,
+  LIST_TITLES,
+  type ListName,
+  LISTS,
+  placeHref,
+  pool,
+  POOL,
+} from "./levels";
 import { partTexts } from "./parts";
 import { arrows, cells, chips, flushLinks, type Link, PAD, tableLinks, tiles } from "./pool-figure";
 import "./pool-level.css";
@@ -70,11 +82,15 @@ export function PoolLevel() {
             <rect className="buffer-pool-list" {...LIST_BOXES[list]} rx="8" />
           </a>
         ))}
+        <a href={placeHref(route, [POOL, COUNT])} aria-label={`${COUNT_TITLE}の中`}>
+          <rect className="buffer-pool-list" {...COUNT_BOX} rx="8" />
+        </a>
         <rect className="buffer-pool-thread" {...CLEANER_BOX} rx="8" />
         {LISTS.map((list) => (
           <BoxName key={list} name={LIST_TITLES[list]} box={LIST_BOXES[list]} {...NOTES[list]} />
         ))}
         <BoxName name="ページクリーナー" note="1 秒ごと" box={CLEANER_BOX} />
+        <BoxName name={COUNT_TITLE} note="リーフページの数" box={COUNT_BOX} />
         <g className="buffer-pool-contents">
           {cells.map(({ page, box }) => (
             <Piece

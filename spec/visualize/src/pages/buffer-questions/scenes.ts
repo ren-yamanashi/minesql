@@ -14,7 +14,10 @@ export const scenes: readonly Scene[] = [
       { id: "mutex-order", text: "ミューテックスとロックはどの順に取る？" },
       { id: "flush-order", text: "フラッシュリストは LSN の順に正確に並んでいる？" },
       { id: "busy-block", text: "書き出すブロックをほかのスレッドが使っていたら？" },
+      { id: "write-race", text: "書き出すと決めたブロックに、後からほかのスレッドが来たら？" },
       { id: "wait-free", text: "空きブロックを待つスレッドは何をする？" },
+      { id: "same-page", text: "2 つのスレッドが同じページを同時に要求したら？" },
+      { id: "evict-race", text: "見つけたブロックが、使う前に追い出されることはある？" },
     ],
   },
   {
@@ -22,6 +25,7 @@ export const scenes: readonly Scene[] = [
     questions: [
       { id: "open-sync", text: "ファイルはどう開き、いつ同期する？" },
       { id: "io-completion", text: "読み書きの完了は誰が受け取る？" },
+      { id: "two-inputs", text: "ページクリーナーは、なぜ 2 つの量を見て書き出す量を決める？" },
     ],
   },
   {
@@ -33,7 +37,10 @@ export const scenes: readonly Scene[] = [
   },
   {
     title: "MySQL との違い",
-    questions: [{ id: "not-in-minesql", text: "MySQL にあって MineSQL が持たないものは？" }],
+    questions: [
+      { id: "not-in-minesql", text: "MySQL にあって MineSQL が持たないものは？" },
+      { id: "left-out-parts", text: "適応型ハッシュインデックスや変更バッファは持つ？" },
+    ],
   },
 ];
 

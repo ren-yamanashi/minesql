@@ -6,7 +6,7 @@
     "pages": ["buffer-overview", "buffer-operate"]
   },
   "elements.buffer.pageCount": {
-    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
+    "pages": ["buffer-overview"]
   },
   "elements.buffer.freeList": {
     "pages": ["buffer-overview", "buffer-operate"]
@@ -42,7 +42,7 @@
     "pages": ["buffer-overview"]
   },
   "elements.optimizer": {
-    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
+    "pages": ["buffer-overview"]
   },
   "elements.redo": {
     "pages": ["buffer-overview", "buffer-operate"]
@@ -72,7 +72,7 @@
     "pages": ["buffer-operate"]
   },
   "relations.count-block": {
-    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
+    "pages": ["buffer-overview"]
   },
   "relations.free-block": {
     "pages": ["buffer-overview"]
@@ -102,7 +102,7 @@
     "pages": ["buffer-questions"]
   },
   "relations.optimizer-count": {
-    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
+    "pages": ["buffer-overview"]
   },
   "relations.redo-flush": {
     "pages": ["redo-checkpoint-operate"]
@@ -141,22 +141,22 @@
     "pages": ["buffer-operate"]
   },
   "responsibilities.page-count": {
-    "reason": "Not shown yet: the pages of the buffer pool draw a page by its number, with no index that it belongs to, and none draws the optimizer"
+    "pages": ["buffer-overview"]
   },
   "responsibilities.no-instances": {
-    "reason": "Not shown yet: the question about what MineSQL lacks of MySQL has cases for the dump, the target by the number of pages, the modes of the doublewrite buffer and the threads of the page cleaner, and none for this"
+    "pages": ["buffer-questions"]
   },
   "responsibilities.no-resize": {
     "pages": ["buffer-questions"]
   },
   "responsibilities.no-adaptive-hash-change-buffer-random-read-ahead": {
-    "reason": "Not shown yet: the question about what MineSQL lacks of MySQL has cases for the dump, the target by the number of pages, the modes of the doublewrite buffer and the threads of the page cleaner, and none for this"
+    "pages": ["buffer-questions"]
   },
   "responsibilities.no-compressed-page": {
-    "reason": "Not shown yet: the question about what MineSQL lacks of MySQL has cases for the dump, the target by the number of pages, the modes of the doublewrite buffer and the threads of the page cleaner, and none for this"
+    "pages": ["buffer-questions"]
   },
   "responsibilities.no-neighbor-flush": {
-    "reason": "Not shown yet: the question about what MineSQL lacks of MySQL has cases for the dump, the target by the number of pages, the modes of the doublewrite buffer and the threads of the page cleaner, and none for this"
+    "pages": ["buffer-questions"]
   },
   "terms.page-id": {
     "pages": ["buffer-overview"]
@@ -174,16 +174,16 @@
     "pages": ["buffer-operate"]
   },
   "rationales.promote-delay": {
-    "reason": "Not shown yet: the overview and the simulation show that a block of the Old Sublist is promoted only 1 second or more after its first access, without the reason that this keeps out the successive reads of a scan"
+    "pages": ["buffer-operate"]
   },
   "rationales.flush-list-order": {
-    "reason": "Not shown yet: the question about the order of the flush list shows the order and the width of 2 MiB, and the simulation of the checkpoint shows that the tail decides the candidate, without saying that this is the reason for the order"
+    "pages": ["buffer-overview"]
   },
   "rationales.redo-before-page": {
     "pages": ["buffer-operate"]
   },
   "rationales.two-inputs": {
-    "reason": "Not shown yet: the simulation shows that the page cleaner decides the target from the ratio of dirty pages and the amount of the redo log, without the reason for using both"
+    "pages": ["buffer-questions"]
   },
   "rationales.smoothing": {
     "reason": "Left out: the simulation takes the average speed of writing as 0, and says so at the step that computes the target. That step shows the formula of the target, which adds the average speed and divides by 3, without the reason for the averaging"
@@ -192,7 +192,7 @@
     "pages": ["buffer-overview"]
   },
   "rationales.fixed-configuration": {
-    "reason": "Not shown yet: the question about the values of the configuration file shows the values that can change, without saying that the rest is fixed to the default configuration of InnoDB (128 MiB, 1 instance, the parts enabled by default)"
+    "pages": ["buffer-questions"]
   },
   "flows.batch-write": {
     "pages": ["buffer-operate"]
@@ -351,7 +351,7 @@
     "pages": ["buffer-questions"]
   },
   "rules.dblwr-reuse": {
-    "reason": "Not shown yet: the simulation shows only that the next write replaces the copies in the doublewrite file, and has no step that waits for the sync of the data file before it"
+    "pages": ["buffer-operate"]
   },
   "rules.recover-from-copy": {
     "pages": ["buffer-overview"]
@@ -471,7 +471,7 @@
     "pages": ["buffer-questions"]
   },
   "rules.flush-order-wait": {
-    "reason": "Not shown yet: the question about the order of the flush list shows the width of 2 MiB and where the tail is, without the wait of a mini-transaction before it adds its blocks"
+    "pages": ["redo-questions"]
   },
   "rules.clean-after-write": {
     "pages": ["buffer-operate"]
@@ -492,10 +492,10 @@
     "pages": ["buffer-questions"]
   },
   "rules.page-table-pin": {
-    "reason": "Not shown yet: the simulation runs one operation at a time and draws no rw lock of the page table, and the question about the mutexes shows only the number of the rw locks"
+    "pages": ["buffer-questions"]
   },
   "rules.evict-recheck": {
-    "reason": "Not shown yet: the simulation runs one operation at a time and draws no rw lock of the page table, and the question about the mutexes shows only the number of the rw locks"
+    "pages": ["buffer-questions"]
   },
   "rules.target-inputs": {
     "pages": ["buffer-operate"]
@@ -510,16 +510,16 @@
     "pages": ["buffer-questions"]
   },
   "rules.lookup-before-register": {
-    "reason": "Not shown yet: the simulation runs one operation at a time, so no other thread registers the same page while a thread takes a free block"
+    "pages": ["buffer-questions"]
   },
   "rules.registered-meanwhile": {
-    "reason": "Not shown yet: the simulation runs one operation at a time, so no other thread registers the same page while a thread takes a free block"
+    "pages": ["buffer-questions"]
   },
   "rules.read-latch": {
-    "reason": "Not shown yet: the simulation runs one operation at a time and draws a read by the I/O state of the block alone, so no thread finds a block that is being read"
+    "pages": ["buffer-questions"]
   },
   "rules.wait-for-read": {
-    "reason": "Not shown yet: the simulation runs one operation at a time and draws a read by the I/O state of the block alone, so no thread finds a block that is being read"
+    "pages": ["buffer-questions"]
   },
   "rules.free-block-attempts": {
     "pages": ["buffer-operate"]
@@ -561,13 +561,13 @@
     "pages": ["buffer-operate"]
   },
   "rules.flush-choice-mutex": {
-    "reason": "Not shown yet: the simulation runs one operation at a time, so no other thread can choose the block between the test of the block and the change of its I/O state"
+    "pages": ["buffer-questions"]
   },
   "rules.flush-latch-wait": {
     "pages": ["buffer-operate", "buffer-questions"]
   },
   "rules.stay-in-lru-if-pinned": {
-    "reason": "Not shown yet: the simulation runs one operation at a time, so the pin of a block does not grow while the block is written"
+    "pages": ["buffer-questions"]
   },
   "rules.checkpoint-advance": {
     "pages": ["redo-checkpoint-operate"]

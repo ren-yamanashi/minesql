@@ -11,8 +11,9 @@ const USES: Record<CopyFile, string> = {
   flush: "フラッシュリストからの書き出し用",
 };
 
-function copyText(copies: readonly Copy[] | undefined): string {
-  return copies === undefined ? "コピーは無い" : `ページ ${copies.map(({ page }) => page).join("、")} のコピー`;
+function copyText(copies: readonly Copy[] | undefined, isKept: boolean): string {
+  if (copies === undefined) return "コピーは無い";
+  return `ページ ${copies.map(({ page }) => page).join("、")} のコピー${isKept ? " (まだ要る)" : ""}`;
 }
 
 function dumpLines(dump: Dump | undefined): string[] {
@@ -66,7 +67,7 @@ export function Files({ pool, focus, Name }: RowProps) {
           key={file}
           name="ダブルライトファイル"
           at={at + 1}
-          lines={[USES[file], copyText(pool.copies?.[file])]}
+          lines={[USES[file], copyText(pool.copies?.[file], pool.unsynced === file)]}
           isFocused={focus.parts?.includes(`doublewrite-${file}`) ?? false}
           Name={Name}
         />
