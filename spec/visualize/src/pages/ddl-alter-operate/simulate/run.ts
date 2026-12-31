@@ -10,8 +10,9 @@ import { type Frame, Trace } from "./trace";
 
 export type Operation = Dml | { kind: "alter"; changes: readonly Change[]; algorithm?: Algorithm };
 
-export const operationText = (operation: Operation): string =>
-  operation.kind === "alter" ? statementText(operation) : dmlText(operation);
+/** What the reader has the server do. The titles of the player go on from its verb. */
+export const operationText = ({ table }: Server, operation: Operation): string =>
+  `${operation.kind === "alter" ? statementText(operation) : dmlText(table, operation)} を実行する`;
 
 export const canRun = (server: Server, operation: Operation): boolean =>
   operation.kind === "alter" ? canAlter(server.table, operation.changes) : canChange(server, operation);

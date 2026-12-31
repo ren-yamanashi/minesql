@@ -1,6 +1,6 @@
 import { currentColumns, idOf, type Server, valueText } from "./server";
 import type { Focus } from "./simulate/trace";
-import { changeText, METHOD_TEXTS, statementText } from "./statement";
+import { changeText, METHOD_TEXTS, replacedTableText, statementText } from "./statement";
 import { classOf, isPart, TableView } from "./table-view";
 import "./server-view.css";
 
@@ -14,7 +14,7 @@ function StatementView({ server: { statement }, focus }: Props) {
         <p className="is-none">処理している ALTER TABLE は無い</p>
       </section>
     );
-  const { changes, verdicts, method, error } = statement;
+  const { changes, verdicts, method, error, wrong } = statement;
   return (
     <section>
       <h3>ALTER TABLE</h3>
@@ -24,8 +24,8 @@ function StatementView({ server: { statement }, focus }: Props) {
           {changes.map((change, at) => (
             <tr key={changeText(change)} className={classOf(focus.change === at && "is-focused")}>
               <th>{changeText(change)}</th>
-              <td className={classOf(verdicts[at] && `is-${verdicts[at]}`)}>
-                {verdicts[at] === undefined ? "調べていない" : METHOD_TEXTS[verdicts[at]]}
+              <td className={classOf(wrong === at ? "is-failed" : verdicts[at] && `is-${verdicts[at]}`)}>
+                {wrong === at ? "エラー" : verdicts[at] === undefined ? "調べていない" : METHOD_TEXTS[verdicts[at]]}
               </td>
             </tr>
           ))}
@@ -125,7 +125,14 @@ export function ServerView({ server, focus = {} }: { server: Server; focus?: Foc
           focus={focus}
         />
       )}
-      {old !== undefined && <TableView table={old} place="old" title="入れ替えた後の、元のテーブル" focus={focus} />}
+      {old !== undefined && (
+        <TableView
+          table={old}
+          place="old"
+          title={`入れ替えて別の名前にした、${replacedTableText(statement?.method)}`}
+          focus={focus}
+        />
+      )}
       <Log server={server} focus={focus} />
     </div>
   );

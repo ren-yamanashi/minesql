@@ -1,4 +1,5 @@
 import { OLD_NAME } from "../server";
+import { replacedTableText } from "../statement";
 import { ruleRef, type Trace } from "./trace";
 
 /** Commits the statement, and carries out what the DDL log has kept for after the commit. */
@@ -14,7 +15,7 @@ export function commit(trace: Trace): void {
   trace.set({ log: [], old: undefined });
   trace.show({
     text: "DDL ログを再生する",
-    note: `挿入した順の逆に ${log.length} 件を再生し、消し終えた記録も消す`,
+    note: `挿入した順の逆に ${log.length} 件を再生し、再生した記録を消す`,
     rules: [ruleRef("replay-after-commit"), ruleRef("replay-order")],
     focus: { parts: ["log"] },
   });
@@ -33,5 +34,6 @@ export function swap(trace: Trace): void {
 
 /** Records what the flow that drops a table leaves for after the commit. */
 export function dropOld(trace: Trace): void {
-  trace.set({ log: [...trace.server.log, `${OLD_NAME} の動的メタデータの控えの削除`, `${OLD_NAME} のファイルの削除`] });
+  const old = `${replacedTableText(trace.statement.method)} (${OLD_NAME})`;
+  trace.set({ log: [...trace.server.log, `${old} の動的メタデータの控えの削除`, `${old} のファイルの削除`] });
 }

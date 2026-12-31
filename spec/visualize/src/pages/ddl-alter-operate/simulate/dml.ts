@@ -68,7 +68,7 @@ function insert(trace: Trace, values: readonly Value[]): string {
   const id = idOf(table, row);
   trace.setTable({ rows: [...table.rows, row].toSorted(byPrimaryKey(table)) });
   trace.show({
-    text: `id が ${id} のレコードを挿入する`,
+    text: `${idColumn(table).name} が ${id} のレコードを挿入する`,
     note: `レコードには、今の行バージョンの ${table.rowVersion} を書く`,
     focus: { at: "table", rows: [id] },
   });
@@ -92,7 +92,7 @@ function update(trace: Trace, { id, column: name, value }: Extract<Dml, { kind: 
   const isOld = currentColumns(table).some((one) => isBefore(row, one));
   const reason = before.isKept ? `${name} の値がレコードに無い` : "値の大きさが変わる";
   trace.show({
-    text: `id が ${id} のレコードの ${name} を ${valueText(value)} に更新する`,
+    text: `${idColumn(table).name} が ${id} のレコードの ${name} を ${valueText(value)} に更新する`,
     note: isInPlace
       ? `${name} の値がレコードにあり、大きさも変わらないので、その場で書き換える`
       : `${reason}ので、今の行バージョンの ${table.rowVersion} で書き直す`,
@@ -114,7 +114,7 @@ function read(trace: Trace): string {
     const kept = columns.filter((column) => isBefore(row, column)).map(({ name }) => name);
     trace.set({ read: [...(trace.server.read ?? []), values] });
     trace.show({
-      text: `id が ${idOf(table, row)} のレコードを読む`,
+      text: `${idColumn(table).name} が ${idOf(table, row)} のレコードを読む`,
       note:
         kept.length > 0
           ? `レコードの行バージョンは ${row.version} で、${kept.join("、")} を足す前のもの。定義に控えた既定値を使う`
@@ -138,12 +138,12 @@ export function changeRow(trace: Trace, dml: Dml): string {
   }
 }
 
-export function dmlText(dml: Dml): string {
+export function dmlText(table: Table, dml: Dml): string {
   switch (dml.kind) {
     case "insert":
       return `INSERT INTO t VALUES (${dml.values.map(valueText).join(", ")})`;
     case "update":
-      return `UPDATE t SET ${dml.column} = ${valueText(dml.value)} WHERE id = ${dml.id}`;
+      return `UPDATE t SET ${dml.column} = ${valueText(dml.value)} WHERE ${idColumn(table).name} = ${dml.id}`;
     case "read":
       return "SELECT * FROM t";
   }

@@ -121,5 +121,5 @@ export function rebuild(trace: Trace): string {
   build(trace, table);
   finish(trace);
   commit(trace);
-  return "すべての行を新しいテーブルに入れ、元のテーブルと入れ替えた";
+  return "すべての行を新しいテーブルに入れ、古いテーブルと入れ替えた";
 }

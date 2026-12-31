@@ -70,6 +70,31 @@ describe("changesFor", () => {
     expect(texts).not.toContain("ADD INDEX i2 (c)");
   });
 
+  it("offers an index on a column of the longest length that MODIFY COLUMN can name", () => {
+    // WHEN
+    const texts = textsFor(tableOf(64));
+
+    // THEN
+    expect(texts).toContain("ADD INDEX i2 (c)");
+  });
+
+  it("offers no foreign key on a VARCHAR column, even with an index", () => {
+    // GIVEN
+    const table = { ...tableOf(10), indexes: [{ name: "i1", column: "c" }] };
+
+    // WHEN
+    const texts = textsFor(table).filter((text) => /\bc\b|i1/.test(text));
+
+    // THEN
+    expect(texts).toEqual([
+      "RENAME COLUMN c TO b",
+      "MODIFY COLUMN c VARCHAR(20)",
+      "MODIFY COLUMN c VARCHAR(63)",
+      "MODIFY COLUMN c VARCHAR(64)",
+      "DROP INDEX i1",
+    ]);
+  });
+
   it("offers for a column with a foreign key only its name and the foreign key", () => {
     // GIVEN
     const table = { ...tableOf(10), foreignKeys: [{ name: "f1", column: "a" }] };

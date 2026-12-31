@@ -49,6 +49,8 @@ export class ByRules {
   version = 0;
   dropped = 0;
   outcome: Outcome;
+  /** The rule with the case that decides what becomes of a column that is added or dropped, of COPY, or of an update. */
+  decisive?: string;
   /** The columns of the indexes and of the foreign keys, by name. */
   indexes: Map<string, string>;
   foreignKeys: Map<string, string>;
@@ -70,6 +72,7 @@ export class ByRules {
 
   apply(operation: Operation): void {
     this.outcome = undefined;
+    this.decisive = undefined;
     switch (operation.kind) {
       case "insert": {
         const values = new Map([...this.columns.keys()].map((name, at) => [name, operation.values[at]]));
@@ -93,6 +96,8 @@ export class ByRules {
     if (row === undefined || known === undefined) throw new Error("nothing to update");
     const isThere = known.addedAt <= row.version;
     const isSame = typeof value === "number" || String(row.values.get(column)).length === value.length;
+    if ([...this.columns.values()].some(({ addedAt }) => addedAt > row.version))
+      this.decisive = `update-old-record/${isThere && isSame ? "cases.1" : "otherwise"}`;
     if (!isThere || !isSame) row.version = this.version;
     row.values.set(column, value);
   }
@@ -105,6 +110,11 @@ export class ByRules {
     if (visible > COLUMN_LIMIT) return "error";
     const method = this.methodOf(changes, algorithm, added);
     if (method === undefined || method === "instant" || method === "in-place") return method ?? "error";
+    const checked = [...this.foreignKeys.values(), this.referenced];
+    if (method === "copy" && changes.some((one) => one.kind === "rename column" && checked.includes(one.column))) {
+      this.decisive = "copy-foreign-key-column";
+      return "error";
+    }
     if (this.sizeAfter(changes) > ROW_LIMIT) return "error";
     const orphans = changes.some(
       (change) =>
@@ -127,14 +137,21 @@ export class ByRules {
       return algorithm === "INSTANT" ? undefined : "in-place";
     }
     if (isInstantKind) {
-      const isOver =
-        this.columns.size + this.dropped + added.length > COLUMN_LIMIT ||
-        this.version === VERSION_LIMIT ||
-        this.sizeOf([...this.columns.values()].map(({ type }) => type)) +
-          added.reduce((sum, type) => sum + bytesOf(type), 0) >
-          ROW_LIMIT;
-      if (algorithm === "INSTANT") return isOver ? undefined : "instant";
-      return isOver || algorithm === "INPLACE" || this.rows.size === 0 ? "rebuild" : "instant";
+      const now = this.sizeOf([...this.columns.values()].map(({ type }) => type));
+      // In the order of the specification, which takes the first one
+      const cases = [
+        algorithm === "INPLACE",
+        algorithm === undefined && this.rows.size === 0,
+        this.columns.size + this.dropped + added.length > COLUMN_LIMIT,
+        this.version === VERSION_LIMIT,
+        now + added.reduce((sum, type) => sum + bytesOf(type), 0) > ROW_LIMIT,
+      ];
+      const isInstant = !cases.includes(true);
+      this.decisive = `instant-fallback/${isInstant ? "otherwise" : `cases.${cases.indexOf(true) + 1}`}`;
+      if (isInstant) return "instant";
+      if (algorithm !== "INSTANT") return "rebuild";
+      this.decisive = "instant-error";
+      return undefined;
     }
     if (algorithm === "INSTANT") return undefined;
     return needs.has("rebuild") || needs.has("column") ? "rebuild" : "in-place";

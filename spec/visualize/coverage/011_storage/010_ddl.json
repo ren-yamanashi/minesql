@@ -278,6 +278,9 @@
   "rules.method-by-algorithm": {
     "pages": ["ddl-alter-operate"]
   },
+  "rules.copy-foreign-key-column": {
+    "pages": ["ddl-alter-operate"]
+  },
   "rules.no-nullability-change": {
     "pages": ["ddl-methods"]
   },

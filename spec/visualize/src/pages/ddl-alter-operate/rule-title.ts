@@ -10,6 +10,7 @@ const TITLES: Record<string, string> = {
   "rename-referenced-column": "参照されているカラムの RENAME COLUMN",
   "instant-whole-statement": "INSTANT にできる ALTER TABLE",
   "whole-statement-method": "INSTANT にできない ALTER TABLE の方式",
+  "copy-foreign-key-column": "COPY での、外部キーのカラムの検査",
   "add-foreign-key": "ADD FOREIGN KEY の方式",
   "add-primary-key": "ADD PRIMARY KEY だけの指定",
   "drop-primary-key": "DROP PRIMARY KEY の方式",

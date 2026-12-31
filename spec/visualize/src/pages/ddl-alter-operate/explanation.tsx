@@ -13,6 +13,13 @@ export function Explanations({ rules = [] }: { rules?: readonly RuleRef[] }) {
       <section key={id} className="operate-explanation" data-applies={part?.replace(/^(rows|cases)\./, "")}>
         <h3>{titleOf(id)}</h3>
         <Figure rule={rule} />
+        {rule.notes !== undefined && (
+          <ul className="ddl-alter-notes">
+            {rule.notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        )}
         {part !== undefined && <p className="operate-applies">色の付いた行が、この時点に当てはまる</p>}
       </section>
     );

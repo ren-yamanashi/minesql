@@ -187,6 +187,26 @@ function judgeWhole(table: Table, statement: Statement): Judgment {
   return changes.some(changesCount) ? judgeColumns(table, statement) : judgeRenames(table, statement);
 }
 
+/** Fails a statement by COPY that renames a column of a foreign key, or the one that another table refers to. */
+function failByForeignKey(trace: Trace): boolean {
+  const { foreignKeys, referenced } = trace.server.table;
+  for (const [at, change] of trace.statement.changes.entries()) {
+    if (change.kind !== "rename column") continue;
+    const { column } = change;
+    const foreignKey = foreignKeys.find((one) => one.column === column);
+    if (foreignKey === undefined && column !== referenced) continue;
+    trace.setStatement({ error: "COPY では、このカラムの名前を変えられない", wrong: at });
+    trace.show({
+      text: `COPY でできない変更を見つける: ${changeText(change)}`,
+      note: `${column} は、${foreignKey === undefined ? "他のテーブルの外部キーが参照するカラム" : `外部キー ${foreignKey.name} のカラム`}なので、エラーにする`,
+      rules: [ruleRef("copy-foreign-key-column")],
+      focus: { change: at, parts: ["method"] },
+    });
+    return true;
+  }
+  return false;
+}
+
 /** Judges each change and then the statement, and returns the way to carry it out, or none after an error. */
 export function judge(trace: Trace): Method | undefined {
   const { changes, algorithm } = trace.statement;
@@ -196,7 +216,9 @@ export function judge(trace: Trace): Method | undefined {
     const isWrong = "error" in judged;
     // With ALGORITHM=COPY, the storage engine is not asked how it can do the changes
     if (algorithm === "COPY" && !isWrong) continue;
-    trace.setStatement(isWrong ? { error: judged.error } : { verdicts: [...trace.statement.verdicts, judged.method] });
+    trace.setStatement(
+      isWrong ? { error: judged.error, wrong: at } : { verdicts: [...trace.statement.verdicts, judged.method] },
+    );
     trace.show({
       text: `${isWrong ? "変更を調べる" : "どの方式でできるかを、サーバーに答える"}: ${changeText(change)}`,
       note: judged.note,
@@ -208,5 +230,6 @@ export function judge(trace: Trace): Method | undefined {
   const { note, rules, ...whole } = judgeWhole(table, trace.statement);
   trace.setStatement(whole);
   trace.show({ text: "ALTER TABLE の全体の方式を決める", note, rules, focus: { parts: ["method"] } });
-  return trace.statement.method;
+  const { method } = trace.statement;
+  return method === "copy" && failByForeignKey(trace) ? undefined : method;
 }

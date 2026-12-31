@@ -1,6 +1,17 @@
 import { visits } from "../../operate/simulate/trace";
 import { PARENTS, ROW_LIMIT } from "../scale";
-import { byPrimaryKey, columnOf, idOf, maxRecord, NEW_NAME, type Row, type Table, valueOf, valueText } from "../server";
+import {
+  byPrimaryKey,
+  columnOf,
+  idColumn,
+  idOf,
+  maxRecord,
+  NEW_NAME,
+  type Row,
+  type Table,
+  valueOf,
+  valueText,
+} from "../server";
 import { convert, newTable } from "./definition";
 import { commit, dropOld, swap } from "./finish";
 import { failBySize } from "./rebuild";
@@ -17,7 +28,7 @@ function orphanIn(trace: Trace, row: Row): string | undefined {
 function fail(trace: Trace, id: number, orphan: string): string {
   trace.setStatement({ error: "外部キーの参照先に無い値がある" });
   trace.show({
-    text: `id が ${id} の行を、中間テーブルに挿入できずに止まる`,
+    text: `${idColumn(trace.other).name} が ${id} の行を、中間テーブルに挿入できずに止まる`,
     note: `${orphan} を id に持つ行が、参照先の p に無い`,
     rules: [ruleRef("alter-method", "rows.8")],
     focus: { at: "table", rows: [id] },
@@ -47,7 +58,7 @@ function copyRows(trace: Trace, from: Table): string | undefined {
     trace.show({
       // The flow has one step for all the rows
       path: at === 0 ? path : [],
-      text: `id が ${id} の行を、中間テーブルに挿入する`,
+      text: `${idColumn(trace.other).name} が ${id} の行を、中間テーブルに挿入する`,
       note: defaults.length > 0 ? `${defaults.join("、")} の値は無いので、控えた既定値を使う` : undefined,
       rules: [
         ruleRef("copy-insert"),
@@ -69,7 +80,7 @@ export function copy(trace: Trace): string {
   trace.set({ other: to });
   trace.show({
     path: create,
-    note: `${NEW_NAME} は、変更した後の定義を持つ。行はまだ無い`,
+    note: `${NEW_NAME} は、変更した後の定義を持つ。行はまだ無い。ストレージエンジンは、テーブルの作成の流れで作る`,
     rules: [ruleRef("rebuilt-row-version")],
     focus: { at: "other", parts: ["row version", "name"] },
   });
@@ -93,12 +104,13 @@ export function copy(trace: Trace): string {
   trace.set({ isMarked: undefined });
   trace.show({
     path: visits("copy", "swap-tables"),
+    note: "ストレージエンジンは、名前の変更ごとに、テーブルの名前の変更の流れで変える",
     focus: { parts: ["name"] },
   });
   dropOld(trace);
   trace.show({
     path: visits("copy", "drop-original-table"),
-    note: "ファイルは、コミットするまで消さない。消すことを、コミットしたら行う操作として記録する",
+    note: "ストレージエンジンは、テーブルの削除の流れで削除する。ファイルは、コミットするまで消さない。消すことを、コミットしたら行う操作として記録する",
     focus: { at: "old", parts: ["log"] },
   });
   commit(trace);

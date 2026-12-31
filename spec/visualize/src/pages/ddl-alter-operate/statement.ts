@@ -22,6 +22,8 @@ export const METHOD_TEXTS: Record<Method, string> = {
   rebuild: "INPLACE (作り直す)",
   copy: "COPY",
 };
+/** What the specification calls the table that a rebuild or COPY takes the place of. */
+export const replacedTableText = (method?: Method): string => (method === "copy" ? "元のテーブル" : "古いテーブル");
 
 /** The statement that the server works on, with what it has judged so far. */
 export type Statement = {
@@ -31,6 +33,8 @@ export type Statement = {
   verdicts: readonly Method[];
   method?: Method;
   error?: string;
+  /** The place of the change that the error is about, unless it is about the whole. */
+  wrong?: number;
 };
 
 export function changeText(change: Change): string {

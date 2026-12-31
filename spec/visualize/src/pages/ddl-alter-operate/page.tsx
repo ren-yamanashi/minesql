@@ -44,7 +44,7 @@ function Operate({ named }: { named: string | null }) {
     <div className="operate">
       <Controls
         server={latest}
-        onRun={(operation) => player.play(latest, operationText(operation), run(latest, operation))}
+        onRun={(operation) => player.play(latest, operationText(latest, operation), run(latest, operation))}
         onReset={(server) => player.play(server, "", [])}
         onExample={showExample}
       />
@@ -75,7 +75,7 @@ function Operate({ named }: { named: string | null }) {
           <li className="is-older">テーブルの行バージョンより古いレコード</li>
           <li className="is-kept">レコードに値が無く、定義に控えた既定値を使うところ</li>
           <li className="is-marked">中間テーブルの印</li>
-          <li className="is-rest">まだ無いもの、入れ替えた後の元のテーブル</li>
+          <li className="is-rest">まだ無いもの、入れ替えて別の名前にしたテーブル</li>
           <li className="is-gone">薄い文字と取り消し線: INSTANT で消したカラムと、レコードに残るその値</li>
           <li className="is-note">値なし: そのカラムの値を持たないレコード</li>
         </ul>

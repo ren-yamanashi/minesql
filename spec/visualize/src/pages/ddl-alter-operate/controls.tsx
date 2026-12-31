@@ -5,6 +5,7 @@ import {
   type Column,
   currentColumns,
   emptyServer,
+  idColumn,
   idOf,
   type Server,
   startServer,
@@ -151,7 +152,7 @@ function UpdateRow({ server, onRun }: RowProps) {
   return (
     <div className="operate-row">
       <strong>UPDATE</strong>
-      <Select label="id" options={ids.map(String)} value={String(id)} onChange={setId} />
+      <Select label={idColumn(table).name} options={ids.map(String)} value={String(id)} onChange={setId} />
       <Select label="カラム" options={columns.map((one) => one.name)} value={column.name} onChange={setName} />
       <ValueSelect
         table={table}

@@ -21,7 +21,7 @@ import {
 } from "../server";
 import type { Change } from "../statement";
 import { everyOperation, moves, play } from "../testing/play";
-import { after, canRun, type Operation, run, runAll } from "./run";
+import { after, canRun, type Operation, operationText, run, runAll } from "./run";
 import type { Frame } from "./trace";
 
 /** The rules of each step, in the order in which the step shows them. */
@@ -35,6 +35,12 @@ const lastOf = (frames: readonly Frame[]): Server => frames.at(-1)?.server ?? st
 const readAs = (table: Table, row: Row) =>
   Object.fromEntries(currentColumns(table).map((column) => [column.name, valueOf(row, column).value]));
 const valuesIn = ({ table }: Server) => table.rows.map((row) => readAs(table, row));
+
+/** Whether the record is from before the column that the update changes. */
+function isMissing({ table }: Server, { id, column }: Extract<Operation, { kind: "update" }>): boolean {
+  const version = table.rows.find((row) => idOf(table, row) === id)?.version ?? 0;
+  return currentColumns(table).some(({ name, addedAt = 0 }) => name === column && addedAt > version);
+}
 
 const alter = (...changes: Change[]): Operation => ({ kind: "alter", changes });
 const addColumn: Change = { kind: "add column", column: "b", type: { kind: "INT" } };
@@ -54,6 +60,8 @@ const SCENES = [
   "add-primary-key",
   "update-old-record/cases.1",
   "update-old-record/otherwise",
+  "a value of another size in an old record",
+  "copy-foreign-key-column",
   "read-old-record",
   "inplace-ddl-log/rows.1",
   "create-rollback",
@@ -71,7 +79,9 @@ describe("run", { timeout: 60_000 }, () => {
     // WHEN
     const passed = new Set<string>();
     for (const list of lists) {
-      play(list, ({ frames, now }) => {
+      play(list, ({ operation, before, frames, now, expected }) => {
+        if (operation.kind === "update" && expected.decisive === "update-old-record/otherwise")
+          if (!isMissing(before, operation)) passed.add("a value of another size in an old record");
         for (const shown of rulesOf(frames)) {
           for (const rule of shown.split(" ")) passed.add(rule);
           if (shown.includes("bulk-load-no-redo read-old-record")) passed.add("a default that a rebuild writes");
@@ -125,18 +135,132 @@ describe("run", { timeout: 60_000 }, () => {
     });
   });
 
-  it("shows what an update does to an old record only where a column is newer than the record", () => {
-    return everyOperation(({ operation, before: { table }, frames }) => {
+  it("shows the case of an update that applies, and only where a column is newer than the record", () => {
+    return everyOperation(({ operation, before, frames, expected }) => {
       // GIVEN
       if (operation.kind !== "update") return;
 
+      // THEN
+      expect(rulesOf(frames)).toEqual([expected.decisive ?? ""]);
+      expect(frames[0].note?.includes("の値がレコードに無い")).toBe(isMissing(before, operation));
+    });
+  });
+
+  it("shows the first case of the rules on ADD COLUMN and DROP COLUMN that applies, and the check of COPY", () => {
+    return everyOperation(({ operation, frames, expected }) => {
+      // GIVEN
+      if (operation.kind !== "alter") return;
+
       // WHEN
-      const version = table.rows.find((row) => idOf(table, row) === operation.id)?.version ?? 0;
-      const isOld = currentColumns(table).some(({ addedAt = 0 }) => addedAt > version);
+      const shown = rulesOf(frames).filter((one) => /^(instant-fallback|instant-error|copy-foreign-key)/.test(one));
 
       // THEN
-      expect(rulesOf(frames)).toEqual([expect.stringMatching(isOld ? /^update-old-record/ : /^$/)]);
+      expect(shown).toEqual(expected.decisive === undefined ? [] : [expected.decisive]);
     });
+  });
+
+  const adds = (...names: string[]): Change[] =>
+    names.map((column) => ({ kind: "add column", column, type: { kind: "INT" } }));
+  const drops = (...names: string[]): Change[] => names.map((column) => ({ kind: "drop column", column }));
+  it.each<[string, Server, Change[][], Change[], string]>([
+    [
+      "an empty table and too many columns",
+      emptyServer(),
+      [adds("b", "d"), drops("b", "d")],
+      adds("e", "f"),
+      "cases.2",
+    ],
+    [
+      "an empty table and the last row version",
+      emptyServer(),
+      [adds("b"), drops("b"), adds("d")],
+      adds("e"),
+      "cases.2",
+    ],
+    [
+      "too many columns and the last row version",
+      startServer(),
+      [adds("b", "d"), drops("b", "d"), adds("e")],
+      adds("f"),
+      "cases.3",
+    ],
+  ])("names the first of two cases that keep ADD COLUMN from INSTANT: %s", (_, first, lists, last, expected) => {
+    // GIVEN
+    const server = after(
+      first,
+      lists.map((changes) => ({ kind: "alter", changes, algorithm: "INSTANT" })),
+    );
+
+    // WHEN
+    const shown = rulesOf(run(server, alter(...last)));
+
+    // THEN
+    expect(shown.filter((one) => one.startsWith("instant-fallback"))).toEqual([`instant-fallback/${expected}`]);
+  });
+
+  it.each<[string, Server, Change]>([
+    [
+      "a column of a foreign key",
+      after(startServer(), [alter({ kind: "add foreign key", name: "f1", column: "a" })]),
+      { kind: "rename column", column: "a", to: "b" },
+    ],
+    [
+      "a column that another table refers to",
+      serverOf({ ...tableOf(10), referenced: "id" }),
+      { kind: "rename column", column: "id", to: "b" },
+    ],
+  ])("fails by COPY for a RENAME COLUMN of %s, and not by INPLACE", (_, server, change) => {
+    // GIVEN
+    const other: Change = { kind: "modify column", column: "c", type: { kind: "VARCHAR", length: 64 } };
+
+    // WHEN
+    const failed = [
+      run(server, { kind: "alter", changes: [change], algorithm: "COPY" }),
+      run(server, alter(other, change)),
+    ];
+    const passed = run(server, { kind: "alter", changes: [change], algorithm: "INPLACE" });
+
+    // THEN
+    for (const frames of failed) {
+      expect(rulesOf(frames).at(-1)).toBe("copy-foreign-key-column");
+      expect(lastOf(frames).table).toBe(server.table);
+      expect(lastOf(frames).statement?.error).toBeDefined();
+    }
+    expect(failed.map((frames) => lastOf(frames).statement?.wrong)).toEqual([0, 1]);
+    expect(lastOf(passed).statement?.error).toBeUndefined();
+  });
+
+  it("names the row by the column of the primary key after its name has changed", () => {
+    // GIVEN
+    const renamed = after(startServer(), [alter({ kind: "rename column", column: "id", to: "b" })]);
+    const update: Operation = { kind: "update", id: 10, column: "a", value: 2 };
+
+    // WHEN
+    const texts = [update, { kind: "insert", values: [40, 1, "x"] } as const, { kind: "read" } as const].map(
+      (operation) => run(renamed, operation)[0].text,
+    );
+    const copied = run(renamed, { kind: "alter", changes: [dropColumn], algorithm: "COPY" }).map(({ text }) => text);
+
+    // THEN
+    expect(operationText(renamed, update)).toBe("UPDATE t SET a = 2 WHERE b = 10 を実行する");
+    expect(texts).toEqual([
+      "b が 10 のレコードの a を 2 に更新する",
+      "b が 40 のレコードを挿入する",
+      "b が 10 のレコードを読む",
+    ]);
+    expect(copied).toContain("b が 10 の行を、中間テーブルに挿入する");
+  });
+
+  it.each<[Operation, string]>([
+    [{ kind: "alter", changes: [dropColumn], algorithm: "COPY" }, "ALTER TABLE t DROP COLUMN c, ALGORITHM=COPY"],
+    [{ kind: "insert", values: [40, 1, "x"] }, "INSERT INTO t VALUES (40, 1, 'x')"],
+    [{ kind: "read" }, "SELECT * FROM t"],
+  ])("names the operation %o by its statement", (operation, expected) => {
+    // WHEN
+    const text = operationText(startServer(), operation);
+
+    // THEN
+    expect(text).toBe(`${expected} を実行する`);
   });
 
   it("leaves the records alone unless it makes the table anew", () => {
@@ -300,12 +424,12 @@ describe("run", { timeout: 60_000 }, () => {
       // THEN
       if (swapped === -1) return;
       expect(frames.slice(swapped, committed + 1).every(({ server }) => server.old !== undefined)).toBe(true);
+      const isRebuild = frames[committed].server.statement?.method === "rebuild";
+      const old = isRebuild ? "古いテーブル" : "元のテーブル";
       expect(frames[committed].server.log).toEqual([
-        ...(frames[committed].server.statement?.method === "rebuild"
-          ? ["古いテーブルの動的メタデータの控えの削除"]
-          : []),
-        "#sql2 の動的メタデータの控えの削除",
-        "#sql2 のファイルの削除",
+        ...(isRebuild ? ["古いテーブルの動的メタデータの控えの削除"] : []),
+        `${old} (#sql2) の動的メタデータの控えの削除`,
+        `${old} (#sql2) のファイルの削除`,
       ]);
     });
   });
@@ -598,6 +722,10 @@ describe("run", { timeout: 60_000 }, () => {
       ["ADD COLUMN に ALGORITHM=COPY を指定", ["method-by-algorithm/rows.3", ...copied(...three("copy-insert"))]],
       ["行バージョンが上限のテーブルに、ALGORITHM=INSTANT を指定", [column, "instant-error"]],
       ["COPY でしかできない変更に、ALGORITHM=INPLACE を指定", ["alter-method/rows.6", "method-by-algorithm/rows.2"]],
+      [
+        "外部キーのカラムの RENAME COLUMN に、ALGORITHM=COPY を指定",
+        ["method-by-algorithm/rows.3", "copy-foreign-key-column"],
+      ],
       ["DROP PRIMARY KEY だけを指定", ["drop-primary-key/rows.1"]],
       ["ADD PRIMARY KEY だけを指定", ["add-primary-key"]],
       ["カラムの数の上限を超える ADD COLUMN", [column, "visible-column-limit"]],

@@ -4,3 +4,10 @@
 [data-applies="9"] .rules-table > tbody > tr:nth-child(9) {
   background: color-mix(in srgb, var(--operate-read) 45%, var(--surface));
 }
+
+.ddl-alter-notes {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--text-muted);
+  font-size: 13px;
+}

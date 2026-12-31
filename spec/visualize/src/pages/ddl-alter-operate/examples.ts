@@ -160,6 +160,12 @@ export const examples: readonly Example[] = [
     server: startServer(),
     operations: [alter([modify("a", 20)], "INPLACE")],
   },
+  {
+    title: "外部キーのカラムの RENAME COLUMN に、ALGORITHM=COPY を指定",
+    group: "エラー",
+    server: withForeignKey,
+    operations: [alter([{ kind: "rename column", column: "a", to: "b" }], "COPY")],
+  },
   { title: "DROP PRIMARY KEY だけを指定", group: "エラー", server: startServer(), operations: [alter([dropKey])] },
   { title: "ADD PRIMARY KEY だけを指定", group: "エラー", server: startServer(), operations: [alter([addKey])] },
   {
