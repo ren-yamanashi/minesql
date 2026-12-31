@@ -73,8 +73,8 @@ function FirstRecord() {
 export const unlikeMysql: Answer = {
   lead: (
     <p>
-      違うのは、MineSQL が持たない部品 (一時テーブル、XA、バイナリログ、ページ外格納、暗号化) の分だけ。undo
-      ログの仕組みは、InnoDB 8.4 の既定の構成と同じにする
+      undo ログの仕組みは、InnoDB 8.4 の既定の構成と同じにする。変えられるのは設定ファイルの値だけで、持たない部品
+      (一時テーブル、XA、バイナリログ、ページ外格納、暗号化) の分だけ、undo ログの欄と状態を減らす
     </p>
   ),
   ask: "undo ログの、どの部分についてか",
