@@ -157,6 +157,13 @@ function restore(trace: Trace): void {
     rules: ["restore-from-undo", "restored-state", ...(restored.length === 0 ? [] : ["implicit-lock"])],
     focus: { pages: undoPages, transactions: restored },
   });
+  const history = historyOf(trace.server).length;
+  trace.show({
+    text: "パージの仕組みを初期化する",
+    note: `${history === 0 ? "History List は空" : `History List に残っている ${history} 個の undo ログで初期化する`}。パージのスレッドは、まだ始めない`,
+    rules: ["init-purge"],
+    focus: { pages: ["header"] },
+  });
 }
 
 function recoverDictionary(trace: Trace): void {

@@ -26,6 +26,7 @@ const TITLES: Record<string, string> = {
   "applied-page-dirty": "適用したページの扱い",
   "restore-from-undo": "トランザクションの作り直し",
   "implicit-lock": "作り直したトランザクションが変えた行の保護",
+  "init-purge": "パージの仕組みの初期化",
   "replay-ddl-first": "DDL ログを再生する順",
   "rollback-rest-background": "残りのトランザクションを戻すスレッド",
   "purge-start": "パージを始める順",

@@ -53,6 +53,9 @@ const rulesOf = (frames: readonly Frame[]): string[] =>
     shown.map(({ rule, part }) => (part === undefined ? rule : `${rule}/${part}`)).join(" "),
   );
 
+/** The rules of a request that finds no lock of its transaction that is strong enough before a lock that waits. */
+const stopsAtWaiting = "stronger-lock-search stronger-lock-stop";
+
 /** The steps of the last operation, after all of them have run. */
 function lastOf(list: readonly Operation[]): Frame[] {
   let frames: Frame[] = [];
@@ -86,6 +89,7 @@ const SCENES: Record<string, string> = {
   "an insertion that meets an insert intention lock": "wait-by-kind/rows.16",
   "a request for the supremum record": "supremum-request",
   "a request that overtakes a waiting exclusive lock": "overtake-waiting-x",
+  "a search for a lock that is strong enough that stops at a waiting lock": "stronger-lock-stop",
   "a request that an implicit lock is enough for": "implicit-suffices",
   "an implicit lock that a request makes explicit": "convert-implicit",
   "a gap lock that an inserted record inherits": "inherit-on-insert-kinds/rows.1",
@@ -177,6 +181,48 @@ describe("run", { timeout: 60_000 }, () => {
         const owners = new Set(all.map((lock) => lock.owner));
         if (all.some(({ mode }) => mode === "X")) expect(owners.size).toBe(1);
       }
+    });
+  });
+
+  it("keeps the granted locks of a record before the locks that wait for it", () => {
+    return everyOperation(({ now }) => {
+      for (const key of keysOf(now)) {
+        // GIVEN
+        const queue = queueOf(now, key);
+        const first = queue.findIndex(({ isWaiting }) => isWaiting);
+
+        // WHEN
+        const behind = first < 0 ? [] : queue.slice(first).filter(({ isWaiting }) => !isWaiting);
+
+        // THEN
+        expect(behind.map(textOf)).toEqual([]);
+      }
+    });
+  });
+
+  it("stops the search for a lock that is strong enough at a waiting lock whenever it finds none before one", () => {
+    return everyOperation(({ frames, before }) => {
+      frames.forEach((frame, at) => {
+        const searched = frame.path.find(
+          ({ flow, step }) => flow === "request-row-lock" && step === "has-stronger-lock",
+        );
+        if (searched === undefined) return;
+
+        // GIVEN the queue that the request finds
+        const [key] = frame.focus?.keys ?? [];
+        const waiting = queueOf(frames[at - 1]?.server ?? before, key).find(({ isWaiting }) => isWaiting);
+
+        // WHEN
+        const shown = rulesOf([frame])[0].split(" ");
+
+        // THEN
+        const isStopped = searched.answer === "no" && waiting !== undefined;
+        expect(shown.includes("stronger-lock-stop")).toBe(isStopped);
+        if (waiting !== undefined && isStopped) {
+          expect(frame.note).toContain(`${waiting.owner} の待っている`);
+          expect(frame.note).toContain("に達したので、見るのを止める。");
+        }
+      });
     });
   });
 
@@ -427,6 +473,8 @@ describe("run", { timeout: 60_000 }, () => {
     // The shared lock that the transaction has on the record is not enough for the exclusive one that the update asks for
     const waitsWithShared =
       "read-lock-mode read-lock-kind/rows.1 mode-strength conflict-check mode-compatibility/rows.3 wait-by-kind/rows.1 enqueue-waiting return-lock-wait queue-place";
+    // The other transaction waits on the record by then, and the search for a lock that is strong enough stops there
+    const waitsBehindWaiting = waitsWithShared.replace("mode-strength", `${stopsAtWaiting} mode-strength`);
     const waitsForGap = (mode: string) =>
       `locks-by-statement/rows.5 kind-conflict/rows.3 conflict-check ${mode} wait-by-kind/rows.14 enqueue-waiting return-lock-wait queue-place`;
 
@@ -470,7 +518,7 @@ describe("run", { timeout: 60_000 }, () => {
         waitsWithShared,
         "",
         "latch-before-wait wake-thread",
-        waitsWithShared,
+        waitsBehindWaiting,
         "",
         "latch-before-wait wake-thread",
         "thread-interval round-order",
@@ -602,7 +650,9 @@ describe("run", { timeout: 60_000 }, () => {
       ],
       "a waiting lock that the own lock stops": [
         [begin("T1"), begin("T2"), read("T1", "S", 10), read("T2", "X", 10), read("T1", "X", 10)],
-        ["read-lock-mode read-lock-kind/rows.1 overtake-waiting-x same-transaction-no-conflict queue-place"],
+        [
+          `read-lock-mode read-lock-kind/rows.1 ${stopsAtWaiting} overtake-waiting-x same-transaction-no-conflict queue-place`,
+        ],
         ["T1 S record: 10", "T1 X record: 10", "T2 X record waiting: 10"],
       ],
       "an insertion that overtakes a waiting lock": [
@@ -616,7 +666,7 @@ describe("run", { timeout: 60_000 }, () => {
         ],
         [
           `${checks} ${had} stronger-lock-kinds/rows.1`,
-          "overtake-waiting-x same-transaction-no-conflict overtake-creates-lock queue-place",
+          `${stopsAtWaiting} overtake-waiting-x same-transaction-no-conflict overtake-creates-lock queue-place`,
           "modified-implicit",
         ],
         ["T1 S next-key: 20", "T1 X record: 20", "T2 X next-key waiting: 20"],
@@ -629,7 +679,7 @@ describe("run", { timeout: 60_000 }, () => {
       "a conflict with a waiting lock": [
         [begin("T1"), begin("T2"), begin("T3"), read("T1", "S", 10), read("T2", "X", 10), read("T3", "S", 10)],
         [
-          "read-lock-mode read-lock-kind/rows.1 conflict-check conflict-counts-waiting mode-compatibility/rows.2 wait-by-kind/rows.1 enqueue-waiting return-lock-wait queue-place",
+          `read-lock-mode read-lock-kind/rows.1 ${stopsAtWaiting} conflict-check conflict-counts-waiting mode-compatibility/rows.2 wait-by-kind/rows.1 enqueue-waiting return-lock-wait queue-place`,
           ...enters,
         ],
         ["T1 S record: 10", "T2 X record waiting: 10", "T3 S record waiting: 10"],
@@ -800,7 +850,7 @@ describe("run", { timeout: 60_000 }, () => {
     expect(queueOf(now, 10).map(textOf)).toEqual(["T3 X record", "T3 S record", "T2 X record waiting"]);
     expect(now.locks.length).toBe(before.locks.length);
     expect(rulesOf(frames)).toEqual([
-      "read-lock-mode read-lock-kind/rows.1 overtake-waiting-x same-transaction-no-conflict queue-place-reused",
+      `read-lock-mode read-lock-kind/rows.1 ${stopsAtWaiting} overtake-waiting-x same-transaction-no-conflict queue-place-reused`,
     ]);
   });
 
@@ -826,6 +876,51 @@ describe("run", { timeout: 60_000 }, () => {
 
     // THEN
     expect(frames[0]?.note).toBe("T2 の S のレコードロックと衝突する。待ちの相手は T2");
+  });
+
+  it("stops the search for a lock that is strong enough at the first lock that waits", () => {
+    // GIVEN
+    // T2 waits behind the shared lock of T1
+    const waiting = [begin("T1"), begin("T2"), begin("T3"), read("T1", "S", 20), change("T2", "update", 20)];
+
+    // WHEN
+    const frames = run(after(startServer(), waiting), read("T3", "S", 20));
+
+    // THEN
+    expect(frames[0]?.note).toBe(
+      "T3 が十分に強いロックを持つかを、待機キューの先頭から見る。T2 の待っている X のレコードロックに達したので、見るのを止める。T2 の待っている X のレコードロックと衝突する。待ちの相手は T2",
+    );
+  });
+
+  it("says where the search stops also when the transaction ID that the change writes is lock enough", () => {
+    // GIVEN
+    // T2 waits to insert before the record 20, whose gap T3 has locked
+    const others = [begin("T2"), begin("T3"), read("T3", "S", 15), change("T2", "insert", 15)];
+
+    // WHEN
+    const frames = run(after(startServer(), [...deleted(20), begin("T1"), ...others]), change("T1", "insert", 20));
+
+    // THEN
+    const stops =
+      "T1 が十分に強いロックを持つかを、待機キューの先頭から見る。T2 の待っている X の挿入意図ロックに達したので、見るのを止める。";
+    expect(frames.slice(0, 2).map(({ note }) => note)).toEqual([
+      `${stops}レコード 20 に、待つ必要のあるロックは無い`,
+      `${stops}変更で書くトランザクション ID が暗黙のロックになるので、行ロックは作らない`,
+    ]);
+  });
+
+  it("does not reach the lock that waits when a lock of the transaction before it is strong enough", () => {
+    // GIVEN
+    const waiting = [begin("T1"), begin("T2"), read("T1", "X", 20), change("T2", "update", 20)];
+
+    // WHEN
+    const frames = run(after(startServer(), waiting), read("T1", "S", 20));
+
+    // THEN
+    expect(frames[0]?.note).toBe("T1 は、レコード 20 に X のレコードロックを既に持っている");
+    expect(rulesOf(frames)[0]).toBe(
+      "read-lock-mode read-lock-kind/rows.1 stronger-lock-search stronger-lock-match mode-strength stronger-lock-kinds/rows.2",
+    );
   });
 
   it("puts a new lock at the head of the queue when it is granted, and at the end when it waits", () => {

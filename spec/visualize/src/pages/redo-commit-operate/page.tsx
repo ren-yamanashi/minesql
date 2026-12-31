@@ -7,7 +7,7 @@ import { Explanations, Scaled } from "./explanation";
 import { type Log, startLog } from "./log";
 import { LogView } from "./log-view";
 import { redoFlows } from "./model-text";
-import type { TransactionId } from "./scale";
+import { DEFAULT_LOAD, type Load, type TransactionId } from "./scale";
 import { type Operation, operationText, run } from "./simulate/run";
 import type { Frame } from "./simulate/trace";
 import "../operate/page.css";
@@ -19,6 +19,10 @@ export default function RedoCommitOperatePage() {
   return <Operate key={named} named={named} />;
 }
 
+/** What the commit of an example runs with. */
+const loadOf = (operation?: Operation): Load | undefined =>
+  operation?.kind === "commit" ? (operation.load ?? DEFAULT_LOAD) : undefined;
+
 const playedOf = (log: Log, operation: Operation) => ({
   before: log,
   title: operationText(operation),
@@ -29,6 +33,7 @@ function Operate({ named }: { named: string | null }) {
   const example = examples.find(({ title }) => title === named);
   const player = usePlayer<Log, Frame>(startLog(), () => example && playedOf(example.log, example.operation));
   const [chosen, setChosen] = useState<TransactionId>(1);
+  const [load, setLoad] = useState<Load>(loadOf(example?.operation) ?? DEFAULT_LOAD);
   const { before, frames, frame } = player;
   const start = (log: Log, operation: Operation) => player.play(log, operationText(operation), run(log, operation));
   // An operation takes the redo log that the one before leaves, even when the reader has not reached its last step
@@ -40,9 +45,15 @@ function Operate({ named }: { named: string | null }) {
         log={latest}
         chosen={chosen}
         onChoose={setChosen}
+        load={load}
+        onLoad={setLoad}
         onRun={(operation) => start(latest, operation)}
         onReset={(next) => player.play(next, "", [])}
-        onExample={({ log, operation }: Example) => start(log, operation)}
+        onExample={({ log, operation }: Example) => {
+          // The field shows the values that the example commits with
+          setLoad(loadOf(operation) ?? load);
+          start(log, operation);
+        }}
       />
       <Player
         flows={redoFlows}
