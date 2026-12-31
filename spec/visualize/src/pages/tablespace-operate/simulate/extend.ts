@@ -86,6 +86,13 @@ export function fill(trace: Trace): void {
   const free = extents.filter((extent) => !hasDescriptorPage(extent));
   const described = extents.filter(hasDescriptorPage);
   const says = [
+    ...(extents.length > 0
+      ? [
+          `extent ${extents.join("、")} の extent 記述子を初期化する`,
+          "segment ID は 0、状態は FREE、node は「なし」にする",
+          "ビットマップは全ビットを 1 にする",
+        ]
+      : []),
     ...(free.length > 0 ? [`extent ${free.join("、")} を FREE リストに追加する`] : []),
     ...described.map((extent) => `extent ${extent} は先頭が記述子ページなので、FREE_FRAG リストに登録する`),
     extents.length === 0
@@ -95,7 +102,7 @@ export function fill(trace: Trace): void {
   trace.show({
     text: extents.length === 0 ? "初期化できる extent が無い" : "extent 記述子を初期化する",
     note: says.join("。"),
-    rules: [{ rule: "fill" }],
+    rules: [{ rule: "fill" }, ...(extents.length > 0 ? [{ rule: "descriptor-init" }] : [])],
     focus: { part: "limit", extents },
   });
 }

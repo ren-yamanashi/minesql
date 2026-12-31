@@ -246,7 +246,7 @@
     "pages": ["tablespace-overview"]
   },
   "rules.descriptor-init": {
-    "reason": "Not shown yet: the simulation initializes the descriptors of extents and shows the lists that the extents enter, without the value of each field"
+    "pages": ["tablespace-operate"]
   },
   "rules.descriptor-position": {
     "pages": ["tablespace-overview"]
