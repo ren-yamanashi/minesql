@@ -1099,8 +1099,9 @@ export const EDGES_NOT_IN_MODEL = [
   "search: descend-unlatched -> start",
 ];
 
-/** The tree without what does not steer an operation: the names of the nodes, the pages and the values. */
-export function shapeOf(tree: Tree): string {
+/** The tree without what does not steer an operation: the names of the nodes, the pages and the values. `hasOneSize`
+ * tells that no operation of the test writes a record of another size. */
+export function shapeOf(tree: Tree, hasOneSize: boolean): string {
   const marks = marksOf(tree).map(({ order }) => order);
   return JSON.stringify(
     tree.nodes.map((node) => [
@@ -1112,8 +1113,9 @@ export function shapeOf(tree: Tree): string {
         record.deleted === undefined ? -1 : marks.indexOf(record.deleted),
         (record.unmarked ?? []).map((order) => marks.indexOf(order)),
       ]),
-      // Where all records have one size, the places of removed ones do not steer an insert
-      tree.nodes.some(({ records }) => records.some((record) => sizeOf(record) > 1)) ? [node.holes, node.lost] : [],
+      // Where all records have one size, the places of removed ones do not steer an insert. A tree whose records
+      // happen to have one size keeps them, since a later record of another size fits by them
+      hasOneSize ? [] : [node.holes, node.lost],
     ]),
   );
 }
