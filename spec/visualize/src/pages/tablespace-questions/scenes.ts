@@ -15,7 +15,10 @@ export const scenes: readonly Scene[] = [
   },
   {
     title: "MySQL との違い",
-    questions: [{ id: "unlike-mysql", text: "MySQL のテーブルスペースと、どこが違う？" }],
+    questions: [
+      { id: "unlike-mysql", text: "MySQL のテーブルスペースと、どこが違う？" },
+      { id: "left-out", text: "MySQL にあって、MineSQL のテーブルスペースに無いものは？" },
+    ],
   },
 ];
 

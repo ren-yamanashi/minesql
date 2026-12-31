@@ -28,6 +28,7 @@ export const extentFigure: Figure = {
       height: 150,
       name: "extent 記述子",
       lines: ["状態", "専有する segment の ID", "リストの前後の extent 記述子", "ページごとの、空きかどうか"],
+      opens: "descriptor",
     },
     { x: 40, ...STATE, name: "未初期化", lines: ["フリーリミットより先"], kind: "outside" },
     { x: 320, ...STATE, name: "FREE リスト", lines: ["全ページが空き"] },

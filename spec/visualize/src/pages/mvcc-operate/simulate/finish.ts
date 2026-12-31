@@ -1,6 +1,6 @@
 import { visits } from "../../operate/simulate/trace";
 import type { SessionId } from "../scale";
-import { historyOf, type Level, type UndoLog } from "../server";
+import { type Level, purgeQueueOf, type UndoLog } from "../server";
 import type { Trace } from "./trace";
 
 export function begin(trace: Trace, by: SessionId, level: Level): void {
@@ -16,7 +16,7 @@ export function begin(trace: Trace, by: SessionId, level: Level): void {
 
 function addToHistory(trace: Trace, { by: id, segment }: UndoLog, isRollback: boolean): void {
   const number = trace.server.counter;
-  const isQueued = historyOf(trace.server, segment).length > 0;
+  const isQueued = purgeQueueOf(trace.server).some((queued) => queued.segment === segment);
   trace.set({ counter: number + 1 });
   trace.setLog("update", id, { number });
   trace.show({

@@ -105,6 +105,7 @@ rules: {
 		]
 		source:           {section: "テーブルスペース", lines: [189]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "一時テーブルスペースに使う"}]
 	}
 	"first-page-versions": {
 		of:        "fsp.tablespace.fspHeader"
@@ -385,6 +386,7 @@ rules: {
 		]
 		source:           {section: "テーブルスペース", lines: [185]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "SDI のインデックスを作ったテーブルスペースで立てる"}]
 	}
 	"flags-by-kind": {
 		of:     "fsp.tablespace.fspHeader"

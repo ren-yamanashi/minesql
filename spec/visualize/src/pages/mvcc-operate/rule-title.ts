@@ -26,6 +26,7 @@ const TITLES: Record<string, string> = {
   "purge-view-creator": "コピー元を作ったトランザクションの ID",
   "purge-view-without-open-view": "開いている Read View が無いときのパージ",
   "purge-order": "パージが undo ログを読む順",
+  "read-oldest": "コーディネーターが次に読む undo ログ",
   "records-to-purge": "ワーカーに配る undo ログレコード",
   "skip-log-without-delete-mark": "削除マークを含まない undo ログ",
   requeue: "undo ログを読み終えたロールバックセグメント",

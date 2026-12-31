@@ -3,7 +3,7 @@ import { fullDisk } from "./full-disk";
 import { smallTable } from "./small-table";
 import { tornPage } from "./torn-page";
 import { undoGrowth } from "./undo-growth";
-import { unlikeMysql } from "./unlike-mysql";
+import { leftOut, unlikeMysql } from "./unlike-mysql";
 
 /** The answers by the id of their question. */
 export const answers: Readonly<Record<string, Answer>> = {
@@ -12,4 +12,5 @@ export const answers: Readonly<Record<string, Answer>> = {
   "full-disk": fullDisk,
   "torn-page": tornPage,
   "unlike-mysql": unlikeMysql,
+  "left-out": leftOut,
 };

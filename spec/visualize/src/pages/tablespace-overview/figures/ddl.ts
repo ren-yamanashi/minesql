@@ -6,11 +6,11 @@ const yOf = (at: number): number => 100 + at * STEP;
 const middleOf = (at: number): number => yOf(at) + HEIGHT / 2;
 
 const steps: FigureBox[] = [
-  { name: "テーブルスペース ID を振る" },
+  { name: "テーブルスペース ID を振る", opens: "ids" },
   { name: "ファイルの削除を記録する" },
   { name: "ファイルを作る" },
   { name: "先頭のページを書く" },
-  { name: "segment とルートページを作る" },
+  { name: "segment とルートページを作る", opens: "segment" },
   { name: "ルートページ番号を書き戻す" },
 ].map((step, at) => ({ x: 40, y: yOf(at), width: 280, height: HEIGHT, ...step }));
 
