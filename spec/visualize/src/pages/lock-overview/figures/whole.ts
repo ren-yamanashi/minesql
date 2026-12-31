@@ -83,6 +83,6 @@ export const wholeFigure: Figure = {
     { x: 10, y: 590, text: "どうしは、モードによらず衝突しない" },
     { x: 310, y: 636, text: "上端レコードへの要求は、挿入意図ロックでなければ何も待たない" },
     { x: 1120, y: 514, text: "守る範囲を例で見る", anchor: "middle" },
-    { x: 1120, y: 616, text: "待つ所と、付与する仕組み", anchor: "middle" },
+    { x: 1120, y: 616, text: "待つ場所と、付与する仕組み", anchor: "middle" },
   ],
 };

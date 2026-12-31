@@ -1,6 +1,6 @@
 /** What each part with a name on the page is, which the page shows for the mark beside the name. */
 export const partTexts: Record<string, string> = {
-  要求がたどる先: "行ロックの要求が、ロックテーブルと待機キューを通り、付与されるか打ち切られるまでに関わる物",
+  要求がたどる先: "行ロックの要求が、ロックテーブルと待機キューを通り、付与されるか、待ちを打ち切られるまでに関わる物",
   T1: "先に行ロックを付与されたトランザクション",
   T2: "T1 と同じレコードに、T1 の行ロックと衝突する行ロックを要求したトランザクション",
   トランザクションの終わり:
