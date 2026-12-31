@@ -89,13 +89,17 @@ function update(trace: Trace, { id, column: name, value }: Extract<Dml, { kind: 
     ? { ...row, values: row.values.with(column.position - 1, value) }
     : written(table, (one) => (one === column ? value : valueOf(row, one).value));
   trace.setTable({ rows: table.rows.map((one) => (one === row ? after : one)) });
-  const isOld = currentColumns(table).some((one) => isBefore(row, one));
+  const isOld = row.version < table.rowVersion;
+  const dropped = table.columns
+    .filter(({ droppedAt, position }) => droppedAt !== undefined && row.values[position - 1] !== undefined)
+    .map((one) => one.name)
+    .join("、");
   const reason = before.isKept ? `${name} の値がレコードに無い` : "値の大きさが変わる";
   trace.show({
     text: `${idColumn(table).name} が ${id} のレコードの ${name} を ${valueText(value)} に更新する`,
     note: isInPlace
-      ? `${name} の値がレコードにあり、大きさも変わらないので、その場で書き換える`
-      : `${reason}ので、今の行バージョンの ${table.rowVersion} で書き直す`,
+      ? `${name} の値がレコードにあり、大きさも変わらないので、その場で書き換える${dropped && `。INSTANT で消した ${dropped} の値は残る`}`
+      : `${reason}ので、今の行バージョンの ${table.rowVersion} で書き直す${dropped && `。INSTANT で消した ${dropped} の値は書かない`}`,
     rules: isOld ? [ruleRef("update-old-record", isInPlace ? "cases.1" : "otherwise")] : [],
     focus: { at: "table", rows: [id] },
   });

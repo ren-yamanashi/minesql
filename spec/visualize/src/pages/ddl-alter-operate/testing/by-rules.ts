@@ -96,8 +96,7 @@ export class ByRules {
     if (row === undefined || known === undefined) throw new Error("nothing to update");
     const isThere = known.addedAt <= row.version;
     const isSame = typeof value === "number" || String(row.values.get(column)).length === value.length;
-    if ([...this.columns.values()].some(({ addedAt }) => addedAt > row.version))
-      this.decisive = `update-old-record/${isThere && isSame ? "cases.1" : "otherwise"}`;
+    if (row.version < this.version) this.decisive = `update-old-record/${isThere && isSame ? "cases.1" : "otherwise"}`;
     if (!isThere || !isSame) row.version = this.version;
     row.values.set(column, value);
   }
