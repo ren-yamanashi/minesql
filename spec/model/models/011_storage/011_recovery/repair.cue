@@ -108,5 +108,6 @@ rules: {
 		]
 		source:           {section: "ダブルライトファイルのコピーでのページの修復", lines: [86]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "ダブルライトバッファを無効にしていれば、コピーで直さない"}]
 	}
 }

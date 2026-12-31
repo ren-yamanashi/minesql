@@ -72,6 +72,7 @@ rules: {
 		]
 		source:           {section: "正常終了", lines: [225]}
 		differsFromMySQL: true
+		inMySQL:          [{text: "0 のときは、変更バッファのマージも終える"}]
 	}
 }
 

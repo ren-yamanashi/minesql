@@ -7,6 +7,7 @@ import { hashLimit } from "./hash-limit";
 import { missingTablespace } from "./missing-tablespace";
 import { readOnly } from "./read-only";
 import { redoEnd } from "./redo-end";
+import { unlikeMysql } from "./unlike-mysql";
 
 /** The answers by the id of their question. */
 export const answers: Readonly<Record<string, Answer>> = {
@@ -18,4 +19,5 @@ export const answers: Readonly<Record<string, Answer>> = {
   "file-operations": fileOperations,
   "missing-tablespace": missingTablespace,
   "auto-increment": autoIncrement,
+  "unlike-mysql": unlikeMysql,
 };
